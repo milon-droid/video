@@ -147,6 +147,7 @@ def main_music():
     # S5–S10 кафе
     KNOCK = AT['g3'] - .45
     AWKC = AT['g8'] + D['g8'] + .2
+    LK2 = AT['i3'] + D['i3'] + .2; put(whist([hz('E5'), hz('G5'), hz('E5'), hz('D5'), hz('C5')], .28), LK2 + .35, .28, .3, .3); put(whist([hz('C5'), hz('E5'), hz('C5'), hz('B4')], .3), LK2 + .5, .2, -.3, .3)  # тени «невинно» насвистывают
     lounge(sh('S5') + .2, AWKC, .9)
     for k in range(int((KNOCK - AWKC) / .5)): put(tick(.5, 1500), AWKC + .2 + k * .5, .14, .2, .1)  # неловкая тишина: только часы
     S7 = sh('S7'); put(pad([hz('C4'), hz('E4'), hz('G4')], KNOCK - S7, 1.5, .1, 2200), S7, .18, 0, .4)
