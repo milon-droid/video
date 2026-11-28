@@ -46,13 +46,82 @@ def comic(t0, t1, bpm=112, v=1.):
 def sneak(t0, t1, v=1.):
     b = 60 / 120; seq = ['D3', 'F3', 'A3', 'F3', 'D3', 'F3', 'Bb3', 'A3']; i = 0; t = t0
     while t < t1 - .1: put(pluck(hz(seq[i % 8]), .35, .3), t, .45 * v, -.2 + (i % 2) * .4, .1); i += 1; t += b * .5
+def sax(f, d, v=1.):
+    n = int(SR * d); tt = np.arange(n) / SR; vib = 1 + .007 * np.sin(2 * np.pi * 5.3 * tt) * np.minimum(1, tt / .35)
+    ph = 2 * np.pi * np.cumsum(f * vib) / SR; saw = 2 * ((ph / (2 * np.pi)) % 1) - 1; tone = saw * .7 + np.sign(np.sin(ph)) * .25 + rng.standard_normal(n) * .07
+    tone = sosfilt(butter(2, [350, 2800], 'band', fs=SR, output='sos'), tone) * (1 + .08 * np.sin(2 * np.pi * 31 * tt))
+    env = np.minimum(1, tt / .09) ** 1.5 * np.minimum(1, (d - tt) / .12).clip(0) * (1 + .15 * np.minimum(1, tt / .5))
+    return tone * env * v * 1.6
+def rhodes(fs, d):
+    n = int(SR * d); tt = np.arange(n) / SR; out = np.zeros(n)
+    for f in fs: out += (np.sin(2 * np.pi * f * tt + .6 * np.sin(2 * np.pi * f * 2 * tt) * np.exp(-tt * 3))) * np.exp(-tt * 1.4)
+    return out / len(fs) * .8
+def ballad(t0, t1):   # медленная сакс-баллада 80-х (своя мелодия): Dm9 – Bbmaj7 – Gm7 – A7, гулкий малый, сакс
+    b = 60 / 66; ch = [['D3', 'F3', 'A3', 'C4', 'E4'], ['Bb2', 'D3', 'F3', 'A3'], ['G2', 'Bb2', 'D3', 'F3'], ['A2', 'C#3', 'E3', 'G3']]
+    k = 0
+    while t0 + k * 2 * b < t1:
+        tt = t0 + k * 2 * b; c = ch[k % 4]; d = min(2 * b, t1 - tt); put(rhodes([hz(x) for x in c[1:]], d + .3), tt, .35, -.15, .5); put(pad([hz(x) for x in c], d + .2, .3, .8, 1800), tt, .14, .1, .6)
+        put(bass(hz(c[0].replace('3', '1').replace('2', '1')), .8), tt, .35, 0, .1); k += 1
+    k = 0
+    while t0 + k * b < t1:
+        tt = t0 + k * b; put(kick(.8), tt, .3, 0, .2) if k % 2 == 0 else put(snare(1.0), tt, .32, 0, .9)
+        put(hat(.4), tt + b / 2, .06, .3, .2); k += 1
+    mel = [('A4', .55), ('G4', .18), ('F4', .18), ('E4', .18), ('F4', .5), ('D4', .9), ('C5', .45), ('A4', .5), ('Bb4', .25), ('A4', 1.0)]
+    tt = t0 + .25
+    for n_, d in mel:
+        if tt + .1 > t1: break
+        put(sax(hz(n_), min(d, t1 - tt) + .05), tt, .42, .15, .55); tt += d
+def wahchick(f, d=.22):   # «чика»: глухой щипок гитары через вау-фильтр
+    n = int(SR * d); tt = np.arange(n) / SR; x = np.zeros(n)
+    for k in (1, 1.5, 2, 3): x += np.sign(np.sin(2 * np.pi * f * k * tt)) / k
+    x += rng.standard_normal(n) * .3; x *= np.exp(-tt * 18)
+    out = np.zeros(n); fc = 500 + 1600 * np.minimum(1, tt / .12)
+    for i0 in range(0, n, 256):
+        seg = x[i0:i0 + 256]; c = fc[min(i0, n - 1)]; out[i0:i0 + len(seg)] = sosfilt(butter(2, [c * .7, c * 1.4], 'band', fs=SR, output='sos'), seg)
+    return out * 1.4
+def sleaze(t0, t1):   # пошлая сакс-тема (своя): вау-гитара «чика-вау», ленивый бас, щелчок-римшот, наглый сакс
+    b = 60 / 84; k = 0
+    while t0 + k * b / 2 < t1:
+        tt = t0 + k * b / 2; put(wahchick(hz('E3') if k % 4 < 2 else hz('A3')), tt + (b / 4 if k % 2 else 0), .28, .25, .15)
+        if k % 2 == 0: put(bass(hz(['E1', 'E1', 'G1', 'A1'][(k // 2) % 4]), .5), tt, .4, 0, .05)
+        if k % 4 == 2: put(snare(.5), tt, .16, 0, .3)
+        k += 1
+    mel = [('E4', .25), ('G4', .25), ('A4', .5), ('B4', .35), ('A4', .15), ('G4', .3), ('E4', .7)]; tt = t0 + .15
+    for n_, d in mel:
+        if tt + .1 > t1: break
+        put(sax(hz(n_), min(d, t1 - tt) + .06, 1.1), tt, .45, -.1, .5); tt += d
+def cctrack(name, start, d):   # трек CC (cc/*.mp3) → моно-массив
+    import subprocess
+    f = os.path.join(R0, 'cc', name); raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(start), '-t', str(d), '-i', f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout
+    a = np.frombuffer(raw, np.float32).astype(np.float64); n = len(a); fade = np.minimum(1, np.arange(n) / (SR * .3)) * np.minimum(1, (n - np.arange(n)) / (SR * .4)); return a * fade
+def kissfx():   # настоящие чмоки (Freesound, CC0) — kiss/*.mp3
+    import subprocess, glob
+    out = []
+    for f in sorted(glob.glob(os.path.join(R0, 'kiss', '*.mp3'))):
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(SR), '-af', 'silenceremove=start_periods=1:start_threshold=-40dB', '-f', 'f32le', '-'], capture_output=True).stdout
+        a = np.frombuffer(raw, np.float32).astype(np.float64)
+        if len(a): out.append(a[:int(SR * 1.2)] / (np.abs(a).max() + 1e-9))
+    return out
+def cricket(d):
+    n = int(SR * d); tt = np.arange(n) / SR; car = np.sin(2 * np.pi * 4300 * tt); gate = ((tt * 18) % 1 < .45) * ((tt * 1.6) % 1 < .55)
+    return car * gate * .3
+def whist(notes, dur=.32):
+    out = []
+    for f in notes:
+        n = int(SR * dur); tt = np.arange(n) / SR; fr = f * (1 + .03 * np.sin(2 * np.pi * 5.5 * tt)); ph = 2 * np.pi * np.cumsum(fr) / SR
+        out.append(np.sin(ph) * np.minimum(1, tt / .03) * np.minimum(1, (dur - tt) / .06))
+    return np.concatenate(out) * .4
 def main_music():
     MOT = ['A5', 'G5', 'F5', 'G5', 'A5', 'C6', 'A5']
     # H: холодное начало — томный пэд и лаунж, хлоп-«перемотка»
-    lounge(sh('H') + .1, end('H') - .7, .8, 1); chord(['F3', 'A3', 'C4', 'E4'], sh('H'), SH_('H'), .2)
-    put(riser(.6, .6), end('H') - .8, .3, 0, .2); put(swell(.5, .7), end('H') - .5, .4, 0, .2)
+    KS = kissfx(); tt = .15; k = 0
+    while tt < end('H') - .7:
+        put(KS[k % len(KS)], tt, .24 if not (AT['h1'] - .05 < tt < AT['h1'] + D['h1']) else .16, (-.2, .15, -.05)[k % 3], .15); tt += .38 + .17 * ((k * 7) % 3) / 2; k += 1
+    K5 = next(x for x, f in zip(KS, sorted(__import__('glob').glob(os.path.join(R0, 'kiss', '*.mp3')))) if 'kiss-sound-effect' in f).copy(); K5 *= np.interp(np.arange(len(K5)) / SR, [0, .08, .14, .55, .62, 9], [1, 1, 4, 4, .6, .6]); tt = 0.0  # женский стон 0.1–0.6 с в K5 — громче, чмок тише, чтобы стон был слышен
+    while tt < end('H') - .8: put(K5, tt, .45 if not (AT['h1'] - .05 < tt < AT['h1'] + D['h1']) else .28, .1, .15); tt += .85
+    LC = cctrack('caribbean-dreams-leon-ard-49743d.mp3', 43, SH_('H') + .5); n_ = len(LC); f_ = int(SR * 1.1); LC[n_ - f_:] *= np.linspace(1, 0, f_) ** 1.2; put(LC, 0, .45, 0, .05)  # затухает на перемотке и переходит в музыку флэшбека  # «Caribbean Dreams» (Mazelo Nostra, CC BY-SA 3.0), тихо
     # FB: ночь, челеста-мотив тени → паника (быстрые щипки вниз)
-    chord(['D3', 'F3', 'A3'], sh('FB'), SH_('FB'), .16, 0, 1200)
+    chord(['D3', 'F3', 'A3'], sh('FB') - .5, SH_('FB') + .5, .16, 0, 1200)
     for k, n in enumerate(MOT[:4]): put(celesta(hz(n)), sh('FB') + .3 + k * .3, .2, -.2, .5)
     RUN = AT['fb2'] - .2
     for k, n in enumerate(['C6', 'A5', 'F5', 'D5', 'C5', 'A4', 'F4', 'D4']): put(pluck(hz(n), .2, .8), RUN + k * .07, .3, .3 - k * .08, .1)
@@ -68,7 +137,7 @@ def main_music():
     pass  # правило убрано: for k in range(int(SH_('S4') / .5)): put
     pass  # правило убрано: put(boom(.6, 1.6), AT['d4'], .4, 0, .3)
     # SS поиск: крадущийся шаг; «THERE» — блёстки
-    sneak(sh('SS'), AT['s4'], 1.0)
+    sneak(sh('S1'), AT['s4'], 1.0)
     for k, n in enumerate(['C6', 'E6', 'G6', 'C7']): put(celesta(hz(n)), AT['s4'] + k * .08, .25, .3, .6)
     # S1 дверь: рывок, толчок, тёплый аккорд за дверью
     s1 = sh('S1'); PUSH = AT['p2'] + .3
@@ -76,12 +145,27 @@ def main_music():
     put(riser(.8, .6), PUSH - .8, .35, 0, .3); put(boom(.5, 1.0), PUSH, .5, 0, .2)
     chord(['F3', 'A3', 'C4', 'E4'], PUSH + .3, end('S1') - PUSH + .5, .22)
     for k, n in enumerate(['C5', 'F5', 'A5', 'C6']): put(celesta(hz(n)), PUSH + .45 + k * .12, .25, .3, .5)
+    AWK = AT['s6'] + D['s6'] + .1; SS0 = sh('SS'); SCR = AT['s9'] + D['s9'] + .35   # отъезд камеры → «зажёванная плёнка»
+    global L, R, VERB
+    L0, R0b, V0 = L, R, VERB; L = np.zeros_like(L0); R = np.zeros_like(L0); VERB = np.zeros_like(L0)
+    JC = SS0 - 1.6; trk = cctrack('love-you-cf8e9e.mp3', 104.4, SCR + 1.2 - JC); trk[:int(SR * 1.4)] *= np.linspace(0, 1, int(SR * 1.4)) ** 1.5; put(trk, JC, .32, 0, .05)  # «Love You» (C.-F. von Steegen, CC BY-SA 2.0), тихо
+    bl, br, bv = L, R, VERB; L, R, VERB = L0, R0b, V0
+    i0 = int(SCR * SR); TS = .75; n = int(TS * SR); sp = (1 - np.arange(n) / n) ** 1.6; pos = i0 + np.cumsum(sp)
+    for src, dst, g in ((bl, L, 1.), (br, R, 1.), (bv, VERB, 1.)):
+        dst[:i0] += src[:i0] * g
+        warped = np.interp(pos, np.arange(len(src)), src) * np.linspace(1, 0, n) ** .5
+        dst[i0:i0 + n] += warped * g
+    put(cricket(1.9), AWK, .35, .4, .3); put(whist([hz("G5"), hz("E5"), hz("G5"), hz("C6")]), AWK + .65, .3, -.2, .3)
     # S5–S10 кафе
-    KNOCK = AT['g3'] - .3
-    lounge(sh('S5') + .2, KNOCK, .9)
-    put(pad([hz('C4'), hz('E4'), hz('G4')], KNOCK - AT['g7'], 1.5, .1, 2200), AT['g7'], .18, 0, .4); put(riser(KNOCK - AT['g7'] - .3, .5), AT['g7'] + .3, .2, 0, .3)
-    TOUCH = sh('S8') + 2.9
-    for k in range(8): put(pluck(hz(['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'][k]), .3, .6), sh('S8') + .9 + k * .25, .25, 0, .2)
+    KNOCK = AT['g3'] - .45
+    AWKC = AT['g8'] + D['g8'] + .2
+    LK2 = AT['i3'] + D['i3'] + .2; put(whist([hz('E5'), hz('G5'), hz('E5'), hz('D5'), hz('C5')], .28), LK2 + .35, .28, .3, .3); put(whist([hz('C5'), hz('E5'), hz('C5'), hz('B4')], .3), LK2 + .5, .2, -.3, .3)  # тени «невинно» насвистывают
+    lounge(sh('S5') + .2, AWKC, .9)
+    for k in range(int((KNOCK - AWKC) / .5)): put(tick(.5, 1500), AWKC + .2 + k * .5, .14, .2, .1)  # неловкая тишина: только часы
+    S7 = sh('S7'); put(pad([hz('C4'), hz('E4'), hz('G4')], KNOCK - S7, 1.5, .1, 2200), S7, .18, 0, .4)
+    for k, n in enumerate(['E3', 'D3', 'E3', 'G3']): put(pluck(hz(n), .25, .5), KNOCK - 1.1 + k * .25, .3, -.2, .1)  # крадущиеся щипки
+    TOUCH = AT['g3'] - .85
+    for k in range(8): put(pluck(hz(['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'][k]), .3, .6), TOUCH - .7 + k * .09, .25, 0, .2)
     for k, n in enumerate(['C6', 'E6', 'G6', 'C7', 'E7']): put(celesta(hz(n)), TOUCH + k * .07, .22, .4 - k * .15, .6)
     chord(['F3', 'A3', 'C4', 'E4', 'G4'], TOUCH, 2.0, .3, 0, 2400)
     for k, n in enumerate(['E4', 'G4', 'B4']): put(pluck(hz(n), .5, .6), AT['i2'] + D['i2'] + .1 + k * .18, .25, 0, .3)
@@ -155,13 +239,27 @@ def variants():
     if PART == 'P':
         t0 = sh('XP'); comic(t0, AT['mp1'] - .2, 104, .6); put(boom(.8, 1.6), AT['sp1'] - .05, .5, 0, .2); put(drone(hz('D2'), end('XP') - AT['sp1'] + 3, 1.), AT['sp1'], .5, 0, .3)
         for k in range(int((DUR - AT['sp1']) / .5)): put(tick(.6, 1700), AT['sp1'] + .6 + k * .5, .25, 0, .1)
-    if PART in ('Q', 'R', 'QE', 'RE'):  # фары → тяжёлый бит → удар на «Hands off» → гонг ROUND 1 → FIGHT!
-        t0 = sh('XQ'); put(riser(2.0, .6), t0, .3, 0, .3); put(bass(hz('E1'), 1.5), t0 + 2.0, .6, 0, .1)
-        for k in range(int((end('XQ') - t0 - 2.0) / .5)): put(kick(.9), t0 + 2.0 + k * .5, .35, 0, 0); put(hat(.7), t0 + 2.25 + k * .5, .2, .3, 0)
-        put(boom(.8, 1.6), t0 + 3.8, .5, 0, .3); put(boom(.7, 1.2), AT['ex1'] - .05, .5, 0, .2); put(riser(1.0, .6), AT['sh1'] - .2, .3, 0, .3)
-        k0 = sh('KQ'); put(boom(1.0, 1.8), k0 + .1, .6, 0, .3); put(boom(.9, 1.4), k0 + 1.2, .5, 0, .2); put(boom(1.2, 2.0), k0 + 2.2, .7, 0, .3)
-        for k in range(int((DUR - k0 - 2.2) / .25)): put(kick(.8), k0 + 2.2 + k * .25, .28, 0, 0)
-        for k, n in enumerate(['E3', 'G3', 'A3', 'B3', 'E4']): put(pluck(hz(n), .3, .9), k0 + 2.2 + k * .12, .35, 0, .1)
+    if PART in ('Q', 'R', 'QE', 'RE'):  # бас машины → тишина на двери → удар стоп-кадра → тяжёлый бит → тишина «Hold my hat» → бой (тайко-бит) → удар-стоп
+        t0 = sh('XQ'); DO = AT['ms2'] + D['ms2'] + .25; BS = DO + .45; FZ0 = BS + 1.1; FZ1 = FZ0 + 1.3; SH = AT['lg1']; S2 = AT['sh3']
+        put(drone(hz('D2'), DO - t0, 1.), t0, .35, 0, .3)
+        k = 0
+        while t0 + .4 + k * .48 < DO - .1:
+            tt = t0 + .4 + k * .48; g = min(1, .35 + k * .12) * (.45 if any(AT[x] - .1 < tt < AT[x] + D[x] for x in ('mb1', 'sb1', 'ms2')) else 1); put(kick(1.0), tt, .5 * g, 0, 0); put(bass(hz('E1'), .4), tt, .45 * g, 0, .05); put(hat(.6), tt + .24, .14 * g, .3, 0); k += 1
+        put(boom(.6, 1.0), AT['mb1'] - .05, .35, 0, .2)
+        put(boom(.9, 1.6), BS, .45, 0, .3); put(riser(1.0, .6), BS + .1, .3, 0, .2)
+        put(boom(1.3, 2.4), FZ0, .75, 0, .4); put(swell(1.2, .8), FZ0 + .1, .3, 0, .4)
+        put(drone(hz('C2'), SH - FZ1, 1.), FZ1, .45, 0, .3); chord(['C3', 'Eb3', 'Gb3'], FZ1, SH - FZ1, .18, 0, 1100)
+        k = 0
+        while FZ1 + k * .6 < SH - .3:
+            tt = FZ1 + k * .6; put(kick(1.0), tt, .45, 0, 0); put(hat(.7), tt + .3, .16, .3, 0)
+            if k % 2: put(snare(.9), tt, .25, 0, .15)
+            k += 1
+        put(boom(.7, 1.2), AT['ex1'] - .05, .45, 0, .2); put(boom(.8, 1.4), AT['ex2'] - .05, .5, 0, .2); put(riser(1.4, .5), AT['ex2'] + .6, .25, 0, .2)
+        put(riser(max(.6, S2 - SH - .3), .7), SH + .2, .3, 0, .3); put(boom(.8, 1.4), AT['ex4'] - .05, .45, 0, .2); put(boom(1.0, 2.0), S2 + .3, .6, 0, .3)
+        k0 = sh('KQ'); A2 = AT['an2']; FZ = A2 + .1 + .5; M0 = AT['sh3'] + .25
+        nw = cctrack('night-warrior.mp3', 0, DUR - M0 + .2); n = len(nw); fo = int(SR * 2.8); nw[n - fo:] *= np.linspace(1, 0, fo) ** 1.4; nw[:int(SR * .15)] *= np.linspace(0, 1, int(SR * .15))
+        put(nw, M0, .5, 0, .05)   # «Night Warrior» — загружено пользователем (музыка игры)
+        put(boom(1.2, 2.0), k0 + .05, .35, 0, .3); put(boom(1.6, 3.0), FZ, .55, 0, .5)
         return
     if PART in 'NOP': return
     c = ('K' if PART in 'DEFG' else 'C') + PART; t0 = sh(c)
