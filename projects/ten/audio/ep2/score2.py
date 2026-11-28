@@ -116,9 +116,9 @@ def main_music():
     # H: холодное начало — томный пэд и лаунж, хлоп-«перемотка»
     KS = kissfx(); tt = .15; k = 0
     while tt < end('H') - .7:
-        put(KS[k % len(KS)], tt, .32 if not (AT['h1'] - .05 < tt < AT['h1'] + D['h1']) else .16, (-.2, .15, -.05)[k % 3], .15); tt += .38 + .17 * ((k * 7) % 3) / 2; k += 1
-    K5 = next(x for x, f in zip(KS, sorted(__import__('glob').glob(os.path.join(R0, 'kiss', '*.mp3')))) if 'kiss-sound-effect' in f); tt = 0.0
-    while tt < end('H') - .8: put(K5, tt, .3 if not (AT['h1'] - .05 < tt < AT['h1'] + D['h1']) else .15, .1, .15); tt += .85
+        put(KS[k % len(KS)], tt, .24 if not (AT['h1'] - .05 < tt < AT['h1'] + D['h1']) else .16, (-.2, .15, -.05)[k % 3], .15); tt += .38 + .17 * ((k * 7) % 3) / 2; k += 1
+    K5 = next(x for x, f in zip(KS, sorted(__import__('glob').glob(os.path.join(R0, 'kiss', '*.mp3')))) if 'kiss-sound-effect' in f).copy(); K5 *= np.interp(np.arange(len(K5)) / SR, [0, .08, .14, .55, .62, 9], [1, 1, 2.4, 2.4, .7, .7]); tt = 0.0  # женский стон 0.1–0.6 с в K5 — громче, чмок тише, чтобы стон был слышен
+    while tt < end('H') - .8: put(K5, tt, .34 if not (AT['h1'] - .05 < tt < AT['h1'] + D['h1']) else .2, .1, .15); tt += .85
     LC = cctrack('caribbean-dreams-leon-ard-49743d.mp3', 43, SH_('H') + .5); n_ = len(LC); f_ = int(SR * 1.1); LC[n_ - f_:] *= np.linspace(1, 0, f_) ** 1.2; put(LC, 0, .45, 0, .05)  # затухает на перемотке и переходит в музыку флэшбека  # «Caribbean Dreams» (Mazelo Nostra, CC BY-SA 3.0), тихо
     # FB: ночь, челеста-мотив тени → паника (быстрые щипки вниз)
     chord(['D3', 'F3', 'A3'], sh('FB') - .5, SH_('FB') + .5, .16, 0, 1200)
@@ -145,10 +145,10 @@ def main_music():
     put(riser(.8, .6), PUSH - .8, .35, 0, .3); put(boom(.5, 1.0), PUSH, .5, 0, .2)
     chord(['F3', 'A3', 'C4', 'E4'], PUSH + .3, end('S1') - PUSH + .5, .22)
     for k, n in enumerate(['C5', 'F5', 'A5', 'C6']): put(celesta(hz(n)), PUSH + .45 + k * .12, .25, .3, .5)
-    AWK = AT['s6'] + D['s6'] + .1; R0 = sh('SS'); SCR = AT['s9'] + D['s9'] + .35   # отъезд камеры → «зажёванная плёнка»
+    AWK = AT['s6'] + D['s6'] + .1; SS0 = sh('SS'); SCR = AT['s9'] + D['s9'] + .35   # отъезд камеры → «зажёванная плёнка»
     global L, R, VERB
     L0, R0b, V0 = L, R, VERB; L = np.zeros_like(L0); R = np.zeros_like(L0); VERB = np.zeros_like(L0)
-    JC = R0 - 1.6; trk = cctrack('love-you-cf8e9e.mp3', 104.4, SCR + 1.2 - JC); trk[:int(SR * 1.4)] *= np.linspace(0, 1, int(SR * 1.4)) ** 1.5; put(trk, JC, .32, 0, .05)  # «Love You» (C.-F. von Steegen, CC BY-SA 2.0), тихо
+    JC = SS0 - 1.6; trk = cctrack('love-you-cf8e9e.mp3', 104.4, SCR + 1.2 - JC); trk[:int(SR * 1.4)] *= np.linspace(0, 1, int(SR * 1.4)) ** 1.5; put(trk, JC, .32, 0, .05)  # «Love You» (C.-F. von Steegen, CC BY-SA 2.0), тихо
     bl, br, bv = L, R, VERB; L, R, VERB = L0, R0b, V0
     i0 = int(SCR * SR); TS = .75; n = int(TS * SR); sp = (1 - np.arange(n) / n) ** 1.6; pos = i0 + np.cumsum(sp)
     for src, dst, g in ((bl, L, 1.), (br, R, 1.), (bv, VERB, 1.)):
