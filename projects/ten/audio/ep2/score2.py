@@ -106,7 +106,7 @@ def whist(notes, dur=.32):
 def main_music():
     MOT = ['A5', 'G5', 'F5', 'G5', 'A5', 'C6', 'A5']
     # H: холодное начало — томный пэд и лаунж, хлоп-«перемотка»
-    put(cctrack('caribbean-dreams-leon-ard-49743d.mp3', 43, SH_('H') - .45), sh('H'), .3, 0, .05)  # «Caribbean Dreams» (Mazelo Nostra, CC BY-SA 3.0), тихо
+    put(cctrack('caribbean-dreams-leon-ard-49743d.mp3', 43, SH_('H') - .3), 0, .45, 0, .05)  # «Caribbean Dreams» (Mazelo Nostra, CC BY-SA 3.0), тихо
     put(riser(.6, .6), end('H') - .8, .3, 0, .2); put(swell(.5, .7), end('H') - .5, .4, 0, .2)
     # FB: ночь, челеста-мотив тени → паника (быстрые щипки вниз)
     chord(['D3', 'F3', 'A3'], sh('FB'), SH_('FB'), .16, 0, 1200)
@@ -136,7 +136,7 @@ def main_music():
     AWK = AT['s6'] + D['s6'] + .1; R0 = sh('SS'); SCR = AT['s9'] + D['s9'] + .35   # отъезд камеры → «зажёванная плёнка»
     global L, R, VERB
     L0, R0b, V0 = L, R, VERB; L = np.zeros_like(L0); R = np.zeros_like(L0); VERB = np.zeros_like(L0)
-    put(cctrack('love-you-cf8e9e.mp3', 106, SCR + 1.2 - R0), R0 + .05, .3, 0, .05)  # «Love You» (C.-F. von Steegen, CC BY-SA 2.0), тихо
+    JC = R0 - 1.6; trk = cctrack('love-you-cf8e9e.mp3', 104.4, SCR + 1.2 - JC); trk[:int(SR * 1.4)] *= np.linspace(0, 1, int(SR * 1.4)) ** 1.5; put(trk, JC, .32, 0, .05)  # «Love You» (C.-F. von Steegen, CC BY-SA 2.0), тихо
     bl, br, bv = L, R, VERB; L, R, VERB = L0, R0b, V0
     i0 = int(SCR * SR); TS = .75; n = int(TS * SR); sp = (1 - np.arange(n) / n) ** 1.6; pos = i0 + np.cumsum(sp)
     for src, dst, g in ((bl, L, 1.), (br, R, 1.), (bv, VERB, 1.)):
@@ -243,18 +243,10 @@ def variants():
             k += 1
         put(boom(.7, 1.2), AT['ex1'] - .05, .45, 0, .2); put(boom(.8, 1.4), AT['ex2'] - .05, .5, 0, .2); put(riser(1.4, .5), AT['ex2'] + .6, .25, 0, .2)
         put(riser(max(.6, S2 - SH - .3), .7), SH + .2, .3, 0, .3); put(boom(.8, 1.4), AT['ex4'] - .05, .45, 0, .2); put(boom(1.0, 2.0), S2 + .3, .6, 0, .3)
-        k0 = sh('KQ'); A1 = AT['an1']; A2 = AT['an2']; TPL = k0 + 1.3; TPR = TPL + 2.3; TP1 = TPR + 2.4; LUN = A2 + .1; FZ = LUN + .5
-        put(boom(1.0, 1.8), k0 + .05, .55, 0, .3); put(drone(hz('D2'), FZ - k0, 1.), k0, .35, 0, .3); chord(['D3', 'F3', 'A3'], k0, FZ - k0, .14, 0, 1200)
-        k = 0
-        while k0 + .4 + k * .5 < A1 - .2:   # тайко-шаг: удар на каждую строку таблицы
-            tt = k0 + .4 + k * .5; put(kick(1.0), tt, .45, 0, .1); put(boom(.35, .5), tt, .18, 0, .2)
-            if k % 2: put(snare(.7), tt + .25, .18, 0, .15)
-            k += 1
-        put(boom(1.4, 2.6), A1 - .2, .45, 0, .4)
-        k = 0
-        while A1 + .5 + k * .07 < A2: put(kick(.6 + .4 * k / 12), A1 + .5 + k * .07, .22 + .02 * k, 0, 0); k += 1
-        put(boom(1.2, 2.0), A2 + .3, .55, 0, .3); put(riser(FZ - A2, .9), A2, .4, 0, .3)
-        put(boom(1.6, 3.0), FZ, .9, 0, .5); chord(['D2', 'A2', 'D3', 'F3'], FZ + .6, DUR - FZ, .2, 0, 1200)
+        k0 = sh('KQ'); A2 = AT['an2']; FZ = A2 + .1 + .5; M0 = AT['sh3'] + .25
+        nw = cctrack('night-warrior.mp3', 0, DUR - M0 + .2); n = len(nw); fo = int(SR * 2.8); nw[n - fo:] *= np.linspace(1, 0, fo) ** 1.4; nw[:int(SR * .15)] *= np.linspace(0, 1, int(SR * .15))
+        put(nw, M0, .5, 0, .05)   # «Night Warrior» — загружено пользователем (музыка игры)
+        put(boom(1.2, 2.0), k0 + .05, .35, 0, .3); put(boom(1.6, 3.0), FZ, .55, 0, .5)
         return
     if PART in 'NOP': return
     c = ('K' if PART in 'DEFG' else 'C') + PART; t0 = sh(c)

@@ -111,3 +111,6 @@
   касание рук (и теней на стене) → рывок → кофе пролит; сцена S8 убрана; две чашки (Sam/Mia), пирожное; в таймлапсе пятна нет, чашки пустеют, пирожное съедено, оба отпивают;
   «No. No. No. No…» (клон голоса тени); «Heh.» — пауза — «Or what, little guy?»; после «Or this.» без лишней секунды; постер без слогана/титров. ~1:56 → `render/shadow-quit-ep2-v15.mp4`.
   Подпись к посту: Sounds: Oculus Audio Pack by Meta (CC BY 4.0); Music: «Caribbean Dreams» by Mazelo Nostra (CC BY-SA 3.0), «Love You» by Carl-Friedrich von Steegen (CC BY-SA 2.0).
+- 2026-11-28 v16: начало — «Our shadows are making out» = закадровый голос (подпись SAM · VOICE-OVER, рот не двигается), музыка с 0 с громче; «Hey there, gorgeous» — снова бас-мачо (метка SAM'S SHADOW);
+  «Love You» начинается ещё в сцене дома (J-cut, плавный ввод) и идёт под реплику; в кафе до Sam — одна чашка (Mia), две — когда сидят вместе; после «*whistles*» +1 с до перехода;
+  финал: «Night Warrior» (Shadow Fight 2, файл пользователя — музыка игры, авторские права: возможен мьют/ограничение в соцсетях) с «Or this.» до конца, затухание 2,8 с. ~1:57 → `render/shadow-quit-ep2-v16.mp4`.

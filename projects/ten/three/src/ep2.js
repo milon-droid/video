@@ -75,7 +75,7 @@ function at0(m, x, y, z) { m.position.set(x, y, z); return m; }
 const coffee = (cup, k) => { const d = cup.children[1]; d.visible = k > .04; d.position.y = .03 + .048 * k; d.scale.setScalar(lerp(.85, 1, k)); };
 const eatCake = k => { cake.userData.slice.forEach(m => m.scale.set(1, 1, 1)); cake.userData.slice.forEach(m => { m.scale.x = m.scale.z = lerp(1, .15, k); m.visible = k < .97; }); };
 const extraCups = [[-.12, .02], [.25, -.05], [-.25, -.12], [.05, -.25]].map(([x, z]) => { const c = cafe.cupM.clone(); c.position.set(x, .44, cafe.TZ + z); c.rotation.set(0, 0, 0); cafe.g.add(c); c.visible = false; return c; });
-const hideAll = () => { if (typeof arena !== 'undefined') { arena.visible = false; cloneA.holder.visible = false; cloneB.holder.visible = false; hat2.visible = false; shade.root.rotation.z = 0; exMan.root.visible = false; } if (typeof carFill !== 'undefined') carFill.intensity = 0; if (typeof exMan !== 'undefined') exMan.root.visible = false; if (typeof car !== 'undefined') { car.visible = false; headL.intensity = 0; } if (typeof exSh !== 'undefined') exSh.holder.visible = false; if (typeof neighbors !== 'undefined') neighbors.forEach(n => n.root.visible = false); extraCups.forEach(c => c.visible = false); if (typeof jogSh !== 'undefined') jogSh.holder.visible = false; cafe.barista.root.visible = true; cafe.barista.root.position.set(2.5, 0, -1.25); cafe.barista.root.rotation.set(0, 0, 0); applyPose(cafe.barista, POSE.stand, 0, {}, 11); cafe.tray.position.set(2.2, .67, -.85); cafe.tray.rotation.set(0, 0, 0); miaSh.tail.scale.setScalar(1); if (typeof dad !== 'undefined') { dad.root.visible = false; dadSh.holder.visible = false; babySh.holder.visible = false; phone2.visible = false; } if (typeof jogger !== 'undefined') jogger.root.visible = false; if (typeof catHat !== 'undefined') { catHat.visible = false; pix2.g.visible = false; } miaSh.aL.sh.scale.y = 1; cafe.cupS.visible = true; cafe.cupS.position.set(.24, .44, cafe.TZ + .08); cafe.cupS.rotation.set(0, 0, 0); cafe.cupM.rotation.z = 0; cafe.cupM.position.set(-.2, .44, cafe.TZ + .1); cafe.spill.visible = false; cafe.spill.position.set(-.08, .439, cafe.TZ + .12); if (typeof cake !== 'undefined') { coffee(cafe.cupM, 1); coffee(cafe.cupS, 1); eatCake(0); }  shade.aR.sh.scale.y = 1; if (typeof sunDisc !== 'undefined') sunDisc.visible = false; [hero.root, mia.root].forEach(r => r.visible = false); shade.holder.visible = false; miaSh.holder.visible = false; hat.visible = false; tie.visible = false; flower.visible = false; };
+const hideAll = () => { if (typeof arena !== 'undefined') { arena.visible = false; cloneA.holder.visible = false; cloneB.holder.visible = false; hat2.visible = false; shade.root.rotation.z = 0; exMan.root.visible = false; } if (typeof carFill !== 'undefined') carFill.intensity = 0; if (typeof exMan !== 'undefined') exMan.root.visible = false; if (typeof car !== 'undefined') { car.visible = false; headL.intensity = 0; } if (typeof exSh !== 'undefined') exSh.holder.visible = false; if (typeof neighbors !== 'undefined') neighbors.forEach(n => n.root.visible = false); extraCups.forEach(c => c.visible = false); if (typeof jogSh !== 'undefined') jogSh.holder.visible = false; cafe.barista.root.visible = true; cafe.barista.root.position.set(2.5, 0, -1.25); cafe.barista.root.rotation.set(0, 0, 0); applyPose(cafe.barista, POSE.stand, 0, {}, 11); cafe.tray.position.set(2.2, .67, -.85); cafe.tray.rotation.set(0, 0, 0); miaSh.tail.scale.setScalar(1); if (typeof dad !== 'undefined') { dad.root.visible = false; dadSh.holder.visible = false; babySh.holder.visible = false; phone2.visible = false; } if (typeof jogger !== 'undefined') jogger.root.visible = false; if (typeof catHat !== 'undefined') { catHat.visible = false; pix2.g.visible = false; } miaSh.aL.sh.scale.y = 1; cafe.cupS.visible = true; cafe.cupS.position.set(.24, .44, cafe.TZ + .08); cafe.cupS.rotation.set(0, 0, 0); cafe.cupM.rotation.z = 0; cafe.cupM.position.set(-.2, .44, cafe.TZ + .1); cafe.spill.visible = false; cafe.spill.position.set(-.08, .439, cafe.TZ + .12); cafe.cupM.visible = true; if (typeof cake !== 'undefined') { cake.visible = true; coffee(cafe.cupM, 1); coffee(cafe.cupS, 1); eatCake(0); }  shade.aR.sh.scale.y = 1; if (typeof sunDisc !== 'undefined') sunDisc.visible = false; [hero.root, mia.root].forEach(r => r.visible = false); shade.holder.visible = false; miaSh.holder.visible = false; hat.visible = false; tie.visible = false; flower.visible = false; };
 setFade(hero, 1, 1, false); setFade(mia, 1, 1, false);
 let FX = {};
 // сидя: бёдра вперёд, колени вниз; SY — опускание корня до сиденья
@@ -139,7 +139,7 @@ S.S1 = (t, T) => { useSet('front'); hideAll(); flower.visible = true;
 S.H = (t, T) => { useSet('cafe'); hideAll(); coffee(cafe.cupM, .1); coffee(cafe.cupS, .1); eatCake(1);
   // держатся за руки через стол (иначе тени не могут) — сгорают со стыда; тени целуются взасос; бариста и посетитель пялятся
   const HOLD = { aR: [1.35, .35, .15] }, HOLDM = { aL: [1.35, -.35, .15] };
-  seatSam(t, sit({ ...HOLD, lean: .12, headY: -.6, headX: .25 + Math.sin(t * 2) * .03 }), { expr: 'scared', smile: 0, lookX: -.9, lookY: -.6, mouth: talkG(T, 'h1'), wide: true });
+  seatSam(t, sit({ ...HOLD, lean: .12, headY: -.6, headX: .25 + Math.sin(t * 2) * .03 }), { expr: 'scared', smile: 0, lookX: -.9, lookY: -.6, mouth: 0, wide: true });
   seatMia(t, sit({ ...HOLDM, lean: .12, headY: .6, headX: .3, aR: [1.1, -.3, 2.3] }), { expr: 'scared', smile: 0, lookX: .9, lookY: -.7, lid: .3 });
   kissPair(t, .05, .42, WZc, { sc: 1.0 });
   barista.root.visible = false; if (0) put(barista, 1.25, -.05, -Math.PI / 2 + .5, { ...POSE.stand, aR: [1.2, -.1, 1.6], lean: -.08 }, t, { expr: 'surprised', wide: true, mouth: .8, lookX: -.9 }, 0, 11);
@@ -151,7 +151,7 @@ S.H = (t, T) => { useSet('cafe'); hideAll(); coffee(cafe.cupM, .1); coffee(cafe.
     [hero, mia].forEach((c, i) => { const h = wpos(c.head); const [hx, hy] = toScreen(h.x, h.y, h.z); sweat(hx + (i ? 60 : -60), hy - 60 + (t % 1) * 20, 1); ctx.save(); ctx.globalAlpha = .7; ctx.fillStyle = '#ff5a7a'; ctx.beginPath(); ctx.ellipse(hx, hy + 10, 40, 14, 0, 0, 7); ctx.fill(); ctx.restore(); });
     if (0) { const h = wpos(barista.head); const [bx, by] = toScreen(h.x, h.y, h.z); ctx.save(); ctx.font = '900 70px Unb'; ctx.fillStyle = '#ffd36a'; ctx.strokeStyle = '#140a1e'; ctx.lineWidth = 12; ctx.textAlign = 'center'; ctx.strokeText('!!', bx, by - 90); ctx.fillText('!!', bx, by - 90); ctx.restore(); }
     band(shade, hero, t, .8); band(miaSh, mia, t, .8);
-    drawLines(T, { h1: { y: 1500, accent: ['making'] } });
+    drawLines(T, { h1: { y: 1500, accent: ['making'], who: 'SAM · VOICE-OVER' } });
     if (rw > 0) { ctx.save(); ctx.globalAlpha = rw * .5; for (let i = 0; i < 14; i++) { ctx.fillStyle = i % 2 ? '#fff' : '#000'; ctx.fillRect(0, ((i * 160 + t * 2400) % 1920), 1080, 14 + h1(i) * 30); } ctx.restore();  } };
 };
 // FB. ФЛЭШБЕК «LAST NIGHT»: тень увидела тень Mia — и трусливо удрала
@@ -353,7 +353,7 @@ function seatSam(t, pose, face) { put(hero, cafe.TX - .52, cafe.TZ, Math.PI / 2,
 // тень сидящего: тот же риг на стене, правее и выше хозяина (свет из окна слева)
 function wallShade(Sh, ownerX, pose, t, face, seed, { dx = .3, y = .42, turn = 0, sc = 1.0, op = 1 } = {}) { applyPose(Sh, pose, t, face, seed); placeShade(Sh, { x: ownerX + dx, z: WZc + (Sh === shade ? .004 : 0), rise: 1, scale: sc, turn, op }); Sh.holder.position.y = y; }
 const READ = sit({ aL: [.9, .3, 1.6], aR: [.9, -.3, 1.6], headX: .3 });
-S.S5 = (t, T) => { useSet('cafe'); hideAll();
+S.S5 = (t, T) => { useSet('cafe'); hideAll(); cafe.cupM.visible = false; cake.visible = false;
   seatMia(t, { ...READ, headY: t > 4.8 ? -.3 : 0 }, { expr: 'calm', smile: .5, lookY: -.8 });
   wallShade(miaSh, cafe.TX + .52, READ, t, { mood: 'calm', look: 0 }, 7, { turn: -Math.PI / 2 }); miaSh.tail.rotation.x = Math.sin(t * 2.2) * .12;
   // Sam у входа (справа на переднем плане, спиной) и его тень входит в кадр по стене
@@ -370,7 +370,7 @@ S.S5 = (t, T) => { useSet('cafe'); hideAll();
     drawLines(T, { e1: { y: 380, n: 18 }, e5: { y: 380, size: 110 } }); };
 };
 // 6. Sam подходит и садится; тени на стене робко косятся
-S.S6 = (t, T) => { useSet('cafe'); hideAll(); const f1 = lt('f1'), f2 = lt('f2'), SITT = f2 + .9;
+S.S6 = (t, T) => { useSet('cafe'); hideAll(); cafe.cupM.visible = false; cake.visible = false; const f1 = lt('f1'), f2 = lt('f2'), SITT = f2 + .9;
   const lookUp = ease(t, f1 + .6, f1 + 1.0);
   seatMia(t, { ...READ, headX: lerp(.3, -.05, lookUp), headY: lerp(0, .25, lookUp), aL: [lerp(.9, .6, lookUp), .3, 1.6] }, { expr: t > f2 ? 'happy' : 'surprised', smile: t > f2 ? 1 : .3, lookX: -lookUp * .8, mouth: talkG(T, 'f2') });
   wallShade(miaSh, cafe.TX + .52, t > f2 + .1 && t < f2 + 1.2 ? { ...READ, aR: [.3, -2.6, 2.2], headZ: -.25, headY: .25 } : { ...READ, headY: lerp(0, .25, lookUp) }, t, { mood: t > f2 ? 'happy' : 'calm', look: 0 }, 7, { turn: -Math.PI / 2 });
