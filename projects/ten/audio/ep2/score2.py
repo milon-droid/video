@@ -117,8 +117,8 @@ def main_music():
     KS = kissfx(); tt = .15; k = 0
     while tt < end('H') - .7:
         put(KS[k % len(KS)], tt, .24 if not (AT['h1'] - .05 < tt < AT['h1'] + D['h1']) else .16, (-.2, .15, -.05)[k % 3], .15); tt += .38 + .17 * ((k * 7) % 3) / 2; k += 1
-    K5 = next(x for x, f in zip(KS, sorted(__import__('glob').glob(os.path.join(R0, 'kiss', '*.mp3')))) if 'kiss-sound-effect' in f).copy(); K5 *= np.interp(np.arange(len(K5)) / SR, [0, .08, .14, .55, .62, 9], [1, 1, 2.4, 2.4, .7, .7]); tt = 0.0  # женский стон 0.1–0.6 с в K5 — громче, чмок тише, чтобы стон был слышен
-    while tt < end('H') - .8: put(K5, tt, .34 if not (AT['h1'] - .05 < tt < AT['h1'] + D['h1']) else .2, .1, .15); tt += .85
+    K5 = next(x for x, f in zip(KS, sorted(__import__('glob').glob(os.path.join(R0, 'kiss', '*.mp3')))) if 'kiss-sound-effect' in f).copy(); K5 *= np.interp(np.arange(len(K5)) / SR, [0, .08, .14, .55, .62, 9], [1, 1, 4, 4, .6, .6]); tt = 0.0  # женский стон 0.1–0.6 с в K5 — громче, чмок тише, чтобы стон был слышен
+    while tt < end('H') - .8: put(K5, tt, .45 if not (AT['h1'] - .05 < tt < AT['h1'] + D['h1']) else .28, .1, .15); tt += .85
     LC = cctrack('caribbean-dreams-leon-ard-49743d.mp3', 43, SH_('H') + .5); n_ = len(LC); f_ = int(SR * 1.1); LC[n_ - f_:] *= np.linspace(1, 0, f_) ** 1.2; put(LC, 0, .45, 0, .05)  # затухает на перемотке и переходит в музыку флэшбека  # «Caribbean Dreams» (Mazelo Nostra, CC BY-SA 3.0), тихо
     # FB: ночь, челеста-мотив тени → паника (быстрые щипки вниз)
     chord(['D3', 'F3', 'A3'], sh('FB') - .5, SH_('FB') + .5, .16, 0, 1200)
