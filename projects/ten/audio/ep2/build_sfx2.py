@@ -78,7 +78,6 @@ def main_sfx():
     lib(AT['fb2'] + .2, "oc-BIRDFowl_Chicken_OS_01", .45, align="start")
     lib(ST['S10B'] + .6, "oc-BIRDFowl_Chicken_OS_01", .5, align="start"); lib(ST['S10B'] + 1.8, "oc-BIRDFowl_Chicken_OS_01", .4, align="start", rate=1.2)
     for k in range(3): lib(ST['S10B'] + 2.4 + k * .18, "foley-glass-touch", .45)
-    for k in range(7): lib(ST['H'] + .3 + k * .55, "pop-large-bubble", .35, rate=.75 + (k % 3) * .12)
 
 def variants():
     if PART in ('QE', 'RE'):

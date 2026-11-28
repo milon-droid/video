@@ -1023,55 +1023,6 @@
 "gain": 0.45
 },
 {
-"t": 0.3,
-"type": "lib",
-"id": "pop-large-bubble",
-"gain": 0.35,
-"rate": 0.75
-},
-{
-"t": 0.85,
-"type": "lib",
-"id": "pop-large-bubble",
-"gain": 0.35,
-"rate": 0.87
-},
-{
-"t": 1.4,
-"type": "lib",
-"id": "pop-large-bubble",
-"gain": 0.35,
-"rate": 0.99
-},
-{
-"t": 1.95,
-"type": "lib",
-"id": "pop-large-bubble",
-"gain": 0.35,
-"rate": 0.75
-},
-{
-"t": 2.5,
-"type": "lib",
-"id": "pop-large-bubble",
-"gain": 0.35,
-"rate": 0.87
-},
-{
-"t": 3.05,
-"type": "lib",
-"id": "pop-large-bubble",
-"gain": 0.35,
-"rate": 0.99
-},
-{
-"t": 3.6,
-"type": "lib",
-"id": "pop-large-bubble",
-"gain": 0.35,
-"rate": 0.75
-},
-{
 "t": 87.614,
 "type": "lib",
 "id": "oc-AMBForst_Night_LOOP_01",

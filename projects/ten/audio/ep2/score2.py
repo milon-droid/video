@@ -94,6 +94,14 @@ def cctrack(name, start, d):   # трек CC (cc/*.mp3) → моно-масси�
     import subprocess
     f = os.path.join(R0, 'cc', name); raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(start), '-t', str(d), '-i', f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout
     a = np.frombuffer(raw, np.float32).astype(np.float64); n = len(a); fade = np.minimum(1, np.arange(n) / (SR * .3)) * np.minimum(1, (n - np.arange(n)) / (SR * .4)); return a * fade
+def kissfx():   # настоящие чмоки (Freesound, CC0) — kiss/*.mp3
+    import subprocess, glob
+    out = []
+    for f in sorted(glob.glob(os.path.join(R0, 'kiss', '*.mp3'))):
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(SR), '-af', 'silenceremove=start_periods=1:start_threshold=-40dB', '-f', 'f32le', '-'], capture_output=True).stdout
+        a = np.frombuffer(raw, np.float32).astype(np.float64)
+        if len(a): out.append(a[:int(SR * 1.2)] / (np.abs(a).max() + 1e-9))
+    return out
 def cricket(d):
     n = int(SR * d); tt = np.arange(n) / SR; car = np.sin(2 * np.pi * 4300 * tt); gate = ((tt * 18) % 1 < .45) * ((tt * 1.6) % 1 < .55)
     return car * gate * .3
@@ -106,6 +114,9 @@ def whist(notes, dur=.32):
 def main_music():
     MOT = ['A5', 'G5', 'F5', 'G5', 'A5', 'C6', 'A5']
     # H: холодное начало — томный пэд и лаунж, хлоп-«перемотка»
+    KS = kissfx(); tt = .15; k = 0
+    while tt < end('H') - .7:
+        put(KS[k % len(KS)], tt, .32 if not (AT['h1'] - .05 < tt < AT['h1'] + D['h1']) else .16, (-.2, .15, -.05)[k % 3], .15); tt += .38 + .17 * ((k * 7) % 3) / 2; k += 1
     LC = cctrack('caribbean-dreams-leon-ard-49743d.mp3', 43, SH_('H') + .5); n_ = len(LC); f_ = int(SR * 1.1); LC[n_ - f_:] *= np.linspace(1, 0, f_) ** 1.2; put(LC, 0, .45, 0, .05)  # затухает на перемотке и переходит в музыку флэшбека  # «Caribbean Dreams» (Mazelo Nostra, CC BY-SA 3.0), тихо
     # FB: ночь, челеста-мотив тени → паника (быстрые щипки вниз)
     chord(['D3', 'F3', 'A3'], sh('FB') - .5, SH_('FB') + .5, .16, 0, 1200)
