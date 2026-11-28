@@ -18,10 +18,9 @@ def main_sfx():
     RUN = AT['fb2'] - .2; lib(RUN + 1.0, "oc-FGHTImpt_PunchHardest_OS_01", .7, align="start"); lib(RUN + 1.0, "impact-deep-hard", .5)
     W0 = AT['b19'] + .3; lib(W0 - .1, "reverse-whoosh-medium-strong", .5, align="start"); lib(W0, "click-latch-firm", .3); lib(W0 + 1.6, "whoosh-fast-soft", .45, align="start")
     lib(ST['CAT'] + 1.8, "digital-power-up", .35, align="start"); lib(ST['CAT'] + 2.2, "shimmer-medium-bright", .3, align="start")
-    for k in ('FB', 'SS', 'S12'): lib(ST[k] - .4, "whoosh-slow-soft", .75, align="start")
+    for k in ('SS', 'S12'): lib(ST[k] - .4, "whoosh-slow-soft", .75, align="start")
     # H: зал, поцелуй теней, «перемотка»
     h = ST['H']; amb('H', 'H', "oc-CRWDConv_Restaurant_LOOP_01", .15); lib(h + .3, "shimmer-long-soft", .35, align="start")
-    lib(end('H') - .8, "transform-stretch", .5, align="start", rate=1.6); lib(end('H') - .45, "whoosh-fast-hard", .55, align="start")
     # FB: ночь, шаги, «ой» и побег
     fb = ST['FB']; amb('FB', 'FB', "oc-AMBForst_Night_LOOP_01", .3)
     for i in range(4): lib(fb + .2 + i * .45, "oc-FEETHmn_ShoeConcreteLand_OS_0%d" % (1 + i % 2), .2, align="start")

@@ -106,8 +106,7 @@ def whist(notes, dur=.32):
 def main_music():
     MOT = ['A5', 'G5', 'F5', 'G5', 'A5', 'C6', 'A5']
     # H: холодное начало — томный пэд и лаунж, хлоп-«перемотка»
-    put(cctrack('caribbean-dreams-leon-ard-49743d.mp3', 43, SH_('H') - .3), 0, .45, 0, .05)  # «Caribbean Dreams» (Mazelo Nostra, CC BY-SA 3.0), тихо
-    put(riser(.6, .6), end('H') - .8, .3, 0, .2); put(swell(.5, .7), end('H') - .5, .4, 0, .2)
+    LC = cctrack('caribbean-dreams-leon-ard-49743d.mp3', 43, SH_('H') + 1.1); n_ = len(LC); f_ = int(SR * 1.0); LC[n_ - f_:] *= np.linspace(1, 0, f_) ** 1.3; put(LC, 0, .45, 0, .05)  # L-кат: музыка кафе уходит на флэшбек и затихает  # «Caribbean Dreams» (Mazelo Nostra, CC BY-SA 3.0), тихо
     # FB: ночь, челеста-мотив тени → паника (быстрые щипки вниз)
     chord(['D3', 'F3', 'A3'], sh('FB'), SH_('FB'), .16, 0, 1200)
     for k, n in enumerate(MOT[:4]): put(celesta(hz(n)), sh('FB') + .3 + k * .3, .2, -.2, .5)

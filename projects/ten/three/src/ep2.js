@@ -144,7 +144,7 @@ S.H = (t, T) => { useSet('cafe'); hideAll(); coffee(cafe.cupM, .1); coffee(cafe.
   kissPair(t, .05, .42, WZc, { sc: 1.0 });
   barista.root.visible = false; if (0) put(barista, 1.25, -.05, -Math.PI / 2 + .5, { ...POSE.stand, aR: [1.2, -.1, 1.6], lean: -.08 }, t, { expr: 'surprised', wide: true, mouth: .8, lookX: -.9 }, 0, 11);
   const hp = wpos(barista.aR.hand); tray.position.set(hp.x, hp.y + .02, hp.z + .08); tray.rotation.set(0, 0, 0);
-  const RW = SHOTS.find(x => x[0] === 'H')[1] - .8; const rw = ease(t, RW, RW + .5);
+  const RW = 1e4; const rw = 0;
   const [jx, jy] = hh(t, .012); cam(lerp(.05, 0, ease(t, 0, 4)) + jx, lerp(1.15, 1.3, ease(t, 0, 4)) + jy, lerp(3.0, 3.7, ease(t, 0, 4, sm)), .02, lerp(.95, 1.0, ease(t, 0, 4)), -1.0, 36, rw * .05);
   FX = { fy: .42, fw: .36, blur: 6, warm: .12, bloom: .3 };
   return () => { const p = wpos(shade.head), q = wpos(miaSh.head); const [x1, y1] = toScreen((p.x + q.x) / 2, p.y, p.z); kissFX(t, x1, y1, .8);
@@ -1099,7 +1099,7 @@ const hudBar = (t, x, y, label, k, ghost) => { const w = 560; ctx.save(); ctx.fi
 // ---- монтаж ----
 const PUNCH = ['b19', 'b18', 'ct2', 's6', 's10', 'p2', 'e5', 'g3', 'k7', 'l2', 'h1'];
 const WHIPS = ['S1', 'S5', 'S10B', 'S11', 'S2'].filter(id => id in starts).map(id => starts[id]);
-const WIPES = ['FB', 'S4', 'SS', 'S12', 'CA', 'CB', 'CC', 'XB', 'XC'].filter(id => id in starts && starts[id] > 0).map(id => starts[id]);
+const WIPES = ['S4', 'SS', 'S12', 'CA', 'CB', 'CC', 'XB', 'XC'].filter(id => id in starts && starts[id] > 0).map(id => starts[id]);
 window.SCENE = { duration: TOTAL, fps: 30, width: W, height: H };
 window.SHOT_STARTS = SHOTS.map(([id]) => [id, starts[id]]);
 let fontsOk = false;
