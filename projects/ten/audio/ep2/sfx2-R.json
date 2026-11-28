@@ -113,6 +113,13 @@
 "align": "start"
 },
 {
+"t": 2.1,
+"type": "lib",
+"id": "whoosh-slow-soft",
+"gain": 0.75,
+"align": "start"
+},
+{
 "t": 26.646,
 "type": "lib",
 "id": "whoosh-slow-soft",
@@ -124,6 +131,21 @@
 "type": "lib",
 "id": "whoosh-slow-soft",
 "gain": 0.75,
+"align": "start"
+},
+{
+"t": 1.9,
+"type": "lib",
+"id": "transform-stretch",
+"gain": 0.5,
+"align": "start",
+"rate": 1.6
+},
+{
+"t": 2.15,
+"type": "lib",
+"id": "whoosh-fast-hard",
+"gain": 0.55,
 "align": "start"
 },
 {

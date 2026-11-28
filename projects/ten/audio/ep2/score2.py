@@ -106,9 +106,9 @@ def whist(notes, dur=.32):
 def main_music():
     MOT = ['A5', 'G5', 'F5', 'G5', 'A5', 'C6', 'A5']
     # H: холодное начало — томный пэд и лаунж, хлоп-«перемотка»
-    LC = cctrack('caribbean-dreams-leon-ard-49743d.mp3', 43, SH_('H') + 1.1); n_ = len(LC); f_ = int(SR * 1.0); LC[n_ - f_:] *= np.linspace(1, 0, f_) ** 1.3; put(LC, 0, .45, 0, .05)  # L-кат: музыка кафе уходит на флэшбек и затихает  # «Caribbean Dreams» (Mazelo Nostra, CC BY-SA 3.0), тихо
+    LC = cctrack('caribbean-dreams-leon-ard-49743d.mp3', 43, SH_('H') + .5); n_ = len(LC); f_ = int(SR * 1.1); LC[n_ - f_:] *= np.linspace(1, 0, f_) ** 1.2; put(LC, 0, .45, 0, .05)  # затухает на перемотке и переходит в музыку флэшбека  # «Caribbean Dreams» (Mazelo Nostra, CC BY-SA 3.0), тихо
     # FB: ночь, челеста-мотив тени → паника (быстрые щипки вниз)
-    chord(['D3', 'F3', 'A3'], sh('FB'), SH_('FB'), .16, 0, 1200)
+    chord(['D3', 'F3', 'A3'], sh('FB') - .5, SH_('FB') + .5, .16, 0, 1200)
     for k, n in enumerate(MOT[:4]): put(celesta(hz(n)), sh('FB') + .3 + k * .3, .2, -.2, .5)
     RUN = AT['fb2'] - .2
     for k, n in enumerate(['C6', 'A5', 'F5', 'D5', 'C5', 'A4', 'F4', 'D4']): put(pluck(hz(n), .2, .8), RUN + k * .07, .3, .3 - k * .08, .1)
