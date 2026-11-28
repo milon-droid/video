@@ -71,6 +71,25 @@ def ballad(t0, t1):   # медленная сакс-баллада 80-х (сво
     for n_, d in mel:
         if tt + .1 > t1: break
         put(sax(hz(n_), min(d, t1 - tt) + .05), tt, .42, .15, .55); tt += d
+def wahchick(f, d=.22):   # «чика»: глухой щипок гитары через вау-фильтр
+    n = int(SR * d); tt = np.arange(n) / SR; x = np.zeros(n)
+    for k in (1, 1.5, 2, 3): x += np.sign(np.sin(2 * np.pi * f * k * tt)) / k
+    x += rng.standard_normal(n) * .3; x *= np.exp(-tt * 18)
+    out = np.zeros(n); fc = 500 + 1600 * np.minimum(1, tt / .12)
+    for i0 in range(0, n, 256):
+        seg = x[i0:i0 + 256]; c = fc[min(i0, n - 1)]; out[i0:i0 + len(seg)] = sosfilt(butter(2, [c * .7, c * 1.4], 'band', fs=SR, output='sos'), seg)
+    return out * 1.4
+def sleaze(t0, t1):   # пошлая сакс-тема (своя): вау-гитара «чика-вау», ленивый бас, щелчок-римшот, наглый сакс
+    b = 60 / 84; k = 0
+    while t0 + k * b / 2 < t1:
+        tt = t0 + k * b / 2; put(wahchick(hz('E3') if k % 4 < 2 else hz('A3')), tt + (b / 4 if k % 2 else 0), .28, .25, .15)
+        if k % 2 == 0: put(bass(hz(['E1', 'E1', 'G1', 'A1'][(k // 2) % 4]), .5), tt, .4, 0, .05)
+        if k % 4 == 2: put(snare(.5), tt, .16, 0, .3)
+        k += 1
+    mel = [('E4', .25), ('G4', .25), ('A4', .5), ('B4', .35), ('A4', .15), ('G4', .3), ('E4', .7)]; tt = t0 + .15
+    for n_, d in mel:
+        if tt + .1 > t1: break
+        put(sax(hz(n_), min(d, t1 - tt) + .06, 1.1), tt, .45, -.1, .5); tt += d
 def cricket(d):
     n = int(SR * d); tt = np.arange(n) / SR; car = np.sin(2 * np.pi * 4300 * tt); gate = ((tt * 18) % 1 < .45) * ((tt * 1.6) % 1 < .55)
     return car * gate * .3
@@ -83,7 +102,7 @@ def whist(notes, dur=.32):
 def main_music():
     MOT = ['A5', 'G5', 'F5', 'G5', 'A5', 'C6', 'A5']
     # H: холодное начало — томный пэд и лаунж, хлоп-«перемотка»
-    lounge(sh('H') + .1, end('H') - .7, .8, 1); chord(['F3', 'A3', 'C4', 'E4'], sh('H'), SH_('H'), .2)
+    sleaze(sh('H') + .05, end('H') - .55); chord(['E3', 'G3', 'B3', 'D4'], sh('H'), SH_('H') - .5, .14)
     put(riser(.6, .6), end('H') - .8, .3, 0, .2); put(swell(.5, .7), end('H') - .5, .4, 0, .2)
     # FB: ночь, челеста-мотив тени → паника (быстрые щипки вниз)
     chord(['D3', 'F3', 'A3'], sh('FB'), SH_('FB'), .16, 0, 1200)

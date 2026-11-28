@@ -544,10 +544,21 @@ S.S11 = (t, T) => { useSet('day'); hideAll(); scene.background = sunsetSky; scen
 // дверь Mia: светлая (на ней читаются тени), фонарик-бра, ступеньки; правее неоновой двери, между окнами
 const DX2 = 2.6, WN = night.wallZ + .02;
 const doorGlow = new THREE.MeshStandardMaterial({ color: '#ffd89a', emissive: '#ffbf6a', emissiveIntensity: .6 });
+const hallMat = new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(256, 520, (g, w, h) => {
+  const wg = g.createLinearGradient(0, 0, 0, h); wg.addColorStop(0, '#e8b878'); wg.addColorStop(.75, '#c8885a'); wg.addColorStop(1, '#6a4030'); g.fillStyle = wg; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#8a5a3a'; g.beginPath(); g.moveTo(0, h); g.lineTo(60, h * .72); g.lineTo(w - 60, h * .72); g.lineTo(w, h); g.fill();           // пол
+  g.fillStyle = 'rgba(160,40,60,.8)'; g.beginPath(); g.moveTo(70, h * .97); g.lineTo(95, h * .8); g.lineTo(w - 95, h * .8); g.lineTo(w - 70, h * .97); g.fill(); // коврик
+  g.fillStyle = '#5a3424'; for (let i = 0; i < 7; i++) g.fillRect(w - 70 + i * 2, h * .72 - i * 26, 70 - i * 2, 10);                                 // лестница
+  g.fillRect(w - 74, h * .3, 6, h * .42);
+  g.fillStyle = '#3a2418'; g.fillRect(36, h * .32, 6, h * .4); g.beginPath(); g.arc(39, h * .32, 10, 0, 7); g.fill(); g.fillStyle = '#c03a6a'; g.beginPath(); g.ellipse(50, h * .38, 16, 30, .3, 0, 7); g.fill(); // вешалка, шарф
+  g.fillStyle = '#4a2a20'; g.fillRect(96, h * .22, 64, 48); g.fillStyle = '#f2d8a8'; g.fillRect(102, h * .22 + 6, 52, 36); g.fillStyle = '#e8708a'; g.beginPath(); g.arc(128, h * .22 + 24, 10, 0, 7); g.fill(); // картина
+  const lg = g.createRadialGradient(w / 2, 40, 4, w / 2, 40, 160); lg.addColorStop(0, 'rgba(255,240,200,.9)'); lg.addColorStop(1, 'rgba(255,220,160,0)'); g.fillStyle = lg; g.fillRect(0, 0, w, 220);
+  g.fillStyle = '#ffe8b0'; g.beginPath(); g.arc(w / 2, 34, 12, 0, 7); g.fill(); }) });
 const mdoor = new THREE.Group(); mdoor.visible = false; night.g.add(mdoor);
 { const A = (m, x, y, z) => { m.position.set(x, y, z); mdoor.add(m); return m; };
   A(mesh(G.rbox(1.12, 2.12, .08, .02), clay('#3a2a22'), false, true), DX2, 1.06, -2.16);
-  A(mesh(G.rbox(.96, 2.0, .06, .02), clay('#efe0c4'), false, true), DX2, 1.0, -2.12);
+  // открытая дверь: за ней — нарисованная прихожая (2D), створка распахнута внутрь
+  A(mesh(G.plane(.96, 2.0), hallMat, false, false), DX2, 1.0, -2.135);
   A(mesh(G.plane(.5, .5), doorGlow, false, false), DX2, 1.45, -2.085);
   A(mesh(G.sph(.035), clay('#d8b860', { metalness: .6, roughness: .3 })), DX2 + .36, .95, -2.07);
   [0, 1].forEach(k => A(mesh(G.rbox(1.4 - k * .25, .1, .5 - k * .15, .02), clay('#7a6a8a'), false, true), DX2, .05 + k * .1, -1.95 + k * .07));
@@ -558,7 +569,7 @@ const porch = new THREE.PointLight('#ffcf8a', 7, 9, 1.2); porch.position.set(DX2
 const benchN = night.g.children.find(o => o.isGroup && Math.abs(o.position.x - 3.2) < .01 && Math.abs(o.position.z + 1.7) < .01);
 let nightBulb = []; { const lp = new THREE.Vector3(night.lampX, 3.1, night.lampZ); night.g.children.forEach(o => { if (o.position.distanceTo(lp) < .02) nightBulb.push(o); }); }
 const hemi = night.g.children.find(o => o.isHemisphereLight);
-function nightDoor(lampOn, door = true, winOn = true) { useSet('night'); (night.g.userData.wins || []).forEach(m => m.visible = winOn); doorGlow.emissiveIntensity = winOn ? .6 : 0; night.neon.visible = false; mdoor.visible = door; if (benchN) benchN.visible = !door;
+function nightDoor(lampOn, door = true, winOn = true) { useSet('night'); (night.g.userData.wins || []).forEach(m => m.visible = winOn); doorGlow.emissiveIntensity = winOn ? .6 : 0; hallMat.color.setScalar(winOn ? 1 : .12); night.hyd.visible = true; night.neon.visible = false; mdoor.visible = door; if (benchN) benchN.visible = !door;
   porch.intensity = 7 * lampOn; lanternBulb.visible = lampOn > .5; night.sp.intensity = door ? 30 : 95; hemi.intensity = lerp(.1, .7, lampOn); }
 // 12. Тени тянутся поцеловаться — хозяевам надо наклониться… фонарь гаснет
 S.S12 = (t, T) => { hideAll(); const OFF = lt('l2') - .45, ON = ['Q', 'R', 'QE', 'RE'].includes(window.EP2_PART) ? 1e9 : lt('l2') + DURS.l2 + .2;
@@ -860,7 +871,7 @@ const headL = new THREE.SpotLight('#fff2d8', 0, 18, .6, .45, 1.1); headL.castSha
 const hat2 = hat.clone(); hat2.visible = false; scene.add(hat2);
 const cloneA = makeShade(), cloneB = makeShade(); [cloneA, cloneB].forEach(C => { scene.add(C.holder); C.holder.visible = false; const m = new THREE.MeshBasicMaterial({ color: '#2a1050', transparent: true, opacity: .85 }); C.root.traverse(o => { if (o.isMesh && o.material.color && o.material.color.r < .1 && o.material.color.b < .1) o.material = m; }); C.eyes.forEach(e => e.children.forEach(c => c.material = glow('#d58aff', 2.4))); });
 const FIGHT_POSE = { aL: [1.25, .35, 2.3], aR: [1.0, -.3, 2.5], lL: [.45, .55], lR: [-.35, .35], crouch: .07, lean: .12 };
-S.XQ = (t, T) => { hideAll(); EXINK.color.set('#3a0710'); nightDoor(0, true, false); mia.tail.rotation.x = .05; miaSh.tail.rotation.x = -.2; setFade(mia, 1, 1, false); car.visible = true;
+S.XQ = (t, T) => { hideAll(); EXINK.color.set('#3a0710'); nightDoor(0, true, false); night.hyd.visible = false; mia.tail.rotation.x = .05; miaSh.tail.rotation.x = -.2; setFade(mia, 1, 1, false); car.visible = true;
   const mb = lt('mb1'), sb1 = lt('sb1'), ms = lt('ms2'), sb2 = lt('ms2') + DURS.ms2 + .25 + .45 + 1.1 + 1.3 + 1.3 + 1.3, ex1 = lt('ex1'), ex2 = lt('ex2'), sh = lt('lg1'), sb3 = lt('ex4'), sh2 = lt('sh3');
   const DO = ms + DURS.ms2 + .25, BS = DO + .45, BR = BS + 1.1, FZ0 = BR, FZ1 = FZ0 + 1.3, G0 = FZ1, G1 = G0 + 1.3;
   const tf = t > FZ0 && t < FZ1 ? FZ0 : t;                                    // стоп-кадр: всё замирает
@@ -914,7 +925,7 @@ S.XQ = (t, T) => { hideAll(); EXINK.color.set('#3a0710'); nightDoor(0, true, fal
       { expr: 'angry', smile: .55, mouth: 0, lid: .2 }, 0, 61); exMan.root.position.y = 0; const kp = t < FZ1 ? CL(-1.2, 1.6, 2.3) : new THREE.Vector3(bx + .6, 1.9, bz + 1.4); brKey.position.copy(kp); brKey.intensity = t < FZ1 ? 14 : 6; }
   const grow = ease(t, G0, G1, back); exSh.holder.visible = grow > .01;
   applyPose(exSh, t > sb3 - .1 && t < sb3 + DURS.ex4 + .2 ? { ...POSE.stand, aL: [.6, .6, 2.2], aR: [.6, -.6, 2.2], headX: -.35 + Math.sin(t * 16) * .08, lean: -.15 + Math.sin(t * 16) * .04 } : t > ex2 - .1 ? { ...POSE.stand, aR: [1.55, -.15, .1], aL: [.9, .5, 2.1], lean: -.1 } : t > G1 ? { ...POSE.stand, aL: [.9, .5, 2.1], aR: [.9, -.5, 2.1], headZ: Math.sin(Math.max(0, t - G1) * 6) * .3 * (t < G1 + .9 ? 1 : 0), headX: -.12 } : walk(walkK * 3.2, .1), tf, { mood: 'angry', look: -1 }, 51);
-  placeShade(exSh, { x: lerp(DX2 + .9, DX2 + 1.05, drag), z: WN + .1, rise: 1, scale: lerp(.6, 2.35, grow), turn: -Math.PI / 2, op: 1 }); exSh.holder.position.y = .02;
+  placeShade(exSh, { x: lerp(DX2 + .9, DX2 + 1.05, drag), z: WN + .1, rise: 1, scale: lerp(.6, 2.35, grow), turn: -Math.PI / 2, op: grow > .01 ? 1 : 0 }); exSh.holder.position.y = .02;
   // ── камера: общий → двое → низко у двери (нога, подъём) → стоп-кадр → стена-гигант → Sam → стена → тень Sam → Sam → глаза
   const [jx, jy] = hh(tf, .02);
   if (t < mb - .25) cam(lerp(DX2 + 4.1, DX2 + 3.7, ease(t, 0, mb, sm)) + jx, 1.0 + jy, lerp(4.9, 4.5, ease(t, 0, mb)), DX2 + 1.0, .95, -1.2, 50);
@@ -1022,10 +1033,16 @@ S.KQ = (t, T) => { useSet('night'); hideAll(); EXINK.color.set('#3a0710'); night
     if (t > FZ) { const k = t - FZ;
       if (k > .1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.filter = 'grayscale(.6) contrast(1.3) brightness(.9)'; ctx.globalAlpha = ease(t, FZ + .1, FZ + .35); ctx.drawImage(OUTC, 0, 0); ctx.restore(); }
       if (k < .14) { ctx.fillStyle = `rgba(255,255,255,${1 - k / .14})`; ctx.fillRect(0, 0, 1080, 1920); }
-      const tk = ease(t, FZ + .25, FZ + .55, back); ctx.save(); ctx.translate(540, 1020); ctx.scale(tk, tk); ctx.rotate(-.05); ctx.textAlign = 'center'; ctx.font = '150px Brush'; ctx.lineJoin = 'round';
-      ctx.lineWidth = 26; ctx.strokeStyle = '#07090a'; ctx.strokeText('SHADOW', 0, -40); ctx.strokeText('FIGHT', 30, 120); ctx.fillStyle = '#f2e2c0'; ctx.fillText('SHADOW', 0, -40); ctx.fillText('FIGHT', 30, 120); ctx.restore();
-      if (t > FZ + .9) { ctx.save(); ctx.globalAlpha = ease(t, FZ + .9, FZ + 1.2); ctx.fillStyle = 'rgba(7,6,12,.7)'; ctx.fillRect(0, 1460, 1080, 460); ctx.restore();
-        narr(t, FZ + .9, 99, 'Who wins this?', { y: 1580, size: 70, n: 20, accent: ['wins'] }); narr(t, FZ + 1.4, 99, 'Place your bets below', { y: 1720, size: 50, n: 24, accent: ['bets'] }); } }
+      // постер фильма: чернильные мазки, кистевой титул, слоган, «титры»; призыв — комментарии заряжают силу тени
+      ctx.save(); ctx.globalAlpha = ease(t, FZ + .15, FZ + .4) * .55; ctx.fillStyle = '#05080a'; ctx.fillRect(0, 0, 1080, 1920); ctx.restore();
+      const sw = ease(t, FZ + .2, FZ + .5, sm); ctx.save(); ctx.fillStyle = '#9a1a14'; ctx.globalAlpha = .9; ctx.beginPath(); ctx.moveTo(90, 1110); for (let i = 0; i <= 20; i++) { const x = 90 + i * 45 * sw; ctx.lineTo(x, 1102 - Math.sin(i * 1.7) * 10 - i * .8); } for (let i = 20; i >= 0; i--) { const x = 90 + i * 45 * sw; ctx.lineTo(x, 1140 + Math.cos(i * 2.1) * 8 + i * .6); } ctx.fill(); ctx.restore();
+      const tk = ease(t, FZ + .25, FZ + .55, back); ctx.save(); ctx.translate(540, 960); ctx.scale(tk, tk); ctx.rotate(-.04); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+      ctx.font = '170px Brush'; ctx.lineWidth = 28; ctx.strokeStyle = '#05080a'; ctx.strokeText('SHADOW', 0, -30); ctx.strokeText('FIGHT', 20, 130); ctx.fillStyle = '#f2e2c0'; ctx.fillText('SHADOW', 0, -30); ctx.fillText('FIGHT', 20, 130); ctx.restore();
+      const tg = ease(t, FZ + .6, FZ + .9); ctx.save(); ctx.globalAlpha = tg; ctx.textAlign = 'center'; ctx.font = '800 30px Unb'; ctx.fillStyle = '#c8d8d4'; ctx.letterSpacing = '8px'; ctx.fillText('ONE GIRL.  TWO SHADOWS.  NO LIGHTS.', 540, 1250); ctx.letterSpacing = '3px'; ctx.font = '600 20px Unb'; ctx.fillStyle = '#7f9a96'; ctx.fillText("SAM'S SHADOW  ·  BRAD'S SHADOW  ·  AND PIXEL THE CAT", 540, 1300); ctx.restore();
+      if (t > FZ + 1.0) { const kk = ease(t, FZ + 1.0, FZ + 1.3, back); ctx.save(); ctx.translate(540, 1530); ctx.scale(kk, kk); pill(0, 0, 'YOUR COMMENTS = HIS SHADOW POWER', { size: 34, padX: 36, padY: 22, fg: '#e8c8ff', maxW: 980 }); ctx.restore();
+        const pw = .03 + .09 * ease(t, FZ + 1.4, FZ + 3.0); ctx.save(); ctx.fillStyle = 'rgba(7,6,12,.85)'; rr(140, 1610, 800, 44, 22); ctx.fill(); const pg = ctx.createLinearGradient(140, 0, 940, 0); pg.addColorStop(0, '#8a4aff'); pg.addColorStop(1, '#e070ff'); ctx.fillStyle = pg; rr(146, 1616, Math.max(30, 788 * pw), 32, 16); ctx.fill();
+        ctx.font = '800 24px Unb'; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(`SHADOW POWER  ${Math.round(pw * 100)}%`, 160, 1700); ctx.textAlign = 'right'; ctx.fillStyle = '#ff5a4a'; ctx.fillText('BRAD 100%', 940, 1700); ctx.restore();
+        narr(t, FZ + 1.6, 99, 'Charge him up in the comments', { y: 1790, size: 46, n: 30, accent: ['charge'] }); } }
     drawLines(T, { an1: { hide: true }, an2: { hide: true } }); };
 };
 

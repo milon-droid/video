@@ -315,8 +315,9 @@
   {
    "id": "l2",
    "role": "shadow2_en",
-   "text": "No. No no no no!",
-   "say": "No. No no no no!"
+   "text": "Noo… no no no…",
+   "say": "Noo, no no no.",
+   "emo": "quick disappointed whimper, regretful, sad, fast"
   },
   {
    "id": "m1",
@@ -528,7 +529,7 @@
   {
    "id": "l4",
    "role": "shadow2_en",
-   "text": "Sam. Lean. LEAN!",
+   "text": "Sam. LEAN!",
    "say": "Sam! Lean! LEAN!!"
   },
   {
@@ -696,8 +697,8 @@
   {
    "id": "lg1",
    "role": "shadow2_en",
-   "text": "Let her go… you walking blackout.",
-   "say": "Let her go... you walking blackout.",
+   "text": "Let her go, smudge.",
+   "say": "Let her go... smudge.",
    "emo": "menacing, low, angry, threatening through clenched teeth"
   },
   {

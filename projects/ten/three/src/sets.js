@@ -91,7 +91,7 @@ export const night = (() => {
   const arrow = mesh(G.plane(.5, .3), new THREE.MeshBasicMaterial({ map: canvasTex(128, 76, (c) => { c.strokeStyle = '#ffd36a'; c.lineWidth = 8; c.shadowColor = '#ffd36a'; c.shadowBlur = 12; c.beginPath(); c.moveTo(10, 38); c.lineTo(100, 38); c.moveTo(78, 14); c.lineTo(110, 38); c.lineTo(78, 62); c.stroke(); }), transparent: true, toneMapped: false }), false, false); add(neon, arrow, -.85, 2.0, -2.12);
   g.add(neon);
   g.userData = { wins: g.userData.wins }; reg('night', g, skyTex([[0, '#070a22'], [.6, '#1b1d4a'], [1, '#3a2a5a']]), new THREE.Fog('#1d1a40', 9, 34));
-  return { g, sp, lampX: lampX + .5, lampZ, neon, sign, sign2, nl, wallZ: -2.14 };
+  return { g, sp, lampX: lampX + .5, lampZ, neon, sign, sign2, nl, hyd, wallZ: -2.14 };
 })();
 
 // ===== КОТ =====
