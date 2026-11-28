@@ -20,6 +20,8 @@ const NEXT = {}; { const ids = Object.keys(AT).sort((x, y) => AT[x] - AT[y]); id
 function drawLines(T, opt = {}) {
   for (const id in AT) { const [a, b] = line(id); const [role, text] = TEXT[id]; const o = opt[id] || {}; if (o.hide) continue; const t1 = Math.min(b + (o.hold ?? .35), NEXT[id] - .06);
     if (T < a - .05 || T > t1) continue;
+    const SHTAG = { shadow2_en: ["SAM'S SHADOW", '#e8eef8'], mshadow_en: ["MIA'S SHADOW", '#ffc8e4'], ex_en: ["BRAD'S SHADOW", '#ff7a6a'], shmacho_en: ["SAM'S SHADOW", '#e8eef8'] }[role];
+    if (SHTAG && !o.noTag) { const ka = clamp((T - a + .05) / .15) * (1 - clamp((T - t1 + .15) / .15)); const yy = (o.y ?? 400) - (o.size ?? 88) * 1.05; ctx.save(); ctx.globalAlpha = ka; pill(540, yy, '◐ ' + SHTAG[0], { size: 24, padX: 22, padY: 12, fg: SHTAG[1], bg: 'rgba(5,5,10,.8)', r: 16, maxW: 600 }); ctx.restore(); }
     if (role === 'shadow2_en') shadowSay(T, a, t1, o.lines || wrapS(text, o.n || 20), { y: o.y ?? 400, size: o.size ?? 84 });
     else if (role === 'shmacho_en') shadowSay(T, a, t1, o.lines || wrapS(text, o.n || 20), { y: o.y ?? 400, size: o.size ?? 96, glowC: 'rgba(255,170,90,.95)' });
     else if (role === 'mshadow_en') shadowSay(T, a, t1, o.lines || wrapS(text, o.n || 20), { y: o.y ?? 400, size: o.size ?? 90, glowC: 'rgba(255,190,225,.95)' });
@@ -66,8 +68,14 @@ function kissFX(t, x, y, k = 1) { heartsFloat(t, x, y - 20, .9 * k, 260, 14); ct
   for (let i = 0; i < 6; i++) { const ph = (t * 1.5 + i / 6) % 1; ctx.globalAlpha = (1 - ph) * .5 * k; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x + (h1(i) - .5) * 160, y - ph * 200, 14 + ph * 30, 0, 7); ctx.fill(); } ctx.restore(); }
 { const rim = new THREE.DirectionalLight('#ffd6a0', 1.6); rim.position.set(1.5, 3.0, -3.5); rim.target.position.set(0, .6, -.5); cafe.g.add(rim, rim.target);
   const rim2 = new THREE.PointLight('#9ab8ff', 2.5, 6, 1.5); rim2.position.set(2.2, 2.0, -1.2); night.g.add(rim2); }
+const cake = new THREE.Group(); { cake.add(at0(mesh(G.cyl(.09, .09, .008, 20), clay('#ffffff')), 0, .004, 0)); const sl = mesh(new THREE.CylinderGeometry(.065, .065, .06, 16, 1, false, 0, Math.PI * .45), clay('#f6d8b8')); sl.position.y = .04; cake.add(sl);
+  const cr = mesh(new THREE.CylinderGeometry(.067, .067, .015, 16, 1, false, 0, Math.PI * .45), clay('#ff9ab8')); cr.position.y = .077; cake.add(cr); cake.add(at0(mesh(G.sph(.014, 10), clay('#e8203a')), .03, .09, .025)); cake.add(at0(mesh(G.rbox(.004, .004, .08, .002), clay('#c8c8d0', { metalness: .8 })), -.06, .012, .02));
+  cake.position.set(.02, .44, cafe.TZ + .02); cafe.g.add(cake); cake.userData.slice = [sl, cr]; }
+function at0(m, x, y, z) { m.position.set(x, y, z); return m; }
+const coffee = (cup, k) => { const d = cup.children[1]; d.visible = k > .04; d.position.y = .03 + .048 * k; d.scale.setScalar(lerp(.85, 1, k)); };
+const eatCake = k => { cake.userData.slice.forEach(m => m.scale.set(1, 1, 1)); cake.userData.slice.forEach(m => { m.scale.x = m.scale.z = lerp(1, .15, k); m.visible = k < .97; }); };
 const extraCups = [[-.12, .02], [.25, -.05], [-.25, -.12], [.05, -.25]].map(([x, z]) => { const c = cafe.cupM.clone(); c.position.set(x, .44, cafe.TZ + z); c.rotation.set(0, 0, 0); cafe.g.add(c); c.visible = false; return c; });
-const hideAll = () => { if (typeof arena !== 'undefined') { arena.visible = false; cloneA.holder.visible = false; cloneB.holder.visible = false; hat2.visible = false; shade.root.rotation.z = 0; exMan.root.visible = false; } if (typeof carFill !== 'undefined') carFill.intensity = 0; if (typeof exMan !== 'undefined') exMan.root.visible = false; if (typeof car !== 'undefined') { car.visible = false; headL.intensity = 0; } if (typeof exSh !== 'undefined') exSh.holder.visible = false; if (typeof neighbors !== 'undefined') neighbors.forEach(n => n.root.visible = false); extraCups.forEach(c => c.visible = false); if (typeof jogSh !== 'undefined') jogSh.holder.visible = false; cafe.barista.root.visible = true; cafe.barista.root.position.set(2.5, 0, -1.25); cafe.barista.root.rotation.set(0, 0, 0); applyPose(cafe.barista, POSE.stand, 0, {}, 11); cafe.tray.position.set(2.2, .67, -.85); cafe.tray.rotation.set(0, 0, 0); miaSh.tail.scale.setScalar(1); if (typeof dad !== 'undefined') { dad.root.visible = false; dadSh.holder.visible = false; babySh.holder.visible = false; phone2.visible = false; } if (typeof jogger !== 'undefined') jogger.root.visible = false; if (typeof catHat !== 'undefined') { catHat.visible = false; pix2.g.visible = false; } miaSh.aL.sh.scale.y = 1; cafe.cupS.visible = false; cafe.cupM.rotation.z = 0; cafe.cupM.position.set(.06, .44, cafe.TZ + .1); cafe.spill.visible = false;  shade.aR.sh.scale.y = 1; if (typeof sunDisc !== 'undefined') sunDisc.visible = false; [hero.root, mia.root].forEach(r => r.visible = false); shade.holder.visible = false; miaSh.holder.visible = false; hat.visible = false; tie.visible = false; flower.visible = false; };
+const hideAll = () => { if (typeof arena !== 'undefined') { arena.visible = false; cloneA.holder.visible = false; cloneB.holder.visible = false; hat2.visible = false; shade.root.rotation.z = 0; exMan.root.visible = false; } if (typeof carFill !== 'undefined') carFill.intensity = 0; if (typeof exMan !== 'undefined') exMan.root.visible = false; if (typeof car !== 'undefined') { car.visible = false; headL.intensity = 0; } if (typeof exSh !== 'undefined') exSh.holder.visible = false; if (typeof neighbors !== 'undefined') neighbors.forEach(n => n.root.visible = false); extraCups.forEach(c => c.visible = false); if (typeof jogSh !== 'undefined') jogSh.holder.visible = false; cafe.barista.root.visible = true; cafe.barista.root.position.set(2.5, 0, -1.25); cafe.barista.root.rotation.set(0, 0, 0); applyPose(cafe.barista, POSE.stand, 0, {}, 11); cafe.tray.position.set(2.2, .67, -.85); cafe.tray.rotation.set(0, 0, 0); miaSh.tail.scale.setScalar(1); if (typeof dad !== 'undefined') { dad.root.visible = false; dadSh.holder.visible = false; babySh.holder.visible = false; phone2.visible = false; } if (typeof jogger !== 'undefined') jogger.root.visible = false; if (typeof catHat !== 'undefined') { catHat.visible = false; pix2.g.visible = false; } miaSh.aL.sh.scale.y = 1; cafe.cupS.visible = true; cafe.cupS.position.set(.24, .44, cafe.TZ + .08); cafe.cupS.rotation.set(0, 0, 0); cafe.cupM.rotation.z = 0; cafe.cupM.position.set(-.2, .44, cafe.TZ + .1); cafe.spill.visible = false; cafe.spill.position.set(-.08, .439, cafe.TZ + .12); if (typeof cake !== 'undefined') { coffee(cafe.cupM, 1); coffee(cafe.cupS, 1); eatCake(0); }  shade.aR.sh.scale.y = 1; if (typeof sunDisc !== 'undefined') sunDisc.visible = false; [hero.root, mia.root].forEach(r => r.visible = false); shade.holder.visible = false; miaSh.holder.visible = false; hat.visible = false; tie.visible = false; flower.visible = false; };
 setFade(hero, 1, 1, false); setFade(mia, 1, 1, false);
 let FX = {};
 // сидя: бёдра вперёд, колени вниз; SY — опускание корня до сиденья
@@ -128,7 +136,7 @@ S.S1 = (t, T) => { useSet('front'); hideAll(); flower.visible = true;
     drawLines(T, { s4: { y: 1150, size: 100 }, p4: { y: 1440 }, p2: { y: 380, size: 110, n: 14 } }); };
 };
 // H. ХОЛОДНОЕ НАЧАЛО: на стене кафе тени целуются взасос, а хозяева сидят деревянно и не смотрят друг на друга
-S.H = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.spill.scale.setScalar(1); cafe.cupM.rotation.z = -1.6;
+S.H = (t, T) => { useSet('cafe'); hideAll(); coffee(cafe.cupM, .1); coffee(cafe.cupS, .1); eatCake(1);
   // держатся за руки через стол (иначе тени не могут) — сгорают со стыда; тени целуются взасос; бариста и посетитель пялятся
   const HOLD = { aR: [1.35, .35, .15] }, HOLDM = { aL: [1.35, -.35, .15] };
   seatSam(t, sit({ ...HOLD, lean: .12, headY: -.6, headX: .25 + Math.sin(t * 2) * .03 }), { expr: 'scared', smile: 0, lookX: -.9, lookY: -.6, mouth: talkG(T, 'h1'), wide: true });
@@ -383,20 +391,20 @@ S.S6 = (t, T) => { useSet('cafe'); hideAll(); const f1 = lt('f1'), f2 = lt('f2')
     drawLines(T, { f1: { y: 1480 }, f2: { y: 1480 } }); };
 };
 // 7. «Lean in. Closer…» — локоть сбивает чашку
-S.S7 = (t, T) => { useSet('cafe'); hideAll(); const g1 = lt('g7'), g2 = lt('g8'), KNOCK = lt('g3') - .45, AWKC = g2 + DURS.g8 + .2;
+S.S7 = (t, T) => { useSet('cafe'); hideAll(); const g1 = lt('g7'), g2 = lt('g8'), KNOCK = lt('g3') - .45, AWKC = g2 + DURS.g8 + .2, TOUCH = KNOCK - .4, REACH0 = TOUCH - .7; const tk = ease(t, REACH0, TOUCH, sm) * (1 - ease(t, KNOCK - .12, KNOCK + .2, sm));
   const lean = ease(t, g1 + .4, g1 + 1.2, sm) * .2 + ease(t, g2 + .3, g2 + 1.0, sm) * .22 - ease(t, KNOCK + .2, KNOCK + .6) * .42;
-  const samP = sit({ lean, aR: t > KNOCK - .35 && t < KNOCK + .3 ? [1.1, .25, .5] : [.7, -.1, 1.3], aL: [.75, .1, 1.3] });
+  const samP = sit({ lean: lean + tk * .1, aR: [lerp(.7, 1.35, tk), lerp(-.1, .35, tk), lerp(1.3, .15, tk)], aL: [.75, .1, 1.3] });
   seatSam(t, t > KNOCK + .2 ? keys(t, [[KNOCK + .2, samP], [KNOCK + .5, sit({ aL: [1.2, .3, 1.8], aR: [1.2, -.3, 1.8], lean: -.1 })]]) : samP, { expr: t > KNOCK ? 'scared' : lean > .3 ? 'determined' : 'calm', smile: .3, mouth: talkG(T, 'g3'), lookX: .8, wide: t > KNOCK });
   const laugh = ease(t, KNOCK + .5, KNOCK + .8);
   const odd = ease(t, g2 + .5, AWKC, sm) * (1 - ease(t, KNOCK, KNOCK + .3));
-  seatMia(t, sit({ lean: laugh * .1 + Math.sin(t * 14) * .03 * laugh - odd * .12, aL: [.8 + laugh * .5, .3, 1.8], aR: [.7, -.1, 1.3], headX: -laugh * .15 - odd * .05, headZ: odd * .15 }), { expr: laugh > 0 ? 'happy' : odd > .3 ? 'surprised' : 'calm', smile: laugh > 0 ? 1 : .3 - odd * .3, mouth: laugh * (.5 + .4 * Math.sin(t * 18)), lookX: -.8, lid: odd * .35 });
+  seatMia(t, sit({ lean: laugh * .1 + Math.sin(t * 14) * .03 * laugh - odd * .12 + tk * .1, aL: tk > 0 ? [lerp(.8, 1.35, tk), lerp(.3, -.35, tk), lerp(1.8, .15, tk)] : [.8 + laugh * .5, .3, 1.8], aR: [.7, -.1, 1.3], headX: -laugh * .15 - odd * .05, headZ: odd * .15 }), { expr: laugh > 0 ? 'happy' : odd > .3 ? 'surprised' : 'calm', smile: laugh > 0 ? 1 : .3 - odd * .3, mouth: laugh * (.5 + .4 * Math.sin(t * 18)), lookX: -.8, lid: odd * .35 });
   // тень Sam тайком тянет руку по стене к тени чашки и толкает её — «Oops.»; тень Mia видит и показывает «класс»
-  const reachM = ease(t, g1 + .3, g1 + 1.0, sm) * (1 - ease(t, AWKC + .4, KNOCK - .3, sm)); const flick = ease(t, KNOCK - .35, KNOCK, sm) * (1 - ease(t, KNOCK + .3, KNOCK + .7, sm));
-  wallShade(shade, -.52, t > KNOCK + .5 ? sit({ aL: [.3, .2, 2.4], aR: [.9, -.6, .6], headX: .2 }) : flick > 0 ? sit({ aR: [1.0 + flick * .5, -.1, .4 - flick * .3], lean: .1 }) : sit({ aR: [1.5, -.05, .05 + Math.sin(t * 9) * .08 * reachM], aL: [.7, .1, 1.3], lean: lean + reachM * .35, headX: -.1 * reachM }), t, { mood: t > KNOCK + .4 ? 'happy' : t > AWKC ? 'angry' : 'sly', look: t > KNOCK + .4 && t < KNOCK + 1.6 ? 0 : 1 }, 3, { turn: Math.PI / 2, dx: .3 + reachM * .1 });
+  const reachM = ease(t, g1 + .3, g1 + 1.0, sm) * (1 - ease(t, AWKC + .2, REACH0, sm)); const flick = ease(t, KNOCK - .35, KNOCK, sm) * (1 - ease(t, KNOCK + .3, KNOCK + .7, sm));
+  wallShade(shade, -.52, t > KNOCK + .5 ? sit({ aL: [.3, .2, 2.4], aR: [.9, -.6, .6], headX: .2 }) : flick > 0 ? sit({ aR: [1.0 + flick * .5, -.1, .4 - flick * .3], lean: .1 }) : sit({ aR: [1.5, -.05, .05 + Math.sin(t * 9) * .08 * reachM], aL: [.7, .1, 1.3], lean: lean + reachM * .35, headX: -.1 * reachM }), t, { mood: t > KNOCK + .4 ? 'happy' : t > AWKC ? 'angry' : 'sly', look: t > KNOCK + .4 && t < KNOCK + 1.6 ? 0 : 1 }, 3, { turn: Math.PI / 2, dx: .3 + reachM * .1 + tk * .38 });
   shade.aR.sh.scale.y = 1;
-  wallShade(miaSh, .52, t > KNOCK + .9 ? sit({ aR: [1.3, -.3, 1.9], headZ: .2 }) : sit({}), t, { mood: t > KNOCK + .3 ? 'happy' : 'calm', look: -1 }, 7, { turn: -Math.PI / 2 });
+  wallShade(miaSh, .52, tk > 0 ? sit({ aL: [lerp(.8, 1.4, tk), .1, lerp(1.6, .1, tk)] }) : t > KNOCK + .9 ? sit({ aR: [1.3, -.3, 1.9], headZ: .2 }) : sit({}), t, { mood: t > KNOCK + .3 ? 'happy' : tk > .5 ? 'happy' : 'calm', look: -1 }, 7, { turn: -Math.PI / 2, dx: .3 - tk * .38 });
   // чашка Sam падает со стола, пятно
-  const ck = ease(t, KNOCK, KNOCK + .35); const cup = cafe.cupM; cup.rotation.z = -ck * 1.6; cup.position.set(.06 + ck * .06, .44, cafe.TZ + .1); cafe.spill.visible = t > KNOCK + .2; cafe.spill.scale.setScalar(ease(t, KNOCK + .2, KNOCK + .6));
+  const ck = ease(t, KNOCK, KNOCK + .35); const cup = cafe.cupM; cup.rotation.z = -ck * 1.6; cup.position.set(-.2 + ck * .06, .44, cafe.TZ + .1); cafe.spill.visible = t > KNOCK + .2; cafe.spill.scale.setScalar(ease(t, KNOCK + .2, KNOCK + .6));
   const [jx, jy] = hh(t, .012); const push = ease(t, 0, KNOCK, sm), aw2 = ease(t, AWKC - .2, KNOCK - .1, sm) * (1 - ease(t, KNOCK - .1, KNOCK + .15, sm));
   cam(lerp(lerp(.1, 0, push), -.25, aw2) + jx, lerp(lerp(1.35, 1.25, push), 1.05, aw2) + jy, lerp(lerp(4.2, 3.6, push), 2.4, aw2), lerp(.05, -.35, aw2), lerp(.95, .9, aw2), -1.0, 36);
   FX = { fy: .45, fw: .3, blur: 6, warm: .1, bloom: .25 };
@@ -404,7 +412,8 @@ S.S7 = (t, T) => { useSet('cafe'); hideAll(); const g1 = lt('g7'), g2 = lt('g8')
     if (t > KNOCK) { const p = wpos(hero.head); const [x, y] = toScreen(p.x, p.y, p.z); sweat(x - 70, y - 60 + (t - KNOCK) * 30, 1 - ease(t, KNOCK + 1.4, KNOCK + 1.8)); }
     band(shade, hero, t); band(miaSh, mia, t, .7);
     drawLines(T, { g7: { y: 380, size: 100 }, g8: { y: 380, size: 100 }, g3: { y: 1480 } });
-    if (t > AWKC + .1 && t < KNOCK - .3) { ctx.save(); ctx.globalAlpha = ease(t, AWKC + .1, AWKC + .4) * .9; ctx.font = '700 46px Cav'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#140a1e'; ctx.lineWidth = 8; ctx.strokeText('*awkward silence*', 540, 1560); ctx.fillText('*awkward silence*', 540, 1560); ctx.restore(); }
+    if (t > TOUCH - .05 && t < TOUCH + .45) { const p = wpos(hero.aR.hand); const [x, y] = toScreen(p.x + .05, p.y, p.z); burst(t - TOUCH, x, y, '#ffd36a', 14, 220); const q = wpos(shade.aR.hand); const [x2, y2] = toScreen(q.x + .1, q.y, q.z); burst(t - TOUCH, x2, y2, '#ffffff', 12, 200); }
+    if (t > AWKC + .1 && t < REACH0) { ctx.save(); ctx.globalAlpha = ease(t, AWKC + .1, AWKC + .4) * .9; ctx.font = '700 46px Cav'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#140a1e'; ctx.lineWidth = 8; ctx.strokeText('*awkward silence*', 540, 1560); ctx.fillText('*awkward silence*', 540, 1560); ctx.restore(); }
     if (t > KNOCK + .9 && t < KNOCK + 2.4) { const q = wpos(miaSh.aR.hand); const [x, y] = toScreen(q.x, q.y, q.z); ctx.save(); ctx.globalAlpha = ease(t, KNOCK + .9, KNOCK + 1.1) * (1 - ease(t, KNOCK + 2.0, KNOCK + 2.4)); ctx.strokeStyle = '#ffd36a'; ctx.lineWidth = 6; for (let r = 0; r < 8; r++) { const a2 = r / 8 * 6.28; ctx.beginPath(); ctx.moveTo(x + Math.cos(a2) * 26, y - 30 + Math.sin(a2) * 26); ctx.lineTo(x + Math.cos(a2) * 46, y - 30 + Math.sin(a2) * 46); ctx.stroke(); } ctx.restore(); } };
 };
 // 8. «Now. Her hand.» — руки ползут; на стене ладони теней касаются — искры; у людей — оба отдёрнули
@@ -427,7 +436,7 @@ S.S8 = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.sp
     drawLines(T, {}); };
 };
 // 9. ПОВОРОТ: Mia шипит на свою тень; «Did yours?»; оба смотрят на стену — тени притворяются и насвистывают
-S.S9 = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.cupM.rotation.z = -1.6;
+S.S9 = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.cupM.rotation.z = -1.6; cafe.cupM.position.x = -.14;
   const i1 = lt('i1'), i2 = lt('i2'), i3 = lt('i3'), LOOK2 = i3 + DURS.i3 + .2;
   const turnM = t < i2 ? ease(t, i1 - .2, i1 + .1) : 1 - ease(t, i2 - .3, i2);
   const both = ease(t, LOOK2, LOOK2 + .3);
@@ -449,7 +458,7 @@ S.S9 = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.cu
 };
 // 10. Смех и знакомство; на стене тени обнимаются и кружатся — бариста роняет поднос
 // 10. Знакомство: «I'm Mia.» «Sam.» «So… your shadow does that too?» «Every. Single. Day.» — смеются
-S.S10 = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.cupM.rotation.z = -1.6;
+S.S10 = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.cupM.rotation.z = -1.6; cafe.cupM.position.x = -.14;
   const laugh = ease(t, lt('j6') + .5, lt('j6') + .8);
   seatSam(t, sit({ lean: .05 + laugh * .08 * Math.sin(t * 15), headX: -laugh * .1 }), { expr: 'happy', smile: 1, mouth: Math.max(talkG(T, 'j4', 'j6'), laugh * (.5 + .4 * Math.sin(t * 17))), lookX: .8 });
   seatMia(t, sit({ lean: .05 + laugh * .08 * Math.sin(t * 16), aL: [.9, .3, 1.9], headX: -laugh * .12 }), { expr: 'happy', smile: 1, mouth: Math.max(talkG(T, 'j3', 'j5'), laugh * (.5 + .4 * Math.sin(t * 18))), lookX: -.8 });
@@ -460,11 +469,11 @@ S.S10 = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.c
   FX = { fy: .45, fw: .3, blur: 6, warm: .12, bloom: .25 };
   return () => drawLines(T, { j3: { y: 1480 }, j4: { y: 1480, size: 80 }, j5: { y: 1480, n: 18 }, j6: { y: 1480, size: 76, accent: ['single.'] } });
 };
-S.S10B = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.cupM.rotation.z = -1.6;
+S.S10B = (t, T) => { useSet('cafe'); hideAll(); { const k = ease(t, .2, 3.6); coffee(cafe.cupM, lerp(1, .12, k)); coffee(cafe.cupS, lerp(1, .1, k)); eatCake(k); }
   // знакомство → рукопожатие (касание!) → тени срываются в поцелуй → Sam и Mia смотрят на стену → пауза → на бариста → «…Wow.»
   const MONT = 3.6, SHAKE = MONT + .25, KISS = SHAKE + .45, LOOK = KISS + .6, BACK = LOOK + 1.6, DROP = BACK + .4, AWK = lt('k7') + DURS.k7 + .3;
   const mt = t < MONT ? Math.floor(t / .6) : -1; // 6 быстрых кадров «прошло время»
-  extraCups.forEach((c, i) => c.visible = t > (i + 1) * .6);
+  extraCups.forEach(c => c.visible = false);
   if (mt >= 0) { const u = t - mt * .6, fl = Math.sin(t * 22), lg = .5 + .4 * Math.sin(t * 19);
     // 0: Sam бурно рассказывает; 1: тени разыгрывают вчерашний побег; 2: Mia прыскает кофе; 3: Sam изображает курицу; 4: часы и чашки; 5: оба хохочут, вечер
     seatSam(t, mt === 0 ? sit({ aL: [.4, 1.6 + fl * .4, .5], aR: [.4, -1.6 - fl * .4, .5], lean: .1 }) : mt === 3 ? sit({ aL: [.2, 1.0 + fl * .8, 2.2], aR: [.2, -1.0 - fl * .8, 2.2], headX: Math.sin(t * 16) * .15 }) : mt === 5 ? sit({ lean: -.25, headX: -.35 }) : sit({ aR: [.9, -.3, 1.6] }),
@@ -1038,7 +1047,6 @@ S.KQ = (t, T) => { useSet('night'); hideAll(); EXINK.color.set('#3a0710'); night
       const sw = ease(t, FZ + .2, FZ + .5, sm); ctx.save(); ctx.fillStyle = '#9a1a14'; ctx.globalAlpha = .9; ctx.beginPath(); ctx.moveTo(90, 1110); for (let i = 0; i <= 20; i++) { const x = 90 + i * 45 * sw; ctx.lineTo(x, 1102 - Math.sin(i * 1.7) * 10 - i * .8); } for (let i = 20; i >= 0; i--) { const x = 90 + i * 45 * sw; ctx.lineTo(x, 1140 + Math.cos(i * 2.1) * 8 + i * .6); } ctx.fill(); ctx.restore();
       const tk = ease(t, FZ + .25, FZ + .55, back); ctx.save(); ctx.translate(540, 960); ctx.scale(tk, tk); ctx.rotate(-.04); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
       ctx.font = '170px Brush'; ctx.lineWidth = 28; ctx.strokeStyle = '#05080a'; ctx.strokeText('SHADOW', 0, -30); ctx.strokeText('FIGHT', 20, 130); ctx.fillStyle = '#f2e2c0'; ctx.fillText('SHADOW', 0, -30); ctx.fillText('FIGHT', 20, 130); ctx.restore();
-      const tg = ease(t, FZ + .6, FZ + .9); ctx.save(); ctx.globalAlpha = tg; ctx.textAlign = 'center'; ctx.font = '800 30px Unb'; ctx.fillStyle = '#c8d8d4'; ctx.letterSpacing = '8px'; ctx.fillText('ONE GIRL.  TWO SHADOWS.  NO LIGHTS.', 540, 1250); ctx.letterSpacing = '3px'; ctx.font = '600 20px Unb'; ctx.fillStyle = '#7f9a96'; ctx.fillText("SAM'S SHADOW  ·  BRAD'S SHADOW  ·  AND PIXEL THE CAT", 540, 1300); ctx.restore();
       if (t > FZ + 1.0) { const kk = ease(t, FZ + 1.0, FZ + 1.3, back); ctx.save(); ctx.translate(540, 1530); ctx.scale(kk, kk); pill(0, 0, 'YOUR COMMENTS = HIS SHADOW POWER', { size: 34, padX: 36, padY: 22, fg: '#e8c8ff', maxW: 980 }); ctx.restore();
         const pw = .03 + .09 * ease(t, FZ + 1.4, FZ + 3.0); ctx.save(); ctx.fillStyle = 'rgba(7,6,12,.85)'; rr(140, 1610, 800, 44, 22); ctx.fill(); const pg = ctx.createLinearGradient(140, 0, 940, 0); pg.addColorStop(0, '#8a4aff'); pg.addColorStop(1, '#e070ff'); ctx.fillStyle = pg; rr(146, 1616, Math.max(30, 788 * pw), 32, 16); ctx.fill();
         ctx.font = '800 24px Unb'; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(`SHADOW POWER  ${Math.round(pw * 100)}%`, 160, 1700); ctx.textAlign = 'right'; ctx.fillStyle = '#ff5a4a'; ctx.fillText('BRAD 100%', 940, 1700); ctx.restore();
@@ -1085,6 +1093,9 @@ const hudBar = (t, x, y, label, k, ghost) => { const w = 560; ctx.save(); ctx.fi
       const G2 = ANG[id][lid] === 'push' ? (() => { const q = CAM.slice(), k = ease(t, a, a + DURS[lid] + .5, sm); q[0] = lerp(q[0], q[3], .35 * k); q[1] = lerp(q[1], q[4], .35 * k); q[2] = lerp(q[2], q[5], .38 * k); return q; })() : target(ANG[id][lid], t, a); C = C.map((v, i) => lerp(v, G2[i], w)); }
     if (any) { const [jx, jy] = hh(t, .006, 7); cam(C[0] + jx, C[1] + jy, C[2], C[3], C[4], C[5], C[6], C[7]); FX.fy = .43; }
     return f; }; } }
+{ const _f = S.S10B; S.S10B = (t, T) => { const f = _f(t, T); const mt = t < 3.6 ? Math.floor(t / .6) : -1;
+  const sip = (who, A, cup, sd) => { A.sh.rotation.set(-1.2, 0, sd * .4); A.el.rotation.set(-2.35, 0, 0); who.root.updateMatrixWorld(true); const p = cafe.g.worldToLocal(wpos(A.hand).clone()); cup.position.set(p.x, p.y - .06, p.z + .02); cup.rotation.set(0, 0, sd * .9); };
+  if (mt === 1) sip(mia, mia.aL, cafe.cupS, 1); if (mt === 4) sip(hero, hero.aR, cafe.cupM, -1); return f; }; }
 // ---- монтаж ----
 const PUNCH = ['b19', 'b18', 'ct2', 's6', 's10', 'p2', 'e5', 'g3', 'k7', 'l2', 'h1'];
 const WHIPS = ['S1', 'S5', 'S10B', 'S11', 'S2'].filter(id => id in starts).map(id => starts[id]);

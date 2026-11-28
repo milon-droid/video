@@ -90,6 +90,10 @@ def sleaze(t0, t1):   # пошлая сакс-тема (своя): вау-гит
     for n_, d in mel:
         if tt + .1 > t1: break
         put(sax(hz(n_), min(d, t1 - tt) + .06, 1.1), tt, .45, -.1, .5); tt += d
+def cctrack(name, start, d):   # трек CC (cc/*.mp3) → моно-массив
+    import subprocess
+    f = os.path.join(R0, 'cc', name); raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(start), '-t', str(d), '-i', f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout
+    a = np.frombuffer(raw, np.float32).astype(np.float64); n = len(a); fade = np.minimum(1, np.arange(n) / (SR * .3)) * np.minimum(1, (n - np.arange(n)) / (SR * .4)); return a * fade
 def cricket(d):
     n = int(SR * d); tt = np.arange(n) / SR; car = np.sin(2 * np.pi * 4300 * tt); gate = ((tt * 18) % 1 < .45) * ((tt * 1.6) % 1 < .55)
     return car * gate * .3
@@ -102,7 +106,7 @@ def whist(notes, dur=.32):
 def main_music():
     MOT = ['A5', 'G5', 'F5', 'G5', 'A5', 'C6', 'A5']
     # H: холодное начало — томный пэд и лаунж, хлоп-«перемотка»
-    sleaze(sh('H') + .05, end('H') - .55); chord(['E3', 'G3', 'B3', 'D4'], sh('H'), SH_('H') - .5, .14)
+    put(cctrack('caribbean-dreams-leon-ard-49743d.mp3', 43, SH_('H') - .45), sh('H'), .3, 0, .05)  # «Caribbean Dreams» (Mazelo Nostra, CC BY-SA 3.0), тихо
     put(riser(.6, .6), end('H') - .8, .3, 0, .2); put(swell(.5, .7), end('H') - .5, .4, 0, .2)
     # FB: ночь, челеста-мотив тени → паника (быстрые щипки вниз)
     chord(['D3', 'F3', 'A3'], sh('FB'), SH_('FB'), .16, 0, 1200)
@@ -132,7 +136,7 @@ def main_music():
     AWK = AT['s6'] + D['s6'] + .1; R0 = sh('SS'); SCR = AT['s9'] + D['s9'] + .35   # отъезд камеры → «зажёванная плёнка»
     global L, R, VERB
     L0, R0b, V0 = L, R, VERB; L = np.zeros_like(L0); R = np.zeros_like(L0); VERB = np.zeros_like(L0)
-    ballad(R0 + .1, SCR + 1.2)
+    put(cctrack('love-you-cf8e9e.mp3', 106, SCR + 1.2 - R0), R0 + .05, .3, 0, .05)  # «Love You» (C.-F. von Steegen, CC BY-SA 2.0), тихо
     bl, br, bv = L, R, VERB; L, R, VERB = L0, R0b, V0
     i0 = int(SCR * SR); TS = .75; n = int(TS * SR); sp = (1 - np.arange(n) / n) ** 1.6; pos = i0 + np.cumsum(sp)
     for src, dst, g in ((bl, L, 1.), (br, R, 1.), (bv, VERB, 1.)):
@@ -147,8 +151,8 @@ def main_music():
     for k in range(int((KNOCK - AWKC) / .5)): put(tick(.5, 1500), AWKC + .2 + k * .5, .14, .2, .1)  # неловкая тишина: только часы
     S7 = sh('S7'); put(pad([hz('C4'), hz('E4'), hz('G4')], KNOCK - S7, 1.5, .1, 2200), S7, .18, 0, .4)
     for k, n in enumerate(['E3', 'D3', 'E3', 'G3']): put(pluck(hz(n), .25, .5), KNOCK - 1.1 + k * .25, .3, -.2, .1)  # крадущиеся щипки
-    TOUCH = sh('S8') + 2.9
-    for k in range(8): put(pluck(hz(['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'][k]), .3, .6), sh('S8') + .9 + k * .25, .25, 0, .2)
+    TOUCH = AT['g3'] - .85
+    for k in range(8): put(pluck(hz(['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'][k]), .3, .6), TOUCH - .7 + k * .09, .25, 0, .2)
     for k, n in enumerate(['C6', 'E6', 'G6', 'C7', 'E7']): put(celesta(hz(n)), TOUCH + k * .07, .22, .4 - k * .15, .6)
     chord(['F3', 'A3', 'C4', 'E4', 'G4'], TOUCH, 2.0, .3, 0, 2400)
     for k, n in enumerate(['E4', 'G4', 'B4']): put(pluck(hz(n), .5, .6), AT['i2'] + D['i2'] + .1 + k * .18, .25, 0, .3)

@@ -315,9 +315,8 @@
   {
    "id": "l2",
    "role": "shadow2_en",
-   "text": "Noo… no no no…",
-   "say": "Noo, no no no.",
-   "emo": "quick disappointed whimper, regretful, sad, fast"
+   "text": "No… no no no…",
+   "say": "No. No. No. No..."
   },
   {
    "id": "m1",
@@ -497,10 +496,9 @@
   },
   {
    "id": "s9",
-   "role": "shmacho_en",
+   "role": "shadow2_en",
    "text": "Hey there, gorgeous…",
-   "say": "Hey there, gorgeous.",
-   "emo": "smooth, flirty, quick and confident"
+   "say": "Heyyy there... gorgeous."
   },
   {
    "id": "s10",
