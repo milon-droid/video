@@ -117,6 +117,8 @@ def main_music():
     KS = kissfx(); tt = .15; k = 0
     while tt < end('H') - .7:
         put(KS[k % len(KS)], tt, .32 if not (AT['h1'] - .05 < tt < AT['h1'] + D['h1']) else .16, (-.2, .15, -.05)[k % 3], .15); tt += .38 + .17 * ((k * 7) % 3) / 2; k += 1
+    K5 = next(x for x, f in zip(KS, sorted(__import__('glob').glob(os.path.join(R0, 'kiss', '*.mp3')))) if 'kiss-sound-effect' in f); tt = .35
+    while tt < end('H') - .8: put(K5, tt, .3 if not (AT['h1'] - .05 < tt < AT['h1'] + D['h1']) else .15, .1, .15); tt += .85
     LC = cctrack('caribbean-dreams-leon-ard-49743d.mp3', 43, SH_('H') + .5); n_ = len(LC); f_ = int(SR * 1.1); LC[n_ - f_:] *= np.linspace(1, 0, f_) ** 1.2; put(LC, 0, .45, 0, .05)  # затухает на перемотке и переходит в музыку флэшбека  # «Caribbean Dreams» (Mazelo Nostra, CC BY-SA 3.0), тихо
     # FB: ночь, челеста-мотив тени → паника (быстрые щипки вниз)
     chord(['D3', 'F3', 'A3'], sh('FB') - .5, SH_('FB') + .5, .16, 0, 1200)
