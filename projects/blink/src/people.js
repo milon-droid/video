@@ -1,6 +1,6 @@
 // Люди: голова-скульпт (сфера + черты лица), глаза (радужка, влажная роговица, веки), волосы, рука с пальцами,
 // тело-торс для сидячей позы. Лица — только в полосах света и крупно; в общих планах тела под одеялом.
-import { THREE, scene, canvasTex, noiseTex, clamp, lerp, V3, h1 } from './core.js';
+import { THREE, scene, canvasTex, noiseTex, clamp, lerp, V3, h1, sm } from './core.js';
 
 const G = (x, s) => Math.exp(-(x * x) / (2 * s * s));
 // черты на единичной сфере: n — нормаль (x вправо, y вверх, z вперёд), возвращает смещение по радиусу
@@ -115,4 +115,96 @@ export function makeBody(shirt = 0x2b3038, tone) {
     const el = new THREE.Group(); el.position.y = -.28; sh.add(el); const fo = new THREE.Mesh(new THREE.CapsuleGeometry(.036, .24, 6, 16), skin); fo.position.y = -.13; fo.castShadow = true; el.add(fo);
     return { sh, el }; });
   return { g, torso, arms };
+}
+
+// ===== МАКРО-ГЛАЗ: реальный масштаб (r = 12 мм), веко-оболочка с порами, ресницы, моргание =====
+function irisTex(c1, c2) {
+  return canvasTex(1024, 512, (g, w, h) => {
+    const P = .055, I = .155, L = .175; // доли высоты: зрачок, радужка, лимб
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, '#000'); gr.addColorStop(P, '#000'); gr.addColorStop(P + .006, c1); gr.addColorStop((P + I) / 2, c2); gr.addColorStop(I, c1); gr.addColorStop(L - .008, '#1a120c'); gr.addColorStop(L + .01, '#bfb0a2'); gr.addColorStop(.5, '#b9a597'); gr.addColorStop(.85, '#c9a99c'); gr.addColorStop(1, '#a87a70');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1400; i++) { const x = h1(i) * w, y0 = h * (P + .004 + h1(i + 3) * .03), y1 = h * (I - h1(i + 4) * .03); g.strokeStyle = `rgba(${h1(i + 1) > .55 ? '235,200,150' : '15,8,4'},${.06 + h1(i + 2) * .18})`; g.lineWidth = .5 + h1(i + 5) * 1.5; g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + (h1(i + 6) - .5) * 14, (y0 + y1) / 2, x + (h1(i + 7) - .5) * 10, y1); g.stroke(); }
+    for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(10,5,2,${.15 + h1(i + 9) * .2})`; g.beginPath(); g.ellipse(h1(i + 11) * w, h * (P + .03 + h1(i + 12) * .06), 4 + h1(i) * 8, 2 + h1(i + 1) * 4, 0, 0, 7); g.fill(); } // крипты
+    g.fillStyle = 'rgba(200,140,60,.18)'; g.fillRect(0, h * (P + .006), w, h * .02); // ободок у зрачка
+    for (let i = 0; i < 160; i++) { let x = h1(i + 50) * w, y = h * (.55 + h1(i + 51) * .45); g.strokeStyle = `rgba(${140 + h1(i) * 50},${20 + h1(i + 3) * 20},${25},${.18 + h1(i + 52) * .3})`; g.lineWidth = .4 + h1(i) * 1.3; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 9; k++) { x += (h1(i * 9 + k) - .5) * 30; y -= 6 + h1(i * 7 + k) * 13; g.lineTo(x, y); if (y < h * .2) break; } g.stroke(); }
+  });
+}
+const poreT = canvasTex(1024, 1024, (g, w, h) => {
+  g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 40000; i++) { const x = h1(i * 1.3) * w, y = h1(i * 2.7) * h, r = .4 + h1(i * 3.1) * .9; g.fillStyle = `rgba(0,0,0,${.12 + h1(i) * .2})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  for (let i = 0; i < 900; i++) { g.strokeStyle = `rgba(0,0,0,${.05 + h1(i + 7) * .08})`; g.lineWidth = .7; const y = h1(i + 3) * h, x = h1(i + 5) * w; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 40 + h1(i) * 80, y + (h1(i + 1) - .5) * 10); g.stroke(); } // морщинки
+}, false);
+const skinColT = canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = '#c99a86'; g.fillRect(0, 0, w, h);
+  const rg = g.createRadialGradient(w / 2, h / 2, 30, w / 2, h / 2, 170); rg.addColorStop(0, 'rgba(170,70,70,.55)'); rg.addColorStop(1, 'rgba(170,70,70,0)'); g.fillStyle = rg; g.fillRect(0, 0, w, h); // покраснение у век
+  for (let i = 0; i < 1500; i++) { g.fillStyle = `rgba(${120 + h1(i) * 60},${60 + h1(i + 1) * 30},${50},${.03 + h1(i + 2) * .04})`; g.beginPath(); g.arc(h1(i + 3) * w, h1(i + 4) * h, 1 + h1(i + 5) * 4, 0, 7); g.fill(); }
+  g.strokeStyle = 'rgba(90,30,40,.12)'; for (let i = 0; i < 40; i++) { g.lineWidth = .6; let x = h1(i + 20) * w, y = h1(i + 21) * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (h1(i * 6 + k) - .5) * 30; y += (h1(i * 5 + k) - .5) * 30; g.lineTo(x, y); } g.stroke(); }
+});
+export function makeMacroEye(o = {}) {
+  const r = .012, A = .0155, root = new THREE.Group();
+  const eyeM = new THREE.MeshPhysicalMaterial({ map: irisTex(o.iris?.[0] || '#3a2616', o.iris?.[1] || '#7a5534'), roughness: .3, clearcoat: 1, clearcoatRoughness: .0, envMap: o.env || null, envMapIntensity: 2.2, sheen: .2 });
+  eyeM.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vEP;\nvoid main() { vEP = position / 0.012;');
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'varying vec3 vEP;\nvoid main() {').replace('#include <map_fragment>', `#include <map_fragment>
+      diffuseColor.rgb *= mix(.25, 1., smoothstep(.55, .97, vEP.z)) * mix(.45, 1., smoothstep(.75, .25, vEP.y));`); };
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(r, 96, 64).rotateX(Math.PI / 2), eyeM);
+  const eyePiv = new THREE.Group(); eyePiv.add(eye); root.add(eyePiv);
+  // роговица — прозрачный бугорок с бликами
+  const corG = new THREE.SphereGeometry(r * .62, 64, 24, 0, Math.PI * 2, 0, .9).rotateX(Math.PI / 2); corG.translate(0, 0, r * .45);
+  const cor = new THREE.Mesh(corG, new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .06, roughness: 0, clearcoat: 1, clearcoatRoughness: 0, envMap: o.env || null, envMapIntensity: 5, depthWrite: false }));
+  eye.add(cor);
+  // кожа вокруг: сетка, высота пересчитывается от раскрытия век
+  const NX = 200, NY = 150, sg = new THREE.PlaneGeometry(.15, .11, NX, NY), SP = sg.attributes.position, base = SP.array.slice();
+  const skinM = new THREE.MeshPhysicalMaterial({ map: skinColT, bumpMap: poreT, bumpScale: 2.2, roughnessMap: poreT, roughness: .48, sheen: .5, sheenColor: new THREE.Color(0xff9c88), sheenRoughness: .45, clearcoat: .04, clearcoatRoughness: .5, side: THREE.DoubleSide });
+  if (o.tone) skinM.color.set(o.tone);
+  const LU = { uOp: { value: 1 } };
+  skinM.onBeforeCompile = sh => { sh.uniforms.uOp = LU.uOp;
+    sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec2 vLoc;\nvoid main() { vLoc = position.xy;');
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', `varying vec2 vLoc; uniform float uOp;
+      float tp(float x){ float f=max(0.,1.-pow(x/${A},2.)); return -.0012+uOp*.0088*pow(f,.75)+x*.03; }
+      float bt(float x){ float f=max(0.,1.-pow(x/${A},2.)); return -.0012-(.0028+uOp*.0018)*pow(f,.9)+x*.02; }
+      void main() {`).replace('#include <map_fragment>', `#include <map_fragment>
+      { float x=vLoc.x, y=vLoc.y; float yt=tp(x), yb=bt(x);
+        if(abs(x)<${A} && y<yt && y>yb) discard;
+        float e=min(abs(y-yt),abs(y-yb)); float rim=abs(x)<${A}*1.02 ? smoothstep(.0012,.0,e) : 0.;
+        diffuseColor.rgb=mix(diffuseColor.rgb, vec3(.09,.03,.03), rim*.8);
+        float far=smoothstep(.03,.07,length(vec2(x,y*1.3))); diffuseColor.rgb*=1.-far*.5; }`);
+  };
+  const skin = new THREE.Mesh(sg, skinM); skin.castShadow = skin.receiveShadow = true; root.add(skin);
+  // ресницы: инстансы изогнутой ворсинки
+  const lashG = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(0, 0, 0), V3(0, .0013, .0012), V3(0, .0026, .0018), V3(0, .0037, .0015), V3(0, .0044, .0009)]), 8, .00008, 4);
+  const lashM = new THREE.MeshStandardMaterial({ color: 0x0a0605, roughness: .5 });
+  const NU = 130, NL = 60; const lashU = new THREE.InstancedMesh(lashG, lashM, NU), lashL = new THREE.InstancedMesh(lashG, lashM, NL); root.add(lashU, lashL);
+  const top = (x, op) => { const f = Math.max(0, 1 - (x / A) ** 2); return -.0012 + op * .0088 * Math.pow(f, .75) + x * .03; };
+  const bot = (x, op) => { const f = Math.max(0, 1 - (x / A) ** 2); return -.0012 - (.0028 + op * .0018) * Math.pow(f, .9) + x * .02; };
+  const R2 = r + .0011;
+  const height = (x, y, op) => {
+    const d2 = x * x + y * y, d = Math.sqrt(d2);
+    let z = r * .6 + (R2 - r * .6) * Math.exp(-((d / (r * .85)) ** 2));
+    if (d < R2) z = Math.max(z, Math.sqrt(R2 * R2 - d2));
+    z += .0035 * Math.exp(-(((y - .017) / .006) ** 2)) * Math.exp(-((x / .03) ** 2));   // надбровье
+    z -= .0018 * Math.exp(-(((y + .016) / .006) ** 2)) * Math.exp(-((x / .025) ** 2));  // под глазом
+    z -= Math.abs(x) * .04 * clamp((Math.abs(x) - .012) / .02);
+    return z;
+  };
+  let lastOp = -1;
+  function setOpen(op, t = 0) {
+    if (Math.abs(op - lastOp) < 1e-4) return; lastOp = op;
+    for (let i = 0; i < SP.count; i++) {
+      const x = base[i * 3], y = base[i * 3 + 1]; const yt = top(x, op), yb = bot(x, op);
+      let z = height(x, y, op);
+      LU.uOp.value = op;
+      if (Math.abs(x) < A * 1.05) { const e = Math.min(Math.abs(y - yt), Math.abs(y - yb)); z += .0007 * Math.exp(-(e * e) / .0000006); } // толщина кромки
+      SP.setXYZ(i, x, y, z);
+    }
+    SP.needsUpdate = true; sg.computeVertexNormals();
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1);
+    for (let i = 0; i < NU; i++) { const x = -A * .95 + 2 * A * .95 * (i + h1(i) * .5) / NU, y = top(x, op); const z = height(x, y + .0004, op) + .0004; const f = Math.max(0, 1 - (x / A) ** 2);
+      q.setFromEuler(new THREE.Euler(-.15 + (1 - op) * 1.7 - h1(i + 3) * .35, 0, -x * 40 + (h1(i + 1) - .5) * .5)); sc.set(1, .5 + .7 * Math.sqrt(f) + h1(i + 2) * .25, 1); m.compose(V3(x, y, z), q, sc); lashU.setMatrixAt(i, m); }
+    for (let i = 0; i < NL; i++) { const x = -A * .85 + 2 * A * .85 * (i + h1(i + 40) * .5) / NL, y = bot(x, op); const z = height(x, y - .0004, op) + .0003; const f = Math.max(0, 1 - (x / A) ** 2);
+      q.setFromEuler(new THREE.Euler(Math.PI - .4 - h1(i + 43) * .3, 0, x * 30)); sc.set(1, .3 + .3 * Math.sqrt(f), 1); m.compose(V3(x, y, z), q, sc); lashL.setMatrixAt(i, m); }
+    lashU.instanceMatrix.needsUpdate = lashL.instanceMatrix.needsUpdate = true;
+  }
+  setOpen(1);
+  return { root, eye, eyePiv, skin, setOpen, look(ax, ay) { eyePiv.rotation.set(-ay, ax, 0); }, r };
 }

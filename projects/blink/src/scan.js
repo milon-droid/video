@@ -109,7 +109,7 @@ export function makeScanHead(kind, o = {}) {
           if(uKind>1.5){ float r=length(vec2(dx*.75,(q.y-c.y)/.03)); diffuseColor.rgb*=mix(.0,1.,smoothstep(.6,2.3,r)); }
         }
         diffuseColor.rgb=mix(diffuseColor.rgb, vec3(.03,.02,.02), lash*.85);
-        if(uKind<.5){ float sc=smoothstep(.83,.9,q.y)+smoothstep(.2,.1,abs(q.x-.5))*0.; float hairK=clamp(smoothstep(.8,.9,q.y)+smoothstep(.16,.04,q.x)+smoothstep(.84,.96,q.x),0.,1.); diffuseColor.rgb=mix(diffuseColor.rgb, vec3(.035,.025,.02)*(.7+.6*fract(sin(dot(floor(q*900.),vec2(12.9,78.2)))*437.5)), hairK*.9); }
+        if(uKind<1.5){ float sc=smoothstep(.83,.9,q.y)+smoothstep(.2,.1,abs(q.x-.5))*0.; float hairK=clamp(smoothstep(.8,.9,q.y)+smoothstep(.16,.04,q.x)+smoothstep(.84,.96,q.x),0.,1.); diffuseColor.rgb=mix(diffuseColor.rgb, vec3(.035,.025,.02)*(.7+.6*fract(sin(dot(floor(q*900.),vec2(12.9,78.2)))*437.5)), hairK*.9); }
         if(uKind>.5&&uKind<1.5){ // Мия: без щетины, светлее
           float beard=smoothstep(.66,.55,q.y)*smoothstep(.2,.32,q.y)*smoothstep(.36,.2,abs(q.x-.5));
           vec3 skin=vec3(.86,.66,.58); diffuseColor.rgb=mix(diffuseColor.rgb, skin*(.9+.2*diffuseColor.r), beard*.8);
@@ -127,22 +127,22 @@ export function makeScanHead(kind, o = {}) {
   const eyes = []; let mouthDark = null;
   if (kind !== 'creature') EYE_UV.forEach(([u, w]) => {
     const s = surfAt(g, u, w); const r = .3; const e = makeEye(r, o.iris || ['#2a1c12', '#5e4028'], o.env);
-    const piv = new THREE.Group(); piv.position.copy(s.p).addScaledVector(s.n, -(r + .015)); inner.add(piv); piv.add(e);
+    const out = new THREE.Vector3(s.p.x * .3, 0, 1).normalize(); const piv = new THREE.Group(); piv.position.copy(s.p).addScaledVector(out, -(r * 1.06)); inner.add(piv); piv.add(e);
     piv.lookAt(piv.position.clone().add(new THREE.Vector3(0, -.05, 1))); eyes.push(e);
   });
   // волосы: оболочка по скальпу
   let hair = null;
-  if (kind === 'mia') {
+  if (false) {
     const hg = g.clone(); const P = hg.attributes.position, N = hg.attributes.normal, UV = hg.attributes.uv; const keep = [];
     for (let i = 0; i < P.count; i++) { const w = UV.getY(i), y = P.getY(i), z = P.getZ(i);
-      const scalp = y > (kind === 'mia' ? 2.5 : 2.25) - (z < 0 ? (kind === 'mia' ? 2.6 : .9) : 0) - Math.max(0, -z) * .15; const off = scalp ? (kind === 'mia' ? .14 : .07) : -.05;
+      const scalp = y > (kind === 'mia' ? 2.5 : 2.25) - (z < 0 ? (kind === 'mia' ? 1.2 : .9) : 0) - Math.max(0, -z) * .15; const off = scalp ? (kind === 'mia' ? .14 : .07) : -.05;
       P.setXYZ(i, P.getX(i) + N.getX(i) * off, y + N.getY(i) * off, z + N.getZ(i) * off); }
     hg.computeVertexNormals();
     const hairT = canvasTex(512, 512, (c, W, H) => { c.fillStyle = '#060403'; c.fillRect(0, 0, W, H); for (let i = 0; i < 5000; i++) { c.strokeStyle = `rgba(${30 + h1(i) * 35},${20 + h1(i) * 20},${12},${.25 + h1(i + 1) * .3})`; c.lineWidth = .6 + h1(i + 2); const x = h1(i * 3) * W, y = h1(i * 7) * H; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 6, y + 20, x + (h1(i) - .5) * 14, y + 50); c.stroke(); } });
-    const hm = new THREE.MeshPhysicalMaterial({ map: hairT, roughness: .5, sheen: 1, sheenColor: new THREE.Color(0x2a1a12), side: THREE.DoubleSide, transparent: false });
+    const hm = new THREE.MeshPhysicalMaterial({ map: hairT, color: 0x555555, roughness: .65, sheen: .6, sheenColor: new THREE.Color(0x2a1a12), side: THREE.DoubleSide, transparent: false });
     hm.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
       if(vHairK<.5) discard;`).replace('void main() {', 'varying float vHairK;\nvoid main() {'); sh.vertexShader = sh.vertexShader.replace('void main() {', 'attribute float hairK; varying float vHairK;\nvoid main() { vHairK=hairK;'); };
-    const hk = new Float32Array(P.count); for (let i = 0; i < P.count; i++) { const y = base.attributes.position.getY(i), z = base.attributes.position.getZ(i); hk[i] = y > (kind === 'mia' ? 2.5 : 2.25) - (z < 0 ? (kind === 'mia' ? 2.6 : .9) : 0) - Math.max(0, -z) * .15 ? 1 : 0; }
+    const hk = new Float32Array(P.count); for (let i = 0; i < P.count; i++) { const y = base.attributes.position.getY(i), z = base.attributes.position.getZ(i); hk[i] = y > (kind === 'mia' ? 2.5 : 2.25) - (z < 0 ? (kind === 'mia' ? 1.2 : .9) : 0) - Math.max(0, -z) * .15 ? 1 : 0; }
     hg.setAttribute('hairK', new THREE.BufferAttribute(hk, 1));
     hair = new THREE.Mesh(hg, hm); hair.castShadow = true; inner.add(hair);
   }

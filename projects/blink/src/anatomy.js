@@ -19,7 +19,7 @@ for (let i = 0; i < bp.count; i++) { v.fromBufferAttribute(bp, i); const n = v.c
   const r = .072 * (1 + .06 * fold - .12 * Math.exp(-n.x * n.x / .002) * (n.y > 0 ? 1 : 0));
   bp.setXYZ(i, n.x * r * .95, n.y * r * .85 + .025, n.z * r * 1.15 - .005); }
 bg.computeVertexNormals(); withAlong(bg, () => 0);
-const brainM = glow(0x5fd8ff); export const brain = new THREE.Mesh(bg, brainM); anat.add(brain);
+const brainM = glow(0x5fd8ff); export const brain = new THREE.Mesh(bg, brainM); brain.scale.setScalar(.82); anat.add(brain);
 // миндалина
 const amM = glow(0xff2a1a);
 export const amyg = new THREE.Group(); [-1, 1].forEach(s => { const m = new THREE.Mesh(withAlong(new THREE.SphereGeometry(.011, 20, 14), () => 1), amM); m.position.set(s * .022, -.012, .01); amyg.add(m); }); brain.add(amyg);
@@ -40,6 +40,6 @@ export function setBody(headPos, headQ, path) { // path: массив [точк�
 }
 export function anatState({ k = 0, off = -1, amy = 0, eyes = 0, t = 0 }) {
   anat.visible = k > 0.001;
-  for (const m of [brainM, nerveM]) { m.uniforms.uK.value = k; m.uniforms.uOff.value = off; m.uniforms.uT.value = t; }
+  for (const m of [brainM, nerveM]) { m.uniforms.uK.value = k; m.uniforms.uOff.value = off; m.uniforms.uT.value = t; } brainM.uniforms.uOff.value = -1;
   amM.uniforms.uK.value = amy * 3; amM.uniforms.uOff.value = -1; eyeM.uniforms.uK.value = eyes * 2.5; eyeM.uniforms.uOff.value = -1;
 }

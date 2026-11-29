@@ -57,3 +57,10 @@ three.js с настоящим светом: синий уличный фона�
 
 ## Подпись к посту
 Have you ever woken up and couldn't move? 👁 #sleepparalysis #horror #scary #horrortok #creepy
+
+## Статус (2026-11-29)
+- Движок готов: `src/core.js` (пост), `set.js` (спальня, жалюзи), `scan.js` (головы из скана Lee Perry-Smith CC BY 3.0: Ноа, Мия, существо с морфами челюсти/наклона), `people.js` (макро-глаз), `creature.js`, `anatomy.js`, `main.js` (25 планов).
+- Голос: `vo/take1` (Qwen, 22 реплики), длительности в `vo/durations.json`. Длина ролика ≈ 89 с.
+- Звуки CC0 скачаны в `audio/lib` (CREDITS.md) — звук ещё не собран.
+- Раскадровка `render/storyboard.jpg` (sheet.sh по `tl.py`) показана, ждём «ок». Слабые места: план S (Мия спит — тёмные пятна), Япония (укиё-э) читается плохо, отражения существа в роговице Мии пока не видно.
+- Отладочные виды: `--still 1000…1017` (функция DBG в main.js).

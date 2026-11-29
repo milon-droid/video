@@ -24,7 +24,7 @@ export const street = new THREE.SpotLight(0x8fb4ff, 260, 14, .30, .25, 1.6);
 street.position.set(5.2, 3.15, .85); street.target.position.set(-1.6, .35, 1.25); scene.add(street, street.target);
 street.map = blindsTex; street.castShadow = true; street.shadow.mapSize.set(2048, 2048); street.shadow.bias = -.0004; street.shadow.normalBias = .01; street.shadow.camera.near = 2; street.shadow.camera.far = 12;
 export const amb = new THREE.HemisphereLight(0x1a2a48, 0x050608, .32); scene.add(amb);
-export const lamp = new THREE.PointLight(0xffb36b, 0, 7, 1.7); lamp.position.set(-1.25, 1.0, -2.25); lamp.castShadow = true; lamp.shadow.mapSize.set(512, 512); lamp.shadow.bias = -.003; scene.add(lamp);
+export const lamp = new THREE.PointLight(0xffc996, 0, 7, 1.7); lamp.position.set(-1.25, 1.0, -2.25); lamp.castShadow = true; lamp.shadow.mapSize.set(512, 512); lamp.shadow.bias = -.003; scene.add(lamp);
 export const rim = new THREE.PointLight(0x9ec4ff, 0, 3, 2); scene.add(rim);      // подсветка для скримеров/крупных планов
 export const under = new THREE.SpotLight(0xd8e4ff, 0, 4, .6, .6, 2); scene.add(under, under.target);
 

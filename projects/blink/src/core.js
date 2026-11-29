@@ -98,7 +98,7 @@ const postMat = new THREE.ShaderMaterial({
       }
     }
     // скример: вспышка, контраст, мигание
-    if(uScream>0.){ col=mix(col, pow(col,vec3(.6))*1.5, uScream); col+=vec3(.25,.27,.3)*uFlash; if(mod(fr,2.)<1.) col=mix(col, 1.-col*.85, uScream*.35*step(.5,h(vec2(fr,9.)))); }
+    if(uScream>0.){ col=mix(col, pow(col,vec3(.8))*1.15, uScream); col+=vec3(.25,.27,.3)*uFlash; if(mod(fr,2.)<1.) col=mix(col, 1.-col*.85, uScream*.18*step(.5,h(vec2(fr,9.)))); }
     col+=vec3(.9,.95,1.)*uFlash*(1.-uScream);
     // веки: сверху и снизу, просвет кожи тёмно-красный, ресницы
     if(uLid>0.){

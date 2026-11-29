@@ -2,5 +2,4 @@ node_modules/
 dist/
 render/
 audio/mix.wav
-audio/lib/
 vo/take*/
