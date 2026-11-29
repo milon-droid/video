@@ -37160,12 +37160,17 @@ void main() {
     if (t < 28.6) return 0;
     if (t < 30.4) return (t - 28.6) * 2.4;
     const s0 = 1.8 * 2.4;
-    return Math.min(PATH.len, s0 + (PATH.len - s0) * eio((t - 30.4) / 3.4));
+    return s0 + (PATH.len - s0) * eio((t - 30.4) / 3.4) + 4.5 * eo((t - 33.8) / 1.6);
   };
   var mowPos = (t) => {
     const s = mowS(t);
+    if (s > PATH.len) {
+      const e = pathAt(PATH.len);
+      const k = s - PATH.len;
+      return { x: e.x + k, z: e.z + k * 0.35, ang: lerp2(heading(PATH.len), Math.atan2(1, 0.35), clamp2(k)), cut: false };
+    }
     const p = pathAt(s);
-    return { ...p, ang: heading(s), cut: p.cut && t > 28.6 && s < PATH.len - 0.1 };
+    return { ...p, ang: heading(s), cut: p.cut && t > 28.6 };
   };
   function renderFrame(t) {
     U_TIME.value = t;
