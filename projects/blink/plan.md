@@ -64,3 +64,9 @@ Have you ever woken up and couldn't move? 👁 #sleepparalysis #horror #scary #h
 - Звуки CC0 скачаны в `audio/lib` (CREDITS.md) — звук ещё не собран.
 - Раскадровка `render/storyboard.jpg` (sheet.sh по `tl.py`) показана, ждём «ок». Слабые места: план S (Мия спит — тёмные пятна), Япония (укиё-э) читается плохо, отражения существа в роговице Мии пока не видно.
 - Отладочные виды: `--still 1000…1017` (функция DBG в main.js).
+
+## Статус v1 (2026-11-29)
+- Сдана первая версия `render/blink-v1-720.mp4` (89 с, 12 МБ). Рендер 45 мин (`render.mjs --workers 4`), звук `python3 audio/build.py`, mux + `tools/master.py` (−15,2 LUFS), сжатие 2 прохода 950k.
+- Известные слабые места: субтитры в плане D (15 с) бледные; японская гравюра читается плохо; кожа вокруг глаза Мии плоская оранжевая.
+- Подпись к посту: Have you ever woken up and couldn't move? 👁 #sleepparalysis #horror #scary #horrortok #creepy
+  Head scan: Lee Perry-Smith by Infinite-Realities (CC BY 3.0). Звуки — CC0 (audio/lib/CREDITS.md).
