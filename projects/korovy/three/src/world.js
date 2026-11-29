@@ -1,26 +1,18 @@
 // Мир: земля (процедурный шейдер: пастбище, лоскуты полей, дорога, выкошенные буквы), трава с ветром, деревья,
 // забор, облака, ЛЭП. Север = −Z. Стадо 1 — около (0,0,0), стадо 2 под ЛЭП — около z = −60, заставка — z = +40.
 import { THREE, scene, mat, mesh, grp, at, canvasTex, rng, hash, U_TIME, clamp } from './core.js';
+import { MEADOW, U_MOWTEX, U_MOWRECT } from './mow.js';
 
-export const HERD2_Z = -140, END_Z = 40;
-
-// ---------- маска «glean.» (выкосить газонокосилкой) — холст 2048×768 на площадке 30×11,25 м
-export const MOW = { cx: 0, cz: END_Z, w: 8, h: 3 };
-const mowTex = canvasTex(2048, 768, (x, w, h) => {
-  x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
-  x.fillStyle = '#fff'; x.font = '900 560px IB, Inter, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillText('glean.', w / 2, h * .47);
-}, false);
-export const U_MOW = { value: 0 }; // 0..1 — сколько выкошено слева направо
+export const HERD2_Z = -140, END_Z = MEADOW.cz;
 
 // ---------- земля
 const groundMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .95 });
 groundMat.onBeforeCompile = sh => {
-  sh.uniforms.uMowTex = { value: mowTex }; sh.uniforms.uMow = U_MOW;
+  sh.uniforms.uMowTex = U_MOWTEX; sh.uniforms.uMowR = U_MOWRECT;
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
     .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-    varying vec3 vWP; uniform sampler2D uMowTex; uniform float uMow;
+    varying vec3 vWP; uniform sampler2D uMowTex; uniform vec4 uMowR;
     float hh(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
     float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
     float fbm(vec2 p){ float a=0.,s=.5; for(int i=0;i<5;i++){ a+=s*vn(p); p*=2.03; s*=.5; } return a; }`)
@@ -40,11 +32,12 @@ groundMat.onBeforeCompile = sh => {
     if(rd<3.4){ vec3 a=vec3(.34,.34,.35)*(.9+.15*n3); float e=smoothstep(2.95,2.85,rd)*(1.-smoothstep(2.65,2.55,rd));
       a=mix(a,vec3(.92),e); float cl=step(rd,.07)*step(.5,fract(P.y*.08)); a=mix(a,vec3(.95,.78,.12),cl);
       col=mix(col,a,smoothstep(3.4,3.0,rd)); }
-    // выкошенные буквы: светлые полосы косилки
-    vec2 mu=(P-vec2(${MOW.cx.toFixed(1)},${MOW.cz.toFixed(1)}))/vec2(${MOW.w.toFixed(2)},${MOW.h.toFixed(2)})+.5;
-    if(mu.x>0.&&mu.x<1.&&mu.y>0.&&mu.y<1.){ float m=texture2D(uMowTex,vec2(mu.x,1.-mu.y)).r*step(mu.x,uMow);
-      float sh=texture2D(uMowTex,vec2(mu.x-.006,1.-mu.y-.012)).r*step(mu.x,uMow); col*=1.-.45*sh*(1.-m);
-      vec3 mc=vec3(.95,.97,.6)*(.9+.1*sin(P.y*14.)); col=mix(col,mc,m); }
+    // поляна покоса: выкошено — та же трава, светлее и ровнее (полоса газона); у края — тень от некошеной травы
+    vec2 mu=(P-uMowR.xy)/uMowR.zw+.5;
+    if(mu.x>0.&&mu.x<1.&&mu.y>0.&&mu.y<1.){ vec2 mv=vec2(mu.x,1.-mu.y); float m=texture2D(uMowTex,mv).r; float mb=texture2D(uMowTex,mv,3.5).r;
+      col*=.86; col*=1.-.5*clamp(mb-m*.6,0.,1.)*(1.-m);
+      vec3 lawn=mix(col*1.5,vec3(.56,.76,.26),.35)*(.95+.05*sin(P.x*5.+P.y*3.));
+      col=mix(col,lawn,m); }
     diffuseColor.rgb*=col;`);
 };
 export const ground = mesh(new THREE.PlaneGeometry(1600, 1600, 1, 1), groundMat, false, true);
@@ -55,12 +48,12 @@ function clumpGeo() {
   const pos = [], col = [], idx = []; const r = rng(7); const SEG = 4;
   for (let b = 0; b < 7; b++) {
     const a = r() * Math.PI * 2, d = r() * .09, ox = Math.cos(a) * d, oz = Math.sin(a) * d;
-    const hgt = .12 + r() * .2, wid = .016 + r() * .01, lean = (r() - .5) * .5, rot = r() * Math.PI, base = pos.length / 3;
+    const hgt = .09 + r() * .15, wid = .013 + r() * .008, lean = (r() - .5) * .5, rot = r() * Math.PI, base = pos.length / 3;
     const cx = Math.cos(rot), cz = Math.sin(rot);
     for (let s = 0; s <= SEG; s++) {
       const k = s / SEG, w = wid * (1 - k * .92), y = hgt * k, bend = lean * k * k * hgt;
       for (const side of [-1, 1]) { pos.push(ox + cx * w * side + Math.cos(a) * bend, y, oz + cz * w * side + Math.sin(a) * bend);
-        const c = .28 + .72 * k * k; col.push(c, c, c); }
+        const c = .5 + .5 * k * k; col.push(c, c, c); }
       if (s < SEG) { const i = base + s * 2; idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2); }
     }
   }
@@ -72,23 +65,27 @@ function clumpGeo() {
 }
 const grassMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, side: THREE.DoubleSide });
 grassMat.onBeforeCompile = sh => {
-  sh.uniforms.uTime = U_TIME;
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;')
+  sh.uniforms.uTime = U_TIME; sh.uniforms.uMowTex = U_MOWTEX; sh.uniforms.uMowR = U_MOWRECT;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; uniform sampler2D uMowTex; uniform vec4 uMowR;')
     .replace('#include <begin_vertex>', `#include <begin_vertex>
       vec3 ip=vec3(instanceMatrix[3][0],0.,instanceMatrix[3][2]);
       float wv=sin(uTime*2.1+ip.x*.45+ip.z*.3)*.6+sin(uTime*3.7+ip.x*1.3)*.25;
-      float k=position.y*position.y*3.;
+      vec2 mu=(ip.xz-uMowR.xy)/uMowR.zw+.5; float mw=(mu.x>0.&&mu.x<1.&&mu.y>0.&&mu.y<1.)?texture2D(uMowTex,vec2(mu.x,1.-mu.y)).r:0.;
+      transformed.y*=1.-.85*mw; transformed.xz*=1.-.3*mw;
+      float k=position.y*position.y*3.*(1.-mw);
       transformed.x+=wv*.09*k; transformed.z+=wv*.05*k;`);
 };
 const AREAS = [ // [x0,x1,z0,z1,плотность на м²]
-  [-16, 16, -14, 16, 26], [-18, 18, HERD2_Z - 14, HERD2_Z + 12, 22], [-40, 40, -40, -16, 3], [-40, 40, 16, 30, 3], [18, 21, -100, 60, 18],
+  [-24, 24, -44, 10, 22], [-18, 18, HERD2_Z - 14, HERD2_Z + 12, 22], [-40, 40, -40, -16, 3], [-40, 40, 16, 30, 3], [18, 21, -100, 60, 18], [MEADOW.cx - MEADOW.w / 2 - 7, MEADOW.cx + MEADOW.w / 2 + 7, MEADOW.cz - MEADOW.h / 2 - 7, MEADOW.cz + MEADOW.h / 2 + 7, 30, true], [-45, 45, MEADOW.cz - 22, MEADOW.cz + 22, 4],
 ];
 {
   const r = rng(42); const list = [];
-  for (const [x0, x1, z0, z1, d] of AREAS) { const n = Math.round((x1 - x0) * (z1 - z0) * d); for (let i = 0; i < n; i++) list.push([x0 + r() * (x1 - x0), z0 + r() * (z1 - z0)]); }
+  for (const [x0, x1, z0, z1, d, oval] of AREAS) { const n = Math.round((x1 - x0) * (z1 - z0) * d); for (let i = 0; i < n; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0);
+    if (oval) { const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, a = Math.atan2(z - cz, x - cx); const e = ((x - cx) / ((x1 - x0) / 2)) ** 2 + ((z - cz) / ((z1 - z0) / 2)) ** 2;
+      if (e > .78 + .2 * Math.sin(a * 3 + 1) * Math.cos(a * 5) + (r() - .5) * .25) continue; } list.push([x, z]); } }
   const im = new THREE.InstancedMesh(clumpGeo(), grassMat, list.length); im.receiveShadow = true; im.castShadow = false;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
-  list.forEach(([x, z], i) => { const sc = .8 + r() * .7; q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28); s.set(sc, sc * (.8 + r() * .6), sc); p.set(x, 0, z);
+  list.forEach(([x, z], i) => { const mead = Math.abs(z - MEADOW.cz) < MEADOW.h / 2 + 4 && Math.abs(x - MEADOW.cx) < MEADOW.w / 2 + 4; const sc = (.8 + r() * .5) * (mead ? 1.08 : 1); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28); s.set(sc, sc * (.8 + r() * .6), sc); p.set(x, 0, z);
     m.compose(p, q, s); im.setMatrixAt(i, m);
     const v = r(); c.setRGB(.36 + v * .22, .62 + v * .16, .14 + v * .08); if (r() < .08) c.setRGB(.72, .70, .30); im.setColorAt(i, c); });
   im.frustumCulled = false; scene.add(im);

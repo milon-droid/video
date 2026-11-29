@@ -93,8 +93,11 @@ export function drawFarmer(p) {
   const t = p.t; fx.clearRect(0, 0, FW, FH);
   const bob = Math.sin(t * 2.4) * 6 * (p.bob ?? 1); const cx = FW / 2;
   // ноги
-  limb([cx - 40, 1500, cx - 70, 1760, cx - 66, 1985]); limb([cx + 40, 1500, cx + 72, 1760, cx + 70, 1985]);
-  fx.fillStyle = '#3a2a1e'; for (const s of [-1, 1]) { fx.beginPath(); fx.ellipse(cx + 70 * s + 22 * s, 1995, 58, 26, 0, 0, 6.28); fx.fill(); }
+  if (p.sit) { // сидит: колени в стороны, стопы на подножках
+    for (const s of [-1, 1]) { limb([cx + 40 * s, 1500, cx + 150 * s, 1640, cx + 135 * s, 1830]); fx.fillStyle = '#3a2a1e'; fx.beginPath(); fx.ellipse(cx + 150 * s, 1840, 56, 24, 0, 0, 6.28); fx.fill(); }
+  } else { const sw = p.walk != null ? Math.sin(p.walk) : 0;
+    for (const s of [-1, 1]) { const a = sw * .38 * s, lift = Math.max(0, -sw * s) * 40; const kx = cx + 50 * s + Math.sin(a) * 260, ky = 1760 - lift * .5, fx2 = cx + 60 * s + Math.sin(a) * 470, fy = 1985 - lift;
+      limb([cx + 40 * s, 1500, kx, ky, fx2, fy]); fx.fillStyle = '#3a2a1e'; fx.beginPath(); fx.ellipse(fx2 + 22 * s, fy + 10, 58, 26, 0, 0, 6.28); fx.fill(); } }
   // туловище: джинсовый комбинезон поверх клетчатой рубашки
   const ty = 1080 + bob;
   fx.save(); fx.beginPath(); fx.roundRect(cx - 120, ty, 240, 450, 70); fx.clip();
@@ -106,9 +109,11 @@ export function drawFarmer(p) {
   fx.restore(); fx.lineWidth = 12; fx.strokeStyle = INK; fx.beginPath(); fx.roundRect(cx - 120, ty, 240, 450, 70); fx.stroke();
   // руки держат компас перед грудью
   const hx = cx, hy = ty + 230; const shake = p.mood === 'shock' ? Math.sin(t * 40) * 6 : 0;
-  limb([cx - 115, ty + 70, cx - 190, ty + 220, hx - 95 + shake, hy + 10]); limb([cx + 115, ty + 70, cx + 190, ty + 220, hx + 95 + shake, hy + 10]);
+  const holds = p.compass !== false;
+  if (holds || p.sit) { limb([cx - 115, ty + 70, cx - 190, ty + 220, hx - 95 + shake, hy + 10]); limb([cx + 115, ty + 70, cx + 190, ty + 220, hx + 95 + shake, hy + 10]); }
+  else { const sw = p.walk != null ? Math.sin(p.walk) : 0; for (const s of [-1, 1]) limb([cx + 115 * s, ty + 70, cx + 175 * s - sw * 40 * s, ty + 250, cx + 165 * s - sw * 90 * s, ty + 420]); }
   // компас
-  const R = 110; fx.save(); fx.translate(hx + shake, hy - 10);
+  const R = 110; fx.save(); fx.translate(hx + shake, hy - 10); if (!holds) fx.globalAlpha = 0;
   fx.fillStyle = '#b8862f'; fx.beginPath(); fx.arc(0, 0, R + 16, 0, 6.28); fx.fill(); fx.lineWidth = 10; fx.strokeStyle = INK; fx.stroke();
   fx.fillStyle = '#f6efdc'; fx.beginPath(); fx.arc(0, 0, R, 0, 6.28); fx.fill();
   fx.fillStyle = INK; fx.font = '900 44px IB, Inter, sans-serif'; fx.textAlign = 'center'; fx.textBaseline = 'middle'; fx.fillText('N', 0, -R + 30);
@@ -118,8 +123,11 @@ export function drawFarmer(p) {
   if (p.spin > 0) { fx.globalAlpha = .18; for (let k = 1; k <= 5; k++) needle(p.needle - k * .35 * p.spin); fx.globalAlpha = 1; }
   needle(p.needle); fx.fillStyle = INK; fx.beginPath(); fx.arc(0, 0, 12, 0, 6.28); fx.fill();
   fx.restore();
+  fx.globalAlpha = 1;
   // кисти
-  fx.fillStyle = '#fff'; fx.lineWidth = 10; fx.strokeStyle = INK; for (const s of [-1, 1]) { fx.beginPath(); fx.arc(hx + 105 * s + shake, hy + 10, 30, 0, 6.28); fx.fill(); fx.stroke(); }
+  fx.fillStyle = '#fff'; fx.lineWidth = 10; fx.strokeStyle = INK;
+  if (holds || p.sit) for (const s of [-1, 1]) { fx.beginPath(); fx.arc(hx + 105 * s + shake, hy + 10, 30, 0, 6.28); fx.fill(); fx.stroke(); }
+  else { const sw = p.walk != null ? Math.sin(p.walk) : 0; for (const s of [-1, 1]) { fx.beginPath(); fx.arc(cx + 165 * s - sw * 90 * s, ty + 430, 30, 0, 6.28); fx.fill(); fx.stroke(); } }
   // голова
   const hy0 = 720 + bob * 1.3; const tilt = p.mood === 'shock' ? Math.sin(t * 9) * .04 : -.05;
   fx.save(); fx.translate(cx, hy0); fx.rotate(tilt);

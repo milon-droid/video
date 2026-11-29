@@ -7,6 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
 export { THREE };
 export const RS = +(new URLSearchParams(location.search).get('s') || 1);
 export const W = Math.round(720 * RS), H = Math.round(1280 * RS);
@@ -34,7 +35,7 @@ export const FOG = new THREE.Color('#bcd8f0');
 scene.fog = new THREE.Fog(FOG, 90, 520);
 
 // ---------- свет: солнце + небо/земля
-export const SUN_DIR = new THREE.Vector3(.5, .68, .52).normalize(); // солнце сзади-справа от камеры (кадры смотрят на север) — сочная зелень, как в рефе
+export const SUN_DIR = new THREE.Vector3(.42, .7, -.58).normalize(); // солнце сзади-справа от камеры (кадры смотрят на север) — сочная зелень, как в рефе
 export const sun = new THREE.DirectionalLight('#fff0d2', 4.2);
 sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.00025; sun.shadow.normalBias = .03; sun.shadow.radius = 3;
 scene.add(sun, sun.target);
@@ -60,15 +61,21 @@ export const sky = new THREE.Mesh(new THREE.SphereGeometry(800, 32, 16), skyMat)
 // ---------- пост: блум + цветокор (тёплые света, голубые тени, лёгкая насыщенность) + виньетка + зерно
 export const composer = new EffectComposer(renderer);
 composer.setSize(W, H);
-composer.addPass(new RenderPass(scene, camera));
+export const renderPass = new RenderPass(scene, camera); composer.addPass(renderPass);
+// глубина резкости — включается на крупных планах (story: dof.enabled, dof.uniforms.focus)
+export const dof = new BokehPass(scene, camera, { focus: 3, aperture: .004, maxblur: .008 }); dof.enabled = false; composer.addPass(dof);
 export const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), .35, .6, .92); composer.addPass(bloom);
 composer.addPass(new OutputPass());
 export const grade = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uSat: { value: 1.12 }, uVig: { value: .32 }, uFlash: { value: 0 }, uSatView: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uSat: { value: 1.12 }, uVig: { value: .32 }, uFlash: { value: 0 }, uSatView: { value: 0 }, uSmear: { value: new THREE.Vector2() }, uZoom: { value: 0 }, uFade: { value: 0 } },
   vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uT,uSat,uVig,uFlash,uSatView; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uT,uSat,uVig,uFlash,uSatView,uZoom,uFade; uniform vec2 uSmear; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
-    void main(){ vec3 c=texture2D(tDiffuse,vUv).rgb;
+    void main(){ vec3 c=vec3(0.);
+      // смаз: направленный (быстрая панорама) + радиальный (нырок/взлёт), 12 выборок с дизерингом
+      if(length(uSmear)+abs(uZoom)>.0005){ float j=h(vUv*731.+uT); for(int i=0;i<12;i++){ float k=(float(i)+j)/12.-.5;
+          vec2 o=uSmear*k+(vUv-.5)*uZoom*k; c+=texture2D(tDiffuse,clamp(vUv+o,0.,1.)).rgb; } c/=12.; }
+      else c=texture2D(tDiffuse,vUv).rgb;
       float l=dot(c,vec3(.299,.587,.114));
       c=mix(vec3(l),c,uSat);
       c*=mix(vec3(.96,.99,1.05),vec3(1.04,1.01,.95),smoothstep(.2,.8,l));
@@ -76,7 +83,7 @@ export const grade = new ShaderPass({
       if(uSatView>0.){ vec3 s=mix(vec3(l),c,.8)*vec3(.97,1.,1.03); s*=.97+.03*sin(vUv.y*900.); c=mix(c,s,uSatView); }
       vec2 d=vUv-.5; d.x*=.62; c*=1.-uVig*smoothstep(.25,.85,length(d)*1.6);
       c+=(h(vUv*1000.+uT)-.5)*.025;
-      c=mix(c,vec3(1.),uFlash);
+      c=mix(c,vec3(1.),uFlash); c*=1.-uFade;
       gl_FragColor=vec4(c,1.); }` });
 composer.addPass(grade);
 
