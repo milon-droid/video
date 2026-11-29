@@ -1,5 +1,5 @@
 // «SHADOW QUIT», серия 2 «The Date»: тень Sam влюбилась в тень Mia — свидание устраивают хозяева.
-import { out as OUTC, K as KS_, THREE, renderer, camera, composite, ctx, clamp, lerp, ease, sm, back, h1, noise, spring, G, clay, mesh, glow, skyTex, W, H, TEX_REDRAW } from './core.js';
+import { out as OUTC, K as KS_, THREE, renderer, camera, composite, ctx, clamp, lerp, ease, sm, back, h1, noise, spring, G, clay, mesh, glow, skyTex, W, H, TEX_REDRAW, canvasTex } from './core.js';
 import { makeToy, applyPose, walk, keys, POSE, makeShade, placeShade, setFade, LOOK, blendPose } from './toy.js';
 import { scene, useSet, night, hall, day, kitchen, makeCat, poseCat } from './sets.js';
 import { cafe, front } from './cafe.js';
@@ -20,10 +20,13 @@ const NEXT = {}; { const ids = Object.keys(AT).sort((x, y) => AT[x] - AT[y]); id
 function drawLines(T, opt = {}) {
   for (const id in AT) { const [a, b] = line(id); const [role, text] = TEXT[id]; const o = opt[id] || {}; if (o.hide) continue; const t1 = Math.min(b + (o.hold ?? .35), NEXT[id] - .06);
     if (T < a - .05 || T > t1) continue;
+    const SHTAG = { shadow2_en: ["SAM'S SHADOW", '#e8eef8'], mshadow_en: ["MIA'S SHADOW", '#ffc8e4'], ex_en: ["BRAD'S SHADOW", '#ff7a6a'], shmacho_en: ["SAM'S SHADOW", '#e8eef8'] }[role];
+    if (SHTAG && !o.noTag) { const ka = clamp((T - a + .05) / .15) * (1 - clamp((T - t1 + .15) / .15)); const yy = (o.y ?? 400) - (o.size ?? 88) * 1.05; ctx.save(); ctx.globalAlpha = ka; pill(540, yy, '◐ ' + SHTAG[0], { size: 24, padX: 22, padY: 12, fg: SHTAG[1], bg: 'rgba(5,5,10,.8)', r: 16, maxW: 600 }); ctx.restore(); }
     if (role === 'shadow2_en') shadowSay(T, a, t1, o.lines || wrapS(text, o.n || 20), { y: o.y ?? 400, size: o.size ?? 84 });
+    else if (role === 'shmacho_en') shadowSay(T, a, t1, o.lines || wrapS(text, o.n || 20), { y: o.y ?? 400, size: o.size ?? 96, glowC: 'rgba(255,170,90,.95)' });
     else if (role === 'mshadow_en') shadowSay(T, a, t1, o.lines || wrapS(text, o.n || 20), { y: o.y ?? 400, size: o.size ?? 90, glowC: 'rgba(255,190,225,.95)' });
     else if (role === 'narrator_en') { if (o.show) narr(T, a, t1 + .6, text, { y: o.y ?? 1450, size: 64, n: o.n ?? 20, accent: ['never', 'start.', 'hi'] }); }
-    else if (role === 'ex_en') narr(T, a, t1, text, { y: o.y ?? 1460, size: o.size ?? 68, n: o.n ?? 18, who: 'HER EX', color: '#d8f0ff' });
+    else if (role === 'ex_en') shadowSay(T, a, t1, o.lines || wrapS(text, o.n || 18), { y: o.y ?? 400, size: o.size ?? 90, glowC: 'rgba(255,70,70,.95)' });
     else narr(T, a, t1, text, { y: o.y ?? 1460, size: o.size ?? 68, n: o.n ?? 18, who: o.who || { mia_en: 'MIA', dude_en: 'JOGGER', dad_en: 'MIA’S DAD', ex_en: 'HER EX' }[role] || 'SAM', accent: o.accent || [], color: role === 'mia_en' ? '#ffe4f0' : role === 'dad_en' || role === 'dude_en' || role === 'ex_en' ? '#d8f0ff' : '#fff' }); }
 }
 
@@ -47,25 +50,32 @@ const barista = cafe.barista; const tray = cafe.tray;
 const V = new THREE.Vector3();
 const toScreen = (x, y, z) => { V.set(x, y, z).project(camera); return [(V.x + 1) / 2 * 1080, (1 - V.y) / 2 * 1920]; };
 const wpos = o => { o.updateWorldMatrix(true, false); return o.getWorldPosition(new THREE.Vector3()); };
-function cam(px, py, pz, lx, ly, lz, fov = 34, roll = 0) { camera.fov = fov; camera.updateProjectionMatrix(); camera.position.set(px, py, pz); camera.up.set(0, 1, 0); camera.lookAt(lx, ly, lz); if (roll) camera.rotateZ(roll); }
+let CAM = [0, 0, 0, 0, 0, 0, 34, 0];
+function cam(px, py, pz, lx, ly, lz, fov = 34, roll = 0) { CAM = [px, py, pz, lx, ly, lz, fov, roll]; camera.fov = fov; camera.updateProjectionMatrix(); camera.position.set(px, py, pz); camera.up.set(0, 1, 0); camera.lookAt(lx, ly, lz); if (roll) camera.rotateZ(roll); camera.updateMatrixWorld(); }
 const hh = (t, amp = .02, seed = 1) => [noise(seed, t * .8) * amp, noise(seed + 5, t * .7) * amp];
 function put(T, x, z, yaw, pose, t, face = {}, y = 0, seed = 1) { T.root.visible = true; T.root.position.set(x, y, z); T.root.rotation.set(0, yaw, 0); applyPose(T, pose, t, face, seed); }
 // поцелуй теней взасос: головы качаются в разные стороны, руки гуляют по спинам, нога-«поп», прижимаются
 function kissPair(t, cx, y, z, { sc = 1.0, gap = .1, dip = 0, heat = 1 } = {}) {
-  const r = Math.sin(t * 7) * .32 * heat, r2 = Math.sin(t * 7 + 1.2) * .3 * heat, hand = Math.sin(t * 5) * .5 * heat, sq = Math.abs(Math.sin(t * 3.5)) * .06 * heat;
+  const r = Math.sin(t * 4.5) * .3 * heat, r2 = Math.sin(t * 4.5 + 1.2) * .28 * heat, hand = Math.sin(t * 5) * .5 * heat, sq = Math.abs(Math.sin(t * 3.5)) * .06 * heat;
   const P = { ...POSE.stand, aL: [1.3 + hand * .4, .7, 1.1 - hand * .5], aR: [1.0 - hand * .3, -.4, 1.5 + hand * .4], lean: .28 + sq, headX: -.05, headZ: r, headY: r * .3, hipsZ: -r * .2 };
   applyPose(shade, P, t, { mood: 'happy', look: 1, open: .05 }, 3);
-  applyPose(miaSh, { ...P, lean: .2 - dip * .7 + sq, headX: -.32, headZ: r2, headY: -r2 * .3, aL: [1.6 - hand * .3, .3, 1.9], aR: [1.5 + hand * .3, -.3, 1.9], lL: [dip * .5, dip * .6], lR: [-.3 * heat, 1.4 * heat] }, t, { mood: 'happy', look: -1, open: .05 }, 7);
+  applyPose(miaSh, { ...P, lean: .2 - dip * .7 + sq, headX: -.32, headZ: r2, headY: -r2 * .3, aL: [1.6 - hand * .3, .3, 1.9], aR: [1.5 + hand * .3, -.3, 1.9], lL: [dip * .5, dip * .6], lR: [-.3, 1.4] }, t, { mood: 'happy', look: -1, open: .05 }, 7);
   placeShade(shade, { x: cx - gap + Math.sin(t * 3.5) * .01, z: z + .004, rise: 1, scale: sc, turn: Math.PI / 2, op: 1 }); placeShade(miaSh, { x: cx + gap + dip * .05, z, rise: 1, scale: sc, turn: -Math.PI / 2, op: 1 });
-  shade.holder.position.y = y; miaSh.holder.position.y = y + .02 - dip * .1; miaSh.tail.rotation.x = -.6 - dip * .5 + Math.sin(t * 9) * .35; }
+  shade.holder.position.y = y; miaSh.holder.position.y = y + .02 - dip * .1; miaSh.tail.rotation.x = -.6 - dip * .5 + Math.sin(t * 2.4) * .08; }
 // «стыдоба» поверх поцелуя: пульсирующие сердца, пар, «smooch»-лопающиеся пузыри
 function kissFX(t, x, y, k = 1) { heartsFloat(t, x, y - 20, .9 * k, 260, 14); ctx.save();
   for (let i = 0; i < 3; i++) { const ph = (t * 2.2 + i / 3) % 1; ctx.globalAlpha = (1 - ph) * k; ctx.font = `800 ${34 + ph * 20}px Unb`; ctx.textAlign = 'center'; ctx.lineWidth = 8; ctx.strokeStyle = '#140a1e'; ctx.fillStyle = '#ff6a9a'; const tx = x + (i - 1) * 150 + Math.sin(ph * 6) * 20, ty = y - 60 - ph * 120; ctx.strokeText(i % 2 ? 'SMOOCH' : 'MWAH', tx, ty); ctx.fillText(i % 2 ? 'SMOOCH' : 'MWAH', tx, ty); }
   for (let i = 0; i < 6; i++) { const ph = (t * 1.5 + i / 6) % 1; ctx.globalAlpha = (1 - ph) * .5 * k; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x + (h1(i) - .5) * 160, y - ph * 200, 14 + ph * 30, 0, 7); ctx.fill(); } ctx.restore(); }
 { const rim = new THREE.DirectionalLight('#ffd6a0', 1.6); rim.position.set(1.5, 3.0, -3.5); rim.target.position.set(0, .6, -.5); cafe.g.add(rim, rim.target);
   const rim2 = new THREE.PointLight('#9ab8ff', 2.5, 6, 1.5); rim2.position.set(2.2, 2.0, -1.2); night.g.add(rim2); }
+const cake = new THREE.Group(); { cake.add(at0(mesh(G.cyl(.09, .09, .008, 20), clay('#ffffff')), 0, .004, 0)); const sl = mesh(new THREE.CylinderGeometry(.065, .065, .06, 16, 1, false, 0, Math.PI * .45), clay('#f6d8b8')); sl.position.y = .04; cake.add(sl);
+  const cr = mesh(new THREE.CylinderGeometry(.067, .067, .015, 16, 1, false, 0, Math.PI * .45), clay('#ff9ab8')); cr.position.y = .077; cake.add(cr); cake.add(at0(mesh(G.sph(.014, 10), clay('#e8203a')), .03, .09, .025)); cake.add(at0(mesh(G.rbox(.004, .004, .08, .002), clay('#c8c8d0', { metalness: .8 })), -.06, .012, .02));
+  cake.position.set(.02, .44, cafe.TZ + .02); cafe.g.add(cake); cake.userData.slice = [sl, cr]; }
+function at0(m, x, y, z) { m.position.set(x, y, z); return m; }
+const coffee = (cup, k) => { const d = cup.children[1]; d.visible = k > .04; d.position.y = .03 + .048 * k; d.scale.setScalar(lerp(.85, 1, k)); };
+const eatCake = k => { cake.userData.slice.forEach(m => m.scale.set(1, 1, 1)); cake.userData.slice.forEach(m => { m.scale.x = m.scale.z = lerp(1, .15, k); m.visible = k < .97; }); };
 const extraCups = [[-.12, .02], [.25, -.05], [-.25, -.12], [.05, -.25]].map(([x, z]) => { const c = cafe.cupM.clone(); c.position.set(x, .44, cafe.TZ + z); c.rotation.set(0, 0, 0); cafe.g.add(c); c.visible = false; return c; });
-const hideAll = () => { if (typeof carFill !== 'undefined') carFill.intensity = 0; if (typeof exMan !== 'undefined') exMan.root.visible = false; if (typeof car !== 'undefined') { car.visible = false; headL.intensity = 0; } if (typeof exSh !== 'undefined') exSh.holder.visible = false; if (typeof neighbors !== 'undefined') neighbors.forEach(n => n.root.visible = false); extraCups.forEach(c => c.visible = false); if (typeof jogSh !== 'undefined') jogSh.holder.visible = false; cafe.barista.root.visible = true; cafe.barista.root.position.set(2.5, 0, -1.25); cafe.barista.root.rotation.set(0, 0, 0); applyPose(cafe.barista, POSE.stand, 0, {}, 11); cafe.tray.position.set(2.2, .67, -.85); cafe.tray.rotation.set(0, 0, 0); miaSh.tail.scale.setScalar(1); if (typeof dad !== 'undefined') { dad.root.visible = false; dadSh.holder.visible = false; babySh.holder.visible = false; phone2.visible = false; } if (typeof jogger !== 'undefined') jogger.root.visible = false; if (typeof catHat !== 'undefined') { catHat.visible = false; pix2.g.visible = false; } miaSh.aL.sh.scale.y = 1; cafe.cupS.visible = false; cafe.cupM.rotation.z = 0; cafe.cupM.position.set(.06, .44, cafe.TZ + .1); cafe.spill.visible = false;  shade.aR.sh.scale.y = 1; if (typeof sunDisc !== 'undefined') sunDisc.visible = false; [hero.root, mia.root].forEach(r => r.visible = false); shade.holder.visible = false; miaSh.holder.visible = false; hat.visible = false; tie.visible = false; flower.visible = false; };
+const hideAll = () => { if (typeof arena !== 'undefined') { arena.visible = false; cloneA.holder.visible = false; cloneB.holder.visible = false; hat2.visible = false; shade.root.rotation.z = 0; exMan.root.visible = false; } if (typeof carFill !== 'undefined') carFill.intensity = 0; if (typeof exMan !== 'undefined') exMan.root.visible = false; if (typeof car !== 'undefined') { car.visible = false; headL.intensity = 0; } if (typeof exSh !== 'undefined') exSh.holder.visible = false; if (typeof neighbors !== 'undefined') neighbors.forEach(n => n.root.visible = false); extraCups.forEach(c => c.visible = false); if (typeof jogSh !== 'undefined') jogSh.holder.visible = false; cafe.barista.root.visible = true; cafe.barista.root.position.set(2.5, 0, -1.25); cafe.barista.root.rotation.set(0, 0, 0); applyPose(cafe.barista, POSE.stand, 0, {}, 11); cafe.tray.position.set(2.2, .67, -.85); cafe.tray.rotation.set(0, 0, 0); miaSh.tail.scale.setScalar(1); if (typeof dad !== 'undefined') { dad.root.visible = false; dadSh.holder.visible = false; babySh.holder.visible = false; phone2.visible = false; } if (typeof jogger !== 'undefined') jogger.root.visible = false; if (typeof catHat !== 'undefined') { catHat.visible = false; pix2.g.visible = false; } miaSh.aL.sh.scale.y = 1; cafe.cupS.visible = true; cafe.cupS.position.set(.24, .44, cafe.TZ + .08); cafe.cupS.rotation.set(0, 0, 0); cafe.cupM.rotation.z = 0; cafe.cupM.position.set(-.2, .44, cafe.TZ + .1); cafe.spill.visible = false; cafe.spill.position.set(-.08, .439, cafe.TZ + .12); cafe.cupM.visible = true; if (typeof cake !== 'undefined') { cake.visible = true; coffee(cafe.cupM, 1); coffee(cafe.cupS, 1); eatCake(0); }  shade.aR.sh.scale.y = 1; if (typeof sunDisc !== 'undefined') sunDisc.visible = false; [hero.root, mia.root].forEach(r => r.visible = false); shade.holder.visible = false; miaSh.holder.visible = false; hat.visible = false; tie.visible = false; flower.visible = false; };
 setFade(hero, 1, 1, false); setFade(mia, 1, 1, false);
 let FX = {};
 // сидя: бёдра вперёд, колени вниз; SY — опускание корня до сиденья
@@ -82,6 +92,10 @@ function heartEyes(sh, k, t) { if (k <= 0) return; sh.eyes.forEach(e => { const 
 function burst(dt, x, y, color, n = 14, v0 = 380) { const life = .55; if (dt < 0 || dt > life) return; const k = dt / life; ctx.save(); ctx.fillStyle = color; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + i, v = v0 * (.5 + h1(i) * .7); ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.arc(x + Math.cos(a) * v * dt, y + Math.sin(a) * v * dt * .8, 12 * (1 - k) + 2, 0, 7); ctx.fill(); } ctx.restore(); }
 function sparks(t, x, y, k) { if (k <= 0) return; ctx.save(); for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283 + t * 2, r = 30 + ((t * 120 + h1(i) * 90) % 90); ctx.globalAlpha = k * (1 - r / 130); ctx.fillStyle = i % 2 ? '#fff6c8' : '#ffd36a'; ctx.save(); ctx.translate(x + Math.cos(a) * r, y + Math.sin(a) * r); ctx.rotate(.785); ctx.fillRect(-6, -6, 12, 12); ctx.restore(); } ctx.restore(); }
 function notes(t, x, y, k) { if (k <= 0) return; ctx.save(); ctx.font = '700 64px Cav'; ctx.textAlign = 'center'; for (let i = 0; i < 4; i++) { const ph = (t * .9 + i / 4) % 1; ctx.globalAlpha = k * (1 - ph); ctx.fillStyle = '#07060c'; ctx.strokeStyle = 'rgba(255,240,215,.9)'; ctx.lineWidth = 8; const px = x + 40 + ph * 120 + Math.sin(ph * 9) * 14, py = y - ph * 170; ctx.strokeText(i % 2 ? '♪' : '♫', px, py); ctx.fillText(i % 2 ? '♪' : '♫', px, py); } ctx.restore(); }
+// плашка с текстом: размер по замеру текста + поля (padX/padY) — текст никогда не касается краёв
+function pill(cx, cy, text, { size = 40, weight = 900, padX = 40, padY = 24, bg = 'rgba(7,6,12,.85)', fg = '#ffd36a', r = 22, maxW = 1000 } = {}) {
+  ctx.save(); ctx.font = `${weight} ${size}px Unb`; let w = ctx.measureText(text).width; if (w + padX * 2 > maxW) { size = Math.floor(size * (maxW - padX * 2) / w); ctx.font = `${weight} ${size}px Unb`; w = ctx.measureText(text).width; }
+  const W2 = w + padX * 2, H2 = size + padY * 2; ctx.fillStyle = bg; rr(cx - W2 / 2, cy - H2 / 2, W2, H2, r); ctx.fill(); ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, cx, cy + size * .06); ctx.restore(); return W2; }
 function sweat(x, y, k) { if (k <= 0) return; ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = '#9ad8ff'; ctx.strokeStyle = '#1a3a5a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, y - 26); ctx.quadraticCurveTo(x + 18, y, x, y + 10); ctx.quadraticCurveTo(x - 18, y, x, y - 26); ctx.fill(); ctx.stroke(); ctx.restore(); }
 function warmGlow(a, col = '255,170,90') { const g = ctx.createRadialGradient(540, 700, 200, 540, 900, 1200); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${a})`); ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920); }
 
@@ -106,12 +120,12 @@ S.S1 = (t, T) => { useSet('front'); hideAll(); flower.visible = true;
   let sx, sPose, turn, mood = 'calm', stretch = 0;
   if (t < A) { sx = x + .85; sPose = { ...pose, aR: t > lt('s4') ? [1.5, -.3, .05] : pose.aR }; turn = Math.PI / 2; mood = 'happy'; }
   else if (t < TURN) { sx = x + .85; sPose = pose; turn = Math.PI * .9 - Math.PI / 2; mood = 'calm'; }
-  else if (t < GRAB) { sx = DX + .8; const k = ease(t, TURN + .2, GRAB, sm); sPose = { ...POSE.stand, aR: [lerp(.1, 1.55, k), -.05, .05], lean: k * .15, headY: -.3 }; turn = -Math.PI / 2; mood = 'angry'; stretch = k * (DX + .8 - .2 - x1) / .43; }
-  else if (t < PUSH) { sx = DX + .8; const k = ease(t, GRAB + .15, PUSH - .2, sm); sPose = { ...POSE.stand, aR: [1.55, -.05, .05], lean: -.3, lL: [.35, .1], lR: [-.3, .1] }; turn = -Math.PI / 2; mood = 'angry'; stretch = (DX + .8 - .2 - lerp(x1, DX - .35, k)) / .43; }
-  else { sx = lerp(DX + .8, DX + .1, ease(t, PUSH - .1, PUSH + .15)); sPose = { ...POSE.stand, aL: [1.5, .1, .1], aR: [1.5, -.1, .1], lean: .35, lL: [.5, .2], lR: [-.4, .2] }; turn = -Math.PI / 2; mood = 'angry'; }
+  else if (t < GRAB) { const k = ease(t, TURN + .2, GRAB, sm); sx = lerp(DX + .8, x + .55, ease(t, TURN, TURN + .5, sm)); sPose = { ...POSE.stand, aR: [lerp(.1, 1.5, k), -.05, .1], lean: k * .1, headY: -.3 }; turn = -Math.PI / 2; mood = 'angry'; }
+  else if (t < PUSH) { sx = x + .55; sPose = { ...POSE.stand, aR: [1.5, -.05, .1], lean: -.3, lL: [.35, .1], lR: [-.3, .1] }; turn = -Math.PI / 2; mood = 'angry'; }
+  else { sx = x - .35; sPose = { ...POSE.stand, aL: [1.5, .1, .1], aR: [1.5, -.1, .1], lean: .35, lL: [.5, .2], lR: [-.4, .2] }; turn = Math.PI / 2; mood = 'angry'; }
   applyPose(shade, sPose, t, { mood: t > IN ? 'happy' : mood, look: -1 }, 3);
-  shade.aR.sh.scale.y = Math.max(1, stretch * 1.4);
-  placeShade(shade, { x: inside ? DX + .1 : sx, z: WZ, rise: 1, scale: 1.15, turn: t > IN + .3 ? 0 : turn, op: 1 });
+  shade.aR.sh.scale.y = 1;
+  placeShade(shade, { x: inside ? DX + .1 : sx, z: WZ, rise: 1, scale: 1.15, turn: t > IN + .3 ? 0 : turn, op: 1 - ease(t, IN + .1, IN + .45) });
   shade.holder.position.y = -.02;
   const [jx, jy] = hh(t, .03); const pk = spring(t, PUSH, 2.5, 6) * .12;
   const est = 1 - ease(t, .3, A, sm); cam(lerp(DX + .2, DX - .7, est) + jx, lerp(1.15, 1.9, est) + jy, lerp(4.9, 7.4, est) - pk, lerp(DX + .25, DX - .7, est), lerp(.9, 1.55, est), -1.2, 36, -.03 * (1 - est) + pk * .2);
@@ -122,23 +136,23 @@ S.S1 = (t, T) => { useSet('front'); hideAll(); flower.visible = true;
     drawLines(T, { s4: { y: 1150, size: 100 }, p4: { y: 1440 }, p2: { y: 380, size: 110, n: 14 } }); };
 };
 // H. ХОЛОДНОЕ НАЧАЛО: на стене кафе тени целуются взасос, а хозяева сидят деревянно и не смотрят друг на друга
-S.H = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.spill.scale.setScalar(1); cafe.cupM.rotation.z = -1.6;
+S.H = (t, T) => { useSet('cafe'); hideAll(); coffee(cafe.cupM, .1); coffee(cafe.cupS, .1); eatCake(1);
   // держатся за руки через стол (иначе тени не могут) — сгорают со стыда; тени целуются взасос; бариста и посетитель пялятся
   const HOLD = { aR: [1.35, .35, .15] }, HOLDM = { aL: [1.35, -.35, .15] };
-  seatSam(t, sit({ ...HOLD, lean: .12, headY: -.6, headX: .25 + Math.sin(t * 2) * .03 }), { expr: 'scared', smile: 0, lookX: -.9, lookY: -.6, mouth: talkG(T, 'h1'), wide: true });
+  seatSam(t, sit({ ...HOLD, lean: .12, headY: -.6, headX: .25 + Math.sin(t * 2) * .03 }), { expr: 'scared', smile: 0, lookX: -.9, lookY: -.6, mouth: 0, wide: true });
   seatMia(t, sit({ ...HOLDM, lean: .12, headY: .6, headX: .3, aR: [1.1, -.3, 2.3] }), { expr: 'scared', smile: 0, lookX: .9, lookY: -.7, lid: .3 });
   kissPair(t, .05, .42, WZc, { sc: 1.0 });
   barista.root.visible = false; if (0) put(barista, 1.25, -.05, -Math.PI / 2 + .5, { ...POSE.stand, aR: [1.2, -.1, 1.6], lean: -.08 }, t, { expr: 'surprised', wide: true, mouth: .8, lookX: -.9 }, 0, 11);
   const hp = wpos(barista.aR.hand); tray.position.set(hp.x, hp.y + .02, hp.z + .08); tray.rotation.set(0, 0, 0);
-  const RW = SHOTS.find(x => x[0] === 'H')[1] - .8; const rw = ease(t, RW, RW + .5);
+  const RW = SHOTS.find(x => x[0] === 'H')[1] - .6; const rw = ease(t, RW, RW + .4);
   const [jx, jy] = hh(t, .012); cam(lerp(.05, 0, ease(t, 0, 4)) + jx, lerp(1.15, 1.3, ease(t, 0, 4)) + jy, lerp(3.0, 3.7, ease(t, 0, 4, sm)), .02, lerp(.95, 1.0, ease(t, 0, 4)), -1.0, 36, rw * .05);
   FX = { fy: .42, fw: .36, blur: 6, warm: .12, bloom: .3 };
   return () => { const p = wpos(shade.head), q = wpos(miaSh.head); const [x1, y1] = toScreen((p.x + q.x) / 2, p.y, p.z); kissFX(t, x1, y1, .8);
     [hero, mia].forEach((c, i) => { const h = wpos(c.head); const [hx, hy] = toScreen(h.x, h.y, h.z); sweat(hx + (i ? 60 : -60), hy - 60 + (t % 1) * 20, 1); ctx.save(); ctx.globalAlpha = .7; ctx.fillStyle = '#ff5a7a'; ctx.beginPath(); ctx.ellipse(hx, hy + 10, 40, 14, 0, 0, 7); ctx.fill(); ctx.restore(); });
     if (0) { const h = wpos(barista.head); const [bx, by] = toScreen(h.x, h.y, h.z); ctx.save(); ctx.font = '900 70px Unb'; ctx.fillStyle = '#ffd36a'; ctx.strokeStyle = '#140a1e'; ctx.lineWidth = 12; ctx.textAlign = 'center'; ctx.strokeText('!!', bx, by - 90); ctx.fillText('!!', bx, by - 90); ctx.restore(); }
     band(shade, hero, t, .8); band(miaSh, mia, t, .8);
-    drawLines(T, { h1: { y: 1500, accent: ['making'] } });
-    if (rw > 0) { ctx.save(); ctx.globalAlpha = rw * .5; for (let i = 0; i < 14; i++) { ctx.fillStyle = i % 2 ? '#fff' : '#000'; ctx.fillRect(0, ((i * 160 + t * 2400) % 1920), 1080, 14 + h1(i) * 30); } ctx.restore(); stamp(t, RW + .1, '◀◀ REWIND', { y: 900, size: 92, color: '#ffffff', rot: -.05 }); } };
+    drawLines(T, { h1: { y: 1500, accent: ['making'], who: 'SAM · VOICE-OVER' } });
+    if (rw > 0) { ctx.save(); ctx.globalAlpha = rw * .5; for (let i = 0; i < 14; i++) { ctx.fillStyle = i % 2 ? '#fff' : '#000'; ctx.fillRect(0, ((i * 160 + t * 2400) % 1920), 1080, 14 + h1(i) * 30); } ctx.restore();  } };
 };
 // FB. ФЛЭШБЕК «LAST NIGHT»: тень увидела тень Mia — и трусливо удрала
 S.FB = (t, T) => { nightDoor(1, false); hideAll();
@@ -171,26 +185,31 @@ jogger.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
 const jogSh = makeShade(); scene.add(jogSh.holder); jogSh.holder.visible = false; { const tl = new THREE.Group(); jogSh.head.add(tl); tl.position.set(0, .14, -.15); [[0, 0, 0, .09], [0, -.1, -.08, .08], [0, -.2, -.11, .07], [0, -.3, -.12, .055]].forEach(([x, y, z, r]) => { const m = mesh(G.sph(r, 12), ink, false, false); m.position.set(x, y, z); tl.add(m); }); jogSh.tail = tl; }
 pixel.g.visible = false; broom.visible = false;
 S.SS = (t, T) => { useSet('front'); hideAll(); pixel.g.visible = false; broom.visible = false; jogger.root.visible = true;
-  const s5 = lt('s9'), s6 = lt('s6'), s8 = lt('s10');
+  const s5 = lt('s9') + DURS.s9 - .15, s6 = lt('s6'), s8 = 1e4, AWK0 = s6 + DURS.s6 + .1, s11 = lt('s11'), COOL = s11 + DURS.s11 + .1, RUNJ = s11 + .3, jg = RUNJ - .2, GUNS = COOL + .8;
   // крупно стена: тень Sam видит тень с хвостиком (бегун тянется у стены), подкатывает → отъезд камеры: там бородач
-  const yank = ease(t, s5 + .3, s5 + .6, back); const X = -6.25 + yank * .3; put(hero, X, -.55, Math.PI / 2 - .4, yank > 0 && t < s5 + 1.0 ? { ...POSE.stand, lean: .3, aR: [1.2, -.3, .2], lL: [.4, .2] } : { ...POSE.stand, aR: [.6, -.4, .3], headY: .3 }, t, { expr: t > s6 ? 'surprised' : 'calm', lookX: .7, smile: t > s8 ? .7 : .2 });
+  const yank = ease(t, s5 + .3, s5 + .6, back); const X = -6.25 + yank * .3; put(hero, X, -.55, Math.PI / 2 - .4, yank > 0 && t < s5 + 1.0 ? { ...POSE.stand, lean: .3, aR: [1.2, -.3, .2], lL: [.4, .2] } : { ...POSE.stand, aR: [.6, -.4, .3], headY: .3 }, t, { expr: t > s6 ? 'surprised' : 'calm', lookX: t > AWK0 ? -.6 : .7, lookY: t > AWK0 ? .3 : 0, smile: t > s6 ? 0 : .2, wide: t > s6 && t < s8, mouth: 0, noBlink: t > AWK0 && t < s8 });
   const jx = -4.75; const turnJ = ease(t, s6 - .35, s6 - .05);
-  put(jogger, jx, -.45, -Math.PI / 2 + turnJ * (Math.PI / 2 + .25), { ...POSE.stand, aL: [0, 2.7, .3], aR: [0, -2.7, .3], hipsZ: Math.sin(t * 2) * .12 * (1 - turnJ), lean: -.05 }, t, { expr: 'calm', smile: .6, lid: .45, mouth: talkG(T, 's6') }, 0, 21);
+  const run = 0; const jxx = jx; const scr = t > COOL + .2;
+  put(jogger, jxx, -.45, -Math.PI / 2 + turnJ * (Math.PI / 2 + .25), scr ? { ...POSE.stand, aR: [.5, -.9, 2.7 + Math.sin(t * 14) * .15], aL: [.1, .2, .3], headY: -.5, headZ: .12 } : t > AWK0 ? { ...POSE.stand, aL: [.2, .5, .3], aR: [.2, -.5, .3], headY: -.4 } : { ...POSE.stand, aL: [0, 2.7, .3], aR: [0, -2.7, .3], hipsZ: Math.sin(t * 2) * .12 * (1 - turnJ), lean: -.05 }, t, { expr: t > AWK0 ? 'surprised' : 'calm', smile: t > AWK0 ? .1 : .6, lid: t > AWK0 ? .2 : .45, lookX: t > AWK0 ? -.9 : 0, mouth: talkG(T, 's6') }, 0, 21);
   jogger.tail.rotation.x = Math.sin(t * 2) * .2;
-  applyPose(jogSh, { ...POSE.stand, aL: [0, 2.7, .3], aR: [0, -2.7, .3], hipsZ: Math.sin(t * 2) * .12 * (1 - turnJ) }, t, { mood: 'calm', look: -1 }, 23); placeShade(jogSh, { x: jx - .45, z: front.wallZ + .02, rise: 1, scale: 1.15, turn: -Math.PI / 2 + turnJ * Math.PI / 2, op: 1 }); jogSh.holder.position.y = -.02; jogSh.tail.rotation.x = -.3 + Math.sin(t * 2) * .2;
+  applyPose(jogSh, scr ? { ...POSE.stand, aR: [.5, -.9, 2.7 + Math.sin(t * 14) * .15], aL: [.1, .2, .3], headZ: .12 } : t > AWK0 ? { ...POSE.stand } : { ...POSE.stand, aL: [0, 2.7, .3], aR: [0, -2.7, .3], hipsZ: Math.sin(t * 2) * .12 * (1 - turnJ) }, t, { mood: 'calm', look: -1 }, 23); placeShade(jogSh, { x: jxx - .45, z: front.wallZ + .02, rise: 1, scale: 1.15, turn: t > AWK0 ? Math.PI / 2 : -Math.PI / 2 + turnJ * Math.PI / 2, op: 1 }); jogSh.holder.position.y = -.02; jogSh.tail.rotation.x = -.3 + Math.sin(t * 2) * .2;
   const sl = ease(t, .2, s5 - .1, sm), bk2 = ease(t, s8, s8 + .5);
-  applyPose(shade, t < s5 + .9 ? { ...walk(sl * 2.5), ...(t > s5 - .2 ? { aL: [.3, .9, 2.2], aR: [.9, -.4, .4], hipsZ: .25, headZ: .15, lean: .15 } : {}) } : t < s8 ? { ...POSE.stand, aL: [.3, .9, 2.2], aR: [.9, -.4, .4], hipsZ: .2 } : { ...POSE.scared, lean: -.3 }, t, { mood: t > s6 ? 'wide' : 'happy', look: 1 }, 3);
-  const snap = t > s8 ? 1 - Math.exp(-(t - s8) * 6) * Math.cos((t - s8) * 14) : 0; placeShade(shade, { x: lerp(lerp(X + .1, jx - .9, sl), X + .25, snap), z: front.wallZ + .03, rise: 1, scale: 1.15, turn: Math.PI / 2, op: 1 }); shade.holder.position.y = -.02;
+  applyPose(shade, t < s5 + .9 ? { ...walk(sl * 2.5), ...(t > s5 - .2 ? { aL: [.3, .9, 2.2], aR: [.9, -.4, .4], hipsZ: .25, headZ: .15, lean: .15 } : {}) } : t < s8 ? { ...POSE.stand, aL: [.3, .9, 2.2], aR: [.9, -.4, .4], hipsZ: .2 } : t > s8 ? { ...POSE.scared, lean: -.3 } : t > 1e4 ? { ...POSE.stand, aR: [1.5, -.1, .15 + Math.max(0, Math.sin((t - GUNS) * 12)) * .3], aL: [1.5, .1, .15 + Math.max(0, Math.sin((t - GUNS) * 12 + 1)) * .3], lean: -.05, headZ: .15 } : t > COOL ? { ...POSE.stand, aL: [.3, .6, 2.2], aR: [.3, -.6, 2.2], headY: -.6, headX: -.2, hipsZ: Math.sin(t * 4) * .06 } : { ...POSE.stand, aL: [.3, .9, 2.2], aR: [.9, -.4, .4], hipsZ: .2, lean: -.12 * ease(t, AWK0, COOL) }, t, { mood: t > s8 ? 'wide' : t > COOL ? 'sly' : t > s6 ? 'wide' : 'happy', look: t > COOL && t < GUNS ? -1 : 1 }, 3);
+  const snap = t > s8 ? 1 - Math.exp(-(t - s8) * 6) * Math.cos((t - s8) * 14) : 0; placeShade(shade, { x: lerp(lerp(X + .1, jx - .9, sl) + .12 * ease(t, RUNJ, COOL + .3, sm), X + .25, snap), z: front.wallZ + .03, rise: 1, scale: 1.15, turn: t > COOL ? 0 : Math.PI / 2, op: 1 }); shade.holder.position.y = -.02;
   const zo = ease(t, s5 + .5, s6 - .2, sm); const [cx, cy] = hh(t, .015);
-  cam(lerp(jx - .75, jx - .8, zo) + cx, lerp(1.4, 1.1, zo) + cy, lerp(1.6, 5.0, zo), lerp(jx - .75, jx - .8, zo), lerp(1.4, .85, zo), -1.28, 36);
+  const cx0 = jx - .78;
+  const aw = ease(t, AWK0, AWK0 + 3.5, sm);
+  cam(lerp(lerp(cx0, jx - .8, zo), jx - .55, aw) + cx, lerp(lerp(1.15, 1.1, zo), 1.2, aw) + cy, lerp(lerp(2.5, 5.0, zo), 3.9, aw), lerp(lerp(cx0, jx - .8, zo), jx - .75, aw), lerp(lerp(1.05, .85, zo), 1.35, aw), -1.28, 36);
   FX = { fy: lerp(.4, .5, zo), fw: .32, blur: 6, bloom: .2, warm: .06 };
   return () => { if (t > s5 - .3 && t < s6) { const p = wpos(shade.head); const [x, y] = toScreen(p.x, p.y, p.z); heartsFloat(t, x, y, .6, 200, 8); }
     band(shade, hero, t);
-    drawLines(T, { s9: { y: 380, size: 100 }, s6: { y: 1480, size: 90 }, s10: { y: 380, size: 130 } }); };
+    drawLines(T, { s11: { y: 380, size: 120 }, s9: { y: 380, size: 100 }, s6: { y: 1480, size: 90 }, s10: { y: 380, size: 130 } });
+    if (t > COOL) { const p = wpos(shade.head); const [x, y] = toScreen(p.x, p.y, p.z); sweat(x + 70, y - 50 + ((t - COOL) % .8) * 40, 1); if (true) { ctx.save(); ctx.font = '700 52px Cav'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#140a1e'; ctx.lineWidth = 8; ctx.translate(x - 120, y - 140 - Math.sin(t * 6) * 8); ctx.rotate(-.1); ctx.strokeText('*whistles*', 0, 0); ctx.fillText('*whistles*', 0, 0); ctx.restore(); } }
+    if (t > COOL - .1) { ctx.save(); ctx.globalAlpha = ease(t, AWK0 + .2, AWK0 + .5) * .9; ctx.font = '700 46px Cav'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#140a1e'; ctx.lineWidth = 8; ctx.strokeText('*cricket noises*', 540, 1600); ctx.fillText('*cricket noises*', 540, 1600); ctx.restore(); } };
 };
 // 2. Утро, кухня: Sam троллит тень за вчерашний побег — тень ломается и стесняется (смена ракурсов на каждую реплику)
 S.S2 = (t, T) => { useSet('kitchen'); hideAll();
-  const b17 = lt('b17'), b9 = lt('b19'), b12 = lt('b12'), b11 = lt('b11'); const KZ = -1.68;
+  const b17 = lt('b17'), b9 = lt('b19'), b12 = lt('b12'), b11 = lt('b12') + DURS.b12 + .1; const KZ = -1.68;
   kitchen.steam.forEach((m, i) => { const ph = (t * .45 + i / kitchen.steam.length) % 1; m.position.set(1.27 + Math.sin(ph * 6 + i) * .06 + ph * .12, 1.24 + ph * .9, -1.35); m.scale.setScalar(.6 + ph * 2.2); m.material.opacity = .5 * (1 - ph); });
   kitchen.steamSh.forEach(m => m.visible = false); poseCat(kitchen.cat, t, 0);
   put(hero, -.75, .1, .45, keys(t, [[0, { ...POSE.stand, aR: [1.3, -.3, 2.3] }], [b17 + .2, { ...POSE.stand, aR: [1.3, -.3, 2.3], aL: [.9, .3, .3], headZ: .1 }], [b12, { ...POSE.stand, aR: [.6, -1.1, .2], aL: [.5, .3, 2.0], lean: .1, headZ: .1, headY: .3 }], [b12 + 1.4, { ...POSE.stand, aL: [.9, .3, 2.0], aR: [.9, -.3, 2.0], lean: -.15 }]]), t,
@@ -334,7 +353,7 @@ function seatSam(t, pose, face) { put(hero, cafe.TX - .52, cafe.TZ, Math.PI / 2,
 // тень сидящего: тот же риг на стене, правее и выше хозяина (свет из окна слева)
 function wallShade(Sh, ownerX, pose, t, face, seed, { dx = .3, y = .42, turn = 0, sc = 1.0, op = 1 } = {}) { applyPose(Sh, pose, t, face, seed); placeShade(Sh, { x: ownerX + dx, z: WZc + (Sh === shade ? .004 : 0), rise: 1, scale: sc, turn, op }); Sh.holder.position.y = y; }
 const READ = sit({ aL: [.9, .3, 1.6], aR: [.9, -.3, 1.6], headX: .3 });
-S.S5 = (t, T) => { useSet('cafe'); hideAll();
+S.S5 = (t, T) => { useSet('cafe'); hideAll(); cafe.cupM.visible = false; cake.visible = false;
   seatMia(t, { ...READ, headY: t > 4.8 ? -.3 : 0 }, { expr: 'calm', smile: .5, lookY: -.8 });
   wallShade(miaSh, cafe.TX + .52, READ, t, { mood: 'calm', look: 0 }, 7, { turn: -Math.PI / 2 }); miaSh.tail.rotation.x = Math.sin(t * 2.2) * .12;
   // Sam у входа (справа на переднем плане, спиной) и его тень входит в кадр по стене
@@ -342,7 +361,7 @@ S.S5 = (t, T) => { useSet('cafe'); hideAll();
   const sx = 1.7; const e4 = lt('e4'); const melt = ease(t, .6, 1.1);
   const reach = ease(t, lt('e3') + .3, e4 + .1, sm) * (1 - ease(t, e4 + .5, e4 + .75)); const snap = t > e4 + .5 ? spring(t, e4 + .5, 3, 6) : 0;
   applyPose(shade, reach > 0 ? { ...POSE.stand, aR: [1.55, -.05, .05], lean: .3 * reach, lL: [.3, .1], lR: [-.3, .1] } : keys(t, [[0, POSE.stand], [.7, { ...POSE.stand, aL: [.9, .3, 2.2], aR: [.9, -.3, 2.2], lean: -.1, headZ: .2 }], [e4 + .6, { ...POSE.stand, aL: [.6, .9, 1.9], aR: [.6, -.9, 1.9] }]]), t, { mood: t > e4 ? 'angry' : 'happy', look: -1 }, 3);
-  shade.aR.sh.scale.y = 1 + reach * 2.4 + Math.sin(t * 40) * .05 * reach; placeShade(shade, { x: sx + snap * .03, z: WZc + .004, rise: 1, scale: 1.15, turn: reach > 0 ? -Math.PI / 2 : -.4, op: 1 }); shade.holder.position.y = .02;
+  shade.aR.sh.scale.y = 1; placeShade(shade, { x: sx + snap * .03, z: WZc + .004, rise: 1, scale: 1.15, turn: reach > 0 ? -Math.PI / 2 : -.4, op: 1 }); shade.holder.position.y = .02;
   const [jx, jy] = hh(t, .015);
   cam(lerp(1.6, 1.1, ease(t, 0, 6)) + jx, 1.35 + jy, lerp(4.8, 4.3, ease(t, 0, 6)), lerp(.7, .55, ease(t, 0, 6)), .95, -1.0, 36);
   FX = { fy: .45, fw: .3, blur: 6, warm: .1, bloom: .25 };
@@ -351,10 +370,11 @@ S.S5 = (t, T) => { useSet('cafe'); hideAll();
     drawLines(T, { e1: { y: 380, n: 18 }, e5: { y: 380, size: 110 } }); };
 };
 // 6. Sam подходит и садится; тени на стене робко косятся
-S.S6 = (t, T) => { useSet('cafe'); hideAll(); const f1 = lt('f1'), f2 = lt('f2'), SITT = f2 + .9;
+S.S6 = (t, T) => { useSet('cafe'); hideAll(); cafe.cupM.visible = false; cake.visible = false; const f1 = lt('f1'), f2 = lt('f2'), SITT = f2 + .9;
   const lookUp = ease(t, f1 + .6, f1 + 1.0);
   seatMia(t, { ...READ, headX: lerp(.3, -.05, lookUp), headY: lerp(0, .25, lookUp), aL: [lerp(.9, .6, lookUp), .3, 1.6] }, { expr: t > f2 ? 'happy' : 'surprised', smile: t > f2 ? 1 : .3, lookX: -lookUp * .8, mouth: talkG(T, 'f2') });
-  wallShade(miaSh, cafe.TX + .52, { ...READ, headY: lerp(0, .25, lookUp) }, t, { mood: t > f2 ? 'happy' : 'calm', look: 0 }, 7, { turn: -Math.PI / 2 });
+  wallShade(miaSh, cafe.TX + .52, t > f2 + .1 && t < f2 + 1.2 ? { ...READ, aR: [.3, -2.6, 2.2], headZ: -.25, headY: .25 } : { ...READ, headY: lerp(0, .25, lookUp) }, t, { mood: t > f2 ? 'happy' : 'calm', look: 0 }, 7, { turn: -Math.PI / 2 });
+  if (t > f2 + .1 && t < f2 + 1.2) miaSh.tail.rotation.x = -.8 * Math.sin(ease(t, f2 + .1, f2 + 1.2) * Math.PI);
   // Sam: идёт к столу → стоит, мнётся → садится
   const sx = lerp(1.25, -.52, ease(t, 0, f1 - .1, sm)), sz = lerp(.9, cafe.TZ + .05, ease(t, 0, f1 - .1, sm));
   let pose, yaw, y = 0; const sk = ease(t, SITT, SITT + .5, sm);
@@ -362,7 +382,8 @@ S.S6 = (t, T) => { useSet('cafe'); hideAll(); const f1 = lt('f1'), f2 = lt('f2')
   else { pose = blendPose({ ...POSE.stand, aL: [.2, .1, .5], aR: [.4, -.1, 1.7], headZ: -.1 }, sit({ aR: [.6, -.1, 1.6] }), sk); yaw = lerp(Math.PI * .65, Math.PI / 2, ease(t, f1 - .1, f1 + .3)); y = SY * sk; }
   put(hero, t < f1 - .1 ? sx : lerp(-.52, -.52, 1), t < f1 - .1 ? sz : lerp(cafe.TZ + .05, cafe.TZ, sk), yaw, pose, t, { expr: 'scared', smile: .2, mouth: talkG(T, 'f1'), lookX: .5 }, y); flower.visible = true;
   const shp = t < f1 - .1 ? pose : pose; const hx = hero.root.position.x;
-  wallShade(shade, hx, shp, t, { mood: t > f2 ? 'happy' : 'calm', look: t > SITT + .3 ? (Math.sin(t * 2) > 0 ? 1 : 0) : 1 }, 3, { turn: t < f1 - .1 ? -Math.PI / 2 : Math.PI / 2, y: .42 + y });
+  const pump = t > f2 + .2 ? Math.max(0, Math.sin((t - f2 - .2) * 9)) * (1 - ease(t, f2 + 1.0, f2 + 1.3)) : 0;
+  wallShade(shade, hx, t > f2 + .2 && t < f2 + 1.3 ? { ...shp, aR: [.2, -2.4 - pump * .4, 1.4 - pump] } : shp, t, { mood: t > f2 ? 'happy' : 'calm', look: t > SITT + .3 ? (Math.sin(t * 2) > 0 ? 1 : 0) : 1 }, 3, { turn: t < f1 - .1 ? -Math.PI / 2 : Math.PI / 2, y: .42 + y });
   if (t > SITT + .3) { miaSh.eyes.forEach(e => e.position.x += Math.sin(t * 2 + 1) > 0 ? -.03 : 0); }
   const [jx, jy] = hh(t, .015); cam(lerp(.6, .1, ease(t, 0, 5.6)) + jx, 1.35 + jy, lerp(4.6, 4.2, ease(t, 0, 5.6)), .15, .95, -1.0, 36);
   FX = { fy: .45, fw: .3, blur: 6, warm: .1, bloom: .25 };
@@ -370,23 +391,30 @@ S.S6 = (t, T) => { useSet('cafe'); hideAll(); const f1 = lt('f1'), f2 = lt('f2')
     drawLines(T, { f1: { y: 1480 }, f2: { y: 1480 } }); };
 };
 // 7. «Lean in. Closer…» — локоть сбивает чашку
-S.S7 = (t, T) => { useSet('cafe'); hideAll(); const g1 = lt('g7'), g2 = lt('g8'), KNOCK = lt('g3') - .3;
-  const lean = ease(t, g1 + .5, g1 + 1.3) * .25 + ease(t, g2 + .4, g2 + 1.2) * .3 - ease(t, KNOCK + .2, KNOCK + .6) * .5;
-  const samP = sit({ lean, aR: t > KNOCK - .35 && t < KNOCK + .3 ? [1.1, .25, .5] : [.7, -.1, 1.3], aL: [.75, .1, 1.3] });
+S.S7 = (t, T) => { useSet('cafe'); hideAll(); const g1 = lt('g7'), g2 = lt('g8'), KNOCK = lt('g3') - .45, AWKC = g2 + DURS.g8 + .2, TOUCH = KNOCK - .4, REACH0 = TOUCH - .7; const tk = ease(t, REACH0, TOUCH, sm) * (1 - ease(t, KNOCK - .12, KNOCK + .2, sm));
+  const lean = ease(t, g1 + .4, g1 + 1.2, sm) * .2 + ease(t, g2 + .3, g2 + 1.0, sm) * .22 - ease(t, KNOCK + .2, KNOCK + .6) * .42;
+  const samP = sit({ lean: lean + tk * .1, aR: [lerp(.7, 1.35, tk), lerp(-.1, .35, tk), lerp(1.3, .15, tk)], aL: [.75, .1, 1.3] });
   seatSam(t, t > KNOCK + .2 ? keys(t, [[KNOCK + .2, samP], [KNOCK + .5, sit({ aL: [1.2, .3, 1.8], aR: [1.2, -.3, 1.8], lean: -.1 })]]) : samP, { expr: t > KNOCK ? 'scared' : lean > .3 ? 'determined' : 'calm', smile: .3, mouth: talkG(T, 'g3'), lookX: .8, wide: t > KNOCK });
   const laugh = ease(t, KNOCK + .5, KNOCK + .8);
-  seatMia(t, sit({ lean: laugh * .1 + Math.sin(t * 14) * .03 * laugh, aL: [.8 + laugh * .5, .3, 1.8], aR: [.7, -.1, 1.3], headX: -laugh * .15 }), { expr: laugh > 0 ? 'happy' : 'calm', smile: 1, mouth: laugh * (.5 + .4 * Math.sin(t * 18)), lookX: -.8 });
-  wallShade(shade, -.52, samP, t, { mood: 'sly', look: 1 }, 3, { turn: Math.PI / 2 });
-  wallShade(miaSh, .52, sit({ lean: lean * .5 }), t, { mood: 'happy', look: -1 }, 7, { turn: -Math.PI / 2 });
+  const odd = ease(t, g2 + .5, AWKC, sm) * (1 - ease(t, KNOCK, KNOCK + .3));
+  seatMia(t, sit({ lean: laugh * .1 + Math.sin(t * 14) * .03 * laugh - odd * .12 + tk * .1, aL: tk > 0 ? [lerp(.8, 1.35, tk), lerp(.3, -.35, tk), lerp(1.8, .15, tk)] : [.8 + laugh * .5, .3, 1.8], aR: [.7, -.1, 1.3], headX: -laugh * .15 - odd * .05, headZ: odd * .15 }), { expr: laugh > 0 ? 'happy' : odd > .3 ? 'surprised' : 'calm', smile: laugh > 0 ? 1 : .3 - odd * .3, mouth: laugh * (.5 + .4 * Math.sin(t * 18)), lookX: -.8, lid: odd * .35 });
+  // тень Sam тайком тянет руку по стене к тени чашки и толкает её — «Oops.»; тень Mia видит и показывает «класс»
+  const reachM = ease(t, g1 + .3, g1 + 1.0, sm) * (1 - ease(t, AWKC + .2, REACH0, sm)); const flick = ease(t, KNOCK - .35, KNOCK, sm) * (1 - ease(t, KNOCK + .3, KNOCK + .7, sm));
+  wallShade(shade, -.52, t > KNOCK + .5 ? sit({ aL: [.3, .2, 2.4], aR: [.9, -.6, .6], headX: .2 }) : flick > 0 ? sit({ aR: [1.0 + flick * .5, -.1, .4 - flick * .3], lean: .1 }) : sit({ aR: [1.5, -.05, .05 + Math.sin(t * 9) * .08 * reachM], aL: [.7, .1, 1.3], lean: lean + reachM * .35, headX: -.1 * reachM }), t, { mood: t > KNOCK + .4 ? 'happy' : t > AWKC ? 'angry' : 'sly', look: t > KNOCK + .4 && t < KNOCK + 1.6 ? 0 : 1 }, 3, { turn: Math.PI / 2, dx: .3 + reachM * .1 + tk * .38 });
+  shade.aR.sh.scale.y = 1;
+  wallShade(miaSh, .52, tk > 0 ? sit({ aL: [lerp(.8, 1.4, tk), .1, lerp(1.6, .1, tk)] }) : t > KNOCK + .9 ? sit({ aR: [1.3, -.3, 1.9], headZ: .2 }) : sit({}), t, { mood: t > KNOCK + .3 ? 'happy' : tk > .5 ? 'happy' : 'calm', look: -1 }, 7, { turn: -Math.PI / 2, dx: .3 - tk * .38 });
   // чашка Sam падает со стола, пятно
-  const ck = ease(t, KNOCK, KNOCK + .35); const cup = cafe.cupM; cup.rotation.z = -ck * 1.6; cup.position.set(.06 + ck * .06, .44, cafe.TZ + .1); cafe.spill.visible = t > KNOCK + .2; cafe.spill.scale.setScalar(ease(t, KNOCK + .2, KNOCK + .6));
-  const [jx, jy] = hh(t, .012); const push = ease(t, 0, KNOCK, sm);
-  cam(lerp(.1, 0, push) + jx, lerp(1.35, 1.25, push) + jy, lerp(4.2, 3.6, push), .05, .95, -1.0, 36);
+  const ck = ease(t, KNOCK, KNOCK + .35); const cup = cafe.cupM; cup.rotation.z = -ck * 1.6; cup.position.set(-.2 + ck * .06, .44, cafe.TZ + .1); cafe.spill.visible = t > KNOCK + .2; cafe.spill.scale.setScalar(ease(t, KNOCK + .2, KNOCK + .6));
+  const [jx, jy] = hh(t, .012); const push = ease(t, 0, KNOCK, sm), aw2 = ease(t, AWKC - .2, KNOCK - .1, sm) * (1 - ease(t, KNOCK - .1, KNOCK + .15, sm));
+  cam(lerp(lerp(.1, 0, push), -.25, aw2) + jx, lerp(lerp(1.35, 1.25, push), 1.05, aw2) + jy, lerp(lerp(4.2, 3.6, push), 2.4, aw2), lerp(.05, -.35, aw2), lerp(.95, .9, aw2), -1.0, 36);
   FX = { fy: .45, fw: .3, blur: 6, warm: .1, bloom: .25 };
   return () => { if (t > KNOCK && t < KNOCK + .6) { const [bx, by] = toScreen(.1, .5, cafe.TZ + .1); burst(t - KNOCK, bx, by, '#7a4a2a', 16, 360); }
     if (t > KNOCK) { const p = wpos(hero.head); const [x, y] = toScreen(p.x, p.y, p.z); sweat(x - 70, y - 60 + (t - KNOCK) * 30, 1 - ease(t, KNOCK + 1.4, KNOCK + 1.8)); }
     band(shade, hero, t); band(miaSh, mia, t, .7);
-    drawLines(T, { g7: { y: 380, size: 100 }, g8: { y: 380, size: 100 }, g3: { y: 1480 } }); };
+    drawLines(T, { g7: { y: 380, size: 100 }, g8: { y: 380, size: 100 }, g3: { y: 1480 } });
+    if (t > TOUCH - .05 && t < TOUCH + .45) { const p = wpos(hero.aR.hand); const [x, y] = toScreen(p.x + .05, p.y, p.z); burst(t - TOUCH, x, y, '#ffd36a', 14, 220); const q = wpos(shade.aR.hand); const [x2, y2] = toScreen(q.x + .1, q.y, q.z); burst(t - TOUCH, x2, y2, '#ffffff', 12, 200); }
+    if (t > AWKC + .1 && t < REACH0) { ctx.save(); ctx.globalAlpha = ease(t, AWKC + .1, AWKC + .4) * .9; ctx.font = '700 46px Cav'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#140a1e'; ctx.lineWidth = 8; ctx.strokeText('*awkward silence*', 540, 1560); ctx.fillText('*awkward silence*', 540, 1560); ctx.restore(); }
+    if (t > KNOCK + .9 && t < KNOCK + 2.4) { const q = wpos(miaSh.aR.hand); const [x, y] = toScreen(q.x, q.y, q.z); ctx.save(); ctx.globalAlpha = ease(t, KNOCK + .9, KNOCK + 1.1) * (1 - ease(t, KNOCK + 2.0, KNOCK + 2.4)); ctx.strokeStyle = '#ffd36a'; ctx.lineWidth = 6; for (let r = 0; r < 8; r++) { const a2 = r / 8 * 6.28; ctx.beginPath(); ctx.moveTo(x + Math.cos(a2) * 26, y - 30 + Math.sin(a2) * 26); ctx.lineTo(x + Math.cos(a2) * 46, y - 30 + Math.sin(a2) * 46); ctx.stroke(); } ctx.restore(); } };
 };
 // 8. «Now. Her hand.» — руки ползут; на стене ладони теней касаются — искры; у людей — оба отдёрнули
 S.S8 = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.spill.scale.setScalar(1); cafe.cupM.rotation.z = -1.6;
@@ -408,7 +436,7 @@ S.S8 = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.sp
     drawLines(T, {}); };
 };
 // 9. ПОВОРОТ: Mia шипит на свою тень; «Did yours?»; оба смотрят на стену — тени притворяются и насвистывают
-S.S9 = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.cupM.rotation.z = -1.6;
+S.S9 = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.cupM.rotation.z = -1.6; cafe.cupM.position.x = -.14;
   const i1 = lt('i1'), i2 = lt('i2'), i3 = lt('i3'), LOOK2 = i3 + DURS.i3 + .2;
   const turnM = t < i2 ? ease(t, i1 - .2, i1 + .1) : 1 - ease(t, i2 - .3, i2);
   const both = ease(t, LOOK2, LOOK2 + .3);
@@ -430,7 +458,7 @@ S.S9 = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.cu
 };
 // 10. Смех и знакомство; на стене тени обнимаются и кружатся — бариста роняет поднос
 // 10. Знакомство: «I'm Mia.» «Sam.» «So… your shadow does that too?» «Every. Single. Day.» — смеются
-S.S10 = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.cupM.rotation.z = -1.6;
+S.S10 = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.cupM.rotation.z = -1.6; cafe.cupM.position.x = -.14;
   const laugh = ease(t, lt('j6') + .5, lt('j6') + .8);
   seatSam(t, sit({ lean: .05 + laugh * .08 * Math.sin(t * 15), headX: -laugh * .1 }), { expr: 'happy', smile: 1, mouth: Math.max(talkG(T, 'j4', 'j6'), laugh * (.5 + .4 * Math.sin(t * 17))), lookX: .8 });
   seatMia(t, sit({ lean: .05 + laugh * .08 * Math.sin(t * 16), aL: [.9, .3, 1.9], headX: -laugh * .12 }), { expr: 'happy', smile: 1, mouth: Math.max(talkG(T, 'j3', 'j5'), laugh * (.5 + .4 * Math.sin(t * 18))), lookX: -.8 });
@@ -441,11 +469,11 @@ S.S10 = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.c
   FX = { fy: .45, fw: .3, blur: 6, warm: .12, bloom: .25 };
   return () => drawLines(T, { j3: { y: 1480 }, j4: { y: 1480, size: 80 }, j5: { y: 1480, n: 18 }, j6: { y: 1480, size: 76, accent: ['single.'] } });
 };
-S.S10B = (t, T) => { useSet('cafe'); hideAll(); cafe.spill.visible = true; cafe.cupM.rotation.z = -1.6;
+S.S10B = (t, T) => { useSet('cafe'); hideAll(); { const k = ease(t, .2, 3.6); coffee(cafe.cupM, lerp(1, .12, k)); coffee(cafe.cupS, lerp(1, .1, k)); eatCake(k); }
   // знакомство → рукопожатие (касание!) → тени срываются в поцелуй → Sam и Mia смотрят на стену → пауза → на бариста → «…Wow.»
   const MONT = 3.6, SHAKE = MONT + .25, KISS = SHAKE + .45, LOOK = KISS + .6, BACK = LOOK + 1.6, DROP = BACK + .4, AWK = lt('k7') + DURS.k7 + .3;
   const mt = t < MONT ? Math.floor(t / .6) : -1; // 6 быстрых кадров «прошло время»
-  extraCups.forEach((c, i) => c.visible = t > (i + 1) * .6);
+  extraCups.forEach(c => c.visible = false);
   if (mt >= 0) { const u = t - mt * .6, fl = Math.sin(t * 22), lg = .5 + .4 * Math.sin(t * 19);
     // 0: Sam бурно рассказывает; 1: тени разыгрывают вчерашний побег; 2: Mia прыскает кофе; 3: Sam изображает курицу; 4: часы и чашки; 5: оба хохочут, вечер
     seatSam(t, mt === 0 ? sit({ aL: [.4, 1.6 + fl * .4, .5], aR: [.4, -1.6 - fl * .4, .5], lean: .1 }) : mt === 3 ? sit({ aL: [.2, 1.0 + fl * .8, 2.2], aR: [.2, -1.0 - fl * .8, 2.2], headX: Math.sin(t * 16) * .15 }) : mt === 5 ? sit({ lean: -.25, headX: -.35 }) : sit({ aR: [.9, -.3, 1.6] }),
@@ -496,26 +524,26 @@ const sunDisc = mesh(G.sph(2.2, 32), glow('#ffd8a0', 1.6), false, false); sunDis
 S.S11 = (t, T) => { useSet('day'); hideAll(); scene.background = sunsetSky; scene.fog = new THREE.Fog('#f0a088', 16, 60); sunDisc.visible = true;
   day.sun.color.set('#ffa860'); day.sun.intensity = 3.0; day.bus.visible = false; day.fence.visible = false;
   // хозяева идут к камере плечом к плечу (близко — иначе теням не дотянуться), солнце позади: тени лежат впереди и отрываются по полной
-  const Z = -1.2 + t * .45, Xs = -1.72, Xm = -1.18; const wk = t * .45 * 1.6;
-  put(hero, Xs, Z, 0, walk(wk, 0, { headY: .45, aL: [.1, .95, .2] }), t, { expr: 'happy', smile: 1, mouth: Math.max(talkG(T, 'k6'), .3 * Math.abs(Math.sin(t * 9)) * (Math.sin(t * 2.5) > .2 ? 1 : 0)), lookX: .7 });
-  put(mia, Xm, Z, 0, walk(wk + .7, 0, { headY: -.45, aR: [.1, -.95, .2] }), t, { expr: 'happy', smile: 1, mouth: .3 * Math.abs(Math.sin(t * 8)) * (Math.sin(t * 2.5 + 2) > .3 ? 1 : 0), lookX: -.7 }, 0, 8); mia.tail.rotation.x = Math.sin(t * 7) * .2;
+  const Z = -1.2 + t * .45, Xs = -1.82, Xm = -1.08; const wk = t * .45 * 1.6;
+  put(hero, Xs, Z, 0, walk(wk, 0, { headY: .45, aR: [.15, -.75, .1] }), t, { expr: 'happy', smile: 1, mouth: Math.max(talkG(T, 'k6'), .3 * Math.abs(Math.sin(t * 9)) * (Math.sin(t * 2.5) > .2 ? 1 : 0)), lookX: .7 });
+  put(mia, Xm, Z, 0, walk(wk + .7, 0, { headY: -.45, aL: [.15, .75, .1] }), t, { expr: 'happy', smile: 1, mouth: .3 * Math.abs(Math.sin(t * 8)) * (Math.sin(t * 2.5 + 2) > .3 ? 1 : 0), lookX: -.7 }, 0, 8); mia.tail.rotation.x = Math.sin(t * 3) * .08;
   day.sun.position.set(-1.45, 1.5, Z - 9); day.sun.target.position.set(-1.45, 0, Z + 1);
   // фазы: за руку → кружит её → танец → дип и поцелуй → вальс-вращение → танго-рывок → долгий поцелуй
-  const ph = t < 1.4 ? 0 : t < 2.8 ? 1 : t < 4.6 ? 2 : t < 6.0 ? 3 : t < 7.4 ? 4 : t < 8.6 ? 5 : 6;
+  const u = t / .72; const ph = u < 1.4 ? 0 : u < 2.8 ? 1 : u < 4.6 ? 2 : u < 6.0 ? 3 : u < 7.4 ? 4 : u < 8.6 ? 5 : 6;
   const dz = Z + .03; let sp, mp, sTurn = Math.PI, mTurn = Math.PI, sYaw = 0, mYaw = 0, sx = Xs, mx = Xm;
   const KS = { ...POSE.stand, aL: [1.3, .5, 1.0], aR: [1.3, -.5, 1.0], lean: .35 }, KM = (k) => ({ ...POSE.stand, aL: [1.0, .5, 1.6], aR: [1.0, -.5, 1.6], lean: -.6 * k, lL: [.7 * k, .9 * k] });
   if (ph === 0) { sp = { ...walk(wk), aL: [.2, 1.3, .15] }; mp = { ...walk(wk + .7), aR: [.2, -1.3, .15] }; }
-  else if (ph === 1) { const k = (t - 1.4) / 1.4; sp = { ...POSE.stand, aR: [.3, -2.6, .3] }; mp = { ...POSE.stand, aL: [.2, 2.6, .2], aR: [0, -.6, .3], hipsZ: .15 }; mTurn = Math.PI + k * Math.PI * 4; }
+  else if (ph === 1) { const k = (u - 1.4) / 1.4; sp = { ...POSE.stand, aR: [.3, -2.6, .3] }; mp = { ...POSE.stand, aL: [.2, 2.6, .2], aR: [0, -.6, .3], hipsZ: .15 }; mTurn = Math.PI + k * Math.PI * 4; }
   else if (ph === 2) { const b = Math.sin(t * 10); sp = { ...POSE.stand, aL: [.3, 1.6 + b * .6, .5], aR: [.3, -1.6 + b * .6, .5], hipsZ: b * .25, lL: [Math.max(0, b) * .7, .5], lR: [Math.max(0, -b) * .7, .5], crouch: .04 + Math.abs(b) * .05 };
     mp = { ...POSE.stand, aL: [.2, 2.7, .2 + Math.abs(b) * .6], aR: [.2, -2.7, .2 + Math.abs(b) * .6], hipsZ: -b * .3, lL: [Math.max(0, -b) * .6, .4], lR: [Math.max(0, b) * .6, .4] }; sTurn = Math.PI + b * .5; mTurn = Math.PI - b * .5; }
-  else if (ph === 3 || ph === 6) { const k = ease(t, ph === 3 ? 4.6 : 8.6, (ph === 3 ? 4.6 : 8.6) + .4); const r = Math.sin(t * 7) * .3; sp = { ...KS, lean: .35 * k, headZ: r }; mp = { ...KM(k), headZ: -r };
+  else if (ph === 3 || ph === 6) { const k = ease(u, ph === 3 ? 4.6 : 8.6, (ph === 3 ? 4.6 : 8.6) + .4); const r = Math.sin(t * 7) * .3; sp = { ...KS, lean: .35 * k, headZ: r }; mp = { ...KM(k), headZ: -r };
     sTurn = Math.PI + Math.PI / 2 * k; mTurn = Math.PI - Math.PI / 2 * k; sx = lerp(Xs, -1.56, k); mx = lerp(Xm, -1.34, k); }
-  else if (ph === 4) { const a = (t - 6.0) * 4.5; sp = { ...KS, lean: .1 }; mp = { ...KS, lean: .1 }; const cxw = -1.45, r = .13; sx = cxw - Math.cos(a) * r; mx = cxw + Math.cos(a) * r; sTurn = Math.PI + Math.PI / 2 + a; mTurn = Math.PI - Math.PI / 2 + a; }
-  else { const k = ease(t, 7.4, 7.7); sp = { ...POSE.stand, aL: [1.5, .3, .1], aR: [.2, -1.6, .2], lean: .4 * k, lL: [.6 * k, .2] }; mp = { ...POSE.stand, aR: [1.5, -.3, .1], aL: [.2, 2.6, .3], lean: -.2, lR: [-.4, .2] }; sTurn = Math.PI + Math.PI / 2; mTurn = Math.PI - Math.PI / 2; sx = -1.62; mx = -1.3; }
+  else if (ph === 4) { const a = (u - 6.0) * 4.5; sp = { ...KS, lean: .1 }; mp = { ...KS, lean: .1 }; const cxw = -1.45, r = .13; sx = cxw - Math.cos(a) * r; mx = cxw + Math.cos(a) * r; sTurn = Math.PI + Math.PI / 2 + a; mTurn = Math.PI - Math.PI / 2 + a; }
+  else { const k = ease(u, 7.4, 7.7); sp = { ...POSE.stand, aL: [1.5, .3, .1], aR: [.2, -1.6, .2], lean: .4 * k, lL: [.6 * k, .2] }; mp = { ...POSE.stand, aR: [1.5, -.3, .1], aL: [.2, 2.6, .3], lean: -.2, lR: [-.4, .2] }; sTurn = Math.PI + Math.PI / 2; mTurn = Math.PI - Math.PI / 2; sx = -1.62; mx = -1.3; }
   applyPose(shade, sp, t, { mood: 'happy' }, 3); applyPose(miaSh, mp, t, { mood: 'happy', open: ph === 3 || ph === 6 ? .12 : 1 }, 7);
   placeShade(shade, { x: sx, z: dz, rise: 0, len: 1.6, yaw: sYaw, scale: .9, turn: sTurn, op: .9 });
-  placeShade(miaSh, { x: mx, z: dz, rise: 0, len: 1.6, yaw: mYaw, scale: .9, turn: mTurn, op: .9 }); miaSh.tail.rotation.x = Math.sin(t * 8) * .4;
-  const [jx, jy] = hh(t, .02); cam(-1.4 + jx, 3.5 + jy, Z + 4.4, -1.45, .2, Z + .6, 40);
+  placeShade(miaSh, { x: mx, z: dz, rise: 0, len: 1.6, yaw: mYaw, scale: .9, turn: mTurn, op: .9 }); miaSh.tail.rotation.x = Math.sin(t * 2.6) * .1;
+  const [jx, jy] = hh(t, .02); const kc = ease(t, .3, 4.5, sm); cam(-1.4 + lerp(1.1, 0, kc) + jx, lerp(.75, 3.5, kc) + jy, Z + lerp(3.4, 4.4, kc), -1.45, lerp(.7, .2, kc), Z + lerp(1.2, .6, kc), lerp(48, 40, kc));
   FX = { fy: .6, fw: .38, blur: 6, warm: .2, bloom: .5 };
   return () => { warmGlow(.3); const [px, py] = toScreen(-1.45, 0, Z + 1.3); if (ph >= 2) heartsFloat(t, px, py, ph === 3 || ph === 6 ? 1 : .6, 400, 12);
     if (ph === 3 || ph === 6) { ctx.save(); ctx.globalAlpha = .9; ctx.font = '800 56px Unb'; ctx.textAlign = 'center'; ctx.lineWidth = 12; ctx.strokeStyle = '#140a1e'; ctx.fillStyle = '#ff6a9a'; ctx.strokeText('MWAH', px + 150, py - 60); ctx.fillText('MWAH', px + 150, py - 60); ctx.restore(); }
@@ -524,11 +552,23 @@ S.S11 = (t, T) => { useSet('day'); hideAll(); scene.background = sunsetSky; scen
 // ---- ночь у двери Mia ----
 // дверь Mia: светлая (на ней читаются тени), фонарик-бра, ступеньки; правее неоновой двери, между окнами
 const DX2 = 2.6, WN = night.wallZ + .02;
+const doorGlow = new THREE.MeshStandardMaterial({ color: '#ffd89a', emissive: '#ffbf6a', emissiveIntensity: .6 });
+const hallMat = new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(256, 520, (g, w, h) => {
+  const wg = g.createLinearGradient(0, 0, 0, h); wg.addColorStop(0, '#e8b878'); wg.addColorStop(.75, '#c8885a'); wg.addColorStop(1, '#6a4030'); g.fillStyle = wg; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#8a5a3a'; g.beginPath(); g.moveTo(0, h); g.lineTo(60, h * .72); g.lineTo(w - 60, h * .72); g.lineTo(w, h); g.fill();           // пол
+  g.fillStyle = 'rgba(160,40,60,.8)'; g.beginPath(); g.moveTo(70, h * .97); g.lineTo(95, h * .8); g.lineTo(w - 95, h * .8); g.lineTo(w - 70, h * .97); g.fill(); // коврик
+  g.fillStyle = '#5a3424'; for (let i = 0; i < 7; i++) g.fillRect(w - 70 + i * 2, h * .72 - i * 26, 70 - i * 2, 10);                                 // лестница
+  g.fillRect(w - 74, h * .3, 6, h * .42);
+  g.fillStyle = '#3a2418'; g.fillRect(36, h * .32, 6, h * .4); g.beginPath(); g.arc(39, h * .32, 10, 0, 7); g.fill(); g.fillStyle = '#c03a6a'; g.beginPath(); g.ellipse(50, h * .38, 16, 30, .3, 0, 7); g.fill(); // вешалка, шарф
+  g.fillStyle = '#4a2a20'; g.fillRect(96, h * .22, 64, 48); g.fillStyle = '#f2d8a8'; g.fillRect(102, h * .22 + 6, 52, 36); g.fillStyle = '#e8708a'; g.beginPath(); g.arc(128, h * .22 + 24, 10, 0, 7); g.fill(); // картина
+  const lg = g.createRadialGradient(w / 2, 40, 4, w / 2, 40, 160); lg.addColorStop(0, 'rgba(255,240,200,.9)'); lg.addColorStop(1, 'rgba(255,220,160,0)'); g.fillStyle = lg; g.fillRect(0, 0, w, 220);
+  g.fillStyle = '#ffe8b0'; g.beginPath(); g.arc(w / 2, 34, 12, 0, 7); g.fill(); }) });
 const mdoor = new THREE.Group(); mdoor.visible = false; night.g.add(mdoor);
 { const A = (m, x, y, z) => { m.position.set(x, y, z); mdoor.add(m); return m; };
   A(mesh(G.rbox(1.12, 2.12, .08, .02), clay('#3a2a22'), false, true), DX2, 1.06, -2.16);
-  A(mesh(G.rbox(.96, 2.0, .06, .02), clay('#efe0c4'), false, true), DX2, 1.0, -2.12);
-  A(mesh(G.plane(.5, .5), new THREE.MeshStandardMaterial({ color: '#ffd89a', emissive: '#ffbf6a', emissiveIntensity: .6 }), false, false), DX2, 1.45, -2.085);
+  // открытая дверь: за ней — нарисованная прихожая (2D), створка распахнута внутрь
+  A(mesh(G.plane(.96, 2.0), hallMat, false, false), DX2, 1.0, -2.135);
+  A(mesh(G.plane(.5, .5), doorGlow, false, false), DX2, 1.45, -2.085);
   A(mesh(G.sph(.035), clay('#d8b860', { metalness: .6, roughness: .3 })), DX2 + .36, .95, -2.07);
   [0, 1].forEach(k => A(mesh(G.rbox(1.4 - k * .25, .1, .5 - k * .15, .02), clay('#7a6a8a'), false, true), DX2, .05 + k * .1, -1.95 + k * .07));
   A(mesh(G.rbox(.3, .2, .04, .01), new THREE.MeshStandardMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 80; const g = c.getContext('2d'); g.fillStyle = '#f6efe0'; g.fillRect(0, 0, 128, 80); g.fillStyle = '#c03a6a'; g.font = '700 40px serif'; g.textAlign = 'center'; g.fillText('12', 64, 54); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx; })() })), DX2 + .75, 1.75, -2.1);
@@ -538,12 +578,12 @@ const porch = new THREE.PointLight('#ffcf8a', 7, 9, 1.2); porch.position.set(DX2
 const benchN = night.g.children.find(o => o.isGroup && Math.abs(o.position.x - 3.2) < .01 && Math.abs(o.position.z + 1.7) < .01);
 let nightBulb = []; { const lp = new THREE.Vector3(night.lampX, 3.1, night.lampZ); night.g.children.forEach(o => { if (o.position.distanceTo(lp) < .02) nightBulb.push(o); }); }
 const hemi = night.g.children.find(o => o.isHemisphereLight);
-function nightDoor(lampOn, door = true) { useSet('night'); night.neon.visible = false; mdoor.visible = door; if (benchN) benchN.visible = !door;
+function nightDoor(lampOn, door = true, winOn = true) { useSet('night'); (night.g.userData.wins || []).forEach(m => m.visible = winOn); doorGlow.emissiveIntensity = winOn ? .6 : 0; hallMat.color.setScalar(winOn ? 1 : .12); night.hyd.visible = true; night.neon.visible = false; mdoor.visible = door; if (benchN) benchN.visible = !door;
   porch.intensity = 7 * lampOn; lanternBulb.visible = lampOn > .5; night.sp.intensity = door ? 30 : 95; hemi.intensity = lerp(.1, .7, lampOn); }
 // 12. Тени тянутся поцеловаться — хозяевам надо наклониться… фонарь гаснет
 S.S12 = (t, T) => { hideAll(); const OFF = lt('l2') - .45, ON = ['Q', 'R', 'QE', 'RE'].includes(window.EP2_PART) ? 1e9 : lt('l2') + DURS.l2 + .2;
-  const fl = t > OFF - .5 && t < OFF ? (Math.sin(t * 60) > .2 ? 1 : .3) : 1; const lamp = t < OFF ? fl : t > ON ? (t < ON + .3 ? (Math.sin(t * 50) > 0 ? 1 : .3) : 1) : 0; nightDoor(lamp);
-  const lean = ease(t, lt('l4') + .5, OFF, sm);
+  const fl = t > OFF - .5 && t < OFF ? (Math.sin(t * 60) > .2 ? 1 : .3) : 1; const lamp = t < OFF ? fl : t > ON ? (t < ON + .3 ? (Math.sin(t * 50) > 0 ? 1 : .3) : 1) : 0; nightDoor(lamp, true, lamp > .5);
+  const lean = ease(t, lt('l4') + .5, OFF, sm); mia.tail.rotation.x = Math.sin(t * 1.5) * .05; miaSh.tail.rotation.x = -.2 + Math.sin(t * 1.5) * .04;
   put(hero, DX2 - .6, -1.3, Math.PI / 2 - .3, { ...POSE.stand, lean: lean * .35, headX: -lean * .1, aL: [.1, .2, .3], aR: [.1, -.2, .3] }, t, { expr: t > ON ? 'surprised' : 'calm', wide: t > ON, smile: t > ON ? 0 : .6, lookX: .7, lid: t > ON ? 0 : lean * .6, mouth: t > ON ? .5 : 0 });
   put(mia, DX2 + .1, -1.8, -Math.PI / 2 + .4, { ...POSE.stand, lean: lean * .3, crouch: 0, headX: -lean * .15, aL: [.4, .1, 1.6], aR: [.4, -.1, 1.6] }, t, { expr: 'happy', smile: .8, lookX: -.7, lid: t > ON ? 0 : lean * .7, wide: t > ON }, .2, 8);
   // тени на стене: тень Sam тянется сильнее хозяина
@@ -742,6 +782,7 @@ S.KN = (t, T) => { useSet('night'); hideAll(); FX = { skip: true }; const cw = l
     narr(t, cw + 3.1, 99, 'Comment below', { y: 1560, size: 52, n: 20, accent: ['comment'] }); };
 };
 // O. «Бывший»: к тени Mia подкатывает накачанная тень; «Hands off my girl, shorty.» — «Sam. Hold my hat.»
+const EXINK = new THREE.MeshBasicMaterial({ color: '#3a0710', transparent: true, opacity: .95 });
 const exSh = makeShade(); scene.add(exSh.holder); exSh.holder.visible = false; { exSh.spine.scale.set(1.5, 1.1, 1.3); [exSh.aL, exSh.aR].forEach(a => a.sh.scale.set(1.5, 1, 1.5)); for (let k = 0; k < 5; k++) { const sp = mesh(new THREE.ConeGeometry(.05, .16, 8), ink, false, false); sp.position.set(-.16 + k * .08, .24, 0); sp.rotation.z = (k - 2) * .25; exSh.head.add(sp); } }
 S.XO = (t, T) => { hideAll(); doorBase(t, { lean: 1 - ease(t, .1, .6) }); const ms = lt('ms1'), ex = lt('ex1'), sh = lt('sh1');
   const slide = ease(t, .6, 1.6, sm); exSh.holder.visible = true;
@@ -783,77 +824,278 @@ S.KP = (t, T) => { useSet('night'); hideAll(); FX = { skip: true };
     narr(t, .7, 99, 'Will they find them in time?', { y: 1330, size: 62, n: 16, accent: ['time?'] }); narr(t, 1.5, 99, 'Comment below', { y: 1560, size: 52, n: 20, accent: ['comment'] }); };
 };
 
-// ===== Q. SHADOW FIGHT: темнота → фары → из пустой машины выползает самовольная тень (бывший тени Mia) =====
-const car = new THREE.Group(); { const bm = clay('#c8283a', { roughness: .3, metalness: .4 }); const at = (m, x, y, z, ry = 0) => { m.position.set(x, y, z); m.rotation.y = ry; return m; };
-  car.add(at(mesh(G.rbox(1.9, .45, .95, .12), bm), 0, .38, 0)); car.add(at(mesh(G.rbox(1.05, .38, .85, .12), bm), -.1, .76, 0));
-  [-1, 1].forEach(sd => car.add(at(mesh(G.plane(.9, .28), clay('#0a0c14', { roughness: .1 }), false, false), -.1, .78, sd * .43, sd > 0 ? 0 : Math.PI)));
-  [-.62, .62].forEach(x => [-.45, .45].forEach(z => { const w = mesh(G.cyl(.18, .18, .12, 18), clay('#111')); w.rotation.x = Math.PI / 2; w.position.set(x, .18, z); car.add(w); }));
-  car.userData.lights = [-.28, .28].map(z => { const b = mesh(G.sph(.07, 12), glow('#fff6dc', 3), false, false); b.position.set(-.96, .42, z); car.add(b); return b; });
-  const door = new THREE.Group(); door.position.set(.15, 0, .48); door.add(at(mesh(G.rbox(.55, .5, .04, .03), bm), -.27, .5, 0)); car.add(door); car.userData.door = door;
+// ===== SHADOW FIGHT (части R/RE): темнота → бас и фары лоурайдера → Брэд (бывший Mia) → его тень уводит тень Mia (Mia тает)
+// → тень Sam перестаёт удирать (как в 1-й серии) → «Hold my hat» → бой теней на закате (дань играм-файтингам с тенями) → стоп-кадр
+const at = (m, x, y, z, rx = 0, ry = 0, rz = 0) => { m.position.set(x, y, z); m.rotation.set(rx, ry, rz); return m; };
+const car = new THREE.Group(), carBody = new THREE.Group(); car.add(carBody); const wheels = [];
+{ const red = clay('#d0182e', { roughness: .2, metalness: .35 }), chrome = clay('#eef1f8', { roughness: .1, metalness: 1 }), tyre = clay('#141418', { roughness: .9 }),
+    glass = clay('#0b1322', { roughness: .04, metalness: .7 }), white = clay('#f4efe6', { roughness: .35 }), dark = clay('#0a0a0e', { roughness: .6 }), B = carBody;
+  B.add(at(mesh(G.rbox(2.3, .36, 1.02, .15), red), 0, .42, 0));                       // кузов
+  B.add(at(mesh(G.rbox(.8, .1, .9, .05), red), -.72, .62, 0));                         // капот
+  B.add(at(mesh(G.rbox(.5, .08, .92, .04), red), .86, .62, 0));                        // багажник
+  B.add(at(mesh(G.rbox(1.05, .38, .9, .17), red), .14, .8, 0));                        // кабина
+  B.add(at(mesh(G.rbox(.98, .07, .88, .035), white), .16, 1.0, 0));                    // белая крыша
+  B.add(at(mesh(G.rbox(.04, .36, .8, .02), glass), -.39, .81, 0, 0, 0, -.55));         // лобовое
+  B.add(at(mesh(G.rbox(.04, .3, .8, .02), glass), .68, .8, 0, 0, 0, .6));              // заднее
+  [-1, 1].forEach(s => { B.add(at(mesh(G.rbox(.3, .25, .02, .01), glass), .47, .83, s * .455));                // заднее боковое
+    B.add(at(mesh(G.rbox(2.05, .045, .02, .01), white), 0, .5, s * .515));                                  // полоса
+    B.add(at(mesh(G.rbox(1.1, .02, .02, .01), chrome), -.1, .58, s * .515));                                // молдинг
+    B.add(at(mesh(G.sph(.05, 12), chrome), -.36, .72, s * .5));                                             // зеркало
+    const ring = at(mesh(G.cyl(.095, .095, .05, 20), chrome), -1.15, .5, s * .34, 0, 0, Math.PI / 2); B.add(ring);
+    B.add(at(mesh(G.rbox(.03, .08, .2, .02), glow('#ff2238', 2.2), false, false), 1.16, .52, s * .34)); });  // стопы
+  B.add(at(mesh(G.rbox(.12, .13, 1.1, .05), chrome), -1.19, .32, 0)); B.add(at(mesh(G.rbox(.12, .13, 1.1, .05), chrome), 1.19, .32, 0)); // бамперы
+  B.add(at(mesh(G.rbox(.04, .17, .5, .02), dark), -1.165, .48, 0)); [.42, .48, .54].forEach(y => B.add(at(mesh(G.rbox(.05, .014, .5, .005), chrome), -1.17, y, 0)));
+  B.add(at(mesh(G.cyl(.035, .035, .2, 10), chrome), 1.25, .24, .3, 0, 0, Math.PI / 2));   // выхлоп
+  B.add(at(mesh(G.rbox(.4, .3, .7, .08), dark), .25, .62, 0));                            // сиденье (видно в открытую дверь)
+  // пушистые кубики на зеркале — видно сквозь боковое окно
+  [-.04, .05].forEach((dz, i) => { const d = at(mesh(G.rbox(.07, .07, .07, .02), clay('#ff7ac0')), -.22, .74 - i * .03, dz, .3 * i, .5, .2); B.add(d); });
+  car.userData.lights = [-1, 1].map(s => { const b = mesh(G.sph(.075, 14), glow('#fff6dc', 3), false, false); b.position.set(-1.17, .5, s * .34); B.add(b); return b; });
+  const door = new THREE.Group(); door.position.set(-.33, 0, .5); door.add(at(mesh(G.rbox(.64, .4, .045, .03), red), .32, .45, 0)); door.add(at(mesh(G.rbox(.56, .25, .02, .01), glass), .33, .83, 0));
+  door.add(at(mesh(G.rbox(.62, .045, .03, .01), white), .32, .5, .02)); door.add(at(mesh(G.rbox(.1, .025, .03, .01), chrome), .5, .58, .035)); B.add(door); car.userData.door = door;
+  [-.74, .74].forEach(x => [-.47, .47].forEach(z => { const w = new THREE.Group(); w.position.set(x, .22, z); w.add(at(mesh(G.cyl(.22, .22, .18, 26), tyre), 0, 0, 0, Math.PI / 2));
+    w.add(at(mesh(G.cyl(.14, .14, .19, 20), chrome), 0, 0, 0, Math.PI / 2)); [0, 1, 2].forEach(k => w.add(at(mesh(G.rbox(.24, .03, .2, .01), chrome), 0, 0, 0, 0, 0, k * Math.PI / 3)));
+    car.add(w); wheels.push(w); }));
   car.traverse(o => { if (o.isMesh) o.castShadow = true; }); car.visible = false; night.g.add(car); }
-const exMan = makeToy({ skin: '#e8b898', hair: '#1a1214', top: '#1a1a20', top2: '#2a2a30', pants: '#2a2e44', shoes: '#111', hood: false, eye: '#1a1210', blush: .1 }); exMan.root.scale.setScalar(1.35); exMan.spine.scale.set(1.3, 1.05, 1.2); [exMan.aL, exMan.aR].forEach(a => a.sh.scale.set(1.4, 1, 1.4)); { const gl = mesh(G.rbox(.3, .07, .04, .02), clay('#050505', { roughness: .1, metalness: .5 })); gl.position.set(0, .02, .22); exMan.head.add(gl); } exMan.root.traverse(o => { if (o.isMesh) o.castShadow = false; }); exMan.root.visible = false; night.g.add(exMan.root);
-const carFill = new THREE.PointLight('#8aa0ff', 3, 6, 1.5); night.g.add(carFill);
-const headL = new THREE.SpotLight('#fff2d8', 0, 16, .55, .5, 1.2); headL.castShadow = true; headL.shadow.mapSize.set(1024, 1024); night.g.add(headL, headL.target);
-S.XQ = (t, T) => { hideAll(); nightDoor(0); hemi.intensity = .08; car.visible = true;
-  const ms = lt('ms1'), ex = lt('ex1'), sh = lt('sh1');
-  // машина въезжает справа, разворачивается фарами к стене и встаёт
-  const drive = ease(t, .3, 2.0, k => 1 - Math.pow(1 - k, 2)); const cx = lerp(DX2 + 6.5, DX2 + 1.9, drive), cz = lerp(2.6, 1.6, drive);
-  car.position.set(cx, 0, cz); car.rotation.y = lerp(0, -.75, ease(t, .8, 2.0)); const lit = ease(t, .2, .5);
-  car.userData.lights.forEach(b => b.visible = lit > .5); headL.intensity = 70 * lit; carFill.position.set(cx + 1.2, 2.0, cz + 1.2); carFill.intensity = 3; headL.position.set(cx - .7, .45, cz - .4); headL.target.position.set(DX2 - .2, 1.0, -2.1);
-  car.userData.door.rotation.y = -ease(t, 2.6, 3.0) * 1.1;
-  // Sam и Mia — силуэты в свете фар, щурятся
-  put(hero, DX2 - .6, -1.3, Math.PI / 2 - .3 + ease(t, 1.2, 1.6) * .9, t > 1.4 ? { ...POSE.stand, aR: [1.3, -.2, 2.4], headX: -.1 } : { ...POSE.stand, lean: .3 }, t, { expr: t > 3 ? 'scared' : 'surprised', wide: true, lid: t > 1.4 && t < 3 ? .5 : 0, lookX: .8 });
-  put(mia, DX2 + .1, -1.8, -Math.PI / 2 + .4 + ease(t, 1.2, 1.6) * .5, t > 1.4 ? { ...POSE.stand, aL: [1.3, .2, 2.4] } : { ...POSE.stand, lean: .25 }, t, { expr: t > ms ? 'scared' : 'surprised', wide: true, lookX: .8 }, .2, 8);
-  // их тени проявляются в свете фар; тень Mia узнаёт бывшего
-  const shOp = lit;
-  applyPose(shade, t > sh ? keys(t, [[sh, POSE.stand], [sh + .4, { ...POSE.stand, aR: [0, -2.8, 1.6] }], [sh + .9, { ...POSE.stand, aR: [1.4, -.3, .2], aL: [.9, .5, 2.2] }]]) : t > ex ? { ...POSE.stand, aL: [.9, .5, 2.1], aR: [.9, -.5, 2.1], lean: .1 } : { ...POSE.scared }, t, { mood: t > ex ? 'angry' : 'wide', look: 1 }, 3);
-  placeShade(shade, { x: DX2 - 1.05, z: WN + .03, rise: 1, scale: 1.3, turn: t > ex ? 0 : Math.PI / 2, op: shOp }); shade.holder.position.y = .1;
-  hat.visible = t > sh + .4; hat.scale.setScalar(1);
-  applyPose(miaSh, t > ms ? { ...POSE.stand, aL: [1.0, .4, 2.4], aR: [.2, -.2, .4], headZ: .15 } : { ...POSE.scared }, t, { mood: t > ms ? 'sad' : 'wide', look: 1 }, 7);
-  placeShade(miaSh, { x: DX2 - .1, z: WN + .07, rise: 1, scale: 1.3, turn: t > ms ? 0 : -Math.PI / 2, op: shOp }); miaSh.holder.position.y = .3;
-  // самовольная тень: выползает из открытой двери по асфальту (лежит) → поднимается на стену → огромная, разминает шею
-  const OWN = window.EP2_PART === 'R' || window.EP2_PART === 'RE';
-  if (OWN) { const dp = wpos(car.userData.door); const w = ease(t, 3.0, 4.4, sm); exMan.root.visible = t > 2.9; const mx = lerp(dp.x - .3, DX2 + 1.4, w), mz = lerp(dp.z + .3, .2, w);
-    put(exMan, mx, mz, -Math.PI / 2 - .5, t < 4.4 ? walk(w * 3.5) : { ...POSE.stand, aL: [.9, .5, 2.1], aR: [.9, -.5, 2.1 + Math.sin(t * 10) * .3 * (t > 5.2 ? 1 : 0)], headZ: Math.sin(Math.max(0, t - 4.4) * 5) * .25 * (t < 5.4 ? 1 : 0) }, t, { expr: 'angry', smile: .3, mouth: talkG(T, 'ex1') }, 0, 61); }
-  const crawl = OWN ? 0 : ease(t, 3.0, 3.9, sm), rise = OWN ? ease(t, 2.95, 3.2) : ease(t, 3.8, 4.4, back), slideX = OWN ? lerp(DX2 + 2.0, DX2 + .9, ease(t, 3.0, 4.4, sm)) : lerp(cx + .1, DX2 + .9, ease(t, 3.0, 4.4, sm));
-  exSh.holder.visible = t > 2.9; const big = OWN ? lerp(1.2, 1.9, ease(t, 3.0, 4.4)) : lerp(1.0, 1.9, rise);
-  applyPose(exSh, t < 4.4 ? walk(t * 5, .6) : { ...POSE.stand, aR: [.3, -1.4, .3], aL: [1.0, .6, 2.0], headZ: Math.sin(Math.max(0, t - 4.4) * 5) * .25 * (t < 5.6 ? 1 : 0), headX: -.12 }, t, { mood: 'sly', look: -1 }, 51);
-  placeShade(exSh, { x: slideX, z: rise > .02 ? WN + .1 : cz - .2 - crawl * 2.5, rise, len: 1.8, yaw: rise > .02 ? 0 : -1.0, scale: big, turn: t < 4.4 ? -Math.PI / 2 : 0, op: 1 }); exSh.holder.position.y = .05;
-  const [jx, jy] = hh(t, .02); const wide = 1 - ease(t, 4.6, 5.4, sm), cl = ease(t, sh - .3, sh + .2, sm);
-  if (t < 4.6) cam(lerp(DX2 + 5.2, DX2 + 3.6, ease(t, 0, 4.6, sm)) + jx, 1.7 + jy, lerp(5.6, 5.0, ease(t, 0, 4.6)), lerp(DX2 + 2.6, DX2 + .8, ease(t, 0, 4.6, sm)), .8, -.5, 46);
-  else cam(lerp(DX2 + .1, DX2 - .7, cl) + jx, lerp(1.9, 1.7, cl) + jy, lerp(5.0, 2.9, cl), lerp(DX2 + .05, DX2 - .95, cl), lerp(1.8, 1.55, cl), -1.8, 38);
-  FX = { fy: .42, fw: .38, blur: 5, bloom: .6, warm: -.05 };
-  return () => { if (t < .4) { ctx.fillStyle = `rgba(0,0,8,${.55 * (1 - t / .4)})`; ctx.fillRect(0, 0, 1080, 1920); }
-    if (lit > 0) { car.userData.lights.forEach(b => { const p = wpos(b); const [x, y] = toScreen(p.x, p.y, p.z); const g = ctx.createRadialGradient(x, y, 3, x, y, 110); g.addColorStop(0, `rgba(255,248,220,${.9 * lit})`); g.addColorStop(1, 'rgba(255,240,200,0)'); ctx.fillStyle = g; ctx.fillRect(x - 130, y - 130, 260, 260); }); }
-    if (!OWN && t > 2.6 && t < 3.4) { ctx.save(); ctx.font = '800 46px Unb'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd36a'; ctx.strokeStyle = '#140a1e'; ctx.lineWidth = 10; ctx.strokeText('*empty seat*', 540, 1520); ctx.fillText('*empty seat*', 540, 1520); ctx.restore(); }
-    drawLines(T, { ms1: { y: 400, n: 18 }, ex1: { y: 1440, size: 76, n: 16 }, sh1: { y: 400, size: 100 } }); };
-};
-// заставка: экран боя файтинга — две тени, полоски здоровья, VS, ROUND 1… FIGHT!
-S.KQ = (t, T) => { useSet('night'); hideAll(); FX = { skip: true };
-  return () => { const g = ctx.createLinearGradient(0, 0, 1080, 1920); g.addColorStop(0, '#ffb23a'); g.addColorStop(.5, '#ff5a2a'); g.addColorStop(1, '#5a0a3a'); ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
-    ctx.save(); ctx.globalAlpha = .25; for (let i = 0; i < 16; i++) { ctx.fillStyle = i % 2 ? '#fff' : '#000'; ctx.beginPath(); ctx.moveTo(540, 960); const a = i / 16 * Math.PI * 2 + t * .2; ctx.lineTo(540 + Math.cos(a) * 1600, 960 + Math.sin(a) * 1600); ctx.lineTo(540 + Math.cos(a + .2) * 1600, 960 + Math.sin(a + .2) * 1600); ctx.fill(); } ctx.restore();
-    const shake = t > 2.2 && t < 2.6 ? (Math.random() - .5) * 30 : 0; ctx.save(); ctx.translate(shake, 0);
-    // силуэты бойцов
-    const fighter = (x, y, s, flip, big, hatOn, spikes) => { ctx.save(); ctx.translate(x, y); ctx.scale(flip * s * (big ? 1.25 : 1), s * (big ? 1.25 : 1)); ctx.fillStyle = '#07060c';
-      ctx.beginPath(); ctx.arc(0, -330, 70, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-90 * (big ? 1.3 : 1), -250); ctx.lineTo(90 * (big ? 1.3 : 1), -250); ctx.lineTo(60, 40); ctx.lineTo(-60, 40); ctx.fill();
-      ctx.lineCap = 'round'; ctx.strokeStyle = '#07060c'; ctx.lineWidth = 46; const bob = Math.sin(t * 6) * 10; ctx.beginPath(); ctx.moveTo(-70, -220); ctx.lineTo(60, -150 + bob); ctx.lineTo(120, -230 + bob); ctx.moveTo(70, -220); ctx.lineTo(150, -120 - bob); ctx.lineTo(180, -200 - bob); ctx.stroke();
-      ctx.lineWidth = 52; ctx.beginPath(); ctx.moveTo(-30, 30); ctx.lineTo(-110, 200); ctx.lineTo(-90, 330); ctx.moveTo(30, 30); ctx.lineTo(120, 190); ctx.lineTo(160, 330); ctx.stroke();
-      if (hatOn) { ctx.fillRect(-80, -400, 160, 18); ctx.fillRect(-48, -510, 96, 112); }
-      if (spikes) for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.moveTo(-60 + k * 30, -385); ctx.lineTo(-48 + k * 30, -450); ctx.lineTo(-36 + k * 30, -385); ctx.fill(); }
-      ctx.fillStyle = '#fff'; [-1, 1].forEach(sd => { ctx.beginPath(); ctx.ellipse(sd * 26 + 18, -335, 16, 6, sd * .2, 0, 7); ctx.fill(); }); ctx.restore(); };
-    const inL = ease(t, .1, .5, back), inR = ease(t, .25, .65, back);
-    fighter(lerp(-300, 290, inL), 1330, .85, 1, false, true, false); fighter(lerp(1380, 800, inR), 1330, .85, -1, true, false, true);
-    // полоски здоровья
-    const bar = (x, w, name, col, k) => { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 6, 214, w + 12, 52); ctx.fillStyle = col; ctx.fillRect(x, 220, w * k, 40); ctx.font = '800 30px Unb'; ctx.fillStyle = '#fff'; ctx.textAlign = x < 540 ? 'left' : 'right'; ctx.fillText(name, x < 540 ? x : x + w, 200); };
-    const hb = ease(t, .4, .9); bar(60, 420, 'SAM’S SHADOW', '#ffd36a', hb); bar(600, 420, 'THE EX', '#ff3d5a', hb);
-    const vs = ease(t, .6, .85, back); if (vs > 0) { ctx.save(); ctx.translate(540, 560); ctx.scale(vs, vs); ctx.rotate(-.08); ctx.textAlign = 'center'; ctx.font = '900 200px Unb'; ctx.lineWidth = 18; ctx.strokeStyle = '#07060c'; ctx.strokeText('VS', 0, 70); ctx.fillStyle = '#fff'; ctx.fillText('VS', 0, 70); ctx.restore(); }
-    if (t > 1.2 && t < 2.2) { const k = ease(t, 1.2, 1.4, back); ctx.save(); ctx.translate(540, 790); ctx.scale(k, k); ctx.textAlign = 'center'; ctx.font = '900 110px Unb'; ctx.lineWidth = 14; ctx.strokeStyle = '#07060c'; ctx.strokeText('ROUND 1', 0, 0); ctx.fillStyle = '#ffd36a'; ctx.fillText('ROUND 1', 0, 0); ctx.restore(); }
-    if (t > 2.2) { const k = ease(t, 2.2, 2.4, back); ctx.save(); ctx.translate(540, 800); ctx.scale(k * 1.1, k * 1.1); ctx.rotate(-.06); ctx.textAlign = 'center'; ctx.font = '900 150px Unb'; ctx.lineWidth = 18; ctx.strokeStyle = '#07060c'; ctx.strokeText('FIGHT!', 0, 0); ctx.fillStyle = '#ff2a3a'; ctx.fillText('FIGHT!', 0, 0); ctx.restore(); }
-    ctx.restore();
-    if (t > 2.8) { ctx.save(); ctx.globalAlpha = ease(t, 2.8, 3.1); ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0, 1560, 1080, 360); ctx.restore();
-      narr(t, 2.8, 99, 'FINAL EPISODE · tomorrow', { y: 1640, size: 46, n: 30 }); narr(t, 3.2, 99, 'Team Shadow or Team Ex?', { y: 1760, size: 54, n: 26, accent: ['shadow', 'ex?'] }); } };
+// Брэд: широкий, кожанка нараспашку, белая майка, цепь, кок, очки ночью, квадратная челюсть, зубочистка
+const exMan = makeToy({ skin: '#e6ad8a', hair: '#141016', top: '#231c22', top2: '#f4f2ee', pants: '#2b3a5c', shoes: '#121212', hood: false, eye: '#1a1210', blush: .05 });
+{ const X = exMan, lth = clay('#231c22', { roughness: .35, metalness: .15 }), gold = clay('#ffc23a', { roughness: .2, metalness: 1 }), hairM = clay('#141016', { roughness: .25 }), blk = clay('#050505', { roughness: .05, metalness: .6 });
+  X.root.scale.setScalar(1.45); X.spine.scale.set(1.38, 1.05, 1.2); [X.aL, X.aR].forEach(a => a.sh.scale.set(1.45, 1.05, 1.45)); [X.lL, X.lR].forEach(l => l.hp.scale.set(1.2, 1, 1.2));
+  X.spine.add(at(mesh(G.rbox(.13, .22, .02, .01), clay('#f4f2ee')), 0, .24, .128));                                   // майка в вырезе
+  [-1, 1].forEach(s => { X.spine.add(at(mesh(G.rbox(.07, .26, .03, .015), lth), s * .085, .24, .13, 0, 0, s * .18));    // лацканы
+    X.spine.add(at(mesh(G.rbox(.1, .09, .03, .015), lth), s * .1, .41, .06, -.4, 0, s * .5)); });                     // поднятый воротник
+  X.spine.add(at(mesh(new THREE.TorusGeometry(.085, .012, 8, 28), gold), 0, .33, .1, 1.25));                           // цепь
+  X.head.add(at(mesh(G.sph(.15, 20), hairM), 0, .21, .1, 0, 0, 0)); X.head.children.at(-1).scale.set(1.15, .75, 1.35); // кок
+  X.head.add(at(mesh(G.sph(.12, 16), clay('#e6ad8a')), 0, -.13, .1)); X.head.children.at(-1).scale.set(1.35, .55, .8); // челюсть
+  [-1, 1].forEach(s => X.head.add(at(mesh(G.rbox(.12, .075, .03, .025), blk), s * .078, .025, .228)));                // очки
+  X.head.add(at(mesh(G.rbox(.05, .015, .02, .005), blk), 0, .04, .235));
+  X.head.add(at(mesh(G.cyl(.006, .006, .11, 6), clay('#e8d2a0')), .05, -.1, .24, 0, 0, 1.25));                         // зубочистка
+  X.root.traverse(o => { if (o.isMesh) o.castShadow = false; }); X.root.visible = false; night.g.add(X.root); }
+// его тень — с коком и красными глазами
+{ exSh.head.children.filter(o => o.geometry && o.geometry.type === 'ConeGeometry').forEach(o => o.visible = false);
+  const pomp = mesh(G.sph(.15, 16), ink, false, false); pomp.position.set(0, .21, .1); pomp.scale.set(1.15, .75, 1.35); exSh.head.add(pomp);
+  exSh.eyes.forEach(e => e.children.forEach(c => c.material = glow('#ff3030', 2.2)));
+  const exInk = EXINK; exSh.root.traverse(o => { if (o.isMesh && o.material.color && o.material.color.r < .1 && o.material.color.g < .1) o.material = exInk; }); }
+const carFill = new THREE.PointLight('#8aa0ff', 3, 6, 1.5); night.g.add(carFill); const carKey = new THREE.PointLight('#ffb0d0', 0, 9, 1.4), brKey = new THREE.PointLight('#a8b8ff', 0, 4, 1.5); night.g.add(carKey, brKey);
+const headL = new THREE.SpotLight('#fff2d8', 0, 18, .6, .45, 1.1); headL.castShadow = false; night.g.add(headL, headL.target);
+const hat2 = hat.clone(); hat2.visible = false; scene.add(hat2);
+const cloneA = makeShade(), cloneB = makeShade(); [cloneA, cloneB].forEach(C => { scene.add(C.holder); C.holder.visible = false; const m = new THREE.MeshBasicMaterial({ color: '#2a1050', transparent: true, opacity: .85 }); C.root.traverse(o => { if (o.isMesh && o.material.color && o.material.color.r < .1 && o.material.color.b < .1) o.material = m; }); C.eyes.forEach(e => e.children.forEach(c => c.material = glow('#d58aff', 2.4))); });
+const FIGHT_POSE = { aL: [1.25, .35, 2.3], aR: [1.0, -.3, 2.5], lL: [.45, .55], lR: [-.35, .35], crouch: .07, lean: .12 };
+S.XQ = (t, T) => { hideAll(); EXINK.color.set('#3a0710'); nightDoor(0, true, false); night.hyd.visible = false; mia.tail.rotation.x = .05; miaSh.tail.rotation.x = -.2; setFade(mia, 1, 1, false); car.visible = true;
+  const mb = lt('mb1'), sb1 = lt('sb1'), ms = lt('ms2'), sb2 = lt('ms2') + DURS.ms2 + .25 + .45 + 1.1 + 1.3 + 1.3 + 1.3, ex1 = lt('ex1'), ex2 = lt('ex2'), sh = lt('lg1'), sb3 = lt('ex4'), sh2 = lt('sh3');
+  const DO = ms + DURS.ms2 + .25, BS = DO + .45, BR = BS + 1.1, FZ0 = BR, FZ1 = FZ0 + 1.3, G0 = FZ1, G1 = G0 + 1.3;
+  const tf = t > FZ0 && t < FZ1 ? FZ0 : t;                                    // стоп-кадр: всё замирает
+  // ── машина: въезжает слева направо по улице, разворачивается фарами на пару, прыгает на гидравлике
+  const STOP = 1.9, drive = ease(t, .4, STOP, k => 1 - Math.pow(1 - k, 2.2));
+  const cx = lerp(DX2 + 7.5, DX2 + 2.5, drive), cz = lerp(2.2, .9, drive); car.position.set(cx, 0, cz); car.rotation.y = lerp(0, -.62, ease(t, 1.2, STOP));
+  wheels.forEach(w => w.children.forEach(c => { if (c.geometry.type !== 'CylinderGeometry') c.rotation.z = drive * 30; }));
+  const hop = t > STOP ? .2 * Math.abs(Math.sin((tf - STOP) * 7.5)) * Math.exp(-(tf - STOP) * 1.1) : 0, thump = .015 * Math.abs(Math.sin(tf * 8.4));
+  carBody.position.y = hop + thump; carBody.rotation.z = Math.sin((tf - STOP) * 7.5) * hop * .5;
+  car.userData.door.rotation.y = -ease(t, DO, DO + .35, back) * 1.15;
+  const lit = ease(t, .45, .85); car.userData.lights.forEach(b => b.visible = lit > .3);
+  const hl = wpos(car.userData.lights[0]); headL.position.copy(hl); headL.intensity = 85 * lit;
+  headL.target.position.set(lerp(DX2 + 4, DX2 - .6, ease(t, .45, STOP + .2, sm)), 1.0, -2.1);
+  carFill.position.set(cx + 1.0, 2.2, cz + 1.4); carFill.intensity = 2.5; night.sp.intensity = 0; carKey.position.set(cx + 1.6, 2.0, cz + 2.6); carKey.intensity = 9; hemi.intensity = .06 + .1 * lit;
+  // ── Sam и Mia: щурятся в свете фар, поворачиваются к машине
+  const turn = ease(t, .8, 1.3, sm), fadeM = ease(t, ex2 + .3, ex2 + 1.2) * (1 - ease(t, sh + 1.0, sh + 2.2) * .2);
+  const samHat = t > sh + 1.15;
+  put(hero, DX2 - .6, -1.3, lerp(Math.PI / 2 - .3, .9, turn), keys(tf, [[0, { ...POSE.stand }], [1.3, { ...POSE.stand, aR: [1.3, -.25, 2.4], lean: -.08 }], [sb1 - .1, { ...POSE.shrug, aR: [1.2, -.4, 1.6] }], [sb1 + 1.0, POSE.stand], [sb2 - .2, { ...POSE.stand, aR: [1.5, -.2, .1], lean: .15 }], [sb2 + 1.1, POSE.stand],
+    [sh + .2, { ...POSE.scared }], [sh2 + .4, POSE.scared]]), tf,
+    { expr: t > sb3 - .2 ? 'scared' : t > sb2 - .2 && t < sb2 + 1.2 ? 'angry' : t > 1.3 ? 'surprised' : 'calm', wide: t > 1.3, lid: t > 1.3 && t < 2.6 ? .55 : 0, lookX: t > sb2 - .3 && t < sb2 + 1.2 ? -.9 : .8, mouth: talkG(T, 'sb1', 'sb2', 'sb3') });
+  put(mia, DX2 + .1, -1.8, lerp(-Math.PI / 2 + .4, .7, turn), keys(tf, [[0, POSE.stand], [1.3, { ...POSE.stand, aL: [1.3, .25, 2.4] }], [mb - .2, { ...POSE.stand, aL: [1.1, .2, 2.5], aR: [1.1, -.2, 2.5] }], [mb + 1.2, POSE.scared], [ex2 + .6, { ...POSE.stand, aR: [1.0, -.3, 1.6], headX: .4 }], [sh + .6, POSE.scared]]), tf,
+    { expr: t > mb - .2 ? 'scared' : 'surprised', wide: true, lookX: t > ex2 + .5 && t < sh ? .3 : .8, lookY: t > ex2 + .5 && t < sh ? -.7 : 0, mouth: talkG(T, 'mb1') }, .2, 8);
+  if (fadeM > .01) setFade({ root: mia.aR.el }, 1 - fadeM, 1 - fadeM * .8, false);
+  // ── тени на стене: фары справа → тени крупные и левее хозяев
+  const sOp = .05 + .95 * lit;
+  const sneak = ease(t, G1 - .3, sb2, sm) * (1 - ease(t, sh - .2, sh + .6, sm) * .0), brave = ease(t, sh - .3, sh + .5, sm);
+  const sX = lerp(lerp(DX2 - 1.25, DX2 - 1.95, sneak), DX2 - 1.0, ease(t, sh2, sh2 + .6, sm)), sS = lerp(lerp(1.55, 1.3, ease(t, G0, G1)), 1.85, ease(t, sh2, sh2 + .6));
+  const sPose = t > sh2 ? keys(tf, [[sh2, FIGHT_POSE], [sh2 + .5, { ...FIGHT_POSE, aR: [1.1, -.3, 2.6], headZ: .25 }], [sh2 + .9, { ...FIGHT_POSE, headZ: -.25 }]])
+    : t > sh - .2 ? keys(tf, [[sh - .2, POSE.stand], [sh + .3, { ...POSE.stand, aR: [1.55, -.05, .05], lean: .15 }], [sb3 - .1, { ...POSE.stand, aR: [1.55, -.05, .05], lean: .15 }], [sb3 + .3, { ...POSE.stand, aL: [.3, .3, .3], aR: [.3, -.3, .3], headX: -.1 }]])
+    : t > G1 - .3 && t < sb2 + .3 ? walk(sneak * 2.4, 0, { crouch: .1, lean: .25, aL: [.6, .4, 1.5], aR: [.6, -.4, 1.5] })
+    : t > sb2 + .3 ? { ...POSE.scared, headY: .6 } : t > 1.3 ? { ...POSE.scared } : POSE.stand;
+  applyPose(shade, sPose, tf, { mood: t > sh - .2 ? 'angry' : t > 1.0 ? 'wide' : 'calm', look: t > G1 - .3 && t < sb2 + .5 ? -1 : 1 }, 3);
+  placeShade(shade, { x: sX, z: WN + .03, rise: 1, scale: sS, turn: t > sh - .2 ? Math.PI / 2 * (1 - brave) + 0 : t > G1 - .3 && t < sb2 + .3 ? -Math.PI / 2 : Math.PI / 2, op: sOp }); shade.holder.position.y = .05;
+  hat.visible = false;
+  // шляпа: тень снимает и бросает — Sam ловит настоящую
+  hat2.visible = false; if (false) { const a = wpos(shade.head), b = wpos(hero.aR.hand), k = ease(t, sh + .55, sh + 1.15, sm);
+    hat2.position.set(lerp(a.x, b.x + .02, k), lerp(a.y + .5, b.y + .12, k) + Math.sin(k * Math.PI) * .5, lerp(WN + .2, b.z, k)); hat2.rotation.set(0, k * 6, lerp(-.3, .25, k)); hat2.scale.setScalar(lerp(sS * .9, .55, k)); }
+  const drag = ease(t, ex2 + .2, ex2 + 1.4, sm), hide = ease(t, ms - .2, ms + .6, sm) * (1 - drag);
+  const mX = lerp(lerp(DX2 - .45, DX2 - 1.0, hide), DX2 + .15, drag);
+  applyPose(miaSh, t > ex2 + .2 ? { ...POSE.reach, aR: [1.5, -.3, .1], aL: [1.2, .4, .5], lean: -.25, lL: [-.3, .2], lR: [.4, .3] } : t > ms - .2 ? { ...POSE.scared, headY: -.5 } : t > 1.3 ? POSE.scared : POSE.stand, tf,
+    { mood: t > ex2 ? 'sad' : t > 1.0 ? 'wide' : 'calm', look: t > ex2 ? -1 : 1 }, 7);
+  placeShade(miaSh, { x: mX, z: WN + .07, rise: 1, scale: 1.5, turn: t > ex2 + .2 ? -Math.PI / 2 : t > ms - .2 ? Math.PI / 2 : -Math.PI / 2, op: sOp }); miaSh.holder.position.y = .22;
+  // ── Брэд: нога из двери → встаёт (стоп-кадр с титром) → к стене, хрустит шеей
+  car.updateMatrixWorld(true); const CL = (x, y, z) => car.localToWorld(new THREE.Vector3(x, y, z)); const dp = CL(-.05, 0, 1.0), out = ease(t, BS, BR, sm), walkK = ease(t, G0, G1 - .2, sm);
+  exMan.root.visible = t > BS - .1;
+  if (exMan.root.visible) { const bx = lerp(dp.x, DX2 + 1.55, walkK), bz = lerp(dp.z, -.35, walkK);
+    put(exMan, bx, bz, lerp(car.rotation.y, -2.0, ease(t, G0, G0 + .5, sm)), t < BR ? { ...POSE.stand, crouch: lerp(.3, 0, out), lean: lerp(.6, 0, out), lR: [lerp(1.2, 0, out), lerp(1.0, 0, out)], aL: [.3, .5, .4], aR: [.3, -.5, .4] }
+      : t < G1 - .2 ? walk(walkK * 3.2, .1, { aL: [.2, .25, .5], aR: [.2, -.25, .5] })
+      : t > ex2 - .1 ? { ...POSE.stand, aR: [1.4, -.2, .2 + Math.sin(t * 9) * .4 * (t < ex2 + 1.2 ? 1 : 0)], aL: [.9, .5, 2.1] }
+      : { ...POSE.stand, aL: [.9, .5, 2.1], aR: [.9, -.5, 2.1], headZ: Math.sin(Math.max(0, t - G1) * 6) * .3 * (t < G1 + .9 ? 1 : 0), headX: -.1 }, tf,
+      { expr: 'angry', smile: .55, mouth: 0, lid: .2 }, 0, 61); exMan.root.position.y = 0; const kp = t < FZ1 ? CL(-1.2, 1.6, 2.3) : new THREE.Vector3(bx + .6, 1.9, bz + 1.4); brKey.position.copy(kp); brKey.intensity = t < FZ1 ? 14 : 6; }
+  const grow = ease(t, G0, G1, back); exSh.holder.visible = grow > .01;
+  applyPose(exSh, t > sb3 - .1 && t < sb3 + DURS.ex4 + .2 ? { ...POSE.stand, aL: [.6, .6, 2.2], aR: [.6, -.6, 2.2], headX: -.35 + Math.sin(t * 16) * .08, lean: -.15 + Math.sin(t * 16) * .04 } : t > ex2 - .1 ? { ...POSE.stand, aR: [1.55, -.15, .1], aL: [.9, .5, 2.1], lean: -.1 } : t > G1 ? { ...POSE.stand, aL: [.9, .5, 2.1], aR: [.9, -.5, 2.1], headZ: Math.sin(Math.max(0, t - G1) * 6) * .3 * (t < G1 + .9 ? 1 : 0), headX: -.12 } : walk(walkK * 3.2, .1), tf, { mood: 'angry', look: -1 }, 51);
+  placeShade(exSh, { x: lerp(DX2 + .9, DX2 + 1.05, drag), z: WN + .1, rise: 1, scale: lerp(.6, 2.35, grow), turn: -Math.PI / 2, op: grow > .01 ? 1 : 0 }); exSh.holder.position.y = .02;
+  // ── камера: общий → двое → низко у двери (нога, подъём) → стоп-кадр → стена-гигант → Sam → стена → тень Sam → Sam → глаза
+  const [jx, jy] = hh(tf, .02);
+  if (t < mb - .25) cam(lerp(DX2 + 4.1, DX2 + 3.7, ease(t, 0, mb, sm)) + jx, 1.0 + jy, lerp(4.9, 4.5, ease(t, 0, mb)), DX2 + 1.0, .95, -1.2, 50);
+  else if (t < DO - .1) cam(DX2 - .25 + jx, 1.45 + jy, lerp(4.4, 3.9, ease(t, mb, DO)), DX2 - .6, 1.55, -2.1, 48);
+  else if (t < FZ1) { const up = ease(tf, BS + .2, BR, sm); const c = CL(-1.0, lerp(.45, .6, up), 3.1), l = CL(-.05, lerp(.75, 1.5, up), 1.0); cam(c.x, c.y, c.z, l.x, l.y, l.z, 40, -.08 * up); }
+  else if (t < sb2 - .15) cam(DX2 + .3 + jx, 1.7 + jy, lerp(6.6, 6.1, ease(t, G0, sb2)), DX2 + .3, 1.9, -2.1, 52);
+  else if (t < ex1 - .15) cam(DX2 + .45 + jx, 1.22 + jy, .55, DX2 - .75, 1.15, -1.4, 36);
+  else if (t < sh - .15) cam(DX2 + .45 + jx, 1.7 + jy, lerp(6.6, 5.8, ease(t, ex1, sh)), DX2 + .35, 1.9, -2.1, 52);
+  else if (t < sb3 - .15) { const hp = wpos(shade.head); cam(hp.x + .5 + jx, hp.y - .1 + jy, lerp(3.4, 2.9, ease(t, sh, sb3)), hp.x + .1, hp.y - .35, WN, 42); }
+  else if (t < sh2 - .1) cam(DX2 + .2 + jx, 1.75 + jy, lerp(6.2, 5.6, ease(t, sb3, sh2)), DX2 + .1, 1.95, -2.1, 52);
+  else { const z = ease(t, sh2, sh2 + 1.2, sm); cam(sX + .3 + jx * .5, 1.3 + jy * .5, lerp(3.8, 2.4, z), sX, 1.25, WN, 40); }
+  FX = { fy: t > DO - .1 && t < FZ1 ? .5 : .42, fw: .36, blur: 5, bloom: .55, warm: -.04 };
+  return () => { if (t < .5) { ctx.fillStyle = `rgba(0,0,8,${.6 - .2 * ease(t, .3, .5)})`; ctx.fillRect(0, 0, 1080, 1920); }
+    if (lit > 0) car.userData.lights.forEach(b => { const p = wpos(b); const [x, y] = toScreen(p.x, p.y, p.z); if (y < -200 || y > 2100) return; const g = ctx.createRadialGradient(x, y, 3, x, y, 150); g.addColorStop(0, `rgba(255,248,220,${.95 * lit})`); g.addColorStop(1, 'rgba(255,240,200,0)'); ctx.fillStyle = g; ctx.fillRect(x - 160, y - 160, 320, 320); });
+    // басы: кольца-волны от машины, пока стоит
+    if (t > .7 && t < DO) { const p = car.position; const [x, y] = toScreen(p.x, .6, p.z); ctx.save(); for (let i = 0; i < 2; i++) { const k = ((tf * 1.4 + i * .5) % 1); ctx.globalAlpha = (1 - k) * .35; ctx.strokeStyle = '#ff7ab0'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(x, y, 80 + k * 260, 30 + k * 90, 0, 0, 7); ctx.stroke(); } ctx.restore(); }
+    // стоп-кадр: представление бойца
+    if (t > FZ0 && t < FZ1) { const k = (t - FZ0) / (FZ1 - FZ0), inn = ease(t, FZ0, FZ0 + .18, back);
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.filter = 'grayscale(.75) contrast(1.35) brightness(.9)'; ctx.drawImage(OUTC, 0, 0); ctx.restore();
+      if (k < .06) { ctx.fillStyle = `rgba(255,255,255,${1 - k / .06})`; ctx.fillRect(0, 0, 1080, 1920); }
+      ctx.save(); ctx.translate(lerp(-1200, 0, inn), 0); ctx.fillStyle = '#ff4a1c'; ctx.beginPath(); ctx.moveTo(0, 1190); ctx.lineTo(1080, 1060); ctx.lineTo(1080, 1330); ctx.lineTo(0, 1460); ctx.fill();
+      ctx.fillStyle = '#07060c'; ctx.beginPath(); ctx.moveTo(0, 1460); ctx.lineTo(1080, 1330); ctx.lineTo(1080, 1352); ctx.lineTo(0, 1482); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.translate(lerp(1400, 560, ease(t, FZ0 + .08, FZ0 + .3, back)), 1290); ctx.rotate(-.12); ctx.textAlign = 'center'; ctx.font = '900 210px Unb'; ctx.lineWidth = 20; ctx.strokeStyle = '#07060c'; ctx.strokeText('BRAD', 0, 0); ctx.fillStyle = '#fff'; ctx.fillText('BRAD', 0, 0); ctx.restore();
+      ctx.save(); ctx.globalAlpha = ease(t, FZ0 + .35, FZ0 + .5); ctx.translate(560, 1392); ctx.rotate(-.12); ctx.textAlign = 'center'; ctx.font = '800 40px Unb'; ctx.fillStyle = '#07060c'; ctx.fillText('HER EX  ·  6′4″  ·  2 BRAIN CELLS', 0, 0); ctx.restore();
+      ctx.save(); ctx.globalAlpha = ease(t, FZ0 + .55, FZ0 + .7); ctx.translate(560, 1000); ctx.rotate(-.12); ctx.textAlign = 'center'; ctx.font = '900 64px Unb'; ctx.lineWidth = 12; ctx.strokeStyle = '#07060c'; ctx.strokeText('DANGER: ★★★★★', 0, 0); ctx.fillStyle = '#ffd36a'; ctx.fillText('DANGER: ★★★★★', 0, 0); ctx.restore(); }
+    // тень Mia тает вместе с хозяйкой: искры по контуру Mia
+    if (fadeM > .05) { const p = wpos(mia.aR.hand); const [x, y] = toScreen(p.x, p.y, p.z); ctx.save(); for (let i = 0; i < 14; i++) { const k = (t * .8 + h1(i)) % 1; ctx.globalAlpha = (1 - k) * .9 * fadeM; ctx.fillStyle = '#d8ccff'; ctx.beginPath(); ctx.arc(x + (h1(i + 3) - .5) * 70, y + 20 - k * 160, 6, 0, 7); ctx.fill(); } ctx.restore(); }
+    // глаза тени Sam загораются
+    if (t > sh2 + .3) { const p = wpos(shade.head); const [x, y] = toScreen(p.x, p.y, p.z); const g = ctx.createRadialGradient(x, y, 10, x, y, 260); g.addColorStop(0, `rgba(255,190,60,${.55 * ease(t, sh2 + .3, sh2 + .8)})`); g.addColorStop(1, 'rgba(255,90,30,0)'); ctx.fillStyle = g; ctx.fillRect(x - 280, y - 280, 560, 560); }
+    drawLines(T, { mb1: { y: 1500, n: 16 }, sb1: { y: 1500, n: 16 }, ms2: { y: 420, n: 16 }, sb2: { y: 1500, n: 16, size: 78 }, ex1: { y: 420, size: 92, n: 16 }, ex2: { y: 420, size: 92, n: 16 }, lg1: { y: 420, size: 100 }, ex4: { y: 420, size: 92, n: 16 }, sh3: { y: 420, size: 120 } }); };
 };
 
+// ===== арена: та же улица силуэтами на закате (слои с дымкой → глубина), бойцы — объёмные тени =====
+const arena = new THREE.Group(); arena.position.set(60, 0, 0); arena.visible = false; scene.add(arena);
+{ const basic = (tex, o = {}) => new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false, ...o });
+  const sky = canvasTex(512, 1024, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); [[0, '#0a1e24'], [.3, '#1e4a52'], [.5, '#5a8e90'], [.64, '#a8cfc8'], [.7, '#d8eee4'], [.76, '#8ab8b0'], [1, '#3a6a6a']].forEach(([o, c]) => gr.addColorStop(o, c)); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const sx = 256, sy = 600; const sg = g.createRadialGradient(sx, sy, 10, sx, sy, 300); sg.addColorStop(0, 'rgba(250,255,245,1)'); sg.addColorStop(.3, 'rgba(235,248,235,1)'); sg.addColorStop(.33, 'rgba(200,235,225,.55)'); sg.addColorStop(1, 'rgba(160,210,200,0)'); g.fillStyle = sg; g.fillRect(0, 280, w, 640);
+    g.fillStyle = 'rgba(40,80,84,.35)'; for (let i = 0; i < 5; i++) g.fillRect(0, 560 + i * 26, w, 3 + i * 2); });
+  const skyM = mesh(G.plane(50, 70), basic(sky, { transparent: false }), false, false); skyM.position.set(0, 14, -24); arena.add(skyM);
+  // слой: рисуем в метрах (y вверх), 64 px на метр
+  const PX = 64; const layer = (z, w, h, col, draw, y = 0) => { const tx = canvasTex(Math.round(w * PX), Math.round(h * PX), (g, W2, H2) => { g.fillStyle = col; g.strokeStyle = col; g.translate(W2 / 2, H2); g.scale(PX, -PX); draw(g, w / 2, h); }); const m = mesh(G.plane(w, h), basic(tx), false, false); m.position.set(0, y + h / 2, z); arena.add(m); return m; };
+  const R = (g, x, y, w, h) => g.fillRect(x, y, w, h), C = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  layer(-18, 50, 7, '#7aa8a6', (g, X, H2) => { g.beginPath(); g.moveTo(-X, 0); for (let x = -X; x <= X; x += .25) g.lineTo(x, 2.2 + Math.sin(x * .7) * .8 + Math.sin(x * 2.3) * .3); g.lineTo(X, 0); g.fill(); }, -.2);
+  layer(-11, 36, 7, '#3e6e72', (g, X) => { let x = -X, i = 0; while (x < X) { const bw = .9 + h1(i) * 1.6, bh = 1.2 + h1(i + 9) * 2.6; R(g, x, 0, bw, bh); if (h1(i + 4) > .6) R(g, x + bw * .4, bh, .06, .8); x += bw; i++; }
+    R(g, 3.2, 3.2, 1.0, .8); R(g, 3.3, 2.2, .08, 1.0); R(g, 4.0, 2.2, .08, 1.0); g.beginPath(); g.moveTo(3.1, 4.0); g.lineTo(3.7, 4.5); g.lineTo(4.3, 4.0); g.fill();
+    const cx = -2.6, cy = 3.6; R(g, -4, 0, 3, 3.3); g.beginPath(); g.ellipse(cx, cy, .28, .38, 0, 0, 7); g.fill(); C(g, cx, cy + .48, .2); g.beginPath(); g.moveTo(cx - .17, cy + .55); g.lineTo(cx - .12, cy + .8); g.lineTo(cx - .02, cy + .62); g.moveTo(cx + .17, cy + .55); g.lineTo(cx + .12, cy + .8); g.lineTo(cx + .02, cy + .62); g.fill();
+    g.lineWidth = .09; g.beginPath(); g.moveTo(cx + .2, cy - .3); g.quadraticCurveTo(cx + .7, cy - .4, cx + .6, cy + .1); g.stroke(); }, -.1);
+  layer(-5.5, 26, 5, '#1c3a40', (g, X) => { R(g, -7.5, 0, 5.2, 3.6); R(g, -2.3, 0, 3.2, 2.6); R(g, 5.5, 0, 4.5, 3.9); g.beginPath(); g.moveTo(-7.7, 3.6); g.lineTo(-4.9, 4.4); g.lineTo(-2.1, 3.6); g.fill();
+    g.save(); g.fillStyle = 'rgba(255,200,120,.55)'; [[-7, 2.2], [-5.6, 2.2], [-3.6, 2.2], [-7, .9], [6.1, 2.4], [7.9, 2.4]].forEach(([x, y]) => R(g, x, y, .8, .9)); g.fillStyle = 'rgba(255,210,130,.45)'; R(g, -5.3, 0, .9, 1.7); g.restore();
+    R(g, 3.6, 0, .12, 3.6); g.beginPath(); g.ellipse(3.66, 3.6, .3, .14, 0, 0, 7); g.fill();
+    g.lineWidth = .04; g.beginPath(); for (let x = -2.3; x <= .9; x += .1) g.lineTo(x, 2.5 - Math.sin((x + 2.3) / 3.2 * Math.PI) * .35); g.stroke(); g.save(); g.fillStyle = 'rgba(255,224,150,.95)'; for (let x = -2.2; x < .9; x += .32) C(g, x, 2.42 - Math.sin((x + 2.2) / 3.2 * Math.PI) * .35, .06); g.restore();
+    // лоурайдер
+    const cxr = 1.4; g.beginPath(); g.moveTo(cxr, .25); g.lineTo(cxr + 3.6, .25); g.lineTo(cxr + 3.6, .85); g.lineTo(cxr + 2.7, .9); g.lineTo(cxr + 2.3, 1.45); g.lineTo(cxr + 1.0, 1.45); g.lineTo(cxr + .7, .9); g.lineTo(cxr, .85); g.fill(); [cxr + .7, cxr + 2.9].forEach(x => C(g, x, .32, .32));
+    // зрители: Sam со шляпой в руке, Mia, Брэд (руки в боки)
+    const person = (x, s, f) => { g.save(); g.translate(x, 0); g.scale(s, s); C(g, 0, 1.38, .24); R(g, -.25, .6, .5, .62); R(g, -.2, 0, .16, .62); R(g, .04, 0, .16, .62); f && f(); g.restore(); };
+    person(-1.2, 1);
+    person(-.4, .95, () => { g.beginPath(); g.ellipse(.2, 1.55, .12, .24, .6, 0, 7); g.fill(); g.beginPath(); g.moveTo(-.3, .65); g.lineTo(.3, .65); g.lineTo(.42, .25); g.lineTo(-.42, .25); g.fill(); });
+    person(5.0, 1.3, () => { R(g, -.4, .7, .8, .55); g.beginPath(); g.ellipse(.06, 1.6, .26, .13, 0, 0, 7); g.fill(); g.lineWidth = .12; g.beginPath(); g.moveTo(-.25, 1.1); g.lineTo(-.55, .85); g.lineTo(-.25, .7); g.moveTo(.25, 1.1); g.lineTo(.55, .85); g.lineTo(.25, .7); g.stroke(); }); }, -.02);
+  [[-8, 2.2, .35], [-4.2, 1.2, .28]].forEach(([z, hgt, a]) => { const tx = canvasTex(16, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(220,240,235,0)'); gr.addColorStop(.6, `rgba(220,240,235,${a})`); gr.addColorStop(1, 'rgba(220,240,235,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }); const m = mesh(G.plane(60, hgt * 2), basic(tx), false, false); m.position.set(0, hgt * .6, z); arena.add(m); });
+  const ground = mesh(G.plane(80, 30), new THREE.MeshBasicMaterial({ color: '#060a0b', toneMapped: false }), false, false); ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, 0); arena.add(ground);
+  layer(3.0, 12, .9, '#050205', (g, X, H2) => { for (let i = 0; i < 46; i++) { const x = (h1(i) - .5) * 2 * X, s = .2 + h1(i + 5) * .5; g.beginPath(); g.moveTo(x - s * .3, 0); g.lineTo(x + (h1(i + 8) - .5) * .2, s * (1 + h1(i + 2))); g.lineTo(x + s * .3, 0); g.fill(); } R(g, -X, 0, 2 * X, .1); }, 0); }
+function col0(g) { return g.fillStyle; }
+// финал: НЕ бой — представление бойцов (как перед боем в UFC) на арене в духе файтингов-теней: лунная ночь, силуэты слоями в дымке, круглые портреты
+S.KQ = (t, T) => { useSet('night'); hideAll(); EXINK.color.set('#3a0710'); night.g.visible = false; arena.visible = true; scene.background = new THREE.Color('#0e2a30'); scene.fog = null;
+  const A1 = lt('an1'), A2 = lt('an2'), TPL = .8, TPR = TPL + .6, TP1 = TPR + .6, LUN = A2 + .1, FZ = LUN + .5; const tf = Math.min(t, FZ); const ax = arena.position.x;
+  const lk = ease(tf, LUN, FZ, k => k * k); const sx = lerp(-1.3, -.5, lk), ex = lerp(1.3, .55, lk);
+  const sp = tf > LUN ? { ...POSE.stand, lean: .45, aR: [1.7, -.1, 0], aL: [.4, .6, 1.8], lL: [1.0, .6], lR: [-.5, .3] } : { ...FIGHT_POSE, bob: Math.abs(Math.sin(tf * 5)) * .025 };
+  const ep = tf > LUN ? { ...POSE.stand, lean: .4, aR: [1.7, -.1, 0], aL: [.5, .6, 1.8], lL: [.9, .6], lR: [-.5, .3] } : { ...FIGHT_POSE, aL: [1.2, .3, 2.0], aR: [.9, -.3, 2.4], bob: Math.abs(Math.sin(tf * 4.3 + 1)) * .025, headZ: tf > TPR && tf < TP1 ? Math.sin(tf * 5) * .2 * (tf < TPR + 1 ? 1 : 0) : 0 };
+  applyPose(shade, sp, tf, { mood: 'angry', look: 1 }, 3); placeShade(shade, { x: ax + sx, z: 0, rise: 1, scale: 1.05, turn: Math.PI / 2, op: 1 }); shade.flat.scale.z = 1; shade.holder.position.y = 0; hat.visible = false; tie.visible = false;
+  applyPose(exSh, ep, tf, { mood: 'angry', look: -1 }, 51); placeShade(exSh, { x: ax + ex, z: 0, rise: 1, scale: 1.45, turn: -Math.PI / 2, op: 1 }); exSh.flat.scale.z = 1.4; exSh.holder.position.y = 0;
+  const [jx, jy] = hh(tf, .02, 4);
+  if (tf < TPL) cam(ax + lerp(-2.2, 0, ease(tf, 0, TPL, sm)) + jx, 1.3 + jy, lerp(8.0, 6.8, ease(tf, 0, TPL)), ax, 1.4, 0, 44);
+  else if (tf < TPR) { const k = ease(tf, TPL, TPR, sm); cam(ax - 1.3 + lerp(1.0, .7, k) + jx, lerp(.9, 1.1, k) + jy, lerp(3.8, 3.1, k), ax - 1.05, 1.1, 0, 40, .03); }
+  else if (tf < TP1) { const k = ease(tf, TPR, TP1, sm); cam(ax + 1.3 - lerp(1.1, .8, k) + jx, lerp(.8, 1.0, k) + jy, lerp(4.4, 3.6, k), ax + 1.0, 1.45, 0, 42, -.03); }
+  else if (tf < LUN) cam(ax + jx, 1.25 + jy, lerp(7.2, 6.4, ease(tf, TP1, LUN)), ax, 1.35, 0, 46);
+  else { const k = ease(tf, LUN, FZ, sm); cam(ax + lerp(0, .2, k) + jx, lerp(1.25, 1.0, k) + jy, lerp(6.4, 3.4, k), ax, lerp(1.35, 1.3, k), 0, lerp(46, 40, k), lerp(0, -.06, k)); }
+  FX = { fy: .5, fw: .42, blur: 4, bloom: .6, warm: -.08 };
+  return () => { const inK = ease(t, 0, .4, sm), BEI = '#f2e2c0';
+    ctx.save(); for (let i = 0; i < 30; i++) { const d = .4 + h1(i) * .9, x = ((h1(i + 1) * 1300 + tf * 40 * d) % 1300) - 110, y = ((h1(i + 2) * 2000 - tf * 30 * d + 4000) % 2000) - 40; ctx.globalAlpha = (.3 + .5 * Math.sin(tf * 3 + i)) * d; ctx.fillStyle = i % 3 ? '#d8ffe8' : '#ffd88a'; ctx.beginPath(); ctx.arc(x, y, 3.5 * d, 0, 7); ctx.fill(); } ctx.restore();
+    // HUD: круглые портреты с подсветкой, имена, тонкие полоски, таймер
+    ctx.save(); ctx.translate(0, lerp(-320, 0, inK));
+    const port = (x, big) => { ctx.save(); const g = ctx.createRadialGradient(x, 200, 30, x, 200, 96); g.addColorStop(0, big ? '#ffd0c0' : '#d8f0e8'); g.addColorStop(1, big ? '#8a2a2a' : '#5a8a88'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, 200, 90, 0, 7); ctx.fill();
+      ctx.save(); ctx.beginPath(); ctx.arc(x, 200, 86, 0, 7); ctx.clip(); ctx.fillStyle = big ? '#120406' : '#07090a';
+      if (big) { ctx.beginPath(); ctx.moveTo(x - 95, 300); ctx.lineTo(x - 70, 236); ctx.lineTo(x + 70, 236); ctx.lineTo(x + 95, 300); ctx.fill(); ctx.beginPath(); ctx.arc(x, 196, 44, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 10, 154, 46, 20, -.15, 0, 7); ctx.fill();
+        ctx.fillStyle = '#ff2a2a'; ctx.shadowColor = '#ff2a2a'; ctx.shadowBlur = 16; [-1, 1].forEach(sd => { ctx.beginPath(); ctx.moveTo(x + sd * 6, 192); ctx.lineTo(x + sd * 30, 182); ctx.lineTo(x + sd * 28, 196); ctx.fill(); }); }
+      else { ctx.beginPath(); ctx.ellipse(x, 300, 66, 62, 0, Math.PI, 0); ctx.fill(); ctx.beginPath(); ctx.arc(x, 198, 38, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 12; [-1, 1].forEach(sd => { ctx.beginPath(); ctx.ellipse(x + sd * 14, 196, 9, 4, 0, 0, 7); ctx.fill(); }); }
+      ctx.restore(); ctx.lineWidth = 8; ctx.strokeStyle = '#1a2a2c'; ctx.beginPath(); ctx.arc(x, 200, 90, 0, 7); ctx.stroke(); ctx.restore(); };
+    port(130, false); port(950, true);
+    const bar = (x0, dir, name) => { ctx.save(); ctx.fillStyle = '#e8642a'; ctx.fillRect(dir > 0 ? x0 : x0 - 230, 168, 230, 16); ctx.fillStyle = '#2a1a14'; for (let i = 0; i < 3; i++) ctx.fillRect(dir > 0 ? x0 + 60 + i * 58 : x0 - 110 - i * 58, 196, 46, 10); ctx.fillStyle = '#e8642a'; ctx.fillRect(dir > 0 ? x0 : x0 - 50, 196, 50, 10);
+      ctx.font = '900 34px Unb'; ctx.fillStyle = BEI; ctx.strokeStyle = '#1a1208'; ctx.lineWidth = 6; ctx.textAlign = dir > 0 ? 'left' : 'right'; ctx.strokeText(name, x0, 150); ctx.fillText(name, x0, 152); ctx.restore(); };
+    bar(240, 1, 'SHADOW'); bar(840, -1, 'BRAD');
+    ctx.font = '900 92px Unb'; ctx.textAlign = 'center'; ctx.fillStyle = BEI; ctx.strokeStyle = '#1a1208'; ctx.lineWidth = 8; ctx.strokeText('99', 540, 210); ctx.fillText('99', 540, 210);
+    ctx.fillStyle = 'rgba(120,150,150,.75)'; ctx.beginPath(); ctx.arc(540, 285, 36, 0, 7); ctx.fill(); ctx.fillStyle = '#2a3a3a'; ctx.fillRect(526, 268, 9, 34); ctx.fillRect(545, 268, 9, 34); ctx.restore();
+    // «таблица бойцов»: строки появляются по одной
+    const fit = (txt, font, size, maxW) => { ctx.font = `${font} ${size}px Unb`; const w = ctx.measureText(txt).width; if (w > maxW) ctx.font = `${font} ${Math.floor(size * maxW / w)}px Unb`; };
+    const rec = (x, align, t0, big, small, col) => { if (t < t0 || t > FZ) return; const k = ease(t, t0, t0 + .25, back); ctx.save(); ctx.globalAlpha = clamp(k); ctx.textAlign = align; ctx.lineWidth = 10; ctx.strokeStyle = '#07090a';
+      fit('RECORD', '800', 30, 380); ctx.fillStyle = '#9fc0bd'; ctx.strokeText('RECORD', x, 1660); ctx.fillText('RECORD', x, 1660); fit(big, '900', 84, 380); ctx.fillStyle = col; ctx.strokeText(big, x, 1750); ctx.fillText(big, x, 1750);
+      if (small) { fit(small, '700', 30, 380); ctx.fillStyle = '#fff'; ctx.strokeText(small, x, 1800); ctx.fillText(small, x, 1800); } ctx.restore(); };
+    rec(70, 'left', TPL, '0 – 1', 'lost to Pixel (cat)', '#7af0e0'); rec(1010, 'right', TPR, '27 – 0', '', '#ff5a4a');
+    // ROUND 1 / FIGHT!
+    if (t > A1 - .1 && t < A2) { const k = ease(t, A1 - .1, A1 + .1, back); ctx.save(); ctx.translate(540, 900); ctx.scale(k, k); ctx.textAlign = 'center'; ctx.font = '900 140px Unb'; ctx.lineWidth = 16; ctx.strokeStyle = '#1a1208'; ctx.strokeText('ROUND 1', 0, 0); ctx.fillStyle = BEI; ctx.fillText('ROUND 1', 0, 0); ctx.restore(); }
+    if (t > A2 - .05 && t < FZ + .1) { const k = ease(t, A2 - .05, A2 + .12, back); ctx.save(); ctx.translate(540, 900); ctx.scale(k * 1.15, k * 1.15); ctx.rotate(-.05); ctx.textAlign = 'center'; ctx.font = '900 180px Unb'; ctx.lineWidth = 22; ctx.strokeStyle = '#1a1208'; ctx.strokeText('FIGHT!', 0, 0); ctx.fillStyle = '#e8642a'; ctx.fillText('FIGHT!', 0, 0); ctx.restore(); }
+    // рывок → стоп-кадр за миг до удара
+    if (t > LUN && t < FZ) { const k = ease(t, LUN, FZ); ctx.save(); ctx.globalAlpha = .3 + .4 * k; ctx.strokeStyle = '#fff'; for (let i = 0; i < 36; i++) { const a = h1(i) * 6.28, r0 = 300 + h1(i + 9) * 200 * (1 - k); ctx.lineWidth = 2 + h1(i + 3) * 5; ctx.beginPath(); ctx.moveTo(540 + Math.cos(a) * r0, 980 + Math.sin(a) * r0); ctx.lineTo(540 + Math.cos(a) * 1400, 980 + Math.sin(a) * 1400); ctx.stroke(); } ctx.restore(); }
+    if (t > FZ) { const k = t - FZ;
+      if (k > .1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.filter = 'grayscale(.6) contrast(1.3) brightness(.9)'; ctx.globalAlpha = ease(t, FZ + .1, FZ + .35); ctx.drawImage(OUTC, 0, 0); ctx.restore(); }
+      if (k < .14) { ctx.fillStyle = `rgba(255,255,255,${1 - k / .14})`; ctx.fillRect(0, 0, 1080, 1920); }
+      // постер фильма: чернильные мазки, кистевой титул, слоган, «титры»; призыв — комментарии заряжают силу тени
+      ctx.save(); ctx.globalAlpha = ease(t, FZ + .15, FZ + .4) * .55; ctx.fillStyle = '#05080a'; ctx.fillRect(0, 0, 1080, 1920); ctx.restore();
+      const sw = ease(t, FZ + .2, FZ + .5, sm); ctx.save(); ctx.fillStyle = '#9a1a14'; ctx.globalAlpha = .9; ctx.beginPath(); ctx.moveTo(90, 1110); for (let i = 0; i <= 20; i++) { const x = 90 + i * 45 * sw; ctx.lineTo(x, 1102 - Math.sin(i * 1.7) * 10 - i * .8); } for (let i = 20; i >= 0; i--) { const x = 90 + i * 45 * sw; ctx.lineTo(x, 1140 + Math.cos(i * 2.1) * 8 + i * .6); } ctx.fill(); ctx.restore();
+      const tk = ease(t, FZ + .25, FZ + .55, back); ctx.save(); ctx.translate(540, 960); ctx.scale(tk, tk); ctx.rotate(-.04); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+      ctx.font = '170px Brush'; ctx.lineWidth = 28; ctx.strokeStyle = '#05080a'; ctx.strokeText('SHADOW', 0, -30); ctx.strokeText('FIGHT', 20, 130); ctx.fillStyle = '#f2e2c0'; ctx.fillText('SHADOW', 0, -30); ctx.fillText('FIGHT', 20, 130); ctx.restore();
+      if (t > FZ + 1.0) { const kk = ease(t, FZ + 1.0, FZ + 1.3, back); ctx.save(); ctx.translate(540, 1530); ctx.scale(kk, kk); pill(0, 0, 'YOUR COMMENTS = HIS SHADOW POWER', { size: 34, padX: 36, padY: 22, fg: '#e8c8ff', maxW: 980 }); ctx.restore();
+        const pw = .03 + .09 * ease(t, FZ + 1.4, FZ + 3.0); ctx.save(); ctx.fillStyle = 'rgba(7,6,12,.85)'; rr(140, 1610, 800, 44, 22); ctx.fill(); const pg = ctx.createLinearGradient(140, 0, 940, 0); pg.addColorStop(0, '#8a4aff'); pg.addColorStop(1, '#e070ff'); ctx.fillStyle = pg; rr(146, 1616, Math.max(30, 788 * pw), 32, 16); ctx.fill();
+        ctx.font = '800 24px Unb'; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(`SHADOW POWER  ${Math.round(pw * 100)}%`, 160, 1700); ctx.textAlign = 'right'; ctx.fillStyle = '#ff5a4a'; ctx.fillText('BRAD 100%', 940, 1700); ctx.restore();
+        narr(t, FZ + 1.6, 99, 'Charge him up in the comments', { y: 1790, size: 46, n: 30, accent: ['charge'] }); } }
+    drawLines(T, { an1: { hide: true }, an2: { hide: true } }); };
+};
+
+// ===== дерзкий монтаж начала (как в концовке): стоп-кадры с титрами, шкала «достоинства», повтор-разбор, красные флаги, счёт =====
+const slashCard = (t, t0, title, sub, { y = 1290, col = '#ff4a1c', size = 170 } = {}) => { const inn = ease(t, t0, t0 + .18, back);
+  ctx.save(); ctx.translate(lerp(-1200, 0, inn), 0); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, y - 100); ctx.lineTo(1080, y - 230); ctx.lineTo(1080, y + 40); ctx.lineTo(0, y + 170); ctx.fill();
+  ctx.fillStyle = '#07060c'; ctx.beginPath(); ctx.moveTo(0, y + 170); ctx.lineTo(1080, y + 40); ctx.lineTo(1080, y + 62); ctx.lineTo(0, y + 192); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(lerp(1400, 560, ease(t, t0 + .06, t0 + .28, back)), y); ctx.rotate(-.12); ctx.textAlign = 'center'; ctx.font = `900 ${size}px Unb`; ctx.lineWidth = 20; ctx.strokeStyle = '#07060c'; ctx.strokeText(title, 0, 0); ctx.fillStyle = '#fff'; ctx.fillText(title, 0, 0);
+  ctx.globalAlpha = ease(t, t0 + .3, t0 + .45); ctx.font = '800 40px Unb'; ctx.fillStyle = '#07060c'; ctx.fillText(sub, 0, 102); ctx.restore(); };
+const freezeFX = (t, t0) => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.filter = 'grayscale(.7) contrast(1.3) brightness(.92)'; ctx.drawImage(OUTC, 0, 0); ctx.restore(); const k = t - t0; if (k < .1) { ctx.fillStyle = `rgba(255,255,255,${1 - k / .1})`; ctx.fillRect(0, 0, 1080, 1920); } };
+const tag = (t, t0, x, y, tx, ty, text, col = '#ffd36a') => { const k = ease(t, t0, t0 + .2, back); if (k <= 0) return; ctx.save(); ctx.globalAlpha = clamp(k); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(lerp(tx, x, k), lerp(ty, y, k)); ctx.stroke();
+  ctx.translate(tx, ty); ctx.scale(k, k); ctx.rotate(-.06); ctx.font = '900 46px Unb'; ctx.textAlign = 'center'; const w = ctx.measureText(text).width + 40; ctx.fillStyle = '#07060c'; ctx.fillRect(-w / 2, -40, w, 62); ctx.fillStyle = col; ctx.fillText(text, 0, 6); ctx.restore(); };
+const hudBar = (t, x, y, label, k, ghost) => { const w = 560; ctx.save(); ctx.fillStyle = 'rgba(7,6,12,.85)'; ctx.fillRect(x - 8, y - 8, w + 16, 58); ctx.fillStyle = '#fff'; ctx.fillRect(x, y, w * ghost, 42); ctx.fillStyle = k < .3 && Math.sin(t * 20) > 0 ? '#ff2a3a' : '#ffd36a'; ctx.fillRect(x, y, w * k, 42);
+  ctx.font = '800 30px Unb'; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(label, x, y - 18); ctx.textAlign = 'right'; ctx.fillText(Math.round(k * 100) + '%', x + w, y - 18); ctx.restore(); };
+{ // FB: шкала «достоинства» тени сливается в ноль → K.O.
+  const _FB = S.FB; S.FB = (t, T) => { const f = _FB(t, T); const RUN = lt('fb2') - .2; return () => { f && f(); if (t < RUN - .3) return; const k = 1 - ease(t, RUN, RUN + .9), gh = 1 - ease(t, RUN + .35, RUN + 1.3);
+    if (t > RUN + 1.0) stamp(t, RUN + 1.0, 'K.O.', { y: 760, size: 170, color: '#ff2a3a', rot: -.1 }); }; }; }
+{ // S2: повтор-разбор «TACTICAL retreat» — замедленный флэшбек с маркером, как в спорте
+  const _S2 = S.S2; S.S2 = (t, T) => { const W0 = lt('b19') + .3, W1 = W0 + 1.6; if (t < W0 || t > W1) return _S2(t, T);
+    const keep = SHOT0; SHOT0 = starts.FB; const RUNf = lt('fb2') - .2; const tr = RUNf - .4 + (t - W0) * .5; S.FB(tr, SHOT0 + tr); SHOT0 = keep; const hp = wpos(shade.head);
+    return () => { ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgba(128,128,128,.8)'; ctx.fillRect(0, 0, 1080, 1920); ctx.restore(); ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(200,150,90,.6)'; ctx.fillRect(0, 0, 1080, 1920); ctx.restore();
+      if (t - W0 < .08) { ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(0, 0, 1080, 1920); }
+      ctx.save(); ctx.fillStyle = '#ff2a3a'; if (Math.sin(t * 8) > -.3) { ctx.beginPath(); ctx.arc(110, 250, 20, 0, 7); ctx.fill(); } ctx.font = '900 54px Unb'; ctx.fillStyle = '#fff'; ctx.fillText('REPLAY  ×0.5', 150, 270); ctx.restore();
+      const [x, y] = toScreen(hp.x, hp.y - .25, hp.z); const k = ease(t, W0 + .2, W0 + .6); ctx.save(); ctx.strokeStyle = '#ffe14a'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.ellipse(x, y, 150, 220, -.2, -1.6, -1.6 + k * 6.6); ctx.stroke();
+      if (t > W0 + .6) { ctx.font = '700 78px Cav'; ctx.fillStyle = '#ffe14a'; ctx.textAlign = 'center'; ctx.save(); ctx.translate(x + 40, y - 300); ctx.rotate(-.1); ctx.fillText('“tactical”', 0, 0); ctx.restore(); } ctx.restore();
+      drawLines(T, { b19: { y: 1500 } }); }; }; }
+{ // CAT: счёт как в файтинге
+  const _CAT = S.CAT; S.CAT = (t, T) => { const f = _CAT(t, T); return () => { f && f(); if (t < 1.75) return; const k = ease(t, 1.8, 2.0, back);
+    ctx.save(); ctx.translate(810, 175); ctx.scale(k, k); pill(0, 0, 'PIXEL 1 : 0 SHADOW', { size: 34, padX: 40, padY: 26, maxW: 460 }); ctx.restore();
+    }; }; }
+
+{ // монтаж «восьмёркой» с плавным переводом камеры: к говорящему (или к теням) и обратно — проезд 0,45 с, внутри — лёгкий наезд
+  const ANG = { S6: { f1: 'sam', f2: 'mia' }, S9: { i1: 'wall', i2: 'sam', i3: 'mia' }, S10: { j3: 'mia', j4: 'sam' }, S2B: { b13: 'push', b18: 'sam', b15: 'shade' } };
+  const target = (cur, t, a) => { const push = ease(t, a, a + 2.5, sm) * .25;
+    if (cur === 'sam' || cur === 'mia') { const c = cur === 'sam' ? hero : mia, sd = cur === 'sam' ? 1 : -1; const p = wpos(c.head); return [p.x + sd * .75, p.y + .05, p.z + 2.3 - push, p.x + sd * .12, p.y - .22, p.z, 34, 0]; }
+    if (cur === 'wall') { const p = wpos(shade.head), q = wpos(miaSh.head); const mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2; return [mx, my - .25, p.z + 3.4 - push, mx, my - .45, p.z, 40, 0]; }
+    const p = wpos(shade.head); return [p.x - .45, p.y - .3, p.z + 3.4 - push, p.x - .3, p.y - .55, p.z, 40, 0]; };
+  for (const id in ANG) { const _f = S[id]; S[id] = (t, T) => { const f = _f(t, T); let C = CAM.slice(), any = false;
+    for (const lid in ANG[id]) { const a = lt(lid), b = lt(lid) + DURS[lid] + .35; const w = ease(t, a - .4, a + .05, sm) * (1 - ease(t, b, b + .45, sm)); if (w <= 0) continue; any = true;
+      const G2 = ANG[id][lid] === 'push' ? (() => { const q = CAM.slice(), k = ease(t, a, a + DURS[lid] + .5, sm); q[0] = lerp(q[0], q[3], .35 * k); q[1] = lerp(q[1], q[4], .35 * k); q[2] = lerp(q[2], q[5], .38 * k); return q; })() : target(ANG[id][lid], t, a); C = C.map((v, i) => lerp(v, G2[i], w)); }
+    if (any) { const [jx, jy] = hh(t, .006, 7); cam(C[0] + jx, C[1] + jy, C[2], C[3], C[4], C[5], C[6], C[7]); FX.fy = .43; }
+    return f; }; } }
+{ const _f = S.S10B; S.S10B = (t, T) => { const f = _f(t, T); const mt = t < 3.6 ? Math.floor(t / .6) : -1;
+  const sip = (who, A, cup, sd) => { A.sh.rotation.set(-1.2, 0, sd * .4); A.el.rotation.set(-2.35, 0, 0); who.root.updateMatrixWorld(true); const p = cafe.g.worldToLocal(wpos(A.hand).clone()); cup.position.set(p.x, p.y - .06, p.z + .02); cup.rotation.set(0, 0, sd * .9); };
+  if (mt === 1) sip(mia, mia.aL, cafe.cupS, 1); if (mt === 4) sip(hero, hero.aR, cafe.cupM, -1); return f; }; }
 // ---- монтаж ----
 const PUNCH = ['b19', 'b18', 'ct2', 's6', 's10', 'p2', 'e5', 'g3', 'k7', 'l2', 'h1'];
 const WHIPS = ['S1', 'S5', 'S10B', 'S11', 'S2'].filter(id => id in starts).map(id => starts[id]);
@@ -862,7 +1104,7 @@ window.SCENE = { duration: TOTAL, fps: 30, width: W, height: H };
 window.SHOT_STARTS = SHOTS.map(([id]) => [id, starts[id]]);
 let fontsOk = false;
 window.renderFrame = async T => {
-  if (!fontsOk) { await Promise.all(['800 40px Unb', '900 40px Unb', '600 40px Unb', '700 40px Cav'].map(f => document.fonts.load(f))); fontsOk = true; TEX_REDRAW.forEach(f => f()); }
+  if (!fontsOk) { await Promise.all(['800 40px Unb', '900 40px Unb', '600 40px Unb', '700 40px Cav', '40px Brush'].map(f => document.fonts.load(f))); fontsOk = true; TEX_REDRAW.forEach(f => f()); }
   let i = SHOTS.length - 1; for (let j = 0; j < SHOTS.length; j++) if (T < starts[SHOTS[j][0]] + SHOTS[j][1]) { i = j; break; }
   const id = SHOTS[i][0]; SHOT0 = starts[id]; const t = T - SHOT0; FX = {};
   scene.fog = null; const over = S[id](t, T);
