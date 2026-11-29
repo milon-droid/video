@@ -20,3 +20,6 @@
 
 ## Статус
 - 2026-11-29: сценарий показан пользователю, параллельно — движок v2.
+- 2026-11-29: движок v2 собран. Звук: фон пастбища с колокольчиками (CC0), мычание ≈ −20 LUFS (тише общего), музыка — укулеле CC0 (0–20, 28–36) + напряжённый контрабас CC0 (20–28), всё в `assets/music/CREDITS.md`, `assets/sfx/CREDITS.md`; Oculus не используется → строка в подписи не нужна.
+- Сборка звука: `python3 tools/sfx.py projects/korovy/cues2.json -o render/sfx2.wav --duration 36` + музыка ffmpeg (см. историю чата/коммит) → `render/mix2.wav`.
+- Рендер: `cd three && npx esbuild src/main.js --bundle --format=iife --loader:.fbx=binary --outfile=bundle.js && RS=1.5 node render.cjs ../render/video2.mp4`.
