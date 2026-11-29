@@ -33118,110 +33118,139 @@ void main() {
   // src/sloth.js
   var V2 = (x, y, z) => new three_module_exports.Vector3(x, y, z);
   var furTex = canvasTex(512, 512, (x, w, h) => {
-    x.fillStyle = "#8a7860";
+    x.fillStyle = "#7d6f5e";
     x.fillRect(0, 0, w, h);
     const r = rng(3);
-    for (let i = 0; i < 5e3; i++) {
+    for (let i = 0; i < 6e3; i++) {
       const v = r();
-      const c = v < 0.5 ? [150, 130, 100] : v < 0.8 ? [95, 82, 62] : [120, 128, 88];
-      x.strokeStyle = `rgba(${c},${0.25 + r() * 0.35})`;
-      x.lineWidth = 1 + r() * 2.5;
-      const px2 = r() * w, py2 = r() * h, a = Math.PI / 2 + (r() - 0.5) * 0.6, L = 6 + r() * 16;
+      const c = v < 0.45 ? [168, 152, 128] : v < 0.8 ? [92, 80, 66] : [118, 122, 92];
+      x.strokeStyle = `rgba(${c},${0.25 + r() * 0.4})`;
+      x.lineWidth = 1 + r() * 2;
+      const px2 = r() * w, py2 = r() * h, a = Math.PI / 2 + (r() - 0.5) * 0.5, L = 8 + r() * 20;
       x.beginPath();
       x.moveTo(px2, py2);
       x.lineTo(px2 + Math.cos(a) * L, py2 + Math.sin(a) * L);
       x.stroke();
     }
-    for (let i = 0; i < 18; i++) {
-      x.fillStyle = "rgba(110,130,70,.18)";
+    for (let i = 0; i < 14; i++) {
+      x.fillStyle = "rgba(105,125,70,.16)";
       x.beginPath();
-      x.ellipse(r() * w, r() * h, 30 + r() * 60, 20 + r() * 40, r() * 3, 0, 6.28);
+      x.ellipse(r() * w, r() * h, 40 + r() * 60, 30 + r() * 40, r() * 3, 0, 6.28);
       x.fill();
     }
   });
   furTex.wrapS = furTex.wrapT = three_module_exports.RepeatWrapping;
-  var fur = new three_module_exports.MeshStandardMaterial({ map: furTex, bumpMap: furTex, bumpScale: 3, roughness: 1, color: "#d8ccb6" });
-  var face = new three_module_exports.MeshStandardMaterial({ map: furTex, roughness: 1, color: "#fff3dc" });
-  var dark = mat("#2b1d14", { r: 0.9 });
-  var claw = mat("#d9cdb4", { r: 0.5 });
-  var eyeM = mat("#0a0706", { r: 0.15 });
+  var fur = new three_module_exports.MeshStandardMaterial({ map: furTex, roughness: 1, color: "#9c9c96" });
+  var face = mat("#a99f8f", { r: 0.95 });
+  var muzzle = mat("#4a423b", { r: 0.8 });
+  var dark = mat("#2a1e16", { r: 0.9 });
+  var claw = mat("#ddd2bb", { r: 0.45 });
+  var eyeM = mat("#120c09", { r: 0.1 });
   var white = mat("#f6f2ea", { r: 0.3 });
-  function furry(geo, amp = 0.07, f = 3) {
-    const p = geo.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const v = V2(p.getX(i), p.getY(i), p.getZ(i));
-      const n = v.clone().normalize();
-      const k = 1 + amp * (fbm2(n.x * f + n.z * 2 + 5, n.y * f * 1.4 + n.z) - 0.5) * 2;
-      p.setXYZ(i, v.x * k, v.y * k, v.z * k);
-    }
-    geo.computeVertexNormals();
-    return geo;
-  }
   var sph = (r, ws = 32, hs = 24) => new three_module_exports.SphereGeometry(r, ws, hs);
+  var NSH = 14;
+  function furSet(len, den, grav = 0.9, tint) {
+    return Array.from({ length: NSH }, (_, i) => {
+      const h = (i + 1) / NSH;
+      const m = fur.clone();
+      if (tint) m.color.set(tint);
+      m.onBeforeCompile = (s) => {
+        s.uniforms.uH = { value: h };
+        s.uniforms.uLen = { value: len };
+        s.uniforms.uDen = { value: den };
+        s.uniforms.uG = { value: grav };
+        s.vertexShader = "uniform float uH,uLen,uG; varying vec2 vF;\n" + s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+      vF=uv; mvPosition.xyz += normalize(transformedNormal)*uLen*uH + (viewMatrix*vec4(0.,-1.,0.,0.)).xyz*uLen*uG*uH*uH;
+      gl_Position = projectionMatrix * mvPosition;`);
+        s.fragmentShader = "uniform float uH; uniform vec2 uDen; varying vec2 vF;\nfloat fh(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }\n" + s.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+      { vec2 g=vF*uDen; vec2 id=floor(g); vec2 f=fract(g)-.5; float r1=fh(id), r2=fh(id+7.3); f-=vec2(r1-.5,r2-.5)*.3;
+        float len=.45+.55*r2; if(uH>len) discard; if(length(f)>.55*(1.-uH/len)+.05) discard;
+        diffuseColor.rgb *= mix(.45,1.15,uH/len)*(.85+.3*r1); }`);
+      };
+      m.customProgramCacheKey = () => "fur";
+      return m;
+    });
+  }
+  var FUR_BODY = furSet(0.09, new three_module_exports.Vector2(90, 60), 1.4);
+  var FUR_LIMB = furSet(0.06, new three_module_exports.Vector2(40, 34), 1.3);
+  var FUR_HEAD = furSet(0.055, new three_module_exports.Vector2(70, 46), 0.5, "#5e5245");
+  function addFur(m, set) {
+    set.forEach((sm) => {
+      const s = new three_module_exports.Mesh(m.geometry, sm);
+      s.castShadow = false;
+      s.receiveShadow = true;
+      m.add(s);
+    });
+    return m;
+  }
   var sloth = new three_module_exports.Group();
   scene.add(sloth);
-  var torso = mesh(furry(sph(1, 48, 36), 0.09, 3.5), fur);
-  torso.scale.set(0.25, 0.46, 0.22);
+  var torso = addFur(mesh(sph(1, 40, 30), fur), FUR_BODY);
+  torso.scale.set(0.21, 0.44, 0.19);
   sloth.add(torso);
   var head = new three_module_exports.Group();
-  head.position.set(0, 0.47, 0.04);
+  head.position.set(0, 0.43, 0.05);
   sloth.add(head);
-  head.add(mesh(furry(sph(0.165, 40, 30), 0.1, 4), fur));
-  var mask = mesh(sph(0.135, 32, 24), face);
-  mask.scale.set(1, 0.86, 0.62);
-  mask.position.set(0, -0.012, 0.085);
+  head.add(addFur(mesh(sph(0.125, 36, 28), new three_module_exports.MeshStandardMaterial({ map: furTex, roughness: 1, color: "#5e5245" })), FUR_HEAD));
+  var mask = mesh(sph(0.118, 32, 24), face);
+  mask.scale.set(0.98, 0.9, 0.62);
+  mask.position.set(0, 0, 0.1);
   head.add(mask);
   for (const s of [-1, 1]) {
     const b = mesh(sph(1, 20, 14), dark);
-    b.scale.set(0.05, 0.022, 0.026);
-    b.position.set(s * 0.056, 0.022, 0.158);
-    b.rotation.z = s * -0.32;
+    b.scale.set(0.068, 0.032, 0.03);
+    b.position.set(s * 0.058, 0.018, 0.158);
+    b.rotation.set(0, s * 0.5, s * -0.15);
     head.add(b);
   }
+  var snout = mesh(sph(0.062, 24, 18), muzzle);
+  snout.scale.set(1.05, 0.82, 0.7);
+  snout.position.set(0, -0.035, 0.17);
+  head.add(snout);
   var eyes2 = [];
   var scl = [];
   var lids = [];
   for (const s of [-1, 1]) {
-    const w = mesh(sph(0.026, 16, 12), white);
-    w.position.set(s * 0.052, 0.024, 0.168);
+    const w = mesh(sph(0.024, 16, 12), white);
+    w.position.set(s * 0.05, 0.02, 0.17);
     w.scale.setScalar(1e-3);
     head.add(w);
     scl.push(w);
-    const e = mesh(sph(0.017, 16, 12), eyeM);
-    e.position.set(s * 0.052, 0.024, 0.178);
+    const e = mesh(sph(0.019, 16, 12), eyeM);
+    e.position.set(s * 0.05, 0.02, 0.178);
     head.add(e);
     eyes2.push(e);
     const hl = new three_module_exports.Mesh(sph(5e-3, 8, 6), new three_module_exports.MeshBasicMaterial({ color: "#ffffff" }));
-    hl.position.set(6e-3, 7e-3, 0.014);
+    hl.position.set(6e-3, 7e-3, 0.015);
     e.add(hl);
-    const l = mesh(sph(0.022, 16, 12), mat("#c9b28e", { r: 1 }));
-    l.position.set(s * 0.052, 0.03, 0.172);
+    const l = mesh(sph(0.022, 16, 12), mat("#3b2c22", { r: 1 }));
+    l.position.set(s * 0.05, 0.026, 0.172);
     l.scale.set(1, 0.1, 1);
     head.add(l);
     lids.push(l);
   }
-  var nose = mesh(sph(0.03, 16, 12), dark);
-  nose.scale.set(1.35, 0.9, 0.8);
-  nose.position.set(0, -0.032, 0.208);
+  var nose = mesh(sph(0.028, 16, 12), dark);
+  nose.scale.set(1.4, 0.85, 0.8);
+  nose.position.set(0, -0.022, 0.213);
   head.add(nose);
-  var mouth = mesh(new three_module_exports.TorusGeometry(0.04, 6e-3, 6, 20, Math.PI * 0.8), dark);
-  mouth.position.set(0, -0.058, 0.19);
-  mouth.rotation.z = Math.PI + Math.PI * 0.1;
+  var mouth = mesh(new three_module_exports.TorusGeometry(0.036, 5e-3, 6, 20, Math.PI * 0.7), dark);
+  mouth.position.set(0, -0.052, 0.206);
+  mouth.rotation.z = Math.PI + Math.PI * 0.15;
   head.add(mouth);
-  var LIMBS = [[V2(-0.19, 0.27, -0.03), 0.4, 0.38, 0.055, true], [V2(0.19, 0.27, -0.03), 0.4, 0.38, 0.055, true], [V2(-0.16, -0.3, -0.03), 0.24, 0.23, 0.07, false], [V2(0.16, -0.3, -0.03), 0.24, 0.23, 0.07, false]];
+  var LIMBS = [[V2(-0.15, 0.25, -0.02), 0.44, 0.42, 0.036, true], [V2(0.15, 0.25, -0.02), 0.44, 0.42, 0.036, true], [V2(-0.13, -0.3, -0.02), 0.25, 0.24, 0.045, false], [V2(0.13, -0.3, -0.02), 0.25, 0.24, 0.045, false]];
   var capsule = (r, L) => {
-    const g = furry(new three_module_exports.CapsuleGeometry(r, L, 6, 16), 0.12, 5);
+    const g = new three_module_exports.CapsuleGeometry(r, L, 6, 16);
     g.translate(0, L / 2, 0);
     return g;
   };
   var limbs = LIMBS.map(([sh, a, b, r, front]) => {
-    const u = mesh(capsule(r, a), fur), l = mesh(capsule(r * 0.85, b), fur);
+    const u = addFur(mesh(capsule(r, a), fur), FUR_LIMB), l = addFur(mesh(capsule(r * 0.85, b), fur), FUR_LIMB);
     scene.add(u, l);
     const hand = new three_module_exports.Group();
     scene.add(hand);
     for (let i = 0; i < (front ? 3 : 3); i++) {
-      const c = mesh(new three_module_exports.TorusGeometry(0.075, 0.011, 6, 14, 1.9), claw);
-      c.position.set((i - 1) * 0.028, 0, 0);
+      const c = mesh(new three_module_exports.TorusGeometry(front ? 0.08 : 0.06, 9e-3, 6, 14, 1.9), claw);
+      c.position.set((i - 1) * 0.022, 0, 0);
       c.rotation.y = Math.PI / 2;
       c.rotation.z = -0.4;
       hand.add(c);

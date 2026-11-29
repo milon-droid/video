@@ -22,3 +22,8 @@ sloth.js (ленивец + походка по стволу), story.js (5 пла
 Слова: this sloth / risks / its life / once / a week… / just / to poop. / most / dangerous / hour. / then / back up. / glean.
 Звук: `cues.json` → `render/sfx.wav`; музыка comedy.mp3 0–10 с ×0.5 → `render/mix.wav`; `tools/master.py` → `render/proba3-final.mp4`. Кредиты — `assets/CREDITS.md`.
 Рендер: `cd three && npx esbuild src/main.js --bundle --format=iife --outfile=bundle.js && RS=1.5 node render.cjs render/proba3.mp4`.
+
+## v2 ленивца (отзыв: «сам ленивец не похож») — сверка с фото трёхпалого ленивца
+Черты по фото → что сделано: лохматая серо-бурая шерсть свисает вниз → shell fur 14 слоёв с гравитацией; шеи нет → голова утоплена, тёмный «капюшон»;
+светлая морда + тёмные полосы от глаз назад → маска и полосы; тёмная мордочка, крупный нос, «улыбка» → выпуклая мордочка; передние лапы почти вдвое длиннее задних, длинные светлые когти.
+Рендер v2: `render/proba3b.mp4` → `render/proba3b-final.mp4`.
