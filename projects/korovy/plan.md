@@ -9,3 +9,8 @@
 | 3 | 4,0–6,2 | ЛЭП, гудение, искры; коровы начинают крутиться | But park them under power lines… |
 | 4 | 6,2–8,0 | крупно фермер: стрелка компаса бешено крутится, за ним коровы во все стороны, одна вертится «каруселью» | …and the compass breaks. |
 | 5 | 8,0–9,3 | заставка: вид сверху, газонокосилка выкашивает в траве «glean.», коровы выстраиваются по стрелке N | — |
+
+## Статус
+- 2026-11-28: пользователь — «давай без озвучки пока»: голос убран, вместо него слова по одному по центру. Проба собрана 1080×1920, 9,3 с.
+- Звук: CC0 (Freesound — `assets/sfx/CREDITS.md`, sfx-kit, синтез) + ambience Oculus (CC BY 4.0 → в подписи «Sounds: Oculus Audio Pack by Meta (CC BY 4.0)»).
+- Рендер: `cd three && npx esbuild src/main.js --bundle --format=iife --outfile=bundle.js && RS=1.5 node render.cjs ../render/video.mp4`, потом `tools/master.py … --audio render/mix.wav`.

@@ -13,7 +13,7 @@ const WORD_END = [2.0, 4.0, 6.2, 8.0, 9.3];
 // ---------- стада
 const r = rng(11);
 const herd1 = [], herd2 = [];
-for (let i = 0; i < 14; i++) { const c = makeCow(i + 1); c.position.set(-9 + (i % 5) * 4.3 + (r() - .5) * 1.6, 0, -11 + Math.floor(i / 5) * 4.6 + (r() - .5) * 1.5); c.rotation.y = (r() - .5) * .1; scene.add(c); herd1.push(c); }
+for (let i = 0; i < 14; i++) { const c = makeCow(i + 1); c.position.set(-10 + (i % 5) * 4.3 + (r() - .5) * 1.6, 0, -13.5 + Math.floor(i / 5) * 4.6 + (r() - .5) * 1.5); c.rotation.y = (r() - .5) * .1; scene.add(c); herd1.push(c); }
 for (let i = 0; i < 12; i++) { const c = makeCow(i + 40); c.position.set(-10 + (i % 4) * 5.6 + (r() - .5) * 1.8, 0, HERD2_Z - 7 + Math.floor(i / 4) * 4.4 + (r() - .5) * 1.2);
   c.rotation.y = (r() - .5) * .1; c.userData.ry0 = c.rotation.y; c.userData.ry1 = (r() - .5) * 6.5; c.userData.td = 4.55 + r() * .9; scene.add(c); herd2.push(c); }
 const SPIN = herd2[5]; // корова-«карусель» в плане 4
@@ -74,7 +74,7 @@ export function renderFrame(t) {
     look(L3(V(4.2, .8, 8.8), V(1.3, 1.1, 4.2), k), L3(V(-.8, 1.0, -3), V(-1.6, 1.3, -5), k), 42);
     shadowAround(V(0, 0, -2), 16);
     herd1.forEach((c, i) => { const up = ss(.45 + hash(i) * .2, .75 + hash(i) * .2, lt); poseCow(c, t, { graze: 1 - up, chew: 1 }); });
-    placeFarmer(2.9, .7, camera); drawFarmer({ t, mood: 'smug', needle: Math.sin(t * 3) * .06 * (1 - ss(.6, 1.2, lt)), spin: 0, blink: lt > 1.5 && lt < 1.6 });
+    placeFarmer(.5, -1.3, camera); drawFarmer({ t, mood: 'smug', needle: Math.sin(t * 3) * .06 * (1 - ss(.6, 1.2, lt)), spin: 0, blink: lt > 1.5 && lt < 1.6 });
   } else if (shot === 1) { // взлёт на орбиту: вид со спутника
     const k = eio(clamp(lt / 1.55)); const c = V(-.5, 0, -6.5);
     const el = lerp(.5, Math.PI / 2 - .001, k), d = lerp(12, 62, k * k);
@@ -84,7 +84,7 @@ export function renderFrame(t) {
     grade.uniforms.uSatView.value = ss(.6, 1.1, lt); hudA = ss(.75, 1.05, lt);
   } else if (shot === 2) { // ЛЭП: гул, искры, коровы теряют направление
     const k = eio(lt / 2.2); const sh = noise1(t * 30) * .012 * ss(.3, 1, lt);
-    const Z = HERD2_Z; look(L3(V(7.5, 1.25, Z + 11.5), V(6.2, 1.4, Z + 9.6), k).add(V(sh, sh, 0)), V(-10, 6.8 + sh * 10, Z - 3), 50);
+    const Z = HERD2_Z; look(L3(V(6.2, 1.15, Z + 9.2), V(5.1, 1.3, Z + 7.6), k).add(V(sh, sh, 0)), V(-15, 6.2 + sh * 10, Z - 1.5), 54);
     shadowAround(V(0, 0, HERD2_Z), 20);
     herd2.forEach((c, i) => { const u = c.userData; const p = ss(u.td, u.td + .9, t);
       c.rotation.y = lerp(u.ry0, u.ry1, eio(p)); poseCow(c, t, { walk: p > 0 && p < 1 ? 1 : 0, panic: ss(u.td - .2, u.td, t), look: Math.sin(t * 6 + i) * .4 * ss(u.td, u.td + .3, t), chew: 1 - p }); });
@@ -94,7 +94,7 @@ export function renderFrame(t) {
   } else if (shot === 3) { // крупно фермер: стрелка компаса крутится, корова-«карусель»
     const k = eio(lt / 1.8);
     const fp = V(2.6, 0, HERD2_Z + 8.5);
-    look(L3(V(3.4, 1.25, fp.z + 3.6), V(3.1, 1.3, fp.z + 3.0), k), V(2.4, 1.05, fp.z), 40);
+    look(L3(V(3.3, .95, fp.z + 3.9), V(3.0, 1.0, fp.z + 3.3), k), V(2.45, .55, fp.z), 40);
     shadowAround(V(1, 0, HERD2_Z + 2), 16);
     herd2.forEach((c, i) => { c.rotation.y = c.userData.ry1 + Math.sin(t * 2 + i) * .3; poseCow(c, t, { walk: .6, panic: 1, look: Math.sin(t * 5 + i) * .5 }); });
     SPIN.rotation.y = c0 + (t - 6.2) * 7.5; poseCow(SPIN, t, { walk: 1, panic: 1, tilt: .2 });
@@ -114,7 +114,7 @@ export function renderFrame(t) {
   ox.clearRect(0, 0, W, H); ox.drawImage(renderer.domElement, 0, 0, W, H);
   hud(t, hudA); word(t);
   if (shot === 4) { const a = ss(8.75, 8.95, t); ox.save(); ox.globalAlpha = a; ox.font = `800 ${Math.round(46 * K)}px IS, Inter, sans-serif`; ox.textAlign = 'center';
-    ox.fillStyle = '#fff'; ox.shadowColor = 'rgba(0,0,0,.6)'; ox.shadowBlur = 14 * K; ox.fillText('follow for more weird facts', W / 2, H * .68 + (1 - a) * 20 * K); ox.restore(); }
+    const y = H * .68 + (1 - a) * 20 * K; ox.lineJoin = 'round'; ox.strokeStyle = '#111'; ox.lineWidth = 10 * K; ox.strokeText('follow for more weird facts', W / 2, y); ox.fillStyle = '#fff'; ox.fillText('follow for more weird facts', W / 2, y); ox.restore(); }
 }
 const c0 = SPIN.userData.ry1;
 export function grab() { return ox.getImageData(0, 0, W, H).data; }

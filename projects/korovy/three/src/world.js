@@ -43,7 +43,8 @@ groundMat.onBeforeCompile = sh => {
     // выкошенные буквы: светлые полосы косилки
     vec2 mu=(P-vec2(${MOW.cx.toFixed(1)},${MOW.cz.toFixed(1)}))/vec2(${MOW.w.toFixed(2)},${MOW.h.toFixed(2)})+.5;
     if(mu.x>0.&&mu.x<1.&&mu.y>0.&&mu.y<1.){ float m=texture2D(uMowTex,vec2(mu.x,1.-mu.y)).r*step(mu.x,uMow);
-      vec3 mc=vec3(.93,.95,.55)*(.9+.1*sin(P.y*14.)); col=mix(col,mc,m); }
+      float sh=texture2D(uMowTex,vec2(mu.x-.006,1.-mu.y-.012)).r*step(mu.x,uMow); col*=1.-.45*sh*(1.-m);
+      vec3 mc=vec3(.95,.97,.6)*(.9+.1*sin(P.y*14.)); col=mix(col,mc,m); }
     diffuseColor.rgb*=col;`);
 };
 export const ground = mesh(new THREE.PlaneGeometry(1600, 1600, 1, 1), groundMat, false, true);
@@ -148,7 +149,7 @@ export function makeTree(seed, s = 1) {
   return g;
 }
 // деревья: крупный дуб в стаде 1, ещё пара, лесополосы на горизонте
-scene.add(at(makeTree(1, 1.25), -7.5, 0, -4), at(makeTree(2, 1.0), 13, 0, -17), at(makeTree(3, 1.1), -12, 0, HERD2_Z + 6), at(makeTree(4, .9), 9, 0, 10));
+scene.add(at(makeTree(1, 1.25), -7.5, 0, -4), at(makeTree(2, 1.0), 13, 0, -17), at(makeTree(3, 1.1), 16, 0, HERD2_Z - 10), at(makeTree(4, .9), 9, 0, 10));
 { // дальние деревья — дешёвые кроны
   const r = rng(77); const inner = mat('#4a7a26', { r: 1 }); const bark = mat('#5a4330');
   for (let i = 0; i < 60; i++) { const side = i % 3; const x = side === 0 ? -60 - r() * 40 : side === 1 ? 50 + r() * 60 : -100 + r() * 200; const z = side === 2 ? -170 - r() * 30 : -150 + r() * 260;

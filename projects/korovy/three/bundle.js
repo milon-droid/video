@@ -32565,7 +32565,8 @@ void main() {
     // \u0432\u044B\u043A\u043E\u0448\u0435\u043D\u043D\u044B\u0435 \u0431\u0443\u043A\u0432\u044B: \u0441\u0432\u0435\u0442\u043B\u044B\u0435 \u043F\u043E\u043B\u043E\u0441\u044B \u043A\u043E\u0441\u0438\u043B\u043A\u0438
     vec2 mu=(P-vec2(${MOW.cx.toFixed(1)},${MOW.cz.toFixed(1)}))/vec2(${MOW.w.toFixed(2)},${MOW.h.toFixed(2)})+.5;
     if(mu.x>0.&&mu.x<1.&&mu.y>0.&&mu.y<1.){ float m=texture2D(uMowTex,vec2(mu.x,1.-mu.y)).r*step(mu.x,uMow);
-      vec3 mc=vec3(.93,.95,.55)*(.9+.1*sin(P.y*14.)); col=mix(col,mc,m); }
+      float sh=texture2D(uMowTex,vec2(mu.x-.006,1.-mu.y-.012)).r*step(mu.x,uMow); col*=1.-.45*sh*(1.-m);
+      vec3 mc=vec3(.95,.97,.6)*(.9+.1*sin(P.y*14.)); col=mix(col,mc,m); }
     diffuseColor.rgb*=col;`);
   };
   var ground = mesh(new three_module_exports.PlaneGeometry(1600, 1600, 1, 1), groundMat, false, true);
@@ -32753,7 +32754,7 @@ void main() {
     g.scale.setScalar(s);
     return g;
   }
-  scene.add(at(makeTree(1, 1.25), -7.5, 0, -4), at(makeTree(2, 1), 13, 0, -17), at(makeTree(3, 1.1), -12, 0, HERD2_Z + 6), at(makeTree(4, 0.9), 9, 0, 10));
+  scene.add(at(makeTree(1, 1.25), -7.5, 0, -4), at(makeTree(2, 1), 13, 0, -17), at(makeTree(3, 1.1), 16, 0, HERD2_Z - 10), at(makeTree(4, 0.9), 9, 0, 10));
   {
     const r2 = rng(77);
     const inner = mat("#4a7a26", { r: 1 });
@@ -33323,7 +33324,7 @@ void main() {
   var herd2 = [];
   for (let i = 0; i < 14; i++) {
     const c = makeCow(i + 1);
-    c.position.set(-9 + i % 5 * 4.3 + (r() - 0.5) * 1.6, 0, -11 + Math.floor(i / 5) * 4.6 + (r() - 0.5) * 1.5);
+    c.position.set(-10 + i % 5 * 4.3 + (r() - 0.5) * 1.6, 0, -13.5 + Math.floor(i / 5) * 4.6 + (r() - 0.5) * 1.5);
     c.rotation.y = (r() - 0.5) * 0.1;
     scene.add(c);
     herd1.push(c);
@@ -33486,7 +33487,7 @@ void main() {
         const up = ss(0.45 + hash(i) * 0.2, 0.75 + hash(i) * 0.2, lt);
         poseCow(c, t, { graze: 1 - up, chew: 1 });
       });
-      placeFarmer(2.9, 0.7, camera);
+      placeFarmer(0.5, -1.3, camera);
       drawFarmer({ t, mood: "smug", needle: Math.sin(t * 3) * 0.06 * (1 - ss(0.6, 1.2, lt)), spin: 0, blink: lt > 1.5 && lt < 1.6 });
     } else if (shot === 1) {
       const k = eio(clamp2(lt / 1.55));
@@ -33501,7 +33502,7 @@ void main() {
       const k = eio(lt / 2.2);
       const sh = noise1(t * 30) * 0.012 * ss(0.3, 1, lt);
       const Z = HERD2_Z;
-      look(L3(V(7.5, 1.25, Z + 11.5), V(6.2, 1.4, Z + 9.6), k).add(V(sh, sh, 0)), V(-10, 6.8 + sh * 10, Z - 3), 50);
+      look(L3(V(6.2, 1.15, Z + 9.2), V(5.1, 1.3, Z + 7.6), k).add(V(sh, sh, 0)), V(-15, 6.2 + sh * 10, Z - 1.5), 54);
       shadowAround(V(0, 0, HERD2_Z), 20);
       herd2.forEach((c, i) => {
         const u = c.userData;
@@ -33515,7 +33516,7 @@ void main() {
     } else if (shot === 3) {
       const k = eio(lt / 1.8);
       const fp = V(2.6, 0, HERD2_Z + 8.5);
-      look(L3(V(3.4, 1.25, fp.z + 3.6), V(3.1, 1.3, fp.z + 3), k), V(2.4, 1.05, fp.z), 40);
+      look(L3(V(3.3, 0.95, fp.z + 3.9), V(3, 1, fp.z + 3.3), k), V(2.45, 0.55, fp.z), 40);
       shadowAround(V(1, 0, HERD2_Z + 2), 16);
       herd2.forEach((c, i) => {
         c.rotation.y = c.userData.ry1 + Math.sin(t * 2 + i) * 0.3;
@@ -33551,10 +33552,13 @@ void main() {
       ox.globalAlpha = a;
       ox.font = `800 ${Math.round(46 * K)}px IS, Inter, sans-serif`;
       ox.textAlign = "center";
+      const y = H * 0.68 + (1 - a) * 20 * K;
+      ox.lineJoin = "round";
+      ox.strokeStyle = "#111";
+      ox.lineWidth = 10 * K;
+      ox.strokeText("follow for more weird facts", W / 2, y);
       ox.fillStyle = "#fff";
-      ox.shadowColor = "rgba(0,0,0,.6)";
-      ox.shadowBlur = 14 * K;
-      ox.fillText("follow for more weird facts", W / 2, H * 0.68 + (1 - a) * 20 * K);
+      ox.fillText("follow for more weird facts", W / 2, y);
       ox.restore();
     }
   }
