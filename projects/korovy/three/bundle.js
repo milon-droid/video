@@ -37027,7 +37027,10 @@ void main() {
   var ox = out.getContext("2d");
   var K = W / 1080;
   function caption(s, t0, t, y = 0.655, size = 96) {
-    const k = back(clamp2((t - t0) / 0.16), 2.2), sc = 0.55 + 0.45 * k;
+    const k = back(clamp2((t - t0) / 0.16), 2.2);
+    ox.font = `900 ${Math.round(size * K)}px IB, Inter, sans-serif`;
+    const fit = Math.min(1, W * 0.74 / ox.measureText(s).width);
+    const sc = (0.55 + 0.45 * k) * fit;
     ox.save();
     ox.translate(W / 2, H * y);
     ox.scale(sc, sc);

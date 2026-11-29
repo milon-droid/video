@@ -61,7 +61,8 @@ for (let i = 0; i < 9; i++) { const x = -16 + i * 4, pts = [];
 export const out = document.getElementById('c'); out.width = W; out.height = H; const ox = out.getContext('2d');
 const K = W / 1080;
 function caption(s, t0, t, y = .655, size = 96) {
-  const k = back(clamp((t - t0) / .16), 2.2), sc = .55 + .45 * k;
+  const k = back(clamp((t - t0) / .16), 2.2); ox.font = `900 ${Math.round(size * K)}px IB, Inter, sans-serif`;
+  const fit = Math.min(1, W * .74 / ox.measureText(s).width); const sc = (.55 + .45 * k) * fit; // не выходить за безопасную зону (x 60–920 из 1080)
   ox.save(); ox.translate(W / 2, H * y); ox.scale(sc, sc); ox.font = `900 ${Math.round(size * K)}px IB, Inter, sans-serif`; ox.textAlign = 'center'; ox.textBaseline = 'middle'; ox.lineJoin = 'round';
   ox.shadowColor = 'rgba(0,0,0,.55)'; ox.shadowBlur = 18 * K; ox.shadowOffsetY = 6 * K; ox.strokeStyle = '#111'; ox.lineWidth = 16 * K * size / 96; ox.strokeText(s, 0, 0);
   ox.shadowColor = 'transparent'; ox.fillStyle = '#fff'; ox.fillText(s, 0, 0); ox.restore();
