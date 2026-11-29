@@ -14,3 +14,11 @@
 7. Ленивец спускается с дерева в туалет раз в неделю — самый опасный момент его жизни.
 8. Вулкан: молния внутри пепельного облака (вулканическая гроза).
 9. Стекло из песка: удар молнии в песок оставляет «окаменевшую молнию» — фульгурит.
+
+## Выбор: вариант 7 — ленивец (пользователь: «Ленивец… Пробу»)
+Стиль: «влажные джунгли» — тёплые лучи сквозь кроны, зелёная дымка, ленивец кодом (IK-лапы), без моделей.
+Код: `three/src/` — core.js (из КОРОВ, перекрашен), jungle.js (ствол, крона с «окном» под луч, лианы, подлесок, куст с глазами ягуара, лучи, пылинки),
+sloth.js (ленивец + походка по стволу), story.js (5 планов, слова, счётчик DAY 1–7).
+Слова: this sloth / risks / its life / once / a week… / just / to poop. / most / dangerous / hour. / then / back up. / glean.
+Звук: `cues.json` → `render/sfx.wav`; музыка comedy.mp3 0–10 с ×0.5 → `render/mix.wav`; `tools/master.py` → `render/proba3-final.mp4`. Кредиты — `assets/CREDITS.md`.
+Рендер: `cd three && npx esbuild src/main.js --bundle --format=iife --outfile=bundle.js && RS=1.5 node render.cjs render/proba3.mp4`.
