@@ -27,7 +27,7 @@ export const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
 export const camera = new THREE.PerspectiveCamera(50, W / H, .01, 40);
 
-const rtMain = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
+const rtMain = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 2 });
 const BW = Math.round(W / 4), BH = Math.round(H / 4);
 const rtA = new THREE.WebGLRenderTarget(BW, BH, { type: THREE.HalfFloatType });
 const rtB = new THREE.WebGLRenderTarget(BW, BH, { type: THREE.HalfFloatType });

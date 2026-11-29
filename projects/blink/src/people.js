@@ -168,7 +168,7 @@ export function makeMacroEye(o = {}) {
         if(abs(x)<${A} && y<yt && y>yb) discard;
         float e=min(abs(y-yt),abs(y-yb)); float rim=abs(x)<${A}*1.02 ? smoothstep(.0012,.0,e) : 0.;
         diffuseColor.rgb=mix(diffuseColor.rgb, vec3(.09,.03,.03), rim*.8);
-        float far=smoothstep(.03,.07,length(vec2(x,y*1.3))); diffuseColor.rgb*=1.-far*.5; }`);
+        float far=smoothstep(.03,.07,length(vec2(x,y*1.3))); diffuseColor.rgb*=1.-far*.75; }`);
   };
   const skin = new THREE.Mesh(sg, skinM); skin.castShadow = skin.receiveShadow = true; root.add(skin);
   // ресницы: инстансы изогнутой ворсинки

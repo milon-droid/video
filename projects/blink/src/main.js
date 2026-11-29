@@ -1,6 +1,6 @@
 // «DON'T BLINK» — планы, монтаж по голосу, взгляд героя (веки, слеза, размытые края), научный слой, скримеры, титры.
 import { THREE, scene, camera, renderer, POST, renderFrameGL, look, W, H, K, clamp, lerp, win, sm, outE, inE, inoutE, ease, h1, noise, V3, canvasTex } from './core.js';
-import { street, lamp, rim, under, amb, shadeM, setClock, updateSet, updateBlanket, blanketH, BODIES, BED, pillows, clockGlow } from './set.js';
+import { street, lamp, rim, under, amb, shadeM, setClock, updateSet, updateBlanket, blanketH, blanket, BODIES, BED, pillows, clockGlow } from './set.js';
 import { makeHand, makeBody, makeMacroEye } from './people.js';
 import { ready, makeScanHead } from './scan.js';
 import { makeCreature, poseCreature, cSkin } from './creature.js';
@@ -9,7 +9,7 @@ import D from '../vo/durations.json';
 
 // ===== люди =====
 const basisQ = (x, y, z) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
-const cubeRT = new THREE.WebGLCubeRenderTarget(192, { type: THREE.HalfFloatType });
+const cubeRT = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType });
 const cubeCam = new THREE.CubeCamera(.02, 20, cubeRT); scene.add(cubeCam);
 let noah, mia, strand, cf, miaFall;
 const macroHair = new THREE.Group();
@@ -30,12 +30,12 @@ function initHeads() {
   cf = makeScanHead('creature'); scene.add(cf.head); cf.head.scale.setScalar(1.18);
   const face = makeScanHead('creature'); cr.headJ.add(face.head); face.head.scale.setScalar(1.18); face.head.position.set(0, 0, 0); cr.face = face;
 }
-const macroN = makeMacroEye({ iris: ['#2e1d10', '#6e4a2a'], env: cubeRT.texture }), macroM = makeMacroEye({ iris: ['#25331f', '#62724a'], env: cubeRT.texture, tone: 0xfff0ea });
+const macroN = makeMacroEye({ iris: ['#2e1d10', '#6e4a2a'], env: cubeRT.texture }), macroM = makeMacroEye({ iris: ['#25331f', '#62724a'], env: cubeRT.texture, tone: 0xe0c2b4 });
 scene.add(macroN.root, macroM.root); macroM.root.add(macroHair);
 { const hm = new THREE.MeshStandardMaterial({ color: 0x0b0706, roughness: .45 });
   for (let i = 0; i < 26; i++) { const y0 = (h1(i) - .5) * .03, pts = [V3(-.06, y0 + .02, .013), V3(-.02, y0 + .004 + h1(i + 1) * .006, .0165), V3(.02, y0 - .004, .0155), V3(.06, y0 - .02 - h1(i + 2) * .01, .012)];
     macroHair.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 30, .00035 + h1(i + 3) * .0002, 5), hm)); } }
-function useMacro(h, M, op, ax = 0, ay = 0) { scene.updateMatrixWorld(); h.head.visible = false; M.root.visible = true; M.root.position.copy(eyeW(h)); M.root.quaternion.copy(h.head.getWorldQuaternion(new THREE.Quaternion())); M.setOpen(op); M.look(ax, ay); return M; }
+function useMacro(h, M, op, ax = 0, ay = 0) { scene.updateMatrixWorld(); if (M === macroM) blanket.visible = false; h.head.visible = false; M.root.visible = true; M.root.position.copy(eyeW(h)); M.root.quaternion.copy(h.head.getWorldQuaternion(new THREE.Quaternion())); M.setOpen(op); M.look(ax, ay); return M; }
 const hand = makeHand(0xb08068); scene.add(hand.hand);
 const body = makeBody(0x2b3038, 0xb08068); scene.add(body.g);
 const cr = makeCreature();
@@ -109,7 +109,7 @@ const CORNER = V3(-1.5, 0, 1.0), FOOT = V3(-.55, 0, -.05), SIDE = V3(-1.05, 0, -
 const POV = V3(-.42, .86, -2.19);
 const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 function reset() {
-  noah.head.visible = mia.head.visible = true; if (cf) { cf.head.visible = false; cf.jaw(0); cf.tilt(0); } macroN.root.visible = macroM.root.visible = false; macroHair.visible = false; hand.hand.visible = false; body.g.visible = false; cr.root.visible = true; tear.visible = false; strand.visible = true;
+  noah.head.visible = mia.head.visible = true; if (cf) { cf.head.visible = false; cf.jaw(0); cf.tilt(0); } macroN.root.visible = macroM.root.visible = false; macroHair.visible = false; blanket.visible = true; hand.hand.visible = false; body.g.visible = false; cr.root.visible = true; tear.visible = false; strand.visible = true;
   noah.open(0); mia.open(0); cr.face.jaw(0); noah.look(0, 0); mia.look(0, 0);
   street.intensity = 260; street.target.position.set(-1.6, .35, 1.25); street.color.set(0x8fb4ff);
   lamp.intensity = 0; shadeM.emissiveIntensity = 0; rim.intensity = 0; under.intensity = 0; amb.intensity = .32; clockGlow.intensity = .25;
@@ -280,7 +280,7 @@ const SHOT = {
   },
   S(u, s) { // Мия спит
     cr.root.visible = false; noah.head.visible = false; lamp.intensity = 4.5; shadeM.emissiveIntensity = 2.2;
-    { const f = faceC(mia); look(f.clone().add(V3(-.5, .32, .25)), f.clone().add(V3(0, -.03, .05)), 36 - u * .8); }
+    look(V3(-.25, 1.3, -1.75), V3(1.15, .6, -2.24), 32 - u * .8);
     return { grade: 1, edge: .3, vol: .15 };
   },
   T(u, s) { // «Mia?» — прядь сползает с лица: глаз открыт, не моргает
@@ -292,26 +292,26 @@ const SHOT = {
   },
   U(u, s) { // глаз Мии крупно: в роговице — Ноа и ОНО за ним
     stand(V3(-1.25, 0, -1.6), u, { lit: 1, yaw: yawTo(V3(-1.25, 0, -1.6), MIA_H), tilt: 1.2, lean: .2, neck: .6, reach: 0, pitch: .2 });
-    body.g.visible = true; body.g.position.set(-.38, BED.top + .32, -1.95); body.g.rotation.set(0, .9, 0);
+    body.g.visible = true; body.g.position.set(-.42, .74, -1.97); body.g.rotation.set(0, Math.PI / 2, 0); noah.head.visible = true; noah.head.position.set(-.4, 1.1, -1.97); noah.head.quaternion.copy(basisQ(V3(0, 0, -1), V3(0, 1, 0), V3(1, 0, 0))); noah.open(1);
     lamp.intensity = 4.5; shadeM.emissiveIntensity = 2.2; useMacro(mia, macroM, 1, .25, .08 + noise(13, u * 9) * .015);
     eyeECU(mia, u, lerp(.085, .075, ease(u, 0, s.d)), -.005, 30); rim.intensity = 0;
     cube(mia, [macroM.root]);
-    return { grade: 1, edge: .3, vol: 0, chrom: .5 };
+    return { grade: 1, edge: .3, vol: 0, chrom: .5, refl: ease(u, .3, 1.2) };
   },
   V(u, s) { // её глаз дрожит, слеза
     stand(V3(-1.25, 0, -1.6), u, { lit: 1, yaw: yawTo(V3(-1.25, 0, -1.6), MIA_H), tilt: 1.25, lean: .25, neck: .65, reach: 0, pitch: .25 });
-    body.g.visible = true; body.g.position.set(-.38, BED.top + .32, -1.95); body.g.rotation.set(0, .9, 0);
+    body.g.visible = true; body.g.position.set(-.42, .74, -1.97); body.g.rotation.set(0, Math.PI / 2, 0); noah.head.visible = true; noah.head.position.set(-.4, 1.1, -1.97); noah.head.quaternion.copy(basisQ(V3(0, 0, -1), V3(0, 1, 0), V3(1, 0, 0))); noah.open(1);
     lamp.intensity = 4.5; shadeM.emissiveIntensity = 2.2; useMacro(mia, macroM, 1 - ease(u, 1.5, s.d) * .12, .25 + noise(14, u * 14) * .03, .08);
     eyeECU(mia, u, .075, -.004, 28, noise(15, u) * .02);
     tear.visible = true; const e = eyeW(mia); tear.position.copy(e).add(V3(-.005, -.012 - ease(u, .5, s.d) * .015, .01));
     cube(mia, [macroM.root]);
-    return { grade: 1, edge: .35, vol: 0, chrom: .5 };
+    return { grade: 1, edge: .35, vol: 0, chrom: .5, refl: 1 };
   },
   Wq(u, s) { // ложный покой → она моргает → лампа гаснет → СКРИМЕР 3 (резкий разворот)
     const blink = u > .95 && u < 1.2, dark = u > 1.18, scream = u > 1.42;
     stand(V3(-.95, 0, -1.55), u, { lit: 1, yaw: yawTo(V3(-.95, 0, -1.55), POV), tilt: .9, lean: .55, neck: 1.0, reach: .8, jaw: scream ? .95 : 0, pitch: .3, curl: .7 });
     body.g.visible = false;
-    if (!scream) { useMacro(mia, macroM, blink ? 1 - Math.sin((u - .95) / .25 * Math.PI) : 1, .25, .08); eyeECU(mia, u, .075, -.004, 28); lamp.intensity = dark ? 0 : 4.5; shadeM.emissiveIntensity = dark ? 0 : 2.2; cube(mia, [macroM.root]); return { grade: 1, edge: .35, vol: 0, fade: dark ? 0 : 1 }; }
+    if (!scream) { useMacro(mia, macroM, blink ? 1 - Math.sin((u - .95) / .25 * Math.PI) : 1, .25, .08); eyeECU(mia, u, .075, -.004, 28); lamp.intensity = dark ? 0 : 4.5; shadeM.emissiveIntensity = dark ? 0 : 2.2; cube(mia, [macroM.root]); return { grade: 1, edge: .35, vol: 0, fade: dark ? 0 : 1, refl: 1 }; }
     const v = u - 1.42; noah.head.visible = false;
     const p = V3(-.42, BED.top + .62, -1.95);
     const cam = p.clone().add(V3(noise(6, v * 50) * .02, noise(7, v * 50) * .015, 0));
@@ -387,6 +387,18 @@ function plate(p, a) { if (a <= 0) return;
   txt(p[0], 540, 250, 70, { font: 'Corm', ls: 14, alpha: a, color: '#2a1608', shadow: false });
   txt('— ' + p[1] + ' —', 540, 330, 54, { font: 'CormI', alpha: a, color: '#3a2410', shadow: false });
 }
+function reflection(a, t) { // отражение в роговице Мии: Ноа и за ним ОНО (рисуется поверх зрачка)
+  const e = macroM.eye.getWorldPosition(V3()), f = faceN(mia), up = upN(mia);
+  const c = proj(e.clone().addScaledVector(f, .012)), r = Math.hypot(...proj(e.clone().addScaledVector(f, .012).addScaledVector(up, .0058)).slice(0, 2).map((v, i) => v - c[i]));
+  ctx.save(); ctx.scale(K, K); ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, 7); ctx.clip(); ctx.globalAlpha = a * .62; ctx.filter = `blur(${(r / 70).toFixed(1)}px)`;
+  const g = ctx.createRadialGradient(c[0] - r * .2, c[1] - r * .3, 1, c[0], c[1], r); g.addColorStop(0, 'rgba(255,190,120,.55)'); g.addColorStop(1, 'rgba(60,30,10,0)'); ctx.fillStyle = g; ctx.fillRect(c[0] - r, c[1] - r, 2 * r, 2 * r);
+  const sx = c[0] - r * .1, sy = c[1] + r * .15, k = r / 60;
+  ctx.fillStyle = 'rgba(10,6,4,.95)'; ctx.beginPath(); ctx.ellipse(sx, sy - 18 * k, 9 * k, 11 * k, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(sx, sy + 14 * k, 22 * k, 16 * k, 0, Math.PI, 0); ctx.fill(); // Ноа
+  const bx = sx + 20 * k + Math.sin(t * .7) * k, by = sy - 34 * k; ctx.save(); ctx.translate(bx, by); ctx.rotate(1.0);
+  ctx.fillStyle = 'rgba(205,210,200,.9)'; ctx.beginPath(); ctx.ellipse(0, 0, 6 * k, 9 * k, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.9)'; ctx.beginPath(); ctx.arc(-2.2 * k, -1 * k, 1.6 * k, 0, 7); ctx.arc(2.2 * k, -1 * k, 1.6 * k, 0, 7); ctx.fill(); ctx.restore(); // бледное лицо над плечом
+  ctx.fillStyle = 'rgba(15,12,10,.85)'; ctx.beginPath(); ctx.moveTo(bx - 4 * k, by + 8 * k); ctx.lineTo(bx + 5 * k, by + 8 * k); ctx.lineTo(bx + 9 * k, by + 60 * k); ctx.lineTo(bx - 7 * k, by + 60 * k); ctx.fill();
+  ctx.restore();
+}
 function endCard(u) {
   const a = ease(u, .1, .5);
   txt('Have you ever woken up', 540, 820, 64, { font: 'Corm', alpha: a });
@@ -421,6 +433,7 @@ window.renderFrame = async T => {
   renderFrameGL();
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(renderer.domElement, 0, 0);
   if (st.hook) hookText(u, s.d);
+  if (st.refl) reflection(st.refl, T);
   if (st.labels) labels(st.labels);
   if (st.stats) stats(st.stats);
   if (st.plate) plate(st.plate, st.pa);

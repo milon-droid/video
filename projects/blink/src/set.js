@@ -22,7 +22,7 @@ blindsTex.wrapS = blindsTex.wrapT = THREE.ClampToEdgeWrapping;
 // --- свет ---
 export const street = new THREE.SpotLight(0x8fb4ff, 260, 14, .30, .25, 1.6);
 street.position.set(5.2, 3.15, .85); street.target.position.set(-1.6, .35, 1.25); scene.add(street, street.target);
-street.map = blindsTex; street.castShadow = true; street.shadow.mapSize.set(2048, 2048); street.shadow.bias = -.0004; street.shadow.normalBias = .01; street.shadow.camera.near = 2; street.shadow.camera.far = 12;
+street.map = blindsTex; street.castShadow = true; street.shadow.mapSize.set(1536, 1536); street.shadow.bias = -.0004; street.shadow.normalBias = .01; street.shadow.camera.near = 2; street.shadow.camera.far = 12;
 export const amb = new THREE.HemisphereLight(0x1a2a48, 0x050608, .32); scene.add(amb);
 export const lamp = new THREE.PointLight(0xffc996, 0, 7, 1.7); lamp.position.set(-1.25, 1.0, -2.25); lamp.castShadow = true; lamp.shadow.mapSize.set(512, 512); lamp.shadow.bias = -.003; scene.add(lamp);
 export const rim = new THREE.PointLight(0x9ec4ff, 0, 3, 2); scene.add(rim);      // подсветка для скримеров/крупных планов
@@ -124,10 +124,10 @@ const volMat = new THREE.ShaderMaterial({
   void main(){ vec4 q=uL*vec4(vW,1.); if(q.w<=0.) discard; vec2 uv=q.xy/q.w*.5+.5; if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) discard;
     float c=texture2D(uCk,uv).r; float n=.6+.4*sin(vW.x*3.+vW.y*5.+uT*.3)*sin(vW.z*4.-uT*.2);
     float inside=step(${(-2.15).toFixed(2)},vW.x)*step(vW.x,2.15)*step(.02,vW.y)*step(vW.y,2.58)*step(-2.55,vW.z)*step(vW.z,2.45);
-    gl_FragColor=vec4(vec3(.45,.6,1.)*c*n*.022*uK*inside,1.); }`
+    gl_FragColor=vec4(vec3(.45,.6,1.)*c*n*.044*uK*inside,1.); }`
 });
 export const vol = new THREE.Group(); scene.add(vol);
-for (let i = 0; i < 30; i++) { const x = 2.15 - i * .14; const p = new THREE.Mesh(new THREE.PlaneGeometry(5.1, 2.6), volMat); p.rotation.y = Math.PI / 2; p.position.set(x, 1.3, -.05); vol.add(p); }
+for (let i = 0; i < 15; i++) { const x = 2.15 - i * .28; const p = new THREE.Mesh(new THREE.PlaneGeometry(5.1, 2.6), volMat); p.rotation.y = Math.PI / 2; p.position.set(x, 1.3, -.05); vol.add(p); }
 // --- пылинки в луче ---
 const NP = 700, pp = new Float32Array(NP * 3); for (let i = 0; i < NP; i++) { pp[i * 3] = lerp(-2, 2.1, h1(i)); pp[i * 3 + 1] = lerp(.1, 2.5, h1(i + 7)); pp[i * 3 + 2] = lerp(-2.4, 2.4, h1(i + 13)); }
 const dustG = new THREE.BufferGeometry(); dustG.setAttribute('position', new THREE.BufferAttribute(pp, 3));
@@ -143,5 +143,5 @@ const dust = new THREE.Points(dustG, dustMat); scene.add(dust);
 export function updateSet(t, volK = 1) {
   street.updateMatrixWorld(); street.target.updateMatrixWorld(); street.shadow.updateMatrices(street);
   lightMat.copy(street.shadow.camera.projectionMatrix).multiply(street.shadow.camera.matrixWorldInverse);
-  volU.uK.value = volK; volU.uT.value = t;
+  volU.uK.value = volK; volU.uT.value = t; vol.visible = volK > .01; lamp.castShadow = lamp.intensity > 0;
 }
