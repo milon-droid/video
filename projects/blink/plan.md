@@ -70,3 +70,8 @@ Have you ever woken up and couldn't move? 👁 #sleepparalysis #horror #scary #h
 - Известные слабые места: субтитры в плане D (15 с) бледные; японская гравюра читается плохо; кожа вокруг глаза Мии плоская оранжевая.
 - Подпись к посту: Have you ever woken up and couldn't move? 👁 #sleepparalysis #horror #scary #horrortok #creepy
   Head scan: Lee Perry-Smith by Infinite-Realities (CC BY 3.0). Звуки — CC0 (audio/lib/CREDITS.md).
+
+## Статус v2 (2026-11-30)
+- Сдана `render/blink-v2-720.mp4` (2:09, −14,4 LUFS). Научпоп: инфографика поверх 3D (`sci.js` OV + AR-пометки в `main.js arOverlay`), вставки C3/C7/C10 — чистая инфографика. Голос новых реплик — `vo/take2`.
+- Финал Z: стена в полосах света, вопрос + лайк/коммент, лицо в углу. «glean.» убран.
+- Ждём отзыв.
