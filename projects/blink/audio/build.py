@@ -58,10 +58,10 @@ loop(bed, 'deep-rumbling-drone', sh('I'), sh('R'), -12, fi=3, fo=.2)
 loop(bed, 'deep-bass-drone', sh('R'), TOTAL, -16, fi=2, fo=1)
 # научная часть: холодный «пульс» ЭЭГ (синтез: мягкий синус-бип)
 t = np.arange(int(.09 * SR)) / SR; beep = (np.sin(2 * np.pi * 1180 * t) * np.exp(-t * 40)).astype(np.float32)[:, None].repeat(2, 1)
-x = sh('B');
-while x < sh('H', 1): put(bed, beep, x, -24, 0, 0, .02); x += .85
+x = sh('Q2')
+while x < sh('C8', 1): put(bed, beep, x, -30, 0, 0, .02); x += .85
 # звон в ушах — в планах взгляда
-loop(bed, 'tinnitus', sh('A'), sh('B'), -30, fi=.4, fo=.4)
+loop(bed, 'tinnitus', sh('A'), sh('Q2'), -30, fi=.4, fo=.4)
 loop(bed, 'high-pitched-ringing', sh('J'), sh('P', .3), -32, fi=2, fo=.1)
 loop(bed, 'tinnitus', sh('T', .3), sh('Wq', .4), -30, fi=1, fo=.05)
 # сердце: медленно → быстро
@@ -70,7 +70,7 @@ loop(bed, 'lib:' + 'bigsoundbank/1930.flac', sh('M'), sh('P'), -13, fi=.3, fo=.0
 loop(bed, 'zerillo-alexandre', sh('U'), sh('Wq', .4), -20, fi=1, fo=.05)
 # глушение подложки: тишина перед скримерами, «подводная» сцена
 G = [(0, 0), (sh('P') + .25, 0), (sh('P') + .45, -40), (sh('Q') - .01, -40), (sh('Q') + .02, 0),
-     (sh('Wq', .38), 0), (sh('Wq', .42), -30), (sh('Wq', 1) + 1, -30)]
+     (sh('Wq', .38), 0), (sh('Wq', .42), -30), (sh('Wq', 1), -30), (sh('Z') + .3, -8), (TOTAL, -8)]
 bed *= env(G)
 
 # ---------- события ----------
@@ -79,16 +79,22 @@ def E(*a, **k): put(mix, *a, **k)
 # 0: скример-хук
 E(L('jumpscare-63d123'), 0, 2, 0, 0, .3, dur=.6); E(L('lib:sfx-kit/sounds/cinematic-hits/cinematic-drum-massive.wav'), 0, -2, 0, 0, .3, dur=.6)
 E(L('lib:sfx-kit/sounds/digital/digital-corrupt.wav'), .46, -8, 0, 0, .05, dur=.2)
-# наука: щелчок «выкл» при атонии, вдох на распахнутых глазах
-E(L('lib:sfx-kit/sounds/impacts/impact-deep-firm.wav'), sh('C') + .2, -12, 0, 0, .4)
-E(L('wake-up-scared'), sh('D') + .55, -16, 0, 0, .3, dur=1.0)
-# гравюры: шёпот + удар на табличке
-for i, pan in (('E', -.5), ('F', .5), ('G', 0)):
-    E(L('lib:bigsoundbank/3255.flac'), sh(i) + .1, -14, pan, .2, .5, dur=2.2)
-    E(L('lib:sfx-kit/sounds/impacts/impact-deep-firm.wav'), sh(i) + .15, -10, 0, 0, .5)
-# миндалина: тревожное биение (синтез 2 Гц)
-t = np.arange(int(SH['H'][1] * SR)) / SR; thr = (np.sin(2 * np.pi * 55 * t) * (0.5 + .5 * np.sin(2 * np.pi * 2.2 * t)) ** 4).astype(np.float32)[:, None].repeat(2, 1)
-E(thr, sh('H'), -22, 0, .5, .4)
+# научпоп (инфографика): печать, «вжух» на смене плана, щелчки на появлении элементов
+SK = 'lib:sfx-kit/sounds/'
+for k in range(26): E(L(SK + 'keyboard/keyboard-letter-soft.wav'), sh('Q1') + .1 + k * .075, -22, (h := ((k * 37) % 7 - 3) / 10), 0, .02)
+E(L('wake-up-scared'), sh('Q1') + 1.15, -20, 0, 0, .3, dur=.8)
+E(L(SK + 'whooshes/whoosh-slow-soft.wav'), sh('Q2'), -12); E(L(SK + 'impacts/impact-deep-firm.wav'), sh('Q2') + .05, -8, 0, 0, .5)
+for i in ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10']: E(L(SK + 'whooshes/whoosh-medium-soft.wav'), sh(i) - .05, -18)
+for k in range(5): E(L(SK + 'pops/pop-small-bubble.wav'), sh('C2') + .2 + k * .28, -12, (k - 2) / 4)
+E(L(SK + 'interface/click-toggle-on-soft.wav'), sh('C3') + 1.0, -6); E(L(SK + 'impacts/impact-deep-firm.wav'), sh('C3') + 1.2, -10, 0, 0, .5)
+loop(mix, SK + 'time/time-clock.wav', sh('C6'), sh('C6', 1), -20, fi=.1, fo=.2)
+for k in range(28): E(L(SK + 'pops/pop-small-bubble.wav'), sh('C7') + .3 + k * (.9 / 8 if k < 8 else .9 / 20) + (0 if k < 8 else SH['C7'][1] * .5 - .3 - .9), -24, ((k % 10) - 4.5) / 6)
+for k in range(3): E(L(SK + 'pops/pop-small-bubble.wav'), sh('C8') + .3 + k * .7, -10)
+for k, pan in enumerate((-.5, .5, 0)):
+    E(L('lib:bigsoundbank/3255.flac'), sh('C9') + k * 1.05 + .1, -16, pan, .2, .5, dur=1.6)
+    E(L(SK + 'impacts/impact-deep-firm.wav'), sh('C9') + k * 1.05, -14, 0, 0, .5)
+t = np.arange(int(SH['C10'][1] * SR)) / SR; thr = (np.sin(2 * np.pi * 55 * t) * (0.5 + .5 * np.sin(2 * np.pi * 2.2 * t)) ** 4).astype(np.float32)[:, None].repeat(2, 1)
+E(thr, sh('C10'), -22, 0, .5, .4); E(L('creaturegrowlbreath', .8), sh('C10') + 1.8, -22, .3, .5, .8, start=2, dur=2)
 # переход: глитч в конце I, фигура появилась
 E(L('lib:sfx-kit/sounds/digital/digital-corrupt.wav'), sh('I', 1) - .95, -8, 0, 0, .05, dur=.25)
 # дыхание существа: справа → у изножья → у уха слева
@@ -118,8 +124,10 @@ E(L('lib:sfx-kit/sounds/cinematic-hits/cinematic-drum-massive.wav'), t0 + 1.42, 
 # микросбои картинки — цифровой треск
 for tm in re.findall(r"SH\.(\w+)\.t0 \+ ([\d.]+)", src[src.index('const MICRO'):src.index('\n', src.index('const MICRO'))]):
     E(L('lib:sfx-kit/sounds/digital/digital-corrupt.wav'), SH[tm[0]][0] + float(tm[1]), -18, 0, 0, .03, dur=.08)
-# финальная табличка — звон затихает
-loop(mix, 'tinnitus', sh('Z'), TOTAL, -32, fi=.05, fo=1.5)
+# финальная карточка: лайк, коммент, лицо в углу
+E(L(SK + 'pops/pop-small-bubble.wav'), sh('Z') + 1.75, -6); E(L(SK + 'pops/pop-small-bubble.wav'), sh('Z') + 2.3, -8)
+E(L('creaturegrowlbreath', .7), sh('Z', 1) - 1.0, -12, -.4, .3, .6, start=9, dur=1.0); E(L('016-cracking-joints'), sh('Z', 1) - .5, -8, -.4, 0, .1, start=1.1, dur=.35)
+loop(mix, 'tinnitus', sh('Z'), TOTAL, -34, fi=.05, fo=1.5)
 
 # ---------- голос + приглушение фона ----------
 duck = np.ones(N, np.float32)

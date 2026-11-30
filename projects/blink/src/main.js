@@ -6,6 +6,8 @@ import { ready, makeScanHead } from './scan.js';
 import { makeCreature, poseCreature, cSkin } from './creature.js';
 import { anat, brain, setBody, anatState } from './anatomy.js';
 import D from '../vo/durations.json';
+import LJ from '../vo/lines.json';
+import { SCI, sciCtx, bg as sciBg, creatureLines } from './sci.js';
 
 // ===== люди =====
 const basisQ = (x, y, z) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
@@ -15,22 +17,42 @@ let noah, mia, strand, cf, miaFall;
 const macroHair = new THREE.Group();
 const NOAH_H = V3(-.42, .735, -2.12), NOAH_Q = basisQ(V3(1, 0, 0), V3(0, 0, -1), V3(0, 1, 0));
 const MIA_H = V3(.40, .72, -2.1), MIA_Q = basisQ(V3(0, 1, 0), V3(0, 0, -1), V3(-1, 0, 0)).multiply(new THREE.Quaternion().setFromAxisAngle(V3(1, 0, 0), .12));
+// длинные волосы Мии: пряди-трубки от скальпа, через затылок на подушку; передние пряди — на лицо (отводятся в T)
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+let miaFront = null;
+function miaHair(h) {
+  const back = [], front = []; const C0 = V3(0, .1, -.012), R = .1;
+  for (let i = 0; i < 340; i++) {
+    const th = h1(i * 3.1) * Math.PI * 2, ph = Math.acos(1 - h1(i * 7.7) * 1.25); const n = V3(Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th));
+    if (n.z > .55 && n.y < .55) continue; // лицо открыто
+    const p0 = C0.clone().addScaledVector(n, R * 1.02); const pts = [p0];
+    const outv = n.clone().multiplyScalar(.02); const flow = V3(-.35 - h1(i) * .5, .55 + h1(i + 1) * .4, -.6 - h1(i + 2) * .3).normalize(); // к подушке и за голову (локально: −x — вниз)
+    let p = p0.clone().add(outv); pts.push(p.clone());
+    const L = .22 + h1(i + 5) * .2; for (let k = 1; k <= 6; k++) { p = p.clone().addScaledVector(flow, L / 6); p.x = Math.max(p.x - .012 * k, -.085 - h1(i + k) * .01); p.y += (h1(i * 13 + k) - .5) * .015; p.z += (h1(i * 17 + k) - .5) * .015; pts.push(p); }
+    back.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 14, .0011 + h1(i + 9) * .0009, 4));
+  }
+  for (let i = 0; i < 110; i++) { // пряди на лице: со лба вниз, через щёку
+    const x0 = -.03 + h1(i * 5.3) * .1, pts = [V3(x0 * .4 + .03, .175, .065), V3(x0 * .5 + .01, .14, .1), V3(x0 - .01, .095, .11 + h1(i) * .01), V3(x0 - .05, .05, .1), V3(-.085, .01 + h1(i + 3) * .03, .07)];
+    front.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, .0009 + h1(i + 4) * .0006, 4));
+  }
+  const hm = new THREE.MeshPhysicalMaterial({ color: 0x2a1a12, roughness: .38, sheen: 1, sheenColor: new THREE.Color(0x9a6a48), sheenRoughness: .35, clearcoat: .2 });
+  const bm = new THREE.Mesh(mergeGeometries(back), hm), fm = new THREE.Mesh(mergeGeometries(front), hm); bm.castShadow = fm.castShadow = true;
+  h.head.add(bm); miaFront = new THREE.Group(); miaFront.add(fm); h.head.add(miaFront);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(R * 1.01, 32, 24, Math.PI, Math.PI), new THREE.MeshStandardMaterial({ color: 0x1a100a, roughness: .6 })); cap.position.copy(C0); cap.scale.set(1, 1, .98); h.head.add(cap); // база под прядями
+}
 function initHeads() {
   noah = makeScanHead('noah', { iris: ['#2a1c12', '#5e4028'], env: cubeRT.texture });
   mia = makeScanHead('mia', { iris: ['#26321f', '#5f6e44'], env: cubeRT.texture });
   scene.add(noah.head, mia.head);
   noah.head.position.copy(NOAH_H); noah.head.quaternion.copy(NOAH_Q);
   mia.head.position.copy(MIA_H); mia.head.quaternion.copy(MIA_Q);
-  { const hairT = canvasTex(256, 256, (c, W2, H2) => { c.fillStyle = '#070504'; c.fillRect(0, 0, W2, H2); for (let i = 0; i < 2500; i++) { c.strokeStyle = `rgba(${40 + h1(i) * 30},${26 + h1(i) * 18},14,${.2 + h1(i + 1) * .3})`; c.lineWidth = .7; const x = h1(i * 3) * W2; c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + 15, H2 * .3, x - 15, H2 * .6, x + (h1(i) - .5) * 30, H2); c.stroke(); } });
-    const hm = new THREE.MeshStandardMaterial({ map: hairT, color: 0x777777, roughness: .55 });
-    const mass = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), hm); mass.scale.set(.11, .13, .1); mass.position.set(0, .1, -.04); mia.head.add(mass); mass.castShadow = true;
-    const fall = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), hm); fall.scale.set(.075, .1, .028); fall.position.set(.0, .09, .095); fall.rotation.z = .2; mia.head.add(fall); miaFall = fall; }
+  miaHair(mia);
   strand = new THREE.Group(); mia.head.add(strand); strand.position.set(.0, .12, .085);
   for (let i = 0; i < 0; i++) { const pts = [V3(0, 0, 0), V3(-.01 + i * .003, -.04, .012), V3(-.02 + i * .004, -.09, .018), V3(-.015 + i * .005, -.13, .01)].map(p => p.add(V3((i - 4) * .004, 0, 0))); const tb = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, .0007 + (i % 3) * .0003, 4), new THREE.MeshStandardMaterial({ color: 0x0a0605, roughness: .5 })); tb.castShadow = true; strand.add(tb); }
   cf = makeScanHead('creature'); scene.add(cf.head); cf.head.scale.setScalar(1.18);
   const face = makeScanHead('creature'); cr.headJ.add(face.head); face.head.scale.setScalar(1.18); face.head.position.set(0, 0, 0); cr.face = face;
 }
-const macroN = makeMacroEye({ iris: ['#2e1d10', '#6e4a2a'], env: cubeRT.texture }), macroM = makeMacroEye({ iris: ['#25331f', '#62724a'], env: cubeRT.texture, tone: 0xe0c2b4 });
+const macroN = makeMacroEye({ iris: ['#2e1d10', '#6e4a2a'], env: cubeRT.texture }), macroM = makeMacroEye({ iris: ['#25331f', '#62724a'], env: cubeRT.texture, tone: 0xd9b6a6 });
 scene.add(macroN.root, macroM.root); macroM.root.add(macroHair);
 { const hm = new THREE.MeshStandardMaterial({ color: 0x0b0706, roughness: .45 });
   for (let i = 0; i < 26; i++) { const y0 = (h1(i) - .5) * .03, pts = [V3(-.06, y0 + .02, .013), V3(-.02, y0 + .004 + h1(i + 1) * .006, .0165), V3(.02, y0 - .004, .0155), V3(.06, y0 - .02 - h1(i + 2) * .01, .012)];
@@ -47,7 +69,7 @@ const upN = h => V3(0, 1, 0).applyQuaternion(h.head.quaternion);
 
 function bodiesDefault(press = 0) {
   BODIES.length = 0;
-  BODIES.push({ x: -.42, z: -1.97, rx: .3, rz: .14, h: .2 }, { x: .5, z: -1.97, rx: .2, rz: .15, h: .24 });
+  BODIES.push({ x: -.42, z: -1.94, rx: .3, rz: .12, h: .22 }, { x: .44, z: -1.94, rx: .26, rz: .13, h: .3 });
   BODIES.push({ x: -.42, z: -1.85, rx: .26, rz: .36, h: .16 - press * .07 }, { x: -.4, z: -1.35, rx: .22, rz: .28, h: .12 }, { x: -.36, z: -.85, rx: .2, rz: .38, h: .08 });
   BODIES.push({ x: .46, z: -1.88, rx: .2, rz: .34, h: .23 }, { x: .5, z: -1.35, rx: .22, rz: .3, h: .22 }, { x: .43, z: -.85, rx: .18, rz: .4, h: .14 });
 }
@@ -65,16 +87,22 @@ function bodiesDefault(press = 0) {
 // lines: реплики плана; lead: пауза до первой; tail: хвост; min: минимум
 const SHOTS = [
   { id: 'X0', lines: [], min: .5 },
-  { id: 'A', lines: ['l01'], lead: .5, tail: .5, min: 3.0 },
-  { id: 'B', lines: ['l02'], lead: .2, tail: .3, min: 3.6 },
-  { id: 'C', lines: ['l03', 'l04'], lead: .1, gap: .35, tail: .3, min: 5 },
-  { id: 'D', lines: ['l05'], lead: .15, tail: .4, min: 4.5 },
-  { id: 'E', lines: ['l06'], lead: .15, tail: .3, min: 3.5 },
-  { id: 'F', lines: ['l07'], lead: .1, tail: .2, min: 2.4 },
-  { id: 'G', lines: ['l07b', 'l08'], lead: .1, gap: .3, tail: .5, min: 4 },
-  { id: 'H', lines: ['l09'], lead: .15, tail: .3, min: 3.4 },
-  { id: 'I', lines: ['l10'], lead: .2, tail: .7, min: 3.5 },
-  { id: 'J', lines: ['l11'], lead: .4, tail: .5, min: 4.5 },
+  { id: 'A', lines: ['l01'], lead: .5, tail: .4, min: 3.0 },
+  { id: 'Q1', lines: ['s01'], lead: .1, tail: .3, min: 2.6 },
+  { id: 'Q2', lines: ['s02'], lead: .1, tail: .5, min: 2.4 },
+  { id: 'C1', lines: ['s03'], lead: .1, tail: .3, min: 3.4 },
+  { id: 'C2', lines: ['s04'], lead: .1, tail: .3, min: 3 },
+  { id: 'C3', lines: ['s05', 's06'], lead: .1, gap: .3, tail: .4, min: 5 },
+  { id: 'C4', lines: ['s07'], lead: .1, tail: .4, min: 3 },
+  { id: 'C5', lines: ['s08'], lead: .1, tail: .4, min: 3.5 },
+  { id: 'C6', lines: ['s09'], lead: .1, tail: .4, min: 2.6 },
+  { id: 'C7', lines: ['s10'], lead: .1, tail: .5, min: 4 },
+  { id: 'C8', lines: ['s11'], lead: .1, tail: .4, min: 3.2 },
+  { id: 'C9', lines: ['s12', 's13'], lead: .1, gap: .3, tail: .4, min: 5 },
+  { id: 'C10', lines: ['s14'], lead: .1, tail: .6, min: 4 },
+  { id: 'I', lines: ['l10'], lead: .3, tail: .7, min: 3.5 },
+  { id: 'J0', lines: ['l11a', 'l11m'], lead: .3, gap: .4, tail: .4, min: 4 },
+  { id: 'J', lines: ['l11b'], lead: .3, tail: .5, min: 3.5 },
   { id: 'Kb', lines: ['l12'], lead: .1, tail: .05, min: 2.6 },
   { id: 'L', lines: ['l13'], lead: .25, tail: .8, min: 2.6 },
   { id: 'M', lines: ['l14'], lead: .2, tail: .3, min: 2.2 },
@@ -83,14 +111,14 @@ const SHOTS = [
   { id: 'P', lines: ['l15'], lead: .9, tail: 1.6, min: 3.2 },
   { id: 'Q', lines: [], min: 1.1 },
   { id: 'R', lines: ['l16'], lead: .9, tail: .4, min: 4 },
-  { id: 'S', lines: ['l17'], lead: .2, tail: .4, min: 3 },
+  { id: 'S', lines: ['l17'], lead: .3, tail: .5, min: 3.2 },
   { id: 'T', lines: ['l18'], lead: 1.4, tail: .9, min: 3.4 },
   { id: 'U', lines: ['l19'], lead: .2, tail: .4, min: 3.8 },
   { id: 'V', lines: ['l20'], lead: .2, tail: .3, min: 3 },
   { id: 'Wq', lines: [], min: 2.2 },
-  { id: 'Z', lines: [], min: 2.8 },
+  { id: 'Z', lines: [], min: 4.2 },
 ];
-const TXT = { l01: "If you blink... it gets closer.", l02: "Every night, your brain paralyzes you. On purpose.", l03: "So you don't act out your dreams.", l04: "Only two things stay yours. Your breath... and your eyes.", l05: "Sometimes you wake up too early. Your mind is awake. Your body isn't.", l06: "And almost everyone sees the same thing. Someone in the room.", l07: "In Japan, it's kanashibari.", l07b: "In Kazakhstan... kara basu.", l08: "The black one that presses.", l09: "Doctors say it's just your fear center, misfiring in the dark.", l10: "That's what doctors say. They've never seen mine.", l11: "It started in March. I wake up. I can't move. And it's there.", l12: "It never moves while I'm watching. But every time I blink...", l13: "...it gets closer.", l14: "So I don't blink.", l14b: "Just move one finger. Just one.", l15: "...It was gone.", l16: "Then I could move. Light on. It was over.", l17: "Mia was still asleep. Thank God.", l18: "Mia?", l19: "She couldn't move. She was looking at something behind me.", l20: "And she was trying so hard... not to blink." };
+const TXT = Object.fromEntries(LJ.lines.map(l => [l.id, l.text]));
 let T0 = 0; const VO = [];
 for (const s of SHOTS) {
   let t = s.lead || 0;
@@ -101,8 +129,8 @@ const TOTAL = T0;
 const SH = Object.fromEntries(SHOTS.map(s => [s.id, s]));
 window.VO_TIMELINE = VO; window.SHOTS = SHOTS.map(s => ({ id: s.id, t0: s.t0, d: s.d }));
 // подсознательные кадры (существо в углу на 2–3 кадра) и микросбои
-const SUBL = [SH.B.t0 + 2.1, SH.D.t0 + 1.4, SH.H.t0 + 2.0];
-const MICRO = [SH.C.t0 + 1.2, SH.E.t0 + .6, SH.I.t0 + 2.6, SH.J.t0 + 3.2, SH.N.t0 + 1.0, SH.S.t0 + 1.8, SH.U.t0 + 2.5];
+const SUBL = [SH.C2.t0 + 2.2, SH.C7.t0 + 1.7];
+const MICRO = [SH.I.t0 + 2.6, SH.J.t0 + 3.2, SH.N.t0 + 1.0, SH.S.t0 + 1.8, SH.U.t0 + 2.5];
 
 // ===== позы =====
 const CORNER = V3(-1.5, 0, 1.0), FOOT = V3(-.55, 0, -.05), SIDE = V3(-1.05, 0, -1.85);
@@ -160,64 +188,30 @@ const SHOT = {
     cube(noah, [macroN.root]);
     return { grade: 0, edge: .25, vol: 0, hook: 1, chrom: .6, exp: .75 };
   },
-  B(u, s) { mia.head.visible = false; // наука: сверху над спящим, мозг загорается
-    stand(CORNER, u); const k = ease(u, .1, 1.2); sciFill();
-    look(V3(-.22, lerp(1.75, 1.5, ease(u, 0, s.d)), -1.45), V3(-.42, .7, -1.95), 44, -.12);
-    anatState({ k, off: -1, t: u });
-    return { grade: 2, vol: .4, labels: [{ at: brain.getWorldPosition(V3()), txt: 'REM SLEEP', sub: 'brain: wide awake', a: ease(u, .8, 1.3) }] };
-  },
-  C(u, s) { mia.head.visible = false; // тело «выключено»: свет гаснет вниз по нервам; глаза и дыхание остаются
-    stand(CORNER, u); const off = ease(u, .2, 2.4) * 1.05; sciFill();
-    const p = ease(u, 0, s.d, inoutE);
-    look(V3(lerp(-.15, -.28, p), lerp(1.4, 1.2, p), lerp(-.9, -1.55, p)), V3(-.42, .65, -1.3).lerp(faceC(noah), p), 46, -.12);
-    anatState({ k: 1, off, eyes: ease(u, s.d * .55, s.d * .7), t: u });
-    bodiesDefault(-Math.sin(u * 1.6) * .3);
-    return { grade: 2, vol: .4, labels: [{ at: V3(-.42, BED.top + .1, -1.3), txt: 'REM ATONIA', sub: 'muscles: OFF', a: ease(u, .6, 1.1) }] };
-  },
-  D(u, s) { mia.head.visible = false; // глаза распахиваются в выключенном теле
-    stand(CORNER, u); const op = ease(u, .6, .75); sciFill(.8);
-    noah.open(op); noah.look(noise(9, u * 6) * .1 * op, noise(10, u * 5) * .08 * op);
-    const f = faceC(noah); lookUp(f.clone().add(V3(.02, .34 - u * .01, .02)), f, V3(0, 0, -1), 38);
-    anatState({ k: .06, off: 1.1, eyes: 0, t: u });
-    return { grade: lerp(2, 1.6, op), vol: .2, stats: ease(u, 1.4, 2.0), glitch: op > 0 && op < 1 ? .3 : 0 };
-  },
-  E(u, s) { // гравюра «Европа»: оно у кровати склоняется над спящим (профиль)
-    mia.head.visible = false; const nf = faceC(noah);
-    stand(V3(-1.12, 0, -1.8), u, { lit: 1, yaw: Math.PI / 2, lean: .75, neck: .9, tilt: 1.0, reach: .45, pitch: .45 }); faceTo(nf); placeFace(nf.clone().add(V3(-.2, .38, .05)), nf);
-    look(V3(1.35 - u * .04, 1.0, -1.65), V3(-.75, 1.05, -1.9), 46);
-    lamp.intensity = 3; amb.intensity = .9; rim.position.set(-1.9, 1.9, -1.4); rim.intensity = 4; rim.distance = 4;
-    return { mode: 1, grade: 1, vol: 0, plate: ['EUROPE', 'the Night Hag'], pa: ease(u, .2, .6) };
-  },
-  F(u, s) { // укиё-э «Япония»: оно заглядывает через изголовье
-    mia.head.visible = false; const nf = faceC(noah);
-    stand(V3(-.42, 0, BED.z0 - .2), u, { lit: 1, yaw: 0, lean: .8, neck: 1.0, tilt: .6, reach: .3, pitch: .5 }); faceTo(nf); placeFace(nf.clone().add(V3(.02, .4, -.1)), nf);
-    look(V3(-.3, 1.55 - u * .04, -.55), V3(-.42, 1.0, -2.25), 46);
-    lamp.intensity = 2.5; amb.intensity = .9; rim.position.set(-.4, 2.3, -2.4); rim.intensity = 4; rim.distance = 4;
-    return { mode: 2, grade: 1, vol: 0, plate: ['JAPAN', 'kanashibari'], pa: ease(u, .2, .6) };
-  },
-  G(u, s) { // «Казахстан»: чёрная фигура давит на грудь
-    mia.head.visible = false; const press = ease(u, 1.4, 2.6); const nf = faceC(noah);
-    stand(V3(-1.05, 0, -1.6), u, { yaw: Math.PI / 2, lean: .95, neck: .8, tilt: .25, reach: 1, pitch: .5, curl: .8 }); cSkin.color.set(0x050505); cr.face.mat.color.set(0x0c0c0c);
-    faceTo(nf); placeFace(nf.clone().add(V3(-.1, .3, .2 - press * .04)), nf); bodiesDefault(press * 1.3);
-    look(V3(1.3 + u * .03, .95, -1.2), V3(-.7, .95, -1.8), 46);
-    lamp.intensity = 3; amb.intensity = .9; rim.position.set(-1.9, 1.9, -1.4); rim.intensity = 3; rim.distance = 4;
-    return { mode: 1, grade: 1, vol: 0, plate: ['KAZAKHSTAN', 'қара басу'], pa: ease(u, .2, .6) };
-  },
-  H(u, s) { mia.head.visible = false; // миндалина: «центр страха»
-    stand(CORNER, u); noah.head.visible = false; sciFill(.3);
-    const c = brain.getWorldPosition(V3()); const a = -.6 + u * .25;
-    look(c.clone().add(V3(Math.sin(a) * .3, .2, Math.cos(a) * .3)), c, 36);
-    const fire = ease(u, .7, 1.0) * (.75 + .25 * Math.sin(u * 22));
-    anatState({ k: .7, off: 1.1, amy: fire, t: u });
-    return { grade: 2, vol: 0, labels: [{ at: c, txt: 'AMYGDALA', sub: u > 2.2 ? 'false alarm?' : 'threat detected', a: ease(u, .9, 1.3), red: 1 }], exp: .9 };
-  },
-  I(u, s) { // научный слой гаснет — тёмная комната, наезд к углу
-    stand(CORNER, u, { tilt: 1.15 }); const f = ease(u, 0, 1.2);
-    anatState({ k: (1 - f) * .5, off: 1.1, t: u });
+  Q1(u, s) { return { sci: 'Q1' }; },
+  Q2(u, s) { return { sci: 'Q2' }; },
+  C1(u, s) { return { sci: 'C1' }; },
+  C2(u, s) { return { sci: 'C2' }; },
+  C3(u, s) { return { sci: 'C3' }; },
+  C4(u, s) { return { sci: 'C4' }; },
+  C5(u, s) { return { sci: 'C5' }; },
+  C6(u, s) { return { sci: 'C6' }; },
+  C7(u, s) { return { sci: 'C7' }; },
+  C8(u, s) { return { sci: 'C8' }; },
+  C9(u, s) { return { sci: 'C9' }; },
+  C10(u, s) { return { sci: 'C10' }; },
+  I(u, s) { // инфографика тает → тёмная комната, наезд к углу
+    stand(CORNER, u, { tilt: 1.15 }); const f = ease(u, 0, 1.1);
     const p = ease(u, 0, s.d, inoutE);
     look(V3(lerp(-.4, -.55, p), lerp(1.7, 1.35, p), lerp(-1.7, -1.0, p)), V3(-1.5, 1.4, 1.0), 50);
     cr.root.visible = u > s.d - .9;   // фигура появляется в углу на последних кадрах
-    return { grade: lerp(2, 0, f), vol: f, glitch: u > s.d - .95 && u < s.d - .8 ? .8 : 0 };
+    return { grade: 0, vol: f, sciOver: 1 - f, glitch: u > s.d - .95 && u < s.d - .8 ? .8 : 0 };
+  },
+  J0(u, s) { // общий план: двое спят. Мия — длинные волосы на подушке
+    cr.root.visible = false; const p = ease(u, 0, s.d, inoutE);
+    look(V3(lerp(-.05, 0, p), lerp(1.95, 1.85, p), lerp(-.45, -.7, p)), V3(0, .7, -2.12), 60);
+    street.target.position.set(0, .6, -2.0); street.intensity = 150; amb.intensity = .5; rim.position.set(.3, 1.9, -1.5); rim.intensity = 2.2; rim.distance = 3.5; rim.color.set(0x9fbfff);
+    return { grade: 0, vol: .7 };
   },
   J(u, s) { // POV: оно в углу
     stand(CORNER, u, { tilt: 1.15 + Math.sin(u * .7) * .03 });
@@ -276,19 +270,19 @@ const SHOT = {
     const tg = u < 1.6 ? V3(lerp(-.42, -1.25, ease(u, .7, 1.1)), lerp(1.9, .9, up), lerp(1, -2.3, ease(u, .7, 1.1))) : V3(lerp(-1.25, -.6, ease(u, 1.6, 2.4)), lerp(.9, 1.1, ease(u, 1.6, 2.4)), lerp(-2.3, 1.5, ease(u, 1.6, 2.4)));
     look(p.add(V3(noise(1, u * 3) * .01, 0, 0)), tg, 62);
     if (lit) { lamp.intensity = 4.5; shadeM.emissiveIntensity = 2.2; }
-    return { grade: lit ? 1 : 0, edge: lit ? .3 : .7, vol: lit ? .15 : 1, fade: u < .25 ? 0 : 1, exp: lit ? lerp(2.2, 1, ease(u, 1.35, 1.8)) : 1 };
+    return { clean: 1, grade: lit ? 1 : 0, edge: lit ? .3 : .7, vol: lit ? .15 : 1, fade: u < .25 ? 0 : 1, exp: lit ? lerp(2.2, 1, ease(u, 1.35, 1.8)) : 1 };
   },
   S(u, s) { // Мия спит
     cr.root.visible = false; noah.head.visible = false; lamp.intensity = 4.5; shadeM.emissiveIntensity = 2.2;
-    look(V3(-.25, 1.3, -1.75), V3(1.15, .6, -2.24), 32 - u * .8);
-    return { grade: 1, edge: .3, vol: .15 };
+    look(V3(-.42, 1.55, -1.75), MIA_H.clone().add(V3(.05, 0, .12)), 46 - u * 1.2); rim.position.set(-.2, 1.5, -1.6); rim.intensity = .5; rim.distance = 3; rim.color.set(0xffd2a8);
+    return { clean: 1, grade: 1, edge: .3, vol: .15 };
   },
   T(u, s) { // «Mia?» — прядь сползает с лица: глаз открыт, не моргает
     cr.root.visible = false; noah.head.visible = false; lamp.intensity = 4.5; shadeM.emissiveIntensity = 2.2;
     const sw = ease(u, .7, 1.5, inoutE); macroHair.visible = true; macroHair.position.set(sw * .03, sw * .05, sw * .004);
     useMacro(mia, macroM, 1, .25 + noise(12, u * 8) * .01, .06);
     eyeECU(mia, u, lerp(.2, .15, ease(u, 0, s.d)), -.01, 30); rim.intensity = 0; cube(mia, [macroM.root]);
-    return { grade: 1, edge: .35, vol: .1 };
+    return { clean: 1, grade: .55, edge: .35, vol: .1 };
   },
   U(u, s) { // глаз Мии крупно: в роговице — Ноа и ОНО за ним
     stand(V3(-1.25, 0, -1.6), u, { lit: 1, yaw: yawTo(V3(-1.25, 0, -1.6), MIA_H), tilt: 1.2, lean: .2, neck: .6, reach: 0, pitch: .2 });
@@ -296,7 +290,7 @@ const SHOT = {
     lamp.intensity = 4.5; shadeM.emissiveIntensity = 2.2; useMacro(mia, macroM, 1, .25, .08 + noise(13, u * 9) * .015);
     eyeECU(mia, u, lerp(.085, .075, ease(u, 0, s.d)), -.005, 30); rim.intensity = 0;
     cube(mia, [macroM.root]);
-    return { grade: 1, edge: .3, vol: 0, chrom: .5, refl: ease(u, .3, 1.2) };
+    return { clean: 1, grade: .55, edge: .3, vol: 0, chrom: .5, refl: ease(u, .3, 1.2) };
   },
   V(u, s) { // её глаз дрожит, слеза
     stand(V3(-1.25, 0, -1.6), u, { lit: 1, yaw: yawTo(V3(-1.25, 0, -1.6), MIA_H), tilt: 1.25, lean: .25, neck: .65, reach: 0, pitch: .25 });
@@ -305,7 +299,7 @@ const SHOT = {
     eyeECU(mia, u, .075, -.004, 28, noise(15, u) * .02);
     tear.visible = true; const e = eyeW(mia); tear.position.copy(e).add(V3(-.005, -.012 - ease(u, .5, s.d) * .015, .01));
     cube(mia, [macroM.root]);
-    return { grade: 1, edge: .35, vol: 0, chrom: .5, refl: 1 };
+    return { clean: 1, grade: .55, edge: .35, vol: 0, chrom: .5, refl: 1 };
   },
   Wq(u, s) { // ложный покой → она моргает → лампа гаснет → СКРИМЕР 3 (резкий разворот)
     const blink = u > .95 && u < 1.2, dark = u > 1.18, scream = u > 1.42;
@@ -319,7 +313,13 @@ const SHOT = {
     const on = v < .62;
     return { grade: 0, scream: on ? 1 : 0, flash: v < .05 ? 1 : 0, shake: on ? .04 : 0, fade: on ? 1 : 0, exp: .8, vol: 0 };
   },
-  Z(u, s) { return { fade: 0, end: 1 }; },
+  Z(u, s) { // финал: тёмная стена в полосах света, вопрос + лайк/коммент; в углу проступает лицо
+    noah.head.visible = false; mia.head.visible = false; const p = ease(u, 0, s.d);
+    look(V3(-.2, 1.15, -1.2 + p * .1), V3(-1.7, 1.25, 1.2), 52);
+    stand(CORNER, u, { tilt: 1.25 + ease(u, s.d - .9, s.d) * .2 }); cr.root.visible = u > s.d - 1.0;
+    if (cr.root.visible) lightFace(faceW(), camera.position, .25 * ease(u, s.d - 1.0, s.d - .3));
+    return { grade: 0, vol: .8, end2: 1, exp: .8 };
+  },
 };
 
 function DBG(T) { // отладочные виды
@@ -387,17 +387,31 @@ function plate(p, a) { if (a <= 0) return;
   txt(p[0], 540, 250, 70, { font: 'Corm', ls: 14, alpha: a, color: '#2a1608', shadow: false });
   txt('— ' + p[1] + ' —', 540, 330, 54, { font: 'CormI', alpha: a, color: '#3a2410', shadow: false });
 }
-function reflection(a, t) { // отражение в роговице Мии: Ноа и за ним ОНО (рисуется поверх зрачка)
+function reflection(a, t) {
   const e = macroM.eye.getWorldPosition(V3()), f = faceN(mia), up = upN(mia);
-  const c = proj(e.clone().addScaledVector(f, .012)), r = Math.hypot(...proj(e.clone().addScaledVector(f, .012).addScaledVector(up, .0058)).slice(0, 2).map((v, i) => v - c[i]));
-  ctx.save(); ctx.scale(K, K); ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, 7); ctx.clip(); ctx.globalAlpha = a * .62; ctx.filter = `blur(${(r / 70).toFixed(1)}px)`;
-  const g = ctx.createRadialGradient(c[0] - r * .2, c[1] - r * .3, 1, c[0], c[1], r); g.addColorStop(0, 'rgba(255,190,120,.55)'); g.addColorStop(1, 'rgba(60,30,10,0)'); ctx.fillStyle = g; ctx.fillRect(c[0] - r, c[1] - r, 2 * r, 2 * r);
-  const sx = c[0] - r * .1, sy = c[1] + r * .15, k = r / 60;
-  ctx.fillStyle = 'rgba(10,6,4,.95)'; ctx.beginPath(); ctx.ellipse(sx, sy - 18 * k, 9 * k, 11 * k, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(sx, sy + 14 * k, 22 * k, 16 * k, 0, Math.PI, 0); ctx.fill(); // Ноа
-  const bx = sx + 20 * k + Math.sin(t * .7) * k, by = sy - 34 * k; ctx.save(); ctx.translate(bx, by); ctx.rotate(1.0);
-  ctx.fillStyle = 'rgba(205,210,200,.9)'; ctx.beginPath(); ctx.ellipse(0, 0, 6 * k, 9 * k, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.9)'; ctx.beginPath(); ctx.arc(-2.2 * k, -1 * k, 1.6 * k, 0, 7); ctx.arc(2.2 * k, -1 * k, 1.6 * k, 0, 7); ctx.fill(); ctx.restore(); // бледное лицо над плечом
-  ctx.fillStyle = 'rgba(15,12,10,.85)'; ctx.beginPath(); ctx.moveTo(bx - 4 * k, by + 8 * k); ctx.lineTo(bx + 5 * k, by + 8 * k); ctx.lineTo(bx + 9 * k, by + 60 * k); ctx.lineTo(bx - 7 * k, by + 60 * k); ctx.fill();
+  const c = proj(e.clone().addScaledVector(f, .012)); const c2 = proj(e.clone().addScaledVector(f, .012).addScaledVector(up, .0062)); const r = Math.hypot(c2[0] - c[0], c2[1] - c[1]);
+  ctx.save(); ctx.scale(K, K); ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, 7); ctx.clip(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = a * .85;
+  ctx.translate(c[0], c[1]); ctx.scale(-1, 1); ctx.filter = 'contrast(1.4) brightness(1.5)'; ctx.drawImage(reflCv, -r * 1.05, -r * 1.05, r * 2.1, r * 2.1);
   ctx.restore();
+}
+function heart(x, y, s, fill, a) { ctx.save(); ctx.scale(K, K); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(s, s); ctx.beginPath(); ctx.moveTo(0, 18); ctx.bezierCurveTo(-34, -6, -22, -34, 0, -16); ctx.bezierCurveTo(22, -34, 34, -6, 0, 18); ctx.closePath(); ctx.lineWidth = 4 / s; ctx.strokeStyle = '#fff'; ctx.fillStyle = '#ff3b4e'; if (fill) { ctx.shadowColor = '#ff3b4e'; ctx.shadowBlur = 25; ctx.fill(); } else ctx.stroke(); ctx.restore(); }
+function bubble(x, y, s, dots, a) { ctx.save(); ctx.scale(K, K); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(s, s); ctx.lineWidth = 4 / s; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, -4, 30, 23, 0, 0, 7); ctx.moveTo(-14, 16); ctx.lineTo(-22, 30); ctx.lineTo(-2, 18); ctx.stroke(); ctx.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { ctx.globalAlpha = a * clamp(dots * 3 - i); ctx.beginPath(); ctx.arc(-12 + i * 12, -4, 3.6, 0, 7); ctx.fill(); } ctx.restore(); }
+function endCard2(u, d) {
+  ctx.save(); ctx.scale(K, K); ctx.fillStyle = `rgba(0,0,0,${.35 * ease(u, 0, .5)})`; ctx.fillRect(0, 0, 1080, 1920); ctx.restore();
+  const a1 = ease(u, .1, .6), a2 = ease(u, .45, .95);
+  txt('Has this ever', 540, 600, 92, { font: 'Corm', alpha: a1, blur: 30 });
+  txt('happened to you?', 540, 700, 92, { font: 'Corm', alpha: a2, blur: 30, color: '#dfe9ff' });
+  // кнопки
+  const b1 = ease(u, 1.0, 1.3), b2 = ease(u, 1.5, 1.8); const tap = clamp((u - 1.7) / .25), pulse = 1 + .35 * Math.sin(clamp(tap) * Math.PI);
+  ctx.save(); ctx.scale(K, K);
+  [[1180 / 2 - 230, 960, b1], [1180 / 2 - 230, 1110, b2]].forEach(([x, y, a], i) => { ctx.globalAlpha = a * .9; ctx.fillStyle = 'rgba(10,14,24,.75)'; ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; const w = 720, h = 112; ctx.beginPath(); ctx.roundRect(540 - w / 2, y - h / 2, w, h, 56); ctx.fill(); ctx.stroke(); });
+  ctx.restore();
+  heart(540 - 270, 960, 1.3 * (u > 1.7 ? pulse : 1), u > 1.75, b1);
+  txt('like if it happened to you', 540 + 40, 962, 40, { font: 'Inter', weight: 700, alpha: b1, shadow: false });
+  bubble(540 - 270, 1112, 1.2 * (1 + .2 * Math.sin(clamp((u - 2.3) / .25) * Math.PI)), clamp((u - 2.3) / .6), b2);
+  txt('what did YOU see?', 540 + 40, 1112, 40, { font: 'Inter', weight: 700, alpha: b2, shadow: false });
+  if (u > 1.75 && u < 2.4) for (let i = 0; i < 9; i++) { const k = (u - 1.75) / .65, an = i / 9 * 6.28; ctx.save(); ctx.scale(K, K); ctx.globalAlpha = (1 - k) * b1; ctx.fillStyle = '#ff6b7a'; ctx.beginPath(); ctx.arc(270 + Math.cos(an) * 70 * k, 960 + Math.sin(an) * 70 * k, 6 * (1 - k) + 2, 0, 7); ctx.fill(); ctx.restore(); }
+  txt('now look at the corner of your room.', 540, 1300, 36, { font: 'CormI', alpha: ease(u, d - 1.4, d - 1.0) * (1 - ease(u, d - .25, d)), color: '#9fb4d6' });
 }
 function endCard(u) {
   const a = ease(u, .1, .5);
@@ -406,6 +420,17 @@ function endCard(u) {
   txt('glean.', 540, 1110, 76, { font: 'Inter', weight: 900, alpha: ease(u, 1.2, 1.5) });
 }
 
+const sciOff = document.createElement('canvas'); sciOff.width = W; sciOff.height = H;
+// отражение в роговице Мии: настоящий рендер сцены из её глаза (Ноа склонился, за ним ОНО)
+const reflCv = document.createElement('canvas'); reflCv.width = reflCv.height = 256; const reflCam = new THREE.PerspectiveCamera(70, 1, .02, 20);
+function reflRender() {
+  scene.updateMatrixWorld(); const e = eyeW(mia), f = faceN(mia), up = upN(mia);
+  reflCam.position.copy(e).addScaledVector(f, .03); reflCam.up.set(0, 1, 0); reflCam.fov = 80; reflCam.updateProjectionMatrix(); reflCam.lookAt(noah.head.getWorldPosition(V3()).add(V3(-.15, .35, 0)));
+  const vis = [macroM.root.visible, mia.head.visible, macroHair.visible]; macroM.root.visible = mia.head.visible = macroHair.visible = false;
+  const oldW = renderer.domElement.width; renderer.setRenderTarget(null); renderer.setViewport(0, 0, 256, 256); renderer.render(scene, reflCam);
+  const c = reflCv.getContext('2d'); c.clearRect(0, 0, 256, 256); c.drawImage(renderer.domElement, 0, renderer.domElement.height - 256, 256, 256, 0, 0, 256, 256);
+  renderer.setViewport(0, 0, W, H); [macroM.root.visible, mia.head.visible, macroHair.visible] = vis;
+}
 // ===== кадр =====
 window.SCENE = { duration: TOTAL, fps: 30, width: W, height: H };
 let fontsReady = null;
@@ -424,19 +449,23 @@ window.renderFrame = async T => {
   let st = SHOT[s.id](u, s) || {};
   if (T >= 1000) st = DBG(T);
   if (sub) { stand(CORNER, T, { tilt: 1.4, jaw: .5 }); cr.root.visible = true; anatState({ k: 0 }); povLook(V3(-1.6, 1.25, 1.9), T, 50); noah.head.visible = false; st = { grade: 0, edge: .6, vol: 1, glitch: .6, exp: 1.3 }; }
+  if (st.sci && !sub) { ctx.setTransform(K, 0, 0, K, 0, 0); ctx.globalAlpha = 1; sciCtx(ctx); SCI[st.sci](u, s.d); ctx.setTransform(1, 0, 0, 1, 0, 0); subs(T, st); return; }
+  if (st.refl) reflRender();
   updateBlanket(); updateSet(T, st.vol ?? 1); scene.updateMatrixWorld();
-  POST.uT.value = T; POST.uSeed.value = s.t0; POST.uGrade.value = st.grade ?? 0; POST.uEdge.value = st.edge ?? 0; POST.uLid.value = clamp(st.lid || 0); POST.uWet.value = st.wet || 0;
-  POST.uChrom.value = st.chrom ?? .3; POST.uMode.value = st.mode || 0; POST.uScream.value = st.scream || 0; POST.uFlash.value = st.flash || 0; POST.uRed.value = st.red || 0;
-  POST.uFade.value = st.fade ?? 1; POST.uExp.value = (st.exp ?? 1) * (st.mode ? 1.6 : 1); POST.uBloom.value = st.mode ? 0 : .35; POST.uGrain.value = st.mode ? .02 : (st.scream ? .14 : .07);
+  POST.uT.value = T; POST.uSeed.value = s.t0; POST.uGrade.value = st.grade ?? 0; POST.uEdge.value = st.clean ? 0 : (st.edge ?? 0); POST.uLid.value = clamp(st.lid || 0); POST.uWet.value = st.wet || 0;
+  POST.uChrom.value = st.clean ? 0 : (st.chrom ?? .3); POST.uMode.value = st.mode || 0; POST.uScream.value = st.scream || 0; POST.uFlash.value = st.flash || 0; POST.uRed.value = st.red || 0;
+  POST.uFade.value = st.fade ?? 1; POST.uExp.value = (st.exp ?? 1) * (st.mode ? 1.6 : 1); POST.uBloom.value = st.mode ? 0 : .35; POST.uGrain.value = st.clean ? 0 : (st.scream ? .05 : .022);
   let gl = st.glitch || 0; for (const m of MICRO) if (T >= m && T < m + .07) gl = Math.max(gl, .5); POST.uGlitch.value = gl;
   const sk = st.shake || 0; POST.uShake.value.set((h1(T * 91) - .5) * sk, (h1(T * 37) - .5) * sk);
   renderFrameGL();
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(renderer.domElement, 0, 0);
   if (st.hook) hookText(u, s.d);
+  if (st.sciOver > 0) { const c2 = sciOff.getContext('2d'); c2.setTransform(K, 0, 0, K, 0, 0); sciCtx(c2); SCI.C10(99, SH.C10.d); ctx.save(); ctx.globalAlpha = st.sciOver; ctx.drawImage(sciOff, 0, 0); ctx.restore(); }
   if (st.refl) reflection(st.refl, T);
   if (st.labels) labels(st.labels);
   if (st.stats) stats(st.stats);
   if (st.plate) plate(st.plate, st.pa);
+  if (st.end2) endCard2(u, s.d);
   if (st.end) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); endCard(u); }
-  if (!st.scream && !st.end) subs(T, st);
+  if (!st.scream && !st.end && !st.end2) subs(T, st);
 };

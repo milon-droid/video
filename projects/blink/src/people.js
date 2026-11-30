@@ -155,7 +155,7 @@ export function makeMacroEye(o = {}) {
   eye.add(cor);
   // кожа вокруг: сетка, высота пересчитывается от раскрытия век
   const NX = 200, NY = 150, sg = new THREE.PlaneGeometry(.15, .11, NX, NY), SP = sg.attributes.position, base = SP.array.slice();
-  const skinM = new THREE.MeshPhysicalMaterial({ map: skinColT, bumpMap: poreT, bumpScale: 2.2, roughnessMap: poreT, roughness: .48, sheen: .5, sheenColor: new THREE.Color(0xff9c88), sheenRoughness: .45, clearcoat: .04, clearcoatRoughness: .5, side: THREE.DoubleSide });
+  const skinM = new THREE.MeshPhysicalMaterial({ map: skinColT, bumpMap: poreT, bumpScale: .7, roughnessMap: poreT, roughness: .48, sheen: .5, sheenColor: new THREE.Color(0xff9c88), sheenRoughness: .45, clearcoat: .04, clearcoatRoughness: .5, side: THREE.DoubleSide });
   if (o.tone) skinM.color.set(o.tone);
   const LU = { uOp: { value: 1 } };
   skinM.onBeforeCompile = sh => { sh.uniforms.uOp = LU.uOp;

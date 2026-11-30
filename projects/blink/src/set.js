@@ -72,7 +72,7 @@ blT.repeat.set(5, 5);
 const blanketM = new THREE.MeshPhysicalMaterial({ color: 0x8a94a8, roughness: .95, sheen: 1, sheenRoughness: .6, sheenColor: new THREE.Color(0x8899bb), map: blT, side: THREE.DoubleSide });
 const BW2 = 2.0, BL = 1.75, NX = 110, NZ = 100;
 const blanketG = new THREE.PlaneGeometry(BW2, BL, NX, NZ); blanketG.rotateX(-Math.PI / 2);
-export const blanket = new THREE.Mesh(blanketG, blanketM); blanket.position.set(0, 0, BED.z1 - BL / 2 + .08); blanket.castShadow = blanket.receiveShadow = true; scene.add(blanket);
+export const blanket = new THREE.Mesh(blanketG, blanketM); blanket.position.set(0, 0, BED.z1 - BL / 2 + .22); blanket.castShadow = blanket.receiveShadow = true; scene.add(blanket);
 const bP = blanketG.attributes.position, bBase = bP.array.slice();
 export function blanketH(x, z) { // x,z мира → высота
   const edge = Math.max(Math.abs(x) - .8, 0, z - (BED.z1 + .02));
