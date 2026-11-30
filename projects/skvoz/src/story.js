@@ -2,7 +2,7 @@
 (function () {
   const { lerp, clamp, ss, eio, eo, back, seg, hash, noise1, cr, ell, rect } = E;
   const P = E.PAL;
-  const DUR = 65.6;
+  const DUR = 69.0;
   window.DURATION = DUR; window.SCENE = { duration: DUR };
 
   // ---------- поезд: скорость и пройденный путь (одна функция для всех планов)
@@ -258,7 +258,7 @@
     E._handCol = 0; E.toolHand(445 + Math.cos(lt * 7) * 25, 1150 + Math.sin(lt * 9) * 12 + (c > 0 ? 0 : 40), 'brush', 2.7, .5);
   });
   // ===== общая страница: его карандаш + её кисть рисуют их двоих (как в v2)
-  add(59.6, DUR, (t, lt) => {
+  add(59.6, 65.0, (t, lt) => {
     E.cam(360, 660, 1.05 - lt * .01);
     E.pen([[60, 120], [60, 1200]], { w: 1.2, a: .25 });
     const k = seg(lt, .1, 2.6), c = seg(lt, 1.4, 3.6);
@@ -272,6 +272,31 @@
     if (lt > 1.3 && lt < 4.0) E.toolHand(500 + Math.sin(lt * 5) * 70, 900 + Math.cos(lt * 4) * 50, 'brush', .5, .8);
     if (lt > 4.15 && lt < 4.9) E.toolHand(300 + seg(lt, 4.2, 4.8) * 140, 1015, 'pencil', -.45, .8);
   }, .3);
+
+  // ===== CTA: последняя страница её блокнота — пустое место напротив, на сиденье её шарф
+  add(65.0, DUR, (t, lt) => {
+    E.pa = .55;
+    E.rv = 6 + Math.pow(seg(lt, .05, 1.2), 1.3) * 420; E.wg = ss(.7, 1.9, lt);
+    E.cam(505, 770 - lt * 4, 1.55 + lt * .015);
+    E.carriage({ dist: 6000 + t * 120, weather: 'sun', col: 1, speed: .4 });
+    E.table({ col: 1 });
+    // шарф брошен на сиденье: мягкая вязаная лента — перекинута через спинку, петлёй на подушке, конец свисает
+    const C0 = E.cr([[640, 740], [628, 800], [612, 862], [580, 884], [530, 880], [486, 884], [474, 898], [500, 910], [536, 914], [552, 950], [548, 1000]], 8);
+    const L0 = [], R0 = [];
+    C0.forEach((p, i) => { const q = C0[Math.min(i + 1, C0.length - 1)], r = C0[Math.max(i - 1, 0)], dx = q[0] - r[0], dy = q[1] - r[1], d = Math.hypot(dx, dy) || 1;
+      const w = 15 + 3 * Math.sin(i * .5); L0.push([p[0] - dy / d * w, p[1] + dx / d * w]); R0.push([p[0] + dy / d * w, p[1] - dx / d * w]); });
+    const SCF = L0.concat(R0.slice().reverse());
+    E.knock(SCF); E.knockC(SCF);
+    E.wash(SCF, P.red, .8, { seed: 5, rough: 1.5 });
+    E.wash(SCF, [150, 30, 36], .25, { seed: 6, rough: 3, layer: false });
+    E.pen(L0, { w: 2.2, a: .8 }); E.pen(R0, { w: 2.2, a: .8 });
+    for (let i = 3; i < C0.length - 2; i += 3) E.pen([L0[i], R0[i]], { w: 1.1, a: .35, sketch: false });   // вязка
+    [[4, 7], [17, 21], [33, 37], [49, 52]].forEach(([i, j]) => E.pen(E.cr([L0[i], C0[(i + j) >> 1], R0[j]], 4), { w: 1.4, a: .5 }));   // складки
+    const e0 = L0[L0.length - 1], e1 = R0[R0.length - 1];
+    for (let i = 0; i <= 5; i++) { const x = E.lerp(e0[0], e1[0], i / 5), y = E.lerp(e0[1], e1[1], i / 5); E.pen([[x, y], [x + 1, y + 14]], { w: 1.6, a: .7, sketch: false }); }
+    E.rv = undefined; E.wg = 1; E.pa = 1;
+    E.blot(560, 420, 220 * eo(seg(lt, 1.0, 2.6)), P.yellow, .22, { seed: 77 });   // тёплый свет на пустом месте
+  }, .32);
 
   // ---------- надписи поверх (стикеры)
   function overlays(T, o) {
@@ -294,7 +319,17 @@
       E.hand('HE NEVER SAYS HI.', 360, 285, 46, seg(T, 42.4, 42.95), { ctx: o, color: '#24427e', w: 4.4, rot: -.02 });
       E.hand('SO... HI.', 380, 1060, 70, seg(T, 42.95, 43.35), { ctx: o, color: '#24427e', w: 6.5, rot: -.04 });
     }
-    if (T > 60.2) {
+    if (T > 65.4) {
+      const c = '#24427e';
+      E.hand('WHO WOULD', 360, 205, 58, seg(T, 65.55, 66.1), { ctx: o, color: c, w: 5.4, rot: -.03 });
+      E.hand('YOU DRAW?', 372, 285, 58, seg(T, 66.05, 66.6), { ctx: o, color: c, w: 5.4, rot: -.02 });
+      E.hand('TAG THEM', 230, 640, 58, seg(T, 66.8, 67.3), { ctx: o, color: c, w: 5.4, rot: -.04 });
+      const ap = seg(T, 67.3, 67.75);   // стрелка чернилами — на пустое место
+      if (ap > 0) { const A = E.cut(E.bz([250, 680], [270, 760], [330, 800], [415, 805], 20), ap); o.save(); o.strokeStyle = c; o.lineWidth = 5.4; o.lineCap = 'round'; o.lineJoin = 'round';
+        o.beginPath(); A.forEach((p, i) => i ? o.lineTo(p[0], p[1]) : o.moveTo(p[0], p[1])); o.stroke();
+        if (ap >= 1) { o.beginPath(); o.moveTo(392, 787); o.lineTo(416, 805); o.lineTo(390, 822); o.stroke(); } o.restore(); }
+    }
+    if (T > 60.2 && T < 65.3) {
       E.note(o, 360, 175, 560, 110, -.02, [["DON'T WAIT 7 MONTHS", 48]], seg(T, 60.2, 60.8));
       E.note(o, 370, 295, 620, 110, .015, [['TO REGRET IT FOR 70 YEARS.', 33]], seg(T, 61.6, 62.3));
     }
@@ -324,7 +359,7 @@
       } else E.page(0, () => s.fn(T, T - s.t0));
     }
     E.overlay(o => overlays(T, o));
-    const fade = ss(64.8, 65.6, T) * .92;
+    const fade = ss(68.5, 69.0, T) * .92;
     E.compose(flip, fade);
   };
   window.grab = () => E.grab(); window.ready = true;

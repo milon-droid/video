@@ -3,7 +3,7 @@
 настоящие записи карандаша/ластика/страниц (CC0), двери и смех (Oculus, CC BY 4.0).
 python3 projects/skvoz/audio/score.py → projects/skvoz/audio/mix.wav"""
 import numpy as np, subprocess, os, wave
-SR = 48000; DUR = 65.6
+SR = 48000; DUR = 69.0
 ROOT = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(ROOT, '../../../assets/sfx-library')
 rng = np.random.default_rng(214)
@@ -46,7 +46,7 @@ def speed(t):
 T = np.arange(N) / SR
 sp = speed(T)
 # в «нарисованных» планах (крупные, её блокнот) поезд тише
-inside = 1 - .6 * (ss(6.7, 6.9, T) - ss(15.0, 15.3, T)) - .3 * (ss(18.7, 18.9, T) - ss(27.3, 27.5, T)) - .55 * (ss(35.0, 35.3, T) - ss(43.9, 44.1, T)) - .6 * (ss(56.7, 56.9, T) - ss(65, 65.6, T))
+inside = 1 - .6 * (ss(6.7, 6.9, T) - ss(15.0, 15.3, T)) - .3 * (ss(18.7, 18.9, T) - ss(27.3, 27.5, T)) - .55 * (ss(35.0, 35.3, T) - ss(43.9, 44.1, T)) - .6 * (ss(56.7, 56.9, T) - ss(64.9, 65.3, T))
 rum = lp(rng.standard_normal(N), 90) * 9 + lp(rng.standard_normal(N), 400) * .6
 rum *= (.25 + .75 * sp) * np.clip(inside, .2, 1) * .5 * ss(3.2, 3.7, T)
 add(rum, 0, .9, 0)
@@ -188,6 +188,13 @@ add(piano(74, 4, .55), 60.2, .4, 0, .5); add(piano(78, 4, .5), 61.6, .35, 0, .5)
 arpeggio(59.6, 1, dens=1, vel=.4, mel=False)
 for m in [38, 50, 57, 62, 66, 69, 76]: add(piano(m, 4.5, .55), 63.2, .3, (m - 57) / 40, .5)
 add(WRITE[:int(SR * .6)], 63.8, .4, 0); add(bell(86, .3), 64.0, .3, .2, .7)
+# CTA: её последняя страница — пустое место, шарф; надпись её чернилами
+add(PAGE, 65.0, .5, -.1)
+for t in (65.7, 66.1, 66.5, 66.9): add(SLIDE[:int(SR * .3)], t, .2, .3)
+add(WRITE[:int(SR * .55)], 65.55, .4, 0); add(WRITE[:int(SR * .55)], 66.05, .4, 0); add(WRITE[:int(SR * .5)], 66.8, .4, -.1)
+add(PENCIL[:int(SR * .45)], 67.3, .35, .1); add(TICK, 67.75, .5, .1)
+for i, m in enumerate([69, 74, 78, 81]): add(piano(m, 3, .35), 65.4 + i * .55, .25, -.2 + i * .12, .6)
+add(bell(86, .25), 67.8, .25, .2, .7); add(pad([50, 57, 62, 66], 3.8, .06), 65.2)
 
 # ---------- реверб (простые гребёнки) и мастер-сумма
 def reverb(x):
