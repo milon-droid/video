@@ -6,7 +6,9 @@ const C = { bg0: '#060a12', bg1: '#0c1626', cy: '#6fe3ff', cy2: '#2b8fb3', wh: '
 let g = null; export function sciCtx(c) { g = c; }
 const E = (u, a, b, f = sm) => ease(u, a, b, f);
 
+export let NOBG = false;
 export function bg(u, k = 1, dark = 0) {
+  if (NOBG) return;
   const gr = g.createLinearGradient(0, 0, 0, 1920); gr.addColorStop(0, C.bg1); gr.addColorStop(1, C.bg0);
   g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
   g.save(); g.globalAlpha = .06 * k; g.strokeStyle = C.cy; g.lineWidth = 1;
@@ -147,3 +149,23 @@ export const SCI = {
 };
 function creatureFree(x, y, k, a) { g.save(); g.globalAlpha = a; g.strokeStyle = C.cy; g.lineWidth = 5; g.lineCap = 'round'; const s = Math.sin(k * Math.PI * 2);
   g.beginPath(); g.arc(x, y - 50, 14, 0, 7); g.moveTo(x, y - 36); g.lineTo(x, y + 10); g.moveTo(x, y - 24); g.lineTo(x + 26 * s, y - 2); g.moveTo(x, y - 24); g.lineTo(x - 26 * s, y - 2); g.moveTo(x, y + 10); g.lineTo(x + 22 * s, y + 46); g.moveTo(x, y + 10); g.lineTo(x - 22 * s, y + 46); g.stroke(); g.restore(); }
+
+// ===== оверлеи поверх 3D-кадра (стеклянные панели) =====
+function glass(x, y, w, h, a) { g.save(); g.globalAlpha = a; g.fillStyle = 'rgba(6,12,24,.62)'; g.strokeStyle = 'rgba(111,227,255,.35)'; g.lineWidth = 2; rr(x, y, w, h, 28); g.fill(); g.stroke(); g.restore(); }
+function inPanel(fn, u, d, y0, sc, a) { NOBG = true; g.save(); g.globalAlpha = a; g.translate(540, y0); g.scale(sc, sc); g.translate(-540, -y0); fn(u, d); g.restore(); NOBG = false; }
+export const OV = {
+  Q1(u, d) { T(typed('Have you ever woken up', E(u, .1, 1.1)), 540, 330, 70, { w: 900, glow: 18, c: C.wh }); T(typed("and couldn't move?", E(u, 1.2, 2.0)), 540, 420, 70, { w: 900, c: C.cy, glow: 24 }); },
+  Q2(u, d) { const k = E(u, 0, .6, outE); glass(120, 250, 840, 420, E(u, 0, .4) * .9);
+    T('SLEEP', 540, 380, 130, { w: 900, al: k, ls: 18 * (1 - k) + 6 }); T('PARALYSIS', 540, 510, 130, { w: 900, c: C.cy, glow: 30, al: E(u, .25, .8), ls: 6 });
+    T('your brain wakes up \u2014 your body doesn\u2019t', 540, 610, 34, { f: 'Plex', w: 500, c: '#a9bdd6', al: E(u, .9, 1.4) }); },
+  C1(u, d) { const a = E(u, 0, .4); glass(70, 200, 940, 760, a); inPanel(SCI.C1, u, d, 300, .82, a); },
+  C2(u, d) { glass(70, 200, 940, 760, 1); inPanel((uu) => { SCI.C1(10, 10); }, 0, 0, 300, .82, 1);
+    const X0 = 140, X1 = 960; NOBG = true; g.save(); g.translate(540, 300); g.scale(.82, .82); g.translate(-540, -300);
+    [5, 9, 12, 14, 15].forEach((i, k) => { const a = pop(u, .2 + k * .28); if (a <= 0) return; const x = lerp(X0, X1, i / 16); g.save(); g.globalAlpha = clamp(a); g.fillStyle = C.red; g.shadowColor = C.red; g.shadowBlur = 25; g.beginPath(); g.arc(x, 680, 14 * a, 0, 7); g.fill(); g.restore(); });
+    g.restore(); NOBG = false; chip('REM = DREAMS', 330, 1050, E(u, 1.3, 1.7), C.red); T('\u00d74\u20135 per night', 760, 1050, 44, { w: 900, c: C.red, glow: 20, al: E(u, 1.6, 2) }); },
+  C4(u, d) { chip('\u2713 BREATHING', 330, 330, E(u, .5, .9), C.cy); chip('\u2713 EYES', 750, 330, E(u, 1.6, 2.0), C.wh); T('everything else: OFF', 540, 420, 36, { f: 'Plex', w: 700, c: C.red, al: E(u, .9, 1.3), glow: 12 }); },
+  C5(u, d) { const fl = (u > 1.9 && u < 2.05); T('MIND', 540, 300, 96, { w: 900, c: C.cy, glow: 30, al: E(u, .7, 1.0) }); T('AWAKE', 540, 385, 40, { f: 'Plex', w: 700, c: C.cy, al: E(u, .8, 1.1) });
+    T('BODY', 540, 1520, 96, { w: 900, c: fl ? C.wh : C.red, glow: 30, al: E(u, 1.3, 1.6) }); T('STILL OFF', 540, 1605, 40, { f: 'Plex', w: 700, c: C.red, al: E(u, 1.4, 1.7) }); },
+  C6(u, d) { const a = E(u, 0, .3); glass(250, 190, 580, 560, a); NOBG = true; g.save(); g.globalAlpha = a; g.translate(540, 450); g.scale(.6, .6); g.translate(-540, -860); SCI.C6(u, d); g.restore(); NOBG = false; },
+  C8(u, d) { NOBG = true; g.save(); g.translate(540, 300); g.scale(.82, .82); g.translate(-540, -300); SCI.C8(u, d); g.restore(); NOBG = false; },
+};

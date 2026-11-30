@@ -7,7 +7,7 @@ import { makeCreature, poseCreature, cSkin } from './creature.js';
 import { anat, brain, setBody, anatState } from './anatomy.js';
 import D from '../vo/durations.json';
 import LJ from '../vo/lines.json';
-import { SCI, sciCtx, bg as sciBg, creatureLines } from './sci.js';
+import { SCI, OV, sciCtx, bg as sciBg, creatureLines } from './sci.js';
 
 // ===== люди =====
 const basisQ = (x, y, z) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
@@ -141,7 +141,7 @@ function reset() {
   noah.open(0); mia.open(0); cr.face.jaw(0); noah.look(0, 0); mia.look(0, 0);
   street.intensity = 260; street.target.position.set(-1.6, .35, 1.25); street.color.set(0x8fb4ff);
   lamp.intensity = 0; shadeM.emissiveIntensity = 0; rim.intensity = 0; under.intensity = 0; amb.intensity = .32; clockGlow.intensity = .25;
-  cSkin.color.set(0x8c877c); cr.face.mat.color.set(0xb8b8b0); anatState({ k: 0 }); bodiesDefault();
+  setClock('3:33'); cSkin.color.set(0x8c877c); cr.face.mat.color.set(0xb8b8b0); anatState({ k: 0 }); bodiesDefault();
   noah.head.position.copy(NOAH_H); noah.head.quaternion.copy(NOAH_Q);
 }
 const povLook = (tgt, t, fov = 62, amp = 1) => {
@@ -188,17 +188,57 @@ const SHOT = {
     cube(noah, [macroN.root]);
     return { grade: 0, edge: .25, vol: 0, hook: 1, chrom: .6, exp: .75 };
   },
-  Q1(u, s) { return { sci: 'Q1' }; },
-  Q2(u, s) { return { sci: 'Q2' }; },
-  C1(u, s) { return { sci: 'C1' }; },
-  C2(u, s) { return { sci: 'C2' }; },
+  Q1(u, s) { // глаз открывается в темноте + вопрос
+    mia.head.visible = false; stand(CORNER, u); const op = ease(u, .7, .95); useMacro(noah, macroN, op, noise(7, u * 6) * .05 * op, .04);
+    street.target.position.copy(eyeW(noah)); street.intensity = 70; eyeECU(noah, u, lerp(.15, .12, ease(u, 0, s.d)), .01, 30); rim.intensity = .2; cube(noah, [macroN.root]);
+    return { grade: 0, edge: .2, vol: 0, exp: .7, ov: 'Q1' };
+  },
+  Q2(u, s) { // спальня ночью + заголовок
+    mia.head.visible = false; cr.root.visible = false; const p = ease(u, 0, s.d, inoutE);
+    look(V3(lerp(1.1, .9, p), lerp(1.9, 1.8, p), lerp(.9, .5, p)), V3(-.45, .6, -1.9), 58); sciFill(.9);
+    return { grade: 0, vol: 1, ov: 'Q2' };
+  },
+  C1(u, s) { // спит (сверху) + гипнограмма
+    mia.head.visible = false; cr.root.visible = false; sciFill(.7);
+    look(V3(-.22, lerp(1.7, 1.55, ease(u, 0, s.d)), -1.25), V3(-.42, .66, -1.9), 50, -.1);
+    return { grade: 0, vol: .5, ov: 'C1' };
+  },
+  C2(u, s) { // лицо спящего крупно + REM
+    mia.head.visible = false; cr.root.visible = false; sciFill(.7);
+    const f = faceC(noah); lookUp(f.clone().add(V3(.02, .38 - u * .02, .06)), f.clone().add(V3(0, 0, .1)), V3(0, 0, -1), 44);
+    return { grade: 0, vol: .2, ov: 'C2' };
+  },
+  C4(u, s) { // дыхание и глаза светятся, остальное выключено
+    mia.head.visible = false; cr.root.visible = false; sciFill(.6);
+    look(V3(-.2, 1.5, -1.25), V3(-.42, .64, -1.75), 50, -.1);
+    anatState({ k: .9, off: 1.05, eyes: ease(u, 1.6, 2.0), t: u }); bodiesDefault(-Math.sin(u * 2.4) * .35);
+    return { grade: 0, vol: .3, ov: 'C4' };
+  },
+  C5(u, s) { // глаза распахиваются: мозг проснулся, тело нет
+    mia.head.visible = false; stand(CORNER, u); const op = ease(u, .5, .65); sciFill(.8);
+    noah.open(op); noah.look(noise(9, u * 6) * .1 * op, noise(10, u * 5) * .08 * op);
+    const f = faceC(noah); lookUp(f.clone().add(V3(.02, .34 - u * .01, .02)), f, V3(0, 0, -1), 40);
+    return { grade: 0, vol: .2, glitch: op > 0 && op < 1 ? .3 : 0, ov: 'C5' };
+  },
+  C6(u, s) { // часы на тумбочке: время идёт
+    mia.head.visible = false; cr.root.visible = false; const k = ease(u, .2, s.d - .3); setClock(k < .5 ? '3:33' : k < .95 ? '3:34' : '3:35');
+    look(V3(.75, .85, -1.75), V3(1.18, .6, -2.25), 34);
+    return { grade: 0, vol: .4, ov: 'C6' };
+  },
+  C8(u, s) { // лежит на спине: факторы
+    mia.head.visible = false; cr.root.visible = false; sciFill(.6);
+    look(V3(.35, 1.45, -1.1), V3(-.42, .66, -1.85), 54, .05);
+    return { grade: 0, vol: .5, ov: 'C8' };
+  },
+  C9(u, s) { // «все видят одно и то же»: дополненная реальность поверх комнаты
+    mia.head.visible = false; const third = u > 2.1 + SH.C9.d * 0;
+    stand(CORNER, u); cr.root.visible = false;
+    if (u < s.d * .62) { noah.head.visible = false; povLook(V3(-1.3, 1.15, 1.0), u, 54); return { grade: 0, edge: .5, vol: 1, ar: 1 }; }
+    sciFill(.5); const f = faceC(noah); look(V3(.4, 1.45, -1.2), V3(-.42, .66, -1.8), 50);
+    return { grade: 0, vol: .4, ar: 2 };
+  },
   C3(u, s) { return { sci: 'C3' }; },
-  C4(u, s) { return { sci: 'C4' }; },
-  C5(u, s) { return { sci: 'C5' }; },
-  C6(u, s) { return { sci: 'C6' }; },
   C7(u, s) { return { sci: 'C7' }; },
-  C8(u, s) { return { sci: 'C8' }; },
-  C9(u, s) { return { sci: 'C9' }; },
   C10(u, s) { return { sci: 'C10' }; },
   I(u, s) { // инфографика тает → тёмная комната, наезд к углу
     stand(CORNER, u, { tilt: 1.15 }); const f = ease(u, 0, 1.1);
@@ -413,6 +453,23 @@ function endCard2(u, d) {
   if (u > 1.75 && u < 2.4) for (let i = 0; i < 9; i++) { const k = (u - 1.75) / .65, an = i / 9 * 6.28; ctx.save(); ctx.scale(K, K); ctx.globalAlpha = (1 - k) * b1; ctx.fillStyle = '#ff6b7a'; ctx.beginPath(); ctx.arc(270 + Math.cos(an) * 70 * k, 960 + Math.sin(an) * 70 * k, 6 * (1 - k) + 2, 0, 7); ctx.fill(); ctx.restore(); }
   txt('now look at the corner of your room.', 540, 1300, 36, { font: 'CormI', alpha: ease(u, d - 1.4, d - 1.0) * (1 - ease(u, d - .25, d)), color: '#9fb4d6' });
 }
+function arOverlay(mode, u, d) { // красные пометки «видений» прямо в комнате
+  ctx.save(); ctx.scale(K, K); ctx.lineCap = ctx.lineJoin = 'round'; ctx.shadowColor = '#ff4d4d'; ctx.shadowBlur = 16; ctx.strokeStyle = '#ff4d4d'; ctx.fillStyle = '#ff4d4d';
+  if (mode === 1) {
+    const a = ease(u, .2, .6); const [x0, y0] = proj(CORNER.clone().add(V3(0, 2.25, 0))), [x1, y1] = proj(CORNER.clone().add(V3(0, 0, 0)));
+    ctx.globalAlpha = a; ctx.setLineDash([14, 12]); ctx.lineWidth = 4; const h = y1 - y0, w = h * .32; ctx.strokeRect(x0 - w / 2 - 20, y0 - 20, w + 40, h + 40); ctx.setLineDash([]);
+    ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(x0 + w * .15, y0 + h * .07, w * .16, h * .055, .9, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x0, y0 + h * .13); ctx.lineTo(x0 - 6, y0 + h * .55); ctx.moveTo(x0 - 6, y0 + h * .55); ctx.lineTo(x0 - 30, y1); ctx.moveTo(x0 - 6, y0 + h * .55); ctx.lineTo(x0 + 20, y1); ctx.moveTo(x0, y0 + h * .2); ctx.lineTo(x0 - 50, y0 + h * .62); ctx.moveTo(x0, y0 + h * .2); ctx.lineTo(x0 + 46, y0 + h * .6); ctx.globalAlpha = a * ease(u, .5, 1.3); ctx.stroke();
+    ctx.globalAlpha = a; ctx.shadowBlur = 0; ctx.font = '700 34px Plex'; ctx.textAlign = 'center'; ctx.fillText('A FIGURE IN THE ROOM', x0, y0 - 60);
+    const b = ease(u, 1.25, 1.6); if (b > 0) { const [ex, ey] = proj(V3(.9, 1.7, 2.4)); const bl = (u * 2.7 % 1) < .07 ? .15 : 1; ctx.globalAlpha = b; ctx.shadowBlur = 30; ctx.beginPath(); ctx.ellipse(ex - 26, ey, 14, 9 * bl, 0, 0, 7); ctx.ellipse(ex + 26, ey, 14, 9 * bl, 0, 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.fillText('SOMETHING WATCHING', ex, ey + 70); }
+  } else {
+    const [cx, cy] = proj(V3(-.42, .8, -1.75)); const a = ease(u, d * .62, d * .62 + .4); const pr = 1 + .05 * Math.sin(u * 5);
+    ctx.globalAlpha = a * .45; ctx.beginPath(); ctx.ellipse(cx, cy, 150 * pr, 95 * pr, 0, 0, 7); ctx.fill(); ctx.globalAlpha = a; ctx.lineWidth = 4; ctx.setLineDash([12, 10]); ctx.beginPath(); ctx.ellipse(cx, cy, 170 * pr, 115 * pr, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.shadowBlur = 0; ctx.font = '700 36px Plex'; ctx.textAlign = 'center'; ctx.fillText('A WEIGHT ON YOUR CHEST', cx, cy - 160);
+  }
+  ctx.restore();
+  txt('MOST PEOPLE SEE THE SAME THING', 540, 300, 42, { font: 'Inter', weight: 900, alpha: ease(u, 0, .4), stroke: 6 });
+}
 function endCard(u) {
   const a = ease(u, .1, .5);
   txt('Have you ever woken up', 540, 820, 64, { font: 'Corm', alpha: a });
@@ -460,6 +517,8 @@ window.renderFrame = async T => {
   renderFrameGL();
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(renderer.domElement, 0, 0);
   if (st.hook) hookText(u, s.d);
+  if (st.ov) { ctx.save(); ctx.setTransform(K, 0, 0, K, 0, 0); sciCtx(ctx); OV[st.ov](u, s.d); ctx.restore(); ctx.setTransform(1, 0, 0, 1, 0, 0); }
+  if (st.ar) arOverlay(st.ar, u, s.d);
   if (st.sciOver > 0) { const c2 = sciOff.getContext('2d'); c2.setTransform(K, 0, 0, K, 0, 0); sciCtx(c2); SCI.C10(99, SH.C10.d); ctx.save(); ctx.globalAlpha = st.sciOver; ctx.drawImage(sciOff, 0, 0); ctx.restore(); }
   if (st.refl) reflection(st.refl, T);
   if (st.labels) labels(st.labels);
