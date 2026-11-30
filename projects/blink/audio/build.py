@@ -132,7 +132,7 @@ loop(mix, 'tinnitus', sh('Z'), TOTAL, -34, fi=.05, fo=1.5)
 # ---------- голос + приглушение фона ----------
 duck = np.ones(N, np.float32)
 for l, t0 in VO:
-    v = load(P / 'vo/take1' / f'{l}.wav'); put(vox, v, t0, 0, 0, .005, .03)
+    v = load(P / 'vo/take2' / f'{l}.wav' if (P / 'vo/take2' / f'{l}.wav').exists() else P / 'vo/take1' / f'{l}.wav'); put(vox, v, t0, 0, 0, .005, .03)
     i, j = int((t0 - .15) * SR), int((t0 + D[l] + .25) * SR); duck[max(0, i):j] = db(-9)
 k = int(.12 * SR); duck = np.convolve(duck, np.ones(k) / k, 'same').astype(np.float32)[:, None]
 out = bed * duck + mix * duck ** .5 + vox * db(2)
