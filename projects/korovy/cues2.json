@@ -1,0 +1,385 @@
+[
+{
+"t": 0,
+"type": "file",
+"path": "projects/korovy/assets/sfx/pasture.wav",
+"gain": 0.55,
+"dur": 9.1
+},
+{
+"t": 12.3,
+"type": "file",
+"path": "projects/korovy/assets/sfx/pasture.wav",
+"gain": 0.5,
+"from": 12.3,
+"dur": 7.9
+},
+{
+"t": 28.0,
+"type": "file",
+"path": "projects/korovy/assets/sfx/pasture.wav",
+"gain": 0.5,
+"from": 28,
+"dur": 8
+},
+{
+"t": 0.0,
+"type": "lib",
+"id": "whoosh-fast-soft",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 1.05,
+"type": "lib",
+"id": "whoosh-medium-soft",
+"gain": 0.35,
+"align": "start",
+"rate": 0.8
+},
+{
+"t": 1.6,
+"type": "file",
+"path": "projects/korovy/assets/sfx/moo2.wav",
+"gain": 0.1
+},
+{
+"t": 4.25,
+"type": "file",
+"path": "projects/korovy/assets/sfx/steps.wav",
+"gain": 1.8
+},
+{
+"t": 5.6,
+"type": "file",
+"path": "projects/korovy/assets/sfx/steps.wav",
+"gain": 1.4,
+"dur": 0.9
+},
+{
+"t": 6.22,
+"type": "lib",
+"id": "foley-wood-touch",
+"gain": 0.8,
+"align": "start"
+},
+{
+"t": 6.25,
+"type": "lib",
+"id": "impact-light-firm",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 6.35,
+"type": "lib",
+"id": "time-clock-fast",
+"gain": 0.35,
+"align": "start",
+"dur": 1.0
+},
+{
+"t": 7.05,
+"type": "lib",
+"id": "notification-attention-clear",
+"gain": 0.4,
+"align": "start"
+},
+{
+"t": 8.25,
+"type": "lib",
+"id": "whoosh-medium-medium",
+"gain": 0.6,
+"align": "start",
+"rate": 0.65
+},
+{
+"t": 9.0,
+"type": "lib",
+"id": "bass-808-long",
+"gain": 0.55,
+"align": "start"
+},
+{
+"t": 9.0,
+"type": "drone",
+"gain": 0.25,
+"dur": 3.3
+},
+{
+"t": 9.35,
+"type": "lib",
+"id": "shimmer-long-soft",
+"gain": 0.45,
+"align": "start"
+},
+{
+"t": 11.45,
+"type": "lib",
+"id": "whoosh-medium-hard",
+"gain": 0.7,
+"align": "start",
+"rate": 0.8
+},
+{
+"t": 12.15,
+"type": "lib",
+"id": "appear-burst",
+"gain": 0.45,
+"align": "start"
+},
+{
+"t": 12.6,
+"type": "beep",
+"gain": 0.18,
+"freq": 1700,
+"dur": 0.04
+},
+{
+"t": 12.67,
+"type": "beep",
+"gain": 0.18,
+"freq": 1790,
+"dur": 0.04
+},
+{
+"t": 12.74,
+"type": "beep",
+"gain": 0.18,
+"freq": 1880,
+"dur": 0.04
+},
+{
+"t": 12.81,
+"type": "beep",
+"gain": 0.18,
+"freq": 1970,
+"dur": 0.04
+},
+{
+"t": 12.879999999999999,
+"type": "beep",
+"gain": 0.18,
+"freq": 2060,
+"dur": 0.04
+},
+{
+"t": 12.45,
+"type": "lib",
+"id": "time-clock-fast",
+"gain": 0.18,
+"align": "start",
+"dur": 1.9
+},
+{
+"t": 13.85,
+"type": "beep",
+"gain": 0.25,
+"freq": 2300,
+"dur": 0.1
+},
+{
+"t": 15.0,
+"type": "lib",
+"id": "whoosh-medium-soft",
+"gain": 0.55,
+"align": "start",
+"rate": 0.7
+},
+{
+"t": 16.1,
+"type": "lib",
+"id": "shimmer-long-bright",
+"gain": 0.35,
+"align": "start"
+},
+{
+"t": 17.5,
+"type": "lib",
+"id": "shimmer-long-sparkle",
+"gain": 0.25,
+"align": "start"
+},
+{
+"t": 19.4,
+"type": "lib",
+"id": "whoosh-medium-hard",
+"gain": 0.85,
+"align": "start"
+},
+{
+"t": 20.0,
+"type": "hum50",
+"gain": 0.45,
+"dur": 8.0,
+"attack": 0.05
+},
+{
+"t": 22.0,
+"type": "zap",
+"gain": 0.8,
+"dur": 0.45
+},
+{
+"t": 22.55,
+"type": "zap",
+"gain": 0.7,
+"dur": 0.45
+},
+{
+"t": 23.3,
+"type": "zap",
+"gain": 0.65,
+"dur": 0.45
+},
+{
+"t": 24.4,
+"type": "zap",
+"gain": 0.5,
+"dur": 0.45
+},
+{
+"t": 22.0,
+"type": "lib",
+"id": "digital-interference",
+"gain": 0.45,
+"align": "start"
+},
+{
+"t": 22.7,
+"type": "file",
+"path": "projects/korovy/assets/sfx/moo2.wav",
+"gain": 0.12,
+"pitch": 1.15
+},
+{
+"t": 23.6,
+"type": "file",
+"path": "projects/korovy/assets/sfx/moo2.wav",
+"gain": 0.08,
+"pitch": 0.9
+},
+{
+"t": 22.5,
+"type": "step",
+"gain": 0.18,
+"pitch": 0.7
+},
+{
+"t": 22.71,
+"type": "step",
+"gain": 0.18,
+"pitch": 0.7
+},
+{
+"t": 22.92,
+"type": "step",
+"gain": 0.18,
+"pitch": 0.7
+},
+{
+"t": 23.13,
+"type": "step",
+"gain": 0.18,
+"pitch": 0.7
+},
+{
+"t": 23.34,
+"type": "step",
+"gain": 0.18,
+"pitch": 0.7
+},
+{
+"t": 23.55,
+"type": "step",
+"gain": 0.18,
+"pitch": 0.7
+},
+{
+"t": 23.76,
+"type": "step",
+"gain": 0.18,
+"pitch": 0.7
+},
+{
+"t": 23.97,
+"type": "step",
+"gain": 0.18,
+"pitch": 0.7
+},
+{
+"t": 24.18,
+"type": "step",
+"gain": 0.18,
+"pitch": 0.7
+},
+{
+"t": 24.39,
+"type": "step",
+"gain": 0.18,
+"pitch": 0.7
+},
+{
+"t": 25.0,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.4,
+"align": "start"
+},
+{
+"t": 25.0,
+"type": "rattle",
+"gain": 0.35,
+"dur": 2.8
+},
+{
+"t": 25.25,
+"type": "lib",
+"id": "move-spring",
+"gain": 0.45,
+"align": "start"
+},
+{
+"t": 25.9,
+"type": "lib",
+"id": "move-spin",
+"gain": 0.4,
+"align": "start"
+},
+{
+"t": 26.4,
+"type": "lib",
+"id": "impact-heavy-soft",
+"gain": 0.4,
+"align": "start"
+},
+{
+"t": 27.85,
+"type": "lib",
+"id": "whoosh-fast-hard",
+"gain": 0.5,
+"align": "sync"
+},
+{
+"t": 28.0,
+"type": "file",
+"path": "projects/korovy/assets/sfx/mower.wav",
+"gain": 1.6,
+"dur": 5.38
+},
+{
+"t": 33.3,
+"type": "file",
+"path": "projects/korovy/assets/sfx/mower.wav",
+"gain": 1.0,
+"from": 1.0,
+"dur": 2.6
+},
+{
+"t": 33.9,
+"type": "lib",
+"id": "sting-bright-short",
+"gain": 0.45,
+"align": "start"
+}
+]

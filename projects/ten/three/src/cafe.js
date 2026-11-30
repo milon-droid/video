@@ -90,20 +90,31 @@ export const front = (() => {
   const road = mesh(G.plane(40, 5), clay('#5a5866'), false, true); road.rotation.x = -Math.PI / 2; add(g, road, 0, .004, 4.4);
   add(g, mesh(G.box(40, .1, .2), clay('#b8b0a8'), true, true), 0, .05, 1.85);
   const wt = plaster('#f6e6cc', '160,120,80'); wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(4, 2);
-  const fac = mesh(G.box(12, 4.2, .3), new THREE.MeshStandardMaterial({ map: wt, roughness: .95 }), false, true); add(g, fac, 0, 2.1, FZ - .15);
+  // фасад с проёмом под дверь (x .125….975, y 0…1.75): три куска, текстура подогнана
+  const facPart = (x0, x1, y0, y1) => { const tx = wt.clone(); tx.needsUpdate = true; tx.repeat.set(4 * (x1 - x0) / 12, 2 * (y1 - y0) / 4.2); tx.offset.set(4 * (x0 + 6) / 12, 2 * y0 / 4.2);
+    add(g, mesh(G.box(x1 - x0, y1 - y0, .3), new THREE.MeshStandardMaterial({ map: tx, roughness: .95 }), false, true), (x0 + x1) / 2, (y0 + y1) / 2, FZ - .15); };
+  facPart(-6, .125, 0, 4.2); facPart(.975, 6, 0, 4.2); facPart(.125, .975, 1.75, 4.2);
+  // зал за дверью — объёмный: пол, стены, лампа, столик, стулья, девушка с хвостиком
+  { const room = new THREE.Group(); room.position.set(.55, 0, FZ - .3); g.add(room); const RD = 2.2;
+    add(room, mesh(G.plane(3, RD), clay('#9a5a3a'), false, true), 0, .002, -RD / 2).rotation.x = -Math.PI / 2;
+    add(room, mesh(G.plane(3, 2.4), clay('#f6c88a'), false, true), 0, 1.2, -RD); add(room, mesh(G.plane(3, .5), clay('#5a7a6a'), false, true), 0, .55, -RD + .01);
+    [-1, 1].forEach(sd => { const w = add(room, mesh(G.plane(RD, 2.4), clay('#f0bc80'), false, true), sd * .9, 1.2, -RD / 2); w.rotation.y = -sd * Math.PI / 2; });
+    const lampC = add(room, mesh(new THREE.ConeGeometry(.16, .14, 18, 1, true), clay('#e8a83a'), false, false), -.05, 1.75, -1.3); lampC.material.side = THREE.DoubleSide;
+    add(room, mesh(G.sph(.05), glow('#fff2c8', 2.2), false, false), -.05, 1.69, -1.3); const pl = new THREE.PointLight('#ffd8a0', 3.5, 4, 1.5); pl.position.set(-.05, 1.6, -1.2); room.add(pl);
+    add(room, mesh(G.cyl(.32, .32, .03, 24), clay('#f2ece0')), -.1, .7, -1.35); add(room, mesh(G.cyl(.03, .03, .7, 10), clay('#2a2a30')), -.1, .35, -1.35);
+    [[-.5, -1.35], [.32, -1.35]].forEach(([x, z]) => { add(room, mesh(G.rbox(.3, .05, .3, .02), clay('#c86a3a')), x, .45, z); add(room, mesh(G.rbox(.3, .35, .04, .02), clay('#c86a3a')), x + (x < 0 ? -.13 : .13), .65, z).rotation.y = Math.PI / 2; });
+    const girl = makeToy({ skin: '#f2c9ad', hair: '#3a2018', top: '#e8508a', top2: '#c03a6a', pants: '#2a2e44', shoes: '#ffffff', hood: false, eye: '#1a1210', blush: .6 }); girl.root.scale.setScalar(.9); girl.root.position.set(.32, .02, -1.35); girl.root.rotation.y = -Math.PI / 2;
+    girl.hips.position.y = .42 - .12; [girl.lL, girl.lR].forEach(l => { l.hp.rotation.x = -1.5; l.kn.rotation.x = 1.35; }); [girl.aL, girl.aR].forEach(a => { a.sh.rotation.x = -.8; a.el.rotation.x = -1.4; });
+    const tl = new THREE.Group(); girl.head.add(tl); tl.position.set(0, .16, -.12); [[0, 0, 0, .1], [0, -.09, -.1, .085], [0, -.2, -.15, .075]].forEach(([x, y, z, r]) => { const m2 = mesh(G.sph(r, 12), clay('#3a2018')); m2.position.set(x, y, z); tl.add(m2); });
+    room.add(girl.root);
+    for (let i = 0; i < 8; i++) add(room, mesh(G.sph(.025, 8), glow(['#ffd36a', '#ff8ab8'][i % 2], 1.5), false, false), -.8 + i * .23, 2.0 - Math.sin(i / 7 * Math.PI) * .1, -RD + .05); }
   // витрина: тёплый зал внутри
   const vit = mesh(G.plane(2.2, 1.5), new THREE.MeshStandardMaterial({ map: canvasTex(220, 150, (c) => { c.fillStyle = '#f4c88a'; c.fillRect(0, 0, 220, 150); c.fillStyle = '#e8a860'; c.fillRect(0, 100, 220, 50); c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(20, 0); c.lineTo(70, 0); c.lineTo(20, 150); c.lineTo(-30, 150); c.fill(); c.fillStyle = '#6a4a3a'; c.beginPath(); c.arc(150, 98, 22, Math.PI, 0); c.fill(); c.fillRect(146, 98, 8, 40); c.fillStyle = '#ffffff'; c.font = '700 22px Cav'; c.fillText('Luna', 30, 40); }), emissive: '#ffcf8a', emissiveIntensity: .35, roughness: .3 }), false, true);
   add(g, vit, -1.7, 1.25, FZ + .02); add(g, mesh(G.rbox(2.35, 1.65, .06, .02), clay('#2e4a3e')), -1.7, 1.25, FZ);
   // дверь
   // дверь на петлях (левый край x=.125), за ней — тёплый проём
   // за дверью — зал кафе: тёплая стена, лампа, столик, девушка с хвостиком у окна
-  add(g, mesh(G.plane(.85, 1.75), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(170, 350, (c, w, h) => {
-    const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ffe2b0'); gr.addColorStop(.62, '#f6c88a'); gr.addColorStop(.63, '#9a5a3a'); gr.addColorStop(1, '#6a3a24'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
-    c.fillStyle = '#5a7a6a'; c.fillRect(0, 175, w, 45); c.fillStyle = '#e8a83a'; c.beginPath(); c.moveTo(60, 40); c.lineTo(100, 40); c.lineTo(112, 62); c.lineTo(48, 62); c.fill(); c.fillStyle = '#fff6d0'; c.beginPath(); c.arc(80, 66, 7, 0, 7); c.fill();
-    c.fillStyle = '#f2ece0'; c.beginPath(); c.ellipse(70, 232, 50, 9, 0, 0, 7); c.fill(); c.fillStyle = '#2a2a30'; c.fillRect(67, 236, 6, 50);
-    c.fillStyle = '#e8508a'; c.beginPath(); c.ellipse(122, 214, 17, 24, 0, 0, 7); c.fill(); c.fillStyle = '#f2c9ad'; c.beginPath(); c.arc(122, 178, 15, 0, 7); c.fill();
-    c.fillStyle = '#3a2018'; c.beginPath(); c.arc(124, 172, 15, Math.PI, 0); c.fill(); c.beginPath(); c.ellipse(139, 186, 6, 16, -.3, 0, 7); c.fill(); c.fillStyle = '#ffd36a'; c.fillRect(132, 165, 8, 6);
-    c.fillStyle = 'rgba(20,12,16,.35)'; c.beginPath(); c.arc(150, 150, 22, 0, 7); c.fill(); c.beginPath(); c.ellipse(170, 165, 8, 22, -.4, 0, 7); c.fill(); }) }), false, false), .55, .875, FZ + .004);
+
   const door = new THREE.Group(); door.position.set(.125, 0, FZ + .03); g.add(door);
   add(door, mesh(G.rbox(.85, 1.75, .06, .02), clay('#2e4a3e'), false, true), .425, .875, 0);
   add(door, mesh(G.plane(.55, .9), new THREE.MeshStandardMaterial({ color: '#f4d8a8', emissive: '#ffcf8a', emissiveIntensity: .3, roughness: .2 }), false, false), .425, 1.15, .035);
