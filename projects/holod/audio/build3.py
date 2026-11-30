@@ -15,10 +15,10 @@ for m in re.finditer(r"\{ id: '(\w+)', lines: \[([^\]]*)\](?:, lead: ([\d.]+))?(
         if k: t += float(gap or .3)
         VO.append((l, T + t)); v.append(t); t += D[l]
     d = max(float(mn), t + float(tail or 0)); SH[i] = dict(t0=T, d=d, v=v); T += d
-TOTAL = T; N = int((TOTAL + .1) * R); L = np.zeros(N); Rr = np.zeros(N)
+TOTAL = T; NT = int(round(TOTAL * R)); N = NT + int(3 * R); L = np.zeros(N); Rr = np.zeros(N)  # хвост за концом сворачивается в начало (петля)
 S = lambda k, o=0: SH[k]['t0'] + o
 V = lambda k, i=0: SH[k]['t0'] + SH[k]['v'][i]
-QS = float(re.search(r'const QS = ([\d.]+)', src).group(1))
+QS, SLN = map(float, re.search(r'const QS = ([\d.]+), SL = ([\d.]+)', src).groups())
 MICRO = [float(x) for x in re.search(r'const MICRO = \[([^\]]*)\]', src).group(1).split(',')]
 GFL = [(a_, float(b_)) for a_, b_ in re.findall(r"\['(\w+)', (-?[\d.]+)\]", re.search(r'const GFL = \[(.*?)\];', src).group(1))]
 def put(x, t, g=1., pan=0.):
@@ -64,8 +64,8 @@ t = np.arange(N) / R
 def curve(points): xs, ys = zip(*points); return np.interp(t, xs, ys)
 Mz = V('M') + D['l14']
 tens = curve([(0, .4), (S('H') + 2.9, .4), (S('A'), .3), (S('E'), .4), (S('F'), .6), (S('I'), .85), (S('L'), 1.0), (Mz + .1, 1.0), (Mz + .25, .05), (S('N') + .9, .15), (S('O'), .8), (S('Q'), .6), (S('Q') + 1.5, .5), (S('Q') + 1.8, 0), (TOTAL, 0)])
-drone = loop(DRONE, N) * .14; amb = loop(AMB, N) * .05
-whine = tone(N, 11800) * .0012
+drone = loop(DRONE, N) * .14; amb = loop(AMB, N) * .05 * (np.arange(N) < NT)
+whine = tone(N, 11800) * .0012 * (np.arange(N) < NT)
 L += drone * tens + amb + whine; Rr += np.roll(drone, 2400) * tens + np.roll(amb, 4800) + whine
 # низкие биения — давление, растут к зеркалу
 low = (tone(N, 41.2) + .8 * tone(N, 41.9) + .4 * tone(N, 61.7)) * .06 * np.clip((tens - .3) / .7, 0, 1)
@@ -78,9 +78,7 @@ def riser(t0, dur, g=.25):
     n = int(dur * R); x = X(n); y = band(n, 300, 6000) * (x / dur) ** 2.5 + np.sin(2 * np.pi * np.cumsum(200 + 900 * (x / dur) ** 2) / R) * (x / dur) ** 2 * .3; put(y * g, t0)
 
 # ===== ХУК =====
-SCR0 = np.zeros(int(.6 * R)); a0_ = seg(SCREAM_D, .05, .65, .001, .1); b0_ = seg(SCREAM_M, 0, .6, .001, .1); SCR0[:len(a0_)] += a0_ * .9; SCR0[:len(b0_)] += b0_ * .8
-SCR0 = np.tanh(SCR0 * 2.2) * .8; put(SCR0[:int(.4 * R)] * env(int(.4 * R), .001, .05) * 1.3, 0.0)
-put(seg(STING_M, 0, .4, .0005, .05) * .9, 0.0); boom(0.0, 1.0, 36); n = int(.38 * R); put(band(n, 80, 9000) * env(n, .0005, .04) * .8, 0.0); put(CORRUPT[:int(.4 * R)] * .9, .02)
+# начало = хвост финального скримера (см. ФИНАЛ, сворачивание в конце)
 put(seg(STING_M, 0, 4, .002, 1.5) * .5, 2.78)
 put(seg(GROWL2, 3, 6.2, .2, .4) * .3, 0.45, 1, .3)
 put(CORRUPT * .6, 2.78); boom(2.78, 1.1, 42); put(seg(WHISP_R, 0, 1.5, .05, .4) * .4, 2.73, 1, -.3)
@@ -133,17 +131,18 @@ put(seg(BREATH2, 0, 1.6, .2, .4) * .25, q + .2, 1, 0)
 blip(q + 1.75, 1200, .05)                                                           # REC выключился
 n = int((QS - 1.8) * R); put(tone(n, 6200) * .004 * env(n, .5, .1), q + 1.8)       # тонкий звон в тишине
 qs = q + QS
-SCR = np.zeros(int(2.0 * R)); a_ = seg(SCREAM_D, .05, 2.0, .001, .3); b_ = seg(SCREAM_M, 0, 2.0, .001, .3)
-SCR[:len(a_)] += a_ * .9; SCR[:len(b_)] += b_ * .8
-SCR = np.tanh(SCR * 2.2) * .8                                                       # перегруз — крик «в лицо»
-put(SCR[:int(.62 * R)] * env(int(.62 * R), .001, .04) * 1.4, qs, 1, 0)
-put(seg(STING_M, 0, .62, .0005, .04) * 1.0, qs); boom(qs, 2.0, 36)
-n = int(.6 * R); put(band(n, 80, 9000) * env(n, .0005, .05) * .9, qs)               # удар шума
-put(CORRUPT[:int(.6 * R)] * 1.0, qs + .03); put(INTERF[:int(.55 * R)] * .7, qs + .08)
-for k in range(6): n = int(.04 * R); put(band(n, 300, 6000) * .5, qs + .05 + k * .09, 1, (-1) ** k * .6)   # рваные сбои
-# после — резкий обрыв: тишина, только короткий гул «в ушах»
-n = int(1.2 * R); put(tone(n, 3100) * np.exp(-X(n) * 2) * .02, qs + .62)
-
+LS = SLN + .38                                                                       # крик идёт до конца ролика и продолжается в начале
+SCR = np.zeros(int(2.0 * R)); a_ = seg(SCREAM_D, .05, 2.0, .001, .3); b_ = seg(SCREAM_M, 0, 2.0, .001, .3); c_ = load('demonic-woman-scream-0fc81e.mp3', .78)
+SCR[:len(a_)] += a_ * .9; SCR[:len(b_)] += b_ * .8; d_ = c_[int(.1 * R):int(.1 * R) + len(SCR)]; SCR[int(.36 * R):] += d_[:len(SCR) - int(.36 * R)] * .7   # второй, ниже — на сломе шеи
+SCR = np.tanh(SCR * 2.4) * .8                                                       # перегруз — крик «в лицо»
+n = int(LS * R); put(SCR[:n] * env(n, .001, .04) * 1.4, qs, 1, 0)
+put(seg(STING_M, 0, LS, .0005, .04) * 1.0, qs); boom(qs, 2.0, 36); boom(qs + .38, 1.6, 30); boom(qs + .62, .9, 48)
+put(band(n, 80, 9000) * env(n, .0005, .04) * np.interp(X(n), [0, .1, .36, .42, LS], [1, .55, .55, 1, .6]) * .9, qs)   # стена шума, толчки на ударах
+put(CORRUPT[:n] * 1.0, qs + .03); put(INTERF[:int(.55 * R)] * .7, qs + .08); put(CORRUPT[:int(.5 * R)] * .8, qs + .38)
+put(seg(WHISP_R, 0, .5, .2, .01) * .6, qs - .5, 1, 0)                                  # всасывание за полсекунды до удара
+for k in range(9): n_ = int(.04 * R); put(band(n_, 300, 6000) * .5, qs + .05 + k * .09, 1, (-1) ** k * .6)   # рваные сбои
+put(seg(GROWL2, 3, 3 + LS, .01, .04) * .35, qs + .2, 1, 0)                             # утробный рык под криком
+# шумы с хвостом (гулы ударов) уходят за конец ролика и сворачиваются в начало
 # ===== ТРЕВОГА НЕПРЕРЫВНО: сердце снизу, далёкие стуки, шёпот, сбои, вспышки силуэта =====
 a0, a1 = S('A'), S('I') + 1.0; n = int((a1 - a0) * R); put(loop(HB, n) * np.linspace(.08, .22, n) * env(n, 2, .5), a0)
 for tt, pan in [(S('B') + 1.6, -.8), (S('D') + 2.2, .7), (S('F') + 3.6, -.6), (S('N') + 2.4, .8)]:     # далёкий стук — откуда?
@@ -170,6 +169,7 @@ for lid, tt in VO:
     i0 = int(tt * R); i1 = i0 + int(D[lid] * R); s_ = vo[i0:i1]; act = np.abs(s_) > .02
     if act.sum() > 100: print(f'  {lid} {tt:5.1f} с  голос/фон {20 * np.log10(np.sqrt(np.mean(s_[act] ** 2)) / (np.sqrt(np.mean((bg[i0:i1] * duck[i0:i1])[act] ** 2)) + 1e-9)):5.1f} дБ')
 L = L * duck + vo; Rr = Rr * duck + vo
+L[:N - NT] += L[NT:]; Rr[:N - NT] += Rr[NT:]; L = L[:NT]; Rr = Rr[:NT]   # петля: хвост конца звучит в начале
 st = np.stack([L, Rr], 1); st = st / np.abs(st).max() * .89
 st.astype(np.float32).tofile(os.path.join(HERE, 'mix.f32'))
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(R), '-ac', '2', '-i', os.path.join(HERE, 'mix.f32'), os.path.join(HERE, 'mix.wav')], check=True); os.remove(os.path.join(HERE, 'mix.f32'))
