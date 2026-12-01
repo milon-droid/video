@@ -19,6 +19,7 @@ export const RemotionRoot: React.FC = () => (<>
   <Composition id="Ep1-720" component={Ep1} durationInFrames={EP1_FRAMES} fps={30} width={720} height={1280} defaultProps={{ audio: true }} />
   <Composition id="Ep1" component={Ep1} durationInFrames={EP1_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: true }} />
   <Composition id="Ep1-mute" component={Ep1} durationInFrames={EP1_FRAMES} fps={30} width={720} height={1280} defaultProps={{ audio: false }} />
+  <Composition id="Ep1-clean" component={Ep1} durationInFrames={EP1_FRAMES} fps={30} width={720} height={1280} defaultProps={{ audio: false, noCaps: true }} />{/* v15: без субтитров — автопроверка cap-cover */}
   <Composition id="Ep2-720" component={Ep2} durationInFrames={EP2_FRAMES} fps={30} width={720} height={1280} defaultProps={{ audio: true }} />
   <Composition id="Ep2-mute" component={Ep2} durationInFrames={EP2_FRAMES} fps={30} width={720} height={1280} defaultProps={{ audio: false }} />
   <Composition id="Ep3-720" component={Ep3} durationInFrames={EP3_FRAMES} fps={30} width={720} height={1280} defaultProps={{ audio: true }} />

@@ -23,14 +23,14 @@ const ShotAt: React.FC<{ id: string; a: number; n: number; next?: string; prev?:
   const ko = outD ? Math.max(0, (f - (n - W)) / W) : 0, ki = inD ? Math.max(0, 1 - f / W) : 0;
   const dx = ko > 0 ? -outD! * 620 * ko * ko : ki > 0 ? inD! * 620 * ki * ki : 0, bl = Math.max(ko, ki) * 26;
   return Comp ? <div style={{ position: 'absolute', inset: 0, transform: dx ? `translateX(${dx}px)` : undefined, filter: bl ? `blur(${bl}px)` : undefined }}><Comp t={f / fps} T={a + f / fps} /></div> : null; };
-const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVideoConfig(), T = f / fps;
+const Overlay: React.FC<{ noCaps?: boolean }> = ({ noCaps }) => { const f = useCurrentFrame(), { fps } = useVideoConfig(), T = f / fps;
   const cur = (SHOTS as any[]).find(s => T >= s.a && T < s.b) || SHOTS[SHOTS.length - 1];
   const hud = T >= HUD_FROM && !(HUD_HIDE as number[][]).some(([a, b]) => T >= a && T < b);
   const lore = LORE.includes(cur.id);
   return (<AbsoluteFill>{!lore && <BottomShade />}{hud && <Hud t={T} st={statsAt(T)} t0={HUD_FROM} />}
-    <Captions t={T} caps={CAPS as any} names={NAME} top={lore ? 1440 : cur.id === 'slot' ? 1540 : cur.id === 'forkAsk' ? 1330 : 1290} /><Post t={T} /></AbsoluteFill>); };
-export const Ep1: React.FC<{ audio?: boolean }> = ({ audio = true }) => { const { fps, width } = useVideoConfig();
+    {!noCaps && <Captions t={T} caps={CAPS as any} names={NAME} top={lore ? 1440 : cur.id === 'slot' ? 1540 : cur.id === 'forkAsk' ? 1330 : 1290} />}<Post t={T} /></AbsoluteFill>); };
+export const Ep1: React.FC<{ audio?: boolean; noCaps?: boolean }> = ({ audio = true, noCaps = false }) => { const { fps, width } = useVideoConfig();
   return (<AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}><div style={{ position: 'absolute', width: 1080, height: 1920, transform: `scale(${width / 1080})`, transformOrigin: '0 0', overflow: 'hidden' }}>
     {(SHOTS as any[]).map((s, i) => { const n = Math.max(1, Math.round((s.b - s.a) * fps)); return <Sequence key={s.id} name={s.id} from={Math.round(s.a * fps)} durationInFrames={n}><ShotAt id={s.id} a={Math.round(s.a * fps) / fps} n={n} prev={(SHOTS as any[])[i - 1]?.id} /></Sequence>; })}
-    <Overlay /><PopalPreload /></div>{audio && <Audio src={staticFile('ep1-mix.wav')} />}</AbsoluteFill>); };
+    <Overlay noCaps={noCaps} /><PopalPreload /></div>{audio && <Audio src={staticFile('ep1-mix.wav')} />}</AbsoluteFill>); };
 export const EP1_FRAMES = Math.round(DUR * 30);

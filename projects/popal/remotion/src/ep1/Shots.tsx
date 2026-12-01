@@ -393,7 +393,7 @@ export const LevelUp: React.FC<P> = ({ t, T }) => { const k = out(win(t, .3, 1.0
       return <g>{[1, 2, 3, 4, 5].map(i => { const aa = a - i * .05; return <circle key={i} cx={620 + Math.cos(aa) * 520} cy={1500 + Math.sin(aa) * 1500} r={34 - i * 5} fill="#ffd23f" opacity={.35 - i * .06} />; })}
         <g transform={`translate(${cx},${cy}) rotate(${t * 1300}) scale(.6) translate(0,120)`}><Pan glow={.8} t={T} /></g></g>; })()}
     <Person x={600} y={1820} s={1.35} t={T} pose={blendPose(POSES.stand, POSES.heroic, spr(t, .2, { damping: 9 }))} expr="cool" eye={[.2, -.2]} hat={<Slime x={0} y={0} s={SLIME_K} t={T} mouth={mouth('slime', T)} look={[-.3 + clamp(t / dur('levelup')) * .9, -1]} />} />
-  </Cam></Frame><SysWindow t={t} t0={.35} title="ПЕРВАЯ ПОБЕДА" sub="+1 СИЛА · +120 АУРЫ" y={1420} col={C.gold} /></>); };
+  </Cam></Frame><SysWindow t={t} t0={.35} title="ПЕРВАЯ ПОБЕДА" sub="+1 СИЛА · +120 АУРЫ" y={370} col={C.gold} /></>); };
 
 // ───────────────────────── 25. БУМЕРАНГ В ПАХ ─────────────────────────
 export const Groin: React.FC<P> = ({ t, T }) => { const hit = .55, s = shake(t, hit, 26, .4), back = clamp(t / hit), aura = clamp(1 - (t - hit) / .3);

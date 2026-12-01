@@ -172,9 +172,9 @@ export const Item: React.FC<P> = ({ t, T }) => { const k = spr(t, .1, { damping:
   return (<><Frame bg="#1a1230"><rect width={1080} height={1920} fill="#1a1230" />
     {Array.from({ length: 16 }, (_, i) => <path key={i} d={`M540,820 L${540 + Math.cos(i / 16 * 6.283 + t * .4) * 1400},${820 + Math.sin(i / 16 * 6.283 + t * .4) * 1400}`} stroke="#ffd23f" strokeWidth={70} opacity={.08} />)}
     <Glow x={540} y={820} r={520} c="#ffd23f" o={.6} id="itG" />
-    <g transform={`translate(540,${1000 + Math.sin(t * 2) * 16}) rotate(${Math.sin(t * 1.5) * 12}) scale(${2.2 * k})`}><Pan glow={1} t={T} /></g>
+    <g transform={`translate(540,${1080 + Math.sin(t * 2) * 16}) rotate(${Math.sin(t * 1.5) * 12}) scale(${2.2 * k})`}><Pan glow={1} t={T} /></g>{/* v15: карточка предмета наверх — субтитр её закрывал */}
     <Motes n={24} t={T} c="#fff1a0" seed={51} area={[200, 300, 680, 1100]} vy={-60} size={8} /></Frame>
-    <div style={html({ left: 110, top: 1440, width: 860, transform: `scale(${spr(t, .5, { damping: 12 })})`, background: 'rgba(20,18,28,.92)', border: '5px solid #ffd23f', borderRadius: 24, padding: '18px 30px', color: '#fff' })}>
+    <div style={html({ left: 110, top: 360, width: 860, transform: `scale(${spr(t, .5, { damping: 12 })})`, background: 'rgba(20,18,28,.92)', border: '5px solid #ffd23f', borderRadius: 24, padding: '18px 30px', color: '#fff' })}>
       <div style={{ fontSize: 30, fontWeight: 800, color: '#ffd23f', letterSpacing: 3 }}>ПРЕДМЕТ · РЕДКОСТЬ: КУХОННАЯ</div>
       <div style={{ fontSize: 64, fontWeight: 900, lineHeight: 1.05 }}>СКОВОРОДА СУДЬБЫ</div>
       <div style={{ fontSize: 36, fontWeight: 800, marginTop: 6, color: '#9fe3ff' }}>Точность 100% · Урон: БОНК</div></div></>); };
