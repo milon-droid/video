@@ -23,3 +23,6 @@
 - **kiss-short** (`assets/sfx/kiss-short.mp3`) — «Short kiss» by Vospi, CC0. Source: https://freesound.org/s/344209/
 - **cat-purr** (`assets/sfx/cat-purr.mp3`) — «Cat Purr» by Veridiansunrise, CC0. Source: https://freesound.org/s/337200/
 - **kitten-meow** (`assets/sfx/kitten-meow.mp3`) — «Cute Kitten Meow» by Breviceps, CC0. Source: https://freesound.org/s/448084/
+- **dragon-fire** (`assets/sfx/dragon-fire.mp3`) — «Dragon Breathing Fire» by Spennnyyy, CC0. Source: https://freesound.org/s/323496/
+- **dragon-roar-short** (`assets/sfx/dragon-roar-short.mp3`) — «dragon roar breathy 2» by bevibeldesign, CC0. Source: https://freesound.org/s/315801/
+- **flamethrower** (`assets/sfx/flamethrower.mp3`) — «Flamethrower» by SamsterBirdies, CC0. Source: https://freesound.org/s/490166/

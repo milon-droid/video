@@ -305,10 +305,11 @@ export const Splash: React.FC<P> = ({ t, T }) => { const s = shake(t, .12, 18, .
 // ───────────────────────── 18. СЛАЙМ НА ГОЛОВЕ ─────────────────────────
 export const SlimeShot: React.FC<P> = ({ t, T }) => { const maxT = t > 2.2, panUp = spr(t, .25, { damping: 12 });
   return (<Frame bg="#9c7ad8"><Cam z={lerp(1.15, 1.22, t / 4.4)} fy={1000} dy={-330}><Pond t={T} />
+    {/* v15: гусь — далеко сзади на том берегу, справа (не вылезает из-за Бобика; в следующем плане он тоже справа) */}
+    <g transform={`translate(${880 + Math.sin(t * .6) * 20},1250)`}><clipPath id="gswim"><rect x={-200} y={-400} width={400} height={400} /></clipPath><g clipPath="url(#gswim)"><Goose x={0} y={50} s={.42} t={T} evil={0} flip /></g></g>
     <clipPath id="waist"><rect x={0} y={0} width={1080} height={1470} /></clipPath>
     <g clipPath="url(#waist)"><Person x={540} y={1800} s={1.35} t={T} hold="pan" pose={{ armL: [-.7, .6], armR: [lerp(.7, 1.25, panUp), lerp(-.6, 1.45, panUp)] }} expr={maxT ? 'deadpan' : 'shock'} mouth={mouth('max', T)} eye={[0, -1]} sweat={.5} /></g>
     <ellipse cx={540} cy={1470} rx={330} ry={46} fill="#bff3ff" opacity={.5} />
-    <g transform={`translate(${170 + Math.sin(t * .6) * 30},1300)`}><clipPath id="gswim"><rect x={-200} y={-400} width={400} height={400} /></clipPath><g clipPath="url(#gswim)"><Goose x={0} y={60} s={.55} t={T} evil={0} flip /></g></g>
     <Slime x={540} y={1800 - 1.35 * 742} s={1.35 * SLIME_K} t={T} mouth={mouth('slime', T)} squish={t < .4 ? 1 - t / .4 : 0} look={[0, .8]} />
     {Array.from({ length: 4 }, (_, i) => <ellipse key={i} cx={430 + i * 70} cy={1000 + ((t * 300 + i * 90) % 400)} rx={7} ry={11} fill="#bff3ff" opacity={.8} />)}
   </Cam></Frame>); };

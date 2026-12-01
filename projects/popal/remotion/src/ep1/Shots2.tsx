@@ -4,14 +4,14 @@ import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { SHOT, HIT_AT, SLOT_H2, SLOT_STOP, NAH_T , SLIME_K } from './timeline.mjs';
 import { clamp, lerp, out, io, spr, win, shake, noise, handheld } from '../anim';
-import { C, FONT } from '../theme';
+import { C, FONT, DISPLAY } from '../theme';
 import { Person, POSES, blendPose, Pan, Doner, Cola } from '../chars/Person';
 import { Lumina, Goose, Slime, Succubus, KingBull, KingHead, ChibiSlime } from '../chars/Cast';
 import { Street, Hall, Counter, Desk, Pond, Throne, Glow, Apartment, Fridge, HellLand, Fork, Motes } from '../bg/Bg';
 import { Street3, StreetUp } from '../bg/City';
 import { Apartment3, Fridge3 } from '../bg/Home';
 import { Push, DeliveryApp, APP } from '../ui/AppUi';
-import { Frame, Cam, InfoStand, Tag, Onomato, Stamp, Flash } from '../ui/Ui';
+import { Frame, Cam, InfoStand, Tag, Onomato, Stamp, Flash, rpgPanel, Corners, Shine } from '../ui/Ui';
 import { mouth } from './Shots';
 
 type P = { t: number; T: number };
@@ -209,12 +209,27 @@ export const GooseUp: React.FC<P> = ({ t, T }) => { const evil = out(win(t, 1.2,
   </Cam></Frame>{t > 3.0 && <Onomato t={t} t0={3.0} x={520} y={560} text="ГА-А-А!" col={C.red} size={125} rot={-6} dur={1.2} />}</>); };
 
 // ───────────────────────── 20. БЕСТИАРИЙ: ВРАЖЕСКИЙ МОБ ─────────────────────────
-export const Mob: React.FC<P> = ({ t, T }) => (<InfoStand t={t} num="ВРАЖЕСКИЙ МОБ" title="Адский гусь" col="#e5383b" top={360}
-  art={<g><rect x={0} y={0} width={860} height={380} rx={20} fill="#2a1a2e" /><g transform="translate(240,350) scale(.9)"><Goose x={0} y={0} s={1} t={T} state="attack" honk={Math.max(0, Math.sin(t * 4)) * .6} flip /></g>
-    <text x={500} y={80} fontSize={32} fontWeight={800} fill="#ff8a8a" fontFamily="Mont">РАЗВЕДЧИК</text><text x={500} y={122} fontSize={32} fontWeight={800} fill="#ff8a8a" fontFamily="Mont">КОРОЛЯ ДЕМОНОВ</text>
-    <text x={500} y={200} fontSize={34} fontWeight={900} fill="#ffd23f" fontFamily="Mont">Угроза</text><path transform="translate(660,188) scale(1.3)" d="M0,-14 L4,-4 L14,-4 L6,3 L9,13 L0,7 L-9,13 L-6,3 L-14,-4 L-4,-4 Z" fill="#ffd23f" stroke="#ffd23f" strokeWidth={2} /><path transform="translate(700,188) scale(1.3)" d="M0,-14 L4,-4 L14,-4 L6,3 L9,13 L0,7 L-9,13 L-6,3 L-14,-4 L-4,-4 Z" fill="none" stroke="#ffd23f" strokeWidth={2} /><path transform="translate(740,188) scale(1.3)" d="M0,-14 L4,-4 L14,-4 L6,3 L9,13 L0,7 L-9,13 L-6,3 L-14,-4 L-4,-4 Z" fill="none" stroke="#ffd23f" strokeWidth={2} /><text x={500} y={262} fontSize={34} fontWeight={900} fill="#fff" fontFamily="Mont">Щипок: −1 ❤</text>
-    <text x={500} y={324} fontSize={34} fontWeight={900} fill="#ff5a5a" fontFamily="Mont">У Бобика: ❤ 1</text></g>}
-  lines={[{ t: 1.2, icon: '👁', text: 'Шпионит для Короля демонов' }, { t: 3.4, icon: '☠', text: 'Один щипок — и конец', col: '#ff8a8a', big: true }]} />);
+// карточка моба v2 (2026-12-01, «можно покрасивее и компактнее… фишечку добавить… зачем у Бобика 1 ХП — выше уже стоит»):
+// карта монстра — портрет в адском свете со сканирующим лучом, 3 чипа, «СЛАБОСТЬ: ???» мигает (намёк на сковородку), штамп в конце
+export const Mob: React.FC<P> = ({ t, T }) => { const k = spr(t, 0, { damping: 13, stiffness: 120 }), col = '#e5383b', scan = (t * .8) % 1, stamp = spr(t, 3.3, { damping: 9 });
+  const chip = (ic: string, a: string, b: string, t0: number, c = '#fff') => <div style={{ flex: 1, background: 'rgba(255,255,255,.06)', border: `2px solid ${col}66`, borderRadius: 16, padding: '10px 12px', textAlign: 'center', opacity: clamp((t - t0) / .2), transform: `translateY(${(1 - clamp((t - t0) / .2)) * 20}px)` }}>
+    <div style={{ fontSize: 34 }}>{ic}</div><div style={{ fontSize: 22, fontWeight: 800, color: '#b8a8c8', letterSpacing: 1 }}>{a}</div><div style={{ fontSize: 30, fontWeight: 900, color: c, fontFamily: DISPLAY }}>{b}</div></div>;
+  return (<AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 38%, ${col}40 0%, #1a1028 38%, #08060f 78%)` }}>
+    <div style={{ position: 'absolute', left: 150, width: 780, top: 370, transform: `translateY(${(1 - k) * 120}px) rotate(${(1 - k) * -4}deg)`, opacity: clamp(k * 1.5), borderRadius: 30, ...rpgPanel(col), padding: '22px 26px 26px', fontFamily: FONT, color: '#fff' }}>
+      <Corners col={col} sz={28} /><Shine t={t} />
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><span style={{ background: col, color: '#1a0810', fontWeight: 900, fontSize: 26, padding: '6px 16px', borderRadius: 10, letterSpacing: 2 }}>ВРАЖЕСКИЙ МОБ</span><span style={{ fontFamily: DISPLAY, fontSize: 30, color: '#ffd23f' }}>LVL 1</span></div>
+      <div style={{ position: 'relative', height: 400, marginTop: 14, borderRadius: 20, overflow: 'hidden', background: 'radial-gradient(ellipse at 50% 70%, #ff3a2a 0%, #6a0e18 40%, #1a0610 80%)', border: `3px solid ${col}` }}>
+        <svg viewBox="0 0 728 400" width="728" height="400" style={{ position: 'absolute', inset: 0 }}>
+          {Array.from({ length: 7 }, (_, i) => { const kk = (t * .7 + i / 7) % 1; return <path key={i} d={`M${100 + i * 90},${400 - kk * 300} q-14,-30 0,-60 q14,-30 0,-60`} stroke="#ffb04a" strokeWidth={8} fill="none" opacity={.5 * (1 - kk)} />; })}
+          <g transform="translate(364,392) scale(.8)"><Goose x={0} y={0} s={1} t={T} state="attack" evil={1} honk={Math.max(0, Math.sin(t * 4)) * .6} flip /></g>
+          <rect x={0} y={scan * 400 - 4} width={728} height={8} fill="#ff6a6a" opacity={.7} /><rect x={0} y={scan * 400 - 40} width={728} height={40} fill="#ff6a6a" opacity={.12} />
+        </svg>
+        <div style={{ position: 'absolute', left: 16, top: 12, fontSize: 22, fontWeight: 900, color: '#ffb0b0', letterSpacing: 3 }}>{t < 1.0 ? 'СКАНИРОВАНИЕ…' : '● ОПАСЕН'}</div></div>
+      <div style={{ fontFamily: DISPLAY, fontSize: 56, fontWeight: 900, marginTop: 14, letterSpacing: 1 }}>АДСКИЙ ГУСЬ</div>
+      <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>{chip('🦢', 'ЩИПОК', '−1 ❤', .5, '#ff6a6a')}{chip('☠', 'УГРОЗА', '1 из 3', .7, '#ffd23f')}{chip('👁', 'ШПИОН', 'КОРОЛЯ', 1.2, '#ff9a7a')}</div>
+      <div style={{ marginTop: 12, display: 'flex', justifyContent: 'space-between', fontSize: 28, fontWeight: 900, opacity: clamp((t - 1.8) / .2) }}><span style={{ color: '#b8a8c8' }}>СЛАБОСТЬ:</span><span style={{ color: '#ffd23f', fontFamily: DISPLAY, opacity: .5 + .5 * Math.abs(Math.sin(t * 5)) }}>???</span></div>
+      {t > 3.3 && <div style={{ position: 'absolute', left: 150, top: 250, transform: `rotate(-12deg) scale(${lerp(2.2, 1, stamp)})`, opacity: clamp(stamp * 1.5), border: '8px solid #ff3a3a', borderRadius: 16, padding: '6px 22px', color: '#ff3a3a', fontFamily: DISPLAY, fontSize: 44, fontWeight: 900, background: 'rgba(20,4,8,.8)', textAlign: 'center', lineHeight: 1.1 }}>ОДИН ЩИПОК —<br />И КОНЕЦ</div>}
+    </div></AbsoluteFill>); };
 
 // ───────────────────────── 24. ЗЕМЛИ ДЕМОНОВ ─────────────────────────
 export const Hell: React.FC<P> = ({ t, T }) => (<Frame bg="#1a0408"><Cam z={lerp(1.0, 1.12, io(win(t, 0, dur('hell'))))} fy={1000}><HellLand t={T} lightning={t > 1.6 && t < 1.95 ? 1 : 0} /></Cam><Flash t={t} t0={1.6} dur={.2} col="#ff5a5a" /></Frame>);

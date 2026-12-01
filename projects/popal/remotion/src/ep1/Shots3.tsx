@@ -10,6 +10,7 @@ import { Slime, KingBull, ChibiSlime, Elf, Dragon, DragonFront, Goose } from '..
 import { DragonLord } from '../chars/DragonLord';
 import { Street, Hall, Pond, Throne, Glow, Fork, Motes, PaintTree } from '../bg/Bg';
 import { Street3, StreetUp } from '../bg/City';
+import { Trail } from '../bg/Trail';
 import { Frame, Cam, InfoStand, Choice, rpgPanel, Corners, Shine } from '../ui/Ui';
 import { mouth } from './Shots';
 
@@ -103,8 +104,8 @@ export const ThroneSeated: React.FC<P> = ({ t, T }) => { const bx = 540, by = 13
 // ───────────── Прогулка: Макс и Желе идут по лесной тропе ─────────────
 export const walkPose = (ph: number) => { const r = runPose(ph); return { armL: [r.armL[0] * .5, -.3] as [number, number], armR: [r.armR[0] * .5, .3] as [number, number], legL: [r.legL[0] * .7, r.legL[1] * .55] as [number, number], legR: [r.legR[0] * .7, r.legR[1] * .55] as [number, number], lean: .03 }; };
 export const Walk: React.FC<P> = ({ t, T }) => { const sp = 160, V = 420, off = (t * V) % 2160, ph = t * V / 300 * Math.PI; /* шаг 300 px = ход опорной ноги: стопа стоит на земле */
-  return (<Frame bg="#9c7ad8"><Cam z={1.04}><Pond t={T} />
-    {[0, 1].map(k => <g key={k} transform={`translate(${-off + k * 2160},0)`}>{Array.from({ length: 9 }, (_, i) => <PaintTree key={i} x={i * 240 + 60} y={1480} h={720 + (i % 3) * 80} t={T} i={i} far={0} />)}</g>)}
+  return (<Frame bg="#9c7ad8"><Cam z={1.04}><Trail t={T} go={t * V} />{/* v15: тропа вместо пруда */}
+    {[0, 1].map(k => <g key={k} transform={`translate(${-off + k * 2160},0)`}>{Array.from({ length: 4 }, (_, i) => <PaintTree key={i} x={i * 540 + 140} y={1480} h={640 + (i % 2) * 120} t={T} i={i} far={0} />)}</g>)}
     <rect x={0} y={1460} width={1080} height={460} fill="#4f9e5a" /><path d="M0,1600 L1080,1600 L1080,1720 L0,1720 Z" fill="#d8b888" /><path d="M0,1612 L1080,1612" stroke="#f0d8a8" strokeWidth={6} opacity={.7} />{Array.from({ length: 12 }, (_, i) => { const x = ((i * 130 - t * 420 * 1.0) % 1560 + 1560) % 1560 - 240; return <ellipse key={'pb' + i} cx={x} cy={1660 + (i % 3) * 18} rx={14} ry={7} fill="#a88a5a" />; })}
     <Person x={470} y={1690 - Math.abs(Math.cos(ph)) * 12} s={1.05} t={T} pose={walkPose(ph)} hold="pan" expr="neutral" mouth={mouth('max', T)} eye={[.8, 0]} />
     {Array.from({ length: 6 }, (_, i) => { const fx = ((1300 - t * V * 1.8 + i * 400) % 2400 + 2400) % 2400 - 200; return <path key={i} d={`M${fx},1920 Q${fx - 20},1640 ${fx + 30},1480`} stroke="#1f4a2a" strokeWidth={40} fill="none" strokeLinecap="round" />; })}
@@ -131,25 +132,75 @@ const ElfSide: React.FC<{ t: number }> = ({ t }) => (<g>{/* v2: волшебны
     {d > .6 && [500, 980, 1400].map(y => <text key={y} x={x} y={y + i * 40} textAnchor="middle" fontSize={w * .4} fill="#7dffd0" opacity={.35 + .3 * Math.sin(t * 2 + i + y)} fontFamily="serif">ᛟ</text>)}</g>)}
   {[0, 1, 2].map(i => <path key={i} d={`M${120 + i * 140},0 L${40 + i * 160 + Math.sin(t * .5 + i) * 20},1800 L${110 + i * 160 + Math.sin(t * .5 + i) * 20},1800 L${170 + i * 140},0 Z`} fill="url(#elfRay)" opacity={.55 + .2 * Math.sin(t + i)} />)}
   <Glow x={270} y={760} r={460} c="#7dffb0" o={.35} id="elfS" />
-  <Elf x={270} y={1180} s={1.0} t={t} />
+  {/* v15 (2026-12-01, «лес эльфиек понаполненнее… и пускай эльфийка тоже двигается»): домики в кронах, фонарики, лианы с цветами, качели, подружки вдали */}
+  {[[40, 520, 1], [500, 760, -1]].map(([x, y, sd], i) => <g key={'th' + i} transform={`translate(${x},${y})`}>
+    <ellipse cx={sd * 40} cy={0} rx={90} ry={70} fill="#2a5a3a" /><path d={`M${sd * 40 - 90},-10 Q${sd * 40},-110 ${sd * 40 + 90},-10 Z`} fill="#1f4a30" />
+    <circle cx={sd * 40} cy={6} r={28} fill="#ffe27a" opacity={.85 + .15 * Math.sin(t * 3 + i)} /><path d={`M${sd * 40 - 28},6 L${sd * 40 + 28},6 M${sd * 40},-22 L${sd * 40},34`} stroke="#5a3a1a" strokeWidth={5} />
+    <Glow x={sd * 40} y={6} r={120} c="#ffe27a" o={.45} id={'thG' + i} />
+    <path d={`M${sd * 40 - 70},64 L${sd * 40 + 70},64`} stroke="#5a3a1a" strokeWidth={8} />{[0, 1, 2, 3, 4].map(k => <path key={k} d={`M${sd * 40 - 60 + k * 30},64 l0,26`} stroke="#5a3a1a" strokeWidth={4} />)}</g>)}
+  {/* гирлянда фонариков по дуге */}
+  {[0, 1].map(r => { const y0 = 330 + r * 260, sag = 90; return <g key={'lr' + r}><path d={`M-10,${y0} Q270,${y0 + sag * 2} 550,${y0}`} stroke="#3a2a1a" strokeWidth={3} fill="none" />
+    {Array.from({ length: 7 }, (_, i) => { const u = (i + .5) / 7, x = -10 + 560 * u, y = y0 + sag * 4 * u * (1 - u) + Math.sin(t * 1.5 + i) * 4, c = ['#ffe27a', '#ff9ad8', '#7dffd0'][(i + r) % 3];
+      return <g key={i}><path d={`M${x},${y} l0,14`} stroke="#3a2a1a" strokeWidth={2} /><ellipse cx={x} cy={y + 30} rx={13} ry={17} fill={c} opacity={.9} /><Glow x={x} y={y + 30} r={50} c={c} o={.5 + .2 * Math.sin(t * 4 + i)} id={`ln${r}${i}`} /></g>; })}</g>; })}
+  {/* лианы с цветами сверху */}
+  {[30, 150, 300, 430, 520].map((x, i) => <g key={'v' + i}><path d={`M${x},0 Q${x + 20 + Math.sin(t + i) * 10},${180 + i * 30} ${x - 10},${300 + i * 50}`} stroke="#2f7a4a" strokeWidth={6} fill="none" />
+    {[0, 1, 2].map(k => <circle key={k} cx={x + 8 - k * 4 + Math.sin(t + i) * 6} cy={100 + k * 90 + i * 15} r={9} fill={['#ff9ad8', '#ffffff', '#c8a8ff'][(i + k) % 3]} />)}</g>)}
+  {/* качели с подружкой-эльфийкой вдали (силуэт машет) */}
+  <g transform={`translate(400,${640}) rotate(${Math.sin(t * 1.6) * 14} 0 -200)`}><path d="M-30,-200 L-30,0 M30,-200 L30,0" stroke="#c8e8d0" strokeWidth={3} opacity={.7} /><rect x={-40} y={-4} width={80} height={10} rx={4} fill="#8a6a3a" />
+    <circle cx={0} cy={-56} r={18} fill="#2a6a4a" /><path d="M-18,-40 L-22,0 L22,0 L18,-40 Z" fill="#2a6a4a" /><path d={`M14,-40 L${36 + Math.sin(t * 8) * 8},-70`} stroke="#2a6a4a" strokeWidth={8} strokeLinecap="round" /><path d="M-14,-66 L-30,-84 L-8,-72 Z M14,-66 L30,-84 L8,-72 Z" fill="#2a6a4a" /></g>
+  {/* эльфийка двигается: дыхание, покачивание, манит рукой */}
+  <g transform={`translate(${Math.sin(t * 1.1) * 8},${Math.sin(t * 2.2) * 10}) rotate(${Math.sin(t * 1.4) * 3} 270 1180)`}>
+    <Elf x={270} y={1180} s={1.0} t={t} />
+    {(() => { const bk = Math.sin(t * 6) * .5 + .5; return <g><path d={`M400,990 Q470,930 ${470 + bk * 6},${850}`} stroke="#f0f4e4" strokeWidth={38} fill="none" strokeLinecap="round" />
+      <path d={`M${470 + bk * 6},850 L${440 + bk * 10},${760}`} stroke="#f8dcc8" strokeWidth={30} strokeLinecap="round" />
+      <circle cx={440 + bk * 10} cy={748} r={24} fill="#f8dcc8" /><path d={`M${430 + bk * 10},730 q${-14 + bk * 22},${-20} ${-4 + bk * 26},${-34}`} stroke="#f8dcc8" strokeWidth={12} fill="none" strokeLinecap="round" />
+      <path d="M404,986 Q440,960 456,920" stroke="#c89a40" strokeWidth={4} fill="none" /></g>; })()}
+  </g>
+  {/* бабочки и светлячки, ручей у ног */}
+  {[0, 1, 2].map(i => { const x = 100 + ((t * 40 + i * 160) % 440), y = 1000 + Math.sin(t * 2 + i) * 120 + i * 140, w = Math.abs(Math.sin(t * 14 + i)); return <g key={'bf' + i} transform={`translate(${x},${y})`}><ellipse cx={-9} cy={0} rx={10 * w + 2} ry={12} fill={['#ff9ad8', '#7dffd0', '#ffe27a'][i]} /><ellipse cx={9} cy={0} rx={10 * w + 2} ry={12} fill={['#ff9ad8', '#7dffd0', '#ffe27a'][i]} /><rect x={-1.5} y={-8} width={3} height={16} fill="#2a1a0a" /></g>; })}
+  <Motes n={26} t={t} c="#e8ffb0" seed={93} area={[0, 300, 540, 1400]} vy={-18} size={7} />
+  <path d={`M0,1640 Q140,1610 270,1650 Q400,1690 540,1650 L540,1700 Q400,1730 270,1700 Q140,1670 0,1690 Z`} fill="#7fd6e6" opacity={.8} />
+  {[0, 1, 2, 3].map(i => <ellipse key={'sw' + i} cx={(i * 150 + t * 80) % 560} cy={1668 + (i % 2) * 14} rx={20} ry={3} fill="#fff" opacity={.7} />)}
+  {[60, 200, 360, 480].map((x, i) => <g key={'fl' + i} transform={`translate(${x},${1780 + (i % 2) * 40})`}>{[0, 72, 144, 216, 288].map(a => <ellipse key={a} cx={0} cy={-12} rx={8} ry={14} fill={['#ff9ad8', '#ffffff', '#c8a8ff', '#ffe27a'][i]} transform={`rotate(${a + Math.sin(t + i) * 6})`} />)}<circle r={7} fill="#ffd23f" /></g>)}
   <path d="M0,1700 Q270,1640 540,1700 L540,1920 L0,1920 Z" fill="#0c2418" />
   {[[70, 1700], [140, 1730], [430, 1710], [480, 1740]].map(([x, y], i) => <g key={i} transform={`translate(${x},${y})`}><rect x={-6} y={-40} width={12} height={40} fill="#e8f0d8" /><ellipse cx={0} cy={-40} rx={30} ry={16} fill="#5affc8" /><Glow x={0} y={-40} r={50} c="#5affc8" o={.5 + .3 * Math.sin(t * 2 + i)} id={`elM${i}`} /></g>)}
   <rect y={1300} width={540} height={620} fill="url(#elfFog)" />
   <Motes n={34} t={t} c="#d8ffe8" seed={61} area={[0, 200, 540, 1500]} vy={-26} size={8} /></g>);
-const DragonSide: React.FC<{ t: number }> = ({ t }) => { const r = Math.max(0, Math.sin(t * 2.2)), f = Math.max(0, r - .45) / .55;
+export const FIRE_AT = 3.1; /* v15: финальный выстрел огнём (с от начала плана split) */
+const DragonSide: React.FC<{ t: number; k?: number }> = ({ t, k = 0 }) => { const ch = clamp((k - FIRE_AT + .8) / .8), r = Math.max(Math.max(0, Math.sin(t * 2.2)) * (1 - ch), ch), f = Math.max(0, r - .45) / .55 * (1 - ch);
   return (<g>{/* v2: логово в вулкане — скалы с подсветкой лавы, гора золота, лава, дым; дракон DragonLord */}
   <defs><linearGradient id="drBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0c0406" /><stop offset=".6" stopColor="#3a0c0c" /><stop offset="1" stopColor="#8a2a10" /></linearGradient></defs>
   <rect width={540} height={1920} fill="url(#drBg)" />
   <path d="M-40,0 L-40,1920 L80,1920 L60,1300 L120,900 L60,500 L110,0 Z M580,0 L580,1920 L470,1920 L520,1200 L480,700 L540,300 Z" fill="#140606" />
   <path d="M60,1300 L120,900 L60,500 M520,1200 L480,700 L540,300" stroke="#ff6a1a" strokeWidth={6} fill="none" opacity={.4} />
   <Glow x={270} y={1500} r={600} c="#ff5a1a" o={.45} id="drS" />
-  <DragonLord t={t} roar={r * .8} />
+  <DragonLord t={t} roar={r * .8 + ch * .2} charge={ch} />
   {f > 0 && <g opacity={f} transform={`translate(${30 + Math.sin(t * .9) * 10},${800})`}><path d={`M0,0 Q${-120 - f * 60},${-40} ${-260 - f * 120},${20 + Math.sin(t * 30) * 14} Q${-120 - f * 60},${80} 10,40 Z`} fill="#ff8a1a" /><path d={`M0,10 Q${-90 - f * 40},-10 ${-170 - f * 80},24 Q${-90 - f * 40},56 6,32 Z`} fill="#ffe27a" /></g>}
   {/* гора золота с бликами */}
   <path d="M0,1920 L0,1720 Q130,1620 270,1690 Q400,1610 540,1700 L540,1920 Z" fill="#c8901e" />
   {Array.from({ length: 22 }, (_, i) => <circle key={i} cx={(i * 47) % 540} cy={1720 + (i * 37) % 160} r={14} fill={i % 3 ? '#ffd23f' : '#e8a82a'} stroke="#8a5a10" strokeWidth={3} />)}
   {Array.from({ length: 5 }, (_, i) => { const k = (t * .8 + i * .2) % 1; return <path key={'g' + i} d={`M${60 + i * 100},${1730 + (i % 2) * 60} m-14,0 l14,-4 l14,4 l-14,4 Z M${60 + i * 100},${1716 + (i % 2) * 60} l4,14 l-4,14 l-4,-14 Z`} fill="#fff" opacity={Math.sin(k * 3.14)} />; })}
   <Motes n={30} t={t} c="#ffb04a" seed={63} area={[0, 400, 540, 1300]} vy={-70} size={6} /></g>); };
-export const Split: React.FC<P> = ({ t, T }) => (<Choice t={t} left={{ title: 'ЭЛЬФИЙКИ', sub: 'ЛЕС ЭЛЬФИЕК', col: '#7dffb0', art: <ElfSide t={T} /> }} right={{ title: 'ДРАКОН', sub: 'ЛОГОВО ДРАКОНА', col: '#ff9a5a', art: <DragonSide t={T} /> }}
+// финал v15 (2026-12-01, «пускай стрельнет огнём в конце и это прям перекроет всё окно, весь текст закроет, этим и закончим»)
+const FinalFire: React.FC<{ t: number }> = ({ t }) => { const k = (t - FIRE_AT) / .9; if (k <= 0) return null; const kk = clamp(k), mx = 600, my = 790;
+  return (<svg width="1080" height="1920" style={{ position: 'absolute', inset: 0 }}>
+    <defs><radialGradient id="ffBlob"><stop offset="0" stopColor="#fff6c0" /><stop offset=".35" stopColor="#ffc23a" /><stop offset=".7" stopColor="#ff6a1a" stopOpacity=".9" /><stop offset="1" stopColor="#c81e0a" stopOpacity="0" /></radialGradient>
+      <filter id="ffSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9" /></filter>
+      <radialGradient id="ffCore"><stop offset="0" stopColor="#ffffff" /><stop offset=".5" stopColor="#fff6c0" stopOpacity=".8" /><stop offset="1" stopColor="#ffd23f" stopOpacity="0" /></radialGradient>
+      <linearGradient id="ffSmoke" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a0804" stopOpacity=".6" /><stop offset="1" stopColor="#2a0804" stopOpacity="0" /></linearGradient>
+      <linearGradient id="ffTongue" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#ff5a14" /><stop offset=".6" stopColor="#ffb02a" /><stop offset="1" stopColor="#fff2a0" stopOpacity=".2" /></linearGradient>
+      <radialGradient id="ffFull" cx=".55" cy=".41"><stop offset="0" stopColor="#fffbe0" /><stop offset=".3" stopColor="#ffd23f" /><stop offset=".7" stopColor="#ff7a1a" /><stop offset="1" stopColor="#b8200a" /></radialGradient></defs>
+    {Array.from({ length: 70 }, (_, i) => { const del = (i % 10) * .05, d = Math.max(0, k * 1.5 - del) * 1500, spread = .25 + kk * 1.6, a = Math.PI + (((i * 37) % 70) / 70 - .5) * 2 * spread + Math.sin(t * 9 + i) * .08;
+      const r = 40 + d * .32 + (i % 5) * 14, cx = mx + Math.cos(a) * d, cy = my + Math.sin(a) * d * 1.25 + Math.sin(t * 13 + i) * 12; return d > 0 ? <ellipse key={i} cx={cx} cy={cy} rx={r * 1.7} ry={r * .9} transform={`rotate(${a * 57.3} ${cx} ${cy})`} fill="url(#ffBlob)" opacity={.9} /> : null; })}
+    <rect width={1080} height={1920} fill="url(#ffFull)" opacity={clamp((k - .55) / .45)} />
+    {k > .5 && [0, 1, 2].map(L => <g key={'fl' + L} filter="url(#ffSoft)" opacity={clamp((k - .5) / .3) * (.75 - L * .15)}>{Array.from({ length: 14 }, (_, i) => { const x = ((i * 83 + L * 41) % 1180) - 50, u = (t * (1.2 + L * .5) + i * .17) % 1, y0 = 1920 - L * 500 - u * 700, h = 260 + ((i * 53) % 300) - L * 60;
+      return <path key={i} d={`M${x - 90},${y0} C${x - 70},${y0 - h * .5} ${x + Math.sin(t * 6 + i) * 60},${y0 - h * .7} ${x + Math.sin(t * 5 + i) * 40},${y0 - h} C${x + 50},${y0 - h * .6} ${x + 80},${y0 - h * .3} ${x + 90},${y0} Z`} fill={L === 0 ? 'url(#ffTongue)' : ['#fff2a0', '#ffb02a', '#ff5a14'][L]} />; })}</g>)}
+    {k > .7 && Array.from({ length: 30 }, (_, i) => { const u = (t * .9 + i * .033) % 1; return <circle key={'em' + i} cx={(i * 131) % 1080 + Math.sin(t * 4 + i) * 30} cy={1920 - u * 2000} r={3 + (i % 4)} fill="#fff6c0" opacity={1 - u} />; })}
+    {k > .8 && <rect width={1080} height={700} fill="url(#ffSmoke)" opacity={clamp((k - .8) / .5)} />}
+    {k > .6 && Array.from({ length: 18 }, (_, i) => { const x = (i * 61) % 1080, h = 300 + ((i * 97) % 400), u = (t * 1.6 + i * .13) % 1; return <path filter="url(#ffSoft)" key={'tg' + i} d={`M${x - 60},${1960 - u * 400} Q${x + Math.sin(t * 7 + i) * 50},${1960 - u * 400 - h} ${x + 60},${1960 - u * 400} Z`} fill={i % 2 ? '#ffb02a' : '#ff6a1a'} opacity={.5} />; })}
+    <circle cx={mx} cy={my} r={120 + kk * 380} fill="url(#ffCore)" opacity={.9 * (1 - clamp((k - .8) / .4))} />
+  </svg>); };
+export const Split: React.FC<P> = ({ t, T }) => { const sh = t > FIRE_AT ? [Math.sin(t * 70) * 14 * clamp(1.6 - (t - FIRE_AT)), Math.cos(t * 63) * 12 * clamp(1.6 - (t - FIRE_AT))] : [0, 0];
+  return (<div style={{ position: 'absolute', inset: 0, transform: `translate(${sh[0]}px,${sh[1]}px)` }}><Choice t={t} left={{ title: 'ЭЛЬФИЙКИ', sub: 'ЛЕС ЭЛЬФИЕК', col: '#7dffb0', art: <ElfSide t={T} /> }} right={{ title: 'ДРАКОН', sub: 'ЛОГОВО ДРАКОНА', col: '#ff9a5a', art: <DragonSide t={T} k={t} /> }}
   center={<div style={html({ left: 0, width: 1080, top: 1330, textAlign: 'center', opacity: out(win(t, 1.2, 1.4)) })}><div style={{ transform: `scale(${spr(t, 1.2, { damping: 10 })})`, fontWeight: 900, fontSize: 70, lineHeight: 1.08, color: '#ffd23f', WebkitTextStroke: '13px #14121c', paintOrder: 'stroke fill' }}>ПИШИТЕ В КОММЕНТАХ:<br /><span style={{ color: '#7dffb0' }}>А</span><span style={{ color: '#fff' }}> или </span><span style={{ color: '#ff9a5a' }}>Б</span><span style={{ color: '#fff' }}>?</span></div>
-    <div style={{ marginTop: 26, opacity: out(win(t, 2.2, 2.5)) }}><span style={{ background: '#ffd23f', color: '#14121c', fontWeight: 900, fontSize: 40, padding: '8px 24px', borderRadius: 12 }}>СЕРИЯ 2 — ПО ВАШЕМУ ВЫБОРУ</span></div></div>} />);
+    <div style={{ marginTop: 26, opacity: out(win(t, 2.2, 2.5)) }}><span style={{ background: '#ffd23f', color: '#14121c', fontWeight: 900, fontSize: 40, padding: '8px 24px', borderRadius: 12 }}>СЕРИЯ 2 — ПО ВАШЕМУ ВЫБОРУ</span></div></div>} /><FinalFire t={t} /></div>); };

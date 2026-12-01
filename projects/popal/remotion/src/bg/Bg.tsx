@@ -194,13 +194,51 @@ export const Eldoria: React.FC<{ t: number; lightning?: number }> = ({ t, lightn
     <rect x={80} y={-130} width={50} height={110} fill="#e6dcff" /><path d="M66,-130 L105,-190 L144,-130 Z" fill="#6b4ac9" />
     <path d={`M150,10 L176,10 L${180 + Math.sin(t * 3) * 4},400 L146,400 Z`} fill="#bfefff" opacity={.7} /><rect x={156} y={10} width={8} height={390} fill="#ffffff" opacity={.85} />
     {[0, 1, 2].map(k => <circle key={'sp' + k} cx={163 + Math.sin(t * 5 + k * 2) * 18} cy={400 - ((t * 60 + k * 20) % 50)} r={8} fill="#ffffff" opacity={.5} />)}</g>)}
-  {/* дальние горы и замок Короля демонов */}
-  <path d="M0,2200 L160,1980 L300,2120 L470,1900 L640,2100 L800,1950 L1080,2160 L1080,2400 L0,2400 Z" fill="#8c79c4" opacity={.8} /><path d="M160,1980 L200,2040 L230,2010 M470,1900 L510,1970 L540,1940 M800,1950 L840,2010" stroke="#f0e8ff" strokeWidth={8} fill="none" opacity={.6} />
-  <g transform="translate(820,1960)"><Glow x={0} y={-80} r={260} c="#ff2a3a" o={.35 + lightning * .5} id="cg" />
-    <path d="M-110,40 L-110,-120 L-80,-120 L-80,-200 L-60,-260 L-40,-200 L-40,-120 L-10,-120 L-10,-300 L10,-360 L30,-300 L30,-120 L60,-120 L60,-210 L80,-260 L100,-210 L100,40 Z" fill="#1a1024" />
-    {[-64, 4, 74].map(x => <rect key={x} x={x - 6} y={-100} width={12} height={20} fill="#ff4a3a" />)}
-    {lightning > 0 && <path d="M10,-360 L-30,-520 L10,-500 L-20,-700" stroke="#ff7a8a" strokeWidth={8} fill="none" opacity={lightning} />}</g>
+  {/* v15 (2026-12-01, «фон Эльдории плоский, особенно замок дьявола»): облака слоями, 3 плана гор с дымкой и снегом,
+      замок с гранями (свет/тень), башни, зубцы, окна-огни, череп быка над воротами, лава у подножия, грозовая воронка */}
+  {[[150, 1150, 1.2, .55], [760, 1520, 1.0, .5], [300, 1880, 1.5, .45]].map(([x, y, s, o], i) => <g key={'cl' + i} transform={`translate(${(x as number) + Math.sin(t * .3 + i) * 20},${y}) scale(${s})`} opacity={o as number}>
+    {[[-120, 0, 110], [-20, -40, 130], [100, -10, 100], [190, 10, 70], [-210, 14, 70]].map(([cx, cy, r], k) => <circle key={k} cx={cx} cy={cy} r={r} fill="#fff0f6" />)}<rect x={-280} y={0} width={540} height={60} fill="#fff0f6" /><path d="M-280,40 L260,40" stroke="#e0b8d8" strokeWidth={30} /></g>)}
+  <path d="M0,2120 L120,1900 L230,2010 L360,1820 L520,2000 L640,1860 L760,1980 L900,1800 L1080,1960 L1080,2400 L0,2400 Z" fill="#b8a8e0" opacity={.7} />
+  <path d="M360,1820 L330,1880 L360,1870 L390,1890 Z M900,1800 L870,1860 L905,1850 L930,1870 Z M120,1900 L100,1940 L130,1935 Z" fill="#fbf6ff" />
+  <path d="M0,2200 L160,1990 L300,2120 L470,1930 L620,2110 L780,1960 L1080,2180 L1080,2400 L0,2400 Z" fill="#8c79c4" />
+  <path d="M160,1990 L230,2080 L300,2120 Z M470,1930 L560,2040 L620,2110 Z M780,1960 L900,2060 L1080,2180 Z" fill="#6a5aa8" />
+  <path d="M160,1990 L195,2040 L222,2016 M470,1930 L505,1990 L535,1960" stroke="#f6f0ff" strokeWidth={8} fill="none" strokeLinecap="round" />
+  <rect x={0} y={2080} width={1080} height={220} fill="#e8d0f0" opacity={.25} />
+  {/* замок Короля демонов */}
+  <g transform="translate(800,2010) scale(1.15)">
+    <defs><linearGradient id="dcL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a1830" /><stop offset="1" stopColor="#1a0814" /></linearGradient>
+      <linearGradient id="dcD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1e0a18" /><stop offset="1" stopColor="#0c040a" /></linearGradient>
+      <radialGradient id="dcStorm"><stop offset="0" stopColor="#ff3a4a" stopOpacity=".6" /><stop offset=".5" stopColor="#6a1030" stopOpacity=".5" /><stop offset="1" stopColor="#2a0a20" stopOpacity="0" /></radialGradient></defs>
+    {/* грозовая воронка над замком */}
+    <ellipse cx={0} cy={-460} rx={330} ry={110} fill="url(#dcStorm)" />
+    {[0, 1, 2].map(k => <ellipse key={k} cx={0} cy={-460 + k * 18} rx={260 - k * 70} ry={70 - k * 18} fill="none" stroke="#4a1030" strokeWidth={22 - k * 5} opacity={.7} transform={`rotate(${t * (20 + k * 15)} 0 ${-460 + k * 18}) scale(1,1)`} strokeDasharray="120 60" />)}
+    <Glow x={0} y={-120} r={330} c="#ff2a3a" o={.35 + lightning * .5} id="cg" />
+    {/* утёс */}
+    <path d="M-230,60 L-190,-10 L-120,-30 L120,-30 L200,-10 L250,60 L180,160 L-170,160 Z" fill="#2a1424" /><path d="M120,-30 L200,-10 L250,60 L180,160 L90,160 Z" fill="#14060e" />
+    {/* лава в трещинах и река у подножия */}
+    <path d="M-150,60 L-110,120 L-60,100 L-20,150 M60,40 L100,110 L150,90" stroke="#ff6a1a" strokeWidth={6} fill="none" opacity={.6 + .4 * Math.sin(t * 3)} />
+    <path d="M-260,160 Q0,130 260,160 L260,190 Q0,170 -260,190 Z" fill="#ff5a1a" opacity={.85} /><Glow x={0} y={170} r={240} c="#ff6a1a" o={.5} id="dcLava" />
+    {/* стены: светлая грань + тёмная грань (объём) */}
+    <path d="M-150,-30 L-150,-150 L60,-150 L60,-30 Z" fill="url(#dcL)" /><path d="M60,-30 L60,-150 L120,-130 L120,-30 Z" fill="url(#dcD)" />
+    {Array.from({ length: 8 }, (_, i) => <rect key={'bt' + i} x={-150 + i * 27} y={-170} width={16} height={22} fill="#3a1830" />)}
+    {/* башни: цилиндр (градиент) + конус + флаг */}
+    {[[-150, -330, 40, 1], [-60, -470, 52, 1.25], [60, -360, 44, 1.1], [130, -270, 34, .9]].map(([x, top, w, k], i) => <g key={'tw' + i}>
+      <rect x={x - w / 2} y={top} width={w} height={-30 - top} fill="url(#dcL)" /><rect x={x + w / 6} y={top} width={w / 3} height={-30 - top} fill="#0c040a" opacity={.7} />
+      <path d={`M${x - w / 2 - 12},${top} L${x},${top - 120 * k} L${x + w / 2 + 12},${top} Z`} fill="#2a0a1a" /><path d={`M${x},${top - 120 * k} L${x + w / 2 + 12},${top} L${x + 4},${top} Z`} fill="#10040a" />
+      <path d={`M${x},${top - 120 * k} L${x},${top - 160 * k} L${x + 34 + Math.sin(t * 6 + i) * 6},${top - 150 * k} L${x},${top - 140 * k}`} fill="#c8101e" stroke="#2a0a1a" strokeWidth={2} />
+      {[0, 1, 2].map(r => <rect key={r} x={x - 6} y={top + 30 + r * 60} width={12} height={22} rx={6} fill="#ff7a2a" opacity={.6 + .4 * Math.sin(t * 4 + i + r)} />)}</g>)}
+    {/* ворота с черепом быка: рога, светящиеся глаза */}
+    <path d="M-60,-30 L-60,-100 Q-20,-140 20,-100 L20,-30 Z" fill="#0a0206" /><path d="M-40,-30 L-40,-90 M-20,-30 L-20,-104 M0,-30 L0,-90" stroke="#3a1830" strokeWidth={4} />
+    <g transform="translate(-20,-168)"><path d="M-40,0 Q-90,-20 -100,-70 Q-70,-30 -30,-24 Z M40,0 Q90,-20 100,-70 Q70,-30 30,-24 Z" fill="#e8dcc8" /><path d="M-34,-20 Q0,-40 34,-20 L24,30 Q0,44 -24,30 Z" fill="#d8ccb8" />
+      <circle cx={-14} cy={-4} r={7} fill="#ff2a2a" /><circle cx={14} cy={-4} r={7} fill="#ff2a2a" /><Glow x={0} y={-4} r={50} c="#ff2a2a" o={.6} id="dcEye" /></g>
+    {/* мост */}
+    <path d="M-240,60 L-150,-20 L-140,-10 L-230,70 Z" fill="#1a0a14" />
+    {lightning > 0 && <path d="M-60,-590 L-100,-700 L-60,-690 L-90,-860" stroke="#ff9aa8" strokeWidth={8} fill="none" opacity={lightning} />}
+  </g>
+  {/* холмы с переходом и дальний лес */}
   <path d="M0,2300 Q270,2200 540,2290 Q800,2370 1080,2260 L1080,2600 L0,2600 Z" fill="#6aa86e" />
+  {Array.from({ length: 22 }, (_, i) => <path key={'ft' + i} d={`M${i * 52 - 20},${2300 + Math.sin(i) * 30} l26,-70 l26,70 Z`} fill="#4a8a5e" opacity={.8} />)}
+  <path d="M0,2360 Q300,2300 540,2350 Q820,2400 1080,2330" stroke="#a8e0a0" strokeWidth={8} fill="none" opacity={.5} />
   {/* грибы-гиганты и лес */}
   {[[120, 2560, 1.2], [960, 2620, 1], [700, 2500, .6]].map(([x, y, s], i) => <g key={i} transform={`translate(${x},${y}) scale(${s})`}><rect x={-26} y={-260} width={52} height={260} fill="#f4e6d0" /><path d="M-150,-250 Q0,-420 150,-250 Q0,-210 -150,-250 Z" fill={i % 2 ? '#e5383b' : '#ff7ad9'} />
     {[-80, 0, 70].map(cx => <ellipse key={cx} cx={cx} cy={-300} rx={16} ry={10} fill="#fff" opacity={.9} />)}</g>)}

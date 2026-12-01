@@ -3,9 +3,10 @@
 // рога назад, гребень, щели зрачков, огонь в горле (пульсирует; roar — пасть открыта), коготь на камне.
 import React from 'react';
 
-export const DragonLord: React.FC<{ t: number; roar?: number }> = ({ t, roar = 0 }) => {
+export const DragonLord: React.FC<{ t: number; roar?: number; charge?: number }> = ({ t, roar = 0, charge = 0 }) => {
+  /* v3 (2026-12-01, «дракона ещё лучше»): чешуя рядами, жилки крыльев, контровой свет лавы, искры; charge — набирает огонь перед финальным выстрелом */
   const br = Math.sin(t * 1.2), sway = Math.sin(t * .9) * 10, wf = Math.sin(t * 1.6) * 6, jaw = roar * 70;
-  const fire = .6 + .4 * Math.max(0, Math.sin(t * 2.2)), blink = (t % 3.7) < .12 ? .15 : 1;
+  const fire = Math.min(1, .6 + .4 * Math.max(0, Math.sin(t * 2.2)) + charge), blink = (t % 3.7) < .12 ? .15 : 1;
   const hx = 210 + sway, hy = 760 + br * 8;
   const wing = (sd: number) => { const ox = 430, oy = 1010; const tip = (k: number) => [ox + sd * (-120 - k * 120) + wf * k, oy - 520 - k * 80 + wf * 2];
     const pts = [0, 1, 2, 3].map(tip);
@@ -13,7 +14,8 @@ export const DragonLord: React.FC<{ t: number; roar?: number }> = ({ t, roar = 0
       <path d={`M${ox},${oy} ${pts.map(([x, y], k) => `L${x},${y} Q${(x + (pts[k + 1]?.[0] ?? ox + sd * 40)) / 2 + 30},${(y + (pts[k + 1]?.[1] ?? oy - 60)) / 2 + 120} `).join('')} L${ox + sd * 40},${oy - 60} Z`} fill="url(#dlMem)" stroke="#1a0408" strokeWidth={5} strokeLinejoin="round" />
       {pts.map(([x, y], k) => <path key={k} d={`M${ox},${oy - 20} L${x},${y}`} stroke="#2a0a10" strokeWidth={14 - k * 2} strokeLinecap="round" />)}
       <path d={`M${ox},${oy - 20} L${pts[0][0]},${pts[0][1]}`} stroke="#d6a23a" strokeWidth={3} opacity={.5} />
-      {pts.map(([x, y], k) => <path key={'c' + k} d={`M${x},${y} l${-8},-26 l14,18 Z`} fill="#e8dcc8" />)}</g>); };
+      {pts.map(([x, y], k) => <path key={'c' + k} d={`M${x},${y} l${-8},-26 l14,18 Z`} fill="#e8dcc8" />)}
+      {pts.slice(0, 3).map(([x, y], k) => { const [x2, y2] = pts[k + 1]; return [.3, .55, .8].map(u => <path key={'v' + k + u} d={`M${x + (x2 - x) * u},${y + (y2 - y) * u} Q${ox + (x - ox) * .5 + 20},${oy - 200} ${ox},${oy - 20}`} stroke="#ffb07a" strokeWidth={3} fill="none" opacity={.35} />); })}</g>); };
   return (<g>
     <defs>
       <linearGradient id="dlMem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff6a2a" stopOpacity=".85" /><stop offset=".5" stopColor="#8a1418" stopOpacity=".9" /><stop offset="1" stopColor="#2a0408" /></linearGradient>
@@ -30,6 +32,11 @@ export const DragonLord: React.FC<{ t: number; roar?: number }> = ({ t, roar = 0
     <path d={`M470,1080 C520,960 470,900 ${hx + 120},${hy + 60} L${hx + 60},${hy + 10} C${430},880 480,980 380,1120 Z`} fill="url(#dlScale)" stroke="#1a0408" strokeWidth={6} />
     <path d={`M${hx + 70},${hy + 60} C430,930 450,1010 400,1110`} stroke="url(#dlBelly)" strokeWidth={22} fill="none" opacity={.6} strokeLinecap="round" />
     {Array.from({ length: 7 }, (_, i) => { const u = i / 7, x = (hx + 120) * (1 - u) + 500 * u + 20, y = (hy + 40) * (1 - u) + 1010 * u - 30 * Math.sin(u * 3.14); return <path key={i} d={`M${x - 14},${y + 10} L${x + 10},${y - 34} L${x + 16},${y + 8} Z`} fill="#d6a23a" stroke="#1a0408" strokeWidth={3} />; })}
+    {/* чешуя рядами по шее и телу, контровой свет лавы по спине */}
+    {Array.from({ length: 40 }, (_, i) => { const r = Math.floor(i / 8), c = i % 8, x = 380 + c * 28 + r * 10 - (r % 2) * 14, y = 1100 + r * 120 + (c % 2) * 10; return <path key={'sc' + i} d={`M${x - 14},${y} q14,16 28,0`} stroke="#c8404a" strokeWidth={4} fill="none" opacity={.45} />; })}
+    <path d={`M${hx + 120},${hy + 60} C480,920 520,980 470,1080 C560,1200 600,1400 620,1760`} stroke="#ff7a2a" strokeWidth={7} fill="none" opacity={.55 + .3 * fire} />
+    {Array.from({ length: 12 }, (_, i) => { const k = (t * .35 + i / 12) % 1, x = 60 + (i * 97) % 440 + Math.sin(t * 2 + i) * 20; return <circle key={'em' + i} cx={x} cy={1800 - k * 1500} r={3 + (i % 3)} fill="#ffb04a" opacity={.9 * (1 - k)} />; })}
+    {charge > 0 && <g opacity={charge}><ellipse cx={420} cy={1240} rx={90} ry={160} fill="#ffb04a" opacity={.35} /><path d={`M${hx + 60},${hy + 40} C430,930 450,1010 400,1110`} stroke="#fff2a0" strokeWidth={30} fill="none" opacity={.6} strokeLinecap="round" /></g>}
     {/* голова 3/4 влево */}
     <g transform={`translate(${hx},${hy}) rotate(${-4 + sway * .3})`}>
       {/* рога назад */}
@@ -40,7 +47,7 @@ export const DragonLord: React.FC<{ t: number; roar?: number }> = ({ t, roar = 0
       <path d="M-40,-62 Q20,-104 90,-80 L70,-60 Q10,-76 -30,-48 Z" fill="#1a0408" />
       {[0, 1, 2].map(i => <path key={i} d={`M${70 + i * 20},${30 - i * 10} l${30},${10 + i * 6} l-20,-28 Z`} fill="#d6a23a" stroke="#1a0408" strokeWidth={2} />)}
       {/* глаз-щель со свечением */}
-      <circle cx={10} cy={-46} r={46} fill="url(#dlEye)" opacity={.8} />
+      <circle cx={10} cy={-46} r={70} fill="url(#dlEye)" opacity={.9} />
       <path d={`M-20,-48 Q10,${-66 * blink} 44,-50 Q12,${-32 * blink + -14} -20,-48 Z`} fill="#ffe27a" stroke="#1a0408" strokeWidth={3} />
       <path d={`M12,${-60 * blink + 0} L14,-38`} stroke="#140204" strokeWidth={5} strokeLinecap="round" opacity={blink > .5 ? 1 : 0} />
       {/* ноздри, дым */}
