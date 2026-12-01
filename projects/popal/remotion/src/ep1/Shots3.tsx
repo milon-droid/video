@@ -8,7 +8,7 @@ import { C, FONT } from '../theme';
 import { Person, POSES, blendPose, runPose } from '../chars/Person';
 import { Slime, KingBull, ChibiSlime, Elf, Dragon, DragonFront, Goose } from '../chars/Cast';
 import { DragonLord } from '../chars/DragonLord';
-import { Street, Hall, Pond, Throne, Glow, Fork, Motes } from '../bg/Bg';
+import { Street, Hall, Pond, Throne, Glow, Fork, Motes, PaintTree } from '../bg/Bg';
 import { Frame, Cam, InfoStand, Choice } from '../ui/Ui';
 import { mouth } from './Shots';
 
@@ -80,8 +80,8 @@ export const ThroneSeated: React.FC<P> = ({ t, T }) => { const bx = 540, by = 13
 export const walkPose = (ph: number) => { const r = runPose(ph); return { armL: [r.armL[0] * .5, -.3] as [number, number], armR: [r.armR[0] * .5, .3] as [number, number], legL: [r.legL[0] * .7, r.legL[1] * .55] as [number, number], legR: [r.legR[0] * .7, r.legR[1] * .55] as [number, number], lean: .03 }; };
 export const Walk: React.FC<P> = ({ t, T }) => { const sp = 160, V = 420, off = (t * V) % 2160, ph = t * V / 300 * Math.PI; /* шаг 300 px = ход опорной ноги: стопа стоит на земле */
   return (<Frame bg="#9c7ad8"><Cam z={1.04}><Pond t={T} />
-    {[0, 1].map(k => <g key={k} transform={`translate(${-off + k * 2160},0)`}>{Array.from({ length: 9 }, (_, i) => <g key={i} transform={`translate(${i * 240 + 60},1480)`}><rect x={-30} y={-460} width={60} height={460} fill="#6a4a3a" /><circle cx={0} cy={-480} r={150} fill={i % 2 ? '#3f8a5e' : '#2f7a52'} /></g>)}</g>)}
-    <rect x={0} y={1460} width={1080} height={460} fill="#5aa86a" /><rect x={0} y={1600} width={1080} height={120} fill="#c9a77a" />
+    {[0, 1].map(k => <g key={k} transform={`translate(${-off + k * 2160},0)`}>{Array.from({ length: 9 }, (_, i) => <PaintTree key={i} x={i * 240 + 60} y={1480} h={720 + (i % 3) * 80} t={T} i={i} far={0} />)}</g>)}
+    <rect x={0} y={1460} width={1080} height={460} fill="#4f9e5a" /><path d="M0,1600 L1080,1600 L1080,1720 L0,1720 Z" fill="#d8b888" /><path d="M0,1612 L1080,1612" stroke="#f0d8a8" strokeWidth={6} opacity={.7} />{Array.from({ length: 12 }, (_, i) => { const x = ((i * 130 - t * 420 * 1.0) % 1560 + 1560) % 1560 - 240; return <ellipse key={'pb' + i} cx={x} cy={1660 + (i % 3) * 18} rx={14} ry={7} fill="#a88a5a" />; })}
     <Person x={470} y={1690 - Math.abs(Math.cos(ph)) * 12} s={1.05} t={T} pose={walkPose(ph)} hold="pan" expr="neutral" mouth={mouth('max', T)} eye={[.8, 0]} />
     {Array.from({ length: 6 }, (_, i) => { const fx = ((1300 - t * V * 1.8 + i * 400) % 2400 + 2400) % 2400 - 200; return <path key={i} d={`M${fx},1920 Q${fx - 20},1640 ${fx + 30},1480`} stroke="#1f4a2a" strokeWidth={40} fill="none" strokeLinecap="round" />; })}
     <Slime x={740} y={1730 - Math.abs(Math.sin(t * 5)) * 70} s={1.05 * SLIME_GROUND} t={T} mouth={mouth('slime', T)} squish={1 - Math.abs(Math.sin(t * 5))} look={[-.8, -.3]} />

@@ -102,14 +102,25 @@ export const HallQueue: React.FC<P> = ({ t, T }) => { const tk = out(win(t, 1.0,
 
 // ───────────────────────── 11. АВТОМАТ «ДАР»: рычаг и барабаны ─────────────────────────
 const REEL = ['⚔', '🔮', '🩸', '🍳'];
-const SlotBody: React.FC<{ t: number; lever: number; lights: number }> = ({ t, lever, lights }) => (<g>
-  <rect x={-300} y={-420} width={600} height={840} rx={50} fill="#c21d4a" /><rect x={-300} y={-420} width={600} height={840} rx={50} fill="none" stroke="#ffd23f" strokeWidth={14} />
-  <rect x={-220} y={-520} width={440} height={130} rx={30} fill="#ffd23f" /><text x={0} y={-430} fontSize={84} fontWeight={900} textAnchor="middle" fill="#7a0f2a" fontFamily="Mont">ДАР</text>
-  {Array.from({ length: 12 }, (_, i) => <circle key={i} cx={-270 + i * 49} cy={-372} r={11} fill={(Math.floor(t * 10) + i) % 2 && lights ? '#fff6a0' : '#7a0f2a'} />)}
-  <rect x={-240} y={-260} width={480} height={300} rx={20} fill="#1a1024" />
+const SlotBody: React.FC<{ t: number; lever: number; lights: number }> = ({ t, lever, lights }) => (<g>{/* v2 (2026-12-01): хромированный автомат — объём, лампочки по периметру, стекло, табло */}
+  <defs><linearGradient id="slB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#6a0820" /><stop offset=".3" stopColor="#e0285a" /><stop offset=".55" stopColor="#c21d4a" /><stop offset="1" stopColor="#5a061a" /></linearGradient>
+    <linearGradient id="slChrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".3" stopColor="#c8ccd8" /><stop offset=".55" stopColor="#6a6e80" /><stop offset="1" stopColor="#e8ecf4" /></linearGradient>
+    <linearGradient id="slGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff2a0" /><stop offset=".5" stopColor="#ffc020" /><stop offset="1" stopColor="#b87a10" /></linearGradient>
+    <linearGradient id="slGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".35" /><stop offset=".35" stopColor="#fff" stopOpacity="0" /></linearGradient></defs>
+  <ellipse cx={0} cy={440} rx={340} ry={40} fill="#000" opacity={.35} />
+  <rect x={-300} y={-420} width={600} height={840} rx={50} fill="url(#slB)" /><rect x={-300} y={-420} width={600} height={840} rx={50} fill="none" stroke="url(#slChrome)" strokeWidth={16} />
+  <rect x={-262} y={300} width={524} height={90} rx={20} fill="#3a0612" /><rect x={-240} y={318} width={480} height={20} rx={10} fill="#14040a" />
+  <path d="M-220,-520 L220,-520 Q250,-520 250,-490 L250,-400 L-250,-400 L-250,-490 Q-250,-520 -220,-520 Z" fill="url(#slGold)" stroke="#7a4a08" strokeWidth={6} />
+  <text x={0} y={-430} fontSize={84} fontWeight={900} textAnchor="middle" fill="#7a0f2a" fontFamily="Mont" stroke="#fff6c0" strokeWidth={3} paintOrder="stroke">ДАР</text>
+  {/* лампочки по периметру: бегущий огонь, на выигрыше — все мигают */}
+  {Array.from({ length: 28 }, (_, i) => { const u = i / 28, per = 2 * (600 + 840), d = u * per; const [cx, cy] = d < 600 ? [-300 + d, -420] : d < 1440 ? [300, -420 + d - 600] : d < 2040 ? [300 - (d - 1440), 420] : [-300, 420 - (d - 2040)];
+    const on = lights ? (Math.floor(t * 10) % 2 === 0) : ((Math.floor(t * 12) - i) % 7 + 7) % 7 < 2; return <g key={i}><circle cx={cx} cy={cy} r={12} fill={on ? '#fff6a0' : '#8a2a3a'} stroke="#3a0612" strokeWidth={3} />{on && <circle cx={cx} cy={cy} r={24} fill="#fff6a0" opacity={.35} />}</g>; })}
+  <rect x={-250} y={-270} width={500} height={320} rx={24} fill="#1a1024" stroke="url(#slChrome)" strokeWidth={10} />
   <text x={0} y={200} fontSize={40} fontWeight={900} textAnchor="middle" fill="#ffd23f" fontFamily="Mont">1 ПРОКРУТКА</text>
-  <g transform="translate(330,-120)"><rect x={-14} y={0} width={28} height={220} rx={14} fill="#888" transform={`rotate(${lever * 60} 0 200)`} /><circle cx={Math.sin(lever * 1.05) * 200} cy={200 - Math.cos(lever * 1.05) * 200} r={40} fill="#e5383b" /></g>
+  <g transform="translate(330,-120)"><rect x={-18} y={150} width={36} height={100} rx={10} fill="url(#slChrome)" /><rect x={-14} y={0} width={28} height={220} rx={14} fill="url(#slChrome)" transform={`rotate(${lever * 60} 0 200)`} />
+    <circle cx={Math.sin(lever * 1.05) * 200} cy={200 - Math.cos(lever * 1.05) * 200} r={40} fill="#e5383b" /><circle cx={Math.sin(lever * 1.05) * 200 - 12} cy={200 - Math.cos(lever * 1.05) * 200 - 12} r={12} fill="#fff" opacity={.6} /></g>
 </g>);
+const SlotGlass: React.FC = () => <rect x={-250} y={-270} width={500} height={320} rx={24} fill="url(#slGlass)" pointerEvents="none" />;
 const Reels: React.FC<{ t: number; T: number; stopAt: number[] }> = ({ t, T, stopAt }) => (<g>{[-150, 0, 150].map((x, i) => { const spinning = t < stopAt[i], off = spinning ? (t * 900 + i * 60) % 120 : 0;
   return (<g key={i}><clipPath id={`reelc${i}`}><rect x={x - 70} y={-250} width={140} height={280} /></clipPath><rect x={x - 70} y={-250} width={140} height={280} fill="#fffdf2" />
     <g clipPath={`url(#reelc${i})`}>{spinning ? [0, 1, 2, 3].map(j => <text key={j} x={x} y={-200 + j * 120 - off + 120} fontSize={90} textAnchor="middle">{REEL[(j + i + Math.floor(t * 8)) % 4]}</text>)
@@ -119,7 +130,7 @@ export const SlotShot: React.FC<P> = ({ t, T }) => { const lv = out(win(t, 1.4, 
   const chips: [string, string, string][] = [['⚔', 'Меч', '#9fe3ff'], ['🔮', 'Посох', '#c9a2ff'], ['🩸', 'Кровь дракона', '#ff8a8a']];
   const ck = out(win(t, SLOT_H2, SLOT_H2 + .35)), pk = out(win(t, st - .25, st + .45));
   return (<><Frame bg="#2a1f45"><Cam z={lerp(1.0, 1.2, zoom)} fx={350} fy={600}><rect x={-300} y={-300} width={1700} height={2600} fill="#2a1f45" /><Glow x={400} y={900} r={700} c="#ff5aa8" o={.4} id="slg2" />
-    <g transform="translate(400,950)"><SlotBody t={T} lever={lv} lights={won ? 1 : 0} /><Reels t={t} T={T} stopAt={stop} />
+    <g transform="translate(400,950)"><SlotBody t={T} lever={lv} lights={won ? 1 : 0} /><Reels t={t} T={T} stopAt={stop} /><SlotGlass />
       {won && <rect x={-240} y={-260} width={480} height={300} rx={20} fill="none" stroke="#ffd23f" strokeWidth={10} opacity={.5 + .5 * Math.sin(t * 20)} />}</g>
     <Person x={840} y={1720} s={1.05} t={T} pose={{ armL: [-2.4 + lv * 1.0, .3], armR: [.12, -.15] }} expr={won ? 'shock' : t > 1.4 ? 'determined' : 'neutral'} eye={[-.7, -.3]} flip />
     {won && Array.from({ length: 22 }, (_, i) => { const k = t - st - .4, x = 400 + (hash(i) - .5) * 900 * k, y = 1200 - 900 * k * (.5 + hash(i * 3)) + 1200 * k * k; return <circle key={i} cx={x} cy={y} r={20} fill="#ffd23f" stroke="#b8860b" strokeWidth={5} />; })}

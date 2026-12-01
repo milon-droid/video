@@ -173,13 +173,21 @@ export const Eldoria: React.FC<{ t: number; lightning?: number }> = ({ t, lightn
   <Glow x={820} y={260} r={150} c="#bfe8ff" o={.6} id="mg2" /><circle cx={820} cy={260} r={62} fill="#d9f2ff" /><circle cx={806} cy={250} r={10} fill="#c0e0f2" />
   {/* летающие острова с башнями и водопадами */}
   {[[230, 900, 1], [800, 1250, .8], [380, 1700, .6], [900, 760, .5]].map(([x, y, s], i) => <g key={i} transform={`translate(${x},${(y as number) + Math.sin(t * .8 + i) * 12}) scale(${s})`}>
-    <path d="M-220,0 Q0,-40 220,0 L120,90 L40,260 L0,330 L-40,240 L-130,90 Z" fill="url(#isl)" />
-    <rect x={-40} y={-210} width={80} height={210} fill="#efe6ff" /><path d="M-60,-210 L0,-300 L60,-210 Z" fill="#6b4ac9" /><rect x={-14} y={-160} width={28} height={40} rx={14} fill="#ffd27a" />
-    <rect x={80} y={-120} width={50} height={120} fill="#e6dcff" /><path d="M66,-120 L105,-180 L144,-120 Z" fill="#6b4ac9" />
-    <rect x={150} y={10} width={26} height={360} fill="#bfefff" opacity={.7} /><rect x={156} y={10} width={8} height={360} fill="#ffffff" opacity={.8} />
-    <path d="M-200,-6 Q-150,-40 -110,-8 Q-60,-50 -20,-8" fill="#4f9e64" /></g>)}
+    {/* остров v2 (2026-12-01): каменные пласты с подсветкой, корни, травяная шапка с бликом, замок, водопад с брызгами */}
+    <path d="M-230,0 Q-120,-30 0,-34 Q120,-30 230,0 L170,70 L120,150 L60,230 L10,340 L-30,250 L-90,180 L-160,90 Z" fill="#6a4a5a" />
+    <path d="M-230,0 L-160,90 L-90,180 L-30,250 L10,340 L-10,200 L-60,120 L-120,50 Z" fill="#4a3048" />
+    {[[-150, 50, 140], [-40, 120, 120], [60, 70, 150]].map(([x, y, w], k) => <path key={k} d={`M${x},${y} l${w},10`} stroke="#8a6a7a" strokeWidth={6} opacity={.8} />)}
+    {[[-120, 80], [-40, 200], [90, 140]].map(([x, y], k) => <path key={'rt' + k} d={`M${x},${y} q${-10 + k * 6},60 ${4},${120 + k * 20}`} stroke="#3a2a30" strokeWidth={5} fill="none" />)}
+    <path d="M-236,2 Q-120,-46 0,-50 Q120,-46 236,2 Q200,22 160,14 Q100,30 40,16 Q-20,32 -80,16 Q-140,30 -200,16 Z" fill="#4fae6a" />
+    <path d="M-200,-10 Q-100,-40 0,-42 Q80,-40 140,-28" stroke="#b8ffb8" strokeWidth={6} fill="none" opacity={.6} strokeLinecap="round" />
+    <rect x={-40} y={-230} width={80} height={200} fill="#f2ecff" /><rect x={18} y={-230} width={22} height={200} fill="#c8b8f0" /><path d="M-60,-230 L0,-330 L60,-230 Z" fill="#6b4ac9" /><path d="M0,-330 L60,-230 L20,-230 Z" fill="#4a2a9a" />
+    <rect x={-14} y={-180} width={28} height={40} rx={14} fill="#ffd27a" /><Glow x={0} y={-160} r={70} c="#ffd27a" o={.6} id={`islW${i}`} />
+    <path d="M0,-330 L0,-370 L30,-360 L0,-352" fill="#ff5a8a" stroke="#6b4ac9" strokeWidth={3} />
+    <rect x={80} y={-130} width={50} height={110} fill="#e6dcff" /><path d="M66,-130 L105,-190 L144,-130 Z" fill="#6b4ac9" />
+    <path d={`M150,10 L176,10 L${180 + Math.sin(t * 3) * 4},400 L146,400 Z`} fill="#bfefff" opacity={.7} /><rect x={156} y={10} width={8} height={390} fill="#ffffff" opacity={.85} />
+    {[0, 1, 2].map(k => <circle key={'sp' + k} cx={163 + Math.sin(t * 5 + k * 2) * 18} cy={400 - ((t * 60 + k * 20) % 50)} r={8} fill="#ffffff" opacity={.5} />)}</g>)}
   {/* дальние горы и замок Короля демонов */}
-  <path d="M0,2200 L160,1980 L300,2120 L470,1900 L640,2100 L800,1950 L1080,2160 L1080,2400 L0,2400 Z" fill="#8c79c4" opacity={.8} />
+  <path d="M0,2200 L160,1980 L300,2120 L470,1900 L640,2100 L800,1950 L1080,2160 L1080,2400 L0,2400 Z" fill="#8c79c4" opacity={.8} /><path d="M160,1980 L200,2040 L230,2010 M470,1900 L510,1970 L540,1940 M800,1950 L840,2010" stroke="#f0e8ff" strokeWidth={8} fill="none" opacity={.6} />
   <g transform="translate(820,1960)"><Glow x={0} y={-80} r={260} c="#ff2a3a" o={.35 + lightning * .5} id="cg" />
     <path d="M-110,40 L-110,-120 L-80,-120 L-80,-200 L-60,-260 L-40,-200 L-40,-120 L-10,-120 L-10,-300 L10,-360 L30,-300 L30,-120 L60,-120 L60,-210 L80,-260 L100,-210 L100,40 Z" fill="#1a1024" />
     {[-64, 4, 74].map(x => <rect key={x} x={x - 6} y={-100} width={12} height={20} fill="#ff4a3a" />)}
@@ -189,7 +197,7 @@ export const Eldoria: React.FC<{ t: number; lightning?: number }> = ({ t, lightn
   {[[120, 2560, 1.2], [960, 2620, 1], [700, 2500, .6]].map(([x, y, s], i) => <g key={i} transform={`translate(${x},${y}) scale(${s})`}><rect x={-26} y={-260} width={52} height={260} fill="#f4e6d0" /><path d="M-150,-250 Q0,-420 150,-250 Q0,-210 -150,-250 Z" fill={i % 2 ? '#e5383b' : '#ff7ad9'} />
     {[-80, 0, 70].map(cx => <ellipse key={cx} cx={cx} cy={-300} rx={16} ry={10} fill="#fff" opacity={.9} />)}</g>)}
   <rect x={0} y={2560} width={1080} height={1040} fill="#4f9e64" />
-  {Array.from({ length: 14 }, (_, i) => <g key={i} transform={`translate(${i * 82 - 20},${2620 + (i % 3) * 30})`}><path d="M0,0 L60,-200 L120,0 Z" fill={i % 2 ? '#2f7a52' : '#3a8a5e'} /></g>)}
+  {Array.from({ length: 11 }, (_, i) => <PaintTree key={i} x={i * 104 - 10} y={2640 + (i % 3) * 30} h={300 + (i % 3) * 60} t={t} i={i} far={0} />)}
   {/* пруд внизу */}
   <ellipse cx={540} cy={3300} rx={460} ry={130} fill="#4fb3c9" /><ellipse cx={540} cy={3290} rx={380} ry={90} fill="#7fd6e6" opacity={.6} />
 </g>);

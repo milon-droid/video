@@ -2,7 +2,7 @@
 // штамп, карточка выбора, финальная плашка, зерно и виньетка.
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
-import { C, FONT, MONO, WHO_COL } from '../theme';
+import { C, FONT, DISPLAY, SUB, MONO, WHO_COL } from '../theme';
 import { clamp, lerp, out, spr, win } from '../anim';
 
 // Свет персонажей (v14, 2026-12-01, «перерисуй всё» до уровня Короля/развилки): тушевой контур + контровая кромка со стороны света
@@ -25,24 +25,33 @@ const stroke = (w: number, c = '#14121c') => `${w}px ${c}`;
 export type Word = { text: string; t: number; accent: boolean };
 export type Phrase = { who: string; a: number; b: number; words: Word[] };
 export const Captions: React.FC<{ t: number; caps: Phrase[]; names: Record<string, string>; top?: number }> = ({ t, caps, names, top = 1290 }) => {
+  /* v14 (2026-12-01, «и субтитры, и фонт»): Rubik, слова выскакивают по голосу с пружиной, акцент — золото со свечением, двойная обводка, имя — игровая плашка */
   const p = caps.find(q => t >= q.a && t < q.b); if (!p) return null; const fa = out(win(t, p.a - .02, p.a + .12)); const col = WHO_COL[p.who] || C.text;
   const name = p.who !== 'zk' && p.who !== 'max' && !(p as any).noName ? names[p.who] : null;
-  return (<div style={{ position: 'absolute', left: 60, width: 860, top, transform: `translate(0,-50%) translateY(${(1 - fa) * 16}px)`, opacity: fa, textAlign: 'center' }}>
-    {name && <div style={{ display: 'inline-block', marginBottom: 10, padding: '6px 20px', borderRadius: 12, background: col, color: '#14121c', fontFamily: FONT, fontWeight: 900, fontSize: 34, letterSpacing: 1 }}>{name}</div>}
-    <div style={{ fontFamily: FONT, fontWeight: 900, fontSize: 70, lineHeight: 1.12, textTransform: 'uppercase', letterSpacing: .5, wordSpacing: 10 }}>
-      {p.words.map((w, i) => { const on = t >= w.t, k = out(win(t, w.t, w.t + .12)); return (<React.Fragment key={i}>{i > 0 && ' '}<span style={{ display: 'inline-block', color: !on ? 'rgba(220,222,232,.55)' : w.accent ? C.yellow : col,
-        WebkitTextStroke: stroke(11), paintOrder: 'stroke fill', transform: `scale(${w.accent && on ? lerp(1.12, 1, k) : 1})`, textShadow: '0 6px 14px rgba(0,0,0,.6)' }}>{w.text}</span></React.Fragment>); })}</div></div>); };
+  return (<div style={{ position: 'absolute', left: 50, width: 880, top, transform: `translate(0,-50%) translateY(${(1 - fa) * 16}px)`, opacity: fa, textAlign: 'center' }}>
+    {name && <div style={{ display: 'inline-block', position: 'relative', marginBottom: 12, padding: '7px 22px', borderRadius: 10, ...rpgPanel(col), color: col, fontFamily: DISPLAY, fontWeight: 800, fontSize: 26, letterSpacing: 2, textShadow: `0 0 12px ${col}` }}>{name}</div>}
+    <div style={{ fontFamily: SUB, fontWeight: 900, fontSize: 74, lineHeight: 1.1, textTransform: 'uppercase', letterSpacing: .5, wordSpacing: 8 }}>
+      {p.words.map((w, i) => { const on = t >= w.t, k = spr(t, w.t, { damping: 9, stiffness: 260 }); return (<React.Fragment key={i}>{i > 0 && ' '}<span style={{ display: 'inline-block', color: !on ? 'rgba(230,232,240,.5)' : w.accent ? '#ffd23f' : col,
+        WebkitTextStroke: stroke(13), paintOrder: 'stroke fill', transform: on ? `translateY(${(1 - k) * 10}px) scale(${lerp(w.accent ? 1.3 : 1.12, 1, k)})` : undefined,
+        textShadow: on && w.accent ? '0 0 22px rgba(255,190,40,.75), 0 6px 0 #14121c, 0 8px 16px rgba(0,0,0,.6)' : '0 6px 0 #14121c, 0 8px 16px rgba(0,0,0,.6)' }}>{w.text}</span></React.Fragment>); })}</div></div>); };
 export const BottomShade: React.FC = () => <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(10,8,20,.42) 78%, rgba(10,8,20,.55) 100%)' }} />;
 
 // ───── табло героя ─────
 export type Stats = { str: number; hp: number; aura: number; hit: number; gain: number; loss: number; hpBar?: number; strGain?: number; strAt?: number; hpGain?: number; hpAt?: number; auraFrom?: number; auraAt?: number };
+// ───── RPG-интерфейс v2 (2026-12-01, «интерфейс тоже можно получше»): стекло, светящаяся рамка, уголки, блик ─────
+export const rpgPanel = (col: string, extra: React.CSSProperties = {}): React.CSSProperties => ({ background: `linear-gradient(160deg, rgba(48,36,86,.9) 0%, rgba(16,12,32,.94) 55%, rgba(10,8,22,.96) 100%)`,
+  border: `2.5px solid ${col}`, boxShadow: `0 0 22px ${col}66, inset 0 0 26px ${col}22, inset 0 2px 0 rgba(255,255,255,.18), 0 10px 30px rgba(0,0,0,.45)`, overflow: 'hidden', ...extra });
+export const Corners: React.FC<{ col: string; sz?: number }> = ({ col, sz = 22 }) => (<>{[[0, 0], [1, 0], [0, 1], [1, 1]].map(([r, b], i) => <div key={i} style={{ position: 'absolute', width: sz, height: sz,
+  [r ? 'right' : 'left']: 6, [b ? 'bottom' : 'top']: 6, borderColor: col, borderStyle: 'solid', borderWidth: 0, [b ? 'borderBottomWidth' : 'borderTopWidth']: 4, [r ? 'borderRightWidth' : 'borderLeftWidth']: 4, filter: `drop-shadow(0 0 6px ${col})` } as React.CSSProperties} />)}</>);
+export const Shine: React.FC<{ t: number; period?: number; ph?: number }> = ({ t, period = 3.2, ph = 0 }) => { const k = ((t + ph) % period) / .7; if (k > 1) return null;
+  return <div style={{ position: 'absolute', top: -20, bottom: -20, width: 90, left: `${-20 + k * 130}%`, background: 'linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.28), rgba(255,255,255,0))', transform: 'skewX(-20deg)', pointerEvents: 'none' }} />; };
+
 export const Hud: React.FC<{ t: number; st: Stats; t0: number }> = ({ t, st, t0 }) => {
   const plate = (i: number, icon: string, label: string, val: string, col: string, extra?: React.ReactNode, flashCol?: string, flashK = 0, shakeK = 0) => {
     const k = spr(t, t0 + i * .95, { damping: 11, stiffness: 140 }); const sx = Math.sin(t * 70) * 10 * shakeK;
-    return (<div key={i} style={{ position: 'absolute', top: 205, left: 64 + i * 322, width: 300, height: 132, borderRadius: 22, background: flashK > 0 ? `color-mix(in srgb, ${flashCol} ${Math.round(flashK * 70)}%, rgba(20,18,28,.82))` : 'rgba(20,18,28,.82)',
-      borderTop: `5px solid ${col}`, boxShadow: flashK > 0 ? `0 0 ${40 * flashK}px ${flashCol}` : '0 8px 24px rgba(0,0,0,.35)', transform: `translate(${sx}px, ${(1 - k) * -260}px) scale(${lerp(.6, 1, k)})`, opacity: clamp(k * 2), boxSizing: 'border-box', padding: '12px 18px', fontFamily: FONT, color: C.text, overflow: 'visible' }}>
-      <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: 1.5, color: col, display: 'flex', gap: 8, alignItems: 'center' }}><span style={{ fontSize: 30 }}>{icon}</span>{label}</div>
-      <div style={{ fontSize: 66, fontWeight: 900, lineHeight: 1.05, fontFamily: FONT }}>{val}</div>{extra}</div>); };
+    return (<div key={i} style={{ position: 'absolute', top: 205, left: 64 + i * 322, width: 300, height: 132, borderRadius: 18, ...rpgPanel(col), ...(flashK > 0 ? { background: `color-mix(in srgb, ${flashCol} ${Math.round(flashK * 70)}%, rgba(20,16,36,.9))`, boxShadow: `0 0 ${40 * flashK}px ${flashCol}` } : {}), transform: `translate(${sx}px, ${(1 - k) * -260}px) scale(${lerp(.6, 1, k)})`, opacity: clamp(k * 2), boxSizing: 'border-box', padding: '12px 18px', fontFamily: FONT, color: C.text, overflow: 'visible' }}>
+      <div style={{ fontSize: 21, fontWeight: 700, letterSpacing: 1.5, color: col, fontFamily: DISPLAY, display: 'flex', gap: 8, alignItems: 'center' }}><span style={{ fontSize: 30 }}>{icon}</span>{label}</div>
+      <div style={{ fontSize: 66, fontWeight: 900, lineHeight: 1.05, fontFamily: FONT, textShadow: `0 0 18px ${col}88` }}>{val}</div>{extra}<Corners col={col} sz={16} /><Shine t={t} period={5} ph={i * .4} /></div>); };
   const aK = st.auraAt != null ? clamp((t - st.auraAt) / .45) : 1, auraShow = Math.round(lerp(st.auraFrom ?? st.aura, st.aura, aK));
   const gainK = clamp(1 - (t - st.gain) / .7), lossK = clamp(1 - (t - st.loss) / .7), hitK = clamp(1 - (t - st.hit) / .5);
   const pop = (txt: string, col: string, t1: number) => { const k = (t - t1) / 1.1; if (k < 0 || k > 1) return null; return <div style={{ position: 'absolute', right: 6, top: 60 - k * 70, fontSize: 44, fontWeight: 900, color: col, opacity: 1 - k * k, WebkitTextStroke: stroke(6), paintOrder: 'stroke fill', fontFamily: FONT }}>{txt}</div>; };
@@ -53,20 +62,20 @@ export const Hud: React.FC<{ t: number; st: Stats; t0: number }> = ({ t, st, t0 
 // ───── окно «системы» (голограмма) ─────
 export const SysWindow: React.FC<{ t: number; t0: number; title: string; sub?: string; y?: number; col?: string }> = ({ t, t0, title, sub, y = 760, col = C.teal }) => {
   const k = out(win(t, t0, t0 + .35)), sc = spr(t, t0, { damping: 13 }); if (t < t0) return null;
-  return (<div style={{ position: 'absolute', left: 90, width: 900, top: y, transform: `scale(${lerp(.7, 1, sc)},${lerp(.05, 1, k)})`, opacity: k, border: `4px solid ${col}`, borderRadius: 18, background: 'rgba(10,40,60,.78)', boxShadow: `0 0 40px ${col}`, padding: '26px 30px', fontFamily: FONT, color: '#e8fbff', textAlign: 'center' }}>
-    <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: 6, color: col }}>◆ СИСТЕМА ◆</div><div style={{ fontSize: 64, fontWeight: 900, lineHeight: 1.1, marginTop: 6 }}>{title}</div>
+  return (<div style={{ position: 'absolute', left: 90, width: 900, top: y, transform: `scale(${lerp(.7, 1, sc)},${lerp(.05, 1, k)})`, opacity: k, borderRadius: 18, ...rpgPanel(col, { background: 'linear-gradient(160deg, rgba(14,60,86,.88), rgba(8,22,40,.92))' }), padding: '26px 30px', fontFamily: FONT, color: '#e8fbff', textAlign: 'center' }}><Corners col={col} /><Shine t={t} />
+    <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: 6, color: col }}>◆ СИСТЕМА ◆</div><div style={{ fontSize: 58, fontWeight: 800, lineHeight: 1.1, marginTop: 6, fontFamily: DISPLAY, textShadow: `0 0 20px ${col}` }}>{title}</div>
     {sub && <div style={{ fontSize: 34, fontWeight: 700, marginTop: 8, opacity: .9 }}>{sub}</div>}</div>); };
 
 // ───── инфо-стенд «Закон вселенной» ─────
 export type StandLine = { t: number; icon?: string; text: string; col?: string; big?: boolean };
 export const InfoStand: React.FC<{ t: number; num: string; title: string; lines: StandLine[]; art?: React.ReactNode; col?: string; top?: number }> = ({ t, num, title, lines, art, col = C.teal, top = 420 }) => {
   const k = spr(t, 0, { damping: 13, stiffness: 120 });
-  return (<AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 40%, #2a2a5a 0%, #12122a 70%)' }}>
+  return (<AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 38%, ${col}33 0%, #1a1438 35%, #0a0818 75%)` }}>
     <svg width="1080" height="1920" style={{ position: 'absolute', inset: 0, opacity: .25 }}>{Array.from({ length: 30 }, (_, i) => <path key={i} d={`M0,${i * 70 + (t * 20) % 70} L1080,${i * 70 + (t * 20) % 70}`} stroke={col} strokeWidth={1} />)}</svg>
-    <div style={{ position: 'absolute', left: 70, width: 940, top, transform: `translateY(${(1 - k) * 120}px) scale(${lerp(.9, 1, k)})`, opacity: clamp(k * 1.5), borderRadius: 30, background: 'linear-gradient(180deg, rgba(30,34,70,.96), rgba(16,18,40,.96))', border: `4px solid ${col}`, boxShadow: `0 0 60px ${col}55`, padding: '28px 40px 36px', fontFamily: FONT, color: C.text }}>
+    <div style={{ position: 'absolute', left: 70, width: 940, top, transform: `translateY(${(1 - k) * 120}px) scale(${lerp(.9, 1, k)})`, opacity: clamp(k * 1.5), borderRadius: 26, ...rpgPanel(col), padding: '28px 40px 36px', fontFamily: FONT, color: C.text }}><Corners col={col} sz={30} /><Shine t={t} period={4} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}><div style={{ background: col, color: '#10122a', fontWeight: 900, fontSize: 30, padding: '8px 18px', borderRadius: 12, letterSpacing: 2 }}>{num}</div>
         <div style={{ fontWeight: 800, fontSize: 30, letterSpacing: 4, color: col }}>ЗАКОНЫ МИРА</div></div>
-      <div style={{ fontWeight: 900, fontSize: 60, lineHeight: 1.08, marginTop: 18, textTransform: 'uppercase' }}>{title}</div>
+      <div style={{ fontWeight: 800, fontSize: 54, lineHeight: 1.1, marginTop: 18, textTransform: 'uppercase', fontFamily: DISPLAY }}>{title}</div>
       {art && <div style={{ height: 380, marginTop: 20, position: 'relative' }}><svg viewBox="0 0 860 380" width="860" height="380" style={{ position: 'absolute', inset: 0 }}>{art}</svg></div>}
       <div style={{ marginTop: 18 }}>{lines.map((l, i) => { const kk = out(win(t, l.t, l.t + .3)); return (<div key={i} style={{ display: 'flex', gap: 18, alignItems: 'center', marginTop: 16, opacity: kk, transform: `translateX(${(1 - kk) * -60}px)` }}>
         {l.icon && <div style={{ fontSize: 46, width: 64, textAlign: 'center', color: l.col || col }}>{l.icon}</div>}<div style={{ fontSize: l.big ? 50 : 42, fontWeight: l.big ? 900 : 800, lineHeight: 1.15, color: l.col || C.text }}>{l.text}</div></div>); })}</div></div></AbsoluteFill>); };
@@ -75,13 +84,13 @@ export const InfoStand: React.FC<{ t: number; num: string; title: string; lines:
 export const Tag: React.FC<{ t: number; t0: number; x: number; y: number; title: string; sub?: string; col?: string; tx?: number; ty?: number; w?: number; k2?: number }> = ({ t, t0, x, y, title, sub, col = C.red, tx, ty, w = 560, k2 = 1 }) => {
   const k = out(win(t, t0, t0 + .3)); if (t < t0) return null;
   return (<>{tx != null && <svg width="1080" height="1920" style={{ position: 'absolute', inset: 0 }}><path d={`M${x + 20},${y + 40} L${tx},${ty}`} stroke={col} strokeWidth={5} strokeDasharray={`${k * 600} 600`} /><circle cx={tx} cy={ty} r={10 * k} fill={col} /></svg>}
-    <div style={{ position: 'absolute', left: x, top: y, width: w, transformOrigin: '0 0', transform: `translateX(${(1 - k) * -40}px) scale(${k2})`, opacity: k, background: 'rgba(20,18,28,.88)', borderLeft: `10px solid ${col}`, borderRadius: 12, padding: '12px 20px', fontFamily: FONT, color: C.text }}>
-      <div style={{ fontSize: 44, fontWeight: 900, lineHeight: 1.05 }}>{title}</div>{sub && <div style={{ fontSize: 30, fontWeight: 800, color: col, marginTop: 4 }}>{sub}</div>}</div></>); };
+    <div style={{ position: 'absolute', left: x, top: y, width: w, transformOrigin: '0 0', transform: `translateX(${(1 - k) * -40}px) scale(${k2})`, opacity: k, ...rpgPanel(col), borderLeft: `10px solid ${col}`, borderRadius: 12, padding: '12px 20px', fontFamily: FONT, color: C.text }}><Shine t={t} period={4} ph={1} />
+      <div style={{ fontSize: 38, fontWeight: 800, lineHeight: 1.1, fontFamily: DISPLAY }}>{title}</div>{sub && <div style={{ fontSize: 30, fontWeight: 800, color: col, marginTop: 4 }}>{sub}</div>}</div></>); };
 
 // ───── звуковое слово и штамп ─────
 export const Onomato: React.FC<{ t: number; t0: number; x: number; y: number; text: string; col?: string; size?: number; rot?: number; dur?: number }> = ({ t, t0, x, y, text, col = C.yellow, size = 150, rot = -8, dur = 1.1 }) => {
   if (t < t0 || t > t0 + dur) return null; const k = spr(t, t0, { damping: 8, stiffness: 220 }), o = clamp((t0 + dur - t) / .2);
-  return <div style={{ position: 'absolute', left: x, top: y, transform: `translate(-50%,-50%) rotate(${rot}deg) scale(${k})`, opacity: o, fontFamily: FONT, fontWeight: 900, fontSize: size, color: col, WebkitTextStroke: stroke(16), paintOrder: 'stroke fill', textShadow: '0 10px 0 #14121c', whiteSpace: 'nowrap' }}>{text}</div>; };
+  return <div style={{ position: 'absolute', left: x, top: y, transform: `translate(-50%,-50%) rotate(${rot}deg) scale(${k})`, opacity: o, fontFamily: DISPLAY, fontWeight: 900, fontSize: size * .82, color: col, WebkitTextStroke: stroke(15), paintOrder: 'stroke fill', textShadow: `0 10px 0 #14121c, 0 0 34px ${col}aa`, whiteSpace: 'nowrap' }}>{text}</div>; }; /* v14: Unbounded, свечение */
 export const Stamp: React.FC<{ t: number; t0: number; text: string; sub?: string; col?: string; y?: number; size?: number; rot?: number }> = ({ t, t0, text, sub, col = C.yellow, y = 820, size = 230, rot = -6 }) => {
   if (t < t0) return null; const k = out(win(t, t0, t0 + .22)), sc = lerp(3, 1, k), bl = (1 - k) * 12;
   return (<div style={{ position: 'absolute', left: 0, width: 1080, top: y, textAlign: 'center', transform: `rotate(${rot}deg) scale(${sc})`, opacity: clamp(k * 2), filter: `blur(${bl}px)` }}>

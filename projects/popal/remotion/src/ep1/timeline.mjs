@@ -137,7 +137,8 @@ music('m-sinister.wav', S('throne'), S('walk') + .4, .55, 24, .4, .8);    // з�
 music('m-field.wav', S('walk'), DUR, .6, 1, .8, 1.2);                     // дорога к развилке, финал
 SHOTS.forEach(s => s.cues.forEach(([o, snd, gain, ex]) => { if (!gain) return; const t = +((o < 0 ? s.b : s.a) + o).toFixed(3);
   CUES.push(snd.includes('-') || snd.startsWith('oc') || snd.startsWith('bsb') ? { t, type: 'lib', id: snd, gain, ...(ex || {}) } : { t, type: snd === 'honk' ? 'horn' : snd, gain, ...(snd === 'honk' ? { dur: .35, pitch: 1.9 } : {}), ...(ex || {}) }); }));
-CUES.push({ t: DUR - 2.5, type: 'wind', gain: .22, dur: 2.5 });          // хвост комнаты до последнего кадра
+CUES.push({ t: DUR - 2.5, type: 'wind', gain: .22, dur: 2.5 });
+['fridge', 'nah', 'gooseUp', 'chase', 'groin', 'eyes', 'walk'].forEach(id => CUES.push({ t: +(SHOT[id].b - .14).toFixed(3), type: 'lib', id: 'whoosh-medium-hard', gain: .45 })); /* v14: звук склеек «вжух» (Ep1.tsx WHIP) */          // хвост комнаты до последнего кадра
 
 // табло героя (одна функция на весь сериал): серии 2–5 начинаются с итога этой
 export const STATS_EP1 = { start: { str: 1, hp: 1, aura: 0 }, end: { str: 2, hp: 1, aura: 100 } };

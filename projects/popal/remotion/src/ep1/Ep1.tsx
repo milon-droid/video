@@ -16,7 +16,13 @@ const MAP: Record<string, React.FC<{ t: number; T: number }>> = {
   levelup: S.LevelUp, groin: S.Groin, throne: S3.ThroneSeated, succ: S.SuccShot, eyes: S2.EyesBull, walk: S3.Walk, forkAsk: S3.ForkAsk, split: S3.Split,
 };
 const LORE = ['lore3'];
-const ShotAt: React.FC<{ id: string; a: number }> = ({ id, a }) => { const f = useCurrentFrame(), { fps } = useVideoConfig(); const Comp = MAP[id]; return Comp ? <Comp t={f / fps} T={a + f / fps} /> : null; };
+// v14: склейки «вжух» со смазом (урок КОРОВ: смаз + матчкаты понравились) — выход/вход 4 кадра, направление по стрелке
+const WHIP: Record<string, number> = { fridge: 1, nah: -1, gooseUp: 1, chase: -1, groin: 1, eyes: -1, walk: 1 }; /* id плана, ИЗ которого уходим вжухом; знак — направление */
+const ShotAt: React.FC<{ id: string; a: number; n: number; next?: string; prev?: string }> = ({ id, a, n, prev }) => { const f = useCurrentFrame(), { fps } = useVideoConfig(); const Comp = MAP[id];
+  const outD = WHIP[id], inD = prev ? WHIP[prev] : undefined, W = 4;
+  const ko = outD ? Math.max(0, (f - (n - W)) / W) : 0, ki = inD ? Math.max(0, 1 - f / W) : 0;
+  const dx = ko > 0 ? -outD! * 620 * ko * ko : ki > 0 ? inD! * 620 * ki * ki : 0, bl = Math.max(ko, ki) * 26;
+  return Comp ? <div style={{ position: 'absolute', inset: 0, transform: dx ? `translateX(${dx}px)` : undefined, filter: bl ? `blur(${bl}px)` : undefined }}><Comp t={f / fps} T={a + f / fps} /></div> : null; };
 const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVideoConfig(), T = f / fps;
   const cur = (SHOTS as any[]).find(s => T >= s.a && T < s.b) || SHOTS[SHOTS.length - 1];
   const hud = T >= HUD_FROM && !(HUD_HIDE as number[][]).some(([a, b]) => T >= a && T < b);
@@ -25,6 +31,6 @@ const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVide
     <Captions t={T} caps={CAPS as any} names={NAME} top={lore ? 1440 : cur.id === 'slot' ? 1540 : cur.id === 'forkAsk' ? 1330 : 1290} /><Post t={T} /></AbsoluteFill>); };
 export const Ep1: React.FC<{ audio?: boolean }> = ({ audio = true }) => { const { fps, width } = useVideoConfig();
   return (<AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}><div style={{ position: 'absolute', width: 1080, height: 1920, transform: `scale(${width / 1080})`, transformOrigin: '0 0', overflow: 'hidden' }}>
-    {(SHOTS as any[]).map(s => <Sequence key={s.id} name={s.id} from={Math.round(s.a * fps)} durationInFrames={Math.max(1, Math.round((s.b - s.a) * fps))}><ShotAt id={s.id} a={Math.round(s.a * fps) / fps} /></Sequence>)}
+    {(SHOTS as any[]).map((s, i) => { const n = Math.max(1, Math.round((s.b - s.a) * fps)); return <Sequence key={s.id} name={s.id} from={Math.round(s.a * fps)} durationInFrames={n}><ShotAt id={s.id} a={Math.round(s.a * fps) / fps} n={n} prev={(SHOTS as any[])[i - 1]?.id} /></Sequence>; })}
     <Overlay /><PopalPreload /></div>{audio && <Audio src={staticFile('ep1-mix.wav')} />}</AbsoluteFill>); };
 export const EP1_FRAMES = Math.round(DUR * 30);

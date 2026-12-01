@@ -1,6 +1,7 @@
 // Остальные персонажи «ПОПАЛ»: богиня Люмина, Король демонов, суккуба Лилиана, адский гусь, слайм Желе.
 import React from 'react';
 import { blink, clamp, lerp, noise } from '../anim';
+import { Glow } from '../bg/Bg';
 
 const mouthPath = (op: number, w = 20, curve = .3, y = 0) => op > .06
   ? <g><path d={`M${-w},${y} Q0,${y - 4 - curve * 6} ${w},${y} Q${w * .8},${y + op * 30} 0,${y + op * 33} Q${-w * .8},${y + op * 30} ${-w},${y} Z`} fill="#5a1d24" /><ellipse cx={0} cy={y + op * 23} rx={w * .5} ry={op * 8} fill="#e4707a" /></g>
@@ -228,37 +229,58 @@ export const ChibiSlime: React.FC<{ x: number; y: number; s?: number; t: number;
     <g transform="translate(0,-62)">{mouth > .06 ? <path d={`M-22,0 Q0,${8 + mouth * 40} 22,0 Z`} fill="#0f4a3a" /> : <path d="M-16,0 Q0,12 16,0" stroke="#0f4a3a" strokeWidth={6} fill="none" strokeLinecap="round" />}</g>
   </g>); };
 
-// ───── Эльфийка-лучница (сплит-экран выбора): поясной план, начало — пояс по центру ─────
+// ───── Эльфийка-лучница v2 (2026-12-01, «и эльфийку»; урок: женские персонажи — красивые): поясной план, начало — пояс по центру ─────
 export const Elf: React.FC<{ x: number; y: number; s?: number; t: number }> = ({ x, y, s = 1, t }) => {
-  const b = blink(t, 21), lid = clamp(Math.max(.15, 1 - b)), hy = -360 + Math.sin(t * 1.7) * 4, wind = Math.sin(t * 1.3) * 6;
-  const eye = (sd: number) => { const cx = sd * 38; return (<g key={sd}><clipPath id={`elfE${sd}`}><path d={`M${cx - 28},2 Q${cx},-30 ${cx + 28},2 Q${cx},26 ${cx - 28},2 Z`} /></clipPath>
-    <path d={`M${cx - 28},2 Q${cx},-30 ${cx + 28},2 Q${cx},26 ${cx - 28},2 Z`} fill="#fff" />
-    <g clipPath={`url(#elfE${sd})`}><ellipse cx={cx + 2} cy={4} rx={15} ry={20} fill="#2fb36a" /><ellipse cx={cx + 2} cy={4} rx={7} ry={10} fill="#0f3a20" /><circle cx={cx - 4} cy={-4} r={5} fill="#fff" />
-      <rect x={cx - 30} y={-30} width={60} height={56 * lid} fill="#f6d8c2" /></g>
-    <path d={`M${cx - 32},2 Q${cx},${-30 + lid * 28} ${cx + 32},-2 l${sd * 10},-8`} stroke="#3a2a10" strokeWidth={6} fill="none" strokeLinecap="round" />
-    <path d={`M${cx - 24},-44 Q${cx},-52 ${cx + 24},-46`} stroke="#c9a040" strokeWidth={6} fill="none" strokeLinecap="round" /></g>); };
+  const b = blink(t, 21), lid = clamp(Math.max(.12, 1 - b)), hy = -380 + Math.sin(t * 1.7) * 4, wind = Math.sin(t * 1.3) * 8, w2 = Math.sin(t * 1.3 + 1) * 10;
+  const eye = (sd: number) => { const cx = sd * 40; return (<g key={sd}><clipPath id={`elfE${sd}`}><path d={`M${cx - 32},4 Q${cx - 6},-34 ${cx + 30},-2 Q${cx + 6},30 ${cx - 32},4 Z`} /></clipPath>
+    <path d={`M${cx - 32},4 Q${cx - 6},-34 ${cx + 30},-2 Q${cx + 6},30 ${cx - 32},4 Z`} fill="#fffaf4" />
+    <g clipPath={`url(#elfE${sd})`}><ellipse cx={cx + 1} cy={2} rx={19} ry={25} fill="url(#elfIris)" /><ellipse cx={cx + 1} cy={6} rx={9} ry={13} fill="#0a2a18" />
+      <circle cx={cx - 7} cy={-8} r={7} fill="#fff" /><circle cx={cx + 9} cy={12} r={3.5} fill="#fff" opacity={.85} /><ellipse cx={cx} cy={-18} rx={22} ry={8} fill="#0a2a18" opacity={.25} />
+      <rect x={cx - 34} y={-36} width={68} height={64 * lid} fill="#f8dcc8" /></g>
+    {/* ресницы и стрелка */}
+    <path d={`M${cx - 36},6 Q${cx - 8},${-36 + lid * 32} ${cx + 32},-4`} stroke="#2a1a0a" strokeWidth={6} fill="none" strokeLinecap="round" />
+    <path d={`M${cx + sd * 30 - (sd > 0 ? 0 : 0)},${sd > 0 ? -4 : 6} l${sd * 14},-12 M${cx + sd * 22},${sd > 0 ? -12 : -2} l${sd * 10},-14`} stroke="#2a1a0a" strokeWidth={4} strokeLinecap="round" />
+    <path d={`M${cx - 26},-48 Q${cx},-58 ${cx + 26},-50`} stroke="#c89a40" strokeWidth={6} fill="none" strokeLinecap="round" /></g>); };
   return (<g filter="url(#charLit)" transform={`translate(${x},${y}) scale(${s})`}>
-    {/* волосы сзади и коса */}
-    <path d={`M-120,${hy - 10} C-170,${hy + 160} -150,-140 -${130 + wind},-20 L${130 - wind},-20 C150,-140 170,${hy + 160} 120,${hy - 10} Z`} fill="#f2d27a" />
-    {/* лук за спиной */}
-    <path d="M150,-520 Q260,-260 150,0" stroke="#7a4a2a" strokeWidth={14} fill="none" /><path d="M150,-520 L150,0" stroke="#e8e0c8" strokeWidth={3} />
-    {/* плащ и туника */}
-    <path d="M-170,40 L-140,-200 Q0,-240 140,-200 L170,40 Z" fill="#2f7a52" /><path d="M-90,40 L-80,-210 Q0,-230 80,-210 L90,40 Z" fill="#e8f0d8" />
-    <path d="M-80,-210 L0,-120 L80,-210" fill="none" stroke="#c9a040" strokeWidth={8} /><path d="M-130,-60 L130,-60" stroke="#7a4a2a" strokeWidth={16} />
-    <path d="M-150,-190 Q-110,-260 -40,-232 L-60,-180 Z M150,-190 Q110,-260 40,-232 L60,-180 Z" fill="#24603f" />
-    <rect x={-18} y={hy + 70} width={36} height={70} fill="#ecc6ae" />
+    <defs><linearGradient id="elfHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff2c0" /><stop offset=".4" stopColor="#f2d27a" /><stop offset="1" stopColor="#c89a3a" /></linearGradient>
+      <radialGradient id="elfIris" cx=".5" cy=".65"><stop offset="0" stopColor="#bfffd8" /><stop offset=".5" stopColor="#2fb36a" /><stop offset="1" stopColor="#0f5a30" /></radialGradient>
+      <linearGradient id="elfArmor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4aa878" /><stop offset=".6" stopColor="#1f6a46" /><stop offset="1" stopColor="#0f3a24" /></linearGradient>
+      <linearGradient id="elfCloak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1f5a3a" /><stop offset="1" stopColor="#0a2418" /></linearGradient></defs>
+    {/* волосы сзади — длинные пряди на ветру */}
+    <path d={`M-130,${hy - 20} C-200,${hy + 200} ${-180 - wind},-80 ${-150 - wind * 1.5},60 L${150 - w2 * 1.5},60 C${180 - w2},-80 200,${hy + 200} 130,${hy - 20} Z`} fill="url(#elfHair)" />
+    {[-1, 1].map(sd => [0, 1, 2].map(k => <path key={`${sd}${k}`} d={`M${sd * (90 + k * 18)},${hy + 40} C${sd * (130 + k * 14)},${hy + 220} ${sd * (120 + k * 10) - (sd < 0 ? wind : w2)},-60 ${sd * (110 + k * 16) - (sd < 0 ? wind : w2) * 1.4},40`} stroke="#fff6d0" strokeWidth={4} fill="none" opacity={.55} />))}
+    {/* плащ */}
+    <path d={`M-150,-200 Q-200,-40 ${-190 - wind},60 L${190 - w2},60 Q200,-40 150,-200 Z`} fill="url(#elfCloak)" />
+    {/* лук за спиной и стрела со светящимся наконечником */}
+    <path d="M160,-560 Q290,-280 160,20" stroke="#8a5a2a" strokeWidth={14} fill="none" /><path d="M160,-560 Q290,-280 160,20" stroke="#d6a23a" strokeWidth={4} fill="none" opacity={.7} /><path d="M160,-560 L160,20" stroke="#f0ead8" strokeWidth={3} />
+    <path d="M-170,-80 L-20,-520" stroke="#c8a878" strokeWidth={8} /><path d="M-20,-520 l-12,36 l24,0 Z" fill="#bfffd8" /><Glow x={-20} y={-505} r={50} c="#7dffb0" o={.7 + .3 * Math.sin(t * 4)} id="elfAr" />
+    {/* доспех из листьев, туника, пояс */}
+    <path d="M-100,40 L-90,-220 Q0,-250 90,-220 L100,40 Z" fill="#f0f4e4" />
+    <path d="M-150,-200 Q-110,-270 -40,-240 L-60,-170 Q-110,-170 -150,-200 Z M150,-200 Q110,-270 40,-240 L60,-170 Q110,-170 150,-200 Z" fill="url(#elfArmor)" stroke="#c8a040" strokeWidth={4} />
+    {[-1, 1].map(sd => [0, 1, 2].map(k => <path key={`l${sd}${k}`} d={`M${sd * 20},${-200 + k * 46} q${sd * 50},-10 ${sd * 70},${20} q${-sd * 30},${24} ${-sd * 70},${-20} Z`} fill="url(#elfArmor)" stroke="#c8a040" strokeWidth={3} />))}
+    <path d="M-80,-220 L0,-130 L80,-220" fill="none" stroke="#e8c060" strokeWidth={7} strokeLinejoin="round" />
+    <path d="M-110,-50 Q0,-30 110,-50" stroke="#6a3a1a" strokeWidth={18} fill="none" /><path d="M-20,-58 L20,-58 L14,-34 L-14,-34 Z" fill="#e8c060" /><circle cx={0} cy={-46} r={6} fill="#7dffb0" />
+    <rect x={-20} y={hy + 76} width={40} height={74} fill="#f0c8b0" />
     <g transform={`translate(0,${hy})`}>
-      {/* острые уши */}
-      {[-1, 1].map(sd => <path key={sd} d={`M${sd * 84},-6 L${sd * 160},-70 L${sd * 92},26 Z`} fill="#f6d8c2" stroke="#e0b8a0" strokeWidth={3} />)}
-      <path d="M-88,-10 C-92,-90 -46,-116 0,-116 C46,-116 92,-90 88,-10 C86,42 58,78 18,88 Q0,92 -18,88 C-58,78 -86,42 -88,-10 Z" fill="#f6d8c2" />
+      {/* уши с серьгами */}
+      {[-1, 1].map(sd => <g key={sd}><path d={`M${sd * 84},-4 L${sd * 170},-80 L${sd * 96},30 Z`} fill="#f8dcc8" stroke="#e0b8a0" strokeWidth={3} /><path d={`M${sd * 110},-30 L${sd * 150},-66`} stroke="#e8b8a0" strokeWidth={4} />
+        <circle cx={sd * 98} cy={40} r={7} fill="#e8c060" /><path d={`M${sd * 98},46 l0,26`} stroke="#e8c060" strokeWidth={3} /><circle cx={sd * 98} cy={76} r={6} fill="#7dffb0" /></g>)}
+      {/* лицо: мягкий овал, острый подбородок */}
+      <path d="M-88,-12 C-92,-92 -46,-118 0,-118 C46,-118 92,-92 88,-12 C86,40 60,80 20,94 Q0,100 -20,94 C-60,80 -86,40 -88,-12 Z" fill="#f8dcc8" />
+      <path d="M-80,10 C-74,50 -48,80 -18,92" stroke="#e8b8a0" strokeWidth={6} fill="none" opacity={.6} />
       {eye(-1)}{eye(1)}
-      <path d="M-2,32 Q3,40 -4,44" stroke="#d9a58a" strokeWidth={4} fill="none" strokeLinecap="round" />
-      <path d="M-16,60 Q0,70 16,58" stroke="#c0405a" strokeWidth={6} fill="none" strokeLinecap="round" />
-      <g opacity={.5}><ellipse cx={-58} cy={38} rx={15} ry={8} fill="#ff8aa6" /><ellipse cx={58} cy={38} rx={15} ry={8} fill="#ff8aa6" /></g>
-      {/* чёлка и обруч */}
-      <path d="M-98,0 C-108,-92 -58,-136 0,-134 C58,-136 108,-92 98,0 C90,-40 74,-62 50,-70 C38,-44 18,-50 0,-76 C-18,-50 -38,-44 -50,-70 C-74,-62 -90,-40 -98,0 Z" fill="#f2d27a" />
-      <path d="M-86,-60 Q0,-100 86,-60" stroke="#c9a040" strokeWidth={8} fill="none" /><path d="M0,-92 L10,-74 L0,-60 L-10,-74 Z" fill="#7dffb0" />
-      <path d={`M80,-20 C120,80 110,200 ${130 + wind},300`} stroke="#f2d27a" strokeWidth={34} fill="none" strokeLinecap="round" />
+      <path d="M-3,30 Q2,40 -5,46" stroke="#d8a088" strokeWidth={4} fill="none" strokeLinecap="round" />
+      <path d="M-18,64 Q0,58 18,64 Q0,76 -18,64 Z" fill="#e0607a" /><path d="M-10,66 Q0,64 10,66" stroke="#fff" strokeWidth={2} opacity={.6} />
+      <g opacity={.55}><ellipse cx={-56} cy={40} rx={18} ry={9} fill="#ff8aa6" /><ellipse cx={56} cy={40} rx={18} ry={9} fill="#ff8aa6" /></g>
+      {/* чёлка прядями */}
+      <path d="M-100,0 C-112,-96 -60,-140 0,-138 C60,-140 112,-96 100,0 C92,-44 76,-66 52,-74 C40,-46 20,-52 2,-80 C-14,-50 -36,-46 -50,-74 C-74,-66 -92,-44 -100,0 Z" fill="url(#elfHair)" />
+      <path d="M-60,-110 Q-20,-128 30,-120" stroke="#fffae0" strokeWidth={8} fill="none" opacity={.7} strokeLinecap="round" />
+      {/* диадема */}
+      <path d="M-90,-64 Q0,-108 90,-64" stroke="#e8c060" strokeWidth={7} fill="none" /><path d="M0,-100 L12,-80 L0,-62 L-12,-80 Z" fill="#7dffb0" stroke="#e8c060" strokeWidth={3} />
+      <Glow x={0} y={-82} r={40} c="#7dffb0" o={.6 + .3 * Math.sin(t * 3)} id="elfGem" />
+      {/* коса через плечо */}
+      <path d={`M84,-16 C126,84 116,200 ${136 + wind},310`} stroke="url(#elfHair)" strokeWidth={36} fill="none" strokeLinecap="round" />
+      {[0, 1, 2, 3, 4].map(k => <path key={k} d={`M${96 + k * 6},${30 + k * 56} q14,10 24,-6`} stroke="#c89a3a" strokeWidth={4} fill="none" />)}
     </g>
   </g>); };
 
