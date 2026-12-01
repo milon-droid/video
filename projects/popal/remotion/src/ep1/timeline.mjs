@@ -125,16 +125,18 @@ const GAIN = { n: 4.4, max: 4.4, lumina: 4.6, slime: 4.6, courier: 4.4, king: 7.
 VO.forEach(v => CUES.push({ t: v.t, type: 'file', path: `projects/popal/assets/vo/ep1v14/${v.id}.wav`, gain: GAIN[v.who] ?? 4.4 }));
 const M = 'projects/popal/assets/music/';
 const music = (file, t0, t1, gain, from = 0, fin = .05, fout = .4) => CUES.push({ t: t0, type: 'file', path: M + file, gain, from, fin, fout, dur: +(t1 - t0).toFixed(2), voice: false });
-/* v14 (2026-12-01, «и музыку исправь»): живые CC0-треки OpenGameArt вместо синтеза tools/music.py (get-music.sh, CREDITS.md); все нормированы к −20 LUFS */
-music('m-fridge.wav', 0, S('street') + .2, .55);                          // квартира: комедийная тема «The Fridge is Hungry»
-music('m-rush.wav', S('street'), S('freeze'), .6, 10, .15, .05);           // улица: драйв, обрыв на ударе
-music('m-tragic.wav', S('soul'), S('hall') + .8, .5, 2, .8, .8);          // смерть: тихий эмбиент
-music('m-heaven.wav', S('hall'), S('nah') + 1.2, .6, 0, .8, .6);          // тот свет, Система, автомат
-music('m-happy.wav', S('fall'), S('gooseUp') + 2.6, .6, 0, .3, .5);       // Эльдория: приключение
-music('m-fight.wav', S('gooseUp') + 2.9, S('corner') + .3, .55, 2, .1, .3); // гусь: погоня-битва, обрыв на «прибить»
-music('m-happy.wav', S('throw') + 1.4, S('throne'), .6, 30, .2, .5);      // победа
-music('m-sinister.wav', S('throne'), S('walk') + .4, .55, 24, .4, .8);    // земли демонов
-music('m-field.wav', S('walk'), DUR, .6, 1, .8, 1.2);                     // дорога к развилке, финал
+/* v15 (2026-12-01, «музыки между собой несвязаны и отвлекают»): одна главная тема (приключение) на весь другой мир — Эльдория,
+   победа, финал; меньше смен, тише под голосом. Погоня — та же (понравилась). Король — тёмный гул как старый dark.wav (m-king).
+   Победа — обычной громкости и «зажёвывается» (stop) ровно на сковороде в пах + скретч пластинки. get-music.sh собирает m-*.wav. */
+const GROIN_HIT = S('groin') + .55;
+music('m-fridge.wav', 0, S('freeze'), .42, 0, .05, .06);                  // быт: квартира и улица — одна комедийная тема, обрыв на ударе
+music('m-heaven.wav', S('hall') - .6, S('nah') + 1.0, .4, 0, 1.2, .6);     // тот свет: одна тема от зала до «пошёл на*уй»
+music('m-happy.wav', S('fall') + .3, S('gooseUp') + 2.6, .45, 0, .6, .5);  // главная тема — Эльдория
+music('m-fight.wav', S('gooseUp') + 2.9, S('corner') + .3, .55, 2, .1, .3); // погоня (оставить как было)
+CUES.push({ t: S('throw') + 1.4, type: 'file', path: M + 'm-happy.wav', gain: .5, noduck: true, from: 8, fin: .1, dur: +(GROIN_HIT - S('throw') - 1.4 + .75).toFixed(2), stop: .75, voice: false }); // победа → зажёвывается
+CUES.push({ t: GROIN_HIT - .05, type: 'file', path: 'projects/popal/assets/sfx/record-scratch-4.mp3', gain: .9, dur: 1.2, fout: .3 });
+music('m-king.wav', S('throne'), S('walk') + .3, .55, 0, .6, .8);          // Король: низкий гул (как было)
+music('m-happy.wav', S('walk') + .2, DUR, .42, 24, .8, 1.0);              // главная тема возвращается — финал
 SHOTS.forEach(s => s.cues.forEach(([o, snd, gain, ex]) => { if (!gain) return; const t = +((o < 0 ? s.b : s.a) + o).toFixed(3);
   CUES.push(snd.includes('-') || snd.startsWith('oc') || snd.startsWith('bsb') ? { t, type: 'lib', id: snd, gain, ...(ex || {}) } : { t, type: snd === 'honk' ? 'horn' : snd, gain, ...(snd === 'honk' ? { dur: .35, pitch: 1.9 } : {}), ...(ex || {}) }); }));
 CUES.push({ t: DUR - 2.5, type: 'wind', gain: .22, dur: 2.5 });

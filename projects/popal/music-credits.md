@@ -14,3 +14,8 @@
 - **evil-deed** — by mplix, CC0 1.0 (public domain). Source: https://opengameart.org/content/evil-deed
 - **town-theme-rpg** — by ynicmusic, CC0 1.0 (public domain). Source: https://opengameart.org/content/town-theme-rpg
 - **tragic-ambient-main-menu** — by aelDB, CC0 1.0 (public domain). Source: https://opengameart.org/content/tragic-ambient-main-menu
+- **dark-cavern-ambient** — by Paul Wortmann, CC0 1.0 (public domain). Source: https://opengameart.org/content/dark-cavern-ambient
+
+## Звуки (Freesound, CC0)
+- **record-scratch-4** (`assets/sfx/record-scratch-4.mp3`) — «Record Scratch #4» by musicvision31, CC0. Source: https://freesound.org/s/431777/
+- **record-scratch-short** (`assets/sfx/record-scratch-short.mp3`) — «record_scratch.wav» by ludvique, CC0. Source: https://freesound.org/s/71853/

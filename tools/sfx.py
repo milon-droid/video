@@ -413,7 +413,7 @@ def main():
     a = ap.parse_args()
     cues = json.load(open(a.cues, encoding="utf-8"))
     n = int(a.duration * SR)
-    mix = np.zeros((n, 2)); keep = np.zeros((n, 2)); voice = np.zeros((n, 2))
+    mix = np.zeros((n, 2)); keep = np.zeros((n, 2)); voice = np.zeros((n, 2)); nod = np.zeros((n, 2))
     # {"type": "duck", "t": 24.6, "dur": 7, "db": -30, "ramp": 0.2, "lp": 500} — «звук силы»: всё, кроме cue с "keep": true,
     # уходит в глухой фильтр и на −30 дБ за ramp секунд, в конце возвращается разом
     ducks = [c for c in cues if c["type"] == "duck"]; cues = [c for c in cues if c["type"] != "duck"]
@@ -434,6 +434,11 @@ def main():
                 fi = min(len(x) // 2, int(c.get("fin", 0.05) * SR)); fo = min(len(x) // 2, int(c.get("fout", 0.05) * SR))  # "fin"/"fout" — плавные входы/выходы музыки (с)
                 if fi: x[:fi] *= np.linspace(0, 1, fi)
                 if fo: x[-fo:] *= np.linspace(1, 0, fo)
+            if c.get("stop"):  # «зажёванная пластинка»: последние stop с играются с замедлением до нуля (тон и темп падают)
+                L = int(c["stop"] * SR); head, tail = x[:-L], x[-L:] if L < len(x) else (x[:0], x)
+                sp = np.linspace(1, .05, L * 2) ** 1.6; pos = np.cumsum(sp); pos = pos[pos < len(tail) - 1]
+                y = np.interp(pos, np.arange(len(tail)), tail) * np.linspace(1, 0, len(pos)) ** .5
+                x = np.concatenate([head, y])
         else:
             x = phone_bright(gen(c), c) * c.get("gain", 0.7)
         i = int((c["t"] - shift) * SR)
@@ -444,7 +449,7 @@ def main():
         x = x[: n - i]
         pan = c.get("pan", 0.0)
         is_vo = c.get("voice", c["type"] == "file" and "/vo/" in c.get("path", ""))  # голос: не уходит в «звук силы», по нему приглушается фон
-        dst = voice if is_vo else keep if c.get("keep") else mix
+        dst = voice if is_vo else keep if c.get("keep") else nod if c.get("noduck") else mix  # "noduck": не приглушать под голосом (музыка-событие: победа)
         dst[i:i + len(x), 0] += x * np.sqrt((1 - pan) / 2) * 1.414
         dst[i:i + len(x), 1] += x * np.sqrt((1 + pan) / 2) * 1.414
     if ducks:
@@ -471,6 +476,7 @@ def main():
         for i in range(m - 2, -1, -1): g[i] = min(g[i], g[i + 1] + 0.6)  # атака заранее ≈ 50 мс
         gain = np.repeat(10 ** (g / 20), hop); gain = np.concatenate([gain, np.full(n - len(gain), gain[-1] if len(gain) else 1)])
         mix = mix * gain[:, None]
+    mix = mix + nod
     if a.stems:
         sd = __import__("pathlib").Path(a.stems); sd.mkdir(parents=True, exist_ok=True)
         for nm, buf in (("voice", voice), ("bg", mix)):
