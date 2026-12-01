@@ -22,17 +22,19 @@ export const Lumina: React.FC<{ x: number; y: number; s?: number; t: number; mou
   const sw = Math.sin(swipe * Math.PI);
   return (<g filter="url(#charLit)" transform={`translate(${x},${y}) scale(${s})`}>
     {/* нимб-кольцевая лампа */}
-    <circle cx={0} cy={hy - 40} r={190} fill="url(#halo)" opacity={.9} />
+    <circle cx={0} cy={hy - 40} r={260} fill="url(#halo)" opacity={.9} /><Glow x={0} y={hy - 40} r={300} c="#fff2b0" o={.35 + .1 * Math.sin(t * 2)} id="lumHalo" />
     <circle cx={0} cy={hy - 40} r={150} fill="none" stroke="#fff6cf" strokeWidth={22} opacity={.95 + .05 * Math.sin(t * 20)} />
     <circle cx={0} cy={hy - 40} r={150} fill="none" stroke="#ffe27a" strokeWidth={6} />
     <defs><radialGradient id="halo"><stop offset=".6" stopColor="#fff7d6" stopOpacity="0" /><stop offset=".78" stopColor="#fff2b0" stopOpacity=".7" /><stop offset="1" stopColor="#ffe27a" stopOpacity="0" /></radialGradient>
-      <linearGradient id="lhair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fbf4ff" /><stop offset="1" stopColor="#d6c3f2" /></linearGradient></defs>
+      <linearGradient id="lhair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".35" stopColor="#f0e4ff" /><stop offset=".7" stopColor="#c8b0f0" /><stop offset="1" stopColor="#a8d8ff" /></linearGradient>
+      <linearGradient id="lwing" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#ffffff" /><stop offset=".7" stopColor="#f4eeff" /><stop offset="1" stopColor="#ffe8b0" /></linearGradient></defs>
     {/* крылья */}
     {[-1, 1].map(sd => <g key={sd} transform={`translate(${sd * 120},${-200}) rotate(${sd * (8 + Math.sin(t * 1.3) * 3)}) scale(${sd},1)`}>
-      <path d="M0,0 C80,-120 220,-200 300,-160 C260,-120 250,-90 280,-60 C220,-50 210,-20 240,10 C170,20 150,40 160,70 C90,60 40,40 0,0 Z" fill="#ffffff" />
+      <path d="M0,0 C80,-120 220,-200 300,-160 C260,-120 250,-90 280,-60 C220,-50 210,-20 240,10 C170,20 150,40 160,70 C90,60 40,40 0,0 Z" fill="url(#lwing)" />{[0, 1, 2, 3, 4, 5].map(k => <path key={k} d={`M${120 + k * 30},${-40 - k * 18} q30,6 46,30 q-26,-2 -46,-30 Z`} fill="#e8dcf8" opacity={.8} />)}
       <path d="M40,-20 C110,-90 200,-140 270,-150 M60,10 C130,-30 190,-50 240,-50 M70,40 C120,20 150,20 170,40" stroke="#dcd3ef" strokeWidth={5} fill="none" /></g>)}
     {/* волосы сзади */}
     <path d={`M-120,${hy - 20} C-150,${hy + 120} -150,-120 -170,-40 L170,-40 C150,-120 150,${hy + 120} 120,${hy - 20} Z`} fill="url(#lhair)" />
+    {[-1, 1].map(sd => [0, 1, 2].map(k => <path key={`h${sd}${k}`} d={`M${sd * (80 + k * 16)},${hy + 20} C${sd * (130 + k * 10)},${hy + 160} ${sd * (140 + k * 6)},-140 ${sd * (150 + k * 6)},-50`} stroke="#ffffff" strokeWidth={4} fill="none" opacity={.6} />))}
     {/* тело: белый жакет с золотом */}
     <path d="M-150,0 L-130,-190 Q-60,-232 0,-226 Q60,-232 130,-190 L150,0 Z" fill="#fbfaff" />
     <path d="M0,-226 L-40,-150 L0,-60 L40,-150 Z" fill="#e9c66a" /><path d="M0,-226 L-22,-160 L0,-80 L22,-160 Z" fill="#f8d9c4" />
