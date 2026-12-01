@@ -12,10 +12,11 @@ ap.add_argument("src"); ap.add_argument("-o", "--out", required=True)
 ap.add_argument("--gap", type=float, default=.22); ap.add_argument("--edge", type=float, default=.04)
 ap.add_argument("--db", type=float, default=-52); ap.add_argument("--only", default="")
 ap.add_argument("--keep", default="", help="id:сек,id:сек")
+ap.add_argument("--check", type=float, default=0, help="только отчёт: реплики с паузой внутри длиннее N с (автопроверка «паузы убивают динамику»)")
 a = ap.parse_args()
 keep = {k: float(v) for k, v in (x.split(":") for x in a.keep.split(",") if x)}
 only = set(filter(None, a.only.split(",")))
-out = Path(a.out); out.mkdir(parents=True, exist_ok=True); rep = []
+out = Path(a.out); (a.check or out.mkdir(parents=True, exist_ok=True)); rep = []
 
 for f in sorted(Path(a.src).glob("*.wav")):
     w = wave.open(str(f)); sr, ch, sw = w.getframerate(), w.getnchannels(), w.getsampwidth()
@@ -28,6 +29,17 @@ for f in sorted(Path(a.src).glob("*.wav")):
         rms = np.sqrt(np.mean(x[:n * hop].reshape(n, hop) ** 2, 1) + 1e-9)
         loud = 20 * np.log10(rms / 32768) > a.db
         if not loud.any(): continue
+        if a.check:
+            idx0 = np.flatnonzero(loud); gaps, j = [], idx0[0]
+            while j <= idx0[-1]:
+                if not loud[j]:
+                    k = j
+                    while k <= idx0[-1] and not loud[k]: k += 1
+                    if (k - j) * .01 > a.check: gaps.append(float(round((k - j) * .01, 2)))
+                    j = k
+                else: j += 1
+            if gaps: rep.append(f"{f.stem}: паузы {gaps} с — ужать (vo-tighten.py)")
+            continue
         gap = keep.get(f.stem, a.gap); fade = int(sr * .015)
         # тишина = подряд тихие кадры; из каждой тишины длиннее gap вырезается середина (края слов не трогаем).
         # (прежняя версия резала по -40 дБ и без запаса — съедала тихие согласные, 2026-12-01)
@@ -58,4 +70,5 @@ for f in sorted(Path(a.src).glob("*.wav")):
     o = wave.open(str(out / f.name), "wb"); o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr)
     o.writeframes(np.clip(y, -32768, 32767).astype(np.int16).tobytes()); o.close()
     rep.append(f"{f.stem}: {len(x) / sr:.2f} → {len(y) / sr:.2f} с")
+if a.check: print("\n".join(rep) or f"пауз длиннее {a.check} с нет"); raise SystemExit(1 if rep else 0)
 (out / "report.txt").write_text("\n".join(rep) + "\n"); print("\n".join(rep))
