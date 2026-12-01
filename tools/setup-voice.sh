@@ -8,7 +8,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 what="${1:-all}"
 TORCH=(pip install -q "torch==2.11.0+cpu" "torchaudio==2.11.0+cpu" --index-url https://download.pytorch.org/whl/cpu)
-dl() { [ -d "$2" ] && [ -n "$(ls -A "$2" 2>/dev/null)" ] && return 0; "$HF" download "$1" --local-dir "$2" "${@:3}" >/dev/null; }
+# Скачано, только если есть веса и нет недокачанных кусков (обрыв сети оставлял «непустую» папку — 2026-12-01)
+dl() { [ -n "$(find "$2" -name '*.safetensors' -size +1M 2>/dev/null | head -1)" ] && [ -z "$(find "$2" -name '*.incomplete' 2>/dev/null | head -1)" ] && return 0
+       "$HF" download "$1" --local-dir "$2" "${@:3}" >/dev/null; }
 
 # Словарь ударений Vosk (нужен Qwen-русской)
 if [ ! -d assets/voices/vosk-model-tts-ru-0.10-multi ]; then
