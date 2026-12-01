@@ -18,7 +18,7 @@ export const Imp: React.FC<{ x: number; y: number; s?: number; t: number; state?
     : [-1, 1].map(sd => <g key={sd}><ellipse cx={sd * 38} cy={-326} rx={30} ry={28 * b} fill={glowEye ? '#fff6a0' : '#ffe14a'} />{glowEye > 0 && <ellipse cx={sd * 38} cy={-326} rx={46} ry={40} fill="#ffe14a" opacity={.25} />}
       <ellipse cx={sd * 38 + look * 10} cy={-324} rx={6} ry={20 * b} fill="#1a0606" /><circle cx={sd * 38 - 9} cy={-336} r={6 * b} fill="#fff" />
       <path d={`M${sd * 12},-362 L${sd * 64},-346`} stroke="#4a0a0a" strokeWidth={9} strokeLinecap="round" /></g>);
-  return (<g transform={`translate(${x},${y}) rotate(${rot}) scale(${(flip ? -1 : 1) * s * (1 + sq)},${s * (1 - sq)})`}>
+  return (<g filter="url(#charLit)" transform={`translate(${x},${y}) rotate(${rot}) scale(${(flip ? -1 : 1) * s * (1 + sq)},${s * (1 - sq)})`}>
     {!ko && <ellipse cx={0} cy={4} rx={80} ry={14} fill="#000" opacity={.25} />}
     <g transform={ko ? 'translate(0,-40) rotate(-90)' : `translate(0,${-bob})`}>
       {/* хвост */}
@@ -53,7 +53,7 @@ export const Imp: React.FC<{ x: number; y: number; s?: number; t: number; state?
 // ───── Главный бес: толстый, корона из рогов, ожерелье из черепков, дубина с шипами ─────
 export const ImpBoss: React.FC<{ x: number; y: number; s?: number; t: number; mouth?: number; swing?: number; ko?: number; hit?: number }> = ({ x, y, s = 1, t, mouth = 0, swing = 0, ko = 0, hit = 0 }) => {
   const b = blink(t, 77), br = Math.sin(t * 2) * 6, sq = hit > 0 ? Math.sin(clamp(hit) * Math.PI) * .2 : 0;
-  return (<g transform={`translate(${x},${y}) rotate(${ko * -78}) scale(${s * (1 + sq)},${s * (1 - sq)})`}>
+  return (<g filter="url(#charLit)" transform={`translate(${x},${y}) rotate(${ko * -78}) scale(${s * (1 + sq)},${s * (1 - sq)})`}>
     <ellipse cx={0} cy={6} rx={200} ry={28} fill="#000" opacity={.3 * (1 - ko)} />
     {[-1, 1].map(sd => <g key={sd}><path d={`M${sd * 60},-150 Q${sd * 90},-80 ${sd * 64},-12`} stroke="#8a1c1c" strokeWidth={56} fill="none" strokeLinecap="round" /><ellipse cx={sd * 70} cy={0} rx={50} ry={16} fill="#2a1010" /></g>)}
     <path d="M-150,-120 C-200,-260 -150,-440 0,-450 C150,-440 200,-260 150,-120 Q0,-80 -150,-120 Z" fill="#b8282a" />
@@ -112,7 +112,7 @@ export const Cage: React.FC<{ x: number; y: number; s?: number; t: number; open?
 const LIL = 'popal/liliana.png', LK = .6, SKIN_L = '#e9a2b8';
 export const Liliana: React.FC<{ x: number; y: number; s?: number; t: number; mouth?: number; rot?: number; angry?: number; sad?: number; tears?: number; blush?: number; dizzy?: number; still?: boolean; children?: React.ReactNode }> = ({ x, y, s = 1, t, mouth = 0, rot = 0, angry = 0, sad = 0, tears = 0, blush = 0, dizzy = 0, still, children }) => {
   const b = dizzy > 0 ? 0 : blink(t, 9), fy = still ? 0 : Math.sin(t * 1.6) * 8, sw = (still ? 0 : Math.sin(t * .9) * 1.2) + rot, m = clamp(mouth);
-  return (<g transform={`translate(${x},${y + fy}) rotate(${sw}) scale(${s * LK}) translate(-512,-1490)`}>
+  return (<g filter="url(#charLit)" transform={`translate(${x},${y + fy}) rotate(${sw}) scale(${s * LK}) translate(-512,-1490)`}>
     <image href={staticFile(LIL)} x={0} y={0} width={1024} height={1536} />
     {b < .5 && <g><ellipse cx={455} cy={309} rx={33} ry={15} fill={SKIN_L} /><ellipse cx={548} cy={311} rx={36} ry={16} fill={SKIN_L} />
       <path d="M424,306 Q455,318 486,304 M514,306 Q548,320 584,304" stroke="#2a0f3a" strokeWidth={5} fill="none" strokeLinecap="round" /></g>}

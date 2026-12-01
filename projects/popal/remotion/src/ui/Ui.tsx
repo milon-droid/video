@@ -5,8 +5,18 @@ import { AbsoluteFill } from 'remotion';
 import { C, FONT, MONO, WHO_COL } from '../theme';
 import { clamp, lerp, out, spr, win } from '../anim';
 
-export const Frame: React.FC<{ children: React.ReactNode; bg?: string; style?: React.CSSProperties }> = ({ children, bg = '#000', style }) =>
-  <AbsoluteFill style={{ background: bg, ...style }}><svg viewBox="0 0 1080 1920" width="1080" height="1920" style={{ position: 'absolute', inset: 0 }}>{children}</svg></AbsoluteFill>;
+// Свет персонажей (v14, 2026-12-01, «перерисуй всё» до уровня Короля/развилки): тушевой контур + контровая кромка со стороны света
+// (сверху-справа) + мягкая собственная тень снизу-слева. Цвет кромки и тени — по сцене (prop light/shade у Frame).
+export const LitDefs: React.FC<{ light?: string; shade?: string; k?: number }> = ({ light = '#fff0cc', shade = '#2a1448', k = 1 }) => (<defs>
+  <filter id="charLit" x="-15%" y="-15%" width="130%" height="130%" colorInterpolationFilters="sRGB">
+    <feMorphology in="SourceAlpha" operator="dilate" radius={3.2} result="dil" /><feFlood floodColor="#160c1c" result="ink" /><feComposite in="ink" in2="dil" operator="in" result="outline" />
+    <feOffset in="SourceAlpha" dx={-9} dy={7} result="o1" /><feComposite in="SourceAlpha" in2="o1" operator="out" result="rimA" /><feGaussianBlur in="rimA" stdDeviation={1.6} result="rimB" />
+    <feFlood floodColor={light} floodOpacity={.75 * k} /><feComposite in2="rimB" operator="in" result="rimC" /><feComposite in="rimC" in2="SourceAlpha" operator="in" result="rim" />
+    <feOffset in="SourceAlpha" dx={22} dy={-16} result="o2" /><feComposite in="SourceAlpha" in2="o2" operator="out" result="shA" /><feGaussianBlur in="shA" stdDeviation={7} result="shB" />
+    <feFlood floodColor={shade} floodOpacity={.42 * k} /><feComposite in2="shB" operator="in" result="shC" /><feComposite in="shC" in2="SourceAlpha" operator="in" result="sh" />
+    <feMerge><feMergeNode in="outline" /><feMergeNode in="SourceGraphic" /><feMergeNode in="sh" /><feMergeNode in="rim" /></feMerge></filter></defs>);
+export const Frame: React.FC<{ children: React.ReactNode; bg?: string; style?: React.CSSProperties; light?: string; shade?: string }> = ({ children, bg = '#000', style, light, shade }) =>
+  <AbsoluteFill style={{ background: bg, ...style }}><svg viewBox="0 0 1080 1920" width="1080" height="1920" style={{ position: 'absolute', inset: 0 }}><LitDefs light={light} shade={shade} />{children}</svg></AbsoluteFill>;
 export const Cam: React.FC<{ z?: number; fx?: number; fy?: number; dx?: number; dy?: number; rot?: number; children: React.ReactNode }> = ({ z = 1, fx = 540, fy = 960, dx = 0, dy = 0, rot = 0, children }) =>
   <g transform={`translate(${fx + dx},${fy + dy}) rotate(${rot}) scale(${z}) translate(${-fx},${-fy})`}>{children}</g>;
 const stroke = (w: number, c = '#14121c') => `${w}px ${c}`;

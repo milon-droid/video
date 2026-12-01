@@ -8,7 +8,7 @@ import { C, FONT } from '../theme';
 import { Person, POSES, blendPose, runPose, Pan, Burger, Face } from '../chars/Person';
 import { Lumina, King, Goose, Slime } from '../chars/Cast';
 import { Liliana } from '../chars/Cast2';
-import { Street, Void, Hall, Counter, Desk, SkyFall, Eldoria, Pond, Throne, Crossroads, Glow, Motes } from '../bg/Bg';
+import { StreetLow, Street, Void, Hall, Counter, Desk, SkyFall, Eldoria, Pond, Throne, Crossroads, Glow, Motes } from '../bg/Bg';
 import { Frame, Cam, SysWindow, InfoStand, Tag, Onomato, Stamp, Flash, Choice, EndCard } from '../ui/Ui';
 
 type P = { t: number; T: number };
@@ -64,7 +64,7 @@ export const Title: React.FC<P> = ({ t, T }) => { const s = shake(t, .05, 16, .3
 
 // ───────────────────────── 3. КУРЬЕР НАД МАКСОМ ─────────────────────────
 export const Courier: React.FC<P> = ({ t, T }) => { const m = mouth('courier', T), z = lerp(1, 1.06, io(win(t, 0, 3)));
-  return (<Frame bg="#0b1430"><Cam z={z}><g transform="rotate(180 540 960)"><Street t={T} /></g><rect width={1080} height={1920} fill="#0b1430" opacity={.35} />
+  return (<Frame bg="#0b1430"><Cam z={z}><StreetLow t={T} />
     <Glow x={540} y={500} r={600} c="#ffd27a" o={.35} id="cg1" />
     <Person x={520} y={2330} s={2.0} t={T} look="courier" hold="doner" pose={{ armR: [2.2, .5], armL: [-.4, .3], lean: .08 }} headTilt={12} />
     {/* огоньки голоса на шлеме */}

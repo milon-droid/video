@@ -14,26 +14,60 @@ export const Motes: React.FC<{ n: number; t: number; c: string; seed: number; ar
     return <circle key={i} cx={x} cy={y} r={r * 2} fill={`url(#mote${seed})`} opacity={.3 + .7 * hash(i * 11 + seed)} />; })}</g>);
 
 // ───── Ночная улица мегаполиса ─────
-export const Street: React.FC<{ t: number }> = ({ t }) => (<g>
-  <defs><linearGradient id="stSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0b1430" /><stop offset=".55" stopColor="#2a2a5a" /><stop offset="1" stopColor="#4a3560" /></linearGradient>
-    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a2c3e" /><stop offset="1" stopColor="#14151f" /></linearGradient></defs>
+export const Street: React.FC<{ t: number }> = ({ t }) => (<g>{/* v2 (2026-12-01): ночной мегаполис после дождя — дома с деталями, неон, туман, мокрый асфальт с отражениями */}
+  <defs><linearGradient id="stSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#070c24" /><stop offset=".55" stopColor="#24245a" /><stop offset="1" stopColor="#5a3a6a" /></linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#262a40" /><stop offset="1" stopColor="#0e1018" /></linearGradient>
+    <linearGradient id="stFog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8a6aa8" stopOpacity="0" /><stop offset="1" stopColor="#8a6aa8" stopOpacity=".45" /></linearGradient>
+    <linearGradient id="stRefP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff5ad9" stopOpacity=".55" /><stop offset="1" stopColor="#ff5ad9" stopOpacity="0" /></linearGradient>
+    <linearGradient id="stRefC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4ae0ff" stopOpacity=".5" /><stop offset="1" stopColor="#4ae0ff" stopOpacity="0" /></linearGradient></defs>
   <rect width={1080} height={1920} fill="url(#stSky)" />
-  {/* дальние дома */}
-  {[[-40, 520, 260, '#1c2245'], [200, 380, 220, '#20274d'], [400, 600, 200, '#1a2042'], [580, 300, 260, '#222a52'], [820, 480, 300, '#1c2245']].map(([x, y, w, c], i) => <g key={i}>
-    <rect x={x as number} y={y as number} width={w as number} height={1400} fill={c as string} />
+  {/* дальний силуэт небоскрёбов в дымке */}
+  {[[0, 300, 140], [130, 180, 120], [260, 340, 100], [520, 140, 150], [700, 260, 120], [860, 200, 160], [1000, 320, 100]].map(([x, y, w], i) => <rect key={'f' + i} x={x} y={y} width={w} height={1200} fill="#2a2a5a" opacity={.7} />)}
+  {[[575, 140], [930, 200]].map(([x, y], i) => <circle key={i} cx={x} cy={y - 10} r={6} fill="#ff3a3a" opacity={Math.sin(t * 3 + i) > 0 ? 1 : .2} />)}
+  {/* ближние дома с балконами, кондиционерами */}
+  {[[-40, 520, 260, '#1a2044'], [200, 380, 220, '#1e254c'], [400, 600, 200, '#181e40'], [580, 300, 260, '#20284e'], [820, 480, 300, '#1a2044']].map(([x, y, w, c], i) => <g key={i}>
+    <rect x={x as number} y={y as number} width={w as number} height={1400} fill={c as string} /><rect x={(x as number) + (w as number) - 18} y={y as number} width={18} height={1400} fill="#000" opacity={.25} />
     {Array.from({ length: 40 }, (_, j) => { const cx = (x as number) + 22 + (j % 5) * ((w as number) - 40) / 5, cy = (y as number) + 40 + Math.floor(j / 5) * 80; const on = hash(j + i * 50) > .45;
-      return on ? <rect key={j} x={cx} y={cy} width={22} height={34} fill={hash(j * 3 + i) > .5 ? '#ffd27a' : '#8fd0ff'} opacity={.55 + .3 * hash(j)} /> : null; })}</g>)}
+      return on ? <rect key={j} x={cx} y={cy} width={22} height={34} fill={hash(j * 3 + i) > .5 ? '#ffd27a' : '#8fd0ff'} opacity={.55 + .3 * hash(j)} /> : null; })}
+    {[0, 1, 2].map(k => <g key={'ac' + k}><rect x={(x as number) + 20 + k * 60} y={(y as number) + 200 + k * 160} width={40} height={30} fill="#3a4060" /><rect x={(x as number) + 14 + k * 60} y={(y as number) + 236 + k * 160} width={70} height={8} fill="#2a2e48" /></g>)}</g>)}
+  <rect x={0} y={500} width={1080} height={700} fill="url(#stFog)" />
   {/* неон */}
-  <g transform="translate(110,860)"><rect x={-10} y={-10} width={300} height={110} rx={18} fill="#2a0f2a" /><text x={140} y={70} fontSize={72} fontWeight={900} textAnchor="middle" fill="#ff5ad9" fontFamily="Mont" style={{ filter: 'drop-shadow(0 0 18px #ff5ad9)' }}>24/7</text></g>
-  <g transform="translate(700,760)"><rect x={-10} y={-10} width={330} height={100} rx={18} fill="#0f1f2a" /><text x={155} y={64} fontSize={62} fontWeight={900} textAnchor="middle" fill="#4ae0ff" fontFamily="Mont" opacity={.85 + .15 * Math.sin(t * 23)} style={{ filter: 'drop-shadow(0 0 16px #4ae0ff)' }}>NOODLES</text></g>
-  <Glow x={260} y={900} r={300} c="#ff5ad9" o={.35} id="g1" /><Glow x={860} y={800} r={300} c="#4ae0ff" o={.3} id="g2" />
-  {/* тротуар и дорога с зеброй */}
+  <g transform="translate(110,860)"><rect x={-10} y={-10} width={300} height={110} rx={18} fill="#2a0f2a" stroke="#ff5ad9" strokeWidth={4} /><text x={140} y={70} fontSize={72} fontWeight={900} textAnchor="middle" fill="#ff5ad9" fontFamily="Mont" opacity={Math.sin(t * 17) > -.9 ? 1 : .3}>24/7</text></g>
+  <g transform="translate(700,760)"><rect x={-10} y={-10} width={330} height={100} rx={18} fill="#0f1f2a" stroke="#4ae0ff" strokeWidth={4} /><text x={155} y={64} fontSize={62} fontWeight={900} textAnchor="middle" fill="#4ae0ff" fontFamily="Mont">NOODLES</text></g>
+  <Glow x={260} y={900} r={340} c="#ff5ad9" o={.4} id="g1" /><Glow x={860} y={800} r={340} c="#4ae0ff" o={.35} id="g2" />
+  {/* светофор */}
+  <g transform="translate(70,1180)"><rect x={-8} y={-520} width={16} height={520} fill="#14151f" /><rect x={-30} y={-640} width={60} height={150} rx={12} fill="#14151f" />
+    {[0, 1, 2].map(k => <circle key={k} cx={0} cy={-610 + k * 46} r={16} fill={k === 0 ? '#ff3a3a' : '#3a2a2a'} />)}<Glow x={0} y={-610} r={90} c="#ff3a3a" o={.5} id="stTL" /></g>
+  {/* мокрая дорога: зебра, отражения неона и фонаря, лужи */}
   <rect x={0} y={1180} width={1080} height={740} fill="url(#road)" />
   <rect x={0} y={1160} width={1080} height={30} fill="#3a3c52" />
-  {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M${60 + i * 150},1260 L${150 + i * 150},1260 L${170 + i * 165},1900 L${40 + i * 165},1900 Z`} fill="#e8e8f0" opacity={.75} />)}
+  <rect x={110} y={1190} width={300} height={500} fill="url(#stRefP)" /><rect x={690} y={1190} width={330} height={460} fill="url(#stRefC)" /><rect x={840} y={1190} width={60} height={600} fill="#ffd27a" opacity={.18} />
+  {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M${60 + i * 150},1260 L${150 + i * 150},1260 L${170 + i * 165},1900 L${40 + i * 165},1900 Z`} fill="#e8e8f0" opacity={.7} />)}
+  {[[240, 1500, 160], [760, 1720, 200]].map(([x, y, w], i) => <g key={'pd' + i}><ellipse cx={x} cy={y} rx={w} ry={w * .18} fill="#1a1c34" opacity={.85} /><ellipse cx={x - w * .2} cy={y - 4} rx={w * .4} ry={w * .05} fill={i ? '#4ae0ff' : '#ff5ad9'} opacity={.5} />
+    <ellipse cx={x} cy={y} rx={(t * 60 + i * 30) % w} ry={((t * 60 + i * 30) % w) * .18} fill="none" stroke="#cfd8ff" strokeWidth={2} opacity={.4 * (1 - ((t * 60 + i * 30) % w) / w)} /></g>)}
   {/* фонарь */}
-  <rect x={948} y={600} width={14} height={580} fill="#14151f" /><path d="M955,600 Q955,560 900,560 L870,560" stroke="#14151f" strokeWidth={12} fill="none" /><rect x={840} y={556} width={60} height={20} rx={8} fill="#ffe6a0" />
-  <Glow x={870} y={580} r={260} c="#ffd27a" o={.55} id="g3" />
+  <rect x={948} y={600} width={14} height={580} fill="#14151f" /><path d="M955,600 Q955,560 900,560 L870,560" stroke="#14151f" strokeWidth={12} fill="none" /><rect x={840} y={556} width={60} height={22} rx={8} fill="#ffe8a8" />
+  <Glow x={870} y={580} r={280} c="#ffd27a" o={.55} id="g3" />
+  <path d="M870,578 L700,1180 L1040,1180 Z" fill="#ffd27a" opacity={.08} />
+  <Motes n={24} t={t} c="#cfd8ff" seed={17} area={[0, 300, 1080, 1300]} vy={-10} size={5} />
+</g>);
+
+// ───── Вид снизу на курьера (v2, 2026-12-01): дома сходятся к небу, неон, фонарь, дождь ─────
+export const StreetLow: React.FC<{ t: number }> = ({ t }) => (<g>
+  <defs><linearGradient id="slSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a2a6a" /><stop offset=".5" stopColor="#141a40" /><stop offset="1" stopColor="#070a1c" /></linearGradient></defs>
+  <rect width={1080} height={1920} fill="url(#slSky)" />
+  <Glow x={540} y={300} r={500} c="#8a6aff" o={.35} id="slG" />
+  {[[-200, 260, 0], [880, 1300, 1], [120, 380, 2], [700, 960, 3]].map(([x0, x1, i]) => { const L = i % 2 === 0; const base = L ? x0 : x1, top = L ? x1 : x0;
+    return <g key={i}><path d={L ? `M${x0},1920 L${x1},1920 L${x1 - 60 + i * 40},${200 + i * 60} L${x0 + 180 + i * 30},${160 + i * 40} Z` : `M${x0},1920 L${x1},1920 L${x1 - 300 - i * 20},${170 + i * 30} L${x0 - 120 + i * 10},${220 + i * 50} Z`} fill={i < 2 ? '#141a3a' : '#1c2450'} />
+      {Array.from({ length: 30 }, (_, j) => { const u = (j % 6) / 6, v = Math.floor(j / 6) / 5; const yy = 1800 - v * 1400, k = 1 - v * .6;
+        const xx = L ? (x0 + (x1 - x0) * u * k + (1 - k) * 200) : (x0 + (x1 - x0) * u * k - (1 - k) * 200); return hash(j + i * 31) > .45 ? <rect key={j} x={xx} y={yy} width={30 * k} height={50 * k} fill={hash(j * 7 + i) > .5 ? '#ffd27a' : '#8fd0ff'} opacity={.6} /> : null; })}</g>; })}
+  <g transform="translate(150,980) rotate(14)"><rect x={-10} y={-10} width={240} height={90} rx={16} fill="#2a0f2a" stroke="#ff5ad9" strokeWidth={4} /><text x={110} y={58} fontSize={56} fontWeight={900} textAnchor="middle" fill="#ff5ad9" fontFamily="Mont">24/7</text></g>
+  <Glow x={260} y={1020} r={300} c="#ff5ad9" o={.45} id="slN1" />
+  <g transform="translate(860,700) rotate(-16)"><rect x={-10} y={-10} width={260} height={80} rx={16} fill="#0f1f2a" stroke="#4ae0ff" strokeWidth={4} /><text x={120} y={50} fontSize={44} fontWeight={900} textAnchor="middle" fill="#4ae0ff" fontFamily="Mont">NOODLES</text></g>
+  <Glow x={960} y={720} r={260} c="#4ae0ff" o={.4} id="slN2" />
+  <path d="M760,1920 L820,300" stroke="#0a0c18" strokeWidth={22} /><path d="M820,300 Q830,240 900,240" stroke="#0a0c18" strokeWidth={16} fill="none" /><rect x={880} y={232} width={70} height={26} rx={8} fill="#ffe8a8" />
+  <Glow x={915} y={250} r={280} c="#ffd27a" o={.6} id="slL" />
+  {Array.from({ length: 40 }, (_, i) => { const x = hash(i * 3) * 1080, y = ((hash(i * 5) * 1920 + t * 1400) % 1920); return <path key={i} d={`M${x},${y} l-6,40`} stroke="#cfd8ff" strokeWidth={2} opacity={.35} />; })}
 </g>);
 
 // ───── Белая пустота ─────
@@ -44,35 +78,81 @@ export const Void: React.FC<{ t: number }> = ({ t }) => (<g>
   <Motes n={26} t={t} c="#c8d4ff" seed={2} vy={-30} size={12} />
 </g>);
 
-// ───── Отдел перерождения: зал над облаками ─────
+// ───── Отдел перерождения v2 (2026-12-01): небесная канцелярия на закате над морем облаков ─────
+const Cloud: React.FC<{ x: number; y: number; w: number; t: number; i: number; top?: string; mid?: string; bot?: string }> = ({ x, y, w, t, i, top = '#fff6e8', mid = '#f4d8e8', bot = '#b8a8d8' }) => { const dx = Math.sin(t * .2 + i) * 14;
+  return (<g transform={`translate(${x + dx},${y})`}><ellipse cx={0} cy={w * .08} rx={w * .55} ry={w * .14} fill={bot} />
+    {[[-.28, -.04, .26], [.05, -.12, .3], [.32, -.02, .24], [-.05, .02, .34]].map(([cx, cy, r], k) => <g key={k}><circle cx={cx * w} cy={cy * w} r={r * w} fill={mid} /><circle cx={cx * w - r * w * .15} cy={cy * w - r * w * .2} r={r * w * .8} fill={top} /></g>)}
+    <ellipse cx={0} cy={w * .1} rx={w * .5} ry={w * .06} fill={bot} opacity={.6} /></g>); };
 export const Hall: React.FC<{ t: number }> = ({ t }) => (<g>
-  <defs><linearGradient id="hallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#bfe6ff" /><stop offset=".6" stopColor="#eef7ff" /><stop offset="1" stopColor="#ffffff" /></linearGradient></defs>
+  <defs><linearGradient id="hallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a5ab8" /><stop offset=".35" stopColor="#8ab0e8" /><stop offset=".6" stopColor="#ffd8b0" /><stop offset="1" stopColor="#ffe8c8" /></linearGradient>
+    <linearGradient id="hallCol" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#c8c0d8" /><stop offset=".35" stopColor="#fffaf2" /><stop offset=".7" stopColor="#e8dcd0" /><stop offset="1" stopColor="#a898b8" /></linearGradient>
+    <linearGradient id="hallRay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff4d0" stopOpacity=".55" /><stop offset="1" stopColor="#fff4d0" stopOpacity="0" /></linearGradient>
+    <linearGradient id="hallFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f6eee8" /><stop offset="1" stopColor="#d8c8d8" /></linearGradient></defs>
   <rect width={1080} height={1920} fill="url(#hallG)" />
-  {[-60, 300, 700, 1040].map((x, i) => <g key={i}><rect x={x - 40} y={300} width={80} height={1000} fill="#ffffff" /><rect x={x - 40} y={300} width={22} height={1000} fill="#dbe8f5" /><rect x={x - 60} y={280} width={120} height={40} fill="#f2f7fc" /></g>)}
-  <rect x={180} y={360} width={720} height={150} rx={20} fill="#1d2a4a" /><text x={540} y={430} fontSize={52} fontWeight={900} textAnchor="middle" fill="#9fe3ff" fontFamily="Mont">ОТДЕЛ ПЕРЕРОЖДЕНИЯ</text>
-  <text x={540} y={485} fontSize={34} fontWeight={700} textAnchor="middle" fill="#ffd23f" fontFamily="Mont">ОЧЕРЕДЬ · ОКНА 1–999</text>
-  {/* облачный пол */}
-  {Array.from({ length: 9 }, (_, i) => <ellipse key={i} cx={i * 140 - 40 + noise('cl' + i, t, .2) * 20} cy={1420 + (i % 2) * 40} rx={200} ry={90} fill="#ffffff" opacity={.95} />)}
-  <rect x={0} y={1440} width={1080} height={480} fill="#ffffff" />
+  <Glow x={540} y={1050} r={700} c="#fff0c0" o={.55} id="hallSun" />
+  {/* море облаков вдали */}
+  {[[100, 1080, 380, 0], [480, 1050, 460, 1], [880, 1090, 400, 2], [300, 1140, 340, 3], [760, 1150, 360, 4]].map(([x, y, w, i]) => <Cloud key={i} x={x} y={y} w={w} t={t} i={i} />)}
+  {/* жемчужные врата и очередь душ вдали */}
+  <g transform="translate(540,1010)" opacity={.85}><path d="M-120,0 L-120,-200 Q0,-300 120,-200 L120,0" stroke="#fff6e0" strokeWidth={16} fill="none" /><path d="M-90,0 L-90,-180 M-50,0 L-50,-220 M-10,0 L-10,-232 M30,0 L30,-226 M70,0 L70,-200" stroke="#f0e0c0" strokeWidth={6} />
+    <Glow x={0} y={-150} r={180} c="#fff6d0" o={.7} id="hallGate" /></g>
+  {Array.from({ length: 12 }, (_, i) => <g key={i} transform={`translate(${300 + i * 40 + Math.sin(t + i) * 3},${1060 + Math.sin(t * 2 + i) * 4}) scale(${.4 + i * .03})`} opacity={.7}><path d="M-20,0 Q-22,-50 0,-56 Q22,-50 20,0 L12,-8 L4,0 L-4,-8 L-12,0 Z" fill="#ffffff" /><ellipse cx={0} cy={-66} rx={12} ry={4} fill="none" stroke="#ffd86a" strokeWidth={3} /></g>)}
+  {/* лучи */}
+  {[0, 1, 2, 3].map(i => <path key={i} d={`M${380 + i * 110},0 L${150 + i * 260 + Math.sin(t * .3 + i) * 30},1500 L${240 + i * 260 + Math.sin(t * .3 + i) * 30},1500 L${430 + i * 110},0 Z`} fill="url(#hallRay)" opacity={.5 + .15 * Math.sin(t * .5 + i)} />)}
+  {/* колоннада в перспективе: ближние большие, золотые капители */}
+  {[[-40, 150, 200, 1500], [1120, 150, 200, 1500], [190, 90, 330, 1260], [890, 90, 330, 1260], [320, 54, 420, 1140], [760, 54, 420, 1140]].map(([x, w, top, bot], i) => <g key={i}>
+    <rect x={x - w / 2} y={top} width={w} height={bot - top} fill="url(#hallCol)" />
+    {[.2, .45, .7].map(k => <rect key={k} x={x - w / 2 + w * k} y={top} width={w * .05} height={bot - top} fill="#b8a8c8" opacity={.35} />)}
+    <path d={`M${x - w * .75},${top} L${x + w * .75},${top} L${x + w * .55},${top + w * .3} L${x - w * .55},${top + w * .3} Z`} fill="#e8c060" stroke="#a87a20" strokeWidth={3} />
+    <path d={`M${x - w * .7},${top + w * .1} Q${x},${top - w * .1} ${x + w * .7},${top + w * .1}`} stroke="#fff4c0" strokeWidth={Math.max(2, w * .04)} fill="none" />
+    <rect x={x - w * .65} y={bot - w * .2} width={w * 1.3} height={w * .25} fill="#e8dcd0" stroke="#a898b8" strokeWidth={2} /></g>)}
+  {/* золочёная табличка */}
+  <g transform="translate(540,435)"><rect x={-370} y={-85} width={740} height={160} rx={24} fill="#1d2a5a" stroke="#e8c060" strokeWidth={8} /><rect x={-356} y={-71} width={712} height={132} rx={18} fill="none" stroke="#fff4c0" strokeWidth={2} opacity={.6} />
+    <text x={0} y={-8} fontSize={52} fontWeight={900} textAnchor="middle" fill="#ffe8a0" fontFamily="Mont">ОТДЕЛ ПЕРЕРОЖДЕНИЯ</text>
+    <text x={0} y={46} fontSize={34} fontWeight={700} textAnchor="middle" fill="#9fe3ff" fontFamily="Mont">ОЧЕРЕДЬ · ОКНА 1–999</text>
+    <Glow x={0} y={0} r={420} c="#ffd86a" o={.25} id="hallPl" /></g>
+  {/* облачный пол с отражением */}
+  <rect x={0} y={1400} width={1080} height={520} fill="url(#hallFloor)" />
+  {[0, 1, 2, 3, 4, 5].map(i => <path key={i} d={`M${540 + (i - 2.5) * 60},1400 L${540 + (i - 2.5) * 420},1920`} stroke="#c8b8d0" strokeWidth={3} opacity={.5} />)}
+  {Array.from({ length: 9 }, (_, i) => <Cloud key={'f' + i} x={i * 140 - 40} y={1440 + (i % 2) * 50} w={300} t={t} i={i + 7} top="#ffffff" mid="#f6eef4" bot="#d8c8e0" />)}
+  <Motes n={30} t={t} c="#fff2c0" seed={2} area={[0, 200, 1080, 1300]} vy={-20} size={8} />
 </g>);
 
-// ───── Окно 3: стойка ─────
+// ───── Окно 3 v2: мраморная стойка, золотая рама, стекло, вид на облака в арке ─────
 export const Counter: React.FC<{ t: number; flicker?: boolean }> = ({ t }) => (<g>
-  <defs><linearGradient id="ctrW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d7ecff" /><stop offset="1" stopColor="#f6fbff" /></linearGradient></defs>
+  <defs><linearGradient id="ctrW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e8dcf0" /><stop offset="1" stopColor="#fff4ec" /></linearGradient>
+    <linearGradient id="ctrSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6a8ad8" /><stop offset=".6" stopColor="#ffc8a8" /><stop offset="1" stopColor="#ffe8c8" /></linearGradient>
+    <linearGradient id="ctrGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" stopOpacity=".0" /><stop offset=".45" stopColor="#ffffff" stopOpacity=".0" /><stop offset=".5" stopColor="#ffffff" stopOpacity=".35" /><stop offset=".6" stopColor="#ffffff" stopOpacity=".0" /></linearGradient></defs>
   <rect width={1080} height={1920} fill="url(#ctrW)" />
-  <rect x={90} y={330} width={900} height={1000} rx={30} fill="#eaf4ff" stroke="#c7dcf0" strokeWidth={14} />
-  <rect x={360} y={360} width={360} height={90} rx={16} fill="#1d2a4a" /><text x={540} y={423} fontSize={58} fontWeight={900} textAnchor="middle" fill="#ffd23f" fontFamily="Mont">ОКНО 3</text>
-  <rect x={140} y={480} width={170} height={220} rx={10} fill="#ffffff" stroke="#d0dbe8" strokeWidth={4} />
-  <text x={225} y={530} fontSize={22} fontWeight={800} textAnchor="middle" fill="#3a4a6a" fontFamily="Mont">ГРАФИК</text>
-  <text x={225} y={570} fontSize={19} fontWeight={600} textAnchor="middle" fill="#5a6a8a" fontFamily="Mont">ПН–ВС</text><text x={225} y={600} fontSize={19} fontWeight={600} textAnchor="middle" fill="#5a6a8a" fontFamily="Mont">ВЕЧНОСТЬ</text>
-  <text x={225} y={640} fontSize={19} fontWeight={600} textAnchor="middle" fill="#e5383b" fontFamily="Mont">ОБЕД 13–14</text>
-  <Glow x={540} y={700} r={500} c="#fff6c8" o={.5} id="ctrg" />
+  {/* мраморная стена с прожилками */}
+  {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M${-50 + i * 180},${200 + (i % 3) * 300} q120,80 60,240 t90,260`} stroke="#d0c0d8" strokeWidth={3} fill="none" opacity={.6} />)}
+  {/* арка-окно с облаками за стойкой */}
+  <path d="M90,1330 L90,560 Q540,180 990,560 L990,1330 Z" fill="url(#ctrSky)" />
+  <Glow x={540} y={1000} r={480} c="#fff0c0" o={.6} id="ctrSun" />
+  {[[200, 1080, 360, 0], [640, 1040, 420, 1], [900, 1120, 300, 2], [420, 1160, 320, 3]].map(([x, y, w, i]) => <Cloud key={i} x={x} y={y} w={w} t={t} i={i} />)}
+  <rect x={90} y={560} width={900} height={770} fill="url(#ctrGlass)" />
+  <path d="M90,1330 L90,560 Q540,180 990,560 L990,1330" stroke="#e8c060" strokeWidth={22} fill="none" /><path d="M110,1330 L110,566 Q540,206 970,566 L970,1330" stroke="#fff4c0" strokeWidth={4} fill="none" opacity={.8} />
+  <path d="M540,330 L540,1330" stroke="#e8c060" strokeWidth={8} opacity={.6} />
+  {/* табло номера */}
+  <g transform="translate(540,410)"><rect x={-190} y={-52} width={380} height={104} rx={18} fill="#1d2a5a" stroke="#e8c060" strokeWidth={6} /><text x={0} y={22} fontSize={60} fontWeight={900} textAnchor="middle" fill="#ffd23f" fontFamily="Mont">ОКНО 3</text>
+    <Glow x={0} y={0} r={260} c="#ffd23f" o={.3 * (.8 + .2 * Math.sin(t * 3))} id="ctrNum" /></g>
+  {/* график на стене */}
+  <g transform="translate(225,640) rotate(-3)"><rect x={-85} y={-50} width={170} height={220} rx={8} fill="#fffaf2" stroke="#c8b8a8" strokeWidth={4} /><circle cx={0} cy={-40} r={8} fill="#e5383b" />
+    <text x={0} y={-2} fontSize={22} fontWeight={800} textAnchor="middle" fill="#3a4a6a" fontFamily="Mont">ГРАФИК</text>
+    <text x={0} y={38} fontSize={19} fontWeight={600} textAnchor="middle" fill="#5a6a8a" fontFamily="Mont">ПН–ВС</text><text x={0} y={68} fontSize={19} fontWeight={600} textAnchor="middle" fill="#5a6a8a" fontFamily="Mont">ВЕЧНОСТЬ</text>
+    <text x={0} y={108} fontSize={19} fontWeight={600} textAnchor="middle" fill="#e5383b" fontFamily="Mont">ОБЕД 13–14</text></g>
+  <Motes n={20} t={t} c="#fff2c0" seed={4} area={[90, 500, 900, 800]} vy={-14} size={7} />
 </g>);
-export const Desk: React.FC = () => (<g><rect x={0} y={1240} width={1080} height={680} fill="#c9d8ea" /><rect x={0} y={1230} width={1080} height={40} fill="#ffffff" />
-  <rect x={0} y={1270} width={1080} height={16} fill="#a9bcd4" />
-  <g transform="translate(820,1220)"><rect x={-40} y={-90} width={80} height={95} rx={12} fill="#ffffff" stroke="#d0d0d0" strokeWidth={4} /><path d="M40,-70 q30,0 30,25 q0,25 -30,25" stroke="#d0d0d0" strokeWidth={8} fill="none" />
+export const Desk: React.FC = () => (<g>
+  <defs><linearGradient id="deskTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fffaf2" /><stop offset="1" stopColor="#e0d0d8" /></linearGradient>
+    <linearGradient id="deskFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e8dcd8" /><stop offset="1" stopColor="#b8a0b8" /></linearGradient></defs>
+  <rect x={0} y={1240} width={1080} height={680} fill="url(#deskFront)" />
+  {Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${i * 260 - 60},1300 q120,140 40,320 t80,300`} stroke="#c8b0c8" strokeWidth={3} fill="none" opacity={.6} />)}
+  <rect x={0} y={1222} width={1080} height={46} fill="url(#deskTop)" /><rect x={0} y={1266} width={1080} height={10} fill="#e8c060" /><rect x={0} y={1276} width={1080} height={6} fill="#a87a20" />
+  <g transform="translate(820,1220)"><rect x={-40} y={-90} width={80} height={95} rx={12} fill="#ffffff" stroke="#c8b8c8" strokeWidth={4} /><path d="M40,-70 q30,0 30,25 q0,25 -30,25" stroke="#c8b8c8" strokeWidth={8} fill="none" />
+    <path d="M-20,-96 q6,-20 0,-36 M4,-96 q6,-20 0,-36" stroke="#ffffff" strokeWidth={5} fill="none" opacity={.6} strokeLinecap="round" />
     <text x={0} y={-40} fontSize={15} fontWeight={900} textAnchor="middle" fill="#ff5aa8" fontFamily="Mont">BEST</text><text x={0} y={-20} fontSize={15} fontWeight={900} textAnchor="middle" fill="#ff5aa8" fontFamily="Mont">GODDESS</text></g>
-  <g transform="translate(200,1225)"><rect x={-70} y={-20} width={140} height={22} fill="#ffffff" transform="rotate(-6)" /><rect x={-66} y={-36} width={140} height={22} fill="#f4f4f4" transform="rotate(4)" /></g></g>);
+  <g transform="translate(940,1222)"><path d="M-34,0 Q-34,-40 0,-44 Q34,-40 34,0 Z" fill="#e8c060" stroke="#a87a20" strokeWidth={3} /><circle cx={0} cy={-50} r={8} fill="#e8c060" /><rect x={-40} y={-4} width={80} height={8} rx={4} fill="#a87a20" /></g>
+  <g transform="translate(200,1225)"><rect x={-70} y={-20} width={140} height={22} fill="#ffffff" transform="rotate(-6)" /><rect x={-66} y={-36} width={140} height={22} fill="#fffaf2" transform="rotate(4)" /><path d="M-40,-30 L40,-28" stroke="#c8b8c8" strokeWidth={3} transform="rotate(4)" /></g></g>);
 
 // ───── Небо падения ─────
 export const SkyFall: React.FC<{ t: number; speed?: number }> = ({ t, speed = 900 }) => (<g>
@@ -229,47 +309,83 @@ export const Crossroads: React.FC<{ t: number }> = ({ t }) => (<g>
 </g>);
 
 // ───── Квартира Макса ночью: окно с городом, лампа, диван, свет экрана ─────
-export const Apartment: React.FC<{ t: number }> = ({ t }) => (<g>
-  <defs><linearGradient id="apW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a2a48" /><stop offset="1" stopColor="#3c3456" /></linearGradient></defs>
+export const Apartment: React.FC<{ t: number }> = ({ t }) => (<g>{/* v2 (2026-12-01): уютная аниме-комната ночью — лунный луч, боке города, тёплая лампа, бардак холостяка */}
+  <defs><linearGradient id="apW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1e1e3a" /><stop offset="1" stopColor="#34284a" /></linearGradient>
+    <linearGradient id="apWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0a1030" /><stop offset=".7" stopColor="#2a2a6a" /><stop offset="1" stopColor="#5a3a7a" /></linearGradient>
+    <linearGradient id="apBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b8d0ff" stopOpacity=".28" /><stop offset="1" stopColor="#b8d0ff" stopOpacity="0" /></linearGradient>
+    <linearGradient id="apFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a2034" /><stop offset="1" stopColor="#160f20" /></linearGradient></defs>
   <rect width={1080} height={1920} fill="url(#apW)" />
-  {/* окно с ночным городом */}
-  <rect x={120} y={300} width={560} height={640} rx={10} fill="#141a38" stroke="#4a4466" strokeWidth={20} />
-  {[[150, 620, 90], [250, 520, 110], [370, 660, 90], [470, 560, 120], [600, 640, 70]].map(([x, y, w], i) => <g key={i}><rect x={x} y={y} width={w} height={930 - y} fill="#1e2650" />
-    {Array.from({ length: 12 }, (_, j) => hash(i * 20 + j) > .5 ? <rect key={j} x={x + 10 + (j % 3) * (w - 20) / 3} y={y + 16 + Math.floor(j / 3) * 46} width={14} height={22} fill="#ffd27a" opacity={.7} /> : null)}</g>)}
-  <path d="M400,300 L400,940 M120,620 L680,620" stroke="#4a4466" strokeWidth={14} />
-  <circle cx={580} cy={390} r={34} fill="#fff6ee" opacity={.9} />
-  {/* настенные часы (три часа ночи) и полка с цветком */}
-  <g transform="translate(860,450)"><circle r={95} fill="#f4efe6" stroke="#4a4466" strokeWidth={14} />{Array.from({ length: 12 }, (_, i) => <rect key={i} x={-3} y={-82} width={6} height={16} fill="#4a4466" transform={`rotate(${i * 30})`} />)}
-    <path d="M0,0 L0,-55" stroke="#2a2a3a" strokeWidth={9} strokeLinecap="round" /><path d="M0,0 L44,0" stroke="#2a2a3a" strokeWidth={11} strokeLinecap="round" />
-    <path d="M0,0 L0,70" stroke="#e5383b" strokeWidth={4} transform={`rotate(${t * 36})`} /><circle r={8} fill="#2a2a3a" /></g>
-  <rect x={750} y={640} width={230} height={16} rx={6} fill="#4a3a5a" />
-  <g transform="translate(800,640)"><path d="M-26,0 L26,0 L20,-50 L-20,-50 Z" fill="#c26a4a" /><path d="M0,-50 Q-30,-110 -10,-140 M0,-50 Q30,-100 20,-130 M0,-50 Q0,-120 4,-150" stroke="#4f9e64" strokeWidth={10} fill="none" strokeLinecap="round" /></g>
-  <g transform="translate(920,640)"><rect x={-40} y={-70} width={22} height={70} fill="#5a8ad8" /><rect x={-16} y={-62} width={20} height={62} fill="#ffd23f" /><rect x={6} y={-74} width={24} height={74} fill="#e5383b" /></g>
-  {/* лампа */}
-  <rect x={900} y={820} width={14} height={480} fill="#1a1a2a" /><path d="M850,820 L964,820 L930,740 L884,740 Z" fill="#ffd27a" />
-  <Glow x={907} y={860} r={420} c="#ffc070" o={.55} id="apL" />
-  {/* пол и диван */}
-  <rect x={0} y={1280} width={1080} height={640} fill="#2a2236" />
-  <path d="M60,1560 L60,1280 Q60,1210 140,1210 L940,1210 Q1020,1210 1020,1280 L1020,1560 Z" fill="#5a4a7a" />
-  <rect x={40} y={1360} width={1000} height={240} rx={40} fill="#6e5a92" /><rect x={40} y={1360} width={1000} height={40} rx={20} fill="#7e6aa2" />
-  <rect x={0} y={1600} width={1080} height={320} fill="#221c2e" />
+  {Array.from({ length: 14 }, (_, i) => <rect key={i} x={i * 80} y={0} width={40} height={1280} fill="#ffffff" opacity={.025} />)}
+  {/* окно: город боке, луна, рама, шторы */}
+  <rect x={120} y={300} width={560} height={640} fill="url(#apWin)" />
+  <Glow x={560} y={400} r={200} c="#d8e8ff" o={.5} id="apMoonG" /><circle cx={560} cy={400} r={40} fill="#fff6ee" />
+  {[[150, 640, 90], [250, 540, 110], [370, 690, 90], [470, 580, 120], [600, 660, 70]].map(([x, y, w], i) => <g key={i}><rect x={x} y={y} width={w} height={940 - y} fill="#141a40" />
+    {Array.from({ length: 12 }, (_, j) => hash(i * 20 + j) > .5 ? <rect key={j} x={x + 10 + (j % 3) * (w - 20) / 3} y={y + 16 + Math.floor(j / 3) * 46} width={14} height={22} fill={hash(j + i) > .7 ? '#8fd0ff' : '#ffd27a'} opacity={.75} /> : null)}</g>)}
+  {Array.from({ length: 14 }, (_, i) => <circle key={'b' + i} cx={140 + hash(i * 3) * 520} cy={760 + hash(i * 5) * 170} r={10 + hash(i) * 16} fill={i % 3 ? '#ffb86a' : '#ff6ad9'} opacity={.35 + .2 * Math.sin(t * 2 + i)} />)}
+  <path d="M400,300 L400,940 M120,620 L680,620" stroke="#2a2440" strokeWidth={16} /><rect x={110} y={290} width={580} height={660} fill="none" stroke="#3a3256" strokeWidth={22} />
+  <rect x={96} y={936} width={608} height={26} rx={6} fill="#4a3e66" />
+  {[-1, 1].map(sd => <path key={sd} d={sd < 0 ? `M60,260 L180,260 Q${150 + Math.sin(t * .8) * 8},600 ${170 + Math.sin(t * .8) * 10},980 L50,980 Z` : `M620,260 L740,260 L750,980 L${630 + Math.sin(t * .8 + 1) * 10},980 Q${650 + Math.sin(t * .8) * 8},600 620,260 Z`} fill="#5a3a6a" />)}
+  <rect x={40} y={244} width={730} height={20} rx={10} fill="#2a2036" />
+  {/* лунный луч на пол */}
+  <path d="M130,940 L670,940 L840,1920 L-60,1920 Z" fill="url(#apBeam)" />
+  {/* плакаты */}
+  <g transform="translate(780,330) rotate(4)"><rect x={0} y={0} width={150} height={210} fill="#ff5a8a" /><circle cx={75} cy={80} r={40} fill="#ffd23f" /><rect x={20} y={150} width={110} height={16} fill="#1a1030" /><rect x={20} y={176} width={70} height={10} fill="#1a1030" /></g>
+  {/* настенные часы (три часа ночи) и полка */}
+  <g transform="translate(900,640)"><circle r={74} fill="#f4efe6" stroke="#2a2440" strokeWidth={12} />{Array.from({ length: 12 }, (_, i) => <rect key={i} x={-3} y={-64} width={6} height={12} fill="#2a2440" transform={`rotate(${i * 30})`} />)}
+    <path d="M0,0 L0,-42" stroke="#2a2a3a" strokeWidth={8} strokeLinecap="round" /><path d="M0,0 L34,0" stroke="#2a2a3a" strokeWidth={9} strokeLinecap="round" />
+    <path d="M0,0 L0,54" stroke="#e5383b" strokeWidth={4} transform={`rotate(${t * 36})`} /><circle r={7} fill="#2a2a3a" /></g>
+  <rect x={740} y={800} width={290} height={16} rx={6} fill="#4a3a5a" />
+  <g transform="translate(790,800)"><path d="M-26,0 L26,0 L20,-50 L-20,-50 Z" fill="#c26a4a" /><path d="M0,-50 Q-30,-110 -10,-140 M0,-50 Q30,-100 20,-130 M0,-50 Q0,-120 4,-150" stroke="#4f9e64" strokeWidth={10} fill="none" strokeLinecap="round" /></g>
+  <g transform="translate(930,800)"><rect x={-50} y={-70} width={22} height={70} fill="#5a8ad8" /><rect x={-26} y={-62} width={20} height={62} fill="#ffd23f" /><rect x={-4} y={-74} width={24} height={74} fill="#e5383b" /><rect x={22} y={-56} width={18} height={56} fill="#7dffb0" transform="rotate(12 22 0)" /></g>
+  {/* лампа: тёплый круг */}
+  <rect x={980} y={900} width={14} height={400} fill="#1a1a2a" /><path d="M930,900 L1044,900 L1010,820 L964,820 Z" fill="#ffd27a" />
+  <Glow x={987} y={940} r={520} c="#ffb060" o={.6} id="apL" />
+  {/* пол, ковёр, диван */}
+  <rect x={0} y={1280} width={1080} height={640} fill="url(#apFloor)" />
+  {Array.from({ length: 8 }, (_, i) => <path key={i} d={`M0,${1300 + i * 80} L1080,${1300 + i * 80}`} stroke="#120c18" strokeWidth={3} opacity={.6} />)}
+  <ellipse cx={540} cy={1760} rx={520} ry={120} fill="#5a2a4a" /><ellipse cx={540} cy={1760} rx={470} ry={96} fill="none" stroke="#8a4a6a" strokeWidth={8} />
+  <path d="M60,1560 L60,1280 Q60,1200 150,1200 L930,1200 Q1020,1200 1020,1280 L1020,1560 Z" fill="#4a3a6e" />
+  <path d="M80,1280 Q80,1222 150,1222 L930,1222 Q1000,1222 1000,1280" stroke="#6a5a92" strokeWidth={10} fill="none" />
+  <rect x={40} y={1360} width={1000} height={240} rx={40} fill="#5e4a86" /><rect x={40} y={1360} width={1000} height={40} rx={20} fill="#7a68a6" />
+  <path d="M540,1370 L540,1590" stroke="#4a3a6e" strokeWidth={6} />
+  <rect x={120} y={1300} width={160} height={110} rx={30} fill="#ff8aa6" transform="rotate(-10 200 1355)" />
+  {/* бардак: коробка пиццы, банки */}
+  <g transform="translate(820,1720) rotate(-8)"><rect x={-110} y={-24} width={220} height={40} fill="#d8b07a" stroke="#8a6a3a" strokeWidth={4} /><circle cx={0} cy={-4} r={12} fill="#e5383b" /></g>
+  {[[300, 1700, 20], [360, 1730, -70]].map(([x, y, r], i) => <g key={i} transform={`translate(${x},${y}) rotate(${r})`}><rect x={-18} y={-50} width={36} height={60} rx={8} fill={i ? '#7dffb0' : '#4ac0ff'} /><rect x={-18} y={-30} width={36} height={14} fill="#14121c" /></g>)}
 </g>);
 
 // ───── Кухня, открытый холодильник ─────
-export const Fridge: React.FC<{ t: number; open: number }> = ({ t, open }) => (<g>
-  <rect width={1080} height={1920} fill="#1c1a2c" />
-  <rect x={0} y={1500} width={1080} height={420} fill="#2a2638" />
-  <rect x={170} y={260} width={560} height={1300} rx={30} fill="#d8dce8" />
-  <rect x={190} y={290} width={520} height={1240} rx={20} fill={open > 0 ? '#f6fbff' : '#c8ccd8'} />
+export const Fridge: React.FC<{ t: number; open: number }> = ({ t, open }) => (<g>{/* v2 (2026-12-01): ночная кухня, плитка, посуда; свет холодильника конусом, иней, магниты */}
+  <defs><linearGradient id="frWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#14142a" /><stop offset="1" stopColor="#262238" /></linearGradient>
+    <linearGradient id="frBody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#a8b0c4" /><stop offset=".3" stopColor="#e8ecf4" /><stop offset="1" stopColor="#b8c0d0" /></linearGradient>
+    <linearGradient id="frIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#d8e8f8" /></linearGradient>
+    <linearGradient id="frCone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#d8ecff" stopOpacity=".45" /><stop offset="1" stopColor="#d8ecff" stopOpacity="0" /></linearGradient></defs>
+  <rect width={1080} height={1920} fill="url(#frWall)" />
+  {/* плитка */}
+  {Array.from({ length: 12 }, (_, r) => Array.from({ length: 10 }, (_, c) => <rect key={`${r}${c}`} x={720 + c * 70 - (r % 2) * 35} y={700 + r * 70} width={66} height={66} fill="#2a2a44" opacity={.6} />))}
+  {/* столешница, раковина, посуда, кран */}
+  <rect x={730} y={1330} width={400} height={40} fill="#3a3650" /><rect x={730} y={1370} width={400} height={560} fill="#221e32" />
+  {[0, 1].map(i => <rect key={i} x={760 + i * 170} y={1420} width={140} height={200} rx={10} fill="none" stroke="#3a3650" strokeWidth={6} />)}
+  <g transform="translate(900,1330)">{[0, 1, 2, 3].map(i => <ellipse key={i} cx={(i % 2) * 20} cy={-10 - i * 14} rx={70} ry={14} fill={i % 2 ? '#e8e0d8' : '#d8d0c8'} stroke="#8a8078" strokeWidth={3} />)}<path d="M60,-70 L110,-120" stroke="#c8c8d0" strokeWidth={8} /></g>
+  <g transform="translate(1040,1330)"><path d="M0,0 L0,-140 Q0,-180 -40,-180 L-60,-180" stroke="#8a90a8" strokeWidth={14} fill="none" /></g>
+  <rect x={0} y={1500} width={1080} height={420} fill="#1a1626" />
+  {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${i * 220 - 100},1500 L${i * 260 - 300},1920`} stroke="#120e1c" strokeWidth={4} />)}
+  {/* холодильник */}
+  <rect x={170} y={260} width={560} height={1300} rx={30} fill="url(#frBody)" stroke="#5a6070" strokeWidth={6} />
+  <rect x={190} y={290} width={520} height={1240} rx={20} fill={open > 0 ? 'url(#frIn)' : '#c8ccd8'} />
   {open > 0 && <g opacity={open}>
+    <path d="M700,300 L1080,120 L1080,1920 L700,1530 Z" fill="url(#frCone)" />
+    <path d="M190,1530 L710,1530 L900,1920 L0,1920 Z" fill="#d8ecff" opacity={.12} />
     <Glow x={450} y={800} r={900} c="#e6f4ff" o={.75} id="frG" />
-    {[560, 860, 1160].map(y => <rect key={y} x={200} y={y} width={500} height={12} fill="#b8c8d8" />)}
-    <g transform="translate(330,830)"><ellipse cx={0} cy={0} rx={40} ry={30} fill="#f2e04a" /><ellipse cx={-10} cy={-8} rx={12} ry={6} fill="#fff" opacity={.5} /></g>
-    <g transform="translate(560,1130)"><rect x={-22} y={-90} width={44} height={90} rx={10} fill="#e5383b" /><rect x={-10} y={-110} width={20} height={22} fill="#ffd23f" /></g>
+    {[560, 860, 1160].map(y => <g key={y}><rect x={200} y={y} width={500} height={12} fill="#b8c8d8" /><rect x={200} y={y + 12} width={500} height={6} fill="#ffffff" opacity={.7} /></g>)}
+    {Array.from({ length: 10 }, (_, i) => <path key={'fr' + i} d={`M${200 + i * 52},300 l10,24 l12,-18`} stroke="#ffffff" strokeWidth={4} fill="none" opacity={.6} />)}
+    <g transform="translate(330,830)"><ellipse cx={0} cy={0} rx={40} ry={30} fill="#f2e04a" stroke="#b8a020" strokeWidth={3} /><ellipse cx={-10} cy={-8} rx={12} ry={6} fill="#fff" opacity={.5} /><path d="M38,-6 l14,-6" stroke="#6a9a3a" strokeWidth={5} /></g>
+    <g transform="translate(560,1130)"><rect x={-22} y={-90} width={44} height={90} rx={10} fill="#e5383b" /><rect x={-10} y={-110} width={20} height={22} fill="#ffd23f" /><rect x={-22} y={-60} width={44} height={20} fill="#fff" opacity={.8} /></g>
     <text x={450} y={1300} fontSize={30} fontWeight={800} textAnchor="middle" fill="#9aa8b8" fontFamily="Mont">…и всё</text>
   </g>}
-  {/* дверца */}
-  <g transform={`translate(730,290) scale(${1 - open * .82},1)`}><rect x={-540} y={0} width={540} height={1240} rx={20} fill="#c8ccd8" /><rect x={-60} y={300} width={22} height={300} rx={11} fill="#8a90a0" /></g>
+  {/* дверца с магнитами */}
+  <g transform={`translate(730,290) scale(${1 - open * .82},1)`}><rect x={-540} y={0} width={540} height={1240} rx={20} fill="url(#frBody)" stroke="#5a6070" strokeWidth={5} /><rect x={-60} y={300} width={22} height={300} rx={11} fill="#8a90a0" />
+    {[[-440, 120, '#ff5a8a'], [-360, 180, '#ffd23f'], [-460, 260, '#4ac0ff']].map(([x, y, c], i) => <g key={i}><rect x={x as number} y={y as number} width={60} height={46} rx={8} fill={c as string} /><rect x={(x as number) - 40} y={(y as number) + 50} width={120} height={90} fill="#fffaf0" transform={`rotate(${(i - 1) * 4} ${x} ${y})`} /></g>)}</g>
 </g>);
 
 // ───── Земли демонов: багровое небо, чёрные пики, реки лавы, замок с черепом быка ─────

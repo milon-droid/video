@@ -19,7 +19,7 @@ export const Lumina: React.FC<{ x: number; y: number; s?: number; t: number; mou
       <path d={`M${cx + side * 26},${cy - 6} l${side * 12},-10 M${cx + side * 18},${cy - 12} l${side * 8},-12`} stroke="#3a2040" strokeWidth={4} strokeLinecap="round" />
       <path d={`M${cx - 26},${cy - 44 + (expr === 'smirk' && side > 0 ? -8 : 0)} Q${cx},${cy - 54} ${cx + 26},${cy - 44 + (expr === 'deadpan' ? 4 : 0)}`} stroke="#c9b6e8" strokeWidth={6} fill="none" strokeLinecap="round" /></g>); };
   const sw = Math.sin(swipe * Math.PI);
-  return (<g transform={`translate(${x},${y}) scale(${s})`}>
+  return (<g filter="url(#charLit)" transform={`translate(${x},${y}) scale(${s})`}>
     {/* нимб-кольцевая лампа */}
     <circle cx={0} cy={hy - 40} r={190} fill="url(#halo)" opacity={.9} />
     <circle cx={0} cy={hy - 40} r={150} fill="none" stroke="#fff6cf" strokeWidth={22} opacity={.95 + .05 * Math.sin(t * 20)} />
@@ -93,7 +93,7 @@ export const King: React.FC<{ x: number; y: number; s?: number; t: number; mouth
 // ───── Суккуба Лилиана: крупный поясной план ─────
 export const Succubus: React.FC<{ x: number; y: number; s?: number; t: number; mouth?: number }> = ({ x, y, s = 1, t, mouth = 0 }) => {
   const b = blink(t, 9), lid = clamp(Math.max(.42, 1 - b)), hy = -330 + Math.sin(t * 1.6) * 4;
-  return (<g transform={`translate(${x},${y}) scale(${s})`}>
+  return (<g filter="url(#charLit)" transform={`translate(${x},${y}) scale(${s})`}>
     {[-1, 1].map(sd => <path key={sd} transform={`translate(${sd * 90},-200) scale(${sd},1) rotate(${-10 + Math.sin(t * 2) * 4})`} d="M0,0 L260,-220 L230,-120 L300,-110 L220,-30 L270,10 L150,30 Z" fill="#3a1440" stroke="#8a2a8a" strokeWidth={5} />)}
     <path d={`M-140,${hy - 30} C-200,${hy + 200} -170,-80 -200,0 L200,0 C170,-80 200,${hy + 200} 140,${hy - 30} Z`} fill="#2a0f3a" />
     <path d="M-140,0 L-120,-190 Q0,-230 120,-190 L140,0 Z" fill="#1c0c24" /><path d="M-60,-200 Q0,-150 60,-200 L40,-120 Q0,-100 -40,-120 Z" fill="#f0c2b0" />
@@ -114,17 +114,21 @@ export const Goose: React.FC<{ x: number; y: number; s?: number; t: number; stat
   const ko = state === 'ko', b = blink(t, 3), wing = state === 'fly' ? Math.sin(t * 18) * .8 : flap;
   const nx = 60 + neck * 70, ny = -330 + neck * 90, smoke = (t * 2) % 1;
   return (<g transform={`translate(${x},${y}) rotate(${rot}) scale(${(flip ? -1 : 1) * s},${s})`}>
-    <ellipse cx={0} cy={6} rx={170} ry={22} fill="#000" opacity={.2} />
+    <ellipse cx={0} cy={6} rx={170} ry={22} fill="#000" opacity={.2} /><g filter="url(#charLit)">
+    <defs><linearGradient id="gsBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".6" stopColor="#eef0f6" /><stop offset="1" stopColor="#b8c0d4" /></linearGradient>
+      <linearGradient id="gsWing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f4f6fa" /><stop offset="1" stopColor="#a8b0c8" /></linearGradient></defs>
     {!ko && [-1, 1].map(sd => <g key={sd}><path d={`M${sd * 30},-90 L${sd * 34},-6`} stroke="#ff8a1f" strokeWidth={16} strokeLinecap="round" /><path d={`M${sd * 34 - 30},0 L${sd * 34 + 34},0 L${sd * 34},-14 Z`} fill="#ff8a1f" /></g>)}
     {/* тело */}
-    <path d="M-170,-150 C-190,-260 -40,-280 60,-240 C150,-200 150,-90 90,-70 C20,-50 -110,-50 -150,-90 Q-200,-110 -170,-150 Z" fill="#fbfbfb" />
+    <path d="M-170,-150 C-190,-260 -40,-280 60,-240 C150,-200 150,-90 90,-70 C20,-50 -110,-50 -150,-90 Q-200,-110 -170,-150 Z" fill="url(#gsBody)" />
+    {/* перья чешуйками (v2, 2026-12-01) */}
+    {Array.from({ length: 14 }, (_, i) => { const fx = -150 + (i % 7) * 34, fy = -200 + Math.floor(i / 7) * 50 + (i % 2) * 12; return <path key={i} d={`M${fx - 16},${fy} Q${fx},${fy + 18} ${fx + 16},${fy}`} stroke="#c8cede" strokeWidth={4} fill="none" opacity={.8} />; })}
     <path d="M-150,-90 C-110,-50 20,-50 90,-70 C110,-76 126,-90 134,-110 C100,-80 -20,-70 -150,-100 Z" fill="#d9dde6" />
     {/* крыло */}
-    <g transform={`translate(-20,-190) rotate(${-wing * 50})`}><path d="M0,0 C-90,-30 -170,10 -190,60 C-140,40 -110,60 -60,50 C-20,44 10,30 0,0 Z" fill="#e8ebf2" /><path d="M-60,20 L-150,50 M-40,32 L-110,56" stroke="#c7ccd8" strokeWidth={5} /></g>
+    <g transform={`translate(-20,-190) rotate(${-wing * 50})`}><path d="M0,0 C-90,-30 -170,10 -190,60 C-140,40 -110,60 -60,50 C-20,44 10,30 0,0 Z" fill="url(#gsWing)" />{[0, 1, 2, 3].map(k => <path key={k} d={`M${-70 - k * 30},${40 + k * 4} q-40,10 -60,34 q30,-6 70,-20 Z`} fill={k % 2 ? "#c8d0e0" : "#dfe4ee"} stroke="#9aa2b8" strokeWidth={2} />)}<path d="M-60,20 L-150,50 M-40,32 L-110,56" stroke="#a8b0c4" strokeWidth={5} /></g>
     {/* шея и голова */}
-    <path d={`M40,-220 C70,-270 ${nx - 30},${ny + 60} ${nx},${ny + 20}`} stroke="#fbfbfb" strokeWidth={70} fill="none" strokeLinecap="round" />
+    <path d={`M40,-220 C70,-270 ${nx - 30},${ny + 60} ${nx},${ny + 20}`} stroke="#f4f6fa" strokeWidth={70} fill="none" strokeLinecap="round" />
     <g transform={`translate(${nx},${ny})`}>
-      <ellipse cx={0} cy={0} rx={62} ry={56} fill="#fbfbfb" />
+      <ellipse cx={0} cy={0} rx={62} ry={56} fill="#ffffff" /><ellipse cx={-10} cy={20} rx={46} ry={30} fill="#dfe4ee" opacity={.7} />
       {evil > 0 && <g transform={`translate(0,-44) scale(${evil}) translate(0,44)`}>{[-1, 1].map(sd => <path key={sd} d={`M${sd * 20},-44 Q${sd * 34},-90 ${sd * 10 + 30},-96 Q${sd * 22},-70 ${sd * 6 + 10},-48 Z`} fill="#c21d2a" />)}</g>}
       {/* клюв */}
       <path d={`M40,-10 L${120 + honk * 10},${-4 - honk * 18} L44,${12} Z`} fill="#ff8a1f" /><path d={`M42,12 L${116},${14 + honk * 34} L40,24 Z`} fill="#e66a10" />
@@ -139,12 +143,13 @@ export const Goose: React.FC<{ x: number; y: number; s?: number; t: number; stat
     </g>
     {/* ошейник-шип */}
     <path d={`M${nx - 70},${ny + 74} Q${nx - 30},${ny + 96} ${nx + 6},${ny + 70}`} stroke="#2a1a22" strokeWidth={16} fill="none" />
+    </g>
   </g>); };
 
 // ───── Слайм Желе ─────
 export const Slime: React.FC<{ x: number; y: number; s?: number; t: number; mouth?: number; squish?: number; look?: [number, number] }> = ({ x, y, s = 1, t, mouth = 0, squish = 0, look }) => {
   const wob = Math.sin(t * 5) * .04 + squish * .25, b = blink(t, 11), lk = look ?? [noise('sl', t, .5) * .4, .1];
-  return (<g transform={`translate(${x},${y}) scale(${s * (1 + wob)},${s * (1 - wob)})`}>
+  return (<g filter="url(#charLit)" transform={`translate(${x},${y}) scale(${s * (1 + wob)},${s * (1 - wob)})`}>
     <defs><radialGradient id="slg" cx=".4" cy=".35"><stop offset="0" stopColor="#b8ffe0" /><stop offset=".6" stopColor="#42d6a4" /><stop offset="1" stopColor="#1f9e7a" /></radialGradient></defs>
     <path d="M-80,0 C-90,-50 -60,-110 0,-112 C60,-110 90,-50 80,0 Q0,12 -80,0 Z" fill="url(#slg)" opacity={.95} />
     <ellipse cx={-30} cy={-80} rx={22} ry={12} fill="#fff" opacity={.6} transform="rotate(-25 -30 -80)" />
@@ -208,7 +213,7 @@ const KingBullV1: React.FC<{ x: number; y: number; s?: number; t: number; mouth?
 // ───── Чиби-Желе: огромные глаза с бликами, румянец, ручки-отростки (финальный вопрос зрителям) ─────
 export const ChibiSlime: React.FC<{ x: number; y: number; s?: number; t: number; mouth?: number; point?: number; look?: number }> = ({ x, y, s = 1, t, mouth = 0, point = 0, look = 0 }) => {
   const hop = Math.abs(Math.sin(t * 3.2)), sq = 1 - hop, b = blink(t, 17);
-  return (<g transform={`translate(${x},${y - hop * 60}) scale(${s * (1 + sq * .08)},${s * (1 - sq * .08)})`}>
+  return (<g filter="url(#charLit)" transform={`translate(${x},${y - hop * 60}) scale(${s * (1 + sq * .08)},${s * (1 - sq * .08)})`}>
     <defs><radialGradient id="cslg" cx=".4" cy=".3"><stop offset="0" stopColor="#d8fff0" /><stop offset=".55" stopColor="#52e0b0" /><stop offset="1" stopColor="#1f9e7a" /></radialGradient></defs>
     <ellipse cx={0} cy={hop * 60 + 4} rx={150 * (1 - hop * .3)} ry={22} fill="#000" opacity={.2} />
     {/* ручки */}
@@ -232,7 +237,7 @@ export const Elf: React.FC<{ x: number; y: number; s?: number; t: number }> = ({
       <rect x={cx - 30} y={-30} width={60} height={56 * lid} fill="#f6d8c2" /></g>
     <path d={`M${cx - 32},2 Q${cx},${-30 + lid * 28} ${cx + 32},-2 l${sd * 10},-8`} stroke="#3a2a10" strokeWidth={6} fill="none" strokeLinecap="round" />
     <path d={`M${cx - 24},-44 Q${cx},-52 ${cx + 24},-46`} stroke="#c9a040" strokeWidth={6} fill="none" strokeLinecap="round" /></g>); };
-  return (<g transform={`translate(${x},${y}) scale(${s})`}>
+  return (<g filter="url(#charLit)" transform={`translate(${x},${y}) scale(${s})`}>
     {/* волосы сзади и коса */}
     <path d={`M-120,${hy - 10} C-170,${hy + 160} -150,-140 -${130 + wind},-20 L${130 - wind},-20 C150,-140 170,${hy + 160} 120,${hy - 10} Z`} fill="#f2d27a" />
     {/* лук за спиной */}
