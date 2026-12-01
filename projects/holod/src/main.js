@@ -48,7 +48,7 @@ const SHOTS = [
   { id: 'N', lines: ['l15'], lead: 1.1, tail: .7, min: 3.6 },
   { id: 'O', lines: ['l16'], lead: .55, tail: .5, min: 3.6 },
   { id: 'P', lines: ['l17'], lead: 1.4, tail: .5, min: 3.8 },
-  { id: 'Q', lines: [], min: 3.45 },
+  { id: 'Q', lines: [], min: 3.55 },
 ];
 let T0 = 0; const VO = [];
 for (const s of SHOTS) {
@@ -60,7 +60,7 @@ export const TOTAL = T0;
 window.VO_TIMELINE = VO; window.SHOTS = SHOTS.map(s => ({ id: s.id, t0: s.t0, d: s.d }));
 const SH = Object.fromEntries(SHOTS.map(s => [s.id, s]));
 // NUC: камера калибруется — кадр замирает, щелчок, серое поле
-const QS = 2.7; // финал: ложный конец «03:14», затем внезапный скример
+const QS = 2.7, SL = .85; // финал: ложный конец «03:14», затем внезапный скример длиной SL — им ролик и кончается (петля)
 // подсознательные вспышки силуэта (план, локальное время; отрицательное — от конца плана) и короткие сбои картинки
 const MICRO = [8.9, 17.3, 23.6, 29.0, 35.8, 41.2, 50.0, 62.3]; // короткие сбои картинки (с)
 const GFL = [['C', .95], ['E', -.65], ['F', .9], ['G', 2.2]];
@@ -84,19 +84,26 @@ function syncMe(t, ph = 0, walkAmp = 0, armL = null, o = {}) {
   me.dev.visible = false; me.lens.visible = false;
   poseHuman(me, { pos, yaw, headPitch: o.pitch || 0, headRoll: o.roll || 0, walk: ph, walkAmp, t: 0, armR: null, armL: armL || null });
 }
-// СКРИМЕР: дёргающееся лицо в упор, рот вывихнут, руки тянутся к объективу, палитра мигает (w — время от начала удара)
-function screamer(w, p, u, len = .55) {
+// СКРИМЕР: удар-вспышка → лицо рывком в упор, голова ломается вбок, рот рвётся шире, руки закрывают объектив.
+// Видео зациклено: конец ролика = w 0…SL, начало ролика = продолжение w SL…SL+.38 (тот же кадр, без шва)
+function screamer(w, p, u, len = SL + .38) {
   hideAll(); me.g.visible = false; dog.g.visible = false; jb.visible = false; jess.g.visible = false; ghost.g.visible = true;
-  cam(p, p.clone().add(V3(0, .12, -2)), u, { fov: 50, shake: 6 });
+  const hit = (a) => Math.max(0, 1 - Math.abs(w - a) / .05); // короткие толчки камеры
+  shakeK = 1 + hit(.0) * 3 + hit(.38) * 4 + hit(.62) * 2;
+  cam(p, p.clone().add(V3(0, .12, -2)), 100 + w, { fov: 50, shake: 6, roll: w > .38 ? .1 : 0 }); shakeK = 1;
   const jt = (a, f) => noise(a, w * f + p.z * 3);
-  const gz = lerp(-8.25, -7.95, clamp(w / .12)) + (p.z + 7.32);
-  const pr = poseHuman(ghost, { pos: V3(p.x + jt(1, 30) * .03, 0, gz), yaw: jt(2, 26) * .25, t: 0, headRoll: .3 + jt(3, 34) * .28, headPitch: -.25 + jt(4, 29) * .25, lean: 0,
-    armL: V3(p.x - .3 + jt(5, 20) * .05, 1.6, p.z - .28), armR: V3(p.x + .3 + jt(6, 22) * .05, 1.52, p.z - .28) });
-  ghost.balls.head.scale.set(.86, 1.55, 1.0); ghost.balls.hairCap.visible = false;
-  holes[0].position.copy(pr.hp2(-.034, .05, .085)); holes[1].position.copy(pr.hp2(.034, .044, .085)); holes[2].position.copy(pr.hp2(0, -.12, .07));
-  holes[0].scale.set(.9, 1.5, .9); holes[1].scale.set(.8, 1.3, .9); holes[2].scale.set(1.0, 3.6 + jt(7, 40) * .6, .8);
-  const on = w < len;
-  return { lo: 3, hi: 28, iso: 9, isoK: 1, pal: Math.floor(w * 18) % 3 === 1 ? 1 : 0, zoom: 1.0 + w * .5 + (Math.floor(w * 24) % 2) * .06, glitch: .55 + (Math.floor(w * 20) % 2) * .4, fade: on ? 1 : 0, hudA: on ? 1 : 0, scream: 1 };
+  const gz = lerp(-9.1, -8.02, outE(clamp(w / .1))) + (p.z + 7.32);
+  const snap = w > .38 ? .5 : 0, gr = clamp((w - .1) / 1.0); // слом шеи на .38; рот и глаза растут
+  const reach = clamp((w - .45) / .75), hz = lerp(p.z - .3, p.z - .2, reach), sp = lerp(.3, .2, reach);
+  const pr = poseHuman(ghost, { pos: V3(p.x + jt(1, 30) * .03, 0, gz), yaw: jt(2, 26) * .25, t: 0, headRoll: .3 + snap + jt(3, 34) * .28, headPitch: -.25 + jt(4, 29) * .2, lean: 0,
+    armL: V3(p.x - sp + jt(5, 20) * .05, 1.6 - reach * .02, hz), armR: V3(p.x + sp + jt(6, 22) * .05, 1.54 + reach * .04, hz) });
+  ghost.balls.head.scale.set(.86, 1.55 + gr * .08, 1.0); ghost.balls.hairCap.visible = false;
+  holes[0].position.copy(pr.hp2(-.034, .05, .085)); holes[1].position.copy(pr.hp2(.034, .044, .085)); holes[2].position.copy(pr.hp2(0, -.12 - gr * .03, .07));
+  holes[0].scale.set(.9 + gr * .3, 1.5 + gr * .5, .9); holes[1].scale.set(.8 + gr * .3, 1.3 + gr * .6, .9); holes[2].scale.set(1.0 + gr * .4, 3.6 + gr * 2.2 + jt(7, 40) * .7, .8);
+  const on = w < len, flash = w < .07 || (w > .38 && w < .42);
+  const zp = (Math.floor(w * 24) % 2) * .06 + hit(.38) * .25 + hit(.62) * .12;
+  return { lo: 3, hi: flash ? 9 : 28, iso: 9, isoK: 1, pal: Math.floor(w * (w > .38 ? 26 : 18)) % 3 === 1 ? 1 : 0, zoom: 1.0 + Math.min(w, .5) * .4 + zp,
+    glitch: flash ? 1 : .55 + (Math.floor(w * 20) % 2) * .4, fade: on ? 1 : 0, hudA: on ? 1 : 0, scream: 1 };
 }
 function ghostFlash(id, u, s, pos, yaw, roll = .5) {
   for (const [sid, tt] of GFL) if (sid === id) { const a = tt < 0 ? s.d + tt : tt; if (u >= a && u < a + .1) { ghost.g.visible = true; poseHuman(ghost, { pos, yaw, t: 0, headRoll: roll }); holes.forEach(m => m.scale.setScalar(.01)); return true; } }
@@ -125,7 +132,7 @@ function poseHand(k, t) {
 // ===== ПЛАНЫ =====
 const SHOT = {
   H(u, s) { // хук: короткий скример (0,38 с) → собака в упор смотрит в объектив; в зеркале — холодная фигура, которая вдруг склоняет голову
-    if (u < .38) { const o = screamer(u, V3(2.0, 1.6, -7.32), u, .38); o.hook = 0; return o; }
+    if (u < .38) { const o = screamer(SL + u, V3(2.0, 1.6, -7.32), u); o.hook = 0; return o; } // продолжение финального скримера (петля)
     hideAll(); jb.visible = false;
     const p = V3(1.86, .82, -6.75 + u * .04); cam(p, V3(1.97, 1.12, -8.97), u, { fov: 54, shake: 1 + (u > 2.76 && u < 2.98 ? 3 : 0) });
     const jerk = u > 2.78 ? .55 + noise(9, u * 3) * .05 : 0;
@@ -306,7 +313,7 @@ function hud(t, st, tc) {
   // REC + время
   const rec = Math.floor(t * 1.6) % 2 === 0;
   if (rec) { ctx.fillStyle = '#ff2a2a'; ctx.beginPath(); ctx.arc(k2(92), k2(222), k2(11), 0, 7); ctx.fill(); }
-  txt('REC', 112, 233, 30); const ss = Math.floor(t + 7); txt(`03:14:${String(ss % 60).padStart(2, '0')}`, 1000, 233, 30, { align: 'right' });
+  txt('REC', 112, 233, 30); const ss = st.scream ? 7 : Math.floor(t + 7); txt(`03:14:${String(ss % 60).padStart(2, '0')}`, 1000, 233, 30, { align: 'right' });
   if (!st.hook) txt(st.pal > .5 ? 'WHITE HOT' : 'IRONBOW', 82, 280, 22, { w: 500, color: 'rgba(255,255,255,.85)' });
   if (!st.hook) txt(`ε0.95  ${(st.zoom || 1).toFixed(1)}x`, 1000, 280, 22, { w: 500, align: 'right', color: 'rgba(255,255,255,.85)' });
   // батарея
