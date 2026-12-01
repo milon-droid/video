@@ -188,10 +188,20 @@ export const Eldoria: React.FC<{ t: number; lightning?: number }> = ({ t, lightn
     {[[-120, 80], [-40, 200], [90, 140]].map(([x, y], k) => <path key={'rt' + k} d={`M${x},${y} q${-10 + k * 6},60 ${4},${120 + k * 20}`} stroke="#3a2a30" strokeWidth={5} fill="none" />)}
     <path d="M-236,2 Q-120,-46 0,-50 Q120,-46 236,2 Q200,22 160,14 Q100,30 40,16 Q-20,32 -80,16 Q-140,30 -200,16 Z" fill="#4fae6a" />
     <path d="M-200,-10 Q-100,-40 0,-42 Q80,-40 140,-28" stroke="#b8ffb8" strokeWidth={6} fill="none" opacity={.6} strokeLinecap="round" />
-    <rect x={-40} y={-230} width={80} height={200} fill="#f2ecff" /><rect x={18} y={-230} width={22} height={200} fill="#c8b8f0" /><path d="M-60,-230 L0,-330 L60,-230 Z" fill="#6b4ac9" /><path d="M0,-330 L60,-230 L20,-230 Z" fill="#4a2a9a" />
-    <rect x={-14} y={-180} width={28} height={40} rx={14} fill="#ffd27a" /><Glow x={0} y={-160} r={70} c="#ffd27a" o={.6} id={`islW${i}`} />
-    <path d="M0,-330 L0,-370 L30,-360 L0,-352" fill="#ff5a8a" stroke="#6b4ac9" strokeWidth={3} />
-    <rect x={80} y={-130} width={50} height={110} fill="#e6dcff" /><path d="M66,-130 L105,-190 L144,-130 Z" fill="#6b4ac9" />
+    {/* замок на острове v2 (2026-12-01, «плоский замок… на небесах — глаз режет»): башни-цилиндры (градиент свет→тень), конусы с тенью, стена с зубцами, окна-огоньки, флажки */}
+    <defs><linearGradient id={`isT${i}`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#c8b8f0" /><stop offset=".35" stopColor="#ffffff" /><stop offset=".7" stopColor="#d8ccf4" /><stop offset="1" stopColor="#8a7ac8" /></linearGradient>
+      <linearGradient id={`isC${i}`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#8a6ae0" /><stop offset=".45" stopColor="#6b4ac9" /><stop offset="1" stopColor="#3a1a8a" /></linearGradient></defs>
+    <path d="M-110,-30 L-110,-120 L110,-120 L110,-30 Z" fill={`url(#isT${i})`} /><path d="M60,-120 L110,-120 L110,-30 L60,-30 Z" fill="#6a5aa8" opacity={.35} />
+    {Array.from({ length: 9 }, (_, k) => <rect key={'bt' + k} x={-110 + k * 25} y={-136} width={14} height={18} fill={`url(#isT${i})`} />)}
+    <path d="M-20,-30 L-20,-80 Q0,-100 20,-80 L20,-30 Z" fill="#4a3a7a" />
+    {[[-90, -230, 34, .8], [0, -300, 48, 1.2], [90, -210, 30, .7]].map(([x, top, w, k], j) => <g key={'tw' + j}>
+      <rect x={x - w / 2} y={top} width={w} height={-30 - top} fill={`url(#isT${i})`} />
+      <ellipse cx={x} cy={top} rx={w / 2 + 6} ry={7} fill="#b8a8e8" />
+      <path d={`M${x - w / 2 - 10},${top} L${x},${top - 110 * k} L${x + w / 2 + 10},${top} Q${x},${top + 10} ${x - w / 2 - 10},${top} Z`} fill={`url(#isC${i})`} />
+      <path d={`M${x},${top - 110 * k} L${x - w / 4},${top}`} stroke="#fff" strokeWidth={3} opacity={.35} />
+      {[0, 1].map(r => <rect key={r} x={x - 5} y={top + 26 + r * 50} width={10} height={18} rx={5} fill="#ffd27a" opacity={.7 + .3 * Math.sin(t * 3 + j + r)} />)}
+      <path d={`M${x},${top - 110 * k} L${x},${top - 140 * k} L${x + 22 + Math.sin(t * 5 + j) * 4},${top - 132 * k} L${x},${top - 124 * k}`} fill="#ff5a8a" stroke="#6b4ac9" strokeWidth={2} /></g>)}
+    <Glow x={0} y={-170} r={110} c="#ffd27a" o={.45} id={`islW${i}`} />
     <path d={`M150,10 L176,10 L${180 + Math.sin(t * 3) * 4},400 L146,400 Z`} fill="#bfefff" opacity={.7} /><rect x={156} y={10} width={8} height={390} fill="#ffffff" opacity={.85} />
     {[0, 1, 2].map(k => <circle key={'sp' + k} cx={163 + Math.sin(t * 5 + k * 2) * 18} cy={400 - ((t * 60 + k * 20) % 50)} r={8} fill="#ffffff" opacity={.5} />)}</g>)}
   {/* v15 (2026-12-01, «фон Эльдории плоский, особенно замок дьявола»): облака слоями, 3 плана гор с дымкой и снегом,

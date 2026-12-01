@@ -8,7 +8,7 @@ import WORDS from '../data/words.json' with { type: 'json' };
 // n — нарратор (за кадром, рот закрыт), остальные — в кадре (рот по голосу)
 export const SPEAKER = { a1: 'n', a3: 'max', b1: 'n', c1: 'courier', c2: 'courier', d1: 'n', s1: 'max', e1: 'n', f1: 'lumina', f2: 'max', f3: 'lumina', g1: 'n', g2: 'n',
   h1: 'lumina', h2: 'n', h3: 'lumina', h4: 'max', h5: 'lumina', i1: 'n', i2: 'n', j1: 'slime', j2: 'max', k1: 'n', k2: 'slime', k3: 'n', k4: 'slime',
-  l1: 'n', l2: 'max', l3: 'slime', m1: 'n', m2: 'king', m3: 'succ', m4: 'king', w1: 'max', w2: 'slime', n2: 'slime' };
+  l1: 'n', l2: 'max', l3: 'slime', m1: 'n', m2: 'king', m3: 'succ', m4: 'king', w1: 'max', w2: 'slime', n2: 'slime', x1: 'slime' };
 export const NAME = { courier: 'КУРЬЕР', lumina: 'БОГИНЯ ЛЮМИНА', slime: 'ЖЕЛЕ', king: 'КОРОЛЬ ДЕМОНОВ', succ: 'ЛИЛИАНА', max: 'БОБИК' };
 // субтитры: {слово} — акцент (жёлтым), мат со звёздочкой; число слов = числу слов реплики (тире не считается)
 const CAP = { a1: 'Это {Бобик}. Через минуту он {умрёт}. Из-за {шавухи!}',
@@ -46,7 +46,8 @@ const CAP = { a1: 'Это {Бобик}. Через минуту он {умрёт
   m4: '{Найти}. {Привести}.',
   w1: 'Желе... а {куда} мы идём?',
   w2: 'Впереди {развилка}.',
-  n2: '{Эльфийки} или {дракон}? Пишите в комментах!' };
+  n2: '{Эльфийки} или {дракон}? Пишите в комментах!',
+  x1: 'И не забудьте {подписаться}, чтобы помочь Бобику потерять {девственность!}' };
 
 const wt = (id, i) => (WORDS[id] || [])[i] ?? i * D[id] / 8;
 const HIT_W = wt('b1', 4), HIT = Math.max(3.0, .3 + HIT_W - .12); /* улица ≥ 3 с: курьер успевает подъехать; удар — на «С его же шавухой» */ // удар — перед «С его же шавухой»
@@ -89,7 +90,8 @@ const SPEC = [
   ['eyes', 3.2, [['m4', .2]], [[.15, 'boom-drop-strong', .7], [1.9, 'cinematic-thunder-massive', .5], [1.9, 'cinematic-drum-massive', .6]]],
   ['walk', 3.4, [['w1', .3], ['w2', AF('w1', .2)]], [[0, 'bsb-wind-foley', .25, { dur: 4.5 }], [.2, 'move-bounce', .3], [1.4, 'move-bounce', .3], [2.6, 'move-bounce', .3]]],
   ['forkAsk', 3.4, [['n2', .4]], [[0, 'whoosh-medium-soft', .4], [.5, 'move-bounce', .5], [1.7, 'move-bounce', .4], [2.9, 'move-bounce', .4]]],
-  ['split', 5.4, [], [[0, 'whoosh-medium-medium', .5], [.15, 'pop-large-in', .5], [.4, 'pop-large-in', .5], [.7, 'impact-medium-firm', .5], [1.2, 'sting-bright-long', .45], [2.2, 'pop-medium-in', .5]]],
+  ['split', 4.6, [], [[0, 'whoosh-medium-medium', .5], [.15, 'pop-large-in', .5], [.4, 'pop-large-in', .5], [.7, 'impact-medium-firm', .5], [1.2, 'sting-bright-long', .45], [2.2, 'pop-medium-in', .5]]],
+  ['cta', 5.6, [['x1', .9]], [[0, 'whoosh-medium-hard', .5], [.3, 'bsb-wind-strong-outside', .5, { dur: 1.6 }], [1.3, 'pop-large-in', .6], [4.3, 'click-tap-soft', .8], [4.35, 'notification-success-chime', .6]]], /* v15b: Желе тушит огонь, CTA */
 ];
 
 export const SHOTS = []; export const VO = []; let at = 0;
@@ -146,6 +148,7 @@ fx(S('catsAsk') + .3, 'cat-purr.mp3', .7, 2.2); fx(S('catsAsk') + 1.0, 'kisses.m
 CUES.push({ t: S('catsNo') + .35, type: 'lib', id: 'pop-medium-in', gain: .5 }, { t: S('catsNo') + .6, type: 'lib', id: 'money-register', gain: .5 }, { t: S('catsNo') + 1.35, type: 'lib', id: 'digital-denied', gain: .6 });
 /* v15: финал — дракон рычит, набирает огонь и стреляет на весь экран (Shots3 FIRE_AT = 3.1) */
 fx(S('split') + 2.3, 'dragon-roar-short.mp3', .9); fx(S('split') + 3.05, 'dragon-fire.mp3', 1.0, 2.3); fx(S('split') + 3.1, 'flamethrower.mp3', .7, 2.2);
+music('m-fridge.wav', S('cta') + 1.0, DUR, .4, 6, .6, .8);                   // CTA: комедийная тема начала — рамка серии
 CUES.push({ t: S('split') + 3.1, type: 'lib', id: 'boom-drop-strong', gain: .8 }, { t: S('split') + 3.12, type: 'lib', id: 'impact-heavy-hard', gain: .6 });
 ['fridge', 'nah', 'gooseUp', 'chase', 'groin', 'eyes', 'walk'].forEach(id => CUES.push({ t: +(SHOT[id].b - .14).toFixed(3), type: 'lib', id: 'whoosh-medium-hard', gain: .45 })); /* v14: звук склеек «вжух» (Ep1.tsx WHIP) */          // хвост комнаты до последнего кадра
 

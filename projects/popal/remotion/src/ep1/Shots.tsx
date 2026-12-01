@@ -190,9 +190,9 @@ export const CatsAsk: React.FC<P> = ({ t, T }) => { const ck = spr(t, .15, { dam
   <Person x={540} y={2350} s={2.3} t={T} pose={{ armL: [-.6, 1.4], armR: [.6, -1.4] }} expr="happy" mouth={mouth('max', T)} blush={.5 + .5 * ck} eye={[.3, -.8]} headTilt={-8 + Math.sin(t * 2) * 3} />
   <ThoughtCloud x={540} y={450} w={900} h={600} hx={640} hy={760} k={ck} t={t}>
     <Glow x={0} y={60} r={300} c="#ff9ad8" o={.5} id="thPink" />
-    <CatGirl x={-200} y={250} s={.95} t={t} hair="#ff9ac8" dress="#ffffff" flip pet={clamp(t / .4)} />
+    <CatGirl x={-200} y={250} s={.95} t={t} hair="#ff9ac8" dress="#3a2a5a" eyes="#7dffb0" flip pet={clamp(t / .4)} />
     <Person x={0} y={250} s={.5} t={T} pose={{ armL: [-.3, .3], armR: [.3, -.3] }} expr="happy" blush={1} eye={[0, -.4]} headTilt={10 * kiss} shadow={false} kisses={t > 1.25 ? (t > 2.0 ? 2 : 1) : 0} />
-    <CatGirl x={190} y={250} s={.95} t={t + 1} hair="#c8a8ff" dress="#ffe27a" kiss={Math.max(kiss, kiss2)} />
+    <CatGirl x={190} y={250} s={.95} t={t + 1} hair="#c8a8ff" dress="#2a3a6a" eyes="#ffb04a" kiss={Math.max(kiss, kiss2)} />
     {[1.25, 1.35, 1.5, 2.05, 2.2].map((t0, i) => <Heart key={i} x={60 + i * 18 - 40} y={-30} k={(t - t0) / .8} s={1.2} />)}
     <text x={-250} y={-170} fontSize={44} fontWeight={900} fill="#ff6aa8" fontFamily="Unb, Mont" opacity={clamp((t - .5) / .2)} transform={`rotate(-10 -250 -170)`}>мур~</text>
     <text x={160} y={-190} fontSize={40} fontWeight={900} fill="#a87aff" fontFamily="Unb, Mont" opacity={clamp((t - .9) / .2)} transform={`rotate(8 160 -190)`}>ня ♥</text>

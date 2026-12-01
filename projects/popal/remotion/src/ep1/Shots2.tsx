@@ -35,7 +35,7 @@ export const Room: React.FC<P> = ({ t, T }) => { const growl = t > 1.6 && t < 2.
     <Glow x={600} y={1080} r={260} c="#4ad0ff" o={.35} id="phG" />
   </Cam></Frame>
     {growl && <Onomato t={t} t0={1.6} x={800} y={800} text="УРРР…" col="#ffb04a" size={110} rot={8} dur={1.0} />}
-    <DeliveryApp t={t} t0={2.8} x={540} y={200} s={.82} /></>); };
+    <DeliveryApp t={t} t0={2.8} x={690} y={40} s={.68} />{/* v15b: телефон правее и выше — не закрывает лицо Бобика */}</>); };
 
 // ───────────────────────── 2. ХОЛОДИЛЬНИК: колы нет ─────────────────────────
 export const FridgeShot: React.FC<P> = ({ t, T }) => { const open = t < 3.2 ? out(win(t, .1, .5)) : 1 - out(win(t, 3.2, 3.6));
@@ -215,7 +215,7 @@ export const Mob: React.FC<P> = ({ t, T }) => { const k = spr(t, 0, { damping: 1
   const chip = (ic: string, a: string, b: string, t0: number, c = '#fff') => <div style={{ flex: 1, background: 'rgba(255,255,255,.06)', border: `2px solid ${col}66`, borderRadius: 16, padding: '10px 12px', textAlign: 'center', opacity: clamp((t - t0) / .2), transform: `translateY(${(1 - clamp((t - t0) / .2)) * 20}px)` }}>
     <div style={{ fontSize: 34 }}>{ic}</div><div style={{ fontSize: 22, fontWeight: 800, color: '#b8a8c8', letterSpacing: 1 }}>{a}</div><div style={{ fontSize: 30, fontWeight: 900, color: c, fontFamily: DISPLAY }}>{b}</div></div>;
   return (<AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 38%, ${col}40 0%, #1a1028 38%, #08060f 78%)` }}>
-    <div style={{ position: 'absolute', left: 150, width: 780, top: 370, transform: `translateY(${(1 - k) * 120}px) rotate(${(1 - k) * -4}deg)`, opacity: clamp(k * 1.5), borderRadius: 30, ...rpgPanel(col), padding: '22px 26px 26px', fontFamily: FONT, color: '#fff' }}>
+    <div style={{ position: 'absolute', left: 150, width: 780, top: 400, transform: `translateY(${(1 - k) * 120}px) rotate(${(1 - k) * -4}deg)`, opacity: clamp(k * 1.5), borderRadius: 30, ...rpgPanel(col), padding: '22px 26px 26px', fontFamily: FONT, color: '#fff' }}>
       <Corners col={col} sz={28} /><Shine t={t} />
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><span style={{ background: col, color: '#1a0810', fontWeight: 900, fontSize: 26, padding: '6px 16px', borderRadius: 10, letterSpacing: 2 }}>ВРАЖЕСКИЙ МОБ</span><span style={{ fontFamily: DISPLAY, fontSize: 30, color: '#ffd23f' }}>LVL 1</span></div>
       <div style={{ position: 'relative', height: 400, marginTop: 14, borderRadius: 20, overflow: 'hidden', background: 'radial-gradient(ellipse at 50% 70%, #ff3a2a 0%, #6a0e18 40%, #1a0610 80%)', border: `3px solid ${col}` }}>
@@ -228,7 +228,7 @@ export const Mob: React.FC<P> = ({ t, T }) => { const k = spr(t, 0, { damping: 1
       <div style={{ fontFamily: DISPLAY, fontSize: 56, fontWeight: 900, marginTop: 14, letterSpacing: 1 }}>АДСКИЙ ГУСЬ</div>
       <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>{chip('🦢', 'ЩИПОК', '−1 ❤', .5, '#ff6a6a')}{chip('☠', 'УГРОЗА', '1 из 3', .7, '#ffd23f')}{chip('👁', 'ШПИОН', 'КОРОЛЯ', 1.2, '#ff9a7a')}</div>
       <div style={{ marginTop: 12, display: 'flex', justifyContent: 'space-between', fontSize: 28, fontWeight: 900, opacity: clamp((t - 1.8) / .2) }}><span style={{ color: '#b8a8c8' }}>СЛАБОСТЬ:</span><span style={{ color: '#ffd23f', fontFamily: DISPLAY, opacity: .5 + .5 * Math.abs(Math.sin(t * 5)) }}>???</span></div>
-      {t > 3.3 && <div style={{ position: 'absolute', left: 150, top: 250, transform: `rotate(-12deg) scale(${lerp(2.2, 1, stamp)})`, opacity: clamp(stamp * 1.5), border: '8px solid #ff3a3a', borderRadius: 16, padding: '6px 22px', color: '#ff3a3a', fontFamily: DISPLAY, fontSize: 44, fontWeight: 900, background: 'rgba(20,4,8,.8)', textAlign: 'center', lineHeight: 1.1 }}>ОДИН ЩИПОК —<br />И КОНЕЦ</div>}
+      {/* v15b: штамп «ОДИН ЩИПОК — И КОНЕЦ» убран — дублировал субтитр */}
     </div></AbsoluteFill>); };
 
 // ───────────────────────── 24. ЗЕМЛИ ДЕМОНОВ ─────────────────────────

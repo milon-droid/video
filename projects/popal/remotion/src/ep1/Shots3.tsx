@@ -182,7 +182,7 @@ const DragonSide: React.FC<{ t: number; k?: number }> = ({ t, k = 0 }) => { cons
   {Array.from({ length: 5 }, (_, i) => { const k = (t * .8 + i * .2) % 1; return <path key={'g' + i} d={`M${60 + i * 100},${1730 + (i % 2) * 60} m-14,0 l14,-4 l14,4 l-14,4 Z M${60 + i * 100},${1716 + (i % 2) * 60} l4,14 l-4,14 l-4,-14 Z`} fill="#fff" opacity={Math.sin(k * 3.14)} />; })}
   <Motes n={30} t={t} c="#ffb04a" seed={63} area={[0, 400, 540, 1300]} vy={-70} size={6} /></g>); };
 // финал v15 (2026-12-01, «пускай стрельнет огнём в конце и это прям перекроет всё окно, весь текст закроет, этим и закончим»)
-const FinalFire: React.FC<{ t: number }> = ({ t }) => { const k = (t - FIRE_AT) / .9; if (k <= 0) return null; const kk = clamp(k), mx = 600, my = 790;
+export const FinalFire: React.FC<{ t: number }> = ({ t }) => { const k = (t - FIRE_AT) / .9; if (k <= 0) return null; const kk = clamp(k), mx = 600, my = 790;
   return (<svg width="1080" height="1920" style={{ position: 'absolute', inset: 0 }}>
     <defs><radialGradient id="ffBlob"><stop offset="0" stopColor="#fff6c0" /><stop offset=".35" stopColor="#ffc23a" /><stop offset=".7" stopColor="#ff6a1a" stopOpacity=".9" /><stop offset="1" stopColor="#c81e0a" stopOpacity="0" /></radialGradient>
       <filter id="ffSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9" /></filter>
@@ -202,5 +202,37 @@ const FinalFire: React.FC<{ t: number }> = ({ t }) => { const k = (t - FIRE_AT) 
   </svg>); };
 export const Split: React.FC<P> = ({ t, T }) => { const sh = t > FIRE_AT ? [Math.sin(t * 70) * 14 * clamp(1.6 - (t - FIRE_AT)), Math.cos(t * 63) * 12 * clamp(1.6 - (t - FIRE_AT))] : [0, 0];
   return (<div style={{ position: 'absolute', inset: 0, transform: `translate(${sh[0]}px,${sh[1]}px)` }}><Choice t={t} left={{ title: 'ЭЛЬФИЙКИ', sub: 'ЛЕС ЭЛЬФИЕК', col: '#7dffb0', art: <ElfSide t={T} /> }} right={{ title: 'ДРАКОН', sub: 'ЛОГОВО ДРАКОНА', col: '#ff9a5a', art: <DragonSide t={T} k={t} /> }}
-  center={<div style={html({ left: 0, width: 1080, top: 1330, textAlign: 'center', opacity: out(win(t, 1.2, 1.4)) })}><div style={{ transform: `scale(${spr(t, 1.2, { damping: 10 })})`, fontWeight: 900, fontSize: 70, lineHeight: 1.08, color: '#ffd23f', WebkitTextStroke: '13px #14121c', paintOrder: 'stroke fill' }}>ПИШИТЕ В КОММЕНТАХ:<br /><span style={{ color: '#7dffb0' }}>А</span><span style={{ color: '#fff' }}> или </span><span style={{ color: '#ff9a5a' }}>Б</span><span style={{ color: '#fff' }}>?</span></div>
-    <div style={{ marginTop: 26, opacity: out(win(t, 2.2, 2.5)) }}><span style={{ background: '#ffd23f', color: '#14121c', fontWeight: 900, fontSize: 40, padding: '8px 24px', borderRadius: 12 }}>СЕРИЯ 2 — ПО ВАШЕМУ ВЫБОРУ</span></div></div>} /><FinalFire t={t} /></div>); };
+  center={<div style={html({ left: 0, width: 1080, top: 1360, textAlign: 'center', opacity: out(win(t, 1.2, 1.4)) })}><div style={{ display: 'inline-block', ...rpgPanel('#ffd23f'), borderRadius: 30, padding: '22px 34px', transform: `scale(${spr(t, 1.2, { damping: 10 }) * (1 + .03 * Math.sin(t * 6))})`, fontWeight: 900, fontSize: 54, lineHeight: 1.08, color: '#ffd23f', fontFamily: DISPLAY, WebkitTextStroke: '10px #14121c', paintOrder: 'stroke fill', filter: 'drop-shadow(0 0 22px rgba(255,210,63,.6))' }}>ПИШИТЕ В КОММЕНТАХ:<br /><span style={{ color: '#7dffb0' }}>А</span><span style={{ color: '#fff' }}> или </span><span style={{ color: '#ff9a5a' }}>Б</span><span style={{ color: '#fff' }}>?</span></div>
+    <div style={{ marginTop: 26, opacity: out(win(t, 2.2, 2.5)) }}><span style={{ background: '#ffd23f', color: '#14121c', fontWeight: 900, fontSize: 46, padding: '12px 30px', borderRadius: 16, fontFamily: DISPLAY, boxShadow: '0 0 40px rgba(255,210,63,.7)' }}>СЕРИЯ 2 — ПО ВАШЕМУ ВЫБОРУ</span></div></div>} /><FinalFire t={t} /></div>); };
+
+// ───────────── CTA v15b (2026-12-01, «пускай в конце желе потушит огонь огнетушителем и скажет: И не забудьте подписаться…») ─────────────
+export const Cta: React.FC<P> = ({ t, T }) => { const m = mouth('slime', T), foam = out(win(t, .25, 1.3)), sub = spr(t, 1.3, { damping: 11 }), tap = t > 4.3, roll = out(win(t, 0, .35));
+  const nx = 700, ny = 1500;
+  return (<><Frame bg="#1a0a08">
+    <defs><radialGradient id="ctaSmoke" cx=".5" cy=".4"><stop offset="0" stopColor="#4a3a3a" /><stop offset=".6" stopColor="#24181a" /><stop offset="1" stopColor="#0a0608" /></radialGradient></defs>
+    <rect width={1080} height={1920} fill="url(#ctaSmoke)" />
+    {/* обгоревшие остатки сплит-экрана: сажа, угли, дымок */}
+    {Array.from({ length: 16 }, (_, i) => { const k = (t * .4 + i / 16) % 1; return <circle key={'sm' + i} cx={(i * 137) % 1080 + Math.sin(t + i) * 40} cy={1700 - k * 1500} r={60 + k * 140} fill="#6a6060" opacity={.25 * (1 - k)} />; })}
+    {Array.from({ length: 22 }, (_, i) => <circle key={'cl' + i} cx={(i * 97) % 1080} cy={1850 - (i % 4) * 30} r={6 + (i % 3) * 3} fill="#ff6a1a" opacity={(.3 + .5 * Math.abs(Math.sin(t * 3 + i))) * (1 - foam * .7)} />)}
+    {/* пена: струя из огнетушителя и шапки пены, растут поверх огня */}
+    {t < 2.6 && <g filter="url(#ffSoft)" opacity={clamp(t / .2) * clamp((2.6 - t) / .3)}>{[0, 1, 2].map(j => { const L = clamp((t - .05) / .4) * 1500, a = -2.25 + j * .06 + Math.sin(t * 9 + j) * .03, ex = nx + Math.cos(a) * L, ey = ny + Math.sin(a) * L;
+      return <path key={j} d={`M${nx},${ny} Q${(nx + ex) / 2 + 60},${(ny + ey) / 2 + 120} ${ex},${ey + 200}`} stroke="#ffffff" strokeWidth={60 + j * 40} fill="none" strokeLinecap="round" opacity={.8 - j * .2} />; })}</g>}
+    {t < 2.6 && Array.from({ length: 18 }, (_, i) => { const u = ((t * 1.4 + i / 18) % 1), a = -2.25 + Math.sin(i * 3) * .15, d = u * 1400; return <circle key={'fs' + i} cx={nx + Math.cos(a) * d} cy={ny + Math.sin(a) * d + 220 * u} r={30 + u * 90} fill="#ffffff" opacity={.55 * (1 - u)} />; })}
+    {Array.from({ length: 30 }, (_, i) => { const x = (i * 71) % 1120 - 20, y = 1940 - ((i * 53) % 260) * foam, r = (60 + (i % 5) * 26) * foam; return <g key={'fm' + i}><circle cx={x} cy={y} r={r} fill="#f4f8ff" /><circle cx={x - r * .3} cy={y - r * .3} r={r * .35} fill="#fff" /></g>; })}
+    {/* огнетушитель */}
+    <g transform={`translate(${lerp(-200, 0, roll)},0)`}>
+      <rect x={720} y={1560} width={90} height={260} rx={30} fill="#e5383b" stroke="#8a1010" strokeWidth={5} /><rect x={730} y={1570} width={20} height={240} rx={10} fill="#fff" opacity={.3} />
+      <rect x={728} y={1650} width={74} height={70} rx={8} fill="#fffaf0" /><text x={765} y={1695} fontSize={22} fontWeight={900} textAnchor="middle" fill="#e5383b" fontFamily="Unb, Mont">ОУ-5</text>
+      <rect x={745} y={1520} width={40} height={44} fill="#2a2a2a" /><circle cx={790} cy={1540} r={16} fill="#f4f4f4" stroke="#2a2a2a" strokeWidth={4} />
+      <path d={`M765,1520 Q760,1470 ${nx + 10},${ny + 10}`} stroke="#1a1a1a" strokeWidth={14} fill="none" /><path d={`M${nx + 10},${ny + 10} L${nx - 20},${ny - 26}`} stroke="#2a2a2a" strokeWidth={22} strokeLinecap="round" />
+      <ChibiSlime x={480} y={1830} s={1.15} t={T} mouth={m} point={.6} look={1} /></g>
+    {/* остатки огня гаснут под пеной */}
+    <g opacity={1 - foam}><FinalFire t={FIRE_AT + 3} /></g>
+  </Frame>
+    {/* кнопка подписки (в стиле обычного приложения — призыв к зрителю, Inter) */}
+    {t > 1.3 && <div style={html({ left: 140, top: 520, width: 800, transform: `scale(${sub * (tap && t < 4.5 ? .94 : 1)})`, textAlign: 'center', fontFamily: 'Int' })}>
+      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 22, background: tap ? '#3a3a48' : 'linear-gradient(135deg,#ff3a3a,#c81e3a)', color: '#fff', borderRadius: 60, padding: '26px 54px', fontSize: 64, fontWeight: 900, boxShadow: tap ? 'none' : '0 0 60px rgba(255,60,60,.7), 0 18px 40px rgba(0,0,0,.5)' }}>
+        <span>{tap ? '✓' : '🔔'}</span><span>{tap ? 'ВЫ ПОДПИСАНЫ' : 'ПОДПИСАТЬСЯ'}</span></div>
+      <div style={{ marginTop: 22, fontSize: 40, fontWeight: 800, color: '#ffd23f', fontFamily: DISPLAY, opacity: clamp((t - 1.8) / .3) }}>ПОМОГИ БОБИКУ!</div>
+      {t > 3.6 && t < 4.9 && <div style={{ position: 'absolute', left: 620 + lerp(200, 0, out(win(t, 3.6, 4.3))), top: -10 + lerp(200, 0, out(win(t, 3.6, 4.3))), fontSize: 90 }}>👆</div>}</div>}
+  </>); };

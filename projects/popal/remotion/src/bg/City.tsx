@@ -93,21 +93,28 @@ export const Skyline: React.FC<{ t: number; base: number; scale?: number; seed?:
 </g>);
 
 // дом вдоль улицы: фасад в перспективе (боковая грань) + торец к камере; side −1 — слева, 1 — справа
-const House: React.FC<{ side: -1 | 1; x: number; z0: number; z1: number; top: number; col: string; t: number; id: number }> = ({ side, x, z0, z1, top, col, t, id }) => {
-  const f = poly([P(x, G, z0), P(x, G, z1), P(x, top, z1), P(x, top, z0)]), front = poly([P(x, G, z0), P(x + side * 1400, G, z0), P(x + side * 1400, top, z0), P(x, top, z0)]);
-  const rows = Math.floor((G - top) / 150), cols = Math.max(2, Math.round((z1 - z0) * 3));
+// масштаб v15b (2026-12-01, «Бобик и курьер ростом как первый этаж, а там уже окошки… они огромные»): человек ≈ 1090 ед. на ближней плоскости,
+// поэтому этаж = FL (1400 ед.), окно 520×700; первый этаж — витрина с навесом и дверью
+const FL = 1400;
+const House: React.FC<{ side: -1 | 1; x: number; z0: number; z1: number; top: number; col: string; t: number; id: number; shop?: string }> = ({ side, x, z0, z1, top, col, t, id, shop = '#ffd27a' }) => {
+  const f = poly([P(x, G, z0), P(x, G, z1), P(x, top, z1), P(x, top, z0)]), front = poly([P(x, G, z0), P(x + side * 3000, G, z0), P(x + side * 3000, top, z0), P(x, top, z0)]);
+  const floors = Math.floor((G - FL - top) / FL), bays = Math.max(1, Math.round((z1 - z0) / .9)), shopOn = flick(t, id * 7, .02);
   return (<g><path d={front} fill={col} /><path d={front} fill="#000" opacity={.25} />
-    {/* окна торца */}
-    {Array.from({ length: rows * 4 }, (_, j) => { const r = Math.floor(j / 4), c = j % 4, xx = x + side * (120 + c * 300), yy = top + 60 + r * 150, wid = id * 500 + 300 + j;
-      const q = poly([P(xx, yy, z0), P(xx + side * 160, yy, z0), P(xx + side * 160, yy + 90, z0), P(xx, yy + 90, z0)]); return <path key={'fw' + j} d={q} fill={winOn(wid, t) ? (hash(wid) > .3 ? '#ffd27a' : '#8fd0ff') : '#0c0e20'} opacity={.85} />; })}
+    {Array.from({ length: floors * 3 }, (_, j) => { const r = Math.floor(j / 3), c = j % 3, xx = x + side * (300 + c * 900), yy = G - FL - (r + 1) * FL + 350, wid = id * 500 + 300 + j;
+      const q = poly([P(xx, yy, z0), P(xx + side * 520, yy, z0), P(xx + side * 520, yy + 700, z0), P(xx, yy + 700, z0)]); return <path key={'fw' + j} d={q} fill={winOn(wid, t) ? (hash(wid) > .3 ? '#ffd27a' : '#8fd0ff') : '#0c0e20'} opacity={.85} />; })}
     <path d={f} fill={col} />
-    {/* окна фасада: сетка в перспективе */}
-    {Array.from({ length: rows * cols }, (_, j) => { const r = Math.floor(j / cols), c = j % cols, za = z0 + (c + .2) * (z1 - z0) / cols, zb = z0 + (c + .75) * (z1 - z0) / cols, ya = top + 60 + r * 150, yb = ya + 90, wid = id * 500 + j;
+    {Array.from({ length: floors * bays }, (_, j) => { const r = Math.floor(j / bays), c = j % bays, za = z0 + (c + .25) * (z1 - z0) / bays, zb = z0 + (c + .75) * (z1 - z0) / bays, ya = G - FL - (r + 1) * FL + 350, yb = ya + 700, wid = id * 500 + j;
       const on = winOn(wid, t), q = poly([P(x, ya, za), P(x, ya, zb), P(x, yb, zb), P(x, yb, za)]);
-      return <g key={j}><path d={q} fill={on ? (hash(wid) > .3 ? '#ffd27a' : '#8fd0ff') : '#0c0e20'} opacity={on ? .9 : .8} />{on && hash(wid * 7) > .8 && <path d={q} fill="#fff" opacity={.25} />}</g>; })}
-    {/* карниз и линии этажей */}
+      return <g key={j}><path d={q} fill={on ? (hash(wid) > .3 ? '#ffd27a' : '#8fd0ff') : '#0c0e20'} opacity={on ? .9 : .8} />
+        <path d={`M${P(x, yb, za).join(',')} L${P(x, yb, zb).join(',')}`} stroke="#000" strokeWidth={4} opacity={.4} /></g>; })}
+    {/* межэтажные карнизы */}
+    {Array.from({ length: floors + 1 }, (_, r) => { const y = G - FL - r * FL; return <path key={'cr' + r} d={`M${P(x, y, z0).join(',')} L${P(x, y, z1).join(',')}`} stroke="#000" strokeWidth={5} opacity={.3} />; })}
+    {/* первый этаж: витрины с тёплым светом, двери, навесы */}
+    {Array.from({ length: bays }, (_, c) => { const za = z0 + (c + .12) * (z1 - z0) / bays, zb = z0 + (c + .88) * (z1 - z0) / bays, q = poly([P(x, G - 120, za), P(x, G - 120, zb), P(x, G - FL + 250, zb), P(x, G - FL + 250, za)]);
+      const aw = poly([P(x, G - FL + 250, za), P(x, G - FL + 250, zb), P(x + side * -260, G - FL + 420, zb), P(x + side * -260, G - FL + 420, za)]);
+      return <g key={'sh' + c}><path d={q} fill={shop} opacity={.55 * shopOn} /><path d={q} fill="none" stroke="#0a0a14" strokeWidth={4} />
+        <path d={aw} fill={['#c8304a', '#2a8a6a', '#3a5ac8'][(id + c) % 3]} /><path d={aw} fill="#fff" opacity={.08} /></g>; })}
     <path d={poly([P(x, top, z0), P(x, top, z1), P(x + side * 40, top - 30, z1), P(x + side * 40, top - 30, z0)])} fill="#000" opacity={.35} />
-    <path d={`M${P(x, G - 260, z0).join(',')} L${P(x, G - 260, z1).join(',')}`} stroke="#000" strokeWidth={6} opacity={.3} />
   </g>); };
 
 // ───── Улица v3: перспектива, тротуары, бордюр, разметка, зебра, дома, неон, провода, машины, фонари, светофор ─────
@@ -118,8 +125,8 @@ export const Street3: React.FC<{ t: number }> = ({ t }) => {
     <Skyline t={t} base={VY + 10} scale={.9} seed={3} />
     <rect x={0} y={VY - 140} width={1080} height={160} fill="#8a6aa8" opacity={.18} />
     {/* дома: от дальних к ближним */}
-    {[[7, 12, -900], [4.2, 7, -1300], [2.4, 4.2, -700], [1.1, 2.4, -1500]].map(([z0, z1, top], i) => <House key={'L' + i} side={-1} x={-60} z0={z0} z1={z1} top={top} col={['#262a58', '#20244e', '#1c2048', '#181c40'][i]} t={t} id={i + 1} />)}
-    {[[7, 12, -500], [4.5, 7, -1100], [2.6, 4.5, -400], [1.2, 2.6, -1300]].map(([z0, z1, top], i) => <House key={'R' + i} side={1} x={1700} z0={z0} z1={z1} top={top} col={['#2a2e5e', '#242852', '#1e224a', '#1a1e44'][i]} t={t} id={i + 11} />)}
+    {[[7, 12, -6500], [4.2, 7, -9000], [2.4, 4.2, -5200], [1.1, 2.4, -8000]].map(([z0, z1, top], i) => <House key={'L' + i} side={-1} x={-60} shop={['#ffd27a', '#ff9ad8', '#8fd0ff', '#ffd27a'][i]} z0={z0} z1={z1} top={top} col={['#262a58', '#20244e', '#1c2048', '#181c40'][i]} t={t} id={i + 1} />)}
+    {[[7, 12, -5000], [4.5, 7, -8200], [2.6, 4.5, -4400], [1.2, 2.6, -7000]].map(([z0, z1, top], i) => <House key={'R' + i} side={1} x={1700} shop={['#7dffb0', '#ffd27a', '#ffb04a', '#ff9ad8'][i]} z0={z0} z1={z1} top={top} col={['#2a2e5e', '#242852', '#1e224a', '#1a1e44'][i]} t={t} id={i + 11} />)}
     {/* дорога, тротуары, бордюры */}
     <path d={poly([P(roadL, G, 1), P(roadL, G, far), P(roadR, G, far), P(roadR, G, 1)])} fill="#1a1c2e" />
     <path d={poly([P(-60, G, 1), P(-60, G, far), P(roadL, G, far), P(roadL, G, 1)])} fill="#2c2e44" />
