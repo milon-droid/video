@@ -74,8 +74,8 @@ const SPEC = [
   ['item', 2.6, [['h3', .25]], [[0, 'shimmer-long-bright', .55], [.1, 'cinematic-metal-big', .25, { bright: 2 }]]],
   ['dodep', 3.2, [['h4', .15]], [[.1, 'foley-fabric-slide', .4], [2.4, 'impact-light-firm', .6]]],
   ['nah', NAH_T + 1.1, [['h5', .8]], [[NAH_T + .05, 'swipe-medium-firm', .7], [NAH_T + .15, 'reverse-whoosh-medium-strong', .6], [NAH_T + .35, 'faller-2s-strong', .6]]],
-  ['fall', 3.9, [['i1', .2]], [[0, 'bsb-wind-strong-outside', .5, { dur: 4.5 }], [3.4, 'cinematic-thunder-big', .2], [-2.0, 'faller-2s-strong', .75], [-1.0, 'whoosh-slow-hard', .6]]],
-  ['splash', 1.6, [['i2', .7]], [[.1, 'impact-heavy-soft', .9, { bright: 2 }], [.12, 'props-splash', 1, { rate: .7 }], [.16, 'props-splash', .9], [.3, 'oc-WATRBubl_WaterBubbles_LOOP_01', .45, { dur: 1.3 }], [.8, 'props-drip', .5]]],
+  ['fall', 3.4, [['i1', .15]], [[0, 'bsb-wind-strong-outside', .5, { dur: 4.5 }], [3.4, 'cinematic-thunder-big', .2], [-2.0, 'faller-2s-strong', .75], [-1.0, 'whoosh-slow-hard', .6]]],
+  ['splash', 1.3, [['i2', .35]], [[.1, 'impact-heavy-soft', .9, { bright: 2 }], [.12, 'props-splash', 1, { rate: .7 }], [.16, 'props-splash', .9], [.3, 'oc-WATRBubl_WaterBubbles_LOOP_01', .45, { dur: 1.3 }], [.8, 'props-drip', .5]]],
   ['slime', 4.7, [['j1', .3], ['j2', AF('j1', .2)]], [[0, 'oc-GORESqsh_BloodSquishSlimy_OS_02', .4], [.4, 'pop-small-bubble', .5], [1.7, 'props-drip', .3]]],
   ['gooseUp', 3.8, [['k1', .3]], [[0, 'props-drip', .3], [1.8, 'bass-rumble-medium', .4], [2.4, 'oc-CLOTHFlp_FlagFlapping_LOOP_01', .5, { dur: 1 }], [3.0, 'honk', 1], [3.0, 'impact-heavy-soft', .7, { bright: 2 }]]],
   ['chase', 3.4, [['k2', .2]], [[0, 'honk', .6], [1.0, 'click-snap-medium', .7], [1.05, 'whoosh-medium-soft', .4], [1.9, 'honk', .5], [2.55, 'click-snap-medium', .7], [2.6, 'whoosh-medium-soft', .4]]],
@@ -122,7 +122,7 @@ for (let i = 0; i < CAPS.length - 1; i++) CAPS[i].b = Math.min(CAPS[i].b, CAPS[i
 export const CUES = [];
 const S = id => SHOT[id].a;
 const GAIN = { n: 4.4, max: 4.4, lumina: 4.6, slime: 4.6, courier: 4.4, king: 7.5, succ: 9 };
-VO.forEach(v => CUES.push({ t: v.t, type: 'file', path: `projects/popal/assets/vo/ep1v10/${v.id}.wav`, gain: GAIN[v.who] ?? 4.4 }));
+VO.forEach(v => CUES.push({ t: v.t, type: 'file', path: `projects/popal/assets/vo/ep1v14/${v.id}.wav`, gain: GAIN[v.who] ?? 4.4 }));
 const M = 'projects/popal/assets/music/';
 const music = (file, t0, t1, gain, from = 0) => CUES.push({ t: t0, type: 'file', path: M + file, gain, from, dur: +(t1 - t0).toFixed(2), voice: false });
 music('calm.wav', 0, S('street'), .3);

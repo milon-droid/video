@@ -20,7 +20,7 @@ fi
 
 if [ "$what" = all ] || [ "$what" = qwen ]; then
   V=~/.venvs/qwentts
-  [ -x $V/bin/python ] || { python3 -m venv $V; $V/bin/"${TORCH[@]}"; $V/bin/pip install -q qwen-tts soundfile "huggingface_hub[cli]"; }
+  [ -x $V/bin/python ] || { python3 -m venv $V; $V/bin/"${TORCH[@]}"; $V/bin/pip install -q qwen-tts soundfile "huggingface_hub[cli]" faster-whisper; }  # faster-whisper — для post-vo (слова субтитров)
   HF=$V/bin/hf
   dl Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign ~/models/vd
   dl Qwen/Qwen3-TTS-12Hz-1.7B-Base ~/models/base
