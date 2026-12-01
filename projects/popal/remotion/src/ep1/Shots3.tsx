@@ -7,6 +7,7 @@ import { clamp, lerp, out, io, spr, win, shake, noise } from '../anim';
 import { C, FONT } from '../theme';
 import { Person, POSES, blendPose, runPose } from '../chars/Person';
 import { Slime, KingBull, ChibiSlime, Elf, Dragon, DragonFront, Goose } from '../chars/Cast';
+import { DragonLord } from '../chars/DragonLord';
 import { Street, Hall, Pond, Throne, Glow, Fork, Motes } from '../bg/Bg';
 import { Frame, Cam, InfoStand, Choice } from '../ui/Ui';
 import { mouth } from './Shots';
@@ -89,22 +90,42 @@ export const Walk: React.FC<P> = ({ t, T }) => { const sp = 160, V = 420, off = 
 // ───────────── Развилка: Макс и Желе, чиби-Желе спрашивает зрителей ─────────────
 export const ForkAsk: React.FC<P> = ({ t, T }) => { const look = t < 1.6 ? -1 : t < 2.6 ? 1 : Math.sin(t * 3), point = clamp((t - .75) / .3), hop = io(win(t, .05, .6)); /* Желе прыгает с земли к камере — поэтому крупнее */
   return (<Frame bg="#ff9a7a"><Cam z={lerp(1.0, 1.05, t / dur('forkAsk'))}><Fork t={T} />
-    <Person x={300} y={1520} s={.8} t={T} pose={POSES.stand} hold="pan" expr="neutral" eye={[look * .8, -.5]} headTilt={look * 5} />
+    <Person x={190} y={1540} s={.74} t={T} pose={POSES.stand} hold="pan" expr="neutral" eye={[look * .8, -.5]} headTilt={look * 5} />
     <ellipse cx={lerp(450, 690, hop)} cy={1530} rx={lerp(50, 110, hop)} ry={14} fill="#000" opacity={.18} />
     <ChibiSlime x={lerp(450, 690, hop)} y={lerp(1500, 1160, hop) - Math.sin(hop * Math.PI) * 170} s={lerp(.24, .7, hop)} t={T} mouth={mouth('slime', T)} point={point} look={look} />
   </Cam></Frame>); };
 
 // ───────────── Сплит-экран выбора: эльфийка или дракон ─────────────
-const ElfSide: React.FC<{ t: number }> = ({ t }) => (<g><rect width={540} height={1920} fill="#14382a" /><Glow x={270} y={760} r={520} c="#7dffb0" o={.45} id="elfS" />
-  {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M${i * 90 - 40},1920 L${i * 90 + 20},${420 + (i % 3) * 110} L${i * 90 + 80},1920 Z`} fill={i % 2 ? '#24583c' : '#1c4a32'} opacity={.9} />)}
-  <Elf x={270} y={1180} s={.9} t={t} />
-  <Motes n={26} t={t} c="#bfffd8" seed={61} area={[0, 300, 540, 1100]} vy={-30} size={8} /></g>);
-const DragonSide: React.FC<{ t: number }> = ({ t }) => (<g><rect width={540} height={1920} fill="#2a1010" /><Glow x={270} y={760} r={520} c="#ff6a2a" o={.4} id="drS" />
-  <path d="M-60,1920 L-60,560 Q270,260 600,560 L600,1920 Z" fill="#140606" />
-  {[-1, 1].map(sd => <path key={sd} d={`M${270 + sd * 40},900 L${270 + sd * 300},${470 + Math.sin(t * 1.4) * 14} L${270 + sd * 250},700 L${270 + sd * 330},740 L${270 + sd * 240},880 L${270 + sd * 310},960 L${270 + sd * 120},1010 Z`} fill="#5a1210" stroke="#8a2a1c" strokeWidth={6} strokeLinejoin="round" />)}
-  {(() => { const r = Math.max(0, Math.sin(t * 2.2)), f = Math.max(0, r - .45) / .55; return <g transform="translate(330,900) scale(-1,1)"><Dragon x={0} y={0} s={.98} t={t} roar={r * .8} />
-    {f > 0 && <g opacity={f}><path d={`M230,-40 Q${330 + f * 60},${-90 - f * 20} ${400 + f * 120},${-30 + Math.sin(t * 30) * 10} Q${330 + f * 60},40 235,0 Z`} fill="#ff8a1a" /><path d={`M235,-28 Q${310 + f * 40},-60 ${350 + f * 80},-24 Q${310 + f * 40},16 238,-8 Z`} fill="#ffe27a" /></g>}</g>; })()}
-  <Motes n={20} t={t} c="#ffb04a" seed={63} area={[0, 500, 540, 900]} vy={-60} size={6} /></g>);
+const ElfSide: React.FC<{ t: number }> = ({ t }) => (<g>{/* v2: волшебный лес — лучи сквозь кроны, стволы в глубину, руны, грибы, туман */}
+  <defs><linearGradient id="elfBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0a2a2a" /><stop offset=".5" stopColor="#14503a" /><stop offset="1" stopColor="#0a2a1e" /></linearGradient>
+    <linearGradient id="elfRay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d8ffe8" stopOpacity=".5" /><stop offset="1" stopColor="#d8ffe8" stopOpacity="0" /></linearGradient>
+    <linearGradient id="elfFog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#bfffe0" stopOpacity="0" /><stop offset="1" stopColor="#bfffe0" stopOpacity=".35" /></linearGradient></defs>
+  <rect width={540} height={1920} fill="url(#elfBg)" />
+  {[[60, 60, .45], [470, 50, .45], [160, 90, .7], [400, 110, .75], [-10, 150, 1], [540, 160, 1]].map(([x, w, d], i) => <g key={i} opacity={.5 + d * .5}>
+    <rect x={x - w / 2} y={0} width={w} height={1920} fill={d < .6 ? '#1f5a4a' : d < .9 ? '#163e30' : '#0c2418'} />
+    <rect x={x - w / 2} y={0} width={w * .25} height={1920} fill="#7dffb0" opacity={.12} />
+    {d > .6 && [500, 980, 1400].map(y => <text key={y} x={x} y={y + i * 40} textAnchor="middle" fontSize={w * .4} fill="#7dffd0" opacity={.35 + .3 * Math.sin(t * 2 + i + y)} fontFamily="serif">ᛟ</text>)}</g>)}
+  {[0, 1, 2].map(i => <path key={i} d={`M${120 + i * 140},0 L${40 + i * 160 + Math.sin(t * .5 + i) * 20},1800 L${110 + i * 160 + Math.sin(t * .5 + i) * 20},1800 L${170 + i * 140},0 Z`} fill="url(#elfRay)" opacity={.55 + .2 * Math.sin(t + i)} />)}
+  <Glow x={270} y={760} r={460} c="#7dffb0" o={.35} id="elfS" />
+  <Elf x={270} y={1180} s={1.0} t={t} />
+  <path d="M0,1700 Q270,1640 540,1700 L540,1920 L0,1920 Z" fill="#0c2418" />
+  {[[70, 1700], [140, 1730], [430, 1710], [480, 1740]].map(([x, y], i) => <g key={i} transform={`translate(${x},${y})`}><rect x={-6} y={-40} width={12} height={40} fill="#e8f0d8" /><ellipse cx={0} cy={-40} rx={30} ry={16} fill="#5affc8" /><Glow x={0} y={-40} r={50} c="#5affc8" o={.5 + .3 * Math.sin(t * 2 + i)} id={`elM${i}`} /></g>)}
+  <rect y={1300} width={540} height={620} fill="url(#elfFog)" />
+  <Motes n={34} t={t} c="#d8ffe8" seed={61} area={[0, 200, 540, 1500]} vy={-26} size={8} /></g>);
+const DragonSide: React.FC<{ t: number }> = ({ t }) => { const r = Math.max(0, Math.sin(t * 2.2)), f = Math.max(0, r - .45) / .55;
+  return (<g>{/* v2: логово в вулкане — скалы с подсветкой лавы, гора золота, лава, дым; дракон DragonLord */}
+  <defs><linearGradient id="drBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0c0406" /><stop offset=".6" stopColor="#3a0c0c" /><stop offset="1" stopColor="#8a2a10" /></linearGradient></defs>
+  <rect width={540} height={1920} fill="url(#drBg)" />
+  <path d="M-40,0 L-40,1920 L80,1920 L60,1300 L120,900 L60,500 L110,0 Z M580,0 L580,1920 L470,1920 L520,1200 L480,700 L540,300 Z" fill="#140606" />
+  <path d="M60,1300 L120,900 L60,500 M520,1200 L480,700 L540,300" stroke="#ff6a1a" strokeWidth={6} fill="none" opacity={.4} />
+  <Glow x={270} y={1500} r={600} c="#ff5a1a" o={.45} id="drS" />
+  <DragonLord t={t} roar={r * .8} />
+  {f > 0 && <g opacity={f} transform={`translate(${30 + Math.sin(t * .9) * 10},${800})`}><path d={`M0,0 Q${-120 - f * 60},${-40} ${-260 - f * 120},${20 + Math.sin(t * 30) * 14} Q${-120 - f * 60},${80} 10,40 Z`} fill="#ff8a1a" /><path d={`M0,10 Q${-90 - f * 40},-10 ${-170 - f * 80},24 Q${-90 - f * 40},56 6,32 Z`} fill="#ffe27a" /></g>}
+  {/* гора золота с бликами */}
+  <path d="M0,1920 L0,1720 Q130,1620 270,1690 Q400,1610 540,1700 L540,1920 Z" fill="#c8901e" />
+  {Array.from({ length: 22 }, (_, i) => <circle key={i} cx={(i * 47) % 540} cy={1720 + (i * 37) % 160} r={14} fill={i % 3 ? '#ffd23f' : '#e8a82a'} stroke="#8a5a10" strokeWidth={3} />)}
+  {Array.from({ length: 5 }, (_, i) => { const k = (t * .8 + i * .2) % 1; return <path key={'g' + i} d={`M${60 + i * 100},${1730 + (i % 2) * 60} m-14,0 l14,-4 l14,4 l-14,4 Z M${60 + i * 100},${1716 + (i % 2) * 60} l4,14 l-4,14 l-4,-14 Z`} fill="#fff" opacity={Math.sin(k * 3.14)} />; })}
+  <Motes n={30} t={t} c="#ffb04a" seed={63} area={[0, 400, 540, 1300]} vy={-70} size={6} /></g>); };
 export const Split: React.FC<P> = ({ t, T }) => (<Choice t={t} left={{ title: 'ЭЛЬФИЙКИ', sub: 'ЛЕС ЭЛЬФИЕК', col: '#7dffb0', art: <ElfSide t={T} /> }} right={{ title: 'ДРАКОН', sub: 'ЛОГОВО ДРАКОНА', col: '#ff9a5a', art: <DragonSide t={T} /> }}
   center={<div style={html({ left: 0, width: 1080, top: 1330, textAlign: 'center', opacity: out(win(t, 1.2, 1.4)) })}><div style={{ transform: `scale(${spr(t, 1.2, { damping: 10 })})`, fontWeight: 900, fontSize: 70, lineHeight: 1.08, color: '#ffd23f', WebkitTextStroke: '13px #14121c', paintOrder: 'stroke fill' }}>ПИШИТЕ В КОММЕНТАХ:<br /><span style={{ color: '#7dffb0' }}>А</span><span style={{ color: '#fff' }}> или </span><span style={{ color: '#ff9a5a' }}>Б</span><span style={{ color: '#fff' }}>?</span></div>
     <div style={{ marginTop: 26, opacity: out(win(t, 2.2, 2.5)) }}><span style={{ background: '#ffd23f', color: '#14121c', fontWeight: 900, fontSize: 40, padding: '8px 24px', borderRadius: 12 }}>СЕРИЯ 2 — ПО ВАШЕМУ ВЫБОРУ</span></div></div>} />);

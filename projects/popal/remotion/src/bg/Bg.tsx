@@ -261,20 +261,63 @@ export const HellLand: React.FC<{ t: number; lightning?: number }> = ({ t, light
 </g>);
 
 // ───── Развилка: только две дороги — к эльфийкам (лес) и к дракону (гора) ─────
-export const Fork: React.FC<{ t: number }> = ({ t }) => (<g>
-  <defs><linearGradient id="fkS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5a3a8a" /><stop offset=".55" stopColor="#ff9a7a" /><stop offset="1" stopColor="#ffd59a" /></linearGradient></defs>
-  <rect width={1080} height={1920} fill="url(#fkS)" />
-  <circle cx={540} cy={980} r={120} fill="#fff1c0" /><Glow x={540} y={980} r={480} c="#fff0b0" o={.6} id="fkSun" />
-  {/* слева светящийся лес эльфиек */}
-  {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M${-40 + i * 70},1180 L${-10 + i * 70},${700 + (i % 3) * 70} L${20 + i * 70 + 30},1180 Z`} fill={i % 2 ? '#2f7a52' : '#245e40'} />)}
-  <Glow x={200} y={980} r={300} c="#7dffb0" o={.5} id="fkElf" />
-  {/* справа гора дракона с дымом */}
-  <path d="M600,1180 L800,700 L880,780 L960,640 L1120,1180 Z" fill="#3a2430" /><ellipse cx={880} cy={960} rx={70} ry={50} fill="#140808" />
-  {[-1, 1].map(sd => <ellipse key={sd} cx={880 + sd * 26} cy={958} rx={12} ry={6} fill="#ffd23f" opacity={.6 + .4 * Math.sin(t * 2)} />)}
-  {Array.from({ length: 4 }, (_, i) => { const k = (t * .4 + i * .25) % 1; return <circle key={i} cx={960 + Math.sin(i + t) * 30} cy={620 - k * 300} r={30 + k * 70} fill="#7a6a6a" opacity={.35 * (1 - k)} />; })}
-  <path d="M0,1150 Q540,1100 1080,1150 L1080,1920 L0,1920 Z" fill="#6a8a5a" />
-  {/* две дороги из одной точки */}
-  <path d="M470,1920 L520,1400 L560,1400 L610,1920 Z" fill="#c9a77a" />
-  <path d="M520,1410 Q360,1300 120,1200 L180,1180 Q400,1260 540,1380 Z" fill="#c9a77a" /><path d="M560,1410 Q720,1300 940,1190 L880,1170 Q680,1260 540,1380 Z" fill="#c9a77a" />
-  {Array.from({ length: 12 }, (_, i) => { const x = i * 95, h = 60 + hash(i) * 40; return <path key={i} d={`M${x},1920 Q${x + 6 + Math.sin(t * 2 + i) * 6},${1920 - h} ${x + 14},${1920 - h * 1.6}`} stroke="#3f6a3a" strokeWidth={10} fill="none" />; })}
-</g>);
+export const Fork: React.FC<{ t: number }> = ({ t }) => { /* v2 (2026-12-01, «развилка слабая по рисовке»): живописный закат, глубина в 5 слоёв, лес эльфиек и вулкан дракона */
+  const tree = (x: number, y: number, h: number, i: number, far: number) => { const sw = Math.sin(t * 1.1 + i) * 6 * (1 - far);
+    const c1 = far > .5 ? '#3a7a6a' : '#1f6a46', c2 = far > .5 ? '#5aa08a' : '#2f8a5a', c3 = far > .5 ? '#8ad0b0' : '#6adf9a';
+    return (<g key={`${x}${y}`} opacity={1 - far * .25}><path d={`M${x - h * .04},${y} L${x - h * .02},${y - h * .55} L${x + h * .02},${y - h * .55} L${x + h * .04},${y} Z`} fill={far > .5 ? '#3a4a4a' : '#3a2a22'} />
+      {[0, 1, 2].map(k => <path key={k} d={`M${x - h * (.26 - k * .06) + sw * k},${y - h * (.36 + k * .2)} Q${x + sw * (k + 1)},${y - h * (.78 + k * .2)} ${x + h * (.26 - k * .06) + sw * k},${y - h * (.36 + k * .2)} Q${x + sw * k},${y - h * (.3 + k * .2)} ${x - h * (.26 - k * .06) + sw * k},${y - h * (.36 + k * .2)} Z`} fill={k === 1 ? c2 : c1} />)}
+      <path d={`M${x + h * .05 + sw},${y - h * .9} Q${x + h * .18 + sw},${y - h * .7} ${x + h * .2 + sw},${y - h * .5}`} stroke={c3} strokeWidth={Math.max(3, h * .02)} fill="none" opacity={.7} strokeLinecap="round" /></g>); };
+  const fire = .7 + .3 * Math.sin(t * 6) * Math.sin(t * 3.7);
+  return (<g>
+    <defs><linearGradient id="fkS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a1a5a" /><stop offset=".35" stopColor="#8a4a8a" /><stop offset=".55" stopColor="#ff8a6a" /><stop offset=".68" stopColor="#ffc88a" /><stop offset="1" stopColor="#ffe0a8" /></linearGradient>
+      <linearGradient id="fkRoad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e8c890" /><stop offset="1" stopColor="#a8784a" /></linearGradient>
+      <linearGradient id="fkGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7aa86a" /><stop offset="1" stopColor="#2f5a32" /></linearGradient>
+      <linearGradient id="fkVolc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a1418" /><stop offset="1" stopColor="#5a2a2a" /></linearGradient>
+      <linearGradient id="fkHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffd0a0" stopOpacity="0" /><stop offset="1" stopColor="#ffd0a0" stopOpacity=".55" /></linearGradient>
+      <radialGradient id="fkRay" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#fff4d0" stopOpacity=".5" /><stop offset="1" stopColor="#fff4d0" stopOpacity="0" /></radialGradient></defs>
+    <rect width={1080} height={1920} fill="url(#fkS)" />
+    {/* солнце и лучи */}
+    <g transform={`rotate(${t * 3} 540 1000)`}>{Array.from({ length: 10 }, (_, i) => <path key={i} d={`M540,1000 L${540 + Math.cos(i * .628) * 1300},${1000 + Math.sin(i * .628) * 1300} L${540 + Math.cos(i * .628 + .12) * 1300},${1000 + Math.sin(i * .628 + .12) * 1300} Z`} fill="#fff0c8" opacity={.1} />)}</g>
+    <Glow x={540} y={1000} r={560} c="#fff0b0" o={.65} id="fkSun" /><circle cx={540} cy={1000} r={110} fill="#fff4cc" />
+    {/* облака с подсветкой снизу */}
+    {[[170, 520, 1], [820, 430, .8], [420, 300, .7], [960, 690, .6]].map(([x, y, k], i) => { const dx = (t * 14 * k) % 200; return <g key={i} transform={`translate(${x + dx},${y}) scale(${k})`}>
+      <ellipse cx={0} cy={0} rx={190} ry={46} fill="#b87aa8" /><ellipse cx={-60} cy={-28} rx={110} ry={50} fill="#c88ab0" /><ellipse cx={70} cy={-22} rx={120} ry={44} fill="#c48aac" />
+      <ellipse cx={0} cy={22} rx={170} ry={18} fill="#ffc09a" opacity={.8} /></g>; })}
+    {/* дракон в небе (силуэт) */}
+    <g transform={`translate(${880 - (t * 30) % 400},${380 + Math.sin(t * 1.5) * 20}) scale(.55)`} opacity={.85}>
+      <path d={`M0,0 Q-60,-10 -120,10 L-60,0 Q-20,${-90 - Math.sin(t * 5) * 50} 40,${-120 - Math.sin(t * 5) * 60} Q20,-30 60,-10 Q120,-40 170,-20 Q130,0 90,10 Q40,20 0,0 Z`} fill="#2a1020" /></g>
+    {/* дальние слои: эльфийская башня слева, горы справа — дымка */}
+    <path d="M150,1180 L160,760 Q175,720 190,760 L200,1180 Z" fill="#6aa8a0" opacity={.75} /><path d="M140,770 L175,690 L210,770 Z" fill="#7dd8c0" opacity={.8} />
+    <Glow x={175} y={720} r={90} c="#7dffd0" o={.8} id="fkTw" />
+    <path d="M560,1180 L700,860 L760,920 L860,600 L930,700 L1000,640 L1120,1180 Z" fill="url(#fkVolc)" />
+    <path d="M840,630 L860,600 L880,630 Q860,640 840,630 Z" fill="#ff6a1a" opacity={fire} />
+    {[[860, 640, 760, 1000], [870, 650, 930, 960]].map(([x1, y1, x2, y2], i) => <path key={i} d={`M${x1},${y1} Q${(x1 + x2) / 2 + 20},${(y1 + y2) / 2} ${x2},${y2}`} stroke="#ff7a1a" strokeWidth={9} fill="none" opacity={fire} strokeLinecap="round" />)}
+    <Glow x={860} y={640} r={200} c="#ff5a1a" o={.6 * fire} id="fkCr" />
+    {Array.from({ length: 6 }, (_, i) => { const k = (t * .3 + i / 6) % 1; return <ellipse key={i} cx={862 + Math.sin(i * 2 + t) * 30 + k * 60} cy={600 - k * 420} rx={40 + k * 110} ry={30 + k * 70} fill="#4a3a44" opacity={.5 * (1 - k)} />; })}
+    {/* пещера с глазами */}
+    <path d="M820,1060 Q880,960 960,1060 Z" fill="#0c0406" /><Glow x={890} y={1035} r={70} c="#ffb020" o={.5} id="fkCv" />
+    {[-1, 1].map(sd => <ellipse key={sd} cx={890 + sd * 18} cy={1036} rx={9} ry={4} fill="#ffd23f" opacity={Math.sin(t * .8) > -.7 ? 1 : 0} />)}
+    <rect y={760} width={1080} height={440} fill="url(#fkHaze)" />
+    {/* средний слой: лес эльфиек слева с фонарями и аркой */}
+    {[[30, 1200, 520, 1], [120, 1190, 460, 2], [250, 1200, 400, 3], [330, 1190, 330, 4]].map(([x, y, h, i]) => tree(x, y, h, i, .2))}
+    <path d="M200,1200 L200,1060 Q260,990 320,1060 L320,1200" stroke="#d8f0e0" strokeWidth={14} fill="none" /><path d="M200,1090 Q260,1020 320,1090" stroke="#7dffb0" strokeWidth={5} fill="none" opacity={.8} />
+    {[[205, 1090], [315, 1090]].map(([x, y], i) => <g key={i}><Glow x={x} y={y} r={60} c="#bfffd8" o={.7 + .3 * Math.sin(t * 3 + i)} id={`fkL${i}`} /><circle cx={x} cy={y} r={9} fill="#eafff2" /></g>)}
+    <Motes n={26} t={t} c="#c8ffd8" seed={71} area={[0, 760, 480, 520]} vy={-14} size={7} />
+    {/* правый средний: скалы, кости у дороги */}
+    <path d="M700,1200 L760,1110 L830,1140 L900,1080 L1080,1120 L1080,1220 Z" fill="#3a2226" />
+    <g transform="translate(980,1215)"><path d="M-40,0 Q0,-40 40,0" stroke="#e8dcc8" strokeWidth={10} fill="none" /><circle cx={-50} cy={-6} r={16} fill="#e8dcc8" /><ellipse cx={-54} cy={-8} rx={4} ry={5} fill="#2a1418" /></g>
+    {/* земля и две дороги в перспективе */}
+    <path d="M0,1180 Q540,1150 1080,1180 L1080,1920 L0,1920 Z" fill="url(#fkGround)" />
+    <path d="M440,1920 L515,1430 L565,1430 L640,1920 Z" fill="url(#fkRoad)" />
+    <path d="M515,1440 Q380,1320 240,1205 L285,1196 Q420,1300 548,1410 Z" fill="url(#fkRoad)" /><path d="M565,1440 Q700,1320 850,1205 L805,1196 Q680,1300 532,1410 Z" fill="url(#fkRoad)" />
+    <path d="M500,1920 L535,1440 M580,1920 L548,1440" stroke="#8a5a32" strokeWidth={5} opacity={.5} />
+    {/* указатель */}
+    <g transform="translate(540,1430)"><rect x={-9} y={-250} width={18} height={250} fill="#6a4228" stroke="#2a1408" strokeWidth={3} />
+      <g transform={`rotate(${-8 + Math.sin(t * 1.4) * 1.5} 0 -200)`}><path d="M-10,-226 L-170,-226 L-200,-196 L-170,-166 L-10,-166 Z" fill="#8a5a32" stroke="#2a1408" strokeWidth={4} /><text x={-100} y={-184} textAnchor="middle" fontSize={44}>🌿</text></g>
+      <g transform={`rotate(${7 + Math.sin(t * 1.2) * 1.5} 0 -140)`}><path d="M10,-160 L170,-160 L200,-130 L170,-100 L10,-100 Z" fill="#8a5a32" stroke="#2a1408" strokeWidth={4} /><text x={100} y={-118} textAnchor="middle" fontSize={44}>🔥</text></g></g>
+    {/* передний план: камни, трава, цветы — глубина */}
+    <ellipse cx={90} cy={1880} rx={160} ry={70} fill="#3a4a3a" /><ellipse cx={70} cy={1860} rx={120} ry={40} fill="#5a6a5a" />
+    <ellipse cx={1010} cy={1900} rx={180} ry={80} fill="#3a2a2a" /><ellipse cx={990} cy={1874} rx={130} ry={40} fill="#5a4040" />
+    {Array.from({ length: 22 }, (_, i) => { const x = i * 52 + hash(i) * 30, h = 70 + hash(i + 3) * 60; return <path key={i} d={`M${x},1920 Q${x + 8 + Math.sin(t * 2 + i) * 8},${1920 - h} ${x + 18},${1920 - h * 1.5}`} stroke={i % 3 ? '#2f5a2a' : '#4a7a3a'} strokeWidth={9} fill="none" strokeLinecap="round" />; })}
+    {[150, 330, 760, 930].map((x, i) => <g key={x} transform={`translate(${x},${1760 + (i % 2) * 40})`}><circle r={10} fill={i < 2 ? '#bfffd8' : '#ffb04a'} /><circle r={4} fill="#fff" /></g>)}
+  </g>); };
