@@ -4,7 +4,8 @@ python3 projects/pesok/audio/score.py → projects/pesok/audio/mix.wav (48 кГ�
 Таймкоды — из story.js (SHOTS)."""
 import numpy as np, wave, json, os
 SR = 48000
-DUR = 57.0
+OFF = 1.4                 # новый хук: вся история сдвинута на OFF (времена ниже — в часах истории, хук — отрицательные)
+DUR = OFF + 57.0 + 3.6    # реальная длина: хук + история + лайк/подписка
 ROOT = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(ROOT, '../../../assets/sfx-library')
 rng = np.random.default_rng(7)
@@ -13,8 +14,9 @@ L = np.zeros(N); R = np.zeros(N); RV = np.zeros(N)  # RV — посыл на р�
 
 def tt(d): return np.arange(int(SR * d)) / SR
 def add(sig, t, g=1., pan=0., rev=0.):
-    i = int(t * SR); sig = np.asarray(sig) * g
+    i = int((t + OFF) * SR); sig = np.asarray(sig) * g
     if i >= N: return
+    if i < 0: sig = sig[-i:]; i = 0
     n = min(len(sig), N - i); s = sig[:n]
     L[i:i+n] += s * np.sqrt((1 - pan) / 2) * 1.414; R[i:i+n] += s * np.sqrt((1 + pan) / 2) * 1.414
     if rev: RV[i:i+n] += s * rev
@@ -78,7 +80,7 @@ def fade(x, a=.05, b=.2):
 # ---------------- таймкоды (story.js)
 SH = [0, 3.4, 7.4, 13.4, 17.6, 22.8, 27.0, 31.2, 35.0, 38.6, 42.6, 45.2, 51.6, 57.0]
 TR = {3.4: 1.2, 7.4: 1.1, 13.4: 1.1, 17.6: 1.0, 22.8: 1.1, 27.0: 1.2, 31.2: 1.1, 35.0: .9, 38.6: 1.0, 42.6: .7, 45.2: 1.2}
-LINES = [(3.6, 'The day she was born, I had 18,000 left.'), (6.7, 'Felt like forever.'), (8.6, 'Daddy, build a castle with me?'), (10.9, 'Later.'),
+LINES = [(-1.35, 'Daddy, build a castle with me?'), (.38, 'Later.'), (1.05, 'I said later for 40 years.'), (3.6, 'The day she was born, I had 18,000 left.'), (6.7, 'Felt like forever.'), (8.6, 'Daddy, build a castle with me?'), (10.9, 'Later.'),
          (14.4, 'Can we go to the beach?'), (16.2, 'Later, sweetie.'), (19.2, 'Dad, look!'), (20.55, 'Later.'), (23.3, 'Beach this weekend?'),
          (25.0, 'Later, Dad.'), (27.9, 'Bye, Dad!'), (31.3, 'I kept saying later.'), (33.3, 'The sand kept falling.'),
          (35.6, 'Then one day, the top was almost empty.'), (40.2, 'Grandpa, build a castle with me?')]
@@ -134,10 +136,12 @@ def theme(t0, bars=9, mb=1., gt=1., st=0., speed=1., detune=0., minor=False, sta
     return t0 + bars * 3 * bt
 
 # ---------------- монтаж музыки
-# хук: три ноты шкатулки + низкий удар
-for i, n in enumerate([78, 81, 86]): add(musicbox(nt(n), 2.6, .2), .02 + i * .22, pan=.2, rev=.4)
-add(sine(np.linspace(70, 38, int(SR * 1.6)), 1.6) * env(int(SR * 1.6), .004, .45) * .55, 0.0)
-add(fftfilt(brown(1.6), 20, 140) * env(int(SR * 1.6), .002, .35) * .35, 0.0)
+# хук: девочка в часах — робкая шкатулка; «Later.» — нота обрывается, глухой удар; рассыпается — песок, низкий гул
+for i, (n, b) in enumerate(MEL[:4]): add(musicbox(nt(n), 1.6 if i < 3 else .5, .14), -1.38 + sum(bb for _, bb in MEL[:i]) * BT * .55, pan=.2, rev=.4)
+add(sine(np.linspace(62, 34, int(SR * 1.8)), 1.8) * env(int(SR * 1.8), .004, .55) * .36, .36)
+add(fftfilt(brown(1.6), 20, 140) * env(int(SR * 1.6), .002, .4) * .2, .36)
+add(musicbox(nt(69) * .985, 3.0, .1), .5, rev=.7)                                         # повисшая расстроенная нота
+add(pad(nt(38), 3.6, .045, .8, 1.4, cold=.6), .9, rev=.6)
 add(sine(np.linspace(60, 36, int(SR * 1.4)), 1.4) * env(int(SR * 1.4), .004, .4) * .4, 3.3)   # удар на входе в историю
 # 3.4–10.85: тема тепло (шкатулка + гитара)
 theme(3.6, bars=4, mb=1, gt=.8)
@@ -172,7 +176,7 @@ add(bell(nt(86), 3.5, .1), 43.55, rev=.5)
 theme(45.25, bars=9, mb=1.1, gt=1., st=1.)
 # 51.2 последняя песчинка — колокольчик, финальный аккорд и тишина песка
 add(bell(nt(90), 4.0, .14), 51.22, rev=.7); add(bell(nt(86), 4.0, .08), 51.25, rev=.7)
-for c in [38, 50, 57, 62, 66, 69]: add(pad(nt(c), 5.6, .03, 1.2, 2.8), 51.4, rev=.6)
+for c in [38, 50, 57, 62, 66, 69]: add(pad(nt(c), 9.2, .024, 1.2, 2.4), 51.4, rev=.6)
 for i, n in enumerate([74, 78, 81, 86]): add(musicbox(nt(n), 3.5, .06), 52.0 + i * .5, pan=.2, rev=.6)
 MUS_END = True
 
@@ -180,11 +184,12 @@ MUS_END = True
 def bed(name, t0, t1, off, rms, fi=.6, fo=.8, pan=0., rev=0., rate=1.):
     x = rec(name, off, t1 - t0, rate); x = fade(norm(x, rms), fi, fo); add(x, t0, pan=pan, rev=rev)
 # песочные часы — шорох всё время, громче в хуке и на крупном плане
-bed('hourglass', 0, 3.6, 20, .06, .01, .4)
+bed('hourglass', -OFF, 3.6, 20, .05, .3, .4)
 bed('hourglass', 3.4, 35.2, 60, .012, 1., 1.)
 bed('hourglass', 35.0, 38.8, 120, .05, .3, .6)
 bed('hourglass', 45.2, 51.25, 200, .02, 1.2, .05)          # струя останавливается на последней песчинке
-bed('pour-glass1', 0, 2.2, 3, .05, .01, .9, pan=-.1)
+bed('pour-glass1', .92, 2.5, 3, .07, .08, .8, pan=-.1, rev=.2)          # девочка рассыпается
+bed('grainy', .95, 2.2, 5, .04, .05, .6, pan=.1)
 # переходы — ладонь сметает песок / песок сыплется
 for i, (t, d) in enumerate(TR.items()):
     nm = ['pour-glass1', 'brush', 'grainy', 'pour-glass2', 'brush', 'pour-sand', 'grainy', 'brush', 'grainy', 'pour-glass2', 'pour-glass1'][i]
@@ -195,13 +200,13 @@ def writing(t, n):
     x = rec('brush', 10 + (t * 3.7) % 30, d + .1); x = fftfilt(x, 1500, 9000); x = fade(norm(x, .03), .02, .08)
     add(x, t, pan=.1, rev=.1)
 for t, s in LINES: writing(t, len(s))
-writing(0.0, 15); writing(.55, 12); writing(43.6, 4)
+writing(43.6, 4)
 writing(51.8, 24); writing(53.3, 18); writing(53.9, 15)
 # дождь, прибой, чайки
 bed('rain', 13.0, 18.2, 20, .06, .8, .9, rev=.1)
 bed('surf', 17.4, 23.2, 2, .035, .8, 1.0)
 x = rec('surf', 14, 3.0); add(fade(norm(x, .07), .5, 1.2), 21.0)                 # волна смывает замок
-bed('surf', 45.0, 57.0, 8, .03, 1.2, .1)
+bed('surf', 45.0, 60.6, 8, .03, 1.2, 1.0)
 bed('seagull', 17.9, 19.6, 0, .03, .05, .4, pan=-.4, rev=.3); bed('seagull', 46.2, 47.8, 1.5, .025, .05, .4, pan=.4, rev=.3)
 # шаги
 bed('childsteps', 7.4, 8.7, 4, .05, .05, .2, pan=-.4)
@@ -235,6 +240,20 @@ for i in range(10): LB('impact-light-soft', 45.7 + i * .3, .16, (i % 2 - .5) * .
 LB('impact-medium-soft', 47.2, .35, -.2)                                              # ведёрко — башня
 LB('foley-plastic-slide', 46.6, .3, -.2)
 
+# ---------------- 57.0+: лайк и подписка песком
+C0 = 57.0
+bed('brush', C0 - .05, C0 + .8, 31, .06, .1, .3, pan=.2, rev=.15)                       # ладонь сметает
+bed('pour-glass2', C0 + .2, C0 + 1.2, 14, .06, .1, .25, pan=-.25, rev=.15)                # сердце насыпается
+for t in (1.28, 1.52): LB('foley-glass-touch', C0 + t, .5, -.2); LB('click-tap-soft', C0 + t, .35, -.2)
+LB('shimmer-short-sparkle', C0 + 1.6, .3, -.25, rev=.3)                                   # сердце вспыхивает
+add(bell(nt(90), 2.5, .09), C0 + 1.62, pan=-.25, rev=.6); add(bell(nt(86), 2.5, .06), C0 + 1.66, pan=-.25, rev=.6)
+bed('pour-glass1', C0 + 1.75, C0 + 2.55, 22, .05, .1, .2, pan=.25, rev=.15)              # колокольчик насыпается
+for j in range(3):                                                                          # звенит: три размаха, затухая
+    tr = 1 + .5 * np.sin(2 * np.pi * 7 * tt(2.4)); add(bell(nt(83), 2.4, .1 * .7 ** j) * tr, C0 + 2.6 + j * .31, pan=.25 + (j % 2) * .1, rev=.5)
+LB('pop-small-in', C0 + 2.64, .35, .3)                                                     # «+»
+writing(C0 + 1.7, 4); writing(C0 + 2.65, 9)
+for i, n in enumerate([74, 78, 81]): add(musicbox(nt(n), 2.5, .06), C0 + 2.9 + i * .22, pan=.2, rev=.6)
+
 # ---------------- реверб и сведение
 def reverb(x, sec=2.4):
     n = int(SR * sec); ir = rng.standard_normal(n) * np.exp(-np.arange(n) / SR / (sec / 6.9)); ir = fftfilt(ir, 200, 6000)
@@ -249,14 +268,14 @@ for vid, t in VO.items():
     import subprocess
     raw = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', os.path.join(VOD, vid + '.wav'), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout
     x = np.frombuffer(raw, dtype=np.float32).astype(float); x = norm(x, .16 if vid.startswith(('n', 'o')) else .15)  # n2f — ускоренная n2
-    i = int(t * SR); n = min(len(x), N - i); VLEN[vid] = n; V[i:i+n] += x[:n]; VR[i:i+n] += x[:n] * (.12 if vid[0] in 'gdtwk' else .06)
+    i = int((t + OFF) * SR); n = min(len(x), N - i); VLEN[vid] = n; V[i:i+n] += x[:n]; VR[i:i+n] += x[:n] * (.12 if vid[0] in 'gdtwk' else .06)
 env_v = np.convolve(np.abs(V), np.ones(int(SR * .05)) / (SR * .05), 'same')
 act = np.convolve((env_v > .01).astype(float), np.ones(int(SR * .5)) / (SR * .5), 'same')
 duck = 1 - .8 * np.clip(act, 0, 1)
 vrv = reverb(VR, 1.4)
 bgm = (Lm + Rm) / 2 * duck
 for vid, t in VO.items():
-    i0 = int(t * SR); i1 = i0 + VLEN[vid]
+    i0 = int((t + OFF) * SR); i1 = i0 + VLEN[vid]
     rv_ = np.sqrt(np.mean(V[i0:i1] ** 2)) + 1e-9; rb = np.sqrt(np.mean(bgm[i0:i1] ** 2)) + 1e-9
     print(f"голос/фон {vid}: {20 * np.log10(rv_ / rb):+.1f} дБ")
 Lm = Lm * duck + V * 1.0 + vrv; Rm = Rm * duck + V * 1.0 + np.roll(vrv, int(SR * .011))

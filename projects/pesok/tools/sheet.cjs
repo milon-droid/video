@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   const [out, ...ts] = process.argv.slice(2); const S = +(process.env.SCALE || .3);
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 720, height: 1280 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
-  await p.goto('file://' + path.resolve(__dirname, '../src/scene.html'));
+  await p.goto('file://' + path.resolve(__dirname, '../src/scene.html')); if (process.env.LOOK) await p.evaluate(v => { E.LOOK = +v; }, process.env.LOOK);
   const imgs = [];
   for (const t of ts) { await p.evaluate(t => window.renderFrame(+t), t); imgs.push(await p.evaluate(() => document.getElementById('c').toDataURL('image/png'))); }
   if (errs.length) console.log('ERR', errs.slice(0, 5));

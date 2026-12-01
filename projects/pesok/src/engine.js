@@ -106,6 +106,7 @@
   // mode: 'carve' — процарапать (светлое по песку), 'sand' — насыпать (тёмное по свету). p — доля написанного
   E.write = function (c, str, x, y, size, p = 1, o = {}) {
     const T = E.textPolys(str, o.font || 'scripts', size, o.align || 'c'); if (p <= 0) return T;
+    if ((E.LOOK ?? 1) > 0 && !o.mode && o.keep !== true) { const m = c.getTransform(); if (Math.abs(m.a - RS) < 1e-6 && Math.abs(m.e) < 1e-6 && Math.abs(m.f) < 1e-6 && y > (E.bandY ?? 815) - 30) o = Object.assign({}, o, { mode: 'sand', w: (o.w || size * .11) * 1.08 }); }
     const lim = T.L * clamp(p), w = o.w || size * .11;
     c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot);
     let acc = 0;
@@ -179,7 +180,7 @@
   in vec2 p; out vec2 uv; void main(){ uv = p*.5+.5; gl_Position = vec4(p,0,1); }`;
   const fs = `#version 300 es
   precision highp float; in vec2 uv; out vec4 o;
-  uniform sampler2D D; uniform vec2 res; uniform vec4 cam; uniform float t, warm, lampX, lampY, expo, dust, rs, gf, bandY;
+  uniform sampler2D D; uniform vec2 res; uniform vec4 cam; uniform float t, warm, lampX, lampY, expo, dust, rs, gf, bandY, lk;
   uniform vec3 cA, cB;
   float h(vec2 p){ vec3 p3 = fract(vec3(p.xyx)*.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y)*p3.z); }
   float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
@@ -203,11 +204,11 @@
     float T = exp(-th*5.2);
     // лампа под стеклом: горячее пятно + спад к краям
     vec2 l = vec2(lampX, lampY)*res; float r = length((px - l)/res.y);
-    float lamp = 1.15*exp(-r*r*2.1) + .25;
+    float lamp = mix(1.15*exp(-r*r*2.1) + .25, .92*exp(-r*r*1.5) + .44, lk);   // lk: мягче пятно, светлее края
     vec3 back = mix(cB, cA, clamp(lamp-.2, 0., 1.)) * lamp;
     float bk = smoothstep(bandY + 10.*rs, bandY + 50.*rs, px.y);
     back = mix(back, vec3(1.25, 1.12, .92), bk);
-    vec3 col = back * T;
+    vec3 col = back * mix(T, .22 + .78*T, lk);                            // lk: толстый песок — тёмно-коричневый, не чёрный
     // ореол света через край (halation) — размытая плотность из мип-уровней
     float bl = textureLod(D, tu, 4.5 + log2(rs)).a, bl2 = textureLod(D, tu, 6. + log2(rs)).a;
     col += back * (exp(-bl*4.) - T) * .16 * (1.-d);
@@ -218,8 +219,8 @@
     col += vec3(.33,.22,.12) * step(.992, g1) * top * .35;                  // блестящие песчинки
     col *= expo;
     // виньетка, зерно плёнки, мягкое тональное сжатие
-    vec2 vv = uv-.5; col *= 1. - dot(vv*vec2(1.05,.8), vv*vec2(1.05,.8))*.9;
-    col += (g3-.5)*.016;
+    vec2 vv = uv-.5; col *= 1. - dot(vv*vec2(1.05,.8), vv*vec2(1.05,.8))*mix(.9, .5, lk);
+    col += (g3-.5)*.016*(1.-.6*lk);
     col = col/(1.+col*.18);
     col = pow(max(col, 0.), vec3(.95));
     o = vec4(col, 1);
@@ -245,7 +246,7 @@
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, D); gl.generateMipmap(gl.TEXTURE_2D);
-    gl.uniform2f(U('res'), PW, PH); gl.uniform1f(U('rs'), RS); gl.uniform1f(U('gf'), RS > 1 ? 2.1 : 1.35); gl.uniform1f(U('bandY'), (E.bandY ?? 815) * RS); const c = E.cam; gl.uniform4f(U('cam'), c.x, c.y, c.z, c.r || 0);
+    gl.uniform2f(U('res'), PW, PH); gl.uniform1f(U('rs'), RS); gl.uniform1f(U('gf'), RS > 1 ? 2.1 : 1.35); gl.uniform1f(U('bandY'), (E.bandY ?? 815) * RS); gl.uniform1f(U('lk'), E.LOOK ?? 1); const c = E.cam; gl.uniform4f(U('cam'), c.x, c.y, c.z, c.r || 0);
     gl.uniform1f(U('t'), t); gl.uniform1f(U('lampX'), E.light.x); gl.uniform1f(U('lampY'), E.light.y);
     gl.uniform1f(U('expo'), E.light.expo); gl.uniform1f(U('dust'), E.light.dust);
     gl.uniform3f(U('cA'), ...E.light.a); gl.uniform3f(U('cB'), ...E.light.b);
