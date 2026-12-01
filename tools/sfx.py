@@ -430,8 +430,10 @@ def main():
             x = np.frombuffer(raw, dtype=np.float32).astype(np.float64) * c.get("gain", 1.0)
             if c.get("from"): x = x[int(c["from"] * SR):]  # начать файл не с начала
             if c.get("dur"):  # обрезать с короткими затуханиями
-                x = x[:int(c["dur"] * SR)].copy(); f = min(len(x) // 2, int(0.05 * SR))
-                if f: x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f)
+                x = x[:int(c["dur"] * SR)].copy()
+                fi = min(len(x) // 2, int(c.get("fin", 0.05) * SR)); fo = min(len(x) // 2, int(c.get("fout", 0.05) * SR))  # "fin"/"fout" — плавные входы/выходы музыки (с)
+                if fi: x[:fi] *= np.linspace(0, 1, fi)
+                if fo: x[-fo:] *= np.linspace(1, 0, fo)
         else:
             x = phone_bright(gen(c), c) * c.get("gain", 0.7)
         i = int((c["t"] - shift) * SR)

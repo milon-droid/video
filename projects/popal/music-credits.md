@@ -1,0 +1,16 @@
+# Музыка «ПОПАЛ» — OpenGameArt, все CC0 (указывать автора не обязательно)
+
+- **the-fridge-is-hungry** — by ongusbongus, CC0 1.0 (public domain). Source: https://opengameart.org/content/the-fridge-is-hungry
+- **comedy-funny-background-song** — by lmitory, CC0 1.0 (public domain). Source: https://opengameart.org/content/comedy-funny-background-song
+- **the-rush** — by ebruno99, CC0 1.0 (public domain). Source: https://opengameart.org/content/the-rush
+- **heavenly-loop** — by saiah658, CC0 1.0 (public domain). Source: https://opengameart.org/content/heavenly-loop
+- **heaven-theme-loop** — by eardalaxy, CC0 1.0 (public domain). Source: https://opengameart.org/content/heaven-theme-loop
+- **happy-adventure-loop** — by inyWorlds, CC0 1.0 (public domain). Source: https://opengameart.org/content/happy-adventure-loop
+- **fantasy-orchestral-theme** — by oth, CC0 1.0 (public domain). Source: https://opengameart.org/content/fantasy-orchestral-theme
+- **the-field-of-dreams** — by auliuw, CC0 1.0 (public domain). Source: https://opengameart.org/content/the-field-of-dreams
+- **fast-fight-battle-music** — by onsaiheldin, CC0 1.0 (public domain). Source: https://opengameart.org/content/fast-fight-battle-music
+- **sinister-abode** — by ane Little Music, CC0 1.0 (public domain). Source: https://opengameart.org/content/sinister-abode
+- **the-true-villain-emerges** — by mplix, CC0 1.0 (public domain). Source: https://opengameart.org/content/the-true-villain-emerges
+- **evil-deed** — by mplix, CC0 1.0 (public domain). Source: https://opengameart.org/content/evil-deed
+- **town-theme-rpg** — by ynicmusic, CC0 1.0 (public domain). Source: https://opengameart.org/content/town-theme-rpg
+- **tragic-ambient-main-menu** — by aelDB, CC0 1.0 (public domain). Source: https://opengameart.org/content/tragic-ambient-main-menu
