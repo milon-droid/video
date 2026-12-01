@@ -8,6 +8,8 @@ import { C, FONT } from '../theme';
 import { Person, POSES, blendPose, Pan, Doner, Cola } from '../chars/Person';
 import { Lumina, Goose, Slime, Succubus, KingBull, KingHead, ChibiSlime } from '../chars/Cast';
 import { Street, Hall, Counter, Desk, Pond, Throne, Glow, Apartment, Fridge, HellLand, Fork, Motes } from '../bg/Bg';
+import { Street3, StreetUp } from '../bg/City';
+import { Apartment3, Fridge3 } from '../bg/Home';
 import { Frame, Cam, InfoStand, Tag, Onomato, Stamp, Flash } from '../ui/Ui';
 import { mouth } from './Shots';
 
@@ -27,7 +29,7 @@ const PhoneUI: React.FC<{ t: number; t0: number; x: number; y: number; lines: [s
 
 // ───────────────────────── 1. КВАРТИРА: голодный Макс заказывает донер ─────────────────────────
 export const Room: React.FC<P> = ({ t, T }) => { const growl = t > 1.6 && t < 2.5, s = growl ? [Math.sin(t * 60) * 4, 0] : [0, 0], order = t > 2.8;
-  return (<><Frame bg="#2a2a48"><Cam z={lerp(1.0, 1.1, io(win(t, 0, dur('room'))))} fy={1200} dx={s[0]}><Apartment t={T} /><Glow x={545} y={900} r={250} c="#9fc0ff" o={.5} id="hairRim" />
+  return (<><Frame bg="#2a2a48"><Cam z={lerp(1.0, 1.1, io(win(t, 0, dur('room'))))} fy={1200} dx={s[0]}><Apartment3 t={T} /><Glow x={545} y={900} r={250} c="#9fc0ff" o={.5} id="hairRim" />
     <Person x={540} y={1610} s={1.15} t={T} hold="phone" pose={{ armR: [.3, -2.0], armL: [-.2, 1.9], legL: [-1.4, 1.5], legR: [-1.3, 1.4], hip: 40 }} expr={growl ? 'pain' : order ? 'happy' : 'deadpan'} eye={[-.2, .6]} headTilt={-4} />
     <Glow x={600} y={1080} r={260} c="#4ad0ff" o={.35} id="phG" />
   </Cam></Frame>
@@ -36,27 +38,49 @@ export const Room: React.FC<P> = ({ t, T }) => { const growl = t > 1.6 && t < 2.
 
 // ───────────────────────── 2. ХОЛОДИЛЬНИК: колы нет ─────────────────────────
 export const FridgeShot: React.FC<P> = ({ t, T }) => { const open = t < 3.2 ? out(win(t, .1, .5)) : 1 - out(win(t, 3.2, 3.6));
-  return (<Frame bg="#1c1a2c"><Cam z={lerp(1.0, 1.06, t / dur('fridge'))}><Fridge t={T} open={open} />
+  return (<Frame bg="#1c1a2c"><Cam z={lerp(1.0, 1.06, t / dur('fridge'))}><Fridge3 t={T} open={open} />
     <Person x={860} y={1880} s={1.35} t={T} pose={t < 3.6 ? { armL: [-1.2, -.6], armR: [.4, -1.7] } : POSES.heroic} hold={t > 3.6 ? null : null} expr={t < 3.6 ? 'deadpan' : 'determined'} mouth={mouth('max', T)} eye={t < 3.6 ? [-1, -.1] : [0, 0]} />
     <Glow x={700} y={1200} r={500} c="#e6f4ff" o={open * .35} id="frF" />
   </Cam></Frame>); };
 
-// курьер на самокате анфас (едет на камеру): начало координат — точка касания колеса с землёй
-const CourierRide: React.FC<{ x: number; y: number; s: number; t: number }> = ({ x, y, s, t }) => (<g transform={`translate(${x},${y}) scale(${s}) rotate(${Math.sin(t * 9) * 2})`}>
-  <ellipse cx={0} cy={4} rx={120} ry={16} fill="#000" opacity={.3} />
-  <rect x={-150} y={-560} width={300} height={250} rx={26} fill="#5a2fd4" /><rect x={-150} y={-560} width={300} height={60} rx={26} fill="#7a55ff" />
-  <path transform="translate(0,-415) scale(2.6)" d="M0,-26 L8,-8 L28,-8 L12,4 L18,24 L0,12 L-18,24 L-12,4 L-28,-8 L-8,-8 Z" fill="#ffd23f" />
-  <rect x={-22} y={-130} width={44} height={130} rx={20} fill="#15131f" /><rect x={-9} y={-250} width={18} height={150} fill="#8a8ea0" />
-  <path d="M-78,-330 Q0,-380 78,-330 L92,-150 Q0,-120 -92,-150 Z" fill="#43209f" />
-  <path d="M-70,-320 L-150,-240 M70,-320 L150,-240" stroke="#43209f" strokeWidth={40} strokeLinecap="round" />
-  <rect x={-170} y={-256} width={340} height={20} rx={10} fill="#2a2c33" /><circle cx={-160} cy={-246} r={24} fill="#f0c4a0" /><circle cx={160} cy={-246} r={24} fill="#f0c4a0" />
-  <circle cx={0} cy={-250} r={34} fill="#fffbe0" /><circle cx={0} cy={-250} r={34} fill="none" stroke="#2a2c33" strokeWidth={8} />
-  <circle cx={0} cy={-430} r={86} fill="#5a2fd4" /><path d="M-74,-470 Q0,-520 74,-470" stroke="#7a55ff" strokeWidth={14} fill="none" strokeLinecap="round" />
-  <rect x={-66} y={-452} width={132} height={62} rx={28} fill="#0d0b1a" /><circle cx={-26} cy={-420} r={9} fill="#fff" /><circle cx={26} cy={-420} r={9} fill="#fff" />
-</g>);
+// курьер на самокате анфас v3 (2026-12-01, «курьер плоский, добавь креативности»): «небесная доставка» — термокороб с неоновым логотипом
+// и крылышками, бледный нимб над шлемом, светоотражающие полосы, фара с лучом, телефон-навигатор на руле. Начало — касание колеса с землёй
+const CourierRide: React.FC<{ x: number; y: number; s: number; t: number }> = ({ x, y, s, t }) => { const wob = Math.sin(t * 9) * 2, bl = .7 + .3 * Math.sin(t * 6);
+  return (<g transform={`translate(${x},${y}) scale(${s}) rotate(${wob})`}>
+  <defs><linearGradient id="crBoxF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7a55ff" /><stop offset="1" stopColor="#3a1aa0" /></linearGradient>
+    <linearGradient id="crJk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#2a1478" /><stop offset=".5" stopColor="#5a2fd4" /><stop offset="1" stopColor="#2a1478" /></linearGradient>
+    <radialGradient id="crHelm" cx=".35" cy=".3"><stop offset="0" stopColor="#c8b4ff" /><stop offset=".5" stopColor="#6a3ae4" /><stop offset="1" stopColor="#2a0f7a" /></radialGradient></defs>
+  <ellipse cx={0} cy={6} rx={150} ry={20} fill="#000" opacity={.4} />
+  {/* термокороб за спиной: верх, бок, перед с логотипом */}
+  <path d="M-170,-600 L170,-600 L140,-640 L-140,-640 Z" fill="#9a7aff" />
+  <rect x={-170} y={-600} width={340} height={270} rx={18} fill="url(#crBoxF)" stroke="#1a0a4a" strokeWidth={5} />
+  <rect x={-170} y={-470} width={340} height={22} fill="#e8f4ff" opacity={.75} /><rect x={-170} y={-470} width={340} height={22} fill="#9ee8ff" opacity={.4 * bl} />
+  <g filter="url(#neon)" opacity={bl}><text x={0} y={-512} fontSize={44} fontWeight={900} textAnchor="middle" fill="none" stroke="#ffd23f" strokeWidth={4} fontFamily="Unb, Mont">ШАВА</text>
+    <path d="M-120,-560 q-40,-10 -50,20 q30,-6 50,0 M120,-560 q40,-10 50,20 q-30,-6 -50,0" stroke="#fff" strokeWidth={4} fill="none" /></g>
+  <text x={0} y={-512} fontSize={44} fontWeight={900} textAnchor="middle" fill="#fff6d0" fontFamily="Unb, Mont">ШАВА</text>
+  <text x={0} y={-366} fontSize={26} fontWeight={800} textAnchor="middle" fill="#cfc0ff" fontFamily="Unb, Mont" letterSpacing={4}>EXPRESS</text>
+  <path d="M150,-640 L170,-780" stroke="#2a2c33" strokeWidth={6} /><path d={`M170,-780 L${230 + Math.sin(t * 12) * 10},${-766 + Math.sin(t * 9) * 6} L170,-748 Z`} fill="#ff7a3a" />
+  {/* руль, стойка, колесо, фара с лучом */}
+  <rect x={-22} y={-130} width={44} height={130} rx={20} fill="#15131f" /><rect x={-9} y={-250} width={18} height={150} fill="#8a8ea0" /><rect x={-4} y={-250} width={5} height={150} fill="#d8dce8" />
+  {/* куртка с полосами-отражателями, руки к рулю */}
+  <path d="M-86,-336 Q0,-392 86,-336 L104,-150 Q0,-116 -104,-150 Z" fill="url(#crJk)" />
+  <path d="M-92,-250 Q0,-222 92,-250" stroke="#e8f4ff" strokeWidth={14} fill="none" opacity={.85} /><path d="M-92,-250 Q0,-222 92,-250" stroke="#9ee8ff" strokeWidth={26} fill="none" opacity={.2 * bl} />
+  <path d="M-74,-322 L-156,-246 M74,-322 L156,-246" stroke="#43209f" strokeWidth={44} strokeLinecap="round" /><path d="M-100,-296 L-130,-268 M100,-296 L130,-268" stroke="#e8f4ff" strokeWidth={9} strokeLinecap="round" opacity={.85} />
+  <rect x={-178} y={-258} width={356} height={20} rx={10} fill="#2a2c33" /><circle cx={-162} cy={-248} r={26} fill="#1a1a24" /><circle cx={162} cy={-248} r={26} fill="#1a1a24" />
+  <rect x={36} y={-292} width={60} height={44} rx={8} fill="#111" /><rect x={41} y={-287} width={50} height={34} rx={5} fill="#4ae0ff" opacity={.85} /><path d="M50,-262 L66,-278 L82,-266" stroke="#fff" strokeWidth={3} fill="none" />
+  <path d="M-30,-240 L-260,-40 L260,-40 L30,-240 Z" fill="#fffbe0" opacity={.08} />
+  <circle cx={0} cy={-250} r={36} fill="#fffbe0" /><circle cx={-8} cy={-258} r={12} fill="#fff" /><circle cx={0} cy={-250} r={36} fill="none" stroke="#2a2c33" strokeWidth={8} />
+  {/* шлем: глянец, визор с неоном, глаза-огоньки за стеклом, нимб */}
+  <circle cx={0} cy={-440} r={92} fill="url(#crHelm)" stroke="#1a0a4a" strokeWidth={5} />
+  <path d="M-80,-460 Q0,-500 80,-460 L74,-392 Q0,-372 -74,-392 Z" fill="#06041a" stroke="#14082a" strokeWidth={4} />
+  <path d="M-66,-452 Q-20,-472 30,-466 L24,-450 Q-24,-456 -62,-440 Z" fill="#ff5ad9" opacity={.4} /><path d="M40,-430 Q62,-436 70,-450 L68,-420 Q56,-410 40,-412 Z" fill="#4ae0ff" opacity={.4} />
+  <ellipse cx={-28} cy={-426} rx={14} ry={7} fill="#9ee8ff" /><ellipse cx={28} cy={-426} rx={14} ry={7} fill="#9ee8ff" /><ellipse cx={0} cy={-426} rx={70} ry={20} fill="#9ee8ff" opacity={.15} />
+  <path d="M-60,-508 Q-20,-530 20,-526" stroke="#fff" strokeWidth={10} opacity={.45} fill="none" strokeLinecap="round" />
+  <ellipse cx={0} cy={-560 + Math.sin(t * 3) * 6} rx={70} ry={16} fill="none" stroke="#fff2b0" strokeWidth={7} opacity={.55} /><ellipse cx={0} cy={-560 + Math.sin(t * 3) * 6} rx={70} ry={16} fill="none" stroke="#ffe27a" strokeWidth={18} opacity={.15} />
+</g>); };
 // ───────────────────────── 3. УЛИЦА: Макс с колой, курьер с его донером ─────────────────────────
 export const StreetHit: React.FC<P> = ({ t, T }) => { const d = HIT_AT, hl = win(t, d - 1.6, d) ** 2.2, turn = t > d - 1.0;
-  return (<><Frame bg="#0b1430"><Cam z={lerp(1, 1.08, io(win(t, 0, d)))} fy={1300}><Street t={T} />
+  return (<><Frame bg="#0b1430"><Cam z={lerp(1, 1.08, io(win(t, 0, d)))} fy={1300}><Street3 t={T} />
     {(() => { const ap = win(t, d - 2.4, d - .05) ** 2, cs = lerp(.1, 1.75, ap), cx = lerp(880, 690, ap), cy = lerp(1200, 1560, ap); /* курьер на самокате едет на камеру: фара, шлем, фиолетовый короб со звездой */
       return t > d - 2.4 ? <g><Glow x={cx} y={cy - 250 * cs} r={lerp(90, 520, ap)} c="#fff6d0" o={lerp(.45, .75, ap)} id="head2" /><CourierRide x={cx} y={cy} s={cs} t={T} /></g> : null; })()}
     <Person x={lerp(380, 560, clamp(t / (d - 1)))} y={1760} s={1.2} t={T} hold="cola" pose={turn ? blendPose(POSES.stand, POSES.shrug, out(win(t, d - 1, d - .8))) : { armL: [-.2, .2], armR: [.5, -1.3] }}
@@ -67,12 +91,12 @@ export const StreetHit: React.FC<P> = ({ t, T }) => { const d = HIT_AT, hl = win
 // ───────────────────────── 4. СТОП-КАДР + НАЗВАНИЕ ─────────────────────────
 export const FreezeTitle: React.FC<P> = ({ t, T }) => { const dd = Math.min(t, 1.35) * 18, grey = clamp((t - 1.3) / .2), s = shake(t, 1.35, 16, .35);
   return (<div style={{ position: 'absolute', inset: 0, transform: `translate(${s[0]}px,${s[1]}px)` }}>
-    <Frame bg="#fff" style={{ filter: `saturate(${1 - grey * .8}) brightness(${1 - grey * .25})` }}><Cam z={1.08} rot={-4 + Math.min(t, 1.35) * 1.5}><Street t={T - t} />
+    <Frame bg="#fff" style={{ filter: `saturate(${1 - grey * .8}) brightness(${1 - grey * .25})` }}><Cam z={1.08} rot={-4 + Math.min(t, 1.35) * 1.5}><Street3 t={T - t} />
       <rect width={1080} height={1920} fill="#fff6d0" opacity={.35} /><Speed t={Math.min(t, 1.35)} o={.6} />
       <Person x={560 + dd} y={1140} s={1.15} t={T} rot={-78} pose={POSES.fall} expr="shock" mouth={.5} noBlink shadow={false} />
       <g transform={`translate(${260 - dd * 1.5},${640 - dd}) rotate(${dd * 3})`}><Doner /></g>
       <g transform={`translate(${880 + dd},${600 - dd * .6}) rotate(${-30 + dd * 4})`}><Cola /></g>
-      <g transform={`translate(${800 + dd * .5},${1500 + dd * .3}) rotate(${20 + dd})`}><rect x={-110} y={-90} width={220} height={180} rx={18} fill="#5a2fd4" /><path d="M0,-30 L8,-10 L30,-10 L12,4 L20,26 L0,12 L-20,26 L-12,4 L-30,-10 L-8,-10 Z" fill="#ffd23f" /></g>
+      <g transform={`translate(${800 + dd * .5},${1500 + dd * .3}) rotate(${20 + dd})`}><path d="M-110,-90 L-80,-120 L140,-120 L110,-90 Z" fill="#9a7aff" /><path d="M110,-90 L140,-120 L140,60 L110,90 Z" fill="#2a1478" /><rect x={-110} y={-90} width={220} height={180} rx={10} fill="#4a24b4" stroke="#1a0a4a" strokeWidth={4} /><rect x={-110} y={10} width={220} height={14} fill="#e8f4ff" opacity={.8} /><text x={0} y={-22} fontSize={36} fontWeight={900} textAnchor="middle" fill="#ffe27a" fontFamily="Unb, Mont">ШАВА</text></g>
       {[0, 1, 2, 3].map(i => <circle key={i} cx={760 + i * 40 + dd} cy={700 + i * 50 - dd * .4} r={14} fill="#5a1a14" opacity={.8} />)}
     </Cam></Frame>
     {grey > 0 && <AbsoluteFill style={{ background: `rgba(20,10,40,${grey * .35})` }} />}

@@ -9,6 +9,7 @@ import { Person, POSES, blendPose, runPose } from '../chars/Person';
 import { Slime, KingBull, ChibiSlime, Elf, Dragon, DragonFront, Goose } from '../chars/Cast';
 import { DragonLord } from '../chars/DragonLord';
 import { Street, Hall, Pond, Throne, Glow, Fork, Motes, PaintTree } from '../bg/Bg';
+import { Street3, StreetUp } from '../bg/City';
 import { Frame, Cam, InfoStand, Choice } from '../ui/Ui';
 import { mouth } from './Shots';
 
@@ -18,7 +19,7 @@ const html = (s: React.CSSProperties): React.CSSProperties => ({ position: 'abso
 
 // ───────────── Душа Макса поднимается над телом → свет → тот свет ─────────────
 export const Soul: React.FC<P> = ({ t, T }) => { const d = dur('soul'), up = io(win(t, 0, 2.2)), light = clamp((t - (d - 1.1)) / 1.1), s1 = VO_AT('s1') - SHOT.soul.a;
-  return (<><Frame bg="#0b1430"><Cam z={lerp(1.0, 1.12, io(win(t, 0, d)))} fy={1300} dy={-120}><Street t={T} />
+  return (<><Frame bg="#0b1430"><Cam z={lerp(1.0, 1.12, io(win(t, 0, d)))} fy={1300} dy={-120}><Street3 t={T} />
     <rect width={1080} height={1920} fill="#0b1430" opacity={.35} />
     {/* тело на асфальте */}
     <Person x={420} y={1700} s={1.0} t={T} rot={-88} pose={{ armL: [-.6, .3], armR: [1.9, -.4], legL: [-.2, .1], legR: [.25, -.2] }} expr="ko" noBlink shadow={false} />

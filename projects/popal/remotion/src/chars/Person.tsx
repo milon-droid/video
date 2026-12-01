@@ -177,6 +177,12 @@ export const Person: React.FC<PersonProps> = (p) => {
       {L.cloak && <path d={`M-86,${shY + 2} C-120,${shY + 120} ${-150 + noise('cl', t, .6) * 12},${hipY + 60} ${-160 + noise('cl', t, .6) * 16},${hipY + 140} Q0,${hipY + 170} ${160 + noise('cl2', t, .6) * 16},${hipY + 140} C150,${hipY + 60} 120,${shY + 120} 86,${shY + 2} Z`} fill={L.cloak} />}
       {p.bowBack && <g><rect x={30} y={shY - 70} width={46} height={230} rx={14} fill="#7a4a2a" transform={`rotate(18 53 ${shY + 40})`} />{[0, 1, 2].map(i => <path key={i} d={`M${40 + i * 14},${shY - 60} l${-10 + i * 4},-60`} stroke="#7dffb0" strokeWidth={9} strokeLinecap="round" transform={`rotate(18 53 ${shY + 40})`} />)}
         <path d={`M-150,${shY - 90} Q40,${shY + 40} 120,${hipY + 60}`} stroke="#7a4a2a" strokeWidth={13} fill="none" strokeLinecap="round" /></g>}
+      {isCourier && <g>{/* курьер v3 (2026-12-01): термокороб «ШАВА EXPRESS» за спиной — торчит над плечами и по бокам, антенна с флажком */}
+        <path d={`M-136,${shY - 120} L136,${shY - 120} L116,${shY - 150} L-116,${shY - 150} Z`} fill="#9a7aff" />
+        <rect x={-136} y={shY - 120} width={272} height={250} rx={16} fill="#4a24b4" stroke="#1a0a4a" strokeWidth={5} />
+        <rect x={-136} y={shY - 40} width={272} height={18} fill="#e8f4ff" opacity={.8} />
+        <text x={0} y={shY - 70} fontSize={34} fontWeight={900} textAnchor="middle" fill="#ffe27a" fontFamily="Unb, Mont">ШАВА</text>
+        <path d={`M110,${shY - 150} L126,${shY - 270}`} stroke="#2a2c33" strokeWidth={5} /><path d={`M126,${shY - 270} L${176 + Math.sin(t * 11) * 8},${shY - 258} L126,${shY - 240} Z`} fill="#ff7a3a" /></g>}
       {leg(-1, P.legL)}{leg(1, P.legR)}
       {arm(-1, P.armL, false)}
       {L.fem ? <g>
@@ -193,7 +199,11 @@ export const Person: React.FC<PersonProps> = (p) => {
       <path d={`M-96,${hipY - 14} Q0,${hipY + 6} 96,${hipY - 14} L96,${hipY + 10} Q0,${hipY + 30} -96,${hipY + 10} Z`} fill={L.topSh} />
       {!isCourier ? <><path d={`M-50,${hipY - 70} L50,${hipY - 70} L60,${hipY - 22} L-60,${hipY - 22} Z`} fill={L.topSh} opacity={.7} />
         <path d={`M-14,${shY + 6} L-20,${shY + 90} M14,${shY + 6} L20,${shY + 90}`} stroke="#e8e8e8" strokeWidth={6} strokeLinecap="round" /></>
-        : <g transform={`translate(0,${shY + 90})`}><path d="M0,-26 L8,-8 L28,-8 L12,4 L18,24 L0,12 L-18,24 L-12,4 L-28,-8 L-8,-8 Z" fill="#ffd23f" /></g>}</>}
+        : <g>{/* куртка курьера: светоотражающие полосы, бейдж-рейтинг, молния */}
+          <path d={`M-92,${shY + 110} Q0,${shY + 134} 92,${shY + 110}`} stroke="#e8f4ff" strokeWidth={14} fill="none" opacity={.85} /><path d={`M-94,${hipY - 40} Q0,${hipY - 18} 94,${hipY - 40}`} stroke="#e8f4ff" strokeWidth={12} fill="none" opacity={.7} />
+          <path d={`M0,${shY - 14} L0,${hipY + 20}`} stroke="#2a1478" strokeWidth={5} />
+          <g transform={`translate(-46,${shY + 56})`}><rect x={-34} y={-18} width={68} height={36} rx={8} fill="#ffd23f" /><text x={0} y={9} fontSize={22} fontWeight={900} textAnchor="middle" fill="#2a1478" fontFamily="Mont">★4.9</text></g>
+          <g transform={`translate(50,${shY + 60})`}><path d="M0,-22 L6,-6 L22,-6 L9,3 L14,19 L0,9 L-14,19 L-9,3 L-22,-6 L-6,-6 Z" fill="#ffd23f" /></g></g>}</>}
       {/* шея, капюшон */}
       <rect x={-22} y={headY + 70} width={44} height={60} fill={L.skinSh} />
       {!isCourier && !L.fem && <path d={`M-78,${shY + 8} Q-70,${shY - 40} 0,${shY - 30} Q70,${shY - 40} 78,${shY + 8} Q40,${shY - 6} 0,${shY - 2} Q-40,${shY - 6} -78,${shY + 8} Z`} fill={L.topHi} />}
@@ -219,6 +229,7 @@ export const Person: React.FC<PersonProps> = (p) => {
           <path d="M-60,-40 Q-10,-50 30,-44" stroke="#fff" strokeWidth={8} opacity={.5} fill="none" strokeLinecap="round" />
           <path d="M-112,-6 Q0,-24 112,-6" stroke="#9ee8ff" strokeWidth={8} fill="none" opacity={.9} /><path d="M-112,-6 Q0,-24 112,-6" stroke="#9ee8ff" strokeWidth={20} fill="none" opacity={.25} />
           <path d="M-70,-110 Q-30,-132 10,-128" stroke="#ffffff" strokeWidth={10} opacity={.4} fill="none" strokeLinecap="round" />
+          <ellipse cx={0} cy={-176 + Math.sin(t * 3) * 6} rx={80} ry={18} fill="none" stroke="#fff2b0" strokeWidth={7} opacity={.5} /><ellipse cx={0} cy={-176 + Math.sin(t * 3) * 6} rx={80} ry={18} fill="none" stroke="#ffe27a" strokeWidth={20} opacity={.14} />
         </>}
       </g>
       {arm(1, P.armR, true)}

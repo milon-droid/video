@@ -9,6 +9,7 @@ import { Person, POSES, blendPose, runPose, Pan, Burger, Face } from '../chars/P
 import { Lumina, King, Goose, Slime } from '../chars/Cast';
 import { Liliana } from '../chars/Cast2';
 import { StreetLow, Street, Void, Hall, Counter, Desk, SkyFall, Eldoria, Pond, Throne, Crossroads, Glow, Motes } from '../bg/Bg';
+import { Street3, StreetUp } from '../bg/City';
 import { Frame, Cam, SysWindow, InfoStand, Tag, Onomato, Stamp, Flash, Choice, EndCard } from '../ui/Ui';
 
 type P = { t: number; T: number };
@@ -37,7 +38,7 @@ export const AuraFlame: React.FC<{ t: number; x: number; y: number; k: number; c
 
 // ───────────────────────── 1. ХУК ─────────────────────────
 export const Hook: React.FC<P> = ({ t, T }) => { const z = lerp(1, 1.07, io(win(t, 0, 2.4))), hl = win(t, .1, 2.4) ** 2.2, turn = t > 1.25;
-  return (<><Frame bg="#0b1430"><Cam z={z} fy={1300}><Street t={T} />
+  return (<><Frame bg="#0b1430"><Cam z={z} fy={1300}><Street3 t={T} />
     <Glow x={lerp(820, 700, hl)} y={lerp(1080, 1150, hl)} r={lerp(90, 1100, hl)} c="#fff6d0" o={lerp(.7, 1, hl)} id="head" />
     <circle cx={lerp(820, 700, hl)} cy={lerp(1080, 1150, hl)} r={lerp(16, 260, hl)} fill="#ffffff" />
     <Person x={540} y={1760} s={1.25} t={T} hold="phone" pose={turn ? blendPose(POSES.phone, POSES.shrug, out(win(t, 1.25, 1.45))) : POSES.phone} expr={turn ? 'shock' : 'neutral'} eye={turn ? [.8, -.1] : [-.2, .6]} headTilt={turn ? 6 : -4} />
@@ -48,7 +49,7 @@ export const Hook: React.FC<P> = ({ t, T }) => { const z = lerp(1, 1.07, io(win(
 
 // ───────────────────────── 2. СТОП-КАДР В ВОЗДУХЕ ─────────────────────────
 const FreezeArt: React.FC<{ t: number; T: number; grey?: number }> = ({ t, T, grey = 0 }) => { const d = t * 18;
-  return (<Frame bg="#fff" style={{ filter: `saturate(${1 - grey * .8}) brightness(${1 - grey * .25})` }}><Cam z={1.08} rot={-4 + t * 1.5}><Street t={T - t} />
+  return (<Frame bg="#fff" style={{ filter: `saturate(${1 - grey * .8}) brightness(${1 - grey * .25})` }}><Cam z={1.08} rot={-4 + t * 1.5}><Street3 t={T - t} />
     <rect width={1080} height={1920} fill="#fff6d0" opacity={.35} />
     <Speed t={t} col="#fff" o={.6} />
     <Person x={560 + d} y={1140} s={1.15} t={T} rot={-78 + t * 3} pose={POSES.fall} expr="shock" mouth={.5} noBlink shadow={false} />
@@ -63,13 +64,21 @@ export const Title: React.FC<P> = ({ t, T }) => { const s = shake(t, .05, 16, .3
     <Stamp t={t} t0={0} text="ПОПАЛ" sub="СЕРИЯ 1" col={C.yellow} y={760} size={250} /></div>); };
 
 // ───────────────────────── 3. КУРЬЕР НАД МАКСОМ ─────────────────────────
-export const Courier: React.FC<P> = ({ t, T }) => { const m = mouth('courier', T), z = lerp(1, 1.06, io(win(t, 0, 3)));
-  return (<Frame bg="#0b1430"><Cam z={z}><StreetLow t={T} />
-    <Glow x={540} y={500} r={600} c="#ffd27a" o={.35} id="cg1" />
-    <Person x={520} y={2330} s={2.0} t={T} look="courier" hold="doner" pose={{ armR: [2.2, .5], armL: [-.4, .3], lean: .08 }} headTilt={12} />
-    {/* огоньки голоса на шлеме */}
-    {[0, 1, 2, 3, 4].map(i => <rect key={i} x={430 + i * 36} y={770 - m * 40 * (1 - Math.abs(i - 2) / 3)} width={22} height={10 + m * 80 * (1 - Math.abs(i - 2) / 3)} rx={6} fill="#9ee8ff" opacity={.9} transform="rotate(12 520 770)" />)}
-  </Cam></Frame>); };
+// v15 (2026-12-01, «когда курьер смотрит перевернуто — фон странный… делай как в фильмах: глюки, город и курьер кружится, он еле видит»):
+// POV Бобика с асфальта — дома сходятся к зениту, всё медленно кружится, двоится (цветной сдвиг), плывёт резкость, тяжёлые веки
+export const Courier: React.FC<P> = ({ t, T }) => { const m = mouth('courier', T), spin = -t * 18 + Math.sin(t * 1.6) * 9, z = 1.08 + .06 * Math.sin(t * 1.2);
+  const bl = 2.5 + 3.5 * Math.abs(Math.sin(t * 1.9)), dbl = 14 + 16 * Math.abs(Math.sin(t * 2.4 + 1));
+  const lid = .5 - .5 * Math.cos(Math.min(1, Math.max(0, (t - .9) / .35)) * Math.PI) * (t < 1.6 ? 1 : 0) + (t < .35 ? 1 - t / .35 : 0) + Math.max(0, (t - 2.3) / .5) ** 2 * .6;
+  const scene = (<Cam z={z} rot={spin} fy={820}><rect x={-1200} y={-1200} width={3480} height={4320} fill="#070a1c" /><StreetUp t={T} />
+    <Glow x={540} y={760} r={520} c="#ffd27a" o={.3} id="cg1" />
+    <Person x={540} y={2120} s={1.65} t={T} look="courier" hold="doner" pose={{ armR: [2.2, .5], armL: [-.4, .3], lean: .08 }} headTilt={12} shadow={false} />
+    {[0, 1, 2, 3, 4].map(i => <rect key={i} x={466 + i * 30} y={900 - m * 34 * (1 - Math.abs(i - 2) / 3)} width={22} height={10 + m * 80 * (1 - Math.abs(i - 2) / 3)} rx={6} fill="#9ee8ff" opacity={.9} transform="rotate(12 540 900)" />)}</Cam>);
+  return (<><Frame bg="#070a1c" style={{ filter: `blur(${bl}px)` }}>{scene}</Frame>
+    <div style={{ position: 'absolute', inset: 0, opacity: .38, mixBlendMode: 'screen', transform: `translate(${dbl}px,${-dbl * .4}px)`, filter: `blur(${bl + 3}px) hue-rotate(150deg)` }}><Frame bg="transparent">{scene}</Frame></div>
+    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 35%, rgba(10,0,20,.85) 100%)' }} />
+    <AbsoluteFill style={{ background: `linear-gradient(180deg, #000 ${lid * 40}%, rgba(0,0,0,0) ${lid * 40 + 14}%, rgba(0,0,0,0) ${100 - lid * 40 - 14}%, #000 ${100 - lid * 40}%)` }} />
+    {Math.floor(t * 9) % 7 === 3 && <AbsoluteFill style={{ background: 'linear-gradient(0deg, rgba(255,90,217,.0) 40%, rgba(255,90,217,.25) 42%, rgba(74,224,255,.2) 44%, rgba(0,0,0,0) 46%)' }} />}
+  </>); };
 
 // ───────────────────────── 4. ВИЗОР: «ИЗБРАННЫЙ ДОСТАВЛЕН» → портал ─────────────────────────
 export const Visor: React.FC<P> = ({ t, T }) => { const m = mouth('courier', T), wide = t > 2.55, k = out(win(t, 2.55, 3.0));
@@ -91,19 +100,31 @@ export const Visor: React.FC<P> = ({ t, T }) => { const m = mouth('courier', T),
   </Cam></Frame>);
   // общий план: курьер уезжает в портал на самокате
   const rideK = out(win(t, 3.1, 4.1)), sc = lerp(1, .15, rideK);
-  return (<Frame bg="#0b1430"><Street t={T} />
-    <g transform="translate(560,1250)"><Glow x={0} y={0} r={460 * k} c="#8a4dff" o={.9} id="portG" />
-      {Array.from({ length: 6 }, (_, i) => <ellipse key={i} cx={0} cy={0} rx={(300 - i * 40) * k} ry={(420 - i * 56) * k} fill="none" stroke={i % 2 ? '#ff5ad9' : '#9ee8ff'} strokeWidth={10} transform={`rotate(${t * 120 * (i % 2 ? -1 : 1)})`} opacity={.85} />)}
-      <ellipse cx={0} cy={0} rx={150 * k} ry={210 * k} fill="#10052a" /></g>
+  return (<Frame bg="#0b1430"><Street3 t={T} />
+    {/* портал v2 (2026-12-01, «в портал — плоско»): воронка-тоннель вглубь, спиральные рукава, лучи, затягивает мусор, искры, свет на асфальт */}
+    <g transform="translate(560,1250)">
+      <defs><radialGradient id="ptCore"><stop offset="0" stopColor="#ffffff" /><stop offset=".18" stopColor="#e8d8ff" /><stop offset=".45" stopColor="#6a2aff" /><stop offset=".8" stopColor="#1a0640" /><stop offset="1" stopColor="#05010f" /></radialGradient></defs>
+      <ellipse cx={0} cy={400} rx={620 * k} ry={90 * k} fill="#b48aff" opacity={.35} filter="url(#soft6)" />
+      <Glow x={0} y={0} r={640 * k} c="#8a4dff" o={.95} id="portG" />
+      {Array.from({ length: 12 }, (_, i) => <path key={'ray' + i} d={`M0,0 L${Math.cos(i * .52 + t * .6) * 900},${Math.sin(i * .52 + t * .6) * 1200} L${Math.cos(i * .52 + t * .6 + .08) * 900},${Math.sin(i * .52 + t * .6 + .08) * 1200} Z`} fill="#c9a8ff" opacity={.12 * k} />)}
+      <ellipse cx={0} cy={0} rx={330 * k} ry={460 * k} fill="url(#ptCore)" />
+      {/* кольца тоннеля уходят вглубь (масштаб растёт по кругу — движение внутрь) */}
+      {Array.from({ length: 9 }, (_, i) => { const u = ((i / 9) + t * .7) % 1, sc = 1 - u * .92; return <ellipse key={'tn' + i} cx={Math.sin(t * 2 + u * 6) * 14 * u} cy={0} rx={320 * sc * k} ry={450 * sc * k} fill="none" stroke={i % 2 ? '#ff5ad9' : '#9ee8ff'} strokeWidth={10 * sc + 2} opacity={.8 * (1 - u) + .1} />; })}
+      {/* спиральные рукава */}
+      {Array.from({ length: 5 }, (_, j) => <path key={'sp' + j} transform={`rotate(${t * 140 + j * 72}) scale(${k},${k * 1.38})`} d="M0,0 C80,-40 190,-30 260,40 C300,90 300,170 250,230" stroke={j % 2 ? '#ff8ae6' : '#b8f0ff'} strokeWidth={14} fill="none" opacity={.7} strokeLinecap="round" />)}
+      {/* мусор, листовки и банки затягивает по спирали */}
+      {Array.from({ length: 14 }, (_, i) => { const u = ((t * .6 + hash(i)) % 1), a = i * 2.4 + u * 7, r = (1 - u) * 620 * k; return <g key={'db' + i} transform={`translate(${Math.cos(a) * r},${Math.sin(a) * r * 1.3}) rotate(${u * 720}) scale(${1 - u * .8})`} opacity={1 - u * .6}>
+        {i % 3 === 0 ? <rect x={-14} y={-24} width={28} height={48} rx={6} fill="#e5383b" /> : i % 3 === 1 ? <rect x={-26} y={-18} width={52} height={36} fill="#fffaf0" /> : <path d="M-14,-8 L14,-8 L8,10 L-10,8 Z" fill="#a8e06a" />}</g>; })}
+      {Array.from({ length: 30 }, (_, i) => { const u = ((t * 1.3 + hash(i * 3)) % 1), a = hash(i * 7) * 6.28 + u * 3, r = (1 - u) * 520 * k; return <circle key={'sk' + i} cx={Math.cos(a) * r} cy={Math.sin(a) * r * 1.35} r={3 + 4 * (1 - u)} fill="#fff" opacity={.9 * (1 - u)} />; })}
+    </g>
     <g transform={`translate(${lerp(820, 560, rideK)},${lerp(1700, 1330, rideK)}) scale(${sc})`}>
       <g><rect x={-170} y={-20} width={340} height={22} rx={10} fill="#222" /><circle cx={-150} cy={20} r={36} fill="#111" /><circle cx={150} cy={20} r={36} fill="#111" /><rect x={130} y={-300} width={18} height={290} fill="#333" /><rect x={100} y={-310} width={90} height={16} rx={8} fill="#333" /></g>
       <Person x={0} y={-10} s={.75} t={T} look="courier" pose={{ armR: [2.3, -.6], armL: [2.0, .2], legL: [-.3, .3], legR: [.1, -.1] }} shadow={false} />
-      <g transform="translate(-40,-400)"><rect x={-90} y={-80} width={180} height={150} rx={16} fill="#5a2fd4" /><path d="M0,-30 L8,-10 L30,-10 L12,4 L20,26 L0,12 L-20,26 L-12,4 L-30,-10 L-8,-10 Z" fill="#ffd23f" /></g>
     </g><Flash t={t} t0={4.05} dur={.3} col="#c9a8ff" /></Frame>); };
 
 // ───────────────────────── 5. POV: Макс на асфальте ─────────────────────────
 export const Pov: React.FC<P> = ({ t, T }) => { const lid = out(win(t, .2, 1.15)) * .55;
-  return (<><Frame bg="#0b1430" style={{ filter: `blur(${4 + t * 6}px)` }}><g transform="rotate(180 540 960) translate(0,-400)"><Street t={T} /></g><Glow x={540} y={900} r={500} c="#c9a8ff" o={.6} id="povG" /></Frame>
+  return (<><Frame bg="#0b1430" style={{ filter: `blur(${4 + t * 6}px)` }}><g transform="rotate(180 540 960) translate(0,-400)"><Street3 t={T} /></g><Glow x={540} y={900} r={500} c="#c9a8ff" o={.6} id="povG" /></Frame>
     <AbsoluteFill style={{ background: `linear-gradient(180deg, #000 ${lid * 48}%, rgba(0,0,0,0) ${lid * 48 + 12}%, rgba(0,0,0,0) ${100 - lid * 48 - 12}%, #000 ${100 - lid * 48}%)` }} /><Flash t={t} t0={.95} dur={.3} /></>); };
 
 // ───────────────────────── 6. БЕЛАЯ ПУСТОТА ─────────────────────────
