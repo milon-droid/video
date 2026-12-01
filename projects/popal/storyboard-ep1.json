@@ -1,5 +1,5 @@
 {
- "duration": 123.5,
+ "duration": 124.3,
  "shots": [
   {
    "id": "room",
@@ -159,7 +159,7 @@
   {
    "id": "split",
    "start": 118.9,
-   "end": 123.5
+   "end": 124.3
   }
  ]
 }
