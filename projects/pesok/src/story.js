@@ -11,12 +11,8 @@
   const scr = c => c.setTransform(E.RS, 0, 0, E.RS, 0, 0);
   const K = (lt, a, b) => ss(a, b, lt);
   const TXT = 885;
-  const OFF = 1.4;   // новый хук длиннее старого: вся история сдвинута на OFF секунд
   // ---------- реплики [t, t_end, text, who, size]
   const LINES = [
-    [-1.35, .3, 'Daddy, build a castle with me?', 'g', 52],
-    [.38, 1.0, 'Later.', 'm', 72],
-    [1.05, 3.6, 'I said "later" for 40 years.', 'n', 50],
     [3.6, 6.6, 'The day she was born, I had 18,000 left.', 'n', 46],
     [6.7, 8.4, 'Felt like forever.', 'n', 52],
     [8.6, 10.8, 'Daddy, build a castle with me?', 'g', 52],
@@ -45,7 +41,7 @@
       const dur = Math.max(.35, l[2].length * .045), p = clamp((T - l[0]) / dur);
       const fade = 1 - ss(l[1] - .25, l[1], T);   // песок засыпает борозду
       if (fade <= 0) continue;
-      const NEW = (E.LOOK ?? 1) > 0, sz = Math.round(l[4] * (NEW ? 1.02 : .92)), F = { font: 'futural', a: fade, w: sz * (NEW ? .165 : .13) }, two = E.textPolys(l[2], 'futural', sz).w > 610;
+      const sz = Math.round(l[4] * .92), F = { font: 'futural', a: fade, w: sz * .13 }, two = E.textPolys(l[2], 'futural', sz).w > 610;
       if (two) {
         const ws = l[2].split(' '), half = Math.ceil(ws.length / 2), a = ws.slice(0, half).join(' '), b = ws.slice(half).join(' ');
         const la = a.length / (a.length + b.length);
@@ -100,45 +96,18 @@
   const S = [];
   const shot = (t0, t1, o) => S.push(Object.assign({ t0, t1 }, o));
 
-  // 1. ХУК — девочка внутри песочных часов: «Daddy, build a castle with me?» — «Later.» — рассыпается и утекает в струю
-  //    План начинается раньше нуля истории (OFF): lt 0…4.6 реального времени.
-  shot(-OFF, 3.4, { light: L.warm, lamp: [.5, .34], draw(c, lt, T) {
-    const GX = 360, GY = 520, GH = 700, gw = GH * .36;
-    const out = eio(K(lt, 2.95, 4.3));
-    cam(c, lerp(318, 360, out), lerp(292, 560, out), lerp(2.0, .86, out) + lt * .01);
+  // 1. ХУК — песочные часы: камера отъезжает от струи, «1 GRAIN = 1 DAY»
+  shot(0, 3.4, { light: L.warm, lamp: [.5, .36], draw(c, lt, T) {
+    const out = eo(K(lt, 0, 1.0)), inn = eio(K(lt, 2.3, 3.4));
+    const z = lerp(1.7, 1.0, out) + lt * .02 + inn * 2.2;
+    cam(c, 360, lerp(lerp(470, 470, out), 640, inn), z, lerp(-.05, 0, out));
     wall(c, .05);
-    const lvl = .5 - lt * .006;
-    E.hourglass(c, GX, GY, GH, lvl, T * 1.3);
-    // поверхность верхнего песка (как в E.hourglass): квадратичная кривая с воронкой в центре
-    const top = GY - GH / 2 + (1 - lvl) * GH * .46 + GH * .02, dip = GH * .06;
-    const surf = x => { const u = (x - GX + gw) / (2 * gw); return top - 2 + 2 * u * (1 - u) * (dip + 2); };
-    const gx0 = 302, gy0 = surf(gx0) + 2, s = .7;
-    const later = K(lt, 1.85, 2.2), cr0 = 2.35, cr1 = 3.05, cr = K(lt, cr0, cr1);
-    const headTop = gy0 - 184 * s, yC = lerp(headTop - 6, gy0 + 4, cr);   // линия рассыпания идёт сверху вниз
-    if (cr < 1) {
-      c.save(); c.beginPath(); c.rect(-500, yC + noise1(lt * 9) * 3, 1600, 2000); c.clip();
-      E.person(c, { kind: 'girl5', x: gx0, y: gy0, s, f: 1, t: T, dress: true, tail: Math.sin(T * 5) * .3,
-        sh: [lerp(14, 4, later), 6], el: [lerp(20, 8, later), 8], head: lerp(-16, 22, later), lean: lerp(0, 7, later),
-        blink: E.blink(T, 7), mouth: mouth(T, 'g'), brow: lerp(.6, -1, later), eye: 1.15,
-        hold: [null, (c, x, y) => E.bucket(c, x - 2, y - 4, .9, 0)] });
-      c.restore();
-      // кромка рассыпания — крошится
-      if (cr > 0) E.grains(c, gx0, yC, 26 * s * 1.6, 5, 40, Math.floor(T * 30), .9, 2);
-    }
-    // крупинки девочки: падают на песок и стекают к воронке
-    if (lt > cr0) for (let i = 0; i < 150; i++) {
-      const tb = cr0 + hash(i * 1.37) * (cr1 - cr0), age = lt - tb; if (age < 0) continue;
-      const y0 = lerp(headTop, gy0, (tb - cr0) / (cr1 - cr0)), x0 = gx0 + (hash(i * 7.1) - .5) * 44 * s * (y0 > gy0 - 70 * s ? 1 : .7);
-      let x = x0 + (hash(i * 3.3) - .5) * 30 * age, y = y0 + 420 * age * age;
-      const ys = surf(x);
-      if (y > ys) { const k = Math.min(1, (y - ys) / 260); x = lerp(x, GX, k); y = lerp(ys, top + dip, k); if (k >= 1) continue; }
-      const sz = 1.6 + hash(i * 9.9) * 2; E.sand(c, .95); c.fillRect(x - sz / 2, y - sz / 2, sz, sz);
-    }
-    // горка там, где она стояла, — оседает и утекает
-    const mound = K(lt, 2.6, 3.0) * (1 - K(lt, 3.1, 4.4));
-    if (mound > 0) { E.sand(c, 1); c.beginPath(); c.ellipse(gx0 + 6, gy0, 34 * s * 1.4, 18 * mound, 0, Math.PI, 0); c.fill(); E.reset(c); }
+    const lvl = 1 - lt * .006, h = 640, top = 470 - h / 2, bot = h / 2 - (1 - lvl) * h * .4;
+    E.hourglass(c, 360, 470, h, lvl, T * 1.4);
+    E.grains(c, 360, 470 + bot - 10, 30, 10, 26, Math.floor(T * 24), .9, 2.2);   // прыгающие песчинки на горке
     scr(c); E.band(c, 815);
-    lines(c, T, -OFF - 1, 3.4);
+    E.write(c, '1 GRAIN = 1 DAY', W / 2 - 20, 880, 54, K(lt, 0, .7) * 1.15, { font: 'futural', w: 7.5 });
+    E.write(c, 'OF YOUR LIFE', W / 2 - 20, 950, 42, (lt - .55) / .4, { font: 'futural', w: 5 });
   } });
 
   // 2. Её первый день — отец с младенцем у окна
@@ -380,7 +349,6 @@
     E.write(c, 'what it builds.', W / 2 - 20, 970, 40, (lt - 2.3) / .55, { font: 'futural', w: 5.2 })
   } });
 
-
   // 14. Лайк и подписка — песком: сердце насыпается, палец дважды стучит — оно вспыхивает; колокольчик отливается и звенит, «+»
   const heartPts = (x, y, s) => { const p = []; for (let i = 0; i <= 64; i++) { const t = i / 64 * 6.283, sn = Math.sin(t);
     p.push([x + 16 * sn * sn * sn * s / 17, y - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * s / 17]); } return p; };
@@ -388,7 +356,7 @@
     c.quadraticCurveTo(-74 * s, 96 * s, -78 * s, 106 * s); c.lineTo(78 * s, 106 * s); c.quadraticCurveTo(74 * s, 96 * s, 56 * s, 84 * s);
     c.bezierCurveTo(48 * s, 50 * s, 46 * s, -6 * s, 10 * s, -8 * s); c.closePath(); };
   const CTA0 = 57.0;
-  shot(CTA0, CTA0 + 3.6, { bandY: 5000, light: L.gold, lamp: [.5, .42], tr: { kind: 'sweep', dur: .7, ang: 0, seed: 14 }, draw(c, lt, T) {
+  shot(CTA0, CTA0 + 3.6, { light: L.gold, lamp: [.5, .42], tr: { kind: 'sweep', dur: 1.1, ang: 0, seed: 14 }, draw(c, lt, T) {
     cam(c, 360, 640, 1);
     wall(c, .06);
     E.grains(c, 360, 600, 330, 420, 120, 14, .35, 1.6);
@@ -424,34 +392,34 @@
       c.beginPath(); c.ellipse(0, 12, 8, 11, 0, 0, 7); c.stroke();                                    // ноготь
       c.restore(); E.reset(c);
     }
-    E.write(c, 'LIKE', HX, 742, 46, (lt - 1.7) / .35, { font: 'futural', mode: 'sand', w: 6 });
+    
     // ---- колокольчик
-    const BX = 504, BY = 446, bf = K(lt, 1.75, 2.5);
+    const BX = 506, BY = 492, bf = K(lt, 1.75, 2.5);
     const sw = lt > 2.55 ? .42 * Math.exp(-(lt - 2.55) * 1.7) * Math.sin((lt - 2.55) * 10) : 0;
-    c.save(); c.translate(BX, BY); c.rotate(sw); c.scale(1.15, 1.15);
+    c.save(); c.translate(BX, BY); c.rotate(sw); c.scale(1.45, 1.45);
     if (lt > 1.6) { bellPath(c, 1); E.sand(c, .45 * K(lt, 1.6, 1.85) * (1 - bf)); c.lineWidth = 3.5; c.stroke(); }
     if (bf > 0) { c.save(); bellPath(c, 1); c.clip(); E.sand(c, 1); c.fillRect(-100, 106 - bf * 124 + Math.sin(lt * 9) * 2, 200, 200); c.restore(); }
     if (bf > .98) { E.carve(c, .55); c.lineWidth = 4; c.beginPath(); c.moveTo(-52, 80); c.quadraticCurveTo(0, 70, 52, 80); c.stroke(); }   // поясок
     if (bf > .6) { E.sand(c, 1); c.beginPath(); c.arc(-sw * 30, 118, 14, 0, 7); c.fill();                          // язычок
       c.lineWidth = 7; c.beginPath(); c.arc(0, -16, 12, Math.PI * .9, Math.PI * 2.1); c.stroke(); }                 // ушко
     c.restore(); E.reset(c);
-    if (lt > 1.75 && lt < 2.55) E.stream(c, BX + 2, -40, BY + (106 - bf * 124) * 1.15, 9, T, 1 - K(lt, 2.35, 2.55), 23);
+    if (lt > 1.75 && lt < 2.55) E.stream(c, BX + 2, -40, BY + (106 - bf * 124) * 1.45, 9, T, 1 - K(lt, 2.35, 2.55), 23);
     // звон: дуги на каждый размах
     for (let j = 0; j < 3; j++) { const t0 = 2.6 + j * .31; if (lt < t0 || lt > t0 + .55) continue; const k = (lt - t0) / .55, side = j % 2 ? -1 : 1;
-      for (let r = 0; r < 2; r++) { const R = 30 + k * 40 + r * 18, pts = []; for (let i = 0; i <= 12; i++) { const a = (i / 12 - .5) * 1.4; pts.push([BX + side * (96 + Math.cos(a) * R), BY + 64 + Math.sin(a) * R]); }
+      for (let r = 0; r < 2; r++) { const R = 30 + k * 40 + r * 18, pts = []; for (let i = 0; i <= 12; i++) { const a = (i / 12 - .5) * 1.4; pts.push([BX + side * (118 + Math.cos(a) * R), BY + 82 + Math.sin(a) * R]); }
         E.sline(c, pts, 3.5, .8 * (1 - k)); } }
     // значок «+»
     const pl = E.back(K(lt, 2.62, 3.0));
-    if (pl > 0) { const px = BX + 74, py = BY + 6, r = 27 * pl; E.sand(c, 1); c.beginPath(); c.arc(px, py, r, 0, 7); c.fill();
+    if (pl > 0) { const px = BX + 92, py = BY + 6, r = 31 * pl; E.sand(c, 1); c.beginPath(); c.arc(px, py, r, 0, 7); c.fill();
       E.carve(c, 1); c.lineWidth = 6 * pl; c.lineCap = 'round'; c.beginPath(); c.moveTo(px - r * .5, py); c.lineTo(px + r * .5, py); c.moveTo(px, py - r * .5); c.lineTo(px, py + r * .5); c.stroke(); E.reset(c); }
-    E.write(c, 'SUBSCRIBE', BX - 6, 742, 40, (lt - 2.65) / .55, { font: 'futural', mode: 'sand', w: 5.4 });
+    scr(c); E.band(c, 815);
+    E.write(c, 'LIKE', HX, 892, 58, (lt - 1.7) / .35, { font: 'futural', w: 8, ls: 6 });
+    E.write(c, 'FOLLOW', BX, 892, 58, (lt - 2.65) / .5, { font: 'futural', w: 8, ls: 6 });
   } });
 
-  const TOTAL = OFF + CTA0 + 3.6;
-  window.DURATION = TOTAL; window.SCENE = { duration: TOTAL };
-  window.SHOTS = S.map(s => s.t0 + OFF);
-  window.renderFrame = function (Tr) {
-    const T = Tr - OFF;
+  window.DURATION = CTA0 + 3.6; window.SCENE = { duration: CTA0 + 3.6 };
+  window.SHOTS = S.map(s => s.t0);
+  window.renderFrame = function (T) {
     let i = S.findIndex(s => T >= s.t0 && T < s.t1); if (i < 0) i = S.length - 1;
     const s = S[i], p = S[i - 1], tr = s.tr;
     E.bandY = s.bandY ?? 815;
@@ -461,7 +429,7 @@
     else E.compose(() => {}, c => s.draw(c, T - s.t0, T), 1);
     const lp = k < 1 ? E.mixLight(p.light, s.light, eio(k)) : s.light;
     const lx = k < 1 ? lerp(p.lamp[0], s.lamp[0], eio(k)) : s.lamp[0], ly = k < 1 ? lerp(p.lamp[1], s.lamp[1], eio(k)) : s.lamp[1];
-    E.light = { a: lp.a, b: lp.b, x: lx + Math.sin(T * .7) * .01, y: ly, expo: Math.min(1, Tr / .2 + .4), dust: 1 };
+    E.light = { a: lp.a, b: lp.b, x: lx + Math.sin(T * .7) * .01, y: ly, expo: Math.min(1, T / .2 + .4), dust: 1 };
     E.present(T);
   };
   window.grab = () => E.grab(); window.ready = true;

@@ -4,7 +4,7 @@
   const W = E.W;
   // полоса толстого песка внизу экрана (зона текста) — экранные координаты
   E.band = function (c, y0 = 975, a = 1) {
-    if ((E.LOOK ?? 1) > 0) {   // новый вид: внизу чистое светлое стекло, текст пишется тёмным песком
+    if ((E.LOOK ?? 0) > 0) {   // новый вид: внизу чистое светлое стекло, текст пишется тёмным песком
       c.save(); c.setTransform(E.RS, 0, 0, E.RS, 0, 0); c.globalCompositeOperation = 'destination-out';
       const g = c.createLinearGradient(0, y0 - 50, 0, y0 + 30); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${.94 * a})`);
       c.fillStyle = g; c.beginPath(); c.moveTo(-10, y0 + 40);

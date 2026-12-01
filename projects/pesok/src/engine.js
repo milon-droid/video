@@ -84,8 +84,8 @@
 
   // ---------- текст пальцем (Hershey, однолинейный шрифт)
   const TC = new Map();
-  E.textPolys = function (str, font = 'scripts', size = 60, align = 'c') {
-    const key = str + '|' + font + '|' + size + '|' + align; if (TC.has(key)) return TC.get(key);
+  E.textPolys = function (str, font = 'scripts', size = 60, align = 'c', ls = 0) {
+    const key = str + '|' + font + '|' + size + '|' + align + '|' + ls; if (TC.has(key)) return TC.get(key);
     const F = window.HFONT[font], sc = size / 21; let pen = 0; const polys = [];
     for (const ch of str) {
       if (ch === ' ') { pen += font === 'scripts' ? 8 : 11; continue; }
@@ -96,7 +96,7 @@
         const pts = []; seg.replace(/(-?\d+),(-?\d+)/g, (_, a, b) => pts.push([(+a + off) * sc, +b * sc]));
         polys.push(pts);
       }
-      pen = font === 'scripts' ? pen + mxx - .5 : off + mxx + 3;
+      pen = (font === 'scripts' ? pen + mxx - .5 : off + mxx + 3) + ls * 21 / size;
     }
     const w = pen * sc, ox = align === 'c' ? -w / 2 : align === 'r' ? -w : 0, oy = -size * .55;
     let L = 0;
@@ -105,8 +105,8 @@
   };
   // mode: 'carve' — процарапать (светлое по песку), 'sand' — насыпать (тёмное по свету). p — доля написанного
   E.write = function (c, str, x, y, size, p = 1, o = {}) {
-    const T = E.textPolys(str, o.font || 'scripts', size, o.align || 'c'); if (p <= 0) return T;
-    if ((E.LOOK ?? 1) > 0 && !o.mode && o.keep !== true) { const m = c.getTransform(); if (Math.abs(m.a - RS) < 1e-6 && Math.abs(m.e) < 1e-6 && Math.abs(m.f) < 1e-6 && y > (E.bandY ?? 815) - 30) o = Object.assign({}, o, { mode: 'sand', w: (o.w || size * .11) * 1.08 }); }
+    const T = E.textPolys(str, o.font || 'scripts', size, o.align || 'c', o.ls || 0); if (p <= 0) return T;
+    if ((E.LOOK ?? 0) > 0 && !o.mode && o.keep !== true) { const m = c.getTransform(); if (Math.abs(m.a - RS) < 1e-6 && Math.abs(m.e) < 1e-6 && Math.abs(m.f) < 1e-6 && y > (E.bandY ?? 815) - 30) o = Object.assign({}, o, { mode: 'sand', w: (o.w || size * .11) * 1.08 }); }
     const lim = T.L * clamp(p), w = o.w || size * .11;
     c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot);
     let acc = 0;
@@ -246,7 +246,7 @@
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, D); gl.generateMipmap(gl.TEXTURE_2D);
-    gl.uniform2f(U('res'), PW, PH); gl.uniform1f(U('rs'), RS); gl.uniform1f(U('gf'), RS > 1 ? 2.1 : 1.35); gl.uniform1f(U('bandY'), (E.bandY ?? 815) * RS); gl.uniform1f(U('lk'), E.LOOK ?? 1); const c = E.cam; gl.uniform4f(U('cam'), c.x, c.y, c.z, c.r || 0);
+    gl.uniform2f(U('res'), PW, PH); gl.uniform1f(U('rs'), RS); gl.uniform1f(U('gf'), RS > 1 ? 2.1 : 1.35); gl.uniform1f(U('bandY'), (E.bandY ?? 815) * RS); gl.uniform1f(U('lk'), E.LOOK ?? 0); const c = E.cam; gl.uniform4f(U('cam'), c.x, c.y, c.z, c.r || 0);
     gl.uniform1f(U('t'), t); gl.uniform1f(U('lampX'), E.light.x); gl.uniform1f(U('lampY'), E.light.y);
     gl.uniform1f(U('expo'), E.light.expo); gl.uniform1f(U('dust'), E.light.dust);
     gl.uniform3f(U('cA'), ...E.light.a); gl.uniform3f(U('cB'), ...E.light.b);
