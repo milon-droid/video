@@ -115,18 +115,50 @@ export const Eldoria: React.FC<{ t: number; lightning?: number }> = ({ t, lightn
 </g>);
 
 // ───── Пруд в лесу Эльдории (средний план) ─────
-export const Pond: React.FC<{ t: number; dark?: number }> = ({ t, dark = 0 }) => (<g>
-  <defs><linearGradient id="pSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9c7ad8" /><stop offset=".55" stopColor="#f2b4c9" /><stop offset="1" stopColor="#ffd9b0" /></linearGradient>
-    <linearGradient id="pWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6fd0e0" /><stop offset="1" stopColor="#2f8aa6" /></linearGradient></defs>
+// живописное дерево: ствол + 3 яруса кроны, контровой свет справа, качание (far 0 — близко, 1 — далеко в дымке)
+export const PaintTree: React.FC<{ x: number; y: number; h: number; t: number; i: number; far?: number; hue?: 'green' | 'pink' }> = ({ x, y, h, t, i, far = 0, hue = 'green' }) => {
+  const sw = Math.sin(t * 1.1 + i) * 6 * (1 - far), P = hue === 'pink' ? ['#b04a8a', '#d86aa8', '#ffc0e0'] : far > .5 ? ['#5a8a8a', '#7aaa9a', '#c8f0d8'] : ['#1f6a46', '#2f8a5a', '#9affc0'];
+  return (<g opacity={1 - far * .3}><path d={`M${x - h * .045},${y} Q${x - h * .02},${y - h * .3} ${x - h * .02},${y - h * .55} L${x + h * .02},${y - h * .55} Q${x + h * .02},${y - h * .3} ${x + h * .05},${y} Z`} fill={far > .5 ? '#4a5a5a' : '#4a3226'} />
+    {[0, 1, 2].map(k => { const cx = x + sw * k, cy = y - h * (.5 + k * .17), rx = h * (.3 - k * .06), ry = h * (.16 - k * .02);
+      return <g key={k}><ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={P[0]} /><ellipse cx={cx - rx * .2} cy={cy - ry * .25} rx={rx * .75} ry={ry * .7} fill={P[1]} />
+        <path d={`M${cx + rx * .2},${cy - ry * .9} Q${cx + rx},${cy - ry * .5} ${cx + rx * .95},${cy + ry * .2}`} stroke={P[2]} strokeWidth={Math.max(3, h * .018)} fill="none" opacity={.55} strokeLinecap="round" /></g>; })}</g>); };
+
+export const Pond: React.FC<{ t: number; dark?: number }> = ({ t, dark = 0 }) => (<g>{/* v2 (2026-12-01): глубина, свет, дымка, отражения, кувшинки, пыльца */}
+  <defs><linearGradient id="pSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7a5ac8" /><stop offset=".5" stopColor="#e8a8c8" /><stop offset="1" stopColor="#ffe0b8" /></linearGradient>
+    <linearGradient id="pWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f0c8d8" /><stop offset=".25" stopColor="#7ad0e0" /><stop offset="1" stopColor="#1f6a8a" /></linearGradient>
+    <linearGradient id="pGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6ab872" /><stop offset="1" stopColor="#2f6a40" /></linearGradient>
+    <linearGradient id="pHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffe0e8" stopOpacity="0" /><stop offset="1" stopColor="#ffe0e8" stopOpacity=".6" /></linearGradient>
+    <linearGradient id="pRay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff6d0" stopOpacity=".45" /><stop offset="1" stopColor="#fff6d0" stopOpacity="0" /></linearGradient></defs>
   <rect width={1080} height={1920} fill="url(#pSky)" />
-  <circle cx={820} cy={330} r={70} fill="#fff6ee" opacity={.9} /><circle cx={300} cy={260} r={34} fill="#d9f2ff" opacity={.9} />
-  <path d="M0,980 Q300,860 560,940 Q820,1010 1080,900 L1080,1200 L0,1200 Z" fill="#8fbf8a" />
-  {[[90, 1000, 1.1], [980, 1040, 1.3], [760, 950, .7]].map(([x, y, s], i) => <g key={i} transform={`translate(${x},${y}) scale(${s})`}><rect x={-20} y={-220} width={40} height={220} fill="#f4e6d0" /><path d="M-130,-210 Q0,-360 130,-210 Q0,-180 -130,-210 Z" fill={i ? '#ff7ad9' : '#e5383b'} /></g>)}
-  {Array.from({ length: 10 }, (_, i) => <path key={i} d={`M${i * 120 - 40},1150 L${i * 120 + 20},${880 - (i % 3) * 60} L${i * 120 + 80},1150 Z`} fill={i % 2 ? '#2f7a52' : '#3f8a5e'} />)}
-  <rect x={0} y={1120} width={1080} height={800} fill="#4f9e64" />
+  <Glow x={820} y={330} r={260} c="#fff6ee" o={.5} id="pM1" /><circle cx={820} cy={330} r={70} fill="#fff6ee" opacity={.95} /><circle cx={300} cy={260} r={34} fill="#d9f2ff" opacity={.9} />
+  {[[200, 520, 1], [760, 600, .8]].map(([x, y, k], i) => <g key={i} transform={`translate(${x + (t * 10 * k) % 120},${y}) scale(${k})`}><ellipse rx={200} ry={40} fill="#f6c8dc" opacity={.8} /><ellipse cx={-50} cy={-24} rx={120} ry={46} fill="#fad8e6" opacity={.85} /><ellipse cy={18} rx={170} ry={14} fill="#ffe8c8" opacity={.8} /></g>)}
+  {/* дальние холмы и лес в дымке */}
+  <path d="M0,960 Q300,840 560,920 Q820,990 1080,880 L1080,1200 L0,1200 Z" fill="#9ac8a8" />
+  {[60, 200, 330, 470, 640, 780, 930, 1060].map((x, i) => <PaintTree key={'f' + i} x={x} y={1000 + (i % 2) * 20} h={260 + (i % 3) * 40} t={t} i={i} far={1} />)}
+  <rect y={700} width={1080} height={480} fill="url(#pHaze)" />
+  {/* грибы-великаны */}
+  {[[90, 1060, 1.1], [980, 1090, 1.3], [760, 1000, .7]].map(([x, y, s], i) => <g key={i} transform={`translate(${x},${y}) scale(${s})`}><path d="M-22,0 Q-16,-120 -16,-220 L16,-220 Q16,-120 22,0 Z" fill="#f4e6d0" /><path d="M-20,-200 L20,-200 L14,-60 L-14,-60 Z" fill="#d8c8b0" opacity={.5} />
+    <path d="M-140,-210 Q0,-370 140,-210 Q0,-176 -140,-210 Z" fill={i ? '#e85ac0' : '#d8283b'} /><path d="M-140,-210 Q0,-180 140,-210 Q0,-196 -140,-210 Z" fill="#5a1a3a" opacity={.4} />
+    {[[-60, -260], [20, -300], [70, -240]].map(([cx, cy], k) => <ellipse key={k} cx={cx} cy={cy} rx={18} ry={12} fill="#fff" opacity={.85} />)}
+    <path d="M40,-330 Q110,-300 130,-230" stroke="#fff" strokeWidth={6} fill="none" opacity={.45} strokeLinecap="round" /></g>)}
+  {/* ближний лес */}
+  {[[-20, 1180, 640], [150, 1160, 520], [900, 1170, 580], [1060, 1190, 660]].map(([x, y, h], i) => <PaintTree key={'n' + i} x={x} y={y} h={h} t={t} i={i + 9} far={0} />)}
+  {/* лучи */}
+  {[0, 1, 2].map(i => <path key={i} d={`M${700 + i * 110},0 L${380 + i * 170 + Math.sin(t * .4 + i) * 20},1400 L${460 + i * 180 + Math.sin(t * .4 + i) * 20},1400 L${760 + i * 110},0 Z`} fill="url(#pRay)" opacity={.45 + .15 * Math.sin(t * .6 + i * 2)} />)}
+  <rect x={0} y={1120} width={1080} height={800} fill="url(#pGround)" />
+  {/* пруд: берег, отражение неба, блики, кувшинки, круги */}
+  <ellipse cx={540} cy={1440} rx={650} ry={250} fill="#3a5a3a" />
   <ellipse cx={540} cy={1430} rx={620} ry={230} fill="url(#pWater)" />
-  {Array.from({ length: 5 }, (_, i) => <ellipse key={i} cx={540} cy={1430} rx={120 + ((t * 80 + i * 120) % 600)} ry={(40 + ((t * 80 + i * 120) % 600) * .35)} fill="none" stroke="#bff3ff" strokeWidth={4} opacity={.5 * (1 - ((t * 80 + i * 120) % 600) / 600)} />)}
-  {Array.from({ length: 16 }, (_, i) => { const x = i * 72, h = 160 + hash(i) * 140, sw = Math.sin(t * 2 + i) * 6; return <path key={'r' + i} d={`M${x},1920 Q${x + sw},${1920 - h * .6} ${x + sw * 2},${1920 - h}`} stroke="#2f6a40" strokeWidth={14} fill="none" strokeLinecap="round" />; })}
+  {[[-1, 300], [1, 780]].map(([sd, x]) => <path key={x} d={`M${x},1300 l${sd * 20},120`} stroke="#fff" strokeWidth={6} opacity={.0} />)}
+  {Array.from({ length: 6 }, (_, i) => <path key={'h' + i} d={`M${260 + i * 110 + Math.sin(t + i) * 10},${1380 + (i % 3) * 40} l${50 + (i % 2) * 30},0`} stroke="#fff" strokeWidth={5} opacity={.35 + .25 * Math.sin(t * 2 + i)} strokeLinecap="round" />)}
+  {[[200, 1480, 0], [880, 1500, 1], [330, 1560, 2], [760, 1380, 3]].map(([x, y, i]) => <g key={'l' + i} transform={`translate(${x},${y + Math.sin(t * 1.5 + i) * 3})`}><path d="M0,0 m-44,0 a44,18 0 1,0 88,0 a44,18 0 1,0 -88,0 M0,0 L40,-6 L38,6 Z" fill="#3f9a52" /><path d="M-30,-4 Q0,-14 30,-4" stroke="#7ad08a" strokeWidth={4} fill="none" />
+    {i % 2 === 0 && <g transform="translate(-6,-12)"><ellipse rx={10} ry={14} fill="#ffc0e0" /><ellipse cx={-10} cy={4} rx={8} ry={10} fill="#ff9ad0" /><ellipse cx={10} cy={4} rx={8} ry={10} fill="#ff9ad0" /></g>}</g>)}
+  {Array.from({ length: 5 }, (_, i) => <ellipse key={i} cx={540} cy={1430} rx={120 + ((t * 80 + i * 120) % 600)} ry={(40 + ((t * 80 + i * 120) % 600) * .35)} fill="none" stroke="#e8fbff" strokeWidth={4} opacity={.45 * (1 - ((t * 80 + i * 120) % 600) / 600)} />)}
+  {[[-70, 1260], [1150, 1280]].map(([x, y], i) => <ellipse key={'st' + i} cx={x} cy={y + 200} rx={200} ry={60} fill="#6a7a6a" />)}
+  {/* камыш на переднем плане + пыльца */}
+  {Array.from({ length: 16 }, (_, i) => { const x = i * 72, h = 160 + hash(i) * 140, sw = Math.sin(t * 2 + i) * 6; return <g key={'r' + i}><path d={`M${x},1920 Q${x + sw},${1920 - h * .6} ${x + sw * 2},${1920 - h}`} stroke="#1f4a2a" strokeWidth={14} fill="none" strokeLinecap="round" />
+    {i % 4 === 1 && <ellipse cx={x + sw * 2} cy={1920 - h - 20} rx={10} ry={30} fill="#6a4228" />}</g>; })}
+  <Motes n={30} t={t} c="#fff6d0" seed={33} area={[0, 500, 1080, 1100]} vy={-12} size={7} />
   {dark > 0 && <rect width={1080} height={1920} fill="#1a0a20" opacity={dark} />}
 </g>);
 
