@@ -44,7 +44,7 @@ if [ "$what" = all ] || [ "$what" = cosy ]; then
   [ -d ~/models/cosyvoice ] || git clone -q --recursive https://github.com/FunAudioLLM/CosyVoice.git ~/models/cosyvoice
   [ -x $V/bin/python ] || { uv venv -q -p 3.11 $V; VIRTUAL_ENV=$V uv pip install -q torch==2.3.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cpu;
     grep -v -E '^\s*--|torch|onnxruntime-gpu|tensorrt|deepspeed|openai-whisper' ~/models/cosyvoice/requirements.txt > /tmp/cosyreq.txt;
-    VIRTUAL_ENV=$V uv pip install -q -r /tmp/cosyreq.txt onnxruntime huggingface_hub openai-whisper; }
+    VIRTUAL_ENV=$V uv pip install -q -r /tmp/cosyreq.txt onnxruntime huggingface_hub openai-whisper "setuptools<81"; }  # setuptools≥81 без pkg_resources — CosyVoice падает (2026-12-01)
   [ -f ~/models/cosyvoice3-0.5b/llm.pt ] || $V/bin/python -c "from huggingface_hub import snapshot_download as s; s('FunAudioLLM/Fun-CosyVoice3-0.5B-2512', local_dir='$HOME/models/cosyvoice3-0.5b')"
   echo "cosy: ок"
 fi
