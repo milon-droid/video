@@ -19,3 +19,7 @@
 ## Звуки (Freesound, CC0)
 - **record-scratch-4** (`assets/sfx/record-scratch-4.mp3`) — «Record Scratch #4» by musicvision31, CC0. Source: https://freesound.org/s/431777/
 - **record-scratch-short** (`assets/sfx/record-scratch-short.mp3`) — «record_scratch.wav» by ludvique, CC0. Source: https://freesound.org/s/71853/
+- **kisses** (`assets/sfx/kisses.mp3`) — «kisses» by lantiphon, CC0. Source: https://freesound.org/s/419020/
+- **kiss-short** (`assets/sfx/kiss-short.mp3`) — «Short kiss» by Vospi, CC0. Source: https://freesound.org/s/344209/
+- **cat-purr** (`assets/sfx/cat-purr.mp3`) — «Cat Purr» by Veridiansunrise, CC0. Source: https://freesound.org/s/337200/
+- **kitten-meow** (`assets/sfx/kitten-meow.mp3`) — «Cute Kitten Meow» by Breviceps, CC0. Source: https://freesound.org/s/448084/

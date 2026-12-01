@@ -39,7 +39,7 @@ export const Lumina: React.FC<{ x: number; y: number; s?: number; t: number; mou
     <path d="M-150,0 L-130,-190 Q-60,-232 0,-226 Q60,-232 130,-190 L150,0 Z" fill="#fbfaff" />
     <path d="M0,-226 L-40,-150 L0,-60 L40,-150 Z" fill="#e9c66a" /><path d="M0,-226 L-22,-160 L0,-80 L22,-160 Z" fill="#f8d9c4" />
     <path d="M-130,-190 Q-150,-90 -150,0" stroke="#e9c66a" strokeWidth={8} fill="none" /><path d="M130,-190 Q150,-90 150,0" stroke="#e9c66a" strokeWidth={8} fill="none" />
-    <rect x={56} y={-160} width={64} height={26} rx={6} fill="#e9c66a" /><text x={88} y={-141} fontSize={15} fontWeight={900} textAnchor="middle" fill="#5a3a10" fontFamily="Mont">ЛЮМИНА</text>
+    {/* v15: табличка «ЛЮМИНА» убрана — вылезала за фигуру (правило: текст на персонаже — в пределах силуэта); имя — на плашке Tag */}
     {/* шея и голова */}
     <rect x={-20} y={hy + 70} width={40} height={80} fill="#eec3a8" />
     <g transform={`translate(0,${hy})`}>

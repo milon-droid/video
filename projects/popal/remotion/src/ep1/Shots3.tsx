@@ -4,13 +4,13 @@ import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { SHOT, VO_AT, WORD_AT , SLIME_K, SLIME_GROUND } from './timeline.mjs';
 import { clamp, lerp, out, io, spr, win, shake, noise } from '../anim';
-import { C, FONT } from '../theme';
+import { C, FONT, DISPLAY } from '../theme';
 import { Person, POSES, blendPose, runPose } from '../chars/Person';
 import { Slime, KingBull, ChibiSlime, Elf, Dragon, DragonFront, Goose } from '../chars/Cast';
 import { DragonLord } from '../chars/DragonLord';
 import { Street, Hall, Pond, Throne, Glow, Fork, Motes, PaintTree } from '../bg/Bg';
 import { Street3, StreetUp } from '../bg/City';
-import { Frame, Cam, InfoStand, Choice } from '../ui/Ui';
+import { Frame, Cam, InfoStand, Choice, rpgPanel, Corners, Shine } from '../ui/Ui';
 import { mouth } from './Shots';
 
 type P = { t: number; T: number };
@@ -34,20 +34,43 @@ export const Soul: React.FC<P> = ({ t, T }) => { const d = dur('soul'), up = io(
   </Cam><rect width={1080} height={1920} fill="#ffffff" opacity={clamp((t - (d - .5)) / .5)} /></Frame></>); };
 
 // ───────────── Тот свет: очередь из душ, у Макса — золотой талон избранного ─────────────
-const Soulie: React.FC<{ x: number; y: number; s: number; t: number; look: number }> = ({ x, y, s, t, look }) => (<g transform={`translate(${x},${y + Math.sin(t * 2 + x) * 8}) scale(${s})`} opacity={.8}>
-  <path d="M-80,0 C-90,-160 -60,-240 0,-240 C60,-240 90,-160 80,0 L50,-20 L20,0 L-10,-20 L-40,0 Z" fill="#fff" stroke="#d6dcf0" strokeWidth={4} />
-  <ellipse cx={-26 + look * 12} cy={-170} rx={10} ry={16} fill="#3a3a5a" /><ellipse cx={26 + look * 12} cy={-170} rx={10} ry={16} fill="#3a3a5a" /></g>);
+// призрак v2 (2026-12-01, «призраки очень скучно выглядят»): у каждого — кем был при жизни (портфель и часы, вязание, гарнитура, фотоаппарат,
+// удочка, гантеля, кофе), живое лицо, светящееся полупрозрачное тело, колышущийся хвост; look=1 — зло косятся на «избранного»
+const Ghost: React.FC<{ x: number; y: number; s: number; t: number; look: number; kind: number }> = ({ x, y, s, t, look, kind }) => {
+  const w = Math.sin(t * 3 + x), tail = Array.from({ length: 5 }, (_, i) => `Q${-64 + i * 32 + 16},${-6 + Math.sin(t * 4 + i * 1.3) * 14 + (i % 2 ? 18 : -4)} ${-64 + (i + 1) * 32},${(i % 2 ? -8 : 6)}`).join(' ');
+  const angry = look > 0, ex = look * 10;
+  return (<g transform={`translate(${x},${y + Math.sin(t * 2 + x) * 10}) scale(${s}) rotate(${w * 3})`}>
+    <ellipse cx={0} cy={40} rx={70} ry={12} fill="#8aa0d8" opacity={.25} />
+    <Glow x={0} y={-130} r={170} c="#cfe2ff" o={.5} id={'gh' + kind} />
+    <path d={`M-80,-6 ${tail} L80,-6 C96,-150 64,-250 0,-250 C-64,-250 -96,-150 -80,-6 Z`} fill="#f4f8ff" opacity={.9} stroke="#b8c8f0" strokeWidth={4} />
+    <path d="M-50,-200 Q-30,-232 6,-236" stroke="#fff" strokeWidth={12} opacity={.9} fill="none" strokeLinecap="round" />
+    {/* лицо */}
+    {[-1, 1].map(sd => <g key={sd}><ellipse cx={sd * 28 + ex} cy={-160} rx={13} ry={angry ? 9 : 18} fill="#2a2a4a" /><circle cx={sd * 28 + ex + 4} cy={-166} r={4} fill="#fff" />
+      {angry && <path d={`M${sd * 14 + ex},-184 L${sd * 44 + ex},${-176}`} stroke="#2a2a4a" strokeWidth={6} strokeLinecap="round" />}</g>)}
+    <ellipse cx={-48} cy={-130} rx={14} ry={8} fill="#ffb8c8" opacity={.6} /><ellipse cx={48} cy={-130} rx={14} ry={8} fill="#ffb8c8" opacity={.6} />
+    {angry ? <path d="M-16,-118 Q0,-128 16,-118" stroke="#2a2a4a" strokeWidth={5} fill="none" strokeLinecap="round" /> : kind === 1 || kind === 6 ? <path d="M-14,-122 L14,-122" stroke="#2a2a4a" strokeWidth={5} strokeLinecap="round" /> : <ellipse cx={0} cy={-120} rx={10} ry={kind === 3 ? 10 : 6} fill="#2a2a4a" />}
+    {/* кем был */}
+    {kind === 0 && <g><path d="M-8,-104 L8,-104 L12,-40 L0,-28 L-12,-40 Z" fill="#e5383b" /><rect x={60} y={-80} width={70} height={54} rx={6} fill="#6a4a2a" /><rect x={84} y={-92} width={22} height={14} rx={4} fill="none" stroke="#6a4a2a" strokeWidth={5} /><circle cx={-74} cy={-80} r={14} fill="#e8c060" stroke="#8a6a20" strokeWidth={3} /></g>}
+    {kind === 1 && <g><path d="M-74,-196 Q0,-280 74,-196 Q60,-150 74,-120 L-74,-120 Q-60,-150 -74,-196 Z" fill="#c86aa8" opacity={.85} /><circle cx={70} cy={-50} r={24} fill="#ff8a5a" /><path d="M40,-80 L100,-20 M60,-90 L96,-14" stroke="#c8b8a0" strokeWidth={5} /></g>}
+    {kind === 2 && <g><path d="M-82,-170 Q0,-280 82,-170" stroke="#2a2c38" strokeWidth={12} fill="none" /><rect x={-96} y={-186} width={22} height={44} rx={8} fill="#2a2c38" /><rect x={74} y={-186} width={22} height={44} rx={8} fill="#2a2c38" /><rect x={-30} y={-80} width={60} height={34} rx={6} fill="#14121c" /><rect x={-26} y={-76} width={52} height={26} rx={4} fill="#4ae0ff" /><Glow x={0} y={-130} r={90} c="#4ae0ff" o={.35} id={'ghG' + x} /></g>}
+    {kind === 3 && <g><rect x={-40} y={-90} width={80} height={56} rx={8} fill="#2a2c38" /><circle cx={0} cy={-62} r={18} fill="#4a5070" stroke="#9aa" strokeWidth={4} /><path d="M-60,-112 Q0,-96 60,-112" stroke="#ff6a8a" strokeWidth={12} strokeDasharray="10 8" fill="none" /><path d="M-70,-236 L70,-236 L50,-262 L-50,-262 Z" fill="#e8d08a" /></g>}
+    {kind === 4 && <g><path d="M70,-60 L150,-300" stroke="#8a6a3a" strokeWidth={6} /><path d={`M150,-300 Q190,-200 ${176 + w * 6},-90`} stroke="#cfd8ff" strokeWidth={2} fill="none" /><path d={`M${170 + w * 6},-90 q16,-10 30,0 q-14,10 -30,0 l-10,-8 l0,16 Z`} fill="#4ac0ff" /><path d="M-74,-226 Q0,-266 74,-226 L84,-212 L-84,-212 Z" fill="#5a7a4a" /></g>}
+    {kind === 5 && <g><rect x={-130} y={-70} width={260} height={16} rx={6} fill="#5a5e70" /><rect x={-150} y={-94} width={30} height={64} rx={8} fill="#2a2c38" /><rect x={120} y={-94} width={30} height={64} rx={8} fill="#2a2c38" /><path d="M-74,-212 L74,-212" stroke="#e5383b" strokeWidth={14} /></g>}
+    {kind === 6 && <g><rect x={50} y={-94} width={44} height={54} rx={6} fill="#fffaf0" stroke="#c8b8a0" strokeWidth={3} /><rect x={50} y={-80} width={44} height={14} fill="#7a4a2a" />{[0, 1].map(i => <path key={i} d={`M${64 + i * 14},-100 q6,-12 0,-24`} stroke="#fff" strokeWidth={4} opacity={.6} fill="none" />)}<text x={-30} y={-250 - ((t * 20) % 40)} fontSize={34} fontWeight={900} fill="#8aa0d8" opacity={.8} fontFamily="Unb, Mont">z</text></g>}
+    {kind === 7 && <g><path d="M-60,-232 L-40,-290 L-14,-240 Z M60,-232 L40,-290 L14,-240 Z" fill="#f4f8ff" stroke="#b8c8f0" strokeWidth={4} /><path d={`M70,-40 Q${120 + w * 20},-80 ${110 + w * 10},-150`} stroke="#f4f8ff" strokeWidth={14} fill="none" strokeLinecap="round" />{[-1, 1].map(sd => <path key={sd} d={`M${sd * 40},-128 l${sd * 50},-8 M${sd * 40},-120 l${sd * 50},6`} stroke="#8aa0c8" strokeWidth={3} />)}</g>}
+    {angry && <g opacity={.8}>{[0, 1].map(i => { const k = (t * 1.4 + i * .5) % 1; return <path key={i} d={`M${60 + i * 20},${-230 - k * 60} q10,-10 0,-20 q-10,-10 0,-20`} stroke="#ff6a6a" strokeWidth={5} fill="none" opacity={1 - k} />; })}</g>}
+  </g>); };
 export const HallGold: React.FC<P> = ({ t, T }) => { const g0 = WORD_AT('e1', 6) - SHOT.hall.a - .1, b0 = WORD_AT('e1', 7) - SHOT.hall.a + .6, tk = spr(t, g0, { damping: 11 }), board = out(win(t, b0, b0 + .3)), cheer = t > SHOT.hall.b - SHOT.hall.a - 1.2, fadeIn = clamp(1 - t / .5);
   return (<><Frame bg="#eef7ff"><Cam z={lerp(1.0, 1.08, io(win(t, 0, dur('hall'))))}><Hall t={T} />
-    {Array.from({ length: 11 }, (_, i) => <Soulie key={i} x={100 + i * 50} y={1230 + i * 3} s={.36 - i * .012} t={T + i} look={t > g0 ? 1 : 0} />)}
-    <Soulie x={170} y={1520} s={.85} t={T} look={t > g0 ? 1 : 0} /><Soulie x={330} y={1545} s={.9} t={T + 1} look={t > g0 ? 1 : 0} />
+    {Array.from({ length: 10 }, (_, i) => 9 - i).map(i => <Ghost key={i} x={130 + i * 52} y={1150 + i * 2} s={.42 - i * .02} t={T + i} look={t > g0 ? 1 : 0} kind={(i * 3 + 1) % 8} />)}
+    <Ghost x={170} y={1640} s={.85} t={T} look={t > g0 ? 1 : 0} kind={0} /><Ghost x={400} y={1680} s={.8} t={T + 1} look={t > g0 ? 1 : 0} kind={2} /><Ghost x={960} y={1620} s={.7} t={T + 2} look={t > g0 ? 1 : 0} kind={1} />
     <Person x={720} y={1780} s={1.1} t={T} pose={cheer ? blendPose(POSES.stand, POSES.armsUp, spr(t, SHOT.hall.b - SHOT.hall.a - 1.2, { damping: 9 })) : { armL: [-1.2, -.3], armR: [.12, -.15] }} expr={cheer ? 'happy' : t > g0 ? 'shock' : 'neutral'} mouth={mouth('max', T)} eye={[-.6, .1]} />
     <rect x={160} y={340} width={760} height={190} rx={24} fill="#eef7ff" opacity={board * .72} />
   </Cam><rect width={1080} height={1920} fill="#fff" opacity={fadeIn} /></Frame>
     {t > g0 && t < b0 + .1 && <div style={html({ left: 250, top: 560, width: 580, transform: `rotate(-5deg) scale(${tk})`, background: 'linear-gradient(135deg,#fff3b0,#ffc94d)', border: '6px solid #b8860b', borderRadius: 18, boxShadow: '0 0 60px #ffd23f', textAlign: 'center', padding: '22px 10px' })}>
-      <div style={{ fontSize: 34, fontWeight: 900, color: '#7a5200' }}>ТАЛОН</div><div style={{ fontSize: 52, fontWeight: 900, color: '#5a3a00', lineHeight: 1.1 }}>★ ИЗБРАННЫЙ ★</div>
+      <div style={{ fontSize: 34, fontWeight: 900, color: '#7a5200', fontFamily: DISPLAY }}>ТАЛОН</div><div style={{ fontSize: 50, fontWeight: 900, color: '#5a3a00', lineHeight: 1.1, fontFamily: DISPLAY }}>★ ИЗБРАННЫЙ ★</div>
       <div style={{ fontSize: 30, fontWeight: 800, color: '#7a5200', marginTop: 6 }}>ОДИН НА ТЫСЯЧУ ЛЕТ</div></div>}
-    {t > b0 && <div style={html({ left: 140, top: 600, width: 800, transform: `scale(${lerp(.6, 1, board)})`, opacity: board, background: '#111a2e', border: '14px solid #2a3a5a', borderRadius: 28, textAlign: 'center', padding: '22px 0' })}>
+    {t > b0 && <div style={html({ left: 140, top: 600, width: 800, transform: `scale(${lerp(.6, 1, board)})`, opacity: board, ...rpgPanel('#ffd23f'), borderRadius: 28, textAlign: 'center', padding: '22px 0', fontFamily: DISPLAY })}><Corners col="#ffd23f" /><Shine t={t} />
       <div style={{ fontSize: 46, fontWeight: 900, color: '#9fe3ff' }}>ВНЕ ОЧЕРЕДИ</div><div style={{ fontSize: 96, fontWeight: 900, color: '#ffd23f', lineHeight: 1.1 }}>★ → ОКНО 3</div></div>}</>); };
 
 // ───────────── Простая инфографика «Система героя» ─────────────

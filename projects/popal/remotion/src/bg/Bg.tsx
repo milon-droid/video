@@ -148,9 +148,17 @@ export const Desk: React.FC = () => (<g>
   <rect x={0} y={1240} width={1080} height={680} fill="url(#deskFront)" />
   {Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${i * 260 - 60},1300 q120,140 40,320 t80,300`} stroke="#c8b0c8" strokeWidth={3} fill="none" opacity={.6} />)}
   <rect x={0} y={1222} width={1080} height={46} fill="url(#deskTop)" /><rect x={0} y={1266} width={1080} height={10} fill="#e8c060" /><rect x={0} y={1276} width={1080} height={6} fill="#a87a20" />
-  <g transform="translate(820,1220)"><rect x={-40} y={-90} width={80} height={95} rx={12} fill="#ffffff" stroke="#c8b8c8" strokeWidth={4} /><path d="M40,-70 q30,0 30,25 q0,25 -30,25" stroke="#c8b8c8" strokeWidth={8} fill="none" />
-    <path d="M-20,-96 q6,-20 0,-36 M4,-96 q6,-20 0,-36" stroke="#ffffff" strokeWidth={5} fill="none" opacity={.6} strokeLinecap="round" />
-    <text x={0} y={-40} fontSize={15} fontWeight={900} textAnchor="middle" fill="#ff5aa8" fontFamily="Mont">BEST</text><text x={0} y={-20} fontSize={15} fontWeight={900} textAnchor="middle" fill="#ff5aa8" fontFamily="Mont">GODDESS</text></g>
+  {/* кружка v3 (2026-12-01, «чашка плоская»): цилиндр с тенью и бликом, кофе с пенкой, ручка с объёмом, пар; без надписей («best goddess убирай») */}
+  <g transform="translate(820,1222)">
+    <defs><linearGradient id="mugB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#c8b8d8" /><stop offset=".25" stopColor="#ffffff" /><stop offset=".55" stopColor="#f0e8f4" /><stop offset="1" stopColor="#a898b8" /></linearGradient>
+      <radialGradient id="mugC" cx=".4" cy=".4"><stop offset="0" stopColor="#c89a6a" /><stop offset=".6" stopColor="#7a4a2a" /><stop offset="1" stopColor="#4a2a14" /></radialGradient></defs>
+    <ellipse cx={4} cy={2} rx={58} ry={12} fill="#6a4a7a" opacity={.3} />
+    <path d="M40,-74 C84,-78 88,-20 44,-22" stroke="#a898b8" strokeWidth={16} fill="none" strokeLinecap="round" /><path d="M40,-74 C78,-76 80,-24 44,-26" stroke="#ffffff" strokeWidth={6} fill="none" opacity={.8} strokeLinecap="round" />
+    <path d="M-44,-96 L-44,-6 Q-44,8 0,8 Q44,8 44,-6 L44,-96 Z" fill="url(#mugB)" />
+    <ellipse cx={0} cy={-96} rx={44} ry={11} fill="#e0d4ea" /><ellipse cx={0} cy={-94} rx={38} ry={8} fill="url(#mugC)" /><ellipse cx={-10} cy={-96} rx={12} ry={3} fill="#f4dcc0" opacity={.7} />
+    <path d="M-28,-86 L-28,-14" stroke="#fff" strokeWidth={7} opacity={.6} strokeLinecap="round" />
+    <path d="M-44,-40 Q0,-30 44,-40" stroke="#e9c66a" strokeWidth={5} fill="none" />
+    {[-14, 10].map((x, i) => <path key={i} d={`M${x},-110 q10,-18 0,-36 q-10,-18 0,-36`} stroke="#ffffff" strokeWidth={6} fill="none" opacity={.5} strokeLinecap="round" />)}</g>
   <g transform="translate(940,1222)"><path d="M-34,0 Q-34,-40 0,-44 Q34,-40 34,0 Z" fill="#e8c060" stroke="#a87a20" strokeWidth={3} /><circle cx={0} cy={-50} r={8} fill="#e8c060" /><rect x={-40} y={-4} width={80} height={8} rx={4} fill="#a87a20" /></g>
   <g transform="translate(200,1225)"><rect x={-70} y={-20} width={140} height={22} fill="#ffffff" transform="rotate(-6)" /><rect x={-66} y={-36} width={140} height={22} fill="#fffaf2" transform="rotate(4)" /><path d="M-40,-30 L40,-28" stroke="#c8b8c8" strokeWidth={3} transform="rotate(4)" /></g></g>);
 

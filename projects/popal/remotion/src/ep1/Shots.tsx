@@ -4,13 +4,14 @@ import { AbsoluteFill } from 'remotion';
 import MOUTH from '../data/mouth.json';
 import { VO, SHOT, WORD_AT , SLIME_K } from './timeline.mjs';
 import { clamp, lerp, out, io, spr, win, shake, shakeMany, noise, handheld } from '../anim';
-import { C, FONT } from '../theme';
+import { C, FONT, DISPLAY } from '../theme';
 import { Person, POSES, blendPose, runPose, Pan, Burger, Face } from '../chars/Person';
 import { Lumina, King, Goose, Slime } from '../chars/Cast';
 import { Liliana } from '../chars/Cast2';
+import { CatGirl, ThoughtCloud, Heart } from '../chars/CatGirl';
 import { StreetLow, Street, Void, Hall, Counter, Desk, SkyFall, Eldoria, Pond, Throne, Crossroads, Glow, Motes } from '../bg/Bg';
 import { Street3, StreetUp } from '../bg/City';
-import { Frame, Cam, SysWindow, InfoStand, Tag, Onomato, Stamp, Flash, Choice, EndCard } from '../ui/Ui';
+import { Frame, Cam, SysWindow, InfoStand, Tag, Onomato, Stamp, Flash, Choice, EndCard, rpgPanel, Corners, Shine } from '../ui/Ui';
 
 type P = { t: number; T: number };
 const M = MOUTH as Record<string, number[]>;
@@ -93,10 +94,12 @@ export const Visor: React.FC<P> = ({ t, T }) => { const m = mouth('courier', T),
       {[-1, 1].map(sd => <g key={sd}><ellipse cx={540 + sd * 170} cy={930} rx={70} ry={26 + m * 10} fill="#9ee8ff" opacity={.85 * clamp((t - .3) / .4)} /><ellipse cx={540 + sd * 170} cy={930} rx={120} ry={60} fill="#9ee8ff" opacity={.18} /></g>)}
       <path d="M140,640 Q400,560 700,600" stroke="#fff" strokeWidth={22} opacity={.18} fill="none" /></g>
     <path d="M40,620 Q540,420 1040,620" stroke="#7a55ff" strokeWidth={26} fill="none" />
-    {/* браслет-дисплей */}
-    <g transform={`translate(${lerp(1200, 560, out(win(t, .9, 1.3)))},1640) rotate(-6)`}><rect x={-330} y={-90} width={660} height={180} rx={30} fill="#26203d" /><rect x={-300} y={-66} width={600} height={132} rx={18} fill="#0a1a2a" />
-      <text x={0} y={-12} fontSize={40} fontWeight={900} textAnchor="middle" fill="#9ee8ff" fontFamily="Mont">★ ИЗБРАННЫЙ ★</text>
-      <text x={0} y={42} fontSize={40} fontWeight={900} textAnchor="middle" fill={t > 2.0 ? '#2ecc71' : '#ffd23f'} fontFamily="Mont">{t > 2.0 ? '✓ ДОСТАВЛЕН' : 'ДОСТАВКА…'}</text></g>
+    {/* v15: терминал курьера — интерфейс обычной жизни (приложение доставки, Inter), не фэнтези */}
+    <g transform={`translate(${lerp(1200, 560, out(win(t, .9, 1.3)))},1640) rotate(-6)`}><rect x={-330} y={-100} width={660} height={200} rx={44} fill="#0a0a10" /><rect x={-314} y={-84} width={628} height={168} rx={32} fill="#f6f6fa" />
+      <rect x={-290} y={-60} width={70} height={70} rx={18} fill="#ff6a3a" /><text x={-255} y={-10} fontSize={40} textAnchor="middle">🌯</text>
+      <text x={-200} y={-30} fontSize={26} fontWeight={600} fill="#8a8a9a" fontFamily="Int">ЗАКАЗ #666 · ИЗБРАННЫЙ</text>
+      <text x={-200} y={22} fontSize={44} fontWeight={900} fill={t > 2.0 ? '#2ecc71' : '#14121c'} fontFamily="Int">{t > 2.0 ? '✓ Доставлен' : 'Доставка…'}</text>
+      <rect x={-290} y={44} width={580} height={12} rx={6} fill="#e0e0ea" /><rect x={-290} y={44} width={580 * clamp(t / 2.0)} height={12} rx={6} fill={t > 2.0 ? '#2ecc71' : '#ff6a3a'} /></g>
   </Cam></Frame>);
   // общий план: курьер уезжает в портал на самокате
   const rideK = out(win(t, 3.1, 4.1)), sc = lerp(1, .15, rideK);
@@ -179,13 +182,37 @@ export const Lore1: React.FC<P> = ({ t }) => { const n = Math.round(lerp(1, 4096
 const sw = (t: number, list: number[]) => { for (const a of list) if (t >= a && t < a + .45) return (t - a) / .45; return 0; };
 export const WindowShot: React.FC<P> = ({ t, T }) => (<><Frame bg="#d7ecff"><Cam z={lerp(1, 1.08, io(win(t, 0, 4.9)))} fy={1100} dy={-120}><Counter t={T} /><rect x={-100} y={1900} width={1280} height={400} fill="#f6fbff" />
   <Lumina x={540} y={1260} s={1.3} t={T} mouth={mouth('lumina', T)} swipe={sw(t, [1.6, 2.1, 2.6])} expr="bored" /><Desk /></Cam></Frame>
-  <Tag t={t} t0={.4} x={70} y={1500} w={760} title="БОГИНЯ ЛЮМИНА" sub="ОТДЕЛ ПЕРЕРОЖДЕНИЯ · СМЕНА 12 000 ЛЕТ" col={C.pink} /></>);
-export const CatsAsk: React.FC<P> = ({ t, T }) => (<Frame bg="#d7ecff"><Cam z={lerp(1.0, 1.05, t / 2.2)}><Counter t={T} />
+  <Tag t={t} t0={.4} x={70} y={1500} w={900} title="БОГИНЯ ЛЮМИНА" sub="ОТДЕЛ ПЕРЕРОЖДЕНИЯ · СТАЖ 12 000 ЛЕТ" col={C.pink} /></>);
+// v15 (2026-12-01, «пусть ГГ задумается… мысли через облачко, кошки-девушки его гладят, целуют» + звуки — timeline CUES catsAsk)
+export const CatsAsk: React.FC<P> = ({ t, T }) => { const ck = spr(t, .15, { damping: 12 }), kiss = out(win(t, 1.0, 1.25)) * (1 - out(win(t, 1.6, 1.8))), kiss2 = out(win(t, 1.9, 2.1));
+  return (<Frame bg="#d7ecff"><Cam z={lerp(1.0, 1.05, t / 2.2)}><Counter t={T} />
   <rect x={0} y={0} width={110} height={1920} fill="#c7dcf0" /><rect x={970} y={0} width={110} height={1920} fill="#c7dcf0" />
-  <Person x={540} y={2350} s={2.3} t={T} pose={{ armL: [-.6, 1.4], armR: [.6, -1.4] }} expr="happy" mouth={mouth('max', T)} blush={.8} eye={[0, -.3]} headTilt={-8} /></Cam></Frame>);
+  <Person x={540} y={2350} s={2.3} t={T} pose={{ armL: [-.6, 1.4], armR: [.6, -1.4] }} expr="happy" mouth={mouth('max', T)} blush={.5 + .5 * ck} eye={[.3, -.8]} headTilt={-8 + Math.sin(t * 2) * 3} />
+  <ThoughtCloud x={540} y={450} w={900} h={600} hx={640} hy={760} k={ck} t={t}>
+    <Glow x={0} y={60} r={300} c="#ff9ad8" o={.5} id="thPink" />
+    <CatGirl x={-200} y={250} s={.95} t={t} hair="#ff9ac8" dress="#ffffff" flip pet={clamp(t / .4)} />
+    <Person x={0} y={250} s={.5} t={T} pose={{ armL: [-.3, .3], armR: [.3, -.3] }} expr="happy" blush={1} eye={[0, -.4]} headTilt={10 * kiss} shadow={false} kisses={t > 1.25 ? (t > 2.0 ? 2 : 1) : 0} />
+    <CatGirl x={190} y={250} s={.95} t={t + 1} hair="#c8a8ff" dress="#ffe27a" kiss={Math.max(kiss, kiss2)} />
+    {[1.25, 1.35, 1.5, 2.05, 2.2].map((t0, i) => <Heart key={i} x={60 + i * 18 - 40} y={-30} k={(t - t0) / .8} s={1.2} />)}
+    <text x={-250} y={-170} fontSize={44} fontWeight={900} fill="#ff6aa8" fontFamily="Unb, Mont" opacity={clamp((t - .5) / .2)} transform={`rotate(-10 -250 -170)`}>мур~</text>
+    <text x={160} y={-190} fontSize={40} fontWeight={900} fill="#a87aff" fontFamily="Unb, Mont" opacity={clamp((t - .9) / .2)} transform={`rotate(8 160 -190)`}>ня ♥</text>
+  </ThoughtCloud></Cam></Frame>); };
+// v15 (2026-12-01, «кошки по подписке — интерфейс небольшой, с юморком, сколько это стоит»): тарифы в «душах», баланс 0, кнопка не жмётся
+const Paywall: React.FC<{ t: number; t0: number }> = ({ t, t0 }) => { if (t < t0) return null; const k = spr(t, t0, { damping: 12 }), den = t > t0 + 1.0, sh = den ? Math.sin((t - t0 - 1.0) * 60) * 8 * clamp(1 - (t - t0 - 1.0) / .3) : 0;
+  const rows: [string, string, string][] = [['БАЗОВЫЙ', 'смотреть издалека', '999'], ['ПРЕМИУМ', 'можно гладить', '9 999'], ['УЛЬТРА ♥', 'всё включено', 'почка']];
+  return (<div style={{ position: 'absolute', left: 150, top: 1450, width: 780, transform: `scale(${k}) translateX(${sh}px)`, transformOrigin: '50% 0', ...rpgPanel('#ff7ad9'), borderRadius: 26, padding: '18px 26px 20px', fontFamily: FONT, color: '#fff' }}>
+    <Corners col="#ff7ad9" /><Shine t={t} />
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><span style={{ fontFamily: DISPLAY, fontSize: 40, fontWeight: 900, color: '#ff9ae6' }}>🐾 КОШКОДЕВОЧКИ+</span><span style={{ fontSize: 24, fontWeight: 800, color: '#cfc0ff' }}>подписка</span></div>
+    {rows.map(([a, b, c], i) => <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 14, marginTop: 8, opacity: clamp((t - t0 - .15 - i * .15) / .15), fontSize: 30, fontWeight: 800 }}>
+      <span style={{ width: 200, color: i === 2 ? '#ffd23f' : '#fff' }}>{a}</span><span style={{ flex: 1, color: '#b8b0d8', fontSize: 26 }}>{b}</span><span style={{ fontFamily: DISPLAY, color: '#ffd23f' }}>{c}</span><span style={{ fontSize: 20, color: '#b8b0d8' }}>{i === 2 ? '' : 'душ/мес'}</span></div>)}
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14, opacity: clamp((t - t0 - .7) / .15) }}>
+      <span style={{ fontSize: 28, fontWeight: 900 }}>Ваш баланс: <span style={{ color: '#ff4a4a', fontFamily: DISPLAY }}>0 душ</span></span>
+      <span style={{ background: den ? '#5a5a6a' : 'linear-gradient(135deg,#ff7ad9,#b46aff)', borderRadius: 18, padding: '8px 22px', fontSize: 26, fontWeight: 900, color: den ? '#aaa' : '#fff' }}>{den ? '✖ ОТКАЗАНО' : 'ОФОРМИТЬ'}</span></div>
+    <div style={{ fontSize: 18, fontWeight: 700, color: '#8a84a8', marginTop: 8, opacity: clamp((t - t0 - .9) / .15) }}>* автопродление на вечность. Отмена — через Ад, окно 666.</div></div>); };
 export const CatsNo: React.FC<P> = ({ t, T }) => (<><Frame bg="#d7ecff"><Cam z={lerp(1.1, 1.16, t / 2.6)} fy={700}><Counter t={T} />
   <Lumina x={540} y={1450} s={1.9} t={T} mouth={mouth('lumina', T)} expr="deadpan" overGlasses={1} look={[0, .4]} /></Cam></Frame>
-  <Onomato t={t} t0={2.0} x={760} y={1560} text="БУМ-ТСС" col="#ffffff" size={90} rot={6} dur={.6} /></>);
+  <Paywall t={t} t0={.35} />
+  <Onomato t={t} t0={2.0} x={760} y={1160} text="БУМ-ТСС" col="#ffffff" size={90} rot={6} dur={.6} /></>);
 
 // ───────────────────────── 11. СИСТЕМА ПОДКЛЮЧЕНА ─────────────────────────
 export const SystemShot: React.FC<P> = ({ t, T }) => { const AURA_T = WORD_AT('g1', 4) - SHOT.system.a; const s = shake(t, .15, 12, .3), stamp = out(win(t, 0, .15));

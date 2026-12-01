@@ -139,6 +139,11 @@ music('m-king.wav', S('throne'), S('walk') + .3, .55, 0, .6, .8);          // К
 music('m-happy.wav', S('walk') + .2, DUR, .42, 24, .8, 1.0);              // главная тема возвращается — финал
 SHOTS.forEach(s => s.cues.forEach(([o, snd, gain, ex]) => { if (!gain) return; const t = +((o < 0 ? s.b : s.a) + o).toFixed(3);
   CUES.push(snd.includes('-') || snd.startsWith('oc') || snd.startsWith('bsb') ? { t, type: 'lib', id: snd, gain, ...(ex || {}) } : { t, type: snd === 'honk' ? 'horn' : snd, gain, ...(snd === 'honk' ? { dur: .35, pitch: 1.9 } : {}), ...(ex || {}) }); }));
+/* v15: облачко мыслей (кошки гладят, целуют) и подписка «КОШКОДЕВОЧКИ+» — Freesound CC0 (music-credits.md) */
+const FX = 'projects/popal/assets/sfx/', fx = (t, f, gain, dur) => CUES.push({ t: +t.toFixed(3), type: 'file', path: FX + f, gain, ...(dur ? { dur, fout: .3 } : {}) });
+fx(S('catsAsk') + .12, 'kitten-meow.mp3', .5); CUES.push({ t: S('catsAsk') + .15, type: 'lib', id: 'pop-large-bubble', gain: .5 });
+fx(S('catsAsk') + .3, 'cat-purr.mp3', .7, 2.2); fx(S('catsAsk') + 1.0, 'kisses.mp3', .8); fx(S('catsAsk') + 1.9, 'kiss-short.mp3', .8);
+CUES.push({ t: S('catsNo') + .35, type: 'lib', id: 'pop-medium-in', gain: .5 }, { t: S('catsNo') + .6, type: 'lib', id: 'money-register', gain: .5 }, { t: S('catsNo') + 1.35, type: 'lib', id: 'digital-denied', gain: .6 });
 CUES.push({ t: DUR - 2.5, type: 'wind', gain: .22, dur: 2.5 });
 ['fridge', 'nah', 'gooseUp', 'chase', 'groin', 'eyes', 'walk'].forEach(id => CUES.push({ t: +(SHOT[id].b - .14).toFixed(3), type: 'lib', id: 'whoosh-medium-hard', gain: .45 })); /* v14: звук склеек «вжух» (Ep1.tsx WHIP) */          // хвост комнаты до последнего кадра
 
