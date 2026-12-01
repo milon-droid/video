@@ -6,7 +6,7 @@ import { SHOT, HIT_AT, SLOT_H2, SLOT_STOP, NAH_T , SLIME_K } from './timeline.mj
 import { clamp, lerp, out, io, spr, win, shake, noise, handheld } from '../anim';
 import { C, FONT } from '../theme';
 import { Person, POSES, blendPose, Pan, Doner, Cola } from '../chars/Person';
-import { Lumina, Goose, Slime, Succubus, KingBull, ChibiSlime } from '../chars/Cast';
+import { Lumina, Goose, Slime, Succubus, KingBull, KingHead, ChibiSlime } from '../chars/Cast';
 import { Street, Hall, Counter, Desk, Pond, Throne, Glow, Apartment, Fridge, HellLand, Fork, Motes } from '../bg/Bg';
 import { Frame, Cam, InfoStand, Tag, Onomato, Stamp, Flash } from '../ui/Ui';
 import { mouth } from './Shots';
@@ -192,9 +192,19 @@ export const ThroneBull: React.FC<P> = ({ t, T }) => { const su = t > 2.55;
   </Cam></Frame>
     <Tag t={t} t0={.5} x={70} y={420} w={720} title="КОРОЛЬ ДЕМОНОВ" sub="АЗГАРОТ · ВЛАДЫКА ТЬМЫ" col={C.red} />
     {su && <Tag t={t} t0={2.65} x={70} y={560} w={560} title="ЛИЛИАНА" sub="ГЕНЕРАЛ · СУККУБА" col={C.pink} />}</>); };
-export const EyesBull: React.FC<P> = ({ t, T }) => { const fl = t > 2.1 ? 1.6 : 1, s = shake(t, 2.1, 30, .8);
-  return (<><Frame bg="#100408"><Cam z={lerp(1.0, 1.12, io(win(t, 0, 3.6)))} dx={s[0]} dy={s[1]}><rect width={1080} height={1920} fill="#1a0610" /><Glow x={540} y={900} r={700} c="#ff2a1a" o={.25} id="ebG" />
-    <KingBull x={540} y={900 + 560 * 3.0} s={3.0} t={T} mouth={mouth('king', T)} glow={fl} orb={false} /></Cam></Frame><Flash t={t} t0={2.1} dur={.35} col="#ff2a2a" /></>); };
+export const EyesBull: React.FC<P> = ({ t, T }) => { /* v2 (2026-12-01): тьма, видны контур рогов и глаза; «Найти» — глаза вспыхивают, «Привести» — пасть с огнём, удар, тряска */
+  const ign = clamp((t - .15) / .5), fl = t > 2.1 ? 1.7 : .6 + .5 * ign, s = shake(t, 2.1, 34, .8), z = lerp(1.0, 1.16, io(win(t, 0, 3.4)));
+  return (<><Frame bg="#030103"><Cam z={z} fy={720} dx={s[0]} dy={s[1]}>
+    <defs><radialGradient id="ebVig" cx=".5" cy=".42" r=".62"><stop offset=".25" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".96" /></radialGradient>
+      <linearGradient id="ebUnder" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#ff3a10" stopOpacity=".55" /><stop offset=".6" stopColor="#ff3a10" stopOpacity="0" /></linearGradient></defs>
+    <rect width={1080} height={1920} fill="#0a0206" />
+    <Glow x={540} y={640} r={820} c="#ff1a0a" o={.18 + .25 * ign} id="ebG" />
+    <g transform="translate(540,760) scale(2.6)"><KingHead t={T} mouth={mouth('king', T)} glow={fl} id="ebh" /></g>
+    <rect width={1080} height={1920} fill="url(#ebUnder)" opacity={.5 + .3 * ign} />
+    <rect width={1080} height={1920} fill="url(#ebVig)" />
+    <rect width={1080} height={1920} fill="#000" opacity={.55 * (1 - ign)} />
+    <Motes n={30} t={T} c="#ff8a3a" seed={91} area={[0, 300, 1080, 1500]} vy={-90} size={6} />
+  </Cam></Frame><Flash t={t} t0={2.1} dur={.35} col="#ff2a2a" /></>); };
 
 // ───────────────────────── 27. РАЗВИЛКА: чиби-Желе спрашивает зрителей ─────────────────────────
 export const ForkChoice: React.FC<P> = ({ t, T }) => { const look = t < 2.6 ? -1 : t < 3.6 ? 1 : Math.sin(t * 3), point = clamp((t - 1.2) / .3), lab = (side: number, t0: number) => spr(t, t0, { damping: 10 });

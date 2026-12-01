@@ -61,8 +61,8 @@ export const Silh: React.FC<{ x: number; y: number; s: number; kind: 'succ' | 'k
     <path d="M-40,-260 L-220,-420 L-170,-300 L-220,-260 Z M40,-260 L220,-420 L170,-300 L220,-260 Z" fill="#12060e" />{[-1, 1].map(sd => <ellipse key={sd} cx={sd * 20} cy={-362} rx={9} ry={5} fill="#ff3aa8" />)}</>
     : <><path d="M-90,0 L-80,-330 Q0,-360 80,-330 L90,0 Z" fill="#0c0a10" /><rect x={-50} y={-470} width={100} height={130} rx={30} fill="#0c0a10" /><rect x={-36} y={-420} width={72} height={10} fill="#5affd9" opacity={.8 + .2 * Math.sin(t * 5)} />
       <rect x={110} y={-520} width={18} height={520} fill="#0c0a10" /><path d="M119,-520 L90,-580 L148,-580 Z" fill="#0c0a10" /></>}</g>);
-export const ThroneSeated: React.FC<P> = ({ t, T }) => { const bx = 540, by = 1360, s = 1.0;
-  return (<Frame bg="#1a0a1e"><Cam z={lerp(1.0, 1.08, io(win(t, 0, dur('throne'))))} fy={1000}><Throne t={T} />
+export const ThroneSeated: React.FC<P> = ({ t, T }) => { const bx = 540, by = 1380, s = 1.1; /* v2: нижний ракурс, наезд на лицо, тряска на «посмел» */ const sh = shake(t, (WORD_AT('m2', 4) - T + t), 10, .4);
+  return (<Frame bg="#1a0a1e"><Cam z={lerp(1.0, 1.14, io(win(t, 0, dur('throne'))))} fy={820} dx={sh[0]} dy={sh[1]}><Throne t={T} />
     <Silh x={130} y={1640} s={1.0} kind="succ" t={T} /><Silh x={950} y={1640} s={1.0} kind="knight" t={T} />
     {/* подлокотники трона */}
     {[-1, 1].map(sd => <g key={sd}><rect x={bx + sd * 300 - 80} y={by - 20} width={160} height={80} rx={18} fill="#2a1424" /><rect x={bx + sd * 300 - 70} y={by + 60} width={140} height={360} fill="#1a0c18" />

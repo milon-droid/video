@@ -131,20 +131,56 @@ export const Pond: React.FC<{ t: number; dark?: number }> = ({ t, dark = 0 }) =>
 </g>);
 
 // ───── Тронный зал Короля демонов ─────
-export const Throne: React.FC<{ t: number }> = ({ t }) => (<g>
-  <defs><linearGradient id="thG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1a0a1e" /><stop offset=".7" stopColor="#3a1022" /><stop offset="1" stopColor="#7a1e1a" /></linearGradient></defs>
-  <rect width={1080} height={1920} fill="url(#thG)" />
-  {[60, 1020].map((x, i) => <g key={i}><rect x={x - 70} y={200} width={140} height={1500} fill="#2a1626" /><rect x={x - 70} y={200} width={30} height={1500} fill="#4a2232" />
-    <Glow x={x} y={700} r={160} c="#ff6a1f" o={.6 + .2 * Math.sin(t * 9 + i)} id={`tor${i}`} /><path d={`M${x - 20},720 Q${x},${650 + Math.sin(t * 11 + i) * 10} ${x + 20},720 Z`} fill="#ffb34a" /></g>)}
-  {/* трон */}
-  <path d="M260,1500 L300,520 L380,620 L440,420 L540,560 L640,420 L700,620 L780,520 L820,1500 Z" fill="#120810" />
-  <path d="M340,1500 L360,760 L540,700 L720,760 L740,1500 Z" fill="#2a1424" />
-  {/* лава */}
-  <rect x={0} y={1640} width={1080} height={280} fill="#ff5a1f" />
-  {Array.from({ length: 8 }, (_, i) => <ellipse key={i} cx={(i * 150 + t * 40) % 1200 - 60} cy={1700 + (i % 2) * 60} rx={90} ry={20} fill="#ffd26a" opacity={.7} />)}
-  <Glow x={540} y={1700} r={700} c="#ff4a1f" o={.55} id="lavaG" />
-  <Motes n={24} t={t} c="#ffb04a" seed={7} area={[0, 900, 1080, 1000]} vy={-60} size={7} />
-</g>);
+export const Throne: React.FC<{ t: number }> = ({ t }) => { /* v2 (2026-12-01): зал в перспективе, колонны вглубь, знамёна, цепи, лучи, трон из шипов и черепов, лава в трещинах, дым */
+  const fl = (i: number) => .75 + .25 * Math.sin(t * 9 + i * 1.7) * Math.sin(t * 5.3 + i);
+  const col = (x: number, w: number, top: number, bot: number, i: number, sd: number) => (<g key={`${i}${sd}`}>
+    <rect x={x - w / 2} y={top} width={w} height={bot - top} fill={`url(#thCol)`} stroke="#07020a" strokeWidth={4} />
+    <rect x={x - w / 2 + (sd < 0 ? w * .72 : 0)} y={top} width={w * .28} height={bot - top} fill="#ff5a2a" opacity={.16} />
+    <rect x={x - w * .62} y={top - w * .25} width={w * 1.24} height={w * .3} fill="#1a0c18" stroke="#07020a" strokeWidth={3} />
+    {/* знамя с печатью рогов */}
+    <path d={`M${x - w * .42},${top + w * .2} L${x + w * .42},${top + w * .2} L${x + w * .42},${top + (bot - top) * .48} L${x},${top + (bot - top) * .42 + Math.sin(t * 1.6 + i) * 6} L${x - w * .42},${top + (bot - top) * .48} Z`} fill="#5a0812" stroke="#07020a" strokeWidth={3} />
+    <path d={`M${x - w * .22},${top + (bot - top) * .22} Q${x},${top + (bot - top) * .3} ${x + w * .22},${top + (bot - top) * .22} M${x - w * .14},${top + (bot - top) * .27} L${x - w * .28},${top + (bot - top) * .15} M${x + w * .14},${top + (bot - top) * .27} L${x + w * .28},${top + (bot - top) * .15}`} stroke="#d6a23a" strokeWidth={Math.max(2, w * .04)} fill="none" />
+    {/* факел */}
+    <Glow x={x + sd * w * .55} y={top + (bot - top) * .58} r={w * 1.6} c="#ff6a1f" o={.55 * fl(i)} id={`thT${i}${sd}`} />
+    <path d={`M${x + sd * w * .55 - w * .12},${top + (bot - top) * .6} Q${x + sd * w * .55},${top + (bot - top) * .6 - w * (.45 + .1 * Math.sin(t * 11 + i))} ${x + sd * w * .55 + w * .12},${top + (bot - top) * .6} Z`} fill="#ffc04a" />
+  </g>);
+  return (<g>
+    <defs><linearGradient id="thG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#07020a" /><stop offset=".55" stopColor="#2a0814" /><stop offset="1" stopColor="#5a1210" /></linearGradient>
+      <linearGradient id="thCol" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#120812" /><stop offset=".5" stopColor="#2a1626" /><stop offset="1" stopColor="#0c050c" /></linearGradient>
+      <linearGradient id="thFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1a0810" /><stop offset="1" stopColor="#3a0e0e" /></linearGradient>
+      <linearGradient id="thRay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff3a2a" stopOpacity=".35" /><stop offset="1" stopColor="#ff3a2a" stopOpacity="0" /></linearGradient>
+      <linearGradient id="thFog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a0a14" stopOpacity="0" /><stop offset="1" stopColor="#6a1a1a" stopOpacity=".75" /></linearGradient></defs>
+    <rect width={1080} height={1920} fill="url(#thG)" />
+    {/* дальняя стена: арка с кровавой луной */}
+    <path d="M300,1100 L300,520 Q540,250 780,520 L780,1100 Z" fill="#12040a" />
+    <Glow x={540} y={560} r={330} c="#ff2a1a" o={.55} id="thMoonG" /><circle cx={540} cy={560} r={120} fill="#b8141a" /><circle cx={505} cy={530} r={120} fill="#e83a24" opacity={.35} />
+    {/* лучи сверху */}
+    {[0, 1, 2].map(i => <path key={i} d={`M${420 + i * 90},300 L${300 + i * 160 + Math.sin(t * .4 + i) * 20},1700 L${380 + i * 170 + Math.sin(t * .4 + i) * 20},1700 L${450 + i * 90},300 Z`} fill="url(#thRay)" opacity={.5 + .2 * Math.sin(t * .7 + i * 2)} />)}
+    {/* пол в перспективе: плиты и трещины лавы */}
+    <path d="M0,1920 L0,1180 L1080,1180 L1080,1920 Z" fill="url(#thFloor)" />
+    {[-5, -3, -1, 1, 3, 5].map(k => <path key={k} d={`M${540 + k * 40},1180 L${540 + k * 260},1920`} stroke="#07020a" strokeWidth={4} opacity={.7} />)}
+    {[1240, 1330, 1460, 1640].map((y, i) => <path key={y} d={`M0,${y} L1080,${y}`} stroke="#07020a" strokeWidth={3 + i} opacity={.6} />)}
+    {[[180, 1500, 360, 1560, 300, 1700], [760, 1420, 900, 1520, 1000, 1480], [520, 1700, 600, 1800, 700, 1760]].map((c, i) => <g key={i}>
+      <path d={`M${c[0]},${c[1]} L${c[2]},${c[3]} L${c[4]},${c[5]}`} stroke="#ff7a2a" strokeWidth={8} fill="none" opacity={fl(i + 5)} strokeLinejoin="round" />
+      <path d={`M${c[0]},${c[1]} L${c[2]},${c[3]} L${c[4]},${c[5]}`} stroke="#ffd06a" strokeWidth={3} fill="none" strokeLinejoin="round" /></g>)}
+    {/* колонны вглубь (дальние меньше) */}
+    {[[150, 150, 240, 1720], [290, 90, 420, 1380], [380, 56, 560, 1240]].map(([x, w, top, bot], i) => [-1, 1].map(sd => col(sd < 0 ? x : 1080 - x, w, top, bot, i, sd)))}
+    {/* цепи */}
+    {[260, 820].map((x, i) => <g key={x}>{Array.from({ length: 14 }, (_, j) => <ellipse key={j} cx={x + Math.sin(t * .9 + i) * j * 1.6} cy={j * 34} rx={j % 2 ? 6 : 12} ry={18} fill="none" stroke="#2a2430" strokeWidth={6} />)}</g>)}
+    {/* трон: шипастая спинка, черепа, руны */}
+    <path d="M250,1500 L280,640 L340,760 L380,470 L450,640 L540,380 L630,640 L700,470 L740,760 L800,640 L830,1500 Z" fill="#0c0408" stroke="#2a0e18" strokeWidth={6} strokeLinejoin="round" />
+    <path d="M330,1500 L350,780 L540,700 L730,780 L750,1500 Z" fill="#240a14" />
+    {[[380, 470], [540, 380], [700, 470]].map(([x, y], i) => <g key={i} transform={`translate(${x},${y + 40})`}><circle r={26} fill="#d8ccb8" /><ellipse cx={-9} cy={-2} rx={7} ry={8} fill="#1a0408" /><ellipse cx={9} cy={-2} rx={7} ry={8} fill="#1a0408" />
+      <circle cx={-9} cy={-2} r={3} fill="#ff3a1a" opacity={fl(i + 9)} /><circle cx={9} cy={-2} r={3} fill="#ff3a1a" opacity={fl(i + 9)} /><path d="M-10,16 L10,16" stroke="#1a0408" strokeWidth={4} /></g>)}
+    {[0, 1, 2, 3, 4].map(i => <text key={i} x={540} y={820 + i * 90} textAnchor="middle" fontSize={40} fill="#ff4a1a" opacity={.35 + .35 * fl(i + 12)} fontFamily="serif">{'ᚠᛉᚦᛟᛞ'[i]}</text>)}
+    {/* лава внизу и дым */}
+    <rect x={0} y={1700} width={1080} height={220} fill="#ff4a10" />
+    {Array.from({ length: 9 }, (_, i) => <ellipse key={i} cx={(i * 140 + t * 36) % 1260 - 90} cy={1740 + (i % 3) * 50} rx={100} ry={18} fill="#ffd26a" opacity={.6} />)}
+    <Glow x={540} y={1760} r={760} c="#ff4a1f" o={.5} id="lavaG" />
+    <rect x={0} y={1300} width={1080} height={620} fill="url(#thFog)" />
+    {Array.from({ length: 5 }, (_, i) => <ellipse key={i} cx={(i * 300 + t * 22 * (i % 2 ? 1 : -1)) % 1400 - 160} cy={1560 + (i % 3) * 70} rx={320} ry={60} fill="#5a1a1e" opacity={.28} />)}
+    <Motes n={34} t={t} c="#ffb04a" seed={7} area={[0, 700, 1080, 1200]} vy={-70} size={6} />
+  </g>); };
 
 // ───── Развилка на закате ─────
 export const Crossroads: React.FC<{ t: number }> = ({ t }) => (<g>

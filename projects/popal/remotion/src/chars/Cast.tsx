@@ -154,7 +154,7 @@ export const Slime: React.FC<{ x: number; y: number; s?: number; t: number; mout
 
 // ───── Король демонов v2 (правка пользователя): голова быка, гачи-наряд (кожаная портупея с кольцом, ошейник с шипами,
 // напульсники, кожаные штаны), огромный мускулистый торс. Начало координат — пояс по центру. ─────
-export const KingBull: React.FC<{ x: number; y: number; s?: number; t: number; mouth?: number; glow?: number; orb?: boolean; steam?: boolean }> = ({ x, y, s = 1, t, mouth = 0, glow = 1, orb = true, steam = true }) => {
+const KingBullV1: React.FC<{ x: number; y: number; s?: number; t: number; mouth?: number; glow?: number; orb?: boolean; steam?: boolean }> = ({ x, y, s = 1, t, mouth = 0, glow = 1, orb = true, steam = true }) => {
   const br = Math.sin(t * 1.3) * 5, hy = -560 + br, fl = .82 + .18 * Math.sin(t * 13) * Math.sin(t * 7), sk = '#8a2230', skSh = '#5e141f', skHi = '#a8343f';
   const puff = (sd: number) => { const k = (t * .9 + (sd > 0 ? .5 : 0)) % 1; return <circle cx={sd * (40 + k * 70)} cy={60 + k * 60} r={14 + k * 40} fill="#d8c8d0" opacity={.45 * (1 - k)} />; };
   return (<g transform={`translate(${x},${y}) scale(${s})`}>
@@ -313,3 +313,4 @@ export const DragonFront: React.FC<{ x: number; y: number; s?: number; t: number
     {/* дым из ноздрей */}
     {[-1, 1].map(sd => <circle key={'s' + sd} cx={sd * (26 + sm * 50)} cy={-10 - sm * 90} r={12 + sm * 34} fill="#8a7a7a" opacity={.45 * (1 - sm)} />)}
   </g>); };
+export { KingBull, KingHead } from './King'; // v2 (2026-12-01): угрожающий Король; прежний — KingBullV1 выше
