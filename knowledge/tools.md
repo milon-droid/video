@@ -1,6 +1,8 @@
 # Справочник: скиллы, агенты, инструменты (читать нужный раздел, не целиком)
 
-**Отключены (лежат в `.claude/skills-off/`, вернуть — `git mv`):** hyperframes, hyperframes-cli, hyperframes-registry, brag, music-to-video, motion-graphics, video-shotcraft, gsap-core, gsap-timeline, remotion-create, visual-style.
+**Включены 2026-12-01 (разрешение пользователя):** hyperframes, hyperframes-cli, hyperframes-registry, music-to-video.
+
+**Отключены (лежат в `.claude/skills-off/`, вернуть — `git mv`):** brag, motion-graphics, video-shotcraft, gsap-core, gsap-timeline, remotion-create, visual-style.
 
 Вынесено из CLAUDE.md 2026-11-08 ради экономии контекста.
 

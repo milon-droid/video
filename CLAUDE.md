@@ -61,8 +61,8 @@ listings, preview images — they are in the repository.
 
 **Remotion** подключён (2026-11-07): canvas/SVG-движок серии + `projects/<проект>/remotion/`. Рендер:
 `npx remotion render <id> out.mp4 --browser-executable=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell --concurrency=4`,
-всегда `REMOTION_TELEMETRY=0`. Лицензия: бесплатно для частных лиц и команд до 3 человек. **HyperFrames** — только после
-отдельного «да» пользователя.
+всегда `REMOTION_TELEMETRY=0`. Лицензия: бесплатно для частных лиц и команд до 3 человек. **HyperFrames** — разрешён (2026-12-01): брать, где он
+лучше нашего (готовые блоки: титры, переходы, кинетический текст, графики, монтаж в бит); свои движки стилей и 3D — наши.
 
 ## Система учится
 - **Знания грузить только для задач про видео** (сценарий, сборка, правка, звук, разбор роликов), 2026-11-27. Тогда первым делом
