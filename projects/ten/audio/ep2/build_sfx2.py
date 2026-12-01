@@ -10,10 +10,18 @@ def lib(t, id, g=.7, **k): C.append({"t": round(t, 3), "type": "lib", "id": id, 
 def syn(t, ty, g=.6, **k): C.append({"t": round(t, 3), "type": ty, "gain": g, **k})
 def amb(k0, k1, id, g): lib(ST[k0], id, g, dur=round(end(k1) - ST[k0], 2), align="start")
 def main_sfx():
+    # дерзкие вставки начала: стоп-кадр, шкала достоинства + K.O., повтор, титр-удар, красные флажки, счёт
+    AWK = AT['s6'] + D['s6'] + .1
+    for i in range(3): lib(AWK + 1.4 + i * .12, "click-snap-firm", .4)
+    lib(AWK + .3, "click-latch-soft", .4)
+    for i in range(6): lib(AWK + .5 + i * .2, "oc-FEETHmn_ShoeConcreteLand_OS_0%d" % (1 + i % 2), .25 - i * .03, align="start")
+    RUN = AT['fb2'] - .2; lib(RUN + 1.0, "oc-FGHTImpt_PunchHardest_OS_01", .7, align="start"); lib(RUN + 1.0, "impact-deep-hard", .5)
+    W0 = AT['b19'] + .3; lib(W0 - .1, "reverse-whoosh-medium-strong", .5, align="start"); lib(W0, "click-latch-firm", .3); lib(W0 + 1.6, "whoosh-fast-soft", .45, align="start")
+    lib(ST['CAT'] + 1.8, "digital-power-up", .35, align="start"); lib(ST['CAT'] + 2.2, "shimmer-medium-bright", .3, align="start")
     for k in ('FB', 'SS', 'S12'): lib(ST[k] - .4, "whoosh-slow-soft", .75, align="start")
     # H: зал, поцелуй теней, «перемотка»
+    lib(end('H') - .6, "transform-stretch", .5, align="start", rate=1.6); lib(end('H') - .35, "whoosh-fast-hard", .55, align="start")
     h = ST['H']; amb('H', 'H', "oc-CRWDConv_Restaurant_LOOP_01", .15); lib(h + .3, "shimmer-long-soft", .35, align="start")
-    lib(end('H') - .8, "transform-stretch", .5, align="start", rate=1.6); lib(end('H') - .45, "whoosh-fast-hard", .55, align="start")
     # FB: ночь, шаги, «ой» и побег
     fb = ST['FB']; amb('FB', 'FB', "oc-AMBForst_Night_LOOP_01", .3)
     for i in range(4): lib(fb + .2 + i * .45, "oc-FEETHmn_ShoeConcreteLand_OS_0%d" % (1 + i % 2), .2, align="start")
@@ -32,7 +40,7 @@ def main_sfx():
     # SS поиск: улица, быстрые шаги, кот, «нашёл»
     amb('SS', 'S1', "oc-AMBUrbn_CityEuroDaytime_LOOP_01", .2)
     for i in range(int(SH['SS'] / .32)): lib(ST['SS'] + .1 + i * .32, "oc-FEETHmn_ShoeConcreteLand_OS_0%d" % (1 + i % 2), .18, align="start")
-    lib(AT['s9'], "shimmer-medium-bright", .3, align="start"); lib(AT['s6'] - .1, "impact-light-soft", .4); syn(AT['s10'] + .1, "wah", .3); lib(AT['s4'], "shimmer-long-sparkle", .5, align="start")
+    lib(AT['s9'], "shimmer-medium-bright", .3, align="start"); lib(AT['s6'] - .1, "impact-light-soft", .4); lib(AT['s4'], "shimmer-long-sparkle", .5, align="start")
     # S1 дверь
     s1 = ST['S1']; G_ = AT['p4'] + 1.0; lib(G_, "foley-fabric-slide", .8); lib(G_, "move-spring", .35, rate=1.3)
     PUSH = AT['p2'] + .3; IN = PUSH + .75
@@ -44,11 +52,10 @@ def main_sfx():
     for k in range(6): lib(ST['S10B'] + k * .6, "whoosh-fast-soft", .4, align="start")
     lib(ST['S10B'] + 1.35, "pop-large-bubble", .5); lib(ST['S10B'] + 1.4, "props-drip", .4, align="start")
     lib(ST['S5'] + .3, "oc-PAPRHndl_BookPageTurns_OS_01", .3, align="start"); lib(ST['S5'] + .7, "shimmer-long-soft", .3, align="start")
-    lib(AT['e5'], "whoosh-fast-soft", .45, align="start")
     for i in range(5): lib(ST['S6'] + .15 + i * .42, "oc-FEETHmn_ShoeConcreteLand_OS_0%d" % (1 + i % 2), .22, align="start")
     lib(AT['f2'] + D['f2'] + .9, "foley-fabric-slide", .45)
-    K = AT['g3'] - .3; lib(K, "foley-glass-touch", .8); lib(K + .3, "oc-PLASImpt_PlasticCupDrop_OS_01", .55); syn(K + .32, "puff", .4)
-    TOUCH = ST['S8'] + 2.9; lib(TOUCH, "shimmer-long-sparkle", .55, align="start"); lib(TOUCH + .35, "whoosh-fast-soft", .5, align="start"); lib(TOUCH + .4, "transform-stretch", .45, align="start", rate=1.4)
+    K = AT['g3'] - .45; lib(K - 1.0, "move-spring", .3, rate=.8); lib(K, "foley-glass-touch", .8); lib(K + .3, "oc-PLASImpt_PlasticCupDrop_OS_01", .55); syn(K + .32, "puff", .4)
+    TOUCH = AT['g3'] - .85; lib(TOUCH, "shimmer-long-sparkle", .55, align="start"); lib(TOUCH + .35, "whoosh-fast-soft", .5, align="start"); lib(TOUCH + .4, "transform-stretch", .45, align="start", rate=1.4)
     LOOK2 = AT['i3'] + D['i3'] + .2; lib(LOOK2, "whoosh-fast-soft", .45, align="start")
     SHAKE = ST['S10B'] + 3.85; KISS = SHAKE + .45; DROP = KISS + .6 + 1.6 + .4
     lib(SHAKE, "click-clap-soft", .5); lib(KISS, "pop-large-bubble", .6); lib(KISS + .05, "shimmer-long-bright", .45, align="start")
@@ -71,8 +78,6 @@ def main_sfx():
     lib(AT['fb2'] + .2, "oc-BIRDFowl_Chicken_OS_01", .45, align="start")
     lib(ST['S10B'] + .6, "oc-BIRDFowl_Chicken_OS_01", .5, align="start"); lib(ST['S10B'] + 1.8, "oc-BIRDFowl_Chicken_OS_01", .4, align="start", rate=1.2)
     for k in range(3): lib(ST['S10B'] + 2.4 + k * .18, "foley-glass-touch", .45)
-    for k in range(7): lib(ST['H'] + .3 + k * .55, "pop-large-bubble", .35, rate=.75 + (k % 3) * .12)
-    lib(AT['s10'], "move-spring", .5, rate=1.4)
 
 def variants():
     if PART in ('QE', 'RE'):
@@ -103,11 +108,30 @@ def variants():
         amb('XP', 'XP', "oc-AMBHome_RoomTone_LOOP_01", .3); lib(AT['mp1'] - .8, "props-doorbell", .0); lib(AT['sp1'] + .6, "shimmer-long-soft", .3, align="start"); lib(AT['sp1'] + .6, "time-clock-fast", .3, align="start")
         lib(ST['KP'] - .4, "whoosh-slow-soft", .6, align="start")
     if PART in ('Q', 'R', 'QE', 'RE'):
-        t0 = ST['XQ']; lib(t0 + .2, "whoosh-slow-soft", .5, align="start"); lib(t0 + .5, "oc-AMBUrbn_CityEuroDaytime_LOOP_01", .0, dur=.1)
-        for k in range(6): lib(t0 + .3 + k * .28, "oc-FEETHmn_ShoeConcreteLand_OS_01", .0)
-        lib(t0 + 2.0, "impact-heavy-soft", .5); lib(t0 + 2.6, "oc-DOORGlas_GlassDoorOpen_OS_01", .5, align="start"); lib(t0 + 3.0, "transform-stretch", .6, align="start")
-        lib(t0 + 4.3, "impact-deep-hard", .7); lib(AT['sh1'] + .4, "pop-large-in", .5)
-        k0 = ST['KQ']; lib(k0 + .1, "impact-deep-hard", .8); lib(k0 + 1.2, "impact-heavy-firm", .7); lib(k0 + 2.2, "cinematic-slam-big", .8, align="start")
+        t0 = ST['XQ']; DO = AT['ms2'] + D['ms2'] + .25; BS = DO + .45; FZ0 = BS + 1.1; FZ1 = FZ0 + 1.3; G1 = FZ1 + 1.3; SH = AT['lg1']; S2 = AT['sh3']
+        amb('XQ', 'XQ', "oc-AMBForst_Night_LOOP_01", .22)
+        lib(t0 + .3, "oc-VEHCar_CarEngineSlow_LOOP_01", .3, dur=round(DO - t0 - .2, 2), align="start"); lib(t0 + 1.2, "bsb-tires-screech", .4, align="start")
+        for i, dt in enumerate([0, .27, .5]): lib(t0 + 1.9 + dt, "oc-MACHInd_Hydraulic_OS_01", .45 - i * .1, align="start"); lib(t0 + 2.02 + dt, "impact-light-soft", .45 - i * .1)
+        lib(t0 + .5, "mechanical-switch-heavy", .5); lib(t0 + .55, "shimmer-long-soft", .3, align="start")
+        lib(DO, "oc-VEHDoor_CarDoorOpen_OS_01", .8, align="start")
+        lib(BS + .05, "oc-FEETHmn_ShoeConcreteLand_OS_01", .9, align="start"); lib(BS + .07, "impact-deep-soft", .5); lib(BS + .7, "foley-fabric-slide", .5)
+        lib(FZ0, "cinematic-slam-big", .85, align="start"); lib(FZ0 + .1, "whoosh-fast-hard", .6, align="start"); lib(FZ0 + .35, "impact-heavy-firm", .5); lib(FZ0 + .6, "click-clap-firm", .45)
+        lib(FZ1 - .05, "oc-VEHDoor_CarDoorClose_OS_01", .6, align="start")
+        for i in range(4): lib(FZ1 + i * .3, "oc-FEETHmn_ShoeConcreteLand_OS_0%d" % (1 + i % 2), .45, align="start")
+        lib(FZ1 + .1, "transform-stretch", .6, align="start", rate=.7); lib(FZ1 + .2, "reverse-whoosh-long-strong", .4, align="start")
+        lib(G1 + .1, "oc-GOREBone_SkullCracking_OS_01", .35, align="start"); lib(G1 + .45, "oc-GOREBone_SkullCracking_OS_02", .35, align="start")
+        for i in range(5): lib(G1 + .2 + i * .25, "oc-FEETHmn_ShoeConcreteLand_OS_02", .12, align="start", rate=1.4)
+        lib(AT['ex2'] + .2, "transform-stretch", .5, align="start", rate=1.3); lib(AT['ex2'] + .4, "shimmer-long-sparkle", .45, align="start"); 
+        lib(SH - .1, "whoosh-fast-soft", .4, align="start"); lib(AT['ex4'] + .2, "oc-GOREBone_SkullCracking_OS_01", .0, align="start")
+        lib(S2 + .45, "oc-GOREBone_SkullCracking_OS_01", .45, align="start"); lib(S2 + .85, "oc-GOREBone_SkullCracking_OS_02", .45, align="start"); lib(S2 + .3, "digital-power-up", .4, align="start")
+        k0 = ST['KQ']; A1 = AT['an1']; A2 = AT['an2']; TPL = k0 + 1.3; TPR = TPL + 2.3; TP1 = TPR + 2.4; LUN = A2 + .1; FZ = LUN + .5
+        lib(k0 - .2, "whoosh-slow-soft", .6, align="start"); lib(k0 + .05, "impact-deep-hard", .6)
+        for t0_, n in ((TPL, 4), (TPR, 4)):
+            lib(t0_, "whoosh-fast-medium", .5, align="start")
+            for i in range(n): lib(t0_ + .45 + i * .38, "click-latch-soft", .35)
+        lib(TP1 - .4, "impact-heavy-firm", .5); lib(TPR + .1, "oc-GOREBone_SkullCracking_OS_02", .35, align="start")
+        lib(A2 + .4, "cinematic-slam-big", .45, align="start"); lib(LUN, "whoosh-medium-hard", .7, align="start"); lib(LUN + .05, "reverse-whoosh-medium-strong", .4, align="start")
+        lib(FZ, "oc-FGHTImpt_PunchHarder_OS_01", .9, align="start"); lib(FZ, "cinematic-slam-big", .9, align="start"); lib(FZ + .45, "whoosh-fast-hard", .5, align="start"); lib(FZ + .9, "pop-large-in", .4); lib(FZ + 1.3, "pop-large-in", .35)
     if PART in ('N', 'O', 'P', 'Q', 'R', 'QE', 'RE'):
         json.dump(C, open(os.path.join(R0, 'sfx2-%s.json' % PART), 'w'), indent=0); return
     if PART == 'D': lib(AT['wf1'] - .3, "whoosh-fast-soft", .45, align="start")

@@ -104,3 +104,10 @@ ESpeech-TTS-1 RL-V2 и podcaster (HF `ESpeech/*`, Apache-2.0 заявлена; �
 Образцы живых голосов — `assets/voices/ru-ref/` (LibriVox, общественное достояние, см. SOURCES.md).
 Отклонены для русского: XTTS-v2, F5-TTS-Russian (hotstone228), Fish open weights, Piper ruslan — некоммерческие лицензии;
 IndexTTS-2 — нет русского; Chatterbox — на CPU в 20 раз медленнее реального времени, цифры путает; Qwen3 рус — «робот» (отзыв).
+
+## 2026-11-27 — новые кандидаты для русского голоса (повторный рисерч, исходный чат удалён)
+- **CosyVoice 3** (Tongyi Lab, 0.5B, дек. 2025, Apache 2.0 — проверить на HF): русский, клон по 3–10 с, инструкции эмоции/темпа/громкости. Главный кандидат.
+- Kokoro (Apache 2.0) — голоса фиксированные, без клона; есть ли русский — проверить. Chatterbox — заброшен (с 08.2026), уже отклонён.
+- **Silero TTS v5** (рус., `v5_ru`): быстрый, ударения хорошие, голоса готовые, без клона. Лицензия CC BY-NC 4.0 — только некоммерческое; монетизация роликов = риск.
+- Пробы 2026-11-27: D = kokoro-ru «dima» (HF zaakirio/kokoro-ru, веса OpenRAIL, код Apache; venv ~/.venvs/kokoro py3.11, ударения RUAccent — все верны, 5,8 с за секунды); E = Fun-CosyVoice3-0.5B-2512 клон с ten_sam_ru.wav (venv ~/.venvs/cosy py3.11, torch 2.3.1 cpu, +openai-whisper; CPU rtf≈5). Ждут отзыва.
+- Англ. сравнение 2026-11-27: `projects/ten/vo/sam-en-compare/` (Qwen эталон senya_en, CosyVoice клон senya_en, Kokoro-82M am_puck/am_fenrir/am_michael; для англ. Kokoro нужен en_core_web_sm 3.8.0). По отзывам в сети: Kokoro — лучший по качеству на размер, без клона; CosyVoice 3 — лучший zero-shot клон, но тяжелее; у CosyVoice в лицензии есть оговорка — проверить перед заработком.

@@ -1,0 +1,210 @@
+{
+ "roles": {
+  "noah": {
+   "instruct": "Young man in his late twenties, low hushed intimate voice very close to the microphone, calm but haunted storyteller, slight breathy tremble, slow deliberate delivery with dramatic pauses, American English, telling a true scary story late at night.",
+   "ref": "I've had this since I was a kid. Every time, the same room. The same shape in the corner.",
+   "low": true
+  }
+ },
+ "lines": [
+  {
+   "id": "l01",
+   "role": "noah",
+   "text": "If you blink... it gets closer."
+  },
+  {
+   "id": "l02",
+   "role": "noah",
+   "text": "Every night, your brain paralyzes you. On purpose."
+  },
+  {
+   "id": "l03",
+   "role": "noah",
+   "text": "So you don't act out your dreams."
+  },
+  {
+   "id": "l04",
+   "role": "noah",
+   "text": "Only two things stay yours. Your breath... and your eyes."
+  },
+  {
+   "id": "l05",
+   "role": "noah",
+   "text": "Sometimes you wake up too early. Your mind is awake. Your body isn't."
+  },
+  {
+   "id": "l06",
+   "role": "noah",
+   "text": "And almost everyone sees the same thing. Someone in the room."
+  },
+  {
+   "id": "l07",
+   "role": "noah",
+   "text": "In Japan, it's kanashibari.",
+   "say": "In Japan, it's kana-shibari."
+  },
+  {
+   "id": "l07b",
+   "role": "noah",
+   "text": "In Kazakhstan... kara basu.",
+   "say": "In Kazakhstan... kara basu."
+  },
+  {
+   "id": "l08",
+   "role": "noah",
+   "text": "The black one that presses."
+  },
+  {
+   "id": "l09",
+   "role": "noah",
+   "text": "Doctors say it's just your fear center, misfiring in the dark."
+  },
+  {
+   "id": "l10",
+   "role": "noah",
+   "text": "That's what doctors say. They've never seen mine."
+  },
+  {
+   "id": "l11",
+   "role": "noah",
+   "text": "It started in March. I wake up. I can't move. And it's there."
+  },
+  {
+   "id": "l12",
+   "role": "noah",
+   "text": "It never moves while I'm watching. But every time I blink..."
+  },
+  {
+   "id": "l13",
+   "role": "noah",
+   "text": "...it gets closer.",
+   "say": "it gets closer."
+  },
+  {
+   "id": "l14",
+   "role": "noah",
+   "text": "So I don't blink."
+  },
+  {
+   "id": "l14b",
+   "role": "noah",
+   "text": "Just move one finger. Just one."
+  },
+  {
+   "id": "l15",
+   "role": "noah",
+   "text": "...It was gone.",
+   "say": "It was gone."
+  },
+  {
+   "id": "l16",
+   "role": "noah",
+   "text": "Then I could move. Light on. It was over."
+  },
+  {
+   "id": "l17",
+   "role": "noah",
+   "text": "Mia was still asleep. Thank God."
+  },
+  {
+   "id": "l18",
+   "role": "noah",
+   "text": "Mia?"
+  },
+  {
+   "id": "l19",
+   "role": "noah",
+   "text": "She couldn't move. She was looking at something behind me."
+  },
+  {
+   "id": "l20",
+   "role": "noah",
+   "text": "And she was trying so hard... not to blink."
+  },
+  {
+   "id": "s01",
+   "role": "noah",
+   "text": "Have you ever woken up... and couldn't move?"
+  },
+  {
+   "id": "s02",
+   "role": "noah",
+   "text": "That's called sleep paralysis."
+  },
+  {
+   "id": "s03",
+   "role": "noah",
+   "text": "Every night, your sleep runs in cycles. About ninety minutes each."
+  },
+  {
+   "id": "s04",
+   "role": "noah",
+   "text": "Four or five times a night, you enter REM. That's when you dream."
+  },
+  {
+   "id": "s05",
+   "role": "noah",
+   "text": "In REM, your brainstem flips a switch... and shuts off almost every muscle in your body."
+  },
+  {
+   "id": "s06",
+   "role": "noah",
+   "text": "So you don't act out your dreams."
+  },
+  {
+   "id": "s07",
+   "role": "noah",
+   "text": "Only two things keep working. Your breathing... and your eyes."
+  },
+  {
+   "id": "s08",
+   "role": "noah",
+   "text": "Sometimes you wake up before the switch flips back. Your mind is awake. Your body is still off."
+  },
+  {
+   "id": "s09",
+   "role": "noah",
+   "text": "It can last a few seconds... or a couple of minutes."
+  },
+  {
+   "id": "s10",
+   "role": "noah",
+   "text": "About eight percent of people have felt it. Among students, twenty-eight percent."
+  },
+  {
+   "id": "s11",
+   "role": "noah",
+   "text": "It hits more often if you sleep on your back, skip sleep, or live under stress."
+  },
+  {
+   "id": "s12",
+   "role": "noah",
+   "text": "And here's the strange part. Most people see the same thing."
+  },
+  {
+   "id": "s13",
+   "role": "noah",
+   "text": "A figure in the room. Something watching you. Something sitting on your chest."
+  },
+  {
+   "id": "s14",
+   "role": "noah",
+   "text": "Scientists think your fear center fires in the dark... and your brain paints a monster to explain it."
+  },
+  {
+   "id": "l11a",
+   "role": "noah",
+   "text": "It started in March."
+  },
+  {
+   "id": "l11m",
+   "role": "noah",
+   "text": "Mia sleeps right next to me. She's never had it. Not once."
+  },
+  {
+   "id": "l11b",
+   "role": "noah",
+   "text": "I wake up. I can't move. And it's there."
+  }
+ ]
+}
