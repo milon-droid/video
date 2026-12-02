@@ -63,25 +63,29 @@ def love(t0, t1, v=1.):
     for n, d in MEL * 2:
         if t > t1 - .5: break
         put(celesta(hz(n) * 2, 1.8), t, .2 * v, .2, .6); t += b * d * .5
-# ---- раскладка по монтажу ----
-put(boom(1.0, 2.0), .02, .5, 0, .4)                                # удар стоп-кадра
-elevator(sh('O2') + .3, end('CT') - .1, 1.0)
-put(boom(.7, 1.2), AT['w2'] + D['w2'] - .5, .35, 0, .2)           # «NINE.»
-for k, (o, n) in enumerate([(0, 'C5'), (.18, 'E5'), (.36, 'G5'), (.6, 'C6')]): put(celesta(hz(n)), sh('KT') + .05 + o, .22, .2, .5)   # котик
-put(riser(.7, .6), sh('F1') - .7, .3, 0, .2)
-fight(sh('F1') + .05, sh('F5') + .55, 1.0)
-put(boom(1.3, 2.6), sh('F5') + .55, .7, 0, .4)                    # нокдаун → тишина, сердце
-for k in range(int((end('F5') - sh('F5') - .9) / .75) + 3): put(heart(1.0), sh('F5') + 1.0 + k * .75, .5, 0, .1)
-ON = AT['f14'] + D['f14']; put(riser(max(.8, ON - sh('F6')), .7), sh('F6') + .2, .3, 0, .3)
-chord(['E3', 'G#3', 'B3', 'E4'], ON, AT['f17'] + D['f17'] - ON + .2, .16, 0, 2200); put(drone(hz('E2'), AT['f17'] + D['f17'] - ON, .8), ON, .3, 0, .3)
-fight(ON + .1, AT['f17'] - .05, .7, 150)
-KO = AT['f17'] + D['f17'] + .15; put(boom(1.6, 3.0), KO, .8, 0, .5); put(swell(1.4, .7), KO + .3, .3, 0, .5)
-comic(sh('N1') + .2, end('N1'), 118, .9)
+# ---- раскладка по монтажу (v2) ----
+E = lambda i: AT[i] + D[i]
+HIT = E('h3') - .3
+put(boom(1.2, 2.2), .02, .6, 0, .4); put(boom(.8, 1.2), .38, .4, 0, .3)                       # логотип SHADOW FIGHT
+fight(.45, HIT - .05, .8, 140)
+put(boom(1.4, 2.4), HIT, .75, 0, .4)
+FZ = AT['an4'] - .05; fight(sh('B') + .05, FZ, 1.0, 156); put(boom(1.3, 2.4), FZ, .7, 0, .4)
+put(drone(hz('C2'), end('L') - FZ - 1.2, .8), FZ + 1.2, .35, 0, .3); chord(['C3', 'Eb3', 'Gb3'], FZ + 1.2, end('L') - FZ - 1.2, .12, 0, 1100)
+MK = E('l1') + .05; [put(pluck(hz(n), .5, .8), MK + k * .12, .3, .2, .3) for k, n in enumerate(['C5', 'E5', 'G5', 'C6'])]
+put(riser(max(.6, sh('L2') - AT['l2']), .6), AT['l2'], .3, 0, .3)
+OFF = E('l3') + .05; ON = AT['l4'] + D['l4'] * .6; FL = E('l6') + .25
+put(boom(1.6, 3.0), ON, .8, 0, .5); chord(['C3', 'G3', 'C4', 'E4'], ON, FL - ON + .8, .2, 0, 2400); put(swell(1.2, .8), ON - 1.0, .3, 0, .4)
+comic(sh('PX') + .1, end('PX'), 124, .9)
 for k, n in enumerate(['C5', 'E5', 'G5', 'B5', 'C6', 'E6']): put(celesta(hz(n)), sh('N2') + .8 + k * .12, .22, .2 * (k % 2), .6)
 chord(['C3', 'E3', 'G3', 'B3'], sh('N2') + .7, SHD['N2'], .14, 0, 1800)
-love(sh('R1') + .3, DUR, .9)
-put(boom(.6, 2.0), AT['r1'] + .1, .25, 0, .3)                    # щелчок-темнота
-put(swell(1.6, .8), sh('R2') + .9, .3, 0, .5); put(swell(1.6, .8), sh('R3') + 1.5, .3, 0, .5)
+comic(sh('D') + .2, end('D'), 108, .6)
+comic(sh('TL'), end('TL'), 132, 1.0); [put(celesta(hz(n) * 2), sh('TL') + k * (60 / 132), .16, .2, .5) for k, n in enumerate(['C5', 'E5', 'G5', 'E5', 'F5', 'A5', 'C6', 'A5', 'G5', 'E5', 'D5', 'E5', 'C5', 'G4', 'C5', 'E5'])]
+FLS = E('s2') + .1; love(sh('S') + .1, FLS, .8)
+love(AT['s6'] + D['s6'] * .5, end('KS'), .9); put(swell(1.6, .8), sh('KS'), .35, 0, .5)
+k0 = sh('K'); put(drone(hz('A1'), end('K') - k0, 1.), k0, .45, 0, .3); chord(['A2', 'C3', 'Eb3'], k0, end('K') - k0, .14, 0, 900)
+for k in range(int(SHD['K'] / .8)): put(heart(1.0), k0 + .3 + k * .8, .35, 0, .1)
+put(boom(1.3, 2.4), AT['k1'] - .05, .6, 0, .4)
+p0 = sh('POST'); put(boom(1.6, 3.0), p0 + .7, .8, 0, .5); fight(p0 + .75, DUR, .8, 140)
 # глухое «из меню паузы»: низкие частоты, без верха
 MUF = lp(MUF, 900, 4) * 1.3; L += MUF; R += MUF; VERB += MUF * .1
 ir_t = T(2.4); ir = rng.uniform(-1, 1, len(ir_t)) * np.exp(-ir_t * 2.4); ir = lp(ir, 5000); ir /= np.abs(ir).sum() ** .5 * 6
