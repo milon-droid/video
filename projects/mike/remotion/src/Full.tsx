@@ -103,7 +103,7 @@ const SC: Sc[] = [
   { a: L('s5'), el: (t, u) => <><Lab t={t} u={u} /><Report t={t} u={t - K.verdict} k={(t - K.verdict) / .4} /><Stamp text="STILL NO HEAD" k={(t - K.yep) / .5} y={960} size={92} rot={-10} /></>, film: 0, cap: 1560 },
   { a: L('s6'), el: (t, u) => <><Spread t={t} u={u} /><Slam text="6 WEEKS" u={t - K.six} dur={1.1} y={300} size={150} /></>, film: .6, credit: 'LIFE, OCT. 22, 1945 · PHOTOS: BOB LANDRY' },
   { a: K.you6 - .05, el: (t, u) => <><Stage cam={couchCam(u)} bg="#1b1a22"><CouchBack t={t} /><CouchBelly t={t} /></Stage><Phone t={t} u={u} /><Slam text="MOM: SEEN" u={u - .9} dur={1.4} y={420} size={110} col="#4fd9ff" /></>, film: 0 },
-  { a: L('s7'), el: (t, u) => <><Boardwalk t={t} u={u} cnt={lerp(0, 600, eout(clamp((t - K.up) / Math.max(.5, K.day7 - K.up))))} coin={t - K.coin} /><Slam text="25¢" u={t - K.coin} dur={1.0} y={330} size={190} /><ArchiveCard id="GQFeO3" u={u - .5} dur={1.3} x={760} y={1060} w={330} rot={6} /></>, film: 0, cap: 1560 },
+  { a: L('s7'), el: (t, u) => <><Boardwalk t={t} u={u} cnt={lerp(0, 600, eout(clamp((t - K.up) / Math.max(.5, K.day7 - K.up))))} coin={t - K.coin} /><Slam text="25¢" u={t - K.coin} dur={1.0} y={480} size={190} /><ArchiveCard id="GQFeO3" u={u - .5} dur={1.3} x={760} y={1060} w={330} rot={6} /></>, film: 0, cap: 1560 },
   { a: L('s8'), el: (t, u) => <><MoneyDesk t={t} u={u} rain={t - K.seventy} /><Slam text="$4,500/MO" u={t - K.forty} dur={1.3} y={360} size={130} col="#7dffa5" /><Slam text="$70K" u={t - K.seventy} dur={1.4} y={360} size={210} col="#7dffa5" sub="IN TODAY'S MONEY" /></>, film: 0 },
   { a: K.forS - .05, el: (t, u) => <><ShowStage t={t} u={u + 2} money={-1} /><JobCard k={u - .1} /><Slam text="USE IT." u={t - K.useIt} dur={1.2} y={1180} size={160} col={RED} /></>, film: 0 },
   { a: L('s9'), el: (t, u) => <ScaleWorld t={t} u={u} k={(u - .1) / 1.1} />, film: 0 },
@@ -114,7 +114,7 @@ const SC: Sc[] = [
   { a: K.theyd - .05, el: (t, u) => <Motel t={t} u={t - L('s10')} stage={u} />, film: .6 },
   { a: L('s11'), el: (t, u) => <><Fest t={t} u={u} /><ArchiveCard id="u1" u={u - .2} dur={1.2} x={330} y={700} w={420} rot={-6} side={-1} label="FRUITA · TODAY" />
     <ArchiveCard id="u2" u={t - K.every} dur={1.1} x={760} y={760} w={330} rot={6} label="EVERY YEAR" /><ArchiveCard id="u3" u={t - K.every - 1.0} dur={1.0} x={320} y={760} w={320} rot={-4} side={-1} label="REAL STATUE" />
-    <Slam text="17,000" u={t - K.seventeen} dur={1.4} y={400} size={190} sub="PEOPLE. FOR A CHICKEN." /><Slam text="YOUR B-DAY: 0" u={t - K.nobody} dur={2} y={420} size={110} col="#ff6b6b" /></>, film: 0, cap: 1640, credit: 'FESTIVAL PHOTOS: FRUITA, COLORADO' },
+    <Slam text="17,000" u={t - K.seventeen} dur={1.4} y={400} size={190} sub="PEOPLE. FOR A CHICKEN." /><Slam text="YOUR B-DAY: 0" u={t - K.nobody} dur={2} y={420} size={88} col="#ff6b6b" /></>, film: 0, cap: 1640, credit: 'FESTIVAL PHOTOS: FRUITA, COLORADO' },
   { a: L('c1'), el: (t, u) => <Final t={t} u={u} />, film: .3, cap: 1640 },
   { a: L('c2'), el: (t, u) => <><AbsoluteFill style={{ filter: 'brightness(.6)' }}><ShowStage t={t} u={u + 3} money={u} /></AbsoluteFill>
     <CtaBoard t={t} u={u} k={{ like: K.like - L('c2'), com: K.com - L('c2'), fol: K.fol - L('c2'), four: 0, still: K.still2 - L('c2'), loser: K.loser - L('c2') }} /></>, film: 0, cap: 1500 },
