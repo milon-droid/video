@@ -104,13 +104,44 @@ export const ThroneSeated: React.FC<P> = ({ t, T }) => { const bx = 540, by = 13
 // ───────────── Прогулка: Макс и Желе идут по лесной тропе ─────────────
 export const walkPose = (ph: number) => { const r = runPose(ph); return { armL: [r.armL[0] * .5, -.3] as [number, number], armR: [r.armR[0] * .5, .3] as [number, number], legL: [r.legL[0] * .7, r.legL[1] * .55] as [number, number], legR: [r.legR[0] * .7, r.legR[1] * .55] as [number, number], lean: .03 }; };
 export const Walk: React.FC<P> = ({ t, T }) => { const sp = 160, V = 420, off = (t * V) % 2160, ph = t * V / 300 * Math.PI; /* шаг 300 px = ход опорной ноги: стопа стоит на земле */
-  return (<Frame bg="#9c7ad8"><Cam z={1.04}><Trail t={T} go={t * V} />{/* v15: тропа вместо пруда */}
+  return (<><Frame bg="#9c7ad8"><Cam z={1.04}><Trail t={T} go={t * V} />{/* v15: тропа вместо пруда */}
     {[0, 1].map(k => <g key={k} transform={`translate(${-off + k * 2160},0)`}>{Array.from({ length: 4 }, (_, i) => <PaintTree key={i} x={i * 540 + 140} y={1480} h={640 + (i % 2) * 120} t={T} i={i} far={0} />)}</g>)}
     <rect x={0} y={1460} width={1080} height={460} fill="#4f9e5a" /><path d="M0,1600 L1080,1600 L1080,1720 L0,1720 Z" fill="#d8b888" /><path d="M0,1612 L1080,1612" stroke="#f0d8a8" strokeWidth={6} opacity={.7} />{Array.from({ length: 12 }, (_, i) => { const x = ((i * 130 - t * 420 * 1.0) % 1560 + 1560) % 1560 - 240; return <ellipse key={'pb' + i} cx={x} cy={1660 + (i % 3) * 18} rx={14} ry={7} fill="#a88a5a" />; })}
     <Person x={470} y={1690 - Math.abs(Math.cos(ph)) * 12} s={1.05} t={T} pose={walkPose(ph)} hold="pan" expr="neutral" mouth={mouth('max', T)} eye={[.8, 0]} />
     {Array.from({ length: 6 }, (_, i) => { const fx = ((1300 - t * V * 1.8 + i * 400) % 2400 + 2400) % 2400 - 200; return <path key={i} d={`M${fx},1920 Q${fx - 20},1640 ${fx + 30},1480`} stroke="#1f4a2a" strokeWidth={40} fill="none" strokeLinecap="round" />; })}
     <Slime x={740} y={1730 - Math.abs(Math.sin(t * 5)) * 70} s={1.05 * SLIME_GROUND} t={T} mouth={mouth('slime', T)} squish={1 - Math.abs(Math.sin(t * 5))} look={[-.8, -.3]} />
-  </Cam></Frame>); };
+  </Cam></Frame><JellyDex t={t} T={T} /></>); };
+// v17 («информацию про желе — когда идут и Бобик спрашивает куда; окно покреативнее; слабость не указывать»):
+// окно-желе: прицел ловит Желе → сверху плюхается желейная плашка (качается, с подтёками), пузырьки-факты, шкала дружелюбия зашкаливает → плашка стекает вниз
+const JellyDex: React.FC<{ t: number; T: number }> = ({ t, T }) => { const d = dur('walk'), drop = spr(t, .25, { damping: 9, stiffness: 140 }), melt = io(win(t, d - .55, d - .05));
+  const L = 80, Tp = 380, Wd = 920, Ht = 470, wob = (x: number, k: number) => Math.sin(x * .02 + T * 4 + k) * 10 * (1 - melt * .5);
+  const top = Array.from({ length: 24 }, (_, i) => { const x = L + i * Wd / 23; return `${x},${Tp + wob(x, 0)}`; }).join(' L');
+  const drips: [number, number, number][] = [[L + 70, 46, .2], [L + 330, 30, 1.1], [L + 640, 58, 2.3], [L + 840, 38, .7]];
+  const bot = Array.from({ length: 24 }, (_, i) => { const x = L + Wd - i * Wd / 23; return `${x},${Tp + Ht + wob(x, 2)}`; }).join(' L');
+  const fill = clamp((t - 1.5) / .9), over = spr(t, 2.45, { damping: 7 }), pct = Math.round(fill * 100 + (t > 2.45 ? 900 * clamp((t - 2.45) / .25) : 0));
+  const facts: [string, string][] = [['🫧', 'слайм-проводник'], ['🗣', 'болтает без умолку']];
+  const rt = clamp(t / .5), rk = 1 - out(win(t, .45, .7));
+  return (<><svg width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0 }}>
+    {rk > 0 && <g transform={`translate(748,1640) scale(${lerp(2.2, 1, out(rt))}) rotate(${(1 - rt) * 90})`} opacity={rk}>{[0, 1, 2, 3].map(i => <path key={i} transform={`rotate(${i * 90})`} d="M-150,-90 L-150,-150 L-90,-150" stroke="#7dffb0" strokeWidth={12} fill="none" strokeLinecap="round" />)}<circle r={14} fill="#7dffb0" /></g>}
+    <g transform={`translate(540,${Tp}) scale(${1 + (1 - drop) * .25 - melt * .1},${drop * (1 + melt * .5)}) translate(-540,${-Tp + melt * 260})`} opacity={1 - melt * .9}>
+      <defs><linearGradient id="jdG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8affc0" stopOpacity=".95" /><stop offset="1" stopColor="#1f9a6a" stopOpacity=".95" /></linearGradient></defs>
+      <path d={`M${top} L${bot} Z`} fill="url(#jdG)" stroke="#d8ffe8" strokeWidth={6} />
+      {drips.map(([x, w, ph], i) => { const len = 60 + 50 * (.5 + .5 * Math.sin(T * 1.6 + ph)) + melt * 220; return <g key={i}><path d={`M${x - w / 2},${Tp + Ht - 4} L${x - w / 2},${Tp + Ht + len} A${w / 2},${w / 2} 0 0 0 ${x + w / 2},${Tp + Ht + len} L${x + w / 2},${Tp + Ht - 4} Z`} fill="#1f9a6a" /><ellipse cx={x - w * .2} cy={Tp + Ht + len - 4} rx={w * .12} ry={w * .2} fill="#fff" opacity={.5} /></g>; })}
+      <path d={`M${L + 40},${Tp + 40} Q${L + 300},${Tp + 10} ${L + 560},${Tp + 34}`} stroke="#fff" strokeWidth={14} strokeLinecap="round" fill="none" opacity={.45} />
+      {Array.from({ length: 9 }, (_, i) => { const y = Tp + Ht - ((T * 70 + i * 61) % (Ht - 30)); return <circle key={i} cx={L + 40 + ((i * 113) % (Wd - 80))} cy={y} r={6 + (i % 3) * 5} fill="none" stroke="#fff" strokeWidth={3} opacity={.35} />; })}
+      <circle cx={L + 150} cy={Tp + 150} r={105} fill="#0c3a28" stroke="#d8ffe8" strokeWidth={6} />
+      <g clipPath="url(#jdC)"><clipPath id="jdC"><circle cx={L + 150} cy={Tp + 150} r={100} /></clipPath><Slime x={L + 150} y={Tp + 225 - Math.abs(Math.sin(T * 5)) * 12} s={.75} t={T} squish={1 - Math.abs(Math.sin(T * 5))} look={[.3, -.2]} mouth={.2} /></g>
+    </g></svg>
+    <div style={{ position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, transformOrigin: `540px ${Tp}px`, transform: `scale(${1 + (1 - drop) * .25 - melt * .1},${drop * (1 + melt * .5)}) translateY(${melt * 260}px)`, opacity: 1 - melt * .95, fontFamily: DISPLAY }}>
+      <div style={{ position: 'absolute', left: L + 290, top: Tp + 34, fontSize: 28, letterSpacing: 4, color: '#0c3a28', fontWeight: 900 }}>СОЮЗНИК · УР. 1</div>
+      <div style={{ position: 'absolute', left: L + 284, top: Tp + 62, fontSize: 120, lineHeight: 1, fontWeight: 900, color: '#fff', WebkitTextStroke: '12px #0c3a28', paintOrder: 'stroke fill', transform: `rotate(${Math.sin(T * 3) * 2}deg)` }}>ЖЕЛЕ</div>
+      <div style={{ position: 'absolute', left: L + 40, top: Tp + 272, width: Wd - 80, display: 'flex', flexWrap: 'wrap', gap: 12 }}>{facts.map(([ic, tx], i) => { const k = spr(t, .75 + i * .24, { damping: 8 }); return <div key={i} style={{ transform: `scale(${k}) rotate(${[-2, 2, -1][i]}deg)`, background: '#fff', color: '#0c3a28', borderRadius: 40, padding: '6px 20px', fontSize: 32, whiteSpace: 'nowrap', fontWeight: 800, fontFamily: FONT, boxShadow: '0 6px 0 #0c3a28' }}>{ic} {tx}</div>; })}</div>
+      <div style={{ position: 'absolute', left: L + 40, top: Tp + 400, width: Wd - 80, display: 'flex', alignItems: 'center', gap: 16, opacity: clamp((t - 1.35) / .15) }}>
+        <div style={{ fontSize: 30, fontWeight: 900, color: '#0c3a28', whiteSpace: 'nowrap' }}>ДРУЖЕЛЮБНОСТЬ</div>
+        <div style={{ flex: 1, height: 34, borderRadius: 17, background: 'rgba(12,58,40,.45)', overflow: 'visible', position: 'relative' }}><div style={{ width: `${Math.min(100, fill * 100)}%`, height: '100%', borderRadius: 17, background: t > 2.45 ? '#ff5a8a' : '#fff' }} /></div>
+        <div style={{ fontSize: 46, fontWeight: 900, color: t > 2.45 ? '#ff5a8a' : '#fff', WebkitTextStroke: '6px #0c3a28', paintOrder: 'stroke fill', transform: `scale(${t > 2.45 ? .7 + over * .5 : 1}) rotate(${t > 2.45 ? -8 : 0}deg)`, minWidth: 170, textAlign: 'right' }}>{pct}%</div></div>
+      {t > 2.45 && [0, 1, 2, 3, 4].map(i => { const k = t - 2.45 - i * .06; return k > 0 && <div key={i} style={{ position: 'absolute', left: 640 + Math.sin(i * 2.3) * 120 * k * 2, top: Tp + 380 - 300 * k + 160 * k * k, fontSize: 54, opacity: clamp(1.4 - k) }}>💚</div>; })}
+    </div></>); };
 
 // v16: «перед "куда мы идём" — их знакомство: что за желе и что это за мир; интерактивно, динамично, разными кадрами»
 const H = (st: React.CSSProperties): React.CSSProperties => ({ position: 'absolute', fontFamily: DISPLAY, ...st });
@@ -200,7 +231,7 @@ const ElfSide: React.FC<{ t: number }> = ({ t }) => (<g>{/* v2: волшебны
   {[[70, 1700], [140, 1730], [430, 1710], [480, 1740]].map(([x, y], i) => <g key={i} transform={`translate(${x},${y})`}><rect x={-6} y={-40} width={12} height={40} fill="#e8f0d8" /><ellipse cx={0} cy={-40} rx={30} ry={16} fill="#5affc8" /><Glow x={0} y={-40} r={50} c="#5affc8" o={.5 + .3 * Math.sin(t * 2 + i)} id={`elM${i}`} /></g>)}
   <rect y={1300} width={540} height={620} fill="url(#elfFog)" />
   <Motes n={34} t={t} c="#d8ffe8" seed={61} area={[0, 200, 540, 1500]} vy={-26} size={8} /></g>);
-export const FIRE_AT = 5.1; /* v15: финальный выстрел огнём (с от начала плана split) */
+export const FIRE_AT = 3.1; /* v15: финальный выстрел огнём (с от начала плана split) */
 const DragonSide: React.FC<{ t: number; k?: number }> = ({ t, k = 0 }) => { const ch = clamp((k - FIRE_AT + .8) / .8), r = Math.max(Math.max(0, Math.sin(t * 2.2)) * (1 - ch), ch), f = Math.max(0, r - .45) / .55 * (1 - ch);
   return (<g>{/* v2: логово в вулкане — скалы с подсветкой лавы, гора золота, лава, дым; дракон DragonLord */}
   <defs><linearGradient id="drBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0c0406" /><stop offset=".6" stopColor="#3a0c0c" /><stop offset="1" stopColor="#8a2a10" /></linearGradient></defs>

@@ -171,10 +171,12 @@ const Reels: React.FC<{ t: number; T: number; stopAt: number[] }> = ({ t, T, sto
     <g clipPath={`url(#reelc${i})`}>{spinning ? [0, 1, 2, 3].map(j => <text key={j} x={x} y={-200 + j * 120 - off + 120} fontSize={90} textAnchor="middle">{REEL[(j + i + Math.floor(t * 8)) % 4]}</text>)
       : <g transform={`translate(${x},-110) scale(.42) translate(0,170)`}><Pan glow={1} t={T} /></g>}</g></g>); })}</g>);
 export const SlotShot: React.FC<P> = ({ t, T }) => { const lv = out(win(t, 1.4, 1.6)) - out(win(t, 1.8, 2.2)), st = SLOT_STOP, stop = [st, st + .18, st + .36], zoom = io(win(t, 1.9, 2.7)), won = t > st + .36;
+  /* v17: монтажная динамика — ступенчатые наезды-«склейки» на словах вместо плавного зума: общий → средний (шансы) → крупно барабаны (выигрыш) */
+  const zc = t < SLOT_H2 ? lerp(1.0, 1.06, t / SLOT_H2) : !won ? 1.26 + .04 * (t - SLOT_H2) : 1.5 + .03 * (t - st), sk = won ? shake(t, st + .36, 16, .45) : shake(t, SLOT_H2, 8, .25);
   /* компактные шансы: три редких дара по 1% и сковородка 97% — пока барабаны крутятся */
   const chips: [string, string, string][] = [['⚔', 'Меч', '#9fe3ff'], ['🔮', 'Посох', '#c9a2ff'], ['🩸', 'Кровь дракона', '#ff8a8a']];
   const ck = out(win(t, SLOT_H2, SLOT_H2 + .35)), pk = out(win(t, st - .25, st + .45));
-  return (<><Frame bg="#2a1f45"><Cam z={lerp(1.0, 1.2, zoom)} fx={350} fy={600}><rect x={-300} y={-300} width={1700} height={2600} fill="#2a1f45" /><Glow x={400} y={900} r={700} c="#ff5aa8" o={.4} id="slg2" />
+  return (<><Frame bg="#2a1f45"><Cam z={zc} fx={won ? 400 : 350} fy={won ? 820 : 600} dx={sk[0]} dy={sk[1]}><rect x={-300} y={-300} width={1700} height={2600} fill="#2a1f45" /><Glow x={400} y={900} r={700} c="#ff5aa8" o={.4} id="slg2" />
     <g transform="translate(400,950)"><SlotBody t={T} lever={lv} lights={won ? 1 : 0} /><Reels t={t} T={T} stopAt={stop} /><SlotGlass />
       {won && <rect x={-240} y={-260} width={480} height={300} rx={20} fill="none" stroke="#ffd23f" strokeWidth={10} opacity={.5 + .5 * Math.sin(t * 20)} />}</g>
     <Person x={840} y={1720} s={1.05} t={T} pose={{ armL: [-2.4 + lv * 1.0, .3], armR: [.12, -.15] }} expr={won ? 'shock' : t > 1.4 ? 'determined' : 'neutral'} eye={[-.7, -.3]} flip />
@@ -201,7 +203,7 @@ export const Item: React.FC<P> = ({ t, T }) => { const k = spr(t, .1, { damping:
 
 // ───────────────────────── 14. «ДОДЕП!» ─────────────────────────
 export const Dodep: React.FC<P> = ({ t, T }) => { const hh = handheld(T, 4), dd = t > 1.85; /* v16: «Додеп!» — в конце плана */
-  return (<><Frame bg="#2a1f45"><Cam z={lerp(1.0, 1.08, t / dur('dodep'))} dx={hh[0]} dy={hh[1]}><rect width={1080} height={1920} fill="#2a1f45" /><Glow x={200} y={900} r={600} c="#ff5aa8" o={.35} id="ddG" />
+  return (<><Frame bg="#2a1f45"><Cam z={(dd ? 1.24 : 1.0) + .04 * t} fy={dd ? 1000 : 960} dx={hh[0] + shake(t, 1.85, 18, .35)[0]} dy={hh[1] + shake(t, 1.85, 18, .35)[1]}>{/* v17: на «Додеп!» — резкий наезд-склейка с тряской */}<rect width={1080} height={1920} fill="#2a1f45" /><Glow x={200} y={900} r={600} c="#ff5aa8" o={.35} id="ddG" />
     <g transform="translate(150,1000) scale(.8)"><SlotBody t={T} lever={0} lights={0} /></g>
     <Person x={680} y={1900} s={1.45} t={T} hold="pan" panGlow={.4} pose={dd ? { armR: [.5, -2.3], armL: [-1.5, -.1] } : { armR: [.4, -2.2], armL: [-.6, 1.6] }} expr={dd ? 'determined' : 'deadpan'} mouth={mouth('max', T)} eye={dd ? [-.8, -.2] : [0, 0]} headTilt={dd ? -8 : 4} />
   </Cam></Frame>
