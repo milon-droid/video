@@ -46,7 +46,7 @@ export const FridgeShot: React.FC<P> = ({ t, T }) => { const open = t < 3.2 ? ou
 
 // курьер на самокате анфас v3 (2026-12-01, «курьер плоский, добавь креативности»): «небесная доставка» — термокороб с неоновым логотипом
 // и крылышками, бледный нимб над шлемом, светоотражающие полосы, фара с лучом, телефон-навигатор на руле. Начало — касание колеса с землёй
-const CourierRide: React.FC<{ x: number; y: number; s: number; t: number }> = ({ x, y, s, t }) => { const wob = Math.sin(t * 9) * 2, bl = .7 + .3 * Math.sin(t * 6);
+export const CourierRide: React.FC<{ x: number; y: number; s: number; t: number }> = ({ x, y, s, t }) => { const wob = Math.sin(t * 9) * 2, bl = .7 + .3 * Math.sin(t * 6);
   return (<g transform={`translate(${x},${y}) scale(${s}) rotate(${wob})`}>
   <defs><linearGradient id="crBoxF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7a55ff" /><stop offset="1" stopColor="#3a1aa0" /></linearGradient>
     <linearGradient id="crJk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#2a1478" /><stop offset=".5" stopColor="#5a2fd4" /><stop offset="1" stopColor="#2a1478" /></linearGradient>
@@ -102,7 +102,27 @@ export const FreezeTitle: React.FC<P> = ({ t, T }) => { const dd = Math.min(t, 1
     </Cam></Frame>
     {grey > 0 && <AbsoluteFill style={{ background: `rgba(20,10,40,${grey * .35})` }} />}
     <Onomato t={t} t0={.05} x={540} y={560} text="БДЫЩ!" col={C.yellow} size={190} rot={-10} dur={1.25} /><Flash t={t} t0={0} dur={.3} />
-    <Stamp t={t} t0={1.35} text="ПОПАЛ" sub="СЕРИЯ 1" col={C.yellow} y={760} size={250} /></div>); };
+    <TitlePopal t={t} t0={1.35} /></div>); };
+// v16: «надпись ПОПАЛ покреативнее с иконками, анимацией» — буквы падают по одной с отскоком и объёмом, нимб над «О»,
+// иконки сюжета разлетаются из центра и покачиваются, ленточка «СЕРИЯ 1», искры
+const TitlePopal: React.FC<{ t: number; t0: number }> = ({ t, t0 }) => { const u = t - t0; if (u < 0) return null;
+  const L = ['П', 'О', 'П', 'А', 'Л'], ic = [['🌯', -330, -250, -20], ['🛵', 330, -270, 15], ['💀', -380, 190, -12], ['🥤', 370, 200, 18], ['⚡', -120, -330, 0], ['👼', 300, 330, 0], ['🍳', -290, 330, 0]];
+  return (<div style={{ position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, pointerEvents: 'none' }}>
+    <div style={{ position: 'absolute', left: 540, top: 780, width: 0, height: 0 }}>
+      <div style={{ position: 'absolute', left: -560, top: -560, width: 1120, height: 1120, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,210,63,.45), rgba(255,90,60,.15) 45%, transparent 70%)', transform: `scale(${spr(t, t0, { damping: 12 })}) rotate(${u * 40}deg)` }} />
+      {Array.from({ length: 14 }, (_, i) => { const a = i / 14 * 6.283, k = out(clamp(u / .5)), r = 260 + k * 320; return <div key={'r' + i} style={{ position: 'absolute', left: Math.cos(a) * r - 6, top: Math.sin(a) * r * .8 - 40, width: 12, height: 70, borderRadius: 6, background: i % 2 ? '#ffd23f' : '#ff5a8a', transform: `rotate(${a * 57.3 + 90}deg) scaleY(${1 - k * .7})`, opacity: 1 - k }} />; })}
+      {ic.map(([e, x, y, r], i) => { const k = spr(t, t0 + .25 + i * .06, { damping: 9 }); const bob = Math.sin(u * 4 + i) * 12;
+        return <div key={'i' + i} style={{ position: 'absolute', left: (x as number) * k - 60, top: (y as number) * k - 60 + bob, fontSize: 110, lineHeight: '120px', width: 120, textAlign: 'center', transform: `scale(${k}) rotate(${(r as number) + Math.sin(u * 3 + i) * 8}deg)`, filter: 'drop-shadow(0 8px 0 rgba(20,10,40,.6))' }}>{e}</div>; })}
+      <div style={{ position: 'absolute', left: -540, top: -130, width: 1080, display: 'flex', justifyContent: 'center', gap: 0 }}>
+        {L.map((c, i) => { const k = spr(t, t0 + i * .08, { damping: 8, stiffness: 220 }), dy = (1 - k) * -500, rot = [-8, 6, -4, 7, -6][i] + Math.sin(u * 5 + i) * 3, sq = 1 + Math.max(0, k - 1) * .6;
+          return <div key={i} style={{ position: 'relative', fontFamily: DISPLAY, fontWeight: 900, fontSize: 172, lineHeight: '230px', color: i === 1 ? '#fff6d0' : C.yellow, opacity: k > .02 ? 1 : 0,
+            transform: `translateY(${dy + Math.sin(u * 6 + i * 1.3) * 6}px) rotate(${rot}deg) scale(${1 / sq},${sq})`, WebkitTextStroke: '10px #1a0a2a', paintOrder: 'stroke fill',
+            textShadow: '0 6px 0 #e5383b,0 12px 0 #e5383b,0 18px 0 #a01a3a,0 24px 0 #6a0a2a,0 34px 30px rgba(0,0,0,.6)' }}>{c}
+            {i === 1 && <div style={{ position: 'absolute', left: 22, top: -6, width: 100, height: 28, borderRadius: '50%', border: '10px solid #ffe27a', boxShadow: '0 0 30px #ffe27a, inset 0 0 14px #fff6d0', transform: `rotate(${-rot}deg) translateY(${Math.sin(u * 4) * 8}px)` }} />}</div>; })}
+      </div>
+      {(() => { const k = spr(t, t0 + .55, { damping: 10 }); return <div style={{ position: 'absolute', left: -190, top: 170, width: 380, height: 84, background: '#e5383b', borderRadius: 14, border: '6px solid #1a0a2a', transform: `scale(${k}) rotate(-4deg)`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, fontFamily: DISPLAY, fontWeight: 900, fontSize: 46, color: '#fff', boxShadow: '0 10px 0 #1a0a2a' }}>
+        <span style={{ fontSize: 40 }}>🎬</span>СЕРИЯ 1</div>; })()}
+    </div></div>); };
 
 // ───────────────────────── 6. ОЧЕРЕДЬ НА ТОМ СВЕТЕ → «ИЗБРАННЫЙ — БЕЗ ОЧЕРЕДИ» ─────────────────────────
 const Soul: React.FC<{ x: number; y: number; s: number; t: number; kind: number }> = ({ x, y, s, t, kind }) => (<g transform={`translate(${x},${y + Math.sin(t * 2 + x) * 8}) scale(${s})`} opacity={.85}>

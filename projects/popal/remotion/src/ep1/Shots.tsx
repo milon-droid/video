@@ -8,6 +8,7 @@ import { C, FONT, DISPLAY } from '../theme';
 import { Person, POSES, blendPose, runPose, Pan, Burger, Face } from '../chars/Person';
 import { Lumina, King, Goose, Slime } from '../chars/Cast';
 import { Liliana } from '../chars/Cast2';
+import { CourierRide } from './Shots2';
 import { CatGirl, ThoughtCloud, Heart } from '../chars/CatGirl';
 import { StreetLow, Street, Void, Hall, Counter, Desk, SkyFall, Eldoria, Pond, Throne, Crossroads, Glow, Motes } from '../bg/Bg';
 import { Street3, StreetUp } from '../bg/City';
@@ -82,7 +83,7 @@ export const Courier: React.FC<P> = ({ t, T }) => { const m = mouth('courier', T
   </>); };
 
 // ───────────────────────── 4. ВИЗОР: «ИЗБРАННЫЙ ДОСТАВЛЕН» → портал ─────────────────────────
-export const Visor: React.FC<P> = ({ t, T }) => { const m = mouth('courier', T), wide = t > 2.55, k = out(win(t, 2.55, 3.0));
+export const Visor: React.FC<P> = ({ t, T }) => { const m = mouth('courier', T), wide = t > 2.55, k = out(win(t, 2.55, 3.0)) * (1 - io(win(t, 4.05, 4.45))); /* v16: портал схлопывается после курьера */
   if (!wide) return (<Frame bg="#100828"><Cam z={lerp(1, 1.12, io(win(t, 0, 2.55)))}>
     <rect width={1080} height={1920} fill="#1a0f3a" />
     <path d="M-100,500 C-100,150 300,0 540,0 C780,0 1180,150 1180,500 L1180,1700 L-100,1700 Z" fill="#5a2fd4" />
@@ -102,7 +103,9 @@ export const Visor: React.FC<P> = ({ t, T }) => { const m = mouth('courier', T),
       <rect x={-290} y={44} width={580} height={12} rx={6} fill="#e0e0ea" /><rect x={-290} y={44} width={580 * clamp(t / 2.0)} height={12} rx={6} fill={t > 2.0 ? '#2ecc71' : '#ff6a3a'} /></g>
   </Cam></Frame>);
   // общий план: курьер уезжает в портал на самокате
-  const rideK = out(win(t, 3.1, 4.1)), sc = lerp(1, .15, rideK);
+  /* v16 («как попадает курьер в портал — очень странно»): курьер на своём самокате (CourierRide) разгоняется к порталу,
+     у края его затягивает — растягивает, закручивает и уменьшает в центр; портал схлопывается с хлопком и вспышкой */
+  const rideK = io(win(t, 2.75, 3.75)), suck = win(t, 3.55, 4.05) ** 1.6, cs = lerp(1.05, .6, rideK) * (1 - suck * .97);
   return (<Frame bg="#0b1430"><Street3 t={T} />
     {/* портал v2 (2026-12-01, «в портал — плоско»): воронка-тоннель вглубь, спиральные рукава, лучи, затягивает мусор, искры, свет на асфальт */}
     <g transform="translate(560,1250)">
@@ -120,10 +123,10 @@ export const Visor: React.FC<P> = ({ t, T }) => { const m = mouth('courier', T),
         {i % 3 === 0 ? <rect x={-14} y={-24} width={28} height={48} rx={6} fill="#e5383b" /> : i % 3 === 1 ? <rect x={-26} y={-18} width={52} height={36} fill="#fffaf0" /> : <path d="M-14,-8 L14,-8 L8,10 L-10,8 Z" fill="#a8e06a" />}</g>; })}
       {Array.from({ length: 30 }, (_, i) => { const u = ((t * 1.3 + hash(i * 3)) % 1), a = hash(i * 7) * 6.28 + u * 3, r = (1 - u) * 520 * k; return <circle key={'sk' + i} cx={Math.cos(a) * r} cy={Math.sin(a) * r * 1.35} r={3 + 4 * (1 - u)} fill="#fff" opacity={.9 * (1 - u)} />; })}
     </g>
-    <g transform={`translate(${lerp(820, 560, rideK)},${lerp(1700, 1330, rideK)}) scale(${sc})`}>
-      <g><rect x={-170} y={-20} width={340} height={22} rx={10} fill="#222" /><circle cx={-150} cy={20} r={36} fill="#111" /><circle cx={150} cy={20} r={36} fill="#111" /><rect x={130} y={-300} width={18} height={290} fill="#333" /><rect x={100} y={-310} width={90} height={16} rx={8} fill="#333" /></g>
-      <Person x={0} y={-10} s={.75} t={T} look="courier" pose={{ armR: [2.3, -.6], armL: [2.0, .2], legL: [-.3, .3], legR: [.1, -.1] }} shadow={false} />
-    </g><Flash t={t} t0={4.05} dur={.3} col="#c9a8ff" /></Frame>); };
+    {suck < .99 && <g transform={`translate(${lerp(lerp(860, 600, rideK), 560, suck) + Math.sin(suck * 9) * 120 * (1 - suck)},${lerp(lerp(1820, 1560, rideK), 1250, suck)}) rotate(${suck * 200}) scale(${1 - suck * .4},${1 + suck * .9})`} opacity={1 - suck * .4}>
+      <g transform={`translate(0,${250 * cs})`}><CourierRide x={0} y={0} s={cs} t={T} /></g></g>}
+    {t > 4.0 && t < 4.5 && <g transform="translate(560,1250)">{[0, 1, 2].map(i => { const u = clamp((t - 4.0 - i * .06) / .4); return <circle key={i} r={40 + u * 600} fill="none" stroke={i % 2 ? '#ff8ae6' : '#fff'} strokeWidth={30 * (1 - u)} opacity={1 - u} />; })}</g>}
+    <Flash t={t} t0={4.02} dur={.35} col="#e8d8ff" /></Frame>); };
 
 // ───────────────────────── 5. POV: Макс на асфальте ─────────────────────────
 export const Pov: React.FC<P> = ({ t, T }) => { const lid = out(win(t, .2, 1.15)) * .55;
