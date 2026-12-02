@@ -8,6 +8,7 @@ import { Layer, Stage } from './Stage';
 import { Chair, Desk, Dust, OfficeBack, Rays, officeCam } from './Office';
 import { CouchBack, CouchBelly, CouchLegs, Phone, couchCam } from './Couch';
 import { Cat } from './Cat';
+import { Memorial2 } from './Memorial2';
 import { BigNum, Dossier, Flawless, Glitch, Intro, Scoreboard, Tag } from './Fx';
 import { Lives, WorldMap } from './Fx2';
 import { MKArena, MKHud } from './Mk';
@@ -36,8 +37,9 @@ const atE = (id: string, word: string) => { const l = TL.lines.find((x) => x.id 
 const L = (id: string) => +TL.lines.find((x) => x.id === id)!.t;
 const K = { lick: at('h1', 'and'), slam: at('h2', 'fuck'), moose: at('s1', 'lot'), zero: at('s1', 'zero'), kitten: at('s2', 'kitten'), they: at('s2', 'they'), job: at('s3', 'sit'), tour: at('s3', 'tourists'), mom: at('s3', 'meanwhile') + .1,
   dog: at('s4', 'dog'), bad: at('s4', 'bad'), surv: at('s4', 'he'), back: at('s4', 'went'), you4: at('s4', 'you') - .2, exist: at('s5', 'exist'), kept: at('s5', 'he'), you5: at('s5', 'and'),
-  newcat: at('s6', 'they'), get: L('s7'), dont: at('s7', "don't"), mk0: atE('s5', 'months') + .15 };
-export const MK = { zoom: K.mk0, arena: K.mk0 + .7, fv: K.mk0 + 1.2 };
+  newcat: at('s6', 'they'), get: L('s7'), dont: at('s7', "don't"), mk0: L('m1') };
+const KO = atE('m1', 'zero') + .05;
+export const MK = { zoom: K.mk0, ko: KO, arena: KO + .45, fv: KO + .95 };
 
 // смена героя кот ↔ ты
 export const SW: [number, string, boolean][] = [[L('h3'), 'MEANWHILE, YOU:', true], [L('s1'), "THE CAT'S STORY", false], [K.mom - .1, 'WHILE YOUR MOM…', true], [L('s4'), 'STUBBS · 2013', false],
@@ -45,6 +47,9 @@ export const SW: [number, string, boolean][] = [[L('h3'), 'MEANWHILE, YOU:', tru
 // 9 жизней: на «dog» теряет по одной до последней, после «survived» — 8
 export const LOSS = Array.from({ length: 8 }, (_, i) => K.dog + .25 + i * (K.bad + .5 - K.dog - .25) / 7);
 const livesAt = (t: number) => t >= K.surv ? Math.min(8, 1 + Math.floor((t - K.surv) / .07)) : 9 - LOSS.filter((x) => t >= x).length;
+const KOStamp: React.FC<{ t: number; at: number }> = ({ t, at }) => { const u = t - at; if (u < 0 || u > .5) return null; const k = clamp(u / .1);
+  return <AbsoluteFill style={{ pointerEvents: 'none' }}><AbsoluteFill style={{ background: '#fff', opacity: (1 - k) * .8 }} />
+    <div style={{ position: 'absolute', top: 760, width: '100%', textAlign: 'center', transform: `scale(${2.4 - 1.4 * k}) rotate(-8deg)` }}><span style={{ fontFamily: 'Alfa', fontSize: 300, color: '#e8301c', WebkitTextStroke: '16px #000', paintOrder: 'stroke fill', textShadow: '0 20px 0 rgba(0,0,0,.5)' }}>K.O.</span></div></AbsoluteFill>; };
 const MKOv: React.FC<{ t: number }> = ({ t }) => t < MK.arena || t >= L('s6') ? null : <><MKHud t={t} u={t - MK.arena} /><Flawless t={t} at={MK.fv + .06} dur={L('s6') - MK.fv - .06} y={760} d2={.84} /></>;
 
 const Vig: React.FC<{ a?: number }> = ({ a = .55 }) => <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 50%, rgba(0,0,0,${a}) 100%)` }} />;
@@ -152,9 +157,9 @@ export const Full: React.FC = () => {
     capY = 1640;
   } else if (t < K.you5) { // ухмылка: фальшивая работа
     const c = officeCam(t - K.kept); s = <OfficeSet t={t} cam={{ ...c, z: c.z + 560, y: c.y - 170 }} cat={{ id: 'fk', lid: .5, smirk: 1, tilt: 8, look: [.3, 0] }} />;
-  } else if (t < MK.arena) { const u = t - K.you5; const z = eio(clamp((t - MK.zoom) / .7)); capY = 650; s = <><CouchSet t={t} u={u + 5} phone={<Chat t={t} u={u} who="HR" msg="Your employment" col="#e8402f" sub="is terminated." />} /><AbsoluteFill style={{ background: '#000', opacity: z * .7 }} /></>; }
+  } else if (t < MK.arena) { const u = t - K.you5; const z = eio(clamp((t - MK.zoom) / (MK.ko - MK.zoom))); capY = 650; s = <><CouchSet t={t} u={u + 5} phone={<Chat t={t} u={u} who="HR" msg="Your employment" col="#e8402f" sub="is terminated." />} /><AbsoluteFill style={{ background: '#000', opacity: z * .7 }} /></>; }
   else if (t < L('s6')) { s = <MKArena t={t} u={t - MK.arena} />; }
-  else if (t < K.newcat) { const u = t - L('s6'); s = <><Stage cam={{ x: 0, y: -u * 10, z: u * 50, focus: 0, dof: 0 }} bg="#0e1630"><Layer z={0}><Memorial t={t} u={u} /></Layer><Layer z={200}><Snow t={t} n={50} seed={4} big={1.2} drift={10} /></Layer></Stage><Vig a={.6} /></>; }
+  else if (t < K.newcat) { const u = t - L('s6'); s = <><Memorial2 t={t} u={u} /><Vig a={.55} /></>; }
   else if (t < K.get) { // новый кот
     const u = t - K.newcat; const c = officeCam(u);
     s = <OfficeSet t={t} cam={{ ...c, z: c.z + 120 }} spin={clamp((u - .05) / .6)} u={u + 1.2} cat={{ id: 'dn', coat: 'grey', kitten: .7, lid: .1, smirk: .4, suit: true }} />;
@@ -175,12 +180,12 @@ export const Full: React.FC = () => {
     { at: W2('s4', 'paper'), label: 'injury', a: 'DOG → WORK', b: 'CUT → SICK' },
     { at: W2('s5', 'months'), label: 'job', a: 'FAKE · 20 YRS', b: 'REAL · 6 MO' }];
   const couch = (t >= L('h3') && t < L('s1')) || (t >= K.mom - .1 && t < L('s4')) || (t >= K.you4 && t < L('s5')) || (t >= K.you5 && t < MK.arena) || (t >= K.get && t < K.dont + .45);
-  const sbZoom = t >= MK.zoom && t < MK.arena ? eio(clamp((t - MK.zoom) / .7)) : 0;
+  const sbZoom = t >= MK.zoom && t < MK.arena ? eio(clamp((t - MK.zoom) / (MK.ko - MK.zoom))) : 0;
   const sbShow = couch ? clamp(Math.min((t - [L('h3'), K.mom - .1, K.you4, K.you5, K.get].filter((x) => t >= x).slice(-1)[0]) / .3, 1)) : 0;
   const lives = livesAt(t);
   const ov = <>
     <Intro t={t} at={.95} dur={1.05} name="STUBBS" lines={['MAYOR · TALKEETNA, ALASKA', 'NO TAIL. NO FUCKS GIVEN.']} />
-    {sbShow > 0 && <div style={{ position: 'absolute', inset: 0, transformOrigin: '540px 330px', transform: `translateY(${sbZoom * 620}px) scale(${1 + sbZoom * 1.6})`, filter: sbZoom > .6 ? `blur(${(sbZoom - .6) * 20}px) brightness(${1 + (sbZoom - .6) * 3})` : undefined }}><Scoreboard t={t} rows={rows} show={sbShow} /></div>}
+    {sbShow > 0 && <div style={{ position: 'absolute', inset: 0, transformOrigin: '540px 330px', transform: `translateY(${sbZoom * 620}px) scale(${1 + sbZoom * 1.6})`, filter: t > MK.ko ? `blur(${(t - MK.ko) * 30}px) brightness(${1 + (t - MK.ko) * 4})` : undefined }}><Scoreboard t={t} rows={rows} show={sbShow} /></div>}
     <BigNum t={t} at={W2('s1', 'under')} dur={1.5} from={0} to={900} pre="~" post="PEOPLE. THAT'S IT." y={560} />
     <Tag t={t} at={K.moose + .2} dur={1.2} title="WILDLIFE" text="Moose. Also not running." x={420} y={560} col="#7dffa5" side={1} rot={3} />
     <Tag t={t} at={L('s2') + .5} dur={2.8} title="FACT CHECK ⚠" text="Locals say the write-in vote never happened. Legend anyway." y={200} col="#ff6b6b" />
@@ -189,6 +194,7 @@ export const Full: React.FC = () => {
     <Tag t={t} at={L('s4') + .05} dur={1.3} title="INCIDENT REPORT · 2013" text="Dog vs. Mayor." y={420} col="#ff3b3b" />
     <Lives t={t} show={t >= K.dog - .2 && t < K.you4 ? clamp((t - K.dog + .2) / .25) : 0} n={lives} label={lives === 9 ? 'CAT LIVES: 9' : lives === 1 && t < K.surv ? 'LAST LIFE!!!' : t >= K.surv ? 'SURVIVED · LIVES LEFT: 8' : `CAT LIVES: ${lives}`} />
     <MKOv t={t} />
+    <KOStamp t={t} at={MK.ko} />
     {t >= K.back && t < K.you4 && <Tag t={t} at={K.back} dur={K.you4 - K.back} title="STATUS" text="Back at work. In a cone." y={420} col="#7dffa5" />}
     <Tag t={t} at={W2('s5', 'talkeetna')} dur={2.4} title="FACT" text="Talkeetna is unincorporated. No city government. No mayor. Ever." y={170} col="#4fd9ff" />
     <Tag t={t} at={W2('s6', 'died') + .4} dur={3.1} title="1997 – 2017" text="20 years, 3 months. ≈96 in human years." y={240} col="#ffd23f" />

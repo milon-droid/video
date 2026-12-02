@@ -30,14 +30,22 @@ const Floor: React.FC = () => (
 );
 // «ты» в нокауте: худи, лицом вниз, телефон выпал
 const Loser: React.FC<{ t: number }> = ({ t }) => (
-  <Svg><g transform="translate(470,1650) rotate(-2) scale(.95)">
-    <ellipse cx={60} cy={70} rx={360} ry={30} fill="#000" opacity={.35} />
-    <path d="M-300,40 C-300,-20 -200,-40 -120,-30 L120,-40 C200,-40 250,0 240,50 Z" fill="#3b4a6b" />
-    <path d="M-120,-30 L120,-40 L130,10 L-120,20 Z" fill="#4a5c82" />
-    <path d="M120,-30 C200,-30 330,-10 380,20 L370,55 C300,50 200,45 130,45 Z" fill="#2b2f3a" />
-    <circle cx={-330} cy={10} r={58} fill="#e0a98a" /><path d="M-388,0 C-380,-50 -300,-70 -278,-20 C-300,-40 -350,-30 -388,0 Z" fill="#3a2418" />
-    <text x={-345} y={-60} fontFamily="Mont" fontWeight={900} fontSize={46} fill="#fff" stroke="#000" strokeWidth={8} paintOrder="stroke fill" transform={`rotate(${Math.sin(t * 4) * 10} -330 -70)`}>✕ ✕</text>
-    <g transform="translate(-150,60) rotate(18)"><rect x={-40} y={-24} width={80} height={44} rx={8} fill="#111" /><rect x={-34} y={-18} width={68} height={32} rx={5} fill="#5ad" opacity={.6 + .4 * Math.sin(t * 7)} /></g>
+  <Svg><g transform="translate(470,1580) rotate(-2) scale(1.25)">
+    <ellipse cx={40} cy={62} rx={400} ry={34} fill="#000" opacity={.45} />
+    {/* ноги в джинсах */}
+    <path d="M120,-26 C200,-30 330,-14 390,14 L380,52 C300,48 200,44 130,40 Z" fill="#3d6fb8" stroke="#fff" strokeWidth={5} />
+    <ellipse cx={392} cy={34} rx={30} ry={22} fill="#f4f4f4" stroke="#222" strokeWidth={4} />
+    {/* худи */}
+    <path d="M-290,40 C-300,-24 -200,-46 -120,-38 L130,-40 C190,-38 200,0 190,44 Z" fill="#ff4b5c" stroke="#fff" strokeWidth={6} />
+    <path d="M-60,-38 L-60,40" stroke="#c93040" strokeWidth={6} />
+    {/* голова */}
+    <circle cx={-330} cy={6} r={62} fill="#f0b896" stroke="#fff" strokeWidth={6} /><path d="M-392,-4 C-384,-58 -300,-76 -270,-24 C-300,-44 -352,-36 -392,-4 Z" fill="#3a2418" />
+    <text x={-360} y={22} fontFamily="Mont" fontWeight={900} fontSize={34} fill="#111">x x</text>
+    {[0, 1, 2].map((i) => <circle key={i} cx={-330 + Math.cos(t * 4 + i * 2.1) * 60} cy={-92 + Math.sin(t * 4 + i * 2.1) * 14} r={9} fill="#ffd23f" stroke="#000" strokeWidth={3} />)}
+    {/* выпавший телефон */}
+    <g transform="translate(-170,66) rotate(18)"><rect x={-40} y={-24} width={80} height={44} rx={8} fill="#111" /><rect x={-34} y={-18} width={68} height={32} rx={5} fill="#5ad" opacity={.6 + .4 * Math.sin(t * 7)} /></g>
+    {/* метка YOU */}
+    <g transform={`translate(-110,${-150 + Math.sin(t * 5) * 8})`}><rect x={-80} y={-46} width={160} height={66} rx={14} fill="#ff4b5c" stroke="#000" strokeWidth={6} /><text x={0} y={2} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={44} fill="#fff">YOU</text><path d="M-14,20 L14,20 L0,44 Z" fill="#000" /></g>
   </g></Svg>
 );
 
@@ -47,7 +55,7 @@ export const MKArena: React.FC<{ t: number; u: number }> = ({ t, u }) => {
     <AbsoluteFill>
       <Stage cam={cam} bg="#2a221c">
         <Layer z={-700}><ArenaBack t={t} /></Layer><Layer z={-300}><Pillars /></Layer><Layer z={-100}><Floor /></Layer>
-        <Layer z={0} noBlur><svg width={1080} height={1920} style={{ position: 'absolute', overflow: 'visible' }}><g transform="translate(700,1200) scale(1.25)">
+        <Layer z={0} noBlur><svg width={1080} height={1920} style={{ position: 'absolute', overflow: 'visible' }}><g transform="translate(720,1080) scale(1.15)">
           <Cat id="mk" t={t} lid={.5} smirk={1} look={[-.4, .3]} tilt={-6} turn={-.15} />
           {/* скрещённые лапы */}
           <g transform="translate(0,262)">
@@ -55,7 +63,7 @@ export const MKArena: React.FC<{ t: number; u: number }> = ({ t, u }) => {
             <g transform="rotate(-14)"><rect x={-160} y={-34} width={330} height={74} rx={37} fill="#f3a24c" stroke="#7a3a10" strokeWidth={5} />{[0, 50, 100].map((x) => <path key={x} d={`M${x},-30 q10,34 0,66`} stroke="#c66a22" strokeWidth={8} fill="none" />)}<ellipse cx={-150} cy={3} rx={44} ry={36} fill="#fff3e2" stroke="#7a3a10" strokeWidth={4} /></g>
           </g>
         </g></svg></Layer>
-        <Layer z={180} noBlur><Loser t={t} /></Layer>
+        <Layer z={20} noBlur><Loser t={t} /></Layer>
       </Stage>
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,.6) 100%)' }} />
     </AbsoluteFill>

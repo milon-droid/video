@@ -26,7 +26,7 @@ for c in C:
   if c.get('type') == 'file' and 'funked_up' in c['path']: continue         # музыку раскладываем заново
   c = dict(c); c['t'] = round(remap(c['t']), 3); out.append(c)
 
-mk0 = at('s5', 'months', 2) + .15; arena = mk0 + .7; fv = mk0 + 1.2; s6 = T('s6')
+mk0 = T('m1'); ko = at('m1', 'zero', 2) + .05; arena = ko + .45; fv = ko + .95; s6 = T('s6')
 M = f'{R}/assets/music/funked_up.mp3'
 out += [{'t': 0, 'type': 'file', 'path': M, 'from': 2.0, 'dur': mk0 - .1, 'fin': .05, 'fout': .35, 'gain': .2},
         {'t': s6 + 3.4, 'type': 'file', 'path': M, 'from': 30.0, 'dur': new['end'] - s6 - 3.4, 'fin': .05, 'fout': 1.2, 'gain': .22}]
@@ -57,6 +57,7 @@ for i in range(0, 13, 2): lib(tour + .35 + i * .1, 'whoosh-fast-soft', .12, rate
 
 # ── вставка-файтинг ──
 lib(mk0, 'reverse-whoosh-long-strong', .4)                     # зум в табло
+lib(ko, 'impact-heavy-firm', .7); lib(ko, 'oc-FGHTImpt_Kick_OS_01', .5)   # K.O.
 lib(arena - .02, 'impact-deep-hard', .7); lib(arena, 'cinematic-thunder-massive', .25)
 lib(arena + .05, 'swipe-medium-firm', .3)                     # HUD въезжает
 lib(arena + .45, 'impact-heavy-firm', .45)                    # STUBBS WINS

@@ -5,9 +5,10 @@ import json, os, re, difflib
 import numpy as np, soundfile as sf, librosa
 from faster_whisper import WhisperModel
 
-D = os.path.dirname(os.path.abspath(__file__)); Q = f'{D}/q3'; SR = 44100
+D = os.path.dirname(os.path.abspath(__file__)); import sys
+Q = f'{D}/' + (sys.argv[1] if len(sys.argv) > 1 else 'q4'); SR = 44100
 lines = json.load(open(f'{Q}/lines.json'))['lines']
-GAP = {'h2': .2, 'h3': .3, 's1': .45, 's2': .3, 's3': .4, 's4': .45, 's5': .45, 's6': 3.2, 's7': .5}
+GAP = {'h2': .2, 'h3': .3, 's1': .45, 's2': .3, 's3': .4, 's4': .45, 's5': .45, 'm1': .35, 's6': 3.0, 's7': .5, 'c1': .45}
 m = WhisperModel('small.en', device='cpu', compute_type='int8')
 norm = lambda w: re.sub(r'[^a-z0-9]', '', w.lower())
 

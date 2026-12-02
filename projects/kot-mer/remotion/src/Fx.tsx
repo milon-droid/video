@@ -15,7 +15,7 @@ export const Scoreboard: React.FC<{ t: number; rows: Row[]; show: number; y?: nu
     <div style={{ position: 'absolute', left: 40, right: 40, top: y, transform: `translateY(${(1 - k) * -400}px) rotate(${-1.5 + Math.sin(t * 2) * .3}deg)`, background: 'linear-gradient(#1b1d29,#10111a)', border: '6px solid #ffd23f', borderRadius: 26, padding: '16px 22px 18px', boxShadow: '0 16px 0 rgba(0,0,0,.45)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontFamily: 'Mont', fontWeight: 900, color: '#fff' }}>
         <span style={{ fontSize: 44, color: '#ffd23f' }}>STUBBS</span>
-        <span style={{ fontSize: 64, transform: `scale(${1 + .3 * Math.exp(-Math.max(0, t - (vis[vis.length - 1]?.at ?? -9)) * 6)})`, display: 'inline-block' }}>{score} : 0</span>
+        <span style={{ textAlign: 'center', display: 'inline-block' }}><span style={{ display: 'block', fontFamily: 'JBM', fontWeight: 800, fontSize: 22, color: '#ff6b6b', letterSpacing: 3 }}>{score ? `ROUND ${score} · FIGHT` : 'FIGHT'}</span><span style={{ fontSize: 64, transform: `scale(${1 + .3 * Math.exp(-Math.max(0, t - (vis[vis.length - 1]?.at ?? -9)) * 6)})`, display: 'inline-block' }}>{score} : 0</span></span>
         <span style={{ fontSize: 44, color: '#ff6b6b' }}>YOU</span>
       </div>
       {vis.map((r, i) => { const kk = pop(clamp((t - r.at) / .35));
