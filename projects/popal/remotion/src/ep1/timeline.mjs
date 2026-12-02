@@ -91,8 +91,8 @@ const SPEC = [
   ['lore3', 4.1, [['k3', .3]], [[0, 'props-book-close', .5], [.4, 'props-page-turn', .5], [3.2, 'notification-alert-clear', .5]]],
   ['corner', 2.75, [['k4', .25]], [[0, 'impact-light-firm', .5], [.8, 'shimmer-short-sparkle', .6], [2.2, 'foley-fabric-slide', .5], [2.36, 'whoosh-medium-hard', .8]]],
   ['throw', 2.5, [], [[0, 'whoosh-slow-hard', .8], [.55, 'cinematic-metal-big', .5, { bright: 2 }], [.55, 'tone-ding-high', .5], [.95, 'cinematic-metal-big', .45, { bright: 2 }], [.95, 'tone-ding-mid', .5], [1.4, 'bonk', 1], [1.42, 'impact-heavy-hard', .9], [2.0, 'impact-deep-soft', .7], [2.35, 'impact-light-soft', .5]]],
-  ['levelup', 2.0, [['l1a', .45]], [[0, 'oc-MUSCStngr_LevelUpOrchestral_OS_01', .7], [.3, 'data-countup-medium', .5], [.2, 'shimmer-long-bright', .5]]],
-  ['groin', 2.8, [['l1b', .49], ['l2', AF('l1b', .05)], ['l3', AF('l2', .15)]], /* v16: «Ну, почти» — ровно на сковороде и пластинке */ [[0, 'whoosh-medium-hard', .6], [.55, 'cinematic-metal-massive', .45], [.58, 'bonk', .6], [1.05, 'cinematic-metal-big', .3, { bright: 2 }], [1.7, 'data-decrease-short', .6]]],
+  ['levelup', 2.0, [['l1a', .45]], [[0, 'oc-MUSCStngr_LevelUpOrchestral_OS_01', .4], [.3, 'data-countup-medium', .5], [.2, 'shimmer-long-bright', .3]]],
+  ['groin', 2.8, [['l1b', .49], ['l2', AF('l1b', .05)], ['l3', AF('l2', .15)]], /* v16: «Ну, почти» — ровно на сковороде и пластинке */ [[0, 'whoosh-medium-hard', .6], [.55, 'cinematic-metal-massive', .3], [.58, 'bonk', .4], [1.05, 'cinematic-metal-big', .3, { bright: 2 }], [1.7, 'data-decrease-short', .6]]],
   ['hellWide', 3.2, [['m1', .4]], [[0, 'bass-rumble-long', .5], [0, 'crackle', .3, { dur: 3.2 }], [1.6, 'cinematic-thunder-big', .4]]], /* v16: адресный план земель демонов */
   ['throne', 3.4, [['m2', .3]], [[0, 'bass-rumble-long', .5], [0, 'crackle', .3, { dur: 4.5 }], [.2, 'cinematic-thunder-big', .3]]],
   ['succ', 2.2, [['m3', .2]], [[0, 'shimmer-medium-soft', .4], [.1, 'foley-fabric-slide', .3]]],
@@ -133,7 +133,7 @@ for (let i = 0; i < CAPS.length - 1; i++) CAPS[i].b = Math.min(CAPS[i].b, CAPS[i
 export const CUES = [];
 const S = id => SHOT[id].a;
 const GAIN = { n: 4.4, max: 4.4, lumina: 4.6, slime: 4.6, courier: 4.4, king: 7.5, succ: 9 };
-VO.forEach(v => CUES.push({ t: v.t, type: 'file', path: `projects/popal/assets/vo/ep1v19/${v.id}.wav`, gain: GAIN[v.who] ?? 4.4 }));
+VO.forEach(v => CUES.push({ t: v.t, type: 'file', path: `projects/popal/assets/vo/ep1v19/${v.id}.wav`, gain: (GAIN[v.who] ?? 4.4) * (v.id === 'l1a' ? 1.7 : v.id === 'l1b' ? 2.3 : 1) })); /* v19: «Первая победа / Ну, почти» тонули в музыке победы */
 const M = 'projects/popal/assets/music/';
 const music = (file, t0, t1, gain, from = 0, fin = .05, fout = .4) => CUES.push({ t: t0, type: 'file', path: M + file, gain, from, fin, fout, dur: +(t1 - t0).toFixed(2), voice: false });
 /* v15 (2026-12-01, «музыки между собой несвязаны и отвлекают»): одна главная тема (приключение) на весь другой мир — Эльдория,
@@ -146,8 +146,8 @@ music('calm.wav', S('hall') - .6, S('slot') + .3, .34, 6, 1.2, .4);        // v1
 music('m-casino.wav', S('slot'), S('nah') + .7, .42, 0, .3, .7);         // v16: казино на прокрутке и «додепе», стихает на Люмине
 music('isekai.wav', S('fall') + .3, S('gooseUp') + 2.6, .4, 0, .6, .5);   // v16: Эльдория до боя — прежняя тема (v13)
 music('m-fight.wav', S('gooseUp') + 2.9, S('corner') + .3, .55, 2, .1, .3); // погоня (оставить как было)
-CUES.push({ t: S('throw') + 1.4, type: 'file', path: M + 'isekai.wav', gain: .5, noduck: true, from: 30, fin: .1, dur: +(GROIN_HIT - S('throw') - 1.4 + .75).toFixed(2), stop: .75, voice: false }); // победа → зажёвывается
-CUES.push({ t: GROIN_HIT - .05, type: 'file', path: 'projects/popal/assets/sfx/record-scratch-4.mp3', gain: .9, dur: 1.2, fout: .3 });
+CUES.push({ t: S('throw') + 1.4, type: 'file', path: M + 'isekai.wav', gain: .3, noduck: true, from: 30, fin: .1, dur: +(GROIN_HIT - S('throw') - 1.4 + .75).toFixed(2), stop: .75, voice: false }); // победа → зажёвывается
+CUES.push({ t: GROIN_HIT - .05, type: 'file', path: 'projects/popal/assets/sfx/record-scratch-4.mp3', gain: .4, dur: 1.2, fout: .3 });
 music('m-king.wav', S('hellWide'), S('walk') + .3, .55, 0, .6, .8);          // Король: низкий гул (как было)
 music('isekai.wav', S('walk') + .1, S('split') + 3.15, .42, 24, .8, .12);   // главная тема возвращается — обрыв на выстреле дракона
 SHOTS.forEach(s => s.cues.forEach(([o, snd, gain, ex]) => { if (!gain) return; const t = +((o < 0 ? s.b : s.a) + o).toFixed(3);
