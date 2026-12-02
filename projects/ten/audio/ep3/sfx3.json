@@ -1,0 +1,519 @@
+[
+{
+"t": 0,
+"type": "lib",
+"id": "cinematic-slam-big",
+"gain": 0.7,
+"align": "start"
+},
+{
+"t": 0,
+"type": "wind",
+"gain": 0.1,
+"dur": 14.55
+},
+{
+"t": 0.35,
+"type": "lib",
+"id": "click-clap-firm",
+"gain": 0.4
+},
+{
+"t": 0.45,
+"type": "lib",
+"id": "digital-interference",
+"gain": 0.4,
+"align": "start"
+},
+{
+"t": 0.6,
+"type": "lib",
+"id": "digital-power-up",
+"gain": 0.35,
+"align": "start"
+},
+{
+"t": 9.308,
+"type": "lib",
+"id": "whoosh-medium-hard",
+"gain": 0.6,
+"align": "start"
+},
+{
+"t": 9.508,
+"type": "lib",
+"id": "oc-FGHTImpt_PunchHardest_OS_01",
+"gain": 1.0,
+"align": "start"
+},
+{
+"t": 9.508,
+"type": "lib",
+"id": "impact-deep-hard",
+"gain": 0.7
+},
+{
+"t": 9.558,
+"type": "lib",
+"id": "oc-FGHTImpt_PunchRegular_OS_01",
+"gain": 0.8,
+"align": "start"
+},
+{
+"t": 10.008,
+"type": "lib",
+"id": "oc-FGHTImpt_PunchRegular_OS_02",
+"gain": 0.8,
+"align": "start"
+},
+{
+"t": 10.358,
+"type": "lib",
+"id": "oc-FGHTImpt_PunchRegular_OS_03",
+"gain": 0.8,
+"align": "start"
+},
+{
+"t": 10.758,
+"type": "lib",
+"id": "oc-FGHTImpt_PunchRegular_OS_04",
+"gain": 0.8,
+"align": "start"
+},
+{
+"t": 11.008,
+"type": "lib",
+"id": "click-clap-firm",
+"gain": 0.5
+},
+{
+"t": 11.008,
+"type": "lib",
+"id": "impact-deep-hard",
+"gain": 0.5
+},
+{
+"t": 11.858,
+"type": "lib",
+"id": "cinematic-slam-big",
+"gain": 0.7,
+"align": "start"
+},
+{
+"t": 11.958,
+"type": "lib",
+"id": "impact-heavy-firm",
+"gain": 0.6
+},
+{
+"t": 14.247,
+"type": "lib",
+"id": "whoosh-fast-hard",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 14.547,
+"type": "lib",
+"id": "oc-AMBForst_Night_LOOP_01",
+"gain": 0.2,
+"dur": 23.47,
+"align": "start"
+},
+{
+"t": 14.747,
+"type": "lib",
+"id": "oc-VEHCar_CarEngineSlow_LOOP_01",
+"gain": 0.15,
+"dur": 7.82,
+"align": "start"
+},
+{
+"t": 18.213,
+"type": "lib",
+"id": "click-latch-firm",
+"gain": 0.4
+},
+{
+"t": 18.513,
+"type": "lib",
+"id": "swipe-fast-soft",
+"gain": 0.4,
+"align": "start"
+},
+{
+"t": 22.316,
+"type": "lib",
+"id": "oc-VEHDoor_CarDoorClose_OS_01",
+"gain": 0.7,
+"align": "start"
+},
+{
+"t": 22.616,
+"type": "lib",
+"id": "click-rocker-firm",
+"gain": 0.8
+},
+{
+"t": 22.666,
+"type": "wah",
+"gain": 0.4,
+"dur": 0.8
+},
+{
+"t": 24.219,
+"type": "lib",
+"id": "click-latch-firm",
+"gain": 0.6
+},
+{
+"t": 24.319,
+"type": "lib",
+"id": "shimmer-long-soft",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 24.319,
+"type": "lib",
+"id": "appear-burst",
+"gain": 0.6,
+"align": "start"
+},
+{
+"t": 27.302,
+"type": "lib",
+"id": "click-clap-firm",
+"gain": 0.6
+},
+{
+"t": 27.352,
+"type": "boing",
+"gain": 0.5,
+"dur": 0.6
+},
+{
+"t": 27.352,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 29.552,
+"type": "lib",
+"id": "whoosh-fast-soft",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 30.002,
+"type": "lib",
+"id": "foley-fabric-touch",
+"gain": 0.7
+},
+{
+"t": 30.102,
+"type": "file",
+"path": "projects/ten/audio/ep3/meow.wav",
+"gain": 0.55
+},
+{
+"t": 30.152,
+"type": "lib",
+"id": "pop-large-bubble",
+"gain": 0.4
+},
+{
+"t": 30.552,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.2
+},
+{
+"t": 30.772,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.2
+},
+{
+"t": 30.992,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.2
+},
+{
+"t": 31.212,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.2
+},
+{
+"t": 31.432,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.2
+},
+{
+"t": 31.652,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.2
+},
+{
+"t": 34.102,
+"type": "lib",
+"id": "appear-burst",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 34.102,
+"type": "lib",
+"id": "shimmer-medium-bright",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 36.917,
+"type": "lib",
+"id": "foley-fabric-touch",
+"gain": 0.6
+},
+{
+"t": 38.017,
+"type": "lib",
+"id": "oc-AMBHome_RoomTone_LOOP_01",
+"gain": 0.3,
+"dur": 7.45,
+"align": "start"
+},
+{
+"t": 45.466,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.35
+},
+{
+"t": 45.466,
+"type": "lib",
+"id": "foley-glass-slide",
+"gain": 0.12,
+"align": "start"
+},
+{
+"t": 45.566,
+"type": "lib",
+"id": "oc-VEHDoor_CarDoorClose_OS_01",
+"gain": 0.4,
+"align": "start"
+},
+{
+"t": 45.666,
+"type": "lib",
+"id": "swipe-slow-soft",
+"gain": 0.4,
+"align": "start"
+},
+{
+"t": 46.286,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.35
+},
+{
+"t": 46.286,
+"type": "lib",
+"id": "foley-glass-slide",
+"gain": 0.12,
+"align": "start"
+},
+{
+"t": 47.106,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.35
+},
+{
+"t": 47.106,
+"type": "lib",
+"id": "foley-glass-slide",
+"gain": 0.12,
+"align": "start"
+},
+{
+"t": 47.926,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.35
+},
+{
+"t": 47.926,
+"type": "lib",
+"id": "foley-glass-slide",
+"gain": 0.12,
+"align": "start"
+},
+{
+"t": 48.746,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.35
+},
+{
+"t": 48.746,
+"type": "lib",
+"id": "foley-glass-slide",
+"gain": 0.12,
+"align": "start"
+},
+{
+"t": 49.566,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.35
+},
+{
+"t": 49.566,
+"type": "lib",
+"id": "foley-glass-slide",
+"gain": 0.12,
+"align": "start"
+},
+{
+"t": 50.386,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.35
+},
+{
+"t": 50.386,
+"type": "lib",
+"id": "foley-glass-slide",
+"gain": 0.12,
+"align": "start"
+},
+{
+"t": 51.206,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.35
+},
+{
+"t": 51.206,
+"type": "lib",
+"id": "foley-glass-slide",
+"gain": 0.12,
+"align": "start"
+},
+{
+"t": 52.666,
+"type": "lib",
+"id": "oc-AMBForst_Night_LOOP_01",
+"gain": 0.12,
+"dur": 19.56,
+"align": "start"
+},
+{
+"t": 56.952,
+"type": "lib",
+"id": "click-latch-firm",
+"gain": 0.9
+},
+{
+"t": 56.972,
+"type": "lib",
+"id": "shimmer-medium-bright",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 57.022,
+"type": "lib",
+"id": "impact-light-soft",
+"gain": 0.5
+},
+{
+"t": 59.119,
+"type": "lib",
+"id": "bsb-cassette-rewind",
+"gain": 0.6,
+"dur": 3.1,
+"align": "start"
+},
+{
+"t": 59.119,
+"type": "lib",
+"id": "click-latch-firm",
+"gain": 0.5
+},
+{
+"t": 59.739,
+"type": "lib",
+"id": "click-latch-firm",
+"gain": 0.5
+},
+{
+"t": 60.359,
+"type": "lib",
+"id": "click-latch-firm",
+"gain": 0.5
+},
+{
+"t": 60.979,
+"type": "lib",
+"id": "click-latch-firm",
+"gain": 0.5
+},
+{
+"t": 61.599,
+"type": "lib",
+"id": "click-latch-firm",
+"gain": 0.5
+},
+{
+"t": 69.622,
+"type": "pop",
+"gain": 0.3
+},
+{
+"t": 70.422,
+"type": "pop",
+"gain": 0.3
+},
+{
+"t": 72.222,
+"type": "lib",
+"id": "oc-AMBForst_Night_LOOP_01",
+"gain": 0.3,
+"dur": 4.4,
+"align": "start"
+},
+{
+"t": 73.422,
+"type": "lib",
+"id": "transform-stretch",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 74.122,
+"type": "lib",
+"id": "reverse-whoosh-medium-strong",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 77.222,
+"type": "lib",
+"id": "click-clap-firm",
+"gain": 0.6
+},
+{
+"t": 77.322,
+"type": "lib",
+"id": "cinematic-slam-big",
+"gain": 0.8,
+"align": "start"
+}
+]

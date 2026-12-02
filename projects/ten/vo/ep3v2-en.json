@@ -1,0 +1,178 @@
+{
+ "roles": {
+  "shadow2_en": {
+   "instruct": "Playful, cheeky young male voice, early twenties, smooth and charismatic, mischievous grin in the voice, quick comedic timing, clear natural delivery, slightly higher pitch than average, like a cocky best friend.",
+   "ref": "Relax, man. I'm not gone gone. I'm just living a little. You should try it sometime, seriously."
+  },
+  "senya_en": {
+   "instruct": "Young man around 20, energetic and fast-talking, sarcastic Gen Z storyteller, casual American English, bright youthful timbre, expressive and a little dramatic, like a viral TikTok narrator.",
+   "ref": "Okay, so this is gonna sound insane, but my shadow literally walked out on me last night. Like, packed up and left."
+  },
+  "mia_en": {
+   "instruct": "Young woman in her early twenties, warm and witty, a little shy but playful, bright smile in the voice, quick natural delivery, clear casual American English.",
+   "ref": "Okay, I know this sounds weird, but I swear I'm usually way less awkward than this. Usually."
+  },
+  "ex_en": {
+   "instruct": "Big, cocky, deep male voice, gym bro, smug and slow, low pitch, macho swagger.",
+   "ref": "Yeah, that's right. I bench three hundred. What do you bench, little guy?"
+  },
+  "ann_en": {
+   "instruct": "Hyped arcade fighting-game announcer, deep booming adult male voice, huge energy, shouting, stretched dramatic vowels, gravelly, larger than life.",
+   "ref": "Get ready for the next battle! Round two... Fight!"
+  },
+  "dad_en": {
+   "instruct": "Huge, intimidating middle-aged father, very deep gravelly voice, slow and menacing but restrained, protective dad.",
+   "ref": "Young man. I've got two questions, and you'd better get both of them right."
+  },
+  "mshadow_en": {
+   "instruct": "Playful, sultry young female voice, early twenties, confident and teasing, smooth and warm, quick comedic timing, clear casual American English.",
+   "ref": "Oh, relax. I've been watching you two for an hour. It's adorable."
+  }
+ },
+ "lines": [
+  {
+   "id": "n3",
+   "role": "mia_en",
+   "text": "I’m solid. I’m… I’m SOLID!",
+   "say": "I'm solid. I'm... I'm SOLID!"
+  },
+  {
+   "id": "h1",
+   "role": "shadow2_en",
+   "text": "Nine? NINE comments?!",
+   "say": "Nine? NINE comments?!"
+  },
+  {
+   "id": "h2",
+   "role": "shadow2_en",
+   "text": "What, I had to swear MORE?! You little bitches!",
+   "say": "What, I had to swear MORE?! You little bitches!"
+  },
+  {
+   "id": "h3",
+   "role": "shadow2_en",
+   "text": "Fuck! Shit! What do I do now?! Fuuu—",
+   "say": "Fuck! Shit! What do I do now?! Fuuuuu!"
+  },
+  {
+   "id": "an4",
+   "role": "ann_en",
+   "text": "Brutal!",
+   "say": "Brutal!"
+  },
+  {
+   "id": "b1",
+   "role": "ex_en",
+   "text": "Stay down, shorty.",
+   "say": "Stay down, shorty."
+  },
+  {
+   "id": "l1",
+   "role": "senya_en",
+   "text": "Wait. He’s huge… ’cause he’s close to the light.",
+   "say": "Wait. He's huge... 'cause he's close to the light."
+  },
+  {
+   "id": "l2",
+   "role": "senya_en",
+   "text": "Mia! The headlights!",
+   "say": "Mia! The headlights!"
+  },
+  {
+   "id": "l3",
+   "role": "mia_en",
+   "text": "Lights off, Brad.",
+   "say": "Lights off, Brad."
+  },
+  {
+   "id": "l4",
+   "role": "senya_en",
+   "text": "And mine… ON.",
+   "say": "And mine... ON."
+  },
+  {
+   "id": "l5",
+   "role": "ex_en",
+   "text": "…Oh no.",
+   "say": "...Oh no."
+  },
+  {
+   "id": "l6",
+   "role": "shadow2_en",
+   "text": "Hi, little guy.",
+   "say": "Hi, little guy."
+  },
+  {
+   "id": "p1",
+   "role": "dad_en",
+   "text": "Bro! Give it back!",
+   "say": "Bro! Give it back!"
+  },
+  {
+   "id": "d1",
+   "role": "senya_en",
+   "text": "Day off. Stay home.",
+   "say": "Day off. Stay home."
+  },
+  {
+   "id": "d2",
+   "role": "shadow2_en",
+   "text": "No shadow, you fade at sunset, genius.",
+   "say": "No shadow, you fade at sunset, genius."
+  },
+  {
+   "id": "d3",
+   "role": "senya_en",
+   "text": "Then we’ve got till sunset.",
+   "say": "Then we've got till sunset."
+  },
+  {
+   "id": "s1",
+   "role": "senya_en",
+   "text": "Sunset. I should be fading by now…",
+   "say": "Sunset. I should be fading by now..."
+  },
+  {
+   "id": "s2",
+   "role": "mia_en",
+   "text": "Selfie!",
+   "say": "Selfie!"
+  },
+  {
+   "id": "s3",
+   "role": "shadow2_en",
+   "text": "…Surprise?",
+   "say": "...Surprise?"
+  },
+  {
+   "id": "s4",
+   "role": "senya_en",
+   "text": "All day?!",
+   "say": "All day?!"
+  },
+  {
+   "id": "s5",
+   "role": "mshadow_en",
+   "text": "Every. Single. Stop.",
+   "say": "Every. Single. Stop."
+  },
+  {
+   "id": "s6",
+   "role": "shadow2_en",
+   "text": "No shadow, you fade. So… you’re welcome.",
+   "say": "No shadow, you fade. So... you're welcome."
+  },
+  {
+   "id": "k1",
+   "role": "ex_en",
+   "text": "Miss me, shorty?",
+   "say": "Miss me, shorty?"
+  },
+  {
+   "id": "an5",
+   "role": "ann_en",
+   "text": "Round two!",
+   "say": "Round two!"
+  }
+ ]
+}
