@@ -118,3 +118,32 @@ export const Glitch: React.FC<{ t: number; at: number; dur?: number }> = ({ t, a
     </AbsoluteFill>
   );
 };
+
+// ── FLAWLESS VICTORY (отсылка к Mortal Kombat): градиент красный→жёлтый, чёрная обводка, белая кайма, серая тень ──
+export const Flawless: React.FC<{ t: number; at: number; dur: number; y?: number }> = ({ t, at, dur, y = 980 }) => {
+  const u = t - at; if (u < 0 || u > dur) return null;
+  const k = clamp(u / .16); const s = lerp(2.6, 1, eout(k)) * (1 + .03 * Math.sin(u * 9)); const o = clamp((dur - u) / .2);
+  const line = (txt: string, yy: number, g: string, fs: number) => (
+    <g>
+      {[5, 4, 3, 2, 1].map((d) => <text key={d} x={540 - d * 7} y={yy - d * 7} textAnchor="middle" fontFamily="Alfa" fontSize={fs} fill="#9b9b9b" stroke="#9b9b9b" strokeWidth={10} strokeLinejoin="round" opacity={.55} />)}
+      {[5, 4, 3, 2, 1].map((d) => <text key={'t' + d} x={540 - d * 7} y={yy - d * 7} textAnchor="middle" fontFamily="Alfa" fontSize={fs} fill="#a9a9a9" stroke="#8a8a8a" strokeWidth={10} strokeLinejoin="round" opacity={.55}>{txt}</text>)}
+      <text x={540} y={yy} textAnchor="middle" fontFamily="Alfa" fontSize={fs} fill="none" stroke="#fff" strokeWidth={30} strokeLinejoin="round">{txt}</text>
+      <text x={540} y={yy} textAnchor="middle" fontFamily="Alfa" fontSize={fs} fill={`url(#${g})`} stroke="#000" strokeWidth={12} strokeLinejoin="round" paintOrder="stroke fill">{txt}</text>
+    </g>
+  );
+  return (
+    <AbsoluteFill style={{ opacity: o, pointerEvents: 'none' }}>
+      {u < .12 && <AbsoluteFill style={{ background: '#fff', opacity: (1 - u / .12) * .7 }} />}
+      <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>
+        <defs>
+          <linearGradient id="fvA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff3a1e" /><stop offset=".6" stopColor="#e8301c" /><stop offset="1" stopColor="#ff8a1a" /></linearGradient>
+          <linearGradient id="fvB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff8a1a" /><stop offset=".55" stopColor="#ffb21e" /><stop offset="1" stopColor="#ffe03a" /></linearGradient>
+        </defs>
+        <g transform={`translate(540,${y}) scale(${s}) rotate(${-2 + Math.sin(u * 3) * .8}) translate(-540,${-y})`}>
+          {line('FLAWLESS', y - 20, 'fvA', 150)}
+          {line('VICTORY', y + 140, 'fvB', 150)}
+        </g>
+      </svg>
+    </AbsoluteFill>
+  );
+};

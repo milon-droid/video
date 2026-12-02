@@ -1,3 +1,4 @@
 - Музыка: «Funked Up» — opengameart.org/content/funked-up, CC0.
 - Голос: ElevenLabs v3, голос библиотеки «Obsidian — A Deep & Gritty Storyteller» (acrqYoDVmcpJemOxjC39), тариф Starter.
 - Звуки: sfx-kit, BigSoundBank (CC0); разбитое стекло — Oculus Audio Pack by Meta (CC BY 4.0) → в подписи к посту.
+- «Flawless victory» — звук прислал пользователь (отсылка к Mortal Kombat), тихо на фоне в 55.5 с. Шрифт надписи — Alfa Slab One (OFL).

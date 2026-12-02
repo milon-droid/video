@@ -8,7 +8,7 @@ import { Layer, Stage } from './Stage';
 import { Chair, Desk, Dust, OfficeBack, Rays, officeCam } from './Office';
 import { CouchBack, CouchBelly, CouchLegs, Phone, couchCam } from './Couch';
 import { Cat } from './Cat';
-import { BigNum, Dossier, Glitch, HpBar, Intro, Scoreboard, Tag, WorldPins } from './Fx';
+import { BigNum, Dossier, Flawless, Glitch, HpBar, Intro, Scoreboard, Tag, WorldPins } from './Fx';
 import { Ballot, Candidates, Cards, Certificate, Counter, DogShadow, Finger, Memorial, Moose, Snow, StoreBack, Tourists, TownSky, TownStreet, TownTrees, VetBack } from './Scenes';
 
 export const FULL_DUR = Math.round(TL.end * FPS);
@@ -145,7 +145,7 @@ export const Full: React.FC = () => {
   else if (t < K.get) { // новый кот
     const u = t - K.newcat; const c = officeCam(u);
     s = <OfficeSet t={t} cam={{ ...c, z: c.z + 120 }} spin={clamp((u - .05) / .6)} u={u + 1.2} cat={{ id: 'dn', coat: 'grey', kitten: .7, lid: .1, smirk: .4, suit: true }} />;
-  } else if (t < K.dont + .45) { const u = t - K.get; capY = 680; s = <CouchSet t={t} u={u + 8} shake={clamp(u / .3) * .9} phone={<Phone t={t} u={4} />} />; }
+  } else if (t < K.dont + .45) { const u = t - K.get; capY = 1560; s = <CouchSet t={t} u={u + 8} shake={clamp(u / .3) * .9} phone={<Phone t={t} u={4} />} />; }
   else { // финал: удар молотка + CTA
     const u = t - K.dont - .45; const c = officeCam(u); const g = K.dont + .55;
     s = <><OfficeSet t={t} cam={{ ...c, z: c.z + 300 - u * 60, y: c.y - 90 }} cat={{ id: 'fn', lid: .5, smirk: 1 }} slam={t > g ? t - g : 0} />
@@ -166,7 +166,7 @@ export const Full: React.FC = () => {
   const dogV = t < K.dog ? 1 : t < K.bad ? .55 : t < K.surv ? .08 : Math.min(1, .08 + (t - K.surv) * 1.2);
   const ov = <>
     <Intro t={t} at={.95} dur={1.05} name="STUBBS" lines={['MAYOR · TALKEETNA, ALASKA', 'NO TAIL. NO FUCKS GIVEN.']} />
-    <Scoreboard t={t} rows={rows} show={sbShow} final={t > K.get + .2 ? clamp((t - K.get - .2) / .4) : 0} />
+    <Scoreboard t={t} rows={rows} show={sbShow} />
     <BigNum t={t} at={W2('s1', 'less')} dur={1.5} from={0} to={900} pre="~" post="PEOPLE. THAT'S IT." y={560} />
     <Tag t={t} at={K.moose + .2} dur={1.2} title="WILDLIFE" text="Moose. Also not running." x={420} y={560} col="#7dffa5" side={1} rot={3} />
     <Tag t={t} at={L('s2') + .5} dur={2.8} title="FACT CHECK ⚠" text="Locals say the write-in vote never happened. Legend anyway." y={200} col="#ff6b6b" />
@@ -178,6 +178,7 @@ export const Full: React.FC = () => {
     <Tag t={t} at={W2('s5', 'talkeetna')} dur={2.4} title="FACT" text="Talkeetna is unincorporated. No city government. No mayor. Ever." y={170} col="#4fd9ff" />
     <Tag t={t} at={W2('s6', 'died') + .4} dur={3.1} title="1997 – 2017" text="20 years, 3 months. ≈96 in human years." y={240} col="#ffd23f" />
     <Intro t={t} at={K.newcat + .7} dur={K.get - K.newcat - .75} name="DENALI" lines={['NEW MAYOR. ALSO A CAT.', 'SALARY: STILL $0']} col="#9fd6ff" side={-1} />
+    <Flawless t={t} at={K.get + .2} dur={K.dont + .45 - K.get - .2} />
     <Glitch t={t} at={L('s5') - .05} /><Glitch t={t} at={K.exist} dur={.25} />
   </>;
   // удар-наезд на ключевых словах
