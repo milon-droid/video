@@ -232,7 +232,7 @@ const ElfSide: React.FC<{ t: number }> = ({ t }) => (<g>{/* v2: волшебны
   <rect y={1300} width={540} height={620} fill="url(#elfFog)" />
   <Motes n={34} t={t} c="#d8ffe8" seed={61} area={[0, 200, 540, 1500]} vy={-26} size={8} /></g>);
 export const FIRE_AT = 3.1; /* v15: финальный выстрел огнём (с от начала плана split) */
-const DragonSide: React.FC<{ t: number; k?: number }> = ({ t, k = 0 }) => { const ch = clamp((k - FIRE_AT + .8) / .8), r = Math.max(Math.max(0, Math.sin(t * 2.2)) * (1 - ch), ch), f = Math.max(0, r - .45) / .55 * (1 - ch);
+export const DragonSide: React.FC<{ t: number; k?: number }> = ({ t, k = 0 }) => { const ch = clamp((k - FIRE_AT + .8) / .8), r = Math.max(Math.max(0, Math.sin(t * 2.2)) * (1 - ch), ch), f = Math.max(0, r - .45) / .55 * (1 - ch);
   return (<g>{/* v2: логово в вулкане — скалы с подсветкой лавы, гора золота, лава, дым; дракон DragonLord */}
   <defs><linearGradient id="drBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0c0406" /><stop offset=".6" stopColor="#3a0c0c" /><stop offset="1" stopColor="#8a2a10" /></linearGradient></defs>
   <rect width={540} height={1920} fill="url(#drBg)" />

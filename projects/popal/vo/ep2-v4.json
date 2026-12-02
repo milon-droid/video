@@ -1,0 +1,737 @@
+{
+ "roles": {
+  "nar4": {
+   "voice": "Deep low bass-baritone Russian male narrator, about 35, cocky sarcastic stand-up comedian roasting the hero, very expressive and dynamic, lively fast pace, strong emphasis on key words.",
+   "ref": "narF"
+  },
+  "bobik": {
+   "voice": "Young Russian man, 27, goofy loser with a high-pitched slightly nasal voice, a bit dumb and whiny, very expressive and emotional, cartoonish.",
+   "ref": "bobik"
+  },
+  "slime": {
+   "voice": "Cute high-pitched childlike voice, cheerful cartoon mascot, bouncy and expressive.",
+   "ref": "slime"
+  },
+  "king": {
+   "voice": "Very deep, menacing, gravelly male voice of a demon king, powerful and terrifying.",
+   "ref": "king",
+   "pitch": 0.85
+  },
+  "succ": {
+   "voice": "Seductive sultry female voice, demon succubus, slow purring, mesmerizing and breathy.",
+   "ref": "succ"
+  },
+  "lira": {
+   "voice": "Young woman, arrogant elf archer, cold, sharp and sarcastic, clear confident haughty voice, expressive.",
+   "ref": "lira"
+  },
+  "boss": {
+   "voice": "Huge fat demon chieftain, raspy gravelly loud bellowing voice, greedy and aggressive cartoon villain.",
+   "ref": "imp",
+   "pitch": 0.9
+  },
+  "imp": {
+   "voice": "Small nasty raspy high-pitched goblin-like imp, cackling, cartoon villain, fast.",
+   "ref": "imp",
+   "pitch": 1.12
+  },
+  "sis1": {
+   "voice": "Young elf girl, sweet but skeptical, slightly squeamish, high voice.",
+   "ref": "elves"
+  },
+  "sis2": {
+   "voice": "Young elf girl, disgusted and snobbish, high voice.",
+   "ref": "elves",
+   "pitch": 1.06
+  }
+ },
+ "lines": [
+  {
+   "id": "a1",
+   "role": "nar4",
+   "text": "Это Бобик. Через минуту он спасёт трёх эльфиек. Случайно.",
+   "parts": [
+    {
+     "t": "Это Б+обик.",
+     "emo": "punchy mocking introduction",
+     "acc": [
+      "Бобик"
+     ],
+     "pause": 0.25
+    },
+    {
+     "t": "Через минуту он спасёт трёх эльфиек.",
+     "emo": "confident storyteller, building up",
+     "pause": 0.3
+    },
+    {
+     "t": "Случ+айно.",
+     "emo": "dry deadpan punchline",
+     "acc": [
+      "случайно"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a2",
+   "role": "nar4",
+   "text": "Вы выбрали эльфиек. Дракон обиделся.",
+   "parts": [
+    {
+     "t": "Вы выбрали эльф+иек.",
+     "emo": "plain confident",
+     "pause": 0.25
+    },
+    {
+     "t": "Дракон обиделся.",
+     "emo": "dry deadpan, mock sympathy",
+     "acc": [
+      "обиделся"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b1",
+   "role": "bobik",
+   "text": "Эльфийки! Наконец-то нормальный исекай!",
+   "parts": [
+    {
+     "t": "Эльф+ийки!",
+     "emo": "ecstatic happy shout",
+     "pause": 0.15
+    },
+    {
+     "t": "Наконец-то нормальный исек+ай!",
+     "emo": "dreamy overjoyed",
+     "acc": [
+      "нормальный"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c1",
+   "role": "lira",
+   "text": "Чего уставился?! Снимай меня, бл*ть!",
+   "parts": [
+    {
+     "t": "Чего уст+авился?!",
+     "emo": "angry, hanging upside down, irritated shout",
+     "pause": 0.1
+    },
+    {
+     "t": "Снимай меня, бл+ять!",
+     "emo": "furious yelling",
+     "acc": [
+      "снимай"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "role": "nar4",
+   "text": "Это Лира. Лучшая лучница леса. Висит.",
+   "parts": [
+    {
+     "t": "Это Л+ира. Лучшая л+учница л+еса.",
+     "emo": "grand introduction, mock pompous",
+     "pause": 0.3
+    },
+    {
+     "t": "Вис+ит.",
+     "emo": "dry deadpan"
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "role": "bobik",
+   "text": "Ты как туда попала?",
+   "parts": [
+    {
+     "t": "Ты как туд+а поп+ала?",
+     "emo": "confused curious question, rising intonation"
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "role": "lira",
+   "text": "Я не попалась. Я в засаде.",
+   "parts": [
+    {
+     "t": "Я не поп+алась. Я в зас+аде.",
+     "emo": "proud, defensive, haughty",
+     "acc": [
+      "засаде"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "role": "bobik",
+   "text": "Вниз головой?",
+   "parts": [
+    {
+     "t": "Вниз голов+ой?",
+     "emo": "doubtful question, rising intonation"
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "role": "lira",
+   "text": "Это эльфийская засада!",
+   "parts": [
+    {
+     "t": "Это эльф+ийская зас+ада!",
+     "emo": "offended, snapping, loud",
+     "acc": [
+      "эльфийская"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d5",
+   "role": "slime",
+   "text": "Попалась.",
+   "parts": [
+    {
+     "t": "Поп+алась.",
+     "emo": "cheeky whisper, giggling"
+    }
+   ]
+  },
+  {
+   "id": "e1",
+   "role": "bobik",
+   "text": "Мягкая посадка…",
+   "parts": [
+    {
+     "t": "М+ягкая пос+адка...",
+     "emo": "dazed, dreamy, pleased"
+    }
+   ]
+  },
+  {
+   "id": "e2",
+   "role": "nar4",
+   "text": "Так Бобику впервые дала девушка. По морде. Минус десять ауры.",
+   "parts": [
+    {
+     "t": "Так Б+обику впервые дал+а девушка.",
+     "emo": "sly storyteller, setting up a joke",
+     "pause": 0.3
+    },
+    {
+     "t": "По м+орде.",
+     "emo": "dry deadpan punchline",
+     "acc": [
+      "морде"
+     ],
+     "pause": 0.25
+    },
+    {
+     "t": "Минус д+есять +ауры.",
+     "emo": "plain announcement"
+    }
+   ]
+  },
+  {
+   "id": "e3",
+   "role": "lira",
+   "text": "Человек. Со сковородкой. Лучше бы с мечом.",
+   "parts": [
+    {
+     "t": "Человек. Со сковор+одкой.",
+     "emo": "disdainful, looking down",
+     "pause": 0.2
+    },
+    {
+     "t": "Лучше бы с меч+ом.",
+     "emo": "scornful sigh"
+    }
+   ]
+  },
+  {
+   "id": "f1",
+   "role": "bobik",
+   "text": "А уши настоящие?",
+   "parts": [
+    {
+     "t": "А +уши насто+ящие?",
+     "emo": "naive curious question, rising intonation"
+    }
+   ]
+  },
+  {
+   "id": "f2",
+   "role": "lira",
+   "text": "Не трогай уши!",
+   "parts": [
+    {
+     "t": "Не тр+огай +уши!",
+     "emo": "sharp startled shout",
+     "acc": [
+      "трогай"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f3",
+   "role": "lira",
+   "text": "…Ладно. Ещё раз тронь.",
+   "parts": [
+    {
+     "t": "Л+адно.",
+     "emo": "embarrassed, quiet, blushing",
+     "pause": 0.3
+    },
+    {
+     "t": "Ещё раз тронь.",
+     "emo": "shy, soft, whisper"
+    }
+   ]
+  },
+  {
+   "id": "g1",
+   "role": "nar4",
+   "text": "Закон мира номер четыре: уши эльфиек чувствительнее в сто раз. Для Бобика это рекорд. Дальше уха он ещё не заходил.",
+   "parts": [
+    {
+     "t": "Закон м+ира н+омер чет+ыре: +уши эльф+иек чувствительнее в сто раз.",
+     "emo": "plain informative announcer",
+     "pause": 0.25
+    },
+    {
+     "t": "Для Б+обика это рек+орд.",
+     "emo": "mocking",
+     "pause": 0.2
+    },
+    {
+     "t": "Дальше +уха он ещё не заход+ил.",
+     "emo": "dry deadpan roast"
+    }
+   ]
+  },
+  {
+   "id": "h1",
+   "role": "lira",
+   "text": "Бесы утащили моих сестёр. Пойдёшь со мной.",
+   "parts": [
+    {
+     "t": "Б+есы утащили моих сестёр.",
+     "emo": "grim, serious",
+     "pause": 0.25
+    },
+    {
+     "t": "Пойдёшь со мной.",
+     "emo": "commanding, not a question"
+    }
+   ]
+  },
+  {
+   "id": "h2",
+   "role": "bobik",
+   "text": "А может… утром?",
+   "parts": [
+    {
+     "t": "А м+ожет... +утром?",
+     "emo": "scared, timid, whiny question"
+    }
+   ]
+  },
+  {
+   "id": "h3",
+   "role": "lira",
+   "text": "Сейчас.",
+   "parts": [
+    {
+     "t": "Сейч+ас.",
+     "emo": "cold firm command"
+    }
+   ]
+  },
+  {
+   "id": "h4",
+   "role": "slime",
+   "text": "Герой поневоле.",
+   "parts": [
+    {
+     "t": "Гер+ой понев+оле.",
+     "emo": "cheerful teasing"
+    }
+   ]
+  },
+  {
+   "id": "i1",
+   "role": "nar4",
+   "text": "Лагерь бесов. Сорок бесов, три клетки и барабанщик без слуха.",
+   "parts": [
+    {
+     "t": "Лагерь б+есов.",
+     "emo": "ominous",
+     "pause": 0.25
+    },
+    {
+     "t": "Сорок б+есов, три кл+етки",
+     "emo": "plain listing",
+     "pause": 0.1
+    },
+    {
+     "t": "и барабанщик без сл+уха.",
+     "emo": "dry deadpan punchline"
+    }
+   ]
+  },
+  {
+   "id": "j1",
+   "role": "lira",
+   "text": "План: я стреляю, ты отвлекаешь.",
+   "parts": [
+    {
+     "t": "План: я стрел+яю, ты отвлек+аешь.",
+     "emo": "whispering, focused, commanding"
+    }
+   ]
+  },
+  {
+   "id": "j2",
+   "role": "bobik",
+   "text": "Я лучше тут постою.",
+   "parts": [
+    {
+     "t": "Я л+учше тут посто+ю.",
+     "emo": "scared whisper, cowardly"
+    }
+   ]
+  },
+  {
+   "id": "j3",
+   "role": "lira",
+   "text": "Просто будь собой.",
+   "parts": [
+    {
+     "t": "Просто будь соб+ой.",
+     "emo": "annoyed whisper"
+    }
+   ]
+  },
+  {
+   "id": "k1",
+   "role": "nar4",
+   "text": "Бобик был собой. Громко.",
+   "parts": [
+    {
+     "t": "Б+обик был соб+ой.",
+     "emo": "dry storyteller",
+     "pause": 0.25
+    },
+    {
+     "t": "Гр+омко.",
+     "emo": "deadpan punchline"
+    }
+   ]
+  },
+  {
+   "id": "k2",
+   "role": "imp",
+   "text": "О! Ужин сам пришёл!",
+   "parts": [
+    {
+     "t": "О! +Ужин сам пришёл!",
+     "emo": "gleeful cackling",
+     "acc": [
+      "ужин"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "l1",
+   "role": "bobik",
+   "text": "Мама…",
+   "parts": [
+    {
+     "t": "М+ама...",
+     "emo": "terrified whimper"
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "role": "lira",
+   "text": "Не ной. Бей.",
+   "parts": [
+    {
+     "t": "Не ной. Бей.",
+     "emo": "sharp battle command"
+    }
+   ]
+  },
+  {
+   "id": "m1",
+   "role": "lira",
+   "text": "Слева!",
+   "parts": [
+    {
+     "t": "Сл+ева!",
+     "emo": "battle shout"
+    }
+   ]
+  },
+  {
+   "id": "m2",
+   "role": "bobik",
+   "text": "Где лево?!",
+   "parts": [
+    {
+     "t": "Где л+ево?!",
+     "emo": "panicked scream"
+    }
+   ]
+  },
+  {
+   "id": "m3",
+   "role": "lira",
+   "text": "Должен будешь.",
+   "parts": [
+    {
+     "t": "Д+олжен б+удешь.",
+     "emo": "smug, cool"
+    }
+   ]
+  },
+  {
+   "id": "n1",
+   "role": "boss",
+   "text": "Человечишка! Я сожру твою сковородку!",
+   "parts": [
+    {
+     "t": "Челов+ечишка!",
+     "emo": "roaring",
+     "pause": 0.15
+    },
+    {
+     "t": "Я сожр+у твою сковор+одку!",
+     "emo": "menacing bellow",
+     "acc": [
+      "сожру"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "n2",
+   "role": "bobik",
+   "text": "Подавись!",
+   "parts": [
+    {
+     "t": "Подав+ись!",
+     "emo": "squeaky scared shout"
+    }
+   ]
+  },
+  {
+   "id": "o1",
+   "role": "nar4",
+   "text": "Сковорода Судьбы не промахивается. Даже изнутри.",
+   "parts": [
+    {
+     "t": "Сковорода Судьбы не промах+ивается.",
+     "emo": "epic",
+     "pause": 0.25
+    },
+    {
+     "t": "Даже изн+утри.",
+     "emo": "deadpan"
+    }
+   ]
+  },
+  {
+   "id": "o2",
+   "role": "nar4",
+   "text": "Научился.",
+   "parts": [
+    {
+     "t": "Науч+ился.",
+     "emo": "dry, approving deadpan"
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "role": "nar4",
+   "text": "Аура — двести пятьдесят. Для Бобика — почти слава.",
+   "parts": [
+    {
+     "t": "+Аура — двести пятьдес+ят.",
+     "emo": "triumphant announcement",
+     "pause": 0.25
+    },
+    {
+     "t": "Для Б+обика — почти сл+ава.",
+     "emo": "mocking"
+    }
+   ]
+  },
+  {
+   "id": "q1",
+   "role": "sis1",
+   "text": "Это нас спас… он?",
+   "parts": [
+    {
+     "t": "Это нас спас... он?",
+     "emo": "doubtful, disappointed question"
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "role": "sis2",
+   "text": "Он пахнет супом.",
+   "parts": [
+    {
+     "t": "Он п+ахнет с+упом.",
+     "emo": "disgusted"
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "role": "lira",
+   "text": "Он со мной. Временно.",
+   "parts": [
+    {
+     "t": "Он со мн+ой.",
+     "emo": "firm",
+     "pause": 0.25
+    },
+    {
+     "t": "Вр+еменно.",
+     "emo": "cold quick correction"
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "role": "slime",
+   "text": "Ну хоть не по морде.",
+   "parts": [
+    {
+     "t": "Ну хоть не по м+орде.",
+     "emo": "cheerful consoling"
+    }
+   ]
+  },
+  {
+   "id": "r1",
+   "role": "nar4",
+   "text": "А тем временем в землях демонов…",
+   "parts": [
+    {
+     "t": "А тем временем в з+емлях д+емонов...",
+     "emo": "ominous, dark"
+    }
+   ]
+  },
+  {
+   "id": "r2",
+   "role": "king",
+   "text": "Гусь. Теперь бесы. Сковородкой. Лилиана — приведи его. Тихо.",
+   "parts": [
+    {
+     "t": "Гусь. Теп+ерь б+есы. Сковор+одкой.",
+     "emo": "cold rage, slow menacing",
+     "pause": 0.3
+    },
+    {
+     "t": "Лили+ана — привед+и его. Т+ихо.",
+     "emo": "menacing command"
+    }
+   ]
+  },
+  {
+   "id": "s1",
+   "role": "succ",
+   "text": "Привет, сладкий. Скучаешь? Пойдём со мной… Одна ночь — только ты и я.",
+   "parts": [
+    {
+     "t": "Прив+ет, сл+адкий. Скуч+аешь?",
+     "emo": "seductive purring",
+     "pause": 0.25
+    },
+    {
+     "t": "Пойдём со мн+ой... Одн+а ночь — т+олько ты и я.",
+     "emo": "breathy tempting whisper"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "role": "bobik",
+   "text": "Со мной?! Ночь?!",
+   "parts": [
+    {
+     "t": "Со мн+ой?! Ночь?!",
+     "emo": "shocked excited squeak"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "role": "slime",
+   "text": "Это ловушка.",
+   "parts": [
+    {
+     "t": "Это лов+ушка.",
+     "emo": "serious warning"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "role": "bobik",
+   "text": "…Но какая.",
+   "parts": [
+    {
+     "t": "Но как+ая.",
+     "emo": "dreamy, hypnotized"
+    }
+   ]
+  },
+  {
+   "id": "t1",
+   "role": "slime",
+   "text": "Согласиться или отказать? Пишите в комментах!",
+   "parts": [
+    {
+     "t": "Соглас+иться или отказ+ать?",
+     "emo": "excited question to viewers, rising",
+     "pause": 0.2
+    },
+    {
+     "t": "Пиш+ите в коммент+ах!",
+     "emo": "cheerful"
+    }
+   ]
+  },
+  {
+   "id": "t2",
+   "role": "slime",
+   "text": "И подпишитесь, а то Лира пристрелит.",
+   "parts": [
+    {
+     "t": "И подпиш+итесь, а то Л+ира пристр+елит.",
+     "emo": "cheeky warning"
+    }
+   ]
+  }
+ ]
+}

@@ -3,11 +3,13 @@ import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import MOUTH from '../data/ep2/mouth.json';
 import MOUTH1 from '../data/mouth.json';
-import { VO, SHOT, WORD_AT, VO_AT, CARD } from './timeline.mjs';
+import { VO, SHOT, WORD_AT, VO_AT } from './timeline.mjs';
 import { clamp, lerp, out, io, spr, win, shake, noise } from '../anim';
 import { C, FONT } from '../theme';
 import { Person, POSES, blendPose, Face, Pan } from '../chars/Person';
 import { Imp, NetTrap, Cage, Pic } from '../chars/Cast2';
+import { Slime } from '../chars/Cast';
+import { SLIME_K } from '../ep1/timeline.mjs';
 import { ElfForest, ImpCamp, Cauldron } from '../bg/Bg2';
 import { Glow, Motes } from '../bg/Bg';
 import { Frame, Cam, InfoStand, Tag, Onomato } from '../ui/Ui';
@@ -18,7 +20,7 @@ export type P = { t: number; T: number };
 const MM = { ...(MOUTH1 as Record<string, number[]>), ...(MOUTH as Record<string, number[]>) };
 // рот говорящего по голосу (огибающая tools/mouth.py); p1 — реплика из серии 1
 export const mouth = (who: string, T: number) => { const v = (VO as any[]).find(q => q.who === who && T >= q.t && T < q.t + q.d); if (!v) return 0;
-  const arr = v.id === 'p1' ? (MOUTH1 as any).m1 : MM[v.id]; const i = Math.floor((T - v.t) * 30); return arr ? clamp((arr[i] ?? 0) * 1.1) : Math.abs(Math.sin((T - v.t) * 13)) * .6; };
+  const arr = (MOUTH as Record<string, number[]>)[v.id]; const i = Math.floor((T - v.t) * 30); return arr ? clamp((arr[i] ?? 0) * 1.1) : Math.abs(Math.sin((T - v.t) * 13)) * .6; };
 export const dur = (id: string) => SHOT[id].b - SHOT[id].a;
 export const at = (id: string, T: number) => T - SHOT[id].a;
 export const html = (s: React.CSSProperties): React.CSSProperties => ({ position: 'absolute', fontFamily: FONT, whiteSpace: 'nowrap', ...s });
@@ -42,48 +44,21 @@ export const Hook: React.FC<P> = ({ t, T }) => { const walk = clamp(t / 2.2), x 
   const step = { ...w0, legL: [w0.legL[0] * .62, w0.legL[1] * .8] as [number, number], legR: [w0.legR[0] * .62, w0.legR[1] * .8] as [number, number] }; /* шаг 190 px = ход опорной ноги */
   const dk = spr(t, 1.3, { damping: 11 });
   return (<Frame bg="#7a5ad0"><Cam z={lerp(1.0, 1.08, io(win(t, 0, dur('hook'))))} fy={1100}><ElfForest t={T} />
-    <Person x={x} y={1620 - (moving ? Math.abs(Math.cos(ph)) * 9 : 0)} s={1.05} t={T} pose={moving ? step : blendPose(POSES.stand, POSES.armsUp, spr(t, 2.6, { damping: 9 }))} hold="pan" expr={t > 1.2 ? 'happy' : 'neutral'} mouth={mouth('max', T)} blush={t > 1.2 ? .8 : 0} eye={[.3, -.4]} />
+    <Person x={x} y={1620 - (moving ? Math.abs(Math.cos(ph)) * 9 : 0)} s={1.05} t={T} pose={moving ? step : blendPose(POSES.stand, POSES.armsUp, spr(t, 2.6, { damping: 9 }))} hold="pan" expr={t > 1.2 ? 'happy' : 'neutral'} mouth={mouth('max', T)} blush={t > 1.2 ? .8 : 0} eye={[.3, -.4]} hat={<Slime x={0} y={0} s={SLIME_K} t={T} look={[.4, -.6]} />} />
     <Hearts t={T} x={x} y={820} k={clamp((t - 1.2) * 2)} />
     <Dream x={720} y={560} k={dk} t={T}>{[['elf2', -170], ['lira', 0], ['elf3', 170]].map(([lk, dx], i) => <Person key={i} x={dx as number} y={330} s={.42} t={T + i} look={lk as any} expr="happy" pose={{ armL: [-.2, .2], armR: [2.6 + Math.sin(T * 6 + i) * .3, -.3] }} blush={.6} />)}</Dream>
   </Cam></Frame>); };
 
-// ───────────── 2. Карточка героя ─────────────
-const Bar: React.FC<{ t: number; t0: number; label: string; icon: string; val: number; max: number; col: string }> = ({ t, t0, label, icon, val, max, col }) => { const k = out(win(t, t0, t0 + .5));
-  return (<div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 18, opacity: clamp((t - t0 + .3) * 3) }}>
-    <div style={{ width: 230, fontSize: 36, fontWeight: 900, color: col }}>{icon} {label}</div>
-    <div style={{ flex: 1, height: 34, borderRadius: 17, background: 'rgba(255,255,255,.12)', overflow: 'hidden', position: 'relative' }}>
-      <div style={{ width: `${Math.max(4, val / max * 100) * k}%`, height: '100%', background: col, borderRadius: 17 }} />
-      <div style={{ position: 'absolute', top: 0, left: `${((t * .7) % 1.4 - .2) * 100}%`, width: 60, height: '100%', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent)' }} /></div>
-    <div style={{ width: 110, textAlign: 'right', fontSize: 50, fontWeight: 900 }}>{Math.round(val * k)}</div></div>); };
-export const Card: React.FC<P> = ({ t, T }) => { const k = spr(t, 0, { damping: 13 }), id = 'b1', st = W(id, 6, 'card');
-  return (<><Frame bg="#2a1f4a"><Cam z={1.15} fy={1000}><ElfForest t={T} dim={.55} /></Cam></Frame>
-    <AbsoluteFill><div style={{ position: 'absolute', left: 80, width: 920, top: 330, transform: `translateY(${(1 - k) * 200}px) rotate(${(1 - k) * -6}deg)`, opacity: clamp(k * 1.5), borderRadius: 36, background: 'linear-gradient(160deg, #2c2a5a, #16142e)', border: `5px solid ${C.gold}`, boxShadow: `0 0 70px ${C.gold}66`, padding: '34px 44px 40px', fontFamily: FONT, color: C.text, boxSizing: 'border-box' }}>
-      <div style={{ display: 'flex', gap: 30, alignItems: 'center' }}>
-        <div style={{ width: 230, height: 230, borderRadius: 24, background: 'radial-gradient(circle at 50% 40%, #6a5ad0, #2a2050)', border: `4px solid ${C.gold}`, overflow: 'hidden', flexShrink: 0 }}>
-          <svg viewBox="-150 -170 300 300" width="230" height="230"><path d="M-100,-20 C-104,-100 -50,-128 0,-128 C50,-128 104,-100 100,-20 C98,40 70,84 24,98 Q0,104 -24,98 C-70,84 -98,40 -100,-20 Z" fill="#f6cfae" />
-            <Face t={T} expr="smug" L={{ skin: '#f6cfae', skinSh: '#e3a989', hair: '#2f231f', iris: '#7a4a28' } as any} seed={7} />
-            <path d="M-104,10 C-118,-70 -80,-128 -20,-132 C40,-138 104,-108 108,-30 L112,8 C96,-30 86,-44 70,-52 L76,-18 C58,-44 40,-58 18,-62 L22,-30 C4,-52 -16,-58 -34,-56 L-30,-26 C-48,-46 -62,-50 -76,-44 L-80,-6 C-90,-20 -96,-10 -104,10 Z" fill="#2f231f" /></svg></div>
-        <div><div style={{ fontSize: 30, fontWeight: 800, letterSpacing: 4, color: C.gold }}>КАРТОЧКА ГЕРОЯ</div>
-          <div style={{ fontSize: 96, fontWeight: 900, lineHeight: 1 }}>МАКС</div>
-          <div style={{ fontSize: 38, fontWeight: 800, color: C.teal, marginTop: 6 }}>{CARD.cls} · ур. {CARD.lvl}</div></div></div>
-      <div style={{ marginTop: 24 }}>
-        <Bar t={t} t0={.1} label="СИЛА" icon="⚔" val={CARD.str} max={10} col="#ff8a5a" />
-        <Bar t={t} t0={.2} label="ЗДОРОВЬЕ" icon="❤" val={CARD.hp} max={10} col="#ff4a6a" />
-        <Bar t={t} t0={.3} label="АУРА" icon="✦" val={CARD.aura} max={1000} col={C.gold} /></div>
-      <div style={{ marginTop: 26, fontSize: 38, fontWeight: 800 }}>Предмет: <span style={{ color: C.yellow }}>{CARD.item}</span></div>
-      <div style={{ marginTop: 16, fontSize: 38, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 18 }}><span>Статус:</span>
-        {t > st - .05 && <span style={{ display: 'inline-block', background: C.red, color: '#fff', padding: '6px 22px', borderRadius: 10, fontWeight: 900, fontSize: 44, transformOrigin: '0 50%', transform: `rotate(-4deg) scale(${lerp(1.8, 1, out(win(t, st - .05, st + .15)))})` }}>{CARD.status.toUpperCase()}</span>}</div>
-    </div></AbsoluteFill></>); };
-
 // ───────────── 3. Эльфийка в сети вниз головой ─────────────
 const HANG = { armL: [-.7, .4] as [number, number], armR: [.6, -.5] as [number, number], legL: [-.12, .5] as [number, number], legR: [.14, -.3] as [number, number] };
-export const Net: React.FC<P> = ({ t, T }) => { const z = lerp(1.0, 1.1, io(win(t, 0, dur('net')))), up = io(win(t, .2, 1.6)), sw = Math.sin(T * 1.6) * 3;
+export const Net: React.FC<P> = ({ t, T }) => { const z = lerp(1.0, 1.1, io(win(t, 0, dur('net')))), up = io(win(t, .2, 1.6)), sw = Math.sin(T * 1.6) * 3, jump = Math.sin(clamp(t / .35) * Math.PI), duck = out(win(t, .3, .6)) * (1 - out(win(t, 1.6, 2.0)));
   return (<Frame bg="#7a5ad0"><Cam z={z} fy={lerp(1300, 900, up)} dy={lerp(-80, 140, up)}><ElfForest t={T} />
     <rect x={380} y={330} width={700} height={40} rx={20} fill="#5a3a2e" />
     <NetTrap x={720} y={360} t={T} w={190} h={560} />
-    <g transform={`rotate(${sw} 720 360)`}><Person x={720} y={380} s={.78} t={T} look="lira" rot={180} hang pose={HANG} expr={mouth('lira', T) > 0 || t > VO_AT('d2') - SHOT.net.a ? 'determined' : 'deadpan'} mouth={mouth('lira', T)} bowBack /></g>
+    <g transform={`rotate(${sw} 720 360)`}><Person x={720} y={380} s={.78} t={T} look="lira" rot={180} hang pose={HANG} expr={mouth('lira', T) > 0 ? 'determined' : 'deadpan'} mouth={mouth('lira', T)} bowBack /></g>
     <NetTrap x={720} y={360} t={T} w={190} h={560} front />
-    <Person x={300} y={1640} s={.92} t={T} pose={POSES.stand} hold="pan" expr={t > 1 ? 'shock' : 'neutral'} eye={[.7, -.9]} headTilt={-6} />
+    <Person x={300 - duck * 60} y={1640 - jump * 90} s={.92} t={T} pose={blendPose(POSES.stand, { ...POSES.cover, armL: [-.4, -2.6], armR: [.4, 2.6] } as any, duck)} hold="pan" expr="scared" sweat={1} mouth={jump * .8} eye={[.7, -.9]} headTilt={-6} hat={<Slime x={0} y={-jump * 60} s={SLIME_K} t={T} look={[.6, -.7]} squish={jump * .4} />} />
+    <Onomato t={t} t0={0} x={300} y={1000} text="ИИИ!" col="#fff" size={90} rot={-8} dur={.5} />
   </Cam></Frame>); };
 
 // ───────────── 4. Крупно Лира + ярлык ─────────────
@@ -111,7 +86,7 @@ export const Throw: React.FC<P> = ({ t, T }) => { const rel = 1.0, hit = 1.45, s
     {!pic && <g transform={`translate(0,${drop}) rotate(${cut ? Math.sin((t - hit) * 20) * 5 : 0} 720 380)`}>
       <Person x={720} y={380} s={.78} t={T} look="lira" rot={180} hang pose={HANG} expr={cut ? 'shock' : 'deadpan'} mouth={cut ? .6 : 0} bowBack />
       <NetTrap x={720} y={360} t={T} w={190} h={560} front /></g>}
-    {!pic && <Person x={MX} y={1640} s={.92} t={T} pose={pose} hold={t < rel ? 'pan' : null} expr={cut ? 'shock' : 'determined'} mouth={cut ? .5 : mouth('max', T)} eye={[.7, -.8]} />}
+    {!pic && <Person x={MX} y={1640} s={.92} t={T} pose={pose} hold={t < rel ? 'pan' : null} expr={cut ? 'shock' : 'pain'} mouth={cut ? .5 : .3} eye={[.7, -.8]} hat={<Slime x={0} y={0} s={SLIME_K} t={T} look={[.6, -.7]} />} />}
     {pic && <Pic id="r01" x={720} y={470 + sink} s={.89} ax={840} ay={31} sx={pop} sy={pop} />}
     {pic && [0, 1, 2].map(i => <path key={i} d={`M${520 + i * 70},${640 - ((t * 500 + i * 90) % 260)} l0,-90`} stroke="#fff" strokeWidth={7} strokeLinecap="round" opacity={.45} />)}
     {t >= rel && t < hit && <FlyPan x={px} y={py} r={t * 1400} s={.6} />}
@@ -151,7 +126,7 @@ export const Stand: React.FC<P> = ({ t, T }) => (<Frame bg="#7a5ad0"><Cam z={ler
 </Cam></Frame>);
 
 // ───────────── 9. «А уши настоящие?» — «Не трогай уши!» ─────────────
-export const Ears: React.FC<P> = ({ t, T }) => { const g2 = W('g2', 0, 'ears'), put = io(win(t, .05, .5)), reach = out(win(t, .6, 1.25)), flinch = out(win(t, g2 - .2, g2)), back = out(win(t, g2 - .05, g2 + .3)), sx = shake(t, g2, 6, .3), down = Math.sin(put * Math.PI), touch = reach > .9 && back < .2;
+export const Ears: React.FC<P> = ({ t, T }) => { const g2 = W('f2', 0, 'ears'), put = io(win(t, .05, .5)), reach = out(win(t, .6, 1.25)), flinch = out(win(t, g2 - .2, g2)), back = out(win(t, g2 - .05, g2 + .3)), sx = shake(t, g2, 6, .3), down = Math.sin(put * Math.PI), touch = reach > .9 && back < .2;
   /* Макс кладёт сковороду, пальцы видны у кончика уха (рука рисуется поверх Лиры), после «Не трогай» убирает руку */
   return (<Frame bg="#7a5ad0"><Cam z={lerp(1.1, 1.18, t / dur('ears'))} fy={900} dy={-60 + sx[1]} dx={sx[0]}><ElfForest t={T} />
     <Person x={760 + flinch * 40} y={1640} s={1.08} t={T} look="lira" bowBack pose={{ ...POSES.stand, lean: -flinch * .14, armL: [-.12 + flinch * .8, .15 + flinch * 1.6] }} expr={flinch > .5 ? 'determined' : 'deadpan'} mouth={mouth('lira', T)} blush={Math.max(flinch, touch ? .6 : 0)} flip eye={[-.8, 0]} />
@@ -167,20 +142,7 @@ export const EarsYes: React.FC<P> = ({ t, T }) => { const sh = out(win(t, .3, 1.
     <Person x={720} y={1640} s={1.08} t={T} look="lira" bowBack expr={t < .9 ? 'deadpan' : 'smug'} mouth={mouth('lira', T)} blush={sh} eye={[lerp(-.8, .7, sh), lerp(0, .5, sh)]} headTilt={lerp(0, -10, sh)} flip />
     <Hearts t={T} x={600} y={760} n={5} k={clamp((t - 1.1) * 2)} />
   </Cam></Frame>
-    {/* закон мира №4 — короткой плашкой поверх реакции, без отдельного стенда */}
-    {t > 1.9 && <div style={html({ left: 60, top: 370, width: 960, boxSizing: 'border-box', transform: `scale(${lerp(.7, 1, rk)})`, opacity: clamp(rk * 2), background: 'rgba(20,18,28,.92)', border: '5px solid #ff7ab0', borderRadius: 26, padding: '16px 28px 20px', color: '#fff', textAlign: 'center' })}>
-      <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: 4, color: '#ff7ab0' }}>ЗАКОН МИРА №4</div>
-      <div style={{ fontSize: 60, fontWeight: 900, lineHeight: 1.1 }}>УШИ ЭЛЬФИЕК: <span style={{ color: '#ff4a8a' }}>×100</span></div>
-      <div style={{ fontSize: 46, fontWeight: 900, color: '#ffd23f', marginTop: 4, opacity: out(win(t, 2.5, 2.8)) }}>ТРОГАТЬ — ТОЛЬКО С СОГЛАСИЯ</div></div>}</>); };
-
-// ───────────── 11. Инфографика: закон №4 ─────────────
-const EarArt: React.FC<{ t: number }> = ({ t }) => { const k = out(win(t, .3, 1.2)), wig = Math.sin(t * 14) * 4 * k;
-  return (<g><path d={`M300,320 L${640 + wig},${40 - wig} L360,180 Z`} fill="#f6d8c2" stroke="#e0b49a" strokeWidth={6} strokeLinejoin="round" />
-    <path d={`M330,280 L${560 + wig},${90 - wig} L370,200 Z`} fill="#ff8aa6" opacity={.4 + .5 * k} />
-    {[0, 1, 2].map(i => { const q = (t * 1.2 + i / 3) % 1; return <path key={i} d={`M${560 + q * 120},${60 - q * 30} q20,-20 0,-40`} stroke="#ff4a8a" strokeWidth={6} fill="none" opacity={(1 - q) * k} />; })}
-    <text x={150} y={250} fontSize={130} fontWeight={900} fill="#ff4a8a" textAnchor="middle" fontFamily={FONT} transform={`scale(${lerp(.6, 1, k)})`} style={{ transformOrigin: '150px 210px' }}>×100</text></g>); };
-export const Lore4: React.FC<P> = ({ t }) => (<InfoStand t={t} num="ЗАКОН №4" title="Уши эльфиек" col="#ff7ab0" top={380} art={<EarArt t={t} />}
-  lines={[{ t: W('h1', 2, 'lore4') - .2, icon: '♥', text: 'Чувствительность ×100' }, { t: W('h1', 6, 'lore4') - .2, icon: '⚠', text: 'Трогать — только с согласия', col: '#ffd23f', big: true }]} />);
+  </>); };
 
 // ───────────── 12. «Бесы утащили моих сестёр» ─────────────
 const Flashback: React.FC<{ t: number; k: number }> = ({ t, k }) => k <= 0 ? null : (<g opacity={k} transform={`translate(540,560) scale(${lerp(.8, 1, k)})`}>
@@ -192,7 +154,7 @@ const Flashback: React.FC<{ t: number; k: number }> = ({ t, k }) => k <= 0 ? nul
 export const Sisters: React.FC<P> = ({ t, T }) => (<Frame bg="#5a4a90"><Cam z={lerp(1.02, 1.08, t / dur('sisters'))} fy={1100} dy={-60}><ElfForest t={T} dim={.35} />
   <Flashback t={T} k={out(win(t, .4, .9))} />
   <Person x={330} y={1680} s={1.0} t={T} look="lira" bowBack expr="sad" mouth={mouth('lira', T) * .55} eye={[.6, .4]} headTilt={6} />
-  <Person x={760} y={1680} s={1.0} t={T} slap={1} hold="pan" pose={{ ...POSES.stand, lean: (1 - out(win(t, 0, .5))) * .3, armR: [lerp(.5, .12, out(win(t, 0, .5))), -.15] }} expr={t > W('i2', 0, 'sisters') ? 'shock' : 'sad'} mouth={mouth('max', T)} eye={[-.7, 0]} />
+  <Person x={760} y={1680} s={1.0} t={T} slap={1} hold="pan" pose={{ ...POSES.stand, lean: (1 - out(win(t, 0, .5))) * .3, armR: [lerp(.5, .12, out(win(t, 0, .5))), -.15] }} expr={t > W('h2', 0, 'sisters') ? 'scared' : 'sad'} sweat={t > W('h2', 0, 'sisters') ? 1 : 0} mouth={mouth('max', T)} eye={[-.7, 0]} />
 </Cam></Frame>);
 
 // ───────────── 13. Мотивация +1000% ─────────────

@@ -18,7 +18,7 @@ const BigTree: React.FC<{ x: number; y: number; s: number; t: number; i: number;
   </g>);
 
 // ───── Светящийся лес эльфиек (день): сиреневое небо сквозь кроны, лучи, грибы, светлячки ─────
-export const ElfForest: React.FC<{ t: number; dim?: number }> = ({ t, dim = 0 }) => (<g>
+export const ElfForestV1: React.FC<{ t: number; dim?: number }> = ({ t, dim = 0 }) => (<g>
   <defs><linearGradient id="efS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7a5ad0" /><stop offset=".45" stopColor="#b8a0e8" /><stop offset=".7" stopColor="#c8f0d8" /><stop offset="1" stopColor="#8ad8a8" /></linearGradient>
     <linearGradient id="efRay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fffbe0" stopOpacity=".55" /><stop offset="1" stopColor="#fffbe0" stopOpacity="0" /></linearGradient></defs>
   <rect width={1080} height={1920} fill="url(#efS)" />
@@ -50,7 +50,7 @@ export const Cauldron: React.FC<{ x: number; y: number; s?: number; t: number; d
   </g>);
 
 // ───── Лагерь бесов (ночь): тёмный лес, луны, шатёр главного беса, тотемы-черепа, отсветы костра ─────
-export const ImpCamp: React.FC<{ t: number; dark?: number }> = ({ t, dark = 0 }) => (<g>
+export const ImpCampV1: React.FC<{ t: number; dark?: number }> = ({ t, dark = 0 }) => (<g>
   <defs><linearGradient id="icS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#120a24" /><stop offset=".55" stopColor="#2a1440" /><stop offset="1" stopColor="#4a1a2a" /></linearGradient></defs>
   <rect width={1080} height={1920} fill="url(#icS)" />
   {Array.from({ length: 40 }, (_, i) => <circle key={i} cx={hash(i) * 1080} cy={hash(i * 3) * 700} r={1.5 + hash(i * 5) * 2.5} fill="#fff" opacity={.4 + .5 * Math.abs(Math.sin(t * 2 + i))} />)}
@@ -68,7 +68,7 @@ export const ImpCamp: React.FC<{ t: number; dark?: number }> = ({ t, dark = 0 })
 </g>);
 
 // ───── Деревня эльфиек ночью: домики на деревьях с тёплыми окнами, звёзды, костёр ─────
-export const ElfNight: React.FC<{ t: number; pink?: number }> = ({ t, pink = 0 }) => (<g>
+export const ElfNightV1: React.FC<{ t: number; pink?: number }> = ({ t, pink = 0 }) => (<g>
   <defs><linearGradient id="enS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0e1636" /><stop offset=".6" stopColor="#24305a" /><stop offset="1" stopColor="#3a3a5a" /></linearGradient></defs>
   <rect width={1080} height={1920} fill="url(#enS)" />
   {Array.from({ length: 50 }, (_, i) => <circle key={i} cx={hash(i + 9) * 1080} cy={hash(i * 3 + 9) * 800} r={1.5 + hash(i * 5) * 2.5} fill="#fff" opacity={.4 + .5 * Math.abs(Math.sin(t * 1.6 + i))} />)}
@@ -89,3 +89,4 @@ export const Campfire: React.FC<{ x: number; y: number; s?: number; t: number }>
     <path d="M-30,0 Q0,-110 30,0 Z" fill="#fff2b0" />
     <Motes n={12} t={t} c="#ffc04a" seed={91} area={[-150, -500, 300, 480]} vy={-90} size={5} />
   </g>);
+export { ElfForest, ImpCamp, ElfNight } from './Bg3'; // v3 (2026-12-02): объёмные фоны уровня серии 1
