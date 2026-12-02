@@ -3,7 +3,10 @@
   "nar": {
    "instruct": "",
    "ref": "A cat had a better career than you. And he licked his own ass at work.",
-   "ref_wav": "projects/kot-mer/vo/ref-h1.wav"
+   "ref_wav": "projects/kot-mer/vo/ref-h1.wav",
+   "f0": 105,
+   "fit": true,
+   "low": true
   }
  },
  "lines": [
