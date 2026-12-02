@@ -7,7 +7,7 @@ import WORDS from '../data/words.json' with { type: 'json' };
 
 // n — нарратор (за кадром, рот закрыт), остальные — в кадре (рот по голосу)
 export const SPEAKER = { a1: 'n', a3: 'max', b1: 'n', c1: 'courier', c2: 'courier', d1: 'n', s1: 'max', e1: 'n', f1: 'lumina', f2: 'max', f3: 'lumina', g1: 'n', g2: 'n',
-  h1: 'lumina', h2: 'n', h3: 'lumina', h4: 'max', h5: 'lumina', i1: 'n', i2: 'n', j1: 'slime', j2: 'max', k1: 'n', k2: 'slime', k3: 'n', k4: 'slime',
+  h1: 'lumina', h2: 'n', h3: 'lumina', h4: 'max', h4a: 'max', h4b: 'max', h4c: 'max', h5: 'lumina', l1a: 'n', l1b: 'n', i1: 'n', i2: 'n', j1: 'slime', j2: 'max', k1: 'n', k2: 'slime', k3: 'n', k4: 'slime',
   l1: 'n', l2: 'max', l3: 'slime', m1: 'n', m2: 'king', m3: 'succ', m4: 'king', w1: 'max', w2: 'slime', n2: 'slime', x1: 'slime' };
 export const NAME = { courier: 'КУРЬЕР', lumina: 'БОГИНЯ ЛЮМИНА', slime: 'ЖЕЛЕ', king: 'КОРОЛЬ ДЕМОНОВ', succ: 'ЛИЛИАНА', max: 'БОБИК' };
 // субтитры: {слово} — акцент (жёлтым), мат со звёздочкой; число слов = числу слов реплики (тире не считается)
@@ -27,7 +27,9 @@ const CAP = { a1: 'Это {Бобик}. Через минуту он {умрёт
   h1: 'Теперь — {дар!} Крути.',
   h2: 'Меч выпадает {раз из ста}. Сковородка — {девяносто семь} из ста.',
   h3: '{Сковорода Судьбы}. Не промахивается.',
-  h4: 'Не-не-не, это {кринж}. {Додеп!} Дай ещё прокрутку!',
+  h4a: 'Не-не-не, это {кринж}. {Додеп!}',
+  h4b: 'Дай ещё {прокрутку!}',
+  h4c: '{Ну?}',
   h5: '{Пошёл на*уй}.',
   i1: 'Так Бобик попал в {Эльдорию}. Две луны, летающие острова...',
   i2: '...и {пруд}.',
@@ -37,7 +39,8 @@ const CAP = { a1: 'Это {Бобик}. Через минуту он {умрёт
   k2: 'Это не простой гусь. Это {вражеский моб!}',
   k3: '{Адский гусь}. Разведчик {Короля демонов}. Один щипок — и {конец}.',
   k4: 'Используй {сковородку!}',
-  l1: 'Первая {победа!} Ну, почти.',
+  l1a: 'Первая {победа!}',
+  l1b: '{Ну, почти.}',
   l2: 'А-а-а! Мои {яйца!}',
   l3: '{Минус} аура. И {минус дети}.',
   m1: 'А тем временем в {землях демонов}...',
@@ -73,7 +76,12 @@ const SPEC = [
   ['system', 3.4, [['g1', .3]], [[.15, 'impact-medium-firm', .8], [.4, 'digital-power-up', .5], [.7, 'pop-medium-in', .6], [1.65, 'pop-medium-in', .6], [2.6, 'pop-medium-in', .6]]],
   ['slot', 6.0, [['h1', .2], ['h2', SLOT_H2]], [[1.6, 'mechanical-latch-heavy', .8], [1.75, 'rattle', .3, { dur: SLOT_STOP - 1.75 }], [1.75, 'time-clock-fast', .4], [SLOT_H2, 'data-chart-reveal', .4], [SLOT_STOP - .1, 'data-bar-grow', .4], [SLOT_STOP, 'mechanical-switch-heavy', .6], [SLOT_STOP + .18, 'mechanical-switch-heavy', .6], [SLOT_STOP + .36, 'mechanical-switch-heavy', .6], [SLOT_STOP + .45, 'money-coins-pour', .45], [SLOT_STOP + .45, 'notification-failure-wobble', .4]]],
   ['item', 2.6, [['h3', .25]], [[0, 'shimmer-long-bright', .55], [.1, 'cinematic-metal-big', .25, { bright: 2 }]]],
-  ['dodep', 3.2, [['h4', .15]], [[.1, 'foley-fabric-slide', .4], [2.4, 'impact-light-firm', .6]]],
+  /* v16: «додеп» — пинг-понг реакций: Бобик → Люмина (очки) → Бобик выпрашивает → наезд на Люмину → Бобик ждёт, «НУ?» → тишина → «пошёл» */
+  ['dodep', 2.6, [['h4a', .1]], [[.1, 'foley-fabric-slide', .4], [1.85, 'impact-light-firm', .6]]],
+  ['lumA', 1.0, [], [[.1, 'foley-glass-slide', .6], [.3, 'oc-TOONBoing_BounceCartoony_OS_01', .3]]],
+  ['dodep2', 2.0, [['h4b', .05]], [[0, 'whoosh-fast-hard', .4], [.1, 'shimmer-short-sparkle', .4]]],
+  ['lumZoom', 1.3, [], [[0, 'whoosh-slow-hard', .45], [.05, 'bass-rumble-medium', .35]]],
+  ['wait', 2.4, D.h4c ? [['h4c', 1.5]] : [], [[1.45, 'whoosh-fast-hard', .35]]],
   ['nah', NAH_T + 1.1, [['h5', .8]], [[NAH_T + .05, 'swipe-medium-firm', .7], [NAH_T + .15, 'reverse-whoosh-medium-strong', .6], [NAH_T + .35, 'faller-2s-strong', .6]]],
   ['fall', 3.4, [['i1', .15]], [[0, 'bsb-wind-strong-outside', .5, { dur: 4.5 }], [3.4, 'cinematic-thunder-big', .2], [-2.0, 'faller-2s-strong', .75], [-1.0, 'whoosh-slow-hard', .6]]],
   ['splash', 1.3, [['i2', .35]], [[.1, 'impact-heavy-soft', .9, { bright: 2 }], [.12, 'props-splash', 1, { rate: .7 }], [.16, 'props-splash', .9], [.3, 'oc-WATRBubl_WaterBubbles_LOOP_01', .45, { dur: 1.3 }], [.8, 'props-drip', .5]]],
@@ -83,8 +91,8 @@ const SPEC = [
   ['lore3', 4.1, [['k3', .3]], [[0, 'props-book-close', .5], [.4, 'props-page-turn', .5], [3.2, 'notification-alert-clear', .5]]],
   ['corner', 2.75, [['k4', .25]], [[0, 'impact-light-firm', .5], [.8, 'shimmer-short-sparkle', .6], [2.2, 'foley-fabric-slide', .5], [2.36, 'whoosh-medium-hard', .8]]],
   ['throw', 2.5, [], [[0, 'whoosh-slow-hard', .8], [.55, 'cinematic-metal-big', .5, { bright: 2 }], [.55, 'tone-ding-high', .5], [.95, 'cinematic-metal-big', .45, { bright: 2 }], [.95, 'tone-ding-mid', .5], [1.4, 'bonk', 1], [1.42, 'impact-heavy-hard', .9], [2.0, 'impact-deep-soft', .7], [2.35, 'impact-light-soft', .5]]],
-  ['levelup', 2.0, [['l1', .45]], [[0, 'oc-MUSCStngr_LevelUpOrchestral_OS_01', .7], [.3, 'data-countup-medium', .5], [.2, 'shimmer-long-bright', .5]]],
-  ['groin', 2.8, [['l2', .6], ['l3', AF('l2', .15)]], [[0, 'whoosh-medium-hard', .6], [.55, 'cinematic-metal-massive', .45], [.58, 'bonk', .6], [1.05, 'cinematic-metal-big', .3, { bright: 2 }], [1.7, 'data-decrease-short', .6]]],
+  ['levelup', 2.0, [['l1a', .45]], [[0, 'oc-MUSCStngr_LevelUpOrchestral_OS_01', .7], [.3, 'data-countup-medium', .5], [.2, 'shimmer-long-bright', .5]]],
+  ['groin', 2.8, [['l1b', .49], ['l2', AF('l1b', .05)], ['l3', AF('l2', .15)]], /* v16: «Ну, почти» — ровно на сковороде и пластинке */ [[0, 'whoosh-medium-hard', .6], [.55, 'cinematic-metal-massive', .45], [.58, 'bonk', .6], [1.05, 'cinematic-metal-big', .3, { bright: 2 }], [1.7, 'data-decrease-short', .6]]],
   ['throne', 4.5, [['m1', .3], ['m2', AF('m1', .35)]], [[0, 'bass-rumble-long', .5], [0, 'crackle', .3, { dur: 4.5 }], [.2, 'cinematic-thunder-big', .3]]],
   ['succ', 2.2, [['m3', .2]], [[0, 'shimmer-medium-soft', .4], [.1, 'foley-fabric-slide', .3]]],
   ['eyes', 3.2, [['m4', .2]], [[.15, 'boom-drop-strong', .7], [1.9, 'cinematic-thunder-massive', .5], [1.9, 'cinematic-drum-massive', .6]]],
@@ -131,26 +139,29 @@ const music = (file, t0, t1, gain, from = 0, fin = .05, fout = .4) => CUES.push(
    победа, финал; меньше смен, тише под голосом. Погоня — та же (понравилась). Король — тёмный гул как старый dark.wav (m-king).
    Победа — обычной громкости и «зажёвывается» (stop) ровно на сковороде в пах + скретч пластинки. get-music.sh собирает m-*.wav. */
 const GROIN_HIT = S('groin') + .55;
-music('m-fridge.wav', 0, S('freeze'), .42, 0, .05, .06);                  // быт: квартира и улица — одна комедийная тема, обрыв на ударе
-music('m-heaven.wav', S('hall') - .6, S('nah') + 1.0, .4, 0, 1.2, .6);     // тот свет: одна тема от зала до «пошёл на*уй»
-music('m-happy.wav', S('fall') + .3, S('gooseUp') + 2.6, .45, 0, .6, .5);  // главная тема — Эльдория
+music('calm.wav', 0, S('street') + .1, .32, 0, .05, .3);                    // v16: как в v13 («до Oculus»): квартира — спокойная тема
+music('street.wav', S('street'), S('freeze'), .4, 0, .2, .06);              // улица — синтвейв, обрыв на ударе
+music('calm.wav', S('hall') - .6, S('slot') + .3, .34, 6, 1.2, .4);        // v16: тот свет — прежняя тема (v13)
+music('m-casino.wav', S('slot'), S('nah') + .7, .42, 0, .3, .7);         // v16: казино на прокрутке и «додепе», стихает на Люмине
+music('isekai.wav', S('fall') + .3, S('gooseUp') + 2.6, .4, 0, .6, .5);   // v16: Эльдория до боя — прежняя тема (v13)
 music('m-fight.wav', S('gooseUp') + 2.9, S('corner') + .3, .55, 2, .1, .3); // погоня (оставить как было)
-CUES.push({ t: S('throw') + 1.4, type: 'file', path: M + 'm-happy.wav', gain: .5, noduck: true, from: 8, fin: .1, dur: +(GROIN_HIT - S('throw') - 1.4 + .75).toFixed(2), stop: .75, voice: false }); // победа → зажёвывается
+CUES.push({ t: S('throw') + 1.4, type: 'file', path: M + 'isekai.wav', gain: .5, noduck: true, from: 30, fin: .1, dur: +(GROIN_HIT - S('throw') - 1.4 + .75).toFixed(2), stop: .75, voice: false }); // победа → зажёвывается
 CUES.push({ t: GROIN_HIT - .05, type: 'file', path: 'projects/popal/assets/sfx/record-scratch-4.mp3', gain: .9, dur: 1.2, fout: .3 });
 music('m-king.wav', S('throne'), S('walk') + .3, .55, 0, .6, .8);          // Король: низкий гул (как было)
-music('m-happy.wav', S('walk') + .2, S('split') + 3.15, .42, 24, .8, .12);   // главная тема возвращается — обрыв на выстреле дракона
+music('isekai.wav', S('walk') + .2, S('split') + 3.15, .42, 24, .8, .12);   // главная тема возвращается — обрыв на выстреле дракона
 SHOTS.forEach(s => s.cues.forEach(([o, snd, gain, ex]) => { if (!gain) return; const t = +((o < 0 ? s.b : s.a) + o).toFixed(3);
   CUES.push(snd.includes('-') || snd.startsWith('oc') || snd.startsWith('bsb') ? { t, type: 'lib', id: snd, gain, ...(ex || {}) } : { t, type: snd === 'honk' ? 'horn' : snd, gain, ...(snd === 'honk' ? { dur: .35, pitch: 1.9 } : {}), ...(ex || {}) }); }));
 /* v15: облачко мыслей (кошки гладят, целуют) и подписка «КОШКОДЕВОЧКИ+» — Freesound CC0 (music-credits.md) */
 const FX = 'projects/popal/assets/sfx/', fx = (t, f, gain, dur) => CUES.push({ t: +t.toFixed(3), type: 'file', path: FX + f, gain, ...(dur ? { dur, fout: .3 } : {}) });
+fx(S('wait') + .1, 'crickets.mp3', .7, 1.4); fx(S('nah') + .1, 'crickets.mp3', .5, 1.0); /* v16: неловкая пауза */
 fx(S('catsAsk') + .12, 'kitten-meow.mp3', .5); CUES.push({ t: S('catsAsk') + .15, type: 'lib', id: 'pop-large-bubble', gain: .5 });
 fx(S('catsAsk') + .3, 'cat-purr.mp3', .7, 2.2); fx(S('catsAsk') + 1.0, 'kisses.mp3', .8); fx(S('catsAsk') + 1.9, 'kiss-short.mp3', .8);
 CUES.push({ t: S('catsNo') + .35, type: 'lib', id: 'pop-medium-in', gain: .5 }, { t: S('catsNo') + .6, type: 'lib', id: 'money-register', gain: .5 }, { t: S('catsNo') + 1.35, type: 'lib', id: 'digital-denied', gain: .6 });
 /* v15: финал — дракон рычит, набирает огонь и стреляет на весь экран (Shots3 FIRE_AT = 3.1) */
 fx(S('split') + 2.3, 'dragon-roar-short.mp3', .9); fx(S('split') + 3.05, 'dragon-fire.mp3', 1.0, 2.3); fx(S('split') + 3.1, 'flamethrower.mp3', .7, 2.2);
-music('m-fridge.wav', S('cta') + 1.0, DUR, .4, 6, .6, .8);                   // CTA: комедийная тема начала — рамка серии
+music('calm.wav', S('cta') + .5, DUR, .32, 20, .6, .8);                      // CTA: тема начала — рамка серии
 CUES.push({ t: S('split') + 3.1, type: 'lib', id: 'boom-drop-strong', gain: .8 }, { t: S('split') + 3.12, type: 'lib', id: 'impact-heavy-hard', gain: .6 });
-['fridge', 'nah', 'gooseUp', 'chase', 'groin', 'eyes', 'walk'].forEach(id => CUES.push({ t: +(SHOT[id].b - .14).toFixed(3), type: 'lib', id: 'whoosh-medium-hard', gain: .45 })); /* v14: звук склеек «вжух» (Ep1.tsx WHIP) */          // хвост комнаты до последнего кадра
+['fridge', 'dodep', 'dodep2', 'nah', 'gooseUp', 'chase', 'groin', 'eyes', 'walk'].forEach(id => CUES.push({ t: +(SHOT[id].b - .14).toFixed(3), type: 'lib', id: 'whoosh-medium-hard', gain: .45 })); /* v14: звук склеек «вжух» (Ep1.tsx WHIP) */          // хвост комнаты до последнего кадра
 
 // табло героя (одна функция на весь сериал): серии 2–5 начинаются с итога этой
 export const STATS_EP1 = { start: { str: 1, hp: 1, aura: 0 }, end: { str: 2, hp: 1, aura: 100 } };

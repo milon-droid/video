@@ -2,7 +2,7 @@
 // гусь из пруда, земли демонов, Король-бык, развилка с чиби-Желе. Остальные планы — в Shots.tsx.
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
-import { SHOT, HIT_AT, SLOT_H2, SLOT_STOP, NAH_T , SLIME_K } from './timeline.mjs';
+import { SHOT, HIT_AT, SLOT_H2, SLOT_STOP, NAH_T , SLIME_K, VO_AT } from './timeline.mjs';
 import { clamp, lerp, out, io, spr, win, shake, noise, handheld } from '../anim';
 import { C, FONT, DISPLAY } from '../theme';
 import { Person, POSES, blendPose, Pan, Doner, Cola } from '../chars/Person';
@@ -200,12 +200,35 @@ export const Item: React.FC<P> = ({ t, T }) => { const k = spr(t, .1, { damping:
       <div style={{ fontSize: 36, fontWeight: 800, marginTop: 6, color: '#9fe3ff' }}>Точность 100% · Урон: БОНК</div></div></>); };
 
 // ───────────────────────── 14. «ДОДЕП!» ─────────────────────────
-export const Dodep: React.FC<P> = ({ t, T }) => { const hh = handheld(T, 4), dd = t > 2.55;
+export const Dodep: React.FC<P> = ({ t, T }) => { const hh = handheld(T, 4), dd = t > 1.85; /* v16: «Додеп!» — в конце плана */
   return (<><Frame bg="#2a1f45"><Cam z={lerp(1.0, 1.08, t / dur('dodep'))} dx={hh[0]} dy={hh[1]}><rect width={1080} height={1920} fill="#2a1f45" /><Glow x={200} y={900} r={600} c="#ff5aa8" o={.35} id="ddG" />
     <g transform="translate(150,1000) scale(.8)"><SlotBody t={T} lever={0} lights={0} /></g>
     <Person x={680} y={1900} s={1.45} t={T} hold="pan" panGlow={.4} pose={dd ? { armR: [.5, -2.3], armL: [-1.5, -.1] } : { armR: [.4, -2.2], armL: [-.6, 1.6] }} expr={dd ? 'determined' : 'deadpan'} mouth={mouth('max', T)} eye={dd ? [-.8, -.2] : [0, 0]} headTilt={dd ? -8 : 4} />
   </Cam></Frame>
-    {dd && <Onomato t={t} t0={2.55} x={540} y={600} text="ДОДЕП!" col={C.yellow} size={145} rot={-6} dur={1.6} />}</>); };
+    {dd && <Onomato t={t} t0={1.85} x={540} y={600} text="ДОДЕП!" col={C.yellow} size={145} rot={-6} dur={1.6} />}</>); };
+
+// v16: «додеп» — пинг-понг реакций (Бобик ↔ Люмина), комедия через оценки персонажей; музыка казино стихает на Люмине
+const LumBase: React.FC<{ T: number; z: number; fy?: number; over?: number; expr?: 'bored' | 'deadpan' | 'smirk' }> = ({ T, z, fy = 800, over = 1, expr = 'deadpan' }) => (
+  <Cam z={z} fy={fy} dy={70}><rect x={0} y={-200} width={1080} height={600} fill="#d7ecff" /><Counter t={T} /><Lumina x={540} y={1430} s={1.75} t={T} mouth={mouth('lumina', T)} expr={expr} overGlasses={over} /></Cam>);
+const DodepBg: React.FC<{ T: number }> = ({ T }) => (<><rect x={-200} y={-200} width={1480} height={2320} fill="#2a1f45" /><Glow x={200} y={900} r={600} c="#ff5aa8" o={.35} id="ddG" />
+  {Array.from({ length: 10 }, (_, i) => <circle key={i} cx={80 + i * 100} cy={260 + Math.sin(i) * 30} r={10} fill={['#ffd23f', '#ff5a8a', '#7dffb0'][i % 3]} opacity={.4 + .6 * Math.abs(Math.sin(T * 5 + i))} />)}
+  <g transform="translate(150,1000) scale(.8)"><SlotBody t={T} lever={0} lights={1} /></g></>);
+// Люмина: смотрит поверх очков (очки съезжают), бровь — «серьёзно?»
+export const LumA: React.FC<P> = ({ t, T }) => { const o = out(win(t, .1, .35)); return (<><Frame bg="#d7ecff"><LumBase T={T} z={lerp(1.12, 1.22, out(win(t, 0, .25)))} over={o} /></Frame>
+  <div style={html({ left: 760, top: 430, fontSize: 120, transform: `scale(${spr(t, .3, { damping: 9 })}) rotate(12deg)` })}>🤨</div></>); };
+// Бобик выпрашивает: крупно, сковородка у лица, глаза-звёздочки
+export const Dodep2: React.FC<P> = ({ t, T }) => { const hh = handheld(T, 9, 'dd2'); return (<><Frame bg="#2a1f45"><Cam z={lerp(1.25, 1.35, t / dur('dodep2'))} fy={1100} dx={hh[0]} dy={hh[1]}><DodepBg T={T} />
+  <Person x={600} y={1950} s={1.6} t={T} hold="pan" panGlow={.5} pose={{ armR: [.5, -2.3], armL: [-1.5, -.1] }} expr="happy" mouth={mouth('max', T)} eye={[-.6, -.3]} headTilt={-10 + Math.sin(t * 8) * 3} /></Cam></Frame>
+  {[0, 1, 2].map(i => <div key={i} style={html({ left: 300 + i * 170, top: 420 + (i % 2) * 90, fontSize: 70, opacity: Math.abs(Math.sin(t * 6 + i)), transform: `scale(${spr(t, i * .12, { damping: 8 })})` })}>✨</div>)}</>); };
+// наезд на Люмину: тишина нарастает, виньетка
+export const LumZoom: React.FC<P> = ({ t, T }) => { const k = io(win(t, 0, dur('lumZoom') - .1)); return (<><Frame bg="#d7ecff"><LumBase T={T} z={lerp(1.2, 2.3, k)} fy={940} /></Frame>
+  <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(20,10,40,.75) 100%)', opacity: k }} /></>); };
+// Бобик ждёт: натянутая улыбка, глаза бегают, капля пота, сверчки — потом «НУ?»
+export const Wait: React.FC<P> = ({ t, T }) => { const nu = VO_AT('h4c') ? VO_AT('h4c') - SHOT.wait.a : 1.5, lean = out(win(t, nu - .15, nu + .1)), sw = out(win(t, .35, .9));
+  return (<><Frame bg="#2a1f45"><Cam z={lerp(1.05, 1.18, lean)} fy={1000}><DodepBg T={T} />
+    <Person x={620} y={1900} s={1.45 + lean * .05} t={T} hold="pan" panGlow={.2} pose={{ armR: [.4, -2.2], armL: [-.6, 1.6] }} expr={lean > .5 ? 'determined' : 'happy'} mouth={mouth('max', T)} eye={lean > .5 ? [0, 0] : [Math.sin(t * 5) > 0 ? .8 : -.8, 0]} headTilt={lean > .5 ? -12 : 4} noBlink />
+    <path transform={`translate(${790},${820 + sw * 60}) scale(${sw})`} d="M0,-40 C20,-10 26,10 0,26 C-26,10 -20,-10 0,-40 Z" fill="#9ee8ff" stroke="#fff" strokeWidth={4} /></Cam></Frame>
+    {lean > 0 && <Onomato t={t} t0={nu} x={600} y={680} text="НУ?" col={C.yellow} size={170} rot={-8} dur={1.0} />}</>); };
 
 // ───────────────────────── 15. «ПОШЁЛ НАХЕР» → портал ─────────────────────────
 export const Nah: React.FC<P> = ({ t, T }) => {

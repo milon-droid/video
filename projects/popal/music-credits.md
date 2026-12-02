@@ -26,3 +26,9 @@
 - **dragon-fire** (`assets/sfx/dragon-fire.mp3`) — «Dragon Breathing Fire» by Spennnyyy, CC0. Source: https://freesound.org/s/323496/
 - **dragon-roar-short** (`assets/sfx/dragon-roar-short.mp3`) — «dragon roar breathy 2» by bevibeldesign, CC0. Source: https://freesound.org/s/315801/
 - **flamethrower** (`assets/sfx/flamethrower.mp3`) — «Flamethrower» by SamsterBirdies, CC0. Source: https://freesound.org/s/490166/
+
+## v16 (2026-12-02)
+- Казино: «Flashy (Pop Jazz)» — opengameart.org/content/flashy-popjazz, CC0 (assets/music/lib/flashy-popjazz.mp3).
+- Начало/улица/небеса/Эльдория — снова свои темы `tools/music.py` (calm/street/isekai), как в v13 («до Oculus»).
+- Огнетушитель — freesound.org «Fire Extinguisher» (tranzfusion), CC0 → assets/sfx/extinguisher.mp3.
+- Сверчки (неловкая пауза) — freesound.org «crickets night forest» (kyles), CC0 → assets/sfx/crickets.mp3.

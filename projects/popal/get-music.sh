@@ -18,6 +18,8 @@ get town-theme-rpg.mp3 https://opengameart.org/sites/default/files/TownTheme.mp3
 get tragic-ambient-main-menu.ogg https://opengameart.org/sites/default/files/ambientmain_0.ogg   # opengameart.org/content/tragic-ambient-main-menu (HaelDB)
 get dark-cavern-ambient.ogg https://opengameart.org/sites/default/files/dark_cavern_ambient_001_0.ogg   # opengameart.org/content/dark-cavern-ambient (Paul Wortmann) — Король, v15: «по тому звуку что было» (низкий гул как старый dark.wav)
 
+get flashy-popjazz.mp3 'https://opengameart.org/sites/default/files/Flashy%20%28Jazz%29_0.mp3'   # opengameart.org/content/flashy-popjazz — v16: казино
+
 # Нормированные куски для монтажа: assets/music/m-*.wav (−20 LUFS, 48 кГц стерео), loops — сколько раз повторить трек
 m="$(dirname "$0")/assets/music"
 norm() { [ -s "$m/$1" ] || ffmpeg -v error -stream_loop $(( $3 - 1 )) -i "$d/$2" -af "loudnorm=I=-20:TP=-2:LRA=11" -ar 48000 -ac 2 "$m/$1"; }
@@ -26,3 +28,9 @@ norm m-heaven.wav heavenly-loop.ogg 3
 norm m-happy.wav happy-adventure-loop.mp3 3
 norm m-fight.wav fast-fight-battle-music.wav 2
 norm m-king.wav dark-cavern-ambient.ogg 1
+norm m-casino.wav flashy-popjazz.mp3 1
+# v16: «начальная музыка и улица, небеса, до боя с гусем — с варианта до Oculus (v13)» — свои темы tools/music.py
+R="$(dirname "$0")/../.."
+[ -s "$m/calm.wav" ] || python3 "$R/tools/music.py" -o "$m/calm.wav" --duration 60 --style isekai --seed 2
+[ -s "$m/street.wav" ] || python3 "$R/tools/music.py" -o "$m/street.wav" --duration 15 --style synthwave
+[ -s "$m/isekai.wav" ] || python3 "$R/tools/music.py" -o "$m/isekai.wav" --duration 95 --style isekai
