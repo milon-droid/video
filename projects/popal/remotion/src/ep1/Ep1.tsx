@@ -13,11 +13,11 @@ const MAP: Record<string, React.FC<{ t: number; T: number }>> = {
   room: S2.Room, fridge: S2.FridgeShot, street: S2.StreetHit, freeze: S2.FreezeTitle, courier: S.Courier, visor: S.Visor, soul: S3.Soul, hall: S3.HallGold,
   window: S.WindowShot, catsAsk: S.CatsAsk, catsNo: S.CatsNo, system: S.SystemShot, lore2: S3.Lore2Simple, slot: S2.SlotShot, item: S2.Item, dodep: S2.Dodep, lumA: S2.LumA, dodep2: S2.Dodep2, lumZoom: S2.LumZoom, wait: S2.Wait, nah: S2.Nah,
   fall: S.Fall, splash: S.Splash, slime: S.SlimeShot, gooseUp: S2.GooseUp, chase: S.Chase, lore3: S2.Mob, corner: S.Corner, throw: S.Throw,
-  levelup: S.LevelUp, groin: S.Groin, hellWide: S2.DemonLands, throne: S3.ThroneSeated, succ: S.SuccShot, eyes: S2.EyesBull, walk: S3.Walk, forkAsk: S3.ForkAsk, split: S3.Split, cta: S3.Cta,
+  levelup: S.LevelUp, groin: S.Groin, hellWide: S2.DemonLands, throne: S3.ThroneSeated, succ: S.SuccShot, eyes: S2.EyesBull, meetSlime: S3.MeetSlime, meetWorld: S3.MeetWorld, walk: S3.Walk, forkAsk: S3.ForkAsk, split: S3.Split, cta: S3.Cta,
 };
 const LORE = ['lore3'];
 // v14: склейки «вжух» со смазом (урок КОРОВ: смаз + матчкаты понравились) — выход/вход 4 кадра, направление по стрелке
-const WHIP: Record<string, number> = { fridge: 1, dodep: 1, dodep2: -1, nah: -1, gooseUp: 1, chase: -1, groin: 1, eyes: -1, walk: 1 }; /* id плана, ИЗ которого уходим вжухом; знак — направление */
+const WHIP: Record<string, number> = { fridge: 1, dodep: 1, dodep2: -1, nah: -1, gooseUp: 1, chase: -1, groin: 1, eyes: -1, meetSlime: 1, walk: 1 }; /* id плана, ИЗ которого уходим вжухом; знак — направление */
 const ShotAt: React.FC<{ id: string; a: number; n: number; next?: string; prev?: string }> = ({ id, a, n, prev }) => { const f = useCurrentFrame(), { fps } = useVideoConfig(); const Comp = MAP[id];
   const outD = WHIP[id], inD = prev ? WHIP[prev] : undefined, W = 4;
   const ko = outD ? Math.max(0, (f - (n - W)) / W) : 0, ki = inD ? Math.max(0, 1 - f / W) : 0;

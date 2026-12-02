@@ -97,10 +97,12 @@ const SPEC = [
   ['throne', 3.4, [['m2', .3]], [[0, 'bass-rumble-long', .5], [0, 'crackle', .3, { dur: 4.5 }], [.2, 'cinematic-thunder-big', .3]]],
   ['succ', 2.2, [['m3', .2]], [[0, 'shimmer-medium-soft', .4], [.1, 'foley-fabric-slide', .3]]],
   ['eyes', 3.2, [['m4', .2]], [[.15, 'boom-drop-strong', .7], [1.9, 'cinematic-thunder-massive', .5], [1.9, 'cinematic-drum-massive', .6]]],
+  ['meetSlime', 2.2, [], [[0, 'whoosh-medium-hard', .5], [.2, 'swipe-fast-firm', .5], [.45, 'pop-medium-in', .45], [.67, 'pop-medium-in', .45], [.89, 'pop-medium-in', .45], [1.11, 'pop-medium-in', .45], [1.3, 'oc-TOONBoing_BounceCartoony_OS_02', .4], [.1, 'oc-GORESqsh_BloodSquishSlimy_OS_02', .3]]], /* v16: знакомство — Желе */
+  ['meetWorld', 2.4, [], [[0, 'props-page-turn', .5], [.05, 'shimmer-medium-bright', .4], [.15, 'pop-small-bubble', .5], [.32, 'pop-small-bubble', .5], [.49, 'pop-small-bubble', .5], [.66, 'pop-small-bubble', .5], [.83, 'pop-small-bubble', .5], [1.0, 'pop-large-in', .55]]], /* v16: знакомство — мир */
   ['walk', 3.4, [['w1', .3], ['w2', AF('w1', .2)]], [[0, 'bsb-wind-foley', .25, { dur: 4.5 }], [.2, 'move-bounce', .3], [1.4, 'move-bounce', .3], [2.6, 'move-bounce', .3]]],
   ['forkAsk', 3.4, [['n2', .4]], [[0, 'whoosh-medium-soft', .4], [.5, 'move-bounce', .5], [1.7, 'move-bounce', .4], [2.9, 'move-bounce', .4]]],
-  ['split', 4.6, [], [[0, 'whoosh-medium-medium', .5], [.15, 'pop-large-in', .5], [.4, 'pop-large-in', .5], [.7, 'impact-medium-firm', .5], [1.2, 'sting-bright-long', .45], [2.2, 'pop-medium-in', .5]]],
-  ['cta', 5.6, [['x1', .9]], [[0, 'whoosh-medium-hard', .5], [.3, 'bsb-wind-strong-outside', .5, { dur: 1.6 }], [1.3, 'pop-large-in', .6], [4.3, 'click-tap-soft', .8], [4.35, 'notification-success-chime', .6]]], /* v15b: Желе тушит огонь, CTA */
+  ['split', 6.6, [], /* v16: окно выбора на 2 с дольше */ [[0, 'whoosh-medium-medium', .5], [.15, 'pop-large-in', .5], [.4, 'pop-large-in', .5], [.7, 'impact-medium-firm', .5], [1.2, 'sting-bright-long', .45], [2.2, 'pop-medium-in', .5]]],
+  ['cta', 7.0, [['x1', .9]], [[0, 'whoosh-medium-hard', .5], [1.3, 'pop-large-in', .6], [2.4, 'oc-TOONBoing_BounceCartoony_OS_03', .45], [2.45, 'whoosh-slow-medium', .4], [3.85, 'click-tap-soft', .9], [3.9, 'notification-success-chime', .6], [4.4, 'whoosh-fast-hard', .4], [5.15, 'whoosh-medium-hard', .6], [5.4, 'shimmer-long-bright', .5]]], /* v16: Бобик сверху жмёт «подписаться», Желе смывает его огнетушителем, белый экран */
 ];
 
 export const SHOTS = []; export const VO = []; let at = 0;
@@ -148,21 +150,22 @@ music('isekai.wav', S('fall') + .3, S('gooseUp') + 2.6, .4, 0, .6, .5);   // v16
 music('m-fight.wav', S('gooseUp') + 2.9, S('corner') + .3, .55, 2, .1, .3); // погоня (оставить как было)
 CUES.push({ t: S('throw') + 1.4, type: 'file', path: M + 'isekai.wav', gain: .5, noduck: true, from: 30, fin: .1, dur: +(GROIN_HIT - S('throw') - 1.4 + .75).toFixed(2), stop: .75, voice: false }); // победа → зажёвывается
 CUES.push({ t: GROIN_HIT - .05, type: 'file', path: 'projects/popal/assets/sfx/record-scratch-4.mp3', gain: .9, dur: 1.2, fout: .3 });
-music('m-king.wav', S('hellWide'), S('walk') + .3, .55, 0, .6, .8);          // Король: низкий гул (как было)
-music('isekai.wav', S('walk') + .2, S('split') + 3.15, .42, 24, .8, .12);   // главная тема возвращается — обрыв на выстреле дракона
+music('m-king.wav', S('hellWide'), S('meetSlime') + .3, .55, 0, .6, .8);          // Король: низкий гул (как было)
+music('isekai.wav', S('meetSlime') + .1, S('split') + 5.15, .42, 24, .8, .12);   // главная тема возвращается — обрыв на выстреле дракона
 SHOTS.forEach(s => s.cues.forEach(([o, snd, gain, ex]) => { if (!gain) return; const t = +((o < 0 ? s.b : s.a) + o).toFixed(3);
   CUES.push(snd.includes('-') || snd.startsWith('oc') || snd.startsWith('bsb') ? { t, type: 'lib', id: snd, gain, ...(ex || {}) } : { t, type: snd === 'honk' ? 'horn' : snd, gain, ...(snd === 'honk' ? { dur: .35, pitch: 1.9 } : {}), ...(ex || {}) }); }));
 /* v15: облачко мыслей (кошки гладят, целуют) и подписка «КОШКОДЕВОЧКИ+» — Freesound CC0 (music-credits.md) */
 const FX = 'projects/popal/assets/sfx/', fx = (t, f, gain, dur) => CUES.push({ t: +t.toFixed(3), type: 'file', path: FX + f, gain, ...(dur ? { dur, fout: .3 } : {}) });
+fx(S('cta') + .25, 'extinguisher.mp3', .8, 2.3); fx(S('cta') + 4.6, 'extinguisher.mp3', .9, 1.6);
 fx(S('wait') + .1, 'crickets.mp3', .7, 1.4); fx(S('nah') + .1, 'crickets.mp3', .5, 1.0); /* v16: неловкая пауза */
 fx(S('catsAsk') + .12, 'kitten-meow.mp3', .5); CUES.push({ t: S('catsAsk') + .15, type: 'lib', id: 'pop-large-bubble', gain: .5 });
 fx(S('catsAsk') + .3, 'cat-purr.mp3', .7, 2.2); fx(S('catsAsk') + 1.0, 'kisses.mp3', .8); fx(S('catsAsk') + 1.9, 'kiss-short.mp3', .8);
 CUES.push({ t: S('catsNo') + .35, type: 'lib', id: 'pop-medium-in', gain: .5 }, { t: S('catsNo') + .6, type: 'lib', id: 'money-register', gain: .5 }, { t: S('catsNo') + 1.35, type: 'lib', id: 'digital-denied', gain: .6 });
 /* v15: финал — дракон рычит, набирает огонь и стреляет на весь экран (Shots3 FIRE_AT = 3.1) */
-fx(S('split') + 2.3, 'dragon-roar-short.mp3', .9); fx(S('split') + 3.05, 'dragon-fire.mp3', 1.0, 2.3); fx(S('split') + 3.1, 'flamethrower.mp3', .7, 2.2);
+fx(S('split') + 4.3, 'dragon-roar-short.mp3', .9); fx(S('split') + 5.05, 'dragon-fire.mp3', 1.0, 2.3); fx(S('split') + 5.1, 'flamethrower.mp3', .7, 2.2);
 music('calm.wav', S('cta') + .5, DUR, .32, 20, .6, .8);                      // CTA: тема начала — рамка серии
-CUES.push({ t: S('split') + 3.1, type: 'lib', id: 'boom-drop-strong', gain: .8 }, { t: S('split') + 3.12, type: 'lib', id: 'impact-heavy-hard', gain: .6 });
-['fridge', 'dodep', 'dodep2', 'nah', 'gooseUp', 'chase', 'groin', 'eyes', 'walk'].forEach(id => CUES.push({ t: +(SHOT[id].b - .14).toFixed(3), type: 'lib', id: 'whoosh-medium-hard', gain: .45 })); /* v14: звук склеек «вжух» (Ep1.tsx WHIP) */          // хвост комнаты до последнего кадра
+CUES.push({ t: S('split') + 5.1, type: 'lib', id: 'boom-drop-strong', gain: .8 }, { t: S('split') + 5.12, type: 'lib', id: 'impact-heavy-hard', gain: .6 });
+['fridge', 'dodep', 'dodep2', 'meetSlime', 'nah', 'gooseUp', 'chase', 'groin', 'eyes', 'walk'].forEach(id => CUES.push({ t: +(SHOT[id].b - .14).toFixed(3), type: 'lib', id: 'whoosh-medium-hard', gain: .45 })); /* v14: звук склеек «вжух» (Ep1.tsx WHIP) */          // хвост комнаты до последнего кадра
 
 // табло героя (одна функция на весь сериал): серии 2–5 начинаются с итога этой
 export const STATS_EP1 = { start: { str: 1, hp: 1, aura: 0 }, end: { str: 2, hp: 1, aura: 100 } };

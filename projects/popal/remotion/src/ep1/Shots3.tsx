@@ -112,6 +112,40 @@ export const Walk: React.FC<P> = ({ t, T }) => { const sp = 160, V = 420, off = 
     <Slime x={740} y={1730 - Math.abs(Math.sin(t * 5)) * 70} s={1.05 * SLIME_GROUND} t={T} mouth={mouth('slime', T)} squish={1 - Math.abs(Math.sin(t * 5))} look={[-.8, -.3]} />
   </Cam></Frame>); };
 
+// v16: «перед "куда мы идём" — их знакомство: что за желе и что это за мир; интерактивно, динамично, разными кадрами»
+const H = (st: React.CSSProperties): React.CSSProperties => ({ position: 'absolute', fontFamily: DISPLAY, ...st });
+// 1) карточка персонажа «ЖЕЛЕ»: стоп-кадр, наезд, характеристики выщёлкиваются
+export const MeetSlime: React.FC<P> = ({ t, T }) => { const z = lerp(1.0, 1.25, out(win(t, 0, .35))), card = spr(t, .2, { damping: 12 });
+  const rows: [string, string][] = [['ВИД', 'слайм-проводник'], ['УРОВЕНЬ', '1 (как и ты)'], ['НАВЫК', 'болтать без умолку'], ['СЛАБОСТЬ', 'солнце, соль, гуси']];
+  return (<><Frame bg="#7ac8a0"><Cam z={z} fy={1250}><Trail t={T} go={0} /><rect x={0} y={1460} width={1080} height={460} fill="#4f9e5a" />
+    <Person x={300} y={1760} s={1.0} t={T} hold="pan" expr="deadpan" eye={[.9, .2]} headTilt={6} />
+    <Slime x={720} y={1720 - Math.abs(Math.sin(t * 4)) * 30} s={2.3} t={T} squish={1 - Math.abs(Math.sin(t * 4))} look={[-.4, -.6]} mouth={.3 + .3 * Math.sin(t * 12)} /></Cam></Frame>
+    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 66% 75%, transparent 30%, rgba(10,30,20,.55) 80%)' }} />
+    <div style={H({ left: 90, top: 260, width: 900, transform: `translateX(${(1 - card) * -1100}px) rotate(-2deg)`, ...rpgPanel('#7dffb0', { padding: '24px 34px', borderRadius: 24 }) })}><Corners col="#7dffb0" />
+      <div style={{ fontSize: 26, color: '#7dffb0', letterSpacing: 6 }}>◆ НОВЫЙ СОЮЗНИК</div>
+      <div style={{ fontSize: 86, fontWeight: 900, color: '#fff', lineHeight: 1.05, textShadow: '0 0 26px #3aff8a' }}>ЖЕЛЕ</div>
+      {rows.map(([a, b], k) => <div key={k} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 32, color: '#e8fff0', marginTop: 10, opacity: clamp((t - .45 - k * .22) / .12), transform: `translateX(${(1 - clamp((t - .45 - k * .22) / .15)) * 60}px)` }}>
+        <span style={{ color: '#9adfb8' }}>{a}</span><span style={{ fontFamily: FONT, fontWeight: 800 }}>{b}</span></div>)}</div>
+    <div style={H({ left: 600, top: 1160, fontSize: 40, color: '#fff', fontWeight: 900, padding: '8px 20px', background: '#1a3a2a', borderRadius: 16, transform: `scale(${spr(t, 1.3, { damping: 9 })}) rotate(4deg)` })}>ДРУЖЕЛЮБНОСТЬ: 100% 💚</div></>); };
+// 2) карта Эльдории: метки выпрыгивают, пунктир маршрута, «ВЫ ЗДЕСЬ»
+export const MeetWorld: React.FC<P> = ({ t, T }) => { const z = lerp(1.15, 1.0, out(win(t, 0, .5)));
+  const pins: [string, string, number, number, string][] = [['🌙🌙', 'Две луны', 760, 330, '#c8b8ff'], ['🏝', 'Летающие острова', 270, 520, '#9fd8ff'], ['🦢', 'Пруд с гусём-шпионом', 330, 1030, '#7fd6e6'], ['☠', 'Земли демонов', 790, 760, '#ff4a3a'], ['🍄', 'Лес-гриб', 700, 1260, '#ff8ac8'], ['📍', 'ВЫ ЗДЕСЬ', 470, 1450, '#ffd23f']];
+  return (<><Frame bg="#2a1f45"><Cam z={z}>
+    <defs><radialGradient id="mwBg" cx=".5" cy=".45" r=".7"><stop offset="0" stopColor="#3a2a6a" /><stop offset="1" stopColor="#140c28" /></radialGradient></defs>
+    <rect width={1080} height={1920} fill="url(#mwBg)" />
+    {Array.from({ length: 13 }, (_, i) => <path key={'g' + i} d={`M${i * 90},150 L${i * 90},1700 M0,${150 + i * 120} L1080,${150 + i * 120}`} stroke="#7a6ac8" strokeWidth={1.5} opacity={.18} />)}
+    {/* материк + острова-пятна */}
+    <path d="M140,900 C120,700 260,620 420,660 C560,560 760,560 880,700 C1000,820 960,1050 900,1180 C860,1380 700,1520 520,1540 C330,1560 180,1420 170,1240 C110,1120 160,1000 140,900 Z" fill="#4f9e6a" stroke="#b8ffb8" strokeWidth={6} opacity={.9} />
+    <path d="M680,620 C760,600 900,660 930,760 C950,880 860,900 780,880 C700,860 640,720 680,620 Z" fill="#5a1a2a" stroke="#ff4a3a" strokeWidth={5} />
+    {[[270, 520, 70], [420, 400, 44], [880, 420, 50]].map(([x, y, r], k) => <ellipse key={k} cx={x} cy={y + Math.sin(t * 2 + k) * 8} rx={r} ry={r * .5} fill="#7fbf8a" stroke="#dff" strokeWidth={4} />)}
+    <ellipse cx={330} cy={1030} rx={90} ry={50} fill="#7fd6e6" />
+    <path d={`M470,1450 C420,1300 330,1180 330,1030 C330,900 600,900 790,760`} stroke="#ffd23f" strokeWidth={8} fill="none" strokeDasharray="22 18" strokeDashoffset={-t * 80} opacity={clamp((t - .9) / .3)} />
+  </Cam></Frame>
+    <div style={H({ left: 0, top: 110, width: 1080, textAlign: 'center', fontSize: 30, color: '#c8b8ff', letterSpacing: 8 })}>КАРТА МИРА</div>
+    <div style={H({ left: 0, top: 150, width: 1080, textAlign: 'center', fontSize: 92, fontWeight: 900, color: '#fff', textShadow: '0 0 30px #8a5aff', transform: `scale(${spr(t, 0, { damping: 11 })})` })}>ЭЛЬДОРИЯ</div>
+    {pins.map(([e, txt, x, y, col], k) => { const k0 = spr(t, .15 + k * .17, { damping: 9 }); return <div key={k} style={H({ left: x - 200, top: y - 70, width: 400, textAlign: 'center', transform: `scale(${k0}) translateY(${Math.sin(t * 4 + k) * 6}px)` })}>
+      <div style={{ fontSize: 66 }}>{e}</div><div style={{ display: 'inline-block', fontSize: 28, fontWeight: 900, color: '#14102a', background: col, borderRadius: 12, padding: '4px 14px' }}>{txt}</div></div>; })}</>); };
+
 // ───────────── Развилка: Макс и Желе, чиби-Желе спрашивает зрителей ─────────────
 export const ForkAsk: React.FC<P> = ({ t, T }) => { const look = t < 1.6 ? -1 : t < 2.6 ? 1 : Math.sin(t * 3), point = clamp((t - .75) / .3), hop = io(win(t, .05, .6)); /* Желе прыгает с земли к камере — поэтому крупнее */
   return (<Frame bg="#ff9a7a"><Cam z={lerp(1.0, 1.05, t / dur('forkAsk'))}><Fork t={T} />
@@ -166,7 +200,7 @@ const ElfSide: React.FC<{ t: number }> = ({ t }) => (<g>{/* v2: волшебны
   {[[70, 1700], [140, 1730], [430, 1710], [480, 1740]].map(([x, y], i) => <g key={i} transform={`translate(${x},${y})`}><rect x={-6} y={-40} width={12} height={40} fill="#e8f0d8" /><ellipse cx={0} cy={-40} rx={30} ry={16} fill="#5affc8" /><Glow x={0} y={-40} r={50} c="#5affc8" o={.5 + .3 * Math.sin(t * 2 + i)} id={`elM${i}`} /></g>)}
   <rect y={1300} width={540} height={620} fill="url(#elfFog)" />
   <Motes n={34} t={t} c="#d8ffe8" seed={61} area={[0, 200, 540, 1500]} vy={-26} size={8} /></g>);
-export const FIRE_AT = 3.1; /* v15: финальный выстрел огнём (с от начала плана split) */
+export const FIRE_AT = 5.1; /* v15: финальный выстрел огнём (с от начала плана split) */
 const DragonSide: React.FC<{ t: number; k?: number }> = ({ t, k = 0 }) => { const ch = clamp((k - FIRE_AT + .8) / .8), r = Math.max(Math.max(0, Math.sin(t * 2.2)) * (1 - ch), ch), f = Math.max(0, r - .45) / .55 * (1 - ch);
   return (<g>{/* v2: логово в вулкане — скалы с подсветкой лавы, гора золота, лава, дым; дракон DragonLord */}
   <defs><linearGradient id="drBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0c0406" /><stop offset=".6" stopColor="#3a0c0c" /><stop offset="1" stopColor="#8a2a10" /></linearGradient></defs>
@@ -206,8 +240,9 @@ export const Split: React.FC<P> = ({ t, T }) => { const sh = t > FIRE_AT ? [Math
     <div style={{ marginTop: 26, opacity: out(win(t, 2.2, 2.5)) }}><span style={{ background: '#ffd23f', color: '#14121c', fontWeight: 900, fontSize: 46, padding: '12px 30px', borderRadius: 16, fontFamily: DISPLAY, boxShadow: '0 0 40px rgba(255,210,63,.7)' }}>СЕРИЯ 2 — ПО ВАШЕМУ ВЫБОРУ</span></div></div>} /><FinalFire t={t} /></div>); };
 
 // ───────────── CTA v15b (2026-12-01, «пускай в конце желе потушит огонь огнетушителем и скажет: И не забудьте подписаться…») ─────────────
-export const Cta: React.FC<P> = ({ t, T }) => { const m = mouth('slime', T), foam = out(win(t, .25, 1.3)), sub = spr(t, 1.3, { damping: 11 }), tap = t > 4.3, roll = out(win(t, 0, .35));
-  const nx = 700, ny = 1500;
+export const Cta: React.FC<P> = ({ t, T }) => { const m = mouth('slime', T), foam = out(win(t, .25, 1.3)), sub = spr(t, 1.3, { damping: 11 }), tap = t > 3.85, roll = out(win(t, 0, .35));
+  /* v16: «Бобик с озабоченным взглядом нажмёт подписаться, сверху; желе прогонит его, брызгая огнетушителем, экран всё белое» */
+  const nx = 700, ny = 1500, drop = out(win(t, 2.4, 3.2)), aim = io(win(t, 4.35, 4.65)), spray = t < 2.6 || t > 4.6, yank = io(win(t, 5.1, 5.6)), white = clamp((t - 5.4) / .7), A0 = lerp(-2.25, -1.42, aim);
   return (<><Frame bg="#1a0a08">
     <defs><radialGradient id="ctaSmoke" cx=".5" cy=".4"><stop offset="0" stopColor="#4a3a3a" /><stop offset=".6" stopColor="#24181a" /><stop offset="1" stopColor="#0a0608" /></radialGradient></defs>
     <rect width={1080} height={1920} fill="url(#ctaSmoke)" />
@@ -215,9 +250,9 @@ export const Cta: React.FC<P> = ({ t, T }) => { const m = mouth('slime', T), foa
     {Array.from({ length: 16 }, (_, i) => { const k = (t * .4 + i / 16) % 1; return <circle key={'sm' + i} cx={(i * 137) % 1080 + Math.sin(t + i) * 40} cy={1700 - k * 1500} r={60 + k * 140} fill="#6a6060" opacity={.25 * (1 - k)} />; })}
     {Array.from({ length: 22 }, (_, i) => <circle key={'cl' + i} cx={(i * 97) % 1080} cy={1850 - (i % 4) * 30} r={6 + (i % 3) * 3} fill="#ff6a1a" opacity={(.3 + .5 * Math.abs(Math.sin(t * 3 + i))) * (1 - foam * .7)} />)}
     {/* пена: струя из огнетушителя и шапки пены, растут поверх огня */}
-    {t < 2.6 && <g filter="url(#ffSoft)" opacity={clamp(t / .2) * clamp((2.6 - t) / .3)}>{[0, 1, 2].map(j => { const L = clamp((t - .05) / .4) * 1500, a = -2.25 + j * .06 + Math.sin(t * 9 + j) * .03, ex = nx + Math.cos(a) * L, ey = ny + Math.sin(a) * L;
+    {spray && <g filter="url(#ffSoft)" opacity={t < 2.6 ? clamp(t / .2) * clamp((2.6 - t) / .3) : clamp((t - 4.6) / .15)}>{[0, 1, 2].map(j => { const L = (t < 2.6 ? clamp((t - .05) / .4) : clamp((t - 4.6) / .3)) * 1500, a = A0 + j * .06 + Math.sin(t * 9 + j) * .03, ex = nx + Math.cos(a) * L, ey = ny + Math.sin(a) * L;
       return <path key={j} d={`M${nx},${ny} Q${(nx + ex) / 2 + 60},${(ny + ey) / 2 + 120} ${ex},${ey + 200}`} stroke="#ffffff" strokeWidth={60 + j * 40} fill="none" strokeLinecap="round" opacity={.8 - j * .2} />; })}</g>}
-    {t < 2.6 && Array.from({ length: 18 }, (_, i) => { const u = ((t * 1.4 + i / 18) % 1), a = -2.25 + Math.sin(i * 3) * .15, d = u * 1400; return <circle key={'fs' + i} cx={nx + Math.cos(a) * d} cy={ny + Math.sin(a) * d + 220 * u} r={30 + u * 90} fill="#ffffff" opacity={.55 * (1 - u)} />; })}
+    {spray && Array.from({ length: 18 }, (_, i) => { const u = ((t * 1.4 + i / 18) % 1), a = A0 + Math.sin(i * 3) * .15, d = u * 1400; return <circle key={'fs' + i} cx={nx + Math.cos(a) * d} cy={ny + Math.sin(a) * d + 220 * u} r={30 + u * 90} fill="#ffffff" opacity={.55 * (1 - u)} />; })}
     {Array.from({ length: 30 }, (_, i) => { const x = (i * 71) % 1120 - 20, y = 1940 - ((i * 53) % 260) * foam, r = (60 + (i % 5) * 26) * foam; return <g key={'fm' + i}><circle cx={x} cy={y} r={r} fill="#f4f8ff" /><circle cx={x - r * .3} cy={y - r * .3} r={r * .35} fill="#fff" /></g>; })}
     {/* огнетушитель */}
     <g transform={`translate(${lerp(-200, 0, roll)},0)`}>
@@ -229,10 +264,18 @@ export const Cta: React.FC<P> = ({ t, T }) => { const m = mouth('slime', T), foa
     {/* остатки огня гаснут под пеной */}
     <g opacity={1 - foam}><FinalFire t={FIRE_AT + 3} /></g>
   </Frame>
+
     {/* кнопка подписки (в стиле обычного приложения — призыв к зрителю, Inter) */}
-    {t > 1.3 && <div style={html({ left: 140, top: 520, width: 800, transform: `scale(${sub * (tap && t < 4.5 ? .94 : 1)})`, textAlign: 'center', fontFamily: 'Int' })}>
+    {t > 1.3 && <div style={html({ left: 20, top: 520, width: 800, transform: `scale(${sub * (tap && t < 4.05 ? .9 : 1)})`, opacity: 1 - white, textAlign: 'center', fontFamily: 'Int' })}>
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 22, background: tap ? '#3a3a48' : 'linear-gradient(135deg,#ff3a3a,#c81e3a)', color: '#fff', borderRadius: 60, padding: '26px 54px', fontSize: 64, fontWeight: 900, boxShadow: tap ? 'none' : '0 0 60px rgba(255,60,60,.7), 0 18px 40px rgba(0,0,0,.5)' }}>
         <span>{tap ? '✓' : '🔔'}</span><span>{tap ? 'ВЫ ПОДПИСАНЫ' : 'ПОДПИСАТЬСЯ'}</span></div>
       <div style={{ marginTop: 22, fontSize: 40, fontWeight: 800, color: '#ffd23f', fontFamily: DISPLAY, opacity: clamp((t - 1.8) / .3) }}>ПОМОГИ БОБИКУ!</div>
-      {t > 3.6 && t < 4.9 && <div style={{ position: 'absolute', left: 620 + lerp(200, 0, out(win(t, 3.6, 4.3))), top: -10 + lerp(200, 0, out(win(t, 3.6, 4.3))), fontSize: 90 }}>👆</div>}</div>}
-  </>); };
+      {tap && t < 4.4 && [0, 1].map(i => { const u = clamp((t - 3.85 - i * .1) / .45); return <div key={i} style={{ position: 'absolute', left: 400 - u * 300, top: 30 - u * 100, width: 400 + u * 600, height: 120 + u * 200, borderRadius: 999, border: `${8 * (1 - u)}px solid #fff`, opacity: 1 - u }} />; })}</div>}
+    {/* Бобик свешивается сверху вниз головой — озабоченно тянется к кнопке; потом его смывает пеной вверх */}
+    {t > 2.4 && <svg width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0 }}><g transform={`translate(0,${lerp(-1000, 0, drop) - yank * 1100}) rotate(${Math.sin(t * 2.4) * 4 + yank * 30} 900 0)`}>
+      <path d={`M900,-40 L900,${150}`} stroke="#d8d0c0" strokeWidth={6} />
+      <Person x={900} y={140} s={.95} t={T} rot={180} pose={t > 3.45 ? { armL: [.9, -1.2], armR: [-.4, .4], legL: [-.1, .1], legR: [.1, -.1] } : { armL: [.3, -.2], armR: [-.3, .2], legL: [-.1, .1], legR: [.1, -.1] }}
+        expr={t > 4.6 ? 'scared' : 'sad'} eye={t > 4.6 ? [0, 0] : [-.8, .6]} mouth={t > 4.6 ? .8 : 0} noBlink={t > 4.6} shadow={false} />
+      {t > 3.45 && t < 4.7 && (() => { const r = out(win(t, 3.45, 3.85)); const hx = lerp(860, 730, r), hy = lerp(640, 590, r); return <g><path d={`M890,650 L${hx},${hy}`} stroke="#9aa0b8" strokeWidth={36} strokeLinecap="round" /><circle cx={hx} cy={hy} r={22} fill="#f6d2b8" stroke="#3a2a2a" strokeWidth={4} /></g>; })()}</g></svg>}
+    {t > 4.75 && t < 5.7 && <div style={html({ left: 330, top: 260, fontSize: 120, fontWeight: 900, fontFamily: DISPLAY, color: '#fff', WebkitTextStroke: '10px #14121c', paintOrder: 'stroke fill', transform: `rotate(-10deg) scale(${spr(t, 4.75, { damping: 8 })})` })}>ПШШШ!</div>}
+    <AbsoluteFill style={{ background: '#fff', opacity: white }} /></>); };
