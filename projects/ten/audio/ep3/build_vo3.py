@@ -4,7 +4,7 @@ import json, os, subprocess, sys
 R0 = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, R0)
 from timing import load
 PART = os.environ.get('EP2_PART', 'main'); TM = load(); AT = TM['at']
-VO = os.path.join(R0, '..', '..', 'vo'); cfg = json.load(open(os.path.join(VO, 'ep3-en.json'))); role = {l['id']: l['role'] for l in cfg['lines']}
+VO = os.path.join(R0, '..', '..', 'vo'); cfg = json.load(open(os.path.join(VO, 'ep3v2-en.json'))); role = {l['id']: l['role'] for l in cfg['lines']}
 FX = {'senya_en': "highpass=f=90,equalizer=f=3200:t=q:w=1:g=2,acompressor=threshold=-20dB:ratio=3:makeup=3",
       'mia_en': "highpass=f=110,equalizer=f=3500:t=q:w=1:g=2,acompressor=threshold=-20dB:ratio=3:makeup=3",
       'shadow2_en': "highpass=f=100,equalizer=f=2800:t=q:w=1:g=4,acompressor=threshold=-22dB:ratio=4:makeup=5,volume=6dB,alimiter=limit=0.95",
@@ -18,7 +18,7 @@ FX = {'senya_en': "highpass=f=90,equalizer=f=3200:t=q:w=1:g=2,acompressor=thresh
 ins, flt = ['-f', 'lavfi', '-t', str(TM['total']), '-i', 'anullsrc=r=48000:cl=mono'], ['[0:a]anull[a0]']  # якорь с 0 с: amix иначе сдвигает всё на задержку первой реплики
 EXTRA = {}
 for lid, t in sorted(list(AT.items()) + list(EXTRA.items()), key=lambda x: x[1]):
-    f = os.path.join(VO, 'ep3en', lid + '.wav')
+    f = os.path.join(VO, 'ep3v2', lid + '.wav')
     if not os.path.exists(f): print('нет', lid); continue
     k = len(flt); ins += ['-i', f]; ms = int(t * 1000)
     flt.append(f"[{k}:a]{FX[role[lid]]}{'' if role[lid] == 'narrator_en' else ',atempo=1.1'},aresample=48000,adelay={ms}|{ms},apad[a{k}]")
