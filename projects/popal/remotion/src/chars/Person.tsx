@@ -172,7 +172,7 @@ export const Person: React.FC<PersonProps> = (p) => {
   const isCourier = p.look === 'courier';
   return (<g transform={`translate(${p.x},${p.y}) rotate(${p.rot ?? 0}) scale(${(p.flip ? -1 : 1) * s * (1 + sq * .12)},${s * (1 - sq * .15)})`}>
     {p.shadow !== false && <ellipse cx={0} cy={6} rx={130} ry={20} fill="#000" opacity={.22} />}
-    <g filter="url(#charLit)" transform={`rotate(${lean * 57} 0 ${hipY})`}>
+    <g filter="url(#charLitP)" transform={`rotate(${lean * 57} 0 ${hipY})`}>
       {L.fem && <ElfHairBack L={L} t={t} headY={shY - 128} shY={shY} hang={p.hang} />}
       {L.cloak && <path d={`M-86,${shY + 2} C-120,${shY + 120} ${-150 + noise('cl', t, .6) * 12},${hipY + 60} ${-160 + noise('cl', t, .6) * 16},${hipY + 140} Q0,${hipY + 170} ${160 + noise('cl2', t, .6) * 16},${hipY + 140} C150,${hipY + 60} 120,${shY + 120} 86,${shY + 2} Z`} fill={L.cloak} />}
       {p.bowBack && <g><rect x={30} y={shY - 70} width={46} height={230} rx={14} fill="#7a4a2a" transform={`rotate(18 53 ${shY + 40})`} />{[0, 1, 2].map(i => <path key={i} d={`M${40 + i * 14},${shY - 60} l${-10 + i * 4},-60`} stroke="#7dffb0" strokeWidth={9} strokeLinecap="round" transform={`rotate(18 53 ${shY + 40})`} />)}
@@ -212,7 +212,6 @@ export const Person: React.FC<PersonProps> = (p) => {
         : !isCourier ? <>
           <path d="M-100,-20 C-104,-100 -50,-128 0,-128 C50,-128 104,-100 100,-20 C98,40 70,84 24,98 Q0,104 -24,98 C-70,84 -98,40 -100,-20 Z" fill={L.skin} />
           <ellipse cx={-100} cy={10} rx={14} ry={22} fill={L.skin} /><ellipse cx={100} cy={10} rx={14} ry={22} fill={L.skin} />
-          <path d="M-70,58 C-56,86 -30,98 0,100 C30,98 56,86 70,58" stroke="#8a6a5a" strokeWidth={10} fill="none" opacity={.13} strokeDasharray="2 7" strokeLinecap="round" />
           <Face t={t} expr={p.expr ?? 'neutral'} mouth={p.mouth} eye={p.eye} lid={p.lid} noBlink={p.noBlink} L={L} seed={Math.round(p.x)} sweat={p.sweat} blush={p.blush} />
           <Hair L={L} t={t} />
           {p.hat && <g transform="translate(0,-132)">{p.hat}</g>}

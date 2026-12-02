@@ -14,6 +14,14 @@ export const LitDefs: React.FC<{ light?: string; shade?: string; k?: number }> =
     <feFlood floodColor={light} floodOpacity={.75 * k} /><feComposite in2="rimB" operator="in" result="rimC" /><feComposite in="rimC" in2="SourceAlpha" operator="in" result="rim" />
     <feOffset in="SourceAlpha" dx={22} dy={-16} result="o2" /><feComposite in="SourceAlpha" in2="o2" operator="out" result="shA" /><feGaussianBlur in="shA" stdDeviation={7} result="shB" />
     <feFlood floodColor={shade} floodOpacity={.42 * k} /><feComposite in2="shB" operator="in" result="shC" /><feComposite in="shC" in2="SourceAlpha" operator="in" result="sh" />
+    <feMerge><feMergeNode in="outline" /><feMergeNode in="SourceGraphic" /><feMergeNode in="sh" /><feMergeNode in="rim" /></feMerge></filter>
+  {/* v21 (2026-12-02, «лицо не делай грязным»): Person — собственная тень только ниже подбородка (y > −505 в координатах Person) */}
+  <filter id="charLitP" x="-15%" y="-15%" width="130%" height="130%" colorInterpolationFilters="sRGB">
+    <feMorphology in="SourceAlpha" operator="dilate" radius={3.2} result="dil" /><feFlood floodColor="#160c1c" result="ink" /><feComposite in="ink" in2="dil" operator="in" result="outline" />
+    <feOffset in="SourceAlpha" dx={-9} dy={7} result="o1" /><feComposite in="SourceAlpha" in2="o1" operator="out" result="rimA" /><feGaussianBlur in="rimA" stdDeviation={1.6} result="rimB" />
+    <feFlood floodColor={light} floodOpacity={.75 * k} /><feComposite in2="rimB" operator="in" result="rimC" /><feComposite in="rimC" in2="SourceAlpha" operator="in" result="rim" />
+    <feOffset in="SourceAlpha" dx={22} dy={-16} result="o2" /><feComposite in="SourceAlpha" in2="o2" operator="out" result="shA" /><feGaussianBlur in="shA" stdDeviation={7} result="shB" />
+    <feFlood x={-3000} y={-505} width={6000} height={4000} floodColor={shade} floodOpacity={.42 * k} /><feComposite in2="shB" operator="in" result="shC" /><feComposite in="shC" in2="SourceAlpha" operator="in" result="sh" />
     <feMerge><feMergeNode in="outline" /><feMergeNode in="SourceGraphic" /><feMergeNode in="sh" /><feMergeNode in="rim" /></feMerge></filter></defs>);
 export const Frame: React.FC<{ children: React.ReactNode; bg?: string; style?: React.CSSProperties; light?: string; shade?: string }> = ({ children, bg = '#000', style, light, shade }) =>
   <AbsoluteFill style={{ background: bg, ...style }}><svg viewBox="0 0 1080 1920" width="1080" height="1920" style={{ position: 'absolute', inset: 0 }}><LitDefs light={light} shade={shade} />{children}</svg></AbsoluteFill>;
