@@ -74,21 +74,21 @@ const ChairBack: React.FC = () => (
   </Svg>
 );
 
-const ChairFront: React.FC<{ t: number; u: number }> = ({ t, u }) => (
+const ChairFront: React.FC<{ t: number; u: number; cat?: Record<string, unknown> }> = ({ t, u, cat }) => (
   <Svg>
     <path d="M300,1180 L300,520 C300,400 380,360 540,360 C700,360 780,400 780,520 L780,1180 Z" fill="url(#lea)" />
     {Array.from({ length: 12 }, (_, i) => <circle key={i} cx={380 + (i % 4) * 107} cy={470 + Math.floor(i / 4) * 110} r={8} fill="#2e0b0a" />)}
-    <g transform="translate(540,720) scale(1.18)"><Cat id="hk" t={t} lid={.42 - .2 * clamp((u - .2) / .3) + .25 * clamp((u - 1.0) / .3)} look={[0, .1]} turn={Math.sin(t * .8) * .12} tilt={-4 + 4 * clamp(u / .6)} smirk={.8} /></g>
+    <g transform="translate(540,720) scale(1.18)"><Cat id={String((cat && cat.id) || "hk")} t={t} lid={.42 - .2 * clamp((u - .2) / .3) + .25 * clamp((u - 1.0) / .3)} look={[0, .1]} turn={Math.sin(t * .8) * .12} tilt={-4 + 4 * clamp(u / .6)} smirk={.8} {...cat} /></g>
     <path d="M250,1000 C250,940 300,930 330,960 L330,1180 L250,1180 Z" fill="#4a1512" /><path d="M830,1000 C830,940 780,930 750,960 L750,1180 L830,1180 Z" fill="#4a1512" />
   </Svg>
 );
 
-export const Chair: React.FC<{ t: number; spin: number; u: number }> = ({ t, spin, u }) => {
+export const Chair: React.FC<{ t: number; spin: number; u: number; cat?: Record<string, unknown> }> = ({ t, spin, u, cat }) => {
   const a = 180 * eio(clamp(spin)) + (spin > 0 && spin < 1 ? 0 : 0);
   return (
     <div style={{ position: 'absolute', inset: 0, transformStyle: 'preserve-3d', transform: `rotateY(${180 - a}deg)`, transformOrigin: '540px 900px' }}>
       <div style={{ position: 'absolute', inset: 0, backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}><ChairBack /></div>
-      <div style={{ position: 'absolute', inset: 0, backfaceVisibility: 'hidden' }}><ChairFront t={t} u={u} /></div>
+      <div style={{ position: 'absolute', inset: 0, backfaceVisibility: 'hidden' }}><ChairFront t={t} u={u} cat={cat} /></div>
     </div>
   );
 };

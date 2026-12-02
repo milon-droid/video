@@ -2,18 +2,19 @@
 import React from 'react';
 import { clamp, lerp } from './lib';
 
-type P = { id: string; t: number; turn?: number; lid?: number; look?: [number, number]; smirk?: number; suit?: boolean; tilt?: number; ear?: number; cone?: number; mouth?: number; lick?: number };
+type P = { id: string; t: number; turn?: number; lid?: number; look?: [number, number]; smirk?: number; suit?: boolean; tilt?: number; ear?: number; cone?: number; mouth?: number; lick?: number; coat?: 'orange' | 'grey'; kitten?: number };
 
-export const Cat: React.FC<P> = ({ id, t, turn = 0, lid = .38, look = [0, 0], smirk = .6, suit = true, tilt = 0, ear = 0, cone = 0, mouth = 0, lick = 0 }) => {
+export const Cat: React.FC<P> = ({ id, t, turn = 0, lid = .38, look = [0, 0], smirk = .6, suit = true, tilt = 0, ear = 0, cone = 0, mouth = 0, lick = 0, coat = 'orange', kitten = 0 }) => {
+  const C = coat === 'grey' ? ['#e9eef2', '#b9c2cc', '#8a95a3', '#5c6672', '#6b7684'] : ['#ffd08a', '#f3a24c', '#d37a2e', '#9c4f18', '#b8571d'];
   const g = (n: string) => `${id}-${n}`;
   const bt = (t + .9) % 4.1; const blink = bt < .16 ? Math.sin(bt / .16 * Math.PI) : 0;
   const L = clamp(Math.max(lid, blink));
   const fx = turn * 26; // сдвиг черт лица
   const breathe = Math.sin(t * 2.2) * 3;
   const eye = (m: number) => {
-    const cx = m * 54 + fx * (m === Math.sign(turn) ? 1.25 : .8); const sc = 1 - Math.abs(turn) * .18 * (m === Math.sign(turn) ? 1 : -.6);
+    const cx = m * (54 - kitten * 4) + fx * (m === Math.sign(turn) ? 1.25 : .8); const sc = 1 - Math.abs(turn) * .18 * (m === Math.sign(turn) ? 1 : -.6);
     return (
-      <g transform={`translate(${cx},-8) scale(${sc},1)`}>
+      <g transform={`translate(${cx},-8) scale(${sc * (1 + kitten * .35)},${1 + kitten * .35})`}>
         <clipPath id={g('e' + m)}><path d="M-36,2 C-26,-22 24,-24 36,-2 C26,20 -24,22 -36,2 Z" /></clipPath>
         <path d="M-40,2 C-28,-28 28,-30 40,-2 C28,24 -28,26 -40,2 Z" fill="#7a3a14" opacity={.5} />
         <g clipPath={`url(#${g('e' + m)})`}>
@@ -34,10 +35,10 @@ export const Cat: React.FC<P> = ({ id, t, turn = 0, lid = .38, look = [0, 0], sm
     <g>
       <defs>
         <radialGradient id={g('fur')} gradientUnits="userSpaceOnUse" cx={-60} cy={-90} r={330}>
-          <stop offset="0" stopColor="#ffd08a" /><stop offset=".35" stopColor="#f3a24c" /><stop offset=".75" stopColor="#d37a2e" /><stop offset="1" stopColor="#9c4f18" />
+          <stop offset="0" stopColor={C[0]} /><stop offset=".35" stopColor={C[1]} /><stop offset=".75" stopColor={C[2]} /><stop offset="1" stopColor={C[3]} />
         </radialGradient>
         <radialGradient id={g('body')} gradientUnits="userSpaceOnUse" cx={-60} cy={140} r={360}>
-          <stop offset="0" stopColor="#f6b15c" /><stop offset=".6" stopColor="#cf7a30" /><stop offset="1" stopColor="#8a4515" />
+          <stop offset="0" stopColor={C[1]} /><stop offset=".6" stopColor={C[2]} /><stop offset="1" stopColor={C[3]} />
         </radialGradient>
         <radialGradient id={g('iris')} cx=".45" cy=".4" r=".7"><stop offset="0" stopColor="#f4f08a" /><stop offset=".55" stopColor="#b7c83c" /><stop offset="1" stopColor="#5d7a1e" /></radialGradient>
         <radialGradient id={g('white')} cx=".4" cy=".3" r=".8"><stop offset="0" stopColor="#ffffff" /><stop offset=".7" stopColor="#fbeedd" /><stop offset="1" stopColor="#e2c9aa" /></radialGradient>
@@ -72,8 +73,8 @@ export const Cat: React.FC<P> = ({ id, t, turn = 0, lid = .38, look = [0, 0], sm
         <path d={HEAD} fill={`url(#${g('fur')})`} />
         <g clipPath={`url(#${g('hc')})`}>
           {/* «M» на лбу и полосы */}
-          {[-1, 0, 1].map((k) => <path key={k} d={`M${k * 26 + fx * .9},-118 C${k * 22 + fx * .9},-96 ${k * 16 + fx * .9},-80 ${k * 14 + fx * .9},-62`} stroke="#b8571d" strokeWidth={10 - Math.abs(k) * 2} strokeLinecap="round" fill="none" opacity={.75} />)}
-          {[-1, 1].map((m) => [0, 1, 2].map((k) => <path key={m + '' + k} d={`M${m * (150 - k * 6)},${-20 + k * 26} Q${m * (120 - k * 4)},${-14 + k * 26} ${m * (102 - k * 4)},${-2 + k * 28}`} stroke="#b8571d" strokeWidth={8} strokeLinecap="round" fill="none" opacity={.7} />))}
+          {[-1, 0, 1].map((k) => <path key={k} d={`M${k * 26 + fx * .9},-118 C${k * 22 + fx * .9},-96 ${k * 16 + fx * .9},-80 ${k * 14 + fx * .9},-62`} stroke={C[4]} strokeWidth={10 - Math.abs(k) * 2} strokeLinecap="round" fill="none" opacity={.75} />)}
+          {[-1, 1].map((m) => [0, 1, 2].map((k) => <path key={m + '' + k} d={`M${m * (150 - k * 6)},${-20 + k * 26} Q${m * (120 - k * 4)},${-14 + k * 26} ${m * (102 - k * 4)},${-2 + k * 28}`} stroke={C[4]} strokeWidth={8} strokeLinecap="round" fill="none" opacity={.7} />))}
           <path d={HEAD} fill="none" stroke={`url(#${g('rim')})`} strokeWidth={22} style={{ filter: 'blur(5px)' }} />
           <ellipse cx={0} cy={120} rx={160} ry={50} fill="#7a3a10" opacity={.35} style={{ filter: 'blur(14px)' }} />
         </g>
