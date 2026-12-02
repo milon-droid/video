@@ -34,7 +34,6 @@ export const ArchivePhoto: React.FC<{ t: number; p: PhotoSpec }> = ({ t, p }) =>
         {/* скотч */}
         {[[-30, -18, -38], [w - 90, -18, 34]].map(([x, yy, r], i) => <div key={i} style={{ position: 'absolute', left: x, top: yy, width: 120 * w / 900 + 50, height: 46, background: 'rgba(255,248,220,.55)', border: '1px solid rgba(160,140,90,.35)', transform: `rotate(${r}deg)`, boxShadow: '0 2px 4px rgba(0,0,0,.15)' }} />)}
         {/* плашка ARCHIVE */}
-        {p.tag !== '' && <div style={{ position: 'absolute', left: 50, top: 44, background: '#c9a24a', color: '#1a1206', fontFamily: 'JBM', fontWeight: 800, fontSize: 24, letterSpacing: 4, padding: '6px 14px', border: '3px solid #1a1206', transform: 'rotate(-4deg)' }}>{p.tag ?? 'ARCHIVE'}</div>}
       </div>
     </AbsoluteFill>
   );
