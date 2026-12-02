@@ -30,9 +30,9 @@ const PhoneUI: React.FC<{ t: number; t0: number; x: number; y: number; lines: [s
 
 // ───────────────────────── 1. КВАРТИРА: голодный Макс заказывает донер ─────────────────────────
 export const Room: React.FC<P> = ({ t, T }) => { const growl = t > 1.6 && t < 2.5, s = growl ? [Math.sin(t * 60) * 4, 0] : [0, 0], order = t > 2.8;
-  return (<><Frame bg="#2a2a48"><Cam z={lerp(1.0, 1.1, io(win(t, 0, dur('room'))))} fy={1200} dx={s[0]}><Apartment3 t={T} /><Glow x={545} y={900} r={250} c="#9fc0ff" o={.5} id="hairRim" />
+  return (<><Frame bg="#2a2a48"><Cam z={lerp(1.0, 1.1, io(win(t, 0, dur('room'))))} fy={1200} dx={s[0]}><g transform="translate(540,1060) scale(.8) translate(-540,-1060)">{/* v16: комната шире (отъезд камеры, как в v14) */}<Apartment3 t={T} /><Glow x={545} y={900} r={250} c="#9fc0ff" o={.5} id="hairRim" />
     <Person x={540} y={1610} s={1.15} t={T} hold="phone" pose={{ armR: [.3, -2.0], armL: [-.2, 1.9], legL: [-1.4, 1.5], legR: [-1.3, 1.4], hip: 40 }} expr={growl ? 'pain' : order ? 'happy' : 'deadpan'} eye={[-.2, .6]} headTilt={-4} />
-    <Glow x={600} y={1080} r={260} c="#4ad0ff" o={.35} id="phG" />
+    <Glow x={600} y={1080} r={260} c="#4ad0ff" o={.35} id="phG" /></g>
   </Cam></Frame>
     {growl && <Onomato t={t} t0={1.6} x={800} y={800} text="УРРР…" col="#ffb04a" size={110} rot={8} dur={1.0} />}
     <DeliveryApp t={t} t0={2.8} x={690} y={40} s={.68} />{/* v15b: телефон правее и выше — не закрывает лицо Бобика */}</>); };
@@ -82,9 +82,9 @@ const CourierRide: React.FC<{ x: number; y: number; s: number; t: number }> = ({
 // ───────────────────────── 3. УЛИЦА: Макс с колой, курьер с его донером ─────────────────────────
 export const StreetHit: React.FC<P> = ({ t, T }) => { const d = HIT_AT, hl = win(t, d - 1.6, d) ** 2.2, turn = t > d - 1.0;
   return (<><Frame bg="#0b1430"><Cam z={lerp(1, 1.08, io(win(t, 0, d)))} fy={1300}><Street3 t={T} />
-    {(() => { const ap = win(t, d - 2.4, d - .05) ** 2, cs = lerp(.1, 1.75, ap), cx = lerp(880, 690, ap), cy = lerp(1200, 1560, ap); /* курьер на самокате едет на камеру: фара, шлем, фиолетовый короб со звездой */
+    {(() => { const ap = win(t, d - 2.4, d - .05) ** 2, cs = lerp(.1, 1.45, ap), cx = lerp(900, 700, ap), cy = lerp(1200, 1580, ap); /* курьер на самокате едет на камеру: фара, шлем, фиолетовый короб со звездой */
       return t > d - 2.4 ? <g><Glow x={cx} y={cy - 250 * cs} r={lerp(90, 520, ap)} c="#fff6d0" o={lerp(.45, .75, ap)} id="head2" /><CourierRide x={cx} y={cy} s={cs} t={T} /></g> : null; })()}
-    <Person x={lerp(380, 560, clamp(t / (d - 1)))} y={1760} s={1.2} t={T} hold="cola" pose={turn ? blendPose(POSES.stand, POSES.shrug, out(win(t, d - 1, d - .8))) : { armL: [-.2, .2], armR: [.5, -1.3] }}
+    <Person x={lerp(400, 560, clamp(t / (d - 1)))} y={1740} s={1.0} t={T} hold="cola" pose={turn ? blendPose(POSES.stand, POSES.shrug, out(win(t, d - 1, d - .8))) : { armL: [-.2, .2], armR: [.5, -1.3] }}
       expr={turn ? 'happy' : 'neutral'} eye={turn ? [.8, -.1] : [.4, 0]} headTilt={turn ? 6 : 0} />
   </Cam><rect width={1080} height={1920} fill="#fffbe8" opacity={clamp((t - (d - .3)) / .3)} /></Frame>
     <Push t={t} t0={d - 2.3} t1={d - .1} y={250} title="Ваша шавуха рядом 🛵" body={<>Курьер уже <b style={{ color: '#ff5a3a' }}>в 50 метрах</b>. Выходите!</>} /></>); };

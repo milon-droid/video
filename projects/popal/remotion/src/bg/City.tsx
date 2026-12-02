@@ -64,7 +64,8 @@ const Car: React.FC<{ x: number; y: number; s: number; col: string; flip?: boole
 
 // перспектива: точка схода (VX,VY); x,y — координаты на ближней плоскости z=1, z — глубина (1 — ближе всего)
 const VX = 820, VY = 1120;
-const P = (x: number, y: number, z: number) => [VX + (x - VX) / z, VY + (y - VY) / z];
+const ZK = 1.22; /* v16: «улицу шире» — камера отъехала назад (все глубины ×1,22), ближние дома и тротуар продлены к камере */
+const P = (x: number, y: number, z: number) => [VX + (x - VX) / (z * ZK), VY + (y - VY) / (z * ZK)];
 const poly = (pts: number[][]) => 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' L') + ' Z';
 const G = 1900; // земля на ближней плоскости
 
@@ -117,53 +118,86 @@ const House: React.FC<{ side: -1 | 1; x: number; z0: number; z1: number; top: nu
     <path d={poly([P(x, top, z0), P(x, top, z1), P(x + side * 40, top - 30, z1), P(x + side * 40, top - 30, z0)])} fill="#000" opacity={.35} />
   </g>); };
 
+
+const XL = -440, XR = 2260; /* v16: фасады левых и правых домов (улица шире) */
+// v16: клуб на ближнем левом доме — неон «КЛУБ» с диско-шаром, дверь с фиолетовым светом, канат-ограждение, бит из двери
+const Club: React.FC<{ t: number }> = ({ t }) => { const x = XL, za = 1.25, zb = 1.75, beat = Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * 2)), 6);
+  const q = (ya: number, yb: number, a: number, b: number, dx = 0) => poly([P(x + dx, ya, a), P(x + dx, ya, b), P(x + dx, yb, b), P(x + dx, yb, a)]);
+  const [sx, sy] = P(x + 60, 560, 1.6), k = 1 / (1.6 * ZK), [bx, by] = P(x + 360, 240, 1.6), hue = (t * 90) % 360;
+  return (<g>
+    <path d={q(G - FL + 300, G, za, zb)} fill="#12061e" /><path d={q(G - FL + 340, G, za + .04, zb - .04)} fill={`hsl(${280 + beat * 30},90%,${30 + beat * 25}%)`} opacity={.85} />
+    <path d={q(G - FL + 340, G, za + .04, zb - .04)} fill="#000" opacity={.35} />
+    <Glow x={P(x, G - 400, (za + zb) / 2)[0] + 40} y={P(x, G - 400, (za + zb) / 2)[1]} r={260} c="#c04aff" o={.35 + beat * .35} id="clubDoor" />
+    {[za - .12, zb + .12].map((z, i) => { const [px, py] = P(x + 180, G, z), [ph, phy] = P(x + 180, G - 420, z); return <g key={i}><path d={`M${px},${py} L${ph},${phy}`} stroke="#d8b060" strokeWidth={10 * k + 2} /><circle cx={ph} cy={phy} r={10 * k + 3} fill="#ffd27a" /></g>; })}
+    {(() => { const [a1, a2] = P(x + 180, G - 380, za - .12), [b1, b2] = P(x + 180, G - 380, zb + .12); return <path d={`M${a1},${a2} Q${(a1 + b1) / 2},${(a2 + b2) / 2 + 60 * k} ${b1},${b2}`} stroke="#c8304a" strokeWidth={22 * k + 3} fill="none" />; })()}
+    <Neon x={sx} y={sy} text="КЛУБ" col="#ff5ad9" size={86} t={t} seed={1} vertical s={k * 1.25} bad={.04} />
+    <g transform={`translate(${sx},${sy - 330 * k * 1.25}) scale(${k * 1.25})`}><path d="M0,-90 L0,-40" stroke="#888" strokeWidth={4} />
+      <circle r={52} fill="#9aa0c0" />{Array.from({ length: 30 }, (_, i) => { const a = (i % 6) / 6 * 6.28 + t * 2, r = Math.floor(i / 6) / 5 * 2 - 1, cx = Math.cos(a) * 50 * Math.sqrt(1 - r * r), cy = r * 50; return Math.cos(a) > -.2 ? <rect key={i} x={cx - 7} y={cy - 7} width={14} height={14} fill={hash(i + Math.floor(t * 8)) > .6 ? '#fff' : '#cfd4ee'} opacity={.6 + .4 * Math.cos(a)} /> : null; })}</g>
+    {Array.from({ length: 5 }, (_, i) => { const a = t * 1.6 + i * 1.26; return <path key={i} d={`M${sx},${sy - 330 * k * 1.25} L${sx + Math.cos(a) * 900},${sy - 330 * k * 1.25 + Math.sin(a) * 300 + 200}`} stroke={`hsl(${(hue + i * 70) % 360},100%,70%)`} strokeWidth={8} opacity={.18} />; })}
+    {[0, 1, 2].map(i => { const ph = (t * .9 + i / 3) % 1, [nx, ny] = P(x + 260 + ph * 200, G - 900 - ph * 500, 1.5); return <text key={i} x={nx} y={ny} fontSize={46 * k + 10} fill="#ff9af0" opacity={Math.sin(ph * Math.PI) * .9}>♪</text>; })}
+  </g>); };
+// v16: магазин «ПРОДУКТЫ» на втором левом доме — светлая витрина с полками и товаром, полосатый навес, дверь «ОТКРЫТО», вывеска-кронштейн
+const Shop: React.FC<{ t: number }> = ({ t }) => { const x = XL, za = 2.55, zb = 3.6, y1 = G - FL + 300, y0 = G - 120, k = 1 / (3.1 * ZK);
+  const q = (ya: number, yb: number, a: number, b: number, dx = 0, dx2 = dx) => poly([P(x + dx, ya, a), P(x + dx, ya, b), P(x + dx2, yb, b), P(x + dx2, yb, a)]);
+  const [sx, sy] = P(x + 260, G - FL - 160, 2.6);
+  return (<g>
+    <path d={q(y1, y0, za, zb)} fill="#fff6d8" /><Glow x={P(x, (y1 + y0) / 2, (za + zb) / 2)[0]} y={P(x, (y1 + y0) / 2, (za + zb) / 2)[1]} r={220} c="#fff0b0" o={.5} id="shopG" />
+    {[0, 1, 2, 3].map(r => { const y = y1 + (y0 - y1) * (r + .9) / 4.2; return <g key={r}><path d={`M${P(x, y, za).join(',')} L${P(x, y, zb).join(',')}`} stroke="#8a6a4a" strokeWidth={5} />
+      {Array.from({ length: 9 }, (_, c) => { const a = za + (zb - za) * (c + .15) / 9, b = a + (zb - za) * .07, hh = 90 + hash(r * 9 + c) * 110; return <path key={c} d={q(y - hh, y - 4, a, b)} fill={['#e5383b', '#ffd23f', '#4ac0ff', '#7dffb0', '#ff8a3a', '#fff'][Math.floor(hash(r * 13 + c * 3) * 6)]} />; })}</g>; })}
+    <path d={q(y1, y0, za, zb)} fill="none" stroke="#1a1a2a" strokeWidth={6} />
+    <path d={q(y1 - 20, y0, zb + .05, zb + .32)} fill="#2a3a5a" /><path d={q(y1 + 40, y0 - 30, zb + .08, zb + .29)} fill="#9fd8ff" opacity={.5} />
+    {(() => { const [ox, oy] = P(x, y1 + 140, zb + .185); return <g transform={`translate(${ox},${oy}) scale(${k * 1.3})`}><rect x={-80} y={-26} width={160} height={52} rx={10} fill="#0a1a10" /><text x={0} y={14} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={34} fill="#3aff8a" opacity={flick(t, 21, .03)}>ОТКРЫТО</text></g>; })()}
+    {Array.from({ length: 8 }, (_, i) => { const a = za - .05 + (zb - za + .1) * i / 8, b = a + (zb - za + .1) / 8; return <path key={'aw' + i} d={q(y1 - 40, y1 + 160, a, b, 0, 300)} fill={i % 2 ? '#fff' : '#2a8a4a'} />; })}
+    <path d={`M${P(x + 300, y1 + 160, za - .05).join(',')} L${P(x + 300, y1 + 160, zb + .05).join(',')}`} stroke="#1a4a2a" strokeWidth={6} />
+    <g transform={`translate(${sx},${sy}) scale(${k * 1.15})`}><path d="M-260,-120 L-260,-200" stroke="#3a3a4a" strokeWidth={10} />
+      <rect x={-340} y={-130} width={680} height={190} rx={26} fill="#1a6a3a" stroke="#fff" strokeWidth={8} /><rect x={-322} y={-112} width={644} height={154} rx={18} fill="none" stroke="#7dffb0" strokeWidth={4} opacity={.7} />
+      <g transform="translate(-250,-30)"><path d="M-40,-30 L-26,-30 L-10,30 L40,30 L52,-12 L-20,-12" stroke="#ffd23f" strokeWidth={10} fill="none" strokeLinejoin="round" /><circle cx={-4} cy={48} r={9} fill="#ffd23f" /><circle cx={34} cy={48} r={9} fill="#ffd23f" /></g>
+      <text x={50} y={0} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={84} fill="#fff">ПРОДУКТЫ</text>
+      <text x={50} y={46} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={34} fill="#ffd23f">24 ЧАСА · ПИВО · КОЛА</text></g>
+  </g>); };
+
 // ───── Улица v3: перспектива, тротуары, бордюр, разметка, зебра, дома, неон, провода, машины, фонари, светофор ─────
 export const Street3: React.FC<{ t: number }> = ({ t }) => {
-  const roadL = 180, roadR = 1500, far = 30;
+  const roadL = 60, roadR = 1760, far = 30; /* v16: улица шире */
   return (<g><NeonDefs />
     <CitySky t={t} h={1200} />
     <Skyline t={t} base={VY + 10} scale={.9} seed={3} />
     <rect x={0} y={VY - 140} width={1080} height={160} fill="#8a6aa8" opacity={.18} />
     {/* дома: от дальних к ближним */}
-    {[[7, 12, -6500], [4.2, 7, -9000], [2.4, 4.2, -5200], [1.1, 2.4, -8000]].map(([z0, z1, top], i) => <House key={'L' + i} side={-1} x={-60} shop={['#ffd27a', '#ff9ad8', '#8fd0ff', '#ffd27a'][i]} z0={z0} z1={z1} top={top} col={['#262a58', '#20244e', '#1c2048', '#181c40'][i]} t={t} id={i + 1} />)}
-    {[[7, 12, -5000], [4.5, 7, -8200], [2.6, 4.5, -4400], [1.2, 2.6, -7000]].map(([z0, z1, top], i) => <House key={'R' + i} side={1} x={1700} shop={['#7dffb0', '#ffd27a', '#ffb04a', '#ff9ad8'][i]} z0={z0} z1={z1} top={top} col={['#2a2e5e', '#242852', '#1e224a', '#1a1e44'][i]} t={t} id={i + 11} />)}
+    {[[7, 12, -6500], [4.2, 7, -9000], [2.4, 4.2, -5200], [.7, 2.4, -8000]].map(([z0, z1, top], i) => <House key={'L' + i} side={-1} x={XL} shop={['#ffd27a', '#ff9ad8', '#8fd0ff', '#ffd27a'][i]} z0={z0} z1={z1} top={top} col={['#262a58', '#20244e', '#1c2048', '#181c40'][i]} t={t} id={i + 1} />)}
+    {[[7, 12, -5000], [4.5, 7, -8200], [2.6, 4.5, -4400], [.7, 2.6, -7000]].map(([z0, z1, top], i) => <House key={'R' + i} side={1} x={XR} shop={['#7dffb0', '#ffd27a', '#ffb04a', '#ff9ad8'][i]} z0={z0} z1={z1} top={top} col={['#2a2e5e', '#242852', '#1e224a', '#1a1e44'][i]} t={t} id={i + 11} />)}
     {/* дорога, тротуары, бордюры */}
-    <path d={poly([P(roadL, G, 1), P(roadL, G, far), P(roadR, G, far), P(roadR, G, 1)])} fill="#1a1c2e" />
-    <path d={poly([P(-60, G, 1), P(-60, G, far), P(roadL, G, far), P(roadL, G, 1)])} fill="#2c2e44" />
-    <path d={poly([P(roadR, G, 1), P(roadR, G, far), P(1700, G, far), P(1700, G, 1)])} fill="#2c2e44" />
-    {[roadL, roadR].map(x => <path key={x} d={poly([P(x, G, 1), P(x, G, far), P(x, G - 26, far), P(x, G - 26, 1)])} fill="#4a4c66" />)}
+    <path d={poly([P(roadL, G, .7), P(roadL, G, far), P(roadR, G, far), P(roadR, G, .7)])} fill="#1a1c2e" />
+    <path d={poly([P(XL, G, .7), P(XL, G, far), P(roadL, G, far), P(roadL, G, .7)])} fill="#2c2e44" />
+    <path d={poly([P(roadR, G, .7), P(roadR, G, far), P(XR, G, far), P(XR, G, .7)])} fill="#2c2e44" />
+    {[roadL, roadR].map(x => <path key={x} d={poly([P(x, G, .7), P(x, G, far), P(x, G - 26, far), P(x, G - 26, .7)])} fill="#4a4c66" />)}
     {/* плитка тротуара */}
-    {Array.from({ length: 14 }, (_, i) => { const z = 1.1 + i * i * .12; return <path key={'tl' + i} d={`M${P(-60, G, z).join(',')} L${P(roadL, G, z).join(',')}`} stroke="#1c1e30" strokeWidth={3 / z + 1} />; })}
+    {Array.from({ length: 14 }, (_, i) => { const z = .75 + i * i * .12; return <path key={'tl' + i} d={`M${P(XL, G, z).join(',')} L${P(roadL, G, z).join(',')}`} stroke="#1c1e30" strokeWidth={3 / z + 1} />; })}
     {/* мокрый асфальт: вытянутые отражения неона и фонарей (вертикальные полосы, рябь) */}
-    {[[P(-60, 700, 2.0)[0], '#ff5ad9'], [P(-60, 600, 3.2)[0], '#4ae0ff'], [P(1700, 700, 2.2)[0], '#7dffb0'], [P(1700, 500, 3.6)[0], '#ffb04a'], [P(1320, 0, 1.6)[0], '#ffd27a']].map(([x, c], i) =>
+    {[[P(XL, 700, 2.0)[0], '#ff5ad9'], [P(XL, 600, 3.2)[0], '#4ae0ff'], [P(XR, 700, 2.2)[0], '#7dffb0'], [P(XR, 500, 3.6)[0], '#ffb04a'], [P(1500, 0, 1.6)[0], '#ffd27a']].map(([x, c], i) =>
       <g key={'rf' + i} opacity={.55}>{Array.from({ length: 6 }, (_, k) => <rect key={k} x={(x as number) - 22 + Math.sin(t * 3 + k + i) * 6} y={VY + 60 + k * 70 + Math.pow(k, 1.6) * 20} width={44 - k * 3} height={40 + k * 18} rx={10} fill={c as string} opacity={.5 - k * .07} filter="url(#soft6)" />)}</g>)}
     {/* разметка: прерывистая по центру */}
-    {Array.from({ length: 12 }, (_, i) => { const z0 = 1.5 + i * 1.6, z1 = z0 + .8; return <path key={'ln' + i} d={poly([P(830, G, z0), P(830, G, z1), P(860, G, z1), P(860, G, z0)])} fill="#d8d8c8" opacity={.75} />; })}
+    {Array.from({ length: 12 }, (_, i) => { const z0 = 1.5 + i * 1.6, z1 = z0 + .8; return <path key={'ln' + i} d={poly([P(895, G, z0), P(895, G, z1), P(925, G, z1), P(925, G, z0)])} fill="#d8d8c8" opacity={.75} />; })}
     {/* зебра на переднем плане (полосы вдоль дороги — уходят в перспективу) */}
-    {Array.from({ length: 9 }, (_, i) => { const x = roadL + 60 + i * 140; return <path key={'zb' + i} d={poly([P(x, G, 1.0), P(x, G, 1.38), P(x + 80, G, 1.38), P(x + 80, G, 1.0)])} fill="#e8e8f0" opacity={.82} />; })}
+    {Array.from({ length: 12 }, (_, i) => { const x = roadL + 60 + i * 140; return <path key={'zb' + i} d={poly([P(x, G, 1.0), P(x, G, 1.38), P(x + 80, G, 1.38), P(x + 80, G, 1.0)])} fill="#e8e8f0" opacity={.82} />; })}
     {/* лужи неправильной формы с отражением неба и неона */}
     {[[900, 1820, 1.0], [300, 1560, .6], [1240, 1470, .45]].map(([x, y, s], i) => <g key={'pd' + i} transform={`translate(${x},${y}) scale(${s},${s * .32})`}>
       <path d="M-160,-10 C-150,-70 -40,-90 30,-70 C110,-90 190,-40 170,10 C200,60 80,90 -10,70 C-100,96 -190,50 -160,-10 Z" fill="#2a2c50" opacity={.9} />
       <path d="M-110,-20 C-80,-50 0,-50 40,-36 C10,-10 -60,0 -110,-20 Z" fill={i % 2 ? '#4ae0ff' : '#ff5ad9'} opacity={.4} />
       <ellipse cx={(t * 50 + i * 40) % 120 - 40} cy={0} rx={(t * 90 + i * 30) % 120} ry={((t * 90 + i * 30) % 120) * .7} fill="none" stroke="#cfd8ff" strokeWidth={4 / s} opacity={.35 * (1 - ((t * 90 + i * 30) % 120) / 120)} /></g>)}
-    {/* машины: припаркованные + едет вдали с фарами */}
-    <Car x={P(1380, G, 3.0)[0]} y={P(1380, G, 3.0)[1]} s={.42} col="#8a2a4a" />
-    <Car x={P(1380, G, 5.2)[0]} y={P(1380, G, 5.2)[1]} s={.24} col="#2a6a8a" />
-    {(() => { const z = 18 - ((t * 2.2) % 14); const [cx, cy] = P(560, G, z); return <g><Glow x={cx} y={cy - 30 / z} r={260 / z + 40} c="#fffbe0" o={.6} id="carHL" />
-      <circle cx={cx - 70 / z} cy={cy - 60 / z} r={14 / z + 3} fill="#fffbe0" /><circle cx={cx + 70 / z} cy={cy - 60 / z} r={14 / z + 3} fill="#fffbe0" /></g>; })()}
+    {/* v16: машин нет — на улице только курьер */}
     {/* фонари вдоль правого тротуара; ближний мерцает сильнее */}
-    {[[7, 31], [4, 32], [2.1, 33]].map(([z, sd]) => { const [x, y] = P(1560, G, z); return <Lamp key={sd} x={x} y={y} h={1000} s={1 / z} t={t} seed={sd} arm={-200} bad={sd === 33 ? .12 : .03} />; })}
+    {[[7, 31], [4, 32], [2.1, 33]].map(([z, sd]) => { const [x, y] = P(XR - 140, G, z); return <Lamp key={sd} x={x} y={y} h={1000} s={1 / z} t={t} seed={sd} arm={-200} bad={sd === 33 ? .12 : .03} />; })}
     {/* неоновые вывески на фасадах (перпендикулярно стене) */}
-    <Neon x={P(-60, 780, 1.9)[0] + 40} y={P(-60, 780, 1.9)[1]} text="ШАВА" col="#ff5ad9" size={70} t={t} seed={1} vertical s={1 / 1.6} bad={.06} />
-    <Neon x={P(-60, 500, 3.4)[0] + 26} y={P(-60, 500, 3.4)[1]} text="КАРАОКЕ" col="#4ae0ff" size={60} t={t} seed={2} vertical s={1 / 2.6} />
-    <Neon x={P(1700, 600, 2.1)[0] - 50} y={P(1700, 600, 2.1)[1]} text="ЛАПША" col="#7dffb0" size={66} t={t} seed={3} vertical s={1 / 1.8} />
-    <Neon x={P(1700, 300, 3.8)[0] - 20} y={P(1700, 300, 3.8)[1]} text="24/7" col="#ffb04a" size={70} t={t} seed={4} s={1 / 3} bad={.1} />
+    <Club t={t} />{/* v16: вместо «ШАВА» — ночной клуб */}<Shop t={t} />
+    <Neon x={P(XL, 500, 3.4)[0] + 26} y={P(XL, 500, 3.4)[1]} text="КАРАОКЕ" col="#4ae0ff" size={60} t={t} seed={2} vertical s={1 / 2.6} />
+    <Neon x={P(XR, 600, 2.1)[0] - 50} y={P(XR, 600, 2.1)[1]} text="ЛАПША" col="#7dffb0" size={66} t={t} seed={3} vertical s={1 / 1.8} />
     {/* аптечный крест */}
-    <g transform={`translate(${P(-60, 1200, 4.6)[0] + 20},${P(-60, 1200, 4.6)[1]}) scale(${1 / 4})`} opacity={flick(t, 9, .02)} filter="url(#neon)"><path d="M-30,-90 L30,-90 L30,-30 L90,-30 L90,30 L30,30 L30,90 L-30,90 L-30,30 L-90,30 L-90,-30 L-30,-30 Z" fill="#3aff8a" /></g>
+    <g transform={`translate(${P(XL, 1200, 4.6)[0] + 20},${P(XL, 1200, 4.6)[1]}) scale(${1 / 4})`} opacity={flick(t, 9, .02)} filter="url(#neon)"><path d="M-30,-90 L30,-90 L30,-30 L90,-30 L90,30 L30,30 L30,90 L-30,90 L-30,30 L-90,30 L-90,-30 L-30,-30 Z" fill="#3aff8a" /></g>
     {/* провода через улицу */}
-    {[[1.6, -300], [3.0, -200], [5, -120]].map(([z, y], i) => { const a = P(-60, y, z), b = P(1700, y + 100, z); return <path key={'w' + i} d={`M${a[0]},${a[1]} Q${(a[0] + b[0]) / 2},${(a[1] + b[1]) / 2 + 160 / z} ${b[0]},${b[1]}`} stroke="#07080f" strokeWidth={4} fill="none" />; })}
+    {[[1.6, -300], [3.0, -200], [5, -120]].map(([z, y], i) => { const a = P(XL, y, z), b = P(XR, y + 100, z); return <path key={'w' + i} d={`M${a[0]},${a[1]} Q${(a[0] + b[0]) / 2},${(a[1] + b[1]) / 2 + 160 / z} ${b[0]},${b[1]}`} stroke="#07080f" strokeWidth={4} fill="none" />; })}
     {/* светофор у перехода */}
-    <TrafficLight x={P(40, G, 1.25)[0]} y={P(40, G, 1.25)[1]} s={1.02} t={t} />
+    <TrafficLight x={P(-120, G, 1.25)[0]} y={P(-120, G, 1.25)[1]} s={1.02} t={t} />
     {/* дымка у земли и капли дождя */}
     <rect x={0} y={VY - 60} width={1080} height={400} fill="#8a6aa8" opacity={.12} />
     {Array.from({ length: 36 }, (_, i) => { const x = hash(i * 3) * 1080, y = (hash(i * 5) * 1920 + t * 1500) % 1920; return <path key={'r' + i} d={`M${x},${y} l-5,34`} stroke="#cfd8ff" strokeWidth={2} opacity={.28} />; })}
@@ -186,7 +220,7 @@ export const StreetUp: React.FC<{ t: number }> = ({ t }) => { const cx = 540, cy
         <path d={`M${R(a1, rBot).join(',')} L${R(a1, rTop).join(',')}`} stroke="#000" strokeWidth={8} opacity={.35} /></g>; })}
     {/* провода крест-накрест через зенит */}
     {[.4, 1.9, 3.1].map((a, i) => { const p0 = R(a, 1100), p1 = R(a + 3.14, 1100); return <path key={i} d={`M${p0[0]},${p0[1]} Q${cx + 40 * i},${cy + 30} ${p1[0]},${p1[1]}`} stroke="#05060c" strokeWidth={5} fill="none" />; })}
-    <Neon x={180} y={1080} text="ШАВА" col="#ff5ad9" size={74} t={t} seed={1} vertical rot={58} bad={.08} />
+    <Neon x={180} y={1080} text="КЛУБ" col="#ff5ad9" size={74} t={t} seed={1} vertical rot={58} bad={.08} />
     <Neon x={900} y={560} text="ЛАПША" col="#7dffb0" size={60} t={t} seed={3} vertical rot={-122} />
     <Glow x={880} y={600} r={260} c="#ffd27a" o={.55} id="suLamp" />
     {Array.from({ length: 40 }, (_, i) => { const a = hash(i * 3) * 6.28, r = ((hash(i * 5) * 1300 + t * 900) % 1300) + 80, [x, y] = R(a, r); return <path key={'r' + i} d={`M${x},${y} L${x + Math.cos(a) * 30},${y + Math.sin(a) * 30}`} stroke="#cfd8ff" strokeWidth={2.5} opacity={.4} />; })}

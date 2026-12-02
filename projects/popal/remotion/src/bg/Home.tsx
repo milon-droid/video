@@ -4,10 +4,11 @@
 import React from 'react';
 import { Glow } from './Bg';
 import { CitySky, Skyline, winOn } from './City';
+import { CatGirl } from '../chars/CatGirl';
 
 const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const VX = 540, VY = 760; // точка схода комнаты
-const BW = { l: 150, r: 930, t: 250, b: 1240 }; // задняя стена
+const BW = { l: 90, r: 990, t: 250, b: 1240 }; /* v16: задняя стена шире — комната просторнее */ // задняя стена
 const ext = (x: number, y: number, k: number) => [VX + (x - VX) * k, VY + (y - VY) * k];
 const poly = (p: number[][]) => 'M' + p.map(q => q.map(v => v.toFixed(1)).join(',')).join(' L') + ' Z';
 
@@ -20,7 +21,7 @@ const Stink: React.FC<{ x: number; y: number; t: number; c?: string }> = ({ x, y
   return <path key={i} d={`M${x + (i - 1) * 22},${y - k * 90} q10,-14 0,-28 q-10,-14 0,-28`} stroke={c} strokeWidth={5} fill="none" opacity={.7 * Math.sin(k * Math.PI)} strokeLinecap="round" />; })}</g>);
 
 export const Apartment3: React.FC<{ t: number }> = ({ t }) => { const k0 = (BW.l - VX) / (0 - VX) > 0 ? (0 - VX) / (BW.l - VX) : 1; // множитель до левого края
-  const kL = (0 - VX) / (BW.l - VX), kR = (1080 - VX) / (BW.r - VX), kB = (1920 - VY) / (BW.b - VY);
+  const kL = (-500 - VX) / (BW.l - VX), kR = (1580 - VX) / (BW.r - VX), kB = (2700 - VY) / (BW.b - VY); /* v16: стены и пол с запасом — комната вписана с отъездом камеры (шире, как в v14) */
   const TL = [BW.l, BW.t], TR = [BW.r, BW.t], BL = [BW.l, BW.b], BR = [BW.r, BW.b];
   const mon = .75 + .25 * Math.sin(t * 7) * Math.sin(t * 2.3);
   return (<g>
@@ -30,13 +31,13 @@ export const Apartment3: React.FC<{ t: number }> = ({ t }) => { const k0 = (BW.l
       <linearGradient id="a3Fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2e2236" /><stop offset="1" stopColor="#120c1a" /></linearGradient>
       <linearGradient id="a3Beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b8d0ff" stopOpacity=".3" /><stop offset="1" stopColor="#b8d0ff" stopOpacity="0" /></linearGradient>
       <linearGradient id="a3Sofa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6a58a0" /><stop offset="1" stopColor="#3e3068" /></linearGradient>
-      <clipPath id="a3Win"><rect x={230} y={340} width={420} height={560} /></clipPath></defs>
+      <linearGradient id="a3PstBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffb8d8" /><stop offset="1" stopColor="#b89aff" /></linearGradient><clipPath id="a3Win"><rect x={230} y={340} width={420} height={560} /></clipPath></defs>
     {/* потолок, стены, пол */}
-    <rect width={1080} height={1920} fill="#0e0a18" />
+    <rect x={-600} y={-700} width={2300} height={3500} fill="#0e0a18" />
     <path d={poly([TL, ext(TL[0], TL[1], kL), ext(BL[0], BL[1], kL), BL])} fill="url(#a3L)" />
     <path d={poly([TR, ext(TR[0], TR[1], kR), ext(BR[0], BR[1], kR), BR])} fill="url(#a3R)" />
     <path d={poly([BL, BR, ext(BR[0], BR[1], kB), ext(BL[0], BL[1], kB)])} fill="url(#a3Fl)" />
-    <path d={poly([TL, TR, ext(TR[0], TR[1], kR), [1080, 0], [0, 0], ext(TL[0], TL[1], kL)])} fill="#120e22" />
+    <path d={poly([TL, TR, ext(TR[0], TR[1], kR), [1580, -600], [-500, -600], ext(TL[0], TL[1], kL)])} fill="#120e22" />
     <rect x={BW.l} y={BW.t} width={BW.r - BW.l} height={BW.b - BW.t} fill="url(#a3Back)" />
     {/* обои: вертикальные полосы на задней стене */}
     {Array.from({ length: 10 }, (_, i) => <rect key={i} x={BW.l + i * 78} y={BW.t} width={36} height={BW.b - BW.t} fill="#fff" opacity={.025} />)}
@@ -60,18 +61,28 @@ export const Apartment3: React.FC<{ t: number }> = ({ t }) => { const k0 = (BW.l
     {/* лунный луч на пол (трапеция в перспективе) */}
     <path d={poly([[230, 940], [650, 940], [820, 1920], [-80, 1920]])} fill="url(#a3Beam)" />
     {/* правая стена: стол с монитором (синий свет), постер с кошкодевочкой (намёк!), полка */}
-    <path d={poly([[BW.r + 10, 860], [1080, 980], [1080, 1010], [BW.r + 10, 880]])} fill="#3a2e50" />
-    <path d={poly([[BW.r + 30, 700], [1060, 640], [1060, 900], [BW.r + 30, 860]])} fill="#0a0e1a" stroke="#222" strokeWidth={4} />
-    <path d={poly([[BW.r + 40, 712], [1048, 656], [1048, 888], [BW.r + 40, 850]])} fill="#2a6aff" opacity={mon} />
-    {Array.from({ length: 6 }, (_, i) => <path key={'cd' + i} d={`M${BW.r + 52},${730 + i * 20} L${BW.r + 52 + 40 + hash(i) * 50},${726 + i * 20 - (hash(i) * 50) * .5}`} stroke="#9ee8ff" strokeWidth={4} opacity={.7} />)}
+    {/* правая стена (v16: точки по перспективе стены): стол с монитором */}
+    {(() => { const rw = (k: number, y: number) => [VX + (BW.r - VX) * k, VY + (y - VY) * k]; return (<g>
+      <path d={poly([rw(1.02, 880), rw(1.7, 880), rw(1.7, 905), rw(1.02, 905)])} fill="#3a2e50" />
+      <path d={poly([rw(1.08, 640), rw(1.4, 640), rw(1.4, 860), rw(1.08, 860)])} fill="#0a0e1a" stroke="#222" strokeWidth={4} />
+      <path d={poly([rw(1.1, 652), rw(1.38, 652), rw(1.38, 848), rw(1.1, 848)])} fill="#2a6aff" opacity={mon} />
+      {Array.from({ length: 6 }, (_, i) => { const y = 672 + i * 24; return <path key={'cd' + i} d={'M' + rw(1.13, y).join(',') + ' L' + rw(1.15 + hash(i) * .18, y).join(',')} stroke="#9ee8ff" strokeWidth={4} opacity={.7} />; })}</g>); })()}
     <Glow x={1000} y={780} r={360} c="#4a8aff" o={.45 * mon} id="a3Mon" />
-    <g transform={`matrix(.62,-.1,0,1,${BW.r + 26},380)`}><rect x={0} y={0} width={190} height={250} fill="#ff6aa8" /><circle cx={95} cy={110} r={56} fill="#ffe2c8" /><path d="M48,70 L60,20 L84,62 Z M142,70 L130,20 L106,62 Z" fill="#ff6aa8" stroke="#ffe2c8" strokeWidth={8} /><circle cx={75} cy={108} r={8} fill="#2a1a40" /><circle cx={115} cy={108} r={8} fill="#2a1a40" /><path d="M86,130 Q95,138 104,130" stroke="#2a1a40" strokeWidth={4} fill="none" /><text x={95} y={225} fontSize={30} fontWeight={900} textAnchor="middle" fill="#fff" fontFamily="Unb, Mont">НЯ</text></g>
+    {/* v16: постер с кошкодевочкой — на задней стене, ровно по горизонту, рамка с паспарту и бликом стекла («фото котика неочень, по горизонту неправильно») */}
+    <g><rect x={712} y={524} width={196} height={262} rx={6} fill="#000" opacity={.35} transform="translate(8,10)" /><rect x={712} y={524} width={196} height={262} rx={6} fill="#2a1a14" /><rect x={718} y={530} width={184} height={250} rx={4} fill="#5a3a26" />
+      <rect x={730} y={542} width={160} height={226} fill="#f4ece0" /><clipPath id="a3Pst"><rect x={740} y={552} width={140} height={206} /></clipPath>
+      <g clipPath="url(#a3Pst)"><rect x={740} y={552} width={140} height={206} fill="url(#a3PstBg)" />
+        {Array.from({ length: 7 }, (_, i) => <path key={i} transform={`translate(${750 + hash(i + 40) * 120},${566 + hash(i + 50) * 170}) scale(${.5 + hash(i) * .5})`} d="M0,4 C-8,-6 -16,4 0,14 C16,4 8,-6 0,4 Z" fill="#fff" opacity={.55} />)}
+        <CatGirl x={810} y={812} s={.82} t={t * .3} hair="#ff9ac8" dress="#3a2a5a" eyes="#7dffb0" />
+        <text x={810} y={750} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={24} fill="#fff" stroke="#c23a7a" strokeWidth={6} paintOrder="stroke">NYA~</text></g>
+      <path d="M740,552 L800,552 L740,660 Z" fill="#fff" opacity={.18} /><path d="M830,552 L850,552 L740,752 L740,716 Z" fill="#fff" opacity={.1} />
+      <circle cx={810} cy={516} r={5} fill="#8a8a9a" /><path d="M714,528 L810,516 L906,528" stroke="#2a2440" strokeWidth={2} fill="none" /></g>
     {/* левая стена: полка с фигурками и гантелей-пылесборником, гирлянда */}
     <path d={poly([[20, 760], [BW.l - 10, 790], [BW.l - 10, 806], [20, 780]])} fill="#4a3a5a" />
     {[[40, 760, '#ffd23f'], [76, 768, '#7dffb0'], [110, 776, '#ff5a8a']].map(([x, y, c], i) => <rect key={i} x={x as number} y={(y as number) - 50} width={22} height={50} rx={6} fill={c as string} />)}
     {Array.from({ length: 9 }, (_, i) => { const x = 10 + i * 16, y = 300 + i * 14 + Math.sin(i) * 10; return <circle key={'gl' + i} cx={x} cy={y + 40} r={6} fill={['#ffd27a', '#ff6ad9', '#7dffb0'][i % 3]} opacity={.5 + .5 * Math.abs(Math.sin(t * 2 + i))} />; })}
     {/* часы над диваном (3 часа ночи) */}
-    <g transform="translate(800,470)"><circle r={60} fill="#f4efe6" stroke="#2a2440" strokeWidth={10} />{Array.from({ length: 12 }, (_, i) => <rect key={i} x={-2.5} y={-52} width={5} height={10} fill="#2a2440" transform={`rotate(${i * 30})`} />)}
+    <g transform="translate(810,410) scale(.85)"><circle r={60} fill="#f4efe6" stroke="#2a2440" strokeWidth={10} />{Array.from({ length: 12 }, (_, i) => <rect key={i} x={-2.5} y={-52} width={5} height={10} fill="#2a2440" transform={`rotate(${i * 30})`} />)}
       <path d="M0,0 L0,-34" stroke="#2a2a3a" strokeWidth={7} strokeLinecap="round" /><path d="M0,0 L28,0" stroke="#2a2a3a" strokeWidth={8} strokeLinecap="round" /><path d="M0,0 L0,44" stroke="#e5383b" strokeWidth={3} transform={`rotate(${t * 36})`} /><circle r={6} fill="#2a2a3a" /></g>
     {/* торшер: тёплое пятно на стене */}
     <ellipse cx={900} cy={1000} rx={180} ry={260} fill="#ffb060" opacity={.12} />
@@ -107,12 +118,14 @@ export const Fridge3: React.FC<{ t: number; open: number }> = ({ t, open }) => (
   <rect width={1080} height={1920} fill="url(#f3Wall)" />
   {/* плитка-фартук с затиркой и бликами */}
   {Array.from({ length: 10 }, (_, r) => Array.from({ length: 6 }, (_, c) => <g key={`${r}-${c}`}><rect x={740 + c * 70 - (r % 2) * 35} y={880 + r * 70} width={66} height={66} rx={4} fill="#2c2c48" /><rect x={744 + c * 70 - (r % 2) * 35} y={884 + r * 70} width={30} height={6} fill="#fff" opacity={.06} /></g>))}
-  {/* стена: календарь с зачёркнутыми днями, часы, постер «ШАВА», полка со специями, гирлянда-провод */}
-  <g transform="translate(760,250) rotate(3)"><rect x={0} y={0} width={220} height={260} rx={8} fill="#fffaf0" /><rect x={0} y={0} width={220} height={56} rx={8} fill="#e5383b" /><text x={110} y={40} fontSize={28} fontWeight={900} textAnchor="middle" fill="#fff" fontFamily="Unb, Mont">ДЕКАБРЬ</text>
-    {Array.from({ length: 28 }, (_, i) => <g key={i}><rect x={14 + (i % 7) * 28} y={70 + Math.floor(i / 7) * 44} width={22} height={34} fill="#e8e0d0" />{i < 19 && <path d={`M${14 + (i % 7) * 28},${70 + Math.floor(i / 7) * 44} l22,34 m0,-34 l-22,34`} stroke="#e5383b" strokeWidth={3} />}</g>)}
+  {/* стена: отрывной календарь «2 ДЕКАБРЯ» (v16), часы, стикер, полка со специями, гирлянда-провод */}
+  <g transform="translate(770,240) rotate(3)"><rect x={6} y={8} width={210} height={270} rx={8} fill="#000" opacity={.3} /><rect x={0} y={0} width={210} height={270} rx={8} fill="#fffaf0" />{[0, 1, 2].map(i => <path key={i} d={`M4,${262 + i * 4} L206,${262 + i * 4}`} stroke="#d8d0c0" strokeWidth={2} />)}<rect x={0} y={0} width={210} height={58} rx={8} fill="#e5383b" /><rect x={0} y={40} width={210} height={18} fill="#e5383b" /><text x={105} y={42} fontSize={30} fontWeight={900} textAnchor="middle" fill="#fff" fontFamily="Unb">ДЕКАБРЬ</text>
+    <text x={105} y={200} fontSize={150} fontWeight={900} textAnchor="middle" fill="#2a1a3a" fontFamily="Unb">2</text><text x={105} y={244} fontSize={26} fontWeight={800} textAnchor="middle" fill="#e5383b" fontFamily="Rub">СРЕДА</text>
+    <ellipse cx={105} cy={150} rx={78} ry={84} fill="none" stroke="#e5383b" strokeWidth={5} transform="rotate(-8 105 150)" opacity={.85} />
+
     <circle cx={110} cy={-6} r={8} fill="#888" /></g>
   <g transform="translate(1010,600)"><circle r={50} fill="#f4efe6" stroke="#2a2440" strokeWidth={8} /><path d="M0,0 L0,-28" stroke="#2a2a3a" strokeWidth={6} strokeLinecap="round" /><path d="M0,0 L24,6" stroke="#2a2a3a" strokeWidth={7} strokeLinecap="round" /><path d="M0,0 L0,38" stroke="#e5383b" strokeWidth={3} transform={`rotate(${t * 36})`} /></g>
-  <g transform="translate(40,120) rotate(-4)"><rect x={0} y={0} width={110} height={150} fill="#ffcf5a" /><text x={55} y={60} fontSize={46} textAnchor="middle">🌯</text><text x={55} y={124} fontSize={22} fontWeight={900} textAnchor="middle" fill="#7a2a0a" fontFamily="Unb, Mont">ШАВА</text></g>
+  <g transform="translate(40,140) rotate(-4)"><rect x={0} y={0} width={120} height={120} fill="#ffe27a" /><rect x={0} y={0} width={120} height={18} fill="#f4c94a" /><text x={60} y={58} fontSize={20} fontWeight={800} textAnchor="middle" fill="#3a2a1a" fontFamily="Rub">ПОЗВОНИТЬ</text><text x={60} y={86} fontSize={20} fontWeight={800} textAnchor="middle" fill="#3a2a1a" fontFamily="Rub">МАМЕ</text><path d="M16,98 L104,92" stroke="#e5383b" strokeWidth={4} /></g>
   <rect x={770} y={720} width={300} height={14} rx={5} fill="#4a3a5a" />
   {[0, 1, 2, 3, 4].map(i => <g key={i} transform={`translate(${790 + i * 54},720)`}><rect x={0} y={-56} width={36} height={56} rx={6} fill={['#e5383b', '#ffd23f', '#7dffb0', '#c8a8ff', '#ff9a4a'][i]} opacity={.85} /><rect x={-2} y={-66} width={40} height={14} rx={4} fill="#3a3650" /></g>)}
   {/* столешница, микроволновка, гора посуды в раковине, переполненное ведро */}
