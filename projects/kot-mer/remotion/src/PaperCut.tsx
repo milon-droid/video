@@ -21,13 +21,16 @@ const Hand: React.FC<{ t: number; u: number }> = ({ t, u }) => {
     <Svg>
       <defs>
         <linearGradient id="pcSkin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#c98a66" /><stop offset=".45" stopColor="#f2c19f" /><stop offset="1" stopColor="#d39a76" /></linearGradient>
+        <clipPath id="pcSil"><path d="M-50,510 C-60,420 -75,330 -66,250 C-72,190 -40,110 0,80 L0,-250 C0,-300 84,-300 84,-250 L84,40 C96,10 136,14 150,44 C170,30 204,40 210,74 C232,70 256,92 252,128 C268,150 262,210 240,260 C236,330 232,420 220,510 Z" /></clipPath>
+        <linearGradient id="pcShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#000" stopOpacity="0" /><stop offset=".55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#4a1e10" stopOpacity=".35" /></linearGradient>
         <linearGradient id="pcPaper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#dfe3ec" /></linearGradient>
       </defs>
-      <g transform={`translate(470,${1180 + Math.sin(t * 2) * 8}) rotate(-4)`}>
+      <g transform={`translate(${470 + Math.sin(u * 40) * 14 * Math.exp(-Math.max(0, u - .3) * 8) * (u > .3 ? 1 : 0)},${1180 + Math.sin(t * 2) * 8}) rotate(${-4 + Math.sin(t * 1.4) * 2.5 + (u > .3 ? -6 * Math.exp(-(u - .3) * 5) : 0)} 100 500)`}>
         {/* тыльная сторона правой руки (как на референсе): указательный вверх, три пальца в кулаке справа, большой поджат слева */}
-        <g stroke="#5a3420" strokeWidth={6} strokeLinejoin="round" strokeLinecap="round">
+        <path d="M-50,510 C-60,420 -75,330 -66,250 C-72,190 -40,110 0,80 L0,-250 C0,-300 84,-300 84,-250 L84,40 C96,10 136,14 150,44 C170,30 204,40 210,74 C232,70 256,92 252,128 C268,150 262,210 240,260 C236,330 232,420 220,510 Z" fill="#000" opacity={.45} transform="translate(46,40)" style={{ filter: 'blur(22px)' }} />
+        <g stroke="#7a4a30" strokeWidth={4} strokeLinejoin="round" strokeLinecap="round">
           {/* рукав */}
-          <path d="M-70,700 L-60,500 L230,500 L250,700 Z" fill="#3b5f99" />
+          <path d="M-80,1100 L-60,500 L230,500 L270,1100 Z" fill="#3b5f99" /><path d="M150,500 L230,500 L270,1100 L190,1100 Z" fill="#1f3560" stroke="none" opacity={.6} />
           {/* вся кисть одним контуром: большой палец слева, указательный вверх, костяшки кулака уступами справа */}
           <path d="M-50,510 C-60,420 -75,330 -66,250 C-72,190 -40,110 0,80 L0,-250 C0,-300 84,-300 84,-250 L84,40 C96,10 136,14 150,44 C170,30 204,40 210,74 C232,70 256,92 252,128 C268,150 262,210 240,260 C236,330 232,420 220,510 Z" fill="url(#pcSkin)" />
           {/* кулак чуть темнее, без своего контура */}
@@ -40,6 +43,13 @@ const Hand: React.FC<{ t: number; u: number }> = ({ t, u }) => {
           <path d="M150,48 C154,100 150,160 142,214" fill="none" strokeWidth={4} opacity={.7} />
           <path d="M210,78 C214,124 208,170 196,218" fill="none" strokeWidth={4} opacity={.7} />
           <path d="M84,238 C130,258 190,258 238,250" fill="none" strokeWidth={4} opacity={.55} />
+          <g stroke="none" clipPath="url(#pcSil)">
+            <rect x={-120} y={-320} width={420} height={860} fill="url(#pcShade)" />
+            <ellipse cx={-10} cy={-120} rx={120} ry={260} fill="#fff4e6" opacity={.22} style={{ filter: 'blur(20px)' }} />
+            <ellipse cx={170} cy={150} rx={120} ry={140} fill="#6a2e18" opacity={.25} style={{ filter: 'blur(24px)' }} />
+            <path d="M-50,510 C-60,420 -75,330 -66,250 C-72,190 -40,110 0,80 L0,-250 C0,-300 84,-300 84,-250 L84,40 C96,10 136,14 150,44 C170,30 204,40 210,74 C232,70 256,92 252,128 C268,150 262,210 240,260 C236,330 232,420 220,510 Z" fill="none" stroke="#9fb4ff" strokeWidth={26} opacity={.35} transform="translate(-14,0)" style={{ filter: 'blur(8px)' }} />
+            <rect x={-120} y={420} width={420} height={120} fill="#3a1a10" opacity={.35} style={{ filter: 'blur(18px)' }} />
+          </g>
           {/* ноготь */}
           <path d="M18,-246 C18,-282 66,-282 66,-246 L66,-200 C52,-192 32,-192 18,-200 Z" fill="#f6d8c8" strokeWidth={4} />
           {/* складки на суставах */}
