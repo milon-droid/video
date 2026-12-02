@@ -3,7 +3,7 @@ import React from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
 import { clamp, eio, eout, lerp } from './lib';
 
-export type PhotoSpec = { src: string; at: number; dur: number; caption: string; credit: string; w?: number; ar: number; y?: number; rot?: number; sepia?: boolean; tag?: string };
+export type PhotoSpec = { src: string; at: number; dur: number; caption: string; credit: string; w?: number; ar: number; y?: number; rot?: number; sepia?: boolean; tag?: string; x?: number };
 
 export const ArchivePhoto: React.FC<{ t: number; p: PhotoSpec }> = ({ t, p }) => {
   const u = t - p.at; if (u < -.05 || u > p.dur) return null;
@@ -13,8 +13,8 @@ export const ArchivePhoto: React.FC<{ t: number; p: PhotoSpec }> = ({ t, p }) =>
   const grain = Math.floor(t * 24) % 4;
   return (
     <AbsoluteFill style={{ pointerEvents: 'none' }}>
-      <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.35), rgba(0,0,0,.7))', opacity: k * o }} />
-      <div style={{ position: 'absolute', left: (1080 - w - 48) / 2, top: y - h / 2 - 24, width: w + 48, opacity: o,
+      <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.35))', opacity: k * o }} />
+      <div style={{ position: 'absolute', left: (p.x ?? 540) - (w + 48) / 2, top: y - h / 2 - 24, width: w + 48, opacity: o,
         transform: `translateY(${(1 - k) * -900}px) rotate(${rot}deg) scale(${lerp(1.15, 1, k)})`, filter: 'drop-shadow(0 30px 40px rgba(0,0,0,.6))' }}>
         {/* бумага */}
         <div style={{ background: 'linear-gradient(160deg,#fbf6ea 0%,#efe5cf 60%,#e4d6b8 100%)', padding: '24px 24px 0', borderRadius: 6 }}>
@@ -27,12 +27,12 @@ export const ArchivePhoto: React.FC<{ t: number; p: PhotoSpec }> = ({ t, p }) =>
           </div>
           {/* подпись + автор */}
           <div style={{ padding: '20px 6px 16px', textAlign: 'center' }}>
-            <div style={{ fontFamily: 'Mont', fontWeight: 900, fontSize: 44, color: '#2a1a0c', letterSpacing: 1, lineHeight: 1.05 }}>{p.caption}</div>
-            <div style={{ fontFamily: 'JBM', fontWeight: 700, fontSize: 24, color: '#5e4c36', marginTop: 8 }}>{p.credit}</div>
+            <div style={{ fontFamily: 'Mont', fontWeight: 900, fontSize: Math.max(30, 44 * w / 900), color: '#2a1a0c', letterSpacing: 1, lineHeight: 1.05 }}>{p.caption}</div>
+            <div style={{ fontFamily: 'JBM', fontWeight: 700, fontSize: Math.max(19, 24 * w / 900), color: '#5e4c36', marginTop: 8 }}>{p.credit}</div>
           </div>
         </div>
         {/* скотч */}
-        {[[-30, -18, -38], [w - 90, -18, 34]].map(([x, yy, r], i) => <div key={i} style={{ position: 'absolute', left: x, top: yy, width: 170, height: 52, background: 'rgba(255,248,220,.55)', border: '1px solid rgba(160,140,90,.35)', transform: `rotate(${r}deg)`, boxShadow: '0 2px 4px rgba(0,0,0,.15)' }} />)}
+        {[[-30, -18, -38], [w - 90, -18, 34]].map(([x, yy, r], i) => <div key={i} style={{ position: 'absolute', left: x, top: yy, width: 120 * w / 900 + 50, height: 46, background: 'rgba(255,248,220,.55)', border: '1px solid rgba(160,140,90,.35)', transform: `rotate(${r}deg)`, boxShadow: '0 2px 4px rgba(0,0,0,.15)' }} />)}
         {/* плашка ARCHIVE */}
         <div style={{ position: 'absolute', left: 50, top: 44, background: '#c9a24a', color: '#1a1206', fontFamily: 'JBM', fontWeight: 800, fontSize: 24, letterSpacing: 4, padding: '6px 14px', border: '3px solid #1a1206', transform: 'rotate(-4deg)' }}>{p.tag ?? 'ARCHIVE'}</div>
       </div>

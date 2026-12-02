@@ -57,10 +57,10 @@ const MKOv: React.FC<{ t: number }> = ({ t }) => t < MK.arena || t >= L('s6') ? 
 
 // архивные фото (авторы — в подписи рамки и в assets/CREDITS.md)
 export const PHOTOS: PhotoSpec[] = [
-  { src: 'photos/talkeetna-1926.jpg', at: L('s1') - .05, dur: at('s1', 'lot') - L('s1') - .2, ar: 1024 / 540, w: 940, y: 1040, rot: -2.5, sepia: true, caption: 'TALKEETNA, ALASKA · c. 1926', credit: 'Keystone View Co. · Library of Congress (public domain)' },
-  { src: 'photos/stubbs-counter.jpg', at: L('s3') - .05, dur: at('s3', 'sit') - L('s3') - .05, ar: 4 / 3, y: 900, rot: 2.5, caption: 'THE OFFICE: NAGLEY\'S STORE', credit: 'Photo: Rick Fogerty (Cowboy Rick) · CC BY-NC 2.0' },
-  { src: 'photos/stubbs-pool.jpg', at: K.tour - .05, dur: 1.75, ar: 4 / 3, y: 900, rot: -2, caption: 'VISITORS VS. THE MAYOR', credit: 'Photo: t-dawg · CC BY-NC-SA 2.0' },
-  { src: 'photos/stubbs-car.jpg', at: K.kept - .05, dur: K.you5 - K.kept - .05, ar: 4 / 3, y: 880, rot: 3, caption: 'MAYOR STUBBS, ON DUTY · 2006', credit: 'Photo: the queen of subtle · CC BY-SA 2.0', tag: 'REAL PHOTO' },
+  { src: 'photos/talkeetna-1926.jpg', at: L('s1') - .05, dur: at('s1', 'lot') - L('s1') - .2, ar: 1024 / 540, w: 800, y: 1060, rot: -2.5, sepia: true, caption: 'TALKEETNA, ALASKA · c. 1926', credit: 'Keystone View Co. · Library of Congress (public domain)' },
+  { src: 'photos/stubbs-counter.jpg', at: L('s3') - .05, dur: at('s3', 'sit') - L('s3') - .05, ar: 4 / 3, w: 500, x: 760, y: 390, rot: 4, caption: 'HIS OFFICE: NAGLEY\'S', credit: 'Photo: Rick Fogerty · CC BY-NC 2.0' },
+  { src: 'photos/stubbs-pool.jpg', at: K.tour - .05, dur: 1.75, ar: 4 / 3, w: 500, x: 320, y: 420, rot: -4, caption: 'VISITORS VS. THE MAYOR', credit: 'Photo: t-dawg · CC BY-NC-SA 2.0' },
+  { src: 'photos/stubbs-car.jpg', at: K.kept - .05, dur: K.you5 - K.kept - .05, ar: 4 / 3, w: 460, x: 285, y: 345, rot: -3, caption: 'ON DUTY · 2006', credit: 'Photo: the queen of subtle · CC BY-SA 2.0', tag: 'REAL PHOTO' },
 ];
 
 const Vig: React.FC<{ a?: number }> = ({ a = .55 }) => <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 50%, rgba(0,0,0,${a}) 100%)` }} />;
@@ -167,7 +167,7 @@ export const Full: React.FC = () => {
       {t > K.exist && t < K.exist + .25 && <AbsoluteFill style={{ background: '#d01e2a', opacity: .3 * (1 - (t - K.exist) / .25) }} />}<Vig /></>;
     capY = 1640;
   } else if (t < K.you5) { // ухмылка: фальшивая работа
-    const c = officeCam(t - K.kept); s = <OfficeSet t={t} cam={{ ...c, z: c.z + 560, y: c.y - 170 }} cat={{ id: 'fk', lid: .5, smirk: 1, tilt: 8, look: [.3, 0] }} />;
+    const c = officeCam(t - K.kept); s = <OfficeSet t={t} cam={{ ...c, z: c.z + 260, y: c.y - 40 }} cat={{ id: 'fk', lid: .5, smirk: 1, tilt: 8, look: [.3, 0] }} />;
   } else if (t < MK.arena) { const u = t - K.you5; const z = eio(clamp((t - MK.zoom) / (MK.ko - MK.zoom))); capY = t >= MK.zoom ? 1560 : 650; s = <><CouchSet t={t} u={u + 5} phone={<Chat t={t} u={u} who="HR" msg="Your employment" col="#e8402f" sub="is terminated." />} /><AbsoluteFill style={{ background: '#000', opacity: z * .7 }} /></>; }
   else if (t < L('s6')) { s = <MKArena t={t} u={t - MK.arena} />; }
   else if (t < K.newcat) { const u = t - L('s6'); s = <><Memorial2 t={t} u={u} /><Vig a={.55} /></>; }
