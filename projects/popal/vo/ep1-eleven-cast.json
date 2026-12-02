@@ -16,7 +16,8 @@
   "voice_name": "Qwen → STS (копия голоса Qwen)",
   "stability": 0.5,
   "tags": "",
-  "note": "эмоции Qwen, тембр выровнен Speech-to-Speech"
+  "note": "эмоции Qwen, тембр выровнен Speech-to-Speech",
+  "clone": "wbE4t8VFSrBo7A3bdL4W"
  },
  "courier": {
   "name": "Курьер",
@@ -41,11 +42,12 @@
   "name": "Желе",
   "char": "как желе: очень высокий писклявый мультяшный голос, выше Губки Боба",
   "voice": "QWEN",
-  "voice_name": "Qwen (прежние файлы ep1v14)",
+  "voice_name": "Qwen → STS (копия голоса Qwen)",
   "stability": 0.0,
   "tags": "[squeaky] [cheerful] [childlike]",
   "pitch": 5,
-  "note": "пользователь: Желе прежнее (Qwen); где меняется тон/текст — переозвучить в Qwen"
+  "note": "пользователь: Желе прежнее (Qwen); где меняется тон/текст — переозвучить в Qwen",
+  "clone": "3DP0tobnB9Bdh4IS9v70"
  },
  "king": {
   "name": "Король демонов",
