@@ -15,7 +15,7 @@ CHAIN = "highpass=f=85,lowpass=f=11500,acompressor=threshold=-20dB:ratio=2.5:att
 shutil.rmtree(RAW, ignore_errors=True); shutil.rmtree(OUT, ignore_errors=True); RAW.mkdir(); OUT.mkdir()
 for k in ids:
     w = SPK[k]
-    s = V / f"ep1el19/{k}.mp3" if w in ("n", "courier", "king", "succ") else V / f"ep1sts19/{k}.mp3" if w in ("max", "slime") and (V / f"ep1sts19/{k}.mp3").exists() else V / f"ep1v14/{k}.wav"
+    s = V / f"ep1el19/{k}.mp3" if w in ("n", "courier", "king", "succ") else V / f"ep1sts19/{k}.mp3" if w == "max" and (V / f"ep1sts19/{k}.mp3").exists() else V / f"ep1v14/{k}.wav"
     if not s.exists(): print("нет источника", k); continue
     af = (f"rubberband=tempo={TEMPO[k]}," if k in TEMPO else "") + "loudnorm=I=-25.8:TP=-1.5:LRA=11," + CHAIN
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(s), "-af", af, "-ar", "48000", "-ac", "1", str(RAW / f"{k}.wav")], check=True)
