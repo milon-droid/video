@@ -1,0 +1,639 @@
+[
+{
+"t": 0,
+"type": "lib",
+"id": "impact-deep-hard",
+"gain": 0.7
+},
+{
+"t": 0,
+"type": "lib",
+"id": "zip-in-hard",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 0,
+"type": "wind",
+"gain": 0.12,
+"dur": 34.08
+},
+{
+"t": 0.25,
+"type": "lib",
+"id": "whoosh-fast-soft",
+"gain": 0.4,
+"align": "start"
+},
+{
+"t": 2.85,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.5
+},
+{
+"t": 3.4,
+"type": "lib",
+"id": "notification-message-in-clear",
+"gain": 0.35,
+"align": "start"
+},
+{
+"t": 3.75,
+"type": "lib",
+"id": "notification-message-in-clear",
+"gain": 0.35,
+"align": "start"
+},
+{
+"t": 4.05,
+"type": "lib",
+"id": "notification-message-in-clear",
+"gain": 0.35,
+"align": "start"
+},
+{
+"t": 4.4,
+"type": "lib",
+"id": "digital-power-up",
+"gain": 0.4,
+"align": "start"
+},
+{
+"t": 6.8,
+"type": "wah",
+"gain": 0.45,
+"dur": 1.0
+},
+{
+"t": 7.95,
+"type": "lib",
+"id": "swipe-fast-soft",
+"gain": 0.35,
+"align": "start"
+},
+{
+"t": 8.0,
+"type": "lib",
+"id": "notification-message-in-clear",
+"gain": 0.45,
+"align": "start"
+},
+{
+"t": 10.87,
+"type": "lib",
+"id": "impact-heavy-firm",
+"gain": 0.6
+},
+{
+"t": 10.87,
+"type": "lib",
+"id": "click-clap-firm",
+"gain": 0.4
+},
+{
+"t": 13.02,
+"type": "lib",
+"id": "swipe-fast-soft",
+"gain": 0.35,
+"align": "start"
+},
+{
+"t": 13.07,
+"type": "lib",
+"id": "notification-message-in-clear",
+"gain": 0.45,
+"align": "start"
+},
+{
+"t": 16.71,
+"type": "lib",
+"id": "digital-power-up",
+"gain": 0.3,
+"align": "start"
+},
+{
+"t": 18.9,
+"type": "lib",
+"id": "swipe-fast-soft",
+"gain": 0.35,
+"align": "start"
+},
+{
+"t": 18.95,
+"type": "lib",
+"id": "notification-message-in-clear",
+"gain": 0.45,
+"align": "start"
+},
+{
+"t": 22.62,
+"type": "lib",
+"id": "swipe-fast-soft",
+"gain": 0.35,
+"align": "start"
+},
+{
+"t": 22.67,
+"type": "lib",
+"id": "notification-message-in-clear",
+"gain": 0.45,
+"align": "start"
+},
+{
+"t": 27.2,
+"type": "lib",
+"id": "notification-message-in-clear",
+"gain": 0.45,
+"align": "start"
+},
+{
+"t": 28.99,
+"type": "lib",
+"id": "pop-large-bubble",
+"gain": 0.5
+},
+{
+"t": 29.44,
+"type": "lib",
+"id": "notification-message-in-clear",
+"gain": 0.45,
+"align": "start"
+},
+{
+"t": 29.94,
+"type": "lib",
+"id": "pop-large-bubble",
+"gain": 0.5
+},
+{
+"t": 29.94,
+"type": "lib",
+"id": "shimmer-medium-bright",
+"gain": 0.3,
+"align": "start"
+},
+{
+"t": 33.68,
+"type": "lib",
+"id": "whoosh-slow-soft",
+"gain": 0.6,
+"align": "start"
+},
+{
+"t": 34.13,
+"type": "lib",
+"id": "shimmer-medium-bright",
+"gain": 0.4,
+"align": "start"
+},
+{
+"t": 34.58,
+"type": "file",
+"path": "projects/ten/audio/ep3/meow.wav",
+"gain": 0.6
+},
+{
+"t": 35.38,
+"type": "lib",
+"id": "oc-AMBForst_Night_LOOP_01",
+"gain": 0.12,
+"dur": 35.81,
+"align": "start"
+},
+{
+"t": 35.38,
+"type": "lib",
+"id": "whoosh-fast-hard",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 35.48,
+"type": "lib",
+"id": "foley-fabric-touch",
+"gain": 0.6
+},
+{
+"t": 38.56,
+"type": "lib",
+"id": "notification-message-in-clear",
+"gain": 0.45,
+"align": "start"
+},
+{
+"t": 43.83,
+"type": "lib",
+"id": "appear-burst",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 44.13,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 44.38,
+"type": "lib",
+"id": "cinematic-metal-big",
+"gain": 0.8,
+"align": "start"
+},
+{
+"t": 44.38,
+"type": "lib",
+"id": "oc-FGHTImpt_PunchHarder_OS_01",
+"gain": 0.8,
+"align": "start"
+},
+{
+"t": 44.83,
+"type": "lib",
+"id": "impact-medium-soft",
+"gain": 0.6
+},
+{
+"t": 46.87,
+"type": "lib",
+"id": "click-clap-firm",
+"gain": 0.4
+},
+{
+"t": 46.87,
+"type": "lib",
+"id": "shimmer-medium-bright",
+"gain": 0.3,
+"align": "start"
+},
+{
+"t": 48.63,
+"type": "lib",
+"id": "oc-FGHTImpt_PunchRegular_OS_01",
+"gain": 0.85,
+"align": "start"
+},
+{
+"t": 48.63,
+"type": "lib",
+"id": "impact-deep-hard",
+"gain": 0.5
+},
+{
+"t": 49.32,
+"type": "lib",
+"id": "oc-FGHTImpt_PunchRegular_OS_02",
+"gain": 0.85,
+"align": "start"
+},
+{
+"t": 49.32,
+"type": "lib",
+"id": "impact-deep-hard",
+"gain": 0.5
+},
+{
+"t": 50.01,
+"type": "lib",
+"id": "oc-FGHTImpt_PunchRegular_OS_03",
+"gain": 0.85,
+"align": "start"
+},
+{
+"t": 50.01,
+"type": "lib",
+"id": "impact-deep-hard",
+"gain": 0.5
+},
+{
+"t": 54.65,
+"type": "lib",
+"id": "whoosh-medium-hard",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 54.95,
+"type": "lib",
+"id": "oc-FGHTImpt_Kick_OS_01",
+"gain": 0.9,
+"align": "start"
+},
+{
+"t": 54.95,
+"type": "lib",
+"id": "cinematic-slam-big",
+"gain": 0.6,
+"align": "start"
+},
+{
+"t": 55.0,
+"type": "lib",
+"id": "click-clap-firm",
+"gain": 0.4
+},
+{
+"t": 56.3,
+"type": "lib",
+"id": "whoosh-medium-hard",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 56.65,
+"type": "lib",
+"id": "oc-FGHTImpt_PunchHardest_OS_01",
+"gain": 1.0,
+"align": "start"
+},
+{
+"t": 56.65,
+"type": "lib",
+"id": "cinematic-slam-big",
+"gain": 0.8,
+"align": "start"
+},
+{
+"t": 57.1,
+"type": "lib",
+"id": "impact-heavy-firm",
+"gain": 0.7
+},
+{
+"t": 60.85,
+"type": "lib",
+"id": "notification-message-in-clear",
+"gain": 0.45,
+"align": "start"
+},
+{
+"t": 63.29,
+"type": "lib",
+"id": "oc-UIMisc_Powerup_OS_01",
+"gain": 0.6,
+"align": "start"
+},
+{
+"t": 63.39,
+"type": "lib",
+"id": "digital-power-up",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 68.32,
+"type": "lib",
+"id": "whoosh-fast-hard",
+"gain": 0.6,
+"align": "start"
+},
+{
+"t": 68.62,
+"type": "lib",
+"id": "oc-FGHTImpt_PunchHardest_OS_01",
+"gain": 1.0,
+"align": "start"
+},
+{
+"t": 68.62,
+"type": "lib",
+"id": "cinematic-slam-big",
+"gain": 0.9,
+"align": "start"
+},
+{
+"t": 68.62,
+"type": "lib",
+"id": "impact-deep-hard",
+"gain": 0.7
+},
+{
+"t": 68.92,
+"type": "lib",
+"id": "click-clap-firm",
+"gain": 0.5
+},
+{
+"t": 70.79,
+"type": "lib",
+"id": "whoosh-slow-soft",
+"gain": 0.6,
+"align": "start"
+},
+{
+"t": 71.19,
+"type": "lib",
+"id": "oc-AMBForst_Night_LOOP_01",
+"gain": 0.25,
+"dur": 9.6,
+"align": "start"
+},
+{
+"t": 71.59,
+"type": "lib",
+"id": "bsb-car-start-depart",
+"gain": 0.6,
+"align": "start"
+},
+{
+"t": 72.39,
+"type": "lib",
+"id": "foley-plastic-slide",
+"gain": 0.35,
+"align": "start"
+},
+{
+"t": 72.81,
+"type": "lib",
+"id": "foley-plastic-slide",
+"gain": 0.31999999999999995,
+"align": "start"
+},
+{
+"t": 73.23,
+"type": "lib",
+"id": "foley-plastic-slide",
+"gain": 0.29,
+"align": "start"
+},
+{
+"t": 73.65,
+"type": "lib",
+"id": "foley-plastic-slide",
+"gain": 0.26,
+"align": "start"
+},
+{
+"t": 74.07,
+"type": "lib",
+"id": "foley-plastic-slide",
+"gain": 0.22999999999999998,
+"align": "start"
+},
+{
+"t": 74.49,
+"type": "lib",
+"id": "foley-plastic-slide",
+"gain": 0.19999999999999998,
+"align": "start"
+},
+{
+"t": 74.91,
+"type": "lib",
+"id": "foley-plastic-slide",
+"gain": 0.16999999999999998,
+"align": "start"
+},
+{
+"t": 75.33,
+"type": "lib",
+"id": "foley-plastic-slide",
+"gain": 0.13999999999999999,
+"align": "start"
+},
+{
+"t": 75.75,
+"type": "lib",
+"id": "foley-plastic-slide",
+"gain": 0.10999999999999999,
+"align": "start"
+},
+{
+"t": 77.59,
+"type": "lib",
+"id": "appear-burst",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 77.59,
+"type": "lib",
+"id": "shimmer-medium-bright",
+"gain": 0.5,
+"align": "start"
+},
+{
+"t": 79.44,
+"type": "lib",
+"id": "foley-fabric-touch",
+"gain": 0.6
+},
+{
+"t": 80.39,
+"type": "lib",
+"id": "whoosh-slow-soft",
+"gain": 0.6,
+"align": "start"
+},
+{
+"t": 80.79,
+"type": "lib",
+"id": "oc-AMBForst_Night_LOOP_01",
+"gain": 0.2,
+"dur": 21.45,
+"align": "start"
+},
+{
+"t": 82.89,
+"type": "lib",
+"id": "click-rocker-firm",
+"gain": 0.8
+},
+{
+"t": 88.29,
+"type": "lib",
+"id": "whoosh-medium-hard",
+"gain": 0.55,
+"align": "start"
+},
+{
+"t": 88.39,
+"type": "lib",
+"id": "shimmer-long-soft",
+"gain": 0.4,
+"align": "start"
+},
+{
+"t": 89.36,
+"type": "crackle",
+"gain": 0.35,
+"dur": 2.11
+},
+{
+"t": 93.29,
+"type": "lib",
+"id": "whoosh-medium-hard",
+"gain": 0.45,
+"align": "start"
+},
+{
+"t": 93.39,
+"type": "lib",
+"id": "shimmer-long-soft",
+"gain": 0.4,
+"align": "start"
+},
+{
+"t": 96.19,
+"type": "brush",
+"gain": 0.4,
+"dur": 1.2,
+"strokes": 4
+},
+{
+"t": 97.29,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.4
+},
+{
+"t": 97.69,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.25
+},
+{
+"t": 97.81,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.25
+},
+{
+"t": 97.93,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.25
+},
+{
+"t": 98.05,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.25
+},
+{
+"t": 98.17,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.25
+},
+{
+"t": 98.29,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.25
+},
+{
+"t": 98.41,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.25
+},
+{
+"t": 98.53,
+"type": "lib",
+"id": "click-latch-soft",
+"gain": 0.25
+}
+]

@@ -1248,12 +1248,12 @@ S.KT = (t, T) => { useSet('kitchen'); hideAll(); hide3(); const C = kitchen.cat;
 // ---- БОЙ ----
 const HP = { S: 1, B: 1 };
 const hpAt = (t, list, v0 = 1) => { let v = v0, g = v0; for (const [t0, v1] of list) { if (t > t0) { g = v; v = v1; } } const last = list.filter(([t0]) => t > t0).pop(); const gk = last ? ease(t, last[0] + .25, last[0] + .9) : 1; return [v, lerp(g, v, gk)]; };
-const GRAB = { ...POSE.stand, aR: [2.55, -.25, .35], aL: [.5, .5, 1.6], lean: -.05, headX: -.1 };
+const GRAB = { ...POSE.stand, aR: [2.0, -.1, .25], aL: [.5, .5, 1.6], lean: -.05, headX: -.1 };
 // 5. Пауза снята: Брэд держит тень за шкирку — «You done?» — «One sec.»
 S.F1 = (t, T) => { arenaSet(); const f1 = lt('f1'), f2 = lt('f2');
   BRAD_F(.55, t < .35 ? blendPose(LUNGE_B, GRAB, ease(t, 0, .35)) : GRAB, t, { mood: 'angry' });
   const bh = wpos(exSh.aR.hand); SAM_F(0, { ...LOUNGE, lL: [.3 + Math.sin(t * 4) * .25, .5], lR: [.1 - Math.sin(t * 4) * .25, .6], aL: [.2, .6, .3], aR: [1.0, -.25, 1.9], headX: .3 }, t, { mood: t > f2 ? 'calm' : 'wide', look: .2 }, { y: Math.max(.25, bh.y - 1.15), turn: .5 });
-  shade.holder.position.x = bh.x - .1; shPhone.visible = true;
+  shade.holder.position.x = bh.x - .3; shPhone.visible = true;
   const [jx, jy] = hh(t, .012, 10); cam(AX + .25 + jx, 1.4 + jy, lerp(5.6, 5.0, ease(t, 0, 3)), AX + .25, 1.35, 0, 44);
   FX = { fy: .4, fw: .4, blur: 4, bloom: .6, warm: -.08 };
   return () => { if (t < .18) { ctx.fillStyle = `rgba(255,255,255,${1 - t / .18})`; ctx.fillRect(0, 0, 1080, 1920); }
@@ -1267,7 +1267,7 @@ S.F2 = (t, T) => { arenaSet(); const f3 = lt('f3'), f4 = lt('f4'), PAN = f4 + DU
   const bh = wpos(exSh.aR.hand); const sw = ease(t, BK - .25, BK, k => k * k);
   SAM_F(t > BK ? -.1 : 0, t > PAN ? blendPose({ ...LOUNGE, aR: [1.6, -1.2, .5], headX: 0 }, SWING, sw) : { ...LOUNGE, lL: [.3 + Math.sin(t * 4) * .25, .5], lR: [.1 - Math.sin(t * 4) * .25, .6], aR: [1.0, -.25, 1.9], headX: .3 }, t,
     { mood: t > PAN ? 'angry' : t > f4 ? 'sly' : 'calm', look: .4 }, { y: t > BK ? lerp(.8, 0, drop) : Math.max(.25, bh.y - 1.15), turn: t > PAN ? Math.PI / 2 : .5 });
-  if (t <= BK) shade.holder.position.x = bh.x - .1; else shade.holder.position.x = AX - .1;
+  if (t <= BK) shade.holder.position.x = bh.x - .3; else shade.holder.position.x = AX - .1;
   shPhone.visible = t < PAN; pan.visible = t > PAN; pan.scale.setScalar(ease(t, PAN, PAN + .3, back) * 1.2);
   const sh = shakeCam(t, BK, .09); const [jx, jy] = hh(t, .012, 11);
   if (t < BK - .3) cam(AX + .25 + jx, 1.4 + jy, lerp(5.0, 4.4, ease(t, 0, BK)), AX + .25, 1.35, 0, 44);
@@ -1297,7 +1297,7 @@ S.F4 = (t, T) => { arenaSet(); const H = ['f7', 'f8', 'f9'].map(id => lt(id) + .
   SAM_F(lerp(-.4, .05, ease(t, 0, H[0])), sP, t, { mood: 'angry' });
   let sh = 0; H.forEach(h => sh += shakeCam(t, h, .06)); sh += shakeCam(t, KK, .1); const [jx, jy] = hh(t, .012, 13);
   if (t < f10 - .25) cam(AX + .2 + jx + sh, 1.3 + jy + sh, lerp(4.8, 4.3, ease(t, 0, f10)), AX + .2, 1.3, 0, 44, Math.sin(t * 3) * .03);
-  else if (t < KK - .2) { const bp = wpos(exSh.head); cam(bp.x - .7 + jx, bp.y - .3 + jy, 3.4, bp.x, bp.y - .6, 0, 40, .05); }
+  else if (t < KK - .2) { const bp = wpos(exSh.head); cam(bp.x - .9 + jx, bp.y - .2 + jy, 4.6, bp.x - .2, bp.y - .7, 0, 40, .05); }
   else cam(AX + .4 + jx + sh, 1.2 + jy + sh, 5.8, AX + .7, 1.2, 0, 48, -.05);
   FX = { fy: .42, fw: .4, blur: 4, bloom: .7, warm: -.08 };
   return () => { const [hb, gb] = hpAt(t, [[H[0], .7], [H[1], .55], [H[2], .38], [KK, .18]], .85); fightHud(t, 1, hb, { ghostB: gb });
@@ -1315,7 +1315,7 @@ S.F5 = (t, T) => { arenaSet(); const HT = .55, f12 = lt('f12'), f13 = lt('f13');
   shPhone.visible = t > f13 - .1; shPhone.rotation.set(-.4, 0, 0);
   const sh = shakeCam(t, HT, .12); const [jx, jy] = hh(t, .008, 14); const sp = wpos(shade.head);
   if (t < HT + .4) cam(AX - .3 + jx + sh, 1.25 + jy + sh, 5.0, AX + .1, 1.25, 0, 46);
-  else cam(sp.x + .5 + jx, .2 + jy, lerp(3.0, 2.6, ease(t, HT, 4)), sp.x + .35, .6, 0, 44, .05);
+  else cam(sp.x + .55 + jx, .22 + jy, lerp(2.3, 2.0, ease(t, HT, 4)), sp.x + .4, .5, 0, 44, .05);
   FX = { fy: .55, fw: .3, blur: 6, bloom: .5, warm: -.12 };
   return () => { if (t > HT + .2) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.filter = 'grayscale(.75) contrast(1.15)'; ctx.drawImage(OUTC, 0, 0); ctx.restore(); const hb = .5 + .5 * Math.sin(t * 7); const g = ctx.createRadialGradient(540, 960, 300, 540, 960, 1150); g.addColorStop(0, 'rgba(160,0,0,0)'); g.addColorStop(1, `rgba(160,0,0,${.35 + .2 * hb})`); ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920); }
     const [x, y] = headPx(shade); impact(t, HT, x, y, '#ff3a3a'); const [hs, gs] = hpAt(t, [[HT, .03]]); fightHud(t, hs, .18, { ghostS: gs });
@@ -1330,7 +1330,7 @@ S.F6 = (t, T) => { arenaSet(); const f14 = lt('f14'), f15 = lt('f15'), f16 = lt(
   shPhone.visible = t < ON + .4;
   [cloneA, cloneB].forEach((C, i) => { if (t < KO - .25 || t > KO + .3) return; fighter(C, lerp(-1.0, .1, ease(tf, KO - .25, KO)) - (i + 1) * .28, JAB_R, tf, { mood: 'angry', look: 1 }, 20 + i, { sc: 1.05, y: (i ? -.05 : .08) }); });
   const [jx, jy] = hh(t, .01, 15); const sh = shakeCam(t, KO, .14); const sp = wpos(shade.head);
-  if (t < ON + .2) cam(AX - 1.2 + jx, .2 + jy, lerp(2.6, 3.4, rise), AX - 1.35, lerp(.6, .9, rise), 0, 44, .05);
+  if (t < ON + .2) cam(AX - 1.15 + jx, .22 + jy, lerp(2.0, 2.6, rise), AX - 1.3, lerp(.5, .9, rise), 0, 44, .05);
   else if (t < f16 - .15) cam(AX - .5 + jx, 1.1 + jy, lerp(5.2, 4.4, ease(t, ON, f16)), AX - .2, 1.15, 0, 46, .04);
   else if (t < KO - .3) { const bp = wpos(exSh.head); cam(bp.x - .7 + jx, bp.y - .3 + jy, 3.2, bp.x, bp.y - .55, 0, 38); }
   else cam(AX + .3 + jx + sh, 1.2 + jy + sh, 5.6, AX + .7, 1.2, 0, 50, -.06);
@@ -1348,7 +1348,7 @@ S.F6 = (t, T) => { arenaSet(); const f14 = lt('f14'), f15 = lt('f15'), f16 = lt(
 // ---- ПОСЛЕ БОЯ: улица ----
 // 11. Брэд уезжает; его тень (в нокауте) волочится за бампером, как коврик — «Brad! Your shadow!» — «Keep it!»
 S.N1 = (t, T) => { hideAll(); hide3(); EXINK.color.set('#3a0710'); nightDoor(1, true, true); night.hyd.visible = false; car.visible = true; const n1 = lt('n1'), GO = .9;
-  const dr = ease(t, GO, GO + 4.2, k => k * k); const cx = lerp(DX2 + 2.5, DX2 - 10, dr); car.position.set(cx, 0, .9); car.rotation.y = lerp(-.62, 0, ease(t, GO, GO + .8, sm));
+  const dr = ease(t, GO, GO + 5.2, k => k * k * k); const cx = lerp(DX2 + 2.5, DX2 - 10, dr); car.position.set(cx, 0, .9); car.rotation.y = lerp(-.62, 0, ease(t, GO, GO + .8, sm));
   wheels.forEach(w => w.children.forEach(c => { if (c.geometry.type !== 'CylinderGeometry') c.rotation.z = -dr * 40; })); carBody.position.y = .01 * Math.sin(t * 30) * (t > GO ? 1 : 0); car.userData.door.rotation.y = 0;
   car.userData.lights.forEach(b => b.visible = true); headL.intensity = 0; carFill.intensity = 0;
   car.updateMatrixWorld(true); const rear = car.localToWorld(new THREE.Vector3(1.25, .05, 0));
@@ -1358,7 +1358,7 @@ S.N1 = (t, T) => { hideAll(); hide3(); EXINK.color.set('#3a0710'); nightDoor(1, 
   put(mia, DX2 + .1, -1.8, .7, { ...POSE.stand, aL: [.7, .2, 2.2] }, t, { expr: 'surprised', wide: true, lookX: .8 }, .2, 8); setFade({ root: mia.aR.el }, .2, .35, false);
   applyPose(shade, { ...POSE.wave, aR: [0, -2.4 + Math.sin(t * 9) * .4, .9] }, t, { mood: 'happy', look: 1 }, 3); placeShade(shade, { x: DX2 - 1.0, z: WN + .03, rise: 1, scale: 1.3, turn: .3, op: 1 }); shade.holder.position.y = .1;
   applyPose(miaSh, POSE.scared, t, { mood: 'wide', look: 1 }, 7); placeShade(miaSh, { x: DX2 + 1.4, z: WN + .07, rise: 1, scale: 1.3, turn: -Math.PI / 2, op: .95 }); miaSh.holder.position.y = .3;
-  const [jx, jy] = hh(t, .012, 16); cam(lerp(DX2 + 1.6, DX2 - .6, ease(t, GO, GO + 4.2, sm)) + jx, 2.1 + jy, 7.4, lerp(DX2 + 1.4, DX2 - 1.6, ease(t, GO, GO + 4.2, sm)), .9, -1.0, 50);
+  const [jx, jy] = hh(t, .012, 16); const fx = Math.max(DX2 - 3.5, Math.min(DX2 + 2.2, (car.position.x + DX2 - .3) / 2)); cam(fx + jx, 2.1 + jy, 7.4, fx - .2, .9, -1.0, 50);
   FX = { fy: .5, fw: .35, blur: 5, bloom: .55, warm: -.02 };
   return () => { car.userData.lights.forEach(b => { const p = wpos(b); const [x, y] = toScreen(p.x, p.y, p.z); const g = ctx.createRadialGradient(x, y, 3, x, y, 130); g.addColorStop(0, 'rgba(255,248,220,.9)'); g.addColorStop(1, 'rgba(255,240,200,0)'); ctx.fillStyle = g; ctx.fillRect(x - 140, y - 140, 280, 280); });
     { const p = wpos(exSh.head); const [x, y] = toScreen(p.x, p.y + .1, p.z); ctx.save(); ctx.font = '900 44px Unb'; ctx.fillStyle = '#ffd36a'; ctx.textAlign = 'center'; for (let i = 0; i < 3; i++) { const a = t * 4 + i * 2.1; ctx.fillText('★', x + Math.cos(a) * 60, y - 40 + Math.sin(a) * 20); } ctx.restore(); }
@@ -1411,7 +1411,7 @@ const seatPair = (t, { lean = 0, look = 0, kiss = 0, faceS = {}, faceM = {} } = 
 S.R1 = (t, T) => { const r1 = lt('r1'), OFF = r1 + .1; const lamp = t < OFF ? 1 : 0; roofBase(t, { lamp });
   seatPair(t, { look: ease(t, OFF + .5, OFF + 1.5), faceS: { mouth: talkG(T, 'r1'), lookX: t > OFF ? 0 : .6 }, faceM: { mouth: talkG(T, 'r2', 'r3'), lookX: t > lt('r3') ? -.7 : 0 } });
   if (t > r1 - .5 && t < OFF + .2) applyPose(hero, { ...SITF, aR: [1.2, -.9, .3], lean: .1 }, t, { expr: 'happy', smile: .6, mouth: talkG(T, 'r1') }, 1);
-  [[shade, -.55, 3], [miaSh, .1, 7]].forEach(([Sh, u, s]) => { applyPose(Sh, { ...SITF, lean: -.1 }, t, { mood: 'calm', look: s === 3 ? 1 : -1 }, s); wallPlace(Sh, u, .05, { sc: 1.25, turn: Math.PI / 2, op: lamp }); });
+  [[shade, -.75, 3], [miaSh, .25, 7]].forEach(([Sh, u, s]) => { applyPose(Sh, { ...SITF, lean: -.1 }, t, { mood: 'calm', look: s === 3 ? 1 : -1 }, s); wallPlace(Sh, u, .05, { sc: 1.25, turn: Math.PI / 2, op: lamp }); });
   const [jx, jy] = hh(t, .01, 18);
   if (t < r1 - .3) { const k = ease(t, 0, r1, sm); cam(lerp(1.8, 1.4, k) + jx, lerp(2.2, 1.7, k) + jy, lerp(3.6, 3.0, k), -.5, .5, -.3, 46); }
   else cam(.15 + jx, 1.15 + jy, lerp(2.3, 2.0, ease(t, r1, 6)), -.1, 1.2, -6, 54);
