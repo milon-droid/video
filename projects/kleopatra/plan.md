@@ -21,3 +21,12 @@
 ## Подпись к посту
 Cleopatra lived closer to the Moon landing than to the building of the Great Pyramid. 🤯 Which fact broke your brain? #history #weirdfacts #cleopatra #egypt
 Music: "Hidden Temple" (CC0, OpenGameArt).
+
+## v2 «TIME IS BROKEN» (2026-12-02) — по отзыву «мало фактов, очевидно, стиль простенький»
+- 9 фактов, 56.6 с: T. rex/стегозавр, акулы/деревья, мамонты/пирамиды, пирамида — самое высокое здание 3 800 лет, Оксфорд/ацтеки,
+  Гарвард/матанализ, факс/телефон, зажигалка/спичка, гильотина/«Звёздные войны» 1977. Клеопатра убрана (слишком известна).
+- Код: `remotion/src/Video2.tsx` (композиция TimeFacts, тайминги F, мозг-метр BRAIN), иллюстрации `Facts.tsx`. Звук `cues2.json` → `render/sfx2.wav`.
+- Фишки: 3D-карточки-дуэли, штампы OLDER/CLOSER/FINALLY/SAME YEAR с тряской, шкала «мозг взорван» 0→100 %, переходы-разрыв бумаги,
+  счётчик лет, корона перепрыгивает на собор, вспышка гильотины → кинозал, конфетти, финал-перечень 1–9 («напиши номер»).
+- Подпись: Time is broken. 🤯 Which fact broke your brain? Drop the number! #weirdfacts #history #dinosaurs
+  Sounds: Oculus Audio Pack by Meta (CC BY 4.0). Music: "Hidden Temple" (CC0, OpenGameArt).

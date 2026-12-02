@@ -32,7 +32,7 @@ const cam = (t: number) => {
   const k = eio((t - T.s5) / 1.3); return { y: lerp(Y.moon, (Y.pyr + Y.moon) / 2, k), z: lerp(Z0, .21, k) };
 };
 
-const Phrase: React.FC<{ text: string; t: number; dur: number; y?: number; size?: number; accent?: string; rot?: number }> = ({ text, t, dur, y = 470, size = 76, accent = '#c0392b', rot = -1.5 }) => {
+export const Phrase: React.FC<{ text: string; t: number; dur: number; y?: number; size?: number; accent?: string; rot?: number }> = ({ text, t, dur, y = 470, size = 76, accent = '#c0392b', rot = -1.5 }) => {
   if (t < 0 || t > dur) return null;
   const k = pop(clamp(t / .4)), out = clamp((t - dur + .18) / .18); const words = text.split(' ');
   return (
@@ -46,14 +46,14 @@ const Phrase: React.FC<{ text: string; t: number; dur: number; y?: number; size?
   );
 };
 
-const Grain = () => (
+export const Grain = () => (
   <svg width={W} height={H} style={{ position: 'absolute', inset: 0, mixBlendMode: 'multiply', opacity: .22, pointerEvents: 'none' }}>
     <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves={3} seed={7} /><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .35  0 0 0 .9 0" /></filter>
     <rect width={W} height={H} filter="url(#grain)" />
   </svg>
 );
 
-const hills = (seed: number, x0: number, x1: number, step: number, amp: number): string => { const r = rng(seed); const pts: [number, number][] = [];
+export const hills = (seed: number, x0: number, x1: number, step: number, amp: number): string => { const r = rng(seed); const pts: [number, number][] = [];
   for (let x = x0; x <= x1; x += step) pts.push([x, -amp * (.35 + r() * .65)]); return smooth(pts) + ` L${x1},400 L${x0},400 Z`; };
 const FAR = hills(3, -2000, 9000, 260, 230), MID = hills(8, -2000, 9000, 180, 120), FRONT = hills(13, -3000, 12000, 240, 60);
 const TUFTS = (() => { const r = rng(77); return Array.from({ length: 70 }, (_, i) => ({ x: -400 + i * 95 + r() * 60, y: 230 + r() * 260, s: .6 + r() * .8, k: r() < .35 ? 1 : 0 })); })();
