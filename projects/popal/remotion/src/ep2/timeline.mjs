@@ -48,23 +48,23 @@ const SPEC = [
   ['earsYes', 2.4, [['f3', .75]], [[0, 'bsb-wind-foley', .15, { dur: 1 }], [.75, 'shimmer-medium-soft', .4], [.8, 'heartbeat', .5, { dur: 1.2 }]]],
   ['law', 5.0, [['g1', .3]], [[0, 'whoosh-medium-soft', .4], [.1, 'pop-small-in', .5], [.6, 'notification-alert-clear', .4]]],
   ['sisters', 4.0, [['h1', .3], ['h2', AF('h1', .3)], ['h3', AF('h2', .2)]], [[0, 'bass-rumble-medium', .3], [.4, 'bsb-heavy-chain', .3]]],
-  ['drag', 2.4, [['h4', .6]], [[.1, 'foley-fabric-slide', .5], [.2, 'transform-stretch', .4], [.6, 'whoosh-fast-soft', .4]]],
+  ['drag', 2.0, [['h4', .6]], [[.1, 'foley-fabric-slide', .5], [.2, 'transform-stretch', .4], [.6, 'whoosh-fast-soft', .4]]],
   ['camp', 4.2, [['i1', .4]], [[0, 'crackle', .35, { dur: 4.4 }], [0, 'thud', .55], [.5, 'thud', .55], [1.0, 'thud', .55], [1.5, 'thud', .55], [2.0, 'thud', .55], [2.5, 'thud', .55], [3.0, 'thud', .55], [3.5, 'thud', .55]]],
   ['plan', 4.0, [['j1', .3], ['j2', AF('j1', .15)], ['j3', AF('j2', .15)]], [[0, 'crackle', .2, { dur: 5.6 }], [0, 'brush', .3, { dur: .8 }]]],
-  ['oops', 4.2, [['k1', 1.3], ['k2', AF('k1', .3)]], [[.0, 'oc-FGHTImpt_Kick_OS_01', .7], [.2, 'click-snap-firm', .9], [.2, 'foley-wood-touch', .6], [.55, 'whoosh-fast-soft', .5], [.85, 'cinematic-metal-big', .8, { bright: 2 }], [.9, 'props-splash', .6], [1.15, 'boom-drop-strong', .4]]],
+  ['oops', 4.2, [['k1', 1.05], ['k2', AF('k1', .3)]], [[.0, 'oc-FGHTImpt_Kick_OS_01', .7], [.2, 'click-snap-firm', .9], [.2, 'foley-wood-touch', .6], [.55, 'whoosh-fast-soft', .5], [.85, 'cinematic-metal-big', .8, { bright: 2 }], [.9, 'props-splash', .6], [1.15, 'boom-drop-strong', .4]]],
   ['backs', 2.8, [['l1', .35], ['l2', AF('l1', .2)]], [[0, 'props-splash', .5], [.05, 'whoosh-fast-soft', .5], [.4, 'impact-light-soft', .5], [.6, 'riser-2s-soft', .35], [1.0, 'sting-bold-short', .4]]],
-  ['fight', 4.4, [['m1', 1.5], ['m2', AF('m1', .05)], ['m3', 3.6]], [[.2, 'foley-wood-touch', .5], [.6, 'swish-hard', .7], [.62, 'whoosh-fast-soft', .5], [.86, 'impact-light-firm', .8], [1.75, 'swish-hard', .6], [1.95, 'bonk', .9], [1.96, 'impact-medium-firm', .5], [2.55, 'swish-hard', .6], [2.75, 'bonk', .9], [2.76, 'impact-medium-firm', .5], [3.25, 'swish-hard', .7], [3.36, 'impact-light-firm', .8]]],
+  ['fight', 4.4, [['m1', 1.25], ['m2', AF('m1', .05)], ['m3', 3.6]], [[.2, 'foley-wood-touch', .5], [.6, 'swish-hard', .7], [.62, 'whoosh-fast-soft', .5], [.86, 'impact-light-firm', .8], [1.75, 'swish-hard', .6], [1.95, 'bonk', .9], [1.96, 'impact-medium-firm', .5], [2.55, 'swish-hard', .6], [2.75, 'bonk', .9], [2.76, 'impact-medium-firm', .5], [3.25, 'swish-hard', .7], [3.36, 'impact-light-firm', .8]]],
   ['boss', 4.0, [['n1', .45], ['n2', AF('n1', .2)]], [[0, 'bass-rumble-long', .4], [.3, 'impact-heavy-hard', .7, { bright: 2 }], [1.0, 'impact-heavy-hard', .6, { bright: 2 }]]],
-  ['rico', 3.0, [['o1', 2.2]], [[.4, 'whoosh-slow-hard', .45], [.7, 'bonk', .7], [1.0, 'bonk', .7], [1.35, 'oc-GORESqsh_BloodSquishSlimy_OS_02', .5], [1.37, 'pop-large-in', .6], [1.75, 'bonk', .6], [2.0, 'cinematic-metal-massive', .6], [2.02, 'bonk', 1], [2.03, 'impact-heavy-hard', .9], [2.4, 'pop-medium-out', .6]]],
+  ['rico', 3.0, [['o1', 1.7]], [[.4, 'whoosh-slow-hard', .45], [.7, 'bonk', .7], [1.0, 'bonk', .7], [1.35, 'oc-GORESqsh_BloodSquishSlimy_OS_02', .5], [1.37, 'pop-large-in', .6], [1.75, 'bonk', .6], [2.0, 'cinematic-metal-massive', .6], [2.02, 'bonk', 1], [2.03, 'impact-heavy-hard', .9], [2.4, 'pop-medium-out', .6]]],
   ['catch', 2.2, [['o2', 1.15]], [[0, 'whoosh-medium-soft', .5], [.55, 'whoosh-fast-soft', .5], [.9, 'impact-light-firm', .7], [.92, 'tone-ding-high', .4]]],
   ['levelup', 3.6, [['p1', .5]], [[0, 'oc-MUSCStngr_LevelUpOrchestral_OS_01', .6], [.3, 'data-countup-medium', .5], [.2, 'shimmer-long-bright', .45]]],
   ['freed', 4.4, [['q1', .6], ['q2', AF('q1', .2)], ['q3', AF('q2', .25)]], [[0, 'mechanical-latch-heavy', .6], [.2, 'bsb-heavy-chain', .3], [.5, 'props-splash', .25]]],
   ['slimeQ', 1.8, [['q4', .3]], [[0, 'pop-small-bubble', .45]]],
   ['throne', 5.6, [['r1', .3], ['r2', AF('r1', .35)]], [[0, 'bass-rumble-long', .5], [0, 'crackle', .3, { dur: 5 }], [.2, 'cinematic-thunder-big', .3]]],
-  ['campfire', 5.0, [['s1', 1.2]], [[0, 'crackle', .35, { dur: 5.2 }], [.3, 'reverse-whoosh-medium-strong', .45], [.6, 'shimmer-long-soft', .5]]],
+  ['campfire', 5.0, [['s1', .8]], [[0, 'crackle', .35, { dur: 5.2 }], [.3, 'reverse-whoosh-medium-strong', .45], [.6, 'shimmer-long-soft', .5]]],
   ['trap', 4.0, [['s2', .25], ['s3', AF('s2', .25)], ['s4', AF('s3', .35)]], [[0, 'crackle', .25, { dur: 4.2 }], [.25, 'pop-small-bubble', .4]]],
   ['ask', 3.4, [['t1', .35]], [[0, 'whoosh-medium-soft', .4], [.5, 'move-bounce', .5], [1.7, 'move-bounce', .4], [2.9, 'move-bounce', .4]]],
-  ['split', 5.6, [['t2', 2.6]], [[0, 'whoosh-medium-medium', .5], [.15, 'pop-large-in', .5], [.4, 'pop-large-in', .5], [.7, 'impact-medium-firm', .5], [1.2, 'sting-bright-long', .4], [-1.6, 'whoosh-fast-soft', .6], [-1.4, 'impact-light-firm', .8], [-1.38, 'foley-wood-touch', .6]]],
+  ['split', 5.0, [['t2', 2.0]], [[0, 'whoosh-medium-medium', .5], [.15, 'pop-large-in', .5], [.4, 'pop-large-in', .5], [.7, 'impact-medium-firm', .5], [1.2, 'sting-bright-long', .4], [-1.6, 'whoosh-fast-soft', .6], [-1.4, 'impact-light-firm', .8], [-1.38, 'foley-wood-touch', .6]]],
 ];
 
 export const SHOTS = []; export const VO = []; let at = 0;
@@ -95,7 +95,7 @@ for (let i = 0; i < CAPS.length - 1; i++) CAPS[i].b = Math.min(CAPS[i].b, CAPS[i
 export const CUES = [];
 const S = id => SHOT[id].a, E = id => SHOT[id].b;
 const GAIN = { n: 4.4, max: 4.4, lira: 4.6, slime: 4.6, imp: 4.6, imp2: 4.6, elves: 4.6, elves2: 4.6, king: 7.5, succ: 9 };
-VO.forEach(v => CUES.push({ t: v.t, type: 'file', path: `projects/popal/assets/vo/ep2v4/${v.id}.wav`, gain: GAIN[v.who] ?? 4.4 }));
+VO.forEach(v => CUES.push({ t: v.t, type: 'file', path: `projects/popal/assets/vo/ep2v4t/${v.id}.wav`, gain: GAIN[v.who] ?? 4.4 }));
 const M = 'projects/popal/assets/music/';
 const music = (file, t0, t1, gain, from = 0, fin = .05, fout = .4) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain, from, fin, fout, dur: +(t1 - t0).toFixed(2), voice: false });
 music('isekai.wav', 0, S('net'), .36);                                     // главная тема Эльдории (как в с.1)
