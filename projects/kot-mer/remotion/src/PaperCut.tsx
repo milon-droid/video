@@ -24,24 +24,32 @@ const Hand: React.FC<{ t: number; u: number }> = ({ t, u }) => {
         <linearGradient id="pcPaper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#dfe3ec" /></linearGradient>
       </defs>
       <g transform={`translate(560,${1180 + Math.sin(t * 2) * 8}) rotate(-6)`}>
-        {/* ладонь и согнутые пальцы */}
-        <path d="M-200,620 C-220,420 -210,260 -150,180 L150,180 C210,250 230,420 200,620 Z" fill="url(#pcSkin)" />
-        {[-110, -40, 30].map((x, i) => <path key={i} d={`M${x},190 C${x - 10},120 ${x + 60},110 ${x + 66},180`} fill="#e6b08c" stroke="#b97b58" strokeWidth={4} />)}
-        {/* указательный палец вверх */}
-        <path d="M70,200 L70,-260 C70,-330 170,-330 170,-260 L170,200 Z" fill="url(#pcSkin)" />
-        <path d="M86,-250 C86,-300 154,-300 154,-250 L154,-196 C130,-186 110,-186 86,-196 Z" fill="#f7d8c6" stroke="#d9a688" strokeWidth={3} />
-        {[-110, -30].map((y) => <path key={y} d={`M84,${y} q36,10 72,0`} stroke="#c4886a" strokeWidth={4} fill="none" opacity={.7} />)}
-        {/* большой палец */}
-        <path d="M-150,300 C-260,240 -300,140 -250,100 C-210,70 -170,140 -110,220 Z" fill="#e8b28e" stroke="#b97b58" strokeWidth={4} />
+        {/* рукав рубашки */}
+        <path d="M-130,700 L-120,470 L130,470 L140,700 Z" fill="#3b5f99" /><rect x={-128} y={450} width={262} height={44} rx={12} fill="#4d74b3" />
+        <circle cx={-80} cy={472} r={8} fill="#dfe6f2" />
+        {/* ладонь */}
+        <path d="M-118,460 C-150,380 -150,250 -112,160 L128,150 C152,240 150,380 118,460 Z" fill="url(#pcSkin)" />
+        <path d="M-60,440 C-40,380 -10,350 40,330" stroke="#c4886a" strokeWidth={4} fill="none" opacity={.5} />
+        {/* указательный палец вверх (подушечка к нам) */}
+        <rect x={28} y={-290} width={96} height={470} rx={48} fill="url(#pcSkin)" />
+        <ellipse cx={76} cy={-232} rx={30} ry={40} fill="#f7d4bd" opacity={.7} />
+        {[-130, 20].map((y) => <path key={y} d={`M40,${y} q36,12 72,0`} stroke="#c4886a" strokeWidth={4} fill="none" opacity={.7} />)}
+        {/* три согнутых пальца поперёк ладони: средний, безымянный, мизинец */}
+        {[[-118, 150, 156, 70], [-124, 216, 148, 66], [-116, 278, 122, 58]].map(([x, y, w, h], i) => (
+          <g key={i}><rect x={x} y={y} width={w} height={h} rx={h / 2} fill="#eab593" stroke="#b97b58" strokeWidth={4} />
+            <path d={`M${x + w * .45},${y + 8} q-6,${h / 2 - 8} 0,${h - 16}`} stroke="#c4886a" strokeWidth={4} fill="none" opacity={.6} /></g>))}
+        {/* большой палец поверх */}
+        <path d="M-128,430 C-170,360 -150,280 -86,262 L34,236 C70,230 82,278 46,292 L-58,316 C-96,330 -98,380 -86,440 Z" fill="#efbb98" stroke="#b97b58" strokeWidth={4} />
+        <ellipse cx={34} cy={262} rx={22} ry={18} fill="#f7d4bd" opacity={.8} />
         {/* «рана» */}
-        <path d={`M100,-150 L${lerp(100, 142, cut)},-158`} stroke="#d2202e" strokeWidth={4} strokeLinecap="round" />
-        {drop > 0 && <ellipse cx={130} cy={-150 + drop * 12} rx={3 + drop * 2} ry={4 + drop * 3} fill="#d2202e" />}
+        <path d={`M50,-196 L${lerp(50, 100, cut)},-204`} stroke="#d2202e" strokeWidth={4} strokeLinecap="round" />
+        {drop > 0 && <ellipse cx={86} cy={-196 + drop * 12} rx={3 + drop * 2} ry={4 + drop * 3} fill="#d2202e" />}
         {/* пластырь */}
-        {band > 0 && <g transform={`translate(120,-150) scale(${band}) rotate(-8)`}>
+        {band > 0 && <g transform={`translate(76,-200) scale(${band * .8}) rotate(-4)`}>
           <rect x={-80} y={-34} width={160} height={68} rx={30} fill="#e9c08a" stroke="#b98a52" strokeWidth={3} /><rect x={-30} y={-28} width={60} height={56} rx={8} fill="#f6e2c0" />
           {[-60, -45, 45, 60].map((x) => [-12, 12].map((y) => <circle key={x + '' + y} cx={x} cy={y} r={3} fill="#b98a52" />))}</g>}
         {/* лист бумаги, скользит по пальцу */}
-        <g transform={`translate(${lerp(-460, 420, slide)},${-230}) rotate(${-12 + slide * 6})`} opacity={1 - clamp((u - 1.1) / .3)}>
+        <g transform={`translate(${lerp(-460, 420, slide)},${-290}) rotate(${-12 + slide * 6})`} opacity={1 - clamp((u - 1.1) / .3)}>
           <path d="M-220,-160 L220,-140 L230,170 L-230,180 Z" fill="url(#pcPaper)" stroke="#aab" strokeWidth={3} />
           {Array.from({ length: 7 }, (_, i) => <line key={i} x1={-180} y1={-100 + i * 38} x2={170 - (i % 3) * 40} y2={-98 + i * 38} stroke="#99a" strokeWidth={6} opacity={.6} />)}
           <text x={-180} y={-120} fontFamily="Mont" fontWeight={900} fontSize={30} fill="#445">TPS REPORT</text>

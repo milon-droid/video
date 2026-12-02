@@ -18,3 +18,10 @@ Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
 h2: 1.66 с — Twenty fucking years in office!  начало 179 Гц, медиана 133 Гц медиана 133 Гц (цель 105) 
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s1: 6.02 с — Talkeetna, Alaska. Under a thousand people. A lot of moose. Zero decent candidates.  начало 127 Гц, медиана 113 Гц медиана 113 Гц (цель 105) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
