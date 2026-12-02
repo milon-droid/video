@@ -12,3 +12,43 @@ SoX could not be found!
     If you do (or think that you should) have SoX, double-check your
     path variables.
     
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+h1: 4.11 с — A cat had a better career than you. And he licked his own ass at work.  начало 185 Гц, медиана 125 Гц медиана 125 Гц (цель 105) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+h2: 2.04 с — Twenty fucking years in office!  начало 260 Гц, медиана 99 Гц медиана 99 Гц (цель 105) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+h3: 3.50 с — Meanwhile, you've been "starting Monday" since 2019.  начало 122 Гц, медиана 93 Гц медиана 93 Гц (цель 105) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s1: 6.08 с — Talkeetna, Alaska. Under a thousand people. A lot of moose. Zero decent candidates.  начало 180 Гц, медиана 116 Гц медиана 116 Гц (цель 105) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s2: 4.64 с — Legend says the town hated everyone running so much, they voted for a kitten.  начало 115 Гц, медиана 90 Гц медиана 90 Гц (цель 105) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s3: 10.18 с — His office? A general store. His job? Sit there and look adorable. Tourists flew in from all over the world to see him. Meanwhile, your own mom won't even drive over to see you.  подъём +2.9 пт начало 202 Гц, медиана 157 Гц медиана 157 Гц (цель 105) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s4: 9.13 с — In 2013, a dog attacked him. Bad. He survived and went right back to work. And you? You called in sick over a paper cut.  подъём +2.6 пт начало 145 Гц, медиана 115 Гц медиана 115 Гц (цель 105) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s5: 10.12 с — Plot twist: Talkeetna doesn't even have a mayor. The job doesn't exist! He kept a fake job for twenty years. And you can't keep a real one for six months.  начало 161 Гц, медиана 133 Гц медиана 133 Гц (цель 105) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s6: 5.06 с — When he died in 2017, the town didn't hold an election. They just got another cat.  начало 166 Гц, медиана 121 Гц медиана 121 Гц (цель 105) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s7: 3.52 с — So get off your ass. Or don't. A cat's got it covered.  начало 167 Гц, медиана 122 Гц медиана 122 Гц (цель 105) 
