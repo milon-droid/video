@@ -306,7 +306,7 @@ export const DemonLands: React.FC<P> = ({ t, T }) => { const d = dur('hellWide')
     {Array.from({ length: 16 }, (_, i) => { const x = ((i * 90 + t * 260) % 1400) - 160, y = 520 + sk(i) * 380 + Math.sin(t * 3 + i) * 30, f = Math.sin(t * 22 + i) * 14; return <path key={'bt' + i} transform={`translate(${x},${y}) scale(${.7 + sk(i + 5) * .8})`} d={`M0,0 Q-14,${-10 - f} -30,${-4 - f} Q-20,4 -10,2 Q-4,10 0,4 Q4,10 10,2 Q20,4 30,${-4 - f} Q14,${-10 - f} 0,0 Z`} fill="#0a0206" />; })}
     {/* передний план: скалы и кривая вывеска с черепом */}
     <path d="M-100,1900 L-100,1760 L120,1700 L300,1780 L420,1720 L560,1800 L760,1740 L940,1810 L1200,1730 L1200,1900 Z" fill="#0a0206" /><rect x={-100} y={1890} width={1300} height={600} fill="#0a0206" />
-    <g transform="translate(250,1780) rotate(-6)"><rect x={-10} y={-300} width={20} height={300} fill="#2a140c" /><rect x={-190} y={-330} width={380} height={110} rx={10} fill="#4a2414" stroke="#1a0804" strokeWidth={6} />
+    <g transform="translate(230,2010) rotate(-6)"><rect x={-10} y={-300} width={20} height={300} fill="#2a140c" /><rect x={-190} y={-330} width={380} height={110} rx={10} fill="#4a2414" stroke="#1a0804" strokeWidth={6} />
       <text x={0} y={-290} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={34} fill="#ffb04a">ЗЕМЛИ</text><text x={0} y={-246} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={34} fill="#ffb04a">ДЕМОНОВ</text>
       <g transform="translate(0,-360)"><circle r={30} fill="#e8dcc8" /><circle cx={-10} cy={-2} r={7} fill="#1a0804" /><circle cx={10} cy={-2} r={7} fill="#1a0804" /><rect x={-14} y={16} width={28} height={10} fill="#e8dcc8" /></g></g>
     {/* искры и пепел */}
