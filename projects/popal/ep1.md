@@ -15,7 +15,7 @@
 Желе, а куда мы идем без паузы
 Пробу сначала на голоса»
 
-Сделано: ударения И́збранный, де́монов (словарь STRESS). Проба 5 (`assets/vo/ep1el-probe5/`, v3 stability 1.0 «Robust» — один голос при любых эмоциях, один тег на реплику): нарратор Wladimir / Alex Bell / Ivan; Бобик Alexey / Andrii / Mikhail; Желе — прежнее Qwen (≈480 Гц) / Mila +9 / Viktoriia +7. Выбор: нарратор — Alex Bell (2); Желе — прежнее Qwen («переозвучим с квен, если тона меняются»); Бобик — «прежде было лучше, поищи ещё»: проба 6 (`ep1el-probe6/`: Qwen, Omin, Escobar, Max Alive, Permikin, Vladislav).
+Сделано: ударения И́збранный, де́монов (словарь STRESS). Проба 5 (`assets/vo/ep1el-probe5/`, v3 stability 1.0 «Robust» — один голос при любых эмоциях, один тег на реплику): нарратор Wladimir / Alex Bell / Ivan; Бобик Alexey / Andrii / Mikhail; Желе — прежнее Qwen (≈480 Гц) / Mila +9 / Viktoriia +7. Выбор: нарратор — Alex Bell (2); Желе — прежнее Qwen («переозвучим с квен, если тона меняются»); Бобик — «прежде было лучше, поищи ещё»: проба 6 (`ep1el-probe6/`: Qwen, Omin, Escobar, Max Alive, Permikin, Vladislav). Пользователь: «нравятся 1 и 6… где-то посередине ещё варик нужен, чекни прежний квен… хочется придурковатого голоса». Qwen-Бобик ≈190 Гц, Vladislav ≈125 Гц → проба 7 (`ep1el-probe7/`): Vladislav +3/+5 пт (formant preserved), подача «[goofy, dim-witted]» stability .5; Omin +3, Max +4.
 План после выбора: без пауз e1, c1–c2 (курьер быстрее), g1, h2, w1; голос в миксе — EQ/лёгкий «зал» под сцену и баланс ≈10 дБ над фоном (починить vo-balance.py).
 
 ## Статус (2026-12-02): отзыв к v17 — дословно (план v18)
