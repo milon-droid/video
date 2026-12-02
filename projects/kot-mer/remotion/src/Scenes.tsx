@@ -120,16 +120,58 @@ export const Tourists: React.FC<{ t: number; u: number }> = ({ t, u }) => (
   </Svg>
 );
 
-// ── Собака ──
-export const DogShadow: React.FC<{ u: number }> = ({ u }) => {
-  const k = eout(clamp(u / .4)); const jaw = Math.abs(Math.sin(u * 14)) * 20;
+// ── Собака: злой бульдог в профиль, рывок слева, лай (челюсть по ударам лая) ──
+export const BARKS = [.15, .55, .95, 1.5, 1.85, 2.4, 2.8];
+export const Dog: React.FC<{ u: number; t: number }> = ({ u, t }) => {
+  const k = eout(clamp(u / .35)); const lb = BARKS.filter((b) => u >= b).slice(-1)[0] ?? -9; const bk = Math.exp(-(u - lb) * 9);
+  const jaw = 8 + 34 * bk + Math.abs(Math.sin(u * 11)) * 6; const lunge = 30 * bk;
   return (
     <Svg>
-      <g transform={`translate(${lerp(-700, -330, k)},${lerp(1500, 1330, k)}) scale(${lerp(1.5, 1.9, k)})`} opacity={.95}>
-        <path d="M0,0 C20,-90 120,-140 220,-120 L330,-100 C370,-90 380,-60 360,-40 L250,-30 L250,-10 C200,0 60,40 0,0 Z" fill="#0a0506" />
-        <path d={`M250,-30 L360,${-40 + jaw} L340,${-10 + jaw} L240,-4 Z`} fill="#0a0506" />
-        {Array.from({ length: 5 }, (_, i) => <polygon key={i} points={`${270 + i * 18},-40 ${278 + i * 18},-22 ${286 + i * 18},-40`} fill="#f4f1ea" />)}
-        <path d="M120,-130 L100,-200 L170,-140 Z" fill="#0a0506" /><circle cx={290} cy={-80} r={8} fill="#ff2a2a" />
+      <defs>
+        <radialGradient id="dgB" cx=".4" cy=".3" r=".8"><stop offset="0" stopColor="#c9a27a" /><stop offset=".6" stopColor="#8a5f3c" /><stop offset="1" stopColor="#4a2e1a" /></radialGradient>
+        <radialGradient id="dgH" cx=".55" cy=".35" r=".75"><stop offset="0" stopColor="#d9b48a" /><stop offset=".55" stopColor="#9a6c44" /><stop offset="1" stopColor="#5a381f" /></radialGradient>
+      </defs>
+      <g transform={`translate(${lerp(-620, -90, k) + lunge},${1330 + Math.sin(u * 22) * 4 * bk}) scale(1.55) rotate(${-4 - 5 * bk})`}>
+        <ellipse cx={170} cy={250} rx={260} ry={26} fill="#000" opacity={.35} />
+        {/* задние лапы и тело */}
+        <path d="M-120,120 C-150,170 -140,230 -120,250 L-80,250 C-90,210 -80,170 -60,140 Z" fill="#6a4428" />
+        <path d="M-150,40 C-170,-40 -60,-90 60,-80 C150,-72 220,-40 240,20 C250,80 210,140 140,150 C40,160 -90,150 -150,40 Z" fill="url(#dgB)" />
+        <path d="M-60,-70 C0,-80 80,-78 140,-60" stroke="#e0c09a" strokeWidth={10} fill="none" opacity={.5} strokeLinecap="round" />
+        {/* передние лапы */}
+        <path d="M120,120 C110,170 130,220 150,250 L200,250 C190,210 180,160 190,120 Z" fill="#7a5032" />
+        <path d="M40,130 C30,180 40,220 60,250 L105,250 C95,210 92,170 100,135 Z" fill="#6a4428" />
+        {[130, 175, 45, 85].map((x, i) => <ellipse key={i} cx={x + 20} cy={250} rx={34} ry={14} fill="#e8d6c0" />)}
+        {/* хвост-обрубок */}
+        <path d="M-150,10 C-190,-10 -200,-40 -185,-55" stroke="#6a4428" strokeWidth={22} strokeLinecap="round" fill="none" transform={`rotate(${Math.sin(u * 30) * 8} -150 10)`} />
+        {/* ошейник с шипами */}
+        <g transform="translate(205,-10) rotate(-20)"><rect x={-30} y={-70} width={44} height={150} rx={12} fill="#c0392b" />
+          {[-50, -10, 30].map((y) => <polygon key={y} points={`14,${y} 44,${y + 10} 14,${y + 20}`} fill="#d8dde3" />)}</g>
+        {/* голова */}
+        <g transform={`translate(270,-70) rotate(${-8 * bk})`}>
+          <path d="M-70,-40 C-80,-120 40,-150 110,-110 C150,-90 170,-50 160,-10 L120,30 C60,60 -40,60 -70,-40 Z" fill="url(#dgH)" />
+          {/* ухо прижато */}
+          <path d="M-40,-100 C-90,-130 -120,-110 -110,-70 C-80,-80 -60,-80 -30,-70 Z" fill="#4a2e1a" />
+          {/* морщины-злость */}
+          <path d="M40,-100 C60,-112 90,-112 110,-98 M50,-84 C70,-94 92,-92 108,-82" stroke="#5a381f" strokeWidth={6} fill="none" strokeLinecap="round" />
+          {/* глаз + бровь */}
+          <ellipse cx={70} cy={-62} rx={18} ry={14} fill="#fff7d6" /><circle cx={76} cy={-60} r={9} fill="#b01010" /><circle cx={79} cy={-63} r={3} fill="#fff" />
+          <path d="M44,-86 L104,-66" stroke="#2a160a" strokeWidth={11} strokeLinecap="round" />
+          {/* верхняя челюсть + нос */}
+          <path d="M100,-50 C150,-60 210,-50 230,-20 C236,0 220,12 190,12 L110,14 Z" fill="url(#dgH)" />
+          <ellipse cx={226} cy={-26} rx={20} ry={14} fill="#1a0e08" /><ellipse cx={222} cy={-31} rx={7} ry={4} fill="#7a6a60" />
+          <path d="M150,-40 C170,-46 190,-44 205,-36" stroke="#5a381f" strokeWidth={5} fill="none" />
+          {/* пасть */}
+          <path d={`M110,14 L195,12 C190,${20 + jaw * .6} 170,${30 + jaw} 120,${34 + jaw * .8} Z`} fill="#5a0a14" />
+          <ellipse cx={150} cy={22 + jaw * .7} rx={30} ry={8 + jaw * .18} fill="#e0606e" />
+          {[118, 136, 154, 172, 188].map((x, i) => <polygon key={i} points={`${x},13 ${x + 7},${i === 4 || i === 0 ? 36 : 26} ${x + 13},13`} fill="#fbf6ea" />)}
+          {/* нижняя челюсть */}
+          <path d={`M100,30 C130,${40 + jaw} 170,${42 + jaw} 196,${24 + jaw * .9} C200,${36 + jaw} 170,${60 + jaw} 120,${58 + jaw * .8} C100,56 92,44 100,30 Z`} fill="#8a5f3c" />
+          {[128, 150, 172].map((x, i) => <polygon key={i} points={`${x},${34 + jaw * .9} ${x + 7},${22 + jaw * .9} ${x + 13},${34 + jaw * .9}`} fill="#fbf6ea" />)}
+          {/* слюна */}
+          <path d={`M182,${30 + jaw} q4,${30 + 20 * Math.abs(Math.sin(t * 3))} 0,${46 + 24 * Math.abs(Math.sin(t * 3))}`} stroke="#dff4ff" strokeWidth={5} fill="none" opacity={.8} strokeLinecap="round" />
+        </g>
+        {/* «гав»-линии */}
+        {bk > .15 && [0, 1, 2].map((i) => <path key={i} d={`M${500 + i * 14},${-120 + i * 50} l${50 + bk * 40},${-20 + i * 20}`} stroke="#fff" strokeWidth={9} strokeLinecap="round" opacity={bk} />)}
       </g>
     </Svg>
   );

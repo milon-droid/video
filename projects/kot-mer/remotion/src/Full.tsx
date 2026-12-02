@@ -8,8 +8,10 @@ import { Layer, Stage } from './Stage';
 import { Chair, Desk, Dust, OfficeBack, Rays, officeCam } from './Office';
 import { CouchBack, CouchBelly, CouchLegs, Phone, couchCam } from './Couch';
 import { Cat } from './Cat';
-import { BigNum, Dossier, Flawless, Glitch, HpBar, Intro, Scoreboard, Tag, WorldPins } from './Fx';
-import { Ballot, Candidates, Cards, Certificate, Counter, DogShadow, Finger, Memorial, Moose, Snow, StoreBack, Tourists, TownSky, TownStreet, TownTrees, VetBack } from './Scenes';
+import { BigNum, Dossier, Flawless, Glitch, Intro, Scoreboard, Tag } from './Fx';
+import { Lives, Switch, WorldMap } from './Fx2';
+import { MKArena, MKHud } from './Mk';
+import { Ballot, Candidates, Cards, Certificate, Counter, Dog, Finger, Memorial, Moose, Snow, StoreBack, Tourists, TownSky, TownStreet, TownTrees, VetBack } from './Scenes';
 
 export const FULL_DUR = Math.round(TL.end * FPS);
 const WORDS = TL.lines.flatMap((l) => l.words.map((w, i) => ({ w: (i === 0 ? String(w[0])[0].toUpperCase() + String(w[0]).slice(1) : String(w[0])), s: +w[1], e: +w[2], line: l.id, first: i === 0 })));
@@ -30,10 +32,20 @@ const Caps: React.FC<{ t: number; y: number }> = ({ t, y }) => {
 };
 
 const at = (id: string, word: string) => { const l = TL.lines.find((x) => x.id === id)!; const w = l.words.find((x) => String(x[0]).toLowerCase().startsWith(word.toLowerCase()))!; return +w[1]; };
+const atE = (id: string, word: string) => { const l = TL.lines.find((x) => x.id === id)!; const w = l.words.find((x) => String(x[0]).toLowerCase().startsWith(word.toLowerCase()))!; return +w[2]; };
 const L = (id: string) => +TL.lines.find((x) => x.id === id)!.t;
 const K = { lick: at('h1', 'and'), slam: at('h2', 'fuck'), moose: at('s1', 'lot'), zero: at('s1', 'zero'), kitten: at('s2', 'kitten'), they: at('s2', 'they'), job: at('s3', 'his') + 2.3, tour: at('s3', 'tourists'), mom: at('s3', 'your'),
   dog: at('s4', 'dog'), bad: at('s4', 'bad'), surv: at('s4', 'he'), back: at('s4', 'went'), you4: at('s4', 'you'), exist: at('s5', 'exist'), kept: at('s5', 'he'), you5: at('s5', 'you'),
-  newcat: at('s6', 'they'), get: L('s7'), dont: at('s7', "don't") };
+  newcat: at('s6', 'they'), get: L('s7'), dont: at('s7', "don't"), mk0: atE('s5', 'months') + .15 };
+export const MK = { zoom: K.mk0, arena: K.mk0 + .7, fv: K.mk0 + 1.2 };
+
+// смена героя кот ↔ ты
+export const SW: [number, string, boolean][] = [[L('h3'), 'MEANWHILE, YOU:', true], [L('s1'), "THE CAT'S STORY", false], [K.mom - .1, 'WHILE YOUR MOM…', true], [L('s4'), 'STUBBS · 2013', false],
+  [K.you4, 'IN YOUR CASE:', true], [L('s5'), 'MEANWHILE, THE CAT:', false], [K.you5, 'AND YOU?', true], [K.get, 'NOW YOU:', true]];
+// 9 жизней: на «dog» теряет по одной до последней, после «survived» — 8
+export const LOSS = Array.from({ length: 8 }, (_, i) => K.dog + .25 + i * (K.bad + .5 - K.dog - .25) / 7);
+const livesAt = (t: number) => t >= K.surv ? Math.min(8, 1 + Math.floor((t - K.surv) / .07)) : 9 - LOSS.filter((x) => t >= x).length;
+const MKOv: React.FC<{ t: number }> = ({ t }) => t < MK.arena || t >= L('s6') ? null : <><MKHud t={t} u={t - MK.arena} /><Flawless t={t} at={MK.fv + .06} dur={L('s6') - MK.fv - .06} y={760} d2={.84} /></>;
 
 const Vig: React.FC<{ a?: number }> = ({ a = .55 }) => <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 50%, rgba(0,0,0,${a}) 100%)` }} />;
 
@@ -120,7 +132,7 @@ export const Full: React.FC = () => {
       <Layer z={-500}><StoreBack t={t} /></Layer>
       <Layer z={-40} noBlur><svg width={1080} height={1920} style={{ position: 'absolute' }}><g transform="translate(540,880) scale(1.05)"><Cat id="dg" t={t} suit lid={0} look={[-.8, -.2]} ear={1} mouth={t > K.dog ? .8 : 0} smirk={0} tilt={-6} /></g></svg></Layer>
       <Layer z={60}><Counter t={t} /></Layer>
-      {t > K.dog - .2 && <Layer z={200} noBlur><DogShadow u={t - K.dog + .2} /></Layer>}
+      {t > K.dog - .2 && <Layer z={200} noBlur><Dog u={t - K.dog + .2} t={t} /></Layer>}
     </Stage>
       <AbsoluteFill style={{ background: '#b00010', mixBlendMode: 'multiply', opacity: red }} />
       {t > K.bad && <svg width={1080} height={1920} style={{ position: 'absolute' }}>{[[540, 900, 120, -400], [540, 900, 980, 200], [540, 900, 300, 1500], [540, 900, 900, 1300], [540, 900, -50, 700]].map(([a, b, c, d], i) => <polyline key={i} points={`${a},${b} ${(a + c) / 2 + 40},${(b + d) / 2 - 30} ${c},${d}`} stroke="#fff" strokeWidth={6} fill="none" opacity={.85} />)}</svg>}
@@ -140,7 +152,8 @@ export const Full: React.FC = () => {
     capY = 1640;
   } else if (t < K.you5) { // ухмылка: фальшивая работа
     const c = officeCam(t - K.kept); s = <OfficeSet t={t} cam={{ ...c, z: c.z + 560, y: c.y - 170 }} cat={{ id: 'fk', lid: .5, smirk: 1, tilt: 8, look: [.3, 0] }} />;
-  } else if (t < L('s6')) { const u = t - K.you5; capY = 650; s = <CouchSet t={t} u={u + 5} phone={<Chat t={t} u={u} who="HR" msg="Your employment" col="#e8402f" sub="is terminated." />} />; }
+  } else if (t < MK.arena) { const u = t - K.you5; const z = eio(clamp((t - MK.zoom) / .7)); capY = 650; s = <><CouchSet t={t} u={u + 5} phone={<Chat t={t} u={u} who="HR" msg="Your employment" col="#e8402f" sub="is terminated." />} /><AbsoluteFill style={{ background: '#000', opacity: z * .7 }} /></>; }
+  else if (t < L('s6')) { s = <MKArena t={t} u={t - MK.arena} />; }
   else if (t < K.newcat) { const u = t - L('s6'); s = <><Stage cam={{ x: 0, y: -u * 10, z: u * 50, focus: 0, dof: 0 }} bg="#0e1630"><Layer z={0}><Memorial t={t} u={u} /></Layer><Layer z={200}><Snow t={t} n={50} seed={4} big={1.2} drift={10} /></Layer></Stage><Vig a={.6} /></>; }
   else if (t < K.get) { // новый кот
     const u = t - K.newcat; const c = officeCam(u);
@@ -161,34 +174,36 @@ export const Full: React.FC = () => {
     { at: K.mom + 1.0, label: 'fans', a: 'THE WORLD', b: 'MOM: BUSY' },
     { at: W2('s4', 'paper'), label: 'injury', a: 'DOG → WORK', b: 'CUT → SICK' },
     { at: W2('s5', 'months'), label: 'job', a: 'FAKE · 20 YRS', b: 'REAL · 6 MO' }];
-  const couch = (t >= L('h3') && t < L('s1')) || (t >= K.mom - .1 && t < L('s4')) || (t >= K.you4 && t < L('s5')) || (t >= K.you5 && t < L('s6')) || (t >= K.get && t < K.dont + .45);
+  const couch = (t >= L('h3') && t < L('s1')) || (t >= K.mom - .1 && t < L('s4')) || (t >= K.you4 && t < L('s5')) || (t >= K.you5 && t < MK.arena) || (t >= K.get && t < K.dont + .45);
+  const sbZoom = t >= MK.zoom && t < MK.arena ? eio(clamp((t - MK.zoom) / .7)) : 0;
   const sbShow = couch ? clamp(Math.min((t - [L('h3'), K.mom - .1, K.you4, K.you5, K.get].filter((x) => t >= x).slice(-1)[0]) / .3, 1)) : 0;
-  const dogV = t < K.dog ? 1 : t < K.bad ? .55 : t < K.surv ? .08 : Math.min(1, .08 + (t - K.surv) * 1.2);
+  const lives = livesAt(t);
   const ov = <>
     <Intro t={t} at={.95} dur={1.05} name="STUBBS" lines={['MAYOR · TALKEETNA, ALASKA', 'NO TAIL. NO FUCKS GIVEN.']} />
-    <Scoreboard t={t} rows={rows} show={sbShow} />
+    {sbShow > 0 && <div style={{ position: 'absolute', inset: 0, transformOrigin: '540px 330px', transform: `translateY(${sbZoom * 620}px) scale(${1 + sbZoom * 1.6})`, filter: sbZoom > .6 ? `blur(${(sbZoom - .6) * 20}px) brightness(${1 + (sbZoom - .6) * 3})` : undefined }}><Scoreboard t={t} rows={rows} show={sbShow} /></div>}
     <BigNum t={t} at={W2('s1', 'less')} dur={1.5} from={0} to={900} pre="~" post="PEOPLE. THAT'S IT." y={560} />
     <Tag t={t} at={K.moose + .2} dur={1.2} title="WILDLIFE" text="Moose. Also not running." x={420} y={560} col="#7dffa5" side={1} rot={3} />
     <Tag t={t} at={L('s2') + .5} dur={2.8} title="FACT CHECK ⚠" text="Locals say the write-in vote never happened. Legend anyway." y={200} col="#ff6b6b" />
     <Dossier t={t} at={L('s3') + .1} dur={5.1} rows={[['BORN', 'APR 12, 1997'], ['MAYOR SINCE', 'JUL 18, 1997'], ['AGE IN OFFICE', '3 MONTHS'], ['BREED', 'PART-MANX'], ['TAIL', 'STUBBY → "STUBBS"'], ['SALARY', '$0'], ['APPROVAL', '100%']]} />
-    <WorldPins t={t} at={K.tour} dur={K.mom - .1 - K.tour} />
+    <WorldMap t={t} at={K.tour} dur={K.mom - .1 - K.tour} />
     <Tag t={t} at={L('s4') + .05} dur={1.3} title="INCIDENT REPORT · 2013" text="Dog vs. Mayor." y={420} col="#ff3b3b" />
-    <HpBar t={t} show={t >= K.dog - .2 && t < K.you4 ? 1 : 0} v={dogV} label={t < K.back ? 'MAYOR HP' : 'MAYOR HP · RESPAWNED'} y={180} />
+    <Lives t={t} show={t >= K.dog - .2 && t < K.you4 ? clamp((t - K.dog + .2) / .25) : 0} n={lives} label={lives === 9 ? 'CAT LIVES: 9' : lives === 1 && t < K.surv ? 'LAST LIFE!!!' : t >= K.surv ? 'SURVIVED · LIVES LEFT: 8' : `CAT LIVES: ${lives}`} />
+    <MKOv t={t} />
     {t >= K.back && t < K.you4 && <Tag t={t} at={K.back} dur={K.you4 - K.back} title="STATUS" text="Back at work. In a cone." y={420} col="#7dffa5" />}
     <Tag t={t} at={W2('s5', 'talkeetna')} dur={2.4} title="FACT" text="Talkeetna is unincorporated. No city government. No mayor. Ever." y={170} col="#4fd9ff" />
     <Tag t={t} at={W2('s6', 'died') + .4} dur={3.1} title="1997 – 2017" text="20 years, 3 months. ≈96 in human years." y={240} col="#ffd23f" />
     <Intro t={t} at={K.newcat + .7} dur={K.get - K.newcat - .75} name="DENALI" lines={['NEW MAYOR. ALSO A CAT.', 'SALARY: STILL $0']} col="#9fd6ff" side={-1} />
-    <Flawless t={t} at={K.get + .2} dur={K.dont + .45 - K.get - .2} />
     <Glitch t={t} at={L('s5') - .05} /><Glitch t={t} at={K.exist} dur={.25} />
   </>;
   // удар-наезд на ключевых словах
   const pz = WORDS.reduce((a, w) => a + (HL.test(w.w) && t >= w.s ? Math.exp(-(t - w.s) * 9) : 0), 0);
-  const cuts = [L('h3'), L('s1'), L('s2'), L('s3'), K.mom - .1, L('s4'), K.surv, K.back, K.you4, L('s5'), K.kept, K.you5, L('s6'), K.newcat, K.get, K.dont + .45];
+  const cuts = [L('s2'), L('s3'), K.surv, K.back, K.kept, MK.arena, L('s6'), K.newcat, K.get, K.dont + .45];
   const dc = Math.min(...cuts.map((c) => Math.abs(t - c))); const whip = clamp(1 - dc / .09);
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <AbsoluteFill style={{ transform: `translate(${Math.sin(t * 83) * 18 * sh}px,${Math.cos(t * 71) * 18 * sh}px) scale(${1 + whip * .06 + pz * .045}) rotate(${pz * .8 * Math.sin(t * 3)}deg)`, filter: whip ? `blur(${whip * 12}px) brightness(${1 + whip * .8})` : undefined }}>{s}</AbsoluteFill>
       {ov}
+      {SW.map(([a, txt, you], i) => <Switch key={i} t={t} at={a as number} text={txt as string} you={you as boolean} />)}
       <Caps t={t} y={capY} />
     </AbsoluteFill>
   );

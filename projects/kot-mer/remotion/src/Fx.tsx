@@ -120,7 +120,7 @@ export const Glitch: React.FC<{ t: number; at: number; dur?: number }> = ({ t, a
 };
 
 // ── FLAWLESS VICTORY (отсылка к Mortal Kombat): градиент красный→жёлтый, чёрная обводка, белая кайма, серая тень ──
-export const Flawless: React.FC<{ t: number; at: number; dur: number; y?: number }> = ({ t, at, dur, y = 980 }) => {
+export const Flawless: React.FC<{ t: number; at: number; dur: number; y?: number; d2?: number }> = ({ t, at, dur, y = 980, d2 = 0 }) => {
   const u = t - at; if (u < 0 || u > dur) return null;
   const k = clamp(u / .16); const s = lerp(2.6, 1, eout(k)) * (1 + .03 * Math.sin(u * 9)); const o = clamp((dur - u) / .2);
   const line = (txt: string, yy: number, g: string, fs: number) => (
@@ -141,7 +141,7 @@ export const Flawless: React.FC<{ t: number; at: number; dur: number; y?: number
         </defs>
         <g transform={`translate(540,${y}) scale(${s}) rotate(${-2 + Math.sin(u * 3) * .8}) translate(-540,${-y})`}>
           {line('FLAWLESS', y - 20, 'fvA', 150)}
-          {line('VICTORY', y + 140, 'fvB', 150)}
+          {u >= d2 && <g transform={`translate(540,${y + 100}) scale(${lerp(1.8, 1, eout(clamp((u - d2) / .14)))}) translate(-540,${-y - 100})`}>{line('VICTORY', y + 140, 'fvB', 150)}</g>}
         </g>
       </svg>
     </AbsoluteFill>
