@@ -1,0 +1,264 @@
+{
+ "roles": {
+  "shadow2_en": {
+   "instruct": "Playful, cheeky young male voice, early twenties, smooth and charismatic, mischievous grin in the voice, quick comedic timing, clear natural delivery, slightly higher pitch than average, like a cocky best friend.",
+   "ref": "Relax, man. I'm not gone gone. I'm just living a little. You should try it sometime, seriously."
+  },
+  "senya_en": {
+   "instruct": "Young man around 20, energetic and fast-talking, sarcastic Gen Z storyteller, casual American English, bright youthful timbre, expressive and a little dramatic, like a viral TikTok narrator.",
+   "ref": "Okay, so this is gonna sound insane, but my shadow literally walked out on me last night. Like, packed up and left."
+  },
+  "mia_en": {
+   "instruct": "Young woman in her early twenties, warm and witty, a little shy but playful, bright smile in the voice, quick natural delivery, clear casual American English.",
+   "ref": "Okay, I know this sounds weird, but I swear I'm usually way less awkward than this. Usually."
+  },
+  "ex_en": {
+   "instruct": "Big, cocky, deep male voice, gym bro, smug and slow, low pitch, macho swagger.",
+   "ref": "Yeah, that's right. I bench three hundred. What do you bench, little guy?"
+  },
+  "ann_en": {
+   "instruct": "Hyped arcade fighting-game announcer, deep booming adult male voice, huge energy, shouting, stretched dramatic vowels, gravelly, larger than life.",
+   "ref": "Get ready for the next battle! Round two... Fight!"
+  },
+  "dad_en": {
+   "instruct": "Huge, intimidating middle-aged father, very deep gravelly voice, slow and menacing but restrained, protective dad.",
+   "ref": "Young man. I've got two questions, and you'd better get both of them right."
+  }
+ },
+ "lines": [
+  {
+   "id": "w1",
+   "role": "shadow2_en",
+   "text": "Wait. Wait, wait, wait.",
+   "say": "Wait. Wait, wait, wait."
+  },
+  {
+   "id": "w2",
+   "role": "shadow2_en",
+   "text": "I said charge me up. And you gave me… NINE.",
+   "say": "I said charge me up. And you gave me... NINE."
+  },
+  {
+   "id": "c1a",
+   "role": "shadow2_en",
+   "text": "“He ran like a little bit—”",
+   "say": "He ran like a little bit!"
+  },
+  {
+   "id": "c1b",
+   "role": "shadow2_en",
+   "text": "It was a TACTICAL retreat!",
+   "say": "It was a TACTICAL retreat!"
+  },
+  {
+   "id": "c2a",
+   "role": "shadow2_en",
+   "text": "“No bad words, YouTube might ban you.”",
+   "say": "No bad words, YouTube might ban you."
+  },
+  {
+   "id": "c2b",
+   "role": "shadow2_en",
+   "text": "…Should’ve sworn more. More swearing, more comments.",
+   "say": "...Should've sworn more. More swearing, more comments."
+  },
+  {
+   "id": "c3a",
+   "role": "shadow2_en",
+   "text": "“Hey.”",
+   "say": "Hey."
+  },
+  {
+   "id": "c3b",
+   "role": "shadow2_en",
+   "text": "Hey. Great. Thanks. Very helpful.",
+   "say": "Hey. Great. Thanks. Very helpful."
+  },
+  {
+   "id": "c4a",
+   "role": "shadow2_en",
+   "text": "“You are using bad words.”",
+   "say": "You are using bad words."
+  },
+  {
+   "id": "c4b",
+   "role": "shadow2_en",
+   "text": "Go to YouTube Kids.",
+   "say": "Go to YouTube Kids."
+  },
+  {
+   "id": "c4c",
+   "role": "shadow2_en",
+   "text": "…Oh. Somebody already said that. Good comment.",
+   "say": "...Oh. Somebody already said that. Good comment."
+  },
+  {
+   "id": "c5",
+   "role": "shadow2_en",
+   "text": "Nine comments. My owner’s CAT gets more attention. And he’s a cat.",
+   "say": "Nine comments. My owner's CAT gets more attention. And he's a cat."
+  },
+  {
+   "id": "f1",
+   "role": "ex_en",
+   "text": "You done?",
+   "say": "You done?"
+  },
+  {
+   "id": "f2",
+   "role": "shadow2_en",
+   "text": "One sec.",
+   "say": "One sec."
+  },
+  {
+   "id": "f3",
+   "role": "shadow2_en",
+   "text": "“He can make anything. Weapons. Tools. Vehicles.”",
+   "say": "He can make anything. Weapons. Tools. Vehicles."
+  },
+  {
+   "id": "f4",
+   "role": "shadow2_en",
+   "text": "…Huh. I did make a hat out of nothing.",
+   "say": "...Huh. I did make a hat out of nothing."
+  },
+  {
+   "id": "f5",
+   "role": "ex_en",
+   "text": "That’s cheating!",
+   "say": "That's cheating!"
+  },
+  {
+   "id": "f6",
+   "role": "shadow2_en",
+   "text": "Comments say it’s legal.",
+   "say": "Comments say it's legal."
+  },
+  {
+   "id": "f7",
+   "role": "shadow2_en",
+   "text": "FUCK—",
+   "say": "FUCK!"
+  },
+  {
+   "id": "f8",
+   "role": "shadow2_en",
+   "text": "THIS—",
+   "say": "THIS!"
+  },
+  {
+   "id": "f9",
+   "role": "shadow2_en",
+   "text": "SHIT!",
+   "say": "SHIT!"
+  },
+  {
+   "id": "f10",
+   "role": "ex_en",
+   "text": "No bad words! YouTube might ban you!",
+   "say": "No bad words! YouTube might ban you!"
+  },
+  {
+   "id": "f11",
+   "role": "shadow2_en",
+   "text": "Go to YouTube Kids!",
+   "say": "Go to YouTube Kids!"
+  },
+  {
+   "id": "f12",
+   "role": "senya_en",
+   "text": "Get up! GET UP!",
+   "say": "Get up! GET UP!"
+  },
+  {
+   "id": "f13",
+   "role": "shadow2_en",
+   "text": "…One more comment.",
+   "say": "...One more comment."
+  },
+  {
+   "id": "f14",
+   "role": "shadow2_en",
+   "text": "“Beat anyone named Brad. For twenty-four hours.”",
+   "say": "Beat anyone named Brad. For twenty-four hours."
+  },
+  {
+   "id": "f15",
+   "role": "shadow2_en",
+   "text": "Hey, big guy. What’s your name?",
+   "say": "Hey, big guy. What's your name?"
+  },
+  {
+   "id": "f16",
+   "role": "ex_en",
+   "text": "…Brad.",
+   "say": "...Brad."
+  },
+  {
+   "id": "f17",
+   "role": "shadow2_en",
+   "text": "Wrong answer.",
+   "say": "Wrong answer."
+  },
+  {
+   "id": "an3",
+   "role": "ann_en",
+   "text": "K.O.!",
+   "say": "K. O.!"
+  },
+  {
+   "id": "n1",
+   "role": "senya_en",
+   "text": "Brad! Your shadow!",
+   "say": "Brad! Your shadow!"
+  },
+  {
+   "id": "n2",
+   "role": "dad_en",
+   "text": "Keep it!",
+   "say": "Keep it!"
+  },
+  {
+   "id": "n3",
+   "role": "mia_en",
+   "text": "I’m solid. I’m… I’m SOLID!",
+   "say": "I'm solid. I'm... I'm SOLID!"
+  },
+  {
+   "id": "r1",
+   "role": "senya_en",
+   "text": "Zero light.",
+   "say": "Zero light."
+  },
+  {
+   "id": "r2",
+   "role": "mia_en",
+   "text": "Zero shadows.",
+   "say": "Zero shadows."
+  },
+  {
+   "id": "r3",
+   "role": "mia_en",
+   "text": "Finally. Just us.",
+   "say": "Finally. Just us."
+  },
+  {
+   "id": "r4",
+   "role": "senya_en",
+   "text": "Seriously?!",
+   "say": "Seriously?!"
+  },
+  {
+   "id": "r5",
+   "role": "shadow2_en",
+   "text": "Don’t mind us.",
+   "say": "Don't mind us."
+  },
+  {
+   "id": "e1",
+   "role": "shadow2_en",
+   "text": "Comment more. I’ll swear more.",
+   "say": "Comment more. I'll swear more."
+  }
+ ]
+}
