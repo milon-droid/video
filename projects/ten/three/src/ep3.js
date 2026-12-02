@@ -1311,11 +1311,11 @@ S.F4 = (t, T) => { arenaSet(); const H = ['f7', 'f8', 'f9'].map(id => lt(id) + .
 // 9. Ответка Брэда: кулак-таран → тень на земле, HP 3% → Sam: «Get up!» — «…One more comment.»
 S.F5 = (t, T) => { arenaSet(); const HT = .55, f12 = lt('f12'), f13 = lt('f13');
   const lu = ease(t, .15, HT, k => k * k); BRAD_F(lerp(1.0, .1, lu), t > .15 ? (t > HT + .3 ? { ...POSE.stand, aL: [.3, .4, .3], aR: [.6, -.3, .5], headX: -.2 } : LUNGE_B) : FIGHT_POSE, t, { mood: 'angry' });
-  const fl = ease(t, HT, HT + .5); SAM_F(lerp(-.2, -1.7, fl), t > HT ? { ...POSE.stand, aL: [.4, 1.3, .3], aR: t > f13 - .1 ? [2.4, -.2, .4] : [.4, -1.3, .3], lL: [.3, .2], lR: [-.1, .2], headX: .3 } : FIGHT_POSE, t, { mood: t > HT ? (t > f13 ? 'sad' : 'wide') : 'angry', open: t > HT && t < f12 ? .35 : 1, look: 0 }, { y: t > HT ? .12 + Math.sin(fl * Math.PI) * .5 : 0, rotZ: lerp(0, Math.PI / 2 * .94, fl) });
+  const fl = ease(t, HT, HT + .5); SAM_F(lerp(-.2, -1.7, fl), t > HT ? { ...POSE.stand, aL: [.4, 1.3, .3], aR: t > f13 - .1 ? [2.4, -.2, .4] : [.4, -1.3, .3], lL: [.3, .2], lR: [-.1, .2], headX: .3 } : FIGHT_POSE, t, { mood: t > HT ? (t > f13 ? 'sad' : 'wide') : 'angry', open: t > HT && t < f12 ? .35 : 1, look: 0 }, { y: t > HT ? .12 + Math.sin(fl * Math.PI) * .5 : 0, rotZ: lerp(0, Math.PI / 2 * .94, fl), turn: lerp(Math.PI / 2, 0, fl) });
   shPhone.visible = t > f13 - .1; shPhone.rotation.set(-.4, 0, 0);
   const sh = shakeCam(t, HT, .12); const [jx, jy] = hh(t, .008, 14); const sp = wpos(shade.head);
   if (t < HT + .4) cam(AX - .3 + jx + sh, 1.25 + jy + sh, 5.0, AX + .1, 1.25, 0, 46);
-  else cam(sp.x + .55 + jx, .22 + jy, lerp(2.3, 2.0, ease(t, HT, 4)), sp.x + .4, .5, 0, 44, .05);
+  else cam(sp.x + .5 + jx, .25 + jy, lerp(2.5, 2.2, ease(t, HT, 4)), sp.x + .5, .42, 0, 62, .04);
   FX = { fy: .55, fw: .3, blur: 6, bloom: .5, warm: -.12 };
   return () => { if (t > HT + .2) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.filter = 'grayscale(.75) contrast(1.15)'; ctx.drawImage(OUTC, 0, 0); ctx.restore(); const hb = .5 + .5 * Math.sin(t * 7); const g = ctx.createRadialGradient(540, 960, 300, 540, 960, 1150); g.addColorStop(0, 'rgba(160,0,0,0)'); g.addColorStop(1, `rgba(160,0,0,${.35 + .2 * hb})`); ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920); }
     const [x, y] = headPx(shade); impact(t, HT, x, y, '#ff3a3a'); const [hs, gs] = hpAt(t, [[HT, .03]]); fightHud(t, hs, .18, { ghostS: gs });
@@ -1330,7 +1330,7 @@ S.F6 = (t, T) => { arenaSet(); const f14 = lt('f14'), f15 = lt('f15'), f16 = lt(
   shPhone.visible = t < ON + .4;
   [cloneA, cloneB].forEach((C, i) => { if (t < KO - .25 || t > KO + .3) return; fighter(C, lerp(-1.0, .1, ease(tf, KO - .25, KO)) - (i + 1) * .28, JAB_R, tf, { mood: 'angry', look: 1 }, 20 + i, { sc: 1.05, y: (i ? -.05 : .08) }); });
   const [jx, jy] = hh(t, .01, 15); const sh = shakeCam(t, KO, .14); const sp = wpos(shade.head);
-  if (t < ON + .2) cam(AX - 1.15 + jx, .22 + jy, lerp(2.0, 2.6, rise), AX - 1.3, lerp(.5, .9, rise), 0, 44, .05);
+  if (t < ON + .2) { const q = wpos(shade.head); cam(q.x + .5 + jx, .25 + jy, 2.3, q.x + .5, .42, 0, 62, .04); }
   else if (t < f16 - .15) cam(AX - .5 + jx, 1.1 + jy, lerp(5.2, 4.4, ease(t, ON, f16)), AX - .2, 1.15, 0, 46, .04);
   else if (t < KO - .3) { const bp = wpos(exSh.head); cam(bp.x - .7 + jx, bp.y - .3 + jy, 3.2, bp.x, bp.y - .55, 0, 38); }
   else cam(AX + .3 + jx + sh, 1.2 + jy + sh, 5.6, AX + .7, 1.2, 0, 50, -.06);
