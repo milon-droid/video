@@ -184,7 +184,7 @@ export const Ledger: React.FC<{ t: number; u: number; k: number[] }> = ({ t, u, 
     <span style={{ fontFamily: 'JBM', fontWeight: 700, fontSize: 40, color: '#d9e3d0' }}>{a}</span><span style={{ fontFamily: big ? 'Alfa' : 'JBM', fontWeight: 800, fontSize: big ? 86 : 52, color: big ? GOLD : '#fff' }}>{b}</span></div>;
   return (
     <AbsoluteFill style={{ background: 'radial-gradient(circle at 50% 30%, #2f4a3a, #142019 80%)' }}>
-      <div style={{ position: 'absolute', left: 70, right: 70, top: 300, padding: '40px 50px', border: '14px solid #6b4a2c', borderRadius: 10, background: 'linear-gradient(#24372b,#1b2b21)', boxShadow: 'inset 0 0 60px rgba(0,0,0,.6), 0 30px 60px rgba(0,0,0,.5)' }}>
+      <div style={{ position: 'absolute', left: 70, right: 70, top: 420, transform: 'scale(1.18)', transformOrigin: '50% 0', padding: '40px 50px', border: '14px solid #6b4a2c', borderRadius: 10, background: 'linear-gradient(#24372b,#1b2b21)', boxShadow: 'inset 0 0 60px rgba(0,0,0,.6), 0 30px 60px rgba(0,0,0,.5)' }}>
         <div style={{ fontFamily: 'Marker', fontSize: 58, color: '#f4f0e0', textAlign: 'center', marginBottom: 10 }}>MIKE'S PAYCHECK</div>
         {row(0, '600 × $0.25', '$150 / day')}
         {row(1, '× 30 days', '$4,500 / mo')}

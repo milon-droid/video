@@ -1,0 +1,633 @@
+[
+{
+"t": 0,
+"type": "file",
+"path": "projects/mike/vo/vo-full.wav",
+"gain": 1.0,
+"voice": true
+},
+{
+"t": 0,
+"type": "file",
+"path": "projects/mike/assets/music/black_tea_rag.mp3",
+"from": 0,
+"dur": 48.507,
+"fin": 0.05,
+"fout": 0.4,
+"gain": 0.2
+},
+{
+"t": 0,
+"type": "lib",
+"id": "impact-deep-firm",
+"gain": 0.5
+},
+{
+"t": 0.02,
+"type": "lib",
+"id": "mechanical-shutter-heavy",
+"gain": 0.45
+},
+{
+"t": 0.86,
+"type": "lib",
+"id": "writing-eraser",
+"gain": 0.3
+},
+{
+"t": 1.26,
+"type": "lib",
+"id": "writing-eraser",
+"gain": 0.25,
+"rate": 1.2
+},
+{
+"t": 2.0,
+"type": "lib",
+"id": "money-register",
+"gain": 0.5
+},
+{
+"t": 2.05,
+"type": "lib",
+"id": "money-coin-drop",
+"gain": 0.3
+},
+{
+"t": 3.147,
+"type": "lib",
+"id": "whoosh-medium-hard",
+"gain": 0.4
+},
+{
+"t": 3.247,
+"type": "lib",
+"id": "keyboard-letter-firm",
+"gain": 0.25,
+"rate": 0.8
+},
+{
+"t": 3.307,
+"type": "lib",
+"id": "keyboard-letter-firm",
+"gain": 0.25,
+"rate": 0.8
+},
+{
+"t": 3.367,
+"type": "lib",
+"id": "keyboard-letter-firm",
+"gain": 0.25,
+"rate": 0.8
+},
+{
+"t": 3.427,
+"type": "lib",
+"id": "keyboard-letter-firm",
+"gain": 0.25,
+"rate": 0.8
+},
+{
+"t": 3.487,
+"type": "lib",
+"id": "keyboard-letter-firm",
+"gain": 0.25,
+"rate": 0.8
+},
+{
+"t": 3.547,
+"type": "lib",
+"id": "keyboard-letter-firm",
+"gain": 0.25,
+"rate": 0.8
+},
+{
+"t": 3.607,
+"type": "lib",
+"id": "keyboard-letter-firm",
+"gain": 0.25,
+"rate": 0.8
+},
+{
+"t": 3.667,
+"type": "lib",
+"id": "keyboard-letter-firm",
+"gain": 0.25,
+"rate": 0.8
+},
+{
+"t": 5.217,
+"type": "lib",
+"id": "keyboard-return-firm",
+"gain": 0.3
+},
+{
+"t": 6.407,
+"type": "lib",
+"id": "whoosh-fast-hard",
+"gain": 0.5
+},
+{
+"t": 7.817,
+"type": "lib",
+"id": "oc-WEAPAxe_WoodCutAxe_OS_01",
+"gain": 0.6
+},
+{
+"t": 8.037,
+"type": "lib",
+"id": "impact-heavy-firm",
+"gain": 0.4
+},
+{
+"t": 8.087,
+"type": "lib",
+"id": "oc-BIRDFowl_Chicken_OS_01",
+"gain": 0.45
+},
+{
+"t": 9.5,
+"type": "lib",
+"id": "mechanical-shutter-light",
+"gain": 0.35
+},
+{
+"t": 9.55,
+"type": "lib",
+"id": "keyboard-letter-medium",
+"gain": 0.2,
+"rate": 0.8
+},
+{
+"t": 9.6,
+"type": "lib",
+"id": "keyboard-letter-medium",
+"gain": 0.2,
+"rate": 0.8
+},
+{
+"t": 9.65,
+"type": "lib",
+"id": "keyboard-letter-medium",
+"gain": 0.2,
+"rate": 0.8
+},
+{
+"t": 9.7,
+"type": "lib",
+"id": "keyboard-letter-medium",
+"gain": 0.2,
+"rate": 0.8
+},
+{
+"t": 9.75,
+"type": "lib",
+"id": "keyboard-letter-medium",
+"gain": 0.2,
+"rate": 0.8
+},
+{
+"t": 9.8,
+"type": "lib",
+"id": "keyboard-letter-medium",
+"gain": 0.2,
+"rate": 0.8
+},
+{
+"t": 9.85,
+"type": "lib",
+"id": "keyboard-letter-medium",
+"gain": 0.2,
+"rate": 0.8
+},
+{
+"t": 9.9,
+"type": "lib",
+"id": "keyboard-letter-medium",
+"gain": 0.2,
+"rate": 0.8
+},
+{
+"t": 9.95,
+"type": "lib",
+"id": "keyboard-letter-medium",
+"gain": 0.2,
+"rate": 0.8
+},
+{
+"t": 10.0,
+"type": "lib",
+"id": "keyboard-letter-medium",
+"gain": 0.2,
+"rate": 0.8
+},
+{
+"t": 10.4,
+"type": "lib",
+"id": "oc-BIRDFowl_Chicken_OS_01",
+"gain": 0.25,
+"rate": 1.1
+},
+{
+"t": 13.01,
+"type": "lib",
+"id": "pop-small-bubble",
+"gain": 0.35,
+"rate": 0.8
+},
+{
+"t": 14.12,
+"type": "lib",
+"id": "digital-decrypt",
+"gain": 0.35
+},
+{
+"t": 14.63,
+"type": "lib",
+"id": "money-card-tap",
+"gain": 0.3
+},
+{
+"t": 15.71,
+"type": "lib",
+"id": "money-card-tap",
+"gain": 0.3,
+"rate": 1.2
+},
+{
+"t": 16.33,
+"type": "lib",
+"id": "money-card-tap",
+"gain": 0.3,
+"rate": 0.85
+},
+{
+"t": 17.51,
+"type": "lib",
+"id": "digital-denied",
+"gain": 0.4
+},
+{
+"t": 19.399,
+"type": "lib",
+"id": "mechanical-shutter-light",
+"gain": 0.3
+},
+{
+"t": 21.259,
+"type": "lib",
+"id": "props-drip",
+"gain": 0.35
+},
+{
+"t": 21.709,
+"type": "lib",
+"id": "props-drip",
+"gain": 0.35
+},
+{
+"t": 22.159,
+"type": "lib",
+"id": "props-drip",
+"gain": 0.35
+},
+{
+"t": 22.489,
+"type": "lib",
+"id": "mechanical-shutter-light",
+"gain": 0.3
+},
+{
+"t": 24.699,
+"type": "lib",
+"id": "foley-paper-slide",
+"gain": 0.45
+},
+{
+"t": 25.409,
+"type": "lib",
+"id": "impact-heavy-firm",
+"gain": 0.5
+},
+{
+"t": 26.941,
+"type": "lib",
+"id": "foley-paper-slide",
+"gain": 0.35
+},
+{
+"t": 27.291,
+"type": "lib",
+"id": "mechanical-shutter-heavy",
+"gain": 0.35
+},
+{
+"t": 27.641,
+"type": "lib",
+"id": "mechanical-shutter-heavy",
+"gain": 0.35
+},
+{
+"t": 27.991,
+"type": "lib",
+"id": "mechanical-shutter-heavy",
+"gain": 0.35
+},
+{
+"t": 28.441,
+"type": "lib",
+"id": "mechanical-shutter-heavy",
+"gain": 0.35
+},
+{
+"t": 30.278,
+"type": "lib",
+"id": "celebration-applause-small",
+"gain": 0.18
+},
+{
+"t": 32.538,
+"type": "lib",
+"id": "appear-flip-slow",
+"gain": 0.45
+},
+{
+"t": 33.438,
+"type": "lib",
+"id": "money-coin-drop",
+"gain": 0.4
+},
+{
+"t": 34.278,
+"type": "lib",
+"id": "click-button-firm",
+"gain": 0.25
+},
+{
+"t": 34.422,
+"type": "lib",
+"id": "click-button-firm",
+"gain": 0.25
+},
+{
+"t": 34.566,
+"type": "lib",
+"id": "click-button-firm",
+"gain": 0.25
+},
+{
+"t": 34.71,
+"type": "lib",
+"id": "click-button-firm",
+"gain": 0.25
+},
+{
+"t": 34.854,
+"type": "lib",
+"id": "click-button-firm",
+"gain": 0.25
+},
+{
+"t": 34.998,
+"type": "lib",
+"id": "click-button-firm",
+"gain": 0.25
+},
+{
+"t": 35.142,
+"type": "lib",
+"id": "click-button-firm",
+"gain": 0.25
+},
+{
+"t": 35.286,
+"type": "lib",
+"id": "click-button-firm",
+"gain": 0.25
+},
+{
+"t": 35.43,
+"type": "lib",
+"id": "click-button-firm",
+"gain": 0.25
+},
+{
+"t": 35.574,
+"type": "lib",
+"id": "click-button-firm",
+"gain": 0.25
+},
+{
+"t": 35.718,
+"type": "lib",
+"id": "money-register",
+"gain": 0.45
+},
+{
+"t": 36.09,
+"type": "lib",
+"id": "writing-eraser",
+"gain": 0.3,
+"rate": 0.9
+},
+{
+"t": 36.47,
+"type": "lib",
+"id": "writing-eraser",
+"gain": 0.3,
+"rate": 1.1
+},
+{
+"t": 38.67,
+"type": "lib",
+"id": "money-register",
+"gain": 0.5
+},
+{
+"t": 38.77,
+"type": "lib",
+"id": "celebration-confetti",
+"gain": 0.25
+},
+{
+"t": 40.37,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.35
+},
+{
+"t": 40.62,
+"type": "lib",
+"id": "foley-paper-slide",
+"gain": 0.35
+},
+{
+"t": 42.345,
+"type": "lib",
+"id": "move-spring",
+"gain": 0.35,
+"rate": 0.8
+},
+{
+"t": 43.225,
+"type": "lib",
+"id": "impact-light-firm",
+"gain": 0.4
+},
+{
+"t": 43.525,
+"type": "lib",
+"id": "impact-light-firm",
+"gain": 0.4
+},
+{
+"t": 43.825,
+"type": "lib",
+"id": "impact-light-firm",
+"gain": 0.4
+},
+{
+"t": 45.125,
+"type": "lib",
+"id": "impact-deep-soft",
+"gain": 0.4
+},
+{
+"t": 45.375,
+"type": "lib",
+"id": "impact-deep-soft",
+"gain": 0.4
+},
+{
+"t": 45.625,
+"type": "lib",
+"id": "impact-deep-soft",
+"gain": 0.4
+},
+{
+"t": 46.685,
+"type": "lib",
+"id": "notification-message-out-clear",
+"gain": 0.4
+},
+{
+"t": 47.545,
+"type": "lib",
+"id": "notification-failure-fall",
+"gain": 0.3
+},
+{
+"t": 48.107,
+"type": "lib",
+"id": "faller-2s-soft",
+"gain": 0.35
+},
+{
+"t": 48.307,
+"type": "lib",
+"id": "bsb-ecg-60bpm",
+"gain": 0.3,
+"dur": 2.5
+},
+{
+"t": 50.807,
+"type": "lib",
+"id": "bsb-ecg-flatline",
+"gain": 0.3,
+"dur": 1.4
+},
+{
+"t": 51.627,
+"type": "lib",
+"id": "impact-deep-soft",
+"gain": 0.3
+},
+{
+"t": 54.14,
+"type": "file",
+"path": "projects/mike/assets/music/black_tea_rag.mp3",
+"from": 30,
+"dur": 11.42,
+"fin": 0.3,
+"fout": 1.0,
+"gain": 0.22
+},
+{
+"t": 54.24,
+"type": "lib",
+"id": "celebration-confetti",
+"gain": 0.4
+},
+{
+"t": 54.24,
+"type": "lib",
+"id": "foley-paper-slide",
+"gain": 0.3
+},
+{
+"t": 54.34,
+"type": "lib",
+"id": "celebration-applause-big",
+"gain": 0.3
+},
+{
+"t": 54.74,
+"type": "lib",
+"id": "foley-paper-slide",
+"gain": 0.3
+},
+{
+"t": 56.68,
+"type": "lib",
+"id": "foley-paper-slide",
+"gain": 0.3
+},
+{
+"t": 57.13,
+"type": "lib",
+"id": "foley-paper-slide",
+"gain": 0.3
+},
+{
+"t": 59.0,
+"type": "lib",
+"id": "money-register",
+"gain": 0.4
+},
+{
+"t": 60.591,
+"type": "lib",
+"id": "impact-deep-firm",
+"gain": 0.45
+},
+{
+"t": 60.941,
+"type": "lib",
+"id": "click-button-firm",
+"gain": 0.35
+},
+{
+"t": 61.221,
+"type": "lib",
+"id": "click-button-firm",
+"gain": 0.35
+},
+{
+"t": 61.501,
+"type": "lib",
+"id": "click-button-firm",
+"gain": 0.35
+},
+{
+"t": 61.781,
+"type": "lib",
+"id": "click-button-firm",
+"gain": 0.35
+},
+{
+"t": 63.521,
+"type": "lib",
+"id": "cinematic-drum-big",
+"gain": 0.45
+}
+]

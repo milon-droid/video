@@ -17,7 +17,7 @@ const Caps: React.FC<{ t: number; y: number }> = ({ t, y }) => {
   const gi = GROUPS.findIndex((g, i) => t >= WORDS[g[0]].s - .04 && (i === GROUPS.length - 1 || t < WORDS[GROUPS[i + 1][0]].s - .04));
   if (gi < 0) return null; const g = GROUPS[gi]; if (t > WORDS[g[g.length - 1]].e + .6) return null;
   return (
-    <div style={{ position: 'absolute', left: 50, right: 50, top: y, transform: 'translateY(-50%)', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', lineHeight: 1.05, columnGap: 30, rowGap: 6 }}>
+    <div style={{ position: 'absolute', left: 50, right: 50, top: y, transform: 'translateY(-50%)', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', lineHeight: 1.05, columnGap: 50, rowGap: 4 }}>
       {g.map((i) => { const w = WORDS[i]; const k = clamp((t - w.s) / .1); const act = t >= w.s && t < w.e + .05; const hl = HL.test(w.w);
         return <span key={i} style={{ display: 'inline-block', margin: 0, fontFamily: 'Mont', fontWeight: 900, fontSize: 86, color: hl ? GOLD : '#fff', opacity: k > 0 ? 1 : 0,
           transform: `scale(${(act ? 1.12 : 1) * (.7 + .3 * pop(k))}) rotate(${act && hl ? -3 : 0}deg)`, WebkitTextStroke: '11px #000', paintOrder: 'stroke fill', textShadow: '0 8px 0 rgba(0,0,0,.35)' }}>{w.w.replace(/[,]$/, '')}</span>; })}
@@ -47,7 +47,7 @@ export const K = {
 };
 
 // хук: петух DQH2vr — стоит, голова у ног
-const H0: Shot = { fx: 600, fy: 178, s: 1.12, cy: 470 }, H1: Shot = { fx: 620, fy: 178, s: 1.3, cy: 500 };
+const H0: Shot = { fx: 600, fy: 178, s: 1.1, cy: 360 }, H1: Shot = { fx: 620, fy: 178, s: 1.22, cy: 370 };
 
 const Bills: React.FC<{ u: number }> = ({ u }) => {
   if (u < 0) return null; const r = rng(7);

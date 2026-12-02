@@ -43,3 +43,11 @@ Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
 s9: 5.51 с — He gained weight, toured the country, and got fan mail by the bag. You got left on read.  начало 400 Гц, медиана 86 Гц медиана 86 Гц (цель 88) 
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s10: 5.53 с — Eighteen months later, in a Phoenix motel, he choked. They'd left the syringe at the last show.  начало 400 Гц, медиана 81 Гц медиана 81 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s11: 5.95 с — Today his town throws him a festival. Every year since 1999. Seventeen thousand people.  начало 364 Гц, медиана 83 Гц медиана 83 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+c1: 3.92 с — No head. No brain. Better career. What's your excuse?  подъём +1.0 пт начало 149 Гц, медиана 81 Гц медиана 81 Гц (цель 88) 

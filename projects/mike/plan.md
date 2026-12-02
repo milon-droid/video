@@ -23,4 +23,9 @@
 - Фото с гастролей и с фестиваля в свободном доступе нет → рисуем сами (или пришлите свои — в Drive «Ассеты»).
 
 ## Статус
+- v1 (2026-12-02): пользователь «1, фото LIFE ставим, текст ок, собирай» + 4 своих фото фестиваля/музея (`assets/fest/u1–u4`).
+  Голос Qwen (клон голоса кота `vo/ref-cat-h1.wav`), 65,6 с; музыка Black Tea Rag; звук `cues.py` (99 звуков, голос +9,6 дБ).
+  Ролик `mike-v1-720.mp4` (композиция Full-720). Ждёт отзыва.
+- Подпись: A chicken with no head made more money than you 🐔 #weirdfacts #history #headlesschicken
+  Photos: Bob Landry / LIFE, 1945. Music: "Black Tea Rag" by decimnet (CC BY 4.0). Sounds: Oculus Audio Pack by Meta (CC BY 4.0).
 - 2026-12-02: рисерч, 24 фото LIFE (`assets/life/`), статуя CC BY, ТЗ `brief.md`, черновик текста. Ждёт «ок» на текст и подачу фото.
