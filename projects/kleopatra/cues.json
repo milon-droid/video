@@ -1,0 +1,663 @@
+[
+{
+"t": 0,
+"type": "file",
+"path": "projects/kleopatra/assets/music/hidden_temple.wav",
+"from": 9.0,
+"dur": 29,
+"fin": 0.05,
+"fout": 1.5,
+"gain": 0.26
+},
+{
+"t": 0,
+"type": "lib",
+"id": "reverse-whoosh-medium-soft",
+"gain": 0.3
+},
+{
+"t": 0.05,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.35
+},
+{
+"t": 0.4,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.4
+},
+{
+"t": 0.45,
+"type": "lib",
+"id": "zip-in-soft",
+"gain": 0.3
+},
+{
+"t": 1.55,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.35
+},
+{
+"t": 1.6,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.4,
+"rate": 0.85
+},
+{
+"t": 1.62,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.4
+},
+{
+"t": 2.6,
+"type": "lib",
+"id": "whoosh-medium-soft",
+"gain": 0.4
+},
+{
+"t": 2.7,
+"type": "lib",
+"id": "click-clip-medium",
+"gain": 0.3
+},
+{
+"t": 2.9,
+"type": "lib",
+"id": "impact-light-firm",
+"gain": 0.35,
+"rate": 0.8
+},
+{
+"t": 3.5,
+"type": "lib",
+"id": "impact-light-firm",
+"gain": 0.35,
+"rate": 0.8
+},
+{
+"t": 4.1,
+"type": "lib",
+"id": "impact-light-firm",
+"gain": 0.35,
+"rate": 0.8
+},
+{
+"t": 4.6,
+"type": "lib",
+"id": "whoosh-medium-hard",
+"gain": 0.45
+},
+{
+"t": 4.75,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 4.84,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 4.93,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 5.02,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 5.11,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 5.2,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 5.29,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 5.38,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 5.47,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 5.56,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 5.65,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 5.74,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 5.83,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 5.92,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 6.01,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 6.1,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 6.19,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 6.28,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 6.37,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 6.46,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 6.55,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 6.64,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 6.73,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 6.82,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 6.91,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 7.0,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 7.09,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 7.18,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 7.27,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 7.36,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 7.45,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 7.54,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 7.63,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 7.72,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 9.0,
+"type": "lib",
+"id": "whoosh-medium-hard",
+"gain": 0.45
+},
+{
+"t": 9.15,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 9.24,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 9.33,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 9.42,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 9.51,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 9.6,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 9.69,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 9.78,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 9.87,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 9.96,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 10.05,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 10.14,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 10.23,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 10.32,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 10.41,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 10.5,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 10.59,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 10.68,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 10.77,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 10.86,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 10.95,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 11.04,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 11.13,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 11.22,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 11.31,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 11.4,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 11.49,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 11.58,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 11.67,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 11.76,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 11.85,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 11.94,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 12.03,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 8.0,
+"type": "lib",
+"id": "notification-success-chime",
+"gain": 0.4
+},
+{
+"t": 8.0,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.3
+},
+{
+"t": 11.0,
+"type": "horn",
+"gain": 0.18,
+"pitch": 1.4,
+"dur": 0.35
+},
+{
+"t": 11.45,
+"type": "horn",
+"gain": 0.18,
+"pitch": 1.4,
+"dur": 0.5
+},
+{
+"t": 12.3,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.3
+},
+{
+"t": 12.35,
+"type": "beep",
+"gain": 0.15
+},
+{
+"t": 12.9,
+"type": "beep",
+"gain": 0.15,
+"pitch": 0.9
+},
+{
+"t": 13.4,
+"type": "lib",
+"id": "reverse-whoosh-long-soft",
+"gain": 0.4
+},
+{
+"t": 14.6,
+"type": "lib",
+"id": "appear-burst",
+"gain": 0.35
+},
+{
+"t": 14.75,
+"type": "lib",
+"id": "pop-medium-in",
+"gain": 0.3
+},
+{
+"t": 14.9,
+"type": "lib",
+"id": "pop-medium-in",
+"gain": 0.3
+},
+{
+"t": 15.05,
+"type": "lib",
+"id": "pop-medium-in",
+"gain": 0.3
+},
+{
+"t": 14.55,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.3
+},
+{
+"t": 17.0,
+"type": "lib",
+"id": "whoosh-medium-soft",
+"gain": 0.4
+},
+{
+"t": 17.1,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.3
+},
+{
+"t": 17.0,
+"type": "wind",
+"gain": 0.18,
+"dur": 4.4
+},
+{
+"t": 17.4,
+"type": "thud",
+"gain": 0.3,
+"pitch": 0.7
+},
+{
+"t": 18.0,
+"type": "thud",
+"gain": 0.3,
+"pitch": 0.7
+},
+{
+"t": 18.65,
+"type": "thud",
+"gain": 0.3,
+"pitch": 0.7
+},
+{
+"t": 19.3,
+"type": "thud",
+"gain": 0.3,
+"pitch": 0.7
+},
+{
+"t": 19.95,
+"type": "thud",
+"gain": 0.3,
+"pitch": 0.7
+},
+{
+"t": 20.6,
+"type": "thud",
+"gain": 0.3,
+"pitch": 0.7
+},
+{
+"t": 19.05,
+"type": "horn",
+"gain": 0.25,
+"pitch": 0.5,
+"dur": 0.9
+},
+{
+"t": 19.0,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.3
+},
+{
+"t": 21.4,
+"type": "lib",
+"id": "whoosh-fast-soft",
+"gain": 0.35
+},
+{
+"t": 21.45,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.3
+},
+{
+"t": 22.05,
+"type": "lib",
+"id": "impact-medium-firm",
+"gain": 0.5
+},
+{
+"t": 22.45,
+"type": "lib",
+"id": "impact-medium-firm",
+"gain": 0.5,
+"rate": 0.9
+},
+{
+"t": 23.05,
+"type": "lib",
+"id": "notification-success-chime",
+"gain": 0.35
+},
+{
+"t": 25.2,
+"type": "lib",
+"id": "whoosh-medium-soft",
+"gain": 0.4
+},
+{
+"t": 25.3,
+"type": "lib",
+"id": "impact-deep-firm",
+"gain": 0.45
+},
+{
+"t": 25.4,
+"type": "lib",
+"id": "writing-eraser",
+"gain": 0.25
+},
+{
+"t": 25.8,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.3,
+"rate": 1.0
+},
+{
+"t": 25.95,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.3,
+"rate": 1.1
+},
+{
+"t": 26.1,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.3,
+"rate": 1.2
+},
+{
+"t": 26.3,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.3
+},
+{
+"t": 26.8,
+"type": "lib",
+"id": "notification-success-chime",
+"gain": 0.3
+}
+]

@@ -1,0 +1,2 @@
+- Музыка: «Hidden Temple» — opengameart.org/content/hidden-temple, CC0.
+- Звуки: sfx-kit (CC0); тиканье, гудки, ветер, шаги — синтез tools/sfx.py. Oculus-звуков нет → подпись про них не нужна.
