@@ -35,3 +35,9 @@ Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
 s6: 3.04 с — Six weeks after the axe, he was in LIFE magazine.  начало 369 Гц, медиана 84 Гц медиана 84 Гц (цель 88) 
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s7: 5.56 с — Then a sideshow on the Long Beach boardwalk. Twenty-five cents a look. Up to six hundred people a day.  начало 306 Гц, медиана 85 Гц медиана 85 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s8: 5.85 с — That's about forty-five hundred dollars a month. Seventy grand in today's money. For standing there. Headless.  начало 378 Гц, медиана 85 Гц медиана 85 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
