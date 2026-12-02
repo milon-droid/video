@@ -103,6 +103,7 @@ listings, preview images — they are in the repository.
 `remotion/`, `render/` (не в git).
 
 ## По умолчанию
+Сдача (2026-12-02): только 720p-превью (`--scale=0.6667`) и честный 4K (`--scale=2`), 1080p — только по просьбе.
 1080×1920, 30 fps, H.264 yuv420p, AAC 192k, MP4, −14 LUFS; 20–35 с; хук в первые 1–2 с; субтитры, если есть речь.
 Горизонталь 1920×1080 — только по просьбе. Окружение: ffmpeg 6 (libass), Python 3 + Pillow + numpy, Node 22,
 Playwright + Chromium, шрифт Inter в `fonts/`. Контейнер временный — исходники коммитить и пушить.

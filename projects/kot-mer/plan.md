@@ -16,6 +16,7 @@
 10. So get off your ass. Or don't. A cat's got it covered. — CTA: Would you vote for a cat?
 
 ## Статус
+- v5 (2026-12-02): клон голоса h1 (vo/q4, f0 105), m1 «Final score? Four to zero» + K.O., сцена 2017 (Memorial2), paper cut с рукой по референсу (PaperCut.tsx), призыв-табло 4:3 (Cta.tsx). `cat-mayor-v5-720.mp4`, 73,5 с, −14 LUFS. Ждёт отзыва.
 - v4 (2026-12-02): голос Qwen (vo/q3, assemble.py), без шторок, собака 2 тявка. `cat-mayor-v4-720.mp4`, 65,6 с. Ждёт отзыва.
 - v3 (2026-12-02): вставка-файтинг после «six months», шторки кот/ты (SW в Full.tsx), карта world-atlas, бульдог, 9 жизней, акценты голоса `vo/accent.py`, звук `cues3.py` (из cues-v2.json). Ролик `cat-mayor-v3-720.mp4`, 67.7 с, −14.7 LUFS. Ждёт отзыва.
 - 2026-12-02: «Продолжай, но голос нарратора пониже и подерзче» → голос Obsidian (≈85 Гц, хриплый), темп ×1.12, паузы ≤0.28 с.
