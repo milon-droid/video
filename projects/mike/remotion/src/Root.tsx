@@ -2,7 +2,7 @@ import React from 'react';
 import { AbsoluteFill, Composition } from 'remotion';
 import { FULL_DUR, Full } from './Full';
 // 720p — отдельная композиция (scale 0.6667 даёт нецелую высоту); внутри всегда 1080×1920
-const Full720: React.FC = () => <AbsoluteFill><div style={{ width: 1080, height: 1920, transform: 'scale(0.6666667)', transformOrigin: '0 0' }}><Full /></div></AbsoluteFill>;
+const Full720: React.FC = () => <AbsoluteFill><div style={{ position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, overflow: 'hidden', transform: 'scale(0.6666667)', transformOrigin: '0 0' }}><Full /></div></AbsoluteFill>;
 export const RemotionRoot: React.FC = () => (
   <>
     <Composition id="Full" component={Full} durationInFrames={FULL_DUR} fps={30} width={1080} height={1920} />
