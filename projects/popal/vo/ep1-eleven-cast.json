@@ -1,10 +1,59 @@
 {
- "_": "Паспорт голосов ПОПАЛ для ElevenLabs v3 (2026-12-02): характер как в прежней озвучке (Qwen, ep1-v10.json), комедийно, не серьёзно. Бесплатный план — только стандартные голоса; stability 0 = «Creative» (максимум эмоций). tags — теги v3 по умолчанию перед каждой репликой.",
- "nar4":    {"name": "Нарратор", "char": "дерзкий стендап-комик, троллит героя; низкий баритон, быстрый живой темп, ударение на панчлайн, ухмылка в голосе", "voice": "N2lVS1w4EtoT3dr4eOWO", "voice_name": "Callum", "stability": 0.0, "tags": "[sarcastic] [playful]"},
- "bobik":   {"name": "Бобик", "char": "нелепый неудачник 27 лет, высокий чуть гнусавый голос, ноет и тупит, мультяшно-эмоциональный, срывается на писк", "voice": "TX3LPaxmHKxFdv7VOQHJ", "voice_name": "Liam", "stability": 0.0, "tags": "[whiny] [goofy]"},
- "courier": {"name": "Курьер", "char": "приторно вежливый доставщик, ровный, слегка роботизированный, как автоответчик", "voice": "cjVigY5qzO86Huf0OWal", "voice_name": "Eric", "stability": 0.5, "tags": "[overly polite] [monotone]"},
- "lumina":  {"name": "Люмина", "char": "скучающая богиня-офисница, ленивая растяжка, сарказм с каменным лицом, низкий бархатный голос, зевает над героем", "voice": "pFZP5JQG7iQjIQuC4Bku", "voice_name": "Lily", "stability": 0.0, "tags": "[bored] [deadpan]"},
- "slime":   {"name": "Желе", "char": "мультяшный талисман: писклявый детский голос, весёлый, прыгучий, болтун", "voice": "FGY2WhTYpPnrIDTdsKH5", "voice_name": "Laura", "stability": 0.0, "tags": "[cheerful] [high-pitched] [childlike]"},
- "king":    {"name": "Король демонов", "char": "пафосный злодей-качок: очень низкий, рычащий, переигрывает, комично грозный", "voice": "SOYHLrjzK2X1ezoPC6cr", "voice_name": "Harry", "stability": 0.0, "tags": "[growling] [over-the-top villain]"},
- "succ":    {"name": "Лилиана", "char": "суккуба: томная, мурлычет, медленно и с придыханием, игриво", "voice": "EXAVITQu4vr4xnSDxMaL", "voice_name": "Sarah", "stability": 0.0, "tags": "[seductive] [purring]"}
+ "_": "Паспорт голосов ПОПАЛ для ElevenLabs v3 (2026-12-02): характер как в прежней озвучке (Qwen, ep1-v10.json), комедийно, не серьёзно. Тариф Starter (2026-12-02) — русские голоса-носители из библиотеки; stability 0 = «Creative» (максимум эмоций). tags — теги v3 по умолчанию перед каждой репликой.",
+ "nar4": {
+  "name": "Нарратор",
+  "char": "дерзкий стендап-комик, троллит героя; низкий баритон, быстрый живой темп, ударение на панчлайн, ухмылка в голосе",
+  "voice": "txnCCHHGKmYIwrn7HfHQ",
+  "voice_name": "Alexandr Vlasov",
+  "stability": 0.0,
+  "tags": "[sarcastic] [playful]"
+ },
+ "bobik": {
+  "name": "Бобик",
+  "char": "нелепый неудачник 27 лет, высокий чуть гнусавый голос, ноет и тупит, мультяшно-эмоциональный, срывается на писк",
+  "voice": "M1CSR3PJBsfWU6ZquG3C",
+  "voice_name": "Denophine",
+  "stability": 0.0,
+  "tags": "[whiny] [goofy]"
+ },
+ "courier": {
+  "name": "Курьер",
+  "char": "приторно вежливый доставщик, ровный, слегка роботизированный, как автоответчик",
+  "voice": "HcaxAsrhw4ByUo4CBCBN",
+  "voice_name": "Maxim",
+  "stability": 0.5,
+  "tags": "[overly polite] [monotone]"
+ },
+ "lumina": {
+  "name": "Люмина",
+  "char": "скучающая богиня-офисница, ленивая растяжка, сарказм с каменным лицом, низкий бархатный голос, зевает над героем",
+  "voice": "TPIitICAZ8CqlGZ81AKm",
+  "voice_name": "Elen Kuragina",
+  "stability": 0.0,
+  "tags": "[bored] [deadpan]"
+ },
+ "slime": {
+  "name": "Желе",
+  "char": "мультяшный талисман: писклявый детский голос, весёлый, прыгучий, болтун",
+  "voice": "RxivyypsDodFBfmDDOZF",
+  "voice_name": "Mila Svetlova",
+  "stability": 0.0,
+  "tags": "[cheerful] [high-pitched] [childlike]"
+ },
+ "king": {
+  "name": "Король демонов",
+  "char": "пафосный злодей-качок: очень низкий, рычащий, переигрывает, комично грозный",
+  "voice": "mOTbMAOniC3yoEvgo4bi",
+  "voice_name": "Evelon",
+  "stability": 0.0,
+  "tags": "[growling] [over-the-top villain]"
+ },
+ "succ": {
+  "name": "Лилиана",
+  "char": "суккуба: томная, мурлычет, медленно и с придыханием, игриво",
+  "voice": "foZmP0ldhGob3fHgegm1",
+  "voice_name": "Sweetie Fox",
+  "stability": 0.0,
+  "tags": "[seductive] [purring]"
+ }
 }
