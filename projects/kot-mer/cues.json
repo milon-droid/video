@@ -735,5 +735,668 @@
 "type": "lib",
 "id": "notification-success-chime",
 "gain": 0.3
+},
+{
+"t": 6.46,
+"type": "lib",
+"id": "whoosh-fast-soft",
+"gain": 0.25
+},
+{
+"t": 30.62,
+"type": "lib",
+"id": "whoosh-fast-soft",
+"gain": 0.25
+},
+{
+"t": 39.12,
+"type": "lib",
+"id": "whoosh-fast-soft",
+"gain": 0.25
+},
+{
+"t": 47.78,
+"type": "lib",
+"id": "whoosh-fast-soft",
+"gain": 0.25
+},
+{
+"t": 55.42,
+"type": "lib",
+"id": "whoosh-fast-soft",
+"gain": 0.25
+},
+{
+"t": 8.53,
+"type": "lib",
+"id": "notification-success-chime",
+"gain": 0.35
+},
+{
+"t": 8.55,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.3
+},
+{
+"t": 31.67,
+"type": "lib",
+"id": "notification-success-chime",
+"gain": 0.35
+},
+{
+"t": 31.69,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.3
+},
+{
+"t": 40.37,
+"type": "lib",
+"id": "notification-success-chime",
+"gain": 0.35
+},
+{
+"t": 40.39,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.3
+},
+{
+"t": 49.39,
+"type": "lib",
+"id": "notification-success-chime",
+"gain": 0.35
+},
+{
+"t": 49.41,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.3
+},
+{
+"t": 55.57,
+"type": "lib",
+"id": "appear-burst",
+"gain": 0.4
+},
+{
+"t": 0.95,
+"type": "lib",
+"id": "whoosh-medium-hard",
+"gain": 0.35
+},
+{
+"t": 54.58,
+"type": "lib",
+"id": "whoosh-medium-hard",
+"gain": 0.35
+},
+{
+"t": 17.64,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 17.69,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.0
+},
+{
+"t": 17.74,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.1
+},
+{
+"t": 17.79,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 17.84,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.0
+},
+{
+"t": 17.89,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.1
+},
+{
+"t": 17.94,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 17.99,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.0
+},
+{
+"t": 18.04,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.1
+},
+{
+"t": 18.09,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 22.56,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 22.61,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.0
+},
+{
+"t": 22.66,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.1
+},
+{
+"t": 22.71,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 22.76,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.0
+},
+{
+"t": 22.81,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.1
+},
+{
+"t": 22.86,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 22.91,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.0
+},
+{
+"t": 22.96,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.1
+},
+{
+"t": 23.01,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 23.06,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.0
+},
+{
+"t": 23.11,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.1
+},
+{
+"t": 23.16,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 23.21,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.0
+},
+{
+"t": 23.26,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.1
+},
+{
+"t": 23.31,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 42.38,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 42.43,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.0
+},
+{
+"t": 42.48,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.1
+},
+{
+"t": 42.53,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 42.58,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.0
+},
+{
+"t": 42.63,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.1
+},
+{
+"t": 42.68,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 42.73,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.0
+},
+{
+"t": 42.78,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.1
+},
+{
+"t": 42.83,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 42.88,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.0
+},
+{
+"t": 42.93,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.1
+},
+{
+"t": 50.93,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 50.98,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.0
+},
+{
+"t": 51.03,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.1
+},
+{
+"t": 51.08,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 51.13,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.0
+},
+{
+"t": 51.18,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.1
+},
+{
+"t": 51.23,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 51.28,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.0
+},
+{
+"t": 51.33,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.1
+},
+{
+"t": 51.38,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 33.43,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 33.48,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.0
+},
+{
+"t": 33.53,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.1
+},
+{
+"t": 33.58,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 0.9
+},
+{
+"t": 33.63,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.0
+},
+{
+"t": 33.68,
+"type": "lib",
+"id": "click-button-soft",
+"gain": 0.12,
+"rate": 1.1
+},
+{
+"t": 12.38,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.35
+},
+{
+"t": 12.38,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 12.43,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 12.48,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 12.53,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 12.58,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 12.63,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 12.68,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 12.73,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 12.78,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 12.83,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 12.88,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 12.93,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 12.98,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 13.03,
+"type": "tick",
+"gain": 0.08
+},
+{
+"t": 14.22,
+"type": "lib",
+"id": "pop-medium-in",
+"gain": 0.3
+},
+{
+"t": 27.65,
+"type": "lib",
+"id": "pop-small-bubble",
+"gain": 0.15,
+"rate": 1.2
+},
+{
+"t": 27.77,
+"type": "lib",
+"id": "pop-small-bubble",
+"gain": 0.15,
+"rate": 1.2
+},
+{
+"t": 27.89,
+"type": "lib",
+"id": "pop-small-bubble",
+"gain": 0.15,
+"rate": 1.2
+},
+{
+"t": 28.01,
+"type": "lib",
+"id": "pop-small-bubble",
+"gain": 0.15,
+"rate": 1.2
+},
+{
+"t": 28.13,
+"type": "lib",
+"id": "pop-small-bubble",
+"gain": 0.15,
+"rate": 1.2
+},
+{
+"t": 28.25,
+"type": "lib",
+"id": "pop-small-bubble",
+"gain": 0.15,
+"rate": 1.2
+},
+{
+"t": 28.37,
+"type": "lib",
+"id": "pop-small-bubble",
+"gain": 0.15,
+"rate": 1.2
+},
+{
+"t": 28.49,
+"type": "lib",
+"id": "pop-small-bubble",
+"gain": 0.15,
+"rate": 1.2
+},
+{
+"t": 28.61,
+"type": "lib",
+"id": "pop-small-bubble",
+"gain": 0.15,
+"rate": 1.2
+},
+{
+"t": 28.73,
+"type": "lib",
+"id": "pop-small-bubble",
+"gain": 0.15,
+"rate": 1.2
+},
+{
+"t": 28.85,
+"type": "lib",
+"id": "pop-small-bubble",
+"gain": 0.15,
+"rate": 1.2
+},
+{
+"t": 34.63,
+"type": "lib",
+"id": "notification-failure-deflate",
+"gain": 0.35
+},
+{
+"t": 35.95,
+"type": "lib",
+"id": "notification-failure-fall",
+"gain": 0.3
+},
+{
+"t": 36.83,
+"type": "lib",
+"id": "shimmer-long-bright",
+"gain": 0.3
+},
+{
+"t": 41.38,
+"type": "lib",
+"id": "digital-radio",
+"gain": 0.35
+},
+{
+"t": 44.79,
+"type": "lib",
+"id": "digital-scan-clear",
+"gain": 0.3
 }
 ]

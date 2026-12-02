@@ -8,6 +8,7 @@ import { Layer, Stage } from './Stage';
 import { Chair, Desk, Dust, OfficeBack, Rays, officeCam } from './Office';
 import { CouchBack, CouchBelly, CouchLegs, Phone, couchCam } from './Couch';
 import { Cat } from './Cat';
+import { BigNum, Dossier, Glitch, HpBar, Intro, Scoreboard, Tag, WorldPins } from './Fx';
 import { Ballot, Candidates, Cards, Certificate, Counter, DogShadow, Finger, Memorial, Moose, Snow, StoreBack, Tourists, TownSky, TownStreet, TownTrees, VetBack } from './Scenes';
 
 export const FULL_DUR = Math.round(TL.end * FPS);
@@ -79,7 +80,7 @@ export const Full: React.FC = () => {
       extra={lick > 0 ? <Layer z={10} noBlur><svg width={1080} height={1920} style={{ position: 'absolute' }}><g transform="translate(540,720) scale(1.18)"><Cat id="lk" t={t} lid={.75} lick={lick} turn={.15} tilt={8} /></g></svg></Layer> : null} />
       {t > L('h2') && <div style={{ position: 'absolute', top: 170, width: '100%', textAlign: 'center', transform: `scale(${pop(clamp((t - L('h2')) / .3))})` }}>
         <span style={{ display: 'inline-block', background: '#c0392b', color: '#fff', fontFamily: 'Mont', fontWeight: 900, fontSize: 96, padding: '0 30px 8px', borderRadius: 20, boxShadow: '0 14px 0 #7a1c14' }}>{Math.round(lerp(1997, 2017, eio(clamp((t - L('h2')) / 1.4))))}</span></div>}</>;
-  } else if (t < L('s1')) { const u = t - L('h3'); capY = 330; s = <CouchSet t={t} u={u} phone={<Phone t={t} u={u} />} />; }
+  } else if (t < L('s1')) { const u = t - L('h3'); capY = 650; s = <CouchSet t={t} u={u} phone={<Phone t={t} u={u} />} />; }
   else if (t < L('s2')) { // Талкитна
     const u = t - L('s1'); const cam = { x: u * 30 - 40, y: -40 + u * 4, z: u * 90, ry: -2 + u * .6, focus: -250, dof: .008 };
     s = <><Stage cam={cam} bg="#6d8fb8">
@@ -111,7 +112,7 @@ export const Full: React.FC = () => {
     </Stage>
       {t > K.tour && Math.floor((t - K.tour) * 7) % 5 === 0 && <AbsoluteFill style={{ background: '#fff', opacity: .35 }} />}
       <Vig /></>;
-  } else if (t < L('s4')) { const u = t - K.mom; capY = 330; s = <CouchSet t={t} u={u + 3} phone={<Chat t={t} u={u} who="Mom" msg="maybe next year" col="#34c759" sub="busy :)" />} />; }
+  } else if (t < L('s4')) { const u = t - K.mom; capY = 650; s = <CouchSet t={t} u={u + 3} phone={<Chat t={t} u={u} who="Mom" msg="maybe next year" col="#34c759" sub="busy :)" />} />; }
   else if (t < K.surv) { // собака
     const u = t - L('s4'); const red = .35 + .25 * Math.abs(Math.sin(t * 8)) * (t > K.dog ? 1 : 0);
     const cam = { x: Math.sin(t * 50) * 6 * (t > K.dog ? 1 : 0), y: -60, z: 200 + u * 120, focus: 0, dof: .01 };
@@ -131,7 +132,7 @@ export const Full: React.FC = () => {
       <Layer z={250}><Cards t={t} u={u} /></Layer></Stage><Vig a={.35} /></>;
   } else if (t < K.you4) { // снова на работе — в конусе
     const c = officeCam(t - K.back); s = <OfficeSet t={t} cam={{ ...c, z: c.z + 200, y: c.y - 60 }} cat={{ id: 'cn', cone: 1, lid: .45, smirk: 1 }} />;
-  } else if (t < L('s5')) { const u = t - K.you4; s = <Stage cam={{ x: 0, y: 0, z: u * 80, focus: 0, dof: 0 }} bg="#0d0b14"><Layer z={0}><Finger t={t} u={u} /></Layer></Stage>; capY = 330; }
+  } else if (t < L('s5')) { const u = t - K.you4; s = <Stage cam={{ x: 0, y: 0, z: u * 80, focus: 0, dof: 0 }} bg="#0d0b14"><Layer z={0}><Finger t={t} u={u} /></Layer></Stage>; capY = 1600; }
   else if (t < K.kept) { // сертификат
     const u = t - L('s5'); const cam = { x: 0, y: 0, z: u * 70, ry: Math.sin(u * .8) * 3, rx: 4, focus: 0, dof: 0 };
     s = <><Stage cam={cam} bg="#20263a"><Layer z={0}><Certificate t={t} stamp={t > K.exist ? t - K.exist : 0} /></Layer></Stage>
@@ -139,12 +140,12 @@ export const Full: React.FC = () => {
     capY = 1640;
   } else if (t < K.you5) { // ухмылка: фальшивая работа
     const c = officeCam(t - K.kept); s = <OfficeSet t={t} cam={{ ...c, z: c.z + 560, y: c.y - 170 }} cat={{ id: 'fk', lid: .5, smirk: 1, tilt: 8, look: [.3, 0] }} />;
-  } else if (t < L('s6')) { const u = t - K.you5; capY = 330; s = <CouchSet t={t} u={u + 5} phone={<Chat t={t} u={u} who="HR" msg="Your employment" col="#e8402f" sub="is terminated." />} />; }
+  } else if (t < L('s6')) { const u = t - K.you5; capY = 650; s = <CouchSet t={t} u={u + 5} phone={<Chat t={t} u={u} who="HR" msg="Your employment" col="#e8402f" sub="is terminated." />} />; }
   else if (t < K.newcat) { const u = t - L('s6'); s = <><Stage cam={{ x: 0, y: -u * 10, z: u * 50, focus: 0, dof: 0 }} bg="#0e1630"><Layer z={0}><Memorial t={t} u={u} /></Layer><Layer z={200}><Snow t={t} n={50} seed={4} big={1.2} drift={10} /></Layer></Stage><Vig a={.6} /></>; }
   else if (t < K.get) { // новый кот
     const u = t - K.newcat; const c = officeCam(u);
     s = <OfficeSet t={t} cam={{ ...c, z: c.z + 120 }} spin={clamp((u - .05) / .6)} u={u + 1.2} cat={{ id: 'dn', coat: 'grey', kitten: .7, lid: .1, smirk: .4, suit: true }} />;
-  } else if (t < K.dont + .45) { const u = t - K.get; capY = 330; s = <CouchSet t={t} u={u + 8} shake={clamp(u / .3) * .9} phone={<Phone t={t} u={4} />} />; }
+  } else if (t < K.dont + .45) { const u = t - K.get; capY = 680; s = <CouchSet t={t} u={u + 8} shake={clamp(u / .3) * .9} phone={<Phone t={t} u={4} />} />; }
   else { // финал: удар молотка + CTA
     const u = t - K.dont - .45; const c = officeCam(u); const g = K.dont + .55;
     s = <><OfficeSet t={t} cam={{ ...c, z: c.z + 300 - u * 60, y: c.y - 90 }} cat={{ id: 'fn', lid: .5, smirk: 1 }} slam={t > g ? t - g : 0} />
@@ -153,11 +154,40 @@ export const Full: React.FC = () => {
       <div style={{ position: 'absolute', bottom: 120, width: '100%', textAlign: 'center', fontFamily: 'Mont', fontWeight: 900, fontSize: 46, color: '#fff', opacity: clamp((u - 1.4) / .3), WebkitTextStroke: '8px #000', paintOrder: 'stroke fill' }}>glean.</div></>;
   }
 
+
+  // ── фишки поверх ──
+  const W2 = (id: string, w: string) => at(id, w);
+  const rows = [{ at: W2('h3', 'since'), label: 'years in office', a: '20', b: '0' },
+    { at: K.mom + 1.0, label: 'fans', a: 'THE WORLD', b: 'MOM: BUSY' },
+    { at: W2('s4', 'paper'), label: 'injury', a: 'DOG → WORK', b: 'CUT → SICK' },
+    { at: W2('s5', 'months'), label: 'job', a: 'FAKE · 20 YRS', b: 'REAL · 6 MO' }];
+  const couch = (t >= L('h3') && t < L('s1')) || (t >= K.mom - .1 && t < L('s4')) || (t >= K.you4 && t < L('s5')) || (t >= K.you5 && t < L('s6')) || (t >= K.get && t < K.dont + .45);
+  const sbShow = couch ? clamp(Math.min((t - [L('h3'), K.mom - .1, K.you4, K.you5, K.get].filter((x) => t >= x).slice(-1)[0]) / .3, 1)) : 0;
+  const dogV = t < K.dog ? 1 : t < K.bad ? .55 : t < K.surv ? .08 : Math.min(1, .08 + (t - K.surv) * 1.2);
+  const ov = <>
+    <Intro t={t} at={.95} dur={1.05} name="STUBBS" lines={['MAYOR · TALKEETNA, ALASKA', 'NO TAIL. NO FUCKS GIVEN.']} />
+    <Scoreboard t={t} rows={rows} show={sbShow} final={t > K.get + .2 ? clamp((t - K.get - .2) / .4) : 0} />
+    <BigNum t={t} at={W2('s1', 'less')} dur={1.5} from={0} to={900} pre="~" post="PEOPLE. THAT'S IT." y={560} />
+    <Tag t={t} at={K.moose + .2} dur={1.2} title="WILDLIFE" text="Moose. Also not running." x={420} y={560} col="#7dffa5" side={1} rot={3} />
+    <Tag t={t} at={L('s2') + .5} dur={2.8} title="FACT CHECK ⚠" text="Locals say the write-in vote never happened. Legend anyway." y={200} col="#ff6b6b" />
+    <Dossier t={t} at={L('s3') + .1} dur={5.1} rows={[['BORN', 'APR 12, 1997'], ['MAYOR SINCE', 'JUL 18, 1997'], ['AGE IN OFFICE', '3 MONTHS'], ['BREED', 'PART-MANX'], ['TAIL', 'STUBBY → "STUBBS"'], ['SALARY', '$0'], ['APPROVAL', '100%']]} />
+    <WorldPins t={t} at={K.tour} dur={K.mom - .1 - K.tour} />
+    <Tag t={t} at={L('s4') + .05} dur={1.3} title="INCIDENT REPORT · 2013" text="Dog vs. Mayor." y={420} col="#ff3b3b" />
+    <HpBar t={t} show={t >= K.dog - .2 && t < K.you4 ? 1 : 0} v={dogV} label={t < K.back ? 'MAYOR HP' : 'MAYOR HP · RESPAWNED'} y={180} />
+    {t >= K.back && t < K.you4 && <Tag t={t} at={K.back} dur={K.you4 - K.back} title="STATUS" text="Back at work. In a cone." y={420} col="#7dffa5" />}
+    <Tag t={t} at={W2('s5', 'talkeetna')} dur={2.4} title="FACT" text="Talkeetna is unincorporated. No city government. No mayor. Ever." y={170} col="#4fd9ff" />
+    <Tag t={t} at={W2('s6', 'died') + .4} dur={3.1} title="1997 – 2017" text="20 years, 3 months. ≈96 in human years." y={240} col="#ffd23f" />
+    <Intro t={t} at={K.newcat + .7} dur={K.get - K.newcat - .75} name="DENALI" lines={['NEW MAYOR. ALSO A CAT.', 'SALARY: STILL $0']} col="#9fd6ff" side={-1} />
+    <Glitch t={t} at={L('s5') - .05} /><Glitch t={t} at={K.exist} dur={.25} />
+  </>;
+  // удар-наезд на ключевых словах
+  const pz = WORDS.reduce((a, w) => a + (HL.test(w.w) && t >= w.s ? Math.exp(-(t - w.s) * 9) : 0), 0);
   const cuts = [L('h3'), L('s1'), L('s2'), L('s3'), K.mom - .1, L('s4'), K.surv, K.back, K.you4, L('s5'), K.kept, K.you5, L('s6'), K.newcat, K.get, K.dont + .45];
   const dc = Math.min(...cuts.map((c) => Math.abs(t - c))); const whip = clamp(1 - dc / .09);
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <AbsoluteFill style={{ transform: `translate(${Math.sin(t * 83) * 18 * sh}px,${Math.cos(t * 71) * 18 * sh}px) scale(${1 + whip * .06})`, filter: whip ? `blur(${whip * 12}px) brightness(${1 + whip * .8})` : undefined }}>{s}</AbsoluteFill>
+      <AbsoluteFill style={{ transform: `translate(${Math.sin(t * 83) * 18 * sh}px,${Math.cos(t * 71) * 18 * sh}px) scale(${1 + whip * .06 + pz * .045}) rotate(${pz * .8 * Math.sin(t * 3)}deg)`, filter: whip ? `blur(${whip * 12}px) brightness(${1 + whip * .8})` : undefined }}>{s}</AbsoluteFill>
+      {ov}
       <Caps t={t} y={capY} />
     </AbsoluteFill>
   );
