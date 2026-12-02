@@ -4,7 +4,8 @@
 - «Flawless victory» — звук прислал пользователь (отсылка к Mortal Kombat), тихо на фоне в 55.5 с. Шрифт надписи — Alfa Slab One (OFL).
 
 ## Фото (v7)
-- Talkeetna River along Alaska R.R., c1926 — Keystone View Co., Library of Congress (public domain) — https://www.loc.gov/pictures/item/ (1s10094)
+- "Welcome to Downtown Talkeetna" — jmorgan, CC BY-SA 2.0 — https://www.flickr.com/photos/jmorgan/3665732223
+- "Downtown Talkeetna" — DenaliNPS, CC BY 2.0 — https://www.flickr.com/photos/denalinps/5303529773
 - "Stubbs the Mayor" — Rick Fogerty (aka Cowboy Rick), CC BY-NC 2.0 — https://www.flickr.com/photos/29108089@N04/18818366469
 - "Feline Obstacle" — t-dawg, CC BY-NC-SA 2.0 — https://www.flickr.com/photos/44963583@N00/6834486615
 - "stubbs" — the queen of subtle, CC BY-SA 2.0 — https://www.flickr.com/photos/12247055@N00/186866983

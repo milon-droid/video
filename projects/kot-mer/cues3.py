@@ -97,7 +97,7 @@ lib(at('c1', 'still'), 'notification-failure-fall', .4); lib(at('c1', 'still'), 
 
 # ── архивные фото: затвор + шорох бумаги ──
 kept = next(x[1] for x in L['s5']['words'] if str(x[0]).lower() == 'he')
-for tp in [T('s1') - .05, T('s3') - .05, at('s3', 'tourists') - .05, kept - .05]:
+for tp in [T('s1') - .05, T('s1') + .3, T('s3') - .05, at('s3', 'tourists') - .05, kept - .05]:
   lib(tp, 'mechanical-shutter-heavy', .45); lib(tp + .05, 'foley-paper-slide', .3); lib(tp + .02, 'whoosh-fast-soft', .2)
 lw = [x for x in L['c1']['words'] if str(x[0]).lower().startswith('loser')]
 if lw: lib(lw[0][1], 'impact-heavy-firm', .55); lib(lw[0][1] + .02, 'oc-FGHTImpt_Kick_OS_01', .4)

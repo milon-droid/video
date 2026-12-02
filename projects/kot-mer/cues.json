@@ -330,6 +330,24 @@
 "gain": 0.15
 },
 {
+"t": 11.311,
+"type": "lib",
+"id": "mechanical-shutter-heavy",
+"gain": 0.45
+},
+{
+"t": 11.331,
+"type": "lib",
+"id": "whoosh-fast-soft",
+"gain": 0.2
+},
+{
+"t": 11.361,
+"type": "lib",
+"id": "foley-paper-slide",
+"gain": 0.3
+},
+{
 "t": 12.881,
 "type": "lib",
 "id": "pop-large-in",

@@ -57,7 +57,8 @@ const MKOv: React.FC<{ t: number }> = ({ t }) => t < MK.arena || t >= L('s6') ? 
 
 // архивные фото (авторы — в подписи рамки и в assets/CREDITS.md)
 export const PHOTOS: PhotoSpec[] = [
-  { src: 'photos/talkeetna-1926.jpg', at: L('s1') - .05, dur: at('s1', 'lot') - L('s1') - .2, ar: 1024 / 540, w: 800, y: 1060, rot: -2.5, sepia: true, caption: 'TALKEETNA, ALASKA · c. 1926', credit: 'Keystone View Co. · Library of Congress (public domain)' },
+  { src: 'photos/talkeetna-sign.jpg', at: L('s1') - .05, dur: at('s1', 'lot') - L('s1') - .2, ar: 4 / 3, w: 430, x: 285, y: 520, rot: -4, caption: 'TALKEETNA TODAY', credit: 'Photo: jmorgan · CC BY-SA 2.0', tag: 'TODAY' },
+  { src: 'photos/talkeetna-nagleys.jpg', at: L('s1') + .3, dur: at('s1', 'lot') - L('s1') - .55, ar: 1024 / 681, w: 450, x: 790, y: 560, rot: 3.5, caption: "NAGLEY'S STORE", credit: 'Photo: DenaliNPS · CC BY 2.0', tag: 'TODAY' },
   { src: 'photos/stubbs-counter.jpg', at: L('s3') - .05, dur: at('s3', 'sit') - L('s3') - .05, ar: 4 / 3, w: 500, x: 760, y: 390, rot: 4, caption: 'HIS OFFICE: NAGLEY\'S', credit: 'Photo: Rick Fogerty · CC BY-NC 2.0' },
   { src: 'photos/stubbs-pool.jpg', at: K.tour - .05, dur: 1.75, ar: 4 / 3, w: 500, x: 320, y: 420, rot: -4, caption: 'VISITORS VS. THE MAYOR', credit: 'Photo: t-dawg · CC BY-NC-SA 2.0' },
   { src: 'photos/stubbs-car.jpg', at: K.kept - .05, dur: K.you5 - K.kept - .05, ar: 4 / 3, w: 460, x: 285, y: 345, rot: -3, caption: 'ON DUTY · 2006', credit: 'Photo: the queen of subtle · CC BY-SA 2.0', tag: 'REAL PHOTO' },
@@ -195,7 +196,7 @@ export const Full: React.FC = () => {
   const ov = <>
     <Intro t={t} at={.95} dur={1.05} name="STUBBS" lines={['MAYOR · TALKEETNA, ALASKA', 'NO TAIL. NO FUCKS GIVEN.']} />
     {sbShow > 0 && <div style={{ position: 'absolute', inset: 0, transformOrigin: '540px 330px', transform: `translateY(${sbZoom * 620}px) scale(${1 + sbZoom * 1.6})`, filter: t > MK.ko ? `blur(${(t - MK.ko) * 30}px) brightness(${1 + (t - MK.ko) * 4})` : undefined }}><Scoreboard t={t} rows={rows} show={sbShow} /></div>}
-    <BigNum t={t} at={W2('s1', 'under')} dur={1.5} from={0} to={900} pre="~" post="PEOPLE. THAT'S IT." y={300} />
+    <BigNum t={t} at={W2('s1', 'under')} dur={1.5} from={0} to={900} pre="~" post="PEOPLE. THAT'S IT." y={820} />
     <Tag t={t} at={K.moose + .2} dur={1.2} title="WILDLIFE" text="Moose. Also not running." x={420} y={560} col="#7dffa5" side={1} rot={3} />
     <Tag t={t} at={L('s2') + .5} dur={2.8} title="FACT CHECK ⚠" text="Locals say the write-in vote never happened. Legend anyway." y={200} col="#ff6b6b" />
     <Dossier t={t} at={W2('s3', 'sit')} dur={K.tour - W2('s3', 'sit') - .05} rows={[['BORN', 'APR 12, 1997'], ['MAYOR SINCE', 'JUL 18, 1997'], ['AGE IN OFFICE', '3 MONTHS'], ['BREED', 'PART-MANX'], ['TAIL', 'STUBBY → "STUBBS"'], ['SALARY', '$0'], ['APPROVAL', '100%']]} />
