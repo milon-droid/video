@@ -22,7 +22,7 @@ const Caps: React.FC<{ t: number; y: number }> = ({ t, y }) => {
   return (
     <div style={{ position: 'absolute', left: 50, right: 50, top: y, transform: 'translateY(-50%)', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', lineHeight: 1.05 }}>
       {g.map((i) => { const w = WORDS[i]; const k = clamp((t - w.s) / .1); const act = t >= w.s && t < w.e + .05; const hl = HL.test(w.w); const big = /^(TWENTY|FUCKING|YEARS)$/.test(w.w);
-        return <span key={i} style={{ display: 'inline-block', margin: '0 13px', fontFamily: 'Mont', fontWeight: 900, fontSize: big ? 116 : 88, color: hl ? '#ffd23f' : '#fff', opacity: k > 0 ? 1 : 0,
+        return <span key={i} style={{ display: 'inline-block', margin: '0 24px', fontFamily: 'Mont', fontWeight: 900, fontSize: big ? 116 : 88, color: hl ? '#ffd23f' : '#fff', opacity: k > 0 ? 1 : 0,
           transform: `scale(${(act ? 1.12 : 1) * (.7 + .3 * pop(k))}) rotate(${act && hl ? -3 : 0}deg)`, WebkitTextStroke: '11px #000', paintOrder: 'stroke fill', textShadow: '0 8px 0 rgba(0,0,0,.35)' }}>{w.w.replace(/[,]$/, '')}</span>; })}
     </div>
   );
@@ -102,7 +102,7 @@ export const Full: React.FC = () => {
       <Vig /></>;
   } else if (t < K.mom - .1) { // магазин
     const u = t - L('s3'); const push = eio(clamp((t - K.job) / .6));
-    const cam = { x: push * 40, y: -push * 120, z: u * 40 + push * 380, ry: Math.sin(u * .6) * 2, focus: 0, dof: .012 };
+    const tp = eio(clamp((t - K.tour) / .35)); const cam = { x: push * 40 - tp * 120, y: -push * 120 + tp * 60, z: u * 40 + push * 380 - tp * 260, ry: Math.sin(u * .6) * 2 - tp * 6, rz: tp * -2, focus: 0, dof: .012 };
     s = <><Stage cam={cam} bg="#5a3a24">
       <Layer z={-500}><StoreBack t={t} /></Layer>
       <Layer z={-40} noBlur><svg width={1080} height={1920} style={{ position: 'absolute' }}><g transform="translate(540,880) scale(1.05)"><Cat id="st" t={t} suit lid={t > K.job ? .55 : .3} turn={Math.sin(t * .6) * .2} tilt={t > K.job ? 10 : 0} smirk={.9} look={t > K.tour ? [-.6, .2] : [0, 0]} /></g></svg></Layer>
