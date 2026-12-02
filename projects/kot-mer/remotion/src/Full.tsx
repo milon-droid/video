@@ -169,7 +169,7 @@ export const Full: React.FC = () => {
   else { // финал: удар молотка + CTA
     const u = t - K.dont - .45; const c = officeCam(u); const g = K.dont + .55;
     s = <><OfficeSet t={t} cam={{ ...c, z: c.z + 300 - u * 60, y: c.y - 90 }} cat={{ id: 'fn', lid: .5, smirk: 1 }} slam={t > g ? t - g : 0} />
-      {t >= L('c1') && <CtaBoard t={t} u={t - L('c1')} k={{ like: at('c1', 'like') - L('c1'), com: at('c1', 'comment') - L('c1'), fol: at('c1', 'follow') - L('c1'), four: at('c1', 'four') - L('c1'), still: at('c1', 'still') - L('c1') }} />}</>;
+      {t >= L('c1') && <CtaBoard t={t} u={t - L('c1')} k={{ like: at('c1', 'like') - L('c1'), com: at('c1', 'comment') - L('c1'), fol: at('c1', 'follow') - L('c1'), four: at('c1', 'four') - L('c1'), still: at('c1', 'still') - L('c1'), loser: at('c1', 'loser') - L('c1') }} />}</>;
   }
 
 
