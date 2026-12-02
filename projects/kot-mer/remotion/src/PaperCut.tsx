@@ -23,29 +23,33 @@ const Hand: React.FC<{ t: number; u: number }> = ({ t, u }) => {
         <linearGradient id="pcSkin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#c98a66" /><stop offset=".45" stopColor="#f2c19f" /><stop offset="1" stopColor="#d39a76" /></linearGradient>
         <linearGradient id="pcPaper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#dfe3ec" /></linearGradient>
       </defs>
-      <g transform={`translate(560,${1180 + Math.sin(t * 2) * 8}) rotate(-6)`}>
-        {/* рукав рубашки */}
-        <path d="M-130,700 L-120,470 L130,470 L140,700 Z" fill="#3b5f99" /><rect x={-128} y={450} width={262} height={44} rx={12} fill="#4d74b3" />
-        <circle cx={-80} cy={472} r={8} fill="#dfe6f2" />
-        {/* ладонь */}
-        <path d="M-118,460 C-150,380 -150,250 -112,160 L128,150 C152,240 150,380 118,460 Z" fill="url(#pcSkin)" />
-        <path d="M-60,440 C-40,380 -10,350 40,330" stroke="#c4886a" strokeWidth={4} fill="none" opacity={.5} />
-        {/* указательный палец вверх (подушечка к нам) */}
-        <rect x={28} y={-290} width={96} height={470} rx={48} fill="url(#pcSkin)" />
-        <ellipse cx={76} cy={-232} rx={30} ry={40} fill="#f7d4bd" opacity={.7} />
-        {[-130, 20].map((y) => <path key={y} d={`M40,${y} q36,12 72,0`} stroke="#c4886a" strokeWidth={4} fill="none" opacity={.7} />)}
-        {/* три согнутых пальца поперёк ладони: средний, безымянный, мизинец */}
-        {[[-118, 150, 156, 70], [-124, 216, 148, 66], [-116, 278, 122, 58]].map(([x, y, w, h], i) => (
-          <g key={i}><rect x={x} y={y} width={w} height={h} rx={h / 2} fill="#eab593" stroke="#b97b58" strokeWidth={4} />
-            <path d={`M${x + w * .45},${y + 8} q-6,${h / 2 - 8} 0,${h - 16}`} stroke="#c4886a" strokeWidth={4} fill="none" opacity={.6} /></g>))}
-        {/* большой палец поверх */}
-        <path d="M-128,430 C-170,360 -150,280 -86,262 L34,236 C70,230 82,278 46,292 L-58,316 C-96,330 -98,380 -86,440 Z" fill="#efbb98" stroke="#b97b58" strokeWidth={4} />
-        <ellipse cx={34} cy={262} rx={22} ry={18} fill="#f7d4bd" opacity={.8} />
-        {/* «рана» */}
-        <path d={`M50,-196 L${lerp(50, 100, cut)},-204`} stroke="#d2202e" strokeWidth={4} strokeLinecap="round" />
-        {drop > 0 && <ellipse cx={86} cy={-196 + drop * 12} rx={3 + drop * 2} ry={4 + drop * 3} fill="#d2202e" />}
+      <g transform={`translate(470,${1180 + Math.sin(t * 2) * 8}) rotate(-4)`}>
+        {/* тыльная сторона правой руки (как на референсе): указательный вверх, три пальца в кулаке справа, большой поджат слева */}
+        <g stroke="#5a3420" strokeWidth={6} strokeLinejoin="round" strokeLinecap="round">
+          {/* рукав */}
+          <path d="M-70,700 L-60,500 L230,500 L250,700 Z" fill="#3b5f99" />
+          {/* вся кисть одним контуром: большой палец слева, указательный вверх, костяшки кулака уступами справа */}
+          <path d="M-50,510 C-60,420 -75,330 -66,250 C-72,190 -40,110 0,80 L0,-250 C0,-300 84,-300 84,-250 L84,40 C96,10 136,14 150,44 C170,30 204,40 210,74 C232,70 256,92 252,128 C268,150 262,210 240,260 C236,330 232,420 220,510 Z" fill="url(#pcSkin)" />
+          {/* кулак чуть темнее, без своего контура */}
+          <path d="M86,44 C96,10 136,14 150,44 C170,30 204,40 210,74 C232,70 256,92 252,128 C268,150 262,210 240,260 C190,270 120,262 86,240 Z" fill="#e2a682" stroke="none" opacity={.55} />
+          {/* внутренний край большого пальца */}
+          <path d="M2,86 C14,150 10,220 -22,292" fill="none" strokeWidth={5} />
+          <path d="M-44,200 C-36,186 -24,182 -12,184" fill="none" strokeWidth={3} opacity={.5} />
+          {/* разделение согнутых пальцев и низ кулака */}
+          <path d="M86,48 C88,120 86,180 84,236" fill="none" strokeWidth={4} opacity={.8} />
+          <path d="M150,48 C154,100 150,160 142,214" fill="none" strokeWidth={4} opacity={.7} />
+          <path d="M210,78 C214,124 208,170 196,218" fill="none" strokeWidth={4} opacity={.7} />
+          <path d="M84,238 C130,258 190,258 238,250" fill="none" strokeWidth={4} opacity={.55} />
+          {/* ноготь */}
+          <path d="M18,-246 C18,-282 66,-282 66,-246 L66,-200 C52,-192 32,-192 18,-200 Z" fill="#f6d8c8" strokeWidth={4} />
+          {/* складки на суставах */}
+          {[-110, -30].map((y) => <g key={y}><path d={`M22,${y} q20,8 40,0`} fill="none" strokeWidth={3} opacity={.6} /><path d={`M28,${y + 10} q14,5 28,0`} fill="none" strokeWidth={3} opacity={.45} /></g>)}
+        </g>
+        {/* «рана» сбоку у кончика */}
+        <path d={`M4,-176 L${lerp(4, 34, cut)},-186`} stroke="#d2202e" strokeWidth={5} strokeLinecap="round" />
+        {drop > 0 && <ellipse cx={14} cy={-174 + drop * 14} rx={3 + drop * 2} ry={4 + drop * 3} fill="#d2202e" />}
         {/* пластырь */}
-        {band > 0 && <g transform={`translate(76,-200) scale(${band * .8}) rotate(-4)`}>
+        {band > 0 && <g transform={`translate(42,-180) scale(${band * .72}) rotate(-4)`}>
           <rect x={-80} y={-34} width={160} height={68} rx={30} fill="#e9c08a" stroke="#b98a52" strokeWidth={3} /><rect x={-30} y={-28} width={60} height={56} rx={8} fill="#f6e2c0" />
           {[-60, -45, 45, 60].map((x) => [-12, 12].map((y) => <circle key={x + '' + y} cx={x} cy={y} r={3} fill="#b98a52" />))}</g>}
         {/* лист бумаги, скользит по пальцу */}
