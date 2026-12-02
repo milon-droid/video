@@ -24,6 +24,7 @@ for c in C:
   if c.get('type') == 'file' and 'flawless' in c['path']: continue          # финальный FLAWLESS убран
   if c.get('type') == 'roar': continue                                      # синт-«рык» заменён живой собакой
   if c.get('type') == 'file' and 'funked_up' in c['path']: continue         # музыку раскладываем заново
+  if c['t'] > old['lines'][-1]['words'][-1][2] + .05: continue          # старый финал (молоток/плашка) — заменён табло-призывом
   c = dict(c); c['t'] = round(remap(c['t']), 3); out.append(c)
 
 mk0 = T('m1'); ko = at('m1', 'zero', 2) + .05; arena = ko + .45; fv = ko + .95; s6 = T('s6')
@@ -86,6 +87,13 @@ put(gong * .5, arena - (mk0 - .25))
 env = np.minimum(1, tt / .25) * np.minimum(1, (dur - tt) / .4); x *= env
 sf.write(f'{D}/assets/music/mk-techno.wav', (x / np.abs(x).max() * .8).astype(np.float32), sr)
 out.append({'t': round(mk0 - .25, 3), 'type': 'file', 'path': f'{R}/assets/music/mk-techno.wav', 'gain': .32, 'fin': .2, 'fout': .4})
+
+# ── призыв «отыграй очко»: табло въезжает, +1 на like / comment / follow, 4:3, «STILL LOSING TO A CAT» ──
+c1 = T('c1'); lib(c1, 'whoosh-medium-hard', .4); lib(c1 + .25, 'impact-deep-firm', .35)
+for i, w in enumerate(['like', 'comment', 'follow']):
+  tw = at('c1', w); lib(tw, 'pop-large-in', .35); lib(tw + .05, 'money-coin-drop', .3, rate=1 + i * .12)
+lib(at('c1', 'four'), 'impact-heavy-firm', .4)
+lib(at('c1', 'still'), 'notification-failure-fall', .4); lib(at('c1', 'still'), 'impact-deep-hard', .35)
 
 out.sort(key=lambda c: c['t'])
 json.dump(out, open(f'{D}/cues.json', 'w'), ensure_ascii=False, indent=0)

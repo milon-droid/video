@@ -9,6 +9,8 @@ import { Chair, Desk, Dust, OfficeBack, Rays, officeCam } from './Office';
 import { CouchBack, CouchBelly, CouchLegs, Phone, couchCam } from './Couch';
 import { Cat } from './Cat';
 import { Memorial2 } from './Memorial2';
+import { PaperCut } from './PaperCut';
+import { CtaBoard } from './Cta';
 import { BigNum, Dossier, Flawless, Glitch, Intro, Scoreboard, Tag } from './Fx';
 import { Lives, WorldMap } from './Fx2';
 import { MKArena, MKHud } from './Mk';
@@ -149,7 +151,7 @@ export const Full: React.FC = () => {
       <Layer z={250}><Cards t={t} u={u} /></Layer></Stage><Vig a={.35} /></>;
   } else if (t < K.you4) { // снова на работе — в конусе
     const c = officeCam(t - K.back); s = <OfficeSet t={t} cam={{ ...c, z: c.z + 200, y: c.y - 60 }} cat={{ id: 'cn', cone: 1, lid: .45, smirk: 1 }} />;
-  } else if (t < L('s5')) { const u = t - K.you4; s = <Stage cam={{ x: 0, y: 0, z: u * 80, focus: 0, dof: 0 }} bg="#0d0b14"><Layer z={0}><Finger t={t} u={u} /></Layer></Stage>; capY = 1600; }
+  } else if (t < L('s5')) { const u = t - K.you4; s = <><PaperCut t={t} u={u} /><Vig a={.5} /></>; capY = 1600; }
   else if (t < K.kept) { // сертификат
     const u = t - L('s5'); const cam = { x: 0, y: 0, z: u * 70, ry: Math.sin(u * .8) * 3, rx: 4, focus: 0, dof: 0 };
     s = <><Stage cam={cam} bg="#20263a"><Layer z={0}><Certificate t={t} stamp={t > K.exist ? t - K.exist : 0} /></Layer></Stage>
@@ -167,9 +169,7 @@ export const Full: React.FC = () => {
   else { // финал: удар молотка + CTA
     const u = t - K.dont - .45; const c = officeCam(u); const g = K.dont + .55;
     s = <><OfficeSet t={t} cam={{ ...c, z: c.z + 300 - u * 60, y: c.y - 90 }} cat={{ id: 'fn', lid: .5, smirk: 1 }} slam={t > g ? t - g : 0} />
-      <div style={{ position: 'absolute', top: 210, left: 0, right: 0, textAlign: 'center', transform: `scale(${pop(clamp((u - .9) / .4))}) rotate(-3deg)` }}>
-        <span style={{ display: 'inline-block', background: '#ffd23f', color: '#111', fontFamily: 'Mont', fontWeight: 900, fontSize: 70, padding: '12px 30px 16px', borderRadius: 18, boxShadow: '0 12px 0 #000', border: '6px solid #000' }}>WOULD YOU VOTE<br />FOR A CAT?</span></div>
-      <div style={{ position: 'absolute', bottom: 120, width: '100%', textAlign: 'center', fontFamily: 'Mont', fontWeight: 900, fontSize: 46, color: '#fff', opacity: clamp((u - 1.4) / .3), WebkitTextStroke: '8px #000', paintOrder: 'stroke fill' }}>glean.</div></>;
+      {t >= L('c1') && <CtaBoard t={t} u={t - L('c1')} k={{ like: at('c1', 'like') - L('c1'), com: at('c1', 'comment') - L('c1'), fol: at('c1', 'follow') - L('c1'), four: at('c1', 'four') - L('c1'), still: at('c1', 'still') - L('c1') }} />}</>;
   }
 
 
