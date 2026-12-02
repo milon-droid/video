@@ -23,3 +23,10 @@ Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
 s6: 5.24 с — Six weeks after the axe, he was in LIFE magazine. You can't even get on your mom's Facebook.  начало 367 Гц, медиана 86 Гц медиана 86 Гц (цель 88) 
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s8: 7.54 с — That's about forty-five hundred dollars a month. Seventy grand in today's money. For standing there. Headless. You have a head. Use it.  начало 351 Гц, медиана 88 Гц медиана 88 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s11: 8.75 с — Today his town throws him a festival. Every year since 1999. Seventeen thousand people. Nobody's coming to your birthday.  начало 400 Гц, медиана 91 Гц медиана 91 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+c2: 5.37 с — Want your points back? Like. Comment. Follow. Still losing to a chicken with no fucking head.  подъём +0.6 пт начало 190 Гц, медиана 88 Гц медиана 88 Гц (цель 88) 

@@ -8,7 +8,7 @@ from faster_whisper import WhisperModel
 D = os.path.dirname(os.path.abspath(__file__)); import sys
 Q = f'{D}/' + (sys.argv[1] if len(sys.argv) > 1 else 'q1'); SR = 44100
 lines = json.load(open(f'{Q}/lines.json'))['lines']
-GAP = {'s1': .35, 's2': .3, 's3': .3, 's4': .3, 's5': .3, 's6': .3, 's7': .3, 's8': .25, 's9': .3, 's10': .45, 's11': .5, 'c1': .45}
+GAP = {'s1': .25, 's2': .22, 's3': .22, 's4': .22, 's5': .22, 's6': .22, 's7': .22, 's8': .2, 's9': .22, 's10': .4, 's11': .45, 'c1': .35, 'c2': .3}
 m = WhisperModel('small.en', device='cpu', compute_type='int8')
 norm = lambda w: re.sub(r'[^a-z0-9]', '', w.lower())
 

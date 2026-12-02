@@ -29,3 +29,10 @@
 - Подпись: A chicken with no head made more money than you 🐔 #weirdfacts #history #headlesschicken
   Photos: Bob Landry / LIFE, 1945. Music: "Black Tea Rag" by decimnet (CC BY 4.0). Sounds: Oculus Audio Pack by Meta (CC BY 4.0).
 - 2026-12-02: рисерч, 24 фото LIFE (`assets/life/`), статуя CC BY, ТЗ `brief.md`, черновик текста. Ждёт «ок» на текст и подачу фото.
+
+## Статус v2 (2026-12-02)
+- Отзыв на v1: нет CTA; мало динамики; хочется 2.5D как CAT MAYOR (архив — дополнение); CTA на лайки/комменты/подписку; дерзость.
+- Сделано: нарисованный Майк (`Mike.tsx`), 2.5D-миры (`World.tsx`), Farm с Майком и летящей головой, монтаж с whip-склейками,
+  панчами на словах, бегущий Майк, крупные цифры (`Slam`), фото LIFE — вставками `ArchiveCard`, табло MIKE vs YOU, CTA 4:0→4:3 + вопрос в комменты.
+- Голос: 6 реплик переписаны дерзко (мат запикан в субтитрах «f*ck»), темп ×1.1 (`vo/tempo.sh` → `q1t`), длина 70.6 с.
+- Ждёт: отзыв на v2-720 → 4K.

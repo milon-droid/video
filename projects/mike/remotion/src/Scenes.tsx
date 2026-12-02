@@ -1,6 +1,8 @@
 // MIKE — нарисованные сцены (2.5D-слои): ферма и топор, рентген, отчёт учёных, разворот журнала, набережная с балаганом,
 // бухгалтерия, весы и письма, телефон «Seen», мотель, фестиваль.
 import React from 'react';
+import { Mike } from './Mike';
+import { FlyHead } from './World';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
 import { W, H, clamp, eio, eout, lerp, pop, rng, smooth } from './lib';
 import { Layer, Stage, Svg } from './Stage';
@@ -25,7 +27,7 @@ export const Farm: React.FC<{ t: number; u: number; swing: number }> = ({ t, u, 
   const sw = clamp((u - swing) / .22); const ang = lerp(-75, 28, eio(sw)) + (sw >= 1 ? Math.sin((u - swing) * 40) * 3 * Math.exp(-(u - swing) * 6) : 0);
   const cam = { x: 0, y: lerp(-40, 40, clamp(u / 4)), z: lerp(0, 180, eio(clamp(u / 4))), rz: sw >= 1 ? Math.sin(u * 60) * 2 * Math.exp(-(u - swing) * 8) : 0, focus: 0, dof: .015 };
   return (
-    <AbsoluteFill style={{ filter: 'sepia(.55) contrast(1.05)' }}>
+    <AbsoluteFill style={{ filter: 'sepia(.25) saturate(1.15) contrast(1.05)' }}>
       <Stage cam={cam} bg="#c9a978">
         <Layer z={-900}><Svg><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9fb4c4" /><stop offset=".7" stopColor="#f1d3a1" /></linearGradient></defs>
           <rect x={-400} y={-400} width={1900} height={1500} fill="url(#sky)" /><circle cx={760} cy={720} r={90} fill="#fff3d0" opacity={.9} />
@@ -39,7 +41,8 @@ export const Farm: React.FC<{ t: number; u: number; swing: number }> = ({ t, u, 
         <Layer z={0}><Svg><rect x={-400} y={1250} width={1900} height={900} fill="#8a7253" />
           <ellipse cx={540} cy={1330} rx={230} ry={60} fill="#6a4c30" stroke={INK} strokeWidth={6} /><rect x={310} y={1330} width={460} height={190} fill="#7b5a3a" stroke={INK} strokeWidth={6} />
           <ellipse cx={540} cy={1330} rx={230} ry={60} fill="#a98559" stroke={INK} strokeWidth={6} />{[60, 110, 160].map((r) => <ellipse key={r} cx={540} cy={1330} rx={r * 1.1} ry={r * .28} fill="none" stroke="#7b5a3a" strokeWidth={3} />)}
-          <Hen x={480} y={1215} s={1.15} head={sw < 1} step={0} /></Svg></Layer>
+          <g transform="translate(470,1336) scale(.62)"><Mike id="fm" t={t} head={sw < 1} peck={sw < 1 ? Math.max(0, Math.sin(t * 5)) * .5 : 0} squash={sw >= 1 ? Math.exp(-(u - swing) * 6) : 0} /></g>
+          {sw >= 1 && <FlyHead u={u - swing} x={600} y={940} />}</Svg></Layer>
         <Layer z={260} noBlur><Svg><g transform={`translate(980,560) rotate(${ang})`}>
           <path d="M-30,0 C-40,200 -36,420 -20,620 L22,620 C14,420 12,200 20,0 Z" fill="#7a4a24" stroke={INK} strokeWidth={6} />
           <path d="M-30,560 L-260,520 C-300,600 -300,700 -250,770 L-20,690 Z" fill="#9aa4ad" stroke={INK} strokeWidth={7} /><path d="M-250,770 C-300,700 -300,600 -260,520" stroke="#fff" strokeWidth={6} fill="none" opacity={.8} />

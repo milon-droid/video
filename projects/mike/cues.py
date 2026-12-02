@@ -75,10 +75,25 @@ lib(T('s11'), 'celebration-confetti', .4); lib(T('s11') + .1, 'celebration-appla
 for k, d in enumerate((0, .5)): lib(T('s11') + d, 'foley-paper-slide', .3)
 for d in (0, .45): lib(at('s11', 'every', 1) + d, 'foley-paper-slide', .3)
 lib(at('s11', 'seventeen', 1), 'money-register', .4)
+# v2: whip-переходы на склейках внутри реплик + удары на крупных цифрах
+for w in [('h1','you'),('s3','still'),('s6','you'),('s8','for'),('s9','toured'),('s9','fan'),('s9','you'),('s10',"they'd")]:
+  lib(at(*w, e=1) - .06, 'whoosh-fast-medium', .3)
+lib(at('h1', 'you', 1), 'impact-light-firm', .35)
+lib(at('s6', 'six', 1), 'impact-deep-firm', .35); lib(at('s6', 'you', 1) + .9, 'notification-failure-fall', .3)
+lib(at('s8', 'use', 1), 'impact-heavy-firm', .4)
+lib(at('s11', "nobody's", 1), 'digital-denied', .35)
+lib(at('s2', 'looking', 1) + 1.4, 'whoosh-fast-hard', .3)
 # финал
 lib(T('c1') - .05, 'impact-deep-firm', .45)
 for k in range(4): lib(T('c1') + .3 + k * .28, 'click-button-firm', .35)
 lib(at('c1', "what's", 1), 'cinematic-drum-big', .45)
 
+# CTA: очки за лайк / коммент / подписку, LOSER
+lib(T('c2') - .05, 'whoosh-medium-hard', .4); lib(T('c2') + .05, 'impact-deep-firm', .4)
+lib(at('c2', 'like', 1), 'pop-small-bubble', .5); lib(at('c2', 'like', 1) + .05, 'money-coin-drop', .3)
+lib(at('c2', 'comment', 1), 'notification-message-out-clear', .45); lib(at('c2', 'comment', 1) + .05, 'money-coin-drop', .3, rate=1.1)
+lib(at('c2', 'follow', 1), 'click-button-firm', .5); lib(at('c2', 'follow', 1) + .05, 'money-coin-drop', .3, rate=1.2)
+lib(at('c2', 'still', 1), 'digital-denied', .4)
+lib(at('c2', 'head', 1), 'impact-heavy-firm', .55); lib(at('c2', 'head', 1) + .1, 'oc-BIRDFowl_Chicken_OS_01', .4)
 C.sort(key=lambda c: c['t'])
 json.dump(C, open(f'{D}/cues.json', 'w'), indent=0); print(len(C), 'cues, end', END)
