@@ -7,7 +7,7 @@ import { clamp, lerp, out, io, spr, win, shake, noise, handheld } from '../anim'
 import { C, FONT, DISPLAY } from '../theme';
 import { Person, POSES, blendPose, Pan, Doner, Cola } from '../chars/Person';
 import { Lumina, Goose, Slime, Succubus, KingBull, KingHead, ChibiSlime } from '../chars/Cast';
-import { Street, Hall, Counter, Desk, Pond, Throne, Glow, Apartment, Fridge, HellLand, Fork, Motes } from '../bg/Bg';
+import { Street, Hall, Counter, Desk, Pond, Throne, Glow, Apartment, Fridge, HellLand, Fork, Motes, DemonCastle } from '../bg/Bg';
 import { Street3, StreetUp } from '../bg/City';
 import { Apartment3, Fridge3 } from '../bg/Home';
 import { Push, DeliveryApp, APP } from '../ui/AppUi';
@@ -275,7 +275,49 @@ export const Mob: React.FC<P> = ({ t, T }) => { const k = spr(t, 0, { damping: 1
     </div></AbsoluteFill>); };
 
 // ───────────────────────── 24. ЗЕМЛИ ДЕМОНОВ ─────────────────────────
-export const Hell: React.FC<P> = ({ t, T }) => (<Frame bg="#1a0408"><Cam z={lerp(1.0, 1.12, io(win(t, 0, dur('hell'))))} fy={1000}><HellLand t={T} lightning={t > 1.6 && t < 1.95 ? 1 : 0} /></Cam><Flash t={t} t0={1.6} dur={.2} col="#ff5a5a" /></Frame>);
+// v16: «А тем временем в землях демонов» — адресный общий план: кран сверху вниз, кровавое небо, вулкан, лавовые реки, замок,
+// стаи летучих мышей, колонна бесят с вилами по мосту, вывеска на переднем плане, игровая плашка локации
+export const DemonLands: React.FC<P> = ({ t, T }) => { const d = dur('hellWide'), cr = io(win(t, 0, d)), ltn = t > 1.6 && t < 1.85 ? 1 : 0, loc = spr(t, .5, { damping: 12 });
+  const sk = (i: number) => hash(i * 7.3);
+  return (<><Frame bg="#12030a"><g transform={`translate(0,${lerp(260, -120, cr)}) scale(${lerp(1.08, 1, cr)})`} style={{ transformOrigin: '540px 960px' }}>
+    <defs><linearGradient id="dlSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#12030a" /><stop offset=".45" stopColor="#5a0a1a" /><stop offset=".75" stopColor="#c8301a" /><stop offset="1" stopColor="#ff8a2a" /></linearGradient>
+      <linearGradient id="dlLava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffe07a" /><stop offset=".5" stopColor="#ff6a1a" /><stop offset="1" stopColor="#c8201a" /></linearGradient></defs>
+    <rect x={-100} y={-400} width={1280} height={2800} fill="url(#dlSky)" />
+    {/* кровавая луна и закрученные тучи */}
+    <Glow x={780} y={300} r={330} c="#ff3a2a" o={.6} id="dlMoonG" /><circle cx={780} cy={300} r={120} fill="#ff4a3a" /><circle cx={740} cy={270} r={26} fill="#d8282a" /><circle cx={810} cy={340} r={16} fill="#d8282a" />
+    {Array.from({ length: 7 }, (_, i) => <ellipse key={'cl' + i} cx={((i * 260 + t * (20 + i * 6)) % 1500) - 200} cy={140 + i * 70} rx={260} ry={34} fill="#2a0610" opacity={.55} />)}
+    {/* дальние горы — 3 слоя с дымкой */}
+    {[0, 1, 2].map(L => <path key={'m' + L} d={`M-100,${1080 + L * 90} ` + Array.from({ length: 9 }, (_, k) => `L${-100 + k * 160 + sk(k + L * 9) * 60},${880 + L * 110 - sk(k * 3 + L) * (260 - L * 50)} L${-20 + k * 160},${1000 + L * 100}`).join(' ') + ` L1200,${1080 + L * 90} L1200,2400 L-100,2400 Z`} fill={['#3a0a1a', '#2a0612', '#1a040c'][L]} />)}
+    {/* вулкан слева: извержение, дым */}
+    <path d="M-60,1240 L170,900 L250,900 L470,1240 Z" fill="#20060e" /><path d="M170,900 L210,960 L250,900 Z" fill="#ff8a2a" /><Glow x={210} y={890} r={200} c="#ff6a1a" o={.7} id="dlVol" />
+    {Array.from({ length: 8 }, (_, i) => { const u = (t * .5 + i / 8) % 1; return <circle key={'sm' + i} cx={210 + Math.sin(i * 2 + t) * 40 * u + u * 120} cy={880 - u * 600} r={40 + u * 110} fill="#1a0a10" opacity={.55 * (1 - u)} />; })}
+    {Array.from({ length: 10 }, (_, i) => { const u = (t * 1.2 + sk(i)) % 1; return <circle key={'lv' + i} cx={210 + (sk(i + 3) - .5) * 400 * u} cy={890 - 420 * u + 520 * u * u} r={9} fill="#ffb04a" opacity={1 - u * .5} />; })}
+    {/* замок крупно справа на утёсе */}
+    <g transform="translate(760,1300) scale(.95)"><DemonCastle t={T} lightning={ltn} /></g>
+    {/* лавовые реки, мост с колонной бесят */}
+    <path d="M-100,1560 C200,1480 380,1640 600,1560 C800,1490 960,1600 1200,1540 L1200,1640 C960,1690 800,1590 600,1660 C380,1740 200,1580 -100,1660 Z" fill="url(#dlLava)" />
+    <Glow x={540} y={1600} r={700} c="#ff6a1a" o={.45} id="dlRiv" />
+    {Array.from({ length: 6 }, (_, i) => <circle key={'bb' + i} cx={(i * 200 + 60) % 1100} cy={1590 + Math.sin(i) * 30} r={6 + 8 * Math.abs(Math.sin(t * 3 + i))} fill="#ffe07a" opacity={.8} />)}
+    <path d="M80,1480 Q540,1400 1000,1480 L1000,1510 Q540,1430 80,1510 Z" fill="#2a0a12" />{Array.from({ length: 14 }, (_, i) => <rect key={'bp' + i} x={100 + i * 64} y={1440 + Math.pow((i - 6.5) / 6.5, 2) * 40} width={8} height={70} fill="#2a0a12" />)}
+    {Array.from({ length: 9 }, (_, i) => { const x = ((i * 110 + t * 70) % 1100) + 20, y = 1462 + Math.pow((x - 540) / 460, 2) * 40 - Math.abs(Math.sin(t * 8 + i)) * 8; return <g key={'imp' + i} transform={`translate(${x},${y})`}>
+      <ellipse cx={0} cy={-26} rx={14} ry={20} fill="#0a0206" /><circle cx={0} cy={-52} r={12} fill="#0a0206" /><path d="M-8,-60 L-14,-76 L-3,-63 Z M8,-60 L14,-76 L3,-63 Z" fill="#0a0206" />
+      <path d="M14,-10 L22,-86" stroke="#0a0206" strokeWidth={4} /><path d="M14,-86 L14,-98 M22,-86 L22,-100 M30,-86 L30,-98 M14,-86 L30,-86" stroke="#0a0206" strokeWidth={3} /><circle cx={-4} cy={-54} r={2.5} fill="#ff3a2a" /><circle cx={5} cy={-54} r={2.5} fill="#ff3a2a" /></g>; })}
+    {/* стая летучих мышей */}
+    {Array.from({ length: 16 }, (_, i) => { const x = ((i * 90 + t * 260) % 1400) - 160, y = 520 + sk(i) * 380 + Math.sin(t * 3 + i) * 30, f = Math.sin(t * 22 + i) * 14; return <path key={'bt' + i} transform={`translate(${x},${y}) scale(${.7 + sk(i + 5) * .8})`} d={`M0,0 Q-14,${-10 - f} -30,${-4 - f} Q-20,4 -10,2 Q-4,10 0,4 Q4,10 10,2 Q20,4 30,${-4 - f} Q14,${-10 - f} 0,0 Z`} fill="#0a0206" />; })}
+    {/* передний план: скалы и кривая вывеска с черепом */}
+    <path d="M-100,1900 L-100,1760 L120,1700 L300,1780 L420,1720 L560,1800 L760,1740 L940,1810 L1200,1730 L1200,1900 Z" fill="#0a0206" /><rect x={-100} y={1890} width={1300} height={600} fill="#0a0206" />
+    <g transform="translate(250,1780) rotate(-6)"><rect x={-10} y={-300} width={20} height={300} fill="#2a140c" /><rect x={-190} y={-330} width={380} height={110} rx={10} fill="#4a2414" stroke="#1a0804" strokeWidth={6} />
+      <text x={0} y={-290} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={34} fill="#ffb04a">ЗЕМЛИ</text><text x={0} y={-246} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={34} fill="#ffb04a">ДЕМОНОВ</text>
+      <g transform="translate(0,-360)"><circle r={30} fill="#e8dcc8" /><circle cx={-10} cy={-2} r={7} fill="#1a0804" /><circle cx={10} cy={-2} r={7} fill="#1a0804" /><rect x={-14} y={16} width={28} height={10} fill="#e8dcc8" /></g></g>
+    {/* искры и пепел */}
+    {Array.from({ length: 40 }, (_, i) => { const u = (t * .25 + sk(i + 40)) % 1; return <circle key={'em' + i} cx={sk(i) * 1080 + Math.sin(t + i) * 30} cy={1900 - u * 1700} r={2 + sk(i + 2) * 4} fill="#ffb04a" opacity={(1 - u) * .9} />; })}
+  </g><Flash t={t} t0={1.6} dur={.2} col="#ff5a5a" /></Frame>
+    {/* игровая плашка новой локации */}
+    <div style={html({ left: 140, top: 250, width: 800, transform: `scale(${loc})`, transformOrigin: '50% 0', ...rpgPanel('#ff4a3a', { padding: '22px 30px', borderRadius: 22 }) })}><Corners col="#ff4a3a" />
+      <div style={{ fontFamily: DISPLAY, fontSize: 26, color: '#ffb04a', letterSpacing: 6 }}>📍 НОВАЯ ЛОКАЦИЯ</div>
+      <div style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 64, color: '#fff', textShadow: '0 0 24px #ff3a2a' }}>ЗЕМЛИ ДЕМОНОВ</div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: DISPLAY, fontSize: 30, color: '#ffd8c8', marginTop: 6 }}><span>Опасность: {'☠☠☠☠☠'.slice(0, Math.max(1, Math.min(5, Math.floor((t - .6) * 6))))}</span><span>🌡 +666°</span></div></div></>); };
+export const Hell: React.FC<P> = ({ t, T }) => (<Frame bg="#1a0408"><Cam z={lerp(1.0, 1.12, io(win(t, 0, dur('hellWide'))))} fy={1000}><HellLand t={T} lightning={t > 1.6 && t < 1.95 ? 1 : 0} /></Cam><Flash t={t} t0={1.6} dur={.2} col="#ff5a5a" /></Frame>);
 
 // ───────────────────────── 25. ТРОН: Король-бык и суккуба ─────────────────────────
 export const ThroneBull: React.FC<P> = ({ t, T }) => { const su = t > 2.55;

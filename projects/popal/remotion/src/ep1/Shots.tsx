@@ -309,7 +309,7 @@ export const Splash: React.FC<P> = ({ t, T }) => { const s = shake(t, .12, 18, .
 export const SlimeShot: React.FC<P> = ({ t, T }) => { const maxT = t > 2.2, panUp = spr(t, .25, { damping: 12 });
   return (<Frame bg="#9c7ad8"><Cam z={lerp(1.15, 1.22, t / 4.4)} fy={1000} dy={-330}><Pond t={T} />
     {/* v15: гусь — далеко сзади на том берегу, справа (не вылезает из-за Бобика; в следующем плане он тоже справа) */}
-    <g transform={`translate(${880 + Math.sin(t * .6) * 20},1250)`}><clipPath id="gswim"><rect x={-200} y={-400} width={400} height={400} /></clipPath><g clipPath="url(#gswim)"><Goose x={0} y={50} s={.42} t={T} evil={0} flip /></g></g>
+    {/* v16: «лебедь на пруду, а не на суше, и двигается» — плывёт по воде, покачивается, расходятся круги */}<g transform={`translate(${lerp(1000, 760, t / 5)},${1395 + Math.sin(t * 2.2) * 5})`}>{[0, 1, 2].map(k => { const u = (t * .7 + k / 3) % 1; return <ellipse key={k} cx={40 + u * 60} cy={6} rx={60 + u * 110} ry={(60 + u * 110) * .22} fill="none" stroke="#e6fbff" strokeWidth={4} opacity={.55 * (1 - u)} />; })}<clipPath id="gswim"><rect x={-200} y={-400} width={400} height={400} /></clipPath><g clipPath="url(#gswim)" transform={`rotate(${Math.sin(t * 2.2) * 3})`}><Goose x={0} y={50} s={.42} t={T} evil={0} flip /></g></g>
     <clipPath id="waist"><rect x={0} y={0} width={1080} height={1470} /></clipPath>
     <g clipPath="url(#waist)"><Person x={540} y={1800} s={1.35} t={T} hold="pan" pose={{ armL: [-.7, .6], armR: [lerp(.7, 1.25, panUp), lerp(-.6, 1.45, panUp)] }} expr={maxT ? 'deadpan' : 'shock'} mouth={mouth('max', T)} eye={[0, -1]} sweat={.5} /></g>
     <ellipse cx={540} cy={1470} rx={330} ry={46} fill="#bff3ff" opacity={.5} />

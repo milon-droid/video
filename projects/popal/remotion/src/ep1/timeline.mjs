@@ -93,7 +93,8 @@ const SPEC = [
   ['throw', 2.5, [], [[0, 'whoosh-slow-hard', .8], [.55, 'cinematic-metal-big', .5, { bright: 2 }], [.55, 'tone-ding-high', .5], [.95, 'cinematic-metal-big', .45, { bright: 2 }], [.95, 'tone-ding-mid', .5], [1.4, 'bonk', 1], [1.42, 'impact-heavy-hard', .9], [2.0, 'impact-deep-soft', .7], [2.35, 'impact-light-soft', .5]]],
   ['levelup', 2.0, [['l1a', .45]], [[0, 'oc-MUSCStngr_LevelUpOrchestral_OS_01', .7], [.3, 'data-countup-medium', .5], [.2, 'shimmer-long-bright', .5]]],
   ['groin', 2.8, [['l1b', .49], ['l2', AF('l1b', .05)], ['l3', AF('l2', .15)]], /* v16: «Ну, почти» — ровно на сковороде и пластинке */ [[0, 'whoosh-medium-hard', .6], [.55, 'cinematic-metal-massive', .45], [.58, 'bonk', .6], [1.05, 'cinematic-metal-big', .3, { bright: 2 }], [1.7, 'data-decrease-short', .6]]],
-  ['throne', 4.5, [['m1', .3], ['m2', AF('m1', .35)]], [[0, 'bass-rumble-long', .5], [0, 'crackle', .3, { dur: 4.5 }], [.2, 'cinematic-thunder-big', .3]]],
+  ['hellWide', 3.2, [['m1', .4]], [[0, 'bass-rumble-long', .5], [0, 'crackle', .3, { dur: 3.2 }], [1.6, 'cinematic-thunder-big', .4]]], /* v16: адресный план земель демонов */
+  ['throne', 3.4, [['m2', .3]], [[0, 'bass-rumble-long', .5], [0, 'crackle', .3, { dur: 4.5 }], [.2, 'cinematic-thunder-big', .3]]],
   ['succ', 2.2, [['m3', .2]], [[0, 'shimmer-medium-soft', .4], [.1, 'foley-fabric-slide', .3]]],
   ['eyes', 3.2, [['m4', .2]], [[.15, 'boom-drop-strong', .7], [1.9, 'cinematic-thunder-massive', .5], [1.9, 'cinematic-drum-massive', .6]]],
   ['walk', 3.4, [['w1', .3], ['w2', AF('w1', .2)]], [[0, 'bsb-wind-foley', .25, { dur: 4.5 }], [.2, 'move-bounce', .3], [1.4, 'move-bounce', .3], [2.6, 'move-bounce', .3]]],
@@ -147,7 +148,7 @@ music('isekai.wav', S('fall') + .3, S('gooseUp') + 2.6, .4, 0, .6, .5);   // v16
 music('m-fight.wav', S('gooseUp') + 2.9, S('corner') + .3, .55, 2, .1, .3); // погоня (оставить как было)
 CUES.push({ t: S('throw') + 1.4, type: 'file', path: M + 'isekai.wav', gain: .5, noduck: true, from: 30, fin: .1, dur: +(GROIN_HIT - S('throw') - 1.4 + .75).toFixed(2), stop: .75, voice: false }); // победа → зажёвывается
 CUES.push({ t: GROIN_HIT - .05, type: 'file', path: 'projects/popal/assets/sfx/record-scratch-4.mp3', gain: .9, dur: 1.2, fout: .3 });
-music('m-king.wav', S('throne'), S('walk') + .3, .55, 0, .6, .8);          // Король: низкий гул (как было)
+music('m-king.wav', S('hellWide'), S('walk') + .3, .55, 0, .6, .8);          // Король: низкий гул (как было)
 music('isekai.wav', S('walk') + .2, S('split') + 3.15, .42, 24, .8, .12);   // главная тема возвращается — обрыв на выстреле дракона
 SHOTS.forEach(s => s.cues.forEach(([o, snd, gain, ex]) => { if (!gain) return; const t = +((o < 0 ? s.b : s.a) + o).toFixed(3);
   CUES.push(snd.includes('-') || snd.startsWith('oc') || snd.startsWith('bsb') ? { t, type: 'lib', id: snd, gain, ...(ex || {}) } : { t, type: snd === 'honk' ? 'horn' : snd, gain, ...(snd === 'honk' ? { dur: .35, pitch: 1.9 } : {}), ...(ex || {}) }); }));
@@ -170,4 +171,4 @@ export function statsAt(t) { const s = { ...STATS_EP1.start, hit: -9, gain: -9, 
   for (const e of EV()) { if (t < e.t) break; if (e.str) { s.str = e.str; s.gain = e.t; } if (e.aura != null) { prev = s.aura; s.aura = e.aura; if (e.aura > prev) s.gain = e.t; else s.loss = e.t; s.auraFrom = prev; s.auraAt = e.t; } }
   return s; }
 export const HUD_FROM = SHOT.system.a + .55; // табло появляется у богини («СИСТЕМА ПОДКЛЮЧЕНА»)
-export const HUD_HIDE = [[SHOT.throne.a, SHOT.walk.a], [SHOT.split.a, DUR + 1]]; // в землях демонов табло Макса нет
+export const HUD_HIDE = [[SHOT.hellWide.a, SHOT.walk.a], [SHOT.split.a, DUR + 1]]; // в землях демонов табло Макса нет

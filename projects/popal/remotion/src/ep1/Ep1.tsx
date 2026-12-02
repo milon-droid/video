@@ -13,7 +13,7 @@ const MAP: Record<string, React.FC<{ t: number; T: number }>> = {
   room: S2.Room, fridge: S2.FridgeShot, street: S2.StreetHit, freeze: S2.FreezeTitle, courier: S.Courier, visor: S.Visor, soul: S3.Soul, hall: S3.HallGold,
   window: S.WindowShot, catsAsk: S.CatsAsk, catsNo: S.CatsNo, system: S.SystemShot, lore2: S3.Lore2Simple, slot: S2.SlotShot, item: S2.Item, dodep: S2.Dodep, lumA: S2.LumA, dodep2: S2.Dodep2, lumZoom: S2.LumZoom, wait: S2.Wait, nah: S2.Nah,
   fall: S.Fall, splash: S.Splash, slime: S.SlimeShot, gooseUp: S2.GooseUp, chase: S.Chase, lore3: S2.Mob, corner: S.Corner, throw: S.Throw,
-  levelup: S.LevelUp, groin: S.Groin, throne: S3.ThroneSeated, succ: S.SuccShot, eyes: S2.EyesBull, walk: S3.Walk, forkAsk: S3.ForkAsk, split: S3.Split, cta: S3.Cta,
+  levelup: S.LevelUp, groin: S.Groin, hellWide: S2.DemonLands, throne: S3.ThroneSeated, succ: S.SuccShot, eyes: S2.EyesBull, walk: S3.Walk, forkAsk: S3.ForkAsk, split: S3.Split, cta: S3.Cta,
 };
 const LORE = ['lore3'];
 // v14: склейки «вжух» со смазом (урок КОРОВ: смаз + матчкаты понравились) — выход/вход 4 кадра, направление по стрелке
