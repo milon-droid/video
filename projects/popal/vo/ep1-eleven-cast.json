@@ -3,18 +3,20 @@
  "nar4": {
   "name": "Нарратор",
   "char": "дерзкий стендап-комик, троллит героя; низкий баритон, быстрый живой темп, ударение на панчлайн, ухмылка в голосе",
-  "voice": "txnCCHHGKmYIwrn7HfHQ",
-  "voice_name": "Alexandr Vlasov",
-  "stability": 0.0,
-  "tags": "[sarcastic] [playful]"
+  "voice": "JBFqnCBsd6RMkjVDRZzb",
+  "voice_name": "George",
+  "stability": 0.5,
+  "tags": "",
+  "note": "как в 1-й пробе (выбор пользователя)"
  },
  "bobik": {
   "name": "Бобик",
   "char": "нелепый неудачник 27 лет, высокий чуть гнусавый голос, ноет и тупит, мультяшно-эмоциональный, срывается на писк",
-  "voice": "M1CSR3PJBsfWU6ZquG3C",
-  "voice_name": "Denophine",
-  "stability": 0.0,
-  "tags": "[whiny] [goofy]"
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice_name": "Liam",
+  "stability": 0.5,
+  "tags": "",
+  "note": "как в 1-й пробе"
  },
  "courier": {
   "name": "Курьер",
@@ -27,26 +29,29 @@
  "lumina": {
   "name": "Люмина",
   "char": "скучающая богиня-офисница, ленивая растяжка, сарказм с каменным лицом, низкий бархатный голос, зевает над героем",
-  "voice": "TPIitICAZ8CqlGZ81AKm",
-  "voice_name": "Elen Kuragina",
+  "voice": "QWEN",
+  "voice_name": "Qwen (прежние файлы ep1v14)",
   "stability": 0.0,
-  "tags": "[bored] [deadpan]"
+  "tags": "[bored] [deadpan]",
+  "note": "пользователь: Люмина из Квен — реплики не синтезировать, брать assets/vo/ep1v14"
  },
  "slime": {
   "name": "Желе",
-  "char": "мультяшный талисман: писклявый детский голос, весёлый, прыгучий, болтун",
+  "char": "как желе: очень высокий писклявый мультяшный голос, выше Губки Боба",
   "voice": "RxivyypsDodFBfmDDOZF",
   "voice_name": "Mila Svetlova",
   "stability": 0.0,
-  "tags": "[cheerful] [high-pitched] [childlike]"
+  "tags": "[squeaky] [cheerful] [childlike]",
+  "pitch": 5
  },
  "king": {
   "name": "Король демонов",
-  "char": "пафосный злодей-качок: очень низкий, рычащий, переигрывает, комично грозный",
+  "char": "ещё ниже и угрожающе: очень низкий рык, давящий",
   "voice": "mOTbMAOniC3yoEvgo4bi",
   "voice_name": "Evelon",
   "stability": 0.0,
-  "tags": "[growling] [over-the-top villain]"
+  "tags": "[menacing] [low growl]",
+  "pitch": -4
  },
  "succ": {
   "name": "Лилиана",
