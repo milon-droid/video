@@ -124,8 +124,7 @@ export const Fridge3: React.FC<{ t: number; open: number }> = ({ t, open }) => (
     <ellipse cx={105} cy={150} rx={78} ry={84} fill="none" stroke="#e5383b" strokeWidth={5} transform="rotate(-8 105 150)" opacity={.85} />
 
     <circle cx={110} cy={-6} r={8} fill="#888" /></g>
-  <g transform="translate(1010,600)"><circle r={50} fill="#f4efe6" stroke="#2a2440" strokeWidth={8} /><path d="M0,0 L0,-28" stroke="#2a2a3a" strokeWidth={6} strokeLinecap="round" /><path d="M0,0 L24,6" stroke="#2a2a3a" strokeWidth={7} strokeLinecap="round" /><path d="M0,0 L0,38" stroke="#e5383b" strokeWidth={3} transform={`rotate(${t * 36})`} /></g>
-  <g transform="translate(40,140) rotate(-4)"><rect x={0} y={0} width={120} height={120} fill="#ffe27a" /><rect x={0} y={0} width={120} height={18} fill="#f4c94a" /><text x={60} y={58} fontSize={20} fontWeight={800} textAnchor="middle" fill="#3a2a1a" fontFamily="Rub">ПОЗВОНИТЬ</text><text x={60} y={86} fontSize={20} fontWeight={800} textAnchor="middle" fill="#3a2a1a" fontFamily="Rub">МАМЕ</text><path d="M16,98 L104,92" stroke="#e5383b" strokeWidth={4} /></g>
+  <g transform="translate(40,140) rotate(-4)"><rect x={0} y={0} width={120} height={120} fill="#ffe27a" /><rect x={0} y={0} width={120} height={18} fill="#f4c94a" /><text x={60} y={78} fontSize={22} fontWeight={900} textAnchor="middle" fill="#3a2a1a" fontFamily="Rub">УБРАТЬСЯ</text></g>
   <rect x={770} y={720} width={300} height={14} rx={5} fill="#4a3a5a" />
   {[0, 1, 2, 3, 4].map(i => <g key={i} transform={`translate(${790 + i * 54},720)`}><rect x={0} y={-56} width={36} height={56} rx={6} fill={['#e5383b', '#ffd23f', '#7dffb0', '#c8a8ff', '#ff9a4a'][i]} opacity={.85} /><rect x={-2} y={-66} width={40} height={14} rx={4} fill="#3a3650" /></g>)}
   {/* столешница, микроволновка, гора посуды в раковине, переполненное ведро */}
@@ -159,7 +158,6 @@ export const Fridge3: React.FC<{ t: number; open: number }> = ({ t, open }) => (
     <g transform="translate(590,1160)"><rect x={-90} y={-30} width={180} height={30} rx={6} fill="#c8b090" />{[0, 1, 2, 3, 4, 5].map(i => <ellipse key={i} cx={-75 + i * 30} cy={-30} rx={12} ry={8} fill="#8a7050" />)}<ellipse cx={45} cy={-46} rx={16} ry={20} fill="#fff6e8" /><path d="M34,-48 l6,6 l6,-8 l6,6" stroke="#8a7050" strokeWidth={3} fill="none" /></g>
     {/* дно: сиротливый лимон и записка */}
     <g transform="translate(330,1400)"><ellipse cx={0} cy={0} rx={40} ry={30} fill="#c8b440" stroke="#8a7a20" strokeWidth={3} /><path d="M-20,-10 q10,8 24,2" stroke="#8a7a20" strokeWidth={3} fill="none" /></g>
-    <g transform="translate(560,1420) rotate(-6)"><rect x={-70} y={-40} width={140} height={80} fill="#fff6a0" /><text x={0} y={-4} fontSize={20} fontWeight={900} textAnchor="middle" fill="#2a2a3a" fontFamily="Mont">КУПИТЬ</text><text x={0} y={22} fontSize={20} fontWeight={900} textAnchor="middle" fill="#e5383b" fontFamily="Mont">КОЛУ!!!</text></g>
     {[0, 1, 2].map(i => <Fly key={i} x={[320, 600, 300][i]} y={[760, 470, 1060][i]} t={t} i={i} r={50 + i * 20} />)}
   </g>}
   {/* дверца с магнитами и записками */}

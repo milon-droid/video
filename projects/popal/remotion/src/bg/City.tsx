@@ -151,9 +151,9 @@ const Shop: React.FC<{ t: number }> = ({ t }) => { const x = XL, za = 2.55, zb =
     <path d={`M${P(x + 300, y1 + 160, za - .05).join(',')} L${P(x + 300, y1 + 160, zb + .05).join(',')}`} stroke="#1a4a2a" strokeWidth={6} />
     <g transform={`translate(${sx},${sy}) scale(${k * 1.15})`}><path d="M-260,-120 L-260,-200" stroke="#3a3a4a" strokeWidth={10} />
       <rect x={-340} y={-130} width={680} height={190} rx={26} fill="#1a6a3a" stroke="#fff" strokeWidth={8} /><rect x={-322} y={-112} width={644} height={154} rx={18} fill="none" stroke="#7dffb0" strokeWidth={4} opacity={.7} />
-      <g transform="translate(-250,-30)"><path d="M-40,-30 L-26,-30 L-10,30 L40,30 L52,-12 L-20,-12" stroke="#ffd23f" strokeWidth={10} fill="none" strokeLinejoin="round" /><circle cx={-4} cy={48} r={9} fill="#ffd23f" /><circle cx={34} cy={48} r={9} fill="#ffd23f" /></g>
-      <text x={50} y={0} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={84} fill="#fff">ПРОДУКТЫ</text>
-      <text x={50} y={46} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={34} fill="#ffd23f">24 ЧАСА · ПИВО · КОЛА</text></g>
+      <g transform="translate(-262,-30) scale(.85)"><path d="M-40,-30 L-26,-30 L-10,30 L40,30 L52,-12 L-20,-12" stroke="#ffd23f" strokeWidth={10} fill="none" strokeLinejoin="round" /><circle cx={-4} cy={48} r={9} fill="#ffd23f" /><circle cx={34} cy={48} r={9} fill="#ffd23f" /></g>
+      <text x={-185} y={-4} fontFamily="Unb" fontWeight={900} fontSize={76} fill="#fff" textLength={490} lengthAdjust="spacingAndGlyphs">ПРОДУКТЫ</text>{/* v17: ширина текста задана — не вылезает за плашку и не наезжает на тележку */}
+      <text x={-185} y={42} fontFamily="Inter" fontWeight={800} fontSize={32} fill="#ffd23f" textLength={490} lengthAdjust="spacingAndGlyphs">24 ЧАСА · ПИВО · КОЛА</text></g>
   </g>); };
 
 // ───── Улица v3: перспектива, тротуары, бордюр, разметка, зебра, дома, неон, провода, машины, фонари, светофор ─────
@@ -190,7 +190,6 @@ export const Street3: React.FC<{ t: number }> = ({ t }) => {
     {[[7, 31], [4, 32], [2.1, 33]].map(([z, sd]) => { const [x, y] = P(XR - 140, G, z); return <Lamp key={sd} x={x} y={y} h={1000} s={1 / z} t={t} seed={sd} arm={-200} bad={sd === 33 ? .12 : .03} />; })}
     {/* неоновые вывески на фасадах (перпендикулярно стене) */}
     <Club t={t} />{/* v16: вместо «ШАВА» — ночной клуб */}<Shop t={t} />
-    <Neon x={P(XL, 500, 3.4)[0] + 26} y={P(XL, 500, 3.4)[1]} text="КАРАОКЕ" col="#4ae0ff" size={60} t={t} seed={2} vertical s={1 / 2.6} />
     <Neon x={P(XR, 600, 2.1)[0] - 50} y={P(XR, 600, 2.1)[1]} text="ЛАПША" col="#7dffb0" size={66} t={t} seed={3} vertical s={1 / 1.8} />
     {/* аптечный крест */}
     <g transform={`translate(${P(XL, 1200, 4.6)[0] + 20},${P(XL, 1200, 4.6)[1]}) scale(${1 / 4})`} opacity={flick(t, 9, .02)} filter="url(#neon)"><path d="M-30,-90 L30,-90 L30,-30 L90,-30 L90,30 L30,30 L30,90 L-30,90 L-30,30 L-90,30 L-90,-30 L-30,-30 Z" fill="#3aff8a" /></g>
