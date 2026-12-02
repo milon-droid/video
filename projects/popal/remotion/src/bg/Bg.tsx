@@ -182,12 +182,12 @@ export const Eldoria: React.FC<{ t: number; lightning?: number }> = ({ t, lightn
   {/* летающие острова с башнями и водопадами */}
   {[[230, 900, 1], [800, 1250, .8], [380, 1700, .6], [900, 760, .5]].map(([x, y, s], i) => <g key={i} transform={`translate(${x},${(y as number) + Math.sin(t * .8 + i) * 12}) scale(${s})`}>
     {/* остров v2 (2026-12-01): каменные пласты с подсветкой, корни, травяная шапка с бликом, замок, водопад с брызгами */}
-    <path d="M-230,0 Q-120,-30 0,-34 Q120,-30 230,0 L170,70 L120,150 L60,230 L10,340 L-30,250 L-90,180 L-160,90 Z" fill="#6a4a5a" />
-    <path d="M-230,0 L-160,90 L-90,180 L-30,250 L10,340 L-10,200 L-60,120 L-120,50 Z" fill="#4a3048" />
+    <path d="M-230,0 Q-120,-30 0,-34 Q120,-30 230,0 L170,70 L120,150 L60,230 L10,340 L-30,250 L-90,180 L-160,90 Z" fill={i === 3 ? "#2a1218" : "#6a4a5a"} />
+    <path d="M-230,0 L-160,90 L-90,180 L-30,250 L10,340 L-10,200 L-60,120 L-120,50 Z" fill={i === 3 ? "#160a0e" : "#4a3048"} />
     {[[-150, 50, 140], [-40, 120, 120], [60, 70, 150]].map(([x, y, w], k) => <path key={k} d={`M${x},${y} l${w},10`} stroke="#8a6a7a" strokeWidth={6} opacity={.8} />)}
     {[[-120, 80], [-40, 200], [90, 140]].map(([x, y], k) => <path key={'rt' + k} d={`M${x},${y} q${-10 + k * 6},60 ${4},${120 + k * 20}`} stroke="#3a2a30" strokeWidth={5} fill="none" />)}
-    <path d="M-236,2 Q-120,-46 0,-50 Q120,-46 236,2 Q200,22 160,14 Q100,30 40,16 Q-20,32 -80,16 Q-140,30 -200,16 Z" fill="#4fae6a" />
-    <path d="M-200,-10 Q-100,-40 0,-42 Q80,-40 140,-28" stroke="#b8ffb8" strokeWidth={6} fill="none" opacity={.6} strokeLinecap="round" />
+    <path d="M-236,2 Q-120,-46 0,-50 Q120,-46 236,2 Q200,22 160,14 Q100,30 40,16 Q-20,32 -80,16 Q-140,30 -200,16 Z" fill={i === 3 ? "#3a0c10" : "#4fae6a"} />{i === 3 && <>{/* v19: «почву демоническим сделай сразу» — выжженная земля, трещины с лавой, угли */}<path d="M-180,4 L-120,-18 L-90,2 M-30,-30 L10,-8 L60,-26 L110,-4 M140,-14 L190,4" stroke="#ff5a1a" strokeWidth={6} fill="none" strokeLinecap="round" opacity={.75 + .25 * Math.sin(t * 3)} /><path d="M-150,60 L-120,110 M40,90 L60,150 M120,40 L140,80" stroke="#ff3a1a" strokeWidth={5} opacity={.6} />{[-160, -60, 30, 130].map((x, k) => <circle key={k} cx={x} cy={-20 + (k % 2) * 12} r={6} fill="#ffb03a" opacity={.5 + .5 * Math.sin(t * 4 + k)} />)}</>}
+    <path d="M-200,-10 Q-100,-40 0,-42 Q80,-40 140,-28" stroke={i === 3 ? "#ff7a3a" : "#b8ffb8"} strokeWidth={6} fill="none" opacity={.6} strokeLinecap="round" />
     {i !== 3 && <>{/* v16: на верхнем острове вместо светлого замка — замок Короля демонов */}
     {/* замок на острове v2 (2026-12-01, «плоский замок… на небесах — глаз режет»): башни-цилиндры (градиент свет→тень), конусы с тенью, стена с зубцами, окна-огоньки, флажки */}
     <defs><linearGradient id={`isT${i}`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#c8b8f0" /><stop offset=".35" stopColor="#ffffff" /><stop offset=".7" stopColor="#d8ccf4" /><stop offset="1" stopColor="#8a7ac8" /></linearGradient>

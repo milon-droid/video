@@ -124,7 +124,7 @@ export const Fridge3: React.FC<{ t: number; open: number }> = ({ t, open }) => (
     <ellipse cx={105} cy={150} rx={78} ry={84} fill="none" stroke="#e5383b" strokeWidth={5} transform="rotate(-8 105 150)" opacity={.85} />
 
     <circle cx={110} cy={-6} r={8} fill="#888" /></g>
-  <g transform="translate(40,140) rotate(-4)"><rect x={0} y={0} width={120} height={120} fill="#ffe27a" /><rect x={0} y={0} width={120} height={18} fill="#f4c94a" /><text x={60} y={78} fontSize={22} fontWeight={900} textAnchor="middle" fill="#3a2a1a" fontFamily="Rub">УБРАТЬСЯ</text></g>
+  <g transform="translate(40,140) rotate(-4)"><rect x={0} y={0} width={150} height={120} fill="#ffe27a" /><rect x={0} y={0} width={150} height={18} fill="#f4c94a" /><text x={75} y={78} fontSize={20} fontWeight={900} textAnchor="middle" fill="#3a2a1a" fontFamily="Rub" textLength={110} lengthAdjust="spacingAndGlyphs">УБРАТЬСЯ</text>{/* v19: отступ 20 px от краёв стикера */}</g>
   <rect x={770} y={720} width={300} height={14} rx={5} fill="#4a3a5a" />
   {[0, 1, 2, 3, 4].map(i => <g key={i} transform={`translate(${790 + i * 54},720)`}><rect x={0} y={-56} width={36} height={56} rx={6} fill={['#e5383b', '#ffd23f', '#7dffb0', '#c8a8ff', '#ff9a4a'][i]} opacity={.85} /><rect x={-2} y={-66} width={40} height={14} rx={4} fill="#3a3650" /></g>)}
   {/* столешница, микроволновка, гора посуды в раковине, переполненное ведро */}
@@ -147,10 +147,9 @@ export const Fridge3: React.FC<{ t: number; open: number }> = ({ t, open }) => (
     {[[240, 560, 0, 'f3Glass'], [300, 560, 0, 'f3Brown'], [360, 560, 0, 'f3Glass']].map(([x, y, r, g], i) => <g key={'b' + i} transform={`translate(${x},${y})`}><path d="M-18,0 L-18,-110 Q-18,-130 -8,-140 L-8,-180 L8,-180 L8,-140 Q18,-130 18,-110 L18,0 Z" fill={`url(#${g})`} stroke="#1a2a1a" strokeWidth={2} /><rect x={-6} y={-174} width={4} height={150} fill="#fff" opacity={.4} /></g>)}
     <g transform="translate(480,548) rotate(-90)"><path d="M-18,0 L-18,-110 Q-18,-130 -8,-140 L-8,-180 L8,-180 L8,-140 Q18,-130 18,-110 L18,0 Z" fill="url(#f3Brown)" stroke="#1a1a0a" strokeWidth={2} /></g>
     <g transform="translate(620,560)"><path d="M-34,0 L-40,-70 L40,-70 L34,0 Z" fill="#fff" stroke="#9aa" strokeWidth={3} /><rect x={-40} y={-82} width={80} height={14} rx={4} fill="#c8d8ff" /><path d="M-40,-78 q20,-26 40,-6 q20,-20 40,0" fill="#fff" stroke="#9aa" strokeWidth={2} />
-      <rect x={-34} y={-52} width={68} height={28} rx={4} fill="#ffd23f" /><text x={0} y={-32} fontSize={16} fontWeight={900} textAnchor="middle" fill="#e5383b" fontFamily="Mont">ДО 2019!</text><Stink x={0} y={-90} t={t + .4} /></g>
+      <Stink x={0} y={-90} t={t + .4} /></g>
     {/* полка 2: заплесневелый сыр, почерневший банан, пустая коробка лапши с палочками */}
     <g transform="translate(290,860)"><path d="M-70,0 L70,0 L70,-60 L-70,-20 Z" fill="#f2d24a" stroke="#b8a020" strokeWidth={3} />{[[-40, -14], [10, -30], [40, -44], [-10, -8], [52, -20]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={7 + (i % 3) * 3} fill="#6aa83a" opacity={.85} />)}<Stink x={0} y={-70} t={t + .8} /></g>
-    <g transform="translate(450,850) rotate(-14)"><path d="M-80,-10 Q0,-60 80,-10 Q0,-30 -80,-10 Z" fill="#3a2a10" /><path d="M-60,-20 Q0,-44 50,-22" stroke="#6a5a1a" strokeWidth={6} fill="none" /></g>
     <g transform="translate(610,860)"><path d="M-46,0 L-58,-90 L58,-90 L46,0 Z" fill="#fffaf0" stroke="#c8b8a0" strokeWidth={3} /><path d="M-30,-60 Q0,-80 30,-60" stroke="#e5383b" strokeWidth={8} fill="none" /><path d="M10,-90 L40,-170 M24,-90 L60,-164" stroke="#d8a86a" strokeWidth={7} strokeLinecap="round" /></g>
     {/* полка 3: банка с одним огурцом, пустой кетчуп, лоток с одним треснутым яйцом */}
     <g transform="translate(270,1160)"><rect x={-44} y={-120} width={88} height={120} rx={14} fill="#bfe6c8" opacity={.55} stroke="#8ab8a0" strokeWidth={3} /><rect x={-48} y={-136} width={96} height={20} rx={5} fill="#c8a030" /><path d="M-10,-10 Q-20,-60 0,-100 Q14,-60 8,-10 Z" fill="#4a7a2a" /></g>

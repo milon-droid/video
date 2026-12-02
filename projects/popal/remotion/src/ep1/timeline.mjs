@@ -58,7 +58,7 @@ const HIT_W = wt('b1', 4), HIT = Math.max(3.0, .3 + HIT_W - .12); /* улица 
 // звук: строка с дефисом/oc-/bsb- — библиотека (tools/sfx-find.py), иначе — синтез tools/sfx.py
 export const SLIME_K = .9, SLIME_GROUND = 1.3; /* на земле — крупнее и перед травой, иначе незаметен */
 export const SLIME_K0 = .9; /* Желе всегда 0,9 от масштаба Бобика (на голове и рядом) — один размер во всех сценах */
-export const NAH_T = +(.45 + (D.h5 ?? .8) + .15).toFixed(2); /* портал под Бобиком — после «Пошёл на*уй» (пауза перед ответом .8 с) */
+export const NAH_T = +(.1 + (D.h5 ?? .8) + .15).toFixed(2); /* портал под Бобиком — после «Пошёл на*уй» (пауза перед ответом .8 с) */
 export const SLOT_H2 = 2.0, SLOT_STOP = +(SLOT_H2 + wt('h2', 6) + .1).toFixed(2); /* барабаны встают на словах «девяносто семь» */
 const AF = (id, gap = .25) => ['after', id, gap]; // реплика сразу после другой реплики этого же плана
 const SPEC = [
@@ -81,8 +81,7 @@ const SPEC = [
   ['lumA', .8, [], [[.1, 'foley-glass-slide', .6], [.3, 'oc-TOONBoing_BounceCartoony_OS_01', .3]]],
   ['dodep2', 2.0, [['h4b', .05]], [[0, 'whoosh-fast-hard', .4], [.1, 'shimmer-short-sparkle', .4]]],
   ['lumZoom', .9, [], [[0, 'whoosh-slow-hard', .45], [.05, 'bass-rumble-medium', .35]]],
-  ['wait', 1.8, D.h4c ? [['h4c', 1.0]] : [], [[.95, 'whoosh-fast-hard', .35]]],
-  ['nah', NAH_T + 1.1, [['h5', .45]], [[NAH_T + .05, 'swipe-medium-firm', .7], [NAH_T + .15, 'reverse-whoosh-medium-strong', .6], [NAH_T + .35, 'faller-2s-strong', .6]]],
+  ['nah', NAH_T + 1.1, [['h5', .1]], [[NAH_T + .05, 'swipe-medium-firm', .7], [NAH_T + .15, 'reverse-whoosh-medium-strong', .6], [NAH_T + .35, 'faller-2s-strong', .6]]],
   ['fall', 3.4, [['i1', .15]], [[0, 'bsb-wind-strong-outside', .5, { dur: 4.5 }], [3.4, 'cinematic-thunder-big', .2], [-2.0, 'faller-2s-strong', .75], [-1.0, 'whoosh-slow-hard', .6]]],
   ['splash', 1.3, [['i2', .35]], [[.1, 'impact-heavy-soft', .9, { bright: 2 }], [.12, 'props-splash', 1, { rate: .7 }], [.16, 'props-splash', .9], [.3, 'oc-WATRBubl_WaterBubbles_LOOP_01', .45, { dur: 1.3 }], [.8, 'props-drip', .5]]],
   ['slime', 4.7, [['j1', .3], ['j2', AF('j1', .2)]], [[0, 'oc-GORESqsh_BloodSquishSlimy_OS_02', .4], [.4, 'pop-small-bubble', .5], [1.7, 'props-drip', .3]]],
@@ -155,7 +154,7 @@ SHOTS.forEach(s => s.cues.forEach(([o, snd, gain, ex]) => { if (!gain) return; c
 /* v15: облачко мыслей (кошки гладят, целуют) и подписка «КОШКОДЕВОЧКИ+» — Freesound CC0 (music-credits.md) */
 const FX = 'projects/popal/assets/sfx/', fx = (t, f, gain, dur) => CUES.push({ t: +t.toFixed(3), type: 'file', path: FX + f, gain, ...(dur ? { dur, fout: .3 } : {}) });
 fx(S('cta') + .25, 'extinguisher.mp3', .8, 2.3); fx(S('cta') + 4.6, 'extinguisher.mp3', .9, 1.6);
-fx(S('wait') + .05, 'crickets.mp3', .7, 1.0); fx(S('nah') + .05, 'crickets.mp3', .5, .5); /* v16: неловкая пауза */
+/* v19: без «Ну?» и сверчков — после наезда сразу «пошёл» */ /* v16: неловкая пауза */
 fx(S('catsAsk') + .12, 'kitten-meow.mp3', .5); CUES.push({ t: S('catsAsk') + .15, type: 'lib', id: 'pop-large-bubble', gain: .5 });
 fx(S('catsAsk') + .3, 'cat-purr.mp3', .7, 2.2); fx(S('catsAsk') + 1.0, 'kisses.mp3', .8); fx(S('catsAsk') + 1.9, 'kiss-short.mp3', .8);
 CUES.push({ t: S('catsNo') + .35, type: 'lib', id: 'pop-medium-in', gain: .5 }, { t: S('catsNo') + .6, type: 'lib', id: 'money-register', gain: .5 }, { t: S('catsNo') + 1.35, type: 'lib', id: 'digital-denied', gain: .6 });
