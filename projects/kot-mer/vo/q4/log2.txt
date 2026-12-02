@@ -15,3 +15,6 @@ SoX could not be found!
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+h2: 1.66 с — Twenty fucking years in office!  начало 179 Гц, медиана 133 Гц медиана 133 Гц (цель 105) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.

@@ -53,7 +53,7 @@ const Hand: React.FC<{ t: number; u: number }> = ({ t, u }) => {
 
 const Magnifier: React.FC<{ t: number; u: number }> = ({ t, u }) => {
   const k = eout(clamp((u - .9) / .4)); if (k <= 0) return null; const out = 1 - eio(clamp((u - 2.0) / .3));
-  const x = lerp(1250, 700, k), y = lerp(600, 760, k);
+  const x = lerp(1250, 720, k), y = lerp(900, 980, k);
   return (
     <Svg>
       <defs><clipPath id="pcLens"><circle cx={0} cy={0} r={190} /></clipPath>
@@ -78,7 +78,7 @@ const Magnifier: React.FC<{ t: number; u: number }> = ({ t, u }) => {
 const SickNote: React.FC<{ u: number }> = ({ u }) => {
   const k = pop(clamp((u - 2.15) / .35)); if (k <= 0) return null;
   return (
-    <Svg><g transform={`translate(560,520) rotate(${-6 + (1 - k) * 20}) scale(${k})`}>
+    <Svg><g transform={`translate(560,760) rotate(${-6 + (1 - k) * 20}) scale(${k})`}>
       <rect x={-300} y={-120} width={600} height={240} rx={16} fill="#fffdf4" stroke="#222" strokeWidth={6} />
       <text x={0} y={-50} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={34} fill="#333">SICK LEAVE</text>
       <text x={0} y={20} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={64} fill="#d2202e">3 DAYS</text>

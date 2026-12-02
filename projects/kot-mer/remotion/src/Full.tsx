@@ -159,7 +159,7 @@ export const Full: React.FC = () => {
     capY = 1640;
   } else if (t < K.you5) { // ухмылка: фальшивая работа
     const c = officeCam(t - K.kept); s = <OfficeSet t={t} cam={{ ...c, z: c.z + 560, y: c.y - 170 }} cat={{ id: 'fk', lid: .5, smirk: 1, tilt: 8, look: [.3, 0] }} />;
-  } else if (t < MK.arena) { const u = t - K.you5; const z = eio(clamp((t - MK.zoom) / (MK.ko - MK.zoom))); capY = 650; s = <><CouchSet t={t} u={u + 5} phone={<Chat t={t} u={u} who="HR" msg="Your employment" col="#e8402f" sub="is terminated." />} /><AbsoluteFill style={{ background: '#000', opacity: z * .7 }} /></>; }
+  } else if (t < MK.arena) { const u = t - K.you5; const z = eio(clamp((t - MK.zoom) / (MK.ko - MK.zoom))); capY = t >= MK.zoom ? 1560 : 650; s = <><CouchSet t={t} u={u + 5} phone={<Chat t={t} u={u} who="HR" msg="Your employment" col="#e8402f" sub="is terminated." />} /><AbsoluteFill style={{ background: '#000', opacity: z * .7 }} /></>; }
   else if (t < L('s6')) { s = <MKArena t={t} u={t - MK.arena} />; }
   else if (t < K.newcat) { const u = t - L('s6'); s = <><Memorial2 t={t} u={u} /><Vig a={.55} /></>; }
   else if (t < K.get) { // новый кот

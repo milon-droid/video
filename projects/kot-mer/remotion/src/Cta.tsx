@@ -8,7 +8,7 @@ const Icon: React.FC<{ kind: number }> = ({ kind }) => kind === 0
   ? <path d="M0,30 C-60,-10 -50,-60 -20,-60 C-6,-60 0,-48 0,-40 C0,-48 6,-60 20,-60 C50,-60 60,-10 0,30 Z" fill="#ff3b5c" stroke="#000" strokeWidth={6} transform="scale(1.3)" />
   : kind === 1
     ? <g><path d="M-60,-50 L60,-50 C74,-50 80,-44 80,-30 L80,20 C80,34 74,40 60,40 L-10,40 L-40,66 L-36,40 L-60,40 C-74,40 -80,34 -80,20 L-80,-30 C-80,-44 -74,-50 -60,-50 Z" fill="#4fd9ff" stroke="#000" strokeWidth={6} />{[-35, 0, 35].map((x) => <circle key={x} cx={x} cy={-5} r={9} fill="#000" />)}</g>
-    : <g><rect x={-90} y={-46} width={180} height={92} rx={46} fill="#ffd23f" stroke="#000" strokeWidth={6} /><text x={0} y={18} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={50} fill="#111">+ FOLLOW</text></g>;
+    : <g><rect x={-90} y={-46} width={180} height={92} rx={46} fill="#ffd23f" stroke="#000" strokeWidth={6} /><text x={0} y={18} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={40} fill="#111">+ FOLLOW</text></g>;
 
 export const CtaBoard: React.FC<{ t: number; u: number; k: K }> = ({ t, u, k }) => {
   const steps = [k.like, k.com, k.fol]; const you = steps.filter((s) => u >= s).length;
@@ -27,7 +27,7 @@ export const CtaBoard: React.FC<{ t: number; u: number; k: K }> = ({ t, u, k }) 
       </div>
       <svg width={1080} height={1920} style={{ position: 'absolute' }}>
         {steps.map((s, i) => { const kk = pop(clamp((u - s) / .35)); if (u < s) return null;
-          return <g key={i} transform={`translate(${200 + i * 340},${860}) scale(${kk}) rotate(${(i - 1) * 6})`}><Icon kind={i} />
+          return <g key={i} transform={`translate(${200 + i * 340},${760}) scale(${kk}) rotate(${(i - 1) * 6})`}><Icon kind={i} />
             <text x={0} y={140} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={60} fill="#7dffa5" stroke="#000" strokeWidth={10} paintOrder="stroke fill">+1</text></g>; })}
       </svg>
       {st > 0 && <div style={{ position: 'absolute', top: 1140, width: '100%', textAlign: 'center', transform: `scale(${2 - st}) rotate(-6deg)`, opacity: st }}>
