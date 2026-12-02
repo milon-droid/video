@@ -2,6 +2,10 @@
 """ПОПАЛ с.1 — озвучка ElevenLabs v3 по паспорту голосов ep1-eleven-cast.json и таблице эмоций ep1-v10.json.
   python3 projects/popal/vo/eleven-ep1.py OUT_DIR [id id ...]   (без id — все реплики серии)
 Эмоция части (emo) → тег [..] перед частью; пауза между частями — «...»; потом vo-tighten."""
+import os as _os, sys as _sys
+if _os.environ.get("ELEVEN_USER_ASKED") != "1":  # 2026-12-02: «брать из елевенлабс только если я сам пишу» — платные кредиты
+    _sys.exit("СТОП: ElevenLabs — только если пользователь САМ написал про ElevenLabs в этом чате. По умолчанию голос — Qwen (tools/vo-qwen.py). "
+              "Если просил: ELEVEN_USER_ASKED=1 python3 ...")
 import json, sys, re, urllib.request, pathlib
 R = pathlib.Path(__file__).parent
 cast = json.load(open(R / "ep1-eleven-cast.json")); v10 = json.load(open(R / "ep1-v10.json"))["lines"]

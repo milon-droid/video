@@ -8,6 +8,10 @@
   python3 tools/vo-eleven.py --voices                     — список голосов (id, имя)
   python3 tools/vo-eleven.py "Текст" out.mp3 [--voice ID] [--model eleven_multilingual_v2]
 """
+import os as _os, sys as _sys
+if _os.environ.get("ELEVEN_USER_ASKED") != "1":  # 2026-12-02: «брать из елевенлабс только если я сам пишу» — платные кредиты
+    _sys.exit("СТОП: ElevenLabs — только если пользователь САМ написал про ElevenLabs в этом чате. По умолчанию голос — Qwen (tools/vo-qwen.py). "
+              "Если просил: ELEVEN_USER_ASKED=1 python3 ...")
 import argparse, json, sys, urllib.request
 
 API = "https://api.elevenlabs.io/v1"
