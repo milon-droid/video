@@ -10,6 +10,12 @@
 План: сценарий v3 (ниже) → «ок» → проба голоса Qwen 2–3 реплик → весь синтез → сборка в стиле Ep1 v20 (фоны v2/v3, свет charLit,
 RPG-интерфейс, PUNCH-наезды, вжух-склейки, окна-фишки) → 720p. Сюжетные опоры канона (нужны серии 3) не трогаем.
 Сейчас: сценарий v4 по отзыву (ниже), **идёт сборка**.
+Сделано (2026-12-02): фоны v3 `bg/Bg3.tsx` (лес, лагерь, деревня ночью — 3 слоя, свет, жизнь; Bg2 реэкспортирует), монтажный лист v4
+`ep2/timeline.mjs` (32 плана, табло 2·1·100 → 3·2·250), новые планы `ep2/ShotsC.tsx` (cold, fork, dex, ping, slimeP, law, drag, catch, freed, slimeQ, split),
+правки ShotsA/B (Бобик трусит, без поцелуев), `Ep2.tsx` с WHIP/PUNCH/CAP_TOP как в Ep1. Музыка: бой — m-fight (трек погони с.1), Король — m-king.
+Озвучка Qwen: `vo/ep2-v4.json` → `~/.venvs/qwentts/bin/python tools/vo-direct.py projects/popal/vo/ep2-v4.json -o projects/popal/assets/vo/ep2v4 --vd 0 --clone 1`
+(не в git; ≈1 ч на CPU) → `bash projects/popal/remotion/scripts/post-vo-ep2.sh` → `node scripts/export-ep2.mjs` →
+`python3 tools/sfx.py projects/popal/sfx-ep2.json -o projects/popal/remotion/public/ep2-mix.wav --duration <DUR>` → рендер Ep2-720 → `tools/master.py`.
 
 ## Отзыв к сценарию v3 — дословно (2026-12-02)
 «За двадцать семь лет Бобик впервые нашёл эрогенную зону. И она не его. — Слишком пошло, девственность предел, эрогенная зона уже будто край

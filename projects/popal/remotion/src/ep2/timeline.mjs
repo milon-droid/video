@@ -33,13 +33,13 @@ const AF = (id, gap = .25) => ['after', id, gap];
 // [id плана, мин. длительность, [[реплика, сдвиг от начала плана]], [[сдвиг, звук, громкость, доп.]]]
 // звук: строка с дефисом/oc-/bsb- — библиотека (tools/sfx-find.py), иначе — синтез tools/sfx.py; отрицательный сдвиг — от конца плана
 const SPEC = [
-  ['cold', 3.0, [['a1', .2]], [[0, 'riser-1s-soft', .35], [.1, 'clock-tick', .5, { dur: 3 }], [.4, 'freeze', .5], [-.6, 'record-stop', .0]]],
-  ['fork', 2.6, [['a2', .15]], [[0, 'whoosh-medium-soft', .45], [.9, 'dragon-sigh', .0], [.9, 'bsb-wind-foley', .25, { dur: 1.2 }], [1.6, 'impact-light-soft', .5], [1.62, 'foley-wood-touch', .5]]],
+  ['cold', 3.0, [['a1', .2]], [[0, 'riser-1s-soft', .35], [.1, 'time-clock', .5, { dur: 3 }], [.05, 'whoosh-medium-hard', .5], [.08, 'impact-heavy-hard', .5]]],
+  ['fork', 2.6, [['a2', .15]], [[0, 'whoosh-medium-soft', .45], [.9, 'bsb-wind-foley', .25, { dur: 1.2 }], [1.6, 'impact-light-soft', .5], [1.62, 'foley-wood-touch', .5]]],
   ['hook', 3.6, [['b1', .7]], [[0, 'bsb-wind-foley', .2, { dur: 3.8 }], [.1, 'brush', .5, { dur: .8 }], [1.0, 'shimmer-medium-sparkle', .5], [1.6, 'pop-small-bubble', .4]]],
   ['net', 3.0, [['c1', .55]], [[0, 'brush', .6, { dur: .5 }], [.05, 'pop-large-out', .5], [.2, 'whoosh-fast-soft', .45], [.55, 'oc-CLOTHFlp_FlagFlapping_LOOP_01', .3, { dur: .8 }]]],
   ['dex', 3.4, [['c2', .35]], [[0, 'pop-medium-in', .55], [.25, 'digital-power-up', .4], [.6, 'pop-small-in', .45], [1.0, 'pop-small-in', .45], [1.4, 'pop-small-in', .45], [-1.0, 'impact-light-soft', .4]]],
   ['ping', 5.0, [['d1', .2], ['d2', AF('d1', .15)], ['d3', AF('d2', .12)], ['d4', AF('d3', .12)]], [[0, 'whoosh-fast-soft', .35]]],
-  ['slimeP', 1.6, [['d5', .3]], [[0, 'pop-small-bubble', .45], [.2, 'slime-squish', .0]]],
+  ['slimeP', 1.6, [['d5', .3]], [[0, 'pop-small-bubble', .45], [.2, 'oc-GORESqsh_BloodSquishSlimy_OS_01', .25]]],
   ['throw', 2.6, [], [[.3, 'foley-fabric-slide', .4], [.9, 'whoosh-medium-hard', .7], [1.35, 'cinematic-metal-big', .5, { bright: 2 }], [1.37, 'tone-ding-high', .5], [1.4, 'click-snap-firm', .8], [1.5, 'oc-CLOTHFlp_FlagFlapping_LOOP_01', .4, { dur: .6 }], [1.7, 'whoosh-slow-medium', .5], [2.15, 'impact-light-soft', .5]]],
   ['land', 2.6, [['e1', 1.2]], [[0, 'impact-light-soft', .6], [.05, 'foley-fabric-slide', .5], [.45, 'whoosh-slow-medium', .5], [.85, 'impact-heavy-soft', .9, { bright: 2 }]]],
   ['slap', 3.2, [['e2', .8]], [[.05, 'foley-fabric-slide', .4], [.4, 'whoosh-fast-soft', .5], [.5, 'impact-light-firm', .9], [.5, 'oc-GORESqsh_BloodSquishSlimy_OS_02', .15], [-1.2, 'data-decrease-short', .6]]],
@@ -51,7 +51,7 @@ const SPEC = [
   ['drag', 2.4, [['h4', .6]], [[.1, 'foley-fabric-slide', .5], [.2, 'transform-stretch', .4], [.6, 'whoosh-fast-soft', .4]]],
   ['camp', 4.2, [['i1', .4]], [[0, 'crackle', .35, { dur: 4.4 }], [0, 'thud', .55], [.5, 'thud', .55], [1.0, 'thud', .55], [1.5, 'thud', .55], [2.0, 'thud', .55], [2.5, 'thud', .55], [3.0, 'thud', .55], [3.5, 'thud', .55]]],
   ['plan', 4.0, [['j1', .3], ['j2', AF('j1', .15)], ['j3', AF('j2', .15)]], [[0, 'crackle', .2, { dur: 5.6 }], [0, 'brush', .3, { dur: .8 }]]],
-  ['oops', 4.2, [['k1', 1.3], ['k2', AF('k1', .3)]], [[.05, 'impact-light-firm', .6], [.2, 'click-snap-firm', .9], [.2, 'foley-wood-touch', .6], [.55, 'whoosh-fast-soft', .5], [.85, 'cinematic-metal-big', .8, { bright: 2 }], [.9, 'props-splash', .6], [1.15, 'boom-drop-strong', .4]]],
+  ['oops', 4.2, [['k1', 1.3], ['k2', AF('k1', .3)]], [[.0, 'oc-FGHTImpt_Kick_OS_01', .7], [.2, 'click-snap-firm', .9], [.2, 'foley-wood-touch', .6], [.55, 'whoosh-fast-soft', .5], [.85, 'cinematic-metal-big', .8, { bright: 2 }], [.9, 'props-splash', .6], [1.15, 'boom-drop-strong', .4]]],
   ['backs', 2.8, [['l1', .35], ['l2', AF('l1', .2)]], [[0, 'props-splash', .5], [.05, 'whoosh-fast-soft', .5], [.4, 'impact-light-soft', .5], [.6, 'riser-2s-soft', .35], [1.0, 'sting-bold-short', .4]]],
   ['fight', 4.4, [['m1', 1.5], ['m2', AF('m1', .05)], ['m3', 3.6]], [[.2, 'foley-wood-touch', .5], [.6, 'swish-hard', .7], [.62, 'whoosh-fast-soft', .5], [.86, 'impact-light-firm', .8], [1.75, 'swish-hard', .6], [1.95, 'bonk', .9], [1.96, 'impact-medium-firm', .5], [2.55, 'swish-hard', .6], [2.75, 'bonk', .9], [2.76, 'impact-medium-firm', .5], [3.25, 'swish-hard', .7], [3.36, 'impact-light-firm', .8]]],
   ['boss', 4.0, [['n1', .45], ['n2', AF('n1', .2)]], [[0, 'bass-rumble-long', .4], [.3, 'impact-heavy-hard', .7, { bright: 2 }], [1.0, 'impact-heavy-hard', .6, { bright: 2 }]]],
@@ -97,19 +97,23 @@ const S = id => SHOT[id].a, E = id => SHOT[id].b;
 const GAIN = { n: 4.4, max: 4.4, lira: 4.6, slime: 4.6, imp: 4.6, imp2: 4.6, elves: 4.6, elves2: 4.6, king: 7.5, succ: 9 };
 VO.forEach(v => CUES.push({ t: v.t, type: 'file', path: `projects/popal/assets/vo/ep2v4/${v.id}.wav`, gain: GAIN[v.who] ?? 4.4 }));
 const M = 'projects/popal/assets/music/';
-const music = (file, t0, t1, gain, from = 0) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain, from, dur: +(t1 - t0).toFixed(2), voice: false });
+const music = (file, t0, t1, gain, from = 0, fin = .05, fout = .4) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain, from, fin, fout, dur: +(t1 - t0).toFixed(2), voice: false });
 music('isekai.wav', 0, S('net'), .36);                                     // главная тема Эльдории (как в с.1)
 music('calm.wav', S('net') + .1, S('sisters'), .3, 4);
 music('dark.wav', S('sisters'), S('camp'), .3);
 music('camp.wav', S('camp'), S('oops') + .85, .3);                     // «барабанщик без слуха» — обрывается на котле
-music('battle.wav', S('backs') + .6, E('rico') - .9, .4);              // бой; пауза перед КРИТ
+music('m-fight.wav', S('backs') + .6, E('rico') - .9, .5, 2, .1, .3);  // бой — трек погони из с.1 («прям вау»); пауза перед КРИТ
 music('isekai.wav', S('levelup') + .2, S('throne'), .36, 20);
-music('dark.wav', S('throne'), S('campfire'), .36, 6);
+music('m-king.wav', S('throne'), S('campfire'), .55, 0, .6, .8);       // Король — его тема из с.1
 music('sultry.wav', S('campfire'), S('ask'), .32);
 music('isekai.wav', S('ask'), DUR, .34, 40);
 SHOTS.forEach(s => s.cues.forEach(([o, snd, gain, ex]) => { if (!gain) return; const t = +((o < 0 ? s.b : s.a) + o).toFixed(3);
   CUES.push(snd.includes('-') || snd.startsWith('oc') || snd.startsWith('bsb') ? { t, type: 'lib', id: snd, gain, ...(ex || {}) } : { t, type: snd === 'honk' ? 'horn' : snd, gain, ...(snd === 'honk' ? { dur: .35, pitch: 1.9 } : {}), ...(ex || {}) }); }));
-CUES.push({ t: DUR - 2.5, type: 'wind', gain: .22, dur: 2.5 });          // хвост до последнего кадра
+CUES.push({ t: DUR - 2.5, type: 'wind', gain: .22, dur: 2.5 });
+const FX = 'projects/popal/assets/sfx/', fx = (t, f, gain, dur) => CUES.push({ t: +t.toFixed(3), type: 'file', path: FX + f, gain, ...(dur ? { dur, fout: .3 } : {}) });
+fx(S('earsYes') + .05, 'crickets.mp3', .5, .8);                         // пауза перед «Ладно»
+fx(S('oops') + 1.4, 'crickets.mp3', .5, 1.0);                           // все бесы разом повернулись
+fx(S('fork') + .8, 'dragon-roar-short.mp3', .25, 1.0);                  // обиженный вздох дракона (тихо)          // хвост до последнего кадра
 
 // табло героя (v4: рост скромный — «1000 ауры много, это только начало»): 2 · 1 · 100 → −10 → 3 · 2 · 250
 export const STATS_EP2 = { start: STATS_EP1.end, end: { str: 3, hp: 2, aura: 250 } };
