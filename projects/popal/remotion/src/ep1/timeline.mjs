@@ -133,7 +133,7 @@ for (let i = 0; i < CAPS.length - 1; i++) CAPS[i].b = Math.min(CAPS[i].b, CAPS[i
 export const CUES = [];
 const S = id => SHOT[id].a;
 const GAIN = { n: 4.4, max: 4.4, lumina: 4.6, slime: 4.6, courier: 4.4, king: 7.5, succ: 9 };
-VO.forEach(v => CUES.push({ t: v.t, type: 'file', path: `projects/popal/assets/vo/ep1v14/${v.id}.wav`, gain: GAIN[v.who] ?? 4.4 }));
+VO.forEach(v => CUES.push({ t: v.t, type: 'file', path: `projects/popal/assets/vo/ep1v18/${v.id}.wav`, gain: GAIN[v.who] ?? 4.4 }));
 const M = 'projects/popal/assets/music/';
 const music = (file, t0, t1, gain, from = 0, fin = .05, fout = .4) => CUES.push({ t: t0, type: 'file', path: M + file, gain, from, fin, fout, dur: +(t1 - t0).toFixed(2), voice: false });
 /* v15 (2026-12-01, «музыки между собой несвязаны и отвлекают»): одна главная тема (приключение) на весь другой мир — Эльдория,

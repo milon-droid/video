@@ -28,7 +28,7 @@ def stress(t):
         r = STRESS[k]; j = 1 if r[0] == "+" else 0
         return r[:j] + r[j].upper() + r[j + 1:] if w[0].isupper() else r
     t = re.sub(r"[А-Яа-яЁё+]+", fix, t)
-    return re.sub(r"\+([" + VOW + "])", "\\1\u0301", t)
+    return re.sub(r"\+([" + VOW + "])", "\\1\u0301", t).replace("ё\u0301", "ё").replace("Ё\u0301", "Ё")
 def text(i):
     l = next((x for x in v10 if x["id"] == i), None)
     if l is None: return stress(EXTRA[i])
