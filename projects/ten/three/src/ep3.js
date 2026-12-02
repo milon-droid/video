@@ -1610,7 +1610,7 @@ S.PX = (t, T) => { hideAll(); hide3(); hide3b(); T_ = t; EXINK.color.set('#3a071
   const brun = ease(t, p1 - .4, p1 + 2.0); exMan.root.visible = true; put(exMan, lerp(DX2 - 1.0, DX2 + 3.5, brun), -.2, brun > 0 ? -Math.PI / 2 + Math.PI : -1.2, brun > 0 ? walk(brun * 6, 1, { aR: [1.4, -.2, .2] }) : { ...POSE.stand, aL: [.6, .4, 1.8], headX: .3 }, t, { expr: 'scared', wide: true, mouth: talkG(T, 'p1') }, 0, 61);
   exMan.root.rotation.y = brun > 0 ? Math.PI / 2 : -1.2;
   const [jx, jy] = hh(t, .01, 26);
-  if (t < p1 - .3) cam(X0 - .7 + jx, .45 + jy, Z0 + 2.6, X0 - .9, .2, Z0, 50);
+  if (t < p1 - .3) cam(X0 - .6 + jx, .45 + jy, Z0 + 2.8, X0 - .6, .25, Z0, 52);
   else cam(DX2 + .8 + jx, 1.2 + jy, 5.4, DX2 + 1.5, .7, -.5, 48);
   FX = { fy: .5, fw: .3, blur: 6, bloom: .4, warm: 0 };
   return () => { if (t < JP + .2) { const p = wpos(exSh.root); const [x, y] = toScreen(X0, .1, Z0); ctx.save(); ctx.font = '900 40px Unb'; ctx.fillStyle = '#ffd36a'; ctx.textAlign = 'center'; for (let i = 0; i < 3; i++) { const a = t * 4 + i * 2.1; ctx.fillText('★', x + Math.cos(a) * 70, y - 70 + Math.sin(a) * 18); } ctx.restore(); }
@@ -1645,18 +1645,18 @@ function tlShot(kind, t, reveal = 0) { const pr = (Sh, x, y, z, sc = .85) => { k
   if (kind === 'day' || kind === 'bus' || kind === 'sunset') { useSet('day'); day.bus.visible = kind === 'bus'; day.fence.visible = false; if (kind === 'sunset') { scene.background = sunsetSky; scene.fog = new THREE.Fog('#f0a088', 16, 60); sunDisc.visible = true; day.sun.color.set('#ffa860'); } else { day.sun.color.set('#fff0d0'); }
     const Z = .4, x0 = -2 + t * 1.2; put(hero, x0, Z, Math.PI / 2, walk(t * 1.6, .2, { aL: [.15, .75, .1] }), t, { expr: 'happy', smile: 1, lookX: .7 }); put(mia, x0 + .55, Z + .05, Math.PI / 2, walk(t * 1.6 + .7, .2, { aR: [.15, -.75, .1] }), t, { expr: 'happy', smile: 1, lookX: -.7, mouth: .3 * Math.abs(Math.sin(t * 9)) }, 0, 8);
     if (kind === 'bus') { day.bus.position.set(lerp(6, -6, t / .9), 0, -1.6); }
-    miaGround(x0 + .9, Z - .1, -Math.PI / 2 - .5); cam(x0 + .3, 1.1, 4.2, x0 + .3, .9, 0, 40, kind === 'bus' ? .04 : 0); wallSpot = [x0 + 1.8, .5, -4.85, 1.2]; }
+    miaGround(x0 + .6, Z + .08, 1.0); cam(x0 + .3, 1.1, 4.2, x0 + .3, .9, 0, 40, kind === 'bus' ? .04 : 0); wallSpot = [x0 + 1.8, .5, -4.85, 1.2]; }
   if (kind === 'plaza' || kind === 'fount') { useSet('plaza'); plaza.sun.position.set(6, 3.6, -.8); plaza.sun.target.position.set(0, 0, 0); plaza.dancers.forEach((d, i) => { d.root.visible = kind === 'plaza'; d.root.position.set([-1.6, 1.5, 2.2][i], 0, -1.4); applyPose(d, { ...POSE.armsUp, bob: Math.abs(Math.sin(t * 8 + i)) * .04 }, t, { expr: 'happy' }, 10 + i); });
     plaza.crowd.forEach(d => d.root.visible = false);
     const sp = kind === 'fount' ? t * 5 : 0; put(hero, -.35, .6, .4 + sp, kind === 'plaza' ? { ...POSE.armsUp, bob: Math.abs(Math.sin(t * 8)) * .05 } : { ...POSE.stand, aR: [1.6, -.4, .2] }, t, { expr: 'happy', smile: 1, mouth: .5 }); put(mia, .35, .6, -.4 + sp, kind === 'plaza' ? { ...POSE.armsUp, bob: Math.abs(Math.sin(t * 8 + 1)) * .05 } : { ...POSE.stand, aL: [1.6, .4, .2] }, t, { expr: 'happy', smile: 1, mouth: .6 }, 0, 8);
-    miaGround(.8, .4, Math.atan2(-6, .8)); cam(0, 1.6, kind === 'fount' ? 3.8 : 4.8, 0, .9, -.5, 40, kind === 'fount' ? -.05 : .03); wallSpot = [1.3, .4, plaza.facadeZ + .17, 1.0]; }
+    miaGround(.38, .66, 1.0); cam(0, 1.6, kind === 'fount' ? 3.8 : 4.8, 0, .9, -.5, 40, kind === 'fount' ? -.05 : .03); wallSpot = [1.3, .4, plaza.facadeZ + .17, 1.0]; }
   if (kind === 'cafe' || kind === 'cafe2') { const keep = SHOT0; S.S10B(kind === 'cafe' ? .3 : 3.3, 0); SHOT0 = keep; shade.holder.visible = false; wallSpot = [-1.4, .5, WZc, .9]; }
   if (kind === 'xcafe') { useSet('cafe'); coffee(cafe.cupM, kind === 'cafe' ? .8 : .2); coffee(cafe.cupS, kind === 'cafe' ? .8 : .2); eatCake(kind === 'cafe' ? .2 : .8);
     seatSam(t, sit({ aR: [1.0, -.2, 1.8], headX: kind === 'cafe2' ? -.2 : .1 }), { expr: 'happy', smile: 1, mouth: kind === 'cafe' ? .5 * Math.abs(Math.sin(t * 9)) : 0 }); seatMia(t, sit({ aL: [1.0, .2, 1.8], headX: kind === 'cafe2' ? -.25 : .15 }), { expr: 'happy', smile: 1, mouth: kind === 'cafe2' ? .6 : 0 });
     applyPose(miaSh, sit(), t, { mood: 'happy', look: -1 }, 7); placeShade(miaSh, { x: cafe.TX + .82, z: WZc, rise: 1, scale: 1.0, turn: -Math.PI / 2, op: 1 }); miaSh.holder.position.y = .42;
     cam(kind === 'cafe' ? .1 : -.3, 1.25, kind === 'cafe' ? 3.0 : 2.4, 0, .85, -1.0, 36); wallSpot = [-1.4, .5, WZc, .9]; }
   if (kind === 'roof') { useSet('roof'); roof.vent.visible = true; roof.fill.intensity = 3; roof.paint(() => {}); put(hero, -.6 + t * .6, .6, -.2, walk(t * 1.5, .2), t, { expr: 'happy', smile: 1 }); put(mia, -.05 + t * .6, .55, -.2, walk(t * 1.5 + .7, .2), t, { expr: 'happy', smile: 1 }, 0, 8);
-    miaGround(.3 + t * .6, 1.2, Math.PI * .95); cam(.2, 1.4, 5.2, .5, 1.0, -1.0, 40); wallSpot = null; }
+    miaGround(-.02 + t * .6, .6, .5); cam(.2, 1.4, 5.2, .5, 1.0, -1.0, 40); wallSpot = null; }
   if (wallSpot) pr(null, wallSpot[0], wallSpot[1], wallSpot[2], wallSpot[3] * .7); else { kissPair(t, 0, .1, 0, { sc: .8 }); ventPlace(-.3); [shade, miaSh].forEach(s => { s.holder.visible = reveal > .01; s.root.traverse(o => { if (o.isMesh && o.material.transparent && o.material.color && o.material.color.r < .1) o.material.opacity = reveal; }); }); }
   if (reveal < .01) { shade.holder.visible = false; miaSh.holder.visible = true; } else { miaSh.holder.visible = true; }
   FX = { fy: .45, fw: .3, blur: 6, bloom: .3, warm: kind === 'sunset' || kind === 'roof' ? .12 : .04 }; }
