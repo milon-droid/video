@@ -151,12 +151,12 @@ export const Video: React.FC = () => {
       <Phrase text="But here's the *weird* part." t={u - .5} dur={T.s5 - T.s4 - .3} y={560} />
     </>;
   } else if (t < T.s5c) { // 5b: рывок по диагонали, сердце встаёт
-    const u = t - T.s5b; const path = (v: number): [number, number] => { const q = eout(clamp(v / 1.1)); return [lerp(820, 330, q), lerp(1500, 620, q)]; };
+    const u = t - T.s5b; const path = (v: number): [number, number] => { const q = eout(clamp(v / 1.1)); return [lerp(860, 420, q), lerp(1560, 760, q)]; };
     const [x, y] = path(u);
     scene = <div style={{ position: 'absolute', inset: 0, transform: `translate(${Math.sin(t * 60) * 6 * (1 - u)}px,${Math.cos(t * 50) * 6 * (1 - u)}px)` }}>
       <OpenWater t={t} cx={200 + u * 300} cy={-u * 500} />
       <Trail t={u} t0={0} pts={(v) => { const [a, b] = path(v); return [a + 120, b + 300]; }} />
-      <Oct id="o5" t={t} x={x} y={y} s={.6} r={-38} jet={1} blur={u < .35 ? 4 : 0} />
+      <Oct id="o5" t={t} x={x} y={y} s={.85} r={-38} jet={1} blur={u < .35 ? 4 : 0} />
       <Ecg t={t} amp={mainAmp} show={1} />
       <Phrase text="Every time it *jets…*" t={u - .05} dur={T.s5c - T.s5b} y={1380} />
     </div>;

@@ -12,3 +12,12 @@
 | 8 | 24.0–27.0 | Финал из языка ролика: линия ЭКГ голубой кровью пишет «glean.», три пика-сердца; CTA | **3 hearts. Still single?** / like & tell us in the comments | 3 удара + звонкий аккорд |
 
 Петля: конец (три удара сердец) → начало (три сердца загораются).
+
+## Статус (2026-12-02)
+- v1: стиль — векторная иллюстрация (вместо 3D), Remotion `remotion/src/` (Octopus.tsx — осьминог+рентген, Ocean.tsx — толща/риф, Ui.tsx — фразы/выноски/ЭКГ, Video.tsx — монтаж, тайминги в `T`).
+- Превью: `cd remotion && SCALE=.4 node scripts/still.mjs Octopus <dir> 1.6 3.9 ...`. Звук: `cues.json` → `python3 tools/sfx.py projects/osminog/cues.json -o projects/osminog/render/sfx.wav --duration 27`.
+- Музыка: «Underwater» — Cleyton RX, OpenGameArt, CC0. Подводный фон и пузыри — Oculus Audio Pack (CC BY 4.0).
+
+## Подпись к посту
+Octopuses have 3 hearts and blue blood — and the main one stops every time they jet away. 🐙💙 #octopus #sciencefacts #weirdfacts #ocean
+Sounds: Oculus Audio Pack by Meta (CC BY 4.0). Music: "Underwater" by Cleyton RX (CC0).

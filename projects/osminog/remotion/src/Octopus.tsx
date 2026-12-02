@@ -149,10 +149,10 @@ export const Octopus: React.FC<P> = (p) => {
     <g>
       <path d={webD} fill="#06213d" stroke="#5fd9ff" strokeWidth={1.5} />
       <g transform="translate(150,0) rotate(28)"><ellipse cx={0} cy={0} rx={36} ry={19} fill="#06213d" stroke="#5fd9ff" strokeWidth={2} /></g>
-      {arms.map((a, i) => <path key={i} d={armOutline(a)} fill="#06213d" stroke="#5fd9ff" strokeWidth={2.2} opacity={a.back ? .55 : 1} />)}
+      {arms.map((a, i) => <path key={i} d={armOutline(a)} fill={a.back ? "#041a31" : "#06213d"} stroke="#5fd9ff" strokeWidth={2.2} strokeOpacity={a.back ? .5 : 1} />)}
       <g transform={mantleT}><path d={MANTLE} fill="#072a4b" stroke="#6fe3ff" strokeWidth={3} /></g>
       <path d={HEAD} fill="#072a4b" stroke="#6fe3ff" strokeWidth={3} />
-      {[-1, 1].map((m) => <ellipse key={m} cx={120 * m} cy={-84} rx={27} ry={25} fill="none" stroke="#6fe3ff" strokeWidth={2.5} />)}
+      {[-1, 1].map((m) => <g key={m}><ellipse cx={120 * m} cy={-87} rx={45} ry={40} fill="#072a4b" stroke="#6fe3ff" strokeWidth={2.5} /><ellipse cx={120 * m} cy={-84} rx={27} ry={25} fill="none" stroke="#6fe3ff" strokeWidth={2.5} /></g>)}
       {/* мозг-кольцо */}
       <ellipse cx={0} cy={-90} rx={70} ry={26} fill="none" stroke="#9fefff" strokeWidth={2} strokeDasharray="5 6" opacity={.6} />
       <g transform={mantleT}>

@@ -1,0 +1,3 @@
+- Музыка: «Underwater» — Cleyton RX, opengameart.org/content/underwater-theme, CC0.
+- Подводный фон, пузыри: Oculus Audio Pack by Meta (CC BY 4.0) → в подписи к посту.
+- Остальные звуки: sfx-kit, BigSoundBank (CC0); сердце, писк монитора — синтез tools/sfx.py.
