@@ -9,7 +9,7 @@ import { Chair, Desk, Dust, OfficeBack, Rays, officeCam } from './Office';
 import { CouchBack, CouchBelly, CouchLegs, Phone, couchCam } from './Couch';
 import { Cat } from './Cat';
 import { BigNum, Dossier, Flawless, Glitch, Intro, Scoreboard, Tag } from './Fx';
-import { Lives, Switch, WorldMap } from './Fx2';
+import { Lives, WorldMap } from './Fx2';
 import { MKArena, MKHud } from './Mk';
 import { Ballot, Candidates, Cards, Certificate, Counter, Dog, Finger, Memorial, Moose, Snow, StoreBack, Tourists, TownSky, TownStreet, TownTrees, VetBack } from './Scenes';
 
@@ -34,8 +34,8 @@ const Caps: React.FC<{ t: number; y: number }> = ({ t, y }) => {
 const at = (id: string, word: string) => { const l = TL.lines.find((x) => x.id === id)!; const w = l.words.find((x) => String(x[0]).toLowerCase().startsWith(word.toLowerCase()))!; return +w[1]; };
 const atE = (id: string, word: string) => { const l = TL.lines.find((x) => x.id === id)!; const w = l.words.find((x) => String(x[0]).toLowerCase().startsWith(word.toLowerCase()))!; return +w[2]; };
 const L = (id: string) => +TL.lines.find((x) => x.id === id)!.t;
-const K = { lick: at('h1', 'and'), slam: at('h2', 'fuck'), moose: at('s1', 'lot'), zero: at('s1', 'zero'), kitten: at('s2', 'kitten'), they: at('s2', 'they'), job: at('s3', 'his') + 2.3, tour: at('s3', 'tourists'), mom: at('s3', 'your'),
-  dog: at('s4', 'dog'), bad: at('s4', 'bad'), surv: at('s4', 'he'), back: at('s4', 'went'), you4: at('s4', 'you'), exist: at('s5', 'exist'), kept: at('s5', 'he'), you5: at('s5', 'you'),
+const K = { lick: at('h1', 'and'), slam: at('h2', 'fuck'), moose: at('s1', 'lot'), zero: at('s1', 'zero'), kitten: at('s2', 'kitten'), they: at('s2', 'they'), job: at('s3', 'sit'), tour: at('s3', 'tourists'), mom: at('s3', 'meanwhile') + .1,
+  dog: at('s4', 'dog'), bad: at('s4', 'bad'), surv: at('s4', 'he'), back: at('s4', 'went'), you4: at('s4', 'you') - .2, exist: at('s5', 'exist'), kept: at('s5', 'he'), you5: at('s5', 'and'),
   newcat: at('s6', 'they'), get: L('s7'), dont: at('s7', "don't"), mk0: atE('s5', 'months') + .15 };
 export const MK = { zoom: K.mk0, arena: K.mk0 + .7, fv: K.mk0 + 1.2 };
 
@@ -181,7 +181,7 @@ export const Full: React.FC = () => {
   const ov = <>
     <Intro t={t} at={.95} dur={1.05} name="STUBBS" lines={['MAYOR · TALKEETNA, ALASKA', 'NO TAIL. NO FUCKS GIVEN.']} />
     {sbShow > 0 && <div style={{ position: 'absolute', inset: 0, transformOrigin: '540px 330px', transform: `translateY(${sbZoom * 620}px) scale(${1 + sbZoom * 1.6})`, filter: sbZoom > .6 ? `blur(${(sbZoom - .6) * 20}px) brightness(${1 + (sbZoom - .6) * 3})` : undefined }}><Scoreboard t={t} rows={rows} show={sbShow} /></div>}
-    <BigNum t={t} at={W2('s1', 'less')} dur={1.5} from={0} to={900} pre="~" post="PEOPLE. THAT'S IT." y={560} />
+    <BigNum t={t} at={W2('s1', 'under')} dur={1.5} from={0} to={900} pre="~" post="PEOPLE. THAT'S IT." y={560} />
     <Tag t={t} at={K.moose + .2} dur={1.2} title="WILDLIFE" text="Moose. Also not running." x={420} y={560} col="#7dffa5" side={1} rot={3} />
     <Tag t={t} at={L('s2') + .5} dur={2.8} title="FACT CHECK ⚠" text="Locals say the write-in vote never happened. Legend anyway." y={200} col="#ff6b6b" />
     <Dossier t={t} at={L('s3') + .1} dur={5.1} rows={[['BORN', 'APR 12, 1997'], ['MAYOR SINCE', 'JUL 18, 1997'], ['AGE IN OFFICE', '3 MONTHS'], ['BREED', 'PART-MANX'], ['TAIL', 'STUBBY → "STUBBS"'], ['SALARY', '$0'], ['APPROVAL', '100%']]} />
@@ -197,13 +197,12 @@ export const Full: React.FC = () => {
   </>;
   // удар-наезд на ключевых словах
   const pz = WORDS.reduce((a, w) => a + (HL.test(w.w) && t >= w.s ? Math.exp(-(t - w.s) * 9) : 0), 0);
-  const cuts = [L('s2'), L('s3'), K.surv, K.back, K.kept, MK.arena, L('s6'), K.newcat, K.get, K.dont + .45];
+  const cuts = [...SW.map((x) => x[0]), L('s2'), L('s3'), K.surv, K.back, K.kept, MK.arena, L('s6'), K.newcat, K.get, K.dont + .45];
   const dc = Math.min(...cuts.map((c) => Math.abs(t - c))); const whip = clamp(1 - dc / .09);
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <AbsoluteFill style={{ transform: `translate(${Math.sin(t * 83) * 18 * sh}px,${Math.cos(t * 71) * 18 * sh}px) scale(${1 + whip * .06 + pz * .045}) rotate(${pz * .8 * Math.sin(t * 3)}deg)`, filter: whip ? `blur(${whip * 12}px) brightness(${1 + whip * .8})` : undefined }}>{s}</AbsoluteFill>
       {ov}
-      {SW.map(([a, txt, you], i) => <Switch key={i} t={t} at={a as number} text={txt as string} you={you as boolean} />)}
       <Caps t={t} y={capY} />
     </AbsoluteFill>
   );

@@ -121,7 +121,7 @@ export const Tourists: React.FC<{ t: number; u: number }> = ({ t, u }) => (
 );
 
 // ── Собака: злой бульдог в профиль, рывок слева, лай (челюсть по ударам лая) ──
-export const BARKS = [.15, .55, .95, 1.5, 1.85, 2.4, 2.8];
+export const BARKS = [.15, .75];
 export const Dog: React.FC<{ u: number; t: number }> = ({ u, t }) => {
   const k = eout(clamp(u / .35)); const lb = BARKS.filter((b) => u >= b).slice(-1)[0] ?? -9; const bk = Math.exp(-(u - lb) * 9);
   const jaw = 8 + 34 * bk + Math.abs(Math.sin(u * 11)) * 6; const lunge = 30 * bk;

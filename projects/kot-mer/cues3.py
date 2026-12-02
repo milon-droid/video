@@ -6,9 +6,12 @@ import numpy as np, soundfile as sf
 
 D = os.path.dirname(os.path.abspath(__file__)); R = 'projects/kot-mer'
 old = json.load(open(f'{D}/vo/timeline-orig.json')); new = json.load(open(f'{D}/remotion/src/timeline.json'))
-xo, xn = [], []
-for a, b in zip(old['lines'], new['lines']):
-  for wa, wb in zip(a['words'], b['words']): xo += [wa[1], wa[2]]; xn += [wb[1], wb[2]]
+import difflib, re
+nz = lambda w: re.sub(r'[^a-z0-9]', '', str(w).lower())
+ow = [w for l in old['lines'] for w in l['words']]; nw = [w for l in new['lines'] for w in l['words']]
+xo, xn = [0.0], [0.0]
+for blk in difflib.SequenceMatcher(None, [nz(w[0]) for w in ow], [nz(w[0]) for w in nw], autojunk=False).get_matching_blocks():
+  for k in range(blk.size): xo += [ow[blk.a + k][1], ow[blk.a + k][2]]; xn += [nw[blk.b + k][1], nw[blk.b + k][2]]
 xo += [old['end']]; xn += [new['end']]
 remap = lambda t: float(np.interp(t, xo, xn)) if t > 0 else t
 L = {l['id']: l for l in new['lines']}
@@ -30,17 +33,16 @@ out += [{'t': 0, 'type': 'file', 'path': M, 'from': 2.0, 'dur': mk0 - .1, 'fin':
 lib = lambda t, i, g, **k: out.append({'t': round(t, 3), 'type': 'lib', 'id': i, 'gain': g, **k})
 
 # ── шторки «кот ↔ ты»: шорох-взмах + «ты» — низкий «бвомп», «кот» — светлый звоночек ──
-SW = [(T('h3'), 1), (T('s1'), 0), (at('s3', 'your') - .1, 1), (T('s4'), 0), (at('s4', 'you'), 1), (T('s5'), 0), (at('s5', 'you'), 1), (T('s7'), 1)]
+SW = [(T('h3'), 1), (T('s1'), 0), (at('s3', 'meanwhile'), 1), (T('s4'), 0), (at('s4', 'you') - .2, 1), (T('s5'), 0), (at('s5', 'and'), 1), (T('s7'), 1)]
 for a, you in SW:
-  lib(a - .3, 'whoosh-medium-hard', .42); lib(a - .02, 'swipe-fast-firm', .3)
-  if you: lib(a + .02, 'notification-failure-deflate', .3, rate=.8)
-  else: lib(a + .02, 'props-shop-bell', .22)
+  lib(a - .12, 'whoosh-fast-hard', .35)
+  if you: lib(a + .02, 'notification-failure-deflate', .22, rate=.8)
+  else: lib(a + .02, 'props-shop-bell', .15)
 
 # ── собака: рычание на входе, лай по ударам челюсти, лапы-шлепки ──
 dog = at('s4', 'dog'); u0 = dog - .2
-lib(u0 - .05, 'oc-ANMLDog_DogAttention_OS_01', .5, rate=.8)
-for i, b in enumerate([.15, .55, .95, 1.5, 1.85, 2.4, 2.8]):
-  lib(u0 + b - .03, 'oc-ANMLDog_DogBark_OS_0' + str(1 + i % 2), .55 if i < 3 else .45, rate=[.85, .95, .8, .9, .85, .95, .8][i])
+for i, b in enumerate([.15, .75]):
+  lib(u0 + b - .03, 'oc-ANMLDog_DogBark_OS_0' + str(1 + i), .25, rate=.9)
 lib(u0, 'whoosh-fast-hard', .45)
 # ── 9 жизней: каждая потеря — щелчок-«минус», последняя — сердцебиение; выжил — 7 «плюсов» вверх ──
 bad = at('s4', 'bad'); surv = at('s4', 'he')
