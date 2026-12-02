@@ -12,19 +12,21 @@
  "bobik": {
   "name": "Бобик",
   "char": "нелепый неудачник 27 лет, высокий чуть гнусавый голос, ноет и тупит, мультяшно-эмоциональный, срывается на писк",
-  "voice": "TX3LPaxmHKxFdv7VOQHJ",
-  "voice_name": "Liam",
+  "voice": "QWEN",
+  "voice_name": "Qwen → STS (копия голоса Qwen)",
   "stability": 0.5,
   "tags": "",
-  "note": "как в 1-й пробе"
+  "note": "эмоции Qwen, тембр выровнен Speech-to-Speech"
  },
  "courier": {
   "name": "Курьер",
   "char": "приторно вежливый доставщик, ровный, слегка роботизированный, как автоответчик",
   "voice": "HcaxAsrhw4ByUo4CBCBN",
   "voice_name": "Maxim",
-  "stability": 0.5,
-  "tags": "[overly polite] [monotone]"
+  "stability": 1.0,
+  "tags": "",
+  "tempo": 1.25,
+  "note": "проба 3; «слова очень медленные» → быстрее, без пауз"
  },
  "lumina": {
   "name": "Люмина",
@@ -50,8 +52,8 @@
   "char": "ещё ниже и угрожающе: очень низкий рык, давящий",
   "voice": "mOTbMAOniC3yoEvgo4bi",
   "voice_name": "Evelon",
-  "stability": 0.0,
-  "tags": "[menacing] [low growl]",
+  "stability": 1.0,
+  "tags": "[menacing]",
   "pitch": -4
  },
  "succ": {
@@ -59,7 +61,7 @@
   "char": "суккуба: томная, мурлычет, медленно и с придыханием, игриво",
   "voice": "foZmP0ldhGob3fHgegm1",
   "voice_name": "Sweetie Fox",
-  "stability": 0.0,
-  "tags": "[seductive] [purring]"
+  "stability": 1.0,
+  "tags": ""
  }
 }

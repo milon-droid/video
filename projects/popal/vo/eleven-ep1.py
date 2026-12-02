@@ -19,7 +19,7 @@ STRESS = {"всухомятку": "всухом+ятку", "умер": "+уме�
   "демонов": "д+емонов", "вражеский": "вр+ажеский", "адский": "+адский", "доставлен": "дост+авлен", "избранный": "+избранный", "очередь": "+очередь",
   "перерождение": "перерожд+ение", "летающие": "лет+ающие", "разговаривает": "разгов+аривает", "пишите": "пиш+ите", "навстречу": "навстр+ечу",
   "курьер": "курь+ер", "гусь": "г+усь", "гуся": "г+уся", "моб": "м+об", "минус": "м+инус", "дети": "д+ети", "заняться": "зан+яться", "идиот": "иди+от",
-  "одна": "одн+а", "один": "од+ин", "крути": "крут+и", "сила": "с+ила", "упал": "уп+ал", "развилка": "разв+илка", "небеса": "небес+а", "видимо": "в+идимо"}
+  "одна": "одн+а", "один": "од+ин", "крути": "крут+и", "сила": "с+ила", "упал": "уп+ал", "развилка": "разв+илка", "небеса": "небес+а", "видимо": "в+идимо", "девственником": "д+евственником", "девственность": "д+евственность", "посмел": "посм+ел", "убить": "уб+ить", "моего": "моег+о", "найти": "найт+и"}
 VOW = "аеёиоуыэюяАЕЁИОУЫЭЮЯ"
 def stress(t):
     def fix(m):
@@ -29,14 +29,17 @@ def stress(t):
         return r[:j] + r[j].upper() + r[j + 1:] if w[0].isupper() else r
     t = re.sub(r"[А-Яа-яЁё+]+", fix, t)
     return re.sub(r"\+([" + VOW + "])", "\\1\u0301", t).replace("ё\u0301", "ё").replace("Ё\u0301", "Ё")
+NOPAUSE = {"e1": "На том свете — очередь. Но Б+обик — избранный. Небеса, видимо, +ёбнулись.", "g1": "Сила — один, здоровье — один, аура — ноль.",
+  "h2": "Меч выпадает раз из ста, сковородка — девяносто семь из ста.", "c1": "Ваш заказ пр+ибыл.", "c2": "Избранный доставлен."}
 def text(i):
     l = next((x for x in v10 if x["id"] == i), None)
+    if i in NOPAUSE: emo = (l["parts"][0].get("emo", "") if l and l.get("parts") else "").split(",")[0].strip(); return stress((f"[{emo}] " if emo else "") + NOPAUSE[i])
     if l is None: return stress(EXTRA[i])
     if l.get("parts"):
         out = []
-        for p in l["parts"]:
+        for k, p in enumerate(l["parts"]):
             emo = p.get("emo", "").split(",")[0].strip()
-            out.append((f"[{emo}] " if emo else "") + p["t"] + (" ..." if p.get("pause", 0) >= .3 else ""))
+            out.append((f"[{emo}] " if emo and k == 0 else "") + p["t"])
         return stress(" ".join(out).replace("изз+а", "из-за"))
     return stress(l["text"])
 def synth(i, out):
@@ -46,6 +49,10 @@ def synth(i, out):
     b = json.dumps({"text": t, "model_id": "eleven_v3", "voice_settings": {"stability": c["stability"]}, "seed": 7}).encode()
     rq = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{c['voice']}?output_format=mp3_44100_128", data=b, headers={"xi-api-key": "proxy", "Content-Type": "application/json"})
     open(out, "wb").write(urllib.request.urlopen(rq, timeout=180).read()); print(i, c["voice_name"], "|", t)
+    if c.get("tempo"):  # темп роли (без смены высоты)
+        import subprocess, os; tmp = str(out) + ".tmp.wav"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out), "-af", f"rubberband=tempo={c['tempo']}", tmp], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-b:a", "160k", str(out)], check=True); os.remove(tmp)
     if c.get("pitch"):  # высота голоса роли (полутоны), темп сохраняется
         import subprocess, os; tmp = str(out) + ".tmp.wav"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out), "-af", f"rubberband=pitch={2 ** (c['pitch'] / 12):.4f}:formant=shifted", tmp], check=True)
