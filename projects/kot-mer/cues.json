@@ -294,6 +294,18 @@
 "gain": 0.35
 },
 {
+"t": 10.961,
+"type": "lib",
+"id": "mechanical-shutter-heavy",
+"gain": 0.45
+},
+{
+"t": 10.981,
+"type": "lib",
+"id": "whoosh-fast-soft",
+"gain": 0.2
+},
+{
 "t": 11.011,
 "type": "lib",
 "id": "whoosh-medium-soft",
@@ -304,6 +316,12 @@
 "type": "wind",
 "gain": 0.12,
 "dur": 6
+},
+{
+"t": 11.011,
+"type": "lib",
+"id": "foley-paper-slide",
+"gain": 0.3
 },
 {
 "t": 11.031,
@@ -625,10 +643,28 @@
 "gain": 0.35
 },
 {
+"t": 22.751,
+"type": "lib",
+"id": "mechanical-shutter-heavy",
+"gain": 0.45
+},
+{
+"t": 22.771,
+"type": "lib",
+"id": "whoosh-fast-soft",
+"gain": 0.2
+},
+{
 "t": 22.801,
 "type": "lib",
 "id": "props-shop-bell",
 "gain": 0.4
+},
+{
+"t": 22.801,
+"type": "lib",
+"id": "foley-paper-slide",
+"gain": 0.3
 },
 {
 "t": 22.934,
@@ -755,6 +791,18 @@
 "gain": 0.3
 },
 {
+"t": 28.251,
+"type": "lib",
+"id": "mechanical-shutter-heavy",
+"gain": 0.45
+},
+{
+"t": 28.271,
+"type": "lib",
+"id": "whoosh-fast-soft",
+"gain": 0.2
+},
+{
 "t": 28.301,
 "type": "lib",
 "id": "mechanical-shutter-heavy",
@@ -764,6 +812,12 @@
 "t": 28.301,
 "type": "lib",
 "id": "digital-scan-clear",
+"gain": 0.3
+},
+{
+"t": 28.301,
+"type": "lib",
+"id": "foley-paper-slide",
 "gain": 0.3
 },
 {
@@ -1451,6 +1505,24 @@
 "type": "lib",
 "id": "whoosh-fast-soft",
 "gain": 0.35
+},
+{
+"t": 48.279,
+"type": "lib",
+"id": "mechanical-shutter-heavy",
+"gain": 0.45
+},
+{
+"t": 48.299,
+"type": "lib",
+"id": "whoosh-fast-soft",
+"gain": 0.2
+},
+{
+"t": 48.329,
+"type": "lib",
+"id": "foley-paper-slide",
+"gain": 0.3
 },
 {
 "t": 50.269,

@@ -11,6 +11,7 @@ import { Cat } from './Cat';
 import { Memorial2 } from './Memorial2';
 import { PaperCut } from './PaperCut';
 import { CtaBoard } from './Cta';
+import { ArchivePhoto, PhotoSpec } from './Photo';
 import { BigNum, Dossier, Flawless, Glitch, Intro, Scoreboard, Tag } from './Fx';
 import { Lives, WorldMap } from './Fx2';
 import { MKArena, MKHud } from './Mk';
@@ -53,6 +54,14 @@ const KOStamp: React.FC<{ t: number; at: number }> = ({ t, at }) => { const u = 
   return <AbsoluteFill style={{ pointerEvents: 'none' }}><AbsoluteFill style={{ background: '#fff', opacity: (1 - k) * .8 }} />
     <div style={{ position: 'absolute', top: 760, width: '100%', textAlign: 'center', transform: `scale(${2.4 - 1.4 * k}) rotate(-8deg)` }}><span style={{ fontFamily: 'Alfa', fontSize: 300, color: '#e8301c', WebkitTextStroke: '16px #000', paintOrder: 'stroke fill', textShadow: '0 20px 0 rgba(0,0,0,.5)' }}>K.O.</span></div></AbsoluteFill>; };
 const MKOv: React.FC<{ t: number }> = ({ t }) => t < MK.arena || t >= L('s6') ? null : <><MKHud t={t} u={t - MK.arena} /><Flawless t={t} at={MK.fv + .06} dur={L('s6') - MK.fv - .06} y={760} d2={.84} /></>;
+
+// архивные фото (авторы — в подписи рамки и в assets/CREDITS.md)
+export const PHOTOS: PhotoSpec[] = [
+  { src: 'photos/talkeetna-1926.jpg', at: L('s1') - .05, dur: at('s1', 'lot') - L('s1') - .2, ar: 1024 / 540, w: 940, y: 1040, rot: -2.5, sepia: true, caption: 'TALKEETNA, ALASKA · c. 1926', credit: 'Keystone View Co. · Library of Congress (public domain)' },
+  { src: 'photos/stubbs-counter.jpg', at: L('s3') - .05, dur: at('s3', 'sit') - L('s3') - .05, ar: 4 / 3, y: 900, rot: 2.5, caption: 'THE OFFICE: NAGLEY\'S STORE', credit: 'Photo: Rick Fogerty (Cowboy Rick) · CC BY-NC 2.0' },
+  { src: 'photos/stubbs-pool.jpg', at: K.tour - .05, dur: 1.75, ar: 4 / 3, y: 900, rot: -2, caption: 'VISITORS VS. THE MAYOR', credit: 'Photo: t-dawg · CC BY-NC-SA 2.0' },
+  { src: 'photos/stubbs-car.jpg', at: K.kept - .05, dur: K.you5 - K.kept - .05, ar: 4 / 3, y: 880, rot: 3, caption: 'MAYOR STUBBS, ON DUTY · 2006', credit: 'Photo: the queen of subtle · CC BY-SA 2.0', tag: 'REAL PHOTO' },
+];
 
 const Vig: React.FC<{ a?: number }> = ({ a = .55 }) => <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 50%, rgba(0,0,0,${a}) 100%)` }} />;
 
@@ -186,11 +195,11 @@ export const Full: React.FC = () => {
   const ov = <>
     <Intro t={t} at={.95} dur={1.05} name="STUBBS" lines={['MAYOR · TALKEETNA, ALASKA', 'NO TAIL. NO FUCKS GIVEN.']} />
     {sbShow > 0 && <div style={{ position: 'absolute', inset: 0, transformOrigin: '540px 330px', transform: `translateY(${sbZoom * 620}px) scale(${1 + sbZoom * 1.6})`, filter: t > MK.ko ? `blur(${(t - MK.ko) * 30}px) brightness(${1 + (t - MK.ko) * 4})` : undefined }}><Scoreboard t={t} rows={rows} show={sbShow} /></div>}
-    <BigNum t={t} at={W2('s1', 'under')} dur={1.5} from={0} to={900} pre="~" post="PEOPLE. THAT'S IT." y={560} />
+    <BigNum t={t} at={W2('s1', 'under')} dur={1.5} from={0} to={900} pre="~" post="PEOPLE. THAT'S IT." y={300} />
     <Tag t={t} at={K.moose + .2} dur={1.2} title="WILDLIFE" text="Moose. Also not running." x={420} y={560} col="#7dffa5" side={1} rot={3} />
     <Tag t={t} at={L('s2') + .5} dur={2.8} title="FACT CHECK ⚠" text="Locals say the write-in vote never happened. Legend anyway." y={200} col="#ff6b6b" />
-    <Dossier t={t} at={L('s3') + .1} dur={5.1} rows={[['BORN', 'APR 12, 1997'], ['MAYOR SINCE', 'JUL 18, 1997'], ['AGE IN OFFICE', '3 MONTHS'], ['BREED', 'PART-MANX'], ['TAIL', 'STUBBY → "STUBBS"'], ['SALARY', '$0'], ['APPROVAL', '100%']]} />
-    <WorldMap t={t} at={K.tour} dur={K.mom - .1 - K.tour} />
+    <Dossier t={t} at={W2('s3', 'sit')} dur={K.tour - W2('s3', 'sit') - .05} rows={[['BORN', 'APR 12, 1997'], ['MAYOR SINCE', 'JUL 18, 1997'], ['AGE IN OFFICE', '3 MONTHS'], ['BREED', 'PART-MANX'], ['TAIL', 'STUBBY → "STUBBS"'], ['SALARY', '$0'], ['APPROVAL', '100%']]} />
+    <WorldMap t={t} at={K.tour + 1.7} dur={K.mom - .1 - K.tour - 1.7} />
     <Tag t={t} at={L('s4') + .05} dur={1.3} title="INCIDENT REPORT · 2013" text="Dog vs. Mayor." y={420} col="#ff3b3b" />
     <Lives t={t} show={t >= K.dog - .2 && t < K.you4 ? clamp((t - K.dog + .2) / .25) : 0} n={lives} label={lives === 9 ? 'CAT LIVES: 9' : lives === 1 && t < K.surv ? 'LAST LIFE!!!' : t >= K.surv ? 'SURVIVED · LIVES LEFT: 8' : `CAT LIVES: ${lives}`} />
     <MKOv t={t} />
@@ -209,6 +218,7 @@ export const Full: React.FC = () => {
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <AbsoluteFill style={{ transform: `translate(${Math.sin(t * 83) * 18 * sh}px,${Math.cos(t * 71) * 18 * sh}px) scale(${1 + whip * .06 + pz * .045}) rotate(${pz * .8 * Math.sin(t * 3)}deg)`, filter: whip ? `blur(${whip * 12}px) brightness(${1 + whip * .8})` : undefined }}>{s}</AbsoluteFill>
       {ov}
+      {PHOTOS.map((p, i) => <ArchivePhoto key={i} t={t} p={p} />)}
       <Caps t={t} y={capY} />
     </AbsoluteFill>
   );

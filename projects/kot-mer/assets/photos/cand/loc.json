@@ -1,0 +1,448 @@
+{"search":{
+    "field": null, 
+    "hits": 10, 
+    "sort_order": null, 
+    "do_facets": true, 
+    "focus_item": null, 
+    "query": "talkeetna", 
+    "type": "search", 
+    "sort_by": null
+},
+"focus":null,
+"views":{
+    "current": "list", 
+    "grid": "https://www.loc.gov/pictures/search/?q=talkeetna&st=grid", 
+    "list": "https://www.loc.gov/pictures/search/?q=talkeetna", 
+    "gallery": "https://www.loc.gov/pictures/search/?q=talkeetna&st=gallery", 
+    "slideshow": "https://www.loc.gov/pictures/search/?q=talkeetna&st=slideshow"
+},
+"facets":[
+    {
+        "type": "displayed", 
+        "filters": [
+            {
+                "count": 8, 
+                "on": "https://www.loc.gov/pictures/search/?q=talkeetna&fa=displayed%3Aanywhere&sp=1&fo=json", 
+                "selected": false, 
+                "off": "https://www.loc.gov/pictures/search/?q=talkeetna&sp=1&fo=json", 
+                "title": "Larger image available anywhere"
+            }, 
+            {
+                "count": 0, 
+                "on": "https://www.loc.gov/pictures/search/?q=talkeetna&fa=displayed%3Alc_only&sp=1&fo=json", 
+                "selected": false, 
+                "off": "https://www.loc.gov/pictures/search/?q=talkeetna&sp=1&fo=json", 
+                "title": "Larger image available only at the Library of Congress"
+            }, 
+            {
+                "count": 2, 
+                "on": "https://www.loc.gov/pictures/search/?q=talkeetna&fa=displayed%3Anot_digitized&sp=1&fo=json", 
+                "selected": false, 
+                "off": "https://www.loc.gov/pictures/search/?q=talkeetna&sp=1&fo=json", 
+                "title": "Not Digitized"
+            }, 
+            {
+                "count": 4, 
+                "on": "https://www.loc.gov/pictures/search/?q=talkeetna&fa=displayed%3Asurveys_only&sp=1&fo=json", 
+                "selected": false, 
+                "off": "https://www.loc.gov/pictures/search/?q=talkeetna&sp=1&fo=json", 
+                "title": "Surveys only"
+            }
+        ], 
+        "title": "displayed"
+    }
+],
+"links":{
+    "json": "https://www.loc.gov/pictures/search/?q=talkeetna&fo=json", 
+    "html": "https://www.loc.gov/pictures/search/?q=talkeetna", 
+    "rss": "https://www.loc.gov/pictures/search/?q=talkeetna&fo=rss"
+},
+"suggestions":{
+    "possible": []
+},
+"pages":{
+    "current": 1, 
+    "next": null, 
+    "perpage": 20, 
+    "last": null, 
+    "page_list": [
+        {
+            "url": null, 
+            "number": 1
+        }
+    ], 
+    "previous": null, 
+    "total": 1, 
+    "results": "1 - 10", 
+    "first": null
+},
+"collection":null,
+"results":[
+    {
+        "source_created": "2010-01-05T00:00:00Z", 
+        "index": 1, 
+        "medium": "1 photograph : digital, TIFF file, color.", 
+        "reproduction_number": "LC-DIG-highsm-04373 (original digital file)", 
+        "links": {
+            "item": "https://www.loc.gov/pictures/item/2010630361/", 
+            "resource": "https://www.loc.gov/pictures/item/2010630361/resource/"
+        }, 
+        "title": "Fish Lake outside of Talkeetna, Alaska", 
+        "image": {
+            "alt": "digitized item thumbnail", 
+            "full": "https://tile.loc.gov/storage-services/service/pnp/highsm/04300/04373r.jpg", 
+            "square": "https://tile.loc.gov/storage-services/service/pnp/highsm/04300/04373_75x75px.jpg", 
+            "thumb": "https://tile.loc.gov/storage-services/service/pnp/highsm/04300/04373_150px.jpg"
+        }, 
+        "created": "2016-04-20T00:00:00Z", 
+        "modified": "2016-04-20T00:00:00Z", 
+        "collection": [
+            "diof", 
+            "highsm", 
+            "min", 
+            "pp"
+        ], 
+        "creator": "Highsmith, Carol M., 1946-", 
+        "call_number": "LC-DIG-highsm- 04373 (ONLINE) [P&P]", 
+        "medium_brief": "1 photograph :", 
+        "source_modified": "2010-02-01T00:00:00Z", 
+        "pk": "2010630361", 
+        "created_published_date": "2008 August 6.", 
+        "subjects": [
+            "United States--Alaska--Talkeetna.", 
+            "Fish Lake.", 
+            "America.", 
+            "Bush plane.", 
+            "Digital photographs--Color--2000-2010."
+        ]
+    }, 
+    {
+        "source_created": "2010-01-05T00:00:00Z", 
+        "index": 2, 
+        "medium": "1 photograph : digital, TIFF file, color.", 
+        "reproduction_number": "LC-DIG-highsm-04374 (original digital file)", 
+        "links": {
+            "item": "https://www.loc.gov/pictures/item/2010630362/", 
+            "resource": "https://www.loc.gov/pictures/item/2010630362/resource/"
+        }, 
+        "title": "Fish Lake outside of Talkeetna, Alaska", 
+        "image": {
+            "alt": "digitized item thumbnail", 
+            "full": "https://tile.loc.gov/storage-services/service/pnp/highsm/04300/04374r.jpg", 
+            "square": "https://tile.loc.gov/storage-services/service/pnp/highsm/04300/04374_75x75px.jpg", 
+            "thumb": "https://tile.loc.gov/storage-services/service/pnp/highsm/04300/04374_150px.jpg"
+        }, 
+        "created": "2016-04-20T00:00:00Z", 
+        "modified": "2016-04-20T00:00:00Z", 
+        "collection": [
+            "diof", 
+            "highsm", 
+            "min", 
+            "pp"
+        ], 
+        "creator": "Highsmith, Carol M., 1946-", 
+        "call_number": "LC-DIG-highsm- 04374 (ONLINE) [P&P]", 
+        "medium_brief": "1 photograph :", 
+        "source_modified": "2010-02-01T00:00:00Z", 
+        "pk": "2010630362", 
+        "created_published_date": "2008 August 6.", 
+        "subjects": [
+            "United States--Alaska--Talkeetna.", 
+            "Fish Lake.", 
+            "Bush plane.", 
+            "America.", 
+            "Digital photographs--Color--2000-2010."
+        ]
+    }, 
+    {
+        "source_created": "2010-01-05T00:00:00Z", 
+        "index": 3, 
+        "medium": "1 photograph : digital, TIFF file, color.", 
+        "reproduction_number": "LC-DIG-highsm-04372 (original digital file)", 
+        "links": {
+            "item": "https://www.loc.gov/pictures/item/2010630360/", 
+            "resource": "https://www.loc.gov/pictures/item/2010630360/resource/"
+        }, 
+        "title": "Fish Lake outside of Talkeetna, Alaska", 
+        "image": {
+            "alt": "digitized item thumbnail", 
+            "full": "https://tile.loc.gov/storage-services/service/pnp/highsm/04300/04372r.jpg", 
+            "square": "https://tile.loc.gov/storage-services/service/pnp/highsm/04300/04372_75x75px.jpg", 
+            "thumb": "https://tile.loc.gov/storage-services/service/pnp/highsm/04300/04372_150px.jpg"
+        }, 
+        "created": "2016-04-21T00:00:00Z", 
+        "modified": "2016-04-21T00:00:00Z", 
+        "collection": [
+            "diof", 
+            "highsm", 
+            "min", 
+            "pp"
+        ], 
+        "creator": "Highsmith, Carol M., 1946-", 
+        "call_number": "LC-DIG-highsm- 04372 (ONLINE) [P&P]", 
+        "medium_brief": "1 photograph :", 
+        "source_modified": "2010-07-02T00:00:00Z", 
+        "pk": "2010630360", 
+        "created_published_date": "2008 August 6.", 
+        "subjects": [
+            "United States--Alaska--Talkeetna.", 
+            "Fish Lake.", 
+            "Bush plane.", 
+            "America.", 
+            "Digital photographs--Color--2000-2010."
+        ]
+    }, 
+    {
+        "source_created": "1970-01-01T00:00:00Z", 
+        "index": 4, 
+        "medium": "18", 
+        "reproduction_number": null, 
+        "links": {
+            "item": "https://www.loc.gov/pictures/item/ak0619/", 
+            "resource": null
+        }, 
+        "title": "Alaska Railroad, Trestle MP 233.4, Track Mile Post 233.4, spanning unnamed tributary of the Susitna River, Talkeetna, Matanuska-Susitna Borough, AK", 
+        "image": {
+            "alt": "habs/haer thumbnail", 
+            "full": "https://www.loc.gov/pictures/static/images/item/500x500_HABS.png", 
+            "square": "https://www.loc.gov/pictures/static/images/item/HABS_buttons75X75.png", 
+            "thumb": "https://www.loc.gov/pictures/static/images/item/habs_thumb_large.jpg"
+        }, 
+        "created": "2020-03-20T00:00:00Z", 
+        "modified": "2020-03-20T00:00:00Z", 
+        "collection": [
+            "diof", 
+            "hh", 
+            "survey"
+        ], 
+        "creator": "Historic American Engineering Record", 
+        "call_number": "HAER AK-69", 
+        "medium_brief": "Data Page(s): 18", 
+        "source_modified": "2020-03-20T00:00:00Z", 
+        "pk": "ak0619", 
+        "created_published_date": "Documentation compiled after 1968", 
+        "subjects": [
+            "transportation", 
+            "railroad companies", 
+            "wood trestles", 
+            "wood bents", 
+            "railroad tracks"
+        ]
+    }, 
+    {
+        "source_created": "1970-01-01T00:00:00Z", 
+        "index": 5, 
+        "medium": "18", 
+        "reproduction_number": null, 
+        "links": {
+            "item": "https://www.loc.gov/pictures/item/ak0620/", 
+            "resource": null
+        }, 
+        "title": "Alaska Railroad, Trestle MP 233.6, Track Mile Post 233.6, spanning unnamed tributary of the Susitna River, Talkeetna, Matanuska-Susitna Borough, AK", 
+        "image": {
+            "alt": "habs/haer thumbnail", 
+            "full": "https://www.loc.gov/pictures/static/images/item/500x500_HABS.png", 
+            "square": "https://www.loc.gov/pictures/static/images/item/HABS_buttons75X75.png", 
+            "thumb": "https://www.loc.gov/pictures/static/images/item/habs_thumb_large.jpg"
+        }, 
+        "created": "2020-03-20T00:00:00Z", 
+        "modified": "2020-03-20T00:00:00Z", 
+        "collection": [
+            "diof", 
+            "hh", 
+            "survey"
+        ], 
+        "creator": "Historic American Engineering Record", 
+        "call_number": "HAER AK-70", 
+        "medium_brief": "Data Page(s): 18", 
+        "source_modified": "2020-03-20T00:00:00Z", 
+        "pk": "ak0620", 
+        "created_published_date": "Documentation compiled after 1968", 
+        "subjects": [
+            "railroad companies", 
+            "transportation", 
+            "wood trestles", 
+            "wood bents", 
+            "railroad tracks"
+        ]
+    }, 
+    {
+        "source_created": "1970-01-01T00:00:00Z", 
+        "index": 6, 
+        "medium": "24", 
+        "reproduction_number": null, 
+        "links": {
+            "item": "https://www.loc.gov/pictures/item/ak0622/", 
+            "resource": null
+        }, 
+        "title": "Alaska Railroad, Trestle MP 267.7 (Valentine Creek), Track Mile Post 267.7, spanning Valentine Creek, Talkeetna, Matanuska-Susitna Borough, AK", 
+        "image": {
+            "alt": "habs/haer thumbnail", 
+            "full": "https://www.loc.gov/pictures/static/images/item/500x500_HABS.png", 
+            "square": "https://www.loc.gov/pictures/static/images/item/HABS_buttons75X75.png", 
+            "thumb": "https://www.loc.gov/pictures/static/images/item/habs_thumb_large.jpg"
+        }, 
+        "created": "2020-03-20T00:00:00Z", 
+        "modified": "2020-03-20T00:00:00Z", 
+        "collection": [
+            "diof", 
+            "hh", 
+            "survey"
+        ], 
+        "creator": "Historic American Engineering Record", 
+        "call_number": "HAER AK-71", 
+        "medium_brief": "Data Page(s): 24", 
+        "source_modified": "2020-03-20T00:00:00Z", 
+        "pk": "ak0622", 
+        "created_published_date": "Documentation compiled after 1968", 
+        "subjects": [
+            "wood trestles", 
+            "wood bents", 
+            "railroad tracks", 
+            "transportation", 
+            "railroad companies"
+        ]
+    }, 
+    {
+        "source_created": "1970-01-01T00:00:00Z", 
+        "index": 7, 
+        "medium": "8", 
+        "reproduction_number": null, 
+        "links": {
+            "item": "https://www.loc.gov/pictures/item/ak0627/", 
+            "resource": null
+        }, 
+        "title": "Alaska Railroad, Wyes, Curry Wye, near Alaska Railroad MP 248, Talkeetna, Matanuska-Susitna Borough, AK", 
+        "image": {
+            "alt": "habs/haer thumbnail", 
+            "full": "https://www.loc.gov/pictures/static/images/item/500x500_HABS.png", 
+            "square": "https://www.loc.gov/pictures/static/images/item/HABS_buttons75X75.png", 
+            "thumb": "https://www.loc.gov/pictures/static/images/item/habs_thumb_large.jpg"
+        }, 
+        "created": "2020-03-20T00:00:00Z", 
+        "modified": "2020-03-20T00:00:00Z", 
+        "collection": [
+            "diof", 
+            "hh", 
+            "survey"
+        ], 
+        "creator": "Historic American Engineering Record", 
+        "call_number": "HAER AK-74", 
+        "medium_brief": "Data Page(s): 8", 
+        "source_modified": "2020-03-20T00:00:00Z", 
+        "pk": "ak0627", 
+        "created_published_date": "Documentation compiled after 1968", 
+        "subjects": [
+            "railroad companies", 
+            "railroad tracks", 
+            "transportation"
+        ]
+    }, 
+    {
+        "source_created": "2017-12-18T00:00:00Z", 
+        "index": 8, 
+        "medium": "1 photographic print on stereo card : stereograph.", 
+        "reproduction_number": "LC-DIG-stereo-1s10094 (digital file from original)", 
+        "links": {
+            "item": "https://www.loc.gov/pictures/item/2017652940/", 
+            "resource": "https://www.loc.gov/pictures/item/2017652940/resource/"
+        }, 
+        "title": "Talkeetna River along Alaska R. R., Alaska Range in distance", 
+        "image": {
+            "alt": "digitized item thumbnail", 
+            "full": "https://tile.loc.gov/storage-services/service/pnp/stereo/1s10000/1s10000/1s10000/1s10094r.jpg", 
+            "square": "https://tile.loc.gov/storage-services/service/pnp/stereo/1s10000/1s10000/1s10000/1s10094_75x75px.jpg", 
+            "thumb": "https://tile.loc.gov/storage-services/service/pnp/stereo/1s10000/1s10000/1s10000/1s10094_150px.jpg"
+        }, 
+        "created": "2017-12-19T00:00:00Z", 
+        "modified": "2017-12-19T00:00:00Z", 
+        "collection": [
+            "diof", 
+            "pp", 
+            "stereo"
+        ], 
+        "creator": "Keystone View Company.", 
+        "call_number": "STEREO U.S. GEOG FILE - Alaska [item] [P&P]", 
+        "medium_brief": "1 photographic print on stereo card :", 
+        "source_modified": "2017-12-18T00:00:00Z", 
+        "pk": "2017652940", 
+        "created_published_date": "c1926 Feb. 3.", 
+        "subjects": [
+            "Photographic prints--1920-1930.", 
+            "Stereographs--1920-1930."
+        ]
+    }, 
+    {
+        "source_created": "1998-01-15T00:00:00Z", 
+        "index": 9, 
+        "medium": "3 photographic prints (contact sheets).", 
+        "reproduction_number": "", 
+        "links": {
+            "item": "https://www.loc.gov/pictures/item/2016717470/", 
+            "resource": null
+        }, 
+        "title": "Mt. McKinley climb", 
+        "image": {
+            "alt": "Look magazine thumbnail", 
+            "full": "https://www.loc.gov/pictures/static/images/item/500x500_look.png", 
+            "square": "https://www.loc.gov/pictures/static/images/item/lmc_square.png", 
+            "thumb": "https://www.loc.gov/pictures/static/images/item/lmc_thumb_large.jpg"
+        }, 
+        "created": "2017-01-17T00:00:00Z", 
+        "modified": "2017-01-17T00:00:00Z", 
+        "collection": [
+            "lmc", 
+            "pp"
+        ], 
+        "creator": "Silverstein, Sam", 
+        "call_number": "LOOK - Job 62-9925 [P&P]", 
+        "medium_brief": "3 photographic prints (contact sheets).", 
+        "source_modified": "2017-01-12T00:00:00Z", 
+        "pk": "2016717470", 
+        "created_published_date": "1962 July 7 (date added to Look's library)", 
+        "subjects": [
+            "Men--Social life.", 
+            "United States--Alaska--Talkeetna.", 
+            "Contact sheets."
+        ]
+    }, 
+    {
+        "source_created": "2002-04-17T00:00:00Z", 
+        "index": 10, 
+        "medium": "published 15 slides : color.", 
+        "reproduction_number": "", 
+        "links": {
+            "item": "https://www.loc.gov/pictures/item/2016722887/", 
+            "resource": null
+        }, 
+        "title": "Alaska", 
+        "image": {
+            "alt": "Look magazine thumbnail", 
+            "full": "https://www.loc.gov/pictures/static/images/item/500x500_look.png", 
+            "square": "https://www.loc.gov/pictures/static/images/item/lmc_square.png", 
+            "thumb": "https://www.loc.gov/pictures/static/images/item/lmc_thumb_large.jpg"
+        }, 
+        "created": "2017-01-17T00:00:00Z", 
+        "modified": "2017-01-17T00:00:00Z", 
+        "collection": [
+            "lmc", 
+            "pp"
+        ], 
+        "creator": "Harrington, Phillip", 
+        "call_number": "LOOK - Job 66-3005 [P&P]", 
+        "medium_brief": "15 slides :\nca. 230 slides :\n7 transparencies :", 
+        "source_modified": "2017-01-12T00:00:00Z", 
+        "pk": "2016722887", 
+        "created_published_date": "1966 Oct. 24 (date added to Look's library)", 
+        "subjects": [
+            "Men--Sport.", 
+            "Hunting.", 
+            "Snow & ice climbing.", 
+            "United States--Alaska.", 
+            "Group portraits.", 
+            "Portrait photographs.", 
+            "Slides--Color.", 
+            "Transparencies--Color."
+        ]
+    }
+]}
