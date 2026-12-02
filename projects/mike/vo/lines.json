@@ -1,17 +1,84 @@
-{"roles": {"nar": {"instruct": "", "ref": "A cat had a better career than you. And he licked his own ass at work.",
-  "ref_wav": "projects/mike/vo/ref-cat-h1.wav", "f0": 88, "fit": true, "low": true}},
+{
+ "roles": {
+  "nar": {
+   "instruct": "",
+   "ref": "A cat had a better career than you. And he licked his own ass at work.",
+   "ref_wav": "projects/mike/vo/ref-cat-h1.wav",
+   "f0": 88,
+   "fit": true,
+   "low": true
+  }
+ },
  "lines": [
-  {"id": "h1", "role": "nar", "text": "A chicken with no head made more money than you."},
-  {"id": "s1", "role": "nar", "text": "September 1945. Colorado. A farmer swings the axe... and misses the important part."},
-  {"id": "s2", "role": "nar", "text": "Next morning, the headless chicken is still walking around. Looking for breakfast."},
-  {"id": "s3", "role": "nar", "text": "Half a brain stem and one ear. That's all he had. Still more than you use on a Monday."},
-  {"id": "s4", "role": "nar", "text": "They fed him with an eyedropper. Straight down the neck."},
-  {"id": "s5", "role": "nar", "text": "Scientists in Utah checked him. Verdict: yep, still no head."},
-  {"id": "s6", "role": "nar", "text": "Six weeks after the axe, he was in LIFE magazine."},
-  {"id": "s7", "role": "nar", "text": "Then a sideshow on the Long Beach boardwalk. Twenty-five cents a look. Up to six hundred people a day."},
-  {"id": "s8", "role": "nar", "text": "That's about forty-five hundred dollars a month. Seventy grand in today's money. For standing there. Headless."},
-  {"id": "s9", "role": "nar", "text": "He gained weight, toured the country, and got fan mail by the bag. You got left on read."},
-  {"id": "s10", "role": "nar", "text": "Eighteen months later, in a Phoenix motel, he choked. They'd left the syringe at the last show."},
-  {"id": "s11", "role": "nar", "text": "Today his town throws him a festival. Every year since 1999. Seventeen thousand people."},
-  {"id": "c1", "role": "nar", "text": "No head. No brain. Better career. What's your excuse?"}
- ]}
+  {
+   "id": "h1",
+   "role": "nar",
+   "text": "A chicken with no fucking head made more money than you."
+  },
+  {
+   "id": "s1",
+   "role": "nar",
+   "text": "September 1945. Colorado. A farmer swings the axe... and misses the important part."
+  },
+  {
+   "id": "s2",
+   "role": "nar",
+   "text": "Next morning, this headless motherfucker is still walking around. Looking for breakfast."
+  },
+  {
+   "id": "s3",
+   "role": "nar",
+   "text": "Half a brain stem and one ear. That's all he had. Still more than you use on a Monday."
+  },
+  {
+   "id": "s4",
+   "role": "nar",
+   "text": "They fed him with an eyedropper. Straight down the neck."
+  },
+  {
+   "id": "s5",
+   "role": "nar",
+   "text": "Scientists in Utah checked him. Verdict: yep, still no head."
+  },
+  {
+   "id": "s6",
+   "role": "nar",
+   "text": "Six weeks after the axe, he was in LIFE magazine. You can't even get on your mom's Facebook."
+  },
+  {
+   "id": "s7",
+   "role": "nar",
+   "text": "Then a sideshow on the Long Beach boardwalk. Twenty-five cents a look. Up to six hundred people a day."
+  },
+  {
+   "id": "s8",
+   "role": "nar",
+   "text": "That's about forty-five hundred dollars a month. Seventy grand in today's money. For standing there. Headless. You have a head. Use it."
+  },
+  {
+   "id": "s9",
+   "role": "nar",
+   "text": "He gained weight, toured the country, and got fan mail by the bag. You got left on read."
+  },
+  {
+   "id": "s10",
+   "role": "nar",
+   "text": "Eighteen months later, in a Phoenix motel, he choked. They'd left the syringe at the last show."
+  },
+  {
+   "id": "s11",
+   "role": "nar",
+   "text": "Today his town throws him a festival. Every year since 1999. Seventeen thousand people. Nobody's coming to your birthday."
+  },
+  {
+   "id": "c1",
+   "role": "nar",
+   "text": "No head. No brain. Better career. What's your excuse?"
+  },
+  {
+   "id": "c2",
+   "role": "nar",
+   "text": "Want your points back? Like. Comment. Follow. Still losing to a chicken with no fucking head."
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+h1: 3.03 с — A chicken with no fucking head made more money than you.  начало 387 Гц, медиана 80 Гц медиана 80 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s2: 4.76 с — Next morning, this headless motherfucker is still walking around. Looking for breakfast.  начало 365 Гц, медиана 86 Гц медиана 86 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s6: 5.24 с — Six weeks after the axe, he was in LIFE magazine. You can't even get on your mom's Facebook.  начало 367 Гц, медиана 86 Гц медиана 86 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
