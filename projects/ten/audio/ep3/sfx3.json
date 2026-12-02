@@ -16,7 +16,7 @@
 "t": 0,
 "type": "wind",
 "gain": 0.12,
-"dur": 34.08
+"dur": 33.32
 },
 {
 "t": 0.25,
@@ -60,578 +60,578 @@
 "align": "start"
 },
 {
-"t": 6.8,
+"t": 6.755,
 "type": "wah",
 "gain": 0.45,
 "dur": 1.0
 },
 {
-"t": 7.95,
+"t": 7.905,
 "type": "lib",
 "id": "swipe-fast-soft",
 "gain": 0.35,
 "align": "start"
 },
 {
-"t": 8.0,
+"t": 7.955,
 "type": "lib",
 "id": "notification-message-in-clear",
 "gain": 0.45,
 "align": "start"
 },
 {
-"t": 10.87,
+"t": 9.944,
 "type": "lib",
 "id": "impact-heavy-firm",
 "gain": 0.6
 },
 {
-"t": 10.87,
+"t": 9.944,
 "type": "lib",
 "id": "click-clap-firm",
 "gain": 0.4
 },
 {
-"t": 13.02,
+"t": 11.752,
 "type": "lib",
 "id": "swipe-fast-soft",
 "gain": 0.35,
 "align": "start"
 },
 {
-"t": 13.07,
+"t": 11.802,
 "type": "lib",
 "id": "notification-message-in-clear",
 "gain": 0.45,
 "align": "start"
 },
 {
-"t": 16.71,
+"t": 15.256,
 "type": "lib",
 "id": "digital-power-up",
 "gain": 0.3,
 "align": "start"
 },
 {
-"t": 18.9,
+"t": 18.301,
 "type": "lib",
 "id": "swipe-fast-soft",
 "gain": 0.35,
 "align": "start"
 },
 {
-"t": 18.95,
+"t": 18.351,
 "type": "lib",
 "id": "notification-message-in-clear",
 "gain": 0.45,
 "align": "start"
 },
 {
-"t": 22.62,
+"t": 22.406,
 "type": "lib",
 "id": "swipe-fast-soft",
 "gain": 0.35,
 "align": "start"
 },
 {
-"t": 22.67,
+"t": 22.456,
 "type": "lib",
 "id": "notification-message-in-clear",
 "gain": 0.45,
 "align": "start"
 },
 {
-"t": 27.2,
+"t": 26.113,
 "type": "lib",
 "id": "notification-message-in-clear",
 "gain": 0.45,
 "align": "start"
 },
 {
-"t": 28.99,
+"t": 27.993,
 "type": "lib",
 "id": "pop-large-bubble",
 "gain": 0.5
 },
 {
-"t": 29.44,
+"t": 28.443,
 "type": "lib",
 "id": "notification-message-in-clear",
 "gain": 0.45,
 "align": "start"
 },
 {
-"t": 29.94,
+"t": 28.943,
 "type": "lib",
 "id": "pop-large-bubble",
 "gain": 0.5
 },
 {
-"t": 29.94,
+"t": 28.943,
 "type": "lib",
 "id": "shimmer-medium-bright",
 "gain": 0.3,
 "align": "start"
 },
 {
-"t": 33.68,
+"t": 32.919,
 "type": "lib",
 "id": "whoosh-slow-soft",
 "gain": 0.6,
 "align": "start"
 },
 {
-"t": 34.13,
+"t": 33.369,
 "type": "lib",
 "id": "shimmer-medium-bright",
 "gain": 0.4,
 "align": "start"
 },
 {
-"t": 34.58,
+"t": 33.819,
 "type": "file",
 "path": "projects/ten/audio/ep3/meow.wav",
 "gain": 0.6
 },
 {
-"t": 35.38,
+"t": 34.619,
 "type": "lib",
 "id": "oc-AMBForst_Night_LOOP_01",
 "gain": 0.12,
-"dur": 35.81,
+"dur": 36.17,
 "align": "start"
 },
 {
-"t": 35.38,
+"t": 34.619,
 "type": "lib",
 "id": "whoosh-fast-hard",
 "gain": 0.5,
 "align": "start"
 },
 {
-"t": 35.48,
+"t": 34.719,
 "type": "lib",
 "id": "foley-fabric-touch",
 "gain": 0.6
 },
 {
-"t": 38.56,
+"t": 37.569,
 "type": "lib",
 "id": "notification-message-in-clear",
 "gain": 0.45,
 "align": "start"
 },
 {
-"t": 43.83,
+"t": 43.514,
 "type": "lib",
 "id": "appear-burst",
 "gain": 0.5,
 "align": "start"
 },
 {
-"t": 44.13,
+"t": 43.814,
 "type": "lib",
 "id": "whoosh-fast-medium",
 "gain": 0.5,
 "align": "start"
 },
 {
-"t": 44.38,
+"t": 44.064,
 "type": "lib",
 "id": "cinematic-metal-big",
 "gain": 0.8,
 "align": "start"
 },
 {
-"t": 44.38,
+"t": 44.064,
 "type": "lib",
 "id": "oc-FGHTImpt_PunchHarder_OS_01",
 "gain": 0.8,
 "align": "start"
 },
 {
-"t": 44.83,
+"t": 44.514,
 "type": "lib",
 "id": "impact-medium-soft",
 "gain": 0.6
 },
 {
-"t": 46.87,
+"t": 46.416,
 "type": "lib",
 "id": "click-clap-firm",
 "gain": 0.4
 },
 {
-"t": 46.87,
+"t": 46.416,
 "type": "lib",
 "id": "shimmer-medium-bright",
 "gain": 0.3,
 "align": "start"
 },
 {
-"t": 48.63,
+"t": 48.314,
 "type": "lib",
 "id": "oc-FGHTImpt_PunchRegular_OS_01",
 "gain": 0.85,
 "align": "start"
 },
 {
-"t": 48.63,
+"t": 48.314,
 "type": "lib",
 "id": "impact-deep-hard",
 "gain": 0.5
 },
 {
-"t": 49.32,
+"t": 48.804,
 "type": "lib",
 "id": "oc-FGHTImpt_PunchRegular_OS_02",
 "gain": 0.85,
 "align": "start"
 },
 {
-"t": 49.32,
+"t": 48.804,
 "type": "lib",
 "id": "impact-deep-hard",
 "gain": 0.5
 },
 {
-"t": 50.01,
+"t": 49.33,
 "type": "lib",
 "id": "oc-FGHTImpt_PunchRegular_OS_03",
 "gain": 0.85,
 "align": "start"
 },
 {
-"t": 50.01,
+"t": 49.33,
 "type": "lib",
 "id": "impact-deep-hard",
 "gain": 0.5
 },
 {
-"t": 54.65,
+"t": 54.386,
 "type": "lib",
 "id": "whoosh-medium-hard",
 "gain": 0.5,
 "align": "start"
 },
 {
-"t": 54.95,
+"t": 54.686,
 "type": "lib",
 "id": "oc-FGHTImpt_Kick_OS_01",
 "gain": 0.9,
 "align": "start"
 },
 {
-"t": 54.95,
+"t": 54.686,
 "type": "lib",
 "id": "cinematic-slam-big",
 "gain": 0.6,
 "align": "start"
 },
 {
-"t": 55.0,
+"t": 54.736,
 "type": "lib",
 "id": "click-clap-firm",
 "gain": 0.4
 },
 {
-"t": 56.3,
+"t": 56.036,
 "type": "lib",
 "id": "whoosh-medium-hard",
 "gain": 0.5,
 "align": "start"
 },
 {
-"t": 56.65,
+"t": 56.386,
 "type": "lib",
 "id": "oc-FGHTImpt_PunchHardest_OS_01",
 "gain": 1.0,
 "align": "start"
 },
 {
-"t": 56.65,
+"t": 56.386,
 "type": "lib",
 "id": "cinematic-slam-big",
 "gain": 0.8,
 "align": "start"
 },
 {
-"t": 57.1,
+"t": 56.836,
 "type": "lib",
 "id": "impact-heavy-firm",
 "gain": 0.7
 },
 {
-"t": 60.85,
+"t": 60.586,
 "type": "lib",
 "id": "notification-message-in-clear",
 "gain": 0.45,
 "align": "start"
 },
 {
-"t": 63.29,
+"t": 63.33,
 "type": "lib",
 "id": "oc-UIMisc_Powerup_OS_01",
 "gain": 0.6,
 "align": "start"
 },
 {
-"t": 63.39,
+"t": 63.43,
 "type": "lib",
 "id": "digital-power-up",
 "gain": 0.5,
 "align": "start"
 },
 {
-"t": 68.32,
+"t": 67.736,
 "type": "lib",
 "id": "whoosh-fast-hard",
 "gain": 0.6,
 "align": "start"
 },
 {
-"t": 68.62,
+"t": 68.036,
 "type": "lib",
 "id": "oc-FGHTImpt_PunchHardest_OS_01",
 "gain": 1.0,
 "align": "start"
 },
 {
-"t": 68.62,
+"t": 68.036,
 "type": "lib",
 "id": "cinematic-slam-big",
 "gain": 0.9,
 "align": "start"
 },
 {
-"t": 68.62,
+"t": 68.036,
 "type": "lib",
 "id": "impact-deep-hard",
 "gain": 0.7
 },
 {
-"t": 68.92,
+"t": 68.336,
 "type": "lib",
 "id": "click-clap-firm",
 "gain": 0.5
 },
 {
-"t": 70.79,
+"t": 70.393,
 "type": "lib",
 "id": "whoosh-slow-soft",
 "gain": 0.6,
 "align": "start"
 },
 {
-"t": 71.19,
+"t": 70.793,
 "type": "lib",
 "id": "oc-AMBForst_Night_LOOP_01",
 "gain": 0.25,
-"dur": 9.6,
+"dur": 10.61,
 "align": "start"
 },
 {
-"t": 71.59,
+"t": 71.193,
 "type": "lib",
 "id": "bsb-car-start-depart",
 "gain": 0.6,
 "align": "start"
 },
 {
-"t": 72.39,
+"t": 71.993,
 "type": "lib",
 "id": "foley-plastic-slide",
 "gain": 0.35,
 "align": "start"
 },
 {
-"t": 72.81,
+"t": 72.413,
 "type": "lib",
 "id": "foley-plastic-slide",
 "gain": 0.31999999999999995,
 "align": "start"
 },
 {
-"t": 73.23,
+"t": 72.833,
 "type": "lib",
 "id": "foley-plastic-slide",
 "gain": 0.29,
 "align": "start"
 },
 {
-"t": 73.65,
+"t": 73.253,
 "type": "lib",
 "id": "foley-plastic-slide",
 "gain": 0.26,
 "align": "start"
 },
 {
-"t": 74.07,
+"t": 73.673,
 "type": "lib",
 "id": "foley-plastic-slide",
 "gain": 0.22999999999999998,
 "align": "start"
 },
 {
-"t": 74.49,
+"t": 74.093,
 "type": "lib",
 "id": "foley-plastic-slide",
 "gain": 0.19999999999999998,
 "align": "start"
 },
 {
-"t": 74.91,
+"t": 74.513,
 "type": "lib",
 "id": "foley-plastic-slide",
 "gain": 0.16999999999999998,
 "align": "start"
 },
 {
-"t": 75.33,
+"t": 74.933,
 "type": "lib",
 "id": "foley-plastic-slide",
 "gain": 0.13999999999999999,
 "align": "start"
 },
 {
-"t": 75.75,
+"t": 75.353,
 "type": "lib",
 "id": "foley-plastic-slide",
 "gain": 0.10999999999999999,
 "align": "start"
 },
 {
-"t": 77.59,
+"t": 77.193,
 "type": "lib",
 "id": "appear-burst",
 "gain": 0.5,
 "align": "start"
 },
 {
-"t": 77.59,
+"t": 77.193,
 "type": "lib",
 "id": "shimmer-medium-bright",
 "gain": 0.5,
 "align": "start"
 },
 {
-"t": 79.44,
+"t": 80.108,
 "type": "lib",
 "id": "foley-fabric-touch",
 "gain": 0.6
 },
 {
-"t": 80.39,
+"t": 81.008,
 "type": "lib",
 "id": "whoosh-slow-soft",
 "gain": 0.6,
 "align": "start"
 },
 {
-"t": 80.79,
+"t": 81.408,
 "type": "lib",
 "id": "oc-AMBForst_Night_LOOP_01",
 "gain": 0.2,
-"dur": 21.45,
+"dur": 22.2,
 "align": "start"
 },
 {
-"t": 82.89,
+"t": 83.508,
 "type": "lib",
 "id": "click-rocker-firm",
 "gain": 0.8
 },
 {
-"t": 88.29,
+"t": 89.321,
 "type": "lib",
 "id": "whoosh-medium-hard",
 "gain": 0.55,
 "align": "start"
 },
 {
-"t": 88.39,
+"t": 89.421,
 "type": "lib",
 "id": "shimmer-long-soft",
 "gain": 0.4,
 "align": "start"
 },
 {
-"t": 89.36,
+"t": 90.644,
 "type": "crackle",
 "gain": 0.35,
-"dur": 2.11
+"dur": 1.74
 },
 {
-"t": 93.29,
+"t": 94.321,
 "type": "lib",
 "id": "whoosh-medium-hard",
 "gain": 0.45,
 "align": "start"
 },
 {
-"t": 93.39,
+"t": 94.421,
 "type": "lib",
 "id": "shimmer-long-soft",
 "gain": 0.4,
 "align": "start"
 },
 {
-"t": 96.19,
+"t": 97.221,
 "type": "brush",
 "gain": 0.4,
 "dur": 1.2,
 "strokes": 4
 },
 {
-"t": 97.29,
+"t": 98.321,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.4
 },
 {
-"t": 97.69,
+"t": 98.721,
 "type": "lib",
 "id": "click-latch-soft",
 "gain": 0.25
 },
 {
-"t": 97.81,
+"t": 98.841,
 "type": "lib",
 "id": "click-latch-soft",
 "gain": 0.25
 },
 {
-"t": 97.93,
+"t": 98.961,
 "type": "lib",
 "id": "click-latch-soft",
 "gain": 0.25
 },
 {
-"t": 98.05,
+"t": 99.081,
 "type": "lib",
 "id": "click-latch-soft",
 "gain": 0.25
 },
 {
-"t": 98.17,
+"t": 99.201,
 "type": "lib",
 "id": "click-latch-soft",
 "gain": 0.25
 },
 {
-"t": 98.29,
+"t": 99.321,
 "type": "lib",
 "id": "click-latch-soft",
 "gain": 0.25
 },
 {
-"t": 98.41,
+"t": 99.441,
 "type": "lib",
 "id": "click-latch-soft",
 "gain": 0.25
 },
 {
-"t": 98.53,
+"t": 99.561,
 "type": "lib",
 "id": "click-latch-soft",
 "gain": 0.25
