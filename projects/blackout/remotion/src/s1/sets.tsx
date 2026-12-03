@@ -123,13 +123,6 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
       <rect x={RX0} y={880} width={RX1 - RX0} height={270} fill={dk('#7a4e36')} /><rect x={RX0} y={872} width={RX1 - RX0} height={16} fill={dk('#a8774f')} />
       {/* v11: филёнки только на задней стене, не вылезают за угол */}{Array.from({ length: 8 }, (_, i) => <rect key={'pn' + i} x={RX0 + 16 + i * 153} y={912} width={125} height={200} rx={5} fill="none" stroke={dk('#5e3a26')} strokeWidth={5} />)}
       <rect x={RX0} y={RFY - 30} width={RX1 - RX0} height={30} fill={dk('#3a2418')} />
-      {/* v11: ковёр висит на задней стене слева, плоско, вплотную (тень по краю), левее шторы */}
-      <g transform="translate(440,-300)"><rect x={6} y={8} width={176} height={500} rx={4} fill="#000" opacity={.28} />
-        <rect width={176} height={500} rx={4} fill={dk('#1a2a5a')} /><rect x={9} y={9} width={158} height={482} fill={dk('#e8c46a')} /><rect x={14} y={14} width={148} height={472} fill={dk('#8e1b24')} />
-        {[100, 250, 400].map(y => <g key={y}><path d={`M88,${y - 62} L146,${y} L88,${y + 62} L30,${y}Z`} fill={dk('#1a2a5a')} /><path d={`M88,${y - 44} L128,${y} L88,${y + 44} L48,${y}Z`} fill={dk('#e8c46a')} /><path d={`M88,${y - 22} L108,${y} L88,${y + 22} L68,${y}Z`} fill={dk('#b3262e')} /></g>)}
-        {Array.from({ length: 10 }, (_, i) => <g key={i}><path d={`M24,${40 + i * 46} l8,10 l-8,10 l-8,-10Z M152,${40 + i * 46} l8,10 l-8,10 l-8,-10Z`} fill={dk('#e8c46a')} opacity={.8} /></g>)}
-        {Array.from({ length: 11 }, (_, i) => <path key={'f' + i} d={`M${10 + i * 16},500 l0,16`} stroke={dk('#e8d6a0')} strokeWidth={3} />)}
-        <rect width={176} height={500} fill="url(#none)" /><rect width={60} height={500} fill="#000" opacity={.1} /></g>
       {/* окно: откос (глубина проёма), рама, город */}
       <path d={`M${W0 - 40},${WY0 - 40} L${W1 + 40},${WY0 - 40} L${W1},${WY0} L${W0},${WY0}Z`} fill={dk('#cfc2a8')} /><path d={`M${W0 - 40},${WY0 - 40} L${W0},${WY0} L${W0},${WY1} L${W0 - 40},${WY1 + 30}Z`} fill={dk('#e2d6bc')} />
       <path d={`M${W1 + 40},${WY0 - 40} L${W1},${WY0} L${W1},${WY1} L${W1 + 40},${WY1 + 30}Z`} fill={dk('#b8aa90')} />
@@ -152,6 +145,16 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
       <ellipse cx={1150 + sw * 30} cy={200} rx={900} ry={800} fill={`url(#${id}lamp)`} />
       {tvLight > 0 && <ellipse cx={1650} cy={300} rx={800} ry={700} fill={`url(#${id}tvl)`} />}
     </Layer>
+    {/* v11: ковёр на левой стене, в перспективе стены (каждая точка — на плоскости X=RX0), вплотную к стене; чуть левее прежнего */}
+    {(() => { const S = Sx(v); const F0 = .99, F1 = 1.16, Y0 = -260, Y1 = 380; const M = (u: number, w: number) => S(RX0 + 1, lerp(Y0, Y1, w), lerp(F0, F1, u));
+      const Q = (u0: number, w0: number, u1: number, w1: number) => pts([M(u0, w0), M(u1, w0), M(u1, w1), M(u0, w1)]);
+      const Dm = (u: number, w: number, du: number, dw: number) => pts([M(u, w - dw), M(u + du, w), M(u, w + dw), M(u - du, w)]);
+      return (<g>
+        <path d={Q(0, 0, 1, 1)} fill={dk('#1a2a5a')} /><path d={Q(.05, .035, .95, .965)} fill={dk('#e8c46a')} /><path d={Q(.07, .05, .93, .95)} fill={dk('#8e1b24')} />
+        {[.2, .5, .8].map(w => <g key={w}><path d={Dm(.5, w, .3, .12)} fill={dk('#1a2a5a')} /><path d={Dm(.5, w, .22, .085)} fill={dk('#e8c46a')} /><path d={Dm(.5, w, .12, .045)} fill={dk('#b3262e')} /></g>)}
+        {Array.from({ length: 9 }, (_, i) => [.15, .85].map(u => <path key={i + '' + u} d={Dm(u, .1 + i * .1, .04, .02)} fill={dk('#e8c46a')} opacity={.8} />))}
+        {Array.from({ length: 12 }, (_, i) => { const [x0, y0] = M(.06 + i * .08, 1), [x1, y1] = M(.06 + i * .08, 1.035); return <path key={'fr' + i} d={`M${x0},${y0} L${x1},${y1}`} stroke={dk('#e8d6a0')} strokeWidth={3} />; })}
+        <path d={Q(0, 0, 1, 1)} fill="#000" opacity={.18} /></g>); })()}
     {/* v10: правый угол — боковая стена в перспективе: часы, календарь, полка с роутером */}
     {(() => { const S = Sx(v); const X = RX1; return (<g>
       {/* полка */}
