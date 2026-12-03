@@ -31,7 +31,7 @@ export const POSES: Record<HandPose, PoseDef> = {
   thumbs_up: { f: [fist, fist, fist, fist], th: { ab: 88, op: -5, c: 0 }, view: 75 },
   hip_rest: { f: [[-4, 18, 20], [0, 20, 22], [4, 22, 24], [8, 24, 26]], th: { ab: 42, op: -20, c: .1 }, view: 180, wrist: 25 },
   // v11: как на фото пользователя — ладонь за телефоном, пальцы ложатся на край корпуса спереди, большой палец с другого края
-  phone_grip: { f: [[-4, 38, 46], [-1, 40, 48], [2, 42, 50], [6, 46, 52]], th: { ab: 34, op: 60, c: .25 }, view: 180, grip: { x: -.05, y: 1.18, rot: 90, z: -.5 } },
+  phone_grip: { f: [[-4, 38, 46], [-1, 40, 48], [2, 42, 50], [6, 46, 52]], th: { ab: 34, op: 60, c: .25 }, view: 180, grip: { x: .95, y: 1.5, rot: 90, z: -.5 } },
   phone_tap: { f: [[0, 8, 6], fist, fist, fist], th: { ab: 12, op: 60, c: .7 }, view: 150 },
   paper_grip: { f: [[-4, 14, 10], [0, 16, 12], [4, 18, 14], [8, 22, 16]], th: { ab: 30, op: 40, c: .15 }, view: 25, grip: { x: .15, y: 1.0, rot: 8, z: -.1 } },
   remote_grip: { f: [[0, 80, 85], [0, 82, 85], [0, 84, 88], [0, 86, 90]], th: { ab: 15, op: 25, c: .15 }, view: 95, grip: { x: 0, y: .78, rot: 90, z: .35 } },
@@ -162,7 +162,7 @@ export const ArmRig: React.FC<{ A: ArmSpec; sx: number; shoulder: [number, numbe
   const item0 = A.item == null ? undefined : typeof A.item === 'string' ? <Item kind={A.item as ItemKind} k={kk * 1.05} on={A.itemOn} glow={A.glow} lt={lt} /> : A.item;
   // v11: телефон всегда камерой вверх (абсолютный угол корпуса в кадре), если поворот не задан явно
   const absAng = ((ha - 90 + (P.grip?.rot || 0) * sx) % 360 + 540) % 360 - 180;
-  const iRot = A.itemRot ?? (A.item === 'phone' && Math.abs(absAng) > 90 ? 180 : 0);
+  const iRot = A.itemRot ?? (A.item === 'phone' && pose === 'phone_grip' ? 180 : A.item === 'phone' && Math.abs(absAng) > 90 ? 180 : 0); // в кулаке камера — со стороны указательного (верх торчит над рукой)
   const item = item0 && iRot ? <g transform={`rotate(${iRot})`}>{item0}</g> : item0;
   const cuffT = .9; const cx = lerp(eX, wX, cuffT), cy = lerp(eY, wY, cuffT);
   return (<g>

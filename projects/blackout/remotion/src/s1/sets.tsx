@@ -1,6 +1,7 @@
 // «Блэкаут» с.1 v6 — декорации 2.5D: слои с параллаксом (стена · герои · стол · передний план), свет люстры, жизнь фона.
 import React, { useId } from 'react';
 import { clamp, lerp, mix, noise } from '../anim';
+import { Wisps } from './props';
 import { Almaty, CityP } from './almaty';
 import { NoodleCup } from './props';
 
@@ -122,6 +123,13 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
       <rect x={RX0} y={880} width={RX1 - RX0} height={270} fill={dk('#7a4e36')} /><rect x={RX0} y={872} width={RX1 - RX0} height={16} fill={dk('#a8774f')} />
       {/* v11: филёнки только на задней стене, не вылезают за угол */}{Array.from({ length: 8 }, (_, i) => <rect key={'pn' + i} x={RX0 + 16 + i * 153} y={912} width={125} height={200} rx={5} fill="none" stroke={dk('#5e3a26')} strokeWidth={5} />)}
       <rect x={RX0} y={RFY - 30} width={RX1 - RX0} height={30} fill={dk('#3a2418')} />
+      {/* v11: ковёр висит на задней стене слева, плоско, вплотную (тень по краю), левее шторы */}
+      <g transform="translate(440,-300)"><rect x={6} y={8} width={176} height={500} rx={4} fill="#000" opacity={.28} />
+        <rect width={176} height={500} rx={4} fill={dk('#1a2a5a')} /><rect x={9} y={9} width={158} height={482} fill={dk('#e8c46a')} /><rect x={14} y={14} width={148} height={472} fill={dk('#8e1b24')} />
+        {[100, 250, 400].map(y => <g key={y}><path d={`M88,${y - 62} L146,${y} L88,${y + 62} L30,${y}Z`} fill={dk('#1a2a5a')} /><path d={`M88,${y - 44} L128,${y} L88,${y + 44} L48,${y}Z`} fill={dk('#e8c46a')} /><path d={`M88,${y - 22} L108,${y} L88,${y + 22} L68,${y}Z`} fill={dk('#b3262e')} /></g>)}
+        {Array.from({ length: 10 }, (_, i) => <g key={i}><path d={`M24,${40 + i * 46} l8,10 l-8,10 l-8,-10Z M152,${40 + i * 46} l8,10 l-8,10 l-8,-10Z`} fill={dk('#e8c46a')} opacity={.8} /></g>)}
+        {Array.from({ length: 11 }, (_, i) => <path key={'f' + i} d={`M${10 + i * 16},500 l0,16`} stroke={dk('#e8d6a0')} strokeWidth={3} />)}
+        <rect width={176} height={500} fill="url(#none)" /><rect width={60} height={500} fill="#000" opacity={.1} /></g>
       {/* окно: откос (глубина проёма), рама, город */}
       <path d={`M${W0 - 40},${WY0 - 40} L${W1 + 40},${WY0 - 40} L${W1},${WY0} L${W0},${WY0}Z`} fill={dk('#cfc2a8')} /><path d={`M${W0 - 40},${WY0 - 40} L${W0},${WY0} L${W0},${WY1} L${W0 - 40},${WY1 + 30}Z`} fill={dk('#e2d6bc')} />
       <path d={`M${W1 + 40},${WY0 - 40} L${W1},${WY0} L${W1},${WY1} L${W1 + 40},${WY1 + 30}Z`} fill={dk('#b8aa90')} />
@@ -144,9 +152,6 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
       <ellipse cx={1150 + sw * 30} cy={200} rx={900} ry={800} fill={`url(#${id}lamp)`} />
       {tvLight > 0 && <ellipse cx={1650} cy={300} rx={800} ry={700} fill={`url(#${id}tvl)`} />}
     </Layer>
-    {/* v10: ковёр на левой боковой стене (в перспективе) */}
-    <g transform={sideM(v, RX0, -250, 1.0, -.00045)}><rect width={560} height={620} rx={8} fill={`url(#${id}rug)`} /><rect x={14} y={14} width={532} height={592} fill="none" stroke={dk('#e8c46a')} strokeWidth={8} /><rect x={34} y={34} width={492} height={552} fill="none" stroke={dk('#1a2a5a')} strokeWidth={14} />
-        {Array.from({ length: 14 }, (_, i) => <path key={i} d={`M${20 + i * 40},620 l0,22`} stroke={dk('#e8c46a')} strokeWidth={4} />)}<rect width={560} height={620} fill="url(#none)" /><rect width={560} height={620} fill="#000" opacity={.12} /><rect width={560} height={620} fill="#000" opacity={.1} /></g>
     {/* v10: правый угол — боковая стена в перспективе: часы, календарь, полка с роутером */}
     {(() => { const S = Sx(v); const X = RX1; return (<g>
       {/* полка */}
@@ -284,7 +289,7 @@ export const IronBoard: React.FC<{ t: number; dk?: (c: string) => string; ix?: n
     <path d="M4,30 Q0,6 26,0 L96,-2 Q140,6 150,22 L4,30Z" fill={dk('#2f5fa8')} /><path d="M30,4 L94,2 Q122,8 134,18 L30,22Z" fill="#cfe6ff" opacity={.35} />
     <path d="M34,-2 Q44,-34 70,-36 L104,-36 Q112,-36 112,-26 L100,-2" fill="none" stroke={dk('#1f3f78')} strokeWidth={14} strokeLinecap="round" />
     <circle cx={46} cy={14} r={7} fill={dk('#e9edf3')} /><circle cx={62} cy={16} r={4} fill={ironOn > .5 ? '#ff7a3a' : '#331'} />
-    {ironOn > .5 && [0, 1, 2].map(i => { const p = (t * .8 + i / 3) % 1; return <ellipse key={i} cx={70 + Math.sin(p * 9 + i) * 16} cy={30 - p * 110} rx={14 + p * 26} ry={9 + p * 14} fill="#fff" opacity={.28 * (1 - p)} />; })}
+    {ironOn > .5 && <Wisps t={t} x={80} y={28} n={3} h={130} w={5} o={.4} speed={.7} />}
   </g>}
 </g>); };
 

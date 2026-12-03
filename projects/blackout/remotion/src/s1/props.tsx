@@ -49,3 +49,12 @@ export const NoodleCup: React.FC<{ t: number; k?: number; a?: number; fork?: boo
     {steam && [0, 1, 2].map(i => { const p = (t * .35 + i / 3) % 1; return <path key={i} d={`M${-40 + i * 40},${-20 - p * 160} q14,-20 0,-40 q-14,-20 0,-40`} fill="none" stroke="#fff" strokeWidth={8} strokeLinecap="round" opacity={.22 * Math.sin(p * Math.PI)} />; })}
   </g>);
 };
+
+// v11: дым/пар рваными струйками (отзыв «дым слишком круглый»): каждая струйка — изогнутая линия, расширяется и тает кверху,
+// колышется шумом; рисуется сегментами с убывающей непрозрачностью, слегка размыта
+export const Wisps: React.FC<{ t: number; x: number; y: number; n?: number; h?: number; w?: number; col?: string; o?: number; speed?: number; seed?: number }> = ({ t, x, y, n = 3, h = 200, w = 10, col = '#fff', o = .35, speed = .5, seed = 0 }) => (
+  <g style={{ filter: 'blur(2.5px)' }}>{Array.from({ length: n }, (_, i) => { const ph = ((t * speed + i / n + seed * .37) % 1); const segs = 9;
+    const P = Array.from({ length: segs + 1 }, (_, j) => { const q = j / segs, yy = -q * h * (.55 + ph * .9); const sway = Math.sin(t * 2.2 + i * 2.1 + q * 5 + seed) * (6 + q * 34) + Math.sin(t * 1.1 + q * 9 + i) * q * 18;
+      return [x + (i - (n - 1) / 2) * w * 1.6 + sway, y + yy] as [number, number]; });
+    const fade = Math.sin(ph * Math.PI);
+    return <g key={i}>{P.slice(0, -1).map((p, j) => { const q = j / segs; return <path key={j} d={`M${p[0]},${p[1]} L${P[j + 1][0]},${P[j + 1][1]}`} stroke={col} strokeWidth={w * (1 + q * 2.4)} strokeLinecap="round" opacity={o * fade * (1 - q) * (j === 0 ? .6 : 1)} />; })}</g>; })}</g>);

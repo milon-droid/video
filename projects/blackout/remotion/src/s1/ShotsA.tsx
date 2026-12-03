@@ -5,6 +5,7 @@ import { clamp, ease, handheld, io, lerp, mix, out, shake, spr, win, noise } fro
 import { Frame, tk, ShotP } from './common';
 import { Person, Phone, PhoneGlow, LOOKS, lightOf, AruAvatar } from './rig';
 import { CloseArm } from './arm';
+import { Wisps } from './props';
 import { Kitchen, Facade, CityView, Layer, View, Crows, IronBoard } from './sets';
 import { ChatScreen, WatchFace } from './ui';
 import { usePlates, PImg, Cam, Flock, FlockShadows, TreeShadow, Landmark, WaveCity, flick } from './plates';
@@ -216,7 +217,7 @@ export const BurnShot: React.FC<ShotP> = ({ t, T }) => {
   const IX = 95, hold = t < .95; const hp: [number, number] = hold ? [lerp(-64, -190, up), lerp(370, 365, up)] : [lerp(-190, -120, ease(t, .95, 1.3)), lerp(365, 400, ease(t, .95, 1.3))];
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen ironUp={false} t={t} v={v} noTable noBoard front={<Layer v={v}><g transform="translate(1487,1247) scale(1.29)"><IronBoard t={t} ix={IX} ironOn={1} up={up} burn={burn} />
-      {[0, 1, 2, 3, 4].map(i => { const p = ((t - .3) * .7 + i / 5) % 1; return t > .3 && <ellipse key={i} cx={IX + 60 + Math.sin(p * 10 + i) * 20} cy={10 - p * 230} rx={16 + p * 34} ry={10 + p * 20} fill="#5a5048" opacity={.45 * (1 - p)} />; })}</g></Layer>}
+      {t > .3 && <g opacity={ease(t, .3, .6)}><Wisps t={t} x={IX + 60} y={14} n={4} h={240} w={7} col="#6a625a" o={.55} speed={.45} seed={2} /></g>}</g></Layer>}
       mid={<Layer v={v}>
       <Person who="dias" x={1760} y={810} s={.95} t={t} hx={-.05} look={[-.3, .95]} expr={t > .5 ? 'shock' : 'focus'} talk={tk('dias', T)} seed={1}
         arms={[{ hand: hp, pose: hold ? 'fist' : 'point_down' }, { hand: [100, 440], pose: 'relaxed' }]} />

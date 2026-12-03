@@ -64,8 +64,30 @@ export const Jet: React.FC<ShotP> = ({ t }) => {
     <g transform={`translate(${sx},${sy})`}>
       <Cam z={lerp(1.32, 1.4, t / 3.6)} px={lerp(.46, .54, t / 3.6)} py={.5} r={lerp(-1, 1, p)}><PImg src="city-lit.jpg" />
 </Cam>
-      <g transform={`translate(${jx},${jy}) scale(3.2) rotate(-6)`}><path d="M60,0 L-40,-10 L-70,-40 L-80,-40 L-62,-8 L-90,-4 L-96,-16 L-104,-16 L-98,0 L-104,16 L-96,16 L-90,4 L-62,8 L-80,40 L-70,40 L-40,10Z" fill="#05060a" />
-        <ellipse cx={-110} cy={0} rx={18} ry={6} fill="#ff9a4a" opacity={.6 + .4 * Math.sin(t * 60)} /><ellipse cx={-150} cy={0} rx={60} ry={10} fill="#ffb36a" opacity={.25} /></g>
+      {/* v11: истребитель 2.5D — вид снизу-сбоку: ближнее крыло крупнее дальнего, фюзеляж с градиентом и подсветкой от города снизу,
+          два киля, фонарь кабины с бликом, воздухозаборник, сопло кольцами; без огненного хвоста */}
+      <g transform={`translate(${jx},${jy}) scale(3.0) rotate(${-6 + Math.sin(t * 2) * 1.5})`}>
+        <defs><linearGradient id="jFus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a4458" /><stop offset=".35" stopColor="#1a1f2a" /><stop offset=".8" stopColor="#0c0e14" /><stop offset="1" stopColor="#5a3a22" /></linearGradient>
+          <linearGradient id="jWn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a303c" /><stop offset="1" stopColor="#0a0c10" /></linearGradient>
+          <linearGradient id="jWf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#1e2430" /><stop offset="1" stopColor="#07080b" /></linearGradient></defs>
+        {/* дальнее крыло и дальний киль (сзади, мельче) */}
+        <path d="M-10,-6 L-52,-30 L-66,-30 L-44,-6Z" fill="url(#jWf)" /><path d="M-60,-6 L-80,-34 L-90,-34 L-80,-6Z" fill="#0a0c12" />
+        {/* фюзеляж */}
+        <path d="M74,0 Q60,-6 30,-9 L-60,-9 Q-84,-8 -92,-5 L-92,6 Q-84,9 -60,10 L30,10 Q60,7 74,0Z" fill="url(#jFus)" />
+        <path d="M70,-1 Q50,-6 20,-8 L-70,-8" stroke="#8a9ab8" strokeWidth={1.2} fill="none" opacity={.6} />
+        {/* фонарь кабины */}
+        <path d="M44,-6 Q30,-16 10,-12 L6,-8 Z" fill="#1a2a40" /><path d="M38,-8 Q28,-14 16,-12" stroke="#bcd6ff" strokeWidth={1.3} opacity={.7} fill="none" />
+        {/* воздухозаборник */}
+        <path d="M14,6 L-6,10 L-6,4 L12,2Z" fill="#05060a" />
+        {/* ближнее крыло и стабилизатор (крупнее, к зрителю, вниз) */}
+        <path d="M18,6 L-50,46 L-68,46 L-40,8Z" fill="url(#jWn)" /><path d="M18,6 L-50,46" stroke="#6a7890" strokeWidth={1.2} opacity={.7} />
+        <path d="M-66,7 L-92,26 L-100,26 L-86,7Z" fill="url(#jWn)" />
+        {/* ближний киль */}
+        <path d="M-58,-8 L-84,-42 L-94,-42 L-84,-8Z" fill="#141822" /><path d="M-58,-8 L-84,-42" stroke="#6a7890" strokeWidth={1} opacity={.6} />
+        {/* сопло: кольца, слабое тепло без хвоста */}
+        <ellipse cx={-93} cy={0} rx={4} ry={7} fill="#2a2c32" /><ellipse cx={-94} cy={0} rx={2.6} ry={5} fill="#ff8a3a" opacity={.5 + .2 * Math.sin(t * 50)} />
+        {/* подсветка брюха от огней города и мигающий навигационный огонь — выключен (без огней) */}
+        <path d="M60,6 Q20,11 -70,10" stroke="#ffb36a" strokeWidth={1.2} opacity={.35} fill="none" /></g>
       {/* горячий воздух за соплом — марево */}
       <rect width={1080} height={1920} fill="#0a1236" opacity={.12} />
     </g></svg>
