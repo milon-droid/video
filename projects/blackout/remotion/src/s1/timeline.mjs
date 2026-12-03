@@ -141,13 +141,45 @@ music('m-badthing.wav', S('end'), E('end') + .2, .5, 4);                   // ф
 music('m-blackout.wav', S('cta'), DUR, .45, 30);                           // CTA
 // стая ворон: гомон сотен птиц (собран из записи USGS, общественное достояние)
 CUES.push({ t: +(S('facade') + .2).toFixed(2), type: 'file', path: 'projects/blackout/assets/sfx/crows-flock.wav', gain: .8, from: 0, dur: 5.3, fin: .3, fout: .8, voice: false });
+// v11: звук из настоящих записей (Freesound, CC0 — см. assets/sfx/real/CREDITS.md) вместо синтеза: отзыв «видно, что клодовый»
+const RW = 'projects/blackout/assets/sfx/real/'; // mp3-оригиналы (ffmpeg читает напрямую)
+const LK = [.47, .665, .84, 1.015, 1.19, 1.365, 1.53, 1.7], DK = [.27, .515, .755, 1.01, 1.28, 1.535, 1.78]; let kn = 0;
+const F = (file, gain, from, dur, fin = .03, fout = .08, dt = 0) => ({ type: 'file', path: RW + file, gain, from, dur: +dur.toFixed(2), fin, fout, voice: false, dt });
+const REAL = (shot, snd, g, ex) => {
+  if (snd === 'knock') { kn++; return kn % 3 ? F('loud-knock-on-door-21adf7.mp3', g * 1.3, LK[kn % 8] - .012, .2) : F('door-knock-608a1d.mp3', g * 1.4, DK[kn % 7] - .012, .22); }
+  if (snd === 'rattle') return shot === 'door' ? F('door-handle-rattling-b506ee.mp3', g * 2.2, .3, ex.dur || 1, .05, .2) : F('sounds-for-earthquakes-closet-shaking-2-a2ee68.mp3', g * 2.0, 1 + (kn++ % 4) * 1.7, ex.dur || 2, .15, .4);
+  if (snd === 'hum50') return F('buzz-2-c3577d.mp3', g * 1.6, 2, ex.dur || 1.5, ex.attack || .15, .3);
+  if (snd === 'powerdown') return F('power-cut-5dedd7.mp3', g * 3.5, 0, Math.max(ex.dur || 1.5, 2.6), .01, .4);
+  if (snd === 'horn') return F('traffic-95e41e.mp3', g * 2.2, 12 + (kn++ % 5) * 3, (ex.dur || .5) + .8, .1, .5);
+  if (snd === 'hiss') return F('steam-hiss-d25c16.mp3', g * 2.2, 0, ex.dur || 1, .05, .3);
+  if (snd === 'jet') return F('jet-flyby-e97c04.mp3', g * 1.6, Math.max(0, 4.0 - (ex.peak || .5) * (ex.dur || 4)), ex.dur || 4, .4, .8);
+  if (snd === 'siren') return F('180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', g * 2.4, 2, ex.dur || 3.5, .8, 1.0);
+  if (snd === 'crackle') return F('sizzle-26f3db.mp3', g * 1.5, 0, Math.min(1.9, ex.dur || 1.9), .1, .4);
+  if (snd === 'wind') return F('howling-wind-7183a3.mp3', g * 2.2, 3, ex.dur || 4, .8, 1.0);
+  if (snd === 'tinkle') return { type: 'lib', id: 'foley-glass-slide', gain: g * 1.2 };
+  if (snd === 'zap') return { type: 'lib', id: 'digital-interference', gain: g };
+  return null; // tone (гудок 425 Гц — как настоящий), charge, lowbat — интерфейсные
+};
 // аккуратная печать: серия щелчков клавиш
 SHOTS.forEach(s => s.cues.forEach(c => {
   if (c[0] === 'type' || c[0] === 'del') { const [k, a, b, g] = c; for (let x = s.a + a; x < s.a + b; x += k === 'del' ? .09 : .13) CUES.push({ t: +x.toFixed(3), type: 'lib', id: k === 'del' ? 'keyboard-letter-medium' : 'keyboard-letter-soft', gain: g * (0.8 + 0.4 * Math.abs(Math.sin(x * 13))) }); return; }
   const [o, snd, gain, ex] = c; if (!gain) return; const t = +((o < 0 ? s.b : s.a) + o).toFixed(3);
-  CUES.push(snd.includes('-') || snd.startsWith('oc') || snd.startsWith('bsb') ? { t, type: 'lib', id: snd, gain, ...(ex || {}) } : { t, type: snd, gain, ...(ex || {}) }); }));
+  if (snd.includes('-') || snd.startsWith('oc') || snd.startsWith('bsb')) return CUES.push({ t, type: 'lib', id: snd, gain, ...(ex || {}) });
+  const r = REAL(s.id, snd, gain, ex || {}); CUES.push(r ? { t: +(t + (r.dt || 0)).toFixed(3), ...r, dt: undefined } : { t, type: snd, gain, ...(ex || {}) }); }));
 // гул города — до блэкаута, обрывается вместе со светом (зритель должен заметить, что он пропал)
 CUES.push({ t: S('kitchen'), type: 'lib', id: 'bsb-apartment-open-window', gain: .16, dur: +(S('off') + .8 - S('kitchen')).toFixed(2), offset: 20 });
+// v11: фоновые слои — тишина кухни ночью и холодильник гудят до блэкаута и обрываются вместе со светом; после — ветер и далёкая сирена
+const OFF = S('off') + 1.3;
+CUES.push({ t: S('kitchen'), ...F('room-tone-quiet-apartment-kitchen-night-nice-with-distant-ci-5e75e7.mp3', 1.6, 2, OFF - S('kitchen'), .8, .05), dt: undefined });
+CUES.push({ t: S('kitchen'), ...F('refrigerator-humming-3777d8.mp3', 1.0, 0, Math.min(30, OFF - S('kitchen')), .8, .05), dt: undefined });
+CUES.push({ t: +(S('kitchen') + 30).toFixed(2), ...F('refrigerator-humming-3777d8.mp3', 1.0, 0, OFF - S('kitchen') - 30, .3, .05), dt: undefined });
+CUES.push({ t: +(OFF + .4).toFixed(2), ...F('howling-wind-7183a3.mp3', .55, 0, S('cta') - OFF - .4, 2.5, 1.5), dt: undefined });
+CUES.push({ t: +(S('wave') + 2).toFixed(2), ...F('180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .6, 10, 9, 2, 3), dt: undefined });
+// землетрясение-гул: от «под столом» до конца тряски
+CUES.push({ t: S('under'), ...F('quake1-ca2edf.mp3', 1.6, 2, E('shake') - S('under'), 1.0, 1.2), dt: undefined });
+// ТВ: той (музыка свадьбы из телевизора), потом заставка экстренного выпуска
+CUES.push({ t: +(S('tvOn') + 1.65).toFixed(2), ...F('lebanese-wedding-zaffeh-haysa-1ef9de.mp3', .55, 20, 1.35, .05, .05), dt: undefined });
+CUES.push({ t: +(S('tvOn') + 3.0).toFixed(2), ...F('in-other-news-758e3b.mp3', .6, 0, 3.2, .02, 1.0), dt: undefined });
 // звон улики
 CLUES.forEach(c => CUES.push({ t: +(c.t).toFixed(3), type: 'lib', id: 'digital-scan-subtle', gain: .28 }));
 export const MUSIC_DUCK = [[S('black'), E('peep')]];
