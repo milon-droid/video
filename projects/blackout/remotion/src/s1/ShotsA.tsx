@@ -189,22 +189,22 @@ export const IronShot: React.FC<ShotP> = ({ t, T }) => {
 
 // ── 9. ЧАТ «Аружан»: старое «больше не позову» → «уже в такси» → признание стёрто → «Ок, выхожу» ──
 export const ChatShot: React.FC<ShotP> = ({ t, T, clock }: any) => {
-  const [hx, hy, hr] = handheld(t, 3, 'ch'); const z = lerp(1, 1.06, ease(t, 0, 11));
+  const [hx, hy, hr] = handheld(t, 3, 'ch'); const z = lerp(1, 1.05, ease(t, 0, 6.6));
   const conf = 'Я весь день думал о тебе. Если честно, я давно хотел сказать…';
   return (<AbsoluteFill><Frame bg="#100c0a">
     <g style={{ filter: 'blur(16px)' }}><Kitchen t={t} v={{ cx: 1700, cy: 900, z: 1.3 }} /></g><rect width={1080} height={1920} fill="#000" opacity={.4} />
     <g transform={`translate(${77 + hx},${-20 + hy}) rotate(${hr}) scale(${1.25 * z})`}>
-      <ChatScreen t={t} clock={t < 9.6 ? '19:59' : '20:00'} net={1} msgs={[
+      <ChatScreen t={t} clock={t < 5.5 ? '19:59' : '20:00'} net={1} msgs={[
         { side: 'in', text: ['Если опять отменишь —', 'больше не позову 😤'], at: -1, time: 'позавчера', old: true },
-        { side: 'in', text: ['Уже в такси 🚕'], at: 1.4, time: '19:59' },
-        { side: 'in', text: ['Буду у кафе на Арбате', 'через полчаса'], at: 2.6, time: '19:59' },
-        { side: 'out', text: ['Ок, выхожу через 5 минут 🙂'], at: 9.6, time: '20:00', st: 'sent', stAt: [[10.1, 'read']] },
-      ]} typing={{ text: conf, a: 3.6, b: 6.0, del: [6.4, 7.6], text2: 'Ок, выхожу через 5 минут 🙂', a2: 8.0, b2: 9.4 }} />
+        { side: 'in', text: ['Уже в такси 🚕'], at: .6, time: '19:59' },
+        { side: 'in', text: ['Буду у кафе на Арбате', 'через полчаса'], at: 1.2, time: '19:59' },
+        { side: 'out', text: ['Ок, выхожу через 5 минут 🙂'], at: 5.5, time: '20:00', st: 'sent', stAt: [[6.0, 'read']] },
+      ]} typing={{ text: conf, a: 1.6, b: 3.1, del: [3.4, 4.2], text2: 'Ок, выхожу через 5 минут 🙂', a2: 4.4, b2: 5.3 }} />
     </g>
     {/* палец зависает над «отправить» */}
     {t > 6.0 && t < 6.5 && <circle cx={850} cy={1590} r={50} fill="#e6b08a" opacity={.0} />}
   </Frame>
-    {t > 6.0 && t < 7.7 && <div style={{ position: 'absolute', left: 0, right: 0, top: 1720, textAlign: 'center', fontFamily: 'Rub', fontWeight: 700, fontSize: 40, color: '#ffc65a', textShadow: '0 2px 8px #000', opacity: win(t, 6.0, 6.3) }}>…стирает. По одной букве.</div>}
+    {t > 3.2 && t < 4.4 && <div style={{ position: 'absolute', left: 0, right: 0, top: 640, textAlign: 'center', opacity: win(t, 3.2, 3.4) }}><span style={{ display: 'inline-block', padding: '12px 30px', borderRadius: 14, background: 'rgba(10,12,20,.85)', border: '2px solid #ffc65a', boxShadow: '0 0 20px #ffc65a55', fontFamily: 'Rub', fontWeight: 800, fontSize: 46, color: '#ffc65a' }}>…стирает</span></div>}
   </AbsoluteFill>);
 };
 

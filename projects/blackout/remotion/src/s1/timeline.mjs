@@ -50,7 +50,7 @@ export const SPEC = [
   ['alik', 3.4, [['a1', .5]], [[0, 'keyboard-letter-medium', .35], [.25, 'keyboard-letter-medium', .3], [.5, 'keyboard-letter-firm', .3], [1.4, 'impact-light-soft', .5]], { clock: '19:59', net: 1 }],
   ['grandpa', 5.8, [['b3', .4], ['a2', AF('b3', .25)]], [[0, 'time-clock', .55, { dur: 5.8 }], [.3, 'mechanical-latch-heavy', .25]], { clock: '19:59', net: 1 }],
   ['iron', 3.2, [], [[0, 'bsb-steam-hiss', .25, { dur: 1.2 }], [.9, 'phone-vibrate-table', .7], [1.8, 'notification-message-in-clear', .5]], { clock: '19:59', net: 1 }],
-  ['chat', 11.0, [], [[.2, 'notification-message-in-soft', .45], [1.4, 'notification-message-in-clear', .5], [2.6, 'notification-message-in-clear', .5], ['type', 3.6, 6.0, .3], ['del', 6.4, 7.6, .25], ['type', 8.0, 9.4, .3], [9.6, 'notification-message-out-clear', .6]], { clock: '19:59', clockAt: [[9.6, '20:00']], net: 1 }],
+  ['chat', 6.6, [], [[.2, 'notification-message-in-soft', .45], [.6, 'notification-message-in-clear', .5], [1.2, 'notification-message-in-clear', .5], ['type', 1.6, 3.1, .3], ['del', 3.4, 4.2, .25], ['type', 4.4, 5.3, .3], [5.5, 'notification-message-out-clear', .6]], { clock: '19:59', clockAt: [[5.5, '20:00']], net: 1 }],
   ['burn', 3.0, [['d1', .9]], [[0, 'bsb-steam-hiss', .45, { dur: 1.5 }], [.6, 'hiss', .2, { dur: 1 }]], { clock: '20:00', net: 1 }],
   ['ripple', 3.2, [], [[0, 'bass-rumble-long', .45], [.3, 'rattle', .35, { dur: 2.6 }], [.8, 'tinkle', .35, { dur: 2.2 }], [1.4, 'foley-glass-touch', .3]], { clock: '20:00', net: 1 }],
   ['under', 4.6, [['b4', .3], ['a3', AF('b4', .3)]], [[0, 'bass-rumble-long', .55], [0, 'rattle', .3, { dur: 4.4 }], [.2, 'foley-fabric-slide', .6], [.25, 'impact-light-soft', .5]], { clock: '20:00', net: 1 }],

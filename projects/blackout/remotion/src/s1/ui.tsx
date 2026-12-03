@@ -4,22 +4,33 @@ import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { clamp, lerp, out, spr, win, noise } from '../anim';
 import { NAME, CLUES, CLUE_TOTAL } from './timeline.mjs';
+import { fit, textW } from './fit';
 
 export const WHO_COL: Record<string, string> = { dias: '#ffd27a', beka: '#7fb2ff', alik: '#ff9a7a', anchor: '#d9e2ff' };
 const SUBF = 'Rub', DISP = 'Unb', APP = 'Int';
 
-// ── HUD: «АЛМАТЫ · 20:03» + сеть ──
+// ── v10 интерфейс в духе «Попал»: стекло, светящаяся рамка, уголки, блик; цвета — расследование (янтарь / холодный синий / тревожный красный) ──
+export const glass = (col: string, extra: React.CSSProperties = {}): React.CSSProperties => ({ position: 'relative', background: 'linear-gradient(160deg, rgba(40,48,72,.82) 0%, rgba(12,15,26,.9) 55%, rgba(6,8,16,.94) 100%)',
+  border: `2px solid ${col}`, boxShadow: `0 0 18px ${col}55, inset 0 0 22px ${col}22, inset 0 2px 0 rgba(255,255,255,.16), 0 8px 24px rgba(0,0,0,.45)`, overflow: 'hidden', ...extra });
+export const Corners: React.FC<{ col: string; sz?: number; w?: number }> = ({ col, sz = 14, w = 3 }) => (<>{[[0, 0], [1, 0], [0, 1], [1, 1]].map(([r, b], i) => <div key={i} style={{ position: 'absolute', width: sz, height: sz,
+  [r ? 'right' : 'left']: 4, [b ? 'bottom' : 'top']: 4, borderColor: col, borderStyle: 'solid', borderWidth: 0, [b ? 'borderBottomWidth' : 'borderTopWidth']: w, [r ? 'borderRightWidth' : 'borderLeftWidth']: w, filter: `drop-shadow(0 0 4px ${col})` } as React.CSSProperties} />)}</>);
+export const Shine: React.FC<{ t: number; period?: number; ph?: number }> = ({ t, period = 4.2, ph = 0 }) => { const k = ((t + ph) % period) / .8; if (k > 1) return null;
+  return <div style={{ position: 'absolute', top: -20, bottom: -20, width: 70, left: `${-20 + k * 140}%`, background: 'linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.22), rgba(255,255,255,0))', transform: 'skewX(-20deg)', pointerEvents: 'none' }} />; };
+
+// ── HUD: «АЛМАТЫ · 20:03» + сеть — одна стеклянная панель ──
 export const Hud: React.FC<{ t: number; clock: string; net: number; flash: boolean; top?: number }> = ({ t, clock, net, flash, top = 120 }) => {
   const blinkC = Math.floor(t * 2) % 2 === 0; const late = clock >= '20:03'; const bars = flash ? 1 : net ? 4 : 0;
-  return (<div style={{ position: 'absolute', left: 48, top, display: 'flex', alignItems: 'center', gap: 16, fontFamily: DISP, fontWeight: 700 }}>
-    <div style={{ padding: '10px 18px', borderRadius: 12, background: 'rgba(8,10,18,.62)', border: `2px solid ${late ? 'rgba(229,56,59,.7)' : 'rgba(255,255,255,.18)'}`, color: '#f4f1ea', fontSize: 30, letterSpacing: 2, display: 'flex', gap: 14, alignItems: 'center' }}>
-      <span style={{ width: 12, height: 12, borderRadius: 6, background: late ? '#e5383b' : '#ffcf6a', boxShadow: `0 0 12px ${late ? '#e5383b' : '#ffcf6a'}` }} />
-      <span>АЛМАТЫ</span><span style={{ opacity: .5 }}>·</span>
-      <span style={{ fontFamily: 'JBM', fontWeight: 800, color: late ? '#ff6b6b' : '#ffe2a6' }}>{clock.slice(0, 2)}<span style={{ opacity: blinkC ? 1 : .25 }}>:</span>{clock.slice(3)}</span></div>
-    <div style={{ padding: '10px 16px', borderRadius: 12, background: 'rgba(8,10,18,.62)', border: '2px solid rgba(255,255,255,.18)', display: 'flex', gap: 5, alignItems: 'flex-end', height: 54, boxSizing: 'border-box' }}>
-      {[0, 1, 2, 3].map(i => <div key={i} style={{ width: 8, height: 10 + i * 7, borderRadius: 2, background: i < bars ? (flash ? '#7dffb0' : '#f4f1ea') : 'rgba(255,255,255,.18)', boxShadow: flash && i < bars ? '0 0 14px #7dffb0' : 'none' }} />)}
-      {!bars && <span style={{ marginLeft: 10, color: '#ff5a5a', fontSize: 22, letterSpacing: 1 }}>НЕТ СЕТИ</span>}
-    </div></div>);
+  const col = late ? '#ff4d4f' : !bars ? '#ff8a5a' : '#ffc65a'; const alarm = !bars ? .55 + .45 * Math.sin(t * 6) : 1;
+  return (<div style={{ ...glass(col), position: 'absolute', left: 44, top, borderColor: col, borderRadius: 14, padding: '10px 20px', display: 'flex', alignItems: 'center', gap: 14, fontFamily: DISP, fontWeight: 700, color: '#f4f1ea', fontSize: 28, letterSpacing: 2, opacity: .98 }}>
+    <Corners col={col} sz={10} />
+    <span style={{ width: 12, height: 12, borderRadius: 6, background: col, boxShadow: `0 0 12px ${col}`, opacity: blinkC ? 1 : .4 }} />
+    <span>АЛМАТЫ</span>
+    <span style={{ fontFamily: 'JBM', fontWeight: 800, color: late ? '#ff7070' : '#ffe2a6', fontSize: 30 }}>{clock.slice(0, 2)}<span style={{ opacity: blinkC ? 1 : .25 }}>:</span>{clock.slice(3)}</span>
+    <span style={{ width: 2, height: 30, background: 'rgba(255,255,255,.2)' }} />
+    <span style={{ display: 'flex', gap: 4, alignItems: 'flex-end', height: 28 }}>{[0, 1, 2, 3].map(i => <span key={i} style={{ width: 7, height: 8 + i * 6, borderRadius: 2, background: i < bars ? (flash ? '#7dffb0' : '#f4f1ea') : 'rgba(255,255,255,.18)', boxShadow: flash && i < bars ? '0 0 12px #7dffb0' : 'none' }} />)}</span>
+    {!bars && <span style={{ color: '#ff6a6a', fontSize: 20, letterSpacing: 1, opacity: alarm }}>НЕТ СЕТИ</span>}
+    <Shine t={t} ph={.7} />
+  </div>);
 };
 
 // ── субтитры: слова загораются, акцент — тёплый янтарь, бирка имени ──
@@ -27,7 +38,7 @@ type Word = { text: string; t: number; accent: boolean };
 export const Captions: React.FC<{ t: number; caps: any[]; top?: number }> = ({ t, caps, top = 1300 }) => {
   const p = caps.find(q => t >= q.a && t < q.b); if (!p) return null; const fa = out(win(t, p.a - .02, p.a + .14)); const col = WHO_COL[p.who] || '#fff';
   return (<div style={{ position: 'absolute', left: 70, width: 940, top, transform: `translate(0,-50%) translateY(${(1 - fa) * 18}px)`, opacity: fa, textAlign: 'center' }}>
-    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: 14, padding: '6px 18px 6px 12px', borderRadius: 30, background: 'rgba(6,8,14,.75)', border: `2px solid ${col}`, color: col, fontFamily: DISP, fontWeight: 800, fontSize: 24, letterSpacing: 2 }}>
+    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: 14, padding: '6px 20px 6px 14px', borderRadius: 10, ...glass(col), color: col, fontFamily: DISP, fontWeight: 800, fontSize: 24, letterSpacing: 2 }}><Corners col={col} sz={7} w={2} />
       <span style={{ width: 12, height: 12, borderRadius: 6, background: col, boxShadow: `0 0 10px ${col}` }} />{NAME[p.who]}</div>
     <div style={{ fontFamily: SUBF, fontWeight: 800, fontSize: 58, lineHeight: 1.12, color: '#fff', textShadow: '0 4px 0 rgba(0,0,0,.55), 0 0 18px rgba(0,0,0,.8)', WebkitTextStroke: '2px rgba(0,0,0,.65)', paintOrder: 'stroke fill' as any }}>
       {(p.words as Word[]).map((w, i) => { const k = spr(t, w.t - .04, { damping: 14, stiffness: 220 }); const on = t >= w.t - .04;
@@ -42,9 +53,11 @@ export const Clues: React.FC<{ t: number; showCount: boolean }> = ({ t, showCoun
   const got = CLUES.filter(c => t >= c.t + 2.0).length; const cur = CLUES.find(c => t >= c.t && t < c.t + 2.6);
   const kraft = '#d8c296', ink = '#2a1d10', red = '#b3261e';
   return (<>
-    {showCount && got > 0 && <div style={{ position: 'absolute', right: 48, top: 122, display: 'flex', alignItems: 'center', gap: 8, padding: '6px 14px 6px 10px', background: kraft, color: ink, fontFamily: 'JBM', fontWeight: 800, fontSize: 24,
-      clipPath: 'polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%)', transform: `scale(${1 + .3 * Math.max(0, 1 - (t - (CLUES[got - 1].t + 2.0)) * 4)})`, boxShadow: '0 4px 14px rgba(0,0,0,.5)' }}>
-      <span style={{ width: 10, height: 10, borderRadius: 5, background: '#3a2a18', marginLeft: 6 }} />ВЕЩДОКИ {got}/{CLUE_TOTAL}</div>}
+    {showCount && got > 0 && (() => { const pop = Math.max(0, 1 - (t - (CLUES[got - 1].t + 2.0)) * 4); return <div style={{ ...glass('#d8c296'), position: 'absolute', right: 44, top: 120, borderRadius: 14, padding: '9px 16px', display: 'flex', alignItems: 'center', gap: 12,
+      fontFamily: 'JBM', fontWeight: 800, fontSize: 22, color: '#f1e2bf', transform: `scale(${1 + .3 * pop})`, transformOrigin: '100% 50%', boxShadow: `0 0 ${18 + 30 * pop}px rgba(216,194,150,${.35 + .5 * pop})` }}><Corners col="#d8c296" sz={9} />
+      <svg width={30} height={24} viewBox="0 0 30 24"><path d="M1,4 L11,4 L14,8 L29,8 L29,23 L1,23Z" fill="#d8c296" /><path d="M1,10 L29,10" stroke="#8a7348" strokeWidth={2} /></svg>
+      <span>ВЕЩДОКИ</span><span style={{ display: 'flex', gap: 4 }}>{Array.from({ length: CLUE_TOTAL }, (_, i) => <span key={i} style={{ width: 12, height: 18, borderRadius: 3, background: i < got ? '#ffc65a' : 'rgba(255,255,255,.14)', boxShadow: i < got ? '0 0 8px #ffc65a' : 'none' }} />)}</span>
+      <span style={{ color: '#ffc65a' }}>{got}/{CLUE_TOTAL}</span><Shine t={t} ph={2.1} /></div>; })()}
     {cur && (() => { const a = t - cur.t; const drop = spr(t, cur.t, { damping: 9, stiffness: 120 }); const sw = Math.sin(a * 5.5) * 7 * Math.exp(-a * 1.6);
       const fly = out(win(a, 1.9, 2.5)); const typed = cur.text.slice(0, Math.round(cur.text.length * win(a, .35, 1.15))); const st = spr(t, cur.t + .3, { damping: 10, stiffness: 260 });
       return (<div style={{ position: 'absolute', left: lerp(80, 860, fly), top: lerp(300, 120, fly), transform: `scale(${lerp(1, .15, fly)})`, transformOrigin: '0 0', opacity: 1 - fly }}>
@@ -74,14 +87,14 @@ export const ChatScreen: React.FC<{ t: number; msgs: Msg[]; typing?: { text: str
   let typed = ''; if (typing) { const { text, a, b, del, text2, a2, b2 } = typing; typed = text.slice(0, Math.round(text.length * win(t, a, b)));
     if (del && t >= del[0]) typed = text.slice(0, Math.round(text.length * (1 - win(t, del[0], del[1]))));
     if (text2 && a2 != null && b2 != null && t >= a2) typed = text2.slice(0, Math.round(text2.length * win(t, a2, b2))); }
-  const vis = msgs.filter(m => t >= m.at); let y = 1270 - (typing && typed ? 0 : -40);
+  const vis = msgs.filter(m => t >= m.at); let y = 1130;
   const rows: React.ReactNode[] = [];
   [...vis].reverse().forEach((m, i) => { let st = m.st; (m.stAt || []).forEach(([o, s]) => { if (t >= o) st = s as any; });
-    const h = 30 + m.text.length * 44 + 26; y -= h + 18; const k = spr(t, m.at, { damping: 13, stiffness: 200 }); const out_ = m.side === 'out'; const w = Math.max(...m.text.map(s => s.length)) * 21 + 80;
+    const h = 34 + m.text.length * 52 + 30; y -= h + 20; const k = spr(t, m.at, { damping: 13, stiffness: 200 }); const out_ = m.side === 'out'; const w = Math.min(600, Math.max(170, ...m.text.map(s => textW(s, 'Int', 500, 40))) + 64);
     rows.push(<g key={i} transform={`translate(${out_ ? 680 - w : 60},${y}) scale(${k})`} style={{ transformOrigin: out_ ? `${w}px ${h}px` : `0 ${h}px` } as any}>
-      <rect width={w} height={h} rx={26} fill={out_ ? '#2f7cf6' : '#2a2d36'} />
-      {m.text.map((s, j) => <text key={j} x={26} y={50 + j * 44} fontFamily={APP} fontWeight={500} fontSize={34} fill="#fff">{s}</text>)}
-      <text x={w - 22} y={h - 14} textAnchor="end" fontFamily={APP} fontSize={20} fill={st === 'fail' ? '#ff6b6b' : 'rgba(255,255,255,.65)'}>{m.time}{out_ && st ? '  ' + ST[st] : ''}</text>
+      <rect width={w} height={h} rx={28} fill={out_ ? '#2f7cf6' : '#3a3f4e'} />{out_ && <rect width={w} height={h / 2} rx={28} fill="#fff" opacity={.08} />}
+      {m.text.map((s, j) => <text key={j} x={28} y={56 + j * 52} fontFamily={APP} fontWeight={500} fontSize={fit(s, 'Int', 500, 40, 560, 'chat')} fill="#fff">{s}</text>)}
+      <text x={w - 22} y={h - 12} textAnchor="end" fontFamily={APP} fontSize={22} fill={st === 'fail' ? '#ff6b6b' : 'rgba(255,255,255,.65)'}>{m.time}{out_ && st ? '  ' + ST[st] : ''}</text>
       {st === 'fail' && <g transform={`translate(${-44},${h / 2})`}><circle r={20} fill="#e5383b" /><text y={9} textAnchor="middle" fontFamily={APP} fontWeight={900} fontSize={28} fill="#fff">!</text></g>}
     </g>); });
   const fail = vis.some(m => (m.stAt || []).some(([o, s]) => s === 'fail' && t >= o));

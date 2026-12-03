@@ -13,13 +13,15 @@ const MAP: Record<string, React.FC<any>> = {
   ...B.MAP_B, ...C.MAP_C,
 };
 const NO_HUD = ['hook', 'title', 'black', 'end', 'cta'];
+// v10: на экранах телефона свой статус-бар — общий HUD не дублируем (отзыв ТЗ: «убрать конкуренцию HUD и строки статуса»)
+const PHONE = ['chat', 'feed', 'confess'];
 const ShotAt: React.FC<{ id: string; a: number; dur: number }> = ({ id, a, dur }) => { const f = useCurrentFrame(), { fps } = useVideoConfig(); const Comp = MAP[id];
   return Comp ? <Comp t={f / fps} T={a + f / fps} dur={dur} /> : <AbsoluteFill style={{ background: '#222', color: '#fff', fontSize: 80, alignItems: 'center', justifyContent: 'center', display: 'flex' }}>{id}</AbsoluteFill>; };
 const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVideoConfig(), T = f / fps;
   const cur = (SHOTS as any[]).find(s => T >= s.a && T < s.b) || SHOTS[SHOTS.length - 1]; const ck = clockAt(T);
-  const hud = !NO_HUD.includes(cur.id) && ck.clock;
-  return (<AbsoluteFill>{!['title', 'end', 'cta', 'black'].includes(cur.id) && <BottomShade />}{hud && <Hud t={T} clock={ck.clock} net={ck.net} flash={ck.flash} />}
-    <Clues t={T} showCount={!NO_HUD.includes(cur.id)} />
+  const hud = !NO_HUD.includes(cur.id) && !PHONE.includes(cur.id) && ck.clock;
+  return (<AbsoluteFill>{!['title', 'end', 'cta', 'black', ...PHONE].includes(cur.id) && <BottomShade />}{hud && <Hud t={T} clock={ck.clock} net={ck.net} flash={ck.flash} />}
+    <Clues t={T} showCount={!NO_HUD.includes(cur.id) && !PHONE.includes(cur.id)} />
     <Captions t={T} caps={CAPS as any} top={['chat', 'feed', 'dchat', 'confess'].includes(cur.id) ? 1700 : 1330} /><Post t={T} /></AbsoluteFill>); };
 export const S1: React.FC<{ audio?: boolean }> = ({ audio = true }) => { const { fps, width } = useVideoConfig();
   return (<AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}><div style={{ position: 'absolute', width: 1080, height: 1920, transform: `scale(${width / 1080})`, transformOrigin: '0 0', overflow: 'hidden' }}>
