@@ -28,7 +28,7 @@ export const CAP = {
   a9: ['alik', 'Оно {идёт}. {Ровной линией.}'],
   t4: ['anchor', 'Простите... Обесточены Уральск, Актобе... {Атырау}...'],
   b8: ['beka', '{Атырау?..}'],
-  t5: ['anchor', 'Фронт движется {на восток}. Время до Алматы —'],
+  t5: ['anchor', 'В Атырау погас свет. Связи с городом {нет}. Мы —'],
   d4: ['dias', 'Она в такси. {Я иду.}'],
   a10: ['alik', 'Куда? Связи нет. Ты её {даже не найдёшь.}'],
   d5: ['dias', 'Я её уже два раза подвёл. {Третьего не будет.}'],
@@ -44,7 +44,7 @@ const AF = (id, gap = .2) => ['after', id, gap];
 export const SPEC = [
   ['hook', 5.4, [], [[0, 'oc-CLOCKTick_ClockCreepyReverb_OS_01', .35, { dur: 3.2 }], [0, 'bass-rumble-long', .35], [.1, 'rattle', .25, { dur: 2.6 }], [.4, 'tinkle', .12, { dur: 2 }], [1.25, 'keyboard-letter-soft', .3], [1.5, 'keyboard-letter-soft', .3], [1.75, 'keyboard-letter-soft', .3], [2.25, 'impact-deep-hard', .8], [2.3, 'bass-808-long', .5], [3.05, 'knock', .9], [3.3, 'knock', .9], [3.9, 'bsb-cassette-rewind', .55, { dur: 1.4 }], [3.9, 'whoosh-slow-hard', .5], [4.0, 'digital-corrupt', .35]], { clock: '20:03', net: 0 }],
   ['title', 4.0, [], [[0, 'hum50', .25, { dur: 1.7 }], [.2, 'riser-2s-soft', .35], [1.6, 'powerdown', .55, { dur: 1.1 }], [1.7, 'faller-2s-strong', .4], [2.5, 'impact-deep-hard', .75], [2.55, 'cinematic-thunder-big', .35]], { clock: null }],
-  ['facade', 5.4, [], [[0, 'bsb-city-center', .5, { dur: 5.6 }], [.4, 'bsb-bird-wings-flight', .55], [1.6, 'bsb-bird-wings-flight-2', .45], [2.2, 'horn', .12, { dur: .4 }], [3.3, 'whoosh-slow-medium', .25]], { clock: '19:58', net: 1 }],
+  ['facade', 5.4, [], [[0, 'bsb-city-center', .45, { dur: 5.6 }], [.6, 'bsb-bird-wings-flight', .5], [1.3, 'bsb-bird-wings-flight-2', .55], [2.4, 'bsb-bird-wings-flight', .45], [2.2, 'horn', .12, { dur: .4 }]], { clock: '19:58', net: 1 }],
   ['kitchen', 5.2, [['b1', .5]], [[0, 'bsb-apartment-closed-window', .35, { dur: 5.4 }], [.3, 'bsb-hot-water-mug', .7, { dur: 2.2 }], [2.6, 'bsb-hot-water-mug', .55, { dur: 1.6, offset: 1 }], [4.3, 'foley-paper-slide', .5]], { clock: '19:58', net: 1 }],
   ['watch', 4.2, [['b2', 1.5]], [[.2, 'phone-vibrate-hand', .7], [.6, 'phone-vibrate-hand', .7], [1.1, 'swipe-fast-soft', .6], [1.2, 'click-tap-firm', .5], [2.4, 'click-tap-medium', .4], [2.6, 'notification-message-out-clear', .3]], { clock: '19:58', net: 1 }],
   ['alik', 3.4, [['a1', .5]], [[0, 'keyboard-letter-medium', .35], [.25, 'keyboard-letter-medium', .3], [.5, 'keyboard-letter-firm', .3], [1.4, 'impact-light-soft', .5]], { clock: '19:59', net: 1 }],
@@ -67,7 +67,7 @@ export const SPEC = [
   ['paper', 6.0, [['t4', .5], ['b8', AF('t4', .35)]], [[.2, 'foley-paper-slide', .6], [4.0, 'bsb-heartbeat-slow', .5, { dur: 2 }], [4.1, 'impact-deep-soft', .5]], { clock: '20:02', net: 0 }],
   ['final', 3.5, [['t5', .2]], [[0, 'riser-2s-soft', .45]], { clock: '20:02', clockAt: [[3.0, '20:03']], net: 0 }],
   ['off', 5.4, [], [[0, 'bsb-crt-off', .9], [0, 'powerdown', .55, { dur: 1 }], [.55, 'click-rocker-firm', .7], [.85, 'click-latch-firm', .6], [1.1, 'faller-2s-strong', .45], [1.15, 'click-latch-medium', .55], [1.5, 'impact-deep-hard', .45], [3.6, 'time-clock', .5, { dur: 1.9 }]], { clock: '20:03', net: 0 }],
-  ['wave', 5.4, [], [[0, 'wind', .18, { dur: 5.4 }], [.3, 'faller-2s-soft', .3], [.6, 'powerdown', .3, { dur: 1 }], [1.8, 'powerdown', .25, { dur: 1 }], [3.0, 'powerdown', .25, { dur: 1 }], [3.7, 'impact-deep-soft', .5], [3.9, 'horn', .12, { dur: .6 }]], { clock: '20:03', net: 0 }],
+  ['wave', 7.6, [], [[0, 'hum50', .18, { dur: 1.25 }], [1.25, 'click-latch-firm', .8], [1.26, 'impact-deep-soft', .55], [1.7, 'hum50', .18, { dur: 1.25 }], [2.95, 'click-latch-firm', .8], [2.96, 'impact-deep-soft', .6], [3.4, 'hum50', .2, { dur: 1.25 }], [4.65, 'click-latch-firm', .8], [4.66, 'impact-deep-hard', .55], [5.1, 'wind', .2, { dur: 2.5 }], [5.4, 'bass-rumble-long', .35], [6.9, 'impact-deep-soft', .45]], { clock: '20:03', net: 0 }],
   ['go', 7.2, [['d4', .6], ['a10', AF('d4', .25)], ['d5', AF('a10', .25)]], [[.3, 'foley-fabric-slide', .8], [.5, 'foley-fabric-touch', .6], [.9, 'impact-light-soft', .4], [0, 'time-clock', .25, { dur: 7.2 }]], { clock: '20:03', net: 0 }],
   ['confess', 9.6, [], [['type', .3, 2.4, .3], [2.6, 'notification-message-out-clear', .4], [3.2, 'oc-UIAlert_CasualPopsError_OS_01', .45], [4.6, 'charge', .5], [4.65, 'appear-burst', .35], [4.9, 'phone-vibrate-hand', .9], [5.0, 'notification-message-in-clear', .7], [6.4, 'notification-message-in-soft', .55], [7.4, 'lowbat', .25], [7.5, 'faller-1s-soft', .3], [7.8, 'bsb-heartbeat-slow', .45, { dur: 1.8 }]], { clock: '20:03', net: 0, netFlash: [4.6, 7.4] }],
   ['how', 3.2, [['d6', .5]], [[0, 'time-clock', .35, { dur: 3.2 }]], { clock: '20:03', net: 0 }],
@@ -115,7 +115,7 @@ for (let i = 0; i < CAPS.length - 1; i++) CAPS[i].b = Math.min(CAPS[i].b, CAPS[i
 
 // улики (сквозная фишка): появляются штампом, счётчик в углу; CTA спрашивает «сколько нашёл»
 export const CLUES = [
-  { shot: 'facade', at: 1.6, n: 1, text: 'Вороны молча летят на восток' },
+  { shot: 'facade', at: 1.6, n: 1, text: 'Тысячи ворон разом улетают из города' },
   { shot: 'grandpa', at: 3.4, n: 2, text: 'Часы деда: 40 лет без остановки' },
   { shot: 'window', at: 6.2, n: 3, text: 'Истребитель без огней — с запада' },
   { shot: 'feed', at: 2.4, n: 4, text: 'Видео «вспышки над Актобе» не грузится' },

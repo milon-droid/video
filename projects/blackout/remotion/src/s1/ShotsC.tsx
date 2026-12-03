@@ -10,6 +10,7 @@ import { Studio, Lower, TvFrame, MapNews } from './tv';
 import { Back } from './ShotsB';
 import { Trio } from './ShotsA';
 import { CLUE_TOTAL } from './timeline.mjs';
+import { usePlates, Cam, Landmark, WaveCity, flick } from './plates';
 
 // ── 25. БЛЭКАУТ: ТВ схлопывается в полосу и точку; гаснут монитор, люстра, утюг; лица от телефонов ──
 export const Off: React.FC<ShotP> = ({ t, T }) => {
@@ -25,19 +26,31 @@ export const Off: React.FC<ShotP> = ({ t, T }) => {
   </Frame></AbsoluteFill>);
 };
 
-// ── 26. ВОЛНА: город гаснет с запада на восток квартал за кварталом; остаются фары, такси с шашечкой ──
+// ── 26. ВОЛНА v8: ориентиры гаснут по очереди — КБТУ → «Казахстан» → Вознесенский собор; затем вся панорама с запада на восток ──
+export const LM = [
+  { lit: 'kbtu-lit.jpg', dark: 'kbtu-blackout.jpg', name: 'КБТУ', sub: 'Толе би · 20:03:12', a: 0, off: 1.25, py: .42 },
+  { lit: 'hotel-kazakhstan-lit.jpg', dark: 'hotel-kazakhstan-blackout.jpg', name: 'ГОСТИНИЦА «КАЗАХСТАН»', sub: 'Абая · 20:03:14', a: 1.7, off: 2.95, py: .3 },
+  { lit: 'ascension-cathedral-lit.jpg', dark: 'ascension-cathedral-blackout.jpg', name: 'ВОЗНЕСЕНСКИЙ СОБОР', sub: 'парк 28 панфиловцев · 20:03:16', a: 3.4, off: 4.65, py: .4 },
+];
 export const Wave: React.FC<ShotP> = ({ t }) => {
-  const w = ease(t, .3, 3.8, (x: number) => x); const z = lerp(1, 1.12, ease(t, 0, 5.4)); const taxi = win(t, 3.6, 5.4);
+  usePlates([...LM.flatMap(l => [l.lit, l.dark]), 'city-lit.jpg', 'city-blackout.jpg']);
+  const [hx, hy] = handheld(t, 2, 'wv');
+  const i = LM.findIndex((l, k) => t >= l.a && (k === LM.length - 1 ? t < 5.1 : t < LM[k + 1].a));
+  if (i >= 0) { const l = LM[i], lt = t - l.a; const on = flick(t, l.off, i);
+    return (<AbsoluteFill><Frame bg="#03050b"><Cam z={lerp(1.08, 1.2, ease(lt, 0, 1.7))} px={.5 + hx / 2500} py={l.py + hy / 2500} r={lerp(-.6, .4, lt / 1.7)}><Landmark lit={l.lit} dark={l.dark} on={on} /></Cam>
+      {t >= l.off && <rect width={1080} height={1920} fill="#9fc8ff" opacity={Math.max(0, .25 - (t - l.off) * 1.2)} />}</Frame>
+      <div style={{ position: 'absolute', left: 60, top: 250, opacity: win(lt, .1, .35) }}>
+        <div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 44, color: on ? '#ffe2a8' : '#7d8597', letterSpacing: 1, textShadow: '0 3px 12px #000' }}>{l.name}</div>
+        <div style={{ marginTop: 6, fontFamily: 'JBM', fontWeight: 700, fontSize: 26, color: '#cfd6e4', textShadow: '0 2px 8px #000' }}>{l.sub}</div></div>
+    </AbsoluteFill>); }
+  const lt = t - 5.1; const k = ease(lt, .2, 1.9, (x: number) => x);
   return (<AbsoluteFill><Frame bg="#03050b">
-    <g transform={`translate(540,900) scale(${z}) translate(-540,-900)`}><svg x={-60} y={0} width={1200} height={1500} viewBox="0 0 1200 1500"><CityView t={t} w={1200} h={1500} wave={w} /></svg>
-      {/* проспект: фары и такси */}
-      <path d="M-60,1500 L1140,1420 L1140,1920 L-60,1920Z" fill="#07080d" />
-      {Array.from({ length: 8 }, (_, i) => { const x = ((i * 160 + t * 40) % 1300) - 100, y = 1500 + i * 30; return <g key={i}><circle cx={x} cy={y} r={7} fill="#fff4c0" /><circle cx={x + 26} cy={y} r={7} fill="#fff4c0" /><path d={`M${x + 13},${y} L${x - 120},${y + 200} L${x + 150},${y + 200}Z`} fill="#fff1b0" opacity={.06} /></g>; })}
-      <g transform={`translate(${lerp(200, 700, taxi)},${1720})`} opacity={win(t, 3.4, 3.8)}><rect x={-80} y={-40} width={160} height={60} rx={16} fill="#e8c23a" /><rect x={-24} y={-64} width={48} height={22} fill="#111" /><rect x={-24} y={-64} width={12} height={11} fill="#fff" /><rect x={0} y={-53} width={12} height={11} fill="#fff" /><circle cx={60} cy={-10} r={9} fill="#fff4c0" /><circle cx={60} cy={-10} r={60} fill="#fff4c0" opacity={.15} /></g>
-    </g>
-    <Back who="dias" x={900} y={1450} s={1.5} t={t} />
+    <Cam z={lerp(1.15, 1.05, ease(lt, 0, 2.5))} px={.5 + hx / 2500} py={.45 + hy / 2500}><WaveCity lit="city-lit.jpg" dark="city-blackout.jpg" k={k} t={t} id="wvm" />
+      {/* звёзды проступают, когда город погас */}
+      {Array.from({ length: 70 }, (_, j) => { const x = (j * 157) % 1080, y = (j * 89) % 520; return <circle key={j} cx={x} cy={y} r={1 + (j % 3) * .7} fill="#fff" opacity={clamp((k * 1.15 - x / 1080)) * (.4 + .4 * Math.sin(t * 3 + j))} />; })}</Cam>
+    <Back who="dias" x={900} y={1500} s={1.5} t={t} />
   </Frame>
-    <div style={{ position: 'absolute', left: 60, top: 1180, fontFamily: 'Unb', fontWeight: 800, fontSize: 34, color: '#cfe2ff', opacity: win(t, .4, .8) * (1 - win(t, 3.6, 4)) }}>З ━━━━━━━━━━━━▶ В</div>
+    <div style={{ position: 'absolute', left: 60, top: 250, fontFamily: 'Unb', fontWeight: 800, fontSize: 34, color: '#cfe2ff', opacity: win(lt, .1, .4) * (1 - win(lt, 2.0, 2.4)) }}>З ━━━━━━━━━━━━▶ В</div>
   </AbsoluteFill>);
 };
 

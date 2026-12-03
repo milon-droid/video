@@ -55,7 +55,7 @@ export const Footage: React.FC<{ t: number }> = ({ t }) => { const sx = noise('f
 // карта: регионы гаснут ровной линией с запада, молнии, города; front 0…1 — где фронт
 const CITIES: [string, number, number][] = [['Европа', 70, 250], ['Волгоград', 336, 292], ['Уральск', 434, 192], ['Атырау', 448, 356], ['Актобе', 518, 228], ['Алматы', 798, 512]];
 const KZ = [[47, 50], [51, 51.5], [55, 51], [61, 54], [69, 55.4], [76, 54], [80, 51], [87, 49], [82, 45], [80, 42.5], [74, 42.8], [70, 41.5], [66, 43], [61, 44], [56, 41.5], [53, 42], [51, 44.5], [47, 47]].map(([lo, la]) => [(lo - 20) * 14 + 60, (56 - la) * 40 + 40]);
-export const MapNews: React.FC<{ t: number; front: number; lightning?: boolean; arrow?: number; labels?: string[]; highlight?: string }> = ({ t, front, lightning = true, arrow = 0, labels, highlight }) => {
+export const MapNews: React.FC<{ t: number; front: number; lightning?: boolean; arrow?: number; labels?: string[]; highlight?: string; offList?: string[] }> = ({ t, front, lightning = true, arrow = 0, labels, highlight, offList }) => {
   const fx = lerp(40, 1120, front);
   return (<g>
     <rect width={TVW} height={TVH} fill="#0d1d3a" />
@@ -64,10 +64,10 @@ export const MapNews: React.FC<{ t: number; front: number; lightning?: boolean; 
     <path d={`M${KZ.map(p => p.join(',')).join(' L')}Z`} fill="#2b5287" stroke="#7fb2ff" strokeWidth={4} />
     <path d="M440,300 Q460,380 440,450 Q400,470 380,420 Q370,360 400,300Z" fill="#0d1d3a" />
     {/* темнота к западу от фронта — ровная граница */}
-    <rect x={0} y={0} width={fx} height={TVH} fill="#020308" opacity={.82} />
-    <rect x={fx - 40} y={0} width={40} height={TVH} fill="#9fc8ff" opacity={.25} /><path d={`M${fx},0 L${fx},${TVH}`} stroke="#cfe2ff" strokeWidth={4} opacity={.8} />
+    {!offList && <><rect x={0} y={0} width={fx} height={TVH} fill="#020308" opacity={.82} />
+    <rect x={fx - 40} y={0} width={40} height={TVH} fill="#9fc8ff" opacity={.25} /><path d={`M${fx},0 L${fx},${TVH}`} stroke="#cfe2ff" strokeWidth={4} opacity={.8} /></>}
     {lightning && Array.from({ length: 3 }, (_, i) => { const on = Math.sin(t * 9 + i * 2.1) > .85; const y = 120 + i * 200; return on ? <path key={i} d={`M${fx - 20},${y} l-30,40 l20,10 l-40,60`} stroke="#fff" strokeWidth={4} fill="none" /> : null; })}
-    {CITIES.map(([n, x, y]) => { const off = x < fx; const show = !labels || labels.includes(n); return (<g key={n} opacity={show ? 1 : .35}>
+    {CITIES.map(([n, x, y]) => { const off = offList ? offList.includes(n) : x < fx; const show = !labels || labels.includes(n); return (<g key={n} opacity={show ? 1 : .35}>
       <circle cx={x} cy={y} r={n === highlight ? 16 : 11} fill={off ? '#333a4a' : '#ffd23a'} stroke={n === highlight ? '#ff4a4a' : 'none'} strokeWidth={5} />{!off && <circle cx={x} cy={y} r={26} fill="#ffd23a" opacity={.25} />}
       <text x={x + 18} y={y - 14} fontFamily="Int" fontWeight={800} fontSize={n === 'Алматы' ? 38 : 30} fill={off ? '#8a90a0' : '#fff'} style={{ paintOrder: 'stroke' } as any} stroke="#0d1d3a" strokeWidth={6}>{n}</text></g>); })}
     {arrow > 0 && <g opacity={arrow}><path d={`M${fx + 20},380 L${fx + 20 + 200 * arrow},380`} stroke="#ff4a4a" strokeWidth={14} /><path d={`M${fx + 200 * arrow},350 l40,30 l-40,30Z`} fill="#ff4a4a" /></g>}

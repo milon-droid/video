@@ -6,6 +6,7 @@ import { Frame, tk, ShotP } from './common';
 import { Person, Phone, PhoneGlow } from './rig';
 import { Kitchen, Facade, CityView, Layer, View, Crows } from './sets';
 import { ChatScreen, WatchFace } from './ui';
+import { usePlates, PImg, Cam, Flock, Landmark, WaveCity, flick } from './plates';
 
 // ── 1. ХУК: лицо в темноте, «Не доставлено» в очках, «5 минут», удар в дверь, перемотка ──
 export const Hook: React.FC<ShotP> = ({ t }) => {
@@ -82,9 +83,15 @@ export const Title: React.FC<ShotP> = ({ t }) => {
 
 // ── 3. ФАСАД: подъём камеры к окну 3 этажа, вороны молча летят на восток ──
 export const FacadeShot: React.FC<ShotP> = ({ t }) => {
-  const tilt = ease(t, .3, 5.2, io);
-  return (<AbsoluteFill style={{ background: '#2a3256' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}><Facade t={t} tilt={tilt} />
-    {t > 1.4 && t < 3.6 && <g opacity={win(t, 1.4, 1.6) * (1 - win(t, 3.3, 3.6))}><ellipse cx={720} cy={520} rx={330} ry={190} fill="none" stroke="#ffc65a" strokeWidth={6} strokeDasharray="22 14" /><path d="M920,400 l90,-70" stroke="#ffc65a" strokeWidth={6} /><path d="M1010,330 l-30,0 m30,0 l0,30" stroke="#ffc65a" strokeWidth={6} fill="none" /></g>}
+  usePlates(['historic-street.jpg']);
+  const tilt = ease(t, .2, 5.2, io); const [hx, hy] = handheld(t, 2, 'fc');
+  return (<AbsoluteFill style={{ background: '#0a1028' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
+    <Cam z={lerp(1.42, 1.18, tilt)} px={lerp(.58, .62, tilt) + hx / 3000} py={lerp(.72, .38, tilt) + hy / 3000} r={lerp(1.2, -.6, tilt)}><PImg src="historic-street.jpg" />
+      {/* окно кухни на 2 этаже: тёплый свет чуть дышит */}
+      <rect x={846} y={600} width={46} height={84} fill="#ffcf7a" opacity={.25 + .12 * Math.sin(t * 3)} style={{ mixBlendMode: 'screen' } as any} /></Cam>
+    {/* сотни ворон: поток над городом на юг, к горам; близкие проносятся мимо камеры */}
+    <Flock t={t} t0={-.6} n={620} dx={1} dy={-.42} />
+    <rect width={1080} height={1920} fill="#0a1236" opacity={.12} />
   </svg></AbsoluteFill>);
 };
 

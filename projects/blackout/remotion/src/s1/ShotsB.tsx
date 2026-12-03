@@ -4,6 +4,7 @@ import { AbsoluteFill } from 'remotion';
 import { clamp, ease, handheld, io, lerp, mix, out, shake, shakeMany, spr, win, noise } from '../anim';
 import { Frame, tk, ShotP } from './common';
 import { Person, Phone, PhoneGlow, LOOKS, Who } from './rig';
+import { usePlates, PImg, Cam } from './plates';
 import { Kitchen, CityView, Layer, View } from './sets';
 import { ChatScreen, FeedScreen, WatchFace } from './ui';
 import { Trio } from './ShotsA';
@@ -39,15 +40,19 @@ export const Ripple: React.FC<ShotP> = ({ t }) => {
 
 // ── 12. ПОД СТОЛОМ: Бека «Сілкініс?..», Алихан кладёт ладонь на стол: «Не трясёт. Гудит.» ──
 export const Under: React.FC<ShotP> = ({ t, T }) => {
-  const v: View = { cx: 980, cy: 1000, z: lerp(.85, .95, t / 4.6), dx: Math.sin(t * 40) * 2, dy: Math.cos(t * 37) * 2 }; const dive = ease(t, .1, .5, out);
+  // v8: Бека не в центре — нырнул к ножке стола на переднем плане слева, руки на затылке; камера ниже, Алихан спокойно кладёт ладонь на стол
+  const v: View = { cx: 1060, cy: 1000, z: lerp(.82, .9, t / 4.6), dx: lerp(-120, -60, t / 4.6) + Math.sin(t * 40) * 2, dy: 40 + Math.cos(t * 37) * 2 }; const dive = ease(t, .1, .55, out); const palm = ease(t, 2.0, 2.6, io);
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen t={t} v={v} swing={.5} tremble={1.5} mid={<Layer v={v}>
-      <Person who="beka" pose="crouch" x={lerp(1150, 1080, dive)} y={lerp(760, 1180, dive)} s={1} t={t} expr="shock" talk={tk('beka', T)} seed={3} look={[.3, -.6]} tilt={-8} arms={[{ hand: [-160, -10], grip: 'open' }, { hand: [150, -20], grip: 'open' }]} />
-      <Person who="alik" x={700} y={760} s={1} t={t} hx={.35} expr="focus" talk={tk('alik', T)} seed={2} look={[.4, .6]} arms={[{ hand: [-80, 430] }, { hand: [170, 600], grip: 'open' }]} />
-      <Person who="dias" x={1500} y={740} s={.98} t={t} hx={-.4} expr="worried" seed={1} look={[-.8, 0]} />
+      <Person who="alik" x={1180} y={760} s={1} t={t} hx={-.25} expr="focus" talk={tk('alik', T)} seed={2} look={[-.5, .7]} arms={[{ hand: [-90, 430] }, { hand: [lerp(150, 120, palm), lerp(470, 610, palm)], grip: 'open' }]} />
+      <Person who="dias" x={1640} y={740} s={.98} t={t} hx={-.4} expr="worried" seed={1} look={[-.8, .4]} arms={[{ hand: [-60, 360], grip: 'hold' }, { hand: [130, 430] }]} />
+    </Layer>} front={<Layer v={v}>
+      <Person who="beka" pose="crouch" x={lerp(820, 780, dive)} y={lerp(900, 1080, dive)} s={1.05} t={t} hx={.45} expr="shock" talk={tk('beka', T)} seed={3} look={[.6, -.7]} tilt={-6}
+        arms={[{ hand: [-70, -60], grip: 'open', bend: -1 }, { hand: [80, -70], grip: 'open', bend: -1 }]} />
     </Layer>} />
   </Frame></AbsoluteFill>);
 };
+
 
 // ── 13. ИСТРЕБИТЕЛЬ: снаружи — низко над крышей сталинки, без огней; тень закрывает окно ──
 export const Jet: React.FC<ShotP> = ({ t }) => {
@@ -78,16 +83,19 @@ export const ShakeShot: React.FC<ShotP> = ({ t, T }) => {
 
 // ── 15. У ОКНА: трое со спины; на Абая люди вышли из машин; самолёт — точка над горами ──
 export const WindowShot: React.FC<ShotP> = ({ t, T }) => {
+  usePlates(['city-lit.jpg']);
   const who = tk('alik', T) ? 'alik' : null; const close = T >= 0 && t > 3.2; const west = ease(t, 6.0, 6.8, io);
   if (!close) return (<AbsoluteFill><Frame bg="#0e1220">
-    <svg x={0} y={0} width={1080} height={1920} viewBox="0 0 1080 1920"><g transform={`translate(${-60 + t * 6},0)`}><svg width={1200} height={1920} viewBox="0 0 1200 1920"><CityView t={t} w={1200} h={1300} jet={.72 + t * .05} /><Street t={t} /></svg></g></svg>
+    {/* v8: настоящий Алматы — Алатау, сталинки и панельки в кронах; самолёт — точка без огней над горами */}
+    <Cam z={lerp(1.22, 1.3, t / 9)} px={lerp(.47, .53, t / 9)} py={.5}><PImg src="city-lit.jpg" />
+      {(() => { const k = clamp((t - .5) / 3.2); return k > 0 && k < 1 ? <g transform={`translate(${lerp(80, 1000, k)},${lerp(330, 300, k)}) scale(.5)`} fill="#05070c"><path d="M-40,0 L30,-4 L44,0 L30,4Z" /><path d="M-4,0 L-22,-22 L-12,-22 L12,0 L-12,22 L-22,22Z" /></g> : null; })()}</Cam>
     <rect x={0} y={0} width={1080} height={1920} fill="none" stroke="#e9e2d6" strokeWidth={60} /><path d="M540,0 L540,1300 M0,700 L1080,700" stroke="#e9e2d6" strokeWidth={30} />
     <rect x={0} y={1300} width={1080} height={80} fill="#e9e2d6" />
     <Back who="alik" x={220} y={1420} s={1.2} t={t} /><Back who="beka" x={560} y={1500} s={1.3} t={t} turn={tk('beka', T) ? -.5 : 0} /><Back who="dias" x={890} y={1440} s={1.2} t={t} />
   </Frame></AbsoluteFill>);
   // крупно Алихан, лицо в холодном свете окна; на «с запада» — взгляд и камера влево
   return (<AbsoluteFill><Frame bg="#0e1220" rim="#cfe2ff">
-    <g style={{ filter: 'blur(8px)' }}><svg width={1080} height={1920} viewBox="0 0 1080 1920"><g transform={`translate(${-200 + west * 300},0) scale(1.6)`}><CityView t={t} w={1200} h={1300} /></g></svg></g>
+    <g style={{ filter: 'blur(8px)' }}><Cam z={1.7} px={lerp(.62, .4, west)} py={.45}><PImg src="city-lit.jpg" /></Cam></g>
     <rect width={1080} height={1920} fill="#0a1020" opacity={.35} />
     <Person who="alik" x={lerp(560, 640, west)} y={820} s={1.7} t={t} hx={lerp(.2, -.6, west)} look={[lerp(.3, -1, west), -.1]} expr="focus" talk={tk('alik', T)} seed={2} L={{ dark: .55 }} rimId="rimCold" />
     <Person who="beka" x={-60} y={980} s={1.6} t={t} hx={.6} look={[1, 0]} expr="worried" seed={3} L={{ dark: .7 }} rimId="rimCold" />
@@ -168,10 +176,29 @@ const TvBig: React.FC<{ t: number; children: React.ReactNode; z?: number; heads?
     {heads && <><Back who="alik" x={250} y={1500} s={1.25} t={t} /><Back who="beka" x={820} y={1560} s={1.35} t={t} /></>}
   </Frame></AbsoluteFill>); };
 
-// ── 20. ЭКСТРЕННЫЙ ВЫПУСК: диктор → видео очевидцев ──
-export const News: React.FC<ShotP> = ({ t, T }) => (<TvBig t={t} z={lerp(1, 1.08, t / 6.6)}>{t < 2.0 ? <><Studio t={t} talk={tk('anchor', T)} expr="neutral" /><Lower t={t} /></> : <><Footage t={t} /><Lower t={t} title="ЕВРОПА · ЮГ РОССИИ" /></>}</TvBig>);
-// ── 21. КАРТА: тёмные регионы, молнии ──
-export const MapShot: React.FC<ShotP> = ({ t, T }) => (<TvBig t={t} z={lerp(1.05, 1.15, t / 4.6)}><MapNews t={t} front={lerp(.3, .34, t / 4.6)} /><Lower t={t} title="АНОМАЛЬНЫЕ ГРОЗЫ" /></TvBig>);
+// ── 20–21 v8: НОВОСТНОЙ ПОТОК — диктор, потом видео очевидцев из разных городов (без прогнозов, только факты) ──
+const CLIPS = [
+  { src: 'tv-eastern-europe.jpg', place: 'ВАРШАВА', time: '19:41', title: 'ЕВРОПА БЕЗ СВЕТА' },
+  { src: 'tv-russia.jpg', place: 'РОСТОВ-НА-ДОНУ', time: '19:52', title: 'ЮГ РОССИИ' },
+  { src: 'tv-substation-strike.jpg', place: 'ВОЛГОГРАД · ПОДСТАНЦИЯ', time: '19:57', title: 'АНОМАЛЬНЫЕ ГРОЗЫ', bolt: true },
+  { src: 'tv-substation-aftermath.jpg', place: 'ВОЛГОГРАД', time: '19:58', title: 'АНОМАЛЬНЫЕ ГРОЗЫ' },
+];
+export const Reel: React.FC<{ t: number; c: typeof CLIPS[number]; lt: number }> = ({ t, c, lt }) => {
+  const sx = noise('rx' + c.src, t, 4) * 14, sy = noise('ry' + c.src, t, 4) * 10; const z = lerp(1.06, 1.16, clamp(lt / 2.4));
+  const bolt = c.bolt && ((lt > .5 && lt < .62) || (lt > .78 && lt < .86));
+  return (<g><svg width={TVW} height={TVH}><g transform={`translate(${TVW / 2 + sx},${TVH / 2 + sy}) scale(${z}) translate(${-TVW / 2},${-TVH / 2})`}><PImg src={c.src} w={TVW} h={TVH} /></g>
+    {bolt && <rect width={TVW} height={TVH} fill="#dfe8ff" opacity={.55} />}
+    {Array.from({ length: 5 }, (_, i) => <rect key={i} y={(i * 173 + t * 260) % TVH} width={TVW} height={3} fill="#fff" opacity={.06} />)}</svg>
+    {lt < .12 && <rect width={TVW} height={TVH} fill="#fff" opacity={.35 * (1 - lt / .12)} />}
+    <rect x={30} y={30} width={262} height={56} fill="rgba(0,0,0,.6)" /><circle cx={56} cy={58} r={10} fill="#ff3030" opacity={Math.sin(t * 8) > 0 ? 1 : .3} /><text x={76} y={70} fontFamily="Int" fontWeight={800} fontSize={30} fill="#fff">ОЧЕВИДЕЦ</text>
+    <rect x={TVW - 40 - (c.place.length * 19 + 110)} y={30} width={c.place.length * 19 + 110} height={56} fill="rgba(0,0,0,.6)" />
+    <text x={TVW - 56} y={70} textAnchor="end" fontFamily="Int" fontWeight={700} fontSize={28} fill="#fff">{c.place} · {c.time}</text></g>);
+};
+const reelAt = (t: number, list: number[], t0: number, step: number) => { const k = Math.min(list.length - 1, Math.max(0, Math.floor((t - t0) / step))); return { c: CLIPS[list[k]], lt: t - t0 - k * step }; };
+export const News: React.FC<ShotP> = ({ t, T }) => { usePlates(CLIPS.map(c => c.src)); const r = reelAt(t, [0, 1], 2.0, 2.3);
+  return (<TvBig t={t} z={lerp(1, 1.08, t / 6.6)}>{t < 2.0 ? <><Studio t={t} talk={tk('anchor', T)} expr="neutral" /><Lower t={t} /></> : <><Reel t={t} c={r.c} lt={r.lt} /><Lower t={t} title={r.c.title} /></>}</TvBig>); };
+export const MapShot: React.FC<ShotP> = ({ t, T }) => { usePlates(CLIPS.map(c => c.src)); const r = reelAt(t, [2, 3], 0, 2.3);
+  return (<TvBig t={t} z={lerp(1.05, 1.15, t / 4.6)}><Reel t={t} c={r.c} lt={r.lt} /><Lower t={t} title={r.c.title} /></TvBig>); };
 
 // ── 22. РОВНАЯ ЛИНИЯ: Алихан у экрана; наша графика подчёркивает: это не пятна, это фронт ──
 export const LineShot: React.FC<ShotP> = ({ t, T }) => {
@@ -197,9 +224,9 @@ export const Paper: React.FC<ShotP> = ({ t, T }) => {
   </AbsoluteFill>);
 };
 
-// ── 24. «ВРЕМЯ ДО АЛМАТЫ —»: обрыв на полуслове ──
+// ── 24. v8: диктор только констатирует факт — «В Атырау погас свет»; обрыв на полуслове ──
 export const Final: React.FC<ShotP> = ({ t, T }) => (<TvBig t={t} z={lerp(1.2, 1.55, ease(t, 0, 3.5, io))} heads={false}><Studio t={t} talk={tk('anchor', T)} expr="worried" look={[0, 0]} />
-  <g transform="translate(640,40) scale(.38)"><rect x={-10} y={-10} width={TVW + 20} height={TVH + 20} fill="#fff" /><MapNews t={t} front={.42} labels={['Алматы', 'Актобе', 'Атырау']} highlight="Алматы" lightning={false} /></g>
-  <Lower t={t} title="ФРОНТ ИДЁТ НА ВОСТОК" ticker="ВРЕМЯ ДО АЛМАТЫ — · ВРЕМЯ ДО АЛМАТЫ — · " /></TvBig>);
+  <g transform="translate(640,40) scale(.38)"><rect x={-10} y={-10} width={TVW + 20} height={TVH + 20} fill="#fff" /><MapNews t={t} front={0} labels={['Атырау', 'Уральск', 'Актобе']} offList={t > .6 ? ['Атырау', 'Уральск', 'Актобе', 'Европа', 'Волгоград'] : ['Уральск', 'Актобе', 'Европа', 'Волгоград']} highlight="Атырау" lightning={false} /></g>
+  <Lower t={t} title="АТЫРАУ БЕЗ СВЕТА" ticker="НЕТ СВЯЗИ С АТЫРАУ · ОБЕСТОЧЕНЫ УРАЛЬСК И АКТОБЕ · " /></TvBig>);
 
 export const MAP_B: Record<string, React.FC<any>> = { ripple: Ripple, under: Under, jet: Jet, shake: ShakeShot, window: WindowShot, feed: FeedShot, dchat: DChat, mama: Mama, tvOn: TvOn, news: News, map: MapShot, line: LineShot, paper: Paper, final: Final };

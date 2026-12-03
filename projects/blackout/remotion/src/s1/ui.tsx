@@ -37,16 +37,26 @@ export const Captions: React.FC<{ t: number; caps: any[]; top?: number }> = ({ t
   </div>);
 };
 
-// ── улики: штамп с лупой → улетает в счётчик ──
+// ── улики v8: бирка вещдока на нитке (крафт, дырочка, печатный текст, красный штамп) → улетает в счётчик-папку ──
 export const Clues: React.FC<{ t: number; showCount: boolean }> = ({ t, showCount }) => {
-  const got = CLUES.filter(c => t >= c.t + 1.6).length; const cur = CLUES.find(c => t >= c.t && t < c.t + 2.2);
+  const got = CLUES.filter(c => t >= c.t + 2.0).length; const cur = CLUES.find(c => t >= c.t && t < c.t + 2.6);
+  const kraft = '#d8c296', ink = '#2a1d10', red = '#b3261e';
   return (<>
-    {showCount && got > 0 && <div style={{ position: 'absolute', right: 48, top: 126, padding: '8px 16px', borderRadius: 12, background: 'rgba(8,10,18,.62)', border: '2px solid rgba(255,198,90,.6)', color: '#ffc65a', fontFamily: DISP, fontWeight: 800, fontSize: 24, letterSpacing: 1, transform: `scale(${1 + .25 * Math.max(0, 1 - (t - (CLUES[got - 1].t + 1.6)) * 4)})` }}>🔍 УЛИКИ {got}/{CLUE_TOTAL}</div>}
-    {cur && (() => { const a = t - cur.t, k = spr(t, cur.t, { damping: 11, stiffness: 180 }), fly = out(win(a, 1.5, 2.1));
-      return (<div style={{ position: 'absolute', left: lerp(110, 700, fly), top: lerp(1560, 130, fly), width: 860, transform: `scale(${lerp(k, .2, fly)}) rotate(${lerp(-4, 0, k)}deg)`, transformOrigin: '0 0', opacity: 1 - fly * .8 }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 16, padding: '14px 26px', background: '#ffc65a', color: '#140c04', borderRadius: 10, boxShadow: '0 10px 30px rgba(0,0,0,.6)', border: '4px solid #140c04' }}>
-          <span style={{ fontFamily: DISP, fontWeight: 900, fontSize: 30 }}>УЛИКА #{cur.n}</span>
-          <span style={{ fontFamily: SUBF, fontWeight: 700, fontSize: 30 }}>{cur.text}</span></div></div>); })()}
+    {showCount && got > 0 && <div style={{ position: 'absolute', right: 48, top: 122, display: 'flex', alignItems: 'center', gap: 8, padding: '6px 14px 6px 10px', background: kraft, color: ink, fontFamily: 'JBM', fontWeight: 800, fontSize: 24,
+      clipPath: 'polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%)', transform: `scale(${1 + .3 * Math.max(0, 1 - (t - (CLUES[got - 1].t + 2.0)) * 4)})`, boxShadow: '0 4px 14px rgba(0,0,0,.5)' }}>
+      <span style={{ width: 10, height: 10, borderRadius: 5, background: '#3a2a18', marginLeft: 6 }} />ВЕЩДОКИ {got}/{CLUE_TOTAL}</div>}
+    {cur && (() => { const a = t - cur.t; const drop = spr(t, cur.t, { damping: 9, stiffness: 120 }); const sw = Math.sin(a * 5.5) * 7 * Math.exp(-a * 1.6);
+      const fly = out(win(a, 1.9, 2.5)); const typed = cur.text.slice(0, Math.round(cur.text.length * win(a, .35, 1.15))); const st = spr(t, cur.t + .3, { damping: 10, stiffness: 260 });
+      return (<div style={{ position: 'absolute', left: lerp(80, 860, fly), top: lerp(300, 120, fly), transform: `scale(${lerp(1, .15, fly)})`, transformOrigin: '0 0', opacity: 1 - fly }}>
+        <div style={{ position: 'absolute', left: 52, top: -400, width: 3, height: 400 + 0, background: '#e9e2d2', opacity: .8, transform: `translateY(${(drop - 1) * 300}px)` }} />
+        <div style={{ position: 'relative', width: 600, transform: `translateY(${(drop - 1) * 300}px) rotate(${sw - 2}deg)`, transformOrigin: '52px 0' }}>
+          <div style={{ background: `linear-gradient(170deg, #e6d3aa, ${kraft} 60%, #c8ae7c)`, clipPath: 'polygon(36px 0,100% 0,100% 100%,36px 100%,0 calc(100% - 36px),0 36px)', padding: '22px 28px 22px 86px', boxShadow: '0 12px 30px rgba(0,0,0,.6)', minHeight: 120 }}>
+            <div style={{ position: 'absolute', left: 38, top: 50, width: 28, height: 28, borderRadius: 14, background: '#1a120a', boxShadow: 'inset 0 0 0 5px #b89a64' }} />
+            <div style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 22, color: red, letterSpacing: 2 }}>ДЕЛО «БЛЭКАУТ» · №{cur.n}</div>
+            <div style={{ marginTop: 8, fontFamily: 'JBM', fontWeight: 700, fontSize: 31, lineHeight: 1.25, color: ink }}>{typed}<span style={{ opacity: a < 1.2 && Math.floor(a * 6) % 2 ? 1 : 0 }}>▍</span></div></div>
+          <div style={{ position: 'absolute', right: 18, bottom: -26, padding: '4px 14px', border: `5px solid ${red}`, borderRadius: 8, color: red, fontFamily: DISP, fontWeight: 900, fontSize: 34, letterSpacing: 3,
+            transform: `rotate(-9deg) scale(${lerp(2.2, 1, st)})`, opacity: a > .3 ? .9 : 0, mixBlendMode: 'multiply' as any, background: 'rgba(216,194,150,.35)' }}>УЛИКА</div>
+        </div></div>); })()}
   </>);
 };
 
