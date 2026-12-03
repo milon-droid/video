@@ -106,11 +106,15 @@ const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string
     return (<g key={i}><path d={d} fill={lt.sh(col)} /><path d={d} fill={lt.lit(col)} transform={`translate(${lt.dir[0] * 6},${lt.dir[1] * 6}) scale(.94)`} style={{ transformOrigin: `${x0}px ${y0}px`, transformBox: 'view-box' } as any} />
       {tip && <path d={lock(lerp(x0, x1, .55) + o * .7, lerp(y0, y1, .55), x1 + o, y1, w * .5, b * .4)} fill={lt.lit(tip)} />}
       <path d={`M${lerp(x0, x1, .2) + o * .5},${lerp(y0, y1, .2)} Q${lerp(x0, x1, .45) + o * .7 + (b || 0) * .4},${lerp(y0, y1, .45)} ${lerp(x0, x1, .65) + o * .8},${lerp(y0, y1, .65)}`} stroke={hl} strokeWidth={4} fill="none" strokeLinecap="round" opacity={.75} /></g>); })}</g>);
-  if (who === 'dias') { // comma hair: объёмная шторка на пробор, пряди-запятые у висков
-    if (back) return <path d="M-106,-20 Q-122,-144 0,-162 Q122,-144 106,-20 Q102,10 94,22 L-94,22 Q-102,10 -106,-20Z" fill={lt.sh(c)} />;
-    return (<g><Cel id={uid + 'h'} lt={lt} c={c} off={10} d={`M-110,-14 Q-130,-156 -6,-178 Q122,-172 112,-22 Q104,-70 ${80 + o},-60 Q${48 + o},-70 ${26 + o},-110 Q${12 + o},-92 ${-8 + o},-114 Q${-34 + o},-70 ${-80 + o},-58 Q-104,-66 -110,-14Z`} />
-      <Locks col={c} ls={[[2, -148, -74, -60, 30, -26], [16, -148, 82, -62, 28, 24], [-40, -150, -110, -24, 26, -22], [46, -150, 112, -28, 26, 22], [-14, -156, -40, -78, 18, -10], [30, -156, 56, -80, 18, 10]]} />
-      <path d={`M${-70 + o * .5},-150 Q${-36 + o * .5},-172 ${-2 + o * .5},-164 M${74 + o * .5},-146 Q${44 + o * .5},-170 ${18 + o * .5},-164`} stroke={hl} strokeWidth={7} fill="none" strokeLinecap="round" opacity={.85} /></g>); }
+  if (who === 'dias') { // короткая стрижка с текстурной чёлкой: пряди-кончики падают на лоб, уложены чуть вправо
+    if (back) return <path d="M-102,-6 Q-116,-130 0,-152 Q116,-130 102,-6 L92,14 L-92,14Z" fill={lt.sh(c)} />;
+    // линия роста: кончики (tip) и впадины между прядями, справа налево
+    const hl2: [number, number][] = [[102, -4], [100, -52], [86, -62], [74, -86], [60, -60], [44, -90], [26, -58], [10, -92], [-8, -62], [-22, -94], [-40, -66], [-56, -92], [-72, -70], [-86, -84], [-98, -52], [-102, -4]];
+    let line = ''; for (let i = 1; i < hl2.length; i++) { const [x0, y0] = hl2[i - 1], [x1, y1] = hl2[i]; const tip = y1 > y0; line += ` Q${(x0 + x1) / 2 + (tip ? 6 : -2) + o},${(y0 + y1) / 2 + (tip ? 6 : -4)} ${x1 + (i > 0 && i < hl2.length - 1 ? o : 0)},${y1}`; }
+    const top = `M-102,-4 Q-112,-96 -90,-128 Q-80,-142 -64,-146 Q-58,-160 -36,-160 Q-20,-172 ${4 + o * .4},-168 Q${24 + o * .4},-176 ${46 + o * .4},-166 Q${70 + o * .4},-162 ${84 + o * .3},-146 Q112,-120 104,-60 L102,-4`;
+    return (<g><Cel id={uid + 'h'} lt={lt} c={c} off={9} d={`${top}${line}Z`} />
+      <g fill="none" stroke={lt.sh(c)} strokeWidth={4} strokeLinecap="round" opacity={.9}>{[[-60, -138, -66, -100], [-30, -150, -30, -104], [0, -156, 4, -104], [30, -152, 38, -102], [60, -140, 68, -100]].map(([x0, y0, x1, y1], i) => <path key={i} d={`M${x0 + o * .4},${y0} Q${x0 + 8 + o * .6},${(y0 + y1) / 2} ${x1 + o},${y1}`} />)}</g>
+      <path d={`M${-50 + o * .4},-150 Q${0 + o * .5},-170 ${56 + o * .5},-150`} stroke={hl} strokeWidth={6} fill="none" strokeLinecap="round" opacity={.75} /></g>); }
   if (who === 'beka') { // текстурный кроп: короткие виски, торчащие пряди с медными кончиками
     if (back) return null;
     return (<g><Cel id={uid + 'h'} lt={lt} c={mix(P.hair, P.skin, .45)} off={8} d="M-96,14 Q-100,-100 0,-124 Q100,-100 96,14 Q92,-40 80,-62 Q0,-80 -80,-62 Q-92,-40 -96,14Z" />

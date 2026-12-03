@@ -4,7 +4,7 @@ const [id, out, ...times] = process.argv.slice(2); const dir = '/tmp/claude-0/sh
 const BX = '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
 const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts') });
 const comp = await selectComposition({ serveUrl, id, browserExecutable: BX, inputProps: { audio: false } });
-const files = []; for (const [i, s] of times.entries()) { const f = path.join(dir, `${String(i).padStart(3, '0')}.jpg`); await renderStill({ composition: comp, serveUrl, frame: Math.min(comp.durationInFrames - 1, Math.round(+s * 30)), output: f, imageFormat: 'jpeg', jpegQuality: 80, browserExecutable: BX, scale: +(process.env.SCALE || .3), inputProps: { audio: false } }); files.push([f, s]); }
+const files = []; for (const [i, s] of times.entries()) { const f = path.join(dir, `${String(i).padStart(3, '0')}.jpg`); await renderStill({ composition: comp, serveUrl, frame: Math.min(comp.durationInFrames - 1, Math.round(+s * 30)), output: f, imageFormat: 'jpeg', jpegQuality: 80, browserExecutable: BX, chromiumOptions: { gl: 'angle' }, scale: +(process.env.SCALE || .3), inputProps: { audio: false } }); files.push([f, s]); }
 execSync(`python3 -c "
 import sys,glob
 from PIL import Image, ImageDraw
