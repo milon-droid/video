@@ -107,13 +107,24 @@ export const Black: React.FC<ShotP> = () => <AbsoluteFill style={{ background: '
 // ── 31. СТУК: частые отчаянные удары, луч фонарика Беки дрожит на двери ──
 const HITS = [0, .22, .42, .6, .78, .98, 1.15, 1.3, 1.5, 1.68, 3.0, 3.25, 3.5];
 export const Door: React.FC<ShotP> = ({ t, T }) => {
-  const turn = ease(t, .05, .35); const who = tk('alik', T) ? 'alik' : 'dias';
+  // v10 тревожнее: камера вздрагивает на ударах, силуэты дёргаются, ручку дёргают снаружи, красный пульс сердца
+  const last = HITS.filter(h => h <= t).pop() ?? -9; const k = Math.max(0, 1 - (t - last) * 5); const [jx, jy] = [Math.sin(t * 80) * 10 * k, Math.cos(t * 67) * 8 * k];
+  const handle = win(t, 4.4, 4.75) - win(t, 5.25, 5.6) + (t > 4.75 && t < 5.25 ? Math.sin(t * 40) * .12 : 0);
+  const flinch = (who: string) => (tk(who, T) ? 0 : -k * 14);
   return (<AbsoluteFill><Frame bg="#000" rim="#ffe9b0">
-    <svg width={1080} height={1920}><g transform={`translate(540,800) scale(${lerp(1, 1.15, ease(t, 0, 7))}) translate(-540,-800)`}><Hallway t={t} hits={HITS} beam={win(t, .1, .4)} /></g></svg>
-    <Back who="alik" x={150} y={1560} s={1.35} t={t} turn={tk('alik', T) ? .6 : 0} /><Back who="dias" x={540} y={1640} s={1.45} t={t} turn={tk('dias', T) ? -.4 : 0} /><Back who="beka" x={930} y={1580} s={1.4} t={t} turn={tk('beka', T) ? -.6 : 0} />
-    <path d={`M960,1500 L${560 + Math.sin(t * 7) * 12},900`} stroke="#fff3d0" strokeWidth={90} opacity={.08 * win(t, .1, .4)} strokeLinecap="round" />
+    <g transform={`translate(${jx},${jy})`}>
+      <svg width={1080} height={1920}><g transform={`translate(540,800) scale(${lerp(1, 1.18, ease(t, 0, 7))}) translate(-540,-800)`}><Hallway t={t} hits={HITS} beam={win(t, .1, .4)} handle={handle} /></g></svg>
+      <g transform={`translate(0,${flinch('alik')})`}><Back who="alik" x={150} y={1560} s={1.35} t={t} turn={tk('alik', T) ? .6 : 0} /></g>
+      <g transform={`translate(0,${flinch('dias')})`}><Back who="dias" x={540} y={1640} s={1.45} t={t} turn={tk('dias', T) ? -.4 : handle > .3 ? .2 : 0} /></g>
+      <g transform={`translate(0,${flinch('beka')})`}><Back who="beka" x={930} y={1580} s={1.4} t={t} turn={tk('beka', T) ? -.6 : 0} /></g>
+    </g>
+    <Pulse t={t} bpm={t > 4.4 ? 130 : 96} />
   </Frame></AbsoluteFill>);
 };
+// красный пульс по краям кадра в такт сердцу
+export const Pulse: React.FC<{ t: number; bpm: number; o?: number }> = ({ t, bpm, o = 1 }) => { const ph = (t * bpm / 60) % 1; const beat = Math.exp(-ph * 9) + .6 * Math.exp(-Math.max(0, ph - .18) * 12) * (ph > .18 ? 1 : 0);
+  return <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}><defs><radialGradient id="pulseR" cx=".5" cy=".5" r=".72"><stop offset=".55" stopColor="#ff0a1a" stopOpacity={0} /><stop offset="1" stopColor="#ff0a1a" stopOpacity={.5} /></radialGradient></defs>
+    <rect width={1080} height={1920} fill="url(#pulseR)" opacity={o * (.25 + .75 * beat)} /></svg>; };
 
 // ── 32. ГЛАЗОК: за дверью абсолютная темнота ──
 export const Peep: React.FC<ShotP> = ({ t }) => {
@@ -124,7 +135,10 @@ export const Peep: React.FC<ShotP> = ({ t }) => {
     {/* темнота «дышит»: едва заметное шевеление */}
     <circle cx={540 + noise('px', t, .6) * 40} cy={900 + noise('py', t, .6) * 30} r={120 + Math.sin(t * 2) * 10} fill="#11141c" opacity={.35 * win(t, 1.0, 2.0)} style={{ filter: 'blur(30px)' }} />
     <path d="M240,900 Q540,860 840,900" stroke="#fff" strokeWidth={2} opacity={.05} />
-  </svg></AbsoluteFill>);
+    {/* v10: за дверью кто-то проходит — тень перекрывает глазок */}
+    <clipPath id="ppC"><circle cx={540} cy={900} r={lerp(200, 430, k)} /></clipPath>
+    <g clipPath="url(#ppC)"><ellipse cx={lerp(-200, 1300, ease(t, 2.0, 2.55))} cy={900} rx={260} ry={520} fill="#000" opacity={t > 2.0 && t < 2.6 ? .92 : 0} style={{ filter: 'blur(14px)' }} /></g>
+  </svg><Pulse t={t} bpm={140} /></AbsoluteFill>);
 };
 
 // ── 33. ТИТР: «КТО-ТО СТУЧИТ», «ЧАСТЬ 2 →»; последние три удара ──
@@ -133,6 +147,7 @@ export const End: React.FC<ShotP> = ({ t }) => {
   return (<AbsoluteFill style={{ background: '#000', alignItems: 'center', justifyContent: 'center', display: 'flex', flexDirection: 'column' }}>
     <div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 110, color: '#e5383b', letterSpacing: -2, transform: `scale(${1 + k * .06}) translateX(${k * 8 * Math.sin(t * 90)}px)`, textShadow: `0 0 ${30 + k * 40}px rgba(229,56,59,.7)`, opacity: win(t, .15, .3), textAlign: 'center', lineHeight: 1 }}>КТО-ТО<br />СТУЧИТ</div>
     <div style={{ marginTop: 60, fontFamily: 'Unb', fontWeight: 800, fontSize: 54, color: '#f4f1ea', opacity: win(t, 1.9, 2.2), letterSpacing: 4 }}>ЧАСТЬ 2 →</div>
+    <Pulse t={t} bpm={150} o={.8} />
   </AbsoluteFill>);
 };
 
@@ -143,11 +158,11 @@ export const Cta: React.FC<ShotP> = ({ t }) => {
     { at: 2.6, x: 540, y: 1360, ic: '🔔', big: 'ПОДПИСКА', small: 'часть 2 — когда дадут свет', col: '#7fb2ff' }];
   return (<AbsoluteFill style={{ background: '#020306' }}>
     <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}><defs><radialGradient id="ctaB"><stop offset="0" stopColor="#fff3d0" stopOpacity=".5" /><stop offset=".5" stopColor="#ffe9b0" stopOpacity=".15" /><stop offset="1" stopColor="#ffe9b0" stopOpacity="0" /></radialGradient></defs>
-      {items.map((it, i) => { const k = t > it.at ? clamp((t - it.at) * 6) * (.92 + .08 * Math.sin(t * 9 + i)) : 0; return <g key={i}><path d={`M${[180, 540, 900][i]},1920 L${it.x - 300},${it.y} L${it.x + 300},${it.y}Z`} fill="#fff3d0" opacity={k * .05} /><ellipse cx={it.x} cy={it.y} rx={470} ry={190} fill="url(#ctaB)" opacity={k} /></g>; })}
+      {items.map((it, i) => { const k = t > it.at ? clamp((t - it.at) * 6) * (.92 + .08 * Math.sin(t * 9 + i)) : 0; return <g key={i}><path d={`M${[180, 540, 900][i]},1920 L${it.x - 300},${it.y} L${it.x + 300},${it.y}Z`} fill="#fff3d0" opacity={k * .05} /><ellipse cx={it.x} cy={it.y} rx={470} ry={190} fill="url(#ctaB)" opacity={k * .55} /></g>; })}
     </svg>
     {items.map((it, i) => { const k = spr(t, it.at + .05, { damping: 12, stiffness: 160 }); return (<div key={i} style={{ position: 'absolute', left: 90, width: 900, top: it.y - 120, display: 'flex', alignItems: 'center', gap: 34, opacity: t > it.at ? 1 : 0, transform: `scale(${.7 + .3 * k})` }}>
-      <div style={{ width: 170, height: 170, borderRadius: 85, background: it.col, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 96, color: '#fff', boxShadow: `0 0 50px ${it.col}`, transform: i === 0 && t > 4 ? `scale(${1 + .12 * Math.max(0, Math.sin((t - 4) * 8))})` : undefined }}>{it.ic}</div>
-      <div><div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 60, color: '#fff', lineHeight: 1 }}>{it.big}</div><div style={{ marginTop: 10, fontFamily: 'Rub', fontWeight: 600, fontSize: 34, color: '#d8d2c4', lineHeight: 1.15 }}>{it.small}</div></div></div>); })}
+      <div style={{ width: 170, height: 170, borderRadius: 85, background: it.col, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 96, color: '#fff', boxShadow: `0 0 18px ${it.col}88`, transform: i === 0 && t > 4 ? `scale(${1 + .12 * Math.max(0, Math.sin((t - 4) * 8))})` : undefined }}>{it.ic}</div>
+      <div><div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 60, color: '#fff', lineHeight: 1 }}>{it.big}</div><div style={{ marginTop: 12, fontFamily: 'Rub', fontWeight: 600, fontSize: 42, color: '#ece6d8', lineHeight: 1.15 }}>{it.small}</div></div></div>); })}
     <div style={{ position: 'absolute', left: 0, right: 0, top: 1650, textAlign: 'center', fontFamily: 'Unb', fontWeight: 800, fontSize: 36, color: '#e5383b', letterSpacing: 6, opacity: win(t, 3.6, 4.0) }}>БЛЭКАУТ · ЧАСТЬ 2 СКОРО</div>
   </AbsoluteFill>);
 };

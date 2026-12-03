@@ -289,21 +289,31 @@ export const Facade: React.FC<{ t: number; tilt: number }> = ({ t, tilt }) => {
 };
 
 // ── прихожая: дерматиновая дверь с пуговицами, луч фонарика ──
-export const Hallway: React.FC<{ t: number; hits: number[]; beam?: number; under?: number }> = ({ t, hits, beam = 1, under = 0 }) => {
-  const id = useId().replace(/:/g, ''); const last = hits.filter(h => h <= t).pop() ?? -9; const k = Math.max(0, 1 - (t - last) * 6); const bx = 540 + Math.sin(t * 7) * 12 * beam + noise('bm', t, 3) * 14;
+// v10: дверь с объёмом (откосы, тень ручки по свету фонаря), фонарь — реальный источник снизу справа (конус + пятно, мигает батарея),
+// ручка дёргается (handle 0…1), удар — дверь вздрагивает; пыли минимум
+export const Hallway: React.FC<{ t: number; hits: number[]; beam?: number; under?: number; handle?: number }> = ({ t, hits, beam = 1, under = 0, handle = 0 }) => {
+  const id = useId().replace(/:/g, ''); const last = hits.filter(h => h <= t).pop() ?? -9; const k = Math.max(0, 1 - (t - last) * 6);
+  const drop = noise('bat', t, 2.2) > .55 ? .45 : 1; const fl = beam * drop * (.94 + .06 * Math.sin(t * 31));
+  const bx = 560 + Math.sin(t * 1.7) * 26 + noise('bm', t, 3) * 14, by = 900 + noise('bmy', t, 2) * 16;
   return (<g>
-    <defs><Grad id={id + 'b'} stops={[[0, '#fff3d0', .85], [.35, '#ffe9b0', .35], [1, '#ffe9b0', 0]]} r /></defs>
+    <defs><Grad id={id + 'b'} stops={[[0, '#fff3d0', .8], [.35, '#ffe9b0', .3], [1, '#ffe9b0', 0]]} r />
+      <linearGradient id={id + 'c'} x1="1" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#fff3d0" stopOpacity={.22} /><stop offset="1" stopColor="#fff3d0" stopOpacity={0} /></linearGradient>
+      <linearGradient id={id + 'd'} x1="0" x2="1"><stop offset="0" stopColor="#2c1611" /><stop offset=".5" stopColor="#3a1d15" /><stop offset="1" stopColor="#24120e" /></linearGradient></defs>
     <rect width={1080} height={1920} fill="#07080c" />
-    <g transform={`translate(${k * 4 * Math.sin(t * 90)},0)`}>
-      <rect x={250} y={380} width={580} height={1300} fill="#24120e" /><rect x={230} y={360} width={620} height={1340} fill="none" stroke="#3a2a22" strokeWidth={30} />
-      {Array.from({ length: 5 }, (_, r) => Array.from({ length: 3 }, (_, c) => <circle key={r + '-' + c} cx={340 + c * 200} cy={520 + r * 250} r={10} fill="#5a3a28" />))}
-      <path d="M340,520 L540,770 L740,520 M340,770 L540,1020 L740,770 M340,1020 L540,1270 L740,1020 M340,1270 L540,1520 L740,1270" fill="none" stroke="#1a0c08" strokeWidth={5} opacity={.7} />
+    {/* стена и откосы проёма (глубина) */}
+    <path d="M200,330 L880,330 L850,360 L230,360Z" fill="#1c1a1f" /><path d="M200,330 L230,360 L230,1700 L200,1740Z" fill="#232127" /><path d="M880,330 L850,360 L850,1700 L880,1740Z" fill="#121116" />
+    <g transform={`translate(540,1040) scale(${1 + k * .004}) translate(-540,-1040) translate(${k * 3 * Math.sin(t * 90)},0)`}>
+      <rect x={250} y={380} width={580} height={1300} fill={`url(#${id}d)`} />
+      {[[300, 440, 480, 520], [300, 1000, 480, 600]].map(([x, y, w, h], i) => <g key={i}><rect x={x} y={y} width={w} height={h} rx={6} fill="none" stroke="#1a0c08" strokeWidth={10} opacity={.6} /><path d={`M${x + 6},${y + h - 4} L${x + w - 4},${y + h - 4} L${x + w - 4},${y + 6}`} stroke="#5a3424" strokeWidth={4} fill="none" opacity={.5} /></g>)}
       <circle cx={540} cy={640} r={14} fill="#c9a24a" /><circle cx={540} cy={640} r={6} fill="#000" />
-      <rect x={760} y={980} width={50} height={110} rx={10} fill="#a8883a" /><circle cx={785} cy={1060} r={10} fill="#222" />
+      {/* ручка: тень от фонаря — вверх-влево; рычаг поворачивается */}
+      <g transform={`translate(785,1060) rotate(${-24 * handle})`}><rect x={-62} y={-24} width={70} height={20} rx={10} fill="#000" opacity={.45} transform="translate(-14,-16)" style={{ filter: 'blur(3px)' }} /><rect x={-62} y={-10} width={70} height={20} rx={10} fill="#c9a24a" /><rect x={-62} y={-10} width={70} height={7} rx={4} fill="#fff" opacity={.25} /></g>
+      <rect x={765} y={980} width={40} height={150} rx={10} fill="#a8883a" /><circle cx={785} cy={1100} r={8} fill="#222" />
     </g>
     {under > 0 && <rect x={260} y={1676} width={560} height={10} fill="#ffe9b0" opacity={under} />}
-    <circle cx={bx} cy={900} r={520} fill={`url(#${id}b)`} opacity={beam} style={{ mixBlendMode: 'screen' }} />
-    {/* пыль от ударов */}
-    {hits.filter(h => h <= t && t - h < 1.2).map((h, i) => Array.from({ length: 6 }, (_, j) => <circle key={i + '-' + j} cx={300 + hash(h * 10 + j) * 480} cy={400 + (t - h) * 260 + hash(j) * 200} r={2 + hash(j + h) * 3} fill="#d8c8b0" opacity={(1 - (t - h) / 1.2) * .7} />))}
+    {/* фонарь: конус из руки снизу справа + пятно */}
+    <path d={`M980,1920 L${bx - 330},${by - 280} L${bx + 360},${by + 300}Z`} fill={`url(#${id}c)`} opacity={fl} style={{ mixBlendMode: 'screen' }} />
+    <circle cx={bx} cy={by} r={500} fill={`url(#${id}b)`} opacity={fl} style={{ mixBlendMode: 'screen' }} />
+    {hits.filter(h => h <= t && t - h < .8).map((h, i) => Array.from({ length: 2 }, (_, j) => <circle key={i + '-' + j} cx={330 + hash(h * 10 + j) * 420} cy={420 + (t - h) * 200 + hash(j) * 120} r={2} fill="#d8c8b0" opacity={(1 - (t - h) / .8) * .5} />))}
   </g>);
 };
