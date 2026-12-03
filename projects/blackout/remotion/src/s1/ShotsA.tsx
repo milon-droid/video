@@ -84,7 +84,7 @@ export const FacadeShot: React.FC<ShotP> = ({ t }) => {
 const BEKA = { x: 1150, y: 760, s: 1 }, ALIK = { x: 560, y: 800, s: .95 }, DIAS = { x: 1760, y: 600, s: .95 };
 type K = { t: number; T: number; L?: any; beka?: any; alik?: any; dias?: any };
 export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, alik = {}, dias = {} }) => (<Layer v={v}>
-  {alik !== false && <Person who="alik" {...ALIK} t={t} hx={-.65} expr="focus" talk={tk('alik', T)} seed={2} L={L} arms={[{ hand: [-170, 330], grip: 'fist' }, { hand: [-60, 360] }]} {...alik} />}
+  {alik !== false && <Person who="alik" {...ALIK} pose="sit" t={t} hx={-.65} expr="focus" talk={tk('alik', T)} seed={2} L={L} arms={[{ hand: [-170, 330], grip: 'fist' }, { hand: [-60, 360] }]} {...alik} />}
   {beka !== false && <Person who="beka" {...BEKA} t={t} expr="smile" talk={tk('beka', T)} seed={3} L={L} {...beka} />}
   {dias !== false && <Person who="dias" {...DIAS} t={t} hx={-.2} expr="neutral" talk={tk('dias', T)} seed={1} L={L} arms={[{ hand: [40, 400], grip: 'hold' }, { hand: [150, 420], grip: 'phone', item: <Phone on={.3} /> }]} {...dias} />}
 </Layer>);
@@ -130,7 +130,7 @@ export const WatchShot: React.FC<ShotP> = ({ t, T }) => {
 export const AlikShot: React.FC<ShotP> = ({ t, T }) => {
   const v: View = { cx: 470, cy: 960, z: lerp(1.05, 1.12, t / 3.4) }; const put = ease(t, .9, 1.4);
   return (<AbsoluteFill><Frame bg="#1a1210">
-    <Kitchen t={t} v={v} noTable mid={<Layer v={v}><Person who="alik" x={640} y={790} s={1} t={t} hx={-.55} expr="annoyed" talk={tk('alik', T)} seed={2} arms={[{ hand: [-210, 300], grip: 'fist' }, { hand: [-130, 330] }]} />
+    <Kitchen t={t} v={v} noTable mid={<Layer v={v}><Person who="alik" x={640} y={790} s={1} pose="sit" t={t} hx={-.55} expr="annoyed" talk={tk('alik', T)} seed={2} arms={[{ hand: [-210, 300], grip: 'fist' }, { hand: [-130, 330] }]} />
       <g transform={`translate(${lerp(760, 470, put)},${lerp(900, 1040, put)})`}><path d="M-80,0 L80,0 L66,120 L-66,120Z" fill="#c8202c" /><ellipse rx={78} ry={18} fill="#e8c87a" /><path d="M-80,0 L80,0 L80,14 L-80,14Z" fill="#f5d04a" />
         <ellipse cx={90} cy={60} rx={40} ry={60} fill="#c98e63" opacity={1 - win(t, 1.6, 2.0)} /><path d="M90,0 L240,-40 L260,100 L110,120Z" fill="#243a86" opacity={1 - win(t, 1.6, 2.0)} /></g></Layer>} />
   </Frame></AbsoluteFill>);

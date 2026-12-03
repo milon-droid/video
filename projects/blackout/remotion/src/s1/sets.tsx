@@ -99,12 +99,12 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v, dark = 0, tvOn, tvLight = 0,
       <ellipse cx={1150 + sw * 30} cy={420} rx={1000} ry={720} fill={`url(#${id}lamp)`} />
       {tvLight > 0 && <ellipse cx={1950} cy={360} rx={900} ry={700} fill={`url(#${id}tvl)`} />}
     </Layer>
+    {mid}
     {/* средний план: гладильная доска */}
     <Layer v={v} f={.97}>
       <g transform="translate(1500,980)"><path d="M0,0 L480,-10 Q520,0 480,30 L0,40 Q-40,20 0,0Z" fill={dk('#8fb3d9')} /><path d="M60,40 L380,300 M380,40 L60,300" stroke={dk('#9a9a9a')} strokeWidth={10} />
         <g transform="translate(230,-34)"><path d="M0,40 L130,40 Q140,0 80,-6 L20,-6 Q-20,10 0,40Z" fill={dk('#e6e6ea')} /><path d="M40,-6 Q60,-40 100,-6" fill="none" stroke={dk('#5a7ab0')} strokeWidth={12} /><circle cx={30} cy={20} r={5} fill={ironOn > .5 && dark < .5 ? '#ff7a3a' : '#331'} /></g></g>
     </Layer>
-    {mid}
     {/* стол с клеёнкой и дошираками */}
     {!noTable && <Layer v={v} f={1.06}>
       <g transform={`translate(${tr},0)`}>

@@ -42,7 +42,7 @@ export const Under: React.FC<ShotP> = ({ t, T }) => {
   const v: View = { cx: 980, cy: 1000, z: lerp(.85, .95, t / 4.6), dx: Math.sin(t * 40) * 2, dy: Math.cos(t * 37) * 2 }; const dive = ease(t, .1, .5, out);
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen t={t} v={v} swing={.5} tremble={1.5} mid={<Layer v={v}>
-      <Person who="beka" x={lerp(1150, 1080, dive)} y={lerp(760, 1180, dive)} s={1} t={t} expr="shock" talk={tk('beka', T)} seed={3} look={[.3, -.6]} tilt={-8} arms={[{ hand: [-160, -10], grip: 'open' }, { hand: [150, -20], grip: 'open' }]} />
+      <Person who="beka" pose="crouch" x={lerp(1150, 1080, dive)} y={lerp(760, 1180, dive)} s={1} t={t} expr="shock" talk={tk('beka', T)} seed={3} look={[.3, -.6]} tilt={-8} arms={[{ hand: [-160, -10], grip: 'open' }, { hand: [150, -20], grip: 'open' }]} />
       <Person who="alik" x={700} y={760} s={1} t={t} hx={.35} expr="focus" talk={tk('alik', T)} seed={2} look={[.4, .6]} arms={[{ hand: [-80, 430] }, { hand: [170, 600], grip: 'open' }]} />
       <Person who="dias" x={1500} y={740} s={.98} t={t} hx={-.4} expr="worried" seed={1} look={[-.8, 0]} />
     </Layer>} />
