@@ -6,7 +6,7 @@ import React, { useId } from 'react';
 import { blink, clamp, lerp, mix, noise } from '../anim';
 import { ArmRig, ArmSpec } from './arm';
 
-export type Who = 'dias' | 'beka' | 'alik' | 'anchor';
+export type Who = 'dias' | 'beka' | 'alik' | 'anchor' | 'aru';
 export type Expr = 'neutral' | 'smile' | 'grin' | 'worried' | 'shock' | 'focus' | 'sad' | 'hope' | 'annoyed';
 export type Light = { dark?: number; tv?: number; rim?: string };
 type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean; adult?: boolean;
@@ -15,6 +15,7 @@ export const LOOKS: Record<Who, LookT> = {
   dias: { skin: '#F0C4A0', hair: '#1A1622', hair2: '#4A5A86', iris: '#4A2E1C', sw: 112, jaw: .84, glasses: false, adult: true, top: '#7FA6D0', top2: '#5B82AE', sleeve: 'long', pants: '#23252E', shoe: '#F4F4F2', sole: '#D8D8D8', over: '#F5F2EC' },
   beka: { skin: '#CF9568', hair: '#17120F', hair2: '#5A3E2A', iris: '#3A2414', sw: 134, jaw: 1.0, top: '#8E2436', top2: '#E8E0D8', sleeve: 'long', pants: '#1E1F25', shoe: '#F2F2F0', sole: '#C83A3A' },
   alik: { skin: '#F0C7A2', hair: '#4A2A16', hair2: '#8A5430', iris: '#2F6A4A', sw: 112, jaw: .88, top: '#B4532E', top2: '#5E2414', sleeve: 'long', pants: '#33507E', shoe: '#6A4026', sole: '#2A1A10', over: '#1C1C22' },
+  aru: { skin: '#F4D2B4', hair: '#2A1A14', hair2: '#7A4A30', iris: '#3A2414', sw: 96, jaw: .78, fem: true, top: '#E89AAE', top2: '#FBE8EE', sleeve: 'long', pants: '#2A2A34', shoe: '#F2F2F0', sole: '#D8D8D8' },
   anchor: { skin: '#F2CDAE', hair: '#241418', hair2: '#6A3A40', iris: '#4A2A1A', sw: 100, jaw: .8, fem: true, top: '#1E2A44', top2: '#EFE6DA', sleeve: 'long', pants: '#1E2A44', shoe: '#1A1416', sole: '#1A1416' },
 };
 
@@ -82,7 +83,11 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
     <path d={`M${ox * 1.15 + 4},10 Q${ox * 1.25 + 12},32 ${ox * 1.15 + 4},38 L${ox * 1.15 - 8},38`} fill="none" stroke={lt.sh(P.skin)} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
     <ellipse cx={ox * 1.15 - 2} cy={28} rx={6} ry={4} fill="#fff" opacity={.25 * (1 - d)} />
     <g transform={`translate(${ox * 1.1},60)`}>
-      {mo > .08 ? <><path d={`M${-mw * .85},${-smile * 4} Q0,${-7 - smile * 3} ${mw * .85},${-smile * 4} Q0,${10 + mo * 28} ${-mw * .85},${-smile * 4}Z`} fill="#4a1420" stroke={ink} strokeWidth={3} strokeLinejoin="round" />
+      {mo > .08 && smile <= 0 ? <>{/* v11: тревожный/нейтральный рот — овал с опущенными уголками, без «улыбки» */}
+        <path d={`M${-mw * .5},${4} Q${-mw * .52},${-4 - mo * 4} 0,${-3 - mo * 3} Q${mw * .52},${-4 - mo * 4} ${mw * .5},${4} Q${mw * .44},${10 + mo * 22} 0,${12 + mo * 24} Q${-mw * .44},${10 + mo * 22} ${-mw * .5},${4}Z`} fill="#4a1420" stroke={ink} strokeWidth={3} strokeLinejoin="round" />
+        {mo > .3 && <path d={`M${-mw * .34},${-1 - mo * 2} Q0,${-3 - mo * 3} ${mw * .34},${-1 - mo * 2} L${mw * .3},${1} Q0,${0} ${-mw * .3},${1}Z`} fill="#fbf4ee" opacity={.9} />}
+        <ellipse cx={0} cy={8 + mo * 16} rx={mw * .28} ry={mo * 5} fill="#d9606c" opacity={.75} /></>
+        : mo > .08 ? <><path d={`M${-mw * .85},${-smile * 4} Q0,${-7 - smile * 3} ${mw * .85},${-smile * 4} Q0,${10 + mo * 28} ${-mw * .85},${-smile * 4}Z`} fill="#4a1420" stroke={ink} strokeWidth={3} strokeLinejoin="round" />
         {mo > .25 && <path d={`M${-mw * .55},${-3 - smile * 3} Q0,-2 ${mw * .55},${-3 - smile * 3} L${mw * .45},3 Q0,5 ${-mw * .45},3Z`} fill="#fbf4ee" />}
         <ellipse cx={0} cy={4 + mo * 16} rx={mw * .4} ry={mo * 6} fill="#d9606c" opacity={.8} /></>
         : <path d={`M${-mw * .75},${-smile * 6} Q0,${smile * 10 + 2} ${mw * .75},${-smile * 6}`} fill="none" stroke={ink} strokeWidth={4} strokeLinecap="round" />}
@@ -257,3 +262,9 @@ export const Phone: React.FC<{ on?: number; glow?: string; children?: React.Reac
   <rect x={-w / 2 + 4} y={-w * .9 + 6} width={w - 8} height={w * 1.9 - 12} rx={7} fill={glow} opacity={.25 + .75 * on} />{children}</g>);
 export const PhoneGlow: React.FC<{ x: number; y: number; r?: number; c?: string; o?: number }> = ({ x, y, r = 360, c = '#8fc8ff', o = .55 }) => {
   const id = useId().replace(/:/g, ''); return (<g style={{ mixBlendMode: 'screen' }}><defs><radialGradient id={id}><stop offset="0" stopColor={c} stopOpacity={o} /><stop offset=".45" stopColor={c} stopOpacity={o * .35} /><stop offset="1" stopColor={c} stopOpacity={0} /></radialGradient></defs><circle cx={x} cy={y} r={r} fill={`url(#${id})`} /></g>); };
+
+// v11: аватар Аружан (её «фото» в мессенджере) — тот же риг, кроп по голове в круг
+export const AruAvatar: React.FC<{ r: number; t?: number; ring?: string }> = ({ r, t = 1, ring }) => { const id = 'av' + Math.round(r * 10);
+  return (<g><defs><clipPath id={id}><circle r={r} /></clipPath><radialGradient id={id + 'g'} cx=".5" cy=".35" r=".8"><stop offset="0" stopColor="#ffd6c2" /><stop offset="1" stopColor="#b8607a" /></radialGradient></defs>
+    <circle r={r} fill={`url(#${id}g)`} /><g clipPath={`url(#${id})`}><Person who="aru" x={0} y={r * .2} s={r / 175} t={t} expr="smile" look={[.1, .1]} L={{}} noBody={false} seed={7} arms={[{ hand: [-90, 560], pose: 'relaxed' }, { hand: [90, 560], pose: 'relaxed' }]} /></g>
+    {ring && <circle r={r} fill="none" stroke={ring} strokeWidth={r * .08} />}</g>); };

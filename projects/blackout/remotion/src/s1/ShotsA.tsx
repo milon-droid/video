@@ -3,7 +3,7 @@ import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { clamp, ease, handheld, io, lerp, mix, out, shake, spr, win, noise } from '../anim';
 import { Frame, tk, ShotP } from './common';
-import { Person, Phone, PhoneGlow, LOOKS, lightOf } from './rig';
+import { Person, Phone, PhoneGlow, LOOKS, lightOf, AruAvatar } from './rig';
 import { CloseArm } from './arm';
 import { Kitchen, Facade, CityView, Layer, View, Crows, IronBoard } from './sets';
 import { ChatScreen, WatchFace } from './ui';
@@ -15,7 +15,7 @@ export const Hook: React.FC<ShotP> = ({ t }) => {
   const knock = t > 3.05; const [kx, ky] = shake(t, 3.05, 14, .4); const [k2x, k2y] = shake(t, 3.3, 14, .4);
   const swing = 1 + (knock ? 1.5 : 0);
   const v: View = { cx: 1300, cy: 900, z: .62, dx: hx + kx + k2x, dy: hy + ky + k2y };
-  const words = 'До конца света оставалось'; const typed = words.slice(0, Math.round(words.length * win(t, 1.1, 1.9)));
+  const words = 'До глобального блэкаута оставалось'; const typed = words.slice(0, Math.round(words.length * win(t, 1.1, 1.9)));
   const five = spr(t, 2.25, { damping: 9, stiffness: 160 });
   const warm = ease(rw, .55, 1, io);
   return (<AbsoluteFill>
@@ -32,8 +32,8 @@ export const Hook: React.FC<ShotP> = ({ t }) => {
       {/* «Не доставлено» — пуш-баннер сверху, не на лице */}
       {warm < .5 && (() => { const p = spr(t, .5, { damping: 14 }); const er = t > 1.0; return <g transform={`translate(540,${lerp(140, 330, p)})`} opacity={p * (1 - win(t, 3.0, 3.3))}>
         <rect x={-400} y={-62} width={800} height={124} rx={34} fill="#141822" opacity={.92} stroke="#2a3040" strokeWidth={2} />
-        <circle cx={-338} cy={0} r={36} fill="#c98ab0" /><text x={-338} y={13} textAnchor="middle" fontFamily="Rub" fontWeight={800} fontSize={36} fill="#fff">А</text>
-        <text x={-284} y={-14} fontFamily="Rub" fontWeight={700} fontSize={32} fill="#f2f4f8">Аружан</text>
+        <g transform="translate(-338,0)"><AruAvatar r={38} /></g>
+        <text x={-284} y={-14} fontFamily="Rub" fontWeight={700} fontSize={32} fill="#f2f4f8">Аружан ❤️</text>
         <text x={-284} y={30} fontFamily="Rub" fontWeight={500} fontSize={28} fill={er ? '#ff7a7a' : '#9aa3b5'}>{er ? '⚠ Не доставлено' : 'Отправка…'}</text>
         <text x={370} y={-14} textAnchor="end" fontFamily="Rub" fontSize={24} fill="#7d8597">20:03</text></g>; })()}
       {/* перемотка: полосы VHS, сдвиг */}
@@ -42,8 +42,8 @@ export const Hook: React.FC<ShotP> = ({ t }) => {
     </Frame>
     {/* текст рассказчика */}
     <div style={{ position: 'absolute', left: 0, right: 0, top: 1250, textAlign: 'center', opacity: 1 - win(t, 3.8, 4.1) }}>
-      <div style={{ fontFamily: 'Rub', fontWeight: 700, fontSize: 52, color: '#e9eef8', letterSpacing: 1, textShadow: '0 0 20px #000, 0 3px 0 #000' }}>{typed}<span style={{ opacity: t < 2.2 && Math.floor(t * 3) % 2 ? 1 : 0 }}>|</span></div>
-      {t > 2.25 && <div style={{ marginTop: 6, fontFamily: 'Unb', fontWeight: 900, fontSize: 150, color: '#ff3b3b', transform: `scale(${lerp(2.2, 1, five)})`, textShadow: '0 0 40px rgba(255,40,40,.7), 0 8px 0 #000', letterSpacing: -2 }}>5 МИНУТ</div>}
+      <div style={{ fontFamily: 'Rub', fontWeight: 700, fontSize: 46, color: '#e9eef8', letterSpacing: 1, textShadow: '0 0 20px #000, 0 3px 0 #000' }}>{typed}<span style={{ opacity: t < 2.2 && Math.floor(t * 3) % 2 ? 1 : 0 }}>|</span></div>
+      {t > 2.25 && <div style={{ marginTop: 6, fontFamily: 'Unb', fontWeight: 900, fontSize: 120, color: '#ff3b3b', transform: `scale(${lerp(1.35, 1, five)})`, textShadow: '0 0 40px rgba(255,40,40,.7), 0 8px 0 #000', letterSpacing: -2 }}>5 МИНУТ</div>}
     </div>
     {rw > 0 && <div style={{ position: 'absolute', left: 60, top: 260, fontFamily: 'JBM', fontWeight: 800, fontSize: 64, color: '#fff', textShadow: '0 0 20px #000', opacity: rw < 1 ? 1 : 0 }}>◀◀ {rw < .9 ? `20:0${Math.max(0, 3 - Math.floor(rw * 4))}` : '19:58'}</div>}
   </AbsoluteFill>);
@@ -97,8 +97,8 @@ export const FacadeShot: React.FC<ShotP> = ({ t }) => {
       {/* окно кухни на 2 этаже: тёплый свет чуть дышит */}
       <rect x={846} y={600} width={46} height={84} fill="#ffcf7a" opacity={.25 + .12 * Math.sin(t * 3)} style={{ mixBlendMode: 'screen' } as any} /></Cam>
     {/* сотни ворон: поток над городом на юг, к горам; близкие проносятся мимо камеры */}
-    <FlockShadows t={t} t0={-.6} n={620} dx={1} dy={-.42} />
-    <Flock t={t} t0={-.6} n={620} dx={1} dy={-.42} />
+    <FlockShadows t={t} t0={-.6} n={170} dx={1} dy={-.42} />
+    <Flock t={t} t0={-.6} n={170} dx={1} dy={-.42} />
     <rect width={1080} height={1920} fill="#0a1236" opacity={.12} />
   </svg></AbsoluteFill>);
 };

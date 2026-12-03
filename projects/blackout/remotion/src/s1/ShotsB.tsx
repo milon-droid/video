@@ -4,6 +4,7 @@ import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { clamp, ease, handheld, io, lerp, mix, out, shake, shakeMany, spr, win, noise } from '../anim';
 import { Frame, tk, ShotP } from './common';
+import { AruAvatar } from './rig';
 import { Person, Phone, PhoneGlow, LOOKS, Who } from './rig';
 import { usePlates, PImg, Cam } from './plates';
 import { Kitchen, CityView, Layer, View } from './sets';
@@ -139,8 +140,8 @@ export const DChat: React.FC<ShotP> = ({ t, T }) => {
 };
 const CallScreen: React.FC<{ t: number }> = ({ t }) => (<g>
   <rect x={0} y={0} width={740} height={1500} rx={70} fill="#0c0d12" /><rect x={14} y={14} width={712} height={1472} rx={58} fill="#1a1c24" />
-  <circle cx={370} cy={420} r={130} fill="#c0607a" /><text x={370} y={460} textAnchor="middle" fontFamily="Int" fontWeight={700} fontSize={110} fill="#fff">А</text>
-  <text x={370} y={660} textAnchor="middle" fontFamily="Int" fontWeight={700} fontSize={64} fill="#fff">Аружан</text>
+  <g transform="translate(370,420)"><AruAvatar r={130} /></g>
+  <text x={370} y={660} textAnchor="middle" fontFamily="Int" fontWeight={700} fontSize={64} fill="#fff">Аружан ❤️</text>
   <text x={370} y={740} textAnchor="middle" fontFamily="Int" fontWeight={600} fontSize={40} fill={t > .5 ? '#ff6b6b' : '#aab'}>{t > .5 ? 'Нет сети' : 'Вызов…'}</text>
   <circle cx={370} cy={1250} r={80} fill="#e5383b" /><path d="M330,1250 q40,-30 80,0" stroke="#fff" strokeWidth={14} fill="none" strokeLinecap="round" />
 </g>);

@@ -5,6 +5,7 @@ import { AbsoluteFill } from 'remotion';
 import { clamp, lerp, out, spr, win, noise } from '../anim';
 import { NAME, CLUES, CLUE_TOTAL } from './timeline.mjs';
 import { fit, textW } from './fit';
+import { AruAvatar } from './rig';
 
 export const WHO_COL: Record<string, string> = { dias: '#ffd27a', beka: '#7fb2ff', alik: '#ff9a7a', anchor: '#d9e2ff' };
 const SUBF = 'Rub', DISP = 'Unb', APP = 'Int';
@@ -83,7 +84,7 @@ export const BottomShade: React.FC = () => <div style={{ position: 'absolute', l
 // ── экран телефона: чат ──
 export type Msg = { side: 'in' | 'out'; text: string[]; at: number; time: string; st?: 'read' | 'sent' | 'wait' | 'fail' | 'one'; stAt?: [number, string][]; old?: boolean; emoji?: string };
 const ST = { read: '✓✓', sent: '✓', one: '✓', wait: '◷', fail: '!' } as any;
-export const ChatScreen: React.FC<{ t: number; msgs: Msg[]; typing?: { text: string; a: number; b: number; del?: [number, number]; text2?: string; a2?: number; b2?: number }; clock: string; net: number; flash?: boolean; title?: string; sub?: string; dark?: number }> = ({ t, msgs, typing, clock, net, flash, title = 'Аружан', sub, dark = 0 }) => {
+export const ChatScreen: React.FC<{ t: number; msgs: Msg[]; typing?: { text: string; a: number; b: number; del?: [number, number]; text2?: string; a2?: number; b2?: number }; clock: string; net: number; flash?: boolean; title?: string; sub?: string; dark?: number }> = ({ t, msgs, typing, clock, net, flash, title = 'Аружан ❤️', sub, dark = 0 }) => {
   let typed = ''; if (typing) { const { text, a, b, del, text2, a2, b2 } = typing; typed = text.slice(0, Math.round(text.length * win(t, a, b)));
     if (del && t >= del[0]) typed = text.slice(0, Math.round(text.length * (1 - win(t, del[0], del[1]))));
     if (text2 && a2 != null && b2 != null && t >= a2) typed = text2.slice(0, Math.round(text2.length * win(t, a2, b2))); }
@@ -106,7 +107,7 @@ export const ChatScreen: React.FC<{ t: number; msgs: Msg[]; typing?: { text: str
     <g transform="translate(560,58)">{[0, 1, 2, 3].map(i => <rect key={i} x={i * 12} y={18 - i * 6} width={8} height={8 + i * 6} rx={2} fill={(flash ? i < 1 : net && i < 4) ? (flash ? '#7dffb0' : '#fff') : 'rgba(255,255,255,.22)'} />)}
       {!net && !flash && <path d="M-4,-4 L50,28" stroke="#ff5a5a" strokeWidth={4} />}<rect x={64} y={2} width={46} height={22} rx={6} fill="none" stroke="#fff" strokeWidth={2.5} /><rect x={68} y={6} width={30} height={14} rx={3} fill="#fff" /></g>
     <rect x={14} y={100} width={712} height={120} fill="#1a1c23" />
-    <circle cx={110} cy={160} r={40} fill="#c0607a" /><text x={110} y={174} textAnchor="middle" fontFamily={APP} fontWeight={700} fontSize={36} fill="#fff">А</text>
+    <g transform="translate(110,160)"><AruAvatar r={42} /></g>
     <text x={170} y={154} fontFamily={APP} fontWeight={700} fontSize={36} fill="#fff">{title}</text>
     <text x={170} y={194} fontFamily={APP} fontSize={24} fill={net || flash ? '#8fd18f' : '#ff7a7a'}>{sub ?? (flash ? 'в сети' : net ? 'была недавно' : 'ожидание сети…')}</text>
     <svg x={14} y={220} width={712} height={1110}><g transform="translate(0,-40)">{rows}</g></svg>

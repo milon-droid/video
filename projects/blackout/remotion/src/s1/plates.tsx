@@ -49,14 +49,18 @@ const birdAt = (i: number, t: number, t0: number, dx: number, dy: number) => {
   if (x > 1400 || y < -300) return null; return { x, y, s, near, mid };
 };
 const wing = (fl: number) => `M-24,${-fl * 12} Q-12,${-6 - fl * 4} 0,0 Q12,${-6 - fl * 4} 24,${-fl * 12} Q12,${-1 - fl * 2} 0,6 Q-12,${-1 - fl * 2} -24,${-fl * 12}Z`;
+// v11: птиц меньше, силуэты разные (ворона машет, планирует, закладывает вираж), у каждой своя частота и фаза взмаха
+const crowBody = 'M0,-3 L12,-1 L0,4Z', crowTail = 'M-2,3 L-12,9 L-5,9Z';
+const wingK = (i: number, t: number) => { const ty = Math.floor(hash(i * 2.2) * 3); const f = lerp(7, 14, hash(i * 4.4)); const ph = hash(i * 9.1) * 6.28;
+  const glide = ty === 1 && Math.sin(t * .9 + ph) > .1; return { ty, fl: glide ? .15 + .05 * Math.sin(t * 3 + ph) : Math.sin(t * f + ph) }; };
 export const Flock: React.FC<{ t: number; n?: number; t0?: number; dx?: number; dy?: number; color?: string }> = ({ t, n = 260, t0 = 0, dx = 1, dy = -.35, color = '#07070c' }) => (<g fill={color}>
-  {Array.from({ length: n }, (_, i) => { const b = birdAt(i, t, t0, dx, dy); if (!b) return null;
-    const fl = Math.sin(t * (b.near ? 9 : 13) + i * 2.3);
-    return <g key={i} transform={`translate(${b.x},${b.y}) scale(${b.s})`}><path d={wing(fl)} /><path d="M0,-3 L10,-1 L0,4Z" /><path d="M-2,3 L-10,8 L-4,8Z" /></g>;
+  {Array.from({ length: n }, (_, i) => { const b = birdAt(i, t, t0, dx, dy); if (!b) return null; const { ty, fl } = wingK(i, t);
+    const bank = ty === 2 ? Math.sin(t * 1.3 + i) * 22 : (hash(i * 3.3) - .5) * 14; const sx = ty === 1 ? 1.25 : 1;
+    return <g key={i} transform={`translate(${b.x},${b.y}) rotate(${bank}) scale(${b.s * sx},${b.s})`}><path d={wing(fl)} /><path d={crowBody} /><path d={crowTail} /></g>;
   })}</g>);
 // v10: тени птиц скользят по фасаду и улице (умножение: на светлой стене видны, на тёмном небе почти нет)
 export const FlockShadows: React.FC<{ t: number; n?: number; t0?: number; dx?: number; dy?: number; ox?: number; oy?: number }> = ({ t, n = 260, t0 = 0, dx = 1, dy = -.35, ox = 130, oy = 420 }) => (<g fill="#2a1a0c" opacity={.34} style={{ mixBlendMode: 'multiply', filter: 'blur(3px)' } as any}>
-  {Array.from({ length: n }, (_, i) => { const b = birdAt(i, t, t0, dx, dy); if (!b || !b.mid) return null; const fl = Math.sin(t * (b.near ? 9 : 13) + i * 2.3);
+  {Array.from({ length: n }, (_, i) => { const b = birdAt(i, t, t0, dx, dy); if (!b || !b.mid) return null; const { fl } = wingK(i, t);
     return <g key={i} transform={`translate(${b.x + ox},${b.y + oy}) scale(${b.s * 1.15},${b.s * .8})`}><path d={wing(fl)} /></g>; })}</g>);
 // v10: качающаяся тень дерева на стене (ветка из-за кадра справа)
 export const TreeShadow: React.FC<{ t: number; x: number; y: number; s?: number }> = ({ t, x, y, s = 1 }) => {
