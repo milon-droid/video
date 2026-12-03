@@ -34,7 +34,7 @@ export const POSES: Record<HandPose, PoseDef> = {
   phone_grip: { f: [[-4, 38, 46], [-1, 40, 48], [2, 42, 50], [6, 46, 52]], th: { ab: 34, op: 60, c: .25 }, view: 180, grip: { x: .95, y: 1.5, rot: 90, z: -.5 } },
   phone_tap: { f: [[0, 8, 6], fist, fist, fist], th: { ab: 12, op: 60, c: .7 }, view: 150 },
   paper_grip: { f: [[-4, 14, 10], [0, 16, 12], [4, 18, 14], [8, 22, 16]], th: { ab: 30, op: 40, c: .15 }, view: 25, grip: { x: .15, y: 1.0, rot: 8, z: -.1 } },
-  remote_grip: { f: [[0, 80, 85], [0, 82, 85], [0, 84, 88], [0, 86, 90]], th: { ab: 15, op: 25, c: .15 }, view: 95, grip: { x: 0, y: .78, rot: 90, z: .35 } },
+  remote_grip: { f: [[0, 80, 85], [0, 82, 85], [0, 84, 88], [0, 86, 90]], th: { ab: 15, op: 25, c: .15 }, view: 95, grip: { x: .75, y: .78, rot: 90, z: .35 } }, // v11: пульт держат за низ, верх торчит со стороны указательного
   cup_grip: { f: [[-2, 70, 60], [0, 72, 62], [2, 74, 64], [4, 76, 66]], th: { ab: 20, op: 45, c: .3 }, view: 95, grip: { x: -.05, y: .8, rot: 90, z: .45 } },
   bowl_support: { f: [[-6, 18, 14], [-2, 16, 12], [2, 18, 14], [6, 20, 16]], th: { ab: 40, op: 10, c: .1 }, view: 10, grip: { x: 0, y: .95, rot: 0, z: .6 } },
   watch_check: { f: [[-3, 24, 26], [0, 26, 28], [3, 30, 30], [6, 32, 32]], th: { ab: 25, op: 35, c: .25 }, view: 175, wrist: -12 },
@@ -91,7 +91,7 @@ export const Hand: React.FC<{ pose: HandPose; view?: HandView; flip: number; k: 
     parts.push({ d: gd, el: <g key="item" transform={`translate(${gx},${gy}) rotate(${g.rot * flip})`}>{item}</g> }); }
   parts.sort((a, b) => a.d - b.d);
   // v11: телефон в кулаке — порядок слоёв как в жизни: ладонь и большой палец за корпусом, пальцы поверх края корпуса
-  if (pose === 'phone_grip' && item) { const rank = (el: any) => el.key === 'palm' ? 0 : el.key === 'th' ? 1 : el.key === 'item' ? 2 : 3;
+  if ((pose === 'phone_grip' || pose === 'remote_grip') && item) { const rank = (el: any) => el.key === 'palm' ? 0 : el.key === 'th' ? 1 : el.key === 'item' ? 2 : 3;
     return <g>{parts.map(p => p.el).sort((a, b) => rank(a) - rank(b))}</g>; }
   return <g>{parts.map(p => p.el)}</g>;
 };
