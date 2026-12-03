@@ -1,6 +1,7 @@
 // «Блэкаут» с.1 v6 — декорации 2.5D: слои с параллаксом (стена · герои · стол · передний план), свет люстры, жизнь фона.
 import React, { useId } from 'react';
 import { clamp, lerp, mix, noise } from '../anim';
+import { Almaty, CityP } from './almaty';
 
 const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 export type View = { cx: number; cy: number; z: number; dx?: number; dy?: number; rot?: number };
@@ -12,31 +13,8 @@ export const Grad: React.FC<{ id: string; stops: [number, string, number?][]; x2
   ? <radialGradient id={id} cx={cx} cy={cy} r={rr}>{stops.map(([o, c, a], i) => <stop key={i} offset={o} stopColor={c} stopOpacity={a ?? 1} />)}</radialGradient>
   : <linearGradient id={id} x1={0} y1={0} x2={x2} y2={y2}>{stops.map(([o, c, a], i) => <stop key={i} offset={o} stopColor={c} stopOpacity={a ?? 1} />)}</linearGradient>;
 
-// ── вид из окна: смог, горы Алатау, дома с окнами; off — доля погасших (волна с запада), outT — момент для волны ──
-export const CityView: React.FC<{ t: number; w: number; h: number; dark?: number; wave?: number; dusk?: number; jet?: number; crows?: number; moon?: boolean }> = ({ t, w, h, dark = 0, wave = -1, dusk = 0, jet = -1, crows = -1, moon = true }) => {
-  const id = useId().replace(/:/g, ''); const lit = (x: number) => wave < 0 ? 1 - dark : clamp((x / w - wave * 1.25 + .1) * 8);
-  const B: React.ReactNode[] = [];
-  for (let i = 0; i < 26; i++) { const bx = (i / 26) * w * 1.05 - 20, bw = w / 26 * (0.8 + hash(i) * .5), bh = h * (.16 + hash(i + 9) * .28) * (i % 5 === 2 ? 1.6 : 1), by = h * .98 - bh;
-    const far = i % 2; B.push(<rect key={'b' + i} x={bx} y={by + far * 30} width={bw} height={bh} fill={far ? '#151a2c' : '#0e1220'} />);
-    for (let r = 0; r < bh / 26 - 1; r++) for (let c = 0; c < bw / 18 - 1; c++) { const q = hash(i * 131 + r * 17 + c * 3); if (q < .45) continue;
-      const on = lit(bx + c * 18) * (q > .97 ? (.6 + .4 * Math.sin(t * 3 + q * 40)) : 1); if (on < .02) continue;
-      B.push(<rect key={`w${i}-${r}-${c}`} x={bx + 6 + c * 18} y={by + far * 30 + 10 + r * 26} width={9} height={13} fill={q > .8 ? '#ffe2a6' : '#f2b34d'} opacity={on * (.55 + .45 * hash(q * 999))} />); } }
-  return (<g>
-    <defs><Grad id={id + 's'} stops={[[0, mix('#1b2850', '#05070f', dark)], [.6, mix('#3b3a5c', '#0a0d18', dark)], [1, mix('#8a6a6a', '#11141f', dark)]]} />
-      <Grad id={id + 'm'} stops={[[0, '#b9c6ff', .25], [1, '#b9c6ff', 0]]} r /></defs>
-    <rect width={w} height={h} fill={`url(#${id}s)`} />
-    {moon && <><circle cx={w * .78} cy={h * .16} r={h * .2} fill={`url(#${id}m)`} /><circle cx={w * .78} cy={h * .16} r={h * .035} fill="#e8ecff" opacity={.85} /></>}
-    {/* горы: снежные вершины, смог */}
-    <path d={`M0,${h * .62} L${w * .12},${h * .44} L${w * .22},${h * .52} L${w * .38},${h * .3} L${w * .5},${h * .46} L${w * .63},${h * .34} L${w * .8},${h * .5} L${w * .92},${h * .4} L${w},${h * .48} L${w},${h} L0,${h}Z`} fill={mix('#3d4a72', '#121828', dark)} />
-    <path d={`M${w * .33},${h * .36} L${w * .38},${h * .3} L${w * .43},${h * .37} L${w * .4},${h * .35} L${w * .37},${h * .38}Z M${w * .6},${h * .37} L${w * .63},${h * .34} L${w * .67},${h * .39}Z`} fill={mix('#dfe6ff', '#3a4466', dark)} opacity={.8} />
-    <rect y={h * .5} width={w} height={h * .2} fill={mix('#c9a08a', '#1a1d2a', dark)} opacity={.25} />
-    {B}
-    {/* истребитель: силуэт без огней, справа налево? нет — с запада (слева) на восток (вправо) */}
-    {jet >= 0 && jet <= 1 && <g transform={`translate(${lerp(-200, w + 200, jet)},${h * .24 - jet * h * .08}) scale(${.6 + jet * .3})`}><path d="M60,0 L-40,-10 L-70,-40 L-80,-40 L-62,-8 L-90,-4 L-96,-16 L-104,-16 L-98,0 L-104,16 L-96,16 L-90,4 L-62,8 L-80,40 L-70,40 L-40,10Z" fill="#05060a" /></g>}
-    {crows >= 0 && <Crows t={crows} w={w} h={h} />}
-    <rect width={w} height={h} fill="#000" opacity={dark * .25} />
-  </g>);
-};
+// ── вид из окна: Алматы (almaty.tsx) ──
+export const CityView: React.FC<CityP & { dusk?: number }> = (p) => <Almaty {...p} />;
 // стая ворон: молча летит на восток (вправо), быстро
 export const Crows: React.FC<{ t: number; w: number; h: number; n?: number }> = ({ t, w, h, n = 34 }) => (<g fill="#0b0b10">{Array.from({ length: n }, (_, i) => {
   const sp = .26 + hash(i) * .1, x = ((hash(i + 3) * .9 - .6 + t * sp) % 1.4) * w, y = h * (.1 + hash(i + 7) * .3) + Math.sin(t * 2 + i) * 8, fl = Math.sin(t * 14 + i * 2) * 9, s = .6 + hash(i + 1) * .7;
@@ -56,13 +34,27 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v, dark = 0, tvOn, tvLight = 0,
       <Grad id={id + 'table'} stops={[[0, dk('#e8e2d2')], [1, dk('#b9ae96')]]} />
       <pattern id={id + 'oil'} width={120} height={120} patternUnits="userSpaceOnUse"><rect width={120} height={120} fill={`url(#${id}table)`} /><g opacity={1 - dark * .8}><circle cx={30} cy={30} r={12} fill="#d9534f" /><circle cx={30} cy={30} r={5} fill="#f2c14e" /><circle cx={90} cy={90} r={12} fill="#4f7fd9" /><circle cx={90} cy={90} r={5} fill="#f2e14e" /><path d="M40,36 q16,8 24,26 M80,84 q-14,-10 -22,-24" stroke="#4a8f4a" strokeWidth={4} fill="none" /></g></pattern>
       <Grad id={id + 'tvl'} stops={[[0, '#8fb0ff', tvLight * .5], [1, '#8fb0ff', 0]]} r />
-      <Grad id={id + 'floor'} stops={[[0, dk('#6b4a36')], [1, dk('#3a271c')]]} />
+      <Grad id={id + 'floor'} stops={[[0, dk('#5a3a28')], [.3, dk('#7a5236')], [1, dk('#3a251a')]]} />
+      <Grad id={id + 'ao'} stops={[[0, '#000', .45], [1, '#000', 0]]} />
+      <Grad id={id + 'vig'} stops={[[0, '#000', 0], [.6, '#000', .05], [1, '#000', .6]]} r rr={.75} cy={.42} />
     </defs>
     {/* дальний план: стена, окно */}
     <Layer v={v} f={.92}>
       <rect x={-400} y={-200} width={W + 800} height={2400} fill={`url(#${id}wall)`} /><rect x={-400} y={-200} width={W + 800} height={2400} fill={`url(#${id}wp)`} />
-      <rect x={-400} y={1150} width={W + 800} height={1200} fill={`url(#${id}floor)`} />
-      <rect x={-400} y={1150} width={W + 800} height={22} fill={dk('#5a3a28')} />
+      {/* потолок с карнизом в перспективе */}
+      <path d={`M-400,-200 L${W + 400},-200 L${W + 400},40 L-400,40Z`} fill={dk('#d9c9ae')} /><path d={`M-400,40 L${W + 400},40 L${W + 400},70 L-400,70Z`} fill={dk('#efe3cc')} /><path d="M-400,70 L2800,70" stroke={dk('#7a5a40')} strokeWidth={6} opacity={.5} />
+      {/* нижние панели стены */}
+      <rect x={-400} y={880} width={W + 800} height={270} fill={dk('#7a4e36')} /><rect x={-400} y={870} width={W + 800} height={20} fill={dk('#a8774f')} />
+      {Array.from({ length: 22 }, (_, i) => <rect key={'pn' + i} x={-380 + i * 150} y={910} width={120} height={210} rx={6} fill="none" stroke={dk('#5e3a26')} strokeWidth={6} />)}
+      {/* пол: доски сходятся к точке схода — глубина */}
+      <rect x={-400} y={1150} width={W + 800} height={1400} fill={`url(#${id}floor)`} />
+      <g stroke={dk('#2a1a12')} strokeWidth={4} opacity={.55}>{Array.from({ length: 41 }, (_, i) => { const k = i - 20; return <path key={'fl' + i} d={`M${1200 + k * 90},1150 L${1200 + k * 330},2550`} />; })}
+        {[1210, 1290, 1400, 1550, 1750, 2010, 2350].map((y, i) => <path key={'fh' + i} d={`M-400,${y} L2800,${y}`} strokeWidth={3} />)}</g>
+      <rect x={-400} y={1150} width={W + 800} height={160} fill={`url(#${id}ao)`} />
+      <rect x={-400} y={1132} width={W + 800} height={26} fill={dk('#4a2e20')} />
+      {/* свет окна и лампы на полу */}
+      <path d="M860,1160 L1500,1160 L1700,1700 L700,1700Z" fill={city ? '#9fb8ff' : '#ffd9a0'} opacity={.07 * (1 - dark * .6)} />
+      <ellipse cx={1150} cy={1500} rx={900} ry={260} fill="#ffcf8a" opacity={.12 * (1 - dark)} />
       {/* окно */}
       <g transform="translate(860,260)">
         <svg x={0} y={0} width={640} height={760} viewBox="0 0 640 760"><CityView t={t} w={640} h={760} dark={city ? 0 : dark} wave={city?.wave ?? -1} jet={city?.jet ?? -1} /></svg>
@@ -129,6 +121,7 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v, dark = 0, tvOn, tvLight = 0,
     {fore}
     {/* темнота: общий спад света */}
     {dark > 0 && <rect x={-2000} y={-2000} width={6000} height={6000} fill="#03050b" opacity={dark * .35} />}
+    <rect x={0} y={0} width={1080} height={1920} fill={`url(#${id}vig)`} />
   </g>);
 };
 

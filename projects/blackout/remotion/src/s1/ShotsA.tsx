@@ -96,16 +96,16 @@ const Tag: React.FC<{ t: number; at: number; x: number; y: number; name: string;
 
 // ── 4. КУХНЯ: Бека разливает кипяток, как бармен; бирки героев ──
 export const KitchenShot: React.FC<ShotP> = ({ t, T }) => {
-  const z = lerp(.5, .62, ease(t, 0, 5.2, io)); const cx = lerp(1180, 1120, ease(t, 0, 5)); const v: View = { cx, cy: 1060, z };
+  const z = lerp(.64, .72, ease(t, 0, 5.2, io)); const cx = lerp(1130, 1100, ease(t, 0, 5)); const v: View = { cx, cy: 1000, z };
   const pour = (t % 1.7) / 1.7; const kx = lerp(-90, 120, Math.floor(t / 1.7) % 3 / 2);
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen t={t} v={v} mid={<Trio t={t} T={T} v={v} beka={{ expr: 'grin', arms: [{ hand: [kx - 40, 520], grip: 'hold', item: <g transform="rotate(200)"><path d="M-40,-30 L40,-30 L36,60 L-36,60Z" fill="#d8dde6" /><path d="M36,-10 q40,0 40,40" stroke="#d8dde6" strokeWidth={10} fill="none" /><path d="M-40,-20 l-40,-30" stroke="#c8cdd6" strokeWidth={12} /></g> }, { hand: [120, 470] }] }} />}
       front={<Layer v={v} f={1.06}>{Array.from({ length: 3 }, (_, i) => <g key={i}>{Array.from({ length: 3 }, (_, j) => { const p = (t * .6 + j / 3 + i * .2) % 1; return <ellipse key={j} cx={820 + i * 260 + Math.sin(p * 8 + i) * 20} cy={1400 - p * 300} rx={30 + p * 30} ry={20 + p * 20} fill="#fff" opacity={.22 * (1 - p)} />; })}</g>)}
         <path d={`M${1150 + kx - 60},${1290} q-10,60 ${-20},${120}`} stroke="#cfe6ff" strokeWidth={8} opacity={pour < .7 ? .6 : 0} fill="none" /></Layer>} />
   </Frame>
-    <Tag t={t} at={1.2} x={170} y={330} name="АЛИХАН" note="всё объясняет логикой" col="#ff9a7a" />
-    <Tag t={t} at={1.9} x={430} y={560} name="БЕКА" note="шутит, пока может" col="#7fb2ff" />
-    <Tag t={t} at={2.6} x={650} y={300} name="ДИАС" note="пишет «ок» вместо чувств" col="#ffd27a" />
+    <Tag t={t} at={1.2} x={40} y={420} name="АЛИХАН" note="всё объясняет логикой" col="#ff9a7a" />
+    <Tag t={t} at={1.9} x={380} y={600} name="БЕКА" note="шутит, пока может" col="#7fb2ff" />
+    <Tag t={t} at={2.6} x={640} y={330} name="ДИАС" note="пишет «ок» вместо чувств" col="#ffd27a" />
   </AbsoluteFill>);
 };
 
