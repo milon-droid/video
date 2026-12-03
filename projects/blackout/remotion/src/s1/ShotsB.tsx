@@ -43,11 +43,11 @@ export const Under: React.FC<ShotP> = ({ t, T }) => {
   const v: View = { cx: 1060, cy: 1000, z: lerp(.82, .9, t / 4.6), dx: lerp(-120, -60, t / 4.6) + Math.sin(t * 40) * 2, dy: 40 + Math.cos(t * 37) * 2 }; const dive = ease(t, .1, .55, out); const palm = ease(t, 2.0, 2.6, io);
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen t={t} v={v} swing={.5} tremble={1.5} mid={<Layer v={v}>
-      <Person who="alik" x={1180} y={760} s={1} t={t} hx={-.25} expr={t < 1.6 ? 'shock' : 'focus'} talk={tk('alik', T)} seed={2} look={[-.5, .7]} arms={[{ hand: [-90, 430] }, { hand: [lerp(150, 120, palm), lerp(470, 610, palm)], grip: 'open' }]} />
-      <Person who="dias" x={1640} y={740} s={.98} t={t} hx={-.4} expr={t < 2.4 ? 'shock' : 'worried'} seed={1} look={[-.8, .4]} arms={[{ hand: [-60, 360], grip: 'hold' }, { hand: [130, 430] }]} />
+      <Person who="alik" x={1180} y={760} s={1} t={t} hx={-.25} expr={t < 1.6 ? 'shock' : 'focus'} talk={tk('alik', T)} seed={2} look={[-.5, .7]} arms={[{ hand: [-100, 545], pose: 'relaxed' }, { hand: [lerp(150, 120, palm), lerp(470, 610, palm)], pose: 'open_palm', view: 'back' }]} />
+      <Person who="dias" x={1640} y={740} s={.98} t={t} hx={-.4} expr={t < 2.4 ? 'shock' : 'worried'} seed={1} look={[-.8, .4]} arms={[{ hand: [-110, 330], pose: 'open_palm', hint: [-1, .5] }, { hand: [100, 545], pose: 'relaxed' }]} />
     </Layer>} front={<Layer v={v}>
       <Person who="beka" pose="crouch" x={lerp(820, 780, dive)} y={lerp(900, 1080, dive)} s={1.05} t={t} hx={.45} expr="shock" talk={tk('beka', T)} seed={3} look={[.6, -.7]} tilt={-6}
-        arms={[{ hand: [-70, -60], grip: 'open', bend: -1 }, { hand: [80, -70], grip: 'open', bend: -1 }]} />
+        arms={[{ hand: [-70, -60], pose: 'open_palm', view: 'back', hint: [-1, -.3] }, { hand: [80, -70], pose: 'open_palm', view: 'back', hint: [1, -.3] }]} />
     </Layer>} />
   </Frame></AbsoluteFill>);
 };
@@ -76,7 +76,7 @@ export const ShakeShot: React.FC<ShotP> = ({ t, T }) => {
   const a = 1 - win(t, 1.6, 3.2); const [sx, sy] = [Math.sin(t * 61) * 14 * a, Math.cos(t * 53) * 10 * a]; const v: View = { cx: 1250, cy: 1050, z: .7, dx: sx + lerp(160, -120, ease(t, 0, 3.3)), dy: sy + 150, rot: Math.sin(t * 30) * a };
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen t={t} v={v} swing={2.5 * a + .4} spill={a} jetShadow={Math.max(0, 1 - t * 2.5)} mid={<Trio t={t} T={T} v={v} beka={{ expr: 'shock', y: 1060, x: 1080, look: [0, -1] }} alik={{ expr: 'shock', hx: .2, look: [.6, -.6] }}
-      dias={{ expr: 'shock', hx: -.5, look: [-.8, -.6], arms: [{ hand: [60, 300], grip: 'hold', item: <g transform="rotate(180)"><path d="M-60,40 L60,40 Q70,0 20,-6 L-30,-6 Q-70,10 -60,40Z" fill="#e6e6ea" /></g> }, { hand: [150, 420] }] }} />} />
+      dias={{ expr: 'shock', hx: -.5, look: [-.8, -.6], arms: [{ hand: [60, 300], pose: 'fist', item: <g transform="rotate(180)"><path d="M-60,40 L60,40 Q70,0 20,-6 L-30,-6 Q-70,10 -60,40Z" fill="#e6e6ea" /></g> }, { hand: [100, 545], pose: 'relaxed' }] }} />} />
   </Frame></AbsoluteFill>);
 };
 
@@ -133,7 +133,7 @@ export const DChat: React.FC<ShotP> = ({ t, T }) => {
   return (<AbsoluteFill><Frame bg="#05070d" rim="#8fc8ff">
     <g style={{ filter: 'blur(8px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 800, z: 1.2 }} dark={.6} /></g>
     <Person who="dias" x={540 + hx} y={820 + hy} s={1.8} t={t} hx={.05} expr="worried" talk={tk('dias', T)} seed={1} look={[0, .8]} L={{ dark: .85 }} rimId="rimCold" glare="url(#glassBlue)"
-      arms={[{ hand: [-104, 30], grip: 'phone', bend: -1, item: <Phone on={1} /> }, { hand: [70, 480], grip: 'fist' }]} />
+      arms={[{ hand: [-104, 30], pose: 'phone_grip', item: 'phone', hint: [-1, .4], wrist: 20 }, { hand: [96, 545], pose: 'fist' }]} />
     <PhoneGlow x={360} y={860} r={520} o={.4} />
   </Frame></AbsoluteFill>);
 };
@@ -162,7 +162,7 @@ export const TvOn: React.FC<ShotP> = ({ t, T }) => {
   return (<AbsoluteFill><Frame bg="#06080e">
     <Kitchen t={t} v={v} dark={.75} tvLight={on ? .8 : 0} tvOn={on ? (st ? <rect width={268} height={190} fill="#888" /> : emerg ? <g transform="scale(.248)"><Studio t={t} talk={false} /><Lower t={t} /></g> : <g transform="scale(.248)"><ToyShow t={t} /></g>) : undefined} />
     <Person who="alik" x={330} y={1000} s={1.5} t={t} hx={.6} look={[1, -.4]} expr={emerg ? 'worried' : 'focus'} talk={tk('alik', T)} seed={2} L={{ dark: .7, tv: on ? .8 : 0 }} rimId="rimCold"
-      arms={[{ hand: [-60, 460] }, { hand: [260, 240], grip: 'point', item: <rect x={-16} y={10} width={32} height={90} rx={8} fill="#1a1a1a" /> }]} />
+      arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [250, 260], pose: 'remote_grip', item: 'remote', hint: [1, .7] }]} />
   </Frame></AbsoluteFill>);
 };
 
@@ -207,7 +207,7 @@ export const LineShot: React.FC<ShotP> = ({ t, T }) => {
     <g transform={`translate(540,700) scale(${z}) translate(-540,-700)`}><TvFrame x={20} y={300} s={.963}><MapNews t={t} front={fr} arrow={draw} /></TvFrame>
       {draw > 0 && <g opacity={draw}><path d={`M${20 + lerp(40, 1120, fr) * .963},${300 - 40} L${20 + lerp(40, 1120, fr) * .963},${300 + 770 * draw}`} stroke="#ffc65a" strokeWidth={8} strokeDasharray="30 16" />
         <text x={20 + lerp(40, 1120, fr) * .963 + 20} y={280} fontFamily="Unb" fontWeight={900} fontSize={40} fill="#ffc65a">ФРОНТ</text></g>}</g>
-    <Person who="alik" x={300} y={1260} s={1.55} t={t} hx={.45} look={[.9, -.5]} expr="focus" talk={tk('alik', T)} seed={2} L={{ dark: .6, tv: 1 }} rimId="rimCold" arms={[{ hand: [-40, 520] }, { hand: [300, -40], grip: 'point' }]} />
+    <Person who="alik" x={300} y={1260} s={1.55} t={t} hx={.45} look={[.9, -.5]} expr="focus" talk={tk('alik', T)} seed={2} L={{ dark: .6, tv: 1 }} rimId="rimCold" arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [290, -20], pose: 'point_side', hint: [1, .8] }]} />
   </Frame></AbsoluteFill>);
 };
 

@@ -20,8 +20,8 @@ export const Off: React.FC<ShotP> = ({ t, T }) => {
   const L = { dark };
   return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
     <Kitchen t={t} v={v} dark={dark} monitor={!d1} ironOn={d3 ? 0 : 1} swing={.2}
-      mid={<><Trio t={t} T={T} v={v} L={L} beka={{ expr: 'shock', rimId: 'rimCold', arms: [{ hand: [-60, 330], grip: 'phone', item: <Phone on={ph} /> }, { hand: [80, 450] }] }} alik={{ expr: 'worried', hx: .1, look: [0, -.4], rimId: 'rimCold', arms: [{ hand: [-30, 340], grip: 'phone', item: <Phone on={ph} /> }, { hand: [80, 440] }] }}
-        dias={{ expr: 'worried', hx: -.3, rimId: 'rimCold', arms: [{ hand: [-30, 330], grip: 'phone', item: <Phone on={ph} /> }, { hand: [150, 420] }] }} />
+      mid={<><Trio t={t} T={T} v={v} L={L} beka={{ expr: 'shock', rimId: 'rimCold', arms: [{ hand: [-60, 340], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }} alik={{ expr: 'worried', hx: .1, look: [0, -.4], rimId: 'rimCold', arms: [{ hand: [-40, 340], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }}
+        dias={{ expr: 'worried', hx: -.3, rimId: 'rimCold', arms: [{ hand: [-40, 330], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }} />
         <Layer v={v}>{ph > 0 && [[560 - 20, 800 + 310], [1150 - 60, 760 + 330], [1760 - 30, 600 + 310]].map(([x, y], i) => <PhoneGlow key={i} x={x} y={y} r={420} o={.5 * ph} />)}</Layer></>} />
   </Frame></AbsoluteFill>);
 };
@@ -56,13 +56,13 @@ export const Go: React.FC<ShotP> = ({ t, T }) => {
   const alik = tk('alik', T); const grab = ease(t, .2, .8); const [hx, hy] = handheld(t, 4, 'go');
   if (alik) return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
     <rect x={260} y={200} width={560} height={1700} fill="#0c0e16" /><rect x={240} y={180} width={600} height={1740} fill="none" stroke="#1a1c26" strokeWidth={30} />
-    <Person who="alik" x={540 + hx} y={760 + hy} s={1.7} t={t} expr="annoyed" talk seed={2} look={[0, .1]} L={{ dark: 1 }} rimId="rimCold" arms={[{ hand: [-150, lerp(440, 370, ease(t, 3.4, 3.9))], grip: 'open' }, { hand: [80, 420], grip: 'phone', item: <Phone /> }]} />
+    <Person who="alik" x={540 + hx} y={760 + hy} s={1.7} t={t} expr="annoyed" talk seed={2} look={[0, .1]} L={{ dark: 1 }} rimId="rimCold" arms={[{ hand: [-150, lerp(440, 370, ease(t, 3.4, 3.9))], pose: 'presenting' }, { hand: [90, 420], pose: 'phone_grip', item: 'phone', wrist: -30 }]} />
     <PhoneGlow x={640} y={1500} r={700} o={.4} />
   </Frame></AbsoluteFill>);
   return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
     <g style={{ filter: 'blur(6px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 900, z: 1.1 }} dark={1} /></g>
     <Person who="dias" x={540 + hx} y={800 + hy} s={1.6} t={t} hx={-.1} expr={t > 4 ? 'focus' : 'worried'} talk={tk('dias', T)} seed={1} look={[-.3, 0]} L={{ dark: .9 }} rimId="rimCold" outfit={grab > .9 ? 'jacket' : 'base'}
-      arms={[{ hand: [lerp(-330, -120, grab), lerp(300, 380, grab)], grip: 'hold', item: grab < .9 ? <path d="M-60,0 L60,0 L80,220 L-80,220Z" fill="#2C3A52" /> : undefined }, { hand: [90, 330], grip: 'phone', item: <Phone /> }]} />
+      arms={[{ hand: [lerp(-330, -120, grab), lerp(300, 380, grab)], pose: 'fist', item: grab < .9 ? <path d="M-60,0 L60,0 L80,220 L-80,220Z" fill="#2C3A52" /> : undefined }, { hand: [90, 340], pose: 'phone_grip', item: 'phone', wrist: -30 }]} />
     {/* горчичный свитер падает */}
     <g transform={`translate(${lerp(220, 160, win(t, .4, 1.2))},${lerp(1100, 1820, ease(t, .4, 1.2, (x: number) => x * x))}) rotate(${lerp(0, 50, win(t, .4, 1.2))})`}><path d="M-90,-60 L90,-60 L110,80 L-110,80Z" fill="#7a5a14" /><path d="M-90,-60 L-150,40 M90,-60 L150,40" stroke="#7a5a14" strokeWidth={40} /></g>
     <PhoneGlow x={680} y={1340} r={700} o={.45} />
@@ -92,9 +92,9 @@ export const Confess: React.FC<ShotP> = ({ t, T }) => {
 // ── 29. «…Как оно дошло?» — Диас поднимает глаза; Бека — на часах всё ещё «Пропущенный: Мама» ──
 export const How: React.FC<ShotP> = ({ t, T }) => { const up = ease(t, .1, .6);
   return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
-    <Person who="beka" x={860} y={760} s={1.1} t={t} hx={-.5} expr="sad" seed={3} look={[-.8, .4]} L={{ dark: 1 }} rimId="rimCold" arms={[{ hand: [-160, 300], grip: 'fist' }, { hand: [80, 420] }]} />
+    <Person who="beka" x={860} y={760} s={1.1} t={t} hx={-.5} expr="sad" seed={3} look={[-.8, .4]} L={{ dark: 1 }} rimId="rimCold" arms={[{ hand: [-20, 300], pose: 'watch_check', view: 'back' }, { hand: [100, 545], pose: 'relaxed' }]} />
     <g transform="translate(700,1150) scale(.55)" opacity={.9}><rect x={-170} y={-150} width={340} height={300} rx={80} fill="#0d0e12" /><text y={-20} textAnchor="middle" fontFamily="Int" fontWeight={700} fontSize={36} fill="#ff6b6b">Пропущенный</text><text y={40} textAnchor="middle" fontFamily="Int" fontWeight={900} fontSize={56} fill="#fff">Мама</text></g>
-    <Person who="dias" x={360} y={900} s={1.7} t={t} hx={.25} expr="shock" talk={tk('dias', T)} seed={1} look={[lerp(0, .7, up), lerp(.8, -.2, up)]} L={{ dark: .9 }} rimId="rimCold" glare="url(#glassBlue)" arms={[{ hand: [-40, 520], grip: 'phone', item: <Phone /> }, { hand: [70, 540] }]} />
+    <Person who="dias" x={360} y={900} s={1.7} t={t} hx={.25} expr="shock" talk={tk('dias', T)} seed={1} look={[lerp(0, .7, up), lerp(.8, -.2, up)]} L={{ dark: .9 }} rimId="rimCold" glare="url(#glassBlue)" arms={[{ hand: [-40, 470], pose: 'phone_grip', item: 'phone', wrist: 30 }, { hand: [96, 545], pose: 'relaxed' }]} />
     <PhoneGlow x={330} y={1800} r={800} o={.45} />
   </Frame></AbsoluteFill>); };
 

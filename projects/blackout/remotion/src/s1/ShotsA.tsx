@@ -3,7 +3,8 @@ import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { clamp, ease, handheld, io, lerp, mix, out, shake, spr, win, noise } from '../anim';
 import { Frame, tk, ShotP } from './common';
-import { Person, Phone, PhoneGlow } from './rig';
+import { Person, Phone, PhoneGlow, LOOKS, lightOf } from './rig';
+import { CloseArm } from './arm';
 import { Kitchen, Facade, CityView, Layer, View, Crows } from './sets';
 import { ChatScreen, WatchFace } from './ui';
 import { usePlates, PImg, Cam, Flock, Landmark, WaveCity, flick } from './plates';
@@ -24,8 +25,8 @@ export const Hook: React.FC<ShotP> = ({ t }) => {
         {/* v8: светлее (серость от темноты, но не «вампир»), телефон поднимается к лицу, на стук — рывок к двери */}
         <Person who="dias" x={540 + hx + (knock ? 18 : 0)} y={900 + hy} s={1.9} t={t} expr={knock ? 'shock' : 'worried'} look={knock ? [1, -.2] : [0, .8]} hx={knock ? .3 : lerp(-.12, 0, ease(t, 0, 2))} tilt={knock ? 4 : lerp(-3, 0, ease(t, 0, 2))}
           L={{ dark: lerp(.28, .36, ease(t, 0, 3)) * (1 - warm), tv: .25 * (1 - warm) }} rimId="rimCold"
-          arms={[{ hand: knock ? [lerp(-30, -80, ease(t, 3.05, 3.4)), lerp(250, 420, ease(t, 3.05, 3.5))] : [lerp(-10, -30, ease(t, 0, 1.4)), lerp(380, 250, ease(t, 0, 1.4, io))], grip: 'phone', item: <Phone on={1} glow="#cfe6ff" w={70} /> },
-            { hand: knock ? [120, 300] : [70, 360], grip: knock ? 'open' : 'hold' }]} />
+          arms={[{ hand: knock ? [lerp(-30, -80, ease(t, 3.05, 3.4)), lerp(250, 420, ease(t, 3.05, 3.5))] : [lerp(-10, -30, ease(t, 0, 1.4)), lerp(380, 250, ease(t, 0, 1.4, io))], pose: 'phone_grip', item: 'phone', glow: '#cfe6ff', wrist: 25 },
+            { hand: knock ? [140, 300] : [96, 545], pose: knock ? 'open_palm' : 'relaxed', hint: knock ? [1, .6] : undefined }]} />
         <PhoneGlow x={540} y={1500} r={700} o={.42 * (1 - warm)} />
       </g>
       {/* «Не доставлено» — пуш-баннер сверху, не на лице */}
@@ -105,9 +106,9 @@ export const FacadeShot: React.FC<ShotP> = ({ t }) => {
 const BEKA = { x: 1150, y: 760, s: 1 }, ALIK = { x: 560, y: 924, s: .95 }, DIAS = { x: 1760, y: 810, s: .95 };
 type K = { t: number; T: number; L?: any; beka?: any; alik?: any; dias?: any };
 export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, alik = {}, dias = {} }) => (<Layer v={v}>
-  {alik !== false && <Person who="alik" {...ALIK} pose="sit" t={t} hx={-.65} expr="focus" talk={tk('alik', T)} seed={2} L={L} arms={[{ hand: [-170, 330], grip: 'fist' }, { hand: [-60, 360] }]} {...alik} />}
+  {alik !== false && <Person who="alik" {...ALIK} pose="sit" t={t} hx={-.65} expr="focus" talk={tk('alik', T)} seed={2} L={L} arms={[{ hand: [-170, 330], pose: 'relaxed', curlAdd: 10 }, { hand: [-60, 360], pose: 'relaxed', curlAdd: 10 }]} {...alik} />}
   {beka !== false && <Person who="beka" {...BEKA} t={t} expr="smile" talk={tk('beka', T)} seed={3} L={L} {...beka} />}
-  {dias !== false && <Person who="dias" {...DIAS} t={t} hx={-.2} expr="neutral" talk={tk('dias', T)} seed={1} L={L} arms={[{ hand: [40, 400], grip: 'hold' }, { hand: [150, 420], grip: 'phone', item: <Phone on={.3} /> }]} {...dias} />}
+  {dias !== false && <Person who="dias" {...DIAS} t={t} hx={-.2} expr="neutral" talk={tk('dias', T)} seed={1} L={L} arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 400], pose: 'phone_grip', item: 'phone', itemOn: .3, wrist: -30 }]} {...dias} />}
 </Layer>);
 const Tag: React.FC<{ t: number; at: number; x: number; y: number; name: string; note: string; col: string }> = ({ t, at, x, y, name, note, col }) => { const k = spr(t, at, { damping: 14 }); if (t < at) return null;
   return (<div style={{ position: 'absolute', left: x, top: y, transform: `scale(${k})`, transformOrigin: '0 50%' }}>
@@ -120,7 +121,7 @@ export const KitchenShot: React.FC<ShotP> = ({ t, T }) => {
   const z = lerp(.64, .72, ease(t, 0, 5.2, io)); const cx = lerp(1130, 1100, ease(t, 0, 5)); const v: View = { cx, cy: 1000, z, dx: lerp(-110, 200, ease(t, 0, 5.2, io)), dy: lerp(-60, 30, ease(t, 0, 5.2, io)) };
   const pour = (t % 1.7) / 1.7; const kx = lerp(-90, 120, Math.floor(t / 1.7) % 3 / 2);
   return (<AbsoluteFill><Frame bg="#1a1210">
-    <Kitchen t={t} v={v} mid={<Trio t={t} T={T} v={v} beka={{ expr: 'grin', arms: [{ hand: [kx - 40, 520], grip: 'hold', item: <g transform="rotate(200)"><path d="M-40,-30 L40,-30 L36,60 L-36,60Z" fill="#d8dde6" /><path d="M36,-10 q40,0 40,40" stroke="#d8dde6" strokeWidth={10} fill="none" /><path d="M-40,-20 l-40,-30" stroke="#c8cdd6" strokeWidth={12} /></g> }, { hand: [120, 470] }] }} />}
+    <Kitchen t={t} v={v} mid={<Trio t={t} T={T} v={v} beka={{ expr: 'grin', arms: [{ hand: [kx - 40, 500], pose: 'cup_grip', item: 'cup' }, { hand: [100, 545], pose: 'relaxed' }] }} />}
       front={<Layer v={v} f={1.06}>{Array.from({ length: 3 }, (_, i) => <g key={i}>{Array.from({ length: 3 }, (_, j) => { const p = (t * .6 + j / 3 + i * .2) % 1; return <ellipse key={j} cx={820 + i * 260 + Math.sin(p * 8 + i) * 20} cy={1400 - p * 300} rx={30 + p * 30} ry={20 + p * 20} fill="#fff" opacity={.22 * (1 - p)} />; })}</g>)}
         <path d={`M${1150 + kx - 60},${1290} q-10,60 ${-20},${120}`} stroke="#cfe6ff" strokeWidth={8} opacity={pour < .7 ? .6 : 0} fill="none" /></Layer>} />
   </Frame>
@@ -138,10 +139,11 @@ export const WatchShot: React.FC<ShotP> = ({ t, T }) => {
     <g style={{ filter: 'blur(14px)' }}><Kitchen t={t} v={{ cx: 1150, cy: 1100, z: 1.4 }} /></g>
     <rect width={1080} height={1920} fill="#000" opacity={.35} />
     <g transform={`translate(${540 + hx},${860 + hy}) rotate(-8)`}>
-      <path d="M-520,-160 L260,-150 L260,170 L-520,180Z" fill="#c98e63" /><path d="M-520,-170 L-120,-160 L-120,180 L-520,190Z" fill="#8E2436" /><path d="M-120,-160 L-120,180" stroke="#f4f4f4" strokeWidth={10} />
-      <g transform="translate(90,0)"><WatchFace t={t} mode={mode as any} vib={t < 1} /></g>
-      {/* палец смахивает */}
-      <g transform={`translate(${lerp(420, -60, sw)},${lerp(260, 40, sw)}) rotate(-30)`} opacity={t > .8 && t < 1.6 ? 1 : 0}><ellipse rx={60} ry={130} fill="#b87c54" /><ellipse cy={-90} rx={40} ry={30} fill="#e7b9a0" /></g>
+      {/* v9: крупный план тем же ригом — рукав Беки, манжета, ремешок огибает запястье, кисть продолжается после часов */}
+      <CloseArm a={[-640, 10]} w={[330, -6]} r={150} cuff={.36} sleeve={LOOKS.beka.top} skin={LOOKS.beka.skin} pose="watch_check" view="back" flip={-1} lt={lightOf({})} id="wa" band="#101218">
+        <g transform="rotate(90) translate(0,0)"><WatchFace t={t} mode={mode as any} vib={t < 1} /></g></CloseArm>
+      {/* палец другой руки смахивает уведомление */}
+      <g opacity={t > .7 && t < 1.7 ? 1 : 0}><CloseArm a={[lerp(760, 300, sw), lerp(620, 420, sw)]} w={[lerp(420, -20, sw), lerp(300, 110, sw)]} r={120} cuff={.5} sleeve={LOOKS.beka.top} skin={LOOKS.beka.skin} pose="phone_tap" view="back" flip={1} lt={lightOf({})} id="wb" /></g>
     </g>
     {t > 1.2 && <g opacity={win(t, 1.2, 1.4)}><circle cx={630} cy={860} r={230} fill="none" stroke="#ff6b6b" strokeWidth={4} opacity={.0} /></g>}
   </Frame></AbsoluteFill>);
@@ -151,9 +153,9 @@ export const WatchShot: React.FC<ShotP> = ({ t, T }) => {
 export const AlikShot: React.FC<ShotP> = ({ t, T }) => {
   const v: View = { cx: 470, cy: 960, z: lerp(1.05, 1.12, t / 3.4) }; const put = ease(t, .9, 1.4);
   return (<AbsoluteFill><Frame bg="#1a1210">
-    <Kitchen t={t} v={v} noTable mid={<Layer v={v}><Person who="alik" x={640} y={880} s={1} pose="sit" t={t} hx={-.55} expr="annoyed" talk={tk('alik', T)} seed={2} arms={[{ hand: [-210, 300], grip: 'fist' }, { hand: [-130, 330] }]} />
+    <Kitchen t={t} v={v} noTable mid={<Layer v={v}><Person who="alik" x={640} y={880} s={1} pose="sit" t={t} hx={-.55} expr="annoyed" talk={tk('alik', T)} seed={2} arms={[{ hand: [-210, 300], pose: 'relaxed', curlAdd: 10 }, { hand: [-130, 330], pose: 'relaxed', curlAdd: 10 }]} />
       <g transform={`translate(${lerp(760, 470, put)},${lerp(1100, 1240, put)})`}><path d="M-80,0 L80,0 L66,120 L-66,120Z" fill="#c8202c" /><ellipse rx={78} ry={18} fill="#e8c87a" /><path d="M-80,0 L80,0 L80,14 L-80,14Z" fill="#f5d04a" />
-        <ellipse cx={90} cy={60} rx={40} ry={60} fill="#c98e63" opacity={1 - win(t, 1.6, 2.0)} /><path d="M90,0 L240,-40 L260,100 L110,120Z" fill="#8E2436" opacity={1 - win(t, 1.6, 2.0)} /></g></Layer>} />
+        <g opacity={1 - win(t, 1.6, 2.0)}><CloseArm a={[340, 40]} w={[96, 60]} r={34} cuff={.5} sleeve={LOOKS.beka.top} skin={LOOKS.beka.skin} pose="cup_grip" view={100} flip={1} lt={lightOf({})} id="bk" /></g></g></Layer>} />
   </Frame></AbsoluteFill>);
 };
 
@@ -164,7 +166,7 @@ export const GrandpaShot: React.FC<ShotP> = ({ t, T }) => {
     <g style={{ filter: 'blur(6px)' }}><Kitchen t={t} v={{ cx: 900, cy: 800, z: 1.1 }} noTable /></g>
     <rect width={1080} height={1920} fill="#1a0c06" opacity={.3} />
     <Person who="alik" x={600} y={760} s={1.6} t={t} hx={-.15} tilt={lerp(0, -5, ear)} expr={tk('alik', T) ? 'focus' : 'neutral'} talk={tk('alik', T)} seed={2}
-      look={ear > .5 ? [-.4, .9] : [-.6, 0]} arms={[{ hand: [lerp(-70, -30, ear), lerp(430, 290, ear)], grip: 'fist' }, { hand: [lerp(120, 40, ear), lerp(470, 330, ear)], grip: 'hold' }]} />
+      look={ear > .5 ? [-.4, .9] : [-.6, 0]} arms={[{ hand: [lerp(-96, -10, ear), lerp(545, 300, ear)], pose: ear > .4 ? 'watch_check' : 'relaxed', view: ear > .4 ? 'back' : undefined }, { hand: [100, 545], pose: 'relaxed' }]} />
     {/* циферблат крупно, вставкой */}
     <g transform="translate(300,1450)" opacity={win(t, 2.8, 3.1)}>
       <circle r={180} fill="#d8c08a" stroke="#6a5030" strokeWidth={14} /><circle r={160} fill="#f6efe0" />
@@ -180,7 +182,7 @@ export const IronShot: React.FC<ShotP> = ({ t, T }) => {
   const v: View = { cx: 1700, cy: 880, z: lerp(1.1, 1.2, t / 3.2) }; const ir = Math.sin(t * 3) * 50; const vib = t > .9 && t < 1.5;
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen t={t} v={v} noTable noIron mid={<Layer v={v}><Person who="dias" x={1760} y={810} s={.95} t={t} hx={-.1} look={t > 1 ? [.6, .9] : [-.2, .9]} expr={t > 1.6 ? 'smile' : 'focus'} seed={1}
-      arms={[{ hand: [lerp(-20, -40, .5) + ir, 410], grip: 'hold' }, { hand: [170, 440] }]} />
+      arms={[{ hand: [lerp(-20, -40, .5) + ir, 410], pose: 'fist' }, { hand: [160, 440], pose: 'open_palm', view: 'back' }]} />
       <g transform={`translate(${1980 + (vib ? Math.sin(t * 80) * 4 : 0)},1255) rotate(-10)`}><rect x={-30} y={-50} width={60} height={100} rx={10} fill="#111" /><rect x={-25} y={-44} width={50} height={88} rx={6} fill={t > .9 ? '#cfe6ff' : '#222'} /></g>
       <g transform={`translate(${1730 + ir},1211)`}><path d="M0,40 L130,40 Q140,0 80,-6 L20,-6 Q-20,10 0,40Z" fill="#e6e6ea" /><path d="M40,-6 Q60,-40 100,-6" fill="none" stroke="#5a7ab0" strokeWidth={12} /></g>
       {[0, 1, 2].map(i => { const p = (t * .7 + i / 3) % 1; return <ellipse key={i} cx={1790 + ir + Math.sin(p * 9) * 14} cy={1195 - p * 140} rx={18 + p * 24} ry={12 + p * 16} fill="#fff" opacity={.3 * (1 - p)} />; })}
@@ -214,7 +216,7 @@ export const BurnShot: React.FC<ShotP> = ({ t, T }) => {
   const v: View = { cx: 1760, cy: 800, z: lerp(1.5, 1.6, t / 3) }; const lift = ease(t, .2, .7);
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen t={t} v={v} noTable noIron mid={<Layer v={v}>
-      <Person who="dias" x={1760} y={810} s={.95} t={t} hx={-.05} look={[0, .9]} expr={t > .6 ? 'annoyed' : 'focus'} talk={tk('dias', T)} seed={1} arms={[{ hand: [-40, lerp(410, 330, lift)], grip: 'hold' }, { hand: [60, 420], grip: 'point' }]} />
+      <Person who="dias" x={1760} y={810} s={.95} t={t} hx={-.05} look={[0, .9]} expr={t > .6 ? 'annoyed' : 'focus'} talk={tk('dias', T)} seed={1} arms={[{ hand: [-40, lerp(410, 330, lift)], pose: 'fist' }, { hand: [80, 430], pose: 'point_down' }]} />
       <g transform={`translate(1700,${lerp(1211, 1145, lift)})`}><path d="M0,40 L130,40 Q140,0 80,-6 L20,-6 Q-20,10 0,40Z" fill="#e6e6ea" /><path d="M40,-6 Q60,-40 100,-6" fill="none" stroke="#5a7ab0" strokeWidth={12} /></g>
       <path d="M1560,1240 L1700,1240 L1700,1260 L1560,1260Z" fill="#cfe0f5" /><ellipse cx={1660} cy={1250} rx={36} ry={10} fill="#6a3a1a" opacity={win(t, .3, .8)} />
       {[0, 1, 2, 3].map(i => { const p = ((t - .2) * .8 + i / 4) % 1; return t > .2 && <ellipse key={i} cx={1660 + Math.sin(p * 10 + i) * 18} cy={1235 - p * 200} rx={14 + p * 30} ry={10 + p * 18} fill="#8a8a8a" opacity={.4 * (1 - p)} />; })}

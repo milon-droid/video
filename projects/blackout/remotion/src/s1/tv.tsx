@@ -30,7 +30,7 @@ export const Studio: React.FC<{ t: number; talk?: boolean; expr?: any; paper?: n
   {Array.from({ length: 9 }, (_, i) => <rect key={i} x={i * 130 - 20} y={0} width={4} height={TVH} fill="#5a8aff" opacity={.15} />)}
   <circle cx={820} cy={240} r={150} fill="none" stroke="#5a8aff" strokeWidth={6} opacity={.4} /><path d="M700,240 L940,240 M820,120 L820,360" stroke="#5a8aff" strokeWidth={3} opacity={.3} />
   <Person who="anchor" x={430} y={250} s={.8} t={t} talk={talk} expr={expr} look={look} L={{ tv: 0 }} seed={4}
-    arms={[{ hand: [-120, 420], grip: 'hold' }, { hand: [lerp(120, 60, paper), lerp(430, 260, paper)], grip: 'hold', item: paper > 0 ? <rect x={-60} y={-10} width={120} height={160} fill="#f4f1ea" transform="rotate(10)" /> : undefined }]} />
+    arms={[{ hand: [-110, 420], pose: 'relaxed', view: 'back' }, { hand: [lerp(120, 50, paper), lerp(430, 280, paper)], pose: paper > 0 ? 'paper_grip' : 'relaxed', view: paper > 0 ? undefined : 'back', item: paper > 0 ? 'paper' : undefined }]} />
   <path d="M0,520 L1080,520 L1080,760 L0,760Z" fill="#0d1a3a" /><path d="M0,520 L1080,520" stroke="#5a8aff" strokeWidth={4} opacity={.6} />
   {paper > 0 && paper < 1 && <g transform={`translate(${lerp(1100, 640, paper)},${lerp(300, 400, paper)})`}><rect x={-60} y={-80} width={120} height={160} fill="#f4f1ea" /><ellipse cx={80} cy={0} rx={60} ry={30} fill="#d8a080" /></g>}
 </g>);
