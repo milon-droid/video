@@ -139,8 +139,18 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
       {[[W0 - 190, -1], [W1 + 40, 1]].map(([x, sx]) => <g key={x} transform={`translate(${x},${WY0 - 90})`}>{Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${i * 30},0 Q${i * 30 + 15 + Math.sin(t * .8 + i) * 4},400 ${i * 30 + (sx < 0 ? 6 : -6) * i},870 L${i * 30 + 30 + (sx < 0 ? 6 : -6) * i},870 Q${i * 30 + 15},400 ${i * 30 + 30},0Z`} fill={dk(i % 2 ? '#b8562e' : '#d06a38')} />)}</g>)}
       <rect x={W0 - 230} y={WY0 - 110} width={W1 - W0 + 460} height={20} rx={8} fill={dk('#6a4630')} />
       {/* часы — над холодильником, у потолка, отдельно от шторы */}
-      <g transform="translate(1628,-250)"><circle r={56} fill={dk('#5a3a28')} /><circle r={46} fill={dk('#f5efe2')} />
-        <path d={`M0,0 L0,-30 M0,0 L${Math.sin(t * .5) * 24},${-Math.cos(t * .5) * 24}`} stroke="#222" strokeWidth={5} strokeLinecap="round" /></g>
+      {/* v11b: настенные часы подробно — деревянный обод с фаской, циферблат с минутными рисками и цифрами, надпись, фигурные стрелки, красная секундная, стекло с бликом, тень на стене */}
+      {(() => { const mn = 59 + t / 60, hr = 7 + mn / 60, sec = (t * 6) % 360; const hand = (deg: number, L: number, w: number, c: string) => <path transform={`rotate(${deg})`} d={`M${-w * .5},10 L${-w},${-L * .35} L0,${-L} L${w},${-L * .35} L${w * .5},10Z`} fill={c} />;
+        return <g transform="translate(1628,-250)"><circle r={60} cx={6} cy={8} fill="#000" opacity={.25} />
+          <circle r={60} fill={dk('#6a4430')} /><circle r={60} fill="none" stroke={dk('#8a5c40')} strokeWidth={4} /><circle r={52} fill={dk('#4a2c1c')} />
+          <circle r={48} fill={dk('#f7f1e3')} /><circle r={48} fill="none" stroke={dk('#d8ccb4')} strokeWidth={2} />
+          {Array.from({ length: 60 }, (_, i) => <path key={i} transform={`rotate(${i * 6})`} d={i % 5 ? 'M0,-44 L0,-41' : 'M0,-45 L0,-37'} stroke="#2a2420" strokeWidth={i % 5 ? 1 : 2.6} />)}
+          {[12, 3, 6, 9].map((n, i) => { const q = i * Math.PI / 2; return <text key={n} x={Math.sin(q) * 29} y={-Math.cos(q) * 29 + 4.5} textAnchor="middle" fontFamily="Inter" fontWeight={700} fontSize={12} fill="#2a2420">{n}</text>; })}
+          <text y={16} textAnchor="middle" fontFamily="Inter" fontWeight={600} fontSize={6} letterSpacing={1} fill="#8a1a1a">МАЯК</text>
+          {hand(hr * 30, 24, 4, '#1e1a18')}{hand(mn * 6, 36, 3, '#1e1a18')}
+          <g transform={`rotate(${sec})`}><path d="M0,10 L0,-40" stroke="#c42a2a" strokeWidth={1.4} /><circle cy={-30} r={2.2} fill="#c42a2a" /></g>
+          <circle r={4} fill="#c9a050" /><circle r={1.6} fill="#fff" opacity={.8} />
+          <path d="M-36,-26 A44,44 0 0,1 10,-44 A40,40 0 0,0 -30,-20Z" fill="#fff" opacity={.35} /><circle r={48} fill="#fff" opacity={.04} /></g>; })()}
       {/* свет люстры и телевизора на стене */}
       <ellipse cx={1150 + sw * 30} cy={200} rx={900} ry={800} fill={`url(#${id}lamp)`} />
       {tvLight > 0 && <ellipse cx={1650} cy={300} rx={800} ry={700} fill={`url(#${id}tvl)`} />}
