@@ -112,10 +112,18 @@ mark { background: var(--warn-soft); color: inherit; border-radius: 3px; padding
 .cmp td:first-child { font-weight: 600; width: 28% }
 footer { font-size: 13px; color: var(--muted) }
 footer a { color: var(--accent) }
+.top { display: flex; justify-content: flex-end; margin-bottom: -10px }
+.lang { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper) }
+.lang button { font: 500 13px var(--text); color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer }
+.lang button[aria-pressed="true"] { background: var(--accent); color: var(--paper) }
+.lang button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 @media (prefers-reduced-motion: no-preference) { .verdict, .out { animation: up .25s ease-out } @keyframes up { from { transform: translateY(4px); opacity: .6 } } }
 </style>
 
 <div class="wrap">
+  <div class="top"><div class="lang" role="group" id="langSw" aria-label="Язык интерфейса">
+    <button type="button" data-lang="kk" lang="kk" aria-pressed="false">Қазақша</button><button type="button" data-lang="ru" lang="ru" aria-pressed="true">Русский</button>
+  </div></div>
   <header>
     <div>
       <h1>Практикум ТОО</h1>
@@ -262,6 +270,11 @@ const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? 
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const DAY = 864e5, today = () => new Date().toISOString().slice(0, 10);
 
+/* ---------- язык интерфейса ---------- */
+let LANG = store.get('lang', 'ru') === 'kk' ? 'kk' : 'ru';
+const T = (ru, kk) => LANG === 'kk' ? kk : ru;
+const L = q => LANG === 'kk' && QK[q.id] ? { ...q, ...QK[q.id] } : q;
+
 /* ---------- прогресс ---------- */
 function bump() { store.set('done', store.get('done', 0) + 1); showStats(); }
 function showStats() { $('#sSolved').textContent = store.get('done', 0); const b = store.get('best', null); $('#sBest').textContent = b == null ? '—' : b + '%'; }
@@ -326,6 +339,7 @@ const QI = Object.fromEntries(Q.map(q => [q.id, q]));
 
 /* общий рендер вопроса */
 function renderQ(box, q, onDone, opt = {}) {
+  q = L(q);
   box.innerHTML = `${q.title ? `<div class="row" style="justify-content:space-between"><span class="eyebrow">${esc(q.topic)}</span></div><h3>${esc(q.title)}</h3>` : `<span class="eyebrow">${esc(q.topic)}</span>`}
     ${q.facts ? `<div class="facts">${q.facts.map(f => `<span>${esc(f)}</span>`).join('')}</div>` : ''}
     <p style="font-weight:600">${esc(q.q)}</p><div class="opts"></div><div class="v" hidden></div>`;
@@ -334,17 +348,18 @@ function renderQ(box, q, onDone, opt = {}) {
   function pick(i) {
     const ok = i === q.a;
     [...opts.children].forEach((b, k) => { b.disabled = true; if (opt.silent) { if (k === i) b.classList.add('picked'); return; } if (k === q.a) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
-    if (!opt.silent) { const v = box.querySelector('.v'); v.hidden = false; v.className = 'v verdict ' + (ok ? 'ok' : 'bad'); v.innerHTML = `<b>${ok ? 'Верно.' : 'Неверно.'}</b><span>${esc(q.why)}</span><span class="norm">${esc(q.norm)}</span>`; }
+    if (!opt.silent) { const v = box.querySelector('.v'); v.hidden = false; v.className = 'v verdict ' + (ok ? 'ok' : 'bad'); v.innerHTML = `<b>${ok ? T('Верно.', 'Дұрыс.') : T('Неверно.', 'Қате.')}</b><span>${esc(q.why)}</span><span class="norm">${esc(q.norm)}</span>`; }
     onDone(ok, i);
   }
 }
 
 /* ---------- меню ---------- */
-const VIEWS = [['doc', 'Найди нарушение'], ['build', 'Конструктор протокола'], ['calc', 'Калькулятор кворума'], ['board', 'Выборы совета директоров'], ['cap', 'Таблица долей'],
-  ['plan', 'Планировщик собрания'], ['check', 'Чек-лист открытия ТОО'], ['time', 'Карта сроков'], ['gloss', 'Глоссарий'], ['exam', 'Экзамен на время']];
-VIEWS.forEach(([v, name], i) => {
+const VIEWS = [['doc', 'Найди нарушение', 'Бұзушылықты тап'], ['build', 'Конструктор протокола', 'Хаттама құрастырғыш'], ['calc', 'Калькулятор кворума', 'Кворум калькуляторы'],
+  ['board', 'Выборы совета директоров', 'Директорлар кеңесін сайлау'], ['cap', 'Таблица долей', 'Үлестер кестесі'], ['plan', 'Планировщик собрания', 'Жиналыс жоспарлағышы'],
+  ['check', 'Чек-лист открытия ТОО', 'ЖШС ашудың чек-парағы'], ['time', 'Карта сроков', 'Мерзімдер картасы'], ['gloss', 'Глоссарий', 'Глоссарий'], ['exam', 'Экзамен на время', 'Уақытқа шектелген емтихан']];
+VIEWS.forEach(([v, name, kk], i) => {
   const b = document.createElement('button'); b.role = 'tab'; b.id = 't-' + v; b.setAttribute('aria-selected', 'false');
-  b.innerHTML = `<span>${i + 1}</span>${name}`;
+  b.innerHTML = `<span>${i + 1}</span>${T(name, kk)}`;
   b.onclick = () => go(v); $('#nav').append(b);
 });
 function go(v) {
@@ -367,30 +382,35 @@ const DOC = [
   { t: 'Протокол подписан председателем и секретарём собрания.' },
 ];
 let marks = new Set(), checked = false;
+const docT = i => LANG === 'kk' ? DOC_KK[i] : DOC[i];
 function showDoc() {
   const d = $('#doc'); d.innerHTML = '';
+  $('#dCount').textContent = T('Отмечено: ', 'Белгіленді: ') + marks.size;
   DOC.forEach((s, i) => {
     const el = document.createElement(s.head ? 'div' : 'span');
-    if (s.head) { el.className = 'head'; el.textContent = s.t; d.append(el); return; }
-    el.className = 'sent'; el.tabIndex = 0; el.textContent = s.t; el.setAttribute('role', 'button');
-    const tog = () => { if (checked) return; marks.has(i) ? marks.delete(i) : marks.add(i); el.classList.toggle('marked'); $('#dCount').textContent = 'Отмечено: ' + marks.size; };
+    if (s.head) { el.className = 'head'; el.textContent = docT(i).t; d.append(el); return; }
+    el.className = 'sent' + (marks.has(i) ? ' marked' : ''); el.tabIndex = 0; el.textContent = docT(i).t; el.setAttribute('role', 'button');
+    const tog = () => { if (checked) return; marks.has(i) ? marks.delete(i) : marks.add(i); el.classList.toggle('marked'); $('#dCount').textContent = T('Отмечено: ', 'Белгіленді: ') + marks.size; };
     el.onclick = tog; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } };
     d.append(el);
   });
 }
-$('#dCheck').onclick = () => {
-  if (checked) return; checked = true;
+/* first = false — повторный показ итога после смены языка (без повторного зачёта) */
+function docVerdict(first) {
   const els = [...$('#doc').children]; let hits = 0, falsePos = 0;
   DOC.forEach((s, i) => {
     const el = els[i]; if (s.head) return; el.classList.remove('marked');
-    if (s.err) { el.classList.add(marks.has(i) ? 'hit' : 'miss'); if (marks.has(i)) hits++; const w = document.createElement('span'); w.className = 'why'; w.textContent = s.err; el.after(w); }
+    if (s.err) { el.classList.add(marks.has(i) ? 'hit' : 'miss'); if (marks.has(i)) hits++; const w = document.createElement('span'); w.className = 'why'; w.textContent = docT(i).err; el.after(w); }
     else if (marks.has(i)) { el.classList.add('false'); falsePos++; }
   });
-  const total = DOC.filter(s => s.err).length, ok = hits === total && !falsePos; if (ok) bump();
+  const total = DOC.filter(s => s.err).length, ok = hits === total && !falsePos; if (ok && first) bump();
   const v = $('#dVerdict'); v.hidden = false; v.className = 'verdict ' + (ok ? 'ok' : 'bad');
-  v.innerHTML = `<b>Найдено ${hits} из ${total}${falsePos ? `, лишних отметок: ${falsePos}` : ''}.</b><span>${ok ? 'Все нарушения найдены. Такое решение суд признал бы недействительным по нескольким основаниям.' : 'Зелёным — найденные нарушения, красным — пропущенные, зачёркнуто — строки без ошибок. Под каждым нарушением объяснение.'}</span>`;
-};
-$('#dReset').onclick = () => { marks = new Set(); checked = false; $('#dVerdict').hidden = true; $('#dCount').textContent = 'Отмечено: 0'; showDoc(); };
+  v.innerHTML = `<b>${T(`Найдено ${hits} из ${total}${falsePos ? `, лишних отметок: ${falsePos}` : ''}.`, `${total} бұзушылықтың ${hits} табылды${falsePos ? `, артық белгілер: ${falsePos}` : ''}.`)}</b><span>${ok
+    ? T('Все нарушения найдены. Такое решение суд признал бы недействительным по нескольким основаниям.', 'Барлық бұзушылық табылды. Сот мұндай шешімді бірнеше негіз бойынша жарамсыз деп таныр еді.')
+    : T('Зелёным — найденные нарушения, красным — пропущенные, зачёркнуто — строки без ошибок. Под каждым нарушением объяснение.', 'Жасылмен — табылған бұзушылықтар, қызылмен — өткізіп алғандары, сызылғаны — қатесі жоқ жолдар. Әр бұзушылықтың астында түсіндірме бар.')}</span>`;
+}
+$('#dCheck').onclick = () => { if (checked) return; checked = true; docVerdict(true); };
+$('#dReset').onclick = () => { marks = new Set(); checked = false; $('#dVerdict').hidden = true; $('#dCount').textContent = T('Отмечено: 0', 'Белгіленді: 0'); showDoc(); };
 
 /* ---------- 3. конструктор ---------- */
 const BLOCKS = [
@@ -408,25 +428,27 @@ const BLOCKS = [
   { id: 'x3', t: 'Пункт «Директор вправе изменить решение по своему усмотрению»', bad: 'Директор не может пересматривать решения общего собрания.' },
 ];
 let built = [];
+const bT = b => LANG === 'kk' ? { ...b, ...BK[b.id] } : b;
 function showBuild() {
   const pool = $('#bPool'), doc = $('#bDoc'); pool.innerHTML = ''; doc.innerHTML = '';
-  shuffle(BLOCKS).filter(b => !built.includes(b.id)).forEach(b => { const el = document.createElement('button'); el.className = 'block'; el.textContent = b.t; el.onclick = () => { built.push(b.id); showBuild(); }; pool.append(el); });
-  if (!built.length) doc.innerHTML = '<span class="empty">Документ пуст. Начните с заголовка.</span>';
-  built.forEach((id, i) => { const b = BLOCKS.find(x => x.id === id); const el = document.createElement('span'); el.className = 'sent'; el.tabIndex = 0; el.setAttribute('role', 'button'); el.textContent = b.t; el.onclick = () => { built.splice(i, 1); showBuild(); }; doc.append(el); });
+  shuffle(BLOCKS).filter(b => !built.includes(b.id)).forEach(b => { const el = document.createElement('button'); el.className = 'block'; el.textContent = bT(b).t; el.onclick = () => { built.push(b.id); showBuild(); }; pool.append(el); });
+  if (!built.length) doc.innerHTML = `<span class="empty">${T('Документ пуст. Начните с заголовка.', 'Құжат бос. Тақырыптан бастаңыз.')}</span>`;
+  built.forEach((id, i) => { const b = BLOCKS.find(x => x.id === id); const el = document.createElement('span'); el.className = 'sent'; el.tabIndex = 0; el.setAttribute('role', 'button'); el.textContent = bT(b).t; el.onclick = () => { built.splice(i, 1); showBuild(); }; doc.append(el); });
   $('#bVerdict').hidden = true;
 }
-$('#bCheck').onclick = () => {
+function buildVerdict(first) {
   const need = BLOCKS.filter(b => b.ord), extra = built.map(id => BLOCKS.find(b => b.id === id)).filter(b => b.bad);
   const missing = need.filter(b => !built.includes(b.id));
   const order = built.map(id => BLOCKS.find(b => b.id === id)).filter(b => b.ord).map(b => b.ord);
   const sorted = order.every((o, i) => !i || order[i - 1] < o);
-  const ok = !missing.length && !extra.length && sorted; if (ok) bump();
+  const ok = !missing.length && !extra.length && sorted; if (ok && first) bump();
   const v = $('#bVerdict'); v.hidden = false; v.className = 'verdict ' + (ok ? 'ok' : 'bad');
-  v.innerHTML = ok ? '<b>Протокол собран правильно.</b><span>Все обязательные реквизиты на месте и идут в логичном порядке.</span>' :
-    `<b>Есть замечания.</b>${missing.length ? `<span>Не хватает: ${missing.map(b => esc(b.t.split(':')[0])).join('; ')}.</span>` : ''}
-     ${extra.map(b => `<span>Лишнее: «${esc(b.t)}». ${esc(b.bad)}</span>`).join('')}
-     ${!sorted ? '<span>Порядок нарушен: сначала заголовок, дата и состав, потом кворум, председатель, повестка, голосование, решение и подписи.</span>' : ''}`;
-};
+  v.innerHTML = ok ? T('<b>Протокол собран правильно.</b><span>Все обязательные реквизиты на месте и идут в логичном порядке.</span>', '<b>Хаттама дұрыс құрастырылды.</b><span>Барлық міндетті деректемелер орнында және логикалық ретпен орналасқан.</span>') :
+    `<b>${T('Есть замечания.', 'Ескертулер бар.')}</b>${missing.length ? `<span>${T('Не хватает', 'Жетіспейді')}: ${missing.map(b => esc(bT(b).t.split(':')[0])).join('; ')}.</span>` : ''}
+     ${extra.map(b => `<span>${T('Лишнее', 'Артық')}: «${esc(bT(b).t)}». ${esc(bT(b).bad)}</span>`).join('')}
+     ${!sorted ? `<span>${T('Порядок нарушен: сначала заголовок, дата и состав, потом кворум, председатель, повестка, голосование, решение и подписи.', 'Рет бұзылған: алдымен тақырып, күні мен құрамы, содан кейін кворум, төраға, күн тәртібі, дауыс беру, шешім және қолдар.')}</span>` : ''}`;
+}
+$('#bCheck').onclick = () => buildVerdict(true);
 $('#bReset').onclick = () => { built = []; showBuild(); };
 
 /* ---------- 4. калькуляторы ---------- */
@@ -440,11 +462,11 @@ function showPeople() {
   const tb = $('#ppl'); tb.innerHTML = '';
   P.forEach((p, i) => {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td><input type="text" id="pn${i}" aria-label="Имя участника" value="${esc(p.n)}"></td>
-      <td><input type="number" id="ps${i}" aria-label="Доля в процентах" min="0" max="100" step="0.1" value="${p.s}"></td>
-      <td><input type="checkbox" id="ph${i}" aria-label="Пришёл на собрание" ${p.here ? 'checked' : ''}></td>
-      <td><select id="pv${i}" aria-label="Голос" ${p.here ? '' : 'disabled'}><option value="for">За</option><option value="against">Против</option><option value="abs">Воздержался</option></select></td>
-      <td><button class="x" aria-label="Удалить участника">×</button></td>`;
+    tr.innerHTML = `<td><input type="text" id="pn${i}" aria-label="${T('Имя участника', 'Қатысушының аты')}" value="${esc(p.n)}"></td>
+      <td><input type="number" id="ps${i}" aria-label="${T('Доля в процентах', 'Үлесі, пайызбен')}" min="0" max="100" step="0.1" value="${p.s}"></td>
+      <td><input type="checkbox" id="ph${i}" aria-label="${T('Пришёл на собрание', 'Жиналысқа келді')}" ${p.here ? 'checked' : ''}></td>
+      <td><select id="pv${i}" aria-label="${T('Голос', 'Дауыс')}" ${p.here ? '' : 'disabled'}><option value="for">${T('За', 'Жақтап')}</option><option value="against">${T('Против', 'Қарсы')}</option><option value="abs">${T('Воздержался', 'Қалыс қалды')}</option></select></td>
+      <td><button class="x" aria-label="${T('Удалить участника', 'Қатысушыны жою')}">×</button></td>`;
     tb.append(tr);
     tr.querySelector('select').value = p.v;
     tr.querySelector(`#pn${i}`).oninput = e => { p.n = e.target.value; };
@@ -461,25 +483,25 @@ function calc() {
   const forS = here.filter(p => p.v === 'for').reduce((a, p) => a + p.s, 0);
   const quorum = total > 0 && hereS / total * 100 > 50;
   let need, base, rule, passed;
-  if (type === 'simple') { base = hereS; need = 50; rule = 'большинство голосов присутствующих (более 50%)'; passed = quorum && base > 0 && forS / base * 100 > 50; }
-  else if (type === 'qual') { base = total; need = 200 / 3; rule = 'не менее 2/3 от общего числа голосов участников'; passed = quorum && forS / total * 100 >= 200 / 3 - 1e-9; }
-  else { base = total; need = 100; rule = 'единогласно, все участники «за»'; passed = quorum && forS >= total - 1e-9 && total > 0; }
+  if (type === 'simple') { base = hereS; need = 50; rule = T('большинство голосов присутствующих (более 50%)', 'қатысып отырғандардың көпшілік дауысы (50%-дан астам)'); passed = quorum && base > 0 && forS / base * 100 > 50; }
+  else if (type === 'qual') { base = total; need = 200 / 3; rule = T('не менее 2/3 от общего числа голосов участников', 'қатысушылар дауысының жалпы санының кемінде 2/3-сі'); passed = quorum && forS / total * 100 >= 200 / 3 - 1e-9; }
+  else { base = total; need = 100; rule = T('единогласно, все участники «за»', 'бірауыздан, барлық қатысушы «жақтап»'); passed = quorum && forS >= total - 1e-9 && total > 0; }
   const forPct = base > 0 ? forS / base * 100 : 0, herePct = total > 0 ? hereS / total * 100 : 0;
-  const warn = Math.abs(total - 100) > .05 ? `<span class="pill warn">Сумма долей ${fmt(total)}%, а не 100%</span>` : '';
+  const warn = Math.abs(total - 100) > .05 ? `<span class="pill warn">${T(`Сумма долей ${fmt(total)}%, а не 100%`, `Үлестер сомасы 100% емес, ${fmt(total)}%`)}</span>` : '';
   $('#out').innerHTML = `
     <div class="pills">
-      <span class="pill ${quorum ? 'ok' : 'bad'}">${quorum ? 'Кворум есть' : 'Кворума нет'}</span>
-      <span class="pill ${passed ? 'ok' : 'bad'}">${!quorum ? 'Решение принять нельзя' : passed ? 'Решение принято' : 'Решение не принято'}</span>${warn}
+      <span class="pill ${quorum ? 'ok' : 'bad'}">${quorum ? T('Кворум есть', 'Кворум бар') : T('Кворума нет', 'Кворум жоқ')}</span>
+      <span class="pill ${passed ? 'ok' : 'bad'}">${!quorum ? T('Решение принять нельзя', 'Шешім қабылдауға болмайды') : passed ? T('Решение принято', 'Шешім қабылданды') : T('Решение не принято', 'Шешім қабылданбады')}</span>${warn}
     </div>
-    <div><div class="legend"><span>Явка: ${fmt(herePct)}% голосов</span><span>нужно больше 50%</span></div>
+    <div><div class="legend"><span>${T(`Явка: ${fmt(herePct)}% голосов`, `Келгені: дауыстардың ${fmt(herePct)}%`)}</span><span>${T('нужно больше 50%', '50%-дан астамы қажет')}</span></div>
       <div class="bar"><i style="width:${Math.min(100, herePct)}%"></i><b style="left:50%"></b></div></div>
-    <div><div class="legend"><span>«За»: ${fmt(forPct)}% ${type === 'simple' ? 'от присутствующих' : 'от всех голосов'}</span><span>нужно ${type === 'simple' ? 'больше 50%' : type === 'qual' ? '66,7% и больше' : '100%'}</span></div>
+    <div><div class="legend"><span>${T(`«За»: ${fmt(forPct)}% ${type === 'simple' ? 'от присутствующих' : 'от всех голосов'}`, `«Жақтап»: ${type === 'simple' ? 'қатысып отырғандардың' : 'барлық дауыстың'} ${fmt(forPct)}%`)}</span><span>${T('нужно', 'қажет:')} ${type === 'simple' ? T('больше 50%', '50%-дан астам') : type === 'qual' ? T('66,7% и больше', '66,7% және одан көп') : '100%'}</span></div>
       <div class="bar"><i style="width:${Math.min(100, forPct)}%"></i><b style="left:${Math.min(99.6, need)}%"></b></div></div>
-    <p style="font-size:15px">Пришли участники с ${fmt(hereS)}% голосов из ${fmt(total)}%. ${quorum ? 'Это больше половины, собрание правомочно.' : 'Это не больше половины, поэтому собрание неправомочно и любое его решение можно оспорить.'}
-    ${quorum ? `Для этого вопроса нужно ${rule}. «За» проголосовали ${fmt(forS)}% голосов, то есть ${fmt(forPct)}% ${type === 'simple' ? 'присутствующих' : 'всех голосов'}.` : ''}</p>`;
+    <p style="font-size:15px">${T(`Пришли участники с ${fmt(hereS)}% голосов из ${fmt(total)}%.`, `Дауыстардың ${fmt(total)}%-ынан ${fmt(hereS)}%-ына ие қатысушылар келді.`)} ${quorum ? T('Это больше половины, собрание правомочно.', 'Бұл жартысынан көп, жиналыс шешім қабылдауға құқылы.') : T('Это не больше половины, поэтому собрание неправомочно и любое его решение можно оспорить.', 'Бұл жартысынан көп емес, сондықтан жиналыс шешім қабылдауға құқылы емес және оның кез келген шешіміне дау айтуға болады.')}
+    ${quorum ? T(`Для этого вопроса нужно ${rule}. «За» проголосовали ${fmt(forS)}% голосов, то есть ${fmt(forPct)}% ${type === 'simple' ? 'присутствующих' : 'всех голосов'}.`, `Бұл мәселе үшін ${rule} қажет. «Жақтап» дауыстардың ${fmt(forS)}%-ы берілді, яғни ${type === 'simple' ? 'қатысып отырғандардың' : 'барлық дауыстың'} ${fmt(forPct)}%-ы.`) : ''}</p>`;
 }
 $('#qType').onchange = calc;
-$('#add').onclick = () => { P.push({ n: 'Новый участник', s: 0, here: true, v: 'for' }); showPeople(); };
+$('#add').onclick = () => { P.push({ n: T('Новый участник', 'Жаңа қатысушы'), s: 0, here: true, v: 'for' }); showPeople(); };
 
 /* ---------- чек-лист открытия ТОО ---------- */
 const CK = [
@@ -497,14 +519,14 @@ const CK = [
 ];
 function showCheck() {
   const done = store.get('ck', []);
-  $('#ckList').innerHTML = CK.map((t, i) => `<label class="opt ${done.includes(i) ? 'right' : ''}" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="ck${i}" ${done.includes(i) ? 'checked' : ''} style="margin-top:4px"><span>${esc(t)}</span></label>`).join('');
+  $('#ckList').innerHTML = CK.map((t, i) => `<label class="opt ${done.includes(i) ? 'right' : ''}" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="ck${i}" ${done.includes(i) ? 'checked' : ''} style="margin-top:4px"><span>${esc(T(t, CK_KK[i]))}</span></label>`).join('');
   CK.forEach((_, i) => $('#ck' + i).onchange = e => { let d = store.get('ck', []); d = e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i); store.set('ck', d);
-    if (e.target.checked) bump(); showCheck(); $('#ckMsg').textContent = 'Сохранено.'; });
+    if (e.target.checked) bump(); showCheck(); $('#ckMsg').textContent = T('Сохранено.', 'Сақталды.'); });
   const n = done.length;
-  $('#ckCount').textContent = `Сделано ${n} из ${CK.length}`; $('#ckLeft').textContent = n === CK.length ? 'Всё готово' : `осталось ${CK.length - n}`;
+  $('#ckCount').textContent = T(`Сделано ${n} из ${CK.length}`, `Орындалды: ${n} / ${CK.length}`); $('#ckLeft').textContent = n === CK.length ? T('Всё готово', 'Бәрі дайын') : T(`осталось ${CK.length - n}`, `қалды: ${CK.length - n}`);
   $('#ckBar').style.width = n / CK.length * 100 + '%';
 }
-$('#ckReset').onclick = () => { store.set('ck', []); showCheck(); $('#ckMsg').textContent = 'Отметки сняты.'; };
+$('#ckReset').onclick = () => { store.set('ck', []); showCheck(); $('#ckMsg').textContent = T('Отметки сняты.', 'Белгілер алынды.'); };
 
 /* ---------- глоссарий ---------- */
 const GL = [
@@ -553,11 +575,11 @@ function hl(text, q) { if (!q) return esc(text); const n = norm(text), out = [];
   out.push(esc(text.slice(i))); return out.join(''); }
 function gloss() {
   const q = norm($('#gq').value.trim());
-  const res = GL.map(([t, d, tag]) => { const nt = norm(t), nd = norm(d); const sc = !q ? 1 : nt.startsWith(q) ? 4 : nt.includes(q) ? 3 : norm(tag).includes(q) ? 2 : nd.includes(q) ? 1 : 0; return { t, d, tag, sc }; })
-    .filter(r => r.sc).sort((a, b) => b.sc - a.sc || a.t.localeCompare(b.t, 'ru'));
-  $('#gCount').textContent = q ? `Найдено: ${res.length}` : `Всего терминов: ${GL.length}`;
+  const res = (LANG === 'kk' ? GL_KK : GL).map(([t, d, tag]) => { const nt = norm(t), nd = norm(d); const sc = !q ? 1 : nt.startsWith(q) ? 4 : nt.includes(q) ? 3 : norm(tag).includes(q) ? 2 : nd.includes(q) ? 1 : 0; return { t, d, tag, sc }; })
+    .filter(r => r.sc).sort((a, b) => b.sc - a.sc || a.t.localeCompare(b.t, LANG));
+  $('#gCount').textContent = q ? T(`Найдено: ${res.length}`, `Табылды: ${res.length}`) : T(`Всего терминов: ${GL.length}`, `Барлық термин: ${GL_KK.length}`);
   $('#gList').innerHTML = res.length ? res.map(r => `<div><dt>${hl(r.t, q)} <span class="tag">${esc(r.tag)}</span></dt><dd>${hl(r.d, q)}</dd></div>`).join('')
-    : `<p class="empty">Ничего не найдено по запросу «${esc($('#gq').value)}». Попробуйте другое слово или его часть: «акци», «собран».</p>`;
+    : `<p class="empty">${T(`Ничего не найдено по запросу «${esc($('#gq').value)}». Попробуйте другое слово или его часть: «акци», «собран».`, `«${esc($('#gq').value)}» сұрауы бойынша ештеңе табылмады. Басқа сөзді немесе оның бөлігін көріңіз: «акци», «жиналыс».`)}</p>`;
 }
 $('#gq').oninput = gloss;
 
@@ -577,8 +599,9 @@ function showTl(res) {
   const ol = $('#tl'); ol.innerHTML = '';
   tlOrder.forEach((k, i) => {
     const li = document.createElement('li'); if (res) li.className = k === i ? 'okp' : 'badp';
-    li.innerHTML = `<span class="n">${i + 1}</span><div>${esc(STEPS_L[k].t)}${res && STEPS_L[k].d ? `<div class="dur">${esc(STEPS_L[k].d)}</div>` : ''}</div>
-      <div class="mv"><button aria-label="Выше">↑</button><button aria-label="Ниже">↓</button></div>`;
+    const st = LANG === 'kk' ? STEPS_KK[k] : STEPS_L[k];
+    li.innerHTML = `<span class="n">${i + 1}</span><div>${esc(st.t)}${res && st.d ? `<div class="dur">${esc(st.d)}</div>` : ''}</div>
+      <div class="mv"><button aria-label="${T('Выше', 'Жоғары')}">↑</button><button aria-label="${T('Ниже', 'Төмен')}">↓</button></div>`;
     const [up, dn] = li.querySelectorAll('button');
     up.onclick = () => { if (i) { [tlOrder[i - 1], tlOrder[i]] = [tlOrder[i], tlOrder[i - 1]]; showTl(); } };
     dn.onclick = () => { if (i < tlOrder.length - 1) { [tlOrder[i + 1], tlOrder[i]] = [tlOrder[i], tlOrder[i + 1]]; showTl(); } };
@@ -586,18 +609,21 @@ function showTl(res) {
   });
   if (!res) $('#tlVerdict').hidden = true;
 }
-$('#tlCheck').onclick = () => {
-  const right = tlOrder.filter((k, i) => k === i).length, ok = right === STEPS_L.length; if (ok) bump();
+function tlVerdict(first) {
+  const right = tlOrder.filter((k, i) => k === i).length, ok = right === STEPS_L.length; if (ok && first) bump();
   showTl(true); const v = $('#tlVerdict'); v.hidden = false; v.className = 'verdict ' + (ok ? 'ok' : 'bad');
-  v.innerHTML = `<b>На своём месте ${right} из ${STEPS_L.length} шагов.</b><span>${ok ? 'Порядок верный. Главное, что обычно путают: промежуточный баланс составляют только после срока для требований кредиторов.' : 'Зелёные шаги стоят верно, красные — нет. Переставьте их и проверьте ещё раз.'}</span><span class="norm">ГК РК: порядок ликвидации юридического лица</span>`;
-};
+  v.innerHTML = `<b>${T(`На своём месте ${right} из ${STEPS_L.length} шагов.`, `${STEPS_L.length} қадамның ${right} өз орнында.`)}</b><span>${ok
+    ? T('Порядок верный. Главное, что обычно путают: промежуточный баланс составляют только после срока для требований кредиторов.', 'Рет дұрыс. Әдетте шатастыратын басты нәрсе: аралық баланс кредиторлардың талап қою мерзімі өткеннен кейін ғана жасалады.')
+    : T('Зелёные шаги стоят верно, красные — нет. Переставьте их и проверьте ещё раз.', 'Жасыл қадамдар дұрыс тұр, қызылдары — жоқ. Оларды ауыстырып, қайта тексеріңіз.')}</span><span class="norm">${T('ГК РК: порядок ликвидации юридического лица', 'ҚР АК: заңды тұлғаны тарату тәртібі')}</span>`;
+}
+$('#tlCheck').onclick = () => tlVerdict(true);
 $('#tlShuffle').onclick = () => { do { tlOrder = shuffle(STEPS_L.map((_, i) => i)); } while (tlOrder.every((k, i) => k === i)); showTl(); };
 
 /* ---------- 9. экзамен ---------- */
 let X = null, xTick = null;
 function examIntro() {
   clearInterval(xTick); $('#xTimer').hidden = true;
-  $('#xBox').innerHTML = `<div style="display:grid;gap:14px"><h2>8 вопросов, 5 минут</h2><p>Вопросы берутся случайно из всех тем. Ответ сразу не показывается: разбор и слабые темы — в конце. После экзамена можно сразу пройти заново только те вопросы, где была ошибка.</p><button class="btn" id="xStart" style="justify-self:start">Начать экзамен</button></div>`;
+  $('#xBox').innerHTML = `<div style="display:grid;gap:14px"><h2>${T('8 вопросов, 5 минут', '8 сұрақ, 5 минут')}</h2><p>${T('Вопросы берутся случайно из всех тем. Ответ сразу не показывается: разбор и слабые темы — в конце. После экзамена можно сразу пройти заново только те вопросы, где была ошибка.', 'Сұрақтар барлық тақырыптан кездейсоқ алынады. Жауап бірден көрсетілмейді: талдау мен әлсіз тақырыптар — соңында. Емтиханнан кейін тек қате жіберілген сұрақтарды бірден қайта тапсыруға болады.')}</p><button class="btn" id="xStart" style="justify-self:start">${T('Начать экзамен', 'Емтиханды бастау')}</button></div>`;
   $('#xStart').onclick = () => examStart();
 }
 function examStart(only) {
@@ -606,20 +632,27 @@ function examStart(only) {
 }
 function tickX() { const s = Math.max(0, Math.round((X.end - Date.now()) / 1000)); $('#xTimer').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; if (!s) examEnd(); }
 function examQ() {
-  const box = $('#xBox'); box.innerHTML = `<div class="prog"><i style="width:${X.i / X.qs.length * 100}%"></i></div><div class="norm">Вопрос ${X.i + 1} из ${X.qs.length}</div><div id="xQ" style="display:grid;gap:16px"></div>`;
+  const box = $('#xBox'); box.innerHTML = `<div class="prog"><i style="width:${X.i / X.qs.length * 100}%"></i></div><div class="norm">${T(`Вопрос ${X.i + 1} из ${X.qs.length}`, `Сұрақ ${X.i + 1} / ${X.qs.length}`)}</div><div id="xQ" style="display:grid;gap:16px"></div>`;
   renderQ($('#xQ'), X.qs[X.i], (ok, i) => { X.ans[X.i] = i; setTimeout(() => { X.i++; X.i < X.qs.length ? examQ() : examEnd(); }, 350); }, { silent: true });
 }
 function examEnd() {
   if (!X || X.done) return; X.done = true; clearInterval(xTick);
-  let right = 0; const weak = {};
+  let right = 0;
   const wrong = [];
-  X.qs.forEach((q, k) => { const ok = X.ans[k] === q.a; if (ok) right++; else { wrong.push(q); weak[q.topic] = (weak[q.topic] || 0) + 1; } });
+  X.qs.forEach((q, k) => { const ok = X.ans[k] === q.a; if (ok) right++; else wrong.push(q); });
   const pct = Math.round(right / X.qs.length * 100); if (!X.retry) { const best = store.get('best', null); if (best == null || pct > best) store.set('best', pct); } bump();
+  X.right = right; X.pct = pct; X.wrong = wrong;
+  examResult();
+}
+/* экран итогов; вызывается и после смены языка */
+function examResult() {
+  const { right, pct, wrong } = X, weak = {};
+  wrong.forEach(q => { const t = L(q).topic; weak[t] = (weak[t] || 0) + 1; });
   $('#xBox').innerHTML = `<div style="display:grid;gap:14px">
-    <h2>Результат: ${right} из ${X.qs.length} (${pct}%)</h2>
-    <div class="pills"><span class="pill ${pct >= 75 ? 'ok' : pct >= 50 ? 'warn' : 'bad'}">${pct >= 75 ? 'Сдано' : pct >= 50 ? 'На грани' : 'Не сдано'}</span>${Object.keys(weak).map(t => `<span class="pill bad">Подтянуть: ${esc(t)}</span>`).join('')}</div>
-    ${X.qs.map((q, k) => { const ok = X.ans[k] === q.a; return `<div class="verdict ${ok ? 'ok' : 'bad'}"><b>${esc(q.q)}</b><span>${X.ans[k] == null ? 'Нет ответа.' : (ok ? 'Верно: ' : 'Ваш ответ: ' + esc(q.opts[X.ans[k]]) + '. Верно: ')}${esc(q.opts[q.a])}</span>${ok ? '' : `<span>${esc(q.why)}</span>`}</div>`; }).join('')}
-    <div class="row">${wrong.length ? '<button class="btn" id="xRetry">Повторить только ошибки</button>' : ''}<button class="btn ghost" id="xAgain">Новый экзамен</button></div></div>`;
+    <h2>${T(`Результат: ${right} из ${X.qs.length} (${pct}%)`, `Нәтиже: ${right} / ${X.qs.length} (${pct}%)`)}</h2>
+    <div class="pills"><span class="pill ${pct >= 75 ? 'ok' : pct >= 50 ? 'warn' : 'bad'}">${pct >= 75 ? T('Сдано', 'Тапсырылды') : pct >= 50 ? T('На грани', 'Шекарада') : T('Не сдано', 'Тапсырылмады')}</span>${Object.keys(weak).map(t => `<span class="pill bad">${T('Подтянуть', 'Пысықтау керек')}: ${esc(t)}</span>`).join('')}</div>
+    ${X.qs.map((q0, k) => { const q = L(q0), ok = X.ans[k] === q.a; return `<div class="verdict ${ok ? 'ok' : 'bad'}"><b>${esc(q.q)}</b><span>${X.ans[k] == null ? T('Нет ответа.', 'Жауап жоқ.') : (ok ? T('Верно: ', 'Дұрыс: ') : T('Ваш ответ: ', 'Сіздің жауабыңыз: ') + esc(q.opts[X.ans[k]]) + T('. Верно: ', '. Дұрысы: '))}${esc(q.opts[q.a])}</span>${ok ? '' : `<span>${esc(q.why)}</span>`}</div>`; }).join('')}
+    <div class="row">${wrong.length ? `<button class="btn" id="xRetry">${T('Повторить только ошибки', 'Тек қателерді қайталау')}</button>` : ''}<button class="btn ghost" id="xAgain">${T('Новый экзамен', 'Жаңа емтихан')}</button></div></div>`;
   $('#xTimer').hidden = true; $('#xAgain').onclick = () => examStart();
   if (wrong.length) $('#xRetry').onclick = () => examStart(wrong);
 }
@@ -636,10 +669,10 @@ function bSeats() { return +$('#seats').value; }
 function bAutoVotes() { const N = bSeats(); B.v = B.sh.map((h, i) => { const mine = B.cand.map((c, k) => c.by === i ? k : -1).filter(k => k >= 0); const per = mine.length ? h.s * N / mine.length : 0; return B.cand.map((c, k) => mine.includes(k) ? Math.floor(per) : 0); }); }
 function showBoard() {
   const N = bSeats(); if (!B.v || B.v.length !== B.sh.length || B.v[0].length !== B.cand.length) bAutoVotes();
-  const total = B.sh.reduce((a, h) => a + h.s, 0); $('#bTotal').textContent = `голосующих акций: ${num(total)}`;
-  let h = `<thead><tr><th>Кандидат</th><th>Незав.</th>${B.sh.map((x, i) => `<th><input type="text" class="num" id="shn${i}" value="${esc(x.n)}" aria-label="Акционер" style="width:130px"><br><input type="number" class="num v" id="shs${i}" value="${x.s}" aria-label="Акций" style="margin-top:4px"><br><span class="norm" style="white-space:nowrap">голосов: ${num(x.s * N)}</span></th>`).join('')}<th>Итого</th><th></th></tr></thead><tbody>`;
-  B.cand.forEach((c, k) => { h += `<tr><td><input type="text" class="num" id="cn${k}" value="${esc(c.n)}" aria-label="Кандидат" style="width:120px"></td><td><input type="checkbox" id="ci${k}" ${c.ind ? 'checked' : ''} aria-label="Независимый директор"></td>
-    ${B.sh.map((x, i) => `<td><input type="number" class="num v" min="0" id="v${i}_${k}" value="${B.v[i][k]}" aria-label="Голоса"></td>`).join('')}<td class="c" id="tot${k}"></td><td><button class="x" id="cx${k}" aria-label="Убрать кандидата">×</button></td></tr>`; });
+  const total = B.sh.reduce((a, h) => a + h.s, 0); $('#bTotal').textContent = T(`голосующих акций: ${num(total)}`, `дауыс беретін акциялар: ${num(total)}`);
+  let h = `<thead><tr><th>${T('Кандидат', 'Кандидат')}</th><th>${T('Незав.', 'Тәуелс.')}</th>${B.sh.map((x, i) => `<th><input type="text" class="num" id="shn${i}" value="${esc(x.n)}" aria-label="${T('Акционер', 'Акционер')}" style="width:130px"><br><input type="number" class="num v" id="shs${i}" value="${x.s}" aria-label="${T('Акций', 'Акциялар саны')}" style="margin-top:4px"><br><span class="norm" style="white-space:nowrap">${T('голосов', 'дауыс')}: ${num(x.s * N)}</span></th>`).join('')}<th>${T('Итого', 'Барлығы')}</th><th></th></tr></thead><tbody>`;
+  B.cand.forEach((c, k) => { h += `<tr><td><input type="text" class="num" id="cn${k}" value="${esc(c.n)}" aria-label="${T('Кандидат', 'Кандидат')}" style="width:120px"></td><td><input type="checkbox" id="ci${k}" ${c.ind ? 'checked' : ''} aria-label="${T('Независимый директор', 'Тәуелсіз директор')}"></td>
+    ${B.sh.map((x, i) => `<td><input type="number" class="num v" min="0" id="v${i}_${k}" value="${B.v[i][k]}" aria-label="${T('Голоса', 'Дауыстар')}"></td>`).join('')}<td class="c" id="tot${k}"></td><td><button class="x" id="cx${k}" aria-label="${T('Убрать кандидата', 'Кандидатты алып тастау')}">×</button></td></tr>`; });
   $('#bTable').innerHTML = h + '</tbody>';
   B.sh.forEach((x, i) => { $('#shn' + i).oninput = e => x.n = e.target.value; $('#shs' + i).onchange = e => { x.s = Math.max(0, +e.target.value || 0); showBoard(); }; });
   B.cand.forEach((c, k) => { $('#cn' + k).oninput = e => { c.n = e.target.value; boardCalc(); }; $('#ci' + k).onchange = e => { c.ind = e.target.checked; boardCalc(); };
@@ -658,57 +691,65 @@ function boardCalc() {
   const guard = Math.floor(total / (N + 1)) + 1, maxT = Math.max(1, ...tot);
   const minor = B.sh.map(h => ({ n: h.n, seats: Math.floor(h.s * (N + 1) / total - 1e-9) }));
   $('#bOut').innerHTML = `
-    <div class="pills">${over.length ? over.map(o => `<span class="pill bad">${esc(o.h.n)}: роздано ${num(o.used)} из ${num(o.lim)} голосов</span>`).join('') : `<span class="pill ok">Голоса распределены в пределах лимитов</span>`}
-      <span class="pill ${indN >= needInd ? 'ok' : 'bad'}">Независимых: ${indN} из ${N}, нужно не меньше ${needInd} (30%)</span>${tie ? '<span class="pill warn">Ничья за последнее место — нужно переголосование</span>' : ''}</div>
-    <div style="display:grid;gap:6px">${rank.map((r, i) => `<div><div class="legend"><span>${i < N && r.t > 0 ? '✓ ' : ''}${esc(r.c.n)}${r.c.ind ? ' (незав.)' : ''}</span><span>${num(r.t)}</span></div><div class="bar"><i style="width:${r.t / maxT * 100}%;${i < N && r.t > 0 ? '' : 'opacity:.35'}"></i></div></div>`).join('')}</div>
-    <p style="font-size:15px">Чтобы гарантированно провести одного своего кандидата в совет из ${N} мест, нужно больше 1/${N + 1} голосующих акций: не меньше <b>${num(guard)}</b> акций (${fmt(guard / total * 100)}%). Гарантированно может провести: ${minor.map(m => `${esc(m.n)} — ${m.seats} ${m.seats === 1 ? 'место' : m.seats >= 2 && m.seats <= 4 ? 'места' : 'мест'}`).join(', ')}.</p>
-    <p class="norm">Закон об АО: члены совета директоров избираются кумулятивным голосованием; в совете не менее трёх членов, независимых директоров — не менее 30%.</p>`;
+    <div class="pills">${over.length ? over.map(o => `<span class="pill bad">${esc(o.h.n)}: ${T(`роздано ${num(o.used)} из ${num(o.lim)} голосов`, `${num(o.lim)} дауыстың ${num(o.used)} таратылды`)}</span>`).join('') : `<span class="pill ok">${T('Голоса распределены в пределах лимитов', 'Дауыстар лимит шегінде бөлінді')}</span>`}
+      <span class="pill ${indN >= needInd ? 'ok' : 'bad'}">${T(`Независимых: ${indN} из ${N}, нужно не меньше ${needInd} (30%)`, `Тәуелсіздер: ${N} орынның ${indN}, кемінде ${needInd} қажет (30%)`)}</span>${tie ? `<span class="pill warn">${T('Ничья за последнее место — нужно переголосование', 'Соңғы орынға дауыс тең — қайта дауыс беру қажет')}</span>` : ''}</div>
+    <div style="display:grid;gap:6px">${rank.map((r, i) => `<div><div class="legend"><span>${i < N && r.t > 0 ? '✓ ' : ''}${esc(r.c.n)}${r.c.ind ? T(' (незав.)', ' (тәуелс.)') : ''}</span><span>${num(r.t)}</span></div><div class="bar"><i style="width:${r.t / maxT * 100}%;${i < N && r.t > 0 ? '' : 'opacity:.35'}"></i></div></div>`).join('')}</div>
+    <p style="font-size:15px">${T(`Чтобы гарантированно провести одного своего кандидата в совет из ${N} мест, нужно больше 1/${N + 1} голосующих акций: не меньше <b>${num(guard)}</b> акций (${fmt(guard / total * 100)}%). Гарантированно может провести: `, `${N} орындық кеңеске өз кандидатыңыздың біреуін кепілді өткізу үшін дауыс беретін акциялардың 1/${N + 1}-інен астамы қажет: кемінде <b>${num(guard)}</b> акция (${fmt(guard / total * 100)}%). Кепілді өткізе алады: `)}${minor.map(m => `${esc(m.n)} — ${m.seats} ${T(m.seats === 1 ? 'место' : m.seats >= 2 && m.seats <= 4 ? 'места' : 'мест', 'орын')}`).join(', ')}.</p>
+    <p class="norm">${T('Закон об АО: члены совета директоров избираются кумулятивным голосованием; в совете не менее трёх членов, независимых директоров — не менее 30%.', 'АҚ туралы заң: директорлар кеңесінің мүшелері кумулятивтік дауыс беру арқылы сайланады; кеңесте кемінде үш мүше, тәуелсіз директорлар — кемінде 30%.')}</p>`;
 }
 $('#seats').onchange = () => { bAutoVotes(); showBoard(); };
 $('#bAuto').onclick = () => { bAutoVotes(); showBoard(); };
-$('#bAddSh').onclick = () => { B.sh.push({ n: 'Новый акционер', s: 50000 }); B.v = null; showBoard(); };
-$('#bAddCand').onclick = () => { B.cand.push({ n: 'Новый кандидат', ind: false, by: -1 }); B.v.forEach(r => r.push(0)); showBoard(); };
+$('#bAddSh').onclick = () => { B.sh.push({ n: T('Новый акционер', 'Жаңа акционер'), s: 50000 }); B.v = null; showBoard(); };
+$('#bAddCand').onclick = () => { B.cand.push({ n: T('Новый кандидат', 'Жаңа кандидат'), ind: false, by: -1 }); B.v.forEach(r => r.push(0)); showBoard(); };
 
 /* ---------- таблица долей ---------- */
 const CAP = [{ n: 'Сарсенов А.', s: 60 }, { n: 'Петренко О.', s: 25 }, { n: 'Ибраева Д.', s: 15 }];
 function capCalc() {
   const pre = Math.max(0, parseFloat($('#pre').value) || 0), inv = Math.max(0, parseFloat($('#inv').value) || 0), post = pre + inv;
   const invPct = post ? inv / post * 100 : 0, k = post ? pre / post : 1, sum = CAP.reduce((a, c) => a + c.s, 0);
-  $('#capRows').innerHTML = CAP.map((c, i) => `<tr><td><input type="text" class="num" id="cpn${i}" value="${esc(c.n)}" aria-label="Участник"></td><td><input type="number" class="num v" id="cps${i}" value="${c.s}" aria-label="Доля до"></td><td class="c">${fmt(c.s * k)}</td></tr>`).join('') +
-    `<tr><td><b>Инвестор</b></td><td class="c">—</td><td class="c"><b>${fmt(invPct)}</b></td></tr>`;
+  $('#capRows').innerHTML = CAP.map((c, i) => `<tr><td><input type="text" class="num" id="cpn${i}" value="${esc(c.n)}" aria-label="${T('Участник', 'Қатысушы')}"></td><td><input type="number" class="num v" id="cps${i}" value="${c.s}" aria-label="${T('Доля до', 'Дейінгі үлес')}"></td><td class="c">${fmt(c.s * k)}</td></tr>`).join('') +
+    `<tr><td><b>${T('Инвестор', 'Инвестор')}</b></td><td class="c">—</td><td class="c"><b>${fmt(invPct)}</b></td></tr>`;
   CAP.forEach((c, i) => { $('#cpn' + i).oninput = e => c.n = e.target.value; $('#cps' + i).onchange = e => { c.s = +e.target.value || 0; capCalc(); }; });
-  const line = (n, a, b) => { const lost = [[50, 'контроль (больше 50%)'], [100 / 3, 'блокирующий пакет (больше 1/3: без него нельзя набрать 2/3)']].filter(([t]) => a > t && b <= t).map(([, w]) => w);
-    return `<div><div class="legend"><span>${esc(n)}: ${fmt(a)}% → ${fmt(b)}%</span><span>${lost.length ? 'теряет ' + lost.join(' и ') : ''}</span></div><div class="bar"><i style="width:${b}%"></i><b style="left:50%"></b><b style="left:33.33%;opacity:.5"></b></div></div>`; };
-  $('#capOut').innerHTML = `${Math.abs(sum - 100) > .05 ? `<span class="pill warn">Сумма долей до инвестиций ${fmt(sum)}%, а не 100%</span>` : ''}
-    <p style="font-size:15px">Оценка после инвестиций: <b>${num(post)} ₸</b>. Инвестор получает <b>${fmt(invPct)}%</b>, доли остальных уменьшаются в ${fmt(post / Math.max(pre, 1))} раза, но стоимость каждой доли в тенге не меняется.</p>
-    ${CAP.map(c => line(c.n, c.s, c.s * k)).join('')}${line('Инвестор', 0, invPct)}
-    <p class="norm">Метки на шкалах: 1/3 и 1/2. Решение об увеличении уставного капитала и приёме нового участника принимает общее собрание квалифицированным большинством, если устав не требует большего.</p>`;
+  const line = (n, a, b) => { const lost = [[50, T('контроль (больше 50%)', 'бақылау (50%-дан астам)')], [100 / 3, T('блокирующий пакет (больше 1/3: без него нельзя набрать 2/3)', '«блокирующий пакет» (1/3-тен астам: онсыз 2/3 жинау мүмкін емес)')]].filter(([t]) => a > t && b <= t).map(([, w]) => w);
+    return `<div><div class="legend"><span>${esc(n)}: ${fmt(a)}% → ${fmt(b)}%</span><span>${lost.length ? T('теряет ' + lost.join(' и '), 'жоғалтады: ' + lost.join(' және ')) : ''}</span></div><div class="bar"><i style="width:${b}%"></i><b style="left:50%"></b><b style="left:33.33%;opacity:.5"></b></div></div>`; };
+  $('#capOut').innerHTML = `${Math.abs(sum - 100) > .05 ? `<span class="pill warn">${T(`Сумма долей до инвестиций ${fmt(sum)}%, а не 100%`, `Инвестицияға дейінгі үлестер сомасы 100% емес, ${fmt(sum)}%`)}</span>` : ''}
+    <p style="font-size:15px">${T(`Оценка после инвестиций: <b>${num(post)} ₸</b>. Инвестор получает <b>${fmt(invPct)}%</b>, доли остальных уменьшаются в ${fmt(post / Math.max(pre, 1))} раза, но стоимость каждой доли в тенге не меняется.`, `Инвестициядан кейінгі баға: <b>${num(post)} ₸</b>. Инвестор <b>${fmt(invPct)}%</b> алады, қалғандардың үлестері ${fmt(post / Math.max(pre, 1))} есе азаяды, бірақ әр үлестің теңгемен құны өзгермейді.`)}</p>
+    ${CAP.map(c => line(c.n, c.s, c.s * k)).join('')}${line(T('Инвестор', 'Инвестор'), 0, invPct)}
+    <p class="norm">${T('Метки на шкалах: 1/3 и 1/2. Решение об увеличении уставного капитала и приёме нового участника принимает общее собрание квалифицированным большинством, если устав не требует большего.', 'Шкалалардағы белгілер: 1/3 және 1/2. Жарғылық капиталды ұлғайту және жаңа қатысушыны қабылдау туралы шешімді, егер жарғы көбірек талап етпесе, жалпы жиналыс білікті көпшілікпен қабылдайды.')}</p>`;
 }
 $('#pre').oninput = capCalc; $('#inv').oninput = capCalc;
 
 /* ---------- планировщик собрания ---------- */
-const fmtD = d => d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+/* казахские месяцы — вручную: не во всех браузерах есть данные локали kk */
+const MONTHS_KK = ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'];
+const fmtD = d => LANG === 'kk' ? `${d.getFullYear()} жылғы ${d.getDate()} ${MONTHS_KK[d.getMonth()]}` : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
 const addD = (d, n) => new Date(d.getTime() + n * DAY);
 function planCalc() {
   const f = $('#plForm').value, v = $('#plDate').value; if (!v) return;
-  const D = new Date(v + 'T00:00:00'), co = $('#plCo').value.trim() || 'Общество', ag = $('#plAgenda').value.trim() || '…';
+  const D = new Date(v + 'T00:00:00'), co = $('#plCo').value.trim() || T('Общество', 'Қоғам'), ag = $('#plAgenda').value.trim() || '…';
   const notice = f === 'too' ? 15 : f === 'ao' ? 30 : 45;
   const steps = f === 'too' ? [
-      [addD(D, -notice - 5), 'Директор готовит повестку и материалы', 'рекомендуем с запасом'],
-      [addD(D, -notice), 'Последний день для уведомления всех участников с повесткой', `не позднее чем за ${notice} дней`],
-      [D, 'Общее собрание участников', 'проверить кворум: больше 50% голосов'],
-      [addD(D, 1), 'Оформить и подписать протокол, выдать копии участникам', 'сразу после собрания'],
+      [addD(D, -notice - 5), T('Директор готовит повестку и материалы', 'Директор күн тәртібі мен материалдарды дайындайды'), T('рекомендуем с запасом', 'уақыт қорымен бастауды ұсынамыз')],
+      [addD(D, -notice), T('Последний день для уведомления всех участников с повесткой', 'Барлық қатысушыға күн тәртібі көрсетілген хабарлама жіберудің соңғы күні'), T(`не позднее чем за ${notice} дней`, `кемінде ${notice} күн бұрын`)],
+      [D, T('Общее собрание участников', 'Қатысушылардың жалпы жиналысы'), T('проверить кворум: больше 50% голосов', 'кворумды тексеру: дауыстардың 50%-дан астамы')],
+      [addD(D, 1), T('Оформить и подписать протокол, выдать копии участникам', 'Хаттаманы ресімдеп, қол қою, көшірмелерін қатысушыларға беру'), T('сразу после собрания', 'жиналыстан кейін бірден')],
     ] : [
-      [addD(D, -notice - 10), 'Совет директоров принимает решение о созыве и утверждает повестку', 'рекомендуем с запасом'],
-      [addD(D, -notice), `Последний день для извещения акционеров${f === 'ao2' ? ' и рассылки бюллетеней' : ''}`, `не позднее чем за ${notice} дней`],
-      [D, f === 'ao' ? 'Общее собрание акционеров' : 'Подсчёт голосов по бюллетеням', 'проверить кворум'],
-      [addD(D, 1), 'Оформить протокол и итоги голосования, довести их до акционеров', 'в сроки по закону и уставу'],
+      [addD(D, -notice - 10), T('Совет директоров принимает решение о созыве и утверждает повестку', 'Директорлар кеңесі шақыру туралы шешім қабылдап, күн тәртібін бекітеді'), T('рекомендуем с запасом', 'уақыт қорымен бастауды ұсынамыз')],
+      [addD(D, -notice), T(`Последний день для извещения акционеров${f === 'ao2' ? ' и рассылки бюллетеней' : ''}`, `Акционерлерге хабарлама${f === 'ao2' ? ' және бюллетеньдер' : ''} жіберудің соңғы күні`), T(`не позднее чем за ${notice} дней`, `кемінде ${notice} күн бұрын`)],
+      [D, f === 'ao' ? T('Общее собрание акционеров', 'Акционерлердің жалпы жиналысы') : T('Подсчёт голосов по бюллетеням', 'Бюллетеньдер бойынша дауыстарды санау'), T('проверить кворум', 'кворумды тексеру')],
+      [addD(D, 1), T('Оформить протокол и итоги голосования, довести их до акционеров', 'Хаттаманы және дауыс беру қорытындыларын ресімдеп, акционерлерге жеткізу'), T('в сроки по закону и уставу', 'заң мен жарғыда белгіленген мерзімде')],
     ];
   const now = new Date(today() + 'T00:00:00');
   $('#plTl').innerHTML = steps.map(([d, t, w], i) => `<li class="${d < now ? 'badp' : ''}"><span class="n">${i + 1}</span><div>${esc(t)}<div class="dur">${esc(w)}</div></div><div class="c" style="font:500 14px var(--mono)">${fmtD(d)}</div></li>`).join('');
   const late = steps[1][0] < now;
-  $('#plMsg').textContent = late ? 'Срок уведомления уже прошёл: перенесите собрание на более позднюю дату.' : '';
-  $('#plText').textContent = `${f === 'too' ? 'Уважаемые участники' : 'Уважаемые акционеры'} ${co}!
+  $('#plMsg').textContent = late ? T('Срок уведомления уже прошёл: перенесите собрание на более позднюю дату.', 'Хабарлау мерзімі өтіп кетті: жиналысты кейінірек күнге ауыстырыңыз.') : '';
+  $('#plText').textContent = LANG === 'kk' ? `Құрметті ${co} ${f === 'too' ? 'қатысушылары' : 'акционерлері'}!
+
+${f === 'too' ? `Қатысушылардың жалпы жиналысы шақырылатынын хабарлаймыз. Өткізілетін күні: ${fmtD(D)}.` : f === 'ao' ? `Директорлар кеңесі акционерлердің жалпы жиналысы шақырылатынын хабарлайды. Өткізілетін күні: ${fmtD(D)}.` : `Директорлар кеңесі акционерлердің жалпы жиналысы сырттай дауыс беру арқылы өткізілетінін хабарлайды. Дауыстарды санау күні: ${fmtD(D)}.`}
+
+Күн тәртібі: ${ag}.
+
+Күн тәртібіндегі мәселелер бойынша материалдармен атқарушы органның орналасқан жерінде танысуға болады. Хабарлама жіберілген күн: ${fmtD(steps[1][0])}.` : `${f === 'too' ? 'Уважаемые участники' : 'Уважаемые акционеры'} ${co}!
 
 ${f === 'too' ? 'Сообщаем о созыве общего собрания участников' : f === 'ao' ? 'Совет директоров сообщает о созыве общего собрания акционеров' : 'Совет директоров сообщает о проведении общего собрания акционеров путём заочного голосования'}, которое ${f === 'ao2' ? 'завершится подсчётом голосов' : 'состоится'} ${fmtD(D)}.
 
@@ -718,10 +759,220 @@ ${f === 'too' ? 'Сообщаем о созыве общего собрания 
 }
 ['plForm', 'plDate', 'plCo', 'plAgenda'].forEach(id => $('#' + id).oninput = planCalc);
 $('#plForm').onchange = planCalc;
-$('#plCopy').onclick = () => { const t = $('#plText').textContent; navigator.clipboard.writeText(t).then(() => $('#plMsg').textContent = 'Скопировано.', () => { const r = document.createRange(); r.selectNodeContents($('#plText')); getSelection().removeAllRanges(); getSelection().addRange(r); $('#plMsg').textContent = 'Текст выделен: скопируйте его вручную.'; }); };
+$('#plCopy').onclick = () => { const t = $('#plText').textContent; navigator.clipboard.writeText(t).then(() => $('#plMsg').textContent = T('Скопировано.', 'Көшірілді.'), () => { const r = document.createRange(); r.selectNodeContents($('#plText')); getSelection().removeAllRanges(); getSelection().addRange(r); $('#plMsg').textContent = T('Текст выделен: скопируйте его вручную.', 'Мәтін белгіленді: оны қолмен көшіріңіз.'); }); };
 $('#plDate').value = new Date(Date.now() + 40 * DAY).toISOString().slice(0, 10);
 
+/* ================= ҚАЗАҚША: переводы данных ================= */
+const QK = {
+  notice: { topic: 'Жиналысты шақыру', title: 'Сегіз күн бұрын жіберілген хабарлама',
+    facts: ['«Арна Трейд» ЖШС, үш қатысушы.', 'Директор кезекті жалпы жиналысты 20 наурызға белгіледі.', 'Қатысушыларға хабарламаларды 12 наурызда жіберді. Қатысушы Сейтқали жиналысқа келмеді.'],
+    q: 'Осы жиналыстың шешімдері туралы не айтуға болады?',
+    opts: ['Бәрі заңды: хабарлама жиналысқа дейін жіберілген', 'Хабарлау мерзімі бұзылған, Сейтқали шешімдерге дау айта алады', 'Барлығы келсе де, шешімдер автоматты түрде ничтожные'],
+    why: 'Егер жарғыда басқа мерзім белгіленбесе, қатысушыларға жиналысқа дейін кемінде 15 күн бұрын хабарланады. 8 күн — одан аз. Хабарлау тәртібі бұзылған және жиналысқа қатыспаған қатысушы шешімдерге сотта дау айтуға құқылы.', norm: 'ЖШС туралы заң: жалпы жиналысты шақыру тәртібі' },
+  quorum: { topic: 'Кворум', title: 'Үшеудің екеуі келді',
+    facts: ['Үлестер: Ахметова — 30%, Ким — 15%, Оспанов — 55%.', 'Жиналысқа Ахметова мен Ким келді.'],
+    q: 'Жиналыс шешім қабылдай ала ма?',
+    opts: ['Иә, қатысушылардың көпшілігі (адам саны бойынша) қатысып отыр', 'Жоқ, қатысып отырғандарда тек 45% дауыс бар', 'Иә, егер олар бірауыздан дауыс берсе'],
+    why: 'Кворум адам санымен емес, дауыспен есептеледі, ал дауыстар үлеске сәйкес. Дауыстардың 50%-дан астамына ие қатысушылар қатысса, жиналыс шешім қабылдауға құқылы. 30% + 15% = 45%, кворум жоқ.', norm: 'ЖШС туралы заң: жалпы жиналыстың шешім қабылдауға құқылығы' },
+  charter: { topic: 'Дауыс беру', title: 'Жарғының жаңа редакциясы',
+    facts: ['Үлестер: Нұрланов — 60%, Белова — 40%. Екеуі де келді.', 'Жарғының жаңа редакциясын Нұрланов жақтайды, Белова қарсы.', 'Жарғыда ерекше тәртіп белгіленбеген.'],
+    q: 'Жарғыны өзгерту туралы шешім қабылданды ма?',
+    opts: ['Иә, 60% — көпшілік', 'Жоқ, дауыстардың кемінде үштен екісі қажет', 'Иә, егер директор қолдаса'],
+    why: 'Жарғыны өзгерту — жиналыстың айрықша құзыретіндегі мәселе. Ол үшін білікті көпшілік қажет: егер жарғы көбірек талап етпесе, дауыстардың кемінде 2/3-сі. 60% 66,7%-дан аз.', norm: 'ЖШС туралы заң: құзырет және шешім қабылдау тәртібі' },
+  preempt: { topic: 'Үлесті сату', title: 'Үлес бөгде адамға кетеді',
+    facts: ['Қатысушы Жүнісов (үлесі 25%) үлесін таныс кәсіпкерге сатуға келісті.', 'Басқа қатысушыларға ол ештеңе ұсынбады.'],
+    q: 'Жүнісов нені ескермеді?',
+    opts: ['Ештеңені, үлес — оның меншігі', 'Қалған қатысушылардың үлесті басым сатып алу құқығын', 'Ол үлесті тек серіктестікке сатуға міндетті'],
+    why: 'Үлесті үшінші тұлғаға сатқанда қалған қатысушылардың оны сол шарттармен басым сатып алу құқығы бар. Алдымен үлес соларға ұсынылуы тиіс. Құқық бұзылса, қатысушы сатып алушының құқықтарын өзіне ауыстыруды талап ете алады.', norm: 'ЖШС туралы заң: үлестің ауысуы, басым құқық' },
+  profit: { topic: 'Пайда', title: 'Тең бөлу',
+    facts: ['Үлестер: Ли — 70%, Абдрахманов — 30%.', 'Жиналыс бірауыздан шешті: жылдық пайданы тең, 50%-дан бөлу.', 'Жарғыда пайданы бөлу туралы ештеңе айтылмаған.'],
+    q: 'Жалпы ереже бойынша пайда қалай бөлінеді?',
+    opts: ['Егер жарғыда немесе барлық қатысушының шешімінде өзгеше айтылмаса, үлестерге пропорционал', 'Әрқашан қатысушылар арасында тең', 'Тек директордың шешімі бойынша'],
+    why: 'Таза табыс үлестерге пропорционал бөлінеді. Өзге тәртіп жарғыда көзделсе немесе бірауыздан шешім қабылданса мүмкін. Мұнда шешім бірауыздан, сондықтан «тең бөлу» нұсқасына жол беріледі. Бірауыздылық болмаса, 70-ке 30 бөлінер еді.', norm: 'ЖШС туралы заң: таза табысты бөлу' },
+  info: { topic: 'Қатысушының құқықтары', title: 'Есептілікті көрсетпейміз',
+    facts: ['Қатысушы Тілеубаеваның үлесі 5%.', 'Ол жылдық қаржылық есептілікті сұрады. Директор: «Үлесіңіз аз, болмайды», — деп жауап берді.'],
+    q: 'Директор дұрыс па?',
+    opts: ['Иә, ақпаратты үлесі 10%-дан бастап қатысушылар алады', 'Жоқ, ақпарат алу құқығы әр қатысушыда бар', 'Иә, егер директор солай шешсе'],
+    why: 'Әр қатысушы үлесінің мөлшеріне қарамастан серіктестіктің қызметі туралы ақпарат алуға және бухгалтерлік және өзге де құжаттамамен танысуға құқылы. Бас тартуға шағым жасауға болады.', norm: 'ЖШС туралы заң: қатысушының құқықтары' },
+  liq: { topic: 'Құзырет', title: 'Директор өзі шешті',
+    facts: ['ЖШС директоры серіктестікті тарату туралы бұйрыққа жеке-дара қол қойды.', 'Жалпы жиналыс өткізілмеді.'],
+    q: 'Салдары қандай?',
+    opts: ['Тарату заңды түрде басталды', 'Директор өкілеттігінен асып кетті: таратуды жалпы жиналыс шешеді', 'Егер директор қатысушы да болса, заңды'],
+    why: 'Ерікті түрде қайта ұйымдастыру немесе тарату туралы шешім жалпы жиналыстың айрықша құзыретіне жатады және директорға берілмейді. Директордың бұйрығы мұндай шешімді алмастырмайды.', norm: 'ЖШС туралы заң: жиналыстың айрықша құзыреті' },
+  single: { topic: 'Құру', q: 'ЖШС бір қатысушыдан тұра ала ма?',
+    opts: ['Жоқ, кемінде екеу керек', 'Иә, ЖШС-ны бір тұлға құра алады', 'Тек қатысушы заңды тұлға болса'],
+    why: 'ЖШС-ны бір қатысушы да құра алады. Бұл ретте заң тізбекті шектейді: бір тұлғадан тұратын басқа шаруашылық серіктестігі ЖШС-ның жалғыз қатысушысы бола алмайды.', norm: 'ЖШС туралы заң: серіктестік қатысушылары' },
+  liab: { topic: 'Жауапкершілік', q: 'ЖШС қатысушылары серіктестіктің борыштары бойынша өз мүлкімен жауап бере ме?',
+    opts: ['Иә, ортақ және толық', 'Жалпы ереже бойынша жоқ: олар тек салымдарымен тәуекел етеді', 'Иә, үлестерге пропорционал'],
+    why: 'ЖШС қатысушылары оның міндеттемелері бойынша жауап бермейді және залал тәуекелін салымдарының құны шегінде көтереді. Ерекшеліктер болуы мүмкін, мысалы, қатысушының кінәсінен болған банкроттық.', norm: 'ҚР АК және ЖШС туралы заң: қатысушылардың жауапкершілігі' },
+  exec: { topic: 'Органдар', q: 'Жалпы ереже бойынша ЖШС-ның атқарушы органын (директорын) кім сайлайды?',
+    opts: ['Қатысушылардың жалпы жиналысы', 'Тіркеуші орган', 'Бас бухгалтер'],
+    why: 'Егер жарғы бұл мәселені байқау кеңесіне бермесе, атқарушы органды қатысушылардың жалпы жиналысы сайлайды.', norm: 'ЖШС туралы заң: серіктестік органдары' },
+  creditors: { topic: 'Тарату', q: 'Тарату кезінде кредиторларға талап қою үшін ең аз қандай мерзім беріледі?',
+    opts: ['10 күн', 'Жарияланған сәттен бастап кемінде екі ай', 'Бір жыл'],
+    why: 'Тарату комиссиясы тарату туралы хабарлама жариялайды. Кредиторлардың талап қою мерзімі жарияланған сәттен бастап екі айдан кем болмауы тиіс.', norm: 'ҚР АК: заңды тұлғаны тарату тәртібі' },
+  aoexit: { topic: 'АҚ', q: 'Акционер АҚ-дан «шығып», акцияларының құнын қоғамнан алғысы келеді. Бұл қалай реттелген?',
+    opts: ['ЖШС-дағыдай: шығу туралы өтініш береді', 'Шығу жоқ: акционер акцияларын сатады, қоғамның сатып алуы — тек заңда көзделген жағдайларда', 'АҚ акцияларды бірінші талап бойынша сатып алуға міндетті'],
+    why: 'АҚ-да ЖШС қатысушысындағыдай шығу құқығы жоқ. Акционер акцияларын иеліктен шығарады. Қоғам оларды акционердің талабы бойынша тек заңда тікелей аталған жағдайларда сатып алады.', norm: 'АҚ туралы заң: орналастырылған акцияларды сатып алу' },
+  aoboard: { topic: 'АҚ', q: 'АҚ-да директорлар кеңесі міндетті ме?',
+    opts: ['Иә, бұл міндетті басқару органы', 'Жоқ, тек акционерлердің қалауы бойынша', 'Тек банктерде'],
+    why: 'АҚ-да акционерлердің жалпы жиналысы, директорлар кеңесі және атқарушы орган міндетті. ЖШС-да байқау кеңесі қалау бойынша құрылады.', norm: 'АҚ туралы заң: қоғам органдары' },
+};
+const DOC_KK = [
+  { t: '«Сұңқар Логистик» ЖШС қатысушыларының кезектен тыс жалпы жиналысының хаттамасы' },
+  { t: 'Алматы қ., 2026 жылғы 18 наурыз' },
+  { t: 'Серіктестіктің үш қатысушысы бар: Ахметов Б. (үлесі 30%), Ким Д. (үлесі 15%), Оспанова Л. (үлесі 55%).' },
+  { t: 'Күн тәртібі көрсетілген жиналыс туралы хабарламалар қатысушыларға 2026 жылғы 10 наурызда жіберілді.', err: 'Жиналысқа дейін 8 күн қалған. Егер жарғыда басқа мерзім белгіленбесе, кемінде 15 күн бұрын хабарлау керек.' },
+  { t: 'Қатысқандар: Ахметов Б. (30%) және Ким Д. (15%).' },
+  { t: 'Кворум бар, жиналыс шешім қабылдауға құқылы.', err: 'Қатысып отырғандарда дауыстардың 45%-ы бар. Кворум үшін 50%-дан астамы қажет, сондықтан жиналыс шешім қабылдауға құқылы емес.' },
+  { t: 'Жиналыс төрағасы — Ахметов Б., хатшысы — Ким Д.' },
+  { t: 'Күн тәртібі: серіктестік жарғысының жаңа редакциясын бекіту.' },
+  { t: 'Дауыс бергендер: «жақтап» — Ахметов Б. (30%), «қарсы» — Ким Д. (15%).' },
+  { t: 'Шешім қатысып отырғандардың көпшілік дауысымен қабылданды, жарғы жаңа редакцияда бекітілді.', err: 'Жарғыны өзгерту үшін дауыстардың кемінде 2/3-сі қажет. Кворум болған күнде де 30% жеткіліксіз.' },
+  { t: 'Хаттамаға жиналыс төрағасы мен хатшысы қол қойды.' },
+];
+const BK = {
+  h: { t: '«Ақ Жол Сервис» ЖШС қатысушыларының жалпы жиналысының хаттамасы' },
+  d: { t: 'Орны мен уақыты: Астана қ., 2026 жылғы 14 сәуір, 11:00' },
+  p: { t: 'Қатысқан қатысушылар және олардың үлестері: Сәрсенов А. — 60%, Петренко О. — 40%' },
+  q: { t: 'Кворум: дауыстардың 100%-ына ие қатысушылар қатысып отыр, жиналыс шешім қабылдауға құқылы' },
+  c: { t: 'Төраға — Сәрсенов А., хатшы — Петренко О.' },
+  a: { t: 'Күн тәртібі: 2025 жылғы таза табысты бөлу' },
+  v: { t: 'Дауыс беру: «жақтап» — дауыстардың 100%-ы, «қарсы» — жоқ, «қалыс қалғандар» — жоқ' },
+  r: { t: 'Шешім: қатысушыларға үлестеріне пропорционал 10 000 000 ₸ төлеуге бағыттау' },
+  s: { t: 'Жиналыс төрағасы мен хатшысының қолдары' },
+  x1: { t: 'Директордың бухгалтерия жұмысы туралы жеке пікірі', bad: 'Хаттама жиналыстың барысы мен шешімдерін тіркейді, күн тәртібіне қатысы жоқ пікірлерді емес.' },
+  x2: { t: 'Төрағаның орнына бас бухгалтердің қолы', bad: 'Хаттамаға жиналыс төрағасы мен хатшысы қол қояды.' },
+  x3: { t: '«Директор шешімді өз қалауынша өзгертуге құқылы» деген тармақ', bad: 'Директор жалпы жиналыстың шешімдерін қайта қарай алмайды.' },
+};
+const CK_KK = [
+  'Атау ойлап, оның бос екенін тексеру',
+  'Қатысушыларды және олардың үлестерінің мөлшерін анықтау',
+  'Заңды мекенжайды таңдау',
+  'Құру туралы шешімді дайындау (хаттама немесе жалғыз қатысушының шешімі)',
+  'Жарғыны бекіту немесе үлгілік жарғыны таңдау',
+  'Директорды тағайындау',
+  'eGov немесе ХҚКО арқылы тіркеу туралы өтініш беру',
+  'БСН көрсетілген тіркеу туралы анықтаманы алу',
+  'Салық режимін таңдау',
+  'Банкте ағымдағы шот ашу',
+  'Жарғыда белгіленген мерзімде жарғылық капиталға салымдарды енгізу',
+];
+const STEPS_KK = [
+  { t: 'Жалпы жиналыс тарату туралы шешім қабылдап, тарату комиссиясын тағайындайды', d: '' },
+  { t: 'Тіркеуші органды тарату басталғаны туралы хабардар ету', d: 'шешімнен кейін бірден' },
+  { t: 'Тарату және кредиторлардың талап қою тәртібі туралы хабарламаны жариялау', d: 'тіркеуші органды хабардар еткеннен кейін' },
+  { t: 'Кредиторлардың талаптарын қабылдау', d: 'жарияланған күннен бастап кемінде 2 ай' },
+  { t: 'Аралық тарату балансы және оны жиналыстың бекітуі', d: 'талап қою мерзімі аяқталғаннан кейін' },
+  { t: 'Кредиторлармен кезектілік тәртібімен есеп айырысу', d: 'баланс бекітілгеннен кейін' },
+  { t: 'Тарату балансы және қалған мүлікті қатысушылар арасында бөлу', d: 'есеп айырысқаннан кейін' },
+  { t: 'Таратуды мемлекеттік тіркеу, ЖШС қызметін тоқтатады', d: 'құжаттар ұсынылғаннан кейін' },
+];
+const GL_KK = [
+  ['Акционерлік қоғам (АҚ)', 'Капиталы акцияларға бөлінген заңды тұлға. Акционерлер қоғамның борыштары бойынша жауап бермейді және акцияларының құны шегінде тәуекел етеді.', 'АҚ'],
+  ['Акция', 'АҚ-ны басқаруға қатысу, дивиденд алу және тарату кезінде мүліктің бір бөлігін алу құқығын куәландыратын бағалы қағаз.', 'АҚ'],
+  ['Бенефициарлық меншік иесі', 'Компанияның үлестерінің немесе акцияларының 25%-дан астамын тікелей немесе жанама иеленетін не оны өзгеше бақылайтын жеке тұлға.', 'Бақылау'],
+  ['Блокирующий пакет', 'Шешімнің білікті көпшілікпен қабылдануына жол бермеуге жеткілікті дауыс үлесі. Шегі 2/3 болса, бұл дауыстардың 1/3-інен астамы.', 'Дауыс беру'],
+  ['Жарғылық капиталға салым', 'Қатысушы үлес алу үшін салатын ақша, мүлік немесе мүліктік құқықтар.', 'ЖШС'],
+  ['Кезектен тыс жалпы жиналыс', 'Жылдық жиналыстан бөлек шақырылатын жиналыс — атқарушы органның, байқау кеңесінің, қатысушылардың немесе тексеру комиссиясының бастамасы бойынша.', 'Жиналыс'],
+  ['Қатысушының шығуы', 'ЖШС қатысушысының серіктестіктен шығып, өз үлесінің құнын ақшалай немесе мүлікпен алу құқығы.', 'ЖШС'],
+  ['Жылдық (кезекті) жалпы жиналыс', 'Қаржылық есептілікті және таза табысты бөлуді бекітетін міндетті жыл сайынғы жиналыс.', 'Жиналыс'],
+  ['Дауыс беретін акция', 'Жалпы жиналыста дауыс беру құқығын беретін орналастырылған жай акция (немесе заңда көзделген жағдайларда — артықшылықты акция).', 'АҚ'],
+  ['Дивидендтер', 'Жалпы жиналыстың шешімі бойынша қатысушыларға немесе акционерлерге төленетін таза табыстың бөлігі.', 'Пайда'],
+  ['Қатысу үлесі', 'ЖШС жарғылық капиталының қатысушыға тиесілі бөлігі. Әдетте пайызбен көрсетіледі және дауыс санын анықтайды.', 'ЖШС'],
+  ['Мәмілеге мүдделілік', 'Директор, қатысушы немесе олардың үлестес тұлғалары мәміленің тарапы болатын немесе одан пайда алатын жағдай. Мұндай мәмілелер ерекше тәртіппен мақұлдануы тиіс.', 'Мәмілелер'],
+  ['Сырттай дауыс беру', 'Жиналыстың бірлесіп қатыспай — бюллетеньдер арқылы шешім қабылдауы.', 'Жиналыс'],
+  ['Айрықша құзырет', 'Тек жалпы жиналыс шеше алатын және басқа органдарға берілмейтін мәселелер: жарғы, капитал, қайта ұйымдастыру, тарату және басқалар.', 'Органдар'],
+  ['Атқарушы орган', 'Компанияның ағымдағы істерін жүргізетін және оның атынан әрекет ететін директор немесе басқарма.', 'Органдар'],
+  ['Білікті көпшілік', 'Маңызды шешімдер үшін дауыстардың жоғары шегі: ЖШС-да — кемінде 2/3, АҚ-да — дауыс беретін акциялардың білікті көпшілігі.', 'Дауыс беру'],
+  ['Кворум', 'Жиналыс шешім қабылдауға құқылы болатын қатысушылар дауысының ең аз мөлшері. ЖШС-да — қатысушылар дауысының 50%-дан астамы.', 'Жиналыс'],
+  ['Кумулятивтік дауыс беру', 'Директорлар кеңесін сайлау тәсілі: акционердің дауыстары орын санына көбейтіледі, оларды бір кандидатқа беруге немесе бөлуге болады.', 'АҚ'],
+  ['Тарату комиссиясы', 'Тарату үшін тағайындалатын орган: компанияның істерін басқарады, кредиторлардың талаптарын жинайды және тарату баланстарын жасайды.', 'Тарату'],
+  ['Тарату', 'Заңды тұлғаның құқықтары мен міндеттері басқа тұлғаларға ауыспай тоқтатылуы.', 'Тарату'],
+  ['Миноритарлық қатысушы', 'Шешімдерді өзі анықтай алмайтын шағын үлестің немесе акциялар пакетінің иесі.', 'Бақылау'],
+  ['Байқау кеңесі', 'ЖШС-да атқарушы органның қызметін бақылайтын орган. Қатысушылардың қалауы бойынша құрылады.', 'Органдар'],
+  ['Тәуелсіз директор', 'АҚ директорлар кеңесінің қоғаммен және ірі акционерлермен байланысы жоқ мүшесі. Кеңесте олар кемінде 30% болуы тиіс.', 'АҚ'],
+  ['Жалпы жиналыс', 'ЖШС-ның (қатысушылардың) немесе АҚ-ның (акционерлердің) жоғарғы органы.', 'Органдар'],
+  ['Басым сатып алу құқығы', 'ЖШС қатысушыларының сатылатын үлесті үшінші тұлғалардан бұрын және сол шарттармен сатып алу құқығы.', 'ЖШС'],
+  ['Жиналыс хаттамасы', 'Жиналыстың барысы және қабылданған шешімдер туралы құжат. Оған жиналыс төрағасы мен хатшысы қол қояды.', 'Құжаттар'],
+  ['Қайта ұйымдастыру', 'Заңды тұлғаның қосылуы, қосып алынуы, бөлінуі, бөлініп шығуы немесе қайта құрылуы.', 'Қайта ұйымдастыру'],
+  ['Тексеру комиссиясы', 'Қаржы-шаруашылық қызметті ішкі бақылау органы. Жарғыда немесе заңда көзделсе құрылады.', 'Органдар'],
+  ['Мүдделілік бар мәміле', 'Директордың, қатысушының немесе олардың үлестес тұлғаларының мүдделілігі бар мәміле. Ерекше тәртіппен мақұлданады.', 'Мәмілелер'],
+  ['Директорлар кеңесі', 'АҚ-ның стратегияны айқындайтын және атқарушы органды бақылайтын міндетті басқару органы.', 'АҚ'],
+  ['Таблица капитализации', 'Компанияның кімге және қандай үлестерде тиесілі екенін және инвесторлар кіргенде үлестер қалай өзгеретінін көрсететін кесте.', 'Бақылау'],
+  ['Жауапкершілігі шектеулі серіктестік (ЖШС)', 'Жарғылық капиталы үлестерге бөлінген заңды тұлға. Қатысушылар оның борыштары бойынша жауап бермейді.', 'ЖШС'],
+  ['Жарғы', 'Атауды, органдарды, олардың жұмыс тәртібін және қатысушылардың құқықтарын айқындайтын құрылтай құжаты.', 'Құжаттар'],
+  ['Жарғылық капитал', 'ЖШС қатысушыларының салымдарының сомасы немесе АҚ-ның орналастырылған акцияларының номиналды құны.', 'Капитал'],
+  ['Үлестес тұлғалар', 'Бір-бірінің шешімдеріне ықпал ете алатын тұлғалар: туыстар, бір топтағы компаниялар, ірі қатысушылар және т.б.', 'Мәмілелер'],
+  ['Таза активтер', 'Компания активтерінен міндеттемелерін шегергендегі сома. Қатысушы шыққанда үлестің құны осыдан есептеледі.', 'Капитал'],
+  ['Таза табыс', 'Салық төленгеннен кейінгі пайда; жиналыс оны қатысушылар арасында бөле алады немесе компанияда қалдыра алады.', 'Пайда'],
+  ['Размывание доли', 'Капитал жаңа қатысушылар немесе инвесторлар есебінен ұлғайған кезде иелік пайызының азаюы.', 'Капитал'],
+];
+
+/* статичные подписи страницы: [селектор, қазақша, атрибут или 'next' — текст после элемента] */
+const STATIC = [
+  ['header h1', 'ЖШС практикумы'], ['header .sub', 'Қазақстанның корпоративтік құқығы — нақты жағдаяттар арқылы. Оқу прототипі.'],
+  ['.stats', 'Үлгерім', 'aria-label'], ['#sSolved', 'тапсырма орындалды', 'next'], ['#sBest', 'үздік емтихан', 'next'],
+  ['#v-doc .eyebrow', 'Қателері бар құжат'], ['#v-doc h2', 'Хаттамада үш бұзушылық жасырылған. Олар бар жолдарды басыңыз.'], ['#dCheck', 'Тексеру'], ['#dReset', 'Қайта бастау'],
+  ['#v-build .eyebrow', 'Құжат құрастырғыш'], ['#v-build h2', 'Жалпы жиналыс хаттамасын блоктардан құрастырыңыз'],
+  ['#v-build .sub', 'Блоктарды қажетті ретпен басыңыз. Олардың арасында хаттамаға қатысы жоқ артық блоктар бар. Құжаттағы блокты басқанда, ол алынып тасталады.'],
+  ['#bPool', 'Қолжетімді блоктар', 'aria-label'], ['#bDoc', 'Сіздің хаттамаңыз', 'aria-label'], ['#bCheck', 'Тексеру'], ['#bReset', 'Қайта бастау'],
+  ['#v-calc .eyebrow', 'Жалпы жиналыс калькуляторы'], ['#v-calc h2', 'Кворум бар ма және шешім қабылданды ма'],
+  ['#v-calc .sub', 'Мысал толтырылған. Үлестерді, келгендерді және дауыстарды өзгертіңіз — нәтиже бірден қайта есептеледі.'], ['label[for=qType]', 'Мәселе:'],
+  ['#qType option[value=simple]', 'Қарапайым мәселе (мысалы, пайданы бөлу)'], ['#qType option[value=qual]', 'Жарғы, капитал, қайта ұйымдастыру, тарату'], ['#qType option[value=unan]', 'Жарғы бірауыздан шешуді талап ететін мәселе'],
+  ['#v-calc thead th:nth-child(1)', 'Қатысушы'], ['#v-calc thead th:nth-child(2)', 'Үлес, %'], ['#v-calc thead th:nth-child(3)', 'Келді'], ['#v-calc thead th:nth-child(4)', 'Дауыс'], ['#add', 'Қатысушы қосу'],
+  ['#v-time .eyebrow', 'Мерзімдер картасы'], ['#v-time h2', 'ЖШС-ны ерікті түрде тарату: қадамдарды ретімен қойыңыз'],
+  ['#v-time .sub', 'Қадамдарды көрсеткілермен жылжытыңыз. Тексергеннен кейін олардың арасындағы мерзімдер шығады.'], ['#tlCheck', 'Тексеру'], ['#tlShuffle', 'Араластыру'],
+  ['#v-check .eyebrow', 'Чек-парақ'], ['#v-check h2', 'ЖШС ашу: орындалғанын белгілеңіз'],
+  ['#v-check .sub', 'Белгілер осы браузерде сақталады: бетті жауып, кейін қайта оралуға болады.'], ['#ckReset', 'Барлық белгіні алып тастау'],
+  ['#v-gloss .eyebrow', 'Глоссарий'], ['#v-gloss h2', 'Терминді табыңыз'], ['#gq', 'Мысалы: кворум, үлес, кеңес', 'placeholder'], ['#gq', 'Глоссарий бойынша іздеу', 'aria-label'],
+  ['#v-exam .eyebrow', 'Уақытқа шектелген емтихан'],
+  ['#v-board .eyebrow', 'АҚ директорлар кеңесін сайлау симуляторы'], ['#v-board h2', 'Кумулятивтік дауыс беру: кеңеске кім кіреді'],
+  ['#v-board .sub', 'Әр акционердің дауысы = акциялар × кеңестегі орын саны. Дауыстарды бір кандидатқа беруге немесе бөлуге болады. Ең көп дауыс жинаған кандидаттар сайланады. Мысал толтырылған: миноритарлық акционердің кандидатын кеңеске өткізіп көріңіз.'],
+  ['label[for=seats]', 'Кеңестегі орын саны:'], ['#v-board p.norm', 'Бағандар — акционерлер, ұяшықтарда — әрқайсысы кандидатқа беретін дауыс саны. Телефонда кестені жан-жаққа жылжытуға болады.'],
+  ['#bAddSh', 'Акционер қосу'], ['#bAddCand', 'Кандидат қосу'], ['#bAuto', 'Дауыстарды өз кандидаттарына тең бөлу'],
+  ['#v-cap .eyebrow', 'Үлестер кестесі'], ['#v-cap h2', 'Инвестор ЖШС-ға кіреді: үлестер қалай азаяды'],
+  ['#v-cap .sub', 'Компанияның инвестицияға дейінгі бағасын және салым сомасын көрсетіңіз. Қатысушылардың үлестері қайта есептеледі, ал шкалалар бақылау немесе «блокирующий пакет» кімнен кететінін көрсетеді.'],
+  ['#v-cap thead th:nth-child(1)', 'Қатысушы'], ['#v-cap thead th:nth-child(2)', 'Дейінгі үлес, %'], ['#v-cap thead th:nth-child(3)', 'Кейінгі үлес, %'],
+  ['label[for=pre]', 'Инвестицияға дейінгі баға, ₸'], ['label[for=inv]', 'Инвестор салымы, ₸'],
+  ['#v-plan .eyebrow', 'Жиналыс жоспарлағышы'], ['#v-plan h2', 'Жиналыс күнін таңдаңыз — кесте мен хабарлама мәтінін алыңыз'], ['label[for=plForm]', 'Нысаны:'],
+  ['#plForm option[value=too]', 'ЖШС'], ['#plForm option[value=ao]', 'АҚ, очное собрание'], ['#plForm option[value=ao2]', 'АҚ, сырттай немесе аралас дауыс беру'],
+  ['label[for=plDate]', 'Жиналыс күні:'], ['label[for=plCo]', 'Атауы:'], ['label[for=plAgenda]', 'Күн тәртібі:'], ['#plCopy', 'Хабарламаны көшіру'],
+  ['footer', 'Нормалар жаттығу үшін оңайлатылған және ҚР «Жауапкершілігі шектеулі және қосымша жауапкершілігі бар серіктестіктер туралы», «Акционерлік қоғамдар туралы» заңдарына және Азаматтық кодексіне негізделген. Жарғы басқа ережелер белгілеуі мүмкін. Нақты шешім қабылдар алдында қолданыстағы редакцияны <a href="https://adilet.zan.kz" target="_blank" rel="noopener">adilet.zan.kz</a> сайтынан тексеріңіз.'],
+  ['#langSw', 'Интерфейс тілі', 'aria-label'],
+];
+const RU_STATIC = STATIC.map(([s, , m]) => { const el = $(s); return m === 'next' ? el.nextSibling.textContent : m ? el.getAttribute(m) : el.innerHTML; });
+function applyStatic() {
+  STATIC.forEach(([s, kk, m], i) => { const el = $(s), v = T(RU_STATIC[i], kk);
+    if (m === 'next') el.nextSibling.textContent = v; else if (m) el.setAttribute(m, v); else el.innerHTML = v; });
+  document.documentElement.lang = LANG; document.title = T('Практикум ТОО', 'ЖШС практикумы');
+  document.querySelectorAll('#langSw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
+  VIEWS.forEach(([v, ru, kk], i) => { $('#t-' + v).innerHTML = `<span>${i + 1}</span>${T(ru, kk)}`; });
+}
+/* названия из примеров переводятся, пока пользователь их не изменил */
+const NAMES = [['Новый участник', 'Жаңа қатысушы'], ['Холдинг «Тау»', '«Тау» холдингі'], ['Фонд «Шыгыс»', '«Шығыс» қоры'], ['Миноритарии', 'Миноритарлар'],
+  ['Новый акционер', 'Жаңа акционер'], ['Новый кандидат', 'Жаңа кандидат'], ['Сарсенов А.', 'Сәрсенов А.'], ['ТОО «Ак Жол Сервис»', '«Ақ Жол Сервис» ЖШС'],
+  ['распределение чистого дохода за 2025 год', '2025 жылғы таза табысты бөлу']];
+const swapName = s => { for (const [r, k] of NAMES) { if (LANG === 'kk' && s === r) return k; if (LANG === 'ru' && s === k) return r; } return s; };
+function swapNames() {
+  [...P, ...B.sh, ...B.cand, ...CAP].forEach(o => o.n = swapName(o.n));
+  $('#plCo').value = swapName($('#plCo').value); $('#plAgenda').value = swapName($('#plAgenda').value);
+}
+/* смена языка: перерисовать всё, сохранив ввод и ход заданий */
+function setLang(l) {
+  if (l === LANG) return; LANG = l; store.set('lang', l);
+  swapNames(); applyStatic(); showStats();
+  showDoc(); if (checked) docVerdict(false);
+  const bShown = !$('#bVerdict').hidden; showBuild(); if (bShown) buildVerdict(false);
+  showPeople(); showBoard(); capCalc(); planCalc(); showCheck(); $('#ckMsg').textContent = ''; gloss();
+  if (!$('#tlVerdict').hidden) tlVerdict(false); else showTl();
+  if (!X) examIntro(); else if (X.done) examResult(); else examQ();
+}
+document.querySelectorAll('#langSw button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+
 /* ---------- старт ---------- */
+if (LANG === 'kk') swapNames();
+applyStatic();
 showStats(); showDoc(); showBuild(); showPeople(); showBoard(); capCalc(); planCalc(); showCheck(); gloss();
 $('#tlShuffle').click(); examIntro();
 go(VIEWS.some(([v]) => v === store.get('tab', 'doc')) ? store.get('tab', 'doc') : 'doc');
