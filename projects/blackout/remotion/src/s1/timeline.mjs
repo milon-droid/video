@@ -1,4 +1,5 @@
-// «Блэкаут» с.1 «Тень над Алматы» v6 (2026-12-03): 2.5D, БЕЗ ОЗВУЧКИ. Реплики — субтитрами с биркой имени,
+import { VO_DUR } from './vo-dur.mjs';
+// «Блэкаут» с.1 «Тень над Алматы» v6 (2026-12-03): 2.5D; v11b — озвучка ElevenLabs (assets/vo11, scripts/vo-eleven.py). Реплики — субтитрами с биркой имени,
 // длительность реплики = время на чтение. Всё время в кадре (HUD, часы) — из одной функции clockAt.
 // SPEC: [id плана, мин. длительность, [[реплика, сдвиг | AF(после реплики)]], [[сдвиг, звук, громкость, доп.]], {clock, net}]
 export const NAME = { dias: 'ДИАС', beka: 'БЕКА', alik: 'АЛИХАН', anchor: 'ДИКТОР' };
@@ -41,7 +42,7 @@ export const CAP = {
 };
 const nw = id => CAP[id][1].replace(/\(.*?\)/g, '').split(/\s+/).filter(w => w && w !== '—').length;
 // время на чтение: 0,6 с + 0,33 с на слово (как ПОПАЛ с.3)
-export const D = Object.fromEntries(Object.keys(CAP).map(id => [id, +(0.6 + 0.33 * nw(id)).toFixed(2)]));
+export const D = Object.fromEntries(Object.keys(CAP).map(id => [id, +Math.max(0.6 + 0.33 * nw(id), (VO_DUR[id] || 0) + .3).toFixed(2)])); // не короче голоса
 const AF = (id, gap = .2) => ['after', id, gap];
 // часы истории по планам (HUD «АЛМАТЫ · 19:58»), net: сеть есть / нет
 export const SPEC = [
@@ -57,7 +58,7 @@ export const SPEC = [
   ['burn', 3.0, [['d1', .9]], [[0, 'bsb-steam-hiss', .45, { dur: 1.5 }], [.6, 'hiss', .2, { dur: 1 }]], { clock: '20:00', net: 1 }],
   ['ripple', 3.2, [], [[0, 'bass-rumble-long', .45], [.3, 'rattle', .35, { dur: 2.6 }], [.8, 'tinkle', .35, { dur: 2.2 }], [1.4, 'foley-glass-touch', .3]], { clock: '20:00', net: 1 }],
   ['under', 4.6, [['b4', .3], ['a3', AF('b4', .3)]], [[0, 'bass-rumble-long', .55], [0, 'rattle', .3, { dur: 4.4 }], [.2, 'foley-fabric-slide', .6], [.25, 'impact-light-soft', .5]], { clock: '20:00', net: 1 }],
-  ['jet', 3.6, [], [[0, 'jet', .8, { dur: 4.2, peak: .5 }], [0, 'bsb-airplane-pass-1', .9, { offset: 3.2, dur: 5 }], [.9, 'impact-heavy-hard', .5], [1.0, 'rattle', .6, { dur: 2.4 }], [1.0, 'leaves', .9, { dur: 2.4 }]], { clock: '20:01', net: 1 }],
+  ['jet', 3.6, [], [[0, 'bsb-airplane-pass-1', .75, { offset: 3.2, dur: 5 }], [.9, 'impact-heavy-hard', .3], [1.0, 'rattle', .3, { dur: 2.0 }], [1.1, 'leaves', .35, { dur: 1.8 }]], { clock: '20:01', net: 1 }],
   ['shake', 3.2, [['d2', 1.1]], [[0, 'rattle', .55, { dur: 2.2 }], [0, 'tinkle', .55, { dur: 2.4 }], [.1, 'impact-medium-firm', .6], [.35, 'impact-light-soft', .5], [.55, 'foley-glass-touch', .4]], { clock: '20:01', net: 1 }],
   ['window', 9.0, [['b5', .3], ['a4', AF('b5', .25)], ['a5', AF('a4', .7)]], [[0, 'bsb-apartment-open-window', .45, { dur: 9 }], [.4, 'horn', .14, { dur: .5 }], [1.4, 'horn', .1, { dur: .3 }], [5.2, 'bass-rumble-medium', .3]], { clock: '20:01', net: 1 }],
   ['feed', 5.2, [['b6', 1.6], ['a6', AF('b6', .2)]], [[.1, 'swipe-medium-soft', .45], [.5, 'swipe-medium-soft', .45], [1.0, 'digital-corrupt', .3], [1.4, 'oc-UIAlert_CasualPopsError_OS_01', .45]], { clock: '20:01', net: 0, netAt: .9 }],
@@ -145,7 +146,10 @@ CUES.push({ t: +(S('facade') + .2).toFixed(2), type: 'file', path: 'projects/bla
 const RW = 'projects/blackout/assets/sfx/real/'; // mp3-оригиналы (ffmpeg читает напрямую)
 const LK = [.47, .665, .84, 1.015, 1.19, 1.365, 1.53, 1.7], DK = [.27, .515, .755, 1.01, 1.28, 1.535, 1.78]; let kn = 0;
 const F = (file, gain, from, dur, fin = .03, fout = .08, dt = 0) => ({ type: 'file', path: RW + file, gain, from, dur: +dur.toFixed(2), fin, fout, voice: false, dt });
+// v11b: пользователь — «верни прежний саунд»: эффекты как до живых записей (кроме листвы — новое событие)
+export const OLD_SND = true;
 const REAL = (shot, snd, g, ex) => {
+  if (OLD_SND && snd !== 'leaves') return null;
   if (snd === 'knock') { kn++; return kn % 3 ? F('loud-knock-on-door-21adf7.mp3', g * 1.3, LK[kn % 8] - .012, .2) : F('door-knock-608a1d.mp3', g * 1.4, DK[kn % 7] - .012, .22); }
   if (snd === 'rattle') return shot === 'door' ? F('door-handle-rattling-b506ee.mp3', g * 2.2, .3, ex.dur || 1, .05, .2) : F('sounds-for-earthquakes-closet-shaking-2-a2ee68.mp3', g * 2.0, 1 + (kn++ % 4) * 1.7, ex.dur || 2, .15, .4);
   if (snd === 'hum50') return F('buzz-2-c3577d.mp3', g * 1.6, 2, ex.dur || 1.5, ex.attack || .15, .3);
@@ -170,18 +174,22 @@ SHOTS.forEach(s => s.cues.forEach(c => {
 // гул города — до блэкаута, обрывается вместе со светом (зритель должен заметить, что он пропал)
 CUES.push({ t: S('kitchen'), type: 'lib', id: 'bsb-apartment-open-window', gain: .16, dur: +(S('off') + .8 - S('kitchen')).toFixed(2), offset: 20 });
 // v11: фоновые слои — тишина кухни ночью и холодильник гудят до блэкаута и обрываются вместе со светом; после — ветер и далёкая сирена
+{ // v11b: фоновые слои оставлены (пользователь: «дополнительные что не мешали»)
 const OFF = S('off') + 1.3;
 CUES.push({ t: S('kitchen'), ...F('room-tone-quiet-apartment-kitchen-night-nice-with-distant-ci-5e75e7.mp3', 1.6, 2, OFF - S('kitchen'), .8, .05), dt: undefined });
 CUES.push({ t: S('kitchen'), ...F('refrigerator-humming-3777d8.mp3', 1.0, 0, Math.min(30, OFF - S('kitchen')), .8, .05), dt: undefined });
 CUES.push({ t: +(S('kitchen') + 30).toFixed(2), ...F('refrigerator-humming-3777d8.mp3', 1.0, 0, OFF - S('kitchen') - 30, .3, .05), dt: undefined });
-CUES.push({ t: +(OFF + .4).toFixed(2), ...F('howling-wind-7183a3.mp3', .55, 0, S('cta') - OFF - .4, 2.5, 1.5), dt: undefined });
+/* убрано по отзыву «мешает, каша» */ void 0; // CUES.push({ t: +(OFF + .4).toFixed(2), ...F('howling-wind-7183a3.mp3', .28, 0, S('cta') - OFF - .4, 2.5, 1.5), dt: undefined });
 CUES.push({ t: +(S('wave') + 2).toFixed(2), ...F('180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .6, 10, 9, 2, 3), dt: undefined });
 // землетрясение-гул: от «под столом» до конца тряски
-CUES.push({ t: S('under'), ...F('quake1-ca2edf.mp3', 1.6, 2, E('shake') - S('under'), 1.0, 1.2), dt: undefined });
+/* убрано по отзыву «мешает, каша» */ void 0; // CUES.push({ t: S('under'), ...F('quake1-ca2edf.mp3', 1.6, 2, E('shake') - S('under'), 1.0, 1.2), dt: undefined });
 // ТВ: той (музыка свадьбы из телевизора), потом заставка экстренного выпуска
+}
 CUES.push({ t: +(S('tvOn') + 1.65).toFixed(2), type: 'file', path: 'projects/blackout/assets/film/film-tv.wav', gain: .7, from: 0, dur: 1.95, fin: .03, fout: .08, voice: false });
 CUES.push({ t: +(S('tvOn') + 3.65).toFixed(2), ...F('lebanese-wedding-zaffeh-haysa-1ef9de.mp3', .55, 20, 1.35, .05, .05), dt: undefined });
 CUES.push({ t: +(S('tvOn') + 5.0).toFixed(2), ...F('in-other-news-758e3b.mp3', .6, 0, 3.2, .02, 1.0), dt: undefined });
+// v11b: голос ElevenLabs — по началу реплики; микшер сам приглушает фон под голосом
+VO.forEach(v => VO_DUR[v.id] && CUES.push({ t: +v.t.toFixed(3), type: 'file', path: 'projects/blackout/assets/vo/s1/' + v.id + '.wav', gain: v.id === 'a11' ? 1.8 : 1.0, from: 0, dur: VO_DUR[v.id], fin: .01, fout: .05, voice: true }));
 // звон улики
 CLUES.forEach(c => CUES.push({ t: +(c.t).toFixed(3), type: 'lib', id: 'digital-scan-subtle', gain: .28 }));
 export const MUSIC_DUCK = [[S('black'), E('peep')]];
