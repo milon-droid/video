@@ -138,7 +138,7 @@ export const WatchShot: React.FC<ShotP> = ({ t, T }) => {
     <g style={{ filter: 'blur(14px)' }}><Kitchen t={t} v={{ cx: 1150, cy: 1100, z: 1.4 }} /></g>
     <rect width={1080} height={1920} fill="#000" opacity={.35} />
     <g transform={`translate(${540 + hx},${860 + hy}) rotate(-8)`}>
-      <path d="M-520,-160 L260,-150 L260,170 L-520,180Z" fill="#c98e63" /><path d="M-520,-170 L-120,-160 L-120,180 L-520,190Z" fill="#243a86" /><path d="M-120,-160 L-120,180" stroke="#f4f4f4" strokeWidth={10} />
+      <path d="M-520,-160 L260,-150 L260,170 L-520,180Z" fill="#c98e63" /><path d="M-520,-170 L-120,-160 L-120,180 L-520,190Z" fill="#8E2436" /><path d="M-120,-160 L-120,180" stroke="#f4f4f4" strokeWidth={10} />
       <g transform="translate(90,0)"><WatchFace t={t} mode={mode as any} vib={t < 1} /></g>
       {/* палец смахивает */}
       <g transform={`translate(${lerp(420, -60, sw)},${lerp(260, 40, sw)}) rotate(-30)`} opacity={t > .8 && t < 1.6 ? 1 : 0}><ellipse rx={60} ry={130} fill="#b87c54" /><ellipse cy={-90} rx={40} ry={30} fill="#e7b9a0" /></g>
@@ -153,7 +153,7 @@ export const AlikShot: React.FC<ShotP> = ({ t, T }) => {
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen t={t} v={v} noTable mid={<Layer v={v}><Person who="alik" x={640} y={880} s={1} pose="sit" t={t} hx={-.55} expr="annoyed" talk={tk('alik', T)} seed={2} arms={[{ hand: [-210, 300], grip: 'fist' }, { hand: [-130, 330] }]} />
       <g transform={`translate(${lerp(760, 470, put)},${lerp(1100, 1240, put)})`}><path d="M-80,0 L80,0 L66,120 L-66,120Z" fill="#c8202c" /><ellipse rx={78} ry={18} fill="#e8c87a" /><path d="M-80,0 L80,0 L80,14 L-80,14Z" fill="#f5d04a" />
-        <ellipse cx={90} cy={60} rx={40} ry={60} fill="#c98e63" opacity={1 - win(t, 1.6, 2.0)} /><path d="M90,0 L240,-40 L260,100 L110,120Z" fill="#243a86" opacity={1 - win(t, 1.6, 2.0)} /></g></Layer>} />
+        <ellipse cx={90} cy={60} rx={40} ry={60} fill="#c98e63" opacity={1 - win(t, 1.6, 2.0)} /><path d="M90,0 L240,-40 L260,100 L110,120Z" fill="#8E2436" opacity={1 - win(t, 1.6, 2.0)} /></g></Layer>} />
   </Frame></AbsoluteFill>);
 };
 
