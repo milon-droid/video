@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Head;src:url(../assets/DejaVuSerif-Bold.ttf)}
+@font-face{font-family:SerifB;src:url(../assets/LiberationSerif-Bold.ttf)}
+@font-face{font-family:SerifI;src:url(../assets/LiberationSerif-Italic.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#ece3cf}
+canvas{position:absolute;left:0;top:0}
+#src,#txt{display:none}
+</style></head><body>
+<script src="archdata.js"></script>
+<canvas id="src" width="1080" height="1920"></canvas>
+<canvas id="txt" width="1080" height="1920"></canvas>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<script>
+/* ТӘУЕЛСІЗДІК — проба 10 с. Стиль «ожившая газета»: сцена рисуется в цвете в #src,
+   шейдер печатает её CMYK-растром на бумаге; текст и линейки — краской из #txt. */
+window.SCENE = { duration: 10, fps: 30, width: 1080, height: 1920 };
+const W = 1080, H = 1920;
+const S = document.getElementById('src').getContext('2d');
+const T = document.getElementById('txt').getContext('2d');
+const cl = x => Math.max(0, Math.min(1, x));
+const eo = x => 1 - Math.pow(1 - cl(x), 5);
+const eio = x => { x = cl(x); return x < .5 ? 16 * x ** 5 : 1 - Math.pow(-2 * x + 2, 5) / 2; };
+const lerp = (a, b, k) => a + (b - a) * k;
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+// ---------- общие элементы ----------
+const PHOTO = { x: 50, y: 520, w: 980, h: 920 };
+const TURQ = '#22b8dc', GOLD = '#f2c230';
+
+function horn(c, x, y, s, col) { // қошқар мүйіз — бараний рог
+  c.save(); c.strokeStyle = col; c.lineWidth = s * .2; c.lineCap = 'round';
+  for (const k of [-1, 1]) {
+    c.beginPath(); c.moveTo(x, y + s * .9); c.lineTo(x, y);
+    c.bezierCurveTo(x + k * s * .1, y - s * .7, x + k * s * .95, y - s * .7, x + k * s * .85, y - s * .05);
+    c.bezierCurveTo(x + k * s * .78, y + s * .3, x + k * s * .42, y + s * .22, x + k * s * .48, y - s * .12);
+    c.stroke();
+  }
+  c.restore();
+}
+
+function scarfRibbon(c, pts, w, orn) { // лента по точкам + орнамент + бахрома
+  const L = [], R = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+    let dx = b[0] - a[0], dy = b[1] - a[1]; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+    L.push([pts[i][0] - dy * w / 2, pts[i][1] + dx * w / 2]); R.push([pts[i][0] + dy * w / 2, pts[i][1] - dx * w / 2]);
+  }
+  c.beginPath(); c.moveTo(...L[0]); for (const p of L) c.lineTo(...p);
+  for (let i = R.length - 1; i >= 0; i--) c.lineTo(...R[i]); c.closePath();
+  c.fillStyle = TURQ; c.fill();
+  c.save(); c.clip();
+  if (orn) for (let i = 2; i < pts.length - 1; i += orn) horn(c, pts[i][0], pts[i][1], w * .32, GOLD);
+  c.strokeStyle = GOLD; c.lineWidth = w * .06;
+  for (const side of [L, R]) { c.beginPath(); side.forEach((p, i) => { const q = pts[i]; const x = lerp(q[0], p[0], .8), y = lerp(q[1], p[1], .8); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); }
+  c.restore();
+  // бахрома
+  const e = pts.length - 1, a = pts[e - 1], b = pts[e]; let dx = b[0] - a[0], dy = b[1] - a[1]; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+  c.strokeStyle = GOLD; c.lineWidth = Math.max(2, w * .035);
+  for (let k = 0; k <= 8; k++) { const p = [lerp(L[e][0], R[e][0], k / 8), lerp(L[e][1], R[e][1], k / 8)]; c.beginPath(); c.moveTo(...p); c.lineTo(p[0] + dx * w * .35, p[1] + dy * w * .35); c.stroke(); }
+}
+
+function snow(c, t, seed, n, size, speed, wind, x0, y0, w, h, col) {
+  const r = rng(seed); c.fillStyle = col;
+  for (let i = 0; i < n; i++) {
+    const px = r(), py = r(), ph = r() * 6.28, s = size * (.5 + r());
+    const y = y0 + ((py * h + t * speed * (.7 + .6 * s / size)) % h);
+    const x = x0 + (((px * w + t * wind + Math.sin(t * 1.3 + ph) * 18) % w) + w) % w;
+    c.beginPath(); c.arc(x, y, s, 0, 6.28); c.fill();
+  }
+}
+
+// ---------- Сцена 1: площадь, ночь, 1986 (0–3.2) ----------
+function scene1(t) {
+  const c = S, k = t / 3.2;
+  c.save(); const z = 1 + .08 * eio(k); c.translate(540, 980); c.scale(z, z); c.translate(-540 - 20 * k, -980);
+  let g = c.createLinearGradient(0, 520, 0, 1100); g.addColorStop(0, '#1a1e27'); g.addColorStop(1, '#646a76');
+  c.fillStyle = g; c.fillRect(-200, 300, 1500, 1300);
+  // горы далеко
+  c.fillStyle = '#3c414a'; c.beginPath(); c.moveTo(-200, 900);
+  const r = rng(7); for (let x = -200; x <= 1300; x += 60) c.lineTo(x, 780 + r() * 90 - (x > 300 && x < 800 ? 60 : 0)); c.lineTo(1300, 1000); c.lineTo(-200, 1000); c.fill();
+  // здание с колоннами и окнами
+  c.fillStyle = '#7d828b'; c.fillRect(80, 820, 920, 260); c.fillRect(300, 770, 480, 60);
+  for (let i = 0; i < 18; i++) for (let j = 0; j < 4; j++) {
+    const on = Math.sin(i * 12.9898 + j * 78.233) * 43758.5 % 1 > -.1; c.fillStyle = on ? '#e8dfba' : '#3a3e46';
+    c.fillRect(112 + i * 50, 840 + j * 58, 18, 44);
+  }
+  // фонари
+  for (const lx of [150, 930]) {
+    c.fillStyle = '#111'; c.fillRect(lx - 5, 780, 10, 420);
+    const gg = c.createRadialGradient(lx, 780, 5, lx, 780, 160); gg.addColorStop(0, 'rgba(255,240,200,.95)'); gg.addColorStop(1, 'rgba(255,240,200,0)');
+    c.fillStyle = gg; c.beginPath(); c.arc(lx, 780, 160, 0, 6.28); c.fill();
+  }
+  // ели на площади
+  c.fillStyle = '#16181c'; for (const [fx, fh] of [[40, 170], [250, 140], [860, 160], [1010, 190]]) { c.beginPath(); c.moveTo(fx, 1080 - fh); c.lineTo(fx - fh * .35, 1085); c.lineTo(fx + fh * .35, 1085); c.fill(); }
+  // площадь (снег на земле)
+  g = c.createLinearGradient(0, 1080, 0, 1450); g.addColorStop(0, '#5a5e66'); g.addColorStop(1, '#8c9098');
+  c.fillStyle = g; c.fillRect(-200, 1075, 1500, 500);
+  // цепь щитов слева — надвигается
+  const adv = eo((t - .3) / 2.6) * 70;
+  for (let i = 0; i < 7; i++) {
+    const x = -60 + i * 62 + adv, y = 1040 + i * 4;
+    c.fillStyle = '#0c0d10'; c.beginPath(); c.arc(x + 22, y - 18, 17, Math.PI, 0); c.fill();
+    c.fillRect(x, y - 14, 46, 120);
+    c.fillStyle = '#3f444c'; c.fillRect(x - 2, y + 10, 50, 96); c.strokeStyle = '#15171b'; c.lineWidth = 4; c.strokeRect(x - 2, y + 10, 50, 96);
+  }
+  // толпа справа — плечом к плечу
+  for (let i = 0; i < 9; i++) {
+    const x = 520 + i * 62, sw = Math.sin(t * 2 + i) * 3, y = 1060 + (i % 2) * 10;
+    c.fillStyle = '#0b0c0f'; c.beginPath(); c.arc(x + sw, y - 40, 22, 0, 6.28); c.fill();
+    c.beginPath(); c.ellipse(x + sw, y + 40, 38, 70, 0, 0, 6.28); c.fill();
+  }
+  const hit = eo((t - 1.1) / .35);
+  // она — передний план, справа от центра
+  const bx = 690, by = 1440;
+  c.fillStyle = '#121317';
+  c.beginPath(); c.moveTo(bx - 120, by); c.lineTo(bx - 80, by - 330); c.quadraticCurveTo(bx, by - 380, bx + 80, by - 330); c.lineTo(bx + 125, by); c.fill(); // пальто
+  c.beginPath(); c.arc(bx, by - 420, 62, 0, 6.28); c.fill(); // голова
+  c.beginPath(); c.ellipse(bx - 6, by - 470, 78, 40, -.1, Math.PI, 0); c.fill(); // шапка
+  // свет на лице (поворот к лучу)
+  if (hit > 0) {
+    c.save(); c.beginPath(); c.arc(bx, by - 420, 62, 0, 6.28); c.clip();
+    c.fillStyle = `rgba(235,226,205,${.95 * hit})`; c.beginPath(); c.ellipse(bx + 34, by - 410, 44, 70, 0, 0, 6.28); c.fill();
+    c.fillStyle = `rgba(20,20,22,${hit})`; c.fillRect(bx + 22, by - 428, 18, 6); c.restore();
+    c.fillStyle = `rgba(230,222,200,${.7 * hit})`; c.beginPath(); c.moveTo(bx + 80, by - 330); c.lineTo(bx + 125, by); c.lineTo(bx + 100, by); c.lineTo(bx + 62, by - 320); c.fill();
+  }
+  // шарф: вокруг шеи и хвост по ветру
+  const pts = []; for (let i = 0; i <= 16; i++) { const u = i / 16; pts.push([bx - 40 - u * 330, by - 345 + u * 40 + Math.sin(u * 7 - t * 9) * 30 * u]); }
+  scarfRibbon(c, pts, 52, 3);
+  c.fillStyle = TURQ; c.beginPath(); c.ellipse(bx, by - 350, 70, 26, 0, 0, 6.28); c.fill();
+  snow(c, t, 11, 140, 3, 120, -60, -100, 400, 1300, 1200, 'rgba(240,240,240,.9)');
+  snow(c, t, 12, 40, 7, 260, -120, -100, 400, 1300, 1200, 'rgba(250,250,250,.95)');
+  c.restore();
+}
+
+// ---------- Архив: настоящие фото площади (0–2.6) ----------
+function sceneArchive(t) {
+  const c = S, i = t < 1.3 ? 0 : 1, im = ARCH[i], lt = i ? t - 1.3 : t, k = lt / 1.3;
+  const R = PHOTO, sc = Math.max(R.w / im.width, R.h / im.height) * (1.05 + .1 * k);
+  const w = im.width * sc, h = im.height * sc;
+  const px = i ? lerp(0, -.12, k) : lerp(-.08, .05, k);
+  c.save(); c.filter = 'grayscale(1) contrast(1.15)';
+  c.drawImage(im, R.x + (R.w - w) / 2 + px * w, R.y + (R.h - h) / 2, w, h); c.restore();
+}
+// ---------- Сцена 2: снег, сапоги, шарф падает (3.2–5.4) ----------
+function scene2(t) {
+  const c = S, k = (t - 3.2) / 2.2;
+  c.save(); c.translate(540, 980); c.scale(1 + .05 * k, 1 + .05 * k); c.translate(-540, -980);
+  const g = c.createLinearGradient(0, 520, 0, 1440); g.addColorStop(0, '#6d7179'); g.addColorStop(1, '#c4c6c8');
+  c.fillStyle = g; c.fillRect(0, 400, 1080, 1200);
+  const r = rng(3); c.fillStyle = 'rgba(80,84,92,.5)';
+  for (let i = 0; i < 40; i++) { c.beginPath(); c.ellipse(r() * 1080, 560 + r() * 880, 60 + r() * 120, 10 + r() * 14, 0, 0, 6.28); c.fill(); } // следы
+  // шарф падает и ложится
+  const land = eo((t - 3.25) / .75);
+  const pts = []; for (let i = 0; i <= 18; i++) { const u = i / 18; const fy = lerp(560, 1060, land) + Math.sin(u * 5 + t * 4) * 50 * (1 - land) + Math.sin(u * 9) * 18 * land; pts.push([180 + u * 720, fy + u * 80 * land]); }
+  scarfRibbon(c, pts, 150, 3);
+  // сапоги проходят мимо (передний план)
+  for (let i = 0; i < 3; i++) {
+    const x = 1300 - ((t - 3.2) * 900 + i * 520) % 1900, y = 1180 + i * 40, step = Math.sin((t - 3.2) * 10 + i) * 30;
+    c.fillStyle = '#0d0e11';
+    c.fillRect(x + 10, y - 420 + step, 100, 340); c.beginPath(); c.moveTo(x, y - 90 + step); c.lineTo(x + 120, y - 90 + step); c.lineTo(x + 120, y - 10 + step); c.lineTo(x - 90, y + step); c.quadraticCurveTo(x - 110, y - 50 + step, x, y - 90 + step); c.fill(); c.fillRect(x + 70, y - 12 + step, 50, 14);
+  }
+  // снег засыпает шарф
+  const cover = cl((t - 4.1) / 1.3);
+  const r2 = rng(9); c.fillStyle = 'rgba(245,245,245,.92)';
+  for (let i = 0; i < 260 * cover; i++) { c.beginPath(); c.arc(180 + r2() * 720, 1020 + r2() * 160, 4 + r2() * 9, 0, 6.28); c.fill(); }
+  snow(c, t, 21, 90, 5, 220, -40, 0, 400, 1080, 1200, 'rgba(250,250,250,.95)');
+  c.restore();
+}
+
+// ---------- Сцена 3: кухня, 1991, радио (5.4–7.6) ----------
+function radio(c, x, y, s, t, glow) {
+  c.fillStyle = '#4a3020'; c.beginPath(); c.roundRect(x, y, 520 * s, 330 * s, 40 * s); c.fill();
+  c.fillStyle = '#6b4a30'; c.beginPath(); c.roundRect(x + 14 * s, y + 14 * s, 492 * s, 302 * s, 32 * s); c.fill();
+  c.fillStyle = '#b9ab8c'; c.fillRect(x + 40 * s, y + 40 * s, 250 * s, 250 * s); // ткань динамика
+  c.strokeStyle = '#8d7f62'; c.lineWidth = 6 * s; for (let i = 1; i < 10; i++) { c.beginPath(); c.moveTo(x + 40 * s, y + (40 + i * 25) * s); c.lineTo(x + 290 * s, y + (40 + i * 25) * s); c.stroke(); }
+  const dx = x + 320 * s, dy = y + 60 * s, dw = 170 * s, dh = 120 * s;
+  const gg = c.createRadialGradient(dx + dw / 2, dy + dh / 2, 5, dx + dw / 2, dy + dh / 2, 200 * s);
+  gg.addColorStop(0, `rgba(255,190,70,${.6 + .4 * glow})`); gg.addColorStop(1, 'rgba(255,170,60,0)');
+  c.fillStyle = '#e0b060'; c.fillRect(dx, dy, dw, dh);
+  c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = gg; c.fillRect(dx - 200 * s, dy - 200 * s, dw + 400 * s, dh + 400 * s); c.restore();
+  c.strokeStyle = '#3a2614'; c.lineWidth = 3 * s; for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(dx + 12 * s + i * 18 * s, dy + 90 * s); c.lineTo(dx + 12 * s + i * 18 * s, dy + 110 * s); c.stroke(); }
+  const nx = dx + lerp(20, 150, eio((t - 5.6) / 1.4)) * s + Math.sin(t * 13) * 2 * s * (1 - glow);
+  c.strokeStyle = '#b01010'; c.lineWidth = 5 * s; c.beginPath(); c.moveTo(nx, dy + 10 * s); c.lineTo(nx, dy + 112 * s); c.stroke();
+  c.fillStyle = '#2b1a0e'; for (const kx of [350, 450]) { c.beginPath(); c.arc(x + kx * s, y + 250 * s, 32 * s, 0, 6.28); c.fill(); }
+}
+function kitchen(c, t, k, glow, noScarf) {
+  let g = c.createLinearGradient(0, 520, 0, 1440); g.addColorStop(0, '#2c2620'); g.addColorStop(1, '#4a4038');
+  c.fillStyle = g; c.fillRect(-300, 300, 1700, 1400);
+  // окно с инеем
+  c.fillStyle = '#1a1510'; c.fillRect(300, 560, 480, 470);
+  g = c.createLinearGradient(0, 580, 0, 1010); g.addColorStop(0, '#5c6670'); g.addColorStop(1, '#8a929a');
+  c.fillStyle = g; c.fillRect(320, 580, 440, 430);
+  const r = rng(5); c.strokeStyle = 'rgba(220,225,230,.7)'; c.lineWidth = 3;
+  for (let i = 0; i < 60; i++) { const x = 320 + r() * 440, y = 580 + r() * 430, a = r() * 6.28, l = 20 + r() * 40; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
+  c.fillStyle = '#1a1510'; c.fillRect(530, 580, 20, 430); c.fillRect(320, 780, 440, 18);
+  // стол
+  g = c.createLinearGradient(0, 1120, 0, 1440); g.addColorStop(0, '#7a6448'); g.addColorStop(1, '#5a4632');
+  c.fillStyle = g; c.fillRect(-300, 1120, 1700, 500);
+  // свет от радио на стене
+  const gg = c.createRadialGradient(760, 1000, 10, 760, 1000, 520); gg.addColorStop(0, `rgba(255,170,70,${.25 + .35 * glow})`); gg.addColorStop(1, 'rgba(255,170,70,0)');
+  c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = gg; c.fillRect(0, 400, 1400, 1200); c.restore();
+  radio(c, 560, 830, .9, t, glow);
+  // сложенный шарф на столе
+  if (!noScarf) {
+  c.save(); c.translate(120, 1190); c.rotate(-.06);
+  c.fillStyle = '#0d1a20'; c.globalAlpha = .4; c.beginPath(); c.ellipse(200, 150, 260, 40, 0, 0, 6.28); c.fill(); c.globalAlpha = 1;
+  c.fillStyle = TURQ; c.beginPath(); c.roundRect(0, 0, 400, 150, 16); c.fill();
+  c.fillStyle = '#1a95b4'; c.fillRect(0, 70, 400, 10);
+  for (let i = 0; i < 4; i++) horn(c, 55 + i * 96, 38, 34, GOLD);
+  c.strokeStyle = GOLD; c.lineWidth = 5; for (let i = 0; i < 12; i++) { c.beginPath(); c.moveTo(400, 12 + i * 12); c.lineTo(440, 16 + i * 12); c.stroke(); }
+  c.restore(); }
+}
+function scene3(t) {
+  const c = S, k = (t - 5.4) / 2.2, glow = cl((t - 6.9) / .5);
+  c.save(); const z = 1 + .12 * eio(k); c.translate(740, 1000); c.scale(z, z); c.translate(-740, -1000);
+  kitchen(c, t, k, glow);
+  c.restore();
+}
+
+// ---------- Сцена 4: окно открывается — рассвет и цвет (7.6–10) ----------
+function dawn(c, t) {
+  let g = c.createLinearGradient(0, 0, 0, 1500); g.addColorStop(0, '#3cc4ec'); g.addColorStop(.6, '#8ee0f2'); g.addColorStop(1, '#ffe7a0');
+  c.fillStyle = g; c.fillRect(-300, -100, 1700, 2200);
+  // солнце + лучи
+  const sy = lerp(1180, 980, eo((t - 7.7) / 1.8)), sx = 540;
+  { const gg = c.createRadialGradient(sx, sy, 100, sx, sy, 520); gg.addColorStop(0, 'rgba(255,220,120,.9)'); gg.addColorStop(1, 'rgba(255,220,120,0)'); c.fillStyle = gg; c.fillRect(sx - 600, sy - 600, 1200, 1200); }
+ c.fillStyle = GOLD; c.beginPath(); c.arc(sx, sy, 130, 0, 6.28); c.fill();
+  // Алатау
+  c.fillStyle = '#4f8fb4'; c.beginPath(); c.moveTo(-300, 1250);
+  const r = rng(77); for (let x = -300; x <= 1400; x += 90) c.lineTo(x, 1020 + r() * 160); c.lineTo(1400, 2600); c.lineTo(-300, 2600); c.fill();
+  c.fillStyle = '#f4f6f8'; const r2 = rng(77);
+  for (let x = -300; x <= 1400; x += 90) { const y = 1020 + r2() * 160; if (y < 1110) { c.beginPath(); c.moveTo(x, y); c.lineTo(x - 30, y + 45); c.lineTo(x + 30, y + 45); c.fill(); } }
+  // город крышами
+  c.fillStyle = '#6aa6c2'; const r3 = rng(31);
+  for (let x = -300; x < 1400; x += 70) { const h = 40 + r3() * 130; c.fillRect(x, 1440 - h, 64, h + 1400); }
+  // беркут
+  const ex = lerp(-80, 1200, (t - 7.6) / 2.6), ey = 700 + Math.sin(t * 1.5) * 30, fl = Math.sin(t * 7) * .25;
+  c.fillStyle = '#163448'; c.beginPath(); c.moveTo(ex, ey);
+  c.quadraticCurveTo(ex - 70, ey - 40 - fl * 80, ex - 150, ey - 10 - fl * 120); c.quadraticCurveTo(ex - 70, ey + 5, ex, ey + 14);
+  c.quadraticCurveTo(ex + 70, ey + 5, ex + 150, ey - 10 - fl * 120); c.quadraticCurveTo(ex + 70, ey - 40 - fl * 80, ex, ey); c.fill();
+}
+function scene4(t) {
+  const c = S, k = (t - 7.6) / 2.4;
+  const open = eio((t - 7.65) / .8), push = eio((t - 7.9) / 1.5);
+  c.save();
+  const z = lerp(1.12, 3.1, push); c.translate(540, 795); c.scale(z, z); c.translate(-540, -795);
+  // в проёме — рассвет (рисуется в координатах окна)
+  c.save(); c.beginPath(); c.rect(320, 580, 440, 430); c.clip();
+  c.translate(540, 795); c.scale(.36 / z * lerp(1.12, 2.4, push), .36 / z * lerp(1.12, 2.4, push)); c.translate(-540, -1000);
+  dawn(c, t); c.restore();
+  kitchenNoWindow(c, t, open);
+  c.restore();
+}
+function kitchenNoWindow(c, t, open) { // стена вокруг окна + распахнутые створки
+  c.save(); c.beginPath(); c.rect(-2000, -2000, 5000, 5000); c.rect(320, 580, 440, 430); c.clip('evenodd');
+  kitchen(c, t, 1, 1, true); c.restore();
+  // створки поворачиваются наружу (сужаются к петлям)
+  const w = 220 * (1 - open);
+  for (const side of [-1, 1]) {
+    const hx = side < 0 ? 320 : 760, x = side < 0 ? hx : hx - w;
+    c.fillStyle = `rgba(120,130,140,${1 - open * .3})`; c.fillRect(x, 580, w, 430);
+    c.fillStyle = '#1a1510'; c.fillRect(side < 0 ? x + w - 12 : x, 580, 12, 430);
+  }
+  // шарф на подоконнике подхватывает ветер
+  const pts = []; for (let i = 0; i <= 14; i++) { const u = i / 14; pts.push([360 + u * 120 + u * 260 * open, 1015 - u * 200 * open + Math.sin(u * 6 - t * 8) * 30 * u * open]); }
+  scarfRibbon(c, pts, 40, 3);
+}
+
+// ---------- текст и вёрстка полосы (краской) ----------
+function fitFont(c, txt, font, size, maxW) { c.font = `${size}px ${font}`; while (c.measureText(txt).width > maxW && size > 20) { size -= 2; c.font = `${size}px ${font}`; } return size; }
+function stamp(c, txt, font, size, x, y, t0, t, align = 'center') {
+  const p = eo((t - t0) / .28); if (p <= 0) return;
+  c.save(); c.globalAlpha = p; c.translate(x, y); const s = lerp(1.08, 1, p); c.scale(s, s);
+  fitFont(c, txt, font, size, 960); c.textAlign = align; c.textBaseline = 'alphabetic'; c.fillStyle = '#000'; c.fillText(txt, 0, 0); c.restore();
+}
+const SCN = [
+  { a: 0, b: 2.6, date: 'АЛМА-АТА · 17 ДЕКАБРЯ 1986', head: ['ОНИ ПЕЛИ', '«МЕНІҢ ҚАЗАҚСТАНЫМ»'], cap: 'Площадь Брежнева. Фото: ЦГА КФДЗ' },
+  { a: 2.6, b: 5.2, date: 'АЛМА-АТА · 17 ДЕКАБРЯ 1986', head: ['ВЕЧЕРОМ ПЛОЩАДЬ', 'НАЧАЛИ РАЗГОНЯТЬ'], cap: 'Айгерим, 19 лет. Её увезли за город.' },
+  { a: 5.2, b: 7.6, date: 'АЛМА-АТА · 16 ДЕКАБРЯ 1991', head: ['ПЯТЬ ЛЕТ', 'СПУСТЯ'], cap: 'Вечер. По радио — одно слово.' },
+];
+const SCN_OLD = [
+  { a: 0, b: 3.2, date: 'АЛМА-АТА · 17 ДЕКАБРЯ 1986', head: ['ОНА ВЫШЛА', 'НА ПЛОЩАДЬ'], cap: 'Айгерим, 19 лет. Студентка.' },
+  { a: 3.2, b: 5.4, date: 'АЛМА-АТА · 18 ДЕКАБРЯ 1986', head: ['ШАРФ ОСТАЛСЯ', 'В СНЕГУ'], cap: 'Её увезли под утро.' },
+  { a: 5.4, b: 7.6, date: 'АЛМА-АТА · 16 ДЕКАБРЯ 1991', head: ['ПЯТЬ ЛЕТ', 'СПУСТЯ'], cap: 'По радио сказали одно слово.' },
+];
+function drawText(t) {
+  const c = T; c.clearRect(0, 0, W, H);
+  const bleed = eio((t - 8.0) / 1.0);
+  // шапка газеты
+  c.globalAlpha = 1 - bleed;
+  c.fillStyle = '#000'; c.fillRect(50, 196, 980, 6); c.fillRect(50, 208, 980, 2);
+  c.font = '26px SerifB'; c.textAlign = 'left';
+  const s = SCN.find(s => t >= s.a && t < s.b) || SCN[2];
+  c.fillText(t < 7.6 ? s.date : 'АЛМА-АТА · 17 ДЕКАБРЯ 1991', 50, 246);
+  c.textAlign = 'right'; c.fillText(t < 5.2 ? '№ 290' : t < 7.6 ? '№ 241' : '№ 242', 1030, 246);
+  c.fillRect(50, 262, 980, 2);
+  c.globalAlpha = 1;
+  if (t < 7.6) {
+    const lt = t - s.a;
+    stamp(c, s.head[0], 'Head', 118, 540, 380, s.a + (s.a ? .05 : .15), t);
+    stamp(c, s.head[1], 'Head', 118, 540, 492, s.a + (s.a ? .2 : .45), t);
+    // рамка фото + подпись
+    c.strokeStyle = '#000'; c.lineWidth = 3; c.strokeRect(PHOTO.x, PHOTO.y + 20, PHOTO.w, PHOTO.h - 20);
+    const cp = eo((lt - .5) / .3); c.globalAlpha = cp;
+    c.font = '46px SerifI'; c.textAlign = 'left'; c.fillText(s.cap, 56, 1494);
+    c.globalAlpha = 1;
+  } else {
+    c.globalAlpha = 1 - bleed;
+    c.strokeStyle = '#000'; c.lineWidth = 3; c.strokeRect(PHOTO.x, PHOTO.y + 20, PHOTO.w, PHOTO.h - 20);
+    c.globalAlpha = 1;
+    // главное слово
+    stamp(c, 'ТӘУЕЛСІЗДІК', 'Head', 150, 540, 470, 8.55, t);
+    const p = eo((t - 8.95) / .35); c.globalAlpha = p; c.font = '54px SerifI'; c.textAlign = 'center';
+    c.fillText('Независимость.', 540, 560); c.globalAlpha = 1;
+  }
+  // колонки «текста» под фото (декор, уходит под интерфейс)
+  c.globalAlpha = .55 * (1 - bleed); c.fillStyle = '#000';
+  const r = rng(Math.floor(t < 3.2 ? 1 : t < 5.4 ? 2 : 3) * 99);
+  for (let col = 0; col < 3; col++) for (let ln = 0; ln < 9; ln++) { const w = ln === 8 ? 120 + r() * 100 : 290 - r() * 20; c.fillRect(50 + col * 335, 1560 + ln * 34, w, 12); }
+  c.globalAlpha = 1;
+}
+
+function drawScene(t) {
+  const c = S; c.save(); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+  const bleed = eio((t - 8.0) / 1.0);
+  const rx = lerp(PHOTO.x + 3, -40, bleed), ry = lerp(PHOTO.y + 23, -40, bleed), rw = lerp(PHOTO.w - 6, W + 80, bleed), rh = lerp(PHOTO.h - 26, H + 80, bleed);
+  c.beginPath(); c.rect(rx, ry, rw, rh); c.clip();
+  if (t < 2.6) sceneArchive(t); else if (t < 5.2) scene1((t - 2.6) * 1.1 + .2); else if (t < 7.6) scene3(t + .2);
+  else { // окно → рассвет на всю полосу
+    scene4(t);
+    if (bleed > 0) { c.globalAlpha = bleed; c.save(); c.translate(540, 960); const zz = lerp(1.25, 1.05, bleed); c.scale(zz, zz); c.translate(-540, -1000); dawn(c, t); c.restore(); c.globalAlpha = 1; }
+  }
+  c.restore();
+}
+
+// ---------- WebGL: CMYK-растр на бумаге ----------
+const gl = document.getElementById('gl').getContext('webgl', { preserveDrawingBuffer: true, premultipliedAlpha: false });
+const VS = `attribute vec2 p; varying vec2 v; void main(){ v=p*.5+.5; gl_Position=vec4(p,0,1); }`;
+const FS = `precision highp float; varying vec2 v;
+uniform sampler2D uS, uT; uniform float uTime, uReg, uCut; uniform vec2 uR;
+float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+vec4 cmyk(vec3 c){ vec3 m=1.-c; float k=min(min(m.r,m.g),m.b); vec3 cmy=k<.999?(m-k)/(1.-k):vec3(0.); return vec4(cmy*(1.-.35*k),k); }
+float dotc(vec2 px, float ang, float cell, int ch){
+  float s=sin(ang), c=cos(ang); mat2 R=mat2(c,-s,s,c), Ri=mat2(c,s,-s,c);
+  vec2 q=R*px; vec2 ctr=(floor(q/cell)+.5)*cell; vec2 sp=Ri*ctr;
+  vec3 col=texture2D(uS, sp/uR).rgb;
+  vec4 k=cmyk(col); float val = ch==0?k.x: ch==1?k.y: ch==2?k.z: k.w;
+  val = pow(val, .9);
+  float r = sqrt(val)*cell*.72;
+  float d = length(q-ctr) + (n(px*.35)-.5)*1.4;
+  return smoothstep(r+.9, r-.9, d) * step(.02,val);
+}
+void main(){
+  vec2 px = vec2(v.x, 1.-v.y)*uR;
+  // страница чуть «дышит» в руках
+  float a = sin(uTime*.7)*.003; vec2 o = vec2(sin(uTime*.5)*3., cos(uTime*.6)*3.);
+  vec2 c0 = uR*.5; px = mat2(cos(a),-sin(a),sin(a),cos(a))*(px-c0)/1.01 + c0 + o;
+  // бумага
+  vec3 paper = vec3(.925,.89,.81);
+  float fib = n(px*vec2(.6,.08))*.5 + n(px*.9)*.3 + n(px*.05)*.4;
+  paper *= .94 + .06*fib;
+  paper *= 1. - .05*smoothstep(3.,0.,abs(px.y-960.));        // сгиб
+  paper *= 1. - .18*pow(length((px-c0)/uR*1.25),3.);
+  float cell = 11.;
+  vec2 rg = vec2(uReg, -uReg*.6);
+  float C = dotc(px+rg, .2618, cell, 0);
+  float M = dotc(px-rg, 1.309, cell, 1);
+  float Y = dotc(px+vec2(rg.y,rg.x), 0., cell, 2);
+  float K = dotc(px, .7854, cell, 3);
+  vec3 col = paper;
+  col *= mix(vec3(1.), vec3(.05,.66,.88), C*.92);
+  col *= mix(vec3(1.), vec3(.88,.16,.48), M*.9);
+  col *= mix(vec3(1.), vec3(1.,.86,.06), Y*.92);
+  col *= mix(vec3(1.), vec3(.11,.1,.09), K*.95);
+  // краска текста: неровный край, пропуски
+  float tx = texture2D(uT, px/uR).a;
+  float ink = smoothstep(.35,.65, tx + (n(px*.5)-.5)*.35) * (.86 + .14*n(px*2.3));
+  col *= mix(vec3(1.), vec3(.1,.09,.08), ink);
+  col += (h(px+uTime)-.5)*.025;
+  gl_FragColor = vec4(col,1.);
+}`;
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; }
+const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+function tex(unit) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; }
+const tS = tex(0), tT = tex(1);
+gl.uniform1i(gl.getUniformLocation(prog, 'uS'), 0); gl.uniform1i(gl.getUniformLocation(prog, 'uT'), 1);
+gl.uniform2f(gl.getUniformLocation(prog, 'uR'), W, H);
+const uTime = gl.getUniformLocation(prog, 'uTime'), uReg = gl.getUniformLocation(prog, 'uReg');
+const CUTS = [1.3, 2.6, 5.2, 7.6, 8.55];
+
+const ARCH = ['qalam-s2_1', 'qalam-s2_6'].map(n => { const im = new Image(); im.src = window.ARCHDATA[n]; return im; });
+window.READY = Promise.all(ARCH.map(im => im.decode())).then(() => document.fonts.load('40px Head')).then(() => document.fonts.load('40px SerifI')).then(() => document.fonts.load('40px SerifB'));
+window.renderFrame = (t) => {
+  drawScene(t); drawText(t);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tS); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, S.canvas);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, T.canvas);
+  // на склейке печатные формы «съезжают» и встают на место
+  let reg = 1.2; for (const c of CUTS) { const d = t - c; if (d >= 0 && d < .45) reg += 16 * Math.exp(-d * 9) * Math.cos(d * 40); }
+  gl.uniform1f(uTime, t); gl.uniform1f(uReg, reg);
+  gl.viewport(0, 0, W, H); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+};
+</script></body></html>
