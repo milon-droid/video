@@ -1,0 +1,3 @@
+#!/bin/bash
+# Лист превью серии 3: bash sheet3.sh out.jpg t1 t2 ...
+ENTRY=ep3 BUNDLE=bundle-ep3 PAGE=index-ep3.html bash "$(dirname "$0")/sheet.sh" "$@"

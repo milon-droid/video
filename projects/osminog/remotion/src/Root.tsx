@@ -1,0 +1,8 @@
+import React from 'react';
+import { Composition } from 'remotion';
+import { DUR, Video } from './Video';
+export const RemotionRoot: React.FC = () => (
+  <>
+    <Composition id="Octopus" component={Video} durationInFrames={DUR} fps={30} width={1080} height={1920} />
+  </>
+);

@@ -1,0 +1,14 @@
+{
+ "roles": {
+  "nar": {
+   "instruct": "Middle-aged American man with a very deep, gravelly, low bass voice. Cocky, smug and mocking, roasting the listener like a stand-up comedian. Confident, punchy, fast delivery with attitude, slight raspy edge, close to the microphone.",
+   "ref": "Listen, buddy. You had one job. One. And you still screwed it up.",
+   "low": true
+  }
+ },
+ "lines": [
+  {"id": "h1", "role": "nar", "text": "A cat had a better career than you. And he licked his own ass at work."},
+  {"id": "h2", "role": "nar", "text": "Twenty fucking years in office."},
+  {"id": "h3", "role": "nar", "text": "Meanwhile you've been \"starting Monday\" since 2019."}
+ ]
+}

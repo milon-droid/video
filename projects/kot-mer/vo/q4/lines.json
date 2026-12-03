@@ -1,0 +1,74 @@
+{
+ "roles": {
+  "nar": {
+   "instruct": "",
+   "ref": "A cat had a better career than you. And he licked his own ass at work.",
+   "ref_wav": "projects/kot-mer/vo/ref-h1.wav",
+   "f0": 105,
+   "fit": true,
+   "low": true
+  }
+ },
+ "lines": [
+  {
+   "id": "h1",
+   "role": "nar",
+   "text": "A cat had a better career than you. And he licked his own ass at work."
+  },
+  {
+   "id": "h2",
+   "role": "nar",
+   "text": "Twenty fucking years in office!"
+  },
+  {
+   "id": "h3",
+   "role": "nar",
+   "text": "Meanwhile, you've been \"starting Monday\" since 2019."
+  },
+  {
+   "id": "s1",
+   "role": "nar",
+   "text": "Talkeetna, Alaska. Under a thousand people. A lot of moose. Zero decent candidates."
+  },
+  {
+   "id": "s2",
+   "role": "nar",
+   "text": "Legend says the town hated everyone running so much, they voted for a kitten."
+  },
+  {
+   "id": "s3",
+   "role": "nar",
+   "text": "His office? A general store. His job? Sit there and look adorable. Tourists flew in from all over the world to see him. Meanwhile, your own mom won't even drive over to see you."
+  },
+  {
+   "id": "s4",
+   "role": "nar",
+   "text": "In 2013, a dog attacked him. Bad. He survived and went right back to work. And you? You called in sick over a paper cut."
+  },
+  {
+   "id": "s5",
+   "role": "nar",
+   "text": "Plot twist: Talkeetna doesn't even have a mayor. The job doesn't exist! He kept a fake job for twenty years. And you can't keep a real one for six months."
+  },
+  {
+   "id": "m1",
+   "role": "nar",
+   "text": "Final score? Four to zero."
+  },
+  {
+   "id": "s6",
+   "role": "nar",
+   "text": "When he died in 2017, the town didn't hold an election. They just got another cat."
+  },
+  {
+   "id": "s7",
+   "role": "nar",
+   "text": "So get off your ass. Or don't. A cat's got it covered."
+  },
+  {
+   "id": "c1",
+   "role": "nar",
+   "text": "Wanna score a point? Like, that's one. Comment your excuse, two. Follow, three. Four to three. Still behind a cat. Loser."
+  }
+ ]
+}

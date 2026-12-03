@@ -1,0 +1,44 @@
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+h2: 1.66 с — Twenty fucking years in office!  начало 179 Гц, медиана 133 Гц медиана 133 Гц (цель 105) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s1: 6.02 с — Talkeetna, Alaska. Under a thousand people. A lot of moose. Zero decent candidates.  начало 127 Гц, медиана 113 Гц медиана 113 Гц (цель 105) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s3: 11.68 с — His office? A general store. His job? Sit there and look adorable. Tourists flew in from all over the world to see him. Meanwhile, your own mom won't even drive over to see you.  подъём -3.2 пт начало 131 Гц, медиана 110 Гц медиана 110 Гц (цель 105) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s5: 9.01 с — Plot twist: Talkeetna doesn't even have a mayor. The job doesn't exist! He kept a fake job for twenty years. And you can't keep a real one for six months.  начало 155 Гц, медиана 116 Гц медиана 116 Гц (цель 105) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s7: 3.24 с — So get off your ass. Or don't. A cat's got it covered.  начало 119 Гц, медиана 100 Гц медиана 100 Гц (цель 105) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+c1: 7.72 с — Wanna score a point? Like, that's one. Comment your excuse, two. Follow, three. Four to three. Still losing to a cat.  подъём -1.0 пт начало 124 Гц, медиана 108 Гц медиана 108 Гц (цель 105) 

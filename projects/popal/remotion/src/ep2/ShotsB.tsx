@@ -1,7 +1,7 @@
 // Планы серии 2, часть 2 (план → бой → награда → Король → суккуба → выбор).
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
-import { SHOT, WORD_AT } from './timeline.mjs';
+import { SHOT, WORD_AT, VO_AT } from './timeline.mjs';
 import { clamp, lerp, out, io, spr, win, shake, shakeMany } from '../anim';
 import { C } from '../theme';
 import { Person, POSES, blendPose, Pan } from '../chars/Person';
@@ -23,8 +23,8 @@ const Bush: React.FC<{ y: number; t: number }> = ({ y, t }) => <g>{Array.from({ 
 export const Plan: React.FC<P> = ({ t, T }) => (<Frame bg="#120a24"><Cam z={lerp(1.0, 1.06, t / dur('plan'))} fy={900}>
   <g transform="translate(540,700) scale(.6) translate(-540,-1300)"><CampScene T={T} /></g>
   <rect width={1080} height={1920} fill="#0a0614" opacity={.25} />
-  <Person x={360} y={1500} s={1.1} t={T} look="lira" bowBack expr={W('k3', 0, 'plan') < t ? 'smug' : 'determined'} mouth={mouth('lira', T)} eye={[.8, -.1]} />
-  <Person x={740} y={1500} s={1.1} t={T} hold="pan" slap={1} expr={t > W('k2', 0, 'plan') - .1 ? 'shock' : 'neutral'} mouth={mouth('max', T)} eye={[-.8, -.1]} />
+  <Person x={360} y={1500} s={1.1} t={T} look="lira" bowBack expr={W('j3', 0, 'plan') < t ? 'smug' : 'determined'} mouth={mouth('lira', T)} eye={[.8, -.1]} />
+  <Person x={740 + out(win(t, W('j2', 0, 'plan') - .3, W('j2', 0, 'plan') + .3)) * 120} y={1500} s={1.1} t={T} hold="pan" slap={1} expr={t > W('j1', 2, 'plan') ? 'scared' : 'neutral'} sweat={t > W('j1', 2, 'plan') ? 1 : 0} mouth={mouth('max', T)} eye={[-.8, -.1]} pose={{ ...POSES.stand, lean: -out(win(t, W('j2', 0, 'plan') - .3, W('j2', 0, 'plan') + .3)) * .18 }} />
   <Bush y={1080} t={T} /><Glow x={540} y={700} r={500} c="#ff6a1a" o={.25} id="planG" />
 </Cam></Frame>);
 
@@ -43,6 +43,7 @@ export const Oops: React.FC<P> = ({ t, T }) => { const snap = .2, splash = .85, 
           <Person x={lerp(556, 770, j)} y={lerp(1330, 1560, j * j) - Math.sin(j * Math.PI) * 230} s={.62} t={T} rot={(1 - j) * -30} hold="pan" panGlow={j} pose={j < 1 ? POSES.fall : POSES.heroic} expr={j < 1 ? 'shock' : 'determined'} mouth={j < 1 ? .6 : 0} />
           <Puffs t={t} t0={up} x={556} y={1320} n={8} col="#9dff8a" spread={200} up={160} size={44} id="potOut" /></g>}
     </CampScene></Cam></Frame>
+    <Onomato t={t} t0={0} x={880} y={1080} text="ПИНОК!" col="#7dffb0" size={90} rot={-10} dur={.4} />
     <Onomato t={t} t0={snap} x={850} y={760} text="ХРУСТЬ" col="#d8c8a8" size={90} rot={8} dur={.6} />
     <Onomato t={t} t0={splash} x={380} y={700} text="БДЗЫНЬ!" col={C.yellow} size={140} rot={-8} /></>); };
 
@@ -75,7 +76,7 @@ export const Fight: React.FC<P> = ({ t, T }) => { const SH = .6, AH = .85, CUT =
   return (<><Frame bg="#120a24"><Cam z={1.0} dx={s[0]} dy={s[1] - 160} fy={1200}><ImpCamp t={T} />
     {t > B1 - .75 && <Imp x={t < B1 ? lerp(-140, 300, i1) : 300 - f1 * 900} y={t < B1 ? 1640 - Math.sin(i1 * Math.PI * .75) * 330 : 1407 - f1 * 1300 + f1 * f1 * 1200} s={.62} t={T} seed={0} state={t < B1 ? 'attack' : 'ko'} rot={f1 * 900} />}
     {t > B2 - .7 && <Imp x={t < B2 ? lerp(-140, 370, i2) : 370 - f2 * 1100} y={t < B2 ? 1690 - Math.abs(Math.sin(i2 * 9)) * 24 : 1690 - f2 * 500 + f2 * f2 * 1500} s={.62} t={T + 1} seed={1} state={t < B2 ? 'attack' : 'ko'} rot={f2 * -800} />}
-    <Person x={640} y={1680} s={1.0} t={T} hold="pan" panGlow={.5} pose={pose} expr="determined" slap={1} eye={t > AR - .3 ? [.6, -.8] : [-.9, t > B2 - .5 ? .5 : -.2]} headTilt={t > AR - .3 ? 8 : -4} />
+    <Person x={640} y={1680} s={1.0} t={T} hold="pan" panGlow={.5} pose={pose} expr={t > AR - .3 ? 'shock' : 'pain'} sweat={1} mouth={mouth('max', T)} slap={1} eye={t > AR - .3 ? [.6, -.8] : [-.9, t > B2 - .5 ? .5 : -.2]} headTilt={t > AR - .3 ? 8 : -4} />
     {t > AR - .7 && <Imp x={t < AR ? lerp(1120, 800, i3) : 800 + f3 * 900} y={t < AR ? lerp(700, 1040, i3 * i3) : 1040 - f3 * 700 + f3 * f3 * 1800} s={.62} t={T + 2} seed={3} state={t < AR ? 'attack' : 'ko'} rot={f3 * 800} flip />}
     {t > AR - .16 && t < AR + .25 && <g transform={`translate(${t < AR ? lerp(1180, 850, ak) : 850 + f3 * 900},${t < AR ? lerp(1120, 1010, ak) : 1010 - f3 * 700 + f3 * f3 * 1800}) rotate(-162)`}><path d="M-150,0 L0,0" stroke="#8a5a32" strokeWidth={9} strokeLinecap="round" /><path d="M0,0 l-26,-13 l0,26 Z" fill="#c8c8d0" /><path d="M-150,0 l-22,-12 M-150,0 l-22,12" stroke="#7dffb0" strokeWidth={7} strokeLinecap="round" /></g>}
     <Puffs t={t} t0={B1} x={300} y={1230} n={6} col="#ffe27a" spread={150} up={40} size={44} id="bk1" /><Puffs t={t} t0={B2} x={370} y={1450} n={6} col="#ffe27a" spread={150} up={40} size={44} id="bk2" />
@@ -89,14 +90,14 @@ export const Boss: React.FC<P> = ({ t, T }) => { const steps = [.3, 1.0], s = sh
   return (<><Frame bg="#120a24"><Cam z={lerp(1.1, 1.0, walk)} fy={1100} dy={-60 + s[1]} dx={s[0]}><ImpCamp t={T} />
     <ImpBoss x={540} y={lerp(1330, 1520, walk)} s={lerp(.85, 1.05, walk)} t={T} mouth={mouth('imp', T)} swing={Math.max(0, Math.sin(t * 2.4)) * .3} />
     <Puffs t={t} t0={.3} x={540} y={1520} n={8} col="#8a7a7a" spread={300} up={60} size={60} id="bossP1" />
-    <Person x={160} y={1820} s={.9} t={T} hold="pan" expr={t > .45 ? 'scared' : 'determined'} sweat={t > .45 ? 1 : 0} eye={[lerp(-.8, .7, io(win(t, .3, .55))), lerp(0, -.6, io(win(t, .3, .55)))]} headTilt={lerp(-5, 8, io(win(t, .3, .55)))} slap={1} />
+    <Person x={lerp(160, 780, io(win(t, VO_AT('n2') - SHOT.boss.a - .7, VO_AT('n2') - SHOT.boss.a - .2)))} y={1820} s={.9} t={T} hold="pan" mouth={mouth('max', T)} expr={t > .45 ? 'scared' : 'determined'} sweat={t > .45 ? 1 : 0} eye={[lerp(-.8, .7, io(win(t, .3, .55))), lerp(0, -.6, io(win(t, .3, .55)))]} headTilt={lerp(-5, 8, io(win(t, .3, .55)))} slap={1} />
     <Person x={930} y={1820} s={.88} t={T} look="lira" hold="bow" draw={lerp(.1, .5, io(win(t, .6, 1.2)))} pose={AIM(.3)} expr={t > .55 ? 'shock' : 'determined'} eye={[lerp(-.8, .7, io(win(t, .4, .65))), lerp(0, -.6, io(win(t, .4, .65)))]} flip />
   </Cam></Frame><Tag t={t} t0={.5} x={70} y={430} title="ГЛАВНЫЙ БЕС" sub="ЖРЁТ ВСЁ, ЧТО БЛЕСТИТ" col={C.red} w={560} /></>); };
 
 // ───────────── 20. Рикошет и КРИТ ─────────────
 // бросок от кисти → два беса → бес пытается проглотить («Подавись!») → БОНК изнутри, КРИТ → сковорода вылетает и возвращается в руку
 const PTS: [number, number][] = [[300, 1470], [430, 1330], [800, 1330], [540, 1085]];
-export const Rico: React.FC<P> = ({ t, T }) => { const rel = .4, times = [rel, .7, 1.0, 1.35], gulp = 1.35, in1 = 1.75, crit = 2.0, outT = 2.4, back = 3.05, s = shakeMany(t, [[in1, 12, .2], [crit, 30, .6]]);
+export const Rico: React.FC<P> = ({ t, T }) => { const rel = .4, times = [rel, .7, 1.0, 1.35], gulp = 1.35, in1 = 1.75, crit = 2.0, outT = 2.4, back = dur('rico') + .5, s = shakeMany(t, [[in1, 12, .2], [crit, 30, .6]]);
   let px = PTS[0][0], py = PTS[0][1]; for (let i = 0; i < 3; i++) if (t >= times[i] && t < times[i + 1]) { const k = (t - times[i]) / (times[i + 1] - times[i]); px = lerp(PTS[i][0], PTS[i + 1][0], k); py = lerp(PTS[i][1], PTS[i + 1][1], k) - Math.sin(k * Math.PI) * 70; }
   const rk = clamp((t - outT) / (back - outT)), rx = lerp(540, 300, rk), ry = lerp(1085, 1440, rk) - Math.sin(rk * Math.PI) * 420;
   const inside = t >= gulp && t < outT, caught = t >= back, open = t < gulp ? out(win(t, .75, 1.2)) * 1.5 : t < outT ? 0 : clamp(1.5 - (t - outT) * 2), belly = Math.max(bell(t, in1, .09), bell(t, crit, .1));
@@ -122,7 +123,7 @@ export const LevelUp: React.FC<P> = ({ t, T }) => { const k = out(win(t, .3, 1.0
     <AuraFlame t={T} x={430} y={1800} k={k} />
     <Person x={430} y={1800} s={1.25} t={T} pose={blendPose(POSES.stand, POSES.heroic, spr(t, .2, { damping: 9 }))} hold="pan" panGlow={k} expr="cool" eye={[.2, -.2]} slap={1} />
     <Person x={760} y={1780} s={1.15} t={T} look="lira" bowBack expr="smug" pose={{ armL: [-.55, 1.6], armR: [.55, -1.6], legL: [-.08, .04], legR: [.08, -.04] }} eye={[-.8, -.2]} flip />
-  </Cam></Frame><SysWindow t={t} t0={W('n1', 4, 'levelup') - .1} title="НОВЫЙ СОЮЗНИК" sub="ЛИРА · ЛУЧНИЦА" y={400} col="#7dffb0" /></>); };
+  </Cam></Frame><SysWindow t={t} t0={W('p1', 4, 'levelup') - .1} title="СОЮЗНИК: ЛИРА" sub="СРОК: ВРЕМЕННО" y={400} col="#7dffb0" /></>); };
 
 // ───────────── 22. Сёстры свободны ─────────────
 export const Freed: React.FC<P> = ({ t, T }) => { const hug = out(win(t, .3, .9)), kiss = [1.2, 1.6, 2.0].filter(k => t >= k).length;
@@ -162,13 +163,14 @@ const PinkSmoke: React.FC<{ t: number; t0: number; x: number; y: number; k?: num
   <defs><radialGradient id="pink"><stop offset="0" stopColor="#ff9ae0" stopOpacity=".95" /><stop offset="1" stopColor="#ff4ab0" stopOpacity="0" /></radialGradient></defs>
   {Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.28, q = out(clamp((t - t0) / .8)), r = 60 + q * 260 + Math.sin(t * 2 + i) * 20;
     return <circle key={i} cx={x + Math.cos(a) * r} cy={y + Math.sin(a) * r * .45 - q * 40} r={110 + q * 60} fill="url(#pink)" />; })}</g>);
-export const Campfire2: React.FC<P> = ({ t, T }) => { const app = out(win(t, .5, 1.2)), alert = io(win(t, .9, 1.4));
+export const Campfire2: React.FC<P> = ({ t, T }) => { const app = out(win(t, .5, 1.2));
   return (<Frame bg="#0e1636"><Cam z={lerp(1.0, 1.08, io(win(t, 0, dur('campfire'))))} fy={1200} dy={-120}><ElfNight t={T} pink={app} />
     {/* Лира рядом: при появлении суккубы перестаёт улыбаться и берётся за лук */}
-    <Person x={95} y={1650} s={.82} t={T} look="lira" hold="bow" draw={alert * .45} pose={blendPose({ ...POSES.stand, armR: [.3, -.4] } as any, { ...POSES.stand, armR: [1.45, 0], armL: [1.2, .9] } as any, alert)} expr={alert > .5 ? 'determined' : 'neutral'} eye={[.9, -.1]} />
+    <Person x={150} y={1700} s={.7} t={T} look="lira" bowBack rot={-90} pose={{ armL: [-.3, .2], armR: [2.6, -.4], legL: [-.1, .1], legR: [.1, -.1] }} expr="neutral" lid={1} shadow={false} />
+    {[0, 1, 2].map(i => { const q = (t * .6 + i / 3) % 1; return <text key={'z' + i} x={120 + q * 60} y={1560 - q * 160} fontSize={40 + q * 30} fontWeight={900} fill="#bfe0ff" opacity={1 - q}>z</text>; })}
     <Campfire x={450} y={1640} s={.8} t={T} />
-    <Person x={260} y={1720} s={.85} t={T} pose={POSES.lotus} hold="pan" expr={t > .6 ? 'shock' : 'neutral'} eye={[.9, -.3]} kisses={3} />
-    <Slime x={330} y={1180} s={.45} t={T} look={[.9, -.2]} />
+    <Person x={300} y={1720} s={.85} t={T} pose={POSES.lotus} hold="pan" expr={t > .6 ? 'shock' : 'neutral'} blush={t > 2.5 ? 1 : 0} eye={[.9, -.3]} />
+    <Slime x={370} y={1180} s={.45} t={T} look={[.9, -.2]} />
     <g opacity={app} transform={`translate(0,${(1 - app) * 60})`}><Liliana x={800} y={1700} s={.92} t={T} mouth={mouth('succ', T)} /></g>
     {/* дым отдельным слоем: сначала скрывает низ фигуры, потом рассеивается */}
     <PinkSmoke t={t} t0={.3} x={800} y={1560} k={clamp(1.9 - t * .75)} />
@@ -183,9 +185,10 @@ export const Offer: React.FC<P> = ({ t, T }) => (<Frame bg="#3a0a3a"><Cam z={ler
 </Cam></Frame>);
 
 // ───────────── 27. «Это ловушка?» — «Сто процентов» — «…Но какая» ─────────────
-export const Trap: React.FC<P> = ({ t, T }) => { const q6 = t > W('q6', 0, 'trap') - .15;
+export const Trap: React.FC<P> = ({ t, T }) => { const q6 = t > W('s4', 0, 'trap') - .15, s2 = t < W('s3', 0, 'trap') - .1, eye = out(win(t, W('s3', 0, 'trap'), W('s3', 0, 'trap') + .3));
   return (<Frame bg="#0e1636"><Cam z={lerp(1.0, 1.06, t / dur('trap'))} fy={900}><ElfNight t={T} pink={.5} /><Campfire x={200} y={1900} s={1.1} t={T} />
-    <Person x={540} y={2350} s={2.1} t={T} expr={q6 ? 'smug' : 'scared'} sweat={q6 ? 0 : 1} blush={q6 ? 1 : 0} mouth={mouth('max', T)} kisses={3} eye={[.7, -.1]} />
+    <Person x={150} y={1560} s={.6} t={T} look="lira" bowBack rot={-90} pose={{ armL: [-.3, .2], armR: [lerp(2.6, 1.6, eye), -.4], legL: [-.1, .1], legR: [.1, -.1] }} expr={eye > .5 ? 'determined' : 'neutral'} lid={1 - eye * .6} shadow={false} />
+    <Person x={540} y={2350} s={2.1} t={T} expr={q6 ? 'smug' : s2 ? 'shock' : 'happy'} sweat={s2 ? 1 : 0} blush={q6 || s2 ? 1 : .5} mouth={mouth('max', T)} eye={[.7, -.1]} />
     {(() => { const h = io(win(t, .05, .45)); /* Желе отлипает от головы Макса и повисает сбоку */
       return <Slime x={lerp(560, 860, h)} y={lerp(900, 1180, h) - Math.sin(h * Math.PI) * 120} s={.95} t={T} mouth={mouth('slime', T)} look={[-.8, .2]} squish={h < 1 ? .3 : 0} />; })()}
   </Cam></Frame>); };
@@ -195,7 +198,7 @@ export const Ask: React.FC<P> = ({ t, T }) => { const look = t < 1.4 ? -1 : t < 
   return (<Frame bg="#0e1636"><Cam z={lerp(1.0, 1.05, t / dur('ask'))}><ElfNight t={T} pink={.4} /><Campfire x={540} y={1760} s={.7} t={T} />
     <Liliana x={900} y={1760} s={.72} t={T} />
     <Person x={60} y={1700} s={.72} t={T} look="lira" hold="bow" draw={.4} pose={{ ...POSES.stand, armR: [1.45, 0], armL: [1.2, .9] }} expr="determined" eye={[.9, 0]} />
-    <Person x={220} y={1760} s={.75} t={T} pose={POSES.lotus} hold="pan" expr="neutral" kisses={3} eye={[look * .8, -.4]} />
+    <Person x={220} y={1760} s={.75} t={T} pose={POSES.lotus} hold="pan" expr="neutral" blush={1} eye={[look * .8, -.4]} />
     <ChibiSlime x={lerp(290, 540, hop)} y={lerp(1420, 1140, hop) - Math.sin(hop * Math.PI) * 160} s={lerp(.22, .75, hop)} t={T} mouth={mouth('slime', T)} point={point} look={look} />
   </Cam></Frame>); };
 

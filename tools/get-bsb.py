@@ -14,6 +14,8 @@ OUT = ROOT / "assets" / "sfx-library" / "bigsoundbank"
 UA = "Mozilla/5.0 (video-project sfx downloader)"
 # номер: (короткое имя, теги для поиска)
 PICK = {
+ "2891": ("bird-wings-flight", "bird wings flight flap flock crows"), "2892": ("bird-wings-flight-2", "bird wings flight flap flock"),
+ "3004": ("airplane-pass-1", "airplane jet pass flyby plane overhead"), "3006": ("airplane-pass-3", "airplane jet pass flyby plane overhead"), "2388": ("apartment-open-window", "city ambience apartment window traffic street night"), "2387": ("apartment-closed-window", "city ambience apartment closed window muffled traffic"), "1155": ("hot-water-mug", "pour hot water boiling kettle mug"), "0227": ("steam-hiss", "steam hiss iron vapor"), "2762": ("city-center", "city center traffic street ambience"),
  "3363": ("snow-steps-quick", "snow footsteps steps walk winter crunch"), "0208": ("snow-footstep", "snow footstep step winter crunch"), "2890": ("snow-footsteps-loop", "snow footsteps walk loop winter"),
  "0595": ("wind-foley", "wind blizzard winter outside"), "0146": ("wind-strong-tree", "wind strong storm outside"), "0154": ("wind-strong-outside", "wind strong storm blizzard"),
  "0155": ("wind-whistle-chimney", "wind whistle howl eerie"), "1714": ("wind-from-inside", "wind storm from inside room interior"),
@@ -35,6 +37,7 @@ PICK = {
 Q = {"snow": "3363 0208 2890", "wind": "0595 0146 0154 0155 1714", "car engine": "0189 0187 0557 0291 2369", "car door": "1526 0655 1265", "seat belt": "1506 1507 0656",
      "glove box": "0757", "indicator": "1021 3110", "ice crack": "2205 2206 2207", "heart": "0218 1929 1930 0457 1309", "whisper": "3255", "breathing": "2195 1103",
      "kettle": "0660", "television": "1786 2134", "creaking door": "3211 3205", "knock": "0320 0015", "dripping": "1386", "metal": "0303 0359", "cough": "2183", "tape": "0566 2691", "coin": "0193", "metro": "3040 3039 3043 2153 2967 3032 0090 0093"}
+Q.update({"airplane":"3004 3006","traffic":"2388 2387","pouring":"1155","steam":"0227","city":"2762","wings":"2891 2892"})
 QUERY = {n: q for q, ns in Q.items() for n in ns.split()}
 _cache = {}
 def page_link(n):

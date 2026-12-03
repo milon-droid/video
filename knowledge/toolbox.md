@@ -29,8 +29,9 @@
 
 | библиотека звуков sfx-kit | github.com/wyzowl/sfx-kit (320 звуков, метаданные с точкой синхронизации) | CC0 | только WAV + JSON | основа звука роликов, `tools/get-sfx.sh` |
 | библиотека звуков Oculus Audio Pack | github.com/facebookincubator/Meta-open-sound (corpora/oculus-audio-pack) | CC BY 4.0 — указывать автора | только OGG | шаги, удары, мультяшные, голоса |
-| Vosk TTS 0.10 multi (vosk-tts, pip) | alphacephei.com/vosk/models · huggingface alphacep | Apache 2.0 | ≈ 700 МБ, CPU ~0,35× реального времени | озвучка (`tools/vo-vosk.py`): нарратор 26, парень 7, женские 49/29/46, низкий 13 |
+| Vosk TTS 0.10 multi (vosk-tts, pip) | alphacephei.com/vosk/models · huggingface alphacep | Apache 2.0 | ≈ 700 МБ, CPU ~0,35× реального времени | озвучка (`tools/vo-vosk.py`): нарратор 26, парень 7, женские 49/29/46, низкий 13 | **2026-12-01: голос удалён (пользователь), оставлен только словарь ударений для Qwen** |
 | yt-dlp 2026.10.26 | pip, `--user` | Unlicense | стандартный загрузчик видео | скачивание референсов (кроме YouTube из облака — бот-проверка, не обходить) |
+| ElevenLabs API (tools/vo-eleven.py) | elevenlabs.io | облачный сервис; бесплатный план ≈10k символов/мес, без коммерции, с указанием автора | ключ — секрет облака, в git нет; код свой (urllib) | запасной голос; **пока не использовать** без «да» пользователя (2026-12-01) |
 
 ## Рекомендованы пользователю (ставит сам через карточку плагинов)
 | Плагин | Когда нужен | Статус |
@@ -81,7 +82,7 @@
 |---|---|---|---|---|
 | BigSoundBank (47 звуков, tools/get-bsb.py) | bigsoundbank.com (Joseph Sardin) | CC0, без аккаунта; лицензия проверяется на странице каждого звука | качаем только файлы, кода нет | бытовые шумы, которых нет в sfx-kit (снег, ветер, машина, ремень, лёд, сердце) |
 | faster-whisper 1.2 (pip) | github.com/SYSTRAN/faster-whisper | MIT; модель Whisper base — MIT | работает локально, без ключей | пословные метки для караоке-субтитров (tools/words.py) |
-| Piper голос kk_KZ-issai-high (6 дикторов) | huggingface rhasspy/piper-voices | данные IS2AI Kazakh_TTS — CC BY 4.0 | только черновая озвучка | казахские реплики в черновиках |
+| Piper голос kk_KZ-issai-high (6 дикторов) | huggingface rhasspy/piper-voices | данные IS2AI Kazakh_TTS — CC BY 4.0 | только черновая озвучка | казахские реплики в черновиках | **удалён 2026-12-01** |
 
 ## Поиск замены для слабых мест (2026-11-05)
 - Каталог плагинов: **Creative Claw** — голос (ElevenLabs), звуки, музыка, персонажи; платно и со входом в аккаунт → только с согласия пользователя. **SoundWeaver** — 52 звука интерфейса (клики, уведомления), для фильмов мало. Других подходящих нет; SearchSkills по «text to speech / character rig / sound effects» — пусто.

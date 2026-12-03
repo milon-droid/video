@@ -8,7 +8,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 what="${1:-all}"
 TORCH=(pip install -q "torch==2.11.0+cpu" "torchaudio==2.11.0+cpu" --index-url https://download.pytorch.org/whl/cpu)
-dl() { [ -d "$2" ] && [ -n "$(ls -A "$2" 2>/dev/null)" ] && return 0; "$HF" download "$1" --local-dir "$2" "${@:3}" >/dev/null; }
+# Скачано, только если есть веса и нет недокачанных кусков (обрыв сети оставлял «непустую» папку — 2026-12-01)
+dl() { [ -n "$(find "$2" -name '*.safetensors' -size +1M 2>/dev/null | head -1)" ] && [ -z "$(find "$2" -name '*.incomplete' 2>/dev/null | head -1)" ] && return 0
+       "$HF" download "$1" --local-dir "$2" "${@:3}" >/dev/null; }
 
 # Словарь ударений Vosk (нужен Qwen-русской)
 if [ ! -d assets/voices/vosk-model-tts-ru-0.10-multi ]; then
@@ -18,7 +20,7 @@ fi
 
 if [ "$what" = all ] || [ "$what" = qwen ]; then
   V=~/.venvs/qwentts
-  [ -x $V/bin/python ] || { python3 -m venv $V; $V/bin/"${TORCH[@]}"; $V/bin/pip install -q qwen-tts soundfile "huggingface_hub[cli]"; }
+  [ -x $V/bin/python ] || { python3 -m venv $V; $V/bin/"${TORCH[@]}"; $V/bin/pip install -q qwen-tts soundfile "huggingface_hub[cli]" faster-whisper; }  # faster-whisper — для post-vo (слова субтитров)
   HF=$V/bin/hf
   dl Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign ~/models/vd
   dl Qwen/Qwen3-TTS-12Hz-1.7B-Base ~/models/base
@@ -42,7 +44,7 @@ if [ "$what" = all ] || [ "$what" = cosy ]; then
   [ -d ~/models/cosyvoice ] || git clone -q --recursive https://github.com/FunAudioLLM/CosyVoice.git ~/models/cosyvoice
   [ -x $V/bin/python ] || { uv venv -q -p 3.11 $V; VIRTUAL_ENV=$V uv pip install -q torch==2.3.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cpu;
     grep -v -E '^\s*--|torch|onnxruntime-gpu|tensorrt|deepspeed|openai-whisper' ~/models/cosyvoice/requirements.txt > /tmp/cosyreq.txt;
-    VIRTUAL_ENV=$V uv pip install -q -r /tmp/cosyreq.txt onnxruntime huggingface_hub openai-whisper; }
+    VIRTUAL_ENV=$V uv pip install -q -r /tmp/cosyreq.txt onnxruntime huggingface_hub openai-whisper "setuptools<81"; }  # setuptools≥81 без pkg_resources — CosyVoice падает (2026-12-01)
   [ -f ~/models/cosyvoice3-0.5b/llm.pt ] || $V/bin/python -c "from huggingface_hub import snapshot_download as s; s('FunAudioLLM/Fun-CosyVoice3-0.5B-2512', local_dir='$HOME/models/cosyvoice3-0.5b')"
   echo "cosy: ок"
 fi

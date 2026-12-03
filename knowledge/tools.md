@@ -1,6 +1,8 @@
 # Справочник: скиллы, агенты, инструменты (читать нужный раздел, не целиком)
 
-**Отключены (лежат в `.claude/skills-off/`, вернуть — `git mv`):** hyperframes, hyperframes-cli, hyperframes-registry, brag, music-to-video, motion-graphics, video-shotcraft, gsap-core, gsap-timeline, remotion-create, visual-style.
+**Включены 2026-12-01 (разрешение пользователя):** hyperframes, hyperframes-cli, hyperframes-registry, music-to-video.
+
+**Отключены (лежат в `.claude/skills-off/`, вернуть — `git mv`):** brag, motion-graphics, video-shotcraft, gsap-core, gsap-timeline, remotion-create, visual-style.
 
 Вынесено из CLAUDE.md 2026-11-08 ради экономии контекста.
 
@@ -14,7 +16,7 @@
 | агент `video-qa` | проверка рендера перед показом пользователю |
 | скилл `after-video` | **после каждого принятого ролика** — развитие системы |
 | скилл `video-by-reference` | ролик «в стиле вот этого видео» (сторонний, MIT) |
-| скилл `voiceover` | нарратор и голоса персонажей локально (Qwen3-TTS, ударения), запасные Vosk/Piper |
+| скилл `voiceover` | нарратор и голоса персонажей локально (Qwen3-TTS, Kokoro, CosyVoice 3; ударения по словарю Vosk). Piper и голос Vosk удалены 2026-12-01 |
 | скилл `reference-research` | разбор видео-референса по кадрам и рисерч темы для своего сценария |
 | скилл `find-skills` | поиск новых скиллов в каталоге skills.sh (ставить в проект, без `-g`) |
 | скиллы `hyperframes`, `hyperframes-cli`, `hyperframes-registry` | сторонний движок HeyGen HyperFrames (Apache-2.0) и ~450 готовых блоков — **см. ниже** |

@@ -4,12 +4,15 @@ import { AbsoluteFill } from 'remotion';
 import MOUTH from '../data/mouth.json';
 import { VO, SHOT, WORD_AT , SLIME_K } from './timeline.mjs';
 import { clamp, lerp, out, io, spr, win, shake, shakeMany, noise, handheld } from '../anim';
-import { C, FONT } from '../theme';
+import { C, FONT, DISPLAY } from '../theme';
 import { Person, POSES, blendPose, runPose, Pan, Burger, Face } from '../chars/Person';
 import { Lumina, King, Goose, Slime } from '../chars/Cast';
 import { Liliana } from '../chars/Cast2';
-import { Street, Void, Hall, Counter, Desk, SkyFall, Eldoria, Pond, Throne, Crossroads, Glow, Motes } from '../bg/Bg';
-import { Frame, Cam, SysWindow, InfoStand, Tag, Onomato, Stamp, Flash, Choice, EndCard } from '../ui/Ui';
+import { CourierRide } from './Shots2';
+import { CatGirl, ThoughtCloud, Heart } from '../chars/CatGirl';
+import { StreetLow, Street, Void, Hall, Counter, Desk, SkyFall, Eldoria, Pond, Throne, Crossroads, Glow, Motes } from '../bg/Bg';
+import { Street3, StreetUp } from '../bg/City';
+import { Frame, Cam, SysWindow, InfoStand, Tag, Onomato, Stamp, Flash, Choice, EndCard, rpgPanel, Corners, Shine } from '../ui/Ui';
 
 type P = { t: number; T: number };
 const M = MOUTH as Record<string, number[]>;
@@ -37,7 +40,7 @@ export const AuraFlame: React.FC<{ t: number; x: number; y: number; k: number; c
 
 // ───────────────────────── 1. ХУК ─────────────────────────
 export const Hook: React.FC<P> = ({ t, T }) => { const z = lerp(1, 1.07, io(win(t, 0, 2.4))), hl = win(t, .1, 2.4) ** 2.2, turn = t > 1.25;
-  return (<><Frame bg="#0b1430"><Cam z={z} fy={1300}><Street t={T} />
+  return (<><Frame bg="#0b1430"><Cam z={z} fy={1300}><Street3 t={T} />
     <Glow x={lerp(820, 700, hl)} y={lerp(1080, 1150, hl)} r={lerp(90, 1100, hl)} c="#fff6d0" o={lerp(.7, 1, hl)} id="head" />
     <circle cx={lerp(820, 700, hl)} cy={lerp(1080, 1150, hl)} r={lerp(16, 260, hl)} fill="#ffffff" />
     <Person x={540} y={1760} s={1.25} t={T} hold="phone" pose={turn ? blendPose(POSES.phone, POSES.shrug, out(win(t, 1.25, 1.45))) : POSES.phone} expr={turn ? 'shock' : 'neutral'} eye={turn ? [.8, -.1] : [-.2, .6]} headTilt={turn ? 6 : -4} />
@@ -48,7 +51,7 @@ export const Hook: React.FC<P> = ({ t, T }) => { const z = lerp(1, 1.07, io(win(
 
 // ───────────────────────── 2. СТОП-КАДР В ВОЗДУХЕ ─────────────────────────
 const FreezeArt: React.FC<{ t: number; T: number; grey?: number }> = ({ t, T, grey = 0 }) => { const d = t * 18;
-  return (<Frame bg="#fff" style={{ filter: `saturate(${1 - grey * .8}) brightness(${1 - grey * .25})` }}><Cam z={1.08} rot={-4 + t * 1.5}><Street t={T - t} />
+  return (<Frame bg="#fff" style={{ filter: `saturate(${1 - grey * .8}) brightness(${1 - grey * .25})` }}><Cam z={1.08} rot={-4 + t * 1.5}><Street3 t={T - t} />
     <rect width={1080} height={1920} fill="#fff6d0" opacity={.35} />
     <Speed t={t} col="#fff" o={.6} />
     <Person x={560 + d} y={1140} s={1.15} t={T} rot={-78 + t * 3} pose={POSES.fall} expr="shock" mouth={.5} noBlink shadow={false} />
@@ -63,16 +66,24 @@ export const Title: React.FC<P> = ({ t, T }) => { const s = shake(t, .05, 16, .3
     <Stamp t={t} t0={0} text="ПОПАЛ" sub="СЕРИЯ 1" col={C.yellow} y={760} size={250} /></div>); };
 
 // ───────────────────────── 3. КУРЬЕР НАД МАКСОМ ─────────────────────────
-export const Courier: React.FC<P> = ({ t, T }) => { const m = mouth('courier', T), z = lerp(1, 1.06, io(win(t, 0, 3)));
-  return (<Frame bg="#0b1430"><Cam z={z}><g transform="rotate(180 540 960)"><Street t={T} /></g><rect width={1080} height={1920} fill="#0b1430" opacity={.35} />
-    <Glow x={540} y={500} r={600} c="#ffd27a" o={.35} id="cg1" />
-    <Person x={520} y={2330} s={2.0} t={T} look="courier" hold="doner" pose={{ armR: [2.2, .5], armL: [-.4, .3], lean: .08 }} headTilt={12} />
-    {/* огоньки голоса на шлеме */}
-    {[0, 1, 2, 3, 4].map(i => <rect key={i} x={430 + i * 36} y={770 - m * 40 * (1 - Math.abs(i - 2) / 3)} width={22} height={10 + m * 80 * (1 - Math.abs(i - 2) / 3)} rx={6} fill="#9ee8ff" opacity={.9} transform="rotate(12 520 770)" />)}
-  </Cam></Frame>); };
+// v15 (2026-12-01, «когда курьер смотрит перевернуто — фон странный… делай как в фильмах: глюки, город и курьер кружится, он еле видит»):
+// POV Бобика с асфальта — дома сходятся к зениту, всё медленно кружится, двоится (цветной сдвиг), плывёт резкость, тяжёлые веки
+export const Courier: React.FC<P> = ({ t, T }) => { const m = mouth('courier', T), spin = -t * 18 + Math.sin(t * 1.6) * 9, z = 1.08 + .06 * Math.sin(t * 1.2);
+  const bl = 2.5 + 3.5 * Math.abs(Math.sin(t * 1.9)), dbl = 14 + 16 * Math.abs(Math.sin(t * 2.4 + 1));
+  const lid = .5 - .5 * Math.cos(Math.min(1, Math.max(0, (t - .9) / .35)) * Math.PI) * (t < 1.6 ? 1 : 0) + (t < .35 ? 1 - t / .35 : 0) + Math.max(0, (t - 2.3) / .5) ** 2 * .6;
+  const scene = (<Cam z={z} rot={spin} fy={820}><rect x={-1200} y={-1200} width={3480} height={4320} fill="#070a1c" /><StreetUp t={T} />
+    <Glow x={540} y={760} r={520} c="#ffd27a" o={.3} id="cg1" />
+    <Person x={540} y={2120} s={1.65} t={T} look="courier" hold="doner" pose={{ armR: [2.2, .5], armL: [-.4, .3], lean: .08 }} headTilt={12} shadow={false} />
+    {[0, 1, 2, 3, 4].map(i => <rect key={i} x={466 + i * 30} y={900 - m * 34 * (1 - Math.abs(i - 2) / 3)} width={22} height={10 + m * 80 * (1 - Math.abs(i - 2) / 3)} rx={6} fill="#9ee8ff" opacity={.9} transform="rotate(12 540 900)" />)}</Cam>);
+  return (<><Frame bg="#070a1c" style={{ filter: `blur(${bl}px)` }}>{scene}</Frame>
+    <div style={{ position: 'absolute', inset: 0, opacity: .38, mixBlendMode: 'screen', transform: `translate(${dbl}px,${-dbl * .4}px)`, filter: `blur(${bl + 3}px) hue-rotate(150deg)` }}><Frame bg="transparent">{scene}</Frame></div>
+    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 35%, rgba(10,0,20,.85) 100%)' }} />
+    <AbsoluteFill style={{ background: `linear-gradient(180deg, #000 ${lid * 40}%, rgba(0,0,0,0) ${lid * 40 + 14}%, rgba(0,0,0,0) ${100 - lid * 40 - 14}%, #000 ${100 - lid * 40}%)` }} />
+    {Math.floor(t * 9) % 7 === 3 && <AbsoluteFill style={{ background: 'linear-gradient(0deg, rgba(255,90,217,.0) 40%, rgba(255,90,217,.25) 42%, rgba(74,224,255,.2) 44%, rgba(0,0,0,0) 46%)' }} />}
+  </>); };
 
 // ───────────────────────── 4. ВИЗОР: «ИЗБРАННЫЙ ДОСТАВЛЕН» → портал ─────────────────────────
-export const Visor: React.FC<P> = ({ t, T }) => { const m = mouth('courier', T), wide = t > 2.55, k = out(win(t, 2.55, 3.0));
+export const Visor: React.FC<P> = ({ t, T }) => { const m = mouth('courier', T), wide = t > 2.55, k = out(win(t, 2.55, 3.0)) * (1 - io(win(t, 4.05, 4.45))); /* v16: портал схлопывается после курьера */
   if (!wide) return (<Frame bg="#100828"><Cam z={lerp(1, 1.12, io(win(t, 0, 2.55)))}>
     <rect width={1080} height={1920} fill="#1a0f3a" />
     <path d="M-100,500 C-100,150 300,0 540,0 C780,0 1180,150 1180,500 L1180,1700 L-100,1700 Z" fill="#5a2fd4" />
@@ -84,26 +95,42 @@ export const Visor: React.FC<P> = ({ t, T }) => { const m = mouth('courier', T),
       {[-1, 1].map(sd => <g key={sd}><ellipse cx={540 + sd * 170} cy={930} rx={70} ry={26 + m * 10} fill="#9ee8ff" opacity={.85 * clamp((t - .3) / .4)} /><ellipse cx={540 + sd * 170} cy={930} rx={120} ry={60} fill="#9ee8ff" opacity={.18} /></g>)}
       <path d="M140,640 Q400,560 700,600" stroke="#fff" strokeWidth={22} opacity={.18} fill="none" /></g>
     <path d="M40,620 Q540,420 1040,620" stroke="#7a55ff" strokeWidth={26} fill="none" />
-    {/* браслет-дисплей */}
-    <g transform={`translate(${lerp(1200, 560, out(win(t, .9, 1.3)))},1640) rotate(-6)`}><rect x={-330} y={-90} width={660} height={180} rx={30} fill="#26203d" /><rect x={-300} y={-66} width={600} height={132} rx={18} fill="#0a1a2a" />
-      <text x={0} y={-12} fontSize={40} fontWeight={900} textAnchor="middle" fill="#9ee8ff" fontFamily="Mont">★ ИЗБРАННЫЙ ★</text>
-      <text x={0} y={42} fontSize={40} fontWeight={900} textAnchor="middle" fill={t > 2.0 ? '#2ecc71' : '#ffd23f'} fontFamily="Mont">{t > 2.0 ? '✓ ДОСТАВЛЕН' : 'ДОСТАВКА…'}</text></g>
+    {/* v15: терминал курьера — интерфейс обычной жизни (приложение доставки, Inter), не фэнтези */}
+    <g transform={`translate(${lerp(1200, 560, out(win(t, .9, 1.3)))},1640) rotate(-6)`}><rect x={-330} y={-100} width={660} height={200} rx={44} fill="#0a0a10" /><rect x={-314} y={-84} width={628} height={168} rx={32} fill="#f6f6fa" />
+      <rect x={-290} y={-60} width={70} height={70} rx={18} fill="#ff6a3a" /><text x={-255} y={-10} fontSize={40} textAnchor="middle">🌯</text>
+      <text x={-200} y={-30} fontSize={26} fontWeight={600} fill="#8a8a9a" fontFamily="Int">ЗАКАЗ #666 · ИЗБРАННЫЙ</text>
+      <text x={-200} y={22} fontSize={44} fontWeight={900} fill={t > 2.0 ? '#2ecc71' : '#14121c'} fontFamily="Int">{t > 2.0 ? '✓ Доставлен' : 'Доставка…'}</text>
+      <rect x={-290} y={44} width={580} height={12} rx={6} fill="#e0e0ea" /><rect x={-290} y={44} width={580 * clamp(t / 2.0)} height={12} rx={6} fill={t > 2.0 ? '#2ecc71' : '#ff6a3a'} /></g>
   </Cam></Frame>);
   // общий план: курьер уезжает в портал на самокате
-  const rideK = out(win(t, 3.1, 4.1)), sc = lerp(1, .15, rideK);
-  return (<Frame bg="#0b1430"><Street t={T} />
-    <g transform="translate(560,1250)"><Glow x={0} y={0} r={460 * k} c="#8a4dff" o={.9} id="portG" />
-      {Array.from({ length: 6 }, (_, i) => <ellipse key={i} cx={0} cy={0} rx={(300 - i * 40) * k} ry={(420 - i * 56) * k} fill="none" stroke={i % 2 ? '#ff5ad9' : '#9ee8ff'} strokeWidth={10} transform={`rotate(${t * 120 * (i % 2 ? -1 : 1)})`} opacity={.85} />)}
-      <ellipse cx={0} cy={0} rx={150 * k} ry={210 * k} fill="#10052a" /></g>
-    <g transform={`translate(${lerp(820, 560, rideK)},${lerp(1700, 1330, rideK)}) scale(${sc})`}>
-      <g><rect x={-170} y={-20} width={340} height={22} rx={10} fill="#222" /><circle cx={-150} cy={20} r={36} fill="#111" /><circle cx={150} cy={20} r={36} fill="#111" /><rect x={130} y={-300} width={18} height={290} fill="#333" /><rect x={100} y={-310} width={90} height={16} rx={8} fill="#333" /></g>
-      <Person x={0} y={-10} s={.75} t={T} look="courier" pose={{ armR: [2.3, -.6], armL: [2.0, .2], legL: [-.3, .3], legR: [.1, -.1] }} shadow={false} />
-      <g transform="translate(-40,-400)"><rect x={-90} y={-80} width={180} height={150} rx={16} fill="#5a2fd4" /><path d="M0,-30 L8,-10 L30,-10 L12,4 L20,26 L0,12 L-20,26 L-12,4 L-30,-10 L-8,-10 Z" fill="#ffd23f" /></g>
-    </g><Flash t={t} t0={4.05} dur={.3} col="#c9a8ff" /></Frame>); };
+  /* v16 («как попадает курьер в портал — очень странно»): курьер на своём самокате (CourierRide) разгоняется к порталу,
+     у края его затягивает — растягивает, закручивает и уменьшает в центр; портал схлопывается с хлопком и вспышкой */
+  const rideK = io(win(t, 2.75, 3.75)), suck = win(t, 3.55, 4.05) ** 1.6, cs = lerp(1.05, .6, rideK) * (1 - suck * .97);
+  return (<Frame bg="#0b1430"><Street3 t={T} />
+    {/* портал v2 (2026-12-01, «в портал — плоско»): воронка-тоннель вглубь, спиральные рукава, лучи, затягивает мусор, искры, свет на асфальт */}
+    <g transform="translate(560,1250)">
+      <defs><radialGradient id="ptCore"><stop offset="0" stopColor="#ffffff" /><stop offset=".18" stopColor="#e8d8ff" /><stop offset=".45" stopColor="#6a2aff" /><stop offset=".8" stopColor="#1a0640" /><stop offset="1" stopColor="#05010f" /></radialGradient></defs>
+      <ellipse cx={0} cy={400} rx={620 * k} ry={90 * k} fill="#b48aff" opacity={.35} filter="url(#soft6)" />
+      <Glow x={0} y={0} r={640 * k} c="#8a4dff" o={.95} id="portG" />
+      {Array.from({ length: 12 }, (_, i) => <path key={'ray' + i} d={`M0,0 L${Math.cos(i * .52 + t * .6) * 900},${Math.sin(i * .52 + t * .6) * 1200} L${Math.cos(i * .52 + t * .6 + .08) * 900},${Math.sin(i * .52 + t * .6 + .08) * 1200} Z`} fill="#c9a8ff" opacity={.12 * k} />)}
+      <ellipse cx={0} cy={0} rx={330 * k} ry={460 * k} fill="url(#ptCore)" />
+      {/* кольца тоннеля уходят вглубь (масштаб растёт по кругу — движение внутрь) */}
+      {Array.from({ length: 9 }, (_, i) => { const u = ((i / 9) + t * .7) % 1, sc = 1 - u * .92; return <ellipse key={'tn' + i} cx={Math.sin(t * 2 + u * 6) * 14 * u} cy={0} rx={320 * sc * k} ry={450 * sc * k} fill="none" stroke={i % 2 ? '#ff5ad9' : '#9ee8ff'} strokeWidth={10 * sc + 2} opacity={.8 * (1 - u) + .1} />; })}
+      {/* спиральные рукава */}
+      {Array.from({ length: 5 }, (_, j) => <path key={'sp' + j} transform={`rotate(${t * 140 + j * 72}) scale(${k},${k * 1.38})`} d="M0,0 C80,-40 190,-30 260,40 C300,90 300,170 250,230" stroke={j % 2 ? '#ff8ae6' : '#b8f0ff'} strokeWidth={14} fill="none" opacity={.7} strokeLinecap="round" />)}
+      {/* мусор, листовки и банки затягивает по спирали */}
+      {Array.from({ length: 14 }, (_, i) => { const u = ((t * .6 + hash(i)) % 1), a = i * 2.4 + u * 7, r = (1 - u) * 620 * k; return <g key={'db' + i} transform={`translate(${Math.cos(a) * r},${Math.sin(a) * r * 1.3}) rotate(${u * 720}) scale(${1 - u * .8})`} opacity={1 - u * .6}>
+        {i % 3 === 0 ? <rect x={-14} y={-24} width={28} height={48} rx={6} fill="#e5383b" /> : i % 3 === 1 ? <rect x={-26} y={-18} width={52} height={36} fill="#fffaf0" /> : <path d="M-14,-8 L14,-8 L8,10 L-10,8 Z" fill="#a8e06a" />}</g>; })}
+      {Array.from({ length: 30 }, (_, i) => { const u = ((t * 1.3 + hash(i * 3)) % 1), a = hash(i * 7) * 6.28 + u * 3, r = (1 - u) * 520 * k; return <circle key={'sk' + i} cx={Math.cos(a) * r} cy={Math.sin(a) * r * 1.35} r={3 + 4 * (1 - u)} fill="#fff" opacity={.9 * (1 - u)} />; })}
+    </g>
+    {suck < .99 && <g transform={`translate(${lerp(lerp(860, 600, rideK), 560, suck) + Math.sin(suck * 9) * 120 * (1 - suck)},${lerp(lerp(1820, 1560, rideK), 1250, suck)}) rotate(${suck * 200}) scale(${1 - suck * .4},${1 + suck * .9})`} opacity={1 - suck * .4}>
+      <g transform={`translate(0,${250 * cs})`}><CourierRide x={0} y={0} s={cs} t={T} /></g></g>}
+    {t > 4.0 && t < 4.5 && <g transform="translate(560,1250)">{[0, 1, 2].map(i => { const u = clamp((t - 4.0 - i * .06) / .4); return <circle key={i} r={40 + u * 600} fill="none" stroke={i % 2 ? '#ff8ae6' : '#fff'} strokeWidth={30 * (1 - u)} opacity={1 - u} />; })}</g>}
+    <Flash t={t} t0={4.02} dur={.35} col="#e8d8ff" /></Frame>); };
 
 // ───────────────────────── 5. POV: Макс на асфальте ─────────────────────────
 export const Pov: React.FC<P> = ({ t, T }) => { const lid = out(win(t, .2, 1.15)) * .55;
-  return (<><Frame bg="#0b1430" style={{ filter: `blur(${4 + t * 6}px)` }}><g transform="rotate(180 540 960) translate(0,-400)"><Street t={T} /></g><Glow x={540} y={900} r={500} c="#c9a8ff" o={.6} id="povG" /></Frame>
+  return (<><Frame bg="#0b1430" style={{ filter: `blur(${4 + t * 6}px)` }}><g transform="rotate(180 540 960) translate(0,-400)"><Street3 t={T} /></g><Glow x={540} y={900} r={500} c="#c9a8ff" o={.6} id="povG" /></Frame>
     <AbsoluteFill style={{ background: `linear-gradient(180deg, #000 ${lid * 48}%, rgba(0,0,0,0) ${lid * 48 + 12}%, rgba(0,0,0,0) ${100 - lid * 48 - 12}%, #000 ${100 - lid * 48}%)` }} /><Flash t={t} t0={.95} dur={.3} /></>); };
 
 // ───────────────────────── 6. БЕЛАЯ ПУСТОТА ─────────────────────────
@@ -158,13 +185,37 @@ export const Lore1: React.FC<P> = ({ t }) => { const n = Math.round(lerp(1, 4096
 const sw = (t: number, list: number[]) => { for (const a of list) if (t >= a && t < a + .45) return (t - a) / .45; return 0; };
 export const WindowShot: React.FC<P> = ({ t, T }) => (<><Frame bg="#d7ecff"><Cam z={lerp(1, 1.08, io(win(t, 0, 4.9)))} fy={1100} dy={-120}><Counter t={T} /><rect x={-100} y={1900} width={1280} height={400} fill="#f6fbff" />
   <Lumina x={540} y={1260} s={1.3} t={T} mouth={mouth('lumina', T)} swipe={sw(t, [1.6, 2.1, 2.6])} expr="bored" /><Desk /></Cam></Frame>
-  <Tag t={t} t0={.4} x={70} y={1500} w={760} title="БОГИНЯ ЛЮМИНА" sub="ОТДЕЛ ПЕРЕРОЖДЕНИЯ · СМЕНА 12 000 ЛЕТ" col={C.pink} /></>);
-export const CatsAsk: React.FC<P> = ({ t, T }) => (<Frame bg="#d7ecff"><Cam z={lerp(1.0, 1.05, t / 2.2)}><Counter t={T} />
+  <Tag t={t} t0={.4} x={70} y={1500} w={900} title="БОГИНЯ ЛЮМИНА" sub="ОТДЕЛ ПЕРЕРОЖДЕНИЯ · СТАЖ 12 000 ЛЕТ" col={C.pink} /></>);
+// v15 (2026-12-01, «пусть ГГ задумается… мысли через облачко, кошки-девушки его гладят, целуют» + звуки — timeline CUES catsAsk)
+export const CatsAsk: React.FC<P> = ({ t, T }) => { const ck = spr(t, .15, { damping: 12 }), kiss = out(win(t, 1.0, 1.25)) * (1 - out(win(t, 1.6, 1.8))), kiss2 = out(win(t, 1.9, 2.1));
+  return (<Frame bg="#d7ecff"><Cam z={lerp(1.0, 1.05, t / 2.2)}><Counter t={T} />
   <rect x={0} y={0} width={110} height={1920} fill="#c7dcf0" /><rect x={970} y={0} width={110} height={1920} fill="#c7dcf0" />
-  <Person x={540} y={2350} s={2.3} t={T} pose={{ armL: [-.6, 1.4], armR: [.6, -1.4] }} expr="happy" mouth={mouth('max', T)} blush={.8} eye={[0, -.3]} headTilt={-8} /></Cam></Frame>);
+  <Person x={540} y={2350} s={2.3} t={T} pose={{ armL: [-.6, 1.4], armR: [.6, -1.4] }} expr="happy" mouth={mouth('max', T)} blush={.5 + .5 * ck} eye={[.3, -.8]} headTilt={-8 + Math.sin(t * 2) * 3} />
+  <ThoughtCloud x={540} y={450} w={900} h={600} hx={640} hy={760} k={ck} t={t}>
+    <Glow x={0} y={60} r={300} c="#ff9ad8" o={.5} id="thPink" />
+    <CatGirl x={-200} y={250} s={.95} t={t} hair="#ff9ac8" dress="#3a2a5a" eyes="#7dffb0" flip pet={clamp(t / .4)} />
+    <Person x={0} y={250} s={.5} t={T} pose={{ armL: [-.3, .3], armR: [.3, -.3] }} expr="happy" blush={1} eye={[0, -.4]} headTilt={10 * kiss} shadow={false} kisses={t > 1.25 ? (t > 2.0 ? 2 : 1) : 0} />
+    <CatGirl x={190} y={250} s={.95} t={t + 1} hair="#c8a8ff" dress="#2a3a6a" eyes="#ffb04a" kiss={Math.max(kiss, kiss2)} />
+    {[1.25, 1.35, 1.5, 2.05, 2.2].map((t0, i) => <Heart key={i} x={60 + i * 18 - 40} y={-30} k={(t - t0) / .8} s={1.2} />)}
+    <text x={-250} y={-170} fontSize={44} fontWeight={900} fill="#ff6aa8" fontFamily="Unb, Mont" opacity={clamp((t - .5) / .2)} transform={`rotate(-10 -250 -170)`}>мур~</text>
+    <text x={160} y={-190} fontSize={40} fontWeight={900} fill="#a87aff" fontFamily="Unb, Mont" opacity={clamp((t - .9) / .2)} transform={`rotate(8 160 -190)`}>ня ♥</text>
+  </ThoughtCloud></Cam></Frame>); };
+// v15 (2026-12-01, «кошки по подписке — интерфейс небольшой, с юморком, сколько это стоит»): тарифы в «душах», баланс 0, кнопка не жмётся
+const Paywall: React.FC<{ t: number; t0: number }> = ({ t, t0 }) => { if (t < t0) return null; const k = spr(t, t0, { damping: 12 }), den = t > t0 + 1.0, sh = den ? Math.sin((t - t0 - 1.0) * 60) * 8 * clamp(1 - (t - t0 - 1.0) / .3) : 0;
+  const rows: [string, string, string][] = [['БАЗОВЫЙ', 'смотреть издалека', '999'], ['ПРЕМИУМ', 'можно гладить', '9 999'], ['УЛЬТРА ♥', 'всё включено', 'почка']];
+  return (<div style={{ position: 'absolute', left: 150, top: 1450, width: 780, transform: `scale(${k}) translateX(${sh}px)`, transformOrigin: '50% 0', ...rpgPanel('#ff7ad9'), borderRadius: 26, padding: '18px 26px 20px', fontFamily: FONT, color: '#fff' }}>
+    <Corners col="#ff7ad9" /><Shine t={t} />
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><span style={{ fontFamily: DISPLAY, fontSize: 40, fontWeight: 900, color: '#ff9ae6' }}>🐾 КОШКОДЕВОЧКИ+</span><span style={{ fontSize: 24, fontWeight: 800, color: '#cfc0ff' }}>подписка</span></div>
+    {rows.map(([a, b, c], i) => <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 14, marginTop: 8, opacity: clamp((t - t0 - .15 - i * .15) / .15), fontSize: 30, fontWeight: 800 }}>
+      <span style={{ width: 200, color: i === 2 ? '#ffd23f' : '#fff' }}>{a}</span><span style={{ flex: 1, color: '#b8b0d8', fontSize: 26 }}>{b}</span><span style={{ fontFamily: DISPLAY, color: '#ffd23f' }}>{c}</span><span style={{ fontSize: 20, color: '#b8b0d8' }}>{i === 2 ? '' : 'душ/мес'}</span></div>)}
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14, opacity: clamp((t - t0 - .7) / .15) }}>
+      <span style={{ fontSize: 28, fontWeight: 900 }}>Ваш баланс: <span style={{ color: '#ff4a4a', fontFamily: DISPLAY }}>0 душ</span></span>
+      <span style={{ background: den ? '#5a5a6a' : 'linear-gradient(135deg,#ff7ad9,#b46aff)', borderRadius: 18, padding: '8px 22px', fontSize: 26, fontWeight: 900, color: den ? '#aaa' : '#fff' }}>{den ? '✖ ОТКАЗАНО' : 'ОФОРМИТЬ'}</span></div>
+    <div style={{ fontSize: 18, fontWeight: 700, color: '#8a84a8', marginTop: 8, opacity: clamp((t - t0 - .9) / .15) }}>* автопродление на вечность. Отмена — через Ад, окно 666.</div></div>); };
 export const CatsNo: React.FC<P> = ({ t, T }) => (<><Frame bg="#d7ecff"><Cam z={lerp(1.1, 1.16, t / 2.6)} fy={700}><Counter t={T} />
   <Lumina x={540} y={1450} s={1.9} t={T} mouth={mouth('lumina', T)} expr="deadpan" overGlasses={1} look={[0, .4]} /></Cam></Frame>
-  <Onomato t={t} t0={2.0} x={760} y={1560} text="БУМ-ТСС" col="#ffffff" size={90} rot={6} dur={.6} /></>);
+  <Paywall t={t} t0={.35} />
+  <Onomato t={t} t0={2.0} x={760} y={1160} text="БУМ-ТСС" col="#ffffff" size={90} rot={6} dur={.6} /></>);
 
 // ───────────────────────── 11. СИСТЕМА ПОДКЛЮЧЕНА ─────────────────────────
 export const SystemShot: React.FC<P> = ({ t, T }) => { const AURA_T = WORD_AT('g1', 4) - SHOT.system.a; const s = shake(t, .15, 12, .3), stamp = out(win(t, 0, .15));
@@ -257,10 +308,11 @@ export const Splash: React.FC<P> = ({ t, T }) => { const s = shake(t, .12, 18, .
 // ───────────────────────── 18. СЛАЙМ НА ГОЛОВЕ ─────────────────────────
 export const SlimeShot: React.FC<P> = ({ t, T }) => { const maxT = t > 2.2, panUp = spr(t, .25, { damping: 12 });
   return (<Frame bg="#9c7ad8"><Cam z={lerp(1.15, 1.22, t / 4.4)} fy={1000} dy={-330}><Pond t={T} />
+    {/* v15: гусь — далеко сзади на том берегу, справа (не вылезает из-за Бобика; в следующем плане он тоже справа) */}
+    {/* v16: «лебедь на пруду, а не на суше, и двигается» — плывёт по воде, покачивается, расходятся круги */}<g transform={`translate(${lerp(1000, 760, t / 5)},${1395 + Math.sin(t * 2.2) * 5})`}>{[0, 1, 2].map(k => { const u = (t * .7 + k / 3) % 1; return <ellipse key={k} cx={40 + u * 60} cy={6} rx={60 + u * 110} ry={(60 + u * 110) * .22} fill="none" stroke="#e6fbff" strokeWidth={4} opacity={.55 * (1 - u)} />; })}<clipPath id="gswim"><rect x={-200} y={-400} width={400} height={400} /></clipPath><g clipPath="url(#gswim)" transform={`rotate(${Math.sin(t * 2.2) * 3})`}><Goose x={0} y={50} s={.42} t={T} evil={0} flip /></g></g>
     <clipPath id="waist"><rect x={0} y={0} width={1080} height={1470} /></clipPath>
     <g clipPath="url(#waist)"><Person x={540} y={1800} s={1.35} t={T} hold="pan" pose={{ armL: [-.7, .6], armR: [lerp(.7, 1.25, panUp), lerp(-.6, 1.45, panUp)] }} expr={maxT ? 'deadpan' : 'shock'} mouth={mouth('max', T)} eye={[0, -1]} sweat={.5} /></g>
     <ellipse cx={540} cy={1470} rx={330} ry={46} fill="#bff3ff" opacity={.5} />
-    <g transform={`translate(${170 + Math.sin(t * .6) * 30},1300)`}><clipPath id="gswim"><rect x={-200} y={-400} width={400} height={400} /></clipPath><g clipPath="url(#gswim)"><Goose x={0} y={60} s={.55} t={T} evil={0} flip /></g></g>
     <Slime x={540} y={1800 - 1.35 * 742} s={1.35 * SLIME_K} t={T} mouth={mouth('slime', T)} squish={t < .4 ? 1 - t / .4 : 0} look={[0, .8]} />
     {Array.from({ length: 4 }, (_, i) => <ellipse key={i} cx={430 + i * 70} cy={1000 + ((t * 300 + i * 90) % 400)} rx={7} ry={11} fill="#bff3ff" opacity={.8} />)}
   </Cam></Frame>); };
@@ -344,7 +396,7 @@ export const LevelUp: React.FC<P> = ({ t, T }) => { const k = out(win(t, .3, 1.0
       return <g>{[1, 2, 3, 4, 5].map(i => { const aa = a - i * .05; return <circle key={i} cx={620 + Math.cos(aa) * 520} cy={1500 + Math.sin(aa) * 1500} r={34 - i * 5} fill="#ffd23f" opacity={.35 - i * .06} />; })}
         <g transform={`translate(${cx},${cy}) rotate(${t * 1300}) scale(.6) translate(0,120)`}><Pan glow={.8} t={T} /></g></g>; })()}
     <Person x={600} y={1820} s={1.35} t={T} pose={blendPose(POSES.stand, POSES.heroic, spr(t, .2, { damping: 9 }))} expr="cool" eye={[.2, -.2]} hat={<Slime x={0} y={0} s={SLIME_K} t={T} mouth={mouth('slime', T)} look={[-.3 + clamp(t / dur('levelup')) * .9, -1]} />} />
-  </Cam></Frame><SysWindow t={t} t0={.35} title="ПЕРВАЯ ПОБЕДА" sub="+1 СИЛА · +120 АУРЫ" y={1420} col={C.gold} /></>); };
+  </Cam></Frame><SysWindow t={t} t0={.35} title="ПЕРВАЯ ПОБЕДА" sub="+1 СИЛА · +120 АУРЫ" y={370} col={C.gold} /></>); };
 
 // ───────────────────────── 25. БУМЕРАНГ В ПАХ ─────────────────────────
 export const Groin: React.FC<P> = ({ t, T }) => { const hit = .55, s = shake(t, hit, 26, .4), back = clamp(t / hit), aura = clamp(1 - (t - hit) / .3);

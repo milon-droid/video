@@ -2,6 +2,13 @@ import React from "react";
 import { Composition, Still } from "remotion";
 import { Ep1Native } from "./ep1/Ep1";
 import { CharTest } from "./CharTest";
+import { S1Test } from "./s1/Test";
+import { S1City } from "./s1/TestCity";
+import { DiasV } from "./s1/TestDias";
+import { HandSheet, ArmTest } from "./s1/TestHands";
+import { RoomGrid } from "./s1/TestRoom";
+import { AvatarTest } from "./s1/TestAvatar";
+import { S1, S1_FRAMES } from "./s1/S1";
 import { Ep1Cover } from "./ep1/Cover";
 import { Ep2, EP2_FRAMES } from "./ep2/Ep2";
 import { V4Test } from "./v4/Test";
@@ -19,4 +26,14 @@ export const RemotionRoot: React.FC = () => (<>
   <Composition id="Ep1v4-720" component={Ep1v4} durationInFrames={2514} fps={30} width={720} height={1280} />
   <Still id="V4Test" component={V4Test} width={1080} height={1920} />
   <Still id="CharTest" component={CharTest} width={1080} height={1920} />
+  <Still id="HandSheet" component={HandSheet} width={1400} height={3500} />
+  <Composition id="ArmTest" component={ArmTest} durationInFrames={60} fps={30} width={1080} height={1920} />
+  <Composition id="S1" component={S1} durationInFrames={S1_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="S1-720" component={S1} durationInFrames={S1_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="S1-mute" component={S1} defaultProps={{ audio: false }} durationInFrames={S1_FRAMES} fps={30} width={720} height={1280} />
+  <Still id="S1Test" component={S1Test} width={1080} height={1920} />
+  <Still id="S1City" component={S1City} width={1080} height={1920} />
+  <Still id="DiasV" component={DiasV} width={1080} height={1920} />
+  <Still id="AvatarTest" component={AvatarTest} width={1200} height={900} />
+  <Still id="RoomGrid" component={RoomGrid} width={1080} height={1920} />
 </>);

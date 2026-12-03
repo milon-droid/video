@@ -1,0 +1,53 @@
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+h1: 2.85 с — A chicken with no head made more money than you.  начало 400 Гц, медиана 80 Гц медиана 80 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s1: 6.00 с — September 1945. Colorado. A farmer swings the axe... and misses the important part.  начало 400 Гц, медиана 80 Гц медиана 80 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s2: 4.37 с — Next morning, the headless chicken is still walking around. Looking for breakfast.  начало 96 Гц, медиана 87 Гц медиана 87 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s3: 4.93 с — Half a brain stem and one ear. That's all he had. Still more than you use on a Monday.  начало 299 Гц, медиана 78 Гц медиана 78 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s4: 2.79 с — They fed him with an eyedropper. Straight down the neck.  начало 387 Гц, медиана 86 Гц медиана 86 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s5: 4.15 с — Scientists in Utah checked him. Verdict: yep, still no head.  начало 370 Гц, медиана 89 Гц медиана 89 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s6: 3.04 с — Six weeks after the axe, he was in LIFE magazine.  начало 369 Гц, медиана 84 Гц медиана 84 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s7: 5.56 с — Then a sideshow on the Long Beach boardwalk. Twenty-five cents a look. Up to six hundred people a day.  начало 306 Гц, медиана 85 Гц медиана 85 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s8: 5.85 с — That's about forty-five hundred dollars a month. Seventy grand in today's money. For standing there. Headless.  начало 378 Гц, медиана 85 Гц медиана 85 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s9: 5.51 с — He gained weight, toured the country, and got fan mail by the bag. You got left on read.  начало 400 Гц, медиана 86 Гц медиана 86 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s10: 5.53 с — Eighteen months later, in a Phoenix motel, he choked. They'd left the syringe at the last show.  начало 400 Гц, медиана 81 Гц медиана 81 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+s11: 5.95 с — Today his town throws him a festival. Every year since 1999. Seventeen thousand people.  начало 364 Гц, медиана 83 Гц медиана 83 Гц (цель 88) 
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+c1: 3.92 с — No head. No brain. Better career. What's your excuse?  подъём +1.0 пт начало 149 Гц, медиана 81 Гц медиана 81 Гц (цель 88) 

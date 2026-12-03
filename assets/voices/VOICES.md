@@ -88,3 +88,4 @@
 
 ## Заметки
 - Тень (ten): Sam = роль `senya_en` (EN). Русский Sam — выбирается сравнением 2026-11-27.
+| `nar` | kot-mer | ✅ | Deep gravelly cocky mocking American narrator (Qwen VoiceDesign, --direct, low). Проба 2026-12-02 |
