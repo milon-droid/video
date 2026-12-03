@@ -20,12 +20,20 @@ export const Hook: React.FC<ShotP> = ({ t }) => {
     <Frame bg="#03050b" rim="#8fc8ff">
       <g transform={`translate(540,960) scale(${z}) rotate(${hr}) translate(-540,-960)`}>
         <g style={{ filter: 'blur(5px)' }}><Kitchen t={t} v={v} dark={1 - warm} swing={swing} noTable monitor={false} ironOn={0} /></g>
-        <Person who="dias" x={540 + hx} y={900 + hy} s={1.9} t={t} expr={knock ? 'shock' : 'worried'} look={knock ? [1, -.2] : [0, .8]} hx={knock ? .25 : 0} L={{ dark: 1 - warm }} rimId="rimCold" glare="url(#glassGlare)"
-          arms={[{ hand: [-20, 330], grip: 'phone', item: <Phone on={1} glow="#cfe6ff" w={70} /> }, { hand: [70, 360], grip: 'hold' }]} />
-        {/* «Не доставлено» в стёклах очков (отражение) */}
-        {warm < .5 && [-1, 1].map(sx => <g key={sx} transform={`translate(${540 + hx + sx * 70 + (knock ? 10 : 0)},${900 + hy - 2}) scale(-1,1)`} opacity={.85 - warm}><text textAnchor="middle" y={10} fontFamily="Int" fontWeight={800} fontSize={17} fill="#ff6b6b">Не доставлено</text></g>)}
-        <PhoneGlow x={540} y={1960} r={900} o={.5 * (1 - warm)} />
+        {/* v8: светлее (серость от темноты, но не «вампир»), телефон поднимается к лицу, на стук — рывок к двери */}
+        <Person who="dias" x={540 + hx + (knock ? 18 : 0)} y={900 + hy} s={1.9} t={t} expr={knock ? 'shock' : 'worried'} look={knock ? [1, -.2] : [0, .8]} hx={knock ? .3 : lerp(-.12, 0, ease(t, 0, 2))} tilt={knock ? 4 : lerp(-3, 0, ease(t, 0, 2))}
+          L={{ dark: lerp(.28, .36, ease(t, 0, 3)) * (1 - warm), tv: .25 * (1 - warm) }} rimId="rimCold"
+          arms={[{ hand: knock ? [lerp(-30, -80, ease(t, 3.05, 3.4)), lerp(250, 420, ease(t, 3.05, 3.5))] : [lerp(-10, -30, ease(t, 0, 1.4)), lerp(380, 250, ease(t, 0, 1.4, io))], grip: 'phone', item: <Phone on={1} glow="#cfe6ff" w={70} /> },
+            { hand: knock ? [120, 300] : [70, 360], grip: knock ? 'open' : 'hold' }]} />
+        <PhoneGlow x={540} y={1500} r={700} o={.42 * (1 - warm)} />
       </g>
+      {/* «Не доставлено» — пуш-баннер сверху, не на лице */}
+      {warm < .5 && (() => { const p = spr(t, .5, { damping: 14 }); const er = t > 1.0; return <g transform={`translate(540,${lerp(140, 330, p)})`} opacity={p * (1 - win(t, 3.0, 3.3))}>
+        <rect x={-400} y={-62} width={800} height={124} rx={34} fill="#141822" opacity={.92} stroke="#2a3040" strokeWidth={2} />
+        <circle cx={-338} cy={0} r={36} fill="#c98ab0" /><text x={-338} y={13} textAnchor="middle" fontFamily="Rub" fontWeight={800} fontSize={36} fill="#fff">А</text>
+        <text x={-284} y={-14} fontFamily="Rub" fontWeight={700} fontSize={32} fill="#f2f4f8">Аружан</text>
+        <text x={-284} y={30} fontFamily="Rub" fontWeight={500} fontSize={28} fill={er ? '#ff7a7a' : '#9aa3b5'}>{er ? '⚠ Не доставлено' : 'Отправка…'}</text>
+        <text x={370} y={-14} textAnchor="end" fontFamily="Rub" fontSize={24} fill="#7d8597">20:03</text></g>; })()}
       {/* перемотка: полосы VHS, сдвиг */}
       {rw > 0 && rw < 1 && Array.from({ length: 9 }, (_, i) => { const y = ((i * 211 + t * 2400) % 2100) - 100; return <rect key={i} x={0} y={y} width={1080} height={10 + (i % 3) * 14} fill={i % 2 ? '#fff' : '#ff3b5c'} opacity={.12 + .1 * Math.sin(i + t * 30)} />; })}
       {rw > 0 && <rect width={1080} height={1920} fill="#ffb35a" opacity={warm * .35} style={{ mixBlendMode: 'overlay' } as any} />}
