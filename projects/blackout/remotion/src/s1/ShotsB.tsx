@@ -136,7 +136,7 @@ export const DChat: React.FC<ShotP> = ({ t, T }) => {
   return (<AbsoluteFill><Frame bg="#05070d" rim="#8fc8ff">
     <g style={{ filter: 'blur(8px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 800, z: 1.2 }} routerRed /></g>
     <Person who="dias" x={540 + hx} y={820 + hy} s={1.8} t={t} hx={.05} expr="worried" talk={tk('dias', T)} seed={1} look={[0, .8]} L={{ dark: .2 }} rimId="rimCold" glare="url(#glassBlue)"
-      arms={[{ hand: [-150, 24], pose: 'phone_grip', item: 'phone', itemRot: 180, hint: [-1, .4], wrist: 20 }, { hand: [96, 545], pose: 'fist' }]} />
+      arms={[{ hand: [-150, 24], pose: 'phone_grip', item: 'phone', hint: [-1, .4], wrist: 20 }, { hand: [96, 545], pose: 'fist' }]} />
     <PhoneGlow x={360} y={860} r={520} o={.4} />
   </Frame></AbsoluteFill>);
 };
@@ -154,7 +154,7 @@ export const Mama: React.FC<ShotP> = ({ t, T }) => (<AbsoluteFill><Frame bg="#06
   <Person who="beka" x={720} y={700} s={1.5} t={t} hx={-.35} tilt={-6} expr="sad" talk={tk('beka', T)} seed={3} look={[-.6, .9]} L={{ dark: .2 }} rimId="rimCold" />
   {/* v9: своя рука Беки (бордовое худи), часы ниже лица */}
   <g transform="translate(300,1430) rotate(-10)"><path d="M-400,-110 L120,-110 L120,110 L-400,110Z" fill="#4a1420" /><path d="M60,-112 L130,-112 L130,112 L60,112Z" fill="#3a0f18" /><path d="M120,-100 L360,-90 L360,90 L120,100Z" fill="#8a5a3c" />
-    <g transform="translate(240,0) scale(.95)"><WatchFace t={t} mode={t < 1.6 ? 'calling' : 'nonet'} /></g></g>
+    <g transform="translate(240,0) scale(.56)"><WatchFace t={t} mode={t < 1.6 ? 'calling' : 'nonet'} wrist={196} /></g></g>
   <PhoneGlow x={540} y={1400} r={520} c="#7aa8ff" o={.4} />
 </Frame></AbsoluteFill>);
 

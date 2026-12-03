@@ -123,11 +123,26 @@ export const ChatScreen: React.FC<{ t: number; msgs: Msg[]; typing?: { text: str
 };
 
 // ── смарт-часы Беки ──
-export const WatchFace: React.FC<{ t: number; mode: 'call' | 'missed' | 'calling' | 'nonet'; vib?: boolean }> = ({ t, mode, vib }) => {
-  const sx = vib ? Math.sin(t * 90) * 4 : 0;
+export const WatchFace: React.FC<{ t: number; mode: 'call' | 'missed' | 'calling' | 'nonet'; vib?: boolean; wrist?: number }> = ({ t, mode, vib, wrist = 150 }) => {
+  const sx = vib ? Math.sin(t * 90) * 4 : 0; const W2 = 118; const nL = Math.ceil((wrist - 140) / 24) + 1;
+  // v11: часы детально — браслет из звеньев обхватывает запястье (тень к краям = изгиб), ушки, полированный корпус, безель, колёсико с насечкой, кнопка, блик стекла
   return (<g transform={`translate(${sx},0)`}>
-    <rect x={-90} y={-330} width={180} height={220} rx={30} fill="#1a1c22" /><rect x={-90} y={110} width={180} height={220} rx={30} fill="#1a1c22" />
-    <rect x={-170} y={-150} width={340} height={300} rx={80} fill="#0d0e12" stroke="#4a4e58" strokeWidth={6} />
+    <defs><linearGradient id="wfMet" x1="0" x2="1"><stop offset="0" stopColor="#3a3d44" /><stop offset=".3" stopColor="#c9ced8" /><stop offset=".55" stopColor="#8a909c" /><stop offset=".8" stopColor="#e6eaf0" /><stop offset="1" stopColor="#4a4e58" /></linearGradient>
+      <linearGradient id="wfWrap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#000" stopOpacity={.75} /><stop offset=".22" stopColor="#000" stopOpacity={0} /><stop offset=".78" stopColor="#000" stopOpacity={0} /><stop offset="1" stopColor="#000" stopOpacity={.75} /></linearGradient>
+      <linearGradient id="wfCase" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f2f4f8" /><stop offset=".35" stopColor="#9aa0ab" /><stop offset=".7" stopColor="#5a5f6a" /><stop offset="1" stopColor="#c9ced8" /></linearGradient>
+      <linearGradient id="wfGl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity={.22} /><stop offset=".45" stopColor="#fff" stopOpacity={0} /></linearGradient></defs>
+    {/* браслет: звенья сверху и снизу корпуса, до края запястья, с затемнением на изгибе */}
+    {[-1, 1].map(d => <g key={d}>{Array.from({ length: nL }, (_, i) => { const y = d * (140 + i * 24); return <g key={i}>
+      <rect x={-W2} y={y - (d < 0 ? 22 : 0)} width={W2 * 2} height={22} rx={6} fill="url(#wfMet)" stroke="#2a2c32" strokeWidth={2} />
+      <path d={`M${-W2 * .34},${y - (d < 0 ? 22 : 0)} L${-W2 * .34},${y + (d < 0 ? 0 : 22)} M${W2 * .34},${y - (d < 0 ? 22 : 0)} L${W2 * .34},${y + (d < 0 ? 0 : 22)}`} stroke="#2a2c32" strokeWidth={3} /></g>; })}
+      <rect x={-W2 - 2} y={d < 0 ? -140 - nL * 24 : 140} width={W2 * 2 + 4} height={nL * 24} fill="url(#wfWrap)" transform={d < 0 ? '' : `rotate(180 0 ${140 + nL * 12})`} opacity={.9} /></g>)}
+    {/* ушки */}
+    {[-1, 1].map(d => <path key={'l' + d} d={`M${-W2 - 6},${d * 128} L${-W2 + 20},${d * 150} L${W2 - 20},${d * 150} L${W2 + 6},${d * 128}Z`} fill="url(#wfCase)" />)}
+    {/* корпус и кнопки */}
+    <rect x={-176} y={-156} width={352} height={312} rx={84} fill="url(#wfCase)" stroke="#2a2c32" strokeWidth={3} />
+    <rect x={172} y={-70} width={22} height={56} rx={8} fill="url(#wfMet)" stroke="#2a2c32" strokeWidth={2} />{Array.from({ length: 6 }, (_, i) => <path key={i} d={`M174,${-64 + i * 9} L192,${-64 + i * 9}`} stroke="#2a2c32" strokeWidth={2} />)}
+    <rect x={172} y={10} width={12} height={70} rx={5} fill="#7a808c" stroke="#2a2c32" strokeWidth={2} />
+    <rect x={-162} y={-142} width={324} height={284} rx={74} fill="#0b0c10" />
     <rect x={-150} y={-130} width={300} height={260} rx={66} fill="#050608" />
     {mode === 'call' && <><text y={-50} textAnchor="middle" fontFamily={APP} fontWeight={600} fontSize={30} fill="#9aa">Входящий</text><text y={6} textAnchor="middle" fontFamily={APP} fontWeight={900} fontSize={56} fill="#fff">Мама</text>
       <circle cx={-70} cy={74} r={34} fill="#e5383b" /><circle cx={70} cy={74} r={34} fill="#30c25a" opacity={.6 + .4 * Math.sin(t * 8)} /></>}
@@ -140,6 +155,7 @@ export const WatchFace: React.FC<{ t: number; mode: 'call' | 'missed' | 'calling
       <text y={2} textAnchor="middle" fontFamily={APP} fontWeight={600} fontSize={40} fill="#fff">Мама</text>
       <text y={36} textAnchor="middle" fontFamily={APP} fontWeight={400} fontSize={24} fill={mode === 'nonet' ? '#ff5a5a' : '#9aa0a8'}>{mode === 'nonet' ? 'Нет сети' : 'Атырау · вызов…'}</text>
       <circle cx={0} cy={86} r={28} fill="#e5383b" /><path d="M-14,88 q14,-12 28,0" stroke="#fff" strokeWidth={6} fill="none" strokeLinecap="round" /></g>}
+    <rect x={-150} y={-130} width={300} height={260} rx={66} fill="url(#wfGl)" />
   </g>);
 };
 

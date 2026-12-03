@@ -30,7 +30,8 @@ export const POSES: Record<HandPose, PoseDef> = {
   point_side: { f: [[0, 0, 0], fist, fist, fist], th: { ab: 10, op: 60, c: .8 }, view: 80 },
   thumbs_up: { f: [fist, fist, fist, fist], th: { ab: 88, op: -5, c: 0 }, view: 75 },
   hip_rest: { f: [[-4, 18, 20], [0, 20, 22], [4, 22, 24], [8, 24, 26]], th: { ab: 42, op: -20, c: .1 }, view: 180, wrist: 25 },
-  phone_grip: { f: [[-2, 30, 30], [0, 32, 30], [2, 34, 32], [5, 38, 34]], th: { ab: 30, op: 70, c: .2 }, view: 180, grip: { x: 0, y: 1.25, rot: 90, z: -.5 } },
+  // v11: как на фото пользователя — ладонь за телефоном, пальцы ложатся на край корпуса спереди, большой палец с другого края
+  phone_grip: { f: [[-4, 38, 46], [-1, 40, 48], [2, 42, 50], [6, 46, 52]], th: { ab: 34, op: 60, c: .25 }, view: 180, grip: { x: -.05, y: 1.18, rot: 90, z: -.5 } },
   phone_tap: { f: [[0, 8, 6], fist, fist, fist], th: { ab: 12, op: 60, c: .7 }, view: 150 },
   paper_grip: { f: [[-4, 14, 10], [0, 16, 12], [4, 18, 14], [8, 22, 16]], th: { ab: 30, op: 40, c: .15 }, view: 25, grip: { x: .15, y: 1.0, rot: 8, z: -.1 } },
   remote_grip: { f: [[0, 80, 85], [0, 82, 85], [0, 84, 88], [0, 86, 90]], th: { ab: 15, op: 25, c: .15 }, view: 95, grip: { x: 0, y: .78, rot: 90, z: .35 } },
@@ -89,6 +90,9 @@ export const Hand: React.FC<{ pose: HandPose; view?: HandView; flip: number; k: 
   if (item) { const g = P.grip || { x: 0, y: 1.1, rot: 0, z: .5 }; const [gx, gy, gd] = pr([g.x * W, g.y * L, g.z * T]);
     parts.push({ d: gd, el: <g key="item" transform={`translate(${gx},${gy}) rotate(${g.rot * flip})`}>{item}</g> }); }
   parts.sort((a, b) => a.d - b.d);
+  // v11: телефон в кулаке — порядок слоёв как в жизни: ладонь и большой палец за корпусом, пальцы поверх края корпуса
+  if (pose === 'phone_grip' && item) { const rank = (el: any) => el.key === 'palm' ? 0 : el.key === 'th' ? 1 : el.key === 'item' ? 2 : 3;
+    return <g>{parts.map(p => p.el).sort((a, b) => rank(a) - rank(b))}</g>; }
   return <g>{parts.map(p => p.el)}</g>;
 };
 
@@ -156,7 +160,10 @@ export const ArmRig: React.FC<{ A: ArmSpec; sx: number; shoulder: [number, numbe
   if (A.aim != null) ha = A.aim; ha = fa + clamp(((ha - fa + 540) % 360) - 180, -65, 65);
   const kk = r / 28; const rw = r * .66;
   const item0 = A.item == null ? undefined : typeof A.item === 'string' ? <Item kind={A.item as ItemKind} k={kk * 1.05} on={A.itemOn} glow={A.glow} lt={lt} /> : A.item;
-  const item = item0 && A.itemRot ? <g transform={`rotate(${A.itemRot})`}>{item0}</g> : item0;
+  // v11: телефон всегда камерой вверх (абсолютный угол корпуса в кадре), если поворот не задан явно
+  const absAng = ((ha - 90 + (P.grip?.rot || 0) * sx) % 360 + 540) % 360 - 180;
+  const iRot = A.itemRot ?? (A.item === 'phone' && Math.abs(absAng) > 90 ? 180 : 0);
+  const item = item0 && iRot ? <g transform={`rotate(${iRot})`}>{item0}</g> : item0;
   const cuffT = .9; const cx = lerp(eX, wX, cuffT), cy = lerp(eY, wY, cuffT);
   return (<g>
     <Cel id={k()} lt={lt} c={skinArm ? skin : sleeve} d={taper(S[0], S[1], eX, eY, r * 1.12, r * 1.06, r * .86)} />

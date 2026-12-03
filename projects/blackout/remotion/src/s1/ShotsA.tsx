@@ -141,8 +141,8 @@ export const WatchShot: React.FC<ShotP> = ({ t, T }) => {
     <rect width={1080} height={1920} fill="#000" opacity={.35} />
     <g transform={`translate(${470 + hx},${880 + hy}) rotate(-8)`}>
       {/* v9: крупный план тем же ригом — рукав Беки, манжета, ремешок огибает запястье, кисть продолжается после часов */}
-      <CloseArm a={[-640, 10]} w={[330, -6]} r={150} cuff={.36} sleeve={LOOKS.beka.top} skin={LOOKS.beka.skin} pose="watch_check" view="back" flip={-1} lt={lightOf({})} id="wa" band="#101218">
-        <g transform="rotate(90) translate(0,0)"><WatchFace t={t} mode={mode as any} vib={t < 1} /></g></CloseArm>
+      <CloseArm a={[-640, 10]} w={[330, -6]} r={190} cuff={.36} sleeve={LOOKS.beka.top} skin={LOOKS.beka.skin} pose="watch_check" view="back" flip={-1} lt={lightOf({})} id="wa">
+        <g transform="rotate(90) scale(.6)"><WatchFace t={t} mode={mode as any} vib={t < 1} wrist={232} /></g></CloseArm>
       {/* палец другой руки смахивает уведомление */}
       <g opacity={t > .7 && t < 1.7 ? 1 : 0}><CloseArm a={[lerp(760, 300, sw), lerp(620, 420, sw)]} w={[lerp(420, -20, sw), lerp(300, 110, sw)]} r={120} cuff={.5} sleeve={LOOKS.beka.top} skin={LOOKS.beka.skin} pose="phone_tap" view="back" flip={1} lt={lightOf({})} id="wb" /></g>
     </g>
