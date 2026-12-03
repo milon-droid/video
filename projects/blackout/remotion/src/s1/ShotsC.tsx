@@ -62,9 +62,7 @@ export const Go: React.FC<ShotP> = ({ t, T }) => {
   return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
     <g style={{ filter: 'blur(6px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 900, z: 1.1 }} dark={1} /></g>
     <Person who="dias" x={540 + hx} y={800 + hy} s={1.6} t={t} hx={-.1} expr={t > 4 ? 'focus' : 'worried'} talk={tk('dias', T)} seed={1} look={[-.3, 0]} L={{ dark: .9 }} rimId="rimCold" outfit={grab > .9 ? 'jacket' : 'base'}
-      arms={[{ hand: [lerp(-330, -120, grab), lerp(300, 380, grab)], pose: 'fist', item: grab < .9 ? <path d="M-60,0 L60,0 L80,220 L-80,220Z" fill="#2C3A52" /> : undefined }, { hand: [90, 340], pose: 'phone_grip', item: 'phone', wrist: -30 }]} />
-    {/* горчичный свитер падает */}
-    <g transform={`translate(${lerp(220, 160, win(t, .4, 1.2))},${lerp(1100, 1820, ease(t, .4, 1.2, (x: number) => x * x))}) rotate(${lerp(0, 50, win(t, .4, 1.2))})`}><path d="M-90,-60 L90,-60 L110,80 L-110,80Z" fill="#7a5a14" /><path d="M-90,-60 L-150,40 M90,-60 L150,40" stroke="#7a5a14" strokeWidth={40} /></g>
+      arms={[{ hand: [lerp(-330, -120, grab), lerp(300, 380, grab)], pose: 'fist', hint: [-1, .3] }, { hand: [90, 340], pose: 'phone_grip', item: 'phone', wrist: -30 }]} />
     <PhoneGlow x={680} y={1340} r={700} o={.45} />
   </Frame></AbsoluteFill>);
 };

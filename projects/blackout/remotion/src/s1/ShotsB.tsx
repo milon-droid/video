@@ -1,4 +1,5 @@
 // с.1 v6, планы 11–24: гул → истребитель → окно → нет сети → ТВ (экстренный выпуск, карта, ровная линия, Атырау, «время до Алматы —»)
+import { NoodleCup } from './props';
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { clamp, ease, handheld, io, lerp, mix, out, shake, shakeMany, spr, win, noise } from '../anim';
@@ -28,10 +29,9 @@ export const Ripple: React.FC<ShotP> = ({ t }) => {
   return (<AbsoluteFill><Frame bg="#1a1210">
     <g style={{ filter: 'blur(10px)' }}><Kitchen t={t} v={{ cx: 1100, cy: 1100, z: 1.3 }} noTable swing={a * .6} /></g><rect width={1080} height={1920} fill="#000" opacity={.25} />
     <g transform={`translate(${540 + sx},${1150 + sy})`}>
-      <ellipse cx={0} cy={300} rx={700} ry={200} fill="#d8cfb8" /><path d="M-300,-40 L300,-40 L250,420 L-250,420Z" fill="#c8202c" /><rect x={-300} y={-60} width={600} height={50} fill="#f5d04a" />
-      <ellipse cx={0} cy={-40} rx={300} ry={90} fill="#e8c87a" /><ellipse cx={0} cy={-40} rx={286} ry={80} fill="#d8a858" />
-      {[0, 1, 2, 3, 4].map(i => { const r = ((t * 1.4 + i / 5) % 1); return <ellipse key={i} cx={0} cy={-40} rx={r * 280} ry={r * 78} fill="none" stroke="#fff3c8" strokeWidth={3} opacity={(1 - r) * a * .9} />; })}
-      <g transform={`rotate(${-30 + Math.sin(t * 70) * 3 * a})`}><rect x={-10} y={-420} width={20} height={380} rx={8} fill="#cfd4da" /><path d="M-20,-60 L-20,0 M-7,-60 L-7,0 M7,-60 L7,0 M20,-60 L20,0" stroke="#cfd4da" strokeWidth={8} /></g>
+      <ellipse cx={0} cy={300} rx={760} ry={230} fill="#d8cfb8" /><ellipse cx={0} cy={300} rx={760} ry={230} fill="url(#oilR)" opacity={.5} />
+      <defs><pattern id="oilR" width={90} height={90} patternUnits="userSpaceOnUse"><circle cx={22} cy={22} r={10} fill="#d9534f" /><circle cx={67} cy={67} r={10} fill="#4f7fd9" /></pattern></defs>
+      <g transform="translate(0,-60)"><NoodleCup t={t} k={2} a={a} /></g>
     </g>
     {/* хрусталь люстры — убран по отзыву v8 */}
   </Frame></AbsoluteFill>);
@@ -122,7 +122,7 @@ export const FeedShot: React.FC<ShotP> = ({ t }) => { const [hx, hy, hr] = handh
 export const DChat: React.FC<ShotP> = ({ t, T }) => {
   const [hx, hy, hr] = handheld(t, 3, 'dc');
   if (t < 4.0) return (<AbsoluteFill><Frame bg="#100c0a">
-    <g style={{ filter: 'blur(16px)' }}><Kitchen t={t} v={{ cx: 1700, cy: 900, z: 1.3 }} /></g><rect width={1080} height={1920} fill="#000" opacity={.5} />
+    <g style={{ filter: 'blur(16px)' }}><Kitchen t={t} v={{ cx: 1700, cy: 900, z: 1.3 }} routerRed /></g><rect width={1080} height={1920} fill="#000" opacity={.5} />
     <g transform={`translate(${77 + hx},${-40 + hy}) rotate(${hr}) scale(1.25)`}>
       {t < 3.1 ? <ChatScreen t={t} clock="20:01" net={0} msgs={[
         { side: 'in', text: ['Уже в такси 🚕'], at: -1, time: '19:59' }, { side: 'in', text: ['Буду у кафе на Арбате', 'через полчаса'], at: -1, time: '19:59' },
@@ -131,8 +131,8 @@ export const DChat: React.FC<ShotP> = ({ t, T }) => {
         : <CallScreen t={t - 3.1} />}
     </g></Frame></AbsoluteFill>);
   return (<AbsoluteFill><Frame bg="#05070d" rim="#8fc8ff">
-    <g style={{ filter: 'blur(8px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 800, z: 1.2 }} dark={.6} /></g>
-    <Person who="dias" x={540 + hx} y={820 + hy} s={1.8} t={t} hx={.05} expr="worried" talk={tk('dias', T)} seed={1} look={[0, .8]} L={{ dark: .85 }} rimId="rimCold" glare="url(#glassBlue)"
+    <g style={{ filter: 'blur(8px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 800, z: 1.2 }} routerRed /></g>
+    <Person who="dias" x={540 + hx} y={820 + hy} s={1.8} t={t} hx={.05} expr="worried" talk={tk('dias', T)} seed={1} look={[0, .8]} L={{ dark: .2 }} rimId="rimCold" glare="url(#glassBlue)"
       arms={[{ hand: [-104, 30], pose: 'phone_grip', item: 'phone', hint: [-1, .4], wrist: 20 }, { hand: [96, 545], pose: 'fist' }]} />
     <PhoneGlow x={360} y={860} r={520} o={.4} />
   </Frame></AbsoluteFill>);
@@ -147,8 +147,8 @@ const CallScreen: React.FC<{ t: number }> = ({ t }) => (<g>
 
 // ── 18. МАМА: часы Беки — «Мама · вызов» → «Нет сети»; «Апа… ну возьми…» ──
 export const Mama: React.FC<ShotP> = ({ t, T }) => (<AbsoluteFill><Frame bg="#06080e" rim="#8fc8ff">
-  <g style={{ filter: 'blur(10px)' }}><Kitchen t={t} v={{ cx: 1150, cy: 900, z: 1.2 }} dark={.5} /></g><rect width={1080} height={1920} fill="#000" opacity={.35} />
-  <Person who="beka" x={720} y={700} s={1.5} t={t} hx={-.35} tilt={-6} expr="sad" talk={tk('beka', T)} seed={3} look={[-.6, .9]} L={{ dark: .7 }} rimId="rimCold" />
+  <g style={{ filter: 'blur(10px)' }}><Kitchen t={t} v={{ cx: 1150, cy: 900, z: 1.2 }} routerRed /></g><rect width={1080} height={1920} fill="#000" opacity={.35} />
+  <Person who="beka" x={720} y={700} s={1.5} t={t} hx={-.35} tilt={-6} expr="sad" talk={tk('beka', T)} seed={3} look={[-.6, .9]} L={{ dark: .2 }} rimId="rimCold" />
   {/* v9: своя рука Беки (бордовое худи), часы ниже лица */}
   <g transform="translate(300,1430) rotate(-10)"><path d="M-400,-110 L120,-110 L120,110 L-400,110Z" fill="#4a1420" /><path d="M60,-112 L130,-112 L130,112 L60,112Z" fill="#3a0f18" /><path d="M120,-100 L360,-90 L360,90 L120,100Z" fill="#8a5a3c" />
     <g transform="translate(240,0) scale(.95)"><WatchFace t={t} mode={t < 1.6 ? 'calling' : 'nonet'} /></g></g>
@@ -158,10 +158,10 @@ export const Mama: React.FC<ShotP> = ({ t, T }) => (<AbsoluteFill><Frame bg="#06
 // ── 19. ТЕЛИК ОТ АНТЕННЫ: Алихан с пультом → той → «ЭКСТРЕННЫЙ ВЫПУСК» ──
 export const TvOn: React.FC<ShotP> = ({ t, T }) => {
   const on = t > 1.65; const emerg = t > 3.0; const st = t > 2.95 && t < 3.15;
-  const v: View = { cx: 2240, cy: 700, z: lerp(1.5, 1.75, ease(t, 0, 4.6)) };
+  const v: View = { cx: 1700, cy: 520, z: lerp(1.5, 1.75, ease(t, 0, 4.6)) };
   return (<AbsoluteFill><Frame bg="#06080e">
-    <Kitchen t={t} v={v} dark={.75} tvLight={on ? .8 : 0} tvOn={on ? (st ? <rect width={268} height={190} fill="#888" /> : emerg ? <g transform="scale(.248)"><Studio t={t} talk={false} /><Lower t={t} /></g> : <g transform="scale(.248)"><ToyShow t={t} /></g>) : undefined} />
-    <Person who="alik" x={330} y={1000} s={1.5} t={t} hx={.6} look={[1, -.4]} expr={emerg ? 'worried' : 'focus'} talk={tk('alik', T)} seed={2} L={{ dark: .7, tv: on ? .8 : 0 }} rimId="rimCold"
+    <Kitchen t={t} v={v} routerRed dark={.12} tvLight={on ? .8 : 0} tvOn={on ? (st ? <rect width={268} height={190} fill="#888" /> : emerg ? <g transform="scale(.248)"><Studio t={t} talk={false} /><Lower t={t} /></g> : <g transform="scale(.248)"><ToyShow t={t} /></g>) : undefined} />
+    <Person who="alik" x={330} y={1000} s={1.5} t={t} hx={.6} look={[1, -.4]} expr={emerg ? 'worried' : 'focus'} talk={tk('alik', T)} seed={2} L={{ dark: .2, tv: on ? .8 : 0 }} rimId="rimCold"
       arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [250, 260], pose: 'remote_grip', item: 'remote', hint: [1, .7] }]} />
   </Frame></AbsoluteFill>);
 };

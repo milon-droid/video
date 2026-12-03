@@ -3,6 +3,7 @@
 // досягаемость ограничена (рука не выпрямляется в линию и не растягивается), запястье в пределах ±65° от предплечья.
 // HandPose: кисть — маленькая 3D-модель (ладонь-коробка, 4 пальца × 2 фаланги, большой палец из ладони), проекция под ракурс.
 // GripAnchor: где лежит предмет и на какой глубине; части кисти глубже предмета рисуются за ним, остальные — перед ним.
+import { NoodleCup } from './props';
 import React from 'react';
 import { clamp, lerp, mix, noise } from '../anim';
 import { Cel, LT } from './rig';
@@ -126,8 +127,7 @@ export const Item: React.FC<{ kind: ItemKind; k: number; on?: number; glow?: str
     <circle cx={0} cy={-56 * k} r={5 * k} fill="#d23b3b" />{[0, 1, 2].map(i => <rect key={i} x={-8 * k} y={(-40 + i * 14) * k} width={16 * k} height={7 * k} rx={2 * k} fill="#4a4c55" />)}</g>;
   if (kind === 'cup') return <g><path d={`M${-30 * k},${-40 * k} L${30 * k},${-40 * k} L${25 * k},${40 * k} L${-25 * k},${40 * k}Z`} fill={lt.lit('#d8dde6')} stroke={lt.sh('#b8bdc6')} strokeWidth={2 * k} />
     <path d={`M${30 * k},${-22 * k} q${22 * k},0 ${20 * k},${26 * k} q${-2 * k},${16 * k} ${-22 * k},${14 * k}`} stroke={lt.lit('#d8dde6')} strokeWidth={7 * k} fill="none" /></g>;
-  const b = k * .55; return <g><path d={`M${-64 * b},${-44 * b} L${64 * b},${-44 * b} L${54 * b},${50 * b} L${-54 * b},${50 * b}Z`} fill={lt.lit('#c8202c')} /><rect x={-64 * b} y={-56 * b} width={128 * b} height={14 * b} fill={lt.lit('#f5d04a')} />
-    <ellipse cx={0} cy={-56 * b} rx={64 * b} ry={12 * b} fill={lt.lit('#e8c87a')} /><text x={0} y={6 * b} textAnchor="middle" fontFamily="Int" fontWeight={900} fontSize={15 * b} fill="#fff">ДОШИРАК</text></g>;
+  const b = k * .55; return <g transform={`translate(0,${-40 * b})`}><NoodleCup t={0} k={b * .43} fork={false} steam={false} /></g>;
 };
 
 // ── часы на запястье: ремешок огибает руку, корпус на тыльной стороне ──

@@ -5,7 +5,7 @@ import { clamp, ease, handheld, io, lerp, mix, out, shake, spr, win, noise } fro
 import { Frame, tk, ShotP } from './common';
 import { Person, Phone, PhoneGlow, LOOKS, lightOf } from './rig';
 import { CloseArm } from './arm';
-import { Kitchen, Facade, CityView, Layer, View, Crows } from './sets';
+import { Kitchen, Facade, CityView, Layer, View, Crows, IronBoard } from './sets';
 import { ChatScreen, WatchFace } from './ui';
 import { usePlates, PImg, Cam, Flock, Landmark, WaveCity, flick } from './plates';
 
@@ -181,11 +181,8 @@ export const GrandpaShot: React.FC<ShotP> = ({ t, T }) => {
 export const IronShot: React.FC<ShotP> = ({ t, T }) => {
   const v: View = { cx: 1700, cy: 880, z: lerp(1.1, 1.2, t / 3.2) }; const ir = Math.sin(t * 3) * 50; const vib = t > .9 && t < 1.5;
   return (<AbsoluteFill><Frame bg="#1a1210">
-    <Kitchen t={t} v={v} noTable noIron mid={<Layer v={v}><Person who="dias" x={1760} y={810} s={.95} t={t} hx={-.1} look={t > 1 ? [.6, .9] : [-.2, .9]} expr={t > 1.6 ? 'smile' : 'focus'} seed={1}
-      arms={[{ hand: [lerp(-20, -40, .5) + ir, 410], pose: 'fist' }, { hand: [160, 440], pose: 'open_palm', view: 'back' }]} />
-      <g transform={`translate(${1980 + (vib ? Math.sin(t * 80) * 4 : 0)},1255) rotate(-10)`}><rect x={-30} y={-50} width={60} height={100} rx={10} fill="#111" /><rect x={-25} y={-44} width={50} height={88} rx={6} fill={t > .9 ? '#cfe6ff' : '#222'} /></g>
-      <g transform={`translate(${1730 + ir},1211)`}><path d="M0,40 L130,40 Q140,0 80,-6 L20,-6 Q-20,10 0,40Z" fill="#e6e6ea" /><path d="M40,-6 Q60,-40 100,-6" fill="none" stroke="#5a7ab0" strokeWidth={12} /></g>
-      {[0, 1, 2].map(i => { const p = (t * .7 + i / 3) % 1; return <ellipse key={i} cx={1790 + ir + Math.sin(p * 9) * 14} cy={1195 - p * 140} rx={18 + p * 24} ry={12 + p * 16} fill="#fff" opacity={.3 * (1 - p)} />; })}
+    <Kitchen t={t} v={v} noTable noBoard front={<Layer v={v}><g transform="translate(1487,1247) scale(1.29)"><IronBoard t={t} ix={188 + ir / 1.29} phone={{ x: 350, lit: t > .9 ? 1 : 0, vib }} /></g></Layer>} mid={<Layer v={v}><Person who="dias" x={1760} y={810} s={.95} t={t} hx={-.1} look={t > 1 ? [.6, .9] : [-.2, .9]} expr={t > 1.6 ? 'smile' : 'focus'} seed={1}
+      arms={[{ hand: [-150, 452], pose: 'open_palm', view: 'back' }, { hand: [70 + ir * 1.05, 372], pose: 'fist', hint: [1, .6] }]} />
     </Layer>} />
   </Frame></AbsoluteFill>);
 };

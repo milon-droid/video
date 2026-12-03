@@ -2,6 +2,7 @@
 import React, { useId } from 'react';
 import { clamp, lerp, mix, noise } from '../anim';
 import { Almaty, CityP } from './almaty';
+import { NoodleCup } from './props';
 
 const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 export type View = { cx: number; cy: number; z: number; dx?: number; dy?: number; rot?: number };
@@ -26,9 +27,22 @@ export const Crows: React.FC<{ t: number; w: number; h: number; n?: number }> = 
 // Планы по-прежнему задают вид и героев в старых координатах (пол 1760, люди s≈1) — K2N переводит вид в новые.
 const KS = .8, KO = 1150; // старое → новое: X' = (X−1150)·.8+1150, Y' = (Y−1760)·.8+1150
 export const K2N = (v: View): View => ({ ...v, cx: (v.cx - KO) * KS + KO, cy: (v.cy - 1760) * KS + 1150, z: v.z / KS });
-const RX0 = 150, RX1 = 2150, RCY = -390, RFY = 1150, FB = .92, FF = 80;
+const RX0 = 420, RX1 = 1760, RCY = -390, RFY = 1150, FB = .92, FF = 80;
 const Sx = (v: View) => (X: number, Y: number, f: number): [number, number] => [540 + (v.dx || 0) * f + (X - v.cx) * v.z * f, 960 + (v.dy || 0) * f + (Y - v.cy) * v.z * f];
 const pts = (a: [number, number][]) => 'M' + a.map(p => p.join(',')).join(' L') + 'Z';
+// v10: рисунок «на боковой стене» X = const (вешаем календарь, часы, полку): локальные оси — вглубь (f) и вниз (y); 1 px ≈ .00045 f
+const sideM = (v: View, X: number, y: number, f: number, kf = .00045) => { const S = Sx(v); const [ox, oy] = S(X, y, f), [ax, ay] = S(X, y, f + .01); const zf = v.z * f;
+  return `matrix(${(ax - ox) / .01 * kf},${(ay - oy) / .01 * kf},0,${zf},${ox},${oy})`; };
+// коробка мебели: передняя грань — плоскость f1 (рисуем как слой), видимые боковины/верх — по точкам
+const Box: React.FC<{ v: View; x0: number; x1: number; y0: number; y1: number; f0: number; f1: number; side: string; top: string; front?: React.ReactNode; fill?: string; rot?: number }> = ({ v, x0, x1, y0, y1, f0, f1, side, top, front, fill }) => {
+  const S = Sx(v); const L = S(x0, y0, f1)[0] > S(x0, y0, f0)[0], R = S(x1, y0, f1)[0] < S(x1, y0, f0)[0], T = S(x0, y0, f1)[1] > S(x0, y0, f0)[1];
+  return (<g>
+    {L && <path d={pts([S(x0, y0, f0), S(x0, y0, f1), S(x0, y1, f1), S(x0, y1, f0)])} fill={side} />}
+    {R && <path d={pts([S(x1, y0, f0), S(x1, y0, f1), S(x1, y1, f1), S(x1, y1, f0)])} fill={side} />}
+    {T && <path d={pts([S(x0, y0, f0), S(x1, y0, f0), S(x1, y0, f1), S(x0, y0, f1)])} fill={top} />}
+    {fill && <path d={pts([S(x0, y0, f1), S(x1, y0, f1), S(x1, y1, f1), S(x0, y1, f1)])} fill={fill} />}
+    {front && <Layer v={v} f={f1}>{front}</Layer>}
+  </g>); };
 
 const Room: React.FC<{ v: View; dk: (c: string) => string; id: string; dark: number; city: boolean }> = ({ v, dk, id, dark, city }) => {
   const S = Sx(v); const fs = [FB, .96, 1.01, 1.07, 1.15, 1.26, 1.42, 1.66, 2.05, 2.7, 4, 7];
@@ -80,19 +94,17 @@ const Table3: React.FC<{ v: View; dk: (c: string) => string; id: string; t: numb
     {S(x1, y, fb)[0] < S(x1, y, ff)[0] && <path d={pts([S(x1, y, fb), S(x1, y, ff), S(x1, y + 60, ff), S(x1, y + 60, fb)])} fill={dk('#b9ae96')} />}
     {Array.from({ length: boxes }, (_, i) => { const f = cupF[i % 3], X = cupX[i % 3]; const [bx, by] = S(X, y - (spill ? Math.abs(Math.sin(t * 22 + i)) * 20 * spill : 0), f); const k = v.z * f;
       const [, ty] = S(X, y - 10, f - .012); const rim = Math.max(4, Math.abs(by - ty) * 1.6);
-      return (<g key={i} transform={`translate(${bx},${by}) scale(${k * .42})`}><ellipse cx={0} cy={4} rx={80} ry={16} fill="#000" opacity={.3} /><path d="M-66,0 L66,0 L80,-120 L-80,-120Z" fill={dk('#c8202c')} /><path d="M-80,-120 L80,-120 L79,-106 L-79,-106Z" fill={dk('#f5d04a')} />
-        <text x={0} y={-50} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={24} fill={dk('#ffe7a0')}>ДОШИРАК</text><path d="M-66,0 L-56,-120 L-80,-120Z" fill="#000" opacity={.15} />
-        <ellipse cx={0} cy={-120} rx={78} ry={Math.min(40, rim / k / .42)} fill={dk('#e8c87a')} /><path d={`M-50,-122 q10,-6 20,0 q10,6 20,0 q10,-6 20,0 q10,6 20,0`} fill="none" stroke={dk('#f5e2a0')} strokeWidth={5} /></g>); })}
+      return (<g key={i} transform={`translate(${bx},${by - 50 * k})`}><NoodleCup t={t + i} k={k * .224} fork={i === 1} dk={dk} /></g>); })}
     {spill > 0 && (() => { const [sx, sy] = S((x0 + x1) / 2, y, ff - .03); return <ellipse cx={sx} cy={sy} rx={90 * v.z} ry={20 * v.z} fill={dk('#e8c87a')} opacity={spill} />; })()}
   </g>);
 };
 
 export type KitchenP = { t: number; v: View; dark?: number; tvOn?: React.ReactNode; tvLight?: number; swing?: number; mid?: React.ReactNode; front?: React.ReactNode; fore?: React.ReactNode;
-  noTable?: boolean; boxes?: number; jetShadow?: number; monitor?: boolean; ironOn?: number; routerRed?: boolean; city?: { wave?: number; jet?: number }; spill?: number; tremble?: number; noIron?: boolean };
-export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLight = 0, swing = 0, mid, front, fore, noTable, boxes = 3, jetShadow = 0, monitor = true, ironOn = 1, routerRed, city, spill = 0, tremble = 0, noIron }) => {
+  noTable?: boolean; boxes?: number; jetShadow?: number; monitor?: boolean; ironOn?: number; routerRed?: boolean; city?: { wave?: number; jet?: number }; spill?: number; tremble?: number; noIron?: boolean; noBoard?: boolean };
+export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLight = 0, swing = 0, mid, front, fore, noTable, boxes = 3, jetShadow = 0, monitor = true, ironOn = 1, routerRed, city, spill = 0, tremble = 0, noIron, noBoard }) => {
   const id = useId().replace(/:/g, ''); const v = K2N(vOld); const dk = (c: string) => mix(c, '#04060c', dark * .9);
   const sw = Math.sin(t * 2.4) * swing; const tr = tremble ? Math.sin(t * 61) * tremble * v.z * 6 : 0;
-  const W0 = 900, W1 = 1400, WY0 = -60, WY1 = 700; // окно
+  const W0 = 820, W1 = 1300, WY0 = -60, WY1 = 700; // окно
   return (<g>
     <defs>
       <Grad id={id + 'wall'} stops={[[0, dk('#d9ad80')], [1, dk('#a87a56')]]} />
@@ -111,9 +123,6 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
       <rect x={RX0} y={880} width={RX1 - RX0} height={270} fill={dk('#7a4e36')} /><rect x={RX0} y={872} width={RX1 - RX0} height={16} fill={dk('#a8774f')} />
       {Array.from({ length: 13 }, (_, i) => <rect key={'pn' + i} x={RX0 + 16 + i * 153} y={912} width={125} height={200} rx={5} fill="none" stroke={dk('#5e3a26')} strokeWidth={5} />)}
       <rect x={RX0} y={RFY - 30} width={RX1 - RX0} height={30} fill={dk('#3a2418')} />
-      {/* ковёр над столом Алихана — как в каждой алматинской квартире */}
-      <g transform="translate(250,-250)"><rect width={560} height={620} rx={8} fill={`url(#${id}rug)`} /><rect x={14} y={14} width={532} height={592} fill="none" stroke={dk('#e8c46a')} strokeWidth={8} /><rect x={34} y={34} width={492} height={552} fill="none" stroke={dk('#1a2a5a')} strokeWidth={14} />
-        {Array.from({ length: 14 }, (_, i) => <path key={i} d={`M${20 + i * 40},620 l0,22`} stroke={dk('#e8c46a')} strokeWidth={4} />)}<rect width={560} height={620} fill="url(#none)" /><rect width={560} height={620} fill="#000" opacity={.12} /></g>
       {/* окно: откос (глубина проёма), рама, город */}
       <path d={`M${W0 - 40},${WY0 - 40} L${W1 + 40},${WY0 - 40} L${W1},${WY0} L${W0},${WY0}Z`} fill={dk('#cfc2a8')} /><path d={`M${W0 - 40},${WY0 - 40} L${W0},${WY0} L${W0},${WY1} L${W0 - 40},${WY1 + 30}Z`} fill={dk('#e2d6bc')} />
       <path d={`M${W1 + 40},${WY0 - 40} L${W1},${WY0} L${W1},${WY1} L${W1 + 40},${WY1 + 30}Z`} fill={dk('#b8aa90')} />
@@ -129,20 +138,32 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
       {/* занавески с складками */}
       {[[W0 - 190, -1], [W1 + 40, 1]].map(([x, sx]) => <g key={x} transform={`translate(${x},${WY0 - 90})`}>{Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${i * 30},0 Q${i * 30 + 15 + Math.sin(t * .8 + i) * 4},400 ${i * 30 + (sx < 0 ? 6 : -6) * i},870 L${i * 30 + 30 + (sx < 0 ? 6 : -6) * i},870 Q${i * 30 + 15},400 ${i * 30 + 30},0Z`} fill={dk(i % 2 ? '#b8562e' : '#d06a38')} />)}</g>)}
       <rect x={W0 - 230} y={WY0 - 110} width={W1 - W0 + 460} height={20} rx={8} fill={dk('#6a4630')} />
-      {/* часы и календарь */}
-      <g transform="translate(1600,-120)"><circle r={60} fill={dk('#f5efe2')} stroke={dk('#5a3a28')} strokeWidth={10} /><path d={`M0,0 L0,-38 M0,0 L${Math.sin(t * .5) * 30},${-Math.cos(t * .5) * 30}`} stroke="#222" strokeWidth={5} strokeLinecap="round" /></g>
-      <g transform="translate(1530,30)"><rect width={130} height={160} fill={dk('#f7f3ea')} /><rect width={130} height={36} fill={dk('#c8202c')} /><text x={65} y={26} textAnchor="middle" fontFamily="Rub" fontWeight={800} fontSize={20} fill="#fff">НОЯБРЬ</text>
-        {Array.from({ length: 28 }, (_, i) => <rect key={i} x={10 + (i % 7) * 16} y={48 + Math.floor(i / 7) * 26} width={10} height={10} fill={dk(i === 20 ? '#c8202c' : '#999')} />)}</g>
-      {/* полка с роутером */}
-      <g transform="translate(1690,300)"><rect width={200} height={16} fill={dk('#6a4630')} /><path d="M20,16 l20,30 M180,16 l-20,30" stroke={dk('#6a4630')} strokeWidth={8} /><rect x={45} y={-44} width={110} height={44} rx={8} fill={dk('#ece9e2')} />
-        <path d="M65,-44 l-10,-50 M135,-44 l10,-50" stroke={dk('#cfcabf')} strokeWidth={6} />{[0, 1, 2, 3].map(i => <circle key={i} cx={67 + i * 22} cy={-16} r={5} fill={routerRed ? (Math.sin(t * 9) > 0 ? '#ff3b3b' : '#3a0a0a') : '#3cff7a'} opacity={dark > .9 && !routerRed ? 0 : 1} />)}</g>
+      {/* часы — над холодильником, у потолка, отдельно от шторы */}
+      <g transform="translate(1628,-250)"><circle r={56} fill={dk('#5a3a28')} /><circle r={46} fill={dk('#f5efe2')} />
+        <path d={`M0,0 L0,-30 M0,0 L${Math.sin(t * .5) * 24},${-Math.cos(t * .5) * 24}`} stroke="#222" strokeWidth={5} strokeLinecap="round" /></g>
       {/* свет люстры и телевизора на стене */}
       <ellipse cx={1150 + sw * 30} cy={200} rx={900} ry={800} fill={`url(#${id}lamp)`} />
-      {tvLight > 0 && <ellipse cx={2000} cy={300} rx={800} ry={700} fill={`url(#${id}tvl)`} />}
+      {tvLight > 0 && <ellipse cx={1650} cy={300} rx={800} ry={700} fill={`url(#${id}tvl)`} />}
     </Layer>
+    {/* v10: ковёр на левой боковой стене (в перспективе) */}
+    <g transform={sideM(v, RX0, -250, 1.0, -.00045)}><rect width={560} height={620} rx={8} fill={`url(#${id}rug)`} /><rect x={14} y={14} width={532} height={592} fill="none" stroke={dk('#e8c46a')} strokeWidth={8} /><rect x={34} y={34} width={492} height={552} fill="none" stroke={dk('#1a2a5a')} strokeWidth={14} />
+        {Array.from({ length: 14 }, (_, i) => <path key={i} d={`M${20 + i * 40},620 l0,22`} stroke={dk('#e8c46a')} strokeWidth={4} />)}<rect width={560} height={620} fill="url(#none)" /><rect width={560} height={620} fill="#000" opacity={.12} /><rect width={560} height={620} fill="#000" opacity={.1} /></g>
+    {/* v10: правый угол — боковая стена в перспективе: часы, календарь, полка с роутером */}
+    {(() => { const S = Sx(v); const X = RX1; return (<g>
+      {/* полка */}
+      <path d={pts([S(X - 50, 300, .95), S(X, 300, .95), S(X, 300, 1.0), S(X - 50, 300, 1.0)])} fill={dk('#7a5236')} />
+      <path d={pts([S(X - 50, 300, .95), S(X - 50, 300, 1.0), S(X - 50, 316, 1.0), S(X - 50, 316, .95)])} fill={dk('#5a3a26')} />
+      {/* роутер: передняя грань смотрит в комнату */}
+      <path d={pts([S(X - 42, 256, .962), S(X - 10, 256, .962), S(X - 10, 256, .992), S(X - 42, 256, .992)])} fill={dk('#f6f4ef')} />
+      <path d={pts([S(X - 42, 256, .962), S(X - 42, 256, .992), S(X - 42, 300, .992), S(X - 42, 300, .962)])} fill={dk('#dcd8ce')} />
+      <path d={`M${S(X - 30, 256, .966)} L${S(X - 34, 200, .962)} M${S(X - 30, 256, .988)} L${S(X - 34, 200, .993)}`} stroke={dk('#cfcabf')} strokeWidth={5 * v.z} strokeLinecap="round" />
+      {[0, 1, 2, 3].map(i => { const [lx, ly] = S(X - 42, 282, .968 + i * .006); const on = routerRed ? (Math.sin(t * 9) > 0 ? '#ff3b3b' : '#3a0a0a') : '#3cff7a';
+        return <g key={i}><circle cx={lx} cy={ly} r={3.6 * v.z} fill={on} opacity={dark > .9 && !routerRed ? 0 : 1} />{(routerRed ? Math.sin(t * 9) > 0 : dark < .9) && <circle cx={lx} cy={ly} r={10 * v.z} fill={on} opacity={.25} />}</g>; })}
+    </g>); })()}
     {/* у стены: стол Алихана с монитором, холодильник с телевизором */}
+    <path d={pts([Sx(v)(430, 765, .926), Sx(v)(990, 765, .926), Sx(v)(990, 765, .95), Sx(v)(430, 765, .95)])} fill={dk('#8a5a38')} />
     <Layer v={v} f={.95}>
-      <g transform="translate(250,765)">
+      <g transform="translate(430,765)">
         <rect x={0} y={0} width={560} height={28} fill={dk('#7a4e30')} /><rect x={0} y={28} width={560} height={8} fill={dk('#4a2e1c')} />
         <rect x={16} y={36} width={22} height={350} fill={dk('#4a3020')} /><rect x={522} y={36} width={22} height={350} fill={dk('#4a3020')} />
         <rect x={360} y={36} width={180} height={240} fill={dk('#6a4428')} /><rect x={372} y={56} width={156} height={90} rx={4} fill="none" stroke={dk('#4a2e1c')} strokeWidth={4} /><rect x={372} y={160} width={156} height={90} rx={4} fill="none" stroke={dk('#4a2e1c')} strokeWidth={4} />
@@ -153,23 +174,32 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
         <path d="M520,0 L500,-170 L440,-210" fill="none" stroke={dk('#2a2a2a')} strokeWidth={10} /><path d="M410,-230 l60,-10 l10,40 l-60,10Z" fill={dk('#3a6a4a')} />
         {monitor && <path d="M440,-200 L380,0 L520,0Z" fill="#fff2c0" opacity={.15} />}
       </g>
-      <g transform="translate(1900,430)">
-        <rect x={0} y={0} width={250} height={720} rx={24} fill={dk('#ecebe6')} /><rect x={0} y={0} width={34} height={720} rx={14} fill={dk('#cfcbc0')} /><rect x={0} y={260} width={250} height={8} fill={dk('#c6c2b8')} />
-        <rect x={200} y={90} width={14} height={120} rx={7} fill={dk('#aaa59a')} /><rect x={200} y={300} width={14} height={170} rx={7} fill={dk('#aaa59a')} />
-        <rect x={50} y={330} width={60} height={44} rx={6} fill={dk('#e8c25a')} transform="rotate(-6 80 352)" /><circle cx={150} cy={380} r={16} fill={dk('#5aa0e8')} /><rect x={60} y={150} width={40} height={50} fill={dk('#f4f4f4')} />
-        <g transform="translate(-10,-230)"><rect width={270} height={220} rx={14} fill="#16171c" /><rect x={14} y={14} width={242} height={170} rx={6} fill="#060709" />
-          {tvOn && <svg x={14} y={14} width={242} height={170} viewBox="0 0 268 190" preserveAspectRatio="none">{tvOn}</svg>}<circle cx={250} cy={204} r={5} fill={tvOn ? '#5f5' : '#a22'} /></g>
-      </g>
     </Layer>
+    {/* v10: холодильник и телевизор — коробки с боковиной и верхом */}
+    <Box v={v} x0={1500} x1={1745} y0={430} y1={1150} f0={.925} f1={.985} side={dk('#bcb8ae')} top={dk('#f4f3ef')}
+      front={<g transform="translate(1500,430) scale(.98,1)">
+        <rect x={0} y={0} width={250} height={720} rx={18} fill={dk('#ecebe6')} /><rect x={0} y={0} width={20} height={720} rx={10} fill={dk('#d8d5cc')} /><rect x={0} y={260} width={250} height={8} fill={dk('#c6c2b8')} />
+        <rect x={200} y={90} width={14} height={120} rx={7} fill={dk('#aaa59a')} /><rect x={200} y={300} width={14} height={170} rx={7} fill={dk('#aaa59a')} />
+        <circle cx={190} cy={250} r={14} fill={dk('#5aa0e8')} /><rect x={60} y={150} width={40} height={50} fill={dk('#f4f4f4')} />
+        <rect x={0} y={690} width={250} height={30} fill="#000" opacity={.12} />
+        <g transform="translate(40,410) rotate(-3)"><rect width={130} height={160} fill={dk('#f7f3ea')} /><rect width={130} height={36} fill={dk('#c8202c')} /><text x={65} y={26} textAnchor="middle" fontFamily="Rub" fontWeight={800} fontSize={20} fill="#fff">НОЯБРЬ</text>
+          {Array.from({ length: 28 }, (_, i) => <rect key={i} x={10 + (i % 7) * 16} y={48 + Math.floor(i / 7) * 26} width={10} height={10} fill={dk(i === 20 ? '#c8202c' : '#999')} />)}<circle cx={65} cy={-4} r={9} fill={dk('#3a7bd5')} /></g></g>} />
+    {/* v10: телевизор на угловой полке над холодильником (выше голов): коробка с боковиной */}
+    <path d={pts([Sx(v)(1500, 70, .93), Sx(v)(1760, 70, .93), Sx(v)(1760, 70, 1.0), Sx(v)(1500, 70, 1.0)])} fill={dk('#7a5236')} />
+    <Layer v={v} f={1.0}><rect x={1500} y={70} width={260} height={16} fill={dk('#5a3a26')} /></Layer>
+    <Box v={v} x0={1515} x1={1740} y0={-128} y1={70} f0={.935} f1={.975} side="#0e0f13" top="#24252c"
+      front={<g transform="translate(1515,-128) scale(.995,1)"><rect width={226} height={198} rx={12} fill="#16171c" /><rect x={12} y={12} width={202} height={152} rx={5} fill="#060709" />
+        {tvOn && <svg x={12} y={12} width={202} height={152} viewBox="0 0 268 190" preserveAspectRatio="none">{tvOn}</svg>}<circle cx={210} cy={182} r={4.5} fill={tvOn ? '#5f5' : '#a22'} />
+        <rect x={12} y={12} width={202} height={60} fill="#fff" opacity={.04} /></g>} />
     {/* стул Алихана у стола */}
     <Layer v={v} f={.985}><g transform="translate(560,600)" fill={dk('#7a4a2c')}><rect x={10} y={0} width={20} height={550} /><rect x={210} y={0} width={20} height={550} /><rect x={0} y={20} width={240} height={150} rx={14} fill={dk('#8a5a3a')} />
       <rect x={0} y={300} width={240} height={22} rx={6} fill={dk('#9a6a44')} /><rect x={20} y={322} width={16} height={228} /><rect x={204} y={322} width={16} height={228} /><ellipse cx={120} cy={552} rx={150} ry={14} fill="#000" opacity={.25} /></g></Layer>
+    <path d={pts([Sx(v)(560, 900, .985), Sx(v)(800, 900, .985), Sx(v)(800, 900, 1.02), Sx(v)(560, 900, 1.02)])} fill={dk('#a87650')} />
+    <Layer v={v} f={1.02}><g fill={dk('#6a4026')}><rect x={560} y={900} width={240} height={20} rx={5} fill={dk('#8a5a3a')} /><rect x={572} y={920} width={18} height={230} /><rect x={770} y={920} width={18} height={230} /></g></Layer>
     {mid}
     {/* гладильная доска перед Диасом (по новой шкале: высота ≈ 0.9 м) */}
     <Layer v={v} f={1.03}>
-      <g transform="translate(1440,740)"><path d="M0,0 L400,-8 Q446,4 400,30 L0,38 Q-30,20 0,0Z" fill={dk('#8fb3d9')} /><path d="M0,30 L400,24" stroke={dk('#6a8ab0')} strokeWidth={6} />
-        <path d="M80,36 L330,460 M330,36 L80,460" stroke={dk('#9a9a9a')} strokeWidth={9} /><ellipse cx={205} cy={466} rx={230} ry={18} fill="#000" opacity={.25} />
-        {!noIron && <g transform="translate(190,-30)"><path d="M0,34 L110,34 Q120,0 68,-6 L18,-6 Q-16,8 0,34Z" fill={dk('#e6e6ea')} /><path d="M34,-6 Q52,-36 86,-6" fill="none" stroke={dk('#5a7ab0')} strokeWidth={10} /><circle cx={26} cy={18} r={5} fill={ironOn > .5 && dark < .5 ? '#ff7a3a' : '#331'} /></g>}</g>
+      {!noBoard && <g transform="translate(1300,740)"><IronBoard t={t} dk={dk} ix={noIron ? null : 190} ironOn={ironOn > .5 && dark < .5 ? 1 : 0} /></g>}
     </Layer>
     {!noTable && <Table3 v={v} dk={dk} id={id} t={t} boxes={boxes} spill={spill} tr={tr} />}
     {front}
@@ -188,6 +218,44 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
     <defs><Grad id={id + 'vig'} stops={[[0, '#000', 0], [.6, '#000', .05], [1, '#000', .55]]} r rr={.75} cy={.42} /></defs>
   </g>);
 };
+
+
+// v10: гладильная доска с объёмом: верх (ткань 2 тона + кромка), X-ножки, рубашка (воротник, рукав свисает, складки), утюг, телефон плашмя.
+// Координаты: (0,0) — задний левый угол верха, длина 440; ix — положение утюга по доске, phone — где лежит телефон
+export const IronBoard: React.FC<{ t: number; dk?: (c: string) => string; ix?: number | null; ironOn?: number; phone?: { x: number; lit: number; vib: boolean } | null; shirt?: boolean }> = ({ t, dk = c => c, ix = 190, ironOn = 1, phone = null, shirt = true }) => {
+  const smooth = ix == null ? 1 : ix; return (<g>
+  <ellipse cx={215} cy={420} rx={240} ry={16} fill="#000" opacity={.28} />
+  {/* ножки: дальняя пара темнее */}
+  <g strokeLinecap="round"><path d="M110,40 L330,410 M320,40 L100,410" stroke={dk('#6c6f76')} strokeWidth={12} /><path d="M118,40 L338,410 M328,40 L108,410" stroke={dk('#a9adb5')} strokeWidth={5} opacity={.7} />
+    <path d="M88,410 l28,0 M318,410 l28,0" stroke={dk('#24252a')} strokeWidth={10} /></g>
+  {/* кромка (толщина) и верх */}
+  <path d="M0,40 L392,36 Q456,30 452,20 L452,30 Q456,42 392,48 L0,52Z" fill={dk('#4f6f96')} />
+  <path d="M0,0 L392,-4 Q462,10 452,20 Q456,30 392,36 L0,40 Q-8,20 0,0Z" fill={dk('#9ec0e2')} />
+  <path d="M0,4 L392,0 Q440,8 446,16 L392,12 L0,14Z" fill="#fff" opacity={.22} />
+  <path d="M10,36 L392,32" stroke={dk('#6f93bd')} strokeWidth={3} opacity={.7} />
+  {shirt && <g>
+    {/* рубашка: тело на доске, воротник слева, рукав свисает с передней кромки */}
+    <path d="M20,6 L262,2 Q276,20 262,38 L20,42 Q6,24 20,6Z" fill={dk('#f3f5f8')} />
+    <path d="M20,6 Q2,24 20,42 L44,42 Q32,24 44,6Z" fill={dk('#dfe4ec')} /><path d="M44,8 L44,40" stroke={dk('#c3cad6')} strokeWidth={3} />
+    <path d="M110,38 Q104,90 118,150 L160,150 Q156,90 168,38Z" fill={dk('#e8ecf2')} /><path d="M118,150 L160,150 L161,166 L117,166Z" fill={dk('#cfd6e0')} />
+    <path d="M128,60 Q132,100 128,140 M146,62 Q142,100 148,140" stroke={dk('#c9d0db')} strokeWidth={3} fill="none" />
+    {[70, 120, 170, 220].map(x => <circle key={x} cx={x} cy={22} r={3} fill={dk('#c0c6d0')} />)}
+    {/* неглаженая часть — складки справа от утюга */}
+    {Array.from({ length: 6 }, (_, i) => { const x = 140 + i * 22; return x > smooth + 70 ? <path key={i} d={`M${x},10 q8,10 -2,18 q-8,8 4,14`} stroke={dk('#c6cdd8')} strokeWidth={3} fill="none" /> : null; })}
+  </g>}
+  {phone && <g transform={`translate(${phone.x + (phone.vib ? Math.sin(t * 90) * 2.5 : 0)},${8})`}>
+    <path d="M0,0 L54,-2 L62,24 L6,26Z" fill="#101114" /><path d="M5,2 L50,0 L56,22 L10,23Z" fill={mix('#1a1d26', '#d6e9ff', phone.lit)} /><path d="M9,5 L48,4 L50,10 L11,11Z" fill="#3a7bd5" opacity={phone.lit} />
+    {phone.lit > 0 && <ellipse cx={30} cy={12} rx={60} ry={22} fill="#9cc8ff" opacity={.18 * phone.lit} />}</g>}
+  {ix != null && <g transform={`translate(${ix},-30)`}>
+    {/* утюг: подошва, корпус, прозрачный бак, ручка, регулятор, провод */}
+    <path d="M-30,10 Q-60,-30 -120,-60" stroke={dk('#2a2b30')} strokeWidth={5} fill="none" />
+    <path d="M0,36 L128,36 Q146,30 150,22 L132,22Z" fill={dk('#c9ccd2')} /><path d="M0,30 L150,22 L150,26 Q146,34 128,40 L0,40Z" fill={dk('#8a8e96')} />
+    <path d="M4,30 Q0,6 26,0 L96,-2 Q140,6 150,22 L4,30Z" fill={dk('#2f5fa8')} /><path d="M30,4 L94,2 Q122,8 134,18 L30,22Z" fill="#cfe6ff" opacity={.35} />
+    <path d="M34,-2 Q44,-34 70,-36 L104,-36 Q112,-36 112,-26 L100,-2" fill="none" stroke={dk('#1f3f78')} strokeWidth={14} strokeLinecap="round" />
+    <circle cx={46} cy={14} r={7} fill={dk('#e9edf3')} /><circle cx={62} cy={16} r={4} fill={ironOn > .5 ? '#ff7a3a' : '#331'} />
+    {ironOn > .5 && [0, 1, 2].map(i => { const p = (t * .8 + i / 3) % 1; return <ellipse key={i} cx={70 + Math.sin(p * 9 + i) * 16} cy={30 - p * 110} rx={14 + p * 26} ry={9 + p * 14} fill="#fff" opacity={.28 * (1 - p)} />; })}
+  </g>}
+</g>); };
 
 // ── фасад сталинки на Абая — Байтурсынова: снизу вверх; tilt 0…1 — подъём камеры к окну 3 этажа ──
 export const Facade: React.FC<{ t: number; tilt: number }> = ({ t, tilt }) => {
