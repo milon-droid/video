@@ -16,59 +16,68 @@ export const Almaty: React.FC<CityP> = ({ t, w, h, dark = 0, wave = -1, jet = -1
   const cityLit = wave < 0 ? 1 - dark : clamp(1 - wave * 1.1); // общая доля света (смог, ореол)
   const L = (f: number, c: React.ReactNode) => <g transform={`translate(${pan * f},0)`}>{c}</g>;
 
-  // ── горы: гребень (x, y) в долях; вершины с ледниками ──
-  const ridge: [number, number][] = [[-.1, .4], [-.02, .22], [.08, .3], [.17, .14], [.26, .24], [.34, .17], [.43, .08], [.5, .2], [.58, .13], [.67, .26], [.76, .11], [.84, .19], [.93, .1], [1.03, .23], [1.12, .3]];
-  const R = ridge.map(([x, y]) => [x * w, H0 - (H0 - y * h) * 1] as [number, number]);
-  const ridgeD = `M${R[0][0]},${h} ` + R.map(([x, y]) => `L${x},${y}`).join(' ') + ` L${R[R.length - 1][0]},${h}Z`;
-  const snow: React.ReactNode[] = [];
-  for (let i = 1; i < R.length - 1; i++) { const [px, py] = R[i]; if (py > R[i - 1][1] || py > R[i + 1][1]) continue; // только вершины
-    const [lx, ly] = R[i - 1], [rx, ry] = R[i + 1]; const dep = (Math.min(ly, ry) - py) * .85 + h * .03; const mx = px + (hash(i) - .5) * 20 * u;
-    const lpt = (k: number) => [lerp(px, lx, k), lerp(py, ly, k)], rpt = (k: number) => [lerp(px, rx, k), lerp(py, ry, k)];
-    const [l1x, l1y] = lpt(.55), [r1x, r1y] = rpt(.55);
-    // освещённый луной склон (левый) и теневой (правый); нижний край — рваный
-    snow.push(<path key={'sl' + i} d={`M${px},${py} L${l1x},${l1y} L${lerp(l1x, mx, .4)},${l1y + 14 * u} L${lerp(l1x, mx, .7)},${l1y - 4 * u} L${mx},${py + dep}Z`} fill={mix('#dfe8ff', '#5a6688', dark * .6)} />);
-    snow.push(<path key={'sr' + i} d={`M${px},${py} L${mx},${py + dep} L${lerp(mx, r1x, .35)},${r1y + 10 * u} L${lerp(mx, r1x, .7)},${r1y - 6 * u} L${r1x},${r1y}Z`} fill={mix('#9aa8d4', '#323a58', dark * .6)} />);
-    // кулуары
-    for (let k = 0; k < 3; k++) { const a = .25 + k * .22; snow.push(<path key={`c${i}-${k}`} d={`M${lerp(px, lx, a * .6)},${lerp(py, ly, a * .6)} L${lerp(lerp(px, lx, a), mx, .5)},${lerp(lerp(py, ly, a), py + dep, .6)}`} stroke="#3a4670" strokeWidth={3 * u} opacity={.5} />); }
-  }
+  // ── горы: хребет из вершин и седловин; каждая вершина — две грани (к луне светлая, от луны тёмная), снег сверху рваной кромкой ──
+  const mtn = (seed: number, top: number, amp: number, n: number, base: number, rock: [string, string], snowK: number) => {
+    const pts: [number, number][] = []; for (let i = 0; i <= n; i++) { const xf = -.12 + i / n * 1.24; let r = 0; [[1.3, 1, .3], [3.1, .5, 1.9], [7.1, .28, .7], [17, .1, 2.6]].forEach(([f, a2, ph]) => { r += Math.pow(1 - Math.abs(Math.sin(xf * f * 3 + ph + seed)), 2) * a2; });
+      pts.push([xf * w, base - (top + r * amp) * h]); }
+    const facets: React.ReactNode[] = [], snowF: React.ReactNode[] = [];
+    for (let i = 1; i < pts.length - 1; i++) { const [px, py] = pts[i]; if (!(py < pts[i - 1][1] && py < pts[i + 1][1])) continue;
+      let l = i - 1; while (l > 0 && pts[l - 1][1] > pts[l][1]) l--; let r = i + 1; while (r < pts.length - 1 && pts[r + 1][1] > pts[r][1]) r++;
+      const foot = px + (hash(i + seed) - .5) * 30 * u; const L1 = pts.slice(l, i + 1), R1 = pts.slice(i, r + 1);
+      facets.push(<path key={'l' + i} d={`M${L1.map(q => q.join(',')).join(' L')} L${foot},${base} L${L1[0][0]},${base}Z`} fill={rock[0]} />);
+      facets.push(<path key={'r' + i} d={`M${R1.map(q => q.join(',')).join(' L')} L${R1[R1.length - 1][0]},${base} L${foot},${base}Z`} fill={rock[1]} />);
+      // рёбра-кулуары
+      for (let k = 0; k < 3; k++) { const kx = lerp(px, L1[0][0], .2 + k * .25), ky = lerp(py, L1[0][1], .2 + k * .25); facets.push(<path key={`c${i}-${k}`} d={`M${kx},${ky} L${lerp(kx, foot, .5)},${lerp(ky, base, .45)}`} stroke={rock[1]} strokeWidth={2.5 * u} opacity={.5} />); }
+      if (base - py > snowK * h) { const sd = (base - py) * .42; const sl = (q: [number, number], k: number) => [q[0], q[1] + sd * (.55 + .45 * hash(q[0] * .1 + k)) * (1 - Math.abs(q[0] - px) / (Math.abs(L1[0][0] - px) + Math.abs(R1[R1.length - 1][0] - px) + 1) * 1.2)];
+        const Ls = L1.map((q, k) => sl(q, k)), Rs = R1.map((q, k) => sl(q, k + 9));
+        snowF.push(<path key={'sl' + i} d={`M${L1.map(q => q.join(',')).join(' L')} L${px + (foot - px) * .3},${py + sd} ${[...Ls].reverse().map(q => 'L' + q.join(',')).join(' ')}Z`} fill={mix('#f2f5ff', '#5a6688', dark * .6)} />);
+        snowF.push(<path key={'sr' + i} d={`M${R1.map(q => q.join(',')).join(' L')} ${[...Rs].reverse().map(q => 'L' + q.join(',')).join(' ')} L${px + (foot - px) * .3},${py + sd}Z`} fill={mix('#9eaad6', '#323a58', dark * .6)} />); } }
+    return <g>{facets}{snowF}</g>; };
+  const R = [[0, 0]] as any; const ridgeD = ''; const snow = null;
   // предгорья (адыры) и холм Кок-Тобе
   const foot = `M${-.1 * w},${h} L${-.1 * w},${H0 - h * .06} Q${.05 * w},${H0 - h * .1} ${.12 * w},${H0 - h * .085} Q${.2 * w},${H0 - h * .14} ${.27 * w},${H0 - h * .1} Q${.4 * w},${H0 - h * .06} ${.55 * w},${H0 - h * .08} Q${.7 * w},${H0 - h * .11} ${.85 * w},${H0 - h * .07} Q${w},${H0 - h * .09} ${1.1 * w},${H0 - h * .06} L${1.1 * w},${h}Z`;
   const ktX = .2 * w, ktY = H0 - h * .138; // вершина Кок-Тобе
   const towerLit = litAt(.2);
 
   // ── силуэт города: ориентиры + массовая застройка ──
-  const towers: React.ReactNode[] = [];
-  // гостиница «Казахстан»: высокая пластина с золотой «короной»-аркой
-  { const x = .6 * w, bw = 70 * u, top = H0 - h * .2, on = litAt(.6);
-    towers.push(<g key="hk"><rect x={x - bw / 2} y={top} width={bw} height={H0 - top + h * .1} fill="#1b2238" /><rect x={x - bw / 2} y={top} width={bw * .35} height={H0 - top + h * .1} fill="#232c48" />
-      {Array.from({ length: 22 }, (_, r) => Array.from({ length: 5 }, (_, c) => { const q = hash(r * 7 + c); return q > .35 && <rect key={`${r}-${c}`} x={x - bw / 2 + 6 * u + c * 12.5 * u} y={top + 30 * u + r * 9.2 * u} width={7 * u} height={5 * u} fill={q > .85 ? '#fff0c8' : '#ffc966'} opacity={on * (.5 + .5 * q)} />; }))}
-      <path d={`M${x - bw * .55},${top} L${x - bw * .55},${top - 26 * u} Q${x},${top - 70 * u} ${x + bw * .55},${top - 26 * u} L${x + bw * .55},${top}Z`} fill="none" stroke={on > .5 ? '#ffd27a' : '#3a3a48'} strokeWidth={5 * u} />
-      {[-.3, 0, .3].map(k => <path key={k} d={`M${x + bw * k},${top} L${x + bw * k},${top - 40 * u + Math.abs(k) * 40 * u}`} stroke={on > .5 ? '#ffd27a' : '#3a3a48'} strokeWidth={3 * u} />)}
-      {on > .5 && <ellipse cx={x} cy={top - 30 * u} rx={bw} ry={40 * u} fill="#ffcf70" opacity={.18 * on} />}</g>); }
-  // Esentai Tower: стеклянная призма со скошенной крышей
-  { const x = .82 * w, bw = 64 * u, top = H0 - h * .27, on = litAt(.82);
-    towers.push(<g key="es"><path d={`M${x - bw / 2},${top + 30 * u} L${x + bw / 2},${top} L${x + bw / 2},${H0 + h * .1} L${x - bw / 2},${H0 + h * .1}Z`} fill="#16243c" />
-      <path d={`M${x},${top + 15 * u} L${x + bw / 2},${top} L${x + bw / 2},${H0 + h * .1} L${x},${H0 + h * .1}Z`} fill="#0f1a2e" />
-      {Array.from({ length: 34 }, (_, r) => <rect key={r} x={x - bw / 2 + 3 * u} y={top + 40 * u + r * 8 * u} width={bw - 6 * u} height={2.2 * u} fill="#9fd0ff" opacity={on * (.25 + .4 * hash(r))} />)}
-      <path d={`M${x - bw / 2},${top + 30 * u} L${x + bw / 2},${top}`} stroke={on > .5 ? '#bfe4ff' : '#2a3448'} strokeWidth={3 * u} /></g>); }
-  // жилые высотки и «Алматы Тауэрс»
-  [[.36, .13, 52], [.41, .16, 46], [.7, .14, 58], [.94, .15, 54], [.08, .11, 60], [.5, .1, 70]].forEach(([xf, hf, bw], i) => {
-    const x = xf * w, top = H0 - h * hf, B = bw * u, on = litAt(xf);
-    towers.push(<g key={'t' + i}><rect x={x - B / 2} y={top} width={B} height={H0 - top + h * .1} fill={i % 2 ? '#1a2034' : '#20273d'} /><rect x={x - B / 2} y={top - 6 * u} width={B} height={8 * u} fill="#141a2a" />
-      {Array.from({ length: Math.floor((H0 - top) / (10 * u)) }, (_, r) => Array.from({ length: Math.floor(B / (12 * u)) }, (_, c) => { const q = hash(i * 97 + r * 13 + c); return q > .5 && <rect key={`${r}-${c}`} x={x - B / 2 + 4 * u + c * 12 * u} y={top + 8 * u + r * 10 * u} width={6 * u} height={5 * u} fill={q > .9 ? '#d8ecff' : '#ffc25a'} opacity={on * (.45 + .5 * q)} />; }))}
-      <circle cx={x} cy={top - 8 * u} r={3 * u} fill="#ff3030" opacity={on * (Math.sin(t * 3 + i) > .3 ? 1 : .2)} /></g>);
-  });
-
-  // ── средний план: панельки и сталинки в кронах ──
-  const mid: React.ReactNode[] = []; let mx0 = -.08;
-  for (let i = 0; mx0 < 1.08; i++) { const bw = (.07 + hash(i + 40) * .07), hf = .05 + hash(i + 50) * .07, x = mx0 * w, B = bw * w, top = H0 + h * .02 - h * hf, on = litAt(mx0 + bw / 2);
-    const stal = hash(i + 60) > .7; // сталинка: светлая, с карнизом и скатной крышей
-    mid.push(<g key={'m' + i}><rect x={x} y={top} width={B} height={h} fill={stal ? '#4a3f48' : '#262c40'} />
-      {stal && <><path d={`M${x - 4 * u},${top} L${x + B / 2},${top - 18 * u} L${x + B + 4 * u},${top}Z`} fill="#30283a" /><rect x={x - 4 * u} y={top} width={B + 8 * u} height={5 * u} fill="#5a4c56" /></>}
-      {Array.from({ length: 8 }, (_, r) => Array.from({ length: Math.floor(B / (16 * u)) }, (_, c) => { const q = hash(i * 131 + r * 17 + c * 3); if (q < .42) return null;
-        const fl = q > .96 ? (.6 + .4 * Math.sin(t * 3 + q * 40)) : 1;
-        return <rect key={`${r}-${c}`} x={x + 5 * u + c * 16 * u} y={top + 10 * u + r * 15 * u} width={8 * u} height={9 * u} fill={q > .88 ? '#cfe4ff' : q > .6 ? '#ffd48a' : '#f2a94a'} opacity={on * fl * (.55 + .45 * q)} />; }))}</g>);
-    mx0 += bw + .006; }
+  // ── дома-коробки в перспективе: фасад + боковая грань к точке схода, крыша, если ниже глаз; дальние ряды в дымке ──
+  const VPx = w * .5, VPy = H0 - h * .06; const haze = '#3a3f62';
+  const bld = (key: string, x: number, base: number, bw: number, bh: number, col: string, hz: number, on: number, seed: number, kind: 'panel' | 'stal' | 'tower' | 'glass' = 'panel', dep = .1) => {
+    const top = base - bh, x2 = x + bw; const P = (px: number, py: number): [number, number] => [px + (VPx - px) * dep, py + (VPy - py) * dep];
+    const rightSide = VPx > x2, leftSide = VPx < x; const fc = mix(col, haze, hz), sc = mix(mix(col, '#05060c', rightSide ? .45 : .1), haze, hz), rc = mix(mix(col, '#9aa6d0', .25), haze, hz);
+    const out: React.ReactNode[] = [];
+    if (rightSide) { const [a1, a2] = P(x2, top), [b1, b2] = P(x2, base); out.push(<path key="s" d={`M${x2},${top} L${a1},${a2} L${b1},${b2} L${x2},${base}Z`} fill={sc} />); }
+    if (leftSide) { const [a1, a2] = P(x, top), [b1, b2] = P(x, base); out.push(<path key="s" d={`M${x},${top} L${a1},${a2} L${b1},${b2} L${x},${base}Z`} fill={sc} />); }
+    if (top > VPy) { const [p1, p2] = P(x, top), [q1, q2] = P(x2, top); out.push(<path key="r" d={`M${x},${top} L${x2},${top} L${q1},${q2} L${p1},${p2}Z`} fill={rc} />); }
+    out.push(<rect key="f" x={x} y={top} width={bw} height={bh} fill={fc} />);
+    // фасад: окна, межэтажные полосы; у сталинки — карниз, пилястры
+    const ws = Math.max(5, bw / 9), fl = kind === 'stal' ? ws * 2 : ws * 1.5; const cols = Math.max(1, Math.floor(bw / (ws * 1.7))), rows = Math.max(1, Math.floor((bh - ws) / fl));
+    for (let r = 0; r < rows; r++) { if (kind === 'panel' && r % 1 === 0) out.push(<rect key={'l' + r} x={x} y={top + ws * .5 + r * fl + fl * .82} width={bw} height={Math.max(1, fl * .08)} fill={mix(fc, '#000', .25)} />);
+      for (let c = 0; c < cols; c++) { const q = hash(seed * 131 + r * 17.3 + c * 3.1); const wx = x + (bw - cols * ws * 1.7) / 2 + c * ws * 1.7 + ws * .35, wy = top + ws * .5 + r * fl;
+        const lit = q > .4 ? on * (q > .97 ? .6 + .4 * Math.sin(t * 3 + q * 40) : 1) : 0;
+        out.push(<rect key={`w${r}-${c}`} x={wx} y={wy} width={ws} height={fl * .6} fill={lit > .02 ? (q > .9 ? '#d9ecff' : q > .65 ? '#ffd48a' : '#f2a94a') : mix('#1a2034', haze, hz)} opacity={lit > .02 ? (.55 + .45 * q) * (1 - hz * .5) : 1} />);
+        if (lit > .02 && q > .85 && hz < .5) out.push(<rect key={`g${r}-${c}`} x={wx - ws * .4} y={wy - ws * .3} width={ws * 1.8} height={fl * .6 + ws * .6} fill="#ffcf8a" opacity={.12 * lit} />); } }
+    if (kind === 'stal') out.push(<rect key="k" x={x - bw * .03} y={top - fl * .2} width={bw * 1.06} height={fl * .25} fill={mix(mix(col, '#fff', .2), haze, hz)} />, <path key="rf" d={`M${x - bw * .03},${top - fl * .2} L${x + bw * .5},${top - fl * 1.1} L${x + bw * 1.03},${top - fl * .2}Z`} fill={mix('#3a2a34', haze, hz)} />);
+    // лунный свет — блик по левому ребру
+    out.push(<rect key="e" x={x} y={top} width={Math.max(1, bw * .04)} height={bh} fill="#c8d6ff" opacity={.18 * (1 - hz)} />);
+    return <g key={key}>{out}</g>; };
+  // ряды кварталов: 0 — дальний … 3 — ближний
+  const ROWS = [ { y: H0 + h * .0, k: .45, hz: .7, n: 22 }, { y: H0 + h * .035, k: .65, hz: .45, n: 16 }, { y: H0 + h * .075, k: .9, hz: .2, n: 11 }, { y: H0 + h * .125, k: 1.25, hz: 0, n: 7 } ];
+  const rowNodes = ROWS.map((R, ri) => { const items: React.ReactNode[] = []; let x0 = -w * .1; const step = w * 1.2 / R.n;
+    for (let i = 0; i < R.n; i++) { const q = hash(ri * 50 + i); const stal = q > .7, tall = q < .18; const bw = step * (.7 + hash(i + ri) * .25) * (stal ? 1.1 : 1), bh = (stal ? 70 : tall ? 190 + q * 300 : 80 + q * 90) * u * R.k;
+      const x = x0 + (step - bw) / 2; items.push(bld(`r${ri}-${i}`, x, R.y, bw, bh, stal ? '#6a5860' : tall ? '#2c3450' : '#3a4258', R.hz, litAt((x + bw / 2) / w), ri * 100 + i, stal ? 'stal' : 'panel', .06 + ri * .02)); x0 += step; }
+    // ориентиры во втором ряду
+    if (ri === 1) { const xh = .6 * w, on = litAt(.6), bw = 60 * u, bh = h * .26; items.push(bld('hk', xh - bw / 2, R.y, bw, bh, '#2a3248', R.hz, on, 999, 'tower', .08));
+      const top = R.y - bh, cc = on > .5 ? '#ffd27a' : '#3a3a48'; items.push(<g key="crown"><path d={`M${xh - bw * .55},${top} L${xh - bw * .55},${top - 22 * u} Q${xh},${top - 64 * u} ${xh + bw * .55},${top - 22 * u} L${xh + bw * .55},${top}Z`} fill="none" stroke={cc} strokeWidth={5 * u} />
+        {[-.3, 0, .3].map(k2 => <path key={k2} d={`M${xh + bw * k2},${top} L${xh + bw * k2},${top - 38 * u + Math.abs(k2) * 40 * u}`} stroke={cc} strokeWidth={3 * u} />)}{on > .5 && <ellipse cx={xh} cy={top - 26 * u} rx={bw} ry={36 * u} fill="#ffcf70" opacity={.18} />}</g>);
+      const xe = .84 * w, oe = litAt(.84), ew = 56 * u, eh = h * .34; items.push(<g key="es"><path d={`M${xe - ew / 2},${R.y - eh + 30 * u} L${xe + ew / 2},${R.y - eh} L${xe + ew / 2},${R.y} L${xe - ew / 2},${R.y}Z`} fill="#1a2a46" />
+        <path d={`M${xe - ew / 2},${R.y - eh + 30 * u} L${xe - ew / 2 - 22 * u},${R.y - eh + 40 * u} L${xe - ew / 2 - 22 * u},${R.y} L${xe - ew / 2},${R.y}Z`} fill="#2e4670" />
+        {Array.from({ length: 40 }, (_, r) => <rect key={r} x={xe - ew / 2 + 3 * u} y={R.y - eh + 44 * u + r * (eh - 50 * u) / 40} width={ew - 6 * u} height={2 * u} fill="#9fd0ff" opacity={oe * (.25 + .4 * hash(r))} />)}
+        <path d={`M${xe - ew / 2},${R.y - eh + 30 * u} L${xe + ew / 2},${R.y - eh}`} stroke={oe > .5 ? '#bfe4ff' : '#2a3448'} strokeWidth={3 * u} /></g>); }
+    // деревья между рядами
+    for (let i = 0; i < R.n * 2; i++) { const tx = (i / (R.n * 2)) * w * 1.2 - w * .1 + hash(i + ri * 7) * 20, ty = R.y + 4 * u * R.k, r = (14 + hash(i * 3 + ri) * 12) * u * R.k, pop = hash(i + 9 + ri) > .75;
+      items.push(<g key={'t' + i}>{pop ? <ellipse cx={tx} cy={ty - r * 1.6} rx={r * .45} ry={r * 2.2} fill={mix('#14261e', haze, R.hz)} /> : <><circle cx={tx} cy={ty - r * .4} r={r} fill={mix('#1a3024', haze, R.hz)} /><circle cx={tx - r * .3} cy={ty - r * .8} r={r * .55} fill={mix('#2a4836', haze, R.hz)} /></>}</g>); }
+    return items; });
   // кроны карагачей и тополей; снизу подсвечены фонарями
   const trees: React.ReactNode[] = [];
   for (let i = 0; i < 26; i++) { const xf = i / 25 * 1.16 - .08, x = xf * w, y = H0 + h * (.1 + hash(i + 3) * .04), r = (30 + hash(i) * 26) * u, pop = hash(i + 9) > .72, on = litAt(xf);
@@ -90,10 +99,9 @@ export const Almaty: React.FC<CityP> = ({ t, w, h, dark = 0, wave = -1, jet = -1
     <g opacity={clamp((1 - cityLit) * 1.2)}>{stars.map(([x, y, q], i) => <circle key={i} cx={x} cy={y} r={(q > .9 ? 2.4 : 1.3) * u} fill="#fff" opacity={.4 + .6 * Math.abs(Math.sin(t * (1 + q * 2) + i))} />)}</g>
     {moon && L(.05, <><circle cx={w * .84} cy={h * .1} r={h * .14} fill={`url(#${id}moon)`} /><circle cx={w * .84} cy={h * .1} r={h * .022} fill="#eef2ff" /></>)}
     {/* горы */}
-    {L(.12, <><path d={ridgeD} fill={`url(#${id}mt)`} />{snow}<rect y={H0 - h * .3} width={w} height={h * .3} fill="#141b30" opacity={.3} /></>)}
-    {L(.18, <><path d={`M${-.1 * w},${h} L${-.1 * w},${h * .38} L${.06 * w},${h * .31} L${.15 * w},${h * .36} L${.3 * w},${h * .28} L${.45 * w},${h * .37} L${.6 * w},${h * .3} L${.74 * w},${h * .36} L${.9 * w},${h * .29} L${1.1 * w},${h * .36} L${1.1 * w},${h}Z`} fill="#1a2440" />
-      <g fill="#111a30">{Array.from({ length: 90 }, (_, i) => { const x = (hash(i + 500) * 1.2 - .1) * w, y = h * (.37 + hash(i + 600) * .2), s2 = (8 + hash(i) * 8) * u; return <path key={i} d={`M${x},${y - s2 * 2.4} L${x + s2},${y} L${x - s2},${y}Z`} />; })}</g>
-      <path d={`M${.3 * w},${h * .28} L${.45 * w},${h * .37} L${.6 * w},${h * .3}`} stroke="#4a5a88" strokeWidth={2 * u} fill="none" opacity={.6} /></>)}
+    {L(.08, <g opacity={.9}>{mtn(2.1, .14, .22, 34, H0 - h * .02, ['#6a76a0', '#3e4872'], .26)}</g>)}
+    {L(.12, <>{mtn(0, .1, .24, 22, H0 - h * .02, ['#8290bc', '#46507a'], .2)}<rect y={H0 - h * .3} width={w} height={h * .3} fill="#141b30" opacity={.3} /></>)}
+    {L(.18, <>{mtn(5, .015, .07, 40, H0 + h * .01, ['#34484e', '#1e2a34'], 1)}<g fill="#111a30">{Array.from({ length: 160 }, (_, i) => { const x = (hash(i + 500) * 1.2 - .1) * w, y = H0 - h * (.02 + hash(i + 600) * .05), s2 = (5 + hash(i) * 5) * u; return <path key={i} d={`M${x},${y - s2 * 2.4} L${x + s2},${y} L${x - s2},${y}Z`} />; })}</g></>)}
     {L(.25, <><path d={foot} fill="#0c1222" />
       {/* Кок-Тобе: телебашня-решётка с площадками, подсветка, красные огни */}
       <g transform={`translate(${ktX},${ktY})`}>
@@ -107,8 +115,7 @@ export const Almaty: React.FC<CityP> = ({ t, w, h, dark = 0, wave = -1, jet = -1
       </g></>)}
     {/* смог и ореол города */}
     <rect y={H0 - h * .22} width={w} height={h * .3} fill={`url(#${id}smog)`} opacity={cityLit} />
-    {L(.4, <g>{towers}</g>)}
-    {L(.6, <g>{mid}</g>)}
+    {rowNodes.map((n, i) => <g key={'row' + i}>{L([.35, .45, .6, .75][i], <g>{n}</g>)}{i < 3 && <rect y={ROWS[i].y - h * .02} width={w} height={h * .05} fill={haze} opacity={.12} />}</g>)}
     {L(.85, <g>{trees}
       <rect y={H0 + h * .15} width={w} height={h} fill="#0b0e18" /><rect y={H0 + h * .15} width={w} height={3 * u} fill="#2a3040" />
       {lamps.map((l, i) => <g key={i}><path d={`M${l.x},${H0 + h * .2} L${l.x},${H0 + h * .115} l${14 * u},${-4 * u}`} stroke="#2a3040" strokeWidth={3 * u} fill="none" />
