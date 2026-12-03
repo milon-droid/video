@@ -3,3 +3,4 @@ research/raw/
 audio/src/
 audio/mix.wav
 full/archdata.js
+audio/*.wav
