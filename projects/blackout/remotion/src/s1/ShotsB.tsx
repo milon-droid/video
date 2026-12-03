@@ -31,7 +31,7 @@ export const Ripple: React.FC<ShotP> = ({ t }) => {
     <g style={{ filter: 'blur(10px)' }}><Kitchen t={t} v={{ cx: 1100, cy: 1100, z: 1.3 }} noTable swing={a * .6} /></g><rect width={1080} height={1920} fill="#000" opacity={.25} />
     <g transform={`translate(${540 + sx},${1150 + sy})`}>
       <ellipse cx={0} cy={300} rx={760} ry={230} fill="#d8cfb8" /><ellipse cx={0} cy={300} rx={760} ry={230} fill="url(#oilR)" opacity={.5} />
-      <defs><pattern id="oilR" width={90} height={90} patternUnits="userSpaceOnUse"><circle cx={22} cy={22} r={10} fill="#d9534f" /><circle cx={67} cy={67} r={10} fill="#4f7fd9" /></pattern></defs>
+      <defs><pattern id="oilR" width={60} height={60} patternUnits="userSpaceOnUse"><rect width={30} height={60} fill="#c9665a" opacity={.35} /><rect width={60} height={30} fill="#c9665a" opacity={.35} /></pattern></defs>
       <g transform="translate(0,-60)"><NoodleCup t={t} k={2} a={a} /></g>
     </g>
     {/* хрусталь люстры — убран по отзыву v8 */}
@@ -89,7 +89,8 @@ export const WindowShot: React.FC<ShotP> = ({ t, T }) => {
     {/* v8: настоящий Алматы — Алатау, сталинки и панельки в кронах; самолёт — точка без огней над горами */}
     <Cam z={lerp(1.22, 1.3, t / 9)} px={lerp(.47, .53, t / 9)} py={.5}><PImg src="city-lit.jpg" />
       {(() => { const k = clamp((t - .5) / 3.2); return k > 0 && k < 1 ? <g transform={`translate(${lerp(80, 1000, k)},${lerp(330, 300, k)}) scale(.5)`} fill="#05070c"><path d="M-40,0 L30,-4 L44,0 L30,4Z" /><path d="M-4,0 L-22,-22 L-12,-22 L12,0 L-12,22 L-22,22Z" /></g> : null; })()}</Cam>
-    <rect x={0} y={0} width={1080} height={1920} fill="none" stroke="#e9e2d6" strokeWidth={60} /><path d="M540,0 L540,1300 M0,700 L1080,700" stroke="#e9e2d6" strokeWidth={30} />
+    <rect x={0} y={0} width={1080} height={1920} fill="none" stroke="#e9e2d6" strokeWidth={60} />{/* v11: та же рама, что на кухне: средний импост + фрамуга на 260/760 высоты, откосы */}
+    <path d="M540,0 L540,1300 M0,445 L1080,445" stroke="#e9e2d6" strokeWidth={30} /><path d="M0,0 L60,60 L60,1300 L0,1300Z" fill="#d6cbb4" /><path d="M1080,0 L1020,60 L1020,1300 L1080,1300Z" fill="#b8aa90" />
     <rect x={0} y={1300} width={1080} height={80} fill="#e9e2d6" />
     <Back who="alik" x={220} y={1420} s={1.2} t={t} /><Back who="beka" x={560} y={1500} s={1.3} t={t} turn={tk('beka', T) ? -.5 : 0} /><Back who="dias" x={890} y={1440} s={1.2} t={t} />
   </Frame></AbsoluteFill>);

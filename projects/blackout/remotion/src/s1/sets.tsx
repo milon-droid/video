@@ -50,7 +50,6 @@ const Room: React.FC<{ v: View; dk: (c: string) => string; id: string; dark: num
     <path d={pts([S(X, RCY, FB), S(X, RFY, FB), S(X, RFY, FF), S(X, RCY, FF)])} fill={`url(#${id}side${sgn})`} />
     <path d={pts([S(X, 880, FB), S(X, RFY, FB), S(X, RFY, FF), S(X, 880, FF)])} fill={dk('#6a4230')} />
     <path d={`M${S(X, 880, FB)} L${S(X, 880, FF)}`} stroke={dk('#a8774f')} strokeWidth={8} />
-    {fs.slice(0, -1).map((f, i) => <path key={i} d={pts([S(X, 915, lerp(f, fs[i + 1], .12)), S(X, 1115, lerp(f, fs[i + 1], .12)), S(X, 1115, lerp(f, fs[i + 1], .88)), S(X, 915, lerp(f, fs[i + 1], .88))])} fill="none" stroke={dk('#4e2e1e')} strokeWidth={4} />)}
     <path d={pts([S(X, RCY, FB), S(X, RCY + 50, FB), S(X, RCY + 50, FF), S(X, RCY, FF)])} fill={dk('#efe3cc')} />
     <path d={pts([S(X, RFY - 30, FB), S(X, RFY, FB), S(X, RFY, FF), S(X, RFY - 30, FF)])} fill={dk('#3a2418')} />
   </g>);
@@ -100,8 +99,8 @@ const Table3: React.FC<{ v: View; dk: (c: string) => string; id: string; t: numb
 };
 
 export type KitchenP = { t: number; v: View; dark?: number; tvOn?: React.ReactNode; tvLight?: number; swing?: number; mid?: React.ReactNode; front?: React.ReactNode; fore?: React.ReactNode;
-  noTable?: boolean; boxes?: number; jetShadow?: number; monitor?: boolean; ironOn?: number; routerRed?: boolean; city?: { wave?: number; jet?: number }; spill?: number; tremble?: number; noIron?: boolean; noBoard?: boolean };
-export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLight = 0, swing = 0, mid, front, fore, noTable, boxes = 3, jetShadow = 0, monitor = true, ironOn = 1, routerRed, city, spill = 0, tremble = 0, noIron, noBoard }) => {
+  noTable?: boolean; boxes?: number; jetShadow?: number; monitor?: boolean; ironOn?: number; routerRed?: boolean; city?: { wave?: number; jet?: number }; spill?: number; tremble?: number; noIron?: boolean; noBoard?: boolean; ironUp?: boolean };
+export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLight = 0, swing = 0, mid, front, fore, noTable, boxes = 3, jetShadow = 0, monitor = true, ironOn = 1, routerRed, city, spill = 0, tremble = 0, noIron, noBoard, ironUp = true }) => {
   const id = useId().replace(/:/g, ''); const v = K2N(vOld); const dk = (c: string) => mix(c, '#04060c', dark * .9);
   const sw = Math.sin(t * 2.4) * swing; const tr = tremble ? Math.sin(t * 61) * tremble * v.z * 6 : 0;
   const W0 = 820, W1 = 1300, WY0 = -60, WY1 = 700; // окно
@@ -111,7 +110,7 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
       <pattern id={id + 'wp'} width={64} height={88} patternUnits="userSpaceOnUse"><path d="M32,8 q11,16 0,32 q-11,16 0,32" fill="none" stroke={dk('#b88a62')} strokeWidth={2.4} opacity={.7} /><circle cx={0} cy={44} r={4} fill={dk('#c49870')} /><circle cx={64} cy={44} r={4} fill={dk('#c49870')} /></pattern>
       <Grad id={id + 'lamp'} stops={[[0, '#ffd89a', .5 * (1 - dark)], [.5, '#ffb35a', .15 * (1 - dark)], [1, '#ff9a40', 0]]} r />
       <Grad id={id + 'table'} stops={[[0, dk('#eee8d8')], [1, dk('#c9bea6')]]} />
-      <pattern id={id + 'oil'} width={70} height={70} patternUnits="userSpaceOnUse" patternTransform={`scale(${v.z * 1.07})`}><rect width={70} height={70} fill={`url(#${id}table)`} /><g opacity={1 - dark * .8}><circle cx={18} cy={18} r={8} fill="#d9534f" /><circle cx={18} cy={18} r={3} fill="#f2c14e" /><circle cx={53} cy={53} r={8} fill="#4f7fd9" /><circle cx={53} cy={53} r={3} fill="#f2e14e" /><path d="M24,22 q10,5 14,16 M47,49 q-8,-6 -13,-14" stroke="#4a8f4a" strokeWidth={2.4} fill="none" /></g></pattern>
+      <pattern id={id + 'oil'} width={70} height={70} patternUnits="userSpaceOnUse" patternTransform={`scale(${v.z * 1.07})`}><rect width={70} height={70} fill={`url(#${id}table)`} /><g opacity={(1 - dark * .8) * .55}><rect x={0} y={0} width={35} height={70} fill="#c9b48a" opacity={.35} /><rect x={0} y={0} width={70} height={35} fill="#c9b48a" opacity={.35} /><path d="M0,.5 L70,.5 M.5,0 L.5,70" stroke="#a8926a" strokeWidth={1.5} opacity={.5} /></g></pattern>
       <Grad id={id + 'tvl'} stops={[[0, '#8fb0ff', tvLight * .5], [1, '#8fb0ff', 0]]} r />
       <pattern id={id + 'rug'} width={90} height={90} patternUnits="userSpaceOnUse"><rect width={90} height={90} fill={dk('#7a1420')} /><path d="M45,8 L78,45 L45,82 L12,45Z" fill={dk('#b8322a')} /><path d="M45,24 L62,45 L45,66 L28,45Z" fill={dk('#e8c46a')} /><path d="M45,36 L54,45 L45,54 L36,45Z" fill={dk('#1a2a5a')} /></pattern>
     </defs>
@@ -199,18 +198,37 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
     {mid}
     {/* гладильная доска перед Диасом (по новой шкале: высота ≈ 0.9 м) */}
     <Layer v={v} f={1.03}>
-      {!noBoard && <g transform="translate(1300,740)"><IronBoard t={t} dk={dk} ix={noIron ? null : 190} ironOn={ironOn > .5 && dark < .5 ? 1 : 0} /></g>}
+      {!noBoard && <g transform="translate(1300,740)"><IronBoard t={t} dk={dk} ix={noIron ? null : ironUp ? 95 : 190} ironOn={ironOn > .5 && dark < .5 ? 1 : 0} up={ironUp ? 1 : 0} burn={ironUp ? 1 : 0} /></g>}
     </Layer>
     {!noTable && <Table3 v={v} dk={dk} id={id} t={t} boxes={boxes} spill={spill} tr={tr} />}
     {front}
-    {/* люстра: висит с потолка над столом, качается */}
+    {/* v11: люстра с объёмом — латунный купол, цепь, шар-корпус, три изогнутых рожка, матовые плафоны-тюльпаны с градиентом, хрусталь */}
     <Layer v={v} f={1.07}>
-      <g transform={`translate(1150,${RCY}) rotate(${sw * 9})`}>
-        <path d="M0,0 L0,300" stroke={dk('#c9a24a')} strokeWidth={5} /><ellipse cx={0} cy={310} rx={100} ry={22} fill={dk('#c9a24a')} /><ellipse cx={0} cy={304} rx={100} ry={12} fill={dk('#e0bd6a')} />
-        {[-84, -50, -17, 17, 50, 84].map((x, i) => <g key={i}><path d={`M${x},318 L${x * 1.1},370`} stroke={dk('#e9e2f5')} strokeWidth={3} /><path d={`M${x * 1.1 - 7},370 l7,22 l7,-22 l-7,-12Z`} fill={mix('#f7f2ff', '#223', dark)} opacity={.9} />
-          {dark < .5 && <circle cx={x * 1.1} cy={376} r={4} fill="#fff" opacity={.5 + .5 * Math.sin(t * 6 + i * 2 + sw * 20)} />}</g>)}
-        {[-60, 0, 60].map((x, i) => <g key={'b' + i}><path d={`M${x - 24},300 L${x + 24},300 L${x + 15},262 L${x - 15},262Z`} fill={dark < .5 ? '#fff2cc' : '#222632'} />{dark < .5 && <circle cx={x} cy={292} r={56} fill="#ffd27a" opacity={.25} />}</g>)}
-      </g>
+      <defs><linearGradient id={id + 'br'} x1="0" x2="1"><stop offset="0" stopColor={dk('#7a5a1e')} /><stop offset=".35" stopColor={dk('#f0d27a')} /><stop offset=".6" stopColor={dk('#c9a24a')} /><stop offset="1" stopColor={dk('#6a4a16')} /></linearGradient>
+        <radialGradient id={id + 'sh'} cx=".5" cy=".75" r=".75"><stop offset="0" stopColor={dark < .5 ? '#fffbe8' : '#3a3e4a'} /><stop offset=".6" stopColor={dark < .5 ? '#ffe2a8' : '#262a34'} /><stop offset="1" stopColor={dark < .5 ? '#e8b870' : '#1a1d26'} /></radialGradient>
+        <radialGradient id={id + 'gl'}><stop offset="0" stopColor="#ffe6a8" stopOpacity={.55} /><stop offset="1" stopColor="#ffb35a" stopOpacity={0} /></radialGradient></defs>
+      <g transform={`translate(1150,${RCY})`}>
+      <path d="M-34,0 Q0,-6 34,0 Q30,22 0,26 Q-30,22 -34,0Z" fill={`url(#${id}br)`} />
+      <g transform={`rotate(${sw * 9})`}>
+        {Array.from({ length: 11 }, (_, i) => <ellipse key={i} cx={0} cy={34 + i * 21} rx={i % 2 ? 3 : 6} ry={11} fill="none" stroke={dk(i % 2 ? '#b8923a' : '#d9b65a')} strokeWidth={4} />)}
+        <path d="M-12,262 Q-30,280 -24,300 Q0,322 24,300 Q30,280 12,262Z" fill={`url(#${id}br)`} /><ellipse cx={0} cy={318} rx={46} ry={30} fill={`url(#${id}br)`} /><ellipse cx={-14} cy={308} rx={12} ry={7} fill="#fff" opacity={.35} />
+        <path d="M-8,346 Q0,372 8,346Z" fill={`url(#${id}br)`} />
+        {/* рожки: дальний (меньше, за корпусом) и два боковых */}
+        {[[0, -1, .72], [-1, 1, 1], [1, 1, 1]].map(([side, front, k], i) => { const ex = side * 150 * k, ey = 300 - (front < 0 ? 20 : 0);
+          const arm = `M${side * 30},${322} C${side * 80},${350} ${side * 140 * k},${350} ${ex},${ey}`;
+          return (<g key={i} opacity={front < 0 ? .85 : 1}>
+            <path d={arm} fill="none" stroke={dk('#5a4014')} strokeWidth={13 * k} strokeLinecap="round" /><path d={arm} fill="none" stroke={`url(#${id}br)`} strokeWidth={8 * k} strokeLinecap="round" />
+            <g transform={`translate(${ex},${ey}) scale(${k})`}>
+              <ellipse cx={0} cy={0} rx={18} ry={7} fill={`url(#${id}br)`} />
+              {/* плафон-тюльпан раструбом вниз */}
+              <path d="M-16,0 Q-26,20 -46,50 Q-30,62 -14,56 Q0,64 14,56 Q30,62 46,50 Q26,20 16,0Z" fill={`url(#${id}sh)`} stroke={dk('#c9a46a')} strokeWidth={1.5} />
+              <path d="M-12,4 Q-22,22 -34,44" stroke="#fff" strokeWidth={5} opacity={.35} fill="none" strokeLinecap="round" />
+              {dark < .5 && <ellipse cx={0} cy={54} rx={22} ry={6} fill="#fffbe8" opacity={.9} />}
+              {dark < .5 && <circle cx={0} cy={40} r={110} fill={`url(#${id}gl)`} />}
+              {[-30, 0, 30].map((dx, j) => <g key={j} transform={`translate(${dx * .9},${60 + Math.abs(dx) * .1}) rotate(${Math.sin(t * 2 + j + i) * 6 + sw * 12})`}><path d="M0,0 L0,10" stroke={dk('#e9e2f5')} strokeWidth={1.5} /><path d="M-5,10 L0,24 L5,10 L0,4Z" fill={mix('#f7f2ff', '#223', dark)} />
+                {dark < .5 && <circle cx={-1} cy={14} r={2} fill="#fff" opacity={.5 + .5 * Math.sin(t * 6 + j * 2 + i)} />}</g>)}
+            </g></g>); })}
+      </g></g>
     </Layer>
     {fore}
     {dark > 0 && <rect x={-2000} y={-2000} width={6000} height={6000} fill="#03050b" opacity={dark * .35} />}
@@ -222,7 +240,7 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
 
 // v10: гладильная доска с объёмом: верх (ткань 2 тона + кромка), X-ножки, рубашка (воротник, рукав свисает, складки), утюг, телефон плашмя.
 // Координаты: (0,0) — задний левый угол верха, длина 440; ix — положение утюга по доске, phone — где лежит телефон
-export const IronBoard: React.FC<{ t: number; dk?: (c: string) => string; ix?: number | null; ironOn?: number; phone?: { x: number; lit: number; vib: boolean } | null; shirt?: boolean }> = ({ t, dk = c => c, ix = 190, ironOn = 1, phone = null, shirt = true }) => {
+export const IronBoard: React.FC<{ t: number; dk?: (c: string) => string; ix?: number | null; ironOn?: number; phone?: { x: number; lit: number; vib: boolean } | null; shirt?: boolean; up?: number; burn?: number }> = ({ t, dk = c => c, ix = 190, ironOn = 1, phone = null, shirt = true, up = 0, burn = 0 }) => {
   const smooth = ix == null ? 1 : ix; return (<g>
   <ellipse cx={215} cy={420} rx={240} ry={16} fill="#000" opacity={.28} />
   {/* ножки: дальняя пара темнее */}
@@ -242,11 +260,18 @@ export const IronBoard: React.FC<{ t: number; dk?: (c: string) => string; ix?: n
     {[70, 120, 170, 220].map(x => <circle key={x} cx={x} cy={22} r={3} fill={dk('#c0c6d0')} />)}
     {/* неглаженая часть — складки справа от утюга */}
     {Array.from({ length: 6 }, (_, i) => { const x = 140 + i * 22; return x > smooth + 70 ? <path key={i} d={`M${x},10 q8,10 -2,18 q-8,8 4,14`} stroke={dk('#c6cdd8')} strokeWidth={3} fill="none" /> : null; })}
+    {/* v11: прожог — силуэт подошвы утюга на рубашке: коричневый ореол, чёрная сердцевина, дырочки пара */}
+    {burn > 0 && ix != null && <g opacity={burn} transform={`translate(${ix},0)`}>
+      <path d="M-6,4 L132,1 Q168,18 134,38 L-6,40 Q-14,22 -6,4Z" fill={dk('#c08a4a')} opacity={.8} />
+      <path d="M2,9 L126,7 Q152,20 126,33 L2,35 Q-4,22 2,9Z" fill={dk('#6a3410')} />
+      <path d="M14,14 L112,13 Q130,21 112,28 L14,30Z" fill={dk('#2a1206')} />
+      {[30, 55, 80, 100].map(x => <ellipse key={x} cx={x} cy={21} rx={3} ry={2} fill="#000" />)}
+    </g>}
   </g>}
   {phone && <g transform={`translate(${phone.x + (phone.vib ? Math.sin(t * 90) * 2.5 : 0)},${8})`}>
-    <path d="M0,0 L54,-2 L62,24 L6,26Z" fill="#101114" /><path d="M5,2 L50,0 L56,22 L10,23Z" fill={mix('#1a1d26', '#d6e9ff', phone.lit)} /><path d="M9,5 L48,4 L50,10 L11,11Z" fill="#3a7bd5" opacity={phone.lit} />
+    <ellipse cx={34} cy={34} rx={38} ry={6} fill="#000" opacity={.35} /><path d="M6,26 L62,24 L62,31 Q61,34 58,34 L9,36 Q6,36 6,33Z" fill="#2a2d36" /><path d="M8,32 L60,30" stroke="#6a7080" strokeWidth={1.2} opacity={.8} /><path d="M0,0 L54,-2 L62,24 L6,26Z" fill="#101114" stroke="#4a4f5c" strokeWidth={1.5} /><path d="M40,30.5 l6,-.2" stroke="#9aa0ad" strokeWidth={1.4} /><path d="M5,2 L50,0 L56,22 L10,23Z" fill={mix('#1a1d26', '#d6e9ff', phone.lit)} /><path d="M9,5 L48,4 L50,10 L11,11Z" fill="#3a7bd5" opacity={phone.lit} /><path d="M8,4 L30,3 L20,20 L11,21Z" fill="#fff" opacity={.12} />
     {phone.lit > 0 && <ellipse cx={30} cy={12} rx={60} ry={22} fill="#9cc8ff" opacity={.18 * phone.lit} />}</g>}
-  {ix != null && <g transform={`translate(${ix},-30)`}>
+  {ix != null && <g transform={`translate(${ix},-30) rotate(${-86 * up} 0 36) translate(0,${-4 * up})`}>
     {/* утюг: подошва, корпус, прозрачный бак, ручка, регулятор, провод */}
     <path d="M-30,10 Q-60,-30 -120,-60" stroke={dk('#2a2b30')} strokeWidth={5} fill="none" />
     <path d="M0,36 L128,36 Q146,30 150,22 L132,22Z" fill={dk('#c9ccd2')} /><path d="M0,30 L150,22 L150,26 Q146,34 128,40 L0,40Z" fill={dk('#8a8e96')} />

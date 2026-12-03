@@ -20,7 +20,9 @@ export const NoodleCup: React.FC<{ t: number; k?: number; a?: number; fork?: boo
     <path d={`M${-RX},0 L${-BX},${H} A${BX},${BY} 0 0 0 ${BX},${H} L${RX},0Z`} fill={`url(#${id}b)`} />
     {/* этикетка-полоса по изгибу */}
     {label && <g><path d={`M${-RX + 12},70 A${RX - 12},${RY} 0 0 0 ${RX - 12},70 L${RX - 22},150 A${RX - 22},${RY - 4} 0 0 1 ${-RX + 22},150Z`} fill={`url(#${id}y)`} />
-      <text x={0} y={128} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={30} fill={dk('#8a1016')} transform="scale(1,1.15)">ДОШИРАК</text>
+      {/* v11: надпись по дуге стакана (как этикетка на цилиндре), не прямая */}
+      <path id={id + 'arc'} d={`M${-RX + 22},120 A${RX - 22},${RY - 2} 0 0 0 ${RX - 22},120`} fill="none" />
+      <text fontFamily="Unb" fontWeight={900} fontSize={34} fill={dk('#8a1016')} letterSpacing={1}><textPath href={`#${id}arc`} startOffset="50%" textAnchor="middle">ДОШИРАК</textPath></text>
       <path d={`M${-RX + 18},78 A${RX - 18},${RY} 0 0 0 ${RX - 18},78`} fill="none" stroke="#fff" strokeWidth={3} opacity={.35} /></g>}
     <path d={`M${-RX + 20},20 L${-BX + 14},${H - 10}`} stroke="#fff" strokeWidth={10} opacity={.13} strokeLinecap="round" />
     {/* обод: губа, внутренняя стенка, бульон ниже края */}
