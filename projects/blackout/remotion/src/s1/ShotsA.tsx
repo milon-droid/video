@@ -7,7 +7,7 @@ import { Person, Phone, PhoneGlow, LOOKS, lightOf } from './rig';
 import { CloseArm } from './arm';
 import { Kitchen, Facade, CityView, Layer, View, Crows, IronBoard } from './sets';
 import { ChatScreen, WatchFace } from './ui';
-import { usePlates, PImg, Cam, Flock, Landmark, WaveCity, flick } from './plates';
+import { usePlates, PImg, Cam, Flock, FlockShadows, TreeShadow, Landmark, WaveCity, flick } from './plates';
 
 // ── 1. ХУК: лицо в темноте, «Не доставлено» в очках, «5 минут», удар в дверь, перемотка ──
 export const Hook: React.FC<ShotP> = ({ t }) => {
@@ -90,13 +90,14 @@ export const Title: React.FC<ShotP> = ({ t }) => {
 
 // ── 3. ФАСАД: подъём камеры к окну 3 этажа, вороны молча летят на восток ──
 export const FacadeShot: React.FC<ShotP> = ({ t }) => {
-  usePlates(['historic-street.jpg']);
+  usePlates(['historic-street-clean.jpg']);
   const tilt = ease(t, .2, 5.2, io); const [hx, hy] = handheld(t, 2, 'fc');
   return (<AbsoluteFill style={{ background: '#0a1028' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
-    <Cam z={lerp(1.42, 1.18, tilt)} px={lerp(.58, .62, tilt) + hx / 3000} py={lerp(.72, .38, tilt) + hy / 3000} r={lerp(1.2, -.6, tilt)}><PImg src="historic-street.jpg" />
+    <Cam z={lerp(1.42, 1.18, tilt)} px={lerp(.58, .62, tilt) + hx / 3000} py={lerp(.72, .38, tilt) + hy / 3000} r={lerp(1.2, -.6, tilt)}><PImg src="historic-street-clean.jpg" /><TreeShadow t={t} x={1120} y={360} s={1.15} />
       {/* окно кухни на 2 этаже: тёплый свет чуть дышит */}
       <rect x={846} y={600} width={46} height={84} fill="#ffcf7a" opacity={.25 + .12 * Math.sin(t * 3)} style={{ mixBlendMode: 'screen' } as any} /></Cam>
     {/* сотни ворон: поток над городом на юг, к горам; близкие проносятся мимо камеры */}
+    <FlockShadows t={t} t0={-.6} n={620} dx={1} dy={-.42} />
     <Flock t={t} t0={-.6} n={620} dx={1} dy={-.42} />
     <rect width={1080} height={1920} fill="#0a1236" opacity={.12} />
   </svg></AbsoluteFill>);

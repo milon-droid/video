@@ -20,8 +20,11 @@ export const flick = (t: number, at: number, seed = 1) => {
 };
 
 // камера по картинке: z — масштаб, (px,py) — точка в долях кадра, на которую смотрим, r — поворот
-export const Cam: React.FC<{ z: number; px?: number; py?: number; r?: number; children: React.ReactNode }> = ({ z, px = .5, py = .5, r = 0, children }) => (
-  <g transform={`translate(540,960) rotate(${r}) scale(${z}) translate(${-px * 1080},${-py * 1920})`}>{children}</g>);
+// v10: точка взгляда ограничена так, чтобы картинка всегда закрывала кадр (отзыв «видны чёрные края»); запас — на поворот r
+export const Cam: React.FC<{ z: number; px?: number; py?: number; r?: number; children: React.ReactNode }> = ({ z, px = .5, py = .5, r = 0, children }) => {
+  const m = Math.abs(r) * .02 + .004; const z2 = Math.max(z, 1 + 2 * m); const hx = .5 / z2 + m, hy = .5 / z2 + m;
+  const cx = clamp(px, hx, 1 - hx), cy = clamp(py, hy, 1 - hy);
+  return <g transform={`translate(540,960) rotate(${r}) scale(${z2}) translate(${-cx * 1080},${-cy * 1920})`}>{children}</g>; };
 
 // ориентир: свет есть → гаснет (lit сверху с прозрачностью)
 export const Landmark: React.FC<{ lit: string; dark: string; on: number }> = ({ lit, dark, on }) => (<g>
@@ -38,19 +41,32 @@ export const WaveCity: React.FC<{ lit: string; dark: string; k: number; t: numbe
 
 // стая ворон: сотни птиц, три плана (близкие крупные пролетают мимо камеры), машут крыльями, летят на юг (к горам, вглубь кадра)
 const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const birdAt = (i: number, t: number, t0: number, dx: number, dy: number) => {
+  const d = hash(i * 3.1); const near = d > .93, mid = d > .7; const s = near ? lerp(2.2, 3.4, hash(i)) : mid ? lerp(.8, 1.3, hash(i + 9)) : lerp(.28, .55, hash(i + 5));
+  const sp = near ? 900 : mid ? 340 : 150; const tt = t - t0 - hash(i * 7) * 4.2; if (tt < 0) return null;
+  const lane = (hash(i * 1.7) - .5) * (near ? 1600 : 900) * (1 - .4 * Math.abs(hash(i * 5.5) - .5));
+  const x = -260 + tt * sp * dx + noise('cx' + i, t, .4) * 40, y = 820 + lane + tt * sp * dy + noise('cy' + i, t, .5) * 30;
+  if (x > 1400 || y < -300) return null; return { x, y, s, near, mid };
+};
+const wing = (fl: number) => `M-24,${-fl * 12} Q-12,${-6 - fl * 4} 0,0 Q12,${-6 - fl * 4} 24,${-fl * 12} Q12,${-1 - fl * 2} 0,6 Q-12,${-1 - fl * 2} -24,${-fl * 12}Z`;
 export const Flock: React.FC<{ t: number; n?: number; t0?: number; dx?: number; dy?: number; color?: string }> = ({ t, n = 260, t0 = 0, dx = 1, dy = -.35, color = '#07070c' }) => (<g fill={color}>
-  {Array.from({ length: n }, (_, i) => {
-    const d = hash(i * 3.1); const near = d > .93, mid = d > .7; const s = near ? lerp(2.2, 3.4, hash(i)) : mid ? lerp(.8, 1.3, hash(i + 9)) : lerp(.28, .55, hash(i + 5));
-    const sp = near ? 900 : mid ? 340 : 150; const tt = t - t0 - hash(i * 7) * 4.2; if (tt < 0) return null;
-    // поток: широкая лента, в центре гуще
-    const lane = (hash(i * 1.7) - .5) * (near ? 1600 : 900) * (1 - .4 * Math.abs(hash(i * 5.5) - .5));
-    const x = -260 + tt * sp * dx + noise('cx' + i, t, .4) * 40, y = 820 + lane + tt * sp * dy + noise('cy' + i, t, .5) * 30;
-    if (x > 1400 || y < -300) return null;
-    const fl = Math.sin(t * (near ? 9 : 13) + i * 2.3);
-    return <g key={i} transform={`translate(${x},${y}) scale(${s})`}>
-      <path d={`M-24,${-fl * 12} Q-12,${-6 - fl * 4} 0,0 Q12,${-6 - fl * 4} 24,${-fl * 12} Q12,${-1 - fl * 2} 0,6 Q-12,${-1 - fl * 2} -24,${-fl * 12}Z`} />
-      <path d="M0,-3 L10,-1 L0,4Z" /><path d="M-2,3 L-10,8 L-4,8Z" /></g>;
+  {Array.from({ length: n }, (_, i) => { const b = birdAt(i, t, t0, dx, dy); if (!b) return null;
+    const fl = Math.sin(t * (b.near ? 9 : 13) + i * 2.3);
+    return <g key={i} transform={`translate(${b.x},${b.y}) scale(${b.s})`}><path d={wing(fl)} /><path d="M0,-3 L10,-1 L0,4Z" /><path d="M-2,3 L-10,8 L-4,8Z" /></g>;
   })}</g>);
+// v10: тени птиц скользят по фасаду и улице (умножение: на светлой стене видны, на тёмном небе почти нет)
+export const FlockShadows: React.FC<{ t: number; n?: number; t0?: number; dx?: number; dy?: number; ox?: number; oy?: number }> = ({ t, n = 260, t0 = 0, dx = 1, dy = -.35, ox = 130, oy = 420 }) => (<g fill="#2a1a0c" opacity={.34} style={{ mixBlendMode: 'multiply', filter: 'blur(3px)' } as any}>
+  {Array.from({ length: n }, (_, i) => { const b = birdAt(i, t, t0, dx, dy); if (!b || !b.mid) return null; const fl = Math.sin(t * (b.near ? 9 : 13) + i * 2.3);
+    return <g key={i} transform={`translate(${b.x + ox},${b.y + oy}) scale(${b.s * 1.15},${b.s * .8})`}><path d={wing(fl)} /></g>; })}</g>);
+// v10: качающаяся тень дерева на стене (ветка из-за кадра справа)
+export const TreeShadow: React.FC<{ t: number; x: number; y: number; s?: number }> = ({ t, x, y, s = 1 }) => {
+  const a = 2.6 * Math.sin(t * 1.25) + .9 * Math.sin(t * 3.1 + 1); const leaf = (lx: number, ly: number, r: number, k: number) => <g key={lx + '-' + ly} transform={`translate(${lx},${ly}) rotate(${k * 40 + Math.sin(t * 4 + k) * 8})`}>
+    <path d={`M0,0 Q${r * .7},${-r * .5} ${r * .9},${-r * 1.3} Q${r * .2},${-r * .9} 0,${-r * 1.6} Q${-r * .2},${-r * .9} ${-r * .9},${-r * 1.3} Q${-r * .7},${-r * .5} 0,0Z`} /></g>;
+  return (<g transform={`translate(${x},${y}) scale(${s}) rotate(${a})`} fill="#3a2410" stroke="#3a2410" opacity={.3} style={{ mixBlendMode: 'multiply', filter: 'blur(2.5px)' } as any}>
+    <path d="M40,-20 Q-60,80 -150,180 Q-200,240 -230,330" fill="none" strokeWidth={14} strokeLinecap="round" />
+    <path d="M-60,80 Q-120,70 -180,40 M-120,150 Q-100,220 -60,260 M-180,230 Q-240,220 -280,250 M-200,290 Q-170,340 -150,380" fill="none" strokeWidth={7} strokeLinecap="round" />
+    {[[-180, 40, 30, 1], [-200, 70, 26, 2], [-150, 30, 24, 3], [-60, 265, 30, 4], [-40, 240, 24, 5], [-285, 255, 28, 6], [-260, 280, 24, 7], [-150, 385, 30, 8], [-130, 400, 22, 9], [-110, 120, 22, 10], [-230, 330, 26, 11], [-250, 360, 22, 12]].map(([lx, ly, r, k]) => leaf(lx, ly, r, k))}
+  </g>); };
 
 // мягкое отключение: короткое «подмигивание», потом свет уходит за ~0,45 с (без резкого щелчка в кадре)
 export const softOff = (t: number, off: number) => { const dip = t > off - .42 && t < off - .3 ? .55 : t > off - .2 && t < off - .14 ? .75 : 1; return clamp(1 - (t - off) / .45) * dip; };

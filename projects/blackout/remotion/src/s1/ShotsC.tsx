@@ -29,23 +29,29 @@ export const Off: React.FC<ShotP> = ({ t, T }) => {
 // ── 26. ВОЛНА v9: ориентиры гаснут по очереди (без подписей), кадры перетекают наплывом; районы гаснут один за другим; вся панорама с запада ──
 export const LM = [
   { lit: 'kbtu-lit.jpg', dark: 'kbtu-blackout.jpg', a: 0, b: 2.0, off: 1.3, py: .42 },
-  { lit: 'hotel-kazakhstan-lit.jpg', dark: 'hotel-kazakhstan-blackout.jpg', a: 1.6, b: 3.6, off: 2.9, py: .3 },
-  { lit: 'ascension-cathedral-lit.jpg', dark: 'ascension-cathedral-blackout.jpg', a: 3.2, b: 5.2, off: 4.5, py: .4 },
+  { lit: 'hotel-kazakhstan-lit.jpg', dark: 'hotel-kazakhstan-blackout.jpg', a: 2.0, b: 3.6, off: 2.9, py: .36 },
+  { lit: 'ascension-cathedral-lit.jpg', dark: 'ascension-cathedral-blackout.jpg', a: 3.6, b: 5.2, off: 4.5, py: .4 },
 ];
-export const WAVE_DIST = { a: 4.8, b: 7.6, t0: 5.25, step: .42 }, WAVE_WIDE = { a: 7.2, b: 9.8 };
 const fadeWin = (t: number, a: number, b: number, f = .4) => clamp((t - a) / f) * clamp((b - t) / f);
+// v10 «динамичнее монтажом»: жёсткие склейки с рывком камеры (вход сбоку + смаз), наезд, на щелчке света — толчок кадра
+export const WAVE_DIST = { a: 5.2, b: 7.4, t0: 5.3, step: .36 }, WAVE_WIDE = { a: 7.4, b: 9.8 };
+const whip = (lt: number, dir = 1) => { const k = 1 - out(clamp(lt / .2)); return { x: k * 160 * dir, blur: k * 10 }; };
+const jolt = (t: number, at: number) => { const k = t > at && t < at + .35 ? Math.exp(-(t - at) * 12) : 0; return [Math.sin(t * 90) * 14 * k, Math.cos(t * 77) * 10 * k, 1 + .04 * k] as const; };
 export const Wave: React.FC<ShotP> = ({ t }) => {
   usePlates([...LM.flatMap(l => [l.lit, l.dark]), 'city-lit.jpg', 'city-blackout.jpg']);
   const [hx, hy] = handheld(t, 2, 'wv'); const D = WAVE_DIST, W = WAVE_WIDE;
-  const wk = ease(t, W.a + .4, W.b - .5, (x: number) => x);
+  const wk = ease(t, W.a + .3, W.b - .5, (x: number) => x);
+  const seg = (a: number, b: number) => t >= a && t < b;
   return (<AbsoluteFill><Frame bg="#03050b">
-    {LM.map((l, i) => { if (t >= l.b + .05) return null; const o = i === 0 ? 1 : clamp((t - l.a) / .4); if (o <= 0) return null; const lt = t - l.a;
-      return <g key={i} opacity={o}><Cam z={lerp(1.06, 1.18, clamp(lt / 2))} px={.5 + hx / 2500} py={l.py + hy / 2500} r={lerp(-.5, .5, clamp(lt / 2))}><Landmark lit={l.lit} dark={l.dark} on={softOff(t, l.off)} /></Cam></g>; })}
+    {LM.map((l, i) => { if (!seg(l.a, l.b)) return null; const lt = t - l.a; const w = whip(lt, i % 2 ? -1 : 1); const [jx, jy, jz] = jolt(t, l.off);
+      return <g key={i} transform={`translate(${w.x + jx},${jy})`} style={w.blur > .5 ? { filter: `blur(${w.blur}px)` } : undefined}><Cam z={lerp(1.08, 1.26, out(clamp(lt / (l.b - l.a)))) * jz} px={.5 + hx / 2500} py={l.py + hy / 2500} r={lerp(-.6, .6, clamp(lt / 2))}><Landmark lit={l.lit} dark={l.dark} on={softOff(t, l.off)} /></Cam></g>; })}
     {/* районы: камера ведёт по городу слева направо, кварталы гаснут полосами */}
-    {t > D.a && t < D.b + .05 && <g opacity={clamp((t - D.a) / .4)}><Cam z={1.75} px={lerp(.36, .62, clamp((t - D.a) / (D.b - D.a))) + hx / 2500} py={.47 + hy / 2500}><Districts lit="city-lit.jpg" dark="city-blackout.jpg" t={t} t0={D.t0} step={D.step} n={6} id="dst" /></Cam></g>}
-    {t > W.a && <g opacity={clamp((t - W.a) / .4)}><Cam z={lerp(1.15, 1.05, ease(t, W.a, W.b))} px={.5 + hx / 2500} py={.45 + hy / 2500}><WaveCity lit="city-lit.jpg" dark="city-blackout.jpg" k={wk} t={t} id="wvm" />
+    {seg(D.a, D.b) && (() => { const w = whip(t - D.a, -1); return <g transform={`translate(${w.x},0)`} style={w.blur > .5 ? { filter: `blur(${w.blur}px)` } : undefined}><Cam z={1.75} px={lerp(.36, .62, clamp((t - D.a) / (D.b - D.a))) + hx / 2500} py={.47 + hy / 2500}><Districts lit="city-lit.jpg" dark="city-blackout.jpg" t={t} t0={D.t0} step={D.step} n={6} id="dst" /></Cam></g>; })()}
+    {t >= W.a && (() => { const w = whip(t - W.a, 1); return <g transform={`translate(${w.x},0)`} style={w.blur > .5 ? { filter: `blur(${w.blur}px)` } : undefined}><Cam z={lerp(1.18, 1.05, ease(t, W.a, W.b))} px={.5 + hx / 2500} py={.45 + hy / 2500}><WaveCity lit="city-lit.jpg" dark="city-blackout.jpg" k={wk} t={t} id="wvm" />
       {Array.from({ length: 70 }, (_, j) => { const x = (j * 157) % 1080, y = (j * 89) % 520; return <circle key={j} cx={x} cy={y} r={1 + (j % 3) * .7} fill="#fff" opacity={clamp((wk * 1.15 - x / 1080)) * (.4 + .4 * Math.sin(t * 3 + j))} />; })}</Cam>
-      <Back who="dias" x={900} y={1500} s={1.5} t={t} /></g>}
+      <Back who="dias" x={900} y={1500} s={1.5} t={t} /></g>; })()}
+    {/* вспышка-склейка: 2 кадра светлее на каждом стыке */}
+    {[2.0, 3.6, D.a, W.a].map((c, i) => t >= c && t < c + .07 ? <rect key={i} width={1080} height={1920} fill="#cfe2ff" opacity={.35} /> : null)}
   </Frame>
     <div style={{ position: 'absolute', left: 60, top: 250, fontFamily: 'Unb', fontWeight: 800, fontSize: 34, color: '#cfe2ff', opacity: fadeWin(t, W.a + .2, W.b - .6) }}>З ━━━━━━━━━━━━▶ В</div>
   </AbsoluteFill>);
