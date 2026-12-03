@@ -120,7 +120,7 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
       <rect x={RX0} y={RCY} width={RX1 - RX0} height={RFY - RCY} fill={`url(#${id}wall)`} /><rect x={RX0} y={RCY} width={RX1 - RX0} height={RFY - RCY} fill={`url(#${id}wp)`} />
       <rect x={RX0} y={RCY} width={RX1 - RX0} height={50} fill={dk('#efe3cc')} /><rect x={RX0} y={RCY + 50} width={RX1 - RX0} height={8} fill={dk('#7a5a40')} opacity={.5} />
       <rect x={RX0} y={880} width={RX1 - RX0} height={270} fill={dk('#7a4e36')} /><rect x={RX0} y={872} width={RX1 - RX0} height={16} fill={dk('#a8774f')} />
-      {Array.from({ length: 13 }, (_, i) => <rect key={'pn' + i} x={RX0 + 16 + i * 153} y={912} width={125} height={200} rx={5} fill="none" stroke={dk('#5e3a26')} strokeWidth={5} />)}
+      {/* v11: филёнки только на задней стене, не вылезают за угол */}{Array.from({ length: 8 }, (_, i) => <rect key={'pn' + i} x={RX0 + 16 + i * 153} y={912} width={125} height={200} rx={5} fill="none" stroke={dk('#5e3a26')} strokeWidth={5} />)}
       <rect x={RX0} y={RFY - 30} width={RX1 - RX0} height={30} fill={dk('#3a2418')} />
       {/* окно: откос (глубина проёма), рама, город */}
       <path d={`M${W0 - 40},${WY0 - 40} L${W1 + 40},${WY0 - 40} L${W1},${WY0} L${W0},${WY0}Z`} fill={dk('#cfc2a8')} /><path d={`M${W0 - 40},${WY0 - 40} L${W0},${WY0} L${W0},${WY1} L${W0 - 40},${WY1 + 30}Z`} fill={dk('#e2d6bc')} />
