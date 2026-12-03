@@ -11,8 +11,8 @@ export type Light = { dark?: number; tv?: number; rim?: string };
 type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean;
   top: string; top2: string; sleeve: 'short' | 'long'; pants: string; shoe: string; sole: string; over?: string };
 export const LOOKS: Record<Who, LookT> = {
-  dias: { skin: '#EDBE98', hair: '#1D1A24', hair2: '#4A4560', iris: '#5A3A22', sw: 116, jaw: .9, glasses: true, top: '#F4F1EA', top2: '#DAD4C8', sleeve: 'short', pants: '#22242C', shoe: '#F2F2F0', sole: '#C9C9C9' },
-  beka: { skin: '#CF9568', hair: '#17120F', hair2: '#3A2E26', iris: '#3A2414', sw: 136, jaw: 1.02, top: '#1F3A8F', top2: '#FFFFFF', sleeve: 'long', pants: '#8A8F9A', shoe: '#16171B', sole: '#F2F2F2' },
+  dias: { skin: '#EDBE98', hair: '#231C2A', hair2: '#6A5A78', iris: '#5A3A22', sw: 114, jaw: .88, glasses: true, top: '#D9A23A', top2: '#FFFFFF', sleeve: 'long', pants: '#2A2C36', shoe: '#F2F2F0', sole: '#C9C9C9' },
+  beka: { skin: '#CF9568', hair: '#17120F', hair2: '#5A3E2A', iris: '#3A2414', sw: 134, jaw: 1.0, top: '#8E2436', top2: '#E8E0D8', sleeve: 'long', pants: '#1E1F25', shoe: '#F2F2F0', sole: '#C83A3A' },
   alik: { skin: '#F0C7A2', hair: '#4A2A16', hair2: '#8A5430', iris: '#2F6A4A', sw: 112, jaw: .88, top: '#B4532E', top2: '#5E2414', sleeve: 'long', pants: '#33507E', shoe: '#6A4026', sole: '#2A1A10', over: '#1C1C22' },
   anchor: { skin: '#F2CDAE', hair: '#241418', hair2: '#6A3A40', iris: '#4A2A1A', sw: 100, jaw: .8, fem: true, top: '#1E2A44', top2: '#EFE6DA', sleeve: 'long', pants: '#1E2A44', shoe: '#1A1416', sole: '#1A1416' },
 };
@@ -94,15 +94,23 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
 // ── волосы: задняя масса и передние пряди с бликом ──
 const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string }> = ({ who, lt, hx, back, uid }) => {
   const P = LOOKS[who]; const o = hx * 16; const c = P.hair, hl = mix(P.hair2, '#fff', lt.d > .5 ? 0 : .1);
-  if (who === 'dias') return back ? <path d="M-96,-10 Q-104,-120 0,-136 Q104,-122 98,-10 Q96,40 86,60 L-86,60 Q-98,40 -96,-10Z" fill={lt.sh(c)} />
-    : <g><Cel id={uid + 'h'} lt={lt} c={c} off={10} d={`M-98,-6 Q-108,-118 -10,-140 Q96,-144 104,-40 Q106,-8 96,10 Q92,-34 76,-50 L66,-22 L52,-56 L30,-30 L18,-66 L${-6 + o},-30 L${-22 + o},-70 L${-44 + o},-36 L-60,-64 L-74,-30 L-82,-48 Q-92,-26 -98,-6Z`} />
-      <path d={`M${-56 + o},-110 Q${0 + o},-136 ${62 + o},-104`} stroke={hl} strokeWidth={10} fill="none" strokeLinecap="round" opacity={.8} />
-      <path d={`M${-30 + o},-100 Q${-14 + o},-80 ${-22 + o},-70 M${20 + o},-104 Q${30 + o},-86 ${18 + o},-66`} stroke={lt.sh(c)} strokeWidth={4} fill="none" /></g>;
-  if (who === 'beka') return back ? null : <g>
-    <Cel id={uid + 'h'} lt={lt} c={mix(P.hair, P.skin, .35)} off={8} d="M-96,10 Q-100,-104 0,-128 Q100,-104 96,10 Q92,-40 80,-60 Q0,-80 -80,-60 Q-92,-40 -96,10Z" />
-    <Cel id={uid + 'h2'} lt={lt} c={c} off={8} d="M-84,-56 Q-80,-118 0,-132 Q82,-118 86,-56 Q40,-76 0,-74 Q-44,-76 -84,-56Z" />
-    <path d="M-72,-50 L-50,-60 M60,-62 L82,-46" stroke={mix(P.skin, '#000', .1)} strokeWidth={3} opacity={.7} />
-    <path d={`M${-40 + o},-118 Q${10 + o},-130 ${50 + o},-114`} stroke={hl} strokeWidth={8} fill="none" strokeLinecap="round" opacity={.7} /></g>;
+  // пряди-«капли»: корень (x0,y0) → кончик (x1,y1), ширина w, изгиб b
+  const lock = (x0: number, y0: number, x1: number, y1: number, w: number, b = 0) => { const a = Math.atan2(y1 - y0, x1 - x0), nx = -Math.sin(a), ny = Math.cos(a), mx = (x0 + x1) / 2 + nx * b, my = (y0 + y1) / 2 + ny * b;
+    return `M${x0 + nx * w},${y0 + ny * w} Q${mx + nx * w * .7},${my + ny * w * .7} ${x1},${y1} Q${mx - nx * w * .7},${my - ny * w * .7} ${x0 - nx * w},${y0 - ny * w} Q${x0 - Math.cos(a) * w * 1.2},${y0 - Math.sin(a) * w * 1.2} ${x0 + nx * w},${y0 + ny * w}Z`; };
+  const Locks: React.FC<{ ls: number[][]; col: string; tip?: string }> = ({ ls, col, tip }) => (<g>{ls.map(([x0, y0, x1, y1, w, b], i) => { const d = lock(x0 + o * .5, y0, x1 + o, y1, w, b);
+    return (<g key={i}><path d={d} fill={lt.sh(col)} /><path d={d} fill={lt.lit(col)} transform={`translate(${lt.dir[0] * 6},${lt.dir[1] * 6}) scale(.94)`} style={{ transformOrigin: `${x0}px ${y0}px`, transformBox: 'view-box' } as any} />
+      {tip && <path d={lock(lerp(x0, x1, .55) + o * .7, lerp(y0, y1, .55), x1 + o, y1, w * .5, b * .4)} fill={lt.lit(tip)} />}
+      <path d={`M${lerp(x0, x1, .2) + o * .5},${lerp(y0, y1, .2)} Q${lerp(x0, x1, .45) + o * .7 + (b || 0) * .4},${lerp(y0, y1, .45)} ${lerp(x0, x1, .65) + o * .8},${lerp(y0, y1, .65)}`} stroke={hl} strokeWidth={4} fill="none" strokeLinecap="round" opacity={.75} /></g>); })}</g>);
+  if (who === 'dias') { // пушистая укладка, шторки-чёлка на пробор
+    if (back) return <path d="M-102,-30 Q-116,-134 0,-154 Q116,-136 102,-30 Q98,-10 90,0 L-90,0 Q-98,-10 -102,-30Z" fill={lt.sh(c)} />;
+    return (<g><Cel id={uid + 'h'} lt={lt} c={c} off={10} d="M-98,-40 Q-110,-130 0,-150 Q110,-132 98,-40 Q70,-96 0,-100 Q-70,-96 -98,-40Z" />
+      <Locks col={c} ls={[[-60, -128, -100, -64, 24, -8], [62, -128, 102, -64, 24, 8], [-30, -148, 30, -152, 24, -14], [-8, -140, -92, -48, 30, -22], [14, -140, 94, -48, 30, 22], [-14, -134, -64, -40, 28, -14], [18, -134, 68, -40, 28, 14], [-4, -128, -30, -62, 22, -6], [10, -128, 34, -62, 22, 6]]} /></g>); }
+  if (who === 'beka') { // текстурный кроп: короткие виски, торчащие пряди с медными кончиками
+    if (back) return null;
+    return (<g><Cel id={uid + 'h'} lt={lt} c={mix(P.hair, P.skin, .45)} off={8} d="M-96,14 Q-100,-100 0,-124 Q100,-100 96,14 Q92,-40 80,-62 Q0,-80 -80,-62 Q-92,-40 -96,14Z" />
+      <Cel id={uid + 'h2'} lt={lt} c={c} off={8} d="M-82,-58 Q-84,-120 0,-136 Q84,-120 84,-58 Q40,-74 0,-72 Q-42,-74 -82,-58Z" />
+      <Locks col={c} tip="#9A5A30" ls={[[-70, -84, -50, -136, 26, -14], [-44, -100, -14, -146, 28, -12], [-14, -108, 24, -150, 28, -10], [16, -108, 56, -144, 26, -8], [44, -100, 84, -128, 24, -6], [66, -84, 100, -100, 20, -4], [-30, -80, 14, -126, 22, -8], [10, -84, 50, -118, 20, -6]]} />
+      <path d="M-86,-30 l22,-8 M-88,-16 l20,-6" stroke={mix(P.skin, '#000', .18)} strokeWidth={3} opacity={.8} /></g>); }
   if (who === 'alik') { const cs = [[-92, -20, 28], [-96, -62, 30], [-74, -100, 32], [-38, -126, 32], [4, -134, 32], [44, -124, 32], [80, -98, 30], [98, -60, 28], [96, -18, 26], [-60, -70, 28], [-20, -86, 30], [22, -90, 30], [60, -72, 28]];
     return back ? <g fill={lt.sh(c)}>{cs.slice(0, 9).map(([x, y, r], i) => <circle key={i} cx={x * 1.06} cy={y + 6} r={r + 6} />)}</g>
       : <g>{cs.map(([x, y, r], i) => <g key={i}><circle cx={x + (y < -80 ? o * .6 : o * .3)} cy={y} r={r} fill={lt.sh(c)} /><circle cx={x + (y < -80 ? o * .6 : o * .3) + lt.dir[0] * 7} cy={y + lt.dir[1] * 7} r={r - 5} fill={lt.lit(c)} />
@@ -139,7 +147,6 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
     return (<g key={'a' + sx}>
       <Cel id={k()} lt={lt} c={skinArm ? P.skin : sleeveC} d={limb(sX, sY, eX, eY, hX, hY, w + 2, w - 1, w - (skinArm ? 8 : 4))} />
       {shortSl && <Cel id={k()} lt={lt} c={top} d={cap(sX, sY, lerp(sX, eX, .45), lerp(sY, eY, .45), w + 3, w + 2)} />}
-      {who === 'beka' && <path d={`M${sX + sx * 22},${sY} L${eX + sx * 24},${eY} L${lerp(eX, hX, .85) + sx * 18},${lerp(eY, hY, .85)}`} fill="none" stroke="#fff" strokeWidth={6} opacity={.9 * (1 - lt.d * .7)} strokeLinejoin="round" />}
       {!skinArm && <path d={cap(lerp(eX, hX, .86), lerp(eY, hY, .86), lerp(eX, hX, .92), lerp(eY, hY, .92), w + 1, w + 1)} fill={lt.sh(sleeveC)} />}
       {who === 'beka' && sx === -1 && <g transform={`translate(${lerp(eX, hX, .78)},${lerp(eY, hY, .78)})`}><rect x={-27} y={-24} width={54} height={48} rx={14} fill="#0d0f14" /><rect x={-21} y={-18} width={42} height={36} rx={9} fill={talk ? '#3b6dff' : '#1b2a55'} /></g>}
       {who === 'alik' && sx === -1 && <g transform={`translate(${lerp(eX, hX, .78)},${lerp(eY, hY, .78)})`}><rect x={-30} y={-9} width={60} height={18} fill="#5a3a22" /><circle r={18} fill="#d8c08a" stroke="#6a5030" strokeWidth={4} /><circle r={13} fill="#f6efe0" /><path d={`M0,0 L0,-10 M0,0 L${Math.sin(t * 6) * 9},${Math.cos(t * 6) * 9}`} stroke="#222" strokeWidth={2} /></g>}
@@ -162,9 +169,12 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
       <path d={`M-36,96 Q0,128 36,96 L36,74 L-36,74Z`} fill="#2a0e14" opacity={.22} />
       {/* корпус и одежда */}
       <Cel id={k()} lt={lt} c={top} d={torso}>
-        {who === 'dias' && !jacket && <><path d={`M-34,${150 + br} Q0,${196 + br} 34,${150 + br}`} fill="none" stroke={lt.sh(P.top2)} strokeWidth={10} /><path d={`M-80,560 L80,560`} stroke={lt.sh(P.top2)} strokeWidth={8} /></>}
+        {who === 'dias' && !jacket && <><path d={`M${-sw * .82},565 L${sw * .82},565`} stroke={lt.sh(P.top)} strokeWidth={34} /><g opacity={.5}>{[-60, -20, 20, 60].map(px => <path key={px} d={`M${px},${200 + br} L${px * .95},540`} stroke={lt.sh(P.top)} strokeWidth={5} />)}</g>
+          <path d={`M-40,${150 + br} Q0,${184 + br} 40,${150 + br}`} fill="none" stroke={lt.sh(P.top)} strokeWidth={14} /><path d={`M-38,${148 + br} L-6,${196 + br} L-30,${200 + br}Z M38,${148 + br} L6,${196 + br} L30,${200 + br}Z`} fill={lt.lit('#FFFFFF')} /></>}
         {jacket && <><path d={`M-42,${150 + br} Q0,${190 + br} 42,${150 + br}`} fill="none" stroke="#151c2e" strokeWidth={22} /><path d="M0,190 L0,580" stroke="#c9b06a" strokeWidth={5} /><path d={`M${-sw * .82},560 L${sw * .82},560`} stroke="#151c2e" strokeWidth={30} /><rect x={-sw * .6} y={330} width={40} height={6} fill="#c9b06a" /></>}
-        {who === 'beka' && <><path d="M-4,170 L-4,580" stroke="#d8d8d8" strokeWidth={6} /><path d={`M-46,${150 + br} Q0,${186 + br} 46,${150 + br}`} fill="none" stroke="#132760" strokeWidth={24} /><path d={`M${-sw * .85},560 L${sw * .85},560`} stroke="#132760" strokeWidth={26} /><path d="M-110,260 l40,0" stroke="#fff" strokeWidth={8} opacity={.7} /></>}
+        {who === 'beka' && <><path d={`M-70,${150 + br} Q0,${120 + br} 70,${150 + br} Q60,${210 + br} 0,${214 + br} Q-60,${210 + br} -70,${150 + br}Z`} fill={lt.sh(P.top)} /><path d={`M-50,${156 + br} Q0,${196 + br} 50,${156 + br}`} fill="none" stroke={lt.lit(P.top)} strokeWidth={8} />
+          <path d={`M-18,${200 + br} l-4,110 M18,${200 + br} l4,110`} stroke={lt.lit(P.top2)} strokeWidth={5} strokeLinecap="round" /><circle cx={-22} cy={312 + br} r={6} fill={lt.lit(P.top2)} /><circle cx={22} cy={312 + br} r={6} fill={lt.lit(P.top2)} />
+          <path d="M-80,400 L80,400 L96,520 L-96,520Z" fill={lt.sh(P.top)} opacity={.7} /><path d={`M${-sw * .84},565 L${sw * .84},565`} stroke={lt.sh(P.top)} strokeWidth={34} /></>}
         {who === 'alik' && <><g opacity={.35}>{[-80, -40, 40, 80].map(px => <path key={px} d={`M${px},150 L${px * .9},600`} stroke={P.top2} strokeWidth={10} />)}{[240, 320, 400, 480].map(py => <path key={py} d={`M${-sw},${py} L${sw},${py}`} stroke={P.top2} strokeWidth={8} />)}</g>
           <path d={`M-40,150 L-26,600 L26,600 L40,150 Q0,190 -40,150Z`} fill={lt.lit(P.over || '#111')} /><path d={`M-40,150 L-8,230 M40,150 L8,230`} stroke={lt.sh(P.top)} strokeWidth={12} /></>}
         {who === 'anchor' && <><path d={`M-34,${148 + br} L0,${250 + br} L34,${148 + br}Z`} fill={lt.lit(P.top2)} /><path d={`M-40,${150 + br} L-6,${310 + br} L-30,330 M40,${150 + br} L6,${310 + br} L30,330`} stroke="#121a2c" strokeWidth={10} fill="none" /><circle cx={0} cy={210} r={6} fill="#f2d27a" /></>}
