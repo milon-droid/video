@@ -4,6 +4,7 @@ import { Ep1Native } from "./ep1/Ep1";
 import { CharTest } from "./CharTest";
 import { S1Test } from "./s1/Test";
 import { S1City } from "./s1/TestCity";
+import { DiasV } from "./s1/TestDias";
 import { S1, S1_FRAMES } from "./s1/S1";
 import { Ep1Cover } from "./ep1/Cover";
 import { Ep2, EP2_FRAMES } from "./ep2/Ep2";
@@ -27,4 +28,5 @@ export const RemotionRoot: React.FC = () => (<>
   <Composition id="S1-mute" component={S1} defaultProps={{ audio: false }} durationInFrames={S1_FRAMES} fps={30} width={720} height={1280} />
   <Still id="S1Test" component={S1Test} width={1080} height={1920} />
   <Still id="S1City" component={S1City} width={1080} height={1920} />
+  <Still id="DiasV" component={DiasV} width={1080} height={1920} />
 </>);

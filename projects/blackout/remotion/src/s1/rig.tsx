@@ -8,10 +8,10 @@ import { blink, clamp, lerp, mix, noise } from '../anim';
 export type Who = 'dias' | 'beka' | 'alik' | 'anchor';
 export type Expr = 'neutral' | 'smile' | 'grin' | 'worried' | 'shock' | 'focus' | 'sad' | 'hope' | 'annoyed';
 export type Light = { dark?: number; tv?: number; rim?: string };
-type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean;
+type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean; adult?: boolean;
   top: string; top2: string; sleeve: 'short' | 'long'; pants: string; shoe: string; sole: string; over?: string };
 export const LOOKS: Record<Who, LookT> = {
-  dias: { skin: '#F0C4A0', hair: '#1A1622', hair2: '#4A5A86', iris: '#4A2E1C', sw: 112, jaw: .84, glasses: true, top: '#7FA6D0', top2: '#5B82AE', sleeve: 'long', pants: '#23252E', shoe: '#F4F4F2', sole: '#D8D8D8', over: '#F5F2EC' },
+  dias: { skin: '#F0C4A0', hair: '#1A1622', hair2: '#4A5A86', iris: '#4A2E1C', sw: 112, jaw: .84, glasses: false, adult: true, top: '#7FA6D0', top2: '#5B82AE', sleeve: 'long', pants: '#23252E', shoe: '#F4F4F2', sole: '#D8D8D8', over: '#F5F2EC' },
   beka: { skin: '#CF9568', hair: '#17120F', hair2: '#5A3E2A', iris: '#3A2414', sw: 134, jaw: 1.0, top: '#8E2436', top2: '#E8E0D8', sleeve: 'long', pants: '#1E1F25', shoe: '#F2F2F0', sole: '#C83A3A' },
   alik: { skin: '#F0C7A2', hair: '#4A2A16', hair2: '#8A5430', iris: '#2F6A4A', sw: 112, jaw: .88, top: '#B4532E', top2: '#5E2414', sleeve: 'long', pants: '#33507E', shoe: '#6A4026', sole: '#2A1A10', over: '#1C1C22' },
   anchor: { skin: '#F2CDAE', hair: '#241418', hair2: '#6A3A40', iris: '#4A2A1A', sw: 100, jaw: .8, fem: true, top: '#1E2A44', top2: '#EFE6DA', sleeve: 'long', pants: '#1E2A44', shoe: '#1A1416', sole: '#1A1416' },
@@ -59,13 +59,13 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
   const mo = talk ? clamp(.22 + .55 * Math.abs(noise('m' + who, t, 9)) + .2 * Math.sin(t * 17)) : expr === 'shock' ? .8 : expr === 'grin' ? .4 : 0;
   const smile = expr === 'smile' || expr === 'grin' ? 1 : expr === 'hope' ? .35 : expr === 'sad' || expr === 'worried' ? -.6 : expr === 'annoyed' ? -.35 : 0;
   const open = expr === 'shock' ? 1.22 : expr === 'focus' || expr === 'annoyed' ? .8 : expr === 'smile' || expr === 'grin' ? .82 : 1;
-  const eye = (sx: number) => { const far = hx && sx === -Math.sign(hx); const k = far ? 1 - Math.abs(hx) * .3 : 1; const ex = sx * 40 + ox * (far ? .8 : 1.15), ey = 0; const h = 24 * open * bl;
+  const eye = (sx: number) => { const far = hx && sx === -Math.sign(hx); const k = far ? 1 - Math.abs(hx) * .3 : 1; const ex = sx * 40 + ox * (far ? .8 : 1.15), ey = 0; const h = 24 * open * bl * (P.adult ? .66 : 1);
     const ix = look[0] * 9, iy = look[1] * 6 + 2;
     return (<g key={sx} transform={`translate(${ex},${ey}) scale(${k * sx},1)`}>
       <clipPath id={`${uid}e${sx}`}><path d={`M-28,2 Q-6,${-h - 4} 28,-2 Q8,${h * .8} -28,2Z`} /></clipPath>
       <path d={`M-28,2 Q-6,${-h - 4} 28,-2 Q8,${h * .8} -28,2Z`} fill={mix('#fbf8f4', '#1d2a44', d * .7)} />
       {bl > .2 && <g clipPath={`url(#${uid}e${sx})`}>
-        <circle cx={ix * sx} cy={iy} r={17} fill={P.iris} /><circle cx={ix * sx} cy={iy + 5} r={13} fill={mix(P.iris, '#fff', .25)} opacity={.6} />
+        <circle cx={ix * sx} cy={iy} r={P.adult ? 14 : 17} fill={P.iris} /><circle cx={ix * sx} cy={iy + 5} r={13} fill={mix(P.iris, '#fff', .25)} opacity={.6} />
         <circle cx={ix * sx} cy={iy} r={7.5} fill="#08050a" /><circle cx={ix * sx - 6} cy={iy - 6} r={5} fill={glare ? '#ffb0b0' : '#fff'} /><circle cx={ix * sx + 5} cy={iy + 6} r={2.2} fill="#fff" opacity={.8} />
         <path d={`M-30,-30 L30,-30 L30,${-h * .45} Q0,${-h * .9} -30,${-h * .2}Z`} fill="#000" opacity={.18} /></g>}
       <path d={`M-30,4 Q-8,${-h - 7} 30,-2`} fill="none" stroke={ink} strokeWidth={6} strokeLinecap="round" />
@@ -73,7 +73,7 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
       {P.fem && <path d="M14,-12 l10,-10 M2,-16 l6,-12" stroke={ink} strokeWidth={3} strokeLinecap="round" />}
       <path d={`M-20,${h * .7 + 2} Q4,${h * .9 + 4} 24,${h * .5}`} fill="none" stroke={ink} strokeWidth={1.6} opacity={.35} />
       {/* бровь — форма */}
-      <path d={`M-32,${-36 + bY - sx * 0} Q0,${-48 + bY - bR * .3} 34,${-38 + bY + bR * .45} Q2,${-40 + bY - bR * .3} -32,${-30 + bY}Z`} fill={P.fem ? '#3a2226' : P.hair} stroke={P.fem ? '#3a2226' : P.hair} strokeWidth={P.fem || P.glasses ? 3 : 6} strokeLinejoin="round" />
+      <path d={`M-32,${-36 + bY - sx * 0} Q0,${-48 + bY - bR * .3} 34,${-38 + bY + bR * .45} Q2,${-40 + bY - bR * .3} -32,${-30 + bY}Z`} fill={P.fem ? '#3a2226' : P.hair} stroke={P.fem ? '#3a2226' : P.hair} strokeWidth={P.fem || P.glasses ? 3 : P.adult ? 2.5 : 6} strokeLinejoin="round" />
     </g>); };
   const mw = 24 + smile * 5;
   return (<g>
@@ -87,8 +87,10 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
         : <path d={`M${-mw * .75},${-smile * 6} Q0,${smile * 10 + 2} ${mw * .75},${-smile * 6}`} fill="none" stroke={ink} strokeWidth={4} strokeLinecap="round" />}
       {P.fem && mo <= .08 && <path d={`M${-mw * .6},${-smile * 5 + 1} Q0,${smile * 8 + 9} ${mw * .6},${-smile * 5 + 1}Z`} fill="#c4505e" opacity={.85} />}
     </g>
-    <ellipse cx={-48 + ox} cy={30} rx={18} ry={9} fill="#ff7a7a" opacity={(expr === 'smile' || expr === 'grin' || P.fem ? .32 : .14) * (1 - d)} />
-    <ellipse cx={48 + ox} cy={30} rx={18} ry={9} fill="#ff7a7a" opacity={(expr === 'smile' || expr === 'grin' || P.fem ? .32 : .14) * (1 - d)} />
+    {!P.adult && <><ellipse cx={-48 + ox} cy={30} rx={18} ry={9} fill="#ff7a7a" opacity={(expr === 'smile' || expr === 'grin' || P.fem ? .32 : .14) * (1 - d)} />
+    <ellipse cx={48 + ox} cy={30} rx={18} ry={9} fill="#ff7a7a" opacity={(expr === 'smile' || expr === 'grin' || P.fem ? .32 : .14) * (1 - d)} /></>}
+    {P.adult && <g fill={lt.sh(P.skin)} opacity={.45}><path d={`M${-82 + ox * .6},22 Q${-60 + ox * .6},44 ${-56 + ox * .6},78 Q${-74 + ox * .6},52 ${-84 + ox * .6},30Z`} /><path d={`M${82 + ox * .6},22 Q${60 + ox * .6},44 ${56 + ox * .6},78 Q${74 + ox * .6},52 ${84 + ox * .6},30Z`} />
+      <path d={`M${-14 + ox},92 Q${ox},98 ${14 + ox},92 Q${ox},104 ${-14 + ox},92Z`} /></g>}
     {P.glasses && <g transform={`translate(${ox * 1.12},0)`}>
       <rect x={-70} y={-24} width={60} height={46} rx={17} fill={glare || 'rgba(210,235,255,.07)'} stroke="#26222c" strokeWidth={4} /><rect x={10} y={-24} width={60} height={46} rx={17} fill={glare || 'rgba(210,235,255,.07)'} stroke="#26222c" strokeWidth={4} />
       <path d="M-10,-6 Q0,-12 10,-6 M-70,-10 L-90,-12 M70,-10 L90,-12" stroke="#26222c" strokeWidth={4} fill="none" />
@@ -96,8 +98,47 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
   </g>);
 };
 
+// ── Диас: варианты причёски (выбор пользователя) ──
+export let DIAS_HV = 0;
+export const setDiasHv = (n: number) => { DIAS_HV = n; };
+// линия кончиков прядей: точки [x,y], y больше — кончик
+const tipLine = (pts: number[][], o: number) => { let d = ''; for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; const tip = y1 > y0; d += ` Q${(x0 + x1) / 2 + (tip ? 5 : -2) + o},${(y0 + y1) / 2 + (tip ? 5 : -3)} ${x1 + (i < pts.length - 1 ? o : 0)},${y1}`; } return d; };
+const DiasHair: React.FC<{ lt: LT; o: number; c: string; hl: string; back?: boolean; uid: string; hv: number; Locks: React.FC<any> }> = ({ lt, o, c, hl, back, uid, hv, Locks }) => {
+  const skin = LOOKS.dias.skin; const strands = (ls: number[][], col = lt.sh(c), w = 4) => <g fill="none" stroke={col} strokeWidth={w} strokeLinecap="round">{ls.map(([x0, y0, x1, y1, b = 8], i) => <path key={i} d={`M${x0 + o * .4},${y0} Q${(x0 + x1) / 2 + b + o * .5},${(y0 + y1) / 2} ${x1 + o * .7},${y1}`} />)}</g>;
+  const shine = (d: string) => <path d={d} stroke={hl} strokeWidth={6} fill="none" strokeLinecap="round" opacity={.8} />;
+  if (hv === 0) { // A: текстурный кроп с рваной чёлкой вперёд
+    if (back) return <path d="M-100,-4 Q-112,-128 0,-148 Q112,-128 100,-4 L90,14 L-90,14Z" fill={lt.sh(c)} />;
+    const top = `M-100,-4 Q-108,-100 -88,-130 Q-92,-146 -70,-150 Q-62,-166 -40,-162 Q-28,-178 -6,-168 Q12,-182 30,-166 Q52,-176 64,-156 Q88,-158 92,-134 Q110,-104 102,-4`;
+    return <g><Cel id={uid + 'h'} lt={lt} c={c} off={9} d={top + tipLine([[102, -4], [98, -56], [84, -74], [76, -90], [62, -70], [50, -96], [32, -76], [18, -98], [0, -72], [-14, -100], [-30, -78], [-46, -96], [-62, -76], [-74, -94], [-88, -66], [-100, -4]], o) + 'Z'} />
+      {strands([[-60, -146, -44, -96], [-24, -158, -10, -100], [10, -160, 18, -100], [44, -154, 50, -96], [72, -140, 76, -92]])}{shine(`M${-50 + o * .4},-150 Q${0 + o * .5},-168 ${56 + o * .5},-148`)}</g>; }
+  if (hv === 1) { // B: шторки на пробор (к-поп), пряди до бровей
+    if (back) return <path d="M-104,-10 Q-118,-140 0,-158 Q118,-140 104,-10 L94,20 L-94,20Z" fill={lt.sh(c)} />;
+    const top = `M-104,-6 Q-116,-110 -88,-142 Q-50,-172 0,-170 Q50,-172 88,-142 Q116,-110 104,-6`;
+    return <g><Cel id={uid + 'h'} lt={lt} c={c} off={9} d={top + tipLine([[104, -6], [100, -40], [92, -50], [84, -66], [74, -58], [58, -82], [40, -84], [24, -106], [12, -112], [4, -128], [-2, -118], [-10, -128], [-18, -108], [-36, -100], [-52, -84], [-70, -82], [-80, -62], [-92, -58], [-100, -36], [-104, -6]], o) + 'Z'} />
+      {strands([[0, -164, 60, -84, 14], [0, -164, -62, -84, -14], [-30, -160, -90, -60, -12], [30, -160, 90, -60, 12], [10, -150, 34, -100, 6], [-10, -150, -32, -100, -6]])}{shine(`M${-60 + o * .4},-150 Q${-30 + o * .5},-166 ${-6 + o * .5},-160 M${60 + o * .4},-150 Q${30 + o * .5},-166 ${6 + o * .5},-160`)}</g>; }
+  if (hv === 2) { // C: длинная косая чёлка набок, андеркат
+    if (back) return <path d="M-100,0 Q-112,-124 0,-146 Q112,-124 100,0 L90,16 L-90,16Z" fill={mix(lt.sh(c), lt.sh(skin), .3)} />;
+    return <g><path d="M-100,-2 Q-104,-80 -86,-112 L-72,-100 Q-88,-60 -92,-2Z M100,-2 Q104,-80 86,-112 L72,-100 Q88,-60 92,-2Z" fill={lt.lit(mix(c, skin, .45))} />
+      <Cel id={uid + 'h'} lt={lt} c={c} off={9} d={`M-90,-106 Q-90,-160 -30,-176 Q40,-188 86,-150 Q102,-126 94,-100${tipLine([[94, -100], [70, -110], [50, -98], [30, -100], [10, -86], [-10, -84], [-30, -66], [-46, -64], [-62, -48], [-76, -52], [-86, -38], [-90, -70], [-90, -106]], o)}Z`} />
+      {strands([[80, -150, -40, -80, 16], [60, -164, -64, -60, 20], [30, -172, -80, -50, 24], [86, -128, 10, -96, 10]])}{shine(`M${-30 + o * .4},-166 Q${20 + o * .5},-180 ${70 + o * .5},-156`)}</g>; }
+  if (hv === 3) { // D: короткий фейд (почти под машинку), линия роста чёткая
+    if (back) return null;
+    return <g><path d="M-98,-30 Q-108,-128 0,-148 Q108,-128 98,-30 Q96,-70 80,-88 Q40,-104 0,-104 Q-40,-104 -80,-88 Q-96,-70 -98,-30Z" fill={lt.lit(mix(c, skin, .35))} />
+      <Cel id={uid + 'h'} lt={lt} c={c} off={8} d="M-86,-96 Q-90,-136 0,-152 Q90,-136 86,-96 Q44,-110 0,-110 Q-44,-110 -86,-96Z" />
+      {shine(`M${-40 + o * .4},-140 Q${0 + o * .5},-150 ${40 + o * .5},-140`)}</g>; }
+  if (hv === 4) { // E: средняя волнистая укладка, объём, кончики у ушей
+    if (back) return <path d="M-112,10 Q-128,-146 0,-166 Q128,-146 112,10 Q100,30 84,24 L-84,24 Q-100,30 -112,10Z" fill={lt.sh(c)} />;
+    const top = `M-112,4 Q-130,-80 -104,-130 Q-80,-176 -20,-176 Q10,-190 40,-176 Q100,-170 112,-110 Q126,-60 112,4`;
+    return <g><Cel id={uid + 'h'} lt={lt} c={c} off={10} d={top + tipLine([[112, 4], [104, -20], [98, -6], [92, -44], [80, -62], [70, -78], [50, -76], [34, -100], [14, -92], [-6, -108], [-24, -90], [-44, -98], [-60, -76], [-78, -72], [-92, -46], [-100, -14], [-108, -22], [-112, 4]], o) + 'Z'} />
+      {strands([[-80, -150, -70, -86, -16], [-40, -168, -24, -100, 14], [0, -172, 20, -100, -14], [40, -166, 56, -86, 14], [80, -140, 90, -60, -12], [-100, -110, -100, -30, 10], [100, -110, 100, -30, -10]])}{shine(`M${-60 + o * .4},-158 Q${-10 + o * .5},-178 ${50 + o * .5},-162`)}</g>; }
+  // F: зачёс назад (слик), пробор, блеск
+  if (back) return <path d="M-100,-4 Q-112,-130 0,-150 Q112,-130 100,-4 L90,14 L-90,14Z" fill={lt.sh(c)} />;
+  return <g><Cel id={uid + 'h'} lt={lt} c={c} off={9} d="M-100,-6 Q-108,-110 -80,-142 Q-30,-176 30,-172 Q96,-160 104,-100 Q106,-50 100,-6 Q96,-60 84,-84 Q50,-108 0,-110 Q-34,-112 -60,-104 Q-86,-90 -94,-60 Q-98,-30 -100,-6Z" />
+    {strands([[-60, -104, -40, -166, 6], [-30, -108, -6, -170, 6], [0, -110, 26, -170, 6], [30, -108, 60, -160, 6], [60, -98, 86, -140, 6]], hl, 4)}<path d={`M${-40 + o * .4},-108 Q${-50 + o * .4},-140 ${-44 + o * .4},-160`} stroke={lt.sh(c)} strokeWidth={5} fill="none" /></g>;
+};
+
 // ── волосы: задняя масса и передние пряди с бликом ──
-const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string }> = ({ who, lt, hx, back, uid }) => {
+const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string; hv?: number }> = ({ who, lt, hx, back, uid, hv = 0 }) => {
   const P = LOOKS[who]; const o = hx * 16; const c = P.hair, hl = mix(P.hair2, '#fff', lt.d > .5 ? 0 : .1);
   // пряди-«капли»: корень (x0,y0) → кончик (x1,y1), ширина w, изгиб b
   const lock = (x0: number, y0: number, x1: number, y1: number, w: number, b = 0) => { const a = Math.atan2(y1 - y0, x1 - x0), nx = -Math.sin(a), ny = Math.cos(a), mx = (x0 + x1) / 2 + nx * b, my = (y0 + y1) / 2 + ny * b;
@@ -106,15 +147,7 @@ const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string
     return (<g key={i}><path d={d} fill={lt.sh(col)} /><path d={d} fill={lt.lit(col)} transform={`translate(${lt.dir[0] * 6},${lt.dir[1] * 6}) scale(.94)`} style={{ transformOrigin: `${x0}px ${y0}px`, transformBox: 'view-box' } as any} />
       {tip && <path d={lock(lerp(x0, x1, .55) + o * .7, lerp(y0, y1, .55), x1 + o, y1, w * .5, b * .4)} fill={lt.lit(tip)} />}
       <path d={`M${lerp(x0, x1, .2) + o * .5},${lerp(y0, y1, .2)} Q${lerp(x0, x1, .45) + o * .7 + (b || 0) * .4},${lerp(y0, y1, .45)} ${lerp(x0, x1, .65) + o * .8},${lerp(y0, y1, .65)}`} stroke={hl} strokeWidth={4} fill="none" strokeLinecap="round" opacity={.75} /></g>); })}</g>);
-  if (who === 'dias') { // короткая стрижка с текстурной чёлкой: пряди-кончики падают на лоб, уложены чуть вправо
-    if (back) return <path d="M-102,-6 Q-116,-130 0,-152 Q116,-130 102,-6 L92,14 L-92,14Z" fill={lt.sh(c)} />;
-    // линия роста: кончики (tip) и впадины между прядями, справа налево
-    const hl2: [number, number][] = [[102, -4], [100, -52], [86, -62], [74, -86], [60, -60], [44, -90], [26, -58], [10, -92], [-8, -62], [-22, -94], [-40, -66], [-56, -92], [-72, -70], [-86, -84], [-98, -52], [-102, -4]];
-    let line = ''; for (let i = 1; i < hl2.length; i++) { const [x0, y0] = hl2[i - 1], [x1, y1] = hl2[i]; const tip = y1 > y0; line += ` Q${(x0 + x1) / 2 + (tip ? 6 : -2) + o},${(y0 + y1) / 2 + (tip ? 6 : -4)} ${x1 + (i > 0 && i < hl2.length - 1 ? o : 0)},${y1}`; }
-    const top = `M-102,-4 Q-112,-96 -90,-128 Q-80,-142 -64,-146 Q-58,-160 -36,-160 Q-20,-172 ${4 + o * .4},-168 Q${24 + o * .4},-176 ${46 + o * .4},-166 Q${70 + o * .4},-162 ${84 + o * .3},-146 Q112,-120 104,-60 L102,-4`;
-    return (<g><Cel id={uid + 'h'} lt={lt} c={c} off={9} d={`${top}${line}Z`} />
-      <g fill="none" stroke={lt.sh(c)} strokeWidth={4} strokeLinecap="round" opacity={.9}>{[[-60, -138, -66, -100], [-30, -150, -30, -104], [0, -156, 4, -104], [30, -152, 38, -102], [60, -140, 68, -100]].map(([x0, y0, x1, y1], i) => <path key={i} d={`M${x0 + o * .4},${y0} Q${x0 + 8 + o * .6},${(y0 + y1) / 2} ${x1 + o},${y1}`} />)}</g>
-      <path d={`M${-50 + o * .4},-150 Q${0 + o * .5},-170 ${56 + o * .5},-150`} stroke={hl} strokeWidth={6} fill="none" strokeLinecap="round" opacity={.75} /></g>); }
+  if (who === 'dias') return <DiasHair lt={lt} o={o} c={c} hl={hl} back={back} uid={uid} hv={hv} Locks={Locks} />;
   if (who === 'beka') { // текстурный кроп: короткие виски, торчащие пряди с медными кончиками
     if (back) return null;
     return (<g><Cel id={uid + 'h'} lt={lt} c={mix(P.hair, P.skin, .45)} off={8} d="M-96,14 Q-100,-100 0,-124 Q100,-100 96,14 Q92,-40 80,-62 Q0,-80 -80,-62 Q-92,-40 -96,14Z" />
@@ -137,8 +170,8 @@ const ik = (sx: number, sy: number, hx: number, hy: number, L1: number, L2: numb
   const c = clamp((L1 * L1 + dd * dd - L2 * L2) / (2 * L1 * dd), -1, 1); const b = Math.acos(c) * bend; return [sx + Math.cos(a + b) * L1, sy + Math.sin(a + b) * L1]; };
 
 export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: number; expr?: Expr; talk?: boolean; hx?: number; tilt?: number; look?: [number, number];
-  L?: Light; arms?: [ArmT?, ArmT?]; seed?: number; glare?: string; lean?: number; outfit?: 'jacket' | 'base'; noBody?: boolean; rimId?: string; pose?: 'stand' | 'sit' | 'crouch' }> =
-  ({ who, x, y, s = 1, t, expr, talk, hx = 0, tilt = 0, look, L = {}, arms = [], seed = 1, glare, lean = 0, outfit = 'base', noBody, rimId = 'rimLit', pose = 'stand' }) => {
+  L?: Light; arms?: [ArmT?, ArmT?]; seed?: number; glare?: string; lean?: number; outfit?: 'jacket' | 'base'; noBody?: boolean; rimId?: string; pose?: 'stand' | 'sit' | 'crouch'; hv?: number }> =
+  ({ who, x, y, s = 1, t, expr, talk, hx = 0, tilt = 0, look, L = {}, arms = [], seed = 1, glare, lean = 0, outfit = 'base', noBody, rimId = 'rimLit', pose = 'stand', hv = DIAS_HV }) => {
   const uid = useId().replace(/:/g, ''); const lt = lightOf(L); const P = LOOKS[who]; const br = Math.sin(t * 2.1 + seed) * 3; const sw = P.sw;
   const jacket = outfit === 'jacket'; const top = jacket ? '#24324F' : P.top; const sleeveC = jacket ? '#24324F' : who === 'alik' ? P.top : P.top;
   const shortSl = P.sleeve === 'short' && !jacket;
@@ -172,7 +205,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
   return (<g transform={`translate(${x},${y}) scale(${s}) rotate(${lean})`}>
     {!noBody && <ellipse cx={0} cy={sit ? 905 : crouch ? 905 : 1022} rx={sw * 1.5} ry={30} fill="url(#footSh)" />}
     <g filter={`url(#${rimId})`}>
-    <Hair who={who} lt={lt} hx={hx} back uid={uid + 'b'} />
+    <Hair who={who} lt={lt} hx={hx} back uid={uid + 'b'} hv={hv} />
     {!noBody && <>
       {leg(-1)}{leg(1)}
       {!front(A0) && arm(A0, -1)}{!front(A1) && arm(A1, 1)}
@@ -203,11 +236,11 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
     <g transform={`translate(${hx * 6},${br * .5}) rotate(${tilt})`}>
       <ellipse cx={-90 + hx * 12} cy={12} rx={16} ry={24} fill={lt.sh(P.skin)} opacity={hx > .6 ? 0 : 1} /><ellipse cx={90 + hx * 12} cy={12} rx={16} ry={24} fill={lt.lit(P.skin)} opacity={hx < -.6 ? 0 : 1} />
       {who === 'anchor' && <><circle cx={-90 + hx * 12} cy={38} r={7} fill="#f2d27a" /><circle cx={90 + hx * 12} cy={38} r={7} fill="#f2d27a" /></>}
-      <Cel id={uid + 'face'} lt={lt} c={P.skin} off={12} d={`M-92,-30 Q-96,-118 0,-122 Q96,-118 92,-30 Q94,40 ${64 * P.jaw},${84 * P.jaw + 14} Q${30 + hx * 10},${112} ${hx * 12},114 Q${-30 + hx * 10},112 ${-64 * P.jaw},${84 * P.jaw + 14} Q-94,40 -92,-30Z`}>
+      <Cel id={uid + 'face'} lt={lt} c={P.skin} off={12} d={P.adult ? `M-90,-30 Q-94,-118 0,-122 Q94,-118 90,-30 Q90,34 72,80 Q${44 + hx * 10},120 ${hx * 12},128 Q${-44 + hx * 10},120 -72,80 Q-90,34 -90,-30Z` : `M-92,-30 Q-96,-118 0,-122 Q96,-118 92,-30 Q94,40 ${64 * P.jaw},${84 * P.jaw + 14} Q${30 + hx * 10},${112} ${hx * 12},114 Q${-30 + hx * 10},112 ${-64 * P.jaw},${84 * P.jaw + 14} Q-94,40 -92,-30Z`}>
         <ellipse cx={-30 + hx * 16} cy={-70} rx={40} ry={20} fill="#fff8ee" opacity={.14 * (1 - lt.d)} />
       </Cel>
       <Face who={who} t={t} expr={expr} talk={talk} hx={hx} look={look} seed={seed} lt={lt} glare={glare} uid={uid} />
-      <Hair who={who} lt={lt} hx={hx} uid={uid + 'f'} />
+      <Hair who={who} lt={lt} hx={hx} uid={uid + 'f'} hv={hv} />
     </g>
     {!noBody && <>{front(A0) && arm(A0, -1)}{front(A1) && arm(A1, 1)}</>}
   </g></g>);
