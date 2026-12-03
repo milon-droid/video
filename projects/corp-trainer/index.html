@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
 <style>
-/* Макет: узкая колонка «рабочего стола юриста» — шапка с прогрессом, вкладки, одна карточка-задача за раз */
+/* Макет: узкая колонка «рабочего стола юриста» — шапка с прогрессом, меню из 10 разделов, одна карточка-задача за раз */
 :root {
   --bg: #eef2f1; --paper: #ffffff; --ink: #14232b; --muted: #5b6b70; --line: #d5dedc;
   --accent: #1d6b57; --accent-soft: #dcefe8; --ok: #1f7a46; --ok-soft: #e1f3e8; --bad: #b3362f; --bad-soft: #f9e3e1; --warn: #9a6a0b; --warn-soft: #f6ecd3;
@@ -17,20 +17,23 @@
   --accent: #5cc3a3; --accent-soft: #1b3a33; --ok: #6fd39a; --ok-soft: #173326; --bad: #f08a80; --bad-soft: #3a1d1b; --warn: #e3b85a; --warn-soft: #3a2f16; color-scheme: dark }
 * { box-sizing: border-box }
 body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--text); }
-.wrap { max-width: 760px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px }
+.wrap { max-width: 800px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px }
 header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px }
 h1 { font: 700 clamp(26px, 5vw, 34px)/1.1 var(--display); margin: 0; letter-spacing: -.01em; text-wrap: balance }
 .sub { color: var(--muted); margin: 6px 0 0; font-size: 15px }
-.stats { display: flex; gap: 8px }
+.stats { display: flex; gap: 8px; flex-wrap: wrap }
 .stat { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; font-size: 13px; color: var(--muted) }
 .stat b { display: block; font: 500 18px var(--mono); color: var(--ink); font-variant-numeric: tabular-nums }
-nav { display: flex; gap: 6px; border-bottom: 1px solid var(--line); overflow-x: auto }
-nav button { font: 500 15px var(--text); color: var(--muted); background: none; border: 0; padding: 10px 14px; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap }
-nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent) }
-nav button:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, .sent:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+nav { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px }
+nav button { font: 500 14px/1.25 var(--text); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; cursor: pointer; text-align: left; display: flex; gap: 8px; align-items: baseline }
+nav button span { font: 500 12px var(--mono); color: var(--muted) }
+nav button[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft) }
+nav button .due { margin-left: auto; background: var(--bad); color: var(--paper); border-radius: 999px; padding: 0 7px; font: 500 12px var(--mono) }
+button:focus-visible, select:focus-visible, input:focus-visible, .sent:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 .card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: clamp(18px, 4vw, 28px); display: grid; gap: 16px; min-width: 0 }
 .eyebrow { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }
 h2 { font: 500 20px/1.3 var(--display); margin: 0; text-wrap: balance }
+h3 { font: 600 16px/1.3 var(--text); margin: 0 }
 p { margin: 0 }
 .facts { background: var(--bg); border-radius: 10px; padding: 12px 14px; font-size: 15px; display: grid; gap: 4px }
 .opts { display: grid; gap: 8px }
@@ -39,6 +42,7 @@ p { margin: 0 }
 .opt:disabled { cursor: default }
 .opt.right { background: var(--ok-soft); border-color: var(--ok) }
 .opt.wrong { background: var(--bad-soft); border-color: var(--bad) }
+.opt.picked { background: var(--accent-soft); border-color: var(--accent) }
 .verdict { border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 10px 10px 0; padding: 12px 14px; display: grid; gap: 6px; font-size: 15px }
 .verdict.bad { border-color: var(--bad); background: var(--bad-soft) }
 .verdict.ok { border-color: var(--ok); background: var(--ok-soft) }
@@ -46,7 +50,8 @@ p { margin: 0 }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
 .btn { font: 500 15px var(--text); border-radius: 10px; padding: 10px 16px; border: 1px solid var(--accent); background: var(--accent); color: var(--paper); cursor: pointer }
 .btn.ghost { background: transparent; color: var(--accent) }
-.doc { border: 1px solid var(--line); border-radius: 6px; padding: clamp(16px, 4vw, 28px); font-size: 15px; display: grid; gap: 4px; background: var(--paper); box-shadow: 0 1px 0 var(--line), 0 6px 0 -3px var(--paper), 0 7px 0 -3px var(--line) }
+.btn:disabled { opacity: .5; cursor: default }
+.doc { border: 1px solid var(--line); border-radius: 6px; padding: clamp(16px, 4vw, 28px); font-size: 15px; display: grid; gap: 4px; background: var(--paper); box-shadow: 0 1px 0 var(--line), 0 6px 0 -3px var(--paper), 0 7px 0 -3px var(--line); min-height: 80px }
 .doc .head { text-align: center; font-weight: 600; margin-bottom: 8px }
 .sent { display: block; border-radius: 6px; padding: 4px 6px; cursor: pointer; border: 1px dashed transparent }
 .sent:hover { border-color: var(--line) }
@@ -55,9 +60,10 @@ p { margin: 0 }
 .sent.miss { background: var(--bad-soft); border-color: var(--bad) }
 .sent.false { text-decoration: line-through; text-decoration-color: var(--muted) }
 .why { display: block; font-size: 14px; color: var(--muted); margin: 2px 0 6px 6px }
+.empty { color: var(--muted); font-size: 15px }
 table { width: 100%; border-collapse: collapse; font-size: 15px }
 th { text-align: left; font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 6px }
-td { padding: 6px; border-top: 1px solid var(--line); vertical-align: middle }
+td { padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: top }
 .tbl { overflow-x: auto }
 td input[type=text], td input[type=number], select { font: 15px var(--text); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; width: 100% }
 td input[type=number] { width: 84px; font-family: var(--mono); font-variant-numeric: tabular-nums }
@@ -68,14 +74,35 @@ td select { min-width: 120px }
 .pill.ok { background: var(--ok-soft); color: var(--ok) }
 .pill.bad { background: var(--bad-soft); color: var(--bad) }
 .pill.warn { background: var(--warn-soft); color: var(--warn) }
-.calc-out { display: grid; gap: 10px }
+.out { display: grid; gap: 10px }
 .bar { height: 12px; border-radius: 6px; background: var(--bg); position: relative; overflow: hidden }
 .bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent) }
 .bar b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink) }
 .legend { font: 13px var(--mono); color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap }
+.blocks { display: grid; gap: 6px }
+.block { text-align: left; font: 14px/1.4 var(--text); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer }
+.block:hover { border-color: var(--accent) }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px }
+.cols > * { min-width: 0 }
+.chat { display: grid; gap: 8px }
+.msg { padding: 10px 12px; border-radius: 12px; font-size: 15px; max-width: 88% }
+.msg.cl { background: var(--bg); justify-self: start; border-bottom-left-radius: 4px }
+.msg.me { background: var(--accent-soft); justify-self: end; border-bottom-right-radius: 4px }
+.tl { list-style: none; padding: 0; margin: 0; display: grid; gap: 0 }
+.tl li { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line) }
+.tl .n { font: 500 14px var(--mono); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--bg) }
+.tl .mv { display: flex; gap: 4px }
+.tl .mv button { font: 14px var(--mono); border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 6px; width: 30px; height: 30px; cursor: pointer }
+.tl li.okp .n { background: var(--ok-soft); color: var(--ok) }
+.tl li.badp .n { background: var(--bad-soft); color: var(--bad) }
+.dur { font: 500 12px var(--mono); color: var(--accent) }
+.timer { font: 500 22px var(--mono); font-variant-numeric: tabular-nums }
+.prog { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden }
+.prog i { display: block; height: 100%; background: var(--accent) }
+.cmp td:first-child { font-weight: 600; width: 28% }
 footer { font-size: 13px; color: var(--muted) }
 footer a { color: var(--accent) }
-@media (prefers-reduced-motion: no-preference) { .verdict, .calc-out { animation: up .25s ease-out } @keyframes up { from { transform: translateY(4px); opacity: .6 } } }
+@media (prefers-reduced-motion: no-preference) { .verdict, .out { animation: up .25s ease-out } @keyframes up { from { transform: translateY(4px); opacity: .6 } } }
 </style>
 
 <div class="wrap">
@@ -87,16 +114,13 @@ footer a { color: var(--accent) }
     <div class="stats" aria-label="Прогресс">
       <div class="stat"><b id="sStreak">0</b>дней подряд</div>
       <div class="stat"><b id="sSolved">0</b>верных ответов</div>
+      <div class="stat"><b id="sBest">—</b>лучший экзамен</div>
     </div>
   </header>
 
-  <nav role="tablist">
-    <button role="tab" id="t-case" aria-selected="true" data-v="case">Кейс дня</button>
-    <button role="tab" id="t-doc" aria-selected="false" data-v="doc">Найди нарушение</button>
-    <button role="tab" id="t-calc" aria-selected="false" data-v="calc">Калькулятор кворума</button>
-  </nav>
+  <nav role="tablist" id="nav"></nav>
 
-  <!-- КЕЙС ДНЯ -->
+  <!-- 1. КЕЙС ДНЯ -->
   <section class="card" id="v-case">
     <div class="row" style="justify-content:space-between"><span class="eyebrow" id="cTopic"></span><span class="norm" id="cNum"></span></div>
     <h2 id="cTitle"></h2>
@@ -107,7 +131,7 @@ footer a { color: var(--accent) }
     <div class="row"><button class="btn ghost" id="cNext">Другой кейс</button></div>
   </section>
 
-  <!-- НАЙДИ НАРУШЕНИЕ -->
+  <!-- 2. НАЙДИ НАРУШЕНИЕ -->
   <section class="card" id="v-doc" hidden>
     <span class="eyebrow">Документ с ошибками</span>
     <h2>В протоколе спрятаны три нарушения. Нажмите на строки, где они есть.</h2>
@@ -116,7 +140,20 @@ footer a { color: var(--accent) }
     <div id="dVerdict" hidden></div>
   </section>
 
-  <!-- КАЛЬКУЛЯТОР -->
+  <!-- 3. КОНСТРУКТОР -->
+  <section class="card" id="v-build" hidden>
+    <span class="eyebrow">Конструктор документа</span>
+    <h2>Соберите протокол общего собрания из блоков</h2>
+    <p class="sub" style="margin:0">Нажимайте на блоки в нужном порядке. Среди них есть лишние, которым не место в протоколе. Нажатие на блок в документе убирает его.</p>
+    <div class="cols">
+      <div class="blocks" id="bPool" aria-label="Доступные блоки"></div>
+      <div class="doc" id="bDoc" aria-label="Ваш протокол"><span class="empty">Документ пуст. Начните с заголовка.</span></div>
+    </div>
+    <div class="row"><button class="btn" id="bCheck">Проверить</button><button class="btn ghost" id="bReset">Начать заново</button></div>
+    <div id="bVerdict" hidden></div>
+  </section>
+
+  <!-- 4. КАЛЬКУЛЯТОР -->
   <section class="card" id="v-calc" hidden>
     <span class="eyebrow">Калькулятор общего собрания</span>
     <h2>Есть ли кворум и принято ли решение</h2>
@@ -134,93 +171,211 @@ footer a { color: var(--accent) }
       <tbody id="ppl"></tbody>
     </table></div>
     <div class="row"><button class="btn ghost" id="add">Добавить участника</button></div>
-    <div class="calc-out" id="out"></div>
+    <div class="out" id="out"></div>
+    <h3 style="margin-top:8px">Выход участника: сколько ему причитается</h3>
+    <div class="row">
+      <label for="na">Чистые активы ТОО, ₸</label><input type="number" id="na" value="48000000" style="width:160px" class="num">
+      <label for="sh">Доля, %</label><input type="number" id="sh" value="20" style="width:90px" class="num">
+    </div>
+    <p id="exitOut" style="font-size:15px"></p>
   </section>
 
-  <footer>Нормы упрощены для тренировки и опираются на Закон РК «О товариществах с ограниченной и дополнительной ответственностью». Устав может устанавливать другие правила. Перед реальным решением сверьте действующую редакцию на <a href="https://adilet.zan.kz" target="_blank" rel="noopener">adilet.zan.kz</a>.</footer>
+  <!-- 5. КОНСУЛЬТАЦИЯ -->
+  <section class="card" id="v-talk" hidden>
+    <span class="eyebrow">Ролевая консультация</span>
+    <h2>К вам пришёл клиент</h2>
+    <div class="chat" id="tChat"></div>
+    <p id="tAsk" style="font-weight:600"></p>
+    <div class="opts" id="tOpts"></div>
+    <div id="tVerdict" hidden></div>
+    <div class="row"><button class="btn ghost" id="tReset">Начать заново</button></div>
+  </section>
+
+  <!-- 6. СПОР -->
+  <section class="card" id="v-dispute" hidden>
+    <span class="eyebrow">Корпоративный спор</span>
+    <h2 id="gTitle">Собрание прошло без вас</h2>
+    <div class="facts" id="gText"></div>
+    <div class="opts" id="gOpts"></div>
+    <div class="norm" id="gPath"></div>
+    <div class="row"><button class="btn ghost" id="gReset">Сыграть заново</button></div>
+  </section>
+
+  <!-- 7. СРОКИ -->
+  <section class="card" id="v-time" hidden>
+    <span class="eyebrow">Карта сроков</span>
+    <h2>Добровольная ликвидация ТОО: расставьте шаги по порядку</h2>
+    <p class="sub" style="margin:0">Двигайте шаги стрелками. После проверки появятся сроки между ними.</p>
+    <ol class="tl" id="tl"></ol>
+    <div class="row"><button class="btn" id="tlCheck">Проверить</button><button class="btn ghost" id="tlShuffle">Перемешать</button></div>
+    <div id="tlVerdict" hidden></div>
+  </section>
+
+  <!-- 8. ПОВТОРЕНИЕ -->
+  <section class="card" id="v-repeat" hidden>
+    <span class="eyebrow">Повторение ошибок</span>
+    <h2 id="rTitle">Вопросы, на которых вы ошиблись</h2>
+    <p class="sub" style="margin:0">Каждый неверный ответ попадает сюда. Верный ответ отодвигает вопрос: через 1 день, потом через 3, потом через 7. После трёх верных ответов подряд вопрос считается выученным.</p>
+    <div id="rBox"></div>
+  </section>
+
+  <!-- 9. ЭКЗАМЕН -->
+  <section class="card" id="v-exam" hidden>
+    <div class="row" style="justify-content:space-between"><span class="eyebrow">Режим экзамена</span><span class="timer" id="xTimer" hidden>05:00</span></div>
+    <div id="xBox"></div>
+  </section>
+
+  <!-- 10. ТОО и АО -->
+  <section class="card" id="v-cmp" hidden>
+    <span class="eyebrow">Сравнение форм</span>
+    <h2>ТОО или АО: одна ситуация, разные правила</h2>
+    <div class="facts" id="mCard"></div>
+    <div class="row" id="mBtns"><button class="btn ghost" data-a="too">ТОО</button><button class="btn ghost" data-a="ao">АО</button><button class="btn ghost" data-a="both">Обе формы</button></div>
+    <div id="mVerdict" hidden></div>
+    <div class="row"><button class="btn ghost" id="mNext">Следующее утверждение</button><span class="norm" id="mScore"></span></div>
+    <h3>Шпаргалка</h3>
+    <div class="tbl"><table class="cmp">
+      <thead><tr><th>Вопрос</th><th>ТОО</th><th>АО</th></tr></thead>
+      <tbody id="mTable"></tbody>
+    </table></div>
+  </section>
+
+  <footer>Нормы упрощены для тренировки и опираются на законы РК «О товариществах с ограниченной и дополнительной ответственностью», «Об акционерных обществах» и Гражданский кодекс. Устав может устанавливать другие правила. Перед реальным решением сверьте действующую редакцию на <a href="https://adilet.zan.kz" target="_blank" rel="noopener">adilet.zan.kz</a>.</footer>
 </div>
 
 <script>
 const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} } };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const DAY = 864e5, today = () => new Date().toISOString().slice(0, 10);
 
 /* ---------- прогресс ---------- */
-const today = () => new Date().toISOString().slice(0, 10);
 function bump() {
   const p = store.get('tp', { solved: 0, streak: 0, last: '' });
   p.solved++;
-  if (p.last !== today()) { const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); p.streak = p.last === y ? p.streak + 1 : 1; p.last = today(); }
+  if (p.last !== today()) { const y = new Date(Date.now() - DAY).toISOString().slice(0, 10); p.streak = p.last === y ? p.streak + 1 : 1; p.last = today(); }
   store.set('tp', p); showStats();
 }
-function showStats() { const p = store.get('tp', { solved: 0, streak: 0, last: '' }); $('#sSolved').textContent = p.solved; $('#sStreak').textContent = p.streak; }
-showStats();
+function showStats() {
+  const p = store.get('tp', { solved: 0, streak: 0, last: '' }); $('#sSolved').textContent = p.solved; $('#sStreak').textContent = p.streak;
+  const b = store.get('best', null); $('#sBest').textContent = b == null ? '—' : b + '%';
+}
 
-/* ---------- вкладки ---------- */
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x === b));
-  ['case', 'doc', 'calc'].forEach(v => $('#v-' + v).hidden = v !== b.dataset.v);
-  store.set('tab', b.dataset.v);
-});
-const t0 = store.get('tab', 'case'); if (t0 !== 'case') $('#t-' + t0).click();
-
-/* ---------- кейсы ---------- */
-const CASES = [
-  { topic: 'Созыв собрания', title: 'Уведомление за восемь дней',
+/* ---------- банк вопросов (кейсы, экзамен, повторение) ---------- */
+const Q = [
+  { id: 'notice', topic: 'Созыв собрания', title: 'Уведомление за восемь дней',
     facts: ['ТОО «Арна Трейд», три участника.', 'Директор назначил очередное общее собрание на 20 марта.', 'Уведомления участникам отправил 12 марта. Участник Сейткали на собрание не пришёл.'],
     q: 'Что можно сказать о решениях этого собрания?',
     opts: ['Всё законно: уведомление отправлено до собрания', 'Срок уведомления нарушен, Сейткали может оспорить решения', 'Решения ничтожны автоматически, даже если пришли все'],
     a: 1, why: 'Участников уведомляют не позднее чем за 15 дней до собрания, если устав не задаёт другой срок. 8 дней — меньше. Участник, которого известили с нарушением и который не участвовал в собрании, вправе оспорить решения в суде.', norm: 'Закон о ТОО: порядок созыва общего собрания' },
-  { topic: 'Кворум', title: 'Пришли двое из трёх',
+  { id: 'quorum', topic: 'Кворум', title: 'Пришли двое из трёх',
     facts: ['Доли: Ахметова — 30%, Ким — 15%, Оспанов — 55%.', 'На собрание пришли Ахметова и Ким.'],
     q: 'Может ли собрание принимать решения?',
     opts: ['Да, присутствует большинство участников по головам', 'Нет, у присутствующих только 45% голосов', 'Да, если они проголосуют единогласно'],
     a: 1, why: 'Кворум считают по голосам, а голоса — по долям, а не по числу людей. Собрание правомочно, если присутствуют участники с более чем 50% голосов. 30% + 15% = 45%, кворума нет.', norm: 'Закон о ТОО: правомочность общего собрания' },
-  { topic: 'Голосование', title: 'Новая редакция устава',
+  { id: 'charter', topic: 'Голосование', title: 'Новая редакция устава',
     facts: ['Доли: Нурланов — 60%, Белова — 40%. Пришли оба.', 'За новую редакцию устава голосует Нурланов, против — Белова.', 'Устав особого порядка не устанавливает.'],
     q: 'Принято ли решение об изменении устава?',
     opts: ['Да, 60% — это большинство', 'Нет, нужно не менее двух третей голосов', 'Да, если директор поддержит'],
     a: 1, why: 'Изменение устава — вопрос исключительной компетенции собрания. Для него нужно квалифицированное большинство: не менее 2/3 голосов, если устав не требует большего. 60% меньше 66,7%.', norm: 'Закон о ТОО: компетенция и порядок принятия решений' },
-  { topic: 'Продажа доли', title: 'Доля уходит постороннему',
+  { id: 'preempt', topic: 'Продажа доли', title: 'Доля уходит постороннему',
     facts: ['Участник Жунусов (доля 25%) договорился продать долю знакомому предпринимателю.', 'Другим участникам он ничего не предлагал.'],
     q: 'Что упустил Жунусов?',
     opts: ['Ничего, доля — его собственность', 'Преимущественное право остальных участников купить долю', 'Он обязан продать долю только товариществу'],
     a: 1, why: 'При продаже доли третьему лицу остальные участники имеют преимущественное право купить её на тех же условиях. Сначала долю нужно предложить им. Если право нарушено, участник может требовать перевода на себя прав покупателя.', norm: 'Закон о ТОО: переход доли, преимущественное право' },
-  { topic: 'Прибыль', title: 'Поделить поровну',
+  { id: 'profit', topic: 'Прибыль', title: 'Поделить поровну',
     facts: ['Доли: Ли — 70%, Абдрахманов — 30%.', 'Собрание единогласно решило: прибыль за год разделить поровну, по 50%.', 'Устав про распределение прибыли молчит.'],
     q: 'Как по общему правилу делится прибыль?',
     opts: ['Пропорционально долям, если устав или решение всех участников не говорят иначе', 'Всегда поровну между участниками', 'Только по решению директора'],
     a: 0, why: 'Чистый доход распределяется пропорционально долям. Иной порядок возможен, если он предусмотрен уставом или единогласным решением. Здесь решение единогласное, поэтому вариант «пополам» допустим. Без единогласия делили бы 70 на 30.', norm: 'Закон о ТОО: распределение чистого дохода' },
-  { topic: 'Права участника', title: 'Отчётность не покажем',
+  { id: 'info', topic: 'Права участника', title: 'Отчётность не покажем',
     facts: ['Участница Тлеубаева владеет долей 5%.', 'Она попросила годовую финансовую отчётность. Директор ответил: «Доля маленькая, не положено».'],
     q: 'Прав ли директор?',
     opts: ['Да, информацию получают участники с долей от 10%', 'Нет, право на информацию есть у каждого участника', 'Да, если так решил директор'],
     a: 1, why: 'Каждый участник независимо от размера доли вправе получать информацию о деятельности товарищества и знакомиться с бухгалтерской и иной документацией. Отказ можно обжаловать.', norm: 'Закон о ТОО: права участника' },
-  { topic: 'Компетенция', title: 'Директор решил сам',
+  { id: 'liq', topic: 'Компетенция', title: 'Директор решил сам',
     facts: ['Директор ТОО единолично подписал приказ о ликвидации товарищества.', 'Общее собрание не проводилось.'],
     q: 'Какие последствия?',
     opts: ['Ликвидация начата законно', 'Директор вышел за пределы полномочий: ликвидацию решает общее собрание', 'Законно, если директор — тоже участник'],
     a: 1, why: 'Решение о добровольной реорганизации или ликвидации входит в исключительную компетенцию общего собрания и не может быть передано директору. Приказ директора такого решения не заменяет.', norm: 'Закон о ТОО: исключительная компетенция собрания' },
+  { id: 'single', topic: 'Создание', q: 'Может ли ТОО состоять из одного участника?',
+    opts: ['Нет, нужно минимум двое', 'Да, ТОО может быть создано одним лицом', 'Только если участник — юридическое лицо'],
+    a: 1, why: 'ТОО может быть создано и одним участником. При этом закон ограничивает цепочки: ТОО не может иметь единственным участником другое хозяйственное товарищество, состоящее из одного лица.', norm: 'Закон о ТОО: участники товарищества' },
+  { id: 'liab', topic: 'Ответственность', q: 'Отвечают ли участники ТОО своим имуществом по долгам товарищества?',
+    opts: ['Да, солидарно и полностью', 'По общему правилу нет: они рискуют только вкладами', 'Да, пропорционально долям'],
+    a: 1, why: 'Участники ТОО не отвечают по его обязательствам и несут риск убытков в пределах стоимости вкладов. Исключения возможны, например при банкротстве по вине участника.', norm: 'ГК РК и Закон о ТОО: ответственность участников' },
+  { id: 'exec', topic: 'Органы', q: 'Кто по общему правилу избирает исполнительный орган (директора) ТОО?',
+    opts: ['Общее собрание участников', 'Регистрирующий орган', 'Главный бухгалтер'],
+    a: 0, why: 'Исполнительный орган избирается общим собранием участников, если устав не передаёт это наблюдательному совету.', norm: 'Закон о ТОО: органы товарищества' },
+  { id: 'creditors', topic: 'Ликвидация', q: 'Какой минимальный срок даётся кредиторам на заявление требований при ликвидации?',
+    opts: ['10 дней', 'Не менее двух месяцев с момента публикации', 'Один год'],
+    a: 1, why: 'Ликвидационная комиссия публикует сообщение о ликвидации. Срок для требований кредиторов не может быть меньше двух месяцев с момента публикации.', norm: 'ГК РК: порядок ликвидации юридического лица' },
+  { id: 'aoexit', topic: 'АО', q: 'Акционер хочет «выйти» из АО и получить стоимость акций от общества. Как это устроено?',
+    opts: ['Как в ТОО: подаёт заявление о выходе', 'Выхода нет: акционер продаёт акции, выкуп обществом — только в случаях закона', 'АО обязано выкупить акции по первому требованию'],
+    a: 1, why: 'В АО нет права выхода, как у участника ТОО. Акционер отчуждает акции. Общество выкупает их по требованию акционера только в случаях, прямо названных в законе.', norm: 'Закон об АО: выкуп размещённых акций' },
+  { id: 'aoboard', topic: 'АО', q: 'Обязателен ли совет директоров в АО?',
+    opts: ['Да, это обязательный орган управления', 'Нет, только по желанию акционеров', 'Только у банков'],
+    a: 0, why: 'В АО обязательны общее собрание акционеров, совет директоров и исполнительный орган. В ТОО наблюдательный совет создаётся по желанию.', norm: 'Закон об АО: органы общества' },
 ];
-let ci = Math.floor(Date.parse(today()) / 864e5) % CASES.length;
+const QI = Object.fromEntries(Q.map(q => [q.id, q]));
+
+/* ---------- повторение: Лейтнер 1–3–7 дней ---------- */
+const STEPS = [1, 3, 7];
+function srsWrong(id) { const s = store.get('srs', {}); s[id] = { box: 0, due: Date.now() }; store.set('srs', s); dueBadge(); }
+function srsRight(id) { const s = store.get('srs', {}); if (!s[id]) return; const b = s[id].box; if (b >= STEPS.length) delete s[id]; else s[id] = { box: b + 1, due: Date.now() + STEPS[b] * DAY }; store.set('srs', s); dueBadge(); }
+const dueList = () => { const s = store.get('srs', {}); return Object.keys(s).filter(id => QI[id] && s[id].due <= Date.now()); };
+function dueBadge() { const n = dueList().length, b = document.querySelector('#t-repeat .due'); if (b) { b.textContent = n; b.hidden = !n; } }
+
+/* общий рендер вопроса */
+function renderQ(box, q, onDone, opt = {}) {
+  box.innerHTML = `${q.title ? `<div class="row" style="justify-content:space-between"><span class="eyebrow">${esc(q.topic)}</span></div><h2>${esc(q.title)}</h2>` : `<span class="eyebrow">${esc(q.topic)}</span>`}
+    ${q.facts ? `<div class="facts">${q.facts.map(f => `<span>${esc(f)}</span>`).join('')}</div>` : ''}
+    <p style="font-weight:600">${esc(q.q)}</p><div class="opts"></div><div class="v" hidden></div>`;
+  const opts = box.querySelector('.opts');
+  q.opts.forEach((o, i) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o; b.onclick = () => pick(i); opts.append(b); });
+  function pick(i) {
+    const ok = i === q.a;
+    [...opts.children].forEach((b, k) => { b.disabled = true; if (opt.silent) { if (k === i) b.classList.add('picked'); return; } if (k === q.a) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
+    if (!opt.silent) { const v = box.querySelector('.v'); v.hidden = false; v.className = 'v verdict ' + (ok ? 'ok' : 'bad'); v.innerHTML = `<b>${ok ? 'Верно.' : 'Неверно.'}</b><span>${esc(q.why)}</span><span class="norm">${esc(q.norm)}</span>`; }
+    onDone(ok, i);
+  }
+}
+
+/* ---------- меню ---------- */
+const VIEWS = [['case', 'Кейс дня'], ['doc', 'Найди нарушение'], ['build', 'Конструктор документа'], ['calc', 'Калькуляторы'], ['talk', 'Ролевая консультация'],
+  ['dispute', 'Корпоративный спор'], ['time', 'Карта сроков'], ['repeat', 'Повторение ошибок'], ['exam', 'Режим экзамена'], ['cmp', 'ТОО или АО']];
+VIEWS.forEach(([v, name], i) => {
+  const b = document.createElement('button'); b.role = 'tab'; b.id = 't-' + v; b.setAttribute('aria-selected', 'false');
+  b.innerHTML = `<span>${i + 1}</span>${name}${v === 'repeat' ? '<em class="due" hidden></em>' : ''}`;
+  b.onclick = () => go(v); $('#nav').append(b);
+});
+function go(v) {
+  VIEWS.forEach(([x]) => { $('#v-' + x).hidden = x !== v; $('#t-' + x).setAttribute('aria-selected', x === v); });
+  store.set('tab', v); if (v === 'repeat') showRepeat();
+}
+
+/* ---------- 1. кейс дня ---------- */
+const CASES = Q.filter(q => q.title);
+let ci = Math.floor(Date.parse(today()) / DAY) % CASES.length;
 function showCase() {
   const c = CASES[ci];
   $('#cTopic').textContent = c.topic; $('#cNum').textContent = `кейс ${ci + 1} из ${CASES.length}`;
   $('#cTitle').textContent = c.title; $('#cQ').textContent = c.q;
-  $('#cFacts').innerHTML = c.facts.map(f => `<span>${f}</span>`).join('');
+  $('#cFacts').innerHTML = c.facts.map(f => `<span>${esc(f)}</span>`).join('');
   $('#cOpts').innerHTML = ''; $('#cVerdict').hidden = true;
   c.opts.forEach((o, i) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o; b.onclick = () => answer(i); $('#cOpts').append(b); });
 }
 function answer(i) {
   const c = CASES[ci], bs = [...$('#cOpts').children];
   bs.forEach((b, k) => { b.disabled = true; if (k === c.a) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
-  const ok = i === c.a; if (ok) bump();
+  const ok = i === c.a; if (ok) { bump(); srsRight(c.id); } else srsWrong(c.id);
   const v = $('#cVerdict'); v.hidden = false; v.className = 'verdict ' + (ok ? 'ok' : 'bad');
-  v.innerHTML = `<b>${ok ? 'Верно.' : 'Неверно.'}</b><span>${c.why}</span><span class="norm">${c.norm}</span>`;
+  v.innerHTML = `<b>${ok ? 'Верно.' : 'Неверно. Вопрос добавлен в «Повторение ошибок».'}</b><span>${esc(c.why)}</span><span class="norm">${esc(c.norm)}</span>`;
 }
 $('#cNext').onclick = () => { ci = (ci + 1) % CASES.length; showCase(); };
-showCase();
 
-/* ---------- найди нарушение ---------- */
+/* ---------- 2. найди нарушение ---------- */
 const DOC = [
   { t: 'Протокол внеочередного общего собрания участников ТОО «Сункар Логистик»', head: 1 },
   { t: 'г. Алматы, 18 марта 2026 г.', head: 1 },
@@ -259,9 +414,45 @@ $('#dCheck').onclick = () => {
   v.innerHTML = `<b>Найдено ${hits} из ${total}${falsePos ? `, лишних отметок: ${falsePos}` : ''}.</b><span>${ok ? 'Все нарушения найдены. Такое решение суд признал бы недействительным по нескольким основаниям.' : 'Зелёным — найденные нарушения, красным — пропущенные, зачёркнуто — строки без ошибок. Под каждым нарушением объяснение.'}</span>`;
 };
 $('#dReset').onclick = () => { marks = new Set(); checked = false; $('#dVerdict').hidden = true; $('#dCount').textContent = 'Отмечено: 0'; showDoc(); };
-showDoc();
 
-/* ---------- калькулятор ---------- */
+/* ---------- 3. конструктор ---------- */
+const BLOCKS = [
+  { id: 'h', t: 'Протокол общего собрания участников ТОО «Ак Жол Сервис»', ord: 1 },
+  { id: 'd', t: 'Место и дата: г. Астана, 14 апреля 2026 г., 11:00', ord: 2 },
+  { id: 'p', t: 'Присутствовали участники и их доли: Сарсенов А. — 60%, Петренко О. — 40%', ord: 3 },
+  { id: 'q', t: 'Кворум: присутствуют участники со 100% голосов, собрание правомочно', ord: 4 },
+  { id: 'c', t: 'Председатель — Сарсенов А., секретарь — Петренко О.', ord: 5 },
+  { id: 'a', t: 'Повестка дня: распределение чистого дохода за 2025 год', ord: 6 },
+  { id: 'v', t: 'Голосование: «за» — 100% голосов, «против» — нет, «воздержались» — нет', ord: 7 },
+  { id: 'r', t: 'Решение: направить на выплату участникам 10 000 000 ₸ пропорционально долям', ord: 8 },
+  { id: 's', t: 'Подписи председателя и секретаря собрания', ord: 9 },
+  { id: 'x1', t: 'Личное мнение директора о работе бухгалтерии', bad: 'Протокол фиксирует ход собрания и решения, а не мнения, не связанные с повесткой.' },
+  { id: 'x2', t: 'Подпись главного бухгалтера вместо председателя', bad: 'Протокол подписывают председатель и секретарь собрания.' },
+  { id: 'x3', t: 'Пункт «Директор вправе изменить решение по своему усмотрению»', bad: 'Директор не может пересматривать решения общего собрания.' },
+];
+let built = [];
+function showBuild() {
+  const pool = $('#bPool'), doc = $('#bDoc'); pool.innerHTML = ''; doc.innerHTML = '';
+  shuffle(BLOCKS).filter(b => !built.includes(b.id)).forEach(b => { const el = document.createElement('button'); el.className = 'block'; el.textContent = b.t; el.onclick = () => { built.push(b.id); showBuild(); }; pool.append(el); });
+  if (!built.length) doc.innerHTML = '<span class="empty">Документ пуст. Начните с заголовка.</span>';
+  built.forEach((id, i) => { const b = BLOCKS.find(x => x.id === id); const el = document.createElement('span'); el.className = 'sent'; el.tabIndex = 0; el.setAttribute('role', 'button'); el.textContent = b.t; el.onclick = () => { built.splice(i, 1); showBuild(); }; doc.append(el); });
+  $('#bVerdict').hidden = true;
+}
+$('#bCheck').onclick = () => {
+  const need = BLOCKS.filter(b => b.ord), extra = built.map(id => BLOCKS.find(b => b.id === id)).filter(b => b.bad);
+  const missing = need.filter(b => !built.includes(b.id));
+  const order = built.map(id => BLOCKS.find(b => b.id === id)).filter(b => b.ord).map(b => b.ord);
+  const sorted = order.every((o, i) => !i || order[i - 1] < o);
+  const ok = !missing.length && !extra.length && sorted; if (ok) bump();
+  const v = $('#bVerdict'); v.hidden = false; v.className = 'verdict ' + (ok ? 'ok' : 'bad');
+  v.innerHTML = ok ? '<b>Протокол собран правильно.</b><span>Все обязательные реквизиты на месте и идут в логичном порядке.</span>' :
+    `<b>Есть замечания.</b>${missing.length ? `<span>Не хватает: ${missing.map(b => esc(b.t.split(':')[0])).join('; ')}.</span>` : ''}
+     ${extra.map(b => `<span>Лишнее: «${esc(b.t)}». ${esc(b.bad)}</span>`).join('')}
+     ${!sorted ? '<span>Порядок нарушен: сначала заголовок, дата и состав, потом кворум, председатель, повестка, голосование, решение и подписи.</span>' : ''}`;
+};
+$('#bReset').onclick = () => { built = []; showBuild(); };
+
+/* ---------- 4. калькуляторы ---------- */
 let P = [
   { n: 'Оспанова Л.', s: 55, here: true, v: 'for' },
   { n: 'Ахметов Б.', s: 30, here: true, v: 'against' },
@@ -272,14 +463,14 @@ function showPeople() {
   const tb = $('#ppl'); tb.innerHTML = '';
   P.forEach((p, i) => {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td><input type="text" id="pn${i}" aria-label="Имя участника" value="${p.n.replace(/"/g, '&quot;')}"></td>
+    tr.innerHTML = `<td><input type="text" id="pn${i}" aria-label="Имя участника" value="${esc(p.n)}"></td>
       <td><input type="number" id="ps${i}" aria-label="Доля в процентах" min="0" max="100" step="0.1" value="${p.s}"></td>
       <td><input type="checkbox" id="ph${i}" aria-label="Пришёл на собрание" ${p.here ? 'checked' : ''}></td>
       <td><select id="pv${i}" aria-label="Голос" ${p.here ? '' : 'disabled'}><option value="for">За</option><option value="against">Против</option><option value="abs">Воздержался</option></select></td>
       <td><button class="x" aria-label="Удалить участника">×</button></td>`;
     tb.append(tr);
     tr.querySelector('select').value = p.v;
-    tr.querySelector(`#pn${i}`).oninput = e => { p.n = e.target.value; calc(); };
+    tr.querySelector(`#pn${i}`).oninput = e => { p.n = e.target.value; };
     tr.querySelector(`#ps${i}`).oninput = e => { p.s = parseFloat(e.target.value) || 0; calc(); };
     tr.querySelector(`#ph${i}`).onchange = e => { p.here = e.target.checked; tr.querySelector('select').disabled = !p.here; calc(); };
     tr.querySelector('select').onchange = e => { p.v = e.target.value; calc(); };
@@ -310,7 +501,175 @@ function calc() {
     <p style="font-size:15px">Пришли участники с ${fmt(hereS)}% голосов из ${fmt(total)}%. ${quorum ? 'Это больше половины, собрание правомочно.' : 'Это не больше половины, поэтому собрание неправомочно и любое его решение можно оспорить.'}
     ${quorum ? `Для этого вопроса нужно ${rule}. «За» проголосовали ${fmt(forS)}% голосов, то есть ${fmt(forPct)}% ${type === 'simple' ? 'присутствующих' : 'всех голосов'}.` : ''}</p>`;
 }
+function exitCalc() {
+  const na = parseFloat($('#na').value) || 0, sh = parseFloat($('#sh').value) || 0, v = na * sh / 100;
+  $('#exitOut').innerHTML = `Ориентир: <b>${Math.round(v).toLocaleString('ru-RU')} ₸</b> (${fmt(sh)}% от чистых активов). Точную сумму, порядок оценки и срок выплаты определяют закон о ТОО и устав: обычно стоимость считают по балансу на дату выхода, а выплата может идти деньгами или имуществом.`;
+}
 $('#qType').onchange = calc;
 $('#add').onclick = () => { P.push({ n: 'Новый участник', s: 0, here: true, v: 'for' }); showPeople(); };
-showPeople();
+$('#na').oninput = exitCalc; $('#sh').oninput = exitCalc;
+
+/* ---------- 5. ролевая консультация ---------- */
+const TALK = [
+  { cl: 'Здравствуйте. У меня 20% в ТОО «Береке Строй». Вчера узнала, что остальные участники провели собрание без меня и сменили директора. Что мне делать?',
+    ask: 'Что уточните первым?',
+    opts: [{ t: 'Как и когда вас уведомили о собрании?', pts: 3, ans: 'Никак. Мне никто ничего не присылал, я узнала от бухгалтера.' },
+           { t: 'Почему вы поссорились с другими участниками?', pts: 0, ans: 'Долгая история… Если честно, из-за денег.', tip: 'Мотивы конфликта не влияют на законность собрания. Сначала факты, важные для права.' },
+           { t: 'Какой новый директор по характеру?', pts: 0, ans: 'Не знаю, я его не видела.', tip: 'Это не помогает оценить, можно ли оспорить решение.' }] },
+  { cl: null, ask: 'Что ещё важно выяснить?',
+    opts: [{ t: 'Какие доли у тех, кто присутствовал, и есть ли у вас протокол?', pts: 3, ans: 'У них вместе 80%. Протокола у меня нет, но бухгалтер видел его.' },
+           { t: 'Сколько платят новому директору?', pts: 0, ans: 'Понятия не имею.', tip: 'Зарплата директора не связана с законностью собрания.' },
+           { t: 'Есть ли у вас кредит в банке?', pts: 0, ans: 'Нет, а при чём тут это?', tip: 'Вопрос не относится к делу.' }] },
+  { cl: null, ask: 'Ваш совет клиентке:',
+    opts: [{ t: 'Запросить протокол и документы собрания, затем оспорить решение в суде: вас не уведомили, и вы не участвовали', pts: 4, ans: 'Понятно, так и сделаю. Спасибо!' },
+           { t: 'Ничего не делать: у них 80%, решение всё равно было бы таким же', pts: 0, ans: 'То есть меня можно просто игнорировать?', tip: 'Даже при большинстве у других участников нарушение порядка созыва — основание для оспаривания. Кроме того, участник вправе получить протокол.' },
+           { t: 'Сразу продать долю, пока не стало хуже', pts: 1, ans: 'Но я не хочу уходить из бизнеса…', tip: 'Продажа доли возможна, но это не защита прав. Клиентка хочет остаться, значит нужен другой путь.' }] },
+];
+let ts = 0, tScore = 0;
+function showTalk() {
+  const step = TALK[ts]; const chat = $('#tChat');
+  if (step.cl) chat.insertAdjacentHTML('beforeend', `<div class="msg cl">${esc(step.cl)}</div>`);
+  $('#tAsk').textContent = step.ask; $('#tOpts').innerHTML = '';
+  step.opts.forEach(o => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o.t; b.onclick = () => {
+    tScore += o.pts; chat.insertAdjacentHTML('beforeend', `<div class="msg me">${esc(o.t)}</div><div class="msg cl">${esc(o.ans)}</div>`);
+    if (o.tip) chat.insertAdjacentHTML('beforeend', `<div class="verdict bad"><span>${esc(o.tip)}</span></div>`);
+    ts++; if (ts < TALK.length) showTalk(); else finishTalk(); }; $('#tOpts').append(b); });
+}
+function finishTalk() {
+  $('#tAsk').textContent = ''; $('#tOpts').innerHTML = '';
+  const v = $('#tVerdict'), ok = tScore >= 9; if (ok) bump(); v.hidden = false; v.className = 'verdict ' + (ok ? 'ok' : 'bad');
+  v.innerHTML = `<b>Оценка консультации: ${tScore} из 10.</b><span>Сильная консультация выясняет три факта: как уведомили, кто присутствовал и с какими долями, есть ли протокол. Затем — план: получить документы и оспорить решение, если порядок созыва нарушен и клиентка не участвовала в собрании.</span>`;
+}
+$('#tReset').onclick = () => { ts = 0; tScore = 0; $('#tChat').innerHTML = ''; $('#tVerdict').hidden = true; showTalk(); };
+
+/* ---------- 6. корпоративный спор ---------- */
+const G = {
+  start: { title: 'Собрание прошло без вас', text: 'Вы участник ТОО с долей 25%. Узнали, что месяц назад собрание без вашего уведомления одобрило продажу главного склада компании родственнику директора по заниженной цене.',
+    opts: [['Написать гневное письмо в общий чат участников', 'chat'], ['Официально запросить протокол и документы по сделке', 'docs'], ['Сразу подать иск, ничего не собирая', 'rush']] },
+  chat: { text: 'Участники ответили, что «всё по закону», и удалили вас из чата. Время идёт, а доказательств нет.', opts: [['Всё-таки запросить документы официально', 'docs'], ['Махнуть рукой', 'lose']] },
+  rush: { text: 'Суд просит подтвердить, что собрание было и что вас не уведомили. Протокола у вас нет, иск оставлен без движения.', opts: [['Запросить документы и вернуться в суд', 'docs']] },
+  docs: { text: 'Директор выдал протокол: присутствовали участники с 75% голосов, о вашем уведомлении записей нет. Склад продан за треть рыночной цены покупателю — брату директора.',
+    opts: [['Оспорить решение собрания: вас не уведомили', 'sue1'], ['Оспорить и решение, и сделку с заинтересованностью, приложив оценку склада', 'sue2'], ['Договориться: продать свою долю директору', 'deal']] },
+  sue1: { text: 'Суд признаёт решение собрания недействительным из-за нарушения порядка созыва. Но склад уже перепродан, вопрос о самой сделке вы не ставили.', end: 'Частичная победа', score: 6 },
+  sue2: { text: 'Суд признаёт решение недействительным, а сделку — совершённой с нарушением порядка одобрения сделок с заинтересованностью. Директора обязывают возместить убытки товариществу.', end: 'Полная победа', score: 10 },
+  deal: { text: 'Директор выкупает долю по балансовой стоимости. Вы выходите из бизнеса без суда, но нарушение остаётся безнаказанным.', end: 'Мирный выход', score: 5 },
+  lose: { text: 'Сроки на оспаривание проходят. Склад потерян для компании, а с ним и часть стоимости вашей доли.', end: 'Проигрыш', score: 0 },
+};
+let gPath = [];
+function showGame(id) {
+  const n = G[id]; gPath.push(id); if (n.title) $('#gTitle').textContent = n.title;
+  $('#gText').innerHTML = `<span>${esc(n.text)}</span>`; $('#gOpts').innerHTML = '';
+  if (n.end) { if (n.score >= 10) bump(); $('#gOpts').innerHTML = `<div class="verdict ${n.score >= 10 ? 'ok' : 'bad'}"><b>${n.end}: ${n.score} из 10.</b><span>${n.score >= 10 ? 'Вы собрали доказательства и атаковали и решение, и саму сделку.' : 'Лучший путь: официально запросить документы, затем оспорить и решение собрания, и сделку с заинтересованностью.'}</span></div>`; }
+  else n.opts.forEach(([t, to]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = t; b.onclick = () => showGame(to); $('#gOpts').append(b); });
+  $('#gPath').textContent = 'Шагов: ' + gPath.length;
+}
+$('#gReset').onclick = () => { gPath = []; showGame('start'); };
+
+/* ---------- 7. карта сроков ---------- */
+const STEPS_L = [
+  { t: 'Общее собрание принимает решение о ликвидации и назначает ликвидационную комиссию', d: '' },
+  { t: 'Уведомление регистрирующего органа о начале ликвидации', d: 'сразу после решения' },
+  { t: 'Публикация сообщения о ликвидации и порядке заявления требований кредиторов', d: 'после уведомления' },
+  { t: 'Приём требований кредиторов', d: 'не менее 2 месяцев с публикации' },
+  { t: 'Промежуточный ликвидационный баланс, его утверждение собранием', d: 'после окончания срока для требований' },
+  { t: 'Расчёты с кредиторами в порядке очерёдности', d: 'после утверждения баланса' },
+  { t: 'Ликвидационный баланс и распределение остатка имущества между участниками', d: 'после расчётов' },
+  { t: 'Государственная регистрация ликвидации, ТОО прекращает существование', d: 'после представления документов' },
+];
+let tlOrder = [];
+function showTl(res) {
+  const ol = $('#tl'); ol.innerHTML = '';
+  tlOrder.forEach((k, i) => {
+    const li = document.createElement('li'); if (res) li.className = k === i ? 'okp' : 'badp';
+    li.innerHTML = `<span class="n">${i + 1}</span><div>${esc(STEPS_L[k].t)}${res && STEPS_L[k].d ? `<div class="dur">${esc(STEPS_L[k].d)}</div>` : ''}</div>
+      <div class="mv"><button aria-label="Выше">↑</button><button aria-label="Ниже">↓</button></div>`;
+    const [up, dn] = li.querySelectorAll('button');
+    up.onclick = () => { if (i) { [tlOrder[i - 1], tlOrder[i]] = [tlOrder[i], tlOrder[i - 1]]; showTl(); } };
+    dn.onclick = () => { if (i < tlOrder.length - 1) { [tlOrder[i + 1], tlOrder[i]] = [tlOrder[i], tlOrder[i + 1]]; showTl(); } };
+    ol.append(li);
+  });
+  if (!res) $('#tlVerdict').hidden = true;
+}
+$('#tlCheck').onclick = () => {
+  const right = tlOrder.filter((k, i) => k === i).length, ok = right === STEPS_L.length; if (ok) bump();
+  showTl(true); const v = $('#tlVerdict'); v.hidden = false; v.className = 'verdict ' + (ok ? 'ok' : 'bad');
+  v.innerHTML = `<b>На своём месте ${right} из ${STEPS_L.length} шагов.</b><span>${ok ? 'Порядок верный. Главное, что обычно путают: промежуточный баланс составляют только после срока для требований кредиторов.' : 'Зелёные шаги стоят верно, красные — нет. Переставьте их и проверьте ещё раз.'}</span><span class="norm">ГК РК: порядок ликвидации юридического лица</span>`;
+};
+$('#tlShuffle').onclick = () => { do { tlOrder = shuffle(STEPS_L.map((_, i) => i)); } while (tlOrder.every((k, i) => k === i)); showTl(); };
+
+/* ---------- 8. повторение ---------- */
+function showRepeat() {
+  const box = $('#rBox'), due = dueList(), all = Object.keys(store.get('srs', {})).filter(id => QI[id]);
+  $('#rTitle').textContent = due.length ? `К повторению сегодня: ${due.length}` : 'Вопросы, на которых вы ошиблись';
+  if (!due.length) { box.innerHTML = `<p class="empty">${all.length ? `Сегодня повторять нечего. В очереди ${all.length}, следующие появятся по расписанию.` : 'Ошибок пока нет. Ответьте на кейсы или пройдите экзамен: неверные ответы появятся здесь.'}</p>`; return; }
+  const q = QI[due[0]]; const holder = document.createElement('div'); holder.style.display = 'grid'; holder.style.gap = '16px'; box.innerHTML = ''; box.append(holder);
+  renderQ(holder, q, ok => {
+    if (ok) { bump(); srsRight(q.id); } else srsWrong(q.id);
+    const nb = document.createElement('button'); nb.className = 'btn'; nb.textContent = dueList().length ? 'Следующий вопрос' : 'Готово'; nb.style.justifySelf = 'start'; nb.onclick = showRepeat; holder.append(nb);
+  });
+}
+
+/* ---------- 9. экзамен ---------- */
+let X = null, xTick = null;
+function examIntro() {
+  clearInterval(xTick); $('#xTimer').hidden = true;
+  $('#xBox').innerHTML = `<div style="display:grid;gap:14px"><h2>8 вопросов, 5 минут</h2><p>Вопросы берутся случайно из всех тем. Ответ сразу не показывается: разбор и слабые темы — в конце. Неверные ответы уходят в «Повторение ошибок».</p><button class="btn" id="xStart" style="justify-self:start">Начать экзамен</button></div>`;
+  $('#xStart').onclick = examStart;
+}
+function examStart() {
+  X = { qs: shuffle(Q).slice(0, 8), i: 0, ans: [], end: Date.now() + 300e3 };
+  $('#xTimer').hidden = false; tickX(); xTick = setInterval(tickX, 500); examQ();
+}
+function tickX() { const s = Math.max(0, Math.round((X.end - Date.now()) / 1000)); $('#xTimer').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; if (!s) examEnd(); }
+function examQ() {
+  const box = $('#xBox'); box.innerHTML = `<div class="prog"><i style="width:${X.i / X.qs.length * 100}%"></i></div><div class="norm">Вопрос ${X.i + 1} из ${X.qs.length}</div><div id="xQ" style="display:grid;gap:16px"></div>`;
+  renderQ($('#xQ'), X.qs[X.i], (ok, i) => { X.ans[X.i] = i; setTimeout(() => { X.i++; X.i < X.qs.length ? examQ() : examEnd(); }, 350); }, { silent: true });
+}
+function examEnd() {
+  if (!X || X.done) return; X.done = true; clearInterval(xTick);
+  let right = 0; const weak = {};
+  X.qs.forEach((q, k) => { const ok = X.ans[k] === q.a; if (ok) { right++; srsRight(q.id); } else { srsWrong(q.id); weak[q.topic] = (weak[q.topic] || 0) + 1; } });
+  const pct = Math.round(right / X.qs.length * 100), best = store.get('best', null); if (best == null || pct > best) store.set('best', pct); for (let i = 0; i < right; i++) bump(); showStats();
+  $('#xBox').innerHTML = `<div style="display:grid;gap:14px">
+    <h2>Результат: ${right} из ${X.qs.length} (${pct}%)</h2>
+    <div class="pills"><span class="pill ${pct >= 75 ? 'ok' : pct >= 50 ? 'warn' : 'bad'}">${pct >= 75 ? 'Сдано' : pct >= 50 ? 'На грани' : 'Не сдано'}</span>${Object.keys(weak).map(t => `<span class="pill bad">Подтянуть: ${esc(t)}</span>`).join('')}</div>
+    ${X.qs.map((q, k) => { const ok = X.ans[k] === q.a; return `<div class="verdict ${ok ? 'ok' : 'bad'}"><b>${esc(q.q)}</b><span>${X.ans[k] == null ? 'Нет ответа.' : (ok ? 'Верно: ' : 'Ваш ответ: ' + esc(q.opts[X.ans[k]]) + '. Верно: ')}${esc(q.opts[q.a])}</span>${ok ? '' : `<span>${esc(q.why)}</span>`}</div>`; }).join('')}
+    <button class="btn" id="xAgain" style="justify-self:start">Пройти ещё раз</button></div>`;
+  $('#xTimer').hidden = true; $('#xAgain').onclick = examStart;
+}
+
+/* ---------- 10. ТОО или АО ---------- */
+const CMP = [
+  ['Можно выйти и получить стоимость своей доли от самой организации', 'too', 'Право выхода есть у участника ТОО. Акционер АО продаёт акции, а выкуп обществом возможен только в случаях закона.'],
+  ['Совет директоров — обязательный орган', 'ao', 'В АО совет директоров обязателен. В ТОО наблюдательный совет создаётся по желанию участников.'],
+  ['Участники не отвечают по долгам организации и рискуют только вкладом', 'both', 'Это общее правило и для ТОО, и для АО.'],
+  ['Капитал разделён на акции — ценные бумаги', 'ao', 'Капитал ТОО делится на доли, они не являются ценными бумагами.'],
+  ['При продаже доли постороннему у остальных есть преимущественное право покупки', 'too', 'Это правило о долях в ТОО. В АО действуют свои правила о преимущественной покупке размещаемых акций.'],
+  ['Изменение устава — исключительная компетенция общего собрания', 'both', 'И в ТОО, и в АО устав меняет общее собрание квалифицированным большинством.'],
+];
+const TABLE = [
+  ['Капитал', 'Доли участников', 'Акции (ценные бумаги)'],
+  ['Высший орган', 'Общее собрание участников', 'Общее собрание акционеров'],
+  ['Наблюдательный орган', 'Наблюдательный совет — по желанию', 'Совет директоров — обязателен'],
+  ['Голосование', 'Голоса пропорциональны долям', 'Одна голосующая акция — один голос'],
+  ['Изменение устава', 'Не менее 2/3 голосов, если устав не требует больше', 'Квалифицированное большинство от голосующих акций'],
+  ['Выход', 'Можно выйти и получить стоимость доли', 'Выхода нет: продажа акций, выкуп по закону'],
+  ['Уведомление о собрании', 'Не позднее чем за 15 дней', 'Не позднее чем за 30 дней (по общему правилу)'],
+];
+let mi = 0, mRight = 0, mDone = 0;
+function showCmp() { $('#mCard').innerHTML = `<span style="font-weight:600">${esc(CMP[mi][0])}</span>`; $('#mVerdict').hidden = true; [...$('#mBtns').children].forEach(b => b.disabled = false); $('#mScore').textContent = mDone ? `верно ${mRight} из ${mDone}` : ''; }
+[...$('#mBtns').children].forEach(b => b.onclick = () => {
+  const [, a, why] = CMP[mi], ok = b.dataset.a === a; mDone++; if (ok) { mRight++; bump(); }
+  [...$('#mBtns').children].forEach(x => x.disabled = true);
+  const name = { too: 'ТОО', ao: 'АО', both: 'обе формы' }[a];
+  const v = $('#mVerdict'); v.hidden = false; v.className = 'verdict ' + (ok ? 'ok' : 'bad'); v.innerHTML = `<b>${ok ? 'Верно' : 'Неверно'}: ${name}.</b><span>${esc(why)}</span>`;
+  $('#mScore').textContent = `верно ${mRight} из ${mDone}`;
+});
+$('#mNext').onclick = () => { mi = (mi + 1) % CMP.length; showCmp(); };
+$('#mTable').innerHTML = TABLE.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+
+/* ---------- старт ---------- */
+showStats(); showCase(); showDoc(); showBuild(); showPeople(); exitCalc(); showTalk(); showGame('start');
+$('#tlShuffle').click(); examIntro(); showCmp(); dueBadge();
+go(VIEWS.some(([v]) => v === store.get('tab', 'case')) ? store.get('tab', 'case') : 'case');
 </script>
