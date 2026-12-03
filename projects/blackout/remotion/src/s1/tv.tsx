@@ -18,6 +18,28 @@ const Guest: React.FC<{ x: number; y: number; c: string; t: number; i: number; s
     <path d={`M-14,-70 L${-50},${-130 + a} M14,-70 L50,${-128 - a}`} stroke={c} strokeWidth={14} strokeLinecap="round" />
     <path d="M-26,-80 Q0,-92 26,-80 L34,10 L-34,10Z" fill={c} /><circle cy={-104} r={20} fill="#e0b48a" /><path d="M-20,-110 Q0,-132 20,-110 Q14,-122 0,-124 Q-14,-122 -20,-110Z" fill="#1a1012" /></g>);
 };
+// v11: накрытый стол — белая скатерть с бахромой, бешбармак, баурсаки горкой, фрукты, чайник с пиалами, сок/лимонад, бутылка, салфетки
+const Dastarkhan: React.FC<{ x: number; y: number; v: number; t: number }> = ({ x, y, v }) => {
+  const plate = (px: number, py: number, r: number, food: React.ReactNode) => <g transform={`translate(${px},${py})`}><ellipse rx={r} ry={r * .32} fill="#e8e2d8" /><ellipse rx={r * .78} ry={r * .24} fill="#fff" stroke="#3a6ad1" strokeWidth={1.5} />{food}</g>;
+  const bes = <g><ellipse rx={30} ry={8} fill="#f0dca0" /><path d="M-22,-2 q8,-6 16,0 q8,-6 16,0 M-18,3 q8,-5 14,0 q8,-5 14,0" stroke="#d8bc70" strokeWidth={2} fill="none" /><ellipse cx={-6} cy={-6} rx={12} ry={7} fill="#8a4a2a" /><ellipse cx={10} cy={-5} rx={10} ry={6} fill="#a05a32" /><path d="M-14,-8 l6,-2 M6,-8 l6,-2" stroke="#3a8a3a" strokeWidth={2} /></g>;
+  const baursak = <g>{[[-18, 0], [-6, 0], [6, 0], [18, 0], [-12, -8], [0, -8], [12, -8], [-6, -16], [6, -16], [0, -23]].map(([bx, by], i) => <g key={i}><rect x={bx - 7} y={by - 7} width={14} height={12} rx={5} fill="#d89a3a" /><rect x={bx - 5} y={by - 6} width={7} height={4} rx={2} fill="#f2c870" /></g>)}</g>;
+  const fruit = <g><ellipse cx={-12} cy={-4} rx={10} ry={9} fill="#c42a2a" /><ellipse cx={-15} cy={-8} rx={3} ry={2} fill="#fff" opacity={.5} /><circle cx={8} cy={-5} r={9} fill="#f08a1a" />
+    {[[20, -10], [26, -6], [22, -2], [28, -12], [24, -16]].map(([gx, gy], i) => <circle key={i} cx={gx} cy={gy} r={4} fill="#6a3a8a" />)}<path d="M-4,-12 q14,-10 26,-4" stroke="#3a7a2a" strokeWidth={2} fill="none" /></g>;
+  const glass = (gx: number, col: string) => <g transform={`translate(${gx},-2)`}><path d="M-6,-24 L6,-24 L5,0 L-5,0Z" fill="#dfeaf2" opacity={.55} /><path d="M-5.5,-14 L5.5,-14 L5,0 L-5,0Z" fill={col} opacity={.85} /><path d="M-4,-22 L-4,-2" stroke="#fff" strokeWidth={1.5} opacity={.7} /></g>;
+  const teapot = <g transform="translate(0,-4)"><ellipse rx={16} ry={14} fill="#f4f0ea" /><path d="M-4,-14 L4,-14 L3,-19 L-3,-19Z" fill="#3a6ad1" /><path d="M14,-4 q12,-4 14,-14" stroke="#f4f0ea" strokeWidth={4} fill="none" /><path d="M-15,-6 q-10,2 -6,10" stroke="#f4f0ea" strokeWidth={3} fill="none" /><path d="M-10,-2 q10,6 20,0" stroke="#3a6ad1" strokeWidth={2.5} fill="none" /><circle cx={0} cy={2} r={3} fill="#c4202e" /></g>;
+  const piala = (px: number) => <g transform={`translate(${px},0)`}><path d="M-8,-8 L8,-8 Q7,2 0,2 Q-7,2 -8,-8Z" fill="#f4f0ea" /><path d="M-8,-6 L8,-6" stroke="#3a6ad1" strokeWidth={2} /></g>;
+  const bottle = (bx: number, col: string) => <g transform={`translate(${bx},-4)`}><rect x={-7} y={-34} width={14} height={34} rx={4} fill={col} opacity={.9} /><rect x={-3} y={-46} width={6} height={13} fill={col} /><rect x={-7} y={-22} width={14} height={10} fill="#f4f0ea" /><path d="M-4,-32 L-4,-4" stroke="#fff" strokeWidth={1.5} opacity={.5} /></g>;
+  return (<g transform={`translate(${x},${y})`}>
+    <ellipse rx={150} ry={30} fill="#f7f1e6" /><path d="M-150,0 L-150,34 L150,34 L150,0 A150,30 0 0,1 -150,0Z" fill="#e2d6c2" />
+    <path d={`M-150,34 ${Array.from({ length: 30 }, (_, k) => `L${-150 + k * 10 + 5},40 L${-150 + k * 10 + 10},34`).join(' ')}`} fill="#E8C060" />
+    <path d="M-150,10 Q0,26 150,10" stroke="#c42a3a" strokeWidth={3} fill="none" opacity={.6} />
+    {v === 1 ? <>{plate(0, 4, 56, bes)}{plate(-92, -6, 30, baursak)}{plate(92, -6, 30, fruit)}{glass(-50, '#e8601a')}{glass(52, '#c42a5a')}{bottle(124, '#2a7a3a')}{bottle(-124, '#d86a1a')}</>
+      : v === 0 ? <>{plate(-50, 0, 40, baursak)}{plate(48, 0, 40, fruit)}{teapot}{piala(-110)}{piala(110)}{glass(-4, '#f0c040')}{bottle(130, '#c42a2a')}</>
+      : <>{plate(-46, 2, 42, bes)}{plate(54, -2, 36, baursak)}<g transform="translate(120,-2)">{teapot}</g>{piala(-110)}{piala(-80)}{glass(8, '#e8601a')}{bottle(-128, '#2a5ac4')}</>}
+    <path d="M-120,14 l14,-6 l4,8Z M100,16 l14,-6 l4,8Z" fill="#f4f0ea" opacity={.9} />
+  </g>);
+};
+
 export const ToyShow: React.FC<{ t: number }> = ({ t }) => (<g>
   <defs><linearGradient id="tyBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a0a3a" /><stop offset=".6" stopColor="#5a1030" /><stop offset="1" stopColor="#1a0614" /></linearGradient>
     <radialGradient id="tyLed" cx=".5" cy=".45" r=".6"><stop offset="0" stopColor="#ffcf6a" /><stop offset=".55" stopColor="#d0602a" /><stop offset="1" stopColor="#5a1030" /></radialGradient>
@@ -47,10 +69,10 @@ export const ToyShow: React.FC<{ t: number }> = ({ t }) => (<g>
     {[-150, -60, 40, 140].map(x => <circle key={x} cx={x} cy={1100} r={10} fill="#e8c060" />)}<path d="M-100,470 L100,470" stroke="#e8c060" strokeWidth={14} /></g>
   <Person who="groom" x={720} y={190} s={.35} t={t} expr="smile" seed={9} hx={-.2} look={[-.4, .1]} arms={[{ hand: [-110, 400], pose: 'relaxed' }, { hand: [130, 520], pose: 'relaxed' }]} />
   {/* гости у столов на переднем плане — по пояс, танцуют руками */}
-  {(['g1', 'g2', 'g3', 'g2', 'g1', 'g3'] as const).map((w, i) => { const x = 90 + i * 180, up = Math.sin(t * 5 + i * 1.3); const bob = Math.abs(Math.sin(t * 5 + i)) * 10;
+  {(['g5', 'g2', 'g3', 'g4', 'g1', 'g6'] as const).map((w, i) => { const x = 90 + i * 180, up = Math.sin(t * 5 + i * 1.3); const bob = Math.abs(Math.sin(t * 5 + i)) * 10;
     return <Person key={i} who={w} x={x} y={560 - bob} s={.3} t={t} expr="grin" seed={20 + i} hx={(i % 2 ? .3 : -.3)} look={[0, -.3]}
       arms={[{ hand: [-160, -80 + up * 60], pose: 'open_palm', hint: [-1, .4] }, { hand: [160, -80 - up * 60], pose: 'open_palm', hint: [1, .4] }]} />; })}
-  {[180, 540, 900].map(x => <g key={x}><ellipse cx={x} cy={740} rx={150} ry={30} fill="#f4ece0" /><rect x={x - 150} y={740} width={300} height={30} fill="#d8ccb8" /><circle cx={x - 40} cy={728} r={10} fill="#e8c060" /><circle cx={x + 30} cy={726} r={8} fill="#c41c2a" /></g>)}
+  {[180, 540, 900].map((x, i) => <Dastarkhan key={x} x={x} y={740} v={i} t={t} />)}
   {/* конфетти */}
   {Array.from({ length: 40 }, (_, i) => { const p = (t * .35 + hash(i)) % 1; const x = hash(i + 9) * TVW + Math.sin(t * 3 + i) * 20; return <rect key={i} x={x} y={p * TVH} width={10} height={5} fill={['#ffd23a', '#ff5ad1', '#5ad1ff', '#fff'][i % 4]} transform={`rotate(${t * 200 + i * 40} ${x} ${p * TVH})`} opacity={.9} />; })}
   {/* логотип канала и плашка */}
