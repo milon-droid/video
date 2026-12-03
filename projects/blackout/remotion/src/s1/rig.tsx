@@ -6,16 +6,23 @@ import React, { useId } from 'react';
 import { blink, clamp, lerp, mix, noise } from '../anim';
 import { ArmRig, ArmSpec } from './arm';
 
-export type Who = 'dias' | 'beka' | 'alik' | 'anchor' | 'aru';
+export type Who = 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3';
 export type Expr = 'neutral' | 'smile' | 'grin' | 'worried' | 'shock' | 'focus' | 'sad' | 'hope' | 'annoyed';
 export type Light = { dark?: number; tv?: number; rim?: string };
 type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean; adult?: boolean;
-  top: string; top2: string; sleeve: 'short' | 'long'; pants: string; shoe: string; sole: string; over?: string };
+  top: string; top2: string; sleeve: 'short' | 'long'; pants: string; shoe: string; sole: string; over?: string; hairAs?: Who; hat?: 'saukele' | 'kalpak' };
 export const LOOKS: Record<Who, LookT> = {
   dias: { skin: '#F0C4A0', hair: '#1A1622', hair2: '#4A5A86', iris: '#4A2E1C', sw: 112, jaw: .84, glasses: false, adult: true, top: '#7FA6D0', top2: '#5B82AE', sleeve: 'long', pants: '#23252E', shoe: '#F4F4F2', sole: '#D8D8D8', over: '#F5F2EC' },
   beka: { skin: '#CF9568', hair: '#17120F', hair2: '#5A3E2A', iris: '#3A2414', sw: 134, jaw: 1.0, top: '#8E2436', top2: '#E8E0D8', sleeve: 'long', pants: '#1E1F25', shoe: '#F2F2F0', sole: '#C83A3A' },
   alik: { skin: '#F0C7A2', hair: '#4A2A16', hair2: '#8A5430', iris: '#2F6A4A', sw: 112, jaw: .88, top: '#B4532E', top2: '#5E2414', sleeve: 'long', pants: '#33507E', shoe: '#6A4026', sole: '#2A1A10', over: '#1C1C22' },
   aru: { skin: '#EFC6A0', hair: '#5A2E1C', hair2: '#C07A44', iris: '#4E6A2E', sw: 96, jaw: .78, fem: true, top: '#E89AAE', top2: '#FBE8EE', sleeve: 'long', pants: '#2A2A34', shoe: '#F2F2F0', sole: '#D8D8D8' },
+  // v11: люди в той-шоу — тем же ригом, что герои
+  bride: { skin: '#F0CCAA', hair: '#1E1214', hair2: '#5A3A30', iris: '#3A2414', sw: 96, jaw: .78, fem: true, top: '#FBF7F2', top2: '#E8C060', sleeve: 'long', pants: '#FBF7F2', shoe: '#FBF7F2', sole: '#E0D6C8', hat: 'saukele' },
+  groom: { skin: '#D9A47C', hair: '#16100E', hair2: '#4A3424', iris: '#2A1A10', sw: 124, jaw: .95, adult: true, top: '#8A1A2A', top2: '#E8C060', sleeve: 'long', pants: '#16141A', shoe: '#16141A', sole: '#000', hairAs: 'beka', hat: 'kalpak' },
+  tamada: { skin: '#D6A07A', hair: '#1A1412', hair2: '#4A4040', iris: '#2A1A10', sw: 128, jaw: 1.0, adult: true, top: '#15151C', top2: '#F2F2F2', sleeve: 'long', pants: '#15151C', shoe: '#000', sole: '#000', hairAs: 'beka' },
+  g1: { skin: '#E8BC96', hair: '#2A1A14', hair2: '#6A4030', iris: '#3A2414', sw: 98, jaw: .8, fem: true, top: '#1A8A6A', top2: '#E8C060', sleeve: 'long', pants: '#1A8A6A', shoe: '#222', sole: '#222' },
+  g2: { skin: '#D8A27A', hair: '#2A1A12', hair2: '#6A4A30', iris: '#2A1A10', sw: 120, jaw: .95, top: '#2A6AD1', top2: '#E8E0D8', sleeve: 'long', pants: '#22242C', shoe: '#222', sole: '#111', hairAs: 'alik' },
+  g3: { skin: '#F0C8A6', hair: '#3A2014', hair2: '#8A5030', iris: '#3A2414', sw: 98, jaw: .8, fem: true, top: '#C4206A', top2: '#F4D0E0', sleeve: 'long', pants: '#C4206A', shoe: '#222', sole: '#222' },
   anchor: { skin: '#F2CDAE', hair: '#241418', hair2: '#6A3A40', iris: '#4A2A1A', sw: 100, jaw: .8, fem: true, top: '#1E2A44', top2: '#EFE6DA', sleeve: 'long', pants: '#1E2A44', shoe: '#1A1416', sole: '#1A1416' },
 };
 
@@ -145,7 +152,7 @@ const DiasHair: React.FC<{ lt: LT; o: number; c: string; hl: string; back?: bool
 
 // ── волосы: задняя масса и передние пряди с бликом ──
 const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string; hv?: number }> = ({ who, lt, hx, back, uid, hv = 0 }) => {
-  const P = LOOKS[who]; const o = hx * 16; const c = P.hair, hl = mix(P.hair2, '#fff', lt.d > .5 ? 0 : .1);
+  const P = LOOKS[who]; const W = P.hairAs || who; const o = hx * 16; const c = P.hair, hl = mix(P.hair2, '#fff', lt.d > .5 ? 0 : .1);
   // пряди-«капли»: корень (x0,y0) → кончик (x1,y1), ширина w, изгиб b
   const lock = (x0: number, y0: number, x1: number, y1: number, w: number, b = 0) => { const a = Math.atan2(y1 - y0, x1 - x0), nx = -Math.sin(a), ny = Math.cos(a), mx = (x0 + x1) / 2 + nx * b, my = (y0 + y1) / 2 + ny * b;
     return `M${x0 + nx * w},${y0 + ny * w} Q${mx + nx * w * .7},${my + ny * w * .7} ${x1},${y1} Q${mx - nx * w * .7},${my - ny * w * .7} ${x0 - nx * w},${y0 - ny * w} Q${x0 - Math.cos(a) * w * 1.2},${y0 - Math.sin(a) * w * 1.2} ${x0 + nx * w},${y0 + ny * w}Z`; };
@@ -153,19 +160,19 @@ const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string
     return (<g key={i}><path d={d} fill={lt.sh(col)} /><path d={d} fill={lt.lit(col)} transform={`translate(${lt.dir[0] * 6},${lt.dir[1] * 6}) scale(.94)`} style={{ transformOrigin: `${x0}px ${y0}px`, transformBox: 'view-box' } as any} />
       {tip && <path d={lock(lerp(x0, x1, .55) + o * .7, lerp(y0, y1, .55), x1 + o, y1, w * .5, b * .4)} fill={lt.lit(tip)} />}
       <path d={`M${lerp(x0, x1, .2) + o * .5},${lerp(y0, y1, .2)} Q${lerp(x0, x1, .45) + o * .7 + (b || 0) * .4},${lerp(y0, y1, .45)} ${lerp(x0, x1, .65) + o * .8},${lerp(y0, y1, .65)}`} stroke={hl} strokeWidth={4} fill="none" strokeLinecap="round" opacity={.75} /></g>); })}</g>);
-  if (who === 'dias') return <DiasHair lt={lt} o={o} c={c} hl={hl} back={back} uid={uid} hv={hv} Locks={Locks} />;
-  if (who === 'beka') { // текстурный кроп: короткие виски, торчащие пряди с медными кончиками
+  if (W === 'dias') return <DiasHair lt={lt} o={o} c={c} hl={hl} back={back} uid={uid} hv={hv} Locks={Locks} />;
+  if (W === 'beka') { // текстурный кроп: короткие виски, торчащие пряди с медными кончиками
     if (back) return null;
     return (<g><Cel id={uid + 'h'} lt={lt} c={mix(P.hair, P.skin, .45)} off={8} d="M-96,14 Q-100,-100 0,-124 Q100,-100 96,14 Q92,-40 80,-62 Q0,-80 -80,-62 Q-92,-40 -96,14Z" />
       <Cel id={uid + 'h2'} lt={lt} c={c} off={8} d="M-82,-58 Q-84,-120 0,-136 Q84,-120 84,-58 Q40,-74 0,-72 Q-42,-74 -82,-58Z" />
       <Locks col={c} tip="#9A5A30" ls={[[-70, -84, -50, -136, 26, -14], [-44, -100, -14, -146, 28, -12], [-14, -108, 24, -150, 28, -10], [16, -108, 56, -144, 26, -8], [44, -100, 84, -128, 24, -6], [66, -84, 100, -100, 20, -4], [-30, -80, 14, -126, 22, -8], [10, -84, 50, -118, 20, -6]]} />
       <path d="M-86,-30 l22,-8 M-88,-16 l20,-6" stroke={mix(P.skin, '#000', .18)} strokeWidth={3} opacity={.8} /></g>); }
-  if (who === 'alik') { const cs = [[-92, -20, 28], [-96, -62, 30], [-74, -100, 32], [-38, -126, 32], [4, -134, 32], [44, -124, 32], [80, -98, 30], [98, -60, 28], [96, -18, 26], [-60, -70, 28], [-20, -86, 30], [22, -90, 30], [60, -72, 28]];
+  if (W === 'alik') { const cs = [[-92, -20, 28], [-96, -62, 30], [-74, -100, 32], [-38, -126, 32], [4, -134, 32], [44, -124, 32], [80, -98, 30], [98, -60, 28], [96, -18, 26], [-60, -70, 28], [-20, -86, 30], [22, -90, 30], [60, -72, 28]];
     return back ? <g fill={lt.sh(c)}>{cs.slice(0, 9).map(([x, y, r], i) => <circle key={i} cx={x * 1.06} cy={y + 6} r={r + 6} />)}</g>
       : <g>{cs.map(([x, y, r], i) => <g key={i}><circle cx={x + (y < -80 ? o * .6 : o * .3)} cy={y} r={r} fill={lt.sh(c)} /><circle cx={x + (y < -80 ? o * .6 : o * .3) + lt.dir[0] * 7} cy={y + lt.dir[1] * 7} r={r - 5} fill={lt.lit(c)} />
         <path d={`M${x - 10 + o * .4},${y - 8} q10,-8 18,2`} stroke={hl} strokeWidth={4} fill="none" strokeLinecap="round" opacity={.8} /></g>)}</g>; }
   // v11: Аружан — своя внешность (не как диктор): каштановые волосы, высокий хвост с розовой резинкой, косая чёлка, пряди у лица
-  if (who === 'aru') { const sw = Math.sin((hv || 0) * 3) * 6;
+  if (W === 'aru') { const sw = Math.sin((hv || 0) * 3) * 6;
     if (back) return (<g><Cel id={uid + 'pt'} lt={lt} c={c} off={8} d={`M30,-150 Q120,-170 130,-90 Q${150 + sw},20 ${110 + sw * 1.5},150 Q${96 + sw},60 80,-10 Q70,-90 20,-120Z`} />
       <path d={`M60,-150 Q118,-140 ${120 + sw},-20`} stroke={hl} strokeWidth={6} fill="none" opacity={.6} strokeLinecap="round" /></g>);
     return (<g><Cel id={uid + 'h'} lt={lt} c={c} off={10} d={`M-100,40 Q-116,-120 -10,-138 Q106,-140 104,30 Q98,-40 80,-70 Q${10 + o},-96 ${-60 + o},-46 Q-84,-20 -88,50Z`} />
@@ -261,6 +268,12 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
       </Cel>
       <Face who={who} t={t} expr={expr} talk={talk} hx={hx} look={look} seed={seed} lt={lt} glare={glare} uid={uid} />
       <Hair who={who} lt={lt} hx={hx} uid={uid + 'f'} hv={hv} />
+      {P.hat === 'saukele' && <g transform={`translate(${hx * 10},-112)`}><path d="M-90,0 Q-110,140 -96,300 L-70,300 Q-80,140 -60,10Z M90,0 Q110,140 96,300 L70,300 Q80,140 60,10Z" fill="#fff" opacity={.5} />
+        <path d="M-62,6 L0,-250 L62,6Z" fill={lt.lit('#C4202E')} /><path d="M0,-250 L62,6 L20,6Z" fill={lt.sh('#C4202E')} /><path d="M-64,8 L64,8 L60,-14 L-60,-14Z" fill="#E8C060" />
+        {[-70, -130, -190].map((y, i) => <path key={y} d={`M${-62 * (1 + y / 256)},${y} L${62 * (1 + y / 256)},${y}`} stroke="#E8C060" strokeWidth={8 - i * 2} />)}
+        {[-40, 0, 40].map(x => <circle key={x} cx={x * .9} cy={-30} r={6} fill="#fff" />)}<circle cy={-256} r={12} fill="#E8C060" /><path d="M0,-256 L0,-300" stroke="#fff" strokeWidth={4} /></g>}
+      {P.hat === 'kalpak' && <g transform={`translate(${hx * 10},-104)`}><path d="M-84,0 Q-70,-110 0,-118 Q70,-110 84,0Z" fill={lt.lit('#F4EFE2')} /><path d="M0,-118 Q70,-110 84,0 L40,0Z" fill={lt.sh('#F4EFE2')} opacity={.6} />
+        <path d="M-94,4 L-70,-26 L70,-26 L94,4 Q0,20 -94,4Z" fill="#16141A" /><path d="M-40,-60 Q0,-80 40,-60" stroke="#16141A" strokeWidth={5} fill="none" /></g>}
     </g>
     {!noBody && <>{front(A0) && arm(A0, -1)}{front(A1) && arm(A1, 1)}</>}
   </g></g>);

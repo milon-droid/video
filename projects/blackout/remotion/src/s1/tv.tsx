@@ -39,24 +39,17 @@ export const ToyShow: React.FC<{ t: number }> = ({ t }) => (<g>
   {/* сцена-подиум */}
   <path d={`M120,520 L960,520 L1020,600 L60,600Z`} fill="#3a0c22" /><rect x={60} y={600} width={960} height={14} fill="url(#tyGold)" />
   <ellipse cx={540} cy={560} rx={380} ry={50} fill="url(#tySpot)" />
-  {/* тамада с микрофоном — слева */}
-  <g transform={`translate(300,${520 + Math.sin(t * 3) * 2})`}><path d="M-34,-150 L34,-150 L40,0 L-40,0Z" fill="#14141c" /><path d="M-8,-150 L0,-110 L8,-150Z" fill="#fff" /><path d="M-4,-140 L4,-140 L0,-130Z" fill="#c41c2a" />
-    <circle cy={-180} r={28} fill="#d8a882" /><path d="M-28,-188 Q0,-218 28,-188 Q22,-206 0,-210 Q-22,-206 -28,-188Z" fill="#1a1012" />
-    <path d={`M30,-140 Q60,-170 ${36},-196`} stroke="#14141c" strokeWidth={16} fill="none" strokeLinecap="round" /><rect x={28} y={-222} width={12} height={30} rx={5} fill="#333" /><circle cx={34} cy={-224} r={9} fill="#888" />
-    <path d="M-30,-140 Q-70,-110 -60,-70" stroke="#14141c" strokeWidth={16} fill="none" strokeLinecap="round" /></g>
-  {/* невеста: белое платье-колокол, саукеле с золотом и вуаль */}
-  <g transform="translate(560,520)"><path d="M-22,-130 Q0,-140 22,-130 L70,0 L-70,0Z" fill="#fbf7f2" /><path d="M-22,-130 L22,-130 L16,-90 L-16,-90Z" fill="#eee6dc" />
-    <path d="M-70,0 Q0,-14 70,0" stroke="#e6d8c4" strokeWidth={4} fill="none" />{[-40, -10, 20, 50].map(x => <circle key={x} cx={x} cy={-20} r={3} fill="#e8c060" />)}
-    <circle cy={-158} r={24} fill="#e6bc96" /><path d="M-24,-168 Q0,-150 24,-168 L24,-150 Q0,-140 -24,-150Z" fill="#1a1012" />
-    <path d="M-22,-176 L0,-290 L22,-176Z" fill="#c4202e" /><path d="M-22,-176 L22,-176 L20,-186 L-20,-186Z" fill="url(#tyGold)" /><path d="M-11,-232 L11,-232 L8,-240 L-8,-240Z" fill="url(#tyGold)" /><circle cy={-292} r={7} fill="url(#tyGold)" />
-    <path d="M-22,-180 Q-60,-120 -50,-20 L-30,-20 Q-40,-110 -18,-176Z" fill="#fff" opacity={.45} /><path d="M22,-180 Q60,-120 50,-20 L30,-20 Q40,-110 18,-176Z" fill="#fff" opacity={.45} /></g>
-  {/* жених: золотой шапан, калпак */}
-  <g transform="translate(700,520)"><path d="M-38,-140 Q0,-150 38,-140 L50,0 L-50,0Z" fill="#8a1a2a" /><path d="M-38,-140 L-8,-140 L-12,0 L-50,0Z M38,-140 L8,-140 L12,0 L50,0Z" fill="url(#tyGold)" opacity={.9} />
-    <path d="M-30,-60 L30,-60" stroke="#ffe08a" strokeWidth={4} /><circle cy={-170} r={26} fill="#d8a882" />
-    <path d="M-30,-186 L-20,-226 Q0,-236 20,-226 L30,-186Z" fill="#f4efe2" /><path d="M-30,-186 L30,-186 L32,-176 L-32,-176Z" fill="#1a1012" /><path d="M-20,-226 Q0,-236 20,-226" stroke="#1a1012" strokeWidth={4} fill="none" />
-    <path d={`M-36,-130 Q-70,-100 ${-40},-70`} stroke="#8a1a2a" strokeWidth={18} fill="none" strokeLinecap="round" /></g>
-  {/* гости у круглых столов на переднем плане, танцуют */}
-  {[0, 1, 2, 3, 4, 5, 6].map(i => <Guest key={i} x={70 + i * 160} y={700} c={['#2a6ad1', '#c4206a', '#1a9a6a', '#d18a2a', '#7a3ad1', '#c4202e', '#2aa0c4'][i]} t={t} i={i} s={.85} />)}
+  {/* v11: тамада, невеста в саукеле, жених в калпаке и гости — тем же ригом, что герои сериала */}
+  <Person who="tamada" x={300} y={196} s={.34} t={t} expr="grin" talk seed={7} look={[.4, 0]} arms={[{ hand: [-120, 520], pose: 'relaxed' }, { hand: [150, 60 + Math.sin(t * 3) * 10], pose: 'fist', hint: [1, .5] }]} />
+  <g transform={`translate(${300 + .34 * 150},${196 + .34 * (40 + Math.sin(t * 3) * 10)})`}><rect x={-6} y={-46} width={12} height={40} rx={5} fill="#222" /><circle cy={-50} r={10} fill="#777" /></g>
+  <Person who="bride" x={540} y={196} s={.34} t={t} expr="smile" seed={8} look={[0, .2]} arms={[{ hand: [-60, 430], pose: 'relaxed' }, { hand: [60, 430], pose: 'relaxed' }]} />
+  {/* пышное платье невесты колоколом */}<g transform="translate(540,196) scale(.34)"><path d="M-100,470 Q-150,800 -260,1160 Q0,1210 260,1160 Q150,800 100,470Z" fill="#fbf7f2" /><path d="M0,470 Q100,800 260,1160 Q120,1190 60,1180Z" fill="#e6dccf" />
+    {[-150, -60, 40, 140].map(x => <circle key={x} cx={x} cy={1100} r={10} fill="#e8c060" />)}<path d="M-100,470 L100,470" stroke="#e8c060" strokeWidth={14} /></g>
+  <Person who="groom" x={720} y={190} s={.35} t={t} expr="smile" seed={9} hx={-.2} look={[-.4, .1]} arms={[{ hand: [-110, 400], pose: 'relaxed' }, { hand: [130, 520], pose: 'relaxed' }]} />
+  {/* гости у столов на переднем плане — по пояс, танцуют руками */}
+  {(['g1', 'g2', 'g3', 'g2', 'g1', 'g3'] as const).map((w, i) => { const x = 90 + i * 180, up = Math.sin(t * 5 + i * 1.3); const bob = Math.abs(Math.sin(t * 5 + i)) * 10;
+    return <Person key={i} who={w} x={x} y={560 - bob} s={.3} t={t} expr="grin" seed={20 + i} hx={(i % 2 ? .3 : -.3)} look={[0, -.3]}
+      arms={[{ hand: [-160, -80 + up * 60], pose: 'open_palm', hint: [-1, .4] }, { hand: [160, -80 - up * 60], pose: 'open_palm', hint: [1, .4] }]} />; })}
   {[180, 540, 900].map(x => <g key={x}><ellipse cx={x} cy={740} rx={150} ry={30} fill="#f4ece0" /><rect x={x - 150} y={740} width={300} height={30} fill="#d8ccb8" /><circle cx={x - 40} cy={728} r={10} fill="#e8c060" /><circle cx={x + 30} cy={726} r={8} fill="#c41c2a" /></g>)}
   {/* конфетти */}
   {Array.from({ length: 40 }, (_, i) => { const p = (t * .35 + hash(i)) % 1; const x = hash(i + 9) * TVW + Math.sin(t * 3 + i) * 20; return <rect key={i} x={x} y={p * TVH} width={10} height={5} fill={['#ffd23a', '#ff5ad1', '#5ad1ff', '#fff'][i % 4]} transform={`rotate(${t * 200 + i * 40} ${x} ${p * TVH})`} opacity={.9} />; })}
