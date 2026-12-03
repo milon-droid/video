@@ -199,11 +199,15 @@ export const Mama: React.FC<ShotP> = ({ t, T }) => (<AbsoluteFill><Frame bg="#06
 </Frame></AbsoluteFill>);
 
 // ── 19. ТЕЛИК ОТ АНТЕННЫ: Алихан с пультом → той → «ЭКСТРЕННЫЙ ВЫПУСК» ──
+const FILM = Array.from({ length: 60 }, (_, i) => `film/f${String(i + 1).padStart(3, '0')}.jpg`);
 export const TvOn: React.FC<ShotP> = ({ t, T }) => {
-  const on = t > 1.65; const emerg = t > 3.0; const st = t > 2.95 && t < 3.15;
-  const v: View = { cx: 1700, cy: 520, z: lerp(1.5, 1.75, ease(t, 0, 4.6)) };
+  // v11b: после включения — 2 с индийского сериала (кадры от пользователя), потом той, потом экстренный выпуск
+  usePlates(FILM);
+  const on = t > 1.65; const film = on && t < 3.65; const emerg = t > 5.0; const st = (t > 3.6 && t < 3.72) || (t > 4.95 && t < 5.15);
+  const fi = clamp(Math.floor((t - 1.65) * 30), 0, 59);
+  const v: View = { cx: 1700, cy: 520, z: lerp(1.5, 1.75, ease(t, 0, 6.6)) };
   return (<AbsoluteFill><Frame bg="#06080e">
-    <Kitchen t={t} v={v} routerRed dark={.12} tvLight={on ? .8 : 0} tvOn={on ? (st ? <rect width={268} height={190} fill="#888" /> : emerg ? <g transform="scale(.248)"><Studio t={t} talk={false} /><Lower t={t} /></g> : <g transform="scale(.248)"><ToyShow t={t} /></g>) : undefined} />
+    <Kitchen t={t} v={v} routerRed dark={.12} tvLight={on ? .8 : 0} tvOn={on ? (st ? <rect width={268} height={190} fill="#888" /> : film ? <PImg src={FILM[fi]} w={268} h={190} /> : emerg ? <g transform="scale(.248)"><Studio t={t} talk={false} /><Lower t={t} /></g> : <g transform="scale(.248)"><ToyShow t={t} /></g>) : undefined} />
     <Person who="alik" x={330} y={1000} s={1.5} t={t} hx={.6} look={[1, -.4]} expr={emerg ? 'worried' : 'focus'} talk={tk('alik', T)} seed={2} L={{ dark: .2, tv: on ? .8 : 0 }} rimId="rimCold"
       arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [210, 150], pose: 'remote_grip', item: 'remote', itemRot: 150, hint: [1, .9], wrist: -65 }]} />
   </Frame></AbsoluteFill>);

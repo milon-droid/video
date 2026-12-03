@@ -63,7 +63,7 @@ export const SPEC = [
   ['feed', 5.2, [['b6', 1.6], ['a6', AF('b6', .2)]], [[.1, 'swipe-medium-soft', .45], [.5, 'swipe-medium-soft', .45], [1.0, 'digital-corrupt', .3], [1.4, 'oc-UIAlert_CasualPopsError_OS_01', .45]], { clock: '20:01', net: 0, netAt: .9 }],
   ['dchat', 6.4, [['d3', 4.2]], [['type', .3, 1.6, .35], [1.8, 'notification-message-out-clear', .4], [2.5, 'oc-UIAlert_CasualPopsError_OS_01', .55], [3.1, 'click-tap-firm', .5], [3.3, 'tone', .2, { freq: 425, dur: .9 }], [4.3, 'tone', .2, { freq: 425, dur: .35 }], [4.75, 'tone', .2, { freq: 425, dur: .35 }]], { clock: '20:01', net: 0 }],
   ['mama', 3.4, [['b7', .9]], [[.1, 'click-tap-medium', .5], [.3, 'tone', .16, { freq: 425, dur: .35 }], [.8, 'tone', .16, { freq: 425, dur: .35 }], [1.6, 'oc-UIAlert_CasualPopsError_OS_01', .4]], { clock: '20:02', net: 0 }],
-  ['tvOn', 4.6, [['a7', .3]], [[1.6, 'click-rocker-firm', .6], [1.7, 'bsb-tv-zapping', .4, { dur: .5 }], [1.9, 'celebration-applause-small', .25, { dur: 1.1 }], [3.0, 'digital-static', .6], [3.15, 'impact-deep-firm', .6]], { clock: '20:02', net: 0 }],
+  ['tvOn', 6.6, [['a7', .3]], [[1.6, 'click-rocker-firm', .6], [1.7, 'bsb-tv-zapping', .4, { dur: .5 }], [3.6, 'bsb-tv-zapping', .35, { dur: .3 }], [3.9, 'celebration-applause-small', .25, { dur: 1.1 }], [5.0, 'digital-static', .6], [5.15, 'impact-deep-firm', .6]], { clock: '20:02', net: 0 }],
   ['news', 6.6, [['t1', .2], ['t2', AF('t1', .25)]], [[0, 'bsb-tv-zapping', .1, { dur: .2 }], [2.2, 'siren', .3, { dur: 3.5, dist: .5 }], [2.2, 'crackle', .25, { dur: 4 }], [3.5, 'zap', .35]], { clock: '20:02', net: 0 }],
   ['map', 4.6, [['t3', .3]], [[.2, 'zap', .45], [1.4, 'cinematic-thunder-big', .3], [2.6, 'zap', .4], [3.2, 'digital-corrupt', .3]], { clock: '20:02', net: 0 }],
   ['line', 6.2, [['a8', .3], ['a9', AF('a8', .3)]], [[2.4, 'bsb-heartbeat-slow', .45, { dur: 1.8 }], [3.0, 'digital-scan-subtle', .4], [4.2, 'impact-deep-firm', .55]], { clock: '20:02', net: 0 }],
@@ -134,8 +134,8 @@ const M = 'projects/blackout/assets/music/';
 const music = (file, t0, t1, gain, from = 0, fade = .6) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain, from, dur: +(t1 - t0).toFixed(2), fin: .3, fout: fade, voice: false });
 music('m-badthing.wav', 0, S('facade') + .3, .55, 0);                      // хук и заставка: удар-саспенс
 music('m-lofi.wav', S('kitchen') - .2, S('ripple') + .4, .42, 6);          // мирная кухня
-music('m-doubts.wav', S('under') + 1.0, S('tvOn') + 3.0, .5, 0);           // гул → истребитель → нет сети (синт-тревога)
-music('m-darkest.wav', S('tvOn') + 3.1, E('final'), .5, 8);               // экстренный выпуск
+music('m-doubts.wav', S('under') + 1.0, S('tvOn') + 5.0, .5, 0);           // гул → истребитель → нет сети (синт-тревога)
+music('m-darkest.wav', S('tvOn') + 5.1, E('final'), .5, 8);               // экстренный выпуск
 music('m-horror01.wav', S('wave') + .2, E('how'), .4, 0);                  // темнота, признание
 music('m-badthing.wav', S('end'), E('end') + .2, .5, 4);                   // финальный титр
 music('m-blackout.wav', S('cta'), DUR, .45, 30);                           // CTA
@@ -179,8 +179,9 @@ CUES.push({ t: +(S('wave') + 2).toFixed(2), ...F('180521-police-siren-distant-go
 // землетрясение-гул: от «под столом» до конца тряски
 CUES.push({ t: S('under'), ...F('quake1-ca2edf.mp3', 1.6, 2, E('shake') - S('under'), 1.0, 1.2), dt: undefined });
 // ТВ: той (музыка свадьбы из телевизора), потом заставка экстренного выпуска
-CUES.push({ t: +(S('tvOn') + 1.65).toFixed(2), ...F('lebanese-wedding-zaffeh-haysa-1ef9de.mp3', .55, 20, 1.35, .05, .05), dt: undefined });
-CUES.push({ t: +(S('tvOn') + 3.0).toFixed(2), ...F('in-other-news-758e3b.mp3', .6, 0, 3.2, .02, 1.0), dt: undefined });
+CUES.push({ t: +(S('tvOn') + 1.65).toFixed(2), type: 'file', path: 'projects/blackout/assets/film/film-tv.wav', gain: .7, from: 0, dur: 1.95, fin: .03, fout: .08, voice: false });
+CUES.push({ t: +(S('tvOn') + 3.65).toFixed(2), ...F('lebanese-wedding-zaffeh-haysa-1ef9de.mp3', .55, 20, 1.35, .05, .05), dt: undefined });
+CUES.push({ t: +(S('tvOn') + 5.0).toFixed(2), ...F('in-other-news-758e3b.mp3', .6, 0, 3.2, .02, 1.0), dt: undefined });
 // звон улики
 CLUES.forEach(c => CUES.push({ t: +(c.t).toFixed(3), type: 'lib', id: 'digital-scan-subtle', gain: .28 }));
 export const MUSIC_DUCK = [[S('black'), E('peep')]];
