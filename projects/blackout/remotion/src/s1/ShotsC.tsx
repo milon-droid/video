@@ -21,7 +21,7 @@ export const Off: React.FC<ShotP> = ({ t, T }) => {
   const v: View = { cx: lerp(lerp(1180, 1000, hush), 1700, push), cy: lerp(1000, 900, push), z: lerp(lerp(.62, .7, ease(t, 1.2, 5.4)), 1.15, push), dx: lerp(lerp(200, -160, ease(t, 0, 5.4)) * (1 - hush), 0, push) + flinch * 14 * Math.sin(t * 60), dy: lerp(lerp(-80, 40, ease(t, 0, 5.4)), 0, push) };
   const ph = ease(t, 1.8, 2.6); const L = { dark }; const up: [number, number] = [0, -.9];
   return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
-    <Kitchen t={t} v={v} dark={dark} monitor={!d1} ironOn={d3 ? 0 : 1} swing={.2 + flinch}
+    <Kitchen t={t} v={v} routerRed dark={dark} monitor={!d1} ironOn={d3 ? 0 : 1} swing={.2 + flinch}
       mid={<><Trio t={t} T={T} v={v} L={L}
         beka={{ expr: hush > .5 ? 'worried' : tk('beka', T) || (t > 1.6 && t < 3.8) ? 'sad' : 'shock', y: 760 + flinch * 30, look: hush > .5 ? up : [.2, .9], rimId: 'rimCold', arms: [{ hand: [-60, 340], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }}
         alik={{ expr: hush > .2 ? 'focus' : 'worried', hx: hush > .2 ? .2 : t > 1.8 ? .5 : .1, look: hush > .2 ? up : t > 1.8 ? [1, -.2] : [0, -.4], rimId: 'rimCold',

@@ -168,7 +168,7 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
     {/* v10: правый угол — боковая стена в перспективе: часы, календарь, полка с роутером */}
     {/* v11b: роутер на полке правой стены (старое место), передняя панель смотрит на зрителя */}
     {(() => { const S = Sx(v); const X = RX1, F0 = 1.0, F1 = 1.035, x0 = X - 130, x1 = X - 20, yT = 186, yB = 230;
-      const on = routerRed ? (Math.sin(t * 9) > 0 ? '#ff3b3b' : '#3a0a0a') : '#3cff7a'; const lit = routerRed ? Math.sin(t * 9) > 0 : dark < .9;
+      const noPower = dark > .6; const on = noPower ? '#2a2a2a' : routerRed ? '#ff3b3b' : '#3cff7a'; const lit = !noPower; // v11b: связь — зелёный, нет связи — красный, нет света — не горит
       return (<g>
         <path d={pts([S(X - 145, yB, .99), S(X, yB, .99), S(X, yB, 1.045), S(X - 145, yB, 1.045)])} fill={dk('#7a5236')} />
         <path d={pts([S(X - 145, yB, 1.045), S(X, yB, 1.045), S(X, yB + 10, 1.045), S(X - 145, yB + 10, 1.045)])} fill={dk('#5a3a26')} />
@@ -181,7 +181,7 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
         <path d={pts([S(x0, yT, F0), S(x0, yT, F1), S(x0, yB, F1), S(x0, yB, F0)])} fill={dk('#cfcabf')} />
         <path d={pts([S(x0, yT, F1), S(x1, yT, F1), S(x1, yB, F1), S(x0, yB, F1)])} fill={dk('#f1eee7')} />
         <path d={pts([S(x0, yT, F1), S(x1, yT, F1), S(x1, yT + 6, F1), S(x0, yT + 6, F1)])} fill="#fff" opacity={.5} />
-        {[0, 1, 2, 3].map(i => { const [lx, ly] = S(x0 + 24 + i * 22, (yT + yB) / 2 + 4, F1); return <g key={i}><circle cx={lx} cy={ly} r={3.6 * v.z} fill={on} opacity={dark > .9 && !routerRed ? .15 : 1} />{lit && <circle cx={lx} cy={ly} r={9 * v.z} fill={on} opacity={.3} />}</g>; })}
+        {[0, 1, 2, 3].map(i => { const [lx, ly] = S(x0 + 24 + i * 22, (yT + yB) / 2 + 4, F1); return <g key={i}><circle cx={lx} cy={ly} r={3.6 * v.z} fill={on} />{lit && <circle cx={lx} cy={ly} r={9 * v.z} fill={on} opacity={routerRed ? .25 + .15 * Math.sin(t * 6) : .3} />}</g>; })}
       </g>); })()}
     {/* у стены: стол Алихана с монитором, холодильник с телевизором */}
     <path d={pts([Sx(v)(430, 765, .926), Sx(v)(990, 765, .926), Sx(v)(990, 765, .95), Sx(v)(430, 765, .95)])} fill={dk('#8a5a38')} />
