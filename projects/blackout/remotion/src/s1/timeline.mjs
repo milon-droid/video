@@ -1,0 +1,148 @@
+// «Блэкаут» с.1 «Тень над Алматы» v6 (2026-12-03): 2.5D, БЕЗ ОЗВУЧКИ. Реплики — субтитрами с биркой имени,
+// длительность реплики = время на чтение. Всё время в кадре (HUD, часы) — из одной функции clockAt.
+// SPEC: [id плана, мин. длительность, [[реплика, сдвиг | AF(после реплики)]], [[сдвиг, звук, громкость, доп.]], {clock, net}]
+export const NAME = { dias: 'ДИАС', beka: 'БЕКА', alik: 'АЛИХАН', anchor: 'ДИКТОР' };
+export const SPEAKER = {};
+export const CAP = {
+  b1: ['beka', 'Ресторан {«У Беки»} открыт. В меню — говядина. {Как всегда.}'],
+  b2: ['beka', 'Апа, {кейін}... (мам, потом)'],
+  a1: ['alik', 'Не мешайте. У меня завтра {рубежка}.'],
+  b3: ['beka', 'Кто вообще носит часы, которые {надо заводить?}'],
+  a2: ['alik', 'Дедушкины. {Сорок лет} — ни разу не остановились.'],
+  d1: ['dias', 'Ну {конечно}...'],
+  b4: ['beka', '{Сілкініс?..} (землетрясение?)'],
+  a3: ['alik', 'Не трясёт. {Гудит.}'],
+  d2: ['dias', 'Это что {за хрень?!}'],
+  b5: ['beka', 'Учения, наверное. Ща {чекну паблики}.'],
+  a4: ['alik', 'Учения не летают так низко. {И без огней.}'],
+  a5: ['alik', 'И он летел не туда. Он летел {оттуда}. {С запада.}'],
+  b6: ['beka', '{Вайфай лёг.} И сеть тоже.'],
+  a6: ['alik', '{Всё сразу?}'],
+  d3: ['dias', 'Давай же... {давай}...'],
+  b7: ['beka', 'Апа... {ну возьми}...'],
+  a7: ['alik', 'Телик от антенны. {Должен работать.}'],
+  t1: ['anchor', 'Внимание. {Экстренное сообщение.}'],
+  t2: ['anchor', 'Свет отключился на юге России, в {Восточной Европе}, на Кавказе.'],
+  t3: ['anchor', 'Очевидцы сообщают об {аномальных грозах}.'],
+  a8: ['alik', 'Это не авария. Оно гаснет {не пятнами}.'],
+  a9: ['alik', 'Оно {идёт}. {Ровной линией.}'],
+  t4: ['anchor', 'Простите... Обесточены Уральск, Актобе... {Атырау}...'],
+  b8: ['beka', '{Атырау?..}'],
+  t5: ['anchor', 'Фронт движется {на восток}. Время до Алматы —'],
+  d4: ['dias', 'Она в такси. {Я иду.}'],
+  a10: ['alik', 'Куда? Связи нет. Ты её {даже не найдёшь.}'],
+  d5: ['dias', 'Я её уже два раза подвёл. {Третьего не будет.}'],
+  d6: ['dias', '...Как оно {дошло?}'],
+  d7: ['dias', '{Аружан?..}'],
+  a11: ['alik', 'Она не могла {так быстро.}'],
+};
+const nw = id => CAP[id][1].replace(/\(.*?\)/g, '').split(/\s+/).filter(w => w && w !== '—').length;
+// время на чтение: 0,6 с + 0,33 с на слово (как ПОПАЛ с.3)
+export const D = Object.fromEntries(Object.keys(CAP).map(id => [id, +(0.6 + 0.33 * nw(id)).toFixed(2)]));
+const AF = (id, gap = .2) => ['after', id, gap];
+// часы истории по планам (HUD «АЛМАТЫ · 19:58»), net: сеть есть / нет
+export const SPEC = [
+  ['hook', 5.4, [], [[0, 'oc-CLOCKTick_ClockCreepyReverb_OS_01', .35, { dur: 3.2 }], [0, 'bass-rumble-long', .35], [.1, 'rattle', .25, { dur: 2.6 }], [.4, 'tinkle', .12, { dur: 2 }], [1.25, 'keyboard-letter-soft', .3], [1.5, 'keyboard-letter-soft', .3], [1.75, 'keyboard-letter-soft', .3], [2.25, 'impact-deep-hard', .8], [2.3, 'bass-808-long', .5], [3.05, 'knock', .9], [3.3, 'knock', .9], [3.9, 'bsb-cassette-rewind', .55, { dur: 1.4 }], [3.9, 'whoosh-slow-hard', .5], [4.0, 'digital-corrupt', .35]], { clock: '20:03', net: 0 }],
+  ['title', 4.0, [], [[0, 'hum50', .25, { dur: 1.7 }], [.2, 'riser-2s-soft', .35], [1.6, 'powerdown', .55, { dur: 1.1 }], [1.7, 'faller-2s-strong', .4], [2.5, 'impact-deep-hard', .75], [2.55, 'cinematic-thunder-big', .35]], { clock: null }],
+  ['facade', 5.4, [], [[0, 'bsb-city-center', .5, { dur: 5.6 }], [.4, 'bsb-bird-wings-flight', .55], [1.6, 'bsb-bird-wings-flight-2', .45], [2.2, 'horn', .12, { dur: .4 }], [3.3, 'whoosh-slow-medium', .25]], { clock: '19:58', net: 1 }],
+  ['kitchen', 5.2, [['b1', .5]], [[0, 'bsb-apartment-closed-window', .35, { dur: 5.4 }], [.3, 'bsb-hot-water-mug', .7, { dur: 2.2 }], [2.6, 'bsb-hot-water-mug', .55, { dur: 1.6, offset: 1 }], [4.3, 'foley-paper-slide', .5]], { clock: '19:58', net: 1 }],
+  ['watch', 4.2, [['b2', 1.5]], [[.2, 'phone-vibrate-hand', .7], [.6, 'phone-vibrate-hand', .7], [1.1, 'swipe-fast-soft', .6], [1.2, 'click-tap-firm', .5], [2.4, 'click-tap-medium', .4], [2.6, 'notification-message-out-clear', .3]], { clock: '19:58', net: 1 }],
+  ['alik', 3.4, [['a1', .5]], [[0, 'keyboard-letter-medium', .35], [.25, 'keyboard-letter-medium', .3], [.5, 'keyboard-letter-firm', .3], [1.4, 'impact-light-soft', .5]], { clock: '19:59', net: 1 }],
+  ['grandpa', 5.8, [['b3', .4], ['a2', AF('b3', .25)]], [[0, 'time-clock', .55, { dur: 5.8 }], [.3, 'mechanical-latch-heavy', .25]], { clock: '19:59', net: 1 }],
+  ['iron', 3.2, [], [[0, 'bsb-steam-hiss', .25, { dur: 1.2 }], [.9, 'phone-vibrate-table', .7], [1.8, 'notification-message-in-clear', .5]], { clock: '19:59', net: 1 }],
+  ['chat', 11.0, [], [[.2, 'notification-message-in-soft', .45], [1.4, 'notification-message-in-clear', .5], [2.6, 'notification-message-in-clear', .5], ['type', 3.6, 6.0, .3], ['del', 6.4, 7.6, .25], ['type', 8.0, 9.4, .3], [9.6, 'notification-message-out-clear', .6]], { clock: '19:59', clockAt: [[9.6, '20:00']], net: 1 }],
+  ['burn', 3.0, [['d1', .9]], [[0, 'bsb-steam-hiss', .45, { dur: 1.5 }], [.6, 'hiss', .2, { dur: 1 }], [1.0, 'sting-bold-short', .15]], { clock: '20:00', net: 1 }],
+  ['ripple', 3.2, [], [[0, 'bass-rumble-long', .45], [.3, 'rattle', .35, { dur: 2.6 }], [.8, 'tinkle', .35, { dur: 2.2 }], [1.4, 'foley-glass-touch', .3]], { clock: '20:00', net: 1 }],
+  ['under', 4.6, [['b4', .3], ['a3', AF('b4', .3)]], [[0, 'bass-rumble-long', .55], [0, 'rattle', .3, { dur: 4.4 }], [.2, 'foley-fabric-slide', .6], [.25, 'impact-light-soft', .5]], { clock: '20:00', net: 1 }],
+  ['jet', 3.6, [], [[0, 'jet', .8, { dur: 4.2, peak: .5 }], [0, 'bsb-airplane-pass-1', .9, { offset: 3.2, dur: 5 }], [.9, 'impact-heavy-hard', .5], [1.0, 'rattle', .6, { dur: 2.4 }]], { clock: '20:01', net: 1 }],
+  ['shake', 3.2, [['d2', 1.1]], [[0, 'rattle', .55, { dur: 2.2 }], [0, 'tinkle', .55, { dur: 2.4 }], [.1, 'impact-medium-firm', .6], [.35, 'impact-light-soft', .5], [.55, 'foley-glass-touch', .4], [.6, 'pop-small-bubble', .3]], { clock: '20:01', net: 1 }],
+  ['window', 9.0, [['b5', .3], ['a4', AF('b5', .25)], ['a5', AF('a4', .7)]], [[0, 'bsb-apartment-open-window', .45, { dur: 9 }], [.4, 'horn', .14, { dur: .5 }], [1.4, 'horn', .1, { dur: .3 }], [5.2, 'bass-rumble-medium', .3]], { clock: '20:01', net: 1 }],
+  ['feed', 5.2, [['b6', 1.6], ['a6', AF('b6', .2)]], [[.1, 'swipe-medium-soft', .45], [.5, 'swipe-medium-soft', .45], [1.0, 'digital-corrupt', .3], [1.4, 'oc-UIAlert_CasualPopsError_OS_01', .45]], { clock: '20:01', net: 0, netAt: .9 }],
+  ['dchat', 6.4, [['d3', 4.2]], [['type', .3, 1.6, .35], [1.8, 'notification-message-out-clear', .4], [2.5, 'oc-UIAlert_CasualPopsError_OS_01', .55], [3.1, 'click-tap-firm', .5], [3.3, 'tone', .2, { freq: 425, dur: .9 }], [4.3, 'tone', .2, { freq: 425, dur: .35 }], [4.75, 'tone', .2, { freq: 425, dur: .35 }]], { clock: '20:01', net: 0 }],
+  ['mama', 3.4, [['b7', .9]], [[.1, 'click-tap-medium', .5], [.3, 'tone', .16, { freq: 425, dur: .35 }], [.8, 'tone', .16, { freq: 425, dur: .35 }], [1.6, 'oc-UIAlert_CasualPopsError_OS_01', .4]], { clock: '20:02', net: 0 }],
+  ['tvOn', 4.6, [['a7', .3]], [[1.6, 'click-rocker-firm', .6], [1.7, 'bsb-tv-zapping', .4, { dur: .5 }], [1.9, 'celebration-applause-small', .25, { dur: 1.1 }], [3.0, 'digital-static', .6], [3.1, 'sting-bold-short', .55], [3.15, 'impact-deep-firm', .6]], { clock: '20:02', net: 0 }],
+  ['news', 6.6, [['t1', .2], ['t2', AF('t1', .25)]], [[0, 'bsb-tv-zapping', .1, { dur: .2 }], [2.2, 'siren', .3, { dur: 3.5, dist: .5 }], [2.2, 'crackle', .25, { dur: 4 }], [3.5, 'zap', .35]], { clock: '20:02', net: 0 }],
+  ['map', 4.6, [['t3', .3]], [[.2, 'zap', .45], [1.4, 'cinematic-thunder-big', .3], [2.6, 'zap', .4], [3.2, 'digital-corrupt', .3]], { clock: '20:02', net: 0 }],
+  ['line', 6.2, [['a8', .3], ['a9', AF('a8', .3)]], [[0, 'whoosh-medium-soft', .4], [2.4, 'riser-2s-soft', .35], [3.0, 'digital-scan-subtle', .4], [4.2, 'impact-deep-firm', .55]], { clock: '20:02', net: 0 }],
+  ['paper', 6.0, [['t4', .5], ['b8', AF('t4', .35)]], [[.2, 'foley-paper-slide', .6], [4.0, 'bsb-heartbeat-slow', .5, { dur: 2 }], [4.1, 'impact-deep-soft', .5]], { clock: '20:02', net: 0 }],
+  ['final', 3.5, [['t5', .2]], [[0, 'riser-2s-soft', .45]], { clock: '20:02', clockAt: [[3.0, '20:03']], net: 0 }],
+  ['off', 5.4, [], [[0, 'bsb-crt-off', .9], [0, 'powerdown', .55, { dur: 1 }], [.55, 'click-rocker-firm', .7], [.85, 'click-latch-firm', .6], [1.1, 'faller-2s-strong', .45], [1.15, 'click-latch-medium', .55], [1.5, 'impact-deep-hard', .45], [3.6, 'time-clock', .5, { dur: 1.9 }]], { clock: '20:03', net: 0 }],
+  ['wave', 5.4, [], [[0, 'wind', .18, { dur: 5.4 }], [.3, 'faller-2s-soft', .3], [.6, 'powerdown', .3, { dur: 1 }], [1.8, 'powerdown', .25, { dur: 1 }], [3.0, 'powerdown', .25, { dur: 1 }], [3.7, 'impact-deep-soft', .5], [3.9, 'horn', .12, { dur: .6 }]], { clock: '20:03', net: 0 }],
+  ['go', 7.2, [['d4', .6], ['a10', AF('d4', .25)], ['d5', AF('a10', .25)]], [[.3, 'foley-fabric-slide', .8], [.5, 'foley-fabric-touch', .6], [.9, 'impact-light-soft', .4], [0, 'time-clock', .25, { dur: 7.2 }]], { clock: '20:03', net: 0 }],
+  ['confess', 9.6, [], [['type', .3, 2.4, .3], [2.6, 'notification-message-out-clear', .4], [3.2, 'oc-UIAlert_CasualPopsError_OS_01', .45], [4.6, 'charge', .5], [4.65, 'appear-burst', .35], [4.9, 'phone-vibrate-hand', .9], [5.0, 'notification-message-in-clear', .7], [6.4, 'notification-message-in-soft', .55], [7.4, 'lowbat', .25], [7.5, 'faller-1s-soft', .3], [7.8, 'bsb-heartbeat-slow', .45, { dur: 1.8 }]], { clock: '20:03', net: 0, netFlash: [4.6, 7.4] }],
+  ['how', 3.2, [['d6', .5]], [[0, 'time-clock', .35, { dur: 3.2 }]], { clock: '20:03', net: 0 }],
+  ['black', 1.2, [], [], { clock: null }],
+  ['door', 7.2, [['d7', 2.4], ['a11', AF('d7', .5)]], [[0, 'knock', 1, { n: 1 }], [.22, 'knock', 1], [.42, 'knock', 1], [.6, 'knock', 1], [.78, 'knock', 1], [.98, 'knock', 1], [1.15, 'knock', 1], [1.3, 'knock', 1], [1.5, 'knock', 1], [1.68, 'knock', 1], [1.0, 'click-latch-medium', .4], [3.0, 'knock', .9], [3.25, 'knock', .9], [3.5, 'knock', .9], [5.6, 'time-clock', .45, { dur: 1.6 }]], { clock: '20:03', net: 0 }],
+  ['peep', 3.0, [], [[0, 'oc-CLOCKTick_ClockCreepyReverb_OS_01', .35, { dur: 3 }], [.2, 'foley-fabric-touch', .35], [1.6, 'bsb-breathing-man-slow', .35, { dur: 1.4 }]], { clock: '20:03', net: 0 }],
+  ['end', 3.4, [], [[.2, 'knock', 1], [1.0, 'knock', 1], [1.8, 'knock', 1], [.2, 'impact-deep-hard', .6], [1.9, 'bass-808-long', .4]], { clock: null }],
+  ['cta', 7.0, [], [[.2, 'click-rocker-firm', .5], [.25, 'appear-burst', .3], [1.4, 'click-rocker-firm', .5], [1.45, 'pop-large-in', .4], [2.6, 'click-rocker-firm', .5], [2.65, 'notification-success-fanfare', .3], [4.0, 'impact-light-soft', .4]], { clock: null }],
+];
+
+export const SHOTS = []; export const VO = []; let at = 0;
+for (const [id, min, vo, cues, info] of SPEC) {
+  const off = {}; vo.forEach(([v, o]) => { off[v] = Array.isArray(o) ? off[o[1]] + D[o[1]] + o[2] : o; });
+  const end = Math.max(min, ...vo.map(([v]) => off[v] + D[v] + .3));
+  const a = Math.round(at * 30) / 30, b = Math.round((at + end) * 30) / 30;
+  SHOTS.push({ id, a, b, cues, info }); vo.forEach(([v]) => VO.push({ id: v, t: +(a + off[v]).toFixed(3), d: D[v], who: CAP[v][0] })); at = b; }
+export const DUR = at;
+export const SHOT = Object.fromEntries(SHOTS.map(s => [s.id, s]));
+export const VO_AT = id => (VO.find(v => v.id === id) || { t: 0 }).t;
+// говорит ли персонаж сейчас (рот двигается, пока висит его реплика)
+export const talking = (who, T) => VO.some(v => v.who === who && T >= v.t && T < v.t + v.d - .25);
+
+// часы и сеть — единая функция для HUD и экранов телефонов
+export function clockAt(T) {
+  const s = SHOTS.find(q => T >= q.a && T < q.b) || SHOTS[SHOTS.length - 1]; const i = s.info || {};
+  let c = i.clock; (i.clockAt || []).forEach(([o, v]) => { if (T >= s.a + o) c = v; });
+  let net = i.net ?? 1; if (i.netAt != null && T < s.a + i.netAt) net = 1;
+  const flash = i.netFlash && T >= s.a + i.netFlash[0] && T < s.a + i.netFlash[1];
+  return { clock: c, net, flash: !!flash };
+}
+
+// субтитры: {слово} — акцент; (текст в скобках) — перевод мелким; слова загораются равномерно
+export const CAPS = [];
+for (const v of VO) {
+  const raw = CAP[v.id][1]; const tr = (raw.match(/\((.*?)\)/) || [])[1]; const body = raw.replace(/\s*\(.*?\)/, '');
+  const toks = []; body.split(/\s+/).forEach(w => { if (w === '—' && toks.length) toks[toks.length - 1] += ' —'; else if (w !== '—') toks.push(w); }); let inA = false;
+  const tw = i => v.t + i * (v.d - .45) / toks.length;
+  const all = toks.map((r, i) => { if (r.startsWith('{') || r.startsWith('«{')) inA = true; const accent = inA; if (r.includes('}')) inA = false; return { text: r.replace(/[{}]/g, ''), t: tw(i), accent }; });
+  const sents = []; let cur = []; all.forEach((w, i) => { cur.push(w); if (/[.?!…]$/.test(w.text) || i === all.length - 1) { sents.push(cur); cur = []; } });
+  const chunks = []; for (const s of sents) { const n = s.length; if (n <= 5) { chunks.push(s); continue; } const k = Math.ceil(n / Math.ceil(n / 4)); for (let i = 0; i < n; i += k) chunks.push(s.slice(i, i + k)); }
+  const merged = []; for (const c of chunks) { const l = merged[merged.length - 1]; if (l && (c.length === 1 || l.length === 1) && l.length + c.length <= 5) l.push(...c); else merged.push([...c]); }
+  merged.forEach((c, i) => CAPS.push({ who: v.who, vo: v.id, tr: i === merged.length - 1 ? tr : undefined, a: c[0].t - .05, b: i < merged.length - 1 ? merged[i + 1][0].t - .06 : v.t + v.d + .2, words: c })); }
+for (const c of CAPS) { const sh = SHOTS.find(q => c.a + .06 >= q.a && c.a + .06 < q.b); if (sh) c.b = Math.min(c.b, sh.b - .02); }
+for (let i = 0; i < CAPS.length - 1; i++) CAPS[i].b = Math.min(CAPS[i].b, CAPS[i + 1].a - .02);
+
+// улики (сквозная фишка): появляются штампом, счётчик в углу; CTA спрашивает «сколько нашёл»
+export const CLUES = [
+  { shot: 'facade', at: 1.6, n: 1, text: 'Вороны молча летят на восток' },
+  { shot: 'grandpa', at: 3.4, n: 2, text: 'Часы деда: 40 лет без остановки' },
+  { shot: 'window', at: 6.2, n: 3, text: 'Истребитель без огней — с запада' },
+  { shot: 'feed', at: 2.4, n: 4, text: 'Видео «вспышки над Актобе» не грузится' },
+  { shot: 'line', at: 3.6, n: 5, text: 'Тьма идёт ровной линией' },
+  { shot: 'confess', at: 5.6, n: 6, text: 'Сообщение пришло без сети' },
+].map(c => ({ ...c, t: SHOT[c.shot].a + c.at }));
+export const CLUE_TOTAL = CLUES.length;
+
+// ── звук ──
+export const CUES = [];
+const S = id => SHOT[id].a, E = id => SHOT[id].b;
+const M = 'projects/blackout/assets/music/';
+const music = (file, t0, t1, gain, from = 0, fade = .6) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain, from, dur: +(t1 - t0).toFixed(2), fin: .3, fout: fade, voice: false });
+music('m-badthing.wav', 0, S('facade') + .3, .55, 0);                      // хук и заставка: удар-саспенс
+music('m-lofi.wav', S('kitchen') - .2, S('ripple') + .4, .42, 6);          // мирная кухня
+music('m-doubts.wav', S('under') + 1.0, S('tvOn') + 3.0, .5, 0);           // гул → истребитель → нет сети (синт-тревога)
+music('m-darkest.wav', S('tvOn') + 3.1, E('final'), .5, 8);               // экстренный выпуск
+music('m-horror01.wav', S('wave') + .2, E('how'), .4, 0);                  // темнота, признание
+music('m-badthing.wav', S('end'), E('end') + .2, .5, 4);                   // финальный титр
+music('m-blackout.wav', S('cta'), DUR, .45, 30);                           // CTA
+// аккуратная печать: серия щелчков клавиш
+SHOTS.forEach(s => s.cues.forEach(c => {
+  if (c[0] === 'type' || c[0] === 'del') { const [k, a, b, g] = c; for (let x = s.a + a; x < s.a + b; x += k === 'del' ? .09 : .13) CUES.push({ t: +x.toFixed(3), type: 'lib', id: k === 'del' ? 'keyboard-letter-medium' : 'keyboard-letter-soft', gain: g * (0.8 + 0.4 * Math.abs(Math.sin(x * 13))) }); return; }
+  const [o, snd, gain, ex] = c; if (!gain) return; const t = +((o < 0 ? s.b : s.a) + o).toFixed(3);
+  CUES.push(snd.includes('-') || snd.startsWith('oc') || snd.startsWith('bsb') ? { t, type: 'lib', id: snd, gain, ...(ex || {}) } : { t, type: snd, gain, ...(ex || {}) }); }));
+// гул города — до блэкаута, обрывается вместе со светом (зритель должен заметить, что он пропал)
+CUES.push({ t: S('kitchen'), type: 'lib', id: 'bsb-apartment-open-window', gain: .16, dur: +(S('off') + .55 - S('kitchen')).toFixed(2), offset: 20 });
+// звон улики
+CLUES.forEach(c => CUES.push({ t: +(c.t).toFixed(3), type: 'lib', id: 'digital-scan-subtle', gain: .28 }));
+export const MUSIC_DUCK = [[S('black'), E('peep')]];
