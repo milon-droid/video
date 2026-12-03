@@ -15,7 +15,7 @@ export const LOOKS: Record<Who, LookT> = {
   dias: { skin: '#F0C4A0', hair: '#1A1622', hair2: '#4A5A86', iris: '#4A2E1C', sw: 112, jaw: .84, glasses: false, adult: true, top: '#7FA6D0', top2: '#5B82AE', sleeve: 'long', pants: '#23252E', shoe: '#F4F4F2', sole: '#D8D8D8', over: '#F5F2EC' },
   beka: { skin: '#CF9568', hair: '#17120F', hair2: '#5A3E2A', iris: '#3A2414', sw: 134, jaw: 1.0, top: '#8E2436', top2: '#E8E0D8', sleeve: 'long', pants: '#1E1F25', shoe: '#F2F2F0', sole: '#C83A3A' },
   alik: { skin: '#F0C7A2', hair: '#4A2A16', hair2: '#8A5430', iris: '#2F6A4A', sw: 112, jaw: .88, top: '#B4532E', top2: '#5E2414', sleeve: 'long', pants: '#33507E', shoe: '#6A4026', sole: '#2A1A10', over: '#1C1C22' },
-  aru: { skin: '#F4D2B4', hair: '#2A1A14', hair2: '#7A4A30', iris: '#3A2414', sw: 96, jaw: .78, fem: true, top: '#E89AAE', top2: '#FBE8EE', sleeve: 'long', pants: '#2A2A34', shoe: '#F2F2F0', sole: '#D8D8D8' },
+  aru: { skin: '#EFC6A0', hair: '#5A2E1C', hair2: '#C07A44', iris: '#4E6A2E', sw: 96, jaw: .78, fem: true, top: '#E89AAE', top2: '#FBE8EE', sleeve: 'long', pants: '#2A2A34', shoe: '#F2F2F0', sole: '#D8D8D8' },
   anchor: { skin: '#F2CDAE', hair: '#241418', hair2: '#6A3A40', iris: '#4A2A1A', sw: 100, jaw: .8, fem: true, top: '#1E2A44', top2: '#EFE6DA', sleeve: 'long', pants: '#1E2A44', shoe: '#1A1416', sole: '#1A1416' },
 };
 
@@ -164,6 +164,16 @@ const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string
     return back ? <g fill={lt.sh(c)}>{cs.slice(0, 9).map(([x, y, r], i) => <circle key={i} cx={x * 1.06} cy={y + 6} r={r + 6} />)}</g>
       : <g>{cs.map(([x, y, r], i) => <g key={i}><circle cx={x + (y < -80 ? o * .6 : o * .3)} cy={y} r={r} fill={lt.sh(c)} /><circle cx={x + (y < -80 ? o * .6 : o * .3) + lt.dir[0] * 7} cy={y + lt.dir[1] * 7} r={r - 5} fill={lt.lit(c)} />
         <path d={`M${x - 10 + o * .4},${y - 8} q10,-8 18,2`} stroke={hl} strokeWidth={4} fill="none" strokeLinecap="round" opacity={.8} /></g>)}</g>; }
+  // v11: Аружан — своя внешность (не как диктор): каштановые волосы, высокий хвост с розовой резинкой, косая чёлка, пряди у лица
+  if (who === 'aru') { const sw = Math.sin((hv || 0) * 3) * 6;
+    if (back) return (<g><Cel id={uid + 'pt'} lt={lt} c={c} off={8} d={`M30,-150 Q120,-170 130,-90 Q${150 + sw},20 ${110 + sw * 1.5},150 Q${96 + sw},60 80,-10 Q70,-90 20,-120Z`} />
+      <path d={`M60,-150 Q118,-140 ${120 + sw},-20`} stroke={hl} strokeWidth={6} fill="none" opacity={.6} strokeLinecap="round" /></g>);
+    return (<g><Cel id={uid + 'h'} lt={lt} c={c} off={10} d={`M-100,40 Q-116,-120 -10,-138 Q106,-140 104,30 Q98,-40 80,-70 Q${10 + o},-96 ${-60 + o},-46 Q-84,-20 -88,50Z`} />
+      <Cel id={uid + 'bg'} lt={lt} c={c} off={6} d={`M${30 + o},-128 Q${-30 + o},-120 ${-74 + o},-70 Q-92,-36 -86,-6 Q-70,-50 ${-30 + o},-74 Q${10 + o},-96 ${30 + o},-128Z`} />
+      <path d={`M${20 + o},-118 Q${-30 + o},-104 ${-66 + o},-62`} stroke={hl} strokeWidth={5} fill="none" strokeLinecap="round" opacity={.6} />
+      <Locks col={c} ls={[[-94, -30, -98, 64, 12, 6], [92, -30, 96, 50, 11, -6]]} />
+      <g transform="translate(70,-132)"><ellipse rx={22} ry={13} fill="#E86A92" /><ellipse rx={22} ry={13} fill="#fff" opacity={.18} transform="translate(-4,-4) scale(.6)" /></g>
+      <path d={`M${-70 + o},-108 Q${0 + o},-136 ${70 + o},-112`} stroke={hl} strokeWidth={8} fill="none" strokeLinecap="round" opacity={.75} /></g>); }
   return back ? <path d={`M-110,-30 Q-124,-140 0,-140 Q124,-140 110,-30 L124,250 Q70,290 0,280 Q-70,290 -124,250Z`} fill={lt.sh(c)} />
     : <g><Cel id={uid + 'h'} lt={lt} c={c} off={10} d={`M-104,60 Q-118,-120 0,-134 Q112,-128 106,40 Q100,-40 74,-72 Q${30 + o},-104 ${-24 + o},-80 Q-66,-58 -82,-10 Q-90,30 -86,70Z`} />
       <path d={`M${-70 + o},-100 Q${0 + o},-130 ${80 + o},-80`} stroke={hl} strokeWidth={9} fill="none" strokeLinecap="round" opacity={.8} /></g>;

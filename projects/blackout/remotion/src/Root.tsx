@@ -34,6 +34,6 @@ export const RemotionRoot: React.FC = () => (<>
   <Still id="S1Test" component={S1Test} width={1080} height={1920} />
   <Still id="S1City" component={S1City} width={1080} height={1920} />
   <Still id="DiasV" component={DiasV} width={1080} height={1920} />
-  <Still id="AvatarTest" component={AvatarTest} width={600} height={300} />
+  <Still id="AvatarTest" component={AvatarTest} width={1200} height={900} />
   <Still id="RoomGrid" component={RoomGrid} width={1080} height={1920} />
 </>);
