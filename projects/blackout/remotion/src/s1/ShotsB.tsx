@@ -173,6 +173,9 @@ const TvBig: React.FC<{ t: number; children: React.ReactNode; z?: number; heads?
     <rect width={1080} height={1920} fill="#0a1230" opacity={.6} />
     <g transform={`translate(540,800) scale(${z}) translate(-540,-800)`}><TvFrame x={20 + hx} y={420 + hy} s={.963}>{children}</TvFrame></g>
     <ellipse cx={540} cy={800} rx={800} ry={600} fill="#5a7aff" opacity={.08} />
+    {/* v10: тревога — красный отсвет экрана пульсирует на комнату */}
+    <rect width={1080} height={1920} fill="url(#tvAl)" opacity={.5 + .5 * Math.sin(t * 6)} />
+    <defs><radialGradient id="tvAl" cx=".5" cy=".42" r=".7"><stop offset=".4" stopColor="#ff1a2a" stopOpacity={0} /><stop offset="1" stopColor="#ff1a2a" stopOpacity={.28} /></radialGradient></defs>
     {heads && <><Back who="alik" x={250} y={1500} s={1.25} t={t} /><Back who="beka" x={820} y={1560} s={1.35} t={t} /></>}
   </Frame></AbsoluteFill>); };
 
@@ -196,9 +199,9 @@ export const Reel: React.FC<{ t: number; c: typeof CLIPS[number]; lt: number }> 
 };
 const reelAt = (t: number, list: number[], t0: number, step: number) => { const k = Math.min(list.length - 1, Math.max(0, Math.floor((t - t0) / step))); return { c: CLIPS[list[k]], lt: t - t0 - k * step }; };
 export const News: React.FC<ShotP> = ({ t, T }) => { usePlates(CLIPS.map(c => c.src)); const r = reelAt(t, [0, 1], 2.0, 2.3);
-  return (<TvBig t={t} z={lerp(1, 1.08, t / 6.6)}>{t < 2.0 ? <><Studio t={t} talk={tk('anchor', T)} expr="neutral" /><Lower t={t} /></> : <><Reel t={t} c={r.c} lt={r.lt} /><Lower t={t} title={r.c.title} /></>}</TvBig>); };
+  return (<TvBig t={t} z={lerp(1, 1.035, t / 6.6)}>{t < 2.0 ? <><Studio t={t} talk={tk('anchor', T)} expr="neutral" /><Lower t={t} /></> : <><Reel t={t} c={r.c} lt={r.lt} /><Lower t={t} title={r.c.title} /></>}</TvBig>); };
 export const MapShot: React.FC<ShotP> = ({ t, T }) => { usePlates(CLIPS.map(c => c.src)); const r = reelAt(t, [2, 3], 0, 2.3);
-  return (<TvBig t={t} z={lerp(1.05, 1.15, t / 4.6)}><Reel t={t} c={r.c} lt={r.lt} /><Lower t={t} title={r.c.title} /></TvBig>); };
+  return (<TvBig t={t} z={lerp(1, 1.035, t / 4.6)}><Reel t={t} c={r.c} lt={r.lt} /><Lower t={t} title={r.c.title} /></TvBig>); };
 
 // ── 22. РОВНАЯ ЛИНИЯ: Алихан у экрана; наша графика подчёркивает: это не пятна, это фронт ──
 export const LineShot: React.FC<ShotP> = ({ t, T }) => {
@@ -214,7 +217,7 @@ export const LineShot: React.FC<ShotP> = ({ t, T }) => {
 // ── 23. ЛИСТОК: диктору передают бумагу, она сбивается; Бека: «Атырау?..» ──
 export const Paper: React.FC<ShotP> = ({ t, T }) => {
   const beka = tk('beka', T) || t > 4.0;
-  if (!beka) return (<TvBig t={t} z={lerp(1.08, 1.2, t / 4)}><Studio t={t} talk={tk('anchor', T)} expr={t > 1.2 ? 'worried' : 'neutral'} paper={ease(t, .1, 1.0)} look={[.4, .6]} /><Lower t={t} ticker="ОБЕСТОЧЕНЫ: УРАЛЬСК · АКТОБЕ · АТЫРАУ · " /></TvBig>);
+  if (!beka) return (<TvBig t={t} z={lerp(1, 1.035, t / 4)}><Studio t={t} talk={tk('anchor', T)} expr={t > 1.2 ? 'worried' : 'neutral'} paper={ease(t, .1, 1.0)} look={[.4, .6]} /><Lower t={t} ticker="ОБЕСТОЧЕНЫ: УРАЛЬСК · АКТОБЕ · АТЫРАУ · " /></TvBig>);
   return (<AbsoluteFill><Frame bg="#04060c" rim="#9fb8ff">
     <rect width={1080} height={1920} fill="#0a1230" />
     <ellipse cx={540} cy={500} rx={700} ry={500} fill="#5a7aff" opacity={.15 + .05 * Math.sin(t * 13)} />
@@ -225,7 +228,7 @@ export const Paper: React.FC<ShotP> = ({ t, T }) => {
 };
 
 // ── 24. v8: диктор только констатирует факт — «В Атырау погас свет»; обрыв на полуслове ──
-export const Final: React.FC<ShotP> = ({ t, T }) => (<TvBig t={t} z={lerp(1.2, 1.55, ease(t, 0, 3.5, io))} heads={false}><Studio t={t} talk={tk('anchor', T)} expr="worried" look={[0, 0]} />
+export const Final: React.FC<ShotP> = ({ t, T }) => (<TvBig t={t} z={lerp(1.0, 1.035, ease(t, 0, 3.5, io))} heads={false}><Studio t={t} talk={tk('anchor', T)} expr="worried" look={[0, 0]} />
   <g transform="translate(640,40) scale(.38)"><rect x={-10} y={-10} width={TVW + 20} height={TVH + 20} fill="#fff" /><MapNews t={t} front={0} labels={['Атырау', 'Уральск', 'Актобе']} offList={t > .6 ? ['Атырау', 'Уральск', 'Актобе', 'Европа', 'Волгоград'] : ['Уральск', 'Актобе', 'Европа', 'Волгоград']} highlight="Атырау" lightning={false} /></g>
   <Lower t={t} title="АТЫРАУ БЕЗ СВЕТА" ticker="НЕТ СВЯЗИ С АТЫРАУ · ОБЕСТОЧЕНЫ УРАЛЬСК И АКТОБЕ · " /></TvBig>);
 
