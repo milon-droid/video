@@ -92,11 +92,11 @@ export const Hand: React.FC<{ pose: HandPose; view?: HandView; flip: number; k: 
 };
 
 // ── сегмент руки: сужение к локтю и запястью, утолщение у дельты / мышцы предплечья ──
-export const taper = (ax: number, ay: number, bx: number, by: number, ra: number, rm: number, rb: number, m = .32) => {
+export const taper = (ax: number, ay: number, bx: number, by: number, ra: number, rm: number, rb: number, m = .32, capA = 1, capB = 1) => {
   const a = Math.atan2(by - ay, bx - ax), nx = -Math.sin(a), ny = Math.cos(a); const mx = lerp(ax, bx, m), my = lerp(ay, by, m);
   const c = (s: number) => [2 * (mx + nx * rm * s) - ((ax + nx * ra * s) + (bx + nx * rb * s)) / 2, 2 * (my + ny * rm * s) - ((ay + ny * ra * s) + (by + ny * rb * s)) / 2];
   const [c1x, c1y] = c(1), [c2x, c2y] = c(-1);
-  return `M${ax + nx * ra},${ay + ny * ra} Q${c1x},${c1y} ${bx + nx * rb},${by + ny * rb} A${rb},${rb} 0 0 0 ${bx - nx * rb},${by - ny * rb} Q${c2x},${c2y} ${ax - nx * ra},${ay - ny * ra} A${ra},${ra} 0 0 0 ${ax + nx * ra},${ay + ny * ra}Z`; };
+  return `M${ax + nx * ra},${ay + ny * ra} Q${c1x},${c1y} ${bx + nx * rb},${by + ny * rb} A${rb * capB},${rb} ${a * 57.2958} 0 0 ${bx - nx * rb},${by - ny * rb} Q${c2x},${c2y} ${ax - nx * ra},${ay - ny * ra} A${ra * capA},${ra} ${a * 57.2958} 0 0 ${ax + nx * ra},${ay + ny * ra}Z`; };
 
 // ── IK: локоть выбирается по направлению hint; досягаемость ограничена ──
 export const solveArm = (sx: number, sy: number, tx: number, ty: number, L1: number, L2: number, pole: [number, number]) => {
@@ -177,8 +177,10 @@ export const CloseArm: React.FC<{ a: [number, number]; w: [number, number]; r: n
   const mx = lerp(cx, wx, .58), my = lerp(cy, wy, .58);
   return (<g>
     <Cel id={id + 's'} lt={lt} c={skin} d={taper(cx, cy, wx, wy, r * .86, r * .8, rw, .4)} />
-    <Cel id={id + 'f'} lt={lt} c={sleeve} d={taper(ax, ay, cx, cy, r * 1.05, r * 1.02, r * .98, .5)} />
-    <path d={taper(lerp(ax, cx, .9), lerp(ay, cy, .9), cx, cy, r, r, r, .5)} fill={lt.sh(sleeve)} />
+    {/* рукав: начало далеко за кадром, край манжеты — плоский овал (отверстие в ракурсе), а не шар */}
+    <Cel id={id + 'f'} lt={lt} c={sleeve} d={taper(ax - Math.cos(ang / 57.3) * r * 4, ay - Math.sin(ang / 57.3) * r * 4, cx, cy, r * 1.05, r * 1.02, r * .98, .5, 1, .3)} />
+    <path d={taper(lerp(ax, cx, .9), lerp(ay, cy, .9), cx, cy, r, r, r * .98, .5, .3, .3)} fill={lt.sh(sleeve)} />
+    <ellipse cx={cx} cy={cy} rx={r * .28} ry={r * .97} transform={`rotate(${ang},${cx},${cy})`} fill="none" stroke={lt.sh(sleeve)} strokeWidth={r * .05} opacity={.8} />
     <g transform={`translate(${mx},${my}) rotate(${ang})`}>{band && <><rect x={-r * .42} y={-r * .9} width={r * .84} height={r * 1.8} rx={r * .2} fill={band} />
       <rect x={-r * .42} y={-r * .9} width={r * .84} height={r * .12} fill="#fff" opacity={.08} /></>}<g transform="rotate(-90)">{children}</g></g>
     <g transform={`translate(${wx},${wy}) rotate(${ang - 90 + wrist})`}><Hand pose={pose} view={view} flip={flip} k={r / 28 * .92} lt={lt} skin={skin} item={item} detail curlAdd={curlAdd} /></g>

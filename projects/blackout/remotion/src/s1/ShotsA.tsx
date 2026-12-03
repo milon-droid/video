@@ -138,7 +138,7 @@ export const WatchShot: React.FC<ShotP> = ({ t, T }) => {
   return (<AbsoluteFill><Frame bg="#140e0c">
     <g style={{ filter: 'blur(14px)' }}><Kitchen t={t} v={{ cx: 1150, cy: 1100, z: 1.4 }} /></g>
     <rect width={1080} height={1920} fill="#000" opacity={.35} />
-    <g transform={`translate(${540 + hx},${860 + hy}) rotate(-8)`}>
+    <g transform={`translate(${470 + hx},${880 + hy}) rotate(-8)`}>
       {/* v9: крупный план тем же ригом — рукав Беки, манжета, ремешок огибает запястье, кисть продолжается после часов */}
       <CloseArm a={[-640, 10]} w={[330, -6]} r={150} cuff={.36} sleeve={LOOKS.beka.top} skin={LOOKS.beka.skin} pose="watch_check" view="back" flip={-1} lt={lightOf({})} id="wa" band="#101218">
         <g transform="rotate(90) translate(0,0)"><WatchFace t={t} mode={mode as any} vib={t < 1} /></g></CloseArm>
