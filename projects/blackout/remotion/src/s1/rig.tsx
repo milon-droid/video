@@ -179,30 +179,71 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
   let n = 0; const k = () => `${uid}c${n++}`;
   // ноги
   const sit = pose === 'sit', crouch = pose === 'crouch';
-  const leg = (sx: number) => { const hipX = sx * sw * .42, hipY = 560; const kx = sx * sw * (sit ? .62 : crouch ? .8 : .5), ky = sit ? 640 : crouch ? 700 : 790; const ax = sx * sw * (sit ? .56 : crouch ? .58 : .5), ay = sit ? 880 : crouch ? 880 : 1000;
-    return (<g key={'l' + sx}><Cel id={k()} lt={lt} c={P.pants} d={limb(hipX, hipY, kx, ky, ax, ay, 54, 42, 36)} />
-      {who === 'beka' && <path d={`M${hipX + sx * 30},${hipY} L${kx + sx * 30},${ky} L${ax + sx * 26},${ay - 10}`} stroke="#fff" strokeWidth={5} fill="none" opacity={.8 * (1 - lt.d * .7)} />}
-      <Cel id={k()} lt={lt} c={P.shoe} off={8} d={`M${ax - 40 + sx * 6},${ay + 6} Q${ax - 42 + sx * 6},${ay - 30} ${ax + sx * 6},${ay - 30} Q${ax + 40 + sx * 22},${ay - 24} ${ax + 50 + sx * 22},${ay + 6}Z`} />
-      <path d={`M${ax - 42 + sx * 6},${ay + 6} L${ax + 52 + sx * 22},${ay + 6} L${ax + 50 + sx * 22},${ay + 18} L${ax - 40 + sx * 6},${ay + 18}Z`} fill={lt.lit(P.sole)} /></g>); };
+  // ── ноги v8: бедро → колено → голеностоп → стопа; колено всегда чуть согнуто, вес переносится с ноги на ногу ──
+  const sway = Math.sin(t * .9 + seed * 2.3);
+  const leg = (sx: number) => { const hipX = sx * sw * .42, hipY = 560;
+    const load = sit || crouch ? 0 : clamp(.5 + .5 * sway * sx); // 1 — опорная (прямее), 0 — свободная (колено вперёд/внутрь)
+    const kb = sit || crouch ? 0 : (1 - load) * 26 + 8;
+    const kx = sx * sw * (sit ? .62 : crouch ? .8 : .5) - sx * kb * .6, ky = sit ? 640 : crouch ? 700 : 790 - kb * .25;
+    const ax = sx * sw * (sit ? .56 : crouch ? .58 : .5) + sx * kb * .15, ay = sit ? 880 : crouch ? 880 : 1000 - (1 - load) * 6;
+    const fr = sit ? 4 * sx : crouch ? 10 * sx : (1 - load) * 7 * sx; // поворот стопы
+    const pc = P.pants;
+    return (<g key={'l' + sx}>
+      <Cel id={k()} lt={lt} c={pc} d={cap(hipX, hipY, kx, ky, 56, 44)} />
+      <Cel id={k()} lt={lt} c={pc} d={cap(kx, ky, ax, ay - 8, 44, 36)} />
+      {/* складки на колене и у щиколотки */}
+      <path d={`M${kx - 30},${ky - 6} q30,${14 + kb * .3} 60,0 M${kx - 22},${ky + 18} q22,10 44,0`} stroke={lt.sh(pc)} strokeWidth={5} fill="none" strokeLinecap="round" opacity={.8} />
+      <path d={`M${ax - 32},${ay - 26} q32,-10 64,0`} stroke={lt.sh(pc)} strokeWidth={4} fill="none" opacity={.7} />
+      {who === 'beka' && <path d={`M${hipX + sx * 32},${hipY} L${kx + sx * 30},${ky} L${ax + sx * 26},${ay - 14}`} stroke="#fff" strokeWidth={5} fill="none" strokeLinejoin="round" opacity={.8 * (1 - lt.d * .7)} />}
+      <g transform={`translate(${ax},${ay}) rotate(${fr})`}>
+        <Cel id={k()} lt={lt} c={P.shoe} off={8} d={`M${-40 + sx * 6},6 Q${-44 + sx * 6},-30 ${sx * 6},-32 Q${30 + sx * 16},-30 ${44 + sx * 22},-10 Q${54 + sx * 22},-2 ${50 + sx * 22},6Z`} />
+        <path d={`M${-14 + sx * 6},-26 q14,10 28,0`} stroke={lt.sh(P.shoe)} strokeWidth={4} fill="none" />
+        <path d={`M${-42 + sx * 6},6 L${52 + sx * 22},6 L${50 + sx * 22},18 Q${4 + sx * 10},22 ${-40 + sx * 6},18Z`} fill={lt.lit(P.sole)} /></g></g>); };
+  // ── руки v8: плечо (поднимается вместе с рукой) → локоть → запястье (свой поворот) → кисть с пальцами из фаланг ──
+  const finger = (x: number, y: number, ang: number, len: number, curl: number, wd: number, c1: string, c2: string, key: string) => {
+    const a1 = ang + curl * 60, a2 = a1 + curl * 70, l1 = len * .55, l2 = len * .45;
+    const x1 = x + Math.sin(-a1 / 57.3) * l1, y1 = y + Math.cos(a1 / 57.3) * l1, x2 = x1 + Math.sin(-a2 / 57.3) * l2, y2 = y1 + Math.cos(a2 / 57.3) * l2;
+    return <g key={key}><path d={`M${x},${y} L${x1},${y1} L${x2},${y2}`} stroke={c2} strokeWidth={wd + 3} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d={`M${x},${y} L${x1},${y1} L${x2},${y2}`} stroke={c1} strokeWidth={wd} strokeLinecap="round" strokeLinejoin="round" fill="none" /></g>; };
+  const hand = (grip: ArmT['grip'], sx: number, ph: number) => { const c1 = lt.lit(P.skin), c2 = lt.sh(P.skin);
+    const curl = grip === 'fist' ? 1 : grip === 'open' ? .08 + .08 * Math.sin(ph) : grip === 'point' ? .95 : .7; const wd = who === 'beka' ? 12 : 10.5;
+    const fs: [number, number, number][] = [[-15, 8, 38], [-5, 2, 44], [5, -2, 42], [14, -8, 34]];
+    return (<g>
+      <Cel id={k()} lt={lt} c={P.skin} off={7} d="M-22,0 Q-24,30 -18,48 Q0,56 20,46 Q25,26 21,0 Q0,-10 -22,0Z" />
+      {fs.map(([fx, fa, fl], i) => finger(fx, 44, fa * sx, fl, i === 1 && grip === 'point' ? 0 : curl + (grip === 'hold' ? i * .06 : 0), wd, c1, c2, 'f' + i))}
+      {finger(-sx * 20, 14, -sx * (grip === 'open' ? 48 : 22), 32, grip === 'fist' ? .6 : .25, wd + 1, c1, c2, 'th')}
+      <path d="M-14,20 q14,6 28,0" stroke={c2} strokeWidth={2.5} fill="none" opacity={.6} /></g>); };
   const arm = (A: ArmT | undefined, sx: number) => { if (!A) A = { hand: [sx * (sw * .95), 500] };
-    const [sX, sY] = sh(sx); const [hX, hY] = A.hand; const [eX, eY] = ik(sX, sY, hX, hY, 170, 155, (A.bend ?? 1) * -sx);
-    const w = who === 'beka' ? 32 : 28; const skinArm = shortSl;
+    const ph = t * 1.3 + seed * 3 + sx;
+    // живость: кисть не замирает, при речи — маленькие акценты
+    const jx = noise('hx' + who + sx, t, .45) * 7 + (talk ? Math.sin(t * 5.3 + sx) * 6 : 0), jy = noise('hy' + who + sx, t, .4) * 6 + (talk ? Math.abs(Math.sin(t * 2.6 + sx)) * -8 : 0);
+    const hX = A.hand[0] + jx, hY = A.hand[1] + jy;
+    const raise = clamp((300 - hY) / 320); // рука выше груди — плечо поднимается и выдвигается
+    const sX = sx * sw * (.84 + raise * .06), sY = 178 + br * .3 - raise * 22;
+    const L1 = 168, L2 = 150, dd = Math.hypot(hX - sX, hY - sY), lim = (L1 + L2) * .93; // рука никогда не выпрямлена в линию
+    const [tx, ty] = dd > lim ? [sX + (hX - sX) / dd * lim, sY + (hY - sY) / dd * lim] : [hX, hY];
+    const [eX, eY] = ik(sX, sY, tx, ty, L1, L2, (A.bend ?? 1) * -sx);
+    const w = who === 'beka' ? 32 : 28; const skinArm = shortSl; const fa = Math.atan2(ty - eY, tx - eX) * 57.3;
+    const wr = (A.grip === 'phone' ? -14 : A.grip === 'point' ? 6 : 10) * sx + noise('wr' + who + sx, t, .6) * 10; // запястье гнётся отдельно
+    const slc = skinArm ? P.skin : sleeveC;
     return (<g key={'a' + sx}>
-      <Cel id={k()} lt={lt} c={skinArm ? P.skin : sleeveC} d={limb(sX, sY, eX, eY, hX, hY, w + 2, w - 1, w - (skinArm ? 8 : 4))} />
-      {shortSl && <Cel id={k()} lt={lt} c={top} d={cap(sX, sY, lerp(sX, eX, .45), lerp(sY, eY, .45), w + 3, w + 2)} />}
-      {!skinArm && <path d={cap(lerp(eX, hX, .86), lerp(eY, hY, .86), lerp(eX, hX, .92), lerp(eY, hY, .92), w + 1, w + 1)} fill={lt.sh(sleeveC)} />}
-      {who === 'beka' && sx === -1 && <g transform={`translate(${lerp(eX, hX, .78)},${lerp(eY, hY, .78)})`}><rect x={-27} y={-24} width={54} height={48} rx={14} fill="#0d0f14" /><rect x={-21} y={-18} width={42} height={36} rx={9} fill={talk ? '#3b6dff' : '#1b2a55'} /></g>}
-      {who === 'alik' && sx === -1 && <g transform={`translate(${lerp(eX, hX, .78)},${lerp(eY, hY, .78)})`}><rect x={-30} y={-9} width={60} height={18} fill="#5a3a22" /><circle r={18} fill="#d8c08a" stroke="#6a5030" strokeWidth={4} /><circle r={13} fill="#f6efe0" /><path d={`M0,0 L0,-10 M0,0 L${Math.sin(t * 6) * 9},${Math.cos(t * 6) * 9}`} stroke="#222" strokeWidth={2} /></g>}
-      <g transform={`translate(${hX},${hY}) rotate(${Math.atan2(hY - eY, hX - eX) * 57.3 - 90})`}>
+      <Cel id={k()} lt={lt} c={slc} d={cap(sX, sY, eX, eY, w + 6, w)} />
+      <Cel id={k()} lt={lt} c={slc} d={cap(eX, eY, tx, ty, w - 1, w - (skinArm ? 9 : 5))} />
+      {/* локоть: складки рукава с внутренней стороны сгиба */}
+      {!skinArm && <path d={`M${lerp(sX, eX, .78)},${lerp(sY, eY, .78)} Q${eX},${eY} ${lerp(eX, tx, .22)},${lerp(eY, ty, .22)}`} stroke={lt.sh(slc)} strokeWidth={6} fill="none" strokeLinecap="round" />}
+      {/* дельта у плеча */}
+      <path d={`M${sX - sx * 4},${sY - w + 4} q${sx * 26},6 ${sx * 30},${w + 18}`} stroke={lt.sh(slc)} strokeWidth={4} fill="none" opacity={.6} />
+      {shortSl && <Cel id={k()} lt={lt} c={top} d={cap(sX, sY, lerp(sX, eX, .5), lerp(sY, eY, .5), w + 7, w + 3)} />}
+      {!skinArm && <path d={cap(lerp(eX, tx, .86), lerp(eY, ty, .86), lerp(eX, tx, .95), lerp(eY, ty, .95), w - 2, w - 2)} fill={lt.sh(sleeveC)} />}
+      {who === 'beka' && sx === -1 && <g transform={`translate(${lerp(eX, tx, .78)},${lerp(eY, ty, .78)})`}><rect x={-27} y={-24} width={54} height={48} rx={14} fill="#0d0f14" /><rect x={-21} y={-18} width={42} height={36} rx={9} fill={talk ? '#3b6dff' : '#1b2a55'} /></g>}
+      {who === 'alik' && sx === -1 && <g transform={`translate(${lerp(eX, tx, .78)},${lerp(eY, ty, .78)})`}><rect x={-30} y={-9} width={60} height={18} fill="#5a3a22" /><circle r={18} fill="#d8c08a" stroke="#6a5030" strokeWidth={4} /><circle r={13} fill="#f6efe0" /><path d={`M0,0 L0,-10 M0,0 L${Math.sin(t * 6) * 9},${Math.cos(t * 6) * 9}`} stroke="#222" strokeWidth={2} /></g>}
+      <g transform={`translate(${tx},${ty}) rotate(${fa - 90 + wr})`}>
         {A.item}
-        <Cel id={k()} lt={lt} c={P.skin} off={8} d="M-22,4 Q-26,40 -10,52 Q8,60 22,46 Q30,20 22,0 Q0,-12 -22,4Z" />
-        {A.grip !== 'open' ? <path d={`M${sx * -20},10 q${sx * -14},18 ${sx * -4},32`} stroke={lt.sh(P.skin)} strokeWidth={13} strokeLinecap="round" fill="none" />
-          : <path d="M-14,50 l-4,24 M-2,54 l0,28 M10,52 l4,26" stroke={lt.lit(P.skin)} strokeWidth={11} strokeLinecap="round" />}
-        {A.grip === 'point' && <path d="M2,52 l0,38" stroke={lt.lit(P.skin)} strokeWidth={13} strokeLinecap="round" />}
+        {hand(A.grip ?? 'hold', sx, ph)}
       </g></g>); };
   const [A0, A1] = arms; const front = (A?: ArmT) => A && !A.behind;
   const torso = `M${-sw},${200 + br} Q${-sw - 4},${160 + br} ${-sw * .6},${150 + br} L${sw * .6},${150 + br} Q${sw + 4},${160 + br} ${sw},${200 + br} Q${sw * .9},360 ${sw * .8},480 L${sw * .88},${sit ? 600 : 580} L${-sw * .88},${sit ? 600 : 580} L${-sw * .8},480 Q${-sw * .9},360 ${-sw},${200 + br}Z`;
-  return (<g transform={`translate(${x},${y}) scale(${s}) rotate(${lean})`}>
+  return (<g transform={`translate(${x},${y}) scale(${s}) rotate(${lean + (pose === "stand" ? sway * .9 : 0)})`}>
     {!noBody && <ellipse cx={0} cy={sit ? 905 : crouch ? 905 : 1022} rx={sw * 1.5} ry={30} fill="url(#footSh)" />}
     <g filter={`url(#${rimId})`}>
     <Hair who={who} lt={lt} hx={hx} back uid={uid + 'b'} hv={hv} />
