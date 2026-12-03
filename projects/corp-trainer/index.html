@@ -182,14 +182,14 @@ footer a { color: var(--accent) }
     <div id="tlVerdict" hidden></div>
   </section>
 
-  <!-- БЕНЕФИЦИАР -->
-  <section class="card" id="v-own" hidden>
-    <span class="eyebrow">Цепочка владения</span>
-    <h2>Кто конечный бенефициар ТОО «Цель»</h2>
-    <p class="sub" style="margin:0">Опишите, кто кем владеет. Тренажёр пройдёт по всем цепочкам, перемножит доли и сложит пути. Люди, которые прямо или косвенно владеют более чем 25%, отмечаются как бенефициарные собственники.</p>
-    <div class="tbl"><table><thead><tr><th>Владелец</th><th>Человек?</th><th>Чем владеет</th><th>Доля, %</th><th></th></tr></thead><tbody id="ownRows"></tbody></table></div>
-    <div class="row"><button class="btn ghost" id="ownAdd">Добавить связь</button></div>
-    <div class="out" id="ownOut"></div>
+  <!-- ЧЕК-ЛИСТ -->
+  <section class="card" id="v-check" hidden>
+    <span class="eyebrow">Чек-лист</span>
+    <h2>Открытие ТОО: отмечайте сделанное</h2>
+    <p class="sub" style="margin:0">Отметки сохраняются в этом браузере: можно закрыть страницу и вернуться позже.</p>
+    <div><div class="legend"><span id="ckCount"></span><span id="ckLeft"></span></div><div class="bar"><i id="ckBar" style="width:0"></i></div></div>
+    <div class="opts" id="ckList"></div>
+    <div class="row"><button class="btn ghost" id="ckReset">Снять все отметки</button><span class="norm" id="ckMsg"></span></div>
   </section>
 
   <!-- ГЛОССАРИЙ -->
@@ -341,7 +341,7 @@ function renderQ(box, q, onDone, opt = {}) {
 
 /* ---------- меню ---------- */
 const VIEWS = [['doc', 'Найди нарушение'], ['build', 'Конструктор протокола'], ['calc', 'Калькулятор кворума'], ['board', 'Выборы совета директоров'], ['cap', 'Таблица долей'],
-  ['plan', 'Планировщик собрания'], ['own', 'Конечный бенефициар'], ['time', 'Карта сроков'], ['gloss', 'Глоссарий'], ['exam', 'Экзамен на время']];
+  ['plan', 'Планировщик собрания'], ['check', 'Чек-лист открытия ТОО'], ['time', 'Карта сроков'], ['gloss', 'Глоссарий'], ['exam', 'Экзамен на время']];
 VIEWS.forEach(([v, name], i) => {
   const b = document.createElement('button'); b.role = 'tab'; b.id = 't-' + v; b.setAttribute('aria-selected', 'false');
   b.innerHTML = `<span>${i + 1}</span>${name}`;
@@ -481,49 +481,30 @@ function calc() {
 $('#qType').onchange = calc;
 $('#add').onclick = () => { P.push({ n: 'Новый участник', s: 0, here: true, v: 'for' }); showPeople(); };
 
-/* ---------- конечный бенефициар ---------- */
-const TARGET = 'ТОО «Цель»';
-let OWN = [
-  { o: 'Иванов С.', p: true, c: TARGET, s: 20 },
-  { o: 'ТОО «Альфа»', p: false, c: TARGET, s: 50 },
-  { o: 'ТОО «Бета»', p: false, c: TARGET, s: 30 },
-  { o: 'Иванов С.', p: true, c: 'ТОО «Альфа»', s: 20 },
-  { o: 'Ким А.', p: true, c: 'ТОО «Альфа»', s: 80 },
-  { o: 'ТОО «Альфа»', p: false, c: 'ТОО «Бета»', s: 40 },
-  { o: 'Сеитова Г.', p: true, c: 'ТОО «Бета»', s: 60 },
+/* ---------- чек-лист открытия ТОО ---------- */
+const CK = [
+  'Придумать наименование и проверить, что оно свободно',
+  'Определить участников и размер их долей',
+  'Выбрать юридический адрес',
+  'Подготовить решение о создании (протокол или решение единственного участника)',
+  'Утвердить устав или выбрать типовой устав',
+  'Назначить директора',
+  'Подать заявление о регистрации через eGov или ЦОН',
+  'Получить справку о регистрации с БИН',
+  'Выбрать налоговый режим',
+  'Открыть расчётный счёт в банке',
+  'Внести вклады в уставный капитал в срок по уставу',
 ];
-function showOwn() {
-  $('#ownRows').innerHTML = OWN.map((r, i) => `<tr><td><input type="text" class="num" id="oo${i}" value="${esc(r.o)}" aria-label="Владелец" style="width:140px"></td>
-    <td><input type="checkbox" id="op${i}" ${r.p ? 'checked' : ''} aria-label="Физическое лицо"></td>
-    <td><input type="text" class="num" id="oc${i}" value="${esc(r.c)}" aria-label="Чем владеет" style="width:140px"></td>
-    <td><input type="number" class="num v" id="os${i}" value="${r.s}" min="0" max="100" aria-label="Доля"></td>
-    <td><button class="x" id="ox${i}" aria-label="Удалить связь">×</button></td></tr>`).join('');
-  OWN.forEach((r, i) => { $('#oo' + i).onchange = e => { r.o = e.target.value.trim(); ownCalc(); }; $('#oc' + i).onchange = e => { r.c = e.target.value.trim(); ownCalc(); };
-    $('#op' + i).onchange = e => { r.p = e.target.checked; ownCalc(); }; $('#os' + i).oninput = e => { r.s = +e.target.value || 0; ownCalc(); };
-    $('#ox' + i).onclick = () => { OWN.splice(i, 1); showOwn(); }; });
-  ownCalc();
+function showCheck() {
+  const done = store.get('ck', []);
+  $('#ckList').innerHTML = CK.map((t, i) => `<label class="opt ${done.includes(i) ? 'right' : ''}" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="ck${i}" ${done.includes(i) ? 'checked' : ''} style="margin-top:4px"><span>${esc(t)}</span></label>`).join('');
+  CK.forEach((_, i) => $('#ck' + i).onchange = e => { let d = store.get('ck', []); d = e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i); store.set('ck', d);
+    if (e.target.checked) bump(); showCheck(); $('#ckMsg').textContent = 'Сохранено.'; });
+  const n = done.length;
+  $('#ckCount').textContent = `Сделано ${n} из ${CK.length}`; $('#ckLeft').textContent = n === CK.length ? 'Всё готово' : `осталось ${CK.length - n}`;
+  $('#ckBar').style.width = n / CK.length * 100 + '%';
 }
-function ownCalc() {
-  const people = {}, paths = {}, warn = [];
-  const sums = {}; OWN.forEach(r => sums[r.c] = (sums[r.c] || 0) + r.s);
-  Object.entries(sums).forEach(([c, v]) => { if (v > 100.05) warn.push(`Доли в «${c}» в сумме ${fmt(v)}%`); });
-  (function walk(company, k, trail) {
-    OWN.filter(r => r.c === company).forEach(r => {
-      if (trail.includes(r.o)) { warn.push(`Цикл владения через «${r.o}»`); return; }
-      const kk = k * r.s / 100, t = [r.o, ...trail];
-      if (r.p) { people[r.o] = (people[r.o] || 0) + kk; (paths[r.o] = paths[r.o] || []).push(t.map(esc).join(' → ') + ` = ${fmt(kk * 100)}%`); }
-      else walk(r.o, kk, t);
-    });
-  })(TARGET, 1, [TARGET]);
-  const list = Object.entries(people).sort((a, b) => b[1] - a[1]);
-  $('#ownOut').innerHTML = `${[...new Set(warn)].map(w => `<span class="pill warn">${w}</span>`).join(' ')}
-    ${list.length ? list.map(([n, v]) => { const pct = v * 100, ben = pct > 25 + 1e-9; return `<div class="verdict ${ben ? 'ok' : ''}" style="${ben ? '' : 'background:var(--bg);border-color:var(--line)'}">
-      <div class="legend" style="color:var(--ink)"><b>${esc(n)}</b><b>${fmt(pct)}%${ben ? ' · бенефициар' : ''}</b></div>
-      <div class="bar"><i style="width:${Math.min(100, pct)}%"></i><b style="left:25%"></b></div>
-      ${paths[n].map(p => `<span class="norm">${p}</span>`).join('')}</div>`; }).join('') : '<p class="empty">Нет цепочек от людей к ТОО «Цель». Добавьте связь, где «Чем владеет» — ТОО «Цель».</p>'}
-    <p class="norm">Косвенная доля = произведение долей по цепочке; если путей несколько, они складываются. Порог бенефициарного собственника — более 25% (законодательство РК о противодействии легализации доходов). Метка на шкале — 25%.</p>`;
-}
-$('#ownAdd').onclick = () => { OWN.push({ o: 'Новый владелец', p: true, c: TARGET, s: 0 }); showOwn(); };
+$('#ckReset').onclick = () => { store.set('ck', []); showCheck(); $('#ckMsg').textContent = 'Отметки сняты.'; };
 
 /* ---------- глоссарий ---------- */
 const GL = [
@@ -741,7 +722,7 @@ $('#plCopy').onclick = () => { const t = $('#plText').textContent; navigator.cli
 $('#plDate').value = new Date(Date.now() + 40 * DAY).toISOString().slice(0, 10);
 
 /* ---------- старт ---------- */
-showStats(); showDoc(); showBuild(); showPeople(); showBoard(); capCalc(); planCalc(); showOwn(); gloss();
+showStats(); showDoc(); showBuild(); showPeople(); showBoard(); capCalc(); planCalc(); showCheck(); gloss();
 $('#tlShuffle').click(); examIntro();
 go(VIEWS.some(([v]) => v === store.get('tab', 'doc')) ? store.get('tab', 'doc') : 'doc');
 </script>
