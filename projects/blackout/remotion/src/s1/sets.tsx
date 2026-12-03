@@ -88,8 +88,8 @@ const Table3: React.FC<{ v: View; dk: (c: string) => string; id: string; t: numb
 };
 
 export type KitchenP = { t: number; v: View; dark?: number; tvOn?: React.ReactNode; tvLight?: number; swing?: number; mid?: React.ReactNode; front?: React.ReactNode; fore?: React.ReactNode;
-  noTable?: boolean; boxes?: number; jetShadow?: number; monitor?: boolean; ironOn?: number; routerRed?: boolean; city?: { wave?: number; jet?: number }; spill?: number; tremble?: number };
-export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLight = 0, swing = 0, mid, front, fore, noTable, boxes = 3, jetShadow = 0, monitor = true, ironOn = 1, routerRed, city, spill = 0, tremble = 0 }) => {
+  noTable?: boolean; boxes?: number; jetShadow?: number; monitor?: boolean; ironOn?: number; routerRed?: boolean; city?: { wave?: number; jet?: number }; spill?: number; tremble?: number; noIron?: boolean };
+export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLight = 0, swing = 0, mid, front, fore, noTable, boxes = 3, jetShadow = 0, monitor = true, ironOn = 1, routerRed, city, spill = 0, tremble = 0, noIron }) => {
   const id = useId().replace(/:/g, ''); const v = K2N(vOld); const dk = (c: string) => mix(c, '#04060c', dark * .9);
   const sw = Math.sin(t * 2.4) * swing; const tr = tremble ? Math.sin(t * 61) * tremble * v.z * 6 : 0;
   const W0 = 900, W1 = 1400, WY0 = -60, WY1 = 700; // окно
@@ -169,7 +169,7 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
     <Layer v={v} f={1.03}>
       <g transform="translate(1440,740)"><path d="M0,0 L400,-8 Q446,4 400,30 L0,38 Q-30,20 0,0Z" fill={dk('#8fb3d9')} /><path d="M0,30 L400,24" stroke={dk('#6a8ab0')} strokeWidth={6} />
         <path d="M80,36 L330,460 M330,36 L80,460" stroke={dk('#9a9a9a')} strokeWidth={9} /><ellipse cx={205} cy={466} rx={230} ry={18} fill="#000" opacity={.25} />
-        <g transform="translate(190,-30)"><path d="M0,34 L110,34 Q120,0 68,-6 L18,-6 Q-16,8 0,34Z" fill={dk('#e6e6ea')} /><path d="M34,-6 Q52,-36 86,-6" fill="none" stroke={dk('#5a7ab0')} strokeWidth={10} /><circle cx={26} cy={18} r={5} fill={ironOn > .5 && dark < .5 ? '#ff7a3a' : '#331'} /></g></g>
+        {!noIron && <g transform="translate(190,-30)"><path d="M0,34 L110,34 Q120,0 68,-6 L18,-6 Q-16,8 0,34Z" fill={dk('#e6e6ea')} /><path d="M34,-6 Q52,-36 86,-6" fill="none" stroke={dk('#5a7ab0')} strokeWidth={10} /><circle cx={26} cy={18} r={5} fill={ironOn > .5 && dark < .5 ? '#ff7a3a' : '#331'} /></g>}</g>
     </Layer>
     {!noTable && <Table3 v={v} dk={dk} id={id} t={t} boxes={boxes} spill={spill} tr={tr} />}
     {front}

@@ -15,7 +15,7 @@ import { CLUE_TOTAL } from './timeline.mjs';
 export const Off: React.FC<ShotP> = ({ t, T }) => {
   if (t < .55) return (<AbsoluteFill><Frame bg="#04060c"><TvFrame x={20} y={420} s={.963} collapse={win(t, 0, .5)}><Studio t={t} talk expr="worried" /><Lower t={t} /></TvFrame></Frame></AbsoluteFill>);
   const d1 = t > .55 ? 1 : 0, d2 = t > .85, d3 = t > 1.15; const dark = d3 ? 1 : d2 ? .8 : .55;
-  const v: View = { cx: 1180, cy: 1000, z: lerp(.62, .7, ease(t, 1.2, 5.4)) }; const ph = ease(t, 1.8, 2.6);
+  const v: View = { cx: 1180, cy: 1000, z: lerp(.62, .7, ease(t, 1.2, 5.4)), dx: lerp(200, -160, ease(t, 0, 5.4)), dy: lerp(-80, 40, ease(t, 0, 5.4)) }; const ph = ease(t, 1.8, 2.6);
   const L = { dark };
   return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
     <Kitchen t={t} v={v} dark={dark} monitor={!d1} ironOn={d3 ? 0 : 1} swing={.2}

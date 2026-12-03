@@ -69,7 +69,7 @@ export const Jet: React.FC<ShotP> = ({ t }) => {
 
 // ── 14. ТРЯСКА на кухне: люстра ходуном, коробки подпрыгивают, Диас с утюгом: «Это что за хрень?!» ──
 export const ShakeShot: React.FC<ShotP> = ({ t, T }) => {
-  const a = 1 - win(t, 1.6, 3.2); const [sx, sy] = [Math.sin(t * 61) * 14 * a, Math.cos(t * 53) * 10 * a]; const v: View = { cx: 1250, cy: 1050, z: .7, dx: sx, dy: sy, rot: Math.sin(t * 30) * a };
+  const a = 1 - win(t, 1.6, 3.2); const [sx, sy] = [Math.sin(t * 61) * 14 * a, Math.cos(t * 53) * 10 * a]; const v: View = { cx: 1250, cy: 1050, z: .7, dx: sx + lerp(160, -120, ease(t, 0, 3.3)), dy: sy + 150, rot: Math.sin(t * 30) * a };
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen t={t} v={v} swing={2.5 * a + .4} spill={a} jetShadow={Math.max(0, 1 - t * 2.5)} mid={<Trio t={t} T={T} v={v} beka={{ expr: 'shock', y: 1060, x: 1080, look: [0, -1] }} alik={{ expr: 'shock', hx: .2, look: [.6, -.6] }}
       dias={{ expr: 'shock', hx: -.5, look: [-.8, -.6], arms: [{ hand: [60, 300], grip: 'hold', item: <g transform="rotate(180)"><path d="M-60,40 L60,40 Q70,0 20,-6 L-30,-6 Q-70,10 -60,40Z" fill="#e6e6ea" /></g> }, { hand: [150, 420] }] }} />} />
@@ -150,7 +150,7 @@ export const Mama: React.FC<ShotP> = ({ t, T }) => (<AbsoluteFill><Frame bg="#06
 // ── 19. ТЕЛИК ОТ АНТЕННЫ: Алихан с пультом → той → «ЭКСТРЕННЫЙ ВЫПУСК» ──
 export const TvOn: React.FC<ShotP> = ({ t, T }) => {
   const on = t > 1.65; const emerg = t > 3.0; const st = t > 2.95 && t < 3.15;
-  const v: View = { cx: 1930, cy: 420, z: lerp(1.5, 1.75, ease(t, 0, 4.6)) };
+  const v: View = { cx: 2240, cy: 700, z: lerp(1.5, 1.75, ease(t, 0, 4.6)) };
   return (<AbsoluteFill><Frame bg="#06080e">
     <Kitchen t={t} v={v} dark={.75} tvLight={on ? .8 : 0} tvOn={on ? (st ? <rect width={268} height={190} fill="#888" /> : emerg ? <g transform="scale(.248)"><Studio t={t} talk={false} /><Lower t={t} /></g> : <g transform="scale(.248)"><ToyShow t={t} /></g>) : undefined} />
     <Person who="alik" x={330} y={1000} s={1.5} t={t} hx={.6} look={[1, -.4]} expr={emerg ? 'worried' : 'focus'} talk={tk('alik', T)} seed={2} L={{ dark: .7, tv: on ? .8 : 0 }} rimId="rimCold"
