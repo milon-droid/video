@@ -16,12 +16,17 @@ import { usePlates, Cam, Landmark, WaveCity, Districts, softOff } from './plates
 export const Off: React.FC<ShotP> = ({ t, T }) => {
   if (t < .8) return (<AbsoluteFill><Frame bg="#04060c"><TvFrame x={76} y={430} s={.86} collapse={win(t, .05, .78)}><Studio t={t} talk expr="worried" /><Lower t={t} /></TvFrame></Frame></AbsoluteFill>);
   const d1 = t > .8 ? 1 : 0, d2 = t > 1.05, d3 = t > 1.3; const dark = d3 ? 1 : d2 ? .8 : .55;
-  const v: View = { cx: 1180, cy: 1000, z: lerp(.62, .7, ease(t, 1.2, 5.4)), dx: lerp(200, -160, ease(t, 0, 5.4)), dy: lerp(-80, 40, ease(t, 0, 5.4)) }; const ph = ease(t, 1.8, 2.6);
-  const L = { dark };
+  // v11: реакции и диалог после блэкаута: вздрог → Бека про маму → Алихан «Тихо. Слушайте» (ладонь вверх, все замирают и смотрят вверх) → наезд на Диаса
+  const flinch = d3 ? Math.max(0, 1 - (t - 1.3) * 4) : 0; const hush = ease(t, 3.9, 4.3) * (1 - ease(t, 5.6, 6.0)); const push = ease(t, 5.4, 7.6, io);
+  const v: View = { cx: lerp(lerp(1180, 1000, hush), 1700, push), cy: lerp(1000, 900, push), z: lerp(lerp(.62, .7, ease(t, 1.2, 5.4)), 1.15, push), dx: lerp(lerp(200, -160, ease(t, 0, 5.4)) * (1 - hush), 0, push) + flinch * 14 * Math.sin(t * 60), dy: lerp(lerp(-80, 40, ease(t, 0, 5.4)), 0, push) };
+  const ph = ease(t, 1.8, 2.6); const L = { dark }; const up: [number, number] = [0, -.9];
   return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
-    <Kitchen t={t} v={v} dark={dark} monitor={!d1} ironOn={d3 ? 0 : 1} swing={.2}
-      mid={<><Trio t={t} T={T} v={v} L={L} beka={{ expr: 'shock', rimId: 'rimCold', arms: [{ hand: [-60, 340], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }} alik={{ expr: 'worried', hx: .1, look: [0, -.4], rimId: 'rimCold', arms: [{ hand: [-40, 340], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }}
-        dias={{ expr: 'worried', hx: -.3, rimId: 'rimCold', arms: [{ hand: [-40, 330], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }} />
+    <Kitchen t={t} v={v} dark={dark} monitor={!d1} ironOn={d3 ? 0 : 1} swing={.2 + flinch}
+      mid={<><Trio t={t} T={T} v={v} L={L}
+        beka={{ expr: hush > .5 ? 'worried' : tk('beka', T) || (t > 1.6 && t < 3.8) ? 'sad' : 'shock', y: 760 + flinch * 30, look: hush > .5 ? up : [.2, .9], rimId: 'rimCold', arms: [{ hand: [-60, 340], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }}
+        alik={{ expr: hush > .2 ? 'focus' : 'worried', hx: hush > .2 ? .2 : t > 1.8 ? .5 : .1, look: hush > .2 ? up : t > 1.8 ? [1, -.2] : [0, -.4], rimId: 'rimCold',
+          arms: hush > .2 ? [{ hand: [-40, 340], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [150, lerp(420, 60, hush)], pose: 'stop', hint: [1, .6] }] : [{ hand: [-40, 340], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }}
+        dias={{ expr: t > 5.4 ? 'sad' : hush > .5 ? 'worried' : 'shock', hx: t > 5.4 ? -.1 : -.3, look: hush > .5 ? up : t > 5.4 ? [0, .9] : [-.6, .2], rimId: 'rimCold', arms: [{ hand: [-40, 330], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }} />
         <Layer v={v}>{ph > 0 && [[560 - 20, 800 + 310], [1150 - 60, 760 + 330], [1760 - 30, 600 + 310]].map(([x, y], i) => <PhoneGlow key={i} x={x} y={y} r={420} o={.5 * ph} />)}</Layer></>} />
   </Frame></AbsoluteFill>);
 };
@@ -141,29 +146,57 @@ export const Peep: React.FC<ShotP> = ({ t }) => {
   </svg><Pulse t={t} bpm={140} /></AbsoluteFill>);
 };
 
-// ── 33. ТИТР: «КТО-ТО СТУЧИТ», «ЧАСТЬ 2 →»; последние три удара ──
+// ── 33. ТИТР v11: крупно дверь; под ней полоска света и тени чьих-то ног; на каждый удар в дверь влетает слово, дверь вздрагивает, сыплется пыль ──
+const END_HITS = [.12, .62, 1.12];
 export const End: React.FC<ShotP> = ({ t }) => {
-  const hits = [.2, 1.0, 1.8]; const last = hits.filter(h => h <= t).pop() ?? -9; const k = Math.max(0, 1 - (t - last) * 5);
-  return (<AbsoluteFill style={{ background: '#000', alignItems: 'center', justifyContent: 'center', display: 'flex', flexDirection: 'column' }}>
-    <div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 110, color: '#e5383b', letterSpacing: -2, transform: `scale(${1 + k * .06}) translateX(${k * 8 * Math.sin(t * 90)}px)`, textShadow: `0 0 ${30 + k * 40}px rgba(229,56,59,.7)`, opacity: win(t, .15, .3), textAlign: 'center', lineHeight: 1 }}>КТО-ТО<br />СТУЧИТ</div>
-    <div style={{ marginTop: 60, fontFamily: 'Unb', fontWeight: 800, fontSize: 54, color: '#f4f1ea', opacity: win(t, 1.9, 2.2), letterSpacing: 4 }}>ЧАСТЬ 2 →</div>
-    <Pulse t={t} bpm={150} o={.8} />
-  </AbsoluteFill>);
+  const last = END_HITS.filter(h => h <= t).pop() ?? -9; const k = Math.max(0, 1 - (t - last) * 5); const [jx, jy] = [Math.sin(t * 90) * 14 * k, Math.cos(t * 71) * 10 * k];
+  const slam = (h: number) => t < h ? 0 : 1; const sc = (h: number) => t < h ? 2 : lerp(1.5, 1, clamp((t - h) / .08));
+  const feet = ease(t, .3, 1.6); const red = t > END_HITS[2] ? 1 : 0;
+  return (<AbsoluteFill style={{ background: '#000' }}><svg width={1080} height={1920}>
+    <defs><linearGradient id="enDoor" x1="0" x2="1"><stop offset="0" stopColor="#140d08" /><stop offset=".5" stopColor="#24170e" /><stop offset="1" stopColor="#100a06" /></linearGradient>
+      <linearGradient id="enGap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffe9b0" stopOpacity={.0} /><stop offset="1" stopColor="#ffe9b0" stopOpacity={.35} /></linearGradient></defs>
+    <g transform={`translate(${jx},${jy})`}>
+      <rect x={-40} y={-40} width={1160} height={1640} fill="url(#enDoor)" />
+      {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${i * 190 + 60},-40 L${i * 190 + 60},1600`} stroke="#000" strokeWidth={4} opacity={.5} />)}
+      {[[180, 260, 720, 560], [180, 920, 720, 560]].map(([x, y, w, h], i) => <rect key={i} x={x} y={y} width={w} height={h} rx={6} fill="none" stroke="#0a0604" strokeWidth={12} opacity={.7} />)}
+      <circle cx={540} cy={520} r={16} fill="#5a4a30" /><circle cx={540} cy={520} r={7} fill="#000" />
+      {/* щель под дверью: свет и тени двух ног, подходят ближе */}
+      <rect x={-40} y={1600} width={1160} height={22} fill="#ffe9b0" opacity={.75 + .15 * Math.sin(t * 30)} /><rect x={-40} y={1540} width={1160} height={60} fill="url(#enGap)" />
+      {[0, 1].map(i => <rect key={i} x={lerp(980, 420, feet) + i * 150 + (i ? Math.sin(t * 6) * 6 : 0)} y={1600} width={110} height={22} fill="#000" />)}
+      <rect x={-40} y={1622} width={1160} height={340} fill="#050403" />
+      {/* пыль от ударов */}
+      {Array.from({ length: 26 }, (_, i) => { const h = END_HITS[i % 3]; if (t < h) return null; const a = t - h, x = 60 + ((i * 397) % 960); return <circle key={i} cx={x + Math.sin(i + a * 3) * 10} cy={-20 + a * a * 900 + (i % 5) * 20} r={2 + (i % 3)} fill="#c9b48a" opacity={Math.max(0, .7 - a * .5)} />; })}
+      {/* слова влетают на ударах */}
+      <g style={{ filter: `drop-shadow(0 0 ${20 + k * 40}px rgba(229,56,59,.8))` }}>
+        <text x={540} y={760} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={170} fill={red ? '#ff2a2a' : '#e5383b'} opacity={slam(END_HITS[0])} transform={`translate(540,700) scale(${sc(END_HITS[0])}) translate(-540,-700)`}>КТО-ТО</text>
+        <text x={540} y={960} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={170} fill={red ? '#ff2a2a' : '#e5383b'} opacity={slam(END_HITS[1])} transform={`translate(540,900) scale(${sc(END_HITS[1])}) translate(-540,-900)`}>СТУЧИТ</text></g>
+      {t > END_HITS[2] && <path d="M540,1000 l-30,90 l40,40 l-50,110 l30,60" stroke="#e5383b" strokeWidth={6} fill="none" opacity={.8} strokeDasharray={600} strokeDashoffset={600 * (1 - clamp((t - END_HITS[2]) * 6))} />}
+    </g>
+    <text x={540} y={1800} textAnchor="middle" fontFamily="Unb" fontWeight={800} fontSize={54} fill="#f4f1ea" letterSpacing={4} opacity={win(t, 1.4, 1.6)}>ЧАСТЬ 2 →</text>
+  </svg><Pulse t={t} bpm={150} o={.8} /></AbsoluteFill>);
 };
 
-// ── 34. CTA: три фонарика в темноте по очереди высвечивают лайк, коммент и подписку ──
+// ── 34. CTA v11: три бирки «ДЕЛО БЛЭКАУТ» (как улики) падают на нитке по очереди: лайк / коммент / подписка ──
 export const Cta: React.FC<ShotP> = ({ t }) => {
-  const items = [{ at: .2, x: 540, y: 560, ic: '♥', big: 'ЛАЙК', small: 'если досидел до конца в темноте', col: '#ff4a6a' },
-    { at: 1.4, x: 540, y: 960, ic: '💬', big: 'КТО СТУЧИТ?', small: `твоя версия + сколько улик нашёл из ${CLUE_TOTAL}`, col: '#ffc65a' },
-    { at: 2.6, x: 540, y: 1360, ic: '🔔', big: 'ПОДПИСКА', small: 'часть 2 — когда дадут свет', col: '#7fb2ff' }];
-  return (<AbsoluteFill style={{ background: '#020306' }}>
-    <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}><defs><radialGradient id="ctaB"><stop offset="0" stopColor="#fff3d0" stopOpacity=".5" /><stop offset=".5" stopColor="#ffe9b0" stopOpacity=".15" /><stop offset="1" stopColor="#ffe9b0" stopOpacity="0" /></radialGradient></defs>
-      {items.map((it, i) => { const k = t > it.at ? clamp((t - it.at) * 6) * (.92 + .08 * Math.sin(t * 9 + i)) : 0; return <g key={i}><path d={`M${[180, 540, 900][i]},1920 L${it.x - 300},${it.y} L${it.x + 300},${it.y}Z`} fill="#fff3d0" opacity={k * .05} /><ellipse cx={it.x} cy={it.y} rx={470} ry={190} fill="url(#ctaB)" opacity={k * .55} /></g>; })}
-    </svg>
-    {items.map((it, i) => { const k = spr(t, it.at + .05, { damping: 12, stiffness: 160 }); return (<div key={i} style={{ position: 'absolute', left: 90, width: 900, top: it.y - 120, display: 'flex', alignItems: 'center', gap: 34, opacity: t > it.at ? 1 : 0, transform: `scale(${.7 + .3 * k})` }}>
-      <div style={{ width: 170, height: 170, borderRadius: 85, background: it.col, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 96, color: '#fff', boxShadow: `0 0 18px ${it.col}88`, transform: i === 0 && t > 4 ? `scale(${1 + .12 * Math.max(0, Math.sin((t - 4) * 8))})` : undefined }}>{it.ic}</div>
-      <div><div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 60, color: '#fff', lineHeight: 1 }}>{it.big}</div><div style={{ marginTop: 12, fontFamily: 'Rub', fontWeight: 600, fontSize: 42, color: '#ece6d8', lineHeight: 1.15 }}>{it.small}</div></div></div>); })}
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 1650, textAlign: 'center', fontFamily: 'Unb', fontWeight: 800, fontSize: 36, color: '#e5383b', letterSpacing: 6, opacity: win(t, 3.6, 4.0) }}>БЛЭКАУТ · ЧАСТЬ 2 СКОРО</div>
+  const kraft = '#d8c296', ink = '#2a1d10', red = '#b3261e';
+  const items = [{ at: .1, y: 330, ic: '♥', big: 'ЛАЙК', small: 'если идти за Аружан', stamp: 'ИДТИ', col: '#d62a4a' },
+    { at: .55, y: 820, ic: '💬', big: 'КОММЕНТ', small: 'если остаться дома', stamp: 'ОСТАТЬСЯ', col: '#b3261e' },
+    { at: 1.0, y: 1310, ic: '🔔', big: 'ПОДПИСКА', small: 'чисто для поддержки', stamp: '+1', col: '#2a5ab3' }];
+  return (<AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 45%, #1a1510 0%, #050403 70%)' }}>
+    {items.map((it, i) => { const a = t - it.at; if (a < 0) return null; const drop = spr(t, it.at, { damping: 9, stiffness: 140 }); const sw = Math.sin(a * 5.5) * 6 * Math.exp(-a * 1.6); const st = spr(t, it.at + .35, { damping: 10, stiffness: 260 });
+      return (<div key={i} style={{ position: 'absolute', left: 110, top: it.y }}>
+        <div style={{ position: 'absolute', left: 52, top: -500, width: 3, height: 500, background: '#e9e2d2', opacity: .7, transform: `translateY(${(drop - 1) * 400}px)` }} />
+        <div style={{ position: 'relative', width: 860, transform: `translateY(${(drop - 1) * 400}px) rotate(${sw - (i - 1) * 1.5}deg)`, transformOrigin: '52px 0' }}>
+          <div style={{ background: `linear-gradient(170deg, #e6d3aa, ${kraft} 60%, #c8ae7c)`, clipPath: 'polygon(40px 0,100% 0,100% 100%,40px 100%,0 calc(100% - 40px),0 40px)', padding: '26px 30px 30px 100px', boxShadow: '0 12px 30px rgba(0,0,0,.6)', display: 'flex', alignItems: 'center', gap: 28 }}>
+            <div style={{ position: 'absolute', left: 40, top: 58, width: 30, height: 30, borderRadius: 15, background: '#1a120a', boxShadow: 'inset 0 0 0 6px #b89a64' }} />
+            <div style={{ width: 120, height: 120, borderRadius: 60, background: it.col, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 66, color: '#fff', flexShrink: 0, transform: i === 0 ? `scale(${1 + .1 * Math.max(0, Math.sin(a * 7))})` : undefined }}>{it.ic}</div>
+            <div><div style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 22, color: red, letterSpacing: 2 }}>ДЕЛО «БЛЭКАУТ» · ВЫБОР {i + 1}</div>
+              <div style={{ marginTop: 6, fontFamily: 'Unb', fontWeight: 900, fontSize: 62, color: ink, lineHeight: 1 }}>{it.big}</div>
+              <div style={{ marginTop: 8, fontFamily: 'JBM', fontWeight: 700, fontSize: 36, color: ink, lineHeight: 1.15 }}>— {it.small}</div></div></div>
+          <div style={{ position: 'absolute', right: 26, bottom: -24, padding: '4px 14px', border: `5px solid ${red}`, borderRadius: 8, color: red, fontFamily: 'Unb', fontWeight: 900, fontSize: 32, letterSpacing: 3,
+            transform: `rotate(-8deg) scale(${lerp(2.2, 1, st)})`, opacity: a > .35 ? .9 : 0, background: 'rgba(216,194,150,.5)' }}>{it.stamp}</div>
+        </div></div>); })}
+    <div style={{ position: 'absolute', left: 0, right: 0, top: 1760, textAlign: 'center', fontFamily: 'Unb', fontWeight: 800, fontSize: 36, color: '#e5383b', letterSpacing: 6, opacity: win(t, 1.8, 2.1) }}>БЛЭКАУТ · ЧАСТЬ 2 СКОРО</div>
   </AbsoluteFill>);
 };
 
