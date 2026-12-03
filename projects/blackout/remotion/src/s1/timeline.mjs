@@ -57,7 +57,7 @@ export const SPEC = [
   ['burn', 3.0, [['d1', .9]], [[0, 'bsb-steam-hiss', .45, { dur: 1.5 }], [.6, 'hiss', .2, { dur: 1 }]], { clock: '20:00', net: 1 }],
   ['ripple', 3.2, [], [[0, 'bass-rumble-long', .45], [.3, 'rattle', .35, { dur: 2.6 }], [.8, 'tinkle', .35, { dur: 2.2 }], [1.4, 'foley-glass-touch', .3]], { clock: '20:00', net: 1 }],
   ['under', 4.6, [['b4', .3], ['a3', AF('b4', .3)]], [[0, 'bass-rumble-long', .55], [0, 'rattle', .3, { dur: 4.4 }], [.2, 'foley-fabric-slide', .6], [.25, 'impact-light-soft', .5]], { clock: '20:00', net: 1 }],
-  ['jet', 3.6, [], [[0, 'jet', .8, { dur: 4.2, peak: .5 }], [0, 'bsb-airplane-pass-1', .9, { offset: 3.2, dur: 5 }], [.9, 'impact-heavy-hard', .5], [1.0, 'rattle', .6, { dur: 2.4 }]], { clock: '20:01', net: 1 }],
+  ['jet', 3.6, [], [[0, 'jet', .8, { dur: 4.2, peak: .5 }], [0, 'bsb-airplane-pass-1', .9, { offset: 3.2, dur: 5 }], [.9, 'impact-heavy-hard', .5], [1.0, 'rattle', .6, { dur: 2.4 }], [1.0, 'leaves', .9, { dur: 2.4 }]], { clock: '20:01', net: 1 }],
   ['shake', 3.2, [['d2', 1.1]], [[0, 'rattle', .55, { dur: 2.2 }], [0, 'tinkle', .55, { dur: 2.4 }], [.1, 'impact-medium-firm', .6], [.35, 'impact-light-soft', .5], [.55, 'foley-glass-touch', .4]], { clock: '20:01', net: 1 }],
   ['window', 9.0, [['b5', .3], ['a4', AF('b5', .25)], ['a5', AF('a4', .7)]], [[0, 'bsb-apartment-open-window', .45, { dur: 9 }], [.4, 'horn', .14, { dur: .5 }], [1.4, 'horn', .1, { dur: .3 }], [5.2, 'bass-rumble-medium', .3]], { clock: '20:01', net: 1 }],
   ['feed', 5.2, [['b6', 1.6], ['a6', AF('b6', .2)]], [[.1, 'swipe-medium-soft', .45], [.5, 'swipe-medium-soft', .45], [1.0, 'digital-corrupt', .3], [1.4, 'oc-UIAlert_CasualPopsError_OS_01', .45]], { clock: '20:01', net: 0, netAt: .9 }],
@@ -152,6 +152,7 @@ const REAL = (shot, snd, g, ex) => {
   if (snd === 'powerdown') return F('power-cut-5dedd7.mp3', g * 3.5, 0, Math.max(ex.dur || 1.5, 2.6), .01, .4);
   if (snd === 'horn') return F('traffic-95e41e.mp3', g * 2.2, 12 + (kn++ % 5) * 3, (ex.dur || .5) + .8, .1, .5);
   if (snd === 'hiss') return F('steam-hiss-d25c16.mp3', g * 2.2, 0, ex.dur || 1, .05, .3);
+  if (snd === 'leaves') return F('silencyo-cc-wind-mistral-strong-gusts-dry-branches-1a3e9f.mp3', g, 20, ex.dur || 2.4, .3, .8); // v11: листва от пролёта
   if (snd === 'jet') return F('jet-flyby-e97c04.mp3', g * 1.6, Math.max(0, 4.0 - (ex.peak || .5) * (ex.dur || 4)), ex.dur || 4, .4, .8);
   if (snd === 'siren') return F('180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', g * 2.4, 2, ex.dur || 3.5, .8, 1.0);
   if (snd === 'crackle') return F('sizzle-26f3db.mp3', g * 1.5, 0, Math.min(1.9, ex.dur || 1.9), .1, .4);

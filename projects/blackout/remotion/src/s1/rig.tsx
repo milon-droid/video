@@ -190,7 +190,7 @@ const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string
       <path d={`M${-60 + o},-104 Q${o},-128 ${60 + o},-104`} stroke={hl} strokeWidth={6} fill="none" opacity={.7} strokeLinecap="round" /><circle cx={-90} cy={44} r={7} fill="#E8C060" /><circle cx={90} cy={44} r={7} fill="#E8C060" /></g>;
     if (st === 'braid') { if (back) return null; return <g><Cel id={uid + 'h'} lt={lt} c={c} off={8} d={`M-98,40 Q-112,-124 0,-136 Q112,-124 98,30 Q90,-50 60,-80 Q${-10 + o},-100 ${-40 + o},-70 Q-90,-40 -98,40Z`} />
       {Array.from({ length: 7 }, (_, i) => <ellipse key={i} cx={96 + i * 3 + (i % 2 ? 6 : -6)} cy={20 + i * 34} rx={22 - i * 1.2} ry={20} fill={i % 2 ? lt.sh(c) : lt.lit(c)} stroke={lt.sh(c)} strokeWidth={2} />)}
-      <rect x={104} y={250} width={26} height={10} rx={4} fill="#E86A92" /><path d={`M${30 + o},-120 Q${-20 + o},-110 ${-60 + o},-70`} stroke={hl} strokeWidth={5} fill="none" opacity={.7} strokeLinecap="round" /></g>; }
+      <path d={`M${30 + o},-120 Q${-20 + o},-110 ${-60 + o},-70`} stroke={hl} strokeWidth={5} fill="none" opacity={.7} strokeLinecap="round" /></g>; }
     if (st === 'bob') return back ? <path d="M-114,-30 Q-126,-146 0,-146 Q126,-146 114,-30 L120,104 Q60,116 0,112 Q-60,116 -120,104Z" fill={lt.sh(c)} />
       : <g><Cel id={uid + 'h'} lt={lt} c={c} off={8} d={`M-118,104 Q-124,-128 0,-140 Q124,-128 118,104 Q100,110 92,60 Q100,-10 86,-50 L${-86 + o},-56 Q-100,-10 -92,60 Q-100,110 -118,104Z`} />
         <path d={`M${-80 + o},-112 Q${o},-134 ${80 + o},-112`} stroke={hl} strokeWidth={8} fill="none" opacity={.7} strokeLinecap="round" /><circle cx={-92} cy={40} r={6} fill="#E8C060" /><circle cx={92} cy={40} r={6} fill="#E8C060" /></g>;
@@ -310,13 +310,13 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
       </Cel>
       <Face who={who} t={t} expr={expr} talk={talk} hx={hx} look={look} seed={seed} lt={lt} glare={glare} uid={uid} />
       <Hair who={who} lt={lt} hx={hx} uid={uid + 'f'} hv={hv} />
-      {P.hat === 'saukele' && <g transform={`translate(${hx * 10},-112)`}><path d="M-90,0 Q-110,140 -96,300 L-70,300 Q-80,140 -60,10Z M90,0 Q110,140 96,300 L70,300 Q80,140 60,10Z" fill="#fff" opacity={.5} />
+      {P.hat === 'saukele' && <g transform={`translate(${hx * 10},-92)`}><path d="M-90,0 Q-110,140 -96,300 L-70,300 Q-80,140 -60,10Z M90,0 Q110,140 96,300 L70,300 Q80,140 60,10Z" fill="#fff" opacity={.5} />
         <path d="M-62,6 L0,-250 L62,6Z" fill={lt.lit('#C4202E')} /><path d="M0,-250 L62,6 L20,6Z" fill={lt.sh('#C4202E')} /><path d="M-64,8 L64,8 L60,-14 L-60,-14Z" fill="#E8C060" />
         {[-70, -130, -190].map((y, i) => <path key={y} d={`M${-62 * (1 + y / 256)},${y} L${62 * (1 + y / 256)},${y}`} stroke="#E8C060" strokeWidth={8 - i * 2} />)}
         {[-40, 0, 40].map(x => <circle key={x} cx={x * .9} cy={-30} r={6} fill="#fff" />)}<circle cy={-256} r={12} fill="#E8C060" /><path d="M0,-256 L0,-300" stroke="#fff" strokeWidth={4} /></g>}
-      {P.hat === 'takiya' && <g transform={`translate(${hx * 10},-108)`}><path d="M-82,8 Q-82,-56 0,-62 Q82,-56 82,8Z" fill={lt.lit('#16141A')} /><path d="M-82,8 L82,8" stroke="#E8E0D0" strokeWidth={5} />
+      {P.hat === 'takiya' && <g transform={`translate(${hx * 10},-84)`}><path d="M-82,8 Q-82,-56 0,-62 Q82,-56 82,8Z" fill={lt.lit('#16141A')} /><path d="M-82,8 L82,8" stroke="#E8E0D0" strokeWidth={5} />
         {[-50, -16, 18, 52].map(x => <path key={x} d={`M${x - 10},-8 q10,-24 20,0 q-10,-8 -20,0`} stroke="#F4EFE2" strokeWidth={3.5} fill="none" />)}</g>}
-      {P.hat === 'kalpak' && <g transform={`translate(${hx * 10},-104)`}><path d="M-84,0 Q-70,-110 0,-118 Q70,-110 84,0Z" fill={lt.lit('#F4EFE2')} /><path d="M0,-118 Q70,-110 84,0 L40,0Z" fill={lt.sh('#F4EFE2')} opacity={.6} />
+      {P.hat === 'kalpak' && <g transform={`translate(${hx * 10},-70)`}><path d="M-84,0 Q-70,-110 0,-118 Q70,-110 84,0Z" fill={lt.lit('#F4EFE2')} /><path d="M0,-118 Q70,-110 84,0 L40,0Z" fill={lt.sh('#F4EFE2')} opacity={.6} />
         <path d="M-94,4 L-70,-26 L70,-26 L94,4 Q0,20 -94,4Z" fill="#16141A" /><path d="M-40,-60 Q0,-80 40,-60" stroke="#16141A" strokeWidth={5} fill="none" /></g>}
     </g>
     {!noBody && <>{front(A0) && arm(A0, -1)}{front(A1) && arm(A1, 1)}</>}
