@@ -14,7 +14,7 @@ import { usePlates, Cam, Landmark, WaveCity, Districts, softOff } from './plates
 
 // ── 25. БЛЭКАУТ: ТВ схлопывается в полосу и точку; гаснут монитор, люстра, утюг; лица от телефонов ──
 export const Off: React.FC<ShotP> = ({ t, T }) => {
-  if (t < .8) return (<AbsoluteFill><Frame bg="#04060c"><TvFrame x={20} y={420} s={.963} collapse={win(t, .05, .78)}><Studio t={t} talk expr="worried" /><Lower t={t} /></TvFrame></Frame></AbsoluteFill>);
+  if (t < .8) return (<AbsoluteFill><Frame bg="#04060c"><TvFrame x={76} y={430} s={.86} collapse={win(t, .05, .78)}><Studio t={t} talk expr="worried" /><Lower t={t} /></TvFrame></Frame></AbsoluteFill>);
   const d1 = t > .8 ? 1 : 0, d2 = t > 1.05, d3 = t > 1.3; const dark = d3 ? 1 : d2 ? .8 : .55;
   const v: View = { cx: 1180, cy: 1000, z: lerp(.62, .7, ease(t, 1.2, 5.4)), dx: lerp(200, -160, ease(t, 0, 5.4)), dy: lerp(-80, 40, ease(t, 0, 5.4)) }; const ph = ease(t, 1.8, 2.6);
   const L = { dark };

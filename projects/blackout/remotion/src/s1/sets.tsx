@@ -186,10 +186,16 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
     {/* v10: телевизор на угловой полке над холодильником (выше голов): коробка с боковиной */}
     <path d={pts([Sx(v)(1500, 70, .93), Sx(v)(1760, 70, .93), Sx(v)(1760, 70, 1.0), Sx(v)(1500, 70, 1.0)])} fill={dk('#7a5236')} />
     <Layer v={v} f={1.0}><rect x={1500} y={70} width={260} height={16} fill={dk('#5a3a26')} /></Layer>
-    <Box v={v} x0={1515} x1={1740} y0={-128} y1={70} f0={.935} f1={.975} side="#0e0f13" top="#24252c"
-      front={<g transform="translate(1515,-128) scale(.995,1)"><rect width={226} height={198} rx={12} fill="#16171c" /><rect x={12} y={12} width={202} height={152} rx={5} fill="#060709" />
-        {tvOn && <svg x={12} y={12} width={202} height={152} viewBox="0 0 268 190" preserveAspectRatio="none">{tvOn}</svg>}<circle cx={210} cy={182} r={4.5} fill={tvOn ? '#5f5' : '#a22'} />
-        <rect x={12} y={12} width={202} height={60} fill="#fff" opacity={.04} /></g>} />
+    {/* v11: старый кинескопный телевизор — такой же, как на крупных планах: серебристый корпус, выпуклый экран, панель снизу, рожки */}
+    <Box v={v} x0={1515} x1={1740} y0={-128} y1={70} f0={.92} f1={.975} side={dk('#4e5158')} top={dk('#8d9098')}
+      front={<g transform="translate(1515,-128) scale(.995,1)">
+        <path d="M113,-2 L-5,-52 M113,-2 L238,-56" stroke={dk('#b8bcc4')} strokeWidth={3} strokeLinecap="round" /><ellipse cx={113} cy={0} rx={18} ry={6} fill={dk('#2a2b30')} />
+        <rect width={226} height={198} rx={12} fill={dk('#8a8d95')} /><rect width={226} height={4} rx={2} fill="#fff" opacity={.2} />
+        <rect x={10} y={10} width={206} height={146} rx={20} fill={dk('#1c1d22')} /><rect x={17} y={16} width={192} height={134} rx={18} fill="#060709" />
+        {tvOn && <svg x={17} y={16} width={192} height={134} viewBox="0 0 268 190" preserveAspectRatio="none"><defs><clipPath id={id + 'tvc'}><rect width={268} height={190} rx={24} /></clipPath></defs><g clipPath={`url(#${id}tvc)`}>{tvOn}</g></svg>}
+        <rect x={17} y={16} width={192} height={134} rx={18} fill="#fff" opacity={.05} />
+        {Array.from({ length: 4 }, (_, i) => <rect key={i} x={14} y={164 + i * 7} width={110} height={3} rx={1.5} fill={dk('#3a3c42')} />)}
+        {[168, 200].map(cx => <circle key={cx} cx={cx} cy={177} r={10} fill={dk('#3a3c42')} />)}<circle cx={142} cy={177} r={3.5} fill={tvOn ? '#ff3a2a' : '#5a1a1a'} /></g>} />
     {/* стул Алихана у стола */}
     <Layer v={v} f={.985}><g transform="translate(560,600)" fill={dk('#7a4a2c')}><rect x={10} y={0} width={20} height={550} /><rect x={210} y={0} width={20} height={550} /><rect x={0} y={20} width={240} height={150} rx={14} fill={dk('#8a5a3a')} />
       <rect x={0} y={300} width={240} height={22} rx={6} fill={dk('#9a6a44')} /><rect x={20} y={322} width={16} height={228} /><rect x={204} y={322} width={16} height={228} /><ellipse cx={120} cy={552} rx={150} ry={14} fill="#000" opacity={.25} /></g></Layer>

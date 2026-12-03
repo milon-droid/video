@@ -1,5 +1,5 @@
 // «Блэкаут» с.1 v6 — содержимое телевизора (холст 1080×760): той-шоу, студия с диктором, видео очевидцев, карта фронта.
-import { fit } from './fit';
+import { fit, textW } from './fit';
 import GEO from './geo.json';
 import React from 'react';
 import { clamp, lerp, mix, noise, win, ease, io } from '../anim';
@@ -8,13 +8,60 @@ import { Person } from './rig';
 const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 export const TVW = 1080, TVH = 760;
 
-// вечерний той: сцена, огни, танцующие силуэты
+// v11: вечерний той по ТВ — банкетный зал: LED-стена с шаныраком и казахским орнаментом, гирлянды, тамада с микрофоном,
+// невеста в белом с саукеле и вуалью, жених в золотом шапане и калпаке, гости танцуют у круглых столов, конфетти; логотип канала
+const Orn: React.FC<{ x: number; y: number; s?: number; c: string }> = ({ x, y, s = 1, c }) => (<g transform={`translate(${x},${y}) scale(${s})`} fill="none" stroke={c} strokeWidth={5} strokeLinecap="round">
+  <path d="M0,0 C-10,-30 -40,-34 -46,-12 C-50,4 -32,10 -24,0" /><path d="M0,0 C10,-30 40,-34 46,-12 C50,4 32,10 24,0" /><path d="M0,0 L0,30 M-12,30 L12,30" /></g>);
+const Guest: React.FC<{ x: number; y: number; c: string; t: number; i: number; s?: number }> = ({ x, y, c, t, i, s = 1 }) => {
+  const b = Math.abs(Math.sin(t * 5 + i * 1.7)) * 10, a = Math.sin(t * 5 + i) * 30;
+  return (<g transform={`translate(${x},${y - b}) scale(${s})`}>
+    <path d={`M-14,-70 L${-50},${-130 + a} M14,-70 L50,${-128 - a}`} stroke={c} strokeWidth={14} strokeLinecap="round" />
+    <path d="M-26,-80 Q0,-92 26,-80 L34,10 L-34,10Z" fill={c} /><circle cy={-104} r={20} fill="#e0b48a" /><path d="M-20,-110 Q0,-132 20,-110 Q14,-122 0,-124 Q-14,-122 -20,-110Z" fill="#1a1012" /></g>);
+};
 export const ToyShow: React.FC<{ t: number }> = ({ t }) => (<g>
-  <rect width={TVW} height={TVH} fill="#3a0f4a" />
-  {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M${100 + i * 150},0 L${60 + i * 150 + Math.sin(t * 3 + i) * 80},${TVH} L${140 + i * 150 + Math.sin(t * 3 + i) * 80},${TVH}Z`} fill={['#ff5ad1', '#ffd23a', '#5ad1ff'][i % 3]} opacity={.25} />)}
-  <rect y={560} width={TVW} height={200} fill="#2a0a30" />
-  {Array.from({ length: 6 }, (_, i) => { const x = 150 + i * 160, b = Math.abs(Math.sin(t * 6 + i)) * 20; return <g key={i} transform={`translate(${x},${540 - b})`} fill="#14061a"><circle cy={-150} r={34} /><path d="M-40,-110 L40,-110 L50,40 L-50,40Z" /><path d={`M-40,-100 L${-90},${-160 + Math.sin(t * 8 + i) * 40} M40,-100 L90,${-160 - Math.sin(t * 8 + i) * 40}`} stroke="#14061a" strokeWidth={22} strokeLinecap="round" /></g>; })}
-  <text x={TVW / 2} y={110} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={80} fill="#ffd23a">ТОЙ-ШОУ</text>
+  <defs><linearGradient id="tyBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a0a3a" /><stop offset=".6" stopColor="#5a1030" /><stop offset="1" stopColor="#1a0614" /></linearGradient>
+    <radialGradient id="tyLed" cx=".5" cy=".45" r=".6"><stop offset="0" stopColor="#ffcf6a" /><stop offset=".55" stopColor="#d0602a" /><stop offset="1" stopColor="#5a1030" /></radialGradient>
+    <linearGradient id="tyGold" x1="0" x2="1"><stop offset="0" stopColor="#8a5a14" /><stop offset=".5" stopColor="#ffe08a" /><stop offset="1" stopColor="#8a5a14" /></linearGradient>
+    <radialGradient id="tySpot" cx=".5" cy="1" r=".8"><stop offset="0" stopColor="#fff6d8" stopOpacity={.55} /><stop offset="1" stopColor="#fff6d8" stopOpacity={0} /></radialGradient></defs>
+  <rect width={TVW} height={TVH} fill="url(#tyBg)" />
+  {/* LED-стена: шанырак (купол юрты) — круг со спицами, вращается медленно */}
+  <rect x={220} y={40} width={640} height={400} rx={10} fill="url(#tyLed)" />
+  <g transform={`translate(540,230) rotate(${t * 8})`}><circle r={150} fill="none" stroke="#ffe7a8" strokeWidth={14} opacity={.9} /><circle r={60} fill="none" stroke="#ffe7a8" strokeWidth={10} />
+    {Array.from({ length: 8 }, (_, i) => { const q = i / 8 * Math.PI * 2; return <path key={i} d={`M${Math.cos(q) * 60},${Math.sin(q) * 60} L${Math.cos(q) * 150},${Math.sin(q) * 150}`} stroke="#ffe7a8" strokeWidth={8} />; })}
+    {Array.from({ length: 4 }, (_, i) => <path key={'c' + i} d="M-60,0 Q0,-40 60,0 M-60,0 Q0,40 60,0" transform={`rotate(${i * 45})`} stroke="#ffe7a8" strokeWidth={5} fill="none" opacity={.7} />)}</g>
+  {/* золотая рамка-орнамент по краям сцены */}
+  <rect x={210} y={30} width={660} height={420} rx={14} fill="none" stroke="url(#tyGold)" strokeWidth={10} />
+  {[260, 400, 540, 680, 820].map(x => <Orn key={x} x={x} y={470} s={.8} c="#e8c060" />)}
+  {/* гирлянды-бокэ */}
+  {Array.from({ length: 22 }, (_, i) => { const x = 20 + i * 50, y = 28 + Math.sin(i * .9) * 18 + (i % 2) * 14; return <g key={i}><circle cx={x} cy={y} r={14} fill="#ffd77a" opacity={.25 + .25 * Math.sin(t * 4 + i)} /><circle cx={x} cy={y} r={5} fill="#fff4c8" /></g>; })}
+  {/* прожекторы */}
+  {[0, 1, 2, 3].map(i => <path key={i} d={`M${150 + i * 260},0 L${60 + i * 260 + Math.sin(t * 1.6 + i) * 120},${TVH} L${260 + i * 260 + Math.sin(t * 1.6 + i) * 120},${TVH}Z`} fill={['#ff5ad1', '#ffd23a', '#5ad1ff', '#ffd23a'][i]} opacity={.1} />)}
+  {/* сцена-подиум */}
+  <path d={`M120,520 L960,520 L1020,600 L60,600Z`} fill="#3a0c22" /><rect x={60} y={600} width={960} height={14} fill="url(#tyGold)" />
+  <ellipse cx={540} cy={560} rx={380} ry={50} fill="url(#tySpot)" />
+  {/* тамада с микрофоном — слева */}
+  <g transform={`translate(300,${520 + Math.sin(t * 3) * 2})`}><path d="M-34,-150 L34,-150 L40,0 L-40,0Z" fill="#14141c" /><path d="M-8,-150 L0,-110 L8,-150Z" fill="#fff" /><path d="M-4,-140 L4,-140 L0,-130Z" fill="#c41c2a" />
+    <circle cy={-180} r={28} fill="#d8a882" /><path d="M-28,-188 Q0,-218 28,-188 Q22,-206 0,-210 Q-22,-206 -28,-188Z" fill="#1a1012" />
+    <path d={`M30,-140 Q60,-170 ${36},-196`} stroke="#14141c" strokeWidth={16} fill="none" strokeLinecap="round" /><rect x={28} y={-222} width={12} height={30} rx={5} fill="#333" /><circle cx={34} cy={-224} r={9} fill="#888" />
+    <path d="M-30,-140 Q-70,-110 -60,-70" stroke="#14141c" strokeWidth={16} fill="none" strokeLinecap="round" /></g>
+  {/* невеста: белое платье-колокол, саукеле с золотом и вуаль */}
+  <g transform="translate(560,520)"><path d="M-22,-130 Q0,-140 22,-130 L70,0 L-70,0Z" fill="#fbf7f2" /><path d="M-22,-130 L22,-130 L16,-90 L-16,-90Z" fill="#eee6dc" />
+    <path d="M-70,0 Q0,-14 70,0" stroke="#e6d8c4" strokeWidth={4} fill="none" />{[-40, -10, 20, 50].map(x => <circle key={x} cx={x} cy={-20} r={3} fill="#e8c060" />)}
+    <circle cy={-158} r={24} fill="#e6bc96" /><path d="M-24,-168 Q0,-150 24,-168 L24,-150 Q0,-140 -24,-150Z" fill="#1a1012" />
+    <path d="M-22,-176 L0,-290 L22,-176Z" fill="#c4202e" /><path d="M-22,-176 L22,-176 L20,-186 L-20,-186Z" fill="url(#tyGold)" /><path d="M-11,-232 L11,-232 L8,-240 L-8,-240Z" fill="url(#tyGold)" /><circle cy={-292} r={7} fill="url(#tyGold)" />
+    <path d="M-22,-180 Q-60,-120 -50,-20 L-30,-20 Q-40,-110 -18,-176Z" fill="#fff" opacity={.45} /><path d="M22,-180 Q60,-120 50,-20 L30,-20 Q40,-110 18,-176Z" fill="#fff" opacity={.45} /></g>
+  {/* жених: золотой шапан, калпак */}
+  <g transform="translate(700,520)"><path d="M-38,-140 Q0,-150 38,-140 L50,0 L-50,0Z" fill="#8a1a2a" /><path d="M-38,-140 L-8,-140 L-12,0 L-50,0Z M38,-140 L8,-140 L12,0 L50,0Z" fill="url(#tyGold)" opacity={.9} />
+    <path d="M-30,-60 L30,-60" stroke="#ffe08a" strokeWidth={4} /><circle cy={-170} r={26} fill="#d8a882" />
+    <path d="M-30,-186 L-20,-226 Q0,-236 20,-226 L30,-186Z" fill="#f4efe2" /><path d="M-30,-186 L30,-186 L32,-176 L-32,-176Z" fill="#1a1012" /><path d="M-20,-226 Q0,-236 20,-226" stroke="#1a1012" strokeWidth={4} fill="none" />
+    <path d={`M-36,-130 Q-70,-100 ${-40},-70`} stroke="#8a1a2a" strokeWidth={18} fill="none" strokeLinecap="round" /></g>
+  {/* гости у круглых столов на переднем плане, танцуют */}
+  {[0, 1, 2, 3, 4, 5, 6].map(i => <Guest key={i} x={70 + i * 160} y={700} c={['#2a6ad1', '#c4206a', '#1a9a6a', '#d18a2a', '#7a3ad1', '#c4202e', '#2aa0c4'][i]} t={t} i={i} s={.85} />)}
+  {[180, 540, 900].map(x => <g key={x}><ellipse cx={x} cy={740} rx={150} ry={30} fill="#f4ece0" /><rect x={x - 150} y={740} width={300} height={30} fill="#d8ccb8" /><circle cx={x - 40} cy={728} r={10} fill="#e8c060" /><circle cx={x + 30} cy={726} r={8} fill="#c41c2a" /></g>)}
+  {/* конфетти */}
+  {Array.from({ length: 40 }, (_, i) => { const p = (t * .35 + hash(i)) % 1; const x = hash(i + 9) * TVW + Math.sin(t * 3 + i) * 20; return <rect key={i} x={x} y={p * TVH} width={10} height={5} fill={['#ffd23a', '#ff5ad1', '#5ad1ff', '#fff'][i % 4]} transform={`rotate(${t * 200 + i * 40} ${x} ${p * TVH})`} opacity={.9} />; })}
+  {/* логотип канала и плашка */}
+  <g transform="translate(36,34)"><rect width={190} height={64} rx={12} fill="#000" opacity={.45} /><text x={95} y={44} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={fit('ТОЙ-ШОУ', 'Unb', 900, 34, 170, 'toy')} fill="url(#tyGold)">ТОЙ-ШОУ</text></g>
 </g>);
 
 // плашка «ЭКСТРЕННЫЙ ВЫПУСК» + бегущая строка
@@ -30,8 +77,8 @@ export const Lower: React.FC<{ t: number; ticker?: string; title?: string }> = (
     <rect x={20} y={578} width={150} height={74} rx={8} fill={blink ? '#fff' : '#ffd23a'} /><text x={95} y={628} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={fit('СРОЧНО', 'Unb', 900, 30, 130, 'srochno')} fill="#c4161c">СРОЧНО</text>
     <text x={190} y={634} fontFamily="Unb" fontWeight={900} fontSize={fs} fill="#fff">{title}</text>
     <rect x={TVW - 180} y={580} width={140} height={70} fill="#fff" /><circle cx={TVW - 152} cy={615} r={11} fill="#c4161c" opacity={blink ? 1 : .25} /><text x={TVW - 98} y={628} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={fit('LIVE', 'Unb', 900, 30, 80, 'live')} fill="#c4161c">LIVE</text>
-    <rect y={670} width={TVW} height={90} fill="#0b0e18" /><rect y={670} width={170} height={90} fill="#ffd23a" /><text x={85} y={728} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={34} fill="#0b0e18">20:02</text>
-    <svg x={170} y={670} width={TVW - 170} height={90}><text x={TVW - (t * 220) % 2600} y={60} fontFamily="Int" fontWeight={800} fontSize={44} fill="#ffd23a">{ticker + ticker}</text></svg>
+    <rect y={670} width={TVW} height={90} fill="#0b0e18" /><rect x={60} y={676} width={140} height={60} rx={8} fill="#ffd23a" /><text x={130} y={718} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={32} fill="#0b0e18">20:02</text>
+    <svg x={214} y={670} width={TVW - 214 - 60} height={90}><text x={TVW - (t * 220) % 2600} y={60} fontFamily="Int" fontWeight={800} fontSize={44} fill="#ffd23a">{ticker + ticker}</text></svg>
   </g>); };
 
 // студия: диктор за столом
@@ -65,8 +112,8 @@ export const Footage: React.FC<{ t: number }> = ({ t }) => { const sx = noise('f
       {Array.from({ length: 5 }, (_, i) => { const x = ((i * 230 + t * 160) % 1200) - 60; return <g key={'p' + i} transform={`translate(${x},${640})`} fill="#030305"><circle cy={-120} r={18} /><path d="M-18,-100 L18,-100 L22,-20 L-22,-20Z" /><path d={`M-10,-20 L${-20 + Math.sin(t * 14 + i) * 18},40 M10,-20 L${20 - Math.sin(t * 14 + i) * 18},40`} stroke="#030305" strokeWidth={12} /></g>; })}
       <path d="M0,600 L1080,560" stroke="#e8e0c0" strokeWidth={10} strokeDasharray="60 40" opacity={.3} />
     </g>
-    <rect x={30} y={30} width={260} height={56} fill="rgba(0,0,0,.6)" /><text x={46} y={70} fontFamily="Int" fontWeight={800} fontSize={30} fill="#fff">● ОЧЕВИДЕЦ</text>
-    <text x={TVW - 40} y={70} textAnchor="end" fontFamily="Int" fontWeight={700} fontSize={28} fill="#fff" opacity={.8}>Европа · 19:41</text>
+    <rect x={70} y={50} width={textW('● ОЧЕВИДЕЦ', 'Int', 800, 30) + 32} height={56} rx={6} fill="rgba(0,0,0,.6)" /><text x={86} y={90} fontFamily="Int" fontWeight={800} fontSize={30} fill="#fff">● ОЧЕВИДЕЦ</text>
+    <text x={TVW - 76} y={90} textAnchor="end" fontFamily="Int" fontWeight={700} fontSize={28} fill="#fff" opacity={.8}>Европа · 19:41</text>
   </g>); };
 
 // v10: карта по реальной географии (Natural Earth через world-atlas, ISC; проекция равнопромежуточная, 48° с.ш.) — geo.json
@@ -103,16 +150,33 @@ export const MapNews: React.FC<{ t: number; front: number; lightning?: boolean; 
 </g>}
   </g>); };
 // v10: выключение как у кинескопа — картинка сжимается в яркую полосу, полоса — в точку, точка гаснет (collapse 0…1)
+// v11: тот же старый кинескопный телевизор, что на кухне (серебристый корпус, выпуклый экран со скруглёнными углами,
+// панель с динамиком и ручками снизу, рожки-антенна) — при наезде телевизор не «меняется на новый»
 export const TvFrame: React.FC<{ children: React.ReactNode; x: number; y: number; s: number; on?: number; collapse?: number }> = ({ children, x, y, s, on = 1, collapse = 0 }) => {
   const c = collapse; const sy = c <= 0 ? 1 : c < .35 ? 1 - (c / .35) * .994 : .006, sx2 = c < .35 ? 1 : c < .65 ? 1 - (c - .35) / .3 * .985 : .015;
-  const dot = c >= .65 ? 1 - (c - .65) / .35 : 0;
+  const dot = c >= .65 ? 1 - (c - .65) / .35 : 0; const W = TVW, H = TVH;
   return (<g transform={`translate(${x},${y}) scale(${s})`}>
-    <rect x={-60} y={-60} width={TVW + 120} height={TVH + 120} rx={40} fill="#111216" /><rect x={-20} y={-20} width={TVW + 40} height={TVH + 40} rx={14} fill="#040507" />
-    <svg x={0} y={0} width={TVW} height={TVH} viewBox={`0 0 ${TVW} ${TVH}`}>
-      {c < .65 && <g transform={`translate(${TVW / 2},${TVH / 2}) scale(${sx2},${sy}) translate(${-TVW / 2},${-TVH / 2})`} opacity={on}>{children}
-        {c > 0 && <rect width={TVW} height={TVH} fill="#eaf2ff" opacity={Math.min(1, c / .35)} />}</g>}
-      {c > .3 && c < .65 && <rect x={TVW / 2 - TVW * sx2 / 2} y={TVH / 2 - 3} width={TVW * sx2} height={6} fill="#fff" />}
-      {c > .3 && c < .65 && <rect x={TVW / 2 - TVW * sx2 / 2} y={TVH / 2 - 20} width={TVW * sx2} height={40} fill="#bcd6ff" opacity={.35} />}
-      {dot > 0 && <><circle cx={TVW / 2} cy={TVH / 2} r={8} fill="#fff" opacity={dot} /><circle cx={TVW / 2} cy={TVH / 2} r={40} fill="#bcd6ff" opacity={.3 * dot} /></>}
-      {Array.from({ length: 76 }, (_, i) => <rect key={i} y={i * 10} width={TVW} height={3} fill="#000" opacity={.12} />)}</svg>
+    <defs><linearGradient id="crtCase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#a9acb3" /><stop offset=".12" stopColor="#8d9098" /><stop offset=".85" stopColor="#6a6d75" /><stop offset="1" stopColor="#4a4c53" /></linearGradient>
+      <clipPath id="crtClip"><rect width={W} height={H} rx={70} /></clipPath>
+      <radialGradient id="crtVig" cx=".5" cy=".5" r=".72"><stop offset=".6" stopColor="#000" stopOpacity={0} /><stop offset="1" stopColor="#000" stopOpacity={.6} /></radialGradient>
+      <linearGradient id="crtGl" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stopColor="#fff" stopOpacity={.14} /><stop offset=".4" stopColor="#fff" stopOpacity={0} /></linearGradient></defs>
+    {/* рожки антенны */}
+    <ellipse cx={W / 2} cy={-70} rx={70} ry={22} fill="#2a2b30" />
+    <path d={`M${W / 2 - 20},-80 L${W / 2 - 230},-330 M${W / 2 + 20},-80 L${W / 2 + 200},-350`} stroke="#c3c7cf" strokeWidth={9} strokeLinecap="round" />
+    <circle cx={W / 2 - 230} cy={-330} r={10} fill="#c3c7cf" /><circle cx={W / 2 + 200} cy={-350} r={10} fill="#c3c7cf" />
+    {/* корпус */}
+    <rect x={-70} y={-70} width={W + 140} height={H + 250} rx={46} fill="url(#crtCase)" /><rect x={-70} y={-70} width={W + 140} height={12} rx={6} fill="#fff" opacity={.25} />
+    <rect x={-36} y={-36} width={W + 72} height={H + 72} rx={88} fill="#1c1d22" /><rect x={-36} y={-36} width={W + 72} height={H + 72} rx={88} fill="none" stroke="#000" strokeWidth={4} opacity={.5} />
+    {/* панель: решётка динамика, ручки каналов, лампочка */}
+    <g transform={`translate(0,${H + 60})`}>{Array.from({ length: 6 }, (_, i) => <rect key={i} x={20} y={12 + i * 18} width={560} height={8} rx={4} fill="#3a3c42" />)}
+      {[W - 250, W - 110].map(cx => <g key={cx}><circle cx={cx} cy={58} r={46} fill="#2a2b30" /><circle cx={cx} cy={58} r={36} fill="#55585f" /><rect x={cx - 5} y={26} width={10} height={30} rx={4} fill="#c9ccd3" /></g>)}
+      <circle cx={W - 370} cy={58} r={10} fill={on > 0 && c < .65 ? '#ff3a2a' : '#401010'} /></g>
+    <svg x={0} y={0} width={W} height={H} viewBox={`0 0 ${W} ${H}`}><g clipPath="url(#crtClip)"><rect width={W} height={H} fill="#060709" />
+      {c < .65 && <g transform={`translate(${W / 2},${H / 2}) scale(${sx2},${sy}) translate(${-W / 2},${-H / 2})`} opacity={on}>{children}
+        {c > 0 && <rect width={W} height={H} fill="#eaf2ff" opacity={Math.min(1, c / .35)} />}</g>}
+      {c > .3 && c < .65 && <rect x={W / 2 - W * sx2 / 2} y={H / 2 - 3} width={W * sx2} height={6} fill="#fff" />}
+      {c > .3 && c < .65 && <rect x={W / 2 - W * sx2 / 2} y={H / 2 - 20} width={W * sx2} height={40} fill="#bcd6ff" opacity={.35} />}
+      {dot > 0 && <><circle cx={W / 2} cy={H / 2} r={8} fill="#fff" opacity={dot} /><circle cx={W / 2} cy={H / 2} r={40} fill="#bcd6ff" opacity={.3 * dot} /></>}
+      {Array.from({ length: 76 }, (_, i) => <rect key={i} y={i * 10} width={W} height={3} fill="#000" opacity={.12} />)}
+      <rect width={W} height={H} fill="url(#crtVig)" /><rect width={W} height={H} fill="url(#crtGl)" /></g></svg>
   </g>); };

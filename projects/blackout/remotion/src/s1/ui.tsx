@@ -11,10 +11,12 @@ export const WHO_COL: Record<string, string> = { dias: '#ffd27a', beka: '#7fb2ff
 const SUBF = 'Rub', DISP = 'Unb', APP = 'Int';
 
 // ── v10 интерфейс в духе «Попал»: стекло, светящаяся рамка, уголки, блик; цвета — расследование (янтарь / холодный синий / тревожный красный) ──
-export const glass = (col: string, extra: React.CSSProperties = {}): React.CSSProperties => ({ position: 'relative', background: 'linear-gradient(160deg, rgba(40,48,72,.82) 0%, rgba(12,15,26,.9) 55%, rgba(6,8,16,.94) 100%)',
-  border: `2px solid ${col}`, boxShadow: `0 0 18px ${col}55, inset 0 0 22px ${col}22, inset 0 2px 0 rgba(255,255,255,.16), 0 8px 24px rgba(0,0,0,.45)`, overflow: 'hidden', ...extra });
-export const Corners: React.FC<{ col: string; sz?: number; w?: number }> = ({ col, sz = 14, w = 3 }) => (<>{[[0, 0], [1, 0], [0, 1], [1, 1]].map(([r, b], i) => <div key={i} style={{ position: 'absolute', width: sz, height: sz,
-  [r ? 'right' : 'left']: 4, [b ? 'bottom' : 'top']: 4, borderColor: col, borderStyle: 'solid', borderWidth: 0, [b ? 'borderBottomWidth' : 'borderTopWidth']: w, [r ? 'borderRightWidth' : 'borderLeftWidth']: w, filter: `drop-shadow(0 0 4px ${col})` } as React.CSSProperties} />)}</>);
+// v11: свой стиль «Блэкаута», не как в «Попал»: матовая тёмная панель без свечения, острые углы, толстая полоса статуса слева
+// (цвет = состояние сети), в правом краю — жёлто-чёрная «аварийная» насечка, как на электрощитке
+export const glass = (col: string, extra: React.CSSProperties = {}): React.CSSProperties => ({ position: 'relative', background: 'linear-gradient(180deg, rgba(22,23,27,.92), rgba(8,9,11,.95))',
+  border: '1px solid rgba(255,255,255,.14)', borderLeft: `7px solid ${col}`, boxShadow: '0 6px 18px rgba(0,0,0,.5)', overflow: 'hidden', ...extra, borderRadius: 4 });
+export const Corners: React.FC<{ col: string; sz?: number; w?: number }> = ({ sz = 14 }) => (<div style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: Math.max(10, sz * .9),
+  background: 'repeating-linear-gradient(135deg, #ffc400 0 6px, #111 6px 12px)', opacity: .85 }} />);
 export const Shine: React.FC<{ t: number; period?: number; ph?: number }> = ({ t, period = 4.2, ph = 0 }) => { const k = ((t + ph) % period) / .8; if (k > 1) return null;
   return <div style={{ position: 'absolute', top: -20, bottom: -20, width: 70, left: `${-20 + k * 140}%`, background: 'linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.22), rgba(255,255,255,0))', transform: 'skewX(-20deg)', pointerEvents: 'none' }} />; };
 
@@ -22,7 +24,7 @@ export const Shine: React.FC<{ t: number; period?: number; ph?: number }> = ({ t
 export const Hud: React.FC<{ t: number; clock: string; net: number; flash: boolean; top?: number }> = ({ t, clock, net, flash, top = 120 }) => {
   const blinkC = Math.floor(t * 2) % 2 === 0; const late = clock >= '20:03'; const bars = flash ? 1 : net ? 4 : 0;
   const col = late ? '#ff4d4f' : !bars ? '#ff8a5a' : '#ffc65a'; const alarm = !bars ? .55 + .45 * Math.sin(t * 6) : 1;
-  return (<div style={{ ...glass(col), position: 'absolute', left: 44, top, borderColor: col, borderRadius: 14, padding: '10px 20px', display: 'flex', alignItems: 'center', gap: 14, fontFamily: DISP, fontWeight: 700, color: '#f4f1ea', fontSize: 28, letterSpacing: 2, opacity: .98 }}>
+  return (<div style={{ ...glass(col), position: 'absolute', left: 44, top, borderRadius: 14, padding: '10px 20px', display: 'flex', alignItems: 'center', gap: 14, fontFamily: DISP, fontWeight: 700, color: '#f4f1ea', fontSize: 28, letterSpacing: 2, opacity: .98 }}>
     <Corners col={col} sz={10} />
     <span style={{ width: 12, height: 12, borderRadius: 6, background: col, boxShadow: `0 0 12px ${col}`, opacity: blinkC ? 1 : .4 }} />
     <span>АЛМАТЫ</span>
@@ -130,8 +132,14 @@ export const WatchFace: React.FC<{ t: number; mode: 'call' | 'missed' | 'calling
     {mode === 'call' && <><text y={-50} textAnchor="middle" fontFamily={APP} fontWeight={600} fontSize={30} fill="#9aa">Входящий</text><text y={6} textAnchor="middle" fontFamily={APP} fontWeight={900} fontSize={56} fill="#fff">Мама</text>
       <circle cx={-70} cy={74} r={34} fill="#e5383b" /><circle cx={70} cy={74} r={34} fill="#30c25a" opacity={.6 + .4 * Math.sin(t * 8)} /></>}
     {mode === 'missed' && <><text y={-46} textAnchor="middle" fontFamily={APP} fontWeight={600} fontSize={28} fill="#ff6b6b">Пропущенный</text><text y={12} textAnchor="middle" fontFamily={APP} fontWeight={900} fontSize={56} fill="#fff">Мама</text><text y={66} textAnchor="middle" fontFamily={APP} fontSize={24} fill="#9aa">«Перезвоню» ✓</text></>}
-    {mode === 'calling' && <><text y={-46} textAnchor="middle" fontFamily={APP} fontWeight={600} fontSize={28} fill="#9aa">Вызов…</text><text y={12} textAnchor="middle" fontFamily={APP} fontWeight={900} fontSize={56} fill="#fff">Мама</text>{[0, 1, 2].map(i => <circle key={i} cx={-30 + i * 30} cy={62} r={8} fill="#fff" opacity={.3 + .7 * (Math.floor(t * 4) % 3 === i ? 1 : 0)} />)}</>}
-    {mode === 'nonet' && <><text y={-40} textAnchor="middle" fontFamily={APP} fontWeight={900} fontSize={46} fill="#ff5a5a">Нет сети</text><text y={20} textAnchor="middle" fontFamily={APP} fontWeight={600} fontSize={28} fill="#9aa">Мама · вызов</text><text y={62} textAnchor="middle" fontFamily={APP} fontWeight={600} fontSize={28} fill="#9aa">не выполнен</text></>}
+    {/* v11: обычный простой экран вызова, как в стандартных часах: время, кружок с буквой, «Мама», «Атырау», красная кнопка */}
+    {(mode === 'calling' || mode === 'nonet') && <g>
+      <text x={110} y={-92} textAnchor="end" fontFamily={APP} fontWeight={600} fontSize={22} fill="#fff">20:02</text>
+      <circle cx={0} cy={-62} r={34} fill="#6b7280" /><text y={-50} textAnchor="middle" fontFamily={APP} fontWeight={600} fontSize={34} fill="#fff">М</text>
+      {mode === 'calling' && [0, 1].map(k => { const p = (t * 1.2 + k / 2) % 1; return <circle key={k} cx={0} cy={-62} r={34 + p * 22} fill="none" stroke="#30c25a" strokeWidth={3} opacity={1 - p} />; })}
+      <text y={2} textAnchor="middle" fontFamily={APP} fontWeight={600} fontSize={40} fill="#fff">Мама</text>
+      <text y={36} textAnchor="middle" fontFamily={APP} fontWeight={400} fontSize={24} fill={mode === 'nonet' ? '#ff5a5a' : '#9aa0a8'}>{mode === 'nonet' ? 'Нет сети' : 'Атырау · вызов…'}</text>
+      <circle cx={0} cy={86} r={28} fill="#e5383b" /><path d="M-14,88 q14,-12 28,0" stroke="#fff" strokeWidth={6} fill="none" strokeLinecap="round" /></g>}
   </g>);
 };
 
@@ -140,10 +148,10 @@ export const FeedScreen: React.FC<{ t: number; freeze: number }> = ({ t, freeze 
   const sc = Math.min(1, t / freeze) ** .7 * 880; const spin = t * 400;
   return (<g>
     <rect x={0} y={0} width={740} height={1500} rx={70} fill="#0c0d12" /><rect x={14} y={14} width={712} height={1472} rx={58} fill="#f3f3f5" />
-    <rect x={14} y={14} width={712} height={190} rx={58} fill="#fff" /><text x={60} y={160} fontFamily={APP} fontWeight={900} fontSize={40} fill="#111">АЛМАТЫ СЕЙЧАС</text>
+    <rect x={14} y={14} width={712} height={190} rx={58} fill="#fff" /><text x={60} y={160} fontFamily={APP} fontWeight={900} fontSize={40} fill="#111">Лента · Казахстан</text>
     <svg x={14} y={210} width={712} height={1270}><g transform={`translate(0,${-sc})`}>
-      {[['Пробка на Абая 9 баллов 🚗', '#c9b8a8'], ['Снег в горах уже лёг ❄', '#a8b8c9'], ['Что за вспышки над Актобе??', '#f8f8ff', 1], ['Кто потерял кота на Арбате', '#c9c1a8']].map(([s, c, v], i) => (<g key={i} transform={`translate(30,${30 + i * 520})`}>
-        <circle cx={34} cy={34} r={28} fill="#ccd" /><text x={80} y={46} fontFamily={APP} fontWeight={700} fontSize={28} fill="#222">almaty_now</text>
+      {/* v11: лента из разных городов, не только Алматы */}{([['Астана: метель, на Кабанбай батыра 9 баллов 🚗', '#a8b8c9', 0, 'astana_today', '#2a7ad1', 'AT'], ['Уральск: свет моргнул по всему городу ⚡', '#c9b8a8', 0, 'uralsk.live', '#d1802a', 'UL'], ['Что за вспышки над Актобе??', '#f8f8ff', 1, 'aktobe_24', '#c4202e', 'A24'], ['Шымкент: у кого-нибудь есть связь?', '#c9c1a8', 0, 'shymkent.city', '#1a9a6a', 'SC']] as [string, string, number, string, string, string][]).map(([s, c, v, acc, ac, ini], i) => (<g key={i} transform={`translate(30,${30 + i * 520})`}>
+        <circle cx={34} cy={34} r={28} fill={ac} /><text x={34} y={44} textAnchor="middle" fontFamily={APP} fontWeight={800} fontSize={ini.length > 2 ? 18 : 22} fill="#fff">{ini}</text><text x={80} y={46} fontFamily={APP} fontWeight={700} fontSize={28} fill="#222">{acc}</text>
         <rect x={0} y={84} width={652} height={360} rx={18} fill={c as string} />
         {v && <><rect x={0} y={84} width={652} height={360} rx={18} fill="url(#flashSky)" /><g transform="translate(326,264)" opacity={.95}><circle r={52} fill="rgba(0,0,0,.55)" /><path d={`M0,-30 A30,30 0 1 1 -28,10`} stroke="#fff" strokeWidth={8} fill="none" transform={`rotate(${spin})`} strokeLinecap="round" /></g>
           <text x={326} y={400} textAnchor="middle" fontFamily={APP} fontWeight={600} fontSize={26} fill="#333">Connecting…</text></>}

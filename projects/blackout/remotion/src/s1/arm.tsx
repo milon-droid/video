@@ -136,7 +136,7 @@ const Watch: React.FC<{ kind: 'smart' | 'classic'; r: number; k: number; face: n
   {face > .15 && (kind === 'smart' ? <g transform={`scale(${face},1)`}><rect x={-20 * k} y={-17 * k} width={40 * k} height={34 * k} rx={9 * k} fill="#0d0f14" /><rect x={-15 * k} y={-12 * k} width={30 * k} height={24 * k} rx={6 * k} fill={on ? '#3b6dff' : '#1b2a55'} /></g>
     : <g transform={`scale(${face},1)`}><circle r={15 * k} fill="#d8c08a" stroke="#6a5030" strokeWidth={3 * k} /><circle r={11 * k} fill="#f6efe0" /><path d={`M0,0 L0,${-8 * k} M0,0 L${6 * k},${3 * k}`} stroke="#222" strokeWidth={1.6 * k} /></g>)}</g>);
 
-export type ArmSpec = { hand: [number, number]; pose?: HandPose; view?: HandView; hint?: [number, number]; aim?: number; wrist?: number; item?: ItemKind | React.ReactNode;
+export type ArmSpec = { hand: [number, number]; pose?: HandPose; view?: HandView; hint?: [number, number]; aim?: number; wrist?: number; item?: ItemKind | React.ReactNode; /** v11: поворот предмета в кисти (180 — телефон камерой вверх у уха) */ itemRot?: number;
   itemOn?: number; glow?: string; behind?: boolean; watch?: 'smart' | 'classic'; watchOn?: boolean; curlAdd?: number;
   /** устар.: grip/bend из старого рига — переводятся в pose/hint */ grip?: 'open' | 'fist' | 'phone' | 'hold' | 'point'; bend?: number };
 const LEGACY: Record<string, HandPose> = { open: 'open_palm', fist: 'fist', phone: 'phone_grip', hold: 'relaxed', point: 'point_side' };
@@ -155,7 +155,8 @@ export const ArmRig: React.FC<{ A: ArmSpec; sx: number; shoulder: [number, numbe
   let ha = fa + (P.wrist || 0) * sx + (A.wrist || 0) + (live ? noise('wr' + seed, t, .5) * 6 : 0);
   if (A.aim != null) ha = A.aim; ha = fa + clamp(((ha - fa + 540) % 360) - 180, -65, 65);
   const kk = r / 28; const rw = r * .66;
-  const item = A.item == null ? undefined : typeof A.item === 'string' ? <Item kind={A.item as ItemKind} k={kk * 1.05} on={A.itemOn} glow={A.glow} lt={lt} /> : A.item;
+  const item0 = A.item == null ? undefined : typeof A.item === 'string' ? <Item kind={A.item as ItemKind} k={kk * 1.05} on={A.itemOn} glow={A.glow} lt={lt} /> : A.item;
+  const item = item0 && A.itemRot ? <g transform={`rotate(${A.itemRot})`}>{item0}</g> : item0;
   const cuffT = .9; const cx = lerp(eX, wX, cuffT), cy = lerp(eY, wY, cuffT);
   return (<g>
     <Cel id={k()} lt={lt} c={skinArm ? skin : sleeve} d={taper(S[0], S[1], eX, eY, r * 1.12, r * 1.06, r * .86)} />

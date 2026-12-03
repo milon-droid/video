@@ -10,6 +10,7 @@ import { usePlates, PImg, Cam } from './plates';
 import { Kitchen, CityView, Layer, View } from './sets';
 import { ChatScreen, FeedScreen, WatchFace } from './ui';
 import { Trio } from './ShotsA';
+import { fit, textW } from './fit';
 import { ToyShow, Studio, Footage, MapNews, Lower, TvFrame, TVW, TVH } from './tv';
 
 // силуэт со спины (на фоне окна): голова, причёска, плечи, контровой свет
@@ -135,7 +136,7 @@ export const DChat: React.FC<ShotP> = ({ t, T }) => {
   return (<AbsoluteFill><Frame bg="#05070d" rim="#8fc8ff">
     <g style={{ filter: 'blur(8px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 800, z: 1.2 }} routerRed /></g>
     <Person who="dias" x={540 + hx} y={820 + hy} s={1.8} t={t} hx={.05} expr="worried" talk={tk('dias', T)} seed={1} look={[0, .8]} L={{ dark: .2 }} rimId="rimCold" glare="url(#glassBlue)"
-      arms={[{ hand: [-104, 30], pose: 'phone_grip', item: 'phone', hint: [-1, .4], wrist: 20 }, { hand: [96, 545], pose: 'fist' }]} />
+      arms={[{ hand: [-150, 24], pose: 'phone_grip', item: 'phone', itemRot: 180, hint: [-1, .4], wrist: 20 }, { hand: [96, 545], pose: 'fist' }]} />
     <PhoneGlow x={360} y={860} r={520} o={.4} />
   </Frame></AbsoluteFill>);
 };
@@ -173,7 +174,7 @@ const TvBig: React.FC<{ t: number; children: React.ReactNode; z?: number; heads?
   const [hx, hy] = handheld(t, 3, 'tv');
   return (<AbsoluteFill><Frame bg="#04060c">
     <rect width={1080} height={1920} fill="#0a1230" opacity={.6} />
-    <g transform={`translate(540,800) scale(${z}) translate(-540,-800)`}><TvFrame x={20 + hx} y={420 + hy} s={.963}>{children}</TvFrame></g>
+    <g transform={`translate(540,800) scale(${z}) translate(-540,-800)`}><TvFrame x={76 + hx} y={430 + hy} s={.86}>{children}</TvFrame></g>
     <ellipse cx={540} cy={800} rx={800} ry={600} fill="#5a7aff" opacity={.08} />
     {/* v10: тревога — красный отсвет экрана пульсирует на комнату */}
     <rect width={1080} height={1920} fill="url(#tvAl)" opacity={.5 + .5 * Math.sin(t * 6)} />
@@ -195,9 +196,9 @@ export const Reel: React.FC<{ t: number; c: typeof CLIPS[number]; lt: number }> 
     {bolt && <rect width={TVW} height={TVH} fill="#dfe8ff" opacity={.55} />}
     {Array.from({ length: 5 }, (_, i) => <rect key={i} y={(i * 173 + t * 260) % TVH} width={TVW} height={3} fill="#fff" opacity={.06} />)}</svg>
     {lt < .12 && <rect width={TVW} height={TVH} fill="#fff" opacity={.35 * (1 - lt / .12)} />}
-    <rect x={30} y={30} width={262} height={56} fill="rgba(0,0,0,.6)" /><circle cx={56} cy={58} r={10} fill="#ff3030" opacity={Math.sin(t * 8) > 0 ? 1 : .3} /><text x={76} y={70} fontFamily="Int" fontWeight={800} fontSize={30} fill="#fff">ОЧЕВИДЕЦ</text>
-    <rect x={TVW - 40 - (c.place.length * 19 + 110)} y={30} width={c.place.length * 19 + 110} height={56} fill="rgba(0,0,0,.6)" />
-    <text x={TVW - 56} y={70} textAnchor="end" fontFamily="Int" fontWeight={700} fontSize={28} fill="#fff">{c.place} · {c.time}</text></g>);
+    {/* v11: плашки отступают от скруглённых углов кинескопа, ширина — по замеру текста */}
+    <rect x={70} y={50} width={textW('ОЧЕВИДЕЦ', 'Int', 800, 30) + 76} height={56} rx={6} fill="rgba(0,0,0,.6)" /><circle cx={96} cy={78} r={10} fill="#ff3030" opacity={Math.sin(t * 8) > 0 ? 1 : .3} /><text x={116} y={90} fontFamily="Int" fontWeight={800} fontSize={30} fill="#fff">ОЧЕВИДЕЦ</text>
+    {(() => { const lbl = `${c.place} · ${c.time}`, w = textW(lbl, 'Int', 700, 28) + 36; return <g><rect x={TVW - 70 - w} y={50} width={w} height={56} rx={6} fill="rgba(0,0,0,.6)" /><text x={TVW - 70 - w / 2} y={88} textAnchor="middle" fontFamily="Int" fontWeight={700} fontSize={28} fill="#fff">{lbl}</text></g>; })()}</g>);
 };
 const reelAt = (t: number, list: number[], t0: number, step: number) => { const k = Math.min(list.length - 1, Math.max(0, Math.floor((t - t0) / step))); return { c: CLIPS[list[k]], lt: t - t0 - k * step }; };
 export const News: React.FC<ShotP> = ({ t, T }) => { usePlates(CLIPS.map(c => c.src)); const r = reelAt(t, [0, 1], 2.0, 2.3);
@@ -209,9 +210,9 @@ export const MapShot: React.FC<ShotP> = ({ t, T }) => { usePlates(CLIPS.map(c =>
 export const LineShot: React.FC<ShotP> = ({ t, T }) => {
   const fr = lerp(.34, .4, ease(t, 1, 6)); const draw = ease(t, 2.6, 3.6); const z = lerp(1.15, 1.35, ease(t, 0, 6.2));
   return (<AbsoluteFill><Frame bg="#04060c" rim="#9fb8ff">
-    <g transform={`translate(540,700) scale(${z}) translate(-540,-700)`}><TvFrame x={20} y={300} s={.963}><MapNews t={t} front={fr} arrow={draw} /></TvFrame>
-      {draw > 0 && <g opacity={draw}><path d={`M${20 + lerp(40, 1120, fr) * .963},${300 - 40} L${20 + lerp(40, 1120, fr) * .963},${300 + 770 * draw}`} stroke="#ffc65a" strokeWidth={8} strokeDasharray="30 16" />
-        <text x={20 + lerp(40, 1120, fr) * .963 + 20} y={280} fontFamily="Unb" fontWeight={900} fontSize={40} fill="#ffc65a">ФРОНТ</text></g>}</g>
+    <g transform={`translate(540,700) scale(${z}) translate(-540,-700)`}><TvFrame x={76} y={330} s={.86}><MapNews t={t} front={fr} arrow={draw} /></TvFrame>
+      {draw > 0 && (() => { const X = 76 + lerp(40, 1120, fr) * .86; return <g opacity={draw}><path d={`M${X},${345} L${X},${345 + 630 * draw}`} stroke="#ffc65a" strokeWidth={7} strokeDasharray="28 14" />
+        {/* v11: подпись внутри экрана, на подложке */}<rect x={X + 14} y={372} width={150} height={52} rx={8} fill="#0b0e18" opacity={.85} /><text x={X + 26} y={411} fontFamily="Unb" fontWeight={900} fontSize={fit('ФРОНТ', 'Unb', 900, 34, 126, 'front')} fill="#ffc65a">ФРОНТ</text></g>; })()}</g>
     <Person who="alik" x={300} y={1260} s={1.55} t={t} hx={.45} look={[.9, -.5]} expr="focus" talk={tk('alik', T)} seed={2} L={{ dark: .6, tv: 1 }} rimId="rimCold" arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [290, -20], pose: 'point_side', hint: [1, .8] }]} />
   </Frame></AbsoluteFill>);
 };
