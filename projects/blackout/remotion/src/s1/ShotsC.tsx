@@ -10,7 +10,7 @@ import { Studio, Lower, TvFrame, MapNews } from './tv';
 import { Back } from './ShotsB';
 import { Trio } from './ShotsA';
 import { CLUE_TOTAL } from './timeline.mjs';
-import { usePlates, Cam, Landmark, WaveCity, flick } from './plates';
+import { usePlates, Cam, Landmark, WaveCity, Districts, softOff } from './plates';
 
 // ── 25. БЛЭКАУТ: ТВ схлопывается в полосу и точку; гаснут монитор, люстра, утюг; лица от телефонов ──
 export const Off: React.FC<ShotP> = ({ t, T }) => {
@@ -26,31 +26,28 @@ export const Off: React.FC<ShotP> = ({ t, T }) => {
   </Frame></AbsoluteFill>);
 };
 
-// ── 26. ВОЛНА v8: ориентиры гаснут по очереди — КБТУ → «Казахстан» → Вознесенский собор; затем вся панорама с запада на восток ──
+// ── 26. ВОЛНА v9: ориентиры гаснут по очереди (без подписей), кадры перетекают наплывом; районы гаснут один за другим; вся панорама с запада ──
 export const LM = [
-  { lit: 'kbtu-lit.jpg', dark: 'kbtu-blackout.jpg', name: 'КБТУ', sub: 'Толе би · 20:03:12', a: 0, off: 1.25, py: .42 },
-  { lit: 'hotel-kazakhstan-lit.jpg', dark: 'hotel-kazakhstan-blackout.jpg', name: 'ГОСТИНИЦА «КАЗАХСТАН»', sub: 'Абая · 20:03:14', a: 1.7, off: 2.95, py: .3 },
-  { lit: 'ascension-cathedral-lit.jpg', dark: 'ascension-cathedral-blackout.jpg', name: 'ВОЗНЕСЕНСКИЙ СОБОР', sub: 'парк 28 панфиловцев · 20:03:16', a: 3.4, off: 4.65, py: .4 },
+  { lit: 'kbtu-lit.jpg', dark: 'kbtu-blackout.jpg', a: 0, b: 2.0, off: 1.3, py: .42 },
+  { lit: 'hotel-kazakhstan-lit.jpg', dark: 'hotel-kazakhstan-blackout.jpg', a: 1.6, b: 3.6, off: 2.9, py: .3 },
+  { lit: 'ascension-cathedral-lit.jpg', dark: 'ascension-cathedral-blackout.jpg', a: 3.2, b: 5.2, off: 4.5, py: .4 },
 ];
+export const WAVE_DIST = { a: 4.8, b: 7.6, t0: 5.25, step: .42 }, WAVE_WIDE = { a: 7.2, b: 9.8 };
+const fadeWin = (t: number, a: number, b: number, f = .4) => clamp((t - a) / f) * clamp((b - t) / f);
 export const Wave: React.FC<ShotP> = ({ t }) => {
   usePlates([...LM.flatMap(l => [l.lit, l.dark]), 'city-lit.jpg', 'city-blackout.jpg']);
-  const [hx, hy] = handheld(t, 2, 'wv');
-  const i = LM.findIndex((l, k) => t >= l.a && (k === LM.length - 1 ? t < 5.1 : t < LM[k + 1].a));
-  if (i >= 0) { const l = LM[i], lt = t - l.a; const on = flick(t, l.off, i);
-    return (<AbsoluteFill><Frame bg="#03050b"><Cam z={lerp(1.08, 1.2, ease(lt, 0, 1.7))} px={.5 + hx / 2500} py={l.py + hy / 2500} r={lerp(-.6, .4, lt / 1.7)}><Landmark lit={l.lit} dark={l.dark} on={on} /></Cam>
-      {t >= l.off && <rect width={1080} height={1920} fill="#9fc8ff" opacity={Math.max(0, .25 - (t - l.off) * 1.2)} />}</Frame>
-      <div style={{ position: 'absolute', left: 60, top: 250, opacity: win(lt, .1, .35) }}>
-        <div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 44, color: on ? '#ffe2a8' : '#7d8597', letterSpacing: 1, textShadow: '0 3px 12px #000' }}>{l.name}</div>
-        <div style={{ marginTop: 6, fontFamily: 'JBM', fontWeight: 700, fontSize: 26, color: '#cfd6e4', textShadow: '0 2px 8px #000' }}>{l.sub}</div></div>
-    </AbsoluteFill>); }
-  const lt = t - 5.1; const k = ease(lt, .2, 1.9, (x: number) => x);
+  const [hx, hy] = handheld(t, 2, 'wv'); const D = WAVE_DIST, W = WAVE_WIDE;
+  const wk = ease(t, W.a + .4, W.b - .5, (x: number) => x);
   return (<AbsoluteFill><Frame bg="#03050b">
-    <Cam z={lerp(1.15, 1.05, ease(lt, 0, 2.5))} px={.5 + hx / 2500} py={.45 + hy / 2500}><WaveCity lit="city-lit.jpg" dark="city-blackout.jpg" k={k} t={t} id="wvm" />
-      {/* звёзды проступают, когда город погас */}
-      {Array.from({ length: 70 }, (_, j) => { const x = (j * 157) % 1080, y = (j * 89) % 520; return <circle key={j} cx={x} cy={y} r={1 + (j % 3) * .7} fill="#fff" opacity={clamp((k * 1.15 - x / 1080)) * (.4 + .4 * Math.sin(t * 3 + j))} />; })}</Cam>
-    <Back who="dias" x={900} y={1500} s={1.5} t={t} />
+    {LM.map((l, i) => { if (t >= l.b + .05) return null; const o = i === 0 ? 1 : clamp((t - l.a) / .4); if (o <= 0) return null; const lt = t - l.a;
+      return <g key={i} opacity={o}><Cam z={lerp(1.06, 1.18, clamp(lt / 2))} px={.5 + hx / 2500} py={l.py + hy / 2500} r={lerp(-.5, .5, clamp(lt / 2))}><Landmark lit={l.lit} dark={l.dark} on={softOff(t, l.off)} /></Cam></g>; })}
+    {/* районы: камера ведёт по городу слева направо, кварталы гаснут полосами */}
+    {t > D.a && t < D.b + .05 && <g opacity={clamp((t - D.a) / .4)}><Cam z={1.75} px={lerp(.36, .62, clamp((t - D.a) / (D.b - D.a))) + hx / 2500} py={.47 + hy / 2500}><Districts lit="city-lit.jpg" dark="city-blackout.jpg" t={t} t0={D.t0} step={D.step} n={6} id="dst" /></Cam></g>}
+    {t > W.a && <g opacity={clamp((t - W.a) / .4)}><Cam z={lerp(1.15, 1.05, ease(t, W.a, W.b))} px={.5 + hx / 2500} py={.45 + hy / 2500}><WaveCity lit="city-lit.jpg" dark="city-blackout.jpg" k={wk} t={t} id="wvm" />
+      {Array.from({ length: 70 }, (_, j) => { const x = (j * 157) % 1080, y = (j * 89) % 520; return <circle key={j} cx={x} cy={y} r={1 + (j % 3) * .7} fill="#fff" opacity={clamp((wk * 1.15 - x / 1080)) * (.4 + .4 * Math.sin(t * 3 + j))} />; })}</Cam>
+      <Back who="dias" x={900} y={1500} s={1.5} t={t} /></g>}
   </Frame>
-    <div style={{ position: 'absolute', left: 60, top: 250, fontFamily: 'Unb', fontWeight: 800, fontSize: 34, color: '#cfe2ff', opacity: win(lt, .1, .4) * (1 - win(lt, 2.0, 2.4)) }}>З ━━━━━━━━━━━━▶ В</div>
+    <div style={{ position: 'absolute', left: 60, top: 250, fontFamily: 'Unb', fontWeight: 800, fontSize: 34, color: '#cfe2ff', opacity: fadeWin(t, W.a + .2, W.b - .6) }}>З ━━━━━━━━━━━━▶ В</div>
   </AbsoluteFill>);
 };
 
@@ -59,7 +56,7 @@ export const Go: React.FC<ShotP> = ({ t, T }) => {
   const alik = tk('alik', T); const grab = ease(t, .2, .8); const [hx, hy] = handheld(t, 4, 'go');
   if (alik) return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
     <rect x={260} y={200} width={560} height={1700} fill="#0c0e16" /><rect x={240} y={180} width={600} height={1740} fill="none" stroke="#1a1c26" strokeWidth={30} />
-    <Person who="alik" x={540 + hx} y={760 + hy} s={1.7} t={t} expr="annoyed" talk seed={2} look={[0, .1]} L={{ dark: 1 }} rimId="rimCold" arms={[{ hand: [-240, 200], grip: 'open' }, { hand: [80, 420], grip: 'phone', item: <Phone /> }]} />
+    <Person who="alik" x={540 + hx} y={760 + hy} s={1.7} t={t} expr="annoyed" talk seed={2} look={[0, .1]} L={{ dark: 1 }} rimId="rimCold" arms={[{ hand: [-150, lerp(440, 370, ease(t, 3.4, 3.9))], grip: 'open' }, { hand: [80, 420], grip: 'phone', item: <Phone /> }]} />
     <PhoneGlow x={640} y={1500} r={700} o={.4} />
   </Frame></AbsoluteFill>);
   return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
@@ -109,7 +106,7 @@ export const Door: React.FC<ShotP> = ({ t, T }) => {
   const turn = ease(t, .05, .35); const who = tk('alik', T) ? 'alik' : 'dias';
   return (<AbsoluteFill><Frame bg="#000" rim="#ffe9b0">
     <svg width={1080} height={1920}><g transform={`translate(540,800) scale(${lerp(1, 1.15, ease(t, 0, 7))}) translate(-540,-800)`}><Hallway t={t} hits={HITS} beam={win(t, .1, .4)} /></g></svg>
-    <Back who="alik" x={150} y={1560} s={1.35} t={t} turn={tk('alik', T) ? .6 : 0} /><Back who="dias" x={540} y={1640} s={1.45} t={t} turn={tk('dias', T) ? -.4 : 0} /><Back who="beka" x={930} y={1580} s={1.4} t={t} />
+    <Back who="alik" x={150} y={1560} s={1.35} t={t} turn={tk('alik', T) ? .6 : 0} /><Back who="dias" x={540} y={1640} s={1.45} t={t} turn={tk('dias', T) ? -.4 : 0} /><Back who="beka" x={930} y={1580} s={1.4} t={t} turn={tk('beka', T) ? -.6 : 0} />
     <path d={`M960,1500 L${560 + Math.sin(t * 7) * 12},900`} stroke="#fff3d0" strokeWidth={90} opacity={.08 * win(t, .1, .4)} strokeLinecap="round" />
   </Frame></AbsoluteFill>);
 };

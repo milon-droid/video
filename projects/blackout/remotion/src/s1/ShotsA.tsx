@@ -50,7 +50,7 @@ export const Hook: React.FC<ShotP> = ({ t }) => {
 
 // ── 2. ЗАСТАВКА: «БЛЭКАУТ» из окон, ровная линия тьмы идёт с запада на восток ──
 export const Title: React.FC<ShotP> = ({ t }) => {
-  const sweep = ease(t, 1.55, 2.55, io); const front = lerp(-80, 1180, sweep); const sub = spr(t, 2.6, { damping: 13 }); const z = lerp(1.08, 1, ease(t, 0, 4));
+  const sweep = ease(t, 1.55, 2.55, io); const front = lerp(-80, 1180, sweep); const sub = spr(t, .15, { damping: 13 }); const z = lerp(1.08, 1, ease(t, 0, 4));
   const flashL = (t > 1.6 && t < 2.6 && Math.sin(t * 37) > .7) ? 1 : 0;
   return (<AbsoluteFill style={{ background: '#05070e' }}>
     <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>
@@ -61,6 +61,12 @@ export const Title: React.FC<ShotP> = ({ t }) => {
         <linearGradient id="frontG" x1="0" x2="1"><stop offset="0" stopColor="#9fc8ff" stopOpacity="0" /><stop offset=".8" stopColor="#cfe2ff" stopOpacity=".55" /><stop offset="1" stopColor="#fff" stopOpacity=".9" /></linearGradient>
       </defs>
       <g transform={`translate(540,960) scale(${z}) translate(-540,-960)`}>
+        {/* v9: верх кадра не пустой — звёзды и ЛЭП через всё небо; огоньки на проводах гаснут вместе с фронтом */}
+        {Array.from({ length: 90 }, (_, j) => <circle key={'s' + j} cx={(j * 151) % 1080} cy={(j * 97) % 640} r={1 + (j % 3) * .8} fill="#dfe8ff" opacity={.25 + .35 * Math.abs(Math.sin(t * 2 + j))} />)}
+        {[[-60, 120], [540, 170], [1140, 120]].map(([x, y], j) => <g key={'p' + j} transform={`translate(${x},${y})`} stroke="#2a3350" strokeWidth={6} fill="none"><path d="M-40,300 L0,0 L40,300 M-28,200 L28,200 M-18,120 L18,120 M-60,40 L60,40 M-50,90 L50,90" /></g>)}
+        {[40, 90].map((dy, j) => <g key={'w' + j}><path d={`M-100,${160 + dy} Q240,${260 + dy} 480,${210 + dy} M600,${210 + dy} Q840,${260 + dy} 1180,${160 + dy}`} stroke="#3a4466" strokeWidth={3} fill="none" />
+          {Array.from({ length: 7 }, (_, q) => { const x = 60 + q * 160; const on = x > front; return <circle key={q} cx={x} cy={200 + dy + Math.sin(q) * 14} r={on ? 7 : 5} fill={on ? '#ffcf6a' : '#2a3044'} opacity={on ? .7 + .3 * Math.sin(t * 6 + q) : 1} />; })}</g>)}
+        {sweep > 0 && sweep < 1 && Array.from({ length: 6 }, (_, q) => <circle key={'sp' + q} cx={front + (q - 3) * 6} cy={260 + ((t * 900 + q * 70) % 140)} r={3} fill="#fff" />)}
         <g clipPath="url(#litC)"><svg x={0} y={1080} width={1080} height={840} viewBox="0 0 1080 840"><CityView t={t} w={1080} h={840} /></svg></g>
         <g clipPath="url(#offC)"><svg x={0} y={1080} width={1080} height={840} viewBox="0 0 1080 840"><CityView t={t} w={1080} h={840} dark={1} /></svg></g>
         <text x={540} y={860} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={210} letterSpacing={-6} fill="url(#winP)" clipPath="url(#litC)">БЛЭК</text>
@@ -157,8 +163,8 @@ export const GrandpaShot: React.FC<ShotP> = ({ t, T }) => {
   return (<AbsoluteFill><Frame bg="#1a1210">
     <g style={{ filter: 'blur(6px)' }}><Kitchen t={t} v={{ cx: 900, cy: 800, z: 1.1 }} noTable /></g>
     <rect width={1080} height={1920} fill="#1a0c06" opacity={.3} />
-    <Person who="alik" x={600} y={760} s={1.6} t={t} hx={-.15} tilt={lerp(0, 8, ear)} expr={tk('alik', T) ? 'focus' : 'neutral'} talk={tk('alik', T)} seed={2} look={[-.6, 0]}
-      arms={[{ hand: [lerp(-60, -128, ear), lerp(420, 20, ear)], grip: 'fist', bend: -1 }, { hand: [lerp(20, 40, ear), lerp(400, 420, ear)], grip: 'hold' }]} />
+    <Person who="alik" x={600} y={760} s={1.6} t={t} hx={-.15} tilt={lerp(0, -5, ear)} expr={tk('alik', T) ? 'focus' : 'neutral'} talk={tk('alik', T)} seed={2}
+      look={ear > .5 ? [-.4, .9] : [-.6, 0]} arms={[{ hand: [lerp(-70, -30, ear), lerp(430, 290, ear)], grip: 'fist' }, { hand: [lerp(120, 40, ear), lerp(470, 330, ear)], grip: 'hold' }]} />
     {/* циферблат крупно, вставкой */}
     <g transform="translate(300,1450)" opacity={win(t, 2.8, 3.1)}>
       <circle r={180} fill="#d8c08a" stroke="#6a5030" strokeWidth={14} /><circle r={160} fill="#f6efe0" />
@@ -192,7 +198,7 @@ export const ChatShot: React.FC<ShotP> = ({ t, T, clock }: any) => {
       <ChatScreen t={t} clock={t < 9.6 ? '19:59' : '20:00'} net={1} msgs={[
         { side: 'in', text: ['Если опять отменишь —', 'больше не позову 😤'], at: -1, time: 'позавчера', old: true },
         { side: 'in', text: ['Уже в такси 🚕'], at: 1.4, time: '19:59' },
-        { side: 'in', text: ['Буду у кафе на Арбате', 'через 15 минут'], at: 2.6, time: '19:59' },
+        { side: 'in', text: ['Буду у кафе на Арбате', 'через полчаса'], at: 2.6, time: '19:59' },
         { side: 'out', text: ['Ок, выхожу через 5 минут 🙂'], at: 9.6, time: '20:00', st: 'sent', stAt: [[10.1, 'read']] },
       ]} typing={{ text: conf, a: 3.6, b: 6.0, del: [6.4, 7.6], text2: 'Ок, выхожу через 5 минут 🙂', a2: 8.0, b2: 9.4 }} />
     </g>

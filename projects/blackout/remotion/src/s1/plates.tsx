@@ -51,3 +51,13 @@ export const Flock: React.FC<{ t: number; n?: number; t0?: number; dx?: number; 
       <path d={`M-24,${-fl * 12} Q-12,${-6 - fl * 4} 0,0 Q12,${-6 - fl * 4} 24,${-fl * 12} Q12,${-1 - fl * 2} 0,6 Q-12,${-1 - fl * 2} -24,${-fl * 12}Z`} />
       <path d="M0,-3 L10,-1 L0,4Z" /><path d="M-2,3 L-10,8 L-4,8Z" /></g>;
   })}</g>);
+
+// мягкое отключение: короткое «подмигивание», потом свет уходит за ~0,45 с (без резкого щелчка в кадре)
+export const softOff = (t: number, off: number) => { const dip = t > off - .42 && t < off - .3 ? .55 : t > off - .2 && t < off - .14 ? .75 : 1; return clamp(1 - (t - off) / .45) * dip; };
+// районы гаснут по очереди: n вертикальных полос с мягкими краями, слева направо, шаг step
+export const Districts: React.FC<{ lit: string; dark: string; t: number; t0: number; step?: number; n?: number; id: string }> = ({ lit, dark, t, t0, step = .45, n = 6, id }) => {
+  const w = 1080 / n;
+  return (<g><defs><filter id={id + 'b'}><feGaussianBlur stdDeviation={28} /></filter>
+    <mask id={id}><g filter={`url(#${id}b)`}>{Array.from({ length: n }, (_, i) => { const off = t0 + i * step; const o = softOff(t, off); return <rect key={i} x={i * w - 4} y={-200} width={w + 8} height={2400} fill="#fff" opacity={o} />; })}</g></mask></defs>
+    <PImg src={dark} /><PImg src={lit} mask={`url(#${id})`} /></g>);
+};

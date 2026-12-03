@@ -33,8 +33,8 @@ export const CAP = {
   a10: ['alik', 'Куда? Связи нет. Ты её {даже не найдёшь.}'],
   d5: ['dias', 'Я её уже два раза подвёл. {Третьего не будет.}'],
   d6: ['dias', '...Как оно {дошло?}'],
-  d7: ['dias', '{Аружан?..}'],
-  a11: ['alik', 'Она не могла {так быстро.}'],
+  d7: ['dias', '{Кто это?..}'],
+  a11: ['beka', 'Соседи так {не стучат}...'],
 };
 const nw = id => CAP[id][1].replace(/\(.*?\)/g, '').split(/\s+/).filter(w => w && w !== '—').length;
 // время на чтение: 0,6 с + 0,33 с на слово (как ПОПАЛ с.3)
@@ -67,7 +67,7 @@ export const SPEC = [
   ['paper', 6.0, [['t4', .5], ['b8', AF('t4', .35)]], [[.2, 'foley-paper-slide', .6], [4.0, 'bsb-heartbeat-slow', .5, { dur: 2 }], [4.1, 'impact-deep-soft', .5]], { clock: '20:02', net: 0 }],
   ['final', 3.5, [['t5', .2]], [[0, 'hum50', .3, { dur: 3.2, attack: 2.6 }]], { clock: '20:02', clockAt: [[3.0, '20:03']], net: 0 }],
   ['off', 5.4, [], [[0, 'bsb-crt-off', .9], [0, 'powerdown', .55, { dur: 1 }], [.55, 'click-rocker-firm', .7], [.85, 'click-latch-firm', .6], [1.15, 'click-latch-medium', .55], [1.5, 'impact-deep-hard', .45], [3.6, 'time-clock', .5, { dur: 1.9 }]], { clock: '20:03', net: 0 }],
-  ['wave', 7.6, [], [[0, 'hum50', .18, { dur: 1.25 }], [1.25, 'click-latch-firm', .8], [1.26, 'impact-deep-soft', .55], [1.7, 'hum50', .18, { dur: 1.25 }], [2.95, 'click-latch-firm', .8], [2.96, 'impact-deep-soft', .6], [3.4, 'hum50', .2, { dur: 1.25 }], [4.65, 'click-latch-firm', .8], [4.66, 'impact-deep-hard', .55], [5.1, 'wind', .2, { dur: 2.5 }], [5.4, 'bass-rumble-long', .35], [6.9, 'impact-deep-soft', .45]], { clock: '20:03', net: 0 }],
+  ['wave', 9.8, [], [[0, 'hum50', .16, { dur: 1.35 }], [1.3, 'impact-deep-soft', .4], [1.6, 'hum50', .16, { dur: 1.35 }], [2.9, 'impact-deep-soft', .42], [3.2, 'hum50', .18, { dur: 1.35 }], [4.5, 'impact-deep-soft', .45], [5.25, 'impact-deep-soft', 0.18], [5.67, 'impact-deep-soft', 0.21], [6.09, 'impact-deep-soft', 0.24], [6.51, 'impact-deep-soft', 0.27], [6.93, 'impact-deep-soft', 0.30], [7.35, 'impact-deep-soft', 0.33], [4.8, 'wind', .16, { dur: 5 }], [7.4, 'bass-rumble-long', .3], [9.0, 'impact-deep-soft', .4]], { clock: '20:03', net: 0 }],
   ['go', 7.2, [['d4', .6], ['a10', AF('d4', .25)], ['d5', AF('a10', .25)]], [[.3, 'foley-fabric-slide', .8], [.5, 'foley-fabric-touch', .6], [.9, 'impact-light-soft', .4], [0, 'time-clock', .25, { dur: 7.2 }]], { clock: '20:03', net: 0 }],
   ['confess', 9.6, [], [['type', .3, 2.4, .3], [2.6, 'notification-message-out-clear', .4], [3.2, 'oc-UIAlert_CasualPopsError_OS_01', .45], [4.6, 'charge', .5], [4.9, 'phone-vibrate-hand', .9], [5.0, 'notification-message-in-clear', .7], [6.4, 'notification-message-in-soft', .55], [7.4, 'lowbat', .25], [7.5, 'faller-1s-soft', .3], [7.8, 'bsb-heartbeat-slow', .45, { dur: 1.8 }]], { clock: '20:03', net: 0, netFlash: [4.6, 7.4] }],
   ['how', 3.2, [['d6', .5]], [[0, 'time-clock', .35, { dur: 3.2 }]], { clock: '20:03', net: 0 }],

@@ -33,8 +33,7 @@ export const Ripple: React.FC<ShotP> = ({ t }) => {
       {[0, 1, 2, 3, 4].map(i => { const r = ((t * 1.4 + i / 5) % 1); return <ellipse key={i} cx={0} cy={-40} rx={r * 280} ry={r * 78} fill="none" stroke="#fff3c8" strokeWidth={3} opacity={(1 - r) * a * .9} />; })}
       <g transform={`rotate(${-30 + Math.sin(t * 70) * 3 * a})`}><rect x={-10} y={-420} width={20} height={380} rx={8} fill="#cfd4da" /><path d="M-20,-60 L-20,0 M-7,-60 L-7,0 M7,-60 L7,0 M20,-60 L20,0" stroke="#cfd4da" strokeWidth={8} /></g>
     </g>
-    {/* хрусталь люстры крупно сверху */}
-    <g transform="translate(780,0)">{[0, 1, 2, 3].map(i => <g key={i} transform={`translate(${i * 70 - 100},${120 + (i % 2) * 40}) rotate(${Math.sin(t * 8 + i) * 10 * a})`}><path d="M0,0 L0,90" stroke="#e9e2f5" strokeWidth={3} /><path d="M-14,90 l14,40 l14,-40 l-14,-24Z" fill="#f7f2ff" opacity={.9} /><circle cx={0} cy={104} r={5} fill="#fff" opacity={.5 + .5 * Math.sin(t * 20 + i)} /></g>)}</g>
+    {/* хрусталь люстры — убран по отзыву v8 */}
   </Frame></AbsoluteFill>);
 };
 
@@ -44,8 +43,8 @@ export const Under: React.FC<ShotP> = ({ t, T }) => {
   const v: View = { cx: 1060, cy: 1000, z: lerp(.82, .9, t / 4.6), dx: lerp(-120, -60, t / 4.6) + Math.sin(t * 40) * 2, dy: 40 + Math.cos(t * 37) * 2 }; const dive = ease(t, .1, .55, out); const palm = ease(t, 2.0, 2.6, io);
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen t={t} v={v} swing={.5} tremble={1.5} mid={<Layer v={v}>
-      <Person who="alik" x={1180} y={760} s={1} t={t} hx={-.25} expr="focus" talk={tk('alik', T)} seed={2} look={[-.5, .7]} arms={[{ hand: [-90, 430] }, { hand: [lerp(150, 120, palm), lerp(470, 610, palm)], grip: 'open' }]} />
-      <Person who="dias" x={1640} y={740} s={.98} t={t} hx={-.4} expr="worried" seed={1} look={[-.8, .4]} arms={[{ hand: [-60, 360], grip: 'hold' }, { hand: [130, 430] }]} />
+      <Person who="alik" x={1180} y={760} s={1} t={t} hx={-.25} expr={t < 1.6 ? 'shock' : 'focus'} talk={tk('alik', T)} seed={2} look={[-.5, .7]} arms={[{ hand: [-90, 430] }, { hand: [lerp(150, 120, palm), lerp(470, 610, palm)], grip: 'open' }]} />
+      <Person who="dias" x={1640} y={740} s={.98} t={t} hx={-.4} expr={t < 2.4 ? 'shock' : 'worried'} seed={1} look={[-.8, .4]} arms={[{ hand: [-60, 360], grip: 'hold' }, { hand: [130, 430] }]} />
     </Layer>} front={<Layer v={v}>
       <Person who="beka" pose="crouch" x={lerp(820, 780, dive)} y={lerp(900, 1080, dive)} s={1.05} t={t} hx={.45} expr="shock" talk={tk('beka', T)} seed={3} look={[.6, -.7]} tilt={-6}
         arms={[{ hand: [-70, -60], grip: 'open', bend: -1 }, { hand: [80, -70], grip: 'open', bend: -1 }]} />
@@ -56,21 +55,21 @@ export const Under: React.FC<ShotP> = ({ t, T }) => {
 
 // ── 13. ИСТРЕБИТЕЛЬ: снаружи — низко над крышей сталинки, без огней; тень закрывает окно ──
 export const Jet: React.FC<ShotP> = ({ t }) => {
-  const p = ease(t, .2, 2.2, io); const [sx, sy] = shake(t, .7, 24, 2.2); const jx = lerp(-700, 1800, p), jy = lerp(560, 400, p);
-  return (<AbsoluteFill style={{ background: '#1b2850' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
+  // v9: та же рисовка, что и остальные панорамы Алматы (картинка city-lit) — истребитель без огней низко над крышами, тень бежит по домам
+  usePlates(['city-lit.jpg']);
+  const p = ease(t, .1, 3.0, (x: number) => x); const [sx, sy] = shake(t, .9, 24, 2.2); const jx = lerp(-450, 1500, p), jy = lerp(820, 560, p);
+  return (<AbsoluteFill style={{ background: '#0b1230' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
     <g transform={`translate(${sx},${sy})`}>
-      <svg x={-60} y={-60} width={1200} height={1300} viewBox="0 0 1200 1300"><CityView t={t} w={1200} h={1300} /></svg>
-      {/* крыша сталинки снизу (вид с улицы вверх) */}
-      <path d="M-60,1960 L-60,1100 L700,1000 L1140,1060 L1140,1960Z" fill="#c4a07a" /><path d="M-60,1100 L700,1000 L1140,1060 L1140,1090 L700,1030 L-60,1130Z" fill="#efe0c6" />
-      {[0, 1, 2].map(c => <path key={c} d={`M${60 + c * 300},${1220 - c * 10} L${230 + c * 300},${1210 - c * 10} L${230 + c * 300},${1520 - c * 10} L${60 + c * 300},${1530 - c * 10}Z`} fill={c === 1 ? '#f2b34d' : '#2a2430'} />)}
-      <g transform={`translate(${jx},${jy}) scale(3.4) rotate(-6)`}><path d="M60,0 L-40,-10 L-70,-40 L-80,-40 L-62,-8 L-90,-4 L-96,-16 L-104,-16 L-98,0 L-104,16 L-96,16 L-90,4 L-62,8 L-80,40 L-70,40 L-40,10Z" fill="#05060a" />
+      <Cam z={lerp(1.32, 1.4, t / 3.6)} px={lerp(.46, .54, t / 3.6)} py={.5} r={lerp(-1, 1, p)}><PImg src="city-lit.jpg" />
+</Cam>
+      <g transform={`translate(${jx},${jy}) scale(3.2) rotate(-6)`}><path d="M60,0 L-40,-10 L-70,-40 L-80,-40 L-62,-8 L-90,-4 L-96,-16 L-104,-16 L-98,0 L-104,16 L-96,16 L-90,4 L-62,8 L-80,40 L-70,40 L-40,10Z" fill="#05060a" />
         <ellipse cx={-110} cy={0} rx={18} ry={6} fill="#ff9a4a" opacity={.6 + .4 * Math.sin(t * 60)} /><ellipse cx={-150} cy={0} rx={60} ry={10} fill="#ffb36a" opacity={.25} /></g>
-      {/* тень самолёта на фасаде */}
-      <path d={`M${jx - 600},1000 L${jx + 200},980 L${jx + 300},1960 L${jx - 500},1960Z`} fill="#000" opacity={.45 * (p > .1 && p < .95 ? 1 : 0)} />
+      {/* горячий воздух за соплом — марево */}
+      <rect width={1080} height={1920} fill="#0a1236" opacity={.12} />
     </g></svg>
-    <div style={{ position: 'absolute', left: 60, top: 1600, fontFamily: 'Unb', fontWeight: 900, fontSize: 40, color: '#fff', opacity: .0 }}>.</div>
   </AbsoluteFill>);
 };
+
 
 // ── 14. ТРЯСКА на кухне: люстра ходуном, коробки подпрыгивают, Диас с утюгом: «Это что за хрень?!» ──
 export const ShakeShot: React.FC<ShotP> = ({ t, T }) => {
@@ -126,7 +125,7 @@ export const DChat: React.FC<ShotP> = ({ t, T }) => {
     <g style={{ filter: 'blur(16px)' }}><Kitchen t={t} v={{ cx: 1700, cy: 900, z: 1.3 }} /></g><rect width={1080} height={1920} fill="#000" opacity={.5} />
     <g transform={`translate(${77 + hx},${-40 + hy}) rotate(${hr}) scale(1.25)`}>
       {t < 3.1 ? <ChatScreen t={t} clock="20:01" net={0} msgs={[
-        { side: 'in', text: ['Уже в такси 🚕'], at: -1, time: '19:59' }, { side: 'in', text: ['Буду у кафе на Арбате', 'через 15 минут'], at: -1, time: '19:59' },
+        { side: 'in', text: ['Уже в такси 🚕'], at: -1, time: '19:59' }, { side: 'in', text: ['Буду у кафе на Арбате', 'через полчаса'], at: -1, time: '19:59' },
         { side: 'out', text: ['Ок, выхожу через 5 минут 🙂'], at: -1, time: '20:00', st: 'read' },
         { side: 'out', text: ['Ты видела самолёт?', 'У вас нормально?'], at: 1.8, time: '20:01', st: 'wait', stAt: [[2.5, 'fail']] }]} typing={{ text: 'Ты видела самолёт? У вас нормально?', a: .3, b: 1.6, del: [1.75, 1.8] }} />
         : <CallScreen t={t - 3.1} />}
@@ -134,8 +133,8 @@ export const DChat: React.FC<ShotP> = ({ t, T }) => {
   return (<AbsoluteFill><Frame bg="#05070d" rim="#8fc8ff">
     <g style={{ filter: 'blur(8px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 800, z: 1.2 }} dark={.6} /></g>
     <Person who="dias" x={540 + hx} y={820 + hy} s={1.8} t={t} hx={.05} expr="worried" talk={tk('dias', T)} seed={1} look={[0, .8]} L={{ dark: .85 }} rimId="rimCold" glare="url(#glassBlue)"
-      arms={[{ hand: [-90, 80], grip: 'phone', item: <Phone on={1} /> }, { hand: [60, 520] }]} />
-    <PhoneGlow x={400} y={1000} r={600} o={.45} />
+      arms={[{ hand: [-104, 30], grip: 'phone', bend: -1, item: <Phone on={1} /> }, { hand: [70, 480], grip: 'fist' }]} />
+    <PhoneGlow x={360} y={860} r={520} o={.4} />
   </Frame></AbsoluteFill>);
 };
 const CallScreen: React.FC<{ t: number }> = ({ t }) => (<g>
@@ -150,9 +149,10 @@ const CallScreen: React.FC<{ t: number }> = ({ t }) => (<g>
 export const Mama: React.FC<ShotP> = ({ t, T }) => (<AbsoluteFill><Frame bg="#06080e" rim="#8fc8ff">
   <g style={{ filter: 'blur(10px)' }}><Kitchen t={t} v={{ cx: 1150, cy: 900, z: 1.2 }} dark={.5} /></g><rect width={1080} height={1920} fill="#000" opacity={.35} />
   <Person who="beka" x={720} y={700} s={1.5} t={t} hx={-.35} tilt={-6} expr="sad" talk={tk('beka', T)} seed={3} look={[-.6, .9]} L={{ dark: .7 }} rimId="rimCold" />
-  <g transform="translate(330,1150) rotate(-12)"><path d="M-400,-110 L120,-110 L120,110 L-400,110Z" fill="#243a86" /><path d="M120,-100 L360,-90 L360,90 L120,100Z" fill="#c98e63" />
+  {/* v9: своя рука Беки (бордовое худи), часы ниже лица */}
+  <g transform="translate(300,1430) rotate(-10)"><path d="M-400,-110 L120,-110 L120,110 L-400,110Z" fill="#4a1420" /><path d="M60,-112 L130,-112 L130,112 L60,112Z" fill="#3a0f18" /><path d="M120,-100 L360,-90 L360,90 L120,100Z" fill="#8a5a3c" />
     <g transform="translate(240,0) scale(.95)"><WatchFace t={t} mode={t < 1.6 ? 'calling' : 'nonet'} /></g></g>
-  <PhoneGlow x={570} y={1150} r={500} c="#7aa8ff" o={.4} />
+  <PhoneGlow x={540} y={1400} r={520} c="#7aa8ff" o={.4} />
 </Frame></AbsoluteFill>);
 
 // ── 19. ТЕЛИК ОТ АНТЕННЫ: Алихан с пультом → той → «ЭКСТРЕННЫЙ ВЫПУСК» ──
