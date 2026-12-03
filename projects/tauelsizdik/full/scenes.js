@@ -122,11 +122,15 @@ function S6(c, t) {
   const sp = []; for (let i = 0; i <= 16; i++) { const u = i / 16; sp.push([lerp(150, 930, u) + grab * 300 * u * u, 1250 + Math.sin(u * 7) * 40 - grab * 900 * u * u]); }
   ribbon(c, sp, 150, 3, 7);
   c.fillStyle = 'rgba(255,255,255,.9)'; const r2 = rng(9); for (let i = 0; i < 70 * cl(lt / 1.5) * (1 - grab); i++) { c.beginPath(); c.arc(180 + r2() * 720, 1200 + r2() * 100, 4 + r2() * 8, 0, 6.28); c.fill(); }
-  // сапоги проходят
+  // сапоги проходят: штанина + кирзовый сапог с каблуком
   for (let i = 0; i < 2; i++) {
-    const x = 1300 - ((lt * 800 + i * 700) % 1900), y = 1100 + i * 140, st = Math.sin(lt * 12 + i) * 20;
-    LWS = 1; ink(c, c => c.rect(x, y - 600 + st, 120, 560), '#2a2f24', 6);
-    ink(c, c => { c.moveTo(x, y - 60 + st); c.lineTo(x + 130, y - 60 + st); c.lineTo(x + 130, y + st); c.lineTo(x - 90, y + 10 + st); c.quadraticCurveTo(x - 110, y - 40 + st, x, y - 60 + st); c.closePath(); }, '#141414', 6);
+    const x = 1300 - ((lt * 800 + i * 700) % 1900), y = 1120 + i * 150, st = Math.max(0, Math.sin(lt * 9 + i * 2)) * -50;
+    LWS = 1;
+    ink(c, c => { c.moveTo(x - 20, y - 900 + st); c.lineTo(x + 170, y - 900 + st); c.lineTo(x + 150, y - 330 + st); c.lineTo(x - 10, y - 330 + st); c.closePath(); }, '#4d5440', 7);
+    ink(c, c => { c.moveTo(x - 10, y - 360 + st); c.lineTo(x + 150, y - 360 + st); c.lineTo(x + 150, y - 60 + st); c.quadraticCurveTo(x + 150, y + st, x + 100, y + st); c.lineTo(x - 130, y + st); c.quadraticCurveTo(x - 160, y - 10 + st, x - 140, y - 50 + st); c.quadraticCurveTo(x - 80, y - 80 + st, x - 10, y - 90 + st); c.closePath(); }, '#17171b', 7);
+    ink(c, c => c.rect(x + 70, y - 8 + st, 80, 22), '#0c0c0e', 5);
+    c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(x + 10, y - 340 + st, 22, 230);
+    c.fillStyle = 'rgba(40,40,80,.35)'; c.beginPath(); c.ellipse(x, y + 30, 170, 24, 0, 0, 6.28); c.fill();
   }
   if (lt > 1.9) mitten(c, lerp(1250, 1000, eo((lt - 1.9) / .3)) + grab * 200, lerp(500, 1080, eo((lt - 1.9) / .3)) - grab * 800, 2.2, .9, '#6b4a2f', '#d8cdb8');
   snow(c, t, 12, 50, 5, 160, -40, 'rgba(255,235,210,.9)');
@@ -145,18 +149,21 @@ function S7(c, t) {
   c.fillStyle = '#f2b866'; const r2 = rng(7); for (let i = 0; i < 90; i++) c.fillRect(r2() * 1080, 1030 + r2() * 30, 3, 3);
   glow(c, 540, 1050, 600, 'rgba(255,170,90,.35)');
   c.fillStyle = vgrad(c, 1050, 1920, [[0, '#5b6a9e'], [1, '#c6cfee']]); c.fillRect(-200, 1050, 1500, 1000);
-  // грузовик уезжает: огни
-  const tp = eo(lt / 3); const tx = lerp(700, 610, tp), tsz = lerp(1, .4, tp);
-  glow(c, tx - 30 * tsz, 1060, 60 * tsz, 'rgba(255,40,30,.9)'); glow(c, tx + 30 * tsz, 1060, 60 * tsz, 'rgba(255,40,30,.9)');
-  // следы колёс
-  line(c, [[520, 1920], [600, 1060]], 10, 'rgba(60,70,110,.5)'); line(c, [[760, 1920], [640, 1060]], 10, 'rgba(60,70,110,.5)');
-  // она одна, обхватила себя
-  const sx = 360, sy = 1560, s = 1.0;
-  ink(c, c => { c.moveTo(sx - 90 * s, sy); c.bezierCurveTo(sx - 110 * s, sy - 200 * s, sx - 80 * s, sy - 330 * s, sx, sy - 340 * s); c.bezierCurveTo(sx + 80 * s, sy - 330 * s, sx + 110 * s, sy - 200 * s, sx + 90 * s, sy); c.closePath(); }, '#38507a', 6);
-  head(c, sx, sy - 400, .62, { turn: .6, look: [1, .3], brow: .8, hat: 'knit', light: 1, rim: 'rgba(200,215,255,.9)' });
-  mitten(c, sx - 50, sy - 260, .5, -2.2, '#b8333a'); mitten(c, sx + 50, sy - 250, .5, 2.2, '#b8333a');
-  c.fillStyle = 'rgba(30,35,70,.35)'; c.beginPath(); c.ellipse(sx + 80, sy + 10, 160, 22, 0, 0, 6.28); c.fill();
-  breath(c, sx + 50, sy - 370, t, 17.6, 1, .6);
+  // грузовик уезжает
+  const tp = eo(lt / 3), tx = lerp(330, 230, tp), tsz = lerp(1, .55, tp);
+  line(c, [[420, 1920], [tx - 30, 1065]], 14, 'rgba(60,70,110,.5)'); line(c, [[700, 1920], [tx + 30, 1065]], 14, 'rgba(60,70,110,.5)');
+  LWS = 1; ink(c, c => { c.rect(tx - 70 * tsz, 1065 - 110 * tsz, 140 * tsz, 100 * tsz); }, '#1a1f3a', 4);
+  ink(c, c => { c.moveTo(tx - 70 * tsz, 1065 - 110 * tsz); c.quadraticCurveTo(tx, 1065 - 150 * tsz, tx + 70 * tsz, 1065 - 110 * tsz); c.closePath(); }, '#2a3050', 4);
+  glow(c, tx - 50 * tsz, 1050, 50 * tsz, 'rgba(255,40,30,.95)'); glow(c, tx + 50 * tsz, 1050, 50 * tsz, 'rgba(255,40,30,.95)');
+  // она одна, обхватила себя — крупно
+  const sx = 640, sy = 1180;
+  c.fillStyle = 'rgba(30,35,70,.4)'; c.beginPath(); c.ellipse(sx + 60, 1760, 260, 40, 0, 0, 6.28); c.fill();
+  LWS = 1; ink(c, c => { c.rect(sx - 70, 1500, 55, 250); c.rect(sx + 15, 1500, 55, 250); }, '#2a2f4a', 6);
+  ink(c, c => { c.ellipse(sx - 50, 1755, 50, 24, 0, 0, 6.28); c.ellipse(sx + 50, 1755, 50, 24, 0, 0, 6.28); }, '#1a1a22', 5);
+  torso(c, sx, sy, 1.05, '#38507a', { light: 1, scarf: false });
+  head(c, sx, sy, 1.05, { turn: -.35, look: [-1, .1], brow: 1, hat: 'knit', light: 1, rim: 'rgba(200,215,255,.95)', tear: true, blink: blinkAt(t, [19.4]) });
+  mitten(c, sx - 120, sy + 260, .85, -2.0, '#b8333a'); mitten(c, sx + 120, sy + 260, .85, 2.0, '#b8333a');
+  breath(c, sx - 30, sy + 70, t, 17.6, -1, 1);
   snow(c, t, 21, 70, 3, 60, 40, 'rgba(255,255,255,.85)');
   c.restore();
   caption(c, t, 17.6, 20.5, null, 'Ночью нас вывезли за город и бросили в поле.');
