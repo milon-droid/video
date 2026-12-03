@@ -34,7 +34,7 @@ export const POSES: Record<HandPose, PoseDef> = {
   phone_grip: { f: [[-4, 38, 46], [-1, 40, 48], [2, 42, 50], [6, 46, 52]], th: { ab: 34, op: 60, c: .25 }, view: 180, grip: { x: .95, y: 1.5, rot: 90, z: -.5 } },
   phone_tap: { f: [[0, 8, 6], fist, fist, fist], th: { ab: 12, op: 60, c: .7 }, view: 150 },
   paper_grip: { f: [[-4, 14, 10], [0, 16, 12], [4, 18, 14], [8, 22, 16]], th: { ab: 30, op: 40, c: .15 }, view: 25, grip: { x: .15, y: 1.0, rot: 8, z: -.1 } },
-  remote_grip: { f: [[-4, 38, 46], [-1, 40, 48], [2, 42, 50], [6, 46, 52]], th: { ab: 34, op: 60, c: .25 }, view: 180, grip: { x: 1.3, y: 1.5, rot: 90, z: -.5 } }, // v11: как телефон — кулак держит только нижний конец пульта
+  remote_grip: { f: [[-4, 38, 46], [-1, 40, 48], [2, 42, 50], [6, 46, 52]], th: { ab: 34, op: 60, c: .25 }, view: 180, grip: { x: .55, y: 1.5, rot: 90, z: -.5 } }, // v11: как телефон — кулак держит только нижний конец пульта
   cup_grip: { f: [[-2, 70, 60], [0, 72, 62], [2, 74, 64], [4, 76, 66]], th: { ab: 20, op: 45, c: .3 }, view: 95, grip: { x: -.05, y: .8, rot: 90, z: .45 } },
   bowl_support: { f: [[-6, 18, 14], [-2, 16, 12], [2, 18, 14], [6, 20, 16]], th: { ab: 40, op: 10, c: .1 }, view: 10, grip: { x: 0, y: .95, rot: 0, z: .6 } },
   watch_check: { f: [[-3, 24, 26], [0, 26, 28], [3, 30, 30], [6, 32, 32]], th: { ab: 25, op: 35, c: .25 }, view: 175, wrist: -12 },
@@ -127,7 +127,7 @@ export const Item: React.FC<{ kind: ItemKind; k: number; on?: number; glow?: str
     <rect x={-23 * k} y={-50 * k} width={46 * k} height={100 * k} rx={6 * k} fill={glow} opacity={.25 + .7 * on} /></g>;
   if (kind === 'paper') return <g><rect x={-62 * k} y={-30 * k} width={124 * k} height={164 * k} fill={lt.lit('#f4f1ea')} stroke={lt.sh('#d8d2c4')} strokeWidth={2 * k} />
     {[0, 1, 2, 3, 4, 5].map(i => <rect key={i} x={-48 * k} y={(-10 + i * 20) * k} width={(i % 2 ? 70 : 92) * k} height={5 * k} fill="#9a968c" opacity={.6} />)}</g>;
-  if (kind === 'remote') return <g><rect x={-14 * k} y={-70 * k} width={28 * k} height={130 * k} rx={10 * k} fill="#1c1d22" stroke="#3a3b42" strokeWidth={2 * k} />
+  if (kind === 'remote') return <g transform={`translate(0,${-48 * k})`}><rect x={-14 * k} y={-70 * k} width={28 * k} height={130 * k} rx={10 * k} fill="#1c1d22" stroke="#3a3b42" strokeWidth={2 * k} />
     <circle cx={0} cy={-56 * k} r={5 * k} fill="#d23b3b" />{[0, 1, 2].map(i => <rect key={i} x={-8 * k} y={(-40 + i * 14) * k} width={16 * k} height={7 * k} rx={2 * k} fill="#4a4c55" />)}</g>;
   if (kind === 'cup') return <g><path d={`M${-30 * k},${-40 * k} L${30 * k},${-40 * k} L${25 * k},${40 * k} L${-25 * k},${40 * k}Z`} fill={lt.lit('#d8dde6')} stroke={lt.sh('#b8bdc6')} strokeWidth={2 * k} />
     <path d={`M${30 * k},${-22 * k} q${22 * k},0 ${20 * k},${26 * k} q${-2 * k},${16 * k} ${-22 * k},${14 * k}`} stroke={lt.lit('#d8dde6')} strokeWidth={7 * k} fill="none" /></g>;
