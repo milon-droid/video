@@ -56,6 +56,19 @@ export const Under: React.FC<ShotP> = ({ t, T }) => {
 
 
 // ── 13. ИСТРЕБИТЕЛЬ: снаружи — низко над крышей сталинки, без огней; тень закрывает окно ──
+// v11: тёмная ветка с листьями (силуэт в ночи, лёгкий отсвет города); порыв от самолёта ~1.2–2.4 с
+const JetBranch: React.FC<{ t: number; x: number; y: number; ang: number; sc: number; seed: number }> = ({ t, x, y, ang, sc, seed }) => {
+  const g = Math.exp(-(((t - 1.75) / .55) ** 2)); const sway = Math.sin(t * 2.2 + seed) * 1.5 + g * 9 * Math.sin(t * 13 + seed * 2);
+  const L = [[60, -14], [110, 18], [160, -20], [210, 14], [255, -12], [300, 8], [90, 40], [190, -42], [240, 36], [330, -4]];
+  return (<g transform={`translate(${x},${y}) rotate(${ang + sway}) scale(${sc})`}>
+    <path d="M0,0 Q120,-10 200,6 T340,0" stroke="#120d0a" strokeWidth={14} fill="none" strokeLinecap="round" /><path d="M120,-4 Q160,-30 200,-44 M180,4 Q220,30 245,40" stroke="#120d0a" strokeWidth={6} fill="none" strokeLinecap="round" />
+    {L.map(([lx, ly], i) => { const w = g * 38 * Math.sin(t * 17 + i * 1.7 + seed) + Math.sin(t * 2 + i) * 6;
+      return <g key={i} transform={`translate(${lx},${ly}) rotate(${(ly < 0 ? -50 : 50) + w}) scale(1,${1 - g * .35 * Math.abs(Math.sin(t * 15 + i))})`}>
+        <path d="M0,0 Q14,-30 0,-62 Q-14,-30 0,0Z" fill={i % 3 ? '#16281a' : '#1c3320'} /><path d="M0,-4 L0,-56" stroke="#2e4a30" strokeWidth={1.5} opacity={.7} />
+        <path d="M0,-62 Q12,-30 2,-4" stroke="#e8a35a" strokeWidth={2} fill="none" opacity={.25} /></g>; })}
+  </g>);
+};
+
 export const Jet: React.FC<ShotP> = ({ t }) => {
   // v9: та же рисовка, что и остальные панорамы Алматы (картинка city-lit) — истребитель без огней низко над крышами, тень бежит по домам
   usePlates(['city-lit.jpg']);
@@ -88,6 +101,11 @@ export const Jet: React.FC<ShotP> = ({ t }) => {
         <ellipse cx={-93} cy={0} rx={4} ry={7} fill="#2a2c32" /><ellipse cx={-94} cy={0} rx={2.6} ry={5} fill="#ff8a3a" opacity={.5 + .2 * Math.sin(t * 50)} />
         {/* подсветка брюха от огней города и мигающий навигационный огонь — выключен (без огней) */}
         <path d="M60,6 Q20,11 -70,10" stroke="#ffb36a" strokeWidth={1.2} opacity={.35} fill="none" /></g>
+      {/* v11: ветки на переднем плане — от пролёта листья треплет и срывает */}
+      <JetBranch t={t} x={-60} y={180} ang={14} sc={2.1} seed={1} /><JetBranch t={t} x={1140} y={1560} ang={196} sc={2.4} seed={2} /><JetBranch t={t} x={-80} y={1820} ang={-24} sc={1.9} seed={3} />
+      {Array.from({ length: 9 }, (_, i) => { const t0 = 1.25 + i * .09; const u = t - t0; if (u < 0) return null;
+        const x = (i % 2 ? 980 : 120) + (i % 2 ? -1 : 1) * u * (260 + i * 30) + Math.sin(u * 6 + i) * 30, y = (i % 2 ? 1500 : 300) + u * (120 + i * 25) - (i % 3) * 40;
+        return <g key={i} transform={`translate(${x},${y}) rotate(${u * 400 + i * 40}) scale(${1 + (i % 3) * .3},${.6 + .4 * Math.cos(u * 9 + i)})`}><path d="M0,-16 Q12,0 0,16 Q-12,0 0,-16Z" fill={i % 2 ? '#1e3a24' : '#2a4a2a'} /></g>; })}
       {/* горячий воздух за соплом — марево */}
       <rect width={1080} height={1920} fill="#0a1236" opacity={.12} />
     </g></svg>
@@ -187,7 +205,7 @@ export const TvOn: React.FC<ShotP> = ({ t, T }) => {
   return (<AbsoluteFill><Frame bg="#06080e">
     <Kitchen t={t} v={v} routerRed dark={.12} tvLight={on ? .8 : 0} tvOn={on ? (st ? <rect width={268} height={190} fill="#888" /> : emerg ? <g transform="scale(.248)"><Studio t={t} talk={false} /><Lower t={t} /></g> : <g transform="scale(.248)"><ToyShow t={t} /></g>) : undefined} />
     <Person who="alik" x={330} y={1000} s={1.5} t={t} hx={.6} look={[1, -.4]} expr={emerg ? 'worried' : 'focus'} talk={tk('alik', T)} seed={2} L={{ dark: .2, tv: on ? .8 : 0 }} rimId="rimCold"
-      arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [210, 150], pose: 'remote_grip', item: 'remote', itemRot: 180, hint: [1, .9], wrist: -65 }]} />
+      arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [210, 150], pose: 'remote_grip', item: 'remote', itemRot: 150, hint: [1, .9], wrist: -65 }]} />
   </Frame></AbsoluteFill>);
 };
 

@@ -202,7 +202,7 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
         {tvOn && <svg x={17} y={16} width={192} height={134} viewBox="0 0 268 190" preserveAspectRatio="none"><defs><clipPath id={id + 'tvc'}><rect width={268} height={190} rx={24} /></clipPath></defs><g clipPath={`url(#${id}tvc)`}>{tvOn}</g></svg>}
         <rect x={17} y={16} width={192} height={134} rx={18} fill="#fff" opacity={.05} />
         {Array.from({ length: 4 }, (_, i) => <rect key={i} x={14} y={164 + i * 7} width={110} height={3} rx={1.5} fill={dk('#3a3c42')} />)}
-        {[168, 200].map(cx => <circle key={cx} cx={cx} cy={177} r={10} fill={dk('#3a3c42')} />)}<circle cx={142} cy={177} r={3.5} fill={tvOn ? '#ff3a2a' : '#5a1a1a'} /></g>} />
+        {[168, 200].map(cx => <circle key={cx} cx={cx} cy={177} r={10} fill={dk('#3a3c42')} />)}{tvOn && <circle cx={142} cy={177} r={11} fill="#ff2a1a" opacity={.45} style={{ filter: 'blur(3px)' }} />}<circle cx={142} cy={177} r={4.5} fill={tvOn ? '#ff4a32' : '#2a1616'} stroke={tvOn ? '#ffb0a0' : 'none'} strokeWidth={1} /></g>} />
     {/* стул Алихана у стола */}
     <Layer v={v} f={.985}><g transform="translate(560,600)" fill={dk('#7a4a2c')}><rect x={10} y={0} width={20} height={550} /><rect x={210} y={0} width={20} height={550} /><rect x={0} y={20} width={240} height={150} rx={14} fill={dk('#8a5a3a')} />
       <rect x={0} y={300} width={240} height={22} rx={6} fill={dk('#9a6a44')} /><rect x={20} y={322} width={16} height={228} /><rect x={204} y={322} width={16} height={228} /><ellipse cx={120} cy={552} rx={150} ry={14} fill="#000" opacity={.25} /></g></Layer>
