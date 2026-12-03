@@ -132,6 +132,14 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
       <path d={`M${W0 + 30},${WY0 + 40} L${W0 + 120},${WY0 + 40} L${W0 + 40},${WY0 + 200}Z`} fill="#fff" opacity={.06} />
       {jetShadow > 0 && <rect x={W0} y={WY0} width={W1 - W0} height={WY1 - WY0} fill="#000" opacity={jetShadow * .85} />}
       <path d={`M${W0 - 60},${WY1 + 4} L${W1 + 60},${WY1 + 4} L${W1 + 80},${WY1 + 34} L${W0 - 80},${WY1 + 34}Z`} fill={dk('#f4f0e6')} /><rect x={W0 - 80} y={WY1 + 34} width={W1 - W0 + 160} height={10} fill={dk('#c9c0ac')} />
+      {/* v11: роутер стоит прямо, лицом в комнату, на подоконнике слева: корпус с верхом и боком, две антенны, лампочки */}
+      <g transform={`translate(${W1 - 165},${WY1 + 4}) scale(1.35)`}>
+        <path d="M0,0 L118,0 L128,-8 L10,-8Z" fill={dk('#ffffff')} /><path d="M118,0 L128,-8 L128,-48 L118,-40Z" fill={dk('#cfcabf')} />
+        <rect x={0} y={-40} width={118} height={40} rx={5} fill={dk('#f1eee7')} /><rect x={0} y={-40} width={118} height={6} rx={3} fill="#fff" opacity={.5} />
+        <path d="M18,-40 L10,-112 M100,-40 L110,-112" stroke={dk('#d8d3c8')} strokeWidth={7} strokeLinecap="round" />
+        {[0, 1, 2, 3].map(i => { const on = routerRed ? (Math.sin(t * 9) > 0 ? '#ff3b3b' : '#3a0a0a') : '#3cff7a'; const lit = routerRed ? Math.sin(t * 9) > 0 : dark < .9;
+          return <g key={i}><circle cx={26 + i * 22} cy={-18} r={4.5} fill={on} opacity={dark > .9 && !routerRed ? .15 : 1} />{lit && <circle cx={26 + i * 22} cy={-18} r={12} fill={on} opacity={.3} />}</g>; })}
+        <rect x={4} y={0} width={118} height={6} fill="#000" opacity={.2} /></g>
       {/* чугунная батарея */}
       <g transform={`translate(${W0 + 30},790)`}>{Array.from({ length: 10 }, (_, i) => <g key={i}><rect x={i * 44} y={0} width={38} height={200} rx={14} fill={dk('#ece6da')} /><rect x={i * 44 + 26} y={6} width={10} height={188} rx={5} fill={dk('#c9c0ae')} /></g>)}
         <rect x={-10} y={30} width={450} height={12} fill={dk('#d9d2c2')} /><rect x={-10} y={160} width={450} height={12} fill={dk('#d9d2c2')} /></g>
@@ -157,15 +165,6 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
         <path d={Q(0, 0, 1, 1)} fill="#000" opacity={.18} /></g>); })()}
     {/* v10: правый угол — боковая стена в перспективе: часы, календарь, полка с роутером */}
     {(() => { const S = Sx(v); const X = RX1; return (<g>
-      {/* полка */}
-      <path d={pts([S(X - 50, 300, .95), S(X, 300, .95), S(X, 300, 1.0), S(X - 50, 300, 1.0)])} fill={dk('#7a5236')} />
-      <path d={pts([S(X - 50, 300, .95), S(X - 50, 300, 1.0), S(X - 50, 316, 1.0), S(X - 50, 316, .95)])} fill={dk('#5a3a26')} />
-      {/* роутер: передняя грань смотрит в комнату */}
-      <path d={pts([S(X - 42, 256, .962), S(X - 10, 256, .962), S(X - 10, 256, .992), S(X - 42, 256, .992)])} fill={dk('#f6f4ef')} />
-      <path d={pts([S(X - 42, 256, .962), S(X - 42, 256, .992), S(X - 42, 300, .992), S(X - 42, 300, .962)])} fill={dk('#dcd8ce')} />
-      <path d={`M${S(X - 30, 256, .966)} L${S(X - 34, 200, .962)} M${S(X - 30, 256, .988)} L${S(X - 34, 200, .993)}`} stroke={dk('#cfcabf')} strokeWidth={5 * v.z} strokeLinecap="round" />
-      {[0, 1, 2, 3].map(i => { const [lx, ly] = S(X - 42, 282, .968 + i * .006); const on = routerRed ? (Math.sin(t * 9) > 0 ? '#ff3b3b' : '#3a0a0a') : '#3cff7a';
-        return <g key={i}><circle cx={lx} cy={ly} r={3.6 * v.z} fill={on} opacity={dark > .9 && !routerRed ? 0 : 1} />{(routerRed ? Math.sin(t * 9) > 0 : dark < .9) && <circle cx={lx} cy={ly} r={10 * v.z} fill={on} opacity={.25} />}</g>; })}
     </g>); })()}
     {/* у стены: стол Алихана с монитором, холодильник с телевизором */}
     <path d={pts([Sx(v)(430, 765, .926), Sx(v)(990, 765, .926), Sx(v)(990, 765, .95), Sx(v)(430, 765, .95)])} fill={dk('#8a5a38')} />
