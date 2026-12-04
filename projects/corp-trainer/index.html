@@ -1,37 +1,45 @@
-<title>Практикум ТОО</title>
+<title>Тренажёр по корпоративному праву</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
 <style>
-/* Макет: узкая колонка «рабочего стола юриста» — шапка с прогрессом, меню из 10 разделов, одна карточка-задача за раз */
+/* VOICE everyday learning tool, sci-fi horror mood (атмосфера «Чужого» по просьбе пользователя)
+   IDEA бортовой терминал старого грузового корабля: тёмные панели, фосфорно-зелёный экран, янтарь «опасности», красный аварийный свет
+   PICTURE маскот Ксено (оригинальный маленький биомеханический пришелец) ходит по экрану; домик-капсула в углу
+   COLOUR почти чёрный зеленоватый фон, фосфор #6dffa0, янтарь #ffb21e, аварийный #ff5a47
+   TYPE Unbounded (заголовки) + Golos Text (текст) + JetBrains Mono (служебное)
+   LAYOUT одна колонка карточек; на телефоне вкладки — строка с прокруткой, маскот у домика */
 :root {
-  --bg: #eef2f1; --paper: #ffffff; --ink: #14232b; --muted: #5b6b70; --line: #d5dedc;
-  --accent: #1d6b57; --accent-soft: #dcefe8; --ok: #1f7a46; --ok-soft: #e1f3e8; --bad: #b3362f; --bad-soft: #f9e3e1; --warn: #9a6a0b; --warn-soft: #f6ecd3;
+  color-scheme: dark;
+  --bg: #050807; --paper: #0a110f; --ink: #d3e6dc; --muted: #7f998d; --line: #1d2c27;
+  --accent: #6dffa0; --accent-soft: #0f2519; --ok: #6dffa0; --ok-soft: #0f2519; --bad: #ff5a47; --bad-soft: #2c0f0b; --warn: #ffb21e; --warn-soft: #2b2008;
   --display: "Unbounded", "Segoe UI", system-ui, sans-serif; --text: "Golos Text", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0f1719; --paper: #162226; --ink: #e4eceb; --muted: #93a5a7; --line: #2a3a3e;
-  --accent: #5cc3a3; --accent-soft: #1b3a33; --ok: #6fd39a; --ok-soft: #173326; --bad: #f08a80; --bad-soft: #3a1d1b; --warn: #e3b85a; --warn-soft: #3a2f16; color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #0f1719; --paper: #162226; --ink: #e4eceb; --muted: #93a5a7; --line: #2a3a3e;
-  --accent: #5cc3a3; --accent-soft: #1b3a33; --ok: #6fd39a; --ok-soft: #173326; --bad: #f08a80; --bad-soft: #3a1d1b; --warn: #e3b85a; --warn-soft: #3a2f16; color-scheme: dark }
+:root[data-theme="light"], :root[data-theme="dark"] { color-scheme: dark }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
-body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--text); }
-.wrap { max-width: 800px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px }
+body { color: var(--ink); font: 16px/1.55 var(--text); overflow-x: clip;
+  background: radial-gradient(1100px 520px at 78% -8%, #0e2a1d 0, transparent 62%), radial-gradient(800px 460px at -12% 108%, #2a0c08 0, transparent 60%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 64v33M0 16L-28 0M56 16l28-16' fill='none' stroke='%236dffa0' stroke-opacity='.05'/%3E%3C/svg%3E"), #050807;
+  background-attachment: fixed; }
+::selection { background: rgba(109,255,160,.32); color: #fff }
+.wrap { max-width: 800px; margin: 0 auto; padding-block: 28px 110px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px }
 header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px }
-h1 { font: 700 clamp(26px, 5vw, 34px)/1.1 var(--display); margin: 0; letter-spacing: -.01em; text-wrap: balance }
+h1 { font: 700 clamp(26px, 5vw, 38px)/1.08 var(--display); margin: 0; letter-spacing: -.02em; text-wrap: balance; text-shadow: 0 0 24px rgba(109,255,160,.25) }
 .sub { color: var(--muted); margin: 6px 0 0; font-size: 15px }
 .stats { display: flex; gap: 8px; flex-wrap: wrap }
 .stat { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; font-size: 13px; color: var(--muted) }
 .stat b { display: block; font: 500 18px var(--mono); color: var(--ink); font-variant-numeric: tabular-nums }
 nav { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px }
-nav button { font: 500 14px/1.25 var(--text); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; cursor: pointer; text-align: left; display: flex; gap: 8px; align-items: baseline }
+nav button { font: 500 14px/1.25 var(--text); color: var(--ink); background: #08100d; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; cursor: pointer; text-align: left; display: flex; gap: 8px; align-items: baseline }
 nav button span { font: 500 12px var(--mono); color: var(--muted) }
-nav button[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft) }
+nav button[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); text-shadow: 0 0 10px rgba(109,255,160,.45) }
+nav button:hover { border-color: #2e4a40 }
 nav button .due { margin-left: auto; background: var(--bad); color: var(--paper); border-radius: 999px; padding: 0 7px; font: 500 12px var(--mono) }
 button:focus-visible, select:focus-visible, input:focus-visible, .sent:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
-.card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: clamp(18px, 4vw, 28px); display: grid; gap: 16px; min-width: 0 }
+.card { --c: var(--accent); background: linear-gradient(var(--c), var(--c)) 0 0 / 16px 2px no-repeat, linear-gradient(var(--c), var(--c)) 0 0 / 2px 16px no-repeat, linear-gradient(var(--c), var(--c)) 100% 100% / 16px 2px no-repeat, linear-gradient(var(--c), var(--c)) 100% 100% / 2px 16px no-repeat, var(--paper); border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 18px 40px rgba(0,0,0,.45); padding: clamp(18px, 4vw, 28px); display: grid; gap: 16px; min-width: 0 }
 .eyebrow { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }
 h2 { font: 500 20px/1.3 var(--display); margin: 0; text-wrap: balance }
 h3 { font: 600 16px/1.3 var(--text); margin: 0 }
@@ -48,13 +56,27 @@ p { margin: 0 }
 .verdict.bad { border-color: var(--bad); background: var(--bad-soft) }
 .verdict.ok { border-color: var(--ok); background: var(--ok-soft) }
 .norm { font: 500 13px var(--mono); color: var(--muted) }
-.vid { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start }
-.vid video { width: min(100%, 340px); aspect-ratio: 9 / 16; border-radius: 12px; background: #000; display: block }
-.vid .facts { flex: 1 1 260px; margin: 0 }
+.card > * { min-width: 0 }
+/* видео: на телефоне — вертикальная версия во весь экран по высоте, на компьютере — горизонтальная во всю ширину */
+.vid { display: grid; gap: 16px; justify-items: center }
+.vid video { display: block; width: 100%; border-radius: 12px; background: #000 }
+.vid video.v { aspect-ratio: 9 / 16; width: min(100%, calc((100svh - 150px) * 9 / 16)) }
+.vid video.h { aspect-ratio: 16 / 9 }
+.vid .facts { width: 100%; margin: 0 }
+@media (min-width: 1000px) { .wrap:has(#v-video:not([hidden])) { max-width: 1120px } }
 .vid ol { margin: 0; padding-left: 20px; display: grid; gap: 6px }
+@media (min-width: 700px) { .vid ol { display: block; columns: 2; column-gap: 32px } .vid li { break-inside: avoid; margin-bottom: 6px } }
+/* телефон: вкладки — одна строка с прокруткой вбок вместо высокой сетки */
+@media (max-width: 600px) {
+  nav { display: flex; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: -16px; padding: 2px 16px 8px; scrollbar-width: none }
+  nav::-webkit-scrollbar { display: none }
+  nav button { flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start }
+}
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
-.btn { font: 500 15px var(--text); border-radius: 10px; padding: 10px 16px; border: 1px solid var(--accent); background: var(--accent); color: var(--paper); cursor: pointer }
-.btn.ghost { background: transparent; color: var(--accent) }
+.btn { font: 600 15px var(--text); border-radius: 6px; padding: 10px 16px; border: 1px solid var(--accent); background: var(--accent); color: #03140a; cursor: pointer; box-shadow: 0 0 18px rgba(109,255,160,.18) }
+.btn:hover:not(:disabled) { background: #9bffbf }
+.btn.ghost { background: transparent; color: var(--accent); box-shadow: none }
+.btn.ghost:hover:not(:disabled) { background: var(--accent-soft) }
 .btn:disabled { opacity: .5; cursor: default }
 .doc { border: 1px solid var(--line); border-radius: 6px; padding: clamp(16px, 4vw, 28px); font-size: 15px; display: grid; gap: 4px; background: var(--paper); box-shadow: 0 1px 0 var(--line), 0 6px 0 -3px var(--paper), 0 7px 0 -3px var(--line); min-height: 80px }
 .doc .head { text-align: center; font-weight: 600; margin-bottom: 8px }
@@ -115,11 +137,53 @@ mark { background: var(--warn-soft); color: inherit; border-radius: 3px; padding
 .search { width: 100%; font: 17px var(--text); padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink) }
 .cmp td:first-child { font-weight: 600; width: 28% }
 footer { font-size: 13px; color: var(--muted) }
+/* ---------- маскот Ксено ---------- */
+.mz { position: fixed; left: 0; top: 0; z-index: 100; width: 96px; height: 80px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; outline: none }
+.mz:focus-visible svg { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 12px }
+.mz svg { width: 100%; height: 100%; display: block; overflow: visible; transition: transform .35s, opacity .35s }
+.mz.hide svg { transform: scale(.25) translateY(40px); opacity: 0 }
+.mz .flip { transform-box: view-box; transform-origin: 60px 50px }
+.mz .leg { transform-box: fill-box; transform-origin: 50% 0 }
+.mz.walk .leg.a { animation: mzStep .32s ease-in-out infinite alternate }
+.mz.walk .leg.b { animation: mzStep .32s ease-in-out infinite alternate-reverse }
+@keyframes mzStep { from { transform: rotate(-18deg) } to { transform: rotate(18deg) } }
+.mz .tail { transform-box: view-box; transform-origin: 36px 62px; animation: mzSway 2.6s ease-in-out infinite alternate }
+@keyframes mzSway { from { transform: rotate(-5deg) } to { transform: rotate(9deg) } }
+.mz.wave .tail { animation: mzWag .28s ease-in-out 8 alternate }
+@keyframes mzWag { from { transform: rotate(-16deg) } to { transform: rotate(18deg) } }
+.mz .bob { animation: mzBreathe 3.2s ease-in-out infinite }
+@keyframes mzBreathe { 50% { transform: translateY(1.5px) } }
+.mz.happy .bob { animation: mzHop .42s ease-out 3 }
+@keyframes mzHop { 0%, 100% { transform: translateY(0) } 45% { transform: translateY(-16px) } }
+.mz .hd { transform-box: fill-box; transform-origin: 15% 85%; transition: transform .3s }
+.mz.happy .hd { transform: rotate(-9deg) }
+.mz.sad .hd { transform: rotate(13deg) translateY(3px) }
+.mz.wave .hd { transform: rotate(-6deg) }
+.mz .eye { transform-box: fill-box; transform-origin: center; animation: mzBlink 5s infinite }
+@keyframes mzBlink { 0%, 95%, 100% { transform: none } 97% { transform: scaleY(.1) } }
+.mz .fh, .mz .fs { display: none }
+.mz.happy .fh, .mz.sad .fs { display: inline }
+.mz.happy .fn, .mz.sad .fn { display: none }
+.mz .tear { animation: mzTear 1.2s ease-in infinite }
+@keyframes mzTear { from { transform: translateY(0); opacity: 1 } to { transform: translateY(12px); opacity: 0 } }
+.mzb { position: fixed; z-index: 101; max-width: min(300px, calc(100vw - 24px)); background: #0b1512; border: 1px solid var(--accent); color: var(--ink); padding: 10px 13px; border-radius: 10px; font: 14px/1.45 var(--text); box-shadow: 0 0 0 4px rgba(109,255,160,.07), 0 12px 32px rgba(0,0,0,.7) }
+.mzb b { color: var(--accent); font-weight: 600 }
+.mzm { position: fixed; z-index: 102; width: min(270px, calc(100vw - 24px)); background: #08110e; border: 1px solid #2c4740; border-radius: 10px; padding: 6px; display: grid; gap: 2px; box-shadow: 0 16px 40px rgba(0,0,0,.75) }
+.mzm p { font: 500 12px var(--mono); color: var(--muted); padding: 6px 10px 4px; margin: 0 }
+.mzm button { text-align: left; font: 15px/1.3 var(--text); color: var(--ink); background: none; border: 0; border-radius: 6px; padding: 10px; cursor: pointer; min-height: 44px }
+.mzm button:hover, .mzm button:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none }
+.mzh { position: fixed; z-index: 99; right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: 62px; height: 62px; padding: 0; border: 0; background: none; cursor: pointer }
+.mzh svg { width: 100%; height: 100%; display: block; overflow: visible }
+.mzh .he { opacity: 0 }
+.mzh.in .he { opacity: 1; animation: mzBlink 4s infinite; transform-box: fill-box; transform-origin: center }
+.mzh:focus-visible { outline: 2px dashed var(--accent); outline-offset: 3px; border-radius: 10px }
+@media (max-width: 600px) { .mz { width: 72px; height: 60px } .mzh { width: 52px; height: 52px } }
+@media (prefers-reduced-motion: reduce) { .mz *, .mzh * { animation: none !important; transition: none !important } }
 footer a { color: var(--accent) }
 .top { display: flex; justify-content: flex-end; margin-bottom: -10px }
 .lang { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper) }
 .lang button { font: 500 13px var(--text); color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer }
-.lang button[aria-pressed="true"] { background: var(--accent); color: var(--paper) }
+.lang button[aria-pressed="true"] { background: var(--accent); color: #03140a }
 .lang button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 @media (prefers-reduced-motion: no-preference) { .verdict, .out { animation: up .25s ease-out } @keyframes up { from { transform: translateY(4px); opacity: .6 } } }
 </style>
@@ -130,12 +194,8 @@ footer a { color: var(--accent) }
   </div></div>
   <header>
     <div>
-      <h1>Практикум ТОО</h1>
+      <h1>Тренажёр по корпоративному праву</h1>
       <p class="sub">Корпоративное право Казахстана на живых ситуациях. Учебный прототип.</p>
-    </div>
-    <div class="stats" aria-label="Прогресс">
-      <div class="stat"><b id="sSolved">0</b>заданий выполнено</div>
-      <div class="stat"><b id="sBest">—</b>лучший экзамен</div>
     </div>
   </header>
 
@@ -253,11 +313,11 @@ footer a { color: var(--accent) }
     <span class="eyebrow">Видеоурок</span>
     <h2>Почему решение собрания ТОО отменят: 7 правил за минуту</h2>
     <div class="vid">
-      <video id="vPlayer" src="media/zakon-too.mp4" poster="media/zakon-too.jpg" controls playsinline preload="metadata"></video>
+      <video id="vPlayer" controls playsinline preload="metadata"></video>
       <div class="facts">
         <b id="vListH">Что в ролике</b>
         <ol id="vList"></ol>
-        <p class="norm" id="vNote" style="margin:0">Ролик на русском языке, 60 секунд, со звуком.</p>
+        <p class="norm" id="vNote" style="margin:0">Ролик на русском языке, 60 секунд, со звуком. На телефоне — вертикальный, на компьютере — горизонтальный.</p>
       </div>
     </div>
     <div class="row"><button class="btn" id="vDoc">Найти эти нарушения в протоколе</button><button class="btn ghost" id="vExam">Проверить себя на экзамене</button></div>
@@ -282,6 +342,59 @@ footer a { color: var(--accent) }
   <footer>Нормы упрощены для тренировки и опираются на законы РК «О товариществах с ограниченной и дополнительной ответственностью», «Об акционерных обществах» и Гражданский кодекс. Устав может устанавливать другие правила. Перед реальным решением сверьте действующую редакцию на <a href="https://adilet.zan.kz" target="_blank" rel="noopener">adilet.zan.kz</a>.</footer>
 </div>
 
+<!-- маскот Ксено: оригинальный персонаж, не из фильма -->
+<div class="mz" id="mz" role="button" tabindex="0" aria-haspopup="menu" aria-label="Ксено — помощник. Нажмите, чтобы открыть подсказки" hidden>
+  <svg viewBox="0 0 120 100" aria-hidden="true">
+    <defs>
+      <radialGradient id="mzB" cx=".62" cy=".28" r=".95"><stop offset="0" stop-color="#3f5a51"/><stop offset=".5" stop-color="#16221e"/><stop offset="1" stop-color="#060a09"/></radialGradient>
+      <radialGradient id="mzE" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#f0fff5"/><stop offset=".35" stop-color="#6dffa0"/><stop offset="1" stop-color="#17803f"/></radialGradient>
+    </defs>
+    <ellipse cx="60" cy="95" rx="34" ry="4" fill="#000" opacity=".55"/>
+    <g class="flip">
+      <g class="tail"><path d="M36 64C20 67 9 57 11 41C12 33 17 28 22 30" fill="none" stroke="#14201c" stroke-width="7" stroke-linecap="round"/>
+        <path d="M36 64C20 67 9 57 11 41C12 33 17 28 22 30" fill="none" stroke="#35544a" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>
+        <circle cx="22" cy="30" r="5" fill="url(#mzE)"/></g>
+      <g fill="none" stroke="#243a33" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+        <path class="leg b" d="M44 68L37 82L41 93"/><path class="leg a" d="M55 71L51 84L55 93"/><path class="leg b" d="M67 71L70 84L66 93"/><path class="leg a" d="M78 68L85 81L81 93"/></g>
+      <g class="bob">
+        <path d="M46 50q-7-11-15-8M56 47q-4-13-13-12M66 48q-2-12-9-15" fill="none" stroke="#1d2e29" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M46 50q-7-11-15-8M56 47q-4-13-13-12M66 48q-2-12-9-15" fill="none" stroke="#45685d" stroke-width="1.2" stroke-linecap="round"/>
+        <ellipse cx="60" cy="62" rx="27" ry="15" fill="url(#mzB)" stroke="#2c4740" stroke-width="1.5"/>
+        <path d="M48 50q-4 12 0 24M58 48q-4 14 0 28M68 49q-4 13 0 26" fill="none" stroke="#2c4740" stroke-width="2"/>
+        <g class="hd">
+          <path d="M82 29q-4-10-10-13M95 29q4-10 10-12" fill="none" stroke="#1d2e29" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="72" cy="16" r="3" fill="#6dffa0"/><circle cx="105" cy="17" r="3" fill="#6dffa0"/>
+          <ellipse cx="88" cy="46" rx="21" ry="19" fill="url(#mzB)" stroke="#2c4740" stroke-width="1.5"/>
+          <ellipse cx="81" cy="34" rx="8" ry="3.5" fill="#fff" opacity=".15" transform="rotate(-22 81 34)"/>
+          <g class="fn"><g class="eye"><circle cx="83" cy="45" r="6.5" fill="url(#mzE)"/><circle class="pp" cx="84" cy="45" r="2.6" fill="#03140a"/></g>
+            <g class="eye"><circle cx="98" cy="44" r="6.5" fill="url(#mzE)"/><circle class="pp" cx="99" cy="44" r="2.6" fill="#03140a"/></g>
+            <path d="M86 56q5 4 10 0" fill="none" stroke="#6dffa0" stroke-width="2" stroke-linecap="round"/></g>
+          <g class="fh"><path d="M77 47q6-8 12 0M92 46q6-8 12 0" fill="none" stroke="#6dffa0" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M84 54q7 9 14 0Z" fill="#03140a" stroke="#6dffa0" stroke-width="1.5" stroke-linejoin="round"/></g>
+          <g class="fs"><circle cx="83" cy="47" r="5.5" fill="url(#mzE)"/><circle cx="98" cy="46" r="5.5" fill="url(#mzE)"/>
+            <path d="M76 46L90 41.5M91 41.5L105 45.5" stroke="#16221e" stroke-width="5" stroke-linecap="round"/>
+            <path d="M85 60q6-5 12 0" fill="none" stroke="#6dffa0" stroke-width="2" stroke-linecap="round"/>
+            <path class="tear" d="M80 53q-2.5 4.5 0 6.5q2.5-2 0-6.5Z" fill="#8fdcff"/></g>
+        </g>
+      </g>
+    </g>
+  </svg>
+</div>
+<div class="mzb" id="mzBub" role="status" aria-live="polite" hidden></div>
+<div class="mzm" id="mzMenu" role="menu" hidden></div>
+<button class="mzh" id="mzHouse" type="button" aria-label="Домик Ксено">
+  <svg viewBox="0 0 64 64" aria-hidden="true">
+    <defs><clipPath id="mzHc"><rect x="6" y="50" width="52" height="8"/></clipPath></defs>
+    <ellipse cx="32" cy="60" rx="28" ry="3" fill="#000" opacity=".6"/>
+    <path d="M6 58V30Q6 8 32 8Q58 8 58 30V58Z" fill="#0d1613" stroke="#2c4740" stroke-width="2"/>
+    <path d="M12 30Q12 14 32 14" fill="none" stroke="#3f5a51" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    <g clip-path="url(#mzHc)"><rect x="6" y="50" width="52" height="8" fill="#ffb21e"/><path d="M4 58l8-8h5l-8 8zM16 58l8-8h5l-8 8zM28 58l8-8h5l-8 8zM40 58l8-8h5l-8 8zM52 58l8-8h5l-8 8z" fill="#0d1613"/></g>
+    <circle cx="32" cy="32" r="12" fill="#030605" stroke="#6dffa0" stroke-width="2"/>
+    <g class="he" fill="#6dffa0"><circle cx="27.5" cy="32" r="2.6"/><circle cx="36.5" cy="32" r="2.6"/></g>
+    <circle cx="13" cy="44" r="1.4" fill="#3f5a51"/><circle cx="51" cy="44" r="1.4" fill="#3f5a51"/><circle cx="32" cy="10.5" r="2.4" fill="#ff5a47"/>
+  </svg>
+</button>
+
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -296,7 +409,7 @@ const L = q => LANG === 'kk' && QK[q.id] ? { ...q, ...QK[q.id] } : q;
 
 /* ---------- прогресс ---------- */
 function bump() { store.set('done', store.get('done', 0) + 1); showStats(); }
-function showStats() { $('#sSolved').textContent = store.get('done', 0); const b = store.get('best', null); $('#sBest').textContent = b == null ? '—' : b + '%'; }
+function showStats() {} /* счётчики на экране убраны по просьбе; прогресс по-прежнему копится в localStorage */
 
 /* ---------- банк вопросов экзамена ---------- */
 const Q = [
@@ -379,7 +492,7 @@ const VIEWS = [['doc', 'Найди нарушение', 'Бұзушылықты 
 VIEWS.forEach(([v, name, kk], i) => {
   const b = document.createElement('button'); b.role = 'tab'; b.id = 't-' + v; b.setAttribute('aria-selected', 'false');
   b.innerHTML = `<span>${i + 1}</span>${T(name, kk)}`;
-  b.onclick = () => go(v); $('#nav').append(b);
+  b.onclick = () => { go(v); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }; $('#nav').append(b);
 });
 function go(v) {
   if (v !== 'video') $('#vPlayer').pause();
@@ -423,7 +536,7 @@ function docVerdict(first) {
     if (s.err) { el.classList.add(marks.has(i) ? 'hit' : 'miss'); if (marks.has(i)) hits++; const w = document.createElement('span'); w.className = 'why'; w.textContent = docT(i).err; el.after(w); }
     else if (marks.has(i)) { el.classList.add('false'); falsePos++; }
   });
-  const total = DOC.filter(s => s.err).length, ok = hits === total && !falsePos; if (ok && first) bump();
+  const total = DOC.filter(s => s.err).length, ok = hits === total && !falsePos; if (ok && first) bump(); if (first) window.mascot?.react(ok);
   const v = $('#dVerdict'); v.hidden = false; v.className = 'verdict ' + (ok ? 'ok' : 'bad');
   v.innerHTML = `<b>${T(`Найдено ${hits} из ${total}${falsePos ? `, лишних отметок: ${falsePos}` : ''}.`, `${total} бұзушылықтың ${hits} табылды${falsePos ? `, артық белгілер: ${falsePos}` : ''}.`)}</b><span>${ok
     ? T('Все нарушения найдены. Такое решение суд признал бы недействительным по нескольким основаниям.', 'Барлық бұзушылық табылды. Сот мұндай шешімді бірнеше негіз бойынша жарамсыз деп таныр еді.')
@@ -461,7 +574,7 @@ function buildVerdict(first) {
   const missing = need.filter(b => !built.includes(b.id));
   const order = built.map(id => BLOCKS.find(b => b.id === id)).filter(b => b.ord).map(b => b.ord);
   const sorted = order.every((o, i) => !i || order[i - 1] < o);
-  const ok = !missing.length && !extra.length && sorted; if (ok && first) bump();
+  const ok = !missing.length && !extra.length && sorted; if (ok && first) bump(); if (first) window.mascot?.react(ok);
   const v = $('#bVerdict'); v.hidden = false; v.className = 'verdict ' + (ok ? 'ok' : 'bad');
   v.innerHTML = ok ? T('<b>Протокол собран правильно.</b><span>Все обязательные реквизиты на месте и идут в логичном порядке.</span>', '<b>Хаттама дұрыс құрастырылды.</b><span>Барлық міндетті деректемелер орнында және логикалық ретпен орналасқан.</span>') :
     `<b>${T('Есть замечания.', 'Ескертулер бар.')}</b>${missing.length ? `<span>${T('Не хватает', 'Жетіспейді')}: ${missing.map(b => esc(bT(b).t.split(':')[0])).join('; ')}.</span>` : ''}
@@ -630,7 +743,7 @@ function showTl(res) {
   if (!res) $('#tlVerdict').hidden = true;
 }
 function tlVerdict(first) {
-  const right = tlOrder.filter((k, i) => k === i).length, ok = right === STEPS_L.length; if (ok && first) bump();
+  const right = tlOrder.filter((k, i) => k === i).length, ok = right === STEPS_L.length; if (ok && first) bump(); if (first) window.mascot?.react(ok);
   showTl(true); const v = $('#tlVerdict'); v.hidden = false; v.className = 'verdict ' + (ok ? 'ok' : 'bad');
   v.innerHTML = `<b>${T(`На своём месте ${right} из ${STEPS_L.length} шагов.`, `${STEPS_L.length} қадамның ${right} өз орнында.`)}</b><span>${ok
     ? T('Порядок верный. Главное, что обычно путают: промежуточный баланс составляют только после срока для требований кредиторов.', 'Рет дұрыс. Әдетте шатастыратын басты нәрсе: аралық баланс кредиторлардың талап қою мерзімі өткеннен кейін ғана жасалады.')
@@ -663,6 +776,7 @@ function examEnd() {
   const pct = Math.round(right / X.qs.length * 100); if (!X.retry) { const best = store.get('best', null); if (best == null || pct > best) store.set('best', pct); } bump();
   X.right = right; X.pct = pct; X.wrong = wrong;
   examResult();
+  window.mascot?.react(pct >= 75, pct >= 75 ? T(`${pct}% — сдано! Я горжусь вами.`, `${pct}% — тапсырылды! Мен сізді мақтан тұтамын.`) : T(`${pct}%. Не страшно: повторите ошибки, я рядом.`, `${pct}%. Ештеңе етпейді: қателерді қайталаңыз, мен қасыңыздамын.`));
 }
 /* экран итогов; вызывается и после смены языка */
 function examResult() {
@@ -931,8 +1045,7 @@ const GL_KK = [
 
 /* статичные подписи страницы: [селектор, қазақша, атрибут или 'next' — текст после элемента] */
 const STATIC = [
-  ['header h1', 'ЖШС практикумы'], ['header .sub', 'Қазақстанның корпоративтік құқығы — нақты жағдаяттар арқылы. Оқу прототипі.'],
-  ['.stats', 'Үлгерім', 'aria-label'], ['#sSolved', 'тапсырма орындалды', 'next'], ['#sBest', 'үздік емтихан', 'next'],
+  ['header h1', 'Корпоративтік құқық бойынша тренажер'], ['header .sub', 'Қазақстанның корпоративтік құқығы — нақты жағдаяттар арқылы. Оқу прототипі.'],
   ['#v-doc .eyebrow', 'Қателері бар құжат'], ['#v-doc h2', 'Хаттамада үш бұзушылық жасырылған. Олар бар жолдарды басыңыз.'], ['#dCheck', 'Тексеру'], ['#dReset', 'Қайта бастау'],
   ['#v-build .eyebrow', 'Құжат құрастырғыш'], ['#v-build h2', 'Жалпы жиналыс хаттамасын блоктардан құрастырыңыз'],
   ['#v-build .sub', 'Блоктарды қажетті ретпен басыңыз. Олардың арасында хаттамаға қатысы жоқ артық блоктар бар. Құжаттағы блокты басқанда, ол алынып тасталады.'],
@@ -960,15 +1073,16 @@ const STATIC = [
   ['label[for=plDate]', 'Жиналыс күні:'], ['label[for=plCo]', 'Атауы:'], ['label[for=plAgenda]', 'Күн тәртібі:'], ['#plCopy', 'Хабарламаны көшіру'],
   ['footer', 'Нормалар жаттығу үшін оңайлатылған және ҚР «Жауапкершілігі шектеулі және қосымша жауапкершілігі бар серіктестіктер туралы», «Акционерлік қоғамдар туралы» заңдарына және Азаматтық кодексіне негізделген. Жарғы басқа ережелер белгілеуі мүмкін. Нақты шешім қабылдар алдында қолданыстағы редакцияны <a href="https://adilet.zan.kz" target="_blank" rel="noopener">adilet.zan.kz</a> сайтынан тексеріңіз.'],
   ['#langSw', 'Интерфейс тілі', 'aria-label'],
+  ['#mz', 'Ксено — көмекші. Кеңестерді ашу үшін басыңыз', 'aria-label'], ['#mzHouse', 'Ксеноның үйшігі', 'aria-label'],
   ['#v-video .eyebrow', 'Бейнесабақ'], ['#v-video h2', 'ЖШС жиналысының шешімі неге жойылады: бір минутта 7 ереже'], ['#vListH', 'Бейнеде не бар'],
-  ['#vNote', 'Бейне орыс тілінде, 60 секунд, дыбысымен.'], ['#vDoc', 'Осы бұзушылықтарды хаттамадан табу'], ['#vExam', 'Емтиханда өзіңізді тексеру'],
+  ['#vNote', 'Бейне орыс тілінде, 60 секунд, дыбысымен. Телефонда — тік, компьютерде — көлденең.'], ['#vDoc', 'Осы бұзушылықтарды хаттамадан табу'], ['#vExam', 'Емтиханда өзіңізді тексеру'],
   ['#vPlayer', 'Бейнесабақ: ЖШС жиналысының шешімі неге жойылады', 'aria-label'],
 ];
 const RU_STATIC = STATIC.map(([s, , m]) => { const el = $(s); return m === 'next' ? el.nextSibling.textContent : m ? el.getAttribute(m) : el.innerHTML; });
 function applyStatic() {
   STATIC.forEach(([s, kk, m], i) => { const el = $(s), v = T(RU_STATIC[i], kk);
     if (m === 'next') el.nextSibling.textContent = v; else if (m) el.setAttribute(m, v); else el.innerHTML = v; });
-  document.documentElement.lang = LANG; document.title = T('Практикум ТОО', 'ЖШС практикумы');
+  document.documentElement.lang = LANG; document.title = T('Тренажёр по корпоративному праву', 'Корпоративтік құқық бойынша тренажер');
   document.querySelectorAll('#langSw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
   VIEWS.forEach(([v, ru, kk], i) => { $('#t-' + v).innerHTML = `<span>${i + 1}</span>${T(ru, kk)}`; });
 }
@@ -983,7 +1097,7 @@ function swapNames() {
 }
 /* смена языка: перерисовать всё, сохранив ввод и ход заданий */
 function setLang(l) {
-  if (l === LANG) return; LANG = l; store.set('lang', l);
+  if (l === LANG) return; LANG = l; store.set('lang', l); window.mascot?.closeMenu();
   swapNames(); applyStatic(); showStats();
   showDoc(); if (checked) docVerdict(false);
   const bShown = !$('#bVerdict').hidden; showBuild(); if (bShown) buildVerdict(false);
@@ -1004,8 +1118,192 @@ const VLIST = [
   ['При ликвидации кредиторам дают не меньше двух месяцев на требования.', 'Тарату кезінде кредиторларға талап қою үшін кемінде екі ай беріледі.'],
 ];
 function showVideo() { $('#vList').innerHTML = VLIST.map(([ru, kk]) => `<li>${esc(T(ru, kk))}</li>`).join(''); }
+/* какую версию ролика показывать: горизонтальную на широком экране, вертикальную на узком */
+const VMQ = matchMedia('(min-width: 700px) and (min-aspect-ratio: 1/1)');
+function pickVideo() {
+  const v = $('#vPlayer'), land = VMQ.matches, src = land ? 'media/zakon-too-land.mp4' : 'media/zakon-too.mp4';
+  if (v.getAttribute('src') === src || document.fullscreenElement || v.webkitDisplayingFullscreen) return;
+  const t = v.currentTime, play = !v.paused;
+  v.className = land ? 'h' : 'v'; v.poster = land ? 'media/zakon-too-land.jpg' : 'media/zakon-too.jpg'; v.src = src;
+  if (t) v.addEventListener('loadedmetadata', () => { v.currentTime = t; if (play) v.play().catch(() => {}); }, { once: true });
+}
+VMQ.addEventListener('change', pickVideo); document.addEventListener('fullscreenchange', pickVideo);
+$('#vPlayer').addEventListener('webkitendfullscreen', pickVideo); pickVideo();
 $('#vDoc').onclick = () => { $('#vPlayer').pause(); go('doc'); };
 $('#vExam').onclick = () => { $('#vPlayer').pause(); go('exam'); };
+
+/* ---------- маскот Ксено: ходит за курсором, реагирует на ответы, подсказывает, объясняет термины ---------- */
+{
+const mz = $('#mz'), flip = mz.querySelector('.flip'), pps = [...mz.querySelectorAll('.pp')].map(c => [c, +c.getAttribute('cx'), +c.getAttribute('cy')]);
+const bub = $('#mzBub'), menu = $('#mzMenu'), house = $('#mzHouse');
+const RM = matchMedia('(prefers-reduced-motion: reduce)'), FINE = matchMedia('(hover: hover) and (pointer: fine)');
+const M = { x: 0, y: 0, face: -1, home: !!store.get('mzHome', false), follow: store.get('mzFollow', true) !== false, target: null, moving: false, onArrive: null };
+let ptr = null, moodT = 0, bubT = 0, lastSel = '', selT = 0;
+const HAPPY = [['Верно! Так держать.', 'Дұрыс! Осылай жалғастырыңыз.'], ['Точно в цель!', 'Дәл таптыңыз!'], ['Отлично, коллега-юрист!', 'Керемет, әріптес-заңгер!']];
+const SAD = [['Эх… Посмотрите разбор — там объяснение.', 'Әттең… Талдауды қараңыз — түсіндірме сонда.'], ['Почти. Прочитайте пояснение и попробуйте ещё.', 'Сәл қалды. Түсіндірмені оқып, қайта көріңіз.']];
+const HINTS = {
+  doc: ['Сверьте три вещи: срок уведомления (15 дней), кворум (больше 50% голосов по долям) и большинство для устава (не менее 2/3).', 'Үш нәрсені тексеріңіз: хабарлама мерзімі (15 күн), кворум (үлес бойынша дауыстардың 50%-дан астамы) және жарғы үшін көпшілік (кемінде 2/3).'],
+  build: ['Начните с заголовка, места и даты. Потом — кто присутствовал и кворум, председатель, повестка, голосование, решение, подписи. Лишние блоки не описывают ход собрания.', 'Тақырыптан, орны мен күнінен бастаңыз. Одан кейін — кім қатысты және кворум, төраға, күн тәртібі, дауыс беру, шешім, қолдар. Артық блоктар жиналыстың барысын сипаттамайды.'],
+  calc: ['Кворум — больше 50% всех голосов. Для устава, капитала, реорганизации и ликвидации нужно не менее 2/3 голосов.', 'Кворум — барлық дауыстың 50%-дан астамы. Жарғы, капитал, қайта ұйымдастыру және тарату үшін дауыстардың кемінде 2/3 бөлігі керек.'],
+  board: ['Голоса акционера = акции × число мест в совете. Миноритарию выгодно отдать все голоса одному кандидату.', 'Акционердің дауысы = акциялар × кеңестегі орын саны. Миноритарийге барлық дауысты бір кандидатқа беру тиімді.'],
+  cap: ['Доля после = доля до × оценка до инвестиции / (оценка + инвестиция).', 'Кейінгі үлес = дейінгі үлес × инвестицияға дейінгі баға / (баға + инвестиция).'],
+  plan: ['Для ТОО уведомление — не позднее чем за 15 дней до собрания, если устав не задаёт другой срок. У АО сроки свои — смотрите график.', 'ЖШС үшін хабарлама жиналысқа кемінде 15 күн қалғанда жіберіледі, егер жарғыда басқа мерзім болмаса. АҚ-ның мерзімдері басқа — кестені қараңыз.'],
+  check: ['Отмечайте шаги по мере выполнения — отметки сохраняются в этом браузере.', 'Қадамдарды орындалған сайын белгілеңіз — белгілер осы браузерде сақталады.'],
+  time: ['Промежуточный баланс составляют только после срока для требований кредиторов — а он не меньше двух месяцев.', 'Аралық баланс кредиторлардың талап қою мерзімі өткеннен кейін ғана жасалады — ол кемінде екі ай.'],
+  gloss: ['Ищите по началу слова: «квор», «доля». А любой термин на странице можно выделить — я объясню.', 'Сөздің басымен іздеңіз: «квор», «үлес». Беттегі кез келген терминді белгілесеңіз — түсіндіремін.'],
+  exam: ['8 вопросов на время. Ответы покажу в конце, потом можно повторить только ошибки.', 'Уақытқа 8 сұрақ. Жауаптарды соңында көрсетемін, кейін тек қателерді қайталауға болады.'],
+  video: ['Посмотрите ролик, затем нажмите «Найти эти нарушения в протоколе».', 'Бейнені көріп, «Осы бұзушылықтарды хаттамадан табу» батырмасын басыңыз.'],
+};
+const pick1 = a => a[Math.floor(Math.random() * a.length)];
+const TT = a => T(a[0], a[1]);
+const vw = () => document.documentElement.clientWidth, vh = () => innerHeight;
+const size = () => [mz.offsetWidth || 96, mz.offsetHeight || 80];
+function clampPos(p) { const [w, h] = size(); return { x: Math.max(4, Math.min(vw() - w - 4, p.x)), y: Math.max(4, Math.min(vh() - h - 4, p.y)) }; }
+function houseSpot() { const r = house.getBoundingClientRect(), [w, h] = size(); return clampPos({ x: r.left - w - 4, y: r.bottom - h }); }
+function anchor() {
+  if (M.home || mz.hidden) { const r = house.getBoundingClientRect(); return { x: r.left + r.width / 2, top: r.top, bottom: r.bottom }; }
+  const [w, h] = size(); return { x: M.x + w / 2, top: M.y + 6, bottom: M.y + h };
+}
+function placeBox(el) {
+  const a = anchor(), w = el.offsetWidth, h = el.offsetHeight;
+  const x = Math.max(8, Math.min(vw() - w - 8, a.x - w / 2)); let y = a.top - h - 8;
+  if (y < 8) y = Math.min(vh() - h - 8, a.bottom + 8);
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+}
+function place() {
+  mz.style.transform = `translate(${M.x}px,${M.y}px)`; flip.style.transform = M.face < 0 ? 'scaleX(-1)' : '';
+  if (!bub.hidden) placeBox(bub); if (!menu.hidden) placeBox(menu);
+}
+function say(html, ms) {
+  clearTimeout(bubT); bub.innerHTML = html; bub.hidden = false; placeBox(bub);
+  bubT = setTimeout(() => { bub.hidden = true; }, ms || Math.min(11000, 2800 + bub.textContent.length * 45));
+}
+function mood(cls, ms = 2600) {
+  mz.classList.remove('happy', 'sad', 'wave'); void mz.offsetWidth; mz.classList.add(cls);
+  clearTimeout(moodT); moodT = setTimeout(() => mz.classList.remove(cls), ms);
+}
+function look() {
+  const [w] = size(); let ux = 0, uy = 0;
+  if (ptr && !M.home) { const dx = (ptr.x - (M.x + w * .75)) * (M.face < 0 ? -1 : 1), dy = ptr.y - (M.y + 30), d = Math.hypot(dx, dy) || 1; ux = dx / d; uy = dy / d; }
+  pps.forEach(([c, x, y]) => { c.setAttribute('cx', (x + ux * 2).toFixed(2)); c.setAttribute('cy', (y + uy * 2).toFixed(2)); });
+}
+function walkTo(p, cb) {
+  const t = clampPos(p);
+  if (RM.matches) { M.x = t.x; M.y = t.y; place(); cb && cb(); return; }
+  M.target = t; M.onArrive = cb || null;
+}
+function tick() {
+  requestAnimationFrame(tick);
+  if (mz.hidden) return;
+  let tgt = M.target;
+  if (!tgt && M.follow && FINE.matches && !RM.matches && ptr && menu.hidden) {
+    const [w, h] = size();
+    const over = ptr.x > M.x - 14 && ptr.x < M.x + w + 14 && ptr.y > M.y - 14 && ptr.y < M.y + h + 14;
+    if (!over) { const t = clampPos({ x: ptr.x + 22, y: ptr.y + 20 }); if (Math.hypot(t.x - M.x, t.y - M.y) > 110) M.moving = true; if (M.moving) tgt = t; }
+    else M.moving = false;
+  }
+  if (tgt) {
+    const dx = tgt.x - M.x, dy = tgt.y - M.y, d = Math.hypot(dx, dy);
+    if (d < 3) {
+      M.moving = false; mz.classList.remove('walk');
+      if (M.target) { M.target = null; const f = M.onArrive; M.onArrive = null; f && f(); }
+    } else {
+      const v = Math.min(M.target ? 5 : 6.5, Math.max(1.2, d * .07)); M.x += dx / d * v; M.y += dy / d * v;
+      if (Math.abs(dx) > 2) M.face = dx > 0 ? 1 : -1; mz.classList.add('walk');
+    }
+  } else mz.classList.remove('walk');
+  look(); place();
+}
+function goHome() {
+  closeMenu(); say(esc(T('Буду в домике. Нажмите на него, если понадоблюсь.', 'Үйшіктемін. Керек болсам, оны басыңыз.')));
+  walkTo(houseSpot(), () => {
+    M.face = 1; place(); mz.classList.add('hide');
+    setTimeout(() => { M.home = true; mz.hidden = true; mz.classList.remove('hide'); house.classList.add('in'); store.set('mzHome', true); }, RM.matches ? 0 : 340);
+  });
+}
+function comeOut(greet) {
+  M.home = false; store.set('mzHome', false); house.classList.remove('in');
+  const s = houseSpot(); M.x = s.x + 30; M.y = s.y; M.face = -1; mz.hidden = false; mz.classList.add('hide'); place();
+  requestAnimationFrame(() => requestAnimationFrame(() => mz.classList.remove('hide')));
+  walkTo({ x: s.x - (FINE.matches ? 70 : 0), y: s.y }, () => { mood('wave', 2400); say(esc(greet)); });
+}
+/* поиск термина в глоссарии: точное совпадение, затем по основам слов (падежи) */
+const nrm = x => x.toLowerCase().replace(/ё/g, 'е').replace(/[«»"“”.,:;!?()]/g, ' ').replace(/\s+/g, ' ').trim();
+const cp = (a, b) => { let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return i; };
+const near = (a, b) => { const c = cp(a, b); return c >= 3 && c >= Math.min(a.length, b.length) - 2; };
+function findTerm(raw) {
+  const s = nrm(raw), sw = s.split(' '); if (s.length < 2) return null;
+  let best = null, bs = 0;
+  for (const list of LANG === 'kk' ? [GL_KK, GL] : [GL, GL_KK]) {
+    for (const [t, d] of list) {
+      const base = nrm(t.replace(/\(.*?\)/g, '')), abbr = (t.match(/\(([^)]+)\)/) || [])[1], tw = base.split(' ');
+      let sc = 0;
+      if (base === s || nrm(t) === s || (abbr && nrm(abbr) === s)) sc = 10;
+      else if (tw.length === sw.length && tw.every((w, i) => near(w, sw[i]))) sc = 8;
+      else if (s.length >= 4 && base.startsWith(s)) sc = 6;
+      else if (sw.length === 1 && tw.length > 1 && tw.some(w => near(w, s) && s.length >= 4)) sc = 3;
+      if (sc > bs || (sc && sc === bs && t.length < best[0].length)) { bs = sc; best = [t, d]; }
+    }
+    if (bs >= 8) break;
+  }
+  return bs ? best : null;
+}
+function explain(raw) {
+  const t = (raw || '').trim();
+  if (!t) { say(esc(T('Выделите термин на странице — например, «кворум» — и я объясню его.', 'Беттегі терминді белгілеңіз — мысалы, «кворум» — мен оны түсіндіремін.'))); return; }
+  const r = findTerm(t);
+  if (!r) { say(esc(T(`Термина «${t.slice(0, 40)}» нет в моём глоссарии. Попробуйте одно слово.`, `Глоссарийде «${t.slice(0, 40)}» термині жоқ. Бір сөзбен көріңіз.`))); return; }
+  mood('wave', 1600); say(`<b>${esc(r[0])}</b> — ${esc(r[1])}`);
+}
+function curTab() { const v = VIEWS.find(([x]) => !$('#v-' + x).hidden); return v ? v[0] : 'doc'; }
+function openMenu() {
+  menu.innerHTML = `<p>${esc(T('Ксено на связи', 'Ксено байланыста'))}</p>
+    <button role="menuitem" data-a="hint">${esc(T('Подсказка к этому заданию', 'Осы тапсырмаға кеңес'))}</button>
+    <button role="menuitem" data-a="term">${esc(T('Объяснить выделенный термин', 'Белгіленген терминді түсіндіру'))}</button>
+    ${FINE.matches ? `<button role="menuitem" data-a="follow">${esc(M.follow ? T('Не ходить за курсором', 'Курсордың соңынан жүрмеу') : T('Ходить за курсором', 'Курсордың соңынан жүру'))}</button>` : ''}
+    <button role="menuitem" data-a="home">${esc(T('Уйти в домик', 'Үйшікке кету'))}</button>`;
+  bub.hidden = true; menu.hidden = false; placeBox(menu); mz.setAttribute('aria-expanded', 'true');
+  menu.querySelector('button').focus({ preventScroll: true });
+}
+function closeMenu() { menu.hidden = true; mz.setAttribute('aria-expanded', 'false'); }
+menu.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; closeMenu();
+  if (a === 'hint') { mood('wave', 1600); say(`<b>${esc(T('Подсказка', 'Кеңес'))}.</b> ${esc(TT(HINTS[curTab()] || HINTS.doc))}`); }
+  else if (a === 'term') { const s = getSelection(); explain(s && !s.isCollapsed ? s.toString() : lastSel); }
+  else if (a === 'follow') { M.follow = !M.follow; store.set('mzFollow', M.follow); say(esc(M.follow ? T('Иду за вами!', 'Сіздің соңыңыздан жүремін!') : T('Хорошо, жду здесь.', 'Жақсы, осында күтемін.'))); }
+  else if (a === 'home') goHome();
+});
+mz.addEventListener('click', e => { e.stopPropagation(); menu.hidden ? openMenu() : closeMenu(); });
+mz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); menu.hidden ? openMenu() : closeMenu(); } });
+house.addEventListener('click', e => { e.stopPropagation(); if (M.home) comeOut(T('Я снова тут!', 'Мен қайта осындамын!')); else goHome(); });
+document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) closeMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { closeMenu(); mz.focus({ preventScroll: true }); } });
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') ptr = { x: e.clientX, y: e.clientY }; }, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => { ptr = null; });
+addEventListener('resize', () => { if (!M.home) { const p = clampPos(M); M.x = p.x; M.y = p.y; place(); } });
+/* выделил термин — Ксено подходит и объясняет */
+document.addEventListener('selectionchange', () => {
+  clearTimeout(selT);
+  selT = setTimeout(() => {
+    const s = getSelection(), ae = document.activeElement;
+    if (!s || s.isCollapsed || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) return;
+    if ([mz, bub, menu].some(el => el.contains(s.anchorNode))) return;
+    const t = s.toString().trim(); if (t.length < 3 || t.length > 60) return;
+    lastSel = t; if (!findTerm(t)) return;
+    if (!M.home && FINE.matches && !RM.matches) { const r = s.getRangeAt(0).getBoundingClientRect(); walkTo({ x: r.right + 10, y: r.bottom + 6 }); }
+    explain(t);
+  }, 550);
+});
+window.mascot = {
+  react(ok, text) { mood(ok ? 'happy' : 'sad', ok ? 2400 : 3000); say(esc(text || TT(pick1(ok ? HAPPY : SAD)))); },
+  closeMenu,
+};
+/* старт: из домика с приветствием (если не оставили его дома) */
+const s0 = houseSpot(); M.x = s0.x; M.y = s0.y;
+if (M.home) { mz.hidden = true; house.classList.add('in'); }
+else setTimeout(() => comeOut(T('Привет! Я Ксено, ваш помощник. Нажмите на меня — подскажу, объясню термин или уйду в домик.', 'Сәлем! Мен Ксено, сіздің көмекшіңізбін. Мені басыңыз — кеңес беремін, терминді түсіндіремін немесе үйшікке кетемін.')), 700);
+requestAnimationFrame(tick);
+}
 
 /* ---------- старт ---------- */
 if (LANG === 'kk') swapNames();
