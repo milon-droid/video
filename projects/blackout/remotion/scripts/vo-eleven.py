@@ -6,10 +6,10 @@ ONLY = sys.argv[1:]
 cap = dict(re.findall(r"^\s+(\w+): \['\w+', '(.*)'\],$", src, re.M))
 who = dict(re.findall(r"^\s+(\w+): \['(\w+)', '.*'\],$", src, re.M))
 # голоса (2026-12-04): Диас — Max, Бека — Jusup (кирг., позитивчик), Алихан — Mikhail, диктор — Elena (утверждена)
-VOICE = {'dias': 'Uv3rf12Omd9Asyv54Bqw', 'beka': 'Bh9UAT9q8DXHyT4conoC', 'alik': 'RvcToHi9ENVDatbeYNJe', 'anchor': 'ScaQ3utur72x93jqMMeU'}
-SET = {'dias': (.38, .75, .45), 'beka': (.45, .75, .35), 'alik': (.6, .75, .2), 'anchor': (.7, .8, .15)}  # stability, similarity, style
+VOICE = {'dias': 'Uv3rf12Omd9Asyv54Bqw', 'beka': 'Bh9UAT9q8DXHyT4conoC', 'alik': 'RvcToHi9ENVDatbeYNJe', 'anchor': 'ScaQ3utur72x93jqMMeU', 'nar': 'txnCCHHGKmYIwrn7HfHQ'}  # v16: рассказчик — Alexandr Vlasov (низкий, дикторский)
+SET = {'dias': (.38, .75, .45), 'beka': (.45, .75, .35), 'alik': (.6, .75, .2), 'anchor': (.7, .8, .15), 'nar': (.55, .8, .3)}  # stability, similarity, style
 MODEL = {'dias': 'eleven_v3', 'beka': 'eleven_v3', 'alik': 'eleven_v3'}  # диктор — multilingual_v2 (утверждён)
-FIX = {'лёг.': 'лёк.'}  # «лёг» звучал «лёх»
+FIX = {'лёг.': 'лёк.', 'КБТУ': 'Ка-Бэ-Тэ-У'}  # «лёг» звучал «лёх»
 out = ROOT + '/assets/vo/s1/'; durs = {}
 # v11b: текст с эмоциями и ударениями — из таблицы vo-emotions.md (последний столбец)
 TAB = {}
