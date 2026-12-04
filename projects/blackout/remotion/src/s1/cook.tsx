@@ -6,7 +6,7 @@ import { AbsoluteFill } from 'remotion';
 import { clamp, ease, io, lerp, out, spr } from '../anim';
 import { TvFrame } from './tv';
 
-export const COOK = { m2: .9, m3: 1.7, m4: 2.6, card: 3.6, zoom: 99, zoomEnd: 100 };
+export const COOK = { m2: .9, m3: 1.7, m4: 2.6, card: 2.4, zoom: 99, zoomEnd: 100 };
 // соус-мазок вокруг гнезда лапши (u 0..1)
 const sauceAt = (u: number): [number, number] => { const a = u * 9, r = 140 - u * 120; return [Math.cos(a) * r, Math.sin(a) * r]; };
 const saucePath = (p: number) => { const n = Math.max(2, Math.round(60 * p)); let d = ''; for (let i = 0; i <= n; i++) { const [x, y] = sauceAt(p * i / n); d += (i ? ' L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1); } return d; };
@@ -137,6 +137,11 @@ export const Cook: React.FC<{ t: number; T: number; dur: number }> = ({ t }) => 
   </svg>
     {/* меню-карточка «ваше блюдо готово» — графика шоу; на зум-ауте уходит в плашку на экране ТВ */}
     {/* v16b: «Ваш ужин готов…» — слова Беки (субтитр b0), не надпись; удон стоит как есть */}
+    {/* v16c: «Удон с креветкой, оставь надпись» — название блюда (без «шеф рекомендует») */}
+    {t > COOK.card && !zoomed && <div style={{ position: 'absolute', left: 0, right: 0, top: 300, display: 'flex', justifyContent: 'center', opacity: clamp(card * 1.5), transform: `translateY(${(1 - card) * 40}px)` }}>
+      <div style={{ padding: '26px 54px 30px', background: 'rgba(10,8,6,.72)', border: '2px solid #c9a45a', textAlign: 'center' }}>
+        <div style={{ fontFamily: 'Mont', fontStyle: 'italic', fontWeight: 300, fontSize: 60, color: '#f6ead2', lineHeight: 1.1 }}>Удон<br />с креветками</div>
+        <div style={{ fontFamily: 'Mont', fontWeight: 500, fontSize: 26, color: '#c9a45a', marginTop: 10, letterSpacing: 2 }}>соус терияки · кунжут · зелёный лук</div></div></div>}
   </AbsoluteFill>);
 };
 
