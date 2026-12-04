@@ -136,11 +136,7 @@ export const Cook: React.FC<{ t: number; T: number; dur: number }> = ({ t }) => 
     {/* v16b: плашки «шеф-шоу / live» убраны — палят, что это передача */}
   </svg>
     {/* меню-карточка «ваше блюдо готово» — графика шоу; на зум-ауте уходит в плашку на экране ТВ */}
-    {t > COOK.card && !zoomed && <div style={{ position: 'absolute', left: 0, right: 0, top: 300, display: 'flex', justifyContent: 'center', opacity: clamp(card * 1.5), transform: `translateY(${(1 - card) * 40}px)` }}>
-      <div style={{ padding: '26px 54px 30px', background: 'rgba(10,8,6,.72)', border: '2px solid #c9a45a', textAlign: 'center' }}>
-        <div style={{ fontFamily: 'Mont', fontStyle: 'italic', fontWeight: 300, fontSize: 64, color: '#f6ead2', lineHeight: 1.1 }}>Ваш ужин готов.</div>
-        <div style={{ fontFamily: 'Mont', fontWeight: 600, fontSize: 32, color: '#c9a45a', marginTop: 14, letterSpacing: 2, opacity: clamp((t - COOK.card - .45) * 4) }}>Как всегда — шедевр.</div>
-        <div style={{ fontFamily: 'Mont', fontWeight: 500, fontSize: 26, color: '#e9dcc0', marginTop: 8, letterSpacing: 4, opacity: clamp((t - COOK.card - .9) * 4) }}>НЕ БЛАГОДАРИТЕ</div></div></div>}
+    {/* v16b: «Ваш ужин готов…» — слова Беки (субтитр b0), не надпись; удон стоит как есть */}
   </AbsoluteFill>);
 };
 
