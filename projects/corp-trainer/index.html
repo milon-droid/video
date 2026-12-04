@@ -48,6 +48,10 @@ p { margin: 0 }
 .verdict.bad { border-color: var(--bad); background: var(--bad-soft) }
 .verdict.ok { border-color: var(--ok); background: var(--ok-soft) }
 .norm { font: 500 13px var(--mono); color: var(--muted) }
+.vid { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start }
+.vid video { width: min(100%, 340px); aspect-ratio: 9 / 16; border-radius: 12px; background: #000; display: block }
+.vid .facts { flex: 1 1 260px; margin: 0 }
+.vid ol { margin: 0; padding-left: 20px; display: grid; gap: 6px }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
 .btn { font: 500 15px var(--text); border-radius: 10px; padding: 10px 16px; border: 1px solid var(--accent); background: var(--accent); color: var(--paper); cursor: pointer }
 .btn.ghost { background: transparent; color: var(--accent) }
@@ -244,6 +248,21 @@ footer a { color: var(--accent) }
     <div class="out" id="capOut"></div>
   </section>
 
+  <!-- ВИДЕОУРОК -->
+  <section class="card" id="v-video" hidden>
+    <span class="eyebrow">Видеоурок</span>
+    <h2>Почему решение собрания ТОО отменят: 7 правил за минуту</h2>
+    <div class="vid">
+      <video id="vPlayer" src="media/zakon-too.mp4" poster="media/zakon-too.jpg" controls playsinline preload="metadata"></video>
+      <div class="facts">
+        <b id="vListH">Что в ролике</b>
+        <ol id="vList"></ol>
+        <p class="norm" id="vNote" style="margin:0">Ролик на русском языке, 60 секунд, со звуком.</p>
+      </div>
+    </div>
+    <div class="row"><button class="btn" id="vDoc">Найти эти нарушения в протоколе</button><button class="btn ghost" id="vExam">Проверить себя на экзамене</button></div>
+  </section>
+
   <!-- ПЛАНИРОВЩИК -->
   <section class="card" id="v-plan" hidden>
     <span class="eyebrow">Планировщик собрания</span>
@@ -356,13 +375,14 @@ function renderQ(box, q, onDone, opt = {}) {
 /* ---------- меню ---------- */
 const VIEWS = [['doc', 'Найди нарушение', 'Бұзушылықты тап'], ['build', 'Конструктор протокола', 'Хаттама құрастырғыш'], ['calc', 'Калькулятор кворума', 'Кворум калькуляторы'],
   ['board', 'Выборы совета директоров', 'Директорлар кеңесін сайлау'], ['cap', 'Таблица долей', 'Үлестер кестесі'], ['plan', 'Планировщик собрания', 'Жиналыс жоспарлағышы'],
-  ['check', 'Чек-лист открытия ТОО', 'ЖШС ашудың чек-парағы'], ['time', 'Карта сроков', 'Мерзімдер картасы'], ['gloss', 'Глоссарий', 'Глоссарий'], ['exam', 'Экзамен на время', 'Уақытқа шектелген емтихан']];
+  ['check', 'Чек-лист открытия ТОО', 'ЖШС ашудың чек-парағы'], ['time', 'Карта сроков', 'Мерзімдер картасы'], ['gloss', 'Глоссарий', 'Глоссарий'], ['exam', 'Экзамен на время', 'Уақытқа шектелген емтихан'], ['video', 'Видеоурок', 'Бейнесабақ']];
 VIEWS.forEach(([v, name, kk], i) => {
   const b = document.createElement('button'); b.role = 'tab'; b.id = 't-' + v; b.setAttribute('aria-selected', 'false');
   b.innerHTML = `<span>${i + 1}</span>${T(name, kk)}`;
   b.onclick = () => go(v); $('#nav').append(b);
 });
 function go(v) {
+  if (v !== 'video') $('#vPlayer').pause();
   VIEWS.forEach(([x]) => { $('#v-' + x).hidden = x !== v; $('#t-' + x).setAttribute('aria-selected', x === v); });
   store.set('tab', v);
 }
@@ -940,6 +960,9 @@ const STATIC = [
   ['label[for=plDate]', 'Жиналыс күні:'], ['label[for=plCo]', 'Атауы:'], ['label[for=plAgenda]', 'Күн тәртібі:'], ['#plCopy', 'Хабарламаны көшіру'],
   ['footer', 'Нормалар жаттығу үшін оңайлатылған және ҚР «Жауапкершілігі шектеулі және қосымша жауапкершілігі бар серіктестіктер туралы», «Акционерлік қоғамдар туралы» заңдарына және Азаматтық кодексіне негізделген. Жарғы басқа ережелер белгілеуі мүмкін. Нақты шешім қабылдар алдында қолданыстағы редакцияны <a href="https://adilet.zan.kz" target="_blank" rel="noopener">adilet.zan.kz</a> сайтынан тексеріңіз.'],
   ['#langSw', 'Интерфейс тілі', 'aria-label'],
+  ['#v-video .eyebrow', 'Бейнесабақ'], ['#v-video h2', 'ЖШС жиналысының шешімі неге жойылады: бір минутта 7 ереже'], ['#vListH', 'Бейнеде не бар'],
+  ['#vNote', 'Бейне орыс тілінде, 60 секунд, дыбысымен.'], ['#vDoc', 'Осы бұзушылықтарды хаттамадан табу'], ['#vExam', 'Емтиханда өзіңізді тексеру'],
+  ['#vPlayer', 'Бейнесабақ: ЖШС жиналысының шешімі неге жойылады', 'aria-label'],
 ];
 const RU_STATIC = STATIC.map(([s, , m]) => { const el = $(s); return m === 'next' ? el.nextSibling.textContent : m ? el.getAttribute(m) : el.innerHTML; });
 function applyStatic() {
@@ -964,16 +987,31 @@ function setLang(l) {
   swapNames(); applyStatic(); showStats();
   showDoc(); if (checked) docVerdict(false);
   const bShown = !$('#bVerdict').hidden; showBuild(); if (bShown) buildVerdict(false);
-  showPeople(); showBoard(); capCalc(); planCalc(); showCheck(); $('#ckMsg').textContent = ''; gloss();
+  showPeople(); showBoard(); capCalc(); planCalc(); showCheck(); showVideo(); $('#ckMsg').textContent = ''; gloss();
   if (!$('#tlVerdict').hidden) tlVerdict(false); else showTl();
   if (!X) examIntro(); else if (X.done) examResult(); else examQ();
 }
 document.querySelectorAll('#langSw button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+
+/* ---------- видеоурок ---------- */
+const VLIST = [
+  ['Кворум считают по долям, а не по людям: нужно больше 50% голосов.', 'Кворум адам санымен емес, үлеспен есептеледі: дауыстардың 50%-дан астамы керек.'],
+  ['Уведомить участников — не позднее чем за 15 дней, если устав не задаёт другой срок.', 'Қатысушыларға жарғыда басқа мерзім болмаса, кемінде 15 күн бұрын хабарлау керек.'],
+  ['Устав, капитал, ликвидация — не менее 2/3 голосов, 60% мало.', 'Жарғы, капитал, тарату — дауыстардың кемінде 2/3 бөлігі, 60% жеткіліксіз.'],
+  ['Директор не вправе сам ликвидировать ТОО: это исключительная компетенция собрания.', 'Директор ЖШС-ны өзі тарата алмайды: бұл жиналыстың айрықша құзыреті.'],
+  ['Долю постороннему — только после предложения остальным участникам на тех же условиях.', 'Үлесті бөгде тұлғаға — басқа қатысушыларға сол шарттармен ұсынғаннан кейін ғана.'],
+  ['Участник с долей 5% вправе знакомиться с отчётностью и документами.', '5% үлесі бар қатысушы есептілікпен және құжаттармен танысуға құқылы.'],
+  ['При ликвидации кредиторам дают не меньше двух месяцев на требования.', 'Тарату кезінде кредиторларға талап қою үшін кемінде екі ай беріледі.'],
+];
+function showVideo() { $('#vList').innerHTML = VLIST.map(([ru, kk]) => `<li>${esc(T(ru, kk))}</li>`).join(''); }
+$('#vDoc').onclick = () => { $('#vPlayer').pause(); go('doc'); };
+$('#vExam').onclick = () => { $('#vPlayer').pause(); go('exam'); };
 
 /* ---------- старт ---------- */
 if (LANG === 'kk') swapNames();
 applyStatic();
 showStats(); showDoc(); showBuild(); showPeople(); showBoard(); capCalc(); planCalc(); showCheck(); gloss();
 $('#tlShuffle').click(); examIntro();
+showVideo();
 go(VIEWS.some(([v]) => v === store.get('tab', 'doc')) ? store.get('tab', 'doc') : 'doc');
 </script>
