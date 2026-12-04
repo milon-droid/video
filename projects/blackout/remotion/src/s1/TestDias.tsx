@@ -20,4 +20,4 @@ const Grid: React.FC<{ who: 'alik' | 'beka'; ks: string[] }> = ({ who, ks }) => 
     return <g key={i}><Person who={who} x={x} y={y} s={h / 520} t={1} expr="neutral" hx={.15} dbh={k} /><text x={x} y={y + h * .42} textAnchor="middle" fontFamily="Rub" fontWeight={700} fontSize={34} fill="#fff" stroke="#000" strokeWidth={6} paintOrder="stroke">{(k[0] === 'a' ? 'adventurer ' : 'lorelei ') + k.slice(2)}</text></g>; })}
 </svg></AbsoluteFill>);
 export const AlikV: React.FC = () => <Grid who="alik" ks={['a:short03', 'l:variant03', 'a:short05', 'l:variant05', 'a:short18', 'l:variant18', 'a:short17', 'l:variant17', 'a:short02', 'l:variant02']} />;
-export const BekaV: React.FC = () => <Grid who="beka" ks={['a:short11', 'a:short01', 'a:short04', 'l:variant01', 'l:variant03', 'l:variant08']} />;
+export const BekaV: React.FC = () => <Grid who="beka" ks={['a:short14', 'l:variant14', 'a:short18', 'l:variant18', 'a:short19', 'l:variant19']} />;
