@@ -244,16 +244,21 @@ export const WatchShot: React.FC<ShotP> = ({ t, T }) => {
 const NOTE = 'lim sin x / x = 1';
 export const AlikShot: React.FC<ShotP> = ({ t, T }) => {
   const sw = 2.6; const scroll = ease(t, .3, 2.2, io) * 120; const [hx, hy] = handheld(t, 2, 'al'); const n = Math.floor(clamp((t - sw - .1) / 1.3) * NOTE.length); // v16b: «сначала просто спиной» — монитор + Алихан со спины, потом крупно лицо («думает»)
-  if (t < sw) return (<AbsoluteFill style={{ background: '#0c0e14' }}><div style={{ position: 'absolute', left: 60 + hx, top: 520 + hy, width: 960, height: 1000, transform: `scale(${lerp(1, 1.06, t / sw)}) rotate(-2deg)`, background: '#f4f6fa', borderRadius: 18, overflow: 'hidden', boxShadow: '0 0 120px rgba(150,190,255,.35)' }}>
-    <div style={{ height: 70, background: '#dfe3ea', display: 'flex', alignItems: 'center', gap: 14, padding: '0 30px', fontFamily: 'Int', fontSize: 26, color: '#444' }}>
-      {['Moodle · Высшая математика', 'Пределы — конспект', 'YouTube: пределы за 10 минут'].map((x, i) => <div key={i} style={{ padding: '10px 18px', borderRadius: 10, background: i === 0 ? '#fff' : 'transparent', whiteSpace: 'nowrap' }}>{x}</div>)}</div>
-    <div style={{ transform: `translateY(${-scroll}px)`, padding: '40px 70px', fontFamily: 'Int' }}>
-      <div style={{ fontSize: 30, color: '#1d3fa8', fontWeight: 700 }}>КазНУ · Высшая математика · 1 курс</div>
-      <div style={{ fontSize: 58, fontWeight: 800, color: '#111', marginTop: 16, lineHeight: 1.1 }}>Рубежный контроль №1</div>
-      <div style={{ display: 'inline-block', marginTop: 18, padding: '12px 22px', background: '#ffe2e0', color: '#c62828', fontSize: 36, fontWeight: 800, borderRadius: 10 }}>завтра · 09:00 · осталось 13 ч</div>
-      {['1. Предел функции. Замечательные пределы', '2. Производная сложной функции', '3. Интеграл по частям', '4. Ряды Тейлора'].map((x, i) => <div key={i} style={{ fontSize: 38, color: '#222', marginTop: 26 }}>{x}<span style={{ color: i === 0 ? '#2e7d32' : '#999', marginLeft: 16 }}>{i === 0 ? '✓' : '○'}</span></div>)}
-      <div style={{ fontFamily: 'JBM', fontSize: 40, color: '#1d3fa8', marginTop: 40 }}>lim (x→0) sin x / x = 1</div></div></div>
-    <div style={{ position: 'absolute', left: 620 + hx, top: lerp(900, 760, ease(t, .2, 1.2)) + hy, width: 0, height: 0, borderLeft: '22px solid transparent', borderRight: '0 solid transparent', borderTop: '40px solid #111', transform: 'rotate(-25deg)' }} />
+  if (t < sw) return (<AbsoluteFill style={{ background: '#0c0e14' }}>{/* v16c: «дизайн плохой, тексты лезут друг в друга» — одна вкладка, без прокрутки под шапку, курсор на полях */}
+    <div style={{ position: 'absolute', left: 90 + hx, top: 300 + hy, width: 900, height: 880, transform: `scale(${lerp(1, 1.05, t / sw)}) rotate(-1.5deg)`, background: '#f4f6fa', borderRadius: 18, overflow: 'hidden', boxShadow: '0 0 160px rgba(140,190,255,.35)', border: '14px solid #1c1f27' }}>
+      <div style={{ height: 64, background: '#e3e7ee', display: 'flex', alignItems: 'center', gap: 12, padding: '0 22px', fontFamily: 'Int', fontSize: 24, color: '#333', fontWeight: 600 }}>
+        {['#ff5f57', '#febc2e', '#28c840'].map(c => <div key={c} style={{ width: 16, height: 16, borderRadius: 8, background: c }} />)}
+        <div style={{ marginLeft: 16, padding: '8px 18px', borderRadius: 10, background: '#fff' }}>Moodle · Высшая математика</div></div>
+      <div style={{ padding: '44px 60px', fontFamily: 'Int' }}>
+        <div style={{ fontSize: 26, color: '#1d3fa8', fontWeight: 700, letterSpacing: 1 }}>1 КУРС · ВЫСШАЯ МАТЕМАТИКА</div>
+        <div style={{ fontSize: 60, fontWeight: 800, color: '#111', marginTop: 14, lineHeight: 1.05 }}>Рубежный контроль №1</div>
+        <div style={{ display: 'inline-block', marginTop: 22, padding: '12px 22px', background: '#ffe2e0', color: '#c62828', fontSize: 34, fontWeight: 800, borderRadius: 10 }}>завтра 09:00 · осталось 13 ч</div>
+        <div style={{ marginTop: 34 }}>{['Замечательные пределы', 'Производная сложной функции', 'Интеграл по частям', 'Ряды Тейлора'].map((x, i) => { const done = i === 0 || (i === 1 && t > 1.4);
+          return <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 18, fontSize: 34, color: done ? '#888' : '#222', padding: '14px 0', borderBottom: '2px solid #e2e6ee' }}>
+            <div style={{ width: 34, height: 34, borderRadius: 8, border: '3px solid ' + (done ? '#2e9b5a' : '#9aa3b2'), background: done ? '#2e9b5a' : 'transparent', color: '#fff', fontSize: 26, lineHeight: '30px', textAlign: 'center', flexShrink: 0 }}>{done ? '✓' : ''}</div>
+            <span style={{ textDecoration: done ? 'line-through' : 'none' }}>{x}</span></div>; })}</div>
+        <div style={{ fontFamily: 'JBM', fontSize: 38, color: '#1d3fa8', marginTop: 34 }}>lim<sub style={{ fontSize: 22 }}>x→0</sub> sin x / x = 1</div></div></div>
+    <div style={{ position: 'absolute', left: lerp(900, 820, ease(t, .4, 1.4)) + hx, top: lerp(760, 830, ease(t, .4, 1.4)) + hy, width: 0, height: 0, borderLeft: '20px solid transparent', borderTop: '36px solid #111', transform: 'rotate(-25deg)', filter: 'drop-shadow(0 0 2px #fff)' }} />
     <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}><RigDefs id="rimCold" rim="#cfe4ff" />
       <ellipse cx={540} cy={1000} rx={700} ry={600} fill="#bfe0ff" opacity={.12} /><Back who="alik" x={560 + hx * 1.5} y={1480} s={1.75} t={t} turn={Math.sin(t * .9) * .25} /></svg>
   </AbsoluteFill>);
@@ -262,7 +267,6 @@ export const AlikShot: React.FC<ShotP> = ({ t, T }) => {
     <g style={{ filter: 'blur(14px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 700, cy: 820, z: 1.4 }} /></g><rect width={1080} height={1920} fill="#000" opacity={.35} />
     <Person who="alik" x={540 + hx} y={820 + hy} s={1.85} t={t} hx={.35} expr="focus" talk={tk('alik', T)} seed={2} look={lt < 1.2 ? [.6, .2] : [.2, -.5]} L={{ dark: .25, tv: .6 }} rimId="rimCold"
       arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />
-    <ellipse cx={980} cy={760} rx={420} ry={520} fill="#bfe0ff" opacity={.14} style={{ mixBlendMode: 'screen' } as any} />
   </Frame><AlikTag t={t} a={sw + .3} b={sw + 2.8} /></AbsoluteFill>);
 };
 
