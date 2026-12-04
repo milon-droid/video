@@ -61,9 +61,8 @@ export const Ripple: React.FC<ShotP> = ({ t }) => {
           {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M-196,${-90 + i * 30} L198,${-90 + i * 30}`} stroke="#c9d8ee" strokeWidth={3} />)}
           {['lim sin x / x = 1', '(1 + 1/n)ⁿ → e', "f'(x) = lim Δy/Δx"].map((tx, i) => <text key={i} x={-170} y={-60 + i * 56} fontFamily="JBM" fontWeight={800} fontSize={34} fill="#1d3fa8" opacity={1 - pud * .6} style={{ filter: `blur(${pud * 4}px)` }}>{tx}</text>)}
           <ellipse cx={120} cy={10} rx={pud * 240} ry={pud * 110} fill="#d89a3a" opacity={.6 * pud} /><ellipse cx={150} cy={20} rx={pud * 140} ry={pud * 70} fill="#c07a2a" opacity={.45 * pud} /></g>
-          {/* рука Алихана (рукав клетчатой рубашки) с ручкой — из-за края кадра слева */}
-          <CloseArm a={[-760, -120]} w={[hx, hy]} r={70} cuff={.4} sleeve={LOOKS.alik.top} skin={LOOKS.alik.skin} pose="fist" view="back" flip={1} lt={lightOf({})} id="alw" />
-          <g transform={`translate(${hx + 40},${hy + 30}) rotate(30)`}><rect x={-5} y={-90} width={10} height={100} rx={4} fill="#1d3fa8" /><path d="M-5,10 L5,10 L0,24Z" fill="#222" /></g></g>; })()}
+          {/* v16c: «1:02 убери карандаш и руки» */}
+          </g>; })()}
       <g transform={`translate(0,-60) rotate(${Math.sin(t * 31) * 2.5 * a})`}><NoodleCup t={t} k={2} a={a} fork={false} />
         {/* волна бульона над ободом и струи по стенке */}
         <path d={`M-250,${-6 - Math.sin(t * 24) * 26 * sl} Q-120,${-50 * sl - Math.sin(t * 24 + 1) * 20} 0,${-14} Q140,${-60 * sl + Math.sin(t * 24) * 22} 290,${-10 * sl}`} stroke="url(#brothF)" strokeWidth={30 * sl} fill="none" strokeLinecap="round" />
