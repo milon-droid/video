@@ -225,17 +225,23 @@ export const TvOn: React.FC<ShotP> = ({ t, T }) => {
 };
 
 // ТВ на весь кадр + силуэты голов на переднем плане
+// v13: «фон замыленный, но должен идти» — размытая кухня живёт: камера плывёт, люстра качается, свет экрана мерцает по комнате
+const LiveBg: React.FC<{ t: number }> = ({ t }) => { const fl = .5 + .5 * Math.sin(t * 7.3) * Math.sin(t * 2.1 + 1) + .25 * noise('tvfl', t, 6);
+  return (<><g style={{ filter: 'blur(12px)' }}><Kitchen t={t} v={{ cx: 1500 + Math.sin(t * .35) * 60, cy: 850 + Math.sin(t * .5) * 18, z: 1.25 + t * .006 }} swing={.35} routerRed /></g>
+    <rect width={1080} height={1920} fill="#000" opacity={.3} />
+    <rect width={1080} height={1920} fill="url(#tvSpill)" opacity={.35 + .35 * fl} style={{ mixBlendMode: 'screen' } as any} />
+    <defs><radialGradient id="tvSpill" cx=".5" cy=".4" r=".75"><stop offset="0" stopColor="#9cc4ff" stopOpacity={.35} /><stop offset=".6" stopColor="#5a7aff" stopOpacity={.12} /><stop offset="1" stopColor="#000" stopOpacity={0} /></radialGradient></defs></>); };
 const TvBig: React.FC<{ t: number; children: React.ReactNode; z?: number; heads?: boolean }> = ({ t, children, z = 1, heads = true }) => {
   const [hx, hy] = handheld(t, 3, 'tv');
   return (<AbsoluteFill><Frame bg="#04060c">
     {/* v12: свет в комнате ещё горит (гаснет вместе с ТВ в «off») — фон размытая кухня */}
-    <g style={{ filter: 'blur(12px)' }}><Kitchen t={t} v={{ cx: 1500, cy: 850, z: 1.25 }} routerRed /></g><rect width={1080} height={1920} fill="#000" opacity={.3} />
+    <LiveBg t={t} />
     <g transform={`translate(540,800) scale(${z}) translate(-540,-800)`}><TvFrame x={76 + hx} y={430 + hy} s={.86}>{children}</TvFrame></g>
     <ellipse cx={540} cy={800} rx={800} ry={600} fill="#5a7aff" opacity={.08} />
     {/* v10: тревога — красный отсвет экрана пульсирует на комнату */}
     <rect width={1080} height={1920} fill="url(#tvAl)" opacity={.3 + .3 * Math.sin(t * 6)} />
     <defs><radialGradient id="tvAl" cx=".5" cy=".42" r=".7"><stop offset=".4" stopColor="#ff1a2a" stopOpacity={0} /><stop offset="1" stopColor="#ff1a2a" stopOpacity={.28} /></radialGradient></defs>
-    {heads && <><Back who="alik" x={250} y={1500} s={1.25} t={t} /><Back who="beka" x={820} y={1560} s={1.35} t={t} /></>}
+    {heads && <><Back who="alik" x={250} y={1500} s={1.25} t={t} turn={Math.sin(t * .8) * .6} /><Back who="beka" x={820} y={1560} s={1.35} t={t} turn={Math.sin(t * .6 + 2) * .6} /></>}
   </Frame></AbsoluteFill>); };
 
 // ── 20–21 v8: НОВОСТНОЙ ПОТОК — диктор, потом видео очевидцев из разных городов (без прогнозов, только факты) ──
@@ -266,7 +272,7 @@ export const MapShot: React.FC<ShotP> = ({ t, T }) => { usePlates(CLIPS.map(c =>
 export const LineShot: React.FC<ShotP> = ({ t, T }) => {
   const fr = lerp(.34, .4, ease(t, 1, 6)); const draw = ease(t, 2.6, 3.6); const z = lerp(1.15, 1.35, ease(t, 0, 6.2));
   return (<AbsoluteFill><Frame bg="#04060c" rim="#9fb8ff">
-    <g style={{ filter: 'blur(12px)' }}><Kitchen t={t} v={{ cx: 1500, cy: 850, z: 1.25 }} routerRed /></g><rect width={1080} height={1920} fill="#000" opacity={.3} />
+    <LiveBg t={t} />
     <g transform={`translate(540,700) scale(${z}) translate(-540,-700)`}><TvFrame x={76} y={330} s={.86}><MapNews t={t} front={fr} arrow={draw} /></TvFrame>
       {draw > 0 && (() => { const X = 76 + lerp(40, 1120, fr) * .86; return <g opacity={draw}><path d={`M${X},${345} L${X},${345 + 630 * draw}`} stroke="#ffc65a" strokeWidth={7} strokeDasharray="28 14" />
         {/* v11: подпись внутри экрана, на подложке */}<rect x={X + 14} y={372} width={150} height={52} rx={8} fill="#0b0e18" opacity={.85} /><text x={X + 26} y={411} fontFamily="Unb" fontWeight={900} fontSize={fit('ФРОНТ', 'Unb', 900, 34, 126, 'front')} fill="#ffc65a">ФРОНТ</text></g>; })()}</g>
@@ -279,7 +285,7 @@ export const Paper: React.FC<ShotP> = ({ t, T }) => {
   const beka = tk('beka', T) || t > 4.0;
   if (!beka) return (<TvBig t={t} z={lerp(1, 1.035, t / 4)}><Studio t={t} talk={tk('anchor', T)} expr={t > 1.2 ? 'worried' : 'neutral'} paper={ease(t, .1, 1.0)} look={[.4, .6]} /><Lower t={t} ticker="ОБЕСТОЧЕНЫ: ОРАЛ · АКТОБЕ · АТЫРАУ · " /></TvBig>);
   return (<AbsoluteFill><Frame bg="#04060c" rim="#9fb8ff">
-    <g style={{ filter: 'blur(12px)' }}><Kitchen t={t} v={{ cx: 1500, cy: 850, z: 1.25 }} routerRed /></g><rect width={1080} height={1920} fill="#000" opacity={.3} />
+    <LiveBg t={t} />
     <ellipse cx={540} cy={500} rx={700} ry={500} fill="#5a7aff" opacity={.08 + .04 * Math.sin(t * 13)} />
     <Person who="beka" x={540} y={820} s={1.9} t={t} hx={.05} expr="shock" talk={tk('beka', T)} seed={3} look={[0, -.3]} L={{ dark: .1, tv: .5 }} rimId="rimCold" />
   </Frame>
