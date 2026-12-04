@@ -45,7 +45,7 @@ export const Hook: React.FC<ShotP> = ({ t, T }) => {
       {/* луч фонаря из двери: тёплый конус + пятно на лице, пыль в луче */}
       {lit > 0 && <g style={{ mixBlendMode: 'screen' } as any}>
         <path d="M1180,180 L1180,330 L250,1300 L120,520 Z" fill="url(#hkBeam)" opacity={.55 * lit} style={{ filter: 'blur(14px)' }} />
-        <ellipse cx={560} cy={600} rx={330} ry={380} fill="#fff1d0" opacity={.22 * lit} style={{ filter: 'blur(40px)' }} />
+        <ellipse cx={560} cy={830} rx={250} ry={270} fill="#fff1d0" opacity={.2 * lit} style={{ filter: 'blur(40px)' }} />
         {Array.from({ length: 14 }, (_, i) => { const u = ((t * .12 + i * .071) % 1); return <circle key={i} cx={1150 - u * 800 + Math.sin(i * 3 + t) * 40} cy={260 + u * 560 + Math.sin(i * 5) * 120} r={2 + (i % 3)} fill="#fff6e0" opacity={.5 * lit} />; })}</g>}
       <defs><linearGradient id="hkBeam" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff8e6" /><stop offset="1" stopColor="#ffe2a8" stopOpacity={.1} /></linearGradient></defs>
       {/* удар тока: искры летят из двери */}

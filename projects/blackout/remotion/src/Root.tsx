@@ -4,7 +4,7 @@ import { Ep1Native } from "./ep1/Ep1";
 import { CharTest } from "./CharTest";
 import { S1Test } from "./s1/Test";
 import { S1City } from "./s1/TestCity";
-import { DiasV } from "./s1/TestDias";
+import { DiasV, Faces } from "./s1/TestDias";
 import { HandSheet, ArmTest } from "./s1/TestHands";
 import { RoomGrid } from "./s1/TestRoom";
 import { AvatarTest } from "./s1/TestAvatar";
@@ -32,6 +32,7 @@ export const RemotionRoot: React.FC = () => (<>
   <Composition id="S1-720" component={S1} durationInFrames={S1_FRAMES} fps={30} width={720} height={1280} />
   <Composition id="S1-mute" component={S1} defaultProps={{ audio: false }} durationInFrames={S1_FRAMES} fps={30} width={720} height={1280} />
   <Still id="S1Test" component={S1Test} width={1080} height={1920} />
+  <Still id="S1Faces" component={Faces} width={1080} height={1920} />
   <Still id="S1City" component={S1City} width={1080} height={1920} />
   <Still id="DiasV" component={DiasV} width={1080} height={1920} />
   <Still id="AvatarTest" component={AvatarTest} width={1200} height={900} />

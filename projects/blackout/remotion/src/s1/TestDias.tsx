@@ -7,3 +7,9 @@ export const DiasV: React.FC = () => (<AbsoluteFill style={{ background: 'linear
   <RigDefs /><RigDefs id="rimCold" rim="#8fc8ff" />
   {N.map((n, i) => { const x = 270 + (i % 2) * 540, y = 330 + Math.floor(i / 2) * 600; return <g key={i}><One hv={i} x={x} y={y} /><text x={x} y={y + 250} textAnchor="middle" fontFamily="Rub" fontWeight={700} fontSize={40} fill="#fff">{n}</text></g>; })}
 </svg></AbsoluteFill>);
+// v16: лица Беки и Диаса крупно — свет / темнота / луч
+export const Faces: React.FC = () => (<AbsoluteFill style={{ background: 'linear-gradient(#7a5a46,#3a2620)' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
+  <RigDefs /><RigDefs id="rimCold" rim="#8fc8ff" />
+  {([['dias', 'neutral', 0], ['dias', 'smile', 0], ['beka', 'grin', 0], ['beka', 'shock', .72], ['dias', 'worried', .6], ['beka', 'neutral', 0]] as const).map(([w, e, d], i) => { const x = 270 + (i % 2) * 540, y = 380 + Math.floor(i / 2) * 600;
+    return <Person key={i} who={w as any} x={x} y={y} s={1.25} t={1} expr={e as any} hx={.15} L={{ dark: d }} />; })}
+</svg></AbsoluteFill>);

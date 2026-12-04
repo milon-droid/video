@@ -136,7 +136,8 @@ export const CLUES = [
   { shot: 'feed', at: 2.4, n: 4, text: 'Видео «вспышки над Актобе» не грузится' },
   { shot: 'line', at: 3.6, n: 5, text: 'Тьма идёт ровной линией' },
   { shot: 'confess', at: 5.6, n: 6, text: 'Сообщение пришло без сети' },
-].map(c => ({ ...c, t: SHOT[c.shot].a + c.at / (SPEED[c.shot] || 1) }));
+].filter(() => false) // v16: «убирай 6 улик» — улики выключены
+  .map(c => ({ ...c, t: SHOT[c.shot].a + c.at / (SPEED[c.shot] || 1) }));
 export const CLUE_TOTAL = CLUES.length;
 
 // ── звук ──
