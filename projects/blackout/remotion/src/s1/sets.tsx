@@ -232,7 +232,7 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn: tvOn0,
     {mid}
     {/* гладильная доска перед Диасом (по новой шкале: высота ≈ 0.9 м) */}
     <Layer v={v} f={1.03}>
-      {!noBoard && <g transform="translate(1300,740)"><IronBoard t={t} dk={dk} ix={noIron ? null : ironUp ? 95 : 190} ironOn={ironOn > .5 && dark < .5 ? 1 : 0} up={ironUp ? 1 : 0} burn={ironUp ? 1 : 0} /></g>}
+      {!noBoard && <g transform="translate(1620,740)"><IronBoard t={t} dk={dk} ix={noIron ? null : ironUp ? 95 : 190} ironOn={ironOn > .5 && dark < .5 ? 1 : 0} up={ironUp ? 1 : 0} burn={ironUp ? 1 : 0} /></g>}
     </Layer>
     {!noTable && <Table3 v={v} dk={dk} id={id} t={t} boxes={boxes} spill={spill} tr={tr} />}
     {front}

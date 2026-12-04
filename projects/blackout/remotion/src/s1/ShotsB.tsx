@@ -37,7 +37,7 @@ export const Eat: React.FC<ShotP> = ({ t, T }) => {
   const fork = <g transform="rotate(180)"><rect x={-4} y={-150} width={8} height={130} rx={4} fill="#e9edf2" />{[-6, -2, 2, 6].map(x => <rect key={x} x={x - 1.5} y={-20} width={3} height={26} fill="#dfe4ea" />)}
     <path d={`M-14,${8 + drop * 40} q6,30 0,60 M-4,${10 + drop * 40} q-6,34 2,70 M6,${8 + drop * 40} q6,30 -2,64 M14,${10 + drop * 40} q-4,24 2,52`} stroke="#f3d98e" strokeWidth={5} fill="none" strokeLinecap="round" opacity={1 - drop} /></g>;
   return (<AbsoluteFill><Frame bg="#1a1210">
-    <Kitchen ironUp={false} t={t} v={v} spill={a * .6} mid={<Trio t={t} T={T} v={v} beka={{ y: lerp(760, 880, sit), pose: 'sit', expr: t < 1.4 ? 'grin' : 'worried', look: t < 1.4 ? [.2, .2] : [.1, 1], hx: .1,
+    <Kitchen ironUp={false} t={t} v={v} spill={a * .6} mid={<Trio t={t} T={T} v={v} beka={{ y: lerp(760, 880, sit), pose: 'sit', noFloor: sit < 1, expr: t < 1.4 ? 'grin' : 'worried', look: t < 1.4 ? [.2, .2] : [.1, 1], hx: .1,
       arms: [{ hand: [lerp(70, 40, lift), lerp(430, 150, lift) + drop * 160], pose: 'fist', view: 'back', item: fork }, { hand: [-110, 430], pose: 'relaxed', view: 'back', curlAdd: 12 }] }}
       alik={{ come: true, x: lerp(640, 840, ease(t, 0, .7, out)), y: 770, hx: .4, expr: 'focus', look: t < 1.4 ? [.5, .7] : [.3, 1],
         arms: [{ hand: lerp(0, 1, put) < 1 ? [lerp(60, 120, put), lerp(330, 440, put)] : [-96, 545], pose: put < 1 ? 'fist' : 'relaxed', item: put < 1 ? 'paper' : undefined, wrist: -10 }, { hand: [-96, 545], pose: 'relaxed' }] }} />} front={<AlikNote v={v} on={put >= 1 ? 1 : 0} />} />
@@ -168,9 +168,9 @@ export const JetCity: React.FC<ShotP> = ({ t }) => {
 };
 
 export const ShakeShot: React.FC<ShotP> = ({ t, T }) => {
-  const a = 1 - win(t, .5, 1.4); const [sx, sy] = [Math.sin(t * 61) * 14 * a, Math.cos(t * 53) * 10 * a]; const v: View = { cx: 1250, cy: 1050, z: .7, dx: sx + lerp(160, -120, ease(t, 0, 3.3)), dy: sy + 150, rot: Math.sin(t * 30) * a };
+  const a = 1 - win(t, .5, 1.4); const [sx, sy] = [Math.sin(t * 61) * 14 * a, Math.cos(t * 53) * 10 * a]; const v: View = { cx: 1250, cy: 1050, z: .7, dx: sx + lerp(-60, -220, ease(t, 0, 3.3)), dy: sy + 150, rot: Math.sin(t * 30) * a };
   return (<AbsoluteFill><Frame bg="#1a1210">
-    <Kitchen t={t} v={v} swing={2.5 * a + .4} spill={a} jetShadow={Math.max(0, 1 - t * 2.5)} mid={<Trio t={t} T={T} v={v} beka={{ expr: 'shock', y: 1060, x: 1080, look: [0, -1] }} alik={{ expr: 'shock', hx: .2, look: [.6, -.6] }}
+    <Kitchen t={t} v={v} swing={2.5 * a + .4} spill={a} jetShadow={Math.max(0, 1 - t * 2.5)} mid={<Trio t={t} T={T} v={v} beka={{ expr: 'shock', pose: 'sit', y: 880, x: 1150, look: [0, -1] }} alik={{ expr: 'shock', hx: .2, look: [.6, -.6] }}
       dias={{ expr: 'shock', hx: -.5, look: [-.8, -.6], arms: [{ hand: [60, 300], pose: 'fist', item: <g transform="rotate(180)"><path d="M-60,40 L60,40 Q70,0 20,-6 L-30,-6 Q-70,10 -60,40Z" fill="#e6e6ea" /></g> }, { hand: [100, 545], pose: 'relaxed' }] }} />} front={<AlikNote v={v} wet={1} />} />
   </Frame></AbsoluteFill>);
 };

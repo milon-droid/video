@@ -112,7 +112,7 @@ export const FacadeShot: React.FC<ShotP> = ({ t }) => {
 };
 
 // персонажи кухни: координаты мира
-const BEKA = { x: 1150, y: 760, s: 1 }, ALIK = { x: 560, y: 1040, s: 1 }, DIAS = { x: 1760, y: 810, s: 1 }; // v16b: Алихан снова за своим столом с монитором (сидит), рост у всех одинаковый
+const BEKA = { x: 1150, y: 760, s: 1 }, ALIK = { x: 560, y: 1040, s: 1 }, DIAS = { x: 1990, y: 760, s: 1 }; // v16b: Алихан снова за своим столом с монитором (сидит), рост у всех одинаковый
 type K = { t: number; T: number; L?: any; beka?: any; alik?: any; dias?: any };
 // v16: «Алихан готовится к рубежке — показать»: сидит за столом, ноутбук с учебным сайтом, пишет в тетради, смотрит в экран.
 // study=false — реакция (смотрит на остальных), руки остаются на столе
@@ -149,7 +149,10 @@ export const StudyAlik: React.FC<{ t: number; T: number; L?: any; study?: boolea
     <Person who="alik" x={x} y={y} s={s} pose="sit" t={t} hx={hx ?? (study ? .3 : -.2)} expr={expr ?? 'focus'} talk={tk('alik', T)} seed={2} L={L} look={look ?? (study ? [.5, .8] : [-.4, -.1])}
       rimId={rimId} arms={arms || [{ hand: [-120 + wr, 418], pose: 'fist', view: 'back', item: <g transform="rotate(-30)"><rect x={-3} y={-46} width={7} height={60} rx={3} fill="#1d3fa8" /><path d="M-3,14 L4,14 L0.5,24Z" fill="#222" /></g> }, { hand: [70, 404], pose: 'relaxed', view: 'back', curlAdd: 18 }]} />
   </g>); };
-export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, alik = {}, dias = {} }) => (<Layer v={v}>
+// v16b: проверка «ноги ниже пола» (пользователь: Бека за столом, а ноги перед столом): стопы героя должны стоять на полу (старые коорд. 1760)
+const floorCheck = (who: string, o: any, d: { y: number; s: number }) => { if (!o || typeof o !== 'object') return; const y = o.y ?? d.y, s = o.s ?? d.s, p = o.pose || 'stand';
+  const foot = y + (p === 'stand' ? 1000 : 880) * s; if (Math.abs(foot - 1760) > 40 && !o.noFloor) throw new Error(`floorCheck: ${who} стопы на ${foot.toFixed(0)}, пол 1760 (поза ${p}) — герой провалится/повиснет`); };
+export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, alik = {}, dias = {} }) => { floorCheck('beka', beka, BEKA); floorCheck('dias', dias, DIAS); return (<Layer v={v}>
   <Chairs />
   {/* v16b: «сделай его сидящим» + «за компом спиной»: Алихан на стуле спиной к нам, лицом к монитору, печатает */}
   {alik !== false && !(alik && alik.come) && (typeof alik !== 'object' || !alik.face) && <g>
@@ -160,7 +163,7 @@ export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, al
   {alik && alik.come && <Person who="alik" t={t} seed={2} L={L} talk={tk('alik', T)} {...alik} />}
   {beka !== false && <Person who="beka" {...BEKA} t={t} expr="smile" talk={tk('beka', T)} seed={3} L={L} {...beka} />}
   {dias !== false && <Person who="dias" {...DIAS} t={t} hx={-.2} expr="neutral" talk={tk('dias', T)} seed={1} L={L} arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 400], pose: 'phone_grip', item: 'phone', itemOn: .3, wrist: -30 }]} {...dias} />}
-</Layer>);
+</Layer>); };
 const Tag: React.FC<{ t: number; at: number; x: number; y: number; name: string; note: string; col: string }> = ({ t, at, x, y, name, note, col }) => { const k = spr(t, at, { damping: 14 }); if (t < at) return null;
   return (<div style={{ position: 'absolute', left: x, top: y, transform: `scale(${k})`, transformOrigin: '0 50%' }}>
     <div style={{ display: 'inline-block', padding: '8px 18px', background: 'rgba(6,8,14,.78)', borderLeft: `6px solid ${col}`, borderRadius: 6 }}>
@@ -203,7 +206,7 @@ const DiasTag: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => 
       <span style={{ textDecoration: er > 0 ? 'line-through' : 'none', opacity: 1 - er * .55 }}>я по тебе скучаю</span> → пишет «ок»</div></div>); };
 // ── 4. КУХНЯ: Бека разливает кипяток, как бармен; бирки героев ──
 export const KitchenShot: React.FC<ShotP> = ({ t, T }) => {
-  const z = lerp(.64, .72, ease(t, 0, 5.2, io)); const cx = lerp(1130, 1100, ease(t, 0, 5)); const v: View = { cx, cy: 1000, z, dx: lerp(-110, 200, ease(t, 0, 5.2, io)), dy: lerp(-60, 30, ease(t, 0, 5.2, io)) };
+  const z = lerp(.56, .6, ease(t, 0, 5.2, io)); const cx = lerp(1130, 1100, ease(t, 0, 5)); const v: View = { cx, cy: 1000, z, dx: lerp(-130, -110, ease(t, 0, 5.2, io)), dy: lerp(-60, 30, ease(t, 0, 5.2, io)) };
   const pour = (t % 1.7) / 1.7; const kx = lerp(-90, 120, Math.floor(t / 1.7) % 3 / 2);
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen ironUp={false} t={t} v={v} mid={<Trio t={t} T={T} v={v} beka={{ expr: 'grin', arms: [{ hand: [-96, 545], pose: 'relaxed' }, { hand: [lerp(120, 250, ease(t, .2, .7)), lerp(520, 380, ease(t, .2, .7))], pose: 'presenting', view: 'palm' }] }} />}
