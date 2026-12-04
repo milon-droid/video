@@ -127,6 +127,12 @@ def gen(c):
         n = int(d * SR); t = np.arange(n) / SR; f = c.get("freq", 440.0) * p
         x = np.sin(2 * np.pi * f * t) + 0.28 * np.sin(2 * np.pi * 4.0 * f * t) * np.exp(-t * 30) + 0.12 * np.sin(2 * np.pi * 10 * f * t) * np.exp(-t * 60)
         return x * np.minimum(1, t / 0.002) * np.exp(-t * 6.5)
+    if ty == "scratch":  # зажёванная пластинка: быстрый спуск высоты «вжжик» + шорох иглы
+        d = d or 0.5
+        n = int(d * SR); t = np.arange(n) / SR; f = 900 * p * np.exp(-t * 7) + 60
+        ph = 2 * np.pi * np.cumsum(f) / SR; x = 0.6 * np.sign(np.sin(ph)) * 0.5 + 0.5 * np.sin(ph * 2.01)
+        x = x * (0.6 + 0.4 * np.sin(2 * np.pi * 18 * t)) + 0.25 * band(noise(n), 1500, 6000)
+        return x * np.minimum(1, t / 0.004) * np.exp(-t * 4)
     if ty == "step":
         n = int(0.09 * SR)
         x = lowpass(noise(n), 0.08) * 3 + 0.6 * sweep(120 * p, 60 * p, 0.09)

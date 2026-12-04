@@ -8,7 +8,7 @@ export const CAP = {
   h0: ['anchor', 'Оставайтесь дома! {Не выходите на улицу!}'],
   h1: ['beka', 'Вы... кого-нибудь...'],
   h2: ['beka', '{Жд-ёте?}'],
-  b1: ['beka', 'Ресторан {«У Беки»} открыт. В меню — говядина. {Как всегда.}'],
+  b0: ['beka', 'Ваш ужин {готов.}'],
   b2: ['beka', 'Мам, {потом, потом}...'],
   a1: ['alik', 'Не мешайте. У меня завтра {рубежка}.'],
   b3: ['beka', 'Кто вообще носит часы, которые {надо заводить?}'],
@@ -53,8 +53,8 @@ export const SPEC = [
   ['title', 4.0, [], [[0, 'hum50', .25, { dur: 1.7 }], [.2, 'hum50', .3, { dur: 1.4, attack: 1.2 }], [1.6, 'powerdown', .55, { dur: 1.1 }], [2.5, 'impact-deep-hard', .5], [2.55, 'cinematic-thunder-big', .25]], { clock: null }],
   ['facade', 4.8, [], [[0, 'bsb-city-center', .45, { dur: 5.6 }], [.6, 'bsb-bird-wings-flight', .5], [1.3, 'bsb-bird-wings-flight-2', .55], [2.4, 'bsb-bird-wings-flight', .45], [2.2, 'horn', .12, { dur: .4 }]], { clock: '19:58', net: 1 }],
   // v16: «после адресника — изысканная готовка сверху, зум-аут — доширак»; шутка про говядину убрана
-  ['cook', 6.6, [], [[.05, 'swish-hard', .5], [.25, 'swish-hard', .5], [.45, 'swish-hard', .5], [.65, 'swish-hard', .5], [.85, 'swish-hard', .5], [1.0, 'whoosh-fast-soft', .35], [1.1, 'transform-fill', .45], [1.9, 'whoosh-fast-soft', .35], [2.0, 'foley-paper-touch', .3], [2.7, 'whoosh-fast-soft', .35], [3.0, 'tone-ding-high', .5], [4.0, 'whoosh-medium-medium', .45], [5.25, 'oc-CERMImpt_CeramicSmallImpact_OS_01', .4]], { clock: '19:58', net: 1 }],
-  ['kitchen', 3.0, [], [[0, 'bsb-apartment-closed-window', .35, { dur: 5.4 }], [.3, 'bsb-hot-water-mug', .7, { dur: 2.2 }], [2.6, 'bsb-hot-water-mug', .55, { dur: 1.6, offset: 1 }], [4.3, 'foley-paper-slide', .5]], { clock: '19:58', net: 1 }],
+  ['cook', 5.0, [], [[.05, 'swish-hard', .5], [.25, 'swish-hard', .5], [.45, 'swish-hard', .5], [.65, 'swish-hard', .5], [.9, 'whoosh-fast-soft', .35], [1.0, 'transform-fill', .45], [1.7, 'whoosh-fast-soft', .35], [1.85, 'oc-CERMImpt_CeramicSmallImpact_OS_01', .35], [2.6, 'whoosh-fast-soft', .35], [2.7, 'click-tap-medium', .3], [2.95, 'click-tap-medium', .3], [3.6, 'tone-ding-high', .5]], { clock: '19:58', net: 1 }],
+  ['kitchen', 3.0, [['b0', .45]], [[0, 'scratch', .6, { dur: .55 }], [0, 'bsb-apartment-closed-window', .35, { dur: 5.4 }], [.3, 'bsb-hot-water-mug', .7, { dur: 2.2 }], [2.6, 'bsb-hot-water-mug', .55, { dur: 1.6, offset: 1 }], [4.3, 'foley-paper-slide', .5]], { clock: '19:58', net: 1 }],
   ['watch', 4.2, [['b2', 1.5]], [[.2, 'phone-vibrate-hand', .7], [.6, 'phone-vibrate-hand', .7], [1.1, 'swipe-fast-soft', .6], [1.2, 'click-tap-firm', .5], [2.4, 'click-tap-medium', .4], [2.6, 'notification-message-out-clear', .3]], { clock: '19:58', net: 1 }],
   ['alik', 3.4, [['a1', .5]], [[0, 'keyboard-letter-medium', .35], [.25, 'keyboard-letter-medium', .3], [.5, 'keyboard-letter-firm', .3], [1.0, 'keyboard-letter-medium', .3], [1.3, 'keyboard-letter-soft', .3]], { clock: '19:59', net: 1 }],
   ['grandpa', 5.8, [['b3', .4], ['a2', AF('b3', .25)]], [[0, 'time-clock', .45, { dur: 5.8 }], [1.8, 'whoosh-fast-soft', .3], [2.15, 'click-clip-medium', .3], [2.39, 'click-clip-medium', .3], [2.63, 'click-clip-medium', .3], [2.87, 'click-clip-medium', .3], [3.11, 'click-clip-medium', .3], [3.35, 'click-clip-medium', .3]], { clock: '19:59', net: 1 }],
@@ -154,7 +154,8 @@ const MUS = .5; // v12: «фоновая музыка очень громкая�
 const music = (file, t0, t1, gain, from = 0, fade = .6) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain: +(gain * MUS).toFixed(3), from, dur: +(t1 - t0).toFixed(2), fin: .3, fout: fade, voice: false });
 music('m-deep.wav', S('hook'), S('hook') + 3.2, 1.7, 0, .02); CUES.push({ t: 0, type: 'drone', pitch: .7, gain: .5, dur: 3.2, attack: 2.8, release: .02 });                // v14: «нет напряжённой музыки в хуке» — тревога под выпуск, обрыв вместе с ТВ
 music('m-badthing.wav', S('title'), S('facade') + .3, .55, 0);                // v13: хук — без музыки (ТВ → обрыв → тишина → стук)                      // хук и заставка: удар-саспенс
-music('m-lofi.wav', S('kitchen') - .2, S('ripple') + .4, .42, 6);          // мирная кухня
+music('m-lofi.wav', S('cook'), S('kitchen') + .05, .9, 30, .02);            // v16: вайб-песня под готовку шефа — обрыв «пластинкой»
+music('m-lofi.wav', S('kitchen') + 1.2, S('ripple') + .4, .42, 6);          // мирная кухня
 music('m-doubts.wav', S('under') + 1.0, S('tvOn') + 4.0, .5, 0);           // гул → истребитель → нет сети (синт-тревога)
 music('m-darkest.wav', S('tvOn') + 4.1, E('final'), .5, 8, .04);             // v13: обрыв при блэкауте               // экстренный выпуск
 music('m-emptycity.wav', S('wave') + .2, E('how'), .5, 20);                // v15: вместо хоррор-трека — «мёртвый город» (тема блэкаута)

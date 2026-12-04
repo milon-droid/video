@@ -10,7 +10,7 @@ import { CloseArm } from './arm';
 import { usePlates, PImg, Cam } from './plates';
 import { Kitchen, CityView, Layer, View } from './sets';
 import { ChatScreen, FeedScreen, WatchFace, Dossier } from './ui';
-import { Trio } from './ShotsA';
+import { Trio, AlikDesk } from './ShotsA';
 import { fit, textW } from './fit';
 import { ToyShow, Studio, Footage, MapNews, Lower, TvFrame, TVW, TVH } from './tv';
 
@@ -35,7 +35,7 @@ export const Eat: React.FC<ShotP> = ({ t, T }) => {
     <path d={`M-14,${8 + drop * 40} q6,30 0,60 M-4,${10 + drop * 40} q-6,34 2,70 M6,${8 + drop * 40} q6,30 -2,64 M14,${10 + drop * 40} q-4,24 2,52`} stroke="#f3d98e" strokeWidth={5} fill="none" strokeLinecap="round" opacity={1 - drop} /></g>;
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen ironUp={false} t={t} v={v} spill={a * .6} mid={<Trio t={t} T={T} v={v} beka={{ y: lerp(760, 1000, sit), pose: 'sit', expr: t < 1.4 ? 'grin' : 'worried', look: t < 1.4 ? [.2, .2] : [.1, 1], hx: .1,
-      arms: [{ hand: [lerp(70, 40, lift), lerp(430, 150, lift) + drop * 160], pose: 'fist', view: 'back', item: fork }, { hand: [-110, 430], pose: 'relaxed', view: 'back', curlAdd: 12 }] }} />} />
+      arms: [{ hand: [lerp(70, 40, lift), lerp(430, 150, lift) + drop * 160], pose: 'fist', view: 'back', item: fork }, { hand: [-110, 430], pose: 'relaxed', view: 'back', curlAdd: 12 }] }} />} front={<AlikDesk t={t} v={v} />} />
   </Frame></AbsoluteFill>);
 };
 // крупно: стакан трясёт, бульон плещется через край, течёт по стенке, лужа растёт
@@ -47,13 +47,18 @@ export const Ripple: React.FC<ShotP> = ({ t }) => {
       <ellipse cx={0} cy={300} rx={760} ry={230} fill="#d8cfb8" /><ellipse cx={0} cy={300} rx={760} ry={230} fill="url(#oilR)" opacity={.5} />
       <defs><pattern id="oilR" width={60} height={60} patternUnits="userSpaceOnUse"><rect width={30} height={60} fill="#c9665a" opacity={.35} /><rect width={60} height={30} fill="#c9665a" opacity={.35} /></pattern>
         <linearGradient id="brothF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e8a84a" stopOpacity=".95" /><stop offset="1" stopColor="#c07a2a" stopOpacity=".85" /></linearGradient></defs>
+      {/* v16: тетрадь Алихана рядом со стаканом — бульон затекает на конспект, чернила расплываются */}
+      <g transform="translate(-40,560) rotate(6) scale(1.15)"><path d="M-160,-70 L210,-70 L250,120 L-200,120Z" fill="#f6f3ea" /><path d="M-160,-70 L210,-70 L250,120 L-200,120Z" fill="none" stroke="#c9b8a0" strokeWidth={3} />
+        {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${-150 - i * 7},${-48 + i * 28} L${210 + i * 7},${-48 + i * 28}`} stroke="#c9d8ee" strokeWidth={2} />)}
+        {['lim sin x / x = 1', '(1 + 1/n)ⁿ → e', 'f\'(x) = lim Δy/Δx'].map((tx, i) => <text key={i} x={-130 - i * 6} y={-30 + i * 44} fontFamily="JBM" fontWeight={800} fontSize={26} fill="#1d3fa8" opacity={1 - pud * .6 * (i < 2 ? 1 : .4)} style={{ filter: `blur(${pud * (i < 2 ? 3 : 1)}px)` }}>{tx}</text>)}
+        <ellipse cx={60} cy={20} rx={pud * 210} ry={pud * 90} fill="#d89a3a" opacity={.55 * pud} /><ellipse cx={90} cy={30} rx={pud * 110} ry={pud * 46} fill="#c07a2a" opacity={.4 * pud} /></g>
       {/* лужа бульона на клеёнке */}
-      <ellipse cx={120} cy={430} rx={60 + pud * 300} ry={14 + pud * 70} fill="url(#brothF)" opacity={pud} />
+      <ellipse cx={-60} cy={470} rx={60 + pud * 260} ry={14 + pud * 70} fill="url(#brothF)" opacity={pud * .8} />
       {Array.from({ length: 6 }, (_, i) => <ellipse key={i} cx={120 + Math.cos(i * 1.1) * pud * 240} cy={430 + Math.sin(i * 1.1) * pud * 50} rx={10} ry={4} fill="#fff6d8" opacity={.5 * pud} />)}
       <g transform={`translate(0,-60) rotate(${Math.sin(t * 31) * 2.5 * a})`}><NoodleCup t={t} k={2} a={a} fork={false} />
         {/* волна бульона над ободом и струи по стенке */}
         <path d={`M-250,${-6 - Math.sin(t * 24) * 26 * sl} Q-120,${-50 * sl - Math.sin(t * 24 + 1) * 20} 0,${-14} Q140,${-60 * sl + Math.sin(t * 24) * 22} 290,${-10 * sl}`} stroke="url(#brothF)" strokeWidth={30 * sl} fill="none" strokeLinecap="round" />
-        {[[170, 0], [230, .25], [110, .5]].map(([x, d], i) => { const k = ease(t, .6 + d, 1.5 + d); return <path key={i} d={`M${x},${10} Q${x + 30},${200 * k} ${x - 10 + i * 20},${480 * k}`} stroke="url(#brothF)" strokeWidth={22 - i * 4} fill="none" strokeLinecap="round" opacity={k > 0 ? 1 : 0} />; })}
+        {[[-170, 0], [-230, .25], [-110, .5]].map(([x, d], i) => { const k = ease(t, .6 + d, 1.5 + d); return <path key={i} d={`M${x},${10} Q${x + 30},${200 * k} ${x - 10 + i * 20},${480 * k}`} stroke="url(#brothF)" strokeWidth={22 - i * 4} fill="none" strokeLinecap="round" opacity={k > 0 ? 1 : 0} />; })}
         {Array.from({ length: 8 }, (_, i) => { const p = ((t * 2.2 + i / 8) % 1); return sl > .2 ? <circle key={'d' + i} cx={-200 + i * 60 + Math.sin(i) * 20} cy={-40 - Math.sin(p * Math.PI) * 120} r={7 + (i % 3) * 3} fill="#e8a84a" opacity={.9} /> : null; })}</g>
     </g>
   </Frame></AbsoluteFill>);
@@ -157,7 +162,7 @@ export const ShakeShot: React.FC<ShotP> = ({ t, T }) => {
   const a = 1 - win(t, .5, 1.4); const [sx, sy] = [Math.sin(t * 61) * 14 * a, Math.cos(t * 53) * 10 * a]; const v: View = { cx: 1250, cy: 1050, z: .7, dx: sx + lerp(160, -120, ease(t, 0, 3.3)), dy: sy + 150, rot: Math.sin(t * 30) * a };
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen t={t} v={v} swing={2.5 * a + .4} spill={a} jetShadow={Math.max(0, 1 - t * 2.5)} mid={<Trio t={t} T={T} v={v} beka={{ expr: 'shock', y: 1060, x: 1080, look: [0, -1] }} alik={{ expr: 'shock', hx: .2, look: [.6, -.6] }}
-      dias={{ expr: 'shock', hx: -.5, look: [-.8, -.6], arms: [{ hand: [60, 300], pose: 'fist', item: <g transform="rotate(180)"><path d="M-60,40 L60,40 Q70,0 20,-6 L-30,-6 Q-70,10 -60,40Z" fill="#e6e6ea" /></g> }, { hand: [100, 545], pose: 'relaxed' }] }} />} />
+      dias={{ expr: 'shock', hx: -.5, look: [-.8, -.6], arms: [{ hand: [60, 300], pose: 'fist', item: <g transform="rotate(180)"><path d="M-60,40 L60,40 Q70,0 20,-6 L-30,-6 Q-70,10 -60,40Z" fill="#e6e6ea" /></g> }, { hand: [100, 545], pose: 'relaxed' }] }} />} front={<AlikDesk t={t} v={v} wet={1} />} />
   </Frame></AbsoluteFill>);
 };
 

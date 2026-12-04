@@ -111,27 +111,34 @@ export const FacadeShot: React.FC<ShotP> = ({ t }) => {
 };
 
 // персонажи кухни: координаты мира
-const BEKA = { x: 1150, y: 760, s: 1 }, ALIK = { x: 650, y: 924, s: .95 }, DIAS = { x: 1760, y: 810, s: .95 };
+const BEKA = { x: 1150, y: 760, s: 1 }, ALIK = { x: 880, y: 900, s: .95 }, DIAS = { x: 1760, y: 810, s: .95 };
 type K = { t: number; T: number; L?: any; beka?: any; alik?: any; dias?: any };
 // v16: «Алихан готовится к рубежке — показать»: сидит за столом, ноутбук с учебным сайтом, пишет в тетради, смотрит в экран.
 // study=false — реакция (смотрит на остальных), руки остаются на столе
-export const StudyAlik: React.FC<{ t: number; T: number; L?: any; study?: boolean; expr?: any; look?: [number, number]; hx?: number; x?: number; y?: number; s?: number }> = ({ t, T, L = {}, study: st0, expr, look, hx, x = ALIK.x, y = ALIK.y, s = ALIK.s }) => {
-  const study = st0 ?? !look; const wr = study ? Math.sin(t * 9) * 5 : 0, line = study ? (t * .9) % 1 : 0; const scr = (L.dark ?? 0) < .5 ? 1 : .4;
-  return (<g>
-    {/* спинка стула за спиной */}
-    <g transform={`translate(${x},${y}) scale(${s})`}><rect x={-150} y={130} width={18} height={330} rx={6} fill="#5a3a24" /><rect x={132} y={130} width={18} height={330} rx={6} fill="#5a3a24" /><rect x={-158} y={120} width={316} height={34} rx={10} fill="#6e4a2e" /></g>
-    <Person who="alik" x={x} y={y} s={s} pose="sit" t={t} hx={hx ?? (study ? .3 : -.2)} expr={expr ?? 'focus'} talk={tk('alik', T)} seed={2} L={L} look={look ?? (study ? [.5, .8] : [-.4, -.1])}
-      arms={[{ hand: [-120 + wr, 418], pose: 'fist', view: 'back', item: <g transform="rotate(-30)"><rect x={-3} y={-46} width={7} height={60} rx={3} fill="#1d3fa8" /><path d="M-3,14 L4,14 L0.5,24Z" fill="#222" /></g> }, { hand: [70, 404], pose: 'relaxed', view: 'back', curlAdd: 18 }]} />
+// стулья у стола (v16: «поставь около стола стулья») — спинки за столом
+export const Chairs: React.FC<{ xs?: number[] }> = ({ xs = [ALIK.x, 1150, 1420] }) => (<g>{xs.map((x, i) => <g key={i} transform={`translate(${x},${ALIK.y}) scale(${ALIK.s})`}>
+  <rect x={-150} y={130} width={18} height={330} rx={6} fill="#5a3a24" /><rect x={132} y={130} width={18} height={330} rx={6} fill="#5a3a24" /><rect x={-158} y={120} width={316} height={34} rx={10} fill="#6e4a2e" /><rect x={-150} y={230} width={300} height={16} rx={6} fill="#5a3a24" /></g>)}</g>);
+// ноутбук и тетрадь Алихана на столе — рисуются поверх столешницы (Kitchen front); wet — тетрадь залита бульоном
+export const AlikDesk: React.FC<{ t: number; v: View; L?: any; wet?: number; x?: number; y?: number; s?: number }> = ({ t, v, L = {}, wet = 0, x = ALIK.x, y = ALIK.y, s = ALIK.s }) => { const line = (t * .9) % 1; const scr = (L.dark ?? 0) < .5 ? 1 : .4;
+  return (<Layer v={v}>
     <g transform={`translate(${x},${y}) scale(${s})`}>
       {/* тетрадь в клетку: строчки дописываются */}
       <path d="M-210,404 L-60,404 L-50,432 L-224,432Z" fill="#f6f3ea" /><path d="M-137,404 L-137,432" stroke="#c9b8a0" strokeWidth={3} />
-      {[0, 1, 2].map(i => <path key={i} d={`M${-206 + i * 2},${410 + i * 7} l${i < 2 ? 60 : 60 * line},0`} stroke="#1d3fa8" strokeWidth={2.5} />)}
+      {wet > 0 && <><path d="M-200,406 L-70,406 L-62,430 L-214,430Z" fill="#e0a848" opacity={.55 * wet} /><ellipse cx={-120} cy={430} rx={110 * wet} ry={10 * wet} fill="#e0a848" opacity={.6} /></>}
+      {[0, 1, 2].map(i => <path key={i} d={`M${-206 + i * 2},${410 + i * 7} l${i < 2 ? 60 : 60 * line},0`} stroke="#1d3fa8" strokeWidth={2.5 + wet * 3} opacity={1 - wet * .5} />)}
       {/* ноутбук: крышка спиной к камере, светится лого; свет экрана — на лицо */}
       <path d="M-6,408 L176,408 L168,272 L2,272Z" fill="#a9afb9" /><path d="M-6,408 L176,408 L172,398 L-2,398Z" fill="#7d838e" /><circle cx={86} cy={334} r={12} fill="#fff" opacity={.75 * scr} />
       <ellipse cx={30} cy={10} rx={120} ry={110} fill="#bfe0ff" opacity={.16 * scr} style={{ mixBlendMode: 'screen' } as any} />
     </g>
+  </Layer>); };
+export const StudyAlik: React.FC<{ t: number; T: number; L?: any; study?: boolean; expr?: any; look?: [number, number]; hx?: number; x?: number; y?: number; s?: number; arms?: any; rimId?: string }> = ({ t, T, L = {}, study: st0, expr, look, hx, arms, rimId, x = ALIK.x, y = ALIK.y, s = ALIK.s }) => {
+  const study = st0 ?? !look; const wr = study ? Math.sin(t * 9) * 5 : 0, line = study ? (t * .9) % 1 : 0; const scr = (L.dark ?? 0) < .5 ? 1 : .4;
+  return (<g>
+    <Person who="alik" x={x} y={y} s={s} pose="sit" t={t} hx={hx ?? (study ? .3 : -.2)} expr={expr ?? 'focus'} talk={tk('alik', T)} seed={2} L={L} look={look ?? (study ? [.5, .8] : [-.4, -.1])}
+      rimId={rimId} arms={arms || [{ hand: [-120 + wr, 418], pose: 'fist', view: 'back', item: <g transform="rotate(-30)"><rect x={-3} y={-46} width={7} height={60} rx={3} fill="#1d3fa8" /><path d="M-3,14 L4,14 L0.5,24Z" fill="#222" /></g> }, { hand: [70, 404], pose: 'relaxed', view: 'back', curlAdd: 18 }]} />
   </g>); };
 export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, alik = {}, dias = {} }) => (<Layer v={v}>
+  <Chairs />
   {alik !== false && <StudyAlik t={t} T={T} L={L} {...(typeof alik === 'object' ? alik : {})} />}
   {beka !== false && <Person who="beka" {...BEKA} t={t} expr="smile" talk={tk('beka', T)} seed={3} L={L} {...beka} />}
   {dias !== false && <Person who="dias" {...DIAS} t={t} hx={-.2} expr="neutral" talk={tk('dias', T)} seed={1} L={L} arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 400], pose: 'phone_grip', item: 'phone', itemOn: .3, wrist: -30 }]} {...dias} />}
@@ -181,9 +188,9 @@ export const KitchenShot: React.FC<ShotP> = ({ t, T }) => {
   const z = lerp(.64, .72, ease(t, 0, 5.2, io)); const cx = lerp(1130, 1100, ease(t, 0, 5)); const v: View = { cx, cy: 1000, z, dx: lerp(-110, 200, ease(t, 0, 5.2, io)), dy: lerp(-60, 30, ease(t, 0, 5.2, io)) };
   const pour = (t % 1.7) / 1.7; const kx = lerp(-90, 120, Math.floor(t / 1.7) % 3 / 2);
   return (<AbsoluteFill><Frame bg="#1a1210">
-    <Kitchen ironUp={false} t={t} v={v} mid={<Trio t={t} T={T} v={v} beka={{ expr: 'grin', arms: [{ hand: [kx - 40, 500], pose: 'cup_grip', item: 'cup' }, { hand: [100, 545], pose: 'relaxed' }] }} />}
-      front={<Layer v={v} f={1.06}>{Array.from({ length: 3 }, (_, i) => <g key={i}>{Array.from({ length: 3 }, (_, j) => { const p = (t * .6 + j / 3 + i * .2) % 1; return <ellipse key={j} cx={820 + i * 260 + Math.sin(p * 8 + i) * 20} cy={1400 - p * 300} rx={30 + p * 30} ry={20 + p * 20} fill="#fff" opacity={.22 * (1 - p)} />; })}</g>)}
-        <path d={`M${1150 + kx - 60},${1290} q-10,60 ${-20},${120}`} stroke="#cfe6ff" strokeWidth={8} opacity={pour < .7 ? .6 : 0} fill="none" /></Layer>} />
+    <Kitchen ironUp={false} t={t} v={v} mid={<Trio t={t} T={T} v={v} beka={{ expr: 'grin', arms: [{ hand: [-96, 545], pose: 'relaxed' }, { hand: [lerp(120, 250, ease(t, .2, .7)), lerp(520, 380, ease(t, .2, .7))], pose: 'presenting', view: 'palm' }] }} />}
+      front={<><AlikDesk t={t} v={v} /><Layer v={v} f={1.06}>{Array.from({ length: 3 }, (_, i) => <g key={i}>{Array.from({ length: 3 }, (_, j) => { const p = (t * .6 + j / 3 + i * .2) % 1; return <ellipse key={j} cx={820 + i * 260 + Math.sin(p * 8 + i) * 20} cy={1400 - p * 300} rx={30 + p * 30} ry={20 + p * 20} fill="#fff" opacity={.22 * (1 - p)} />; })}</g>)}
+        </Layer></>} />
   </Frame>
   </AbsoluteFill>);
 };
