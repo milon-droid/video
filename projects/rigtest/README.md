@@ -9,3 +9,10 @@
   рендер `node ../../../tools/render.mjs scene.html -o render/test-720.mp4 --scale 0.6667` (≈15 с).
 - Итог: колени/локти гнутся плавно (меш), руки на столе держатся точно. Слабо: «руки за голову» в профиль закрывают лицо,
   ближний локоть лёжа уходит в диван, поворот — сплющиванием, рисовка профиля новая (не из сериала).
+
+## Тест №2 — CMU mocap (записи движений реальных людей) + профиль Диаса в стиле Blackout
+- Данные: CMU Graphics Lab Motion Capture (бесплатно, в т.ч. для коммерции). BVH → вид сбоку: `mocap/mocap.py`.
+- Сборка сцены: `python3 mocap/build.py` → `pose.json` (копия в `blackout/remotion/src/rigtest/pose.json`), с проверкой суставов и касаний.
+- Из записей: сесть на стул (14_31), встать, ходьба (07_01), сесть на диван. Вручную по ключам + автопроверки: ноги на стол, лечь на диван.
+- Рисовка: `blackout/remotion/src/rigtest/ProfileDias.tsx` (Cel, rimLit, Hand из arm.tsx), сцена `MocapTest.tsx`, композиции MocapTest / MocapTest-720.
+- Эмоции анфас: `blackout/remotion/src/s1/EmoTest.tsx` (параметры лица `bs` в rig.tsx).

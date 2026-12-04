@@ -50,7 +50,7 @@ export const Cel: React.FC<{ d: string; c: string; lt: LT; off?: number; id: str
     <path d={d} fill={lt.d > .5 ? 'url(#formD)' : 'url(#formL)'} style={{ mixBlendMode: 'soft-light' } as any} /><path d={d} fill="url(#formAO)" /></g>
 </g>);
 // конечность одной формой через сустав: A (ra) → B (rb) → C (rc)
-const limb = (ax: number, ay: number, bx: number, by: number, cx: number, cy: number, ra: number, rb: number, rc: number) => {
+export const limb = (ax: number, ay: number, bx: number, by: number, cx: number, cy: number, ra: number, rb: number, rc: number) => {
   const n = (x1: number, y1: number, x2: number, y2: number) => { const a = Math.atan2(y2 - y1, x2 - x1); return [-Math.sin(a), Math.cos(a)]; };
   const [n1x, n1y] = n(ax, ay, bx, by), [n2x, n2y] = n(bx, by, cx, cy); let mx = n1x + n2x, my = n1y + n2y; const ml = Math.hypot(mx, my) || 1; mx /= ml; my /= ml;
   return `M${ax + n1x * ra},${ay + n1y * ra} Q${bx + mx * rb * 1.05},${by + my * rb * 1.05} ${cx + n2x * rc},${cy + n2y * rc} A${rc},${rc} 0 0 0 ${cx - n2x * rc},${cy - n2y * rc} Q${bx - mx * rb * 1.05},${by - my * rb * 1.05} ${ax - n1x * ra},${ay - n1y * ra} A${ra},${ra} 0 0 0 ${ax + n1x * ra},${ay + n1y * ra}Z`; };
@@ -74,7 +74,7 @@ const BROW: Record<Expr, [number, number]> = { neutral: [0, 0], smile: [-3, 4], 
 // 2026-12-04: плавные «ползунки» лица (как blendshapes MediaPipe/ARKit). Без bs — прежние выражения.
 // smile −1..1, jaw 0..1 (рот), brow/browR — высота/наклон бровей (как BROW), open — раскрытие век, squint 0..1 — нижнее веко вверх (смех),
 // pupil — размер радужки, blush/sweat/tear 0..1
-export type BS = { smile?: number; jaw?: number; brow?: number; browR?: number; open?: number; squint?: number; pupil?: number; blush?: number; sweat?: number; tear?: number };
+export type BS = { smile?: number; jaw?: number; brow?: number; browR?: number; open?: number; squint?: number; pupil?: number; blush?: number; sweat?: number; tear?: number; round?: number; grim?: number };
 export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; hx?: number; look?: [number, number]; seed?: number; lt: LT; glare?: string; uid: string; bs?: BS }> = ({ who, t, expr = 'neutral', talk, hx = 0, look = [0, 0], seed = 1, lt, glare, uid, bs }) => {
   const P = LOOKS[who]; const ox = hx * 22; const bl = blink(t, seed); const [bY, bR] = bs?.brow != null ? [bs.brow, bs.browR ?? 0] : BROW[expr]; const ink = '#1a1020'; const d = lt.d;
   const mo0 = talk ? clamp(.22 + .55 * Math.abs(noise('m' + who, t, 9)) + .2 * Math.sin(t * 17)) : expr === 'shock' ? .8 : expr === 'grin' ? .4 : 0;
@@ -106,12 +106,18 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
       {P.glam ? <path d={`M-30,${-34 + bY} Q2,${-54 + bY - bR * .3} 36,${-40 + bY + bR * .45} Q4,${-46 + bY - bR * .3} -30,${-30 + bY}Z`} fill="#4A2416" stroke="#4A2416" strokeWidth={2} strokeLinejoin="round" /> :
       <path d={`M-32,${-36 + bY - sx * 0} Q0,${-48 + bY - bR * .3} 34,${-38 + bY + bR * .45} Q2,${-40 + bY - bR * .3} -32,${-30 + bY}Z`} fill={P.fem ? '#3a2226' : P.hair} stroke={P.fem ? '#3a2226' : P.hair} strokeWidth={P.fem || P.glasses ? 3 : P.adult ? 2.5 : 6} strokeLinejoin="round" transform={P.vline ? 'translate(0,-3) scale(1.04,1.08)' : undefined} />}
     </g>); };
-  const mw = 24 + smile * 5;
+  const mw = (24 + smile * 5) * (1 - .35 * (bs?.round ?? 0)); const grim = bs?.grim ?? 0;
   return (<g>
     {eye(-1)}{eye(1)}
     <path d={`M${ox * 1.15 + 4},10 Q${ox * 1.25 + 12},32 ${ox * 1.15 + 4},38 L${ox * 1.15 - 8},38`} fill="none" stroke={lt.sh(P.skin)} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
     <ellipse cx={ox * 1.15 - 2} cy={28} rx={6} ry={4} fill="#fff" opacity={.25 * (1 - d)} />
     <g transform={`translate(${ox * 1.1},60)`}>
+      {grim > .3 ? (() => { const gw = 30 + grim * 10, gh = 8 + (bs?.jaw ?? 0) * 18; /* страх/напряжение: растянутый рот, зубы сжаты, уголки вниз */
+        return <g><path d={`M${-gw},${4} Q${-gw * .5},${-gh * .55} 0,${-gh * .5} Q${gw * .5},${-gh * .55} ${gw},${4} Q${gw * .55},${gh + 2} 0,${gh + 3} Q${-gw * .55},${gh + 2} ${-gw},${4}Z`} fill="#3a1018" stroke={ink} strokeWidth={3} strokeLinejoin="round" />
+          <path d={`M${-gw * .82},${2} Q0,${-gh * .35} ${gw * .82},${2} L${gw * .8},${2 + gh * .42} Q0,${gh * .2} ${-gw * .8},${2 + gh * .42}Z`} fill="#fbf4ee" />
+          <path d={`M${-gw * .78},${2 + gh * .42} Q0,${gh * .2} ${gw * .78},${2 + gh * .42} L${gw * .7},${gh * .95} Q0,${gh * 1.05} ${-gw * .7},${gh * .95}Z`} fill="#f1e6dc" />
+          {[-.5, -.17, .17, .5].map(u => <path key={u} d={`M${u * gw},${-gh * .2} L${u * gw},${gh * .9}`} stroke="#c9b9ad" strokeWidth={1.4} />)}
+          <path d={`M${-gw - 4},${2} q-6,6 -8,12 M${gw + 4},${2} q6,6 8,12`} stroke={ink} strokeWidth={2.5} fill="none" strokeLinecap="round" opacity={.6} /></g>; })() : <>
       {mo > .08 && smile <= 0 ? <>{/* v11: тревожный/нейтральный рот — овал с опущенными уголками, без «улыбки» */}
         <path d={`M${-mw * .5},${4} Q${-mw * .52},${-4 - mo * 4} 0,${-3 - mo * 3} Q${mw * .52},${-4 - mo * 4} ${mw * .5},${4} Q${mw * .44},${10 + mo * 22} 0,${12 + mo * 24} Q${-mw * .44},${10 + mo * 22} ${-mw * .5},${4}Z`} fill="#4a1420" stroke={ink} strokeWidth={3} strokeLinejoin="round" />
         {mo > .3 && <path d={`M${-mw * .34},${-1 - mo * 2} Q0,${-3 - mo * 3} ${mw * .34},${-1 - mo * 2} L${mw * .3},${1} Q0,${0} ${-mw * .3},${1}Z`} fill="#fbf4ee" opacity={.9} />}
@@ -125,6 +131,7 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
         <path d={`M${-mw * .66},${-smile * 5 + 1} Q0,${smile * 4 + 3} ${mw * .66},${-smile * 5 + 1} Q${mw * .45},${smile * 5 + 10} 0,${smile * 5 + 11} Q${-mw * .45},${smile * 5 + 10} ${-mw * .66},${-smile * 5 + 1}Z`} fill="#D45A72" />
         <ellipse cx={4} cy={smile * 5 + 6} rx={6} ry={2} fill="#fff" opacity={.55} /><path d={`M${-mw * .72},${-smile * 5} Q0,${smile * 4 + 1} ${mw * .72},${-smile * 5}`} stroke="#7A2034" strokeWidth={2} fill="none" /></g>}
       {P.fem && !P.glam && mo <= .08 && <path d={`M${-mw * .6},${-smile * 5 + 1} Q0,${smile * 8 + 9} ${mw * .6},${-smile * 5 + 1}Z`} fill="#c4505e" opacity={.85} />}
+    </>}
     </g>
     {P.stubble && <g transform={`translate(${ox * 1.05},0)`} fill={P.stubble} opacity={.2 * (1 - d * .5)}><path d="M-80,26 Q-82,94 -42,118 Q0,134 42,118 Q82,94 80,26 Q72,70 54,90 Q30,106 0,108 Q-30,106 -54,90 Q-72,70 -80,26Z" /><path d="M-26,52 Q0,42 26,52 Q0,58 -26,52Z" opacity={1.4} /></g>}
     {P.beard && <g transform={`translate(${ox * 1.05},0)`}><path d="M-74,66 Q-66,140 0,150 Q66,140 74,66 Q52,104 0,106 Q-52,104 -74,66Z" fill={lt.lit(P.beard)} /><path d="M-20,92 Q0,124 20,92 Q0,100 -20,92Z" fill={lt.sh(P.beard)} opacity={.5} /></g>}
