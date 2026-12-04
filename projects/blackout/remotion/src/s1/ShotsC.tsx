@@ -93,11 +93,22 @@ export const Go: React.FC<ShotP> = ({ t, T }) => {
 };
 
 // ── 28. ПРИЗНАНИЕ: «Ты мне очень нравишься» → не доставлено → вспышка сети → «Не выходи из дома» ──
+// v16c: «на телефоне кадре 8 секунд — с монтажом что-то придумай, чтобы не висели»: экран ↔ лицо Диаса в свете телефона
+const FACE_CUTS: [number, number, string, [number, number]][] = [[0, 1.3, 'focus', [0, .6]], [3.5, 4.5, 'worried', [0, .5]], [5.8, 6.4, 'shock', [0, .5]], [7.6, 99, 'sad', [0, .4]]];
+const PhoneFace: React.FC<{ t: number; lt: number; T: number; expr: string; look: [number, number]; flash: number }> = ({ t, lt, T, expr, look, flash }) => { const [hx, hy] = handheld(t, 2.5, 'pf');
+  return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
+    <g style={{ filter: 'blur(12px)' }}><Kitchen t={t} v={{ cx: 1700, cy: 800, z: 1.4 }} dark={1} /></g>
+    <g transform={`translate(${540 + hx},${700 + hy}) scale(${lerp(1, 1.07, clamp(lt / 2))}) translate(-540,-700)`}>
+      <Person who="dias" x={540} y={760} s={2.0} t={t} hx={-.05} expr={expr as any} talk={tk('dias', T)} seed={1} look={look} L={{ dark: .95 }} rimId="rimCold"
+        arms={[{ hand: [-60, 470], pose: 'relaxed' }, { hand: [50, 330], pose: 'phone_grip', item: 'phone', wrist: -20 }]} /></g>
+    <PhoneGlow x={600} y={1500} r={900} o={.55 + flash * .4} />
+  </Frame></AbsoluteFill>); };
 export const Confess: React.FC<ShotP> = ({ t, T }) => {
+  { const c = FACE_CUTS.find(([a, b]) => t >= a && t < b); if (c) return <PhoneFace t={t} lt={t - c[0]} T={T} expr={c[2]} look={c[3]} flash={t >= 4.6 && t < 4.8 ? 1 : 0} />; }
   const [hx, hy, hr] = handheld(t, 3, 'cf'); const fl = t >= 4.6 && t < 7.4; const flashK = t >= 4.6 && t < 4.8 ? 1 - (t - 4.6) * 5 : 0;
   return (<AbsoluteFill><Frame bg="#03050b">
     <g style={{ filter: 'blur(14px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 900, z: 1.2 }} dark={1} /></g>
-    <g transform={`translate(${77 + hx},${-40 + hy}) rotate(${hr}) scale(1.25)`}>
+    <g transform={`translate(${125 + hx},${-30 + hy}) rotate(${hr}) scale(1.12)`}>{/* v16c: телефон чуть меньше — субтитр под ним, не на поле ввода */}
       <ChatScreen t={t} clock="20:03" net={0} flash={fl} msgs={[
         { side: 'out', text: ['Ок, выхожу через 5 минут 🙂'], at: -1, time: '20:00', st: 'read' },
         { side: 'out', text: ['Ты видела самолёт?', 'У вас нормально?'], at: -1, time: '20:01', st: 'fail' },
@@ -108,7 +119,7 @@ export const Confess: React.FC<ShotP> = ({ t, T }) => {
     </g>
     <rect width={1080} height={1920} fill="#bfe8ff" opacity={flashK * .5} />
   </Frame>
-    {t > 4.7 && t < 7.4 && <div style={{ position: 'absolute', left: 0, right: 0, top: 1760, textAlign: 'center', fontFamily: 'Rub', fontWeight: 700, fontSize: 40, color: '#7dffb0', textShadow: '0 2px 8px #000' }}>на полсекунды появилась сеть</div>}
+    {t > 4.7 && t < 5.8 && <div style={{ position: 'absolute', left: 0, right: 0, top: 1760, textAlign: 'center', fontFamily: 'Rub', fontWeight: 700, fontSize: 40, color: '#7dffb0', textShadow: '0 2px 8px #000' }}>на полсекунды появилась сеть</div>}
   </AbsoluteFill>);
 };
 
