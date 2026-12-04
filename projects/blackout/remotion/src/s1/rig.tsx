@@ -2,6 +2,7 @@
 // Стиль: cel-shading — чёткая граница света и тени (тень = форма, сдвинутая от света), контровая кромка и контур фильтром,
 // крупные выразительные глаза с бликами, современные причёски с бликом и одежда (футболка, бомбер, олимпийка, овершот, кроссовки).
 // Начало координат — центр головы; голова ≈ 230 по высоте при s=1; пояс ≈ y 480; стопы ≈ y 1095 (сидя — ≈ 900).
+import { DB_HAIR } from './dbhair';
 import React, { useId } from 'react';
 import { blink, clamp, lerp, mix, noise } from '../anim';
 import { ArmRig, ArmSpec } from './arm';
@@ -195,6 +196,10 @@ const DiasHair: React.FC<{ lt: LT; o: number; c: string; hl: string; back?: bool
     const top = `M-112,4 Q-130,-80 -104,-130 Q-80,-176 -20,-176 Q10,-190 40,-176 Q100,-170 112,-110 Q126,-60 112,4`;
     return <g><Cel id={uid + 'h'} lt={lt} c={c} off={10} d={top + tipLine([[112, 4], [104, -20], [98, -6], [92, -44], [80, -62], [70, -78], [50, -76], [34, -100], [14, -92], [-6, -108], [-24, -90], [-44, -98], [-60, -76], [-78, -72], [-92, -46], [-100, -14], [-108, -22], [-112, 4]], o) + 'Z'} />
       {strands([[-80, -150, -70, -86, -16], [-40, -168, -24, -100, 14], [0, -172, 20, -100, -14], [40, -166, 56, -86, 14], [80, -140, 90, -60, -12], [-100, -110, -100, -30, 10], [100, -110, 100, -30, -10]])}{shine(`M${-60 + o * .4},-158 Q${-10 + o * .5},-178 ${50 + o * .5},-162`)}</g>; }
+  if (hv >= 11 && hv <= 16) { // v16: проба DiceBear Adventurer (CC BY 4.0, Lisa Wischofsky) — голова DiceBear (центр 366, макушка 163) → наша (0, −122)
+    if (back) return null; const k = ['short06', 'short10', 'short09', 'short01', 'short07', 'short08'][hv - 11];
+    const svg = DB_HAIR[k].replace(/HAIR/g, lt.lit(c)).replace(/LINE/g, lt.sh(c));
+    return <g transform={`translate(${o * .5},-128) scale(.43,.47) translate(-366,-163)`}><g transform="translate(-161 -83)" dangerouslySetInnerHTML={{ __html: svg }} /></g>; }
   if (hv === 10) return <ClumpHair lt={lt} o={o} c={c} back={back} uid={uid} skin={skin} />;
   if (hv === 9) { // J (v16, корейская стрижка по фото): объёмная текстурная чёлка до бровей с лёгким пробором, пышная макушка, виски короткие (ухо видно)
     if (back) return <path d="M-104,-10 Q-120,-150 0,-170 Q120,-150 104,-10 L96,24 L-96,24Z" fill={lt.sh(c)} />;
