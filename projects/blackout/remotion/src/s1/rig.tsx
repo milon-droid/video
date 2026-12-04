@@ -75,9 +75,9 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
   const mo = talk ? clamp(.22 + .55 * Math.abs(noise('m' + who, t, 9)) + .2 * Math.sin(t * 17)) : expr === 'shock' ? .8 : expr === 'grin' ? .4 : 0;
   const smile = expr === 'smile' || expr === 'grin' ? 1 : expr === 'hope' ? .35 : expr === 'sad' || expr === 'worried' ? -.6 : expr === 'annoyed' ? -.35 : 0;
   const open = expr === 'shock' ? 1.22 : expr === 'focus' || expr === 'annoyed' ? .8 : expr === 'smile' || expr === 'grin' ? .82 : 1;
-  const eye = (sx: number) => { const far = hx && sx === -Math.sign(hx); const k = far ? 1 - Math.abs(hx) * .3 : 1; const ex = sx * 40 + ox * (far ? .8 : 1.15), ey = 0; const h = 24 * (P.glam ? Math.max(open, .98) * 1.12 : open) * bl * (P.adult ? (P.vline ? .9 : P.pretty ? .8 : .66) : 1);
+  const eye = (sx: number) => { const far = hx && sx === -Math.sign(hx); const k = far ? 1 - Math.abs(hx) * .3 : 1; const ex = sx * 40 + ox * (far ? .8 : 1.15), ey = 0; const h = 24 * (P.glam ? Math.max(open, .98) * 1.12 : open) * bl * (P.adult ? (P.vline ? .74 : P.pretty ? .8 : .66) : 1);
     const ix = look[0] * 9, iy = look[1] * 6 + 2;
-    return (<g key={sx} transform={`translate(${ex},${ey}) scale(${k * sx},1)`}>
+    return (<g key={sx} transform={`translate(${ex},${ey}) scale(${k * sx * (P.vline ? 1.12 : 1)},1)`}>
       {P.glam && <path d={`M-34,2 Q-8,${-h - 22} 36,-6 Q8,${-h - 2} -34,2Z`} fill="#C8708A" opacity={.35} />}
       <clipPath id={`${uid}e${sx}`}><path d={`M-28,2 Q-6,${-h - 4} 28,-2 Q8,${h * .8} -28,2Z`} /></clipPath>
       <path d={`M-28,2 Q-6,${-h - 4} 28,-2 Q8,${h * .8} -28,2Z`} fill={mix('#fbf8f4', '#1d2a44', d * .7)} />
@@ -134,10 +134,39 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
 };
 
 // ── Диас: варианты причёски (выбор пользователя) ──
-export let DIAS_HV = 9; // v16: как на фото пользователя — объём вверх, чёлка набок, короткие виски // v16: «бабник» — объёмная укладка назад (G)
+export let DIAS_HV = 10; // v16: пряди-«клочья» с объёмом (ClumpHair) // v16: как на фото пользователя — объём вверх, чёлка набок, короткие виски // v16: «бабник» — объёмная укладка назад (G)
 export const setDiasHv = (n: number) => { DIAS_HV = n; };
 // линия кончиков прядей: точки [x,y], y больше — кончик
 const tipLine = (pts: number[][], o: number) => { let d = ''; for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; const tip = y1 > y0; d += ` Q${(x0 + x1) / 2 + (tip ? 5 : -2) + o},${(y0 + y1) / 2 + (tip ? 5 : -3)} ${x1 + (i < pts.length - 1 ? o : 0)},${y1}`; } return d; };
+// ── v16: «волосы как у корейцев — опрятные»: новый способ — купол с объёмным градиентом, блик-кольцо (angel ring) по макушке,
+// чёлка из отдельных заострённых прядей с градиентом корень→кончик и тонкой тенью-разделителем, тень от чёлки на лбу, виски — фейд
+const lock2 = (x0: number, y0: number, x1: number, y1: number, w: number, b: number) => { const mx = (x0 + x1) / 2 + b, my = (y0 + y1) / 2;
+  return `M${x0 - w},${y0} Q${mx - w * .7},${my} ${x1},${y1} Q${mx + w * .5},${my} ${x0 + w},${y0}Z`; };
+const ClumpHair: React.FC<{ lt: LT; o: number; c: string; back?: boolean; uid: string; skin: string }> = ({ lt, o, c, back, uid, skin }) => {
+  const base = lt.sh(c), mid = lt.lit(c), hi = mix(lt.lit(c), '#8a86a0', .5);
+  if (back) return <path d="M-104,0 Q-120,-150 0,-168 Q120,-150 104,0 L98,30 Q0,44 -98,30Z" fill={base} />;
+  // пряди чёлки: корень у макушки → кончик над бровью; метут вправо, между 3-й и 4-й — просвет лба
+  const F = [[-70, -150, -96, -42, 22, -16], [-46, -160, -74, -50, 24, -12], [-20, -166, -44, -46, 24, -8], [4, -168, -12, -58, 20, -4],
+    [30, -166, 30, -60, 22, 8], [54, -160, 62, -48, 24, 14], [78, -150, 92, -40, 22, 16], [96, -134, 108, -20, 16, 12]];
+  const tip = F.map(([, , x1, y1]) => [x1 + o, y1]);
+  return (<g>
+    <defs><linearGradient id={uid + 'hg'} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={mix(mid, '#fff', .06)} /><stop offset=".55" stopColor={mid} /><stop offset="1" stopColor={base} /></linearGradient>
+      <linearGradient id={uid + 'lg'} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={base} /><stop offset=".35" stopColor={mid} /><stop offset="1" stopColor={mix(mid, hi, .35)} /></linearGradient>
+      <clipPath id={uid + 'hc'}><path d="M-110,-40 Q-128,-120 -94,-164 Q-48,-206 12,-202 Q84,-204 112,-158 Q130,-116 110,-40Z" /></clipPath></defs>
+    {/* тень от чёлки на лбу */}
+    <path d={`M-100,-60 ${tip.map(([x, y]) => `L${x},${y + 16}`).join(' ')} L110,-50 L110,-90 L-100,-90Z`} fill={mix(skin, '#5a2a30', .45)} opacity={.32} />
+    {/* виски: короткий фейд, ухо открыто */}
+    <path d="M-98,0 Q-104,-70 -90,-104 L-74,-96 Q-86,-60 -88,0Z M98,0 Q104,-70 90,-104 L74,-96 Q86,-60 88,0Z" fill={mix(lt.lit(c), skin, .45)} />
+    {/* купол */}
+    <path d="M-104,-50 Q-126,-120 -94,-164 Q-48,-206 12,-202 Q84,-204 112,-158 Q130,-116 108,-48 Q60,-96 0,-98 Q-60,-96 -104,-50Z" fill={`url(#${uid}hg)`} />
+    {/* блик-кольцо по макушке, разбитый прядями */}
+    <g clipPath={`url(#${uid}hc)`}>{[-80, -50, -20, 10, 40, 70].map((x, i) => <path key={i} d={`M${x + o * .3},${-172 + Math.abs(x) * .12} q14,-6 26,${2 + (i % 2) * 3}`} stroke={hi} strokeWidth={9} strokeLinecap="round" opacity={.55} fill="none" />)}</g>
+    {/* пряди чёлки: сзади-наперёд, каждая — градиент и тёмная кромка */}
+    {F.map(([x0, y0, x1, y1, w, b], i) => { const d = lock2(x0 + o * .4, y0, x1 + o, y1, w, b);
+      return <g key={i}><path d={d} fill={`url(#${uid}lg)`} /><path d={`M${x0 + o * .4 + w * .8},${y0 + 10} Q${(x0 + x1) / 2 + b + o * .7 + w * .3},${(y0 + y1) / 2} ${x1 + o},${y1}`} stroke={base} strokeWidth={3} fill="none" opacity={.8} />
+        <path d={`M${x0 + o * .4 - w * .3},${y0 + 30} Q${(x0 + x1) / 2 + b * .8 + o * .6},${(y0 + y1) / 2} ${lerp(x0, x1, .7) + o},${lerp(y0, y1, .7)}`} stroke={hi} strokeWidth={3} fill="none" opacity={.45} strokeLinecap="round" /></g>; })}
+  </g>); };
+
 const DiasHair: React.FC<{ lt: LT; o: number; c: string; hl: string; back?: boolean; uid: string; hv: number; Locks: React.FC<any> }> = ({ lt, o, c, hl, back, uid, hv, Locks }) => {
   const skin = LOOKS.dias.skin; const strands = (ls: number[][], col = lt.sh(c), w = 4) => <g fill="none" stroke={col} strokeWidth={w} strokeLinecap="round">{ls.map(([x0, y0, x1, y1, b = 8], i) => <path key={i} d={`M${x0 + o * .4},${y0} Q${(x0 + x1) / 2 + b + o * .5},${(y0 + y1) / 2} ${x1 + o * .7},${y1}`} />)}</g>;
   const shine = (d: string) => <path d={d} stroke={hl} strokeWidth={6} fill="none" strokeLinecap="round" opacity={.8} />;
@@ -166,6 +195,7 @@ const DiasHair: React.FC<{ lt: LT; o: number; c: string; hl: string; back?: bool
     const top = `M-112,4 Q-130,-80 -104,-130 Q-80,-176 -20,-176 Q10,-190 40,-176 Q100,-170 112,-110 Q126,-60 112,4`;
     return <g><Cel id={uid + 'h'} lt={lt} c={c} off={10} d={top + tipLine([[112, 4], [104, -20], [98, -6], [92, -44], [80, -62], [70, -78], [50, -76], [34, -100], [14, -92], [-6, -108], [-24, -90], [-44, -98], [-60, -76], [-78, -72], [-92, -46], [-100, -14], [-108, -22], [-112, 4]], o) + 'Z'} />
       {strands([[-80, -150, -70, -86, -16], [-40, -168, -24, -100, 14], [0, -172, 20, -100, -14], [40, -166, 56, -86, 14], [80, -140, 90, -60, -12], [-100, -110, -100, -30, 10], [100, -110, 100, -30, -10]])}{shine(`M${-60 + o * .4},-158 Q${-10 + o * .5},-178 ${50 + o * .5},-162`)}</g>; }
+  if (hv === 10) return <ClumpHair lt={lt} o={o} c={c} back={back} uid={uid} skin={skin} />;
   if (hv === 9) { // J (v16, корейская стрижка по фото): объёмная текстурная чёлка до бровей с лёгким пробором, пышная макушка, виски короткие (ухо видно)
     if (back) return <path d="M-104,-10 Q-120,-150 0,-170 Q120,-150 104,-10 L96,24 L-96,24Z" fill={lt.sh(c)} />;
     return <g><path d="M-98,4 Q-104,-80 -84,-110 L84,-110 Q104,-80 98,4 Q94,-40 86,-62 L-86,-62 Q-94,-40 -98,4Z" fill={lt.lit(mix(c, skin, .4))} />

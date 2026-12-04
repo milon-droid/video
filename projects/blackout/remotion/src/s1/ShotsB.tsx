@@ -47,14 +47,18 @@ export const Ripple: React.FC<ShotP> = ({ t }) => {
       <ellipse cx={0} cy={300} rx={760} ry={230} fill="#d8cfb8" /><ellipse cx={0} cy={300} rx={760} ry={230} fill="url(#oilR)" opacity={.5} />
       <defs><pattern id="oilR" width={60} height={60} patternUnits="userSpaceOnUse"><rect width={30} height={60} fill="#c9665a" opacity={.35} /><rect width={60} height={30} fill="#c9665a" opacity={.35} /></pattern>
         <linearGradient id="brothF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e8a84a" stopOpacity=".95" /><stop offset="1" stopColor="#c07a2a" stopOpacity=".85" /></linearGradient></defs>
-      {/* v16: тетрадь Алихана рядом со стаканом — бульон затекает на конспект, чернила расплываются */}
-      <g transform="translate(-40,560) rotate(6) scale(1.15)"><path d="M-160,-70 L210,-70 L250,120 L-200,120Z" fill="#f6f3ea" /><path d="M-160,-70 L210,-70 L250,120 L-200,120Z" fill="none" stroke="#c9b8a0" strokeWidth={3} />
-        {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${-150 - i * 7},${-48 + i * 28} L${210 + i * 7},${-48 + i * 28}`} stroke="#c9d8ee" strokeWidth={2} />)}
-        {['lim sin x / x = 1', '(1 + 1/n)ⁿ → e', 'f\'(x) = lim Δy/Δx'].map((tx, i) => <text key={i} x={-130 - i * 6} y={-30 + i * 44} fontFamily="JBM" fontWeight={800} fontSize={26} fill="#1d3fa8" opacity={1 - pud * .6 * (i < 2 ? 1 : .4)} style={{ filter: `blur(${pud * (i < 2 ? 3 : 1)}px)` }}>{tx}</text>)}
-        <ellipse cx={60} cy={20} rx={pud * 210} ry={pud * 90} fill="#d89a3a" opacity={.55 * pud} /><ellipse cx={90} cy={30} rx={pud * 110} ry={pud * 46} fill="#c07a2a" opacity={.4 * pud} /></g>
       {/* лужа бульона на клеёнке */}
-      <ellipse cx={-60} cy={470} rx={60 + pud * 260} ry={14 + pud * 70} fill="url(#brothF)" opacity={pud * .8} />
+      <ellipse cx={-200} cy={250} rx={60 + pud * 200} ry={14 + pud * 70} fill="url(#brothF)" opacity={pud * .8} />
       {Array.from({ length: 6 }, (_, i) => <ellipse key={i} cx={120 + Math.cos(i * 1.1) * pud * 240} cy={430 + Math.sin(i * 1.1) * pud * 50} rx={10} ry={4} fill="#fff6d8" opacity={.5 * pud} />)}
+      {/* v16: тетрадь Алихана — по ту сторону стакана (Алихан сидит у окна): он пишет, бульон течёт к нему, чернила плывут, рука отдёргивается */}
+      {(() => { const snatch = ease(t, 1.0, 1.35, out); const wr = t < 1.0 ? Math.sin(t * 22) * 6 : 0; const hx = -300 + wr + snatch * -60, hy = 40 - snatch * 260;
+        return <g><g transform="translate(-330,120) scale(1,.5) rotate(-8)"><path d="M-200,-110 L200,-110 L210,110 L-210,110Z" fill="#f6f3ea" />
+          {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M-196,${-90 + i * 30} L198,${-90 + i * 30}`} stroke="#c9d8ee" strokeWidth={3} />)}
+          {['lim sin x / x = 1', '(1 + 1/n)ⁿ → e', "f'(x) = lim Δy/Δx"].map((tx, i) => <text key={i} x={-170} y={-60 + i * 56} fontFamily="JBM" fontWeight={800} fontSize={34} fill="#1d3fa8" opacity={1 - pud * .6} style={{ filter: `blur(${pud * 4}px)` }}>{tx}</text>)}
+          <ellipse cx={120} cy={10} rx={pud * 240} ry={pud * 110} fill="#d89a3a" opacity={.6 * pud} /><ellipse cx={150} cy={20} rx={pud * 140} ry={pud * 70} fill="#c07a2a" opacity={.45 * pud} /></g>
+          {/* рука Алихана (рукав клетчатой рубашки) с ручкой — из-за края кадра слева */}
+          <CloseArm a={[-760, -120]} w={[hx, hy]} r={70} cuff={.4} sleeve={LOOKS.alik.top} skin={LOOKS.alik.skin} pose="fist" view="back" flip={1} lt={lightOf({})} id="alw" />
+          <g transform={`translate(${hx + 40},${hy + 30}) rotate(30)`}><rect x={-5} y={-90} width={10} height={100} rx={4} fill="#1d3fa8" /><path d="M-5,10 L5,10 L0,24Z" fill="#222" /></g></g>; })()}
       <g transform={`translate(0,-60) rotate(${Math.sin(t * 31) * 2.5 * a})`}><NoodleCup t={t} k={2} a={a} fork={false} />
         {/* волна бульона над ободом и струи по стенке */}
         <path d={`M-250,${-6 - Math.sin(t * 24) * 26 * sl} Q-120,${-50 * sl - Math.sin(t * 24 + 1) * 20} 0,${-14} Q140,${-60 * sl + Math.sin(t * 24) * 22} 290,${-10 * sl}`} stroke="url(#brothF)" strokeWidth={30 * sl} fill="none" strokeLinecap="round" />

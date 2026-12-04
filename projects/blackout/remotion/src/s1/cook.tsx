@@ -8,7 +8,7 @@ import { TvFrame } from './tv';
 
 export const COOK = { m2: .9, m3: 1.7, m4: 2.6, card: 3.6, zoom: 99, zoomEnd: 100 };
 // соус-мазок вокруг гнезда лапши (u 0..1)
-const sauceAt = (u: number): [number, number] => { const a = 2.4 + u * 4.2, r = 150 + Math.sin(u * 9) * 8; return [Math.cos(a) * r, Math.sin(a) * r * .9]; };
+const sauceAt = (u: number): [number, number] => { const a = u * 9, r = 140 - u * 120; return [Math.cos(a) * r, Math.sin(a) * r]; };
 const saucePath = (p: number) => { const n = Math.max(2, Math.round(60 * p)); let d = ''; for (let i = 0; i <= n; i++) { const [x, y] = sauceAt(p * i / n); d += (i ? ' L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1); } return d; };
 const GREENS = Array.from({ length: 16 }, (_, i) => ({ x: Math.cos(i * 2.4) * (10 + (i * 37) % 60), y: Math.sin(i * 2.4) * (10 + (i * 53) % 60) - 6, r: i * 47, land: COOK.m3 + .05 + (i % 8) * .08 }));
 const SESAME = Array.from({ length: 22 }, (_, i) => ({ x: Math.cos(i * 1.7) * (14 + (i * 29) % 70), y: Math.sin(i * 1.7) * (14 + (i * 41) % 70), r: i * 63, land: COOK.m3 + .1 + (i % 7) * .08 }));
@@ -24,41 +24,43 @@ const Nest: React.FC = () => (<g>
   {Array.from({ length: 10 }, (_, i) => <path key={'h' + i} d={`M${Math.cos(i) * 50},${Math.sin(i * 1.3) * 50} q10,-6 18,2`} stroke="#fff3cc" strokeWidth={2.5} fill="none" opacity={.7} />)}
 </g>);
 
-// элементы сложной подачи: у каждого время появления (падает сверху или кладётся пинцетом)
-const SHRIMP = [[-30, -40, -30, 2.0], [26, -52, 20, 2.15], [50, 0, 70, 2.3]];
-const DUCK = [[-110, 40, -30], [-96, 74, -10], [-74, 104, 10]];
-const FLOWERS = [[-20, 10, 2.75, '#b56ad8'], [40, 40, 2.85, '#ff7aa8'], [-60, -30, 2.95, '#f5d04a'], [70, -40, 3.05, '#b56ad8']];
-const GOLD = Array.from({ length: 14 }, (_, i) => [Math.cos(i * 2.2) * (20 + (i * 17) % 60), Math.sin(i * 2.2) * (20 + (i * 23) % 60), 3.1 + (i % 5) * .04]);
+// v16: удон как на фото пользователя — жареная толстая лапша в тёмной керамической миске: креветки, красный перец, зелёный лук,
+// красный лук, кунжут; лапша блестит соусом. Появление: лапша падает в миску → соус льётся → начинка → лук и кунжут
+const RND = (i: number) => { const x = Math.sin(i * 127.1) * 43758.5; return x - Math.floor(x); };
+const UDON = Array.from({ length: 70 }, (_, i) => { const a = RND(i) * 6.28, r = 10 + Math.sqrt(RND(i + 50)) * 160; const L = 90 + RND(i + 7) * 90;
+  return { x: Math.cos(a) * r, y: Math.sin(a) * r, a: RND(i + 99) * 360, d: `M${-L},0 C${-L * .4},${(RND(i + 3) - .5) * 220} ${L * .3},${(RND(i + 5) - .5) * 220} ${L},${(RND(i + 9) - .5) * 80}`, w: 13 + RND(i + 11) * 4 }; });
+const SHRIMP = [[-120, -70, -30, 2.0], [110, -110, 40, 2.1], [130, 100, 150, 2.2], [-100, 120, 200, 2.3], [-20, 160, 260, 2.25]];
+const PEPPER = Array.from({ length: 9 }, (_, i) => [Math.cos(i * 2.5) * (60 + RND(i) * 100), Math.sin(i * 2.5) * (60 + RND(i + 4) * 100), RND(i + 8) * 360, 2.05 + (i % 5) * .06]);
+const ONION = Array.from({ length: 6 }, (_, i) => [Math.cos(i * 1.9 + 1) * (50 + RND(i + 20) * 90), Math.sin(i * 1.9 + 1) * (50 + RND(i + 21) * 90), RND(i + 22) * 360, 2.3 + i * .05]);
+const SCALL = Array.from({ length: 30 }, (_, i) => { const a = RND(i + 30) * 6.28, r = 20 + RND(i + 31) * 130; return [Math.cos(a) * r - 10, Math.sin(a) * r - 10, RND(i + 32) * 360, 2.75 + (i % 10) * .05]; });
+const Udon: React.FC<{ t: number; k: number; gloss: number }> = ({ t, k, gloss }) => (<g>
+  {UDON.map((u, i) => { if (i / UDON.length > k) return null; const d = u.d;
+    return <g key={i} transform={`translate(${u.x},${u.y}) rotate(${u.a})`}>
+      <path d={d} stroke="#5a3214" strokeWidth={u.w + 4} fill="none" strokeLinecap="round" opacity={.6} transform="translate(2,4)" />
+      <path d={d} stroke={i % 3 ? '#b8762e' : '#a0621f'} strokeWidth={u.w} fill="none" strokeLinecap="round" />
+      <path d={d} stroke="#e8b060" strokeWidth={u.w * .35} fill="none" strokeLinecap="round" transform={`translate(0,${-u.w * .22})`} opacity={.55 + .35 * gloss} /></g>; })}
+</g>);
 const Dish: React.FC<{ t: number; sauce: number; garnish: number }> = ({ t, sauce, garnish }) => {
   const fall = (land: number) => { const k = clamp((t - land + .35) / .35); return { o: garnish ? 1 : clamp(k * 2), s: garnish ? 1 : lerp(3.2, 1, out(k)), dy: garnish ? 0 : lerp(-260, 0, out(k)), on: garnish || t > land - .35 }; };
-  const nest = garnish ? 1 : out(clamp((t - COOK.m3 + .1) / .45)); const spin = (1 - nest) * 120;
+  const noodles = garnish ? 1 : clamp((t - COOK.m2 + .9) / .9);
   return (<g>
-    <circle r={250} fill="#000" opacity={.4} transform="translate(14,18)" /><circle r={250} fill="#2a2a2e" /><circle r={236} fill="#1c1c20" /><circle r={190} fill="#232327" />
-    <path d="M-170,-120 Q-60,-210 80,-200" stroke="#fff" strokeWidth={8} opacity={.08} fill="none" strokeLinecap="round" />
-    {sauce > 0 && <><path d={saucePath(sauce)} stroke="#5a0e0e" strokeWidth={26} fill="none" strokeLinecap="round" opacity={.5} transform="translate(3,4)" />
-      <path d={saucePath(sauce)} stroke="#9e1e18" strokeWidth={22} fill="none" strokeLinecap="round" /><path d={saucePath(sauce)} stroke="#e86a5a" strokeWidth={4} fill="none" strokeLinecap="round" opacity={.55} transform="translate(-3,-5)" /></>}
-    {SAUCE_DOTS.map(([x, y], i) => sauce > (i + 1) / 6 && <g key={'sd' + i}><circle cx={x} cy={y} r={9 - i} fill={i % 2 ? '#4caf50' : '#e8b84a'} /><circle cx={x - 2} cy={y - 2} r={3} fill="#fff" opacity={.5} /></g>)}
-    {/* пена из пипетки — белые пузырьки у соуса */}
-    {sauce > .8 && [[150, 60], [140, 80], [162, 76], [-160, -30], [-150, -12]].map(([x, y], i) => <circle key={'f' + i} cx={x} cy={y} r={7 + (i % 2) * 4} fill="#fbf6ea" opacity={.85} />)}
-    {/* гнездо лапши падает и закручивается */}
-    {nest > 0 && <g transform={`translate(0,${(1 - nest) * -300}) scale(${lerp(2, 1, nest)}) rotate(${spin})`} opacity={clamp(nest * 3)}><Nest /></g>}
-    {/* хрустящий кунжутный чипс торчит из гнезда */}
-    {(garnish || t > COOK.m3 + .4) && <g transform="translate(14,-70) rotate(-14)"><path d="M-10,0 L60,-120 L74,-104 L8,12Z" fill="#e9c47a" stroke="#b88a3a" strokeWidth={2} />{[0, 1, 2, 3].map(k => <ellipse key={k} cx={20 + k * 12} cy={-30 - k * 22} rx={3} ry={2} fill="#3a2a1a" />)}</g>}
-    {DUCK.map(([x, y, r], i) => { const f = fall(COOK.m3 + .3 + .1 * i); if (!f.on) return null; return <g key={'d' + i} transform={`translate(${x},${y + f.dy}) scale(${f.s}) rotate(${r})`} opacity={f.o}>
-      <path d="M-34,-12 Q0,-22 34,-12 L30,12 Q0,20 -30,12Z" fill="#5a2a1a" /><path d="M-28,-6 Q0,-14 28,-6 L26,8 Q0,14 -26,8Z" fill="#e88a8a" /><path d="M-24,-4 Q0,-10 24,-4" stroke="#ffd0c8" strokeWidth={2} fill="none" /></g>; })}
+    {/* тёмная керамическая миска с широким бортом */}
+    <circle r={262} fill="#000" opacity={.45} transform="translate(16,20)" /><circle r={262} fill="#3a3430" /><circle r={250} fill="#2a2522" /><circle r={214} fill="#1e1a18" />
+    <path d="M-200,-150 Q-60,-250 120,-226" stroke="#fff" strokeWidth={10} opacity={.07} fill="none" strokeLinecap="round" />
+    <g clipPath="url(#ckBowl)"><Udon t={t} k={noodles} gloss={sauce} />
+      {/* соус: тёмная глазурь растекается по лапше */}
+      {sauce > 0 && <circle r={190 * sauce} fill="#5a2a0a" opacity={.22} />}
+      {sauce > 0 && sauce < 1 && <path d={saucePath(sauce)} stroke="#3a1806" strokeWidth={9} fill="none" strokeLinecap="round" opacity={.75} />}</g>
+    {PEPPER.map(([x, y, r, at], i) => { const f = fall(at); if (!f.on) return null; return <g key={'p' + i} transform={`translate(${x},${y + f.dy}) scale(${f.s}) rotate(${r})`} opacity={f.o}>
+      <path d="M-34,-8 Q0,-16 34,-8 L30,8 Q0,2 -30,8Z" fill="#d8301e" /><path d="M-30,-6 Q0,-12 30,-6" stroke="#ff8a6a" strokeWidth={3} fill="none" /></g>; })}
     {SHRIMP.map(([x, y, r, at], i) => { const f = fall(at); if (!f.on) return null; return <g key={'sh' + i} transform={`translate(${x},${y + f.dy}) scale(${f.s}) rotate(${r})`} opacity={f.o}>
-      <path d="M-36,10 Q-40,-26 0,-30 Q36,-28 40,6 Q30,-8 4,-10 Q-22,-8 -24,14Z" fill="#e8a83a" /><path d="M-30,6 Q-32,-20 0,-24 Q28,-22 34,0" stroke="#ffd68a" strokeWidth={3} fill="none" />
-      {[-20, -6, 8, 22].map(px => <circle key={px} cx={px} cy={-18 + Math.abs(px) * .2} r={4} fill="#f6c86a" />)}<path d="M36,4 l14,-6 l-2,14Z" fill="#e8442a" /></g>; })}
-    {(garnish || t > COOK.m3 + .3) && [[-70, 58, -20], [86, 84, 30]].map(([x, y, r], i) => <g key={'e' + i} transform={`translate(${x},${y}) rotate(${r}) scale(.7)`} opacity={garnish ? 1 : clamp((t - COOK.m3 - .3 - i * .1) * 5)}><ellipse rx={30} ry={23} fill="#fbf8f0" /><ellipse cx={2} cy={1} rx={15} ry={13} fill="#f2a52a" /><ellipse cx={-3} cy={-4} rx={5} ry={3} fill="#ffd67a" /></g>)}
-    {GREENS.map((g, i) => { const f = fall(g.land); if (!f.on) return null; return <g key={'g' + i} transform={`translate(${g.x},${g.y + f.dy}) scale(${f.s}) rotate(${g.r})`} opacity={f.o}>
-      <path d="M0,0 q-10,-14 -2,-22 q8,8 2,22Z" fill="#5cb04a" /><path d="M0,0 q10,-12 18,-6 q-6,10 -18,6Z" fill="#7ccc5a" /></g>; })}
-    {/* нити чили */}
-    {(garnish || t > COOK.m4) && Array.from({ length: 8 }, (_, i) => <path key={'c' + i} d={`M${-30 + i * 8},${-20 + (i % 3) * 10} q${10 + i},-14 ${22 + i * 2},${-4 + (i % 2) * 8}`} stroke="#e8302a" strokeWidth={2} fill="none" opacity={garnish ? 1 : clamp((t - COOK.m4) * 4)} />)}
-    {FLOWERS.map(([x, y, at, col], i) => { const f = fall(at as number); if (!f.on) return null; return <g key={'fl' + i} transform={`translate(${x},${(y as number) + f.dy}) scale(${f.s})`} opacity={f.o}>
-      {[0, 1, 2, 3, 4].map(k => <ellipse key={k} cx={Math.cos(k * 1.256) * 8} cy={Math.sin(k * 1.256) * 8} rx={7} ry={4.5} fill={col as string} transform={`rotate(${k * 72} ${Math.cos(k * 1.256) * 8} ${Math.sin(k * 1.256) * 8})`} />)}<circle r={4} fill="#ffe27a" /></g>; })}
-    {SESAME.map((g, i) => { const f = fall(g.land); if (!f.on) return null; return <ellipse key={'s' + i} cx={g.x} cy={g.y + f.dy} rx={4 * f.s} ry={2.3 * f.s} fill={i % 4 ? '#f6ecd0' : '#2a2422'} transform={`rotate(${g.r} ${g.x} ${g.y + f.dy})`} opacity={f.o} />; })}
-    {/* золотая крошка — мерцает */}
-    {GOLD.map(([x, y, at], i) => (garnish || t > at) && <rect key={'au' + i} x={x - 4} y={y - 4} width={8} height={8} fill="#f2d27a" transform={`rotate(${i * 33} ${x} ${y})`} opacity={.6 + .4 * Math.sin(t * 9 + i)} />)}
+      <path d="M-34,10 Q-40,-28 2,-32 Q38,-30 40,4 Q30,-10 4,-12 Q-22,-10 -22,14Z" fill="#f08a5a" />
+      {[-24, -10, 4, 18].map(px => <path key={px} d={`M${px},${-26 + Math.abs(px) * .15} q4,8 2,16`} stroke="#ffd2b0" strokeWidth={3} fill="none" />)}
+      <path d="M38,2 l16,-10 l2,18Z" fill="#e8502a" /><path d="M-30,6 Q-32,-20 0,-26" stroke="#ffe0c8" strokeWidth={3} fill="none" opacity={.7} /></g>; })}
+    {ONION.map(([x, y, r, at], i) => { const f = fall(at); if (!f.on) return null; return <path key={'o' + i} d="M-30,0 Q0,-26 30,0" stroke="#b04a8a" strokeWidth={6} fill="none" strokeLinecap="round" transform={`translate(${x},${y + f.dy}) scale(${f.s}) rotate(${r})`} opacity={f.o} />; })}
+    {SCALL.map(([x, y, r, at], i) => { const f = fall(at); if (!f.on) return null; return <g key={'sc' + i} transform={`translate(${x},${y + f.dy}) scale(${f.s}) rotate(${r})`} opacity={f.o}>
+      <rect x={-14} y={-7} width={28} height={14} rx={4} fill={i % 3 ? '#4caf3a' : '#7ccc4a'} /><ellipse cx={14} cy={0} rx={3} ry={6} fill="#c8f0a0" /></g>; })}
+    {SESAME.map((g, i) => { const f = fall(g.land + .9); if (!f.on) return null; return <ellipse key={'s' + i} cx={g.x * 2} cy={g.y * 2 + f.dy} rx={4 * f.s} ry={2.3 * f.s} fill={i % 4 ? '#f6ecd0' : '#2a2422'} transform={`rotate(${g.r} ${g.x * 2} ${g.y * 2 + f.dy})`} opacity={f.o} />; })}
   </g>);
 };
 
@@ -78,7 +80,7 @@ const DishView: React.FC<{ t: number; z: number; cx: number; cy: number; rot: nu
   return (<g transform={`translate(540,960) scale(${z}) rotate(${rot}) translate(${-cx},${-cy})`}>
     <rect x={-900} y={-1300} width={1800} height={2600} fill="#3a2a22" />{Array.from({ length: 9 }, (_, i) => <path key={i} d={`M-900,${-1300 + i * 300} L900,${-1300 + i * 300 + 60}`} stroke="#2a1c16" strokeWidth={8} opacity={.5} />)}
     <Dish t={t} sauce={sauce} garnish={garnish} />
-    {m >= 3 && t < COOK.card && (() => { const tw = [...SHRIMP.map(q => [q[0], q[1], q[3]]), ...FLOWERS.map(q => [q[0], q[1], q[2]])].find(q => t > (q[2] as number) - .35 && t < (q[2] as number) + .05);
+    {m >= 3 && t < COOK.card && (() => { const tw = [...SHRIMP.map(q => [q[0], q[1], q[3]])].find(q => t > (q[2] as number) - .35 && t < (q[2] as number) + .05);
       if (!tw) return null; const k = clamp((t - (tw[2] as number) + .35) / .35); const [x, y] = [tw[0] as number, (tw[1] as number) - (1 - k) * 160];
       return <g transform={`translate(${x},${y})`}><path d={`M-4,-6 L${-30 - (1 - k) * 10},-420 M4,-6 L${30 + (1 - k) * 10},-420`} stroke="#d8dde3" strokeWidth={6} strokeLinecap="round" /><path d="M-4,-6 L-30,-420" stroke="#fff" strokeWidth={2} opacity={.6} /></g>; })()}
     {m === 2 && sauce < 1 && <g transform={`translate(${head[0]},${head[1]}) scale(${1.6 / z})`}><circle r={30} fill="#000" opacity={.3} transform="translate(14,18)" /><circle r={26} fill="#f2f2f0" /><circle r={9} fill="#9e1e18" /></g>}
@@ -137,6 +139,6 @@ export const Cook: React.FC<{ t: number; T: number; dur: number }> = ({ t }) => 
     {t > COOK.card && !zoomed && <div style={{ position: 'absolute', left: 0, right: 0, top: 300, display: 'flex', justifyContent: 'center', opacity: clamp(card * 1.5), transform: `translateY(${(1 - card) * 40}px)` }}>
       <div style={{ padding: '26px 54px 30px', background: 'rgba(10,8,6,.72)', border: '2px solid #c9a45a', textAlign: 'center' }}>
         <div style={{ fontFamily: 'Mont', fontWeight: 500, fontSize: 26, letterSpacing: 10, color: '#c9a45a' }}>ШЕФ РЕКОМЕНДУЕТ</div>
-        <div style={{ fontFamily: 'Mont', fontStyle: 'italic', fontWeight: 300, fontSize: 60, color: '#f6ead2', marginTop: 8, lineHeight: 1.1 }}>Удон с уткой<br />и темпурой</div><div style={{ fontFamily: 'Mont', fontWeight: 500, fontSize: 26, color: '#c9a45a', marginTop: 10, letterSpacing: 2 }}>соус юдзу · золото · съедобные цветы</div></div></div>}
+        <div style={{ fontFamily: 'Mont', fontStyle: 'italic', fontWeight: 300, fontSize: 60, color: '#f6ead2', marginTop: 8, lineHeight: 1.1 }}>Удон<br />с креветками</div><div style={{ fontFamily: 'Mont', fontWeight: 500, fontSize: 26, color: '#c9a45a', marginTop: 10, letterSpacing: 2 }}>соус терияки · кунжут · зелёный лук</div></div></div>}
   </AbsoluteFill>);
 };
