@@ -55,6 +55,7 @@ p { margin: 0 }
 .vid video.v { aspect-ratio: 9 / 16; width: min(100%, calc((100svh - 150px) * 9 / 16)) }
 .vid video.h { aspect-ratio: 16 / 9 }
 .vid .facts { width: 100%; margin: 0 }
+@media (min-width: 1000px) { .wrap:has(#v-video:not([hidden])) { max-width: 1120px } }
 .vid ol { margin: 0; padding-left: 20px; display: grid; gap: 6px }
 @media (min-width: 700px) { .vid ol { display: block; columns: 2; column-gap: 32px } .vid li { break-inside: avoid; margin-bottom: 6px } }
 /* телефон: вкладки — одна строка с прокруткой вбок вместо высокой сетки */
