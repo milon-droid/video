@@ -237,7 +237,9 @@ const TvBig: React.FC<{ t: number; children: React.ReactNode; z?: number; heads?
     {/* v12: свет в комнате ещё горит (гаснет вместе с ТВ в «off») — фон размытая кухня */}
     <LiveBg t={t} />
     <g transform={`translate(540,800) scale(${z}) translate(-540,-800)`}><TvFrame x={76 + hx} y={430 + hy} s={.86}>{children}</TvFrame></g>
-    <ellipse cx={540} cy={800} rx={800} ry={600} fill="#5a7aff" opacity={.08} />
+    <ellipse cx={540} cy={800} rx={800} ry={600} fill="#5a7aff" opacity={.16} />
+    {/* v14: «телевизор тёмным горит» — экран светится: ореол вокруг кинескопа */}
+    <rect x={56} y={410} width={970} height={700} rx={80} fill="#cfe0ff" opacity={.1 + .04 * Math.sin(t * 11)} style={{ filter: 'blur(40px)', mixBlendMode: 'screen' } as any} />
     {/* v10: тревога — красный отсвет экрана пульсирует на комнату */}
     <rect width={1080} height={1920} fill="url(#tvAl)" opacity={.3 + .3 * Math.sin(t * 6)} />
     <defs><radialGradient id="tvAl" cx=".5" cy=".42" r=".7"><stop offset=".4" stopColor="#ff1a2a" stopOpacity={0} /><stop offset="1" stopColor="#ff1a2a" stopOpacity={.28} /></radialGradient></defs>
@@ -252,9 +254,15 @@ const CLIPS = [
   { src: 'tv-substation-aftermath.jpg', place: 'ВОЛГОГРАД', time: '19:58', title: 'АНОМАЛЬНЫЕ ГРОЗЫ' },
 ];
 export const Reel: React.FC<{ t: number; c: typeof CLIPS[number]; lt: number }> = ({ t, c, lt }) => {
-  const sx = noise('rx' + c.src, t, 4) * 14, sy = noise('ry' + c.src, t, 4) * 10; const z = lerp(1.06, 1.16, clamp(lt / 2.4));
+  // v14: «видео в телевизоре должно идти — замыленно, как съёмка с рук»: тряска оператора, рывки-перекадровки, смаз по движению, экспозиция дышит
+  const P = (u: number) => [noise('rx' + c.src, u, 5) * 38 + Math.sin(u * 1.7) * 22, noise('ry' + c.src, u, 5) * 26];
+  const [sx, sy] = P(t), [px, py] = P(t - 1 / 30); const mb = Math.min(10, Math.hypot(sx - px, sy - py) * 1.6 + 1.5);
+  const z = lerp(1.08, 1.3, clamp(lt / 2.4)) + .03 * Math.sin(t * 2.3); const ex = 1.3 + .18 * noise('ex' + c.src, t, 7);
+  const fid = 'rmb' + c.src.length;
   const bolt = c.bolt && ((lt > .5 && lt < .62) || (lt > .78 && lt < .86));
-  return (<g><svg width={TVW} height={TVH}><g transform={`translate(${TVW / 2 + sx},${TVH / 2 + sy}) scale(${z}) translate(${-TVW / 2},${-TVH / 2})`}><PImg src={c.src} w={TVW} h={TVH} /></g>
+  return (<g><svg width={TVW} height={TVH}><defs><filter id={fid} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation={`${mb.toFixed(1)} ${(mb * .45).toFixed(1)}`} /></filter></defs>
+      <g style={{ filter: `url(#${fid}) brightness(${ex.toFixed(2)}) contrast(1.1) saturate(1.2)` }}><g transform={`translate(${TVW / 2 + sx},${TVH / 2 + sy}) scale(${z}) translate(${-TVW / 2},${-TVH / 2})`}><PImg src={c.src} w={TVW} h={TVH} /></g></g>
+      <rect width={TVW} height={TVH} fill="#fff" opacity={Math.max(0, noise('fl' + c.src, t, 18)) * .12} />
     {bolt && <rect width={TVW} height={TVH} fill="#dfe8ff" opacity={.55} />}
     {Array.from({ length: 5 }, (_, i) => <rect key={i} y={(i * 173 + t * 260) % TVH} width={TVW} height={3} fill="#fff" opacity={.06} />)}</svg>
     {lt < .12 && <rect width={TVW} height={TVH} fill="#fff" opacity={.35 * (1 - lt / .12)} />}

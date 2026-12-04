@@ -17,7 +17,7 @@ export const Off: React.FC<ShotP> = ({ t, T }) => {
   if (t < .8) return (<AbsoluteFill><Frame bg="#04060c"><TvFrame x={76} y={430} s={.86} collapse={win(t, .05, .78)}><Studio t={t} talk expr="worried" /><Lower t={t} /></TvFrame></Frame></AbsoluteFill>);
   const d1 = t > .8 ? 1 : 0, d2 = t > 1.05, d3 = t > 1.3; const dark = d3 ? 1 : d2 ? .8 : .55;
   // v11: реакции и диалог после блэкаута: вздрог → Бека про маму → Алихан «Тихо. Слушайте» (ладонь вверх, все замирают и смотрят вверх) → наезд на Диаса
-  const flinch = d3 ? Math.max(0, 1 - (t - 1.3) * 4) : 0; const hush = ease(t, 3.9, 4.3) * (1 - ease(t, 5.6, 6.0)); const push = ease(t, 5.4, 7.6, io);
+  const flinch = d3 ? Math.max(0, 1 - (t - 1.3) * 4) : 0; const hush = ease(t, 3.15, 3.5); const push = 0; // v14: короче, «Тихо. Слушайте» уходит в темноту волны
   const v: View = { cx: lerp(lerp(1180, 1000, hush), 1700, push), cy: lerp(1000, 900, push), z: lerp(lerp(.62, .7, ease(t, 1.2, 5.4)), 1.15, push), dx: lerp(lerp(200, -160, ease(t, 0, 5.4)) * (1 - hush), 0, push) + flinch * 14 * Math.sin(t * 60), dy: lerp(lerp(-80, 40, ease(t, 0, 5.4)), 0, push) };
   const ph = ease(t, 1.8, 2.6); const L = { dark }; const up: [number, number] = [0, -.9];
   return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
@@ -64,7 +64,7 @@ export const Wave: React.FC<ShotP> = ({ t }) => {
 
 // ── 27. «Я ИДУ»: Диас срывает куртку, свитер падает; Алихан в дверях ──
 export const Go: React.FC<ShotP> = ({ t, T }) => {
-  const alik = tk('alik', T); const grab = ease(t, .2, .8); const [hx, hy] = handheld(t, 4, 'go');
+  const alik = tk('alik', T); const grab = ease(t, 1.7, 2.3); const [hx, hy] = handheld(t, 4, 'go'); // v14: сначала «Аружан… без связи», потом хватает куртку
   if (alik) return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
     <rect x={260} y={200} width={560} height={1700} fill="#0c0e16" /><rect x={240} y={180} width={600} height={1740} fill="none" stroke="#1a1c26" strokeWidth={30} />
     <Person who="alik" x={540 + hx} y={760 + hy} s={1.7} t={t} expr="annoyed" talk seed={2} look={[0, .1]} L={{ dark: 1 }} rimId="rimCold" arms={[{ hand: [-220, lerp(450, 380, ease(t, 3.4, 3.9))], pose: 'presenting', hint: [-1, .8] }, { hand: [120, 480], pose: 'phone_grip', item: 'phone', wrist: -30 }]} />

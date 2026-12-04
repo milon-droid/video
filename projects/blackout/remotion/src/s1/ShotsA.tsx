@@ -7,26 +7,30 @@ import { Person, Phone, PhoneGlow, LOOKS, lightOf, AruAvatar } from './rig';
 import { CloseArm } from './arm';
 import { Wisps } from './props';
 import { Kitchen, Facade, CityView, Layer, View, Crows, IronBoard } from './sets';
-import { ChatScreen, WatchFace, Dossier } from './ui';
-import { Studio, Lower, TvFrame } from './tv';
+import { ChatScreen, WatchFace } from './ui';
+import { Studio, Lower, TvFrame, Glitch } from './tv';
 import { usePlates, PImg, Cam, Flock, FlockShadows, TreeShadow, Landmark, WaveCity, flick } from './plates';
 
 // ── 1. ХУК: лицо в темноте, «Не доставлено» в очках, «5 минут», удар в дверь, перемотка ──
 // v13 (ТЗ финальных правок): хук без закадра — экстренный выпуск «Оставайтесь дома…» → ТВ резко гаснет, звук обрывается →
 // темнота и тишина → три удара в дверь → Бека шёпотом «Вы кого-нибудь ждёте?» → «БЛЭКАУТ» (заставка). Кто за дверью — не показываем.
-export const HK = { off: 1.55, k: [2.75, 3.0, 3.25], beka: 3.55 };
+export const HK = { off: 3.2, k: [3.9, 4.15, 4.4], beka: 4.75 }; // v14: диктор в панике 3 с, затем обрыв
 export const Hook: React.FC<ShotP> = ({ t, T }) => {
   const col = clamp((t - HK.off) / .32); const [hx, hy] = handheld(t, 3, 'hk');
   const hit = HK.k.reduce((m, k) => Math.max(m, t > k && t < k + .3 ? Math.exp(-(t - k) * 14) : 0), 0);
   if (t < HK.off + .4) return (<AbsoluteFill><Frame bg="#020306">
     <g style={{ filter: 'blur(12px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 1500, cy: 850, z: 1.25 }} routerRed dark={.85} /></g><rect width={1080} height={1920} fill="#000" opacity={.45} />
-    <g transform={`translate(540,800) scale(${lerp(1.02, 1.08, t / 1.5)}) translate(-540,-800)`}><TvFrame x={76 + hx} y={430 + hy} s={.86} collapse={col}>
-      <Studio t={t} talk={tk('anchor', T)} expr="worried" /><Lower t={t} title="ЭКСТРЕННЫЙ ВЫПУСК" ticker="ОСТАВАЙТЕСЬ ДОМА · НЕ ВЫХОДИТЕ НА УЛИЦУ · ОСТАВАЙТЕСЬ ДОМА · " /></TvFrame></g>
-    <rect width={1080} height={1920} fill="#7aa8ff" opacity={.06 * (1 - col)} />
+    {/* v14: «паника в репортаже»: камера рывками наезжает, диктор дрожит, графика мигает, эфир сбоит, красные вспышки на комнату */}
+    {(() => { const pz = .45 + .55 * clamp(t / HK.off), jx = noise('hkj', t, 13) * 12 * pz, jy = noise('hkk', t, 13) * 8 * pz; const red = Math.sin(t * 13) > .2 ? 1 : 0;
+      const z = lerp(1.0, 1.2, ease(t, 0, HK.off)) + (t > 1.2 ? .04 : 0) + (t > 2.3 ? .05 : 0);
+      return <><g transform={`translate(540,800) scale(${z}) translate(-540,-800)`}><TvFrame x={76 + hx + jx} y={430 + hy + jy} s={.86} collapse={col}>
+        <Studio t={t} talk={tk('anchor', T)} expr={t < 1.2 ? 'worried' : 'shock'} sh={pz} /><Lower t={t} title="ЭКСТРЕННЫЙ ВЫПУСК" ticker="ОСТАВАЙТЕСЬ ДОМА · НЕ ВЫХОДИТЕ НА УЛИЦУ · ОСТАВАЙТЕСЬ ДОМА · " panic={1} />
+        <rect width={1080} height={760} fill="#ff1020" opacity={.16 * red} /><Glitch t={t} k={pz} /></TvFrame></g>
+        <rect width={1080} height={1920} fill="#ff1a2a" opacity={.1 * red * (1 - col)} /></>; })()}
   </Frame></AbsoluteFill>);
   const face = ease(t, HK.beka - .25, HK.beka + .2);
   return (<AbsoluteFill><Frame bg="#000">
-    <g transform={`translate(${hit * Math.sin(t * 90) * 12},${hit * 8})`}>
+    <g transform={`translate(${hit * Math.sin(t * 90) * 12 + noise('bkt', t, 16) * 5 * face},${hit * 8 + noise('bku', t, 16) * 4 * face})`}>{/* v14: Бека дрожит */}
       {/* дверь в темноте: на ударах еле заметно дрожит контур и щель света снизу — кто за дверью, не видно */}
       <g opacity={(.1 + hit * .35) * (1 - face)}><rect x={300} y={420} width={480} height={1100} rx={6} fill="none" stroke="#3a4050" strokeWidth={6} /><circle cx={720} cy={1000} r={14} fill="#4a5060" />
         <rect x={300} y={1512} width={480} height={8} fill="#c9d6ff" opacity={.4 + hit * .6} /></g>
@@ -104,6 +108,12 @@ const Tag: React.FC<{ t: number; at: number; x: number; y: number; name: string;
       <div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 30, color: col, letterSpacing: 2 }}>{name}</div>
       <div style={{ fontFamily: 'Rub', fontWeight: 600, fontSize: 24, color: '#e8e4dc' }}>{note}</div></div></div>); };
 
+const Chip: React.FC<{ t: number; a: number; b: number; name: string; note: string; col: string }> = ({ t, a, b, name, note, col }) => { if (t < a || t > b + .3) return null;
+  const k = spr(t, a, { damping: 14, stiffness: 200 }); const gone = out(win(t, b, b + .25));
+  return (<div style={{ position: 'absolute', left: 48, top: 300, transform: `translateX(${(1 - k) * -120 + gone * -140}px)`, opacity: clamp(k * 1.6) * (1 - gone) }}>
+    <div style={{ display: 'inline-block', padding: '10px 20px 12px', background: 'rgba(6,8,14,.8)', borderLeft: `8px solid ${col}`, borderRadius: 8 }}>
+      <div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 38, color: col, letterSpacing: 2, lineHeight: 1.1 }}>{name}</div>
+      <div style={{ fontFamily: 'Rub', fontWeight: 700, fontSize: 28, color: '#f1ece2', whiteSpace: 'nowrap' }}>{note}</div></div></div>); };
 // ── 4. КУХНЯ: Бека разливает кипяток, как бармен; бирки героев ──
 export const KitchenShot: React.FC<ShotP> = ({ t, T }) => {
   const z = lerp(.64, .72, ease(t, 0, 5.2, io)); const cx = lerp(1130, 1100, ease(t, 0, 5)); const v: View = { cx, cy: 1000, z, dx: lerp(-110, 200, ease(t, 0, 5.2, io)), dy: lerp(-60, 30, ease(t, 0, 5.2, io)) };
@@ -113,10 +123,10 @@ export const KitchenShot: React.FC<ShotP> = ({ t, T }) => {
       front={<Layer v={v} f={1.06}>{Array.from({ length: 3 }, (_, i) => <g key={i}>{Array.from({ length: 3 }, (_, j) => { const p = (t * .6 + j / 3 + i * .2) % 1; return <ellipse key={j} cx={820 + i * 260 + Math.sin(p * 8 + i) * 20} cy={1400 - p * 300} rx={30 + p * 30} ry={20 + p * 20} fill="#fff" opacity={.22 * (1 - p)} />; })}</g>)}
         <path d={`M${1150 + kx - 60},${1290} q-10,60 ${-20},${120}`} stroke="#cfe6ff" strokeWidth={8} opacity={pour < .7 ? .6 : 0} fill="none" /></Layer>} />
   </Frame>
-    {/* v12: досье со шкалами вместо бирок */}
-    <Dossier t={t} a={.5} b={2.2} x={40} y={300} name="АЛИХАН" role="всё объясняет логикой" col="#ff9a7a" rows={[{ label: 'ЛОГИКА', v: 10 }, { label: 'ПАНИКА', v: 1 }, { label: 'СОН ПЕРЕД РУБЕЖКОЙ', v: 2 }]} />
-    <Dossier t={t} a={2.3} b={4.0} x={40} y={300} name="БЕКА" role="шутит, пока может" col="#7fb2ff" rows={[{ label: 'ЮМОР', v: 10 }, { label: 'СМЕЛОСТЬ', v: 3 }, { label: 'ПЕРЕЗВАНИВАЕТ МАМЕ', v: 1, txt: '«потом»' }]} />
-    <Dossier t={t} a={4.1} b={5.9} x={40} y={300} name="ДИАС" role="пишет «ок» вместо чувств" col="#ffd27a" rows={[{ label: 'ЧУВСТВА ВСЛУХ', v: 1 }, { label: 'ПОДВЁЛ АРУЖАН', v: 2, txt: '2 раза' }, { label: 'ЛЮБИТ АРУЖАН', v: 10, txt: 'засекречено' }]} />
+    {/* v14: «досье — много текста и места»: короткая бирка — имя + одна черта, 1,7 с каждая */}
+    <Chip t={t} a={.5} b={2.2} name="АЛИХАН" note="логика 10/10 · паника 1/10" col="#ff9a7a" />
+    <Chip t={t} a={2.3} b={4.0} name="БЕКА" note="шутит, пока может" col="#7fb2ff" />
+    <Chip t={t} a={4.1} b={5.9} name="ДИАС" note="пишет «ок» вместо чувств" col="#ffd27a" />
   </AbsoluteFill>);
 };
 

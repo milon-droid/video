@@ -12,4 +12,13 @@ for k, t in cap.items():
     d = dur(b); sp = 1.0 if k in ('h0', 'h1') else min(1.3, max(1.0, d / slot))  # v13: хук не ускорять (ТЗ)
     if sp > 1.0: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', b, '-af', f'atempo={sp:.3f}', b + '.t.wav'], check=True); subprocess.run(['mv', b + '.t.wav', b], check=True)
     out[k] = round(dur(b), 2); print(k, 'слот', round(slot, 2), 'было', round(d, 2), 'скорость', round(sp, 2), '→', out[k], '!' if out[k] > slot + .05 else '')
+# v14: обрыв на полуслове — режем по началу слова (faster-whisper), +0,07 с от слова: «Связи с городом н—»
+CUT = {'t5': ('нет', .07)}
+for k, (word, keep) in CUT.items():
+    import numpy as np; from faster_whisper import WhisperModel
+    b = D + k + '-fit.wav'; a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', b, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout, np.int16).astype(np.float32) / 32768
+    seg, _ = WhisperModel('small', compute_type='int8').transcribe(a, language='ru', word_timestamps=True)
+    w = [x for s in seg for x in s.words if x.word.strip(' ,.!?').lower() == word][0]; tc = round(w.start + keep, 3)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', b, '-t', str(tc), '-af', 'afade=t=out:st=%.3f:d=0.02' % (tc - .02), b + '.c.wav'], check=True); subprocess.run(['mv', b + '.c.wav', b], check=True)
+    out[k] = round(dur(b), 2); print(k, 'обрыв на', word, tc)
 open(ROOT + '/remotion/src/s1/vo-dur.mjs', 'w').write('// длительности озвучки после подгонки (vo-fit.py)\nexport const VO_DUR = ' + json.dumps(out) + ';\n')
