@@ -18,11 +18,11 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--
 .bg svg { width: 1080px; height: 1920px; display: block; }
 .shade { position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(4,9,18,.8) 0, rgba(4,9,18,.45) 540px, rgba(4,9,18,0) 720px, rgba(4,9,18,0) 1150px, rgba(4,9,18,.72) 1300px, rgba(4,9,18,.85) 1920px); }
-.big { position: absolute; left: 60px; width: 960px; top: 300px; height: 280px; display: flex; align-items: center; justify-content: center;
+.big { position: absolute; left: 60px; width: 860px; top: 300px; height: 280px; display: flex; align-items: center; justify-content: center;
   font-weight: 900; font-size: 240px; line-height: 1; letter-spacing: -6px; white-space: nowrap;
   text-shadow: 0 10px 0 rgba(0,0,0,.35), 0 0 60px rgba(0,0,0,.6); }
 .big i { font-style: normal; display: inline-block; }
-.plqw { position: absolute; left: 0; right: 0; top: 610px; display: flex; justify-content: center; }
+.plqw { position: absolute; left: 60px; width: 860px; top: 610px; display: flex; justify-content: center; }
 .plq { background: var(--yel); color: #111; font-weight: 900; font-size: 68px; letter-spacing: -1px; padding: 8px 34px 12px; border-radius: 14px;
   white-space: nowrap; box-shadow: 0 12px 0 rgba(0,0,0,.35); }
 .stamp { position: absolute; color: var(--red); border: 8px solid var(--red); border-radius: 18px; font-weight: 900; font-size: 56px;
@@ -273,7 +273,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--
   <div class="label">ПРАВИЛО <b>5</b></div>
   <div class="big"><i>Сначала своим</i></div>
   <div class="plqw"><div class="plq">ПРОДАЖА ДОЛИ</div></div>
-  <div class="stamp" style="left:420px;top:930px">постороннему</div>
+  <div class="stamp" style="left:360px;top:930px">постороннему</div>
 </div></div>
 
 <!-- ============ 7. 5% ============ -->
@@ -542,7 +542,7 @@ window.renderFrame = (t) => {
 
 /* вписать крупное слово в ширину кадра (после загрузки шрифта) */
 window.READY = document.fonts.ready.then(() => {
-  document.querySelectorAll('.big').forEach((el) => { const w = () => [...el.children].reduce((a, c) => a + c.offsetWidth, 0); let s = 250; el.style.fontSize = s + 'px'; while (w() > 920 && s > 110) { s -= 4; el.style.fontSize = s + 'px'; } });
+  document.querySelectorAll('.big').forEach((el) => { const w = () => [...el.children].reduce((a, c) => a + c.offsetWidth, 0); let s = 250; el.style.fontSize = s + 'px'; while (w() > 840 && s > 110) { s -= 4; el.style.fontSize = s + 'px'; } });
 });
 </script>
 </body>
