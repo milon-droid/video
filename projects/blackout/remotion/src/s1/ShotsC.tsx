@@ -119,7 +119,7 @@ export const Confess: React.FC<ShotP> = ({ t, T }) => {
     </g>
     <rect width={1080} height={1920} fill="#bfe8ff" opacity={flashK * .5} />
   </Frame>
-    {t > 4.7 && t < 5.8 && <div style={{ position: 'absolute', left: 0, right: 0, top: 1760, textAlign: 'center', fontFamily: 'Rub', fontWeight: 700, fontSize: 40, color: '#7dffb0', textShadow: '0 2px 8px #000' }}>на полсекунды появилась сеть</div>}
+    {/* v16c: надпись «на полсекунды появилась сеть» убрана — это теперь слова рассказчика (n17) */}
   </AbsoluteFill>);
 };
 
