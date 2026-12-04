@@ -9,15 +9,24 @@ const LOC = Object.fromEntries(BONES.map(b => { if (!b.parent) return [b.name, [
 export const LEN = { upper: 110, fore: 110, thigh: 130, shin: 130 };
 const norm = (a) => { while (a > 180) a -= 360; while (a < -180) a += 360; return a; };
 
-// IK: из начала s к цели t, длины L1, L2; pole — угол (мир), куда выгибается сустав
-export function ik2(s, t, L1, L2, pole) {
+// IK: из начала s к цели t, длины L1, L2. bend: +1 — колено (голень поворачивается «назад» относительно бедра),
+// -1 — локоть. Сторона сустава выбирается по ЗНАКУ сгиба, а не по «полюсу»: колено физически не может вывернуться
+// (урок 2026-12-04: при подъёме ног на стол выбор по полюсу перекидывал колено назад — «смертельная травма»).
+const norm0 = (a) => { while (a > 180) a -= 360; while (a < -180) a += 360; return a; };
+export function ik2(s, t, L1, L2, bend) {
   let dx = t[0] - s[0], dy = t[1] - s[1]; let d = Math.hypot(dx, dy); const dm = (L1 + L2) * 0.995;
   if (d > dm) { dx *= dm / d; dy *= dm / d; d = dm; } d = Math.max(d, Math.abs(L1 - L2) + 1);
   const base = Math.atan2(dy, dx) / D2R; const A = Math.acos(Math.min(1, Math.max(-1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)))) / D2R;
-  // две стороны: base±A, выбираем ту, где сустав ближе к pole
-  const side = Math.sin((pole - base) * D2R) >= 0 ? 1 : -1; const a1 = base + side * A;
-  const j = [s[0] + Math.cos(a1 * D2R) * L1, s[1] + Math.sin(a1 * D2R) * L1];
-  const a2 = Math.atan2(s[1] + dy - j[1], s[0] + dx - j[0]) / D2R; return { a1, a2, j, end: [s[0] + dx, s[1] + dy] };
+  const cand = [1, -1].map(side => { const a1 = base + side * A; const j = [s[0] + Math.cos(a1 * D2R) * L1, s[1] + Math.sin(a1 * D2R) * L1];
+    const a2 = Math.atan2(s[1] + dy - j[1], s[0] + dx - j[0]) / D2R; return { a1, a2, j, end: [s[0] + dx, s[1] + dy], rel: norm0(a2 - a1) }; });
+  return cand.find(c => Math.sign(c.rel) === bend || Math.abs(c.rel) < 1e-6) || cand[0];
+}
+// проверка суставов: колено сгибается только «назад» (0..165°), локоть — только «вперёд» (−165..0°)
+export function jointErrors(ang) {
+  const e = []; for (const s of ['F', 'B']) {
+    const k = norm0(ang['shin' + s] - ang['thigh' + s]); if (k < -2 || k > 165) e.push(`колено ${s}: ${k.toFixed(0)}°`);
+    const el = norm0(ang['fore' + s] - ang['upper' + s]); if (el > 2 || el < -165) e.push(`локоть ${s}: ${el.toFixed(0)}°`); }
+  return e;
 }
 
 // мировые координаты всех костей по набору мировых углов (FK)
@@ -41,14 +50,14 @@ export function solve(P) {
   let W = fk(ang);
   for (const s of ['F', 'B']) {
     const L = P['leg' + s]; const hj = W['thigh' + s].p;
-    const r = ik2(hj, L.t, LEN.thigh, LEN.shin, L.pole ?? P.pelvis + 90);
+    const r = ik2(hj, L.t, LEN.thigh, LEN.shin, +1);
     ang['thigh' + s] = r.a1; ang['shin' + s] = r.a2; ang['foot' + s] = L.foot ?? 0;
   }
   W = fk(ang);
   for (const s of ['F', 'B']) {
     const A = P['arm' + s]; const sh = W['upper' + s].p;
     const t = typeof A.t === 'function' ? A.t(W) : A.t;
-    const r = ik2(sh, t, 118, 110, A.pole ?? P.spine - 90);
+    const r = ik2(sh, t, 118, 110, -1);
     ang['upper' + s] = r.a1; ang['fore' + s] = r.a2; ang['hand' + s] = A.hand ?? r.a2 + (A.wrist || 0);
   }
   return { ang, W: fk(ang) };

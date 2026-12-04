@@ -2,6 +2,7 @@ import React from "react";
 import { Composition, Still } from "remotion";
 import { Ep1Native } from "./ep1/Ep1";
 import { CharTest } from "./CharTest";
+import { EmoTest, EMO_FRAMES } from "./s1/EmoTest";
 import { S1Test } from "./s1/Test";
 import { S1City } from "./s1/TestCity";
 import { DiasV, Faces, AlikV, BekaV, TvGrid, SeatTest } from "./s1/TestDias";
@@ -25,6 +26,8 @@ export const RemotionRoot: React.FC = () => (<>
   <Composition id="Ep1v4" component={Ep1v4} durationInFrames={2514} fps={30} width={1080} height={1920} />
   <Composition id="Ep1v4-720" component={Ep1v4} durationInFrames={2514} fps={30} width={720} height={1280} />
   <Still id="V4Test" component={V4Test} width={1080} height={1920} />
+  <Composition id="EmoTest" component={EmoTest} durationInFrames={EMO_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="EmoTest-720" component={EmoTest} durationInFrames={EMO_FRAMES} fps={30} width={720} height={1280} />
   <Still id="CharTest" component={CharTest} width={1080} height={1920} />
   <Still id="HandSheet" component={HandSheet} width={1400} height={3500} />
   <Composition id="ArmTest" component={ArmTest} durationInFrames={60} fps={30} width={1080} height={1920} />
