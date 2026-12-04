@@ -29,3 +29,10 @@ import { CookTV } from './cook';
 export const TvGrid: React.FC = () => (<AbsoluteFill style={{ background: '#111' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
   {Array.from({ length: 9 }, (_, i) => <g key={i} transform={`translate(${(i % 2) * 540 + 10},${Math.floor(i / 2) * 380 + 10}) scale(1.95)`}><CookTV t={21 + i * 8 + 4.5} /></g>)}
 </svg></AbsoluteFill>);
+import { Kitchen } from './sets';
+import { Trio } from './ShotsA';
+// v16b: проверка «все трое сидят за столом»
+export const SeatTest: React.FC = () => { const v = { cx: 1150, cy: 1000, z: .95, dy: 40 };
+  return (<AbsoluteFill style={{ background: '#1a1210' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}><RigDefs /><RigDefs id="rimCold" rim="#8fc8ff" />
+    <Kitchen ironUp={false} noBoard t={1} v={v} mid={<Trio t={1} T={-1} v={v} beka={{ pose: 'sit', y: 910, expr: 'smile' }} dias={{ pose: 'sit', x: 1510, y: 910, hx: -.2, arms: [{ hand: [-96, 420], pose: 'relaxed' }, { hand: [96, 420], pose: 'relaxed' }] }}
+      alik={{ face: true, x: 790, y: 910, hx: .2, arms: [{ hand: [-96, 420], pose: 'relaxed' }, { hand: [96, 420], pose: 'relaxed' }] }} />} /></svg></AbsoluteFill>); };

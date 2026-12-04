@@ -334,8 +334,8 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
   const leg = (sx: number) => { const hipX = sx * sw * .42, hipY = 560;
     const load = sit || crouch ? 0 : clamp(.5 + .5 * sway * sx); // 1 — опорная (прямее), 0 — свободная (колено вперёд/внутрь)
     const kb = sit || crouch ? 0 : (1 - load) * 26 + 8;
-    const kx = sx * sw * (sit ? .62 : crouch ? .8 : .5) - sx * kb * .6, ky = sit ? 640 : crouch ? 700 : 790 - kb * .25;
-    const ax = sx * sw * (sit ? .56 : crouch ? .58 : .5) + sx * kb * .15, ay = sit ? 880 : crouch ? 880 : 1000 - (1 - load) * 6;
+    const kx = sx * sw * (sit ? .62 : crouch ? .8 : .5) - sx * kb * .6, ky = sit ? 600 : crouch ? 700 : 790 - kb * .25; // v16b: сидя спереди — бедро в ракурсе (колено чуть ниже таза)
+    const ax = sx * sw * (sit ? .56 : crouch ? .58 : .5) + sx * kb * .15, ay = sit ? 850 : crouch ? 880 : 1000 - (1 - load) * 6;
     const fr = sit ? 4 * sx : crouch ? 10 * sx : (1 - load) * 7 * sx; // поворот стопы
     const pc = P.pants;
     return (<g key={'l' + sx}>
@@ -357,7 +357,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
   const [A0, A1] = arms; const front = (A?: ArmT) => A && !A.behind;
   const torso = `M${-sw},${200 + br} Q${-sw - 4},${160 + br} ${-sw * .6},${150 + br} L${sw * .6},${150 + br} Q${sw + 4},${160 + br} ${sw},${200 + br} Q${sw * .9},360 ${sw * .8},480 L${sw * .88},${sit ? 600 : 580} L${-sw * .88},${sit ? 600 : 580} L${-sw * .8},480 Q${-sw * .9},360 ${-sw},${200 + br}Z`;
   return (<g transform={`translate(${x},${y}) scale(${s}) rotate(${lean + (pose === "stand" ? sway * .9 : 0)})`}>
-    {!noBody && <ellipse cx={0} cy={sit ? 905 : crouch ? 905 : 1022} rx={sw * 1.5} ry={30} fill="url(#footSh)" />}
+    {!noBody && <ellipse cx={0} cy={sit ? 875 : crouch ? 905 : 1022} rx={sw * 1.5} ry={30} fill="url(#footSh)" />}
     <g filter={`url(#${rimId})`}>
     <Hair who={who} lt={lt} hx={hx} back uid={uid + 'b'} hv={hv} dbh={dbh} />
     {!noBody && <>

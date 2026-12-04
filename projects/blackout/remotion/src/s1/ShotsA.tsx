@@ -118,11 +118,12 @@ type K = { t: number; T: number; L?: any; beka?: any; alik?: any; dias?: any };
 // study=false — реакция (смотрит на остальных), руки остаются на столе
 // стулья у стола (v16: «поставь около стола стулья») — спинки за столом
 // v16b: «стулья будто приклеены — должно быть три отдельных»: узкие, с промежутками, спинки за столом
-export const Chairs: React.FC<{ xs?: number[] }> = ({ xs = [880, 1150, 1420] }) => (<g>{xs.map((x, i) => <g key={i} transform={`translate(${x},900)`}>
-  {/* задние ножки и спинка */}<rect x={-98} y={150} width={18} height={710} rx={6} fill="#4a2e1c" /><rect x={80} y={150} width={18} height={710} rx={6} fill="#4a2e1c" />
-  <rect x={-104} y={140} width={208} height={40} rx={12} fill="#6e4a2e" /><rect x={-96} y={260} width={192} height={14} rx={5} fill="#5a3a24" />
-  {/* сиденье на высоте бедра, передние ножки до пола, царга */}<rect x={-112} y={420} width={224} height={30} rx={10} fill="#7a5232" /><rect x={-112} y={420} width={224} height={8} rx={4} fill="#8e643e" />
-  <rect x={-108} y={448} width={20} height={420} rx={6} fill="#5a3a24" /><rect x={88} y={448} width={20} height={420} rx={6} fill="#5a3a24" /><rect x={-100} y={700} width={200} height={12} rx={5} fill="#4a2e1c" /></g>)}</g>);
+// v16b: размеры в масштабе комнаты (1 м ≈ 640 старых ед., пол 1760): спинка до ≈ 90 см, сиденье ≈ 45 см — задвинуты под стол (столешница ≈ 75 см)
+export const Chairs: React.FC<{ xs?: number[] }> = ({ xs = [790, 1150, 1510] }) => (<g>{xs.map((x, i) => <g key={i} transform={`translate(${x},1180)`}>
+  <rect x={-86} y={0} width={16} height={580} rx={6} fill="#4a2e1c" /><rect x={70} y={0} width={16} height={580} rx={6} fill="#4a2e1c" />
+  <rect x={-92} y={-6} width={184} height={34} rx={12} fill="#6e4a2e" /><rect x={-84} y={90} width={168} height={12} rx={5} fill="#5a3a24" />
+  <rect x={-100} y={286} width={200} height={26} rx={9} fill="#7a5232" /><rect x={-100} y={286} width={200} height={7} rx={3} fill="#8e643e" />
+  <rect x={-96} y={310} width={18} height={270} rx={6} fill="#5a3a24" /><rect x={78} y={310} width={18} height={270} rx={6} fill="#5a3a24" /><rect x={-88} y={470} width={176} height={10} rx={4} fill="#4a2e1c" /></g>)}</g>);
 // v16b: ноутбука нет («че богатые что ли»): Алихан приносит к столу записку-шпаргалку — на неё проливается доширак
 export const AlikNote: React.FC<{ v: View; wet?: number; on?: number }> = ({ v, wet = 0, on = 1 }) => on <= 0 ? null : (<Layer v={v}>
   <g transform={`translate(${1030 - (1 - on) * 60},${900 - (1 - on) * 120}) scale(1)`} opacity={clamp(on * 3)}>
@@ -151,7 +152,7 @@ export const StudyAlik: React.FC<{ t: number; T: number; L?: any; study?: boolea
   </g>); };
 // v16b: проверка «ноги ниже пола» (пользователь: Бека за столом, а ноги перед столом): стопы героя должны стоять на полу (старые коорд. 1760)
 const floorCheck = (who: string, o: any, d: { y: number; s: number }) => { if (!o || typeof o !== 'object') return; const y = o.y ?? d.y, s = o.s ?? d.s, p = o.pose || 'stand';
-  const foot = y + (p === 'stand' ? 1000 : 880) * s; if (Math.abs(foot - 1760) > 40 && !o.noFloor) throw new Error(`floorCheck: ${who} стопы на ${foot.toFixed(0)}, пол 1760 (поза ${p}) — герой провалится/повиснет`); };
+  const foot = y + (p === 'stand' ? 1000 : p === 'sit' ? 850 : 880) * s; if (Math.abs(foot - 1760) > 40 && !o.noFloor) throw new Error(`floorCheck: ${who} стопы на ${foot.toFixed(0)}, пол 1760 (поза ${p}) — герой провалится/повиснет`); };
 export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, alik = {}, dias = {} }) => { floorCheck('beka', beka, BEKA); floorCheck('dias', dias, DIAS); return (<Layer v={v}>
   <Chairs />
   {/* v16b: «сделай его сидящим» + «за компом спиной»: Алихан на стуле спиной к нам, лицом к монитору, печатает */}
