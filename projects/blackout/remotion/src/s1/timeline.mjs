@@ -189,7 +189,8 @@ CUES.push({ t: +(S('tvOn') + 1.65).toFixed(2), type: 'file', path: 'projects/bla
 CUES.push({ t: +(S('tvOn') + 3.65).toFixed(2), ...F('lebanese-wedding-zaffeh-haysa-1ef9de.mp3', .55, 20, 1.35, .05, .05), dt: undefined });
 CUES.push({ t: +(S('tvOn') + 5.0).toFixed(2), ...F('in-other-news-758e3b.mp3', .6, 0, 3.2, .02, 1.0), dt: undefined });
 // v11b: голос ElevenLabs — по началу реплики; микшер сам приглушает фон под голосом
-VO.forEach(v => VO_DUR[v.id] && CUES.push({ t: +v.t.toFixed(3), type: 'file', path: 'projects/blackout/assets/vo/s1/' + v.id + '.wav', gain: v.id === 'a11' ? 1.8 : 1.0, from: 0, dur: VO_DUR[v.id], fin: .01, fout: .05, voice: true }));
+export const VO_ON = false; // v11b: пока без голоса (тайминг уже под голос — потом только пересвести звук и наложить)
+VO.forEach(v => VO_ON && VO_DUR[v.id] && CUES.push({ t: +v.t.toFixed(3), type: 'file', path: 'projects/blackout/assets/vo/s1/' + v.id + '.wav', gain: v.id === 'a11' ? 1.8 : 1.0, from: 0, dur: VO_DUR[v.id], fin: .01, fout: .05, voice: true }));
 // звон улики
 CLUES.forEach(c => CUES.push({ t: +(c.t).toFixed(3), type: 'lib', id: 'digital-scan-subtle', gain: .28 }));
 export const MUSIC_DUCK = [[S('black'), E('peep')]];
