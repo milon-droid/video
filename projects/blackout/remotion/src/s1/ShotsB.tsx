@@ -139,7 +139,7 @@ export const Jet: React.FC<ShotP> = ({ t }) => {
 // v16: «истребитель проносится над всем городом» — общий план Алматы сверху, самолёт пересекает весь город с запада,
 // под ним по кварталам мигают окна, панорама ведёт за ним
 export const JetCity: React.FC<ShotP> = ({ t }) => {
-  usePlates(['city-lit.jpg']); const p = ease(t, 0, 2.3, (x: number) => x); const jx = lerp(-300, 1400, p), jy = lerp(700, 470, p); const [sx, sy] = shake(t, .4, 20, 1.2);
+  usePlates(['city-lit.jpg']); const p = ease(t, 0, 2.3, (x: number) => x); const jx = lerp(-500, 1600, p), jy = lerp(1050, 760, p); const [sx, sy] = shake(t, .4, 20, 1.2);
   return (<AbsoluteFill style={{ background: '#0b1230' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
     <g transform={`translate(${sx},${sy})`}><Cam z={lerp(1.0, 1.06, t / 2.6)} px={lerp(.44, .56, p)} py={.55}><PImg src="city-lit.jpg" /></Cam>
       {/* волна: окна под пролётом мигают */}
@@ -147,7 +147,7 @@ export const JetCity: React.FC<ShotP> = ({ t }) => {
         return <rect key={i} x={wx} y={wy} width={10} height={14} fill="#fff3c8" opacity={.7 * f} />; })}
       {/* дрожащий воздух за соплом */}
       <path d={`M${jx - 60},${jy + 6} Q${jx - 400},${jy + 40} ${jx - 900},${jy + 120}`} stroke="#9fb4d8" strokeWidth={14} opacity={.12} fill="none" style={{ filter: 'blur(6px)' }} />
-      <g transform={`translate(${jx},${jy}) scale(1.6) rotate(-8)`}><JetBody t={t} /></g>
+      <ellipse cx={jx + 40} cy={jy + 520} rx={260} ry={40} fill="#000" opacity={.25} style={{ filter: "blur(10px)" }} /><g transform={`translate(${jx},${jy}) scale(3.2) rotate(-8)`}><JetBody t={t} /></g>
     </g>
     <rect width={1080} height={1920} fill="#0a1236" opacity={.15} />
   </svg></AbsoluteFill>);
