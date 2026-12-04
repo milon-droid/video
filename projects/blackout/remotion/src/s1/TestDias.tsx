@@ -21,7 +21,7 @@ const Grid: React.FC<{ who: 'alik' | 'beka'; ks: string[] }> = ({ who, ks }) => 
 </svg></AbsoluteFill>);
 export const AlikV: React.FC = () => (<AbsoluteFill style={{ background: 'linear-gradient(#7a5a46,#3a2620)' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
   <RigDefs /><RigDefs id="rimCold" rim="#8fc8ff" />
-  <Person who="alik" x={300} y={420} s={1.6} t={1} expr="neutral" hx={.15} /><Person who="alik" x={800} y={420} s={1.6} t={1} expr="smile" hx={-.3} />
+  <Person who="dias" x={300} y={420} s={1.6} t={1} expr="neutral" hx={.15} /><Person who="dias" x={800} y={420} s={1.6} t={1} expr="smile" hx={-.3} />
   {(['beka', 'alik', 'dias'] as const).map((w, i) => <Person key={w} who={w} x={190 + i * 350} y={1300} s={1.05} t={1} expr="neutral" hx={.1} />)}
 </svg></AbsoluteFill>);
 export const BekaV: React.FC = () => <Grid who="beka" ks={['a:short14', 'l:variant14', 'a:short18', 'l:variant18', 'a:short19', 'l:variant19']} />;
