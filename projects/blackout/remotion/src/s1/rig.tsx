@@ -13,7 +13,7 @@ type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: numb
   top: string; top2: string; sleeve: 'short' | 'long'; pants: string; shoe: string; sole: string; over?: string; hairAs?: Who; hat?: 'saukele' | 'kalpak' | 'takiya';
   /** v11: свои причёски для массовки, усы/борода, возраст */ glam?: boolean; style?: 'buzz' | 'bald' | 'bun' | 'scarf' | 'braid' | 'slick' | 'bob'; stache?: string; beard?: string; old?: boolean; /** v16 */ stubble?: string; chain?: boolean; pretty?: boolean; vline?: boolean };
 export const LOOKS: Record<Who, LookT> = {
-  dias: { skin: '#E9BC96', hair: '#14110F', hair2: '#5A4636', iris: '#3A2414', sw: 116, jaw: .84, glasses: false, adult: true, pretty: true, vline: true, chain: true, top: '#22384A', top2: '#E9E2D2', sleeve: 'long', pants: '#23252E', shoe: '#F4F4F2', sole: '#D8D8D8', over: '#F5F2EC' },
+  dias: { skin: '#F3D2B6', hair: '#121014', hair2: '#4A4458', iris: '#3A2414', sw: 116, jaw: .84, glasses: false, adult: true, pretty: true, vline: true, chain: true, top: '#22384A', top2: '#E9E2D2', sleeve: 'long', pants: '#23252E', shoe: '#F4F4F2', sole: '#D8D8D8', over: '#F5F2EC' },
   beka: { skin: '#CF9568', hair: '#120E0C', hair2: '#4A3424', iris: '#3A2414', sw: 134, jaw: 1.0, adult: true, pretty: true, stubble: '#1E1410', top: '#8E2436', top2: '#E8E0D8', sleeve: 'long', pants: '#1E1F25', shoe: '#F2F2F0', sole: '#C83A3A' },
   alik: { skin: '#F0C7A2', hair: '#4A2A16', hair2: '#8A5430', iris: '#2F6A4A', sw: 112, jaw: .88, top: '#B4532E', top2: '#5E2414', sleeve: 'long', pants: '#33507E', shoe: '#6A4026', sole: '#2A1A10', over: '#1C1C22' },
   aru: { skin: '#F2CBA8', hair: '#4A2416', hair2: '#C8844A', iris: '#3E7A4A', sw: 94, jaw: .72, fem: true, glam: true, top: '#D9829A', top2: '#FBE8EE', sleeve: 'long', pants: '#2A2A34', shoe: '#F2F2F0', sole: '#D8D8D8' },
@@ -93,10 +93,10 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
         <path d={`M-18,${h * .45 + 2} Q4,${h * .6 + 3} 24,${h * .28}`} strokeWidth={1.6} opacity={.3} /></g>
       : P.pretty ? null : <path d={`M24,-4 l12,-8`} stroke={ink} strokeWidth={P.fem ? 4 : 3} strokeLinecap="round" />}
       {P.fem && !P.glam && <path d="M14,-12 l10,-10 M2,-16 l6,-12" stroke={ink} strokeWidth={3} strokeLinecap="round" />}
-      {!P.glam && <path d={`M-20,${h * .7 + 2} Q4,${h * .9 + 4} 24,${h * .5}`} fill="none" stroke={ink} strokeWidth={1.6} opacity={.35} />}
+      {!P.glam && !P.vline && <path d={`M-20,${h * .7 + 2} Q4,${h * .9 + 4} 24,${h * .5}`} fill="none" stroke={ink} strokeWidth={1.6} opacity={.35} />}
       {/* бровь — форма */}
       {P.glam ? <path d={`M-30,${-34 + bY} Q2,${-54 + bY - bR * .3} 36,${-40 + bY + bR * .45} Q4,${-46 + bY - bR * .3} -30,${-30 + bY}Z`} fill="#4A2416" stroke="#4A2416" strokeWidth={2} strokeLinejoin="round" /> :
-      <path d={`M-32,${-36 + bY - sx * 0} Q0,${-48 + bY - bR * .3} 34,${-38 + bY + bR * .45} Q2,${-40 + bY - bR * .3} -32,${-30 + bY}Z`} fill={P.fem ? '#3a2226' : P.hair} stroke={P.fem ? '#3a2226' : P.hair} strokeWidth={P.fem || P.glasses ? 3 : P.adult ? 2.5 : 6} strokeLinejoin="round" />}
+      <path d={`M-32,${-36 + bY - sx * 0} Q0,${-48 + bY - bR * .3} 34,${-38 + bY + bR * .45} Q2,${-40 + bY - bR * .3} -32,${-30 + bY}Z`} fill={P.fem ? '#3a2226' : P.hair} stroke={P.fem ? '#3a2226' : P.hair} strokeWidth={P.fem || P.glasses ? 3 : P.adult ? 2.5 : 6} strokeLinejoin="round" transform={P.vline ? 'translate(0,-4) scale(1,.7)' : undefined} />}
     </g>); };
   const mw = 24 + smile * 5;
   return (<g>
@@ -134,7 +134,7 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
 };
 
 // ── Диас: варианты причёски (выбор пользователя) ──
-export let DIAS_HV = 8; // v16: как на фото пользователя — объём вверх, чёлка набок, короткие виски // v16: «бабник» — объёмная укладка назад (G)
+export let DIAS_HV = 9; // v16: как на фото пользователя — объём вверх, чёлка набок, короткие виски // v16: «бабник» — объёмная укладка назад (G)
 export const setDiasHv = (n: number) => { DIAS_HV = n; };
 // линия кончиков прядей: точки [x,y], y больше — кончик
 const tipLine = (pts: number[][], o: number) => { let d = ''; for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; const tip = y1 > y0; d += ` Q${(x0 + x1) / 2 + (tip ? 5 : -2) + o},${(y0 + y1) / 2 + (tip ? 5 : -3)} ${x1 + (i < pts.length - 1 ? o : 0)},${y1}`; } return d; };
@@ -166,6 +166,12 @@ const DiasHair: React.FC<{ lt: LT; o: number; c: string; hl: string; back?: bool
     const top = `M-112,4 Q-130,-80 -104,-130 Q-80,-176 -20,-176 Q10,-190 40,-176 Q100,-170 112,-110 Q126,-60 112,4`;
     return <g><Cel id={uid + 'h'} lt={lt} c={c} off={10} d={top + tipLine([[112, 4], [104, -20], [98, -6], [92, -44], [80, -62], [70, -78], [50, -76], [34, -100], [14, -92], [-6, -108], [-24, -90], [-44, -98], [-60, -76], [-78, -72], [-92, -46], [-100, -14], [-108, -22], [-112, 4]], o) + 'Z'} />
       {strands([[-80, -150, -70, -86, -16], [-40, -168, -24, -100, 14], [0, -172, 20, -100, -14], [40, -166, 56, -86, 14], [80, -140, 90, -60, -12], [-100, -110, -100, -30, 10], [100, -110, 100, -30, -10]])}{shine(`M${-60 + o * .4},-158 Q${-10 + o * .5},-178 ${50 + o * .5},-162`)}</g>; }
+  if (hv === 9) { // J (v16, корейская стрижка по фото): объёмная текстурная чёлка до бровей с лёгким пробором, пышная макушка, виски короткие (ухо видно)
+    if (back) return <path d="M-104,-10 Q-120,-150 0,-170 Q120,-150 104,-10 L96,24 L-96,24Z" fill={lt.sh(c)} />;
+    return <g><path d="M-98,4 Q-104,-80 -84,-110 L84,-110 Q104,-80 98,4 Q94,-40 86,-62 L-86,-62 Q-94,-40 -98,4Z" fill={lt.lit(mix(c, skin, .4))} />
+      <Cel id={uid + 'h'} lt={lt} c={c} off={10} d={`M-102,-56 Q-132,-104 -112,-148 Q-76,-198 12,-196 Q96,-198 118,-146 Q134,-100 106,-56${tipLine([[106, -56], [96, -36], [88, -56], [76, -42], [66, -62], [52, -48], [42, -74], [32, -62], [26, -90], [14, -64], [2, -80], [-10, -50], [-24, -66], [-38, -44], [-52, -62], [-66, -40], [-80, -58], [-92, -34], [-102, -56]], o)}Z`} />
+      <Locks col={c} ls={[[-74, -150, -82, -46, 20, -14], [-44, -160, -50, -44, 22, -10], [-14, -164, -12, -50, 22, -6], [12, -156, 8, -70, 16, -4], [48, -160, 56, -50, 20, 10], [80, -148, 92, -40, 18, 14]]} />
+      {shine(`M${-60 + o * .4},-170 Q${-6 + o * .5},-194 ${60 + o * .5},-176`)}</g>; }
   if (hv === 8) { // I (v16, фото пользователя): андеркат-фейд на висках, пышный текстурный верх зачёсан вверх и вправо, чёлка падает на правую бровь
     if (back) return null;
     return <g><path d="M-96,10 Q-106,-104 -60,-130 L60,-130 Q106,-104 96,10 Q94,-50 82,-78 Q40,-96 0,-96 Q-40,-96 -82,-78 Q-94,-50 -96,10Z" fill={lt.lit(mix(c, skin, .5))} />
