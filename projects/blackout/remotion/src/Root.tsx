@@ -3,7 +3,8 @@ import { Composition, Still } from "remotion";
 import { Ep1Native } from "./ep1/Ep1";
 import { CharTest } from "./CharTest";
 import { EmoTest, EMO_FRAMES } from "./s1/EmoTest";
-import { MocapTest, MOCAP_FRAMES } from "./rigtest/MocapTest";
+import { MocapTest, MOCAP_FRAMES, SideBoTest, SIDEBO_FRAMES } from "./rigtest/MocapTest";
+import { FrontTest, FRONT_FRAMES, KeysTest, KEYS_FRAMES } from "./rigtest/FrontTest";
 import { S1Test } from "./s1/Test";
 import { S1City } from "./s1/TestCity";
 import { DiasV, Faces, AlikV, BekaV, TvGrid, SeatTest } from "./s1/TestDias";
@@ -29,6 +30,12 @@ export const RemotionRoot: React.FC = () => (<>
   <Still id="V4Test" component={V4Test} width={1080} height={1920} />
   <Composition id="MocapTest" component={MocapTest} durationInFrames={MOCAP_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="MocapTest-720" component={MocapTest} durationInFrames={MOCAP_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="FrontTest" component={FrontTest} durationInFrames={FRONT_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="FrontTest-720" component={FrontTest} durationInFrames={FRONT_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="SideBoTest" component={SideBoTest} durationInFrames={SIDEBO_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="SideBoTest-720" component={SideBoTest} durationInFrames={SIDEBO_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="KeysTest" component={KeysTest} durationInFrames={KEYS_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="KeysTest-720" component={KeysTest} durationInFrames={KEYS_FRAMES} fps={30} width={720} height={1280} />
   <Composition id="EmoTest" component={EmoTest} durationInFrames={EMO_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="EmoTest-720" component={EmoTest} durationInFrames={EMO_FRAMES} fps={30} width={720} height={1280} />
   <Still id="CharTest" component={CharTest} width={1080} height={1920} />

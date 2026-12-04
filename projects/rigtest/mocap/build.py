@@ -9,7 +9,11 @@ sys.path.insert(0, __import__('os').path.dirname(__file__))
 from mocap import frames, side_axes, proj
 
 FPS = 30; FL = 1350
-L = dict(th=130, sh=130, up=118, fo=110, pel=60, ch=125, nk=12, toe=48)
+import os
+RIG = os.environ.get('RIG', 'profile')
+# пропорции: profile — тест №2 (свой профиль); bo — Диас из сериала (Person в rig.tsx, единицы Person / K)
+L = dict(th=130, sh=130, up=118, fo=110, pel=60, ch=125, nk=12, toe=48, ska=50, skb=46)
+if RIG == 'bo': L = dict(th=136, sh=124, up=99, fo=89, pel=77, ch=160, nk=95, toe=44, ska=0, skb=58)
 D = lambda a: (math.cos(math.radians(a)), math.sin(math.radians(a)))
 def ang(a, b): return math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
 def nrm(a): return (a + 180) % 360 - 180
@@ -26,7 +30,7 @@ def fk(P):
     # точки «низа» тела: седалище, поясница, лопатки (сзади = угол таза/груди − 90)
     o['butt'] = add(add(o['hip'], P['pel'] + 180, 40), P['pel'] - 90, 10)
     o['lowback'] = add(o['W'], P['ch'] - 90, 30); o['blade'] = add(add(o['W'], P['ch'], 80), P['ch'] - 90, 32)
-    o['skull'] = add(add(o['H'], P['nk'], 50), P['nk'] - 90, 46)
+    o['skull'] = add(add(o['H'], P['nk'], L['ska']), P['nk'] - 90, L['skb'])
     return o
 def world(P, q): return (P['x'] + P['face'] * q[0], P['y'] + q[1])
 def local(P, w): return ((w[0] - P['x']) * P['face'], w[1] - P['y'])
@@ -83,6 +87,27 @@ ease = lambda u: (lambda c: c * c * (3 - 2 * c))(min(1, max(0, u)))
 # ════════════════ сборка ════════════════
 CLIP_SIT = '/home/user/video/projects/rigtest/mocap/bvh/14_31.bvh'; CLIP_WALK = '/home/user/video/projects/rigtest/mocap/bvh/07_01.bvh'
 OUT = []; EV = []  # кадры и отметки
+KEYS = os.environ.get('MODE') == 'keys'  # вариант «как в сериале, но лучше»: все движения — ключевые позы (без записей), приёмы анимации
+def keyed(P0, P1, n, mids=(), pin=True):
+    """ключи [(u, правка)] между P0 и P1: правка — dict(dch, dpel, dy, dx) от линейной смеси; стопы стоят (IK к смеси голеностопов)"""
+    o0, o1 = fk(P0), fk(P1); a0 = [world(P0, o0['ank' + s]) for s in 'FB']; a1 = [world(P1, o1['ank' + s]) for s in 'FB']
+    keys = [(0, {})] + list(mids) + [(1, {})]; seq = []
+    for i in range(n):
+        u = i / (n - 1); j = max(q for q in range(len(keys)) if keys[q][0] <= u) if u < 1 else len(keys) - 2
+        (ua, ma), (ub, mb) = keys[j], keys[j + 1]; w = ease((u - ua) / (ub - ua)); base = lerp_pose(P0, P1, ease(u))
+        Q = dict(base)
+        for kk in ('dch', 'dpel', 'dy', 'dx'):
+            v = ma.get(kk, 0) + (mb.get(kk, 0) - ma.get(kk, 0)) * w
+            if kk == 'dch': Q['ch'] += v; Q['nk'] += v
+            elif kk == 'dpel': Q['pel'] += v
+            elif kk == 'dy': Q['y'] += v
+            else: Q['x'] += v * Q['face']
+        if pin:
+            for si, s in enumerate('FB'): set_leg(Q, s, tuple(a0[si][c] + (a1[si][c] - a0[si][c]) * ease(u) for c in (0, 1)))
+        seq.append(Q)
+    for i in range(len(seq) - 1, 2, -1):  # голова отстаёт от корпуса на 3 кадра (захлёст)
+        seq[i]['nk'] = seq[i]['ch'] + (seq[i - 3]['nk'] - seq[i - 3]['ch'])
+    return seq
 def push(seq, label):
     EV.append((len(OUT) / FPS, label)); OUT.extend(seq)
 
@@ -95,6 +120,8 @@ SEAT = world(A[seat_i], fk(A[seat_i])['butt'])[1]
 KX = world(A[seat_i], fk(A[seat_i])['kneeF'])[0]
 TY = SEAT - 105; TABLE = (KX + 30, KX + 270)
 HAND_T = {'F': (TABLE[0] + 92, TY - 9), 'B': (TABLE[0] + 80, TY - 9)}
+if KEYS:  # замах (наклон, присед) → посадка с лёгким «доседанием» → покой
+    A = keyed(A[0], A[-1], len(A), [(.22, dict(dch=22, dy=10)), (.55, dict(dch=34, dpel=10, dy=0)), (.8, dict(dch=10, dy=6)), (.9, dict(dch=4, dy=-2))])
 for i, P in enumerate(A):
     k = ease((i / FPS - .35) / .45)
     if k > 0:
@@ -154,6 +181,8 @@ push(keyseq(keysB, 5.0, PA, applyB), 'B: ноги на стол (ключи)')
 # C: встаёт (запись 2.3–3.25 с, та же привязка — продолжение A)
 C = clip(CLIP_SIT, 6.85, 8.3)
 C = place(C, PA['x'], 0, 1); C = [dict(P, y=P['y'] + (PA['y'] - C[0]['y'])) for P in C]
+if KEYS:  # подготовка (наклон вперёд, вес на стопы) → подъём → чуть «перелёт» вверх → стойка
+    CE = dict(C[-1]); CE['y'] = floor_y(CE); C = keyed(PA, CE, len(C), [(.3, dict(dch=40, dpel=18)), (.5, dict(dch=44, dpel=20, dy=-8)), (.85, dict(dch=-4, dy=-6))])
 for i in range(min(9, len(C))): C[i] = lerp_pose(PA, C[i], ease(i / 9))
 for i, P in enumerate(C):
     k = 1 - ease((i / FPS - .45) / .35)
@@ -171,11 +200,27 @@ PC = dict(OUT[-1])
 push([dict(PC, face=1 - 2 * ease(i / 6)) for i in range(7)], 'D: разворот')
 for i in range(len(OUT) - 7, len(OUT)): OUT[i]['flip'] = OUT[i]['face']; OUT[i]['face'] = 1 if OUT[i]['face'] > 0 else -1
 
+def walk_keys(P0, n, steps=3):
+    """ходьба по ключам: бедро ±амплитуда, колено сгибается в переносе, руки против ног, опорная стопа не скользит"""
+    seq = []; x = P0['x']; prev = None
+    for i in range(n):
+        ph = steps * math.pi * i / (n - 1); amp = 27 * ease(i / 8) * ease((n - 1 - i) / 8)
+        P = dict(P0, face=-1); P['ch'] = P0['ch'] + 5 * amp / 24; P['pel'] = P0['pel'] + 3 * amp / 24
+        for s, off in (('F', 0), ('B', math.pi)):
+            q = ph + off; P['th' + s] = 90 - amp * math.sin(q); sw = max(0, math.cos(q)) ** 1.5 * amp / 24
+            P['sh' + s] = P['th' + s] + 6 + 52 * sw; P['ft' + s] = 18 * sw
+            P['up' + s] = 92 + 16 * math.sin(q) * amp / 24; P['fo' + s] = P['up' + s] - 16; P['ha' + s] = P['fo' + s]
+        P['nk'] = P['ch'] + (P0['nk'] - P0['ch'])
+        o = fk(dict(P, x=0, y=0, face=1)); st = 'F' if math.cos(ph) <= 0 else 'B'  # опора — нога, бедро которой идёт назад
+        if prev is not None: x += o['ank' + st][0] - prev[1]['ank' + st][0]  # face=-1: мир = x − стопа → опорная стопа на месте
+        P['x'] = x; P['y'] = floor_y(P); seq.append(P); prev = (st, o)
+    return seq
 # E: идёт к дивану (запись 07_01, зеркально), останавливается в момент, когда стопы рядом
 W_all = clip(CLIP_WALK, 0.0, 1.9)
 def gap(P): o = fk(dict(P, x=0, y=0, face=1)); return abs(o['ankF'][0] - o['ankB'][0])
 iend = min(range(int(1.0 * FPS), len(W_all)), key=lambda i: gap(W_all[i]))
 W = place(W_all[:iend + 1], PC['x'], 0, -1); W = [dict(P, y=floor_y(P)) for P in W]
+if KEYS: W = walk_keys(PC, int(3 * .5 * FPS), 3)
 # плавный вход из стойки PC
 for i in range(min(9, len(W))): W[i] = lerp_pose(dict(PC, face=-1, x=W[i]['x'], y=W[i]['y']), W[i], ease(i / 9))
 push(W, 'E: идёт (CMU 07_01)')
@@ -189,6 +234,7 @@ PS = dict(OUT[-1]); PS.pop('flip', None)
 
 # G: садится на диван (запись 3.45–5.35 с), руки на колени
 G = clip(CLIP_SIT, 10.0, 12.3); G = place(G, PS['x'], 0, 1); y0 = floor_y(G[0]); G = [dict(P, y=P['y'] + y0) for P in G]
+if KEYS: G = keyed(dict(PS, x=G[0]['x'], y=G[0]['y']), G[-1], len(G), [(.25, dict(dch=20, dy=8)), (.6, dict(dch=26, dpel=8)), (.85, dict(dch=6, dy=8)), (.93, dict(dy=-2))])
 gi = len(G) - 6; SOFA = world(G[gi], fk(G[gi])['butt'])[1]; SOFA_SIT_X = world(G[gi], fk(G[gi])['butt'])[0]
 for i, P in enumerate(G):
     k = ease((i / FPS - .5) / .5)

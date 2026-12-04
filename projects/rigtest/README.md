@@ -16,3 +16,9 @@
 - Из записей: сесть на стул (14_31), встать, ходьба (07_01), сесть на диван. Вручную по ключам + автопроверки: ноги на стол, лечь на диван.
 - Рисовка: `blackout/remotion/src/rigtest/ProfileDias.tsx` (Cel, rimLit, Hand из arm.tsx), сцена `MocapTest.tsx`, композиции MocapTest / MocapTest-720.
 - Эмоции анфас: `blackout/remotion/src/s1/EmoTest.tsx` (параметры лица `bs` в rig.tsx).
+
+## Тест №3 — те же движения на Диасе из сериала (Person, rig.tsx)
+- `RIG=bo python3 mocap/build.py mocap/pose-bo.json` — позы в пропорциях Person; `MODE=keys` — без записей, всё по ключам.
+- `python3 mocap/front.py mocap/pose-bo.json …/src/rigtest/front.json` — ракурс сериала (¾/анфас), мебель.
+- Композиции: FrontTest (записи, ракурс сериала), KeysTest (ключи, «как в сериале, но лучше»), SideBoTest (сбоку: тело в профиль + голова Person).
+

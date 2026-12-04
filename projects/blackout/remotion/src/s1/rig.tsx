@@ -336,16 +336,29 @@ const ik = (sx: number, sy: number, hx: number, hy: number, L1: number, L2: numb
   const dx = hx - sx, dy = hy - sy; const dd = clamp(Math.hypot(dx, dy), 10, L1 + L2 - 1); const a = Math.atan2(dy, dx);
   const c = clamp((L1 * L1 + dd * dd - L2 * L2) / (2 * L1 * dd), -1, 1); const b = Math.acos(c) * bend; return [sx + Math.cos(a + b) * L1, sy + Math.sin(a + b) * L1]; };
 
+// v17 (2026-12-04): риг тела из записей движений (projects/rigtest/mocap/front.py). Все точки — в системе Person (s=1).
+// neck — основание шеи (y 160 рисунка), hip — таз (y 560), lat — ось ширины корпуса (поворот/сужение), legs [правая, левая] — бедро/колено/голеностоп,
+// fr/mir — поворот и зеркало кроссовка. part 'over' — второй проход: только конечности, лежащие поверх мебели (ноги на столе, руки на столе).
+export type BodyRig = { hip: [number, number]; neck: [number, number]; lat: [number, number]; tilt?: number; sit?: number;
+  legs: { h: [number, number]; k: [number, number]; a: [number, number]; fr: number; mir?: boolean }[]; part?: 'all' | 'over'; over?: { legs?: boolean[]; arms?: boolean[] } };
 export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: number; expr?: Expr; talk?: boolean; hx?: number; tilt?: number; look?: [number, number];
-  L?: Light; arms?: [ArmT?, ArmT?]; seed?: number; glare?: string; lean?: number; outfit?: 'jacket' | 'base'; noBody?: boolean; rimId?: string; pose?: 'stand' | 'sit' | 'crouch'; hv?: number; dbh?: string; bs?: BS }> =
-  ({ who, x, y, s = 1, t, expr, talk, hx = 0, tilt = 0, look, L = {}, arms = [], seed = 1, glare, lean = 0, outfit = 'base', noBody, rimId = 'rimLit', pose = 'stand', hv = DIAS_HV, dbh, bs }) => {
+  L?: Light; arms?: [ArmT?, ArmT?]; seed?: number; glare?: string; lean?: number; outfit?: 'jacket' | 'base'; noBody?: boolean; rimId?: string; pose?: 'stand' | 'sit' | 'crouch'; hv?: number; dbh?: string; bs?: BS; rig?: BodyRig }> =
+  ({ who, x, y, s = 1, t, expr, talk, hx = 0, tilt = 0, look, L = {}, arms = [], seed = 1, glare, lean = 0, outfit = 'base', noBody, rimId = 'rimLit', pose = 'stand', hv = DIAS_HV, dbh, bs, rig }) => {
   const uid = useId().replace(/:/g, ''); const lt = lightOf(L); const P = LOOKS[who]; const br = Math.sin(t * 2.1 + seed) * 3; const sw = P.sw;
   const jacket = outfit === 'jacket'; const top = jacket ? '#24324F' : P.top; const sleeveC = jacket ? '#24324F' : who === 'alik' ? P.top : P.top;
   const shortSl = P.sleeve === 'short' && !jacket;
-  const sh = (sx: number): [number, number] => [sx * sw * .84, 178 + br * .3];
+  // рисунок → кадр: при rig — аффинно по оси шея→таз и оси ширины lat; без rig — тождественно
+  const RM = rig ? (() => { const [nx, ny] = rig.neck, [hx2, hy2] = rig.hip; const c = (hx2 - nx) / 400, d = (hy2 - ny) / 400;
+    return { a: rig.lat[0], b: rig.lat[1], c, d, e: nx - 160 * c, f: ny - 160 * d }; })() : null;
+  const M = (px: number, py: number): [number, number] => RM ? [RM.a * px + RM.c * py + RM.e, RM.b * px + RM.d * py + RM.f] : [px, py];
+  const only = rig?.part === 'over';
+  // голова: над шеей по оси корпуса; при наклоне к камере шея короче, но не меньше 0.7
+  const hT = rig ? (() => { const [nx, ny] = rig.neck, [hx2, hy2] = rig.hip; const L0 = Math.hypot(nx - hx2, ny - hy2) || 1; const k0 = 160 * Math.max(.7, L0 / 400) / L0;
+    return `translate(${nx + (nx - hx2) * k0 + hx * 6},${ny + (ny - hy2) * k0 + br * .5}) rotate(${(rig.tilt || 0) + tilt})`; })() : `translate(${hx * 6},${br * .5}) rotate(${tilt})`;
+  const sh = (sx: number): [number, number] => M(sx * sw * .84, 178 + br * .3);
   let n = 0; const k = () => `${uid}c${n++}`;
   // ноги
-  const sit = pose === 'sit', crouch = pose === 'crouch';
+  const sit = rig ? (rig.sit ?? 0) > .5 : pose === 'sit', crouch = !rig && pose === 'crouch';
   // ── ноги v8: бедро → колено → голеностоп → стопа; колено всегда чуть согнуто, вес переносится с ноги на ногу ──
   const sway = Math.sin(t * .9 + seed * 2.3);
   const leg = (sx: number) => { const hipX = sx * sw * .42, hipY = 560;
@@ -353,8 +366,11 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
     const kb = sit || crouch ? 0 : (1 - load) * 26 + 8;
     const kx = sx * sw * (sit ? .62 : crouch ? .8 : .5) - sx * kb * .6, ky = sit ? 600 : crouch ? 700 : 790 - kb * .25; // v16b: сидя спереди — бедро в ракурсе (колено чуть ниже таза)
     const ax = sx * sw * (sit ? .56 : crouch ? .58 : .5) + sx * kb * .15, ay = sit ? 850 : crouch ? 880 : 1000 - (1 - load) * 6;
-    const fr = sit ? 4 * sx : crouch ? 10 * sx : (1 - load) * 7 * sx; // поворот стопы
-    const pc = P.pants;
+    let fr = sit ? 4 * sx : crouch ? 10 * sx : (1 - load) * 7 * sx; // поворот стопы
+    const pc = P.pants; let hX = hipX, hY = hipY, KX = kx, KY = ky, AX = ax, AY = ay, mir = 1;
+    if (rig) { const R = rig.legs[sx < 0 ? 0 : 1]; [hX, hY] = R.h; [KX, KY] = R.k; [AX, AY] = R.a; fr = R.fr; mir = R.mir ? -1 : 1; }
+    return legDraw(sx, hX, hY, KX, KY, AX, AY, fr, mir, kb, pc); };
+  const legDraw = (sx: number, hipX: number, hipY: number, kx: number, ky: number, ax: number, ay: number, fr: number, mir: number, kb: number, pc: string) => {
     return (<g key={'l' + sx}>
       <Cel id={k()} lt={lt} c={pc} d={cap(hipX, hipY, kx, ky, 56, 44)} />
       <Cel id={k()} lt={lt} c={pc} d={cap(kx, ky, ax, ay - 8, 44, 36)} />
@@ -362,24 +378,26 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
       <path d={`M${kx - 30},${ky - 6} q30,${14 + kb * .3} 60,0 M${kx - 22},${ky + 18} q22,10 44,0`} stroke={lt.sh(pc)} strokeWidth={5} fill="none" strokeLinecap="round" opacity={.8} />
       <path d={`M${ax - 32},${ay - 26} q32,-10 64,0`} stroke={lt.sh(pc)} strokeWidth={4} fill="none" opacity={.7} />
       {who === 'beka' && <path d={`M${hipX + sx * 32},${hipY} L${kx + sx * 30},${ky} L${ax + sx * 26},${ay - 14}`} stroke="#fff" strokeWidth={5} fill="none" strokeLinejoin="round" opacity={.8 * (1 - lt.d * .7)} />}
-      <g transform={`translate(${ax},${ay}) rotate(${fr})`}>
+      <g transform={`translate(${ax},${ay}) scale(${mir},1) rotate(${fr})`}>
         <Cel id={k()} lt={lt} c={P.shoe} off={8} d={`M${-40 + sx * 6},6 Q${-44 + sx * 6},-30 ${sx * 6},-32 Q${30 + sx * 16},-30 ${44 + sx * 22},-10 Q${54 + sx * 22},-2 ${50 + sx * 22},6Z`} />
         <path d={`M${-14 + sx * 6},-26 q14,10 28,0`} stroke={lt.sh(P.shoe)} strokeWidth={4} fill="none" />
         <path d={`M${-42 + sx * 6},6 L${52 + sx * 22},6 L${50 + sx * 22},18 Q${4 + sx * 10},22 ${-40 + sx * 6},18Z`} fill={lt.lit(P.sole)} /></g></g>); };
   // ── руки v9: единая система arm.tsx (ArmRig + HandPose + GripAnchor), см. projects/blackout/hands.md ──
   const arm = (A: ArmT | undefined, sx: number) => { if (!A) A = { hand: [sx * sw * .8, 560], pose: 'relaxed' };
     const watch = A.watch ?? (sx === -1 ? (who === 'beka' ? 'smart' : who === 'alik' ? 'classic' : undefined) : undefined);
-    return <ArmRig key={'a' + sx} A={{ ...A, watch, watchOn: talk }} sx={sx} shoulder={[sx * sw * .84, 178 + br * .3]} L1={168} L2={150} r={who === 'beka' ? 31 : who === 'anchor' ? 25 : 28}
+    return <ArmRig key={'a' + sx} A={{ ...A, watch, watchOn: talk }} sx={sx} shoulder={sh(sx)} L1={168} L2={150} r={who === 'beka' ? 31 : who === 'anchor' ? 25 : 28}
       sleeve={sleeveC} skin={P.skin} skinArm={shortSl} lt={lt} k={k} t={t} seed={who + sx} talk={talk} detail={s > 1.4} />; };
   const [A0, A1] = arms; const front = (A?: ArmT) => A && !A.behind;
   const torso = `M${-sw},${200 + br} Q${-sw - 4},${160 + br} ${-sw * .6},${150 + br} L${sw * .6},${150 + br} Q${sw + 4},${160 + br} ${sw},${200 + br} Q${sw * .9},360 ${sw * .8},480 ${sit ? `Q${sw * 1.1},540 ${sw * 1.02},590 Q${sw * .6},610 ${sw * .3},600 Q0,618 ${-sw * .3},600 Q${-sw * .6},610 ${-sw * 1.02},590 Q${-sw * 1.1},540 ${-sw * .8},480` : `L${sw * .88},580 L${-sw * .88},580 L${-sw * .8},480`} Q${-sw * .9},360 ${-sw},${200 + br}Z`;
-  return (<g transform={`translate(${x},${y}) scale(${s}) rotate(${lean + (pose === "stand" ? sway * .9 : 0)})`}>
-    {!noBody && <ellipse cx={0} cy={sit ? 875 : crouch ? 905 : 1022} rx={sw * 1.5} ry={30} fill="url(#footSh)" />}
+  const ov = (i: number, kind: 'legs' | 'arms') => !only || !!rig?.over?.[kind]?.[i];
+  return (<g transform={`translate(${x},${y}) scale(${s}) rotate(${rig ? 0 : lean + (pose === "stand" ? sway * .9 : 0)})`}>
+    {!noBody && !rig && <ellipse cx={0} cy={sit ? 875 : crouch ? 905 : 1022} rx={sw * 1.5} ry={30} fill="url(#footSh)" />}
     <g filter={`url(#${rimId})`}>
-    <Hair who={who} lt={lt} hx={hx} back uid={uid + 'b'} hv={hv} dbh={dbh} />
+    {!only && <g transform={rig ? hT : undefined}><Hair who={who} lt={lt} hx={hx} back uid={uid + 'b'} hv={hv} dbh={dbh} /></g>}
     {!noBody && <>
-      {leg(-1)}{leg(1)}
-      {!front(A0) && arm(A0, -1)}{!front(A1) && arm(A1, 1)}
+      {ov(0, 'legs') && leg(-1)}{ov(1, 'legs') && leg(1)}
+      {!front(A0) && ov(0, 'arms') && arm(A0, -1)}{!front(A1) && ov(1, 'arms') && arm(A1, 1)}
+      {!only && <g transform={RM ? `matrix(${RM.a},${RM.b},${RM.c},${RM.d},${RM.e},${RM.f})` : undefined}>
       {/* шея */}
       <Cel id={k()} lt={lt} c={P.skin} off={10} d={`M-34,70 L-38,${160 + br} Q0,${176 + br} 38,${160 + br} L34,70Z`} />
       <path d={`M-36,96 Q0,128 36,96 L36,74 L-36,74Z`} fill="#2a0e14" opacity={.22} />
@@ -412,10 +430,10 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
         <path d={`M${-sw * .45},592 Q${-sw * .35},575 ${-sw * .25},596 M${sw * .25},596 Q${sw * .38},574 ${sw * .5},594`} stroke={lt.sh(top)} strokeWidth={7} opacity={.85} />
         <path d={`M${-sw * .55},502 Q${-sw * .2},526 ${sw * .1},514 M${-sw * .6},578 Q${-sw * .35},592 ${-sw * .1},580`} stroke={lt.lit(top)} strokeWidth={5} opacity={.5} />
       </g>}
-      {!sit && <path d={`M${-sw * .86},565 L${sw * .86},565`} stroke={lt.sh(P.pants)} strokeWidth={14} />}
+      {!sit && <path d={`M${-sw * .86},565 L${sw * .86},565`} stroke={lt.sh(P.pants)} strokeWidth={14} />}</g>}
     </>}
     {/* голова */}
-    <g transform={`translate(${hx * 6},${br * .5}) rotate(${tilt})`}>
+    {!only && <g transform={hT}>
       <ellipse cx={-90 + hx * 12} cy={12} rx={16} ry={24} fill={lt.sh(P.skin)} opacity={hx > .6 ? 0 : 1} /><ellipse cx={90 + hx * 12} cy={12} rx={16} ry={24} fill={lt.lit(P.skin)} opacity={hx < -.6 ? 0 : 1} />
       {who === 'anchor' && <><circle cx={-90 + hx * 12} cy={38} r={7} fill="#f2d27a" /><circle cx={90 + hx * 12} cy={38} r={7} fill="#f2d27a" /></>}
       {P.glam && <><circle cx={-92 + hx * 12} cy={52} r={13} fill="none" stroke="#E8C060" strokeWidth={4} /><circle cx={92 + hx * 12} cy={52} r={13} fill="none" stroke="#E8C060" strokeWidth={4} />
@@ -433,8 +451,8 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
         {[-50, -16, 18, 52].map(x => <path key={x} d={`M${x - 10},-8 q10,-24 20,0 q-10,-8 -20,0`} stroke="#F4EFE2" strokeWidth={3.5} fill="none" />)}</g>}
       {P.hat === 'kalpak' && <g transform={`translate(${hx * 10},-70)`}><path d="M-84,0 Q-70,-110 0,-118 Q70,-110 84,0Z" fill={lt.lit('#F4EFE2')} /><path d="M0,-118 Q70,-110 84,0 L40,0Z" fill={lt.sh('#F4EFE2')} opacity={.6} />
         <path d="M-94,4 L-70,-26 L70,-26 L94,4 Q0,20 -94,4Z" fill="#16141A" /><path d="M-40,-60 Q0,-80 40,-60" stroke="#16141A" strokeWidth={5} fill="none" /></g>}
-    </g>
-    {!noBody && <>{front(A0) && arm(A0, -1)}{front(A1) && arm(A1, 1)}</>}
+    </g>}
+    {!noBody && <>{front(A0) && ov(0, 'arms') && arm(A0, -1)}{front(A1) && ov(1, 'arms') && arm(A1, 1)}</>}
   </g></g>);
 };
 

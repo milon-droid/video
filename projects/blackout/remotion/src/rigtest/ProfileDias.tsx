@@ -94,7 +94,8 @@ const Leg: React.FC<{ o: Record<string, [number, number]>; P: Pose; s: 'F' | 'B'
   </g>);
 };
 
-export const ProfileDias: React.FC<{ P: Pose; lt: LT; t: number; uid: string }> = ({ P, lt, t, uid }) => {
+// head — своя голова (напр. голова Person из сериала, центр головы в o.H при LEN.nk ≈ 95); тогда рисуется только шея
+export const ProfileDias: React.FC<{ P: Pose; lt: LT; t: number; uid: string; head?: React.ReactNode }> = ({ P, lt, t, uid, head }) => {
   let n = 0; const k = () => `${uid}p${n++}`; const o = fk(P);
   const bp = P.pel - 90, bc = P.ch - 90; // «спина» таза и груди
   const torso = smooth([
@@ -118,7 +119,8 @@ export const ProfileDias: React.FC<{ P: Pose; lt: LT; t: number; uid: string }> 
     <path d={`M${off(o.N, P.ch + 180, 6, bc, 22)}Q${off(o.N, P.ch, 6, bc, 0)} ${off(o.N, P.ch + 180, 10, bc, -20)}`} fill="none" stroke={lt.lit(L.top2)} strokeWidth={9} strokeLinecap="round" />
     <path d={`M${off(o.N, P.ch + 180, 6, bc, 22)}Q${off(o.N, P.ch, 6, bc, 0)} ${off(o.N, P.ch + 180, 10, bc, -20)}`} fill="none" stroke="#9a2a2a" strokeWidth={2.5} />
     <path d={`M${off(o.N, P.ch, 4, bc, -12)}Q${off(o.N, P.ch + 180, 12, bc, -22)} ${off(o.N, P.ch + 180, 26, bc, -24)}`} fill="none" stroke="#d6d6dc" strokeWidth={2.2} strokeDasharray="3 2" />
-    <g transform={`translate(${o.H[0]},${o.H[1]}) rotate(${P.nk + 90}) scale(1.12)`}><Head lt={lt} t={t} smile={P.smile || 0} k={k} /></g>
+    {head ? <><Cel id={k()} lt={lt} c={L.skin} off={6} d={taper(o.N[0], o.N[1], o.H[0], o.H[1], 19, 17, 17)} /><g transform={`translate(${o.H[0]},${o.H[1]}) rotate(${P.nk + 90})`}>{head}</g></>
+      : <g transform={`translate(${o.H[0]},${o.H[1]}) rotate(${P.nk + 90}) scale(1.12)`}><Head lt={lt} t={t} smile={P.smile || 0} k={k} /></g>}
     <Arm o={o} P={P} s="F" lt={lt} k={k} dark={0} />
   </g>);
 };
