@@ -18,7 +18,7 @@ export const Off: React.FC<ShotP> = ({ t, T }) => {
   const d1 = t > .8 ? 1 : 0, d2 = t > 1.05, d3 = t > 1.3; const dark = d3 ? 1 : d2 ? .8 : .55;
   // v11: реакции и диалог после блэкаута: вздрог → Бека про маму → Алихан «Тихо. Слушайте» (ладонь вверх, все замирают и смотрят вверх) → наезд на Диаса
   const flinch = d3 ? Math.max(0, 1 - (t - 1.3) * 4) : 0; const hush = ease(t, 3.15, 3.5); const push = 0; // v14: короче, «Тихо. Слушайте» уходит в темноту волны
-  const v: View = { cx: lerp(lerp(1330, 1150, hush), 1700, push), cy: lerp(1000, 900, push), z: lerp(lerp(.62, .7, ease(t, 1.2, 5.4)), 1.15, push), dx: lerp(lerp(200, -160, ease(t, 0, 5.4)) * (1 - hush), 0, push) + flinch * 14 * Math.sin(t * 60), dy: lerp(lerp(-80, 40, ease(t, 0, 5.4)), 0, push) };
+  const v: View = { cx: lerp(lerp(1330, 1060, hush), 1700, push), cy: lerp(1000, 900, push), z: lerp(lerp(.6, .64, ease(t, 1.2, 5.4)) + hush * .06, 1.15, push), dx: lerp(lerp(60, -60, ease(t, 0, 5.4)) * (1 - hush), 0, push) + flinch * 14 * Math.sin(t * 60) /* v16c: Алихан стоит со всеми — в кадре */, dy: lerp(lerp(-80, 40, ease(t, 0, 5.4)), 0, push) };
   const ph = ease(t, 1.8, 2.6); const L = { dark }; const up: [number, number] = [0, -.9];
   return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
     <Kitchen t={t} v={v} routerRed dark={dark} monitor={!d1} ironOn={d3 ? 0 : 1} swing={.2 + flinch}

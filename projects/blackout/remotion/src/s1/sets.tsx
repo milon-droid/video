@@ -5,6 +5,7 @@ import { clamp, lerp, mix, noise } from '../anim';
 import { Wisps } from './props';
 import { Almaty, CityP } from './almaty';
 import { NoodleCup } from './props';
+import { PImg, usePlates } from './plates';
 
 const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 export type View = { cx: number; cy: number; z: number; dx?: number; dy?: number; rot?: number };
@@ -104,7 +105,7 @@ export type KitchenP = { noTv?: boolean; t: number; v: View; dark?: number; tvOn
   noTable?: boolean; boxes?: number; jetShadow?: number; monitor?: boolean; ironOn?: number; routerRed?: boolean; city?: { wave?: number; jet?: number }; spill?: number; tremble?: number; noIron?: boolean; noBoard?: boolean; ironUp?: boolean };
 // v16b: до переключения на новости по телику идёт кулинарное шоу (S1 выставляет время ролика)
 export let KTV: number | null = null; export const setKtv = (x: number | null) => { KTV = x; };
-export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn: tvOn0, tvLight: tvL0 = 0, swing = 0, mid, front, fore, noTable, boxes = 3, jetShadow = 0, monitor = true, ironOn = 1, routerRed, city, spill = 0, tremble = 0, noIron, noBoard, ironUp = true, noTv }) => {
+export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn: tvOn0, tvLight: tvL0 = 0, swing = 0, mid, front, fore, noTable, boxes = 3, jetShadow = 0, monitor = true, ironOn = 1, routerRed, city, spill = 0, tremble = 0, noIron, noBoard, ironUp = true, noTv }) => { usePlates(['city-lit.jpg', 'city-blackout.jpg']);
   const tvOn = tvOn0 ?? (KTV != null && dark < .5 ? <CookTV t={KTV} /> : undefined); const tvLight = tvOn0 ? tvL0 : tvOn ? Math.max(tvL0, .35) : tvL0;
   const id = useId().replace(/:/g, ''); const v = K2N(vOld); const dk = (c: string) => mix(c, '#04060c', dark * .9);
   const sw = Math.sin(t * 2.4) * swing; const tr = tremble ? Math.sin(t * 61) * tremble * v.z * 6 : 0;
@@ -130,7 +131,8 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn: tvOn0,
       {/* окно: откос (глубина проёма), рама, город */}
       <path d={`M${W0 - 40},${WY0 - 40} L${W1 + 40},${WY0 - 40} L${W1},${WY0} L${W0},${WY0}Z`} fill={dk('#cfc2a8')} /><path d={`M${W0 - 40},${WY0 - 40} L${W0},${WY0} L${W0},${WY1} L${W0 - 40},${WY1 + 30}Z`} fill={dk('#e2d6bc')} />
       <path d={`M${W1 + 40},${WY0 - 40} L${W1},${WY0} L${W1},${WY1} L${W1 + 40},${WY1 + 30}Z`} fill={dk('#b8aa90')} />
-      <svg x={W0} y={WY0} width={W1 - W0} height={WY1 - WY0} viewBox={`0 0 ${W1 - W0} ${WY1 - WY0}`}><CityView t={t} w={W1 - W0} h={WY1 - WY0} dark={city ? 0 : dark} wave={city?.wave ?? -1} jet={city?.jet ?? -1} pan={(v.dx || 0) * -.3 + (v.cx - 1150) * -.15} /></svg>
+      <svg x={W0} y={WY0} width={W1 - W0} height={WY1 - WY0} viewBox={`0 0 ${W1 - W0} ${WY1 - WY0}`}><CityView t={t} w={W1 - W0} h={WY1 - WY0} dark={city ? 0 : dark} wave={city?.wave ?? -1} jet={city?.jet ?? -1} pan={(v.dx || 0) * -.3 + (v.cx - 1150) * -.15} />{/* v16c: «две фотки одного окошка — в чём разница? Я уже говорил»: в кухонном окне тот же вид, что в кадре «смотрят в окно» (city-lit) */}
+        {!city && <><PImg src="city-lit.jpg" w={W1 - W0} h={WY1 - WY0} o={1 - dark} x={0} y={0} /><PImg src="city-blackout.jpg" w={W1 - W0} h={WY1 - WY0} o={dark} /></>}</svg>
       <rect x={W0} y={WY0} width={W1 - W0} height={WY1 - WY0} fill="none" stroke={dk('#f2eee6')} strokeWidth={20} />
       <path d={`M${(W0 + W1) / 2},${WY0} L${(W0 + W1) / 2},${WY1} M${W0},${WY0 + 260} L${W1},${WY0 + 260}`} stroke={dk('#f2eee6')} strokeWidth={14} />
       <path d={`M${W0 + 30},${WY0 + 40} L${W0 + 120},${WY0 + 40} L${W0 + 40},${WY0 + 200}Z`} fill="#fff" opacity={.06} />

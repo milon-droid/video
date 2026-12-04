@@ -154,8 +154,8 @@ export const StudyAlik: React.FC<{ t: number; T: number; L?: any; study?: boolea
 // v16b: проверка «ноги ниже пола» (пользователь: Бека за столом, а ноги перед столом): стопы героя должны стоять на полу (старые коорд. 1760)
 const floorCheck = (who: string, o: any, d: { y: number; s: number }) => { if (!o || typeof o !== 'object') return; const y = o.y ?? d.y, s = o.s ?? d.s, p = o.pose || 'stand';
   const foot = y + (p === 'stand' ? 1000 : p === 'sit' ? 850 : 880) * s; if (Math.abs(foot - 1760) > 40 && !o.noFloor) throw new Error(`floorCheck: ${who} стопы на ${foot.toFixed(0)}, пол 1760 (поза ${p}) — герой провалится/повиснет`); };
-export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, alik = {}, dias = {} }) => { floorCheck('beka', beka, BEKA); floorCheck('dias', dias, DIAS); const dsit = !!dias && (dias as any).pose === 'sit'; return (<><Layer v={v}>
-  {alik !== false && !(alik && alik.come) && (typeof alik !== 'object' || !alik.face) && <g>
+export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, alik = {}, dias = {} }) => { floorCheck('beka', beka, BEKA); floorCheck('dias', dias, DIAS); const dsit = !!dias && (dias as any).pose === 'sit'; const adesk = !!alik && typeof alik === 'object' && (Object.keys(alik).length === 0 || (alik as any).desk); /* v16c: за компом только в начале, дальше стоит со всеми */ return (<><Layer v={v}>
+  {alik !== false && adesk && <g>
   {/* v16b: «сделай его сидящим» + «за компом спиной»: Алихан на стуле спиной к нам, лицом к монитору, печатает */}
     <Back who="alik" x={ALIK.x - 70 + Math.sin(t * 17) * 2} y={ALIK.y - 150} s={.82} t={t} turn={-.6 + Math.sin(t * .7) * .15} col />
     <g transform={`translate(${ALIK.x - 70},${ALIK.y - 150}) scale(.82)`}><rect x={-150} y={330} width={300} height={260} rx={20} fill="#6e4a2e" /><rect x={-150} y={330} width={300} height={22} rx={10} fill="#8a5e3a" />
@@ -166,6 +166,7 @@ export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, al
   <Chairs />
   {dias !== false && dsit && <Person who="dias" {...DIAS} t={t} hx={-.2} expr="neutral" talk={tk('dias', T)} seed={1} L={L} arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 400], pose: 'phone_grip', item: 'phone', itemOn: .3, wrist: -30 }]} {...dias} />} {/* v16b: сидящий Диас — на глубине стола, а не за ним */}
   {alik && typeof alik === 'object' && alik.face && !alik.come && <Person who="alik" {...ALIK} pose="sit" t={t} hx={-.65} expr="focus" talk={tk('alik', T)} seed={2} L={L} {...alik} />}
+  {alik && typeof alik === 'object' && !adesk && !alik.come && !alik.face && <Person who="alik" x={660} y={760} s={1} t={t} hx={.25} expr="neutral" talk={tk('alik', T)} seed={2} L={L} {...alik} />}
   {alik && alik.come && <Person who="alik" t={t} seed={2} L={L} talk={tk('alik', T)} {...alik} />}
   {beka !== false && <Person who="beka" {...BEKA} t={t} expr="smile" talk={tk('beka', T)} seed={3} L={L} {...beka} />}
 </Layer></>); };
