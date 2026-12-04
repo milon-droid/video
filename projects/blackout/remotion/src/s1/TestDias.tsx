@@ -25,3 +25,7 @@ export const AlikV: React.FC = () => (<AbsoluteFill style={{ background: 'linear
   {(['beka', 'alik', 'dias'] as const).map((w, i) => <Person key={w} who={w} x={190 + i * 350} y={1300} s={1.05} t={1} expr="neutral" hx={.1} />)}
 </svg></AbsoluteFill>);
 export const BekaV: React.FC = () => <Grid who="beka" ks={['a:short14', 'l:variant14', 'a:short18', 'l:variant18', 'a:short19', 'l:variant19']} />;
+import { CookTV } from './cook';
+export const TvGrid: React.FC = () => (<AbsoluteFill style={{ background: '#111' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
+  {Array.from({ length: 9 }, (_, i) => <g key={i} transform={`translate(${(i % 2) * 540 + 10},${Math.floor(i / 2) * 380 + 10}) scale(1.95)`}><CookTV t={21 + i * 8 + 4.5} /></g>)}
+</svg></AbsoluteFill>);

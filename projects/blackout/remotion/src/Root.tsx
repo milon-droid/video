@@ -4,7 +4,7 @@ import { Ep1Native } from "./ep1/Ep1";
 import { CharTest } from "./CharTest";
 import { S1Test } from "./s1/Test";
 import { S1City } from "./s1/TestCity";
-import { DiasV, Faces, AlikV, BekaV } from "./s1/TestDias";
+import { DiasV, Faces, AlikV, BekaV, TvGrid } from "./s1/TestDias";
 import { HandSheet, ArmTest } from "./s1/TestHands";
 import { RoomGrid } from "./s1/TestRoom";
 import { AvatarTest } from "./s1/TestAvatar";
@@ -37,6 +37,7 @@ export const RemotionRoot: React.FC = () => (<>
   <Still id="DiasV" component={DiasV} width={1080} height={1920} />
   <Still id="AlikV" component={AlikV} width={1080} height={1920} />
   <Still id="BekaV" component={BekaV} width={1080} height={1920} />
+  <Still id="TvGrid" component={TvGrid} width={1080} height={1920} />
   <Still id="AvatarTest" component={AvatarTest} width={1200} height={900} />
   <Still id="RoomGrid" component={RoomGrid} width={1080} height={1920} />
 </>);

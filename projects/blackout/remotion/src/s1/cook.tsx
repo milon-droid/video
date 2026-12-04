@@ -140,20 +140,78 @@ export const Cook: React.FC<{ t: number; T: number; dur: number }> = ({ t }) => 
   </AbsoluteFill>);
 };
 
-// v16b: «по телику всё время идёт кулинарное шоу (разная еда, готовка, дегустация) до переключения на новости».
-// Картинка для экрана ТВ на кухне: 268×190 (viewBox ТВ). Цикл 9 с: нарезка → сборка удона → дегустация палочками.
+// v16b: «по телику всё время идёт кулинарное шоу… не по кругу — каждый раз новое блюдо, движение не повторяется».
+// t — время ролика (сек). С 21 с по 8 с на блюдо: удон (дегустация) → стейк → суши → блины → пицца → плов → торт → салат → шашлык.
+const C = (x: number) => clamp(x);
+const Steak: React.FC<{ u: number }> = ({ u }) => { const flip = ease(u, 3.6, 4.2, io); const fy = Math.cos(flip * Math.PI);
+  return (<g transform="translate(540,960)"><circle r={330} fill="#1c1c20" /><circle r={300} fill="#2a2a30" /><rect x={300} y={-30} width={300} height={60} rx={20} fill="#151518" />
+    {Array.from({ length: 16 }, (_, i) => { const a = i * 2.3 + u * 3, r = 120 + (i * 37) % 150, k = (u * 2 + i * .37) % 1; return <circle key={i} cx={Math.cos(a) * r} cy={Math.sin(a) * r} r={4 + k * 6} fill="#fff" opacity={.35 * (1 - k)} />; })}
+    <g transform={`scale(1,${Math.max(.08, Math.abs(fy))})`}><rect x={-160} y={-110} width={320} height={220} rx={90} fill={fy > 0 ? '#7a3a1e' : '#5a2a14'} />
+      {[-60, 0, 60].map(x => <path key={x} d={`M${x - 70},-80 L${x + 40},80`} stroke="#2e140a" strokeWidth={14} opacity={fy > 0 ? 0 : .8} />)}<path d="M-120,-60 Q0,-100 120,-60" stroke="#f2d0a0" strokeWidth={10} fill="none" opacity={.5} /></g>
+    {u > 4.6 && <g opacity={C((u - 4.6) * 2)}><ellipse cx={60} cy={-30} rx={lerp(40, 70, C((u - 4.6) / 3))} ry={lerp(30, 50, C((u - 4.6) / 3))} fill="#f7e08a" opacity={.85} /><path d="M-150,40 q60,-30 120,0 q60,30 120,-10" stroke="#3a6a2a" strokeWidth={10} fill="none" /></g>}
+  </g>); };
+const Sushi: React.FC<{ u: number }> = ({ u }) => { const roll = ease(u, .5, 3.4, io); const cuts = Math.floor(C((u - 4) / 3) * 6);
+  return (<g transform="translate(540,960)"><rect x={-380} y={-260} width={760} height={520} fill="#c8a868" />{Array.from({ length: 19 }, (_, i) => <rect key={i} x={-380} y={-260 + i * 28} width={760} height={4} fill="#a8884a" />)}
+    {roll < 1 ? <g><rect x={-300} y={lerp(-200, -40, roll)} width={600} height={lerp(400, 80, roll)} fill="#1e2a1e" /><rect x={-280} y={lerp(-170, -30, roll)} width={560} height={lerp(330, 60, roll)} fill="#f4f1ea" />
+      {roll < .6 && <><rect x={-280} y={-20} width={560} height={30} fill="#ff8a5a" /><rect x={-280} y={20} width={560} height={24} fill="#7ab84a" /></>}</g>
+      : Array.from({ length: 6 }, (_, i) => { const sep = i < cuts ? 30 : 0; return <g key={i} transform={`translate(${-250 + i * 100 + (i - 2.5) * sep * .6},0)`}>{i < cuts ? <><circle r={46} fill="#1e2a1e" /><circle r={38} fill="#f4f1ea" /><circle r={14} fill="#ff8a5a" /><circle cx={10} cy={8} r={8} fill="#7ab84a" /></> : <rect x={-50} y={-42} width={100} height={84} fill="#1e2a1e" />}</g>; })}
+    {u > 4 && u < 7.2 && <path d={`M${-250 + cuts * 100 - 40},-200 L${-250 + cuts * 100 - 40},${-60 + Math.abs(Math.sin(u * 8)) * 80}`} stroke="#d8dde3" strokeWidth={16} strokeLinecap="round" />}
+  </g>); };
+const Pancakes: React.FC<{ u: number }> = ({ u }) => { const pour = C((u - 1) / 3.5); const n = Math.min(6, 2 + Math.floor(u));
+  return (<g transform="translate(540,960)"><circle r={320} fill="#efe9dc" /><circle r={300} fill="#fbf8f2" />
+    {Array.from({ length: n }, (_, i) => <circle key={i} cx={(i % 2) * 6} cy={-i * 6} r={200 - i * 2} fill={i % 2 ? '#d89a4a' : '#e6aa58'} stroke="#b87a34" strokeWidth={4} />)}
+    <circle cx={0} cy={-30} r={50 + pour * 130} fill="#8a4a14" opacity={.8 * C(pour * 3)} />{[-1, 1].map(k => <path key={k} d={`M${k * (50 + pour * 125)},-30 q${k * 8},${30 + pour * 40} 0,${60 + pour * 60}`} stroke="#8a4a14" strokeWidth={22} strokeLinecap="round" fill="none" opacity={.8 * C((pour - .4) * 3)} />)}
+    {u > 1 && u < 4.5 && <rect x={-8} y={-600} width={16} height={570} fill="#a85a1a" opacity={.9} />}
+    {[[-60, -60], [40, -90], [70, 10], [-30, 40], [10, -20]].map(([x, y], i) => { const k = C((u - 5 - i * .35) / .35); return k > 0 && <circle key={i} cx={x} cy={y - 30 - (1 - k) * 300} r={22} fill={i % 2 ? '#3a2a8a' : '#c8202a'} />; })}
+  </g>); };
+const Pizza: React.FC<{ u: number }> = ({ u }) => { const sauce = ease(u, .3, 2), pull = ease(u, 5.2, 7.5, io);
+  return (<g transform="translate(540,960)"><circle r={330} fill="#3a2a1e" /><circle r={300} fill="#e8c088" /><circle r={270 * sauce} fill="#c83a1e" />
+    {Array.from({ length: 40 }, (_, i) => { const k = C((u - 2 - i * .03) * 3); const a = i * 2.4, r = (i * 53) % 240; return k > 0 && <ellipse key={i} cx={Math.cos(a) * r} cy={Math.sin(a) * r} rx={26 * k} ry={18 * k} fill="#f8e6a0" />; })}
+    {Array.from({ length: 9 }, (_, i) => { const k = C((u - 3.4 - i * .12) / .3); const a = i * 0.7, r = 80 + (i * 61) % 150; return k > 0 && <circle key={i} cx={Math.cos(a) * r} cy={Math.sin(a) * r - (1 - k) * 260} r={34} fill="#a8241a" stroke="#7a1a10" strokeWidth={4} />; })}
+    {pull > 0 && <g><path d={`M0,0 L300,-60 A305,305 0 0 1 280,120Z`} fill="#3a2a1e" transform={`translate(${pull * 160},${-pull * 40})`} opacity={0} />
+      {[0, 1, 2, 3].map(i => <path key={i} d={`M${120 + i * 30},${-10 + i * 20} Q${160 + pull * 60 + i * 20},${30 + i * 10} ${140 + pull * 180 + i * 20},${-pull * 60 + i * 20}`} stroke="#f8e6a0" strokeWidth={8 - i} fill="none" />)}
+      <path d={`M0,0 L300,-60 A305,305 0 0 1 280,120Z`} fill="#e8c088" stroke="#c83a1e" strokeWidth={30} transform={`translate(${pull * 180},${-pull * 60})`} /></g>}
+  </g>); };
+const Plov: React.FC<{ u: number }> = ({ u }) => { const st = u * 1.4;
+  return (<g transform="translate(540,960)"><circle r={340} fill="#101012" /><circle r={310} fill="#1e1e22" /><circle r={280} fill="#e8b84a" />
+    {Array.from({ length: 70 }, (_, i) => { const a = i * 2.39 + (u > 4 ? st * .3 : 0), r = (i * 47) % 260; return <ellipse key={i} cx={Math.cos(a) * r} cy={Math.sin(a) * r} rx={14} ry={5} transform={`rotate(${i * 40},${Math.cos(a) * r},${Math.sin(a) * r})`} fill={i % 5 === 0 ? '#e8662a' : '#fff4d0'} />; })}
+    {[[-60, -40], [80, 30], [10, 110]].map(([x, y], i) => <g key={i} transform={`translate(${x},${y})`} opacity={C((u - 1 - i * .6) * 2)}><circle r={40} fill="#f0e6c8" /><path d="M-20,-10 Q0,-34 20,-10" stroke="#c8b888" strokeWidth={5} fill="none" /></g>)}
+    <g transform={`rotate(${Math.sin(st) * 30})`}><rect x={-14} y={-560} width={28} height={420} rx={10} fill="#5a3a20" /><ellipse cx={0} cy={-120} rx={70} ry={50} fill="#9aa0a8" /></g>
+    {[0, 1, 2, 3].map(i => { const k = (u * .5 + i * .25) % 1; return <path key={i} d={`M${-150 + i * 100},${-40 - k * 200} q30,-50 0,-100 q-30,-50 0,-100`} stroke="#fff" strokeWidth={14} fill="none" opacity={.25 * (1 - k)} />; })}
+  </g>); };
+const Cake: React.FC<{ u: number }> = ({ u }) => { const n = Math.floor(C(u / 4.5) * 16);
+  return (<g transform="translate(540,960)"><circle r={330} fill="#e6dccc" /><circle r={280} fill="#f2b8c8" /><circle r={280} fill="none" stroke="#e898b0" strokeWidth={14} />
+    {Array.from({ length: n }, (_, i) => { const a = i / 16 * 6.283; return <g key={i} transform={`translate(${Math.cos(a) * 230},${Math.sin(a) * 230})`}><circle r={30} fill="#fff6f0" /><path d="M-18,0 Q0,-24 18,0 Q0,24 -18,0" stroke="#f0d8d0" strokeWidth={4} fill="none" /></g>; })}
+    {u < 4.6 && (() => { const a = (n / 16) * 6.283; return <g transform={`translate(${Math.cos(a) * 230},${Math.sin(a) * 230 - 40}) rotate(-20)`}><path d="M-20,0 L-90,-420 L90,-420 L20,0Z" fill="#fff" stroke="#ddd" strokeWidth={4} /></g>; })()}
+    {Array.from({ length: 5 }, (_, i) => { const k = C((u - 4.8 - i * .4) / .35); const a = i * 1.26; return k > 0 && <g key={i} transform={`translate(${Math.cos(a) * 110},${Math.sin(a) * 110 - (1 - k) * 300})`}><path d="M0,-40 Q40,-30 30,10 Q0,50 -30,10 Q-40,-30 0,-40Z" fill="#d81e2a" /><path d="M-14,-40 L0,-56 L14,-40" fill="#3a8a2a" /></g>; })}
+  </g>); };
+const Salad: React.FC<{ u: number }> = ({ u }) => { const toss = u > 2.5 && u < 6 ? Math.sin((u - 2.5) * 5) : 0;
+  return (<g transform="translate(540,960)"><circle r={340} fill="#f4f1ea" /><circle r={300} fill="#e8e2d4" />
+    {Array.from({ length: 26 }, (_, i) => { const a = i * 2.4, r = (i * 59) % 230, y = Math.sin(a) * r - Math.abs(toss) * (40 + (i % 4) * 30); return <ellipse key={i} cx={Math.cos(a) * r} cy={y} rx={60} ry={30} transform={`rotate(${i * 33 + toss * 20},${Math.cos(a) * r},${y})`} fill={['#4a9a3a', '#6ab84a', '#2e7a2a', '#8ac85a'][i % 4]} />; })}
+    {Array.from({ length: 8 }, (_, i) => { const a = i * .8, r = 70 + (i * 37) % 160; return <circle key={i} cx={Math.cos(a) * r} cy={Math.sin(a) * r - Math.abs(toss) * 60} r={26} fill="#e8302a" opacity={C((u - .5 - i * .15) * 3)} />; })}
+    {u > 6.2 && <path d={`M-260,-400 Q-120,-200 ${-60 + (u - 6.2) * 40},-60`} stroke="#d8c060" strokeWidth={12} fill="none" opacity={C((u - 6.2) * 3)} />}
+    <g transform={`translate(${toss * 40},${-120 - Math.abs(toss) * 40})`}><path d="M-60,-460 L-30,0 M60,-460 L30,0" stroke="#c8ccd2" strokeWidth={18} strokeLinecap="round" /></g>
+  </g>); };
+const Shashlik: React.FC<{ u: number }> = ({ u }) => (<g transform="translate(540,960)"><rect x={-420} y={-280} width={840} height={560} fill="#1a1210" />
+    {Array.from({ length: 14 }, (_, i) => <circle key={i} cx={-380 + (i * 61) % 760} cy={180 + (i * 37) % 80} r={20 + (i % 3) * 8} fill="#ff6a1a" opacity={.4 + .4 * Math.sin(u * 9 + i)} style={{ filter: 'blur(6px)' }} />)}
+    {[-150, 0, 150].map((y, j) => { const rot = (u * 1.2 + j) % 2 < 1; return <g key={j} transform={`translate(0,${y})`}><rect x={-400} y={-6} width={800} height={12} fill="#c8ccd2" />
+      {Array.from({ length: 6 }, (_, i) => <rect key={i} x={-300 + i * 100} y={-40} width={80} height={80} rx={18} fill={(i + (rot ? 1 : 0)) % 2 ? '#7a3a1a' : '#5a2a12'} stroke="#3a1a0a" strokeWidth={4} />)}
+      {Array.from({ length: 2 }, (_, i) => <rect key={i} x={-250 + i * 300} y={-30} width={30} height={60} fill="#f2e2b0" opacity={.9} />)}</g>; })}
+    {[0, 1, 2, 3, 4].map(i => { const k = (u * .45 + i * .2) % 1; return <path key={i} d={`M${-300 + i * 150},${-120 - k * 260} q40,-60 0,-120 q-40,-60 0,-120`} stroke="#ddd" strokeWidth={22} fill="none" opacity={.2 * (1 - k)} />; })}
+  </g>);
+const UdonTaste: React.FC<{ u: number }> = ({ u }) => { const lift = Math.sin(C(u / 3) * Math.PI) * 120 + (u > 3 ? Math.sin(C((u - 4) / 3) * Math.PI) * 100 : 0);
+  return (<g><DishView t={COOK.card + 1} z={lerp(1.75, 1.95, u / 8)} cx={0} cy={0} rot={10 + u * 2} sauce={1} garnish={1} m={4} />
+    <g transform={`translate(560,${900 - lift})`}><path d="M-10,0 Q-4,60 -14,140 M12,0 Q20,70 8,150" stroke="#f0d890" strokeWidth={16} fill="none" strokeLinecap="round" />
+      <path d="M-30,-10 L-170,-520 M14,-14 L-110,-530" stroke="#3a2416" strokeWidth={18} strokeLinecap="round" /></g>
+    {[0, 1, 2].map(i => { const k = (u * .6 + i * .33) % 1; return <path key={i} d={`M${480 + i * 50},${820 - lift - k * 80} q20,-40 0,-80 q-20,-40 0,-80`} stroke="#fff" strokeWidth={10} fill="none" opacity={.2 * (1 - k)} />; })}</g>); };
+const DISHES: [string, React.FC<{ u: number }>, string][] = [['ДЕГУСТАЦИЯ', UdonTaste, '#3a2a22'], ['СТЕЙК', Steak, '#2a2a2e'], ['РОЛЛЫ', Sushi, '#3a3020'], ['БЛИНЫ', Pancakes, '#4a3a2a'],
+  ['ПИЦЦА', Pizza, '#2a1e16'], ['ПЛОВ', Plov, '#2a1a10'], ['ТОРТ', Cake, '#4a3a40'], ['САЛАТ', Salad, '#2a3a2a'], ['ШАШЛЫК', Shashlik, '#140e0c']];
 export const CookTV: React.FC<{ t: number }> = ({ t }) => {
-  const P = 9, n = Math.floor(t / P), lt = t % P, seg = Math.floor(lt / 3), u = lt % 3;
-  let body: React.ReactNode;
-  if (seg === 0) body = <g transform={`translate(540,960) scale(${lerp(2.0, 2.3, u / 3)}) rotate(${-6 + n * 9})`}><Board t={u} /></g>;
-  else if (seg === 1) { const tt = COOK.m2 + u * (COOK.card - COOK.m2) / 3; const m = tt < COOK.m3 ? 2 : tt < COOK.m4 ? 3 : 4;
-    body = <DishView t={tt} z={m === 2 ? 3.4 : 2.8} cx={0} cy={0} rot={n * 23} sauce={m === 2 ? ease(tt, COOK.m2 + .08, COOK.m3 - .12) : 1} garnish={m === 4 ? 1 : 0} m={m} />; }
-  else { const lift = Math.sin(clamp(u / 2.2) * Math.PI) * 120;
-    body = <g><DishView t={COOK.card + 1} z={lerp(2.6, 2.9, u / 3)} cx={0} cy={0} rot={10 + n * 31} sauce={1} garnish={1} m={4} />
-      <g transform={`translate(560,${900 - lift})`}><path d="M-10,0 Q-4,60 -14,140 M12,0 Q20,70 8,150" stroke="#f0d890" strokeWidth={16} fill="none" strokeLinecap="round" />
-        <path d="M-30,-10 L-170,-520 M14,-14 L-110,-530" stroke="#3a2416" strokeWidth={18} strokeLinecap="round" /></g>
-      {[0, 1, 2].map(i => <path key={i} d={`M${480 + i * 50},${820 - lift} q20,-40 0,-80 q-20,-40 0,-80`} stroke="#fff" strokeWidth={10} fill="none" opacity={.18 * (1 - ((u + i * .4) % 1))} transform={`translate(0,${-((u + i * .4) % 1) * 60})`} />)}</g>; }
-  return (<svg width={268} height={190} viewBox="0 580 1080 760" preserveAspectRatio="xMidYMid slice">{body}
+  const SEG = 8, T0 = 21; const k = Math.max(0, t - T0); const i = Math.min(DISHES.length - 1, Math.floor(k / SEG)); const u = k - i * SEG;
+  const [name, D, bg] = DISHES[i];
+  return (<svg width={268} height={190} viewBox="0 580 1080 760" preserveAspectRatio="xMidYMid slice"><rect x={0} y={580} width={1080} height={760} fill={bg} />
+    <g transform={`translate(540,960) scale(${1 + u * .012}) rotate(${(i % 2 ? -1 : 1) * u * .6}) translate(-540,-960)`}><D u={u} /></g>
     <rect x={40} y={1220} width={420} height={70} rx={6} fill="#120e0a" opacity={.85} /><rect x={40} y={1220} width={10} height={70} fill="#c9a45a" />
-    <text x={70} y={1268} fontFamily="Mont" fontWeight={800} fontSize={34} fill="#c9a45a" letterSpacing={3}>{['НАРЕЗКА', 'ГОТОВИМ', 'ДЕГУСТАЦИЯ'][seg]}</text></svg>);
+    <text x={70} y={1268} fontFamily="Mont" fontWeight={800} fontSize={34} fill="#c9a45a" letterSpacing={3}>{name}</text>
+    {u < .2 && <rect x={0} y={580} width={1080} height={760} fill="#fff" opacity={(.2 - u) * 3} />}</svg>);
 };
