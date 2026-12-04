@@ -63,17 +63,31 @@ export const Wave: React.FC<ShotP> = ({ t }) => {
 };
 
 // ── 27. «Я ИДУ»: Диас срывает куртку, свитер падает; Алихан в дверях ──
+// v16c: «2:15 кадр только на Диасе почти 10 секунд — меняй кадры: общий, средний, крупняки друзей, логично»
+const GoFace: React.FC<{ t: number; lt: number; T: number; who: 'beka' | 'alik'; look: [number, number] }> = ({ t, lt, T, who, look }) => { const [hx, hy] = handheld(t, 3, 'gf' + who);
+  return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
+    <g style={{ filter: 'blur(8px)' }}><Kitchen t={t} v={{ cx: who === 'beka' ? 1150 : 700, cy: 900, z: 1.2 }} dark={1} /></g>
+    <g transform={`translate(${540 + hx},${960 + hy}) scale(${lerp(1, 1.06, clamp(lt / 1.2))}) translate(-540,-960)`}>
+      <Person who={who} x={540} y={900} s={1.85} t={t} hx={look[0] * .4} expr={who === 'beka' ? 'worried' : 'focus'} talk={tk(who, T)} seed={who === 'beka' ? 3 : 2} look={look} L={{ dark: .9 }} rimId="rimCold"
+        arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} /></g>
+    <PhoneGlow x={540} y={1700} r={600} o={.25} />
+  </Frame></AbsoluteFill>); };
 export const Go: React.FC<ShotP> = ({ t, T }) => {
-  const alik = tk('alik', T); const grab = ease(t, 1.7, 2.3); const [hx, hy] = handheld(t, 4, 'go'); // v14: сначала «Аружан… без связи», потом хватает куртку
-  if (alik) return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
-    <rect x={260} y={200} width={560} height={1700} fill="#0c0e16" /><rect x={240} y={180} width={600} height={1740} fill="none" stroke="#1a1c26" strokeWidth={30} />
-    <Person who="alik" x={540 + hx} y={760 + hy} s={1.7} t={t} expr="annoyed" talk seed={2} look={[0, .1]} L={{ dark: 1 }} rimId="rimCold" arms={[{ hand: [-220, lerp(450, 380, ease(t, 3.4, 3.9))], pose: 'presenting', hint: [-1, .8] }, { hand: [120, 480], pose: 'phone_grip', item: 'phone', wrist: -30 }]} />
-    <PhoneGlow x={640} y={1500} r={700} o={.4} />
-  </Frame></AbsoluteFill>);
+  const grab = ease(t, 2.1, 2.7); const [hx, hy] = handheld(t, 4, 'go');
+  // 0–1.9 средний Диас «без связи» → 1.9–3.3 общий: хватает куртку, пацаны оборачиваются → 3.3–4.3 крупно Бека → 4.3–6.2 Диас ближе → 6.2–7.1 крупно Алихан → Диас «Третьего не будет»
+  if (t >= 1.9 && t < 3.3) { const v: View = { cx: 1380, cy: 980, z: lerp(.56, .6, (t - 1.9) / 1.4), dx: 0, dy: -40 }; const L = { dark: .9 };
+    return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff"><Kitchen t={t} v={v} routerRed dark={1} ironOn={0}
+      mid={<Trio t={t} T={T} v={v} L={L} beka={{ expr: 'worried', look: [1, 0], hx: .5, rimId: 'rimCold' }} alik={{ expr: 'worried', look: [1, -.1], hx: .5, rimId: 'rimCold' }}
+        dias={{ expr: 'focus', hx: -.3, look: [-.3, 0], rimId: 'rimCold', arms: [{ hand: [lerp(-330, -110, grab), lerp(300, 530, grab)], pose: 'fist', hint: [-1, .3] }, { hand: [110, 450], pose: 'phone_grip', item: 'phone', wrist: -20, hint: [1, .9] }] }} />} />
+    </Frame></AbsoluteFill>); }
+  if (t >= 3.3 && t < 4.3) return <GoFace t={t} lt={t - 3.3} T={T} who="beka" look={[.6, -.1]} />;
+  if (t >= 6.2 && t < 7.1) return <GoFace t={t} lt={t - 6.2} T={T} who="alik" look={[.6, -.1]} />;
+  const close = t >= 4.3 ? 1 : 0; const z = close ? lerp(1.15, 1.25, clamp((t - 4.3) / 3.9)) : 1;
   return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
     <g style={{ filter: 'blur(6px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 900, z: 1.1 }} dark={1} /></g>
+    <g transform={`translate(540,${close ? 700 : 960}) scale(${z}) translate(-540,${close ? -700 : -960})`}>
     <Person who="dias" x={540 + hx} y={800 + hy} s={1.6} t={t} hx={-.1} expr={t > 4 ? 'focus' : 'worried'} talk={tk('dias', T)} seed={1} look={[-.3, 0]} L={{ dark: .9 }} rimId="rimCold"
-      arms={[{ hand: [lerp(-330, -110, grab), lerp(300, 530, grab)], pose: 'fist', hint: [-1, .3] }, { hand: [110, 450], pose: 'phone_grip', item: 'phone', wrist: -20, hint: [1, .9] }]} /> {/* v13: кисти не сводить у живота */}
+      arms={[{ hand: close ? [-110, 530] : [-330, 300], pose: 'fist', hint: [-1, .3] }, { hand: [110, 450], pose: 'phone_grip', item: 'phone', wrist: -20, hint: [1, .9] }]} /></g> {/* v13: кисти не сводить у живота */}
     <PhoneGlow x={680} y={1340} r={700} o={.45} />
   </Frame></AbsoluteFill>);
 };
