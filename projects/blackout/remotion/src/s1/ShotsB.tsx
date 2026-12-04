@@ -214,7 +214,7 @@ const FILM = Array.from({ length: 60 }, (_, i) => `film/f${String(i + 1).padStar
 export const TvOn: React.FC<ShotP> = ({ t, T }) => {
   // v11b: после включения — 2 с индийского сериала (кадры от пользователя), потом той, потом экстренный выпуск
   usePlates(FILM);
-  const on = t > 1.65; const film = on && t < 3.65; const emerg = t > 5.0; const st = (t > 3.6 && t < 3.72) || (t > 4.95 && t < 5.15);
+  const on = t > 1.65; const film = on && t < 2.65; const emerg = t > 4.0; const st = (t > 2.6 && t < 2.72) || (t > 3.95 && t < 4.15); // v15: сериал на 1 с короче
   const fi = clamp(Math.floor((t - 1.65) * 30), 0, 59);
   const v: View = { cx: 1700, cy: 520, z: lerp(1.5, 1.75, ease(t, 0, 6.6)) };
   return (<AbsoluteFill><Frame bg="#06080e">
