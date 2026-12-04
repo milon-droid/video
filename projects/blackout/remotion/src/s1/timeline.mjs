@@ -6,7 +6,7 @@ export const NAME = { dias: 'ДИАС', beka: 'БЕКА', alik: 'АЛИХАН', 
 export const SPEAKER = {};
 export const CAP = {
   b1: ['beka', 'Ресторан {«У Беки»} открыт. В меню — говядина. {Как всегда.}'],
-  b2: ['beka', 'Апа, {потом}...'],
+  b2: ['beka', 'Апа, {потом, потом}...'],
   a1: ['alik', 'Не мешайте. У меня завтра {рубежка}.'],
   b3: ['beka', 'Кто вообще носит часы, которые {надо заводить?}'],
   a2: ['alik', 'Дедушкины. {Сорок лет} — ни разу не остановились.'],
@@ -46,39 +46,39 @@ export const D = Object.fromEntries(Object.keys(CAP).map(id => [id, +Math.max(0.
 const AF = (id, gap = .2) => ['after', id, gap];
 // часы истории по планам (HUD «АЛМАТЫ · 19:58»), net: сеть есть / нет
 export const SPEC = [
-  ['hook', 5.4, [], [[0, 'oc-CLOCKTick_ClockCreepyReverb_OS_01', .35, { dur: 3.2 }], [0, 'bass-rumble-long', .35], [.1, 'rattle', .25, { dur: 2.6 }], [.4, 'tinkle', .12, { dur: 2 }], [1.25, 'keyboard-letter-soft', .3], [1.5, 'keyboard-letter-soft', .3], [1.75, 'keyboard-letter-soft', .3], [2.25, 'impact-deep-hard', .8], [2.3, 'bass-808-long', .5], [3.05, 'knock', .9], [3.3, 'knock', .9], [3.9, 'bsb-cassette-rewind', .55, { dur: 1.4 }], [4.0, 'digital-corrupt', .35]], { clock: '20:03', net: 0 }],
-  ['title', 4.0, [], [[0, 'hum50', .25, { dur: 1.7 }], [.2, 'hum50', .3, { dur: 1.4, attack: 1.2 }], [1.6, 'powerdown', .55, { dur: 1.1 }], [2.5, 'impact-deep-hard', .75], [2.55, 'cinematic-thunder-big', .35]], { clock: null }],
-  ['facade', 5.4, [], [[0, 'bsb-city-center', .45, { dur: 5.6 }], [.6, 'bsb-bird-wings-flight', .5], [1.3, 'bsb-bird-wings-flight-2', .55], [2.4, 'bsb-bird-wings-flight', .45], [2.2, 'horn', .12, { dur: .4 }]], { clock: '19:58', net: 1 }],
-  ['kitchen', 5.2, [['b1', .5]], [[0, 'bsb-apartment-closed-window', .35, { dur: 5.4 }], [.3, 'bsb-hot-water-mug', .7, { dur: 2.2 }], [2.6, 'bsb-hot-water-mug', .55, { dur: 1.6, offset: 1 }], [4.3, 'foley-paper-slide', .5]], { clock: '19:58', net: 1 }],
+  ['hook', 5.4, [], [[0, 'bass-rumble-long', .35], [0, 'oc-CLOCKTick_ClockCreepyReverb_OS_01', .25, { dur: 1.3 }], [.25, 'digital-interference', .22], [.5, 'digital-interference', .22], [.75, 'digital-interference', .22], [1.0, 'digital-interference', .22], [.55, 'impact-deep-hard', .55], [1.15, 'digital-corrupt', .35], [1.3, 'hum50', .2, { dur: .8 }], [1.45, 'notification-message-out-clear', .3], [1.85, 'oc-UIAlert_CasualPopsError_OS_01', .45], [2.1, 'powerdown', .38, { dur: 1.1 }], [2.1, 'impact-deep-hard', .35], [2.7, 'knock', .9], [2.95, 'knock', .9], [3.35, 'keyboard-letter-soft', .3], [3.5, 'keyboard-letter-soft', .3], [3.65, 'keyboard-letter-soft', .3], [3.95, 'impact-deep-hard', .5], [4.0, 'bass-808-long', .35], [4.4, 'bsb-cassette-rewind', .55, { dur: 1.0 }], [4.45, 'digital-corrupt', .35]], { clock: '20:03', net: 0 }],
+  ['title', 4.0, [], [[0, 'hum50', .25, { dur: 1.7 }], [.2, 'hum50', .3, { dur: 1.4, attack: 1.2 }], [1.6, 'powerdown', .55, { dur: 1.1 }], [2.5, 'impact-deep-hard', .5], [2.55, 'cinematic-thunder-big', .25]], { clock: null }],
+  ['facade', 4.8, [], [[0, 'bsb-city-center', .45, { dur: 5.6 }], [.6, 'bsb-bird-wings-flight', .5], [1.3, 'bsb-bird-wings-flight-2', .55], [2.4, 'bsb-bird-wings-flight', .45], [2.2, 'horn', .12, { dur: .4 }]], { clock: '19:58', net: 1 }],
+  ['kitchen', 6.1, [['b1', .5]], [[0, 'bsb-apartment-closed-window', .35, { dur: 5.4 }], [.3, 'bsb-hot-water-mug', .7, { dur: 2.2 }], [2.6, 'bsb-hot-water-mug', .55, { dur: 1.6, offset: 1 }], [4.3, 'foley-paper-slide', .5]], { clock: '19:58', net: 1 }],
   ['watch', 4.2, [['b2', 1.5]], [[.2, 'phone-vibrate-hand', .7], [.6, 'phone-vibrate-hand', .7], [1.1, 'swipe-fast-soft', .6], [1.2, 'click-tap-firm', .5], [2.4, 'click-tap-medium', .4], [2.6, 'notification-message-out-clear', .3]], { clock: '19:58', net: 1 }],
-  ['alik', 3.4, [['a1', .5]], [[0, 'keyboard-letter-medium', .35], [.25, 'keyboard-letter-medium', .3], [.5, 'keyboard-letter-firm', .3], [1.4, 'impact-light-soft', .5]], { clock: '19:59', net: 1 }],
-  ['grandpa', 5.8, [['b3', .4], ['a2', AF('b3', .25)]], [[0, 'time-clock', .55, { dur: 5.8 }], [.3, 'mechanical-latch-heavy', .25]], { clock: '19:59', net: 1 }],
+  ['alik', 3.4, [['a1', .5]], [[0, 'keyboard-letter-medium', .35], [.25, 'keyboard-letter-medium', .3], [.5, 'keyboard-letter-firm', .3], [1.0, 'keyboard-letter-medium', .3], [1.3, 'keyboard-letter-soft', .3]], { clock: '19:59', net: 1 }],
+  ['grandpa', 5.8, [['b3', .4], ['a2', AF('b3', .25)]], [[0, 'time-clock', .45, { dur: 5.8 }], [1.8, 'whoosh-fast-soft', .3], [2.15, 'click-clip-medium', .3], [2.39, 'click-clip-medium', .3], [2.63, 'click-clip-medium', .3], [2.87, 'click-clip-medium', .3], [3.11, 'click-clip-medium', .3], [3.35, 'click-clip-medium', .3]], { clock: '19:59', net: 1 }],
   ['iron', 3.2, [], [[0, 'bsb-steam-hiss', .25, { dur: 1.2 }], [.9, 'phone-vibrate-table', .7], [1.8, 'notification-message-in-clear', .5]], { clock: '19:59', net: 1 }],
   ['chat', 6.6, [], [[.2, 'notification-message-in-soft', .45], [.6, 'notification-message-in-clear', .5], [1.2, 'notification-message-in-clear', .5], ['type', 1.6, 3.1, .3], ['del', 3.4, 4.2, .25], ['type', 4.4, 5.3, .3], [5.5, 'notification-message-out-clear', .6]], { clock: '19:59', clockAt: [[5.5, '20:00']], net: 1 }],
   ['burn', 3.0, [['d1', .9]], [[0, 'bsb-steam-hiss', .45, { dur: 1.5 }], [.6, 'hiss', .2, { dur: 1 }]], { clock: '20:00', net: 1 }],
-  ['ripple', 3.2, [], [[0, 'bass-rumble-long', .45], [.3, 'rattle', .35, { dur: 2.6 }], [.8, 'tinkle', .35, { dur: 2.2 }], [1.4, 'foley-glass-touch', .3]], { clock: '20:00', net: 1 }],
-  ['under', 4.6, [['b4', .3], ['a3', AF('b4', .3)]], [[0, 'bass-rumble-long', .55], [0, 'rattle', .3, { dur: 4.4 }], [.2, 'foley-fabric-slide', .6], [.25, 'impact-light-soft', .5]], { clock: '20:00', net: 1 }],
-  ['jet', 3.6, [], [[0, 'bsb-airplane-pass-1', .75, { offset: 3.2, dur: 5 }], [.9, 'impact-heavy-hard', .3], [1.0, 'rattle', .3, { dur: 2.0 }], [1.1, 'leaves', .35, { dur: 1.8 }]], { clock: '20:01', net: 1 }],
-  ['shake', 3.2, [['d2', 1.1]], [[0, 'rattle', .55, { dur: 2.2 }], [0, 'tinkle', .55, { dur: 2.4 }], [.1, 'impact-medium-firm', .6], [.35, 'impact-light-soft', .5], [.55, 'foley-glass-touch', .4]], { clock: '20:01', net: 1 }],
-  ['window', 9.0, [['b5', .3], ['a4', AF('b5', .25)], ['a5', AF('a4', .7)]], [[0, 'bsb-apartment-open-window', .45, { dur: 9 }], [.4, 'horn', .14, { dur: .5 }], [1.4, 'horn', .1, { dur: .3 }], [5.2, 'bass-rumble-medium', .3]], { clock: '20:01', net: 1 }],
-  ['feed', 5.2, [['b6', 1.6], ['a6', AF('b6', .2)]], [[.1, 'swipe-medium-soft', .45], [.5, 'swipe-medium-soft', .45], [1.0, 'digital-corrupt', .3], [1.4, 'oc-UIAlert_CasualPopsError_OS_01', .45]], { clock: '20:01', net: 0, netAt: .9 }],
+  ['ripple', 1.6, [], [[0, 'bass-rumble-short', .4], [.1, 'rattle', .3, { dur: 1.4 }], [.3, 'tinkle', .3, { dur: 1.2 }], [.9, 'foley-glass-touch', .3]], { clock: '20:00', net: 1 }],
+  ['under', 3.4, [['b4', .2], ['a3', AF('b4', .15)]], [[0, 'rattle', .25, { dur: 3.2 }], [.2, 'foley-fabric-slide', .6], [.25, 'impact-light-soft', .5]], { clock: '20:00', net: 1 }],
+  ['jet', 2.8, [], [[0, 'bsb-airplane-pass-1', .7, { offset: 3.4, dur: 4.2 }], [.7, 'impact-heavy-hard', .25], [.8, 'leaves', .3, { dur: 1.6 }]], { clock: '20:01', net: 1 }],
+  ['shake', 2.2, [['d2', .25]], [[0, 'rattle', .4, { dur: 1.2 }], [0, 'tinkle', .4, { dur: 1.2 }], [.05, 'impact-medium-firm', .45], [.4, 'foley-glass-touch', .35]], { clock: '20:01', net: 1 }],
+  ['window', 9.0, [['b5', .3], ['a4', AF('b5', .25)], ['a5', AF('a4', .35)]], [[0, 'bsb-apartment-open-window', .45, { dur: 9 }], [.4, 'horn', .14, { dur: .5 }], [1.4, 'horn', .1, { dur: .3 }], [5.2, 'bass-rumble-medium', .3]], { clock: '20:01', net: 1 }],
+  ['feed', 4.8, [['b6', 1.2], ['a6', AF('b6', .2)]], [[.1, 'swipe-medium-soft', .45], [.5, 'swipe-medium-soft', .45], [1.0, 'digital-corrupt', .3], [1.4, 'oc-UIAlert_CasualPopsError_OS_01', .45]], { clock: '20:01', net: 0, netAt: .9 }],
   ['dchat', 6.4, [['d3', 4.2]], [['type', .3, 1.6, .35], [1.8, 'notification-message-out-clear', .4], [2.5, 'oc-UIAlert_CasualPopsError_OS_01', .55], [3.1, 'click-tap-firm', .5], [3.3, 'tone', .2, { freq: 425, dur: .9 }], [4.3, 'tone', .2, { freq: 425, dur: .35 }], [4.75, 'tone', .2, { freq: 425, dur: .35 }]], { clock: '20:01', net: 0 }],
   ['mama', 3.4, [['b7', .9]], [[.1, 'click-tap-medium', .5], [.3, 'tone', .16, { freq: 425, dur: .35 }], [.8, 'tone', .16, { freq: 425, dur: .35 }], [1.6, 'oc-UIAlert_CasualPopsError_OS_01', .4]], { clock: '20:02', net: 0 }],
   ['tvOn', 6.6, [['a7', .3]], [[1.6, 'click-rocker-firm', .6], [1.7, 'bsb-tv-zapping', .4, { dur: .5 }], [3.6, 'bsb-tv-zapping', .35, { dur: .3 }], [3.9, 'celebration-applause-small', .25, { dur: 1.1 }], [5.0, 'digital-static', .6], [5.15, 'impact-deep-firm', .6]], { clock: '20:02', net: 0 }],
   ['news', 6.6, [['t1', .2], ['t2', AF('t1', .25)]], [[0, 'bsb-tv-zapping', .1, { dur: .2 }], [2.2, 'siren', .3, { dur: 3.5, dist: .5 }], [2.2, 'crackle', .25, { dur: 4 }], [3.5, 'zap', .35]], { clock: '20:02', net: 0 }],
   ['map', 4.6, [['t3', .3]], [[.2, 'zap', .45], [1.4, 'cinematic-thunder-big', .3], [2.6, 'zap', .4], [3.2, 'digital-corrupt', .3]], { clock: '20:02', net: 0 }],
   ['line', 6.2, [['a8', .3], ['a9', AF('a8', .3)]], [[2.4, 'bsb-heartbeat-slow', .45, { dur: 1.8 }], [3.0, 'digital-scan-subtle', .4], [4.2, 'impact-deep-firm', .55]], { clock: '20:02', net: 0 }],
-  ['paper', 6.0, [['t4', .5], ['b8', AF('t4', .35)]], [[.2, 'foley-paper-slide', .6], [4.0, 'bsb-heartbeat-slow', .5, { dur: 2 }], [4.1, 'impact-deep-soft', .5]], { clock: '20:02', net: 0 }],
+  ['paper', 7.0, [['t4', .5], ['b8', AF('t4', .35)]], [[.2, 'foley-paper-slide', .6], [4.0, 'bsb-heartbeat-slow', .5, { dur: 2 }], [4.1, 'impact-deep-soft', .5]], { clock: '20:02', net: 0 }],
   ['final', 3.5, [['t5', .2]], [[0, 'hum50', .3, { dur: 3.2, attack: 2.6 }]], { clock: '20:02', clockAt: [[3.0, '20:03']], net: 0 }],
-  ['off', 7.8, [['b9', 1.6], ['a12', AF('b9', .2)], ['d8', AF('a12', .3)]], [[0, 'bsb-crt-off', .9], [0, 'powerdown', .55, { dur: 1 }], [.8, 'click-rocker-firm', .7], [1.05, 'click-latch-firm', .6], [1.3, 'click-latch-medium', .55], [1.6, 'impact-deep-hard', .45], [3.6, 'time-clock', .5, { dur: 4.2 }]], { clock: '20:03', net: 0 }],
+  ['off', 7.8, [['b9', 1.6], ['a12', AF('b9', .2)], ['d8', AF('a12', .3)]], [[0, 'bsb-crt-off', .6], [0, 'powerdown', .38, { dur: 1 }], [.8, 'click-rocker-firm', .7], [1.05, 'click-latch-firm', .6], [1.3, 'click-latch-medium', .55], [1.6, 'impact-deep-hard', .3], [3.6, 'time-clock', .5, { dur: 4.2 }]], { clock: '20:03', net: 0 }],
   ['wave', 9.8, [], [[0, 'hum50', .16, { dur: 1.35 }], [1.3, 'impact-deep-soft', .4], [2.0, 'hum50', .16, { dur: .95 }], [2.9, 'impact-deep-soft', .42], [3.6, 'hum50', .18, { dur: .95 }], [4.5, 'impact-deep-soft', .45], [5.3, 'impact-deep-soft', 0.18], [5.66, 'impact-deep-soft', 0.21], [6.02, 'impact-deep-soft', 0.24], [6.38, 'impact-deep-soft', 0.27], [6.74, 'impact-deep-soft', 0.30], [7.1, 'impact-deep-soft', 0.33], [5.2, 'wind', .16, { dur: 4.6 }], [7.4, 'bass-rumble-long', .3], [9.0, 'impact-deep-soft', .4]], { clock: '20:03', net: 0 }],
   ['go', 7.2, [['d4', .6], ['a10', AF('d4', .25)], ['d5', AF('a10', .25)]], [[.3, 'foley-fabric-slide', .8], [.5, 'foley-fabric-touch', .6], [.9, 'impact-light-soft', .4], [0, 'time-clock', .25, { dur: 7.2 }]], { clock: '20:03', net: 0 }],
   ['confess', 9.6, [], [['type', .3, 2.4, .3], [2.6, 'notification-message-out-clear', .4], [3.2, 'oc-UIAlert_CasualPopsError_OS_01', .45], [4.6, 'charge', .5], [4.9, 'phone-vibrate-hand', .9], [5.0, 'notification-message-in-clear', .7], [6.4, 'notification-message-in-soft', .55], [7.4, 'lowbat', .25], [7.5, 'faller-1s-soft', .3], [7.8, 'bsb-heartbeat-slow', .45, { dur: 1.8 }]], { clock: '20:03', net: 0, netFlash: [4.6, 7.4] }],
   ['how', 3.2, [['d6', .5]], [[0, 'time-clock', .35, { dur: 3.2 }]], { clock: '20:03', net: 0 }],
   ['black', 1.2, [], [], { clock: null }],
-  ['door', 6.4, [['d7', 2.4], ['a11', AF('d7', .5)]], [[0, 'knock', 1, { n: 1 }], [.22, 'knock', 1], [.42, 'knock', 1], [.6, 'knock', 1], [.78, 'knock', 1], [.98, 'knock', 1], [1.15, 'knock', 1], [1.3, 'knock', 1], [1.5, 'knock', 1], [1.68, 'knock', 1], [1.0, 'click-latch-medium', .4], [3.0, 'knock', .9], [3.25, 'knock', .9], [3.5, 'knock', .9], [0, 'bass-rumble-long', .35, { dur: 7.2 }], [1.8, 'bsb-heartbeat-slow', .5, { dur: 2.6 }], [4.4, 'mechanical-latch-light', .7], [4.5, 'rattle', .3, { dur: .8 }], [4.4, 'bsb-heartbeat-fast', .55, { dur: 2.8 }], [5.6, 'time-clock', .45, { dur: 1.6 }]], { clock: '20:03', net: 0 }],
+  ['door', 6.4, [['d7', 2.4], ['a11', AF('d7', .5)]], [[0, 'knock', .75, { n: 1 }], [.22, 'knock', .75], [.42, 'knock', .75], [.6, 'knock', .75], [.78, 'knock', .75], [.98, 'knock', .75], [1.15, 'knock', .75], [1.3, 'knock', .75], [1.5, 'knock', .75], [1.68, 'knock', .75], [1.0, 'click-latch-medium', .4], [3.0, 'knock', .45], [3.25, 'knock', .45], [3.5, 'knock', .45], [0, 'bass-rumble-long', .22, { dur: 7.2 }], [1.8, 'bsb-heartbeat-slow', .3, { dur: 2.6 }], [4.4, 'mechanical-latch-light', .7], [4.5, 'rattle', .3, { dur: .8 }], [4.4, 'bsb-heartbeat-fast', .55, { dur: 2.8 }], [5.6, 'time-clock', .45, { dur: 1.6 }]], { clock: '20:03', net: 0 }],
   ['peep', 2.6, [], [[0, 'oc-CLOCKTick_ClockCreepyReverb_OS_01', .35, { dur: 3 }], [.2, 'foley-fabric-touch', .35], [1.6, 'bsb-breathing-man-slow', .35, { dur: 1.4 }], [0, 'bsb-heartbeat-fast', .5, { dur: 3 }], [2.0, 'bass-rumble-short', .45]], { clock: '20:03', net: 0 }],
-  ['end', 2.2, [], [[.12, 'knock', 1], [.62, 'knock', 1], [1.12, 'knock', 1], [.12, 'impact-deep-hard', .6], [1.12, 'impact-deep-hard', .7], [1.2, 'bass-808-long', .4]], { clock: null }],
+  ['end', 2.2, [], [[.12, 'knock', .8], [.62, 'knock', .8], [1.12, 'knock', .8], [.12, 'impact-deep-hard', .6], [1.12, 'impact-deep-hard', .7], [1.2, 'bass-808-long', .4]], { clock: null }],
   ['cta', 5.0, [], [[.1, 'foley-paper-touch', .6], [.45, 'impact-light-soft', .5], [.55, 'foley-paper-touch', .6], [.9, 'impact-light-soft', .5], [1.0, 'foley-paper-touch', .6], [1.35, 'impact-light-soft', .5]], { clock: null }],
 ];
 
@@ -132,7 +132,8 @@ export const CLUE_TOTAL = CLUES.length;
 export const CUES = [];
 const S = id => SHOT[id].a, E = id => SHOT[id].b;
 const M = 'projects/blackout/assets/music/';
-const music = (file, t0, t1, gain, from = 0, fade = .6) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain, from, dur: +(t1 - t0).toFixed(2), fin: .3, fout: fade, voice: false });
+const MUS = .5; // v12: «фоновая музыка очень громкая» — вся музыка −6 дБ
+const music = (file, t0, t1, gain, from = 0, fade = .6) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain: +(gain * MUS).toFixed(3), from, dur: +(t1 - t0).toFixed(2), fin: .3, fout: fade, voice: false });
 music('m-badthing.wav', 0, S('facade') + .3, .55, 0);                      // хук и заставка: удар-саспенс
 music('m-lofi.wav', S('kitchen') - .2, S('ripple') + .4, .42, 6);          // мирная кухня
 music('m-doubts.wav', S('under') + 1.0, S('tvOn') + 5.0, .5, 0);           // гул → истребитель → нет сети (синт-тревога)
@@ -189,8 +190,16 @@ CUES.push({ t: +(S('tvOn') + 1.65).toFixed(2), type: 'file', path: 'projects/bla
 CUES.push({ t: +(S('tvOn') + 3.65).toFixed(2), ...F('lebanese-wedding-zaffeh-haysa-1ef9de.mp3', .55, 20, 1.35, .05, .05), dt: undefined });
 CUES.push({ t: +(S('tvOn') + 5.0).toFixed(2), ...F('in-other-news-758e3b.mp3', .6, 0, 3.2, .02, 1.0), dt: undefined });
 // v11b: голос ElevenLabs — по началу реплики; микшер сам приглушает фон под голосом
-export const VO_ON = false; // v11b: пока без голоса (тайминг уже под голос — потом только пересвести звук и наложить)
-VO.forEach(v => VO_ON && VO_DUR[v.id] && CUES.push({ t: +v.t.toFixed(3), type: 'file', path: 'projects/blackout/assets/vo/s1/' + v.id + '-fit.wav', gain: v.id === 'a11' ? 1.8 : 1.0, from: 0, dur: VO_DUR[v.id], fin: .01, fout: .05, voice: true }));
+export const VO_ON = true; // v11b: пока без голоса (тайминг уже под голос — потом только пересвести звук и наложить)
+VO.forEach(v => VO_ON && VO_DUR[v.id] && CUES.push({ t: +v.t.toFixed(3), type: 'file', path: 'projects/blackout/assets/vo/s1/' + v.id + '-fit.wav', gain: v.id === 'a11' || v.id === 'd7' ? 1.8 : 1.0, from: 0, dur: VO_DUR[v.id], fin: .01, fout: .05, voice: true }));
 // звон улики
-CLUES.forEach(c => CUES.push({ t: +(c.t).toFixed(3), type: 'lib', id: 'digital-scan-subtle', gain: .28 }));
+// v12: «нет звукового сопровождения улик» — под анимацию карточки (ui.tsx Clues): падение → печать текста → штамп «УЛИКА» → улёт в счётчик
+CLUES.forEach(c => { const L = (dt, id, gain) => CUES.push({ t: +(c.t + dt).toFixed(3), type: 'lib', id, gain });
+  L(0, 'whoosh-medium-medium', .4); L(.12, 'foley-paper-touch', .5);
+  for (let x = .35; x < 1.15; x += .09) L(x, 'keyboard-letter-firm', .22);
+  L(.3, 'mechanical-shutter-heavy', .8); L(.31, 'impact-deep-soft', .4);
+  L(1.9, 'whoosh-fast-soft', .35); L(2.05, 'click-clip-firm', .5); });
+// v12: досье героев — вылет карточки + шкалы
+[[S('kitchen'), [.5, 2.3, 4.1]], [S('paper'), [4.2]]].forEach(([t0, list]) => list.forEach(o => { CUES.push({ t: +(t0 + o).toFixed(3), type: 'lib', id: 'whoosh-fast-soft', gain: .35 }); CUES.push({ t: +(t0 + o + .08).toFixed(3), type: 'lib', id: 'click-clip-firm', gain: .35 });
+  [0, 1, 2].forEach(i => CUES.push({ t: +(t0 + o + .3 + i * .18).toFixed(3), type: 'lib', id: 'click-button-medium', gain: .3 })); }));
 export const MUSIC_DUCK = [[S('black'), E('peep')]];
