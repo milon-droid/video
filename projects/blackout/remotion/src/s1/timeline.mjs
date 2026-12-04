@@ -202,7 +202,7 @@ CLUES.forEach(c => { const L = (dt, id, gain) => CUES.push({ t: +(c.t + dt).toFi
   L(.3, 'mechanical-shutter-heavy', .8); L(.31, 'impact-deep-soft', .4);
   L(1.9, 'whoosh-fast-soft', .35); L(2.05, 'click-clip-firm', .5); });
 // v12: досье героев — вылет карточки + шкалы
-[[S('kitchen'), [.5, 2.3, 4.1]], [S('paper'), [4.2]]].forEach(([t0, list]) => list.forEach(o => { CUES.push({ t: +(t0 + o).toFixed(3), type: 'lib', id: 'whoosh-fast-soft', gain: .35 }); CUES.push({ t: +(t0 + o + .08).toFixed(3), type: 'lib', id: 'click-clip-firm', gain: .35 });
+[[S('kitchen'), [.5, 2.3, 4.1]]].forEach(([t0, list]) => list.forEach(o => { CUES.push({ t: +(t0 + o).toFixed(3), type: 'lib', id: 'whoosh-fast-soft', gain: .35 }); CUES.push({ t: +(t0 + o + .08).toFixed(3), type: 'lib', id: 'click-clip-firm', gain: .35 });
   [0, 1, 2].forEach(i => CUES.push({ t: +(t0 + o + .3 + i * .18).toFixed(3), type: 'lib', id: 'click-button-medium', gain: .3 })); }));
 // v13: гул — объёмный, нарастающий: низкий дрон + рокот, от ряби до конца тряски, обрывается после пролёта
 CUES.push({ t: +(S('ripple') - .8).toFixed(2), type: 'drone', pitch: .6, gain: .55, dur: +(E('shake') - S('ripple') + .8).toFixed(2), attack: 4.5, release: .6 });
@@ -212,4 +212,6 @@ CUES.push({ t: +S('under').toFixed(2), type: 'lib', id: 'bass-rumble-long', gain
 [1.0, 3.4].forEach(o => CUES.push({ t: +(S('kitchen') + o).toFixed(2), type: 'lib', id: 'foley-glass-touch', gain: .3 }));
 [1.1, 1.55, 2.0, 2.45].forEach(o => CUES.push({ t: +(S('go') + o).toFixed(2), type: 'step', gain: .35 }));
 [.1, .55, 1.0].forEach(o => CUES.push({ t: +(S('peep') + o).toFixed(2), type: 'step', gain: .22 }));
+// v13: полароид мамы — шлепок фото, выцветание (глухой удар), «не доставлено»
+[[4.2, 'foley-paper-touch', .6], [4.25, 'impact-light-soft', .35], [4.9, 'impact-deep-soft', .4], [5.9, 'oc-UIAlert_CasualPopsError_OS_01', .45]].forEach(([o, id, gain]) => CUES.push({ t: +(S('paper') + o).toFixed(3), type: 'lib', id, gain }));
 export const MUSIC_DUCK = [[S('black'), E('peep')]];

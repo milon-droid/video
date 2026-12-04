@@ -6,7 +6,7 @@ import React, { useId } from 'react';
 import { blink, clamp, lerp, mix, noise } from '../anim';
 import { ArmRig, ArmSpec } from './arm';
 
-export type Who = 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6';
+export type Who = 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'mama';
 export type Expr = 'neutral' | 'smile' | 'grin' | 'worried' | 'shock' | 'focus' | 'sad' | 'hope' | 'annoyed';
 export type Light = { dark?: number; tv?: number; rim?: string };
 type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean; adult?: boolean;
@@ -28,6 +28,8 @@ export const LOOKS: Record<Who, LookT> = {
   g4: { skin: '#DCA880', hair: '#241A14', hair2: '#5A4A3A', iris: '#2A1A10', sw: 136, jaw: 1.0, adult: true, glasses: true, top: '#F2F0EA', top2: '#2A3A6A', sleeve: 'long', pants: '#2A2C34', shoe: '#222', sole: '#111', style: 'buzz', stache: '#241A14' },
   g5: { skin: '#EAC09A', hair: '#2A1610', hair2: '#7A4A2A', iris: '#3A2414', sw: 92, jaw: .76, fem: true, top: '#1A8A8A', top2: '#E0FFF8', sleeve: 'long', pants: '#1A8A8A', shoe: '#222', sole: '#222', style: 'braid' },
   g6: { skin: '#D8A27E', hair: '#5A1420', hair2: '#B0405A', iris: '#2A1A10', sw: 100, jaw: .84, fem: true, adult: true, top: '#6A2AA0', top2: '#F0E0FF', sleeve: 'long', pants: '#6A2AA0', shoe: '#222', sole: '#222', style: 'bob' },
+  // v13: мама Беки — свой персонаж (будет в следующих сериях): кожа и глаза как у Беки, очки, пучок с проседью, зелёная кофта — не похожа на гостей тоя
+  mama: { skin: '#CF9568', hair: '#241A15', hair2: '#8A7A70', iris: '#3A2414', sw: 108, jaw: .9, fem: true, adult: true, glasses: true, top: '#4A6A3A', top2: '#EDE4D0', sleeve: 'long', pants: '#3A3A40', shoe: '#222', sole: '#222', style: 'bun' },
   anchor: { skin: '#F2CDAE', hair: '#241418', hair2: '#6A3A40', iris: '#4A2A1A', sw: 100, jaw: .8, fem: true, top: '#1E2A44', top2: '#EFE6DA', sleeve: 'long', pants: '#1E2A44', shoe: '#1A1416', sole: '#1A1416' },
 };
 

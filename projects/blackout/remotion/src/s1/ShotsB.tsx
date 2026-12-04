@@ -5,7 +5,7 @@ import { AbsoluteFill } from 'remotion';
 import { clamp, ease, handheld, io, lerp, mix, out, shake, shakeMany, spr, win, noise } from '../anim';
 import { Frame, tk, ShotP } from './common';
 import { AruAvatar } from './rig';
-import { Person, Phone, PhoneGlow, LOOKS, Who, lightOf } from './rig';
+import { Person, Phone, PhoneGlow, LOOKS, Who, lightOf, Face } from './rig';
 import { CloseArm } from './arm';
 import { usePlates, PImg, Cam } from './plates';
 import { Kitchen, CityView, Layer, View } from './sets';
@@ -280,6 +280,33 @@ export const LineShot: React.FC<ShotP> = ({ t, T }) => {
   </Frame></AbsoluteFill>);
 };
 
+// v13: «мама Беки — креативнее, табличка примитивна»: полароид мамы на скотче → свет гаснет, фото выцветает полосой (как волна) →
+// под фото его же «Перезвоню 👍 19:58» — галочка становится «не доставлено»; одна строка: ≈2000 км · нет связи
+const MamaCard: React.FC<{ t: number; a: number }> = ({ t, a }) => { if (t < a) return null; const lt = t - a;
+  const k = spr(t, a, { damping: 12, stiffness: 150 }); const fade = ease(lt, .7, 1.5); const fail = lt > 1.7; const pf = spr(t, a + 1.7, { damping: 9, stiffness: 260 });
+  return (<div style={{ position: 'absolute', left: 30, top: 250, transform: `translateY(${(1 - k) * -260}px) rotate(${lerp(-14, -5, k)}deg)`, transformOrigin: '50% 0' }}>
+    <div style={{ width: 360, background: '#f4efe4', padding: '18px 18px 14px', boxShadow: '0 16px 34px rgba(0,0,0,.6)' }}>
+      <div style={{ position: 'absolute', left: 130, top: -18, width: 110, height: 34, background: 'rgba(240,226,180,.75)', transform: 'rotate(3deg)' }} />
+      <svg width={324} height={300} viewBox="0 0 324 300" style={{ display: 'block' }}>
+        <defs><linearGradient id="mcSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f6c27a" /><stop offset="1" stopColor="#e88a5a" /></linearGradient>
+          <linearGradient id="mcWave" x1="0" x2="1"><stop offset="0" stopColor="#06070c" stopOpacity={.6} /><stop offset=".85" stopColor="#06070c" stopOpacity={.55} /><stop offset="1" stopColor="#06070c" stopOpacity={0} /></linearGradient>
+          <clipPath id="mcClip"><rect width={324} height={300} /></clipPath></defs>
+        <g clipPath="url(#mcClip)" style={{ filter: `grayscale(${fade})` }}>
+          <rect width={324} height={300} fill="url(#mcSky)" /><path d="M0,230 L60,200 L120,215 L200,190 L260,208 L324,195 L324,300 L0,300Z" fill="#b5653c" opacity={.6} />
+          <Person who="mama" x={162} y={175} s={.9} t={t} expr="smile" seed={7} look={[0, 0]} L={{}} arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />
+          <rect x={-40} y={0} width={lerp(0, 420, fade)} height={300} fill="url(#mcWave)" /></g>
+      </svg>
+      <div style={{ marginTop: 10, fontFamily: 'Caveat, Rub', fontWeight: 700, fontSize: 36, color: '#2a2018', transform: 'rotate(-2deg)' }}>Мама ❤️ · Атырау</div>
+    </div>
+    {/* его же ответ из кадра с часами */}
+    <div style={{ position: 'absolute', left: 20, top: 440, display: 'flex', alignItems: 'center', gap: 12, transform: 'rotate(5deg)', whiteSpace: 'nowrap', opacity: clamp((lt - .3) * 3) }}>
+      <div style={{ padding: '12px 20px', borderRadius: 24, background: '#2f7cf6', fontFamily: 'Int', fontWeight: 600, fontSize: 30, color: '#fff', boxShadow: '0 8px 20px rgba(0,0,0,.5)' }}>
+        Перезвоню 👍 <span style={{ fontSize: 20, opacity: .8 }}>19:58 {fail ? '' : '✓'}</span></div>
+      {fail && <div style={{ width: 44, height: 44, borderRadius: 22, background: '#e5383b', color: '#fff', fontFamily: 'Int', fontWeight: 900, fontSize: 30, textAlign: 'center', lineHeight: '44px', transform: `scale(${pf})` }}>!</div>}
+    </div>
+    <div style={{ position: 'absolute', left: 30, top: 520, transform: 'rotate(5deg)', fontFamily: 'JBM', fontWeight: 800, fontSize: 30, lineHeight: 1.3, color: "#ff8a8a", letterSpacing: 1, opacity: clamp((lt - 1.9) * 3), whiteSpace: 'nowrap', textShadow: '0 2px 6px #000' }}>не доставлено<br />≈2000 км · нет связи</div>
+  </div>); };
+
 // ── 23. ЛИСТОК: диктору передают бумагу, она сбивается; Бека: «Атырау?..» ──
 export const Paper: React.FC<ShotP> = ({ t, T }) => {
   const beka = tk('beka', T) || t > 4.0;
@@ -287,9 +314,9 @@ export const Paper: React.FC<ShotP> = ({ t, T }) => {
   return (<AbsoluteFill><Frame bg="#04060c" rim="#9fb8ff">
     <LiveBg t={t} />
     <ellipse cx={540} cy={500} rx={700} ry={500} fill="#5a7aff" opacity={.08 + .04 * Math.sin(t * 13)} />
-    <Person who="beka" x={540} y={820} s={1.9} t={t} hx={.05} expr="shock" talk={tk('beka', T)} seed={3} look={[0, -.3]} L={{ dark: .1, tv: .5 }} rimId="rimCold" />
+    <Person who="beka" x={680} y={820} s={1.9} t={t} hx={-.15} expr="shock" talk={tk('beka', T)} seed={3} look={[0, -.3]} L={{ dark: .1, tv: .5 }} rimId="rimCold" />
   </Frame>
-    <Dossier t={t} a={4.2} b={6.8} x={40} y={260} name="МАМА БЕКИ" role="Атырау · ≈2000 км от Алматы" col="#ff6b6b" icon="📍" rows={[{ label: 'СВЕТ', v: 0, txt: 'ПОГАС' }, { label: 'СВЯЗЬ', v: 0, txt: 'НЕТ' }, { label: 'ПОСЛЕДНИЙ ЗВОНОК', v: 2, txt: 'сброшен в 19:58', col: '#ffc65a' }]} />
+    <MamaCard t={t} a={4.2} />
   </AbsoluteFill>);
 };
 
