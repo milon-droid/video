@@ -16,7 +16,7 @@ TAB = {}
 for ln in open(ROOT + '/vo-emotions.md', encoding='utf8'):
     c = [x.strip() for x in ln.split('|')]
     if len(c) > 6 and re.fullmatch(r'[a-z]\d+', c[1] or ''): TAB[c[1]] = c[5]
-TAB['t4'] = 'Простите... Обесто́чены Орал, Акто́бе... Атырау...'
+TAB['t4'] = 'Простите... Обесто́чены О-ра́л, Акто́бе... Атырау...'
 VOICE['beka'] = os.environ.get('BEKA', VOICE['beka'])
 for k, t in cap.items():
     if ONLY and who[k] not in ONLY and k not in ONLY: 
