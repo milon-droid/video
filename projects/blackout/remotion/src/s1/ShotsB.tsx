@@ -46,8 +46,8 @@ export const Under: React.FC<ShotP> = ({ t, T }) => {
   const v: View = { cx: 1060, cy: 1000, z: lerp(.82, .9, t / 3.6), dx: lerp(-120, -60, t / 3.6) + Math.sin(t * 40) * 2, dy: 40 + Math.cos(t * 37) * 2 }; const dive = ease(t, .1, .55, out); const palm = ease(t, 2.0, 2.6, io);
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen t={t} v={v} swing={.5} tremble={1.5} mid={<Layer v={v}>
-      <Person who="alik" x={1180} y={760} s={1} t={t} hx={-.25} expr={t < 1.6 ? 'shock' : 'focus'} talk={tk('alik', T)} seed={2} look={[-.5, .7]} arms={[{ hand: [-100, 545], pose: 'relaxed' }, { hand: [lerp(150, 120, palm), lerp(470, 610, palm)], pose: 'open_palm', view: 'back' }]} />
-      <Person who="dias" x={1640} y={740} s={.98} t={t} hx={-.4} expr={t < 2.4 ? 'shock' : 'worried'} seed={1} look={[-.8, .4]} arms={[{ hand: [-110, 330], pose: 'open_palm', hint: [-1, .5] }, { hand: [100, 545], pose: 'relaxed' }]} />
+      <Person who="alik" x={1180} y={760} s={1} t={t} hx={lerp(-.25, .3, ease(t, .2, .7))} expr="focus" talk={tk('alik', T)} seed={2} look={t < 1.4 ? [.7, -.3] : [-.5, .7]} arms={[{ hand: [-100, 545], pose: 'relaxed' }, { hand: [lerp(150, 120, palm), lerp(470, 610, palm)], pose: 'open_palm', view: 'back' }]} />
+      <Person who="dias" x={1640} y={740} s={.98} t={t} hx={-.15} expr="worried" seed={1} look={[-.2, -.8]} arms={[{ hand: [lerp(-96, -150, ease(t, .3, .8)), lerp(545, 90, ease(t, .3, .8))], pose: 'relaxed', view: 'palm', hint: [-1, .3] }, { hand: [100, 545], pose: 'relaxed' }]} /> {/* v13: перестал гладить, прислушивается (ладонь к уху) */}
     </Layer>} front={<Layer v={v}>
       <Person who="beka" pose="crouch" x={lerp(820, 780, dive)} y={lerp(900, 1080, dive)} s={1.05} t={t} hx={.45} expr="shock" talk={tk('beka', T)} seed={3} look={[.6, -.7]} tilt={-6}
         arms={[{ hand: [-70, -60], pose: 'open_palm', view: 'back', hint: [-1, -.3] }, { hand: [80, -70], pose: 'open_palm', view: 'back', hint: [1, -.3] }]} />

@@ -14,7 +14,7 @@ const MAP: Record<string, React.FC<any>> = {
 };
 const NO_HUD = ['hook', 'title', 'black', 'end', 'cta'];
 // v10: на экранах телефона свой статус-бар — общий HUD не дублируем (отзыв ТЗ: «убрать конкуренцию HUD и строки статуса»)
-const PHONE = ['chat', 'feed', 'confess'];
+const PHONE = ['chat', 'feed', 'confess', 'dchat'];
 const ShotAt: React.FC<{ id: string; a: number; dur: number }> = ({ id, a, dur }) => { const f = useCurrentFrame(), { fps } = useVideoConfig(); const Comp = MAP[id];
   return Comp ? <Comp t={f / fps} T={a + f / fps} dur={dur} /> : <AbsoluteFill style={{ background: '#222', color: '#fff', fontSize: 80, alignItems: 'center', justifyContent: 'center', display: 'flex' }}>{id}</AbsoluteFill>; };
 const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVideoConfig(), T = f / fps;

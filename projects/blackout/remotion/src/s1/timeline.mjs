@@ -67,8 +67,8 @@ export const SPEC = [
   ['dchat', 6.4, [['d3', 4.2]], [['type', .3, 1.6, .35], [1.8, 'notification-message-out-clear', .4], [2.5, 'oc-UIAlert_CasualPopsError_OS_01', .55], [3.1, 'click-tap-firm', .5], [3.3, 'tone', .2, { freq: 425, dur: .9 }], [4.3, 'tone', .2, { freq: 425, dur: .35 }], [4.75, 'tone', .2, { freq: 425, dur: .35 }]], { clock: '20:01', net: 0 }],
   ['mama', 3.4, [['b7', .9]], [[.1, 'click-tap-medium', .5], [.3, 'tone', .16, { freq: 425, dur: .35 }], [.8, 'tone', .16, { freq: 425, dur: .35 }], [1.6, 'oc-UIAlert_CasualPopsError_OS_01', .4]], { clock: '20:02', net: 0 }],
   ['tvOn', 6.6, [['a7', .3]], [[1.6, 'click-rocker-firm', .6], [1.7, 'bsb-tv-zapping', .4, { dur: .5 }], [3.6, 'bsb-tv-zapping', .35, { dur: .3 }], [3.9, 'celebration-applause-small', .25, { dur: 1.1 }], [5.0, 'digital-static', .6], [5.15, 'impact-deep-firm', .6]], { clock: '20:02', net: 0 }],
-  ['news', 6.6, [['t1', .2], ['t2', AF('t1', .25)]], [[0, 'bsb-tv-zapping', .1, { dur: .2 }], [2.2, 'siren', .3, { dur: 3.5, dist: .5 }], [2.2, 'crackle', .25, { dur: 4 }], [3.5, 'zap', .35]], { clock: '20:02', net: 0 }],
-  ['map', 4.6, [['t3', .3]], [[.2, 'zap', .45], [1.4, 'cinematic-thunder-big', .3], [2.6, 'zap', .4], [3.2, 'digital-corrupt', .3]], { clock: '20:02', net: 0 }],
+  ['news', 5.6, [['t1', .15], ['t2', AF('t1', .15)]], [[0, 'bsb-tv-zapping', .1, { dur: .2 }], [2.2, 'siren', .3, { dur: 3.5, dist: .5 }], [2.2, 'crackle', .25, { dur: 4 }], [3.5, 'zap', .35]], { clock: '20:02', net: 0 }],
+  ['map', 3.8, [['t3', .2]], [[.2, 'zap', .45], [1.4, 'cinematic-thunder-big', .3], [2.6, 'zap', .4], [3.2, 'digital-corrupt', .3]], { clock: '20:02', net: 0 }],
   ['line', 6.2, [['a8', .3], ['a9', AF('a8', .3)]], [[2.4, 'bsb-heartbeat-slow', .45, { dur: 1.8 }], [3.0, 'digital-scan-subtle', .4], [4.2, 'impact-deep-firm', .55]], { clock: '20:02', net: 0 }],
   ['paper', 7.0, [['t4', .5], ['b8', AF('t4', .35)]], [[.2, 'foley-paper-slide', .6], [4.0, 'bsb-heartbeat-slow', .5, { dur: 2 }], [4.1, 'impact-deep-soft', .5]], { clock: '20:02', net: 0 }],
   ['final', 3.5, [['t5', .2]], [[0, 'hum50', .3, { dur: 3.2, attack: 2.6 }]], { clock: '20:02', clockAt: [[3.0, '20:03']], net: 0 }],
@@ -78,7 +78,7 @@ export const SPEC = [
   ['confess', 9.6, [], [['type', .3, 2.4, .3], [2.6, 'notification-message-out-clear', .4], [3.2, 'oc-UIAlert_CasualPopsError_OS_01', .45], [4.6, 'charge', .5], [4.9, 'phone-vibrate-hand', .9], [5.0, 'notification-message-in-clear', .7], [6.4, 'notification-message-in-soft', .55], [7.4, 'lowbat', .25], [7.5, 'faller-1s-soft', .3], [7.8, 'bsb-heartbeat-slow', .45, { dur: 1.8 }]], { clock: '20:03', net: 0, netFlash: [4.6, 7.4] }],
   ['how', 3.2, [['d6', .5]], [[0, 'time-clock', .35, { dur: 3.2 }]], { clock: '20:03', net: 0 }],
   ['black', 1.2, [], [], { clock: null }],
-  ['door', 6.4, [['d7', 2.4], ['a11', AF('d7', .5)]], [[0, 'knock', .75, { n: 1 }], [.22, 'knock', .75], [.42, 'knock', .75], [.6, 'knock', .75], [.78, 'knock', .75], [.98, 'knock', .75], [1.15, 'knock', .75], [1.3, 'knock', .75], [1.5, 'knock', .75], [1.68, 'knock', .75], [1.0, 'click-latch-medium', .4], [3.0, 'knock', .45], [3.25, 'knock', .45], [3.5, 'knock', .45], [0, 'bass-rumble-long', .22, { dur: 7.2 }], [1.8, 'bsb-heartbeat-slow', .3, { dur: 2.6 }], [4.4, 'mechanical-latch-light', .7], [4.5, 'rattle', .3, { dur: .8 }], [4.4, 'bsb-heartbeat-fast', .55, { dur: 2.8 }], [5.6, 'time-clock', .45, { dur: 1.6 }]], { clock: '20:03', net: 0 }],
+  ['door', 5.6, [['d7', 2.0], ['a11', AF('d7', .3)]], [[0, 'knock', .75, { n: 1 }], [.22, 'knock', .75], [.42, 'knock', .75], [.6, 'knock', .75], [.78, 'knock', .75], [.98, 'knock', .75], [1.15, 'knock', .75], [1.3, 'knock', .75], [1.5, 'knock', .75], [1.68, 'knock', .75], [1.0, 'click-latch-medium', .4], [3.0, 'knock', .45], [3.25, 'knock', .45], [3.5, 'knock', .45], [0, 'bass-rumble-long', .22, { dur: 7.2 }], [1.8, 'bsb-heartbeat-slow', .3, { dur: 2.6 }], [4.4, 'mechanical-latch-light', .7], [4.5, 'rattle', .3, { dur: .8 }], [4.4, 'bsb-heartbeat-fast', .55, { dur: 2.8 }], [5.6, 'time-clock', .45, { dur: 1.6 }]], { clock: '20:03', net: 0 }],
   ['peep', 2.6, [], [[0, 'oc-CLOCKTick_ClockCreepyReverb_OS_01', .35, { dur: 3 }], [.2, 'foley-fabric-touch', .35], [1.6, 'bsb-breathing-man-slow', .35, { dur: 1.4 }], [0, 'bsb-heartbeat-fast', .5, { dur: 3 }], [2.0, 'bass-rumble-short', .45]], { clock: '20:03', net: 0 }],
   ['end', 2.2, [], [[.12, 'knock', .8], [.62, 'knock', .8], [1.12, 'knock', .8], [.12, 'impact-deep-hard', .6], [1.12, 'impact-deep-hard', .7], [1.2, 'bass-808-long', .4]], { clock: null }],
   ['cta', 5.0, [], [[.1, 'foley-paper-touch', .6], [.45, 'impact-light-soft', .5], [.55, 'foley-paper-touch', .6], [.9, 'impact-light-soft', .5], [1.0, 'foley-paper-touch', .6], [1.35, 'impact-light-soft', .5]], { clock: null }],
@@ -139,7 +139,7 @@ const music = (file, t0, t1, gain, from = 0, fade = .6) => CUES.push({ t: +t0.to
 music('m-badthing.wav', S('title'), S('facade') + .3, .55, 0);                // v13: хук — без музыки (ТВ → обрыв → тишина → стук)                      // хук и заставка: удар-саспенс
 music('m-lofi.wav', S('kitchen') - .2, S('ripple') + .4, .42, 6);          // мирная кухня
 music('m-doubts.wav', S('under') + 1.0, S('tvOn') + 5.0, .5, 0);           // гул → истребитель → нет сети (синт-тревога)
-music('m-darkest.wav', S('tvOn') + 5.1, E('final'), .5, 8);               // экстренный выпуск
+music('m-darkest.wav', S('tvOn') + 5.1, E('final'), .5, 8, .04);             // v13: обрыв при блэкауте               // экстренный выпуск
 music('m-horror01.wav', S('wave') + .2, E('how'), .4, 0);                  // темнота, признание
 music('m-badthing.wav', S('end'), E('end') + .2, .5, 4);                   // финальный титр
 music('m-blackout.wav', S('cta'), DUR, .45, 30);                           // CTA
@@ -152,7 +152,7 @@ const F = (file, gain, from, dur, fin = .03, fout = .08, dt = 0) => ({ type: 'fi
 // v11b: пользователь — «верни прежний саунд»: эффекты как до живых записей (кроме листвы — новое событие)
 export const OLD_SND = true;
 const REAL = (shot, snd, g, ex) => {
-  if (OLD_SND && snd !== 'leaves') return null;
+  if (OLD_SND && snd !== 'leaves' && snd !== 'knock') return null; // v13: стук — настоящая запись в квартире (ТЗ)
   if (snd === 'knock') { kn++; return kn % 3 ? F('loud-knock-on-door-21adf7.mp3', g * 1.3, LK[kn % 8] - .012, .2) : F('door-knock-608a1d.mp3', g * 1.4, DK[kn % 7] - .012, .22); }
   if (snd === 'rattle') return shot === 'door' ? F('door-handle-rattling-b506ee.mp3', g * 2.2, .3, ex.dur || 1, .05, .2) : F('sounds-for-earthquakes-closet-shaking-2-a2ee68.mp3', g * 2.0, 1 + (kn++ % 4) * 1.7, ex.dur || 2, .15, .4);
   if (snd === 'hum50') return F('buzz-2-c3577d.mp3', g * 1.6, 2, ex.dur || 1.5, ex.attack || .15, .3);
@@ -175,10 +175,10 @@ SHOTS.forEach(s => s.cues.forEach(c => {
   if (snd.includes('-') || snd.startsWith('oc') || snd.startsWith('bsb')) return CUES.push({ t, type: 'lib', id: snd, gain, ...(ex || {}) });
   const r = REAL(s.id, snd, gain, ex || {}); CUES.push(r ? { t: +(t + (r.dt || 0)).toFixed(3), ...r, dt: undefined } : { t, type: snd, gain, ...(ex || {}) }); }));
 // гул города — до блэкаута, обрывается вместе со светом (зритель должен заметить, что он пропал)
-CUES.push({ t: S('kitchen'), type: 'lib', id: 'bsb-apartment-open-window', gain: .16, dur: +(S('off') + .8 - S('kitchen')).toFixed(2), offset: 20 });
+CUES.push({ t: S('kitchen'), type: 'lib', id: 'bsb-apartment-open-window', gain: .16, dur: +(S('off') + .05 - S('kitchen')).toFixed(2), offset: 20 });
 // v11: фоновые слои — тишина кухни ночью и холодильник гудят до блэкаута и обрываются вместе со светом; после — ветер и далёкая сирена
 { // v11b: фоновые слои оставлены (пользователь: «дополнительные что не мешали»)
-const OFF = S('off') + 1.3;
+const OFF = S('off') + .05; // v13: быт обрывается вместе со светом
 CUES.push({ t: S('kitchen'), ...F('room-tone-quiet-apartment-kitchen-night-nice-with-distant-ci-5e75e7.mp3', 1.6, 2, OFF - S('kitchen'), .8, .05), dt: undefined });
 CUES.push({ t: S('kitchen'), ...F('refrigerator-humming-3777d8.mp3', 1.0, 0, Math.min(30, OFF - S('kitchen')), .8, .05), dt: undefined });
 CUES.push({ t: +(S('kitchen') + 30).toFixed(2), ...F('refrigerator-humming-3777d8.mp3', 1.0, 0, OFF - S('kitchen') - 30, .3, .05), dt: undefined });
@@ -204,4 +204,12 @@ CLUES.forEach(c => { const L = (dt, id, gain) => CUES.push({ t: +(c.t + dt).toFi
 // v12: досье героев — вылет карточки + шкалы
 [[S('kitchen'), [.5, 2.3, 4.1]], [S('paper'), [4.2]]].forEach(([t0, list]) => list.forEach(o => { CUES.push({ t: +(t0 + o).toFixed(3), type: 'lib', id: 'whoosh-fast-soft', gain: .35 }); CUES.push({ t: +(t0 + o + .08).toFixed(3), type: 'lib', id: 'click-clip-firm', gain: .35 });
   [0, 1, 2].forEach(i => CUES.push({ t: +(t0 + o + .3 + i * .18).toFixed(3), type: 'lib', id: 'click-button-medium', gain: .3 })); }));
+// v13: гул — объёмный, нарастающий: низкий дрон + рокот, от ряби до конца тряски, обрывается после пролёта
+CUES.push({ t: +(S('ripple') - .8).toFixed(2), type: 'drone', pitch: .6, gain: .55, dur: +(E('shake') - S('ripple') + .8).toFixed(2), attack: 4.5, release: .6 });
+CUES.push({ t: +S('under').toFixed(2), type: 'lib', id: 'bass-rumble-long', gain: .35, fin: 2.0 });
+// v13: бытовые звуки — утюг ходит по ткани, посуда, шаги
+[.2, 1.25, 2.3].forEach(o => CUES.push({ t: +(S('iron') + o).toFixed(2), type: 'lib', id: 'foley-fabric-slide', gain: .3 }));
+[1.0, 3.4].forEach(o => CUES.push({ t: +(S('kitchen') + o).toFixed(2), type: 'lib', id: 'foley-glass-touch', gain: .3 }));
+[1.1, 1.55, 2.0, 2.45].forEach(o => CUES.push({ t: +(S('go') + o).toFixed(2), type: 'step', gain: .35 }));
+[.1, .55, 1.0].forEach(o => CUES.push({ t: +(S('peep') + o).toFixed(2), type: 'step', gain: .22 }));
 export const MUSIC_DUCK = [[S('black'), E('peep')]];

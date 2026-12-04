@@ -67,13 +67,13 @@ export const Go: React.FC<ShotP> = ({ t, T }) => {
   const alik = tk('alik', T); const grab = ease(t, .2, .8); const [hx, hy] = handheld(t, 4, 'go');
   if (alik) return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
     <rect x={260} y={200} width={560} height={1700} fill="#0c0e16" /><rect x={240} y={180} width={600} height={1740} fill="none" stroke="#1a1c26" strokeWidth={30} />
-    <Person who="alik" x={540 + hx} y={760 + hy} s={1.7} t={t} expr="annoyed" talk seed={2} look={[0, .1]} L={{ dark: 1 }} rimId="rimCold" arms={[{ hand: [-150, lerp(440, 370, ease(t, 3.4, 3.9))], pose: 'presenting' }, { hand: [90, 420], pose: 'phone_grip', item: 'phone', wrist: -30 }]} />
+    <Person who="alik" x={540 + hx} y={760 + hy} s={1.7} t={t} expr="annoyed" talk seed={2} look={[0, .1]} L={{ dark: 1 }} rimId="rimCold" arms={[{ hand: [-220, lerp(450, 380, ease(t, 3.4, 3.9))], pose: 'presenting', hint: [-1, .8] }, { hand: [120, 480], pose: 'phone_grip', item: 'phone', wrist: -30 }]} />
     <PhoneGlow x={640} y={1500} r={700} o={.4} />
   </Frame></AbsoluteFill>);
   return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
     <g style={{ filter: 'blur(6px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 900, z: 1.1 }} dark={1} /></g>
     <Person who="dias" x={540 + hx} y={800 + hy} s={1.6} t={t} hx={-.1} expr={t > 4 ? 'focus' : 'worried'} talk={tk('dias', T)} seed={1} look={[-.3, 0]} L={{ dark: .9 }} rimId="rimCold" outfit={grab > .9 ? 'jacket' : 'base'}
-      arms={[{ hand: [lerp(-330, -120, grab), lerp(300, 380, grab)], pose: 'fist', hint: [-1, .3] }, { hand: [90, 340], pose: 'phone_grip', item: 'phone', wrist: -30 }]} />
+      arms={[{ hand: [lerp(-330, -110, grab), lerp(300, 530, grab)], pose: 'fist', hint: [-1, .3] }, { hand: [110, 450], pose: 'phone_grip', item: 'phone', wrist: -20, hint: [1, .9] }]} /> {/* v13: кисти не сводить у живота */}
     <PhoneGlow x={680} y={1340} r={700} o={.45} />
   </Frame></AbsoluteFill>);
 };

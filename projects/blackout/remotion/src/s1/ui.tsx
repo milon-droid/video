@@ -97,29 +97,29 @@ export const ChatScreen: React.FC<{ t: number; msgs: Msg[]; typing?: { text: str
   [...vis].reverse().forEach((m, i) => { let st = m.st; (m.stAt || []).forEach(([o, s]) => { if (t >= o) st = s as any; });
     const h = 34 + m.text.length * 52 + 30; y -= h + 20; const k = spr(t, m.at, { damping: 13, stiffness: 200 }); const out_ = m.side === 'out'; const w = Math.min(600, Math.max(170, ...m.text.map(s => textW(s, 'Int', 500, 40))) + 64);
     rows.push(<g key={i} transform={`translate(${out_ ? 680 - w : 60},${y}) scale(${k})`} style={{ transformOrigin: out_ ? `${w}px ${h}px` : `0 ${h}px` } as any}>
-      <rect width={w} height={h} rx={28} fill={out_ ? '#2f7cf6' : '#3a3f4e'} />{out_ && <rect width={w} height={h / 2} rx={28} fill="#fff" opacity={.08} />}
-      {m.text.map((s, j) => <text key={j} x={28} y={56 + j * 52} fontFamily={APP} fontWeight={500} fontSize={fit(s, 'Int', 500, 40, 560, 'chat')} fill="#fff">{s}</text>)}
-      <text x={w - 22} y={h - 12} textAnchor="end" fontFamily={APP} fontSize={22} fill={st === 'fail' ? '#ff6b6b' : 'rgba(255,255,255,.65)'}>{m.time}{out_ && st ? '  ' + ST[st] : ''}</text>
+      <rect width={w} height={h} rx={28} fill={out_ ? '#2f7cf6' : '#e6e7ec'} />{out_ && <rect width={w} height={h / 2} rx={28} fill="#fff" opacity={.08} />}
+      {m.text.map((s, j) => <text key={j} x={28} y={56 + j * 52} fontFamily={APP} fontWeight={500} fontSize={fit(s, 'Int', 500, 40, 560, 'chat')} fill={out_ ? '#fff' : '#15171c'}>{s}</text>)}
+      <text x={w - 22} y={h - 12} textAnchor="end" fontFamily={APP} fontSize={22} fill={st === 'fail' ? '#e5383b' : out_ ? 'rgba(255,255,255,.75)' : 'rgba(20,22,28,.5)'}>{m.time}{out_ && st ? '  ' + ST[st] : ''}</text>
       {st === 'fail' && <g transform={`translate(${-44},${h / 2})`}><circle r={20} fill="#e5383b" /><text y={9} textAnchor="middle" fontFamily={APP} fontWeight={900} fontSize={28} fill="#fff">!</text></g>}
     </g>); });
   const fail = vis.some(m => (m.stAt || []).some(([o, s]) => s === 'fail' && t >= o));
   return (<g>
     <rect x={0} y={0} width={740} height={1500} rx={70} fill="#0c0d12" />
-    <rect x={14} y={14} width={712} height={1472} rx={58} fill="#121318" />
+    <rect x={14} y={14} width={712} height={1472} rx={58} fill="#f3f3f6" />{/* v13: светлая тема — как экран телефона на гладильной доске */}
     {/* статус-бар */}
-    <text x={80} y={78} fontFamily={APP} fontWeight={700} fontSize={30} fill="#fff">{clock}</text>
-    <g transform="translate(560,58)">{[0, 1, 2, 3].map(i => <rect key={i} x={i * 12} y={18 - i * 6} width={8} height={8 + i * 6} rx={2} fill={(flash ? i < 1 : net && i < 4) ? (flash ? '#7dffb0' : '#fff') : 'rgba(255,255,255,.22)'} />)}
-      {!net && !flash && <path d="M-4,-4 L50,28" stroke="#ff5a5a" strokeWidth={4} />}<rect x={64} y={2} width={46} height={22} rx={6} fill="none" stroke="#fff" strokeWidth={2.5} /><rect x={68} y={6} width={30} height={14} rx={3} fill="#fff" /></g>
-    <rect x={14} y={100} width={712} height={120} fill="#1a1c23" />
+    <text x={80} y={78} fontFamily={APP} fontWeight={700} fontSize={30} fill="#111">{clock}</text>
+    <g transform="translate(560,58)">{[0, 1, 2, 3].map(i => <rect key={i} x={i * 12} y={18 - i * 6} width={8} height={8 + i * 6} rx={2} fill={(flash ? i < 1 : net && i < 4) ? (flash ? '#1fa45a' : '#111') : 'rgba(0,0,0,.18)'} />)}
+      {!net && !flash && <path d="M-4,-4 L50,28" stroke="#ff5a5a" strokeWidth={4} />}<rect x={64} y={2} width={46} height={22} rx={6} fill="none" stroke="#111" strokeWidth={2.5} /><rect x={68} y={6} width={30} height={14} rx={3} fill="#111" /></g>
+    <rect x={14} y={100} width={712} height={120} fill="#ffffff" /><rect x={14} y={219} width={712} height={2} fill="#dcdde3" />
     <g transform="translate(110,160)"><AruAvatar r={42} /></g>
-    <text x={170} y={154} fontFamily={APP} fontWeight={700} fontSize={36} fill="#fff">{title}</text>
-    <text x={170} y={194} fontFamily={APP} fontSize={24} fill={net || flash ? '#8fd18f' : '#ff7a7a'}>{sub ?? (flash ? 'в сети' : net ? 'была недавно' : 'ожидание сети…')}</text>
+    <text x={170} y={154} fontFamily={APP} fontWeight={700} fontSize={36} fill="#111">{title}</text>
+    <text x={170} y={194} fontFamily={APP} fontSize={24} fill={net || flash ? '#1fa45a' : '#e5383b'}>{sub ?? (flash ? 'в сети' : net ? 'была недавно' : 'ожидание сети…')}</text>
     <svg x={14} y={220} width={712} height={1110}><g transform="translate(0,-40)">{rows}</g></svg>
     {/* поле ввода */}
-    <rect x={40} y={1360} width={560} height={84} rx={42} fill="#23252e" />
-    <text x={76} y={1414} fontFamily={APP} fontSize={32} fill={typed ? '#fff' : 'rgba(255,255,255,.35)'}>{typed ? (typed.length > 26 ? '…' + typed.slice(-26) : typed) : 'Сообщение'}{typed && Math.floor(t * 3) % 2 ? '|' : ''}</text>
-    <circle cx={655} cy={1402} r={40} fill={typed ? '#2f7cf6' : '#2a2d36'} /><path d="M640,1402 l30,0 m-12,-12 l12,12 l-12,12" stroke="#fff" strokeWidth={5} fill="none" strokeLinecap="round" />
-    {fail && <rect x={14} y={1300} width={712} height={50} fill="rgba(229,56,59,.18)" />}{fail && <text x={370} y={1334} textAnchor="middle" fontFamily={APP} fontWeight={700} fontSize={26} fill="#ff7a7a">Не доставлено</text>}
+    <rect x={40} y={1360} width={560} height={84} rx={42} fill="#ffffff" stroke="#dcdde3" strokeWidth={2} />
+    <text x={76} y={1414} fontFamily={APP} fontSize={32} fill={typed ? '#111' : 'rgba(0,0,0,.35)'}>{typed ? (typed.length > 26 ? '…' + typed.slice(-26) : typed) : 'Сообщение'}{typed && Math.floor(t * 3) % 2 ? '|' : ''}</text>
+    <circle cx={655} cy={1402} r={40} fill={typed ? '#2f7cf6' : '#c9cbd3'} /><path d="M640,1402 l30,0 m-12,-12 l12,12 l-12,12" stroke="#fff" strokeWidth={5} fill="none" strokeLinecap="round" />
+    {fail && <rect x={14} y={1300} width={712} height={50} fill="rgba(229,56,59,.12)" />}{fail && <text x={370} y={1334} textAnchor="middle" fontFamily={APP} fontWeight={700} fontSize={26} fill="#e5383b">Не доставлено</text>}
     <rect x={14} y={14} width={712} height={1472} rx={58} fill="#000" opacity={dark} />
   </g>);
 };

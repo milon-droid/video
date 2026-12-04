@@ -108,6 +108,8 @@ def lib_sound(c):
     x = np.frombuffer(raw, dtype=np.float32).astype(np.float64)
     if c.get("offset"):  # начать звук не с начала (длинные атмосферы), с плавным входом 50 мс
         x = x[int(c["offset"] * SR):].copy(); x[:int(.05 * SR)] *= np.linspace(0, 1, int(.05 * SR))[:len(x)]
+    if c.get("fin"):  # плавный вход за fin секунд (нарастающий гул)
+        k = min(len(x), int(c["fin"] * SR)); x = x.copy(); x[:k] *= np.linspace(0, 1, k) ** 1.5
     rate = c.get("rate", 1.0)
     if rate != 1.0:
         x = np.interp(np.arange(0, len(x), rate), np.arange(len(x)), x)
@@ -216,7 +218,7 @@ def gen(c):
         n = int(d * SR)
         t = np.arange(n) / SR
         x = np.sin(2 * np.pi * 55 * p * t) + 0.5 * np.sin(2 * np.pi * 82.5 * p * t + np.sin(t * 2)) + 0.3 * lowpass(noise(n), 0.01) * 6
-        e = np.minimum(1, t / 0.8) * np.minimum(1, (d - t) / 0.3)
+        e = np.minimum(1, t / c.get("attack", 0.8)) ** 1.5 * np.minimum(1, (d - t) / c.get("release", 0.3))  # attack: нарастание (гул)
         return x * e * 0.35
     if ty == "pop":
         n = int(0.12 * SR)
