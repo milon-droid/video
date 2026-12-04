@@ -355,7 +355,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
     return <ArmRig key={'a' + sx} A={{ ...A, watch, watchOn: talk }} sx={sx} shoulder={[sx * sw * .84, 178 + br * .3]} L1={168} L2={150} r={who === 'beka' ? 31 : who === 'anchor' ? 25 : 28}
       sleeve={sleeveC} skin={P.skin} skinArm={shortSl} lt={lt} k={k} t={t} seed={who + sx} talk={talk} detail={s > 1.4} />; };
   const [A0, A1] = arms; const front = (A?: ArmT) => A && !A.behind;
-  const torso = `M${-sw},${200 + br} Q${-sw - 4},${160 + br} ${-sw * .6},${150 + br} L${sw * .6},${150 + br} Q${sw + 4},${160 + br} ${sw},${200 + br} Q${sw * .9},360 ${sw * .8},480 L${sw * .88},${sit ? 600 : 580} L${-sw * .88},${sit ? 600 : 580} L${-sw * .8},480 Q${-sw * .9},360 ${-sw},${200 + br}Z`;
+  const torso = `M${-sw},${200 + br} Q${-sw - 4},${160 + br} ${-sw * .6},${150 + br} L${sw * .6},${150 + br} Q${sw + 4},${160 + br} ${sw},${200 + br} Q${sw * .9},360 ${sw * .8},480 ${sit ? `Q${sw * 1.1},540 ${sw * 1.02},590 Q${sw * .6},610 ${sw * .3},600 Q0,618 ${-sw * .3},600 Q${-sw * .6},610 ${-sw * 1.02},590 Q${-sw * 1.1},540 ${-sw * .8},480` : `L${sw * .88},580 L${-sw * .88},580 L${-sw * .8},480`} Q${-sw * .9},360 ${-sw},${200 + br}Z`;
   return (<g transform={`translate(${x},${y}) scale(${s}) rotate(${lean + (pose === "stand" ? sway * .9 : 0)})`}>
     {!noBody && <ellipse cx={0} cy={sit ? 875 : crouch ? 905 : 1022} rx={sw * 1.5} ry={30} fill="url(#footSh)" />}
     <g filter={`url(#${rimId})`}>
@@ -388,7 +388,14 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
           <path d={`M-40,150 L-26,600 L26,600 L40,150 Q0,190 -40,150Z`} fill={lt.lit(P.over || '#111')} /><path d={`M-40,150 L-8,230 M40,150 L8,230`} stroke={lt.sh(P.top)} strokeWidth={12} /></>}
         {who === 'anchor' && <><path d={`M-34,${148 + br} L0,${250 + br} L34,${148 + br}Z`} fill={lt.lit(P.top2)} /><path d={`M-40,${150 + br} L-6,${310 + br} L-30,330 M40,${150 + br} L6,${310 + br} L30,330`} stroke="#121a2c" strokeWidth={10} fill="none" /><circle cx={0} cy={210} r={6} fill="#f2d27a" /></>}
       </Cel>
-      <path d={`M${-sw * .86},565 L${sw * .86},565`} stroke={lt.sh(P.pants)} strokeWidth={14} />
+      {sit && <g fill="none" strokeLinecap="round">{/* v16b: «сидя рубашки/толстовки не прямые» — ткань собирается на животе, низ топорщится */}
+        <path d={`M${-sw * .78},470 Q${-sw * .3},505 ${-sw * .05},488 M${sw * .1},496 Q${sw * .45},512 ${sw * .8},474`} stroke={lt.sh(top)} strokeWidth={9} opacity={.75} />
+        <path d={`M${-sw * .7},520 Q${-sw * .2},552 ${sw * .2},538 Q${sw * .5},530 ${sw * .74},516`} stroke={lt.sh(top)} strokeWidth={8} opacity={.6} />
+        <path d={`M${-sw * .95},560 Q${-sw * .55},590 ${-sw * .2},572 M${sw * .15},578 Q${sw * .55},594 ${sw * .95},562`} stroke={lt.sh(top)} strokeWidth={10} opacity={.9} />
+        <path d={`M${-sw * .45},592 Q${-sw * .35},575 ${-sw * .25},596 M${sw * .25},596 Q${sw * .38},574 ${sw * .5},594`} stroke={lt.sh(top)} strokeWidth={7} opacity={.85} />
+        <path d={`M${-sw * .55},502 Q${-sw * .2},526 ${sw * .1},514 M${-sw * .6},578 Q${-sw * .35},592 ${-sw * .1},580`} stroke={lt.lit(top)} strokeWidth={5} opacity={.5} />
+      </g>}
+      {!sit && <path d={`M${-sw * .86},565 L${sw * .86},565`} stroke={lt.sh(P.pants)} strokeWidth={14} />}
     </>}
     {/* голова */}
     <g transform={`translate(${hx * 6},${br * .5}) rotate(${tilt})`}>

@@ -112,6 +112,7 @@ export const FacadeShot: React.FC<ShotP> = ({ t }) => {
 };
 
 // персонажи кухни: координаты мира
+export const TF = 1.04; // v16b: глубина стола/стульев/сидящих (стол сдвинут вперёд)
 const BEKA = { x: 1150, y: 760, s: 1 }, ALIK = { x: 560, y: 1040, s: 1 }, DIAS = { x: 1990, y: 760, s: 1 }; // v16b: Алихан снова за своим столом с монитором (сидит), рост у всех одинаковый
 type K = { t: number; T: number; L?: any; beka?: any; alik?: any; dias?: any };
 // v16: «Алихан готовится к рубежке — показать»: сидит за столом, ноутбук с учебным сайтом, пишет в тетради, смотрит в экран.
@@ -125,7 +126,7 @@ export const Chairs: React.FC<{ xs?: number[] }> = ({ xs = [790, 1150, 1510] }) 
   <rect x={-100} y={286} width={200} height={26} rx={9} fill="#7a5232" /><rect x={-100} y={286} width={200} height={7} rx={3} fill="#8e643e" />
   <rect x={-96} y={310} width={18} height={270} rx={6} fill="#5a3a24" /><rect x={78} y={310} width={18} height={270} rx={6} fill="#5a3a24" /><rect x={-88} y={470} width={176} height={10} rx={4} fill="#4a2e1c" /></g>)}</g>);
 // v16b: ноутбука нет («че богатые что ли»): Алихан приносит к столу записку-шпаргалку — на неё проливается доширак
-export const AlikNote: React.FC<{ v: View; wet?: number; on?: number }> = ({ v, wet = 0, on = 1 }) => on <= 0 ? null : (<Layer v={v}>
+export const AlikNote: React.FC<{ v: View; wet?: number; on?: number }> = ({ v, wet = 0, on = 1 }) => on <= 0 ? null : (<Layer v={v} f={TF}>
   <g transform={`translate(${1030 - (1 - on) * 60},${900 - (1 - on) * 120}) scale(1)`} opacity={clamp(on * 3)}>
     <path d="M-200,402 L-70,398 L-56,434 L-212,438Z" fill="#f6f3ea" stroke="#d8d0c0" strokeWidth={1.5} />
     {[0, 1, 2, 3].map(i => <path key={i} d={`M${-196 + i * 1.5},${408 + i * 7} l${[86, 70, 92, 50][i]},-1`} stroke="#1d3fa8" strokeWidth={2.2 + wet * 3} opacity={1 - wet * .5} />)}
@@ -153,18 +154,20 @@ export const StudyAlik: React.FC<{ t: number; T: number; L?: any; study?: boolea
 // v16b: проверка «ноги ниже пола» (пользователь: Бека за столом, а ноги перед столом): стопы героя должны стоять на полу (старые коорд. 1760)
 const floorCheck = (who: string, o: any, d: { y: number; s: number }) => { if (!o || typeof o !== 'object') return; const y = o.y ?? d.y, s = o.s ?? d.s, p = o.pose || 'stand';
   const foot = y + (p === 'stand' ? 1000 : p === 'sit' ? 850 : 880) * s; if (Math.abs(foot - 1760) > 40 && !o.noFloor) throw new Error(`floorCheck: ${who} стопы на ${foot.toFixed(0)}, пол 1760 (поза ${p}) — герой провалится/повиснет`); };
-export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, alik = {}, dias = {} }) => { floorCheck('beka', beka, BEKA); floorCheck('dias', dias, DIAS); return (<Layer v={v}>
-  <Chairs />
-  {/* v16b: «сделай его сидящим» + «за компом спиной»: Алихан на стуле спиной к нам, лицом к монитору, печатает */}
+export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, alik = {}, dias = {} }) => { floorCheck('beka', beka, BEKA); floorCheck('dias', dias, DIAS); return (<><Layer v={v}>
   {alik !== false && !(alik && alik.come) && (typeof alik !== 'object' || !alik.face) && <g>
+  {/* v16b: «сделай его сидящим» + «за компом спиной»: Алихан на стуле спиной к нам, лицом к монитору, печатает */}
     <Back who="alik" x={ALIK.x - 70 + Math.sin(t * 17) * 2} y={ALIK.y - 150} s={.82} t={t} turn={-.6 + Math.sin(t * .7) * .15} col />
     <g transform={`translate(${ALIK.x - 70},${ALIK.y - 150}) scale(.82)`}><rect x={-150} y={330} width={300} height={260} rx={20} fill="#6e4a2e" /><rect x={-150} y={330} width={300} height={22} rx={10} fill="#8a5e3a" />
       <rect x={-140} y={590} width={22} height={300} fill="#5a3a24" /><rect x={118} y={590} width={22} height={300} fill="#5a3a24" /><rect x={-170} y={560} width={340} height={40} rx={12} fill="#7a5232" /></g></g>}
+  {dias !== false && <Person who="dias" {...DIAS} t={t} hx={-.2} expr="neutral" talk={tk('dias', T)} seed={1} L={L} arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 400], pose: 'phone_grip', item: 'phone', itemOn: .3, wrist: -30 }]} {...dias} />}
+
+</Layer><Layer v={v} f={TF}>
+  <Chairs />
   {alik && typeof alik === 'object' && alik.face && !alik.come && <Person who="alik" {...ALIK} pose="sit" t={t} hx={-.65} expr="focus" talk={tk('alik', T)} seed={2} L={L} {...alik} />}
   {alik && alik.come && <Person who="alik" t={t} seed={2} L={L} talk={tk('alik', T)} {...alik} />}
   {beka !== false && <Person who="beka" {...BEKA} t={t} expr="smile" talk={tk('beka', T)} seed={3} L={L} {...beka} />}
-  {dias !== false && <Person who="dias" {...DIAS} t={t} hx={-.2} expr="neutral" talk={tk('dias', T)} seed={1} L={L} arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 400], pose: 'phone_grip', item: 'phone', itemOn: .3, wrist: -30 }]} {...dias} />}
-</Layer>); };
+</Layer></>); };
 const Tag: React.FC<{ t: number; at: number; x: number; y: number; name: string; note: string; col: string }> = ({ t, at, x, y, name, note, col }) => { const k = spr(t, at, { damping: 14 }); if (t < at) return null;
   return (<div style={{ position: 'absolute', left: x, top: y, transform: `scale(${k})`, transformOrigin: '0 50%' }}>
     <div style={{ display: 'inline-block', padding: '8px 18px', background: 'rgba(6,8,14,.78)', borderLeft: `6px solid ${col}`, borderRadius: 6 }}>

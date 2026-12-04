@@ -69,8 +69,8 @@ const Room: React.FC<{ v: View; dk: (c: string) => string; id: string; dark: num
     <g stroke={dk('#2a1810')} strokeWidth={3} opacity={.45}>{Array.from({ length: 30 }, (_, i) => { const X = RX0 + i * 70; return <path key={i} d={`M${S(X, RFY, FB)} L${S(X, RFY, FF)}`} />; })}
       {fs.map((f, i) => <path key={'c' + i} d={`M${S(RX0, RFY, f)} L${S(RX1, RFY, f)}`} />)}</g>
     {/* дорожка-палас у стола */}
-    <path d={pts([S(650, RFY, 1.0), S(1650, RFY, 1.0), S(1650, RFY, 1.16), S(650, RFY, 1.16)])} fill={dk('#7a2a2a')} opacity={.85} />
-    <path d={pts([S(690, RFY, 1.01), S(1610, RFY, 1.01), S(1610, RFY, 1.15), S(690, RFY, 1.15)])} fill="none" stroke={dk('#d9a85a')} strokeWidth={5} />
+    <path d={pts([S(650, RFY, 1.04), S(1650, RFY, 1.04), S(1650, RFY, 1.2), S(650, RFY, 1.2)])} fill={dk('#7a2a2a')} opacity={.85} />
+    <path d={pts([S(690, RFY, 1.05), S(1610, RFY, 1.05), S(1610, RFY, 1.19), S(690, RFY, 1.19)])} fill="none" stroke={dk('#d9a85a')} strokeWidth={5} />
     <path d={pts([S(900, RFY, FB), S(1400, RFY, FB), S(1480, RFY, 1.2), S(820, RFY, 1.2)])} fill={city ? '#9fb8ff' : '#ffd9a0'} opacity={.07 * (1 - dark * .5)} />
     <path d={pts([S(600, RFY, .98), S(1700, RFY, .98), S(1800, RFY, 1.3), S(500, RFY, 1.3)])} fill="#ffcf8a" opacity={.1 * (1 - dark)} />
     {wall(RX0, -1)}{wall(RX1, 1)}
@@ -79,7 +79,7 @@ const Room: React.FC<{ v: View; dk: (c: string) => string; id: string; dark: num
 };
 
 // стол — коробка по точкам S: столешница с клеёнкой, кромка, ножки; дошираки стоят на столешнице
-const TABLE = { x0: 720, x1: 1580, fb: 1.025, ff: 1.12, y: 760 };
+const TABLE = { x0: 720, x1: 1580, fb: 1.065, ff: 1.16, y: 760 }; // v16b: стол, стулья и коврик — на .04 вперёд («холодос не открыть»)
 const Table3: React.FC<{ v: View; dk: (c: string) => string; id: string; t: number; boxes: number; spill: number; tr: number }> = ({ v, dk, id, t, boxes, spill, tr }) => {
   const S0 = Sx(v), S = (X: number, Y: number, f: number) => { const p = S0(X, Y, f); return [p[0] + tr, p[1]] as [number, number]; }; const { x0, x1, fb, ff, y } = TABLE;
   const legs = [[x0 + 30, fb + .005], [x1 - 30, fb + .005], [x0 + 30, ff - .005], [x1 - 30, ff - .005]];
@@ -207,9 +207,9 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn: tvOn0,
       front={<g transform="translate(1500,430) scale(.98,1)">
         <rect x={0} y={0} width={250} height={720} rx={18} fill={dk('#ecebe6')} /><rect x={0} y={0} width={20} height={720} rx={10} fill={dk('#d8d5cc')} /><rect x={0} y={260} width={250} height={8} fill={dk('#c6c2b8')} />
         <rect x={200} y={90} width={14} height={120} rx={7} fill={dk('#aaa59a')} /><rect x={200} y={300} width={14} height={170} rx={7} fill={dk('#aaa59a')} />
-        <circle cx={190} cy={250} r={14} fill={dk('#5aa0e8')} /><rect x={60} y={150} width={40} height={50} fill={dk('#f4f4f4')} />
+        <circle cx={190} cy={250} r={14} fill={dk('#5aa0e8')} /><rect x={60} y={430} width={40} height={50} fill={dk('#f4f4f4')} />
         <rect x={0} y={690} width={250} height={30} fill="#000" opacity={.12} />
-        <g transform="translate(40,410) rotate(-3)"><rect width={130} height={160} fill={dk('#f7f3ea')} /><rect width={130} height={36} fill={dk('#c8202c')} /><text x={65} y={26} textAnchor="middle" fontFamily="Rub" fontWeight={800} fontSize={20} fill="#fff">НОЯБРЬ</text>
+        <g transform="translate(42,62) rotate(-3) scale(.95)"><rect width={130} height={160} fill={dk('#f7f3ea')} /><rect width={130} height={36} fill={dk('#c8202c')} /><text x={65} y={26} textAnchor="middle" fontFamily="Rub" fontWeight={800} fontSize={20} fill="#fff">НОЯБРЬ</text>
           {Array.from({ length: 28 }, (_, i) => <rect key={i} x={10 + (i % 7) * 16} y={48 + Math.floor(i / 7) * 26} width={10} height={10} fill={dk(i === 20 ? '#c8202c' : '#999')} />)}<circle cx={65} cy={-4} r={9} fill={dk('#3a7bd5')} /></g></g>} />
     {/* v10: телевизор на угловой полке над холодильником (выше голов): коробка с боковиной */}
     <path d={pts([Sx(v)(1500, 70, .93), Sx(v)(1760, 70, .93), Sx(v)(1760, 70, 1.0), Sx(v)(1500, 70, 1.0)])} fill={dk('#7a5236')} />
