@@ -8,61 +8,32 @@ import { CloseArm } from './arm';
 import { Wisps } from './props';
 import { Kitchen, Facade, CityView, Layer, View, Crows, IronBoard } from './sets';
 import { ChatScreen, WatchFace, Dossier } from './ui';
-import { MapNews, TVW, TVH } from './tv';
+import { Studio, Lower, TvFrame } from './tv';
 import { usePlates, PImg, Cam, Flock, FlockShadows, TreeShadow, Landmark, WaveCity, flick } from './plates';
 
 // ── 1. ХУК: лицо в темноте, «Не доставлено» в очках, «5 минут», удар в дверь, перемотка ──
-// v12: «хук слабоват» — холодное открытие: карта, ровная линия тьмы идёт прямо на Алматы (0–1.3 с) → Диас, свет гаснет в кадре → стук → «5 минут» → перемотка
-const HookMap: React.FC<{ t: number }> = ({ t }) => {
-  const fr = lerp(.12, .8, ease(t, 0, 1.25, (x: number) => x)); const z = lerp(1.75, 2.0, t / 1.3); const gl = t > 1.15 ? (Math.sin(t * 90) > 0 ? 1 : 0) : 0;
-  const p = spr(t, .55, { damping: 11, stiffness: 180 });
-  return (<AbsoluteFill style={{ background: '#050a16' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
-    <g transform={`translate(${540 + gl * 30},860) scale(${z}) translate(${-lerp(700, 860, t / 1.3)},${-TVH / 2 + 20})`}><MapNews t={t} front={fr} highlight="Алматы" /></g>
-    <rect width={1080} height={1920} fill="url(#hkV)" /><defs><radialGradient id="hkV" cx=".5" cy=".45" r=".75"><stop offset=".55" stopColor="#000" stopOpacity={0} /><stop offset="1" stopColor="#000" stopOpacity={.85} /></radialGradient></defs>
-    {gl > 0 && <rect y={700} width={1080} height={80} fill="#ff3b5c" opacity={.25} />}
-  </svg>
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 1330, textAlign: 'center', transform: `scale(${lerp(1.4, 1, p)})`, opacity: t > .55 ? 1 : 0 }}>
-      <span style={{ display: 'inline-block', padding: '10px 26px', background: '#e5383b', fontFamily: 'Unb', fontWeight: 900, fontSize: 54, color: '#fff', letterSpacing: 1, whiteSpace: 'nowrap', boxShadow: '0 0 40px rgba(229,56,59,.6)' }}>СЛЕДУЮЩИЙ — АЛМАТЫ</span></div>
-    <div style={{ position: 'absolute', left: 60, top: 250, fontFamily: 'JBM', fontWeight: 800, fontSize: 44, color: '#ff6b6b' }}>● 20:03</div>
-  </AbsoluteFill>); };
-export const Hook: React.FC<ShotP> = ({ t }) => {
-  if (t < 1.3) return <HookMap t={t} />;
-  const rw = win(t, 4.4, 5.4); const off = t >= 2.1; const [hx, hy, hr] = handheld(t, 5, 'hk'); const z = lerp(1.0, 1.12, ease(t, 0, 3.8)); // свет гаснет в кадре
-  const knock = t > 2.7; const [kx, ky] = shake(t, 2.7, 14, .4); const [k2x, k2y] = shake(t, 2.95, 14, .4);
-  const swing = 1 + (knock ? 1.5 : 0);
-  const v: View = { cx: 1300, cy: 900, z: .62, dx: hx + kx + k2x, dy: hy + ky + k2y };
-  const words = 'До глобального блэкаута оставалось'; const typed = words.slice(0, Math.round(words.length * win(t, 3.3, 3.8)));
-  const five = spr(t, 3.95, { damping: 9, stiffness: 160 });
-  const warm = ease(rw, .55, 1, io);
-  return (<AbsoluteFill>
-    <Frame bg="#03050b" rim="#8fc8ff">
-      <g transform={`translate(540,960) scale(${z}) rotate(${hr}) translate(-540,-960)`}>
-        <g style={{ filter: 'blur(5px)' }}><Kitchen ironUp={false} t={t} v={v} dark={off ? 1 - warm : .1} swing={swing} noTable monitor={false} ironOn={0} /></g>
-        {/* v8: светлее (серость от темноты, но не «вампир»), телефон поднимается к лицу, на стук — рывок к двери */}
-        <Person who="dias" x={540 + hx + (knock ? 18 : 0)} y={900 + hy} s={1.9} t={t} expr={knock ? 'shock' : 'worried'} look={knock ? [1, -.2] : [0, .8]} hx={knock ? .3 : lerp(-.12, 0, ease(t, 0, 2))} tilt={knock ? 4 : lerp(-3, 0, ease(t, 0, 2))}
-          L={{ dark: off ? .34 * (1 - warm) : .04, tv: off ? .25 * (1 - warm) : 0 }} rimId="rimCold"
-          arms={[{ hand: knock ? [lerp(-30, -80, ease(t, 2.7, 3.05)), lerp(250, 420, ease(t, 2.7, 3.15))] : [lerp(-10, -30, ease(t, 1.3, 2.2)), lerp(380, 250, ease(t, 1.3, 2.2, io))], pose: 'phone_grip', item: 'phone', glow: '#cfe6ff', wrist: 25 },
-            { hand: knock ? [140, 300] : [96, 545], pose: knock ? 'open_palm' : 'relaxed', hint: knock ? [1, .6] : undefined }]} />
-        <PhoneGlow x={540} y={1500} r={700} o={off ? .42 * (1 - warm) : .12} />
-      </g>
-      {/* «Не доставлено» — пуш-баннер сверху, не на лице */}
-      {warm < .5 && (() => { const p = spr(t, 1.4, { damping: 14 }); const er = t > 1.85; return <g transform={`translate(540,${lerp(140, 330, p)})`} opacity={p * (1 - win(t, 2.9, 3.2))}>
-        <rect x={-400} y={-62} width={800} height={124} rx={34} fill="#141822" opacity={.92} stroke="#2a3040" strokeWidth={2} />
-        <g transform="translate(-338,0)"><AruAvatar r={38} /></g>
-        <text x={-284} y={-14} fontFamily="Rub" fontWeight={700} fontSize={32} fill="#f2f4f8">Аружан ❤️</text>
-        <text x={-284} y={30} fontFamily="Rub" fontWeight={500} fontSize={28} fill={er ? '#ff7a7a' : '#9aa3b5'}>{er ? '⚠ Не доставлено' : 'Отправка…'}</text>
-        <text x={370} y={-14} textAnchor="end" fontFamily="Rub" fontSize={24} fill="#7d8597">20:03</text></g>; })()}
-      {/* перемотка: полосы VHS, сдвиг */}
-      {rw > 0 && rw < 1 && Array.from({ length: 9 }, (_, i) => { const y = ((i * 211 + t * 2400) % 2100) - 100; return <rect key={i} x={0} y={y} width={1080} height={10 + (i % 3) * 14} fill={i % 2 ? '#fff' : '#ff3b5c'} opacity={.12 + .1 * Math.sin(i + t * 30)} />; })}
-      {rw > 0 && <rect width={1080} height={1920} fill="#ffb35a" opacity={warm * .35} style={{ mixBlendMode: 'overlay' } as any} />}
-    </Frame>
-    {/* текст рассказчика */}
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 1250, textAlign: 'center', opacity: t < 3.25 ? 0 : 1 - win(t, 4.9, 5.15) }}>
-      <div style={{ fontFamily: 'Rub', fontWeight: 700, fontSize: 46, color: '#e9eef8', letterSpacing: 1, textShadow: '0 0 20px #000, 0 3px 0 #000' }}>{typed}<span style={{ opacity: t < 3.9 && Math.floor(t * 3) % 2 ? 1 : 0 }}>|</span></div>
-      {t > 3.95 && <div style={{ marginTop: 6, fontFamily: 'Unb', fontWeight: 900, fontSize: 120, color: '#ff3b3b', transform: `scale(${lerp(1.35, 1, five)})`, textShadow: '0 0 40px rgba(255,40,40,.7), 0 8px 0 #000', letterSpacing: -2 }}>5 МИНУТ</div>}
-    </div>
-    {rw > 0 && <div style={{ position: 'absolute', left: 60, top: 260, fontFamily: 'JBM', fontWeight: 800, fontSize: 64, color: '#fff', textShadow: '0 0 20px #000', opacity: rw < 1 ? 1 : 0 }}>◀◀ {rw < .9 ? `20:0${Math.max(0, 3 - Math.floor(rw * 4))}` : '19:58'}</div>}
-  </AbsoluteFill>);
+// v13 (ТЗ финальных правок): хук без закадра — экстренный выпуск «Оставайтесь дома…» → ТВ резко гаснет, звук обрывается →
+// темнота и тишина → три удара в дверь → Бека шёпотом «Вы кого-нибудь ждёте?» → «БЛЭКАУТ» (заставка). Кто за дверью — не показываем.
+export const HK = { off: 1.55, k: [2.75, 3.0, 3.25], beka: 3.55 };
+export const Hook: React.FC<ShotP> = ({ t, T }) => {
+  const col = clamp((t - HK.off) / .32); const [hx, hy] = handheld(t, 3, 'hk');
+  const hit = HK.k.reduce((m, k) => Math.max(m, t > k && t < k + .3 ? Math.exp(-(t - k) * 14) : 0), 0);
+  if (t < HK.off + .4) return (<AbsoluteFill><Frame bg="#020306">
+    <g style={{ filter: 'blur(12px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 1500, cy: 850, z: 1.25 }} routerRed dark={.85} /></g><rect width={1080} height={1920} fill="#000" opacity={.45} />
+    <g transform={`translate(540,800) scale(${lerp(1.02, 1.08, t / 1.5)}) translate(-540,-800)`}><TvFrame x={76 + hx} y={430 + hy} s={.86} collapse={col}>
+      <Studio t={t} talk={tk('anchor', T)} expr="worried" /><Lower t={t} title="ЭКСТРЕННЫЙ ВЫПУСК" ticker="ОСТАВАЙТЕСЬ ДОМА · НЕ ВЫХОДИТЕ НА УЛИЦУ · ОСТАВАЙТЕСЬ ДОМА · " /></TvFrame></g>
+    <rect width={1080} height={1920} fill="#7aa8ff" opacity={.06 * (1 - col)} />
+  </Frame></AbsoluteFill>);
+  const face = ease(t, HK.beka - .25, HK.beka + .2);
+  return (<AbsoluteFill><Frame bg="#000">
+    <g transform={`translate(${hit * Math.sin(t * 90) * 12},${hit * 8})`}>
+      {/* дверь в темноте: на ударах еле заметно дрожит контур и щель света снизу — кто за дверью, не видно */}
+      <g opacity={(.1 + hit * .35) * (1 - face)}><rect x={300} y={420} width={480} height={1100} rx={6} fill="none" stroke="#3a4050" strokeWidth={6} /><circle cx={720} cy={1000} r={14} fill="#4a5060" />
+        <rect x={300} y={1512} width={480} height={8} fill="#c9d6ff" opacity={.4 + hit * .6} /></g>
+      {face > 0 && <g opacity={face}><Person who="beka" x={540} y={760} s={1.9} t={t} hx={.35} expr="shock" talk={tk('beka', T)} seed={3} look={[1, -.1]} L={{ dark: .72 }} rimId="rimCold"
+        arms={[{ hand: [-30, 330], pose: 'phone_grip', item: 'phone', glow: '#cfe6ff', wrist: 20 }, { hand: [96, 545], pose: 'relaxed' }]} /><PhoneGlow x={520} y={1250} r={600} o={.38} /></g>}
+    </g>
+  </Frame></AbsoluteFill>);
 };
 
 // ── 2. ЗАСТАВКА: «БЛЭКАУТ» из окон, ровная линия тьмы идёт с запада на восток ──

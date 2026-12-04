@@ -5,6 +5,8 @@ import { VO_DUR } from './vo-dur.mjs';
 export const NAME = { dias: 'ДИАС', beka: 'БЕКА', alik: 'АЛИХАН', anchor: 'ДИКТОР' };
 export const SPEAKER = {};
 export const CAP = {
+  h0: ['anchor', '{Оставайтесь дома}...'],
+  h1: ['beka', 'Вы кого-нибудь {ждёте?}'],
   b1: ['beka', 'Ресторан {«У Беки»} открыт. В меню — говядина. {Как всегда.}'],
   b2: ['beka', 'Апа, {потом, потом}...'],
   a1: ['alik', 'Не мешайте. У меня завтра {рубежка}.'],
@@ -46,7 +48,7 @@ export const D = Object.fromEntries(Object.keys(CAP).map(id => [id, +Math.max(0.
 const AF = (id, gap = .2) => ['after', id, gap];
 // часы истории по планам (HUD «АЛМАТЫ · 19:58»), net: сеть есть / нет
 export const SPEC = [
-  ['hook', 5.4, [], [[0, 'bass-rumble-long', .35], [0, 'oc-CLOCKTick_ClockCreepyReverb_OS_01', .25, { dur: 1.3 }], [.25, 'digital-interference', .22], [.5, 'digital-interference', .22], [.75, 'digital-interference', .22], [1.0, 'digital-interference', .22], [.55, 'impact-deep-hard', .55], [1.15, 'digital-corrupt', .35], [1.3, 'hum50', .2, { dur: .8 }], [1.45, 'notification-message-out-clear', .3], [1.85, 'oc-UIAlert_CasualPopsError_OS_01', .45], [2.1, 'powerdown', .38, { dur: 1.1 }], [2.1, 'impact-deep-hard', .35], [2.7, 'knock', .9], [2.95, 'knock', .9], [3.35, 'keyboard-letter-soft', .3], [3.5, 'keyboard-letter-soft', .3], [3.65, 'keyboard-letter-soft', .3], [3.95, 'impact-deep-hard', .5], [4.0, 'bass-808-long', .35], [4.4, 'bsb-cassette-rewind', .55, { dur: 1.0 }], [4.45, 'digital-corrupt', .35]], { clock: '20:03', net: 0 }],
+  ['hook', 5.6, [['h0', .05], ['h1', 3.55]], [[0, 'crackle', .12, { dur: 1.5 }], [1.55, 'bsb-crt-off', .7], [1.56, 'click-rocker-firm', .4], [2.75, 'knock', .95], [3.0, 'knock', .95], [3.25, 'knock', 1.0], [4.0, 'bsb-heartbeat-slow', .25, { dur: 1.6 }]], { clock: '20:03', net: 0 }],
   ['title', 4.0, [], [[0, 'hum50', .25, { dur: 1.7 }], [.2, 'hum50', .3, { dur: 1.4, attack: 1.2 }], [1.6, 'powerdown', .55, { dur: 1.1 }], [2.5, 'impact-deep-hard', .5], [2.55, 'cinematic-thunder-big', .25]], { clock: null }],
   ['facade', 4.8, [], [[0, 'bsb-city-center', .45, { dur: 5.6 }], [.6, 'bsb-bird-wings-flight', .5], [1.3, 'bsb-bird-wings-flight-2', .55], [2.4, 'bsb-bird-wings-flight', .45], [2.2, 'horn', .12, { dur: .4 }]], { clock: '19:58', net: 1 }],
   ['kitchen', 6.1, [['b1', .5]], [[0, 'bsb-apartment-closed-window', .35, { dur: 5.4 }], [.3, 'bsb-hot-water-mug', .7, { dur: 2.2 }], [2.6, 'bsb-hot-water-mug', .55, { dur: 1.6, offset: 1 }], [4.3, 'foley-paper-slide', .5]], { clock: '19:58', net: 1 }],
@@ -134,7 +136,7 @@ const S = id => SHOT[id].a, E = id => SHOT[id].b;
 const M = 'projects/blackout/assets/music/';
 const MUS = .5; // v12: «фоновая музыка очень громкая» — вся музыка −6 дБ
 const music = (file, t0, t1, gain, from = 0, fade = .6) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain: +(gain * MUS).toFixed(3), from, dur: +(t1 - t0).toFixed(2), fin: .3, fout: fade, voice: false });
-music('m-badthing.wav', 0, S('facade') + .3, .55, 0);                      // хук и заставка: удар-саспенс
+music('m-badthing.wav', S('title'), S('facade') + .3, .55, 0);                // v13: хук — без музыки (ТВ → обрыв → тишина → стук)                      // хук и заставка: удар-саспенс
 music('m-lofi.wav', S('kitchen') - .2, S('ripple') + .4, .42, 6);          // мирная кухня
 music('m-doubts.wav', S('under') + 1.0, S('tvOn') + 5.0, .5, 0);           // гул → истребитель → нет сети (синт-тревога)
 music('m-darkest.wav', S('tvOn') + 5.1, E('final'), .5, 8);               // экстренный выпуск

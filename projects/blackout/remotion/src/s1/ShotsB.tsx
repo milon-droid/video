@@ -5,7 +5,8 @@ import { AbsoluteFill } from 'remotion';
 import { clamp, ease, handheld, io, lerp, mix, out, shake, shakeMany, spr, win, noise } from '../anim';
 import { Frame, tk, ShotP } from './common';
 import { AruAvatar } from './rig';
-import { Person, Phone, PhoneGlow, LOOKS, Who } from './rig';
+import { Person, Phone, PhoneGlow, LOOKS, Who, lightOf } from './rig';
+import { CloseArm } from './arm';
 import { usePlates, PImg, Cam } from './plates';
 import { Kitchen, CityView, Layer, View } from './sets';
 import { ChatScreen, FeedScreen, WatchFace, Dossier } from './ui';
@@ -189,14 +190,24 @@ const CallScreen: React.FC<{ t: number }> = ({ t }) => (<g>
 </g>);
 
 // ── 18. МАМА: часы Беки — «Мама · вызов» → «Нет сети»; «Апа… ну возьми…» ──
-export const Mama: React.FC<ShotP> = ({ t, T }) => (<AbsoluteFill><Frame bg="#06080e" rim="#8fc8ff">
-  <g style={{ filter: 'blur(10px)' }}><Kitchen t={t} v={{ cx: 1150, cy: 900, z: 1.2 }} routerRed /></g><rect width={1080} height={1920} fill="#000" opacity={.35} />
-  <Person who="beka" x={720} y={700} s={1.5} t={t} hx={-.35} tilt={-6} expr="sad" talk={tk('beka', T)} seed={3} look={[-.6, .9]} L={{ dark: .2 }} rimId="rimCold" />
-  {/* v9: своя рука Беки (бордовое худи), часы ниже лица */}
-  <g transform="translate(300,1430) rotate(-10)"><path d="M-400,-110 L120,-110 L120,110 L-400,110Z" fill="#4a1420" /><path d="M60,-112 L130,-112 L130,112 L60,112Z" fill="#3a0f18" /><path d="M120,-100 L360,-90 L360,90 L120,100Z" fill="#8a5a3c" />
-    <g transform="translate(240,0) scale(.56)"><WatchFace t={t} mode={t < 1.6 ? 'calling' : 'nonet'} wrist={196} /></g></g>
-  <PhoneGlow x={540} y={1400} r={520} c="#7aa8ff" o={.4} />
-</Frame></AbsoluteFill>);
+// v13: «дальняя рука не вытянута, ближней нет — отрезали»: крупно — запястье Беки ригом CloseArm (как в кадре «часы»),
+// средний — Бека поднёс левую руку с часами ко рту (риг ArmRig, обе руки целиком), в конце снова крупно «нет сети»
+export const Mama: React.FC<ShotP> = ({ t, T }) => {
+  const close = t < .85 || t > 2.75; const [hx, hy] = handheld(t, 4, 'mm');
+  if (close) return (<AbsoluteFill><Frame bg="#06080e" rim="#8fc8ff">
+    <g style={{ filter: 'blur(14px)' }}><Kitchen t={t} v={{ cx: 1150, cy: 1100, z: 1.4 }} routerRed /></g><rect width={1080} height={1920} fill="#000" opacity={.4} />
+    <g transform={`translate(${470 + hx},${880 + hy}) rotate(-8)`}>
+      <CloseArm a={[-640, 10]} w={[330, -6]} r={190} cuff={.36} sleeve={LOOKS.beka.top} skin={LOOKS.beka.skin} pose="watch_check" view="back" flip={-1} lt={lightOf({})} id="mw">
+        <g transform="rotate(90) scale(.6)"><WatchFace t={t} mode={t < 1.6 ? 'calling' : 'nonet'} wrist={232} /></g></CloseArm></g>
+    <PhoneGlow x={540} y={900} r={520} c="#7aa8ff" o={.3} />
+  </Frame></AbsoluteFill>);
+  return (<AbsoluteFill><Frame bg="#06080e" rim="#8fc8ff">
+    <g style={{ filter: 'blur(10px)' }}><Kitchen t={t} v={{ cx: 1150, cy: 900, z: 1.2 }} routerRed /></g><rect width={1080} height={1920} fill="#000" opacity={.35} />
+    <Person who="beka" x={560 + hx} y={700 + hy} s={1.5} t={t} hx={-.2} tilt={-4} expr="sad" talk={tk('beka', T)} seed={3} look={[-.8, .7]} L={{ dark: .2 }} rimId="rimCold"
+      arms={[{ hand: [20, 330], pose: 'watch_check', view: 'back', hint: [-.5, 1], wrist: 0 }, { hand: [96, 545], pose: 'relaxed' }]} />
+    <PhoneGlow x={500} y={900} r={420} c="#7aa8ff" o={.35} />
+  </Frame></AbsoluteFill>);
+};
 
 // ── 19. ТЕЛИК ОТ АНТЕННЫ: Алихан с пультом → той → «ЭКСТРЕННЫЙ ВЫПУСК» ──
 const FILM = Array.from({ length: 60 }, (_, i) => `film/f${String(i + 1).padStart(3, '0')}.jpg`);
