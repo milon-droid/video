@@ -133,12 +133,31 @@ export const Cook: React.FC<{ t: number; T: number; dur: number }> = ({ t }) => 
       </g>}
     <rect width={1080} height={1920} fill="url(#ckSpot)" />
     <rect width={1080} height={1920} fill="#fff" opacity={flash * .35} />
-    {m > 1 && <g opacity={.85}><rect x={760} y={150} width={270} height={64} rx={8} fill="rgba(10,8,6,.6)" stroke="#c9a45a" strokeWidth={2} /><text x={895} y={192} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={26} fill="#c9a45a" letterSpacing={3}>ШЕФ-ШОУ · LIVE</text></g>}
+    {/* v16b: плашки «шеф-шоу / live» убраны — палят, что это передача */}
   </svg>
     {/* меню-карточка «ваше блюдо готово» — графика шоу; на зум-ауте уходит в плашку на экране ТВ */}
     {t > COOK.card && !zoomed && <div style={{ position: 'absolute', left: 0, right: 0, top: 300, display: 'flex', justifyContent: 'center', opacity: clamp(card * 1.5), transform: `translateY(${(1 - card) * 40}px)` }}>
       <div style={{ padding: '26px 54px 30px', background: 'rgba(10,8,6,.72)', border: '2px solid #c9a45a', textAlign: 'center' }}>
-        <div style={{ fontFamily: 'Mont', fontWeight: 500, fontSize: 26, letterSpacing: 10, color: '#c9a45a' }}>ШЕФ РЕКОМЕНДУЕТ</div>
-        <div style={{ fontFamily: 'Mont', fontStyle: 'italic', fontWeight: 300, fontSize: 60, color: '#f6ead2', marginTop: 8, lineHeight: 1.1 }}>Удон<br />с креветками</div><div style={{ fontFamily: 'Mont', fontWeight: 500, fontSize: 26, color: '#c9a45a', marginTop: 10, letterSpacing: 2 }}>соус терияки · кунжут · зелёный лук</div></div></div>}
+        <div style={{ fontFamily: 'Mont', fontStyle: 'italic', fontWeight: 300, fontSize: 64, color: '#f6ead2', lineHeight: 1.1 }}>Ваш ужин готов.</div>
+        <div style={{ fontFamily: 'Mont', fontWeight: 600, fontSize: 32, color: '#c9a45a', marginTop: 14, letterSpacing: 2, opacity: clamp((t - COOK.card - .45) * 4) }}>Как всегда — шедевр.</div>
+        <div style={{ fontFamily: 'Mont', fontWeight: 500, fontSize: 26, color: '#e9dcc0', marginTop: 8, letterSpacing: 4, opacity: clamp((t - COOK.card - .9) * 4) }}>НЕ БЛАГОДАРИТЕ</div></div></div>}
   </AbsoluteFill>);
+};
+
+// v16b: «по телику всё время идёт кулинарное шоу (разная еда, готовка, дегустация) до переключения на новости».
+// Картинка для экрана ТВ на кухне: 268×190 (viewBox ТВ). Цикл 9 с: нарезка → сборка удона → дегустация палочками.
+export const CookTV: React.FC<{ t: number }> = ({ t }) => {
+  const P = 9, n = Math.floor(t / P), lt = t % P, seg = Math.floor(lt / 3), u = lt % 3;
+  let body: React.ReactNode;
+  if (seg === 0) body = <g transform={`translate(540,960) scale(${lerp(2.0, 2.3, u / 3)}) rotate(${-6 + n * 9})`}><Board t={u} /></g>;
+  else if (seg === 1) { const tt = COOK.m2 + u * (COOK.card - COOK.m2) / 3; const m = tt < COOK.m3 ? 2 : tt < COOK.m4 ? 3 : 4;
+    body = <DishView t={tt} z={m === 2 ? 3.4 : 2.8} cx={0} cy={0} rot={n * 23} sauce={m === 2 ? ease(tt, COOK.m2 + .08, COOK.m3 - .12) : 1} garnish={m === 4 ? 1 : 0} m={m} />; }
+  else { const lift = Math.sin(clamp(u / 2.2) * Math.PI) * 120;
+    body = <g><DishView t={COOK.card + 1} z={lerp(2.6, 2.9, u / 3)} cx={0} cy={0} rot={10 + n * 31} sauce={1} garnish={1} m={4} />
+      <g transform={`translate(560,${900 - lift})`}><path d="M-10,0 Q-4,60 -14,140 M12,0 Q20,70 8,150" stroke="#f0d890" strokeWidth={16} fill="none" strokeLinecap="round" />
+        <path d="M-30,-10 L-170,-520 M14,-14 L-110,-530" stroke="#3a2416" strokeWidth={18} strokeLinecap="round" /></g>
+      {[0, 1, 2].map(i => <path key={i} d={`M${480 + i * 50},${820 - lift} q20,-40 0,-80 q-20,-40 0,-80`} stroke="#fff" strokeWidth={10} fill="none" opacity={.18 * (1 - ((u + i * .4) % 1))} transform={`translate(0,${-((u + i * .4) % 1) * 60})`} />)}</g>; }
+  return (<svg width={268} height={190} viewBox="0 580 1080 760" preserveAspectRatio="xMidYMid slice">{body}
+    <rect x={40} y={1220} width={420} height={70} rx={6} fill="#120e0a" opacity={.85} /><rect x={40} y={1220} width={10} height={70} fill="#c9a45a" />
+    <text x={70} y={1268} fontFamily="Mont" fontWeight={800} fontSize={34} fill="#c9a45a" letterSpacing={3}>{['НАРЕЗКА', 'ГОТОВИМ', 'ДЕГУСТАЦИЯ'][seg]}</text></svg>);
 };

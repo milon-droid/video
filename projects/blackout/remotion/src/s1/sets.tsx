@@ -1,4 +1,5 @@
 // «Блэкаут» с.1 v6 — декорации 2.5D: слои с параллаксом (стена · герои · стол · передний план), свет люстры, жизнь фона.
+import { CookTV } from './cook';
 import React, { useId } from 'react';
 import { clamp, lerp, mix, noise } from '../anim';
 import { Wisps } from './props';
@@ -99,9 +100,12 @@ const Table3: React.FC<{ v: View; dk: (c: string) => string; id: string; t: numb
   </g>);
 };
 
-export type KitchenP = { t: number; v: View; dark?: number; tvOn?: React.ReactNode; tvLight?: number; swing?: number; mid?: React.ReactNode; front?: React.ReactNode; fore?: React.ReactNode;
+export type KitchenP = { noTv?: boolean; t: number; v: View; dark?: number; tvOn?: React.ReactNode; tvLight?: number; swing?: number; mid?: React.ReactNode; front?: React.ReactNode; fore?: React.ReactNode;
   noTable?: boolean; boxes?: number; jetShadow?: number; monitor?: boolean; ironOn?: number; routerRed?: boolean; city?: { wave?: number; jet?: number }; spill?: number; tremble?: number; noIron?: boolean; noBoard?: boolean; ironUp?: boolean };
-export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLight = 0, swing = 0, mid, front, fore, noTable, boxes = 3, jetShadow = 0, monitor = true, ironOn = 1, routerRed, city, spill = 0, tremble = 0, noIron, noBoard, ironUp = true }) => {
+// v16b: до переключения на новости по телику идёт кулинарное шоу (S1 выставляет время ролика)
+export let KTV: number | null = null; export const setKtv = (x: number | null) => { KTV = x; };
+export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn: tvOn0, tvLight: tvL0 = 0, swing = 0, mid, front, fore, noTable, boxes = 3, jetShadow = 0, monitor = true, ironOn = 1, routerRed, city, spill = 0, tremble = 0, noIron, noBoard, ironUp = true, noTv }) => {
+  const tvOn = tvOn0 ?? (KTV != null && dark < .5 ? <CookTV t={KTV} /> : undefined); const tvLight = tvOn0 ? tvL0 : tvOn ? Math.max(tvL0, .35) : tvL0;
   const id = useId().replace(/:/g, ''); const v = K2N(vOld); const dk = (c: string) => mix(c, '#04060c', dark * .9);
   const sw = Math.sin(t * 2.4) * swing; const tr = tremble ? Math.sin(t * 61) * tremble * v.z * 6 : 0;
   const W0 = 820, W1 = 1300, WY0 = -60, WY1 = 700; // окно
@@ -211,7 +215,7 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
     <path d={pts([Sx(v)(1500, 70, .93), Sx(v)(1760, 70, .93), Sx(v)(1760, 70, 1.0), Sx(v)(1500, 70, 1.0)])} fill={dk('#7a5236')} />
     <Layer v={v} f={1.0}><rect x={1500} y={70} width={260} height={16} fill={dk('#5a3a26')} /></Layer>
     {/* v11: старый кинескопный телевизор — такой же, как на крупных планах: серебристый корпус, выпуклый экран, панель снизу, рожки */}
-    <Box v={v} x0={1515} x1={1740} y0={-128} y1={70} f0={.92} f1={.975} side={dk('#4e5158')} top={dk('#8d9098')}
+    {!noTv && <Box v={v} x0={1515} x1={1740} y0={-128} y1={70} f0={.92} f1={.975} side={dk('#4e5158')} top={dk('#8d9098')}
       front={<g transform="translate(1515,-128) scale(.995,1)">
         <path d="M113,-2 L-5,-52 M113,-2 L238,-56" stroke={dk('#b8bcc4')} strokeWidth={3} strokeLinecap="round" /><ellipse cx={113} cy={0} rx={18} ry={6} fill={dk('#2a2b30')} />
         <rect width={226} height={198} rx={12} fill={dk('#8a8d95')} /><rect width={226} height={4} rx={2} fill="#fff" opacity={.2} />
@@ -219,7 +223,7 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
         {tvOn && <svg x={17} y={16} width={192} height={134} viewBox="0 0 268 190" preserveAspectRatio="none"><defs><clipPath id={id + 'tvc'}><rect width={268} height={190} rx={24} /></clipPath></defs><g clipPath={`url(#${id}tvc)`}>{tvOn}</g></svg>}
         <rect x={17} y={16} width={192} height={134} rx={18} fill="#fff" opacity={.05} />
         {Array.from({ length: 4 }, (_, i) => <rect key={i} x={14} y={164 + i * 7} width={110} height={3} rx={1.5} fill={dk('#3a3c42')} />)}
-        {[168, 200].map(cx => <circle key={cx} cx={cx} cy={177} r={10} fill={dk('#3a3c42')} />)}{tvOn && <circle cx={142} cy={177} r={11} fill="#ff2a1a" opacity={.45} style={{ filter: 'blur(3px)' }} />}<circle cx={142} cy={177} r={4.5} fill={tvOn ? '#ff4a32' : '#2a1616'} stroke={tvOn ? '#ffb0a0' : 'none'} strokeWidth={1} /></g>} />
+        {[168, 200].map(cx => <circle key={cx} cx={cx} cy={177} r={10} fill={dk('#3a3c42')} />)}{tvOn && <circle cx={142} cy={177} r={11} fill="#ff2a1a" opacity={.45} style={{ filter: 'blur(3px)' }} />}<circle cx={142} cy={177} r={4.5} fill={tvOn ? '#ff4a32' : '#2a1616'} stroke={tvOn ? '#ffb0a0' : 'none'} strokeWidth={1} /></g>} />}
     {/* стул Алихана у стола */}
     <Layer v={v} f={.985}><g transform="translate(560,600)" fill={dk('#7a4a2c')}><rect x={10} y={0} width={20} height={550} /><rect x={210} y={0} width={20} height={550} /><rect x={0} y={20} width={240} height={150} rx={14} fill={dk('#8a5a3a')} />
       <rect x={0} y={300} width={240} height={22} rx={6} fill={dk('#9a6a44')} /><rect x={20} y={322} width={16} height={228} /><rect x={204} y={322} width={16} height={228} /><ellipse cx={120} cy={552} rx={150} ry={14} fill="#000" opacity={.25} /></g></Layer>

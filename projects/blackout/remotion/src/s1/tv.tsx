@@ -89,7 +89,7 @@ export const Lower: React.FC<{ t: number; ticker?: string; title?: string; panic
     <rect y={538} width={TVW} height={22} fill="url(#lwHz)" />
     <rect y={560} width={TVW} height={110} fill="#c4161c" /><rect y={560} width={TVW} height={110} fill={panic && !blink ? '#fff' : '#ff3a3a'} opacity={panic && !blink ? .22 : .35 * pulse} />
     <g clipPath="url(#lwC)"><rect x={sweep} y={540} width={120} height={150} fill="#fff" opacity={.18} transform={`skewX(-20)`} /></g>
-    <rect x={20} y={578} width={150} height={74} rx={8} fill={blink ? '#fff' : '#ffd23a'} /><text x={95} y={628} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={fit('СРОЧНО', 'Unb', 900, 30, 130, 'srochno')} fill="#c4161c">СРОЧНО</text>
+    <rect x={20} y={578} width={150} height={74} rx={8} fill={blink ? '#fff' : '#ffd23a'} /><text x={95} y={628} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={Math.min(26, fit('СРОЧНО', 'Unb', 900, 30, 126, 'srochno'))} textLength={122} lengthAdjust="spacingAndGlyphs" fill="#c4161c">СРОЧНО</text>
     <text x={190} y={634} fontFamily="Unb" fontWeight={900} fontSize={fs} fill="#fff">{title}</text>
     <rect x={TVW - 180} y={580} width={140} height={70} fill="#fff" /><circle cx={TVW - 152} cy={615} r={11} fill="#c4161c" opacity={blink ? 1 : .25} /><text x={TVW - 98} y={628} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={fit('LIVE', 'Unb', 900, 30, 80, 'live')} fill="#c4161c">LIVE</text>
     <rect y={670} width={TVW} height={90} fill="#0b0e18" /><rect x={60} y={676} width={140} height={60} rx={8} fill="#ffd23a" /><text x={130} y={718} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={32} fill="#0b0e18">20:02</text>

@@ -8,7 +8,7 @@ import { Kitchen, CityView, Layer, View, Hallway } from './sets';
 import { ChatScreen } from './ui';
 import { Studio, Lower, TvFrame, MapNews } from './tv';
 import { Back } from './ShotsB';
-import { Trio, AlikDesk } from './ShotsA';
+import { Trio, AlikNote } from './ShotsA';
 import { CLUE_TOTAL } from './timeline.mjs';
 import { usePlates, Cam, Landmark, WaveCity, Districts, softOff } from './plates';
 
@@ -27,7 +27,7 @@ export const Off: React.FC<ShotP> = ({ t, T }) => {
         alik={{ expr: hush > .2 ? 'focus' : 'worried', hx: hush > .2 ? .2 : t > 1.8 ? .5 : .1, look: hush > .2 ? up : t > 1.8 ? [1, -.2] : [0, -.4], rimId: 'rimCold',
           arms: hush > .2 ? [{ hand: [-40, 340], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [150, lerp(420, 60, hush)], pose: 'stop', hint: [1, .6] }] : [{ hand: [-40, 340], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }}
         dias={{ expr: t > 5.4 ? 'sad' : hush > .5 ? 'worried' : 'shock', hx: t > 5.4 ? -.1 : -.3, look: hush > .5 ? up : t > 5.4 ? [0, .9] : [-.6, .2], rimId: 'rimCold', arms: [{ hand: [-40, 330], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }} />
-        <Layer v={v}>{ph > 0 && [[560 - 20, 800 + 310], [1150 - 60, 760 + 330], [1760 - 30, 600 + 310]].map(([x, y], i) => <PhoneGlow key={i} x={x} y={y} r={420} o={.5 * ph} />)}</Layer></>} front={<AlikDesk t={t} v={v} L={L} wet={1} />} />
+        <Layer v={v}>{ph > 0 && [[560 - 20, 800 + 310], [1150 - 60, 760 + 330], [1760 - 30, 600 + 310]].map(([x, y], i) => <PhoneGlow key={i} x={x} y={y} r={420} o={.5 * ph} />)}</Layer></>} front={<AlikNote v={v}  wet={1} />} />
   </Frame></AbsoluteFill>);
 };
 
@@ -72,7 +72,7 @@ export const Go: React.FC<ShotP> = ({ t, T }) => {
   </Frame></AbsoluteFill>);
   return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
     <g style={{ filter: 'blur(6px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 900, z: 1.1 }} dark={1} /></g>
-    <Person who="dias" x={540 + hx} y={800 + hy} s={1.6} t={t} hx={-.1} expr={t > 4 ? 'focus' : 'worried'} talk={tk('dias', T)} seed={1} look={[-.3, 0]} L={{ dark: .9 }} rimId="rimCold" outfit={grab > .9 ? 'jacket' : 'base'}
+    <Person who="dias" x={540 + hx} y={800 + hy} s={1.6} t={t} hx={-.1} expr={t > 4 ? 'focus' : 'worried'} talk={tk('dias', T)} seed={1} look={[-.3, 0]} L={{ dark: .9 }} rimId="rimCold"
       arms={[{ hand: [lerp(-330, -110, grab), lerp(300, 530, grab)], pose: 'fist', hint: [-1, .3] }, { hand: [110, 450], pose: 'phone_grip', item: 'phone', wrist: -20, hint: [1, .9] }]} /> {/* v13: кисти не сводить у живота */}
     <PhoneGlow x={680} y={1340} r={700} o={.45} />
   </Frame></AbsoluteFill>);

@@ -7,7 +7,7 @@ import { NAME, CLUES, CLUE_TOTAL } from './timeline.mjs';
 import { fit, textW } from './fit';
 import { AruAvatar } from './rig';
 
-export const WHO_COL: Record<string, string> = { dias: '#ffd27a', beka: '#7fb2ff', alik: '#ff9a7a', anchor: '#d9e2ff' };
+export const WHO_COL: Record<string, string> = { dias: '#ffd27a', beka: '#7fb2ff', alik: '#ff9a7a', anchor: '#d9e2ff', nar: '#e8d9b8' };
 const SUBF = 'Rub', DISP = 'Unb', APP = 'Int';
 
 // ── v10 интерфейс в духе «Попал»: стекло, светящаяся рамка, уголки, блик; цвета — расследование (янтарь / холодный синий / тревожный красный) ──
