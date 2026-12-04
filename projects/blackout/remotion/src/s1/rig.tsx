@@ -137,6 +137,8 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
 // ── Диас: варианты причёски (выбор пользователя) ──
 export let DIAS_HV = 10; // v16: пряди-«клочья» с объёмом (ClumpHair) // v16: как на фото пользователя — объём вверх, чёлка набок, короткие виски // v16: «бабник» — объёмная укладка назад (G)
 export const setDiasHv = (n: number) => { DIAS_HV = n; };
+// v16: причёска DiceBear для любого персонажа: 'a:short03' (adventurer, CC BY 4.0) или 'l:variant05' (lorelei, CC0)
+export const DBH: Partial<Record<string, string>> = {};
 // линия кончиков прядей: точки [x,y], y больше — кончик
 const tipLine = (pts: number[][], o: number) => { let d = ''; for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; const tip = y1 > y0; d += ` Q${(x0 + x1) / 2 + (tip ? 5 : -2) + o},${(y0 + y1) / 2 + (tip ? 5 : -3)} ${x1 + (i < pts.length - 1 ? o : 0)},${y1}`; } return d; };
 // ── v16: «волосы как у корейцев — опрятные»: новый способ — купол с объёмным градиентом, блик-кольцо (angel ring) по макушке,
@@ -241,7 +243,7 @@ const DiasHair: React.FC<{ lt: LT; o: number; c: string; hl: string; back?: bool
 };
 
 // ── волосы: задняя масса и передние пряди с бликом ──
-const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string; hv?: number }> = ({ who, lt: lt0, hx, back, uid, hv = 0 }) => {
+const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string; hv?: number; dbh?: string }> = ({ who, lt: lt0, hx, back, uid, hv = 0, dbh }) => {
   // v16: «будто выпали волосы» — в темноте свет не высветляет тёмные волосы до серого
   const lt = { ...lt0, lit: (x: string) => mix(lt0.lit(x), lt0.sh(x), .6 * lt0.d) };
   const P = LOOKS[who]; const W = P.hairAs || who; const o = hx * 16; const c = P.hair, hl = mix(P.hair2, '#fff', lt.d > .5 ? 0 : .1);
@@ -273,6 +275,10 @@ const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string
         <path d="M-96,64 Q-102,-44 -70,-78 Q0,-104 70,-78 Q102,-44 96,64" stroke={P.hair2} strokeWidth={8} fill="none" />
         {[[-60, -126], [0, -140], [60, -126], [-104, -40], [104, -40], [-108, 40], [108, 40]].map(([x, y], i) => <g key={i} transform={`translate(${x},${y})`}><circle r={9} fill={P.hair2} /><circle r={4} fill="#E8C060" /></g>)}</g>;
   }
+  const dk = dbh ?? DBH[who];
+  if (dk) { const col = (x: string) => x.replace(/HAIR/g, lt.lit(c)).replace(/LINE/g, lt.sh(c)); const [lib, k] = dk.split(':');
+    if (lib === 'a') return back ? null : <g transform={`translate(${o * .5},-128) scale(.43,.47) translate(-527,-246)`} dangerouslySetInnerHTML={{ __html: col(DB_HAIR[k]) }} />;
+    const Lr = DB_LOR[k]; return <g transform={`translate(${o * .5},-128) scale(.42,.42) translate(-464,-231)`} dangerouslySetInnerHTML={{ __html: col(back ? Lr.b : Lr.f) }} />; }
   if (W === 'dias') return <DiasHair lt={lt} o={o} c={c} hl={hl} back={back} uid={uid} hv={hv} Locks={Locks} />;
   if (W === 'beka') { // v16: аккуратный текстурный кроп, фейд на висках; тёмные пряди с тёплым бликом (не седеют в луче фонаря)
     if (back) return null;
@@ -307,8 +313,8 @@ const ik = (sx: number, sy: number, hx: number, hy: number, L1: number, L2: numb
   const c = clamp((L1 * L1 + dd * dd - L2 * L2) / (2 * L1 * dd), -1, 1); const b = Math.acos(c) * bend; return [sx + Math.cos(a + b) * L1, sy + Math.sin(a + b) * L1]; };
 
 export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: number; expr?: Expr; talk?: boolean; hx?: number; tilt?: number; look?: [number, number];
-  L?: Light; arms?: [ArmT?, ArmT?]; seed?: number; glare?: string; lean?: number; outfit?: 'jacket' | 'base'; noBody?: boolean; rimId?: string; pose?: 'stand' | 'sit' | 'crouch'; hv?: number }> =
-  ({ who, x, y, s = 1, t, expr, talk, hx = 0, tilt = 0, look, L = {}, arms = [], seed = 1, glare, lean = 0, outfit = 'base', noBody, rimId = 'rimLit', pose = 'stand', hv = DIAS_HV }) => {
+  L?: Light; arms?: [ArmT?, ArmT?]; seed?: number; glare?: string; lean?: number; outfit?: 'jacket' | 'base'; noBody?: boolean; rimId?: string; pose?: 'stand' | 'sit' | 'crouch'; hv?: number; dbh?: string }> =
+  ({ who, x, y, s = 1, t, expr, talk, hx = 0, tilt = 0, look, L = {}, arms = [], seed = 1, glare, lean = 0, outfit = 'base', noBody, rimId = 'rimLit', pose = 'stand', hv = DIAS_HV, dbh }) => {
   const uid = useId().replace(/:/g, ''); const lt = lightOf(L); const P = LOOKS[who]; const br = Math.sin(t * 2.1 + seed) * 3; const sw = P.sw;
   const jacket = outfit === 'jacket'; const top = jacket ? '#24324F' : P.top; const sleeveC = jacket ? '#24324F' : who === 'alik' ? P.top : P.top;
   const shortSl = P.sleeve === 'short' && !jacket;
@@ -346,7 +352,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
   return (<g transform={`translate(${x},${y}) scale(${s}) rotate(${lean + (pose === "stand" ? sway * .9 : 0)})`}>
     {!noBody && <ellipse cx={0} cy={sit ? 905 : crouch ? 905 : 1022} rx={sw * 1.5} ry={30} fill="url(#footSh)" />}
     <g filter={`url(#${rimId})`}>
-    <Hair who={who} lt={lt} hx={hx} back uid={uid + 'b'} hv={hv} />
+    <Hair who={who} lt={lt} hx={hx} back uid={uid + 'b'} hv={hv} dbh={dbh} />
     {!noBody && <>
       {leg(-1)}{leg(1)}
       {!front(A0) && arm(A0, -1)}{!front(A1) && arm(A1, 1)}
@@ -387,7 +393,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
         <ellipse cx={-30 + hx * 16} cy={-70} rx={40} ry={20} fill="#fff8ee" opacity={.14 * (1 - lt.d)} />
       </Cel>
       <Face who={who} t={t} expr={expr} talk={talk} hx={hx} look={look} seed={seed} lt={lt} glare={glare} uid={uid} />
-      <Hair who={who} lt={lt} hx={hx} uid={uid + 'f'} hv={hv} />
+      <Hair who={who} lt={lt} hx={hx} uid={uid + 'f'} hv={hv} dbh={dbh} />
       {P.hat === 'saukele' && <g transform={`translate(${hx * 10},-92)`}><path d="M-90,0 Q-110,140 -96,300 L-70,300 Q-80,140 -60,10Z M90,0 Q110,140 96,300 L70,300 Q80,140 60,10Z" fill="#fff" opacity={.5} />
         <path d="M-62,6 L0,-250 L62,6Z" fill={lt.lit('#C4202E')} /><path d="M0,-250 L62,6 L20,6Z" fill={lt.sh('#C4202E')} /><path d="M-64,8 L64,8 L60,-14 L-60,-14Z" fill="#E8C060" />
         {[-70, -130, -190].map((y, i) => <path key={y} d={`M${-62 * (1 + y / 256)},${y} L${62 * (1 + y / 256)},${y}`} stroke="#E8C060" strokeWidth={8 - i * 2} />)}
