@@ -112,15 +112,17 @@ export const FacadeShot: React.FC<ShotP> = ({ t }) => {
 };
 
 // персонажи кухни: координаты мира
-const BEKA = { x: 1150, y: 760, s: 1 }, ALIK = { x: 560, y: 924, s: 1 }, DIAS = { x: 1760, y: 810, s: 1 }; // v16b: Алихан снова за своим столом с монитором (сидит), рост у всех одинаковый
+const BEKA = { x: 1150, y: 760, s: 1 }, ALIK = { x: 560, y: 1040, s: 1 }, DIAS = { x: 1760, y: 810, s: 1 }; // v16b: Алихан снова за своим столом с монитором (сидит), рост у всех одинаковый
 type K = { t: number; T: number; L?: any; beka?: any; alik?: any; dias?: any };
 // v16: «Алихан готовится к рубежке — показать»: сидит за столом, ноутбук с учебным сайтом, пишет в тетради, смотрит в экран.
 // study=false — реакция (смотрит на остальных), руки остаются на столе
 // стулья у стола (v16: «поставь около стола стулья») — спинки за столом
 // v16b: «стулья будто приклеены — должно быть три отдельных»: узкие, с промежутками, спинки за столом
 export const Chairs: React.FC<{ xs?: number[] }> = ({ xs = [880, 1150, 1420] }) => (<g>{xs.map((x, i) => <g key={i} transform={`translate(${x},900)`}>
-  <rect x={-96} y={110} width={16} height={350} rx={6} fill="#5a3a24" /><rect x={80} y={110} width={16} height={350} rx={6} fill="#5a3a24" />
-  <rect x={-104} y={100} width={208} height={30} rx={10} fill="#6e4a2e" /><rect x={-100} y={160} width={200} height={12} rx={5} fill="#4a2e1c" /><rect x={-96} y={235} width={192} height={12} rx={5} fill="#5a3a24" /></g>)}</g>);
+  {/* задние ножки и спинка */}<rect x={-98} y={150} width={18} height={710} rx={6} fill="#4a2e1c" /><rect x={80} y={150} width={18} height={710} rx={6} fill="#4a2e1c" />
+  <rect x={-104} y={140} width={208} height={40} rx={12} fill="#6e4a2e" /><rect x={-96} y={260} width={192} height={14} rx={5} fill="#5a3a24" />
+  {/* сиденье на высоте бедра, передние ножки до пола, царга */}<rect x={-112} y={420} width={224} height={30} rx={10} fill="#7a5232" /><rect x={-112} y={420} width={224} height={8} rx={4} fill="#8e643e" />
+  <rect x={-108} y={448} width={20} height={420} rx={6} fill="#5a3a24" /><rect x={88} y={448} width={20} height={420} rx={6} fill="#5a3a24" /><rect x={-100} y={700} width={200} height={12} rx={5} fill="#4a2e1c" /></g>)}</g>);
 // v16b: ноутбука нет («че богатые что ли»): Алихан приносит к столу записку-шпаргалку — на неё проливается доширак
 export const AlikNote: React.FC<{ v: View; wet?: number; on?: number }> = ({ v, wet = 0, on = 1 }) => on <= 0 ? null : (<Layer v={v}>
   <g transform={`translate(${1030 - (1 - on) * 60},${900 - (1 - on) * 120}) scale(1)`} opacity={clamp(on * 3)}>
@@ -149,7 +151,12 @@ export const StudyAlik: React.FC<{ t: number; T: number; L?: any; study?: boolea
   </g>); };
 export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, alik = {}, dias = {} }) => (<Layer v={v}>
   <Chairs />
-  {alik !== false && !(alik && alik.come) && <Person who="alik" {...ALIK} pose="sit" t={t} hx={-.65} expr="focus" talk={tk('alik', T)} seed={2} L={L} arms={[{ hand: [-150, 410 + Math.sin(t * 17) * 4], pose: 'relaxed', view: 'back', curlAdd: 14 }, { hand: [-30, 420 + Math.sin(t * 19 + 1) * 4], pose: 'relaxed', view: 'back', curlAdd: 14 }]} {...(typeof alik === 'object' ? alik : {})} />}
+  {/* v16b: «сделай его сидящим» + «за компом спиной»: Алихан на стуле спиной к нам, лицом к монитору, печатает */}
+  {alik !== false && !(alik && alik.come) && (typeof alik !== 'object' || !alik.face) && <g>
+    <Back who="alik" x={ALIK.x - 70 + Math.sin(t * 17) * 2} y={ALIK.y - 150} s={.82} t={t} turn={-.6 + Math.sin(t * .7) * .15} col />
+    <g transform={`translate(${ALIK.x - 70},${ALIK.y - 150}) scale(.82)`}><rect x={-150} y={330} width={300} height={260} rx={20} fill="#6e4a2e" /><rect x={-150} y={330} width={300} height={22} rx={10} fill="#8a5e3a" />
+      <rect x={-140} y={590} width={22} height={300} fill="#5a3a24" /><rect x={118} y={590} width={22} height={300} fill="#5a3a24" /><rect x={-170} y={560} width={340} height={40} rx={12} fill="#7a5232" /></g></g>}
+  {alik && typeof alik === 'object' && alik.face && !alik.come && <Person who="alik" {...ALIK} pose="sit" t={t} hx={-.65} expr="focus" talk={tk('alik', T)} seed={2} L={L} {...alik} />}
   {alik && alik.come && <Person who="alik" t={t} seed={2} L={L} talk={tk('alik', T)} {...alik} />}
   {beka !== false && <Person who="beka" {...BEKA} t={t} expr="smile" talk={tk('beka', T)} seed={3} L={L} {...beka} />}
   {dias !== false && <Person who="dias" {...DIAS} t={t} hx={-.2} expr="neutral" talk={tk('dias', T)} seed={1} L={L} arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 400], pose: 'phone_grip', item: 'phone', itemOn: .3, wrist: -30 }]} {...dias} />}

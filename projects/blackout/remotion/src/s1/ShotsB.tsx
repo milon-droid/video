@@ -15,13 +15,16 @@ import { fit, textW } from './fit';
 import { ToyShow, Studio, Footage, MapNews, Lower, TvFrame, TVW, TVH } from './tv';
 
 // силуэт со спины (на фоне окна): голова, причёска, плечи, контровой свет
-export const Back: React.FC<{ who: Who; x: number; y: number; s?: number; rim?: string; t: number; turn?: number }> = ({ who, x, y, s = 1, rim = '#9fc8ff', t, turn = 0 }) => {
-  const L = LOOKS[who]; const br = Math.sin(t * 2 + x) * 3; const c = '#07080d';
+// v16b: col — цветной вид со спины (Алихан сидит за компом в общих планах); иначе — силуэт против света
+export const Back: React.FC<{ who: Who; x: number; y: number; s?: number; rim?: string; t: number; turn?: number; col?: boolean }> = ({ who, x, y, s = 1, rim = '#9fc8ff', t, turn = 0, col }) => {
+  const L = LOOKS[who]; const br = Math.sin(t * 2 + x) * 3; const c0 = '#07080d'; const c = col ? L.hair : c0; const cT = col ? L.top : c0, cS = col ? L.skin : c0;
   const hair = who === 'alik' ? <g>{[[-70, -40], [-60, -80], [-30, -105], [10, -112], [48, -98], [72, -66], [80, -30], [0, -70], [-36, -60], [40, -60]].map(([a, b], i) => <circle key={i} cx={a} cy={b} r={26} fill={c} />)}</g>
     : who === 'beka' ? null : <path d="M-86,-20 Q-96,-110 -10,-124 Q80,-130 92,-40 Q96,-10 86,10 L-86,10Z" fill={c} />;
   return (<g transform={`translate(${x},${y + br}) scale(${s})`}>
-    <g filter="url(#rimCold)"><path d={`M${-L.sw},${190} Q${-L.sw - 6},150 ${-L.sw * .62},140 L${L.sw * .62},140 Q${L.sw + 6},150 ${L.sw},190 L${L.sw * .95},700 L${-L.sw * .95},700Z`} fill={c} />
-      <path d="M-34,60 L-36,150 L36,150 L34,60Z" fill={c} /><g transform={`rotate(${turn * 8})`}><ellipse cx={0} cy={-10} rx={86} ry={106} fill={c} /><ellipse cx={-86} cy={6} rx={14} ry={22} fill={c} /><ellipse cx={86} cy={6} rx={14} ry={22} fill={c} />{hair}
+    <g filter={col ? undefined : 'url(#rimCold)'}><path d={`M${-L.sw},${190} Q${-L.sw - 6},150 ${-L.sw * .62},140 L${L.sw * .62},140 Q${L.sw + 6},150 ${L.sw},190 L${L.sw * .95},700 L${-L.sw * .95},700Z`} fill={cT} />
+      {col && <>{[-.5, 0, .5].map(k => <path key={k} d={`M${k * L.sw},150 L${k * L.sw * 1.05},700`} stroke={L.top2} strokeWidth={10} opacity={.5} />)}<path d={`M${-L.sw * .9},380 L${L.sw * .9},380 M${-L.sw * .92},560 L${L.sw * .92},560`} stroke={L.top2} strokeWidth={10} opacity={.45} />
+        <path d={`M${-L.sw * .62},150 Q0,190 ${L.sw * .62},150`} stroke={L.top2} strokeWidth={14} fill="none" /></>}
+      <path d="M-34,60 L-36,150 L36,150 L34,60Z" fill={cS} /><g transform={`rotate(${turn * 8})`}><ellipse cx={0} cy={-10} rx={86} ry={106} fill={col ? cS : c} /><ellipse cx={-86} cy={6} rx={14} ry={22} fill={cS} /><ellipse cx={86} cy={6} rx={14} ry={22} fill={cS} />{col && <path d="M-88,-10 Q-96,-120 0,-128 Q96,-120 88,-10 Q90,40 60,70 Q0,92 -60,70 Q-90,40 -88,-10Z" fill={c} />}{hair}
         {L.glasses && <path d="M-90,-4 L-60,-4 M60,-4 L90,-4" stroke="#222" strokeWidth={5} />}</g></g>
   </g>);
 };

@@ -27,7 +27,7 @@ export const CAP = {
   b3: ['beka', 'Кто вообще носит часы, которые {надо заводить?}'],
   a2: ['alik', 'Дедушкины. {Сорок лет} — ни разу не остановились.'],
   d1: ['dias', 'Ну {конечно}...'],
-  b4: ['beka', '{Землетрясение?..}'],
+  b4: ['dias', '{Землетрясение?..}'],
   a3: ['alik', 'Не трясёт. {Гудит.}'],
   d2: ['dias', 'Это что {за хрень?!}'],
   b5: ['beka', 'Учения, наверное. Ща {чекну паблики}.'],
@@ -96,7 +96,6 @@ export const SPEC = [
   ['wave', 9.0, [['n11', 5.6]], [[0, 'hum50', .16, { dur: 1.35 }], [1.3, 'impact-deep-soft', .4], [2.0, 'hum50', .16, { dur: .95 }], [2.9, 'impact-deep-soft', .42], [3.6, 'hum50', .18, { dur: .95 }], [4.5, 'impact-deep-soft', .45], [5.3, 'impact-deep-soft', 0.18], [5.66, 'impact-deep-soft', 0.21], [6.02, 'impact-deep-soft', 0.24], [6.38, 'impact-deep-soft', 0.27], [6.74, 'impact-deep-soft', 0.30], [7.1, 'impact-deep-soft', 0.33], [5.2, 'wind', .16, { dur: 4.6 }], [7.4, 'bass-rumble-long', .3], [8.6, 'impact-deep-soft', .4]], { clock: '20:03', net: 0 }],
   ['go', 6.0, [['d8', .15], ['d4', AF('d8', .15)], ['d5', AF('d4', .2)]], [[1.7, 'foley-fabric-slide', .8], [1.9, 'foley-fabric-touch', .6], [2.3, 'impact-light-soft', .4], [0, 'time-clock', .25, { dur: 6.0 }]], { clock: '20:03', net: 0 }],
   ['confess', 9.6, [['n12', .2]], [['type', .3, 2.4, .3], [2.6, 'notification-message-out-clear', .4], [3.2, 'oc-UIAlert_CasualPopsError_OS_01', .45], [4.6, 'charge', .5], [4.9, 'phone-vibrate-hand', .9], [5.0, 'notification-message-in-clear', .7], [6.4, 'notification-message-in-soft', .55], [7.4, 'lowbat', .25], [7.5, 'faller-1s-soft', .3], [7.8, 'bsb-heartbeat-slow', .45, { dur: 1.8 }]], { clock: '20:03', net: 0, netFlash: [4.6, 7.4], speed: 1.2 }],
-  ['how', 2.4, [], [[0, 'time-clock', .35, { dur: 3.2 }]], { clock: '20:03', net: 0 }],
   ['black', 1.9, [], [[0, 'lines', .9, { from: 16.5, dur: 1.9, fin: 1.4 }], [0, 'hum50', .35, { dur: 1.9, attack: 1.6 }], [1.2, 'elec3', .45, { from: 4.4, dur: .7, fin: .3 }]], { clock: null }], // v15: саспенс по теме — гул ЛЭП и треск тока нарастают, обрыв в стук
   ['door', 5.0, [['d7', 1.45], ['a11', AF('d7', .2)]], [[0, 'knock', .75, { n: 1 }], [.22, 'knock', .75], [.42, 'knock', .75], [.6, 'knock', .75], [.78, 'knock', .75], [.98, 'knock', .75], [1.15, 'knock', .75], [1.3, 'knock', .75], [1.5, 'knock', .75], [1.68, 'knock', .75], [1.0, 'click-latch-medium', .4], [3.0, 'knock', .2], [3.25, 'knock', .2], [3.5, 'knock', .2], [0, 'bass-rumble-long', .22, { dur: 7.2 }], [1.8, 'bsb-heartbeat-slow', .3, { dur: 2.6 }], [4.4, 'mechanical-latch-light', .7], [4.5, 'rattle', .3, { dur: .8 }], [4.4, 'bsb-heartbeat-fast', .55, { dur: 2.8 }], [5.6, 'time-clock', .45, { dur: 1.6 }]], { clock: '20:03', net: 0 }],
   ['peep', 2.6, [], [[0, 'time-clock', .35, { dur: 3 }], [.2, 'foley-fabric-touch', .35], [1.6, 'bsb-breathing-man-slow', .35, { dur: 1.4 }], [0, 'bsb-heartbeat-fast', .5, { dur: 3 }], [2.0, 'bass-rumble-short', .45]], { clock: '20:03', net: 0 }],
@@ -171,7 +170,7 @@ music('m-lofi.wav', S('cook'), S('kitchen') + .05, .9, 30, .02);            // v
 music('m-lofi.wav', S('kitchen') + 1.2, S('ripple') + .4, .42, 6);          // мирная кухня
 music('m-doubts.wav', S('under') + 1.0, S('tvOn') + 4.0, .5, 0);           // гул → истребитель → нет сети (синт-тревога)
 music('m-darkest.wav', S('tvOn') + 4.1, E('final'), .5, 8, .04);             // v13: обрыв при блэкауте               // экстренный выпуск
-music('m-emptycity.wav', S('wave') + .2, E('how'), .5, 20);                // v15: вместо хоррор-трека — «мёртвый город» (тема блэкаута)
+music('m-emptycity.wav', S('wave') + .2, E('confess'), .5, 20);                // v15: вместо хоррор-трека — «мёртвый город» (тема блэкаута)
 music('m-badthing.wav', S('end'), E('end') + .2, .5, 4);                   // финальный титр
 music('m-blackout.wav', S('cta'), DUR, .45, 30);                           // CTA
 // стая ворон: гомон сотен птиц (собран из записи USGS, общественное достояние)
