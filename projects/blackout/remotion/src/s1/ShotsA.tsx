@@ -276,8 +276,8 @@ export const GrandpaShot: React.FC<ShotP> = ({ t, T }) => {
   if (t < 1.8) return (<AbsoluteFill><Frame bg="#1a1210">
     <g style={{ filter: 'blur(6px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 900, cy: 800, z: 1.1 }} noTable /></g>
     <rect width={1080} height={1920} fill="#1a0c06" opacity={.3} />
-    <Person who="alik" x={600} y={760} s={1.6} t={t} hx={-.15} expr={tk('alik', T) ? 'focus' : 'neutral'} talk={tk('alik', T)} seed={2} look={[-.6, 0]}
-      arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [100, 545], pose: 'relaxed' }]} />
+    <Person who="alik" x={600} y={760} s={1.6} t={t} hx={-.15} expr={tk('alik', T) ? 'focus' : 'neutral'} talk={tk('alik', T)} seed={2} look={[-.4, .5]}
+      arms={[{ hand: [50, 270], pose: 'watch_check', view: 'back' }, { hand: [96, 545], pose: 'relaxed' }]} />{/* v16c: «рука нормально, как ранее, и видны часы» */}
   </Frame></AbsoluteFill>);
   const [hx, hy] = handheld(t, 4, 'gp'); const tw = t > 2.1 && t < 3.6 ? Math.sin(t * 14) * 8 : 0; const sec = Math.floor(t * 2) * 6;
   return (<AbsoluteFill><Frame bg="#140e0c">
