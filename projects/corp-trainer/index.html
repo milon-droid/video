@@ -48,10 +48,21 @@ p { margin: 0 }
 .verdict.bad { border-color: var(--bad); background: var(--bad-soft) }
 .verdict.ok { border-color: var(--ok); background: var(--ok-soft) }
 .norm { font: 500 13px var(--mono); color: var(--muted) }
-.vid { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start }
-.vid video { width: min(100%, 340px); aspect-ratio: 9 / 16; border-radius: 12px; background: #000; display: block }
-.vid .facts { flex: 1 1 260px; margin: 0 }
+.card > * { min-width: 0 }
+/* видео: на телефоне — вертикальная версия во весь экран по высоте, на компьютере — горизонтальная во всю ширину */
+.vid { display: grid; gap: 16px; justify-items: center }
+.vid video { display: block; width: 100%; border-radius: 12px; background: #000 }
+.vid video.v { aspect-ratio: 9 / 16; width: min(100%, calc((100svh - 150px) * 9 / 16)) }
+.vid video.h { aspect-ratio: 16 / 9 }
+.vid .facts { width: 100%; margin: 0 }
 .vid ol { margin: 0; padding-left: 20px; display: grid; gap: 6px }
+@media (min-width: 700px) { .vid ol { display: block; columns: 2; column-gap: 32px } .vid li { break-inside: avoid; margin-bottom: 6px } }
+/* телефон: вкладки — одна строка с прокруткой вбок вместо высокой сетки */
+@media (max-width: 600px) {
+  nav { display: flex; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: -16px; padding: 2px 16px 8px; scrollbar-width: none }
+  nav::-webkit-scrollbar { display: none }
+  nav button { flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start }
+}
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
 .btn { font: 500 15px var(--text); border-radius: 10px; padding: 10px 16px; border: 1px solid var(--accent); background: var(--accent); color: var(--paper); cursor: pointer }
 .btn.ghost { background: transparent; color: var(--accent) }
@@ -253,11 +264,11 @@ footer a { color: var(--accent) }
     <span class="eyebrow">Видеоурок</span>
     <h2>Почему решение собрания ТОО отменят: 7 правил за минуту</h2>
     <div class="vid">
-      <video id="vPlayer" src="media/zakon-too.mp4" poster="media/zakon-too.jpg" controls playsinline preload="metadata"></video>
+      <video id="vPlayer" controls playsinline preload="metadata"></video>
       <div class="facts">
         <b id="vListH">Что в ролике</b>
         <ol id="vList"></ol>
-        <p class="norm" id="vNote" style="margin:0">Ролик на русском языке, 60 секунд, со звуком.</p>
+        <p class="norm" id="vNote" style="margin:0">Ролик на русском языке, 60 секунд, со звуком. На телефоне — вертикальный, на компьютере — горизонтальный.</p>
       </div>
     </div>
     <div class="row"><button class="btn" id="vDoc">Найти эти нарушения в протоколе</button><button class="btn ghost" id="vExam">Проверить себя на экзамене</button></div>
@@ -379,7 +390,7 @@ const VIEWS = [['doc', 'Найди нарушение', 'Бұзушылықты 
 VIEWS.forEach(([v, name, kk], i) => {
   const b = document.createElement('button'); b.role = 'tab'; b.id = 't-' + v; b.setAttribute('aria-selected', 'false');
   b.innerHTML = `<span>${i + 1}</span>${T(name, kk)}`;
-  b.onclick = () => go(v); $('#nav').append(b);
+  b.onclick = () => { go(v); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }; $('#nav').append(b);
 });
 function go(v) {
   if (v !== 'video') $('#vPlayer').pause();
@@ -961,7 +972,7 @@ const STATIC = [
   ['footer', 'Нормалар жаттығу үшін оңайлатылған және ҚР «Жауапкершілігі шектеулі және қосымша жауапкершілігі бар серіктестіктер туралы», «Акционерлік қоғамдар туралы» заңдарына және Азаматтық кодексіне негізделген. Жарғы басқа ережелер белгілеуі мүмкін. Нақты шешім қабылдар алдында қолданыстағы редакцияны <a href="https://adilet.zan.kz" target="_blank" rel="noopener">adilet.zan.kz</a> сайтынан тексеріңіз.'],
   ['#langSw', 'Интерфейс тілі', 'aria-label'],
   ['#v-video .eyebrow', 'Бейнесабақ'], ['#v-video h2', 'ЖШС жиналысының шешімі неге жойылады: бір минутта 7 ереже'], ['#vListH', 'Бейнеде не бар'],
-  ['#vNote', 'Бейне орыс тілінде, 60 секунд, дыбысымен.'], ['#vDoc', 'Осы бұзушылықтарды хаттамадан табу'], ['#vExam', 'Емтиханда өзіңізді тексеру'],
+  ['#vNote', 'Бейне орыс тілінде, 60 секунд, дыбысымен. Телефонда — тік, компьютерде — көлденең.'], ['#vDoc', 'Осы бұзушылықтарды хаттамадан табу'], ['#vExam', 'Емтиханда өзіңізді тексеру'],
   ['#vPlayer', 'Бейнесабақ: ЖШС жиналысының шешімі неге жойылады', 'aria-label'],
 ];
 const RU_STATIC = STATIC.map(([s, , m]) => { const el = $(s); return m === 'next' ? el.nextSibling.textContent : m ? el.getAttribute(m) : el.innerHTML; });
@@ -1004,6 +1015,17 @@ const VLIST = [
   ['При ликвидации кредиторам дают не меньше двух месяцев на требования.', 'Тарату кезінде кредиторларға талап қою үшін кемінде екі ай беріледі.'],
 ];
 function showVideo() { $('#vList').innerHTML = VLIST.map(([ru, kk]) => `<li>${esc(T(ru, kk))}</li>`).join(''); }
+/* какую версию ролика показывать: горизонтальную на широком экране, вертикальную на узком */
+const VMQ = matchMedia('(min-width: 700px) and (min-aspect-ratio: 1/1)');
+function pickVideo() {
+  const v = $('#vPlayer'), land = VMQ.matches, src = land ? 'media/zakon-too-land.mp4' : 'media/zakon-too.mp4';
+  if (v.getAttribute('src') === src || document.fullscreenElement || v.webkitDisplayingFullscreen) return;
+  const t = v.currentTime, play = !v.paused;
+  v.className = land ? 'h' : 'v'; v.poster = land ? 'media/zakon-too-land.jpg' : 'media/zakon-too.jpg'; v.src = src;
+  if (t) v.addEventListener('loadedmetadata', () => { v.currentTime = t; if (play) v.play().catch(() => {}); }, { once: true });
+}
+VMQ.addEventListener('change', pickVideo); document.addEventListener('fullscreenchange', pickVideo);
+$('#vPlayer').addEventListener('webkitendfullscreen', pickVideo); pickVideo();
 $('#vDoc').onclick = () => { $('#vPlayer').pause(); go('doc'); };
 $('#vExam').onclick = () => { $('#vPlayer').pause(); go('exam'); };
 
