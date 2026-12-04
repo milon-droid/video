@@ -61,9 +61,13 @@ export const SPEC = [
   ['iron', 3.2, [], [[0, 'bsb-steam-hiss', .25, { dur: 1.2 }], [.9, 'phone-vibrate-table', .7], [1.8, 'notification-message-in-clear', .5]], { clock: '19:59', net: 1 }],
   ['chat', 6.6, [], [[.2, 'notification-message-in-soft', .45], [.6, 'notification-message-in-clear', .5], [1.2, 'notification-message-in-clear', .5], ['type', 1.6, 3.1, .3], ['del', 3.4, 4.2, .25], ['type', 4.4, 5.3, .3], [5.5, 'notification-message-out-clear', .6]], { clock: '19:59', clockAt: [[5.5, '20:00']], net: 1, speed: 1.3 }],
   ['burn', 3.0, [['d1', .9]], [[0, 'bsb-steam-hiss', .45, { dur: 1.5 }], [.6, 'hiss', .2, { dur: 1 }]], { clock: '20:00', net: 1 }],
-  ['ripple', 1.6, [], [[0, 'bass-rumble-short', .4], [.1, 'rattle', .3, { dur: 1.4 }], [.3, 'tinkle', .3, { dur: 1.2 }], [.9, 'foley-glass-touch', .3]], { clock: '20:00', net: 1 }],
+  // v16: Бека садится есть → стакан трясёт → бульон проливается (сначала доширак, потом «землетрясение»)
+  ['eat', 2.4, [], [[.1, 'foley-fabric-slide', .5], [.35, 'impact-light-soft', .4], [.9, 'foley-glass-touch', .3], [1.2, 'bass-rumble-short', .35], [1.3, 'tinkle', .3, { dur: 1.0 }]], { clock: '20:00', net: 1 }],
+  ['ripple', 2.2, [], [[0, 'bass-rumble-short', .4], [.1, 'rattle', .3, { dur: 2.0 }], [.3, 'tinkle', .3, { dur: 1.2 }], [.55, 'props-splash', .6], [.9, 'props-splash', .45], [1.4, 'props-splash', .35]], { clock: '20:00', net: 1 }],
   ['under', 3.4, [['b4', .2], ['a3', AF('b4', .15)]], [[0, 'rattle', .25, { dur: 3.2 }], [.2, 'foley-fabric-slide', .6], [.25, 'impact-light-soft', .5]], { clock: '20:00', net: 1 }],
   ['jet', 2.8, [], [[0, 'bsb-airplane-pass-1', .7, { offset: 3.4, dur: 4.2 }], [.7, 'impact-heavy-hard', .25], [.8, 'leaves', .3, { dur: 1.6 }]], { clock: '20:01', net: 1 }],
+  // v16: ещё кадр — истребитель проносится над всем городом
+  ['jetCity', 2.6, [], [[0, 'jet', 1.0, { dur: 3.0, peak: .5 }], [.6, 'bass-rumble-medium', .35], [1.1, 'horn', .1, { dur: .4 }]], { clock: '20:01', net: 1 }],
   ['shake', 2.2, [['d2', .25]], [[0, 'rattle', .4, { dur: 1.2 }], [0, 'tinkle', .4, { dur: 1.2 }], [.05, 'impact-medium-firm', .45], [.4, 'foley-glass-touch', .35]], { clock: '20:01', net: 1 }],
   ['window', 9.0, [['b5', .3], ['a4', AF('b5', .25)], ['a5', AF('a4', .35)]], [[0, 'bsb-apartment-open-window', .45, { dur: 9 }], [.4, 'horn', .14, { dur: .5 }], [1.4, 'horn', .1, { dur: .3 }], [5.2, 'bass-rumble-medium', .3]], { clock: '20:01', net: 1 }],
   ['feed', 4.8, [['b6', 1.2], ['a6', AF('b6', .2)]], [[.1, 'swipe-medium-soft', .45], [.5, 'swipe-medium-soft', .45], [1.0, 'digital-corrupt', .3], [1.4, 'oc-UIAlert_CasualPopsError_OS_01', .45]], { clock: '20:01', net: 0, netAt: .9 }],

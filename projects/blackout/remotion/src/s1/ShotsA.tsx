@@ -111,10 +111,28 @@ export const FacadeShot: React.FC<ShotP> = ({ t }) => {
 };
 
 // персонажи кухни: координаты мира
-const BEKA = { x: 1150, y: 760, s: 1 }, ALIK = { x: 560, y: 924, s: .95 }, DIAS = { x: 1760, y: 810, s: .95 };
+const BEKA = { x: 1150, y: 760, s: 1 }, ALIK = { x: 650, y: 924, s: .95 }, DIAS = { x: 1760, y: 810, s: .95 };
 type K = { t: number; T: number; L?: any; beka?: any; alik?: any; dias?: any };
+// v16: «Алихан готовится к рубежке — показать»: сидит за столом, ноутбук с учебным сайтом, пишет в тетради, смотрит в экран.
+// study=false — реакция (смотрит на остальных), руки остаются на столе
+export const StudyAlik: React.FC<{ t: number; T: number; L?: any; study?: boolean; expr?: any; look?: [number, number]; hx?: number; x?: number; y?: number; s?: number }> = ({ t, T, L = {}, study: st0, expr, look, hx, x = ALIK.x, y = ALIK.y, s = ALIK.s }) => {
+  const study = st0 ?? !look; const wr = study ? Math.sin(t * 9) * 5 : 0, line = study ? (t * .9) % 1 : 0; const scr = (L.dark ?? 0) < .5 ? 1 : .4;
+  return (<g>
+    {/* спинка стула за спиной */}
+    <g transform={`translate(${x},${y}) scale(${s})`}><rect x={-150} y={130} width={18} height={330} rx={6} fill="#5a3a24" /><rect x={132} y={130} width={18} height={330} rx={6} fill="#5a3a24" /><rect x={-158} y={120} width={316} height={34} rx={10} fill="#6e4a2e" /></g>
+    <Person who="alik" x={x} y={y} s={s} pose="sit" t={t} hx={hx ?? (study ? .3 : -.2)} expr={expr ?? 'focus'} talk={tk('alik', T)} seed={2} L={L} look={look ?? (study ? [.5, .8] : [-.4, -.1])}
+      arms={[{ hand: [-120 + wr, 418], pose: 'fist', view: 'back', item: <g transform="rotate(-30)"><rect x={-3} y={-46} width={7} height={60} rx={3} fill="#1d3fa8" /><path d="M-3,14 L4,14 L0.5,24Z" fill="#222" /></g> }, { hand: [70, 404], pose: 'relaxed', view: 'back', curlAdd: 18 }]} />
+    <g transform={`translate(${x},${y}) scale(${s})`}>
+      {/* тетрадь в клетку: строчки дописываются */}
+      <path d="M-210,404 L-60,404 L-50,432 L-224,432Z" fill="#f6f3ea" /><path d="M-137,404 L-137,432" stroke="#c9b8a0" strokeWidth={3} />
+      {[0, 1, 2].map(i => <path key={i} d={`M${-206 + i * 2},${410 + i * 7} l${i < 2 ? 60 : 60 * line},0`} stroke="#1d3fa8" strokeWidth={2.5} />)}
+      {/* ноутбук: крышка спиной к камере, светится лого; свет экрана — на лицо */}
+      <path d="M-6,408 L176,408 L168,272 L2,272Z" fill="#a9afb9" /><path d="M-6,408 L176,408 L172,398 L-2,398Z" fill="#7d838e" /><circle cx={86} cy={334} r={12} fill="#fff" opacity={.75 * scr} />
+      <ellipse cx={30} cy={10} rx={120} ry={110} fill="#bfe0ff" opacity={.16 * scr} style={{ mixBlendMode: 'screen' } as any} />
+    </g>
+  </g>); };
 export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, alik = {}, dias = {} }) => (<Layer v={v}>
-  {alik !== false && <Person who="alik" {...ALIK} pose="sit" t={t} hx={-.65} expr="focus" talk={tk('alik', T)} seed={2} L={L} arms={[{ hand: [-150, 410 + Math.sin(t * 17) * 4], pose: 'relaxed', view: 'back', curlAdd: 14 }, { hand: [-30, 420 + Math.sin(t * 19 + 1) * 4], pose: 'relaxed', view: 'back', curlAdd: 14 }]} {...alik} />}
+  {alik !== false && <StudyAlik t={t} T={T} L={L} {...(typeof alik === 'object' ? alik : {})} />}
   {beka !== false && <Person who="beka" {...BEKA} t={t} expr="smile" talk={tk('beka', T)} seed={3} L={L} {...beka} />}
   {dias !== false && <Person who="dias" {...DIAS} t={t} hx={-.2} expr="neutral" talk={tk('dias', T)} seed={1} L={L} arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 400], pose: 'phone_grip', item: 'phone', itemOn: .3, wrist: -30 }]} {...dias} />}
 </Layer>);
@@ -188,13 +206,35 @@ export const WatchShot: React.FC<ShotP> = ({ t, T }) => {
   </Frame><BekaTag t={t} a={1.9} b={4.0} /></AbsoluteFill>);
 };
 
-// ── 6. АЛИХАН: формулы (v12: без доширака, руки как в общем плане) ──
+// ── 6. АЛИХАН (v16: «не рассказывай — покажи»): экран ноутбука — учебный портал, рубежка завтра в 9:00 → тетрадь, пишет формулу ──
+const NOTE = 'lim sin x / x = 1';
 export const AlikShot: React.FC<ShotP> = ({ t, T }) => {
-  const v: View = { cx: 470, cy: 960, z: lerp(1.05, 1.12, t / 3.4) }; const put = ease(t, .9, 1.4);
-  return (<AbsoluteFill><Frame bg="#1a1210">
-    <Kitchen ironUp={false} t={t} v={v} noTable mid={<Layer v={v}><Person who="alik" x={640} y={880} s={1} pose="sit" t={t} hx={-.55} expr="annoyed" talk={tk('alik', T)} seed={2} arms={[{ hand: [-80, 520], pose: 'relaxed', view: 'back', curlAdd: 10 }, { hand: [80, 525], pose: 'relaxed', view: 'back', curlAdd: 10 }]} />
-</Layer>} />
-  </Frame><AlikTag t={t} a={.3} b={3.0} /></AbsoluteFill>);
+  const sw = 1.7; const scroll = ease(t, .3, 1.5, io) * 120; const [hx, hy] = handheld(t, 2, 'al'); const n = Math.floor(clamp((t - sw - .1) / 1.3) * NOTE.length);
+  if (t < sw) return (<AbsoluteFill style={{ background: '#0c0e14' }}><div style={{ position: 'absolute', left: 60 + hx, top: 520 + hy, width: 960, height: 1000, transform: `scale(${lerp(1, 1.06, t / sw)}) rotate(-2deg)`, background: '#f4f6fa', borderRadius: 18, overflow: 'hidden', boxShadow: '0 0 120px rgba(150,190,255,.35)' }}>
+    <div style={{ height: 70, background: '#dfe3ea', display: 'flex', alignItems: 'center', gap: 14, padding: '0 30px', fontFamily: 'Int', fontSize: 26, color: '#444' }}>
+      {['Moodle · Высшая математика', 'Пределы — конспект', 'YouTube: пределы за 10 минут'].map((x, i) => <div key={i} style={{ padding: '10px 18px', borderRadius: 10, background: i === 0 ? '#fff' : 'transparent', whiteSpace: 'nowrap' }}>{x}</div>)}</div>
+    <div style={{ transform: `translateY(${-scroll}px)`, padding: '40px 70px', fontFamily: 'Int' }}>
+      <div style={{ fontSize: 30, color: '#1d3fa8', fontWeight: 700 }}>КазНУ · Высшая математика · 1 курс</div>
+      <div style={{ fontSize: 58, fontWeight: 800, color: '#111', marginTop: 16, lineHeight: 1.1 }}>Рубежный контроль №1</div>
+      <div style={{ display: 'inline-block', marginTop: 18, padding: '12px 22px', background: '#ffe2e0', color: '#c62828', fontSize: 36, fontWeight: 800, borderRadius: 10 }}>завтра · 09:00 · осталось 13 ч</div>
+      {['1. Предел функции. Замечательные пределы', '2. Производная сложной функции', '3. Интеграл по частям', '4. Ряды Тейлора'].map((x, i) => <div key={i} style={{ fontSize: 38, color: '#222', marginTop: 26 }}>{x}<span style={{ color: i === 0 ? '#2e7d32' : '#999', marginLeft: 16 }}>{i === 0 ? '✓' : '○'}</span></div>)}
+      <div style={{ fontFamily: 'JBM', fontSize: 40, color: '#1d3fa8', marginTop: 40 }}>lim (x→0) sin x / x = 1</div></div></div>
+    <div style={{ position: 'absolute', left: 620 + hx, top: lerp(900, 760, ease(t, .2, 1.2)) + hy, width: 0, height: 0, borderLeft: '22px solid transparent', borderRight: '0 solid transparent', borderTop: '40px solid #111', transform: 'rotate(-25deg)' }} />
+  </AbsoluteFill>);
+  const lt = t - sw;
+  return (<AbsoluteFill style={{ background: '#2a1c14' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
+    <g transform={`translate(${540 + hx},${1120 + hy}) rotate(-8) scale(${lerp(1, 1.06, lt / 1.7)})`}>
+      <rect x={-470} y={-640} width={940} height={1280} fill="#f6f3ea" /><rect x={-470} y={-640} width={940} height={1280} fill="url(#grid16)" />
+      <defs><pattern id="grid16" width={38} height={38} patternUnits="userSpaceOnUse"><path d="M38,0 L0,0 0,38" fill="none" stroke="#c9d8ee" strokeWidth={2} /></pattern></defs>
+      <path d="M-380,-640 L-380,640" stroke="#e57373" strokeWidth={4} />
+      <text x={-350} y={-420} fontFamily="JBM" fontWeight={700} fontSize={44} fill="#1d3fa8">Замечательные пределы</text>
+      <text x={-350} y={-320} fontFamily="JBM" fontWeight={700} fontSize={40} fill="#1d3fa8">(1 + 1/n)ⁿ → e</text>
+      <text x={-350} y={-180} fontFamily="JBM" fontWeight={800} fontSize={58} fill="#16308a">{NOTE.slice(0, n)}</text>
+      {/* ручка: кончик на конце строки, рука за кадром */}
+      {(() => { const px = -350 + n * 34.5 + Math.sin(lt * 30) * 4, py = -200 + Math.cos(lt * 26) * 6; return <g transform={`translate(${px},${py}) rotate(32)`}><path d="M0,0 L-10,-30 L10,-30Z" fill="#c9cdd4" /><rect x={-12} y={-560} width={24} height={530} rx={10} fill="#1d3fa8" /><rect x={-12} y={-420} width={24} height={60} fill="#122a78" /></g>; })()}
+    </g>
+    <rect width={1080} height={1920} fill="url(#alVig)" /><defs><radialGradient id="alVig" r=".7"><stop offset=".6" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".55" /></radialGradient></defs>
+  </svg><AlikTag t={t} a={.3} b={3.0} /></AbsoluteFill>);
 };
 
 // ── 7. ДЕДУШКИНЫ ЧАСЫ: заводит, подносит к уху ──

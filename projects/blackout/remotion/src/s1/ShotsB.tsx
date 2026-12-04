@@ -27,16 +27,35 @@ export const Back: React.FC<{ who: Who; x: number; y: number; s?: number; rim?: 
 };
 
 // ── 11. РЯБЬ: вода в коробке доширака, вилка дрожит ──
+// v16: «Бека садится кушать, собирается положить лапшу — суп проливается; сначала внимание на доширак»
+export const Eat: React.FC<ShotP> = ({ t, T }) => {
+  const sit = ease(t, 0, .45, out), lift = ease(t, .5, 1.2, io), drop = ease(t, 1.55, 1.8); const a = ease(t, 1.1, 2.0);
+  const v: View = { cx: 1150, cy: 880, z: lerp(1.15, 1.3, ease(t, 0, 2.4)), dy: 60 };
+  const fork = <g transform="rotate(180)"><rect x={-4} y={-150} width={8} height={130} rx={4} fill="#e9edf2" />{[-6, -2, 2, 6].map(x => <rect key={x} x={x - 1.5} y={-20} width={3} height={26} fill="#dfe4ea" />)}
+    <path d={`M-14,${8 + drop * 40} q6,30 0,60 M-4,${10 + drop * 40} q-6,34 2,70 M6,${8 + drop * 40} q6,30 -2,64 M14,${10 + drop * 40} q-4,24 2,52`} stroke="#f3d98e" strokeWidth={5} fill="none" strokeLinecap="round" opacity={1 - drop} /></g>;
+  return (<AbsoluteFill><Frame bg="#1a1210">
+    <Kitchen ironUp={false} t={t} v={v} spill={a * .6} mid={<Trio t={t} T={T} v={v} beka={{ y: lerp(760, 1000, sit), pose: 'sit', expr: t < 1.4 ? 'grin' : 'worried', look: t < 1.4 ? [.2, .2] : [.1, 1], hx: .1,
+      arms: [{ hand: [lerp(70, 40, lift), lerp(430, 150, lift) + drop * 160], pose: 'fist', view: 'back', item: fork }, { hand: [-110, 430], pose: 'relaxed', view: 'back', curlAdd: 12 }] }} />} />
+  </Frame></AbsoluteFill>);
+};
+// крупно: стакан трясёт, бульон плещется через край, течёт по стенке, лужа растёт
 export const Ripple: React.FC<ShotP> = ({ t }) => {
-  const a = ease(t, .05, 1.2); const [sx, sy] = [Math.sin(t * 50) * 2 * a, Math.cos(t * 43) * 2 * a];
+  const a = ease(t, .05, .8); const [sx, sy] = [Math.sin(t * 50) * 5 * a, Math.cos(t * 43) * 4 * a]; const sl = ease(t, .5, 1.6); const pud = ease(t, .7, 2.0);
   return (<AbsoluteFill><Frame bg="#1a1210">
     <g style={{ filter: 'blur(10px)' }}><Kitchen t={t} v={{ cx: 1100, cy: 1100, z: 1.3 }} noTable swing={a * .6} /></g><rect width={1080} height={1920} fill="#000" opacity={.25} />
     <g transform={`translate(${540 + sx},${1150 + sy})`}>
       <ellipse cx={0} cy={300} rx={760} ry={230} fill="#d8cfb8" /><ellipse cx={0} cy={300} rx={760} ry={230} fill="url(#oilR)" opacity={.5} />
-      <defs><pattern id="oilR" width={60} height={60} patternUnits="userSpaceOnUse"><rect width={30} height={60} fill="#c9665a" opacity={.35} /><rect width={60} height={30} fill="#c9665a" opacity={.35} /></pattern></defs>
-      <g transform="translate(0,-60)"><NoodleCup t={t} k={2} a={a} /></g>
+      <defs><pattern id="oilR" width={60} height={60} patternUnits="userSpaceOnUse"><rect width={30} height={60} fill="#c9665a" opacity={.35} /><rect width={60} height={30} fill="#c9665a" opacity={.35} /></pattern>
+        <linearGradient id="brothF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e8a84a" stopOpacity=".95" /><stop offset="1" stopColor="#c07a2a" stopOpacity=".85" /></linearGradient></defs>
+      {/* лужа бульона на клеёнке */}
+      <ellipse cx={120} cy={430} rx={60 + pud * 300} ry={14 + pud * 70} fill="url(#brothF)" opacity={pud} />
+      {Array.from({ length: 6 }, (_, i) => <ellipse key={i} cx={120 + Math.cos(i * 1.1) * pud * 240} cy={430 + Math.sin(i * 1.1) * pud * 50} rx={10} ry={4} fill="#fff6d8" opacity={.5 * pud} />)}
+      <g transform={`translate(0,-60) rotate(${Math.sin(t * 31) * 2.5 * a})`}><NoodleCup t={t} k={2} a={a} fork={false} />
+        {/* волна бульона над ободом и струи по стенке */}
+        <path d={`M-250,${-6 - Math.sin(t * 24) * 26 * sl} Q-120,${-50 * sl - Math.sin(t * 24 + 1) * 20} 0,${-14} Q140,${-60 * sl + Math.sin(t * 24) * 22} 290,${-10 * sl}`} stroke="url(#brothF)" strokeWidth={30 * sl} fill="none" strokeLinecap="round" />
+        {[[170, 0], [230, .25], [110, .5]].map(([x, d], i) => { const k = ease(t, .6 + d, 1.5 + d); return <path key={i} d={`M${x},${10} Q${x + 30},${200 * k} ${x - 10 + i * 20},${480 * k}`} stroke="url(#brothF)" strokeWidth={22 - i * 4} fill="none" strokeLinecap="round" opacity={k > 0 ? 1 : 0} />; })}
+        {Array.from({ length: 8 }, (_, i) => { const p = ((t * 2.2 + i / 8) % 1); return sl > .2 ? <circle key={'d' + i} cx={-200 + i * 60 + Math.sin(i) * 20} cy={-40 - Math.sin(p * Math.PI) * 120} r={7 + (i % 3) * 3} fill="#e8a84a" opacity={.9} /> : null; })}</g>
     </g>
-    {/* хрусталь люстры — убран по отзыву v8 */}
   </Frame></AbsoluteFill>);
 };
 
@@ -70,17 +89,8 @@ const JetBranch: React.FC<{ t: number; x: number; y: number; ang: number; sc: nu
   </g>);
 };
 
-export const Jet: React.FC<ShotP> = ({ t }) => {
-  // v9: та же рисовка, что и остальные панорамы Алматы (картинка city-lit) — истребитель без огней низко над крышами, тень бежит по домам
-  usePlates(['city-lit.jpg']);
-  const p = ease(t, .05, 2.4, (x: number) => x); const [sx, sy] = shake(t, .7, 24, 1.6); const jx = lerp(-450, 1500, p), jy = lerp(820, 560, p); // v12: короче
-  return (<AbsoluteFill style={{ background: '#0b1230' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
-    <g transform={`translate(${sx},${sy})`}>
-      <Cam z={lerp(1.32, 1.4, t / 2.8)} px={lerp(.46, .54, t / 2.8)} py={.5} r={lerp(-1, 1, p)}><PImg src="city-lit.jpg" />
-</Cam>
-      {/* v11: истребитель 2.5D — вид снизу-сбоку: ближнее крыло крупнее дальнего, фюзеляж с градиентом и подсветкой от города снизу,
-          два киля, фонарь кабины с бликом, воздухозаборник, сопло кольцами; без огненного хвоста */}
-      <g transform={`translate(${jx},${jy}) scale(3.0) rotate(${-6 + Math.sin(t * 2) * 1.5})`}>
+// v16: тело истребителя вынесено — оно же в кадре «над всем городом»
+export const JetBody: React.FC<{ t: number }> = ({ t }) => (<g>
         <defs><linearGradient id="jFus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a4458" /><stop offset=".35" stopColor="#1a1f2a" /><stop offset=".8" stopColor="#0c0e14" /><stop offset="1" stopColor="#5a3a22" /></linearGradient>
           <linearGradient id="jWn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a303c" /><stop offset="1" stopColor="#0a0c10" /></linearGradient>
           <linearGradient id="jWf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#1e2430" /><stop offset="1" stopColor="#07080b" /></linearGradient></defs>
@@ -101,7 +111,18 @@ export const Jet: React.FC<ShotP> = ({ t }) => {
         {/* сопло: кольца, слабое тепло без хвоста */}
         <ellipse cx={-93} cy={0} rx={4} ry={7} fill="#2a2c32" /><ellipse cx={-94} cy={0} rx={2.6} ry={5} fill="#ff8a3a" opacity={.5 + .2 * Math.sin(t * 50)} />
         {/* подсветка брюха от огней города и мигающий навигационный огонь — выключен (без огней) */}
-        <path d="M60,6 Q20,11 -70,10" stroke="#ffb36a" strokeWidth={1.2} opacity={.35} fill="none" /></g>
+        <path d="M60,6 Q20,11 -70,10" stroke="#ffb36a" strokeWidth={1.2} opacity={.35} fill="none" /></g>);
+export const Jet: React.FC<ShotP> = ({ t }) => {
+  // v9: та же рисовка, что и остальные панорамы Алматы (картинка city-lit) — истребитель без огней низко над крышами, тень бежит по домам
+  usePlates(['city-lit.jpg']);
+  const p = ease(t, .05, 2.4, (x: number) => x); const [sx, sy] = shake(t, .7, 24, 1.6); const jx = lerp(-450, 1500, p), jy = lerp(820, 560, p); // v12: короче
+  return (<AbsoluteFill style={{ background: '#0b1230' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
+    <g transform={`translate(${sx},${sy})`}>
+      <Cam z={lerp(1.32, 1.4, t / 2.8)} px={lerp(.46, .54, t / 2.8)} py={.5} r={lerp(-1, 1, p)}><PImg src="city-lit.jpg" />
+</Cam>
+      {/* v11: истребитель 2.5D — вид снизу-сбоку: ближнее крыло крупнее дальнего, фюзеляж с градиентом и подсветкой от города снизу,
+          два киля, фонарь кабины с бликом, воздухозаборник, сопло кольцами; без огненного хвоста */}
+      <g transform={`translate(${jx},${jy}) scale(3.0) rotate(${-6 + Math.sin(t * 2) * 1.5})`}><JetBody t={t} /></g>
       {/* v11: ветки на переднем плане — от пролёта листья треплет и срывает */}
       <JetBranch t={t} x={-60} y={180} ang={14} sc={2.1} seed={1} /><JetBranch t={t} x={1140} y={1560} ang={196} sc={2.4} seed={2} /><JetBranch t={t} x={-80} y={1820} ang={-24} sc={1.9} seed={3} />
       {Array.from({ length: 9 }, (_, i) => { const t0 = 1.25 + i * .09; const u = t - t0; if (u < 0) return null;
@@ -115,6 +136,23 @@ export const Jet: React.FC<ShotP> = ({ t }) => {
 
 
 // ── 14. ТРЯСКА на кухне: люстра ходуном, коробки подпрыгивают, Диас с утюгом: «Это что за хрень?!» ──
+// v16: «истребитель проносится над всем городом» — общий план Алматы сверху, самолёт пересекает весь город с запада,
+// под ним по кварталам мигают окна, панорама ведёт за ним
+export const JetCity: React.FC<ShotP> = ({ t }) => {
+  usePlates(['city-lit.jpg']); const p = ease(t, 0, 2.3, (x: number) => x); const jx = lerp(-300, 1400, p), jy = lerp(700, 470, p); const [sx, sy] = shake(t, .4, 20, 1.2);
+  return (<AbsoluteFill style={{ background: '#0b1230' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
+    <g transform={`translate(${sx},${sy})`}><Cam z={lerp(1.0, 1.06, t / 2.6)} px={lerp(.44, .56, p)} py={.55}><PImg src="city-lit.jpg" /></Cam>
+      {/* волна: окна под пролётом мигают */}
+      {Array.from({ length: 40 }, (_, i) => { const wx = (i * 137) % 1080, wy = 900 + (i * 211) % 700; const d = Math.abs(wx - jx); const f = d < 220 ? (1 - d / 220) * (Math.sin(t * 60 + i) > 0 ? 1 : .2) : 0;
+        return <rect key={i} x={wx} y={wy} width={10} height={14} fill="#fff3c8" opacity={.7 * f} />; })}
+      {/* дрожащий воздух за соплом */}
+      <path d={`M${jx - 60},${jy + 6} Q${jx - 400},${jy + 40} ${jx - 900},${jy + 120}`} stroke="#9fb4d8" strokeWidth={14} opacity={.12} fill="none" style={{ filter: 'blur(6px)' }} />
+      <g transform={`translate(${jx},${jy}) scale(1.6) rotate(-8)`}><JetBody t={t} /></g>
+    </g>
+    <rect width={1080} height={1920} fill="#0a1236" opacity={.15} />
+  </svg></AbsoluteFill>);
+};
+
 export const ShakeShot: React.FC<ShotP> = ({ t, T }) => {
   const a = 1 - win(t, .5, 1.4); const [sx, sy] = [Math.sin(t * 61) * 14 * a, Math.cos(t * 53) * 10 * a]; const v: View = { cx: 1250, cy: 1050, z: .7, dx: sx + lerp(160, -120, ease(t, 0, 3.3)), dy: sy + 150, rot: Math.sin(t * 30) * a };
   return (<AbsoluteFill><Frame bg="#1a1210">
@@ -333,4 +371,4 @@ export const Final: React.FC<ShotP> = ({ t, T }) => (<TvBig t={t} z={lerp(1.0, 1
   <g transform="translate(640,40) scale(.38)"><rect x={-10} y={-10} width={TVW + 20} height={TVH + 20} fill="#fff" /><MapNews t={t} front={0} labels={['Атырау', 'Орал', 'Актобе']} offList={t > .6 ? ['Атырау', 'Орал', 'Актобе', 'Европа', 'Волгоград'] : ['Орал', 'Актобе', 'Европа', 'Волгоград']} highlight="Атырау" lightning={false} /></g>
   <Lower t={t} title="АТЫРАУ БЕЗ СВЕТА" ticker="НЕТ СВЯЗИ С АТЫРАУ · ОБЕСТОЧЕНЫ ОРАЛ И АКТОБЕ · " /></TvBig>);
 
-export const MAP_B: Record<string, React.FC<any>> = { ripple: Ripple, under: Under, jet: Jet, shake: ShakeShot, window: WindowShot, feed: FeedShot, dchat: DChat, mama: Mama, tvOn: TvOn, news: News, map: MapShot, line: LineShot, paper: Paper, final: Final };
+export const MAP_B: Record<string, React.FC<any>> = { jetCity: JetCity, eat: Eat, ripple: Ripple, under: Under, jet: Jet, shake: ShakeShot, window: WindowShot, feed: FeedShot, dchat: DChat, mama: Mama, tvOn: TvOn, news: News, map: MapShot, line: LineShot, paper: Paper, final: Final };
