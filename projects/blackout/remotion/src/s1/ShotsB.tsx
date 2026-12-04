@@ -350,7 +350,22 @@ export const Reel: React.FC<{ t: number; c: typeof CLIPS[number]; lt: number }> 
     {(() => { const lbl = `${c.place} · ${c.time}`, w = textW(lbl, 'Int', 700, 28) + 36; return <g><rect x={TVW - 70 - w} y={50} width={w} height={56} rx={6} fill="rgba(0,0,0,.6)" /><text x={TVW - 70 - w / 2} y={88} textAnchor="middle" fontFamily="Int" fontWeight={700} fontSize={28} fill="#fff">{lbl}</text></g>; })()}</g>);
 };
 const reelAt = (t: number, list: number[], t0: number, step: number) => { const k = Math.min(list.length - 1, Math.max(0, Math.floor((t - t0) / step))); return { c: CLIPS[list[k]], lt: t - t0 - k * step }; };
-export const News: React.FC<ShotP> = ({ t, T }) => { usePlates(CLIPS.map(c => c.src)); const r = reelAt(t, [0, 1], 2.0, 2.3);
+// v16c: «кадры с оценками персонажей на события из новостей нужны» + «Юг России долго висит» — сюжеты короче, между ними крупно лица в свете экрана
+const NewsFace: React.FC<{ t: number; lt: number; who: Who; expr: string; look: [number, number]; hx: number; T: number; x?: number }> = ({ t, lt, who, expr, look, hx, T, x = 540 }) => {
+  const [jx, jy] = handheld(t, 2, 'nf' + who); const pul = .5 + .5 * Math.sin(t * 6);
+  return (<AbsoluteFill><Frame bg="#0a0c14" rim="#ff8a8a">
+    <g style={{ filter: 'blur(14px)' }}><Kitchen ironUp={false} t={t} v={{ cx: who === 'dias' ? 1700 : 1000, cy: 820, z: 1.4 }} /></g><rect width={1080} height={1920} fill="#05070e" opacity={.5} />
+    <g transform={`translate(${540 + jx},${960 + jy}) scale(${lerp(1, 1.05, clamp(lt / 1.2))}) translate(-540,-960)`}>
+      <Person who={who} x={x} y={900} s={1.85} t={t} hx={hx} expr={expr as any} talk={tk(who, T)} seed={who === 'beka' ? 3 : who === 'alik' ? 2 : 1} look={look} L={{ dark: .35, tv: .9 }} rimId="rimCold"
+        arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} /></g>
+    <rect width={1080} height={1920} fill="#ff1a2a" opacity={.06 + .06 * pul} style={{ mixBlendMode: 'screen' } as any} />
+  </Frame></AbsoluteFill>);
+};
+export const News: React.FC<ShotP> = ({ t, T }) => { usePlates(CLIPS.map(c => c.src));
+  if (t >= 3.6 && t < 4.6) return <NewsFace t={t} lt={t - 3.6} T={T} who="beka" expr="shock" look={[.3, -.3]} hx={.25} />;
+  if (t >= 6.0 && t < 7.0) return <NewsFace t={t} lt={t - 6.0} T={T} who="dias" expr="worried" look={[-.3, -.3]} hx={-.25} />;
+  if (t >= 7.0) return <NewsFace t={t} lt={t - 7.0} T={T} who="alik" expr="focus" look={[.2, -.4]} hx={.3} />;
+  const r = t < 3.6 ? { c: CLIPS[0], lt: t - 2.0 } : { c: CLIPS[1], lt: t - 4.6 };
   return (<TvBig t={t} z={lerp(1, 1.035, t / 6.6)}>{t < 2.0 ? <><Studio t={t} talk={tk('anchor', T)} expr="neutral" /><Lower t={t} /></> : <><Reel t={t} c={r.c} lt={r.lt} /><Lower t={t} title={r.c.title} /></>}</TvBig>); };
 export const MapShot: React.FC<ShotP> = ({ t, T }) => { usePlates(CLIPS.map(c => c.src)); const r = reelAt(t, [2, 3], 0, 2.3);
   return (<TvBig t={t} z={lerp(1, 1.035, t / 4.6)}><Reel t={t} c={r.c} lt={r.lt} /><Lower t={t} title={r.c.title} /></TvBig>); };
