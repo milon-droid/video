@@ -19,5 +19,9 @@ const Grid: React.FC<{ who: 'alik' | 'beka'; ks: string[] }> = ({ who, ks }) => 
   {ks.map((k, i) => { const n = Math.ceil(ks.length / 2), h = 1920 / n, x = 270 + (i % 2) * 540, y = h * Math.floor(i / 2) + h * .48;
     return <g key={i}><Person who={who} x={x} y={y} s={h / 520} t={1} expr="neutral" hx={.15} dbh={k} /><text x={x} y={y + h * .42} textAnchor="middle" fontFamily="Rub" fontWeight={700} fontSize={34} fill="#fff" stroke="#000" strokeWidth={6} paintOrder="stroke">{(k[0] === 'a' ? 'adventurer ' : 'lorelei ') + k.slice(2)}</text></g>; })}
 </svg></AbsoluteFill>);
-export const AlikV: React.FC = () => <Grid who="alik" ks={['a:short03', 'l:variant03', 'a:short05', 'l:variant05', 'a:short18', 'l:variant18', 'a:short17', 'l:variant17', 'a:short02', 'l:variant02']} />;
+export const AlikV: React.FC = () => (<AbsoluteFill style={{ background: 'linear-gradient(#7a5a46,#3a2620)' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
+  <RigDefs /><RigDefs id="rimCold" rim="#8fc8ff" />
+  <Person who="alik" x={300} y={420} s={1.6} t={1} expr="neutral" hx={.15} /><Person who="alik" x={800} y={420} s={1.6} t={1} expr="smile" hx={-.3} />
+  {(['beka', 'alik', 'dias'] as const).map((w, i) => <Person key={w} who={w} x={190 + i * 350} y={1300} s={1.05} t={1} expr="neutral" hx={.1} />)}
+</svg></AbsoluteFill>);
 export const BekaV: React.FC = () => <Grid who="beka" ks={['a:short14', 'l:variant14', 'a:short18', 'l:variant18', 'a:short19', 'l:variant19']} />;
