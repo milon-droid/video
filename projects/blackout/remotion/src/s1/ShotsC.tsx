@@ -242,7 +242,8 @@ export const Peep: React.FC<ShotP> = ({ t }) => {
 
 // ── 33. ТИТР v11: крупно дверь; под ней полоска света и тени чьих-то ног; на каждый удар в дверь влетает слово, дверь вздрагивает, сыплется пыль ──
 const END_HITS = [.12, .62, 1.12];
-export const End: React.FC<ShotP> = ({ t }) => {
+/* V7f-2 (CTA поверх двери): cta — 0…1 надпись с кровью уменьшается и уезжает наверх; ctaMode — без «ЧАСТЬ 2 →» и без ухода в темноту */
+export const End: React.FC<ShotP & { cta?: number; ctaMode?: boolean }> = ({ t, cta = 0, ctaMode = false }) => {
   const last = END_HITS.filter(h => h <= t).pop() ?? -9; const k = Math.max(0, 1 - (t - last) * 5); const [jx, jy] = [Math.sin(t * 90) * 14 * k, Math.cos(t * 71) * 10 * k];
   const slam = (h: number) => t < h ? 0 : 1; const sc = (h: number) => t < h ? 2 : lerp(1.5, 1, clamp((t - h) / .08));
   const feet = ease(t, .3, 1.6); const red = t > END_HITS[2] ? 1 : 0;
@@ -255,6 +256,7 @@ export const End: React.FC<ShotP> = ({ t }) => {
       {[0, 1].map(i => <rect key={i} x={lerp(760, 380, feet) + i * 150 + (i ? Math.sin(t * 6) * 6 : 0)} y={1676} width={110} height={10} fill="#000" />)}
       {/* пыль от ударов */}
       {Array.from({ length: 26 }, (_, i) => { const h = END_HITS[i % 3]; if (t < h) return null; const a = t - h, x = 60 + ((i * 397) % 960); return <circle key={i} cx={x + Math.sin(i + a * 3) * 10} cy={-20 + a * a * 900 + (i % 5) * 20} r={2 + (i % 3)} fill="#c9b48a" opacity={Math.max(0, .7 - a * .5)} />; })}
+      <g transform={`translate(540,${lerp(860, 205, cta)}) scale(${lerp(1, .4, cta)}) translate(-540,-860)`}>
       {/* слова влетают на ударах */}
       <g style={{ filter: `drop-shadow(0 0 ${20 + k * 40}px rgba(229,56,59,.8))` }}>
         <text x={540} y={760} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={170} fill={red ? '#ff2a2a' : '#e5383b'} opacity={slam(END_HITS[0])} transform={`translate(540,700) scale(${sc(END_HITS[0])}) translate(-540,-700)`}>КТО-ТО</text>
@@ -263,9 +265,10 @@ export const End: React.FC<ShotP> = ({ t }) => {
       {[[0, 760, [200, 268, 372, 455, 590, 700, 812, 880]], [1, 960, [212, 300, 395, 470, 560, 655, 760, 860]]].map(([w, by, xs]) => { const h = END_HITS[w as number]; if (t < h + .1) return null;
         return (xs as number[]).map((x, i) => { const sp = .5 + ((i * 37 + (w as number) * 11) % 10) / 10, dl = ((i * 53) % 7) * .05; const a = clamp((t - h - .1 - dl) / 1.6); const len = (30 + ((i * 71) % 9) * 26) * (1 - Math.pow(1 - a, 2)) * sp + 6; const wd = 7 + (i % 3) * 4;
           return <g key={`${w}-${i}`} fill="#b0101a"><rect x={x - wd / 2} y={(by as number) - 14} width={wd} height={len + 4} rx={wd / 2} /><ellipse cx={x} cy={(by as number) - 10 + len} rx={wd * .8} ry={wd} /><ellipse cx={x - wd * .2} cy={(by as number) - 12 + len} rx={wd * .2} ry={wd * .35} fill="#ff8a8a" opacity={.6} /></g>; }); })}
+      </g>
     </g>
-    <text x={540} y={1800} textAnchor="middle" fontFamily="Unb" fontWeight={800} fontSize={54} fill="#f4f1ea" letterSpacing={4} opacity={win(t, 1.4, 1.6)}>ЧАСТЬ 2 →</text>
-  </svg><Pulse t={t} bpm={150} o={.8} /><AbsoluteFill style={{ background: '#000', opacity: ease(t, 1.75, 2.2) }} />{/* V6: «резкий обрыв» — уход в темноту перед CTA */}</AbsoluteFill>);
+    <text x={540} y={1800} textAnchor="middle" fontFamily="Unb" fontWeight={800} fontSize={54} fill="#f4f1ea" letterSpacing={4} opacity={ctaMode ? 0 : win(t, 1.4, 1.6)}>ЧАСТЬ 2 →</text>
+  </svg><Pulse t={t} bpm={150} o={.8} /><AbsoluteFill style={{ background: '#000', opacity: ctaMode ? 0 : ease(t, 1.75, 2.2) }} />{/* V6: «резкий обрыв» — уход в темноту перед CTA */}</AbsoluteFill>);
 };
 
 // ── 34. CTA v11: три бирки «ДЕЛО БЛЭКАУТ» (как улики) падают на нитке по очереди: лайк / коммент / подписка ──
