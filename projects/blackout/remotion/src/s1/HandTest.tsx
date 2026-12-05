@@ -6,7 +6,7 @@ import { RigDefs, lightOf, Person, LOOKS, Who } from './rig';
 import { CloseArm, HandVCtx, ArmSpec as ArmT } from './arm';
 import { WatchFace } from './ui';
 
-let VNEW = 4; // правая колонка: 4 — кисти пользователя (hand4), 3 — рисованные кисти (hand3), 2 — кодовые (hand2)
+let VNEW = 5; // правая колонка: 4 — кисти пользователя (hand4), 3 — рисованные кисти (hand3), 2 — кодовые (hand2)
 type Row = { foc?: [number, number]; zoom?: number; lbl: string; who: Who; arms: [ArmT?, ArmT?]; hx?: number; expr?: any; y0?: number; close?: (id: string) => React.ReactNode };
 const Cell: React.FC<{ r: Row; v: number; x: number; y: number; t: number; h: number }> = ({ r, v, x, y, t, h }) => (
   <HandVCtx.Provider value={v}>

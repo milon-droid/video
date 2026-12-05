@@ -108,7 +108,7 @@ export const Hand: React.FC<{ pose: HandPose; view?: HandView; flip: number; k: 
 
 export const HandVCtx = React.createContext<number | null>(null); // версия кисти для поддерева (сравнения «было/стало»)
 const HandX: React.FC<React.ComponentProps<typeof Hand> & { abs?: number }> = ({ abs, ...p }) => { const v = React.useContext(HandVCtx) ?? HAND_V;
-  return v === 4 && hasSprite(p.pose) ? <Hand4 {...p} abs={abs} /> : v === 3 && hasPeep(p.pose) ? <Hand3 {...p} /> : v >= 2 ? <Hand2 {...p} /> : <Hand {...p} />; };
+  return v >= 4 && hasSprite(p.pose, v) ? <Hand4 {...p} abs={abs} set={v} /> : v === 3 && hasPeep(p.pose) ? <Hand3 {...p} /> : v >= 2 ? <Hand2 {...p} /> : <Hand {...p} />; };
 
 // ── сегмент руки: сужение к локтю и запястью, утолщение у дельты / мышцы предплечья ──
 export const taper = (ax: number, ay: number, bx: number, by: number, ra: number, rm: number, rb: number, m = .32, capA = 1, capB = 1) => {

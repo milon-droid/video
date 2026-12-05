@@ -10,7 +10,7 @@ import S from './handSprites.json';
 type Sp = { w: number; h: number; wrist: [number, number]; ang: number; width: number; obj: boolean; skin: [number, number, number] };
 const SP = S as unknown as Record<string, Sp>;
 // grip — точка хвата в пикселях рисунка, rot — поворот предмета (град.) в системе рисунка; front — предмет поверх кисти (миска на ладони)
-type Use = { n: string; bend?: number; sc?: number; grip?: { c: [number, number]; rot: number; front?: boolean; upright?: boolean }; noObj?: boolean; noItem?: boolean; cupHandle?: boolean; up?: boolean };
+type Use = { n: string; bend?: number; sc?: number; grip?: { c: [number, number]; rot: number; front?: boolean; upright?: boolean }; noObj?: boolean; noItem?: boolean; cupHandle?: boolean; up?: boolean; mx?: boolean };
 const MAP: Partial<Record<HandPose, Use>> = {
   relaxed: { n: 'relaxed' }, fist: { n: 'fist' }, open_palm: { n: 'open5' }, stop: { n: 'stop' }, presenting: { n: 'presenting' },
   point_up: { n: 'point_up' }, point_side: { n: 'point_flat' }, point_down: { n: 'point_b' }, thumbs_up: { n: 'thumbs_up' }, hip_rest: { n: 'fist_flat' },
@@ -23,17 +23,34 @@ const MAP: Partial<Record<HandPose, Use>> = {
   bowl_support: { n: 'palm_up2', grip: { c: [80, 28], rot: 0, front: true, upright: true } },
   watch_check: { n: 'watch_reach' },
 };
+// v5 — лист 3 (кисти героев, реквизит — сериальный: предмет рига в точке нарисованного предмета)
+const MAP5: Partial<Record<HandPose, Use>> = {
+  relaxed: { n: 'd_hang' }, fist: { n: 'b_fist' }, open_palm: { n: 'd_stop' }, stop: { n: 'a_stop' }, presenting: { n: 'd_present' },
+  point_up: { n: 'a_point_up' }, point_down: { n: 'a_point_down' }, point_side: { n: 'd_point' }, tv_point: { n: 'd_point', bend: -45 },
+  thumbs_up: { n: 'thumbs_up' }, hip_rest: { n: 'fist_flat' }, wave: { n: 'b_wave' }, pinch: { n: 'a_pinch' }, watch_tap: { n: 'd_point' },
+  smooth_cloth: { n: 'd_smooth' }, watch_check: { n: 'a_watch_fist' },
+  phone_grip: { n: 'b_phone', grip: { c: [159, 91], rot: 188 }, up: true }, phone_tap: { n: 'b_phone', grip: { c: [159, 91], rot: 188 }, up: true },
+  remote_grip: { n: 'b_remote', grip: { c: [168, 45], rot: 15 } },
+  cup_grip: { n: 'b_mug', grip: { c: [181, 65], rot: 0, upright: true }, mx: true },
+  paper_grip: { n: 'a_pinch', grip: { c: [150, 40], rot: 0 } },
+  bowl_support: { n: 'b_palm_up', grip: { c: [120, 30], rot: 0, front: true, upright: true } },
+};
 const PALM = 85; // ширина ладони на листе, px
-export const hasSprite = (p: HandPose) => !!MAP[p];
+export const hasSprite = (p: HandPose, set = 4) => !!(set === 5 ? MAP5 : MAP)[p];
 const hex = (c: string) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-export const Hand4: React.FC<{ pose: HandPose; flip: number; k: number; lt: LT; skin: string; item?: React.ReactNode; abs?: number }> = ({ pose, flip, k, lt, skin, item, abs = 0 }) => {
-  const uid = 'h4' + useId().replace(/[^a-zA-Z0-9]/g, ''); const u = MAP[pose]!; const g = SP[u.n];
+export const Hand4: React.FC<{ pose: HandPose; flip: number; k: number; lt: LT; skin: string; item?: React.ReactNode; abs?: number; set?: number }> = ({ pose, flip, k, lt, skin, item, abs = 0, set = 4 }) => {
+  const uid = 'h4' + useId().replace(/[^a-zA-Z0-9]/g, ''); const u = (set === 5 ? MAP5 : MAP)[pose]!; const g = SP[u.n];
   // up: телефон камерой вверх — если после поворота верх рисунка смотрит вниз, зеркалим кисть на другую сторону предплечья
   const th = (90 - g.ang + (u.bend ?? 0)) / 57.3; if (u.up && (flip * Math.sin(th) * Math.sin(abs / 57.3) - Math.cos(th) * Math.cos(abs / 57.3)) > 0) flip = -flip;
   const s = 62 * k / PALM * (u.sc ?? 1); const [r, gg, b] = hex(lt.lit ? lt.lit(skin) : skin); const [r0, g0, b0] = g.skin;
-  const it = item && !u.noItem ? (u.grip ? <g transform={`translate(${u.grip.c[0]},${u.grip.c[1]}) rotate(${u.grip.upright ? -abs * flip - (90 - g.ang + (u.bend ?? 0)) : u.grip.rot}) scale(${1 / s})`}>{u.cupHandle ? <g transform={`translate(${-64 * k},${6 * k})`}>{item}</g> : item}</g> : null) : null;
+  const it = item && !u.noItem ? (u.grip ? <g transform={`translate(${u.grip.c[0]},${u.grip.c[1]}) rotate(${u.grip.upright ? -abs * flip - (90 - g.ang + (u.bend ?? 0)) : u.grip.rot}) scale(${(u.mx ? -1 : 1) / s},${1 / s})`}>{u.cupHandle ? <g transform={`translate(${-64 * k},${6 * k})`}>{item}</g> : item}</g> : null) : null;
   return (<g>
-    <defs><filter id={uid} colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={`${r / r0} 0 0 0 0  0 ${gg / g0} 0 0 0  0 0 ${b / b0} 0 0  0 0 0 1 0`} /></filter></defs>
+    <defs><filter id={uid} colorInterpolationFilters="sRGB" x="-10%" y="-10%" width="120%" height="120%">
+      <feColorMatrix in="SourceGraphic" type="matrix" values={`${r / r0} 0 0 0 0  0 ${gg / g0} 0 0 0  0 0 ${b / b0} 0 0  0 0 0 1 0`} result="c" />
+      {/* единый контур как у тел героев: тёмный, ровной толщины — закрывает рваный край рисунка */}
+      <feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="linear" slope={3} /></feComponentTransfer>
+      <feMorphology in="a" operator="dilate" radius={1.7 * k / s} result="d" /><feFlood floodColor="#1a1020" /><feComposite in2="d" operator="in" result="o" />
+      <feMerge><feMergeNode in="o" /><feMergeNode in="c" /></feMerge></filter></defs>
     <g transform={`scale(${flip * s},${s}) rotate(${90 - g.ang + (u.bend ?? 0)}) translate(${-g.wrist[0]},${-g.wrist[1]})`}>
       {!u.grip?.front && it}
       {g.obj && !u.noObj && <image href={staticFile(`hands/${u.n}.obj.png`)} width={g.w} height={g.h} />}
