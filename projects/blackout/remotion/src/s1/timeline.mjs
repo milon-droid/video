@@ -268,7 +268,7 @@ CUES.push({ t: +(S('tvOn') + 2.66).toFixed(2), ...F('lebanese-wedding-zaffeh-hay
 CUES.push({ t: +(S('tvOn') + 5.0).toFixed(2), ...F('in-other-news-758e3b.mp3', .6, 0, 3.2, .02, 1.0), dt: undefined });
 // v11b: голос ElevenLabs — по началу реплики; микшер сам приглушает фон под голосом
 export const VO_ON = true; // v16: «пока без озвучки» // v11b: пока без голоса (тайминг уже под голос — потом только пересвести звук и наложить)
-VO.forEach(v => VO_ON && VO_DUR[v.id] && CUES.push({ t: +v.t.toFixed(3), type: 'file', path: 'projects/blackout/assets/vo/s1/' + v.id + '-fit.wav', gain: v.who === 'alik' ? 1.3 : 1.0, from: 0, dur: VO_DUR[v.id], fin: .01, fout: .05, voice: true }));
+VO.forEach(v => VO_ON && VO_DUR[v.id] && CUES.push({ t: +v.t.toFixed(3), type: 'file', path: 'projects/blackout/assets/vo/s1/' + v.id + '-fit.wav', gain: 1.0, from: 0, dur: VO_DUR[v.id], fin: .01, fout: .05, voice: true }));
 // звон улики
 // v12: «нет звукового сопровождения улик» — под анимацию карточки (ui.tsx Clues): падение → печать текста → штамп «УЛИКА» → улёт в счётчик
 CLUES.forEach(c => { const L = (dt, id, gain) => CUES.push({ t: +(c.t + dt).toFixed(3), type: 'lib', id, gain });
