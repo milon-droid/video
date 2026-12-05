@@ -28,6 +28,8 @@ for k, t in cap.items():
     norm = lambda x: re.sub(r'[^а-яёa-z]', '', re.sub(r'\[.*?\]', '', x).replace('\u0301', '').lower())
     tb = TAB.get(k); tags = ''.join(re.findall(r'\[[^\]]*\]\s*', (tb or '').split(']')[0] + ']')) if tb and tb.startswith('[') else ''
     txt = tb if tb and norm(tb) == norm(plain) else (tags + plain)  # V7: устаревший текст в таблице — берём только эмоцию, текст из ролика
+    if k == 't4': txt = tb  # ручная поправка произношения (Актюбе, О-ра́л)
+    if MODEL.get(who[k], 'eleven_multilingual_v2') != 'eleven_v3': txt = re.sub(r'\[[^\]]*\]\s*', '', txt)  # теги эмоций понимает только v3, v2 читает их вслух
     for a, b in FIX.items(): txt = txt.replace(a, b)
     f = out + k + '.mp3'
     if os.environ.get('FORCE') or not os.path.exists(f):

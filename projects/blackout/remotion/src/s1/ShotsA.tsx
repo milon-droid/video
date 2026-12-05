@@ -9,7 +9,7 @@ import { Back } from './ShotsB';
 import { CloseArm } from './arm';
 import { Wisps } from './props';
 import { Kitchen, Facade, CityView, Layer, View, Crows, IronBoard, IronItem, Hallway } from './sets';
-import { ChatScreen, WatchFace, ARU_HIST } from './ui';
+import { ChatScreen, WatchFace, ARU_HIST, glass, Corners, Shine, WHO_COL } from './ui';
 import { DoshMacro } from './cook';
 import { Studio, Lower, TvFrame, Glitch } from './tv';
 import { usePlates, PImg, Cam, Flock, FlockShadows, TreeShadow, Landmark, WaveCity, flick } from './plates';
@@ -418,31 +418,28 @@ export const BurnShot: React.FC<ShotP> = ({ t, T }) => {
 
 
 // ── V7: «У него всегда есть план» — Алихан за столом учится: лампа, ноутбук, тетрадь, над столом доска с планом на стикерах (пункты зачёркиваются) ──
-const PLAN = [['ПН', 'пределы'], ['ВТ', 'производные'], ['СР', 'интегралы'], ['ЧТ', 'ряды'], ['ПТ', 'РУБЕЖКА 9:00']];
+const PLAN = [['ПН', 'Пределы'], ['ВТ', 'Производные'], ['СР', 'Интегралы'], ['ЧТ', 'Ряды Тейлора'], ['ПТ', 'Рубежка · 09:00']];
 export const PlanShot: React.FC<ShotP> = ({ t, T }) => {
   const t0 = VO_AT('n4') + VD.n4 * .55; const lt = Math.max(0, T - t0); const v: View = { cx: 520, cy: 760, z: lerp(1.45, 1.58, clamp(lt / 3)) }; /* спиной за своим столом, как во всей серии; на «план» оборачивается к доске */
   const done = Math.min(PLAN.length - 1, 2 + Math.floor(lt / .9));
   return (<AbsoluteFill><Frame bg="#140f0c">
-    <Kitchen ironUp={false} t={t} v={v} mid={<><Layer v={v}>
-      {/* доска над столом: пробка, стикеры по дням, красная нитка к рубежке */}
-      <g transform="translate(500,500) scale(1.1)">
-        <rect x={-300} y={-150} width={600} height={300} rx={10} fill="#a8743f" stroke="#5a3a1c" strokeWidth={10} />
-        <rect x={-290} y={-140} width={580} height={280} fill="#b98450" opacity={.6} />
-        <text x={-270} y={-104} fontFamily="Unb" fontWeight={900} fontSize={30} fill="#2a1a0c">ПЛАН</text>
-        {PLAN.map(([d, w], i) => { const x = -270 + i * 110, y = -70 + (i % 2) * 22, last = i === PLAN.length - 1; const ok = i < done;
-          return <g key={i} transform={`translate(${x},${y}) rotate(${(i % 2 ? 3 : -3)})`}>
-            <rect width={98} height={98} fill={last ? '#ff8a8a' : ['#fff27a', '#9ee6a8', '#8fd0ff', '#ffc27a'][i % 4]} />
-            <circle cx={49} cy={6} r={6} fill="#c62828" />
-            <text x={49} y={36} textAnchor="middle" fontFamily="Int" fontWeight={800} fontSize={22} fill="#222">{d}</text>
-            <text x={49} y={66} textAnchor="middle" fontFamily="Int" fontWeight={600} fontSize={last ? 13 : 15} fill="#222">{w}</text>
-            {ok && <path d={`M10,60 L${10 + 78 * clamp((lt - (i - 2) * .9 + 1) / .3)},54`} stroke="#c62828" strokeWidth={5} strokeLinecap="round" />}
-            {ok && <path d="M66,80 l8,8 l16,-18" stroke="#2e9b5a" strokeWidth={6} fill="none" strokeLinecap="round" />}
-          </g>; })}
-        <path d="M-221,-60 Q0,40 270,-40" stroke="#c62828" strokeWidth={3} fill="none" opacity={.8} />
-      </g>
-    </Layer>
+    <Kitchen ironUp={false} t={t} v={v} mid={<>
       <Trio t={t} T={T} v={v} beka={false} dias={false} alik={{ desk: true, turn: -.6 + .35 * win(lt, .9, 1.2) * (1 - win(lt, 1.9, 2.2)) }} /></>} />
-  </Frame></AbsoluteFill>);
+  </Frame>
+    {/* V7: «план дай как интерфейс, в таком же стиле» — карточка в стиле досье/интерфейсов серии: стекло, цветная кромка, полоса-штрих, блик; пункты по дням отмечаются, прогресс растёт */}
+    {(() => { const col = WHO_COL.alik, k = spr(lt, 0, { damping: 14, stiffness: 190 }); const prog = (done + clamp((lt % .9) / .3) * (done < PLAN.length - 1 ? 1 : 0)) / PLAN.length;
+      return <div style={{ position: 'absolute', left: 110, top: 230, width: 860, transform: `translateY(${(1 - k) * -60}px)`, opacity: clamp(k * 1.5) }}>
+        <div style={{ ...glass(col), borderRadius: 18, padding: '22px 30px 26px', borderLeft: `10px solid ${col}` }}><Corners col={col} sz={14} /><Shine t={lt} />
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 16 }}><div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 54, color: col, letterSpacing: 2 }}>ПЛАН</div>
+            <div style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 22, color: 'rgba(255,255,255,.55)', letterSpacing: 2 }}>К РУБЕЖКЕ</div></div>
+          {PLAN.map(([d, w], i) => { const last = i === PLAN.length - 1, ok = i < done; const rk = out(win(lt, .1 + i * .08, .4 + i * .08));
+            return <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 18, marginTop: 14, opacity: clamp(rk * 2), transform: `translateX(${(1 - rk) * -30}px)` }}>
+              <div style={{ width: 40, height: 40, borderRadius: 8, border: `3px solid ${ok ? '#4fd08a' : last ? '#ff5a5a' : 'rgba(255,255,255,.4)'}`, background: ok ? '#2e9b5a' : 'transparent', color: '#fff', fontSize: 30, fontWeight: 900, lineHeight: '36px', textAlign: 'center', flexShrink: 0 }}>{ok ? '✓' : ''}</div>
+              <div style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 28, color: last ? '#ff7a7a' : col, width: 60 }}>{d}</div>
+              <div style={{ fontFamily: 'Rub', fontWeight: 700, fontSize: 34, color: ok ? 'rgba(241,236,226,.5)' : last ? '#ff8a8a' : '#f1ece2', textDecoration: ok ? 'line-through' : 'none' }}>{w}</div></div>; })}
+          <div style={{ marginTop: 20, height: 12, borderRadius: 6, background: 'rgba(255,255,255,.12)' }}><div style={{ width: `${prog * 100}%`, height: '100%', borderRadius: 6, background: col }} /></div>
+        </div></div>; })()}
+  </AbsoluteFill>);
 };
 
 // ── V7: «Сам он — из Атырау» — крупно Бека на кухне (тот же свет и стакан), довольная улыбка, лёгкий наезд ──
