@@ -2,7 +2,7 @@
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import '../fonts';
-import { SHOTS, SHOT, CAPS, DUR, clockAt, SPEED } from './timeline.mjs';
+import { SHOTS, SHOT, CAPS, DUR, clockAt, SPEED, TVON_LEAD } from './timeline.mjs';
 import { setKtv } from './sets';
 import * as A from './ShotsA';
 import * as B from './ShotsB';
@@ -24,7 +24,7 @@ const CamFx: React.FC<{ id: string; t: number; dur: number; children: React.Reac
   if (!TENSE.has(id)) return <>{children}</>; const p = Math.min(1, t / Math.max(.5, dur)); const z = 1 + .045 * p * p * (3 - 2 * p);
   const bx = Math.sin(t * 1.3) * 5 + Math.sin(t * 3.1 + 1) * 2, by = Math.sin(t * 1.1 + 2) * 4; const w = WHIP[id]; const wk = w ? Math.max(0, 1 - t / .2) : 0;
   return <AbsoluteFill style={{ transform: `translate(${bx + w * wk * wk * 380}px,${by}px) scale(${z})`, filter: wk > .05 ? `blur(${(wk * 14).toFixed(1)}px)` : undefined }}>{children}</AbsoluteFill>; };
-const ShotAt: React.FC<{ id: string; a: number; dur: number }> = ({ id, a, dur }) => { const f = useCurrentFrame(), { fps } = useVideoConfig(); const Comp = MAP[id]; const sp = (SPEED as any)[id] || 1; setKtv(a + f / fps < SHOT.tvOn.a + 1.65 ? a + f / fps : null);
+const ShotAt: React.FC<{ id: string; a: number; dur: number }> = ({ id, a, dur }) => { const f = useCurrentFrame(), { fps } = useVideoConfig(); const Comp = MAP[id]; const sp = (SPEED as any)[id] || 1; setKtv(a + f / fps < SHOT.tvOn.a + 1.65 + TVON_LEAD /* V7f: «че тут телик выключен?» — шоу идёт до щелчка пульта */ ? a + f / fps : null);
   return Comp ? <CamFx id={id} t={f / fps} dur={dur}><Comp t={f / fps * sp} T={a + f / fps} dur={dur * sp} /></CamFx> : <AbsoluteFill style={{ background: '#222', color: '#fff', fontSize: 80, alignItems: 'center', justifyContent: 'center', display: 'flex' }}>{id}</AbsoluteFill>; };
 const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVideoConfig(), T = f / fps;
   const cur = (SHOTS as any[]).find(s => T >= s.a && T < s.b) || SHOTS[SHOTS.length - 1]; const ck = clockAt(T);
