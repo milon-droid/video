@@ -100,7 +100,7 @@ export const SPEC = [
   // v16: ещё кадр — истребитель проносится над всем городом
   ['jetCity', 2.6, [['n8', .2]], [[0, 'jet', 1.0, { dur: 3.0, peak: .5 }], [.6, 'bass-rumble-medium', .35], [1.1, 'horn', .1, { dur: .4 }]], { clock: '20:01', net: 1 }],
   ['shake', 2.2, [['d2', .25]], [[0, 'rattle', .4, { dur: 1.2 }], [0, 'tinkle', .4, { dur: 1.2 }], [.05, 'impact-medium-firm', .45], [.4, 'foley-glass-touch', .35]], { clock: '20:01', net: 1 }],
-  ['window', 5.0, [['a5', .4]], [[0, 'bsb-apartment-open-window', .45, { dur: 9 }], [.4, 'horn', .14, { dur: .5 }], [1.4, 'horn', .1, { dur: .3 }], [5.2, 'bass-rumble-medium', .3]], { clock: '20:01', net: 1 }],
+  ['window', 5.0, [['a5', .4]], [[.4, 'horn', .14, { dur: .5 }], [1.4, 'horn', .1, { dur: .3 }], [5.2, 'bass-rumble-medium', .3]], { clock: '20:01', net: 1 }],
   ['feed', 3.4, [['b6', 1.0]], [[.1, 'swipe-medium-soft', .45], [.5, 'swipe-medium-soft', .45], [1.0, 'digital-corrupt', .3], [1.4, 'oc-UIAlert_CasualPopsError_OS_01', .45]], { clock: '20:01', net: 0, netAt: .9 }],
   // v16b: ровный сплит — Диас пишет Аружан · часы деда встали · Бека звонит маме, не берёт (кадры dchat и mama убраны)
   // v17: сплит разбит на отдельные кадры: переписка → смарт-часы → часы деда встали → лица
@@ -116,7 +116,7 @@ export const SPEC = [
   ['off', 4.0, [['a12', 1.6, { l: 1 }]], [[0, 'bsb-crt-off', .6], [0, 'powerdown', .38, { dur: 1 }], [.8, 'click-rocker-firm', .7], [1.05, 'click-latch-firm', .6], [1.3, 'click-latch-medium', .55], [1.6, 'impact-deep-hard', .3], [3.6, 'time-clock', .5, { dur: 4.2 }]], { clock: '20:03', net: 0 }],
   ['wave', 9.0, [['w1', .4], ['w2', 3.0], ['n11', 5.6]], [[0, 'hum50', .16, { dur: 1.35 }], [1.3, 'impact-deep-soft', .4], [2.0, 'hum50', .16, { dur: .95 }], [2.9, 'impact-deep-soft', .42], [3.6, 'hum50', .18, { dur: .95 }], [4.5, 'impact-deep-soft', .45], [5.3, 'impact-deep-soft', 0.18], [5.66, 'impact-deep-soft', 0.21], [6.02, 'impact-deep-soft', 0.24], [6.38, 'impact-deep-soft', 0.27], [6.74, 'impact-deep-soft', 0.30], [7.1, 'impact-deep-soft', 0.33], [5.2, 'wind', .16, { dur: 4.6 }], [7.4, 'bass-rumble-long', .3], [8.6, 'impact-deep-soft', .4]], { clock: '20:03', net: 0 }],
   // v17 (правка: «один смотрит на улицу, что там тоже света нет, и отмечает в диалоге — Алихан»): новая реплика без голоса
-  ['awin', 5.1, [['a13', 2.1]], [[0, 'bsb-apartment-open-window', .4, { dur: 5.1 }], [.6, 'horn', .1, { dur: .4 }], [1.7, 'whoosh-fast-soft', .2], [3.5, 'foley-fabric-touch', .3]], { clock: '20:03', net: 0 }],
+  ['awin', 5.1, [['a13', 2.1]], [[.6, 'horn', .1, { dur: .4 }], [1.7, 'whoosh-fast-soft', .2], [3.5, 'foley-fabric-touch', .3]], { clock: '20:03', net: 0 }],
   ['go', 6.0, [['d8', .15], ['d4', AF('d8', .15)], ['d5', AF('d4', .2)]], [[2.1, 'foley-fabric-slide', .8], [2.3, 'foley-fabric-touch', .6], [2.7, 'impact-light-soft', .4], [0, 'time-clock', .25, { dur: 6.0 }]], { clock: '20:03', net: 0 }],
   ['confess', 12.9, [['n12', .2], ['n17', 5.65], ['n21', 8.2]], [['type', .3, 2.4, .3], [2.6, 'notification-message-out-clear', .4], [3.2, 'oc-UIAlert_CasualPopsError_OS_01', .45], [5.6, 'charge', .5], [5.9, 'phone-vibrate-hand', .9], [6.0, 'notification-message-in-clear', .7], [7.4, 'notification-message-in-soft', .55], [7.9, 'whoosh-fast-soft', .3], [8.05, 'click-tap-firm', .35], [9.4, 'bsb-heartbeat-slow', .45, { dur: 3.0 }]], { clock: '20:03', net: 0, netFlash: [5.6, 8.4], speed: 1.2 }],
   ['black', 1.9, [['n20', .15]], [[.9, 'oc-FEETHmn_ShoeConcreteWalk_OS_01', .3], [1.5, 'oc-FEETHmn_ShoeConcreteWalk_OS_02', .38], [2.1, 'oc-FEETHmn_ShoeConcreteWalk_OS_03', .46], [2.7, 'oc-FEETHmn_ShoeConcreteWalk_OS_01', .55], [3.3, 'oc-FEETHmn_ShoeConcreteWalk_OS_02', .65], [0, 'bsb-heartbeat-slow', .45, { dur: 4.2 }]], { clock: null }], // v15: саспенс по теме — гул ЛЭП и треск тока нарастают, обрыв в стук
@@ -249,7 +249,7 @@ SHOTS.forEach(s => s.cues.forEach(c => {
   if (snd.includes('-') || snd.startsWith('oc') || snd.startsWith('bsb')) return CUES.push({ t, type: 'lib', id: snd, gain, ...(ex || {}) });
   const r = REAL(s.id, snd, gain, ex || {}); CUES.push(r ? { t: +(t + (r.dt || 0)).toFixed(3), ...r, dt: undefined } : { t, type: snd, gain, ...(ex || {}) }); }));
 // гул города — до блэкаута, обрывается вместе со светом (зритель должен заметить, что он пропал)
-CUES.push({ t: S('under'), type: 'lib', id: 'bsb-apartment-open-window', gain: .16, dur: +(S('off') + .05 - S('under')).toFixed(2), offset: 20 }); // V6: «постоянный шум до землетрясения, как утюг» — уличный фон шипел; на кухне только с толчков
+// V6: уличный фон «открытое окно» убран совсем («этот шум вообще убирай»)
 // v11: фоновые слои — тишина кухни ночью и холодильник гудят до блэкаута и обрываются вместе со светом; после — ветер и далёкая сирена
 { // v11b: фоновые слои оставлены (пользователь: «дополнительные что не мешали»)
 const OFF = S('off') + .05; // v13: быт обрывается вместе со светом
