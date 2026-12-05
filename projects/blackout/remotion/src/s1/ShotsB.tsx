@@ -16,7 +16,54 @@ import { ToyShow, Studio, Footage, MapNews, Lower, TvFrame, TVW, TVH } from './t
 
 // силуэт со спины (на фоне окна): голова, причёска, плечи, контровой свет
 // v16b: col — цветной вид со спины (Алихан сидит за компом в общих планах); иначе — силуэт против света
-export const Back: React.FC<{ who: Who; x: number; y: number; s?: number; rim?: string; t: number; turn?: number; col?: boolean }> = ({ who, x, y, s = 1, rim = '#9fc8ff', t, turn = 0, col }) => {
+export const Back: React.FC<{ who: Who; x: number; y: number; s?: number; rim?: string; t: number; turn?: number; col?: boolean; dark?: number; arms?: boolean }> = (p) => (p.col ? <BackCol {...p} /> : <BackSil {...p} />);
+// v18c: «спиной Алихан плоский, необъёмный, рисовка слабая; в темноте цвета должны тускнеть» — объёмная спина: свет окна спереди → спина в тени, холодный контур по краям,
+// фланель в клетку со складками, руки вдоль тела, кудри слоями с бликами; dark 0..1 — тускнеет к холодной темноте
+// кудри Алихана со спины: разный размер, плотная укладка, блики только сверху
+const CURLS: [number, number, number][] = [[-72, -36, 24], [-58, -78, 27], [-26, -104, 25], [12, -110, 28], [50, -94, 24], [74, -62, 26], [82, -24, 22], [-4, -72, 30], [-40, -56, 26], [38, -54, 28], [-56, 2, 28], [54, 6, 27], [2, -22, 31], [-24, 28, 27], [26, 32, 29], [-8, 64, 25], [38, 62, 22], [-46, 46, 23], [70, 34, 20], [-74, 26, 20]];
+const BackCol: React.FC<{ who: Who; x: number; y: number; s?: number; rim?: string; t: number; turn?: number; dark?: number; arms?: boolean }> = ({ who, x, y, s = 1, rim = '#bcd0ff', t, turn = 0, dark = 0, arms = true }) => {
+  const L = LOOKS[who]; const id = React.useId().replace(/:/g, ''); const br = Math.sin(t * 2 + x) * 3; const dk = (c: string) => mix(c, '#232c42', .08 + dark * .6);
+  const sw = L.sw, top = dk(L.top), top2 = dk(L.top2), skin = dk(L.skin), hair = dk(L.hair), hair2 = dk(L.hair2 || L.hair), rimO = .35 + dark * .45;
+  const torso = `M${-sw - 6},200 Q${-sw - 14},146 ${-sw * .55},134 Q0,124 ${sw * .55},134 Q${sw + 14},146 ${sw + 6},200 Q${sw * 1.02},450 ${sw * .94},700 L${-sw * .94},700 Q${-sw * 1.02},450 ${-sw},190Z`;
+  const arm = (k: number) => `M${k * sw * .98},180 Q${k * (sw + 30)},300 ${k * (sw + 26)},440 Q${k * (sw + 22)},560 ${k * (sw + 14)},610 L${k * (sw - 30)},614 Q${k * (sw - 22)},520 ${k * (sw - 30)},300Z`;
+  return (<g transform={`translate(${x},${y + br}) scale(${s})`}>
+    <defs><clipPath id={id + 'c'}><path d={torso} /><path d={arm(-1)} /><path d={arm(1)} /></clipPath>
+      <linearGradient id={id + 'g'} x1="0" x2="1"><stop offset="0" stopColor="#fff" stopOpacity=".16" /><stop offset=".25" stopColor="#000" stopOpacity="0" /><stop offset=".5" stopColor="#000" stopOpacity=".28" /><stop offset=".75" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#fff" stopOpacity=".16" /></linearGradient>
+      <radialGradient id={id + 'h'} cx=".5" cy=".55" r=".6"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".35" /></radialGradient></defs>
+    {/* руки вдоль тела (за корпусом), кисти */}
+    {arms && [-1, 1].map(k => <g key={k}><path d={arm(k)} fill={top} /><ellipse cx={k * (sw - 8)} cy={640} rx={22} ry={34} fill={skin} /><path d={`M${k * (sw - 26)},600 Q${k * (sw - 8)},588 ${k * (sw + 12)},600`} stroke={top2} strokeWidth={6} fill="none" /></g>)}
+    <path d={torso} fill={top} />
+    {/* клетка фланели: вертикали и горизонтали, слегка по изгибу спины */}
+    <g clipPath={`url(#${id}c)`} opacity={.55}>{Array.from({ length: 9 }, (_, i) => { const xx = -sw * 1.3 + i * sw * .32; return <path key={'v' + i} d={`M${xx},130 Q${xx * 1.04},420 ${xx * .98},720`} stroke={top2} strokeWidth={i % 2 ? 6 : 16} fill="none" />; })}
+      {Array.from({ length: 8 }, (_, i) => { const yy = 170 + i * 76; return <path key={'h' + i} d={`M${-sw * 1.4},${yy} Q0,${yy + 14} ${sw * 1.4},${yy}`} stroke={top2} strokeWidth={i % 2 ? 6 : 16} fill="none" />; })}
+      {Array.from({ length: 5 }, (_, i) => { const yy = 208 + i * 152; return <path key={'l' + i} d={`M${-sw * 1.4},${yy} Q0,${yy + 14} ${sw * 1.4},${yy}`} stroke="#fff" strokeOpacity={.08} strokeWidth={4} fill="none" />; })}</g>
+    {/* объём: тень по центру спины, лопатки, складки, кокетка */}
+    <path d={torso} fill={`url(#${id}g)`} />
+    <path d={`M${-sw * .55},250 Q${-sw * .3},330 ${-sw * .12},300 M${sw * .55},250 Q${sw * .3},330 ${sw * .12},300`} stroke="#000" strokeOpacity={.22} strokeWidth={8} fill="none" strokeLinecap="round" />
+    <path d={`M${-sw * .2},420 Q${-sw * .1},560 ${-sw * .25},690 M${sw * .3},460 Q${sw * .2},580 ${sw * .32},690 M0,330 L0,700`} stroke="#000" strokeOpacity={.16} strokeWidth={6} fill="none" />
+    <path d={`M${-sw * .95},226 Q0,250 ${sw * .95},226`} stroke={top2} strokeWidth={8} fill="none" opacity={.8} />
+    <path d={`M${-sw * .6},142 Q0,176 ${sw * .6},142 L${sw * .5},150 Q0,186 ${-sw * .5},150Z`} fill={top2} />
+    <path d={`M${-sw * .94},690 Q0,710 ${sw * .94},690 L${sw * .94},700 L${-sw * .94},700Z`} fill={top2} />
+    {/* шея с тенью от волос */}
+    <path d="M-34,58 L-38,150 Q0,160 38,150 L34,58Z" fill={skin} /><path d="M-34,58 L-36,110 Q0,120 36,110 L34,58Z" fill="#000" opacity={.25} />
+    {/* голова: затылок, уши, кудри слоями */}
+    <g transform={`rotate(${turn * 8})`}>
+      <ellipse cx={0} cy={-10} rx={84} ry={104} fill={skin} />
+      {[-1, 1].map(k => <g key={k}><ellipse cx={k * 84} cy={6} rx={15} ry={24} fill={skin} /><path d={`M${k * 80},-8 Q${k * 92},6 ${k * 82},22`} stroke="#000" strokeOpacity={.25} strokeWidth={4} fill="none" /></g>)}
+      {who === 'alik' ? <g>
+        {[[-74, -20], [-80, 20], [-66, 52], [74, -20], [80, 20], [66, 52], [-40, 70], [0, 80], [40, 70]].map(([a, b], i) => <circle key={'n' + i} cx={a} cy={b} r={26} fill={mix(hair, '#000', .25)} />)}
+        {CURLS.map(([a, b, r], i) => <g key={i}><circle cx={a} cy={b} r={r} fill={hair} /><circle cx={a + r * .25} cy={b + r * .3} r={r * .55} fill="#000" opacity={.12} />{b < 10 && <path d={`M${a - r * .55},${b - r * .3} q${r * .5},${-r * .55} ${r},${-r * .1}`} stroke={hair2} strokeWidth={4} fill="none" strokeLinecap="round" opacity={.55} />}</g>)}
+        <circle cx={0} cy={-10} r={110} fill={`url(#${id}h)`} />
+      </g> : <path d="M-86,-20 Q-96,-110 -10,-124 Q80,-130 92,-40 Q96,40 60,74 Q0,96 -60,74 Q-96,40 -86,-20Z" fill={hair} />}
+      {L.glasses && <path d="M-92,-4 L-62,-4 M62,-4 L92,-4" stroke="#222" strokeWidth={5} />}
+      {[-1, 1].map(k => <path key={k} d={`M${k * 60},-96 Q${k * 100},-50 ${k * 96},30`} stroke={rim} strokeWidth={6} opacity={rimO} fill="none" strokeLinecap="round" />)}
+    </g>
+    {/* холодный контур от окна по краям */}
+    <path d={torso} fill="none" stroke={rim} strokeWidth={5} opacity={rimO} />
+    {arms && [-1, 1].map(k => <path key={k} d={`M${k * (sw + 28)},300 Q${k * (sw + 26)},440 ${k * (sw + 14)},610`} stroke={rim} strokeWidth={5} opacity={rimO} fill="none" />)}
+  </g>);
+};
+const BackSil: React.FC<{ who: Who; x: number; y: number; s?: number; rim?: string; t: number; turn?: number; col?: boolean }> = ({ who, x, y, s = 1, rim = '#9fc8ff', t, turn = 0, col }) => {
   const L = LOOKS[who]; const br = Math.sin(t * 2 + x) * 3; const c0 = '#07080d'; const c = col ? L.hair : c0; const cT = col ? L.top : c0, cS = col ? L.skin : c0;
   const hair = who === 'alik' ? <g>{[[-70, -40], [-60, -80], [-30, -105], [10, -112], [48, -98], [72, -66], [80, -30], [0, -70], [-36, -60], [40, -60]].map(([a, b], i) => <circle key={i} cx={a} cy={b} r={26} fill={c} />)}</g>
     : who === 'beka' ? null : <path d="M-86,-20 Q-96,-110 -10,-124 Q80,-130 92,-40 Q96,-10 86,10 L-86,10Z" fill={c} />;

@@ -290,7 +290,7 @@ export const CupMacro: React.FC<{ t: number }> = ({ t }) => {
     <path d={body} fill="url(#cmBody)" />
     <path d={band(1010, 1150)} fill="url(#cmBand)" />
     <path d={band(1172, 1190)} fill="url(#cmBand)" opacity={.85} />
-    <path id="cmArc" d={`M${540 - wAt(1112) * .8},1112 A${wAt(1112) * .9},${ryAt(1112) * .9} 0 0 0 ${540 + wAt(1112) * .8},1112`} fill="none" />
+    <path id="cmArc" d={`M${540 - wAt(1119) * .85},${1119 + ryAt(1119) * .527} A${wAt(1119)},${ryAt(1119)} 0 0 0 ${540 + wAt(1119) * .85},${1119 + ryAt(1119) * .527}`} fill="none" />{/* v18c: надпись по центру жёлтой полосы и по её изгибу */}
     <text fontFamily="Unb" fontWeight={900} fontSize={66} fill="#8a1016" letterSpacing={3}><textPath href="#cmArc" startOffset="50%" textAnchor="middle">ДОШИРАК</textPath></text>
     <path d={band(1290, 1300)} fill="#2a0604" opacity={.35} />
     {/* рифление и капли конденсата */}

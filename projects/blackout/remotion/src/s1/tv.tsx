@@ -86,9 +86,9 @@ export const ToyShow: React.FC<{ t: number }> = ({ t }) => (<g>
 // с въездом шторкой; ведущая чуть кивает и поворачивает голову на ударных словах (ТЗ)
 const CH_RED = '#d8141c', CH_NAVY = '#07112a', CH_GOLD = '#ffc65a';
 export const ChannelBug: React.FC<{ t: number }> = ({ t }) => { const blink = Math.floor(t * 2) % 2 === 0; return (<g>
-  <g transform="translate(78,56)"><rect width={176} height={64} rx={6} fill={CH_RED} /><rect x={6} y={6} width={58} height={52} rx={4} fill="#fff" /><text x={35} y={46} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={34} fill={CH_RED}>24</text>
+  <g transform="translate(78,56)"><rect width={232} height={64} rx={6} fill={CH_RED} />{/* v18c: текст внутри плашки */}<rect x={6} y={6} width={58} height={52} rx={4} fill="#fff" /><text x={35} y={46} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={34} fill={CH_RED}>24</text>
     <text x={76} y={30} fontFamily="Unb" fontWeight={900} fontSize={20} fill="#fff" letterSpacing={1}>НОВОСТИ</text><text x={76} y={52} fontFamily="Int" fontWeight={600} fontSize={16} fill="#ffd0d0" letterSpacing={2}>КАЗАХСТАН</text></g>
-  <g transform={`translate(${TVW - 300},62)`}>{/* v18b: «не влезают» — шапка дальше от скруглённых углов экрана */}<rect width={210} height={50} rx={25} fill="rgba(0,0,0,.55)" stroke={CH_RED} strokeWidth={3} /><circle cx={30} cy={25} r={10} fill={CH_RED} opacity={blink ? 1 : .3} />
+  <g transform={`translate(${TVW - 350},62)`}>{/* v18b: «не влезают» — шапка дальше от скруглённых углов экрана */}<rect width={262} height={50} rx={25} fill="rgba(0,0,0,.55)" stroke={CH_RED} strokeWidth={3} /><circle cx={30} cy={25} r={10} fill={CH_RED} opacity={blink ? 1 : .3} />
     <text x={50} y={33} fontFamily="Unb" fontWeight={800} fontSize={20} fill="#fff" letterSpacing={1}>ПРЯМОЙ ЭФИР</text></g></g>); };
 export const Lower: React.FC<{ t: number; ticker?: string; title?: string; panic?: number; sub?: string }> = ({ t, ticker = 'АНОМАЛЬНЫЕ ГРОЗЫ • ОТКЛЮЧЕНИЯ СВЕТА В ЕВРОПЕ • ВОЛГОГРАД • ЮГ РОССИИ • КАВКАЗ • ', title = 'ЭКСТРЕННЫЙ ВЫПУСК', panic = 0, sub = 'Отключения света распространяются на восток' }) => {
   const wipe = ease(t, 0, .45, io); const blink = Math.floor(t * (2.5 + panic * 5)) % 2 === 0; const tsp = 220 * (1 + panic * 1.6); const sweep = ((t * .5) % 2.2) * TVW - 200;
@@ -97,7 +97,7 @@ export const Lower: React.FC<{ t: number; ticker?: string; title?: string; panic
     <defs><clipPath id="lwW"><rect x={0} y={480} width={TVW * wipe} height={300} /></clipPath><linearGradient id="lwBar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#dfe3ec" /></linearGradient></defs>
     <g clipPath="url(#lwW)">
       {/* ярус 1: «СРОЧНО» */}
-      <rect x={40} y={500} width={190} height={50} fill={blink && panic ? '#fff' : CH_GOLD} /><text x={135} y={536} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={26} fill={CH_NAVY} letterSpacing={2}>СРОЧНО</text>
+      <rect x={40} y={500} width={190} height={50} fill={CH_GOLD} />{/* v18c: «СРОЧНО» всегда на жёлтом */}<text x={135} y={536} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={26} fill={CH_NAVY} letterSpacing={2}>СРОЧНО</text>
       <rect x={230} y={500} width={8} height={50} fill={CH_RED} />
       {/* ярус 2: заголовок на белой плашке + красный блок с «24» */}
       <rect x={40} y={550} width={150} height={112} fill={CH_RED} /><text x={115} y={624} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={54} fill="#fff">24</text>

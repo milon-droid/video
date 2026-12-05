@@ -262,7 +262,7 @@ export const AlikWin: React.FC<ShotP> = ({ t: t0, T }) => { usePlates(['city-bla
   if (t0 < AW_WIDE) { const v: View = { cx: 1280, cy: 960, z: lerp(.6, .64, ease(t0, 0, AW_WIDE, io)), dx: 20, dy: -40 }; const L = { dark: 1 };
     return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
     <Kitchen t={t0} v={v} routerRed dark={1} monitor={false} ironOn={0}
-      mid={<><Layer v={v}><Back who="alik" x={AWX} y={AWY} s={.92} t={t0} turn={Math.sin(t0 * .7) * .08} rim="#bcd0ff" col /></Layer>
+      mid={<><Layer v={v}><Back who="alik" x={AWX} y={AWY} s={.92} t={t0} turn={Math.sin(t0 * .7) * .08} rim="#bcd0ff" col dark={.8} /></Layer>
         <Trio t={t0} T={T} v={v} L={L} alik={false}
           beka={{ pose: 'sit', y: 910, x: 900, expr: 'sad', look: [.3, .9], rimId: 'rimCold', arms: [{ hand: [-60, 340], pose: 'phone_grip', item: 'phone', itemOn: .4, wrist: 30 }, { hand: [100, 470], pose: 'relaxed' }] }}
           dias={{ x: 1640, expr: 'worried', hx: -.4, look: [-.8, -.1], rimId: 'rimCold', arms: [{ hand: [-40, 330], pose: 'phone_grip', item: 'phone', itemOn: .4, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }} /></>} />
