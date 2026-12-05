@@ -337,7 +337,15 @@ const ReactFace: React.FC<{ t: number; T: number; who: 'dias' | 'alik' | 'beka';
     <Person who={who} x={540 + jx} y={700 + jy} s={1.6} t={t} hx={hx} expr={expr as any} seed={who === 'dias' ? 1 : who === 'alik' ? 2 : 3} look={look} L={{ dark: .3 }} rimId="rimCold" talk={tk(who, T)}
       arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />{glow && <PhoneGlow x={540} y={1150} r={520} c={glow} o={.4} />}
     {pulse > 0 && (() => { const ph = (t * 110 / 60) % 1, beat = Math.exp(-ph * 9) + .6 * Math.exp(-Math.max(0, ph - .18) * 12) * (ph > .18 ? 1 : 0); /* V7d: тревога Алихана — пульс только на реакциях */
-      return <><defs><radialGradient id={'rfP' + who} cx=".5" cy=".36" r=".3"><stop offset=".45" stopColor="#ff0a1a" stopOpacity={0} /><stop offset="1" stopColor="#ff0a1a" stopOpacity={.45} /></radialGradient></defs><rect width={1080} height={1920} fill={`url(#rfP${who})`} opacity={pulse * (.35 + .65 * beat)} /></>; })()}</Frame></AbsoluteFill>); };
+      const K = [[0, 0], [.03, .25], [.06, -.35], [.1, 1], [.14, -.85], [.18, .6], [.21, -.3], [.23, 0], [1, 0]]; /* V7d: «добавь сюда пульс» — линия кардиомонитора по образцу пользователя */
+        const ecg = (q: number) => { for (let i = 1; i < K.length; i++) if (q <= K[i][0]) { const [a0, v0] = K[i - 1], [a1, v1] = K[i]; return v0 + (v1 - v0) * (q - a0) / (a1 - a0); } return 0; };
+        const PX = 820, X0 = 40, pps = 760, base = 865, amp = 95; const pts = Array.from({ length: 160 }, (_, i) => { const x = X0 + i * (PX - X0) / 159, tau = t - (PX - x) / pps, q = (((tau * 110 / 60) % 1) + 1) % 1; return `${x.toFixed(1)},${(base - amp * ecg(q)).toFixed(1)}`; }).join(' ');
+        const yp = base - amp * ecg((((t * 110 / 60) % 1) + 1) % 1);
+        const ecgEl = <g opacity={pulse}><defs><linearGradient id={'ecgF' + who} x1={X0} x2={PX} y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#ff2a3a" stopOpacity={0} /><stop offset=".55" stopColor="#ff2a3a" stopOpacity={.7} /><stop offset="1" stopColor="#ff2a3a" /></linearGradient></defs>
+          <polyline points={pts} fill="none" stroke={`url(#ecgF${who})`} strokeWidth={22} strokeLinejoin="round" opacity={.35} style={{ filter: 'blur(10px)' }} />
+          <polyline points={pts} fill="none" stroke={`url(#ecgF${who})`} strokeWidth={9} strokeLinejoin="round" strokeLinecap="round" />
+          <circle cx={PX} cy={yp} r={11} fill="#fff" /><circle cx={PX} cy={yp} r={26} fill="#ff2a3a" opacity={.5} style={{ filter: 'blur(8px)' }} /></g>;
+      return <>{ecgEl}<defs><radialGradient id={'rfP' + who} cx=".5" cy=".36" r=".3"><stop offset=".45" stopColor="#ff0a1a" stopOpacity={0} /><stop offset="1" stopColor="#ff0a1a" stopOpacity={.45} /></radialGradient></defs><rect width={1080} height={1920} fill={`url(#rfP${who})`} opacity={pulse * (.35 + .65 * beat)} /></>; })()}</Frame></AbsoluteFill>); };
 // v18d: сплит из трёх интерфейсов; говорящая панель ярче, остальные приглушены
 const TRIO_AT = { d3: .3, b7: 2.1, n9: 3.9 };
 export const TrioSplit: React.FC<ShotP> = ({ t, T }) => { const act = t < TRIO_AT.b7 - .1 ? 0 : t < TRIO_AT.n9 - .1 ? 1 : 2;
