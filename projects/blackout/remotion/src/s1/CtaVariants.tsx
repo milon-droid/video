@@ -11,10 +11,10 @@ import { ease, io, lerp, win } from '../anim';
 import { CtaTags, CTA_ITEMS, Peep, End } from './ShotsC';
 
 export const CT = 2.0; // конец кадра «КТО-ТО СТУЧИТ» (третий удар 1.12 + кровь стекает)
-export const CTA_T = 6.4; // длина CTA от первой бирки
-export const LEAD = { door: .45, board: .45, peep: 1.5 } as const; // переход: надпись уезжает / наезд в глазок
+export const CTA_T = 5.15; // V7f-2: «ровно 3:00» — свет по биркам быстрее (было 6.4) // длина CTA от первой бирки
+export const LEAD = { door: .35, board: .35, peep: 1.25 } as const; // переход: надпись уезжает / наезд в глазок
 export const ctaVDur = (v: keyof typeof LEAD) => CT + LEAD[v] + CTA_T;
-const FOC_AT = [1.55, 2.75, 3.95], ALL_AT = 5.15;
+const FOC_AT = [1.4, 2.3, 3.2], ALL_AT = 4.1;
 const focus = (t: number) => {
   if (t < FOC_AT[0] - .2) return [1, 1, 1];
   const all = ease(t, ALL_AT - .2, ALL_AT + .2);
@@ -65,7 +65,7 @@ const OnBoard: React.FC<{ t: number }> = ({ t }) => { const tt = t - CT - LEAD.b
   </AbsoluteFill>); };
 
 // ── B. Наезд в глазок: камера летит в глазок двери (540,640), за ним — пустой подъезд «рыбьим глазом» ──
-const ZOOM = 1.0; // наезд до глазка; дальше вид из глазка раскрывается (Peep: круг растёт 0….8)
+const ZOOM = .85; // наезд до глазка; дальше вид из глазка раскрывается (Peep: круг растёт 0….8)
 const OnPeep: React.FC<{ t: number }> = ({ t }) => { const z = t - CT; const tt = t - CT - LEAD.peep;
   const zk = ease(z, 0, ZOOM, (x: number) => x * x * x); const sc = Math.exp(lerp(0, Math.log(40), zk));
   const pt0 = z - ZOOM; const pt = pt0 < .95 ? Math.max(0, pt0) : .95 + .15 * (.5 + .5 * Math.sin((pt0 - .95) * .9 - Math.PI / 2));
