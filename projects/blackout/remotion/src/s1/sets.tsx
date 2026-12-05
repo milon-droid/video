@@ -81,7 +81,7 @@ const Room: React.FC<{ v: View; dk: (c: string) => string; id: string; dark: num
 
 // стол — коробка по точкам S: столешница с клеёнкой, кромка, ножки; дошираки стоят на столешнице
 const TABLE = { x0: 720, x1: 1580, fb: 1.065, ff: 1.16, y: 760 }; // v16b: стол, стулья и коврик — на .04 вперёд («холодос не открыть»)
-const Table3: React.FC<{ v: View; dk: (c: string) => string; id: string; t: number; boxes: number; spill: number; tr: number; under?: React.ReactNode }> = ({ v, dk, id, t, boxes, spill, tr, under }) => {
+const Table3: React.FC<{ v: View; dk: (c: string) => string; id: string; t: number; boxes: number; spill: number; tr: number; under?: React.ReactNode; noPuddle?: boolean }> = ({ v, dk, id, t, boxes, spill, tr, under, noPuddle }) => {
   const S0 = Sx(v), S = (X: number, Y: number, f: number) => { const p = S0(X, Y, f); return [p[0] + tr, p[1]] as [number, number]; }; const { x0, x1, fb, ff, y } = TABLE;
   const legs = [[x0 + 30, fb + .005], [x1 - 30, fb + .005], [x0 + 30, ff - .005], [x1 - 30, ff - .005]];
   const cupF = [ff - .045, ff - .06, ff - .045]; const cupX = [x0 + 220, (x0 + x1) / 2, x1 - 220];
@@ -98,15 +98,15 @@ const Table3: React.FC<{ v: View; dk: (c: string) => string; id: string; t: numb
     {Array.from({ length: boxes }, (_, i) => { const f = cupF[i % 3], X = cupX[i % 3]; const [bx0, by] = S(X, y - (spill ? Math.sin(t * 53 + i) * 2.5 * spill : 0), f); const bx = bx0 + (spill ? Math.sin(t * 47 + i * 2) * 5 * spill * v.z : 0); /* v18d: «не прыжок, а тряска» */ const k = v.z * f;
       const [, ty] = S(X, y - 10, f - .012); const rim = Math.max(4, Math.abs(by - ty) * 1.6);
       return (<g key={i} transform={`translate(${bx},${by - 50 * k})`}><NoodleCup t={t + i} k={k * .224} fork={i % 3 === 1} dk={dk} />{/* V4: вилка стоит в стакане Беки, в руке её нет */}</g>); })}
-    {spill > 0 && (() => { const [sx, sy] = S((x0 + x1) / 2, y, ff - .03); return <ellipse cx={sx} cy={sy} rx={90 * v.z} ry={20 * v.z} fill={dk('#e8c87a')} opacity={spill} />; })()}
+    {spill > 0 && !noPuddle && (() => { const [sx, sy] = S((x0 + x1) / 2, y, ff - .03); return <ellipse cx={sx} cy={sy} rx={90 * v.z} ry={20 * v.z} fill={dk('#e8c87a')} opacity={spill} />; })()}
   </g>);
 };
 
-export type KitchenP = { noTv?: boolean; t: number; v: View; dark?: number; tvOn?: React.ReactNode; tvLight?: number; swing?: number; mid?: React.ReactNode; front?: React.ReactNode; fore?: React.ReactNode;
+export type KitchenP = { noPuddle?: boolean; noTv?: boolean; t: number; v: View; dark?: number; tvOn?: React.ReactNode; tvLight?: number; swing?: number; mid?: React.ReactNode; front?: React.ReactNode; fore?: React.ReactNode;
   noTable?: boolean; boxes?: number; jetShadow?: number; monitor?: boolean; ironOn?: number; routerRed?: boolean; city?: { wave?: number; jet?: number }; spill?: number; tremble?: number; noIron?: boolean; noBoard?: boolean; ironUp?: boolean; mt?: number; ironX?: number; under?: React.ReactNode };
 // v16b: до переключения на новости по телику идёт кулинарное шоу (S1 выставляет время ролика)
 export let KTV: number | null = null; export const setKtv = (x: number | null) => { KTV = x; };
-export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn: tvOn0, tvLight: tvL0 = 0, swing = 0, mid, front, fore, noTable, boxes = 3, jetShadow = 0, monitor = true, ironOn = 1, routerRed, city, spill = 0, tremble = 0, noIron, noBoard, ironUp = true, noTv, mt, ironX, under }) => { usePlates(['city-lit.jpg', 'city-blackout.jpg']);
+export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn: tvOn0, tvLight: tvL0 = 0, swing = 0, mid, front, fore, noTable, boxes = 3, jetShadow = 0, monitor = true, ironOn = 1, routerRed, city, spill = 0, tremble = 0, noIron, noBoard, ironUp = true, noTv, mt, ironX, under, noPuddle }) => { usePlates(['city-lit.jpg', 'city-blackout.jpg']);
   const tvOn = tvOn0 ?? (KTV != null && dark < .5 ? <CookTV t={KTV} /> : undefined); const tvLight = tvOn0 ? tvL0 : tvOn ? Math.max(tvL0, .35) : tvL0;
   const id = useId().replace(/:/g, ''); const v = K2N(vOld); const dk = (c: string) => mix(c, '#04060c', dark * .9);
   const sw = Math.sin(t * 2.4) * swing; const tr = tremble ? Math.sin(t * 61) * tremble * v.z * 6 : 0;
@@ -243,7 +243,7 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn: tvOn0,
     <Layer v={v} f={1.03}>
       {!noBoard && <g transform="translate(1620,740)"><IronBoard t={t} dk={dk} ix={noIron ? null : ironX ?? (ironUp ? 95 : 190)} ironOn={ironOn > .5 && dark < .5 ? 1 : 0} up={ironUp ? 1 : 0} burn={ironUp ? 1 : 0} /></g>}
     </Layer>
-    {!noTable && <Table3 v={v} dk={dk} id={id} t={t} boxes={boxes} spill={spill} tr={tr} under={under} />}
+    {!noTable && <Table3 v={v} dk={dk} id={id} t={t} boxes={boxes} spill={spill} tr={tr} under={under} noPuddle={noPuddle} />}{/* V4: noPuddle — «сразу растёкся, а в следующем кадре нет»: дрожь без лужи */}
     {front}
     {/* v11: люстра с объёмом — латунный купол, цепь, шар-корпус, три изогнутых рожка, матовые плафоны-тюльпаны с градиентом, хрусталь */}
     <Layer v={v} f={1.07}>

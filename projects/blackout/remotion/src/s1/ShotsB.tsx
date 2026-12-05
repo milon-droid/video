@@ -66,7 +66,8 @@ const BackCol: React.FC<{ who: Who; x: number; y: number; s?: number; rim?: stri
 const BackSil: React.FC<{ who: Who; x: number; y: number; s?: number; rim?: string; t: number; turn?: number; col?: boolean }> = ({ who, x, y, s = 1, rim = '#9fc8ff', t, turn = 0, col }) => {
   const L = LOOKS[who]; const br = Math.sin(t * 2 + x) * 3; const c0 = '#07080d'; const c = col ? L.hair : c0; const cT = col ? L.top : c0, cS = col ? L.skin : c0;
   const hair = who === 'alik' ? <g>{[[-70, -40], [-60, -80], [-30, -105], [10, -112], [48, -98], [72, -66], [80, -30], [0, -70], [-36, -60], [40, -60]].map(([a, b], i) => <circle key={i} cx={a} cy={b} r={26} fill={c} />)}</g>
-    : who === 'beka' ? null : <path d="M-86,-20 Q-96,-110 -10,-124 Q80,-130 92,-40 Q96,-10 86,10 L-86,10Z" fill={c} />;
+    : who === 'beka' ? null /* Бека — короткая стрижка: голова гладкая */
+    : <path d="M-94,14 Q-106,-60 -90,-112 Q-72,-152 -30,-160 L-12,-180 L6,-162 Q40,-176 72,-152 L84,-164 Q108,-122 102,-60 Q108,-8 98,32 L84,54 L72,32 L58,64 L42,38 L22,66 L2,42 L-20,66 L-40,38 L-58,64 L-72,32 L-86,52Z" fill={c} />; /* V4: «у Диаса со спины причёска как у Беки» — объёмная, пряди на затылке */
   return (<g transform={`translate(${x},${y + br}) scale(${s})`}>
     <g filter={col ? undefined : 'url(#rimCold)'}><path d={`M${-L.sw},${190} Q${-L.sw - 6},150 ${-L.sw * .62},140 L${L.sw * .62},140 Q${L.sw + 6},150 ${L.sw},190 L${L.sw * .95},700 L${-L.sw * .95},700Z`} fill={cT} />
       {col && <>{[-.5, 0, .5].map(k => <path key={k} d={`M${k * L.sw},150 L${k * L.sw * 1.05},700`} stroke={L.top2} strokeWidth={10} opacity={.5} />)}<path d={`M${-L.sw * .9},380 L${L.sw * .9},380 M${-L.sw * .92},560 L${L.sw * .92},560`} stroke={L.top2} strokeWidth={10} opacity={.45} />
@@ -84,7 +85,7 @@ export const Eat: React.FC<ShotP> = ({ t, T }) => {
   const fork = <g transform="rotate(180)"><rect x={-4} y={-150} width={8} height={130} rx={4} fill="#e9edf2" />{[-6, -2, 2, 6].map(x => <rect key={x} x={x - 1.5} y={-20} width={3} height={26} fill="#dfe4ea" />)}
     <path d={`M-14,${8 + drop * 40} q6,30 0,60 M-4,${10 + drop * 40} q-6,34 2,70 M6,${8 + drop * 40} q6,30 -2,64 M14,${10 + drop * 40} q-4,24 2,52`} stroke="#f3d98e" strokeWidth={5} fill="none" strokeLinecap="round" opacity={1 - drop} /></g>;
   return (<AbsoluteFill><Frame bg="#1a1210">
-    <Kitchen ironUp={false} t={t} v={v} spill={a * .6} mid={<Trio t={t} T={T} v={v} beka={{ y: lerp(760, 910, sit), pose: 'sit', noFloor: sit < 1, expr: t < 1.4 ? 'grin' : 'worried', look: t < 1.4 ? [.2, .2] : [.1, 1], hx: .1,
+    <Kitchen ironUp={false} t={t} v={v} spill={a * .6} noPuddle mid={<Trio t={t} T={T} v={v} beka={{ y: lerp(760, 910, sit), pose: 'sit', noFloor: sit < 1, expr: t < 1.4 ? 'grin' : 'worried', look: t < 1.4 ? [.2, .2] : [.1, 1], hx: .1,
       arms: [{ hand: [70, 430], pose: 'relaxed', view: 'back' }, { hand: [-110, 430], pose: 'relaxed', view: 'back', curlAdd: 12 }] }}
       alik={{ come: true, x: lerp(640, 840, ease(t, 0, .7, out)), y: 770, hx: .4, expr: 'focus', look: t < 1.4 ? [.5, .7] : [.3, 1],
         arms: [{ hand: [96, 545], pose: 'relaxed' }, { hand: [-96, 545], pose: 'relaxed' }] }} />} />{/* v18: «убери листок — он ничего не приносит» */}
@@ -104,7 +105,7 @@ export const Ripple: React.FC<ShotP> = ({ t }) => {
       <ellipse cx={-200} cy={250} rx={60 + pud * 200} ry={14 + pud * 70} fill="url(#brothF)" opacity={pud * .8} />
       {Array.from({ length: 6 }, (_, i) => <ellipse key={i} cx={120 + Math.cos(i * 1.1) * pud * 240} cy={430 + Math.sin(i * 1.1) * pud * 50} rx={10} ry={4} fill="#fff6d8" opacity={.5 * pud} />)}
       {/* v18d: «на крупном лист не убрал» — тетради Алихана нет */}
-      <g transform={`translate(0,-60) rotate(${Math.sin(t * 31) * 2.5 * a})`}><NoodleCup t={t} k={2} a={a} fork={false} />
+      <g transform={`translate(0,-60) rotate(${Math.sin(t * 31) * 2.5 * a})`}><NoodleCup t={t} k={2} a={a} />
         {/* волна бульона над ободом и струи по стенке */}
         <path d={`M-250,${-6 - Math.sin(t * 24) * 26 * sl} Q-120,${-50 * sl - Math.sin(t * 24 + 1) * 20} 0,${-14} Q140,${-60 * sl + Math.sin(t * 24) * 22} 290,${-10 * sl}`} stroke="url(#brothF)" strokeWidth={30 * sl} fill="none" strokeLinecap="round" />
         {[[-170, 0], [-230, .25], [-110, .5]].map(([x, d], i) => { const k = ease(t, .6 + d, 1.5 + d); return <path key={i} d={`M${x},${10} Q${x + 20},${110 * k} ${x - 6 + i * 12},${230 * k}`} stroke="url(#brothF)" strokeWidth={22 - i * 4} fill="none" strokeLinecap="round" opacity={k > 0 ? 1 : 0} />; })}
@@ -225,7 +226,9 @@ export const WindowShot: React.FC<ShotP> = ({ t, T }) => {
       {(() => { const k = clamp((t - .5) / 3.2); return k > 0 && k < 1 ? <g transform={`translate(${lerp(80, 1000, k)},${lerp(330, 300, k)}) scale(.5)`} fill="#05070c"><path d="M-40,0 L30,-4 L44,0 L30,4Z" /><path d="M-4,0 L-22,-22 L-12,-22 L12,0 L-12,22 L-22,22Z" /></g> : null; })()}</Cam>
     <rect x={0} y={0} width={1080} height={1920} fill="none" stroke="#e9e2d6" strokeWidth={60} />{/* v11: та же рама, что на кухне: средний импост + фрамуга на 260/760 высоты, откосы */}
     <path d="M540,0 L540,1300 M0,445 L1080,445" stroke="#e9e2d6" strokeWidth={30} /><path d="M0,0 L60,60 L60,1300 L0,1300Z" fill="#d6cbb4" /><path d="M1080,0 L1020,60 L1020,1300 L1080,1300Z" fill="#b8aa90" />
-    <rect x={0} y={1300} width={1080} height={80} fill="#e9e2d6" />
+    <rect x={0} y={1300} width={1080} height={620} fill="#3a2a20" />{/* V4: «окна разные: в общем на 4, в крупном на 5» — под подоконником стена, а не улица */}
+    <rect x={0} y={1380} width={1080} height={540} fill="url(#wsWall)" /><defs><linearGradient id="wsWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#000" stopOpacity={.35} /><stop offset="1" stopColor="#000" stopOpacity={.1} /></linearGradient></defs>
+    <rect x={-20} y={1290} width={1120} height={36} rx={6} fill="#efe8dc" /><rect x={-20} y={1326} width={1120} height={14} fill="#b8aa90" />
     <Back who="alik" x={220} y={1420} s={1.2} t={t} turn={Math.sin(t * .9) * .25} /><Back who="beka" x={560} y={1500} s={1.3} t={t} turn={tk('beka', T) ? -.5 : t > 1.6 && t < 2.4 ? .6 : Math.sin(t * 1.3) * .2} /><Back who="dias" x={890} y={1440} s={1.2} t={t} turn={t > 1.6 && t < 2.4 ? -.6 : Math.sin(t * 1.1 + 2) * .2} />{/* v17 (ТЗ): переглядываются */}
   </Frame></AbsoluteFill>);
   // крупно Алихан, лицо в холодном свете окна; на «с запада» — взгляд и камера влево
