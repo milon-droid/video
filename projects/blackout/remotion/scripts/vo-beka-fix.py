@@ -78,6 +78,7 @@ if 'match' in ONLY:
 # у шёпота нет высоты голоса — подмена почти не слышна), 4 дубля, ближайший к эталону: user-ref/w-h1.mp3
 if 'final' in ONLY:
     U = D + 'user-ref/'
-    subprocess.run(['cp', U + 'w-h1.mp3', D + 'h1.mp3'], check=True)
+    subprocess.run(['cp', U + 'w-h1.mp3', D + 'h1.mp3'], check=True)  # w3-h1.take0: ближе всех к шёпот-эталону пользователя ref-hw.wav (ref-261205c)
+    subprocess.run(['cp', U + 'w-a11.mp3', D + 'a11.mp3'], check=True)  # «Соседи так не стучат» — тоже Diego (пользователь: «с Диего обе реплики, где тишина»), take2: 11 % звонких
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', U + 'm-b10.mp3', '-filter_complex', '[0]asplit[a][b];[a]atrim=0:2.42,asetpts=N/SR/TB[x];[b]atrim=start=2.42,asetpts=N/SR/TB[y];anullsrc=r=44100:cl=mono,atrim=0:0.2[g];[x]aformat=channel_layouts=mono[x1];[y]aformat=channel_layouts=mono[y1];[x1][g][y1]concat=n=3:v=0:a=1', '-b:a', '160k', D + 'b10.mp3'], check=True)
     print('final ok')
