@@ -9,7 +9,8 @@ def tts(text, f):
         b = json.dumps({'text': text, 'model_id': 'eleven_multilingual_v2', 'language_code': 'ru', 'voice_settings': SET}).encode()
         open(f, 'wb').write(urllib.request.urlopen(urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{VID}?output_format=mp3_44100_128', data=b, headers={'xi-api-key': 'd', 'Content-Type': 'application/json'}), timeout=120).read())
     return f
-V = {'n2b3': ['Бека́. Шутит, даже когда не смешно. Готовит — только по телевизору.', 'Бе́ка. Шутит, даже когда не смешно. Готовит — только по телевизору.', 'Beка́. Шутит, даже когда не смешно. Готовит — только по телевизору.'],  # «меньше акцента на ь»
+V = {'n11b': ['В двадцать ноль... три. Тьма дошла до Алмата́. Ровной линией.', 'В двадцать ноль... три. Тьма дошла до Алмата́. Ровной линией. '],  # «Алматы — ы на 0,3 тяни»: ударный конец
+     'n2b3': ['Бека́. Шутит, даже когда не смешно. Готовит — только по телевизору.', 'Бе́ка. Шутит, даже когда не смешно. Готовит — только по телевизору.', 'Beка́. Шутит, даже когда не смешно. Готовит — только по телевизору.'],  # «меньше акцента на ь»
      'n2b2': ['Бьека́. Шутит, даже когда не смешно. Готовит — только по телевизору.', 'Бьека́ — шутит, даже когда не смешно. Готовит — только по телевизору.', 'Бьека́. Шутит, даже когда не смешно. Готовит — только по телевизору. '],
      'n2': ['Бьека. Шутит, даже когда не смешно. Готовит — только по телевизору.', 'Бека́. Шутит, даже когда не смешно. Готовит — только по телевизору.', 'Бьека́. Шутит, даже когда не смешно. Готовит — только по телевизору.'],
      'n10': ['Мама Бьеки живёт в Атрау.', 'Мама Беки́ живёт в Атрау.', 'Мама Бьеки́ живёт в Атрау.'],
@@ -57,3 +58,11 @@ def shrink_gap(f, out, after=.6, cut=.4):  # 2026-12-05: «0,2 поменьше 
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-filter_complex', f'[0]aformat=channel_layouts=mono,asplit[a][b];[a]atrim=0:{mid - cut / 2:.3f},asetpts=N/SR/TB[x];[b]atrim=start={mid + cut / 2:.3f},asetpts=N/SR/TB[y];[x][y]concat=n=2:v=0:a=1', '-b:a', '160k', out], check=True)
     return g0, gl
 if 'n11' in PICK: print('n11 пауза (начало, длина) → минус 0,2:', shrink_gap(T + f"n11-{PICK['n11']}.mp3", D + 'n11.mp3'))
+
+# «Алматы — ы на 0,3 тяни» (вариант обработкой): в n11 (A) конечный гласный «Алмата» 2,645–2,735 с растянуть на +0,3 (rubberband, высота та же)
+def stretch_vowel(f, out, a=2.645, b=2.735, add=.3):
+    t = (b - a) / (b - a + add)
+    fc = (f'[0]aformat=channel_layouts=mono,asplit=3[p][q][r];[p]atrim=0:{a + .01},asetpts=N/SR/TB[x];[q]atrim={a - .01}:{b + .01},asetpts=N/SR/TB,rubberband=tempo={t:.3f}:transients=smooth:window=long[v];'
+          f'[r]atrim=start={b - .01},asetpts=N/SR/TB[y];[x][v]acrossfade=d=0.02[xv];[xv][y]acrossfade=d=0.02')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-filter_complex', fc, '-b:a', '160k', out], check=True)
+if os.environ.get('VOWEL'): stretch_vowel(D + 'n11.mp3', T + 'n11-vowel.mp3'); print('vowel ok')
