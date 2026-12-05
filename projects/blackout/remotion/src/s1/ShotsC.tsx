@@ -254,23 +254,18 @@ export const Cta: React.FC<ShotP> = ({ t }) => {
 };
 
 // ── v17: Алихан у окна — весь город тёмный, по проспекту ползут фары; ребята позади оглядываются ──
-const CARS = Array.from({ length: 9 }, (_, i) => ({ y: 1040 + (i % 3) * 26, sp: 60 + (i * 37) % 70, ph: (i * 173) % 1200, dir: i % 2 ? 1 : -1 }));
-export const AW_WIDE = 1.7;
+const CARS = Array.from({ length: 6 }, (_, i) => ({ y: i % 2 ? 1268 : 1252, /* v18b: «машины летают» — только по дороге, одна полоса на направление */ sp: 60 + (i * 37) % 70, ph: (i * 173) % 1200, dir: i % 2 ? 1 : -1 }));
+export const AW_WIDE = 1.7; const AWX = 1330, AWY = 560;
 export const AlikWin: React.FC<ShotP> = ({ t: t0, T }) => { usePlates(['city-blackout.jpg']); const [hx, hy] = handheld(t0, 2, 'aw');
   // v18: «сначала общим — Алихан стоит спиной, смотрит в окно, затем этот кадр»
-  if (t0 < AW_WIDE) { const zw = lerp(1, 1.07, ease(t0, 0, AW_WIDE, io)); return (<AbsoluteFill><Frame bg="#040509" rim="#9fb8ff">
-    <g transform={`translate(540,1000) scale(${zw}) translate(-540,-1000)`}>
-      <rect width={1080} height={1920} fill="#07080d" />
-      <svg x={170} y={330} width={740} height={980} viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice"><Cam z={1.1} px={.5} py={.5}><PImg2 src="city-blackout.jpg" /></Cam><rect width={1080} height={1920} fill="#02040a" opacity={.3} />
-        {CARS.map((c, i) => { const x = c.dir > 0 ? ((c.ph + t0 * c.sp) % 1300) - 110 : 1190 - ((c.ph + t0 * c.sp) % 1300); return <g key={i}><ellipse cx={x + c.dir * 40} cy={c.y} rx={70} ry={10} fill={c.dir > 0 ? '#fff4d0' : '#ff3a2a'} opacity={.2} style={{ filter: 'blur(6px)' }} /><circle cx={x} cy={c.y} r={5} fill={c.dir > 0 ? '#fff8e0' : '#ff4a3a'} /><circle cx={x + 14} cy={c.y} r={5} fill={c.dir > 0 ? '#fff8e0' : '#ff4a3a'} /></g>; })}</svg>
-      <rect x={170} y={330} width={740} height={980} fill="none" stroke="#15171d" strokeWidth={26} /><path d="M540,330 L540,1310 M170,560 L910,560" stroke="#15171d" strokeWidth={18} />
-      <rect x={140} y={1305} width={800} height={34} fill="#111318" />
-      {/* шторы и холодный отсвет окна на полу */}
-      <path d="M90,280 Q130,800 110,1500 L190,1500 Q210,800 170,280Z" fill="#0b0c11" /><path d="M990,280 Q950,800 970,1500 L890,1500 Q870,800 910,280Z" fill="#0b0c11" />
-      <path d="M200,1340 L880,1340 L1080,1920 L0,1920Z" fill="#8fb0ff" opacity={.06} />
-      <Back who="alik" x={540 + hx} y={1560 + hy} s={1.6} t={t0} turn={Math.sin(t0 * .7) * .08} rim="#bcd0ff" col />
-    </g>
-    <rect width={1080} height={1920} fill="url(#awVig)" /><defs><radialGradient id="awVig" cx=".5" cy=".45" r=".75"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".8" /></radialGradient></defs>
+  // v18b: «общий план — интерьер, все трое видны, Алихан ближе к окну; Диас не у гладильни»
+  if (t0 < AW_WIDE) { const v: View = { cx: 1280, cy: 960, z: lerp(.6, .64, ease(t0, 0, AW_WIDE, io)), dx: 20, dy: -40 }; const L = { dark: 1 };
+    return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
+    <Kitchen t={t0} v={v} routerRed dark={1} monitor={false} ironOn={0}
+      mid={<><Layer v={v}><Back who="alik" x={AWX} y={AWY} s={.92} t={t0} turn={Math.sin(t0 * .7) * .08} rim="#bcd0ff" col /></Layer>
+        <Trio t={t0} T={T} v={v} L={L} alik={false}
+          beka={{ pose: 'sit', y: 910, x: 900, expr: 'sad', look: [.3, .9], rimId: 'rimCold', arms: [{ hand: [-60, 340], pose: 'phone_grip', item: 'phone', itemOn: .4, wrist: 30 }, { hand: [100, 470], pose: 'relaxed' }] }}
+          dias={{ x: 1640, expr: 'worried', hx: -.4, look: [-.8, -.1], rimId: 'rimCold', arms: [{ hand: [-40, 330], pose: 'phone_grip', item: 'phone', itemOn: .4, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }} /></>} />
   </Frame></AbsoluteFill>); }
   const t = t0 - AW_WIDE; const z = lerp(1.0, 1.06, t / 3.4);
   return (<AbsoluteFill><Frame bg="#03050a" rim="#9fb8ff">

@@ -224,16 +224,16 @@ const DiasTag: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => 
 const IRX = 0, IRK = .6, DHX = -90, DLX = 130;
 export const KitchenShot: React.FC<ShotP> = (p) => <KitchenView {...p} zs={lerp(2.8, 1, ease(p.t, 0, 1.4, io))} />;
 // v18: доширак — наезд из общего плана в стакан Беки → крупный детальный стакан → (KitchenShot) отъезд обратно
-export const DoshShot: React.FC<ShotP> = ({ t, T, dur }) => {
-  const zs = lerp(1, 2.8, ease(t, .1, .8, io)); const mo = ease(t, .62, .82) * (1 - ease(t, dur - .22, dur));
-  return (<AbsoluteFill><KitchenView t={t - dur} T={T} dur={dur} zs={zs} />{mo > 0 && <AbsoluteFill style={{ opacity: mo }}><DoshMacro t={t} T={T} dur={dur} /></AbsoluteFill>}</AbsoluteFill>);
+export const DoshShot: React.FC<ShotP> = ({ t, T, dur }) => { // v18b: «перепутанный ряд» — сначала крупный доширак, потом отъезд на общий (KitchenShot)
+  const mo = 1 - ease(t, dur - .25, dur);
+  return (<AbsoluteFill>{mo < 1 && <KitchenView t={t - dur} T={T} dur={dur} zs={2.8} />}<AbsoluteFill style={{ opacity: mo }}><DoshMacro t={t} T={T} dur={dur} /></AbsoluteFill></AbsoluteFill>);
 };
 const KitchenView: React.FC<ShotP & { zs: number }> = ({ t, T, zs }) => {
   const z = lerp(.56, .6, ease(t, 0, 5.2, io)); const cx = lerp(1130, 1100, ease(t, 0, 5)); const v: View = { cx, cy: 1000, z, dx: lerp(-130, -110, ease(t, 0, 5.2, io)), dy: lerp(-60, 30, ease(t, 0, 5.2, io)) };
   const pour = (t % 1.7) / 1.7; const kx = lerp(-90, 120, Math.floor(t / 1.7) % 3 / 2);
   const ir = Math.sin(t * 2.6) * 70; /* v17: Диас гладит правой рукой, левая придерживает рубашку; Бека мешает лапшу вилкой */
   const zk = (zs - 1) / 1.8; /* v18: наезд/отъезд центрирован на стакане Беки */
-  return (<AbsoluteFill style={{ transform: `translate(${-628 * zk}px,${-1798 * zk}px) scale(${zs})`, transformOrigin: '0 0' }}><Frame bg="#1a1210">
+  return (<AbsoluteFill style={{ transform: `translate(${-628 * zk}px,${-1938 * zk}px) scale(${zs})`, transformOrigin: '0 0' }}><Frame bg="#1a1210">
     <Kitchen ironUp={false} t={t} v={v} mt={t} ironX={IRX + ir * IRK} mid={<Trio t={t} T={T} v={v}
       beka={{ expr: 'grin', look: [-.2, .7], arms: [{ hand: [-70, 500], pose: 'cup_grip', view: 'back' }, { hand: [20 + Math.sin(t * 7) * 10, 450 + Math.cos(t * 7) * 6], pose: 'fist', view: 'back', item: <g transform="rotate(160)"><rect x={-4} y={-10} width={8} height={120} rx={3} fill="#cbbfa8" />{[-4, -1.3, 1.3, 4].map(x => <rect key={x} x={x - 1} y={110} width={2} height={22} fill="#c4b8a2" />)}</g> }] }}
       dias={{ hx: -.35, look: [-.6, .8], expr: 'focus', arms: [{ hand: [DHX + ir, 440], pose: 'fist', hint: [-1, .6] }, { hand: [DLX, 470], pose: 'open_palm', view: 'back' }] }} />}

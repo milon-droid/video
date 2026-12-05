@@ -86,9 +86,9 @@ export const ToyShow: React.FC<{ t: number }> = ({ t }) => (<g>
 // с въездом шторкой; ведущая чуть кивает и поворачивает голову на ударных словах (ТЗ)
 const CH_RED = '#d8141c', CH_NAVY = '#07112a', CH_GOLD = '#ffc65a';
 export const ChannelBug: React.FC<{ t: number }> = ({ t }) => { const blink = Math.floor(t * 2) % 2 === 0; return (<g>
-  <g transform="translate(40,34)"><rect width={176} height={64} rx={6} fill={CH_RED} /><rect x={6} y={6} width={58} height={52} rx={4} fill="#fff" /><text x={35} y={46} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={34} fill={CH_RED}>24</text>
+  <g transform="translate(78,56)"><rect width={176} height={64} rx={6} fill={CH_RED} /><rect x={6} y={6} width={58} height={52} rx={4} fill="#fff" /><text x={35} y={46} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={34} fill={CH_RED}>24</text>
     <text x={76} y={30} fontFamily="Unb" fontWeight={900} fontSize={20} fill="#fff" letterSpacing={1}>НОВОСТИ</text><text x={76} y={52} fontFamily="Int" fontWeight={600} fontSize={16} fill="#ffd0d0" letterSpacing={2}>КАЗАХСТАН</text></g>
-  <g transform={`translate(${TVW - 290},34)`}><rect width={210} height={50} rx={25} fill="rgba(0,0,0,.55)" stroke={CH_RED} strokeWidth={3} /><circle cx={30} cy={25} r={10} fill={CH_RED} opacity={blink ? 1 : .3} />
+  <g transform={`translate(${TVW - 300},62)`}>{/* v18b: «не влезают» — шапка дальше от скруглённых углов экрана */}<rect width={210} height={50} rx={25} fill="rgba(0,0,0,.55)" stroke={CH_RED} strokeWidth={3} /><circle cx={30} cy={25} r={10} fill={CH_RED} opacity={blink ? 1 : .3} />
     <text x={50} y={33} fontFamily="Unb" fontWeight={800} fontSize={20} fill="#fff" letterSpacing={1}>ПРЯМОЙ ЭФИР</text></g></g>); };
 export const Lower: React.FC<{ t: number; ticker?: string; title?: string; panic?: number; sub?: string }> = ({ t, ticker = 'АНОМАЛЬНЫЕ ГРОЗЫ • ОТКЛЮЧЕНИЯ СВЕТА В ЕВРОПЕ • ВОЛГОГРАД • ЮГ РОССИИ • КАВКАЗ • ', title = 'ЭКСТРЕННЫЙ ВЫПУСК', panic = 0, sub = 'Отключения света распространяются на восток' }) => {
   const wipe = ease(t, 0, .45, io); const blink = Math.floor(t * (2.5 + panic * 5)) % 2 === 0; const tsp = 220 * (1 + panic * 1.6); const sweep = ((t * .5) % 2.2) * TVW - 200;
@@ -108,9 +108,9 @@ export const Lower: React.FC<{ t: number; ticker?: string; title?: string; panic
       {panic > 0 && <rect x={190} y={550} width={TVW - 230} height={112} fill={CH_RED} opacity={blink ? .12 : 0} />}
     </g>
     {/* бегущая строка */}
-    <rect y={680} width={TVW} height={80} fill={CH_NAVY} /><rect y={680} width={TVW} height={4} fill={CH_RED} />
-    <rect x={0} y={684} width={150} height={76} fill={CH_RED} /><text x={75} y={734} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={32} fill="#fff">20:02</text>
-    <svg x={160} y={684} width={TVW - 160} height={76}><text x={TVW - (t * tsp) % 2600} y={52} fontFamily="Int" fontWeight={800} fontSize={38} fill="#fff">{(ticker + ticker).split('•').map((w, i, arr) => <tspan key={i}>{w}{i < arr.length - 1 && <tspan fill={CH_GOLD}> ● </tspan>}</tspan>)}</text></svg>
+    <rect y={680} width={TVW} height={66} fill={CH_NAVY} /><rect y={680} width={TVW} height={4} fill={CH_RED} />{/* v18b: строка по центру видимой полосы */}
+    <rect x={0} y={684} width={150} height={62} fill={CH_RED} /><text x={75} y={726} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={30} fill="#fff">20:02</text>
+    <svg x={160} y={684} width={TVW - 160} height={62}><text x={TVW - (t * tsp) % 2600} y={43} fontFamily="Int" fontWeight={800} fontSize={34} fill="#fff">{(ticker + ticker).split('•').map((w, i, arr) => <tspan key={i}>{w}{i < arr.length - 1 && <tspan fill={CH_GOLD}> ● </tspan>}</tspan>)}</text></svg>
   </g>); };
 
 // студия: диктор за столом, за ней LED-стена

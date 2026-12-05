@@ -324,7 +324,7 @@ export const CupMacro: React.FC<{ t: number }> = ({ t }) => {
   </g>);
 };
 export const DoshMacro: React.FC<{ t: number; T: number; dur: number }> = ({ t, dur }) => {
-  const z = lerp(1, 1.08, ease(t, 0, dur, io)); const dx = Math.sin(t * .8) * 10;
+  const z = lerp(1.06, 1, ease(t, 0, dur, io)); const dx = Math.sin(t * .8) * 10;
   return (<AbsoluteFill style={{ background: '#160e0a' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
     <defs><radialGradient id="cmBg" cx=".5" cy=".38" r=".8"><stop offset="0" stopColor="#4a2e1c" /><stop offset="1" stopColor="#0e0806" /></radialGradient>
       <linearGradient id="cmTable" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6b4426" /><stop offset="1" stopColor="#2a180c" /></linearGradient></defs>
@@ -332,7 +332,7 @@ export const DoshMacro: React.FC<{ t: number; T: number; dur: number }> = ({ t, 
     {[[180, 420, 70, '#ffcf8a'], [860, 300, 90, '#ffd9a0'], [720, 560, 50, '#8ab4ff'], [300, 700, 60, '#ffe0b0'], [960, 760, 40, '#ffb070']].map(([x, y, r, c], i) => <circle key={i} cx={x as number} cy={y as number} r={r as number} fill={c as string} opacity={.18} style={{ filter: 'blur(18px)' }} />)}
     <path d="M0,1380 L1080,1360 L1080,1920 L0,1920Z" fill="url(#cmTable)" />
     {Array.from({ length: 10 }, (_, i) => <path key={i} d={`M0,${1420 + i * 52} Q540,${1400 + i * 54} 1080,${1410 + i * 50}`} stroke="#000" strokeOpacity={.12} strokeWidth={3} fill="none" />)}
-    <g transform={`translate(${540 + dx},960) scale(${z}) translate(-540,-960)`}><CupMacro t={t} /></g>
+    <g transform={`translate(${540 + dx},960) scale(${z}) translate(-540,-1080)`}><CupMacro t={t} /></g>{/* v18b: жёлтая полоса — по центру кадра */}
     <rect width={1080} height={1920} fill="url(#cmBg)" opacity={.25} />
   </svg></AbsoluteFill>);
 };
