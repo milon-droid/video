@@ -209,7 +209,7 @@ const AlikTag: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => 
       <div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 46, color: '#1d3fa8', letterSpacing: 1 }}>АЛИХАН</div>
       <div style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 34, color: '#1a1a22', marginTop: 6, whiteSpace: 'nowrap', clipPath: `inset(0 ${(1 - w) * 100}% 0 0)` }}>логика &gt; паника</div>
       <svg width={380} height={16} style={{ display: 'block', marginTop: 4 }}><path d={`M4,10 Q120,2 ${4 + 370 * w},9`} stroke="#e53935" strokeWidth={5} fill="none" strokeLinecap="round" /></svg>
-      <div style={{ fontFamily: 'Rub', fontWeight: 600, fontSize: 24, color: '#555', marginTop: 6 }}>знает ответ раньше препода · паники не бывает</div>{/* V5: «текст повторяет его слова — лучше охарактеризуй» */}</div></div>); };
+      <div style={{ fontFamily: 'Rub', fontWeight: 600, fontSize: 24, color: '#555', marginTop: 6 }}>знает ответ раньше препода</div>{/* V5: «текст повторяет его слова — лучше охарактеризуй» */}</div></div>); };
 // Бека — чек из «ресторана У Беки»: шутки бесплатно, перезвонить маме — «потом»
 const BekaTag: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => { const { k, g, on } = pop(t, a, b); if (!on) return null; const pr = ease(t, a, a + .7);
   const row = (l: string, r: string, c = '#222') => <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'JBM', fontWeight: 700, fontSize: 26, color: c, marginTop: 6 }}><span>{l}</span><span>{r}</span></div>;
