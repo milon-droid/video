@@ -9,6 +9,7 @@ who = dict(re.findall(r"^\s+(\w+): \['(\w+)', '.*?'\],(?:\s*//.*)?$", src, re.M)
 # голоса (2026-12-05 V7): Алихан — Kup (временно, «потом посмотрим»; Mikhail «как у Путина»). Было: Диас — Max, Бека — Jusup (кирг., позитивчик), Алихан — Mikhail, диктор — Elena (утверждена)
 VOICE = {'dias': 'Uv3rf12Omd9Asyv54Bqw', 'beka': 'Bh9UAT9q8DXHyT4conoC', 'alik': 'RjY1wx8VeYo2R2WFDXfX', 'anchor': 'ScaQ3utur72x93jqMMeU', 'nar': 'txnCCHHGKmYIwrn7HfHQ'}  # v16: рассказчик — Alexandr Vlasov (низкий, дикторский)
 SET = {'dias': (.38, .75, .45), 'beka': (.45, .75, .35), 'alik': (.6, .75, .2), 'anchor': (.7, .8, .15), 'nar': (.55, .8, .3)}  # stability, similarity, style
+LANG = {'b8': 'kk'}  # 2026-12-05: «Атырау?..» Беки — по-казахски, вся реплика в режиме kk (реплика = одно слово, вклейка не нужна)
 MODEL = {'dias': 'eleven_v3', 'beka': 'eleven_v3', 'alik': 'eleven_v3'}  # диктор — multilingual_v2 (утверждён)
 FIX = {'лёг.': 'лёк.', 'КБТУ': 'Ка-Бэ-Тэ-У', 'Бека': 'Бе́ка', 'Беки': 'Бе́ки', 'Беке': 'Бе́ке'}  # V7: «Бека», не «Бэка» (правило ударений из vo-emotions.md)  # «лёг» звучал «лёх»
 out = os.environ.get('OUT', ROOT + '/assets/vo/s1/'); os.makedirs(out, exist_ok=True); durs = {}
@@ -37,7 +38,7 @@ for k, t in cap.items():
         st, si, sy = SET[who[k]]
         model = MODEL.get(who[k], 'eleven_multilingual_v2'); st = (0.0 if who[k] == 'beka' else 0.5) if model == 'eleven_v3' else st
         def tts(text, model=model, st=st):
-            b = json.dumps({'text': text, 'model_id': model, 'language_code': 'ru', 'voice_settings': {'stability': st, 'similarity_boost': si, 'style': sy, 'use_speaker_boost': True}}).encode()
+            b = json.dumps({'text': text, 'model_id': model, 'language_code': LANG.get(k, 'ru'), 'voice_settings': {'stability': st, 'similarity_boost': si, 'style': sy, 'use_speaker_boost': True}}).encode()
             rq = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{VOICE[who[k]]}?output_format=mp3_44100_128', data=b, headers={'xi-api-key': 'dummy', 'Content-Type': 'application/json'})
             return urllib.request.urlopen(rq, timeout=120).read()
         parts = [p.strip() for p in txt.split('//')]
