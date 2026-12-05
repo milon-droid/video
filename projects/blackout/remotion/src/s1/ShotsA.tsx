@@ -121,10 +121,10 @@ export const FacadeShot: React.FC<ShotP> = ({ t }) => {
   </svg>
     {/* V5: «дать знать, что история про студентов КБТУ» — геометка с «пином», выскакивает со звуком */}
     {(() => { const k = spr(t, .7, { damping: 12, stiffness: 180 }); const g = 1 - ease(t, 4.2, 4.6); if (t < .7 || g <= 0) return null;
-      return <div style={{ position: 'absolute', left: 60, top: 190, transform: `scale(${k})`, transformOrigin: '40px 50%', opacity: g, display: 'flex', alignItems: 'center', gap: 22, padding: '20px 34px 20px 22px', borderRadius: 26, background: 'rgba(12,22,58,.86)', border: '3px solid #ffc62e', boxShadow: '0 12px 40px rgba(0,0,0,.5)' }}>
-        <svg width={64} height={80} viewBox="0 0 32 40"><path d="M16,1 C7,1 2,8 2,15 C2,25 16,39 16,39 C16,39 30,25 30,15 C30,8 25,1 16,1Z" fill="#ffc62e" /><circle cx={16} cy={15} r={6} fill="#0c163a" /></svg>
-        <div><div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 48, color: '#fff', letterSpacing: 1, lineHeight: 1 }}>СТУДЕНТЫ <span style={{ color: '#ffc62e' }}>КБТУ</span></div>
-          <div style={{ fontFamily: 'Int', fontWeight: 600, fontSize: 28, color: '#c9d6ff', marginTop: 8, clipPath: `inset(0 ${(1 - ease(t, 1.0, 1.6)) * 100}% 0 0)` }}>Алматы · съёмная квартира, 2 этаж</div></div></div>; })()}
+      return <div style={{ position: 'absolute', left: 650, top: 149, transform: `translateY(-50%) scale(${k})`, transformOrigin: '20px 50%', opacity: g, display: 'flex', alignItems: 'center', gap: 12, padding: '10px 22px 10px 14px', borderRadius: 14, background: 'rgba(12,22,58,.88)', border: '2px solid #ffc62e', boxShadow: '0 8px 24px rgba(0,0,0,.45)', whiteSpace: 'nowrap' }}>{/* V5: в одну линию с HUD «АЛМАТЫ», без повтора «Алматы» */}
+        <svg width={30} height={38} viewBox="0 0 32 40"><path d="M16,1 C7,1 2,8 2,15 C2,25 16,39 16,39 C16,39 30,25 30,15 C30,8 25,1 16,1Z" fill="#ffc62e" /><circle cx={16} cy={15} r={6} fill="#0c163a" /></svg>
+        <div><div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 34, color: '#ffc62e', letterSpacing: 1, lineHeight: 1 }}>АБАЯ 101</div>
+          <div style={{ fontFamily: 'Int', fontWeight: 600, fontSize: 18, color: '#dfe6ff', marginTop: 5, clipPath: `inset(0 ${(1 - ease(t, 1.0, 1.6)) * 100}% 0 0)` }}>Съёмная квартира студентов КБТУ</div></div></div>; })()}
   </AbsoluteFill>);
 };
 
