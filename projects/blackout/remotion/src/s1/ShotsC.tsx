@@ -269,29 +269,34 @@ export const End: React.FC<ShotP> = ({ t }) => {
 };
 
 // ── 34. CTA v11: три бирки «ДЕЛО БЛЭКАУТ» (как улики) падают на нитке по очереди: лайк / коммент / подписка ──
-export const Cta: React.FC<ShotP> = ({ t }) => {
+export const CTA_ITEMS = [{ at: .1, y: 330, ic: '♥', big: 'ЛАЙК', small: 'если идти за Аружан', stamp: 'ИДТИ', col: '#d62a4a' },
+  { at: .55, y: 820, ic: '💬', big: 'КОММЕНТ', small: 'если остаться дома', stamp: 'ОСТАТЬСЯ', col: '#b3261e' },
+  { at: 1.0, y: 1310, ic: '🔔', big: 'ПОДПИСКА', small: 'чисто для поддержки', stamp: '+1', col: '#2a5ab3' }];
+/* V7f-2 (CTA-варианты): бирки отдельно от фона; foc — подсветка каждой (0…1, как фокус в тройном экране), pin — приколоты к доске вместо нитки */
+export const CtaTags: React.FC<{ t: number; foc?: number[]; pin?: boolean }> = ({ t, foc, pin }) => {
   const kraft = '#d8c296', ink = '#2a1d10', red = '#b3261e';
-  const items = [{ at: .1, y: 330, ic: '♥', big: 'ЛАЙК', small: 'если идти за Аружан', stamp: 'ИДТИ', col: '#d62a4a' },
-    { at: .55, y: 820, ic: '💬', big: 'КОММЕНТ', small: 'если остаться дома', stamp: 'ОСТАТЬСЯ', col: '#b3261e' },
-    { at: 1.0, y: 1310, ic: '🔔', big: 'ПОДПИСКА', small: 'чисто для поддержки', stamp: '+1', col: '#2a5ab3' }];
-  return (<AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 45%, #1a1510 0%, #050403 70%)' }}>
-    {items.map((it, i) => { const a = t - it.at; if (a < 0) return null; const drop = spr(t, it.at, { damping: 9, stiffness: 140 }); const sw = Math.sin(a * 5.5) * 6 * Math.exp(-a * 1.6); const st = spr(t, it.at + .35, { damping: 10, stiffness: 260 });
-      return (<div key={i} style={{ position: 'absolute', left: 110, top: it.y }}>
-        <div style={{ position: 'absolute', left: 52, top: -500, width: 3, height: 500, background: '#e9e2d2', opacity: .7, transform: `translateY(${(drop - 1) * 400}px)` }} />
-        <div style={{ position: 'relative', width: 860, transform: `translateY(${(drop - 1) * 400}px) rotate(${sw - (i - 1) * 1.5}deg)`, transformOrigin: '52px 0' }}>
-          <div style={{ background: `linear-gradient(170deg, #e6d3aa, ${kraft} 60%, #c8ae7c)`, clipPath: 'polygon(40px 0,100% 0,100% 100%,40px 100%,0 calc(100% - 40px),0 40px)', padding: '26px 30px 30px 100px', boxShadow: '0 12px 30px rgba(0,0,0,.6)', display: 'flex', alignItems: 'center', gap: 28 }}>
+  return (<>{CTA_ITEMS.map((it, i) => { const a = t - it.at; if (a < 0) return null; const drop = pin ? 1 : spr(t, it.at, { damping: 9, stiffness: 140 }); const sw = pin ? 0 : Math.sin(a * 5.5) * 6 * Math.exp(-a * 1.6); const st = spr(t, it.at + .35, { damping: 10, stiffness: 260 });
+      const slap = pin ? spr(t, it.at, { damping: 11, stiffness: 220 }) : 1; const f = foc ? foc[i] : 1;
+      return (<div key={i} style={{ position: 'absolute', left: 110, top: it.y, transform: `scale(${1 + .05 * (foc ? f : 0)})`, transformOrigin: '540px 95px' }}>
+        {!pin && <div style={{ position: 'absolute', left: 52, top: -500, width: 3, height: 500, background: '#e9e2d2', opacity: .7 * (.4 + .6 * f), transform: `translateY(${(drop - 1) * 400}px)` }} />}
+        <div style={{ position: 'relative', width: 860, opacity: pin ? clamp(slap * 3) : 1, transform: `translateY(${(drop - 1) * 400}px) rotate(${sw - (i - 1) * 1.5}deg) scale(${pin ? lerp(1.35, 1, slap) : 1})`, transformOrigin: pin ? '430px 95px' : '52px 0' }}>
+          <div style={{ background: `linear-gradient(170deg, #e6d3aa, ${kraft} 60%, #c8ae7c)`, clipPath: 'polygon(40px 0,100% 0,100% 100%,40px 100%,0 calc(100% - 40px),0 40px)', padding: '26px 30px 30px 100px', boxShadow: foc ? `0 12px 30px rgba(0,0,0,.6), 0 0 ${60 * f}px rgba(255,214,140,${.55 * f})` : '0 12px 30px rgba(0,0,0,.6)', display: 'flex', alignItems: 'center', gap: 28 }}>
             <div style={{ position: 'absolute', left: 40, top: 58, width: 30, height: 30, borderRadius: 15, background: '#1a120a', boxShadow: 'inset 0 0 0 6px #b89a64' }} />
-            <div style={{ width: 120, height: 120, borderRadius: 60, background: it.col, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 66, color: '#fff', flexShrink: 0, transform: i === 0 ? `scale(${1 + .1 * Math.max(0, Math.sin(a * 7))})` : undefined }}>{it.ic}</div>
+            <div style={{ width: 120, height: 120, borderRadius: 60, background: it.col, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 66, color: '#fff', flexShrink: 0, transform: (foc ? f > .5 : i === 0) ? `scale(${1 + .1 * Math.max(0, Math.sin(a * 7))})` : undefined }}>{it.ic}</div>
             <div><div style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 22, color: red, letterSpacing: 2 }}>ДЕЛО «БЛЭКАУТ» · ВЫБОР {i + 1}</div>
               <div style={{ marginTop: 6, fontFamily: 'Unb', fontWeight: 900, fontSize: 62, color: ink, lineHeight: 1 }}>{it.big}</div>
               <div style={{ marginTop: 8, fontFamily: 'JBM', fontWeight: 700, fontSize: 36, color: ink, lineHeight: 1.15 }}>— {it.small}</div></div></div>
           <div style={{ position: 'absolute', right: 26, bottom: -24, padding: '4px 14px', border: `5px solid ${red}`, borderRadius: 8, color: red, fontFamily: 'Unb', fontWeight: 900, fontSize: 32, letterSpacing: 3,
             transform: `rotate(-8deg) scale(${lerp(2.2, 1, st)})`, opacity: a > .35 ? .9 : 0, background: 'rgba(216,194,150,.5)' }}>{it.stamp}</div>
-        </div></div>); })}
+          {pin && <div style={{ position: 'absolute', left: 420, top: -14, width: 34, height: 34, borderRadius: 17, background: 'radial-gradient(circle at 35% 35%, #ff6a6a, #a3121a 70%)', boxShadow: '0 6px 8px rgba(0,0,0,.6)' }} />}
+          {foc && <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: .55 * (1 - f), clipPath: 'polygon(40px 0,100% 0,100% 100%,40px 100%,0 calc(100% - 40px),0 40px)' }} />}
+        </div></div>); })}</>);
+};
+export const Cta: React.FC<ShotP> = ({ t }) => (<AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 45%, #1a1510 0%, #050403 70%)' }}>
+    <CtaTags t={t} />
     <div style={{ position: 'absolute', left: 0, right: 0, top: 1760, textAlign: 'center', fontFamily: 'Unb', fontWeight: 800, fontSize: 36, color: '#e5383b', letterSpacing: 6, opacity: win(t, 1.8, 2.1) }}>БЛЭКАУТ · ЧАСТЬ 2 СКОРО</div>
     <AbsoluteFill style={{ background: '#000', opacity: 1 - ease(t, 0, .4) }} />{/* V6: CTA проявляется из темноты */}
   </AbsoluteFill>);
-};
 
 // ── v17: Алихан у окна — весь город тёмный, по проспекту ползут фары; ребята позади оглядываются ──
 const CARS = Array.from({ length: 6 }, (_, i) => ({ y: i % 2 ? 1268 : 1252, /* v18b: «машины летают» — только по дороге, одна полоса на направление */ sp: 60 + (i * 37) % 70, ph: (i * 173) % 1200, dir: i % 2 ? 1 : -1 }));
