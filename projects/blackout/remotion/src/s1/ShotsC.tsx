@@ -54,7 +54,7 @@ export const Wave: React.FC<ShotP> = ({ t }) => {
     {seg(D.a, D.b) && (() => { const w = whip(t - D.a, -1); return <g transform={`translate(${w.x},0)`} style={w.blur > .5 ? { filter: `blur(${w.blur}px)` } : undefined}><Cam z={1.75} px={lerp(.36, .62, clamp((t - D.a) / (D.b - D.a))) + hx / 2500} py={.47 + hy / 2500}><Districts lit="city-lit.jpg" dark="city-blackout.jpg" t={t} t0={D.t0} step={D.step} n={6} id="dst" /></Cam></g>; })()}
     {t >= W.a && (() => { const w = whip(t - W.a, 1); return <g transform={`translate(${w.x},0)`} style={w.blur > .5 ? { filter: `blur(${w.blur}px)` } : undefined}><Cam z={lerp(1.18, 1.05, ease(t, W.a, W.b))} px={.5 + hx / 2500} py={.45 + hy / 2500}><WaveCity lit="city-lit.jpg" dark="city-blackout.jpg" k={wk} t={t} id="wvm" />
       {Array.from({ length: 70 }, (_, j) => { const x = (j * 157) % 1080, y = (j * 89) % 520; return <circle key={j} cx={x} cy={y} r={1 + (j % 3) * .7} fill="#fff" opacity={clamp((wk * 1.15 - x / 1080)) * (.4 + .4 * Math.sin(t * 3 + j))} />; })}</Cam>
-      <Back who="dias" x={900} y={1500} s={1.5} t={t} /></g>; })()}
+      <Back who="alik" x={900} y={1500} s={1.5} t={t} /></g>; })()}{/* V5: «на 2:16 должен стоять Алихан» */}
     {/* вспышка-склейка: 2 кадра светлее на каждом стыке */}
     {[2.0, 3.6, D.a, W.a].map((c, i) => t >= c && t < c + .07 ? <rect key={i} width={1080} height={1920} fill="#cfe2ff" opacity={.35} /> : null)}
   </Frame>
