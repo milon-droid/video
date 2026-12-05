@@ -146,6 +146,17 @@ const JetBranch: React.FC<{ t: number; x: number; y: number; ang: number; sc: nu
 };
 
 // v16: тело истребителя вынесено — оно же в кадре «над всем городом»
+// V7b: «добавь самолёту качественный огненный выхлоп» — факел форсажа из сопла (-94,0): ореол, оранжевое пламя, жёлтое, бело-голубое ядро, ударные «бриллианты», мерцание; рисуется отдельно, чтобы фильтры затемнения корпуса его не гасили
+export const JetFlame: React.FC<{ t: number; len?: number }> = ({ t, len = 1 }) => { const f = 1 + .12 * Math.sin(t * 61) + .08 * Math.sin(t * 37 + 1), L = 150 * len * f;
+  return (<g style={{ mixBlendMode: 'screen' } as any}>
+    <ellipse cx={-94 - L * .45} cy={0} rx={L * .62} ry={26 * f} fill="#ff6a1a" opacity={.35} style={{ filter: 'blur(10px)' }} />
+    <path d={`M-92,-8 Q${-94 - L * .4},${-14 * f} ${-94 - L},0 Q${-94 - L * .4},${14 * f} -92,8Z`} fill="#ff7a22" opacity={.9} />
+    <path d={`M-92,-6 Q${-94 - L * .3},${-9 * f} ${-94 - L * .72},0 Q${-94 - L * .3},${9 * f} -92,6Z`} fill="#ffc23a" />
+    <path d={`M-92,-4 Q${-94 - L * .2},${-5} ${-94 - L * .42},0 Q${-94 - L * .2},${5} -92,4Z`} fill="#fff6d8" />
+    <path d={`M-92,-2.5 L${-94 - L * .22},0 L-92,2.5Z`} fill="#bfe4ff" />
+    {[.18, .32, .46].map((p, i) => <ellipse key={i} cx={-94 - L * p} cy={0} rx={3.2 - i * .6} ry={4.5 - i} fill="#fff" opacity={.75 - i * .18} />)}
+    <circle cx={-96} cy={0} r={22} fill="#ffb060" opacity={.35} style={{ filter: 'blur(8px)' }} />
+  </g>); };
 export const JetBody: React.FC<{ t: number }> = ({ t }) => (<g>
         <defs><linearGradient id="jFus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a4458" /><stop offset=".35" stopColor="#1a1f2a" /><stop offset=".8" stopColor="#0c0e14" /><stop offset="1" stopColor="#5a3a22" /></linearGradient>
           <linearGradient id="jWn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a303c" /><stop offset="1" stopColor="#0a0c10" /></linearGradient>
@@ -178,7 +189,7 @@ export const Jet: React.FC<ShotP> = ({ t }) => {
 </Cam>
       {/* v11: истребитель 2.5D — вид снизу-сбоку: ближнее крыло крупнее дальнего, фюзеляж с градиентом и подсветкой от города снизу,
           два киля, фонарь кабины с бликом, воздухозаборник, сопло кольцами; без огненного хвоста */}
-      <g transform={`translate(${jx},${jy}) scale(3.0) rotate(${-6 + Math.sin(t * 2) * 1.5})`}><JetBody t={t} /></g>
+      <g transform={`translate(${jx},${jy}) scale(3.0) rotate(${-6 + Math.sin(t * 2) * 1.5})`}><JetFlame t={t} /><JetBody t={t} /></g>
       {/* v11: ветки на переднем плане — от пролёта листья треплет и срывает */}
       <JetBranch t={t} x={-60} y={180} ang={14} sc={2.1} seed={1} /><JetBranch t={t} x={1140} y={1560} ang={196} sc={2.4} seed={2} /><JetBranch t={t} x={-80} y={1820} ang={-24} sc={1.9} seed={3} />
       {Array.from({ length: 9 }, (_, i) => { const t0 = 1.25 + i * .09; const u = t - t0; if (u < 0) return null;
@@ -203,7 +214,7 @@ export const JetCity: React.FC<ShotP> = ({ t }) => {
         return <rect key={i} x={wx} y={wy} width={10} height={14} fill="#fff3c8" opacity={.7 * f} />; })}
       {/* дрожащий воздух за соплом */}
       <path d={`M${jx - 60},${jy + 6} Q${jx - 400},${jy + 40} ${jx - 900},${jy + 120}`} stroke="#9fb4d8" strokeWidth={14} opacity={.12} fill="none" style={{ filter: 'blur(6px)' }} />
-      <ellipse cx={jx + 40} cy={jy + 520} rx={260} ry={40} fill="#000" opacity={.25} style={{ filter: "blur(10px)" }} /><g transform={`translate(${jx},${jy}) scale(4.2) rotate(-8)`} style={{ filter: 'drop-shadow(0 6px 10px rgba(255,200,120,.35)) brightness(.55)' }}><JetBody t={t} /></g>{/* v17 (ТЗ): силуэт крупнее и темнее, подсвечен снизу городом */}
+      <ellipse cx={jx + 40} cy={jy + 520} rx={260} ry={40} fill="#000" opacity={.25} style={{ filter: "blur(10px)" }} /><g transform={`translate(${jx},${jy}) scale(4.2) rotate(-8)`}><JetFlame t={t} /></g><g transform={`translate(${jx},${jy}) scale(4.2) rotate(-8)`} style={{ filter: 'drop-shadow(0 6px 10px rgba(255,200,120,.35)) brightness(.55)' }}><JetBody t={t} /></g>{/* v17 (ТЗ): силуэт крупнее и темнее, подсвечен снизу городом */}
     </g>
     <rect width={1080} height={1920} fill="#0a1236" opacity={.15} />
   </svg></AbsoluteFill>);

@@ -258,14 +258,14 @@ const KitchenView: React.FC<ShotP & { zs: number }> = ({ t, T, zs }) => {
   const pour = (t % 1.7) / 1.7; const kx = lerp(-90, 120, Math.floor(t / 1.7) % 3 / 2);
   /* V7 (правка 0:23–0:28 «оживить слушающих»): на «Шутит, даже когда не смешно» Диас отрывается от утюга, смотрит на Беку и с усмешкой качает головой;
      на «Готовит — только по телевизору» Алихан оборачивается от ноутбука к Беке и пожимает плечами; Бека довольно покачивает головой */
-  const dg = win(t, .55, .85) * (1 - win(t, 2.1, 2.45)), ag = win(t, 2.0, 2.35) * (1 - win(t, 3.6, 3.95)), bt = win(t, 2.2, 2.5) * (1 - win(t, 3.4, 3.7));
+  const dg = 0, ag = win(t, 2.0, 2.35) * (1 - win(t, 3.6, 3.95)), bt = win(t, 2.2, 2.5) * (1 - win(t, 3.4, 3.7));
   const ir = Math.sin(t * 2.6) * 70 * (1 - .75 * dg); /* v17: Диас гладит правой рукой, левая придерживает рубашку; Бека мешает лапшу вилкой */
   const zk = (zs - 1) / 1.8; /* линейно по zs: точка стакана остаётся в центре */ /* v18: наезд/отъезд центрирован на стакане Беки */
   return (<AbsoluteFill style={{ transform: `translate(${lerp(417, 540, Math.min(1, zk)) - zs * 417}px,${lerp(1045, 960, Math.min(1, zk)) - zs * 1045}px) scale(${zs})`, transformOrigin: '0 0' }}><Frame bg="#1a1210">
     <Kitchen ironUp={false} t={t} v={v} mt={t} ironX={IRX + ir * IRK} mid={<Trio t={t} T={T} v={v}
       beka={{ expr: 'grin', look: [-.2, .7], tilt: 5 * bt * Math.sin(t * 3), arms: [{ hand: [-70, 500], pose: 'cup_grip', view: 'back' }, { hand: [70, 440], pose: 'relaxed', view: 'back' }] }}
       alik={{ desk: true, turn: lerp(-.6, .8, ag), shrug: 22 * Math.max(0, Math.sin((t - 2.55) * 7)) * win(t, 2.5, 2.6) * (1 - win(t, 3.0, 3.1)) }}
-      dias={{ hx: lerp(-.35, -.75, dg), tilt: dg * 5 * Math.sin((t - .9) * 8), look: [lerp(-.6, -.85, dg), lerp(.8, .05, dg)], expr: dg > .5 ? 'smile' : 'focus', arms: [{ hand: [DHX + ir, 440], pose: 'fist', hint: [-1, .6] }, { hand: [DLX, 470], pose: 'open_palm', view: 'back' }] }} />}
+      dias={{ hx: -.35, look: [-.6, .8], expr: 'focus', /* V7b: «Диас в начале не реагирует на шутку Беки» — гладит, не поднимая глаз */ arms: [{ hand: [DHX + ir, 440], pose: 'fist', hint: [-1, .6] }, { hand: [DLX, 470], pose: 'open_palm', view: 'back' }] }} />}
       front={<><Layer v={v} f={1.06}>{Array.from({ length: 3 }, (_, i) => <g key={i}>{Array.from({ length: 3 }, (_, j) => { const p = (t * .6 + j / 3 + i * .2) % 1; return <ellipse key={j} cx={820 + i * 260 + Math.sin(p * 8 + i) * 20} cy={1400 - p * 300} rx={30 + p * 30} ry={20 + p * 20} fill="#fff" opacity={.22 * (1 - p)} />; })}</g>)}
         </Layer></>} />
   </Frame>

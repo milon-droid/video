@@ -7,10 +7,10 @@ import { Person, Phone, PhoneGlow } from './rig';
 import { Kitchen, CityView, Layer, View, Hallway } from './sets';
 import { ChatScreen, ARU_HIST, ARU_TAXI } from './ui';
 import { Studio, Lower, TvFrame, MapNews } from './tv';
-import { Back, JetBody } from './ShotsB';
+import { Back, JetBody, JetFlame } from './ShotsB';
 import { Trio } from './ShotsA';
 import { CLUE_TOTAL } from './timeline.mjs';
-import { usePlates, Cam, Landmark, WaveCity, Districts, softOff } from './plates';
+import { usePlates, Cam, Landmark, WaveCity, Districts, softOff, WavingFlag } from './plates';
 
 // ── 25. БЛЭКАУТ: ТВ схлопывается в полосу и точку; гаснут монитор, люстра, утюг; лица от телефонов ──
 export const Off: React.FC<ShotP> = ({ t, T }) => {
@@ -49,13 +49,13 @@ export const Wave: React.FC<ShotP> = ({ t }) => {
   const seg = (a: number, b: number) => t >= a && t < b;
   return (<AbsoluteFill><Frame bg="#03050b">
     {LM.map((l, i) => { if (!seg(l.a, l.b)) return null; const lt = t - l.a; const w = whip(lt, i % 2 ? -1 : 1); const [jx, jy, jz] = jolt(t, l.off);
-      return <g key={i} transform={`translate(${w.x + jx},${jy})`} style={w.blur > .5 ? { filter: `blur(${w.blur}px)` } : undefined}><Cam z={lerp(1.08, 1.26, out(clamp(lt / (l.b - l.a)))) * jz} px={.5 + hx / 2500} py={l.py + hy / 2500} r={lerp(-.6, .6, clamp(lt / 2))}><Landmark lit={l.lit} dark={l.dark} on={softOff(t, l.off)} /></Cam></g>; })}
+      return <g key={i} transform={`translate(${w.x + jx},${jy})`} style={w.blur > .5 ? { filter: `blur(${w.blur}px)` } : undefined}><Cam z={lerp(1.08, 1.26, out(clamp(lt / (l.b - l.a)))) * jz} px={.5 + hx / 2500} py={l.py + hy / 2500} r={lerp(-.6, .6, clamp(lt / 2))}><Landmark lit={l.lit} dark={l.dark} on={softOff(t, l.off)} />{i === 0 && <WavingFlag lit={l.lit} dark={l.dark} on={softOff(t, l.off)} t={t} id="kbf" />}</Cam></g>; })}
     {/* V7: «пролетающий самолёт с КБТУ до Собора» — тот же истребитель без огней пролетает каждый ориентир слева направо, свет гаснет вслед за ним */}
-    {LM.map((l, i) => { if (!seg(l.a, l.b)) return null; const k = clamp((t - l.a - .05) / (l.off + .35 - l.a)); if (k <= 0 || k >= 1) return null;
+    {LM.map((l, i) => { if (i > 0 || !seg(l.a, l.b)) return null; /* V7b: «самолёт только у КБТУ», слева направо */ const k = clamp((t - l.a - .05) / (l.off + .35 - l.a)); if (k <= 0 || k >= 1) return null;
       /* V7: «разные траектории»: КБТУ — слева направо с набором высоты; «Казахстан» — справа налево сверху вниз, близко; собор — по диагонали из глубины, растёт */
       const TR = [{ x0: -320, x1: 1400, y0: 600, y1: 360, s0: 2.6, s1: 2.6, r: -9, d: 1 }, { x0: 1420, x1: -360, y0: 260, y1: 560, s0: 3.4, s1: 3.4, r: -12, d: -1 }, { x0: 160, x1: 1300, y0: 200, y1: 700, s0: 1.2, s1: 4.4, r: 22, d: 1 }][i];
       const x = lerp(TR.x0, TR.x1, k), y = lerp(TR.y0, TR.y1, k) + Math.sin(t * 7) * 4, sc = lerp(TR.s0, TR.s1, k * k);
-      return <g key={'j' + i}><g transform={`translate(${x},${y}) scale(${sc * TR.d},${sc}) rotate(${TR.r})`} style={{ filter: 'brightness(.6) drop-shadow(0 4px 8px rgba(255,200,120,.3))' }}><JetBody t={t} /></g>
+      return <g key={'j' + i}><g transform={`translate(${x},${y}) scale(${sc * TR.d},${sc}) rotate(${TR.r})`}><JetFlame t={t} /></g><g transform={`translate(${x},${y}) scale(${sc * TR.d},${sc}) rotate(${TR.r})`} style={{ filter: 'brightness(.6) drop-shadow(0 4px 8px rgba(255,200,120,.3))' }}><JetBody t={t} /></g>
         <path d={`M${x - 90 * sc * TR.d},${y + 8} Q${x - 230 * sc * TR.d},${y + 30 - (TR.y1 - TR.y0) * .25} ${x - 420 * sc * TR.d},${y + 70 - (TR.y1 - TR.y0) * .5}`} stroke="#9fb4d8" strokeWidth={12} opacity={.1} fill="none" style={{ filter: 'blur(6px)' }} /></g>; })}
     {/* районы: камера ведёт по городу слева направо, кварталы гаснут полосами */}
     {seg(D.a, D.b) && (() => { const w = whip(t - D.a, -1); return <g transform={`translate(${w.x},0)`} style={w.blur > .5 ? { filter: `blur(${w.blur}px)` } : undefined}><Cam z={1.75} px={lerp(.36, .62, clamp((t - D.a) / (D.b - D.a))) + hx / 2500} py={.47 + hy / 2500}><Districts lit="city-lit.jpg" dark="city-blackout.jpg" t={t} t0={D.t0} step={D.step} n={6} id="dst" /></Cam></g>; })()}
