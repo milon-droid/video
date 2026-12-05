@@ -192,8 +192,11 @@ export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, al
   {alik !== false && adesk && <g>
   {/* v16b: «сделай его сидящим» + «за компом спиной»: Алихан на стуле спиной к нам, лицом к монитору, печатает */}
     <Back who="alik" x={ALIK.x - 70} y={ALIK.y - 150 - ((alik as any).shrug || 0)} s={.82} t={t} turn={(alik as any).turn ?? (-.6 + Math.sin(t * .45) * .05)} col rim="#ffd9a0" arms={false} sit dark={(L as any).dark ?? 0} />{/* v17: «Алихан дёргается» — без дрожи */}
-    <g transform={`translate(${ALIK.x - 70},${ALIK.y - 150}) scale(.82)`}><rect x={-150} y={330} width={300} height={260} rx={20} fill="#6e4a2e" /><rect x={-150} y={330} width={300} height={22} rx={10} fill="#8a5e3a" />
-      <rect x={-140} y={590} width={22} height={300} fill="#5a3a24" /><rect x={118} y={590} width={22} height={300} fill="#5a3a24" /><rect x={-170} y={560} width={340} height={40} rx={12} fill="#7a5232" /></g></g>}
+    <g transform={`translate(${ALIK.x - 70},${ALIK.y - 150}) scale(.82)`}>{/* V7g: «будто там нет места где сидеть» — стул со спины: спинка на двух стойках, под ней видно сиденье (шире спинки, с толщиной), ножки до пола */}
+      <rect x={-150} y={320} width={300} height={170} rx={18} fill="#6e4a2e" /><rect x={-150} y={320} width={300} height={20} rx={10} fill="#8a5e3a" />
+      <rect x={-140} y={480} width={24} height={60} fill="#5e3e27" /><rect x={116} y={480} width={24} height={60} fill="#5e3e27" />
+      <path d="M-186,528 L186,528 L170,506 L-170,506Z" fill="#9a6a42" /><rect x={-186} y={528} width={372} height={34} rx={8} fill="#7a5232" /><rect x={-186} y={556} width={372} height={8} rx={4} fill="#4e321e" />
+      <rect x={-172} y={562} width={24} height={330} fill="#5a3a24" /><rect x={148} y={562} width={24} height={330} fill="#5a3a24" /></g></g>}
   {dias !== false && !dsit && <Person who="dias" {...DIAS} t={t} hx={-.2} expr="neutral" talk={tk('dias', T)} seed={1} L={L} arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 400], pose: 'phone_grip', item: 'phone', itemOn: .3, wrist: -30 }]} {...dias} />}
 
 </Layer><Layer v={v} f={TF}>

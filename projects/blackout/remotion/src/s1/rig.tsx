@@ -372,7 +372,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
     const load = sit || crouch ? 0 : clamp(.5 + .5 * sway * sx); // 1 — опорная (прямее), 0 — свободная (колено вперёд/внутрь)
     const kb = sit || crouch ? 0 : (1 - load) * 26 + 8;
     const kx = sx * sw * (sit ? .62 : crouch ? .8 : .5) - sx * kb * .6, ky = sit ? 600 : crouch ? 700 : 790 - kb * .25; // v16b: сидя спереди — бедро в ракурсе (колено чуть ниже таза)
-    const ax = sx * sw * (sit ? .56 : crouch ? .58 : .5) + sx * kb * .15, ay = sit ? 850 : crouch ? 880 : 1000 - (1 - load) * 6;
+    const ax = sx * sw * (sit ? .56 : crouch ? .58 : .5) + sx * kb * .15, ay = sit ? (backView ? 905 : 850) /* V7g: «ноги короче будто стали» — сзади голени до пола */ : crouch ? 880 : 1000 - (1 - load) * 6;
     let fr = sit ? 4 * sx : crouch ? 10 * sx : (1 - load) * 7 * sx; // поворот стопы
     const pc = P.pants; let hX = hipX, hY = hipY, KX = kx, KY = ky, AX = ax, AY = ay, mir = 1;
     if (rig) { const R = rig.legs[sx < 0 ? 0 : 1]; [hX, hY] = R.h; [KX, KY] = R.k; [AX, AY] = R.a; fr = R.fr; mir = R.mir ? -1 : 1; }
