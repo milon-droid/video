@@ -5,7 +5,7 @@ if os.environ.get('ELEVEN_USER_ASKED') != '1': sys.exit('ElevenLabs — толь
 from faster_whisper import WhisperModel
 VID = 'aYIHaVW2uuV2iGj07rJH'; SET = {'stability': .8, 'similarity_boost': .8, 'style': .05, 'use_speaker_boost': True}
 D = '/home/user/video/projects/blackout/assets/vo/s1/'; T = D + 'nar-fix/'; O = '/home/user/video/projects/blackout/vo/proba-nar/v7/'
-# 2026-12-05: «по-русски Алматы читаешь» → варианты казахского: v3 language kk (как города у дикторши, «Шикарно»), написания
+# ВЫБРАН C («Алматэ́», v2): PICK=2. 2026-12-05: «по-русски Алматы читаешь» → варианты казахского: v3 language kk (как города у дикторши, «Шикарно»), написания
 VARS = [('kk3', 'eleven_v3', 'kk', 'В двадцать ноль... три. Тьма дошла до Алматы. Ровной линией.'), ('kk3b', 'eleven_v3', 'kk', 'В двадцать ноль... три. Тьма дошла до Алматы. Ровной линией. '),
         ('ae', 'eleven_multilingual_v2', 'ru', 'В двадцать ноль... три. Тьма дошла до Алматэ́. Ровной линией.'), ('ru3', 'eleven_v3', 'ru', 'В двадцать ноль... три. Тьма дошла до Алматы́. Ровной линией.')]
 N = len(VARS); PICK = os.environ.get('PICK')
