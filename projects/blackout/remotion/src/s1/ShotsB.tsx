@@ -254,11 +254,11 @@ export const FeedShot: React.FC<ShotP> = ({ t }) => { const [hx, hy, hr] = handh
   </Frame></AbsoluteFill>); };
 
 // ── 17. ДИАС: «Ты видела самолёт?» → не доставлено → вызов → «Нет сети» → лицо: «Давай же…» ──
-export const DChat: React.FC<ShotP> = ({ t, T }) => {
+export const DChat: React.FC<ShotP & { trio?: boolean }> = ({ t, T, trio }) => {
   const [hx, hy, hr] = handheld(t, 3, 'dc');
   if (t < 1.9) return (<AbsoluteFill><Frame bg="#100c0a">
     <g style={{ filter: 'blur(16px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 900, cy: 900, z: 1.3 }} noTable /></g><rect width={1080} height={1920} fill="#000" opacity={.08} />
-    <g transform={`translate(${77 + hx},${-40 + hy}) scale(1.25)`}>
+    <g transform={trio ? `translate(${207 + hx},${330 + hy}) scale(.9)` : `translate(${77 + hx},${-40 + hy}) scale(1.25)`}>{/* V4: в сплите телефон меньше — вокруг видна освещённая кухня */}
       {t < 9 ? <ChatScreen t={t} clock="20:01" net={0} msgs={[
         ...ARU_HIST, ...ARU_TAXI,
         { side: 'out', text: ['Ты видела самолёт?', 'У вас нормально?'], at: .95, time: '20:01', st: 'wait', stAt: [[1.4, 'fail']] }]} typing={{ text: 'Ты видела самолёт? У вас нормально?', a: .05, b: .85, clear: .95 }} />
@@ -327,7 +327,7 @@ export const TrioSplit: React.FC<ShotP> = ({ t, T }) => { const act = t < TRIO_A
   const rm = t - TRIO_AT.b7 + .9; const lm = rm < 1.6 ? Math.min(.8, Math.max(0, rm) * .5) : 2.8 + (rm - 1.6);
   const dim = (i: number) => <div style={{ position: 'absolute', left: 0, top: i * 640, width: 1080, height: 640, background: '#000', opacity: i === [0, 2, 1][act] ? 0 : 0 /* V4: «тут всё ещё без света» — неактивные панели не темним */ }} />;
   return (<AbsoluteFill style={{ background: '#000' }}>
-    <Pane i={0} y={1010}><DChat t={Math.min(1.85, t + .1)} T={T} dur={2} /></Pane>
+    <Pane i={0} y={1010}><DChat t={Math.min(1.85, t + .1)} T={T} dur={2} trio /></Pane>
     <Pane i={2} y={560}><Mama t={lm} T={T} dur={3} /></Pane>
     <Pane i={1} y={TRIO_Y}><div style={{ position: 'absolute', inset: 0, transform: 'translateX(-40px) scale(1.1)', transformOrigin: '540px 900px' }}><Stopped t={Math.max(0, t - TRIO_AT.n9 + .2)} T={T} dur={3} /></div></Pane>{/* V4: «руку Алихана в центр» — его часы в средней панели, как его лицо в реакциях (Диас/Алихан/Бека) */}
     {[0, 1, 2].map(dim)}
