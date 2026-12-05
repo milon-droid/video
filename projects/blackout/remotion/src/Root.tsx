@@ -7,6 +7,7 @@ import { MocapTest, MOCAP_FRAMES, SideBoTest, SIDEBO_FRAMES } from "./rigtest/Mo
 import { HandsA, HandsB, HandPoses, SmoothClip } from "./s1/HandTest";
 import { FrontTest, FRONT_FRAMES, KeysTest, KEYS_FRAMES } from "./rigtest/FrontTest";
 import { S1Test } from "./s1/Test";
+import { BacksTest } from "./s1/BacksTest";
 import { CtaVariant, ctaVDur } from "./s1/CtaVariants";
 import { S1City } from "./s1/TestCity";
 import { DiasV, Faces, AlikV, BekaV, TvGrid, SeatTest } from "./s1/TestDias";
@@ -53,6 +54,7 @@ export const RemotionRoot: React.FC = () => (<>
   <Composition id="Cta-peep-720" component={CtaVariant} defaultProps={{ v: "peep" as const }} durationInFrames={Math.round(ctaVDur("peep") * 30)} fps={30} width={720} height={1280} />
   <Composition id="Cta-board-720" component={CtaVariant} defaultProps={{ v: "board" as const }} durationInFrames={Math.round(ctaVDur("board") * 30)} fps={30} width={720} height={1280} />
   <Composition id="S1-mute" component={S1} defaultProps={{ audio: false }} durationInFrames={S1_FRAMES} fps={30} width={720} height={1280} />
+  <Still id="BacksTest" component={BacksTest} width={1080} height={1920} />
   <Still id="S1Test" component={S1Test} width={1080} height={1920} />
   <Still id="S1Faces" component={Faces} width={1080} height={1920} />
   <Still id="S1City" component={S1City} width={1080} height={1920} />
