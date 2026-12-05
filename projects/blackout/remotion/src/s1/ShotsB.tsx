@@ -331,25 +331,14 @@ const Badge: React.FC<{ y: number; title: string; sub: string; red?: boolean; o:
   <text x={28} y={82} fontFamily="Rub" fontWeight={500} fontSize={26} fill={red ? '#ff7a6a' : '#9fb0c8'}>{sub}</text></g>);
 // v17 (правка: «в сплит добавить кадры: переписка, часы, смарт-часы отдельно, реакции персонажей отдельно»):
 // переписка (dchat) → смарт-часы (mama) → часы деда встали (stopped) → сплит только из лиц: Диас · Алихан · Бека
-export const Stopped: React.FC<ShotP> = ({ t, T }) => <GrandpaShot t={2.2 + t} T={T} dur={9} stopAt={2.2 + 2.05} resumeAt={2.2 + 2.95} /> /* V7c: стоп после «…без остановки», тик на «не сейчас» */;
-const ReactFace: React.FC<{ t: number; T: number; who: 'dias' | 'alik' | 'beka'; expr: string; look: [number, number]; hx: number; glow?: string }> = ({ t, T, who, expr, look, hx, glow }) => { const [jx, jy] = handheld(t, 3, 'rf' + who);
+export const Stopped: React.FC<ShotP> = ({ t, T }) => <GrandpaShot t={2.2 + t} T={T} dur={9} stopAt={999} /> /* V7d: часы идут (stopAt=999 — без руки и дёрганья) */;
+const ReactFace: React.FC<{ t: number; T: number; who: 'dias' | 'alik' | 'beka'; expr: string; look: [number, number]; hx: number; glow?: string; pulse?: number }> = ({ t, T, who, expr, look, hx, glow, pulse = 0 }) => { const [jx, jy] = handheld(t, 3, 'rf' + who);
   return (<AbsoluteFill><Frame bg="#06080e" rim="#8fc8ff"><g style={{ filter: 'blur(12px)' }}><Kitchen t={t} v={{ cx: who === 'dias' ? 1700 : who === 'alik' ? 700 : 1150, cy: 900, z: 1.3 }} routerRed dark={.3} /></g><rect width={1080} height={1920} fill="#000" opacity={.45} />
     <Person who={who} x={540 + jx} y={700 + jy} s={1.6} t={t} hx={hx} expr={expr as any} seed={who === 'dias' ? 1 : who === 'alik' ? 2 : 3} look={look} L={{ dark: .3 }} rimId="rimCold" talk={tk(who, T)}
-      arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />{glow && <PhoneGlow x={540} y={1150} r={520} c={glow} o={.4} />}</Frame></AbsoluteFill>); };
+      arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />{glow && <PhoneGlow x={540} y={1150} r={520} c={glow} o={.4} />}
+    {pulse > 0 && (() => { const ph = (t * 110 / 60) % 1, beat = Math.exp(-ph * 9) + .6 * Math.exp(-Math.max(0, ph - .18) * 12) * (ph > .18 ? 1 : 0); /* V7d: тревога Алихана — пульс только на реакциях */
+      return <><defs><radialGradient id={'rfP' + who} cx=".5" cy=".36" r=".3"><stop offset=".45" stopColor="#ff0a1a" stopOpacity={0} /><stop offset="1" stopColor="#ff0a1a" stopOpacity={.45} /></radialGradient></defs><rect width={1080} height={1920} fill={`url(#rfP${who})`} opacity={pulse * (.35 + .65 * beat)} /></>; })()}</Frame></AbsoluteFill>); };
 // v18d: сплит из трёх интерфейсов; говорящая панель ярче, остальные приглушены
-/* V7d: Алихан в сплите — внешне спокоен (лицо ровное), но тревога: пот проступает, взгляд бегает, кулак сжат и дрожит,
-   свет ноутбука снизу мерцает, по краю панели — пульс */
-const AlikAnx: React.FC<{ t: number; T: number }> = ({ t, T }) => { const [jx, jy] = handheld(t, 3, 'anx');
-  const sac = Math.floor(t / .55); const look: [number, number] = [Math.sin(sac * 2.3) * .7, .5 + Math.cos(sac * 1.7) * .25]; const tr = Math.sin(t * 38) * 4 * ease(t, .5, 1.5);
-  const ph = (t * 110 / 60) % 1, beat = Math.exp(-ph * 9) + .6 * Math.exp(-Math.max(0, ph - .18) * 12) * (ph > .18 ? 1 : 0);
-  return (<AbsoluteFill><Frame bg="#06080e" rim="#8fc8ff"><g style={{ filter: 'blur(12px)' }}><Kitchen t={t} v={{ cx: 700, cy: 900, z: 1.3 }} routerRed dark={.3} /></g><rect width={1080} height={1920} fill="#000" opacity={.5} />
-    <g transform={`translate(540,760) scale(${1 + .012 * beat}) translate(-540,-760)`}>
-    <Person who="alik" x={540 + jx} y={700 + jy} s={1.6} t={t} hx={-.1} expr="focus" seed={2} look={look} L={{ dark: .3 }} rimId="rimCold" talk={tk('alik', T)} bs={{ sweat: ease(t, .2, 2.2), jaw: 0, brow: -.15 }}
-      arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [70 + tr, 500], pose: 'fist', hint: [1, .6] }]} /></g>
-    <PhoneGlow x={540} y={1250} r={560} c="#7fb0ff" o={.32 + .08 * Math.sin(t * 23) * Math.sin(t * 7)} />
-    <rect width={1080} height={1920} fill="url(#anxR)" opacity={.35 + .65 * beat} />
-    <defs><radialGradient id="anxR" cx=".5" cy=".36" r=".3"><stop offset=".45" stopColor="#ff0a1a" stopOpacity={0} /><stop offset="1" stopColor="#ff0a1a" stopOpacity={.45} /></radialGradient></defs>
-  </Frame></AbsoluteFill>); };
 const TRIO_AT = { d3: .3, b7: 2.1, n9: 3.9 };
 export const TrioSplit: React.FC<ShotP> = ({ t, T }) => { const act = t < TRIO_AT.b7 - .1 ? 0 : t < TRIO_AT.n9 - .1 ? 1 : 2;
   const rm = t - TRIO_AT.b7 + .9; const lm = rm < 1.6 ? Math.min(.8, Math.max(0, rm) * .5) : 2.8 + (rm - 1.6);
@@ -360,14 +349,14 @@ export const TrioSplit: React.FC<ShotP> = ({ t, T }) => { const act = t < TRIO_A
   return (<AbsoluteFill style={{ background: '#000' }}>
     <Pane i={0} y={1010} f={fP[0]}><DChat t={Math.min(1.85, t + .1)} T={T} dur={2} trio /></Pane>
     <Pane i={2} y={560} f={fP[2]}><Mama t={lm} T={T} dur={3} /></Pane>
-    <Pane i={1} y={TRIO_Y} f={fP[1]}><AlikAnx t={Math.max(0, t - TRIO_AT.n9 + .2)} T={T} />{/* V7d: «Алихану — тревогу; часы убрать» */}</Pane>{/* V4: «руку Алихана в центр» — его часы в средней панели, как его лицо в реакциях (Диас/Алихан/Бека) */}
+    <Pane i={1} y={TRIO_Y} f={fP[1]}><div style={{ position: 'absolute', inset: 0, transform: 'translateX(-40px) scale(1.1)', transformOrigin: '540px 900px' }}><Stopped t={Math.max(0, t - TRIO_AT.n9 + .2)} T={T} dur={3} /></div>{/* V7d: «оставь у Алихана часы» — идут, не встают */}</Pane>{/* V4: «руку Алихана в центр» — его часы в средней панели, как его лицо в реакциях (Диас/Алихан/Бека) */}
     <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>{[640, 1280].map(y => <rect key={y} x={0} y={y - 4} width={1080} height={8} fill="#000" />)}</svg>
     {[0, 1, 2].map(dim)}
   </AbsoluteFill>); };
 const TRIO_Y = 585;
 export const Split: React.FC<ShotP> = ({ t, T }) => (<AbsoluteFill style={{ background: '#000' }}>
     <Pane i={0} y={470}><ReactFace t={t} T={T} who="dias" expr="worried" look={[.1, .8]} hx={.05} glow="#6f8cc8" /></Pane>
-    <Pane i={1} y={490}><ReactFace t={t} T={T} who="alik" expr="focus" look={[-.5, .7]} hx={-.25} /></Pane>
+    <Pane i={1} y={490}><ReactFace t={t} T={T} who="alik" expr="focus" look={[-.5, .7]} hx={-.25} pulse={1} /></Pane>
     <Pane i={2} y={470}><ReactFace t={t} T={T} who="beka" expr="worried" look={[.4, .6]} hx={.2} glow="#7aa8ff" /></Pane>
     <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>{[640, 1280].map(y => <rect key={y} x={0} y={y - 4} width={1080} height={8} fill="#000" />)}</svg>
   </AbsoluteFill>);

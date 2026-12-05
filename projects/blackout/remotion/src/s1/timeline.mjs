@@ -77,6 +77,7 @@ export const CAP = {
 };
 const nw = id => CAP[id][1].replace(/\(.*?\)/g, '').split(/\s+/).filter(w => w && w !== '—').length;
 // время на чтение: 0,6 с + 0,33 с на слово (как ПОПАЛ с.3)
+export const N9_LEAD = .62; // V7d: сколько n9 звучит над часами (одно слово) до ката на реакции
 export const D = Object.fromEntries(Object.keys(CAP).map(id => [id, +Math.max(0.6 + 0.33 * nw(id), (VO_DUR[id] || 0) + .12).toFixed(2)])); // не короче голоса
 const AF = (id, gap = .2) => ['after', id, gap];
 // часы истории по планам (HUD «АЛМАТЫ · 19:58»), net: сеть есть / нет
@@ -108,8 +109,8 @@ export const SPEC = [
   // v16b: ровный сплит — Диас пишет Аружан · часы деда встали · Бека звонит маме, не берёт (кадры dchat и mama убраны)
   // v17: сплит разбит на отдельные кадры: переписка → смарт-часы → часы деда встали → лица
   // v18d: «3 кадра отдельно не надо — всё в сплит-экран, потом в сплите их реакция»: переписка · часы-звонок маме · часы деда — одновременно
-  ['trio', 7.3, [['d3', .3], ['b7', 2.1], ['n9', 3.9]], [['type', 0, .75, .3], [.85, 'notification-message-out-clear', .4], [1.3, 'oc-UIAlert_CasualPopsError_OS_01', .5], [1.9, 'tone', .16, { freq: 425, dur: .35 }], [2.6, 'tone', .16, { freq: 425, dur: .35 }], [3.3, 'tone', .16, { freq: 425, dur: .35 }], [3.75, 'oc-UIAlert_CasualPopsError_OS_01', .45], [3.9, 'bsb-heartbeat-fast', .45, { dur: 4.5 }] /* V7d: часы убраны — сердце Алихана */, [5.15, 'impact-deep-soft', .45]], { clock: '20:02', net: 0 }],
-  ['split', 1.6, [['n19', .1]], [], { clock: '20:02', net: 0 }],
+  ['trio', 3.9 + N9_LEAD, [['d3', .3], ['b7', 2.1], ['n9', 3.9, { l: true }]], /* V7d: джей-кат — над часами только первое слово n9, дальше реакции */ [['type', 0, .75, .3], [.85, 'notification-message-out-clear', .4], [1.3, 'oc-UIAlert_CasualPopsError_OS_01', .5], [1.9, 'tone', .16, { freq: 425, dur: .35 }], [2.6, 'tone', .16, { freq: 425, dur: .35 }], [3.3, 'tone', .16, { freq: 425, dur: .35 }], [3.75, 'oc-UIAlert_CasualPopsError_OS_01', .45], [3.9, 'time-clock', .5, { dur: 1.2 }], [5.15, 'impact-deep-soft', .45]], { clock: '20:02', net: 0 }],
+  ['split', 1.6, [['n19', +(D.n9 - N9_LEAD + .35).toFixed(2)]], [[0, 'bsb-heartbeat-fast', .45, { dur: +(D.n9 - N9_LEAD + .2).toFixed(2) }]], /* V7d: хвост n9 на реакциях, у Алихана пульс */ { clock: '20:02', net: 0 }],
   ['tvOn', 5.6, [['a7', .3]], [[1.6, 'click-rocker-firm', .6], [1.7, 'bsb-tv-zapping', .4, { dur: .5 }], [2.6, 'bsb-tv-zapping', .35, { dur: .3 }], [2.9, 'celebration-applause-small', .25, { dur: 1.1 }], [4.0, 'digital-static', .6], [4.15, 'impact-deep-firm', .6]], { clock: '20:02', net: 0 }],
   ['news', 5.6, [['t1', .15], ['t2', AF('t1', .15)]], [[0, 'bsb-tv-zapping', .1, { dur: .2 }], [2.2, 'siren', .3, { dur: 3.5, dist: .5 }], [2.2, 'crackle', .25, { dur: 4 }], [3.5, 'zap', .35]], { clock: '20:02', net: 0, speed: 1.3 }],
   ['map', 3.1, [['t3', .2]], [[.2, 'zap', .45], [1.4, 'cinematic-thunder-big', .3], [2.6, 'zap', .4], [3.2, 'digital-corrupt', .3]], { clock: '20:02', net: 0, speed: 1.3 }],
