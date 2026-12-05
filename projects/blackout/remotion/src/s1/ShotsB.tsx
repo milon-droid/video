@@ -9,7 +9,7 @@ import { Person, Phone, PhoneGlow, LOOKS, Who, lightOf, Face } from './rig';
 import { CloseArm } from './arm';
 import { usePlates, PImg, Cam } from './plates';
 import { Kitchen, CityView, Layer, View } from './sets';
-import { ChatScreen, FeedScreen, WatchFace, Dossier, FEED_IMGS, NoNetToast } from './ui';
+import { ChatScreen, ARU_HIST, ARU_TAXI, FeedScreen, WatchFace, Dossier, FEED_IMGS, NoNetToast } from './ui';
 import { Trio, GrandpaShot } from './ShotsA';
 import { fit, textW } from './fit';
 import { ToyShow, Studio, Footage, MapNews, Lower, TvFrame, TVW, TVH } from './tv';
@@ -85,7 +85,7 @@ export const Eat: React.FC<ShotP> = ({ t, T }) => {
     <path d={`M-14,${8 + drop * 40} q6,30 0,60 M-4,${10 + drop * 40} q-6,34 2,70 M6,${8 + drop * 40} q6,30 -2,64 M14,${10 + drop * 40} q-4,24 2,52`} stroke="#f3d98e" strokeWidth={5} fill="none" strokeLinecap="round" opacity={1 - drop} /></g>;
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen ironUp={false} t={t} v={v} spill={a * .6} mid={<Trio t={t} T={T} v={v} beka={{ y: lerp(760, 910, sit), pose: 'sit', noFloor: sit < 1, expr: t < 1.4 ? 'grin' : 'worried', look: t < 1.4 ? [.2, .2] : [.1, 1], hx: .1,
-      arms: [{ hand: [lerp(70, 40, lift), lerp(430, 150, lift) + drop * 160], pose: 'fist', view: 'back', item: fork }, { hand: [-110, 430], pose: 'relaxed', view: 'back', curlAdd: 12 }] }}
+      arms: [{ hand: [70, 430], pose: 'relaxed', view: 'back' }, { hand: [-110, 430], pose: 'relaxed', view: 'back', curlAdd: 12 }] }}
       alik={{ come: true, x: lerp(640, 840, ease(t, 0, .7, out)), y: 770, hx: .4, expr: 'focus', look: t < 1.4 ? [.5, .7] : [.3, 1],
         arms: [{ hand: [96, 545], pose: 'relaxed' }, { hand: [-96, 545], pose: 'relaxed' }] }} />} />{/* v18: «убери листок — он ничего не приносит» */}
   </Frame></AbsoluteFill>);
@@ -103,14 +103,7 @@ export const Ripple: React.FC<ShotP> = ({ t }) => {
       {/* лужа бульона на клеёнке */}
       <ellipse cx={-200} cy={250} rx={60 + pud * 200} ry={14 + pud * 70} fill="url(#brothF)" opacity={pud * .8} />
       {Array.from({ length: 6 }, (_, i) => <ellipse key={i} cx={120 + Math.cos(i * 1.1) * pud * 240} cy={430 + Math.sin(i * 1.1) * pud * 50} rx={10} ry={4} fill="#fff6d8" opacity={.5 * pud} />)}
-      {/* v16: тетрадь Алихана — по ту сторону стакана (Алихан сидит у окна): он пишет, бульон течёт к нему, чернила плывут, рука отдёргивается */}
-      {(() => { const snatch = ease(t, 1.0, 1.35, out); const wr = t < 1.0 ? Math.sin(t * 22) * 6 : 0; const hx = -300 + wr + snatch * -60, hy = 40 - snatch * 260;
-        return <g><g transform="translate(-330,120) scale(1,.5) rotate(-8)"><path d="M-200,-110 L200,-110 L210,110 L-210,110Z" fill="#f6f3ea" />
-          {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M-196,${-90 + i * 30} L198,${-90 + i * 30}`} stroke="#c9d8ee" strokeWidth={3} />)}
-          {['lim sin x / x = 1', '(1 + 1/n)ⁿ → e', "f'(x) = lim Δy/Δx"].map((tx, i) => <text key={i} x={-170} y={-60 + i * 56} fontFamily="JBM" fontWeight={800} fontSize={34} fill="#1d3fa8" opacity={1 - pud * .6} style={{ filter: `blur(${pud * 4}px)` }}>{tx}</text>)}
-          <ellipse cx={120} cy={10} rx={pud * 240} ry={pud * 110} fill="#d89a3a" opacity={.6 * pud} /><ellipse cx={150} cy={20} rx={pud * 140} ry={pud * 70} fill="#c07a2a" opacity={.45 * pud} /></g>
-          {/* v16c: «1:02 убери карандаш и руки» */}
-          </g>; })()}
+      {/* v18d: «на крупном лист не убрал» — тетради Алихана нет */}
       <g transform={`translate(0,-60) rotate(${Math.sin(t * 31) * 2.5 * a})`}><NoodleCup t={t} k={2} a={a} fork={false} />
         {/* волна бульона над ободом и струи по стенке */}
         <path d={`M-250,${-6 - Math.sin(t * 24) * 26 * sl} Q-120,${-50 * sl - Math.sin(t * 24 + 1) * 20} 0,${-14} Q140,${-60 * sl + Math.sin(t * 24) * 22} 290,${-10 * sl}`} stroke="url(#brothF)" strokeWidth={30 * sl} fill="none" strokeLinecap="round" />
@@ -267,8 +260,7 @@ export const DChat: React.FC<ShotP> = ({ t, T }) => {
     <g style={{ filter: 'blur(16px)' }}><Kitchen t={t} v={{ cx: 1700, cy: 900, z: 1.3 }} routerRed /></g><rect width={1080} height={1920} fill="#000" opacity={.5} />
     <g transform={`translate(${77 + hx},${-40 + hy}) scale(1.25)`}>
       {t < 9 ? <ChatScreen t={t} clock="20:01" net={0} msgs={[
-        { side: 'in', text: ['Уже в такси 🚕'], at: -1, time: '19:59' }, { side: 'in', text: ['Буду у кафе на Арбате', 'через полчаса'], at: -1, time: '19:59' },
-        { side: 'out', text: ['Ок, выхожу через 5 минут 🙂'], at: -1, time: '20:00', st: 'read' },
+        ...ARU_HIST, ...ARU_TAXI,
         { side: 'out', text: ['Ты видела самолёт?', 'У вас нормально?'], at: .95, time: '20:01', st: 'wait', stAt: [[1.4, 'fail']] }]} typing={{ text: 'Ты видела самолёт? У вас нормально?', a: .05, b: .85, clear: .95 }} />
         : <CallScreen t={t - 3.1} />}
     </g></Frame></AbsoluteFill>);
@@ -329,6 +321,19 @@ const ReactFace: React.FC<{ t: number; T: number; who: 'dias' | 'alik' | 'beka';
   return (<AbsoluteFill><Frame bg="#06080e" rim="#8fc8ff"><g style={{ filter: 'blur(12px)' }}><Kitchen t={t} v={{ cx: who === 'dias' ? 1700 : who === 'alik' ? 700 : 1150, cy: 900, z: 1.3 }} routerRed dark={.3} /></g><rect width={1080} height={1920} fill="#000" opacity={.45} />
     <Person who={who} x={540 + jx} y={700 + jy} s={1.6} t={t} hx={hx} expr={expr as any} seed={who === 'dias' ? 1 : who === 'alik' ? 2 : 3} look={look} L={{ dark: .3 }} rimId="rimCold" talk={tk(who, T)}
       arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />{glow && <PhoneGlow x={540} y={1150} r={520} c={glow} o={.4} />}</Frame></AbsoluteFill>); };
+// v18d: сплит из трёх интерфейсов; говорящая панель ярче, остальные приглушены
+const TRIO_AT = { d3: .3, b7: 2.1, n9: 3.9 };
+export const TrioSplit: React.FC<ShotP> = ({ t, T }) => { const act = t < TRIO_AT.b7 - .1 ? 0 : t < TRIO_AT.n9 - .1 ? 1 : 2;
+  const rm = t - TRIO_AT.b7 + .9; const lm = rm < 1.6 ? Math.min(.8, Math.max(0, rm) * .5) : 2.8 + (rm - 1.6);
+  const dim = (i: number) => <div style={{ position: 'absolute', left: 0, top: i * 640, width: 1080, height: 640, background: '#000', opacity: i === act ? 0 : .45 }} />;
+  return (<AbsoluteFill style={{ background: '#000' }}>
+    <Pane i={0} y={1010}><DChat t={Math.min(1.85, t + .1)} T={T} dur={2} /></Pane>
+    <Pane i={1} y={560}><Mama t={lm} T={T} dur={3} /></Pane>
+    <Pane i={2} y={TRIO_Y}><div style={{ position: 'absolute', inset: 0, transform: 'translateX(-40px) scale(1.1)', transformOrigin: '540px 900px' }}><Stopped t={Math.max(0, t - TRIO_AT.n9 + .2)} T={T} dur={3} /></div></Pane>{/* V4: «руку Алихана в центр» — часы по центру панели */}
+    {[0, 1, 2].map(dim)}
+    <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>{[640, 1280].map(y => <rect key={y} x={0} y={y - 4} width={1080} height={8} fill="#000" />)}</svg>
+  </AbsoluteFill>); };
+const TRIO_Y = 585;
 export const Split: React.FC<ShotP> = ({ t, T }) => (<AbsoluteFill style={{ background: '#000' }}>
     <Pane i={0} y={470}><ReactFace t={t} T={T} who="dias" expr="worried" look={[.1, .8]} hx={.05} glow="#6f8cc8" /></Pane>
     <Pane i={1} y={490}><ReactFace t={t} T={T} who="alik" expr="focus" look={[-.5, .7]} hx={-.25} /></Pane>
@@ -489,4 +494,4 @@ export const Final: React.FC<ShotP> = ({ t, T }) => (<TvBig t={t} z={lerp(1.0, 1
 
   <Lower t={t} title="АТЫРАУ БЕЗ СВЕТА" ticker="НЕТ СВЯЗИ С АТЫРАУ · ОБЕСТОЧЕНЫ ОРАЛ И АКТОБЕ · " /></TvBig>);
 
-export const MAP_B: Record<string, React.FC<any>> = { stopped: Stopped, split: Split, jetCity: JetCity, eat: Eat, ripple: Ripple, under: Under, jet: Jet, shake: ShakeShot, window: WindowShot, feed: FeedShot, dchat: DChat, mama: Mama, tvOn: TvOn, news: News, map: MapShot, line: LineShot, paper: Paper, final: Final };
+export const MAP_B: Record<string, React.FC<any>> = { trio: TrioSplit, stopped: Stopped, split: Split, jetCity: JetCity, eat: Eat, ripple: Ripple, under: Under, jet: Jet, shake: ShakeShot, window: WindowShot, feed: FeedShot, dchat: DChat, mama: Mama, tvOn: TvOn, news: News, map: MapShot, line: LineShot, paper: Paper, final: Final };

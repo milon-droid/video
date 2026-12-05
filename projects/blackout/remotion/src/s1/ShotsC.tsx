@@ -5,7 +5,7 @@ import { clamp, ease, handheld, io, lerp, mix, out, shake, spr, win, noise } fro
 import { Frame, tk, ShotP } from './common';
 import { Person, Phone, PhoneGlow } from './rig';
 import { Kitchen, CityView, Layer, View, Hallway } from './sets';
-import { ChatScreen } from './ui';
+import { ChatScreen, ARU_HIST, ARU_TAXI } from './ui';
 import { Studio, Lower, TvFrame, MapNews } from './tv';
 import { Back } from './ShotsB';
 import { Trio } from './ShotsA';
@@ -110,7 +110,7 @@ export const Confess: React.FC<ShotP> = ({ t, T }) => {
     <g style={{ filter: 'blur(14px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 900, z: 1.2 }} dark={1} /></g>
     <g transform={`translate(${125 + hx},${-30 + hy}) scale(1.12)`}>{/* v16c: телефон чуть меньше — субтитр под ним, не на поле ввода */}
       <ChatScreen t={t} clock="20:03" net={0} flash={fl} msgs={[
-        { side: 'out', text: ['Ок, выхожу через 5 минут 🙂'], at: -1, time: '20:00', st: 'read' },
+        ...ARU_HIST, ...ARU_TAXI,
         { side: 'out', text: ['Ты видела самолёт?', 'У вас нормально?'], at: -1, time: '20:01', st: 'fail' },
         { side: 'out', text: ['Я давно хотел сказать.', 'Ты мне очень нравишься'], at: 2.6, time: '20:03', st: 'wait', stAt: [[3.2, 'fail'], [4.75, 'one']] },
         { side: 'in', text: ['Не выходи из дома.'], at: 5.0, time: '20:02' },

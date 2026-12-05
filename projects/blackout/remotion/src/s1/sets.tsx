@@ -95,9 +95,9 @@ const Table3: React.FC<{ v: View; dk: (c: string) => string; id: string; t: numb
     {S(x0, y, fb)[0] > S(x0, y, ff)[0] && <path d={pts([S(x0, y, fb), S(x0, y, ff), S(x0, y + 60, ff), S(x0, y + 60, fb)])} fill={dk('#cfc6b0')} />}
     {S(x1, y, fb)[0] < S(x1, y, ff)[0] && <path d={pts([S(x1, y, fb), S(x1, y, ff), S(x1, y + 60, ff), S(x1, y + 60, fb)])} fill={dk('#b9ae96')} />}
     {under}{/* v17: предметы на столе за стаканами (записка Алихана) */}
-    {Array.from({ length: boxes }, (_, i) => { const f = cupF[i % 3], X = cupX[i % 3]; const [bx, by] = S(X, y - (spill ? Math.abs(Math.sin(t * 22 + i)) * 20 * spill : 0), f); const k = v.z * f;
+    {Array.from({ length: boxes }, (_, i) => { const f = cupF[i % 3], X = cupX[i % 3]; const [bx0, by] = S(X, y - (spill ? Math.sin(t * 53 + i) * 2.5 * spill : 0), f); const bx = bx0 + (spill ? Math.sin(t * 47 + i * 2) * 5 * spill * v.z : 0); /* v18d: «не прыжок, а тряска» */ const k = v.z * f;
       const [, ty] = S(X, y - 10, f - .012); const rim = Math.max(4, Math.abs(by - ty) * 1.6);
-      return (<g key={i} transform={`translate(${bx},${by - 50 * k})`}><NoodleCup t={t + i} k={k * .224} fork={i === 1} dk={dk} /></g>); })}
+      return (<g key={i} transform={`translate(${bx},${by - 50 * k})`}><NoodleCup t={t + i} k={k * .224} fork={i % 3 === 1} dk={dk} />{/* V4: вилка стоит в стакане Беки, в руке её нет */}</g>); })}
     {spill > 0 && (() => { const [sx, sy] = S((x0 + x1) / 2, y, ff - .03); return <ellipse cx={sx} cy={sy} rx={90 * v.z} ry={20 * v.z} fill={dk('#e8c87a')} opacity={spill} />; })()}
   </g>);
 };
@@ -204,8 +204,7 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn: tvOn0,
           return <g><clipPath id={`mon${id}`}><rect x={102} y={-226} width={306} height={164} /></clipPath>
             <rect x={102} y={-248} width={306} height={22} fill="#2b4a8a" /><circle cx={114} cy={-237} r={4} fill="#ff6b6b" /><circle cx={126} cy={-237} r={4} fill="#ffd25a" /><rect x={140} y={-242} width={120} height={10} rx={3} fill="#fff" opacity={.8} />
             <g clipPath={`url(#mon${id})`} fill="#3a4a6a" opacity={.85}>{Array.from({ length: 9 }, (_, i) => <rect key={i} x={118} y={-218 + i * 22 - sc} width={80 + hash(i + n) * 190} height={9} rx={3} />)}</g>
-            <rect x={118} y={-84} width={typed} height={10} rx={3} fill="#1d3fa8" /><rect x={120 + typed} y={-88} width={3} height={18} fill="#111" opacity={Math.sin(mt * 12) > 0 ? 1 : 0} />
-            <path d={`M${cx},${cy} l0,22 l6,-5 l5,10 l4,-2 l-5,-10 l8,0Z`} fill="#fff" stroke="#111" strokeWidth={1.6} strokeLinejoin="round" /></g>; })()}
+            <rect x={118} y={-84} width={typed} height={10} rx={3} fill="#1d3fa8" /><rect x={120 + typed} y={-88} width={3} height={18} fill="#111" opacity={Math.sin(mt * 12) > 0 ? 1 : 0} /></g>; })()}
         {monitor && <rect x={70} y={-280} width={370} height={250} fill="#cfe4ff" opacity={.08} />}
         <rect x={230} y={-50} width={50} height={50} fill="#15161b" /><rect x={140} y={-14} width={190} height={14} rx={6} fill="#22232a" />
         <path d="M520,0 L500,-170 L440,-210" fill="none" stroke={dk('#2a2a2a')} strokeWidth={10} /><path d="M410,-230 l60,-10 l10,40 l-60,10Z" fill={dk('#3a6a4a')} />
@@ -219,7 +218,7 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn: tvOn0,
         <rect x={200} y={90} width={14} height={120} rx={7} fill={dk('#aaa59a')} /><rect x={200} y={300} width={14} height={170} rx={7} fill={dk('#aaa59a')} />
         <circle cx={190} cy={250} r={14} fill={dk('#5aa0e8')} /><rect x={60} y={430} width={40} height={50} fill={dk('#f4f4f4')} />
         <rect x={0} y={690} width={250} height={30} fill="#000" opacity={.12} />
-        <g transform="translate(42,62) rotate(-3) scale(.95)"><rect width={130} height={160} fill={dk('#f7f3ea')} /><rect width={130} height={36} fill={dk('#c8202c')} /><text x={65} y={26} textAnchor="middle" fontFamily="Rub" fontWeight={800} fontSize={20} fill="#fff">НОЯБРЬ</text>
+        <g transform="translate(42,62) rotate(-3) scale(.95)"><rect width={130} height={160} fill={dk('#f7f3ea')} /><rect width={130} height={36} fill={dk('#c8202c')} /><text x={65} y={26} textAnchor="middle" fontFamily="Rub" fontWeight={800} fontSize={20} fill={dk('#fff')}>НОЯБРЬ</text>{/* v18d: в темноте не горит */}
           {Array.from({ length: 28 }, (_, i) => <rect key={i} x={10 + (i % 7) * 16} y={48 + Math.floor(i / 7) * 26} width={10} height={10} fill={dk(i === 20 ? '#c8202c' : '#999')} />)}<circle cx={65} cy={-4} r={9} fill={dk('#3a7bd5')} /></g></g>} />
     {/* v10: телевизор на угловой полке над холодильником (выше голов): коробка с боковиной */}
     <path d={pts([Sx(v)(1500, 70, .93), Sx(v)(1760, 70, .93), Sx(v)(1760, 70, 1.0), Sx(v)(1500, 70, 1.0)])} fill={dk('#7a5236')} />

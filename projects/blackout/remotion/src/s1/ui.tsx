@@ -85,6 +85,20 @@ export const BottomShade: React.FC = () => <div style={{ position: 'absolute', l
 
 // ── экран телефона: чат ──
 export type Msg = { side: 'in' | 'out'; text: string[]; at: number; time: string; st?: 'read' | 'sent' | 'wait' | 'fail' | 'one'; stAt?: [number, string][]; old?: boolean; emoji?: string };
+// V4: общая история переписки с Аружан — одна во всех трёх чатах (верх экрана не пустой, старые сообщения не исчезают)
+export const ARU_HIST: Msg[] = [
+  { side: 'in', text: ['Ну что, в пятницу кино? 🎬'], at: -1, time: '12 нояб.', old: true },
+  { side: 'out', text: ['Давай! Билеты на мне'], at: -1, time: '12 нояб.', old: true, st: 'read' },
+  { side: 'in', text: ['Только не опаздывай 😅'], at: -1, time: '12 нояб.', old: true },
+  { side: 'out', text: ['Прости, сегодня не смогу 😔'], at: -1, time: '15 нояб.', old: true, st: 'read' },
+  { side: 'in', text: ['Опять?..'], at: -1, time: 'позавчера', old: true },
+  { side: 'in', text: ['Если опять отменишь —', 'больше не позову 😤'], at: -1, time: 'позавчера', old: true },
+];
+export const ARU_TAXI: Msg[] = [
+  { side: 'in', text: ['Уже в такси 🚕'], at: -1, time: '19:59' },
+  { side: 'in', text: ['Буду у кафе на Арбате', 'через полчаса'], at: -1, time: '19:59' },
+  { side: 'out', text: ['Ок, выхожу через 5 минут 🙂'], at: -1, time: '20:00', st: 'read' },
+];
 const ST = { read: '✓✓', sent: '✓', one: '✓', wait: '◷', fail: '!' } as any;
 // v17 (правка: «интерфейс переписки получше, в сравнении с другими нашими — обычный»): тёмная тема в стиле «Блэкаута» —
 // графитовые обои с узором, стеклянная шапка, пузыри с хвостиками, исходящие — синий→фиолетовый градиент, галочки рисованные;

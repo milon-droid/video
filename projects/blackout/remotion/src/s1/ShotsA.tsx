@@ -8,7 +8,7 @@ import { Back } from './ShotsB';
 import { CloseArm } from './arm';
 import { Wisps } from './props';
 import { Kitchen, Facade, CityView, Layer, View, Crows, IronBoard, IronItem } from './sets';
-import { ChatScreen, WatchFace } from './ui';
+import { ChatScreen, WatchFace, ARU_HIST } from './ui';
 import { DoshMacro } from './cook';
 import { Studio, Lower, TvFrame, Glitch } from './tv';
 import { usePlates, PImg, Cam, Flock, FlockShadows, TreeShadow, Landmark, WaveCity, flick } from './plates';
@@ -222,20 +222,21 @@ const DiasTag: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => 
       <span style={{ textDecoration: er > 0 ? 'line-through' : 'none', opacity: 1 - er * .55 }}>я по тебе скучаю</span> → пишет «ок»</div></div>); };
 // ── 4. КУХНЯ: Бека разливает кипяток, как бармен; бирки героев ──
 const IRX = 0, IRK = .6, DHX = -90, DLX = 130;
-export const KitchenShot: React.FC<ShotP> = (p) => <KitchenView {...p} zs={lerp(2.8, 1, ease(p.t, 0, 1.4, io))} />;
+export const KitchenShot: React.FC<ShotP> = (p) => <KitchenView {...p} zs={1} />;
 // v18: доширак — наезд из общего плана в стакан Беки → крупный детальный стакан → (KitchenShot) отъезд обратно
-export const DoshShot: React.FC<ShotP> = ({ t, T, dur }) => { // v18b: «перепутанный ряд» — сначала крупный доширак, потом отъезд на общий (KitchenShot)
-  const mo = 1 - ease(t, dur - .25, dur);
-  return (<AbsoluteFill>{mo < 1 && <KitchenView t={t - dur} T={T} dur={dur} zs={2.8} />}<AbsoluteFill style={{ opacity: mo }}><DoshMacro t={t} T={T} dur={dur} /></AbsoluteFill></AbsoluteFill>);
+export const DoshShot: React.FC<ShotP> = ({ t, T, dur }) => { // v18d: «зум-аут быстрее и без обрыва — от дошика сразу к общему»: одна камера, крупный рисунок стакана тает в стакане на кухне
+  const u = ease(t, .25, 1.45, io); const Z = Math.exp(lerp(Math.log(11), 0, u)); /* 9 → 1: масштаб «кухни» */
+  /* V4: «зазумь то, что у нас» — без отдельного рисунка: камера отъезжает от того же стакана на кухне */
+  return (<AbsoluteFill><KitchenView t={t - dur} T={T} dur={dur} zs={Z} /></AbsoluteFill>);
 };
 const KitchenView: React.FC<ShotP & { zs: number }> = ({ t, T, zs }) => {
   const z = lerp(.56, .6, ease(t, 0, 5.2, io)); const cx = lerp(1130, 1100, ease(t, 0, 5)); const v: View = { cx, cy: 1000, z, dx: lerp(-130, -110, ease(t, 0, 5.2, io)), dy: lerp(-60, 30, ease(t, 0, 5.2, io)) };
   const pour = (t % 1.7) / 1.7; const kx = lerp(-90, 120, Math.floor(t / 1.7) % 3 / 2);
   const ir = Math.sin(t * 2.6) * 70; /* v17: Диас гладит правой рукой, левая придерживает рубашку; Бека мешает лапшу вилкой */
-  const zk = (zs - 1) / 1.8; /* v18: наезд/отъезд центрирован на стакане Беки */
-  return (<AbsoluteFill style={{ transform: `translate(${-628 * zk}px,${-1938 * zk}px) scale(${zs})`, transformOrigin: '0 0' }}><Frame bg="#1a1210">
+  const zk = (zs - 1) / 1.8; /* линейно по zs: точка стакана остаётся в центре */ /* v18: наезд/отъезд центрирован на стакане Беки */
+  return (<AbsoluteFill style={{ transform: `translate(${lerp(417, 540, Math.min(1, zk)) - zs * 417}px,${lerp(1045, 960, Math.min(1, zk)) - zs * 1045}px) scale(${zs})`, transformOrigin: '0 0' }}><Frame bg="#1a1210">
     <Kitchen ironUp={false} t={t} v={v} mt={t} ironX={IRX + ir * IRK} mid={<Trio t={t} T={T} v={v}
-      beka={{ expr: 'grin', look: [-.2, .7], arms: [{ hand: [-70, 500], pose: 'cup_grip', view: 'back' }, { hand: [20 + Math.sin(t * 7) * 10, 450 + Math.cos(t * 7) * 6], pose: 'fist', view: 'back', item: <g transform="rotate(160)"><rect x={-4} y={-10} width={8} height={120} rx={3} fill="#cbbfa8" />{[-4, -1.3, 1.3, 4].map(x => <rect key={x} x={x - 1} y={110} width={2} height={22} fill="#c4b8a2" />)}</g> }] }}
+      beka={{ expr: 'grin', look: [-.2, .7], arms: [{ hand: [-70, 500], pose: 'cup_grip', view: 'back' }, { hand: [70, 440], pose: 'relaxed', view: 'back' }] }}
       dias={{ hx: -.35, look: [-.6, .8], expr: 'focus', arms: [{ hand: [DHX + ir, 440], pose: 'fist', hint: [-1, .6] }, { hand: [DLX, 470], pose: 'open_palm', view: 'back' }] }} />}
       front={<><Layer v={v} f={1.06}>{Array.from({ length: 3 }, (_, i) => <g key={i}>{Array.from({ length: 3 }, (_, j) => { const p = (t * .6 + j / 3 + i * .2) % 1; return <ellipse key={j} cx={820 + i * 260 + Math.sin(p * 8 + i) * 20} cy={1400 - p * 300} rx={30 + p * 30} ry={20 + p * 20} fill="#fff" opacity={.22 * (1 - p)} />; })}</g>)}
         </Layer></>} />
@@ -333,11 +334,13 @@ export const GrandpaShot: React.FC<ShotP & { stopAt?: number }> = ({ t, T, stopA
 export const IronShot: React.FC<ShotP> = ({ t, T }) => {
   const v: View = { cx: 1700, cy: 880, z: lerp(1.1, 1.2, t / 3.2) }; const ir = Math.sin(t * 3) * 50; const vib = t > .9 && t < 1.5;
   const dias = <Person who="dias" x={1760} y={810} s={.95} t={t} hx={-.1} lean={1.5 + ir * .05} tilt={ir * .05} look={t > 1 ? [.6, .9] : [-.2, .9]} expr={t > 1.6 ? 'smile' : 'focus'} seed={1}
-      arms={[{ hand: [-162 + ir * 1.05, 376], pose: 'fist', hint: [-1, .6], item: <IronItem t={t} />, itemUpright: true }, { hand: [70, 446], pose: 'open_palm', view: 'back' }]} />;
+      arms={[{ hand: [-162 + ir * 1.05, 418 + ir * .38], pose: 'fist', hint: [-1, .6] }, { hand: [90, 472], pose: 'open_palm', view: 'back', wrist: 70 }]} />;
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen ironUp={false} t={t} v={v} noTable noBoard mid={<Layer v={v}>{dias}</Layer>} front={<Layer v={v}><g transform="translate(1487,1247) scale(1.29)"><IronBoard t={t} ix={20 + ir / 1.29} noIron phone={{ x: 350, lit: t > .9 ? 1 : 0, vib }} /></g>
       {/* v18: «утюг в одном месте, руки в другом» — руки поверх доски: та же фигура, обрезанная по верхний край доски */}
-      <defs><clipPath id="irTop"><rect x={0} y={0} width={4000} height={1268} /><rect x={1480 + ir} y={1200} width={190} height={130} />{/* v18: «утюг проваливается за одежду» — утюг целиком поверх рубашки */}</clipPath></defs><g clipPath="url(#irTop)">{dias}</g></Layer>} />
+      {/* v18d: «утюг за одежду уходит» — утюг отдельно поверх рубашки, в точке хвата кулака (замерено: x = 1617 + 0,963·ir, y = 1229), кулак рисуется поверх ручки */}
+      <g transform={`translate(${1617 + .963 * ir},1229) scale(.866)`}><IronItem t={t} /></g>
+      <defs><clipPath id="irTop"><rect x={0} y={0} width={4000} height={1268} /></clipPath></defs><g clipPath="url(#irTop)">{dias}</g></Layer>} />
   </Frame></AbsoluteFill>);
 };
 
@@ -350,9 +353,7 @@ export const ChatShot: React.FC<ShotP> = ({ t, T, clock }: any) => {
     <g style={{ filter: 'blur(16px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 1700, cy: 900, z: 1.3 }} /></g><rect width={1080} height={1920} fill="#000" opacity={.4} />
     <g transform={`translate(${50 + hx},${-10 + hy}) scale(${1.3 * z})`}>
       <ChatScreen t={t} clock={t < 5.5 ? '19:59' : '20:00'} net={1} msgs={[
-        { side: 'out', text: ['Прости, сегодня не смогу 😔'], at: -1, time: 'на прошлой неделе', old: true, st: 'read' },
-        { side: 'in', text: ['Опять?..'], at: -1, time: 'позавчера', old: true },
-        { side: 'in', text: ['Если опять отменишь —', 'больше не позову 😤'], at: -1, time: 'позавчера', old: true },
+        ...ARU_HIST,
         { side: 'in', text: ['Уже в такси 🚕'], at: .6, time: '19:59' },
         { side: 'in', text: ['Буду у кафе на Арбате', 'через полчаса'], at: 1.2, time: '19:59' },
         { side: 'out', text: ['Ок, выхожу через 5 минут 🙂'], at: 5.5, time: '20:00', st: 'sent', stAt: [[6.0, 'read']] },

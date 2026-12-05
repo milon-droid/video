@@ -40,11 +40,15 @@ export const NoodleCup: React.FC<{ t: number; k?: number; a?: number; fork?: boo
     </g>
     <ellipse cx={0} cy={0} rx={RX} ry={RY} fill="none" stroke={dk('#fffaf0')} strokeWidth={4} />
     {/* вилка: ручка из стакана вверх-вправо, зубцы в лапше (видна шейка) */}
-    {fork && <g transform={`translate(30,8) rotate(${28 + shake})`}>
-      <path d="M-7,-250 Q-9,-130 -12,-40 L12,-40 Q9,-130 7,-250 Q0,-258 -7,-250Z" fill={dk('#e9edf2')} />
-      <path d="M3,-248 Q5,-130 8,-42" stroke={dk('#b9c0ca')} strokeWidth={4} fill="none" />
-      <path d="M-14,-40 L14,-40 L16,-6 L-16,-6Z" fill={dk('#dfe4ea')} />
-      {[-12, -4, 4, 12].map(x => <path key={x} d={`M${x},-8 L${x * 1.05},24`} stroke={dk('#dfe4ea')} strokeWidth={5} strokeLinecap="round" opacity={.55} />)}
+    {/* V4: вилка перерисована — пластиковая, тонкая ручка со скруглённым концом, шейка расширяется к голове, 4 зубца утоплены в лапше */}
+    {fork && <g transform={`translate(26,10) rotate(${24 + shake})`}>
+      <path d="M-7,-252 Q0,-262 7,-252 L4.5,-92 Q5,-62 14,-36 L14,-4 L-14,-4 L-14,-36 Q-5,-62 -4.5,-92Z" fill={dk('#eee8da')} />
+      <path d="M7,-252 L4.5,-92 Q5,-62 14,-36 L14,-4 L8,-4 L8,-34 Q1,-62 1.5,-92 L3,-250Z" fill={dk('#cbc2ad')} />
+      <path d="M-3.5,-246 L-2,-98" stroke="#fff" strokeWidth={2.5} opacity={.7} strokeLinecap="round" />
+      <path d="M-9,-46 Q-3,-56 0,-70" stroke="#fff" strokeWidth={2} opacity={.45} fill="none" />
+      {[-12, -4.5, 3, 10.5].map((x, i) => <rect key={i} x={x - .5} y={-6} width={4.5} height={30} rx={2.2} fill={dk(i === 3 ? '#cbc2ad' : '#e6dfcf')} opacity={.6} />)}
+      <path d="M-22,-10 Q-6,-26 4,-14 Q14,-2 22,-16" stroke={dk('#f2d890')} strokeWidth={6} fill="none" strokeLinecap="round" />
+      <path d="M-22,-10 Q-6,-26 4,-14" stroke={dk('#fff1c4')} strokeWidth={2} fill="none" strokeLinecap="round" opacity={.7} />
     </g>}
     {steam && [0, 1, 2].map(i => { const p = (t * .35 + i / 3) % 1; return <path key={i} d={`M${-40 + i * 40},${-20 - p * 160} q14,-20 0,-40 q-14,-20 0,-40`} fill="none" stroke="#fff" strokeWidth={8} strokeLinecap="round" opacity={.22 * Math.sin(p * Math.PI)} />; })}
   </g>);
