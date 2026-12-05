@@ -7,14 +7,14 @@ import { setKtv } from './sets';
 import * as A from './ShotsA';
 import * as B from './ShotsB';
 import * as C from './ShotsC';
-import { Cook, DoshMacro } from './cook';
+import { Cook } from './cook';
 import { Captions, Hud, Post, BottomShade, Clues } from './ui';
 
 const MAP: Record<string, React.FC<any>> = {
-  cook: Cook, dosh: DoshMacro, hook: A.Hook, title: A.Title, facade: A.FacadeShot, kitchen: A.KitchenShot, watch: A.WatchShot, alik: A.AlikShot, grandpa: A.GrandpaShot, iron: A.IronShot, chat: A.ChatShot, burn: A.BurnShot,
+  cook: Cook, dosh: A.DoshShot, hook: A.Hook, title: A.Title, facade: A.FacadeShot, kitchen: A.KitchenShot, watch: A.WatchShot, alik: A.AlikShot, grandpa: A.GrandpaShot, iron: A.IronShot, chat: A.ChatShot, burn: A.BurnShot,
   ...B.MAP_B, ...C.MAP_C,
 };
-const NO_HUD = ['cook', 'dosh', 'hook', 'title', 'black', 'end', 'cta'];
+const NO_HUD = ['cook', 'hook', 'title', 'black', 'end', 'cta'];
 // v10: на экранах телефона свой статус-бар — общий HUD не дублируем (отзыв ТЗ: «убрать конкуренцию HUD и строки статуса»)
 const PHONE = ['chat', 'feed', 'confess', 'dchat'];
 // v14: «монтаж, камера»: напряжённые планы — медленный наезд + дыхание камеры; на склейках в тревоге — резкий «вжик» (свип со смазом)

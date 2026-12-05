@@ -9,6 +9,7 @@ import { CloseArm } from './arm';
 import { Wisps } from './props';
 import { Kitchen, Facade, CityView, Layer, View, Crows, IronBoard } from './sets';
 import { ChatScreen, WatchFace } from './ui';
+import { DoshMacro } from './cook';
 import { Studio, Lower, TvFrame, Glitch } from './tv';
 import { usePlates, PImg, Cam, Flock, FlockShadows, TreeShadow, Landmark, WaveCity, flick } from './plates';
 
@@ -33,9 +34,9 @@ export const Hook: React.FC<ShotP> = ({ t, T }) => {
   // дверь за камерой приоткрывается — фонарь бьёт от зрителя: лица освещены спереди, длинные тени назад на стену. Наезд на Беку.
   const turn = ease(t, HK.k[0] + .05, HK.k[2] + .35, io);
   const slit = ease(t, HK.creak, HK.light + .1); const fl = t < HK.light ? 0 : t < HK.boom ? ease(t, HK.light, HK.light + .15) * (.9 + .1 * Math.max(0, noise('fl', t, 20))) : 0;
-  const bt = t - HK.boom, boom = bt > 0 ? Math.exp(-bt * 7) : 0, dead = bt > .35 ? 1 : 0; const push = ease(t, HK.beka - .3, HK.boom, io);
+  const bt = t - HK.boom, boom = bt > 0 ? Math.exp(-bt * 7) : 0, dead = bt > .35 ? 1 : 0; const push = ease(t, HK.beka - .1, HK.beka + 1.3, io) * .8 + ease(t, HK.beka + 1.3, HK.boom, io) * .2; // v18: тревожный трясущийся наезд до крупного Беки
   const lit = fl * (1 - dead); const sk = boom * 26;
-  const v: View = { cx: lerp(1310, 1150, push), cy: lerp(1000, 820, push), z: lerp(.54, 1.05, push) };
+  const trem = push * (1 - dead); const v: View = { cx: lerp(1310, 1150, push) + noise('hkx', t, 9) * 26 * trem, cy: lerp(1000, 690, push) + noise('hky', t, 11) * 18 * trem, z: lerp(.54, 1.95, push) };
   const L = { dark: lerp(.86, .28, lit), dir: lit > .3 ? [.22, -.12] as [number, number] : undefined };
   const look = (side: number): [number, number] => [lerp(side, 0, turn), lerp(-.05, 0, turn)];
   const sh = (x: number, y: number, s: number) => <g opacity={.8 * lit}><ellipse cx={x} cy={y - 40} rx={120 * s} ry={140 * s} fill="#000" style={{ filter: 'blur(26px)' }} /><path d={`M${x - 260 * s},${y + 520 * s} Q${x},${y + 40 * s} ${x + 260 * s},${y + 520 * s}Z`} fill="#000" style={{ filter: 'blur(30px)' }} /></g>;
@@ -45,7 +46,7 @@ export const Hook: React.FC<ShotP> = ({ t, T }) => {
         {/* длинные тени героев на задней стене — свет от камеры, тени выше и крупнее героев */}
         <Layer v={v}>{sh(660, 520, 1.25)}{sh(1150, 500, 1.3)}{sh(1990, 520, 1.25)}</Layer>
         <Trio t={t} T={T} v={v} L={L} alik={{ hx: lerp(.7, .1, turn), look: look(.6), expr: 'focus', arms: [{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }] }}
-          beka={{ hx: lerp(-.6, .05, turn), look: look(-.7), expr: turn > .5 ? 'shock' : 'neutral', arms: [{ hand: [-30, 360], pose: 'phone_grip', item: 'phone', glow: '#cfe6ff', wrist: 20 }, { hand: [96, 545], pose: 'relaxed' }] }}
+          beka={{ hx: lerp(-.6, .05, turn), look: look(-.7), expr: turn > .5 ? 'shock' : 'neutral', arms: [{ hand: [-30, 360], pose: 'phone_grip', item: 'phone', glow: '#6f8cc8', wrist: 20 }, { hand: [96, 545], pose: 'relaxed' }] }}
           dias={{ hx: lerp(-.7, -.1, turn), look: look(-.6), expr: turn > .5 ? 'worried' : 'neutral' }} /></>} />
       {/* свет фонаря из двери за камерой: тёплое пятно на героях, края комнаты в темноте, пыль в луче */}
       {lit > 0 && <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0, mixBlendMode: 'screen' } as any}>
@@ -218,14 +219,20 @@ const DiasTag: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => 
       <span style={{ textDecoration: er > 0 ? 'line-through' : 'none', opacity: 1 - er * .55 }}>я по тебе скучаю</span> → пишет «ок»</div></div>); };
 // ── 4. КУХНЯ: Бека разливает кипяток, как бармен; бирки героев ──
 const IRX = 0, IRK = .6, DHX = -90, DLX = 130;
-export const KitchenShot: React.FC<ShotP> = ({ t, T }) => {
+export const KitchenShot: React.FC<ShotP> = (p) => <KitchenView {...p} zs={lerp(2.8, 1, ease(p.t, 0, 1.4, io))} />;
+// v18: доширак — наезд из общего плана в стакан Беки → крупный детальный стакан → (KitchenShot) отъезд обратно
+export const DoshShot: React.FC<ShotP> = ({ t, T, dur }) => {
+  const zs = lerp(1, 2.8, ease(t, .1, .8, io)); const mo = ease(t, .62, .82) * (1 - ease(t, dur - .22, dur));
+  return (<AbsoluteFill><KitchenView t={t - dur} T={T} dur={dur} zs={zs} />{mo > 0 && <AbsoluteFill style={{ opacity: mo }}><DoshMacro t={t} T={T} dur={dur} /></AbsoluteFill>}</AbsoluteFill>);
+};
+const KitchenView: React.FC<ShotP & { zs: number }> = ({ t, T, zs }) => {
   const z = lerp(.56, .6, ease(t, 0, 5.2, io)); const cx = lerp(1130, 1100, ease(t, 0, 5)); const v: View = { cx, cy: 1000, z, dx: lerp(-130, -110, ease(t, 0, 5.2, io)), dy: lerp(-60, 30, ease(t, 0, 5.2, io)) };
   const pour = (t % 1.7) / 1.7; const kx = lerp(-90, 120, Math.floor(t / 1.7) % 3 / 2);
   const ir = Math.sin(t * 2.6) * 70; /* v17: Диас гладит правой рукой, левая придерживает рубашку; Бека мешает лапшу вилкой */
-  const zi = ease(t, 0, 1.4, io); const zs = lerp(2.8, 1, zi); /* v17: продолжение зум-аута от стакана доширака */
-  return (<AbsoluteFill style={{ transform: `scale(${zs})`, transformOrigin: `${(435 / 1080 * 100).toFixed(1)}% ${(1110 / 1920 * 100).toFixed(1)}%` }}><Frame bg="#1a1210">
+  const zk = (zs - 1) / 1.8; /* v18: наезд/отъезд центрирован на стакане Беки */
+  return (<AbsoluteFill style={{ transform: `translate(${-628 * zk}px,${-1798 * zk}px) scale(${zs})`, transformOrigin: '0 0' }}><Frame bg="#1a1210">
     <Kitchen ironUp={false} t={t} v={v} mt={t} ironX={IRX + ir * IRK} mid={<Trio t={t} T={T} v={v}
-      beka={{ expr: 'grin', look: [-.2, .7], arms: [{ hand: [-70, 500], pose: 'cup_grip', view: 'back' }, { hand: [20 + Math.sin(t * 7) * 10, 450 + Math.cos(t * 7) * 6], pose: 'fist', view: 'back', item: <g transform="rotate(160)"><rect x={-4} y={-10} width={8} height={120} rx={3} fill="#f6f6f4" />{[-4, -1.3, 1.3, 4].map(x => <rect key={x} x={x - 1} y={110} width={2} height={22} fill="#eee" />)}</g> }] }}
+      beka={{ expr: 'grin', look: [-.2, .7], arms: [{ hand: [-70, 500], pose: 'cup_grip', view: 'back' }, { hand: [20 + Math.sin(t * 7) * 10, 450 + Math.cos(t * 7) * 6], pose: 'fist', view: 'back', item: <g transform="rotate(160)"><rect x={-4} y={-10} width={8} height={120} rx={3} fill="#cbbfa8" />{[-4, -1.3, 1.3, 4].map(x => <rect key={x} x={x - 1} y={110} width={2} height={22} fill="#c4b8a2" />)}</g> }] }}
       dias={{ hx: -.35, look: [-.6, .8], expr: 'focus', arms: [{ hand: [DHX + ir, 440], pose: 'fist', hint: [-1, .6] }, { hand: [DLX, 470], pose: 'open_palm', view: 'back' }] }} />}
       front={<><Layer v={v} f={1.06}>{Array.from({ length: 3 }, (_, i) => <g key={i}>{Array.from({ length: 3 }, (_, j) => { const p = (t * .6 + j / 3 + i * .2) % 1; return <ellipse key={j} cx={820 + i * 260 + Math.sin(p * 8 + i) * 20} cy={1400 - p * 300} rx={30 + p * 30} ry={20 + p * 20} fill="#fff" opacity={.22 * (1 - p)} />; })}</g>)}
         </Layer></>} />

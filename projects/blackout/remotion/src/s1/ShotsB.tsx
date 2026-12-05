@@ -10,7 +10,7 @@ import { CloseArm } from './arm';
 import { usePlates, PImg, Cam } from './plates';
 import { Kitchen, CityView, Layer, View } from './sets';
 import { ChatScreen, FeedScreen, WatchFace, Dossier, FEED_IMGS, NoNetToast } from './ui';
-import { Trio, AlikNote, GrandpaShot } from './ShotsA';
+import { Trio, GrandpaShot } from './ShotsA';
 import { fit, textW } from './fit';
 import { ToyShow, Studio, Footage, MapNews, Lower, TvFrame, TVW, TVH } from './tv';
 
@@ -40,7 +40,7 @@ export const Eat: React.FC<ShotP> = ({ t, T }) => {
     <Kitchen ironUp={false} t={t} v={v} spill={a * .6} mid={<Trio t={t} T={T} v={v} beka={{ y: lerp(760, 910, sit), pose: 'sit', noFloor: sit < 1, expr: t < 1.4 ? 'grin' : 'worried', look: t < 1.4 ? [.2, .2] : [.1, 1], hx: .1,
       arms: [{ hand: [lerp(70, 40, lift), lerp(430, 150, lift) + drop * 160], pose: 'fist', view: 'back', item: fork }, { hand: [-110, 430], pose: 'relaxed', view: 'back', curlAdd: 12 }] }}
       alik={{ come: true, x: lerp(640, 840, ease(t, 0, .7, out)), y: 770, hx: .4, expr: 'focus', look: t < 1.4 ? [.5, .7] : [.3, 1],
-        arms: [{ hand: lerp(0, 1, put) < 1 ? [lerp(60, 120, put), lerp(330, 440, put)] : [-96, 545], pose: put < 1 ? 'fist' : 'relaxed', item: put < 1 ? 'paper' : undefined, wrist: -10 }, { hand: [-96, 545], pose: 'relaxed' }] }} />} under={<AlikNote v={v} on={put >= 1 ? 1 : 0} />} />{/* v17: записка сразу за дошираком (как в крупном) */}
+        arms: [{ hand: [96, 545], pose: 'relaxed' }, { hand: [-96, 545], pose: 'relaxed' }] }} />} />{/* v18: «убери листок — он ничего не приносит» */}
   </Frame></AbsoluteFill>);
 };
 // v17: струи короче (ТЗ: «укоротить длинные свисающие нити»)
@@ -171,7 +171,7 @@ export const ShakeShot: React.FC<ShotP> = ({ t, T }) => {
   const a = 1 - win(t, .5, 1.4); const [sx, sy] = [Math.sin(t * 61) * 14 * a, Math.cos(t * 53) * 10 * a]; const v: View = { cx: 1250, cy: 1050, z: .7, dx: sx + lerp(-60, -220, ease(t, 0, 3.3)), dy: sy + 150, rot: Math.sin(t * 30) * a };
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen t={t} v={v} swing={2.5 * a + .4} spill={a} jetShadow={Math.max(0, 1 - t * 2.5)} mid={<Trio t={t} T={T} v={v} beka={{ expr: 'shock', pose: 'sit', y: 910, x: 1150, look: [0, -1] }} alik={{ expr: 'shock', hx: .2, look: [.6, -.6] }}
-      dias={{ expr: 'shock', hx: -.5, look: [-.8, -.6], arms: [{ hand: [60, 300], pose: 'fist', item: <g transform="rotate(180)"><path d="M-60,40 L60,40 Q70,0 20,-6 L-30,-6 Q-70,10 -60,40Z" fill="#e6e6ea" /></g> }, { hand: [100, 545], pose: 'relaxed' }] }} />} front={<AlikNote v={v} wet={1} />} />
+      dias={{ expr: 'shock', hx: -.5, look: [-.8, -.6], arms: [{ hand: [60, 300], pose: 'fist', item: <g transform="rotate(180)"><path d="M-60,40 L60,40 Q70,0 20,-6 L-30,-6 Q-70,10 -60,40Z" fill="#e6e6ea" /></g> }, { hand: [100, 545], pose: 'relaxed' }] }} />} />
   </Frame></AbsoluteFill>);
 };
 
@@ -201,7 +201,7 @@ export const WindowShot: React.FC<ShotP> = ({ t, T }) => {
 const Street: React.FC<{ t: number }> = ({ t }) => (<g>
   <path d="M0,1080 L1200,1020 L1200,1300 L0,1300Z" fill="#14161e" />
   {Array.from({ length: 7 }, (_, i) => <g key={i} transform={`translate(${60 + i * 170},${1150 - i * 8})`}><rect x={-60} y={-30} width={120} height={50} rx={14} fill="#22252e" /><circle cx={-40} cy={0} r={9} fill="#fff4c0" /><circle cx={40} cy={0} r={9} fill="#ff3a3a" /><circle cx={0} cy={0} r={70} fill="#ffe8a0" opacity={.08} /></g>)}
-  {Array.from({ length: 12 }, (_, i) => <g key={'p' + i} transform={`translate(${30 + i * 98 + (i % 3) * 10},${1210 - i * 6})`} fill="#05060a"><circle cy={-46} r={9} /><path d="M-9,-36 L9,-36 L10,0 L-10,0Z" /><path d={`M${i % 2 ? 8 : -8},-34 l${i % 2 ? 10 : -10},-24`} stroke="#05060a" strokeWidth={5} />{i % 3 === 0 && <rect x={i % 2 ? 14 : -20} y={-66} width={6} height={10} fill="#cfe6ff" />}</g>)}
+  {Array.from({ length: 12 }, (_, i) => <g key={'p' + i} transform={`translate(${30 + i * 98 + (i % 3) * 10},${1210 - i * 6})`} fill="#05060a"><circle cy={-46} r={9} /><path d="M-9,-36 L9,-36 L10,0 L-10,0Z" /><path d={`M${i % 2 ? 8 : -8},-34 l${i % 2 ? 10 : -10},-24`} stroke="#05060a" strokeWidth={5} />{i % 3 === 0 && <rect x={i % 2 ? 14 : -20} y={-66} width={6} height={10} fill="#6f8cc8" />}</g>)}
 </g>);
 
 // ── 16. ЛЕНТА: паблик «АЛМАТЫ СЕЙЧАС» застывает, «вспышки над Актобе??», Connecting… ──
@@ -268,7 +268,7 @@ const DiasTexting: React.FC<{ t: number; T: number }> = ({ t, T }) => { const [h
   return (<AbsoluteFill><Frame bg="#06080e" rim="#8fc8ff">
     <g style={{ filter: 'blur(12px)' }}><Kitchen t={t} v={{ cx: 1700, cy: 900, z: 1.3 }} routerRed /></g><rect width={1080} height={1920} fill="#000" opacity={.4} />
     <Person who="dias" x={540 + hx} y={760 + hy} s={1.5} t={t} hx={.05} expr="worried" talk={tk('dias', T)} seed={1} look={[.1, .9]} L={{ dark: .3 }} rimId="rimCold"
-      arms={[{ hand: [-30, 360 + (tp ? 2 : 0)], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#cfe6ff', wrist: 10 }, { hand: [96, 545 + (tp ? 0 : 3)], pose: 'relaxed' }]} />
+      arms={[{ hand: [-30, 360 + (tp ? 2 : 0)], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#6f8cc8', wrist: 10 }, { hand: [96, 545 + (tp ? 0 : 3)], pose: 'relaxed' }]} />
     <PhoneGlow x={520} y={1150} r={520} o={.45} />
   </Frame></AbsoluteFill>); };
 const Badge: React.FC<{ y: number; title: string; sub: string; red?: boolean; o: number }> = ({ y, title, sub, red, o }) => (<g transform={`translate(60,${y})`} opacity={o}>
@@ -283,7 +283,7 @@ const ReactFace: React.FC<{ t: number; T: number; who: 'dias' | 'alik' | 'beka';
     <Person who={who} x={540 + jx} y={700 + jy} s={1.6} t={t} hx={hx} expr={expr as any} seed={who === 'dias' ? 1 : who === 'alik' ? 2 : 3} look={look} L={{ dark: .3 }} rimId="rimCold" talk={tk(who, T)}
       arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />{glow && <PhoneGlow x={540} y={1150} r={520} c={glow} o={.4} />}</Frame></AbsoluteFill>); };
 export const Split: React.FC<ShotP> = ({ t, T }) => (<AbsoluteFill style={{ background: '#000' }}>
-    <Pane i={0} y={470}><ReactFace t={t} T={T} who="dias" expr="worried" look={[.1, .8]} hx={.05} glow="#cfe6ff" /></Pane>
+    <Pane i={0} y={470}><ReactFace t={t} T={T} who="dias" expr="worried" look={[.1, .8]} hx={.05} glow="#6f8cc8" /></Pane>
     <Pane i={1} y={490}><ReactFace t={t} T={T} who="alik" expr="focus" look={[-.5, .7]} hx={-.25} /></Pane>
     <Pane i={2} y={470}><ReactFace t={t} T={T} who="beka" expr="worried" look={[.4, .6]} hx={.2} glow="#7aa8ff" /></Pane>
     <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>{[640, 1280].map(y => <rect key={y} x={0} y={y - 4} width={1080} height={8} fill="#000" />)}</svg>
