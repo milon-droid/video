@@ -928,31 +928,25 @@
  {
   "t": 56.3,
   "type": "lib",
+  "id": "pop-small-bubble",
+  "gain": 0.8
+ },
+ {
+  "t": 56.65,
+  "type": "lib",
+  "id": "notification-success-chime",
+  "gain": 0.6
+ },
+ {
+  "t": 57,
+  "type": "lib",
   "id": "swipe-fast-firm",
   "gain": 0.6
  },
  {
-  "t": 57.4,
+  "t": 57.6,
   "type": "lib",
-  "id": "click-tap-firm",
-  "gain": 0.9
- },
- {
-  "t": 57.45,
-  "type": "lib",
-  "id": "notification-success-chime",
-  "gain": 0.55
- },
- {
-  "t": 58.4,
-  "type": "lib",
-  "id": "click-tap-firm",
-  "gain": 0.9
- },
- {
-  "t": 58.45,
-  "type": "lib",
-  "id": "notification-success-ding-ding",
-  "gain": 0.55
+  "id": "click-hover-firm",
+  "gain": 0.5
  }
 ]
