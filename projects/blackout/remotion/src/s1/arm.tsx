@@ -136,9 +136,9 @@ export const solveArm = (sx: number, sy: number, tx: number, ty: number, L1: num
 export const Item: React.FC<{ kind: ItemKind; k: number; on?: number; glow?: string; lt: LT }> = ({ kind, k, on = 1, glow = '#bfe2ff', lt }) => {
   if (kind === 'phone') return <g><rect x={-27 * k} y={-55 * k} width={54 * k} height={110 * k} rx={9 * k} fill="#15171d" stroke="#3a3d46" strokeWidth={2 * k} />
     <rect x={-20 * k} y={-48 * k} width={16 * k} height={24 * k} rx={5 * k} fill="#22252e" /><circle cx={-12 * k} cy={-42 * k} r={4 * k} fill="#0a0b0f" /><circle cx={-12 * k} cy={-31 * k} r={4 * k} fill="#0a0b0f" />
-    <rect x={-27 * k} y={-55 * k} width={54 * k} height={110 * k} rx={9 * k} fill="none" stroke={glow} strokeWidth={2.5 * k} opacity={.5 * on} /></g>;
+    <rect x={-27 * k} y={-55 * k} width={54 * k} height={110 * k} rx={9 * k} fill="none" stroke={glow} strokeWidth={2.5 * k} opacity={.25 * on} /></g>;
   if (kind === 'phoneScreen') return <g><rect x={-27 * k} y={-55 * k} width={54 * k} height={110 * k} rx={9 * k} fill="#101218" stroke="#3a3d46" strokeWidth={2 * k} />
-    <rect x={-23 * k} y={-50 * k} width={46 * k} height={100 * k} rx={6 * k} fill={glow} opacity={.25 + .7 * on} /></g>;
+    <rect x={-23 * k} y={-50 * k} width={46 * k} height={100 * k} rx={6 * k} fill="#1a2236" /><rect x={-23 * k} y={-50 * k} width={46 * k} height={100 * k} rx={6 * k} fill={glow} opacity={.1 * on} /></g>;
   if (kind === 'paper') return <g><rect x={-62 * k} y={-30 * k} width={124 * k} height={164 * k} fill={lt.lit('#f4f1ea')} stroke={lt.sh('#d8d2c4')} strokeWidth={2 * k} />
     {[0, 1, 2, 3, 4, 5].map(i => <rect key={i} x={-48 * k} y={(-10 + i * 20) * k} width={(i % 2 ? 70 : 92) * k} height={5 * k} fill="#9a968c" opacity={.6} />)}</g>;
   if (kind === 'remote') return <g transform={`translate(0,${-14 * k})`}><rect x={-14 * k} y={-70 * k} width={28 * k} height={130 * k} rx={10 * k} fill="#1c1d22" stroke="#3a3b42" strokeWidth={2 * k} />
