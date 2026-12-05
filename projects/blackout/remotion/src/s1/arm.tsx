@@ -108,7 +108,7 @@ export const Hand: React.FC<{ pose: HandPose; view?: HandView; flip: number; k: 
 
 export const HandVCtx = React.createContext<number | null>(null); // версия кисти для поддерева (сравнения «было/стало»)
 const HandX: React.FC<React.ComponentProps<typeof Hand> & { abs?: number }> = ({ abs, ...p }) => { const v = React.useContext(HandVCtx) ?? HAND_V;
-  return v >= 4 && hasSprite(p.pose, v) ? <Hand4 {...p} abs={abs} set={v} /> : v === 3 && hasPeep(p.pose) ? <Hand3 {...p} /> : v >= 2 ? <Hand2 {...p} /> : <Hand {...p} />; };
+  return v === 0 ? null : v === 50 ? (hasSprite(p.pose, 5) ? <Hand4 {...p} abs={abs} set={5} ghost /> : null) : v >= 4 && hasSprite(p.pose, v) ? <Hand4 {...p} abs={abs} set={v} /> : v === 3 && hasPeep(p.pose) ? <Hand3 {...p} /> : v >= 2 ? <Hand2 {...p} /> : <Hand {...p} />; };
 
 // ── сегмент руки: сужение к локтю и запястью, утолщение у дельты / мышцы предплечья ──
 export const taper = (ax: number, ay: number, bx: number, by: number, ra: number, rm: number, rb: number, m = .32, capA = 1, capB = 1) => {
@@ -149,7 +149,7 @@ export const Item: React.FC<{ kind: ItemKind; k: number; on?: number; glow?: str
 };
 
 // ── часы на запястье: ремешок огибает руку, корпус на тыльной стороне ──
-const Watch: React.FC<{ kind: 'smart' | 'classic'; r: number; k: number; face: number; on?: boolean }> = ({ kind, r, k, face, on }) => (<g>
+export const Watch: React.FC<{ kind: 'smart' | 'classic'; r: number; k: number; face: number; on?: boolean }> = ({ kind, r, k, face, on }) => (<g>
   <rect x={-r - 1.5 * k} y={-8 * k} width={2 * r + 3 * k} height={16 * k} rx={4 * k} fill={kind === 'smart' ? '#101218' : '#5a3a22'} />
   {face > .15 && (kind === 'smart' ? <g transform={`scale(${face},1)`}><rect x={-20 * k} y={-17 * k} width={40 * k} height={34 * k} rx={9 * k} fill="#0d0f14" /><rect x={-15 * k} y={-12 * k} width={30 * k} height={24 * k} rx={6 * k} fill={on ? '#3b6dff' : '#1b2a55'} /></g>
     : <g transform={`scale(${face},1)`}><circle r={15 * k} fill="#d8c08a" stroke="#6a5030" strokeWidth={3 * k} /><circle r={11 * k} fill="#f6efe0" /><path d={`M0,0 L0,${-8 * k} M0,0 L${6 * k},${3 * k}`} stroke="#222" strokeWidth={1.6 * k} /></g>)}</g>);
@@ -178,6 +178,9 @@ export const ArmRig: React.FC<{ A: ArmSpec; sx: number; shoulder: [number, numbe
   const absAng = ((ha - 90 + (P.grip?.rot || 0) * sx) % 360 + 540) % 360 - 180;
   const iRot = A.itemRot ?? (A.item === 'phone' && pose === 'phone_grip' ? 180 : A.item === 'phone' && Math.abs(absAng) > 90 ? 180 : 0); // в кулаке камера — со стороны указательного (верх торчит над рукой)
   const item = item0 && iRot ? <g transform={`rotate(${iRot})`}>{item0}</g> : item0;
+  // v4+: рисованная кисть начинается от запястья и закрыла бы часы — часы поверх кисти
+  const watchTop = (React.useContext(HandVCtx) ?? HAND_V) >= 4 && hasSprite(pose, React.useContext(HandVCtx) ?? HAND_V);
+  const watchEl = A.watch && <g transform={`translate(${lerp(eX, wX, .95)},${lerp(eY, wY, .95)}) rotate(${fa - 90})`}><Watch kind={A.watch} r={rw} k={kk} face={clamp(Math.abs(Math.cos(viewDeg(A.view, P.view) / 57.3 - Math.PI)) * 1.2)} on={A.watchOn} /></g>;
   const cuffT = .9; const cx = lerp(eX, wX, cuffT), cy = lerp(eY, wY, cuffT);
   return (<g>
     <Cel id={k()} lt={lt} c={skinArm ? skin : sleeve} d={taper(S[0], S[1], eX, eY, r * 1.12, r * 1.06, r * .86)} />
@@ -186,8 +189,9 @@ export const ArmRig: React.FC<{ A: ArmSpec; sx: number; shoulder: [number, numbe
     {!skinArm && <path d={`M${lerp(S[0], eX, .82)},${lerp(S[1], eY, .82)} Q${eX},${eY} ${lerp(eX, wX, .18)},${lerp(eY, wY, .18)}`} stroke={lt.sh(sleeve)} strokeWidth={4 * kk} fill="none" strokeLinecap="round" opacity={.8} />}
     {!skinArm && <><Cel id={k()} lt={lt} c={skin} d={taper(cx, cy, wX, wY, rw * 1.02, rw, rw * .98, .5)} />
       <path d={taper(lerp(eX, wX, .84), lerp(eY, wY, .84), cx, cy, r * .82, r * .82, r * .8, .5)} fill={lt.sh(sleeve)} /></>}
-    {A.watch && <g transform={`translate(${lerp(eX, wX, .95)},${lerp(eY, wY, .95)}) rotate(${fa - 90})`}><Watch kind={A.watch} r={rw} k={kk} face={clamp(Math.abs(Math.cos(viewDeg(A.view, P.view) / 57.3 - Math.PI)) * 1.2)} on={A.watchOn} /></g>}
+    {!watchTop && watchEl}
     <g transform={`translate(${wX},${wY}) rotate(${ha - 90})`}><HandX pose={pose} view={A.view} flip={sx} k={kk * .98} lt={lt} skin={skin} item={item} detail={detail} curlAdd={A.curlAdd} abs={ha - 90} /></g>
+    {watchTop && watchEl}
   </g>);
 };
 

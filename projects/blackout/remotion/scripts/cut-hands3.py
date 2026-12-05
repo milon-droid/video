@@ -64,6 +64,6 @@ for name, a, lab, (k, s) in JOBS:
   out[..., 3] = np.where(edge, out[..., 3] * np.clip((dist - 1) / 4, 0, 1), out[..., 3]).astype(int)
   Image.fromarray(out.astype(np.uint8)).save('public/hands/' + name + '.png', optimize=True)
   meta[name] = {'w': out.shape[1], 'h': out.shape[0], 'wrist': [round(float(wx), 1), round(float(wy), 1)], 'ang': round(float(ang), 1), 'width': 0,
-                'obj': False, 'skin': [int(v) for v in np.median(im[skin][:, :3], 0)], 'prop': pr}
+                'tip': [int(v) for v in pts[int(np.argmax(np.hypot(pts[:, 0] - wy, pts[:, 1] - wx)))][::-1]], 'obj': False, 'skin': [int(v) for v in np.median(im[skin][:, :3], 0)], 'prop': pr}
 json.dump(meta, open('src/s1/handSprites.json', 'w'), indent=0)
 print(len(PICK), 'кистей листа 3')
