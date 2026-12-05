@@ -105,7 +105,7 @@ export const SPEC = [
   // v17: сплит разбит на отдельные кадры: переписка → смарт-часы → часы деда встали → лица
   // v18d: «3 кадра отдельно не надо — всё в сплит-экран, потом в сплите их реакция»: переписка · часы-звонок маме · часы деда — одновременно
   ['trio', 7.3, [['d3', .3], ['b7', 2.1], ['n9', 3.9]], [['type', 0, .75, .3], [.85, 'notification-message-out-clear', .4], [1.3, 'oc-UIAlert_CasualPopsError_OS_01', .5], [1.9, 'tone', .16, { freq: 425, dur: .35 }], [2.6, 'tone', .16, { freq: 425, dur: .35 }], [3.3, 'tone', .16, { freq: 425, dur: .35 }], [3.75, 'oc-UIAlert_CasualPopsError_OS_01', .45], [3.9, 'time-clock', .5, { dur: 1.2 }], [5.15, 'impact-deep-soft', .45]], { clock: '20:02', net: 0 }],
-  ['split', 2.4, [['n19', .3]], [[.1, 'bass-rumble-short', .3]], { clock: '20:02', net: 0 }],
+  ['split', 2.4, [['n19', .3]], [], { clock: '20:02', net: 0 }],
   ['tvOn', 5.6, [['a7', .3]], [[1.6, 'click-rocker-firm', .6], [1.7, 'bsb-tv-zapping', .4, { dur: .5 }], [2.6, 'bsb-tv-zapping', .35, { dur: .3 }], [2.9, 'celebration-applause-small', .25, { dur: 1.1 }], [4.0, 'digital-static', .6], [4.15, 'impact-deep-firm', .6]], { clock: '20:02', net: 0 }],
   ['news', 5.6, [['t1', .15], ['t2', AF('t1', .15)]], [[0, 'bsb-tv-zapping', .1, { dur: .2 }], [2.2, 'siren', .3, { dur: 3.5, dist: .5 }], [2.2, 'crackle', .25, { dur: 4 }], [3.5, 'zap', .35]], { clock: '20:02', net: 0, speed: 1.3 }],
   ['map', 3.1, [['t3', .2]], [[.2, 'zap', .45], [1.4, 'cinematic-thunder-big', .3], [2.6, 'zap', .4], [3.2, 'digital-corrupt', .3]], { clock: '20:02', net: 0, speed: 1.3 }],
@@ -193,9 +193,22 @@ music('m-badthing.wav', S('title'), S('facade') + .3, 2.4, 0);  // V5: «муз�
 music('m-lofi.wav', S('cook'), S('dosh') + .05, .9, 30, .02);            // v18d: «пластинку сразу, когда крупно показали доширак»
 //            // v16: вайб-песня под готовку шефа — обрыв «пластинкой»
 music('m-lofi.wav', S('kitchen') + 1.2, S('ripple') + .4, .42, 6);          // мирная кухня
-music('m-doubts.wav', S('under') + 1.0, S('tvOn') + 4.0, .5, 0);           // гул → истребитель → нет сети (синт-тревога)
-music('m-darkest.wav', S('tvOn') + 4.1, E('final'), .5, 8, .04);             // v13: обрыв при блэкауте               // экстренный выпуск
-music('m-emptycity.wav', S('wave') + .2, E('confess'), .5, 20);                // v15: вместо хоррор-трека — «мёртвый город» (тема блэкаута)
+// V6: фон — треки пользователя (Sonogram — тревога от гула до блэкаута, Wasteland — мёртвый город). Удары — по разбору трейлера How It Ends:
+// ~0.8 с тишины → саб-удар ~50 Гц с хвостом 2–3 с; между ударами — низкая пульсация. Генератор: projects/blackout/scripts/tension-sfx.py
+// Отрывки выбраны по разбору громкости/плотности треков: Sonogram 17–25 с — нарастание к тишине перед ударом,
+// 47 с… — ровная середина под разговоры, 118 с… — мощная часть под новости до блэкаута; Wasteland 33–65 с — тёмный басовый кусок с подъёмом.
+music('u-sonogram.mp3', S('under') + 1.0, S('shake') - .8, .3, 17, .05);          // самолёт → нарастание → дыра тишины перед ударом
+music('u-sonogram.mp3', S('shake') + .4, S('tvOn'), .26, 47, 1.2);                // окно, лента, сплит — под разговоры
+music('u-sonogram.mp3', S('tvOn'), E('final'), .2, 118, .04);                     // выпуск → карта → обрыв при блэкауте
+const hitT = (file, t, gain, dur = 3.6) => CUES.push({ t: +t.toFixed(2), type: 'file', path: M + file, gain, from: 0, dur, fin: .005, fout: .4, voice: false });
+hitT('t-pulse.wav', S('jetCity') + 1.6, .32, S('shake') - .9 - S('jetCity') - 1.6); // самолёт ушёл — «сердце» до тишины
+hitT('t-braam.wav', S('shake'), .55);                                          // удар на толчке
+hitT('t-pulse.wav', S('window') + .6, .2, S('trio') - S('window') - .6);       // пульс под окном и лентой
+hitT('t-swell.wav', S('split') - 1.6, .35, 1.6);                               // набег → «нет сети»
+hitT('t-braam-lo.wav', S('split'), .5, 4.5);
+hitT('t-braam-lo.wav', S('off') + 1.6, .55, 4.5);                              // свет погас — последний щелчок
+// (m-darkest заменён продолжением Sonogram — см. выше)
+music('u-wasteland.mp3', S('wave') + .2, E('confess'), .3, 33);                // v15: вместо хоррор-трека — «мёртвый город» (тема блэкаута)
 music('m-badthing.wav', S('end'), E('end') + .2, .5, 4);                   // финальный титр
 music('m-blackout.wav', S('cta'), DUR, .45, 30);                           // CTA
 // стая ворон: гомон сотен птиц (собран из записи USGS, общественное достояние)
@@ -266,7 +279,7 @@ CLUES.forEach(c => { const L = (dt, id, gain) => CUES.push({ t: +(c.t + dt).toFi
 // v12: досье героев — вылет карточки + шкалы
 [[S('alik'), [.3]], [S('watch'), [1.9]], [S('burn'), [.4]]].forEach(([t0, list]) => list.forEach(o => { /* v15: бирки на крупных планах */ CUES.push({ t: +(t0 + o).toFixed(3), type: 'lib', id: 'whoosh-fast-soft', gain: .35 }); CUES.push({ t: +(t0 + o + .08).toFixed(3), type: 'lib', id: 'click-clip-firm', gain: .35 }); }));
 // v13: гул — объёмный, нарастающий: низкий дрон + рокот, от ряби до конца тряски, обрывается после пролёта
-CUES.push({ t: +(S('ripple') - .8).toFixed(2), type: 'drone', pitch: .6, gain: .55, dur: +(E('shake') - S('ripple') + .8).toFixed(2), attack: 4.5, release: .6 });
+CUES.push({ t: +(S('ripple') - .8).toFixed(2), type: 'drone', pitch: .6, gain: .55, dur: +(S('shake') - .8 - S('ripple') + .8).toFixed(2), attack: 4.5, release: .15 }); // V6: дыра тишины перед ударом (как в трейлере)
 CUES.push({ t: +S('under').toFixed(2), type: 'lib', id: 'bass-rumble-long', gain: .35, fin: 2.0 });
 // v13: бытовые звуки — утюг ходит по ткани, посуда, шаги
 [.2, 1.25, 2.3].forEach(o => CUES.push({ t: +(S('iron') + o).toFixed(2), type: 'lib', id: 'foley-fabric-slide', gain: .3 }));
