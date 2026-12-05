@@ -18,8 +18,8 @@ import { ToyShow, Studio, Footage, MapNews, Lower, TvFrame, TVW, TVH, Glitch } f
 // силуэт со спины (на фоне окна): голова, причёска, плечи, контровой свет
 // v16b: col — цветной вид со спины (Алихан сидит за компом в общих планах); иначе — силуэт против света
 /* V7g: «перерисуй всех, где они со спины» (образцы пользователя) → «рисуешь в другой рисовке»: вид сзади тем же ригом серии (Person backView); BackCol/BackSil не используются */
-export const Back: React.FC<{ who: Who; x: number; y: number; s?: number; rim?: string; t: number; turn?: number; col?: boolean; dark?: number; arms?: boolean }> = ({ who, x, y, s = 1, t, turn = 0, col, dark, arms = true }) => { const dk = dark ?? (col ? .3 : .8); /* V7g: «рисуешь в другой рисовке» — тот же риг серии, вид сзади */
-  return <Person who={who} x={x} y={y + 10} s={s} t={t} hx={-turn * .5} backView L={{ dark: dk }} arms={arms ? [] : undefined} noBody={false} />; };
+export const Back: React.FC<{ who: Who; x: number; y: number; s?: number; rim?: string; t: number; turn?: number; col?: boolean; dark?: number; arms?: boolean; sit?: boolean }> = ({ who, x, y, s = 1, t, turn = 0, col, dark, arms = true, sit }) => { const dk = dark ?? (col ? .3 : .8); /* V7g: «рисуешь в другой рисовке» — тот же риг серии, вид сзади */
+  return <Person who={who} x={x} y={y + 10} s={s} t={t} hx={-turn * .5} backView L={{ dark: dk }} pose={sit ? 'sit' : 'stand'} /* V7g: «тут он сидел, а там будто стоит» */ arms={arms ? [] : [{ hand: [-70, 380], pose: 'relaxed', behind: true }, { hand: [70, 380], pose: 'relaxed', behind: true }] /* руки вперёд к клавиатуре — за корпусом */} />; };
 // v18c: «спиной Алихан плоский, необъёмный, рисовка слабая; в темноте цвета должны тускнеть» — объёмная спина: свет окна спереди → спина в тени, холодный контур по краям,
 // фланель в клетку со складками, руки вдоль тела, кудри слоями с бликами; dark 0..1 — тускнеет к холодной темноте
 // кудри Алихана со спины: разный размер, плотная укладка, блики только сверху
