@@ -144,9 +144,10 @@ export const Door: React.FC<ShotP> = ({ t, T }) => {
   return (<AbsoluteFill><Frame bg="#000" rim="#ffe9b0">
     <g transform={`translate(${jx},${jy})`}>
       <svg width={1080} height={1920}><g transform={`translate(540,800) scale(${lerp(1, 1.18, ease(t, 0, 7))}) translate(-540,-800)`}><Hallway t={t} hits={HITS} beam={win(t, .1, .4)} handle={handle} /></g></svg>
-      <g transform={`translate(0,${flinch('alik')})`}><Back who="alik" x={150} y={1560} s={1.35} t={t} turn={tk('alik', T) ? .6 : 0} /></g>
-      <g transform={`translate(0,${flinch('dias')})`}><Back who="dias" x={540} y={1640} s={1.45} t={t} turn={tk('dias', T) ? -.4 : handle > .3 ? .2 : 0} /></g>
-      <g transform={`translate(0,${flinch('beka')})`}><Back who="beka" x={930} y={1580} s={1.4} t={t} turn={tk('beka', T) ? -.6 : 0} /></g>
+      {/* V4: «слева Диас, в центре Бека, справа Алихан» */}
+      <g transform={`translate(0,${flinch('dias')})`}><Back who="dias" x={150} y={1560} s={1.35} t={t} turn={tk('dias', T) ? .6 : handle > .3 ? .3 : 0} /></g>
+      <g transform={`translate(0,${flinch('alik')})`}><Back who="alik" x={930} y={1580} s={1.4} t={t} turn={tk('alik', T) ? -.6 : 0} /></g>
+      <g transform={`translate(0,${flinch('beka')})`}><Back who="beka" x={540} y={1640} s={1.45} t={t} turn={tk('beka', T) ? -.4 : 0} /></g>
     </g>
     <Pulse t={t} bpm={t > 4.4 ? 130 : 96} />
   </Frame></AbsoluteFill>);
