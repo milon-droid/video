@@ -57,3 +57,12 @@ if not ONLY or 'b8' in ONLY:
     if not os.path.exists(src): tts('[shocked, breathless] Атырау?..', src, 'kk')
     subprocess.run(['cp', src, D + 'b8.mp3'], check=True)  # пользователь: «Атырау лучше верни как было» — чистый kk, без переноса тембра
 print('ok')
+# 2026-12-05 (итог): синтез и обработка не дали нужного («тита ужасно», «тихий голос — пиздец») → ПОЛЬЗОВАТЕЛЬ ЗАПИСАЛ ИНТОНАЦИЮ САМ,
+# голос Беки — speech-to-speech поверх его записи (user-ref/ref-*.wav → sts-*.mp3). Тайминги — по огибающей sts-файлов.
+if 'user' in ONLY:
+    U = D + 'user-ref/'
+    for k, src, a, b in [('h1', 'sts-h.mp3', .15, 1.75), ('h2', 'sts-h.mp3', 2.55, 3.62), ('b10', 'sts-b10.mp3', 0, 2.41), ('b11', 'sts-b11.mp3', .1, 1.16)]:
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', U + src, '-af', f'atrim={a}:{b},asetpts=N/SR/TB,afade=t=in:d=0.01,areverse,afade=t=in:d=0.03,areverse', '-b:a', '160k', D + k + '.mp3'], check=True)
+    B8 = os.environ.get('B8')  # какой из 3 дублей «Атырау» выбрал пользователь
+    if B8: subprocess.run(['cp', U + f'sts-b8-{B8}.mp3', D + 'b8.mp3'], check=True)
+    print('user ok')
