@@ -4,6 +4,7 @@ import { Ep1Native } from "./ep1/Ep1";
 import { CharTest } from "./CharTest";
 import { EmoTest, EMO_FRAMES } from "./s1/EmoTest";
 import { MocapTest, MOCAP_FRAMES, SideBoTest, SIDEBO_FRAMES } from "./rigtest/MocapTest";
+import { HandsA, HandsB, HandPoses, SmoothClip } from "./s1/HandTest";
 import { FrontTest, FRONT_FRAMES, KeysTest, KEYS_FRAMES } from "./rigtest/FrontTest";
 import { S1Test } from "./s1/Test";
 import { S1City } from "./s1/TestCity";
@@ -36,6 +37,10 @@ export const RemotionRoot: React.FC = () => (<>
   <Composition id="SideBoTest-720" component={SideBoTest} durationInFrames={SIDEBO_FRAMES} fps={30} width={720} height={1280} />
   <Composition id="KeysTest" component={KeysTest} durationInFrames={KEYS_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="KeysTest-720" component={KeysTest} durationInFrames={KEYS_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="HandPoses" component={HandPoses} durationInFrames={30} fps={30} width={1080} height={1920} />
+  <Composition id="SmoothClip" component={SmoothClip} durationInFrames={75} fps={30} width={1080} height={1080} />
+  <Composition id="HandsA" component={HandsA} durationInFrames={30} fps={30} width={1080} height={1920} />
+  <Composition id="HandsB" component={HandsB} durationInFrames={30} fps={30} width={1080} height={1920} />
   <Composition id="EmoTest" component={EmoTest} durationInFrames={EMO_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="EmoTest-720" component={EmoTest} durationInFrames={EMO_FRAMES} fps={30} width={720} height={1280} />
   <Still id="CharTest" component={CharTest} width={1080} height={1920} />
