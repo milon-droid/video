@@ -9,7 +9,7 @@ import { Person, Phone, PhoneGlow, LOOKS, Who, lightOf, Face } from './rig';
 import { CloseArm } from './arm';
 import { usePlates, PImg, Cam } from './plates';
 import { Kitchen, CityView, Layer, View } from './sets';
-import { ChatScreen, ARU_HIST, ARU_TAXI, FeedScreen, WatchFace, Dossier, FEED_IMGS, NoNetToast } from './ui';
+import { WHO_COL, ChatScreen, ARU_HIST, ARU_TAXI, FeedScreen, WatchFace, Dossier, FEED_IMGS, NoNetToast } from './ui';
 import { Trio, GrandpaShot } from './ShotsA';
 import { fit, textW } from './fit';
 import { ToyShow, Studio, Footage, MapNews, Lower, TvFrame, TVW, TVH } from './tv';
@@ -304,8 +304,8 @@ export const Mama: React.FC<ShotP> = ({ t, T }) => {
 
 
 // ── v16b СПЛИТ: «ровный сплит-экран: один пишет девушке (лицо видно), у другого часы остановились, третий звонит маме — не берёт» ──
-const Pane: React.FC<{ i: number; y: number; children: React.ReactNode }> = ({ i, y, children }) => (<div style={{ position: 'absolute', left: 0, top: i * 640, width: 1080, height: 640, overflow: 'hidden' }}>
-  <div style={{ position: 'absolute', left: 0, top: -y, width: 1080, height: 1920 }}>{children}</div></div>);
+const Pane: React.FC<{ i: number; y: number; f?: number; children: React.ReactNode }> = ({ i, y, f = 0, children }) => (<div style={{ position: 'absolute', left: 0, top: i * 640, width: 1080, height: 640, overflow: 'hidden' }}>
+  <div style={{ position: 'absolute', left: 0, top: -y, width: 1080, height: 1920, transform: `scale(${1 + .05 * f})`, transformOrigin: `540px ${y + 320}px` }}>{children}</div></div>); // V5: f — фокус на говорящем (приближение)
 const DiasTexting: React.FC<{ t: number; T: number }> = ({ t, T }) => { const [hx, hy] = handheld(t, 3, 'sp1'); const tp = Math.sin(t * 22) > .3;
   return (<AbsoluteFill><Frame bg="#06080e" rim="#8fc8ff">
     <g style={{ filter: 'blur(12px)' }}><Kitchen t={t} v={{ cx: 1700, cy: 900, z: 1.3 }} routerRed /></g><rect width={1080} height={1920} fill="#000" opacity={.4} />
@@ -328,13 +328,16 @@ const ReactFace: React.FC<{ t: number; T: number; who: 'dias' | 'alik' | 'beka';
 const TRIO_AT = { d3: .3, b7: 2.1, n9: 3.9 };
 export const TrioSplit: React.FC<ShotP> = ({ t, T }) => { const act = t < TRIO_AT.b7 - .1 ? 0 : t < TRIO_AT.n9 - .1 ? 1 : 2;
   const rm = t - TRIO_AT.b7 + .9; const lm = rm < 1.6 ? Math.min(.8, Math.max(0, rm) * .5) : 2.8 + (rm - 1.6);
-  const dim = (i: number) => <div style={{ position: 'absolute', left: 0, top: i * 640, width: 1080, height: 640, background: '#000', opacity: i === [0, 2, 1][act] ? 0 : 0 /* V4: «тут всё ещё без света» — неактивные панели не темним */ }} />;
+  /* V5: «фокус на том, чья речь» — без затемнения: панель говорящего приближается и обводится рамкой его цвета */
+  const sw = [TRIO_AT.b7 - .1, TRIO_AT.n9 - .1]; const fA = [1 - ease(t, sw[0] - .15, sw[0] + .15), ease(t, sw[0] - .15, sw[0] + .15) * (1 - ease(t, sw[1] - .15, sw[1] + .15)), ease(t, sw[1] - .15, sw[1] + .15)]; /* по репликам: Диас, Бека, рассказчик о часах Алихана */
+  const fP = [fA[0], fA[2], fA[1]]; const colP = [WHO_COL.dias, WHO_COL.alik, WHO_COL.beka];
+  const dim = (i: number) => <div key={i} style={{ position: 'absolute', left: 6, top: i * 640 + 6, width: 1068, height: 628, borderRadius: 10, border: `10px solid ${colP[i]}`, boxShadow: `0 0 40px ${colP[i]}, inset 0 0 36px ${colP[i]}`, opacity: fP[i], pointerEvents: 'none' }} />;
   return (<AbsoluteFill style={{ background: '#000' }}>
-    <Pane i={0} y={1010}><DChat t={Math.min(1.85, t + .1)} T={T} dur={2} trio /></Pane>
-    <Pane i={2} y={560}><Mama t={lm} T={T} dur={3} /></Pane>
-    <Pane i={1} y={TRIO_Y}><div style={{ position: 'absolute', inset: 0, transform: 'translateX(-40px) scale(1.1)', transformOrigin: '540px 900px' }}><Stopped t={Math.max(0, t - TRIO_AT.n9 + .2)} T={T} dur={3} /></div></Pane>{/* V4: «руку Алихана в центр» — его часы в средней панели, как его лицо в реакциях (Диас/Алихан/Бека) */}
-    {[0, 1, 2].map(dim)}
+    <Pane i={0} y={1010} f={fP[0]}><DChat t={Math.min(1.85, t + .1)} T={T} dur={2} trio /></Pane>
+    <Pane i={2} y={560} f={fP[2]}><Mama t={lm} T={T} dur={3} /></Pane>
+    <Pane i={1} y={TRIO_Y} f={fP[1]}><div style={{ position: 'absolute', inset: 0, transform: 'translateX(-40px) scale(1.1)', transformOrigin: '540px 900px' }}><Stopped t={Math.max(0, t - TRIO_AT.n9 + .2)} T={T} dur={3} /></div></Pane>{/* V4: «руку Алихана в центр» — его часы в средней панели, как его лицо в реакциях (Диас/Алихан/Бека) */}
     <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>{[640, 1280].map(y => <rect key={y} x={0} y={y - 4} width={1080} height={8} fill="#000" />)}</svg>
+    {[0, 1, 2].map(dim)}
   </AbsoluteFill>); };
 const TRIO_Y = 585;
 export const Split: React.FC<ShotP> = ({ t, T }) => (<AbsoluteFill style={{ background: '#000' }}>
