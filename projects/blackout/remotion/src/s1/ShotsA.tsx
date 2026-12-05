@@ -174,7 +174,7 @@ const floorCheck = (who: string, o: any, d: { y: number; s: number }) => { if (!
 export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, alik = {}, dias = {} }) => { floorCheck('beka', beka, BEKA); floorCheck('dias', dias, DIAS); const dsit = !!dias && (dias as any).pose === 'sit'; const adesk = !!alik && typeof alik === 'object' && (Object.keys(alik).length === 0 || (alik as any).desk); /* v16c: за компом только в начале, дальше стоит со всеми */ return (<><Layer v={v}>
   {alik !== false && adesk && <g>
   {/* v16b: «сделай его сидящим» + «за компом спиной»: Алихан на стуле спиной к нам, лицом к монитору, печатает */}
-    <Back who="alik" x={ALIK.x - 70} y={ALIK.y - 150} s={.82} t={t} turn={-.6 + Math.sin(t * .45) * .05} col arms={false} dark={(L as any).dark ?? 0} />{/* v17: «Алихан дёргается» — без дрожи */}
+    <Back who="alik" x={ALIK.x - 70} y={ALIK.y - 150} s={.82} t={t} turn={-.6 + Math.sin(t * .45) * .05} col rim="#ffd9a0" arms={false} dark={(L as any).dark ?? 0} />{/* v17: «Алихан дёргается» — без дрожи */}
     <g transform={`translate(${ALIK.x - 70},${ALIK.y - 150}) scale(.82)`}><rect x={-150} y={330} width={300} height={260} rx={20} fill="#6e4a2e" /><rect x={-150} y={330} width={300} height={22} rx={10} fill="#8a5e3a" />
       <rect x={-140} y={590} width={22} height={300} fill="#5a3a24" /><rect x={118} y={590} width={22} height={300} fill="#5a3a24" /><rect x={-170} y={560} width={340} height={40} rx={12} fill="#7a5232" /></g></g>}
   {dias !== false && !dsit && <Person who="dias" {...DIAS} t={t} hx={-.2} expr="neutral" talk={tk('dias', T)} seed={1} L={L} arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 400], pose: 'phone_grip', item: 'phone', itemOn: .3, wrist: -30 }]} {...dias} />}

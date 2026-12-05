@@ -51,6 +51,7 @@ const BackCol: React.FC<{ who: Who; x: number; y: number; s?: number; rim?: stri
       <ellipse cx={0} cy={-10} rx={84} ry={104} fill={skin} />
       {[-1, 1].map(k => <g key={k}><ellipse cx={k * 84} cy={6} rx={15} ry={24} fill={skin} /><path d={`M${k * 80},-8 Q${k * 92},6 ${k * 82},22`} stroke="#000" strokeOpacity={.25} strokeWidth={4} fill="none" /></g>)}
       {who === 'alik' ? <g>
+        <path d="M-90,0 Q-100,-118 0,-132 Q100,-118 90,0 Q96,64 50,92 Q0,104 -50,92 Q-96,64 -90,0Z" fill={mix(hair, '#000', .2)} />
         {[[-74, -20], [-80, 20], [-66, 52], [74, -20], [80, 20], [66, 52], [-40, 70], [0, 80], [40, 70]].map(([a, b], i) => <circle key={'n' + i} cx={a} cy={b} r={26} fill={mix(hair, '#000', .25)} />)}
         {CURLS.map(([a, b, r], i) => <g key={i}><circle cx={a} cy={b} r={r} fill={hair} /><circle cx={a + r * .25} cy={b + r * .3} r={r * .55} fill="#000" opacity={.12} />{b < 10 && <path d={`M${a - r * .55},${b - r * .3} q${r * .5},${-r * .55} ${r},${-r * .1}`} stroke={hair2} strokeWidth={4} fill="none" strokeLinecap="round" opacity={.55} />}</g>)}
         <circle cx={0} cy={-10} r={110} fill={`url(#${id}h)`} />
