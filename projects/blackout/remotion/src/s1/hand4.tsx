@@ -30,9 +30,9 @@ const MAP5: Partial<Record<HandPose, Use>> = {
   thumbs_up: { n: 'thumbs_up' }, hip_rest: { n: 'fist_flat' }, wave: { n: 'b_wave' }, pinch: { n: 'a_pinch' }, watch_tap: { n: 'd_point' },
   smooth_cloth: { n: 'd_smooth' }, watch_check: { n: 'a_watch_fist' },
   phone_grip: { n: 'b_phone', grip: { c: [159, 91], rot: 188 }, up: true }, phone_tap: { n: 'b_phone', grip: { c: [159, 91], rot: 188 }, up: true },
-  remote_grip: { n: 'b_remote', grip: { c: [168, 45], rot: 15 } },
+  remote_grip: { n: 'b_remote2', bend: -55, grip: { c: [134, 48], rot: 64 } },
   cup_grip: { n: 'b_mug', grip: { c: [181, 65], rot: 0, upright: true }, mx: true },
-  paper_grip: { n: 'a_pinch', grip: { c: [150, 40], rot: 0 } },
+  paper_grip: { n: 'b_paper', grip: { c: [155, 11], rot: -5 } },
   bowl_support: { n: 'b_palm_up', grip: { c: [120, 30], rot: 0, front: true, upright: true } },
 };
 const PALM = 85; // ширина ладони на листе, px

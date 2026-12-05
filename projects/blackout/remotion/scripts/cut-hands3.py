@@ -18,17 +18,30 @@ for k, s in sorted(big, key=lambda b: (b[1][0].start + b[1][0].stop) / 2):
   if rows and abs(rows[-1][0] - cy) < 70: rows[-1][1].append((k, s))
   else: rows.append([cy, [(k, s)]])
 rows = [sorted(r, key=lambda b: b[1][1].start) for _, r in rows]
+# листы 4–6 (Диас, Бека, Алик): кисть выбирается точкой на листе (x, y) — ближайший кусок
+PICK2 = {4: {'d_smooth2': (370, 640), 'd_phone': (140, 850), 'd_flat': (150, 1030), 'd_offer': (370, 1040), 'd_point2': (540, 1010), 'd_fist': (1040, 1055)},
+  5: {'b_phone_up': (140, 160), 'b_phone2': (380, 160), 'b_mug3': (770, 620), 'b_remote2': (110, 850), 'b_remote3': (350, 850), 'b_paper': (760, 830),
+      'b_watch_look': (170, 1040), 'b_wave2': (575, 1030), 'b_hang2': (1035, 1090)},
+  6: {'a_watch_look': (170, 140), 'a_tap': (520, 650), 'a_point_side2': (630, 345), 'a_point_diag': (820, 340), 'a_paper': (750, 1220), 'a_fist_up': (800, 800)}}
 meta = json.load(open('src/s1/handSprites.json'))
-for name, (r, c) in PICK.items():
-  k, s = rows[r][c]; s = (slice(max(0, s[0].start - 4), s[0].stop + 4), slice(max(0, s[1].start - 4), s[1].stop + 4))
+JOBS = [(name, a, lab, rows[r][c]) for name, (r, c) in PICK.items()]
+for sh, picks in PICK2.items():
+  a2 = np.array(Image.open('../assets/hands/sheet%d.webp' % sh).convert('RGBA')).astype(int)
+  lab2, _ = nd.label(nd.binary_dilation(a2[..., 3] > 20, iterations=2)); sl2 = nd.find_objects(lab2)
+  _, (iy, ix) = nd.distance_transform_edt(lab2 == 0, return_indices=True)
+  for name, (x, y) in picks.items():
+    k = int(lab2[iy[y, x], ix[y, x]]); JOBS.append((name, a2, lab2, (k, sl2[k - 1])))
+for name, a, lab, (k, s) in JOBS:
+  s = (slice(max(0, s[0].start - 4), s[0].stop + 4), slice(max(0, s[1].start - 4), s[1].stop + 4))
   im = a[s].copy(); im[lab[s] != k, 3] = 0
   R, G, B, A = [im[..., i] for i in range(4)]; V = im[..., :3].max(-1); op = A > 40
   skin = op & (R > 200) & (G > .72 * R) & (B > .55 * R) & (R - B > 35)
   skin = nd.binary_opening(skin, iterations=1)
-  ink = op & ~skin & (V < 135) & (R - G < 50) & (np.abs(B - R) < 40)
-  sleeve = op & ~skin & ~ink & (((R - G > 45) & (V < 225)) | (B - R > 15)) & (V > 40)
+  ink = op & ~skin & (V < 135) & (R - G < 40) & (B - R < 20)
+  sleeve = op & ~skin & ~ink & (((R - G > 40) & (V < 225)) | (B - R > 15)) & (V > 40)
   sleeve = nd.binary_opening(sleeve, iterations=2)
   # рукав — самый большой кусок «рукавного» цвета (блики экрана телефона — мелкие)
+  if not sleeve.any(): print('нет рукава:', name, s); continue
   sl_, sn = nd.label(sleeve); sizes = nd.sum(sleeve, sl_, range(1, sn + 1)); sleeve = sl_ == (1 + int(np.argmax(sizes)))
   # кожа: только связная с главным куском (без бликов на предметах)
   kl, kn = nd.label(skin); ks = nd.sum(skin, kl, range(1, kn + 1)); skin = np.isin(kl, [i + 1 for i, v in enumerate(ks) if v > ks.max() * .04])

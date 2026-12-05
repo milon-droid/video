@@ -48,16 +48,16 @@ export const HandsB: React.FC = () => <Sheet rows={[
 import { Hand, Item, HandPose, ItemKind } from './arm';
 import { Hand2 } from './hand2';
 import { Hand4, hasSprite } from './hand4';
-const IT: Partial<Record<HandPose, ItemKind>> = { phone_grip: 'phone', remote_grip: 'remote', cup_grip: 'cup' };
-const LIST: HandPose[] = ['phone_grip', 'remote_grip', 'tv_point', 'cup_grip', 'smooth_cloth', 'wave', 'watch_tap', 'point_up'];
+const IT: Partial<Record<HandPose, ItemKind>> = { phone_grip: 'phone', remote_grip: 'remote', cup_grip: 'cup', paper_grip: 'paper' };
+const LIST: HandPose[] = ['phone_grip', 'remote_grip', 'paper_grip', 'cup_grip', 'smooth_cloth', 'wave', 'watch_tap', 'point_up'];
 export const HandPoses: React.FC = () => { const lt = lightOf({}); const skin = LOOKS.beka.skin; const h = 1860 / LIST.length;
   return (<AbsoluteFill style={{ background: '#e9e2d6' }}><svg width={1080} height={1920}><RigDefs />
-    {['v1', 'v2', 'v4'].map((s, j) => <text key={s} x={330 + j * 270} y={40} textAnchor="middle" fontFamily="Rubik" fontWeight={800} fontSize={30} fill="#333">{s}</text>)}
+    {['v1', 'v2', 'v5'].map((s, j) => <text key={s} x={330 + j * 270} y={40} textAnchor="middle" fontFamily="Rubik" fontWeight={800} fontSize={30} fill="#333">{s}</text>)}
     {LIST.map((p, i) => <g key={p} transform={`translate(0,${60 + i * h})`}>
       <text x={20} y={h / 2} fontFamily="Rubik" fontWeight={700} fontSize={26} fill="#333">{p}</text>
-      {[0, 1, 2].map(j => { const H: any = j === 0 ? Hand : j === 1 || !hasSprite(p) ? Hand2 : Hand4; const it = IT[p] ? <Item kind={IT[p]!} k={1.5} lt={lt} /> : undefined;
+      {[0, 1, 2].map(j => { const H: any = j === 0 ? Hand : j === 1 ? Hand2 : !hasSprite(p, 5) ? Hand2 : Hand4; const it = IT[p] ? <Item kind={IT[p]!} k={1.5} lt={lt} /> : undefined;
         return <g key={j} transform={`translate(${330 + j * 270},${h * .12}) rotate(${0})`} filter="url(#rimLit)">
-          <H pose={p} flip={1} k={1.55} lt={lt} skin={skin} detail item={it} /><circle r={4} fill="red" /><line y2={-60} stroke="red" strokeWidth={2} /></g>; })}
+          <H pose={p} flip={1} k={1.55} lt={lt} skin={skin} detail item={it} set={5} /><circle r={4} fill="red" /><line y2={-60} stroke="red" strokeWidth={2} /></g>; })}
     </g>)}
   </svg></AbsoluteFill>); };
 
