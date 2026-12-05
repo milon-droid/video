@@ -239,12 +239,18 @@ const BekaTag: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => 
       <div style={{ borderTop: '3px dashed #999', margin: '10px 0 0' }} /></div></div>); };
 // Диас — его же пузырь «ок» в мессенджере; под ним стёртое настоящее
 const DiasTag: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => { const { k, g, on } = pop(t, a, b); if (!on) return null; const er = ease(t, a + .6, a + 1.3);
-  /* V7c: «жёлтая надпись на жёлтом фоне, не бросается; вычеркнутый и белый текст тоже» — тёмная карточка под всей биркой */
-  return (<div style={{ position: 'absolute', left: 50, top: 270, padding: '18px 30px 22px', borderRadius: 26, background: 'rgba(14,11,9,.86)', border: '2px solid rgba(255,210,122,.55)', boxShadow: '0 16px 36px rgba(0,0,0,.6)', transform: `scale(${.6 + .4 * k}) translateY(${g * -60}px)`, transformOrigin: '0 0', opacity: clamp(k * 1.5) * (1 - g) }}>
-    <div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 64, color: '#ffd27a', textShadow: '0 3px 10px #000', letterSpacing: 2 }}>ДИАС</div>
-    <div style={{ display: 'inline-block', marginTop: 10, padding: '16px 34px', borderRadius: '36px 36px 10px 36px', background: '#2f7cf6', fontFamily: 'Int', fontWeight: 700, fontSize: 60, color: '#fff', boxShadow: '0 10px 24px rgba(0,0,0,.5)' }}>ок <span style={{ fontSize: 22, opacity: .85 }}>✓✓</span></div>
-    <div style={{ marginTop: 12, fontFamily: 'Rub', fontWeight: 700, fontSize: 36, color: '#fff', whiteSpace: 'nowrap' }}>
-      <span style={{ textDecoration: er > 0 ? 'line-through' : 'none', textDecorationColor: '#ff5a4f', textDecorationThickness: 5, color: '#ff9e94', opacity: 1 - er * .25 }}>я по тебе скучаю</span> <span style={{ color: '#fff' }}>→ пишет «ок»</span></div></div>); };
+  /* V7c: «тёмный фон, как в телеграме у тебя в приложении» — мини-чат в стиле ChatScreen (ui.tsx): графитовая карточка, шапка с аватаркой,
+     исходящий пузырь синий→фиолетовый с галочками; в поле ввода «я по тебе скучаю» зачёркивается */
+  return (<div style={{ position: 'absolute', left: 50, top: 250, width: 560, borderRadius: 34, overflow: 'hidden', background: '#101217', border: '2px solid rgba(255,255,255,.1)', boxShadow: '0 18px 40px rgba(0,0,0,.65)', transform: `scale(${.6 + .4 * k}) translateY(${g * -60}px)`, transformOrigin: '0 0', opacity: clamp(k * 1.5) * (1 - g), fontFamily: 'Int' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 18, padding: '18px 24px', background: '#15171d', borderBottom: '1px solid rgba(255,255,255,.06)' }}>
+      <div style={{ width: 62, height: 62, borderRadius: 31, background: 'linear-gradient(135deg,#ffb347,#e0752a)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 32, color: '#fff' }}>Д</div>
+      <div><div style={{ fontWeight: 800, fontSize: 36, color: '#f2f3f7', lineHeight: 1.1 }}>Диас</div><div style={{ fontWeight: 500, fontSize: 22, color: '#7ff0c8' }}>в сети</div></div></div>
+    <div style={{ padding: '22px 24px 18px', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+      <div style={{ padding: '14px 26px 14px 32px', borderRadius: '30px 30px 8px 30px', background: 'linear-gradient(135deg,#3d7bff,#7a4dff)', color: '#f2f3f7', fontWeight: 600, fontSize: 54, display: 'flex', alignItems: 'baseline', gap: 16, boxShadow: '0 8px 20px rgba(0,0,0,.4)' }}>ок
+        <span style={{ fontSize: 21, fontWeight: 500, color: 'rgba(255,255,255,.6)' }}>20:00 <span style={{ color: '#7ff0c8', fontWeight: 800 }}>✓✓</span></span></div></div>
+    <div style={{ margin: '0 20px 20px', padding: '14px 24px', borderRadius: 28, background: '#1a1d24', fontWeight: 600, fontSize: 32, whiteSpace: 'nowrap' }}>
+      <span style={{ textDecoration: er > 0 ? 'line-through' : 'none', textDecorationColor: '#ff5a4f', textDecorationThickness: 4, color: '#ff9e94', opacity: 1 - er * .3 }}>я по тебе скучаю</span>
+      <span style={{ color: 'rgba(255,255,255,.55)', fontWeight: 500, fontSize: 26 }}>  ← стёр</span></div></div>); };
 // ── 4. КУХНЯ: Бека разливает кипяток, как бармен; бирки героев ──
 const IRX = 0, IRK = .6, DHX = -90, DLX = 130;
 export const KitchenShot: React.FC<ShotP> = (p) => <KitchenView {...p} zs={1} />;
