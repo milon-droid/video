@@ -239,11 +239,12 @@ const BekaTag: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => 
       <div style={{ borderTop: '3px dashed #999', margin: '10px 0 0' }} /></div></div>); };
 // Диас — его же пузырь «ок» в мессенджере; под ним стёртое настоящее
 const DiasTag: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => { const { k, g, on } = pop(t, a, b); if (!on) return null; const er = ease(t, a + .6, a + 1.3);
-  return (<div style={{ position: 'absolute', left: 70, top: 280, transform: `scale(${.6 + .4 * k}) translateY(${g * -60}px)`, transformOrigin: '0 0', opacity: clamp(k * 1.5) * (1 - g) }}>
+  /* V7c: «жёлтая надпись на жёлтом фоне, не бросается; вычеркнутый и белый текст тоже» — тёмная карточка под всей биркой */
+  return (<div style={{ position: 'absolute', left: 50, top: 270, padding: '18px 30px 22px', borderRadius: 26, background: 'rgba(14,11,9,.86)', border: '2px solid rgba(255,210,122,.55)', boxShadow: '0 16px 36px rgba(0,0,0,.6)', transform: `scale(${.6 + .4 * k}) translateY(${g * -60}px)`, transformOrigin: '0 0', opacity: clamp(k * 1.5) * (1 - g) }}>
     <div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 64, color: '#ffd27a', textShadow: '0 3px 10px #000', letterSpacing: 2 }}>ДИАС</div>
     <div style={{ display: 'inline-block', marginTop: 10, padding: '16px 34px', borderRadius: '36px 36px 10px 36px', background: '#2f7cf6', fontFamily: 'Int', fontWeight: 700, fontSize: 60, color: '#fff', boxShadow: '0 10px 24px rgba(0,0,0,.5)' }}>ок <span style={{ fontSize: 22, opacity: .85 }}>✓✓</span></div>
-    <div style={{ marginTop: 12, fontFamily: 'Rub', fontWeight: 700, fontSize: 36, color: '#e8e4dc', textShadow: '0 2px 8px #000', whiteSpace: 'nowrap' }}>
-      <span style={{ textDecoration: er > 0 ? 'line-through' : 'none', opacity: 1 - er * .55 }}>я по тебе скучаю</span> → пишет «ок»</div></div>); };
+    <div style={{ marginTop: 12, fontFamily: 'Rub', fontWeight: 700, fontSize: 36, color: '#fff', whiteSpace: 'nowrap' }}>
+      <span style={{ textDecoration: er > 0 ? 'line-through' : 'none', textDecorationColor: '#ff5a4f', textDecorationThickness: 5, color: '#ff9e94', opacity: 1 - er * .25 }}>я по тебе скучаю</span> <span style={{ color: '#fff' }}>→ пишет «ок»</span></div></div>); };
 // ── 4. КУХНЯ: Бека разливает кипяток, как бармен; бирки героев ──
 const IRX = 0, IRK = .6, DHX = -90, DLX = 130;
 export const KitchenShot: React.FC<ShotP> = (p) => <KitchenView {...p} zs={1} />;

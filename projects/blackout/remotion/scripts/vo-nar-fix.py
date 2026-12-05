@@ -66,3 +66,6 @@ def stretch_vowel(f, out, a=2.645, b=2.735, add=.3):
           f'[r]atrim=start={b - .01},asetpts=N/SR/TB[y];[x][v]acrossfade=d=0.02[xv];[xv][y]acrossfade=d=0.02')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-filter_complex', fc, '-b:a', '160k', out], check=True)
 if os.environ.get('VOWEL'): stretch_vowel(D + 'n11.mp3', T + 'n11-vowel.mp3'); print('vowel ok')
+# V7c (2026-12-05): «Готовит только по телевизору убирай» — n2 = «Бе́ка» (n2b3-1) до конца «смешно.» (пауза 2,52–2,84 с, режем в тишине на 2,68)
+if os.environ.get('N2CUT'):
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', T + 'n2b3-1.mp3', '-af', 'atrim=0:2.68,afade=t=out:st=2.6:d=0.08', '-b:a', '160k', D + 'n2.mp3'], check=True); print('n2 cut ok')
