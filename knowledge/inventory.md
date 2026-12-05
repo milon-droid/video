@@ -50,9 +50,8 @@ dekabr 3D-городок (11-27) · ОДИНОЧКА аниме Remotion (11-27)
 RED масло (11-26) · STITCHED (11-26) · 20 WINTERS гравюра (11-24) · 12 SHOTS вспышка (11-23) · SMILE плёнка 1932 (11-23) ·
 КЛЯКСА тушь (11-23) · glubina пиксель-дизеринг (11-23) · lava, korobka, mayak, samolet (11-23) · ПОПАЛ flat 2D (11-18).
 
-## Скиллы, агенты, плагины
-- Активные (в репозитории): short-video, html-animation, voiceover, after-video, reference-research, real-sound, free-audio,
-  remotion-best-practices/-render/-captions, social, video-by-reference; агенты scriptwriter, video-qa.
-- Отключены (`.claude/skills-off/`, не использовались): hyperframes×3, brag, music-to-video, motion-graphics, video-shotcraft,
-  gsap-core/-timeline, remotion-create, visual-style, vizavi-motion и др.
+## Скиллы, агенты, плагины (чистка 2026-12-05)
+- Активные: short-video, html-animation, voiceover, after-video, reference-research, free-audio, remotion-best-practices/-render;
+  агенты scriptwriter, video-qa.
+- Отключены, но разрешены (`.claude/skills-off/`): hyperframes×3, music-to-video. Удалённые — список в `.claude/skills-off/README.md`.
 - Аккаунт: Google Drive/Docs/Sheets/Slides, Gmail, GitHub, Canva, Higgsfield (платный — не запускать), Superpowers.
