@@ -28,10 +28,7 @@ export const Off: React.FC<ShotP> = ({ t, T }) => {
           arms: hush > .2 ? [{ hand: [-40, 340], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [150, lerp(420, 60, hush)], pose: 'stop', hint: [1, .6] }] : [{ hand: [-40, 340], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }}
         dias={{ expr: t > 5.4 ? 'sad' : hush > .5 ? 'worried' : 'shock', hx: t > 5.4 ? -.1 : -.3, look: hush > .5 ? up : t > 5.4 ? [0, .9] : [-.6, .2], rimId: 'rimCold', arms: [{ hand: [-40, 330], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }} />
         <Layer v={v}>{ph > 0 && [[560 - 20, 800 + 310], [1150 - 60, 760 + 330], [1760 - 30, 600 + 310]].map(([x, y], i) => <PhoneGlow key={i} x={x} y={y} r={420} o={.5 * ph} />)}</Layer></>} />
-    {/* V7d-2: «на „Тихо! Слушайте“ уже дать мигалку» — с улицы через окно бьют красно-синие проблески, двойная вспышка */}
-    {t > 1.9 && (() => { const k = ease(t, 1.9, 2.4), ph2 = (t * 1.6) % 1, blue = ph2 < .5, q = ph2 % .5, fl = (q < .07 || (q > .13 && q < .2)) ? 1 : .25;
-      return <><defs><radialGradient id="mgl" cx="0" cy=".42" r=".95"><stop offset="0" stopColor={blue ? '#2f6bff' : '#ff2a2a'} stopOpacity={.85} /><stop offset="1" stopColor={blue ? '#2f6bff' : '#ff2a2a'} stopOpacity={0} /></radialGradient></defs>
-        <rect width={1080} height={1920} fill="url(#mgl)" opacity={.5 * k * fl} style={{ mixBlendMode: 'screen' } as any} /></>; })()}
+    {/* V7d-2: мигалка = звук сирены (timeline off), не свет: вспышки по комнате пользователь не понял — убраны */}
   </Frame></AbsoluteFill>);
 };
 
