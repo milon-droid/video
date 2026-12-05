@@ -227,7 +227,7 @@ export const End: React.FC<ShotP> = ({ t }) => {
           return <g key={`${w}-${i}`} fill="#b0101a"><rect x={x - wd / 2} y={(by as number) - 14} width={wd} height={len + 4} rx={wd / 2} /><ellipse cx={x} cy={(by as number) - 10 + len} rx={wd * .8} ry={wd} /><ellipse cx={x - wd * .2} cy={(by as number) - 12 + len} rx={wd * .2} ry={wd * .35} fill="#ff8a8a" opacity={.6} /></g>; }); })}
     </g>
     <text x={540} y={1800} textAnchor="middle" fontFamily="Unb" fontWeight={800} fontSize={54} fill="#f4f1ea" letterSpacing={4} opacity={win(t, 1.4, 1.6)}>ЧАСТЬ 2 →</text>
-  </svg><Pulse t={t} bpm={150} o={.8} /></AbsoluteFill>);
+  </svg><Pulse t={t} bpm={150} o={.8} /><AbsoluteFill style={{ background: '#000', opacity: ease(t, 1.75, 2.2) }} />{/* V6: «резкий обрыв» — уход в темноту перед CTA */}</AbsoluteFill>);
 };
 
 // ── 34. CTA v11: три бирки «ДЕЛО БЛЭКАУТ» (как улики) падают на нитке по очереди: лайк / коммент / подписка ──
@@ -251,6 +251,7 @@ export const Cta: React.FC<ShotP> = ({ t }) => {
             transform: `rotate(-8deg) scale(${lerp(2.2, 1, st)})`, opacity: a > .35 ? .9 : 0, background: 'rgba(216,194,150,.5)' }}>{it.stamp}</div>
         </div></div>); })}
     <div style={{ position: 'absolute', left: 0, right: 0, top: 1760, textAlign: 'center', fontFamily: 'Unb', fontWeight: 800, fontSize: 36, color: '#e5383b', letterSpacing: 6, opacity: win(t, 1.8, 2.1) }}>БЛЭКАУТ · ЧАСТЬ 2 СКОРО</div>
+    <AbsoluteFill style={{ background: '#000', opacity: 1 - ease(t, 0, .4) }} />{/* V6: CTA проявляется из темноты */}
   </AbsoluteFill>);
 };
 
