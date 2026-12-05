@@ -84,7 +84,7 @@ export const Post: React.FC<{ t: number; vig?: number; grain?: number }> = ({ t,
 export const BottomShade: React.FC = () => <div style={{ position: 'absolute', left: 0, right: 0, top: 1080, height: 840, background: 'linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.36) 40%, rgba(0,0,0,.47))' /* v17 (ТЗ): низ темнее на треть меньше */ }} />;
 
 // ── экран телефона: чат ──
-export type Msg = { side: 'in' | 'out'; text: string[]; at: number; time: string; st?: 'read' | 'sent' | 'wait' | 'fail' | 'one'; stAt?: [number, string][]; old?: boolean; emoji?: string; hl?: boolean };
+export type Msg = { side: 'in' | 'out'; text: string[]; at: number; time: string; st?: 'read' | 'sent' | 'wait' | 'fail' | 'one'; stAt?: [number, string][]; old?: boolean; emoji?: string; hl?: boolean; hl2?: boolean };
 // V4: общая история переписки с Аружан — одна во всех трёх чатах (верх экрана не пустой, старые сообщения не исчезают)
 export const ARU_HIST: Msg[] = [ // V5: два его «не смогу» (их приближает камера) и «ок» вместо чувств
   { side: 'out', text: ['Привет 🙂'], at: -9, time: '8 нояб.', old: true, st: 'read' }, // V5: «тут напиши что-то — привет или ок от него»
@@ -112,7 +112,7 @@ export const NoNetToast: React.FC<{ t: number; a: number; text?: string; sub?: s
     <rect width={w} height={104} rx={26} fill="url(#hazTx)" opacity={.18} /><defs><pattern id="hazTx" width={22} height={22} patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width={11} height={22} fill="#ffc400" /></pattern></defs>
     <g transform="translate(56,52)"><circle r={30} fill="#e5383b" opacity={.85 + .15 * Math.sin(t * 9)} />{[0, 1, 2].map(i => <rect key={i} x={-14 + i * 10} y={6 - i * 8} width={7} height={8 + i * 8} rx={2} fill="#fff" />)}<path d="M-18,-18 L18,18" stroke="#fff" strokeWidth={4} /></g>
     <text x={104} y={46} fontFamily={APP} fontWeight={800} fontSize={32} fill="#fff">{text}</text><text x={104} y={80} fontFamily={APP} fontWeight={500} fontSize={22} fill="#ff9a9a">{sub}</text></g>); };
-export const ChatScreen: React.FC<{ t: number; msgs: Msg[]; typing?: { text: string; a: number; b: number; del?: [number, number]; text2?: string; a2?: number; b2?: number; clear?: number }; clock: string; net: number; flash?: boolean; title?: string; sub?: string; dark?: number; hl?: number }> = ({ t, msgs, typing, clock, net, flash, title = 'Аружан ❤️', sub, dark = 0, hl = 0 }) => {
+export const ChatScreen: React.FC<{ t: number; msgs: Msg[]; typing?: { text: string; a: number; b: number; del?: [number, number]; text2?: string; a2?: number; b2?: number; clear?: number }; clock: string; net: number; flash?: boolean; title?: string; sub?: string; dark?: number; hl?: number; hl2?: number }> = ({ t, msgs, typing, clock, net, flash, title = 'Аружан ❤️', sub, dark = 0, hl = 0, hl2 = 0 }) => {
   let typed = ''; if (typing) { const { text, a, b, del, text2, a2, b2 } = typing; typed = text.slice(0, Math.round(text.length * win(t, a, b)));
     if (del && t >= del[0]) typed = text.slice(0, Math.round(text.length * (1 - win(t, del[0], del[1]))));
     if (text2 && a2 != null && b2 != null && t >= a2) typed = text2.slice(0, Math.round(text2.length * win(t, a2, b2)));
@@ -128,6 +128,7 @@ export const ChatScreen: React.FC<{ t: number; msgs: Msg[]; typing?: { text: str
     const fill = fail ? '#3a1418' : out_ ? 'url(#bubOut)' : '#232731';
     rows.push(<g key={i} transform={`translate(${x0},${y}) scale(${k})`} style={{ transformOrigin: out_ ? `${w}px ${h}px` : `0 ${h}px` } as any} opacity={m.old ? (m.hl ? lerp(.55, 1, hl) : lerp(.55, .35, hl)) : 1}>
       <path d={tail} fill={fail ? '#3a1418' : out_ ? '#6b54ff' : '#232731'} /><rect width={w} height={h} rx={30} fill={fill} stroke={fail ? '#e5383b' : 'none'} strokeWidth={3} />
+      {m.hl2 && hl2 > 0 && <rect x={-8} y={-8} width={w + 16} height={h + 16} rx={36} fill="none" stroke="#ff5a5a" strokeWidth={5} opacity={hl2} />}
       {m.hl && hl > 0 && <rect x={-8} y={-8} width={w + 16} height={h + 16} rx={36} fill="none" stroke="#ff5a5a" strokeWidth={5} opacity={hl} />}
       {out_ && !fail && <rect x={2} y={2} width={w - 4} height={h / 2} rx={28} fill="#fff" opacity={.07} />}
       {m.text.map((s, j) => <text key={j} x={30} y={58 + j * 50} fontFamily={APP} fontWeight={500} fontSize={fit(s, 'Int', 500, 38, 540, 'chat')} fill={fail ? '#ffd6d6' : '#f2f3f7'}>{s}</text>)}

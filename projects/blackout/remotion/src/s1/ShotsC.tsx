@@ -94,7 +94,8 @@ export const Go: React.FC<ShotP> = ({ t, T }) => {
 
 // ── 28. ПРИЗНАНИЕ: «Ты мне очень нравишься» → не доставлено → вспышка сети → «Не выходи из дома» ──
 // v16c: «на телефоне кадре 8 секунд — с монтажом что-то придумай, чтобы не висели»: экран ↔ лицо Диаса в свете телефона
-const FACE_CUTS: [number, number, string, [number, number]][] = [[0, 1.3, 'focus', [0, .6]], [3.5, 4.5, 'worried', [0, .5]], [5.8, 6.4, 'shock', [0, .5]], [7.6, 99, 'sad', [0, .4]]];
+const ZP = [451, 1316]; // точка наезда — пузырь «с запада» (экранные координаты)
+const FACE_CUTS: [number, number, string, [number, number]][] = [[0, 1.3, 'focus', [0, .6]], [3.5, 4.5, 'worried', [0, .5]], [5.8, 6.4, 'shock', [0, .5]], [9.9, 99, 'sad', [0, .4]]]; // V6: «с запада» — +2.3 (≈1.9 с) на сообщение, красная рамка и наезд;
 const PhoneFace: React.FC<{ t: number; lt: number; T: number; expr: string; look: [number, number]; flash: number }> = ({ t, lt, T, expr, look, flash }) => { const [hx, hy] = handheld(t, 2.5, 'pf');
   return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
     <g style={{ filter: 'blur(12px)' }}><Kitchen t={t} v={{ cx: 1700, cy: 800, z: 1.4 }} dark={1} /></g>
@@ -103,20 +104,23 @@ const PhoneFace: React.FC<{ t: number; lt: number; T: number; expr: string; look
         arms={[{ hand: [-60, 470], pose: 'relaxed' }, { hand: [50, 330], pose: 'phone_grip', item: 'phone', wrist: -20 }]} /></g>
     <PhoneGlow x={600} y={1500} r={900} o={.55 + flash * .4} />
   </Frame></AbsoluteFill>); };
-export const Confess: React.FC<ShotP> = ({ t, T }) => {
+export const Confess: React.FC<ShotP> = ({ t: t0, T }) => {
+  const t = t0 < 3.3 ? t0 : Math.max(3.3, t0 - 1.0); // V6: «2:37 — пишет, и сразу кадр меняется» — +1.0 на «Не доставлено» (время событий сдвинуто)
   { const c = FACE_CUTS.find(([a, b]) => t >= a && t < b); if (c) return <PhoneFace t={t} lt={t - c[0]} T={T} expr={c[2]} look={c[3]} flash={t >= 4.6 && t < 4.8 ? 1 : 0} />; }
-  const [hx, hy, hr] = handheld(t, 3, 'cf'); const fl = t >= 4.6 && t < 7.4; const flashK = t >= 4.6 && t < 4.8 ? 1 - (t - 4.6) * 5 : 0;
+  const [hx, hy, hr] = handheld(t0, 3, 'cf'); const fl = t >= 4.6 && t < 7.4; const flashK = t >= 4.6 && t < 4.8 ? 1 - (t - 4.6) * 5 : 0;
   return (<AbsoluteFill><Frame bg="#03050b">
     <g style={{ filter: 'blur(14px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 900, z: 1.2 }} dark={1} /></g>
+    {(() => { const zk = ease(t, 6.9, 7.8, io); const Z = lerp(1, 1.6, zk); const P = [ZP[0], ZP[1]], Q = [lerp(P[0], 540, zk), lerp(P[1], 820, zk)];
+      return <g transform={`translate(${Q[0]},${Q[1]}) scale(${Z}) translate(${-P[0]},${-P[1]})`}>
     <g transform={`translate(${125 + hx},${-30 + hy}) scale(1.12)`}>{/* v16c: телефон чуть меньше — субтитр под ним, не на поле ввода */}
-      <ChatScreen t={t} clock="20:03" net={0} flash={fl} msgs={[
+      <ChatScreen t={t} clock="20:03" net={0} flash={fl} hl2={ease(t, 7.0, 7.5)} msgs={[
         ...ARU_HIST, ...ARU_TAXI,
         { side: 'out', text: ['Ты видела самолёт?', 'У вас нормально?'], at: -1, time: '20:01', st: 'fail' },
         { side: 'out', text: ['Я давно хотел сказать.', 'Ты мне очень нравишься'], at: 2.6, time: '20:03', st: 'wait', stAt: [[3.2, 'fail'], [4.75, 'one']] },
         { side: 'in', text: ['Не выходи из дома.'], at: 5.0, time: '20:02' },
-        { side: 'in', text: ['Мы видели, что идёт', 'с запада'], at: 6.4, time: '20:02' },
+        { side: 'in', text: ['Мы видели, что идёт', 'с запада'], at: 6.4, time: '20:02', hl2: true },
       ]} typing={{ text: 'Я давно хотел сказать. Ты мне очень нравишься', a: .3, b: 2.4, del: [2.55, 2.6] }} />
-    </g>
+    </g></g>; })()}
     <rect width={1080} height={1920} fill="#bfe8ff" opacity={flashK * .5} />
   </Frame>
     {/* v16c: надпись «на полсекунды появилась сеть» убрана — это теперь слова рассказчика (n17) */}
