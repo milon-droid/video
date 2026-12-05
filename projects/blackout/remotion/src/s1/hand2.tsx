@@ -34,7 +34,7 @@ export const POSES2: Partial<Record<HandPose, Pose2>> = {
   // пульт: кулак вокруг корпуса, большой палец сверху на кнопках
   remote_grip: { tt: [.18, 1.22, -.95], f: [[-2, 66, 74, 42], [0, 70, 78, 44], [3, 74, 80, 46], [6, 78, 84, 48]], th: { ab: 22, op: 34, c1: 4, c2: 6 }, view: 180,
     grip: { x: .55, y: 1.18, rot: 90, z: -.45 }, front: { f: 1, t: 0 } },
-  cup_grip: { f: [[-2, 70, 80, 40], [0, 74, 84, 44], [2, 78, 88, 46], [4, 82, 90, 48]], th: { ab: 22, op: 44, c1: 8, c2: 10 }, view: 95, grip: { x: .05, y: 1.08, rot: 90, z: .45 }, front: { f: 1, t: 0 } },
+  cup_grip: { tt: [.3, 1.22, .55], f: [[-2, 70, 80, 40], [0, 74, 84, 44], [2, 78, 88, 46], [4, 82, 90, 48]], th: { ab: 22, op: 44, c1: 8, c2: 10 }, view: 95, grip: { x: .05, y: 1.08, rot: 90, z: .45 }, front: { f: 1, t: 0 } },
   bowl_support: { f: [[-6, 18, 14, 8], [-2, 16, 12, 6], [2, 18, 14, 8], [6, 20, 16, 8]], th: { ab: 42, op: 10, c1: 0, c2: 6 }, view: 10, grip: { x: 0, y: .95, rot: 0, z: .6 } },
   watch_check: { tt: [.44, 1.1, 1.0], f: [[-3, 22, 26, 14], [0, 24, 28, 16], [3, 28, 30, 16], [6, 30, 32, 18]], th: { ab: 26, op: 34, c1: 8, c2: 12 }, view: 175, wrist: -12 },
   pinch: { tt: 'idx', f: [[0, 40, 34, 18], [0, 68, 80, 46], [2, 76, 86, 50], [4, 82, 90, 52]], th: { ab: 34, op: 52, c1: 14, c2: 12 }, view: 45 },
@@ -56,6 +56,16 @@ const capsule = (ax: number, ay: number, bx: number, by: number, ra: number, rb:
   return `M${p(ax, ay, ra, a + b)} L${p(bx, by, rb, a + b)} A${rb},${rb} 0 0 0 ${p(bx, by, rb, a - b)} L${p(ax, ay, ra, a - b)} A${ra},${ra} 0 1 0 ${p(ax, ay, ra, a + b)}Z`;
 };
 // сглаженный замкнутый контур (Catmull-Rom)
+// v6: палец одной гладкой формой — края по смещениям от осей фаланг, круглый кончик; без бугров на суставах («сардельки»)
+const fingerPath = (S: number[][], r: number[], tipRound = true, baseRound = false) => {
+  const n = S.length, L: number[][] = [], R: number[][] = [];
+  for (let i = 0; i < n; i++) { const a = S[Math.max(0, i - 1)], b = S[Math.min(n - 1, i + 1)]; let dx = b[0] - a[0], dy = b[1] - a[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+    L.push([S[i][0] - dy * r[i], S[i][1] + dx * r[i]]); R.push([S[i][0] + dy * r[i], S[i][1] - dx * r[i]]); }
+  const cap = (c: number[], rr: number, from: number[], dir: number) => { const out: number[][] = []; const a0 = Math.atan2(from[1] - c[1], from[0] - c[0]);
+    for (let j = 1; j < 6; j++) { const a = a0 + dir * Math.PI * j / 6; out.push([c[0] + Math.cos(a) * rr, c[1] + Math.sin(a) * rr]); } return out; };
+  const e = S[n - 1], b0 = S[0]; let dx = e[0] - S[n - 2][0], dy = e[1] - S[n - 2][1]; const sgn = Math.sign(dx * (L[n - 1][1] - e[1]) - dy * (L[n - 1][0] - e[0])) || 1;
+  const pts = [...L, ...(tipRound ? cap(e, r[n - 1], L[n - 1], -sgn) : []), ...R.slice().reverse(), ...(baseRound ? cap(b0, r[0], R[0], -sgn) : [])];
+  return smoothPath(pts); };
 const smoothPath = (pts: number[][]) => { const n = pts.length, g = (i: number) => pts[(i + n) % n]; let d = `M${pts[0][0]},${pts[0][1]}`;
   for (let i = 0; i < n; i++) { const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2);
     d += ` C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]},${p2[1]}`; } return d + 'Z'; };
@@ -70,7 +80,9 @@ export const Hand2: React.FC<{ pose: HandPose; view?: HandView; flip: number; k:
   one?: boolean; fore?: [number, number, number, number]; abs?: number }> =
   ({ pose, view, flip, k, lt, skin, item, detail, curlAdd = 0, one, fore, abs = 0 }) => {
   const uid = useId().replace(/:/g, '');
-  const P = POSES2[pose] || POSES2.relaxed!; const phi = viewDeg(view, P.view) / 57.3; const cs = Math.cos(phi), sn = Math.sin(phi);
+  const P = POSES2[pose] || POSES2.relaxed!; let phi = viewDeg(view, P.view) / 57.3;
+  // v6 «держит дизлайком»: у кружки большой палец — сверху. Сторона ракурса выбирается так, чтобы ось большого пальца смотрела вверх в кадре
+  if (one && pose === 'cup_grip') { const up = flip * Math.sign(Math.sin(phi)) * Math.sin(abs / 57.3); if (up > 0) phi = -phi; } const cs = Math.cos(phi), sn = Math.sin(phi);
   const W = 40 * k, L = 44 * k, T = 17 * k;
   const pr = ([x, y, z]: P3): [number, number, number] => [flip * (x * cs + z * sn), y, -x * sn + z * cs];
   const sh = lt.sh(skin), ink = mix(sh, '#120814', .5), crease = mix(sh, '#3a1420', .25);
@@ -78,8 +90,8 @@ export const Hand2: React.FC<{ pose: HandPose; view?: HandView; flip: number; k:
   // форма с контуром: сначала обводка (под заливкой), потом cel-заливка
   const line = mix(sh, '#3a1420', .42);
   const shape = (d: string, key: string, off = 3.2, tone = 0) => one
-    ? <g key={key}><path d={d} fill="none" stroke={line} strokeWidth={2.4 * k} strokeLinejoin="round" />
-      <Cel id={uid + key} lt={lt} c={tone ? mix(skin, sh, tone) : skin} d={d} off={off * k} /></g>
+    ? <g key={key}><path d={d} fill="none" stroke={line} strokeWidth={2.2 * k} strokeLinejoin="round" />
+      {key === 'p' ? <Cel id={uid + key} lt={lt} c={skin} d={d} off={off * k} /> : <path d={d} fill={mix(lt.lit(skin), sh, tone * .6)} />}</g>
     : <g key={key}><path d={d} fill="none" stroke={ink} strokeWidth={Math.min(2.6 * k, 2 + k * .7) * (1 - tone * .45)} strokeLinejoin="round" />
     <Cel id={uid + key} lt={lt} c={tone ? mix(skin, sh, tone) : skin} d={d} off={off * k} /></g>;
   // ── большой палец (нужен и для тенара в ладони) ──
@@ -124,7 +136,8 @@ export const Hand2: React.FC<{ pose: HandPose; view?: HandView; flip: number; k:
     const split = P.front?.f; // фаланги с номера split — перед предметом
     const groups = item && split != null ? [[0, split], [split, 3]] : [[0, 3]];
     groups.forEach(([g0, g1], gi) => { if (g1 <= g0) return;
-      let d = ''; for (let j = g0; j < g1; j++) d += capsule(S[j][0], S[j][1], S[j + 1][0], S[j + 1][1], r[j], r[j + 1]) + ' ';
+      let d = ''; if (one) { const rr = r.map((v, j) => v * (.9 - j * .05)); d = fingerPath(S.slice(g0, g1 + 1), rr.slice(g0, g1 + 1), g1 === 3, g0 > 0); }
+      else for (let j = g0; j < g1; j++) d += capsule(S[j][0], S[j][1], S[j + 1][0], S[j + 1][1], r[j], r[j + 1]) + ' ';
       const dep = S.slice(g0, g1 + 1).reduce((a, p) => a + p[2], 0) / (g1 - g0 + 1);
       // ноготь: виден, когда тыльная сторона последней фаланги к зрителю
       const back: P3 = [Math.sin(s) * Math.sin(c), Math.cos(s) * Math.sin(c), -Math.cos(c)]; // тыльная нормаль последней фаланги
@@ -141,7 +154,7 @@ export const Hand2: React.FC<{ pose: HandPose; view?: HandView; flip: number; k:
   if (P.tt === 'idx') { const ip = FP[0][3]; solveThumb([ip[0] + 3 * k, ip[1] + 1 * k, ip[2] + 4 * k]); }
   else if (P.tt) solveThumb([P.tt[0] * W, P.tt[1] * L, P.tt[2] * T]);
   { const [mx, my, md] = [tmx, tmy, tmd], [ix, iy, id] = pr(TI), [ttx, tty, ttd] = pr(TT); const tf = P.front?.t;
-    const d = capsule(mx, my, ix, iy, 8.6 * k, 7.6 * k) + ' ' + capsule(ix, iy, ttx, tty, 7.6 * k, 6.4 * k);
+    const d = one ? fingerPath([[mx, my], [ix, iy], [ttx, tty]], [8 * k, 7 * k, 5.8 * k], true, true) : capsule(mx, my, ix, iy, 8.6 * k, 7.6 * k) + ' ' + capsule(ix, iy, ttx, tty, 7.6 * k, 6.4 * k);
     chunks.push({ d: (md + id + ttd) / 3 + .02, key: 'th', front: item != null && tf != null, el: <g key="th">{shape(d, 'th')}
       {detail && pr(nrm3([-d2[2] * .2, 0, -1]))[2] > .3 && <ellipse cx={ttx - (ttx - ix) * .3} cy={tty - (tty - iy) * .3} rx={5 * k} ry={3.6 * k} transform={`rotate(${Math.atan2(tty - iy, ttx - ix) * 57.3 + 90},${ttx - (ttx - ix) * .3},${tty - (tty - iy) * .3})`} fill={mix(skin, '#fff6f0', .45)} opacity={.85} />}</g> }); }
   // ── предмет ──
