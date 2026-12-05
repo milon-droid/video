@@ -86,18 +86,18 @@ export const ToyShow: React.FC<{ t: number }> = ({ t }) => (<g>
 // с въездом шторкой; ведущая чуть кивает и поворачивает голову на ударных словах (ТЗ)
 const CH_RED = '#d8141c', CH_NAVY = '#07112a', CH_GOLD = '#ffc65a';
 export const ChannelBug: React.FC<{ t: number }> = ({ t }) => { const blink = Math.floor(t * 2) % 2 === 0; return (<g>
-  <g transform="translate(40,34)"><rect width={176} height={64} rx={6} fill={CH_RED} /><rect x={6} y={6} width={58} height={52} rx={4} fill="#fff" /><text x={35} y={46} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={34} fill={CH_RED}>24</text>
+  <g transform="translate(78,56)"><rect width={232} height={64} rx={6} fill={CH_RED} />{/* v18c: текст внутри плашки */}<rect x={6} y={6} width={58} height={52} rx={4} fill="#fff" /><text x={35} y={46} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={34} fill={CH_RED}>24</text>
     <text x={76} y={30} fontFamily="Unb" fontWeight={900} fontSize={20} fill="#fff" letterSpacing={1}>НОВОСТИ</text><text x={76} y={52} fontFamily="Int" fontWeight={600} fontSize={16} fill="#ffd0d0" letterSpacing={2}>КАЗАХСТАН</text></g>
-  <g transform={`translate(${TVW - 290},34)`}><rect width={210} height={50} rx={25} fill="rgba(0,0,0,.55)" stroke={CH_RED} strokeWidth={3} /><circle cx={30} cy={25} r={10} fill={CH_RED} opacity={blink ? 1 : .3} />
+  <g transform={`translate(${TVW - 380},62)`}>{/* v18b: «не влезают» — шапка дальше от скруглённых углов экрана */}<rect width={296} height={50} rx={25} fill="rgba(0,0,0,.55)" stroke={CH_RED} strokeWidth={3} /><circle cx={30} cy={25} r={10} fill={CH_RED} opacity={blink ? 1 : .3} />
     <text x={50} y={33} fontFamily="Unb" fontWeight={800} fontSize={20} fill="#fff" letterSpacing={1}>ПРЯМОЙ ЭФИР</text></g></g>); };
 export const Lower: React.FC<{ t: number; ticker?: string; title?: string; panic?: number; sub?: string }> = ({ t, ticker = 'АНОМАЛЬНЫЕ ГРОЗЫ • ОТКЛЮЧЕНИЯ СВЕТА В ЕВРОПЕ • ВОЛГОГРАД • ЮГ РОССИИ • КАВКАЗ • ', title = 'ЭКСТРЕННЫЙ ВЫПУСК', panic = 0, sub = 'Отключения света распространяются на восток' }) => {
   const wipe = ease(t, 0, .45, io); const blink = Math.floor(t * (2.5 + panic * 5)) % 2 === 0; const tsp = 220 * (1 + panic * 1.6); const sweep = ((t * .5) % 2.2) * TVW - 200;
-  const fs = fit(title, 'Unb', 900, 50, TVW - 270 - 60, 'Lower');
+  const fs = Math.min(40, fit(title, 'Unb', 900, 50, TVW - 270 - 60, 'Lower')); // v18: «текст вылезает за плашку» — шрифт меньше
   return (<g>
     <defs><clipPath id="lwW"><rect x={0} y={480} width={TVW * wipe} height={300} /></clipPath><linearGradient id="lwBar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#dfe3ec" /></linearGradient></defs>
     <g clipPath="url(#lwW)">
       {/* ярус 1: «СРОЧНО» */}
-      <rect x={40} y={500} width={190} height={50} fill={blink && panic ? '#fff' : CH_GOLD} /><text x={135} y={536} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={26} fill={CH_NAVY} letterSpacing={2}>СРОЧНО</text>
+      <rect x={40} y={500} width={190} height={50} fill={CH_GOLD} />{/* v18c: «СРОЧНО» всегда на жёлтом */}<text x={135} y={536} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={26} fill={CH_NAVY} letterSpacing={2}>СРОЧНО</text>
       <rect x={230} y={500} width={8} height={50} fill={CH_RED} />
       {/* ярус 2: заголовок на белой плашке + красный блок с «24» */}
       <rect x={40} y={550} width={150} height={112} fill={CH_RED} /><text x={115} y={624} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={54} fill="#fff">24</text>
@@ -108,9 +108,9 @@ export const Lower: React.FC<{ t: number; ticker?: string; title?: string; panic
       {panic > 0 && <rect x={190} y={550} width={TVW - 230} height={112} fill={CH_RED} opacity={blink ? .12 : 0} />}
     </g>
     {/* бегущая строка */}
-    <rect y={680} width={TVW} height={80} fill={CH_NAVY} /><rect y={680} width={TVW} height={4} fill={CH_RED} />
-    <rect x={0} y={684} width={150} height={76} fill={CH_RED} /><text x={75} y={734} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={32} fill="#fff">20:02</text>
-    <svg x={160} y={684} width={TVW - 160} height={76}><text x={TVW - (t * tsp) % 2600} y={52} fontFamily="Int" fontWeight={800} fontSize={38} fill="#fff">{(ticker + ticker).split('•').map((w, i, arr) => <tspan key={i}>{w}{i < arr.length - 1 && <tspan fill={CH_GOLD}> ● </tspan>}</tspan>)}</text></svg>
+    <rect y={680} width={TVW} height={66} fill={CH_NAVY} /><rect y={680} width={TVW} height={4} fill={CH_RED} />{/* v18b: строка по центру видимой полосы */}
+    <rect x={0} y={684} width={150} height={62} fill={CH_RED} /><text x={75} y={726} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={30} fill="#fff">20:02</text>
+    <svg x={160} y={684} width={TVW - 160} height={62}><text x={TVW - (t * tsp) % 2600} y={43} fontFamily="Int" fontWeight={800} fontSize={34} fill="#fff">{(ticker + ticker).split('•').map((w, i, arr) => <tspan key={i}>{w}{i < arr.length - 1 && <tspan fill={CH_GOLD}> ● </tspan>}</tspan>)}</text></svg>
   </g>); };
 
 // студия: диктор за столом, за ней LED-стена
@@ -202,7 +202,7 @@ export const TvFrame: React.FC<{ children: React.ReactNode; x: number; y: number
   const dot = c >= .65 ? 1 - (c - .65) / .35 : 0; const W = TVW, H = TVH;
   return (<g transform={`translate(${x},${y}) scale(${s})`}>
     <defs><linearGradient id="crtCase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#a9acb3" /><stop offset=".12" stopColor="#8d9098" /><stop offset=".85" stopColor="#6a6d75" /><stop offset="1" stopColor="#4a4c53" /></linearGradient>
-      <clipPath id="crtClip"><rect width={W} height={H} rx={70} /></clipPath>
+      <clipPath id="crtClip"><rect width={W} height={H} rx={70} /></clipPath><clipPath id="crtIn"><rect width={W} height={H} /></clipPath>
       <radialGradient id="crtVig" cx=".5" cy=".5" r=".72"><stop offset=".6" stopColor="#000" stopOpacity={0} /><stop offset="1" stopColor="#000" stopOpacity={.6} /></radialGradient>
       <linearGradient id="crtGl" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stopColor="#fff" stopOpacity={.14} /><stop offset=".4" stopColor="#fff" stopOpacity={0} /></linearGradient></defs>
     {/* рожки антенны */}
@@ -217,7 +217,7 @@ export const TvFrame: React.FC<{ children: React.ReactNode; x: number; y: number
       {[W - 250, W - 110].map(cx => <g key={cx}><circle cx={cx} cy={58} r={46} fill="#2a2b30" /><circle cx={cx} cy={58} r={36} fill="#55585f" /><rect x={cx - 5} y={26} width={10} height={30} rx={4} fill="#c9ccd3" /></g>)}
       <circle cx={W - 370} cy={58} r={10} fill={on > 0 && c < .65 ? '#ff3a2a' : '#401010'} /></g>
     <svg x={0} y={0} width={W} height={H} viewBox={`0 0 ${W} ${H}`}><g clipPath="url(#crtClip)"><rect width={W} height={H} fill="#060709" />
-      {c < .65 && <g transform={`translate(${W / 2},${H / 2}) scale(${sx2},${sy}) translate(${-W / 2},${-H / 2})`} opacity={on}>{children}
+      {c < .65 && <g transform={`translate(${W / 2},${H / 2}) scale(${sx2},${sy}) translate(${-W / 2},${-H / 2})`} opacity={on}><g clipPath="url(#crtIn)">{children}</g>{/* v18: «ножки остались при выключении» — содержимое обрезано по экран до сжатия */}
         {c > 0 && <rect width={W} height={H} fill="#eaf2ff" opacity={Math.min(1, c / .35)} />}</g>}
       {c > .3 && c < .65 && <rect x={W / 2 - W * sx2 / 2} y={H / 2 - 3} width={W * sx2} height={6} fill="#fff" />}
       {c > .3 && c < .65 && <rect x={W / 2 - W * sx2 / 2} y={H / 2 - 20} width={W * sx2} height={40} fill="#bcd6ff" opacity={.35} />}

@@ -5,7 +5,7 @@ import { clamp, ease, handheld, io, lerp, mix, out, shake, spr, win, noise } fro
 import { Frame, tk, ShotP } from './common';
 import { Person, Phone, PhoneGlow } from './rig';
 import { Kitchen, CityView, Layer, View, Hallway } from './sets';
-import { ChatScreen } from './ui';
+import { ChatScreen, ARU_HIST, ARU_TAXI } from './ui';
 import { Studio, Lower, TvFrame, MapNews } from './tv';
 import { Back } from './ShotsB';
 import { Trio } from './ShotsA';
@@ -54,7 +54,7 @@ export const Wave: React.FC<ShotP> = ({ t }) => {
     {seg(D.a, D.b) && (() => { const w = whip(t - D.a, -1); return <g transform={`translate(${w.x},0)`} style={w.blur > .5 ? { filter: `blur(${w.blur}px)` } : undefined}><Cam z={1.75} px={lerp(.36, .62, clamp((t - D.a) / (D.b - D.a))) + hx / 2500} py={.47 + hy / 2500}><Districts lit="city-lit.jpg" dark="city-blackout.jpg" t={t} t0={D.t0} step={D.step} n={6} id="dst" /></Cam></g>; })()}
     {t >= W.a && (() => { const w = whip(t - W.a, 1); return <g transform={`translate(${w.x},0)`} style={w.blur > .5 ? { filter: `blur(${w.blur}px)` } : undefined}><Cam z={lerp(1.18, 1.05, ease(t, W.a, W.b))} px={.5 + hx / 2500} py={.45 + hy / 2500}><WaveCity lit="city-lit.jpg" dark="city-blackout.jpg" k={wk} t={t} id="wvm" />
       {Array.from({ length: 70 }, (_, j) => { const x = (j * 157) % 1080, y = (j * 89) % 520; return <circle key={j} cx={x} cy={y} r={1 + (j % 3) * .7} fill="#fff" opacity={clamp((wk * 1.15 - x / 1080)) * (.4 + .4 * Math.sin(t * 3 + j))} />; })}</Cam>
-      <Back who="dias" x={900} y={1500} s={1.5} t={t} /></g>; })()}
+      <Back who="alik" x={900} y={1500} s={1.5} t={t} /></g>; })()}{/* V5: «на 2:16 должен стоять Алихан» */}
     {/* вспышка-склейка: 2 кадра светлее на каждом стыке */}
     {[2.0, 3.6, D.a, W.a].map((c, i) => t >= c && t < c + .07 ? <rect key={i} width={1080} height={1920} fill="#cfe2ff" opacity={.35} /> : null)}
   </Frame>
@@ -94,7 +94,8 @@ export const Go: React.FC<ShotP> = ({ t, T }) => {
 
 // ── 28. ПРИЗНАНИЕ: «Ты мне очень нравишься» → не доставлено → вспышка сети → «Не выходи из дома» ──
 // v16c: «на телефоне кадре 8 секунд — с монтажом что-то придумай, чтобы не висели»: экран ↔ лицо Диаса в свете телефона
-const FACE_CUTS: [number, number, string, [number, number]][] = [[0, 1.3, 'focus', [0, .6]], [3.5, 4.5, 'worried', [0, .5]], [5.8, 6.4, 'shock', [0, .5]], [7.6, 99, 'sad', [0, .4]]];
+const ZP = [451, 1316]; // точка наезда — пузырь «с запада» (экранные координаты)
+const FACE_CUTS: [number, number, string, [number, number]][] = [[0, 1.3, 'focus', [0, .6]], [3.5, 4.5, 'worried', [0, .5]], [5.8, 6.4, 'shock', [0, .5]], [9.9, 99, 'sad', [0, .4]]]; // V6: «с запада» — +2.3 (≈1.9 с) на сообщение, красная рамка и наезд;
 const PhoneFace: React.FC<{ t: number; lt: number; T: number; expr: string; look: [number, number]; flash: number }> = ({ t, lt, T, expr, look, flash }) => { const [hx, hy] = handheld(t, 2.5, 'pf');
   return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
     <g style={{ filter: 'blur(12px)' }}><Kitchen t={t} v={{ cx: 1700, cy: 800, z: 1.4 }} dark={1} /></g>
@@ -103,20 +104,23 @@ const PhoneFace: React.FC<{ t: number; lt: number; T: number; expr: string; look
         arms={[{ hand: [-60, 470], pose: 'relaxed' }, { hand: [50, 330], pose: 'phone_grip', item: 'phone', wrist: -20 }]} /></g>
     <PhoneGlow x={600} y={1500} r={900} o={.55 + flash * .4} />
   </Frame></AbsoluteFill>); };
-export const Confess: React.FC<ShotP> = ({ t, T }) => {
+export const Confess: React.FC<ShotP> = ({ t: t0, T }) => {
+  const t = t0 < 3.3 ? t0 : Math.max(3.3, t0 - 1.0); // V6: «2:37 — пишет, и сразу кадр меняется» — +1.0 на «Не доставлено» (время событий сдвинуто)
   { const c = FACE_CUTS.find(([a, b]) => t >= a && t < b); if (c) return <PhoneFace t={t} lt={t - c[0]} T={T} expr={c[2]} look={c[3]} flash={t >= 4.6 && t < 4.8 ? 1 : 0} />; }
-  const [hx, hy, hr] = handheld(t, 3, 'cf'); const fl = t >= 4.6 && t < 7.4; const flashK = t >= 4.6 && t < 4.8 ? 1 - (t - 4.6) * 5 : 0;
+  const [hx, hy, hr] = handheld(t0, 3, 'cf'); const fl = t >= 4.6 && t < 7.4; const flashK = t >= 4.6 && t < 4.8 ? 1 - (t - 4.6) * 5 : 0;
   return (<AbsoluteFill><Frame bg="#03050b">
     <g style={{ filter: 'blur(14px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 900, z: 1.2 }} dark={1} /></g>
-    <g transform={`translate(${125 + hx},${-30 + hy}) rotate(${hr}) scale(1.12)`}>{/* v16c: телефон чуть меньше — субтитр под ним, не на поле ввода */}
-      <ChatScreen t={t} clock="20:03" net={0} flash={fl} msgs={[
-        { side: 'out', text: ['Ок, выхожу через 5 минут 🙂'], at: -1, time: '20:00', st: 'read' },
+    {(() => { const zk = ease(t, 6.9, 7.8, io); const Z = lerp(1, 1.6, zk); const P = [ZP[0], ZP[1]], Q = [lerp(P[0], 540, zk), lerp(P[1], 820, zk)];
+      return <g transform={`translate(${Q[0]},${Q[1]}) scale(${Z}) translate(${-P[0]},${-P[1]})`}>
+    <g transform={`translate(${125 + hx},${-30 + hy}) scale(1.12)`}>{/* v16c: телефон чуть меньше — субтитр под ним, не на поле ввода */}
+      <ChatScreen t={t} clock="20:03" net={0} flash={fl} hl2={ease(t, 7.0, 7.5)} msgs={[
+        ...ARU_HIST, ...ARU_TAXI,
         { side: 'out', text: ['Ты видела самолёт?', 'У вас нормально?'], at: -1, time: '20:01', st: 'fail' },
         { side: 'out', text: ['Я давно хотел сказать.', 'Ты мне очень нравишься'], at: 2.6, time: '20:03', st: 'wait', stAt: [[3.2, 'fail'], [4.75, 'one']] },
         { side: 'in', text: ['Не выходи из дома.'], at: 5.0, time: '20:02' },
-        { side: 'in', text: ['Мы видели, что идёт', 'с запада'], at: 6.4, time: '20:02' },
+        { side: 'in', text: ['Мы видели, что идёт', 'с запада'], at: 6.4, time: '20:02', hl2: true },
       ]} typing={{ text: 'Я давно хотел сказать. Ты мне очень нравишься', a: .3, b: 2.4, del: [2.55, 2.6] }} />
-    </g>
+    </g></g>; })()}
     <rect width={1080} height={1920} fill="#bfe8ff" opacity={flashK * .5} />
   </Frame>
     {/* v16c: надпись «на полсекунды появилась сеть» убрана — это теперь слова рассказчика (n17) */}
@@ -144,9 +148,10 @@ export const Door: React.FC<ShotP> = ({ t, T }) => {
   return (<AbsoluteFill><Frame bg="#000" rim="#ffe9b0">
     <g transform={`translate(${jx},${jy})`}>
       <svg width={1080} height={1920}><g transform={`translate(540,800) scale(${lerp(1, 1.18, ease(t, 0, 7))}) translate(-540,-800)`}><Hallway t={t} hits={HITS} beam={win(t, .1, .4)} handle={handle} /></g></svg>
-      <g transform={`translate(0,${flinch('alik')})`}><Back who="alik" x={150} y={1560} s={1.35} t={t} turn={tk('alik', T) ? .6 : 0} /></g>
-      <g transform={`translate(0,${flinch('dias')})`}><Back who="dias" x={540} y={1640} s={1.45} t={t} turn={tk('dias', T) ? -.4 : handle > .3 ? .2 : 0} /></g>
-      <g transform={`translate(0,${flinch('beka')})`}><Back who="beka" x={930} y={1580} s={1.4} t={t} turn={tk('beka', T) ? -.6 : 0} /></g>
+      {/* V4: «слева Диас, в центре Бека, справа Алихан» */}
+      <g transform={`translate(0,${flinch('dias')})`}><Back who="dias" x={150} y={1560} s={1.35} t={t} turn={tk('dias', T) ? .6 : handle > .3 ? .3 : 0} /></g>
+      <g transform={`translate(0,${flinch('alik')})`}><Back who="alik" x={930} y={1580} s={1.4} t={t} turn={tk('alik', T) ? -.6 : 0} /></g>
+      <g transform={`translate(0,${flinch('beka')})`}><Back who="beka" x={540} y={1640} s={1.45} t={t} turn={tk('beka', T) ? -.4 : 0} /></g>
     </g>
     <Pulse t={t} bpm={t > 4.4 ? 130 : 96} />
   </Frame></AbsoluteFill>);
@@ -159,7 +164,10 @@ export const Pulse: React.FC<{ t: number; bpm: number; o?: number }> = ({ t, bpm
 // ── 32. ГЛАЗОК v17 (правка: «кадр с глазком очень простой»): вид «рыбьим глазом» на лестничную площадку — перила, ступени вниз,
 // соседняя дверь с номером, аварийная лампа мигает. Площадка пустая; лампа гаснет — когда загорается, у двери на полу тень. Кто — не видно.
 export const Peep: React.FC<ShotP> = ({ t }) => {
-  const k = ease(t, 0, .8); const R = lerp(260, 470, k); const lamp = (t > 1.55 && t < 1.95) ? 0 : (.75 + .25 * Math.max(0, noise('pl', t, 14))); const shadow = t > 1.95 ? ease(t, 1.95, 2.3) : 0;
+  const k = ease(t, 0, .8); const R = lerp(260, 470, k); // v18: «аварийная лампа — сказать нарратору; мерцает и замыкает»: ровно → мерцание → искры, вспышка, темнота → слабо дрожит, у двери тень
+  const PF = 1.2, PS = 2.2, PB = 2.9; const base = .75 + .25 * Math.max(0, noise('pl', t, 14));
+  const lamp = t < PF ? base : t < PS ? (noise('plf', t, 30) > (t - PF) / (PS - PF) * .9 - .3 ? base : .05) : t < PS + .12 ? 1.6 : t < PB ? 0 : (noise('plb', t, 22) > .1 ? .35 : .08);
+  const spark = t > PS && t < PS + .7 ? t - PS : -1; const shadow = t > PB ? ease(t, PB, PB + .4) : 0;
   const fog = .25 + .2 * Math.sin(t * 1.6);
   return (<AbsoluteFill style={{ background: '#000' }}><svg width={1080} height={1920}>
     <defs><clipPath id="ppC"><circle cx={540} cy={900} r={R} /></clipPath>
@@ -187,6 +195,8 @@ export const Peep: React.FC<ShotP> = ({ t }) => {
       <rect x={-520} y={-520} width={1040} height={1040} fill="url(#ppLamp)" opacity={lamp} style={{ mixBlendMode: 'screen' } as any} />
       <rect x={-520} y={-520} width={1040} height={1040} fill="#000" opacity={.55 * (1 - lamp)} />
       {/* тень у самой двери: кто-то стоит вплотную, ниже обзора */}
+      {spark >= 0 && Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2 + i, d = spark * (180 + (i % 4) * 60), x = Math.cos(a) * d, y = -235 + Math.sin(a) * d * .6 + spark * spark * 500;
+        return <line key={i} x1={x} y1={y} x2={x - Math.cos(a) * 18} y2={y - Math.sin(a) * 12} stroke="#fff3c0" strokeWidth={4} opacity={1 - spark / .7} />; })}
       {shadow > 0 && <ellipse cx={20} cy={430} rx={240 * shadow} ry={80 * shadow} fill="#000" opacity={.75} style={{ filter: 'blur(18px)' }} />}
     </g></g></g>
     {/* стекло: виньетка-бочка, блик, запотевание от дыхания по краю */}
@@ -215,10 +225,13 @@ export const End: React.FC<ShotP> = ({ t }) => {
       <g style={{ filter: `drop-shadow(0 0 ${20 + k * 40}px rgba(229,56,59,.8))` }}>
         <text x={540} y={760} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={170} fill={red ? '#ff2a2a' : '#e5383b'} opacity={slam(END_HITS[0])} transform={`translate(540,700) scale(${sc(END_HITS[0])}) translate(-540,-700)`}>КТО-ТО</text>
         <text x={540} y={960} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={170} fill={red ? '#ff2a2a' : '#e5383b'} opacity={slam(END_HITS[1])} transform={`translate(540,900) scale(${sc(END_HITS[1])}) translate(-540,-900)`}>СТУЧИТ</text></g>
-      {t > END_HITS[2] && <path d="M540,1000 l-30,90 l40,40 l-50,110 l30,60" stroke="#e5383b" strokeWidth={6} fill="none" opacity={.8} strokeDasharray={600} strokeDashoffset={600 * (1 - clamp((t - END_HITS[2]) * 6))} />}
+      {/* v18: «надпись красная — пускай кровь течёт»: после удара с низа букв стекают капли разной длины */}
+      {[[0, 760, [200, 268, 372, 455, 590, 700, 812, 880]], [1, 960, [212, 300, 395, 470, 560, 655, 760, 860]]].map(([w, by, xs]) => { const h = END_HITS[w as number]; if (t < h + .1) return null;
+        return (xs as number[]).map((x, i) => { const sp = .5 + ((i * 37 + (w as number) * 11) % 10) / 10, dl = ((i * 53) % 7) * .05; const a = clamp((t - h - .1 - dl) / 1.6); const len = (30 + ((i * 71) % 9) * 26) * (1 - Math.pow(1 - a, 2)) * sp + 6; const wd = 7 + (i % 3) * 4;
+          return <g key={`${w}-${i}`} fill="#b0101a"><rect x={x - wd / 2} y={(by as number) - 14} width={wd} height={len + 4} rx={wd / 2} /><ellipse cx={x} cy={(by as number) - 10 + len} rx={wd * .8} ry={wd} /><ellipse cx={x - wd * .2} cy={(by as number) - 12 + len} rx={wd * .2} ry={wd * .35} fill="#ff8a8a" opacity={.6} /></g>; }); })}
     </g>
     <text x={540} y={1800} textAnchor="middle" fontFamily="Unb" fontWeight={800} fontSize={54} fill="#f4f1ea" letterSpacing={4} opacity={win(t, 1.4, 1.6)}>ЧАСТЬ 2 →</text>
-  </svg><Pulse t={t} bpm={150} o={.8} /></AbsoluteFill>);
+  </svg><Pulse t={t} bpm={150} o={.8} /><AbsoluteFill style={{ background: '#000', opacity: ease(t, 1.75, 2.2) }} />{/* V6: «резкий обрыв» — уход в темноту перед CTA */}</AbsoluteFill>);
 };
 
 // ── 34. CTA v11: три бирки «ДЕЛО БЛЭКАУТ» (как улики) падают на нитке по очереди: лайк / коммент / подписка ──
@@ -242,12 +255,25 @@ export const Cta: React.FC<ShotP> = ({ t }) => {
             transform: `rotate(-8deg) scale(${lerp(2.2, 1, st)})`, opacity: a > .35 ? .9 : 0, background: 'rgba(216,194,150,.5)' }}>{it.stamp}</div>
         </div></div>); })}
     <div style={{ position: 'absolute', left: 0, right: 0, top: 1760, textAlign: 'center', fontFamily: 'Unb', fontWeight: 800, fontSize: 36, color: '#e5383b', letterSpacing: 6, opacity: win(t, 1.8, 2.1) }}>БЛЭКАУТ · ЧАСТЬ 2 СКОРО</div>
+    <AbsoluteFill style={{ background: '#000', opacity: 1 - ease(t, 0, .4) }} />{/* V6: CTA проявляется из темноты */}
   </AbsoluteFill>);
 };
 
 // ── v17: Алихан у окна — весь город тёмный, по проспекту ползут фары; ребята позади оглядываются ──
-const CARS = Array.from({ length: 9 }, (_, i) => ({ y: 1040 + (i % 3) * 26, sp: 60 + (i * 37) % 70, ph: (i * 173) % 1200, dir: i % 2 ? 1 : -1 }));
-export const AlikWin: React.FC<ShotP> = ({ t, T }) => { usePlates(['city-blackout.jpg']); const [hx, hy] = handheld(t, 2, 'aw'); const z = lerp(1.0, 1.06, t / 3.4);
+const CARS = Array.from({ length: 6 }, (_, i) => ({ y: i % 2 ? 1268 : 1252, /* v18b: «машины летают» — только по дороге, одна полоса на направление */ sp: 60 + (i * 37) % 70, ph: (i * 173) % 1200, dir: i % 2 ? 1 : -1 }));
+export const AW_WIDE = 1.7; const AWX = 1330, AWY = 560;
+export const AlikWin: React.FC<ShotP> = ({ t: t0, T }) => { usePlates(['city-blackout.jpg']); const [hx, hy] = handheld(t0, 2, 'aw');
+  // v18: «сначала общим — Алихан стоит спиной, смотрит в окно, затем этот кадр»
+  // v18b: «общий план — интерьер, все трое видны, Алихан ближе к окну; Диас не у гладильни»
+  if (t0 < AW_WIDE) { const v: View = { cx: 1280, cy: 960, z: lerp(.6, .64, ease(t0, 0, AW_WIDE, io)), dx: 20, dy: -40 }; const L = { dark: 1 };
+    return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
+    <Kitchen t={t0} v={v} routerRed dark={1} monitor={false} ironOn={0}
+      mid={<><Layer v={v}><Back who="alik" x={AWX} y={AWY} s={.92} t={t0} turn={Math.sin(t0 * .7) * .08} rim="#bcd0ff" col dark={.8} /></Layer>
+        <Trio t={t0} T={T} v={v} L={L} alik={false}
+          beka={{ pose: 'sit', y: 910, x: 900, expr: 'sad', look: [.3, .9], rimId: 'rimCold', arms: [{ hand: [-60, 340], pose: 'phone_grip', item: 'phone', itemOn: .4, wrist: 30 }, { hand: [100, 470], pose: 'relaxed' }] }}
+          dias={{ x: 1640, expr: 'worried', hx: -.4, look: [-.8, -.1], rimId: 'rimCold', arms: [{ hand: [-40, 330], pose: 'phone_grip', item: 'phone', itemOn: .4, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }} /></>} />
+  </Frame></AbsoluteFill>); }
+  const t = t0 - AW_WIDE; const z = lerp(1.0, 1.06, t / 3.4);
   return (<AbsoluteFill><Frame bg="#03050a" rim="#9fb8ff">
     <g transform={`translate(540,960) scale(${z}) translate(-540,-960)`}>
       <Cam z={1.25} px={.5} py={.5}><PImg2 src="city-blackout.jpg" /></Cam>

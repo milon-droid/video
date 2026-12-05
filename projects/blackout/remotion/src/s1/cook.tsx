@@ -282,16 +282,15 @@ export const CupMacro: React.FC<{ t: number }> = ({ t }) => {
     </defs>
     {/* тень на столе */}
     <ellipse cx={560} cy={BY + 20} rx={330} ry={70} fill="#000" opacity={.5} style={{ filter: 'blur(22px)' }} />
-    {/* крышка-фольга: отогнута назад от дальнего края, конец подвёрнут */}
-    <path d={`M${540 - 230},${CY - 80} Q540,${CY - 118} ${540 + 230},${CY - 80} L${540 + 200},${CY - 300} Q540,${CY - 335} ${540 - 205},${CY - 300}Z`} fill="url(#cmFoil)" />
-    {[-120, -30, 60, 150].map((x, i) => <path key={i} d={`M${540 + x},${CY - 95} l${(i % 2 ? 12 : -10)},-90 l${(i % 2 ? -8 : 10)},-110`} stroke="#6f7278" strokeWidth={2} opacity={.35} fill="none" />)}
-    <path d={`M${540 - 210},${CY - 298} Q540,${CY - 338} ${540 + 205},${CY - 298} Q${540 + 215},${CY - 345} ${540 + 180},${CY - 352} Q540,${CY - 380} ${540 - 190},${CY - 350} Q${540 - 225},${CY - 340} ${540 - 210},${CY - 298}Z`} fill="#c9ccd1" />
-    <path d={`M${540 - 180},${CY - 345} Q540,${CY - 372} ${540 + 170},${CY - 346}`} stroke="#fff" strokeWidth={5} opacity={.6} fill="none" />
+    {/* крышка-фольга: надорвана наполовину и отогнута назад, низкая (v18: «не стакан за стаканом») */}
+    <path d={`M${540 - 40},${CY - 104} Q${540 + 120},${CY - 112} ${540 + 290},${CY - 50} L${540 + 330},${CY - 170} Q${540 + 160},${CY - 230} ${540 + 10},${CY - 200}Z`} fill="url(#cmFoil)" />
+    <path d={`M${540 + 10},${CY - 198} Q${540 + 160},${CY - 228} ${540 + 330},${CY - 168} Q${540 + 345},${CY - 196} ${540 + 320},${CY - 206} Q${540 + 160},${CY - 258} ${540 + 4},${CY - 228}Z`} fill="#c9ccd1" />
+    <path d={`M${540 + 20},${CY - 214} Q${540 + 160},${CY - 240} ${540 + 315},${CY - 190}`} stroke="#fff" strokeWidth={4} opacity={.6} fill="none" />
     {/* стакан */}
     <path d={body} fill="url(#cmBody)" />
     <path d={band(1010, 1150)} fill="url(#cmBand)" />
     <path d={band(1172, 1190)} fill="url(#cmBand)" opacity={.85} />
-    <path id="cmArc" d={`M${540 - wAt(1112) * .8},1112 A${wAt(1112) * .9},${ryAt(1112) * .9} 0 0 0 ${540 + wAt(1112) * .8},1112`} fill="none" />
+    <path id="cmArc" d={`M${540 - wAt(1119) * .85},${1119 + ryAt(1119) * .527} A${wAt(1119)},${ryAt(1119)} 0 0 0 ${540 + wAt(1119) * .85},${1119 + ryAt(1119) * .527}`} fill="none" />{/* v18c: надпись по центру жёлтой полосы и по её изгибу */}
     <text fontFamily="Unb" fontWeight={900} fontSize={66} fill="#8a1016" letterSpacing={3}><textPath href="#cmArc" startOffset="50%" textAnchor="middle">ДОШИРАК</textPath></text>
     <path d={band(1290, 1300)} fill="#2a0604" opacity={.35} />
     {/* рифление и капли конденсата */}
@@ -324,16 +323,16 @@ export const CupMacro: React.FC<{ t: number }> = ({ t }) => {
     {Array.from({ length: 6 }, (_, i) => { const p = (t * .32 + i / 6) % 1; const x = 400 + i * 50 + Math.sin(p * 6 + i) * 40; return <path key={i} d={`M${x},${CY - 40 - p * 520} q${30},-70 0,-140 q-30,-70 0,-140`} stroke="#fff" strokeWidth={26 + p * 30} fill="none" strokeLinecap="round" opacity={.16 * Math.sin(p * Math.PI)} style={{ filter: 'blur(12px)' }} />; })}
   </g>);
 };
-export const DoshMacro: React.FC<{ t: number; T: number; dur: number }> = ({ t, dur }) => {
-  const z = lerp(1, 1.08, ease(t, 0, dur, io)); const dx = Math.sin(t * .8) * 10;
-  return (<AbsoluteFill style={{ background: '#160e0a' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
+export const DoshMacro: React.FC<{ t: number; T: number; dur: number; bg?: number }> = ({ t, dur, bg = 1 }) => {
+  const z = lerp(1.06, 1, ease(t, 0, dur, io)); const dx = Math.sin(t * .8) * 10;
+  return (<AbsoluteFill style={{ background: bg >= 1 ? '#160e0a' : 'transparent' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920} overflow="visible">
     <defs><radialGradient id="cmBg" cx=".5" cy=".38" r=".8"><stop offset="0" stopColor="#4a2e1c" /><stop offset="1" stopColor="#0e0806" /></radialGradient>
       <linearGradient id="cmTable" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6b4426" /><stop offset="1" stopColor="#2a180c" /></linearGradient></defs>
-    <rect width={1080} height={1920} fill="url(#cmBg)" />
+    <g opacity={bg}><rect width={1080} height={1920} fill="url(#cmBg)" />
     {[[180, 420, 70, '#ffcf8a'], [860, 300, 90, '#ffd9a0'], [720, 560, 50, '#8ab4ff'], [300, 700, 60, '#ffe0b0'], [960, 760, 40, '#ffb070']].map(([x, y, r, c], i) => <circle key={i} cx={x as number} cy={y as number} r={r as number} fill={c as string} opacity={.18} style={{ filter: 'blur(18px)' }} />)}
     <path d="M0,1380 L1080,1360 L1080,1920 L0,1920Z" fill="url(#cmTable)" />
-    {Array.from({ length: 10 }, (_, i) => <path key={i} d={`M0,${1420 + i * 52} Q540,${1400 + i * 54} 1080,${1410 + i * 50}`} stroke="#000" strokeOpacity={.12} strokeWidth={3} fill="none" />)}
-    <g transform={`translate(${540 + dx},960) scale(${z}) translate(-540,-960)`}><CupMacro t={t} /></g>
-    <rect width={1080} height={1920} fill="url(#cmBg)" opacity={.25} />
+    {Array.from({ length: 10 }, (_, i) => <path key={i} d={`M0,${1420 + i * 52} Q540,${1400 + i * 54} 1080,${1410 + i * 50}`} stroke="#000" strokeOpacity={.12} strokeWidth={3} fill="none" />)}</g>
+    <g transform={`translate(${540 + dx},960) scale(${z}) translate(-540,-1080)`}><CupMacro t={t} /></g>{/* v18b: жёлтая полоса — по центру кадра */}
+    <rect width={1080} height={1920} fill="url(#cmBg)" opacity={.25 * bg} />
   </svg></AbsoluteFill>);
 };
