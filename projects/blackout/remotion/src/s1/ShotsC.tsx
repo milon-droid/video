@@ -174,6 +174,9 @@ export const Pulse: React.FC<{ t: number; bpm: number; o?: number }> = ({ t, bpm
 
 // ── 32. ГЛАЗОК v17 (правка: «кадр с глазком очень простой»): вид «рыбьим глазом» на лестничную площадку — перила, ступени вниз,
 // соседняя дверь с номером, аварийная лампа мигает. Площадка пустая; лампа гаснет — когда загорается, у двери на полу тень. Кто — не видно.
+/* V7d: четырёхугольник с рёбрами, выгнутыми от центра (рыбий глаз) */
+const fq = (...p: [number, number][]) => { const bow = (a: [number, number], b: [number, number]) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, r = Math.hypot(mx, my) || 1, k = .1 * r; return `Q${(mx + mx / r * k).toFixed(1)},${(my + my / r * k).toFixed(1)} ${b[0]},${b[1]}`; };
+  return `M${p[0][0]},${p[0][1]} ` + p.map((q, i) => bow(q, p[(i + 1) % p.length])).join(' ') + 'Z'; };
 export const Peep: React.FC<ShotP> = ({ t }) => {
   const k = ease(t, 0, .8); const R = lerp(260, 470, k); // v18: «аварийная лампа — сказать нарратору; мерцает и замыкает»: ровно → мерцание → искры, вспышка, темнота → слабо дрожит, у двери тень
   const PF = 1.2, PS = 2.2, PB = 2.9; const base = .75 + .25 * Math.max(0, noise('pl', t, 14));
@@ -187,22 +190,41 @@ export const Peep: React.FC<ShotP> = ({ t }) => {
       <radialGradient id="ppFog" cx=".5" cy=".5" r=".5"><stop offset=".7" stopColor="#c8d0dc" stopOpacity={0} /><stop offset="1" stopColor="#c8d0dc" stopOpacity={.35} /></radialGradient>
       <filter id="ppFish"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves={1} seed={3} result="n" /><feColorMatrix in="n" type="saturate" values="0" /><feComposite in="SourceGraphic" in2="n" operator="arithmetic" k1={0} k2={1} k3={.06} k4={0} /></filter></defs>
     <g clipPath="url(#ppC)"><g transform={`translate(540,900) scale(${R / 470})`}><g filter="url(#ppFish)">
-      {/* площадка, искажённая «рыбьим глазом»: всё выгнуто к краям */}
-      <rect x={-520} y={-520} width={1040} height={1040} fill="#141210" />
-      <path d="M-470,-160 Q0,-260 470,-160 L470,470 L-470,470Z" fill="#2a2620" />{/* стена */}
-      <path d="M-470,180 Q0,120 470,180 L470,470 L-470,470Z" fill="#1c1916" />{/* пол */}
-      {Array.from({ length: 9 }, (_, i) => { const x = -400 + i * 100; return <path key={i} d={`M${x},${172 - Math.abs(x) * .04} Q${x * 1.4},330 ${x * 2.4},470`} stroke="#2a2520" strokeWidth={3} fill="none" />; })}
-      {/* соседняя дверь слева с номером */}
-      <path d="M-380,-150 Q-300,-190 -200,-200 L-205,170 Q-300,178 -385,190Z" fill="#3a2a1e" stroke="#1a120c" strokeWidth={6} />
-      <rect x={-300} y={-120} width={44} height={30} rx={4} fill="#c9b07a" opacity={.8} /><text x={-278} y={-98} textAnchor="middle" fontFamily="Int" fontWeight={800} fontSize={20} fill="#2a1e10">47</text>
-      <circle cx={-222} cy={20} r={8} fill="#a8883a" />
+      {/* V7d: «улучши рисовку» — подъезд в перспективе «рыбьего глаза»: все рёбра выгнуты наружу (fq) */}
+      <rect x={-520} y={-520} width={1040} height={1040} fill="#0d0c0b" />
+      <path d={fq([-520, -520], [520, -520], [230, -190], [-230, -190])} fill="#24221f" />{/* потолок */}
+      <path d={fq([-230, -190], [230, -190], [230, 140], [-230, 140])} fill="#5d574c" />{/* дальняя стена: побелка */}
+      <path d={fq([-230, 10], [230, 10], [230, 140], [-230, 140])} fill="#2c4640" />{/* масляная краска снизу */}
+      <path d={fq([-230, 8], [230, 8], [230, 14], [-230, 14])} fill="#16241f" />
+      <path d={fq([-520, -520], [-230, -190], [-230, 140], [-520, 520])} fill="#4a453c" />{/* левая стена */}
+      <path d={fq([-520, 150], [-230, 10], [-230, 140], [-520, 520])} fill="#243a35" />
+      <path d={fq([520, -520], [230, -190], [230, 140], [520, 520])} fill="#3e3a33" />{/* правая стена */}
+      <path d={fq([520, 150], [230, 10], [230, 140], [520, 520])} fill="#203430" />
+      <path d={fq([-520, 520], [-230, 140], [230, 140], [520, 520])} fill="#2a241e" />{/* пол */}
+      {Array.from({ length: 7 }, (_, i) => { const u = (i + 1) / 8, y = lerp(140, 520, u * u), x = lerp(230, 520, u * u); return <path key={'fl' + i} d={`M${-x},${y} Q0,${y + 18 * u} ${x},${y}`} stroke="#1a1612" strokeWidth={2 + u * 3} fill="none" />; })}
+      {Array.from({ length: 9 }, (_, i) => { const f = -1 + i / 4; return <path key={'fv' + i} d={`M${f * 230},140 Q${f * 330},330 ${f * 560},540`} stroke="#1a1612" strokeWidth={3} fill="none" />; })}
+      {Array.from({ length: 12 }, (_, i) => { const u = ((i * 37) % 11) / 11, v = ((i * 53) % 13) / 13; return <ellipse key={'dirt' + i} cx={lerp(-300, 300, u)} cy={lerp(200, 470, v)} rx={14 + v * 20} ry={5 + v * 7} fill="#000" opacity={.18} />; })}
+      {/* соседская дверь 47 на левой стене: дерматин с гвоздиками, табличка, ручка, коврик */}
+      <path d={fq([-470, -250], [-300, -150], [-300, 150], [-470, 330])} fill="#3b2418" stroke="#120a06" strokeWidth={8} />
+      {Array.from({ length: 4 }, (_, i) => Array.from({ length: 5 }, (_, j) => { const u = (i + .5) / 4, v = (j + .5) / 5; const x = lerp(-460, -310, u), y = lerp(lerp(-240, 320, v), lerp(-145, 145, v), u);
+        return <circle key={`st${i}${j}`} cx={x} cy={y} r={lerp(5, 3.4, u)} fill="#8a6a3a" opacity={.8} />; }))}
+      <g transform="translate(-385,-95) rotate(14) skewY(10)"><rect x={-30} y={-20} width={60} height={40} rx={5} fill="#c9b07a" stroke="#6a5328" strokeWidth={3} /><text y={12} textAnchor="middle" fontFamily="Int" fontWeight={900} fontSize={30} fill="#2a1e10">47</text></g>
+      <ellipse cx={-322} cy={30} rx={7} ry={11} fill="#b8963e" /><rect x={-334} y={26} width={22} height={7} rx={3} fill="#d4b058" />
+      <path d={fq([-470, 350], [-290, 175], [-180, 190], [-380, 430])} fill="#3a2c22" opacity={.9} />
       {/* лестница вниз справа и перила */}
-      {Array.from({ length: 6 }, (_, i) => <path key={'s' + i} d={`M${120 + i * 40},${160 + i * 42} Q${280 + i * 30},${150 + i * 46} ${470},${150 + i * 50}`} stroke="#0e0c0a" strokeWidth={10} fill="none" />)}
-      <path d="M90,40 Q300,30 470,120" stroke="#5a4a36" strokeWidth={14} fill="none" strokeLinecap="round" />{Array.from({ length: 7 }, (_, i) => <path key={'b' + i} d={`M${110 + i * 55},${42 + i * i * 2} L${120 + i * 62},${170 + i * 30}`} stroke="#3a3028" strokeWidth={6} />)}
-      {/* щиток с проводами на стене */}
-      <rect x={-60} y={-130} width={120} height={150} rx={6} fill="#4a4a46" stroke="#222" strokeWidth={4} /><path d="M-30,-130 Q-40,-200 -90,-240 M10,-130 Q20,-220 60,-260" stroke="#111" strokeWidth={6} fill="none" />
+      {Array.from({ length: 6 }, (_, i) => <path key={'s' + i} d={`M${150 + i * 34},${150 + i * 44} Q${330 + i * 26},${146 + i * 48} 520,${156 + i * 54}`} stroke="#0b0a09" strokeWidth={12} fill="none" />)}
+      <path d="M140,40 Q330,30 520,130" stroke="#6a5236" strokeWidth={16} fill="none" strokeLinecap="round" /><path d="M140,46 Q330,38 520,138" stroke="#a5835a" strokeWidth={3} fill="none" opacity={.6} />
+      {Array.from({ length: 8 }, (_, i) => <path key={'b' + i} d={`M${150 + i * 48},${42 + i * i * 1.8} L${160 + i * 54},${165 + i * 32}`} stroke="#2c2620" strokeWidth={6} />)}
+      {/* электрощиток с открытой дверцей и проводами */}
+      <path d={fq([40, -120], [150, -116], [150, 40], [40, 36])} fill="#55544e" stroke="#1d1d1b" strokeWidth={4} />
+      <path d={fq([150, -116], [196, -100], [196, 50], [150, 40])} fill="#3d3c38" />
+      {Array.from({ length: 4 }, (_, i) => <rect key={'ab' + i} x={56 + i * 22} y={-90} width={14} height={34} rx={2} fill="#222" />)}
+      <path d="M70,-120 Q60,-200 10,-240 M110,-120 Q122,-220 170,-260 M90,40 Q96,90 70,140" stroke="#0f0f0e" strokeWidth={6} fill="none" />
+      <text x={-140} y={-40} fontFamily="Int" fontWeight={700} fontSize={26} fill="#2a2620" opacity={.55} transform="rotate(-4 -140 -40)">ЭТАЖ 4</text>
       {/* аварийная лампа сверху: мигает, гаснет на полсекунды */}
-      <rect x={-50} y={-250} width={100} height={30} rx={8} fill={lamp > .1 ? '#ffe9b0' : '#2a2620'} opacity={.9} />
+      <path d={`M-160,-232 L160,-232 L${300 + 60 * lamp},420 L${-300 - 60 * lamp},420Z`} fill="#ffe2a0" opacity={.07 * lamp} style={{ filter: 'blur(14px)' }} />
+      <rect x={-62} y={-262} width={124} height={40} rx={12} fill="#1b1a18" /><rect x={-52} y={-254} width={104} height={26} rx={8} fill={lamp > .1 ? '#ffe9b0' : '#2a2620'} opacity={.95} />
+      {Array.from({ length: 5 }, (_, i) => <line key={'cg' + i} x1={-48 + i * 24} y1={-256} x2={-48 + i * 24} y2={-226} stroke="#111" strokeWidth={3} />)}
       <rect x={-520} y={-520} width={1040} height={1040} fill="url(#ppLamp)" opacity={lamp} style={{ mixBlendMode: 'screen' } as any} />
       <rect x={-520} y={-520} width={1040} height={1040} fill="#000" opacity={.55 * (1 - lamp)} />
       {/* тень у самой двери: кто-то стоит вплотную, ниже обзора */}
