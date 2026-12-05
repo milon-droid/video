@@ -6,11 +6,12 @@ import { RigDefs, lightOf, Person, LOOKS, Who } from './rig';
 import { CloseArm, HandVCtx, ArmSpec as ArmT } from './arm';
 import { WatchFace } from './ui';
 
+let VNEW = 3; // правая колонка: 3 — рисованные кисти (hand3), 2 — кодовые (hand2)
 type Row = { foc?: [number, number]; zoom?: number; lbl: string; who: Who; arms: [ArmT?, ArmT?]; hx?: number; expr?: any; y0?: number; close?: (id: string) => React.ReactNode };
 const Cell: React.FC<{ r: Row; v: number; x: number; y: number; t: number; h: number }> = ({ r, v, x, y, t, h }) => (
   <HandVCtx.Provider value={v}>
     <svg x={x} y={y} width={540} height={h} viewBox={r.foc ? `${r.foc[0] - 270 / (r.zoom ?? 2)} ${r.foc[1] - h / 2 / (r.zoom ?? 2)} ${540 / (r.zoom ?? 2)} ${h / (r.zoom ?? 2)}` : `-270 ${r.y0 ?? 60} 540 ${h * 1.0}`}>
-      <rect x={-270} y={-2000} width={540} height={4000} fill={v === 2 ? '#EDE6DA' : '#E4DCCF'} />
+      <rect x={-270} y={-2000} width={540} height={4000} fill={v >= 2 ? '#EDE6DA' : '#E4DCCF'} />
       {r.close ? r.close('c' + v) : <Person who={r.who} x={0} y={0} s={.92} t={t} hx={r.hx ?? 0} expr={r.expr} arms={r.arms} />}
     </svg>
   </HandVCtx.Provider>);
@@ -19,7 +20,7 @@ const Sheet: React.FC<{ rows: Row[] }> = ({ rows }) => { const t = useCurrentFra
     <text x={270} y={42} textAnchor="middle" fontFamily="Rubik" fontWeight={800} fontSize={34} fill="#5a4a40">БЫЛО</text>
     <text x={810} y={42} textAnchor="middle" fontFamily="Rubik" fontWeight={800} fontSize={34} fill="#2a6a3a">СТАЛО</text>
     {rows.map((r, i) => <g key={i}>
-      <Cell r={r} v={1} x={0} y={60 + i * h} t={t} h={h - 6} /><Cell r={r} v={2} x={540} y={60 + i * h} t={t} h={h - 6} />
+      <Cell r={r} v={1} x={0} y={60 + i * h} t={t} h={h - 6} /><Cell r={r} v={VNEW} x={540} y={60 + i * h} t={t} h={h - 6} />
       <rect x={0} y={60 + i * h} width={1080} height={44} fill="#000" opacity={.45} />
       <text x={540} y={60 + i * h + 32} textAnchor="middle" fontFamily="Rubik" fontWeight={700} fontSize={28} fill="#fff">{r.lbl}</text></g>)}
   </svg></AbsoluteFill>); };
@@ -46,16 +47,17 @@ export const HandsB: React.FC = () => <Sheet rows={[
 // крупно: позы кисти v1 | v2 | v2 тыльной/ладонью (для доводки формы)
 import { Hand, Item, HandPose, ItemKind } from './arm';
 import { Hand2 } from './hand2';
+import { Hand3, hasPeep } from './hand3';
 const IT: Partial<Record<HandPose, ItemKind>> = { phone_grip: 'phone', remote_grip: 'remote', cup_grip: 'cup' };
-const LIST: HandPose[] = ['relaxed', 'phone_grip', 'remote_grip', 'tv_point', 'watch_tap', 'smooth_cloth', 'wave', 'cup_grip', 'fist', 'thumbs_up'];
+const LIST: HandPose[] = ['phone_grip', 'remote_grip', 'tv_point', 'cup_grip', 'smooth_cloth', 'wave', 'watch_tap', 'point_up'];
 export const HandPoses: React.FC = () => { const lt = lightOf({}); const skin = LOOKS.beka.skin; const h = 1860 / LIST.length;
   return (<AbsoluteFill style={{ background: '#e9e2d6' }}><svg width={1080} height={1920}><RigDefs />
-    {['v1', 'v2', 'v2 обор.'].map((s, j) => <text key={s} x={330 + j * 270} y={40} textAnchor="middle" fontFamily="Rubik" fontWeight={800} fontSize={30} fill="#333">{s}</text>)}
+    {['v1', 'v2', 'v3'].map((s, j) => <text key={s} x={330 + j * 270} y={40} textAnchor="middle" fontFamily="Rubik" fontWeight={800} fontSize={30} fill="#333">{s}</text>)}
     {LIST.map((p, i) => <g key={p} transform={`translate(0,${60 + i * h})`}>
       <text x={20} y={h / 2} fontFamily="Rubik" fontWeight={700} fontSize={26} fill="#333">{p}</text>
-      {[0, 1, 2].map(j => { const H = j === 0 ? Hand : Hand2; const it = IT[p] ? <Item kind={IT[p]!} k={1.5} lt={lt} /> : undefined;
+      {[0, 1, 2].map(j => { const H: any = j === 0 ? Hand : j === 1 || !hasPeep(p) ? Hand2 : Hand3; const it = IT[p] ? <Item kind={IT[p]!} k={1.5} lt={lt} /> : undefined;
         return <g key={j} transform={`translate(${330 + j * 270},${h * .12}) rotate(${0})`} filter="url(#rimLit)">
-          <H pose={p} flip={1} k={1.55} lt={lt} skin={skin} detail item={it} view={j === 2 ? 'palm' : undefined} /></g>; })}
+          <H pose={p} flip={1} k={1.55} lt={lt} skin={skin} detail item={it} /><circle r={4} fill="red" /><line y2={-60} stroke="red" strokeWidth={2} /></g>; })}
     </g>)}
   </svg></AbsoluteFill>); };
 
@@ -65,7 +67,7 @@ export const SmoothClip: React.FC = () => { const f = useCurrentFrame(); const t
   const arms: [ArmT, ArmT] = [{ hand: [-xo, y], pose: 'smooth_cloth', hint: [-1, .5], curlAdd: curl, wrist: -8 }, { hand: [xo, y], pose: 'smooth_cloth', hint: [1, .5], curlAdd: curl, wrist: 8 }];
   return (<AbsoluteFill style={{ background: '#d9d0c2' }}><svg width={1080} height={1080}><RigDefs />
     {[1, 2].map(v => <HandVCtx.Provider key={v} value={v}><svg x={(v - 1) * 540} y={0} width={536} height={1080} viewBox="-175 190 350 700">
-      <rect x={-300} y={0} width={600} height={1200} fill={v === 2 ? '#EDE6DA' : '#E4DCCF'} />
+      <rect x={-300} y={0} width={600} height={1200} fill={v >= 2 ? '#EDE6DA' : '#E4DCCF'} />
       <Person who="dias" x={0} y={0} s={.92} t={t} arms={arms} expr="neutral" /></svg></HandVCtx.Provider>)}
     <text x={270} y={50} textAnchor="middle" fontFamily="Rubik" fontWeight={800} fontSize={40} fill="#5a4a40">БЫЛО</text>
     <text x={810} y={50} textAnchor="middle" fontFamily="Rubik" fontWeight={800} fontSize={40} fill="#2a6a3a">СТАЛО</text></svg></AbsoluteFill>); };

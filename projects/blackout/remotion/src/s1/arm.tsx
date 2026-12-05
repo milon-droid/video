@@ -8,6 +8,7 @@ import React from 'react';
 import { clamp, lerp, mix, noise } from '../anim';
 import { Cel, LT } from './rig';
 import { Hand2 } from './hand2';
+import { Hand3, hasPeep } from './hand3';
 
 export type HandPose = 'relaxed' | 'fist' | 'open_palm' | 'stop' | 'presenting' | 'point_up' | 'point_down' | 'point_side' | 'thumbs_up' | 'hip_rest'
   | 'phone_grip' | 'phone_tap' | 'paper_grip' | 'remote_grip' | 'cup_grip' | 'bowl_support' | 'watch_check' | 'pinch'
@@ -105,7 +106,8 @@ export const Hand: React.FC<{ pose: HandPose; view?: HandView; flip: number; k: 
 };
 
 export const HandVCtx = React.createContext<number | null>(null); // версия кисти для поддерева (сравнения «было/стало»)
-const HandX: React.FC<React.ComponentProps<typeof Hand>> = (p) => (React.useContext(HandVCtx) ?? HAND_V) === 2 ? <Hand2 {...p} /> : <Hand {...p} />;
+const HandX: React.FC<React.ComponentProps<typeof Hand>> = (p) => { const v = React.useContext(HandVCtx) ?? HAND_V;
+  return v === 3 && hasPeep(p.pose) ? <Hand3 {...p} /> : v >= 2 ? <Hand2 {...p} /> : <Hand {...p} />; };
 
 // ── сегмент руки: сужение к локтю и запястью, утолщение у дельты / мышцы предплечья ──
 export const taper = (ax: number, ay: number, bx: number, by: number, ra: number, rm: number, rb: number, m = .32, capA = 1, capB = 1) => {
