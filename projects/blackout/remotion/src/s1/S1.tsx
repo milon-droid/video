@@ -11,12 +11,12 @@ import { Cook } from './cook';
 import { Captions, Hud, Post, BottomShade, Clues } from './ui';
 
 const MAP: Record<string, React.FC<any>> = {
-  cook: Cook, hook: A.Hook, title: A.Title, facade: A.FacadeShot, kitchen: A.KitchenShot, watch: A.WatchShot, alik: A.AlikShot, grandpa: A.GrandpaShot, iron: A.IronShot, chat: A.ChatShot, burn: A.BurnShot,
+  cook: Cook, dosh: A.DoshShot, hook: A.Hook, title: A.Title, facade: A.FacadeShot, kitchen: A.KitchenShot, watch: A.WatchShot, alik: A.AlikShot, grandpa: A.GrandpaShot, iron: A.IronShot, chat: A.ChatShot, burn: A.BurnShot,
   ...B.MAP_B, ...C.MAP_C,
 };
-const NO_HUD = ['cook', 'hook', 'title', 'black', 'end', 'cta'];
+const NO_HUD = ['cook', 'hook', 'title', 'black', 'end', 'cta', 'trio', 'split']; // V5: в сплит-экране HUD убран
 // v10: на экранах телефона свой статус-бар — общий HUD не дублируем (отзыв ТЗ: «убрать конкуренцию HUD и строки статуса»)
-const PHONE = ['chat', 'feed', 'confess'];
+const PHONE = ['chat', 'feed', 'confess', 'dchat'];
 // v14: «монтаж, камера»: напряжённые планы — медленный наезд + дыхание камеры; на склейках в тревоге — резкий «вжик» (свип со смазом)
 const TENSE = new Set(['ripple', 'under', 'jet', 'shake', 'window', 'feed', 'split', 'news', 'map', 'line', 'paper', 'final', 'off', 'go', 'confess', 'how', 'door', 'peep']);
 const WHIP: Record<string, number> = { under: 1, shake: -1, window: 1, mama: -1, line: 1, paper: -1, go: 1, how: -1, door: 1 };
@@ -31,7 +31,7 @@ const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVide
   const hud = !NO_HUD.includes(cur.id) && !PHONE.includes(cur.id) && ck.clock;
   return (<AbsoluteFill>{!['title', 'end', 'cta', 'black', ...PHONE].includes(cur.id) && <BottomShade />}{hud && <Hud t={T} clock={ck.clock} net={ck.net} flash={ck.flash} />}
     <Clues t={T} showCount={!NO_HUD.includes(cur.id) && !PHONE.includes(cur.id)} />
-    <Captions t={T} caps={CAPS as any} top={['chat', 'feed', 'confess'].includes(cur.id) ? 1700 : cur.id === 'split' ? 1130 : 1330} /><Post t={T} /></AbsoluteFill>); };
+    <Captions t={T} caps={CAPS as any} top={['chat', 'feed', 'confess', 'dchat'].includes(cur.id) ? 1700 : cur.id === 'trio' ? 1240 : cur.id === 'split' ? 1130 : 1330} topBy={cur.id === 'trio' ? { dias: 580, nar: 1185, beka: 1830 } : undefined} small={cur.id === 'trio'} /><Post t={T} /></AbsoluteFill>); };
 export const S1: React.FC<{ audio?: boolean }> = ({ audio = true }) => { const { fps, width } = useVideoConfig();
   return (<AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}><div style={{ position: 'absolute', width: 1080, height: 1920, transform: `scale(${width / 1080})`, transformOrigin: '0 0', overflow: 'hidden' }}>
     {(SHOTS as any[]).map(s => <Sequence key={s.id} name={s.id} from={Math.round(s.a * fps)} durationInFrames={Math.max(1, Math.round((s.b - s.a) * fps))}><ShotAt id={s.id} a={Math.round(s.a * fps) / fps} dur={s.b - s.a} /></Sequence>)}
