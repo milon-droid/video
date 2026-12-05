@@ -325,11 +325,11 @@ const ReactFace: React.FC<{ t: number; T: number; who: 'dias' | 'alik' | 'beka';
 const TRIO_AT = { d3: .3, b7: 2.1, n9: 3.9 };
 export const TrioSplit: React.FC<ShotP> = ({ t, T }) => { const act = t < TRIO_AT.b7 - .1 ? 0 : t < TRIO_AT.n9 - .1 ? 1 : 2;
   const rm = t - TRIO_AT.b7 + .9; const lm = rm < 1.6 ? Math.min(.8, Math.max(0, rm) * .5) : 2.8 + (rm - 1.6);
-  const dim = (i: number) => <div style={{ position: 'absolute', left: 0, top: i * 640, width: 1080, height: 640, background: '#000', opacity: i === act ? 0 : .45 }} />;
+  const dim = (i: number) => <div style={{ position: 'absolute', left: 0, top: i * 640, width: 1080, height: 640, background: '#000', opacity: i === [0, 2, 1][act] ? 0 : .45 }} />;
   return (<AbsoluteFill style={{ background: '#000' }}>
     <Pane i={0} y={1010}><DChat t={Math.min(1.85, t + .1)} T={T} dur={2} /></Pane>
-    <Pane i={1} y={560}><Mama t={lm} T={T} dur={3} /></Pane>
-    <Pane i={2} y={TRIO_Y}><div style={{ position: 'absolute', inset: 0, transform: 'translateX(-40px) scale(1.1)', transformOrigin: '540px 900px' }}><Stopped t={Math.max(0, t - TRIO_AT.n9 + .2)} T={T} dur={3} /></div></Pane>{/* V4: «руку Алихана в центр» — часы по центру панели */}
+    <Pane i={2} y={560}><Mama t={lm} T={T} dur={3} /></Pane>
+    <Pane i={1} y={TRIO_Y}><div style={{ position: 'absolute', inset: 0, transform: 'translateX(-40px) scale(1.1)', transformOrigin: '540px 900px' }}><Stopped t={Math.max(0, t - TRIO_AT.n9 + .2)} T={T} dur={3} /></div></Pane>{/* V4: «руку Алихана в центр» — его часы в средней панели, как его лицо в реакциях (Диас/Алихан/Бека) */}
     {[0, 1, 2].map(dim)}
     <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>{[640, 1280].map(y => <rect key={y} x={0} y={y - 4} width={1080} height={8} fill="#000" />)}</svg>
   </AbsoluteFill>); };
