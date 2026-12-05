@@ -278,7 +278,7 @@ export const AlikShot: React.FC<ShotP> = ({ t, T }) => {
   const lt = t - sw;
   return (<AbsoluteFill><Frame bg="#0c0e14">
     <g style={{ filter: 'blur(14px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 700, cy: 820, z: 1.4 }} /></g><rect width={1080} height={1920} fill="#000" opacity={.35} />
-    <Person who="alik" x={540 + hx} y={820 + hy} s={1.85} t={t} hx={.35} expr="focus" talk={tk('alik', T)} seed={2} look={lt < 1.2 ? [.6, .2] : [.2, -.5]} L={{ dark: .25, tv: .6 }} rimId="rimCold"
+    <Person who="alik" x={540 + hx} y={820 + hy} s={1.85} t={t} hx={.35 + Math.sin(lt * 1.3) * .15} tilt={Math.sin(lt * .9) * 4} expr="focus" talk={tk('alik', T)} seed={2} look={lt < 1.2 ? [.6, .2] : lt < 2.2 ? [-.3, -.2] : [.2, -.5]} L={{ dark: .25, tv: .6 }} rimId="rimCold"
       arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />
   </Frame><AlikTag t={t} a={sw + .3} b={sw + 2.8} /></AbsoluteFill>);
 };
@@ -335,8 +335,10 @@ export const ChatShot: React.FC<ShotP> = ({ t, T, clock }: any) => {
   const conf = 'Я весь день думал о тебе. Если честно, я давно хотел сказать…';
   return (<AbsoluteFill><Frame bg="#100c0a">
     <g style={{ filter: 'blur(16px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 1700, cy: 900, z: 1.3 }} /></g><rect width={1080} height={1920} fill="#000" opacity={.4} />
-    <g transform={`translate(${77 + hx},${-20 + hy}) rotate(${hr}) scale(${1.25 * z})`}>
+    <g transform={`translate(${50 + hx},${-10 + hy}) rotate(${hr}) scale(${1.3 * z})`}>
       <ChatScreen t={t} clock={t < 5.5 ? '19:59' : '20:00'} net={1} msgs={[
+        { side: 'out', text: ['Прости, сегодня не смогу 😔'], at: -1, time: 'на прошлой неделе', old: true, st: 'read' },
+        { side: 'in', text: ['Опять?..'], at: -1, time: 'позавчера', old: true },
         { side: 'in', text: ['Если опять отменишь —', 'больше не позову 😤'], at: -1, time: 'позавчера', old: true },
         { side: 'in', text: ['Уже в такси 🚕'], at: .6, time: '19:59' },
         { side: 'in', text: ['Буду у кафе на Арбате', 'через полчаса'], at: 1.2, time: '19:59' },

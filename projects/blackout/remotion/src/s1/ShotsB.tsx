@@ -80,7 +80,7 @@ export const Under: React.FC<ShotP> = ({ t, T }) => {
   return (<AbsoluteFill><Frame bg="#1a1210">
     <Kitchen t={t} v={v} swing={.5} tremble={1.5} mid={<Layer v={v}>
       <Person who="alik" x={1180} y={760} s={1} t={t} hx={lerp(-.25, .3, ease(t, .2, .7))} expr="focus" talk={tk('alik', T)} seed={2} look={t < 1.4 ? [.7, -.3] : [-.5, .7]} arms={[{ hand: [-100, 545], pose: 'relaxed' }, { hand: [lerp(150, 120, palm), lerp(470, 610, palm)], pose: 'open_palm', view: 'back' }]} />
-      <Person who="dias" x={1640} y={740} s={.98} t={t} hx={-.15} expr="worried" seed={1} look={[-.2, -.8]} arms={[{ hand: [lerp(-96, -150, ease(t, .3, .8)), lerp(545, 90, ease(t, .3, .8))], pose: 'relaxed', view: 'palm', hint: [-1, .3] }, { hand: [100, 545], pose: 'relaxed' }]} /> {/* v13: перестал гладить, прислушивается (ладонь к уху) */}
+      <Person who="dias" x={1640} y={740} s={.98} t={t} hx={-.15 - ease(t, .3, .8) * .25} lean={-ease(t, .2, .6, out) * 6} tilt={ease(t, .2, .6, out) * -5} expr="worried" seed={1} look={[-.2, -.8]} arms={[{ hand: [lerp(-96, -150, ease(t, .3, .8)), lerp(545, 90, ease(t, .3, .8))], pose: 'relaxed', view: 'palm', hint: [-1, .3] }, { hand: [100, 545], pose: 'relaxed' }]} /> {/* v13: перестал гладить, прислушивается (ладонь к уху) */}
     </Layer>} front={<Layer v={v}>
       <Person who="beka" pose="crouch" x={lerp(820, 780, dive)} y={lerp(900, 1080, dive)} s={1.05} t={t} hx={.45} expr="shock" talk={tk('beka', T)} seed={3} look={[.6, -.7]} tilt={-6}
         arms={[{ hand: [-70, -60], pose: 'open_palm', view: 'back', hint: [-1, -.3] }, { hand: [80, -70], pose: 'open_palm', view: 'back', hint: [1, -.3] }]} />
@@ -161,7 +161,7 @@ export const JetCity: React.FC<ShotP> = ({ t }) => {
         return <rect key={i} x={wx} y={wy} width={10} height={14} fill="#fff3c8" opacity={.7 * f} />; })}
       {/* дрожащий воздух за соплом */}
       <path d={`M${jx - 60},${jy + 6} Q${jx - 400},${jy + 40} ${jx - 900},${jy + 120}`} stroke="#9fb4d8" strokeWidth={14} opacity={.12} fill="none" style={{ filter: 'blur(6px)' }} />
-      <ellipse cx={jx + 40} cy={jy + 520} rx={260} ry={40} fill="#000" opacity={.25} style={{ filter: "blur(10px)" }} /><g transform={`translate(${jx},${jy}) scale(3.2) rotate(-8)`}><JetBody t={t} /></g>
+      <ellipse cx={jx + 40} cy={jy + 520} rx={260} ry={40} fill="#000" opacity={.25} style={{ filter: "blur(10px)" }} /><g transform={`translate(${jx},${jy}) scale(4.2) rotate(-8)`} style={{ filter: 'drop-shadow(0 6px 10px rgba(255,200,120,.35)) brightness(.55)' }}><JetBody t={t} /></g>{/* v17 (ТЗ): силуэт крупнее и темнее, подсвечен снизу городом */}
     </g>
     <rect width={1080} height={1920} fill="#0a1236" opacity={.15} />
   </svg></AbsoluteFill>);
@@ -186,7 +186,7 @@ export const WindowShot: React.FC<ShotP> = ({ t, T }) => {
     <rect x={0} y={0} width={1080} height={1920} fill="none" stroke="#e9e2d6" strokeWidth={60} />{/* v11: та же рама, что на кухне: средний импост + фрамуга на 260/760 высоты, откосы */}
     <path d="M540,0 L540,1300 M0,445 L1080,445" stroke="#e9e2d6" strokeWidth={30} /><path d="M0,0 L60,60 L60,1300 L0,1300Z" fill="#d6cbb4" /><path d="M1080,0 L1020,60 L1020,1300 L1080,1300Z" fill="#b8aa90" />
     <rect x={0} y={1300} width={1080} height={80} fill="#e9e2d6" />
-    <Back who="alik" x={220} y={1420} s={1.2} t={t} /><Back who="beka" x={560} y={1500} s={1.3} t={t} turn={tk('beka', T) ? -.5 : 0} /><Back who="dias" x={890} y={1440} s={1.2} t={t} />
+    <Back who="alik" x={220} y={1420} s={1.2} t={t} turn={Math.sin(t * .9) * .25} /><Back who="beka" x={560} y={1500} s={1.3} t={t} turn={tk('beka', T) ? -.5 : t > 1.6 && t < 2.4 ? .6 : Math.sin(t * 1.3) * .2} /><Back who="dias" x={890} y={1440} s={1.2} t={t} turn={t > 1.6 && t < 2.4 ? -.6 : Math.sin(t * 1.1 + 2) * .2} />{/* v17 (ТЗ): переглядываются */}
   </Frame></AbsoluteFill>);
   // крупно Алихан, лицо в холодном свете окна; на «с запада» — взгляд и камера влево
   return (<AbsoluteFill><Frame bg="#0e1220" rim="#cfe2ff">
@@ -431,7 +431,7 @@ export const Paper: React.FC<ShotP> = ({ t, T }) => {
   return (<AbsoluteFill><Frame bg="#04060c" rim="#9fb8ff">
     <LiveBg t={t} />
     <ellipse cx={540} cy={500} rx={700} ry={500} fill="#5a7aff" opacity={.08 + .04 * Math.sin(t * 13)} />
-    <Person who="beka" x={680} y={820} s={1.9} t={t} hx={-.15} expr="shock" talk={tk('beka', T)} seed={3} look={[0, -.3]} L={{ dark: .1, tv: .5 }} rimId="rimCold" />
+    <Person who="beka" x={680} y={820} s={1.9} t={t} hx={-.15 + Math.sin(t * 3) * .03} tilt={4} expr={tk('beka', T) ? 'worried' : 'sad'} talk={tk('beka', T)} seed={3} look={[-.3, .55]} L={{ dark: .1, tv: .5 }} rimId="rimCold" />
   </Frame>
     <MamaCard t={t} a={4.2} />
   </AbsoluteFill>);

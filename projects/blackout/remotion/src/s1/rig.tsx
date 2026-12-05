@@ -77,7 +77,8 @@ const BROW: Record<Expr, [number, number]> = { neutral: [0, 0], smile: [-3, 4], 
 export type BS = { smile?: number; jaw?: number; brow?: number; browR?: number; open?: number; squint?: number; pupil?: number; blush?: number; sweat?: number; tear?: number; round?: number; grim?: number };
 export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; hx?: number; look?: [number, number]; seed?: number; lt: LT; glare?: string; uid: string; bs?: BS }> = ({ who, t, expr = 'neutral', talk, hx = 0, look = [0, 0], seed = 1, lt, glare, uid, bs }) => {
   const P = LOOKS[who]; const ox = hx * 22; const bl = blink(t, seed); const [bY, bR] = bs?.brow != null ? [bs.brow, bs.browR ?? 0] : BROW[expr]; const ink = '#1a1020'; const d = lt.d;
-  const mo0 = talk ? clamp(.22 + .55 * Math.abs(noise('m' + who, t, 9)) + .2 * Math.sin(t * 17)) : expr === 'shock' ? .8 : expr === 'grin' ? .4 : 0;
+  const moK = who === 'dias' ? .6 : 1; /* v17 (ТЗ): Диасу — меньше открывать рот, без карикатурности */
+  const mo0 = (talk ? clamp(.22 + .55 * Math.abs(noise('m' + who, t, 9)) + .2 * Math.sin(t * 17)) : expr === 'shock' ? .8 : expr === 'grin' ? .4 : 0) * moK;
   const mo = bs?.jaw != null ? clamp(bs.jaw + (talk ? mo0 * .75 : 0)) : mo0;
   const smile = bs?.smile != null ? bs.smile : expr === 'smile' || expr === 'grin' ? 1 : expr === 'hope' ? .35 : expr === 'sad' || expr === 'worried' ? -.6 : expr === 'annoyed' ? -.35 : 0;
   const open = bs?.open != null ? bs.open : expr === 'shock' ? 1.22 : expr === 'focus' || expr === 'annoyed' ? .8 : expr === 'smile' || expr === 'grin' ? .82 : 1;

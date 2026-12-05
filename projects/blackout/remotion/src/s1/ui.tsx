@@ -81,7 +81,7 @@ export const Post: React.FC<{ t: number; vig?: number; grain?: number }> = ({ t,
   <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,${vig}) 100%)` }} />
   <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0, opacity: grain, mixBlendMode: 'overlay' }}><filter id="grainF"><feTurbulence type="fractalNoise" baseFrequency=".9" seed={Math.floor(t * 24) % 50} numOctaves={2} /></filter><rect width={1080} height={1920} filter="url(#grainF)" /></svg>
 </AbsoluteFill>);
-export const BottomShade: React.FC = () => <div style={{ position: 'absolute', left: 0, right: 0, top: 1080, height: 840, background: 'linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.55) 40%, rgba(0,0,0,.7))' }} />;
+export const BottomShade: React.FC = () => <div style={{ position: 'absolute', left: 0, right: 0, top: 1080, height: 840, background: 'linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.36) 40%, rgba(0,0,0,.47))' /* v17 (ТЗ): низ темнее на треть меньше */ }} />;
 
 // ── экран телефона: чат ──
 export type Msg = { side: 'in' | 'out'; text: string[]; at: number; time: string; st?: 'read' | 'sent' | 'wait' | 'fail' | 'one'; stAt?: [number, string][]; old?: boolean; emoji?: string };
