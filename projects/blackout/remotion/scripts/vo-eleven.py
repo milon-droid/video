@@ -18,7 +18,9 @@ for ln in open(ROOT + '/vo-s1-v7.md', encoding='utf8'):
     c = [x.strip() for x in ln.split('|')]
     if len(c) > 8 and re.fullmatch(r'[a-z]+\d*b?', c[3] or '') and c[1].isdigit(): TAB[c[3]] = c[7]
 VOICE['beka'] = os.environ.get('BEKA', VOICE['beka']); VOICE['alik'] = os.environ.get('ALIK', VOICE['alik'])
+USED = set(subprocess.run(['node', '-e', "import('./timeline.mjs').then(m=>console.log(m.VO.map(v=>v.id).join(' ')))"], cwd=ROOT + '/remotion/src/s1', capture_output=True, text=True).stdout.split())
 for k, t in cap.items():
+    if USED and k not in USED: continue  # V7b: реплики, которых нет в ролике (n13–n15), не синтезировать — не тратить кредиты
     if ONLY and who[k] not in ONLY and k not in ONLY: 
         w = out + k + '.wav'
         if os.path.exists(w): durs[k] = round(float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', w], capture_output=True, text=True).stdout), 2)
