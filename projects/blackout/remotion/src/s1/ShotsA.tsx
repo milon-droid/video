@@ -7,7 +7,7 @@ import { Person, Phone, PhoneGlow, LOOKS, lightOf, AruAvatar, RigDefs } from './
 import { Back } from './ShotsB';
 import { CloseArm } from './arm';
 import { Wisps } from './props';
-import { Kitchen, Facade, CityView, Layer, View, Crows, IronBoard, IronItem } from './sets';
+import { Kitchen, Facade, CityView, Layer, View, Crows, IronBoard, IronItem, Hallway } from './sets';
 import { ChatScreen, WatchFace, ARU_HIST } from './ui';
 import { DoshMacro } from './cook';
 import { Studio, Lower, TvFrame, Glitch } from './tv';
@@ -16,7 +16,7 @@ import { usePlates, PImg, Cam, Flock, FlockShadows, TreeShadow, Landmark, WaveCi
 // ── 1. ХУК: лицо в темноте, «Не доставлено» в очках, «5 минут», удар в дверь, перемотка ──
 // v13 (ТЗ финальных правок): хук без закадра — экстренный выпуск «Оставайтесь дома…» → ТВ резко гаснет, звук обрывается →
 // темнота и тишина → три удара в дверь → Бека шёпотом «Вы кого-нибудь ждёте?» → «БЛЭКАУТ» (заставка). Кто за дверью — не показываем.
-export const HK = { off: 2.9, k: [3.4, 3.58, 3.76, 3.94, 4.12], /* v17: тишина 0,5 с после обрыва, потом стук */ beka: 4.4, creak: 5.6, light: 5.9, boom: 7.6 }; // v14: диктор в панике 3 с, затем обрыв
+export const HK = { off: 2.9, k: [3.4, 3.58, 3.76, 3.94, 4.12], /* v17: тишина 0,5 с после обрыва, потом стук */ beka: 4.4, door: [5.5, 6.15] as [number, number], creak: 5.6, light: 5.9, boom: 7.6 }; // v14: диктор в панике 3 с, затем обрыв
 export const Hook: React.FC<ShotP> = ({ t, T }) => {
   const col = clamp((t - HK.off) / .32); const [hx, hy] = handheld(t, 3, 'hk');
   const hit = HK.k.reduce((m, k) => Math.max(m, t > k && t < k + .3 ? Math.exp(-(t - k) * 14) : 0), 0);
@@ -33,6 +33,22 @@ export const Hook: React.FC<ShotP> = ({ t, T }) => {
         <rect width={1080} height={760} fill="#ff1020" opacity={.16 * red} /><Glitch t={t} k={pz} /></TvFrame></g>
         <rect width={1080} height={1920} fill="#ff1a2a" opacity={.1 * red * (1 - col)} /></>; })()}
   </Frame></AbsoluteFill>);
+  // V7 (правка 0:04–0:07: «источник угрозы за кадром»): короткая вставка — наша дверь изнутри: свет под дверью, ручка дёргается, дверь со скрипом приоткрывается, из щели бьёт свет
+  if (t >= HK.door[0] && t < HK.door[1]) { const dt = t - HK.door[0], D = HK.door[1] - HK.door[0];
+    const handle = win(dt, 0, .12) * (1 - win(dt, .3, .45)); const gap = ease(t, HK.creak, HK.door[1] - .1, io) * 1.6; const z = lerp(1.04, 1.13, dt / D);
+    const jx = noise('hdj', t, 14) * 6, jy = noise('hdk', t, 14) * 5;
+    return (<AbsoluteFill><Frame bg="#000"><svg width={1080} height={1920}>
+      <g transform={`translate(${jx},${jy}) translate(540,1000) scale(${z}) translate(-540,-1000)`}>
+        <Hallway t={t} hits={[]} beam={0} handle={handle} under={.55 + .35 * gap + .1 * Math.sin(t * 40)} />
+        {/* щель у ручки: тёплый клин света в тёмную прихожую, пыль в луче */}
+        <path d={`M830,380 L${830 - gap * 46},392 L${830 - gap * 46},1668 L830,1680Z`} fill="#000" opacity={.85 * gap} />
+        <rect x={826 - gap * 10} y={380} width={4 + gap * 16} height={1300} fill="#fff3d0" opacity={.95 * gap} />
+        <path d={`M836,380 L${836 + gap * 240},${380 - gap * 120} L${836 + gap * 520},1920 L836,1680Z`} fill="#ffe9b0" opacity={.22 * gap} style={{ filter: 'blur(28px)' }} />
+        <path d={`M830,1686 L${830 - gap * 600},1920 L${830 + gap * 400},1920Z`} fill="#ffe9b0" opacity={.3 * gap} style={{ filter: 'blur(18px)' }} />
+        {Array.from({ length: 10 }, (_, i) => <circle key={i} cx={850 + ((i * 53) % 9) * 22 * gap} cy={500 + ((i * 131) % 1100) - dt * 60} r={2 + (i % 3)} fill="#fff6e0" opacity={.6 * gap} />)}
+      </g>
+      <rect width={1080} height={1920} fill="#000" opacity={.25} />
+    </svg></Frame></AbsoluteFill>); }
   // v17 (правка пользователя): камера стоит у двери и смотрит в квартиру. После стука трое поворачиваются к двери (к нам);
   // дверь за камерой приоткрывается — фонарь бьёт от зрителя: лица освещены спереди, длинные тени назад на стену. Наезд на Беку.
   const turn = ease(t, HK.k[0] + .05, HK.k[2] + .35, io);
@@ -174,7 +190,7 @@ const floorCheck = (who: string, o: any, d: { y: number; s: number }) => { if (!
 export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, alik = {}, dias = {} }) => { floorCheck('beka', beka, BEKA); floorCheck('dias', dias, DIAS); const dsit = !!dias && (dias as any).pose === 'sit'; const adesk = !!alik && typeof alik === 'object' && (Object.keys(alik).length === 0 || (alik as any).desk); /* v16c: за компом только в начале, дальше стоит со всеми */ return (<><Layer v={v}>
   {alik !== false && adesk && <g>
   {/* v16b: «сделай его сидящим» + «за компом спиной»: Алихан на стуле спиной к нам, лицом к монитору, печатает */}
-    <Back who="alik" x={ALIK.x - 70} y={ALIK.y - 150} s={.82} t={t} turn={-.6 + Math.sin(t * .45) * .05} col rim="#ffd9a0" arms={false} dark={(L as any).dark ?? 0} />{/* v17: «Алихан дёргается» — без дрожи */}
+    <Back who="alik" x={ALIK.x - 70} y={ALIK.y - 150 - ((alik as any).shrug || 0)} s={.82} t={t} turn={(alik as any).turn ?? (-.6 + Math.sin(t * .45) * .05)} col rim="#ffd9a0" arms={false} dark={(L as any).dark ?? 0} />{/* v17: «Алихан дёргается» — без дрожи */}
     <g transform={`translate(${ALIK.x - 70},${ALIK.y - 150}) scale(.82)`}><rect x={-150} y={330} width={300} height={260} rx={20} fill="#6e4a2e" /><rect x={-150} y={330} width={300} height={22} rx={10} fill="#8a5e3a" />
       <rect x={-140} y={590} width={22} height={300} fill="#5a3a24" /><rect x={118} y={590} width={22} height={300} fill="#5a3a24" /><rect x={-170} y={560} width={340} height={40} rx={12} fill="#7a5232" /></g></g>}
   {dias !== false && !dsit && <Person who="dias" {...DIAS} t={t} hx={-.2} expr="neutral" talk={tk('dias', T)} seed={1} L={L} arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 400], pose: 'phone_grip', item: 'phone', itemOn: .3, wrist: -30 }]} {...dias} />}
@@ -239,12 +255,16 @@ export const DoshShot: React.FC<ShotP> = ({ t, T, dur }) => { // v18d: «зум-
 const KitchenView: React.FC<ShotP & { zs: number }> = ({ t, T, zs }) => {
   const z = lerp(.56, .6, ease(t, 0, 5.2, io)); const cx = lerp(1130, 1100, ease(t, 0, 5)); const v: View = { cx, cy: 1000, z, dx: lerp(-130, -110, ease(t, 0, 5.2, io)), dy: lerp(-60, 30, ease(t, 0, 5.2, io)) };
   const pour = (t % 1.7) / 1.7; const kx = lerp(-90, 120, Math.floor(t / 1.7) % 3 / 2);
-  const ir = Math.sin(t * 2.6) * 70; /* v17: Диас гладит правой рукой, левая придерживает рубашку; Бека мешает лапшу вилкой */
+  /* V7 (правка 0:23–0:28 «оживить слушающих»): на «Шутит, даже когда не смешно» Диас отрывается от утюга, смотрит на Беку и с усмешкой качает головой;
+     на «Готовит — только по телевизору» Алихан оборачивается от ноутбука к Беке и пожимает плечами; Бека довольно покачивает головой */
+  const dg = win(t, .55, .85) * (1 - win(t, 2.1, 2.45)), ag = win(t, 2.0, 2.35) * (1 - win(t, 3.6, 3.95)), bt = win(t, 2.2, 2.5) * (1 - win(t, 3.4, 3.7));
+  const ir = Math.sin(t * 2.6) * 70 * (1 - .75 * dg); /* v17: Диас гладит правой рукой, левая придерживает рубашку; Бека мешает лапшу вилкой */
   const zk = (zs - 1) / 1.8; /* линейно по zs: точка стакана остаётся в центре */ /* v18: наезд/отъезд центрирован на стакане Беки */
   return (<AbsoluteFill style={{ transform: `translate(${lerp(417, 540, Math.min(1, zk)) - zs * 417}px,${lerp(1045, 960, Math.min(1, zk)) - zs * 1045}px) scale(${zs})`, transformOrigin: '0 0' }}><Frame bg="#1a1210">
     <Kitchen ironUp={false} t={t} v={v} mt={t} ironX={IRX + ir * IRK} mid={<Trio t={t} T={T} v={v}
-      beka={{ expr: 'grin', look: [-.2, .7], arms: [{ hand: [-70, 500], pose: 'cup_grip', view: 'back' }, { hand: [70, 440], pose: 'relaxed', view: 'back' }] }}
-      dias={{ hx: -.35, look: [-.6, .8], expr: 'focus', arms: [{ hand: [DHX + ir, 440], pose: 'fist', hint: [-1, .6] }, { hand: [DLX, 470], pose: 'open_palm', view: 'back' }] }} />}
+      beka={{ expr: 'grin', look: [-.2, .7], tilt: 5 * bt * Math.sin(t * 3), arms: [{ hand: [-70, 500], pose: 'cup_grip', view: 'back' }, { hand: [70, 440], pose: 'relaxed', view: 'back' }] }}
+      alik={{ desk: true, turn: lerp(-.6, .8, ag), shrug: 22 * Math.max(0, Math.sin((t - 2.55) * 7)) * win(t, 2.5, 2.6) * (1 - win(t, 3.0, 3.1)) }}
+      dias={{ hx: lerp(-.35, -.75, dg), tilt: dg * 5 * Math.sin((t - .9) * 8), look: [lerp(-.6, -.85, dg), lerp(.8, .05, dg)], expr: dg > .5 ? 'smile' : 'focus', arms: [{ hand: [DHX + ir, 440], pose: 'fist', hint: [-1, .6] }, { hand: [DLX, 470], pose: 'open_palm', view: 'back' }] }} />}
       front={<><Layer v={v} f={1.06}>{Array.from({ length: 3 }, (_, i) => <g key={i}>{Array.from({ length: 3 }, (_, j) => { const p = (t * .6 + j / 3 + i * .2) % 1; return <ellipse key={j} cx={820 + i * 260 + Math.sin(p * 8 + i) * 20} cy={1400 - p * 300} rx={30 + p * 30} ry={20 + p * 20} fill="#fff" opacity={.22 * (1 - p)} />; })}</g>)}
         </Layer></>} />
   </Frame>
