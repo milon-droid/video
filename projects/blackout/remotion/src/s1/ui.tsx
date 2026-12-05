@@ -92,7 +92,7 @@ export const ARU_HIST: Msg[] = [ // V5: два его «не смогу» (их 
   { side: 'out', text: ['Прости, сегодня не смогу 😔'], at: -9, time: '15 нояб.', old: true, st: 'read', hl: true },
   { side: 'in', text: ['Я весь вечер ждала…', 'мог бы хоть позвонить'], at: -9, time: '15 нояб.', old: true },
   { side: 'out', text: ['ок'], at: -9, time: '15 нояб.', old: true, st: 'read' },
-  { side: 'in', text: ['Если опять отменишь —', 'больше не зови 😤'], at: -9, time: 'позавчера', old: true },
+  { side: 'in', text: ['Если опять отменишь —', 'больше не пиши 😤'], at: -9, time: 'позавчера', old: true },
 ];
 export const ARU_TAXI: Msg[] = [
   { side: 'in', text: ['Уже в такси 🚕'], at: -9, time: '19:59' },
