@@ -249,13 +249,13 @@ SHOTS.forEach(s => s.cues.forEach(c => {
   if (snd.includes('-') || snd.startsWith('oc') || snd.startsWith('bsb')) return CUES.push({ t, type: 'lib', id: snd, gain, ...(ex || {}) });
   const r = REAL(s.id, snd, gain, ex || {}); CUES.push(r ? { t: +(t + (r.dt || 0)).toFixed(3), ...r, dt: undefined } : { t, type: snd, gain, ...(ex || {}) }); }));
 // гул города — до блэкаута, обрывается вместе со светом (зритель должен заметить, что он пропал)
-CUES.push({ t: S('kitchen'), type: 'lib', id: 'bsb-apartment-open-window', gain: .16, dur: +(S('off') + .05 - S('kitchen')).toFixed(2), offset: 20 });
+CUES.push({ t: S('under'), type: 'lib', id: 'bsb-apartment-open-window', gain: .16, dur: +(S('off') + .05 - S('under')).toFixed(2), offset: 20 }); // V6: «постоянный шум до землетрясения, как утюг» — уличный фон шипел; на кухне только с толчков
 // v11: фоновые слои — тишина кухни ночью и холодильник гудят до блэкаута и обрываются вместе со светом; после — ветер и далёкая сирена
 { // v11b: фоновые слои оставлены (пользователь: «дополнительные что не мешали»)
 const OFF = S('off') + .05; // v13: быт обрывается вместе со светом
 CUES.push({ t: S('kitchen'), ...F('room-tone-quiet-apartment-kitchen-night-nice-with-distant-ci-5e75e7.mp3', 1.6, 2, OFF - S('kitchen'), .8, .05), dt: undefined });
-CUES.push({ t: S('kitchen'), ...F('refrigerator-humming-3777d8.mp3', 1.0, 0, Math.min(30, OFF - S('kitchen')), .8, .05), dt: undefined });
-CUES.push({ t: +(S('kitchen') + 30).toFixed(2), ...F('refrigerator-humming-3777d8.mp3', 1.0, 0, OFF - S('kitchen') - 30, .3, .05), dt: undefined });
+CUES.push({ t: S('kitchen'), ...F('refrigerator-humming-3777d8.mp3', .7, 0, Math.min(30, OFF - S('kitchen')), .8, .05), dt: undefined });
+CUES.push({ t: +(S('kitchen') + 30).toFixed(2), ...F('refrigerator-humming-3777d8.mp3', .7, 0, OFF - S('kitchen') - 30, .3, .05), dt: undefined });
 // убрано по отзыву «мешает, каша»: CUES.push({ t: +(OFF + .4).toFixed(2), ...F('howling-wind-7183a3.mp3', .28, 0, S('cta') - OFF - .4, 2.5, 1.5), dt: undefined });
 CUES.push({ t: +(S('wave') + 2).toFixed(2), ...F('180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .6, 10, 9, 2, 3), dt: undefined });
 // землетрясение-гул: от «под столом» до конца тряски
