@@ -1,0 +1,7 @@
+file '/home/user/video/projects/blackout/vo/proba-nar/v4/n1.wav'
+file '/home/user/video/projects/blackout/vo/proba-nar/v4/tmp/gap0.wav'
+file '/home/user/video/projects/blackout/vo/proba-nar/v4/n2b.wav'
+file '/home/user/video/projects/blackout/vo/proba-nar/v4/tmp/gap1.wav'
+file '/home/user/video/projects/blackout/vo/proba-nar/v4/n10.wav'
+file '/home/user/video/projects/blackout/vo/proba-nar/v4/tmp/gap2.wav'
+file '/home/user/video/projects/blackout/vo/proba-nar/v4/n11.wav'
