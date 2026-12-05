@@ -7,7 +7,7 @@ import { Person, Phone, PhoneGlow } from './rig';
 import { Kitchen, CityView, Layer, View, Hallway } from './sets';
 import { ChatScreen, ARU_HIST, ARU_TAXI } from './ui';
 import { Studio, Lower, TvFrame, MapNews } from './tv';
-import { Back } from './ShotsB';
+import { Back, JetBody } from './ShotsB';
 import { Trio } from './ShotsA';
 import { CLUE_TOTAL } from './timeline.mjs';
 import { usePlates, Cam, Landmark, WaveCity, Districts, softOff } from './plates';
@@ -50,6 +50,11 @@ export const Wave: React.FC<ShotP> = ({ t }) => {
   return (<AbsoluteFill><Frame bg="#03050b">
     {LM.map((l, i) => { if (!seg(l.a, l.b)) return null; const lt = t - l.a; const w = whip(lt, i % 2 ? -1 : 1); const [jx, jy, jz] = jolt(t, l.off);
       return <g key={i} transform={`translate(${w.x + jx},${jy})`} style={w.blur > .5 ? { filter: `blur(${w.blur}px)` } : undefined}><Cam z={lerp(1.08, 1.26, out(clamp(lt / (l.b - l.a)))) * jz} px={.5 + hx / 2500} py={l.py + hy / 2500} r={lerp(-.6, .6, clamp(lt / 2))}><Landmark lit={l.lit} dark={l.dark} on={softOff(t, l.off)} /></Cam></g>; })}
+    {/* V7: «пролетающий самолёт с КБТУ до Собора» — тот же истребитель без огней пролетает каждый ориентир слева направо, свет гаснет вслед за ним */}
+    {LM.map((l, i) => { if (!seg(l.a, l.b)) return null; const k = clamp((t - l.a - .05) / (l.off + .35 - l.a)); if (k <= 0 || k >= 1) return null;
+      const x = lerp(-320, 1400, k), y = lerp(560, 380, k) + Math.sin(t * 7) * 4;
+      return <g key={'j' + i}><g transform={`translate(${x},${y}) scale(${2.6 + i * .3}) rotate(-7)`} style={{ filter: 'brightness(.6) drop-shadow(0 4px 8px rgba(255,200,120,.3))' }}><JetBody t={t} /></g>
+        <path d={`M${x - 250},${y + 8} Q${x - 600},${y + 30} ${x - 1100},${y + 70}`} stroke="#9fb4d8" strokeWidth={12} opacity={.1} fill="none" style={{ filter: 'blur(6px)' }} /></g>; })}
     {/* районы: камера ведёт по городу слева направо, кварталы гаснут полосами */}
     {seg(D.a, D.b) && (() => { const w = whip(t - D.a, -1); return <g transform={`translate(${w.x},0)`} style={w.blur > .5 ? { filter: `blur(${w.blur}px)` } : undefined}><Cam z={1.75} px={lerp(.36, .62, clamp((t - D.a) / (D.b - D.a))) + hx / 2500} py={.47 + hy / 2500}><Districts lit="city-lit.jpg" dark="city-blackout.jpg" t={t} t0={D.t0} step={D.step} n={6} id="dst" /></Cam></g>; })()}
     {t >= W.a && (() => { const w = whip(t - W.a, 1); return <g transform={`translate(${w.x},0)`} style={w.blur > .5 ? { filter: `blur(${w.blur}px)` } : undefined}><Cam z={lerp(1.18, 1.05, ease(t, W.a, W.b))} px={.5 + hx / 2500} py={.45 + hy / 2500}><WaveCity lit="city-lit.jpg" dark="city-blackout.jpg" k={wk} t={t} id="wvm" />

@@ -3,6 +3,7 @@ import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { clamp, ease, handheld, io, lerp, mix, out, shake, spr, win, noise } from '../anim';
 import { Frame, tk, ShotP } from './common';
+import { VO_AT, D as VD } from './timeline.mjs';
 import { Person, Phone, PhoneGlow, LOOKS, lightOf, AruAvatar, RigDefs } from './rig';
 import { Back } from './ShotsB';
 import { CloseArm } from './arm';
@@ -316,6 +317,7 @@ export const AlikShot: React.FC<ShotP> = ({ t, T }) => {
     <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}><RigDefs id="rimCold" rim="#cfe4ff" />
       <ellipse cx={540} cy={1000} rx={700} ry={600} fill="#bfe0ff" opacity={.12} /><Back who="alik" x={560 + hx * 1.5} y={1480} s={1.75} t={t} turn={Math.sin(t * .9) * .25} /></svg>
   </AbsoluteFill>);
+  if (T >= VO_AT('n4') + VD.n4 * .55) return <PlanShot t={t} T={T} dur={0} />; /* V7: «У него всегда есть план — другой кадр, как он учится» */
   const lt = t - sw;
   return (<AbsoluteFill><Frame bg="#0c0e14">
     <g style={{ filter: 'blur(14px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 700, cy: 820, z: 1.4 }} /></g><rect width={1080} height={1920} fill="#000" opacity={.35} />
@@ -414,3 +416,40 @@ export const BurnShot: React.FC<ShotP> = ({ t, T }) => {
   </Frame><DiasTag t={t} a={.4} b={2.8} /></AbsoluteFill>);
 };
 
+
+// ── V7: «У него всегда есть план» — Алихан за столом учится: лампа, ноутбук, тетрадь, над столом доска с планом на стикерах (пункты зачёркиваются) ──
+const PLAN = [['ПН', 'пределы'], ['ВТ', 'производные'], ['СР', 'интегралы'], ['ЧТ', 'ряды'], ['ПТ', 'РУБЕЖКА 9:00']];
+export const PlanShot: React.FC<ShotP> = ({ t, T }) => {
+  const t0 = VO_AT('n4') + VD.n4 * .55; const lt = Math.max(0, T - t0); const v: View = { cx: 520, cy: 760, z: lerp(1.45, 1.58, clamp(lt / 3)) }; /* спиной за своим столом, как во всей серии; на «план» оборачивается к доске */
+  const done = Math.min(PLAN.length - 1, 2 + Math.floor(lt / .9));
+  return (<AbsoluteFill><Frame bg="#140f0c">
+    <Kitchen ironUp={false} t={t} v={v} mid={<><Layer v={v}>
+      {/* доска над столом: пробка, стикеры по дням, красная нитка к рубежке */}
+      <g transform="translate(500,500) scale(1.1)">
+        <rect x={-300} y={-150} width={600} height={300} rx={10} fill="#a8743f" stroke="#5a3a1c" strokeWidth={10} />
+        <rect x={-290} y={-140} width={580} height={280} fill="#b98450" opacity={.6} />
+        <text x={-270} y={-104} fontFamily="Unb" fontWeight={900} fontSize={30} fill="#2a1a0c">ПЛАН</text>
+        {PLAN.map(([d, w], i) => { const x = -270 + i * 110, y = -70 + (i % 2) * 22, last = i === PLAN.length - 1; const ok = i < done;
+          return <g key={i} transform={`translate(${x},${y}) rotate(${(i % 2 ? 3 : -3)})`}>
+            <rect width={98} height={98} fill={last ? '#ff8a8a' : ['#fff27a', '#9ee6a8', '#8fd0ff', '#ffc27a'][i % 4]} />
+            <circle cx={49} cy={6} r={6} fill="#c62828" />
+            <text x={49} y={36} textAnchor="middle" fontFamily="Int" fontWeight={800} fontSize={22} fill="#222">{d}</text>
+            <text x={49} y={66} textAnchor="middle" fontFamily="Int" fontWeight={600} fontSize={last ? 13 : 15} fill="#222">{w}</text>
+            {ok && <path d={`M10,60 L${10 + 78 * clamp((lt - (i - 2) * .9 + 1) / .3)},54`} stroke="#c62828" strokeWidth={5} strokeLinecap="round" />}
+            {ok && <path d="M66,80 l8,8 l16,-18" stroke="#2e9b5a" strokeWidth={6} fill="none" strokeLinecap="round" />}
+          </g>; })}
+        <path d="M-221,-60 Q0,40 270,-40" stroke="#c62828" strokeWidth={3} fill="none" opacity={.8} />
+      </g>
+    </Layer>
+      <Trio t={t} T={T} v={v} beka={false} dias={false} alik={{ desk: true, turn: -.6 + .35 * win(lt, .9, 1.2) * (1 - win(lt, 1.9, 2.2)) }} /></>} />
+  </Frame></AbsoluteFill>);
+};
+
+// ── V7: «Сам он — из Атырау» — крупно Бека на кухне (тот же свет и стакан), довольная улыбка, лёгкий наезд ──
+export const BekaAtShot: React.FC<ShotP> = ({ t, T }) => {
+  const v: View = { cx: 1150, cy: 700, z: lerp(1.75, 1.9, ease(t, 0, 2.4, io)) };
+  return (<AbsoluteFill><Frame bg="#1a1210">
+    <Kitchen ironUp={false} t={t} v={v} mt={t} mid={<Trio t={t} T={T} v={v}
+      beka={{ expr: 'smile', look: [0, 0], tilt: 3 * Math.sin(t * 2), arms: [{ hand: [-70, 500], pose: 'cup_grip', view: 'back' }, { hand: [70, 440], pose: 'relaxed', view: 'back' }] }} />} />
+  </Frame></AbsoluteFill>);
+};

@@ -11,7 +11,7 @@ import { Cook } from './cook';
 import { Captions, Hud, Post, BottomShade, Clues } from './ui';
 
 const MAP: Record<string, React.FC<any>> = {
-  cook: Cook, dosh: A.DoshShot, hook: A.Hook, title: A.Title, facade: A.FacadeShot, kitchen: A.KitchenShot, watch: A.WatchShot, alik: A.AlikShot, grandpa: A.GrandpaShot, iron: A.IronShot, chat: A.ChatShot, burn: A.BurnShot,
+  cook: Cook, dosh: A.DoshShot, hook: A.Hook, title: A.Title, facade: A.FacadeShot, kitchen: A.KitchenShot, bekaAt: A.BekaAtShot, watch: A.WatchShot, alik: A.AlikShot, grandpa: A.GrandpaShot, iron: A.IronShot, chat: A.ChatShot, burn: A.BurnShot,
   ...B.MAP_B, ...C.MAP_C,
 };
 const NO_HUD = ['cook', 'hook', 'title', 'black', 'end', 'cta', 'trio', 'split']; // V5: в сплит-экране HUD убран

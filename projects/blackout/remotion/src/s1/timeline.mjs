@@ -69,7 +69,7 @@ export const CAP = {
   b11: ['beka', 'ап-пе-{тита}...'], // V4: договаривает уже под тряску
   a12: ['alik', 'Тихо! {Слушайте.}'],
   d8: ['dias', 'Она {не отвечает}...'], // V5
-  n19: ['nar', 'Связи не было. Но свет ещё горел — и {работал телевизор}.'], // V5: «был один источник»
+  n19: ['nar', 'Связь исчезла полностью. Но {свет ещё оставался}.'], // V5: «был один источник»
   n21: ['nar', 'Что-то идёт {с запада}.'], // V6: на наезде к сообщению «с запада» (2:43)
   n20: ['nar', 'Темнота. Тишина. И в этой тишине — {шаги на лестнице}.'], // V5: тревога на чёрном
 };
@@ -85,7 +85,8 @@ export const SPEC = [
   // v16: «после адресника — изысканная готовка сверху, зум-аут — доширак»; шутка про говядину убрана
   ['cook', 5.0, [['b0', 1.75, { l: 1 }]], [[.05, 'swish-hard', .5], [.25, 'swish-hard', .5], [.45, 'swish-hard', .5], [.65, 'swish-hard', .5], [.9, 'whoosh-fast-soft', .35], [1.0, 'transform-fill', .45], [1.7, 'whoosh-fast-soft', .35], [1.85, 'oc-CERMImpt_CeramicSmallImpact_OS_01', .35], [2.6, 'whoosh-fast-soft', .35], [2.7, 'click-tap-medium', .3], [2.95, 'click-tap-medium', .3], [3.6, 'tone-ding-high', .5]], { clock: '19:58', net: 1 }],
   ['dosh', 2.0, [['n2', 1.5, { l: true }]], [[0, 'scratch', .6, { dur: .55 }], [.6, 'foley-glass-touch', .3], [1.3, 'foley-glass-touch', .25], [1.95, 'whoosh-fast-soft', .35]], { clock: '19:58', net: 1 }], // v18: наезд из общего в стакан → крупно → отъезд
-  ['kitchen', 3.6, [['n2b', 3.85]], [[0, 'bsb-apartment-closed-window', .35, { dur: 5.4 }]], { clock: '19:58', net: 1 }],
+  ['kitchen', +(D.n2 - .5 + .25).toFixed(2), [], [[0, 'bsb-apartment-closed-window', .35, { dur: 5.4 }]], { clock: '19:58', net: 1 }], // V7: кухня — до конца «Бека. Шутит…»
+  ['bekaAt', 2.0, [['n2b', .2]], [[0, 'bsb-apartment-closed-window', .3, { dur: 2.6 }], [.1, 'whoosh-fast-soft', .25]], { clock: '19:58', net: 1 }], // V7: «Сам он — из Атырау» — крупно Бека
   ['watch', 4.2, [['n3', .2], ['b2', AF('n3', .2)]], [[.2, 'phone-vibrate-hand', .7], [.6, 'phone-vibrate-hand', .7], [1.1, 'swipe-fast-soft', .6], [1.2, 'click-tap-firm', .5], [2.4, 'click-tap-medium', .4], [2.6, 'notification-message-out-clear', .3]], { clock: '19:58', net: 1 }],
   ['alik', 5.6, [['a1', .4], ['n4', AF('a1', .3)]], [[0, 'keyboard-letter-medium', .35], [.25, 'keyboard-letter-medium', .3], [.5, 'keyboard-letter-firm', .3], [1.0, 'keyboard-letter-medium', .3], [1.3, 'keyboard-letter-soft', .3]], { clock: '19:59', net: 1 }],
   ['grandpa', 4.4, [['n5', .5]], [[0, 'time-clock', .45, { dur: 5.8 }], [1.8, 'whoosh-fast-soft', .3], [2.15, 'click-clip-medium', .3], [2.39, 'click-clip-medium', .3], [2.63, 'click-clip-medium', .3], [2.87, 'click-clip-medium', .3], [3.11, 'click-clip-medium', .3], [3.35, 'click-clip-medium', .3]], { clock: '19:59', net: 1 }],
@@ -96,7 +97,6 @@ export const SPEC = [
   ['eat', 3.3, [['b10', .3], ['b11', 2.05]], [[.1, 'foley-fabric-slide', .5], [.35, 'impact-light-soft', .4], [.9, 'foley-glass-touch', .3], [1.65, 'bass-rumble-short', .4], [1.75, 'tinkle', .3, { dur: 1.3 }]], { clock: '20:00', net: 1 }],
   ['ripple', 2.2, [], [[0, 'bass-rumble-short', .4], [.1, 'rattle', .3, { dur: 2.0 }], [.3, 'tinkle', .3, { dur: 1.2 }], [.55, 'props-splash', .6], [.9, 'props-splash', .45], [1.4, 'props-splash', .35]], { clock: '20:00', net: 1 }],
   ['under', 2.4, [['b4', .2]], [[0, 'rattle', .25, { dur: 3.2 }], [.2, 'foley-fabric-slide', .6], [.25, 'impact-light-soft', .5]], { clock: '20:00', net: 1 }],
-  ['jet', 2.8, [], [[0, 'bsb-airplane-pass-1', .7, { offset: 3.4, dur: 4.2 }], [.7, 'impact-heavy-hard', .25], [.8, 'leaves', .3, { dur: 1.6 }]], { clock: '20:01', net: 1 }],
   // v16: ещё кадр — истребитель проносится над всем городом
   ['jetCity', 2.6, [['n8', .2]], [[0, 'jet', 1.0, { dur: 3.0, peak: .5 }], [.6, 'bass-rumble-medium', .35], [1.1, 'horn', .1, { dur: .4 }]], { clock: '20:01', net: 1 }],
   ['shake', 2.2, [['d2', .25]], [[0, 'rattle', .4, { dur: 1.2 }], [0, 'tinkle', .4, { dur: 1.2 }], [.05, 'impact-medium-firm', .45], [.4, 'foley-glass-touch', .35]], { clock: '20:01', net: 1 }],
@@ -106,7 +106,7 @@ export const SPEC = [
   // v17: сплит разбит на отдельные кадры: переписка → смарт-часы → часы деда встали → лица
   // v18d: «3 кадра отдельно не надо — всё в сплит-экран, потом в сплите их реакция»: переписка · часы-звонок маме · часы деда — одновременно
   ['trio', 7.3, [['d3', .3], ['b7', 2.1], ['n9', 3.9]], [['type', 0, .75, .3], [.85, 'notification-message-out-clear', .4], [1.3, 'oc-UIAlert_CasualPopsError_OS_01', .5], [1.9, 'tone', .16, { freq: 425, dur: .35 }], [2.6, 'tone', .16, { freq: 425, dur: .35 }], [3.3, 'tone', .16, { freq: 425, dur: .35 }], [3.75, 'oc-UIAlert_CasualPopsError_OS_01', .45], [3.9, 'time-clock', .5, { dur: 1.2 }], [5.15, 'impact-deep-soft', .45]], { clock: '20:02', net: 0 }],
-  ['split', 2.4, [['n19', .3]], [], { clock: '20:02', net: 0 }],
+  ['split', 1.6, [['n19', .1]], [], { clock: '20:02', net: 0 }],
   ['tvOn', 5.6, [['a7', .3]], [[1.6, 'click-rocker-firm', .6], [1.7, 'bsb-tv-zapping', .4, { dur: .5 }], [2.6, 'bsb-tv-zapping', .35, { dur: .3 }], [2.9, 'celebration-applause-small', .25, { dur: 1.1 }], [4.0, 'digital-static', .6], [4.15, 'impact-deep-firm', .6]], { clock: '20:02', net: 0 }],
   ['news', 5.6, [['t1', .15], ['t2', AF('t1', .15)]], [[0, 'bsb-tv-zapping', .1, { dur: .2 }], [2.2, 'siren', .3, { dur: 3.5, dist: .5 }], [2.2, 'crackle', .25, { dur: 4 }], [3.5, 'zap', .35]], { clock: '20:02', net: 0, speed: 1.3 }],
   ['map', 3.1, [['t3', .2]], [[.2, 'zap', .45], [1.4, 'cinematic-thunder-big', .3], [2.6, 'zap', .4], [3.2, 'digital-corrupt', .3]], { clock: '20:02', net: 0, speed: 1.3 }],
@@ -114,7 +114,7 @@ export const SPEC = [
   ['paper', 6.0, [['t4', .5], ['b8', AF('t4', .3)], ['n10', AF('b8', .2)]], [[.2, 'foley-paper-slide', .6], [4.0, 'bsb-heartbeat-slow', .5, { dur: 2 }], [4.1, 'impact-deep-soft', .5]], { clock: '20:02', net: 0 }],
   ['final', 0, [['t5', .2, { tail: 0 }]], [[0, 'hum50', .3, { dur: 2.6, attack: 2.0 }]], { clock: '20:02', clockAt: [[2.0, '20:03']], net: 0 }], // v14: обрыв на «н—», без паузы
   ['off', 4.0, [['a12', 1.6, { l: 1 }]], [[0, 'bsb-crt-off', .6], [0, 'powerdown', .38, { dur: 1 }], [.8, 'click-rocker-firm', .7], [1.05, 'click-latch-firm', .6], [1.3, 'click-latch-medium', .55], [1.6, 'impact-deep-hard', .3], [3.6, 'time-clock', .5, { dur: 4.2 }]], { clock: '20:03', net: 0 }],
-  ['wave', 9.0, [['w1', .4], ['w2', 3.0], ['n11', 5.6]], [[0, 'hum50', .16, { dur: 1.35 }], [1.3, 'impact-deep-soft', .4], [2.0, 'hum50', .16, { dur: .95 }], [2.9, 'impact-deep-soft', .42], [3.6, 'hum50', .18, { dur: .95 }], [4.5, 'impact-deep-soft', .45], [5.3, 'impact-deep-soft', 0.18], [5.66, 'impact-deep-soft', 0.21], [6.02, 'impact-deep-soft', 0.24], [6.38, 'impact-deep-soft', 0.27], [6.74, 'impact-deep-soft', 0.30], [7.1, 'impact-deep-soft', 0.33], [5.2, 'wind', .16, { dur: 4.6 }], [7.4, 'bass-rumble-long', .3], [8.6, 'impact-deep-soft', .4]], { clock: '20:03', net: 0 }],
+  ['wave', 9.0, [['w1', .4], ['w2', 3.0], ['n11', 5.6]], [[0, 'jet', .55, { dur: 1.5, peak: .5 }], [1.8, 'jet', .5, { dur: 1.3, peak: .5 }], [3.4, 'jet', .5, { dur: 1.3, peak: .5 }], [0, 'hum50', .16, { dur: 1.35 }], [1.3, 'impact-deep-soft', .4], [2.0, 'hum50', .16, { dur: .95 }], [2.9, 'impact-deep-soft', .42], [3.6, 'hum50', .18, { dur: .95 }], [4.5, 'impact-deep-soft', .45], [5.3, 'impact-deep-soft', 0.18], [5.66, 'impact-deep-soft', 0.21], [6.02, 'impact-deep-soft', 0.24], [6.38, 'impact-deep-soft', 0.27], [6.74, 'impact-deep-soft', 0.30], [7.1, 'impact-deep-soft', 0.33], [5.2, 'wind', .16, { dur: 4.6 }], [7.4, 'bass-rumble-long', .3], [8.6, 'impact-deep-soft', .4]], { clock: '20:03', net: 0 }],
   // v17 (правка: «один смотрит на улицу, что там тоже света нет, и отмечает в диалоге — Алихан»): новая реплика без голоса
   ['awin', 5.1, [['a13', 2.1]], [[.6, 'horn', .1, { dur: .4 }], [1.7, 'whoosh-fast-soft', .2], [3.5, 'foley-fabric-touch', .3]], { clock: '20:03', net: 0 }],
   ['go', 6.0, [['d8', .15], ['d4', AF('d8', .15)], ['d5', AF('d4', .2)]], [[2.1, 'foley-fabric-slide', .8], [2.3, 'foley-fabric-touch', .6], [2.7, 'impact-light-soft', .4], [0, 'time-clock', .25, { dur: 6.0 }]], { clock: '20:03', net: 0 }],

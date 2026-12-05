@@ -224,7 +224,7 @@ export const WindowShot: React.FC<ShotP> = ({ t, T }) => {
   if (!close) return (<AbsoluteFill><Frame bg="#0e1220">
     {/* v8: настоящий Алматы — Алатау, сталинки и панельки в кронах; самолёт — точка без огней над горами */}
     <Cam z={lerp(1.22, 1.3, t / 9)} px={lerp(.47, .53, t / 9)} py={.5}><PImg src="city-lit.jpg" />
-      {(() => { const k = clamp((t - .5) / 3.2); return k > 0 && k < 1 ? <g transform={`translate(${lerp(80, 1000, k)},${lerp(330, 300, k)}) scale(.5)`} fill="#05070c"><path d="M-40,0 L30,-4 L44,0 L30,4Z" /><path d="M-4,0 L-22,-22 L-12,-22 L12,0 L-12,22 L-22,22Z" /></g> : null; })()}</Cam>
+      {/* V7: «убрать маленький самолётик» — точки-самолёта над горами больше нет */}</Cam>
     <rect x={0} y={0} width={1080} height={1920} fill="none" stroke="#e9e2d6" strokeWidth={60} />{/* v11: та же рама, что на кухне: средний импост + фрамуга на 260/760 высоты, откосы */}
     <path d="M540,0 L540,1300 M0,445 L1080,445" stroke="#e9e2d6" strokeWidth={30} /><path d="M0,0 L60,60 L60,1300 L0,1300Z" fill="#d6cbb4" /><path d="M1080,0 L1020,60 L1020,1300 L1080,1300Z" fill="#b8aa90" />
     <rect x={0} y={1300} width={1080} height={620} fill="#3a2a20" />{/* V4: «окна разные: в общем на 4, в крупном на 5» — под подоконником стена, а не улица */}
