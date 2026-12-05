@@ -1,4 +1,5 @@
 import { VO_DUR } from './vo-dur.mjs';
+import { VO_ENV } from './vo-env.mjs';
 // «Блэкаут» с.1 «Тень над Алматы» v6 (2026-12-03): 2.5D; v11b — озвучка ElevenLabs (assets/vo11, scripts/vo-eleven.py). Реплики — субтитрами с биркой имени,
 // длительность реплики = время на чтение. Всё время в кадре (HUD, часы) — из одной функции clockAt.
 // SPEC: [id плана, мин. длительность, [[реплика, сдвиг | AF(после реплики)]], [[сдвиг, звук, громкость, доп.]], {clock, net}]
@@ -129,8 +130,8 @@ export const SPEC = [
   ['black', 1.9, [['n20', .15]], [[.9, 'oc-FEETHmn_ShoeConcreteWalk_OS_01', .3], [1.5, 'oc-FEETHmn_ShoeConcreteWalk_OS_02', .38], [2.1, 'oc-FEETHmn_ShoeConcreteWalk_OS_03', .46], [2.7, 'oc-FEETHmn_ShoeConcreteWalk_OS_01', .55], [3.3, 'oc-FEETHmn_ShoeConcreteWalk_OS_02', .65], [0, 'bsb-heartbeat-slow', .45, { dur: 4.2 }]], { clock: null }], // v15: саспенс по теме — гул ЛЭП и треск тока нарастают, обрыв в стук
   ['door', 5.0, [['d7', 1.45], ['a11', AF('d7', .2)]], [[0, 'knock', .75, { n: 1 }], [.22, 'knock', .75], [.42, 'knock', .75], [.6, 'knock', .75], [.78, 'knock', .75], [.98, 'knock', .75], [1.15, 'knock', .75], [1.3, 'knock', .75], [1.5, 'knock', .75], [1.68, 'knock', .75], [1.0, 'click-latch-medium', .4], [3.0, 'knock', .2], [3.25, 'knock', .2], [3.5, 'knock', .2], [0, 'bass-rumble-long', .22, { dur: 7.2 }], [1.8, 'bsb-heartbeat-slow', .3, { dur: 2.6 }], [4.4, 'mechanical-latch-light', .7], [4.5, 'rattle', .3, { dur: .8 }], [4.4, 'bsb-heartbeat-fast', .55, { dur: 2.8 }], [5.6, 'time-clock', .45, { dur: 1.6 }]], { clock: '20:03', net: 0 }],
   ['peep', 5.4, [['n18', .1], ['n16', AF('n18', .15)]], [[0, 'time-clock', .18, { dur: 5.6 }], [.2, 'foley-fabric-touch', .25], [1.2, 'crackle', .16, { dur: 1.0 }], [2.2, 'arc', .9], [2.22, 'zap', .5], [2.9, 'crackle', .14, { dur: 2.4 }], [3.2, 'bsb-breathing-man-slow', .35, { dur: 1.6 }], [0, 'bsb-heartbeat-fast', .5, { dur: 5.6 }], [3.0, 'bass-rumble-short', .45]], { clock: '20:03', net: 0 }],
-  ['end', 2.2, [], [[.12, 'knock', .8], [.62, 'knock', .8], [1.12, 'knock', .8], [.12, 'impact-deep-hard', .6], [1.12, 'impact-deep-hard', .7], [1.2, 'bass-808-long', .4]], { clock: null }],
-  ['cta', 5.0, [], [[.1, 'foley-paper-touch', .6], [.45, 'impact-light-soft', .5], [.55, 'foley-paper-touch', .6], [.9, 'impact-light-soft', .5], [1.0, 'foley-paper-touch', .6], [1.35, 'impact-light-soft', .5]], { clock: null }],
+  ['end', 2.0, /* V7f-2: CTA-доска продолжает этот кадр */ [], [[.12, 'knock', .8], [.62, 'knock', .8], [1.12, 'knock', .8], [.12, 'impact-deep-hard', .6], [1.12, 'impact-deep-hard', .7], [1.2, 'bass-808-long', .4]], { clock: null }],
+  ['cta', 5.50, [], [[0.45, 'click-clip-medium', .7], [0.47, 'foley-paper-touch', .5], [0.80, 'impact-light-soft', .5], [0.90, 'click-clip-medium', .7], [0.92, 'foley-paper-touch', .5], [1.25, 'impact-light-soft', .5], [1.35, 'click-clip-medium', .7], [1.37, 'foley-paper-touch', .5], [1.70, 'impact-light-soft', .5], [1.70, 'click-toggle-on-soft', .5], [1.63, 'whoosh-fast-soft', .12], [2.60, 'click-toggle-on-soft', .5], [2.53, 'whoosh-fast-soft', .12], [3.50, 'click-toggle-on-soft', .5], [3.43, 'whoosh-fast-soft', .12], [4.45, 'impact-light-soft', .45], [4.45, 'whoosh-fast-soft', .2], [0.40, 'click-clip-soft', .35], [0.55, 'click-clip-soft', .35], [0.75, 'click-clip-soft', .35], [1.00, 'click-clip-soft', .35], [1.20, 'click-clip-soft', .35], [0, 'whoosh-fast-soft', .15], [0, 'time-clock', .12, { dur: 5.5 }]], { clock: null }], // V7f-2: CTA — доска дела на двери (бирки приколоты, переписка, свет по биркам)
 ];
 
 // v14: info.speed — план проигрывается быстрее (время внутри плана, звуки и сдвиги реплик делятся на speed); vo[2].l — L-склейка
@@ -151,6 +152,8 @@ export const DUR = at;
 export const SHOT = Object.fromEntries(SHOTS.map(s => [s.id, s]));
 export const VO_AT = id => (VO.find(v => v.id === id) || { t: 0 }).t;
 // говорит ли персонаж сейчас (рот двигается, пока висит его реплика)
+/* V7f-2 липсинк: раскрытие рта 0…1 по огибающей голоса; null — герой сейчас не говорит */
+export const mouth = (who, T) => { const v = VO.find(v => v.who === who && T >= v.t && T < v.t + (VO_DUR[v.id] || v.d)); if (!v || !VO_ENV[v.id]) return null; return VO_ENV[v.id][Math.floor((T - v.t) * 30)] ?? 0; };
 export const talking = (who, T) => VO.some(v => v.who === who && T >= v.t && T < v.t + v.d - .25);
 
 // часы и сеть — единая функция для HUD и экранов телефонов
@@ -214,9 +217,9 @@ hitT('t-braam.wav', S('shake'), .55);                                          /
 hitT('t-pulse.wav', S('window') + .6, .2, S('trio') - S('window') - .6);       // пульс под окном и лентой
 // (m-darkest заменён продолжением Sonogram — см. выше)
 music('u-wasteland.mp3', S('wave') + .2, E('confess'), .3, 33);                // v15: вместо хоррор-трека — «мёртвый город» (тема блэкаута)
-CUES.push({ t: +(S('door') + 1.8).toFixed(2), type: 'file', path: M + 'u-wasteland.mp3', gain: +(.3 * MUS).toFixed(3), from: 0, dur: +(S('cta') + .3 - S('door') - 1.8).toFixed(2), fin: .8, fout: .9, voice: false }); // V6: «Day R 0–24 с 2:50 до 3:00» — кульминация                        // V6: «на 2:50 нужна фоновая» — тёмная тихая часть Sonogram под шаги, стук, глазок
-CUES.push({ t: +(S('cta') - .3).toFixed(2), type: 'file', path: M + 'u-wasteland.mp3', gain: +(.3 * MUS).toFixed(3), from: 47, dur: +(DUR - S('cta') + .3).toFixed(2), fin: .9, fout: 1.5, voice: false }); // CTA-фон (понравился); наплыв из кульминации
-CUES.push({ t: +(S('cta') - .45).toFixed(2), type: 'lib', id: 'whoosh-fast-soft', gain: .3 }); // звук перехода в CTA                            // V6: титр + CTA — подъём Wasteland (48–51 с)                   // финальный титр
+CUES.push({ t: +(S('door') + 1.8).toFixed(2), type: 'file', path: M + 'u-wasteland.mp3', gain: +(.3 * MUS).toFixed(3), from: 0, dur: +(S('cta') - .1 - S('door') - 1.8).toFixed(2), fin: .8, fout: 1.0, voice: false }); // V7f-2: «переход дверь → CTA плавнее» — уходит внахлёст // V6: «Day R 0–24 с 2:50 до 3:00» — кульминация                        // V6: «на 2:50 нужна фоновая» — тёмная тихая часть Sonogram под шаги, стук, глазок
+CUES.push({ t: +(S('cta') - .8).toFixed(2), type: 'file', path: M + 'u-wasteland.mp3', gain: +(.3 * MUS).toFixed(3), from: 46.6, dur: +(DUR - S('cta') + .8).toFixed(2), fin: 1.4, fout: 1.5, voice: false }); // CTA-фон (понравился); наплыв из кульминации
+/* V7f-2: резкий вжик перед CTA убран — переход плавный */ // звук перехода в CTA                            // V6: титр + CTA — подъём Wasteland (48–51 с)                   // финальный титр
 // (m-badthing / m-blackout в конце заменены треками пользователя)                           // CTA
 // стая ворон: гомон сотен птиц (собран из записи USGS, общественное достояние)
 CUES.push({ t: +(S('facade') + .2).toFixed(2), type: 'file', path: 'projects/blackout/assets/sfx/crows-flock.wav', gain: .8, from: 0, dur: 5.3, fin: .3, fout: .8, voice: false });

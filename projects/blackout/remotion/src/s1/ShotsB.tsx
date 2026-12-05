@@ -69,12 +69,20 @@ const BackSil: React.FC<{ who: Who; x: number; y: number; s?: number; rim?: stri
   const L = LOOKS[who]; const br = Math.sin(t * 2 + x) * 3; const c0 = '#07080d'; const c = col ? L.hair : c0; const cT = col ? L.top : c0, cS = col ? L.skin : c0;
   const hair = who === 'alik' ? <g>{[[-70, -40], [-60, -80], [-30, -105], [10, -112], [48, -98], [72, -66], [80, -30], [0, -70], [-36, -60], [40, -60]].map(([a, b], i) => <circle key={i} cx={a} cy={b} r={26} fill={c} />)}</g>
     : who === 'beka' ? null /* Бека — короткая стрижка: голова гладкая */
-    : <path d="M-94,14 Q-106,-60 -90,-112 Q-72,-152 -30,-160 L-12,-180 L6,-162 Q40,-176 72,-152 L84,-164 Q108,-122 102,-60 Q108,-8 98,32 L84,54 L72,32 L58,64 L42,38 L22,66 L2,42 L-20,66 L-40,38 L-58,64 L-72,32 L-86,52Z" fill={c} />; /* V4: «у Диаса со спины причёска как у Беки» — объёмная, пряди на затылке */
+    : <g>{/* V7f-2: «Диас спереди красавчик, со спины — волосы будто не его»: пышная мягкая шапка волос, взъерошенный верх, пряди на висках поверх ушей, затылок сужается к шее (без «пилы») */}
+      <path d="M-46,62 Q-70,52 -84,30 Q-104,8 -106,-36 Q-110,-92 -86,-126 Q-74,-150 -50,-158 Q-40,-178 -14,-172 Q2,-188 24,-176 Q48,-184 62,-162 Q88,-160 98,-128 Q114,-96 108,-40 Q106,8 86,30 Q72,52 46,62 Q38,74 24,70 Q12,80 0,72 Q-12,80 -24,70 Q-38,74 -46,62Z" fill={c} />
+      <path d="M-104,-28 Q-112,4 -96,26 L-84,14 Q-96,-6 -92,-30Z M104,-28 Q112,4 96,26 L84,14 Q96,-6 92,-30Z" fill={c} />
+      {!col && <g fill="none" stroke={rim} strokeLinecap="round" opacity={.38}>
+        <path d="M-6,-120 Q-46,-120 -78,-86 Q-94,-60 -96,-24" strokeWidth={3} /><path d="M6,-118 Q50,-118 80,-84 Q96,-56 98,-22" strokeWidth={3} />
+        <path d="M-2,-122 Q-30,-150 -48,-150" strokeWidth={2.5} /><path d="M4,-124 Q30,-152 56,-150" strokeWidth={2.5} /><path d="M-30,-96 Q-60,-70 -66,-30 Q-64,10 -52,40" strokeWidth={2} opacity={.6} />
+        <path d="M30,-96 Q62,-68 66,-28 Q64,12 50,42" strokeWidth={2} opacity={.6} /><path d="M-6,-110 Q-20,-60 -16,0 Q-12,40 -22,64" strokeWidth={2} opacity={.45} /><path d="M10,-110 Q22,-60 18,0 Q14,40 22,64" strokeWidth={2} opacity={.45} /></g>}</g>; /* V4: «у Диаса со спины причёска как у него» */
   return (<g transform={`translate(${x},${y + br}) scale(${s})`}>
     <g filter={col ? undefined : 'url(#rimCold)'}><path d={`M${-L.sw},${190} Q${-L.sw - 6},150 ${-L.sw * .62},140 L${L.sw * .62},140 Q${L.sw + 6},150 ${L.sw},190 L${L.sw * .95},700 L${-L.sw * .95},700Z`} fill={cT} />
       {col && <>{[-.5, 0, .5].map(k => <path key={k} d={`M${k * L.sw},150 L${k * L.sw * 1.05},700`} stroke={L.top2} strokeWidth={10} opacity={.5} />)}<path d={`M${-L.sw * .9},380 L${L.sw * .9},380 M${-L.sw * .92},560 L${L.sw * .92},560`} stroke={L.top2} strokeWidth={10} opacity={.45} />
         <path d={`M${-L.sw * .62},150 Q0,190 ${L.sw * .62},150`} stroke={L.top2} strokeWidth={14} fill="none" /></>}
-      <path d="M-34,60 L-36,150 L36,150 L34,60Z" fill={cS} /><g transform={`rotate(${turn * 8})`}><ellipse cx={0} cy={-10} rx={86} ry={106} fill={col ? cS : c} /><ellipse cx={-86} cy={6} rx={14} ry={22} fill={cS} /><ellipse cx={86} cy={6} rx={14} ry={22} fill={cS} />{col && <path d="M-88,-10 Q-96,-120 0,-128 Q96,-120 88,-10 Q90,40 60,70 Q0,92 -60,70 Q-90,40 -88,-10Z" fill={c} />}{hair}
+      <path d="M-34,60 L-36,150 L36,150 L34,60Z" fill={cS} />
+      {who === 'dias' && <><path d={`M-58,150 Q0,132 58,150 L62,124 Q0,104 -62,124Z`} fill={col ? L.top : c0} />{/* V7f-2: воротник-стойка спортивной куртки */}
+        {!col && <path d={`M-62,124 Q0,104 62,124 M-60,140 L${-L.sw * .98},176 M60,140 L${L.sw * .98},176 M${-L.sw * .98},200 L${-L.sw * .9},700 M${L.sw * .98},200 L${L.sw * .9},700`} stroke="#E9E2D2" strokeWidth={5} fill="none" opacity={.16} />}</>}<g transform={`rotate(${turn * 8})`}><ellipse cx={0} cy={-10} rx={86} ry={106} fill={col ? cS : c} /><ellipse cx={-86} cy={6} rx={14} ry={22} fill={cS} /><ellipse cx={86} cy={6} rx={14} ry={22} fill={cS} />{col && <path d="M-88,-10 Q-96,-120 0,-128 Q96,-120 88,-10 Q90,40 60,70 Q0,92 -60,70 Q-90,40 -88,-10Z" fill={c} />}{hair}
         {L.glasses && <path d="M-90,-4 L-60,-4 M60,-4 L90,-4" stroke="#222" strokeWidth={5} />}</g></g>
   </g>);
 };

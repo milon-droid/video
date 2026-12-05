@@ -46,7 +46,7 @@ const Bubble: React.FC<{ text: string[]; out?: boolean; st?: string }> = ({ text
   <div style={{ background: '#17212b', padding: '16px 18px', fontFamily: 'Int', fontSize: 28, color: '#e9eef3', lineHeight: 1.25 }}>
     <div style={{ background: out ? '#2b5278' : '#182533', borderRadius: 18, padding: '12px 16px' }}>{text.map((l, i) => <div key={i}>{l}</div>)}
       {st && <div style={{ marginTop: 6, fontSize: 22, color: '#ff6b6b', fontWeight: 700 }}>{st}</div>}</div></div>);
-const OnBoard: React.FC<{ t: number }> = ({ t }) => { const tt = t - CT - LEAD.board; const k = ease(t, CT, CT + LEAD.board + .1, io);
+export const OnBoard: React.FC<{ t: number }> = ({ t }) => { const tt = t - CT - LEAD.board; const k = ease(t, CT, CT + LEAD.board + .1, io);
   const thread = (x1: number, y1: number, x2: number, y2: number, at: number) => { const q = ease(tt, at, at + .4); return <line x1={x1} y1={y1} x2={lerp(x1, x2, q)} y2={lerp(y1, y2, q)} stroke="#c3141e" strokeWidth={4} opacity={.85} />; };
   return (<AbsoluteFill style={{ background: '#000' }}>
     <End t={t} T={t} dur={9} cta={k} ctaMode />

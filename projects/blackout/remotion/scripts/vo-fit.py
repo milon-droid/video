@@ -42,3 +42,4 @@ for k, (word, keep) in CUT.items():
     out[k] = round(dur(b), 2); print(k, 'обрыв на', word, tc)
 open(ROOT + '/remotion/src/s1/vo-dur.mjs', 'w').write('// длительности озвучки после подгонки (vo-fit.py)\nexport const VO_DUR = ' + json.dumps(out) + ';\n')
 subprocess.run(['python3', ROOT + '/remotion/scripts/vo-t4-glitch.py'], check=True)  # V7d: эфир рвётся — после каждой подгонки
+subprocess.run(['python3', ROOT + '/remotion/scripts/vo-env.py'], check=True)  # V7f-2: липсинк по огибающей голоса — после каждой подгонки
