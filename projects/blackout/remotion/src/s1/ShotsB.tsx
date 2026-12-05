@@ -257,7 +257,7 @@ export const FeedShot: React.FC<ShotP> = ({ t }) => { const [hx, hy, hr] = handh
 export const DChat: React.FC<ShotP> = ({ t, T }) => {
   const [hx, hy, hr] = handheld(t, 3, 'dc');
   if (t < 1.9) return (<AbsoluteFill><Frame bg="#100c0a">
-    <g style={{ filter: 'blur(16px)' }}><Kitchen t={t} v={{ cx: 1700, cy: 900, z: 1.3 }} routerRed /></g><rect width={1080} height={1920} fill="#000" opacity={.15} />
+    <g style={{ filter: 'blur(16px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 900, cy: 900, z: 1.3 }} noTable /></g><rect width={1080} height={1920} fill="#000" opacity={.08} />
     <g transform={`translate(${77 + hx},${-40 + hy}) scale(1.25)`}>
       {t < 9 ? <ChatScreen t={t} clock="20:01" net={0} msgs={[
         ...ARU_HIST, ...ARU_TAXI,
@@ -285,7 +285,7 @@ const CallScreen: React.FC<{ t: number }> = ({ t }) => (<g>
 export const Mama: React.FC<ShotP> = ({ t, T }) => {
   const close = t < .85 || t > 2.75; const [hx, hy] = handheld(t, 4, 'mm');
   if (close) return (<AbsoluteFill><Frame bg="#1a1210">{/* V4: свет ещё горит — без затемнения и холодного контура */}
-    <g style={{ filter: 'blur(14px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 1150, cy: 900, z: 1.4 }} noTable routerRed /></g><rect width={1080} height={1920} fill="#000" opacity={.08} />
+    <g style={{ filter: 'blur(14px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 900, cy: 900, z: 1.4 }} noTable /></g><rect width={1080} height={1920} fill="#000" opacity={.08} />
     <g transform={`translate(${470 + hx},${880 + hy}) scale(1.7) rotate(-8)`}>
       <CloseArm a={[-640, 10]} w={[330, -6]} r={190} cuff={.36} sleeve={LOOKS.beka.top} skin={LOOKS.beka.skin} pose="watch_check" view="back" flip={-1} lt={lightOf({})} id="mw">
         <g transform="rotate(90) scale(.6)"><WatchFace t={t} mode={t < 1.6 ? 'calling' : 'nonet'} wrist={232} /></g></CloseArm></g>
@@ -325,7 +325,7 @@ const ReactFace: React.FC<{ t: number; T: number; who: 'dias' | 'alik' | 'beka';
 const TRIO_AT = { d3: .3, b7: 2.1, n9: 3.9 };
 export const TrioSplit: React.FC<ShotP> = ({ t, T }) => { const act = t < TRIO_AT.b7 - .1 ? 0 : t < TRIO_AT.n9 - .1 ? 1 : 2;
   const rm = t - TRIO_AT.b7 + .9; const lm = rm < 1.6 ? Math.min(.8, Math.max(0, rm) * .5) : 2.8 + (rm - 1.6);
-  const dim = (i: number) => <div style={{ position: 'absolute', left: 0, top: i * 640, width: 1080, height: 640, background: '#000', opacity: i === [0, 2, 1][act] ? 0 : .25 }} />;
+  const dim = (i: number) => <div style={{ position: 'absolute', left: 0, top: i * 640, width: 1080, height: 640, background: '#000', opacity: i === [0, 2, 1][act] ? 0 : 0 /* V4: «тут всё ещё без света» — неактивные панели не темним */ }} />;
   return (<AbsoluteFill style={{ background: '#000' }}>
     <Pane i={0} y={1010}><DChat t={Math.min(1.85, t + .1)} T={T} dur={2} /></Pane>
     <Pane i={2} y={560}><Mama t={lm} T={T} dur={3} /></Pane>
