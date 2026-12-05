@@ -81,7 +81,7 @@ const Room: React.FC<{ v: View; dk: (c: string) => string; id: string; dark: num
 
 // стол — коробка по точкам S: столешница с клеёнкой, кромка, ножки; дошираки стоят на столешнице
 const TABLE = { x0: 720, x1: 1580, fb: 1.065, ff: 1.16, y: 760 }; // v16b: стол, стулья и коврик — на .04 вперёд («холодос не открыть»)
-const Table3: React.FC<{ v: View; dk: (c: string) => string; id: string; t: number; boxes: number; spill: number; tr: number }> = ({ v, dk, id, t, boxes, spill, tr }) => {
+const Table3: React.FC<{ v: View; dk: (c: string) => string; id: string; t: number; boxes: number; spill: number; tr: number; under?: React.ReactNode }> = ({ v, dk, id, t, boxes, spill, tr, under }) => {
   const S0 = Sx(v), S = (X: number, Y: number, f: number) => { const p = S0(X, Y, f); return [p[0] + tr, p[1]] as [number, number]; }; const { x0, x1, fb, ff, y } = TABLE;
   const legs = [[x0 + 30, fb + .005], [x1 - 30, fb + .005], [x0 + 30, ff - .005], [x1 - 30, ff - .005]];
   const cupF = [ff - .045, ff - .06, ff - .045]; const cupX = [x0 + 220, (x0 + x1) / 2, x1 - 220];
@@ -94,6 +94,7 @@ const Table3: React.FC<{ v: View; dk: (c: string) => string; id: string; t: numb
     <path d={pts([S(x0, y + 60, ff + .003), S(x1, y + 60, ff + .003), S(x1, y + 66, ff + .003), S(x0, y + 66, ff + .003)])} fill={dk('#8a7a60')} />
     {S(x0, y, fb)[0] > S(x0, y, ff)[0] && <path d={pts([S(x0, y, fb), S(x0, y, ff), S(x0, y + 60, ff), S(x0, y + 60, fb)])} fill={dk('#cfc6b0')} />}
     {S(x1, y, fb)[0] < S(x1, y, ff)[0] && <path d={pts([S(x1, y, fb), S(x1, y, ff), S(x1, y + 60, ff), S(x1, y + 60, fb)])} fill={dk('#b9ae96')} />}
+    {under}{/* v17: предметы на столе за стаканами (записка Алихана) */}
     {Array.from({ length: boxes }, (_, i) => { const f = cupF[i % 3], X = cupX[i % 3]; const [bx, by] = S(X, y - (spill ? Math.abs(Math.sin(t * 22 + i)) * 20 * spill : 0), f); const k = v.z * f;
       const [, ty] = S(X, y - 10, f - .012); const rim = Math.max(4, Math.abs(by - ty) * 1.6);
       return (<g key={i} transform={`translate(${bx},${by - 50 * k})`}><NoodleCup t={t + i} k={k * .224} fork={i === 1} dk={dk} /></g>); })}
@@ -102,10 +103,10 @@ const Table3: React.FC<{ v: View; dk: (c: string) => string; id: string; t: numb
 };
 
 export type KitchenP = { noTv?: boolean; t: number; v: View; dark?: number; tvOn?: React.ReactNode; tvLight?: number; swing?: number; mid?: React.ReactNode; front?: React.ReactNode; fore?: React.ReactNode;
-  noTable?: boolean; boxes?: number; jetShadow?: number; monitor?: boolean; ironOn?: number; routerRed?: boolean; city?: { wave?: number; jet?: number }; spill?: number; tremble?: number; noIron?: boolean; noBoard?: boolean; ironUp?: boolean };
+  noTable?: boolean; boxes?: number; jetShadow?: number; monitor?: boolean; ironOn?: number; routerRed?: boolean; city?: { wave?: number; jet?: number }; spill?: number; tremble?: number; noIron?: boolean; noBoard?: boolean; ironUp?: boolean; mt?: number; ironX?: number; under?: React.ReactNode };
 // v16b: до переключения на новости по телику идёт кулинарное шоу (S1 выставляет время ролика)
 export let KTV: number | null = null; export const setKtv = (x: number | null) => { KTV = x; };
-export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn: tvOn0, tvLight: tvL0 = 0, swing = 0, mid, front, fore, noTable, boxes = 3, jetShadow = 0, monitor = true, ironOn = 1, routerRed, city, spill = 0, tremble = 0, noIron, noBoard, ironUp = true, noTv }) => { usePlates(['city-lit.jpg', 'city-blackout.jpg']);
+export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn: tvOn0, tvLight: tvL0 = 0, swing = 0, mid, front, fore, noTable, boxes = 3, jetShadow = 0, monitor = true, ironOn = 1, routerRed, city, spill = 0, tremble = 0, noIron, noBoard, ironUp = true, noTv, mt, ironX, under }) => { usePlates(['city-lit.jpg', 'city-blackout.jpg']);
   const tvOn = tvOn0 ?? (KTV != null && dark < .5 ? <CookTV t={KTV} /> : undefined); const tvLight = tvOn0 ? tvL0 : tvOn ? Math.max(tvL0, .35) : tvL0;
   const id = useId().replace(/:/g, ''); const v = K2N(vOld); const dk = (c: string) => mix(c, '#04060c', dark * .9);
   const sw = Math.sin(t * 2.4) * swing; const tr = tremble ? Math.sin(t * 61) * tremble * v.z * 6 : 0;
@@ -197,7 +198,14 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn: tvOn0,
         <rect x={16} y={36} width={22} height={350} fill={dk('#4a3020')} /><rect x={522} y={36} width={22} height={350} fill={dk('#4a3020')} />
         <rect x={360} y={36} width={180} height={240} fill={dk('#6a4428')} /><rect x={372} y={56} width={156} height={90} rx={4} fill="none" stroke={dk('#4a2e1c')} strokeWidth={4} /><rect x={372} y={160} width={156} height={90} rx={4} fill="none" stroke={dk('#4a2e1c')} strokeWidth={4} />
         <rect x={90} y={-260} width={330} height={210} rx={12} fill="#15161b" /><rect x={102} y={-248} width={306} height={186} rx={4} fill={monitor ? '#dfe8f5' : '#07080b'} />
-        {monitor && <g fill="#3a4a6a" opacity={.85}>{Array.from({ length: 7 }, (_, i) => <rect key={i} x={118} y={-232 + i * 22} width={80 + hash(i) * 190} height={9} rx={3} />)}<text x={260} y={-80} fontFamily="JBM" fontSize={18} fill="#2b4a8a">∫ f(x)dx = F(b) − F(a)</text></g>}
+        {monitor && mt == null && <g fill="#3a4a6a" opacity={.85}>{Array.from({ length: 7 }, (_, i) => <rect key={i} x={118} y={-232 + i * 22} width={80 + hash(i) * 190} height={9} rx={3} />)}<text x={260} y={-80} fontFamily="JBM" fontSize={18} fill="#2b4a8a">∫ f(x)dx = F(b) − F(a)</text></g>}
+        {/* v17: «монитор неанимированный»: пока Алихан работает (mt задан) — конспект прокручивается, печатается строка, мигает каретка, двигается курсор-стрелка */}
+        {monitor && mt != null && (() => { const sc = (mt * 9) % 22, n = Math.floor(mt * 3); const typed = 40 + ((mt * 70) % 150); const cx = 330 + Math.sin(mt * .8) * 40, cy = -150 + Math.cos(mt * .6) * 30;
+          return <g><clipPath id={`mon${id}`}><rect x={102} y={-226} width={306} height={164} /></clipPath>
+            <rect x={102} y={-248} width={306} height={22} fill="#2b4a8a" /><circle cx={114} cy={-237} r={4} fill="#ff6b6b" /><circle cx={126} cy={-237} r={4} fill="#ffd25a" /><rect x={140} y={-242} width={120} height={10} rx={3} fill="#fff" opacity={.8} />
+            <g clipPath={`url(#mon${id})`} fill="#3a4a6a" opacity={.85}>{Array.from({ length: 9 }, (_, i) => <rect key={i} x={118} y={-218 + i * 22 - sc} width={80 + hash(i + n) * 190} height={9} rx={3} />)}</g>
+            <rect x={118} y={-84} width={typed} height={10} rx={3} fill="#1d3fa8" /><rect x={120 + typed} y={-88} width={3} height={18} fill="#111" opacity={Math.sin(mt * 12) > 0 ? 1 : 0} />
+            <path d={`M${cx},${cy} l0,22 l6,-5 l5,10 l4,-2 l-5,-10 l8,0Z`} fill="#fff" stroke="#111" strokeWidth={1.6} strokeLinejoin="round" /></g>; })()}
         {monitor && <rect x={70} y={-280} width={370} height={250} fill="#cfe4ff" opacity={.08} />}
         <rect x={230} y={-50} width={50} height={50} fill="#15161b" /><rect x={140} y={-14} width={190} height={14} rx={6} fill="#22232a" />
         <path d="M520,0 L500,-170 L440,-210" fill="none" stroke={dk('#2a2a2a')} strokeWidth={10} /><path d="M410,-230 l60,-10 l10,40 l-60,10Z" fill={dk('#3a6a4a')} />
@@ -234,9 +242,9 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn: tvOn0,
     {mid}
     {/* гладильная доска перед Диасом (по новой шкале: высота ≈ 0.9 м) */}
     <Layer v={v} f={1.03}>
-      {!noBoard && <g transform="translate(1620,740)"><IronBoard t={t} dk={dk} ix={noIron ? null : ironUp ? 95 : 190} ironOn={ironOn > .5 && dark < .5 ? 1 : 0} up={ironUp ? 1 : 0} burn={ironUp ? 1 : 0} /></g>}
+      {!noBoard && <g transform="translate(1620,740)"><IronBoard t={t} dk={dk} ix={noIron ? null : ironX ?? (ironUp ? 95 : 190)} ironOn={ironOn > .5 && dark < .5 ? 1 : 0} up={ironUp ? 1 : 0} burn={ironUp ? 1 : 0} /></g>}
     </Layer>
-    {!noTable && <Table3 v={v} dk={dk} id={id} t={t} boxes={boxes} spill={spill} tr={tr} />}
+    {!noTable && <Table3 v={v} dk={dk} id={id} t={t} boxes={boxes} spill={spill} tr={tr} under={under} />}
     {front}
     {/* v11: люстра с объёмом — латунный купол, цепь, шар-корпус, три изогнутых рожка, матовые плафоны-тюльпаны с градиентом, хрусталь */}
     <Layer v={v} f={1.07}>

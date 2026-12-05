@@ -64,14 +64,51 @@ const Dish: React.FC<{ t: number; sauce: number; garnish: number }> = ({ t, sauc
   </g>);
 };
 
-// доска: томат режется (нож сверху бьёт ритмично), ломтики отъезжают
-const Board: React.FC<{ t: number }> = ({ t }) => { const chop = Math.floor(t / .2), ph = (t % .2) / .2; const kx = -40 + chop * 34; const up = ph < .5 ? 1 - ph * 2 : (ph - .5) * 2;
+// доска v17 (правка: «первый кадр с готовкой — лучше нарисованным и детальнее»): толстая торцевая доска с волокнами и сучками,
+// глянцевый томат с семечками и соком, огурец с семенами, пучок зелёного лука, чеснок, креветки в миске, полотенце, соль; нож с бликом
+const SEEDS = Array.from({ length: 9 }, (_, i) => [Math.cos(i * .7) * 18 * (i % 2 ? 1 : -1), -110 + i * 26]);
+const Board: React.FC<{ t: number }> = ({ t }) => { const chop = Math.floor(t / .2), ph = (t % .2) / .2; const kx = -40 + chop * 34; const up = ph < .5 ? 1 - ph * 2 : (ph - .5) * 2; const hitK = Math.max(0, 1 - ph * 5);
   return (<g>
-    <rect x={-520} y={-720} width={1040} height={1440} rx={40} fill="#b07a46" /><g opacity={.25}>{Array.from({ length: 22 }, (_, i) => <path key={i} d={`M-520,${-700 + i * 66} Q0,${-690 + i * 66 + Math.sin(i) * 20} 520,${-700 + i * 66}`} stroke="#6e4220" strokeWidth={3} fill="none" />)}</g>
-    {Array.from({ length: 6 }, (_, i) => <g key={i} transform={`translate(${-300 + i * 22},${320 + i * 8})`}><circle r={62} fill="#2f6e2a" /><circle r={55} fill="#cfe6a0" /><circle r={30} fill="#e8f4c8" /></g>)}
-    <g transform="translate(160,-60)"><circle r={150} fill="#c8241c" /><circle cx={-40} cy={-50} r={40} fill="#fff" opacity={.18} /><path d="M0,-20 l-20,-30 M0,-20 l24,-26 M0,-20 l-30,6 M0,-20 l28,8" stroke="#3e8a2e" strokeWidth={10} strokeLinecap="round" /></g>
-    {Array.from({ length: Math.min(chop, 5) }, (_, i) => <g key={'sl' + i} transform={`translate(${-120 - i * 70},${-60 + i * 12}) rotate(${-8 - i * 4})`}><ellipse rx={40} ry={146} fill="#c8241c" /><ellipse rx={32} ry={136} fill="#ee5a40" />{[-60, 0, 60].map(y => <ellipse key={y} cx={0} cy={y} rx={10} ry={18} fill="#ffd9a0" />)}</g>)}
-    <g transform={`translate(${kx + 20},${-70}) scale(${1 + up * .12})`}><rect x={-14} y={-420} width={28} height={250} rx={10} fill="#1a1a1e" /><path d="M-18,-170 L18,-170 L26,240 Q0,280 -10,240Z" fill="#d8dde3" /><path d="M10,-170 L26,240" stroke="#fff" strokeWidth={4} opacity={.7} /></g>
+    <defs><linearGradient id="bdW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#c48a52" /><stop offset=".5" stopColor="#b07a46" /><stop offset="1" stopColor="#8e5c30" /></linearGradient>
+      <radialGradient id="bdTom" cx=".38" cy=".32" r=".75"><stop offset="0" stopColor="#ff6a4a" /><stop offset=".55" stopColor="#d22a1c" /><stop offset="1" stopColor="#7e120c" /></radialGradient>
+      <radialGradient id="bdCut" cx=".5" cy=".5" r=".55"><stop offset="0" stopColor="#ff8a62" /><stop offset=".7" stopColor="#e2422c" /><stop offset="1" stopColor="#b01e14" /></radialGradient></defs>
+    {/* столешница: тёмный камень по краям */}
+    <rect x={-900} y={-1200} width={1800} height={2400} fill="#2a2522" />{Array.from({ length: 30 }, (_, i) => <circle key={i} cx={-880 + (i * 337) % 1760} cy={-1180 + (i * 211) % 2360} r={3 + i % 4} fill="#3a3430" />)}
+    {/* полотенце в клетку слева снизу */}
+    <g transform="translate(-560,560) rotate(-12)"><rect x={-220} y={-160} width={440} height={320} rx={16} fill="#efe8dc" />{[-120, -40, 40, 120].map(x => <rect key={x} x={x - 12} y={-160} width={24} height={320} fill="#c8302c" opacity={.55} />)}{[-80, 0, 80].map(y => <rect key={y} x={-220} y={y - 12} width={440} height={24} fill="#c8302c" opacity={.45} />)}</g>
+    {/* доска: торец (толщина) + тень */}
+    <rect x={-500} y={-690} width={1040} height={1440} rx={40} fill="#000" opacity={.45} transform="translate(26,34)" />
+    <rect x={-520} y={-700} width={1040} height={1460} rx={40} fill="#6e4422" /><rect x={-520} y={-720} width={1040} height={1440} rx={40} fill="url(#bdW)" />
+    <g opacity={.28}>{Array.from({ length: 30 }, (_, i) => <path key={i} d={`M-520,${-700 + i * 48} Q-200,${-690 + i * 48 + Math.sin(i * 1.3) * 26} 100,${-700 + i * 48 + Math.sin(i) * 14} T520,${-700 + i * 48}`} stroke="#5e3618" strokeWidth={i % 4 ? 2 : 4} fill="none" />)}</g>
+    {[[-300, -480], [330, 420]].map(([x, y], i) => <g key={i} transform={`translate(${x},${y})`} opacity={.5}><ellipse rx={34} ry={20} fill="#6a3c1a" /><ellipse rx={18} ry={10} fill="#4e2a10" /><ellipse rx={60} ry={34} fill="none" stroke="#6a3c1a" strokeWidth={3} /></g>)}
+    {Array.from({ length: 14 }, (_, i) => <path key={'sc' + i} d={`M${-400 + (i * 173) % 800},${-500 + (i * 311) % 1000} l${30 + i % 3 * 20},${-6 + i % 5}`} stroke="#e9c08a" strokeWidth={2} opacity={.5} />)}
+    <rect x={-520} y={-720} width={1040} height={18} rx={9} fill="#e0aa70" opacity={.6} />
+    {/* огурец: целый + кружки с семенами */}
+    <g transform="translate(-330,560) rotate(-14)"><rect x={-40} y={-200} width={120} height={330} rx={60} fill="#2a5e22" />{[-150, -90, -30, 30, 90].map(y => <circle key={y} cx={20 + (y % 60 ? 14 : -14)} cy={y} r={5} fill="#7ab040" />)}<path d="M-10,-170 L-10,100" stroke="#5a9a3a" strokeWidth={8} opacity={.5} /></g>
+    {Array.from({ length: 6 }, (_, i) => <g key={i} transform={`translate(${-160 + i * 26},${360 + i * 10})`}><circle r={64} fill="#2f6e2a" /><circle r={57} fill="#cfe6a0" /><circle r={34} fill="#e8f4c8" />{Array.from({ length: 6 }, (_, j) => <ellipse key={j} cx={Math.cos(j) * 18} cy={Math.sin(j) * 18} rx={3} ry={6} fill="#f6fbe4" transform={`rotate(${j * 60} ${Math.cos(j) * 18} ${Math.sin(j) * 18})`} />)}<circle cx={-20} cy={-24} r={10} fill="#fff" opacity={.35} /></g>)}
+    {/* пучок зелёного лука справа снизу */}
+    <g transform="translate(330,520) rotate(24)">{Array.from({ length: 7 }, (_, i) => <g key={i}><path d={`M${i * 10 - 30},-260 L${i * 6 - 18},140`} stroke={i % 2 ? '#3e9a32' : '#58b440'} strokeWidth={14} strokeLinecap="round" /><path d={`M${i * 6 - 18},140 L${i * 5 - 15},210`} stroke="#f2f5e6" strokeWidth={16} strokeLinecap="round" /></g>)}<rect x={-40} y={110} width={60} height={20} rx={6} fill="#c8302c" /></g>
+    {/* чеснок */}
+    <g transform="translate(360,-470)"><path d="M0,-70 Q60,-60 70,10 Q60,70 0,74 Q-60,70 -70,10 Q-60,-60 0,-70Z" fill="#f6f0e2" />{[-34, 0, 34].map(x => <path key={x} d={`M${x},-60 Q${x + 14},0 ${x},70`} stroke="#d8ccb2" strokeWidth={3} fill="none" />)}<path d="M0,-70 l-6,-24 l12,0Z" fill="#c9b894" /></g>
+    {/* миска с креветками слева сверху */}
+    <g transform="translate(-340,-460)"><circle r={150} fill="#000" opacity={.35} transform="translate(14,18)" /><circle r={150} fill="#f2efe8" /><circle r={128} fill="#d9d4ca" />
+      {[[-50, -30, -20], [40, -50, 40], [50, 40, 150], [-40, 50, 210], [0, 0, 90]].map(([x, y, r], i) => <g key={i} transform={`translate(${x},${y}) rotate(${r})`}><path d="M-34,10 Q-40,-28 2,-32 Q38,-30 40,4 Q30,-10 4,-12 Q-22,-10 -22,14Z" fill="#f08a5a" /><path d="M38,2 l16,-10 l2,18Z" fill="#e8502a" /><path d="M-30,6 Q-32,-20 0,-26" stroke="#ffe0c8" strokeWidth={3} fill="none" /></g>)}</g>
+    {/* томат: глянец, плодоножка, сок */}
+    <g transform="translate(160,-60)"><circle r={150} fill="#000" opacity={.3} transform="translate(16,20)" /><circle r={150} fill="url(#bdTom)" /><ellipse cx={-52} cy={-62} rx={46} ry={30} fill="#fff" opacity={.35} transform="rotate(-30 -52 -62)" /><circle cx={-20} cy={-90} r={10} fill="#fff" opacity={.6} />
+      <path d="M0,-20 l-20,-30 M0,-20 l24,-26 M0,-20 l-30,6 M0,-20 l28,8" stroke="#3e8a2e" strokeWidth={10} strokeLinecap="round" /><circle cy={-20} r={10} fill="#2e6a22" /></g>
+    {chop > 0 && <ellipse cx={-60} cy={40} rx={60 + Math.min(chop, 5) * 18} ry={30} fill="#d8301e" opacity={.22} />}
+    {Array.from({ length: Math.min(chop, 5) }, (_, i) => <g key={'sl' + i} transform={`translate(${-120 - i * 70},${-60 + i * 12}) rotate(${-8 - i * 4})`}><ellipse rx={42} ry={148} fill="#a8160e" /><ellipse rx={34} ry={138} fill="url(#bdCut)" />
+      <path d="M0,-120 L0,120" stroke="#ffc0a0" strokeWidth={6} opacity={.6} />{SEEDS.map(([x, y], j) => <ellipse key={j} cx={x} cy={y} rx={6} ry={9} fill="#ffe2b0" stroke="#e8a060" strokeWidth={1.5} />)}<ellipse cx={-12} cy={-80} rx={8} ry={30} fill="#fff" opacity={.25} /></g>)}
+    {/* капли сока при ударе */}
+    {chop > 0 && hitK > 0 && Array.from({ length: 5 }, (_, i) => <circle key={'d' + i} cx={kx + 20 - 30 + i * 16 - ph * 60 * (i - 2)} cy={-90 - ph * 160 + ph * ph * 300} r={5 + i % 2 * 3} fill="#e8402a" opacity={hitK} />)}
+    {/* соль щепоткой */}
+    {Array.from({ length: 30 }, (_, i) => <rect key={'s' + i} x={-60 + (i * 47) % 260} y={-250 + (i * 83) % 180} width={4} height={4} fill="#fff" opacity={.7} transform={`rotate(${i * 30} ${-60 + (i * 47) % 260} ${-250 + (i * 83) % 180})`} />)}
+    {/* нож: рукоять с заклёпками, лезвие с бликом и фаской */}
+    <g transform={`translate(${kx + 20},${-70}) scale(${1 + up * .12})`}><rect x={-18} y={-450} width={36} height={280} rx={14} fill="#000" opacity={.35} transform="translate(20,30)" />
+      <rect x={-16} y={-440} width={32} height={270} rx={12} fill="#1e1a1a" />{[-400, -320, -240].map(y => <circle key={y} cy={y} r={6} fill="#c9c2b4" />)}<rect x={-20} y={-178} width={40} height={14} rx={4} fill="#9aa0a8" />
+      <path d="M-18,-166 L18,-166 L28,240 Q0,286 -12,240Z" fill="#cfd5dc" /><path d="M-18,-166 L-6,-166 L-2,250 Q-10,250 -12,240Z" fill="#eef2f6" /><path d="M14,-160 L26,236" stroke="#fff" strokeWidth={4} opacity={.8} /></g>
+    <rect x={-900} y={-1200} width={1800} height={2400} fill="url(#ckVig)" />
+    <defs><radialGradient id="ckVig" cx=".5" cy=".5" r=".55"><stop offset=".55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".6" /></radialGradient></defs>
   </g>); };
 
 // макро-план блюда в кадре 1080×1920 (z — крупность)
@@ -219,4 +256,46 @@ export const CookTV: React.FC<{ t: number }> = ({ t }) => {
     <rect x={40} y={1220} width={420} height={70} rx={6} fill="#120e0a" opacity={.85} /><rect x={40} y={1220} width={10} height={70} fill="#c9a45a" />
     <text x={70} y={1268} fontFamily="Mont" fontWeight={800} fontSize={34} fill="#c9a45a" letterSpacing={3}>{name}</text>
     {u < .2 && <rect x={0} y={580} width={1080} height={760} fill="#fff" opacity={(.2 - u) * 3} />}</svg>);
+};
+
+// ── v17 (правка: «перед общим планом — детальнее доширак, его содержимое, зум-аут на общий»): стакан сверху, кипяток только залит —
+// кудрявая лапша, кубики моркови, кольца лука, капуста, соевые кусочки, капли масла, перец; вилка; крышка отогнута. Камера отъезжает.
+const DN = Array.from({ length: 26 }, (_, i) => { const a = RND(i + 200) * 6.28, r = 20 + Math.sqrt(RND(i + 210)) * 190, L = 70 + RND(i + 220) * 60, an = RND(i + 230) * 360;
+  let d = ''; for (let j = 0; j <= 16; j++) { const x = -L + 2 * L * j / 16, y = Math.sin(j * 1.9 + i) * 9; d += (j ? ' L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1); } return { x: Math.cos(a) * r, y: Math.sin(a) * r, an, d }; });
+const BITS = Array.from({ length: 46 }, (_, i) => { const a = RND(i + 300) * 6.28, r = 20 + Math.sqrt(RND(i + 310)) * 200; return { x: Math.cos(a) * r, y: Math.sin(a) * r, k: i % 5, rot: RND(i + 320) * 360, s: .8 + RND(i + 330) * .5 }; });
+export const DoshMacro: React.FC<{ t: number; T: number; dur: number }> = ({ t, dur }) => {
+  const z = lerp(2.1, .82, ease(t, .15, dur, io)); const sw = t * 9; const stir = Math.sin(t * 3) * 8;
+  return (<AbsoluteFill style={{ background: '#1a120e' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
+    <defs><radialGradient id="dmBroth" cx=".45" cy=".42" r=".6"><stop offset="0" stopColor="#f0a64a" /><stop offset=".7" stopColor="#d07a28" /><stop offset="1" stopColor="#9a4e16" /></radialGradient>
+      <clipPath id="dmIn"><circle r={238} /></clipPath><radialGradient id="dmLamp" cx=".5" cy=".42" r=".7"><stop offset="0" stopColor="#fff1d6" stopOpacity=".16" /><stop offset="1" stopColor="#000" stopOpacity=".6" /></radialGradient></defs>
+    <g transform={`translate(540,900) scale(${z})`}>
+      {/* скатерть кухонного стола */}
+      <rect x={-1400} y={-2000} width={2800} height={4000} fill="#e9dfc8" />{Array.from({ length: 40 }, (_, i) => <rect key={i} x={-1400 + i * 70} y={-2000} width={30} height={4000} fill="#d9cdb2" opacity={.5} />)}
+      {/* записка Алихана — за стаканом (как в общем и крупном) */}
+      <g transform="translate(-120,-470) rotate(-6)"><rect x={-170} y={-90} width={340} height={180} fill="#f6f3ea" />{[0, 1, 2, 3].map(i => <path key={i} d={`M-150,${-60 + i * 34} l${[230, 180, 260, 120][i]},0`} stroke="#1d3fa8" strokeWidth={5} />)}</g>
+      {/* стакан: тень, белый край, внутри бульон */}
+      <circle r={300} fill="#000" opacity={.25} transform="translate(30,40)" style={{ filter: 'blur(20px)' }} />
+      <circle r={282} fill="#c8202c" /><circle r={270} fill="#f5c83a" /><circle r={258} fill="#f4efe6" /><circle r={246} fill="#d8cfc0" />
+      <g clipPath="url(#dmIn)"><circle r={240} fill="url(#dmBroth)" />
+        <g transform={`rotate(${sw})`}>
+          {DN.map((n, i) => <g key={i} transform={`translate(${n.x},${n.y}) rotate(${n.an})`}><path d={n.d} stroke="#a8641e" strokeWidth={15} fill="none" strokeLinecap="round" opacity={.55} transform="translate(2,4)" /><path d={n.d} stroke={i % 3 ? '#f2d488' : '#e6c070'} strokeWidth={12} fill="none" strokeLinecap="round" /><path d={n.d} stroke="#fff6d8" strokeWidth={3} fill="none" opacity={.6} transform="translate(0,-3)" /></g>)}
+          {BITS.map((b, i) => <g key={'b' + i} transform={`translate(${b.x},${b.y}) rotate(${b.rot}) scale(${b.s})`}>
+            {b.k === 0 && <><rect x={-9} y={-9} width={18} height={18} rx={3} fill="#f07a1e" /><rect x={-9} y={-9} width={18} height={6} rx={2} fill="#ffa858" /></>}
+            {b.k === 1 && <circle r={10} fill="none" stroke="#5cb83a" strokeWidth={5} />}
+            {b.k === 2 && <path d="M-16,-6 Q0,-14 16,-4 L12,8 Q0,2 -14,8Z" fill="#e6efc0" opacity={.9} />}
+            {b.k === 3 && <path d="M-12,-8 Q4,-14 12,-2 Q10,12 -4,12 Q-14,6 -12,-8Z" fill="#8a5a32" />}
+            {b.k === 4 && <rect x={-5} y={-2} width={10} height={4} fill="#c8241c" />}</g>)}
+          {/* капли масла на поверхности */}
+          {Array.from({ length: 18 }, (_, i) => <circle key={'o' + i} cx={Math.cos(i * 2.1) * (30 + (i * 37) % 180)} cy={Math.sin(i * 2.1) * (30 + (i * 37) % 180)} r={6 + i % 4 * 3} fill="#ffe08a" opacity={.5} stroke="#fff3c0" strokeWidth={1.5} />)}</g>
+        <path d="M-180,-120 Q-60,-210 90,-190" stroke="#fff" strokeWidth={14} opacity={.16} fill="none" strokeLinecap="round" /></g>
+      {/* крышка отогнута назад: фольга с дизайном доширака */}
+      <g transform="translate(150,-250) rotate(28)"><path d="M-200,-10 Q0,-60 200,-10 L180,-150 Q0,-210 -180,-150Z" fill="#c8202c" /><path d="M-170,-60 Q0,-100 170,-60 L160,-110 Q0,-150 -160,-110Z" fill="#f5c83a" />
+        <text x={0} y={-80} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={36} fill="#8a1016" transform="rotate(-2)">ДОШИРАК</text><path d="M-200,-10 Q0,-60 200,-10" stroke="#e8e2d6" strokeWidth={6} fill="none" /></g>
+      {/* пластиковая вилка в лапше, чуть покачивается */}
+      <g transform={`rotate(${-35 + stir * .2})`}><rect x={-10} y={-40 + stir} width={20} height={430} rx={8} fill="#000" opacity={.2} transform="translate(14,18)" /><rect x={-10} y={-40 + stir} width={20} height={430} rx={8} fill="#f8f8f6" />{[-8, -3, 2, 7].map(x => <rect key={x} x={x - 1.5} y={-90 + stir} width={4} height={56} fill="#f2f2f0" opacity={.7} />)}<rect x={-4} y={0 + stir} width={4} height={380} fill="#fff" opacity={.8} /></g>
+      {/* пар */}
+      {Array.from({ length: 7 }, (_, i) => { const p = (t * .45 + i / 7) % 1; return <ellipse key={'st' + i} cx={Math.sin(i * 2 + p * 5) * 120} cy={-p * 240} rx={70 + p * 90} ry={50 + p * 60} fill="#fff" opacity={.2 * Math.sin(p * Math.PI)} style={{ filter: 'blur(16px)' }} />; })}
+    </g>
+    <rect width={1080} height={1920} fill="url(#dmLamp)" />
+  </svg></AbsoluteFill>);
 };
