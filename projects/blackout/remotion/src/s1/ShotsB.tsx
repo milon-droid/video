@@ -80,14 +80,14 @@ const BackSil: React.FC<{ who: Who; x: number; y: number; s?: number; rim?: stri
 // ── 11. РЯБЬ: вода в коробке доширака, вилка дрожит ──
 // v16: «Бека садится кушать, собирается положить лапшу — суп проливается; сначала внимание на доширак»
 export const Eat: React.FC<ShotP> = ({ t, T }) => {
-  const put = ease(t, .55, .95), sit = ease(t, 0, .45, out), lift = ease(t, .5, 1.2, io), drop = ease(t, 1.55, 1.8); const a = ease(t, 1.1, 2.0);
+  const put = ease(t, .55, .95), sit = ease(t, 0, .45, out), lift = ease(t, .5, 1.2, io), drop = ease(t, 1.55, 1.8); const a = ease(t, 1.6, 2.5); /* V4: «Приятного нам…» — пауза — гул/тряска — «ап-пе-тита» */
   const v: View = { cx: 1150, cy: 880, z: lerp(1.15, 1.3, ease(t, 0, 2.4)), dy: 60 };
   const fork = <g transform="rotate(180)"><rect x={-4} y={-150} width={8} height={130} rx={4} fill="#e9edf2" />{[-6, -2, 2, 6].map(x => <rect key={x} x={x - 1.5} y={-20} width={3} height={26} fill="#dfe4ea" />)}
     <path d={`M-14,${8 + drop * 40} q6,30 0,60 M-4,${10 + drop * 40} q-6,34 2,70 M6,${8 + drop * 40} q6,30 -2,64 M14,${10 + drop * 40} q-4,24 2,52`} stroke="#f3d98e" strokeWidth={5} fill="none" strokeLinecap="round" opacity={1 - drop} /></g>;
   return (<AbsoluteFill><Frame bg="#1a1210">
-    <Kitchen ironUp={false} t={t} v={v} spill={a * .6} noPuddle mid={<Trio t={t} T={T} v={v} beka={{ y: lerp(760, 910, sit), pose: 'sit', noFloor: sit < 1, expr: t < 1.4 ? 'grin' : 'worried', look: t < 1.4 ? [.2, .2] : [.1, 1], hx: .1,
+    <Kitchen ironUp={false} t={t} v={v} spill={a * .6} noPuddle mid={<Trio t={t} T={T} v={v} beka={{ y: lerp(760, 910, sit), pose: 'sit', noFloor: sit < 1, expr: t < 1.8 ? 'grin' : 'worried', look: t < 1.8 ? [.2, .2] : [.1, 1], hx: .1,
       arms: [{ hand: [70, 430], pose: 'relaxed', view: 'back' }, { hand: [-110, 430], pose: 'relaxed', view: 'back', curlAdd: 12 }] }}
-      alik={{ come: true, x: lerp(640, 840, ease(t, 0, .7, out)), y: 770, hx: .4, expr: 'focus', look: t < 1.4 ? [.5, .7] : [.3, 1],
+      alik={{ come: true, x: lerp(640, 840, ease(t, 0, .7, out)), y: 770, hx: .4, expr: 'focus', look: t < 1.8 ? [.5, .7] : [.3, 1],
         arms: [{ hand: [96, 545], pose: 'relaxed' }, { hand: [-96, 545], pose: 'relaxed' }] }} />} />{/* v18: «убери листок — он ничего не приносит» */}
   </Frame></AbsoluteFill>);
 };

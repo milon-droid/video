@@ -64,6 +64,8 @@ export const CAP = {
   d7: ['dias', '{Кто это?..}'],
   a11: ['beka', 'Соседи так {не стучат}...'],
   b9: ['beka', 'Мама там... {в Атырау}.'],
+  b10: ['beka', 'Приятного нам...'], // V4: садится за стол, до гула — без голоса
+  b11: ['beka', 'ап-пе-{тита}...'], // V4: договаривает уже под тряску
   a12: ['alik', 'Тихо! {Слушайте.}'],
   d8: ['dias', 'Аружан... {без связи}.'],
 };
@@ -87,7 +89,7 @@ export const SPEC = [
   ['chat', 6.6, [['n7', 3.0]], [[.2, 'notification-message-in-soft', .45], [.6, 'notification-message-in-clear', .5], [1.2, 'notification-message-in-clear', .5], ['type', 1.6, 3.1, .3], ['del', 3.4, 4.2, .25], ['type', 4.4, 5.3, .3], [5.5, 'notification-message-out-clear', .6]], { clock: '19:59', clockAt: [[5.5, '20:00']], net: 1, speed: 1.3 }],
   ['burn', 3.0, [['d1', .9]], [[0, 'bsb-steam-hiss', .45, { dur: 1.5 }], [.6, 'hiss', .2, { dur: 1 }]], { clock: '20:00', net: 1 }],
   // v16: Бека садится есть → стакан трясёт → бульон проливается (сначала доширак, потом «землетрясение»)
-  ['eat', 2.4, [], [[.1, 'foley-fabric-slide', .5], [.35, 'impact-light-soft', .4], [.9, 'foley-glass-touch', .3], [1.2, 'bass-rumble-short', .35], [1.3, 'tinkle', .3, { dur: 1.0 }]], { clock: '20:00', net: 1 }],
+  ['eat', 3.3, [['b10', .3], ['b11', 2.05]], [[.1, 'foley-fabric-slide', .5], [.35, 'impact-light-soft', .4], [.9, 'foley-glass-touch', .3], [1.65, 'bass-rumble-short', .4], [1.75, 'tinkle', .3, { dur: 1.3 }]], { clock: '20:00', net: 1 }],
   ['ripple', 2.2, [], [[0, 'bass-rumble-short', .4], [.1, 'rattle', .3, { dur: 2.0 }], [.3, 'tinkle', .3, { dur: 1.2 }], [.55, 'props-splash', .6], [.9, 'props-splash', .45], [1.4, 'props-splash', .35]], { clock: '20:00', net: 1 }],
   ['under', 2.4, [['b4', .2]], [[0, 'rattle', .25, { dur: 3.2 }], [.2, 'foley-fabric-slide', .6], [.25, 'impact-light-soft', .5]], { clock: '20:00', net: 1 }],
   ['jet', 2.8, [], [[0, 'bsb-airplane-pass-1', .7, { offset: 3.4, dur: 4.2 }], [.7, 'impact-heavy-hard', .25], [.8, 'leaves', .3, { dur: 1.6 }]], { clock: '20:01', net: 1 }],
