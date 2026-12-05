@@ -2,7 +2,9 @@
 # Алматы/Атырау/КБТУ/Алихан — без знаков ударения и без вклеек
 import os, sys, json, subprocess, urllib.request
 if os.environ.get('ELEVEN_USER_ASKED') != '1': sys.exit('ElevenLabs — только по просьбе пользователя: ELEVEN_USER_ASKED=1')
-V = {'prince-nur': 'gJEfHTTiifXEDmO687lC', 'alex-t': 'tVMeJ1ODl31s5JrEseFK', 'andrey': 'BSHXGMo79997FXiMWBpt', 'adi-kz': 'wbGUrCE6cHpRbU9idaMy'}
+V0 = {'prince-nur': 'gJEfHTTiifXEDmO687lC', 'alex-t': 'tVMeJ1ODl31s5JrEseFK', 'andrey': 'BSHXGMo79997FXiMWBpt', 'adi-kz': 'wbGUrCE6cHpRbU9idaMy'}
+# 2-я проба (2026-12-05): «прошу низкий — даёшь высокие». Отбор по замеру высоты образцов (F0), а не по описанию
+V = {'mystery-63hz': 'd1YGmoZ35cLrWzsQ4MUR', 'andrey-75hz': 'YVzZgJXzmJLOqP7aJOnD', 'john-77hz': '9mzS0DU8EPXG0Pt2VkVF', 'arthur-82hz': 'iYMRkaJMA0qIuY9moBHL', 'latenight-68hz': 'aYIHaVW2uuV2iGj07rJH'}
 L = ['Алихан. Первый по GPA в КБТУ. У него всегда есть план.', 'В двадцать ноль три тьма дошла до Алматы. Ровной линией.', 'Мама Беки живёт в Атырау.']
 O = '/home/user/video/projects/blackout/vo/proba-nar/'; os.makedirs(O + 'tmp', exist_ok=True)
 for name, vid in V.items():
