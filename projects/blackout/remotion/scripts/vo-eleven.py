@@ -36,7 +36,7 @@ for k, t in cap.items():
     else:
         for a, b in FIX.items(): txt = txt.replace(a, b)
     f = out + k + '.mp3'
-    RECIPE = ('h1', 'h2', 'b10', 'b11', 'b8', 'a11', 'd7', 'n1', 'n2b', 'n4', 'n10', 'n11')  # n*: vo-nar-pron.py (казахские имена, выбор пользователя на слух)  # 2026-12-05: эти реплики Беки делает scripts/vo-beka-fix.py (шёпот одним дублем, паузы, kk→свой тембр)
+    RECIPE = ('h1', 'h2', 'b10', 'b11', 'b8', 'a11', 'd7', 'n1', 'n2b', 'n4', 'n10', 'n11', 'n2', 'n5', 'n16')  # n*: vo-nar-pron.py (казахские имена, выбор пользователя на слух)  # 2026-12-05: эти реплики Беки делает scripts/vo-beka-fix.py (шёпот одним дублем, паузы, kk→свой тембр)
     if (os.environ.get('FORCE') and k not in RECIPE) or not os.path.exists(f):
         st, si, sy = SET[who[k]]
         model = MODEL.get(who[k], 'eleven_multilingual_v2'); st = (0.0 if who[k] == 'beka' else 0.5) if model == 'eleven_v3' else st
