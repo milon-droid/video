@@ -6,8 +6,8 @@ src = open(ROOT + '/remotion/src/s1/timeline.mjs', encoding='utf8').read()
 ONLY = sys.argv[1:]
 cap = dict(re.findall(r"^\s+(\w+): \['\w+', '(.*?)'\],(?:\s*//.*)?$", src, re.M))  # V7: и строки с комментарием
 who = dict(re.findall(r"^\s+(\w+): \['(\w+)', '.*?'\],(?:\s*//.*)?$", src, re.M))
-# голоса (2026-12-04): Диас — Max, Бека — Jusup (кирг., позитивчик), Алихан — Mikhail, диктор — Elena (утверждена)
-VOICE = {'dias': 'Uv3rf12Omd9Asyv54Bqw', 'beka': 'Bh9UAT9q8DXHyT4conoC', 'alik': 'RvcToHi9ENVDatbeYNJe', 'anchor': 'ScaQ3utur72x93jqMMeU', 'nar': 'txnCCHHGKmYIwrn7HfHQ'}  # v16: рассказчик — Alexandr Vlasov (низкий, дикторский)
+# голоса (2026-12-05 V7): Алихан — Kup (временно, «потом посмотрим»; Mikhail «как у Путина»). Было: Диас — Max, Бека — Jusup (кирг., позитивчик), Алихан — Mikhail, диктор — Elena (утверждена)
+VOICE = {'dias': 'Uv3rf12Omd9Asyv54Bqw', 'beka': 'Bh9UAT9q8DXHyT4conoC', 'alik': 'RjY1wx8VeYo2R2WFDXfX', 'anchor': 'ScaQ3utur72x93jqMMeU', 'nar': 'txnCCHHGKmYIwrn7HfHQ'}  # v16: рассказчик — Alexandr Vlasov (низкий, дикторский)
 SET = {'dias': (.38, .75, .45), 'beka': (.45, .75, .35), 'alik': (.6, .75, .2), 'anchor': (.7, .8, .15), 'nar': (.55, .8, .3)}  # stability, similarity, style
 MODEL = {'dias': 'eleven_v3', 'beka': 'eleven_v3', 'alik': 'eleven_v3'}  # диктор — multilingual_v2 (утверждён)
 FIX = {'лёг.': 'лёк.', 'КБТУ': 'Ка-Бэ-Тэ-У', 'Бека': 'Бе́ка', 'Беки': 'Бе́ки', 'Беке': 'Бе́ке'}  # V7: «Бека», не «Бэка» (правило ударений из vo-emotions.md)  # «лёг» звучал «лёх»

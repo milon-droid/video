@@ -369,7 +369,7 @@ export const TvOn: React.FC<ShotP> = ({ t, T }) => {
   const fi = clamp(Math.floor((t - 1.65) * 30), 0, 59);
   const v: View = { cx: 1700, cy: 520, z: lerp(1.5, 1.75, ease(t, 0, 6.6)) };
   return (<AbsoluteFill><Frame bg="#06080e">
-    <Kitchen t={t} v={v} routerRed dark={.12} tvLight={on ? .8 : 0} tvOn={on ? (st ? <rect width={268} height={190} fill="#888" /> : film ? <PImg src={FILM[clamp(Math.floor((t - 1.65) * 30), 0, 59)]} w={268} h={190} /> : emerg ? <g transform="scale(.248)"><Studio t={t} talk={false} /><Lower t={t} /></g> : <g transform="scale(.248)"><ToyShow t={t} /></g>) : undefined} />
+    <Kitchen t={t} v={v} routerRed dark={.12} tvLight={on ? .8 : 0} tvOn={on ? (st ? <rect width={268} height={190} fill="#888" /> : film ? <PImg src={FILM[clamp(Math.floor((t - 1.65) * 30) + 15, 0, 59)]} w={268} h={190} /> : emerg ? <g transform="scale(.248)"><Studio t={t} talk={false} /><Lower t={t} /></g> : <g transform="scale(.248)"><ToyShow t={t} /></g>) : undefined} />
     <Person who="alik" x={330} y={1000} s={1.5} t={t} hx={.6} look={[1, -.4]} expr={emerg ? 'worried' : 'focus'} talk={tk('alik', T)} seed={2} L={{ dark: .2, tv: on ? .8 : 0 }} rimId="rimCold"
       arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [210, 150], pose: 'remote_grip', item: 'remote', itemRot: 150, hint: [1, .9], wrist: -65 }]} />
   </Frame></AbsoluteFill>);

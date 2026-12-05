@@ -262,7 +262,7 @@ CUES.push({ t: +(S('wave') + 2).toFixed(2), ...F('180521-police-siren-distant-go
 // убрано по отзыву «мешает, каша»: CUES.push({ t: S('under'), ...F('quake1-ca2edf.mp3', 1.6, 2, E('shake') - S('under'), 1.0, 1.2), dt: undefined });
 // ТВ: той (музыка свадьбы из телевизора), потом заставка экстренного выпуска
 }
-CUES.push({ t: +(S('tvOn') + 1.65).toFixed(2), type: 'file', path: 'projects/blackout/assets/film/film-tv.wav', gain: .7, from: 0, dur: .95, fin: .03, fout: .05, voice: false }); // v16c: «голос Ананди вылез на той» — звук сериала только пока он на экране (1.65–2.65)
+CUES.push({ t: +(S('tvOn') + 1.65).toFixed(2), type: 'file', path: 'projects/blackout/assets/film/film-tv.wav', gain: .7, from: .5, dur: .95, fin: .03, fout: .05, voice: false }); // V7: «кадр ног убери, только секунду» — с 0,5 с отрезка (11,5–12,5 с видео); v16c: «голос Ананди вылез на той» — звук сериала только пока он на экране (1.65–2.65)
 CUES.push({ t: +(S('tvOn') + 2.66).toFixed(2), ...F('lebanese-wedding-zaffeh-haysa-1ef9de.mp3', .55, 20, 1.34, .03, .05), dt: undefined });
 CUES.push({ t: +(S('tvOn') + 5.0).toFixed(2), ...F('in-other-news-758e3b.mp3', .6, 0, 3.2, .02, 1.0), dt: undefined });
 // v11b: голос ElevenLabs — по началу реплики; микшер сам приглушает фон под голосом
