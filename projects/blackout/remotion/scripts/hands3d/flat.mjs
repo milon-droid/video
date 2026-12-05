@@ -20,14 +20,15 @@ export function hull(pts) {
 const poly = (pts) => 'M' + pts.map((p) => f(p[0]) + ',' + f(p[1])).join('L') + 'Z';
 // Часть руки: { kind:'chain', pts:[[x,y]..], r:[..], z } | { kind:'blob', pts, round, z } | { kind:'svg', back, front, z } (предмет)
 // merged=true — один общий контур у всей кисти (как на листах пользователя), иначе контур у каждого пальца.
-export function drawHand(parts, { ow = 3.2, merged = false, light = [-.55, -.7], creases = [] } = {}) {
+export function drawHand(parts, { ow = 3.2, merged = false, light = [-.55, -.7], creases = [], pal = {} } = {}) {
+  const PAL0 = PAL; { const P2 = { ...PAL0, ...pal }; var PALX = P2; }
   const shapes = (p, grow) => p.kind === 'chain' ? p.pts.slice(1).map((q, i) => capsule(p.pts[i], p.r[i] + grow, q, p.r[i + 1] + grow)).join('')
     : p.kind === 'blob' ? `<path d="${poly(p.pts)}" stroke-width="${2 * (p.round + grow)}" stroke-linejoin="round"/>` : '';
   const pathOf = (p, grow, fill) => p.kind === 'blob' ? shapes(p, grow).replace('<path', `<path fill="${fill}" stroke="${fill}"`) : `<path fill="${fill}" d="${shapes(p, grow)}"/>`;
   const lit = (p) => { // освещённая часть поверх тени: сдвиг к свету, чуть меньше
     const s = p.kind === 'chain' ? Math.max(...p.r) : p.round; const dx = light[0] * s * .32, dy = light[1] * s * .32;
     const q = p.kind === 'chain' ? { ...p, r: p.r.map((r) => r * .8) } : { ...p, round: p.round * .78 };
-    return `<g transform="translate(${f(dx)},${f(dy)})">${pathOf(q, 0, PAL.skin)}</g>`;
+    return `<g transform="translate(${f(dx)},${f(dy)})">${pathOf(q, 0, PALX.skin)}</g>`;
   };
   const sorted = parts.slice().sort((a, b) => a.z - b.z);
   let out = '';
@@ -36,18 +37,19 @@ export function drawHand(parts, { ow = 3.2, merged = false, light = [-.55, -.7],
     const skinParts = sorted.filter((p) => p.kind !== 'svg');
     const back = sorted.filter((p) => p.kind === 'svg' && p.z < 0), front = sorted.filter((p) => p.kind === 'svg' && p.z >= 0);
     out += back.map((p) => p.back + (p.front || '')).join('');
-    out += skinParts.map((p) => pathOf(p, ow, PAL.ink)).join('');
-    out += skinParts.map((p) => pathOf(p, 0, PAL.sh)).join('');
+    out += skinParts.map((p) => pathOf(p, ow, PALX.ink)).join('');
+    out += skinParts.map((p) => pathOf(p, 0, PALX.sh)).join('');
     out += skinParts.map(lit).join('');
-    out += creases.map((c) => `<path d="${c}" fill="none" stroke="${PAL.crease}" stroke-width="${ow * .8}" stroke-linecap="round"/>`).join('');
+    for (const p of skinParts.filter((p) => p.line)) out += pathOf(p, ow * .45, PALX.ink) + pathOf(p, 0, PALX.sh) + lit(p);
+    out += creases.map((c) => `<path d="${c}" fill="none" stroke="${PALX.crease}" stroke-width="${ow * .8}" stroke-linecap="round"/>`).join('');
     out += front.map((p) => p.back + (p.front || '')).join('');
   } else {
     for (const p of sorted) {
       if (p.kind === 'svg') { out += p.back + (p.front || ''); continue; }
-      out += pathOf(p, ow, PAL.ink) + pathOf(p, 0, PAL.sh) + lit(p);
-      if (p.creases) out += p.creases.map((c) => `<path d="${c}" fill="none" stroke="${PAL.crease}" stroke-width="${ow * .7}" stroke-linecap="round"/>`).join('');
+      out += pathOf(p, ow, PALX.ink) + pathOf(p, 0, PALX.sh) + lit(p);
+      if (p.creases) out += p.creases.map((c) => `<path d="${c}" fill="none" stroke="${PALX.crease}" stroke-width="${ow * .7}" stroke-linecap="round"/>`).join('');
     }
-    out += creases.map((c) => `<path d="${c}" fill="none" stroke="${PAL.crease}" stroke-width="${ow * .7}" stroke-linecap="round"/>`).join('');
+    out += creases.map((c) => `<path d="${c}" fill="none" stroke="${PALX.crease}" stroke-width="${ow * .7}" stroke-linecap="round"/>`).join('');
   }
   return out;
 }
