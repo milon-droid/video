@@ -450,7 +450,11 @@ export const PlanShot: React.FC<ShotP> = ({ t, T }) => {
               {ok && <path d={`M12,80 L${12 + 100 * clamp((lt - (i - 2) * .9 + 1) / .3)},74`} stroke="#c62828" strokeWidth={6} strokeLinecap="round" />}
               {ok && <path d="M80,100 l10,10 l22,-26" stroke="#2e9b5a" strokeWidth={8} fill="none" strokeLinecap="round" />}
             </g>; })}
-          <path d="M257,432 Q560,600 880,440" stroke="#c62828" strokeWidth={4} fill="none" opacity={.8} />
+          {/* нитка связывает кнопки стикеров по порядку дней, провисает между ними; кнопки поверх нитки */}
+          {(() => { const pins = PLAN.map((_, i) => { const x = 195 + i * 145, y = 430 + (i % 2) * 34, a = (i % 2 ? 4 : -4) / 57.3; return [x + 62 + 54 * Math.sin(a), y + 62 - 54 * Math.cos(a)]; });
+            const n = PLAN.reduce((m, _, i) => out(win(lt, .15 + i * .08, .45 + i * .08)) > .9 ? i + 1 : m, 0);
+            return <>{pins.slice(1, n).map(([x2, y2], j) => { const [x1, y1] = pins[j]; return <path key={j} d={`M${x1},${y1} Q${(x1 + x2) / 2},${Math.max(y1, y2) + 34} ${x2},${y2}`} stroke="#c62828" strokeWidth={4} fill="none" />; })}
+              {pins.slice(0, n).map(([x, y], i) => <g key={'p' + i}><circle cx={x} cy={y} r={10} fill="#c62828" /><circle cx={x - 3} cy={y - 3} r={3} fill="#ff9a9a" /></g>)}</>; })()}
         </g></svg>; })()}
   </AbsoluteFill>);
 };
