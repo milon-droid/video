@@ -18,8 +18,11 @@ for k, t in cap.items():
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a, '-af', 'anull' if brk else 'silenceremove=stop_periods=-1:stop_duration=0.15:stop_threshold=-40dB', b], check=True)
     d = dur(b); sp = 1.0 if k in ('h0', 'h1') or k.startswith('n') else (1.0 if brk else SLOW.get(k)) or min(1.3, max(1.0, d / slot))  # v13: хук не ускорять (ТЗ); v15: h2 «жд-ёте» — медленно
     if sp != 1.0: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', b, '-af', f'atempo={sp:.3f}', b + '.t.wav'], check=True); subprocess.run(['mv', b + '.t.wav', b], check=True)
-    if who.get(k) == 'beka':  # 2026-12-05: «объедини все реплики Беки, чтобы в одной громкости»: выровнять внутри (слоги) и между репликами
+    if who.get(k) in ('beka', 'dias'):  # 2026-12-05: «объедини все реплики Беки, чтобы в одной громкости»: выровнять внутри (слоги) и между репликами
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', b, '-af', 'dynaudnorm=f=150:g=7:p=0.6:m=8:s=10,loudnorm=I=-17:TP=-3:LRA=4', '-ar', '48000', '-ac', '2', b + '.l.wav'], check=True); subprocess.run(['mv', b + '.l.wav', b], check=True)
+        I = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['ffmpeg', '-hide_banner', '-i', b, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr)[-1])
+        if abs(I + 17) > .5:  # короткие реплики: однопроходный loudnorm промахивается (d7 −20,5) → добить усилением с лимитером
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', b, '-af', f'volume={-17 - I:.2f}dB,alimiter=limit=0.7:level=false', b + '.l.wav'], check=True); subprocess.run(['mv', b + '.l.wav', b], check=True)
     out[k] = round(dur(b), 2); print(k, 'слот', round(slot, 2), 'было', round(d, 2), 'скорость', round(sp, 2), '→', out[k], '!' if out[k] > slot + .05 else '')
 # v14: обрыв на полуслове — режем по началу слова (faster-whisper), +0,07 с от слова: «Связи с городом н—»
 CUT = {'t5': ('нет', .07)}  # V7: синтез читает «н—» как «на» — ищем любое из (нет, на, не, н)
