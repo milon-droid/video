@@ -330,8 +330,8 @@ export const TrioSplit: React.FC<ShotP> = ({ t, T }) => { const act = t < TRIO_A
   const rm = t - TRIO_AT.b7 + .9; const lm = rm < 1.6 ? Math.min(.8, Math.max(0, rm) * .5) : 2.8 + (rm - 1.6);
   /* V5: «фокус на том, чья речь» — без затемнения: панель говорящего приближается и обводится рамкой его цвета */
   const sw = [TRIO_AT.b7 - .1, TRIO_AT.n9 - .1]; const fA = [1 - ease(t, sw[0] - .15, sw[0] + .15), ease(t, sw[0] - .15, sw[0] + .15) * (1 - ease(t, sw[1] - .15, sw[1] + .15)), ease(t, sw[1] - .15, sw[1] + .15)]; /* по репликам: Диас, Бека, рассказчик о часах Алихана */
-  const fP = [fA[0], fA[2], fA[1]]; const colP = [WHO_COL.dias, WHO_COL.alik, WHO_COL.beka];
-  const dim = (i: number) => <div key={i} style={{ position: 'absolute', left: 6, top: i * 640 + 6, width: 1068, height: 628, borderRadius: 10, border: `10px solid ${colP[i]}`, boxShadow: `0 0 40px ${colP[i]}, inset 0 0 36px ${colP[i]}`, opacity: fP[i], pointerEvents: 'none' }} />;
+  const fP = [fA[0], fA[2], fA[1]]; 
+  const dim = (i: number) => <div key={i} style={{ position: 'absolute', left: 0, top: i * 640, width: 1080, height: 640, background: '#000', opacity: .45 * (1 - fP[i]), pointerEvents: 'none' }} />; /* V5: «делай фокус с затемнением — это топ»: неговорящие приглушены, говорящий приближен */
   return (<AbsoluteFill style={{ background: '#000' }}>
     <Pane i={0} y={1010} f={fP[0]}><DChat t={Math.min(1.85, t + .1)} T={T} dur={2} trio /></Pane>
     <Pane i={2} y={560} f={fP[2]}><Mama t={lm} T={T} dur={3} /></Pane>
