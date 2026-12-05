@@ -1,4 +1,5 @@
 // с.1 v6, планы 11–24: гул → истребитель → окно → нет сети → ТВ (экстренный выпуск, карта, ровная линия, Атырау, «время до Алматы —»)
+import { TVON_LEAD } from './timeline.mjs';
 import { NoodleCup } from './props';
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
@@ -524,4 +525,4 @@ export const Final: React.FC<ShotP> = ({ t, T }) => (<TvBig t={t} z={lerp(1.0, 1
 
   <Lower t={t} title="АТЫРАУ БЕЗ СВЕТА" ticker="НЕТ СВЯЗИ С АТЫРАУ · ОБЕСТОЧЕНЫ ОРАЛ И АКТОБЕ · " /></TvBig>);
 
-export const MAP_B: Record<string, React.FC<any>> = { trio: TrioSplit, stopped: Stopped, split: Split, jetCity: JetCity, eat: Eat, ripple: Ripple, under: Under, jet: Jet, shake: ShakeShot, window: WindowShot, feed: FeedShot, dchat: DChat, mama: Mama, tvOn: TvOn, news: News, map: MapShot, line: LineShot, paper: Paper, final: Final };
+export const MAP_B: Record<string, React.FC<any>> = { trio: TrioSplit, stopped: Stopped, split: Split, jetCity: JetCity, eat: Eat, ripple: Ripple, under: Under, jet: Jet, shake: ShakeShot, window: WindowShot, feed: FeedShot, dchat: DChat, mama: Mama, tvOn: (p: ShotP) => <TvOn {...p} t={Math.max(0, p.t - TVON_LEAD)} /> /* V7e-2: хвост n19 на тёмном ТВ */, news: News, map: MapShot, line: LineShot, paper: Paper, final: Final };
