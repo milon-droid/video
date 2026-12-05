@@ -9,7 +9,8 @@ def tts(text, f):
         b = json.dumps({'text': text, 'model_id': 'eleven_multilingual_v2', 'language_code': 'ru', 'voice_settings': SET}).encode()
         open(f, 'wb').write(urllib.request.urlopen(urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{VID}?output_format=mp3_44100_128', data=b, headers={'xi-api-key': 'd', 'Content-Type': 'application/json'}), timeout=120).read())
     return f
-V = {'n2': ['Бьека. Шутит, даже когда не смешно. Готовит — только по телевизору.', 'Бека́. Шутит, даже когда не смешно. Готовит — только по телевизору.', 'Бьека́. Шутит, даже когда не смешно. Готовит — только по телевизору.'],
+V = {'n2b2': ['Бьека́. Шутит, даже когда не смешно. Готовит — только по телевизору.', 'Бьека́ — шутит, даже когда не смешно. Готовит — только по телевизору.', 'Бьека́. Шутит, даже когда не смешно. Готовит — только по телевизору. '],
+     'n2': ['Бьека. Шутит, даже когда не смешно. Готовит — только по телевизору.', 'Бека́. Шутит, даже когда не смешно. Готовит — только по телевизору.', 'Бьека́. Шутит, даже когда не смешно. Готовит — только по телевизору.'],
      'n10': ['Мама Бьеки живёт в Атрау.', 'Мама Беки́ живёт в Атрау.', 'Мама Бьеки́ живёт в Атрау.'],
      'n11': ['В двадцать ноль... три. Тьма дошла до Алмата. Ровной линией.', 'В двадцать — ноль... три. Тьма дошла до Алмата. Ровной линией.', 'В двадцать ноль. Три. Тьма дошла до Алмата. Ровной линией.'],
      'n5': ['Часы деда. Сорок лет безостановочно... Запомните.', 'Часы деда. Сорок лет безостановочно.\n\nЗапомните.'],
@@ -38,3 +39,20 @@ def stretch_last_gap(f, out, want=.5):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-filter_complex', f'[0]aformat=channel_layouts=mono,asplit[a][b];[a]atrim=0:{mid:.3f},asetpts=N/SR/TB[x];[b]atrim=start={mid:.3f},asetpts=N/SR/TB[y];anullsrc=r=44100:cl=mono,atrim=0:{add:.3f}[g];[x][g][y]concat=n=3:v=0:a=1', '-b:a', '160k', out], check=True)
     return gl, add
 if 'n5' in PICK: print('n5 пауза было/добавлено', stretch_last_gap(T + f"n5-{PICK['n5']}.mp3", D + 'n5.mp3'))
+
+# n11 выбран A, «паузу поменьше на 0,2»: в дубле A пауза «ноль…три» всего 0,26 с, длинная (0,53) — «три. | Тьма»; укорачиваем её (тишину, не звук)
+def shrink_gap(f, out, after=.6, cut=.2):
+    import numpy as np
+    a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'quiet', '-i', f, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout, np.int16).astype(float)
+    env = np.array([20 * np.log10(np.sqrt((a[i:i + 160] ** 2).mean()) + 1) for i in range(0, len(a) - 160, 160)]); on = env > 40; run, st = 0, 0
+    for i, x in enumerate(on):
+        if not x:
+            if run == 0: st = i
+            run += 1
+        else:
+            if run >= 20 and st / 100 > after: break
+            run = 0
+    g0, gl = st / 100, run / 100; mid = g0 + gl / 2
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-filter_complex', f'[0]aformat=channel_layouts=mono,asplit[a][b];[a]atrim=0:{mid - cut / 2:.3f},asetpts=N/SR/TB[x];[b]atrim=start={mid + cut / 2:.3f},asetpts=N/SR/TB[y];[x][y]concat=n=2:v=0:a=1', '-b:a', '160k', out], check=True)
+    return g0, gl
+if 'n11' in PICK: print('n11 пауза (начало, длина) → минус 0,2:', shrink_gap(T + f"n11-{PICK['n11']}.mp3", D + 'n11.mp3'))
