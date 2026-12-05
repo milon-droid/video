@@ -328,7 +328,7 @@ export const AlikShot: React.FC<ShotP> = ({ t, T }) => {
 };
 
 // ── 7. ДЕДУШКИНЫ ЧАСЫ: заводит, подносит к уху ──
-export const GrandpaShot: React.FC<ShotP & { stopAt?: number }> = ({ t, T, stopAt }) => {
+export const GrandpaShot: React.FC<ShotP & { stopAt?: number; resumeAt?: number }> = ({ t, T, stopAt, resumeAt }) => {
   // v12: «руки пропали, когда часы рассматривал» — крупный план как у часов Беки (CloseArm): рука поперёк кадра, часы на ремешке, другая рука заводит
   if (t < 1.8) return (<AbsoluteFill><Frame bg="#1a1210">
     <g style={{ filter: 'blur(6px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 900, cy: 800, z: 1.1 }} noTable /></g>
@@ -337,7 +337,7 @@ export const GrandpaShot: React.FC<ShotP & { stopAt?: number }> = ({ t, T, stopA
       arms={[{ hand: [50, 270], pose: 'watch_check', view: 'back' }, { hand: [96, 545], pose: 'relaxed' }]} />{/* v16c: «рука нормально, как ранее, и видны часы» */}
   </Frame></AbsoluteFill>);
   const [hx, hy] = handheld(t, 4, 'gp'); const tw = stopAt == null && t > 2.1 && t < 3.6 ? Math.sin(t * 14) * 8 : 0; /* v17: stopAt — часы встают: секундная дёргается и замирает */
-  const sec = stopAt == null ? Math.floor(t * 2) * 6 : Math.floor(Math.min(t, stopAt) * 2) * 6 + (t > stopAt && t < stopAt + .5 ? Math.sin((t - stopAt) * 40) * 3 * (1 - (t - stopAt) / .5) : 0);
+  const sec = stopAt == null ? Math.floor(t * 2) * 6 : Math.floor(Math.min(t, stopAt) * 2) * 6 + (resumeAt != null && t >= resumeAt ? (Math.floor((t - resumeAt) * 2) + 1) * 6 : t > stopAt && t < stopAt + .5 ? Math.sin((t - stopAt) * 40) * 3 * (1 - (t - stopAt) / .5) : 0); /* V7c: resumeAt — «Встанут, но не сейчас» — снова тикают */
   return (<AbsoluteFill><Frame bg="#140e0c">
     <g style={{ filter: 'blur(14px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 900, cy: 900, z: 1.4 }} noTable /></g>
     <rect width={1080} height={1920} fill="#000" opacity={.35} />

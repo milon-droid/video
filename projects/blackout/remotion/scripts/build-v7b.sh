@@ -5,7 +5,7 @@ export REMOTION_TELEMETRY=0
 (cd projects/blackout/remotion && node scripts/export-s1.mjs | tail -1)
 python3 - <<'PY'
 import json; p='projects/blackout/sfx-s1.json'; s=open(p).read()
-s=s.replace('u-sonogram.mp3','m-darkest.wav').replace('u-wasteland.mp3','m-blackout.wav'); open('projects/blackout/sfx-s1-tmp.json','w').write(s)
+s=s.replace('u-sonogram.mp3','m-darkest.wav'); open('projects/blackout/sfx-s1-tmp.json','w').write(s)
 PY
 DUR=$(cd projects/blackout/remotion && node scripts/export-s1.mjs | grep -o "DUR [0-9.]*" | cut -d' ' -f2)
 python3 tools/sfx.py projects/blackout/sfx-s1-tmp.json -o projects/blackout/out/s1-mix.wav --duration $DUR 2>&1 | tail -2

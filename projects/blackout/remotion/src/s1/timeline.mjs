@@ -191,7 +191,8 @@ const M = 'projects/blackout/assets/music/';
 const MUS = .5; // v12: «фоновая музыка очень громкая» — вся музыка −6 дБ
 const music = (file, t0, t1, gain, from = 0, fade = .6) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain: +(gain * MUS).toFixed(3), from, dur: +(t1 - t0).toFixed(2), fin: .3, fout: fade, voice: false });
 music('m-deep.wav', S('hook'), S('hook') + 2.9, 1.7, 0, .02); CUES.push({ t: 0, type: 'drone', pitch: .7, gain: .5, dur: 2.9, attack: 2.5, release: .02 });                // v14: «нет напряжённой музыки в хуке» — тревога под выпуск, обрыв вместе с ТВ
-music('m-horror01.wav', S('hook') + 4.3, S('hook') + 7.7, .45, 0, .02); // v17: после обрыва — тишина и стук без музыки // v16c: «больше напряжённой музыки» в начале
+music('u-howitends.mp3', S('hook'), S('hook') + 2.9, .3, 132.1, .02); music('u-howitends.mp3', S('hook') + 4.3, S('hook') + 8.1, .34, 135.0, .3); // V7c: «хук, не хватает напряжённой музыки» — How It Ends (кусок без речи), обрыв на выключении ТВ сохранён
+//music('m-horror01.wav', S('hook') + 4.3, S('hook') + 7.7, .45, 0, .02); // v17: после обрыва — тишина и стук без музыки // v16c: «больше напряжённой музыки» в начале
 music('m-badthing.wav', S('title'), S('facade') + .3, 2.4, 0);  // V5: «музыка заставки очень тихая» — +8 дБ (была .95)
 //                // v13: хук — без музыки (ТВ → обрыв → тишина → стук)                      // хук и заставка: удар-саспенс
 music('m-lofi.wav', S('cook'), S('dosh') + .05, .9, 30, .02);            // v18d: «пластинку сразу, когда крупно показали доширак»

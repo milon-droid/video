@@ -182,7 +182,7 @@ export const JetBody: React.FC<{ t: number }> = ({ t }) => (<g>
 export const Jet: React.FC<ShotP> = ({ t }) => {
   // v9: та же рисовка, что и остальные панорамы Алматы (картинка city-lit) — истребитель без огней низко над крышами, тень бежит по домам
   usePlates(['city-lit.jpg']);
-  const p = ease(t, .05, 2.4, (x: number) => x); const [sx, sy] = shake(t, .7, 24, 1.6); const jx = lerp(-450, 1500, p), jy = lerp(820, 560, p); // v12: короче
+  const p = ease(t, .05, 2.4, (x: number) => x); const [sx, sy] = shake(t, .7, 24, 1.6); const jx = lerp(-450, 2050, p), jy = lerp(820, 520, p); // v12: короче; V7c: до 2050, чтобы и хвост пламени ушёл за кадр
   return (<AbsoluteFill style={{ background: '#0b1230' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
     <g transform={`translate(${sx},${sy})`}>
       <Cam z={lerp(1.32, 1.4, t / 2.8)} px={lerp(.46, .54, t / 2.8)} py={.5} r={lerp(-1, 1, p)}><PImg src="city-lit.jpg" />
@@ -206,7 +206,7 @@ export const Jet: React.FC<ShotP> = ({ t }) => {
 // v16: «истребитель проносится над всем городом» — общий план Алматы сверху, самолёт пересекает весь город с запада,
 // под ним по кварталам мигают окна, панорама ведёт за ним
 export const JetCity: React.FC<ShotP> = ({ t }) => {
-  usePlates(['city-lit.jpg']); const p = ease(t, 0, 2.3, (x: number) => x); const jx = lerp(-500, 1600, p), jy = lerp(1050, 760, p); const [sx, sy] = shake(t, .4, 20, 1.2);
+  usePlates(['city-lit.jpg']); const p = ease(t, 0, 2.3, (x: number) => x); const jx = lerp(-500, 2300, p), jy = lerp(1050, 700, p); /* V7c: хвост пламени ×4.2 тоже уходит */ const [sx, sy] = shake(t, .4, 20, 1.2);
   return (<AbsoluteFill style={{ background: '#0b1230' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
     <g transform={`translate(${sx},${sy})`}><Cam z={lerp(1.0, 1.06, t / 2.6)} px={lerp(.44, .56, p)} py={.55}><PImg src="city-lit.jpg" /></Cam>
       {/* волна: окна под пролётом мигают */}
@@ -331,7 +331,7 @@ const Badge: React.FC<{ y: number; title: string; sub: string; red?: boolean; o:
   <text x={28} y={82} fontFamily="Rub" fontWeight={500} fontSize={26} fill={red ? '#ff7a6a' : '#9fb0c8'}>{sub}</text></g>);
 // v17 (правка: «в сплит добавить кадры: переписка, часы, смарт-часы отдельно, реакции персонажей отдельно»):
 // переписка (dchat) → смарт-часы (mama) → часы деда встали (stopped) → сплит только из лиц: Диас · Алихан · Бека
-export const Stopped: React.FC<ShotP> = ({ t, T }) => <GrandpaShot t={2.2 + t} T={T} dur={9} stopAt={2.2 + 1.2} />;
+export const Stopped: React.FC<ShotP> = ({ t, T }) => <GrandpaShot t={2.2 + t} T={T} dur={9} stopAt={2.2 + 2.05} resumeAt={2.2 + 2.95} /> /* V7c: стоп после «…без остановки», тик на «не сейчас» */;
 const ReactFace: React.FC<{ t: number; T: number; who: 'dias' | 'alik' | 'beka'; expr: string; look: [number, number]; hx: number; glow?: string }> = ({ t, T, who, expr, look, hx, glow }) => { const [jx, jy] = handheld(t, 3, 'rf' + who);
   return (<AbsoluteFill><Frame bg="#06080e" rim="#8fc8ff"><g style={{ filter: 'blur(12px)' }}><Kitchen t={t} v={{ cx: who === 'dias' ? 1700 : who === 'alik' ? 700 : 1150, cy: 900, z: 1.3 }} routerRed dark={.3} /></g><rect width={1080} height={1920} fill="#000" opacity={.45} />
     <Person who={who} x={540 + jx} y={700 + jy} s={1.6} t={t} hx={hx} expr={expr as any} seed={who === 'dias' ? 1 : who === 'alik' ? 2 : 3} look={look} L={{ dark: .3 }} rimId="rimCold" talk={tk(who, T)}

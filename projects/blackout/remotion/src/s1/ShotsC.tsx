@@ -53,7 +53,7 @@ export const Wave: React.FC<ShotP> = ({ t }) => {
     {/* V7: «пролетающий самолёт с КБТУ до Собора» — тот же истребитель без огней пролетает каждый ориентир слева направо, свет гаснет вслед за ним */}
     {LM.map((l, i) => { if (i > 0 || !seg(l.a, l.b)) return null; /* V7b: «самолёт только у КБТУ», слева направо */ const k = clamp((t - l.a - .05) / (l.off + .35 - l.a)); if (k <= 0 || k >= 1) return null;
       /* V7: «разные траектории»: КБТУ — слева направо с набором высоты; «Казахстан» — справа налево сверху вниз, близко; собор — по диагонали из глубины, растёт */
-      const TR = [{ x0: -320, x1: 1400, y0: 600, y1: 360, s0: 2.6, s1: 2.6, r: -9, d: 1 }, { x0: 1420, x1: -360, y0: 260, y1: 560, s0: 3.4, s1: 3.4, r: -12, d: -1 }, { x0: 160, x1: 1300, y0: 200, y1: 700, s0: 1.2, s1: 4.4, r: 22, d: 1 }][i];
+      const TR = [{ x0: -320, x1: 1950, y0: 600, y1: 290, s0: 2.6, s1: 2.6, r: -9, d: 1 }, { x0: 1420, x1: -360, y0: 260, y1: 560, s0: 3.4, s1: 3.4, r: -12, d: -1 }, { x0: 160, x1: 1300, y0: 200, y1: 700, s0: 1.2, s1: 4.4, r: 22, d: 1 }][i];
       const x = lerp(TR.x0, TR.x1, k), y = lerp(TR.y0, TR.y1, k) + Math.sin(t * 7) * 4, sc = lerp(TR.s0, TR.s1, k * k);
       return <g key={'j' + i}><g transform={`translate(${x},${y}) scale(${sc * TR.d},${sc}) rotate(${TR.r})`}><JetFlame t={t} /></g><g transform={`translate(${x},${y}) scale(${sc * TR.d},${sc}) rotate(${TR.r})`} style={{ filter: 'brightness(.6) drop-shadow(0 4px 8px rgba(255,200,120,.3))' }}><JetBody t={t} /></g>
         <path d={`M${x - 90 * sc * TR.d},${y + 8} Q${x - 230 * sc * TR.d},${y + 30 - (TR.y1 - TR.y0) * .25} ${x - 420 * sc * TR.d},${y + 70 - (TR.y1 - TR.y0) * .5}`} stroke="#9fb4d8" strokeWidth={12} opacity={.1} fill="none" style={{ filter: 'blur(6px)' }} /></g>; })}
