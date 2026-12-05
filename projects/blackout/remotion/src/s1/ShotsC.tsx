@@ -1,6 +1,6 @@
 // с.1 v6, планы 25–34: блэкаут → волна тьмы → «Я иду» → признание и сообщение без сети → тишина → стук → глазок → титр → CTA
 import React from 'react';
-import { AbsoluteFill } from 'remotion';
+import { AbsoluteFill, staticFile } from 'remotion';
 import { clamp, ease, handheld, io, lerp, mix, out, shake, spr, win, noise } from '../anim';
 import { Frame, tk, ShotP } from './common';
 import { Person, Phone, PhoneGlow } from './rig';
@@ -8,7 +8,7 @@ import { Kitchen, CityView, Layer, View, Hallway } from './sets';
 import { ChatScreen } from './ui';
 import { Studio, Lower, TvFrame, MapNews } from './tv';
 import { Back } from './ShotsB';
-import { Trio, AlikNote } from './ShotsA';
+import { Trio } from './ShotsA';
 import { CLUE_TOTAL } from './timeline.mjs';
 import { usePlates, Cam, Landmark, WaveCity, Districts, softOff } from './plates';
 
@@ -27,7 +27,7 @@ export const Off: React.FC<ShotP> = ({ t, T }) => {
         alik={{ expr: hush > .2 ? 'focus' : 'worried', hx: hush > .2 ? .2 : t > 1.8 ? .5 : .1, look: hush > .2 ? up : t > 1.8 ? [1, -.2] : [0, -.4], rimId: 'rimCold',
           arms: hush > .2 ? [{ hand: [-40, 340], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [150, lerp(420, 60, hush)], pose: 'stop', hint: [1, .6] }] : [{ hand: [-40, 340], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }}
         dias={{ expr: t > 5.4 ? 'sad' : hush > .5 ? 'worried' : 'shock', hx: t > 5.4 ? -.1 : -.3, look: hush > .5 ? up : t > 5.4 ? [0, .9] : [-.6, .2], rimId: 'rimCold', arms: [{ hand: [-40, 330], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }} />
-        <Layer v={v}>{ph > 0 && [[560 - 20, 800 + 310], [1150 - 60, 760 + 330], [1760 - 30, 600 + 310]].map(([x, y], i) => <PhoneGlow key={i} x={x} y={y} r={420} o={.5 * ph} />)}</Layer></>} front={<AlikNote v={v}  wet={1} />} />
+        <Layer v={v}>{ph > 0 && [[560 - 20, 800 + 310], [1150 - 60, 760 + 330], [1760 - 30, 600 + 310]].map(([x, y], i) => <PhoneGlow key={i} x={x} y={y} r={420} o={.5 * ph} />)}</Layer></>} />
   </Frame></AbsoluteFill>);
 };
 
@@ -156,18 +156,43 @@ export const Pulse: React.FC<{ t: number; bpm: number; o?: number }> = ({ t, bpm
   return <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}><defs><radialGradient id="pulseR" cx=".5" cy=".5" r=".72"><stop offset=".55" stopColor="#ff0a1a" stopOpacity={0} /><stop offset="1" stopColor="#ff0a1a" stopOpacity={.5} /></radialGradient></defs>
     <rect width={1080} height={1920} fill="url(#pulseR)" opacity={o * (.25 + .75 * beat)} /></svg>; };
 
-// ── 32. ГЛАЗОК: за дверью абсолютная темнота ──
+// ── 32. ГЛАЗОК v17 (правка: «кадр с глазком очень простой»): вид «рыбьим глазом» на лестничную площадку — перила, ступени вниз,
+// соседняя дверь с номером, аварийная лампа мигает. Площадка пустая; лампа гаснет — когда загорается, у двери на полу тень. Кто — не видно.
 export const Peep: React.FC<ShotP> = ({ t }) => {
-  const k = ease(t, 0, .8);
+  const k = ease(t, 0, .8); const R = lerp(260, 470, k); const lamp = (t > 1.55 && t < 1.95) ? 0 : (.75 + .25 * Math.max(0, noise('pl', t, 14))); const shadow = t > 1.95 ? ease(t, 1.95, 2.3) : 0;
+  const fog = .25 + .2 * Math.sin(t * 1.6);
   return (<AbsoluteFill style={{ background: '#000' }}><svg width={1080} height={1920}>
-    <defs><radialGradient id="pp" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#0c0e14" /><stop offset=".85" stopColor="#05060a" /><stop offset="1" stopColor="#000" /></radialGradient></defs>
-    <circle cx={540} cy={900} r={lerp(200, 430, k)} fill="url(#pp)" stroke="#2a2418" strokeWidth={20} />
-    {/* темнота «дышит»: едва заметное шевеление */}
-    <circle cx={540 + noise('px', t, .6) * 40} cy={900 + noise('py', t, .6) * 30} r={120 + Math.sin(t * 2) * 10} fill="#11141c" opacity={.35 * win(t, 1.0, 2.0)} style={{ filter: 'blur(30px)' }} />
-    <path d="M240,900 Q540,860 840,900" stroke="#fff" strokeWidth={2} opacity={.05} />
-    {/* v10: за дверью кто-то проходит — тень перекрывает глазок */}
-    <clipPath id="ppC"><circle cx={540} cy={900} r={lerp(200, 430, k)} /></clipPath>
-    <g clipPath="url(#ppC)"><ellipse cx={lerp(-200, 1300, ease(t, 2.0, 2.55))} cy={900} rx={260} ry={520} fill="#000" opacity={t > 2.0 && t < 2.6 ? .92 : 0} style={{ filter: 'blur(14px)' }} /></g>
+    <defs><clipPath id="ppC"><circle cx={540} cy={900} r={R} /></clipPath>
+      <radialGradient id="ppLamp" cx=".5" cy=".18" r=".7"><stop offset="0" stopColor="#ffe2a0" stopOpacity={.55} /><stop offset="1" stopColor="#000" stopOpacity={0} /></radialGradient>
+      <radialGradient id="ppEdge" cx=".5" cy=".5" r=".5"><stop offset=".62" stopColor="#000" stopOpacity={0} /><stop offset=".92" stopColor="#000" stopOpacity={.85} /><stop offset="1" stopColor="#000" /></radialGradient>
+      <radialGradient id="ppFog" cx=".5" cy=".5" r=".5"><stop offset=".7" stopColor="#c8d0dc" stopOpacity={0} /><stop offset="1" stopColor="#c8d0dc" stopOpacity={.35} /></radialGradient>
+      <filter id="ppFish"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves={1} seed={3} result="n" /><feColorMatrix in="n" type="saturate" values="0" /><feComposite in="SourceGraphic" in2="n" operator="arithmetic" k1={0} k2={1} k3={.06} k4={0} /></filter></defs>
+    <g clipPath="url(#ppC)"><g transform={`translate(540,900) scale(${R / 470})`}><g filter="url(#ppFish)">
+      {/* площадка, искажённая «рыбьим глазом»: всё выгнуто к краям */}
+      <rect x={-520} y={-520} width={1040} height={1040} fill="#141210" />
+      <path d="M-470,-160 Q0,-260 470,-160 L470,470 L-470,470Z" fill="#2a2620" />{/* стена */}
+      <path d="M-470,180 Q0,120 470,180 L470,470 L-470,470Z" fill="#1c1916" />{/* пол */}
+      {Array.from({ length: 9 }, (_, i) => { const x = -400 + i * 100; return <path key={i} d={`M${x},${172 - Math.abs(x) * .04} Q${x * 1.4},330 ${x * 2.4},470`} stroke="#2a2520" strokeWidth={3} fill="none" />; })}
+      {/* соседняя дверь слева с номером */}
+      <path d="M-380,-150 Q-300,-190 -200,-200 L-205,170 Q-300,178 -385,190Z" fill="#3a2a1e" stroke="#1a120c" strokeWidth={6} />
+      <rect x={-300} y={-120} width={44} height={30} rx={4} fill="#c9b07a" opacity={.8} /><text x={-278} y={-98} textAnchor="middle" fontFamily="Int" fontWeight={800} fontSize={20} fill="#2a1e10">47</text>
+      <circle cx={-222} cy={20} r={8} fill="#a8883a" />
+      {/* лестница вниз справа и перила */}
+      {Array.from({ length: 6 }, (_, i) => <path key={'s' + i} d={`M${120 + i * 40},${160 + i * 42} Q${280 + i * 30},${150 + i * 46} ${470},${150 + i * 50}`} stroke="#0e0c0a" strokeWidth={10} fill="none" />)}
+      <path d="M90,40 Q300,30 470,120" stroke="#5a4a36" strokeWidth={14} fill="none" strokeLinecap="round" />{Array.from({ length: 7 }, (_, i) => <path key={'b' + i} d={`M${110 + i * 55},${42 + i * i * 2} L${120 + i * 62},${170 + i * 30}`} stroke="#3a3028" strokeWidth={6} />)}
+      {/* щиток с проводами на стене */}
+      <rect x={-60} y={-130} width={120} height={150} rx={6} fill="#4a4a46" stroke="#222" strokeWidth={4} /><path d="M-30,-130 Q-40,-200 -90,-240 M10,-130 Q20,-220 60,-260" stroke="#111" strokeWidth={6} fill="none" />
+      {/* аварийная лампа сверху: мигает, гаснет на полсекунды */}
+      <rect x={-50} y={-250} width={100} height={30} rx={8} fill={lamp > .1 ? '#ffe9b0' : '#2a2620'} opacity={.9} />
+      <rect x={-520} y={-520} width={1040} height={1040} fill="url(#ppLamp)" opacity={lamp} style={{ mixBlendMode: 'screen' } as any} />
+      <rect x={-520} y={-520} width={1040} height={1040} fill="#000" opacity={.55 * (1 - lamp)} />
+      {/* тень у самой двери: кто-то стоит вплотную, ниже обзора */}
+      {shadow > 0 && <ellipse cx={20} cy={430} rx={240 * shadow} ry={80 * shadow} fill="#000" opacity={.75} style={{ filter: 'blur(18px)' }} />}
+    </g></g></g>
+    {/* стекло: виньетка-бочка, блик, запотевание от дыхания по краю */}
+    <circle cx={540} cy={900} r={R} fill="url(#ppEdge)" /><circle cx={540} cy={900} r={R} fill="url(#ppFog)" opacity={fog} />
+    <ellipse cx={540 - R * .35} cy={900 - R * .45} rx={R * .22} ry={R * .08} fill="#fff" opacity={.12} transform={`rotate(-30 ${540 - R * .35} ${900 - R * .45})`} />
+    <circle cx={540} cy={900} r={R + 10} fill="none" stroke="#2a2418" strokeWidth={22} />
   </svg><Pulse t={t} bpm={140} /></AbsoluteFill>);
 };
 
@@ -181,14 +206,9 @@ export const End: React.FC<ShotP> = ({ t }) => {
     <defs><linearGradient id="enDoor" x1="0" x2="1"><stop offset="0" stopColor="#140d08" /><stop offset=".5" stopColor="#24170e" /><stop offset="1" stopColor="#100a06" /></linearGradient>
       <linearGradient id="enGap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffe9b0" stopOpacity={.0} /><stop offset="1" stopColor="#ffe9b0" stopOpacity={.35} /></linearGradient></defs>
     <g transform={`translate(${jx},${jy})`}>
-      <rect x={-40} y={-40} width={1160} height={1640} fill="url(#enDoor)" />
-      {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${i * 190 + 60},-40 L${i * 190 + 60},1600`} stroke="#000" strokeWidth={4} opacity={.5} />)}
-      {[[180, 260, 720, 560], [180, 920, 720, 560]].map(([x, y, w, h], i) => <rect key={i} x={x} y={y} width={w} height={h} rx={6} fill="none" stroke="#0a0604" strokeWidth={12} opacity={.7} />)}
-      <circle cx={540} cy={520} r={16} fill="#5a4a30" /><circle cx={540} cy={520} r={7} fill="#000" />
-      {/* щель под дверью: свет и тени двух ног, подходят ближе */}
-      <rect x={-40} y={1600} width={1160} height={22} fill="#ffe9b0" opacity={.75 + .15 * Math.sin(t * 30)} /><rect x={-40} y={1540} width={1160} height={60} fill="url(#enGap)" />
-      {[0, 1].map(i => <rect key={i} x={lerp(980, 420, feet) + i * 150 + (i ? Math.sin(t * 6) * 6 : 0)} y={1600} width={110} height={22} fill="#000" />)}
-      <rect x={-40} y={1622} width={1160} height={340} fill="#050403" />
+      {/* v17 (правка: «дверь с надписью КТО-ТО СТУЧИТ — другая»): наша дверь из кадра «дверь» (Hallway), свет под дверью и тени ног */}
+      <Hallway t={t} hits={END_HITS} beam={.35} under={.85 + .15 * Math.sin(t * 30)} />
+      {[0, 1].map(i => <rect key={i} x={lerp(760, 380, feet) + i * 150 + (i ? Math.sin(t * 6) * 6 : 0)} y={1676} width={110} height={10} fill="#000" />)}
       {/* пыль от ударов */}
       {Array.from({ length: 26 }, (_, i) => { const h = END_HITS[i % 3]; if (t < h) return null; const a = t - h, x = 60 + ((i * 397) % 960); return <circle key={i} cx={x + Math.sin(i + a * 3) * 10} cy={-20 + a * a * 900 + (i % 5) * 20} r={2 + (i % 3)} fill="#c9b48a" opacity={Math.max(0, .7 - a * .5)} />; })}
       {/* слова влетают на ударах */}
@@ -225,4 +245,25 @@ export const Cta: React.FC<ShotP> = ({ t }) => {
   </AbsoluteFill>);
 };
 
-export const MAP_C: Record<string, React.FC<any>> = { off: Off, wave: Wave, go: Go, confess: Confess, how: How, black: Black, door: Door, peep: Peep, end: End, cta: Cta };
+// ── v17: Алихан у окна — весь город тёмный, по проспекту ползут фары; ребята позади оглядываются ──
+const CARS = Array.from({ length: 9 }, (_, i) => ({ y: 1040 + (i % 3) * 26, sp: 60 + (i * 37) % 70, ph: (i * 173) % 1200, dir: i % 2 ? 1 : -1 }));
+export const AlikWin: React.FC<ShotP> = ({ t, T }) => { usePlates(['city-blackout.jpg']); const [hx, hy] = handheld(t, 2, 'aw'); const z = lerp(1.0, 1.06, t / 3.4);
+  return (<AbsoluteFill><Frame bg="#03050a" rim="#9fb8ff">
+    <g transform={`translate(540,960) scale(${z}) translate(-540,-960)`}>
+      <Cam z={1.25} px={.5} py={.5}><PImg2 src="city-blackout.jpg" /></Cam>
+      <rect width={1080} height={1920} fill="#02040a" opacity={.35} />
+      {/* фары: пары огоньков ползут по улице, свет — единственный в городе */}
+      {CARS.map((c, i) => { const x = c.dir > 0 ? ((c.ph + t * c.sp) % 1300) - 110 : 1190 - ((c.ph + t * c.sp) % 1300); return <g key={i}>
+        <ellipse cx={x + c.dir * 40} cy={c.y} rx={70} ry={10} fill={c.dir > 0 ? '#fff4d0' : '#ff3a2a'} opacity={.18} style={{ filter: 'blur(6px)' }} />
+        <circle cx={x} cy={c.y} r={4} fill={c.dir > 0 ? '#fff8e0' : '#ff4a3a'} /><circle cx={x + 12} cy={c.y} r={4} fill={c.dir > 0 ? '#fff8e0' : '#ff4a3a'} /></g>; })}
+      {/* рама окна, как на кухне */}
+      <rect x={0} y={0} width={1080} height={1920} fill="none" stroke="#1c1e24" strokeWidth={60} /><path d="M540,0 L540,1300 M0,445 L1080,445" stroke="#1c1e24" strokeWidth={30} />
+      <rect x={0} y={1300} width={1080} height={620} fill="#06070b" />
+    </g>
+    {/* Алихан у стекла в профиль — смотрит на улицу; лицо в холодном отсвете */}
+    <rect width={1080} height={1920} fill="url(#awSh)" /><defs><linearGradient id="awSh" x1="0" x2="1"><stop offset="0" stopColor="#000" stopOpacity=".75" /><stop offset=".55" stopColor="#000" stopOpacity="0" /></linearGradient></defs>
+    <Person who="alik" x={300 + hx} y={900 + hy} s={1.7} t={t} hx={lerp(.45, .7, ease(t, .2, 1.2, io))} look={[1, lerp(.25, .1, ease(t, .2, 1.2))]} expr="focus" talk={tk('alik', T)} seed={2} L={{ dark: .55, dir: [.6, -.2] }} rimId="rimCold"
+      arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />
+  </Frame></AbsoluteFill>); };
+const PImg2: React.FC<{ src: string }> = ({ src }) => <image href={staticFile('v6/' + src)} width={1080} height={1920} preserveAspectRatio="xMidYMid slice" />;
+export const MAP_C: Record<string, React.FC<any>> = { awin: AlikWin, off: Off, wave: Wave, go: Go, confess: Confess, how: How, black: Black, door: Door, peep: Peep, end: End, cta: Cta };
