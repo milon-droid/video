@@ -39,11 +39,24 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--
 .prog i { display: block; height: 100%; width: 0; background: var(--yel); }
 .grain { position: absolute; inset: 0; z-index: 60; pointer-events: none; opacity: .07; mix-blend-mode: overlay; }
 .vign { position: absolute; inset: 0; z-index: 59; pointer-events: none; background: radial-gradient(120% 75% at 50% 48%, transparent 55%, rgba(0,0,0,.55)); }
-.cta { position: absolute; left: 60px; width: 860px; top: 1020px; display: flex; gap: 28px; justify-content: center; }
-.btn { white-space: nowrap; font: 900 46px Mont; padding: 22px 38px; border-radius: 999px; display: flex; align-items: center; gap: 16px; box-shadow: 0 14px 0 rgba(0,0,0,.35); }
-.btn.save { background: var(--yel); color: #111; }
-.btn.sub2 { background: var(--red); color: #fff; }
-.tap { position: absolute; width: 120px; height: 120px; border-radius: 50%; border: 8px solid #fff; opacity: 0; }
+.fin { position: absolute; left: 60px; width: 860px; top: 420px; display: flex; flex-direction: column; align-items: center; gap: 34px; z-index: 5; }
+.finT { white-space: nowrap; font-weight: 800; font-size: 46px; color: rgba(255,255,255,.9); text-shadow: 0 4px 0 rgba(0,0,0,.6); }
+/* горизонтальная версия 1920×1080 (scene-land.html = этот файл с class="land") */
+.land, .land body { width: 1920px; height: 1080px; }
+.land .bg { inset: auto; left: 840px; top: -410px; width: 1080px; height: 1920px; }
+.land .bg svg { overflow: visible; }
+.land .stamp { margin: -410px 0 0 840px; }
+.land .shade { background: linear-gradient(90deg, rgba(4,9,18,.88) 0, rgba(4,9,18,.7) 640px, rgba(4,9,18,.15) 980px, rgba(4,9,18,0) 1200px),
+  linear-gradient(180deg, rgba(4,9,18,.5) 0, rgba(4,9,18,0) 220px, rgba(4,9,18,0) 860px, rgba(4,9,18,.5) 1080px); }
+.land .prog { left: 100px; top: 64px; width: 1720px; }
+.land .label { left: 100px; top: 100px; }
+.land .big { left: 100px; width: 760px; top: 150px; height: 250px; justify-content: flex-start; transform-origin: 0 50%; }
+.land .plqw { left: 100px; width: 760px; top: 430px; justify-content: flex-start; }
+.land .sub { left: 100px; width: 760px; top: 600px; text-align: left; font-size: 54px; }
+.land .sub .w { margin: 0 .24em 0 0; }
+.land .fin { left: 100px; width: 760px; top: 130px; gap: 26px; align-items: flex-start; }
+.land .finT { font-size: 40px; }
+.land .vign { background: radial-gradient(90% 90% at 55% 50%, transparent 60%, rgba(0,0,0,.5)); }
 </style>
 </head>
 <body>
@@ -338,22 +351,22 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--
   <div class="big"><i id="n8">2</i><i>&nbsp;месяца</i></div>
   <div class="plqw"><div class="plq">КРЕДИТОРЫ</div></div>
   <div class="stamp" style="left:610px;top:800px">не меньше</div>
-  <div class="cta">
-    <div class="btn save" id="bSave"><svg width="40" height="48" viewBox="0 0 20 24"><path d="M2 1h16v22l-8-6-8 6Z" fill="#111"/></svg>Сохранить</div>
-    <div class="btn sub2" id="bSub">Подписаться</div>
+  <div class="fin" id="fin">
+    <svg id="finIc" width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="70" fill="#2bd67b"/><path id="finCk" d="M42 77l22 22 44-46" stroke="#fff" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
+    <div class="plq" id="finP">ТЕПЕРЬ — ПРАКТИКА</div>
+    <div class="finT" id="finT">7 правил · задания в тренажёре</div>
   </div>
-  <div class="tap" id="tap1" style="left:250px;top:1010px"></div>
-  <div class="tap" id="tap2" style="left:690px;top:1010px"></div>
 </div></div>
 
-<svg class="grain" viewBox="0 0 1080 1920"><rect width="1080" height="1920" filter="url(#noise)"/></svg>
+<svg class="grain" viewBox="0 0 1080 1920" preserveAspectRatio="none"><rect width="1080" height="1920" filter="url(#noise)"/></svg>
 <div class="vign"></div>
 
 <script src="../../../vendor/gsap/gsap.min.js"></script>
 <script>
 /* ---------- данные ---------- */
 const S = [0, 6, 13, 20, 27, 34, 41, 49, 60];           // границы сцен, с
-window.SCENE = { duration: 60, fps: 30, width: 1080, height: 1920 };
+const LAND = document.documentElement.classList.contains('land');
+window.SCENE = { duration: 60, fps: 30, width: LAND ? 1920 : 1080, height: LAND ? 1080 : 1920 };
 const CUES = window.CUES = [];
 const cue = (t, id, gain = .8, extra = {}) => CUES.push({ t: +t.toFixed(3), type: 'lib', id, gain, ...extra });
 const $ = (s) => document.querySelector(s);
@@ -366,7 +379,7 @@ const SUBS = [
   [5, .6, 'Директор *не может* сам закрыть компанию.'], [5, 2.9, 'Ликвидация, реорганизация и устав —'], [5, 4.6, 'исключительная компетенция *общего собрания.*'],
   [6, .6, 'Продаёте долю *постороннему?*'], [6, 2.4, 'Сначала предложите её *остальным участникам* на тех же условиях —'], [6, 5.0, 'это их *преимущественное право.*'],
   [7, .6, 'Даже с долей *5%* участник вправе видеть *отчётность* и документы.'], [7, 4.4, '«Доля маленькая» — *не основание* для отказа.'],
-  [8, .6, 'При ликвидации кредиторам дают *минимум два месяца* на требования.'], [8, 4.6, '*Сохраните,* чтобы не ошибиться на практике.'],
+  [8, .6, 'При ликвидации кредиторам дают *минимум два месяца* на требования.'], [8, 4.6, 'Теперь *проверьте себя:* найдите эти нарушения в протоколе.'],
 ];
 
 /* ---------- построение DOM ---------- */
@@ -402,8 +415,8 @@ function sceneBase(n) {
   if (n < 8) { TL.to(el, { opacity: 0, duration: .25, ease: 'none' }, e - .25); TL.to(el + ' .cam', { x: -160, rotation: -1.5, duration: .3, ease: 'power3.in' }, e - .3); }
   TL.fromTo(el + ' .bg', { scale: 1.0 }, { scale: 1.09, duration: e - b, ease: 'none', transformOrigin: '50% 50%' }, b);
   TL.from(el + ' .big', { scale: .55, opacity: 0, duration: .5, ease: 'back.out(2.2)' }, b + .12); cue(b + .12, 'impact-deep-hard', .55); cue(b + .12, 'click-tap-firm', .5);
-  TL.from(el + ' .plq', { scaleX: 0, opacity: 0, duration: .45, ease: E4, transformOrigin: '0 50%' }, b + .75);
-  TL.set(el + ' .plq', { rotation: -2 }, b + .75); cue(b + .75, 'swipe-fast-firm', .6);
+  TL.from(el + ' .plqw .plq', { scaleX: 0, opacity: 0, duration: .45, ease: E4, transformOrigin: '0 50%' }, b + .75);
+  TL.set(el + ' .plqw .plq', { rotation: -2 }, b + .75); cue(b + .75, 'swipe-fast-firm', .6);
   TL.from(el + ' .label', { x: -40, opacity: 0, duration: .4, ease: E4 }, b + .2);
 }
 function stamp(n, at, sel = '.stamp:not(.chip)') {
@@ -518,13 +531,12 @@ stamp(1, 3.9);
   cue(b + 2.0, 'time-clock', .35, { dur: 3 });
   stamp(8, b + 3.2);
   TL.to(['#s8 .big', '#s8 .plqw', '#s8 .stamp'], { opacity: 0, y: -40, duration: .35, ease: 'power3.in' }, 56.0);
-  TL.from('#bSave', { y: 60, opacity: 0, duration: .45, ease: 'back.out(2)' }, 56.3); cue(56.3, 'swipe-fast-firm', .6);
-  TL.from('#bSub', { y: 60, opacity: 0, duration: .45, ease: 'back.out(2)' }, 56.5);
-  TL.fromTo('#tap1', { scale: .3, opacity: 1 }, { scale: 1.6, opacity: 0, duration: .5, ease: E4 }, 57.4); TL.to('#bSave', { keyframes: [{ scale: .9 }, { scale: 1.06 }, { scale: 1 }], duration: .35 }, 57.4);
-  cue(57.4, 'click-tap-firm', .9); cue(57.45, 'notification-success-chime', .55);
-  TL.fromTo('#tap2', { scale: .3, opacity: 1 }, { scale: 1.6, opacity: 0, duration: .5, ease: E4 }, 58.4); TL.to('#bSub', { keyframes: [{ scale: .9 }, { scale: 1.06 }, { scale: 1 }], duration: .35 }, 58.4);
-  TL.set('#bSub', { innerHTML: 'Вы подписаны ✓', background: '#2bd67b' }, 58.5);
-  cue(58.4, 'click-tap-firm', .9); cue(58.45, 'notification-success-ding-ding', .55);
+  TL.to('#s8 .bg', { opacity: .28, duration: .5, ease: 'none' }, 56.0);
+  TL.set('#fin', { opacity: 0 }, 0); TL.set('#fin', { opacity: 1 }, 56.25);
+  TL.from('#finIc', { scale: .3, opacity: 0, duration: .5, ease: 'back.out(2.2)' }, 56.3); cue(56.3, 'pop-small-bubble', .8);
+  TL.to('#finCk', { strokeDashoffset: 0, duration: .4, ease: 'power2.out' }, 56.6); cue(56.65, 'notification-success-chime', .6);
+  TL.from('#finP', { scaleX: 0, opacity: 0, duration: .45, ease: E4, transformOrigin: '0 50%' }, 57.0); TL.set('#finP', { rotation: -2 }, 57.0); cue(57.0, 'swipe-fast-firm', .6);
+  TL.from('#finT', { y: 30, opacity: 0, duration: .4, ease: E4 }, 57.6); cue(57.6, 'click-hover-firm', .5);
 }
 window.TL = TL;
 
@@ -541,8 +553,9 @@ window.renderFrame = (t) => {
 };
 
 /* вписать крупное слово в ширину кадра (после загрузки шрифта) */
+if (LAND) [...document.querySelectorAll('.bg svg')].map((sv) => sv.querySelector('rect[width="1080"][height="1920"]')).filter(Boolean).forEach((r) => { r.setAttribute('x', -1000); r.setAttribute('width', 3080); r.setAttribute('y', -400); r.setAttribute('height', 2720); });
 window.READY = document.fonts.ready.then(() => {
-  document.querySelectorAll('.big').forEach((el) => { const w = () => [...el.children].reduce((a, c) => a + c.offsetWidth, 0); let s = 250; el.style.fontSize = s + 'px'; while (w() > 840 && s > 110) { s -= 4; el.style.fontSize = s + 'px'; } });
+  document.querySelectorAll('.big').forEach((el) => { const w = () => [...el.children].reduce((a, c) => a + c.offsetWidth, 0); let s = 250; el.style.fontSize = s + 'px'; while (w() > (LAND ? 740 : 840) && s > 110) { s -= 4; el.style.fontSize = s + 'px'; } });
 });
 </script>
 </body>
