@@ -21,6 +21,13 @@ w11, j = word(D + 'n11.mp3'); a11, b11 = w11[j][1], w11[j][2] - .02  # стро�
 if w11[j][0].startswith('до'): a11 += .12  # «доалмоте» слитно — без «до»
 w1, k = word(T + 'n1-cur.mp3') if os.path.exists(T + 'n1-cur.mp3') else (subprocess.run(['cp', D + 'old-v7/../n1.mp3', T + 'n1-cur.mp3']), word(T + 'n1-cur.mp3'))[1]
 a1, b1 = w1[k][1], w1[k + 1][1] - .02
+def fric_end(f, t):  # конец шипящего «сь» в «весь» рядом с t (whisper ставит границу рано и съедает «сь»)
+    a = pcm(f); last = None
+    for i in range(int((t - .15) * 16000), int((t + .2) * 16000), 80):
+        x = a[i:i + 320]; S = np.abs(np.fft.rfft(x * np.hanning(len(x)))); fr = np.fft.rfftfreq(len(x), 1 / 16000)
+        if S[fr > 3500].sum() / (S.sum() + 1e-9) > .5 and 20 * np.log10(np.sqrt((x ** 2).mean()) + 1) > 50: last = i / 16000
+    return last + .015 if last else t
+a1 = fric_end(T + 'n1-cur.mp3', a1)
 fc = (f'[0]aformat=channel_layouts=mono,aresample=44100,asplit[p][q];[p]atrim=0:{a1:.3f},asetpts=N/SR/TB[x];[q]atrim=start={b1:.3f},asetpts=N/SR/TB[y];'
       f'[1]aformat=channel_layouts=mono,aresample=44100,atrim={a11:.3f}:{b11:.3f},asetpts=N/SR/TB[m];[x][m]acrossfade=d=0.015[xm];[xm][y]acrossfade=d=0.015')
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', T + 'n1-cur.mp3', '-i', D + 'n11.mp3', '-filter_complex', fc, '-b:a', '160k', T + 'n1-splice.mp3'], check=True); outs.append(T + 'n1-splice.mp3')
