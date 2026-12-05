@@ -73,3 +73,11 @@ if 'match' in ONLY:
     for k, ref, txt in [('h1', 'ref-h.wav', '[quietly, scared] Вы... кого-нибудь... ждёте?'), ('b10', 'ref-b1011.wav', '[cheerful] Приятного нам аппе... [normal tone] тита.')]:
         subprocess.run(['python3', os.path.dirname(os.path.abspath(__file__)) + '/vo-match-ref.py', BEKA, U + ref, txt, U + f'm-{k}.mp3', '4'], check=True, env=os.environ)
         subprocess.run(['cp', U + f'm-{k}.mp3', D + k + '.mp3'], check=True)
+# 2026-12-05: «на тита ещё 0,2 с паузы» — в b10 (дубль m-b10 = take3) пауза «аппе… | тита» 2,22–2,62 с: вставить 0,2 с тишины в её середину (слово не режется)
+# «на начальную шёпот» — голос Беки шептать не умеет (23 дубля, 70–90 % звонких) → шёпот голосом Diego (pqKhcs5nbXnVICHGV1oI, шепчущий из библиотеки;
+# у шёпота нет высоты голоса — подмена почти не слышна), 4 дубля, ближайший к эталону: user-ref/w-h1.mp3
+if 'final' in ONLY:
+    U = D + 'user-ref/'
+    subprocess.run(['cp', U + 'w-h1.mp3', D + 'h1.mp3'], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', U + 'm-b10.mp3', '-filter_complex', '[0]asplit[a][b];[a]atrim=0:2.42,asetpts=N/SR/TB[x];[b]atrim=start=2.42,asetpts=N/SR/TB[y];anullsrc=r=44100:cl=mono,atrim=0:0.2[g];[x]aformat=channel_layouts=mono[x1];[y]aformat=channel_layouts=mono[y1];[x1][g][y1]concat=n=3:v=0:a=1', '-b:a', '160k', D + 'b10.mp3'], check=True)
+    print('final ok')
