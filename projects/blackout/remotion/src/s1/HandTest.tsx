@@ -6,7 +6,7 @@ import { RigDefs, lightOf, Person, LOOKS, Who } from './rig';
 import { CloseArm, HandVCtx, ArmSpec as ArmT } from './arm';
 import { WatchFace } from './ui';
 
-let VNEW = 3; // правая колонка: 3 — рисованные кисти (hand3), 2 — кодовые (hand2)
+let VNEW = 4; // правая колонка: 4 — кисти пользователя (hand4), 3 — рисованные кисти (hand3), 2 — кодовые (hand2)
 type Row = { foc?: [number, number]; zoom?: number; lbl: string; who: Who; arms: [ArmT?, ArmT?]; hx?: number; expr?: any; y0?: number; close?: (id: string) => React.ReactNode };
 const Cell: React.FC<{ r: Row; v: number; x: number; y: number; t: number; h: number }> = ({ r, v, x, y, t, h }) => (
   <HandVCtx.Provider value={v}>
@@ -28,10 +28,10 @@ const Sheet: React.FC<{ rows: Row[] }> = ({ rows }) => { const t = useCurrentFra
 const watchClose = (id: string) => { const lt = lightOf({}); return <g transform="translate(-60,330) scale(.42)">
   <CloseArm a={[-640, 10]} w={[330, -6]} r={190} cuff={.36} sleeve={LOOKS.alik.top} skin={LOOKS.alik.skin} pose="watch_check" view="back" flip={-1} lt={lt} id={id + 'a'} band="#5a3a20">
     <g transform="rotate(90) scale(.6)"><WatchFace t={1} mode={'time' as any} wrist={232} /></g></CloseArm>
-  <CloseArm a={[700, 520]} w={[150, 70]} r={110} cuff={.5} sleeve={LOOKS.alik.top} skin={LOOKS.alik.skin} pose={id.endsWith('2') ? 'watch_tap' : 'pinch'} view="3q" flip={1} wrist={-10} lt={lt} id={id + 'b'} /></g>; };
+  <CloseArm a={[700, 520]} w={[150, 70]} r={110} cuff={.5} sleeve={LOOKS.alik.top} skin={LOOKS.alik.skin} pose={id.endsWith('1') ? 'pinch' : 'watch_tap'} view="3q" flip={1} wrist={-10} lt={lt} id={id + 'b'} /></g>; };
 
 export const HandsA: React.FC = () => <Sheet rows={[
-  { foc: [-28, 335], zoom: 2.3, lbl: 'Бека держит телефон (кадр серии)', who: 'beka', y0: 120, arms: [{ hand: [-30, 360], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#cfe6ff', wrist: 10 }, { hand: [60, 380], pose: 'relaxed', hint: [1, .9] }] },
+  { foc: [-28, 335], zoom: 2.3, lbl: 'Бека держит телефон (кадр серии)', who: 'beka', y0: 120, arms: [{ hand: [-30, 360], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#cfe6ff', wrist: 10 }, { hand: [96, 545], pose: 'relaxed' }] },
   { foc: [40, 262], zoom: 2.1, lbl: 'Алик смотрит на часы (кадр серии)', who: 'alik', y0: 120, arms: [{ hand: [50, 270], pose: 'watch_check', view: 'back' }, { hand: [96, 545], pose: 'relaxed' }] },
   { lbl: 'Алик тыкает в часы, крупно (кадр серии)', who: 'alik', arms: [], close: watchClose },
   { foc: [205, 305], zoom: 2.1, lbl: 'Бека жмёт пульт на телевизор', who: 'beka', y0: 120, hx: .3, arms: [{ hand: [-90, 545], pose: 'relaxed' }, { hand: [230, 330], pose: 'remote_grip', item: 'remote', hint: [1, .5] }] },
@@ -47,15 +47,15 @@ export const HandsB: React.FC = () => <Sheet rows={[
 // крупно: позы кисти v1 | v2 | v2 тыльной/ладонью (для доводки формы)
 import { Hand, Item, HandPose, ItemKind } from './arm';
 import { Hand2 } from './hand2';
-import { Hand3, hasPeep } from './hand3';
+import { Hand4, hasSprite } from './hand4';
 const IT: Partial<Record<HandPose, ItemKind>> = { phone_grip: 'phone', remote_grip: 'remote', cup_grip: 'cup' };
 const LIST: HandPose[] = ['phone_grip', 'remote_grip', 'tv_point', 'cup_grip', 'smooth_cloth', 'wave', 'watch_tap', 'point_up'];
 export const HandPoses: React.FC = () => { const lt = lightOf({}); const skin = LOOKS.beka.skin; const h = 1860 / LIST.length;
   return (<AbsoluteFill style={{ background: '#e9e2d6' }}><svg width={1080} height={1920}><RigDefs />
-    {['v1', 'v2', 'v3'].map((s, j) => <text key={s} x={330 + j * 270} y={40} textAnchor="middle" fontFamily="Rubik" fontWeight={800} fontSize={30} fill="#333">{s}</text>)}
+    {['v1', 'v2', 'v4'].map((s, j) => <text key={s} x={330 + j * 270} y={40} textAnchor="middle" fontFamily="Rubik" fontWeight={800} fontSize={30} fill="#333">{s}</text>)}
     {LIST.map((p, i) => <g key={p} transform={`translate(0,${60 + i * h})`}>
       <text x={20} y={h / 2} fontFamily="Rubik" fontWeight={700} fontSize={26} fill="#333">{p}</text>
-      {[0, 1, 2].map(j => { const H: any = j === 0 ? Hand : j === 1 || !hasPeep(p) ? Hand2 : Hand3; const it = IT[p] ? <Item kind={IT[p]!} k={1.5} lt={lt} /> : undefined;
+      {[0, 1, 2].map(j => { const H: any = j === 0 ? Hand : j === 1 || !hasSprite(p) ? Hand2 : Hand4; const it = IT[p] ? <Item kind={IT[p]!} k={1.5} lt={lt} /> : undefined;
         return <g key={j} transform={`translate(${330 + j * 270},${h * .12}) rotate(${0})`} filter="url(#rimLit)">
           <H pose={p} flip={1} k={1.55} lt={lt} skin={skin} detail item={it} /><circle r={4} fill="red" /><line y2={-60} stroke="red" strokeWidth={2} /></g>; })}
     </g>)}

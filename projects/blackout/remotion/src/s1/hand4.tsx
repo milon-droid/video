@@ -1,0 +1,45 @@
+// Кисть v4 (2026-12-05): рисованные кисти пользователя (assets/hands/sheet1/2.webp), нарезка — scripts/cut-hands.py.
+// Рукав с рисунка срезан (его рисует риг цветом героя). Кожа перекрашивается под героя фильтром (умножение каналов),
+// предмет рисунка (телефон) — отдельный слой без перекраски. Предмет рига (пульт, кружка, бумага) — за пальцами, в точке хвата.
+import React, { useId } from 'react';
+import { staticFile } from 'remotion';
+import type { LT } from './rig';
+import type { HandPose } from './arm';
+import S from './handSprites.json';
+
+type Sp = { w: number; h: number; wrist: [number, number]; ang: number; width: number; obj: boolean; skin: [number, number, number] };
+const SP = S as unknown as Record<string, Sp>;
+// grip — точка хвата в пикселях рисунка, rot — поворот предмета (град.) в системе рисунка; front — предмет поверх кисти (миска на ладони)
+type Use = { n: string; bend?: number; sc?: number; grip?: { c: [number, number]; rot: number; front?: boolean; upright?: boolean }; noObj?: boolean; noItem?: boolean; cupHandle?: boolean; up?: boolean };
+const MAP: Partial<Record<HandPose, Use>> = {
+  relaxed: { n: 'relaxed' }, fist: { n: 'fist' }, open_palm: { n: 'open5' }, stop: { n: 'stop' }, presenting: { n: 'presenting' },
+  point_up: { n: 'point_up' }, point_side: { n: 'point_flat' }, point_down: { n: 'point_b' }, thumbs_up: { n: 'thumbs_up' }, hip_rest: { n: 'fist_flat' },
+  tv_point: { n: 'point_flat', bend: -45 }, wave: { n: 'wave' }, pinch: { n: 'pinch' }, watch_tap: { n: 'point_flat' },
+  phone_grip: { n: 'phone_cam', noItem: true, sc: 1.25, up: true }, phone_tap: { n: 'phone_tap', noItem: true, up: true },
+  smooth_cloth: { n: 'relaxed' },
+  remote_grip: { n: 'fist_side', grip: { c: [88, 55], rot: -29 } },
+  cup_grip: { n: 'fist_side2', grip: { c: [84, 52], rot: 0, upright: true }, cupHandle: true },
+  paper_grip: { n: 'pinch', grip: { c: [120, 58], rot: 0 } },
+  bowl_support: { n: 'palm_up2', grip: { c: [80, 28], rot: 0, front: true, upright: true } },
+  watch_check: { n: 'watch_reach' },
+};
+const PALM = 85; // ширина ладони на листе, px
+export const hasSprite = (p: HandPose) => !!MAP[p];
+const hex = (c: string) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+export const Hand4: React.FC<{ pose: HandPose; flip: number; k: number; lt: LT; skin: string; item?: React.ReactNode; abs?: number }> = ({ pose, flip, k, lt, skin, item, abs = 0 }) => {
+  const uid = 'h4' + useId().replace(/[^a-zA-Z0-9]/g, ''); const u = MAP[pose]!; const g = SP[u.n];
+  // up: телефон камерой вверх — если после поворота верх рисунка смотрит вниз, зеркалим кисть на другую сторону предплечья
+  const th = (90 - g.ang + (u.bend ?? 0)) / 57.3; if (u.up && (flip * Math.sin(th) * Math.sin(abs / 57.3) - Math.cos(th) * Math.cos(abs / 57.3)) > 0) flip = -flip;
+  const s = 62 * k / PALM * (u.sc ?? 1); const [r, gg, b] = hex(lt.lit ? lt.lit(skin) : skin); const [r0, g0, b0] = g.skin;
+  const it = item && !u.noItem ? (u.grip ? <g transform={`translate(${u.grip.c[0]},${u.grip.c[1]}) rotate(${u.grip.upright ? -abs * flip - (90 - g.ang + (u.bend ?? 0)) : u.grip.rot}) scale(${1 / s})`}>{u.cupHandle ? <g transform={`translate(${-64 * k},${6 * k})`}>{item}</g> : item}</g> : null) : null;
+  return (<g>
+    <defs><filter id={uid} colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={`${r / r0} 0 0 0 0  0 ${gg / g0} 0 0 0  0 0 ${b / b0} 0 0  0 0 0 1 0`} /></filter></defs>
+    <g transform={`scale(${flip * s},${s}) rotate(${90 - g.ang + (u.bend ?? 0)}) translate(${-g.wrist[0]},${-g.wrist[1]})`}>
+      {!u.grip?.front && it}
+      {g.obj && !u.noObj && <image href={staticFile(`hands/${u.n}.obj.png`)} width={g.w} height={g.h} />}
+      <image href={staticFile(`hands/${u.n}.png`)} width={g.w} height={g.h} filter={`url(#${uid})`} />
+      {u.grip?.front && it}
+    </g>
+    {item && !u.grip && !u.noItem && item}
+  </g>);
+};
