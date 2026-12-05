@@ -6,14 +6,15 @@ export const NAME = { dias: 'ДИАС', beka: 'БЕКА', alik: 'АЛИХАН', 
 export const SPEAKER = {};
 export const CAP = {
   // v16b: нарратор (пока без голоса — только субтитры): слов больше, чем у диалогов
-  n1: ['nar', 'Девятнадцать пятьдесят восемь. Через пять минут Алматы {погаснет}.'],
+  n1: ['nar', 'Девятнадцать пятьдесят восемь. Через пять минут весь Алматы {погаснет}.'], // V5
   n2: ['nar', 'Бека. Шутит, даже когда {не смешно}. Готовит — только {по телевизору}.'],
   n2b: ['nar', 'Сам он — {из Атырау}.'], // v18: новый текст, без голоса — «когда представишь Беку, скажи что он с Атырау»
   n3: ['nar', 'На звонки мамы у него {один ответ}.'],
-  n4: ['nar', 'Алихан. Завтра — {рубежка}. У него всегда {есть план}.'],
-  n5: ['nar', 'Часы деда. Сорок лет без остановки. {Запомните.}'],
-  n6: ['nar', 'Диас. Аружан он подводил {уже дважды}.'],
-  n7: ['nar', 'Сказать ей правду он {так и не решился}.'],
+  n4: ['nar', 'Алихан. Первый по {GPA} в КБТУ. У него всегда {есть план}.'], // V5
+  n5: ['nar', 'Часы деда. Сорок лет безостановочно. {Запомните.}'], // V5
+  n6: ['nar', 'Диас. Главный {красавчик потока}.'], // V5
+  n6b: ['nar', 'Аружан он подводил {уже дважды}.'], // V5: на зуме двух его «не смогу»
+  n7: ['nar', 'Признаться ей он {так и не решился}.'], // V5
   n8: ['nar', 'Никто в городе ещё не знал, что запад {уже молчит}.'],
   n9: ['nar', 'Сорок лет часы шли без остановки. {До сегодня.}'],
   n10: ['nar', 'Мама Беки живёт {в Атырау}.'],
@@ -33,18 +34,18 @@ export const CAP = {
   h1: ['beka', 'Вы... кого-нибудь...'],
   h2: ['beka', '{Жд-ёте?}'],
   b0: ['beka', 'Ваш ужин готов. Как всегда — {шедевр}. Не благодарите.'],
-  b2: ['beka', 'Мам, {потом, потом}...'],
+  b2: ['beka', 'Мам, {потом}.'], // V5
   a1: ['alik', 'Не мешайте. У меня завтра {рубежка}.'],
   b3: ['beka', 'Кто вообще носит часы, которые {надо заводить?}'],
   a2: ['alik', 'Дедушкины. {Сорок лет} — ни разу не остановились.'],
   d1: ['dias', 'Ну {конечно}...'],
   b4: ['dias', '{Землетрясение?..}'],
   a3: ['alik', 'Не трясёт. {Гудит.}'],
-  d2: ['dias', 'Это что {за хрень?!}'],
+  d2: ['beka', 'Это что {за хрень?!}'], // V5: говорит Бека
   b5: ['beka', 'Учения, наверное. Ща {чекну паблики}.'],
   a4: ['alik', 'Учения не летают так низко. {И без огней.}'],
-  a5: ['alik', 'Он летел не туда. Он летел {оттуда}. {С запада.}'],
-  b6: ['beka', '{Вайфай лёг.} И сеть тоже.'],
+  a5: ['alik', 'Военный. Без огней. Горы на юге — значит, {летит с запада}.'], // V5: «откуда он узнал, что с запада?» — по горам
+  b6: ['nar', '{Вайфай лёг.} И сеть тоже.'], // V5: рассказчик
   a6: ['alik', '{Всё сразу?!}'],
   d3: ['dias', 'Давай же... {давай}...'],
   b7: ['beka', 'Мама... {ну возьми}...'],
@@ -57,7 +58,7 @@ export const CAP = {
   t4: ['anchor', 'Простите... Обесточены Орал, Актобе... {Атырау}...'],
   b8: ['beka', '{Атырау?..}'],
   t5: ['anchor', 'В Атырау погас свет. {Связи с городом н—}'],
-  d4: ['dias', 'Она в такси. {Я иду.}'],
+  d4: ['dias', 'Она в такси. {Я пойду за ней.}'], // V5
   a10: ['alik', 'Куда? Связи нет. Ты её {даже не найдёшь.}'],
   d5: ['dias', 'Я её уже два раза подвёл. {Третьего не будет.}'],
   d6: ['dias', '...Как оно {дошло?}'],
@@ -67,7 +68,9 @@ export const CAP = {
   b10: ['beka', 'Приятного нам...'], // V4: садится за стол, до гула — без голоса
   b11: ['beka', 'ап-пе-{тита}...'], // V4: договаривает уже под тряску
   a12: ['alik', 'Тихо! {Слушайте.}'],
-  d8: ['dias', 'Аружан... {без связи}.'],
+  d8: ['dias', 'Она {не отвечает}...'], // V5
+  n19: ['nar', 'Связи не было. Но свет ещё горел — и {работал телевизор}.'], // V5: «был один источник»
+  n20: ['nar', 'Темнота. Тишина. И в этой тишине — {шаги на лестнице}.'], // V5: тревога на чёрном
 };
 const nw = id => CAP[id][1].replace(/\(.*?\)/g, '').split(/\s+/).filter(w => w && w !== '—').length;
 // время на чтение: 0,6 с + 0,33 с на слово (как ПОПАЛ с.3)
@@ -77,16 +80,16 @@ const AF = (id, gap = .2) => ['after', id, gap];
 export const SPEC = [
   ['hook', 8.1, [['h0', .05], ['h1', 4.4], ['h2', 6.2]], [[0, 'crackle', .16, { dur: 2.8 }], [0, 'digital-breach', .35], [.9, 'digital-corrupt', .3], [2.0, 'digital-corrupt', .32], [1.4, 'elec3', .5, { from: 2.0, dur: 1.5, fin: 1.1 }], [2.9, 'bsb-crt-off', .7], [2.91, 'click-rocker-firm', .4], [3.4, 'knock', 1.0], [3.58, 'knock', 1.0], [3.76, 'knock', 1.0], [3.94, 'knock', 1.0], [4.12, 'knock', 1.0], [4.3, 'bsb-heartbeat-slow', .28, { dur: 3.2 }], [5.6, 'creak', 1.8, {}], [5.88, 'flash', 1, {}], [7.6, 'arc', 1.6, {}], [7.63, 'boom', 1.7, {}], [7.65, 'impact-deep-hard', .7], [7.67, 'cinematic-thunder-big', .3]], { clock: '20:03', net: 0 }], // v17: выпуск → обрыв → тишина → стук → поворот к двери → «Вы кого-нибудь… ждёте?» → удар тока
   ['title', 4.0, [], [[0, 'hum50', .25, { dur: 1.7 }], [.2, 'hum50', .3, { dur: 1.4, attack: 1.2 }], [1.6, 'powerdown', .55, { dur: 1.1 }], [2.5, 'impact-deep-hard', .5], [2.55, 'cinematic-thunder-big', .25]], { clock: null, speed: 1.14 }] /* v18d: заставка 3,5 с (+1 с) */,
-  ['facade', 4.8, [['n1', .5]], [[0, 'bsb-city-center', .45, { dur: 5.6 }], [.6, 'bsb-bird-wings-flight', .5], [1.3, 'bsb-bird-wings-flight-2', .55], [2.4, 'bsb-bird-wings-flight', .45], [2.2, 'horn', .12, { dur: .4 }]], { clock: '19:58', net: 1 }],
+  ['facade', 4.8, [['n1', .5]], [[0, 'bsb-city-center', .45, { dur: 5.6 }], [.68, 'whoosh-fast-soft', .35], [.75, 'click-tap-firm', .5], [.6, 'bsb-bird-wings-flight', .5], [1.3, 'bsb-bird-wings-flight-2', .55], [2.4, 'bsb-bird-wings-flight', .45], [2.2, 'horn', .12, { dur: .4 }]], { clock: '19:58', net: 1 }],
   // v16: «после адресника — изысканная готовка сверху, зум-аут — доширак»; шутка про говядину убрана
   ['cook', 5.0, [['b0', 1.75, { l: 1 }]], [[.05, 'swish-hard', .5], [.25, 'swish-hard', .5], [.45, 'swish-hard', .5], [.65, 'swish-hard', .5], [.9, 'whoosh-fast-soft', .35], [1.0, 'transform-fill', .45], [1.7, 'whoosh-fast-soft', .35], [1.85, 'oc-CERMImpt_CeramicSmallImpact_OS_01', .35], [2.6, 'whoosh-fast-soft', .35], [2.7, 'click-tap-medium', .3], [2.95, 'click-tap-medium', .3], [3.6, 'tone-ding-high', .5]], { clock: '19:58', net: 1 }],
-  ['dosh', 2.0, [], [[0, 'scratch', .6, { dur: .55 }], [.1, 'bsb-hot-water-mug', .6, { dur: 2.0 }], [.6, 'foley-glass-touch', .3], [1.3, 'foley-glass-touch', .25], [1.95, 'whoosh-fast-soft', .35]], { clock: '19:58', net: 1 }], // v18: наезд из общего в стакан → крупно → отъезд
-  ['kitchen', 3.6, [['n2', .7], ['n2b', AF('n2', .15)]], [[0, 'bsb-apartment-closed-window', .35, { dur: 5.4 }], [.3, 'bsb-hot-water-mug', .7, { dur: 2.2 }], [2.6, 'bsb-hot-water-mug', .55, { dur: 1.6, offset: 1 }]], { clock: '19:58', net: 1 }],
+  ['dosh', 2.0, [['n2', 1.5, { l: true }]], [[0, 'scratch', .6, { dur: .55 }], [.1, 'bsb-hot-water-mug', .6, { dur: 2.0 }], [.6, 'foley-glass-touch', .3], [1.3, 'foley-glass-touch', .25], [1.95, 'whoosh-fast-soft', .35]], { clock: '19:58', net: 1 }], // v18: наезд из общего в стакан → крупно → отъезд
+  ['kitchen', 3.6, [['n2b', 3.85]], [[0, 'bsb-apartment-closed-window', .35, { dur: 5.4 }], [.3, 'bsb-hot-water-mug', .7, { dur: 2.2 }], [2.6, 'bsb-hot-water-mug', .55, { dur: 1.6, offset: 1 }]], { clock: '19:58', net: 1 }],
   ['watch', 4.2, [['n3', .2], ['b2', AF('n3', .2)]], [[.2, 'phone-vibrate-hand', .7], [.6, 'phone-vibrate-hand', .7], [1.1, 'swipe-fast-soft', .6], [1.2, 'click-tap-firm', .5], [2.4, 'click-tap-medium', .4], [2.6, 'notification-message-out-clear', .3]], { clock: '19:58', net: 1 }],
   ['alik', 5.6, [['a1', .4], ['n4', AF('a1', .3)]], [[0, 'keyboard-letter-medium', .35], [.25, 'keyboard-letter-medium', .3], [.5, 'keyboard-letter-firm', .3], [1.0, 'keyboard-letter-medium', .3], [1.3, 'keyboard-letter-soft', .3]], { clock: '19:59', net: 1 }],
   ['grandpa', 4.4, [['n5', .5]], [[0, 'time-clock', .45, { dur: 5.8 }], [1.8, 'whoosh-fast-soft', .3], [2.15, 'click-clip-medium', .3], [2.39, 'click-clip-medium', .3], [2.63, 'click-clip-medium', .3], [2.87, 'click-clip-medium', .3], [3.11, 'click-clip-medium', .3], [3.35, 'click-clip-medium', .3]], { clock: '19:59', net: 1 }],
   ['iron', 3.2, [['n6', .3]], [[0, 'bsb-steam-hiss', .25, { dur: 1.2 }], [.9, 'phone-vibrate-table', .7], [1.8, 'notification-message-in-clear', .5]], { clock: '19:59', net: 1 }],
-  ['chat', 6.6, [['n7', 3.0]], [[.2, 'notification-message-in-soft', .45], [.6, 'notification-message-in-clear', .5], [1.2, 'notification-message-in-clear', .5], ['type', 1.6, 3.1, .3], ['del', 3.4, 4.2, .25], ['type', 4.4, 5.3, .3], [5.5, 'notification-message-out-clear', .6]], { clock: '19:59', clockAt: [[5.5, '20:00']], net: 1, speed: 1.3 }],
+  ['chat', 9.2, [['n6b', .3], ['n7', 5.6]], [[.3, 'whoosh-fast-soft', .3], [2.65, 'whoosh-fast-soft', .25], [2.8, 'notification-message-in-soft', .45], [3.2, 'notification-message-in-clear', .5], [3.8, 'notification-message-in-clear', .5], ['type', 4.2, 5.7, .3], ['del', 6.0, 6.8, .25], ['type', 7.0, 7.9, .3], [8.1, 'notification-message-out-clear', .6]], { clock: '19:59', clockAt: [[8.1, '20:00']], net: 1, speed: 1.3 }],
   ['burn', 3.0, [['d1', .9]], [[0, 'bsb-steam-hiss', .45, { dur: 1.5 }], [.6, 'hiss', .2, { dur: 1 }]], { clock: '20:00', net: 1 }],
   // v16: Бека садится есть → стакан трясёт → бульон проливается (сначала доширак, потом «землетрясение»)
   ['eat', 3.3, [['b10', .3], ['b11', 2.05]], [[.1, 'foley-fabric-slide', .5], [.35, 'impact-light-soft', .4], [.9, 'foley-glass-touch', .3], [1.65, 'bass-rumble-short', .4], [1.75, 'tinkle', .3, { dur: 1.3 }]], { clock: '20:00', net: 1 }],
@@ -102,7 +105,7 @@ export const SPEC = [
   // v17: сплит разбит на отдельные кадры: переписка → смарт-часы → часы деда встали → лица
   // v18d: «3 кадра отдельно не надо — всё в сплит-экран, потом в сплите их реакция»: переписка · часы-звонок маме · часы деда — одновременно
   ['trio', 7.3, [['d3', .3], ['b7', 2.1], ['n9', 3.9]], [['type', 0, .75, .3], [.85, 'notification-message-out-clear', .4], [1.3, 'oc-UIAlert_CasualPopsError_OS_01', .5], [1.9, 'tone', .16, { freq: 425, dur: .35 }], [2.6, 'tone', .16, { freq: 425, dur: .35 }], [3.3, 'tone', .16, { freq: 425, dur: .35 }], [3.75, 'oc-UIAlert_CasualPopsError_OS_01', .45], [3.9, 'time-clock', .5, { dur: 1.2 }], [5.15, 'impact-deep-soft', .45]], { clock: '20:02', net: 0 }],
-  ['split', 2.4, [], [[.1, 'bass-rumble-short', .3]], { clock: '20:02', net: 0 }],
+  ['split', 2.4, [['n19', .3]], [[.1, 'bass-rumble-short', .3]], { clock: '20:02', net: 0 }],
   ['tvOn', 5.6, [['a7', .3]], [[1.6, 'click-rocker-firm', .6], [1.7, 'bsb-tv-zapping', .4, { dur: .5 }], [2.6, 'bsb-tv-zapping', .35, { dur: .3 }], [2.9, 'celebration-applause-small', .25, { dur: 1.1 }], [4.0, 'digital-static', .6], [4.15, 'impact-deep-firm', .6]], { clock: '20:02', net: 0 }],
   ['news', 5.6, [['t1', .15], ['t2', AF('t1', .15)]], [[0, 'bsb-tv-zapping', .1, { dur: .2 }], [2.2, 'siren', .3, { dur: 3.5, dist: .5 }], [2.2, 'crackle', .25, { dur: 4 }], [3.5, 'zap', .35]], { clock: '20:02', net: 0, speed: 1.3 }],
   ['map', 3.1, [['t3', .2]], [[.2, 'zap', .45], [1.4, 'cinematic-thunder-big', .3], [2.6, 'zap', .4], [3.2, 'digital-corrupt', .3]], { clock: '20:02', net: 0, speed: 1.3 }],
@@ -115,7 +118,7 @@ export const SPEC = [
   ['awin', 5.1, [['a13', 2.1]], [[0, 'bsb-apartment-open-window', .4, { dur: 5.1 }], [.6, 'horn', .1, { dur: .4 }], [1.7, 'whoosh-fast-soft', .2], [3.5, 'foley-fabric-touch', .3]], { clock: '20:03', net: 0 }],
   ['go', 6.0, [['d8', .15], ['d4', AF('d8', .15)], ['d5', AF('d4', .2)]], [[2.1, 'foley-fabric-slide', .8], [2.3, 'foley-fabric-touch', .6], [2.7, 'impact-light-soft', .4], [0, 'time-clock', .25, { dur: 6.0 }]], { clock: '20:03', net: 0 }],
   ['confess', 9.6, [['n12', .2], ['n17', 4.65]], [['type', .3, 2.4, .3], [2.6, 'notification-message-out-clear', .4], [3.2, 'oc-UIAlert_CasualPopsError_OS_01', .45], [4.6, 'charge', .5], [4.9, 'phone-vibrate-hand', .9], [5.0, 'notification-message-in-clear', .7], [6.4, 'notification-message-in-soft', .55], [7.4, 'lowbat', .25], [7.5, 'faller-1s-soft', .3], [7.8, 'bsb-heartbeat-slow', .45, { dur: 1.8 }]], { clock: '20:03', net: 0, netFlash: [4.6, 7.4], speed: 1.2 }],
-  ['black', 1.9, [], [[0, 'lines', .9, { from: 16.5, dur: 1.9, fin: 1.4 }], [0, 'hum50', .35, { dur: 1.9, attack: 1.6 }], [1.2, 'elec3', .45, { from: 4.4, dur: .7, fin: .3 }]], { clock: null }], // v15: саспенс по теме — гул ЛЭП и треск тока нарастают, обрыв в стук
+  ['black', 1.9, [['n20', .15]], [[.9, 'oc-FEETHmn_ShoeWoodLand_OS_01', .25], [1.5, 'oc-FEETHmn_ShoeWoodLand_OS_02', .32], [2.1, 'oc-FEETHmn_ShoeWoodLand_OS_01', .4], [2.7, 'oc-FEETHmn_ShoeWoodLand_OS_02', .5], [3.3, 'oc-FEETHmn_ShoeWoodLand_OS_01', .6], [0, 'lines', .9, { from: 16.5, dur: 4.0, fin: 3.0 }], [0, 'hum50', .35, { dur: 4.0, attack: 3.6 }], [3.3, 'elec3', .45, { from: 4.4, dur: .7, fin: .3 }]], { clock: null }], // v15: саспенс по теме — гул ЛЭП и треск тока нарастают, обрыв в стук
   ['door', 5.0, [['d7', 1.45], ['a11', AF('d7', .2)]], [[0, 'knock', .75, { n: 1 }], [.22, 'knock', .75], [.42, 'knock', .75], [.6, 'knock', .75], [.78, 'knock', .75], [.98, 'knock', .75], [1.15, 'knock', .75], [1.3, 'knock', .75], [1.5, 'knock', .75], [1.68, 'knock', .75], [1.0, 'click-latch-medium', .4], [3.0, 'knock', .2], [3.25, 'knock', .2], [3.5, 'knock', .2], [0, 'bass-rumble-long', .22, { dur: 7.2 }], [1.8, 'bsb-heartbeat-slow', .3, { dur: 2.6 }], [4.4, 'mechanical-latch-light', .7], [4.5, 'rattle', .3, { dur: .8 }], [4.4, 'bsb-heartbeat-fast', .55, { dur: 2.8 }], [5.6, 'time-clock', .45, { dur: 1.6 }]], { clock: '20:03', net: 0 }],
   ['peep', 5.4, [['n18', .1], ['n16', AF('n18', .15)]], [[0, 'time-clock', .35, { dur: 5.6 }], [.2, 'foley-fabric-touch', .35], [1.2, 'crackle', .3, { dur: 1.0 }], [2.2, 'arc', .9], [2.22, 'zap', .5], [2.9, 'crackle', .14, { dur: 2.4 }], [3.2, 'bsb-breathing-man-slow', .35, { dur: 1.6 }], [0, 'bsb-heartbeat-fast', .5, { dur: 5.6 }], [3.0, 'bass-rumble-short', .45]], { clock: '20:03', net: 0 }],
   ['end', 2.2, [], [[.12, 'knock', .8], [.62, 'knock', .8], [1.12, 'knock', .8], [.12, 'impact-deep-hard', .6], [1.12, 'impact-deep-hard', .7], [1.2, 'bass-808-long', .4]], { clock: null }],
@@ -185,7 +188,7 @@ const MUS = .5; // v12: «фоновая музыка очень громкая�
 const music = (file, t0, t1, gain, from = 0, fade = .6) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain: +(gain * MUS).toFixed(3), from, dur: +(t1 - t0).toFixed(2), fin: .3, fout: fade, voice: false });
 music('m-deep.wav', S('hook'), S('hook') + 2.9, 1.7, 0, .02); CUES.push({ t: 0, type: 'drone', pitch: .7, gain: .5, dur: 2.9, attack: 2.5, release: .02 });                // v14: «нет напряжённой музыки в хуке» — тревога под выпуск, обрыв вместе с ТВ
 music('m-horror01.wav', S('hook') + 4.3, S('hook') + 7.7, .45, 0, .02); // v17: после обрыва — тишина и стук без музыки // v16c: «больше напряжённой музыки» в начале
-music('m-badthing.wav', S('title'), S('facade') + .3, .95, 0);  // v18d: «музыку погромче заставки»
+music('m-badthing.wav', S('title'), S('facade') + .3, 2.4, 0);  // V5: «музыка заставки очень тихая» — +8 дБ (была .95)
 //                // v13: хук — без музыки (ТВ → обрыв → тишина → стук)                      // хук и заставка: удар-саспенс
 music('m-lofi.wav', S('cook'), S('dosh') + .05, .9, 30, .02);            // v18d: «пластинку сразу, когда крупно показали доширак»
 //            // v16: вайб-песня под готовку шефа — обрыв «пластинкой»

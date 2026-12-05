@@ -261,7 +261,7 @@ export const DChat: React.FC<ShotP & { trio?: boolean }> = ({ t, T, trio }) => {
   const [hx, hy, hr] = handheld(t, 3, 'dc');
   if (t < 1.9) return (<AbsoluteFill><Frame bg="#100c0a">
     <g style={{ filter: 'blur(16px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 900, cy: 900, z: 1.3 }} noTable /></g><rect width={1080} height={1920} fill="#000" opacity={.08} />
-    <g transform={trio ? `translate(${207 + hx},${330 + hy}) scale(.9)` : `translate(${77 + hx},${-40 + hy}) scale(1.25)`}>{/* V4: в сплите телефон меньше — вокруг видна освещённая кухня */}
+    <g transform={trio ? `translate(${207 + hx},${300 + hy}) scale(.9)` : `translate(${77 + hx},${-40 + hy}) scale(1.25)`}>{/* V4: в сплите телефон меньше — вокруг видна освещённая кухня */}
       {t < 9 ? <ChatScreen t={t} clock="20:01" net={0} msgs={[
         ...ARU_HIST, ...ARU_TAXI,
         { side: 'out', text: ['Ты видела самолёт?', 'У вас нормально?'], at: .95, time: '20:01', st: 'wait', stAt: [[1.4, 'fail']] }]} typing={{ text: 'Ты видела самолёт? У вас нормально?', a: .05, b: .85, clear: .95 }} />

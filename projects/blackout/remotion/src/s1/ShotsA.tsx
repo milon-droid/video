@@ -118,7 +118,14 @@ export const FacadeShot: React.FC<ShotP> = ({ t }) => {
     <FlockShadows t={t} t0={-.6} n={170} dx={1} dy={-.42} />
     <Flock t={t} t0={-.6} n={170} dx={1} dy={-.42} />
     <rect width={1080} height={1920} fill="#0a1236" opacity={.12} />
-  </svg></AbsoluteFill>);
+  </svg>
+    {/* V5: «дать знать, что история про студентов КБТУ» — геометка с «пином», выскакивает со звуком */}
+    {(() => { const k = spr(t, .7, { damping: 12, stiffness: 180 }); const g = 1 - ease(t, 4.2, 4.6); if (t < .7 || g <= 0) return null;
+      return <div style={{ position: 'absolute', left: 60, top: 190, transform: `scale(${k})`, transformOrigin: '40px 50%', opacity: g, display: 'flex', alignItems: 'center', gap: 22, padding: '20px 34px 20px 22px', borderRadius: 26, background: 'rgba(12,22,58,.86)', border: '3px solid #ffc62e', boxShadow: '0 12px 40px rgba(0,0,0,.5)' }}>
+        <svg width={64} height={80} viewBox="0 0 32 40"><path d="M16,1 C7,1 2,8 2,15 C2,25 16,39 16,39 C16,39 30,25 30,15 C30,8 25,1 16,1Z" fill="#ffc62e" /><circle cx={16} cy={15} r={6} fill="#0c163a" /></svg>
+        <div><div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 48, color: '#fff', letterSpacing: 1, lineHeight: 1 }}>СТУДЕНТЫ <span style={{ color: '#ffc62e' }}>КБТУ</span></div>
+          <div style={{ fontFamily: 'Int', fontWeight: 600, fontSize: 28, color: '#c9d6ff', marginTop: 8, clipPath: `inset(0 ${(1 - ease(t, 1.0, 1.6)) * 100}% 0 0)` }}>Алматы · съёмная квартира, 2 этаж</div></div></div>; })()}
+  </AbsoluteFill>);
 };
 
 // персонажи кухни: координаты мира
@@ -202,7 +209,7 @@ const AlikTag: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => 
       <div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 46, color: '#1d3fa8', letterSpacing: 1 }}>АЛИХАН</div>
       <div style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 34, color: '#1a1a22', marginTop: 6, whiteSpace: 'nowrap', clipPath: `inset(0 ${(1 - w) * 100}% 0 0)` }}>логика &gt; паника</div>
       <svg width={380} height={16} style={{ display: 'block', marginTop: 4 }}><path d={`M4,10 Q120,2 ${4 + 370 * w},9`} stroke="#e53935" strokeWidth={5} fill="none" strokeLinecap="round" /></svg>
-      <div style={{ fontFamily: 'Rub', fontWeight: 600, fontSize: 24, color: '#555', marginTop: 6 }}>завтра рубежка · спать некогда</div></div></div>); };
+      <div style={{ fontFamily: 'Rub', fontWeight: 600, fontSize: 24, color: '#555', marginTop: 6 }}>первый по GPA · паники не бывает</div>{/* V5: «текст повторяет его слова — лучше охарактеризуй» */}</div></div>); };
 // Бека — чек из «ресторана У Беки»: шутки бесплатно, перезвонить маме — «потом»
 const BekaTag: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => { const { k, g, on } = pop(t, a, b); if (!on) return null; const pr = ease(t, a, a + .7);
   const row = (l: string, r: string, c = '#222') => <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'JBM', fontWeight: 700, fontSize: 26, color: c, marginTop: 6 }}><span>{l}</span><span>{r}</span></div>;
@@ -244,6 +251,7 @@ const KitchenView: React.FC<ShotP & { zs: number }> = ({ t, T, zs }) => {
   </AbsoluteFill>);
 };
 
+const PA: [number, number] = [430, 664], PW: [number, number] = [195, 364]; /* точка нажатия на экран часов */
 // ── 5. ЧАСЫ БЕКИ: «Мама» → сбросил → «Перезвоню» ──
 export const WatchShot: React.FC<ShotP> = ({ t, T }) => {
   const mode = t < 1.15 ? 'call' : t < 2.4 ? 'missed' : 'missed'; const sw = ease(t, .95, 1.2);
@@ -255,8 +263,10 @@ export const WatchShot: React.FC<ShotP> = ({ t, T }) => {
       {/* v9: крупный план тем же ригом — рукав Беки, манжета, ремешок огибает запястье, кисть продолжается после часов */}
       <CloseArm a={[-640, 10]} w={[330, -6]} r={190} cuff={.36} sleeve={LOOKS.beka.top} skin={LOOKS.beka.skin} pose="watch_check" view="back" flip={-1} lt={lightOf({})} id="wa">
         <g transform="rotate(90) scale(.6)"><WatchFace t={t} mode={mode as any} vib={t < 1} wrist={232} /></g></CloseArm>
-      {/* палец другой руки смахивает уведомление */}
-      <g opacity={t > .7 && t < 1.7 ? 1 : 0}><CloseArm a={[lerp(760, 300, sw), lerp(620, 420, sw)]} w={[lerp(420, -20, sw), lerp(300, 110, sw)]} r={120} cuff={.5} sleeve={LOOKS.beka.top} skin={LOOKS.beka.skin} pose="phone_tap" view="back" flip={1} lt={lightOf({})} id="wb" /></g>
+      {/* V5: «пальцем нажал на часы — видно, что сбросил, потом руки убери»: рука входит снизу справа, палец жмёт на экран, рука уходит из кадра */}
+      {(() => { const k = ease(t, .5, .92, io) * (1 - ease(t, 1.3, 1.7, io)); if (k <= 0) return null; const pr = win(t, .95, 1.05) * (1 - win(t, 1.12, 1.22)) * 14;
+        const A: [number, number] = [lerp(980, PA[0], k), lerp(980, PA[1], k)], W: [number, number] = [lerp(780, PW[0], k) - pr * .54, lerp(780, PW[1], k) - pr * .84];
+        return <CloseArm a={A} w={W} r={120} cuff={.5} sleeve={LOOKS.beka.top} skin={LOOKS.beka.skin} pose="phone_tap" view="back" flip={1} lt={lightOf({})} id="wb" />; })()}
     </g>
     {t > 1.2 && <g opacity={win(t, 1.2, 1.4)}><circle cx={630} cy={860} r={230} fill="none" stroke="#ff6b6b" strokeWidth={4} opacity={.0} /></g>}
   </Frame><BekaTag t={t} a={1.9} b={4.0} /></AbsoluteFill>);
@@ -281,7 +291,7 @@ export const AlikShot: React.FC<ShotP> = ({ t, T }) => {
             <span style={{ textDecoration: done ? 'line-through' : 'none' }}>{x}</span></div>; })}</div>
         <div style={{ fontFamily: 'JBM', fontSize: 38, color: '#1d3fa8', marginTop: 34 }}>lim<sub style={{ fontSize: 22 }}>x→0</sub> sin x / x = 1</div></div></div>
     {/* v17: «курсор не очень» — системная стрелка с обводкой и тенью; ведёт к пункту и кликает (галочка ставится в 1,4 с) */}
-    <svg width={60} height={70} viewBox="0 0 30 35" style={{ position: 'absolute', left: lerp(880, 196, ease(t, .4, 1.3, io)) + hx, top: lerp(1040, 810, ease(t, .4, 1.3, io)) + hy, transform: `scale(${t > 1.3 && t < 1.45 ? .85 : 1})`, filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}>
+    <svg width={60} height={70} viewBox="0 0 30 35" style={{ position: 'absolute', left: lerp(880, 165, ease(t, .4, 1.3, io)) + hx, top: lerp(1040, 762, ease(t, .4, 1.3, io)) + hy, transform: `scale(${t > 1.3 && t < 1.45 ? .85 : 1})`, filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}>
       <path d="M2,2 L2,26 L8,20.5 L12.5,30 L16.5,28.2 L12,18.8 L20,18.8Z" fill="#fff" stroke="#111" strokeWidth={1.8} strokeLinejoin="round" /></svg>
     <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}><RigDefs id="rimCold" rim="#cfe4ff" />
       <ellipse cx={540} cy={1000} rx={700} ry={600} fill="#bfe0ff" opacity={.12} /><Back who="alik" x={560 + hx * 1.5} y={1480} s={1.75} t={t} turn={Math.sin(t * .9) * .25} /></svg>
@@ -346,19 +356,22 @@ export const IronShot: React.FC<ShotP> = ({ t, T }) => {
 
 
 // ── 9. ЧАТ «Аружан»: старое «больше не позову» → «уже в такси» → признание стёрто → «Ок, выхожу» ──
-export const ChatShot: React.FC<ShotP> = ({ t, T, clock }: any) => {
-  const [hx, hy, hr] = handheld(t, 3, 'ch'); const z = lerp(1, 1.05, ease(t, 0, 6.6));
+const CZ = 2.6; /* длительность приближения в начале чата (время плана) */
+export const ChatShot: React.FC<ShotP> = ({ t: t0, T, clock }: any) => {
+  /* V5: «подводил уже дважды — выдели зумом его сообщения»: первые CZ с — камера на двух его «не смогу» (обведены), потом прежняя сцена */
+  const t = t0 - CZ; const zk = ease(t0, 0, .5, io) * (1 - ease(t0, CZ - .45, CZ + .15, io)); const Zc = lerp(1, 1.7, zk);
+  const [hx, hy, hr] = handheld(t0, 3, 'ch'); const z = lerp(1, 1.05, ease(t, 0, 6.6));
   const conf = 'Я весь день думал о тебе. Если честно, я давно хотел сказать…';
   return (<AbsoluteFill><Frame bg="#100c0a">
     <g style={{ filter: 'blur(16px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 1700, cy: 900, z: 1.3 }} /></g><rect width={1080} height={1920} fill="#000" opacity={.4} />
-    <g transform={`translate(${50 + hx},${-10 + hy}) scale(${1.3 * z})`}>
-      <ChatScreen t={t} clock={t < 5.5 ? '19:59' : '20:00'} net={1} msgs={[
+    <g transform={`translate(${lerp(592, 540, zk)},${lerp(683, 760, zk)}) scale(${Zc}) translate(-592,-683)`}><g transform={`translate(${160 + hx},${70 + hy}) scale(${.98 * z})`}>
+      <ChatScreen t={t} hl={zk} clock={t < 5.5 ? '19:59' : '20:00'} net={1} msgs={[
         ...ARU_HIST,
         { side: 'in', text: ['Уже в такси 🚕'], at: .6, time: '19:59' },
         { side: 'in', text: ['Буду у кафе на Арбате', 'через полчаса'], at: 1.2, time: '19:59' },
         { side: 'out', text: ['Ок, выхожу через 5 минут 🙂'], at: 5.5, time: '20:00', st: 'sent', stAt: [[6.0, 'read']] },
       ]} typing={{ text: conf, a: 1.6, b: 3.1, del: [3.4, 4.2], text2: 'Ок, выхожу через 5 минут 🙂', a2: 4.4, b2: 5.3, clear: 5.5 }} />
-    </g>
+    </g></g>
     {/* палец зависает над «отправить» */}
     {t > 6.0 && t < 6.5 && <circle cx={850} cy={1590} r={50} fill="#e6b08a" opacity={.0} />}
   </Frame>
