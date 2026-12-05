@@ -6,14 +6,14 @@ cap = dict(re.findall(r"^\s+(\w+): \['\w+', '(.*?)'\],(?:\s*//.*)?$", src, re.M)
 import os; prev = json.loads(re.search(r'VO_DUR = (\{.*\})', open(ROOT + '/remotion/src/s1/vo-dur.mjs').read()).group(1))
 dur = lambda f: float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout)
 out = {}
-SLOW = {'h2': .62}
+SLOW = {}  # 2026-12-05: h2 теперь одно слово «ждёте?» — не замедлять
 for k, t in cap.items():
     nw = len([w for w in re.sub(r'\(.*?\)', '', t).split() if w and w != '—']); slot = .6 + .33 * nw - .12
     a, b = D + k + '.wav', D + k + '-fit.wav'
     if not os.path.exists(a):
         if k in prev: out[k] = prev[k]
         continue
-    brk = k in ('h2', 'b11')  # 2026-12-05: обрыв по кускам («Жд-ёте», «ап-пе-тита») — паузы между кусками не резать, иначе слипается
+    brk = k in ('h1', 'b10')  # 2026-12-05: «Вы [0,2] кого-нибудь» — паузы заданы пользователем — паузы между кусками не резать, иначе слипается
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a, '-af', 'anull' if brk else 'silenceremove=stop_periods=-1:stop_duration=0.15:stop_threshold=-40dB', b], check=True)
     d = dur(b); sp = 1.0 if k in ('h0', 'h1') or k.startswith('n') else (1.0 if brk else SLOW.get(k)) or min(1.3, max(1.0, d / slot))  # v13: хук не ускорять (ТЗ); v15: h2 «жд-ёте» — медленно
     if sp != 1.0: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', b, '-af', f'atempo={sp:.3f}', b + '.t.wav'], check=True); subprocess.run(['mv', b + '.t.wav', b], check=True)

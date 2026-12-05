@@ -32,7 +32,7 @@ export const CAP = {
   n16: ['nar', 'Ни света. Ни связи. Но кто-то {знал, куда стучать}.'],
   h0: ['anchor', 'Оставайтесь дома! {Не выходите на улицу!}'],
   h1: ['beka', 'Вы... кого-нибудь...'],
-  h2: ['beka', '{Жд-ёте?}'],
+  h2: ['beka', '{ждёте?}'], // 2026-12-05: слитно шёпотом, через 0,3 после h1
   b0: ['beka', 'Ваш ужин готов. Как всегда — {шедевр}. Не благодарите.'],
   b2: ['beka', 'Мам, {потом}.'], // V5
   a1: ['alik', 'Не мешайте. У меня завтра {рубежка}.'],
@@ -65,8 +65,8 @@ export const CAP = {
   d7: ['dias', '{Кто это?..}'],
   a11: ['beka', 'Соседи так {не стучат}...'],
   b9: ['beka', 'Мама там... {в Атырау}.'],
-  b10: ['beka', 'Приятного нам...'], // V4: садится за стол, до гула — без голоса
-  b11: ['beka', 'ап-пе-{тита}...'], // V4: договаривает уже под тряску
+  b10: ['beka', 'Приятного нам аппе...'], // V4: садится за стол, до гула — без голоса
+  b11: ['beka', '{тита}.'], // V4: договаривает уже под тряску
   a12: ['alik', 'Тихо! {Слушайте.}'],
   d8: ['dias', 'Она {не отвечает}...'], // V5
   n19: ['nar', 'Связь исчезла полностью. Но {свет ещё оставался}.'], // V5: «был один источник»
@@ -79,7 +79,7 @@ export const D = Object.fromEntries(Object.keys(CAP).map(id => [id, +Math.max(0.
 const AF = (id, gap = .2) => ['after', id, gap];
 // часы истории по планам (HUD «АЛМАТЫ · 19:58»), net: сеть есть / нет
 export const SPEC = [
-  ['hook', 8.1, [['h0', .05], ['h1', 4.4], ['h2', 6.2]], [[0, 'crackle', .16, { dur: 2.8 }], [0, 'digital-breach', .35], [.9, 'digital-corrupt', .3], [2.0, 'digital-corrupt', .32], [1.4, 'elec3', .5, { from: 2.0, dur: 1.5, fin: 1.1 }], [2.9, 'bsb-crt-off', .7], [2.91, 'click-rocker-firm', .4], [3.4, 'knock', 1.0], [3.58, 'knock', 1.0], [3.76, 'knock', 1.0], [3.94, 'knock', 1.0], [4.12, 'knock', 1.0], [4.3, 'bsb-heartbeat-slow', .28, { dur: 3.2 }], [5.6, 'creak', 1.8, {}], [5.88, 'flash', 1, {}], [7.6, 'arc', 1.6, {}], [7.63, 'boom', 1.7, {}], [7.65, 'impact-deep-hard', .7], [7.67, 'cinematic-thunder-big', .3]], { clock: '20:03', net: 0 }], // v17: выпуск → обрыв → тишина → стук → поворот к двери → «Вы кого-нибудь… ждёте?» → удар тока
+  ['hook', 8.1, [['h0', .05], ['h1', 4.4], ['h2', AF('h1', .3)]], [[0, 'crackle', .16, { dur: 2.8 }], [0, 'digital-breach', .35], [.9, 'digital-corrupt', .3], [2.0, 'digital-corrupt', .32], [1.4, 'elec3', .5, { from: 2.0, dur: 1.5, fin: 1.1 }], [2.9, 'bsb-crt-off', .7], [2.91, 'click-rocker-firm', .4], [3.4, 'knock', 1.0], [3.58, 'knock', 1.0], [3.76, 'knock', 1.0], [3.94, 'knock', 1.0], [4.12, 'knock', 1.0], [4.3, 'bsb-heartbeat-slow', .28, { dur: 3.2 }], [5.6, 'creak', 1.8, {}], [5.88, 'flash', 1, {}], [7.6, 'arc', 1.6, {}], [7.63, 'boom', 1.7, {}], [7.65, 'impact-deep-hard', .7], [7.67, 'cinematic-thunder-big', .3]], { clock: '20:03', net: 0 }], // v17: выпуск → обрыв → тишина → стук → поворот к двери → «Вы кого-нибудь… ждёте?» → удар тока
   ['title', 4.0, [], [[0, 'hum50', .25, { dur: 1.7 }], [.2, 'hum50', .3, { dur: 1.4, attack: 1.2 }], [1.6, 'powerdown', .55, { dur: 1.1 }], [2.5, 'impact-deep-hard', .5], [2.55, 'cinematic-thunder-big', .25]], { clock: null, speed: 1.14 }] /* v18d: заставка 3,5 с (+1 с) */,
   ['facade', 4.8, [['n1', .5]], [[0, 'bsb-city-center', .45, { dur: 5.6 }], [.68, 'whoosh-fast-soft', .35], [.75, 'click-tap-firm', .5], [.6, 'bsb-bird-wings-flight', .5], [1.3, 'bsb-bird-wings-flight-2', .55], [2.4, 'bsb-bird-wings-flight', .45], [2.2, 'horn', .12, { dur: .4 }]], { clock: '19:58', net: 1 }],
   // v16: «после адресника — изысканная готовка сверху, зум-аут — доширак»; шутка про говядину убрана
@@ -94,7 +94,7 @@ export const SPEC = [
   ['chat', 9.2, [['n6b', .3], ['n7', 5.6]], [[.3, 'whoosh-fast-soft', .3], [2.65, 'whoosh-fast-soft', .25], [2.8, 'notification-message-in-soft', .45], [3.2, 'notification-message-in-clear', .5], [3.8, 'notification-message-in-clear', .5], ['type', 4.2, 5.7, .3], ['del', 6.0, 6.8, .25], ['type', 7.0, 7.9, .3], [8.1, 'notification-message-out-clear', .6]], { clock: '19:59', clockAt: [[8.1, '20:00']], net: 1, speed: 1.3 }],
   ['burn', 3.0, [['d1', .9]], [[0, 'bsb-steam-hiss', .2, { dur: 1.5 }], [.6, 'hiss', .1, { dur: 1 }]], { clock: '20:00', net: 1 }],
   // v16: Бека садится есть → стакан трясёт → бульон проливается (сначала доширак, потом «землетрясение»)
-  ['eat', 3.3, [['b10', .3], ['b11', 2.05]], [[.1, 'foley-fabric-slide', .5], [.35, 'impact-light-soft', .4], [.9, 'foley-glass-touch', .3], [1.65, 'bass-rumble-short', .4], [1.75, 'tinkle', .3, { dur: 1.3 }]], { clock: '20:00', net: 1 }],
+  ['eat', 3.3, [['b10', .3], ['b11', AF('b10', .4)]], [[.1, 'foley-fabric-slide', .5], [.35, 'impact-light-soft', .4], [.9, 'foley-glass-touch', .3], [1.65, 'bass-rumble-short', .4], [1.75, 'tinkle', .3, { dur: 1.3 }]], { clock: '20:00', net: 1 }],
   ['ripple', 2.2, [], [[0, 'bass-rumble-short', .4], [.1, 'rattle', .3, { dur: 2.0 }], [.3, 'tinkle', .3, { dur: 1.2 }], [.55, 'props-splash', .6], [.9, 'props-splash', .45], [1.4, 'props-splash', .35]], { clock: '20:00', net: 1 }],
   ['under', 2.4, [['b4', .2]], [[0, 'rattle', .25, { dur: 3.2 }], [.2, 'foley-fabric-slide', .6], [.25, 'impact-light-soft', .5]], { clock: '20:00', net: 1 }],
   // v16: ещё кадр — истребитель проносится над всем городом
