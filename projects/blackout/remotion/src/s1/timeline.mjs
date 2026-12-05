@@ -197,20 +197,17 @@ music('m-lofi.wav', S('kitchen') + 1.2, S('ripple') + .4, .42, 6);          // �
 // ~0.8 с тишины → саб-удар ~50 Гц с хвостом 2–3 с; между ударами — низкая пульсация. Генератор: projects/blackout/scripts/tension-sfx.py
 // Отрывки выбраны по разбору громкости/плотности треков: Sonogram 17–25 с — нарастание к тишине перед ударом,
 // 47 с… — ровная середина под разговоры, 118 с… — мощная часть под новости до блэкаута; Wasteland 33–65 с — тёмный басовый кусок с подъёмом.
-music('u-sonogram.mp3', S('under') + 1.0, S('shake') - .8, .3, 17, .05);          // самолёт → нарастание → дыра тишины перед ударом
+music('u-sonogram.mp3', S('under') + 1.0, S('shake') + .4, .3, 17, .3);           // самолёт → нарастание к удару (тишину перед ударом убрали по отзыву)
 music('u-sonogram.mp3', S('shake') + .4, S('tvOn'), .26, 47, 1.2);                // окно, лента, сплит — под разговоры
 music('u-sonogram.mp3', S('tvOn'), E('final'), .2, 118, .04);                     // выпуск → карта → обрыв при блэкауте
 const hitT = (file, t, gain, dur = 3.6) => CUES.push({ t: +t.toFixed(2), type: 'file', path: M + file, gain, from: 0, dur, fin: .005, fout: .4, voice: false });
-hitT('t-pulse.wav', S('jetCity') + 1.6, .32, S('shake') - .9 - S('jetCity') - 1.6); // самолёт ушёл — «сердце» до тишины
 hitT('t-braam.wav', S('shake'), .55);                                          // удар на толчке
 hitT('t-pulse.wav', S('window') + .6, .2, S('trio') - S('window') - .6);       // пульс под окном и лентой
-hitT('t-swell.wav', S('split') - 1.6, .35, 1.6);                               // набег → «нет сети»
-hitT('t-braam-lo.wav', S('split'), .5, 4.5);
-hitT('t-braam-lo.wav', S('off') + 1.6, .55, 4.5);                              // свет погас — последний щелчок
 // (m-darkest заменён продолжением Sonogram — см. выше)
 music('u-wasteland.mp3', S('wave') + .2, E('confess'), .3, 33);                // v15: вместо хоррор-трека — «мёртвый город» (тема блэкаута)
-music('m-badthing.wav', S('end'), E('end') + .2, .5, 4);                   // финальный титр
-music('m-blackout.wav', S('cta'), DUR, .45, 30);                           // CTA
+music('u-sonogram.mp3', S('black'), S('end'), .3, 82, .3);                        // V6: «на 2:50 нужна фоновая» — тёмная тихая часть Sonogram под шаги, стук, глазок
+music('u-wasteland.mp3', S('end'), DUR, .3, 47, 1.5);                            // V6: титр + CTA — подъём Wasteland (48–51 с)                   // финальный титр
+// (m-badthing / m-blackout в конце заменены треками пользователя)                           // CTA
 // стая ворон: гомон сотен птиц (собран из записи USGS, общественное достояние)
 CUES.push({ t: +(S('facade') + .2).toFixed(2), type: 'file', path: 'projects/blackout/assets/sfx/crows-flock.wav', gain: .8, from: 0, dur: 5.3, fin: .3, fout: .8, voice: false });
 // v11: звук из настоящих записей (Freesound, CC0 — см. assets/sfx/real/CREDITS.md) вместо синтеза: отзыв «видно, что клодовый»
@@ -279,7 +276,7 @@ CLUES.forEach(c => { const L = (dt, id, gain) => CUES.push({ t: +(c.t + dt).toFi
 // v12: досье героев — вылет карточки + шкалы
 [[S('alik'), [.3]], [S('watch'), [1.9]], [S('burn'), [.4]]].forEach(([t0, list]) => list.forEach(o => { /* v15: бирки на крупных планах */ CUES.push({ t: +(t0 + o).toFixed(3), type: 'lib', id: 'whoosh-fast-soft', gain: .35 }); CUES.push({ t: +(t0 + o + .08).toFixed(3), type: 'lib', id: 'click-clip-firm', gain: .35 }); }));
 // v13: гул — объёмный, нарастающий: низкий дрон + рокот, от ряби до конца тряски, обрывается после пролёта
-CUES.push({ t: +(S('ripple') - .8).toFixed(2), type: 'drone', pitch: .6, gain: .55, dur: +(S('shake') - .8 - S('ripple') + .8).toFixed(2), attack: 4.5, release: .15 }); // V6: дыра тишины перед ударом (как в трейлере)
+CUES.push({ t: +(S('ripple') - .8).toFixed(2), type: 'drone', pitch: .6, gain: .55, dur: +(E('shake') - S('ripple') + .8).toFixed(2), attack: 4.5, release: .6 });
 CUES.push({ t: +S('under').toFixed(2), type: 'lib', id: 'bass-rumble-long', gain: .35, fin: 2.0 });
 // v13: бытовые звуки — утюг ходит по ткани, посуда, шаги
 [.2, 1.25, 2.3].forEach(o => CUES.push({ t: +(S('iron') + o).toFixed(2), type: 'lib', id: 'foley-fabric-slide', gain: .3 }));
