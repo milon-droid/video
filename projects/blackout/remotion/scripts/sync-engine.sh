@@ -9,3 +9,4 @@ cp ../assets/vo/ep1/*.wav public/vo/ 2>/dev/null || true
 mkdir -p public/v4/bg && cp ../assets/ep1v4/*.jpg ../assets/ep1v4/*.png public/v4/bg/
 [ -f public/v4/alik/head.png ] || python3 ../tools/cut4.py
 mkdir -p public/v6 && cp ../assets/ep1v4/*.jpg ../assets/ep1v4/fighter-jet.png ../assets/ep1v4/eurasia-map.png public/v6/
+mkdir -p public/v6/film && cp ../assets/film/frames/*.jpg public/v6/film/  # V7: кадры сериала «Келін» в ТВ (11–13 с видео пользователя)
