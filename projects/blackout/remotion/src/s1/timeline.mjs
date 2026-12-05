@@ -18,6 +18,10 @@ export const CAP = {
   n10: ['nar', 'Мама Беки живёт {в Атырау}.'],
   n11: ['nar', 'В двадцать ноль три тьма дошла до Алматы. {Ровной линией.}'],
   n12: ['nar', 'И впервые за два года он решился {написать правду}.'],
+  // v17 (правка: «рассказчик не про все здания — общая инфа и напряжение»): w1, w2 — новый текст, без голоса (только субтитры)
+  w1: ['nar', 'Город гас {квартал за кварталом}.'],
+  w2: ['nar', 'Без вспышки. {Без звука.}'],
+  a13: ['alik', 'Весь город во тьме. {Свет только от фар.}'],
   n13: ['nar', 'Первым погас {КБТУ}.'],
   n14: ['nar', 'Следом — {«Казахстан»}.'],
   n15: ['nar', 'Потом {собор}.'],
@@ -103,7 +107,9 @@ export const SPEC = [
   ['paper', 6.0, [['t4', .5], ['b8', AF('t4', .3)], ['n10', AF('b8', .2)]], [[.2, 'foley-paper-slide', .6], [4.0, 'bsb-heartbeat-slow', .5, { dur: 2 }], [4.1, 'impact-deep-soft', .5]], { clock: '20:02', net: 0 }],
   ['final', 0, [['t5', .2, { tail: 0 }]], [[0, 'hum50', .3, { dur: 2.6, attack: 2.0 }]], { clock: '20:02', clockAt: [[2.0, '20:03']], net: 0 }], // v14: обрыв на «н—», без паузы
   ['off', 4.0, [['a12', 1.6, { l: 1 }]], [[0, 'bsb-crt-off', .6], [0, 'powerdown', .38, { dur: 1 }], [.8, 'click-rocker-firm', .7], [1.05, 'click-latch-firm', .6], [1.3, 'click-latch-medium', .55], [1.6, 'impact-deep-hard', .3], [3.6, 'time-clock', .5, { dur: 4.2 }]], { clock: '20:03', net: 0 }],
-  ['wave', 9.0, [['n13', .25], ['n14', 2.05], ['n15', 3.65], ['n11', 5.6]], [[0, 'hum50', .16, { dur: 1.35 }], [1.3, 'impact-deep-soft', .4], [2.0, 'hum50', .16, { dur: .95 }], [2.9, 'impact-deep-soft', .42], [3.6, 'hum50', .18, { dur: .95 }], [4.5, 'impact-deep-soft', .45], [5.3, 'impact-deep-soft', 0.18], [5.66, 'impact-deep-soft', 0.21], [6.02, 'impact-deep-soft', 0.24], [6.38, 'impact-deep-soft', 0.27], [6.74, 'impact-deep-soft', 0.30], [7.1, 'impact-deep-soft', 0.33], [5.2, 'wind', .16, { dur: 4.6 }], [7.4, 'bass-rumble-long', .3], [8.6, 'impact-deep-soft', .4]], { clock: '20:03', net: 0 }],
+  ['wave', 9.0, [['w1', .4], ['w2', 3.0], ['n11', 5.6]], [[0, 'hum50', .16, { dur: 1.35 }], [1.3, 'impact-deep-soft', .4], [2.0, 'hum50', .16, { dur: .95 }], [2.9, 'impact-deep-soft', .42], [3.6, 'hum50', .18, { dur: .95 }], [4.5, 'impact-deep-soft', .45], [5.3, 'impact-deep-soft', 0.18], [5.66, 'impact-deep-soft', 0.21], [6.02, 'impact-deep-soft', 0.24], [6.38, 'impact-deep-soft', 0.27], [6.74, 'impact-deep-soft', 0.30], [7.1, 'impact-deep-soft', 0.33], [5.2, 'wind', .16, { dur: 4.6 }], [7.4, 'bass-rumble-long', .3], [8.6, 'impact-deep-soft', .4]], { clock: '20:03', net: 0 }],
+  // v17 (правка: «один смотрит на улицу, что там тоже света нет, и отмечает в диалоге — Алихан»): новая реплика без голоса
+  ['awin', 3.4, [['a13', .4]], [[0, 'bsb-apartment-open-window', .4, { dur: 3.4 }], [.6, 'horn', .1, { dur: .4 }], [1.8, 'foley-fabric-touch', .3]], { clock: '20:03', net: 0 }],
   ['go', 6.0, [['d8', .15], ['d4', AF('d8', .15)], ['d5', AF('d4', .2)]], [[2.1, 'foley-fabric-slide', .8], [2.3, 'foley-fabric-touch', .6], [2.7, 'impact-light-soft', .4], [0, 'time-clock', .25, { dur: 6.0 }]], { clock: '20:03', net: 0 }],
   ['confess', 9.6, [['n12', .2], ['n17', 4.65]], [['type', .3, 2.4, .3], [2.6, 'notification-message-out-clear', .4], [3.2, 'oc-UIAlert_CasualPopsError_OS_01', .45], [4.6, 'charge', .5], [4.9, 'phone-vibrate-hand', .9], [5.0, 'notification-message-in-clear', .7], [6.4, 'notification-message-in-soft', .55], [7.4, 'lowbat', .25], [7.5, 'faller-1s-soft', .3], [7.8, 'bsb-heartbeat-slow', .45, { dur: 1.8 }]], { clock: '20:03', net: 0, netFlash: [4.6, 7.4], speed: 1.2 }],
   ['black', 1.9, [], [[0, 'lines', .9, { from: 16.5, dur: 1.9, fin: 1.4 }], [0, 'hum50', .35, { dur: 1.9, attack: 1.6 }], [1.2, 'elec3', .45, { from: 4.4, dur: .7, fin: .3 }]], { clock: null }], // v15: саспенс по теме — гул ЛЭП и треск тока нарастают, обрыв в стук

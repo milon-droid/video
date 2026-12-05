@@ -381,8 +381,9 @@ export const Hallway: React.FC<{ t: number; hits: number[]; beam?: number; under
     </g>
     {under > 0 && <rect x={260} y={1676} width={560} height={10} fill="#ffe9b0" opacity={under} />}
     {/* фонарь: конус из руки снизу справа + пятно */}
-    <path d={`M980,1920 L${bx - 330},${by - 280} L${bx + 360},${by + 300}Z`} fill={`url(#${id}c)`} opacity={fl} style={{ mixBlendMode: 'screen' }} />
-    <circle cx={bx} cy={by} r={500} fill={`url(#${id}b)`} opacity={fl} style={{ mixBlendMode: 'screen' }} />
+    <path d={`M980,1920 L${bx - 330},${by - 280} L${bx + 360},${by + 300}Z`} fill={`url(#${id}c)`} opacity={fl * .6} style={{ mixBlendMode: 'screen', filter: 'blur(20px)' } as any} />
+    {/* v17 (ТЗ: «убрать искусственный вид пятна на двери»): вместо круга — вытянутый мягкий отсвет телефонного фонаря снизу, неровный край */}
+    <ellipse cx={bx + 40} cy={by + 160} rx={380} ry={640} fill={`url(#${id}b)`} opacity={fl * .5} style={{ mixBlendMode: 'screen', filter: 'blur(30px)' } as any} transform={`rotate(-12 ${bx} ${by})`} />
     {hits.filter(h => h <= t && t - h < .8).map((h, i) => Array.from({ length: 2 }, (_, j) => <circle key={i + '-' + j} cx={330 + hash(h * 10 + j) * 420} cy={420 + (t - h) * 200 + hash(j) * 120} r={2} fill="#d8c8b0" opacity={(1 - (t - h) / .8) * .5} />))}
   </g>);
 };

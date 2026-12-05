@@ -425,7 +425,9 @@ const MamaCard: React.FC<{ t: number; a: number }> = ({ t, a }) => { if (t < a) 
 // ── 23. ЛИСТОК: диктору передают бумагу, она сбивается; Бека: «Атырау?..» ──
 export const Paper: React.FC<ShotP> = ({ t, T }) => {
   const beka = tk('beka', T) || t > 4.0;
-  if (!beka) return (<TvBig t={t} z={lerp(1, 1.035, t / 4)}><Studio t={t} talk={tk('anchor', T)} expr={t > 1.2 ? 'worried' : 'neutral'} paper={ease(t, .1, 1.0)} look={[.4, .6]} /><Lower t={t} ticker="ОБЕСТОЧЕНЫ: ОРАЛ · АКТОБЕ · АТЫРАУ · " /></TvBig>);
+  // ТЗ: города на карте — по очереди, в такт словам диктора (Орал → Актобе → Атырау)
+  const seq = [['Орал', 1.3], ['Актобе', 2.0], ['Атырау', 2.9]] as [string, number][]; const offL = ['Европа', 'Волгоград', ...seq.filter(([, a]) => t > a).map(([n]) => n)]; const hl = [...seq].reverse().find(([, a]) => t > a)?.[0];
+  if (!beka) return (<TvBig t={t} z={lerp(1, 1.035, t / 4)}><Studio t={t} talk={tk('anchor', T)} expr={t > 1.2 ? 'worried' : 'neutral'} paper={ease(t, .1, 1.0)} look={[.4, .6]} wall={{ offList: offL, highlight: hl, labels: ['Орал', 'Актобе', 'Атырау', 'Алматы', 'Астана'] }} /><Lower t={t} ticker="ОБЕСТОЧЕНЫ: ОРАЛ · АКТОБЕ · АТЫРАУ · " /></TvBig>);
   return (<AbsoluteFill><Frame bg="#04060c" rim="#9fb8ff">
     <LiveBg t={t} />
     <ellipse cx={540} cy={500} rx={700} ry={500} fill="#5a7aff" opacity={.08 + .04 * Math.sin(t * 13)} />
@@ -436,8 +438,8 @@ export const Paper: React.FC<ShotP> = ({ t, T }) => {
 };
 
 // ── 24. v8: диктор только констатирует факт — «В Атырау погас свет»; обрыв на полуслове ──
-export const Final: React.FC<ShotP> = ({ t, T }) => (<TvBig t={t} z={lerp(1.0, 1.035, ease(t, 0, 3.5, io))} heads={false}><Studio t={t} talk={tk('anchor', T)} expr="worried" look={[0, 0]} />
-  <g transform="translate(640,40) scale(.38)"><rect x={-10} y={-10} width={TVW + 20} height={TVH + 20} fill="#fff" /><MapNews t={t} front={0} labels={['Атырау', 'Орал', 'Актобе']} offList={t > .6 ? ['Атырау', 'Орал', 'Актобе', 'Европа', 'Волгоград'] : ['Орал', 'Актобе', 'Европа', 'Волгоград']} highlight="Атырау" lightning={false} /></g>
+export const Final: React.FC<ShotP> = ({ t, T }) => (<TvBig t={t} z={lerp(1.0, 1.035, ease(t, 0, 3.5, io))} heads={false}><Studio t={t} talk={tk('anchor', T)} expr="worried" look={[0, 0]} wall={{ offList: ['Атырау', 'Орал', 'Актобе', 'Европа', 'Волгоград'], highlight: 'Атырау', labels: ['Атырау', 'Орал', 'Актобе', 'Алматы', 'Астана'] }} />
+
   <Lower t={t} title="АТЫРАУ БЕЗ СВЕТА" ticker="НЕТ СВЯЗИ С АТЫРАУ · ОБЕСТОЧЕНЫ ОРАЛ И АКТОБЕ · " /></TvBig>);
 
 export const MAP_B: Record<string, React.FC<any>> = { stopped: Stopped, split: Split, jetCity: JetCity, eat: Eat, ripple: Ripple, under: Under, jet: Jet, shake: ShakeShot, window: WindowShot, feed: FeedShot, dchat: DChat, mama: Mama, tvOn: TvOn, news: News, map: MapShot, line: LineShot, paper: Paper, final: Final };

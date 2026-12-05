@@ -81,38 +81,68 @@ export const ToyShow: React.FC<{ t: number }> = ({ t }) => (<g>
 // плашка «ЭКСТРЕННЫЙ ВЫПУСК» + бегущая строка
 // v10: плашка «экстренно» с тревогой: пульс красного, бегущая «опасная» лента, блик, мигающий LIVE и «СРОЧНО»
 // v14: panic — паника в графике: бегущая строка ×2,6, плашка мигает белым/красным, СРОЧНО чаще
-export const Lower: React.FC<{ t: number; ticker?: string; title?: string; panic?: number }> = ({ t, ticker = 'АНОМАЛЬНЫЕ ГРОЗЫ · ОТКЛЮЧЕНИЯ СВЕТА В ЕВРОПЕ · ВОЛГОГРАД · ЮГ РОССИИ · КАВКАЗ · ', title = 'ЭКСТРЕННЫЙ ВЫПУСК', panic = 0 }) => {
-  const pulse = .5 + .5 * Math.sin(t * (7 + panic * 12)); const sweep = ((t * (.45 + panic)) % 1.4) * TVW * 1.2 - 200; const blink = Math.floor(t * (2.5 + panic * 5)) % 2 === 0; const tsp = 220 * (1 + panic * 1.6);
-  const fs = fit(title, 'Unb', 900, 52, TVW - 190 - 200 - 16, 'Lower'); // заголовок не вылезает за плашку
+// v17 (правка: «дизайн новостного выпуска — получше»): канал «НОВОСТИ 24» — студия с LED-стеной (карта с красным фронтом,
+// панели с кадрами), глянцевый стол со световой полосой, логотип в углу, «ПРЯМОЙ ЭФИР», часы; нижняя плашка в два яруса
+// с въездом шторкой; ведущая чуть кивает и поворачивает голову на ударных словах (ТЗ)
+const CH_RED = '#d8141c', CH_NAVY = '#07112a', CH_GOLD = '#ffc65a';
+export const ChannelBug: React.FC<{ t: number }> = ({ t }) => { const blink = Math.floor(t * 2) % 2 === 0; return (<g>
+  <g transform="translate(40,34)"><rect width={176} height={64} rx={6} fill={CH_RED} /><rect x={6} y={6} width={58} height={52} rx={4} fill="#fff" /><text x={35} y={46} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={34} fill={CH_RED}>24</text>
+    <text x={76} y={30} fontFamily="Unb" fontWeight={900} fontSize={20} fill="#fff" letterSpacing={1}>НОВОСТИ</text><text x={76} y={52} fontFamily="Int" fontWeight={600} fontSize={16} fill="#ffd0d0" letterSpacing={2}>КАЗАХСТАН</text></g>
+  <g transform={`translate(${TVW - 290},34)`}><rect width={210} height={50} rx={25} fill="rgba(0,0,0,.55)" stroke={CH_RED} strokeWidth={3} /><circle cx={30} cy={25} r={10} fill={CH_RED} opacity={blink ? 1 : .3} />
+    <text x={50} y={33} fontFamily="Unb" fontWeight={800} fontSize={20} fill="#fff" letterSpacing={1}>ПРЯМОЙ ЭФИР</text></g></g>); };
+export const Lower: React.FC<{ t: number; ticker?: string; title?: string; panic?: number; sub?: string }> = ({ t, ticker = 'АНОМАЛЬНЫЕ ГРОЗЫ • ОТКЛЮЧЕНИЯ СВЕТА В ЕВРОПЕ • ВОЛГОГРАД • ЮГ РОССИИ • КАВКАЗ • ', title = 'ЭКСТРЕННЫЙ ВЫПУСК', panic = 0, sub = 'Отключения света распространяются на восток' }) => {
+  const wipe = ease(t, 0, .45, io); const blink = Math.floor(t * (2.5 + panic * 5)) % 2 === 0; const tsp = 220 * (1 + panic * 1.6); const sweep = ((t * .5) % 2.2) * TVW - 200;
+  const fs = fit(title, 'Unb', 900, 50, TVW - 270 - 60, 'Lower');
   return (<g>
-    <defs><clipPath id="lwC"><rect y={560} width={TVW} height={110} /></clipPath><pattern id="lwHz" width={40} height={22} patternUnits="userSpaceOnUse" patternTransform={`translate(${-t * 80},0) skewX(-35)`}><rect width={20} height={22} fill="#ffd23a" /><rect x={20} width={20} height={22} fill="#111" /></pattern></defs>
-    <rect y={538} width={TVW} height={22} fill="url(#lwHz)" />
-    <rect y={560} width={TVW} height={110} fill="#c4161c" /><rect y={560} width={TVW} height={110} fill={panic && !blink ? '#fff' : '#ff3a3a'} opacity={panic && !blink ? .22 : .35 * pulse} />
-    <g clipPath="url(#lwC)"><rect x={sweep} y={540} width={120} height={150} fill="#fff" opacity={.18} transform={`skewX(-20)`} /></g>
-    <rect x={20} y={578} width={150} height={74} rx={8} fill={blink ? '#fff' : '#ffd23a'} /><text x={95} y={628} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={Math.min(26, fit('СРОЧНО', 'Unb', 900, 30, 126, 'srochno'))} textLength={122} lengthAdjust="spacingAndGlyphs" fill="#c4161c">СРОЧНО</text>
-    <text x={190} y={634} fontFamily="Unb" fontWeight={900} fontSize={fs} fill="#fff">{title}</text>
-    <rect x={TVW - 180} y={580} width={140} height={70} fill="#fff" /><circle cx={TVW - 152} cy={615} r={11} fill="#c4161c" opacity={blink ? 1 : .25} /><text x={TVW - 98} y={628} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={fit('LIVE', 'Unb', 900, 30, 80, 'live')} fill="#c4161c">LIVE</text>
-    <rect y={670} width={TVW} height={90} fill="#0b0e18" /><rect x={60} y={676} width={140} height={60} rx={8} fill="#ffd23a" /><text x={130} y={718} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={32} fill="#0b0e18">20:02</text>
-    <svg x={214} y={670} width={TVW - 214 - 60} height={90}><text x={TVW - (t * tsp) % 2600} y={60} fontFamily="Int" fontWeight={800} fontSize={44} fill="#ffd23a">{ticker + ticker}</text></svg>
+    <defs><clipPath id="lwW"><rect x={0} y={480} width={TVW * wipe} height={300} /></clipPath><linearGradient id="lwBar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#dfe3ec" /></linearGradient></defs>
+    <g clipPath="url(#lwW)">
+      {/* ярус 1: «СРОЧНО» */}
+      <rect x={40} y={500} width={190} height={50} fill={blink && panic ? '#fff' : CH_GOLD} /><text x={135} y={536} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={26} fill={CH_NAVY} letterSpacing={2}>СРОЧНО</text>
+      <rect x={230} y={500} width={8} height={50} fill={CH_RED} />
+      {/* ярус 2: заголовок на белой плашке + красный блок с «24» */}
+      <rect x={40} y={550} width={150} height={112} fill={CH_RED} /><text x={115} y={624} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={54} fill="#fff">24</text>
+      <rect x={190} y={550} width={TVW - 230} height={112} fill="url(#lwBar)" />
+      <text x={220} y={612} fontFamily="Unb" fontWeight={900} fontSize={fs} fill={CH_NAVY}>{title}</text>
+      <text x={220} y={646} fontFamily="Int" fontWeight={600} fontSize={24} fill="#4a5168">{sub}</text>
+      <g opacity={.35}><rect x={sweep} y={550} width={80} height={112} fill="#fff" transform="skewX(-20)" /></g>
+      {panic > 0 && <rect x={190} y={550} width={TVW - 230} height={112} fill={CH_RED} opacity={blink ? .12 : 0} />}
+    </g>
+    {/* бегущая строка */}
+    <rect y={680} width={TVW} height={80} fill={CH_NAVY} /><rect y={680} width={TVW} height={4} fill={CH_RED} />
+    <rect x={0} y={684} width={150} height={76} fill={CH_RED} /><text x={75} y={734} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={32} fill="#fff">20:02</text>
+    <svg x={160} y={684} width={TVW - 160} height={76}><text x={TVW - (t * tsp) % 2600} y={52} fontFamily="Int" fontWeight={800} fontSize={38} fill="#fff">{(ticker + ticker).split('•').map((w, i, arr) => <tspan key={i}>{w}{i < arr.length - 1 && <tspan fill={CH_GOLD}> ● </tspan>}</tspan>)}</text></svg>
   </g>); };
 
-// студия: диктор за столом
-export const Studio: React.FC<{ t: number; talk?: boolean; expr?: any; paper?: number; look?: [number, number]; sh?: number }> = ({ t, talk, expr = 'neutral', paper = 0, look, sh = 0 }) => (<g>
-  <defs><radialGradient id="stBg" cx=".5" cy=".4" r=".8"><stop offset="0" stopColor="#2a4a9a" /><stop offset="1" stopColor="#060c24" /></radialGradient></defs>
-  <rect width={TVW} height={TVH} fill="url(#stBg)" />
-  {Array.from({ length: 9 }, (_, i) => <rect key={i} x={((i * 130 + t * 40) % 1170) - 40} y={0} width={4 + (i % 3) * 3} height={TVH} fill="#5a8aff" opacity={.12 + .06 * Math.sin(t * 2 + i)} />)}
-  {/* тревога: красный пульс по краям студии, радар вращается */}
-  <rect width={TVW} height={TVH} fill="url(#stAl)" opacity={.55 + .45 * Math.sin(t * 6)} />
-  <defs><radialGradient id="stAl" cx=".5" cy=".45" r=".75"><stop offset=".55" stopColor="#ff1a2a" stopOpacity={0} /><stop offset="1" stopColor="#ff1a2a" stopOpacity={.45} /></radialGradient></defs>
-  <g transform="translate(820,240)"><circle r={150} fill="none" stroke="#5a8aff" strokeWidth={6} opacity={.4} /><circle r={95} fill="none" stroke="#5a8aff" strokeWidth={3} opacity={.3} />
-    <path d="M-120,0 L120,0 M0,-120 L0,120" stroke="#5a8aff" strokeWidth={3} opacity={.3} />
-    <g transform={`rotate(${t * 120})`}><path d="M0,0 L150,0 A150,150 0 0 0 106,-106Z" fill="#5a8aff" opacity={.25} /></g>
-    {[[60, -40], [-70, 50], [30, 90]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={7} fill="#ff4a4a" opacity={.5 + .5 * Math.sin(t * 5 + i * 2)} />)}</g>
-  <Person who="anchor" x={430 + noise('as', t, 11) * 16 * sh} y={250 + noise('at', t, 11) * 8 * sh + Math.sin(t * 9) * 3 * sh} s={.8} t={t} talk={talk} expr={expr} look={look} L={{ tv: 0 }} seed={4}
+// студия: диктор за столом, за ней LED-стена
+export const Studio: React.FC<{ t: number; talk?: boolean; expr?: any; paper?: number; look?: [number, number]; sh?: number; wall?: { offList?: string[]; highlight?: string; labels?: string[] } }> = ({ t, talk, expr = 'neutral', paper = 0, look, sh = 0, wall }) => {
+  const nod = Math.sin(t * 2.3) * 2.5 + (talk ? Math.sin(t * 5.1) * 2 : 0); const turn = Math.sin(t * .9) * .12 + (talk ? Math.sin(t * 1.7 + 1) * .08 : 0); /* ТЗ: ведущей — движения головы */
+  const fr = .14 + .04 * Math.sin(t * .4);
+  return (<g>
+  <defs><linearGradient id="stBg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0a1a44" /><stop offset="1" stopColor="#020611" /></linearGradient>
+    <linearGradient id="stDesk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1c2a52" /><stop offset=".08" stopColor="#ffffff" stopOpacity=".5" /><stop offset=".12" stopColor="#14204a" /><stop offset="1" stopColor="#050a1c" /></linearGradient>
+    <radialGradient id="stAl" cx=".5" cy=".45" r=".75"><stop offset=".55" stopColor="#ff1a2a" stopOpacity={0} /><stop offset="1" stopColor="#ff1a2a" stopOpacity={.35} /></radialGradient>
+    <linearGradient id="stWall" x1="0" x2="1"><stop offset="0" stopColor="#0d2a6a" /><stop offset={fr} stopColor="#163e94" /><stop offset={fr + .005} stopColor="#3a0a14" /><stop offset="1" stopColor="#14040a" /></linearGradient></defs>
+  <rect width={TVW} height={TVH} fill="url(#stBg2)" />
+  {/* LED-стена: карта Евразии, слева светлая, справа — тьма, граница — красный фронт; панели со швами */}
+  <g transform="translate(0,60)"><rect x={40} y={0} width={TVW - 80} height={430} rx={10} fill="#0a1830" />
+    <clipPath id="stWc"><rect x={40} y={0} width={TVW - 80} height={430} rx={10} /></clipPath>
+    <g clipPath="url(#stWc)"><g transform="translate(191,-92) scale(.82)" opacity={.85}>{/* карта сдвинута вправо: Казахстан справа от ведущей, города видны */}<MapNews t={t} front={fr} lightning={false} {...(wall || {})} /></g></g>
+    {(() => { const X = 191 + lerp(40, 1120, fr) * .82; return <><rect x={X - 3} y={0} width={6} height={430} fill="#ff3a3a" opacity={.7 + .3 * Math.sin(t * 6)} /><rect x={X - 30} y={0} width={60} height={430} fill="#ff3a3a" opacity={.14} /></>; })()}
+    {Array.from({ length: 5 }, (_, i) => <rect key={i} x={40 + i * (TVW - 80) / 5} y={0} width={2} height={430} fill="#000" opacity={.45} />)}<rect x={40} y={214} width={TVW - 80} height={2} fill="#000" opacity={.45} />
+    {Array.from({ length: 40 }, (_, i) => <rect key={'px' + i} x={40 + (i * 97) % (TVW - 80)} y={(i * 53) % 430} width={3} height={3} fill="#fff" opacity={.08} />)}
+    </g>
+  {/* софиты сверху */}
+  {[200, 540, 880].map(x => <ellipse key={x} cx={x} cy={0} rx={140} ry={40} fill="#cfe0ff" opacity={.12} />)}
+  <rect width={TVW} height={TVH} fill="url(#stAl)" opacity={.45 + .35 * Math.sin(t * 6)} />
+  <Person who="anchor" x={300 + noise('as', t, 11) * 16 * sh} y={250 + noise('at', t, 11) * 8 * sh + Math.sin(t * 9) * 3 * sh} s={.8} t={t} talk={talk} expr={expr} look={look ?? [turn * 2, 0]} hx={turn} tilt={nod} L={{ tv: 0 }} seed={4}
     arms={[{ hand: [-110, 420], pose: 'relaxed', view: 'back' }, { hand: [lerp(120, 50, paper), lerp(430, 280, paper)], pose: paper > 0 ? 'paper_grip' : 'relaxed', view: paper > 0 ? undefined : 'back', item: paper > 0 ? 'paper' : undefined }]} />
-  <path d="M0,520 L1080,520 L1080,760 L0,760Z" fill="#0d1a3a" /><path d="M0,520 L1080,520" stroke="#5a8aff" strokeWidth={4} opacity={.6} />
+  {/* стол: глянец, световая полоса, логотип */}
+  <path d="M60,520 Q540,490 1020,520 L1060,760 L20,760Z" fill="url(#stDesk)" /><path d="M60,520 Q540,490 1020,520" stroke="#7fb2ff" strokeWidth={4} fill="none" opacity={.8} />
+  <path d="M90,560 Q540,532 990,560" stroke={CH_RED} strokeWidth={6} fill="none" opacity={.9} />
+  <g transform="translate(540,620)"><rect x={-60} y={-26} width={120} height={52} rx={6} fill={CH_RED} opacity={.85} /><text y={14} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={34} fill="#fff">24</text></g>
+  <ChannelBug t={t} />
   {paper > 0 && paper < 1 && <g transform={`translate(${lerp(1100, 640, paper)},${lerp(300, 400, paper)})`}><rect x={-60} y={-80} width={120} height={160} fill="#f4f1ea" /><ellipse cx={80} cy={0} rx={60} ry={30} fill="#d8a080" /></g>}
-</g>);
+</g>); };
 
 // видео очевидцев: тёмная улица европейского города, мигалки, зарево, бегущие силуэты, тряска
 export const Footage: React.FC<{ t: number }> = ({ t }) => { const sx = noise('fx', t, 5) * 16, sy = noise('fy', t, 5) * 12; const fl = Math.sin(t * 12) > 0;
