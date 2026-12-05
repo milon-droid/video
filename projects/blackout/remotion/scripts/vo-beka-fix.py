@@ -42,9 +42,18 @@ if not ONLY or 'h1' in ONLY:
     join([cut(f, a0 - .03, min(e(b0), a1), T + 'w0.wav'), sil(.2, T + 's02.wav'), cut(f, a1 - .02, min(e(b1), a2), T + 'w1.wav')], D + 'h1.mp3')
     join([cut(f, a2 - .02, e(b2) + .15, T + 'w2.wav')], D + 'h2.mp3')
 if not ONLY or 'b10' in ONLY:
-    tts('[cheerful, positive] Приятного нам аппе...', D + 'b10.mp3'); tts('тита.', D + 'b11.mp3', st=.5)
+    if not os.path.exists(T + 'b10.mp3'): tts('[cheerful, positive] Приятного нам аппе...', T + 'b10.mp3')
+    subprocess.run(['cp', T + 'b10.mp3', D + 'b10.mp3'], check=True)
+    # «тита» отдельно звучала «не его голосом» → вырезаем из целой фразы обычным тоном (тот же голос, stability 0, как все реплики Беки)
+    f = T + 'b11-full.mp3'
+    if not os.path.exists(f): tts('Приятного нам аппетита.', f)
+    w = words(f); a, b = next((x[1], x[2]) for x in w if x[0].startswith('апп'))
+    e = pcm(f); hop = 80; env = np.array([np.sqrt((e[i:i + hop] ** 2).mean()) for i in range(0, len(e) - hop, hop)])  # 5 мс
+    lo, hi = int((a + .35 * (b - a)) * 200), int((a + .6 * (b - a)) * 200); sp = (lo + int(np.argmin(env[lo:hi]))) / 200  # смычка «т» в «аппе|тита»
+    print('аппетита', round(a, 2), round(b, 2), 'разрез', sp)
+    join([cut(f, sp - .01, b + .25, T + 'tita.wav')], D + 'b11.mp3')
 if not ONLY or 'b8' in ONLY:
     src = T + 'b8-kk.mp3'
     if not os.path.exists(src): tts('[shocked, breathless] Атырау?..', src, 'kk')
-    subprocess.run(['python3', '/home/user/video/tools/vo-eleven-sts.py', BEKA, src, D + 'b8.mp3', '--stability', '.5', '--similarity', '.95'], check=True, env=os.environ)
+    subprocess.run(['cp', src, D + 'b8.mp3'], check=True)  # пользователь: «Атырау лучше верни как было» — чистый kk, без переноса тембра
 print('ok')
