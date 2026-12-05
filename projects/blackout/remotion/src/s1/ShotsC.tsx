@@ -108,7 +108,7 @@ export const Confess: React.FC<ShotP> = ({ t, T }) => {
   const [hx, hy, hr] = handheld(t, 3, 'cf'); const fl = t >= 4.6 && t < 7.4; const flashK = t >= 4.6 && t < 4.8 ? 1 - (t - 4.6) * 5 : 0;
   return (<AbsoluteFill><Frame bg="#03050b">
     <g style={{ filter: 'blur(14px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 900, z: 1.2 }} dark={1} /></g>
-    <g transform={`translate(${125 + hx},${-30 + hy}) rotate(${hr}) scale(1.12)`}>{/* v16c: телефон чуть меньше — субтитр под ним, не на поле ввода */}
+    <g transform={`translate(${125 + hx},${-30 + hy}) scale(1.12)`}>{/* v16c: телефон чуть меньше — субтитр под ним, не на поле ввода */}
       <ChatScreen t={t} clock="20:03" net={0} flash={fl} msgs={[
         { side: 'out', text: ['Ок, выхожу через 5 минут 🙂'], at: -1, time: '20:00', st: 'read' },
         { side: 'out', text: ['Ты видела самолёт?', 'У вас нормально?'], at: -1, time: '20:01', st: 'fail' },
@@ -159,7 +159,10 @@ export const Pulse: React.FC<{ t: number; bpm: number; o?: number }> = ({ t, bpm
 // ── 32. ГЛАЗОК v17 (правка: «кадр с глазком очень простой»): вид «рыбьим глазом» на лестничную площадку — перила, ступени вниз,
 // соседняя дверь с номером, аварийная лампа мигает. Площадка пустая; лампа гаснет — когда загорается, у двери на полу тень. Кто — не видно.
 export const Peep: React.FC<ShotP> = ({ t }) => {
-  const k = ease(t, 0, .8); const R = lerp(260, 470, k); const lamp = (t > 1.55 && t < 1.95) ? 0 : (.75 + .25 * Math.max(0, noise('pl', t, 14))); const shadow = t > 1.95 ? ease(t, 1.95, 2.3) : 0;
+  const k = ease(t, 0, .8); const R = lerp(260, 470, k); // v18: «аварийная лампа — сказать нарратору; мерцает и замыкает»: ровно → мерцание → искры, вспышка, темнота → слабо дрожит, у двери тень
+  const PF = 1.2, PS = 2.2, PB = 2.9; const base = .75 + .25 * Math.max(0, noise('pl', t, 14));
+  const lamp = t < PF ? base : t < PS ? (noise('plf', t, 30) > (t - PF) / (PS - PF) * .9 - .3 ? base : .05) : t < PS + .12 ? 1.6 : t < PB ? 0 : (noise('plb', t, 22) > .1 ? .35 : .08);
+  const spark = t > PS && t < PS + .7 ? t - PS : -1; const shadow = t > PB ? ease(t, PB, PB + .4) : 0;
   const fog = .25 + .2 * Math.sin(t * 1.6);
   return (<AbsoluteFill style={{ background: '#000' }}><svg width={1080} height={1920}>
     <defs><clipPath id="ppC"><circle cx={540} cy={900} r={R} /></clipPath>
@@ -187,6 +190,8 @@ export const Peep: React.FC<ShotP> = ({ t }) => {
       <rect x={-520} y={-520} width={1040} height={1040} fill="url(#ppLamp)" opacity={lamp} style={{ mixBlendMode: 'screen' } as any} />
       <rect x={-520} y={-520} width={1040} height={1040} fill="#000" opacity={.55 * (1 - lamp)} />
       {/* тень у самой двери: кто-то стоит вплотную, ниже обзора */}
+      {spark >= 0 && Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2 + i, d = spark * (180 + (i % 4) * 60), x = Math.cos(a) * d, y = -235 + Math.sin(a) * d * .6 + spark * spark * 500;
+        return <line key={i} x1={x} y1={y} x2={x - Math.cos(a) * 18} y2={y - Math.sin(a) * 12} stroke="#fff3c0" strokeWidth={4} opacity={1 - spark / .7} />; })}
       {shadow > 0 && <ellipse cx={20} cy={430} rx={240 * shadow} ry={80 * shadow} fill="#000" opacity={.75} style={{ filter: 'blur(18px)' }} />}
     </g></g></g>
     {/* стекло: виньетка-бочка, блик, запотевание от дыхания по краю */}
@@ -215,7 +220,10 @@ export const End: React.FC<ShotP> = ({ t }) => {
       <g style={{ filter: `drop-shadow(0 0 ${20 + k * 40}px rgba(229,56,59,.8))` }}>
         <text x={540} y={760} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={170} fill={red ? '#ff2a2a' : '#e5383b'} opacity={slam(END_HITS[0])} transform={`translate(540,700) scale(${sc(END_HITS[0])}) translate(-540,-700)`}>КТО-ТО</text>
         <text x={540} y={960} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={170} fill={red ? '#ff2a2a' : '#e5383b'} opacity={slam(END_HITS[1])} transform={`translate(540,900) scale(${sc(END_HITS[1])}) translate(-540,-900)`}>СТУЧИТ</text></g>
-      {t > END_HITS[2] && <path d="M540,1000 l-30,90 l40,40 l-50,110 l30,60" stroke="#e5383b" strokeWidth={6} fill="none" opacity={.8} strokeDasharray={600} strokeDashoffset={600 * (1 - clamp((t - END_HITS[2]) * 6))} />}
+      {/* v18: «надпись красная — пускай кровь течёт»: после удара с низа букв стекают капли разной длины */}
+      {[[0, 760, [200, 268, 372, 455, 590, 700, 812, 880]], [1, 960, [212, 300, 395, 470, 560, 655, 760, 860]]].map(([w, by, xs]) => { const h = END_HITS[w as number]; if (t < h + .1) return null;
+        return (xs as number[]).map((x, i) => { const sp = .5 + ((i * 37 + (w as number) * 11) % 10) / 10, dl = ((i * 53) % 7) * .05; const a = clamp((t - h - .1 - dl) / 1.6); const len = (30 + ((i * 71) % 9) * 26) * (1 - Math.pow(1 - a, 2)) * sp + 6; const wd = 7 + (i % 3) * 4;
+          return <g key={`${w}-${i}`} fill="#b0101a"><rect x={x - wd / 2} y={(by as number) - 14} width={wd} height={len + 4} rx={wd / 2} /><ellipse cx={x} cy={(by as number) - 10 + len} rx={wd * .8} ry={wd} /><ellipse cx={x - wd * .2} cy={(by as number) - 12 + len} rx={wd * .2} ry={wd * .35} fill="#ff8a8a" opacity={.6} /></g>; }); })}
     </g>
     <text x={540} y={1800} textAnchor="middle" fontFamily="Unb" fontWeight={800} fontSize={54} fill="#f4f1ea" letterSpacing={4} opacity={win(t, 1.4, 1.6)}>ЧАСТЬ 2 →</text>
   </svg><Pulse t={t} bpm={150} o={.8} /></AbsoluteFill>);
@@ -247,7 +255,24 @@ export const Cta: React.FC<ShotP> = ({ t }) => {
 
 // ── v17: Алихан у окна — весь город тёмный, по проспекту ползут фары; ребята позади оглядываются ──
 const CARS = Array.from({ length: 9 }, (_, i) => ({ y: 1040 + (i % 3) * 26, sp: 60 + (i * 37) % 70, ph: (i * 173) % 1200, dir: i % 2 ? 1 : -1 }));
-export const AlikWin: React.FC<ShotP> = ({ t, T }) => { usePlates(['city-blackout.jpg']); const [hx, hy] = handheld(t, 2, 'aw'); const z = lerp(1.0, 1.06, t / 3.4);
+export const AW_WIDE = 1.7;
+export const AlikWin: React.FC<ShotP> = ({ t: t0, T }) => { usePlates(['city-blackout.jpg']); const [hx, hy] = handheld(t0, 2, 'aw');
+  // v18: «сначала общим — Алихан стоит спиной, смотрит в окно, затем этот кадр»
+  if (t0 < AW_WIDE) { const zw = lerp(1, 1.07, ease(t0, 0, AW_WIDE, io)); return (<AbsoluteFill><Frame bg="#040509" rim="#9fb8ff">
+    <g transform={`translate(540,1000) scale(${zw}) translate(-540,-1000)`}>
+      <rect width={1080} height={1920} fill="#07080d" />
+      <svg x={170} y={330} width={740} height={980} viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice"><Cam z={1.1} px={.5} py={.5}><PImg2 src="city-blackout.jpg" /></Cam><rect width={1080} height={1920} fill="#02040a" opacity={.3} />
+        {CARS.map((c, i) => { const x = c.dir > 0 ? ((c.ph + t0 * c.sp) % 1300) - 110 : 1190 - ((c.ph + t0 * c.sp) % 1300); return <g key={i}><ellipse cx={x + c.dir * 40} cy={c.y} rx={70} ry={10} fill={c.dir > 0 ? '#fff4d0' : '#ff3a2a'} opacity={.2} style={{ filter: 'blur(6px)' }} /><circle cx={x} cy={c.y} r={5} fill={c.dir > 0 ? '#fff8e0' : '#ff4a3a'} /><circle cx={x + 14} cy={c.y} r={5} fill={c.dir > 0 ? '#fff8e0' : '#ff4a3a'} /></g>; })}</svg>
+      <rect x={170} y={330} width={740} height={980} fill="none" stroke="#15171d" strokeWidth={26} /><path d="M540,330 L540,1310 M170,560 L910,560" stroke="#15171d" strokeWidth={18} />
+      <rect x={140} y={1305} width={800} height={34} fill="#111318" />
+      {/* шторы и холодный отсвет окна на полу */}
+      <path d="M90,280 Q130,800 110,1500 L190,1500 Q210,800 170,280Z" fill="#0b0c11" /><path d="M990,280 Q950,800 970,1500 L890,1500 Q870,800 910,280Z" fill="#0b0c11" />
+      <path d="M200,1340 L880,1340 L1080,1920 L0,1920Z" fill="#8fb0ff" opacity={.06} />
+      <Back who="alik" x={540 + hx} y={1560 + hy} s={1.6} t={t0} turn={Math.sin(t0 * .7) * .08} rim="#bcd0ff" col />
+    </g>
+    <rect width={1080} height={1920} fill="url(#awVig)" /><defs><radialGradient id="awVig" cx=".5" cy=".45" r=".75"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".8" /></radialGradient></defs>
+  </Frame></AbsoluteFill>); }
+  const t = t0 - AW_WIDE; const z = lerp(1.0, 1.06, t / 3.4);
   return (<AbsoluteFill><Frame bg="#03050a" rim="#9fb8ff">
     <g transform={`translate(540,960) scale(${z}) translate(-540,-960)`}>
       <Cam z={1.25} px={.5} py={.5}><PImg2 src="city-blackout.jpg" /></Cam>

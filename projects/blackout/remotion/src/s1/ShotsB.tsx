@@ -208,7 +208,7 @@ const Street: React.FC<{ t: number }> = ({ t }) => (<g>
 export const FeedShot: React.FC<ShotP> = ({ t }) => { const [hx, hy, hr] = handheld(t, 3, 'fd'); usePlates(FEED_IMGS);
   return (<AbsoluteFill><Frame bg="#100c0a">
     <g style={{ filter: 'blur(16px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 700, z: 1.3 }} routerRed /></g><rect width={1080} height={1920} fill="#000" opacity={.4} />
-    <g transform={`translate(${77 + hx},${-40 + hy}) rotate(${hr}) scale(1.25)`}><FeedScreen t={t} freeze={1.0} /></g>
+    <g transform={`translate(${77 + hx},${-40 + hy}) scale(1.25)`}><FeedScreen t={t} freeze={1.0} /></g>
     {/* роутер мигает красным — вставка */}
     <g transform="translate(860,1500)" opacity={win(t, 1.2, 1.5)}><rect x={-120} y={-60} width={240} height={110} rx={18} fill="#ece9e2" stroke="#222" strokeWidth={4} />{[0, 1, 2, 3].map(i => <circle key={i} cx={-66 + i * 44} cy={0} r={10} fill={Math.sin(t * 9) > 0 ? '#ff3b3b' : '#3a0a0a'} />)}<path d="M-80,-60 l-20,-80 M80,-60 l20,-80" stroke="#cfcabf" strokeWidth={10} /></g>
   </Frame></AbsoluteFill>); };
@@ -218,7 +218,7 @@ export const DChat: React.FC<ShotP> = ({ t, T }) => {
   const [hx, hy, hr] = handheld(t, 3, 'dc');
   if (t < 1.9) return (<AbsoluteFill><Frame bg="#100c0a">
     <g style={{ filter: 'blur(16px)' }}><Kitchen t={t} v={{ cx: 1700, cy: 900, z: 1.3 }} routerRed /></g><rect width={1080} height={1920} fill="#000" opacity={.5} />
-    <g transform={`translate(${77 + hx},${-40 + hy}) rotate(${hr}) scale(1.25)`}>
+    <g transform={`translate(${77 + hx},${-40 + hy}) scale(1.25)`}>
       {t < 9 ? <ChatScreen t={t} clock="20:01" net={0} msgs={[
         { side: 'in', text: ['Уже в такси 🚕'], at: -1, time: '19:59' }, { side: 'in', text: ['Буду у кафе на Арбате', 'через полчаса'], at: -1, time: '19:59' },
         { side: 'out', text: ['Ок, выхожу через 5 минут 🙂'], at: -1, time: '20:00', st: 'read' },

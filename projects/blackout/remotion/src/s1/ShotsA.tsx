@@ -7,7 +7,7 @@ import { Person, Phone, PhoneGlow, LOOKS, lightOf, AruAvatar, RigDefs } from './
 import { Back } from './ShotsB';
 import { CloseArm } from './arm';
 import { Wisps } from './props';
-import { Kitchen, Facade, CityView, Layer, View, Crows, IronBoard } from './sets';
+import { Kitchen, Facade, CityView, Layer, View, Crows, IronBoard, IronItem } from './sets';
 import { ChatScreen, WatchFace } from './ui';
 import { DoshMacro } from './cook';
 import { Studio, Lower, TvFrame, Glitch } from './tv';
@@ -21,7 +21,10 @@ export const Hook: React.FC<ShotP> = ({ t, T }) => {
   const col = clamp((t - HK.off) / .32); const [hx, hy] = handheld(t, 3, 'hk');
   const hit = HK.k.reduce((m, k) => Math.max(m, t > k && t < k + .3 ? Math.exp(-(t - k) * 14) : 0), 0);
   if (t < HK.off + .4) return (<AbsoluteFill><Frame bg="#020306">
-    <g style={{ filter: 'blur(12px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 1500, cy: 850, z: 1.25 }} routerRed dark={.85} /></g><rect width={1080} height={1920} fill="#000" opacity={.45} />
+    {(() => { /* v18: «свет горит на заднем фоне, потом вместе с ТВ затухает» — лампа мигает и гаснет на обрыве эфира */
+      const lamp = t < HK.off ? 1 : t < HK.off + .3 ? (Math.sin((t - HK.off) * 70) > 0 ? .7 : .15) * (1 - (t - HK.off) / .3) : 0;
+      return <><g style={{ filter: 'blur(12px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 1500, cy: 850, z: 1.25 }} routerRed dark={lerp(.88, .08, lamp)} /></g><rect width={1080} height={1920} fill="#000" opacity={lerp(.55, .12, lamp)} />
+        <rect width={1080} height={1920} fill="#ffd9a0" opacity={.08 * lamp} style={{ mixBlendMode: 'screen' } as any} /></>; })()}
     {/* v14: «паника в репортаже»: камера рывками наезжает, диктор дрожит, графика мигает, эфир сбоит, красные вспышки на комнату */}
     {(() => { const pz = .45 + .55 * clamp(t / HK.off), jx = noise('hkj', t, 13) * 12 * pz, jy = noise('hkk', t, 13) * 8 * pz; const red = Math.sin(t * 13) > .2 ? 1 : 0;
       const z = lerp(1.0, 1.2, ease(t, 0, HK.off)) + (t > 1.2 ? .04 : 0) + (t > 2.3 ? .05 : 0);
@@ -329,12 +332,15 @@ export const GrandpaShot: React.FC<ShotP & { stopAt?: number }> = ({ t, T, stopA
 // ── 8. УТЮГ: Диас гладит, телефон вибрирует ──
 export const IronShot: React.FC<ShotP> = ({ t, T }) => {
   const v: View = { cx: 1700, cy: 880, z: lerp(1.1, 1.2, t / 3.2) }; const ir = Math.sin(t * 3) * 50; const vib = t > .9 && t < 1.5;
+  const dias = <Person who="dias" x={1760} y={810} s={.95} t={t} hx={-.1} lean={1.5 + ir * .05} tilt={ir * .05} look={t > 1 ? [.6, .9] : [-.2, .9]} expr={t > 1.6 ? 'smile' : 'focus'} seed={1}
+      arms={[{ hand: [-162 + ir * 1.05, 376], pose: 'fist', hint: [-1, .6], item: <IronItem t={t} />, itemUpright: true }, { hand: [70, 446], pose: 'open_palm', view: 'back' }]} />;
   return (<AbsoluteFill><Frame bg="#1a1210">
-    <Kitchen ironUp={false} t={t} v={v} noTable noBoard front={<Layer v={v}><g transform="translate(1487,1247) scale(1.29)"><IronBoard t={t} ix={20 + ir / 1.29} phone={{ x: 350, lit: t > .9 ? 1 : 0, vib }} /></g></Layer>} mid={<Layer v={v}><Person who="dias" x={1760} y={810} s={.95} t={t} hx={-.1} lean={1.5 + ir * .05} tilt={ir * .05} look={t > 1 ? [.6, .9] : [-.2, .9]} expr={t > 1.6 ? 'smile' : 'focus'} seed={1}
-      arms={[{ hand: [-150 + ir * 1.05, 372], pose: 'fist', hint: [-1, .6] }, { hand: [-60, 452], pose: 'open_palm', view: 'back' }]} />{/* v17: утюг — в правой руке, левая придерживает рубашку */}
-    </Layer>} />
+    <Kitchen ironUp={false} t={t} v={v} noTable noBoard mid={<Layer v={v}>{dias}</Layer>} front={<Layer v={v}><g transform="translate(1487,1247) scale(1.29)"><IronBoard t={t} ix={20 + ir / 1.29} noIron phone={{ x: 350, lit: t > .9 ? 1 : 0, vib }} /></g>
+      {/* v18: «утюг в одном месте, руки в другом» — руки поверх доски: та же фигура, обрезанная по верхний край доски */}
+      <defs><clipPath id="irTop"><rect x={0} y={0} width={4000} height={1268} /><rect x={1480 + ir} y={1200} width={190} height={130} />{/* v18: «утюг проваливается за одежду» — утюг целиком поверх рубашки */}</clipPath></defs><g clipPath="url(#irTop)">{dias}</g></Layer>} />
   </Frame></AbsoluteFill>);
 };
+
 
 // ── 9. ЧАТ «Аружан»: старое «больше не позову» → «уже в такси» → признание стёрто → «Ок, выхожу» ──
 export const ChatShot: React.FC<ShotP> = ({ t, T, clock }: any) => {
@@ -342,7 +348,7 @@ export const ChatShot: React.FC<ShotP> = ({ t, T, clock }: any) => {
   const conf = 'Я весь день думал о тебе. Если честно, я давно хотел сказать…';
   return (<AbsoluteFill><Frame bg="#100c0a">
     <g style={{ filter: 'blur(16px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 1700, cy: 900, z: 1.3 }} /></g><rect width={1080} height={1920} fill="#000" opacity={.4} />
-    <g transform={`translate(${50 + hx},${-10 + hy}) rotate(${hr}) scale(${1.3 * z})`}>
+    <g transform={`translate(${50 + hx},${-10 + hy}) scale(${1.3 * z})`}>
       <ChatScreen t={t} clock={t < 5.5 ? '19:59' : '20:00'} net={1} msgs={[
         { side: 'out', text: ['Прости, сегодня не смогу 😔'], at: -1, time: 'на прошлой неделе', old: true, st: 'read' },
         { side: 'in', text: ['Опять?..'], at: -1, time: 'позавчера', old: true },

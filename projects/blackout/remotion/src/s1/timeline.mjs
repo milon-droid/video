@@ -8,6 +8,7 @@ export const CAP = {
   // v16b: нарратор (пока без голоса — только субтитры): слов больше, чем у диалогов
   n1: ['nar', 'Девятнадцать пятьдесят восемь. Через пять минут Алматы {погаснет}.'],
   n2: ['nar', 'Бека. Шутит, даже когда {не смешно}. Готовит — только {по телевизору}.'],
+  n2b: ['nar', 'Сам он — {из Атырау}.'], // v18: новый текст, без голоса — «когда представишь Беку, скажи что он с Атырау»
   n3: ['nar', 'На звонки мамы у него {один ответ}.'],
   n4: ['nar', 'Алихан. Завтра — {рубежка}. У него всегда {есть план}.'],
   n5: ['nar', 'Часы деда. Сорок лет без остановки. {Запомните.}'],
@@ -26,6 +27,7 @@ export const CAP = {
   n14: ['nar', 'Следом — {«Казахстан»}.'],
   n15: ['nar', 'Потом {собор}.'],
   n17: ['nar', 'Сеть появилась {на полсекунды}.'],
+  n18: ['nar', 'В подъезде горела только {аварийная лампа}.'], // v18: новый текст, без голоса
   n16: ['nar', 'Ни света. Ни связи. Но кто-то {знал, куда стучать}.'],
   h0: ['anchor', 'Оставайтесь дома! {Не выходите на улицу!}'],
   h1: ['beka', 'Вы... кого-нибудь...'],
@@ -77,7 +79,7 @@ export const SPEC = [
   // v16: «после адресника — изысканная готовка сверху, зум-аут — доширак»; шутка про говядину убрана
   ['cook', 5.0, [['b0', 1.75, { l: 1 }]], [[.05, 'swish-hard', .5], [.25, 'swish-hard', .5], [.45, 'swish-hard', .5], [.65, 'swish-hard', .5], [.9, 'whoosh-fast-soft', .35], [1.0, 'transform-fill', .45], [1.7, 'whoosh-fast-soft', .35], [1.85, 'oc-CERMImpt_CeramicSmallImpact_OS_01', .35], [2.6, 'whoosh-fast-soft', .35], [2.7, 'click-tap-medium', .3], [2.95, 'click-tap-medium', .3], [3.6, 'tone-ding-high', .5]], { clock: '19:58', net: 1 }],
   ['dosh', 2.8, [], [[0, 'whoosh-fast-soft', .35], [.6, 'bsb-hot-water-mug', .6, { dur: 2.2 }], [1.2, 'foley-glass-touch', .3], [1.8, 'foley-glass-touch', .25], [2.5, 'whoosh-fast-soft', .3]], { clock: '19:58', net: 1 }], // v18: наезд из общего в стакан → крупно → отъезд
-  ['kitchen', 3.6, [['n2', .7]], [[0, 'scratch', .6, { dur: .55 }], [0, 'bsb-apartment-closed-window', .35, { dur: 5.4 }], [.3, 'bsb-hot-water-mug', .7, { dur: 2.2 }], [2.6, 'bsb-hot-water-mug', .55, { dur: 1.6, offset: 1 }]], { clock: '19:58', net: 1 }],
+  ['kitchen', 3.6, [['n2', .7], ['n2b', AF('n2', .15)]], [[0, 'scratch', .6, { dur: .55 }], [0, 'bsb-apartment-closed-window', .35, { dur: 5.4 }], [.3, 'bsb-hot-water-mug', .7, { dur: 2.2 }], [2.6, 'bsb-hot-water-mug', .55, { dur: 1.6, offset: 1 }]], { clock: '19:58', net: 1 }],
   ['watch', 4.2, [['n3', .2], ['b2', AF('n3', .2)]], [[.2, 'phone-vibrate-hand', .7], [.6, 'phone-vibrate-hand', .7], [1.1, 'swipe-fast-soft', .6], [1.2, 'click-tap-firm', .5], [2.4, 'click-tap-medium', .4], [2.6, 'notification-message-out-clear', .3]], { clock: '19:58', net: 1 }],
   ['alik', 5.6, [['a1', .4], ['n4', AF('a1', .3)]], [[0, 'keyboard-letter-medium', .35], [.25, 'keyboard-letter-medium', .3], [.5, 'keyboard-letter-firm', .3], [1.0, 'keyboard-letter-medium', .3], [1.3, 'keyboard-letter-soft', .3]], { clock: '19:59', net: 1 }],
   ['grandpa', 4.4, [['n5', .5]], [[0, 'time-clock', .45, { dur: 5.8 }], [1.8, 'whoosh-fast-soft', .3], [2.15, 'click-clip-medium', .3], [2.39, 'click-clip-medium', .3], [2.63, 'click-clip-medium', .3], [2.87, 'click-clip-medium', .3], [3.11, 'click-clip-medium', .3], [3.35, 'click-clip-medium', .3]], { clock: '19:59', net: 1 }],
@@ -109,12 +111,12 @@ export const SPEC = [
   ['off', 4.0, [['a12', 1.6, { l: 1 }]], [[0, 'bsb-crt-off', .6], [0, 'powerdown', .38, { dur: 1 }], [.8, 'click-rocker-firm', .7], [1.05, 'click-latch-firm', .6], [1.3, 'click-latch-medium', .55], [1.6, 'impact-deep-hard', .3], [3.6, 'time-clock', .5, { dur: 4.2 }]], { clock: '20:03', net: 0 }],
   ['wave', 9.0, [['w1', .4], ['w2', 3.0], ['n11', 5.6]], [[0, 'hum50', .16, { dur: 1.35 }], [1.3, 'impact-deep-soft', .4], [2.0, 'hum50', .16, { dur: .95 }], [2.9, 'impact-deep-soft', .42], [3.6, 'hum50', .18, { dur: .95 }], [4.5, 'impact-deep-soft', .45], [5.3, 'impact-deep-soft', 0.18], [5.66, 'impact-deep-soft', 0.21], [6.02, 'impact-deep-soft', 0.24], [6.38, 'impact-deep-soft', 0.27], [6.74, 'impact-deep-soft', 0.30], [7.1, 'impact-deep-soft', 0.33], [5.2, 'wind', .16, { dur: 4.6 }], [7.4, 'bass-rumble-long', .3], [8.6, 'impact-deep-soft', .4]], { clock: '20:03', net: 0 }],
   // v17 (правка: «один смотрит на улицу, что там тоже света нет, и отмечает в диалоге — Алихан»): новая реплика без голоса
-  ['awin', 3.4, [['a13', .4]], [[0, 'bsb-apartment-open-window', .4, { dur: 3.4 }], [.6, 'horn', .1, { dur: .4 }], [1.8, 'foley-fabric-touch', .3]], { clock: '20:03', net: 0 }],
+  ['awin', 5.1, [['a13', 2.1]], [[0, 'bsb-apartment-open-window', .4, { dur: 5.1 }], [.6, 'horn', .1, { dur: .4 }], [1.7, 'whoosh-fast-soft', .2], [3.5, 'foley-fabric-touch', .3]], { clock: '20:03', net: 0 }],
   ['go', 6.0, [['d8', .15], ['d4', AF('d8', .15)], ['d5', AF('d4', .2)]], [[2.1, 'foley-fabric-slide', .8], [2.3, 'foley-fabric-touch', .6], [2.7, 'impact-light-soft', .4], [0, 'time-clock', .25, { dur: 6.0 }]], { clock: '20:03', net: 0 }],
   ['confess', 9.6, [['n12', .2], ['n17', 4.65]], [['type', .3, 2.4, .3], [2.6, 'notification-message-out-clear', .4], [3.2, 'oc-UIAlert_CasualPopsError_OS_01', .45], [4.6, 'charge', .5], [4.9, 'phone-vibrate-hand', .9], [5.0, 'notification-message-in-clear', .7], [6.4, 'notification-message-in-soft', .55], [7.4, 'lowbat', .25], [7.5, 'faller-1s-soft', .3], [7.8, 'bsb-heartbeat-slow', .45, { dur: 1.8 }]], { clock: '20:03', net: 0, netFlash: [4.6, 7.4], speed: 1.2 }],
   ['black', 1.9, [], [[0, 'lines', .9, { from: 16.5, dur: 1.9, fin: 1.4 }], [0, 'hum50', .35, { dur: 1.9, attack: 1.6 }], [1.2, 'elec3', .45, { from: 4.4, dur: .7, fin: .3 }]], { clock: null }], // v15: саспенс по теме — гул ЛЭП и треск тока нарастают, обрыв в стук
   ['door', 5.0, [['d7', 1.45], ['a11', AF('d7', .2)]], [[0, 'knock', .75, { n: 1 }], [.22, 'knock', .75], [.42, 'knock', .75], [.6, 'knock', .75], [.78, 'knock', .75], [.98, 'knock', .75], [1.15, 'knock', .75], [1.3, 'knock', .75], [1.5, 'knock', .75], [1.68, 'knock', .75], [1.0, 'click-latch-medium', .4], [3.0, 'knock', .2], [3.25, 'knock', .2], [3.5, 'knock', .2], [0, 'bass-rumble-long', .22, { dur: 7.2 }], [1.8, 'bsb-heartbeat-slow', .3, { dur: 2.6 }], [4.4, 'mechanical-latch-light', .7], [4.5, 'rattle', .3, { dur: .8 }], [4.4, 'bsb-heartbeat-fast', .55, { dur: 2.8 }], [5.6, 'time-clock', .45, { dur: 1.6 }]], { clock: '20:03', net: 0 }],
-  ['peep', 2.6, [['n16', .1]], [[0, 'time-clock', .35, { dur: 3 }], [.2, 'foley-fabric-touch', .35], [1.6, 'bsb-breathing-man-slow', .35, { dur: 1.4 }], [0, 'bsb-heartbeat-fast', .5, { dur: 3 }], [2.0, 'bass-rumble-short', .45]], { clock: '20:03', net: 0 }],
+  ['peep', 5.4, [['n18', .1], ['n16', AF('n18', .15)]], [[0, 'time-clock', .35, { dur: 5.6 }], [.2, 'foley-fabric-touch', .35], [1.2, 'crackle', .3, { dur: 1.0 }], [2.2, 'arc', .9], [2.22, 'zap', .5], [2.9, 'crackle', .14, { dur: 2.4 }], [3.2, 'bsb-breathing-man-slow', .35, { dur: 1.6 }], [0, 'bsb-heartbeat-fast', .5, { dur: 5.6 }], [3.0, 'bass-rumble-short', .45]], { clock: '20:03', net: 0 }],
   ['end', 2.2, [], [[.12, 'knock', .8], [.62, 'knock', .8], [1.12, 'knock', .8], [.12, 'impact-deep-hard', .6], [1.12, 'impact-deep-hard', .7], [1.2, 'bass-808-long', .4]], { clock: null }],
   ['cta', 5.0, [], [[.1, 'foley-paper-touch', .6], [.45, 'impact-light-soft', .5], [.55, 'foley-paper-touch', .6], [.9, 'impact-light-soft', .5], [1.0, 'foley-paper-touch', .6], [1.35, 'impact-light-soft', .5]], { clock: null }],
 ];

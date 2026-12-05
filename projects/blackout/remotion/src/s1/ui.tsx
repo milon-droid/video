@@ -185,8 +185,8 @@ export const WatchFace: React.FC<{ t: number; mode: 'call' | 'missed' | 'calling
     <text x={-96} y={-98} fontFamily={APP} fontWeight={700} fontSize={20} fill="#fff">{mode === 'call' || mode === 'missed' ? '19:58' : '20:02'}</text>
     <g transform="translate(70,-104)">{[0, 1, 2].map(i => <rect key={i} x={i * 7} y={8 - i * 4} width={5} height={6 + i * 4} rx={1} fill={mode === 'nonet' ? 'rgba(255,255,255,.25)' : '#fff'} />)}{mode === 'nonet' && <path d="M-3,-4 L24,18" stroke="#ff5a5a" strokeWidth={3} />}</g>
     {mode === 'call' && <g>
-      {[0, 1, 2].map(k => { const p = (t * 1.3 + k / 3) % 1; return <circle key={k} cx={0} cy={-44} r={32 + p * 30} fill="none" stroke="#30c25a" strokeWidth={3} opacity={(1 - p) * .9} />; })}
-      <circle cx={0} cy={-44} r={32} fill="url(#wfAva)" /><text y={-32} textAnchor="middle" fontFamily={APP} fontWeight={800} fontSize={32} fill="#fff">М</text>
+      {[0, 1, 2].map(k => { const p = (t * 1.3 + k / 3) % 1; return <circle key={k} cx={0} cy={-62} r={28 + p * 26} fill="none" stroke="#30c25a" strokeWidth={3} opacity={(1 - p) * .9} />; })}
+      <circle cx={0} cy={-62} r={28} fill="url(#wfAva)" /><text y={-52} textAnchor="middle" fontFamily={APP} fontWeight={800} fontSize={28} fill="#fff">М</text>
       <text y={14} textAnchor="middle" fontFamily={APP} fontWeight={800} fontSize={38} fill="#fff">Мама</text>
       <text y={40} textAnchor="middle" fontFamily={APP} fontWeight={500} fontSize={18} fill="#9fb0c8">входящий вызов</text>
       <g transform="translate(-64,86)"><circle r={28} fill="#e5383b" /><path d="M-14,4 q14,-14 28,0 l-2,6 l-8,-2 l0,-4 q-4,-2 -8,0 l0,4 l-8,2Z" fill="#fff" /></g>
@@ -197,12 +197,12 @@ export const WatchFace: React.FC<{ t: number; mode: 'call' | 'missed' | 'calling
       <text y={44} textAnchor="middle" fontFamily={APP} fontWeight={800} fontSize={38} fill="#fff">Мама</text>
       <rect x={-104} y={62} width={208} height={42} rx={21} fill="#1f2a1f" stroke="#30c25a" strokeWidth={2} /><text y={90} textAnchor="middle" fontFamily={APP} fontWeight={700} fontSize={19} fill="#7fe09a">✓ «Перезвоню»</text></g>}
     {(mode === 'calling' || mode === 'nonet') && <g>
-      {mode === 'calling' && [0, 1, 2].map(k => { const p = (t * 1.2 + k / 3) % 1; return <circle key={k} cx={0} cy={-46} r={32 + p * 28} fill="none" stroke="#7fb2ff" strokeWidth={3} opacity={1 - p} />; })}
-      <circle cx={0} cy={-46} r={32} fill={mode === 'nonet' ? '#4a4f5a' : 'url(#wfAva)'} /><text y={-34} textAnchor="middle" fontFamily={APP} fontWeight={800} fontSize={32} fill="#fff">М</text>
-      {mode === 'nonet' && <g transform="translate(26,-22)"><circle r={15} fill="#e5383b" stroke="#0a0405" strokeWidth={3} /><path d="M-6,-6 L6,6 M6,-6 L-6,6" stroke="#fff" strokeWidth={3.4} strokeLinecap="round" /></g>}
-      <text y={8} textAnchor="middle" fontFamily={APP} fontWeight={800} fontSize={36} fill="#fff">Мама</text>
-      {mode === 'calling' ? <text y={36} textAnchor="middle" fontFamily={APP} fontWeight={500} fontSize={19} fill="#9fb0c8">Атырау · вызов{'.'.repeat(1 + Math.floor(t * 3) % 3)}</text>
-        : <g><rect x={-90} y={20} width={180} height={34} rx={17} fill="#e5383b" /><text y={44} textAnchor="middle" fontFamily={APP} fontWeight={800} fontSize={19} fill="#fff">НЕТ СЕТИ</text></g>}
+      {mode === 'calling' && [0, 1, 2].map(k => { const p = (t * 1.2 + k / 3) % 1; return <circle key={k} cx={0} cy={-64} r={28 + p * 24} fill="none" stroke="#7fb2ff" strokeWidth={3} opacity={1 - p} />; })}
+      <circle cx={0} cy={-64} r={28} fill={mode === 'nonet' ? '#4a4f5a' : 'url(#wfAva)'} /><text y={-54} textAnchor="middle" fontFamily={APP} fontWeight={800} fontSize={28} fill="#fff">М</text>
+      {mode === 'nonet' && <g transform="translate(22,-44)"><circle r={15} fill="#e5383b" stroke="#0a0405" strokeWidth={3} /><path d="M-6,-6 L6,6 M6,-6 L-6,6" stroke="#fff" strokeWidth={3.4} strokeLinecap="round" /></g>}
+      <text y={14} textAnchor="middle" fontFamily={APP} fontWeight={800} fontSize={34} fill="#fff">Мама</text>
+      {mode === 'calling' ? <text y={44} textAnchor="middle" fontFamily={APP} fontWeight={500} fontSize={19} fill="#9fb0c8">Вызов{'.'.repeat(1 + Math.floor(t * 3) % 3)}</text>
+        : <g><rect x={-90} y={26} width={180} height={34} rx={17} fill="#e5383b" /><text y={50} textAnchor="middle" fontFamily={APP} fontWeight={800} fontSize={19} fill="#fff">НЕТ СЕТИ</text></g>}
       <g transform="translate(0,90)"><circle r={26} fill={mode === 'nonet' ? '#5a2a2e' : '#e5383b'} /><path d="M-13,4 q13,-13 26,0 l-2,6 l-7,-2 l0,-4 q-4,-2 -8,0 l0,4 l-7,2Z" fill="#fff" /></g></g>}
     </g>
     <rect x={-150} y={-130} width={300} height={260} rx={66} fill="url(#wfGl)" />
@@ -212,49 +212,60 @@ export const WatchFace: React.FC<{ t: number; mode: 'call' | 'missed' | 'calling
 // ── лента паблика: v17 (правка: «телефон с сайтом — интерфейс получше»; ТЗ: «меньше пустых серых блоков») —
 // тёмное приложение «АЛМАТЫ СЕЙЧАС»: шапка с логотипом, сторис, посты с фото города, лайки/комменты; видео «вспышки» не грузится;
 // сеть пропадает — лента застывает, картинки ниже превращаются в мерцающие заглушки, выезжает плашка «Нет сети»
-const POSTS: { acc: string; ini: string; ac: string; img?: string; video?: boolean; txt: string; likes: string; ago: string }[] = [
-  { acc: 'almaty.now', ini: 'AN', ac: '#ffc65a', img: 'city-lit.jpg', txt: 'Самолёт без огней над Алатау ✈️ Кто видел?', likes: '2,4K', ago: '2 мин' },
-  { acc: 'aktobe_24', ini: 'A24', ac: '#e5383b', video: true, txt: 'Что за вспышки над Актобе??', likes: '18K', ago: '5 мин' },
-  { acc: 'uralsk.live', ini: 'UL', ac: '#7fb2ff', img: 'arbat-blackout.jpg', txt: 'Орал: свет погас по всему городу ⚡', likes: '6,1K', ago: '9 мин' },
+// v18: «адресная строка сайта; стал как инстаграм» → новостной сайт в браузере: адресная строка, шапка, рубрики, статьи с заголовками
+const POSTS: { cat: string; img?: string; video?: boolean; h: string[]; lead: string; ago: string }[] = [
+  { cat: 'ПРОИСШЕСТВИЯ', img: 'city-lit.jpg', h: ['Над Алатау пролетел самолёт', 'без бортовых огней'], lead: 'Очевидцы сняли его над жилыми кварталами', ago: '2 мин назад' },
+  { cat: 'ВИДЕО · АКТОБЕ', video: true, h: ['Вспышки над Актобе:', 'видео очевидцев'], lead: 'Ролик набрал 18 тысяч просмотров за пять минут', ago: '5 мин назад' },
+  { cat: 'ОРАЛ', img: 'arbat-blackout.jpg', h: ['В Орале погас свет', 'по всему городу'], lead: 'Энергетики не выходят на связь', ago: '9 мин назад' },
 ];
 export const FEED_IMGS = ['city-lit.jpg', 'arbat-blackout.jpg', 'tv-substation-aftermath.jpg'];
 export const FeedScreen: React.FC<{ t: number; freeze: number }> = ({ t, freeze }) => {
-  const sc = Math.min(1, t / freeze) ** .7 * 610; const spin = t * 400; const off = t > freeze; const shim = (t * 1.6) % 1;
+  const sc = Math.min(1, t / freeze) ** .7 * 560; const spin = t * 400; const off = t > freeze; const shim = (t * 1.6) % 1; const prog = off ? .62 : Math.min(.9, t / freeze);
   return (<g>
     <defs><clipPath id="fdScr"><rect x={14} y={14} width={712} height={1472} rx={58} /></clipPath><radialGradient id="flashSky" cx=".5" cy=".7" r=".7"><stop offset="0" stopColor="#fff" /><stop offset=".5" stopColor="#dfe8ff" /><stop offset="1" stopColor="#8a9ac8" /></radialGradient>
       <linearGradient id="fdShim" x1="0" x2="1"><stop offset="0" stopColor="#1c2029" /><stop offset=".5" stopColor="#2c323e" /><stop offset="1" stopColor="#1c2029" /></linearGradient></defs>
     <rect x={0} y={0} width={740} height={1500} rx={70} fill="#050608" /><rect x={3} y={3} width={734} height={1494} rx={68} fill="none" stroke="#3a3d46" strokeWidth={3} />
-    <g clipPath="url(#fdScr)"><rect x={14} y={14} width={712} height={1472} fill="#0d0f14" />
-    <svg x={14} y={300} width={712} height={1186}><g transform={`translate(0,${-sc})`}>
-      {POSTS.map((p, i) => { const y0 = i * 700; const loading = off && i > 0; return <g key={i} transform={`translate(0,${y0})`}>
-        <circle cx={60} cy={44} r={30} fill="none" stroke={p.ac} strokeWidth={3} /><circle cx={60} cy={44} r={24} fill={p.ac} opacity={.9} /><text x={60} y={52} textAnchor="middle" fontFamily={APP} fontWeight={800} fontSize={p.ini.length > 2 ? 15 : 19} fill="#111">{p.ini}</text>
-        <text x={104} y={40} fontFamily={APP} fontWeight={700} fontSize={27} fill="#f2f3f7">{p.acc}</text><text x={104} y={68} fontFamily={APP} fontSize={20} fill="#8a90a0">{p.ago} · Казахстан</text>
-        <text x={650} y={50} textAnchor="end" fontFamily={APP} fontWeight={900} fontSize={30} fill="#8a90a0">···</text>
-        <svg x={0} y={92} width={712} height={440}>{p.img && !loading && <PostImg src={p.img} />}{(p.video || loading) && <rect width={712} height={440} fill={loading ? 'url(#fdShim)' : 'url(#flashSky)'} opacity={loading ? 1 : .9} />}
-          {loading && <rect x={-200 + shim * 1100} y={0} width={180} height={440} fill="#fff" opacity={.05} transform="skewX(-20)" />}
-          {p.video && <><rect x={20} y={20} width={88} height={36} rx={8} fill="#e5383b" /><text x={64} y={45} textAnchor="middle" fontFamily={APP} fontWeight={800} fontSize={20} fill="#fff">LIVE</text>
-            <g transform="translate(356,220)"><circle r={56} fill="rgba(0,0,0,.55)" /><path d="M0,-32 A32,32 0 1 1 -30,10" stroke="#fff" strokeWidth={8} fill="none" transform={`rotate(${spin})`} strokeLinecap="round" /></g>
-            <text x={356} y={330} textAnchor="middle" fontFamily={APP} fontWeight={700} fontSize={26} fill="#223">{off ? 'Нет подключения' : 'Загрузка…'}</text>
-            <rect x={0} y={432} width={712} height={8} fill="#333" /><rect x={0} y={432} width={90} height={8} fill="#e5383b" /></>}</svg>
-        <g transform="translate(30,580)" stroke="#f2f3f7" strokeWidth={3.5} fill="none"><path d="M0,0 c-12,-14 -30,-2 -18,14 l18,16 l18,-16 c12,-16 -6,-28 -18,-14Z" fill={i === 0 ? '#e5383b' : 'none'} stroke={i === 0 ? '#e5383b' : '#f2f3f7'} /><path d="M58,-10 a18,16 0 1 1 6,26 l-12,6 l4,-12Z" transform="translate(10,0)" /><path d="M120,-10 l30,10 l-30,10 l6,-10Z" /></g>
-        <text x={210} y={592} fontFamily={APP} fontWeight={700} fontSize={22} fill="#f2f3f7">{p.likes}</text>
-        <text x={30} y={648} fontFamily={APP} fontWeight={700} fontSize={fit(p.txt, 'Int', 700, 30, 650, 'feed')} fill="#f2f3f7">{p.txt}</text></g>; })}
+    <g clipPath="url(#fdScr)"><rect x={14} y={14} width={712} height={1472} fill="#101217" />
+    <svg x={14} y={380} width={712} height={1106}><g transform={`translate(0,${-sc})`}>
+      {POSTS.map((p, i) => { const y0 = i * 640; const loading = off && i > 0; return <g key={i} transform={`translate(0,${y0})`}>
+        <rect x={32} y={30} width={6} height={22} fill="#e5383b" /><text x={48} y={49} fontFamily={APP} fontWeight={800} fontSize={20} fill="#e5383b" letterSpacing={1.5}>{p.cat}</text>
+        <text x={680} y={49} textAnchor="end" fontFamily={APP} fontSize={19} fill="#7d8494">{p.ago}</text>
+        {p.h.map((l, k) => <text key={k} x={32} y={100 + k * 44} fontFamily={APP} fontWeight={800} fontSize={fit(l, 'Int', 800, 38, 650, 'feedh')} fill="#f4f5f8">{l}</text>)}
+        <svg x={32} y={150} width={648} height={360}><rect width={648} height={360} rx={14} fill="#1a1d24" />{p.img && !loading && <g clipPath="url(#fdImgR)"><PostImg src={p.img} /></g>}{(p.video || loading) && <rect width={648} height={360} rx={14} fill={loading ? 'url(#fdShim)' : 'url(#flashSky)'} opacity={loading ? 1 : .9} />}
+          {loading && <rect x={-200 + shim * 1000} y={0} width={160} height={360} fill="#fff" opacity={.05} transform="skewX(-20)" />}
+          {p.video && <><rect x={18} y={18} width={88} height={34} rx={6} fill="#e5383b" /><text x={62} y={42} textAnchor="middle" fontFamily={APP} fontWeight={800} fontSize={19} fill="#fff">ВИДЕО</text>
+            <g transform="translate(324,170)"><circle r={52} fill="rgba(0,0,0,.55)" /><path d="M0,-30 A30,30 0 1 1 -28,10" stroke="#fff" strokeWidth={8} fill="none" transform={`rotate(${spin})`} strokeLinecap="round" /></g>
+            <text x={324} y={268} textAnchor="middle" fontFamily={APP} fontWeight={700} fontSize={24} fill="#223">{off ? 'Нет подключения' : 'Загрузка…'}</text>
+            <rect x={0} y={352} width={648} height={8} fill="#333" /><rect x={0} y={352} width={80} height={8} fill="#e5383b" /></>}</svg>
+        <text x={32} y={552} fontFamily={APP} fontSize={23} fill="#a3a9b8">{p.lead}</text>
+        <rect x={32} y={600} width={648} height={2} fill="#22262f" /></g>; })}
     </g></svg>
-    {/* статус-бар, шапка приложения, сторис */}
-    <rect x={14} y={14} width={712} height={286} fill="#0d0f14" />
+    <defs><clipPath id="fdImgR"><rect width={648} height={360} rx={14} /></clipPath></defs>
+    {/* статус-бар */}
+    <rect x={14} y={14} width={712} height={366} fill="#15171d" />
     <text x={80} y={74} fontFamily={APP} fontWeight={700} fontSize={30} fill="#fff">20:01</text><rect x={300} y={40} width={140} height={40} rx={20} fill="#000" />
     <g transform="translate(560,54)">{[0, 1, 2, 3].map(i => <rect key={i} x={i * 12} y={18 - i * 6} width={8} height={8 + i * 6} rx={2} fill={!off ? '#fff' : 'rgba(255,255,255,.22)'} />)}{off && <path d="M-4,-4 L50,28" stroke="#ff5a5a" strokeWidth={4} />}<rect x={64} y={2} width={46} height={22} rx={6} fill="none" stroke="#fff" strokeWidth={2.5} /><rect x={68} y={6} width={30} height={14} rx={3} fill="#fff" /></g>
-    <text x={44} y={150} fontFamily={DISP} fontWeight={900} fontSize={34} fill="#ffc65a" letterSpacing={1}>АЛМАТЫ</text><text x={288} y={150} fontFamily={DISP} fontWeight={900} fontSize={34} fill="#fff" letterSpacing={1}>СЕЙЧАС</text>
-    <g transform="translate(620,138)" stroke="#fff" strokeWidth={3.5} fill="none"><circle r={14} /><path d="M10,10 l12,12" strokeLinecap="round" /></g><g transform="translate(680,138)"><path d="M-12,8 l0,-10 a12,12 0 0 1 24,0 l0,10 l4,4 l-32,0Z" stroke="#fff" strokeWidth={3.5} fill="none" /><circle cx={10} cy={-12} r={7} fill="#e5383b" /></g>
-    {['Алатау', 'Абая', 'Актобе', 'Атырау', 'Орал'].map((n, i) => <g key={n} transform={`translate(${74 + i * 136},228)`}><circle r={44} fill="none" stroke={i < 3 ? 'url(#stG)' : '#3a3f4a'} strokeWidth={4} /><circle r={38} fill={['#2a3550', '#3a2a30', '#4a2020', '#203040', '#2a3a2a'][i]} />
-      <text y={8} textAnchor="middle" fontFamily={APP} fontWeight={800} fontSize={22} fill="#fff">{n[0]}</text><text y={70} textAnchor="middle" fontFamily={APP} fontSize={18} fill="#aab">{n}</text></g>)}
-    <defs><linearGradient id="stG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffc65a" /><stop offset="1" stopColor="#e5383b" /></linearGradient></defs>
-    <rect x={14} y={298} width={712} height={2} fill="#232731" />
-    <NoNetToast t={t} a={freeze + .05} text="Нет подключения" sub="Лента не обновляется" />
+    {/* адресная строка браузера + полоска загрузки */}
+    <rect x={34} y={104} width={672} height={62} rx={31} fill="#262a33" />
+    <g transform="translate(66,135)"><rect x={-9} y={-3} width={18} height={14} rx={3} fill="#9aa1b0" /><path d="M-6,-3 v-5 a6,6 0 0 1 12,0 v5" stroke="#9aa1b0" strokeWidth={3} fill="none" /></g>
+    <text x={92} y={144} fontFamily={APP} fontSize={25} fill="#e8eaf0">almaty-seychas.kz<tspan fill="#8a90a0">/live</tspan></text>
+    <g transform="translate(670,135)" stroke="#c9cdd6" strokeWidth={3.2} fill="none" strokeLinecap="round">{off ? <path d="M-9,-9 L9,9 M9,-9 L-9,9" /> : <><path d="M8,-6 A10,10 0 1 0 9,4" /><path d="M9,-12 L9,-5 L2,-5" /></>}</g>
+    <rect x={14} y={180} width={712 * prog} height={4} fill={off ? '#e5383b' : '#4a8cff'} />
+    {/* шапка сайта */}
+    <rect x={14} y={184} width={712} height={110} fill="#101217" />
+    <rect x={34} y={212} width={56} height={56} rx={10} fill="#e5383b" /><text x={62} y={250} textAnchor="middle" fontFamily={DISP} fontWeight={900} fontSize={26} fill="#fff">АС</text>
+    <text x={106} y={238} fontFamily={DISP} fontWeight={900} fontSize={30} fill="#fff" letterSpacing={1}>АЛМАТЫ СЕЙЧАС</text><text x={106} y={266} fontFamily={APP} fontSize={18} fill="#8a90a0">городские новости · онлайн</text>
+    <g transform="translate(680,240)" stroke="#fff" strokeWidth={3.5} strokeLinecap="round">{[-10, 0, 10].map(y => <line key={y} x1={-16} y1={y} x2={16} y2={y} />)}</g>
+    {/* рубрики */}
+    <rect x={14} y={294} width={712} height={86} fill="#15171d" />
+    {[['Главное', 34, 1], ['Казахстан', 182, 0], ['Происшествия', 352, 0], ['Погода', 574, 0]].map(([n, x, on]) => <g key={n as string}><text x={x as number} y={346} fontFamily={APP} fontWeight={on ? 800 : 600} fontSize={24} fill={on ? '#fff' : '#8a90a0'}>{n as string}</text>{on ? <rect x={x as number} y={360} width={104} height={5} rx={2} fill="#e5383b" /> : null}</g>)}
+    <g transform="translate(0,0)"><rect x={540} y={312} width={0} height={0} /></g>
+    <rect x={14} y={378} width={712} height={2} fill="#232731" />
+    <NoNetToast t={t} a={freeze + .05} text="Нет подключения" sub="Страница не обновляется" />
     </g>
   </g>);
 };
-const PostImg: React.FC<{ src: string }> = ({ src }) => <image href={staticFile('v6/' + src)} width={712} height={440} preserveAspectRatio="xMidYMid slice" />;
+const PostImg: React.FC<{ src: string }> = ({ src }) => <image href={staticFile('v6/' + src)} width={648} height={360} preserveAspectRatio="xMidYMid slice" />;
 
 // ── v12: досье героя — «живые» карточки со шкалами (отзыв: плашки неговорящие, легко пропустить; пример — оценки в «ПОПАЛ») ──
 export type DossierRow = { label: string; v: number; txt?: string; col?: string };

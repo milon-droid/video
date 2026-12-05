@@ -284,7 +284,7 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn: tvOn0,
 
 // v10: гладильная доска с объёмом: верх (ткань 2 тона + кромка), X-ножки, рубашка (воротник, рукав свисает, складки), утюг, телефон плашмя.
 // Координаты: (0,0) — задний левый угол верха, длина 440; ix — положение утюга по доске, phone — где лежит телефон
-export const IronBoard: React.FC<{ t: number; dk?: (c: string) => string; ix?: number | null; ironOn?: number; phone?: { x: number; lit: number; vib: boolean } | null; shirt?: boolean; up?: number; burn?: number }> = ({ t, dk = c => c, ix = 190, ironOn = 1, phone = null, shirt = true, up = 0, burn = 0 }) => {
+export const IronBoard: React.FC<{ t: number; dk?: (c: string) => string; ix?: number | null; ironOn?: number; phone?: { x: number; lit: number; vib: boolean } | null; shirt?: boolean; up?: number; burn?: number; noIron?: boolean }> = ({ t, dk = c => c, ix = 190, ironOn = 1, phone = null, shirt = true, up = 0, noIron = false, burn = 0 }) => {
   const smooth = ix == null ? 1 : ix; return (<g>
   <ellipse cx={215} cy={420} rx={240} ry={16} fill="#000" opacity={.28} />
   {/* ножки: дальняя пара темнее */}
@@ -315,7 +315,7 @@ export const IronBoard: React.FC<{ t: number; dk?: (c: string) => string; ix?: n
   {phone && <g transform={`translate(${phone.x + (phone.vib ? Math.sin(t * 90) * 2.5 : 0)},${8})`}>
     <ellipse cx={34} cy={34} rx={38} ry={6} fill="#000" opacity={.35} /><path d="M6,26 L62,24 L62,31 Q61,34 58,34 L9,36 Q6,36 6,33Z" fill="#2a2d36" /><path d="M8,32 L60,30" stroke="#6a7080" strokeWidth={1.2} opacity={.8} /><path d="M0,0 L54,-2 L62,24 L6,26Z" fill="#101114" stroke="#4a4f5c" strokeWidth={1.5} /><path d="M40,30.5 l6,-.2" stroke="#9aa0ad" strokeWidth={1.4} /><path d="M5,2 L50,0 L56,22 L10,23Z" fill={mix('#1a1d26', '#d6e9ff', phone.lit)} /><path d="M9,5 L48,4 L50,10 L11,11Z" fill="#3a7bd5" opacity={phone.lit} /><path d="M8,4 L30,3 L20,20 L11,21Z" fill="#fff" opacity={.12} />
     {phone.lit > 0 && <ellipse cx={30} cy={12} rx={60} ry={22} fill="#9cc8ff" opacity={.18 * phone.lit} />}</g>}
-  {ix != null && <g transform={`translate(${ix},-30) rotate(${-86 * up} 0 36) translate(0,${-4 * up})`}>
+  {ix != null && !noIron && <g transform={`translate(${ix},-30) rotate(${-86 * up} 0 36) translate(0,${-4 * up})`}>
     {/* утюг: подошва, корпус, прозрачный бак, ручка, регулятор, провод */}
     <path d="M-30,10 Q-60,-30 -120,-60" stroke={dk('#2a2b30')} strokeWidth={5} fill="none" />
     <path d="M0,36 L128,36 Q146,30 150,22 L132,22Z" fill={dk('#c9ccd2')} /><path d="M0,30 L150,22 L150,26 Q146,34 128,40 L0,40Z" fill={dk('#8a8e96')} />
@@ -325,6 +325,18 @@ export const IronBoard: React.FC<{ t: number; dk?: (c: string) => string; ix?: n
     {ironOn > .5 && <Wisps t={t} x={80} y={28} n={3} h={130} w={5} o={.4} speed={.7} />}
   </g>}
 </g>); };
+
+
+// v18: «рука не держит утюг» — утюг как предмет в кулаке (ручка в точке хвата), держит горизонт (itemUpright)
+export const IronItem: React.FC<{ t: number; ironOn?: number; sc?: number; dk?: (c: string) => string }> = ({ t, ironOn = 1, sc = 1.36, dk = c => c }) => (<g transform={`scale(${sc}) translate(-72,30)`}>
+    {/* утюг: подошва, корпус, прозрачный бак, ручка, регулятор, провод */}
+    
+    <path d="M0,36 L128,36 Q146,30 150,22 L132,22Z" fill={dk('#c9ccd2')} /><path d="M0,30 L150,22 L150,26 Q146,34 128,40 L0,40Z" fill={dk('#8a8e96')} />
+    <path d="M4,30 Q0,6 26,0 L96,-2 Q140,6 150,22 L4,30Z" fill={dk('#2f5fa8')} /><path d="M30,4 L94,2 Q122,8 134,18 L30,22Z" fill="#cfe6ff" opacity={.35} />
+    <path d="M34,-2 Q44,-34 70,-36 L104,-36 Q112,-36 112,-26 L100,-2" fill="none" stroke={dk('#1f3f78')} strokeWidth={14} strokeLinecap="round" />
+    <circle cx={46} cy={14} r={7} fill={dk('#e9edf3')} /><circle cx={62} cy={16} r={4} fill={ironOn > .5 ? '#ff7a3a' : '#331'} />
+    {ironOn > .5 && <Wisps t={t} x={80} y={28} n={3} h={130} w={5} o={.4} speed={.7} />}
+</g>);
 
 // ── фасад сталинки на Абая — Байтурсынова: снизу вверх; tilt 0…1 — подъём камеры к окну 3 этажа ──
 export const Facade: React.FC<{ t: number; tilt: number }> = ({ t, tilt }) => {
