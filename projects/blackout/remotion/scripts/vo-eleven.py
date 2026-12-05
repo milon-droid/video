@@ -58,7 +58,7 @@ for k, t in cap.items():
         else: open(f, 'wb').write(tts(txt))
     # обрезка тишины по краям
     w = out + k + '.wav'
-    den = 'afftdn=nf=-25:nr=18,' if who[k] == 'alik' else 'afftdn=nf=-40:nr=8,'  # v11b: у Алихана шум в голосе
+    den = '' if k == 'a5' else 'afftdn=nf=-25:nr=18,' if who[k] == 'alik' else 'afftdn=nf=-40:nr=8,'  # v11b: у Алихана шум в голосе; V7f-2: a5 — чистый дубль, шумоподавление съедало «с» в «с запада»
     af = f'highpass=f=70,{den}silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.08,areverse,{"equalizer=f=3000:t=q:w=1.2:g=5,acompressor=threshold=-22dB:ratio=3:attack=5:release=80," if who[k] == "alik" else ""}loudnorm=I={-13 if who[k] == "alik" else -14 if who[k] == "beka" else -16}:TP=-1.5:LRA=11'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-af', af, '-ar', '48000', '-ac', '2', w], check=True)
     d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', w], capture_output=True, text=True).stdout)
