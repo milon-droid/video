@@ -12,12 +12,11 @@ SET = {'dias': (.38, .75, .45), 'beka': (.45, .75, .35), 'alik': (.6, .75, .2), 
 MODEL = {'dias': 'eleven_v3', 'beka': 'eleven_v3', 'alik': 'eleven_v3'}  # диктор — multilingual_v2 (утверждён)
 FIX = {'лёг.': 'лёк.', 'КБТУ': 'Ка-Бэ-Тэ-У', 'Бека': 'Бе́ка', 'Беки': 'Бе́ки', 'Беке': 'Бе́ке'}  # V7: «Бека», не «Бэка» (правило ударений из vo-emotions.md)  # «лёг» звучал «лёх»
 out = os.environ.get('OUT', ROOT + '/assets/vo/s1/'); os.makedirs(out, exist_ok=True); durs = {}
-# v11b: текст с эмоциями и ударениями — из таблицы vo-emotions.md (последний столбец)
+# V7b: текст с эмоциями и ударениями — из таблицы vo-s1-v7.md (столбец «Текст для синтеза»; генерирует scripts/vo-table.py)
 TAB = {}
-for ln in open(ROOT + '/vo-emotions.md', encoding='utf8'):
+for ln in open(ROOT + '/vo-s1-v7.md', encoding='utf8'):
     c = [x.strip() for x in ln.split('|')]
-    if len(c) > 6 and re.fullmatch(r'[a-z]\d+', c[1] or ''): TAB[c[1]] = c[5]
-TAB['t4'] = 'Простите... Обесто́чены О-ра́л, Актюбе... Атырау...'
+    if len(c) > 8 and re.fullmatch(r'[a-z]+\d*b?', c[3] or '') and c[1].isdigit(): TAB[c[3]] = c[7]
 VOICE['beka'] = os.environ.get('BEKA', VOICE['beka']); VOICE['alik'] = os.environ.get('ALIK', VOICE['alik'])
 for k, t in cap.items():
     if ONLY and who[k] not in ONLY and k not in ONLY: 
@@ -28,18 +27,29 @@ for k, t in cap.items():
     norm = lambda x: re.sub(r'[^а-яёa-z]', '', re.sub(r'\[.*?\]', '', x).replace('\u0301', '').lower())
     tb = TAB.get(k); tags = ''.join(re.findall(r'\[[^\]]*\]\s*', (tb or '').split(']')[0] + ']')) if tb and tb.startswith('[') else ''
     txt = tb if tb and norm(tb) == norm(plain) else (tags + plain)  # V7: устаревший текст в таблице — берём только эмоцию, текст из ролика
-    if k == 't4': txt = tb  # ручная поправка произношения (Актюбе, О-ра́л)
+    txt = tb or txt  # V7b: таблица — главный источник (ударения, эмоции, обрывы)
     if MODEL.get(who[k], 'eleven_multilingual_v2') != 'eleven_v3': txt = re.sub(r'\[[^\]]*\]\s*', '', txt)  # теги эмоций понимает только v3, v2 читает их вслух
     for a, b in FIX.items(): txt = txt.replace(a, b)
     f = out + k + '.mp3'
     if os.environ.get('FORCE') or not os.path.exists(f):
         st, si, sy = SET[who[k]]
         model = MODEL.get(who[k], 'eleven_multilingual_v2'); st = (0.0 if who[k] == 'beka' else 0.5) if model == 'eleven_v3' else st
-        body = json.dumps({'text': txt, 'model_id': model, 'language_code': 'ru',
-                           'voice_settings': {'stability': st, 'similarity_boost': si, 'style': sy, 'use_speaker_boost': True}}).encode()
-        req = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{VOICE[who[k]]}?output_format=mp3_44100_128', data=body,
-                                     headers={'xi-api-key': 'dummy', 'Content-Type': 'application/json'})
-        open(f, 'wb').write(urllib.request.urlopen(req, timeout=120).read())
+        def tts(text, model=model, st=st):
+            b = json.dumps({'text': text, 'model_id': model, 'language_code': 'ru', 'voice_settings': {'stability': st, 'similarity_boost': si, 'style': sy, 'use_speaker_boost': True}}).encode()
+            rq = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{VOICE[who[k]]}?output_format=mp3_44100_128', data=b, headers={'xi-api-key': 'dummy', 'Content-Type': 'application/json'})
+            return urllib.request.urlopen(rq, timeout=120).read()
+        parts = [p.strip() for p in txt.split('//')]
+        if k == 't4':  # Актобе (2026-12-04, утверждено): v3 произносит «Актюбе» → перенос тембра в голос дикторши (speech-to-speech)
+            open(f + '.v3.mp3', 'wb').write(tts(re.sub(r'\[[^\]]*\]\s*', '', txt), 'eleven_v3', .5))
+            subprocess.run(['python3', '/home/user/video/tools/vo-eleven-sts.py', VOICE['anchor'], f + '.v3.mp3', f], check=True, env={**os.environ})
+        elif len(parts) > 1:  # обрыв: куски отдельно, склейка с паузой 0,3 / 0,25 с
+            fs = []
+            for j, ptxt in enumerate(parts): fj = f'{f}.{j}.mp3'; open(fj, 'wb').write(tts(ptxt)); fs.append(fj)
+            gap = .3 if len(parts) == 2 else .25; inp = sum([['-i', x] for x in fs], []); n = len(fs)
+            fc = ''.join(f'[{j}]silenceremove=start_periods=1:start_threshold=-46dB,areverse,silenceremove=start_periods=1:start_threshold=-46dB,areverse,aresample=44100,aformat=channel_layouts=mono[p{j}];' for j in range(n))
+            fc += ''.join(f'anullsrc=r=44100:cl=mono,atrim=0:{gap}[g{j}];' for j in range(n - 1)) + ''.join(f'[p{j}]' + (f'[g{j}]' if j < n - 1 else '') for j in range(n)) + f'concat=n={2 * n - 1}:v=0:a=1'
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', *inp, '-filter_complex', fc, '-b:a', '128k', f], check=True)
+        else: open(f, 'wb').write(tts(txt))
     # обрезка тишины по краям
     w = out + k + '.wav'
     den = 'afftdn=nf=-25:nr=18,' if who[k] == 'alik' else 'afftdn=nf=-40:nr=8,'  # v11b: у Алихана шум в голосе
