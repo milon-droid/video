@@ -7,8 +7,8 @@ ONLY = sys.argv[1:]
 cap = dict(re.findall(r"^\s+(\w+): \['\w+', '(.*?)'\],(?:\s*//.*)?$", src, re.M))  # V7: и строки с комментарием
 who = dict(re.findall(r"^\s+(\w+): \['(\w+)', '.*?'\],(?:\s*//.*)?$", src, re.M))
 # голоса (2026-12-05 V7): Алихан — Kup (временно, «потом посмотрим»; Mikhail «как у Путина»). Было: Диас — Max, Бека — Jusup (кирг., позитивчик), Алихан — Mikhail, диктор — Elena (утверждена)
-VOICE = {'dias': 'Uv3rf12Omd9Asyv54Bqw', 'beka': 'Bh9UAT9q8DXHyT4conoC', 'alik': 'RjY1wx8VeYo2R2WFDXfX', 'anchor': 'ScaQ3utur72x93jqMMeU', 'nar': 'txnCCHHGKmYIwrn7HfHQ'}  # v16: рассказчик — Alexandr Vlasov (низкий, дикторский)
-SET = {'dias': (.38, .75, .45), 'beka': (.45, .75, .35), 'alik': (.6, .75, .2), 'anchor': (.7, .8, .15), 'nar': (.55, .8, .3)}  # stability, similarity, style
+VOICE = {'dias': 'Uv3rf12Omd9Asyv54Bqw', 'beka': 'Bh9UAT9q8DXHyT4conoC', 'alik': 'RjY1wx8VeYo2R2WFDXfX', 'anchor': 'ScaQ3utur72x93jqMMeU', 'nar': 'aYIHaVW2uuV2iGj07rJH'}  # 2026-12-05: рассказчик — latenight («John – Deep Late Night», ~77 Гц, оригинал; пользователь: «оставь оригинал»). Было: Alexandr Vlasov  # v16: рассказчик — Alexandr Vlasov (низкий, дикторский)
+SET = {'dias': (.38, .75, .45), 'beka': (.45, .75, .35), 'alik': (.6, .75, .2), 'anchor': (.7, .8, .15), 'nar': (.8, .8, .05)}  # nar 2026-12-05: «голос должен быть одинаковым на все фразы» — высокая стабильность, без стиля  # stability, similarity, style
 LANG = {'b8': 'kk'}  # 2026-12-05: «Атырау?..» Беки — по-казахски, вся реплика в режиме kk (реплика = одно слово, вклейка не нужна)
 MODEL = {'dias': 'eleven_v3', 'beka': 'eleven_v3', 'alik': 'eleven_v3'}  # диктор — multilingual_v2 (утверждён)
 FIX = {'лёг.': 'лёк.', 'КБТУ': 'Ка-Бэ-Тэ-У', 'Бека': 'Бе́ка', 'Беки': 'Бе́ки', 'Беке': 'Бе́ке'}  # V7: «Бека», не «Бэка» (правило ударений из vo-emotions.md)  # «лёг» звучал «лёх»
@@ -32,9 +32,11 @@ for k, t in cap.items():
     txt = tb if tb and norm(tb) == norm(plain) else (tags + plain)  # V7: устаревший текст в таблице — берём только эмоцию, текст из ролика
     txt = tb or txt  # V7b: таблица — главный источник (ударения, эмоции, обрывы)
     if MODEL.get(who[k], 'eleven_multilingual_v2') != 'eleven_v3': txt = re.sub(r'\[[^\]]*\]\s*', '', txt)  # теги эмоций понимает только v3, v2 читает их вслух
-    for a, b in FIX.items(): txt = txt.replace(a, b)
+    if who[k] == 'nar': txt = txt.replace('\u0301', '')  # 2026-12-05: рассказчику знаки ударения не ставить — растягивает гласные; FIX (Ка-Бэ-Тэ-У, Бе́ки) — не для него
+    else:
+        for a, b in FIX.items(): txt = txt.replace(a, b)
     f = out + k + '.mp3'
-    RECIPE = ('h1', 'h2', 'b10', 'b11', 'b8', 'a11', 'd7')  # 2026-12-05: эти реплики Беки делает scripts/vo-beka-fix.py (шёпот одним дублем, паузы, kk→свой тембр)
+    RECIPE = ('h1', 'h2', 'b10', 'b11', 'b8', 'a11', 'd7', 'n1', 'n2b', 'n4', 'n10', 'n11')  # n*: vo-nar-pron.py (казахские имена, выбор пользователя на слух)  # 2026-12-05: эти реплики Беки делает scripts/vo-beka-fix.py (шёпот одним дублем, паузы, kk→свой тембр)
     if (os.environ.get('FORCE') and k not in RECIPE) or not os.path.exists(f):
         st, si, sy = SET[who[k]]
         model = MODEL.get(who[k], 'eleven_multilingual_v2'); st = (0.0 if who[k] == 'beka' else 0.5) if model == 'eleven_v3' else st
