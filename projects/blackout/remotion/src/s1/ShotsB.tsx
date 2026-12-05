@@ -288,7 +288,11 @@ export const Mama: React.FC<ShotP> = ({ t, T }) => {
     <g style={{ filter: 'blur(14px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 900, cy: 900, z: 1.4 }} noTable /></g><rect width={1080} height={1920} fill="#000" opacity={.08} />
     <g transform={`translate(${470 + hx},${880 + hy}) scale(1.7) rotate(-8)`}>
       <CloseArm a={[-640, 10]} w={[330, -6]} r={190} cuff={.36} sleeve={LOOKS.beka.top} skin={LOOKS.beka.skin} pose="watch_check" view="back" flip={-1} lt={lightOf({})} id="mw">
-        <g transform="rotate(90) scale(.6)"><WatchFace t={t} mode={t < 1.6 ? 'calling' : 'nonet'} wrist={232} /></g></CloseArm></g>
+        <g transform="rotate(90) scale(.6)"><WatchFace t={t} mode={t < 1.6 ? 'calling' : 'nonet'} wrist={232} />
+          <path d="M-150,-120 Q-60,-150 40,-110 L-20,-40 Q-90,-70 -150,-40Z" fill="#fff" opacity={.16} /></g></CloseArm></g>
+    {/* V4: «свет не падает» — тёплый свет люстры сверху на руку Беки (как в кадре часов Алихана) */}
+    <defs><radialGradient id="mmLamp" cx=".42" cy=".3" r=".55"><stop offset="0" stopColor="#ffd9a0" stopOpacity={.55} /><stop offset=".6" stopColor="#ffb870" stopOpacity={.18} /><stop offset="1" stopColor="#ffb870" stopOpacity={0} /></radialGradient></defs>
+    <rect width={1080} height={1920} fill="url(#mmLamp)" style={{ mixBlendMode: 'screen' }} />
     <PhoneGlow x={540} y={900} r={520} c="#7aa8ff" o={.12} />
   </Frame></AbsoluteFill>);
   return (<AbsoluteFill><Frame bg="#06080e" rim="#8fc8ff">
