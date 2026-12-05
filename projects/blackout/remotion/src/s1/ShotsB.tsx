@@ -339,7 +339,7 @@ const ReactFace: React.FC<{ t: number; T: number; who: 'dias' | 'alik' | 'beka';
     {pulse > 0 && (() => { const ph = (t * 110 / 60) % 1, beat = Math.exp(-ph * 9) + .6 * Math.exp(-Math.max(0, ph - .18) * 12) * (ph > .18 ? 1 : 0); /* V7d: тревога Алихана — пульс только на реакциях */
       const K = [[0, 0], [.03, .25], [.06, -.35], [.1, 1], [.14, -.85], [.18, .6], [.21, -.3], [.23, 0], [1, 0]]; /* V7d: «добавь сюда пульс» — линия кардиомонитора по образцу пользователя */
         const ecg = (q: number) => { for (let i = 1; i < K.length; i++) if (q <= K[i][0]) { const [a0, v0] = K[i - 1], [a1, v1] = K[i]; return v0 + (v1 - v0) * (q - a0) / (a1 - a0); } return 0; };
-        const PX = 820, X0 = 40, pps = 760, base = 865, amp = 95; const pts = Array.from({ length: 160 }, (_, i) => { const x = X0 + i * (PX - X0) / 159, tau = t - (PX - x) / pps, q = (((tau * 110 / 60) % 1) + 1) % 1; return `${x.toFixed(1)},${(base - amp * ecg(q)).toFixed(1)}`; }).join(' ');
+        const PX = 820, X0 = 40, pps = 760, base = 985, amp = 80; /* V7d-2: «пульс пониже» */ const pts = Array.from({ length: 160 }, (_, i) => { const x = X0 + i * (PX - X0) / 159, tau = t - (PX - x) / pps, q = (((tau * 110 / 60) % 1) + 1) % 1; return `${x.toFixed(1)},${(base - amp * ecg(q)).toFixed(1)}`; }).join(' ');
         const yp = base - amp * ecg((((t * 110 / 60) % 1) + 1) % 1);
         const ecgEl = <g opacity={pulse}><defs><linearGradient id={'ecgF' + who} x1={X0} x2={PX} y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#ff2a3a" stopOpacity={0} /><stop offset=".55" stopColor="#ff2a3a" stopOpacity={.7} /><stop offset="1" stopColor="#ff2a3a" /></linearGradient></defs>
           <polyline points={pts} fill="none" stroke={`url(#ecgF${who})`} strokeWidth={22} strokeLinejoin="round" opacity={.35} style={{ filter: 'blur(10px)' }} />
@@ -465,7 +465,7 @@ export const MapShot: React.FC<ShotP> = ({ t, T }) => { usePlates(CLIPS.map(c =>
 
 // ── 22. РОВНАЯ ЛИНИЯ: Алихан у экрана; наша графика подчёркивает: это не пятна, это фронт ──
 export const LineShot: React.FC<ShotP> = ({ t, T }) => {
-  const fr = lerp(.34, .4, ease(t, 1, 6)); const draw = ease(t, 2.6, 3.6); const z = lerp(1.15, 1.35, ease(t, 0, 6.2));
+  const fr = lerp(.34, .4, ease(t, 1, 6)); const draw = ease(t, 2.2, 3.2); const z = lerp(1.15, 1.35, ease(t, 0, 6.2));
   return (<AbsoluteFill><Frame bg="#04060c" rim="#9fb8ff">
     <LiveBg t={t} />
     <g transform={`translate(540,700) scale(${z}) translate(-540,-700)`}><TvFrame x={76} y={330} s={.86}><MapNews t={t} front={fr} arrow={draw} /></TvFrame>
@@ -503,13 +503,13 @@ const MamaCard: React.FC<{ t: number; a: number }> = ({ t, a }) => { if (t < a) 
   </div>); };
 
 // ── 23. ЛИСТОК: диктору передают бумагу, она сбивается; Бека: «Атырау?..» ──
-/* V7d: «2:07 — искажение эфира, глитчи»: окна помех совпадают со звуками в timeline (paper) */
-const PAPER_GL: [number, number, number][] = [[.45, .62, .5], [.9, 1.2, 1], [2.12, 2.5, .9], [2.95, 3.08, .8], [3.4, 3.75, 1]];
+/* V7d-2: «глитчи только после мамы» — эфир рвётся в Final (обрыв t5), окна = звуки в timeline (final) */
+const FINAL_GL: [number, number, number][] = [[.58, .75, .4], [1.5, 1.76, .8], [2.02, 2.2, .7], [2.3, 2.9, 1]];
 export const Paper: React.FC<ShotP> = ({ t, T }) => {
   const beka = tk('beka', T) || t > 4.0;
   // ТЗ: города на карте — по очереди, в такт словам диктора (Орал → Актобе → Атырау)
   const seq = [['Орал', 1.3], ['Актобе', 2.0], ['Атырау', 2.9]] as [string, number][]; const offL = ['Европа', 'Волгоград', ...seq.filter(([, a]) => t > a).map(([n]) => n)]; const hl = [...seq].reverse().find(([, a]) => t > a)?.[0];
-  if (!beka) return (<TvBig t={t} z={lerp(1, 1.035, t / 4)} glitch={PAPER_GL.reduce((m, [a, b, k]) => Math.max(m, k * win(t, a, a + .04) * (1 - win(t, b - .04, b))), 0)}><Studio t={t} talk={tk('anchor', T)} expr={t > 1.2 ? 'worried' : 'neutral'} paper={ease(t, .1, 1.0)} look={[.4, .6]} wall={{ offList: offL, highlight: hl, labels: ['Орал', 'Актобе', 'Атырау', 'Алматы', 'Астана'] }} /><Lower t={t} ticker="ОБЕСТОЧЕНЫ: ОРАЛ · АКТОБЕ · АТЫРАУ · " /></TvBig>);
+  if (!beka) return (<TvBig t={t} z={lerp(1, 1.035, t / 4)}><Studio t={t} talk={tk('anchor', T)} expr={t > 1.2 ? 'worried' : 'neutral'} paper={ease(t, .1, 1.0)} look={[.4, .6]} wall={{ offList: offL, highlight: hl, labels: ['Орал', 'Актобе', 'Атырау', 'Алматы', 'Астана'] }} /><Lower t={t} ticker="ОБЕСТОЧЕНЫ: ОРАЛ · АКТОБЕ · АТЫРАУ · " /></TvBig>);
   return (<AbsoluteFill><Frame bg="#04060c" rim="#9fb8ff">
     <LiveBg t={t} />
     <ellipse cx={540} cy={500} rx={700} ry={500} fill="#5a7aff" opacity={.08 + .04 * Math.sin(t * 13)} />
@@ -520,7 +520,7 @@ export const Paper: React.FC<ShotP> = ({ t, T }) => {
 };
 
 // ── 24. v8: диктор только констатирует факт — «В Атырау погас свет»; обрыв на полуслове ──
-export const Final: React.FC<ShotP> = ({ t, T }) => (<TvBig t={t} z={lerp(1.0, 1.035, ease(t, 0, 3.5, io))} heads={false}><Studio t={t} talk={tk('anchor', T)} expr="worried" look={[0, 0]} wall={{ offList: ['Атырау', 'Орал', 'Актобе', 'Европа', 'Волгоград'], highlight: 'Атырау', labels: ['Атырау', 'Орал', 'Актобе', 'Алматы', 'Астана'] }} />
+export const Final: React.FC<ShotP> = ({ t, T }) => (<TvBig t={t} z={lerp(1.0, 1.035, ease(t, 0, 3.5, io))} heads={false} glitch={FINAL_GL.reduce((m, [a, b, k]) => Math.max(m, k * win(t, a, a + .04) * (1 - win(t, b - .04, b))), 0)}><Studio t={t} talk={tk('anchor', T)} expr="worried" look={[0, 0]} wall={{ offList: ['Атырау', 'Орал', 'Актобе', 'Европа', 'Волгоград'], highlight: 'Атырау', labels: ['Атырау', 'Орал', 'Актобе', 'Алматы', 'Астана'] }} />
 
   <Lower t={t} title="АТЫРАУ БЕЗ СВЕТА" ticker="НЕТ СВЯЗИ С АТЫРАУ · ОБЕСТОЧЕНЫ ОРАЛ И АКТОБЕ · " /></TvBig>);
 

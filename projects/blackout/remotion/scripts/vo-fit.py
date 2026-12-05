@@ -7,7 +7,9 @@ cap = dict(re.findall(r"^\s+(\w+): \['\w+', '(.*?)'\],(?:\s*//.*)?$", src, re.M)
 import os; prev = json.loads(re.search(r'VO_DUR = (\{.*\})', open(ROOT + '/remotion/src/s1/vo-dur.mjs').read()).group(1))
 dur = lambda f: float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout)
 out = {}
-SLOW = {'d8': 1.12, 'd4': 1.15, 'd5': 1.15}  # V7d: «2:31 быстрее» — скорость (имя историческое)  # 2026-12-05: h2 теперь одно слово «ждёте?» — не замедлять
+SLOW = {'d8': 1.12, 'd4': 1.15, 'd5': 1.15}
+GAPCUT = {'d5': [(0.95, 1.07)]}
+FAST = {'n1': 1.15, 'a5': 1.12, 'a13': 1.32, 'a9': 1.22, 't1': 1.15, 't2': 1.15, 't3': 1.15, 't4': 1.15, 't5': 1.15, 'n9': 1.105, 'd5': 1.2}  # V7d-2 (n9 подгоняется к 4,0 с ниже)  # V7d: «2:31 быстрее» — скорость (имя историческое)  # 2026-12-05: h2 теперь одно слово «ждёте?» — не замедлять
 for k, t in cap.items():
     nw = len([w for w in re.sub(r'\(.*?\)', '', t).split() if w and w != '—']); slot = .6 + .33 * nw - .12
     a, b = D + k + '.wav', D + k + '-fit.wav'
@@ -15,8 +17,10 @@ for k, t in cap.items():
         if k in prev: out[k] = prev[k]
         continue
     brk = k in ('h1', 'h2', 'b10', 'b11', 'n9', 'b12', 'a5', 'n9v')  # V7d: a5 уже ускорен в пробе  # n9: пауза «…без остановки. | Встанут» — под замершую стрелку  # 2026-12-05: «Вы [0,2] кого-нибудь» — паузы заданы пользователем — паузы между кусками не резать, иначе слипается
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a, '-af', 'anull' if brk else 'silenceremove=stop_periods=-1:stop_duration=0.15:stop_threshold=-40dB', b], check=True)
+    cut = ''.join(f"aselect='not(between(t,{x},{y}))',asetpts=N/SR/TB," for x, y in GAPCUT.get(k, []))  # V7d-2: «до „два раза подвёл“ ненужная пауза»
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a, '-af', cut + ('anull' if brk else 'silenceremove=stop_periods=-1:stop_duration=0.15:stop_threshold=-40dB'), b], check=True)
     d = dur(b); sp = 1.0 if k in ('h0', 'h1') or k.startswith('n') else (1.0 if brk else SLOW.get(k)) or min(1.3, max(1.0, d / slot))  # v13: хук не ускорять (ТЗ); v15: h2 «жд-ёте» — медленно
+    sp = FAST.get(k, sp)  # V7d-2: «всё ещё медленно» — ручная скорость, сильнее авто и для рассказчика
     if sp != 1.0: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', b, '-af', f'atempo={sp:.3f}', b + '.t.wav'], check=True); subprocess.run(['mv', b + '.t.wav', b], check=True)
    # V7d: «переходы не сходятся по шуму, интершум то есть, то нет» — dynaudnorm поднимал шум в паузах
     if who.get(k) in ('beka', 'dias', 'alik', 'nar'):  # 2026-12-05: «объедини все реплики Беки, чтобы в одной громкости»: выровнять внутри (слоги) и между репликами
