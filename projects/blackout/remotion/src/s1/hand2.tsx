@@ -34,7 +34,7 @@ export const POSES2: Partial<Record<HandPose, Pose2>> = {
   // пульт: кулак вокруг корпуса, большой палец сверху на кнопках
   remote_grip: { tt: [.18, 1.22, -.95], f: [[-2, 66, 74, 42], [0, 70, 78, 44], [3, 74, 80, 46], [6, 78, 84, 48]], th: { ab: 22, op: 34, c1: 4, c2: 6 }, view: 180,
     grip: { x: .55, y: 1.18, rot: 90, z: -.45 }, front: { f: 1, t: 0 } },
-  cup_grip: { f: [[-2, 62, 58, 30], [0, 64, 60, 32], [2, 66, 62, 34], [4, 70, 64, 36]], th: { ab: 22, op: 44, c1: 8, c2: 10 }, view: 95, grip: { x: -.05, y: .8, rot: 90, z: .45 }, front: { f: 1, t: 0 } },
+  cup_grip: { f: [[-2, 70, 80, 40], [0, 74, 84, 44], [2, 78, 88, 46], [4, 82, 90, 48]], th: { ab: 22, op: 44, c1: 8, c2: 10 }, view: 95, grip: { x: .05, y: 1.08, rot: 90, z: .45 }, front: { f: 1, t: 0 } },
   bowl_support: { f: [[-6, 18, 14, 8], [-2, 16, 12, 6], [2, 18, 14, 8], [6, 20, 16, 8]], th: { ab: 42, op: 10, c1: 0, c2: 6 }, view: 10, grip: { x: 0, y: .95, rot: 0, z: .6 } },
   watch_check: { tt: [.44, 1.1, 1.0], f: [[-3, 22, 26, 14], [0, 24, 28, 16], [3, 28, 30, 16], [6, 30, 32, 18]], th: { ab: 26, op: 34, c1: 8, c2: 12 }, view: 175, wrist: -12 },
   pinch: { tt: 'idx', f: [[0, 40, 34, 18], [0, 68, 80, 46], [2, 76, 86, 50], [4, 82, 90, 52]], th: { ab: 34, op: 52, c1: 14, c2: 12 }, view: 45 },
@@ -64,8 +64,11 @@ const hull = (pts: [number, number][]) => { const p = [...pts].sort((a, b) => a[
   for (const q of [...p].reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); } return [...lo.slice(0, -1), ...up.slice(0, -1)]; };
 
 type Chunk = { d: number; key: string; el: React.ReactNode; front?: boolean; back?: boolean };
-export const Hand2: React.FC<{ pose: HandPose; view?: HandView; flip: number; k: number; lt: LT; skin: string; item?: React.ReactNode; detail?: boolean; curlAdd?: number }> =
-  ({ pose, view, flip, k, lt, skin, item, detail, curlAdd = 0 }) => {
+export const Hand2: React.FC<{ pose: HandPose; view?: HandView; flip: number; k: number; lt: LT; skin: string; item?: React.ReactNode; detail?: boolean; curlAdd?: number;
+  /** v6 (2026-12-05, «кисть и рука отдельно — видно, что клеишь»): кисть и предплечье — одна форма; линии — тонкие складки, без чёрной обводки
+   *  (внешний контур даёт фильтр фигуры); fore — манжета в системе кисти [x, y, радиус у манжеты, у запястья]; abs — угол кисти в кадре */
+  one?: boolean; fore?: [number, number, number, number]; abs?: number }> =
+  ({ pose, view, flip, k, lt, skin, item, detail, curlAdd = 0, one, fore, abs = 0 }) => {
   const uid = useId().replace(/:/g, '');
   const P = POSES2[pose] || POSES2.relaxed!; const phi = viewDeg(view, P.view) / 57.3; const cs = Math.cos(phi), sn = Math.sin(phi);
   const W = 40 * k, L = 44 * k, T = 17 * k;
@@ -73,7 +76,11 @@ export const Hand2: React.FC<{ pose: HandPose; view?: HandView; flip: number; k:
   const sh = lt.sh(skin), ink = mix(sh, '#120814', .5), crease = mix(sh, '#3a1420', .25);
   const chunks: Chunk[] = [];
   // форма с контуром: сначала обводка (под заливкой), потом cel-заливка
-  const shape = (d: string, key: string, off = 3.2, tone = 0) => <g key={key}><path d={d} fill="none" stroke={ink} strokeWidth={Math.min(2.6 * k, 2 + k * .7) * (1 - tone * .45)} strokeLinejoin="round" />
+  const line = mix(sh, '#3a1420', .42);
+  const shape = (d: string, key: string, off = 3.2, tone = 0) => one
+    ? <g key={key}><path d={d} fill="none" stroke={line} strokeWidth={2.4 * k} strokeLinejoin="round" />
+      <Cel id={uid + key} lt={lt} c={tone ? mix(skin, sh, tone) : skin} d={d} off={off * k} /></g>
+    : <g key={key}><path d={d} fill="none" stroke={ink} strokeWidth={Math.min(2.6 * k, 2 + k * .7) * (1 - tone * .45)} strokeLinejoin="round" />
     <Cel id={uid + key} lt={lt} c={tone ? mix(skin, sh, tone) : skin} d={d} off={off * k} /></g>;
   // ── большой палец (нужен и для тенара в ладони) ──
   const t = P.th, ab = t.ab / 57.3, op = t.op / 57.3; const TB: P3 = [W * .30, 2 * k, T * .12];
@@ -94,7 +101,11 @@ export const Hand2: React.FC<{ pose: HandPose; view?: HandView; flip: number; k:
   const ph = hull(sec.map(b => { const [x, y] = pr(b); return [x, y]; }));
   { let ar = 0; for (let i = 0; i < ph.length; i++) { const p = ph[i], q2 = ph[(i + 1) % ph.length]; ar += p[0] * q2[1] - q2[0] * p[1]; } if (ar > 0) ph.reverse(); } // обход как у капсул, иначе перекрытие = дырка
   const [tbx, tby] = pr(TB), [tmx, tmy, tmd] = pr(TM), [t0x, t0y] = pr([W * .12, -4 * k, T * .1]);
-  const palmD = smoothPath(ph) + ' ' + capsule(t0x, t0y, tmx, tmy, 12 * k, 8.6 * k) + ' ' + capsule(tbx, tby, tmx, tmy, 11 * k, 8.2 * k);
+  // v6: предплечье от манжеты входит в ту же форму, что ладонь, — шва на запястье нет
+  const trap = (ax: number, ay: number, bx: number, by: number, ra: number, rb: number) => { const l = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / l, ny = (bx - ax) / l;
+    return `M${ax + nx * ra},${ay + ny * ra} L${bx + nx * rb},${by + ny * rb} L${bx - nx * rb},${by - ny * rb} L${ax - nx * ra},${ay - ny * ra}Z`; }; // плоский срез у манжеты — без «шара» поверх рукава
+  const foreD = one && fore ? trap(fore[0], fore[1], 0, -2 * k, fore[2], fore[3]) + ' ' + capsule(0, -2 * k, 0, 8 * k, fore[3], W * .42) + ' ' : '';
+  const palmD = foreD + smoothPath(ph) + ' ' + capsule(t0x, t0y, tmx, tmy, 12 * k, 8.6 * k) + ' ' + capsule(tbx, tby, tmx, tmy, 11 * k, 8.2 * k);
   const facing = cs; // >0 — видна ладонь
   chunks.push({ d: 0, key: 'palm', back: true, el: <g key="palm">{shape(palmD, 'p', 4)}
     {facing > .35 && <path d={`M${flip * W * .28 * cs},${L * .3} Q${flip * 4 * k * cs},${L * .62} ${-flip * W * .1 * cs},${L * .86}`} stroke={crease} strokeWidth={1.8 * k} fill="none" opacity={.55} />}
@@ -135,7 +146,10 @@ export const Hand2: React.FC<{ pose: HandPose; view?: HandView; flip: number; k:
       {detail && pr(nrm3([-d2[2] * .2, 0, -1]))[2] > .3 && <ellipse cx={ttx - (ttx - ix) * .3} cy={tty - (tty - iy) * .3} rx={5 * k} ry={3.6 * k} transform={`rotate(${Math.atan2(tty - iy, ttx - ix) * 57.3 + 90},${ttx - (ttx - ix) * .3},${tty - (tty - iy) * .3})`} fill={mix(skin, '#fff6f0', .45)} opacity={.85} />}</g> }); }
   // ── предмет ──
   if (item) { const g = P.grip || { x: 0, y: 1.1, rot: 0, z: .5 }; const [gx, gy, gd] = pr([g.x * W, g.y * L, g.z * T]);
-    chunks.push({ d: gd, key: 'item', el: <g key="item" transform={`translate(${gx},${gy}) rotate(${g.rot * flip})`}>{item}</g> }); }
+    // v6 кружка: пальцы в ручке, корпус — туда, куда смотрят пальцы, кружка вертикально в кадре
+    const sg = Math.sign(-Math.sin(abs / 57.3)) || flip, ik = k * 1.07;
+    const tr = one && pose === 'cup_grip' ? `translate(${gx},${gy}) rotate(${-abs}) translate(${sg * 42 * ik},${2 * ik}) scale(${sg > 0 ? -1 : 1},1)` : `translate(${gx},${gy}) rotate(${g.rot * flip})`;
+    chunks.push({ d: gd, key: 'item', el: <g key="item" transform={tr}>{item}</g> }); }
   // порядок: при явной схеме слоёв — ладонь и «задние» части за предметом, «передние» — перед; иначе — по глубине
   if (item && P.front) {
     const rank = (c: Chunk) => c.key === 'item' ? 1 : c.front ? 2 : 0;

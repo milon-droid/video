@@ -107,8 +107,8 @@ export const Hand: React.FC<{ pose: HandPose; view?: HandView; flip: number; k: 
 };
 
 export const HandVCtx = React.createContext<number | null>(null); // версия кисти для поддерева (сравнения «было/стало»)
-const HandX: React.FC<React.ComponentProps<typeof Hand> & { abs?: number }> = ({ abs, ...p }) => { const v = React.useContext(HandVCtx) ?? HAND_V;
-  return v === 0 ? null : v === 50 ? (hasSprite(p.pose, 5) ? <Hand4 {...p} abs={abs} set={5} ghost /> : null) : v >= 4 && hasSprite(p.pose, v) ? <Hand4 {...p} abs={abs} set={v} /> : v === 3 && hasPeep(p.pose) ? <Hand3 {...p} /> : v >= 2 ? <Hand2 {...p} /> : <Hand {...p} />; };
+const HandX: React.FC<React.ComponentProps<typeof Hand> & { abs?: number; fore?: [number, number, number, number] }> = ({ abs, fore, ...p }) => { const v = React.useContext(HandVCtx) ?? HAND_V;
+  return v === 0 ? null : v === 6 ? <Hand2 {...p} one fore={fore} abs={abs} /> : v === 50 ? (hasSprite(p.pose, 5) ? <Hand4 {...p} abs={abs} set={5} ghost /> : null) : v >= 4 && hasSprite(p.pose, v) ? <Hand4 {...p} abs={abs} set={v} /> : v === 3 && hasPeep(p.pose) ? <Hand3 {...p} /> : v >= 2 ? <Hand2 {...p} /> : <Hand {...p} />; };
 
 // ── сегмент руки: сужение к локтю и запястью, утолщение у дельты / мышцы предплечья ──
 export const taper = (ax: number, ay: number, bx: number, by: number, ra: number, rm: number, rb: number, m = .32, capA = 1, capB = 1) => {
@@ -179,18 +179,20 @@ export const ArmRig: React.FC<{ A: ArmSpec; sx: number; shoulder: [number, numbe
   const iRot = A.itemRot ?? (A.item === 'phone' && pose === 'phone_grip' ? 180 : A.item === 'phone' && Math.abs(absAng) > 90 ? 180 : 0); // в кулаке камера — со стороны указательного (верх торчит над рукой)
   const item = item0 && iRot ? <g transform={`rotate(${iRot})`}>{item0}</g> : item0;
   // v4+: рисованная кисть начинается от запястья и закрыла бы часы — часы поверх кисти
-  const watchTop = (React.useContext(HandVCtx) ?? HAND_V) >= 4 && hasSprite(pose, React.useContext(HandVCtx) ?? HAND_V);
-  const watchEl = A.watch && <g transform={`translate(${lerp(eX, wX, .95)},${lerp(eY, wY, .95)}) rotate(${fa - 90})`}><Watch kind={A.watch} r={rw} k={kk} face={clamp(Math.abs(Math.cos(viewDeg(A.view, P.view) / 57.3 - Math.PI)) * 1.2)} on={A.watchOn} /></g>;
+  const hv = React.useContext(HandVCtx) ?? HAND_V; const one = hv === 6 && !skinArm; // v6: кисть + предплечье одной формой
+  const watchTop = one || (hv >= 4 && hv < 6 && hasSprite(pose, hv));
+  const watchEl = A.watch && <g transform={`translate(${lerp(eX, wX, one ? .86 : .95)},${lerp(eY, wY, one ? .86 : .95)}) rotate(${fa - 90})`}><Watch kind={A.watch} r={rw} k={one ? kk * .72 : kk} face={clamp(Math.abs(Math.cos(viewDeg(A.view, P.view) / 57.3 - Math.PI)) * 1.2)} on={A.watchOn} /></g>;
   const cuffT = .9; const cx = lerp(eX, wX, cuffT), cy = lerp(eY, wY, cuffT);
   return (<g>
     <Cel id={k()} lt={lt} c={skinArm ? skin : sleeve} d={taper(S[0], S[1], eX, eY, r * 1.12, r * 1.06, r * .86)} />
     <Cel id={k()} lt={lt} c={skinArm ? skin : sleeve} d={taper(eX, eY, skinArm ? wX : cx, skinArm ? wY : cy, r * .86, r * .92, skinArm ? rw : r * .78)} />
     {/* сгиб локтя: складка с внутренней стороны */}
     {!skinArm && <path d={`M${lerp(S[0], eX, .82)},${lerp(S[1], eY, .82)} Q${eX},${eY} ${lerp(eX, wX, .18)},${lerp(eY, wY, .18)}`} stroke={lt.sh(sleeve)} strokeWidth={4 * kk} fill="none" strokeLinecap="round" opacity={.8} />}
-    {!skinArm && <><Cel id={k()} lt={lt} c={skin} d={taper(cx, cy, wX, wY, rw * 1.02, rw, rw * .98, .5)} />
+    {!skinArm && <>{!one && <Cel id={k()} lt={lt} c={skin} d={taper(cx, cy, wX, wY, rw * 1.02, rw, rw * .98, .5)} />}
       <path d={taper(lerp(eX, wX, .84), lerp(eY, wY, .84), cx, cy, r * .82, r * .82, r * .8, .5)} fill={lt.sh(sleeve)} /></>}
     {!watchTop && watchEl}
-    <g transform={`translate(${wX},${wY}) rotate(${ha - 90})`}><HandX pose={pose} view={A.view} flip={sx} k={kk * .98} lt={lt} skin={skin} item={item} detail={detail} curlAdd={A.curlAdd} abs={ha - 90} /></g>
+    <g transform={`translate(${wX},${wY}) rotate(${ha - 90})`}><HandX pose={pose} view={A.view} flip={sx} k={kk * .98} lt={lt} skin={skin} item={item} detail={detail} curlAdd={A.curlAdd} abs={ha - 90}
+      fore={one ? (() => { const R = -(ha - 90) / 57.3, dx = cx - wX, dy = cy - wY; return [dx * Math.cos(R) - dy * Math.sin(R), dx * Math.sin(R) + dy * Math.cos(R), rw * 1.02, rw * .98] as [number, number, number, number]; })() : undefined} /></g>
     {watchTop && watchEl}
   </g>);
 };
@@ -201,13 +203,16 @@ export const CloseArm: React.FC<{ a: [number, number]; w: [number, number]; r: n
   ({ a, w, r, sleeve, skin, cuff = .45, pose, view, flip = 1, lt, id, item, wrist = 0, children, band, curlAdd }) => {
   const [ax, ay] = a, [wx, wy] = w; const ang = Math.atan2(wy - ay, wx - ax) * 57.3; const cx = lerp(ax, wx, cuff), cy = lerp(ay, wy, cuff); const rw = r * .74;
   const mx = lerp(cx, wx, .58), my = lerp(cy, wy, .58);
+  const one = (React.useContext(HandVCtx) ?? HAND_V) === 6; const ha = ang - 90 + wrist, R = -ha / 57.3;
+  const fore: [number, number, number, number] = [(cx - wx) * Math.cos(R) - (cy - wy) * Math.sin(R), (cx - wx) * Math.sin(R) + (cy - wy) * Math.cos(R), r * .86, rw];
+  const hand = <g transform={`translate(${wx},${wy}) rotate(${ha})`}><HandX pose={pose} view={view} flip={flip} k={r / 28 * .92} lt={lt} skin={skin} item={item} detail curlAdd={curlAdd} abs={ha} fore={one ? fore : undefined} /></g>;
   return (<g>
-    <Cel id={id + 's'} lt={lt} c={skin} d={taper(cx, cy, wx, wy, r * .86, r * .8, rw, .4)} />
+    {one ? hand : <Cel id={id + 's'} lt={lt} c={skin} d={taper(cx, cy, wx, wy, r * .86, r * .8, rw, .4)} />}
     {/* рукав: начало далеко за кадром, край манжеты — плоский овал (отверстие в ракурсе), а не шар */}
     <Cel id={id + 'f'} lt={lt} c={sleeve} d={taper(ax - Math.cos(ang / 57.3) * r * 4, ay - Math.sin(ang / 57.3) * r * 4, cx, cy, r * 1.05, r * 1.02, r * .98, .5, 1, .3)} />
     <path d={taper(lerp(ax, cx, .9), lerp(ay, cy, .9), cx, cy, r, r, r * .98, .5, .3, .3)} fill={lt.sh(sleeve)} />
     <ellipse cx={cx} cy={cy} rx={r * .28} ry={r * .97} transform={`rotate(${ang},${cx},${cy})`} fill="none" stroke={lt.sh(sleeve)} strokeWidth={r * .05} opacity={.8} />
     <g transform={`translate(${mx},${my}) rotate(${ang})`}>{band && <><rect x={-r * .42} y={-r * .9} width={r * .84} height={r * 1.8} rx={r * .2} fill={band} />
       <rect x={-r * .42} y={-r * .9} width={r * .84} height={r * .12} fill="#fff" opacity={.08} /></>}<g transform="rotate(-90)">{children}</g></g>
-    <g transform={`translate(${wx},${wy}) rotate(${ang - 90 + wrist})`}><HandX pose={pose} view={view} flip={flip} k={r / 28 * .92} lt={lt} skin={skin} item={item} detail curlAdd={curlAdd} abs={ang - 90 + wrist} /></g>
+    {!one && hand}
   </g>); };
