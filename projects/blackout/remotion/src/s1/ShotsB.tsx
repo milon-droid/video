@@ -268,7 +268,7 @@ const DiasTexting: React.FC<{ t: number; T: number }> = ({ t, T }) => { const [h
   return (<AbsoluteFill><Frame bg="#06080e" rim="#8fc8ff">
     <g style={{ filter: 'blur(12px)' }}><Kitchen t={t} v={{ cx: 1700, cy: 900, z: 1.3 }} routerRed /></g><rect width={1080} height={1920} fill="#000" opacity={.4} />
     <Person who="dias" x={540 + hx} y={760 + hy} s={1.5} t={t} hx={.05} expr="worried" talk={tk('dias', T)} seed={1} look={[.1, .9]} L={{ dark: .3 }} rimId="rimCold"
-      arms={[{ hand: [-30, 360 + (tp ? 2 : 0)], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#cfe6ff', wrist: 10 }, { hand: [60, 380 + (tp ? 0 : 3)], pose: 'relaxed', hint: [1, .9] }]} />
+      arms={[{ hand: [-30, 360 + (tp ? 2 : 0)], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#cfe6ff', wrist: 10 }, { hand: [96, 545 + (tp ? 0 : 3)], pose: 'relaxed' }]} />
     <PhoneGlow x={520} y={1150} r={520} o={.45} />
   </Frame></AbsoluteFill>); };
 const Badge: React.FC<{ y: number; title: string; sub: string; red?: boolean; o: number }> = ({ y, title, sub, red, o }) => (<g transform={`translate(60,${y})`} opacity={o}>
