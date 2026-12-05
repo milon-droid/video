@@ -87,6 +87,7 @@ export const BottomShade: React.FC = () => <div style={{ position: 'absolute', l
 export type Msg = { side: 'in' | 'out'; text: string[]; at: number; time: string; st?: 'read' | 'sent' | 'wait' | 'fail' | 'one'; stAt?: [number, string][]; old?: boolean; emoji?: string; hl?: boolean };
 // V4: общая история переписки с Аружан — одна во всех трёх чатах (верх экрана не пустой, старые сообщения не исчезают)
 export const ARU_HIST: Msg[] = [ // V5: два его «не смогу» (их приближает камера) и «ок» вместо чувств
+  { side: 'out', text: ['Привет 🙂'], at: -9, time: '8 нояб.', old: true, st: 'read' }, // V5: «тут напиши что-то — привет или ок от него»
   { side: 'in', text: ['Ну что, в пятницу кино? 🎬'], at: -9, time: '8 нояб.', old: true },
   { side: 'out', text: ['Давай в другой раз 🙏'], at: -9, time: '8 нояб.', old: true, st: 'read', hl: true },
   { side: 'out', text: ['Прости, сегодня не смогу 😔'], at: -9, time: '15 нояб.', old: true, st: 'read', hl: true },
