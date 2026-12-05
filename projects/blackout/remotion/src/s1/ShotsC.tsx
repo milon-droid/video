@@ -42,6 +42,9 @@ const fadeWin = (t: number, a: number, b: number, f = .4) => clamp((t - a) / f) 
 export const WAVE_DIST = { a: 5.2, b: 7.4, t0: 5.3, step: .36 }, WAVE_WIDE = { a: 7.4, b: 9.8 };
 const whip = (lt: number, dir = 1) => { const k = 1 - out(clamp(lt / .2)); return { x: k * 160 * dir, blur: k * 10 }; };
 const jolt = (t: number, at: number) => { const k = t > at && t < at + .35 ? Math.exp(-(t - at) * 12) : 0; return [Math.sin(t * 90) * 14 * k, Math.cos(t * 77) * 10 * k, 1 + .04 * k] as const; };
+/* V7d: «флаг должен быстрее двигаться, когда самолёт летит мимо» — порыв: скорость волны ×2.6 и размах ×1.7 на пролёте, потом затухает */
+const gust = (t: number, a: number, off: number) => win(t, a + .2, a + .6) * (1 - win(t, off + .5, off + 1.6));
+const flagT = (t: number, a: number, off: number) => { let w = t; const n = 40, dt = t / n; for (let i = 0; i < n; i++) w += 1.6 * gust((i + .5) * dt, a, off) * dt; return w; };
 export const Wave: React.FC<ShotP> = ({ t }) => {
   usePlates([...LM.flatMap(l => [l.lit, l.dark]), 'city-lit.jpg', 'city-blackout.jpg']);
   const [hx, hy] = handheld(t, 2, 'wv'); const D = WAVE_DIST, W = WAVE_WIDE;
@@ -49,7 +52,7 @@ export const Wave: React.FC<ShotP> = ({ t }) => {
   const seg = (a: number, b: number) => t >= a && t < b;
   return (<AbsoluteFill><Frame bg="#03050b">
     {LM.map((l, i) => { if (!seg(l.a, l.b)) return null; const lt = t - l.a; const w = whip(lt, i % 2 ? -1 : 1); const [jx, jy, jz] = jolt(t, l.off);
-      return <g key={i} transform={`translate(${w.x + jx},${jy})`} style={w.blur > .5 ? { filter: `blur(${w.blur}px)` } : undefined}><Cam z={lerp(1.08, 1.26, out(clamp(lt / (l.b - l.a)))) * jz} px={.5 + hx / 2500} py={l.py + hy / 2500} r={lerp(-.6, .6, clamp(lt / 2))}><Landmark lit={l.lit} dark={l.dark} on={softOff(t, l.off)} />{i === 0 && <WavingFlag lit={l.lit} dark={l.dark} on={softOff(t, l.off)} t={t} id="kbf" />}</Cam></g>; })}
+      return <g key={i} transform={`translate(${w.x + jx},${jy})`} style={w.blur > .5 ? { filter: `blur(${w.blur}px)` } : undefined}><Cam z={lerp(1.08, 1.26, out(clamp(lt / (l.b - l.a)))) * jz} px={.5 + hx / 2500} py={l.py + hy / 2500} r={lerp(-.6, .6, clamp(lt / 2))}><Landmark lit={l.lit} dark={l.dark} on={softOff(t, l.off)} />{i === 0 && <WavingFlag lit={l.lit} dark={l.dark} on={softOff(t, l.off)} t={flagT(t, l.a, l.off)} amp={1 + .7 * gust(t, l.a, l.off)} id="kbf" />}</Cam></g>; })}
     {/* V7: «пролетающий самолёт с КБТУ до Собора» — тот же истребитель без огней пролетает каждый ориентир слева направо, свет гаснет вслед за ним */}
     {LM.map((l, i) => { if (i > 0 || !seg(l.a, l.b)) return null; /* V7b: «самолёт только у КБТУ», слева направо */ const k = clamp((t - l.a - .05) / (l.off + .35 - l.a)); if (k <= 0 || k >= 1) return null;
       /* V7: «разные траектории»: КБТУ — слева направо с набором высоты; «Казахстан» — справа налево сверху вниз, близко; собор — по диагонали из глубины, растёт */
@@ -79,6 +82,7 @@ const GoFace: React.FC<{ t: number; lt: number; T: number; who: 'beka' | 'alik';
         arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} /></g>
     <PhoneGlow x={540} y={1700} r={600} o={.25} />
   </Frame></AbsoluteFill>); };
+export const GO_K = 1.4; // V7d: старое «Третьего» 7.1 с → новое ~5.0 с
 export const Go: React.FC<ShotP> = ({ t, T }) => {
   const grab = ease(t, 2.1, 2.7); const [hx, hy] = handheld(t, 4, 'go');
   // 0–1.9 средний Диас «без связи» → 1.9–3.3 общий: хватает куртку, пацаны оборачиваются → 3.3–4.3 крупно Бека → 4.3–6.2 Диас ближе → 6.2–7.1 крупно Алихан → Диас «Третьего не будет»
@@ -268,7 +272,7 @@ export const Cta: React.FC<ShotP> = ({ t }) => {
 
 // ── v17: Алихан у окна — весь город тёмный, по проспекту ползут фары; ребята позади оглядываются ──
 const CARS = Array.from({ length: 6 }, (_, i) => ({ y: i % 2 ? 1268 : 1252, /* v18b: «машины летают» — только по дороге, одна полоса на направление */ sp: 60 + (i * 37) % 70, ph: (i * 173) % 1200, dir: i % 2 ? 1 : -1 }));
-export const AW_WIDE = 1.7; const AWX = 1330, AWY = 560;
+export const AW_WIDE = 1.0; /* V7d: было 1.7 — «очень медленно» */ const AWX = 1330, AWY = 560;
 export const AlikWin: React.FC<ShotP> = ({ t: t0, T }) => { usePlates(['city-blackout.jpg']); const [hx, hy] = handheld(t0, 2, 'aw');
   // v18: «сначала общим — Алихан стоит спиной, смотрит в окно, затем этот кадр»
   // v18b: «общий план — интерьер, все трое видны, Алихан ближе к окну; Диас не у гладильни»
@@ -299,4 +303,4 @@ export const AlikWin: React.FC<ShotP> = ({ t: t0, T }) => { usePlates(['city-bla
       arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />
   </Frame></AbsoluteFill>); };
 const PImg2: React.FC<{ src: string }> = ({ src }) => <image href={staticFile('v6/' + src)} width={1080} height={1920} preserveAspectRatio="xMidYMid slice" />;
-export const MAP_C: Record<string, React.FC<any>> = { awin: AlikWin, off: Off, wave: Wave, go: Go, confess: Confess, how: How, black: Black, door: Door, peep: Peep, end: End, cta: Cta };
+export const MAP_C: Record<string, React.FC<any>> = { awin: AlikWin, off: Off, wave: Wave, go: (p: ShotP) => <Go {...p} t={p.t * GO_K} /> /* V7d: реплики плотнее — монтаж Go сжат */, confess: Confess, how: How, black: Black, door: Door, peep: Peep, end: End, cta: Cta };

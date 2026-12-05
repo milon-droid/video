@@ -84,11 +84,11 @@ export const Districts: React.FC<{ lit: string; dark: string; t: number; t0: num
 
 // V7b: «чтобы флаг от ветра шевелился» (КБТУ): нарисованный флаг закрашен небом, поверх — тот же флаг полосками, полоски колышутся волной от древка к краю
 // (флаг на картинке смотрит влево: древко x≈581, край x≈486, y 436–520 в координатах кадра 1080×1920); свет/тьма — как у Landmark (on)
-export const WavingFlag: React.FC<{ lit: string; dark: string; on: number; t: number; id: string; box?: [number, number, number, number] }> =
-  ({ lit, dark, on, t, id, box = [483, 434, 578, 522] }) => {
+export const WavingFlag: React.FC<{ lit: string; dark: string; on: number; t: number; id: string; box?: [number, number, number, number]; amp?: number }> =
+  ({ lit, dark, on, t, id, box = [483, 434, 578, 522], amp = 1 }) => {
   const [x0, y0, x1, y1] = box, S = 40, N = 24; /* V7b-2: без полосок — карта смещения (синус вдоль флага) в feDisplacementMap, швов нет */
   const stops = Array.from({ length: N + 1 }, (_, i) => { const u = 1 - i / N; /* x0 = край (u=1), x1 = древко (u=0) */
-    const ph = t * 7.5 - u * 5.2, dy = u * 7 * Math.sin(ph) + u * u * 3 * Math.sin(t * 3.1); const g = Math.round(255 * clamp(.5 + dy / S));
+    const ph = t * 7.5 - u * 5.2, dy = amp * (u * 7 * Math.sin(ph) + u * u * 3 * Math.sin(t * 3.1)); /* V7d: amp — порыв от самолёта */ const g = Math.round(255 * clamp(.5 + dy / S));
     return `<stop offset="${(i / N).toFixed(3)}" stop-color="rgb(128,${g},128)"/>`; }).join('');
   const map = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" preserveAspectRatio="none"><defs><linearGradient id="g">${stops}</linearGradient></defs><rect width="100" height="100" fill="url(#g)"/></svg>`);
   const img = (src: string, dy: number, o = 1) => <image href={staticFile('v6/' + src)} x={0} y={dy} width={1080} height={1920} preserveAspectRatio="xMidYMid slice" opacity={o} />;

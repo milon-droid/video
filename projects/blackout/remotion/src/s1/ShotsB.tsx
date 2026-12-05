@@ -12,7 +12,7 @@ import { Kitchen, CityView, Layer, View } from './sets';
 import { WHO_COL, ChatScreen, ARU_HIST, ARU_TAXI, FeedScreen, WatchFace, Dossier, FEED_IMGS, NoNetToast } from './ui';
 import { Trio, GrandpaShot } from './ShotsA';
 import { fit, textW } from './fit';
-import { ToyShow, Studio, Footage, MapNews, Lower, TvFrame, TVW, TVH } from './tv';
+import { ToyShow, Studio, Footage, MapNews, Lower, TvFrame, TVW, TVH, Glitch } from './tv';
 
 // силуэт со спины (на фоне окна): голова, причёска, плечи, контровой свет
 // v16b: col — цветной вид со спины (Алихан сидит за компом в общих планах); иначе — силуэт против света
@@ -393,12 +393,12 @@ const LiveBg: React.FC<{ t: number }> = ({ t }) => { const fl = .5 + .5 * Math.s
     <rect width={1080} height={1920} fill="#000" opacity={.3} />
     <rect width={1080} height={1920} fill="url(#tvSpill)" opacity={.35 + .35 * fl} style={{ mixBlendMode: 'screen' } as any} />
     <defs><radialGradient id="tvSpill" cx=".5" cy=".4" r=".75"><stop offset="0" stopColor="#9cc4ff" stopOpacity={.35} /><stop offset=".6" stopColor="#5a7aff" stopOpacity={.12} /><stop offset="1" stopColor="#000" stopOpacity={0} /></radialGradient></defs></>); };
-const TvBig: React.FC<{ t: number; children: React.ReactNode; z?: number; heads?: boolean }> = ({ t, children, z = 1, heads = true }) => {
-  const [hx, hy] = handheld(t, 3, 'tv');
+const TvBig: React.FC<{ t: number; children: React.ReactNode; z?: number; heads?: boolean; glitch?: number }> = ({ t, children, z = 1, heads = true, glitch = 0 }) => {
+  const [hx, hy] = handheld(t, 3, 'tv'); const gj = glitch > 0 ? (Math.sin(Math.floor(t * 30) * 12.9) * 26 * glitch) : 0; /* V7d: срыв картинки */
   return (<AbsoluteFill><Frame bg="#04060c">
     {/* v12: свет в комнате ещё горит (гаснет вместе с ТВ в «off») — фон размытая кухня */}
     <LiveBg t={t} />
-    <g transform={`translate(540,800) scale(${z}) translate(-540,-800)`}><TvFrame x={76 + hx} y={430 + hy} s={.86}>{children}</TvFrame></g>
+    <g transform={`translate(540,800) scale(${z}) translate(-540,-800)`}><TvFrame x={76 + hx} y={430 + hy} s={.86}><g transform={`translate(${gj},0)`}>{children}</g>{glitch > 0 && <Glitch t={t} k={glitch} />}</TvFrame></g>
     <ellipse cx={540} cy={800} rx={800} ry={600} fill="#5a7aff" opacity={.16} />
     {/* v14: «телевизор тёмным горит» — экран светится: ореол вокруг кинескопа */}
     <rect x={56} y={410} width={970} height={700} rx={80} fill="#cfe0ff" opacity={.1 + .04 * Math.sin(t * 11)} style={{ filter: 'blur(40px)', mixBlendMode: 'screen' } as any} />
@@ -493,11 +493,13 @@ const MamaCard: React.FC<{ t: number; a: number }> = ({ t, a }) => { if (t < a) 
   </div>); };
 
 // ── 23. ЛИСТОК: диктору передают бумагу, она сбивается; Бека: «Атырау?..» ──
+/* V7d: «2:07 — искажение эфира, глитчи»: окна помех совпадают со звуками в timeline (paper) */
+const PAPER_GL: [number, number, number][] = [[.45, .62, .5], [.9, 1.2, 1], [2.12, 2.5, .9], [2.95, 3.08, .8], [3.4, 3.75, 1]];
 export const Paper: React.FC<ShotP> = ({ t, T }) => {
   const beka = tk('beka', T) || t > 4.0;
   // ТЗ: города на карте — по очереди, в такт словам диктора (Орал → Актобе → Атырау)
   const seq = [['Орал', 1.3], ['Актобе', 2.0], ['Атырау', 2.9]] as [string, number][]; const offL = ['Европа', 'Волгоград', ...seq.filter(([, a]) => t > a).map(([n]) => n)]; const hl = [...seq].reverse().find(([, a]) => t > a)?.[0];
-  if (!beka) return (<TvBig t={t} z={lerp(1, 1.035, t / 4)}><Studio t={t} talk={tk('anchor', T)} expr={t > 1.2 ? 'worried' : 'neutral'} paper={ease(t, .1, 1.0)} look={[.4, .6]} wall={{ offList: offL, highlight: hl, labels: ['Орал', 'Актобе', 'Атырау', 'Алматы', 'Астана'] }} /><Lower t={t} ticker="ОБЕСТОЧЕНЫ: ОРАЛ · АКТОБЕ · АТЫРАУ · " /></TvBig>);
+  if (!beka) return (<TvBig t={t} z={lerp(1, 1.035, t / 4)} glitch={PAPER_GL.reduce((m, [a, b, k]) => Math.max(m, k * win(t, a, a + .04) * (1 - win(t, b - .04, b))), 0)}><Studio t={t} talk={tk('anchor', T)} expr={t > 1.2 ? 'worried' : 'neutral'} paper={ease(t, .1, 1.0)} look={[.4, .6]} wall={{ offList: offL, highlight: hl, labels: ['Орал', 'Актобе', 'Атырау', 'Алматы', 'Астана'] }} /><Lower t={t} ticker="ОБЕСТОЧЕНЫ: ОРАЛ · АКТОБЕ · АТЫРАУ · " /></TvBig>);
   return (<AbsoluteFill><Frame bg="#04060c" rim="#9fb8ff">
     <LiveBg t={t} />
     <ellipse cx={540} cy={500} rx={700} ry={500} fill="#5a7aff" opacity={.08 + .04 * Math.sin(t * 13)} />

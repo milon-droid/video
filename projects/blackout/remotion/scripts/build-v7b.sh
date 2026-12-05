@@ -3,6 +3,7 @@
 set -e; cd /home/user/video
 export REMOTION_TELEMETRY=0
 (cd projects/blackout/remotion && node scripts/export-s1.mjs | tail -1)
+# V7d: t4 рвётся (после vo-fit.py обязательно: python3 projects/blackout/remotion/scripts/vo-t4-glitch.py)
 python3 - <<'PY'
 import json; p='projects/blackout/sfx-s1.json'; s=open(p).read()
 s=s.replace('u-sonogram.mp3','m-darkest.wav'); open('projects/blackout/sfx-s1-tmp.json','w').write(s)
