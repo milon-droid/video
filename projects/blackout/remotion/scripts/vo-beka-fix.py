@@ -66,3 +66,10 @@ if 'user' in ONLY:
     B8 = os.environ.get('B8')  # какой из 3 дублей «Атырау» выбрал пользователь
     if B8: subprocess.run(['cp', U + f'sts-b8-{B8}.mp3', D + 'b8.mp3'], check=True)
     print('user ok')
+# 2026-12-05 (финал): «я дал запись, чтобы он понял, как озвучить, а он вставил мой голос» → запись пользователя = ЭТАЛОН,
+# голос — собственный синтез Беки: scripts/vo-match-ref.py делает 4 дубля и берёт ближайший по паузам и мелодии. h2 и b11 убраны (фраза целиком).
+if 'match' in ONLY:
+    U = D + 'user-ref/'
+    for k, ref, txt in [('h1', 'ref-h.wav', '[quietly, scared] Вы... кого-нибудь... ждёте?'), ('b10', 'ref-b1011.wav', '[cheerful] Приятного нам аппе... [normal tone] тита.')]:
+        subprocess.run(['python3', os.path.dirname(os.path.abspath(__file__)) + '/vo-match-ref.py', BEKA, U + ref, txt, U + f'm-{k}.mp3', '4'], check=True, env=os.environ)
+        subprocess.run(['cp', U + f'm-{k}.mp3', D + k + '.mp3'], check=True)
