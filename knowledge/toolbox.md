@@ -13,6 +13,7 @@
 | tools/render.mjs, captions.py, qa.py, new-project.sh | tools/ | рендер, субтитры, проверка, новый проект |
 
 ## Сторонние (проверены перед установкой)
+- **three.js + @react-three/fiber + @remotion/three** (MIT, 2026-12-06): настоящий 3D внутри Remotion (`projects/blackout/remotion/src/s3d`). В облаке без видеокарты — SwiftShader, рендер ≈ 8 с/кадр 720p с тенями. Данные рельефа — Copernicus DEM GLO-30 (бесплатно, AWS S3 `copernicus-dem-30m`, атрибуция «© DLR e.V., © Airbus, provided under COPERNICUS by the EU and ESA»).
 | Что | Источник | Лицензия | Проверка | Зачем |
 |-----|----------|----------|----------|-------|
 | скилл video-by-reference | github.com/ishuagrawal/skills (2026-10-08) | MIT | код читан: только локальные ffmpeg/ffprobe/Chrome, сети и ключей нет | ролик «в стиле вот этого видео»: разбор референса, ритм, стиль |
