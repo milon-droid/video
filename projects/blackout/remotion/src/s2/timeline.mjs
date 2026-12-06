@@ -79,7 +79,7 @@ export const SPEC = [
   ['taxi', 2.0, [['d5', .9], ['a5', AF('d5', .6)]], [[0, 'crowd', .35, { dur: 5 }], [0, 'run', .6, { dur: .9 }], [.85, 'knockGlass', .6], [1.05, 'knockGlass', .5]], { clock: '20:23', net: 0 }],
   ['cars', 2.0, [['al7', .3], ['a6', AF('al7', .25)]], [[0, 'crowd', .2, { dur: 5 }], [.5, 'carPass', .35], [2.0, 'carPass', .3]], { clock: '20:24', net: 0 }],
   ['map3', 2.4, [], [[0, 'whoosh-fast-soft', .3], [.8, 'swipe-medium-soft', .3], [1.6, 'click-tap-firm', .25]], { clock: '20:41', net: 0 }],
-  ['rob', 4.0, [['n12', .4], ['a7', AF('n12', .3)]], [[0, 'crowd', .5, { dur: 5 }], [.3, 'tinkle', .6], [1.2, 'crash', .35], [2.0, 'tinkle', .4], [2.6, 'run', .4, { dur: 1.2 }]], { clock: '20:41', net: 0, street: 'naz' }],
+  ['rob', 4.0, [['n12', .4], ['a7', AF('n12', .3)]], [[0, 'crowd', .5, { dur: 5 }], [.3, 'tinkle', .6], [1.2, 'crash', .35], [2.0, 'tinkle', .4], [2.6, 'run', .4, { dur: 1.2 }]], { clock: '20:41', net: 0, street: 'gogol' }],
   ['babu', 2.6, [['bb1', .5], ['d6', AF('bb1', .25)]], [[0, 'crowd', .3, { dur: 3 }], [.3, 'foley-fabric-slide', .6], [.5, 'foley-fabric-slide', .5]], { clock: '20:42', net: 0 }],
   ['run', 1.6, [], [[0, 'run', .8, { dur: 1.8 }], [.1, 'breath', .5, { dur: 1.6 }]], { clock: '20:42', net: 0 }],
   ['turn', 2.6, [['n8', .25]], [[0, 'scrape', .8], [.3, 'crash', .6], [.9, 'crash', .5], [1.4, 'scrape', .6]], { clock: '20:42', net: 0 }],

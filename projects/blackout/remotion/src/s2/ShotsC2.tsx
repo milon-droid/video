@@ -50,21 +50,21 @@ export const Rob: React.FC<ShotP> = ({ t, T }) => { const c = PLATES.rob.cam(t);
   const wz = (x: number) => -213.5 + (x - 43.2) * .082 - .15; const W0 = L(139, wz(139)), W1 = L(124, wz(124));
   const q = (a: number[], y: number) => p(a[0], y, a[1]); const pts = (a: number[][]) => a.map(v => v[0].toFixed(1) + ',' + v[1].toFixed(1)).join(' ');
   const win = [q(W0, -10), q(W1, -10), q(W1, -300), q(W0, -300)], sg = [q(W0, -330), q(W1, -330), q(W1, -420), q(W0, -420)];
-  const door = L(131, wz(131)); const pc = L(127, -219.5), cop = L(133, -216.2);
-  const looters = [{ w: 'c3' as Who, t0: .1, to: L(145, -214) }, { w: 'thief' as Who, t0: 1.0, to: L(120, -215.5) }, { w: 'c4' as Who, t0: 2.0, to: L(146, -212) }, { w: 'c1' as Who, t0: 3.0, to: L(140, -215) }];
+  const door = L(131, wz(131)); const pc = [-640, 1350], cop = [-330, 1150];
+  const looters = [{ w: 'c3' as Who, t0: .1, to: [-170, 820] }, { w: 'thief' as Who, t0: 1.0, to: [120, 900] }, { w: 'c4' as Who, t0: 2.0, to: [-40, 1000] }, { w: 'c1' as Who, t0: 3.0, to: [260, 760] }];
   const items = looters.map((Lt, i) => { if (t < Lt.t0) return null; const k = clamp((t - Lt.t0) / 1.8); const X = lerp(door[0], Lt.to[0], k), Z = lerp(door[1] + 60, Lt.to[1], k);
     return { z: Z, el: <g key={'l' + i}><InWorld c={c} who={Lt.w} X={X} Z={Z} t={t} walk={k < 1 ? 1.4 : 0} sp={3.2} seed={i + 30} dark={.55} expr="annoyed" back={Lt.to[1] > door[1]}
       arms={[{ hand: [-60, 330], pose: 'fist' }, { hand: [60, 330], pose: 'fist' }]} /><Box c={c} X={X} Z={Z - 30} col={i % 2 ? '#3a6a9a' : '#8a6a3a'} /></g> }; }).filter(Boolean) as { z: number; el: React.ReactNode }[];
   const crowd = Array.from({ length: 7 }, (_, i) => { const a = L(60 + hash(i + 40) * 50, -210.5 - hash(i + 41) * 2.5); return { z: a[1], el: <Walker key={'cw' + i} c={c} X={a[0]} Z={a[1]} t={t} seed={i + 50} run={i % 3 === 0 ? 1 : 0} dir={hash(i) > .5 ? 1 : -1} /> }; });
   const copE = { z: cop[1], el: <InWorld key="cop" c={c} who="c2" X={cop[0]} Z={cop[1]} t={t} seed={9} dark={.5} expr="annoyed" talk={Math.sin(t * 5) > .3} look={[.6, 0]}
     arms={[{ hand: [260, 200], pose: 'point_side', hint: [1, .1] }, { hand: [-60, 170], pose: 'fist' }]} /> };
-  const heroes = (['dias', 'beka'] as Who[]).map((w, i) => ({ z: 160 + i * 40, el: <InWorld key={w} c={c} who={w} X={i ? 230 : -280} Z={160 + i * 40} t={t} seed={i + 1} dark={.8} back outfit={OUT(w)} talk={tk(w, T)} /> }));
+  const heroes = (['dias', 'beka'] as Who[]).map((w, i) => ({ z: c.z + 160 + i * 40, el: <InWorld key={w} c={c} who={w} X={i ? 230 : -280} Z={c.z + 160 + i * 40} t={t} seed={i + 1} dark={.8} back outfit={OUT(w)} talk={tk(w, T)} /> }));
   return (<AbsoluteFill><Frame2 bg="#05070e" id="rb"><g transform={`translate(${jx},${jy})`}><Street3D id="rob" t={t} bright={1.1}>
     <polygon points={pts(win)} fill="#07080c" stroke="#9aa6c0" strokeWidth={3} />
     {Array.from({ length: 12 }, (_, i) => { const a = win[0], b = win[1]; const x = lerp(a[0], b[0], hash(i + 1)), y = lerp(win[3][1], a[1], hash(i + 2)); return <path key={'sh' + i} d={`M${x},${y} l${(hash(i + 3) - .5) * 70},${hash(i + 4) * 60} l${(hash(i + 5) - .5) * 50},${-hash(i + 6) * 40}Z`} fill="#c8d4ea" opacity={.5} />; })}
     <polygon points={pts(sg)} fill="#1e3a2a" stroke="#d8c890" strokeWidth={2} />
     {(() => { const x0 = (sg[0][0] + sg[3][0]) / 2, x1 = (sg[1][0] + sg[2][0]) / 2, y0 = (sg[0][1] + sg[3][1]) / 2, y1 = (sg[1][1] + sg[2][1]) / 2, h = Math.abs(sg[3][1] - sg[0][1]);
-      return <text x={0} y={0} transform={`translate(${(x0 + x1) / 2},${(y0 + y1) / 2 + h * .32}) rotate(${Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI})`} fill="#e8dca0" fontSize={h * .8} fontWeight={900} textAnchor="middle" fontFamily="Inter">ПРОДУКТЫ 24</text>; })()}
+      return <text x={0} y={0} transform={`translate(${(x0 + x1) / 2},${(y0 + y1) / 2 + h * .32}) rotate(${Math.atan2(y0 - y1, x0 - x1) * 180 / Math.PI})`} fill="#e8dca0" fontSize={h * .8} fontWeight={900} textAnchor="middle" fontFamily="Inter">ПРОДУКТЫ 24</text>; })()}
     {Array.from({ length: 26 }, (_, i) => { const a = L(124 + hash(i + 60) * 15, wz(130) - .4 - hash(i + 61) * 3); const [x, y, k] = p(a[0], 0, a[1]); return <rect key={'g' + i} x={x} y={y} width={7 * k} height={3 * k} fill={i % 2 ? (blink ? '#ff8a8a' : '#cfe0ff') : '#e8eef8'} opacity={.85} />; })}
     <Depth items={[...crowd, ...items, copE, { z: pc[1], el: <Car key="pol" c={c} X={pc[0]} Z={pc[1]} col="#e8eaee" police t={t} id="rb" front={false} on={1} /> }, ...heroes]} />
   </Street3D>
@@ -92,11 +92,11 @@ export const Babu: React.FC<ShotP> = ({ t, T }) => { const d6 = VO_AT('d6') - (T
 export const Run: React.FC<ShotP> = ({ t, T }) => { const c = PLATES.run.cam(t); const [jx, jy] = handheld(t, 7, 'rn');
   const H: [Who, number, number][] = [['dias', -60, 0], ['beka', 120, .15], ['alik', -200, .25], ['alish', 230, .35]];
   return (<AbsoluteFill><Frame2 bg="#05070e" id="rn"><g transform={`translate(${jx},${jy})`}><Street3D id="run" t={t} bright={1.3}>
-    <Depth items={H.map(([w, X, d], i) => { const Z = lerp(1300 + d * 300, 330 + d * 160, ease(t, 0, 1.7)); return { z: Z, el: <InWorld key={w} c={c} who={w} X={X} Z={Z} t={t} walk={1.6} sp={3.4} ph={i * .3} seed={i + 1} dark={.6} outfit={OUT(w)} expr="worried" /> }; })} />
+    <Depth items={H.map(([w, X, d], i) => { const Z = lerp(800 + d * 200, 220 + d * 110, ease(t, 0, 1.5)); return { z: Z, el: <InWorld key={w} c={c} who={w} X={X} Z={Z} t={t} walk={1.6} sp={3.4} ph={i * .3} seed={i + 1} dark={.6} outfit={OUT(w)} expr="worried" /> }; })} />
   </Street3D></g></Frame2></AbsoluteFill>); };
 
 // ── табличка улицы (синяя, как в Алматы): первые 2 с плана ──
-export const STREET_SIGN: Record<string, [string, string]> = { bait: ['БАЙТҰРСЫНҰЛЫ КӨШЕСІ', 'улица Байтурсынова'], abay: ['АБАЙ ДАҢҒЫЛЫ', 'проспект Абая'], naz: ['НАЗАРБАЕВ ДАҢҒЫЛЫ', 'проспект Назарбаева'] };
+export const STREET_SIGN: Record<string, [string, string]> = { bait: ['БАЙТҰРСЫНҰЛЫ КӨШЕСІ', 'улица Байтурсынова'], abay: ['АБАЙ ДАҢҒЫЛЫ', 'проспект Абая'], gogol: ['ГОГОЛЬ КӨШЕСІ', 'улица Гоголя'], naz: ['НАЗАРБАЕВ ДАҢҒЫЛЫ', 'проспект Назарбаева'] };
 export const StreetSign: React.FC<{ k: string; t: number }> = ({ k, t }) => { const o = ease(t, 0, .25) * (1 - ease(t, 2.2, 2.5)); if (o <= 0) return null; const [a, b] = STREET_SIGN[k];
   return (<div style={{ position: 'absolute', left: 60, top: 150, padding: '14px 26px', borderRadius: 10, background: '#1f4fa8', border: '4px solid #f2f4f8', boxShadow: '0 8px 24px rgba(0,0,0,.5)', opacity: o, transform: `translateX(${(1 - ease(t, 0, .3)) * -60}px)`, fontFamily: 'Inter', color: '#fff' }}>
     <div style={{ fontSize: 40, fontWeight: 900, letterSpacing: 1 }}>{a}</div><div style={{ fontSize: 28, fontWeight: 700, opacity: .9 }}>{b}</div></div>); };
