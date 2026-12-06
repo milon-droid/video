@@ -211,24 +211,49 @@ export const Cab: React.FC<ShotP> = ({ t, T }) => { const pedal = t > 2.0; const
         <path d="M-60,-130 L-60,-400 L110,-400 L120,-112Z" fill="#2a2c34" /></g>
       <rect width={1080} height={1920} fill={blink ? '#ff2a1a' : '#f2a020'} opacity={.08} />
     </g></Frame2></AbsoluteFill>); }
-  // водитель через лобовое стекло, приборка мигает снизу
+  // v2: снаружи, через лобовое: рамка кабины (оранжевый капот, стойки, уплотнитель, дворники), за водителем — заднее окно с бегущими огнями,
+  // по стеклу скользят отражения фонариков и фар, внизу капот с отсветом фар на асфальте
+  const flow = (k: number) => ((t * 1.6 + k * .37) % 1);
   return (<AbsoluteFill><Frame2 bg="#060608" id="cb"><g transform={`translate(${jx},${jy}) translate(540,900) scale(${1 + .05 * ease(t, 0, 2)}) translate(-540,-900)`}>
-    <rect width={1080} height={1920} fill="#0a0c12" />
-    <Person who="drv" x={540} y={620} s={1.5} t={t} expr="shock" talk={false} seed={5} look={[0, -.1]} L={{ dark: .6 }} rimId="rimCold" hx={Math.sin(t * 9) * .1}
-      arms={[{ hand: [-240, 560], pose: 'fist', hint: [-1, .4] }, { hand: [240, 560], pose: 'fist', hint: [1, .4] }]} />
-    {/* руль */}<ellipse cx={540} cy={1500} rx={430} ry={150} fill="none" stroke="#141418" strokeWidth={46} transform={`rotate(${Math.sin(t * 7) * 6} 540 1500)`} /><rect x={500} y={1500} width={80} height={420} fill="#141418" />
-    {/* приборка: стрелки дёргаются, лампы мигают */}<rect x={0} y={1640} width={1080} height={280} fill="#101014" />
-    {[300, 780].map((x, i) => <g key={x} transform={`translate(${x},1760)`}><circle r={100} fill="#0a0a0c" stroke="#3a3a40" strokeWidth={6} />
-      <path d="M0,0 L0,-80" stroke="#ff5a3a" strokeWidth={6} transform={`rotate(${-120 + 240 * clamp(.5 + noise('nd' + i, t, 6) * .6)})`} /></g>)}
-    {[480, 540, 600].map((x, i) => <circle key={x} cx={x} cy={1720} r={16} fill={(blink ? i % 2 : 1 - i % 2) ? '#ff3a2a' : '#3a1a14'} />)}
-    <rect width={1080} height={1920} fill={blink ? '#ff2a1a' : '#f2a020'} opacity={.1} style={{ mixBlendMode: 'screen' } as any} />
-    {/* стекло: блики и трещина-паутинка от удара */}<path d="M0,0 L1080,0 L1080,1640 L0,1640Z" fill="url(#cbGl)" /><defs><linearGradient id="cbGl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#9ab0d0" stopOpacity=".12" /><stop offset=".5" stopColor="#9ab0d0" stopOpacity="0" /><stop offset="1" stopColor="#9ab0d0" stopOpacity=".08" /></linearGradient></defs>
+    <g transform="translate(540,700) scale(.86) translate(-540,-700)">
+      <rect width={1080} height={1920} fill="#0c0e16" />
+      {/* заднее окно кабины: улица уносится назад */}<rect x={170} y={160} width={740} height={420} rx={30} fill="#0a1424" />
+      <g clipPath="url(#cbRW)">{Array.from({ length: 10 }, (_, k) => { const a = flow(k); return <circle key={k} cx={170 + a * 900} cy={260 + hash(k) * 260} r={14 + hash(k + 3) * 22} fill={k % 3 ? '#ffd9a0' : '#dfeaff'} opacity={.5 * (1 - a)} style={{ filter: 'blur(6px)' }} />; })}</g>
+      <defs><clipPath id="cbRW"><rect x={170} y={160} width={740} height={420} rx={30} /></clipPath></defs>
+      <rect x={170} y={160} width={740} height={420} rx={30} fill="none" stroke="#1a1c22" strokeWidth={22} />
+      <Person who="drv" x={540} y={620} s={1.5} t={t} expr="shock" talk={false} seed={5} look={[0, -.1]} L={{ dark: .55 }} rimId="rimWarm" hx={Math.sin(t * 9) * .1}
+        arms={[{ hand: [-240, 560], pose: 'fist', hint: [-1, .4] }, { hand: [240, 560], pose: 'fist', hint: [1, .4] }]} />
+      {/* руль: обод с бликом, спицы */}<g transform={`translate(0,-120) rotate(${Math.sin(t * 7) * 6} 540 1500)`}><ellipse cx={540} cy={1500} rx={430} ry={150} fill="none" stroke="#141418" strokeWidth={46} />
+        <ellipse cx={540} cy={1490} rx={430} ry={150} fill="none" stroke="#5a5a66" strokeWidth={4} strokeDasharray="300 2400" opacity={.6} />
+        <path d="M540,1500 L170,1470 M540,1500 L910,1470 M540,1500 L540,1650" stroke="#141418" strokeWidth={30} /><circle cx={540} cy={1500} r={70} fill="#1a1a20" /></g>
+      <rect x={0} y={1640} width={1080} height={280} fill="#101014" />
+      {[300, 780].map((x, i) => <g key={x} transform={`translate(${x},1760)`}><circle r={100} fill="#0a0a0c" stroke="#3a3a40" strokeWidth={6} />
+        <path d="M0,0 L0,-80" stroke="#ff5a3a" strokeWidth={6} transform={`rotate(${-120 + 240 * clamp(.5 + noise('nd' + i, t, 6) * .6)})`} /></g>)}
+      {[480, 540, 600].map((x, i) => <circle key={x} cx={x} cy={1720} r={16} fill={(blink ? i % 2 : 1 - i % 2) ? '#ff3a2a' : '#3a1a14'} />)}
+      <rect width={1080} height={1920} fill={blink ? '#ff2a1a' : '#f2a020'} opacity={.1} style={{ mixBlendMode: 'screen' } as any} />
+    </g>
+    {/* стекло: отражения скользят по диагонали */}
+    <g style={{ mixBlendMode: 'screen' } as any}>{[0, 1, 2].map(k => { const a = flow(k * 1.3); return <path key={k} d={`M${-400 + a * 1900},90 l260,0 l-700,1400 l-260,0Z`} fill="#cfe0ff" opacity={.07 + .05 * (k % 2)} style={{ filter: 'blur(14px)' }} />; })}</g>
+    <path d="M90,110 L990,110 L1040,1520 L40,1520Z" fill="url(#cbGl)" /><defs><linearGradient id="cbGl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#9ab0d0" stopOpacity=".16" /><stop offset=".5" stopColor="#9ab0d0" stopOpacity="0" /><stop offset="1" stopColor="#9ab0d0" stopOpacity=".1" /></linearGradient>
+      <linearGradient id="cbHood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c88a36" /><stop offset=".15" stopColor="#a8742a" /><stop offset="1" stopColor="#4a3010" /></linearGradient>
+      <linearGradient id="cbPil" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#5a3c14" /><stop offset=".6" stopColor="#a8742a" /><stop offset="1" stopColor="#7a5420" /></linearGradient></defs>
+    {/* рамка кабины: крыша, стойки, уплотнитель, капот, дворники */}
+    <path d="M-60,-60 L1140,-60 L1140,110 L-60,110Z" fill="#8a5e22" /><path d="M-60,96 L1140,96 L1140,110 L-60,110Z" fill="#000000" opacity={.5} />
+    <path d="M-60,110 L90,110 L40,1520 L-60,1520Z" fill="url(#cbPil)" /><path d="M1140,110 L990,110 L1040,1520 L1140,1520Z" fill="url(#cbPil)" />
+    <path d="M90,110 L990,110 L1040,1520 L40,1520Z" fill="none" stroke="#0a0a0c" strokeWidth={22} strokeLinejoin="round" />
+    <path d="M-60,1500 Q540,1470 1140,1500 L1140,1980 L-60,1980Z" fill="url(#cbHood)" /><path d="M-60,1500 Q540,1470 1140,1500" stroke="#f0c070" strokeWidth={5} fill="none" opacity={.6} />
+    {[[200, 1490, -8], [600, 1482, -14]].map(([x, y, r], i) => <g key={i} transform={`rotate(${r + Math.sin(t * 2) * 2} ${x} ${y})`}><rect x={x} y={y - 8} width={380} height={12} rx={6} fill="#101014" /><rect x={x + 30} y={y - 14} width={330} height={6} fill="#1e1e24" /></g>)}
+    {/* зеркало справа */}<rect x={1010} y={300} width={70} height={190} rx={10} fill="#141418" /><rect x={1022} y={312} width={50} height={160} rx={6} fill="#2a3448" />
+    <rect x={0} y={1620} width={1080} height={300} fill="#fff4d0" opacity={.1} style={{ filter: 'blur(40px)', mixBlendMode: 'screen' } as any} />
   </g></Frame2></AbsoluteFill>); };
 
 // ── 24. ФАРЫ В ЛОБ: четверо застыли посреди дороги, свет заливает лица → белое ──
 export const Freeze: React.FC<ShotP> = ({ t, T }) => { const w = ease(t, .2, 2.6); const [sx, sy] = shake(t, 0, 2.6, 4 + w * 8);
   return (<AbsoluteFill><Frame2 bg="#05070e" id="fz"><g transform={`translate(${sx},${sy}) translate(540,900) scale(${1 + w * .12}) translate(-540,-900)`}>
-    <rect width={1080} height={1920} fill="#0c1020" />
+    <g style={{ filter: 'blur(5px)' }}><StreetSet c={{ x: 0, y: -150, z: -900, f: 950, cy: 1080, slope: -.03, sz: 0 }} t={t} id="fzs" fg={false} lights={[{ X: 0, Z: 200, r: 260 }]}>
+      {Array.from({ length: 10 }, (_, i) => <Walker key={i} c={{ x: 0, y: -150, z: -900, f: 950, cy: 1080, slope: -.03, sz: 0 }} X={(hash(i) > .5 ? 1 : -1) * (780 + hash(i + 4) * 300)} Z={900 + hash(i + 2) * 4000} t={t} seed={i + 30} run={1} dir={hash(i) > .5 ? 1 : -1} />)}</StreetSet></g>
+    {/* свет фар падает на асфальт и спины-тени уходят назад */}<path d="M0,1920 L1080,1920 L700,1000 L380,1000Z" fill="#fff4d0" opacity={.12 + w * .1} style={{ filter: 'blur(30px)', mixBlendMode: 'screen' } as any} />
+    {HEROES.map(([w2, X], i) => <ellipse key={'sh' + i} cx={540 + X * 2.4} cy={1640} rx={120} ry={30} fill="#000000" opacity={.5} />)}
     {HEROES.map(([w2, X], i) => <Person key={w2} who={w2} x={540 + X * 2.4} y={640 + (i % 2) * 40} s={1.05} t={t} expr="shock" talk={tk(w2, T)} seed={i + 1} look={[0, 0]} outfit={OUT(w2)}
       L={{ dark: lerp(.6, 0, w) }} rimId="rimCold" arms={[{ hand: [-90, 540], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />)}
     <rect width={1080} height={1920} fill="#fff8e8" opacity={w * .55} style={{ mixBlendMode: 'screen' } as any} />

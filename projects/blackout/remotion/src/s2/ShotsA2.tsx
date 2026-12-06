@@ -136,7 +136,7 @@ export const MetroCar: React.FC<{ t: number; brake: number; lamps: number; c: Ca
     segs.push(<g key={i}>
       {/* потолок: свод из двух скатов + светильник посередине */}
       {[-1, 1].map(sx => <path key={'c' + sx} d={q([[sx * W, -H + 20, za], [sx * 40, -H, za], [sx * 40, -H, zb], [sx * W, -H + 20, zb]])} fill={dk(sx < 0 ? '#7a8492' : '#6e7886', zm, l)} />)}
-      <path d={q([[-16, -H + 1, za + 26], [16, -H + 1, za + 26], [16, -H + 1, zb - 26], [-16, -H + 1, zb - 26]])} fill={l > .5 ? '#f4fbff' : dk('#2a3038', zm, 0)} />
+      <path d={q([[-16, -H + 1, za + 26], [16, -H + 1, za + 26], [16, -H + 1, zb - 26], [-16, -H + 1, zb - 26]])} fill={l > .5 ? '#cfdbe6' : dk('#2a3038', zm, 0)} />
       {[-1, 1].map(sx => <g key={sx}>
         {/* стена: нижняя панель, окно (тоннель + бегущие огни), простенок */}
         <path d={wallX(sx, 0, -H + 20)} fill={dk(sx < 0 ? '#8e98a6' : '#7e8896', zm, l)} />
@@ -208,6 +208,15 @@ export const Escal: React.FC<ShotP> = ({ t }) => { const c: Cam = { x: 0, y: -15
   const steps: React.ReactNode[] = []; for (let z = 3000; z > c.z + 40; z -= 40) { const a = p(-90, 0, z), b = p(90, 0, z); steps.push(<path key={z} d={`M${a[0]},${a[1]} L${b[0]},${b[1]}`} stroke="#3a3e48" strokeWidth={Math.max(1, 3 * a[2])} />); }
   const side = (sx: number) => poly([p(sx * 90, 0, c.z + 40), p(sx * 90, 0, 3000), p(sx * 130, -100, 3000), p(sx * 130, -100, c.z + 40)]);
   return (<Film t={t}><AbsoluteFill style={{ background: '#020305' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}><Frame2Defs />
+    {/* v2: наклонный свод эскалаторного тоннеля (кольца), соседние ленты, стены — подсвечены только фонариками */}
+    {(() => { const out: React.ReactNode[] = []; const R = 400, cyV = -240; const arc = (i: number, z: number) => { const a = Math.PI + i / 10 * Math.PI; return p(Math.cos(a) * R, cyV + Math.sin(a) * R * .75, z); };
+      const lt = (z: number) => clamp(1 - Math.min(...[0, 1, 2, 3].map(i => Math.abs(z - (60 + i * 260 + t * 60 + 200)))) / 600);
+      for (let z = 3000; z > c.z + 40; z -= 120) { const z2 = z + 120, k = clamp(1 - (z - c.z) / 3000), l = lt(z) * k;
+        for (let i = 0; i < 10; i++) out.push(<path key={z + 'v' + i} d={poly([arc(i, z), arc(i + 1, z), arc(i + 1, z2), arc(i, z2)])} fill={mix('#0a0c10', z % 480 === 0 ? '#5a5a5e' : '#3e4048', l * .9 + k * .12)} stroke="#050608" strokeWidth={.6} />);
+        [-1, 1].forEach(sx => { out.push(<path key={z + 'w' + sx} d={poly([p(sx * R, cyV, z), p(sx * R, 0, z), p(sx * R, 0, z2), p(sx * R, cyV, z2)])} fill={mix('#08090c', '#4a4038', l * .8 + k * .1)} />);
+          out.push(<path key={z + 'n' + sx} d={poly([p(sx * 150, 0, z), p(sx * 360, 0, z), p(sx * 360, 0, z2), p(sx * 150, 0, z2)])} fill={mix('#06070a', '#2a2c32', l * .7 + k * .1)} />);
+          if (z % 240 === 0) { const a = p(sx * 150, 0, z), b = p(sx * 360, 0, z); out.push(<path key={z + 'ns' + sx} d={`M${a[0]},${a[1]} L${b[0]},${b[1]}`} stroke="#000000" strokeWidth={Math.max(1, 3 * a[2])} opacity={.5} />); } }); }
+      return out; })()}
     <path d={poly([p(-90, 0, c.z + 40), p(90, 0, c.z + 40), p(90, 0, 3000), p(-90, 0, 3000)])} fill="#14161c" />{steps}
     <path d={side(-1)} fill="#1c1f28" /><path d={side(1)} fill="#181a22" />
     {[-1, 1].map(sx => { const a = p(sx * 130, -100, c.z + 40), b = p(sx * 130, -100, 3000); return <path key={sx} d={`M${a[0]},${a[1]} L${b[0]},${b[1]}`} stroke="#0a0a0e" strokeWidth={14} />; })}
