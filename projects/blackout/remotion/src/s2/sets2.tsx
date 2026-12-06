@@ -1,6 +1,7 @@
 // «Блэкаут» с.2 — места серии: улица Байтурсынова (в гору к горам), проспект Абая, двор, лестница, метро, тоннель, кабина самосвала.
 // Каждое место — одна сцена в мире (см): общий, средний и крупный план — та же сцена с другой камерой.
 import React from 'react';
+import { Facade3, Road3, Haze, fog, BType } from './city3';
 import { Cam, P, poly, Sky, Mountains, SideFacade, EndFacade, Road, TrafficLight, hash, mix, clamp, lerp, noise } from './kit';
 
 // дерево-карагач у арыка: ствол + голая крона с редкой жёлтой листвой (поздняя осень)
@@ -20,31 +21,38 @@ export const Lamp: React.FC<{ c: Cam; X: number; Z: number; side: number }> = ({
   return <g><path d={`M${a[0]},${a[1]} L${b[0]},${b[1]} L${d[0]},${d[1]}`} stroke="#22283a" strokeWidth={Math.max(1.5, 12 * k)} fill="none" /><ellipse cx={d[0]} cy={d[1] + 6 * k} rx={34 * k} ry={10 * k} fill="#0e1220" /></g>; };
 
 // ── УЛИЦА: Байтурсынова, смотрим на юг — в гору, в конце улицы горы под луной. Абай — поперёк (перекрёсток на Z = zx).
-export type StreetP = { c: Cam; t: number; id: string; zx?: number; abay?: boolean; children?: React.ReactNode; wind?: number };
-const BLD: [number, number, number, string, number][] = [ // [сторона, z0, z1, цвет, высота]
-  [-1, 200, 1900, '#2a2f44', 1500], [-1, 2100, 3600, '#262b3e', 1350], [-1, 3800, 6200, '#232a40', 2900], [-1, 6400, 8800, '#22283a', 1500], [-1, 9000, 13000, '#20263a', 3000],
-  [1, 200, 2000, '#2c2a3e', 1450], [1, 2200, 4200, '#252a3e', 3100], [1, 4400, 6000, '#272c40', 1400], [1, 6200, 9400, '#21283c', 2900], [1, 9600, 13000, '#1f2538', 1600]];
-export const StreetSet: React.FC<StreetP> = ({ c, t, id, zx, abay, children, wind = 0 }) => {
+export type StreetP = { c: Cam; t: number; id: string; zx?: number; abay?: boolean; children?: React.ReactNode; wind?: number; lights?: { X: number; Z: number; r?: number }[]; fg?: boolean };
+const BLD: [number, number, number, BType, number, string?][] = [ // [сторона, z0, z1, тип, высота, цвет]
+  [-1, 200, 1900, 'stal', 1700], [-1, 2100, 3600, 'stal', 1600, '#b89a78'], [-1, 3800, 6200, 'panel', 2900], [-1, 6400, 8800, 'stal', 1700], [-1, 9000, 13000, 'mod', 3400],
+  [1, 200, 2000, 'stal', 1650, '#c4a684'], [1, 2200, 4200, 'panel', 3100], [1, 4400, 6000, 'stal', 1600], [1, 6200, 9400, 'mod', 3200], [1, 9600, 13000, 'panel', 2000]];
+export const StreetSet: React.FC<StreetP> = ({ c, t, id, zx, abay, children, wind = 0, lights = [], fg = true }) => {
   const W = 700, SW = 450, BX = W + SW; const p = P(c);
   const [hzx, hzy] = p(0, 0, 60000);
-  const blds = BLD.filter(([, z0, z1]) => !(zx && z0 < zx + 900 && z1 > zx - 300) || !abay).map(b => b);
+  const blds = BLD.filter(([, z0, z1]) => !(zx && z0 < zx + 900 && z1 > zx - 300) || !abay);
+  // дальние сначала; деревья/столбы — между домами и дорогой по глубине
+  const props = Array.from({ length: 14 }, (_, i) => 13 - i).flatMap(i => { const z = 300 + i * 900; return [
+      <Tree key={'tl' + i} c={c} X={-W - 120} Z={z + 200} t={t} seed={i} wind={wind} />, <Tree key={'tr' + i} c={c} X={W + 120} Z={z + 600} t={t} seed={i + 40} wind={wind} />,
+      i % 2 ? <Lamp key={'ll' + i} c={c} X={-W - 40} Z={z} side={-1} /> : <Lamp key={'lr' + i} c={c} X={W + 40} Z={z + 300} side={1} />]; });
   return (<g>
     <Sky h={hzy + 200} t={t} id={id} moon={[hzx + 300, hzy - 620]} />
     <Mountains y={hzy - 120} s={1.25} x={hzx - 560} />
-    {/* дома: дальние сначала */}
-    {[...blds].sort((a, b) => b[1] - a[1]).map(([sd, z0, z1, col, h], i) => <g key={i}>
-      <SideFacade c={c} X={sd * BX} z0={z0} z1={z1} h={h} col={col} seed={i + 3} lit={.05} cornice={h < 2000} t={t} />
-      <EndFacade c={c} x0={sd < 0 ? -BX - 1400 : BX} x1={sd < 0 ? -BX : BX + 1400} Z={z0} h={h} col={mix(col, '#000', .25)} seed={i + 9} t={t} /></g>)}
-    {abay && zx && <>{/* проспект Абая поперёк: просвет между домами, дальние дома за перекрёстком */}
-      <path d={poly([p(-3000, 0, zx - 300), p(3000, 0, zx - 300), p(3000, 0, zx + 900), p(-3000, 0, zx + 900)])} fill="#141927" /></>}
-    <Road c={c} w={W} z0={c.z + 25} z1={30000} walk={SW} id={id} zebraZ={zx ? zx - 520 : undefined} />
-    {/* деревья и столбы вдоль арыков — дальние сначала */}
-    {Array.from({ length: 14 }, (_, i) => 13 - i).flatMap(i => { const z = 300 + i * 900; return [
-      <Tree key={'tl' + i} c={c} X={-W - 120} Z={z + 200} t={t} seed={i} wind={wind} />, <Tree key={'tr' + i} c={c} X={W + 120} Z={z + 600} t={t} seed={i + 40} wind={wind} />,
-      i % 2 ? <Lamp key={'ll' + i} c={c} X={-W - 40} Z={z} side={-1} /> : <Lamp key={'lr' + i} c={c} X={W + 40} Z={z + 300} side={1} />]; })}
+    <Haze y={hzy - 40} h={520} o={.6} />
+    {/* дальний конец улицы — силуэты кварталов в тумане */}
+    {[-2600, -1300, 1300, 2600].map((x, i) => { const a = p(x - 600, 0, 22000), b = p(x + 600, -1800 - (i % 2) * 900, 22000); return <rect key={'far' + i} x={a[0]} y={b[1]} width={b[0] - a[0]} height={a[1] - b[1]} fill={fog(c, '#2a3048', 22000)} />; })}
+    {[...blds].sort((a, b) => b[1] - a[1]).map(([sd, z0, z1, ty, h, col], i) => <Facade3 key={i} c={c} X={sd * BX} z0={z0} z1={z1} h={h} type={ty} seed={i + 3} t={t} col={col} />)}
+    {abay && zx && <path d={poly([p(-3000, 0, zx - 300), p(3000, 0, zx - 300), p(3000, 0, zx + 900), p(-3000, 0, zx + 900)])} fill={fog(c, '#141927', zx)} />}
+    <Road3 c={c} w={W} walk={SW} z0={c.z + 25} z1={30000} zebraZ={zx ? zx - 520 : undefined} lights={lights} t={t} />
+    <Haze y={hzy + 60} h={240} o={.35} />
+    {props}
     {zx && <><TrafficLight c={c} X={-W - 60} Z={zx - 600} arm={420} t={t} /><TrafficLight c={c} X={W + 60} Z={zx + 800} arm={-420} t={t} /></>}
     {children}
+    {fg && <FgLeaves t={t} seed={id.length} wind={wind} />}
   </g>); };
+// передний план: падающие листья (размытые, крупные — у самой камеры) — отделяют зрителя от сцены
+export const FgLeaves: React.FC<{ t: number; seed: number; wind?: number; n?: number }> = ({ t, seed, wind = 0, n = 7 }) => <g>
+  {Array.from({ length: n }, (_, i) => { const h = hash(seed * 31 + i), sp = 90 + h * 120; const y = ((t * sp + h * 2400) % 2400) - 240; const x = (hash(i * 7 + seed) * 1300 - 110 + Math.sin(t * 1.7 + i) * 60 + wind * t * 140) % 1300;
+    const r = 10 + hash(i + 3) * 26, near = r > 26; return <ellipse key={i} cx={x} cy={y} rx={r} ry={r * .45} transform={`rotate(${t * 140 * (h - .5) + i * 40} ${x} ${y})`}
+      fill={['#7a5a22', '#5a4018', '#8a6a2a'][i % 3]} opacity={near ? .55 : .75} style={near ? { filter: 'blur(5px)' } : undefined} />; })}</g>;
 
 // ── САМОСВАЛ спереди: кабина, решётка, фары, кузов над кабиной; X — центр, Z — бампер. dash — мигающая приборка видна в лобовом
 export const TruckFront: React.FC<{ c: Cam; X: number; Z: number; t: number; id: string; lights?: number; sway?: number; driver?: boolean }> = ({ c, X, Z, t, id, lights = 1, sway = 0, driver = true }) => {

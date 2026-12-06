@@ -10,19 +10,33 @@ import { ChatScreen, ARU_HIST, ARU_TAXI } from '../s1/ui';
 import { spr } from '../anim';
 import { Frame2, tk, ShotP } from './common2';
 import { VO_AT, D } from './timeline.mjs';
+import { StreetSet } from './sets2';
 import { P, Cam, ease, win, clamp, lerp, mix, noise, hash, handheld, InWorld, Walker, Torch, poly, shake } from './kit';
 
-// размытая тёмная кухня за героями (как в с.1 «go»/«confess»)
+// размытая тёмная кухня за героями (как в с.1 «go»/«confess»), v2: кухня различима, огоньки свечей, лунный луч из окна, пыль в луче
 const KBG: React.FC<{ t: number; cx?: number; cy?: number; z?: number; blur?: number }> = ({ t, cx = 1500, cy = 900, z = 1.15, blur = 8 }) =>
-  <g style={{ filter: `blur(${blur}px)` }}><Kitchen t={t} v={{ cx, cy, z }} dark={1} routerRed ironOn={0} /></g>;
-// крупный план героя в тёмной кухне, свет телефонов снизу
-export const Close: React.FC<{ t: number; T: number; who: Who; expr: Expr; look?: [number, number]; x?: number; s?: number; bg?: [number, number]; outfit?: 'jacket' | 'base'; arms?: any; lt?: number; hx?: number; push?: number; y?: number; key2?: string }> =
-  ({ t, T, who, expr, look = [0, 0], x = 540, s = 1.9, bg = [1500, 900], outfit, arms, lt = 0, hx = 0, push = .06, y = 760, key2 = 'cl' }) => { const [jx, jy] = handheld(t, 3, key2 + who);
-  return (<AbsoluteFill><Frame2 bg="#03050b"><KBG t={t} cx={bg[0]} cy={bg[1]} blur={12} />
+  <g><g style={{ filter: `blur(${blur}px) brightness(1.35)` }}><Kitchen t={t} v={{ cx, cy, z }} dark={.8} routerRed ironOn={0} /></g>
+    <path d="M760,0 L1080,0 L1080,520 L380,1400 L120,1400Z" fill="#9fb8e8" opacity={.07} style={{ filter: 'blur(30px)', mixBlendMode: 'screen' } as any} />
+    {Array.from({ length: 14 }, (_, i) => { const y = (hash(i) * 1300 + t * (12 + hash(i + 2) * 20)) % 1300; return <circle key={i} cx={420 + hash(i + 5) * 620 - y * .3} cy={y} r={2 + hash(i + 7) * 2} fill="#cfe0ff" opacity={.35} />; })}
+    {[[180, 1000, 1], [900, 1080, .7], [330, 1180, .5]].map(([x, y, o], i) => <g key={i} style={{ mixBlendMode: 'screen' } as any}><circle cx={x} cy={y} r={70} fill="#ffb24a" opacity={.22 * o * (.85 + .15 * Math.sin(t * 7 + i * 2))} style={{ filter: 'blur(16px)' }} /><circle cx={x} cy={y} r={22} fill="#ffd890" opacity={.5 * o} style={{ filter: 'blur(5px)' }} /></g>)}
+  </g>;
+// улица за героем в крупном плане: тот же проспект, сильно размыт; фары и фонарики — боке
+const StreetBG: React.FC<{ t: number; pan: number }> = ({ t, pan }) => { const c: Cam = { x: (pan - 1500) * .6, y: -165, z: -300, f: 900, cy: 1250 };
+  return <g><g style={{ filter: 'blur(10px) brightness(1.1)' }}><StreetSet c={c} t={t} id="sbg" fg={false} lights={[{ X: -400, Z: 2400 }, { X: 380, Z: 3600 }]} /></g>
+    {Array.from({ length: 12 }, (_, i) => { const x = (hash(i * 3) * 1300 - 100 + t * 30 * (hash(i) - .5)), y = 1050 + hash(i + 9) * 380, r = 30 + hash(i + 4) * 50, w = i % 4 === 0;
+      return <circle key={i} cx={x} cy={y} r={r} fill={w ? '#ffe9b8' : i % 4 === 1 ? '#ff4a3a' : '#dfeaff'} opacity={.18 + .08 * Math.sin(t * 2 + i)} style={{ filter: 'blur(6px)', mixBlendMode: 'screen' } as any} />; })}</g>; };
+const OTS: Partial<Record<Who, Who>> = { dias: 'beka', beka: 'alik', alik: 'alish', alish: 'dias' };
+// крупный план героя в тёмной кухне, свет телефонов снизу; ots — размытое плечо соседа на переднем плане (глубина)
+export const Close: React.FC<{ t: number; T: number; who: Who; expr: Expr; look?: [number, number]; x?: number; s?: number; bg?: [number, number]; outfit?: 'jacket' | 'base'; arms?: any; lt?: number; hx?: number; push?: number; y?: number; key2?: string; ots?: Who | null; out?: boolean }> =
+  ({ t, T, who, expr, look = [0, 0], x = 500, s = 1.9, bg = [1500, 900], outfit, arms, lt = 0, hx = 0, push = .06, y = 760, key2 = 'cl', ots, out }) => { const [jx, jy] = handheld(t, 3, key2 + who);
+  const o2 = ots === undefined ? OTS[who] : ots; const side = look[0] > .15 ? -1 : 1; // плечо — с той стороны, куда герой НЕ смотрит… смотрит на соседа
+  const px = x + side * -40;
+  return (<AbsoluteFill><Frame2 bg="#03050b"><g transform={`translate(${-jx * 1.5},${-jy})`}>{out ? <StreetBG t={t} pan={bg[0]} /> : <KBG t={t} cx={bg[0]} cy={bg[1]} blur={9} />}</g>
     <g transform={`translate(${540 + jx},${760 + jy}) scale(${1 + push * ease(t - lt, 0, 3)}) translate(-540,-760)`}>
-      <Person who={who} x={x} y={y} s={s} t={t} hx={hx} expr={expr} talk={tk(who, T)} seed={2} look={look} L={{ dark: .9 }} rimId="rimCold" outfit={outfit}
+      <Person who={who} x={px} y={y} s={s} t={t} hx={hx} expr={expr} talk={tk(who, T)} seed={2} look={look} L={{ dark: .78 }} rimId="rimCold" outfit={outfit}
         arms={arms || [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} /></g>
-    <PhoneGlow x={540} y={1700} r={900} o={.5} />
+    {!out && <PhoneGlow x={540} y={1700} r={900} o={.6} />}
+    {o2 && <g style={{ filter: 'blur(14px)' }} transform={`translate(${jx * 2.2},${jy * 1.5})`}><Person who={o2} x={side > 0 ? 1160 : -80} y={980} s={3.1} t={t} seed={5} backView L={{ dark: .95 }} rimId={out ? 'rimCold' : 'rimWarm'} outfit={o2 === 'dias' ? 'jacket' : undefined} /></g>}
   </Frame2></AbsoluteFill>); };
 
 // ── 1. ХУК: удары → голос из-за двери → дверь открывается, в луче фонаря — Алишер, пар изо рта ──
@@ -106,30 +120,56 @@ const Film: React.FC<{ t: number; children: React.ReactNode; glitch?: boolean }>
       <text x={70} y={300} fontFamily="JBM" fontWeight={700} fontSize={34} fill="#cfe0f5" opacity={.8}>◀◀ 20:03 · МЕТРО</text>
       {glitch && Array.from({ length: 6 }, (_, i) => <rect key={i} x={0} y={hash(Math.floor(t * 30) + i) * 1920} width={1080} height={10 + hash(i) * 60} fill={i % 2 ? '#7fb3ff' : '#e5383b'} opacity={.35} />)}
     </svg></AbsoluteFill>); };
-export const MetroCar: React.FC<{ t: number; brake: number; lamps: number; c: Cam; phones?: number; id: string }> = ({ t, brake, lamps, c, phones = 0, id }) => {
-  const p = P(c); const L = 2000, H = 230, W = 140; const lit = (z: number) => clamp(lamps * 2 - z / L * 1.2); // лампы гаснут от дальнего конца к ближнему
+export const MetroCar: React.FC<{ t: number; brake: number; lamps: number; c: Cam; phones?: number; id: string; speed?: number }> = ({ t, brake, lamps, c, id, speed = 1 }) => {
+  // v2: вагон с объёмом — диваны вдоль стен, поручни под потолком с ручками, стойки, окна с огнями тоннеля, торцевая дверь в соседний вагон, блики на полу
+  const p = P(c); const L = 2200, H = 230, W = 145, N = 10, SL = L / N; const lit = (z: number) => clamp(lamps * 2 - z / L * 1.2);
+  const dk = (col: string, z: number, l: number) => mix(mix(col, '#05070a', 1 - l * .85), '#05070a', clamp((z - c.z) / 2600) * .55);
+  const q = (pts: [number, number, number][]) => poly(pts.map(v => p(...v)));
   const segs: React.ReactNode[] = [];
-  for (let i = 9; i >= 0; i--) { const za = i * 220 + 40, zb = za + 220; const l = lit(za);
-    const wall = (sx: number) => poly([p(sx * W, 0, za), p(sx * W, -H, za), p(sx * W, -H, zb), p(sx * W, 0, zb)]);
+  // торцевая стена с дверью: в соседнем вагоне ещё горит свет (гаснет позже)
+  const zE = L + 40, lE = lit(zE);
+  segs.push(<g key="end"><path d={q([[-W, 0, zE], [-W, -H, zE], [W, -H, zE], [W, 0, zE]])} fill={dk('#7c8796', zE, lE)} />
+    <path d={q([[-48, -4, zE], [-48, -200, zE], [48, -200, zE], [48, -4, zE]])} fill={dk('#4a5262', zE, lE)} />
+    <path d={q([[-36, -110, zE], [-36, -188, zE], [36, -188, zE], [36, -110, zE]])} fill={lamps > .3 ? '#cfe2f0' : '#0a0e14'} opacity={.9} /></g>);
+  for (let i = N - 1; i >= 0; i--) { const za = i * SL + 40, zb = za + SL; const l = lit(za), zm = (za + zb) / 2;
+    const wallX = (sx: number, y0: number, y1: number, z0 = za, z1 = zb, xx = W) => q([[sx * xx, y0, z0], [sx * xx, y1, z0], [sx * xx, y1, z1], [sx * xx, y0, z1]]);
     segs.push(<g key={i}>
-      <path d={poly([p(-W, -H, za), p(W, -H, za), p(W, -H, zb), p(-W, -H, zb)])} fill={mix('#2a3240', '#8a96a6', l * .6)} />
-      <path d={poly([p(-30, -H + 2, za + 20), p(30, -H + 2, za + 20), p(30, -H + 2, zb - 20), p(-30, -H + 2, zb - 20)])} fill={l > .5 ? '#dfeaf2' : '#1e2228'} />
-      {[-1, 1].map(sx => <g key={sx}><path d={wall(sx)} fill={mix('#2a3240', '#8a98a8', l * .55)} />
-        <path d={poly([p(sx * W, -170, za + 30), p(sx * W, -100, za + 30), p(sx * W, -100, zb - 30), p(sx * W, -170, zb - 30)])} fill="#06080c" />
-        <path d={poly([p(sx * W, -45, za), p(sx * W, -40, za), p(sx * (W - 45), -40, za), p(sx * (W - 45), -45, za)])} fill="#1a1e26" />
-        <path d={poly([p(sx * (W - 45), -45, za), p(sx * W, -45, za), p(sx * W, -45, zb), p(sx * (W - 45), -45, zb)])} fill={mix('#3a2a2a', '#a84a3a', l * .6)} /></g>)}
-      <path d={poly([p(-W, 0, za), p(W, 0, za), p(W, 0, zb), p(-W, 0, zb)])} fill={mix('#1a1c22', '#5a5e66', l * .5)} />
-      {[-1, 1].map(sx => { const a = p(sx * 60, 0, za + 110), b = p(sx * 60, -H, za + 110); return <path key={'po' + sx} d={`M${a[0]},${a[1]} L${b[0]},${b[1]}`} stroke={mix('#4a5260', '#e0e8f0', l * .6)} strokeWidth={Math.max(2, 5 * a[2])} />; })}
+      {/* потолок: свод из двух скатов + светильник посередине */}
+      {[-1, 1].map(sx => <path key={'c' + sx} d={q([[sx * W, -H + 20, za], [sx * 40, -H, za], [sx * 40, -H, zb], [sx * W, -H + 20, zb]])} fill={dk(sx < 0 ? '#7a8492' : '#6e7886', zm, l)} />)}
+      <path d={q([[-16, -H + 1, za + 26], [16, -H + 1, za + 26], [16, -H + 1, zb - 26], [-16, -H + 1, zb - 26]])} fill={l > .5 ? '#f4fbff' : dk('#2a3038', zm, 0)} />
+      {[-1, 1].map(sx => <g key={sx}>
+        {/* стена: нижняя панель, окно (тоннель + бегущие огни), простенок */}
+        <path d={wallX(sx, 0, -H + 20)} fill={dk(sx < 0 ? '#8e98a6' : '#7e8896', zm, l)} />
+        <path d={wallX(sx, -175, -105, za + 22, zb - 22)} fill="#04060a" />
+        {speed > 0 && Array.from({ length: 2 }, (_, k) => { const ph = ((t * 2.6 * speed + k * .5 + i * .37) % 1); const z0 = za + 22 + ph * (SL - 44); const z1 = Math.min(zb - 22, z0 + 30 + speed * 60);
+          return <path key={'tl' + k} d={wallX(sx, -150, -138, z0, z1, W - 1)} fill="#ffd9a0" opacity={.55 * speed} style={{ filter: 'blur(2px)' }} />; })}
+        <path d={q([[sx * W, -175, za + 22], [sx * W, -175, zb - 22], [sx * (W - 10), -175, zb - 22], [sx * (W - 10), -175, za + 22]])} fill={dk('#c8d0dc', zm, l)} />
+        {/* диван: сиденье (верх), фасад, спинка */}
+        <path d={q([[sx * W, -60, za + 6], [sx * W, -60, zb - 6], [sx * (W - 52), -48, zb - 6], [sx * (W - 52), -48, za + 6]])} fill={dk('#b5583e', zm, l)} />
+        <path d={q([[sx * (W - 52), -48, za + 6], [sx * (W - 52), -48, zb - 6], [sx * (W - 50), -8, zb - 6], [sx * (W - 50), -8, za + 6]])} fill={dk('#6a3426', zm, l)} />
+        <path d={q([[sx * W, -60, za + 6], [sx * W, -100, za + 6], [sx * W, -100, zb - 6], [sx * W, -60, zb - 6]])} fill={dk('#9a4a34', zm, l)} />
+        {/* поручень под потолком + ручки */}
+        {(() => { const a = p(sx * 95, -196, za), b = p(sx * 95, -196, zb); return <path d={`M${a[0]},${a[1]} L${b[0]},${b[1]}`} stroke={dk('#e6ecf2', zm, l)} strokeWidth={Math.max(1, 5 * a[2])} />; })()}
+        {[.3, .7].map(f => { const z = za + SL * f; const sw = Math.sin(t * 3 + i + f * 5) * 4 + brake * 26; const a = p(sx * 95, -196, z), b = p(sx * 95 + 0, -164, z + sw); return <g key={f}>
+          <path d={`M${a[0]},${a[1]} L${b[0]},${b[1]}`} stroke={dk('#d8dee6', z, l)} strokeWidth={Math.max(1, 3 * a[2])} /><circle cx={b[0]} cy={b[1] + 7 * b[2]} r={7 * b[2]} fill="none" stroke={dk('#d8dee6', z, l)} strokeWidth={Math.max(1, 3 * b[2])} /></g>; })}
+        {/* вертикальная стойка у дивана */}
+        {(() => { const a = p(sx * 60, 0, za + 8), b = p(sx * 60, -196, za + 8); return <path d={`M${a[0]},${a[1]} L${b[0]},${b[1]}`} stroke={dk('#eef2f6', za, l)} strokeWidth={Math.max(2, 5 * a[2])} />; })()}
+      </g>)}
+      {/* пол: линолеум + отблеск ламп */}
+      <path d={q([[-W, 0, za], [W, 0, za], [W, 0, zb], [-W, 0, zb]])} fill={dk('#565a62', zm, l)} />
+      {l > .3 && <path d={q([[-28, 0, za + 30], [28, 0, za + 30], [28, 0, zb - 30], [-28, 0, zb - 30]])} fill="#e8f2ff" opacity={.14 * l} style={{ filter: 'blur(4px)' }} />}
     </g>); }
   return <g>{segs}</g>; };
 export const Metro: React.FC<ShotP> = ({ t, T }) => { const brake = ease(t, .1, .5) - ease(t, .9, 1.4) * .6; const lamps = 1 - ease(t, 1.2, 2.0); const glitch = t > 1.5 && t < 1.64;
-  const [sx, sy] = shake(t, .1, .8, 18); const c: Cam = { x: 0, y: -150, z: -120, f: 700, cy: 980 };
+  const [sx, sy] = shake(t, .1, .8, 18); const c: Cam = { x: 0, y: -135, z: -30, f: 900, cy: 960 };
   const people: [Who, number, number, number][] = [['c1', -85, 330, 1], ['g4', 80, 470, 2], ['c4', -60, 700, 3], ['g5', 90, 950, 4], ['c2', 20, 1250, 5]];
   return (<Film t={t} glitch={glitch}><AbsoluteFill style={{ background: '#05070a' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}><Frame2Defs />
-    <g transform={`translate(${sx},${sy})`}><MetroCar t={t} brake={brake} lamps={lamps} c={c} id="mc" />
+    <g transform={`translate(${sx},${sy})`}><MetroCar t={t} brake={brake} lamps={lamps} c={c} id="mc" speed={1 - ease(t, .1, 1.2)} />
+      {/* сидят на диванах вдоль стен (лицом к проходу) */}{([['g2', -112, 620, 11], ['c3', 112, 840, 12], ['g5', -112, 1300, 13], ['c1', 112, 1500, 14], ['c4', -112, 1900, 15]] as [Who, number, number, number][]).map(([w, X, Z, sd]) =>
+        <g key={'s' + sd} transform={(() => { const [x, y] = P(c)(X, 0, Z); return `rotate(${brake * 8} ${x} ${y})`; })()}><InWorld c={c} who={w} X={X} Z={Z} t={t} seed={sd} pose="sit" dark={lerp(.3, .92, 1 - lamps)} expr={brake > .3 ? 'shock' : 'neutral'} look={[X < 0 ? .5 : -.5, 0]} hx={X < 0 ? .35 : -.35} rimId="rimCold" /></g>)}
       {people.sort((a, b) => b[2] - a[2]).map(([w, X, Z, sd]) => <g key={sd} transform={(() => { const [x, y] = P(c)(X, 0, Z); return `rotate(${brake * 14} ${x} ${y})`; })()}>
         <InWorld c={c} who={w} X={X} Z={Z} t={t} seed={sd} dark={lerp(.2, .9, 1 - lamps)} expr={brake > .3 ? 'shock' : 'neutral'} rimId="rimCold" /></g>)}
-      <g transform={`rotate(${brake * 10} 560 1700)`}><InWorld c={c} who="alish" X={40} Z={120} t={t} seed={7} dark={lerp(.2, .9, 1 - lamps)} expr={brake > .3 ? 'shock' : 'neutral'} look={[0, 0]}
+      <g transform={`rotate(${brake * 10} 560 1700)`}><InWorld c={c} who="alish" X={40} Z={230} t={t} seed={7} dark={lerp(.2, .9, 1 - lamps)} expr={brake > .3 ? 'shock' : 'neutral'} look={[0, 0]}
         arms={[{ hand: [-150, 120], pose: 'fist', hint: [-1, -.2] }, { hand: [100, 520], pose: 'relaxed' }]} /></g>
       {lamps < .2 && [[380, 980], [700, 1060], [520, 1180]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={60} fill="#dff0ff" opacity={.12 + .08 * Math.sin(t * 7 + i)} style={{ filter: 'blur(10px)' }} />)}
       <rect width={1080} height={1920} fill="#000" opacity={(1 - lamps) * .55} />
@@ -138,18 +178,28 @@ const Frame2Defs: React.FC = () => <><RigDefs rim="#8fc8ff" /><RigDefs id="rimCo
 
 // ── 6. ТОННЕЛЬ: цепочка людей идёт по шпалам с фонариками к платформе (одноточечная перспектива) ──
 export const Tunnel: React.FC<ShotP> = ({ t }) => { const c: Cam = { x: 0, y: -165, z: -200 + t * 60, f: 760, cy: 940 }; const p = P(c);
-  const rings: React.ReactNode[] = []; for (let z = 4200; z > c.z + 60; z -= 300) { const k = clamp(1 - (z - c.z) / 4000); const R = 280;
-    const pts = Array.from({ length: 13 }, (_, i) => { const a = Math.PI + i / 12 * Math.PI; return p(Math.cos(a) * R, -R * .9 + Math.sin(a) * R * .9 - 40, z); });
-    rings.push(<g key={z}><path d={'M' + pts.map(q => q[0] + ',' + q[1]).join(' L')} fill="none" stroke={mix('#0a0c12', '#5a6070', k * .8)} strokeWidth={Math.max(1, 14 * pts[0][2])} />
-      {(() => { const a = p(-110, 0, z), b = p(110, 0, z); return <path d={`M${a[0]},${a[1]} L${b[0]},${b[1]}`} stroke={mix('#0a0c10', '#4a4440', k)} strokeWidth={Math.max(1, 18 * a[2])} />; })()}</g>); }
-  const rail = (X: number) => { const a = p(X, 0, c.z + 40), b = p(X, 0, 5000); return <path d={`M${a[0]},${a[1]} L${b[0]},${b[1]}`} stroke="#6a7080" strokeWidth={3} />; };
+  // v2: тоннель из тюбингов — сегменты стен и свода (освещены только фонариками: светлее рядом с людьми), кабели, шпалы, щебень, мёртвый светофор
+  const R = 280, arc = (i: number, z: number, r = R) => { const a = Math.PI + i / 12 * Math.PI; return p(Math.cos(a) * r, -R * .9 + Math.sin(a) * R * .9 - 40, z); };
+  const torchAt = (z: number) => clamp(1 - Math.min(...[0, 1, 2, 3, 4, 5].map(i => Math.abs(z - (230 + i * 330 + t * 70)))) / 500);
+  const rings: React.ReactNode[] = []; for (let z = 4200; z > c.z + 60; z -= 150) { const z2 = z + 150; const k = clamp(1 - (z - c.z) / 4000); const lt = torchAt(z) * k;
+    for (let i = 0; i < 12; i++) { const col = mix(mix('#141820', '#4a5262', lt * .9 + k * .2), '#000000', i > 3 && i < 8 ? .25 : 0);
+      rings.push(<path key={z + '-' + i} d={poly([arc(i, z), arc(i + 1, z), arc(i + 1, z2), arc(i, z2)])} fill={col} stroke={mix('#06080c', '#1a1e26', k)} strokeWidth={Math.max(.5, 3 * arc(i, z)[2])} />); }
+    // нижняя часть стен (вертикальные) и полотно
+    [-1, 1].forEach(sx => rings.push(<path key={'w' + z + sx} d={poly([p(sx * R, -R * .9 - 40, z), p(sx * R, 0, z), p(sx * R, 0, z2), p(sx * R, -R * .9 - 40, z2)])} fill={mix('#10141a', '#3a404c', lt * .8 + k * .15)} />));
+    rings.push(<path key={'g' + z} d={poly([p(-R, 0, z), p(R, 0, z), p(R, 0, z2), p(-R, 0, z2)])} fill={mix('#0c0e12', '#3a3836', lt * .7 + k * .2)} />);
+    if (z % 300 === 0) { const a = p(-120, -4, z), b = p(120, -4, z); rings.push(<path key={'sl' + z} d={`M${a[0]},${a[1]} L${b[0]},${b[1]}`} stroke={mix('#0a0c10', '#5a4a3a', lt + k * .3)} strokeWidth={Math.max(1, 22 * a[2])} />); }
+    // кабели на кронштейнах по левой стене
+    [0, 1, 2].forEach(j => { const a = p(-R + 8, -150 - j * 22, z), b = p(-R + 8, -150 - j * 22 + 6, z2); rings.push(<path key={'cb' + z + j} d={`M${a[0]},${a[1]} Q${(a[0] + b[0]) / 2},${(a[1] + b[1]) / 2 + 10 * a[2]} ${b[0]},${b[1]}`} stroke={mix('#050608', '#2a2a30', lt)} strokeWidth={Math.max(1, 7 * a[2])} fill="none" />); }); }
+  const sig = p(R - 40, -170, 2400);
+  const rail = (X: number) => { const a = p(X, -10, c.z + 40), b = p(X, -10, 5000); return <path d={`M${a[0]},${a[1]} L${b[0]},${b[1]}`} stroke="#8a90a0" strokeWidth={4} />; };
   const people = [0, 1, 2, 3, 4, 5].map(i => ({ X: (i % 2 ? 55 : -45) + hash(i) * 20, Z: 230 + i * 330 + t * 70, sd: i }));
   const dist = p(0, -200, 3600);
   return (<Film t={t}><AbsoluteFill style={{ background: '#020305' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}><Frame2Defs />
     {/* платформа вдали: слабый отсвет фонариков */}<ellipse cx={dist[0]} cy={dist[1]} rx={180} ry={120} fill="#9ab0d0" opacity={.18} style={{ filter: 'blur(30px)' }} />
-    {rings}{rail(-75)}{rail(75)}
+    {rings}{rail(-75)}{rail(75)}<rect x={sig[0] - 10 * sig[2]} y={sig[1]} width={20 * sig[2]} height={50 * sig[2]} fill="#0a0a0c" /><circle cx={sig[0]} cy={sig[1] + 14 * sig[2]} r={6 * sig[2]} fill="#3a1010" />
     {[...people].sort((a, b) => b.Z - a.Z).map(q => <g key={q.sd}><InWorld c={c} who={(['c4', 'c1', 'g4', 'alish', 'c3', 'c2'] as Who[])[q.sd]} X={q.X} Z={q.Z} t={t} walk={.8} ph={q.sd * .37} back dark={.75} seed={q.sd} phone={q.sd % 2 ? 1 : -1} />
-      {(() => { const [x, y] = p(q.X + 40, -120, q.Z); return <Torch x={x} y={y} ang={Math.atan2(940 - 120 - y, 540 - x)} len={Math.max(120, 330 * p(0, 0, q.Z)[2])} w={.16} id={'tn' + q.sd} o={.8} />; })()}</g>)}
+      {(() => { const [x, y] = p(q.X + 40, -120, q.Z), f = p(q.X * .6, 0, q.Z + 380); return <g><ellipse cx={f[0]} cy={f[1]} rx={90 * f[2]} ry={22 * f[2]} fill="#dfeaff" opacity={.12} style={{ filter: 'blur(8px)', mixBlendMode: 'screen' } as any} />
+        <Torch x={x} y={y} ang={Math.atan2(f[1] - y, f[0] - x)} len={Math.hypot(f[1] - y, f[0] - x) * 1.1} w={.2} id={'tn' + q.sd} o={.6} /></g>; })()}</g>)}
     {/* капли с потолка */}{Array.from({ length: 6 }, (_, i) => { const a = ((t * 1.3 + hash(i)) % 1); return <rect key={i} x={200 + hash(i + 3) * 680} y={300 + a * 1200} width={2} height={18} fill="#9ab0c8" opacity={.4 * (1 - a)} />; })}
   </svg></AbsoluteFill></Film>); };
 

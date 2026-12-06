@@ -34,14 +34,14 @@ export const walkArms = (t: number, sw: number, sp = 1.9, ph = 0, phone: 0 | 1 |
 
 // персонаж в мире: X,Z — место на полу; s — доп. масштаб; рост в рисунке ≈ 1130 px при s=1 (макушка −130 … стопа 1000)
 export const InWorld: React.FC<{ c: Cam; who: Who; X: number; Z: number; Y?: number; t: number; walk?: number; sp?: number; ph?: number; phone?: 0 | 1 | -1;
-  expr?: Expr; look?: [number, number]; hx?: number; back?: boolean; dark?: number; talk?: boolean; arms?: [ArmT?, ArmT?]; seed?: number; outfit?: 'jacket' | 'base'; rimId?: string; lean?: number }> =
-  ({ c, who, X, Z, Y = 0, t, walk = 0, sp = 1.9, ph = 0, phone = 0, expr, look, hx, back, dark = .85, talk, arms, seed = 1, outfit, rimId = 'rimCold', lean }) => {
+  expr?: Expr; look?: [number, number]; hx?: number; back?: boolean; dark?: number; talk?: boolean; arms?: [ArmT?, ArmT?]; seed?: number; outfit?: 'jacket' | 'base'; rimId?: string; lean?: number; pose?: 'stand' | 'sit' | 'crouch' }> =
+  ({ c, who, X, Z, Y = 0, t, walk = 0, sp = 1.9, ph = 0, phone = 0, expr, look, hx, back, dark = .85, talk, arms, seed = 1, outfit, rimId = 'rimCold', lean, pose }) => {
   const [x, y, k] = P(c)(X, Y, Z); const s = k * 175 / 1130; if (s < .01 || s > 6) return null;
   const rig = walk ? walkRig(t, 110, sp, ph, walk) : undefined;
   return (<g>
     <ellipse cx={x} cy={y} rx={150 * s} ry={22 * s} fill="#000" opacity={.45} />
     <Person who={who} x={x} y={y - 1000 * s} s={s} t={t + seed} rig={rig} arms={arms || (walk || phone ? walkArms(t, 110, sp, ph, phone, walk || .2) : undefined)}
-      expr={expr} look={look} hx={hx} backView={back} L={{ dark }} talk={talk} seed={seed} outfit={outfit} rimId={rimId} lean={lean} /></g>); };
+      expr={expr} look={look} hx={hx} backView={back} L={{ dark }} talk={talk} seed={seed} outfit={outfit} rimId={rimId} lean={lean} pose={pose} /></g>); };
 
 // ── небо Алматы ночью: градиент, звёзды, горы Заилийского Алатау со снегом под луной (одна рисовка во всех планах)
 export const Sky: React.FC<{ h: number; t: number; moon?: [number, number]; id: string }> = ({ h, t, moon = [820, 260], id }) => (<g>
@@ -105,13 +105,19 @@ export const Car: React.FC<{ c: Cam; X: number; Z: number; col: string; front?: 
   return (<g>
     <ellipse cx={(fx + bx) / 2} cy={(fy + by) / 2} rx={(W + 30) * (s + kb) / 2} ry={18 * s} fill="#000" opacity={.5} />
     {/* бок (виден, если машина сбоку от камеры) */}
-    <path d={poly([p(X + side * W, Y - 20, zf), p(X + side * W, Y - 95, zf + 40), p(X + side * W * .8, Y - H, zf + 150), p(X + side * W * .8, Y - H, zb - 90), p(X + side * W, Y - 95, zb), p(X + side * W, Y - 20, zb)])} fill={mix(col, '#000', .45)} />
+    <path d={poly([p(X + side * W, Y - 20, zf), p(X + side * W, Y - 95, zf + 40), p(X + side * W * .8, Y - H, zf + 150), p(X + side * W * .8, Y - H, zb - 90), p(X + side * W, Y - 95, zb), p(X + side * W, Y - 20, zb)])} fill={mix(col, '#000000', .45)} />
     {/* крыша назад */}
     <path d={poly([p(X - W * .8, Y - H, zf + 150), p(X + W * .8, Y - H, zf + 150), p(X + W * .8, Y - H, zb - 90), p(X - W * .8, Y - H, zb - 90)])} fill={mix(col, '#c8d4f0', .12)} />
     <g transform={`translate(${fx},${fy}) scale(${s})`}>
       {/* колёса */}<rect x={-W - 4} y={-46} width={34} height={46} rx={8} fill="#07080c" /><rect x={W - 30} y={-46} width={34} height={46} rx={8} fill="#07080c" />
       {/* корпус спереди/сзади */}<path d={`M${-W},-30 L${-W},-92 Q${-W},-102 ${-W + 12},-104 L${W - 12},-104 Q${W},-102 ${W},-92 L${W},-30 Q0,-24 ${-W},-30Z`} fill={col} />
+      {/* объём кузова: тень снизу, блик по верхней кромке, бампер, зеркала */}
+      <path d={`M${-W},-30 L${-W},-58 L${W},-58 L${W},-30 Q0,-24 ${-W},-30Z`} fill="#000000" opacity={.35} />
+      <path d={`M${-W + 10},-102 L${W - 10},-102`} stroke="#ffffff" strokeWidth={3} opacity={.35} />
+      <rect x={-W - 4} y={-36} width={2 * W + 8} height={12} rx={5} fill={mix(col, '#000000', .6)} />
+      {[-1, 1].map(sx => <path key={'mr' + sx} d={`M${sx * W * .82},-112 l${sx * 22},-6 l0,14 l${-sx * 18},4Z`} fill={mix(col, '#000000', .3)} />)}
       <path d={`M${-W * .82},-104 L${-W * .62},${-H} L${W * .62},${-H} L${W * .82},-104Z`} fill={front ? '#0d1424' : '#0d1424'} />
+      <path d={`M${-W * .82},-104 L${-W * .62},${-H} L${W * .62},${-H} L${W * .82},-104Z`} fill="none" stroke={mix(col, '#000000', .5)} strokeWidth={5} />
       <path d={`M${-W * .55},${-H + 6} L${-W * .2},${-H + 6} L${-W * .5},-108Z`} fill="#8aa0d0" opacity={.15} />
       {inside && <g opacity={.7}><circle cx={W * (front ? .3 : -.3)} cy={-H + 30} r={16} fill="#2a2420" /><path d={`M${W * (front ? .3 : -.3) - 22},-104 Q${W * (front ? .3 : -.3)},-130 ${W * (front ? .3 : -.3) + 22},-104Z`} fill="#1a1a22" /></g>}
       {front ? <>{/* фары и решётка */}
@@ -144,7 +150,7 @@ export const Walker: React.FC<{ c: Cam; X: number; Z: number; t: number; seed: n
   const lg = Math.sin(ph) * 14;
   return (<g transform={`translate(${x},${y}) scale(${s})`}>
     <ellipse cx={0} cy={0} rx={50} ry={8} fill="#000" opacity={.4} />
-    <path d={`M-14,-140 L${-12 + lg * .3},0 L${-2 + lg * .3},0 L0,-120 L${2 - lg * .3},0 L${12 - lg * .3},0 L14,-140Z`} fill={mix(col, '#000', .3)} />
+    <path d={`M-14,-140 L${-12 + lg * .3},0 L${-2 + lg * .3},0 L0,-120 L${2 - lg * .3},0 L${12 - lg * .3},0 L14,-140Z`} fill={mix(col, '#000000', .3)} />
     <path d={`M${-34 * bw},-138 Q${-36 * bw},-226 0,-232 Q${36 * bw},-226 ${34 * bw},-138 Q0,-128 ${-34 * bw},-138Z`} fill={col} transform={`scale(1,${h})`} transform-origin="0 -140" />
     <circle cx={dir * 4} cy={-252 * h} r={24} fill={mix(col, '#4a3a30', .4)} />
     {phone && <><circle cx={22 + dir * 6} cy={-180 * h} r={6} fill="#fff" /><circle cx={22 + dir * 6} cy={-180 * h} r={40} fill="#e8f2ff" opacity={.18 + .06 * Math.sin(t * 9 + seed)} /></>}
