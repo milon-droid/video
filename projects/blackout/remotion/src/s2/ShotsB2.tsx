@@ -11,7 +11,8 @@ import { spr } from '../anim';
 import { Frame2, tk, ShotP } from './common2';
 import { VO_AT } from './timeline.mjs';
 import { P, Cam, ease, win, clamp, lerp, mix, noise, hash, handheld, InWorld, Walker, Torch, poly, shake, Car, HeadBeam, Mountains, Sky, EndFacade } from './kit';
-import { StreetSet, TruckFront, Tree, FgLeaves } from './sets2';
+import { StreetSet, Street3D, TruckFront, Tree, FgLeaves } from './sets2';
+import { PLATES } from './plates';
 import { Facade3, Front3, Haze } from './city3';
 import { Close } from './ShotsA2';
 
@@ -102,27 +103,27 @@ export const Yard: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: 0, y: -
 // ── 15. ВТОРОЙ ИСТРЕБИТЕЛЬ над проспектом Абая (снизу, с запада — слева направо): тень, тряска, люди пригибаются → Алихан ──
 export const Jet2: React.FC<ShotP> = ({ t, T }) => { const a4 = VO_AT('a4') - (T - t) - .1;
   if (t >= a4) return <Close t={t} T={T} who="alik" expr="worried" look={[-.5, -.6]} s={1.9} bg={[1600, 700]} lt={a4} key2="j2" out />;
-  const c: Cam = { x: 0, y: -170, z: -400, f: 700, cy: 1500 }; const k = ease(t, 0, 1.6); const [sx, sy] = shake(t, .35, .8, 10); const duck = ease(t, .3, .7) - ease(t, 1.6, 2.4) * .7;
+  const c: Cam = PLATES.jet.cam(t); const k = ease(t, 0, 1.6); const [sx, sy] = shake(t, .35, .8, 10); const duck = ease(t, .3, .7) - ease(t, 1.6, 2.4) * .7;
   const jx = lerp(-500, 1700, k), jy = lerp(620, 380, k);
   return (<AbsoluteFill><Frame2 bg="#05070e" id="j2"><g transform={`translate(${sx},${sy})`}>
-    <StreetSet c={c} t={t} id="j2" wind={duck}>
+    <Street3D id="jet" t={t} wind={duck}>
       <g transform={`translate(0,${duck * 30})`}><Depth items={[...crowd(c, t, 30, 2, 200, 3500), ...nearPeople(c, t, [['c1', -220, 300, 1], ['g4', 250, 450, -1], ['c3', -60, 800, 1]])]} /></g>
-    </StreetSet>
+    </Street3D>
     <g transform={`translate(${jx},${jy}) rotate(-6) scale(2.1)`}><JetFlame t={t} len={1.1} /><JetBody t={t} /></g>
     {/* тень самолёта бежит по фасадам */}<rect x={jx - 900} y={0} width={500} height={1920} fill="#000" opacity={.25 * win(t, .2, 1.4)} style={{ filter: 'blur(40px)' }} />
   </g></Frame2></AbsoluteFill>); };
 
 // ── 16. ПРОСПЕКТ: панорама вправо — толпа с фонариками, мёртвые светофоры, поток машин с фарами ──
-export const Avenue: React.FC<ShotP> = ({ t }) => { const c: Cam = { x: lerp(-220, 220, ease(t, 0, 4)), y: -165, z: -250, f: 900, cy: 1150 };
+export const Avenue: React.FC<ShotP> = ({ t }) => { const c: Cam = PLATES.avenue.cam(t);
   const cars = [[-420, 1600, '#8a8a90', 1], [-430, 2900, '#2a3a5a', 1], [-400, 4400, '#5a2a2a', 1], [380, 1250, '#9a9aa0', 0], [400, 2500, '#3a4a3a', 0], [390, 4100, '#5a5a6a', 0]] as const;
-  return (<AbsoluteFill><Frame2 bg="#05070e" id="av"><StreetSet c={c} t={t} id="av" zx={2300} lights={cars.filter(q => q[3]).map(([X, Z]) => ({ X, Z: Z - t * 120 }))}>
+  return (<AbsoluteFill><Frame2 bg="#05070e" id="av"><Street3D id="avenue" t={t}>
     <Depth items={[...cars.map(([X, Z, col, f], i) => ({ z: Z - (f ? t * 120 : -t * 60), el: <g key={'c' + i}>{f ? <HeadBeam c={c} X={X} Z={Z - t * 120} id="av" /> : null}<Car c={c} X={X} Z={Z - (f ? t * 120 : -t * 60)} col={col} front={!!f} t={t} id="av" brake={f ? 0 : 1} /></g> })),
       ...crowd(c, t, 46, 0, 150, 4200), ...nearPeople(c, t, [['c1', -210, 260, 1], ['c3', 240, 420, -1], ['g4', -420, 900, 1], ['c4', 130, 1300, -1]])]} />
-  </StreetSet></Frame2></AbsoluteFill>); };
+  </Street3D></Frame2></AbsoluteFill>); };
 // толпа: силуэты с фонариками на тротуарах и прямо на дороге (город вышел на улицы)
 export const crowd = (c: Cam, t: number, n: number, seed: number, z0: number, z1: number, run = 0) => Array.from({ length: n }, (_, i) => { const k = i + seed * 100;
   const road = run > 0 && hash(k + 9) < .35; // по проезжей части — только когда разбегаются от самосвала
-  const X = road ? (hash(k) - .5) * 1300 : (hash(k) > .5 ? 1 : -1) * (760 + hash(k + 4) * 360); const Z = z0 + hash(k + 2) * (z1 - z0) - t * (hash(k + 5) - .5) * 160;
+  const X = road ? (hash(k) - .5) * 1300 : (hash(k) > .5 ? 1 : -1) * (920 + hash(k + 4) * 280); const Z = z0 + hash(k + 2) * (z1 - z0) - t * (hash(k + 5) - .5) * 160;
   return { z: Z, el: <Walker key={'w' + k} c={c} X={X + Math.sin(t + i) * 15} Z={Z} t={t} seed={k} run={run} /> }; });
 // ближние прохожие — тем же ригом, что герои (как люди на экранах в с.1)
 export const nearPeople = (c: Cam, t: number, list: [Who, number, number, number][]) => list.map(([w, X, Z, ph], i) => ({ z: Z, el: <InWorld key={'n' + i} c={c} who={w} X={X} Z={Z - t * 40} t={t} walk={1} ph={i * .3} seed={i + 5} dark={.75} phone={ph as any} expr="worried" look={[ph * -.4, -.1]} /> }));
@@ -132,8 +133,8 @@ export const Depth: React.FC<{ items: { z: number; el: React.ReactNode }[] }> = 
 export const Cross: React.FC<ShotP> = ({ t, T }) => { const b3 = VO_AT('b3') - (T - t) - .1;
   if (t >= b3) return <Close t={t} T={T} who="beka" expr="annoyed" look={[.6, 0]} s={1.9} bg={[1300, 900]} lt={b3} key2="cb" out
     arms={[{ hand: [-90, 540], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#dff0ff' }, { hand: [260, 220], pose: 'point_side', hint: [1, .2] }]} />;
-  const c: Cam = { x: 120, y: -140, z: 150, f: 900, cy: 1180 }; const [jx, jy] = handheld(t, 5, 'cr'); const nose = lerp(820, 640, ease(t, 0, .4));
-  return (<AbsoluteFill><Frame2 bg="#05070e" id="cr"><g transform={`translate(${jx},${jy})`}><StreetSet c={c} t={t} id="cr" zx={900} lights={[{ X: 180, Z: nose, r: 90 }]}>
+  const c: Cam = PLATES.cross.cam(t); const [jx, jy] = handheld(t, 5, 'cr'); const nose = lerp(820, 640, ease(t, 0, .4));
+  return (<AbsoluteFill><Frame2 bg="#05070e" id="cr"><g transform={`translate(${jx},${jy})`}><Street3D id="cross" t={t}>
     <Car c={c} X={-300} Z={2600} col="#3a3a44" t={t} id="cr" />
     <HeadBeam c={c} X={180} Z={nose} id="cr" len={900} />
     {/* бегущие перед бампером */}{[0, 1, 2].map(i => <Walker key={i} c={c} X={lerp(-900, 900, ((t * .45 + i * .33) % 1))} Z={nose - 150 - i * 50} t={t} seed={i + 11} run={1} dir={1} />)}
@@ -142,20 +143,20 @@ export const Cross: React.FC<ShotP> = ({ t, T }) => { const b3 = VO_AT('b3') - (
     {(() => { const [x, y, k] = P(c)(150, -128, nose + 160); return <g><clipPath id="crWS"><path d={poly([P(c)(180 - 74, -104, nose + 30), P(c)(180 - 56, -145, nose + 150), P(c)(180 + 56, -145, nose + 150), P(c)(180 + 74, -104, nose + 30)])} /></clipPath>
       <g clipPath="url(#crWS)"><Person who="c2" x={x} y={y - 260 * k * .7} s={k * .7} t={t} expr="annoyed" talk={tk('man', T)} seed={4} look={[0, 0]} L={{ dark: .5 }} rimId="rimCold"
         arms={[{ hand: [-150, 200 + Math.sin(t * 14) * 30], pose: 'open_palm', hint: [-1, -.3] }, { hand: [100, 460], pose: 'fist' }]} /></g></g>; })()}
-  </StreetSet></g></Frame2></AbsoluteFill>); };
+  </Street3D></g></Frame2></AbsoluteFill>); };
 
 // ── 18. ТАКСИ: Диас кидается к машине с шашечкой → внутри незнакомый старик → лицо Диаса падает ──
 export const Taxi: React.FC<ShotP> = ({ t, T }) => { const d5 = VO_AT('d5') - (T - t), a5 = VO_AT('a5') - (T - t) - .1;
   if (t >= a5) return <Close t={t} T={T} who="dias" expr="sad" look={[-.4, .3]} s={1.95} bg={[1500, 900]} outfit="jacket" lt={a5} key2="tx" out />;
-  const c: Cam = { x: 200, y: -150, z: 100, f: 900, cy: 1150 }; const run = ease(t, 0, .9); const [jx, jy] = handheld(t, 5, 'tx');
+  const c: Cam = PLATES.taxi.cam(t); const run = ease(t, 0, .9); const [jx, jy] = handheld(t, 5, 'tx');
   const inside = t > d5 + .3;
-  return (<AbsoluteFill><Frame2 bg="#05070e" id="tx"><g transform={`translate(${jx},${jy}) translate(640,1100) scale(${lerp(1, 1.5, ease(t, .6, 1.6))}) translate(-640,-1100)`}><StreetSet c={c} t={t} id="tx">
+  return (<AbsoluteFill><Frame2 bg="#05070e" id="tx"><g transform={`translate(${jx},${jy}) translate(640,1100) scale(${lerp(1, 1.5, ease(t, .6, 1.6))}) translate(-640,-1100)`}><Street3D id="taxi" t={t}>
     <Car c={c} X={-200} Z={2400} col="#2a2a30" t={t} id="tx" front={false} brake={1} />
     <Car c={c} X={330} Z={1000} col="#f0f0ea" taxi t={t} id="tx" front={false} brake={1} inside="g2" />
     {inside && (() => { const [x, y, k] = P(c)(330, -120, 1440); return <g><circle cx={x} cy={y} r={20 * k} fill="#8a6a50" /><path d={`M${x - 26 * k},${y - 10 * k} Q${x},${y - 34 * k} ${x + 26 * k},${y - 10 * k}`} fill="#d8d8d4" /></g>; })()}
     <InWorld c={c} who="dias" X={lerp(0, 170, run)} Z={lerp(330, 720, run)} t={t} walk={run < 1 ? 1.2 : 0} sp={3} back dark={.7} outfit="jacket" seed={1}
       arms={run >= 1 ? [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [150, 160 + (t > d5 - .2 && t < d5 + .3 ? Math.sin(t * 40) * 20 : 0)], pose: 'fist', hint: [1, -.2] }] : undefined} />
-  </StreetSet></g></Frame2></AbsoluteFill>); };
+  </Street3D></g></Frame2></AbsoluteFill>); };
 
 // ── 19. ЧАСЫ БЕКИ: «НЕТ СЕТИ», звонок маме не проходит → Бека ──
 export const BWatch: React.FC<ShotP> = ({ t, T }) => { const b4 = VO_AT('b4') - (T - t) - .15;
@@ -167,38 +168,38 @@ export const BWatch: React.FC<ShotP> = ({ t, T }) => { const b4 = VO_AT('b4') - 
         <g transform="rotate(90) scale(.6)"><WatchFace t={t} mode={t < .9 ? 'calling' : 'nonet'} wrist={232} /></g></CloseArm></g></Frame2></AbsoluteFill>); };
 
 // ── 20. СКЛОН БАЙТУРСЫНОВА: четверо идут вниз, к нам (камера пятится); «у машин свой ток. Пока.» ──
-export const Down: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: 30, y: -165, z: -700 - t * 70, f: 1000, cy: 1180, slope: .04, sz: 600 };
-  return (<AbsoluteFill><Frame2 bg="#05070e" id="dn"><StreetSet c={c} t={t} id="dn" lights={[{ X: -380, Z: 4200 - t * 300 }]}>
+export const Down: React.FC<ShotP> = ({ t, T }) => { const c: Cam = PLATES.down.cam(t);
+  return (<AbsoluteFill><Frame2 bg="#05070e" id="dn"><Street3D id="down" t={t}>
     <HeadBeam c={c} X={-380} Z={4200 - t * 300} id="dn" /><Car c={c} X={-380} Z={4200 - t * 300} col="#4a5a7a" t={t} id="dn" />
     <Car c={c} X={380} Z={2600 + t * 200} col="#6a2a2a" front={false} t={t} id="dn" />
-    {Array.from({ length: 12 }, (_, i) => <Walker key={i} c={c} X={(hash(i) > .5 ? 1 : -1) * (780 + hash(i + 4) * 280)} Z={1400 + hash(i + 2) * 5000} t={t} seed={i + 3} />)}
+    {Array.from({ length: 12 }, (_, i) => <Walker key={i} c={c} X={(hash(i) > .5 ? 1 : -1) * (920 + hash(i + 4) * 260)} Z={1400 + hash(i + 2) * 5000} t={t} seed={i + 3} />)}
     {[...HEROES].reverse().map(([w, X], i) => <InWorld key={w} c={c} who={w} X={X * .6} Z={-470 + (3 - i) * 40 - t * 70} t={t} walk={1} ph={i * .37} seed={i + 1} dark={.65} outfit={OUT(w)}
       expr={tk(w, T) ? 'worried' : 'neutral'} talk={tk(w, T)} look={[w === 'alik' ? .5 : w === 'alish' ? -.4 : 0, 0]} phone={w === 'beka' ? 1 : w === 'alish' ? -1 : 0} />)}
-  </StreetSet></Frame2></AbsoluteFill>); };
+  </Street3D></Frame2></AbsoluteFill>); };
 
 // ── 21. СКРЕЖЕТ сверху: четверо резко оборачиваются — стоп-кадр с наездом ──
 export const Turn: React.FC<ShotP> = ({ t }) => { const turn = ease(t, .15, .45); const fr = t > .6; const z = fr ? lerp(1, 1.12, ease(t, .6, 2.6)) : 1; const tt = fr ? .6 : t;
-  const c: Cam = { x: 30, y: -165, z: -1300, f: 1000, cy: 1180, slope: .04, sz: 600 };
-  return (<AbsoluteFill><AbsoluteFill style={{ transform: `scale(${z})`, filter: fr ? 'saturate(.5) contrast(1.15)' : undefined }}><Frame2 bg="#05070e" id="tu"><StreetSet c={c} t={tt} id="tu">
+  const c: Cam = PLATES.turn.cam(0);
+  return (<AbsoluteFill><AbsoluteFill style={{ transform: `scale(${z})`, filter: fr ? 'saturate(.5) contrast(1.15)' : undefined }}><Frame2 bg="#05070e" id="tu"><Street3D id="turn" t={tt}>
     {[...HEROES].reverse().map(([w, X], i) => <InWorld key={w} c={c} who={w} X={X * .6} Z={-1070 + (3 - i) * 40} t={tt} seed={i + 1} dark={.65} outfit={OUT(w)} back={turn > .5}
       expr="shock" look={[0, -.2]} hx={turn < .5 ? turn * 1.2 : 0} />)}
     {/* вдали, наверху улицы — искры и фары */}{(() => { const [x, y] = P(c)(200, -150, 9000); return <><circle cx={x} cy={y} r={30} fill="#fff8e0" style={{ filter: 'blur(6px)' }} />{Array.from({ length: 8 }, (_, i) => <circle key={i} cx={x + 40 + hash(i + Math.floor(t * 20)) * 40} cy={y + hash(i * 3) * 20} r={3} fill="#ffb030" />)}</>; })()}
-  </StreetSet></Frame2></AbsoluteFill>{fr && <AbsoluteFill style={{ border: '18px solid rgba(229,56,59,.0)', background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 50%, rgba(0,0,0,.6) 100%)' }} />}</AbsoluteFill>); };
+  </Street3D></Frame2></AbsoluteFill>{fr && <AbsoluteFill style={{ border: '18px solid rgba(229,56,59,.0)', background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 50%, rgba(0,0,0,.6) 100%)' }} />}</AbsoluteFill>); };
 
 // ── 22. САМОСВАЛ несётся вниз по склону: задевает припаркованные машины, искры, люди разбегаются ──
 const SPARK = (t: number, x: number, y: number, n: number, k: number, seed: number) => Array.from({ length: n }, (_, i) => { const a = (t * 3 + hash(i + seed)) % 1; const ang = -Math.PI * (.2 + hash(i * 7 + seed) * .6);
   return <path key={seed + '-' + i} d={`M${x + Math.cos(ang) * a * 260 * k},${y + Math.sin(ang) * a * 260 * k + a * a * 200 * k} l${Math.cos(ang) * 18 * k},${Math.sin(ang) * 18 * k}`} stroke="#ffcf60" strokeWidth={3} opacity={1 - a} />; });
-export const Truck: React.FC<ShotP> = ({ t }) => { const Z = lerp(7000, 300, Math.pow(clamp(t / 3.4), 1.6)); const c: Cam = { x: 30, y: -170, z: 0, f: 950, cy: 1150, slope: .045, sz: 600 };
+export const Truck: React.FC<ShotP> = ({ t }) => { const Z = lerp(7000, 300, Math.pow(clamp(t / 3.4), 1.6)); const c: Cam = PLATES.truck.cam(t);
   const sway = Math.sin(t * 5) * 1.5; const hitA = t > .55 && t < 1.2, hitB = t > 1.55 && t < 2.3; const [sx, sy] = shake(t, .55, .6, 6); const [sx2, sy2] = shake(t, 1.55, .6, 8);
-  const parked = [[620, 5200, '#6a6a70'], [620, 3600, '#2a4a6a'], [620, 2300, '#5a3030']] as const;
-  return (<AbsoluteFill><Frame2 bg="#05070e" id="tr"><g transform={`translate(${sx + sx2},${sy + sy2})`}><StreetSet c={c} t={t} id="tr" lights={[{ X: 200, Z, r: 120 }, { X: 320, Z, r: 120 }]}>
+  const parked = [[720, 5200, '#6a6a70'], [720, 3600, '#2a4a6a'], [720, 2300, '#5a3030']] as const;
+  return (<AbsoluteFill><Frame2 bg="#05070e" id="tr"><g transform={`translate(${sx + sx2},${sy + sy2})`}><Street3D id="truck" t={t}>
     {parked.map(([X, PZ, col], i) => { const hit = Z < PZ + 300; return <g key={i} transform={hit ? (() => { const [x, y] = P(c)(X, 0, PZ); return `rotate(${8} ${x} ${y}) translate(${30},0)`; })() : undefined}>
       <Car c={c} X={X + (hit ? 80 : 0)} Z={PZ} col={col} front={false} on={0} t={t} id="tr" /></g>; })}
     <Depth items={crowd(c, t, 24, 3, 600, 5000, 1).map(q => ({ ...q, el: <g key={q.z} transform={`translate(${(q.z % 2 ? 1 : -1) * t * 90},0)`}>{q.el}</g> }))} />
     <HeadBeam c={c} X={260} Z={Z} id="tr" len={2600} o={1.6} />
     <TruckFront c={c} X={260} Z={Z} t={t} id="tr" sway={sway} />
     {(hitA || hitB) && (() => { const [x, y, k] = P(c)(400, -60, Z + 200); return <g>{SPARK(t, x, y, 18, k * 2, hitA ? 1 : 2)}</g>; })()}
-  </StreetSet></g></Frame2></AbsoluteFill>); };
+  </Street3D></g></Frame2></AbsoluteFill>); };
 
 // ── 23. КАБИНА: водитель вцепился в руль (через лобовое стекло) → педаль тормоза проваливается в пол ──
 export const Cab: React.FC<ShotP> = ({ t, T }) => { const pedal = t > 2.0; const [jx, jy] = handheld(t, 7, 'cb'); const blink = Math.sin(t * 14) > 0;
@@ -251,8 +252,8 @@ export const Cab: React.FC<ShotP> = ({ t, T }) => { const pedal = t > 2.0; const
 // ── 24. ФАРЫ В ЛОБ: четверо застыли посреди дороги, свет заливает лица → белое ──
 export const Freeze: React.FC<ShotP> = ({ t, T }) => { const w = ease(t, .2, 2.6); const [sx, sy] = shake(t, 0, 2.6, 4 + w * 8);
   return (<AbsoluteFill><Frame2 bg="#05070e" id="fz"><g transform={`translate(${sx},${sy}) translate(540,900) scale(${1 + w * .12}) translate(-540,-900)`}>
-    <g style={{ filter: 'blur(5px)' }}><StreetSet c={{ x: 0, y: -150, z: -900, f: 950, cy: 1080, slope: -.03, sz: 0 }} t={t} id="fzs" fg={false} lights={[{ X: 0, Z: 200, r: 260 }]}>
-      {Array.from({ length: 10 }, (_, i) => <Walker key={i} c={{ x: 0, y: -150, z: -900, f: 950, cy: 1080, slope: -.03, sz: 0 }} X={(hash(i) > .5 ? 1 : -1) * (780 + hash(i + 4) * 300)} Z={900 + hash(i + 2) * 4000} t={t} seed={i + 30} run={1} dir={hash(i) > .5 ? 1 : -1} />)}</StreetSet></g>
+    <g style={{ filter: 'blur(5px)' }}><Street3D id="freeze" t={t} fg={false}>
+      {Array.from({ length: 10 }, (_, i) => <Walker key={i} c={PLATES.freeze.cam(0)} X={(hash(i) > .5 ? 1 : -1) * (920 + hash(i + 4) * 300)} Z={900 + hash(i + 2) * 4000} t={t} seed={i + 30} run={1} dir={hash(i) > .5 ? 1 : -1} />)}</Street3D></g>
     {/* свет фар падает на асфальт и спины-тени уходят назад */}<path d="M0,1920 L1080,1920 L700,1000 L380,1000Z" fill="#fff4d0" opacity={.12 + w * .1} style={{ filter: 'blur(30px)', mixBlendMode: 'screen' } as any} />
     {HEROES.map(([w2, X], i) => <ellipse key={'sh' + i} cx={540 + X * 2.4} cy={1640} rx={120} ry={30} fill="#000000" opacity={.5} />)}
     {HEROES.map(([w2, X], i) => <Person key={w2} who={w2} x={540 + X * 2.4} y={640 + (i % 2) * 40} s={1.05} t={t} expr="shock" talk={tk(w2, T)} seed={i + 1} look={[0, 0]} outfit={OUT(w2)}

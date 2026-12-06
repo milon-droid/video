@@ -89,7 +89,7 @@ export const build = (scene: string, dem: Dem) => {
       if (r > 1100) { const nn = new THREE.Vector3(g.getAttribute('normal').getX(i), ny, g.getAttribute('normal').getZ(i)); const dif = Math.max(0, nn.dot(BAKE)); c.multiplyScalar(.28 + dif * .95); } else c.multiplyScalar(.55);
       c.lerp(fogC, Math.min(.45, (1 - Math.exp(-r / 30000)) * .65)); cs[i * 3] = c.r; cs[i * 3 + 1] = c.g; cs[i * 3 + 2] = c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(cs, 3));
-    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); root.add(m); }
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); m.userData.ground = true; root.add(m); }
 
   // ── земля: газоны, тротуары, дороги с бордюрами, Арбат с плиткой и розетками
   { const gb = new GB(); D.grass.forEach((s, i) => { if (s.p.length >= 3) polyFlat(gb, s.p, .03, col(s.wood ? '#1a221c' : ['#2a3424', '#3a3222', '#2e3020'][i % 3])); });
@@ -220,9 +220,15 @@ export const build = (scene: string, dem: Dem) => {
       uniforms: { a: { value: col('#030612') }, b: { value: col('#1a2546') }, c: { value: col('#2a3458') } },
       vertexShader: 'varying vec3 vp; void main(){ vp = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
       fragmentShader: 'uniform vec3 a,b,c; varying vec3 vp; void main(){ float h = clamp(vp.y,0.,1.); vec3 col = mix(c, b, smoothstep(0.,.12,h)); col = mix(col, a, smoothstep(.12,.7,h)); gl_FragColor = vec4(col,1.); }' }));
-    sky.renderOrder = -10; root.add(sky);
+    sky.renderOrder = -10; sky.userData.sky = true; root.add(sky);
     const sp: number[] = []; for (let i = 0; i < 2500; i++) { const u = hash(i * 1.1), v = hash(i * 2.3) * .9 + .06; const a = u * Math.PI * 2, e = Math.asin(v); sp.push(Math.cos(a) * Math.cos(e) * 40000, Math.sin(e) * 40000, Math.sin(a) * Math.cos(e) * 40000); }
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); root.add(new THREE.Points(sg, new THREE.PointsMaterial({ size: 2.2, sizeAttenuation: false, color: '#c8d4ff', map: dotTex(), transparent: true, opacity: .8, fog: false, depthWrite: false })));
     const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTex(), fog: false, depthWrite: false })); moon.position.copy(MOON.clone().multiplyScalar(38000)); moon.scale.setScalar(2600); root.add(moon); }
+  root.children.slice(-2).forEach(o => { o.userData.sky = true; }); // звёзды и луна
+  // для 2,5Д-слоёв: «земля» — меши, все вершины которых лежат у поверхности города (асфальт, газоны, зебры, разметка)
+  root.updateMatrixWorld(true); const v = new THREE.Vector3();
+  root.traverse(o => { const m = o as THREE.Mesh; if (!m.isMesh || (m as any).isInstancedMesh || o.userData.sky || o.userData.ground) return; const p = m.geometry.getAttribute('position'); if (!p) return;
+    const st = Math.max(1, Math.floor(p.count / 4000)); let n = 0, k = 0; for (let i = 0; i < p.count; i += st) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); n++; if (Math.abs(v.y - ty(v.x, -v.z)) < .5) k++; }
+    if (k > n * .9) o.userData.ground = true; }); // бордюры и редкие столбики в слитом меше «земли» — допускаем
   return { root, ARB };
 };

@@ -24,11 +24,11 @@ export const facadeAtlas = (sty: Sty, seed: number) => {
       g.fillStyle = 'rgba(255,250,235,.9)'; g.beginPath(); g.moveTo(wx - 8, wy - 4); g.lineTo(wx + W / 2, wy - 22); g.lineTo(wx + W + 8, wy - 4); g.closePath(); g.fill(); // сандрик
       g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(wx - 8, wy - 4, W + 16, 3); }
     g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(wx - 5, wy - 5, W + 10, H + 10); // откос
-    const gl = g.createLinearGradient(wx, wy, wx + W, wy + H); const cur = hs > .62; const lit = hs < .1; const dark = hs > .9;
+    const gl = g.createLinearGradient(wx, wy, wx + W, wy + H); const cur = hs > .62; const lit = hs < .035; const dark = hs > .9; /* блэкаут: электричества нет — редкие свечи, не горящие окна */
     gl.addColorStop(0, dark ? '#080a10' : '#2a3a5a'); gl.addColorStop(.5, dark ? '#0a0c14' : '#121a2c'); gl.addColorStop(1, '#0a0e18'); g.fillStyle = gl; g.fillRect(wx, wy, W, H);
     if (cur) { g.fillStyle = hash(hs * 9) > .5 ? 'rgba(170,150,130,.55)' : 'rgba(120,110,130,.5)'; g.fillRect(wx, wy, W * .3, H); g.fillRect(wx + W * .7, wy, W * .3, H); }
-    if (lit) { const R = g.createRadialGradient(wx + W * .5, wy + H * .75, 2, wx + W * .5, wy + H * .7, W * .7); R.addColorStop(0, '#ffd08a'); R.addColorStop(1, '#3a2410'); g.fillStyle = R; g.fillRect(wx, wy, W, H);
-      const E = ge.createRadialGradient(wx + W * .5, wy + H * .75, 2, wx + W * .5, wy + H * .7, W * .75); E.addColorStop(0, 'rgba(255,190,110,1)'); E.addColorStop(1, 'rgba(120,60,20,.25)'); ge.fillStyle = E; ge.fillRect(wx, wy, W, H); }
+    if (lit) { const cx = wx + W * (.3 + hash(hs * 7) * .4), cy = wy + H * .8; const R = g.createRadialGradient(cx, cy, 1, cx, cy, W * .3); R.addColorStop(0, '#ffd08a'); R.addColorStop(1, 'rgba(58,36,16,0)'); g.fillStyle = R; g.fillRect(wx, wy, W, H);
+      const E = ge.createRadialGradient(cx, cy, 1, cx, cy, W * .22); E.addColorStop(0, 'rgba(255,190,110,.9)'); E.addColorStop(1, 'rgba(120,60,20,0)'); ge.fillStyle = E; ge.fillRect(wx, wy, W, H); } // свеча на подоконнике
     g.fillStyle = '#e8e4dc'; g.fillRect(wx + W / 2 - 2, wy, 4, H); g.fillRect(wx, wy + H * .32, W, 3); g.strokeStyle = '#e8e4dc'; g.lineWidth = 3; g.strokeRect(wx, wy, W, H); // рамы
     g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(wx - 7, wy + H + 4, W + 14, 6); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(wx - 7, wy + H + 10, W + 14, 4); // подоконник
     if (!lit && !dark && hash(hs * 5) > .5) { g.fillStyle = 'rgba(160,180,220,.16)'; g.beginPath(); g.moveTo(wx, wy + H * .6); g.lineTo(wx + W * .55, wy); g.lineTo(wx + W * .8, wy); g.lineTo(wx, wy + H); g.fill(); } // блик неба
@@ -91,7 +91,7 @@ export const hotelTex = () => { const N = 8, C = 128; const [c, g] = cv(N * C, N
     g.fillStyle = '#9a9ca4'; g.fillRect(x + 12, y + 12, C - 24, C - 24); // откос ниши (тень)
     g.fillStyle = '#20283a'; g.fillRect(x + 20, y + 16, C - 34, C - 30);
     const gl = g.createLinearGradient(x, y, x + C, y + C); gl.addColorStop(0, hs > .5 ? '#3a4a6a' : '#1a2234'); gl.addColorStop(1, '#0c1018'); g.fillStyle = gl; g.fillRect(x + 26, y + 22, C - 46, C - 52);
-    if (hs < .07) { g.fillStyle = '#ffc070'; g.fillRect(x + 26, y + 22, C - 46, C - 52); ge.fillStyle = 'rgba(255,180,100,.9)'; ge.fillRect(x + 26, y + 22, C - 46, C - 52); }
+    if (hs < .02) { g.fillStyle = '#ffc070'; g.fillRect(x + 26, y + 22, C - 46, C - 52); ge.fillStyle = 'rgba(255,180,100,.9)'; ge.fillRect(x + 26, y + 22, C - 46, C - 52); }
     g.fillStyle = 'rgba(230,232,236,.9)'; g.fillRect(x + 14, y + C - 44, C - 28, 5); for (let m = 0; m < 7; m++) g.fillRect(x + 18 + m * 15, y + C - 44, 2, 30); // перила
     g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x + 12, y + 12, C - 24, 6); }
   return { map: tex(c), em: tex(ce) }; };

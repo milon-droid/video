@@ -1,4 +1,5 @@
 // «Блэкаут» с.2 «Хаос на улицах»: планы по Sequence, поверх — HUD, субтитры, зерно (как S1); звук — готовый микс s2-mix.wav
+import { MODE } from './plates';
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import '../fonts';
@@ -18,7 +19,7 @@ const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVide
   const cur = (SHOTS as any[]).find(s => T >= s.a && T < s.b) || SHOTS[SHOTS.length - 1]; const ck = clockAt(T); const hud = !NO_HUD.includes(cur.id) && ck.clock;
   return (<AbsoluteFill>{!['title', 'end', 'cta', 'white', 'phone'].includes(cur.id) && <BottomShade />}{hud && <Hud t={T} clock={ck.clock} net={ck.net} flash={false} />}
     <Captions t={T} caps={CAPS as any} top={cur.id === 'phone' ? 1700 : 1330} /><Post t={T} /></AbsoluteFill>); };
-export const S2: React.FC<{ audio?: boolean }> = ({ audio = true }) => { const { fps, width } = useVideoConfig(); LIP.fn = mouth;
+export const S2: React.FC<{ audio?: boolean; look?: '3d' | '25' }> = ({ audio = true, look = '3d' }) => { const { fps, width } = useVideoConfig(); LIP.fn = mouth; MODE.v = look;
   return (<AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}><div style={{ position: 'absolute', width: 1080, height: 1920, transform: `scale(${width / 1080})`, transformOrigin: '0 0', overflow: 'hidden' }}>
     {(SHOTS as any[]).map(s => <Sequence key={s.id} name={s.id} from={Math.round(s.a * fps)} durationInFrames={Math.max(1, Math.round((s.b - s.a) * fps))}><ShotAt id={s.id} a={Math.round(s.a * fps) / fps} dur={s.b - s.a} /></Sequence>)}
     <Overlay /></div>{audio && <Audio src={staticFile('s2-mix.wav')} />}</AbsoluteFill>); };

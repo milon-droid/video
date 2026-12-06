@@ -20,6 +20,7 @@ import { S2, S2_FRAMES } from "./s2/S2";
 import { Reel, REEL_FRAMES } from "./s2/Reel";
 import { WorldTest, WT_FRAMES } from "./s2/WorldTest";
 import { World3D, S3_FRAMES } from "./s3d/World3D";
+import { S3Plate, plateFrames, S3Layers, LAYERS_FRAMES } from "./s3d/Plate";
 import { Ep1Cover } from "./ep1/Cover";
 import { Ep2, EP2_FRAMES } from "./ep2/Ep2";
 import { V4Test } from "./v4/Test";
@@ -55,7 +56,10 @@ export const RemotionRoot: React.FC = () => (<>
   <Composition id="S2Reel" component={Reel} durationInFrames={REEL_FRAMES} fps={30} width={720} height={1280} />
   <Composition id="S2World" component={WorldTest} durationInFrames={WT_FRAMES} fps={30} width={720} height={1280} />
   <Composition id="S3World" component={World3D} durationInFrames={S3_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="S3Plate" component={S3Plate} durationInFrames={1} fps={30} width={720} height={1280} defaultProps={{ id: "avenue" }} calculateMetadata={({ props }) => ({ durationInFrames: plateFrames(props.id) })} />
+  <Composition id="S3Layers" component={S3Layers} durationInFrames={LAYERS_FRAMES} fps={30} width={1008} height={1792} />
   <Composition id="S2-mute" component={S2} defaultProps={{ audio: false }} durationInFrames={S2_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="S2-mute-25" component={S2} defaultProps={{ audio: false, look: "25" as const }} durationInFrames={S2_FRAMES} fps={30} width={720} height={1280} />
   <Still id="Chars2" component={Chars2} width={1080} height={1920} />
   <Composition id="Street2" component={Street2} durationInFrames={90} fps={30} width={1080} height={1920} />
   <Still id="CharTest" component={CharTest} width={1080} height={1920} />

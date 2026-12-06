@@ -10,7 +10,7 @@ import { ChatScreen, ARU_HIST, ARU_TAXI } from '../s1/ui';
 import { spr } from '../anim';
 import { Frame2, tk, ShotP } from './common2';
 import { VO_AT, D } from './timeline.mjs';
-import { StreetSet } from './sets2';
+import { PlateImg } from './sets2';
 import { P, Cam, ease, win, clamp, lerp, mix, noise, hash, handheld, InWorld, Walker, Torch, poly, shake } from './kit';
 
 // размытая тёмная кухня за героями (как в с.1 «go»/«confess»), v2: кухня различима, огоньки свечей, лунный луч из окна, пыль в луче
@@ -22,7 +22,7 @@ const KBG: React.FC<{ t: number; cx?: number; cy?: number; z?: number; blur?: nu
   </g>;
 // улица за героем в крупном плане: тот же проспект, сильно размыт; фары и фонарики — боке
 const StreetBG: React.FC<{ t: number; pan: number }> = ({ t, pan }) => { const c: Cam = { x: (pan - 1500) * .6, y: -165, z: -300, f: 900, cy: 1250 };
-  return <g><g style={{ filter: 'blur(10px) brightness(1.1)' }}><StreetSet c={c} t={t} id="sbg" fg={false} lights={[{ X: -400, Z: 2400 }, { X: 380, Z: 3600 }]} /></g>
+  return <g><g transform={`translate(${-(pan - 1500) * .3},0) translate(540,960) scale(1.15) translate(-540,-960)`} style={{ filter: 'brightness(1.1)' }}><PlateImg id="avenue" t={0} blur={10} /></g>
     {Array.from({ length: 12 }, (_, i) => { const x = (hash(i * 3) * 1300 - 100 + t * 30 * (hash(i) - .5)), y = 1050 + hash(i + 9) * 380, r = 30 + hash(i + 4) * 50, w = i % 4 === 0;
       return <circle key={i} cx={x} cy={y} r={r} fill={w ? '#ffe9b8' : i % 4 === 1 ? '#ff4a3a' : '#dfeaff'} opacity={.18 + .08 * Math.sin(t * 2 + i)} style={{ filter: 'blur(6px)', mixBlendMode: 'screen' } as any} />; })}</g>; };
 const OTS: Partial<Record<Who, Who>> = { dias: 'beka', beka: 'alik', alik: 'alish', alish: 'dias' };

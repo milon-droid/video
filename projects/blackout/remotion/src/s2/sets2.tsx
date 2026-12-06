@@ -1,6 +1,8 @@
 // «Блэкаут» с.2 — места серии: улица Байтурсынова (в гору к горам), проспект Абая, двор, лестница, метро, тоннель, кабина самосвала.
 // Каждое место — одна сцена в мире (см): общий, средний и крупный план — та же сцена с другой камерой.
-import React from 'react';
+import React, { useMemo } from 'react';
+import { continueRender, delayRender, staticFile } from 'remotion';
+import { PLATES, MODE, LAYER_IDS, LAYER_KINDS, O25 } from './plates';
 import { Facade3, Road3, Haze, fog, BType } from './city3';
 import { Cam, P, poly, Sky, Mountains, SideFacade, EndFacade, Road, TrafficLight, hash, mix, clamp, lerp, noise } from './kit';
 
@@ -80,3 +82,27 @@ export const TruckFront: React.FC<{ c: Cam; X: number; Z: number; t: number; id:
     {lights > 0 && <g style={{ mixBlendMode: 'screen' } as any}>{[-1, 1].map(sx => { const [hx, hy] = p(X + sx * (W - 36), -143, Z);
       return <circle key={sx} cx={hx} cy={hy} r={Math.max(10, 170 * s)} fill={`url(#${id}hl)`} opacity={lights} />; })}</g>}
   </g>); };
+
+// ── 3D-подложка вместо нарисованной улицы: кадр 3D-рендера (public/s3d/plates/<id>/<кадр>.jpeg) + герои и машины 2D поверх
+// Камеру плана брать из PLATES[id].cam — тогда ноги героев стоят на 3D-асфальте.
+const plateSrc = (id: string, t: number) => { const n = Math.max(0, Math.min(Math.round(PLATES[id].need * 30), Math.round(t * 30))); const last = Math.round(PLATES[id].need * 30); return staticFile(`s3d/plates/${id}/${String(n).padStart(String(last).length, '0')}.jpeg`); }; // Remotion дополняет номер кадра нулями до длины последнего
+const SEEN = new Set<string>();
+const usePlate = (src: string) => { useMemo(() => { if (SEEN.has(src)) return; const h = delayRender('plate ' + src); const im = new Image();
+  im.onload = () => { SEEN.add(src); im.decode().finally(() => continueRender(h)); }; im.onerror = () => continueRender(h); im.src = src; }, [src]); };
+export const PlateImg: React.FC<{ id: string; t: number; blur?: number; dx?: number }> = ({ id, t, blur = 0, dx = 0 }) => { if (MODE.v === '25') return <g style={blur ? { filter: `blur(${blur}px)` } : undefined}>{[0, 1, 2, 3].map(k => <Layer25 key={k} id={id} k={k} t={PLATES[id].t0} />)}</g>;
+  const src = plateSrc(id, t); usePlate(src);
+  return <image href={src} x={dx - (blur ? 60 : 0)} y={blur ? -60 : 0} width={1080 + (blur ? 120 : 0)} height={1920 + (blur ? 120 : 0)} preserveAspectRatio="none" style={blur ? { filter: `blur(${blur}px)` } : undefined} />; };
+// 2,5Д-слой: картинка кадра S3Layers, сдвиг по параллаксу (смещение камеры / глубина слоя); земля — скос от линии горизонта
+const layerSrc = (id: string, k: number) => staticFile(`s3d/layers/${String(LAYER_IDS.indexOf(id) * 4 + k).padStart(2, '0')}.png`);
+const Layer25: React.FC<{ id: string; k: number; t: number }> = ({ id, k, t }) => { const P = PLATES[id]; const src = layerSrc(id, k); usePlate(src);
+  const c = P.cam25(t), c0 = P.cam25(P.t0); const dx = (c.x - c0.x) / 100, cy = c0.cy ?? 960; const W = 1080 * O25, H = 1920 * O25;
+  const img = <image href={src} x={540 - W / 2} y={960 - H / 2} width={W} height={H} preserveAspectRatio="none" />;
+  if (LAYER_KINDS[k] === 'ground') return <g transform={`translate(0,${cy}) skewX(${Math.atan(-dx / (-c0.y / 100)) * 180 / Math.PI}) translate(0,${-cy})`}>{img}</g>;
+  const r = LAYER_KINDS[k] === 'far' ? 120 : LAYER_KINDS[k] === 'mid' ? Math.sqrt(P.dn * P.dm) : P.dn * .6;
+  return <g transform={`translate(${-dx * c0.f / r},0)`}>{img}</g>; };
+export const Street3D: React.FC<{ id: string; t: number; children?: React.ReactNode; fg?: boolean; wind?: number; blur?: number }> = ({ id, t, children, fg = true, wind = 0, blur = 0 }) => (<g>
+  {MODE.v === '25' ? <g style={blur ? { filter: `blur(${blur}px)` } : undefined}><Layer25 id={id} k={0} t={t} /><Layer25 id={id} k={1} t={t} /><Layer25 id={id} k={2} t={t} /></g> : <PlateImg id={id} t={t} blur={blur} />}
+  {children}
+  {MODE.v === '25' && <Layer25 id={id} k={3} t={t} />}
+  {fg && <FgLeaves t={t} seed={id.length} wind={wind} />}
+</g>);
