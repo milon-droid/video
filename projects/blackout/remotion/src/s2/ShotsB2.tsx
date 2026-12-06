@@ -169,7 +169,7 @@ export const BWatch: React.FC<ShotP> = ({ t, T }) => { const b4 = VO_AT('b4') - 
 
 // ── 20. СКЛОН БАЙТУРСЫНОВА: четверо идут вниз, к нам (камера пятится); «у машин свой ток. Пока.» ──
 export const Down: React.FC<ShotP> = ({ t, T }) => { const c: Cam = PLATES.down.cam(t);
-  return (<AbsoluteFill><Frame2 bg="#05070e" id="dn"><Street3D id="down" t={t}>
+  return (<AbsoluteFill><Frame2 bg="#05070e" id="dn"><Street3D id="down" t={t} bright={1.45}>
     <HeadBeam c={c} X={-380} Z={4200 - t * 300} id="dn" /><Car c={c} X={-380} Z={4200 - t * 300} col="#4a5a7a" t={t} id="dn" />
     <Car c={c} X={380} Z={2600 + t * 200} col="#6a2a2a" front={false} t={t} id="dn" />
     {Array.from({ length: 12 }, (_, i) => <Walker key={i} c={c} X={(hash(i) > .5 ? 1 : -1) * (920 + hash(i + 4) * 260)} Z={1400 + hash(i + 2) * 5000} t={t} seed={i + 3} />)}

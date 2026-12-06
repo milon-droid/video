@@ -100,8 +100,8 @@ const Layer25: React.FC<{ id: string; k: number; t: number }> = ({ id, k, t }) =
   if (LAYER_KINDS[k] === 'ground') return <g transform={`translate(0,${cy}) skewX(${Math.atan(-dx / (-c0.y / 100)) * 180 / Math.PI}) translate(0,${-cy})`}>{img}</g>;
   const r = LAYER_KINDS[k] === 'far' ? 120 : LAYER_KINDS[k] === 'mid' ? Math.sqrt(P.dn * P.dm) : P.dn * .6;
   return <g transform={`translate(${-dx * c0.f / r},0)`}>{img}</g>; };
-export const Street3D: React.FC<{ id: string; t: number; children?: React.ReactNode; fg?: boolean; wind?: number; blur?: number }> = ({ id, t, children, fg = true, wind = 0, blur = 0 }) => (<g>
-  {MODE.v === '25' ? <g style={blur ? { filter: `blur(${blur}px)` } : undefined}><Layer25 id={id} k={0} t={t} /><Layer25 id={id} k={1} t={t} /><Layer25 id={id} k={2} t={t} /></g> : <PlateImg id={id} t={t} blur={blur} />}
+export const Street3D: React.FC<{ id: string; t: number; children?: React.ReactNode; fg?: boolean; wind?: number; blur?: number; bright?: number }> = ({ id, t, children, fg = true, wind = 0, blur = 0, bright = 1 }) => (<g>
+  <g style={bright !== 1 ? { filter: `brightness(${bright})` } : undefined}>{MODE.v === '25' ? <g style={blur ? { filter: `blur(${blur}px)` } : undefined}><Layer25 id={id} k={0} t={t} /><Layer25 id={id} k={1} t={t} /><Layer25 id={id} k={2} t={t} /></g> : <PlateImg id={id} t={t} blur={blur} />}</g>
   {children}
   {MODE.v === '25' && <Layer25 id={id} k={3} t={t} />}
   {fg && <FgLeaves t={t} seed={id.length} wind={wind} />}
