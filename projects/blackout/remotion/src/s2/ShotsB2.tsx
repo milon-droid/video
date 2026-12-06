@@ -138,7 +138,7 @@ export const Cross: React.FC<ShotP> = ({ t, T }) => { const b3 = VO_AT('b3') - (
     <Car c={c} X={-300} Z={2600} col="#3a3a44" t={t} id="cr" />
     <HeadBeam c={c} X={180} Z={nose} id="cr" len={900} />
     {/* бегущие перед бампером */}{[0, 1, 2].map(i => <Walker key={i} c={c} X={lerp(-900, 900, ((t * .45 + i * .33) % 1))} Z={nose - 150 - i * 50} t={t} seed={i + 11} run={1} dir={1} />)}
-    <Car c={c} X={180} Z={nose} col="#d8d8dc" t={t} id="cr" />
+    <Car c={c} X={180} Z={nose} col="#f0f0ea" taxi t={t} id="cr" />
     {/* водитель за лобовым: машет рукой, кричит */}
     {(() => { const [x, y, k] = P(c)(150, -128, nose + 160); return <g><clipPath id="crWS"><path d={poly([P(c)(180 - 74, -104, nose + 30), P(c)(180 - 56, -145, nose + 150), P(c)(180 + 56, -145, nose + 150), P(c)(180 + 74, -104, nose + 30)])} /></clipPath>
       <g clipPath="url(#crWS)"><Person who="c2" x={x} y={y - 260 * k * .7} s={k * .7} t={t} expr="annoyed" talk={tk('man', T)} seed={4} look={[0, 0]} L={{ dark: .5 }} rimId="rimCold"
@@ -168,7 +168,7 @@ export const BWatch: React.FC<ShotP> = ({ t, T }) => { const b4 = VO_AT('b4') - 
         <g transform="rotate(90) scale(.6)"><WatchFace t={t} mode={t < .9 ? 'calling' : 'nonet'} wrist={232} /></g></CloseArm></g></Frame2></AbsoluteFill>); };
 
 // ── 20. СКЛОН БАЙТУРСЫНОВА: четверо идут вниз, к нам (камера пятится); «у машин свой ток. Пока.» ──
-export const Down: React.FC<ShotP> = ({ t, T }) => { const c: Cam = PLATES.down.cam(t);
+export const Down: React.FC<ShotP> = ({ t, T }) => { const c: Cam = PLATES.worry.cam(t);
   return (<AbsoluteFill><Frame2 bg="#05070e" id="dn"><Street3D id="down" t={t} bright={1.45}>
     <HeadBeam c={c} X={-380} Z={4200 - t * 300} id="dn" /><Car c={c} X={-380} Z={4200 - t * 300} col="#4a5a7a" t={t} id="dn" />
     <Car c={c} X={380} Z={2600 + t * 200} col="#6a2a2a" front={false} t={t} id="dn" />
@@ -181,7 +181,7 @@ export const Down: React.FC<ShotP> = ({ t, T }) => { const c: Cam = PLATES.down.
 export const Turn: React.FC<ShotP> = ({ t }) => { const turn = ease(t, .15, .45); const fr = t > .6; const z = fr ? lerp(1, 1.12, ease(t, .6, 2.6)) : 1; const tt = fr ? .6 : t;
   const c: Cam = PLATES.turn.cam(0);
   return (<AbsoluteFill><AbsoluteFill style={{ transform: `scale(${z})`, filter: fr ? 'saturate(.5) contrast(1.15)' : undefined }}><Frame2 bg="#05070e" id="tu"><Street3D id="turn" t={tt}>
-    {[...HEROES].reverse().map(([w, X], i) => <InWorld key={w} c={c} who={w} X={X * .6} Z={-1070 + (3 - i) * 40} t={tt} seed={i + 1} dark={.65} outfit={OUT(w)} back={turn > .5}
+    {[...HEROES].reverse().map(([w, X], i) => <InWorld key={w} c={c} who={w} X={X * .6} Z={-120 + (3 - i) * 40} t={tt} seed={i + 1} dark={.65} outfit={OUT(w)} back={turn > .5}
       expr="shock" look={[0, -.2]} hx={turn < .5 ? turn * 1.2 : 0} />)}
     {/* вдали, наверху улицы — искры и фары */}{(() => { const [x, y] = P(c)(200, -150, 9000); return <><circle cx={x} cy={y} r={30} fill="#fff8e0" style={{ filter: 'blur(6px)' }} />{Array.from({ length: 8 }, (_, i) => <circle key={i} cx={x + 40 + hash(i + Math.floor(t * 20)) * 40} cy={y + hash(i * 3) * 20} r={3} fill="#ffb030" />)}</>; })()}
   </Street3D></Frame2></AbsoluteFill>{fr && <AbsoluteFill style={{ border: '18px solid rgba(229,56,59,.0)', background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 50%, rgba(0,0,0,.6) 100%)' }} />}</AbsoluteFill>); };

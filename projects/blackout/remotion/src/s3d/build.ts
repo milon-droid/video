@@ -199,6 +199,7 @@ export const build = (scene: string, dem: Dem) => {
   { const ms: THREE.Matrix4[] = [], cs: THREE.Color[] = []; const CC = ['#c8ccd4', '#2a2e36', '#8a1c1c', '#e8e8e4', '#3a4a6a', '#6a6e78', '#1a1c20', '#5a4a3a'];
     D.roads.filter(r => r.kind === 'secondary' || r.kind === 'tertiary').forEach((r, ri) => along(r.p, 6.2, ri * 1.7).forEach(([x, z, ex, ez], j) => { const hs = hash(ri * 37 + j * 1.3); if (hs > .3) return;
       const o = r.w / 2 - 1.2; const X = x + ez * o, Z = z - ex * o; if (Math.hypot(X, Z) > 600 || D.crossings.some(c2 => c2.p.some(q => Math.hypot(q[0] - X, q[1] - Z) < 7))) return;
+      if (scene === 'arbat' && Math.hypot(X - 167, Z + 225) < 45) return; // с.2: у перекрёстка Назарбаева × Гоголя — место сцены с бабушкой и самосвалом, машины там 2D
       ms.push(new THREE.Matrix4().compose(V(X, gH(X, Z) + .1, Z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(ez, ex) + (hs < .15 ? Math.PI : 0) + (hash(j) - .5) * .08), new THREE.Vector3(1, 1, 1)));
       cs.push(col(CC[Math.floor(hash(hs * 99) * CC.length)])); }));
     const im = new THREE.InstancedMesh(carGeo(), new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: '#555a66' }), ms.length); ms.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, cs[i]); }); im.castShadow = im.receiveShadow = true; root.add(im); }

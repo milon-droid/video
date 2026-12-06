@@ -97,7 +97,7 @@ export const TrafficLight: React.FC<{ c: Cam; X: number; Z: number; arm?: number
   return <g><path d={`M${bx},${by} L${tx},${ty}`} stroke="#2a3040" strokeWidth={Math.max(2, 14 * k)} />{arm !== 0 && <path d={`M${tx},${ty} L${hx},${ty}`} stroke="#2a3040" strokeWidth={Math.max(2, 10 * k)} />}{box(arm ? hx : tx)}</g>; };
 
 // ── легковая машина: перед (фары) или зад (красные стопы), 2.5D: короб + лобовое + колёса; X — центр, Z — передний бампер
-export const Car: React.FC<{ c: Cam; X: number; Z: number; col: string; front?: boolean; on?: number; taxi?: boolean; t: number; id: string; Y?: number; inside?: Who | null; brake?: number }> = ({ c, X, Z, col, front = true, on = 1, taxi, t, id, Y = 0, inside, brake = 0 }) => {
+export const Car: React.FC<{ c: Cam; X: number; Z: number; col: string; front?: boolean; on?: number; taxi?: boolean; police?: boolean; t: number; id: string; Y?: number; inside?: Who | null; brake?: number }> = ({ c, X, Z, col, front = true, on = 1, taxi, police, t, id, Y = 0, inside, brake = 0 }) => {
   const p = P(c); const W = 90, L = 440, H = 145; const zf = front ? Z : Z, zb = front ? Z + L : Z + L; const [fx, fy, k] = p(X, Y, zf); if (k <= 0 || zf - c.z < 20) return null;
   const s = k; const side = X < c.x ? 1 : -1; const [, , kb] = p(X, Y, zb);
   const bodyD = (z: number, kk: number) => { const [x, y] = p(X, Y, z); return [x, y, kk] as const; };
@@ -125,6 +125,9 @@ export const Car: React.FC<{ c: Cam; X: number; Z: number; col: string; front?: 
         <rect x={-30} y={-80} width={60} height={22} rx={4} fill="#0a0d14" /><rect x={-26} y={-52} width={52} height={14} rx={2} fill="#d8dce4" opacity={.8} /></>
         : <><rect x={-W + 6} y={-90} width={40} height={18} rx={5} fill={on ? (brake ? '#ff2a2a' : '#c81e28') : '#3a1414'} /><rect x={W - 46} y={-90} width={40} height={18} rx={5} fill={on ? (brake ? '#ff2a2a' : '#c81e28') : '#3a1414'} />
           <rect x={-26} y={-60} width={52} height={14} rx={2} fill="#d8dce4" opacity={.8} /></>}
+      {police && <g transform={`translate(0,${-H - 2})`}>{/* полиция: синяя полоса по борту + мигалка (своё питание — как фары) */}
+        <rect x={-50} y={-16} width={100} height={16} rx={4} fill="#1a1c22" /><rect x={-48} y={-15} width={46} height={13} rx={3} fill={Math.sin(t * 18) > 0 ? '#ff2a2a' : '#5a1010'} /><rect x={2} y={-15} width={46} height={13} rx={3} fill={Math.sin(t * 18) > 0 ? '#2a3a6a' : '#3a7aff'} /></g>}
+      {police && <rect x={-W * .95} y={-62} width={W * 1.9} height={12} fill="#2a5ad8" opacity={.9} />}
       {taxi && <g transform={`translate(0,${-H - 2})`}><rect x={-34} y={-22} width={68} height={22} rx={4} fill="#f2c23d" />{[-24, -8, 8, 24].map((x, i) => <rect key={x} x={x - 6} y={-18 + (i % 2) * 8} width={10} height={7} fill="#111" />)}</g>}
     </g>
     {front && on > 0 && <g style={{ mixBlendMode: 'screen' } as any}>{[-1, 1].map(sx => { const [hx, hy] = p(X + sx * (W - 30), Y - 76, zf);
