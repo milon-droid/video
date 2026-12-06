@@ -173,6 +173,7 @@ export const buildCues = () => {
   // фон: квартира в темноте (тикают часы), улица — ветер и далёкая сирена
   CUES.push({ t: +S('tag').toFixed(2), ...F(RW + 'room-tone-quiet-apartment-kitchen-night-nice-with-distant-ci-5e75e7.mp3', 1.0, 2, S('stairs') - S('tag'), .8, .4) });
   CUES.push({ t: +(S('yard') + .3).toFixed(2), ...F(RW + '180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .35, 4, S('map1') - S('yard'), 2, 1.5) });
+  CUES.push({ t: +(S('rob') + .1).toFixed(2), ...F(RW + '180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .6, 30, S('run') - S('rob'), .3, .8) });
   VO.forEach(v => VO_DUR[v.id] && CUES.push({ t: +v.t.toFixed(3), type: 'file', path: 'projects/blackout/assets/vo/s2/' + v.id + '-fit.wav', gain: 1.0, from: 0, dur: VO_DUR[v.id], fin: .01, fout: .05, voice: true }));
   return CUES; };
 buildCues();
