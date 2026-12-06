@@ -20,7 +20,8 @@ const ABAY = (r: Road) => r.oneway && /Абай/.test(r.name) && r.kind === 'sec
 D.roads.forEach(r => { if (!ABAY(r)) return; r.p = r.p.map((q, i) => { const a = r.p[Math.max(0, i - 1)], b = r.p[Math.min(r.p.length - 1, i + 1)]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
   return [q[0] + (b[1] - a[1]) / L * 2.2, q[1] - (b[0] - a[0]) / L * 2.2]; }); });
 // башня бизнес-центра «Байқоңыр» (стекло, ~17 этажей по фото; в OSM — 2 этажа)
-D.buildings.forEach(b => { if (b.name.includes('Байқоңыр')) { b.lv = 17; b.h = 17 * 3.6; b.kind = 'glass'; } });
+D.buildings.forEach(b => { if (b.name.includes('Байқоңыр')) { b.lv = 3; b.h = 3 * 3.6; b.kind = 'glass'; } if (b.name.includes('Шолақ')) { b.h = 15; b.kind = 'palace'; } });
+D.buildings.push({ id: '800000001', p: [[48, -52], [78, -50], [80, -24], [50, -26]], lv: 17, h: 17 * 3.6, kind: 'glass', roof: false, name: 'башня БЦ', street: '', num: '' });
 export type WCam = { x: number; z: number; h: number; yaw: number; pitch: number; f: number; cx?: number; cy?: number; roll?: number };
 // рельеф: Алматы поднимается к горам (на юг) ~2.2 %
 export const gH = (_x: number, z: number) => -0.022 * z;
@@ -77,7 +78,7 @@ const Ground: React.FC<{ g: Ctx }> = ({ g }) => {
   const dd = (X: number, Z: number) => g.dist(X, Z);
   const cen = (p: XZ[]) => [p.reduce((a, q) => a + q[0], 0) / p.length, p.reduce((a, q) => a + q[1], 0) / p.length];
   // основа: плитка/утоптанная земля дворов
-  const R = 2600; add([[c.x - R, gH(0, c.z - R), c.z - R], [c.x + R, gH(0, c.z - R), c.z - R], [c.x + R, gH(0, c.z + R), c.z + R], [c.x - R, gH(0, c.z + R), c.z + R]], '#232733');
+  const R = 9000; add([[c.x - R, gH(0, c.z - R), c.z - R], [c.x + R, gH(0, c.z - R), c.z - R], [c.x + R, gH(0, c.z + R), c.z + R], [c.x - R, gH(0, c.z + R), c.z + R]], '#232733');
   // плитка у камеры: швы 1 м (дальше сливаются)
   { let d2 = ''; const gx = Math.round(c.x), gz = Math.round(c.z), N = 32; for (let i = -N; i <= N; i++) { d2 += g.seg([gx + i, gH(0, gz - N), gz - N], [gx + i, gH(0, gz + N), gz + N]) + g.seg([gx - N, gH(0, gz + i), gz + i], [gx + N, gH(0, gz + i), gz + i]); }
     if (d2) out.push(<path key="tile" d={d2} stroke="#141822" strokeWidth={1.2} fill="none" opacity={.8} />); }
@@ -128,30 +129,57 @@ const Ground: React.FC<{ g: Ctx }> = ({ g }) => {
   return <g>{out}</g>; };
 
 // ───────── здания
-type Sty = 'stal' | 'panel' | 'low' | 'pub' | 'glass';
-const PAL: Record<Sty, string[]> = { stal: ['#c9a77e', '#d2b48a', '#bfa080', '#c99a82', '#b8a88a', '#d4c09a'], panel: ['#9a9a94', '#a6a29a', '#8d929c'], low: ['#b0a490', '#8e8a84', '#a89880'], pub: ['#c8bfa8', '#d0c4a6'], glass: ['#1c3a48'] };
+type Sty = 'stal' | 'panel' | 'low' | 'pub' | 'glass' | 'palace';
+const PAL: Record<Sty, string[]> = { stal: ['#c9a77e', '#d2b48a', '#bfa080', '#c99a82', '#b8a88a', '#d4c09a'], panel: ['#9a9a94', '#a6a29a', '#8d929c'], low: ['#b0a490', '#8e8a84', '#a89880'], pub: ['#c8bfa8', '#d0c4a6'], glass: ['#16303c'], palace: ['#d8d2c4'] };
 const ROOF = ['#3d4a44', '#4a3a36', '#3e4450', '#4c4a40'];
 const roadNear = (x: number, z: number, R: number) => D.roads.some(r => r.kind !== 'service' && r.kind !== 'living_street' && r.p.some((q, i) => { if (i === 0) return false; const a = r.p[i - 1];
   const L2 = (q[0] - a[0]) ** 2 + (q[1] - a[1]) ** 2 || 1; const t = clamp(((x - a[0]) * (q[0] - a[0]) + (z - a[1]) * (q[1] - a[1])) / L2); return Math.hypot(a[0] + (q[0] - a[0]) * t - x, a[1] + (q[1] - a[1]) * t - z) < R + r.w / 2; }));
 const SIGNBY: Record<string, SignT> = Object.fromEntries(SIGNS.map(s => [s.t1, s]));
 const signFor = (t: string, i: number): SignT => SIGNBY[t] || { t1: t, t2: ['ДОБРО ПОЖАЛОВАТЬ', 'ЕЖЕДНЕВНО 9–21', 'ВХОД СО ДВОРА'][i % 3], bg: ['#1e4a8a', '#7a2a3a', '#2a5a4a', '#5a3a7a'][i % 4], fg: '#ffffff', ac: '#ffd23f', logo: 'cart' };
 // заранее: стиль, цвет, витрины по каждому дому (детерминированно)
+// город за пределами карты: продолжаем Абая и Байтурсынова до 2.5 км (дома 4–12 этажей, аллеи), чтобы вдали не было пустоты
+const FAR0 = D.buildings.length;
+([[[0, 1.2], [1, .077], 30, 'Абай даңғылы'], [[0, 1.2], [-1, -.077], 30, 'Абай даңғылы'], [[3.3, -36.6], [.094, -1], 17, 'Байтұрсынұлы көшесі'], [[-6, 61.4], [-.094, 1], 14, 'Байтұрсынұлы көшесі']] as [number[], number[], number, string][]).forEach(([o, dv, w, name], ai) => {
+  const L = Math.hypot(dv[0], dv[1]), ex = dv[0] / L, ez = dv[1] / L; D.roads.push({ p: [[o[0] + ex * 380, o[1] + ez * 380], [o[0] + ex * 2600, o[1] + ez * 2600]], w, lanes: w > 20 ? 8 : 4, kind: 'secondary', oneway: false, name });
+  [-1, 1].forEach(sd => { let u = 430 + hash(ai * 7 + sd) * 30; let n = 0; while (u < 2400) { const hs = hash(ai * 1000 + n * 7 + sd * 3); const len = 18 + hs * 26, dep = 11 + hash(hs * 9) * 6, off = w / 2 + 16 + hash(hs * 5) * 18;
+    const lv = hs < .1 ? 9 + Math.floor(hash(hs * 3) * 5) : 4 + Math.floor(hash(hs * 7) * 3); const nx = ez * sd, nz = -ex * sd; const ax = o[0] + ex * u + nx * off, az = o[1] + ez * u + nz * off;
+    let pp = [[ax, az], [ax + ex * len, az + ez * len], [ax + ex * len + nx * dep, az + ez * len + nz * dep], [ax + nx * dep, az + nz * dep]]; const A2 = pp.reduce((a, q, j) => { const r = pp[(j + 1) % 4]; return a + q[0] * r[1] - r[0] * q[1]; }, 0); if (A2 < 0) pp = pp.reverse();
+    D.buildings.push({ id: String(810000000 + ai * 10000 + n * 2 + (sd > 0 ? 1 : 0)), p: pp, lv, h: lv * 3.2, kind: lv >= 9 ? 'yes' : 'apartments', roof: false, name: '', street: '', num: '' }); u += len + 8 + hash(hs * 11) * 22; n++; } }); });
+// контуры — против часовой стрелки (x восток, z север): иначе нормали смотрят внутрь и видны изнанки стен
+D.buildings.forEach(b => { const A = b.p.reduce((a, q, j) => { const r = b.p[(j + 1) % b.p.length]; return a + q[0] * r[1] - r[0] * q[1]; }, 0); if (A < 0) b.p.reverse(); });
 const BINFO = D.buildings.map((b, i) => { const hs = hash(+b.id % 9973 + i);
-  const sty: Sty = b.kind === 'glass' ? 'glass' : b.lv >= 6 ? 'panel' : b.kind === 'university' || b.kind === 'public' || b.name.includes('Спорт') ? 'pub' : b.lv <= 2 ? 'low' : 'stal';
+  const sty: Sty = b.kind === 'palace' ? 'palace' : b.kind === 'glass' ? 'glass' : b.lv >= 6 ? 'panel' : b.kind === 'university' || b.kind === 'public' || b.name.includes('Спорт') ? 'pub' : b.lv <= 2 ? 'low' : 'stal';
   const pal = PAL[sty]; const cx = b.p.reduce((a, q) => a + q[0], 0) / b.p.length, cz = b.p.reduce((a, q) => a + q[1], 0) / b.p.length;
   const base = Math.max(...b.p.map(q => gH(q[0], q[1]))) + .3; let A = 0, Pm = 0; b.p.forEach((q, j) => { const r = b.p[(j + 1) % b.p.length]; A += q[0] * r[1] - r[0] * q[1]; Pm += Math.hypot(r[0] - q[0], r[1] - q[1]); });
   const convex = b.p.every((q, j) => { const a = b.p[(j - 1 + b.p.length) % b.p.length], c2 = b.p[(j + 1) % b.p.length]; return (q[0] - a[0]) * (c2[1] - q[1]) - (q[1] - a[1]) * (c2[0] - q[0]) >= -.5; });
   const hip = (sty === 'stal' || sty === 'pub') && convex && b.p.length <= 8 && !b.roof;
-  const edges = b.p.map((q, j) => { const r = b.p[(j + 1) % b.p.length]; const mx = (q[0] + r[0]) / 2, mz = (q[1] + r[1]) / 2; return { shop: sty !== 'pub' && b.lv >= 2 && roadNear(mx, mz, 16) }; });
-  return { sty, col: pal[Math.floor(hs * pal.length)], cx, cz, base, top: base + b.h + (sty === 'stal' ? .6 : 0), A: A / 2, Pm, hip, edges, fh: sty === 'panel' ? 2.85 : sty === 'stal' ? 3.25 : 3.4, g0: sty === 'stal' ? 3.9 : sty === 'panel' ? 3.0 : 3.6 }; });
+  const edges = b.p.map((q, j) => { const r = b.p[(j + 1) % b.p.length]; const mx = (q[0] + r[0]) / 2, mz = (q[1] + r[1]) / 2; return { shop: sty !== 'pub' && sty !== 'palace' && b.lv >= 2 && (i >= FAR0 ? hash(i + j) < .5 : roadNear(mx, mz, 16)) }; });
+  // Дворец спорта: надпись на самом длинном фасаде к Абая
+  let tEdge = -1, tL = 0; if (sty === 'palace') b.p.forEach((q, j) => { const r = b.p[(j + 1) % b.p.length]; const L = Math.hypot(r[0] - q[0], r[1] - q[1]); if (-(r[0] - q[0]) / L > .7 && L > tL) { tL = L; tEdge = j; } });
+  return { tEdge, far: i >= FAR0, sty, col: pal[Math.floor(hs * pal.length)], cx, cz, base, top: base + b.h + (sty === 'stal' ? .6 : 0), A: A / 2, Pm, hip, edges, fh: sty === 'panel' ? 2.85 : sty === 'stal' ? 3.25 : 3.4, g0: sty === 'stal' ? 3.9 : sty === 'panel' ? 3.0 : 3.6 }; });
 // деревья вдоль улиц (Алматы — город аллей: карагачи и тополя по арыкам с обеих сторон), в данных OSM их мало — досаживаем
 const inB = (x: number, z: number) => D.buildings.some(b => { let c2 = false; for (let i = 0, j = b.p.length - 1; i < b.p.length; j = i++) { const [xi, zi] = b.p[i], [xj, zj] = b.p[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c2 = !c2; } return c2; });
 const GTREES: XZ[] = []; D.roads.filter(ABAY).forEach((r, ri) => along(r.p, 11, 3 + ri * 4).forEach(([x, z, ex, ez], j) => { const o = -(r.w / 2 + 1.1); const X = x + ez * o, Z = z - ex * o;
   if (Math.hypot(X, Z) > 470 || Math.hypot(X, Z) < 26 || D.crossings.some(c2 => c2.p.some(q => Math.hypot(q[0] - X, q[1] - Z) < 6)) || hash(ri * 5 + j) < .15) return; GTREES.push([X, Z, .5 + hash(j * 3 + ri) * .2]); }));
  D.roads.filter(r => r.kind === 'secondary' || r.kind === 'tertiary').forEach((r, ri) => along(r.p, 7.5, hash(ri) * 5).forEach(([x, z, ex, ez], j) => [-1, 1].forEach(sd => {
   const o = sd * (r.w / 2 + 2.3 + hash(ri + j * 7 + sd) * .8); const X = x + ez * o + ex * (hash(j + sd) - .5) * 2, Z = z - ex * o + ez * (hash(j * 3 + sd) - .5) * 2;
-  if (Math.hypot(X, Z) > 470 || roadNear(X, Z, 1.2) || inB(X, Z) || D.crossings.some(c2 => c2.p.some(q => Math.hypot(q[0] - X, q[1] - Z) < 4)) || D.trees.some(q => Math.abs(q[0] - X) < 3 && Math.abs(q[1] - Z) < 3) || hash(ri * 17 + j * 3 + sd) < .12) return;
+  const far = r.name && D.roads.indexOf(r) >= D.roads.length - 4; if (Math.hypot(X, Z) > (far ? 2000 : 470) || (far && Math.hypot(X, Z) < 400) || roadNear(X, Z, 1.2) || inB(X, Z) || D.crossings.some(c2 => c2.p.some(q => Math.hypot(q[0] - X, q[1] - Z) < 4)) || D.trees.some(q => Math.abs(q[0] - X) < 3 && Math.abs(q[1] - Z) < 3) || hash(ri * 17 + j * 3 + sd) < .12) return;
   GTREES.push([X, Z]); })));
+// «ковёр» города до горизонта (для видов сверху): кварталы сетки Алматы — коробки домов и кроны, рисуются пачками по полосам дальности
+type FarF = { x: number; z: number; t: number; w: number; dp: number; h: number; c: string };
+const FARC: FarF[] = []; { const ca = Math.cos(.077), sa = Math.sin(.077); for (let i = -45; i <= 45; i++) for (let j = -45; j <= 45; j++) { const u = i * 58, v = j * 58; const x = u * ca - v * sa, z = u * sa + v * ca; const r = Math.hypot(x, z);
+  if (r < 430 || r > 2700) continue; if (Math.abs(z - x * .077) < 60 || Math.abs(x + z * .094) < 50) continue; // вдоль продолжений Абая и Байтурсынова уже стоят дома
+  const hs = hash(i * 131.7 + j * 17.3); if (hs < .5) { const lv = hs < .05 ? 9 + Math.floor(hash(i + j * 3) * 6) : 2 + Math.floor(hash(i * 3 + j) * 4); FARC.push({ x: x + (hash(i + j) - .5) * 14, z: z + (hash(j - i) - .5) * 14, t: 0, w: 14 + hash(i * j + 1) * 20, dp: 10 + hash(i - j * 7) * 8, h: lv * 3.2, c: PAL.stal[Math.floor(hash(i + 7 * j) * 6)] }); }
+  for (let m = 0; m < 3; m++) if (hash(i * 7 + j * 3 + m) < .75) FARC.push({ x: x + (hash(i * 3 + m) - .5) * 50, z: z + (hash(j * 5 + m) - .5) * 50, t: 1, w: 7 + hash(i + m) * 5, dp: 0, h: 13 + hash(j + m) * 8, c: '' }); } }
+const FarCity = (g: Ctx, items: Item[]) => { const B = 8; const bands: Record<string, string>[] = Array.from({ length: B }, () => ({ wl: '', ws: '', rf: '', tr: '', win: '' }));
+  const ca = Math.cos(.077), sa = Math.sin(.077); const ux = ca, uz = sa, vx = -sa, vz = ca;
+  FARC.forEach(f => { const d = g.dist(f.x, f.z); const v = g.cam(f.x, gH(f.x, f.z), f.z); if (v[2] < 30) return; const sx = g.CX + g.c.f * v[0] / v[2]; if (sx < -200 || sx > 1280) return; const bi = Math.min(B - 1, Math.floor((d - 300) / 300)); const b = bands[Math.max(0, bi)]; const y = gH(f.x, f.z);
+    if (f.t === 1) { const p = g.P(f.x, y + f.h * .62, f.z); if (!p) return; const rx = f.w * p[2] * .5, ry = f.h * p[2] * .4; b.tr += `M${(p[0] - rx).toFixed(1)},${p[1].toFixed(1)}a${rx.toFixed(1)},${ry.toFixed(1)} 0 1 0 ${(2 * rx).toFixed(1)},0a${rx.toFixed(1)},${ry.toFixed(1)} 0 1 0 ${(-2 * rx).toFixed(1)},0`; return; }
+    const pt = (a: number, c2: number, h: number): V3 => [f.x + ux * a + vx * c2, y + h, f.z + uz * a + vz * c2]; const W2 = f.w / 2, D2 = f.dp / 2;
+    ([[W2, 0, ux, uz], [-W2, 0, -ux, -uz], [0, D2, vx, vz], [0, -D2, -vx, -vz]] as number[][]).forEach(([a, c2, nx, nz]) => { if ((g.c.x - f.x - nx * (Math.abs(a) + Math.abs(c2))) * nx + (g.c.z - f.z - nz * (Math.abs(a) + Math.abs(c2))) * nz <= 0) return;
+      const ta = c2 ? W2 : 0, tc = a ? D2 : 0; const q = g.path([pt(a - ta, c2 - tc, 0), pt(a + ta, c2 + tc, 0), pt(a + ta, c2 + tc, f.h), pt(a - ta, c2 - tc, f.h)]); if (!q) return; const lit = nx * MOON[0] + nz * MOON[1]; if (lit > 0) b.wl += q; else b.ws += q; });
+    if (g.y0 > y + f.h) { const q = g.path([pt(-W2, -D2, f.h), pt(W2, -D2, f.h), pt(W2, D2, f.h), pt(-W2, D2, f.h)]); if (q) b.rf += q; } });
+  bands.forEach((b, i) => { const d = 300 + i * 300 + 300; items.push({ d: d + 140, el: <g key={'fc' + i}>{b.ws && <path d={b.ws} fill={nite('#b8a080', -.6, d)} />}{b.wl && <path d={b.wl} fill={nite('#c9a77e', .7, d)} />}{b.rf && <path d={b.rf} fill={fogc('#2a2e38', d)} />}{b.tr && <path d={b.tr} fill={fogc('#1e1a18', d)} opacity={.9} />}</g> }); }); };
 const shopAt = (x: number, z: number) => D.shops.find(s => Math.hypot(s.p[0] - x, s.p[1] - z) < 14);
 
 const Facade = (g: Ctx, b: Bld, I: typeof BINFO[0], j: number, bi: number, items: Item[]) => {
@@ -184,10 +212,12 @@ const Facade = (g: Ctx, b: Bld, I: typeof BINFO[0], j: number, bi: number, items
       // швы панелей / пилястры
       if (sty === 'panel' && px > 5) F(Q(u0 - .04, u0 + .04, base, ped), '#000000', .3);
       if (sty === 'stal' && bi2 % 2 === 0 && bi2 > 0 && px > 8) { PR(u0, Q(u0 - .28, u0 + .28, base + g0, ped - .5, .14), nite(col, lit, dm, .05)); }
+      if (sty === 'palace') continue;
       if (sty === 'glass') { // витраж: этажные полосы, импосты, отражение неба и луны, редкие тёмные кабинеты
         if (px > 3) { let ln = ''; for (let r = 1; r < rows + 1; r++) { const y = base + g0 + (r - 1) * fh; if (y > ped) break; ln += g.seg(W(u0, y, .02), W(u0 + bw, y, .02)); } ln += g.seg(W(u0, base, .02), W(u0, ped, .02)) + g.seg(W(um, base + g0, .02), W(um, ped, .02));
           flat.push(<path key={k++} d={ln} stroke={nite('#5a7888', lit, dm)} strokeWidth={Math.max(.8, g.c.f * .09 / Math.max(1, dm))} fill="none" />); }
-        F(g.path([W(u0, base + g0, .01), W(u0 + bw, base + g0, .01), W(u0 + bw * (hs0 > .5 ? .2 : .8), ped, .01)]), '#9ec0e0', .05 + hs0 * .05);
+        if (px > 2) { let sp = ''; for (let r = 1; r < rows + 1; r++) { const y = base + g0 + (r - 1) * fh; if (y + .9 > ped) break; sp += g.path([W(u0, y, .015), W(u0 + bw, y, .015), W(u0 + bw, y + .9, .015), W(u0, y + .9, .015)]) || ''; } if (sp) flat.push(<path key={k++} d={sp} fill={fogc('#0a141a', dm)} opacity={.75} />); }
+        F(g.path([W(u0, base + g0, .01), W(u0 + bw, base + g0, .01), W(u0 + bw * (hs0 > .5 ? .2 : .8), ped, .01)]), '#9ec0e0', .04 + hs0 * .04);
         continue; }
       for (let r = 0; r < rows; r++) { const isG = r === 0; const y0 = isG ? base + .7 : base + g0 + (r - 1) * fh; const yh = isG ? g0 - .7 : fh; if (y0 + yh > ped + .1) break;
         const hs = hash(+b.id % 7919 + bi2 * 7 + r * 131 + j * 17);
@@ -234,6 +264,15 @@ const Facade = (g: Ctx, b: Bld, I: typeof BINFO[0], j: number, bi: number, items
       // водосточная труба
       if (bi2 % 5 === 4 && px > 10 && sty !== 'panel') PR(u0, Q(u0 - .06, u0 + .06, base, ped, .12), nite('#6a7480', lit, dm, -.1));
     }
+    // Дворец спорта (по фото): каменный цоколь, тёмная лента витража, козырёк, белый фриз с надписью и баннерами
+    if (sty === 'palace') { F(Q(ua, ub, base, base + 3.4), nite('#9a968c', lit, dm)); F(Q(ua, ub, base + 3.4, base + 8, -.4), fogc(mix('#0c2428', '#2a5258', clamp(lit * .5 + .3)), dm));
+      let mu = ''; for (let u = ua; u <= ub; u += 1.6) mu += g.seg(W(u, base + 3.4, -.38), W(u, base + 8, -.38)); mu += g.seg(W(ua, base + 5.7, -.38), W(ub, base + 5.7, -.38)); if (mu) flat.push(<path key={k++} d={mu} stroke={fogc('#4a6a70', dm)} strokeWidth={1.2} fill="none" />);
+      F(g.path([W(ua, base + 7.6, -.38), W(ua + (ub - ua) * .4, base + 7.6, -.38), W(ua, base + 4, -.38)]), '#9ec0e0', .07);
+      PR(-1, BQ(ua, ub, base + 8, 0, 1.4), nite('#8a8680', lit, dm, -.4)); PR(-1, Q(ua, ub, base + 8, base + 8.5, 1.4), nite('#e0dcd0', lit, dm));
+      if (j === I.tEdge && c0 === 0) { const o = g.P(...W(.5, top - 1.6, .05)), u = g.P(...W(L - .5, top - 1.6, .05)), v = g.P(...W(.5, top - 4.4, .05)); const o2 = g.P(...W(L - .5, top - 1.6, .05)), u2 = g.P(...W(.5, top - 1.6, .05)), v2 = g.P(...W(L - .5, top - 4.4, .05));
+        if (o && u && v && o2 && u2 && v2) { const fl = u[0] < o[0]; const [O, U, V] = fl ? [o2, u2, v2] : [o, u, v]; prot.push({ u: L / 2, el: <g key={'pt' + k++} transform={`matrix(${(U[0] - O[0]) / 1000},${(U[1] - O[1]) / 1000},${(V[0] - O[0]) / 100},${(V[1] - O[1]) / 100},${O[0]},${O[1]})`}>
+          <text x={500} y={45} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={40} fill="#262a34" textLength={960} lengthAdjust="spacingAndGlyphs">БАЛУАН ШОЛАҚ АТЫНДАҒЫ</text><text x={500} y={92} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={40} fill="#262a34" textLength={960} lengthAdjust="spacingAndGlyphs">СПОРТ КЕШЕНІ</text><rect width={1000} height={100} fill="#060914" opacity={.35 + fogK(dm) * .5} /></g> }); }
+        [.12, .82].forEach((f, m) => PR(L * f, Q(L * f, L * f + 2.2, base + 8.8, top - .4, .1), fogc(m ? '#1e3c78' : '#24408a', dm))); } }
     // тяги, карниз, аттик
     if (sty === 'stal' || sty === 'pub') { PR(-1, Q(ua, ub, base + g0 - .18, base + g0, .16), nite('#efe0c6', lit, dm, .05));
       PR(-1, BQ(ua, ub, ped - .5, 0, .5), nite(col, lit, dm, -.55)); PR(-1, Q(ua, ub, ped - .5, ped, .5), nite('#efe0c6', lit, dm, .1));
@@ -321,7 +360,7 @@ const TreeW = (g: Ctx, X: number, Z: number, i: number, items: Item[], wind = 0,
     <path d={`M${-tw},0 Q${cx2 - tw * .8},${-th * s * .5} ${tx * s - tw2},${ty * s} L${tx * s + tw2},${ty * s} Q${cx2 + tw * .8},${-th * s * .5} ${tw},0Z`} fill={tr} />
     <path d={`M${tw * .2},0 Q${cx2 + tw * .3},${-th * s * .5} ${tx * s + tw2 * .3},${ty * s} L${tx * s + tw2},${ty * s} Q${cx2 + tw * .8},${-th * s * .5} ${tw},0Z`} fill="#8fa8d8" opacity={.07} />
     {near && <path d={`M${-tw * .3},${-th * s * .2}l${tw * .2},${-th * s * .15}M${tw * .1},${-th * s * .45}l${-tw * .25},${-th * s * .12}M${-tw * .5},${-th * s * .7}l${tw * .3},${-th * s * .1}`} stroke="#000000" strokeOpacity={.35} strokeWidth={Math.max(1, tw * .08)} fill="none" />}
-    {sc === 1 && hash(i * 2.9) < .8 && <path d={`M${-tw * 1.02},0 L${-tw * .97},${-1.3 * s} L${tw * .97},${-1.3 * s} L${tw * 1.02},0Z`} fill={fogc(mix('#d8d8cc', '#1c2340', .68), d)} />}
+    {sc === 1 && hash(i * 2.9) < .8 && <path d={`M${-tw * 1.02},0 L${-tw * .97},${-1.3 * s} L${tw * .97},${-1.3 * s} L${tw * 1.02},0Z`} fill={fogc(mix('#d8d8cc', '#1c2340', .76), d)} />}
     {segs.map((sg, k) => sg.length ? <path key={k} d={sg.join('')} stroke={tr} strokeWidth={Math.max(.4, [.26, .15, .09, .055, .032, .018][k] * (H / 16) * s)} strokeLinecap="round" fill="none" /> : null)}{leaves}</g> }); };
 
 // машина: кузов-коробка, кабина-трапеция со стёклами, колёса; цвета как на фото (белые, серебро, чёрные)
@@ -335,10 +374,19 @@ const CarW = (g: Ctx, X: number, Z: number, ex: number, ez: number, seed: number
       out.push(<path key={k++} d={p} fill={glass ? fogc(mix('#0a1020', '#3a4a6a', clamp(lit * .5 + .3)), d) : nite(c, lit, d)} />); });
     const tp = g.path([pt(u0 + top * .6, w1, h1), pt(u1 - top, w1, h1), pt(u1 - top * .4, -w1, h1), pt(u0 + top * .6, -w1, h1)]); if (tp && g.y0 > y + h1) out.push(<path key={k++} d={tp} fill={nite(c, .6, d, glass ? -.2 : .05)} />); };
   const sh = g.path([pt(-L / 2 - .2, -Wd / 2 - .3, .01), pt(L / 2 + .2, -Wd / 2 - .3, .01), pt(L / 2 + .2, Wd / 2 + .3, .01), pt(-L / 2 - .2, Wd / 2 + .3, .01)]); if (sh) out.push(<path key={k++} d={sh} fill="#000000" opacity={.5} />);
-  // колёса (видимая сторона)
-  const sd = (g.c.x - X) * nx + (g.c.z - Z) * nz > 0 ? 1 : -1; [-L * .32, L * .32].forEach(u => { const c2 = g.P(...pt(u, sd * Wd / 2, .33)); if (c2) out.push(<ellipse key={k++} cx={c2[0]} cy={c2[1]} rx={Math.max(.8, .34 * c2[2] * Math.abs((g.c.x - X) * nx + (g.c.z - Z) * nz) / Math.max(1, d) + .08 * c2[2])} ry={Math.max(.8, .34 * c2[2])} fill="#08090c" />); });
-  box(-L / 2, L / 2, Wd / 2, Wd / 2 - .05, .3, big ? 1.05 : .9, .15, col);
-  box(-L * .32, L * .2, Wd / 2 - .06, Wd / 2 - .2, big ? 1.05 : .9, big ? 1.75 : 1.42, big ? .3 : .7, col, true);
+  const sd = (g.c.x - X) * nx + (g.c.z - Z) * nz > 0 ? 1 : -1; const hb = big ? 1.05 : .82, hc = big ? 1.75 : 1.4; const sideK = Math.abs((g.c.x - X) * nx + (g.c.z - Z) * nz) / Math.max(1, d);
+  // бамперы, кузов, ниши колёс, колёса с дисками, кабина-стекло со стойками, лунный блик по поясу
+  box(-L / 2 - .06, L / 2 + .06, Wd / 2 - .04, Wd / 2 - .06, .28, .5, 0, '#1e2026');
+  box(-L / 2, L / 2, Wd / 2, Wd / 2 - .06, .34, hb, .12, col);
+  [-L * .32, L * .32].forEach(u => { const c2 = g.P(...pt(u, sd * (Wd / 2 + .01), .36)); if (!c2) return; const rx = Math.max(.8, (.32 * sideK + .06) * c2[2]), ry = Math.max(.8, .32 * c2[2]);
+    out.push(<ellipse key={k++} cx={c2[0]} cy={c2[1] - .04 * c2[2]} rx={rx * 1.18} ry={ry * 1.15} fill="#06070a" />, <ellipse key={k++} cx={c2[0]} cy={c2[1]} rx={rx} ry={ry} fill="#0c0d10" />,
+      <ellipse key={k++} cx={c2[0]} cy={c2[1]} rx={rx * .5} ry={ry * .5} fill={fogc('#3a3e48', d)} />, <ellipse key={k++} cx={c2[0]} cy={c2[1]} rx={rx * .2} ry={ry * .2} fill="#1a1c22" />); });
+  box(-L * .3, L * .2, Wd / 2 - .08, Wd / 2 - .22, hb, hc, big ? .3 : .75, col, true);
+  { const pb = g.seg(pt(-L * .04, sd * (Wd / 2 - .12), hb + .02), pt(-L * .06, sd * (Wd / 2 - .2), hc - .03)); const pf = g.seg(pt(L * .2 - .1, sd * (Wd / 2 - .1), hb + .02), pt(L * .2 - (big ? .35 : .8), sd * (Wd / 2 - .22), hc - .02));
+    const pr = g.seg(pt(-L * .3 + .05, sd * (Wd / 2 - .1), hb + .02), pt(-L * .3 + (big ? .2 : .45), sd * (Wd / 2 - .22), hc - .02)); const p0 = g.P(...pt(0, 0, hb)); const w = Math.max(.8, .09 * (p0 ? p0[2] : 10));
+    if (pb + pf + pr) out.push(<path key={k++} d={pb + pf + pr} stroke={nite(col, .2, d)} strokeWidth={w} />);
+    const belt = g.seg(pt(-L / 2 + .2, sd * (Wd / 2 + .005), hb - .1), pt(L / 2 - .3, sd * (Wd / 2 + .005), hb - .1)); if (belt) out.push(<path key={k++} d={belt} stroke="#c8d4f0" strokeOpacity={.25} strokeWidth={w * .6} />);
+    const door = g.seg(pt(-L * .05, sd * (Wd / 2 + .005), .45), pt(-L * .05, sd * (Wd / 2 + .005), hb - .05)); if (door) out.push(<path key={k++} d={door} stroke="#000000" strokeOpacity={.4} strokeWidth={w * .5} />); }
   // фары/фонари — мёртвые, ловят луну
   [-1, 1].forEach(v => { const f2 = g.P(...pt(L / 2 + .01, v * (Wd / 2 - .3), .72)), r2 = g.P(...pt(-L / 2 - .01, v * (Wd / 2 - .3), .78)); if (f2) out.push(<ellipse key={k++} cx={f2[0]} cy={f2[1]} rx={Math.max(.5, .14 * f2[2])} ry={Math.max(.4, .06 * f2[2])} fill={fogc('#8a94a8', d)} />);
     if (r2) out.push(<rect key={k++} x={r2[0] - .12 * r2[2]} y={r2[1] - .05 * r2[2]} width={.24 * r2[2]} height={.1 * r2[2]} fill={fogc('#4a1414', d)} />); });
@@ -366,8 +414,18 @@ const Metro = (g: Ctx, X: number, Z: number, i: number, items: Item[]) => { cons
   faces.forEach(([w, c2, gl]) => { F(w, fogc(c2, d)); if (gl) { F([w[0], w[1], [w[0][0] * .45 + w[1][0] * .55, w[2][1], w[0][2] * .45 + w[1][2] * .55]], '#8fa8d8', .1);
     const n = Math.max(2, Math.round(Math.hypot(w[1][0] - w[0][0], w[1][2] - w[0][2]) / 1.2)); let s3 = ''; for (let m = 0; m <= n; m++) { const f = m / n; s3 += g.seg([w[0][0] + (w[1][0] - w[0][0]) * f, w[0][1], w[0][2] + (w[1][2] - w[0][2]) * f], [w[0][0] + (w[1][0] - w[0][0]) * f, w[2][1], w[0][2] + (w[1][2] - w[0][2]) * f]); }
     s3 += g.seg([w[0][0], (w[0][1] + w[2][1]) / 2 + .3, w[0][2]], [w[1][0], (w[0][1] + w[2][1]) / 2 + .3, w[1][2]]); if (s3) out.push(<path key={k++} d={s3} stroke={fogc('#5a6274', d)} strokeWidth={1.6} />); } });
-  F([pt(-W / 2 - .3, -Lh / 2 - .3, 2.7), pt(W / 2 + .3, -Lh / 2 - .3, 2.7), pt(W / 2 + .3, Lh / 2 + .3, 2.7), pt(-W / 2 - .3, Lh / 2 + .3, 2.7)], fogc('#3a404c', d));
-  F([pt(-W / 2 - .3, -Lh / 2 - .3, 2.7), pt(W / 2 + .3, -Lh / 2 - .3, 2.7), pt(W / 2 + .3, -Lh / 2 - .3, 2.95), pt(-W / 2 - .3, -Lh / 2 - .3, 2.95)], fogc('#6a7080', d));
+  // сводчатая крыша (жесть по рёбрам) + торцы-полукруги; над входом — табличка станции
+  const RW = W / 2 + .35, vh = (u: number) => 2.7 + .9 * Math.sqrt(Math.max(0, 1 - (u / RW) ** 2)); const NS = 10; const roofF: [number, React.ReactNode][] = [];
+  for (let m = 0; m < NS; m++) { const u0 = -RW + 2 * RW * m / NS, u1 = u0 + 2 * RW / NS; const q = g.path([pt(u0, -Lh / 2 - .4, vh(u0)), pt(u1, -Lh / 2 - .4, vh(u1)), pt(u1, Lh / 2 + .4, vh(u1)), pt(u0, Lh / 2 + .4, vh(u0))]); if (!q) continue;
+    const um = (u0 + u1) / 2; const nxu = um / RW; const lit = (ex * MOON[0] + ez * MOON[1]) * nxu; const cdist = g.dist(...([pt(um, 0, 0)[0], pt(um, 0, 0)[2]] as [number, number]));
+    roofF.push([cdist, <path key={'rf' + m} d={q} fill={fogc(mix('#3a4250', '#a8b4c8', clamp(.3 + lit * .4 + (1 - Math.abs(nxu)) * .2)), d)} stroke={fogc('#262c36', d)} strokeWidth={.8} />]); }
+  roofF.sort((a2, b2) => b2[0] - a2[0]).forEach(r => out.push(r[1]));
+  [-Lh / 2 - .4, Lh / 2 + .4].forEach(v => { const m = pt(0, v, 3); if ((g.c.x - m[0]) * (nx * Math.sign(v)) + (g.c.z - m[2]) * (nz * Math.sign(v)) <= 0) return; const arc: V3[] = []; for (let m2 = 0; m2 <= NS; m2++) { const u = -RW + 2 * RW * m2 / NS; arc.push(pt(u, v, vh(u))); } F([...arc, pt(RW, v, 2.7), pt(-RW, v, 2.7)], fogc('#4a5262', d)); });
+  { const o = g.P(...pt(-1.3, Lh / 2 + .42, 2.62)), u = g.P(...pt(1.3, Lh / 2 + .42, 2.62)), v = g.P(...pt(-1.3, Lh / 2 + .42, 2.12)); const o2 = g.P(...pt(1.3, Lh / 2 + .42, 2.62)), u2 = g.P(...pt(-1.3, Lh / 2 + .42, 2.62)), v2 = g.P(...pt(1.3, Lh / 2 + .42, 2.12));
+    const mm = pt(0, Lh / 2 + .42, 2.4); if (o && u && v && o2 && u2 && v2 && (g.c.x - mm[0]) * nx + (g.c.z - mm[2]) * nz > 0) { const fl = u[0] < o[0]; const [O, U, V] = fl ? [o2, u2, v2] : [o, u, v];
+      out.push(<g key="pl" transform={`matrix(${(U[0] - O[0]) / 520},${(U[1] - O[1]) / 520},${(V[0] - O[0]) / 100},${(V[1] - O[1]) / 100},${O[0]},${O[1]})`}><rect width={520} height={100} rx={8} fill="#1d3f8a" stroke="#dfe6f0" strokeWidth={5} />
+        <circle cx={55} cy={50} r={34} fill="#d8343a" /><text x={55} y={68} textAnchor="middle" fontFamily="Rub" fontWeight={900} fontSize={50} fill="#ffffff">M</text>
+        <text x={110} y={68} fontFamily="Inter" fontWeight={900} fontSize={52} fill="#ffffff" textLength={390} lengthAdjust="spacingAndGlyphs">БАЙҚОҢЫР</text><rect width={520} height={100} rx={8} fill="#060914" opacity={.45 + fogK(d) * .5} /></g>); } }
   const a = g.P(...pt(-W / 2 - .8, -Lh / 2, 0)), b = g.P(...pt(-W / 2 - .8, -Lh / 2, 3.6)); if (a && b) { const s = a[2]; out.push(<g key="m"><path d={`M${a[0]},${a[1]}L${b[0]},${b[1]}`} stroke={fogc('#3a4050', d)} strokeWidth={Math.max(.8, .1 * s)} />
     <circle cx={b[0]} cy={b[1] - .45 * s} r={Math.max(2, .5 * s)} fill={fogc('#1d3f8a', d)} stroke={fogc('#c8d4f0', d)} strokeWidth={Math.max(.5, .05 * s)} />
     <text x={b[0]} y={b[1] - .27 * s} textAnchor="middle" fontFamily="Rub" fontWeight={900} fontSize={Math.max(2, .55 * s)} fill={fogc('#ffffff', d)}>M</text></g>); }
@@ -380,6 +438,40 @@ const Stop = (g: Ctx, X: number, Z: number, i: number, items: Item[]) => { const
   F([pt(-2.2, -.6, 2.45), pt(2.2, -.6, 2.45), pt(2.2, .9, 2.6), pt(-2.2, .9, 2.6)], fogc('#4a505e', d)); F([pt(-1.5, .3, .45), pt(1.5, .3, .45), pt(1.5, .6, .45), pt(-1.5, .6, .45)], fogc('#3a3028', d));
   [-2, 2].forEach(u => { const a = g.P(...pt(u, .7, 0)), b = g.P(...pt(u, .7, 2.5)); if (a && b) out.push(<path key={k++} d={`M${a[0]},${a[1]}L${b[0]},${b[1]}`} stroke={fogc('#5a6070', d)} strokeWidth={Math.max(.6, .08 * a[2])} />); });
   items.push({ d, el: <g key={'b' + i}>{out}</g> }); };
+
+// ───────── символы Алматы вдали (координаты реальные): гостиница «Казахстан» с короной, телебашня на Кок-Тобе, цирк-«юрта»
+const KZH = { x: 2378, z: 349 }, KOK = { x: 3976, z: -1043, hill: 245 }, CIRC = { x: -610, z: -171 };
+const Landmarks = (g: Ctx, items: Item[]) => {
+  // гостиница «Казахстан»: 26 этажей, сужается кверху, лоджии-рёбра, «корона» из шпилей
+  { const { x: X, z: Z } = KZH; const d = g.dist(X, Z); const y = gH(X, Z); const ex = -Math.sin(.077), ez = Math.cos(.077); const nx = ez, nz = -ex; const H = 102; // длинный фасад смотрит на запад, к Достык
+    const pt = (u: number, v: number, h: number): V3 => { const k = 1 - .14 * h / H; return [X + ex * u * k + nx * v * (1 - .1 * h / H), y + h, Z + ez * u * k + nz * v * (1 - .1 * h / H)]; };
+    const out: React.ReactNode[] = []; let k = 0; const W2 = 24, D2 = 9;
+    ([[-W2, -D2, W2, -D2, 0, -1], [W2, -D2, W2, D2, 1, 0], [W2, D2, -W2, D2, 0, 1], [-W2, D2, -W2, -D2, -1, 0]] as number[][]).forEach(([u0, v0, u1, v1, fu, fv]) => { const fx = ex * fu + nx * fv, fz = ez * fu + nz * fv;
+      const m = pt((u0 + u1) / 2, (v0 + v1) / 2, 50); if ((g.c.x - m[0]) * fx + (g.c.z - m[2]) * fz <= 0) return; const lit = fx * MOON[0] + fz * MOON[1];
+      const pth = g.path([pt(u0, v0, 0), pt(u1, v1, 0), pt(u1, v1, H), pt(u0, v0, H)]); if (!pth) return; out.push(<path key={k++} d={pth} fill={nite('#cfc8b8', lit, d * .22)} />);
+      let rib = ''; const n = Math.round(Math.hypot(u1 - u0, v1 - v0) / 2.4); for (let r = 1; r < n; r++) { const f = r / n; rib += g.seg(pt(u0 + (u1 - u0) * f, v0 + (v1 - v0) * f, 6), pt(u0 + (u1 - u0) * f, v0 + (v1 - v0) * f, H - 2)); }
+      if (rib) out.push(<path key={k++} d={rib} stroke={nite('#e8e2d4', lit + .3, d * .22)} strokeWidth={1} opacity={.7} />);
+      let fl = ''; for (let h = 8; h < H - 3; h += 3.8) fl += g.seg(pt(u0, v0, h), pt(u1, v1, h)); if (fl) out.push(<path key={k++} d={fl} stroke="#0a0e1a" strokeWidth={1} opacity={.5} />);
+      // корона: шпили по верху
+      const ns = Math.round(Math.hypot(u1 - u0, v1 - v0) / 4.5); let cr = ''; for (let r = 0; r < ns; r++) { const f0 = r / ns, f1 = (r + 1) / ns, fm = (f0 + f1) / 2; const a = g.P(...pt(u0 + (u1 - u0) * f0, v0 + (v1 - v0) * f0, H)), b = g.P(...pt(u0 + (u1 - u0) * fm, v0 + (v1 - v0) * fm, H + 9)), c2 = g.P(...pt(u0 + (u1 - u0) * f1, v0 + (v1 - v0) * f1, H));
+        if (a && b && c2) cr += `M${a[0].toFixed(1)},${a[1].toFixed(1)}L${b[0].toFixed(1)},${b[1].toFixed(1)}L${c2[0].toFixed(1)},${c2[1].toFixed(1)}Z`; } if (cr) out.push(<path key={k++} d={cr} fill={nite('#d8d2c4', lit + .2, d * .22)} />); });
+    if (out.length) items.push({ d, el: <g key="kzh">{out}</g> }); }
+  // Кок-Тобе: холм и телебашня 372 м (без света — тёмный силуэт, луна на бетоне)
+  { const { x: X, z: Z, hill } = KOK; const d = g.dist(X, Z); const y = gH(X, Z); const hp: V3[] = []; for (let i = 0; i <= 50; i++) { const xx = X - 3000 + 6000 * i / 50; hp.push([xx, y + (hill + 8) * Math.exp(-(((xx - X) / 1100) ** 2)) + Math.sin(i * .9) * 6, Z]); }
+    const hill2 = g.path([...hp, [X + 3000, y - 30, Z], [X - 3000, y - 30, Z]]); const out: React.ReactNode[] = []; if (hill2) out.push(<path key="h" d={hill2} fill={fogc('#121a2e', d * .3)} />);
+    const a = g.P(X, y + hill, Z), b = g.P(X, y + hill + 300, Z), c2 = g.P(X, y + hill + 372, Z); if (a && b && c2) { const s = a[2]; const col = fogc('#8a92a6', d * .16);
+      out.push(<path key="t" d={`M${a[0] - 11 * s},${a[1]}L${b[0] - 4 * s},${b[1]}L${b[0] + 4 * s},${b[1]}L${a[0] + 11 * s},${a[1]}Z`} fill={col} />, <path key="a" d={`M${b[0]},${b[1]}L${c2[0]},${c2[1]}`} stroke={col} strokeWidth={Math.max(1.5, 3 * s)} />);
+      [.5, .62, .75].forEach((f, m) => { const q = g.P(X, y + hill + 300 * f + 20 * f, Z); if (q) out.push(<rect key={'p' + m} x={q[0] - (16 - m * 3) * s} y={q[1] - 5 * s} width={(32 - m * 6) * s} height={9 * s} fill={col} />); });
+      for (let m = 0; m < 6; m++) { const q = g.P(X, y + hill + 310 + m * 10, Z); if (q && m % 2) out.push(<path key={'r' + m} d={`M${q[0]},${q[1]}l0,${-5 * s}`} stroke={fogc('#8a3a3a', d * .16)} strokeWidth={Math.max(1, 1.8 * s)} />); } }
+    if (out.length) items.push({ d: d + 1500, el: <g key="kok">{out}</g> }); }
+  // цирк: круглое здание с куполом-«шаныраком»
+  { const { x: X, z: Z } = CIRC; const d = g.dist(X, Z); const y = gH(X, Z); const a = g.P(X, y, Z), b = g.P(X, y + 9, Z), c2 = g.P(X, y + 27, Z); if (a && b && c2) { const s = a[2], R = 33 * s; const col = '#c8bfa8';
+      items.push({ d, el: <g key="circ"><path d={`M${a[0] - R},${a[1]}L${a[0] - R},${b[1]}L${a[0] + R},${b[1]}L${a[0] + R},${a[1]}Z`} fill={nite(col, .2, d)} />
+        {Array.from({ length: 13 }, (_, m) => { const xx = a[0] - R + 2 * R * (m + .5) / 13; return <rect key={m} x={xx - R * .03} y={b[1] + (a[1] - b[1]) * .15} width={R * .06} height={(a[1] - b[1]) * .7} fill={fogc('#0e1420', d)} />; })}
+        <path d={`M${a[0] - R * 1.02},${b[1]} Q${a[0] - R * .9},${c2[1] - (b[1] - c2[1]) * .1} ${a[0]},${c2[1]} Q${a[0] + R * .9},${c2[1] - (b[1] - c2[1]) * .1} ${a[0] + R * 1.02},${b[1]}Z`} fill={nite('#a8a8a0', .3, d)} />
+        <path d={Array.from({ length: 11 }, (_, m) => { const f = (m + 1) / 12 * 2 - 1; return `M${a[0] + f * R * .25},${c2[1] + (b[1] - c2[1]) * .08}Q${a[0] + f * R * .8},${c2[1] + (b[1] - c2[1]) * .2} ${a[0] + f * R},${b[1]}`; }).join('')} stroke={fogc('#6a6a68', d)} strokeWidth={Math.max(.6, .3 * s)} fill="none" />
+        <ellipse cx={a[0]} cy={c2[1] + 1.2 * s} rx={R * .26} ry={2.2 * s} fill={nite('#d8d2c4', .4, d)} /><path d={`M${a[0] - R * .1},${c2[1]}L${a[0]},${c2[1] - 4 * s}L${a[0] + R * .1},${c2[1]}Z`} fill={nite('#c8c0b0', .2, d)} /></g> }); } }
+};
 
 // горы Заилийского Алатау (реальное направление — юг), снег под луной; холмы-адыры ближе
 const RIDGES = [{ z: -21000, h0: 2500, hv: 1100, n: 80, col: '#2a3860', snow: 2700 }, { z: -12500, h0: 1000, hv: 700, n: 64, col: '#1f2a4a', snow: 1650 }, { z: -6200, h0: 260, hv: 300, n: 50, col: '#161e36', snow: 99999 }];
@@ -411,8 +503,8 @@ const Sky: React.FC<{ g: Ctx }> = ({ g }) => { const { c } = g; const hz = g.CY 
 // ───────── сцена
 export const World: React.FC<{ c: WCam; t: number; wind?: number; children?: (g: Ctx) => Item[] }> = ({ c, t, wind = 0, children }) => {
   const g: Ctx = { ...mkCam(c), t }; const items: Item[] = []; const R = 520;
-  D.buildings.forEach((b, i) => { const I = BINFO[i]; if (g.dist(I.cx, I.cz) > R + 60) return; for (let j = 0; j < b.p.length; j++) Facade(g, b, I, j, i, items); Roof(g, b, I, items); });
-  [...D.trees, ...GTREES].forEach((p, i) => { if (g.dist(p[0], p[1]) < R) TreeW(g, p[0], p[1], i, items, wind, p[2] ?? 1); });
+  D.buildings.forEach((b, i) => { const I = BINFO[i]; if (g.dist(I.cx, I.cz) > (I.far ? 2600 : R + 60)) return; for (let j = 0; j < b.p.length; j++) Facade(g, b, I, j, i, items); Roof(g, b, I, items); });
+  [...D.trees, ...GTREES].forEach((p, i) => { if (g.dist(p[0], p[1]) < 1700) TreeW(g, p[0], p[1], i, items, wind, p[2] ?? 1); });
   D.signals.forEach((p, i) => { if (g.dist(p[0], p[1]) < 200) Signal(g, p[0], p[1], i, items); });
   D.metro.forEach((p, i) => Metro(g, p[0], p[1], i, items));
   D.stops.forEach((p, i) => { if (g.dist(p[0], p[1]) < 220) Stop(g, p[0], p[1], i, items); });
@@ -470,7 +562,7 @@ export const World: React.FC<{ c: WCam; t: number; wind?: number; children?: (g:
     items.push({ d: d + 2, el: <g key={'gt' + gi}>{out}</g> }); });
   // стриженые кусты вдоль тротуаров Байтурсынова (по фото) и щиты 3×6 на двух ногах (мёртвые, без брендов)
   D.roads.filter(r => /Байт/.test(r.name) && r.kind !== 'service').forEach((r, ri) => along(r.p, 6, 2).forEach(([x, z, ex, ez], j) => [-1, 1].forEach(sd => {
-    const o = sd * (r.w / 2 + 4.6); const X = x + ez * o, Z = z - ex * o; const d = g.dist(X, Z); if (d > 160 || Math.abs(z) < 22 || hash(ri * 7 + j + sd) < .15 || inB(X, Z)) return; const y = gH(X, Z);
+    const o = sd * (r.w / 2 + 4.6); const X = x + ez * o, Z = z - ex * o; const d = g.dist(X, Z); if (d > 160 || d < 4 || Math.abs(z) < 22 || hash(ri * 7 + j + sd) < .15 || inB(X, Z)) return; const y = gH(X, Z);
     const pt = (u: number, v: number, h: number): V3 => [X + ex * u + ez * v, y + h, Z + ez * u - ex * v]; const F: React.ReactNode[] = []; let k = 0;
     const add = (w: V3[], c: string) => { const p = g.path(w); if (p) F.push(<path key={k++} d={p} fill={fogc(c, d)} />); };
     const toCam = (g.c.x - X) * ez * sd + (g.c.z - Z) * -ex * sd; const fs = toCam > 0 ? -sd : sd; // сторона к камере
@@ -481,6 +573,8 @@ export const World: React.FC<{ c: WCam; t: number; wind?: number; children?: (g:
     const cr = g.P(...pt(0, 0, 1)); if (cr && cr[2] > 25) { let bm = ''; for (let m = 0; m < 22; m++) { const q = g.P(...pt(-2.6 + 5.2 * m / 21, (hash(m + j) - .5) * .8, .95 + hash(m * 3 + j) * .12)); if (!q) continue; const r = (.12 + hash(m + j * 7) * .08) * q[2];
       bm += `M${(q[0] - r).toFixed(1)},${q[1].toFixed(1)}a${r.toFixed(1)},${(r * .8).toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)},0a${r.toFixed(1)},${(r * .8).toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)},0`; }
       F.push(<path key={k++} d={bm} fill={fogc('#151e14', d)} />); }
+    if (cr && cr[2] > 25) { let dots = ''; for (let m = 0; m < 50; m++) { const q = g.P(...pt(-2.5 + 5 * hash(m * 3.1 + j), .46 * fs * sd, .05 + .85 * hash(m * 7.7 + j))); if (!q) continue; const r = (.05 + hash(m + j) * .05) * q[2];
+      dots += `M${(q[0] - r).toFixed(1)},${q[1].toFixed(1)}a${r.toFixed(1)},${r.toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)},0a${r.toFixed(1)},${r.toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)},0`; } F.push(<path key={k++} d={dots} fill={fogc('#1c2a1a', d)} opacity={.9} />); }
     items.push({ d: d + 1.5, el: <g key={`hd${ri}-${j}-${sd}`}>{F}</g> }); })));
   ([[-14, 60, 0], [16, -60, 0], [60, 21, 1], [-70, -13, 1]] as number[][]).forEach(([X, Z, rot], bi) => { const d = g.dist(X, Z); if (d > 260) return; const y = gH(X, Z); const ex = rot ? 1 : 0, ez = rot ? .077 : 1;
     const pt = (u: number, h: number): V3 => [X + ex * u, y + h, Z + ez * u]; const F: React.ReactNode[] = []; let k = 0; const add = (w: V3[], c: string, o?: number) => { const p = g.path(w); if (p) F.push(<path key={k++} d={p} fill={c} opacity={o} />); };
@@ -490,6 +584,7 @@ export const World: React.FC<{ c: WCam; t: number; wind?: number; children?: (g:
     const o = g.P(...pt(-2.6, 5.4)), u = g.P(...pt(2.6, 5.4)), v = g.P(...pt(-2.6, 3.6)); if (o && u && v) { const fl = u[0] < o[0]; const [O, U, Vv] = fl ? [g.P(...pt(2.6, 5.4))!, g.P(...pt(-2.6, 5.4))!, g.P(...pt(2.6, 3.6))!] : [o, u, v];
       F.push(<g key="t" transform={`matrix(${(U[0] - O[0]) / 520},${(U[1] - O[1]) / 520},${(Vv[0] - O[0]) / 180},${(Vv[1] - O[1]) / 180},${O[0]},${O[1]})`}><text x={0} y={70} fontFamily="Rub" fontWeight={900} fontSize={70} fill="#e8e2d4" textLength={520} lengthAdjust="spacingAndGlyphs">{['ҚАЛА — БІЗДІҢ ҮЙ', 'БЕРЕГИТЕ ВОДУ', 'ПРОВЕРЬ ДАВЛЕНИЕ', 'ЗИМНИЕ ШИНЫ'][bi]}</text><text x={0} y={150} fontFamily="Inter" fontWeight={700} fontSize={44} fill="#e8e2d4" opacity={.8} textLength={420} lengthAdjust="spacingAndGlyphs">{['ГОРОД — НАШ ДОМ', 'СОЦИАЛЬНАЯ РЕКЛАМА', 'ЗДОРОВЬЕ ВАЖНО', 'СЕЗОННАЯ СКИДКА'][bi]}</text><rect width={520} height={180} fill="#060914" opacity={.45 + fogK(d) * .5} /></g>); }
     items.push({ d, el: <g key={'bb' + bi}>{F}</g> }); });
+  Landmarks(g, items); if (g.y0 - gH(g.c.x, g.c.z) > 12) FarCity(g, items);
   if (children) items.push(...children(g));
   items.sort((a, b) => b.d - a.d);
   return (<g><Sky g={g} /><Mount g={g} /><Ground g={g} />{items.map(it => it.el)}</g>); };

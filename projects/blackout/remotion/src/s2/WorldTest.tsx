@@ -11,7 +11,9 @@ export const WSHOTS: Shot[] = [
   { id: 'south', d: 4, n: 'Байтурсынова, в гору к горам', cam: t => ({ x: -8.8, z: lerp(-26, -38, ease(t, 0, 4)), h: 1.65, yaw: Math.PI - .094 - .05, pitch: -.07, f: 1000 }) },
   { id: 'abay', d: 4, n: 'проспект Абая на запад', cam: t => ({ x: lerp(132, 110, ease(t, 0, 4)), z: 31, h: 1.65, yaw: -Math.PI / 2 - .077 - .1, pitch: -.03, f: 950 }) },
   { id: 'crane', d: 4, n: 'кран над перекрёстком', cam: t => ({ x: lerp(-4, -2, ease(t, 0, 4)), z: lerp(62, 48, ease(t, 0, 4)), h: lerp(40, 48, ease(t, 0, 4)), yaw: 2.75 + t * .025, pitch: .5, f: 900 }) },
-  { id: 'metro', d: 4, n: 'вход в метро «Байқоңыр»', cam: t => ({ x: -5.5, z: lerp(-80, -84, ease(t, 0, 4)), h: 1.65, yaw: Math.PI + .3, pitch: -.02, f: 950 }) },
+  { id: 'east', d: 4, n: 'с крыши на восток: «Казахстан», Кок-Тобе', cam: t => ({ x: -20, z: lerp(30, 24, ease(t, 0, 4)), h: lerp(52, 58, ease(t, 0, 4)), yaw: 1.62, pitch: .05, f: 1900 }) },
+  { id: 'palace', d: 4, n: 'Дворец спорта Балуана Шолака', cam: t => ({ x: lerp(-98, -104, ease(t, 0, 4)), z: -27, h: 1.65, yaw: Math.PI - .05, pitch: -.12, f: 650 }) },
+  { id: 'metro', d: 4, n: 'вход в метро «Байқоңыр»', cam: t => ({ x: lerp(-1, -2, ease(t, 0, 4)), z: lerp(-80, -83, ease(t, 0, 4)), h: 1.65, yaw: Math.PI + .45, pitch: -.04, f: 900 }) },
 ];
 export const WT_FRAMES = WSHOTS.reduce((a, s) => a + s.d, 0) * 30;
 const One: React.FC<{ s: Shot; i: number }> = ({ s, i }) => { const f = useCurrentFrame(); const t = f / 30;

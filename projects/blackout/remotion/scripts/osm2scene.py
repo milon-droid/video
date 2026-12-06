@@ -18,7 +18,7 @@ r1 = lambda v: round(v, 1)
 def pts(nd): return [[r1(N[i][0]), r1(N[i][1])] for i in nd if i in N]
 def near(p, pad=0): return math.hypot(p[0], p[1]) < R + pad
 def anynear(ps, pad=60): return any(near(p, pad) for p in ps)
-def area(ps): return sum(ps[i][0] * ps[i - 1][1] - ps[i - 1][0] * ps[i][1] for i in range(len(ps))) / 2
+def area(ps): return sum(ps[i - 1][0] * ps[i][1] - ps[i][0] * ps[i - 1][1] for i in range(len(ps))) / 2  # >0 — против часовой
 LANE = 3.4
 out = dict(origin=[lat0, lon0], radius=R, buildings=[], roads=[], paths=[], crossings=[], grass=[], ditches=[], trees=[], lamps=[], signals=[], stops=[],
            metro=[], shops=[], benches=[], fences=[])
