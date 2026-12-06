@@ -268,22 +268,22 @@ const Roof = (g: Ctx, b: Bld, I: typeof BINFO[0], items: Item[]) => {
 // ───────── деревья: карагач (раскидистый) и пирамидальный тополь — голые ветки, редкая жёлтая листва (поздняя осень)
 const TreeW = (g: Ctx, X: number, Z: number, i: number, items: Item[], wind = 0) => {
   const p = g.P(X, gH(X, Z), Z); if (!p) return; const d = g.dist(X, Z); if (d < 1.2) return; const s = p[2]; // пикселей на метр
-  const pop = hash(i * 3.7) < .4; const H = pop ? 16 + hash(i) * 8 : 9 + hash(i) * 5; if (p[1] - H * s > 1990 || p[0] < -H * s || p[0] > 1080 + H * s) return;
+  const pop = hash(i * 3.7) < .4; const H = pop ? 20 + hash(i) * 8 : 14 + hash(i) * 7; // по фото KartaView: кроны 15–22 м, смыкаются над дорогой if (p[1] - H * s > 1990 || p[0] < -H * s || p[0] > 1080 + H * s) return;
   const sw = Math.sin(g.t * 1.1 + i) * .25 + wind * Math.sin(g.t * 8 + i) * .5; const tr = fogc('#17121a', d * .9), lf = ['#6a5222', '#4a3a1a', '#7a6430'];
   if (H * s < 30) { items.push({ d, el: <g key={'t' + i}><path d={`M${p[0]},${p[1]} L${p[0]},${p[1] - H * s * .4}`} stroke={tr} strokeWidth={Math.max(.6, .3 * s)} />
     <ellipse cx={p[0]} cy={p[1] - H * s * (pop ? .6 : .65)} rx={H * s * (pop ? .12 : .32)} ry={H * s * (pop ? .42 : .3)} fill={fogc('#1a1418', d)} opacity={.7} /></g> }); return; }
-  const segs: string[][] = [[], [], [], []]; const leaves: React.ReactNode[] = []; const tips: number[][] = [];
-  const br = (x0: number, y0: number, a: number, l: number, dep: number) => { if (dep > 3) { tips.push([x0, y0]); return; } const x1 = x0 + Math.cos(a) * l + sw * dep * .3, y1 = y0 + Math.sin(a) * l; segs[dep].push(`M${(x0 * s).toFixed(1)},${(y0 * s).toFixed(1)}L${(x1 * s).toFixed(1)},${(y1 * s).toFixed(1)}`);
-    const spr = pop ? .16 : .5; br(x1, y1, a - spr - hash(i + dep * 7 + x0) * .2, l * (pop ? .82 : .7), dep + 1); br(x1, y1, a + spr * .9 + hash(i + dep * 5 + y0) * .2, l * (pop ? .8 : .72), dep + 1); if (pop && dep < 2) br(x1, y1, a, l * .85, dep + 1); };
-  const th = pop ? H * .25 : H * .42; br(0, -th, -Math.PI / 2 - (pop ? .08 : .4), H * (pop ? .26 : .24), 0); br(0, -th, -Math.PI / 2 + (pop ? .08 : .35), H * (pop ? .28 : .26), 0); if (!pop) br(0, -th * .8, -Math.PI / 2 + .05, H * .2, 1);
+  const segs: string[][] = [[], [], [], [], []]; const leaves: React.ReactNode[] = []; const tips: number[][] = [];
+  const br = (x0: number, y0: number, a: number, l: number, dep: number) => { if (dep > 4) { tips.push([x0, y0]); return; } const x1 = x0 + Math.cos(a) * l + sw * dep * .3, y1 = y0 + Math.sin(a) * l; segs[dep].push(`M${(x0 * s).toFixed(1)},${(y0 * s).toFixed(1)}L${(x1 * s).toFixed(1)},${(y1 * s).toFixed(1)}`);
+    const spr = pop ? .16 : .42; br(x1, y1, a - spr - hash(i + dep * 7 + x0) * .2, l * (pop ? .8 : .74), dep + 1); br(x1, y1, a + spr * .9 + hash(i + dep * 5 + y0) * .2, l * (pop ? .78 : .76), dep + 1); if (pop && dep < 1) br(x1, y1, a, l * .85, dep + 1); };
+  const th = pop ? H * .22 : H * .3; br(0, -th, -Math.PI / 2 - (pop ? .08 : .55), H * (pop ? .24 : .2), 0); br(0, -th, -Math.PI / 2 + (pop ? .08 : .5), H * (pop ? .26 : .21), 0); if (!pop) br(0, -th * .9, -Math.PI / 2 + .05, H * .2, 1);
   // редкая листва у кончиков веток: мелкие пятна, часть уже облетела
-  const lp: string[][] = [[], [], []]; tips.forEach((tp, l) => { for (let m = 0; m < 3; m++) { if (hash(i * 13 + l * 5 + m) < .35) continue; const lx = tp[0] + (hash(i + l * 3 + m) - .5) * 1.4, ly = tp[1] + (hash(i * 2 + l + m * 7) - .5) * 1.2; const r = Math.max(.7, (.16 + hash(l + m + i) * .14) * s);
+  const lp: string[][] = [[], [], []]; tips.forEach((tp, l) => { for (let m = 0; m < 5; m++) { if (hash(i * 13 + l * 5 + m) < .3) continue; const lx = tp[0] + (hash(i + l * 3 + m) - .5) * 1.8, ly = tp[1] + (hash(i * 2 + l + m * 7) - .5) * 1.4; const r = Math.max(.6, (.12 + hash(l + m + i) * .12) * s);
     lp[(l + m) % 3].push(`M${(lx * s - r).toFixed(1)},${(ly * s).toFixed(1)}a${r.toFixed(1)},${r.toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)},0a${r.toFixed(1)},${r.toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)},0`); } });
   lp.forEach((d2, l) => leaves.push(<path key={l} d={d2.join('')} fill={fogc(lf[l], d)} opacity={.6} />));
   items.push({ d, el: <g key={'t' + i} transform={`translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`}>
     <ellipse cx={0} cy={0} rx={.9 * s} ry={.22 * s} fill="#000000" opacity={.35} />
-    <path d={`M${-.22 * s},0 L${-.13 * s},${-th * s} L${.13 * s},${-th * s} L${.22 * s},0Z`} fill={tr} /><path d={`M${.04 * s},0 L${.06 * s},${-th * s} L${.13 * s},${-th * s} L${.22 * s},0Z`} fill="#8fa8d8" opacity={.08} />
-    {segs.map((sg, k) => sg.length ? <path key={k} d={sg.join('')} stroke={tr} strokeWidth={Math.max(.6, (.2 - k * .045) * s)} strokeLinecap="round" fill="none" /> : null)}{leaves}</g> }); };
+    <path d={`M${-.32 * s},0 L${-.17 * s},${-th * s} L${.17 * s},${-th * s} L${.32 * s},0Z`} fill={tr} /><path d={`M${.06 * s},0 L${.08 * s},${-th * s} L${.17 * s},${-th * s} L${.32 * s},0Z`} fill="#8fa8d8" opacity={.08} />
+    {segs.map((sg, k) => sg.length ? <path key={k} d={sg.join('')} stroke={tr} strokeWidth={Math.max(.5, (.24 - k * .045) * s)} strokeLinecap="round" fill="none" /> : null)}{leaves}</g> }); };
 
 // столб (фонарь мёртвый / светофор): вертикальная «билбордная» отрисовка
 const Lamp = (g: Ctx, X: number, Z: number, dx: number, dz: number, i: number, items: Item[]) => { const y = gH(X, Z); const a = g.P(X, y, Z), b = g.P(X, y + 9, Z), h = g.P(X + dx * 1.6, y + 9.1, Z + dz * 1.6); if (!a || !b || !h) return; const d = g.dist(X, Z);
@@ -360,6 +360,46 @@ export const World: React.FC<{ c: WCam; t: number; wind?: number; children?: (g:
   D.stops.forEach((p, i) => { if (g.dist(p[0], p[1]) < 220) Stop(g, p[0], p[1], i, items); });
   // фонари вдоль больших улиц (в данных их нет): по обеим сторонам через 33 м
   D.roads.filter(r => r.kind === 'secondary').forEach((r, ri) => along(r.p, 33, 8).forEach(([x, z, ex, ez], j) => [-1, 1].forEach(sd => { const o = sd * (r.w / 2 + .9); const X = x + ez * o, Z = z - ex * o; if (g.dist(X, Z) < 300) Lamp(g, X, Z, -ez * sd, ex * sd, ri * 1000 + j * 2 + (sd > 0 ? 1 : 0), items); })));
+  // контактная сеть троллейбуса (Абая, Байтурсынова): столбы по краям, растяжки поперёк, по 2 провода на направление
+  D.roads.filter(r => r.kind === 'secondary' && /Абай|Байт/.test(r.name)).forEach((r, ri) => { const pts = along(r.p, 30, 4); pts.forEach(([x, z, ex, ez], j) => { if (g.dist(x, z) > 340) return;
+    const hw = r.w / 2 + .9, yy = gH(x, z); const A = g.P(x + ez * hw, yy + 7.6, z - ex * hw), B = g.P(x - ez * hw, yy + 7.6, z + ex * hw); const out: React.ReactNode[] = []; const dk = g.dist(x, z);
+    const wc = fogc('#5a6276', dk * .7);
+    if (A && B) out.push(<path key="sp" d={`M${A[0]},${A[1]}Q${(A[0] + B[0]) / 2},${(A[1] + B[1]) / 2 + .5 * (A[2] + B[2]) / 2} ${B[0]},${B[1]}`} stroke={wc} strokeWidth={1} fill="none" />);
+    const nx = pts[j + 1]; if (nx) { let d2 = ''; [-.32, -.18, .18, .32].forEach(f => { const o = f * r.w; const a = g.P(x + ez * o, yy + 6.1, z - ex * o), b = g.P(nx[0] + nx[3] * o, gH(nx[0], nx[1]) + 6.1, nx[1] - nx[2] * o);
+      const m = g.P((x + nx[0]) / 2 + ez * o, (yy + gH(nx[0], nx[1])) / 2 + 5.75, (z + nx[1]) / 2 - ex * o); if (a && b && m) d2 += `M${a[0].toFixed(1)},${a[1].toFixed(1)}Q${(2 * m[0] - (a[0] + b[0]) / 2).toFixed(1)},${(2 * m[1] - (a[1] + b[1]) / 2).toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}`;
+      else { const sgm = g.seg([x + ez * o, yy + 6.1, z - ex * o], [nx[0] + nx[3] * o, gH(nx[0], nx[1]) + 6.1, nx[1] - nx[2] * o]); d2 += sgm; } }); if (d2) out.push(<path key="w" d={d2} stroke={wc} strokeWidth={1.1} fill="none" />); }
+    items.push({ d: Math.max(dk, nx ? g.dist(nx[0], nx[1]) : 0) + 1, el: <g key={`cw${ri}-${j}`}>{out}</g> }); }); });
+  // рама над перекрёстком: светофоры и камеры (по фото)
+  ([[-24, 0, 1, 0], [26, 1, 1, 0], [-1, 26, 0, 1], [3, -25, 0, 1]] as number[][]).forEach(([X, Z, ax, az], gi) => { const sx = az, sz = -ax; const half = ax ? 17 : 11; const y = gH(X, Z); const d = g.dist(X, Z); if (d > 300) return;
+    const out: React.ReactNode[] = []; const col = fogc('#4a5262', d), dark = fogc('#1a1e28', d);
+    const P1 = g.P(X - sx * half, y, Z - sz * half), P2 = g.P(X - sx * half, y + 6.8, Z - sz * half), P3 = g.P(X + sx * half, y + 6.8, Z + sz * half), P4 = g.P(X + sx * half, y, Z + sz * half), P5 = g.P(X - sx * half, y + 6.1, Z - sz * half), P6 = g.P(X + sx * half, y + 6.1, Z + sz * half);
+    if (!P2 || !P3) return; const s = (P2[2] + P3[2]) / 2;
+    if (P1) out.push(<path key="a" d={`M${P1[0]},${P1[1]}L${P2[0]},${P2[1]}`} stroke={col} strokeWidth={Math.max(1, .3 * P1[2])} />); if (P4) out.push(<path key="b" d={`M${P4[0]},${P4[1]}L${P3[0]},${P3[1]}`} stroke={col} strokeWidth={Math.max(1, .3 * P4[2])} />);
+    out.push(<path key="c" d={`M${P2[0]},${P2[1]}L${P3[0]},${P3[1]}`} stroke={col} strokeWidth={Math.max(1, .14 * s)} />); if (P5 && P6) { out.push(<path key="d" d={`M${P5[0]},${P5[1]}L${P6[0]},${P6[1]}`} stroke={col} strokeWidth={Math.max(1, .1 * s)} />);
+      let tr = ''; for (let k = 0; k <= 16; k++) { const f = k / 16, f2 = (k + .5) / 16; const a = g.P(X + sx * half * (2 * f - 1), y + 6.1, Z + sz * half * (2 * f - 1)), b = g.P(X + sx * half * (2 * f2 - 1), y + 6.8, Z + sz * half * (2 * f2 - 1)); if (a && b) tr += `M${a[0].toFixed(1)},${a[1].toFixed(1)}L${b[0].toFixed(1)},${b[1].toFixed(1)}`; }
+      out.push(<path key="tr" d={tr} stroke={col} strokeWidth={Math.max(.6, .05 * s)} />); }
+    [-.55, 0, .55].forEach((f, k) => { const h = g.P(X + sx * half * f, y + 6.0, Z + sz * half * f); if (!h) return; const q = h[2]; out.push(<g key={'h' + k}><rect x={h[0] - .2 * q} y={h[1]} width={.4 * q} height={1.0 * q} rx={.05 * q} fill={dark} stroke={col} strokeWidth={Math.max(.4, .03 * q)} />
+      {[0, 1, 2].map(m => <circle key={m} cx={h[0]} cy={h[1] + (.18 + m * .32) * q} r={Math.max(.5, .11 * q)} fill={fogc(['#3a1414', '#3a3014', '#123a20'][m], d)} />)}</g>); });
+    [-.3, .3].forEach((f, k) => { const h = g.P(X + sx * half * f, y + 7.0, Z + sz * half * f); if (h) out.push(<rect key={'cm' + k} x={h[0] - .25 * h[2]} y={h[1] - .2 * h[2]} width={.5 * h[2]} height={.2 * h[2]} fill={fogc('#c8ccd4', d)} opacity={.6} />); });
+    items.push({ d: d + 2, el: <g key={'gt' + gi}>{out}</g> }); });
+  // стриженые кусты вдоль тротуаров Байтурсынова (по фото) и щиты 3×6 на двух ногах (мёртвые, без брендов)
+  D.roads.filter(r => /Байт/.test(r.name) && r.kind !== 'service').forEach((r, ri) => along(r.p, 6, 2).forEach(([x, z, ex, ez], j) => [-1, 1].forEach(sd => {
+    const o = sd * (r.w / 2 + 4.6); const X = x + ez * o, Z = z - ex * o; const d = g.dist(X, Z); if (d > 160 || Math.abs(z) < 22 || hash(ri * 7 + j + sd) < .15 || inB(X, Z)) return; const y = gH(X, Z);
+    const pt = (u: number, v: number, h: number): V3 => [X + ex * u + ez * v, y + h, Z + ez * u - ex * v]; const F: React.ReactNode[] = []; let k = 0;
+    const add = (w: V3[], c: string) => { const p = g.path(w); if (p) F.push(<path key={k++} d={p} fill={fogc(c, d)} />); };
+    const toCam = (g.c.x - X) * ez * sd + (g.c.z - Z) * -ex * sd; const fs = toCam > 0 ? -sd : sd; // сторона к камере
+    add([pt(-2.6, .45 * fs * sd, 0), pt(2.6, .45 * fs * sd, 0), pt(2.6, .45 * fs * sd, .95), pt(-2.6, .45 * fs * sd, .95)], '#0f1611');
+    add([pt(-2.6, -.45, .95), pt(2.6, -.45, .95), pt(2.6, .45, 1.0), pt(-2.6, .45, 1.0)], '#151e14');
+    const camU = (g.c.x - X) * ex + (g.c.z - Z) * ez; const eu = camU > 0 ? 2.6 : -2.6; add([pt(eu, -.45, 0), pt(eu, .45, 0), pt(eu, .45, .95), pt(eu, -.45, .95)], '#0b110d');
+    items.push({ d: d + 1.5, el: <g key={`hd${ri}-${j}-${sd}`}>{F}</g> }); })));
+  ([[-14, 60, 0], [16, -60, 0], [60, 21, 1], [-70, -13, 1]] as number[][]).forEach(([X, Z, rot], bi) => { const d = g.dist(X, Z); if (d > 260) return; const y = gH(X, Z); const ex = rot ? 1 : 0, ez = rot ? .077 : 1;
+    const pt = (u: number, h: number): V3 => [X + ex * u, y + h, Z + ez * u]; const F: React.ReactNode[] = []; let k = 0; const add = (w: V3[], c: string, o?: number) => { const p = g.path(w); if (p) F.push(<path key={k++} d={p} fill={c} opacity={o} />); };
+    [-1.2, 1.2].forEach(u => add([pt(u - .12, 0), pt(u + .12, 0), pt(u + .12, 3), pt(u - .12, 3)], fogc('#3a404c', d)));
+    add([pt(-3.2, 3), pt(3.2, 3), pt(3.2, 6.2), pt(-3.2, 6.2)], fogc('#2a2e38', d)); add([pt(-3, 3.2), pt(3, 3.2), pt(3, 6), pt(-3, 6)], fogc(['#3a4a6a', '#5a3a3a', '#3a5a4a', '#4a3a5a'][bi], d));
+    add([pt(-3, 4.6), pt(0, 6), pt(-3, 6)], '#8fa8d8', .06);
+    const o = g.P(...pt(-2.6, 5.4)), u = g.P(...pt(2.6, 5.4)), v = g.P(...pt(-2.6, 3.6)); if (o && u && v) { const fl = u[0] < o[0]; const [O, U, Vv] = fl ? [g.P(...pt(2.6, 5.4))!, g.P(...pt(-2.6, 5.4))!, g.P(...pt(2.6, 3.6))!] : [o, u, v];
+      F.push(<g key="t" transform={`matrix(${(U[0] - O[0]) / 520},${(U[1] - O[1]) / 520},${(Vv[0] - O[0]) / 180},${(Vv[1] - O[1]) / 180},${O[0]},${O[1]})`}><text x={0} y={70} fontFamily="Rub" fontWeight={900} fontSize={70} fill="#e8e2d4" textLength={520} lengthAdjust="spacingAndGlyphs">{['ҚАЛА — БІЗДІҢ ҮЙ', 'БЕРЕГИТЕ ВОДУ', 'ПРОВЕРЬ ДАВЛЕНИЕ', 'ЗИМНИЕ ШИНЫ'][bi]}</text><text x={0} y={150} fontFamily="Inter" fontWeight={700} fontSize={44} fill="#e8e2d4" opacity={.8} textLength={420} lengthAdjust="spacingAndGlyphs">{['ГОРОД — НАШ ДОМ', 'СОЦИАЛЬНАЯ РЕКЛАМА', 'ЗДОРОВЬЕ ВАЖНО', 'СЕЗОННАЯ СКИДКА'][bi]}</text><rect width={520} height={180} fill="#060914" opacity={.45 + fogK(d) * .5} /></g>); }
+    items.push({ d, el: <g key={'bb' + bi}>{F}</g> }); });
   if (children) items.push(...children(g));
   items.sort((a, b) => b.d - a.d);
   return (<g><Sky g={g} /><Mount g={g} /><Ground g={g} />{items.map(it => it.el)}</g>); };
