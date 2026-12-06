@@ -57,7 +57,7 @@ export const StairsTop: React.FC<{ t: number }> = ({ t }) => {
   const c: Cam = { x: 0, y: 0, z: -330 + t * 55, f: 700, cx: 540, cy: 900 }; const p = P(c); const rot = 12 + t * 7;
   const q = (pts: [number, number, number][]) => poly(pts.map(v => p(...v)));
   // путь героев: u — в маршах от верхней площадки; на марше глубина растёт ступенями
-  const at = (u: number) => { const n = Math.floor(u / 4), s = Math.floor(u) % 4, fr = u - Math.floor(u); const a = -110 + fr * 220; const [X, Y] = sideP(s, a, 205);
+  const at = (u0: number) => { const u = Math.max(0, u0); const n = Math.floor(u / 4), s = Math.floor(u) % 4, fr = u - Math.floor(u); const a = -110 + fr * 220; const [X, Y] = sideP(s, a, 205);
     const Z = n * FH + s * 75 + Math.min(6, Math.ceil(fr * 6)) * 12.5; return { X, Y, Z, s, seg: Math.floor(u) }; };
   const heroes = (['dias', 'beka', 'alik', 'alish'] as Who[]).map((w, i) => ({ w, ...at(1.15 + t * .5 - i * .42) }));
   const lit = (X: number, Y: number, Z: number) => clamp(heroes.reduce((m, h) => { const [dx, dy] = DIRS[h.s]; const tx = h.X + dx * 120, ty = h.Y + dy * 120;
