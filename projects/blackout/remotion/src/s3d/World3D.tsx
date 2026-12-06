@@ -13,9 +13,13 @@ import { build } from './build';
 import { gH, MOON, FOG, Dem } from './geo';
 
 export type Cam3 = { x: number; z: number; h: number; yaw: number; pitch: number; f: number };
-type Shot = { id: string; scene: 'abay' | 'arbat'; d: number; n: string; cam: (t: number) => Cam3 };
+type Shot = { id: string; scene: 'abay' | 'arbat' | 'kbtu' | 'hotel' | 'zenkov'; d: number; n: string; cam: (t: number) => Cam3 };
 const AW = -Math.PI / 2;
 export const S3SHOTS: Shot[] = [
+  // ракурсы «волны» из с.1: КБТУ, «Казахстан», собор — крупно, спереди
+  { id: 'kbtu', scene: 'kbtu', d: 3, n: 'КБТУ', cam: t => ({ x: lerp(10, 9, ease(t, 0, 3)), z: lerp(-100, -94, ease(t, 0, 3)), h: 1.65, yaw: -.08, pitch: -.2, f: 760 }) },
+  { id: 'kaz', scene: 'hotel', d: 3, n: 'гостиница «Казахстан»', cam: t => ({ x: lerp(-92, -86, ease(t, 0, 3)), z: -2, h: 1.65, yaw: Math.PI / 2, pitch: -.5, f: 660 }) },
+  { id: 'zenkov', scene: 'zenkov', d: 3, n: 'Вознесенский собор', cam: t => ({ x: lerp(-64, -58, ease(t, 0, 3)), z: lerp(-54, -48, ease(t, 0, 3)), h: 1.65, yaw: .86, pitch: -.36, f: 700 }) },
   { id: 'south', scene: 'abay', d: 3, n: 'Байтурсынова в гору, к горам', cam: t => ({ x: lerp(2.6, 3.4, ease(t, 0, 3)), z: lerp(-30, -42, ease(t, 0, 3)), h: 1.65, yaw: Math.PI - .094, pitch: -.06, f: 1300 }) },
   { id: 'abay', scene: 'abay', d: 3, n: 'проспект Абая на запад', cam: t => ({ x: lerp(132, 116, ease(t, 0, 3)), z: 21.5, h: 1.65, yaw: AW - .177, pitch: -.03, f: 950 }) },
   { id: 'hotel', scene: 'abay', d: 3, n: 'с крыши: гостиница «Казахстан»', cam: t => ({ x: -20, z: lerp(30, 28, ease(t, 0, 3)), h: lerp(52, 54, ease(t, 0, 3)), yaw: 1.445, pitch: -.035, f: 4800 }) },
@@ -27,7 +31,7 @@ export const S3SHOTS: Shot[] = [
 ];
 export const S3_FRAMES = S3SHOTS.reduce((a, s) => a + s.d, 0) * 30;
 
-const META: Record<string, { file: string; h0: number }> = { abay: { file: 's3d/dem-abay.bin', h0: 827.84 }, arbat: { file: 's3d/dem-arbat.bin', h0: 783.18 } };
+const META: Record<string, { file: string; h0: number }> = { abay: { file: 's3d/dem-abay.bin', h0: 827.84 }, arbat: { file: 's3d/dem-arbat.bin', h0: 783.18 }, kbtu: { file: 's3d/dem-kbtu.bin', h0: 802.64 }, hotel: { file: 's3d/dem-hotel.bin', h0: 861.27 }, zenkov: { file: 's3d/dem-zenkov.bin', h0: 799.69 } };
 const CITY: Record<string, ReturnType<typeof build>> = {};
 const useCity = (scene: string) => { const [ok, setOk] = useState(!!CITY[scene]); const [h] = useState(() => (CITY[scene] ? 0 : delayRender('city ' + scene, { timeoutInMilliseconds: 120000 })));
   useEffect(() => { if (CITY[scene]) return; (async () => { const buf = await (await fetch(staticFile(META[scene].file))).arrayBuffer();

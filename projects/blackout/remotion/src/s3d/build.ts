@@ -5,6 +5,10 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { hash } from '../s2/kit';
 import ARBAT from '../s2/world/arbat.json';
 import ABAYJ from '../s2/world/abay.json';
+import KBTUJ from '../s2/world/kbtu.json';
+import HOTELJ from '../s2/world/hotel.json';
+import ZENKOVJ from '../s2/world/zenkov.json';
+const SRC: Record<string, unknown> = { abay: ABAYJ, arbat: ARBAT, kbtu: KBTUJ, hotel: HOTELJ, zenkov: ZENKOVJ };
 import { prepAbay, medianTrees, street, ABAY } from './street';
 import { landmarks } from './landmarks';
 import { XZ, Bld, Data, Dem, gH, MOON, FOG, BAKE, col, segLen, segD, polyD, along, GB, V, ribbon, polyFlat, boxC, mkTerrain, ll } from './geo';
@@ -39,15 +43,32 @@ const lampGeo = () => { const m: THREE.BufferGeometry[] = [];
   return { pole, globes: mergeGeometries(gl)! }; };
 const benchGeo = () => mergeGeometries([...[-.8, .8].flatMap(u => [boxC(.08, .45, .5, u, .22, 0, '#1a1d24'), boxC(.08, .5, .08, u, .7, .24, '#1a1d24')]),
   ...[0, 1, 2, 3].map(k => boxC(2, .05, .1, 0, .46, -.2 + k * .12, k % 2 ? '#6a5240' : '#5a4434')), ...[0, 1, 2].map(k => boxC(2, .1, .04, 0, .6 + k * .14, .26, k % 2 ? '#6a5240' : '#5a4434'))])!;
-// кабина: трапеция (стойки наклонены), стекло тёмное
-const cabin = () => { const g = boxC(2.3, .58, 1.56, -.2, 1.2, 0, '#2a3040'); const p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) if (p.getY(i) > 1.3) { p.setX(i, -.25 + (p.getX(i) + .2) * .8); p.setZ(i, p.getZ(i) * .9); } g.computeVertexNormals(); return g; };
-const carGeo = () => { const w: THREE.BufferGeometry[] = [];
-  [-1.35, 1.35].forEach(x => [-.82, .82].forEach(z => { const c = new THREE.CylinderGeometry(.32, .32, .22, 14); c.rotateX(Math.PI / 2); c.translate(x, .32, z); c.deleteAttribute('uv');
-    const cs: number[] = []; for (let i = 0; i < c.getAttribute('position').count; i++) cs.push(.03, .03, .035); c.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3)); w.push(c.toNonIndexed()); }));
-  return mergeGeometries([boxC(4.3, .62, 1.76, 0, .62, 0, '#ffffff'), cabin(), boxC(1.9, .06, 1.4, -.25, 1.5, 0, '#ffffff'), boxC(.05, .16, 1.5, 2.16, .7, 0, '#d8d8d0'), ...w])!; };
+// машина: кузов — выдавленный боковой профиль со скруглением (капот, багажник, арки колёс), стеклянная «теплица», крыша, колёса с дисками, фары
+const paint = (g: THREE.BufferGeometry, c: string) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const cl = col(c); const cs: number[] = []; for (let i = 0; i < g.getAttribute('position').count; i++) cs.push(cl.r, cl.g, cl.b); g.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3)); return g; };
+const ext = (pts: (s: THREE.Shape) => void, depth: number, bev: number, c: string) => { const s = new THREE.Shape(); pts(s); const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 3, curveSegments: 8 }); g.translate(0, 0, -depth / 2); return paint(g, c); };
+const carGeo = () => { const P: THREE.BufferGeometry[] = [];
+  P.push(ext(s => { s.moveTo(-2.12, .3); s.lineTo(-2.18, .62); s.quadraticCurveTo(-2.2, .92, -1.92, .95); s.lineTo(1.25, .93); s.quadraticCurveTo(2.12, .9, 2.18, .7); s.lineTo(2.2, .42); s.quadraticCurveTo(2.18, .3, 2.0, .3);
+    s.lineTo(1.78, .3); s.absarc(1.35, .3, .43, 0, Math.PI, false); s.lineTo(-.92, .3); s.absarc(-1.35, .3, .43, 0, Math.PI, false); s.lineTo(-2.12, .3); }, 1.56, .1, '#ffffff'));
+  P.push(ext(s => { s.moveTo(-1.62, .9); s.lineTo(-1.12, 1.36); s.lineTo(.22, 1.4); s.quadraticCurveTo(.5, 1.38, 1.18, .91); s.lineTo(-1.62, .9); }, 1.34, .07, '#26304a'));
+  P.push(ext(s => { s.moveTo(-1.1, 1.36); s.lineTo(.24, 1.4); s.lineTo(.2, 1.45); s.lineTo(-1.04, 1.42); s.lineTo(-1.1, 1.36); }, 1.36, .05, '#ffffff'));
+  P.push(paint(new THREE.BoxGeometry(.09, .44, 1.5).translate(-.38, 1.15, 0), '#ffffff')); // средняя стойка
+  [-1.35, 1.35].forEach(x => [-.8, .8].forEach(z => { P.push(paint(new THREE.CylinderGeometry(.33, .33, .24, 18).rotateX(Math.PI / 2).translate(x, .33, z), '#0a0a0c'));
+    P.push(paint(new THREE.CylinderGeometry(.2, .2, .03, 14).rotateX(Math.PI / 2).translate(x, .33, z + Math.sign(z) * .125), '#6a707c')); }));
+  [-.58, .58].forEach(z => { P.push(paint(new THREE.BoxGeometry(.06, .13, .36).translate(2.22, .7, z), '#d8dce4')); P.push(paint(new THREE.BoxGeometry(.06, .12, .34).translate(-2.22, .76, z), '#6a1414')); });
+  P.push(paint(new THREE.BoxGeometry(.12, .16, 1.7).translate(2.24, .4, 0), '#1a1c22')); P.push(paint(new THREE.BoxGeometry(.12, .16, 1.7).translate(-2.2, .42, 0), '#1a1c22'));
+  // скругление: в плане концы кузова сужаются, борта заваливаются внутрь кверху, стёкла — сильнее (иначе сзади «коробка»)
+  const g = mergeGeometries(P)!; const ps = g.getAttribute('position');
+  for (let i = 0; i < ps.count; i++) { const x = ps.getX(i), y = ps.getY(i), z = ps.getZ(i); if (Math.abs(z) < .2 || y < .2 && Math.abs(z) > .7) continue;
+    const e = Math.max(0, (Math.abs(x) - 1.5) / .75); const plan = 1 - .16 * e * e; const tumble = y < .62 ? 1 : y < .95 ? 1 - .12 * ((y - .62) / .33) ** 2 : .88 - .2 * Math.min(1, (y - .95) / .5);
+    ps.setZ(i, z * plan * tumble); }
+  return g; };
 
 export const build = (scene: string, dem: Dem) => {
-  const D = JSON.parse(JSON.stringify(scene === 'abay' ? ABAYJ : ARBAT)) as Data; const root = new THREE.Group(); const ty = mkTerrain(dem); if (scene === 'abay') prepAbay(D);
+  const D = JSON.parse(JSON.stringify(SRC[scene])) as Data; const root = new THREE.Group(); const ty = mkTerrain(dem); if (scene === 'abay') prepAbay(D);
+  // ориентиры с собственными моделями: убрать их контуры из OSM, КБТУ — пометить (колоннада ставится в landmarks)
+  { const H = ll(43.24482, 76.95746, D.origin); D.buildings = D.buildings.filter(b => { const cx = b.p.reduce((a, q) => a + q[0], 0) / b.p.length, cz = b.p.reduce((a, q) => a + q[1], 0) / b.p.length;
+      return !(/Вознесен/.test(b.name) || (/Қонақ Үйі|Казахстан/.test(b.name) && Math.hypot(cx - H[0], cz - H[1]) < 90) || Math.hypot(cx - H[0], cz - H[1]) < 45); });
+    D.buildings.forEach(b => { if (/Британ/.test(b.name)) { b.kind = 'kbtu'; b.lv = 4; b.h = 21; } }); }
   // Арбат — пешеходная Жибек Жолы
   const main = scene === 'arbat' ? D.paths.find(s => s.kind === 'pedestrian' && segLen(s.p) > 300 && s.p.some(q => Math.hypot(q[0], q[1]) < 20))! : null; const ARB: XZ[] = main ? main.p : [];
   const ARBX = !main ? [] : D.paths.filter(s => s.kind === 'pedestrian' && s !== main && s.p.some(q => ARB.some(m => Math.hypot(m[0] - q[0], m[1] - q[1]) < 1)) && Math.abs(s.p[s.p.length - 1][1] - s.p[0][1]) < 8).map(s => s.p);
@@ -93,7 +114,7 @@ export const build = (scene: string, dem: Dem) => {
     along(ARB, 24, 12).forEach(([x, z]) => { if (Math.abs(x) > 600) return; const o = new THREE.Mesh(rg, rm); o.position.copy(V(x, gH(x, z) + .16, z)); o.receiveShadow = true; root.add(o); }); }
 
   // ── дома: стены с атласом окон, первый этаж — витрины, карниз, крыша, балконы; контуры «тушью»
-  const STY = (b: Bld): Sty => b.name === 'ЦУМ' || b.kind === 'palace' || b.kind === 'tower' || b.kind === 'glasshall' ? 'glass' : b.lv >= 6 ? 'panel' : b.kind === 'school' || b.kind === 'university' || b.kind === 'public' ? 'pub' : b.lv <= 2 ? 'low' : 'stal';
+  const STY = (b: Bld): Sty => b.name === 'ЦУМ' || b.kind === 'palace' || b.kind === 'tower' || b.kind === 'glasshall' ? 'glass' : b.lv >= 6 ? 'panel' : b.kind === 'school' || b.kind === 'university' || b.kind === 'public' || b.kind === 'kbtu' ? 'pub' : b.lv <= 2 ? 'low' : 'stal';
   const PAL: Record<Sty, string[]> = { stal: ['#e8c89a', '#f0d4a8', '#dcbc98', '#e8b8a0', '#d8c8a8', '#f0dcb4'], panel: ['#c8c8c0', '#d4d0c4', '#bcc0c8', '#d8d0bc'], low: ['#d8ccb4', '#b8b4ac', '#d0c0a4'], pub: ['#e8e0c8', '#f0e4c4'], glass: ['#ffffff'] };
   const FH: Record<Sty, number> = { stal: 3.3, panel: 2.85, low: 3.2, pub: 3.6, glass: 4.2 }, BW: Record<Sty, number> = { stal: 3.4, panel: 3.0, low: 3.4, pub: 4.2, glass: 2.4 };
   const gw: Record<Sty, GB> = { stal: new GB(), panel: new GB(), low: new GB(), pub: new GB(), glass: new GB() }; const g1 = new GB(), trim = new GB(), roof = new GB(), signs = new GB(); const ink: number[] = [];
@@ -144,6 +165,15 @@ export const build = (scene: string, dem: Dem) => {
   const TP: number[][] = []; const near = (x: number, z: number) => TP.some(t => Math.abs(t[0] - x) < 3 && Math.abs(t[1] - z) < 3);
   along(ARB, 8.5, 2).forEach(([x, z, ex, ez], j) => [-1, 1].forEach(sd => { const X = x + ez * sd * 5.3, Z = z - ex * sd * 5.3; if (roadD(X, Z) < 3 || hash(j * 7 + sd) < .06) return; TP.push([X, Z, .85 + hash(j + sd * 3) * .3]); }));
   medianTrees(D).forEach(t => TP.push(t));
+  // парки (OSM leisure=park): ели и лиственные по сетке внутри контура, мимо дорожек, домов и собора
+  const SP: number[][] = []; { const inP = (x: number, z: number, p: XZ[]) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+    const CA = ll(43.25879, 76.95312, D.origin); (D.grass as unknown as { p: XZ[]; kind: string }[]).filter(g => g.kind === 'park' || g.kind === 'garden').forEach((g, gi) => { const xs = g.p.map(q => q[0]), zs = g.p.map(q => q[1]);
+      for (let x = Math.min(...xs); x < Math.max(...xs); x += 7) for (let z = Math.min(...zs); z < Math.max(...zs); z += 7) { const X = x + (hash(x * 3.1 + z + gi) - .5) * 5, Z = z + (hash(z * 1.7 - x) - .5) * 5;
+        if (Math.hypot(X, Z) > 330 || Math.hypot(X - CA[0], Z - CA[1]) < 34 || (X < CA[0] && Math.abs(Z - CA[1]) < 16) || segD([X, Z], [CA[0] - 62, CA[1] - 52], CA) < 13 || hash(X * .37 + Z * .11) < .3 || !inP(X, Z, g.p) || D.paths.some(pt => polyD([X, Z], pt.p) < 2.4) || roadD(X, Z) < 3 || D.buildings.some(b => inP(X, Z, b.p)) || near(X, Z)) continue;
+        if (hash(X + Z * 7) < .55) SP.push([X, Z, .8 + hash(X * Z) * .5]); else TP.push([X, Z, .85 + hash(X - Z) * .3]); } }); }
+  { const parts = [paint(new THREE.CylinderGeometry(.18, .3, 3, 6).translate(0, 1.5, 0), '#3a2c22')]; for (let k = 0; k < 6; k++) { const r = 3.4 - k * .5, y = 1.6 + k * 2.1; parts.push(paint(new THREE.ConeGeometry(r, 3.6, 9).translate(0, y + 1.8, 0), k % 2 ? '#1c3424' : '#18301f')); }
+    const g = mergeGeometries(parts)!; const im = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), Math.max(1, SP.length));
+    SP.forEach((t, i) => im.setMatrixAt(i, new THREE.Matrix4().compose(V(t[0], gH(t[0], t[1]), t[1]), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash(i) * 6), new THREE.Vector3(t[2], t[2] * (1 + hash(i * 3) * .3), t[2])))); im.count = SP.length; im.castShadow = im.receiveShadow = true; root.add(im); }
   D.trees.forEach(t => { if (!onArb(t[0], t[1], 8.5) && !near(t[0], t[1]) && Math.hypot(t[0], t[1]) < 900) TP.push([t[0], t[1], .8 + hash(t[0]) * .4]); });
   D.roads.filter(r => r.kind === 'secondary' || r.kind === 'tertiary').forEach((r, ri) => along(r.p, 7.5, hash(ri) * 5).forEach(([x, z, ex, ez], j) => [-1, 1].forEach(sd => {
     const o = sd * (r.w / 2 + 2.3); const X = x + ez * o, Z = z - ex * o; if (Math.hypot(X, Z) > 700 || roadD(X, Z) < 1 || onArb(X, Z, 9) || near(X, Z) || hash(ri * 17 + j * 3 + sd) < .12) return; TP.push([X, Z, .8 + hash(j * 3 + ri) * .3]); })));

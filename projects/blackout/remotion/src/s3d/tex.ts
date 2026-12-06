@@ -84,3 +84,24 @@ export const blueSignTex = (k: number) => { const [c, g] = cv(256, 160); g.fillS
   return tex(c, false); };
 // гладкая ткань стали/бетона без окон (для торцов и фризов)
 export const concreteTex = () => { const [c, g] = cv(256, 256); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 256); noise(g, 256, 256, 3000, .08, 11); return tex(c); };
+// гостиница «Казахстан»: сетка глубоких лоджий (белая рама, тёмная ниша, окно с отражением), 8×8 ячеек
+export const hotelTex = () => { const N = 8, C = 128; const [c, g] = cv(N * C, N * C); const [ce, ge] = cv(N * C, N * C); ge.fillStyle = '#000'; ge.fillRect(0, 0, N * C, N * C);
+  g.fillStyle = '#f2f0ea'; g.fillRect(0, 0, N * C, N * C); noise(g, N * C, N * C, 6000, .05, 21);
+  for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) { const x = k * C, y = r * C; const hs = hash(r * 17.3 + k * 5.1);
+    g.fillStyle = '#9a9ca4'; g.fillRect(x + 12, y + 12, C - 24, C - 24); // откос ниши (тень)
+    g.fillStyle = '#20283a'; g.fillRect(x + 20, y + 16, C - 34, C - 30);
+    const gl = g.createLinearGradient(x, y, x + C, y + C); gl.addColorStop(0, hs > .5 ? '#3a4a6a' : '#1a2234'); gl.addColorStop(1, '#0c1018'); g.fillStyle = gl; g.fillRect(x + 26, y + 22, C - 46, C - 52);
+    if (hs < .07) { g.fillStyle = '#ffc070'; g.fillRect(x + 26, y + 22, C - 46, C - 52); ge.fillStyle = 'rgba(255,180,100,.9)'; ge.fillRect(x + 26, y + 22, C - 46, C - 52); }
+    g.fillStyle = 'rgba(230,232,236,.9)'; g.fillRect(x + 14, y + C - 44, C - 28, 5); for (let m = 0; m < 7; m++) g.fillRect(x + 18 + m * 15, y + C - 44, 2, 30); // перила
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x + 12, y + 12, C - 24, 6); }
+  return { map: tex(c), em: tex(ce) }; };
+// узор куполов собора: ряды ромбов (красный, синий, зелёный, белый, золото)
+export const domeTex = (seed: number) => { const [c, g] = cv(512, 512); const P = ['#c83a3a', '#2a5aa8', '#3a8a5a', '#f0ece0', '#d8b040'];
+  for (let r = 0; r < 16; r++) for (let k = 0; k < 16; k++) { const x = k * 32 + (r % 2) * 16, y = r * 32; g.fillStyle = P[(r + k * (seed % 2 ? 2 : 1)) % P.length];
+    [x, x - 512].forEach(xx => { g.beginPath(); g.moveTo(xx + 16, y); g.lineTo(xx + 32, y + 16); g.lineTo(xx + 16, y + 32); g.lineTo(xx, y + 16); g.closePath(); g.fill(); }); }
+  g.strokeStyle = 'rgba(255,240,200,.5)'; g.lineWidth = 2; for (let r = 0; r <= 16; r++) { g.beginPath(); g.moveTo(0, r * 32); g.lineTo(512, r * 32); g.stroke(); }
+  noise(g, 512, 512, 3000, .1, seed); return tex(c); };
+// флаг Казахстана (без мелких деталей): голубое полотно, солнце и орёл, орнамент у древка
+export const flagTex = () => { const [c, g] = cv(512, 256); g.fillStyle = '#00a3d8'; g.fillRect(0, 0, 512, 256); g.fillStyle = '#f2c230'; g.beginPath(); g.arc(270, 110, 38, 0, 7); g.fill();
+  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; g.beginPath(); g.moveTo(270 + Math.cos(a) * 44, 110 + Math.sin(a) * 44); g.lineTo(270 + Math.cos(a + .1) * 60, 110 + Math.sin(a + .1) * 60); g.lineTo(270 + Math.cos(a - .1) * 60, 110 + Math.sin(a - .1) * 60); g.fill(); }
+  g.beginPath(); g.moveTo(180, 175); g.quadraticCurveTo(270, 140, 360, 175); g.quadraticCurveTo(270, 160, 180, 175); g.fill(); for (let i = 0; i < 8; i++) g.fillRect(24, 16 + i * 30, 20, 18); return tex(c, false); };

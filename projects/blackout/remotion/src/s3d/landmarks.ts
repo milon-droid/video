@@ -2,7 +2,7 @@
 // Балуана Шолака (фриз с надписью, рёбра, стилобат), ЦУМ (аттик, козырёк). Стоят по настоящим координатам (lat/lon → метры сцены).
 import * as THREE from 'three';
 import { Data, Bld, V, ll, col, gH, FOG } from './geo';
-import { facadeAtlas, plateTex, concreteTex, textTex } from './tex';
+import { facadeAtlas, plateTex, concreteTex, textTex, hotelTex, domeTex, flagTex } from './tex';
 
 const lambert = (c: string, o: Partial<THREE.MeshLambertMaterialParameters> = {}) => new THREE.MeshLambertMaterial({ color: c, ...o });
 const box = (G: THREE.Object3D, w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material, shadow = true) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = shadow; b.receiveShadow = true; G.add(b); return b; };
@@ -10,22 +10,41 @@ const box = (G: THREE.Object3D, w: number, h: number, d: number, x: number, y: n
 const glassMat = (seed: number, bw: number, fh: number, w: number, h: number) => { const a = facadeAtlas('glass', seed); a.map.repeat.set(w / bw / 8, h / fh / 8); a.em.repeat.copy(a.map.repeat);
   return new THREE.MeshLambertMaterial({ map: a.map, emissiveMap: a.em, emissive: col('#ffb070'), emissiveIntensity: 1.2 }); };
 
-// гостиница «Казахстан»: 26 этажей (~102 м), узкая пластина север–юг, частые белые рёбра на длинных фасадах, глухие торцы, корона из золотых арок
-const hotel = (root: THREE.Group, x: number, z: number, y0: number) => { const G = new THREE.Group(); G.position.copy(V(x, y0, z)); const H = 100, L = 50, W = 17;
-  const white = lambert('#f0ece4', { emissive: '#2a2c34' }), conc = new THREE.MeshLambertMaterial({ map: concreteTex(), color: '#dcd8ce' });
-  box(G, W + 22, 8, L + 26, 0, 4, 0, glassMat(31, 4, 4, W + 22, 8)); box(G, W + 23, .8, L + 27, 0, 8.4, 0, white); // подиум
-  { const gm = glassMat(32, 1.6, 3.6, L, H); gm.color = col('#9ab0d0'); box(G, W - .6, H, L - .6, 0, 8 + H / 2, 0, gm); }
-  [-1, 1].forEach(s => { box(G, W, H + 2, 1.2, 0, 8 + H / 2 + 1, s * (L / 2 - .2), conc); // глухие торцы
-    for (let u = -L / 2 + 1.5; u <= L / 2 - 1.4; u += 1.6) box(G, .9, H, .38, s * (W / 2), 8 + H / 2, u, white, false); }); // рёбра — по длинным фасадам (запад/восток)
-  box(G, W + 1, 1.6, L + 1, 0, 8 + H + .8, 0, white); // венчающий карниз
-  // корона: золотые арки поперёк и вдоль крыши, кольцо, шпиль
-  const gold = new THREE.MeshPhongMaterial({ color: '#d0a438', specular: '#ffe2a0', shininess: 90, emissive: '#4a3210' }); const top = 8 + H + 1.6;
-  for (let k = -3; k <= 3; k++) { const a = new THREE.Mesh(new THREE.TorusGeometry(W / 2 - 1, .35, 8, 24, Math.PI), gold); a.position.set(0, top, k * 5.6); a.scale.y = 1.9 - Math.abs(k) * .2; a.castShadow = true; G.add(a); }
-  [-1, 1].forEach(s => { const a = new THREE.Mesh(new THREE.TorusGeometry(L / 2 - 4, .7, 8, 40, Math.PI), gold); a.rotation.y = Math.PI / 2; a.position.set(s * 3.5, top, 0); a.scale.y = .8; a.castShadow = true; G.add(a);
-    for (let k = -4; k <= 4; k++) { const u = k * (L / 2 - 6) / 4.5; const hh = Math.sqrt(Math.max(0, 1 - (u / (L / 2 - 4)) ** 2)) * (L / 2 - 4) * .8; const t = new THREE.Mesh(new THREE.ConeGeometry(.9, 4, 6), gold); t.position.set(s * 3.5, top + hh + 1.6, u); G.add(t); } }); // зубцы короны
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(4, .3, 8, 32), gold); ring.rotation.x = Math.PI / 2; ring.position.y = top + 18; G.add(ring); box(G, .5, 10, .5, 0, top + 23, 0, gold);
-  // огни ограждения (на батареях) — красные точки
-  [[0, top + 28.5, 0], [W / 2, 8 + H + 1.8, L / 2], [-W / 2, 8 + H + 1.8, -L / 2]].forEach(([a, b, c]) => { const l = new THREE.Mesh(new THREE.SphereGeometry(.45, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff3020' })); l.position.set(a, b, c); G.add(l); });
+// гостиница «Казахстан» (по кадру с.1 и фото): пластина север–юг, широкие фасады на запад/восток СУЖАЮТСЯ кверху (56 → 34 м), сетка лоджий,
+// по верху — золотая корона из стрельчатых зубцов (выше к середине), белые торцы; внизу — стеклянный подиум с волнистым золотым козырьком
+const arch = (w: number, h: number) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.quadraticCurveTo(-w / 2, h * .62, 0, h); s.quadraticCurveTo(w / 2, h * .62, w / 2, 0);
+  s.lineTo(w * .3, 0); s.quadraticCurveTo(w * .3, h * .5, 0, h * .72); s.quadraticCurveTo(-w * .3, h * .5, -w * .3, 0); s.closePath(); return s; };
+const hotel = (root: THREE.Group, x: number, z: number, y0: number) => { const G = new THREE.Group(); G.position.copy(V(x, y0, z));
+  const P0 = 10, H = 96, B = 28, T = 17, Dp = 10; // подиум, высота башни, полуширина низ/верх (вдоль z), полутолщина (вдоль x)
+  const ht = hotelTex(); const fm = new THREE.MeshLambertMaterial({ map: ht.map, emissiveMap: ht.em, emissive: col('#ffb070'), emissiveIntensity: 1.3 });
+  const white = lambert('#eeece6'), gold = new THREE.MeshPhongMaterial({ color: '#d8a838', specular: '#fff0c0', shininess: 80, emissive: '#5a3c10' });
+  // широкие фасады: трапеции, uv в ячейках (3.3 × 3.4 м) / 8
+  const trap = (sx: number) => { const g = new THREE.BufferGeometry(); const v = [[sx * Dp, P0, -B], [sx * Dp, P0, B], [sx * Dp, P0 + H, T], [sx * Dp, P0 + H, -T]]; const o = sx > 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3];
+    g.setAttribute('position', new THREE.Float32BufferAttribute(v.flat(), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(v.flatMap(p => [p[2] / 3.3 / 8, (p[1] - P0) / 3.4 / 8]), 2)); g.setIndex(o); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, fm); m.castShadow = m.receiveShadow = true; G.add(m); };
+  trap(1); trap(-1);
+  // торцы (наклонные): белые, с узкой вертикальной полосой окон
+  [-1, 1].forEach(sz => { const g = new THREE.BufferGeometry(); const v = [[-Dp, P0, sz * B], [Dp, P0, sz * B], [Dp, P0 + H, sz * T], [-Dp, P0 + H, sz * T]]; g.setAttribute('position', new THREE.Float32BufferAttribute(v.flat(), 3));
+    g.setIndex(sz > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]); g.computeVertexNormals(); const m = new THREE.Mesh(g, white); m.castShadow = m.receiveShadow = true; G.add(m);
+    const sl = new THREE.Mesh(new THREE.PlaneGeometry(1.6, H - 6), lambert('#1a2232')); const ang = Math.atan2(B - T, H); sl.position.set(0, P0 + H / 2, sz * ((B + T) / 2 + .15)); sl.rotation.set(-sz * ang, sz > 0 ? 0 : Math.PI, 0); G.add(sl); });
+  // белые рёбра по наклонным кромкам и вертикальные лопатки через 3 ячейки
+  [-1, 1].forEach(sx => [-1, 1].forEach(sz => { const a = new THREE.Vector3(sx * (Dp + .3), P0, sz * B), b = new THREE.Vector3(sx * (Dp + .3), P0 + H, sz * T); const r = new THREE.Mesh(new THREE.BoxGeometry(1.4, a.distanceTo(b), 1.4), white);
+    r.position.copy(a).add(b).multiplyScalar(.5); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); r.castShadow = true; G.add(r); }));
+  [-1, 1].forEach(sx => { for (let u = -T + 3.3 * 1.5; u < T - 1; u += 9.9) { const r = box(G, .9, H, .7, sx * (Dp + .45), P0 + H / 2, u, white); r.castShadow = true; } });
+  box(G, Dp * 2 + 2, 1.6, T * 2 + 2, 0, P0 + H + .8, 0, gold); // золотой пояс
+  // корона: стрельчатые зубцы по периметру, к середине длинных сторон выше
+  const top = P0 + H + 1.6; const ring = (sx: number, sz: number, u: number, along: 'z' | 'x', len: number) => { const hh = 7 + 7 * Math.cos(u / len * Math.PI / 2) ** 2; const g = new THREE.ExtrudeGeometry(arch(3.6, hh), { depth: .4, bevelEnabled: false });
+    const m = new THREE.Mesh(g, gold); if (along === 'z') { m.rotation.y = Math.PI / 2; m.position.set(sx * (Dp + .5), top, u); } else m.position.set(u, top, sz * (T + .5)); m.castShadow = true; G.add(m); };
+  [-1, 1].forEach(s => { for (let u = -T + 1.9; u <= T - 1.8; u += 3.7) ring(s, 0, u, 'z', T); for (let u = -Dp + 1.9; u <= Dp - 1.8; u += 3.7) ring(0, s, u, 'x', Dp * 2.5); });
+  const mast = box(G, .4, 20, .4, 0, top + 10, 0, gold); mast.castShadow = false; const lt = new THREE.Mesh(new THREE.SphereGeometry(.5, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff3020' })); lt.position.set(0, top + 20.3, 0); G.add(lt);
+  // подиум: стеклянный вестибюль, колонны, волнистый золотой козырёк на запад
+  box(G, 40, P0, 74, 6, P0 / 2, 0, glassMat(33, 4, 5, 74, P0)); for (let u = -36; u <= 36; u += 6) box(G, .8, P0, .8, -14.5, P0 / 2, u, white);
+  box(G, 42, .6, 76, 6, P0 + .3, 0, lambert('#c8c4ba'));
+  { const N = 12, w = 74 / N; const pos: number[] = [], idx: number[] = []; const S = 10; for (let k = 0; k < N; k++) for (let i = 0; i <= S; i++) { const f = i / S; const u = -37 + (k + f) * w; const sag = Math.sin(f * Math.PI);
+      const xo = -18.5 - 2.2 * sag, yb = P0 + 1.8 - 2.6 * sag, yt = P0 + 2.6; pos.push(xo, yb, u, xo + .3 * sag, yt, u); }
+    for (let k = 0; k < N; k++) for (let i = 0; i < S; i++) { const a = (k * (S + 1) + i) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshPhongMaterial({ color: '#d8a838', specular: '#fff0c0', shininess: 60, emissive: '#4a3010', side: THREE.DoubleSide })); m.castShadow = true; G.add(m);
+    const roofC = new THREE.Mesh(new THREE.BoxGeometry(5, .4, 74), lambert('#b89030')); roofC.position.set(-17, P0 + 2.6, 0); G.add(roofC); }
   root.add(G); };
 
 // телебашня Кок-Тобе: трёхгранная решётка, сужается к 300 м, выше — мачта до 372 м, площадки, красно-белая макушка, огни
@@ -68,6 +87,50 @@ const palace = (root: THREE.Group, b: Bld) => { const ys = b.p.map(q => gH(q[0],
   [-1, 1].forEach(s => { const bn = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 7), new THREE.MeshLambertMaterial({ map: plateTex(['ТЕННИС', 'ВОЛЕЙБОЛ', 'БОКС'], '#f0ead8', '#7a2a3a', 256, 760) })); bn.position.set(L / 2 + s * (L / 2 - 5), top - 8, 1.25); G.add(bn); });
   root.add(G); };
 
+// КБТУ (бывший Дом правительства): колоннада на южном фасаде (к Толе би), антаблемент, аттик, ступени, флаг на крыше
+const kbtu = (root: THREE.Group, b: Bld) => { const ys = b.p.map(q => gH(q[0], q[1])); const base = Math.min(...ys) - .3, top = Math.max(...ys) + b.h; const n = b.p.length;
+  const ch: number[][] = []; let cur: number[] = []; for (let j = 0; j < n; j++) { const q = b.p[j], r = b.p[(j + 1) % n]; const L = Math.hypot(r[0] - q[0], r[1] - q[1]); if (L > .5 && (r[0] - q[0]) / L > .7) cur.push(j); else if (L > .5) { if (cur.length) ch.push(cur); cur = []; } } if (cur.length) ch.push(cur);
+  const len = (c: number[]) => { const q = b.p[c[0]], r = b.p[(c[c.length - 1] + 1) % n]; return Math.hypot(r[0] - q[0], r[1] - q[1]); }; const best = ch.sort((a, c) => len(c) - len(a))[0]; if (!best) return;
+  const q = b.p[best[0]], r = b.p[(best[best.length - 1] + 1) % n]; const L = len(best); const ex = (r[0] - q[0]) / L, ez = (r[1] - q[1]) / L;
+  const G = new THREE.Group(); G.position.copy(V(q[0], 0, q[1])); G.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(ez, ex)); // x — вдоль фасада, +z — наружу (юг)
+  const cream = lambert('#efe2c4'), stone = lambert('#c8bea8'), dark = lambert('#7a7468'); const Hc = top - base - 5.2, cz = 3.2;
+  for (let s = 0; s < 4; s++) box(G, L + 8 - s * 1.2, .32, 2.2 + (3 - s) * .9, L / 2, base + .16 + s * .32, cz + 4.2 - s * .9 + 1.1, stone, false); // ступени
+  box(G, L + 2, .9, 7.5, L / 2, base + 1.35, cz - .2, stone);
+  const nc = Math.max(6, Math.round((L - 6) / 4.4)); for (let k = 0; k < nc; k++) { const u = 3 + k * (L - 6) / (nc - 1); const c = new THREE.Mesh(new THREE.CylinderGeometry(.62, .74, Hc, 20), cream); c.position.set(u, base + 1.8 + Hc / 2, cz); c.castShadow = c.receiveShadow = true; G.add(c);
+    box(G, 1.9, .5, 1.9, u, base + 2.05, cz, stone); box(G, 1.8, .45, 1.8, u, base + 1.8 + Hc - .2, cz, cream); }
+  box(G, L + 1.5, 2.4, 8, L / 2, base + 1.8 + Hc + 1.2, cz - .6, cream); box(G, L + 2.2, .5, 8.6, L / 2, base + 1.8 + Hc + 2.6, cz - .6, stone); // антаблемент, карниз
+  box(G, L * .55, 2.2, 1.2, L / 2, base + 1.8 + Hc + 4, cz - 3.6, cream); // аттик
+  for (let k = 0; k < 3; k++) box(G, 3.4, 5.2, .3, L / 2 + (k - 1) * 6, base + 1.8 + 2.6, -.2, dark, false); // двери
+  box(G, L * .9, .5, 5, L / 2, base + .25, cz + 14, lambert('#26301e'), false); // клумба перед входом
+  // флаг на крыше: мачта и полотно с волной
+  const fx = L / 2, fy = top + 1.5; box(G, .15, 9, .15, fx, fy + 4.5, -4, lambert('#c8ccd4')); const fg = new THREE.PlaneGeometry(4.2, 2.1, 12, 1); const p = fg.getAttribute('position');
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, Math.sin((x + 2.1) * 1.6) * .25 * (x + 2.1) / 4.2); } fg.computeVertexNormals();
+  const fl = new THREE.Mesh(fg, new THREE.MeshLambertMaterial({ map: flagTex(), side: THREE.DoubleSide })); fl.position.set(fx + 2.2, fy + 7.8, -4); G.add(fl);
+  root.add(G); };
+
+// Вознесенский собор (парк Панфиловцев): жёлтые стены с белыми карнизами, зелёные кровли, пёстрые луковичные купола с золотом, колокольня на западе
+const onion = (R: number, H: number, mt: THREE.Material) => { const pr = [[0, 0], [1, 0], [1.08, .14], [1.2, .34], [1.14, .55], [.9, .74], [.52, .88], [.2, .97], [.07, 1.04], [0, 1.08]].map(([r, y]) => new THREE.Vector2(r * R, y * H));
+  const m = new THREE.Mesh(new THREE.LatheGeometry(pr, 32), mt); m.castShadow = true; return m; };
+const cathedral = (root: THREE.Group, x: number, z: number, y0: number) => { const G = new THREE.Group(); G.position.copy(V(x, y0, z)); // локальная x — восток, z (three) — юг
+  const at = facadeAtlas('stal', 51); const wall = (w: number, h: number) => { const t = at.map.clone(); t.repeat.set(w / 3.4 / 8, h / 3.4 / 8); t.needsUpdate = true; return new THREE.MeshLambertMaterial({ map: t, color: '#f2c862' }); };
+  const wh = lambert('#f4f0e6'), green = lambert('#3a8a62'), goldM = new THREE.MeshPhongMaterial({ color: '#e0b040', specular: '#fff0c0', shininess: 90, emissive: '#4a3010' });
+  const blk = (w: number, h: number, d: number, cx: number, cy: number, cz: number) => { const m = box(G, w, h, d, cx, cy + h / 2, cz, [wall(d, h), wall(d, h), lambert('#3a8a62'), wall(w, h), wall(w, h), wall(w, h)] as unknown as THREE.Material);
+    box(G, w + .6, .7, d + .6, cx, cy + h - .35, cz, wh); box(G, w + .3, .9, d + .3, cx, cy + .45, cz, wh); [-1, 1].forEach(s => { box(G, .5, h, .5, cx + s * w / 2, cy + h / 2, cz + d / 2, wh); box(G, .5, h, .5, cx + s * w / 2, cy + h / 2, cz - d / 2, wh); }); return m; };
+  const gable = (len: number, w: number, h: number, cx: number, cy: number, cz: number, alongX: boolean) => { const s = new THREE.Shape(); s.moveTo(-w / 2 - .5, 0); s.lineTo(0, h); s.lineTo(w / 2 + .5, 0); s.closePath();
+    const g = new THREE.ExtrudeGeometry(s, { depth: len + 1, bevelEnabled: false }); g.translate(0, 0, -(len + 1) / 2); const m = new THREE.Mesh(g, green); if (alongX) m.rotation.y = Math.PI / 2; m.position.set(cx, cy, cz); m.castShadow = true; G.add(m); };
+  const cross = (cx: number, cy: number, cz: number, s = 1) => { box(G, .25 * s, 3 * s, .25 * s, cx, cy + 1.5 * s, cz, goldM, false); box(G, 1.4 * s, .22 * s, .22 * s, cx, cy + 2.2 * s, cz, goldM, false); };
+  const dome = (cx: number, cz: number, y: number, r: number, hd: number, seed: number) => { const d = new THREE.Mesh(new THREE.CylinderGeometry(r * .82, r * .82, hd, 8), wall(r * 5, hd)); d.position.set(cx, y + hd / 2, cz); d.castShadow = true; G.add(d);
+    box(G, r * 1.9, .5, r * 1.9, cx, y + hd + .25, cz, wh); const t = domeTex(seed); t.repeat.set(3, 1.2); const o = onion(r, r * 2.2, new THREE.MeshLambertMaterial({ map: t })); o.position.set(cx, y + hd + .5, cz); G.add(o);
+    const k = new THREE.Mesh(new THREE.SphereGeometry(r * .18, 10, 8), goldM); k.position.set(cx, y + hd + .5 + r * 2.35, cz); G.add(k); cross(cx, y + hd + .5 + r * 2.4, cz, r / 3); };
+  blk(32, 13, 14, 2, 0, 0); blk(12, 13, 30, 2, 0, 0); gable(32, 14, 5, 2, 13, 0, true); gable(30, 12, 5, 2, 13, 0, false); // неф и трансепт
+  const ap = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 6.5, 11, 20, 1, false, 0, Math.PI), wall(20, 11)); ap.position.set(18, 5.5, 0); ap.rotation.y = Math.PI / 2 * 0; G.add(ap); // апсида (полуцилиндр на восток)
+  dome(2, 0, 16, 5.2, 7, 3); [[-5, -7], [-5, 7], [9, -7], [9, 7]].forEach(([a, c], i) => dome(a, c, 14, 2.2, 3.5, 4 + i)); // центральный и угловые купола
+  blk(11, 17, 11, -20, 0, 0); blk(8, 8, 8, -20, 17, 0); blk(6, 6, 6, -20, 25, 0); // колокольня ярусами
+  for (let k = -1; k <= 1; k += 2) [[0, 4.05], [4.05, 0]].forEach(([a, c]) => { const op = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 4.4), lambert('#141824')); op.position.set(-20 + a * k, 21, c * k); op.lookAt(op.position.clone().add(new THREE.Vector3(a * k, 0, c * k))); G.add(op); });
+  [[-23.05, 0, -1], [-20, 3.05, 0]].forEach(([a, c]) => { const cl = new THREE.Mesh(new THREE.CircleGeometry(1.3, 24), lambert('#f4f0e6')); cl.position.set(a, 28, c); cl.lookAt(cl.position.clone().add(new THREE.Vector3(a + 20, 0, c))); G.add(cl); }); // часы
+  dome(-20, 0, 31, 2.8, 4, 9); // купол колокольни
+  root.add(G); };
+
 // ЦУМ: светлый аттик над стеклом и козырёк над входами (южный фасад на Арбат)
 const cum = (root: THREE.Group, b: Bld) => { const ys = b.p.map(q => gH(q[0], q[1])); const top = Math.max(...ys) + b.h; const n = b.p.length; const at = lambert('#dcd6c8');
   b.p.forEach((q, j) => { const r = b.p[(j + 1) % n]; const L = Math.hypot(r[0] - q[0], r[1] - q[1]); if (L < 2) return; const ex = (r[0] - q[0]) / L, ez = (r[1] - q[1]) / L;
@@ -80,9 +143,10 @@ const haze = (G: THREE.Object3D, d: number) => { const k = Math.min(.55, (1 - Ma
 export const landmarks = (root: THREE.Group, D: Data, ty: (x: number, z: number) => number) => { const o = D.origin; const zones: number[][] = [];
   const far = (fn: () => void) => { const n0 = root.children.length; fn(); root.children.slice(n0).forEach(G => haze(G, Math.hypot(G.position.x, G.position.z))); };
   const at = (lat: number, lon: number, r: number) => { const [x, z] = ll(lat, lon, o); zones.push([x, z, r]); return [x, z, ty(x, z)]; };
-  { const [x, z, y] = at(43.2442, 76.9567, 70); far(() => hotel(root, x, z, y)); }
+  { const [x, z, y] = at(43.24482, 76.95746, 80); far(() => hotel(root, x, z, y)); }
   { const [x, z, y] = at(43.2316, 76.9764, 60); far(() => tower(root, x, z, y - 2)); }
   { const [x, z, y] = at(43.2395, 76.9198, 60); far(() => circus(root, x, z, y)); }
-  D.buildings.forEach(b => { if (b.kind === 'palace') palace(root, b); if (b.name === 'ЦУМ') cum(root, b); });
+  { const [x, z, y] = at(43.25879, 76.95312, 55); far(() => cathedral(root, x, z, y)); }
+  D.buildings.forEach(b => { if (b.kind === 'palace') palace(root, b); if (b.name === 'ЦУМ') cum(root, b); if (b.kind === 'kbtu') kbtu(root, b); });
   return zones; };
 export { textTex };
