@@ -276,9 +276,9 @@ export const CTA_ITEMS = [{ at: .1, y: 330, ic: '♥', big: 'ЛАЙК', small: '
   { at: .55, y: 820, ic: '💬', big: 'КОММЕНТ', small: 'если остаться дома', stamp: 'ОСТАТЬСЯ', col: '#b3261e' },
   { at: 1.0, y: 1310, ic: '🔔', big: 'ПОДПИСКА', small: 'чисто для поддержки', stamp: '+1', col: '#2a5ab3' }];
 /* V7f-2 (CTA-варианты): бирки отдельно от фона; foc — подсветка каждой (0…1, как фокус в тройном экране), pin — приколоты к доске вместо нитки */
-export const CtaTags: React.FC<{ t: number; foc?: number[]; pin?: boolean }> = ({ t, foc, pin }) => {
+export const CtaTags: React.FC<{ t: number; foc?: number[]; pin?: boolean; items?: typeof CTA_ITEMS }> = ({ t, foc, pin, items = CTA_ITEMS }) => {
   const kraft = '#d8c296', ink = '#2a1d10', red = '#b3261e';
-  return (<>{CTA_ITEMS.map((it, i) => { const a = t - it.at; if (a < 0) return null; const drop = pin ? 1 : spr(t, it.at, { damping: 9, stiffness: 140 }); const sw = pin ? 0 : Math.sin(a * 5.5) * 6 * Math.exp(-a * 1.6); const st = spr(t, it.at + .35, { damping: 10, stiffness: 260 });
+  return (<>{items.map((it, i) => { const a = t - it.at; if (a < 0) return null; const drop = pin ? 1 : spr(t, it.at, { damping: 9, stiffness: 140 }); const sw = pin ? 0 : Math.sin(a * 5.5) * 6 * Math.exp(-a * 1.6); const st = spr(t, it.at + .35, { damping: 10, stiffness: 260 });
       const slap = pin ? spr(t, it.at, { damping: 11, stiffness: 220 }) : 1; const f = foc ? foc[i] : 1;
       return (<div key={i} style={{ position: 'absolute', left: 110, top: it.y, transform: `scale(${1 + .05 * (foc ? f : 0)})`, transformOrigin: '540px 95px' }}>
         {!pin && <div style={{ position: 'absolute', left: 52, top: -500, width: 3, height: 500, background: '#e9e2d2', opacity: .7 * (.4 + .6 * f), transform: `translateY(${(drop - 1) * 400}px)` }} />}

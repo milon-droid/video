@@ -1,0 +1,214 @@
+// «Блэкаут» с.2 — вторая половина: лестница → двор → второй истребитель → проспект → перекрёсток → такси → часы Беки →
+// склон Байтурсынова → скрежет → самосвал → кабина → фары в лоб → белое → титр и CTA.
+import React from 'react';
+import { AbsoluteFill } from 'remotion';
+import { Person, Who, Expr, LOOKS, lightOf } from '../s1/rig';
+import { CloseArm } from '../s1/arm';
+import { JetBody, JetFlame } from '../s1/ShotsB';
+import { CtaTags, Pulse } from '../s1/ShotsC';
+import { WatchFace } from '../s1/ui';
+import { spr } from '../anim';
+import { Frame2, tk, ShotP } from './common2';
+import { VO_AT } from './timeline.mjs';
+import { P, Cam, ease, win, clamp, lerp, mix, noise, hash, handheld, InWorld, Walker, Torch, poly, shake, Car, HeadBeam, Mountains, Sky, EndFacade } from './kit';
+import { StreetSet, TruckFront, Tree } from './sets2';
+import { Close } from './ShotsA2';
+
+const HEROES: [Who, number][] = [['dias', -150], ['beka', -40], ['alik', 75], ['alish', 190]];
+const OUT = (w: Who) => (w === 'dias' ? 'jacket' : undefined) as any;
+
+// ── 13. ЛЕСТНИЦА сверху вниз («головокружение»): пролёты уходят спиралью в темноту, четыре луча фонариков ──
+export const Stairs: React.FC<ShotP> = ({ t }) => { const rot = t * 6; const N = 8;
+  const lv = (i: number) => Math.pow(.78, i);
+  const flights: React.ReactNode[] = []; for (let i = N - 1; i >= 0; i--) { const s = lv(i), s2 = lv(i + 1); const R = 520 * s, r = 190 * s, R2 = 520 * s2; const col = mix('#5a5048', '#05060a', Math.pow(i / N, .7));
+    flights.push(<g key={i}><rect x={-R} y={-R} width={2 * R} height={2 * R} fill={col} />
+      {[0, 1, 2, 3].map(q => <g key={q} transform={`rotate(${q * 90})`}><path d={`M${-r},${-R} L${R * .6},${-R} L${R2 * .6},${-R2 + 10} L${-r * s2 / s},${-R2 + 10}Z`} fill={mix(col, '#000', .25)} />
+        {Array.from({ length: 6 }, (_, k) => <path key={k} d={`M${lerp(-r, -r * s2 / s, k / 6)},${lerp(-R, -R2, k / 6)} L${lerp(R * .6, R2 * .6, k / 6)},${lerp(-R, -R2, k / 6)}`} stroke="#000" strokeWidth={3 * s} opacity={.4} />)}</g>)}
+      <rect x={-r} y={-r} width={2 * r} height={2 * r} fill="#000" /><rect x={-r} y={-r} width={2 * r} height={2 * r} fill="none" stroke={mix('#a8784a', '#000', i / N)} strokeWidth={16 * s} /></g>); }
+  const heads = HEROES.map(([w], i) => { const a = (t * .9 + i * .22) * Math.PI * .5 + i * .3, rr = lerp(330, 260, i / 4) * lv(i * .5 + t * .25); return { w, x: Math.cos(a) * rr, y: Math.sin(a) * rr, s: lv(i * .5 + t * .25), a }; });
+  const HC: Record<string, string> = { dias: '#1A1512', beka: '#120E0C', alik: '#4A2A16', alish: '#3A3F4A' };
+  return (<AbsoluteFill><Frame2 bg="#000" id="st">
+    <g transform={`translate(540,900) rotate(${rot}) scale(${1 + t * .04})`}>{flights}
+      {/* соседка выглядывает со свечой на площадке ниже */}<g transform={`translate(${-330 * lv(2)},${300 * lv(2)})`}><circle r={130 * lv(2)} fill="#ffb84a" opacity={.25 + .08 * Math.sin(t * 9)} style={{ filter: 'blur(14px)' }} /><circle r={6} fill="#fff2c0" /></g>
+      {heads.map((h, i) => <g key={i} transform={`translate(${h.x},${h.y}) scale(${h.s})`}><Torch x={0} y={0} ang={h.a + Math.PI * .5} len={420} w={.35} id={'sl' + i} o={.9} />
+        <ellipse cx={0} cy={8} rx={60} ry={40} fill={['#24324F', '#8E2436', '#B4532E', '#5E6B3A'][i]} /><circle r={36} fill={HC[h.w]} />{h.w === 'alish' && <circle r={36} fill="#3A3F4A" />}</g>)}
+    </g>
+    <rect width={1080} height={1920} fill="url(#stvg)" /><defs><radialGradient id="stvg" cx=".5" cy=".47" r=".7"><stop offset=".45" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".85" /></radialGradient></defs>
+  </Frame2></AbsoluteFill>); };
+
+// ── 14. ДВОР: ребята выходят из подъезда, пар изо рта; низкий гул — все поднимают головы ──
+export const Yard: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: 0, y: -160, z: 0, f: 1100, cy: 1150 }; const up = ease(t, 1.7, 2.4); const p = P(c);
+  const [jx, jy] = handheld(t, 3, 'yd'); const [sx, sy] = shake(t, 2.4, 1.2, 4 * up);
+  return (<AbsoluteFill><Frame2 bg="#05070e" id="yd"><g transform={`translate(${jx + sx},${jy + sy})`}>
+    <Sky h={1000} t={t} id="yd" moon={[860, 220]} />
+    <EndFacade c={c} x0={-1400} x1={1400} Z={1500} h={1450} col="#262a3a" seed={4} t={t} lit={.08} />
+    {/* дверь подъезда (открыта), козырёк */}<path d={poly([p(-110, 0, 1499), p(-110, -230, 1499), p(110, -230, 1499), p(110, 0, 1499)])} fill="#0a0c12" />
+    <path d={poly([p(-160, -250, 1499), p(160, -250, 1499), p(190, -250, 1300), p(-190, -250, 1300)])} fill="#1a1e2a" />
+    <path d={poly([p(-2000, 0, 1500), p(2000, 0, 1500), p(2000, 0, -400), p(-2000, 0, -400)])} fill="#141824" />
+    <Tree c={c} X={-650} Z={900} t={t} seed={2} /><Tree c={c} X={720} Z={1100} t={t} seed={5} />
+    {/* лавочка, листья на асфальте */}{Array.from({ length: 30 }, (_, i) => { const [x, y, k] = p(-900 + hash(i) * 1800, 0, -200 + hash(i + 5) * 1600); return <ellipse key={i} cx={x} cy={y} rx={10 * k} ry={5 * k} fill={['#6a5222', '#4a3a1a'][i % 2]} opacity={.7} />; })}
+    {HEROES.map(([w, X], i) => { const Z = lerp(1450, 430 + (i % 2) * 60, ease(t, 0, 1.6 + i * .12)); const walking = t < 1.6 + i * .12 ? 1 : 0;
+      return <g key={w}><InWorld c={c} who={w} X={X * 1.25} Z={Z} t={t} walk={walking} ph={i * .3} seed={i + 1} dark={.7} outfit={OUT(w)} phone={i === 1 ? 1 : 0}
+        expr={up > .5 ? 'shock' : 'worried'} look={[i < 2 ? .2 : -.2, -up]} hx={0} />
+        {(() => { const [x, y, k] = p(X * 1.25, -150, Z); return <ellipse cx={x + 20 * k} cy={y - 40 * k} rx={30 * k * (1 + Math.sin(t * 3 + i))} ry={14 * k} fill="#dfe8f5" opacity={.25 * (.5 + .5 * Math.sin(t * 2.6 + i * 2))} style={{ filter: 'blur(6px)' }} />; })()}</g>; })}
+  </g></Frame2></AbsoluteFill>); };
+
+// ── 15. ВТОРОЙ ИСТРЕБИТЕЛЬ над проспектом Абая (снизу, с запада — слева направо): тень, тряска, люди пригибаются → Алихан ──
+export const Jet2: React.FC<ShotP> = ({ t, T }) => { const a4 = VO_AT('a4') - (T - t) - .1;
+  if (t >= a4) return <Close t={t} T={T} who="alik" expr="worried" look={[-.5, -.6]} s={1.9} bg={[1600, 700]} lt={a4} key2="j2" />;
+  const c: Cam = { x: 0, y: -170, z: -400, f: 700, cy: 1500 }; const k = ease(t, 0, 1.6); const [sx, sy] = shake(t, .35, .8, 10); const duck = ease(t, .3, .7) - ease(t, 1.6, 2.4) * .7;
+  const jx = lerp(-500, 1700, k), jy = lerp(620, 380, k);
+  return (<AbsoluteFill><Frame2 bg="#05070e" id="j2"><g transform={`translate(${sx},${sy})`}>
+    <StreetSet c={c} t={t} id="j2" wind={duck}>
+      <g transform={`translate(0,${duck * 30})`}><Depth items={[...crowd(c, t, 30, 2, 200, 3500), ...nearPeople(c, t, [['c1', -220, 300, 1], ['g4', 250, 450, -1], ['c3', -60, 800, 1]])]} /></g>
+    </StreetSet>
+    <g transform={`translate(${jx},${jy}) rotate(-6) scale(2.1)`}><JetFlame t={t} len={1.1} /><JetBody t={t} /></g>
+    {/* тень самолёта бежит по фасадам */}<rect x={jx - 900} y={0} width={500} height={1920} fill="#000" opacity={.25 * win(t, .2, 1.4)} style={{ filter: 'blur(40px)' }} />
+  </g></Frame2></AbsoluteFill>); };
+
+// ── 16. ПРОСПЕКТ: панорама вправо — толпа с фонариками, мёртвые светофоры, поток машин с фарами ──
+export const Avenue: React.FC<ShotP> = ({ t }) => { const c: Cam = { x: lerp(-220, 220, ease(t, 0, 4)), y: -165, z: -250, f: 900, cy: 1150 };
+  const cars = [[-420, 1600, '#8a8a90', 1], [-430, 2900, '#2a3a5a', 1], [-400, 4400, '#5a2a2a', 1], [380, 1250, '#9a9aa0', 0], [400, 2500, '#3a4a3a', 0], [390, 4100, '#5a5a6a', 0]] as const;
+  return (<AbsoluteFill><Frame2 bg="#05070e" id="av"><StreetSet c={c} t={t} id="av" zx={2300}>
+    <Depth items={[...cars.map(([X, Z, col, f], i) => ({ z: Z - (f ? t * 120 : -t * 60), el: <g key={'c' + i}>{f ? <HeadBeam c={c} X={X} Z={Z - t * 120} id="av" /> : null}<Car c={c} X={X} Z={Z - (f ? t * 120 : -t * 60)} col={col} front={!!f} t={t} id="av" brake={f ? 0 : 1} /></g> })),
+      ...crowd(c, t, 46, 0, 150, 4200), ...nearPeople(c, t, [['c1', -210, 260, 1], ['c3', 240, 420, -1], ['g4', -420, 900, 1], ['c4', 130, 1300, -1]])]} />
+  </StreetSet></Frame2></AbsoluteFill>); };
+// толпа: силуэты с фонариками на тротуарах и прямо на дороге (город вышел на улицы)
+export const crowd = (c: Cam, t: number, n: number, seed: number, z0: number, z1: number, run = 0) => Array.from({ length: n }, (_, i) => { const k = i + seed * 100;
+  const road = hash(k + 9) < .35; const X = road ? (hash(k) - .5) * 1300 : (hash(k) > .5 ? 1 : -1) * (740 + hash(k + 4) * 380); const Z = z0 + hash(k + 2) * (z1 - z0) - t * (hash(k + 5) - .5) * 160;
+  return { z: Z, el: <Walker key={'w' + k} c={c} X={X + Math.sin(t + i) * 15} Z={Z} t={t} seed={k} run={run} /> }; });
+// ближние прохожие — тем же ригом, что герои (как люди на экранах в с.1)
+export const nearPeople = (c: Cam, t: number, list: [Who, number, number, number][]) => list.map(([w, X, Z, ph], i) => ({ z: Z, el: <InWorld key={'n' + i} c={c} who={w} X={X} Z={Z - t * 40} t={t} walk={1} ph={i * .3} seed={i + 5} dark={.75} phone={ph as any} expr="worried" look={[ph * -.4, -.1]} /> }));
+export const Depth: React.FC<{ items: { z: number; el: React.ReactNode }[] }> = ({ items }) => <>{[...items].sort((a, b) => b.z - a.z).map(q => q.el)}</>;
+
+// ── 17. ПЕРЕКРЁСТОК: люди перебегают перед бамперами, водитель высовывается и сигналит → Бека ──
+export const Cross: React.FC<ShotP> = ({ t, T }) => { const b3 = VO_AT('b3') - (T - t) - .1;
+  if (t >= b3) return <Close t={t} T={T} who="beka" expr="annoyed" look={[.6, 0]} s={1.9} bg={[1300, 900]} lt={b3} key2="cb"
+    arms={[{ hand: [-90, 540], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#dff0ff' }, { hand: [260, 220], pose: 'point_side', hint: [1, .2] }]} />;
+  const c: Cam = { x: 120, y: -140, z: 150, f: 900, cy: 1180 }; const [jx, jy] = handheld(t, 5, 'cr'); const nose = lerp(820, 640, ease(t, 0, .4));
+  return (<AbsoluteFill><Frame2 bg="#05070e" id="cr"><g transform={`translate(${jx},${jy})`}><StreetSet c={c} t={t} id="cr" zx={900}>
+    <Car c={c} X={-300} Z={2600} col="#3a3a44" t={t} id="cr" />
+    <HeadBeam c={c} X={180} Z={nose} id="cr" len={900} />
+    {/* бегущие перед бампером */}{[0, 1, 2].map(i => <Walker key={i} c={c} X={lerp(-900, 900, ((t * .45 + i * .33) % 1))} Z={nose - 150 - i * 50} t={t} seed={i + 11} run={1} dir={1} />)}
+    <Car c={c} X={180} Z={nose} col="#d8d8dc" t={t} id="cr" />
+    {/* водитель за лобовым: машет рукой, кричит */}
+    {(() => { const [x, y, k] = P(c)(150, -128, nose + 160); return <g><clipPath id="crWS"><path d={poly([P(c)(180 - 74, -104, nose + 30), P(c)(180 - 56, -145, nose + 150), P(c)(180 + 56, -145, nose + 150), P(c)(180 + 74, -104, nose + 30)])} /></clipPath>
+      <g clipPath="url(#crWS)"><Person who="c2" x={x} y={y - 260 * k * .7} s={k * .7} t={t} expr="annoyed" talk={tk('man', T)} seed={4} look={[0, 0]} L={{ dark: .5 }} rimId="rimCold"
+        arms={[{ hand: [-150, 200 + Math.sin(t * 14) * 30], pose: 'open_palm', hint: [-1, -.3] }, { hand: [100, 460], pose: 'fist' }]} /></g></g>; })()}
+  </StreetSet></g></Frame2></AbsoluteFill>); };
+
+// ── 18. ТАКСИ: Диас кидается к машине с шашечкой → внутри незнакомый старик → лицо Диаса падает ──
+export const Taxi: React.FC<ShotP> = ({ t, T }) => { const d5 = VO_AT('d5') - (T - t), a5 = VO_AT('a5') - (T - t) - .1;
+  if (t >= a5) return <Close t={t} T={T} who="dias" expr="sad" look={[-.4, .3]} s={1.95} bg={[1500, 900]} outfit="jacket" lt={a5} key2="tx" />;
+  const c: Cam = { x: 200, y: -150, z: 100, f: 900, cy: 1150 }; const run = ease(t, 0, .9); const [jx, jy] = handheld(t, 5, 'tx');
+  const inside = t > d5 + .3;
+  return (<AbsoluteFill><Frame2 bg="#05070e" id="tx"><g transform={`translate(${jx},${jy}) translate(640,1100) scale(${lerp(1, 1.5, ease(t, .6, 1.6))}) translate(-640,-1100)`}><StreetSet c={c} t={t} id="tx">
+    <Car c={c} X={-200} Z={2400} col="#2a2a30" t={t} id="tx" front={false} brake={1} />
+    <Car c={c} X={330} Z={1000} col="#f0f0ea" taxi t={t} id="tx" front={false} brake={1} inside="g2" />
+    {inside && (() => { const [x, y, k] = P(c)(330, -120, 1440); return <g><circle cx={x} cy={y} r={20 * k} fill="#8a6a50" /><path d={`M${x - 26 * k},${y - 10 * k} Q${x},${y - 34 * k} ${x + 26 * k},${y - 10 * k}`} fill="#d8d8d4" /></g>; })()}
+    <InWorld c={c} who="dias" X={lerp(0, 170, run)} Z={lerp(330, 720, run)} t={t} walk={run < 1 ? 1.2 : 0} sp={3} back dark={.7} outfit="jacket" seed={1}
+      arms={run >= 1 ? [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [150, 160 + (t > d5 - .2 && t < d5 + .3 ? Math.sin(t * 40) * 20 : 0)], pose: 'fist', hint: [1, -.2] }] : undefined} />
+  </StreetSet></g></Frame2></AbsoluteFill>); };
+
+// ── 19. ЧАСЫ БЕКИ: «НЕТ СЕТИ», звонок маме не проходит → Бека ──
+export const BWatch: React.FC<ShotP> = ({ t, T }) => { const b4 = VO_AT('b4') - (T - t) - .15;
+  if (t >= b4) return <Close t={t} T={T} who="beka" expr="sad" look={[.2, .4]} s={1.95} bg={[1500, 900]} lt={b4} key2="bw" />;
+  const [jx, jy] = handheld(t, 3, 'bw');
+  return (<AbsoluteFill style={{ background: '#05070e' }}><AbsoluteFill style={{ filter: 'blur(18px)', opacity: .7 }}><Avenue t={t + 2} T={T} dur={4} /></AbsoluteFill>
+    <Frame2 bg="transparent" id="bw"><g transform={`translate(${470 + jx},${880 + jy}) scale(1.7) rotate(-8)`}>
+      <CloseArm a={[-640, 10]} w={[330, -6]} r={190} cuff={.36} sleeve={LOOKS.beka.top} skin={LOOKS.beka.skin} pose="watch_check" view="back" flip={-1} lt={lightOf({ dark: .5 })} id="bw">
+        <g transform="rotate(90) scale(.6)"><WatchFace t={t} mode={t < .9 ? 'calling' : 'nonet'} wrist={232} /></g></CloseArm></g></Frame2></AbsoluteFill>); };
+
+// ── 20. СКЛОН БАЙТУРСЫНОВА: четверо идут вниз, к нам (камера пятится); «у машин свой ток. Пока.» ──
+export const Down: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: 30, y: -165, z: -700 - t * 70, f: 1000, cy: 1180, slope: .04, sz: 600 };
+  return (<AbsoluteFill><Frame2 bg="#05070e" id="dn"><StreetSet c={c} t={t} id="dn">
+    <HeadBeam c={c} X={-380} Z={4200 - t * 300} id="dn" /><Car c={c} X={-380} Z={4200 - t * 300} col="#4a5a7a" t={t} id="dn" />
+    <Car c={c} X={380} Z={2600 + t * 200} col="#6a2a2a" front={false} t={t} id="dn" />
+    {Array.from({ length: 12 }, (_, i) => <Walker key={i} c={c} X={(hash(i) > .5 ? 1 : -1) * (780 + hash(i + 4) * 280)} Z={1400 + hash(i + 2) * 5000} t={t} seed={i + 3} />)}
+    {[...HEROES].reverse().map(([w, X], i) => <InWorld key={w} c={c} who={w} X={X * .6} Z={-470 + (3 - i) * 40 - t * 70} t={t} walk={1} ph={i * .37} seed={i + 1} dark={.65} outfit={OUT(w)}
+      expr={tk(w, T) ? 'worried' : 'neutral'} talk={tk(w, T)} look={[w === 'alik' ? .5 : w === 'alish' ? -.4 : 0, 0]} phone={w === 'beka' ? 1 : w === 'alish' ? -1 : 0} />)}
+  </StreetSet></Frame2></AbsoluteFill>); };
+
+// ── 21. СКРЕЖЕТ сверху: четверо резко оборачиваются — стоп-кадр с наездом ──
+export const Turn: React.FC<ShotP> = ({ t }) => { const turn = ease(t, .15, .45); const fr = t > .6; const z = fr ? lerp(1, 1.12, ease(t, .6, 2.6)) : 1; const tt = fr ? .6 : t;
+  const c: Cam = { x: 30, y: -165, z: -1300, f: 1000, cy: 1180, slope: .04, sz: 600 };
+  return (<AbsoluteFill><AbsoluteFill style={{ transform: `scale(${z})`, filter: fr ? 'saturate(.5) contrast(1.15)' : undefined }}><Frame2 bg="#05070e" id="tu"><StreetSet c={c} t={tt} id="tu">
+    {[...HEROES].reverse().map(([w, X], i) => <InWorld key={w} c={c} who={w} X={X * .6} Z={-1070 + (3 - i) * 40} t={tt} seed={i + 1} dark={.65} outfit={OUT(w)} back={turn > .5}
+      expr="shock" look={[0, -.2]} hx={turn < .5 ? turn * 1.2 : 0} />)}
+    {/* вдали, наверху улицы — искры и фары */}{(() => { const [x, y] = P(c)(200, -150, 9000); return <><circle cx={x} cy={y} r={30} fill="#fff8e0" style={{ filter: 'blur(6px)' }} />{Array.from({ length: 8 }, (_, i) => <circle key={i} cx={x + 40 + hash(i + Math.floor(t * 20)) * 40} cy={y + hash(i * 3) * 20} r={3} fill="#ffb030" />)}</>; })()}
+  </StreetSet></Frame2></AbsoluteFill>{fr && <AbsoluteFill style={{ border: '18px solid rgba(229,56,59,.0)', background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 50%, rgba(0,0,0,.6) 100%)' }} />}</AbsoluteFill>); };
+
+// ── 22. САМОСВАЛ несётся вниз по склону: задевает припаркованные машины, искры, люди разбегаются ──
+const SPARK = (t: number, x: number, y: number, n: number, k: number, seed: number) => Array.from({ length: n }, (_, i) => { const a = (t * 3 + hash(i + seed)) % 1; const ang = -Math.PI * (.2 + hash(i * 7 + seed) * .6);
+  return <path key={seed + '-' + i} d={`M${x + Math.cos(ang) * a * 260 * k},${y + Math.sin(ang) * a * 260 * k + a * a * 200 * k} l${Math.cos(ang) * 18 * k},${Math.sin(ang) * 18 * k}`} stroke="#ffcf60" strokeWidth={3} opacity={1 - a} />; });
+export const Truck: React.FC<ShotP> = ({ t }) => { const Z = lerp(7000, 300, Math.pow(clamp(t / 3.4), 1.6)); const c: Cam = { x: 30, y: -170, z: 0, f: 950, cy: 1150, slope: .045, sz: 600 };
+  const sway = Math.sin(t * 5) * 1.5; const hitA = t > .55 && t < 1.2, hitB = t > 1.55 && t < 2.3; const [sx, sy] = shake(t, .55, .6, 6); const [sx2, sy2] = shake(t, 1.55, .6, 8);
+  const parked = [[620, 5200, '#6a6a70'], [620, 3600, '#2a4a6a'], [620, 2300, '#5a3030']] as const;
+  return (<AbsoluteFill><Frame2 bg="#05070e" id="tr"><g transform={`translate(${sx + sx2},${sy + sy2})`}><StreetSet c={c} t={t} id="tr">
+    {parked.map(([X, PZ, col], i) => { const hit = Z < PZ + 300; return <g key={i} transform={hit ? (() => { const [x, y] = P(c)(X, 0, PZ); return `rotate(${8} ${x} ${y}) translate(${30},0)`; })() : undefined}>
+      <Car c={c} X={X + (hit ? 80 : 0)} Z={PZ} col={col} front={false} on={0} t={t} id="tr" /></g>; })}
+    <Depth items={crowd(c, t, 24, 3, 600, 5000, 1).map(q => ({ ...q, el: <g key={q.z} transform={`translate(${(q.z % 2 ? 1 : -1) * t * 90},0)`}>{q.el}</g> }))} />
+    <HeadBeam c={c} X={260} Z={Z} id="tr" len={2600} o={1.6} />
+    <TruckFront c={c} X={260} Z={Z} t={t} id="tr" sway={sway} />
+    {(hitA || hitB) && (() => { const [x, y, k] = P(c)(400, -60, Z + 200); return <g>{SPARK(t, x, y, 18, k * 2, hitA ? 1 : 2)}</g>; })()}
+  </StreetSet></g></Frame2></AbsoluteFill>); };
+
+// ── 23. КАБИНА: водитель вцепился в руль (через лобовое стекло) → педаль тормоза проваливается в пол ──
+export const Cab: React.FC<ShotP> = ({ t, T }) => { const pedal = t > 2.0; const [jx, jy] = handheld(t, 7, 'cb'); const blink = Math.sin(t * 14) > 0;
+  if (pedal) { const lt = t - 2.0; const press = ease(lt, .05, .25) + ease(lt, .7, .9) * .0; const sink = ease(lt, .2, .9);
+    return (<AbsoluteFill><Frame2 bg="#060608" id="cbp"><g transform={`translate(${jx},${jy})`}>
+      <rect width={1080} height={1920} fill="#0c0c10" /><path d="M0,1300 L1080,1150 L1080,1920 L0,1920Z" fill="#15151a" />{/* пол кабины */}
+      {[0, 1, 2, 3, 4].map(i => <path key={i} d={`M0,${1360 + i * 110} L1080,${1220 + i * 110}`} stroke="#000" strokeWidth={6} opacity={.4} />)}
+      {/* педаль: уходит в пол */}<g transform={`translate(560,${lerp(900, 1240, sink)}) rotate(${lerp(-20, 8, sink)})`}><rect x={-120} y={-70} width={240} height={140} rx={18} fill="#2a2a30" />{[-40, 0, 40].map(y => <rect key={y} x={-100} y={y - 6} width={200} height={12} rx={6} fill="#141418" />)}
+        <rect x={-14} y={-420} width={28} height={360} fill="#1a1a1e" /></g>
+      {/* ботинок */}<g transform={`translate(${560 + 20},${lerp(760, 1120, sink) - 100 + press * 40}) rotate(${lerp(-10, 6, sink)})`}><path d="M-170,-40 Q-160,-120 -40,-130 L140,-110 Q200,-90 190,10 L-160,30Z" fill="#2a2018" /><path d="M-170,30 L190,10 L195,30 L-165,52Z" fill="#111" />
+        <path d="M-60,-130 L-60,-400 L110,-400 L120,-112Z" fill="#2a2c34" /></g>
+      <rect width={1080} height={1920} fill={blink ? '#ff2a1a' : '#f2a020'} opacity={.08} />
+    </g></Frame2></AbsoluteFill>); }
+  // водитель через лобовое стекло, приборка мигает снизу
+  return (<AbsoluteFill><Frame2 bg="#060608" id="cb"><g transform={`translate(${jx},${jy}) translate(540,900) scale(${1 + .05 * ease(t, 0, 2)}) translate(-540,-900)`}>
+    <rect width={1080} height={1920} fill="#0a0c12" />
+    <Person who="drv" x={540} y={620} s={1.5} t={t} expr="shock" talk={false} seed={5} look={[0, -.1]} L={{ dark: .6 }} rimId="rimCold" hx={Math.sin(t * 9) * .1}
+      arms={[{ hand: [-240, 560], pose: 'fist', hint: [-1, .4] }, { hand: [240, 560], pose: 'fist', hint: [1, .4] }]} />
+    {/* руль */}<ellipse cx={540} cy={1500} rx={430} ry={150} fill="none" stroke="#141418" strokeWidth={46} transform={`rotate(${Math.sin(t * 7) * 6} 540 1500)`} /><rect x={500} y={1500} width={80} height={420} fill="#141418" />
+    {/* приборка: стрелки дёргаются, лампы мигают */}<rect x={0} y={1640} width={1080} height={280} fill="#101014" />
+    {[300, 780].map((x, i) => <g key={x} transform={`translate(${x},1760)`}><circle r={100} fill="#0a0a0c" stroke="#3a3a40" strokeWidth={6} />
+      <path d="M0,0 L0,-80" stroke="#ff5a3a" strokeWidth={6} transform={`rotate(${-120 + 240 * clamp(.5 + noise('nd' + i, t, 6) * .6)})`} /></g>)}
+    {[480, 540, 600].map((x, i) => <circle key={x} cx={x} cy={1720} r={16} fill={(blink ? i % 2 : 1 - i % 2) ? '#ff3a2a' : '#3a1a14'} />)}
+    <rect width={1080} height={1920} fill={blink ? '#ff2a1a' : '#f2a020'} opacity={.1} style={{ mixBlendMode: 'screen' } as any} />
+    {/* стекло: блики и трещина-паутинка от удара */}<path d="M0,0 L1080,0 L1080,1640 L0,1640Z" fill="url(#cbGl)" /><defs><linearGradient id="cbGl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#9ab0d0" stopOpacity=".12" /><stop offset=".5" stopColor="#9ab0d0" stopOpacity="0" /><stop offset="1" stopColor="#9ab0d0" stopOpacity=".08" /></linearGradient></defs>
+  </g></Frame2></AbsoluteFill>); };
+
+// ── 24. ФАРЫ В ЛОБ: четверо застыли посреди дороги, свет заливает лица → белое ──
+export const Freeze: React.FC<ShotP> = ({ t, T }) => { const w = ease(t, .2, 2.6); const [sx, sy] = shake(t, 0, 2.6, 4 + w * 8);
+  return (<AbsoluteFill><Frame2 bg="#05070e" id="fz"><g transform={`translate(${sx},${sy}) translate(540,900) scale(${1 + w * .12}) translate(-540,-900)`}>
+    <rect width={1080} height={1920} fill="#0c1020" />
+    {HEROES.map(([w2, X], i) => <Person key={w2} who={w2} x={540 + X * 2.4} y={640 + (i % 2) * 40} s={1.05} t={t} expr="shock" talk={tk(w2, T)} seed={i + 1} look={[0, 0]} outfit={OUT(w2)}
+      L={{ dark: lerp(.6, 0, w) }} rimId="rimCold" arms={[{ hand: [-90, 540], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />)}
+    <rect width={1080} height={1920} fill="#fff8e8" opacity={w * .55} style={{ mixBlendMode: 'screen' } as any} />
+    <rect x={-200} y={880} width={1480} height={30 + w * 60} fill="#fff" opacity={.4 + w * .4} style={{ filter: 'blur(14px)' }} />
+    {[-1, 1].map(s => <circle key={s} cx={540 + s * 300} cy={900} r={80 + w * 500} fill="#fffdf2" opacity={.35 + w * .5} style={{ filter: 'blur(30px)' }} />)}
+  </g></Frame2><Pulse t={t} bpm={170} o={.6} /></AbsoluteFill>); };
+
+// ── 25. БЕЛОЕ: секунда тишины (ветер), шёпот «Он не тормозил» ──
+export const White: React.FC<ShotP> = ({ t }) => (<AbsoluteFill style={{ background: '#fffdf6' }}><AbsoluteFill style={{ background: '#fff', opacity: .5 + .5 * Math.sin(t * 3) }} /></AbsoluteFill>);
+
+// ── 26. ТИТР «ОН НЕ ТОРМОЗИТ» (язык с.1: красный Unbounded, буквы на ударе) ──
+export const End2: React.FC<ShotP & { cta?: number }> = ({ t, cta = 0 }) => { const s1 = t < .1 ? 0 : 1; const sc = t < .1 ? 2 : lerp(1.5, 1, clamp((t - .1) / .08)); const k = Math.max(0, 1 - (t - .1) * 4);
+  const lights = 1 - ease(t, .3, 2.2);
+  return (<AbsoluteFill style={{ background: '#000' }}><svg width={1080} height={1920}>
+    {[-1, 1].map(s => <circle key={s} cx={540 + s * 230} cy={1250} r={140} fill="#fff6dc" opacity={lights * .7} style={{ filter: 'blur(40px)' }} />)}
+    <g transform={`translate(${Math.sin(t * 90) * 14 * k},0) translate(540,${lerp(860, 205, cta)}) scale(${lerp(1, .4, cta)}) translate(-540,-860)`}>
+      <g style={{ filter: `drop-shadow(0 0 ${20 + k * 40}px rgba(229,56,59,.8))` }} opacity={s1}>
+        <text x={540} y={700} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={112} fill="#e5383b" transform={`translate(540,640) scale(${sc}) translate(-540,-640)`}>ОН НЕ</text>
+        <text x={540} y={880} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={112} fill="#e5383b" transform={`translate(540,820) scale(${sc}) translate(-540,-820)`}>ТОРМОЗИТ</text></g>
+      {/* следы шин под буквами */}<path d="M200,940 Q540,925 880,960" stroke="#e5383b" strokeWidth={6} opacity={.5 * s1} fill="none" strokeDasharray="22 14" />
+    </g>
+    <text x={540} y={1800} textAnchor="middle" fontFamily="Unb" fontWeight={800} fontSize={54} fill="#f4f1ea" letterSpacing={4} opacity={cta ? 0 : win(t, 1.2, 9)}>ЧАСТЬ 3 →</text>
+  </svg><Pulse t={t} bpm={150} o={.6} /></AbsoluteFill>); };
+// CTA: бирки-голосование на ниточках поверх титра (как доска дела с.1)
+const CTA2 = [{ at: .1, y: 330, ic: '♥', big: 'ЛАЙК', small: 'если прыгать влево', stamp: 'ВЛЕВО', col: '#d62a4a' },
+  { at: .55, y: 820, ic: '💬', big: 'КОММЕНТ', small: 'если вправо', stamp: 'ВПРАВО', col: '#b3261e' },
+  { at: 1.0, y: 1310, ic: '🔔', big: 'ПОДПИСКА', small: 'чтобы не пропустить часть 3', stamp: '+1', col: '#2a5ab3' }];
+export const Cta2: React.FC<ShotP> = ({ t, T, dur }) => (<AbsoluteFill><End2 t={2.4 + t} T={T} dur={dur} cta={ease(t, 0, .45)} />
+  <AbsoluteFill><CtaTags t={t} items={CTA2 as any} /></AbsoluteFill></AbsoluteFill>);

@@ -85,7 +85,7 @@ export const Hook: React.FC<ShotP> = ({ t, T }) => {
 };
 
 // ── 2. ЗАСТАВКА: «БЛЭКАУТ» из окон, ровная линия тьмы идёт с запада на восток ──
-export const Title: React.FC<ShotP> = ({ t }) => {
+export const Title: React.FC<ShotP & { ser?: string; name?: string }> = ({ t, ser = 'СЕРИЯ 1', name = 'ТЕНЬ НАД АЛМАТЫ' }) => {
   const sweep = ease(t, 1.55, 2.55, io); const front = lerp(-80, 1180, sweep); const sub = spr(t, .15, { damping: 13 }); const z = lerp(1.08, 1, ease(t, 0, 4));
   const flashL = (t > 1.6 && t < 2.6 && Math.sin(t * 37) > .7) ? 1 : 0;
   return (<AbsoluteFill style={{ background: '#05070e' }}>
@@ -117,8 +117,8 @@ export const Title: React.FC<ShotP> = ({ t }) => {
         <path d="M-250,0 L250,0 m-30,-18 l30,18 l-30,18" stroke="#cfe2ff" strokeWidth={5} fill="none" /></g>
     </svg>
     <div style={{ position: 'absolute', left: 0, right: 0, top: 480, textAlign: 'center', opacity: sub, transform: `translateY(${(1 - sub) * 30}px)` }}>
-      <div style={{ fontFamily: 'Unb', fontWeight: 700, fontSize: 34, letterSpacing: 10, color: '#ff6b6b' }}>СЕРИЯ 1</div>
-      <div style={{ marginTop: 10, fontFamily: 'Rub', fontWeight: 800, fontSize: 64, color: '#f4f1ea', letterSpacing: 2 }}>ТЕНЬ НАД АЛМАТЫ</div></div>
+      <div style={{ fontFamily: 'Unb', fontWeight: 700, fontSize: 34, letterSpacing: 10, color: '#ff6b6b' }}>{ser}</div>
+      <div style={{ marginTop: 10, fontFamily: 'Rub', fontWeight: 800, fontSize: 64, color: '#f4f1ea', letterSpacing: 2 }}>{name}</div></div>
     <div style={{ position: 'absolute', inset: 0, background: '#fff', opacity: Math.max(0, 1 - t * 4) * .9 }} />
   </AbsoluteFill>);
 };
@@ -328,7 +328,7 @@ export const AlikShot: React.FC<ShotP> = ({ t, T }) => {
 };
 
 // ── 7. ДЕДУШКИНЫ ЧАСЫ: заводит, подносит к уху ──
-export const GrandpaShot: React.FC<ShotP & { stopAt?: number; resumeAt?: number }> = ({ t, T, stopAt, resumeAt }) => {
+export const GrandpaShot: React.FC<ShotP & { stopAt?: number; resumeAt?: number; hm?: [number, number] }> = ({ t, T, stopAt, resumeAt, hm = [-4, 118] /* с.2: стрелки часов (часовая, минутная) в градусах */ }) => {
   // v12: «руки пропали, когда часы рассматривал» — крупный план как у часов Беки (CloseArm): рука поперёк кадра, часы на ремешке, другая рука заводит
   if (t < 1.8) return (<AbsoluteFill><Frame bg="#1a1210">
     <g style={{ filter: 'blur(6px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 900, cy: 800, z: 1.1 }} noTable /></g>
@@ -355,7 +355,7 @@ export const GrandpaShot: React.FC<ShotP & { stopAt?: number; resumeAt?: number 
           <text y={-34} textAnchor="middle" fontFamily="Rub" fontWeight={600} fontSize={13} fill="#2a2018" letterSpacing={1}>ПОБЕДА</text>
           <g transform="translate(0,46)"><circle r={22} fill="#e6d8b5" stroke="#3a2e22" strokeWidth={1.2} />{Array.from({ length: 12 }, (_, i) => <rect key={i} x={-.6} y={-21} width={1.2} height={4} fill="#3a2e22" transform={`rotate(${i * 30})`} />)}
             <path d="M0,4 L0,-18" stroke="#1a1410" strokeWidth={1.8} transform={`rotate(${sec})`} /><circle r={2.5} fill="#1a1410" /></g>
-          <path d="M0,8 L0,-60" stroke="#1a1410" strokeWidth={6} strokeLinecap="round" transform="rotate(-4)" /><path d="M0,10 L0,-86" stroke="#1a1410" strokeWidth={4} strokeLinecap="round" transform="rotate(118)" /><circle r={7} fill="#1a1410" />
+          <path d="M0,8 L0,-60" stroke="#1a1410" strokeWidth={6} strokeLinecap="round" transform={`rotate(${hm[0]})`} /><path d="M0,10 L0,-86" stroke="#1a1410" strokeWidth={4} strokeLinecap="round" transform={`rotate(${hm[1]})`} /><circle r={7} fill="#1a1410" />
           <ellipse cx={-34} cy={-52} rx={44} ry={16} fill="#fff" opacity={.2} transform="rotate(-30)" /></g></CloseArm>
       {/* другая рука заводит часы за головку */}
       {stopAt == null && <CloseArm a={[700, 520]} w={[lerp(440, 410, ease(t, 1.8, 2.1)), 110 + tw * .3]} r={110} cuff={.5} sleeve={LOOKS.alik.top} skin={LOOKS.alik.skin} pose="pinch" view="3q" flip={1} wrist={tw} lt={lightOf({})} id="gb" />}

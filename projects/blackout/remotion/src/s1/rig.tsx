@@ -7,11 +7,11 @@ import React, { useId } from 'react';
 import { blink, clamp, lerp, mix, noise } from '../anim';
 import { ArmRig, ArmSpec } from './arm';
 
-export type Who = 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'mama';
+export type Who = 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'mama' | 'alish' | 'drv' | 'c1' | 'c2' | 'c3' | 'c4';
 export type Expr = 'neutral' | 'smile' | 'grin' | 'worried' | 'shock' | 'focus' | 'sad' | 'hope' | 'annoyed';
 export type Light = { dark?: number; tv?: number; rim?: string; dir?: [number, number] };
 type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean; adult?: boolean;
-  top: string; top2: string; sleeve: 'short' | 'long'; pants: string; shoe: string; sole: string; over?: string; hairAs?: Who; hat?: 'saukele' | 'kalpak' | 'takiya';
+  top: string; top2: string; sleeve: 'short' | 'long'; pants: string; shoe: string; sole: string; over?: string; hairAs?: Who; hat?: 'saukele' | 'kalpak' | 'takiya' | 'beanie' | 'cap'; /** с.2 */ puffer?: boolean; scarf?: string; pack?: string;
   /** v11: свои причёски для массовки, усы/борода, возраст */ glam?: boolean; style?: 'buzz' | 'bald' | 'bun' | 'scarf' | 'braid' | 'slick' | 'bob'; stache?: string; beard?: string; old?: boolean; /** v16 */ stubble?: string; chain?: boolean; pretty?: boolean; vline?: boolean };
 export const LOOKS: Record<Who, LookT> = {
   dias: { skin: '#F3D2B6', hair: '#1A1512', hair2: '#6E5240', iris: '#3A2414', sw: 116, jaw: .84, glasses: false, adult: true, pretty: true, vline: true, chain: true, top: '#22384A', top2: '#E9E2D2', sleeve: 'long', pants: '#23252E', shoe: '#F4F4F2', sole: '#D8D8D8', over: '#F5F2EC' },
@@ -31,6 +31,15 @@ export const LOOKS: Record<Who, LookT> = {
   g6: { skin: '#D8A27E', hair: '#5A1420', hair2: '#B0405A', iris: '#2A1A10', sw: 100, jaw: .84, fem: true, adult: true, top: '#6A2AA0', top2: '#F0E0FF', sleeve: 'long', pants: '#6A2AA0', shoe: '#222', sole: '#222', style: 'bob' },
   // v13: мама Беки — свой персонаж (будет в следующих сериях): кожа и глаза как у Беки, очки, пучок с проседью, зелёная кофта — не похожа на гостей тоя
   mama: { skin: '#CF9568', hair: '#241A15', hair2: '#8A7A70', iris: '#3A2414', sw: 108, jaw: .9, fem: true, adult: true, glasses: true, top: '#4A6A3A', top2: '#EDE4D0', sleeve: 'long', pants: '#3A3A40', shoe: '#222', sole: '#222', style: 'bun' },
+  // с.2 (2026-12-05): Алишер — худой, длинная шея, шапка-бини, оливковый пуховик нараспашку, шарф, лямка рюкзака (ТЗ: «пуховик, рюкзак, шарф»)
+  alish: { skin: '#E8BC94', hair: '#16100E', hair2: '#4A3424', iris: '#2A1A10', sw: 104, jaw: .8, adult: true, pretty: true, style: 'buzz', hat: 'beanie', puffer: true, scarf: '#C8B48A', pack: '#2A2E36', top: '#5E6B3A', top2: '#2E3440', sleeve: 'long', pants: '#2A2C34', shoe: '#3A3530', sole: '#1A1714' },
+  // водитель самосвала (ТЗ: кепка, жилет, усы; лицо простыми формами)
+  drv: { skin: '#D19A70', hair: '#2A1C14', hair2: '#6A5040', iris: '#2A1A10', sw: 130, jaw: 1.0, adult: true, old: true, style: 'buzz', stache: '#2A1C14', hat: 'cap', top: '#3E5A7A', top2: '#E8A030', sleeve: 'long', pants: '#2A2C34', shoe: '#222', sole: '#111' },
+  // прохожие на проспекте (не похожи на героев)
+  c1: { skin: '#E6B892', hair: '#2A1A12', hair2: '#6A4A30', iris: '#3A2414', sw: 96, jaw: .76, fem: true, adult: true, style: 'bob', top: '#7A2A3A', top2: '#E8D0C0', sleeve: 'long', pants: '#22242C', shoe: '#222', sole: '#111' },
+  c2: { skin: '#C8926A', hair: '#1A1412', hair2: '#8A8A8A', iris: '#2A1A10', sw: 126, jaw: 1.0, adult: true, old: true, style: 'bald', top: '#4A4A3A', top2: '#C8B890', sleeve: 'long', pants: '#22242C', shoe: '#222', sole: '#111', hat: 'cap' },
+  c3: { skin: '#F0C8A4', hair: '#3A2418', hair2: '#8A5A38', iris: '#3A2414', sw: 98, jaw: .78, fem: true, style: 'braid', top: '#2A5A7A', top2: '#E0F0FF', sleeve: 'long', pants: '#22242C', shoe: '#222', sole: '#111' },
+  c4: { skin: '#D8A47C', hair: '#120E0C', hair2: '#4A3424', iris: '#2A1A10', sw: 120, jaw: .95, adult: true, style: 'buzz', top: '#1E2A22', top2: '#8A9A80', sleeve: 'long', pants: '#22242C', shoe: '#222', sole: '#111', hat: 'beanie' },
   anchor: { skin: '#F2CDAE', hair: '#241418', hair2: '#6A3A40', iris: '#4A2A1A', sw: 100, jaw: .8, fem: true, top: '#1E2A44', top2: '#EFE6DA', sleeve: 'long', pants: '#1E2A44', shoe: '#1A1416', sole: '#1A1416' },
 };
 
@@ -423,6 +432,17 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
           {P.chain && <><path d={`M-34,${156 + br} Q0,${232 + br} 34,${156 + br}`} stroke="#d9dde3" strokeWidth={4} fill="none" strokeDasharray="5 3" /><rect x={-6} y={218 + br} width={12} height={16} rx={2} fill="#e4e7ec" /></>}
           <path d="M-60,580 L-40,600 M60,580 L40,600" stroke={lt.sh(P.top)} strokeWidth={6} /></>}
         {jacket && !backView && <><path d={`M-42,${150 + br} Q0,${190 + br} 42,${150 + br}`} fill="none" stroke="#151c2e" strokeWidth={22} /><path d="M0,190 L0,580" stroke="#c9b06a" strokeWidth={5} /><path d={`M${-sw * .82},560 L${sw * .82},560`} stroke="#151c2e" strokeWidth={30} /><rect x={-sw * .6} y={330} width={40} height={6} fill="#c9b06a" /></>}
+        {P.puffer && <>{/* с.2: пуховик нараспашку — стёганые полосы, под ним тёмный свитер, шарф, лямка рюкзака */}
+          {!backView && <><path d={`M-46,${150 + br} L-36,600 L36,600 L46,${150 + br}Z`} fill={lt.lit(P.top2)} /><path d={`M-46,${150 + br} L-36,600 M46,${150 + br} L36,600`} stroke={lt.sh(P.top)} strokeWidth={10} /></>}
+          {[250, 330, 410, 490].map(py => <path key={py} d={`M${-sw - 4},${py} Q${-sw * .7},${py + 14} ${backView ? 0 : -48},${py + 6} ${backView ? `Q${sw * .7},${py + 14} ${sw + 4},${py}` : `M48,${py + 6} Q${sw * .7},${py + 14} ${sw + 4},${py}`}`} stroke={lt.sh(P.top)} strokeWidth={6} fill="none" opacity={.75} />)}
+          {[-1, 1].map(px => <path key={'pg' + px} d={`M${px * 90},${270 + br} Q${px * 98},380 ${px * 86},500`} stroke="#fff" strokeWidth={8} opacity={.1} fill="none" strokeLinecap="round" />)}
+          {P.pack && <path d={backView ? `M${-sw * .78},${160 + br} L${-sw * .5},600` : `M${sw * .74},${150 + br} Q${sw * .66},330 ${sw * .82},520`} stroke={lt.lit(P.pack)} strokeWidth={backView ? 140 : 26} fill="none" strokeLinecap="round" opacity={backView ? .0 : 1} />}
+          {P.pack && backView && <path d={`M${-sw * .62},${230 + br} Q0,${210 + br} ${sw * .62},${230 + br} L${sw * .56},520 Q0,544 ${-sw * .56},520Z`} fill={lt.lit(P.pack)} />}
+          {P.pack && backView && <path d={`M${-sw * .4},330 L${sw * .4},330 M${-sw * .46},430 L${sw * .46},430`} stroke={lt.sh(P.pack)} strokeWidth={8} />}
+          {P.scarf && <><path d={`M-62,${146 + br} Q0,${196 + br} 62,${146 + br} L58,${176 + br} Q0,${224 + br} -58,${176 + br}Z`} fill={lt.lit(P.scarf)} />
+            {!backView && <path d={`M22,${190 + br} L34,${330 + br} L8,${336 + br} L4,${200 + br}Z`} fill={lt.sh(P.scarf)} />}</>}</>}
+        {who === 'drv' && <>{/* с.2: сигнальный жилет водителя */}<path d={`M${-sw * .9},${190 + br} L${-sw * .86},560 L-30,560 L-40,${160 + br}Z M${sw * .9},${190 + br} L${sw * .86},560 L30,560 L40,${160 + br}Z`} fill={lt.lit('#E8A030')} />
+          <path d={`M${-sw * .88},430 L-32,430 M32,430 L${sw * .88},430`} stroke="#e8e8e0" strokeWidth={14} opacity={.85} /></>}
         {who === 'beka' && !backView && <><path d={`M-70,${150 + br} Q0,${120 + br} 70,${150 + br} Q60,${210 + br} 0,${214 + br} Q-60,${210 + br} -70,${150 + br}Z`} fill={lt.sh(P.top)} /><path d={`M-50,${156 + br} Q0,${196 + br} 50,${156 + br}`} fill="none" stroke={lt.lit(P.top)} strokeWidth={8} />
           <path d={`M-18,${200 + br} l-4,110 M18,${200 + br} l4,110`} stroke={lt.lit(P.top2)} strokeWidth={5} strokeLinecap="round" /><circle cx={-22} cy={312 + br} r={6} fill={lt.lit(P.top2)} /><circle cx={22} cy={312 + br} r={6} fill={lt.lit(P.top2)} />
           <path d="M-80,400 L80,400 L96,520 L-96,520Z" fill={lt.sh(P.top)} opacity={.7} /><path d={`M${-sw * .84},565 L${sw * .84},565`} stroke={lt.sh(P.top)} strokeWidth={34} /></>}
@@ -463,6 +483,14 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
         <Cel id={uid + 'nape'} lt={{ ...lt, lit: (q: string) => mix(lt.lit(q), lt.sh(q), .6 * lt.d) }} c={P.hair} off={8} d={who === 'beka' ? 'M-90,14 Q-100,-118 0,-132 Q100,-118 90,14 Q84,58 50,74 Q0,84 -50,74 Q-84,58 -90,14Z' : 'M-96,10 Q-106,-124 0,-140 Q106,-124 96,10 Q90,62 52,82 Q0,94 -52,82 Q-90,62 -96,10Z'} />
         <g transform="scale(-1,1)"><Hair who={who} lt={lt} hx={-hx} uid={uid + 'f'} hv={hv} dbh={dbh} /></g></g>
         : <Hair who={who} lt={lt} hx={hx} uid={uid + 'f'} hv={hv} dbh={dbh} />}
+      {P.hat === 'beanie' && <g transform={`translate(${hx * 10},${backView ? -20 : -46})`}>{/* с.2: вязаная шапка с отворотом */}
+        {backView && <path d="M-104,40 Q-112,-96 0,-110 Q112,-96 104,40 Q0,70 -104,40Z" fill={lt.sh(who === 'alish' ? '#3A3F4A' : '#5A2A2A')} />}
+        <path d="M-98,6 Q-104,-96 0,-104 Q104,-96 98,6Z" fill={lt.lit(who === 'alish' ? '#3A3F4A' : '#5A2A2A')} /><path d="M0,-104 Q104,-96 98,6 L44,6 Q52,-60 0,-104Z" fill={lt.sh(who === 'alish' ? '#3A3F4A' : '#5A2A2A')} opacity={.55} />
+        {[-60, -30, 0, 30, 60].map(x => <path key={x} d={`M${x},-2 Q${x * 1.05},-50 ${x * .7},-92`} stroke="#000" strokeWidth={4} opacity={.18} fill="none" />)}
+        <path d="M-104,4 Q0,-14 104,4 L102,44 Q0,28 -102,44Z" fill={lt.lit(who === 'alish' ? '#4A505C' : '#6A3434')} />{[-80, -48, -16, 16, 48, 80].map(x => <path key={x} d={`M${x},${-4 + Math.abs(x) * .05} L${x},${38 - Math.abs(x) * .02}`} stroke="#000" strokeWidth={3} opacity={.2} />)}</g>}
+      {P.hat === 'cap' && <g transform={`translate(${hx * 10},-60)`}>{/* с.2: кепка с козырьком */}
+        <path d="M-94,10 Q-92,-80 0,-86 Q92,-80 94,10Z" fill={lt.lit('#2E3A4E')} /><path d="M0,-86 Q92,-80 94,10 L50,10Z" fill={lt.sh('#2E3A4E')} opacity={.5} />
+        <path d={backView ? 'M-80,10 L80,10 L70,22 L-70,22Z' : `M${-96 + hx * 30},8 Q${hx * 30},-6 ${96 + hx * 30},8 Q${70 + hx * 40},46 ${hx * 40},48 Q${-70 + hx * 40},46 ${-96 + hx * 30},8Z`} fill={lt.sh('#26303F')} /><circle cy={-84} r={7} fill={lt.sh('#2E3A4E')} /></g>}
       {P.hat === 'saukele' && <g transform={`translate(${hx * 10},-92)`}><path d="M-90,0 Q-110,140 -96,300 L-70,300 Q-80,140 -60,10Z M90,0 Q110,140 96,300 L70,300 Q80,140 60,10Z" fill="#fff" opacity={.5} />
         <path d="M-62,6 L0,-250 L62,6Z" fill={lt.lit('#C4202E')} /><path d="M0,-250 L62,6 L20,6Z" fill={lt.sh('#C4202E')} /><path d="M-64,8 L64,8 L60,-14 L-60,-14Z" fill="#E8C060" />
         {[-70, -130, -190].map((y, i) => <path key={y} d={`M${-62 * (1 + y / 256)},${y} L${62 * (1 + y / 256)},${y}`} stroke="#E8C060" strokeWidth={8 - i * 2} />)}
