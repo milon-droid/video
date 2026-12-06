@@ -10,7 +10,7 @@ import DATA from './world/abay.json';
 type XZ = number[];
 type Bld = { id: string; p: XZ[]; lv: number; h: number; kind: string; roof: boolean; name: string; street: string; num: string };
 type Road = { p: XZ[]; w: number; lanes: number; kind: string; oneway: boolean; name: string };
-type SceneD = { buildings: Bld[]; roads: Road[]; paths: { p: XZ[]; kind: string; side: boolean }[]; crossings: { p: XZ[] }[]; grass: { p: XZ[]; wood: boolean; kind: string }[]; ditches: { p: XZ[] }[]; trees: XZ[]; signals: XZ[]; stops: XZ[]; metro: XZ[]; shops: { p: XZ; t: string; k: string }[]; benches: XZ[]; fences: { p: XZ[] }[] };
+type SceneD = { buildings: Bld[]; roads: Road[]; paths: { p: XZ[]; kind: string; side: boolean; w?: number }[]; crossings: { p: XZ[] }[]; grass: { p: XZ[]; wood: boolean; kind: string }[]; ditches: { p: XZ[] }[]; trees: XZ[]; signals: XZ[]; stops: XZ[]; metro: XZ[]; shops: { p: XZ; t: string; k: string }[]; benches: XZ[]; fences: { p: XZ[] }[] };
 import ARBAT from './world/arbat.json';
 let D: SceneD = DATA as unknown as SceneD; let SCENE = '';
 
@@ -60,6 +60,7 @@ const strip = (p: XZ[], w0: number, w1: number): V3[][] => { const o: V3[][] = [
   return o; };
 const disc = (x: number, z: number, r: number, n = 10): V3[] => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; return [X, gH(X, Z), Z]; });
 const flat = (p: XZ[], lift = 0): V3[] => p.map(q => [q[0], gH(q[0], q[1]) + lift, q[1]]);
+const segD = (q: XZ, a: XZ, b: XZ) => { const dx = b[0] - a[0], dz = b[1] - a[1]; const L = dx * dx + dz * dz || 1; const f = clamp(((q[0] - a[0]) * dx + (q[1] - a[1]) * dz) / L); return Math.hypot(q[0] - a[0] - f * dx, q[1] - a[1] - f * dz); };
 const segLen = (p: XZ[]) => p.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
 // точки вдоль ломаной через шаг st: [x, z, dirx, dirz]
 const along = (p: XZ[], st: number, off = 0) => { const o: number[][] = []; let acc = off;
@@ -80,8 +81,18 @@ const Ground: React.FC<{ g: Ctx }> = ({ g }) => {
   // газоны и скверы (поздняя осень: бурая трава, листва)
   D.grass.forEach((s, i) => { const [x, z] = cen(s.p); add(flat(s.p), fogc(s.wood ? '#141a16' : mix('#1e2a1e', '#2e2818', hash(i) * .6), dd(x, z))); });
   // тротуары: плитка
-  D.paths.forEach((s, i) => { const w = s.side ? 1.6 : s.kind === 'pedestrian' ? 3 : 1.1; const [x, z] = cen(s.p); const col = fogc('#2f3441', dd(x, z));
+  D.paths.forEach((s, i) => { const w = s.w ?? (s.side ? 1.6 : s.kind === 'pedestrian' ? 3 : 1.1); const [x, z] = cen(s.p); const col = fogc('#2f3441', dd(x, z));
     strip(s.p, -w, w).forEach(q => add(q, col)); });
+  // Арбат: гранитные бортовые полосы, полосы приствольных решёток, ряды светлой плитки поперёк, розетки-круги через 24 м
+  if (ARB.length) { const cA = (x: number, z: number, c: string) => fogc(c, dd(x, z));
+    [[-9, -8.2, '#3a3f4c'], [8.2, 9, '#3a3f4c'], [-6.1, -4.5, '#1b1e26'], [4.5, 6.1, '#1b1e26'], [-4.5, -4.2, '#4a5060'], [4.2, 4.5, '#4a5060'], [-6.4, -6.1, '#4a5060'], [6.1, 6.4, '#4a5060']].forEach(([a, b, c]) =>
+      strip(ARB, a as number, b as number).forEach((q, i) => add(q, cA(ARB[i][0], ARB[i][1], c as string))));
+    along(ARB, 1.2, 0).forEach(([x, z, ex, ez], j) => { const d0 = dd(x, z); if (d0 > 110) return; const col = cA(x, z, j % 2 ? '#333845' : '#2a2f3a'); const L = .3;
+      [[-8.2, -6.4], [-4.2, 4.2], [6.4, 8.2]].forEach(([a, b]) => add([[x + ez * a, gH(0, z - ex * a), z - ex * a], [x + ez * b, gH(0, z - ex * b), z - ex * b], [x + ez * b + ex * L, gH(0, z - ex * b + ez * L), z - ex * b + ez * L], [x + ez * a + ex * L, gH(0, z - ex * a + ez * L), z - ex * a + ez * L]], col, { opacity: .7 })); });
+    along(ARB, 24, 12).forEach(([x, z], j) => { if (dd(x, z) > 160) return; add(disc(x, z, 2.6, 40), cA(x, z, '#454c5a')); add(disc(x, z, 2.3, 40), cA(x, z, '#2a2f3a')); add(disc(x, z, 1.9, 32), cA(x, z, '#3a4050')); for (let m = 0; m < 8; m++) { const an = m / 8 * Math.PI * 2, cs = Math.cos(an), sn = Math.sin(an); add([[x + cs * .5, gH(0, z), z + sn * .5], [x + cs * 1.85 - sn * .25, gH(0, z), z + sn * 1.85 + cs * .25], [x + cs * 1.85 + sn * .25, gH(0, z), z + sn * 1.85 - cs * .25]], cA(x, z, j % 2 ? '#4a3c38' : '#262a34')); } add(disc(x, z, .5, 10), cA(x, z, '#2a2f3a')); });
+    // решётки у деревьев
+    along(ARB, 8.5, 2).forEach(([x, z, ex, ez], j) => [-1, 1].forEach(sd => { const X = x + ez * sd * 5.3, Z = z - ex * sd * 5.3; if (dd(X, Z) > 80) return; const c0 = cA(X, Z, '#11131a');
+      add([[X - .8, gH(0, Z - .8), Z - .8], [X + .8, gH(0, Z - .8), Z - .8], [X + .8, gH(0, Z + .8), Z + .8], [X - .8, gH(0, Z + .8), Z + .8]], c0); })); }
   // арыки: тёмный жёлоб с бетонными кромками
   D.ditches.forEach(s => { const [x, z] = cen(s.p); strip(s.p, -.75, .75).forEach(q => add(q, fogc('#5a6070', dd(x, z)))); strip(s.p, -.5, .5).forEach(q => add(q, fogc('#07090f', dd(x, z)))); });
   // дороги: бордюр → асфальт (сначала все бордюры, потом асфальт, чтобы стыки не рвались)
@@ -132,7 +143,7 @@ const roadNear = (x: number, z: number, R: number) => D.roads.some(r => r.kind !
 const SIGNBY: Record<string, SignT> = Object.fromEntries(SIGNS.map(s => [s.t1, s]));
 const signFor = (t: string, i: number): SignT => SIGNBY[t] || { t1: t, t2: ['ДОБРО ПОЖАЛОВАТЬ', 'ЕЖЕДНЕВНО 9–21', 'ВХОД СО ДВОРА'][i % 3], bg: ['#1e4a8a', '#7a2a3a', '#2a5a4a', '#5a3a7a'][i % 4], fg: '#ffffff', ac: '#ffd23f', logo: 'cart' };
 // заранее: стиль, цвет, витрины по каждому дому (детерминированно)
-let FAR0 = 0; let GTREES: XZ[] = []; let FARC: FarF[] = [];
+let FAR0 = 0; let ARB: XZ[] = []; let GTREES: XZ[] = []; let FARC: FarF[] = [];
 type FarF = { x: number; z: number; t: number; w: number; dp: number; h: number; c: string };
 const mkBINFO = () => D.buildings.map((b, i) => { const hs = hash(+b.id % 9973 + i);
   const sty: Sty = b.kind === 'palace' ? 'palace' : b.kind === 'glass' ? 'glass' : b.lv >= 6 ? 'panel' : b.kind === 'university' || b.kind === 'public' || b.name.includes('Спорт') ? 'pub' : b.lv <= 2 ? 'low' : 'stal';
@@ -162,7 +173,7 @@ const ll = (lat: number, lon: number, o: number[]) => ({ x: (lon - o[1]) * 11132
 let KZH = { x: 0, z: 0 }, KOK = { x: 0, z: 0, hill: 245 }, CIRC = { x: 0, z: 0 };
 const PREP: Record<string, unknown[]> = {}; const SRC: Record<string, unknown> = { abay: DATA, arbat: ARBAT };
 export const useScene = (key: string) => { if (SCENE === key) return; SCENE = key;
-  if (PREP[key]) { [D, BINFO, GTREES, FARC, FAR0, KZH, KOK, CIRC] = PREP[key] as [SceneD, typeof BINFO, XZ[], FarF[], number, typeof KZH, typeof KOK, typeof CIRC]; return; }
+  if (PREP[key]) { [D, BINFO, GTREES, FARC, FAR0, KZH, KOK, CIRC, ARB] = PREP[key] as [SceneD, typeof BINFO, XZ[], FarF[], number, typeof KZH, typeof KOK, typeof CIRC, XZ[]]; return; }
   D = JSON.parse(JSON.stringify(SRC[key])) as SceneD; const o = (D as unknown as { origin: number[] }).origin;
   KZH = ll(43.2442, 76.9567, o); KOK = { ...ll(43.2316, 76.9764, o), hill: 245 }; CIRC = ll(43.2395, 76.9198, o);
   if (key === 'abay') {
@@ -182,6 +193,12 @@ export const useScene = (key: string) => { if (SCENE === key) return; SCENE = ke
       D.buildings.push({ id: String(810000000 + ai * 10000 + n * 2 + (sd > 0 ? 1 : 0)), p: pp, lv, h: lv * 3.2, kind: lv >= 9 ? 'yes' : 'apartments', roof: false, name: '', street: '', num: '' }); u += len + 8 + hash(hs * 11) * 22; n++; } }); });
   // контуры — против часовой стрелки (x восток, z север): иначе нормали смотрят внутрь и видны изнанки стен
   D.buildings.forEach(b => { const A = b.p.reduce((a, q, j) => { const r = b.p[(j + 1) % b.p.length]; return a + q[0] * r[1] - r[0] * q[1]; }, 0); if (A < 0) b.p.reverse(); });
+  // Арбат: пешеходная Жибек Жолы шириной ~18 м (в OSM — линия), ЦУМ — стекло с буквами на крыше
+  ARB = []; if (key === 'arbat') { const main = D.paths.find(s => s.kind === 'pedestrian' && segLen(s.p) > 300 && s.p.some(q => Math.hypot(q[0], q[1]) < 20));
+    if (main) { ARB = main.p; D.paths.forEach(s => { if (s.kind !== 'pedestrian' || !(s === main || s.p.some(q => main.p.some(m => Math.hypot(m[0] - q[0], m[1] - q[1]) < 1)))) return;
+      s.w = s === main || Math.abs(s.p[s.p.length - 1][1] - s.p[0][1]) < 8 ? 9 : 4; }); }
+    D.buildings.forEach(b => { if (b.name === 'ЦУМ') { b.kind = 'glass'; b.h = 6 * 4.2; } });
+    D.trees = D.trees.filter(q => !ARB.length || ARB.every((m, i) => i === 0 || segD(q, ARB[i - 1], m) > 8.5)); }
   BINFO = mkBINFO();
   GTREES = []; D.roads.filter(ABAY).forEach((r, ri) => along(r.p, 11, 3 + ri * 4).forEach(([x, z, ex, ez], j) => { const o = -(r.w / 2 + 1.1); const X = x + ez * o, Z = z - ex * o;
     if (Math.hypot(X, Z) > 470 || Math.hypot(X, Z) < 26 || D.crossings.some(c2 => c2.p.some(q => Math.hypot(q[0] - X, q[1] - Z) < 6)) || hash(ri * 5 + j) < .15) return; GTREES.push([X, Z, .5 + hash(j * 3 + ri) * .2]); }));
@@ -189,11 +206,13 @@ export const useScene = (key: string) => { if (SCENE === key) return; SCENE = ke
     const o = sd * (r.w / 2 + 2.3 + hash(ri + j * 7 + sd) * .8); const X = x + ez * o + ex * (hash(j + sd) - .5) * 2, Z = z - ex * o + ez * (hash(j * 3 + sd) - .5) * 2;
     const far = r.name && D.roads.indexOf(r) >= D.roads.length - 4; if (Math.hypot(X, Z) > (far ? 2000 : 470) || (far && Math.hypot(X, Z) < 400) || roadNear(X, Z, 1.2) || inB(X, Z) || D.crossings.some(c2 => c2.p.some(q => Math.hypot(q[0] - X, q[1] - Z) < 4)) || D.trees.some(q => Math.abs(q[0] - X) < 3 && Math.abs(q[1] - Z) < 3) || hash(ri * 17 + j * 3 + sd) < .12) return;
     GTREES.push([X, Z]); })));
+  if (ARB.length) along(ARB, 8.5, 2).forEach(([x, z, ex, ez], j) => [-1, 1].forEach(sd => { const X = x + ez * sd * 5.3, Z = z - ex * sd * 5.3;
+    if (roadNear(X, Z, 3) || hash(j * 7 + sd) < .08) return; GTREES.push([X, Z, .78 + hash(j + sd * 3) * .22]); }));
   FARC = []; { const ca = Math.cos(.077), sa = Math.sin(.077); for (let i = -45; i <= 45; i++) for (let j = -45; j <= 45; j++) { const u = i * 58, v = j * 58; const x = u * ca - v * sa, z = u * sa + v * ca; const r = Math.hypot(x, z);
     if (r < 430 || r > 2700) continue; if (SCENE === 'abay' && (Math.abs(z - x * .077) < 60 || Math.abs(x + z * .094) < 50)) continue; // вдоль продолжений Абая и Байтурсынова уже стоят дома
     const hs = hash(i * 131.7 + j * 17.3); if (hs < .5) { const lv = hs < .05 ? 9 + Math.floor(hash(i + j * 3) * 6) : 2 + Math.floor(hash(i * 3 + j) * 4); FARC.push({ x: x + (hash(i + j) - .5) * 14, z: z + (hash(j - i) - .5) * 14, t: 0, w: 14 + hash(i * j + 1) * 20, dp: 10 + hash(i - j * 7) * 8, h: lv * 3.2, c: PAL.stal[Math.floor(hash(i + 7 * j) * 6)] }); }
     for (let m = 0; m < 3; m++) if (hash(i * 7 + j * 3 + m) < .75) FARC.push({ x: x + (hash(i * 3 + m) - .5) * 50, z: z + (hash(j * 5 + m) - .5) * 50, t: 1, w: 7 + hash(i + m) * 5, dp: 0, h: 13 + hash(j + m) * 8, c: '' }); } }
-  PREP[key] = [D, BINFO, GTREES, FARC, FAR0, KZH, KOK, CIRC]; };
+  PREP[key] = [D, BINFO, GTREES, FARC, FAR0, KZH, KOK, CIRC, ARB]; };
 const shopAt = (x: number, z: number) => D.shops.find(s => Math.hypot(s.p[0] - x, s.p[1] - z) < 14);
 
 const Facade = (g: Ctx, b: Bld, I: typeof BINFO[0], j: number, bi: number, items: Item[]) => {
@@ -514,6 +533,49 @@ const Sky: React.FC<{ g: Ctx }> = ({ g }) => { const { c } = g; const hz = g.CY 
   </g>); };
 
 // ───────── сцена
+// текст на плоскости в мире: O — левый верх, U — правый верх, V — левый низ (в экранных координатах), полотно W×H
+const T3 = (O: number[], U: number[], V: number[], W: number, H: number, el: React.ReactNode, key: string) => { const fl = U[0] < O[0]; if (fl) return null;
+  return <g key={key} transform={`matrix(${(U[0] - O[0]) / W},${(U[1] - O[1]) / W},${(V[0] - O[0]) / H},${(V[1] - O[1]) / H},${O[0]},${O[1]})`}>{el}</g>; };
+// Арбат: фигурные фонари с шарами, скамейки у деревьев, киоски, буквы «ЦУМ» на крыше
+const Arbat = (g: Ctx, items: Item[]) => {
+  along(ARB, 16, 8).forEach(([x, z, ex, ez], j) => { const sd = j % 2 ? -1 : 1; const X = x + ez * sd * 2.9, Z = z - ex * sd * 2.9; const d = g.dist(X, Z); if (d > 240 || roadNear(X, Z, 2)) return; const y = gH(X, Z);
+    const a = g.P(X, y, Z), b = g.P(X, y + 4.4, Z), m = g.P(X, y + .7, Z), r = g.P(X, y + 2.6, Z); if (!a || !b || !m || !r) return; const s = a[2]; const col = fogc('#2a2f3a', d), hi = fogc('#4a5264', d);
+    const out: React.ReactNode[] = [<path key="b" d={`M${a[0]},${a[1]}L${m[0]},${m[1]}`} stroke={col} strokeWidth={Math.max(1.2, .32 * s)} />, <path key="p" d={`M${m[0]},${m[1]}L${b[0]},${b[1]}`} stroke={col} strokeWidth={Math.max(.8, .11 * s)} />,
+      <ellipse key="r" cx={r[0]} cy={r[1]} rx={Math.max(.6, .12 * s)} ry={Math.max(.4, .07 * s)} fill={hi} />, <ellipse key="m" cx={m[0]} cy={m[1]} rx={Math.max(.8, .2 * s)} ry={Math.max(.4, .07 * s)} fill={hi} />];
+    const glb = (q: number[] | null, k: string) => { if (!q) return; const R0 = Math.max(.8, .23 * q[2]); out.push(<g key={k}><circle cx={q[0]} cy={q[1]} r={R0} fill={fogc('#283040', d)} stroke={fogc('#1a1e28', d)} strokeWidth={Math.max(.3, R0 * .08)} />
+      <circle cx={q[0] + R0 * .32} cy={q[1] - R0 * .3} r={R0 * .45} fill={fogc('#8a98b4', d)} opacity={.45} /><rect x={q[0] - R0 * .35} y={q[1] - R0 * 1.2} width={R0 * .7} height={R0 * .3} fill={col} /></g>); };
+    [-1, 1].forEach(k => { const e = g.P(X + ex * k * .75, y + 4.05, Z + ez * k * .75); if (!e) return; out.push(<path key={'a' + k} d={`M${b[0]},${b[1] + .35 * s}Q${(b[0] + e[0]) / 2},${b[1] + .5 * s} ${e[0]},${e[1]}`} stroke={col} strokeWidth={Math.max(.6, .06 * s)} fill="none" />,
+      <path key={'c' + k} d={`M${(b[0] * .6 + e[0] * .4)},${b[1] + .42 * s}a${.1 * s},${.1 * s} 0 1 1 ${.12 * s * k},${.1 * s}`} stroke={col} strokeWidth={Math.max(.4, .04 * s)} fill="none" />); glb(g.P(X + ex * k * .75, y + 4.3, Z + ez * k * .75), 'g' + k); });
+    glb(g.P(X, y + 4.72, Z), 'gt'); items.push({ d, el: <g key={'ol' + j}>{out}</g> }); });
+  // скамейки: лицом к середине, между деревьями
+  along(ARB, 17, 12.5).forEach(([x, z, ex, ez], j) => [-1, 1].forEach(sd => { const X = x + ez * sd * 3.7, Z = z - ex * sd * 3.7; const d = g.dist(X, Z); if (d > 110 || roadNear(X, Z, 3)) return; const y = gH(X, Z);
+    const pt = (u: number, v: number, h: number): V3 => [X + ex * u + ez * sd * v, y + h, Z + ez * u - ex * sd * v]; const F: React.ReactNode[] = []; let k = 0; const add = (w: V3[], c: string) => { const p = g.path(w); if (p) F.push(<path key={k++} d={p} fill={fogc(c, d)} />); };
+    [-.8, .8].forEach(u => { add([pt(u - .05, -.2, 0), pt(u + .05, -.2, 0), pt(u + .05, -.2, .45), pt(u - .05, -.2, .45)], '#1a1d24'); add([pt(u - .05, .22, 0), pt(u + .05, .22, 0), pt(u + .05, .22, .9), pt(u - .05, .22, .9)], '#1a1d24'); });
+    for (let sl = 0; sl < 4; sl++) add([pt(-1, -.25 + sl * .12, .45), pt(1, -.25 + sl * .12, .45), pt(1, -.16 + sl * .12, .47), pt(-1, -.16 + sl * .12, .47)], sl % 2 ? '#5a4634' : '#4e3c2c');
+    for (let sl = 0; sl < 3; sl++) add([pt(-1, .24, .55 + sl * .13), pt(1, .24, .55 + sl * .13), pt(1, .24, .64 + sl * .13), pt(-1, .24, .64 + sl * .13)], sl % 2 ? '#5a4634' : '#4e3c2c');
+    items.push({ d, el: <g key={`bn${j}-${sd}`}>{F}</g> }); }));
+  // киоски: закрытые ставни, вывески по типу
+  along(ARB, 46, 20).forEach(([x, z, ex, ez], j) => { const hs = hash(j * 13.1); if (hs > .6) return; const sd = hs < .3 ? -1 : 1; const X = x + ez * sd * 7.3, Z = z - ex * sd * 7.3; const d = g.dist(X, Z); if (d > 260 || roadNear(X, Z, 4)) return; const y = gH(X, Z);
+    const pt = (u: number, v: number, h: number): V3 => [X + ex * u + ez * sd * v, y + h, Z + ez * u - ex * sd * v]; const F: React.ReactNode[] = []; let k = 0; const add = (w: V3[], c: string, o?: number) => { const p = g.path(w); if (p) F.push(<path key={k++} d={p} fill={fogc(c, d)} opacity={o} />); };
+    const L = 1.3, Wd = .9, H = 2.5, body = ['#2e4a3a', '#4a3030', '#2e3a54', '#4a4230'][j % 4];
+    const camU = (g.c.x - X) * ex + (g.c.z - Z) * ez; const eu = camU > 0 ? L : -L; add([pt(eu, -Wd, 0), pt(eu, Wd, 0), pt(eu, Wd, H), pt(eu, -Wd, H)], mix(body, '#000000', .35));
+    add([pt(-L, -Wd, 0), pt(L, -Wd, 0), pt(L, -Wd, H), pt(-L, -Wd, H)], body);
+    let rib = ''; for (let m = 1; m < 14; m++) rib += g.seg(pt(-L + .15, -Wd - .01, .3 + m * .12), pt(L - .15, -Wd - .01, .3 + m * .12)); add([pt(-L + .15, -Wd - .01, .3), pt(L - .15, -Wd - .01, .3), pt(L - .15, -Wd - .01, 1.95), pt(-L + .15, -Wd - .01, 1.95)], '#4a505c');
+    if (rib) F.push(<path key={k++} d={rib} stroke={fogc('#2a2e38', d)} strokeWidth={1} />);
+    add([pt(-L - .25, -Wd - .35, H), pt(L + .25, -Wd - .35, H), pt(L + .25, Wd + .1, H + .25), pt(-L - .25, Wd + .1, H + .25)], '#1a1e26');
+    add([pt(-L - .25, -Wd - .35, H - .12), pt(L + .25, -Wd - .35, H - .12), pt(L + .25, -Wd - .35, H), pt(-L - .25, -Wd - .35, H)], '#2a2e38');
+    const O = g.P(...pt(-L + .1, -Wd - .02, 2.4)), U = g.P(...pt(L - .1, -Wd - .02, 2.4)), V = g.P(...pt(-L + .1, -Wd - .02, 2.0)); const txt = ['КОФЕ', 'ЦВЕТЫ', 'ПРЕССА', 'МОРОЖЕНОЕ', 'СУВЕНИРЫ'][j % 5];
+    if (O && U && V) { add([pt(-L + .1, -Wd - .02, 2.0), pt(L - .1, -Wd - .02, 2.0), pt(L - .1, -Wd - .02, 2.4), pt(-L + .1, -Wd - .02, 2.4)], '#d8d0bc');
+      const t = T3(O, U, V, 400, 70, <text x={200} y={54} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={52} fill={mix(body, '#000000', .2)} textLength={360} lengthAdjust="spacingAndGlyphs" opacity={1 - fogK(d) * .8}>{txt}</text>, 'kt'); if (t) F.push(t); }
+    items.push({ d: d + .5, el: <g key={'ks' + j}>{F}</g> }); });
+  // «ЦУМ» на крыше: тёмные буквы на раме (свет погас), по грани, смотрящей на восток (на Арбат)
+  D.buildings.forEach((b, i) => { if (b.name !== 'ЦУМ') return; const I = BINFO[i]; const sj = b.p.map((q, j) => { const r = b.p[(j + 1) % b.p.length]; return (r[0] - q[0]) / (Math.hypot(r[0] - q[0], r[1] - q[1]) || 1) > .7 ? j : -1; }).filter(j => j >= 0); if (!sj.length) return; // южный фасад — на Арбат
+    const q = b.p[sj[0]], r = b.p[(sj[sj.length - 1] + 1) % b.p.length]; const bl = Math.hypot(r[0] - q[0], r[1] - q[1]); const mx = (q[0] + r[0]) / 2, mz = (q[1] + r[1]) / 2; const ux = (r[0] - q[0]) / bl, uz = (r[1] - q[1]) / bl; const d = g.dist(mx, mz); if (d > 900) return; const w2 = Math.min(16, bl * .2), y = I.top;
+    const O = g.P(mx - ux * w2, y + 5.5, mz - uz * w2), U = g.P(mx + ux * w2, y + 5.5, mz + uz * w2), V = g.P(mx - ux * w2, y + .4, mz - uz * w2); const F: React.ReactNode[] = [];
+    let fr = ''; for (let m = 0; m <= 8; m++) { const f = -1 + m / 4; fr += g.seg([mx + ux * w2 * f, y, mz + uz * w2 * f], [mx + ux * w2 * f, y + .5, mz + uz * w2 * f]); } fr += g.seg([mx - ux * w2, y + .4, mz - uz * w2], [mx + ux * w2, y + .4, mz + uz * w2]);
+    if (fr) F.push(<path key="f" d={fr} stroke={fogc('#3a404c', d * .6)} strokeWidth={1.4} />);
+    if (O && U && V) { const t = T3(O, U, V, 600, 200, <text x={300} y={190} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={250} fill={fogc('#5a1c1c', d * .6)} stroke={fogc('#8a3a34', d * .6)} strokeWidth={6} textLength={560} lengthAdjust="spacingAndGlyphs">ЦУМ</text>, 'cu'); if (t) F.push(t); }
+    items.push({ d: d - 2, el: <g key={'cum' + i}>{F}</g> }); }); };
 export const World: React.FC<{ c: WCam; t: number; wind?: number; scene?: string; children?: (g: Ctx) => Item[] }> = ({ c, t, wind = 0, scene = 'abay', children }) => { useScene(scene);
   const g: Ctx = { ...mkCam(c), t }; const items: Item[] = []; const R = 520;
   D.buildings.forEach((b, i) => { const I = BINFO[i]; if (g.dist(I.cx, I.cz) > (I.far ? 2600 : R + 60)) return; for (let j = 0; j < b.p.length; j++) Facade(g, b, I, j, i, items); Roof(g, b, I, items); });
@@ -555,7 +617,7 @@ export const World: React.FC<{ c: WCam; t: number; wind?: number; scene?: string
       else { const sgm = g.seg([x + ez * o, yy + 6.1, z - ex * o], [nx[0] + nx[3] * o, gH(nx[0], nx[1]) + 6.1, nx[1] - nx[2] * o]); d2 += sgm; } }); if (d2) out.push(<path key="w" d={d2} stroke={wc} strokeWidth={1.1} fill="none" />); }
     items.push({ d: Math.max(dk, nx ? g.dist(nx[0], nx[1]) : 0) + 1, el: <g key={`cw${ri}-${j}`}>{out}</g> }); }); });
   // рама над перекрёстком: светофоры и камеры (по фото)
-  ([[-24, 0, 1, 0], [26, 1, 1, 0], [-1, 26, 0, 1], [3, -25, 0, 1]] as number[][]).forEach(([X, Z, ax, az], gi) => { const sx = az, sz = -ax; const half = ax ? 17 : 11; const y = gH(X, Z); const d = g.dist(X, Z); if (d > 300) return;
+  if (SCENE === 'abay') ([[-24, 0, 1, 0], [26, 1, 1, 0], [-1, 26, 0, 1], [3, -25, 0, 1]] as number[][]).forEach(([X, Z, ax, az], gi) => { const sx = az, sz = -ax; const half = ax ? 17 : 11; const y = gH(X, Z); const d = g.dist(X, Z); if (d > 300) return;
     const out: React.ReactNode[] = []; const col = fogc('#4a5262', d), dark = fogc('#1a1e28', d);
     const P1 = g.P(X - sx * half, y, Z - sz * half), P2 = g.P(X - sx * half, y + 6.8, Z - sz * half), P3 = g.P(X + sx * half, y + 6.8, Z + sz * half), P4 = g.P(X + sx * half, y, Z + sz * half), P5 = g.P(X - sx * half, y + 6.1, Z - sz * half), P6 = g.P(X + sx * half, y + 6.1, Z + sz * half);
     if (!P2 || !P3) return; const s = (P2[2] + P3[2]) / 2;
@@ -589,7 +651,7 @@ export const World: React.FC<{ c: WCam; t: number; wind?: number; scene?: string
     if (cr && cr[2] > 25) { let dots = ''; for (let m = 0; m < 50; m++) { const q = g.P(...pt(-2.5 + 5 * hash(m * 3.1 + j), .46 * fs * sd, .05 + .85 * hash(m * 7.7 + j))); if (!q) continue; const r = (.05 + hash(m + j) * .05) * q[2];
       dots += `M${(q[0] - r).toFixed(1)},${q[1].toFixed(1)}a${r.toFixed(1)},${r.toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)},0a${r.toFixed(1)},${r.toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)},0`; } F.push(<path key={k++} d={dots} fill={fogc('#1c2a1a', d)} opacity={.9} />); }
     items.push({ d: d + 1.5, el: <g key={`hd${ri}-${j}-${sd}`}>{F}</g> }); })));
-  ([[-14, 60, 0], [16, -60, 0], [60, 21, 1], [-70, -13, 1]] as number[][]).forEach(([X, Z, rot], bi) => { const d = g.dist(X, Z); if (d > 260) return; const y = gH(X, Z); const ex = rot ? 1 : 0, ez = rot ? .077 : 1;
+  if (SCENE === 'abay') ([[-14, 60, 0], [16, -60, 0], [60, 21, 1], [-70, -13, 1]] as number[][]).forEach(([X, Z, rot], bi) => { const d = g.dist(X, Z); if (d > 260) return; const y = gH(X, Z); const ex = rot ? 1 : 0, ez = rot ? .077 : 1;
     const pt = (u: number, h: number): V3 => [X + ex * u, y + h, Z + ez * u]; const F: React.ReactNode[] = []; let k = 0; const add = (w: V3[], c: string, o?: number) => { const p = g.path(w); if (p) F.push(<path key={k++} d={p} fill={c} opacity={o} />); };
     [-1.2, 1.2].forEach(u => add([pt(u - .12, 0), pt(u + .12, 0), pt(u + .12, 3), pt(u - .12, 3)], fogc('#3a404c', d)));
     add([pt(-3.2, 3), pt(3.2, 3), pt(3.2, 6.2), pt(-3.2, 6.2)], fogc('#2a2e38', d)); add([pt(-3, 3.2), pt(3, 3.2), pt(3, 6), pt(-3, 6)], fogc(['#3a4a6a', '#5a3a3a', '#3a5a4a', '#4a3a5a'][bi], d));
@@ -597,6 +659,7 @@ export const World: React.FC<{ c: WCam; t: number; wind?: number; scene?: string
     const o = g.P(...pt(-2.6, 5.4)), u = g.P(...pt(2.6, 5.4)), v = g.P(...pt(-2.6, 3.6)); if (o && u && v) { const fl = u[0] < o[0]; const [O, U, Vv] = fl ? [g.P(...pt(2.6, 5.4))!, g.P(...pt(-2.6, 5.4))!, g.P(...pt(2.6, 3.6))!] : [o, u, v];
       F.push(<g key="t" transform={`matrix(${(U[0] - O[0]) / 520},${(U[1] - O[1]) / 520},${(Vv[0] - O[0]) / 180},${(Vv[1] - O[1]) / 180},${O[0]},${O[1]})`}><text x={0} y={70} fontFamily="Rub" fontWeight={900} fontSize={70} fill="#e8e2d4" textLength={520} lengthAdjust="spacingAndGlyphs">{['ҚАЛА — БІЗДІҢ ҮЙ', 'БЕРЕГИТЕ ВОДУ', 'ПРОВЕРЬ ДАВЛЕНИЕ', 'ЗИМНИЕ ШИНЫ'][bi]}</text><text x={0} y={150} fontFamily="Inter" fontWeight={700} fontSize={44} fill="#e8e2d4" opacity={.8} textLength={420} lengthAdjust="spacingAndGlyphs">{['ГОРОД — НАШ ДОМ', 'СОЦИАЛЬНАЯ РЕКЛАМА', 'ЗДОРОВЬЕ ВАЖНО', 'СЕЗОННАЯ СКИДКА'][bi]}</text><rect width={520} height={180} fill="#060914" opacity={.45 + fogK(d) * .5} /></g>); }
     items.push({ d, el: <g key={'bb' + bi}>{F}</g> }); });
+  if (ARB.length) Arbat(g, items);
   Landmarks(g, items); if (g.y0 - gH(g.c.x, g.c.z) > 12) FarCity(g, items);
   if (children) items.push(...children(g));
   items.sort((a, b) => b.d - a.d);
