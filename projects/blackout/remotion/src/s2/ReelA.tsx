@@ -48,54 +48,67 @@ export const TopPerson: React.FC<{ x: number; y: number; k: number; a: number; w
       {C.hat ? <circle cx={0} cy={-4} r={4} fill="#5a5f6a" /> : <ellipse cx={-3} cy={-8} rx={6} ry={4} fill="#ffffff" opacity={.1} />}<ellipse cx={0} cy={-15} rx={5} ry={3} fill="#c08a68" opacity={.8} /></g>
   </g>); };
 
-// ── КАДР 1. ЛЕСТНИЦА СВЕРХУ: настоящий колодец — четыре марша вокруг квадратного пролёта, этажи уходят вниз в темноту,
-// у внутреннего края — торцы маршей и перила (концентрические квадраты = головокружение), стены шахты с окнами и дверью со свечой.
-const FH = 300, RI = 110, RO = 300, LS = 220 / 6;
+// ── КАДР 1 (v2). ЛЕСТНИЦА СВЕРХУ: старый 4-этажный алматинский дом (как в с.1 из глазка) — смотрим с 4-го этажа в пролёт до кафеля
+// первого. Облупленная зелёная панель, грязная побелка, двери под дерматин с пуговицами, почтовые ящики внизу. Ребят не рисуем —
+// видно только, как их фонарики спускаются по маршам (лучи в пыльном воздухе + пятна на ступенях и стенах).
+const FH = 300, RI = 110, RO = 300, LS = 220 / 6, NF = 3; // три этажа маршей вниз до первого
 const sideP = (s: number, a: number, r: number): [number, number] => [[a, -r], [r, a], [-a, r], [-r, -a]][s] as [number, number];
 const DIRS: [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 export const StairsTop: React.FC<{ t: number }> = ({ t }) => {
-  const c: Cam = { x: 0, y: 0, z: -330 + t * 55, f: 700, cx: 540, cy: 900 }; const p = P(c); const rot = 12 + t * 7;
+  const c: Cam = { x: 0, y: 0, z: -360 + t * 40, f: 760, cx: 540, cy: 900 }; const p = P(c); const rot = 8 + t * 6;
   const q = (pts: [number, number, number][]) => poly(pts.map(v => p(...v)));
-  // путь героев: u — в маршах от верхней площадки; на марше глубина растёт ступенями
-  const at = (u0: number) => { const u = Math.max(0, u0); const n = Math.floor(u / 4), s = Math.floor(u) % 4, fr = u - Math.floor(u); const a = -110 + fr * 220; const [X, Y] = sideP(s, a, 205);
-    const Z = n * FH + s * 75 + Math.min(6, Math.ceil(fr * 6)) * 12.5; return { X, Y, Z, s, seg: Math.floor(u) }; };
-  const heroes = (['dias', 'beka', 'alik', 'alish'] as Who[]).map((w, i) => ({ w, ...at(1.15 + t * .5 - i * .42) }));
-  const lit = (X: number, Y: number, Z: number) => clamp(heroes.reduce((m, h) => { const [dx, dy] = DIRS[h.s]; const tx = h.X + dx * 120, ty = h.Y + dy * 120;
-    return Math.max(m, 1 - Math.hypot(X - tx, Y - ty, (Z - h.Z) * 1.4) / 330); }, 0));
-  const sh = (col: string, X: number, Y: number, Z: number, amb = .09) => mix(mix(col, '#020306', 1 - amb - lit(X, Y, Z) * .85), '#020306', clamp((Z - c.z) / 2300) * .85);
-  const out: React.ReactNode[] = [];
-  // стены шахты (дальние полосы первыми): побелка / зелёная панель / красная полоса; окно на правой стене каждого этажа; дверь со свечой
-  for (let z = 2400; z > c.z + 25; z -= 50) { const z2 = Math.max(c.z + 25, z - 50), zz = ((z % FH) + FH) % FH; const base = zz < 170 ? '#b9b09e' : zz < 178 ? '#7a2a22' : '#2f5446';
+  const at = (u0: number) => { const u = clamp(u0, 0, NF * 4 - .01); const n = Math.floor(u / 4), s = Math.floor(u) % 4, fr = u - Math.floor(u); const a = -110 + fr * 220; const [X, Y] = sideP(s, a, 205);
+    return { X, Y, Z: n * FH + s * 75 + fr * 75, s }; };
+  const beams = [0, 1, 2, 3].map(i => at(1.6 + t * .62 - i * .45));
+  const lit = (X: number, Y: number, Z: number) => clamp(beams.reduce((m, h) => { const [dx, dy] = DIRS[h.s]; return Math.max(m, 1 - Math.hypot(X - (h.X + dx * 140), Y - (h.Y + dy * 140), (Z - h.Z - 20) * 1.3) / 300); }, 0));
+  const sh = (col: string, X: number, Y: number, Z: number, amb = .1) => mix(mix(col, '#020306', 1 - amb - lit(X, Y, Z) * .5), '#020306', clamp((Z - c.z) / 1800) * .55);
+  const ZB = NF * FH; const out: React.ReactNode[] = [];
+  // пол первого этажа: кафель «метлахская плитка» шахматкой, свет из открытой двери подъезда (луна)
+  for (let i = -6; i < 6; i++) for (let j = -6; j < 6; j++) { const X = i * 50, Y = j * 50; out.push(<path key={`f${i}${j}`} d={q([[X, Y, ZB], [X + 50, Y, ZB], [X + 50, Y + 50, ZB], [X, Y + 50, ZB]])} fill={sh((i + j) % 2 ? '#8a4a32' : '#c8b8a0', X, Y, ZB, .14)} />); }
+  out.push(<path key="moon" d={q([[-300, 120, ZB - 1], [-40, 120, ZB - 1], [60, 300, ZB - 1], [-300, 300, ZB - 1]])} fill="#9fb8e8" opacity={.18} style={{ filter: 'blur(8px)' }} />);
+  // стены шахты: побелка в разводах / облупленная зелёная панель / бордовая полоса; окна между этажами; двери на этажных площадках; почтовые ящики внизу
+  for (let z = ZB; z > c.z + 25; z -= 30) { const z2 = Math.max(c.z + 25, z - 30), zz = ((z % FH) + FH) % FH; const panel = zz > 160; const base = panel ? '#2c4a3c' : '#b2a894';
     [0, 1, 2, 3].forEach(w => { const pts: [number, number][] = [[-RO, -RO], [RO, -RO], [RO, RO], [-RO, RO]]; const A = pts[w], B = pts[(w + 1) % 4];
-      out.push(<path key={'w' + w + z} d={q([[A[0], A[1], z2], [B[0], B[1], z2], [B[0], B[1], z], [A[0], A[1], z]])} fill={sh(base, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2, z, w === 1 ? .12 : .06)} stroke="#000000" strokeOpacity={.15} strokeWidth={.5} />); }); }
-  for (let n = 0; n < 8; n++) { const z0 = n * FH + 40; if (z0 + 140 < c.z + 30) continue; const k = 1 - clamp((z0 - c.z) / 2300);
-    out.push(<path key={'win' + n} d={q([[RO - 1, -70, Math.max(c.z + 30, z0)], [RO - 1, 70, Math.max(c.z + 30, z0)], [RO - 1, 70, z0 + 140], [RO - 1, -70, z0 + 140]])} fill={mix('#020306', '#5a78b0', k * .8)} />);
-    if (n === 2) out.push(<path key="door" d={q([[-120, RO - 1, z0 - 160], [-20, RO - 1, z0 - 160], [-20, RO - 1, z0 + 40], [-120, RO - 1, z0 + 40]])} fill="#ffb24a" opacity={.55 + .15 * Math.sin(t * 9)} style={{ filter: 'blur(3px)' }} />); }
-  // марши и площадки: от нижних этажей к верхним, внутри этажа — от глубокого к мелкому
-  for (let n = 6; n >= 0; n--) for (let s = 3; s >= 0; s--) { const Zc = n * FH + s * 75; if (Zc + 120 < c.z) continue;
-    const cx = s === 0 || s === 3 ? -1 : 1, cy2 = s < 2 ? -1 : 1; // площадка в углу s
+      out.push(<path key={'w' + w + z} d={q([[A[0], A[1], z2], [B[0], B[1], z2], [B[0], B[1], z], [A[0], A[1], z]])} fill={sh(base, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2, z, w === 1 ? .12 : .07)} stroke={sh(base, 0, 0, z, .07)} strokeWidth={.8} />);
+      if (zz > 152 && zz <= 182) out.push(<path key={'st' + w + z} d={q([[A[0], A[1], z], [B[0], B[1], z], [B[0], B[1], z - 6], [A[0], A[1], z - 6]])} fill={sh('#6a2420', 0, 0, z, .1)} />);
+      // облупленная краска и потёки — пятна
+      if (hash(w * 31 + z) < .25) { const f = hash(w * 7 + z * 3), cx = A[0] + (B[0] - A[0]) * f, cy = A[1] + (B[1] - A[1]) * f, L = 40 + hash(z) * 60;
+        out.push(<path key={'pe' + w + z} d={q([[cx - (B[0] - A[0]) / 600 * L, cy - (B[1] - A[1]) / 600 * L, z - 25], [cx + (B[0] - A[0]) / 600 * L, cy + (B[1] - A[1]) / 600 * L, z - 20], [cx, cy, z - 2]])} fill={sh(panel ? '#8a9a7a' : '#7a6a50', cx, cy, z, .1)} opacity={.6} />); } }); }
+  for (let n = 0; n < NF; n++) { const zw = n * FH + 150; // окно на промежуточной площадке (правая стена), рама крестом
+    if (zw + 130 > c.z + 30) { const z0 = Math.max(c.z + 30, zw - 20); out.push(<path key={'win' + n} d={q([[RO - 1, -80, z0], [RO - 1, 80, z0], [RO - 1, 80, zw + 130], [RO - 1, -80, zw + 130]])} fill={mix('#0a1020', '#4a6aa0', 1 - n * .2)} />);
+      out.push(<path key={'wf' + n} d={q([[RO - 2, -4, z0], [RO - 2, 4, z0], [RO - 2, 4, zw + 130], [RO - 2, -4, zw + 130]])} fill="#3a2a1a" />); }
+    // две двери на этажной площадке (угол 0): дерматин, пуговицы-ромбы, номер; у одной — щель света свечи
+    [[-300, -280, -130, 1], [-280, -300, -130, 0]].forEach(([X, Y, Y2, k], d) => { const Zd = (n + 1) * FH; const vert = k === 1; // vert: на стене y = -300, вдоль x
+      const pts: [number, number, number][] = vert ? [[-280, -299, Zd - 210], [-140, -299, Zd - 210], [-140, -299, Zd], [-280, -299, Zd]] : [[-299, -280, Zd - 210], [-299, -140, Zd - 210], [-299, -140, Zd], [-299, -280, Zd]];
+      out.push(<path key={`d${n}${d}`} d={q(pts)} fill={sh('#4a2418', vert ? -210 : -299, vert ? -299 : -210, Zd - 100, .14)} stroke="#1a0c08" strokeWidth={2} />);
+      if (n === 1 && d === 0) out.push(<path key="cand" d={q([[-140, -298, Zd - 200], [-136, -298, Zd - 200], [-136, -298, Zd], [-140, -298, Zd]])} fill="#ffb24a" opacity={.8 + .2 * Math.sin(t * 9)} />); }); }
+  // почтовые ящики внизу (левая стена первого этажа)
+  for (let i = 0; i < 6; i++) out.push(<path key={'mb' + i} d={q([[-299, -60 + i * 34, ZB - 160], [-299, -30 + i * 34, ZB - 160], [-299, -30 + i * 34, ZB - 110], [-299, -60 + i * 34, ZB - 110]])} fill={sh('#3a4a6a', -299, 0, ZB - 130, .2)} />);
+  // марши и площадки: от нижних этажей к верхним
+  for (let n = NF - 1; n >= 0; n--) for (let s = 3; s >= 0; s--) { const Zc = n * FH + s * 75; if (Zc + 120 < c.z) continue;
+    const cx = s === 0 || s === 3 ? -1 : 1, cy2 = s < 2 ? -1 : 1;
     for (let j = 5; j >= 0; j--) { const a0 = -110 + j * LS, a1 = a0 + LS, Z = Zc + (j + 1) * 12.5; const pA = (a: number, r: number, zz: number): [number, number, number] => [...sideP(s, a, r), zz] as [number, number, number];
       const m = sideP(s, (a0 + a1) / 2, 205);
-      out.push(<path key={`r${n}${s}${j}`} d={q([pA(a0, RI, Z - 12.5), pA(a0, RO, Z - 12.5), pA(a0, RO, Z), pA(a0, RI, Z)])} fill={sh('#3a322c', m[0], m[1], Z, .1)} />);
-      out.push(<path key={`t${n}${s}${j}`} d={q([pA(a0, RI, Z), pA(a0, RO, Z), pA(a1, RO, Z), pA(a1, RI, Z)])} fill={sh(j % 2 ? '#7a6c5e' : '#716354', m[0], m[1], Z)} />);
-      out.push(<path key={`e${n}${s}${j}`} d={q([pA(a0, RI, Z), pA(a0, RO, Z), pA(a0 + 3, RO, Z), pA(a0 + 3, RI, Z)])} fill={sh('#cdbca4', m[0], m[1], Z, .3)} />); }
-    // торец марша со стороны пролёта (толщина плиты) — главный объём при взгляде сверху
+      out.push(<path key={`r${n}${s}${j}`} d={q([pA(a0, RI, Z - 12.5), pA(a0, RO, Z - 12.5), pA(a0, RO, Z), pA(a0, RI, Z)])} fill={sh('#3a3632', m[0], m[1], Z, .08)} />);
+      out.push(<path key={`t${n}${s}${j}`} d={q([pA(a0, RI, Z), pA(a0, RO, Z), pA(a1, RO, Z), pA(a1, RI, Z)])} fill={sh(j % 2 ? '#8a847a' : '#827c72', m[0], m[1], Z)} />);
+      out.push(<path key={`wo${n}${s}${j}`} d={q([pA(a0 + 4, 150, Z - .5), pA(a0 + 4, 250, Z - .5), pA(a1 - 6, 250, Z - .5), pA(a1 - 6, 150, Z - .5)])} fill="#000000" opacity={.12} />);
+      out.push(<path key={`e${n}${s}${j}`} d={q([pA(a0, RI, Z), pA(a0, RO, Z), pA(a0 + 3, RO, Z), pA(a0 + 3, RI, Z)])} fill={sh('#c8c0b0', m[0], m[1], Z, .25)} />); }
     const e0 = sideP(s, -110, RI), e1 = sideP(s, 110, RI);
-    out.push(<path key={`sf${n}${s}`} d={q([[e0[0], e0[1], Zc], [e1[0], e1[1], Zc + 75], [e1[0], e1[1], Zc + 75 + 45], [e0[0], e0[1], Zc + 45]])} fill={sh('#8a8070', 0, 0, Zc + 40, .2)} />);
-    // площадка в углу (на уровне Zc)
+    out.push(<path key={`sf${n}${s}`} d={q([[e0[0], e0[1], Zc], [e1[0], e1[1], Zc + 75], [e1[0], e1[1], Zc + 75 + 40], [e0[0], e0[1], Zc + 40]])} fill={sh('#9a9284', 0, 0, Zc + 40, .14)} />);
     const L0 = [cx * RI, cy2 * RI], L1 = [cx * RO, cy2 * RO];
-    out.push(<path key={`l${n}${s}`} d={q([[L0[0], L0[1], Zc], [L1[0], L0[1], Zc], [L1[0], L1[1], Zc], [L0[0], L1[1], Zc]])} fill={sh('#5e5246', (L0[0] + L1[0]) / 2, (L0[1] + L1[1]) / 2, Zc)} />);
-    // перила по краю пролёта: стойки на каждой ступени + деревянный поручень (на 90 см выше)
+    out.push(<path key={`l${n}${s}`} d={q([[L0[0], L0[1], Zc], [L1[0], L0[1], Zc], [L1[0], L1[1], Zc], [L0[0], L1[1], Zc]])} fill={sh(s === 0 ? '#7a5a44' : '#6a6258', (L0[0] + L1[0]) / 2, (L0[1] + L1[1]) / 2, Zc)} />);
     for (let j = 0; j <= 6; j++) { const a = -110 + j * LS, Z = Zc + Math.min(6, j) * 12.5 + 12.5; const b = sideP(s, a, RI + 4);
-      const p1 = p(b[0], b[1], Z), p2 = p(b[0], b[1], Z - 90); out.push(<path key={`b${n}${s}${j}`} d={`M${p1[0]},${p1[1]} L${p2[0]},${p2[1]}`} stroke={sh('#2a2a30', b[0], b[1], Z, .25)} strokeWidth={Math.max(.6, 3 * p2[2])} />); }
+      const p1 = p(b[0], b[1], Z), p2 = p(b[0], b[1], Z - 90); out.push(<path key={`b${n}${s}${j}`} d={`M${p1[0]},${p1[1]} L${p2[0]},${p2[1]}`} stroke={sh('#2a2a30', b[0], b[1], Z, .2)} strokeWidth={Math.max(.6, 3 * p2[2])} />); }
     const h0 = sideP(s, -110, RI + 4), h1 = sideP(s, 110, RI + 4); const P0 = p(h0[0], h0[1], Zc - 90 + 12.5), P1 = p(h1[0], h1[1], Zc + 75 - 90 + 12.5);
-    out.push(<path key={`h${n}${s}`} d={`M${P0[0]},${P0[1]} L${P1[0]},${P1[1]}`} stroke={sh('#8a5228', 0, 0, Zc, .4)} strokeWidth={Math.max(1, 9 * P0[2])} strokeLinecap="round" />);
-    out.push(<path key={`hh${n}${s}`} d={`M${P0[0]},${P0[1]} L${P1[0]},${P1[1]}`} stroke="#e0a060" strokeOpacity={.35 * (1 - clamp((Zc - c.z) / 1500))} strokeWidth={Math.max(.5, 2.5 * P0[2])} />);
-    // герои на этом марше
-    heroes.filter(h => h.seg === n * 4 + s).forEach((h, i) => { const [hx, hy, k] = p(h.X, h.Y, h.Z - 150); const [dx, dy] = DIRS[h.s];
-      const f = p(h.X + dx * 150, h.Y + dy * 150, h.Z + 40); const a = Math.atan2(f[1] - hy, f[0] - hx);
-      out.push(<g key={'hero' + h.w}><ellipse cx={f[0]} cy={f[1]} rx={150 * f[2]} ry={110 * f[2]} fill="#eaf2ff" opacity={.18} style={{ filter: 'blur(10px)', mixBlendMode: 'screen' } as any} />
-        <TopPerson x={hx} y={hy} k={k} a={a} who={h.w} t={t + i} /></g>); }); }
+    out.push(<path key={`h${n}${s}`} d={`M${P0[0]},${P0[1]} L${P1[0]},${P1[1]}`} stroke={sh('#7a4a26', 0, 0, Zc, .35)} strokeWidth={Math.max(1, 9 * P0[2])} strokeLinecap="round" />);
+    out.push(<path key={`hh${n}${s}`} d={`M${P0[0]},${P0[1]} L${P1[0]},${P1[1]}`} stroke="#e0a060" strokeOpacity={.3 * (1 - clamp((Zc - c.z) / 1500))} strokeWidth={Math.max(.5, 2.5 * P0[2])} />);
+    // фонарики ребят на этом марше: луч в пыльном воздухе от головы вперёд-вниз + пятно на ступенях
+    beams.forEach((h, i) => { if (Math.floor(h.Z / 75) !== n * 4 + s) return; const [dx, dy] = DIRS[h.s]; const a = p(h.X - dx * 20, h.Y - dy * 20, h.Z - 140), f = p(h.X + dx * 170, h.Y + dy * 170, h.Z + 50);
+      const nx = -(f[1] - a[1]), ny = f[0] - a[0], L = Math.hypot(nx, ny) || 1, w = 60 * f[2];
+      out.push(<g key={'bm' + i} style={{ mixBlendMode: 'screen' } as any}><path d={`M${a[0]},${a[1]} L${f[0] + nx / L * w},${f[1] + ny / L * w} L${f[0] - nx / L * w},${f[1] - ny / L * w}Z`} fill="#eaf2ff" opacity={.09} style={{ filter: 'blur(8px)' }} />
+        <ellipse cx={f[0]} cy={f[1]} rx={70 * f[2]} ry={50 * f[2]} fill="#eaf2ff" opacity={.14} style={{ filter: 'blur(10px)' }} /><circle cx={a[0]} cy={a[1]} r={Math.max(2, 5 * a[2])} fill="#ffffff" /></g>); }); }
+  // пыль в лучах
+  beams.forEach((h, i) => { const [x, y, k] = p(h.X, h.Y, h.Z - 120); for (let j = 0; j < 6; j++) out.push(<circle key={`ds${i}${j}`} cx={x + (hash(i * 9 + j) - .5) * 300 * k + Math.sin(t + j) * 10} cy={y + (hash(i * 5 + j + 2) - .5) * 300 * k} r={1.5} fill="#ffffff" opacity={.5} />); });
   const [jx, jy] = handheld(t, 3, 'stt');
   return (<g transform={`translate(${jx},${jy}) rotate(${rot} 540 900)`}><rect x={-600} y={-600} width={2400} height={3200} fill="#020306" />{out}</g>); };
 
@@ -110,7 +123,6 @@ export const SidewalkLow: React.FC<{ t: number }> = ({ t }) => {
     {[...heroes].sort((a, b) => b[2] - a[2]).map(([w, X, dz], i) => <InWorld key={w} c={c} who={w} X={X} Z={c.z + lerp(1000, 230, ease(t, 0, 3.4)) + dz} t={t} walk={1} ph={i * .37} seed={i + 1} dark={.6}
       outfit={w === 'dias' ? 'jacket' : undefined} expr="worried" look={[w === 'beka' ? -.5 : 0, -.1]} phone={i % 2 ? 1 : -1} />)}
   </StreetSet>
-    {/* у камеры: листья и мелкий мусор на плитке, сильно размыты */}{Array.from({ length: 6 }, (_, i) => <ellipse key={i} cx={hash(i * 5) * 1080} cy={1700 + hash(i + 2) * 200} rx={60 + hash(i) * 60} ry={18} fill={['#6a5222', '#4a3a1a'][i % 2]} opacity={.8} style={{ filter: 'blur(8px)' }} transform={`rotate(${hash(i + 9) * 40 - 20} ${hash(i * 5) * 1080} 1780)`} />)}
   </g>); };
 
 // ── КАДР 3. КРАН над проспектом: высоко сверху опускаемся к людям — тротуары полны фонариков, по дороге — машины с фарами, магазин мигает красным

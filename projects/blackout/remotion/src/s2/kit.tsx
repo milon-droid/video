@@ -143,17 +143,47 @@ export const HeadBeam: React.FC<{ c: Cam; X: number; Z: number; len?: number; id
   const p = P(c); const z2 = Math.max(c.z + 30, Z - len); const a = p(X - 70, Y - 76, Z), b = p(X + 70, Y - 76, Z), cc = p(X + 260, Y, z2), d = p(X - 260, Y, z2);
   return <path d={poly([a, b, cc, d])} fill="#fff4d0" opacity={.13 * o} style={{ filter: 'blur(14px)', mixBlendMode: 'screen' } as any} />; };
 
-// ── прохожий-силуэт вдали (толпа): тёмная фигура + точка фонарика телефона; дешевле Person, для дальнего плана
-export const Walker: React.FC<{ c: Cam; X: number; Z: number; t: number; seed: number; dir?: number; phone?: boolean; run?: number }> = ({ c, X, Z, t, seed, dir = 0, phone = true, run = 0 }) => {
-  const p = P(c); const [x, y, k] = p(X, 0, Z); if (k <= 0) return null; const s = k * 175 / 300; const sp = run ? 3.2 : 1.6; const ph = t * sp * Math.PI + seed * 3;
-  const h = 1 + hash(seed) * .14, bw = .9 + hash(seed + 2) * .3; const col = ['#20263a', '#2a2230', '#1e2c2a', '#30282a', '#262a3a'][seed % 5];
-  const lg = Math.sin(ph) * 14;
-  return (<g transform={`translate(${x},${y}) scale(${s})`}>
-    <ellipse cx={0} cy={0} rx={50} ry={8} fill="#000" opacity={.4} />
-    <path d={`M-14,-140 L${-12 + lg * .3},0 L${-2 + lg * .3},0 L0,-120 L${2 - lg * .3},0 L${12 - lg * .3},0 L14,-140Z`} fill={mix(col, '#000000', .3)} />
-    <path d={`M${-34 * bw},-138 Q${-36 * bw},-226 0,-232 Q${36 * bw},-226 ${34 * bw},-138 Q0,-128 ${-34 * bw},-138Z`} fill={col} transform={`scale(1,${h})`} transform-origin="0 -140" />
-    <circle cx={dir * 4} cy={-252 * h} r={24} fill={mix(col, '#4a3a30', .4)} />
-    {phone && <><circle cx={22 + dir * 6} cy={-180 * h} r={6} fill="#fff" /><circle cx={22 + dir * 6} cy={-180 * h} r={40} fill="#e8f2ff" opacity={.18 + .06 * Math.sin(t * 9 + seed)} /></>}
+// ── прохожий (v2, 2026-12-06: «люди-стикмены» → фигура с объёмом): пальто/куртка/пуховик со светом луны слева и контуром,
+// ноги с коленом и обувь, руки качаются, голова с волосами/шапкой, лицо в свете телефона. Высота в локальных единицах ≈ 300 = 175 см.
+const WK = { coat: ['#2a3350', '#4a2a30', '#2a4038', '#5a4630', '#3a3a44', '#6a3a28', '#2c2c34', '#4a4a58'], pants: ['#1a1d26', '#22252e', '#2a2620', '#1c2230'],
+  skin: ['#d8a882', '#c08a68', '#e8c4a0', '#a87458'], hair: ['#141010', '#2a1a12', '#3a2a1a', '#0e0e10'], hat: ['#2a2e3a', '#6a2a2a', '#3a4a3a', '#1a1a20'] };
+export const Walker: React.FC<{ c: Cam; X: number; Z: number; t: number; seed: number; dir?: number; phone?: boolean; run?: number; back?: boolean }> = ({ c, X, Z, t, seed, dir = 0, phone = true, run = 0, back }) => {
+  const p = P(c); const [x, y, k] = p(X, 0, Z); if (k <= 0 || Z - c.z < 30) return null; const s = k * 175 / 300; if (s * 300 < 4) return null;
+  const r = (n: number) => hash(seed * 13 + n); const sp = run ? 3.4 : 1.7; const ph = t * sp * Math.PI + r(1) * 9;
+  const coat = WK.coat[Math.floor(r(2) * 8)], pants = WK.pants[Math.floor(r(3) * 4)], skin = WK.skin[Math.floor(r(4) * 4)], hair = WK.hair[Math.floor(r(5) * 4)];
+  const hat = r(6) < .35 ? WK.hat[Math.floor(r(7) * 4)] : null, long = r(8) < .4, puff = !long && r(9) < .45, bag = r(10) < .3, fem = r(11) < .45;
+  const h = .94 + r(12) * .12, bw = (fem ? .86 : 1) * (puff ? 1.12 : 1); const amp = run ? 1.5 : 1; const isBack = back ?? r(13) < .5;
+  const leg = (sg: number) => { const a = Math.sin(ph + (sg > 0 ? 0 : Math.PI)) * 22 * amp, kn = Math.max(0, -Math.cos(ph + (sg > 0 ? 0 : Math.PI))) * 14 * amp;
+    const hx = sg * 10, hy = -150, kx = hx + a * .55 + kn * .3, ky = -78, fx = hx + a, fy = -4 - kn * .4; return { d: `M${hx},${hy} L${kx},${ky} L${fx},${fy}`, fx, fy }; };
+  const L1 = leg(1), L2 = leg(-1); const arm = (sg: number) => { const a = Math.sin(ph + (sg > 0 ? Math.PI : 0)) * 20 * amp; return `M${sg * 30 * bw},-232 Q${sg * 38 * bw + a * .4},-190 ${sg * 34 * bw + a},-150`; };
+  const lit = '#9fb4e0'; const ink = mix(coat, '#000000', .45);
+  return (<g transform={`translate(${x},${y}) scale(${s * (dir < 0 ? -1 : 1)},${s})`}>
+    <ellipse cx={0} cy={0} rx={46} ry={7} fill="#000000" opacity={.45} />
+    {[L2, L1].map((L, i) => <g key={i}><path d={L.d} stroke={i ? pants : mix(pants, '#000000', .3)} strokeWidth={22} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <ellipse cx={L.fx + 6} cy={L.fy} rx={15} ry={7} fill="#0c0c10" /></g>)}
+    {!phone || isBack ? <path d={arm(-1)} stroke={ink} strokeWidth={18} strokeLinecap="round" fill="none" /> : null}
+    {/* корпус: трапеция с талией, длинное пальто ниже бёдер */}
+    <g transform={`scale(1,${h})`} style={{ transformOrigin: '0px -150px' } as any}>
+      <path d={`M${-30 * bw},-250 Q${-40 * bw},-200 ${-34 * bw},${long ? -96 : -146} L${34 * bw},${long ? -96 : -146} Q${40 * bw},-200 ${30 * bw},-250 Q0,-262 ${-30 * bw},-250Z`} fill={coat} />
+      <path d={`M${-30 * bw},-250 Q${-40 * bw},-200 ${-34 * bw},${long ? -96 : -146} L${-18 * bw},${long ? -96 : -146} Q${-24 * bw},-200 ${-14 * bw},-254Z`} fill={lit} opacity={.16} />
+      <path d={`M${18 * bw},-252 Q${30 * bw},-200 ${26 * bw},${long ? -96 : -146} L${34 * bw},${long ? -96 : -146} Q${40 * bw},-200 ${30 * bw},-250Z`} fill="#000000" opacity={.3} />
+      {puff && [-215, -185, -160].map(yy => <path key={yy} d={`M${-34 * bw},${yy} Q0,${yy + 6} ${34 * bw},${yy}`} stroke="#000000" strokeOpacity={.25} strokeWidth={3} fill="none" />)}
+      {!isBack && <path d={`M0,-250 L0,${long ? -100 : -150}`} stroke={ink} strokeWidth={3} />}
+      {bag && <><path d={`M${-24 * bw},-246 L${30 * bw},-170`} stroke="#1a1410" strokeWidth={5} /><rect x={22 * bw} y={-178} width={26} height={30} rx={4} fill="#2a2018" /></>}
+    </g>
+    <path d={arm(1)} stroke={coat} strokeWidth={18} strokeLinecap="round" fill="none" />
+    {phone && !isBack && <path d={`M${-30 * bw},-232 Q${-36 * bw},-205 -14,-205`} stroke={coat} strokeWidth={18} strokeLinecap="round" fill="none" />}
+    {/* голова: шея, лицо/затылок, волосы или шапка */}
+    <rect x={-7} y={-268 * h} width={14} height={16} fill={mix(skin, '#000000', .3)} />
+    <ellipse cx={0} cy={-286 * h} rx={17} ry={20} fill={isBack ? hair : skin} />
+    {!isBack && <><path d={`M-17,${-290 * h} Q-16,${-312 * h} 0,${-308 * h} Q16,${-312 * h} 17,${-290 * h} Q12,${-302 * h} 0,${-300 * h} Q-12,${-302 * h} -17,${-290 * h}Z`} fill={hair} />
+      <ellipse cx={-6} cy={-284 * h} rx={2.2} ry={1.6} fill="#1a1010" /><ellipse cx={6} cy={-284 * h} rx={2.2} ry={1.6} fill="#1a1010" /></>}
+    {fem && !hat && <path d={`M-18,${-292 * h} Q-24,${-262 * h} -16,${-246 * h} M18,${-292 * h} Q24,${-262 * h} 16,${-246 * h}`} stroke={hair} strokeWidth={9} fill="none" />}
+    {hat && <path d={`M-19,${-290 * h} Q-20,${-318 * h} 0,${-320 * h} Q20,${-318 * h} 19,${-290 * h}Z`} fill={hat} />}
+    <path d={`M${-30 * bw},-250 Q${-40 * bw},-200 ${-34 * bw},-150`} stroke={lit} strokeOpacity={.35} strokeWidth={2.5} fill="none" />
+    {phone && !isBack && <><rect x={-20} y={-214} width={12} height={18} rx={2} fill="#0a0c12" /><rect x={-19} y={-213} width={10} height={14} rx={1.5} fill="#bcd4ff" opacity={.8} />
+      <ellipse cx={0} cy={-280 * h} rx={22} ry={24} fill="#a8c8ff" opacity={.22 + .06 * Math.sin(t * 7 + seed)} style={{ mixBlendMode: 'screen' } as any} /></>}
+    {phone && isBack && r(14) < .5 && <circle cx={34 * bw} cy={-200} r={5} fill="#ffffff" />}
   </g>); };
 
 // ── луч фонарика телефона: конус из точки (x,y) в направлении ang (рад), длина len

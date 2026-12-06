@@ -4,6 +4,39 @@
 import React from 'react';
 import { Cam, P, poly, hash, mix, clamp } from './kit';
 
+// ── вывески как в «Попал» (2026-12-06): плашка с рамкой, лого, две строки; света нет — краски приглушены, ловят лунный блик
+export type SignT = { t1: string; t2: string; bg: string; fg: string; ac: string; logo: 'cross' | 'cart' | 'cup' | 'flower' | 'cur' | 'phone' | 'bread' };
+export const SIGNS: SignT[] = [
+  { t1: 'АПТЕКА', t2: '24 / 7 · ДӘРІХАНА', bg: '#1f7a46', fg: '#ffffff', ac: '#7dffb0', logo: 'cross' },
+  { t1: 'ПРОДУКТЫ', t2: 'МАГАЗИН У ДОМА', bg: '#b0282c', fg: '#ffffff', ac: '#ffd23f', logo: 'cart' },
+  { t1: 'КОФЕ', t2: 'С СОБОЙ · ВЫПЕЧКА', bg: '#5a3420', fg: '#f6e6cc', ac: '#e0a060', logo: 'cup' },
+  { t1: 'ЦВЕТЫ', t2: 'БУКЕТЫ · ДОСТАВКА', bg: '#a83a6a', fg: '#ffffff', ac: '#ffc0dc', logo: 'flower' },
+  { t1: 'ОБМЕН', t2: 'USD · EUR · RUB', bg: '#1e4a8a', fg: '#ffffff', ac: '#ffd23f', logo: 'cur' },
+  { t1: 'САЛОН СВЯЗИ', t2: 'ТЕЛЕФОНЫ · РЕМОНТ', bg: '#e0b020', fg: '#1a1a1a', ac: '#ffffff', logo: 'phone' },
+  { t1: 'НАН', t2: 'ПЕКАРНЯ · ЛЕПЁШКИ', bg: '#c86a20', fg: '#fff4dc', ac: '#ffe0a0', logo: 'bread' },
+];
+const Logo: React.FC<{ k: SignT['logo']; c: string }> = ({ k, c }) => k === 'cross' ? <path d="M-14,-40 L14,-40 L14,-14 L40,-14 L40,14 L14,14 L14,40 L-14,40 L-14,14 L-40,14 L-40,-14 L-14,-14Z" fill={c} />
+  : k === 'cart' ? <g stroke={c} strokeWidth={8} fill="none" strokeLinejoin="round"><path d="M-40,-28 L-26,-28 L-12,22 L30,22 L40,-12 L-20,-12" /><circle cx={-6} cy={36} r={6} fill={c} /><circle cx={26} cy={36} r={6} fill={c} /></g>
+  : k === 'cup' ? <g fill={c}><path d="M-30,-16 L22,-16 L16,34 L-24,34Z" /><path d="M22,-6 Q42,-6 38,12 Q34,24 18,22" stroke={c} strokeWidth={7} fill="none" /><path d="M-14,-40 Q-6,-30 -14,-22 M4,-40 Q12,-30 4,-22" stroke={c} strokeWidth={5} fill="none" /></g>
+  : k === 'flower' ? <g fill={c}>{[0, 1, 2, 3, 4].map(i => <ellipse key={i} cx={Math.cos(i * 1.256) * 20} cy={Math.sin(i * 1.256) * 20 - 6} rx={13} ry={13} />)}<circle cx={0} cy={-6} r={10} fill="#ffd23f" /><path d="M0,14 L0,42" stroke={c} strokeWidth={6} /></g>
+  : k === 'cur' ? <text x={0} y={20} textAnchor="middle" fontFamily="Rub" fontWeight={900} fontSize={66} fill={c}>₸</text>
+  : k === 'phone' ? <g><rect x={-20} y={-40} width={40} height={78} rx={8} fill="none" stroke={c} strokeWidth={7} /><circle cx={0} cy={28} r={4} fill={c} /></g>
+  : <g fill={c}><ellipse cx={0} cy={0} rx={38} ry={30} /><ellipse cx={0} cy={0} rx={18} ry={13} fill="#000000" opacity={.25} />{[-1, 0, 1].map(i => <circle key={i} cx={i * 10} cy={0} r={2.5} fill="#000000" opacity={.4} />)}</g>;
+// вывеска в локальных координатах плашки 600×170, укладывается на фасад аффинно по трём точкам (лев-верх, прав-верх, лев-низ)
+export const Sign: React.FC<{ o: number[]; u: number[]; v: number[]; S: SignT; dim?: number }> = ({ o, u, v, S, dim = .5 }) => {
+  const W = 600, H = 170; const m = `matrix(${(u[0] - o[0]) / W},${(u[1] - o[1]) / W},${(v[0] - o[0]) / H},${(v[1] - o[1]) / H},${o[0]},${o[1]})`;
+  if (Math.abs(u[0] - o[0]) < 8) return null;
+  return (<g transform={m}>
+    <rect x={8} y={10} width={W} height={H} rx={22} fill="#000000" opacity={.5} />
+    <rect x={0} y={0} width={W} height={H} rx={22} fill={S.bg} stroke="#e8eef6" strokeWidth={7} />
+    <rect x={12} y={12} width={W - 24} height={H - 24} rx={14} fill="none" stroke={S.ac} strokeWidth={3} opacity={.7} />
+    <g transform="translate(92,85)"><circle r={58} fill="#000000" opacity={.15} /><Logo k={S.logo} c={S.ac} /></g>
+    <text x={170} y={92} fontFamily="Rub" fontWeight={900} fontSize={72} fill={S.fg} textLength={400} lengthAdjust="spacingAndGlyphs">{S.t1}</text>
+    <text x={172} y={136} fontFamily="Inter" fontWeight={800} fontSize={28} fill={S.ac} textLength={396} lengthAdjust="spacingAndGlyphs">{S.t2}</text>
+    <path d={`M14,10 L${W * .55},10 L${W * .35},${H - 10} L14,${H - 10}Z`} fill="#bcd0ff" opacity={.1} />
+    <rect x={0} y={0} width={W} height={H} rx={22} fill="#060914" opacity={dim} />
+  </g>); };
+
 export const FOG = '#1c2540';
 export const fogK = (c: Cam, Z: number) => Math.pow(clamp((Z - c.z) / 13000), .75) * .82;
 export const fog = (c: Cam, col: string, Z: number) => mix(col, FOG, fogK(c, Z));
@@ -31,12 +64,12 @@ export const Facade3: React.FC<{ c: Cam; X: number; z0: number; z1: number; h: n
   // окна
   for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
     const u0 = off + k * ws + ws * .28, u1 = off + (k + 1) * ws - ws * .28, v0 = g0 + r * fl + fl * .22, v1 = v0 + fl * (type === 'stal' ? .55 : .5); const Z = zm(u0);
-    const hs = hash(seed * 97 + r * 13 + k); const cand = hs < .07, phone = hs > .93; const fl2 = .75 + .25 * Math.sin(t * (6 + hs * 5) + k);
+    const hs = hash(seed * 97 + r * 13 + k); const cand = hs < .035, phone = hs > .95; const fl2 = .75 + .25 * Math.sin(t * (6 + hs * 5) + k);
     // откос (глубина окна): видимая боковина — со стороны камеры
     out.push(<path key={`o${r}-${k}`} d={q(u0, u1, v0, v1, 0)} fill={night('#1a1c24', Z, -.1)} />);
-    out.push(<path key={`r${r}-${k}`} d={q(u0 + 14, u1, v0, v1 - 10, -18)} fill={cand ? mix('#ffb24a', '#3a2410', 1 - fl2) : phone ? '#3a5a8a' : fog(c, '#0b0f1c', Z)} />);
+    out.push(<path key={`r${r}-${k}`} d={q(u0 + 14, u1, v0, v1 - 10, -18)} fill={cand ? '#1a120c' : phone ? '#121a2a' : fog(c, '#0b0f1c', Z)} />);
     if (!cand && !phone) out.push(<path key={`gl${r}-${k}`} d={poly([pt(u0 + 14, v1 - 10, -18), pt(u1 - (u1 - u0) * .45, v1 - 10, -18), pt(u0 + 14, v0 + (v1 - v0) * .35, -18)])} fill="#8fa8d8" opacity={.08 * (1 - fogK(c, Z))} />);
-    if (cand) out.push(<path key={`cg${r}-${k}`} d={q(u0 - 30, u1 + 30, v0 - 30, v1 + 20, 2)} fill="#ffb24a" opacity={.12 * fl2} style={{ filter: 'blur(6px)' }} />);
+    if (cand) { const f0 = pt((u0 + u1) / 2, v0 + 28, -20); out.push(<g key={`cg${r}-${k}`}><circle cx={f0[0]} cy={f0[1]} r={Math.max(1, 46 * f0[2])} fill="#ff9a3a" opacity={.22 * fl2} style={{ filter: 'blur(4px)' }} /><circle cx={f0[0]} cy={f0[1]} r={Math.max(.6, 5 * f0[2])} fill="#ffd890" opacity={.9 * fl2} /></g>); }
     out.push(<path key={`f${r}-${k}`} d={q((u0 + u1) / 2 - 4, (u0 + u1) / 2 + 4, v0, v1 - 10, -16)} fill={night('#d8ccb8', Z)} opacity={.6} />);
     // подоконник и наличник
     out.push(<path key={`sl${r}-${k}`} d={q(u0 - 16, u1 + 16, v0 - 14, v0, 14)} fill={night(type === 'stal' ? '#efe0c6' : '#b0b4bc', Z, .1)} />);
@@ -61,10 +94,11 @@ export const Facade3: React.FC<{ c: Cam; X: number; z0: number; z1: number; h: n
   for (let k = 0; k < cols; k++) { const u0 = off + k * ws + 26, u1 = off + (k + 1) * ws - 26, Z = zm(u0);
     out.push(<path key={'sh' + k} d={q(u0, u1, 40, g0 - 90, 0)} fill={fog(c, '#0a0d16', Z)} />);
     out.push(<path key={'shg' + k} d={poly([pt(u0, g0 - 90, -1), pt(u0 + (u1 - u0) * .5, g0 - 90, -1), pt(u0, 140, -1)])} fill="#7a96c8" opacity={.07 * (1 - fogK(c, Z))} />);
-    if ((k + seed) % 2 === 0) { const [a, b] = [pt(u0, g0 - 70, 6), pt(u1, g0 - 20, 6)]; const s = a[2];
-      out.push(<path key={'sg' + k} d={q(u0, u1, g0 - 75, g0 - 20, 8)} fill={fog(c, '#1a1e28', Z)} />);
-      if (s > .12) out.push(<text key={'st' + k} x={(a[0] + b[0]) / 2} y={(a[1] + b[1]) / 2 + 6 * s} textAnchor="middle" fontFamily="Rub" fontWeight={800} fontSize={Math.max(6, 34 * s)} fill={fog(c, '#4a5266', Z)}
-        transform={`skewY(${side * Math.atan2(b[1] - a[1], b[0] - a[0]) * 0})`}>{sh[(k + seed) % sh.length]}</text>); } }
+    const S = SIGNS[(k + seed * 3) % SIGNS.length]; const sv1 = g0 - 30, sv0 = sv1 - (u1 - u0) * 170 / 600;
+    if ((k + seed) % 3 !== 2) out.push(<Sign key={'sg' + k} o={pt(side > 0 ? u1 : u0, sv1, 10)} u={pt(side > 0 ? u0 : u1, sv1, 10)} v={pt(side > 0 ? u1 : u0, sv0, 10)} S={S} dim={.38 + fogK(c, Z) * .6} />);
+    else for (let j = 0; j < 6; j++) { const a0 = u0 + (u1 - u0) * j / 6, a1 = u0 + (u1 - u0) * (j + 1) / 6; // маркиза полосками
+      out.push(<path key={`aw${k}-${j}`} d={poly([pt(a0, g0 - 40, 4), pt(a1, g0 - 40, 4), pt(a1, g0 - 130, 120), pt(a0, g0 - 130, 120)])} fill={fog(c, mix(j % 2 ? '#e8e2d4' : S.bg, '#0a0e1c', .55), Z)} />); }
+  }
   // торец дома, видимый с камеры (ближний край): даёт объём
   if (z0 - c.z > 120) out.unshift(<path key="end" d={poly([pt(0, 0, 0), pt(0, h, 0), pt(0, h, -900), pt(0, 0, -900)])} fill={night(base, zm(0), -.4)} />);
   return <g>{out}</g>; };
@@ -96,17 +130,17 @@ export const Haze: React.FC<{ y: number; h?: number; o?: number }> = ({ y, h = 4
   <rect x={-200} y={y - h / 2} width={1480} height={h} fill="url(#hz3)" /></g>);
 
 // дом торцом к камере (плоскость Z = const): окна с откосами, балконы-коробки к камере, козырёк подъезда, свечи в окнах
-export const Front3: React.FC<{ c: Cam; x0: number; x1: number; Z: number; h: number; type: BType; seed: number; t: number; col?: string; door?: number[] }> = ({ c, x0, x1, Z, h, type, seed, t, col, door = [] }) => {
+export const Front3: React.FC<{ c: Cam; x0: number; x1: number; Z: number; h: number; type: BType; seed: number; t: number; col?: string; door?: number[]; g0o?: number }> = ({ c, x0, x1, Z, h, type, seed, t, col, door = [], g0o }) => {
   const p = P(c); const base = col || (type === 'stal' ? '#c9a77e' : '#8d929c'); const pt = (x: number, v: number, d = 0) => p(x, -v, Z - d);
   const q = (a: number, b: number, v0: number, v1: number, d = 0) => poly([pt(a, v0, d), pt(a, v1, d), pt(b, v1, d), pt(b, v0, d)]);
   const sh = (cc: string, k = 0) => fog(c, mix(mix(cc, '#2b3556', .66), k > 0 ? '#ffffff' : '#000000', Math.abs(k)), Z);
-  const fl = type === 'stal' ? 380 : 290, g0 = type === 'stal' ? 420 : 320, ws = type === 'stal' ? 300 : 260; const rows = Math.floor((h - g0 - 100) / fl), cols = Math.floor((x1 - x0) / ws), off = ((x1 - x0) - cols * ws) / 2;
+  const fl = type === 'stal' ? 380 : 290, g0 = g0o ?? (type === 'stal' ? 420 : 320), ws = type === 'stal' ? 300 : 260; const rows = Math.floor((h - g0 - 100) / fl), cols = Math.floor((x1 - x0) / ws), off = ((x1 - x0) - cols * ws) / 2;
   const out: React.ReactNode[] = [<path key="w" d={q(x0, x1, 0, h)} fill={sh(base)} />, <path key="wd" d={q(x0, x1, 0, h * .45)} fill="#000" opacity={.3} />, <path key="wd2" d={q(x0, x1, 0, h * .2)} fill="#000" opacity={.2} />];
   for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) { const a = x0 + off + k * ws + ws * .27, b = a + ws * .46, v0 = g0 + r * fl + fl * .2, v1 = v0 + fl * .55;
-    const hs = hash(seed * 53 + r * 11 + k), cand = hs < .1, ph = hs > .92; const f2 = .8 + .2 * Math.sin(t * (6 + hs * 4) + k);
+    const hs = hash(seed * 53 + r * 11 + k), cand = hs < .04, ph = hs > .95; const f2 = .8 + .2 * Math.sin(t * (6 + hs * 4) + k);
     out.push(<path key={`o${r}${k}`} d={q(a, b, v0, v1)} fill={sh('#181a22', -.2)} />);
-    out.push(<path key={`g${r}${k}`} d={q(a + 12, b - 12, v0 + 10, v1 - 12, -16)} fill={cand ? mix('#ffb24a', '#3a2410', 1 - f2) : ph ? '#3a5a8a' : '#0a0e1a'} />);
-    if (cand) out.push(<path key={`cg${r}${k}`} d={q(a - 40, b + 40, v0 - 40, v1 + 30, 1)} fill="#ffb24a" opacity={.14 * f2} style={{ filter: 'blur(8px)' }} />);
+    out.push(<path key={`g${r}${k}`} d={q(a + 12, b - 12, v0 + 10, v1 - 12, -16)} fill={cand ? '#1a120c' : ph ? '#121a2a' : '#0a0e1a'} />);
+    if (cand) { const f0 = pt((a + b) / 2, v0 + 26, -18); out.push(<g key={`cg${r}${k}`}><circle cx={f0[0]} cy={f0[1]} r={Math.max(1, 50 * f0[2])} fill="#ff9a3a" opacity={.22 * f2} style={{ filter: 'blur(4px)' }} /><circle cx={f0[0]} cy={f0[1]} r={Math.max(.6, 5 * f0[2])} fill="#ffd890" opacity={.9 * f2} /></g>); }
     out.push(<path key={`x${r}${k}`} d={q((a + b) / 2 - 4, (a + b) / 2 + 4, v0 + 10, v1 - 12, -14)} fill={sh('#d8ccb8')} opacity={.6} />);
     out.push(<path key={`s${r}${k}`} d={q(a - 14, b + 14, v0 - 12, v0, 12)} fill={sh('#e8dcc4', .1)} />);
     if (r % 2 === 1 && k % 2 === 0) { const B0 = a - 40, B1 = b + 40, bv0 = v0 - 30, bv1 = v0 + 100, d = 100;
