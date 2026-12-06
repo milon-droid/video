@@ -47,7 +47,7 @@ const Box: React.FC<{ c: Cam; X: number; Z: number; h?: number; w?: number; col?
 export const Rob: React.FC<ShotP> = ({ t, T }) => { const c = PLATES.rob.cam(t); const p = P(c); const [jx, jy] = handheld(t, 3, 'rb');
   const blink = Math.sin(t * 18) > 0; const L = (x: number, z: number) => loc(A_RB, x, z);
   // витрина на южной стене углового дома (Гоголя), x 124…139 м: стена z = −213.5 + (x − 43.2)·0.082
-  const wz = (x: number) => -213.5 + (x - 43.2) * .082 - .15; const W0 = L(139, wz(139)), W1 = L(124, wz(124));
+  const wz = (x: number) => -213.5 + (x - 43.2) * .082 - .15; const W0 = L(135, wz(135)), W1 = L(118, wz(118));
   const q = (a: number[], y: number) => p(a[0], y, a[1]); const pts = (a: number[][]) => a.map(v => v[0].toFixed(1) + ',' + v[1].toFixed(1)).join(' ');
   const win = [q(W0, -10), q(W1, -10), q(W1, -300), q(W0, -300)], sg = [q(W0, -330), q(W1, -330), q(W1, -420), q(W0, -420)];
   const door = L(131, wz(131)); const pc = [-640, 1350], cop = [-330, 1150];
@@ -58,13 +58,14 @@ export const Rob: React.FC<ShotP> = ({ t, T }) => { const c = PLATES.rob.cam(t);
   const crowd = Array.from({ length: 7 }, (_, i) => { const a = L(60 + hash(i + 40) * 50, -210.5 - hash(i + 41) * 2.5); return { z: a[1], el: <Walker key={'cw' + i} c={c} X={a[0]} Z={a[1]} t={t} seed={i + 50} run={i % 3 === 0 ? 1 : 0} dir={hash(i) > .5 ? 1 : -1} /> }; });
   const copE = { z: cop[1], el: <InWorld key="cop" c={c} who="c2" X={cop[0]} Z={cop[1]} t={t} seed={9} dark={.5} expr="annoyed" talk={Math.sin(t * 5) > .3} look={[.6, 0]}
     arms={[{ hand: [260, 200], pose: 'point_side', hint: [1, .1] }, { hand: [-60, 170], pose: 'fist' }]} /> };
-  const heroes = (['dias', 'beka'] as Who[]).map((w, i) => ({ z: c.z + 160 + i * 40, el: <InWorld key={w} c={c} who={w} X={i ? 230 : -280} Z={c.z + 160 + i * 40} t={t} seed={i + 1} dark={.8} back outfit={OUT(w)} talk={tk(w, T)} /> }));
+  const heroes = (['dias', 'beka'] as Who[]).map((w, i) => ({ z: c.z + 230 + i * 30, el: <InWorld key={w} c={c} who={w} X={i ? 150 : -120} Z={c.z + 230 + i * 30} t={t} seed={i + 1} dark={.8} back outfit={OUT(w)} talk={tk(w, T)} /> }));
   return (<AbsoluteFill><Frame2 bg="#05070e" id="rb"><g transform={`translate(${jx},${jy})`}><Street3D id="rob" t={t} bright={1.1}>
     <polygon points={pts(win)} fill="#07080c" stroke="#9aa6c0" strokeWidth={3} />
     {Array.from({ length: 12 }, (_, i) => { const a = win[0], b = win[1]; const x = lerp(a[0], b[0], hash(i + 1)), y = lerp(win[3][1], a[1], hash(i + 2)); return <path key={'sh' + i} d={`M${x},${y} l${(hash(i + 3) - .5) * 70},${hash(i + 4) * 60} l${(hash(i + 5) - .5) * 50},${-hash(i + 6) * 40}Z`} fill="#c8d4ea" opacity={.5} />; })}
     <polygon points={pts(sg)} fill="#1e3a2a" stroke="#d8c890" strokeWidth={2} />
-    {(() => { const x0 = (sg[0][0] + sg[3][0]) / 2, x1 = (sg[1][0] + sg[2][0]) / 2, y0 = (sg[0][1] + sg[3][1]) / 2, y1 = (sg[1][1] + sg[2][1]) / 2, h = Math.abs(sg[3][1] - sg[0][1]);
-      return <text x={0} y={0} transform={`translate(${(x0 + x1) / 2},${(y0 + y1) / 2 + h * .32}) rotate(${Math.atan2(y0 - y1, x0 - x1) * 180 / Math.PI})`} fill="#e8dca0" fontSize={h * .8} fontWeight={900} textAnchor="middle" fontFamily="Inter">ПРОДУКТЫ 24</text>; })()}
+    {Array.from('ПРОДУКТЫ 24').map((ch, i, A) => { const f = (i + .5) / A.length, F = (i + 1.5) / A.length, at = (u: number, a: number[], b: number[]) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
+      const bt = at(f, sg[1], sg[0]), tp = at(f, sg[2], sg[3]), b2 = at(F, sg[1], sg[0]); const h = Math.abs(tp[1] - bt[1]);
+      return <text key={'sg' + i} transform={`translate(${(bt[0] + tp[0]) / 2},${(bt[1] + tp[1]) / 2 + h * .28}) rotate(${Math.atan2(b2[1] - bt[1], b2[0] - bt[0]) * 180 / Math.PI + (b2[0] < bt[0] ? 180 : 0)})`} fill="#e8dca0" fontSize={h * .7} fontWeight={900} textAnchor="middle" fontFamily="Inter">{ch}</text>; })}
     {Array.from({ length: 26 }, (_, i) => { const a = L(124 + hash(i + 60) * 15, wz(130) - .4 - hash(i + 61) * 3); const [x, y, k] = p(a[0], 0, a[1]); return <rect key={'g' + i} x={x} y={y} width={7 * k} height={3 * k} fill={i % 2 ? (blink ? '#ff8a8a' : '#cfe0ff') : '#e8eef8'} opacity={.85} />; })}
     <Depth items={[...crowd, ...items, copE, { z: pc[1], el: <Car key="pol" c={c} X={pc[0]} Z={pc[1]} col="#e8eaee" police t={t} id="rb" front={false} on={1} /> }, ...heroes]} />
   </Street3D>
@@ -92,7 +93,7 @@ export const Babu: React.FC<ShotP> = ({ t, T }) => { const d6 = VO_AT('d6') - (T
 export const Run: React.FC<ShotP> = ({ t, T }) => { const c = PLATES.run.cam(t); const [jx, jy] = handheld(t, 7, 'rn');
   const H: [Who, number, number][] = [['dias', -60, 0], ['beka', 120, .15], ['alik', -200, .25], ['alish', 230, .35]];
   return (<AbsoluteFill><Frame2 bg="#05070e" id="rn"><g transform={`translate(${jx},${jy})`}><Street3D id="run" t={t} bright={1.3}>
-    <Depth items={H.map(([w, X, d], i) => { const Z = lerp(800 + d * 200, 220 + d * 110, ease(t, 0, 1.5)); return { z: Z, el: <InWorld key={w} c={c} who={w} X={X} Z={Z} t={t} walk={1.6} sp={3.4} ph={i * .3} seed={i + 1} dark={.6} outfit={OUT(w)} expr="worried" /> }; })} />
+    <Depth items={H.map(([w, X, d], i) => { const Z = lerp(450 + d * 160, 60 + d * 90, ease(t, 0, 1.5)); return { z: Z, el: <InWorld key={w} c={c} who={w} X={X} Z={Z} t={t} walk={1.6} sp={3.4} ph={i * .3} seed={i + 1} dark={.6} outfit={OUT(w)} expr="worried" /> }; })} />
   </Street3D></g></Frame2></AbsoluteFill>); };
 
 // ── табличка улицы (синяя, как в Алматы): первые 2 с плана ──
