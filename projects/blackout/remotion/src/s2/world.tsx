@@ -14,6 +14,13 @@ const D = DATA as unknown as { buildings: Bld[]; roads: Road[]; paths: { p: XZ[]
   grass: { p: XZ[]; wood: boolean; kind: string }[]; ditches: { p: XZ[] }[]; trees: XZ[]; signals: XZ[]; stops: XZ[]; metro: XZ[];
   shops: { p: XZ; t: string; k: string }[]; benches: XZ[]; fences: { p: XZ[] }[] };
 
+// Абай — бульвар: две проезжие части по 4 полосы, между ними газон ~4 м с молодыми деревьями и фонарями (по фото). В OSM оси стоят впритык —
+// раздвигаем каждую одностороннюю ось вправо на 2.2 м.
+const ABAY = (r: Road) => r.oneway && /Абай/.test(r.name) && r.kind === 'secondary';
+D.roads.forEach(r => { if (!ABAY(r)) return; r.p = r.p.map((q, i) => { const a = r.p[Math.max(0, i - 1)], b = r.p[Math.min(r.p.length - 1, i + 1)]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  return [q[0] + (b[1] - a[1]) / L * 2.2, q[1] - (b[0] - a[0]) / L * 2.2]; }); });
+// башня бизнес-центра «Байқоңыр» (стекло, ~17 этажей по фото; в OSM — 2 этажа)
+D.buildings.forEach(b => { if (b.name.includes('Байқоңыр')) { b.lv = 17; b.h = 17 * 3.6; b.kind = 'glass'; } });
 export type WCam = { x: number; z: number; h: number; yaw: number; pitch: number; f: number; cx?: number; cy?: number; roll?: number };
 // рельеф: Алматы поднимается к горам (на юг) ~2.2 %
 export const gH = (_x: number, z: number) => -0.022 * z;
@@ -97,6 +104,11 @@ const Ground: React.FC<{ g: Ctx }> = ({ g }) => {
     for (let l = 1; l < r.lanes; l++) { const o = -r.w / 2 + r.w * l / r.lanes; const two = !r.oneway && l === r.lanes / 2;
       along(r.p, two ? 1.6 : 9, ri).forEach(([x, z, ex, ez]) => { if (dd(x, z) > 420) return; const L = two ? 1.65 : 3; [two ? -.12 : 0, two ? .12 : 0].filter((v, i) => two || i === 0).forEach(sh => {
         const X = x + ez * (o + sh), Z = z - ex * (o + sh); add([[X - ez * .07, gH(0, Z), Z + ex * .07], [X + ex * L - ez * .07, gH(0, Z), Z + ez * L + ex * .07], [X + ex * L + ez * .07, gH(0, Z), Z + ez * L - ex * .07], [X + ez * .07, gH(0, Z), Z - ex * .07]], fogc('#9aa2b4', dd(x, z)), { opacity: .5 }); }); }); } });
+  // газон-разделитель Абая: бордюр + трава с листвой
+  D.roads.filter(ABAY).forEach(r => { const [x, z] = cen(r.p); strip(r.p, -r.w / 2 - 2.25, -r.w / 2).forEach(q => add(q, fogc('#4a5062', dd(x, z)))); strip(r.p, -r.w / 2 - 2.25, -r.w / 2 - .3).forEach(q => add(q, fogc('#1c2418', dd(x, z)))); });
+  // выделенная полоса для автобусов вдоль правого края Абая: толстый пунктир
+  D.roads.filter(ABAY).forEach((r, ri) => along(r.p, 2, ri).forEach(([x, z, ex, ez]) => { if (dd(x, z) > 200) return; const o = r.w / 2 - 3.3; const X = x + ez * o, Z = z - ex * o;
+    add([[X - ez * .12, gH(0, Z), Z + ex * .12], [X + ex - ez * .12, gH(0, Z), Z + ez + ex * .12], [X + ex + ez * .12, gH(0, Z), Z + ez - ex * .12], [X + ez * .12, gH(0, Z), Z - ex * .12]], fogc('#a8b0c0', dd(x, z)), { opacity: .55 }); }));
   // «зебры»: полосы поперёк перехода
   D.crossings.forEach(s => { for (let i = 0; i + 1 < s.p.length; i++) { const [ax, az] = s.p[i], [bx, bz] = s.p[i + 1]; const L = Math.hypot(bx - ax, bz - az); if (L < 2) continue; const ex = (bx - ax) / L, ez = (bz - az) / L;
     for (let u = .6; u < L - .4; u += 1.1) { const X = ax + ex * u, Z = az + ez * u; if (dd(X, Z) > 380) continue; const w = 2.1;
@@ -116,8 +128,8 @@ const Ground: React.FC<{ g: Ctx }> = ({ g }) => {
   return <g>{out}</g>; };
 
 // ───────── здания
-type Sty = 'stal' | 'panel' | 'low' | 'pub';
-const PAL: Record<Sty, string[]> = { stal: ['#c9a77e', '#d2b48a', '#bfa080', '#c99a82', '#b8a88a', '#d4c09a'], panel: ['#9a9a94', '#a6a29a', '#8d929c'], low: ['#b0a490', '#8e8a84', '#a89880'], pub: ['#c8bfa8', '#d0c4a6'] };
+type Sty = 'stal' | 'panel' | 'low' | 'pub' | 'glass';
+const PAL: Record<Sty, string[]> = { stal: ['#c9a77e', '#d2b48a', '#bfa080', '#c99a82', '#b8a88a', '#d4c09a'], panel: ['#9a9a94', '#a6a29a', '#8d929c'], low: ['#b0a490', '#8e8a84', '#a89880'], pub: ['#c8bfa8', '#d0c4a6'], glass: ['#1c3a48'] };
 const ROOF = ['#3d4a44', '#4a3a36', '#3e4450', '#4c4a40'];
 const roadNear = (x: number, z: number, R: number) => D.roads.some(r => r.kind !== 'service' && r.kind !== 'living_street' && r.p.some((q, i) => { if (i === 0) return false; const a = r.p[i - 1];
   const L2 = (q[0] - a[0]) ** 2 + (q[1] - a[1]) ** 2 || 1; const t = clamp(((x - a[0]) * (q[0] - a[0]) + (z - a[1]) * (q[1] - a[1])) / L2); return Math.hypot(a[0] + (q[0] - a[0]) * t - x, a[1] + (q[1] - a[1]) * t - z) < R + r.w / 2; }));
@@ -125,7 +137,7 @@ const SIGNBY: Record<string, SignT> = Object.fromEntries(SIGNS.map(s => [s.t1, s
 const signFor = (t: string, i: number): SignT => SIGNBY[t] || { t1: t, t2: ['ДОБРО ПОЖАЛОВАТЬ', 'ЕЖЕДНЕВНО 9–21', 'ВХОД СО ДВОРА'][i % 3], bg: ['#1e4a8a', '#7a2a3a', '#2a5a4a', '#5a3a7a'][i % 4], fg: '#ffffff', ac: '#ffd23f', logo: 'cart' };
 // заранее: стиль, цвет, витрины по каждому дому (детерминированно)
 const BINFO = D.buildings.map((b, i) => { const hs = hash(+b.id % 9973 + i);
-  const sty: Sty = b.lv >= 6 ? 'panel' : b.kind === 'university' || b.kind === 'public' || b.name.includes('Спорт') ? 'pub' : b.lv <= 2 ? 'low' : 'stal';
+  const sty: Sty = b.kind === 'glass' ? 'glass' : b.lv >= 6 ? 'panel' : b.kind === 'university' || b.kind === 'public' || b.name.includes('Спорт') ? 'pub' : b.lv <= 2 ? 'low' : 'stal';
   const pal = PAL[sty]; const cx = b.p.reduce((a, q) => a + q[0], 0) / b.p.length, cz = b.p.reduce((a, q) => a + q[1], 0) / b.p.length;
   const base = Math.max(...b.p.map(q => gH(q[0], q[1]))) + .3; let A = 0, Pm = 0; b.p.forEach((q, j) => { const r = b.p[(j + 1) % b.p.length]; A += q[0] * r[1] - r[0] * q[1]; Pm += Math.hypot(r[0] - q[0], r[1] - q[1]); });
   const convex = b.p.every((q, j) => { const a = b.p[(j - 1 + b.p.length) % b.p.length], c2 = b.p[(j + 1) % b.p.length]; return (q[0] - a[0]) * (c2[1] - q[1]) - (q[1] - a[1]) * (c2[0] - q[0]) >= -.5; });
@@ -134,7 +146,9 @@ const BINFO = D.buildings.map((b, i) => { const hs = hash(+b.id % 9973 + i);
   return { sty, col: pal[Math.floor(hs * pal.length)], cx, cz, base, top: base + b.h + (sty === 'stal' ? .6 : 0), A: A / 2, Pm, hip, edges, fh: sty === 'panel' ? 2.85 : sty === 'stal' ? 3.25 : 3.4, g0: sty === 'stal' ? 3.9 : sty === 'panel' ? 3.0 : 3.6 }; });
 // деревья вдоль улиц (Алматы — город аллей: карагачи и тополя по арыкам с обеих сторон), в данных OSM их мало — досаживаем
 const inB = (x: number, z: number) => D.buildings.some(b => { let c2 = false; for (let i = 0, j = b.p.length - 1; i < b.p.length; j = i++) { const [xi, zi] = b.p[i], [xj, zj] = b.p[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c2 = !c2; } return c2; });
-const GTREES: XZ[] = []; D.roads.filter(r => r.kind === 'secondary' || r.kind === 'tertiary').forEach((r, ri) => along(r.p, 7.5, hash(ri) * 5).forEach(([x, z, ex, ez], j) => [-1, 1].forEach(sd => {
+const GTREES: XZ[] = []; D.roads.filter(ABAY).forEach((r, ri) => along(r.p, 11, 3 + ri * 4).forEach(([x, z, ex, ez], j) => { const o = -(r.w / 2 + 1.1); const X = x + ez * o, Z = z - ex * o;
+  if (Math.hypot(X, Z) > 470 || Math.hypot(X, Z) < 26 || D.crossings.some(c2 => c2.p.some(q => Math.hypot(q[0] - X, q[1] - Z) < 6)) || hash(ri * 5 + j) < .15) return; GTREES.push([X, Z, .5 + hash(j * 3 + ri) * .2]); }));
+ D.roads.filter(r => r.kind === 'secondary' || r.kind === 'tertiary').forEach((r, ri) => along(r.p, 7.5, hash(ri) * 5).forEach(([x, z, ex, ez], j) => [-1, 1].forEach(sd => {
   const o = sd * (r.w / 2 + 2.3 + hash(ri + j * 7 + sd) * .8); const X = x + ez * o + ex * (hash(j + sd) - .5) * 2, Z = z - ex * o + ez * (hash(j * 3 + sd) - .5) * 2;
   if (Math.hypot(X, Z) > 470 || roadNear(X, Z, 1.2) || inB(X, Z) || D.crossings.some(c2 => c2.p.some(q => Math.hypot(q[0] - X, q[1] - Z) < 4)) || D.trees.some(q => Math.abs(q[0] - X) < 3 && Math.abs(q[1] - Z) < 3) || hash(ri * 17 + j * 3 + sd) < .12) return;
   GTREES.push([X, Z]); })));
@@ -170,6 +184,11 @@ const Facade = (g: Ctx, b: Bld, I: typeof BINFO[0], j: number, bi: number, items
       // швы панелей / пилястры
       if (sty === 'panel' && px > 5) F(Q(u0 - .04, u0 + .04, base, ped), '#000000', .3);
       if (sty === 'stal' && bi2 % 2 === 0 && bi2 > 0 && px > 8) { PR(u0, Q(u0 - .28, u0 + .28, base + g0, ped - .5, .14), nite(col, lit, dm, .05)); }
+      if (sty === 'glass') { // витраж: этажные полосы, импосты, отражение неба и луны, редкие тёмные кабинеты
+        if (px > 3) { let ln = ''; for (let r = 1; r < rows + 1; r++) { const y = base + g0 + (r - 1) * fh; if (y > ped) break; ln += g.seg(W(u0, y, .02), W(u0 + bw, y, .02)); } ln += g.seg(W(u0, base, .02), W(u0, ped, .02)) + g.seg(W(um, base + g0, .02), W(um, ped, .02));
+          flat.push(<path key={k++} d={ln} stroke={nite('#5a7888', lit, dm)} strokeWidth={Math.max(.8, g.c.f * .09 / Math.max(1, dm))} fill="none" />); }
+        F(g.path([W(u0, base + g0, .01), W(u0 + bw, base + g0, .01), W(u0 + bw * (hs0 > .5 ? .2 : .8), ped, .01)]), '#9ec0e0', .05 + hs0 * .05);
+        continue; }
       for (let r = 0; r < rows; r++) { const isG = r === 0; const y0 = isG ? base + .7 : base + g0 + (r - 1) * fh; const yh = isG ? g0 - .7 : fh; if (y0 + yh > ped + .1) break;
         const hs = hash(+b.id % 7919 + bi2 * 7 + r * 131 + j * 17);
         if (isG && shop) { // витрина первого этажа
@@ -266,25 +285,64 @@ const Roof = (g: Ctx, b: Bld, I: typeof BINFO[0], items: Item[]) => {
 };
 
 // ───────── деревья: карагач (раскидистый) и пирамидальный тополь — голые ветки, редкая жёлтая листва (поздняя осень)
-const TreeW = (g: Ctx, X: number, Z: number, i: number, items: Item[], wind = 0) => {
+const TreeW = (g: Ctx, X: number, Z: number, i: number, items: Item[], wind = 0, sc = 1) => {
   const p = g.P(X, gH(X, Z), Z); if (!p) return; const d = g.dist(X, Z); if (d < 1.2) return; const s = p[2]; // пикселей на метр
-  const pop = hash(i * 3.7) < .4; const H = pop ? 20 + hash(i) * 8 : 14 + hash(i) * 7; // по фото KartaView: кроны 15–22 м, смыкаются над дорогой if (p[1] - H * s > 1990 || p[0] < -H * s || p[0] > 1080 + H * s) return;
+  const pop = sc === 1 && hash(i * 3.7) < .35, con = sc === 1 && !pop && hash(i * 5.3) < .14; const H = (pop ? 20 + hash(i) * 8 : con ? 12 + hash(i) * 8 : 14 + hash(i) * 7) * sc; if (p[1] - H * s > 1990 || p[0] < -H * s || p[0] > 1080 + H * s) return; // по фото KartaView: кроны 15–22 м, смыкаются над дорогой
   const sw = Math.sin(g.t * 1.1 + i) * .25 + wind * Math.sin(g.t * 8 + i) * .5; const tr = fogc('#17121a', d * .9), lf = ['#6a5222', '#4a3a1a', '#7a6430'];
   if (H * s < 30) { items.push({ d, el: <g key={'t' + i}><path d={`M${p[0]},${p[1]} L${p[0]},${p[1] - H * s * .4}`} stroke={tr} strokeWidth={Math.max(.6, .3 * s)} />
     <ellipse cx={p[0]} cy={p[1] - H * s * (pop ? .6 : .65)} rx={H * s * (pop ? .12 : .32)} ry={H * s * (pop ? .42 : .3)} fill={fogc('#1a1418', d)} opacity={.7} /></g> }); return; }
-  const segs: string[][] = [[], [], [], [], []]; const leaves: React.ReactNode[] = []; const tips: number[][] = [];
-  const br = (x0: number, y0: number, a: number, l: number, dep: number) => { if (dep > 4) { tips.push([x0, y0]); return; } const x1 = x0 + Math.cos(a) * l + sw * dep * .3, y1 = y0 + Math.sin(a) * l; segs[dep].push(`M${(x0 * s).toFixed(1)},${(y0 * s).toFixed(1)}L${(x1 * s).toFixed(1)},${(y1 * s).toFixed(1)}`);
-    const spr = pop ? .16 : .42; br(x1, y1, a - spr - hash(i + dep * 7 + x0) * .2, l * (pop ? .8 : .74), dep + 1); br(x1, y1, a + spr * .9 + hash(i + dep * 5 + y0) * .2, l * (pop ? .78 : .76), dep + 1); if (pop && dep < 1) br(x1, y1, a, l * .85, dep + 1); };
-  const th = pop ? H * .22 : H * .3; br(0, -th, -Math.PI / 2 - (pop ? .08 : .55), H * (pop ? .24 : .2), 0); br(0, -th, -Math.PI / 2 + (pop ? .08 : .5), H * (pop ? .26 : .21), 0); if (!pop) br(0, -th * .9, -Math.PI / 2 + .05, H * .2, 1);
-  // редкая листва у кончиков веток: мелкие пятна, часть уже облетела
-  const lp: string[][] = [[], [], []]; tips.forEach((tp, l) => { for (let m = 0; m < 5; m++) { if (hash(i * 13 + l * 5 + m) < .3) continue; const lx = tp[0] + (hash(i + l * 3 + m) - .5) * 1.8, ly = tp[1] + (hash(i * 2 + l + m * 7) - .5) * 1.4; const r = Math.max(.6, (.12 + hash(l + m + i) * .12) * s);
+  // сосна / ель: зелёная и зимой — ярусы хвои, луна по правому краю
+  if (con) { const spruce = hash(i * 9.1) < .5; const tiers = spruce ? 7 : 5; const el: React.ReactNode[] = []; const cg = fogc('#101a14', d), cl = fogc('#24382a', d);
+    el.push(<path key="tr" d={`M${-.2 * s},0 L${-.1 * s},${-H * s * .9} L${.1 * s},${-H * s * .9} L${.2 * s},0Z`} fill={fogc('#2a1a14', d)} />);
+    for (let k = 0; k < tiers; k++) { const f = k / tiers; const yb = -(spruce ? H * .12 + H * .8 * f : H * .45 + H * .45 * f), w2 = (spruce ? H * .3 * (1 - f) + .5 : H * .16 * (1 - Math.abs(f - .4))) + hash(i + k) * .8, yt = yb - H * (spruce ? .2 : .14);
+      const jag = Array.from({ length: 7 }, (_, m) => `L${((-w2 + 2 * w2 * m / 6) * s).toFixed(1)},${((yb + (m % 2 ? -.4 : .25) * (spruce ? 1 : 1.6)) * s).toFixed(1)}`).join('');
+      el.push(<path key={k} d={`M${(-w2 * s).toFixed(1)},${(yb * s).toFixed(1)}${jag}L${(w2 * s).toFixed(1)},${(yb * s).toFixed(1)}L${(sw * .3 * s).toFixed(1)},${(yt * s).toFixed(1)}Z`} fill={cg} />);
+      el.push(<path key={'l' + k} d={`M${(sw * .3 * s).toFixed(1)},${(yt * s).toFixed(1)}L${(w2 * s).toFixed(1)},${(yb * s).toFixed(1)}L${(w2 * .4 * s).toFixed(1)},${((yb - .3) * s).toFixed(1)}Z`} fill={cl} opacity={.8} />); }
+    items.push({ d, el: <g key={'t' + i} transform={`translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`}><ellipse cx={0} cy={0} rx={1.4 * s} ry={.3 * s} fill="#000000" opacity={.4} />{el}</g> }); return; }
+  // карагач/тополь: ствол с наклоном и изгибом → 2–3 главные ветви → неровная крона, тонкие прутья на концах (по фото — «сетка» веток)
+  let sd = i * 131 + 7; const rnd = () => hash(sd++); const segs: string[][] = [[], [], [], [], [], []]; const leaves: React.ReactNode[] = []; const tips: number[][] = [];
+  const near = H * s > 260; const maxD = near ? 5 : 4;
+  const br = (x0: number, y0: number, a: number, l: number, dep: number) => { if (dep > maxD) { tips.push([x0, y0]); return; }
+    const bend = (rnd() - .5) * .5; const xm = x0 + Math.cos(a + bend) * l * .5, ym = y0 + Math.sin(a + bend) * l * .5; const x1 = x0 + Math.cos(a) * l + sw * dep * .3, y1 = y0 + Math.sin(a) * l;
+    segs[dep].push(`M${(x0 * s).toFixed(1)},${(y0 * s).toFixed(1)}Q${(xm * s).toFixed(1)},${(ym * s).toFixed(1)} ${(x1 * s).toFixed(1)},${(y1 * s).toFixed(1)}`);
+    const n = pop ? (dep < 1 ? 3 : 2) : dep < 2 ? 3 : 2; const spr = pop ? .14 : .38 + dep * .04;
+    for (let m = 0; m < n; m++) { if (dep > 1 && rnd() < .14) continue; const off = n === 3 ? (m - 1) * spr * 1.1 : (m ? 1 : -1) * spr; let na = a + off + (rnd() - .5) * .5;
+      if (!pop) na = na * .85 + (-Math.PI / 2) * .15 + (dep > 2 ? .12 : 0) * Math.cos(na); br(x1, y1, na, l * (pop ? .78 : .62 + rnd() * .22), dep + 1); } };
+  const lean = (rnd() - .5) * (pop ? .06 : .22); const th = pop ? H * .2 : H * (sc < 1 ? .4 : .26 + rnd() * .1); const tx = Math.sin(lean) * th, ty = -th;
+  const limbs = pop ? 1 : 2 + (rnd() < .5 ? 1 : 0); for (let m = 0; m < limbs; m++) { const a = -Math.PI / 2 + lean + (limbs === 1 ? 0 : (m / (limbs - 1) - .5) * 1.0) + (rnd() - .5) * .3; br(tx, ty, a, H * (pop ? .3 : .2 + rnd() * .06), 0); }
+  // листва: у каждого дерева своя густота (одни почти голые, другие ещё в жёлтом)
+  const dens = pop ? .25 + hash(i * 1.7) * .35 : .15 + hash(i * 1.7) * .7;
+  const lp: string[][] = [[], [], []]; tips.forEach((tp, l) => { for (let m = 0; m < 3; m++) { if (hash(i * 13 + l * 5 + m) > dens) continue; const lx = tp[0] + (hash(i + l * 3 + m) - .5) * 1.2, ly = tp[1] + (hash(i * 2 + l + m * 7) - .5) * 1.0; const r = Math.max(.6, (.09 + hash(l + m + i) * .1) * s);
     lp[(l + m) % 3].push(`M${(lx * s - r).toFixed(1)},${(ly * s).toFixed(1)}a${r.toFixed(1)},${r.toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)},0a${r.toFixed(1)},${r.toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)},0`); } });
-  lp.forEach((d2, l) => leaves.push(<path key={l} d={d2.join('')} fill={fogc(lf[l], d)} opacity={.6} />));
+  lp.forEach((d2, l) => leaves.push(<path key={l} d={d2.join('')} fill={fogc(lf[l], d)} opacity={.65} />));
+  const tw = (pop ? .26 : .34) * (H / 16) * s, tw2 = tw * .6, cx2 = (tx * .4 + (rnd() - .5) * .4) * s;
   items.push({ d, el: <g key={'t' + i} transform={`translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`}>
-    <ellipse cx={0} cy={0} rx={.9 * s} ry={.22 * s} fill="#000000" opacity={.35} />
-    <path d={`M${-.32 * s},0 L${-.17 * s},${-th * s} L${.17 * s},${-th * s} L${.32 * s},0Z`} fill={tr} /><path d={`M${.06 * s},0 L${.08 * s},${-th * s} L${.17 * s},${-th * s} L${.32 * s},0Z`} fill="#8fa8d8" opacity={.08} />
-    {segs.map((sg, k) => sg.length ? <path key={k} d={sg.join('')} stroke={tr} strokeWidth={Math.max(.5, (.24 - k * .045) * s)} strokeLinecap="round" fill="none" /> : null)}{leaves}</g> }); };
+    <ellipse cx={0} cy={0} rx={1.1 * s} ry={.25 * s} fill="#000000" opacity={.35} />
+    <path d={`M${-tw},0 Q${cx2 - tw * .8},${-th * s * .5} ${tx * s - tw2},${ty * s} L${tx * s + tw2},${ty * s} Q${cx2 + tw * .8},${-th * s * .5} ${tw},0Z`} fill={tr} />
+    <path d={`M${tw * .2},0 Q${cx2 + tw * .3},${-th * s * .5} ${tx * s + tw2 * .3},${ty * s} L${tx * s + tw2},${ty * s} Q${cx2 + tw * .8},${-th * s * .5} ${tw},0Z`} fill="#8fa8d8" opacity={.07} />
+    {near && <path d={`M${-tw * .3},${-th * s * .2}l${tw * .2},${-th * s * .15}M${tw * .1},${-th * s * .45}l${-tw * .25},${-th * s * .12}M${-tw * .5},${-th * s * .7}l${tw * .3},${-th * s * .1}`} stroke="#000000" strokeOpacity={.35} strokeWidth={Math.max(1, tw * .08)} fill="none" />}
+    {sc === 1 && hash(i * 2.9) < .8 && <path d={`M${-tw * 1.02},0 L${-tw * .97},${-1.3 * s} L${tw * .97},${-1.3 * s} L${tw * 1.02},0Z`} fill={fogc(mix('#d8d8cc', '#1c2340', .68), d)} />}
+    {segs.map((sg, k) => sg.length ? <path key={k} d={sg.join('')} stroke={tr} strokeWidth={Math.max(.4, [.26, .15, .09, .055, .032, .018][k] * (H / 16) * s)} strokeLinecap="round" fill="none" /> : null)}{leaves}</g> }); };
 
+// машина: кузов-коробка, кабина-трапеция со стёклами, колёса; цвета как на фото (белые, серебро, чёрные)
+const CARC = ['#d8dcdf', '#b8bcc0', '#1a1c22', '#e8e8e4', '#4a5058', '#6a2a2a', '#2a3a5a', '#c8c0b0'];
+const CarW = (g: Ctx, X: number, Z: number, ex: number, ez: number, seed: number, d: number): Item => { const y = gH(X, Z); const nx = ez, nz = -ex; const big = hash(seed) < .3; const L = big ? 4.8 : 4.5, Wd = big ? 1.95 : 1.8;
+  const col = CARC[seed % CARC.length]; const pt = (u: number, v: number, h: number): V3 => [X + ex * u + nx * v, y + h, Z + ez * u + nz * v]; const out: React.ReactNode[] = []; let k = 0;
+  const box = (u0: number, u1: number, w0: number, w1: number, h0: number, h1: number, top: number, c: string, glass = false) => { // верх уже низа на top
+    const F: [V3[], number, number][] = [[[pt(u1, -w0, h0), pt(u1, w0, h0), pt(u1 - top, w1, h1), pt(u1 - top * .4, -w1, h1)], ex, ez], [[pt(u0, w0, h0), pt(u0, -w0, h0), pt(u0 + top * .6, -w1, h1), pt(u0 + top * .6, w1, h1)], -ex, -ez],
+      [[pt(u0, w0, h0), pt(u1, w0, h0), pt(u1 - top, w1, h1), pt(u0 + top * .6, w1, h1)], nx, nz], [[pt(u1, -w0, h0), pt(u0, -w0, h0), pt(u0 + top * .6, -w1, h1), pt(u1 - top * .4, -w1, h1)], -nx, -nz]];
+    F.forEach(([w, fx, fz]) => { const cx = (w[0][0] + w[2][0]) / 2, cz = (w[0][2] + w[2][2]) / 2; if ((g.c.x - cx) * fx + (g.c.z - cz) * fz <= 0) return; const p = g.path(w); if (!p) return; const lit = fx * MOON[0] + fz * MOON[1];
+      out.push(<path key={k++} d={p} fill={glass ? fogc(mix('#0a1020', '#3a4a6a', clamp(lit * .5 + .3)), d) : nite(c, lit, d)} />); });
+    const tp = g.path([pt(u0 + top * .6, w1, h1), pt(u1 - top, w1, h1), pt(u1 - top * .4, -w1, h1), pt(u0 + top * .6, -w1, h1)]); if (tp && g.y0 > y + h1) out.push(<path key={k++} d={tp} fill={nite(c, .6, d, glass ? -.2 : .05)} />); };
+  const sh = g.path([pt(-L / 2 - .2, -Wd / 2 - .3, .01), pt(L / 2 + .2, -Wd / 2 - .3, .01), pt(L / 2 + .2, Wd / 2 + .3, .01), pt(-L / 2 - .2, Wd / 2 + .3, .01)]); if (sh) out.push(<path key={k++} d={sh} fill="#000000" opacity={.5} />);
+  // колёса (видимая сторона)
+  const sd = (g.c.x - X) * nx + (g.c.z - Z) * nz > 0 ? 1 : -1; [-L * .32, L * .32].forEach(u => { const c2 = g.P(...pt(u, sd * Wd / 2, .33)); if (c2) out.push(<ellipse key={k++} cx={c2[0]} cy={c2[1]} rx={Math.max(.8, .34 * c2[2] * Math.abs((g.c.x - X) * nx + (g.c.z - Z) * nz) / Math.max(1, d) + .08 * c2[2])} ry={Math.max(.8, .34 * c2[2])} fill="#08090c" />); });
+  box(-L / 2, L / 2, Wd / 2, Wd / 2 - .05, .3, big ? 1.05 : .9, .15, col);
+  box(-L * .32, L * .2, Wd / 2 - .06, Wd / 2 - .2, big ? 1.05 : .9, big ? 1.75 : 1.42, big ? .3 : .7, col, true);
+  // фары/фонари — мёртвые, ловят луну
+  [-1, 1].forEach(v => { const f2 = g.P(...pt(L / 2 + .01, v * (Wd / 2 - .3), .72)), r2 = g.P(...pt(-L / 2 - .01, v * (Wd / 2 - .3), .78)); if (f2) out.push(<ellipse key={k++} cx={f2[0]} cy={f2[1]} rx={Math.max(.5, .14 * f2[2])} ry={Math.max(.4, .06 * f2[2])} fill={fogc('#8a94a8', d)} />);
+    if (r2) out.push(<rect key={k++} x={r2[0] - .12 * r2[2]} y={r2[1] - .05 * r2[2]} width={.24 * r2[2]} height={.1 * r2[2]} fill={fogc('#4a1414', d)} />); });
+  return { d, el: <g key={`car${seed}-${X.toFixed(0)}`}>{out}</g> }; };
 // столб (фонарь мёртвый / светофор): вертикальная «билбордная» отрисовка
 const Lamp = (g: Ctx, X: number, Z: number, dx: number, dz: number, i: number, items: Item[]) => { const y = gH(X, Z); const a = g.P(X, y, Z), b = g.P(X, y + 9, Z), h = g.P(X + dx * 1.6, y + 9.1, Z + dz * 1.6); if (!a || !b || !h) return; const d = g.dist(X, Z);
   const col = fogc('#3a4050', d); items.push({ d, el: <g key={'l' + i}><path d={`M${a[0]},${a[1]}L${b[0]},${b[1]}`} stroke={col} strokeWidth={Math.max(.8, .16 * a[2])} /><path d={`M${b[0]},${b[1]}Q${(b[0] + h[0]) / 2},${b[1] - .5 * a[2]} ${h[0]},${h[1]}`} stroke={col} strokeWidth={Math.max(.6, .1 * a[2])} fill="none" />
@@ -354,12 +412,34 @@ const Sky: React.FC<{ g: Ctx }> = ({ g }) => { const { c } = g; const hz = g.CY 
 export const World: React.FC<{ c: WCam; t: number; wind?: number; children?: (g: Ctx) => Item[] }> = ({ c, t, wind = 0, children }) => {
   const g: Ctx = { ...mkCam(c), t }; const items: Item[] = []; const R = 520;
   D.buildings.forEach((b, i) => { const I = BINFO[i]; if (g.dist(I.cx, I.cz) > R + 60) return; for (let j = 0; j < b.p.length; j++) Facade(g, b, I, j, i, items); Roof(g, b, I, items); });
-  [...D.trees, ...GTREES].forEach((p, i) => { if (g.dist(p[0], p[1]) < R) TreeW(g, p[0], p[1], i, items, wind); });
+  [...D.trees, ...GTREES].forEach((p, i) => { if (g.dist(p[0], p[1]) < R) TreeW(g, p[0], p[1], i, items, wind, p[2] ?? 1); });
   D.signals.forEach((p, i) => { if (g.dist(p[0], p[1]) < 200) Signal(g, p[0], p[1], i, items); });
   D.metro.forEach((p, i) => Metro(g, p[0], p[1], i, items));
   D.stops.forEach((p, i) => { if (g.dist(p[0], p[1]) < 220) Stop(g, p[0], p[1], i, items); });
   // фонари вдоль больших улиц (в данных их нет): по обеим сторонам через 33 м
   D.roads.filter(r => r.kind === 'secondary').forEach((r, ri) => along(r.p, 33, 8).forEach(([x, z, ex, ez], j) => [-1, 1].forEach(sd => { const o = sd * (r.w / 2 + .9); const X = x + ez * o, Z = z - ex * o; if (g.dist(X, Z) < 300) Lamp(g, X, Z, -ez * sd, ex * sd, ri * 1000 + j * 2 + (sd > 0 ? 1 : 0), items); })));
+  // фонари на разделителе Абая: высокие, с двумя рожками (по фото)
+  D.roads.filter(r => ABAY(r) && r.p[r.p.length - 1][0] < r.p[0][0]).forEach((r, ri) => along(r.p, 36, 15).forEach(([x, z, ex, ez], j) => { const o = -(r.w / 2 + 1.1); const X = x + ez * o, Z = z - ex * o; if (g.dist(X, Z) > 320) return;
+    const y = gH(X, Z), d = g.dist(X, Z); const a = g.P(X, y, Z), b = g.P(X, y + 11, Z); if (!a || !b) return; const col = fogc('#3e4454', d); const out: React.ReactNode[] = [<path key="p" d={`M${a[0]},${a[1]}L${b[0]},${b[1]}`} stroke={col} strokeWidth={Math.max(.8, .2 * a[2])} />];
+    [-1, 1].forEach(sd => { const h = g.P(X + ez * sd * 2.2, y + 11.3, Z - ex * sd * 2.2); if (!h) return; out.push(<path key={'a' + sd} d={`M${b[0]},${b[1]}Q${(b[0] + h[0]) / 2},${Math.min(b[1], h[1]) - .4 * a[2]} ${h[0]},${h[1]}`} stroke={col} strokeWidth={Math.max(.6, .1 * a[2])} fill="none" />,
+      <ellipse key={'l' + sd} cx={h[0]} cy={h[1] + .12 * a[2]} rx={Math.max(1, .5 * a[2])} ry={Math.max(.4, .14 * a[2])} fill={fogc('#2a2e38', d)} />); });
+    items.push({ d, el: <g key={`ml${ri}-${j}`}>{out}</g> }); }));
+  // припаркованные машины у бордюров (так и остались стоять, когда погас свет): кузов, кабина со стёклами, колёса
+  D.roads.filter(r => (r.kind === 'secondary' || r.kind === 'tertiary')).forEach((r, ri) => along(r.p, 6.2, ri * 1.7).forEach(([x, z, ex, ez], j) => {
+    const hs = hash(ri * 37 + j * 1.3); if (hs > (ABAY(r) ? .55 : .3)) return; const o = r.w / 2 - 1.2; const X = x + ez * o, Z = z - ex * o; const d = g.dist(X, Z); if (d > 170 || d < 3) return;
+    if (Math.abs(X) < 30 && Math.abs(Z) < 30 || D.crossings.some(c2 => c2.p.some(q => Math.hypot(q[0] - X, q[1] - Z) < 7))) return; items.push(CarW(g, X, Z, ex, ez, Math.floor(hs * 1000), d)); }));
+  // столбики у переходов (оранжевые, со светоотражающей полосой)
+  D.crossings.forEach((c2, ci) => c2.p.forEach((q, qi) => { if (qi && qi < c2.p.length - 1) return; const d = g.dist(q[0], q[1]); if (d > 120) return; const nb = c2.p[qi ? qi - 1 : 1]; if (!nb) return;
+    const L = Math.hypot(nb[0] - q[0], nb[1] - q[1]) || 1; const ux = (nb[0] - q[0]) / L, uz = (nb[1] - q[1]) / L; [-2.6, 2.6].forEach((sd, k) => { const X = q[0] + ux * 1.2 - uz * sd, Z = q[1] + uz * 1.2 + ux * sd; const y = gH(X, Z);
+      const a = g.P(X, y, Z), b = g.P(X, y + .75, Z), m = g.P(X, y + .58, Z); if (!a || !b || !m) return; const w = Math.max(1, .1 * a[2]); const dd2 = g.dist(X, Z);
+      items.push({ d: dd2, el: <g key={`bo${ci}-${qi}-${k}`}><path d={`M${a[0]},${a[1]}L${b[0]},${b[1]}`} stroke={fogc('#8a3a1a', dd2)} strokeWidth={w} strokeLinecap="round" /><path d={`M${m[0]},${m[1]}L${m[0]},${m[1] - .1 * a[2]}`} stroke={fogc('#c8ccd4', dd2)} strokeWidth={w} /></g> }); }); }));
+  // заборы (OSM): профлист / решётка; вдоль Байтурсынова на юге — стройка с баннером (по фото)
+  D.fences.forEach((f, fi) => { for (let i = 0; i + 1 < f.p.length; i++) { const [ax, az] = f.p[i], [bx, bz] = f.p[i + 1]; const L = Math.hypot(bx - ax, bz - az); const n = Math.max(1, Math.ceil(L / 8)); for (let k = 0; k < n; k++) {
+    const x0 = ax + (bx - ax) * k / n, z0 = az + (bz - az) * k / n, x1 = ax + (bx - ax) * (k + 1) / n, z1 = az + (bz - az) * (k + 1) / n; const d = Math.max(g.dist(x0, z0), g.dist(x1, z1)); if (d > 220) continue;
+    const solid = hash(fi) < .5, H2 = solid ? 2.2 : 1.6; const y0 = gH(x0, z0), y1 = gH(x1, z1); const pth = g.path([[x0, y0, z0], [x1, y1, z1], [x1, y1 + H2, z1], [x0, y0 + H2, z0]]); if (!pth) continue;
+    let bars = ''; if (!solid) for (let m = 0; m <= 24; m++) { const f2 = m / 24; bars += g.seg([x0 + (x1 - x0) * f2, y0, z0 + (z1 - z0) * f2], [x0 + (x1 - x0) * f2, y0 + H2, z0 + (z1 - z0) * f2]); }
+    items.push({ d, el: <g key={`fe${fi}-${i}-${k}`}>{solid ? <path d={pth} fill={fogc(k % 2 ? '#3a4250' : '#363e4c', d)} /> : <path d={bars} stroke={fogc('#4a5060', d)} strokeWidth={1.2} />}
+      {g.path([[x0, y0 + H2 - .08, z0], [x1, y1 + H2 - .08, z1], [x1, y1 + H2, z1], [x0, y0 + H2, z0]]) && <path d={g.path([[x0, y0 + H2 - .08, z0], [x1, y1 + H2 - .08, z1], [x1, y1 + H2, z1], [x0, y0 + H2, z0]])!} fill={fogc('#5a6070', d)} />}</g> }); } } });
   // контактная сеть троллейбуса (Абая, Байтурсынова): столбы по краям, растяжки поперёк, по 2 провода на направление
   D.roads.filter(r => r.kind === 'secondary' && /Абай|Байт/.test(r.name)).forEach((r, ri) => { const pts = along(r.p, 30, 4); pts.forEach(([x, z, ex, ez], j) => { if (g.dist(x, z) > 340) return;
     const hw = r.w / 2 + .9, yy = gH(x, z); const A = g.P(x + ez * hw, yy + 7.6, z - ex * hw), B = g.P(x - ez * hw, yy + 7.6, z + ex * hw); const out: React.ReactNode[] = []; const dk = g.dist(x, z);
@@ -380,6 +460,12 @@ export const World: React.FC<{ c: WCam; t: number; wind?: number; children?: (g:
       out.push(<path key="tr" d={tr} stroke={col} strokeWidth={Math.max(.6, .05 * s)} />); }
     [-.55, 0, .55].forEach((f, k) => { const h = g.P(X + sx * half * f, y + 6.0, Z + sz * half * f); if (!h) return; const q = h[2]; out.push(<g key={'h' + k}><rect x={h[0] - .2 * q} y={h[1]} width={.4 * q} height={1.0 * q} rx={.05 * q} fill={dark} stroke={col} strokeWidth={Math.max(.4, .03 * q)} />
       {[0, 1, 2].map(m => <circle key={m} cx={h[0]} cy={h[1] + (.18 + m * .32) * q} r={Math.max(.5, .11 * q)} fill={fogc(['#3a1414', '#3a3014', '#123a20'][m], d)} />)}</g>); });
+    // синие указатели направлений («СПОРТ САРАЙЫ», стрелки по полосам)
+    [-.85, -.25, .3].forEach((f, k) => { const w = k === 0 ? 3.2 : 1.8; const c0: V3 = [X + sx * half * f, y + 6.85, Z + sz * half * f], c1: V3 = [X + sx * (half * f + w), y + 6.85, Z + sz * (half * f + w)];
+      const q = g.path([c0, c1, [c1[0], y + 5.6, c1[2]], [c0[0], y + 5.6, c0[2]]]); if (!q) return; out.push(<path key={'bs' + k} d={q} fill={fogc('#1a3c78', d)} stroke={fogc('#c8d0e0', d)} strokeWidth={1} />);
+      const m = (a: number, b: number): V3 => [c0[0] + sx * w * a, y + 5.6 + 1.25 * b, c0[2] + sz * w * a]; const ar = k === 0 ? [[.12, .25, .12, .75], [.12, .75, .06, .6], [.12, .75, .18, .6]] : [[.35, .2, .35, .8], [.35, .8, .28, .65], [.35, .8, .42, .65], [.65, .2, .65, .8], [.65, .8, .58, .65], [.65, .8, .72, .65]];
+      const ln = ar.map(([a, b, c3, e]) => g.seg(m(a, b), m(c3, e))).join(''); if (ln) out.push(<path key={'ba' + k} d={ln} stroke={fogc('#e8eef8', d)} strokeWidth={Math.max(.8, .1 * s)} strokeLinecap="round" />);
+      if (k === 0) { let tl = ''; for (let r2 = 0; r2 < 2; r2++) tl += g.seg(m(.28, .68 - r2 * .3), m(.9, .68 - r2 * .3)); if (tl) out.push(<path key="bt" d={tl} stroke={fogc('#e8eef8', d)} strokeWidth={Math.max(.6, .14 * s)} opacity={.7} />); } });
     [-.3, .3].forEach((f, k) => { const h = g.P(X + sx * half * f, y + 7.0, Z + sz * half * f); if (h) out.push(<rect key={'cm' + k} x={h[0] - .25 * h[2]} y={h[1] - .2 * h[2]} width={.5 * h[2]} height={.2 * h[2]} fill={fogc('#c8ccd4', d)} opacity={.6} />); });
     items.push({ d: d + 2, el: <g key={'gt' + gi}>{out}</g> }); });
   // стриженые кусты вдоль тротуаров Байтурсынова (по фото) и щиты 3×6 на двух ногах (мёртвые, без брендов)
@@ -391,6 +477,10 @@ export const World: React.FC<{ c: WCam; t: number; wind?: number; children?: (g:
     add([pt(-2.6, .45 * fs * sd, 0), pt(2.6, .45 * fs * sd, 0), pt(2.6, .45 * fs * sd, .95), pt(-2.6, .45 * fs * sd, .95)], '#0f1611');
     add([pt(-2.6, -.45, .95), pt(2.6, -.45, .95), pt(2.6, .45, 1.0), pt(-2.6, .45, 1.0)], '#151e14');
     const camU = (g.c.x - X) * ex + (g.c.z - Z) * ez; const eu = camU > 0 ? 2.6 : -2.6; add([pt(eu, -.45, 0), pt(eu, .45, 0), pt(eu, .45, .95), pt(eu, -.45, .95)], '#0b110d');
+    // живая кромка: шапки листвы по верху
+    const cr = g.P(...pt(0, 0, 1)); if (cr && cr[2] > 25) { let bm = ''; for (let m = 0; m < 22; m++) { const q = g.P(...pt(-2.6 + 5.2 * m / 21, (hash(m + j) - .5) * .8, .95 + hash(m * 3 + j) * .12)); if (!q) continue; const r = (.12 + hash(m + j * 7) * .08) * q[2];
+      bm += `M${(q[0] - r).toFixed(1)},${q[1].toFixed(1)}a${r.toFixed(1)},${(r * .8).toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)},0a${r.toFixed(1)},${(r * .8).toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)},0`; }
+      F.push(<path key={k++} d={bm} fill={fogc('#151e14', d)} />); }
     items.push({ d: d + 1.5, el: <g key={`hd${ri}-${j}-${sd}`}>{F}</g> }); })));
   ([[-14, 60, 0], [16, -60, 0], [60, 21, 1], [-70, -13, 1]] as number[][]).forEach(([X, Z, rot], bi) => { const d = g.dist(X, Z); if (d > 260) return; const y = gH(X, Z); const ex = rot ? 1 : 0, ez = rot ? .077 : 1;
     const pt = (u: number, h: number): V3 => [X + ex * u, y + h, Z + ez * u]; const F: React.ReactNode[] = []; let k = 0; const add = (w: V3[], c: string, o?: number) => { const p = g.path(w); if (p) F.push(<path key={k++} d={p} fill={c} opacity={o} />); };
