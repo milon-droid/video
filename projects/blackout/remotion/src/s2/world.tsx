@@ -10,18 +10,13 @@ import DATA from './world/abay.json';
 type XZ = number[];
 type Bld = { id: string; p: XZ[]; lv: number; h: number; kind: string; roof: boolean; name: string; street: string; num: string };
 type Road = { p: XZ[]; w: number; lanes: number; kind: string; oneway: boolean; name: string };
-const D = DATA as unknown as { buildings: Bld[]; roads: Road[]; paths: { p: XZ[]; kind: string; side: boolean }[]; crossings: { p: XZ[] }[];
-  grass: { p: XZ[]; wood: boolean; kind: string }[]; ditches: { p: XZ[] }[]; trees: XZ[]; signals: XZ[]; stops: XZ[]; metro: XZ[];
-  shops: { p: XZ; t: string; k: string }[]; benches: XZ[]; fences: { p: XZ[] }[] };
+type SceneD = { buildings: Bld[]; roads: Road[]; paths: { p: XZ[]; kind: string; side: boolean }[]; crossings: { p: XZ[] }[]; grass: { p: XZ[]; wood: boolean; kind: string }[]; ditches: { p: XZ[] }[]; trees: XZ[]; signals: XZ[]; stops: XZ[]; metro: XZ[]; shops: { p: XZ; t: string; k: string }[]; benches: XZ[]; fences: { p: XZ[] }[] };
+import ARBAT from './world/arbat.json';
+let D: SceneD = DATA as unknown as SceneD; let SCENE = '';
 
 // Абай — бульвар: две проезжие части по 4 полосы, между ними газон ~4 м с молодыми деревьями и фонарями (по фото). В OSM оси стоят впритык —
 // раздвигаем каждую одностороннюю ось вправо на 2.2 м.
 const ABAY = (r: Road) => r.oneway && /Абай/.test(r.name) && r.kind === 'secondary';
-D.roads.forEach(r => { if (!ABAY(r)) return; r.p = r.p.map((q, i) => { const a = r.p[Math.max(0, i - 1)], b = r.p[Math.min(r.p.length - 1, i + 1)]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-  return [q[0] + (b[1] - a[1]) / L * 2.2, q[1] - (b[0] - a[0]) / L * 2.2]; }); });
-// башня бизнес-центра «Байқоңыр» (стекло, ~17 этажей по фото; в OSM — 2 этажа)
-D.buildings.forEach(b => { if (b.name.includes('Байқоңыр')) { b.lv = 3; b.h = 3 * 3.6; b.kind = 'glass'; } if (b.name.includes('Шолақ')) { b.h = 15; b.kind = 'palace'; } });
-D.buildings.push({ id: '800000001', p: [[48, -52], [78, -50], [80, -24], [50, -26]], lv: 17, h: 17 * 3.6, kind: 'glass', roof: false, name: 'башня БЦ', street: '', num: '' });
 export type WCam = { x: number; z: number; h: number; yaw: number; pitch: number; f: number; cx?: number; cy?: number; roll?: number };
 // рельеф: Алматы поднимается к горам (на юг) ~2.2 %
 export const gH = (_x: number, z: number) => -0.022 * z;
@@ -137,17 +132,9 @@ const roadNear = (x: number, z: number, R: number) => D.roads.some(r => r.kind !
 const SIGNBY: Record<string, SignT> = Object.fromEntries(SIGNS.map(s => [s.t1, s]));
 const signFor = (t: string, i: number): SignT => SIGNBY[t] || { t1: t, t2: ['ДОБРО ПОЖАЛОВАТЬ', 'ЕЖЕДНЕВНО 9–21', 'ВХОД СО ДВОРА'][i % 3], bg: ['#1e4a8a', '#7a2a3a', '#2a5a4a', '#5a3a7a'][i % 4], fg: '#ffffff', ac: '#ffd23f', logo: 'cart' };
 // заранее: стиль, цвет, витрины по каждому дому (детерминированно)
-// город за пределами карты: продолжаем Абая и Байтурсынова до 2.5 км (дома 4–12 этажей, аллеи), чтобы вдали не было пустоты
-const FAR0 = D.buildings.length;
-([[[0, 1.2], [1, .077], 30, 'Абай даңғылы'], [[0, 1.2], [-1, -.077], 30, 'Абай даңғылы'], [[3.3, -36.6], [.094, -1], 17, 'Байтұрсынұлы көшесі'], [[-6, 61.4], [-.094, 1], 14, 'Байтұрсынұлы көшесі']] as [number[], number[], number, string][]).forEach(([o, dv, w, name], ai) => {
-  const L = Math.hypot(dv[0], dv[1]), ex = dv[0] / L, ez = dv[1] / L; D.roads.push({ p: [[o[0] + ex * 380, o[1] + ez * 380], [o[0] + ex * 2600, o[1] + ez * 2600]], w, lanes: w > 20 ? 8 : 4, kind: 'secondary', oneway: false, name });
-  [-1, 1].forEach(sd => { let u = 430 + hash(ai * 7 + sd) * 30; let n = 0; while (u < 2400) { const hs = hash(ai * 1000 + n * 7 + sd * 3); const len = 18 + hs * 26, dep = 11 + hash(hs * 9) * 6, off = w / 2 + 16 + hash(hs * 5) * 18;
-    const lv = hs < .1 ? 9 + Math.floor(hash(hs * 3) * 5) : 4 + Math.floor(hash(hs * 7) * 3); const nx = ez * sd, nz = -ex * sd; const ax = o[0] + ex * u + nx * off, az = o[1] + ez * u + nz * off;
-    let pp = [[ax, az], [ax + ex * len, az + ez * len], [ax + ex * len + nx * dep, az + ez * len + nz * dep], [ax + nx * dep, az + nz * dep]]; const A2 = pp.reduce((a, q, j) => { const r = pp[(j + 1) % 4]; return a + q[0] * r[1] - r[0] * q[1]; }, 0); if (A2 < 0) pp = pp.reverse();
-    D.buildings.push({ id: String(810000000 + ai * 10000 + n * 2 + (sd > 0 ? 1 : 0)), p: pp, lv, h: lv * 3.2, kind: lv >= 9 ? 'yes' : 'apartments', roof: false, name: '', street: '', num: '' }); u += len + 8 + hash(hs * 11) * 22; n++; } }); });
-// контуры — против часовой стрелки (x восток, z север): иначе нормали смотрят внутрь и видны изнанки стен
-D.buildings.forEach(b => { const A = b.p.reduce((a, q, j) => { const r = b.p[(j + 1) % b.p.length]; return a + q[0] * r[1] - r[0] * q[1]; }, 0); if (A < 0) b.p.reverse(); });
-const BINFO = D.buildings.map((b, i) => { const hs = hash(+b.id % 9973 + i);
+let FAR0 = 0; let GTREES: XZ[] = []; let FARC: FarF[] = [];
+type FarF = { x: number; z: number; t: number; w: number; dp: number; h: number; c: string };
+const mkBINFO = () => D.buildings.map((b, i) => { const hs = hash(+b.id % 9973 + i);
   const sty: Sty = b.kind === 'palace' ? 'palace' : b.kind === 'glass' ? 'glass' : b.lv >= 6 ? 'panel' : b.kind === 'university' || b.kind === 'public' || b.name.includes('Спорт') ? 'pub' : b.lv <= 2 ? 'low' : 'stal';
   const pal = PAL[sty]; const cx = b.p.reduce((a, q) => a + q[0], 0) / b.p.length, cz = b.p.reduce((a, q) => a + q[1], 0) / b.p.length;
   const base = Math.max(...b.p.map(q => gH(q[0], q[1]))) + .3; let A = 0, Pm = 0; b.p.forEach((q, j) => { const r = b.p[(j + 1) % b.p.length]; A += q[0] * r[1] - r[0] * q[1]; Pm += Math.hypot(r[0] - q[0], r[1] - q[1]); });
@@ -157,20 +144,10 @@ const BINFO = D.buildings.map((b, i) => { const hs = hash(+b.id % 9973 + i);
   // Дворец спорта: надпись на самом длинном фасаде к Абая
   let tEdge = -1, tL = 0; if (sty === 'palace') b.p.forEach((q, j) => { const r = b.p[(j + 1) % b.p.length]; const L = Math.hypot(r[0] - q[0], r[1] - q[1]); if (-(r[0] - q[0]) / L > .7 && L > tL) { tL = L; tEdge = j; } });
   return { tEdge, far: i >= FAR0, sty, col: pal[Math.floor(hs * pal.length)], cx, cz, base, top: base + b.h + (sty === 'stal' ? .6 : 0), A: A / 2, Pm, hip, edges, fh: sty === 'panel' ? 2.85 : sty === 'stal' ? 3.25 : 3.4, g0: sty === 'stal' ? 3.9 : sty === 'panel' ? 3.0 : 3.6 }; });
+let BINFO: ReturnType<typeof mkBINFO> = [];
 // деревья вдоль улиц (Алматы — город аллей: карагачи и тополя по арыкам с обеих сторон), в данных OSM их мало — досаживаем
 const inB = (x: number, z: number) => D.buildings.some(b => { let c2 = false; for (let i = 0, j = b.p.length - 1; i < b.p.length; j = i++) { const [xi, zi] = b.p[i], [xj, zj] = b.p[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c2 = !c2; } return c2; });
-const GTREES: XZ[] = []; D.roads.filter(ABAY).forEach((r, ri) => along(r.p, 11, 3 + ri * 4).forEach(([x, z, ex, ez], j) => { const o = -(r.w / 2 + 1.1); const X = x + ez * o, Z = z - ex * o;
-  if (Math.hypot(X, Z) > 470 || Math.hypot(X, Z) < 26 || D.crossings.some(c2 => c2.p.some(q => Math.hypot(q[0] - X, q[1] - Z) < 6)) || hash(ri * 5 + j) < .15) return; GTREES.push([X, Z, .5 + hash(j * 3 + ri) * .2]); }));
- D.roads.filter(r => r.kind === 'secondary' || r.kind === 'tertiary').forEach((r, ri) => along(r.p, 7.5, hash(ri) * 5).forEach(([x, z, ex, ez], j) => [-1, 1].forEach(sd => {
-  const o = sd * (r.w / 2 + 2.3 + hash(ri + j * 7 + sd) * .8); const X = x + ez * o + ex * (hash(j + sd) - .5) * 2, Z = z - ex * o + ez * (hash(j * 3 + sd) - .5) * 2;
-  const far = r.name && D.roads.indexOf(r) >= D.roads.length - 4; if (Math.hypot(X, Z) > (far ? 2000 : 470) || (far && Math.hypot(X, Z) < 400) || roadNear(X, Z, 1.2) || inB(X, Z) || D.crossings.some(c2 => c2.p.some(q => Math.hypot(q[0] - X, q[1] - Z) < 4)) || D.trees.some(q => Math.abs(q[0] - X) < 3 && Math.abs(q[1] - Z) < 3) || hash(ri * 17 + j * 3 + sd) < .12) return;
-  GTREES.push([X, Z]); })));
 // «ковёр» города до горизонта (для видов сверху): кварталы сетки Алматы — коробки домов и кроны, рисуются пачками по полосам дальности
-type FarF = { x: number; z: number; t: number; w: number; dp: number; h: number; c: string };
-const FARC: FarF[] = []; { const ca = Math.cos(.077), sa = Math.sin(.077); for (let i = -45; i <= 45; i++) for (let j = -45; j <= 45; j++) { const u = i * 58, v = j * 58; const x = u * ca - v * sa, z = u * sa + v * ca; const r = Math.hypot(x, z);
-  if (r < 430 || r > 2700) continue; if (Math.abs(z - x * .077) < 60 || Math.abs(x + z * .094) < 50) continue; // вдоль продолжений Абая и Байтурсынова уже стоят дома
-  const hs = hash(i * 131.7 + j * 17.3); if (hs < .5) { const lv = hs < .05 ? 9 + Math.floor(hash(i + j * 3) * 6) : 2 + Math.floor(hash(i * 3 + j) * 4); FARC.push({ x: x + (hash(i + j) - .5) * 14, z: z + (hash(j - i) - .5) * 14, t: 0, w: 14 + hash(i * j + 1) * 20, dp: 10 + hash(i - j * 7) * 8, h: lv * 3.2, c: PAL.stal[Math.floor(hash(i + 7 * j) * 6)] }); }
-  for (let m = 0; m < 3; m++) if (hash(i * 7 + j * 3 + m) < .75) FARC.push({ x: x + (hash(i * 3 + m) - .5) * 50, z: z + (hash(j * 5 + m) - .5) * 50, t: 1, w: 7 + hash(i + m) * 5, dp: 0, h: 13 + hash(j + m) * 8, c: '' }); } }
 const FarCity = (g: Ctx, items: Item[]) => { const B = 8; const bands: Record<string, string>[] = Array.from({ length: B }, () => ({ wl: '', ws: '', rf: '', tr: '', win: '' }));
   const ca = Math.cos(.077), sa = Math.sin(.077); const ux = ca, uz = sa, vx = -sa, vz = ca;
   FARC.forEach(f => { const d = g.dist(f.x, f.z); const v = g.cam(f.x, gH(f.x, f.z), f.z); if (v[2] < 30) return; const sx = g.CX + g.c.f * v[0] / v[2]; if (sx < -200 || sx > 1280) return; const bi = Math.min(B - 1, Math.floor((d - 300) / 300)); const b = bands[Math.max(0, bi)]; const y = gH(f.x, f.z);
@@ -180,6 +157,43 @@ const FarCity = (g: Ctx, items: Item[]) => { const B = 8; const bands: Record<st
       const ta = c2 ? W2 : 0, tc = a ? D2 : 0; const q = g.path([pt(a - ta, c2 - tc, 0), pt(a + ta, c2 + tc, 0), pt(a + ta, c2 + tc, f.h), pt(a - ta, c2 - tc, f.h)]); if (!q) return; const lit = nx * MOON[0] + nz * MOON[1]; if (lit > 0) b.wl += q; else b.ws += q; });
     if (g.y0 > y + f.h) { const q = g.path([pt(-W2, -D2, f.h), pt(W2, -D2, f.h), pt(W2, D2, f.h), pt(-W2, D2, f.h)]); if (q) b.rf += q; } });
   bands.forEach((b, i) => { const d = 300 + i * 300 + 300; items.push({ d: d + 140, el: <g key={'fc' + i}>{b.ws && <path d={b.ws} fill={nite('#b8a080', -.6, d)} />}{b.wl && <path d={b.wl} fill={nite('#c9a77e', .7, d)} />}{b.rf && <path d={b.rf} fill={fogc('#2a2e38', d)} />}{b.tr && <path d={b.tr} fill={fogc('#1e1a18', d)} opacity={.9} />}</g> }); }); };
+// ───────── сцены: Абай × Байтурсынова, Арбат (Жибек Жолы). Подготовка один раз на сцену, переключение — по prop scene
+const ll = (lat: number, lon: number, o: number[]) => ({ x: (lon - o[1]) * 111320 * Math.cos(o[0] * Math.PI / 180), z: (lat - o[0]) * 110540 });
+let KZH = { x: 0, z: 0 }, KOK = { x: 0, z: 0, hill: 245 }, CIRC = { x: 0, z: 0 };
+const PREP: Record<string, unknown[]> = {}; const SRC: Record<string, unknown> = { abay: DATA, arbat: ARBAT };
+export const useScene = (key: string) => { if (SCENE === key) return; SCENE = key;
+  if (PREP[key]) { [D, BINFO, GTREES, FARC, FAR0, KZH, KOK, CIRC] = PREP[key] as [SceneD, typeof BINFO, XZ[], FarF[], number, typeof KZH, typeof KOK, typeof CIRC]; return; }
+  D = JSON.parse(JSON.stringify(SRC[key])) as SceneD; const o = (D as unknown as { origin: number[] }).origin;
+  KZH = ll(43.2442, 76.9567, o); KOK = { ...ll(43.2316, 76.9764, o), hill: 245 }; CIRC = ll(43.2395, 76.9198, o);
+  if (key === 'abay') {
+  D.roads.forEach(r => { if (!ABAY(r)) return; r.p = r.p.map((q, i) => { const a = r.p[Math.max(0, i - 1)], b = r.p[Math.min(r.p.length - 1, i + 1)]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [q[0] + (b[1] - a[1]) / L * 2.2, q[1] - (b[0] - a[0]) / L * 2.2]; }); });
+  // башня бизнес-центра «Байқоңыр» (стекло, ~17 этажей по фото; в OSM — 2 этажа)
+  D.buildings.forEach(b => { if (b.name.includes('Байқоңыр')) { b.lv = 3; b.h = 3 * 3.6; b.kind = 'glass'; } if (b.name.includes('Шолақ')) { b.h = 15; b.kind = 'palace'; } });
+  D.buildings.push({ id: '800000001', p: [[48, -52], [78, -50], [80, -24], [50, -26]], lv: 17, h: 17 * 3.6, kind: 'glass', roof: false, name: 'башня БЦ', street: '', num: '' });
+  }
+  // город за пределами карты: продолжаем Абая и Байтурсынова до 2.5 км (дома 4–12 этажей, аллеи), чтобы вдали не было пустоты
+  FAR0 = D.buildings.length; if (SCENE === 'abay')
+  ([[[0, 1.2], [1, .077], 30, 'Абай даңғылы'], [[0, 1.2], [-1, -.077], 30, 'Абай даңғылы'], [[3.3, -36.6], [.094, -1], 17, 'Байтұрсынұлы көшесі'], [[-6, 61.4], [-.094, 1], 14, 'Байтұрсынұлы көшесі']] as [number[], number[], number, string][]).forEach(([o, dv, w, name], ai) => {
+    const L = Math.hypot(dv[0], dv[1]), ex = dv[0] / L, ez = dv[1] / L; D.roads.push({ p: [[o[0] + ex * 380, o[1] + ez * 380], [o[0] + ex * 2600, o[1] + ez * 2600]], w, lanes: w > 20 ? 8 : 4, kind: 'secondary', oneway: false, name });
+    [-1, 1].forEach(sd => { let u = 430 + hash(ai * 7 + sd) * 30; let n = 0; while (u < 2400) { const hs = hash(ai * 1000 + n * 7 + sd * 3); const len = 18 + hs * 26, dep = 11 + hash(hs * 9) * 6, off = w / 2 + 16 + hash(hs * 5) * 18;
+      const lv = hs < .1 ? 9 + Math.floor(hash(hs * 3) * 5) : 4 + Math.floor(hash(hs * 7) * 3); const nx = ez * sd, nz = -ex * sd; const ax = o[0] + ex * u + nx * off, az = o[1] + ez * u + nz * off;
+      let pp = [[ax, az], [ax + ex * len, az + ez * len], [ax + ex * len + nx * dep, az + ez * len + nz * dep], [ax + nx * dep, az + nz * dep]]; const A2 = pp.reduce((a, q, j) => { const r = pp[(j + 1) % 4]; return a + q[0] * r[1] - r[0] * q[1]; }, 0); if (A2 < 0) pp = pp.reverse();
+      D.buildings.push({ id: String(810000000 + ai * 10000 + n * 2 + (sd > 0 ? 1 : 0)), p: pp, lv, h: lv * 3.2, kind: lv >= 9 ? 'yes' : 'apartments', roof: false, name: '', street: '', num: '' }); u += len + 8 + hash(hs * 11) * 22; n++; } }); });
+  // контуры — против часовой стрелки (x восток, z север): иначе нормали смотрят внутрь и видны изнанки стен
+  D.buildings.forEach(b => { const A = b.p.reduce((a, q, j) => { const r = b.p[(j + 1) % b.p.length]; return a + q[0] * r[1] - r[0] * q[1]; }, 0); if (A < 0) b.p.reverse(); });
+  BINFO = mkBINFO();
+  GTREES = []; D.roads.filter(ABAY).forEach((r, ri) => along(r.p, 11, 3 + ri * 4).forEach(([x, z, ex, ez], j) => { const o = -(r.w / 2 + 1.1); const X = x + ez * o, Z = z - ex * o;
+    if (Math.hypot(X, Z) > 470 || Math.hypot(X, Z) < 26 || D.crossings.some(c2 => c2.p.some(q => Math.hypot(q[0] - X, q[1] - Z) < 6)) || hash(ri * 5 + j) < .15) return; GTREES.push([X, Z, .5 + hash(j * 3 + ri) * .2]); }));
+   D.roads.filter(r => r.kind === 'secondary' || r.kind === 'tertiary').forEach((r, ri) => along(r.p, 7.5, hash(ri) * 5).forEach(([x, z, ex, ez], j) => [-1, 1].forEach(sd => {
+    const o = sd * (r.w / 2 + 2.3 + hash(ri + j * 7 + sd) * .8); const X = x + ez * o + ex * (hash(j + sd) - .5) * 2, Z = z - ex * o + ez * (hash(j * 3 + sd) - .5) * 2;
+    const far = r.name && D.roads.indexOf(r) >= D.roads.length - 4; if (Math.hypot(X, Z) > (far ? 2000 : 470) || (far && Math.hypot(X, Z) < 400) || roadNear(X, Z, 1.2) || inB(X, Z) || D.crossings.some(c2 => c2.p.some(q => Math.hypot(q[0] - X, q[1] - Z) < 4)) || D.trees.some(q => Math.abs(q[0] - X) < 3 && Math.abs(q[1] - Z) < 3) || hash(ri * 17 + j * 3 + sd) < .12) return;
+    GTREES.push([X, Z]); })));
+  FARC = []; { const ca = Math.cos(.077), sa = Math.sin(.077); for (let i = -45; i <= 45; i++) for (let j = -45; j <= 45; j++) { const u = i * 58, v = j * 58; const x = u * ca - v * sa, z = u * sa + v * ca; const r = Math.hypot(x, z);
+    if (r < 430 || r > 2700) continue; if (SCENE === 'abay' && (Math.abs(z - x * .077) < 60 || Math.abs(x + z * .094) < 50)) continue; // вдоль продолжений Абая и Байтурсынова уже стоят дома
+    const hs = hash(i * 131.7 + j * 17.3); if (hs < .5) { const lv = hs < .05 ? 9 + Math.floor(hash(i + j * 3) * 6) : 2 + Math.floor(hash(i * 3 + j) * 4); FARC.push({ x: x + (hash(i + j) - .5) * 14, z: z + (hash(j - i) - .5) * 14, t: 0, w: 14 + hash(i * j + 1) * 20, dp: 10 + hash(i - j * 7) * 8, h: lv * 3.2, c: PAL.stal[Math.floor(hash(i + 7 * j) * 6)] }); }
+    for (let m = 0; m < 3; m++) if (hash(i * 7 + j * 3 + m) < .75) FARC.push({ x: x + (hash(i * 3 + m) - .5) * 50, z: z + (hash(j * 5 + m) - .5) * 50, t: 1, w: 7 + hash(i + m) * 5, dp: 0, h: 13 + hash(j + m) * 8, c: '' }); } }
+  PREP[key] = [D, BINFO, GTREES, FARC, FAR0, KZH, KOK, CIRC]; };
 const shopAt = (x: number, z: number) => D.shops.find(s => Math.hypot(s.p[0] - x, s.p[1] - z) < 14);
 
 const Facade = (g: Ctx, b: Bld, I: typeof BINFO[0], j: number, bi: number, items: Item[]) => {
@@ -440,7 +454,6 @@ const Stop = (g: Ctx, X: number, Z: number, i: number, items: Item[]) => { const
   items.push({ d, el: <g key={'b' + i}>{out}</g> }); };
 
 // ───────── символы Алматы вдали (координаты реальные): гостиница «Казахстан» с короной, телебашня на Кок-Тобе, цирк-«юрта»
-const KZH = { x: 2378, z: 349 }, KOK = { x: 3976, z: -1043, hill: 245 }, CIRC = { x: -610, z: -171 };
 const Landmarks = (g: Ctx, items: Item[]) => {
   // гостиница «Казахстан»: 26 этажей, сужается кверху, лоджии-рёбра, «корона» из шпилей
   { const { x: X, z: Z } = KZH; const d = g.dist(X, Z); const y = gH(X, Z); const ex = -Math.sin(.077), ez = Math.cos(.077); const nx = ez, nz = -ex; const H = 102; // длинный фасад смотрит на запад, к Достык
@@ -501,7 +514,7 @@ const Sky: React.FC<{ g: Ctx }> = ({ g }) => { const { c } = g; const hz = g.CY 
   </g>); };
 
 // ───────── сцена
-export const World: React.FC<{ c: WCam; t: number; wind?: number; children?: (g: Ctx) => Item[] }> = ({ c, t, wind = 0, children }) => {
+export const World: React.FC<{ c: WCam; t: number; wind?: number; scene?: string; children?: (g: Ctx) => Item[] }> = ({ c, t, wind = 0, scene = 'abay', children }) => { useScene(scene);
   const g: Ctx = { ...mkCam(c), t }; const items: Item[] = []; const R = 520;
   D.buildings.forEach((b, i) => { const I = BINFO[i]; if (g.dist(I.cx, I.cz) > (I.far ? 2600 : R + 60)) return; for (let j = 0; j < b.p.length; j++) Facade(g, b, I, j, i, items); Roof(g, b, I, items); });
   [...D.trees, ...GTREES].forEach((p, i) => { if (g.dist(p[0], p[1]) < 1700) TreeW(g, p[0], p[1], i, items, wind, p[2] ?? 1); });
