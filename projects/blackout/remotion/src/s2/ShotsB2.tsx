@@ -121,7 +121,8 @@ export const Avenue: React.FC<ShotP> = ({ t }) => { const c: Cam = { x: lerp(-22
   </StreetSet></Frame2></AbsoluteFill>); };
 // толпа: силуэты с фонариками на тротуарах и прямо на дороге (город вышел на улицы)
 export const crowd = (c: Cam, t: number, n: number, seed: number, z0: number, z1: number, run = 0) => Array.from({ length: n }, (_, i) => { const k = i + seed * 100;
-  const road = hash(k + 9) < .35; const X = road ? (hash(k) - .5) * 1300 : (hash(k) > .5 ? 1 : -1) * (740 + hash(k + 4) * 380); const Z = z0 + hash(k + 2) * (z1 - z0) - t * (hash(k + 5) - .5) * 160;
+  const road = run > 0 && hash(k + 9) < .35; // по проезжей части — только когда разбегаются от самосвала
+  const X = road ? (hash(k) - .5) * 1300 : (hash(k) > .5 ? 1 : -1) * (760 + hash(k + 4) * 360); const Z = z0 + hash(k + 2) * (z1 - z0) - t * (hash(k + 5) - .5) * 160;
   return { z: Z, el: <Walker key={'w' + k} c={c} X={X + Math.sin(t + i) * 15} Z={Z} t={t} seed={k} run={run} /> }; });
 // ближние прохожие — тем же ригом, что герои (как люди на экранах в с.1)
 export const nearPeople = (c: Cam, t: number, list: [Who, number, number, number][]) => list.map(([w, X, Z, ph], i) => ({ z: Z, el: <InWorld key={'n' + i} c={c} who={w} X={X} Z={Z - t * 40} t={t} walk={1} ph={i * .3} seed={i + 5} dark={.75} phone={ph as any} expr="worried" look={[ph * -.4, -.1]} /> }));
