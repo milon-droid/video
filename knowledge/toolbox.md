@@ -13,9 +13,9 @@
 | tools/render.mjs, captions.py, qa.py, new-project.sh | tools/ | рендер, субтитры, проверка, новый проект |
 
 ## Сторонние (проверены перед установкой)
-- **three.js + @react-three/fiber + @remotion/three** (MIT, 2026-12-06): настоящий 3D внутри Remotion (`projects/blackout/remotion/src/s3d`). В облаке без видеокарты — SwiftShader, рендер ≈ 8 с/кадр 720p с тенями. Данные рельефа — Copernicus DEM GLO-30 (бесплатно, AWS S3 `copernicus-dem-30m`, атрибуция «© DLR e.V., © Airbus, provided under COPERNICUS by the EU and ESA»).
 | Что | Источник | Лицензия | Проверка | Зачем |
 |-----|----------|----------|----------|-------|
+| three.js, @react-three/fiber, @remotion/three; рельеф Copernicus DEM GLO-30 | npm (2026-12-06); AWS S3 `copernicus-dem-30m` | MIT; DEM — бесплатно с атрибуцией «© DLR e.V., © Airbus, Copernicus/ESA/EU» | библиотеки широко известны, сети не трогают | настоящий 3D в Remotion (`blackout/remotion/src/s3d`), SwiftShader ≈ 8 с/кадр 720p |
 | скилл video-by-reference | github.com/ishuagrawal/skills (2026-10-08) | MIT | код читан: только локальные ffmpeg/ffprobe/Chrome, сети и ключей нет | ролик «в стиле вот этого видео»: разбор референса, ритм, стиль |
 | скиллы hyperframes, hyperframes-cli, hyperframes-registry | github.com/heygen-com/hyperframes (★78K, 2026-11-04), через `npx skills add` (см. skills-lock.json) | Apache-2.0 | скрипты просмотрены: сеть только по желанию (карты, авто-режим с ключом Gemini); CLI шлёт анонимную телеметрию — отключать `HYPERFRAMES_NO_TELEMETRY=1` | движок HTML→видео и ~450 блоков. **CLI не запускался** (нужно разрешение пользователя) — пока только как справочник |
 
