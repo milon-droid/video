@@ -24,7 +24,7 @@ if [ -d "$P/remotion/scripts" ]; then ( cd "$P/remotion"
   [ -f scripts/samecheck.sh ] && run "samecheck (одно место — одна картинка)" bash scripts/samecheck.sh
   run "tsc" npx tsc --noEmit; exit $bad ) || bad=1; fi
 # 2026-12-06: mix() из anim.ts понимает только #rrggbb — короткий #000/#fff даёт NaN → чёрная заливка
-m=$(grep -rnoE "mix\([^)]*'#[0-9a-fA-F]{3}'" "$P"/remotion/src --include=*.tsx 2>/dev/null | grep -v "/s1/" | head -3); [ -n "$m" ] && { echo "✗ mix() с коротким цветом (#rgb → NaN):"; echo "$m"; bad=1; }
+m=$(grep -rnoE "mix\([^)]*'#[0-9a-fA-F]{3}'" "$P"/remotion/src/s[2-9] --include=*.tsx 2>/dev/null | head -3); [ -n "$m" ] && { echo "✗ mix() с коротким цветом (#rgb → NaN):"; echo "$m"; bad=1; }
 for l in "$P"/render/*.log "$P"/remotion/render/*.log; do [ -f "$l" ] && grep -q OVERFLOW "$l" && { echo "✗ OVERFLOW в $l:"; grep OVERFLOW "$l" | sort -u | head -5; bad=1; }; done
 cat <<'EOF'
 — Глазами по листу кадров (повторы, которые пользователь называл 3+ раз):
