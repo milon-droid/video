@@ -73,3 +73,14 @@ export const textTex = (t: string, col: string, stroke: string, w = 1024, h = 32
   const tw = g.measureText(t).width; g.save(); g.translate(w / 2, h * .9); g.scale(Math.min(1, w * .96 / tw), 1); g.lineWidth = 10; g.strokeStyle = stroke; g.strokeText(t, 0, 0); g.fillStyle = col; g.fillText(t, 0, 0); g.restore(); return tex(c, false); };
 export const moonTex = () => { const [c, g] = cv(256, 256); const R = g.createRadialGradient(128, 128, 20, 128, 128, 128); R.addColorStop(0, 'rgba(230,236,255,1)'); R.addColorStop(.28, 'rgba(230,236,255,1)'); R.addColorStop(.32, 'rgba(160,180,240,.35)'); R.addColorStop(1, 'rgba(80,100,180,0)');
   g.fillStyle = R; g.fillRect(0, 0, 256, 256); g.fillStyle = 'rgba(150,160,190,.35)'; [[110, 115, 10], [140, 135, 7], [125, 150, 5]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }); return tex(c, false); };
+// надпись в несколько строк на фоне (фриз Дворца спорта, табличка метро)
+export const plateTex = (lines: string[], fg: string, bg: string | null, w = 2048, h = 256) => { const [c, g] = cv(w, h); if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); noise(g, w, h, 4000, .06, 7); } else g.clearRect(0, 0, w, h);
+  const lh = h / lines.length; lines.forEach((t, i) => { g.font = `800 ${lh * .72}px Inter`; g.textAlign = 'center'; g.textBaseline = 'middle'; const tw = g.measureText(t).width; g.save(); g.translate(w / 2, lh * (i + .54)); g.scale(Math.min(1, w * .94 / tw), 1); g.fillStyle = fg; g.fillText(t, 0, 0); g.restore(); });
+  return tex(c, false); };
+// синий указатель направлений: стрелки по полосам
+export const blueSignTex = (k: number) => { const [c, g] = cv(256, 160); g.fillStyle = '#1a3c78'; g.fillRect(0, 0, 256, 160); g.strokeStyle = '#e8eef8'; g.lineWidth = 6; g.strokeRect(5, 5, 246, 150);
+  g.lineWidth = 10; g.lineCap = 'round'; const ar = (x: number) => { g.beginPath(); g.moveTo(x, 130); g.lineTo(x, 40); g.moveTo(x - 18, 60); g.lineTo(x, 36); g.lineTo(x + 18, 60); g.stroke(); };
+  if (k === 0) { ar(40); g.font = '800 30px Inter'; g.fillStyle = '#e8eef8'; g.fillText('СПОРТ', 80, 70); g.fillText('САРАЙЫ', 80, 110); } else { ar(85); ar(170); }
+  return tex(c, false); };
+// гладкая ткань стали/бетона без окон (для торцов и фризов)
+export const concreteTex = () => { const [c, g] = cv(256, 256); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 256); noise(g, 256, 256, 3000, .08, 11); return tex(c); };
