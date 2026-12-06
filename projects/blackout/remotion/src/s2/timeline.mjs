@@ -48,7 +48,7 @@ export const D = Object.fromEntries(Object.keys(CAP).map(id => [id, +(VO_DUR[id]
 const AF = (id, gap = .2) => ['after', id, gap];
 // SPEC: [id плана, мин. длительность, [[реплика, сдвиг | AF]], [[сдвиг, звук, громкость, доп.]], {clock, net}]
 export const SPEC = [
-  ['hook', 5.4, [['h1', .9], ['h2', AF('h1', 1.3)]], [[.1, 'knock', .8], [.3, 'knock', .8], [.5, 'knock', .8], [1.95, 'click-latch-firm', .6], [2.1, 'creak', .6], [2.2, 'flash', .5], [2.4, 'breath', .7, { dur: 3 }], [2.5, 'bsb-heartbeat-fast', .35, { dur: 2.5 }]], { clock: '20:04', net: 0 }],
+  ['hook', 5.4, [['h1', .9], ['h2', AF('h1', 1.3)]], [[.1, 'knock', .8], [.3, 'knock', .8], [.5, 'knock', .8], [1.85, 'unlock', .5], [2.1, 'creak', .6], [2.2, 'flash', .5], [2.4, 'breath', .7, { dur: 3 }], [2.5, 'bsb-heartbeat-fast', .35, { dur: 2.5 }]], { clock: '20:04', net: 0 }],
   ['title', 3.3, [], [[0, 'hum50', .2, { dur: 1.5 }], [1.4, 'impact-deep-hard', .45], [1.45, 'cinematic-thunder-big', .2]], { clock: null }],
   ['tag', 2.0, [['n1', .25], ['n2', AF('n1', .25)]], [[0, 'breath', .45, { dur: 4 }], [.3, 'whoosh-fast-soft', .35], [.4, 'foley-paper-touch', .4]], { clock: '20:04', net: 0 }],
   ['gulp', 2.0, [['d1', .2], ['al1', AF('d1', .2), { l: 1 }]], [[.1, 'glass', .5], [.6, 'gulp', .6], [1.0, 'gulp', .5]], { clock: '20:04', net: 0 }],
@@ -66,12 +66,12 @@ export const SPEC = [
   ['avenue', 3.8, [['n7', .3]], [[0, 'crowd', .55, { dur: 4.2 }], [.4, 'horn', .25, { dur: .6 }], [1.9, 'horn', .18, { dur: .4 }], [2.8, 'horn', .2, { dur: .8 }]], { clock: '20:08', net: 0 }],
   ['cross', 2.0, [['m1', .9], ['b3', AF('m1', .2)]], [[0, 'crowd', .45, { dur: 4.5 }], [.15, 'screech', .5], [.4, 'hornLong', .55, { dur: 1.0 }], [1.6, 'run', .5, { dur: 2 }]], { clock: '20:08', net: 0 }],
   ['taxi', 2.0, [['d5', .9], ['a5', AF('d5', .6)]], [[0, 'crowd', .35, { dur: 5 }], [0, 'run', .6, { dur: .9 }], [.85, 'knockGlass', .6], [1.05, 'knockGlass', .5]], { clock: '20:08', net: 0 }],
-  ['bwatch', 2.0, [['b4', .9]], [[0, 'crowd', .25, { dur: 4 }], [.2, 'watch-tap', .4], [.4, 'oc-UIAlert_CasualPopsError_OS_01', .35], [.5, 'bsb-heartbeat-fast', .4, { dur: 2.6 }]], { clock: '20:08', net: 0 }],
+  ['bwatch', 2.0, [['b4', .9]], [[0, 'crowd', .25, { dur: 4 }], [.2, 'watchTap', .4], [.4, 'oc-UIAlert_CasualPopsError_OS_01', .35], [.5, 'bsb-heartbeat-fast', .4, { dur: 2.6 }]], { clock: '20:08', net: 0 }],
   ['down', 2.0, [['al7', .3], ['a6', AF('al7', .25)]], [[0, 'steps', .5, { dur: 5 }], [0, 'crowd', .2, { dur: 5 }], [.5, 'carPass', .35]], { clock: '20:09', net: 0 }],
   ['turn', 2.6, [['n8', .25]], [[0, 'scrape', .8], [.3, 'crash', .6], [.9, 'crash', .5], [1.4, 'scrape', .6]], { clock: '20:09', net: 0 }],
-  ['truck', 3.4, [['n9', .25]], [[0, 'truck', .8, { dur: 3.8 }], [.3, 'scrape', .7], [.6, 'crash', .7], [1.2, 'hornLong', .5, { dur: 2.6 }], [1.6, 'crash', .6], [2.0, 'crowdScream', .5, { dur: 2 }]], { clock: '20:09', net: 0 }],
+  ['truck', 3.4, [['n9', .25]], [[0, 'truck', .8, { dur: 3.8 }], [.3, 'scrape', .7], [.6, 'crash', .7], [1.2, 'truckHorn', .5, { dur: 2.2 }], [1.6, 'crash', .6], [2.0, 'crowdScream', .5, { dur: 2 }]], { clock: '20:09', net: 0 }],
   ['cab', 3.6, [['n10', .25]], [[0, 'truck', .7, { dur: 4 }], [0, 'bsb-heartbeat-fast', .55, { dur: 4 }], [.6, 'pedal', .6], [1.3, 'pedal', .6], [.4, 'beep', .4, { dur: 3.2 }]], { clock: '20:09', net: 0 }],
-  ['freeze', 2.0, [['b5', .5]], [[0, 'hornLong', .8, { dur: 2.4 }], [0, 'truck', .8, { dur: 2.4 }]], { clock: '20:09', net: 0 }],
+  ['freeze', 2.0, [['b5', .5]], [[0, 'truckHorn', .8, { dur: 2.4 }], [0, 'truck', .8, { dur: 2.4 }]], { clock: '20:09', net: 0 }],
   ['white', 2.4, [['n11', 1.05, { tail: .5 }]], [[0, 'wind', .12, { dur: 2.4 }]], { clock: null }],
   ['end', 2.4, [], [[.1, 'impact-deep-hard', .6], [.12, 'hornCut', .6], [1.0, 'bass-808-long', .35]], { clock: null }],
   ['cta', 5.5, [], [[0.45, 'click-clip-medium', .7], [0.47, 'foley-paper-touch', .5], [0.9, 'click-clip-medium', .7], [0.92, 'foley-paper-touch', .5], [1.35, 'click-clip-medium', .7], [1.37, 'foley-paper-touch', .5]], { clock: null }],
@@ -126,7 +126,12 @@ const RW = 'projects/blackout/assets/sfx/real/', R2 = 'projects/blackout/assets/
 const F = (path, gain, from, dur, fin = .03, fout = .08) => ({ type: 'file', path, gain, from, dur: +dur.toFixed(2), fin, fout, voice: false });
 const LK = [.47, .665, .84, 1.015, 1.19, 1.365, 1.53, 1.7]; let kn = 0;
 // свои записи серии: assets/sfx/s2/<имя>.mp3 (CC0, CREDITS.md рядом). Нет файла — звук берётся из запасного варианта.
-export const S2 = {};
+export const S2 = { // [файл, с какой секунды, длина, усиление] — записи Freesound CC0 (assets/sfx/s2/CREDITS.md)
+  hornLong: ['car-horn-ad0fe4.mp3', 4.0, 2.5, .7], horn: ['car-horn-beeps-eab7cb.mp3', 0, 1.2, 1.2], truckHorn: ['truck-horn-medium-length-97e79a.mp3', 0, 4.2, .8], hornCut: ['truck-horn-medium-length-97e79a.mp3', 1.5, .5, .8],
+  screech: ['g26-15-car-crash-and-tire-squeals-4021fa.mp3', 20.6, 1.8, 1], crash: ['car-crash-edit-two-6fe536.mp3', 0, 1.5, .9], scrape: ['long-metal-scrape-03-77a31d.mp3', 0, 2.2, 1],
+  crowd: ['traffic-and-waiting-crowd-street-corner-on-boulevard-nice-ac-740922.mp3', 40, 4, 1.3], crowdScream: ['crowd-screaming-a222b1.mp3', 2, 2.5, .6],
+  train: ['md9trk2-d7685f.mp3', 24, 3.4, 1], brake: ['md9trk2-d7685f.mp3', 46, 1.6, 1], breath: ['heavy-breathing-4dec51.mp3', 0, 4.2, 2.4], steps: ['footsteps-stairs-2-e0bc2b.mp3', 0, 4, 1.2],
+  gulp: ['gulping-liquid-8f886c.mp3', 1, 1.2, 2.5], unlock: ['door-unlocking-opening-ed3f1d.mp3', 1.5, 2, .8] };
 const REAL = (shot, snd, g, ex) => {
   const d = ex.dur;
   if (snd === 'knock') { kn++; return F(RW + 'loud-knock-on-door-21adf7.mp3', g * 1.3, LK[kn % 8] - .012, .2); }
@@ -141,8 +146,8 @@ const REAL = (shot, snd, g, ex) => {
   if (snd === 'tinkle') return { type: 'lib', id: 'foley-glass-slide', gain: g * 1.2 };
   if (S2[snd]) { const [file, from, len, k] = S2[snd]; return F(R2 + file, g * (k || 1), from + (ex.off || 0), d || len, ex.fin ?? .04, ex.fout ?? .25); }
   const FB = { breath: 'bsb-breathing-man-slow', glass: 'foley-glass-touch', gulp: 'props-splash', train: 'oc-TRNSbwy_SubwayPassbyExit_OS_01', drip: 'props-drip', steps: 'oc-FEETHmn_ShoeConcreteWalk_OS_01',
-    zip: 'foley-fabric-slide', crowd: 'celebration-applause-small', run: 'oc-FEETHmn_ShoeConcreteWalk_OS_02', knockGlass: 'foley-glass-touch', 'watch-tap': 'click-tap-firm', carPass: 'whoosh-medium-soft',
-    scrape: 'cinematic-metal-big', crash: 'cinematic-metal-massive', truck: 'bass-rumble-long', hornLong: 'bsb-car-door-alarm', screech: 'whoosh-fast-medium', crowdScream: 'celebration-applause-big', pedal: 'click-latch-firm', beep: 'bsb-car-door-alarm', brake: 'cinematic-metal-big', hornCut: 'impact-deep-soft' };
+    zip: 'foley-fabric-slide', crowd: 'celebration-applause-small', run: 'oc-FEETHmn_ShoeConcreteWalk_OS_02', knockGlass: 'foley-glass-touch', 'watchTap': 'click-tap-firm', carPass: 'whoosh-medium-soft',
+    scrape: 'cinematic-metal-big', crash: 'cinematic-metal-massive', truck: 'oc-VEHCar_CarEngineHigh_LOOP_01', hornLong: 'bsb-car-door-alarm', screech: 'whoosh-fast-medium', crowdScream: 'celebration-applause-big', pedal: 'click-latch-firm', beep: 'bsb-car-door-alarm', brake: 'cinematic-metal-big', hornCut: 'impact-deep-soft' };
   if (FB[snd]) return { type: 'lib', id: FB[snd], gain: g, ...(d ? { dur: d } : {}) };
   return null;
 };
