@@ -71,6 +71,11 @@ export const Hook2: React.FC<ShotP> = ({ t, T }) => {
         <ellipse cx={lerp(600, 560, open)} cy={lerp(900, 640, open)} rx={lerp(330, 240, open)} ry={lerp(520, 300, open)} fill="#fff3d0" opacity={.18 * beam} style={{ filter: 'blur(40px)' }} />
         <path d={`M980,1920 L${lerp(300, 380, open)},${lerp(600, 420, open)} L${lerp(900, 760, open)},${lerp(1000, 760, open)}Z`} fill="#fff3d0" opacity={.06 * beam} style={{ filter: 'blur(24px)' }} /></g>
       {HOOK_HITS.filter(h => h <= t && t - h < .8).map((h, i) => [0, 1].map(j => <circle key={i + '-' + j} cx={330 + hash(h * 10 + j) * 420} cy={420 + (t - h) * 200 + hash(j) * 120} r={2} fill="#d8c8b0" opacity={(1 - (t - h) / .8) * .5} />))}
+      {/* v5: тёплая полоска света из-под двери (фонарик за дверью) и тени ног — первый кадр не чёрный */}{open < .3 && <g opacity={1 - open / .3}>
+        <rect x={dx + 10} y={dy + dh - 16} width={dw - 20} height={16} fill="#ffc27a" opacity={.85 + .15 * Math.sin(t * 13)} />
+        <path d={`M${dx - 40},${dy + dh} L${dx + dw + 40},${dy + dh} L${dx + dw + 260},${dy + dh + 260} L${dx - 260},${dy + dh + 260}Z`} fill="#ffb05a" opacity={.28} style={{ filter: 'blur(18px)' }} />
+        {[dx + 200, dx + 330].map((x, i) => <rect key={i} x={x + Math.sin(t * 3 + i) * 6} y={dy + dh - 16} width={70} height={16} fill="#0a0806" />)}
+        <rect x={dx} y={dy} width={dw} height={dh} fill="#ffb05a" opacity={.05} /></g>}
     </g>
     {/* герои спиной на переднем плане (как в финале с.1), Бека светит */}
     <g transform={`translate(0,${-k * 12})`}><Back who="dias" x={130} y={1600} s={1.35} t={t} turn={open > .5 ? .2 : 0} /></g>

@@ -192,7 +192,7 @@ export const Turn: React.FC<ShotP> = ({ t }) => { const turn = ease(t, .15, .45)
 // ── 22. САМОСВАЛ несётся вниз по склону: задевает припаркованные машины, искры, люди разбегаются ──
 const SPARK = (t: number, x: number, y: number, n: number, k: number, seed: number) => Array.from({ length: n }, (_, i) => { const a = (t * 3 + hash(i + seed)) % 1; const ang = -Math.PI * (.2 + hash(i * 7 + seed) * .6);
   return <path key={seed + '-' + i} d={`M${x + Math.cos(ang) * a * 260 * k},${y + Math.sin(ang) * a * 260 * k + a * a * 200 * k} l${Math.cos(ang) * 18 * k},${Math.sin(ang) * 18 * k}`} stroke="#ffcf60" strokeWidth={3} opacity={1 - a} />; });
-export const Truck: React.FC<ShotP> = ({ t }) => { const Z = lerp(7000, 300, Math.pow(clamp(t / 3.4), 1.6)); const c: Cam = PLATES.truck.cam(t);
+export const Truck: React.FC<ShotP> = ({ t }) => { const Z = lerp(4200, 300, Math.pow(clamp(t / 3.4), 1.4)); const c: Cam = PLATES.truck.cam(t);
   const sway = Math.sin(t * 5) * 1.5; const hitA = t > .55 && t < 1.2, hitB = t > 1.55 && t < 2.3; const [sx, sy] = shake(t, .55, .6, 6); const [sx2, sy2] = shake(t, 1.55, .6, 8);
   const parked = [[720, 5200, '#6a6a70'], [720, 3600, '#2a4a6a'], [720, 2300, '#5a3030']] as const;
   return (<AbsoluteFill><Frame2 bg="#05070e" id="tr"><g transform={`translate(${sx + sx2},${sy + sy2})`}><Street3D id="truck" t={t}>

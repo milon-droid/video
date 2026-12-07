@@ -161,6 +161,7 @@ export const Walker: React.FC<{ c: Cam; X: number; Z: number; t: number; seed: n
   const L1 = leg(1), L2 = leg(-1); const arm = (sg: number) => { const a = Math.sin(ph + (sg > 0 ? Math.PI : 0)) * 20 * amp; return `M${sg * 30 * bw},-232 Q${sg * 38 * bw + a * .4},-190 ${sg * 34 * bw + a},-150`; };
   const lit = '#9fb4e0'; const ink = mix(coat, '#000000', .45);
   return (<g transform={`translate(${x},${y}) scale(${s * (dir < 0 ? -1 : 1)},${s})`}>
+    {/* v5: тёплое пятно фонарика телефона на асфальте (у 40% прохожих) — блэкауту нужен живой свет */}{r(15) < .4 && <ellipse cx={isBack ? 30 : -10} cy={isBack ? -14 : 26} rx={150} ry={30} fill="#ffd49a" opacity={.3 + .05 * Math.sin(t * 9 + seed)} style={{ mixBlendMode: 'screen', filter: 'blur(10px)' } as any} />}
     <ellipse cx={0} cy={0} rx={46} ry={7} fill="#000000" opacity={.45} />
     {[L2, L1].map((L, i) => <g key={i}><path d={L.d} stroke={i ? pants : mix(pants, '#000000', .3)} strokeWidth={22} strokeLinecap="round" strokeLinejoin="round" fill="none" />
       <ellipse cx={L.fx + 6} cy={L.fy} rx={15} ry={7} fill="#0c0c10" /></g>)}
@@ -193,7 +194,7 @@ export const Walker: React.FC<{ c: Cam; X: number; Z: number; t: number; seed: n
 export const Torch: React.FC<{ x: number; y: number; ang: number; len?: number; w?: number; o?: number; id: string }> = ({ x, y, ang, len = 900, w = .32, o = 1, id }) => {
   const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len; const nx = -Math.sin(ang), ny = Math.cos(ang); const R = len * Math.tan(w);
   return <g style={{ mixBlendMode: 'screen' } as any}><path d={`M${x},${y} L${ex + nx * R},${ey + ny * R} L${ex - nx * R},${ey - ny * R}Z`} fill={`url(#${id}tb)`} opacity={.5 * o} style={{ filter: 'blur(16px)' }} />
-    <defs><radialGradient id={id + 'tb'} cx={0} cy={.5} r={1} gradientTransform={`rotate(${ang * 180 / Math.PI} 0 .5)`} gradientUnits="objectBoundingBox"><stop offset="0" stopColor="#f2f8ff" stopOpacity=".9" /><stop offset="1" stopColor="#f2f8ff" stopOpacity="0" /></radialGradient></defs>
+    <defs><radialGradient id={id + 'tb'} cx={0} cy={.5} r={1} gradientTransform={`rotate(${ang * 180 / Math.PI} 0 .5)`} gradientUnits="objectBoundingBox"><stop offset="0" stopColor="#fff2dc" stopOpacity=".9" /><stop offset="1" stopColor="#ffe8c8" stopOpacity="0" /></radialGradient></defs>
     <circle cx={x} cy={y} r={14} fill="#fff" opacity={o} /></g>; };
 
 // зерно и виньетка (как в с.1) + холодная «плёнка» для воспоминаний

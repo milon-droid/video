@@ -11,7 +11,7 @@ import { Street3D } from './sets2';
 import { PLATES, loc, A_RB, A_BB, BABU_XZ } from './plates';
 import { Close } from './ShotsA2';
 import { MapShot2 } from './Map2';
-import { Depth, Freeze } from './ShotsB2';
+import { Depth, Freeze, Truck } from './ShotsB2';
 import { PlateImg } from './sets2';
 
 const OUT = (w: Who) => (w === 'dias' ? 'jacket' : undefined) as any;
@@ -33,8 +33,11 @@ export const Worry: React.FC<ShotP> = ({ t, T }) => { const c = PLATES.worry.cam
     arms={[{ hand: [150, -30], pose: 'phone_grip', item: 'phoneScreen', itemOn: 1, glow: '#ffe0d0' }, { hand: [-90, 540], pose: 'relaxed' }]} /><PhoneUp c={c} X={65} Z={SZ} h={-215} /></g> };
   const far = Array.from({ length: 14 }, (_, i) => { const other = i % 3 !== 0; const X = other ? 1900 + hash(i + 3) * 380 : -380 + hash(i + 5) * 300; const Z = 900 + hash(i + 7) * 5200;
     return { z: Z, el: <g key={'f' + i}><Walker c={c} X={X} Z={Z} t={t} seed={i + 20} phone={i % 2 === 0} dir={hash(i) > .5 ? 1 : -1} /></g> }; });
+  // v5: машина с включёнными фарами у бордюра, вокруг — кучка людей слушает радио (живой тёплый свет)
+  const C0 = PLATES.worry.cam(0).z; const car = { z: C0 + 2600, el: <g key="rc"><HeadBeam c={c} X={640} Z={C0 + 2600} id="wr" len={1500} o={1.2} /><Car c={c} X={640} Z={C0 + 2600} col="#7a3a2a" t={t} id="wr" on={1} /></g> };
+  const group = ([['c2', 380, 2450], ['c3', 470, 2300], ['c1', 300, 2350]] as [Who, number, number][]).map(([w, X, d], i) => ({ z: C0 + d, el: <InWorld key={'g' + i} c={c} who={w} X={X} Z={C0 + d} t={t} seed={40 + i} dark={.5} expr="worried" look={[.8, .1]} back={i === 1} /> }));
   return (<AbsoluteFill><Frame2 bg="#05070e" id="wr"><Street3D id="worry" t={t} bright={1.35}>
-    <Depth items={[...far, woman, searcher, pair('alik', -250, 420, 2), pair('alish', -60, 450, 3), pair('dias', -230, 270, 0), pair('beka', -40, 300, 1)]} />
+    <Depth items={[...far, car, ...group, woman, searcher, pair('alik', -250, 420, 2), pair('alish', -60, 450, 3), pair('dias', -230, 270, 0), pair('beka', -40, 300, 1)]} />
   </Street3D></Frame2></AbsoluteFill>); };
 
 // ── Абая после такси: «Света нет, а машины едут» — «У машин свой ток. Пока.» ──
@@ -51,7 +54,7 @@ export const Rob: React.FC<ShotP> = ({ t, T }) => { const c = PLATES.rob.cam(t);
   const wz = (x: number) => -213.5 + (x - 43.2) * .082 - .15; const W0 = L(135, wz(135)), W1 = L(118, wz(118));
   const q = (a: number[], y: number) => p(a[0], y, a[1]); const pts = (a: number[][]) => a.map(v => v[0].toFixed(1) + ',' + v[1].toFixed(1)).join(' ');
   const win = [q(W0, -10), q(W1, -10), q(W1, -300), q(W0, -300)], sg = [q(W0, -330), q(W1, -330), q(W1, -420), q(W0, -420)];
-  const door = L(131, wz(131)); const pc = [-640, 1350], cop = [-330, 1150];
+  const door = L(131, wz(131)); const pc = [-400, 1550], cop = [-180, 1300];
   const looters = [{ w: 'c3' as Who, t0: .1, to: [-170, 820] }, { w: 'thief' as Who, t0: 1.0, to: [120, 900] }, { w: 'c4' as Who, t0: 2.0, to: [-40, 1000] }, { w: 'c1' as Who, t0: 3.0, to: [260, 760] }];
   const items = looters.map((Lt, i) => { if (t < Lt.t0) return null; const k = clamp((t - Lt.t0) / 1.8); const X = lerp(door[0], Lt.to[0], k), Z = lerp(door[1] + 60, Lt.to[1], k);
     return { z: Z, el: <g key={'l' + i}><InWorld c={c} who={Lt.w} X={X} Z={Z} t={t} walk={k < 1 ? 1.4 : 0} sp={3.2} seed={i + 30} dark={.55} expr="annoyed" back={Lt.to[1] > door[1]}
@@ -130,6 +133,11 @@ export const DCall: React.FC<ShotP> = ({ t }) => { const [hx, hy] = handheld(t, 
       <div style={{ position: 'absolute', top: 820, left: 0, right: 0, textAlign: 'center', fontFamily: 'JBM', fontWeight: 700, fontSize: 28, color: '#7a86a8' }}>попытка 14</div>
       <div style={{ position: 'absolute', bottom: 150, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}><div style={{ width: 170, height: 170, borderRadius: 85, background: '#e5383b', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 80, color: '#fff', transform: `rotate(135deg) scale(${fail ? 1 + .1 * Math.sin(t * 20) : 1})` }}>✆</div></div>
     </div>
-    {/* палец Диаса жмёт «позвонить» снова */}
-    <div style={{ position: 'absolute', left: 470 + hx, top: lerp(1900, 1560, ease(t, 1.95, 2.2)) + hy, width: 150, height: 400, borderRadius: 75, background: 'linear-gradient(90deg,#b98a6a,#d8a684)', opacity: t > 1.95 ? 1 : 0 }} />
   </AbsoluteFill>); };
+
+// ── КУЛЬМИНАЦИЯ (v5): самосвал ↔ лица героев в свете фар — склейки 0,3–0,7 с, свет растёт ──
+const CUTS: [number, number, Who | null][] = [[0, .8, null], [.8, 1.15, 'dias'], [1.15, 1.85, null], [1.85, 2.15, 'beka'], [2.15, 2.6, null], [2.6, 2.85, 'alish'], [2.85, 9, null]];
+export const TruckCut: React.FC<ShotP> = ({ t, T, dur }) => { const [, , w] = CUTS.find(([a, b]) => t >= a && t < b) || CUTS[0]; const L = clamp(t / 3.2);
+  if (!w) return <Truck t={t} T={T} dur={dur} />;
+  return (<AbsoluteFill><Close t={t} T={T} who={w} expr="shock" look={[0, -.1]} s={2.1} bg={[1500, 900]} outfit={w === 'dias' ? 'jacket' : undefined} key2="tc" out ots={null} />
+    <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 35%, rgba(255,246,220,${.25 + L * .5}) 0%, rgba(255,240,200,${.1 + L * .2}) 45%, rgba(0,0,0,0) 80%)`, mixBlendMode: 'screen' }} /></AbsoluteFill>); };
