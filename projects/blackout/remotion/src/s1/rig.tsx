@@ -12,7 +12,7 @@ export type Expr = 'neutral' | 'smile' | 'grin' | 'worried' | 'shock' | 'focus' 
 export type Light = { dark?: number; tv?: number; rim?: string; dir?: [number, number] };
 type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean; adult?: boolean;
   top: string; top2: string; sleeve: 'short' | 'long'; pants: string; shoe: string; sole: string; over?: string; hairAs?: Who; hat?: 'saukele' | 'kalpak' | 'takiya' | 'beanie' | 'cap' | 'lamp'; /** с.2 */ puffer?: boolean; scarf?: string; pack?: string;
-  /** v11: свои причёски для массовки, усы/борода, возраст */ glam?: boolean; style?: 'buzz' | 'bald' | 'bun' | 'scarf' | 'braid' | 'slick' | 'bob'; stache?: string; beard?: string; old?: boolean; /** v16 */ stubble?: string; chain?: boolean; pretty?: boolean; vline?: boolean };
+  /** v11: свои причёски для массовки, усы/борода, возраст */ glam?: boolean; style?: 'buzz' | 'bald' | 'bun' | 'scarf' | 'braid' | 'slick' | 'bob' | 'spiky'; stache?: string; beard?: string; old?: boolean; /** v16 */ stubble?: string; chain?: boolean; pretty?: boolean; vline?: boolean };
 export const LOOKS: Record<Who, LookT> = {
   dias: { skin: '#F3D2B6', hair: '#1A1512', hair2: '#6E5240', iris: '#3A2414', sw: 116, jaw: .84, glasses: false, adult: true, pretty: true, vline: true, chain: true, top: '#22384A', top2: '#E9E2D2', sleeve: 'long', pants: '#23252E', shoe: '#F4F4F2', sole: '#D8D8D8', over: '#F5F2EC' },
   beka: { skin: '#CF9568', hair: '#120E0C', hair2: '#4A3424', iris: '#3A2414', sw: 134, jaw: 1.0, adult: true, pretty: true, stubble: '#1E1410', top: '#8E2436', top2: '#E8E0D8', sleeve: 'long', pants: '#1E1F25', shoe: '#F2F2F0', sole: '#C83A3A' },
@@ -32,7 +32,7 @@ export const LOOKS: Record<Who, LookT> = {
   // v13: мама Беки — свой персонаж (будет в следующих сериях): кожа и глаза как у Беки, очки, пучок с проседью, зелёная кофта — не похожа на гостей тоя
   mama: { skin: '#CF9568', hair: '#241A15', hair2: '#8A7A70', iris: '#3A2414', sw: 108, jaw: .9, fem: true, adult: true, glasses: true, top: '#4A6A3A', top2: '#EDE4D0', sleeve: 'long', pants: '#3A3A40', shoe: '#222', sole: '#222', style: 'bun' },
   // с.2 (2026-12-05): Алишер — худой, длинная шея, шапка-бини, оливковый пуховик нараспашку, шарф, лямка рюкзака (ТЗ: «пуховик, рюкзак, шарф»)
-  alish: { skin: '#E8BC94', hair: '#16100E', hair2: '#4A3424', iris: '#2A1A10', sw: 104, jaw: .8, adult: true, pretty: true, style: 'slick', hat: 'lamp', top: '#E8562A', top2: '#1E2028', sleeve: 'long', pants: '#1E2028', shoe: '#E8E4DA', sole: '#E8562A' }, // v6: бегун — оранжевая ветровка, налобный фонарь, волосы видны
+  alish: { skin: '#E8BC94', hair: '#16100E', hair2: '#4A3424', iris: '#2A1A10', sw: 104, jaw: .8, adult: true, pretty: true, style: 'spiky', hat: 'lamp', top: '#F06A2A', top2: '#1E2028', sleeve: 'long', pants: '#1E2028', shoe: '#E8E4DA', sole: '#E8562A' }, // v6: бегун — оранжевая ветровка, налобный фонарь, волосы видны
   // водитель самосвала (ТЗ: кепка, жилет, усы; лицо простыми формами)
   drv: { skin: '#D19A70', hair: '#2A1C14', hair2: '#6A5040', iris: '#2A1A10', sw: 130, jaw: 1.0, adult: true, old: true, style: 'buzz', stache: '#2A1C14', hat: 'cap', top: '#3E5A7A', top2: '#E8A030', sleeve: 'long', pants: '#2A2C34', shoe: '#222', sole: '#111' },
   // прохожие на проспекте (не похожи на героев)
@@ -301,6 +301,8 @@ const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string
     if (st === 'buzz') return back ? null : <g><Cel id={uid + 'h'} lt={lt} c={mix(c, P.skin, .3)} off={6} d="M-94,-6 Q-100,-118 0,-128 Q100,-118 94,-6 Q88,-66 60,-84 Q0,-94 -60,-84 Q-88,-66 -94,-6Z" />
       <path d="M-92,-6 L-88,26 L-80,26 L-82,-20Z M92,-6 L88,26 L80,26 L82,-20Z" fill={c} opacity={.8} /></g>;
     if (st === 'bald') return back ? null : <g><path d="M-98,24 Q-108,-44 -74,-84 Q-82,-40 -84,24Z M98,24 Q108,-44 74,-84 Q82,-40 84,24Z" fill={lt.lit(c)} /><ellipse cx={-20 + o} cy={-104} rx={30} ry={10} fill="#fff" opacity={.25} /></g>;
+    if (st === 'spiky') return back ? <Cel id={uid + 'h'} lt={lt} c={c} off={8} d="M-100,20 Q-112,-120 0,-140 Q112,-120 100,20Z" /> : <g>{/* с.2 v6: Алишер — торчащие пряди над повязкой фонаря */}
+      <Cel id={uid + 'h'} lt={lt} c={c} off={8} d="M-100,6 Q-114,-96 -70,-128 L-58,-176 L-30,-140 L-6,-192 L18,-144 L50,-180 L58,-132 Q112,-110 100,6 Q92,-52 60,-74 Q0,-88 -60,-74 Q-92,-52 -100,6Z" /></g>;
     if (st === 'slick') return back ? null : <g><Cel id={uid + 'h'} lt={lt} c={c} off={8} d="M-98,10 Q-112,-122 0,-140 Q112,-122 98,10 Q94,-60 64,-86 Q0,-100 -64,-86 Q-94,-60 -98,10Z" />
       {[-50, -20, 10, 40].map(x => <path key={x} d={`M${x + o * .4},-96 Q${x + 10 + o * .4},-120 ${x + 30},-134`} stroke={hl} strokeWidth={4} fill="none" opacity={.6} strokeLinecap="round" />)}
       <path d="M-98,10 Q-102,-36 -86,-62 L-80,-20 Z M98,10 Q102,-36 86,-62 L80,-20Z" fill={P.hair2} opacity={.8} /></g>;
@@ -491,7 +493,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
         <path d="M-98,6 Q-104,-96 0,-104 Q104,-96 98,6Z" fill={lt.lit(who === 'alish' ? '#3A3F4A' : '#5A2A2A')} /><path d="M0,-104 Q104,-96 98,6 L44,6 Q52,-60 0,-104Z" fill={lt.sh(who === 'alish' ? '#3A3F4A' : '#5A2A2A')} opacity={.55} />
         {[-60, -30, 0, 30, 60].map(x => <path key={x} d={`M${x},-2 Q${x * 1.05},-50 ${x * .7},-92`} stroke="#000" strokeWidth={4} opacity={.18} fill="none" />)}
         <path d="M-104,4 Q0,-14 104,4 L102,44 Q0,28 -102,44Z" fill={lt.lit(who === 'alish' ? '#4A505C' : '#6A3434')} />{[-80, -48, -16, 16, 48, 80].map(x => <path key={x} d={`M${x},${-4 + Math.abs(x) * .05} L${x},${38 - Math.abs(x) * .02}`} stroke="#000" strokeWidth={3} opacity={.2} />)}</g>}
-      {P.hat === 'lamp' && <g transform={`translate(${hx * 10},-30)`}>{/* с.2 v6: налобный фонарь бегуна на резинке */}
+      {P.hat === 'lamp' && <g transform={`translate(${hx * 10},-54)`}>{/* с.2 v6: налобный фонарь бегуна на резинке */}
         <path d="M-100,-4 Q0,-26 100,-4 L100,12 Q0,-10 -100,12Z" fill={lt.lit('#22252C')} />
         {!backView && <><rect x={-24 + hx * 40} y={-28} width={48} height={32} rx={8} fill={lt.lit('#2A2E36')} /><circle cx={hx * 40} cy={-12} r={11} fill="#fff8e0" />
           <circle cx={hx * 40} cy={-12} r={34} fill="#fff4d0" opacity={.35} /></>}</g>}
