@@ -85,7 +85,7 @@ export const SPEC = [
   ['map2', 2.4, [], [[0, 'whoosh-fast-soft', .3], [.8, 'swipe-medium-soft', .3], [1.6, 'click-tap-firm', .25]], { clock: '20:22', net: 0, capTop: 1180 }],
   ['avenue', 3.8, [['n7', .3]], [[0, 'crowd', .55, { dur: 4.2 }], [.4, 'horn', .25, { dur: .6 }], [1.9, 'horn', .18, { dur: .4 }], [2.8, 'horn', .2, { dur: .8 }]], { clock: '20:22', net: 0, street: 'abay' }],
   ['cross', 2.0, [['m1', .9], ['b3', AF('m1', .2)]], [[0, 'crowd', .45, { dur: 4.5 }], [.15, 'screech', .5], [.4, 'hornLong', .55, { dur: 1.0 }]], { clock: '20:23', net: 0 }],
-  ['taxi', 2.0, [['d5', .9], ['m2', AF('d5', .2)], ['al9', AF('m2', .35)]], [[0, 'crowd', .35, { dur: 5 }], [0, 'run', .6, { dur: .9 }], [.85, 'knockGlass', .6], [1.05, 'knockGlass', .5], [2.6, 'carPass', .5]], { clock: '20:23', net: 0, capTop: 560 }],
+  ['taxi', 2.0, [['d5', .9], ['m2', AF('d5', .2)], ['al9', AF('m2', .35)]], [[0, 'crowd', .35, { dur: 5 }], [0, 'run', .6, { dur: .9 }], [.85, 'knockGlass', .6], [1.05, 'knockGlass', .5], [3.0, 'carPass', .5]], { clock: '20:23', net: 0, capTop: 560 }],
   ['cars', 2.0, [['al7', .3], ['a6', AF('al7', .25)]], [[0, 'crowd', .2, { dur: 5 }], [.5, 'carPass', .35], [2.0, 'carPass', .3]], { clock: '20:24', net: 0 }],
   ['map3', 2.4, [['a10', .9]], [[0, 'whoosh-fast-soft', .3], [.8, 'swipe-medium-soft', .3], [1.6, 'click-tap-firm', .25]], { clock: '20:41', net: 0, capTop: 1180 }],
   ['rob', 4.0, [['n12', .4], ['a7', AF('n12', .3)], ['b7', AF('a7', .3)], ['a8', AF('b7', .15)]], [[0, 'crowd', .5, { dur: 5 }], [.3, 'tinkle', .6], [1.2, 'crash', .35], [2.0, 'tinkle', .4], [2.6, 'run', .4, { dur: 1.2 }]], { clock: '20:41', net: 0, street: 'gogol', capTop: 560 }],

@@ -140,4 +140,4 @@ const CUTS: [number, number, Who | null][] = [[0, .8, null], [.8, 1.15, 'dias'],
 export const TruckCut: React.FC<ShotP> = ({ t, T, dur }) => { const [, , w] = CUTS.find(([a, b]) => t >= a && t < b) || CUTS[0]; const L = clamp(t / 3.2);
   if (!w) return <Truck t={t} T={T} dur={dur} />;
   return (<AbsoluteFill><Close t={t} T={T} who={w} expr="shock" look={[0, -.1]} s={2.1} bg={[1500, 900]} outfit={w === 'dias' ? 'jacket' : undefined} key2="tc" out ots={null} />
-    <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 35%, rgba(255,246,220,${.25 + L * .5}) 0%, rgba(255,240,200,${.1 + L * .2}) 45%, rgba(0,0,0,0) 80%)`, mixBlendMode: 'screen' }} /></AbsoluteFill>); };
+    <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 35%, rgba(255,246,220,${.12 + L * .33}) 0%, rgba(255,240,200,${.05 + L * .15}) 45%, rgba(0,0,0,0) 80%)`, mixBlendMode: 'screen' }} /></AbsoluteFill>); };
