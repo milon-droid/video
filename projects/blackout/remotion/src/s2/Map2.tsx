@@ -74,3 +74,18 @@ export const MapShot2: React.FC<{ id: string; t: number; dur: number }> = ({ id,
     </div>
     <div style={{ position: 'absolute', right: 40, bottom: 40, color: '#5a6690', fontSize: 18 }}>Карта: © OpenStreetMap contributors</div>
   </AbsoluteFill>); };
+
+// v6: виджет маршрута поверх города (вместо повторных полноэкранных карт): контур пути, пройдено — оранжевым, «мы» мигает, сколько осталось
+const BB = (() => { const xs = route.map(p => p[0]), zs = route.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; })();
+export const RouteWidget: React.FC<{ k: number; t: number }> = ({ k, t }) => { const W = 150, H = 190, sc = Math.min(W / (BB.x1 - BB.x0), H / (BB.z1 - BB.z0));
+  const X = (p: XZ) => 20 + (p[0] - BB.x0) * sc, Y = (p: XZ) => 20 + H - (p[1] - BB.z0) * sc; const d = (ps: XZ[]) => 'M' + ps.map(p => X(p).toFixed(1) + ',' + Y(p).toFixed(1)).join('L');
+  const s = k * ROUTE_LEN; const me = at(s); const o = ease(t, 0, .3);
+  return (<div style={{ position: 'absolute', right: 34, top: 96, width: 300, padding: '10px 12px 12px', borderRadius: 18, background: 'rgba(8,12,26,.72)', border: '2px solid rgba(255,180,58,.45)', opacity: o, fontFamily: 'Inter' }}>
+    <svg width={W + 40} height={H + 40} style={{ position: 'absolute', right: 6, top: 4 }}>
+      <path d={d(route)} fill="none" stroke="#5a6690" strokeWidth={4} strokeDasharray="3 7" strokeLinecap="round" />
+      <path d={d(part(s))} fill="none" stroke="#ffb43a" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={X(M.cafe as XZ)} cy={Y(M.cafe as XZ)} r={8} fill="#ff4d8a" stroke="#fff" strokeWidth={2} />
+      <circle cx={X(me)} cy={Y(me)} r={7 + 4 * (.5 + .5 * Math.sin(t * 6))} fill="#ffb43a" opacity={.35} /><circle cx={X(me)} cy={Y(me)} r={6} fill="#ffb43a" stroke="#fff" strokeWidth={2} /></svg>
+    <div style={{ height: H + 10, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+      <div style={{ color: '#ffb43a', fontSize: 15, fontWeight: 900, letterSpacing: 1 }}>ДО АРБАТА</div>
+      <div style={{ color: '#fff', fontSize: 30, fontWeight: 900 }}>{km(ROUTE_LEN - s)} км</div></div></div>); };
