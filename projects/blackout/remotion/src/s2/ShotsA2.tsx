@@ -33,9 +33,10 @@ export const Close: React.FC<{ t: number; T: number; who: Who; expr: Expr; look?
   const px = x + side * -40;
   return (<AbsoluteFill><Frame2 bg="#03050b"><g transform={`translate(${-jx * 1.5},${-jy})`}>{out ? <StreetBG t={t} pan={bg[0]} /> : <KBG t={t} cx={bg[0]} cy={bg[1]} blur={9} />}</g>
     <g transform={`translate(${540 + jx},${760 + jy}) scale(${1 + push * ease(t - lt, 0, 3)}) translate(-540,-760)`}>
-      <Person who={who} x={px} y={y} s={s} t={t} hx={hx} expr={expr} talk={tk(who, T)} seed={2} look={look} L={{ dark: .78 }} rimId="rimCold" outfit={outfit}
+      <Person who={who} x={px} y={y} s={s} t={t} hx={hx} expr={expr} talk={tk(who, T)} seed={2} look={look} L={{ dark: out ? .62 : .78 }} rimId="rimCold" outfit={outfit}
         arms={arms || [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} /></g>
     {!out && <PhoneGlow x={540} y={1700} r={900} o={.6} />}
+    {out && <><PhoneGlow x={px - 120} y={y + 700} r={760} c="#ffb46a" o={.9} /><rect width={1080} height={1920} fill="#ff9a4a" opacity={.06} style={{ mixBlendMode: 'soft-light' } as any} /></>}
     {o2 && <g style={{ filter: 'blur(14px)' }} transform={`translate(${jx * 2.2},${jy * 1.5})`}><Person who={o2} x={side > 0 ? 1160 : -80} y={980} s={3.1} t={t} seed={5} backView L={{ dark: .95 }} rimId={out ? 'rimCold' : 'rimWarm'} outfit={o2 === 'dias' ? 'jacket' : undefined} /></g>}
   </Frame2></AbsoluteFill>); };
 
@@ -81,16 +82,25 @@ export const Hook2: React.FC<ShotP> = ({ t, T }) => {
 // ── 2. ЗАСТАВКА (как с.1, текст серии 2) ──
 export const Title2: React.FC<ShotP> = (p) => <Title {...p} ser="СЕРИЯ 2" name="ХАОС НА УЛИЦАХ" />;
 
-// ── 3. БИРКА АЛИШЕРА: проездной билет — «опаздывает: всегда», штамп «СЕГОДНЯ — ВОВРЕМЯ» ──
-const AlishTag: React.FC<{ t: number; a: number; st: number }> = ({ t, a, st }) => { if (t < a) return null; const k = spr(t, a, { damping: 12, stiffness: 170 }); const s2 = spr(t, st, { damping: 9, stiffness: 260 });
-  return (<div style={{ position: 'absolute', left: 70, top: 260, transform: `translateY(${(1 - k) * -90}px) rotate(${lerp(-10, -3, k)}deg)`, opacity: clamp(k * 1.5) }}>
-    <div style={{ width: 470, padding: '18px 24px 22px', borderRadius: 18, background: 'linear-gradient(135deg,#2f6a8a,#1c3a5a)', boxShadow: '0 14px 30px rgba(0,0,0,.6)', border: '3px solid rgba(255,255,255,.25)', position: 'relative' }}>
-      <div style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 22, color: '#bfe2ff', letterSpacing: 3 }}>ПРОЕЗДНОЙ · МЕТРО</div>
-      <div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 56, color: '#fff', marginTop: 4 }}>АЛИШЕР</div>
-      <div style={{ fontFamily: 'Rub', fontWeight: 700, fontSize: 30, color: '#e8f2ff', marginTop: 4 }}>опаздывает: <span style={{ color: '#ffd27a' }}>всегда</span></div>
-      <div style={{ fontFamily: 'JBM', fontWeight: 700, fontSize: 22, color: '#9cc4e4', marginTop: 6 }}>живёт: Калкаман · 20 км</div>
-      {t > st && <div style={{ position: 'absolute', right: 18, bottom: 26, transform: `rotate(-12deg) scale(${lerp(2.2, 1, s2)})`, opacity: clamp(s2 * 2), padding: '6px 14px', border: '5px solid #e5383b', borderRadius: 8, fontFamily: 'Unb', fontWeight: 900, fontSize: 30, color: '#e5383b', background: 'rgba(255,255,255,.1)' }}>ВОВРЕМЯ</div>}
-    </div></div>); };
+// ── 3. БИРКА АЛИШЕРА (v5, «некреативно» → чек турникета метро): лента журнала входов разматывается вниз — опоздание за опозданием, внизу штамп «СЕГОДНЯ — ВОВРЕМЯ» ──
+const LOG = [['ПН', '08:40', '+40'], ['ВТ', '08:25', '+25'], ['СР', '09:10', '+70'], ['ЧТ', '08:15', '+15'], ['ПТ', '08:55', '+55'], ['ПН', '08:31', '+31'], ['ВТ', '08:48', '+48']];
+const AlishTag: React.FC<{ t: number; a: number; st: number }> = ({ t, a, st }) => { if (t < a) return null; const k = spr(t, a, { damping: 14, stiffness: 160 }); const s2 = spr(t, st, { damping: 9, stiffness: 260 });
+  const unroll = ease(t, a + .1, st - .15); const H = 210 + unroll * 560; const zz = Array.from({ length: 18 }, (_, i) => `${i * 25},${i % 2 ? 0 : 14}`).join(' ');
+  return (<div style={{ position: 'absolute', left: 60, top: 170, transform: `translateY(${(1 - k) * -120}px) rotate(${lerp(-9, -4, k)}deg)`, opacity: clamp(k * 1.5), filter: 'drop-shadow(0 18px 24px rgba(0,0,0,.65))' }}>
+    {/* щель турникета, из которой лезет лента */}<div style={{ width: 470, height: 34, borderRadius: 10, background: 'linear-gradient(#3a4256,#1a1f2c)', border: '2px solid #5a6478', position: 'relative', zIndex: 2 }}>
+      <div style={{ position: 'absolute', left: 20, top: 8, fontFamily: 'JBM', fontWeight: 800, fontSize: 16, color: '#ffd27a', letterSpacing: 2 }}>● МЕТРО · ТУРНИКЕТ 07</div></div>
+    <div style={{ marginLeft: 22, width: 426, height: H, overflow: 'hidden', background: 'linear-gradient(90deg,#efeadf,#fbf8f1 40%,#e9e3d6)', padding: '16px 22px 0', fontFamily: 'JBM', fontWeight: 700, color: '#1d1a16', position: 'relative' }}>
+      <div style={{ fontSize: 20, letterSpacing: 2, color: '#5a5448' }}>ЖУРНАЛ ВХОДОВ · КАРТА 4417</div>
+      <div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 52, marginTop: 4 }}>АЛИШЕР</div>
+      <div style={{ fontSize: 21, color: '#5a5448' }}>Калкаман → «Байконур» · 20 км</div>
+      <div style={{ borderTop: '3px dashed #9a9284', margin: '12px 0 8px' }} />
+      {LOG.map(([d, tm, late], i) => <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 27, lineHeight: 1.45 }}><span>{d} {tm}</span><span style={{ color: '#b3261e', fontWeight: 800 }}>опоздал {late}</span></div>)}
+      <div style={{ borderTop: '3px dashed #9a9284', margin: '8px 0 6px' }} />
+      <div style={{ fontSize: 27, fontWeight: 800 }}>ОПОЗДАНИЙ: <span style={{ color: '#b3261e' }}>47 из 47</span></div>
+    </div>
+    <svg width={470} height={16} style={{ display: 'block', marginLeft: 22 }}><polygon points={`0,0 ${zz} 426,0`} fill="#ece6d9" /></svg>
+    {t > st && <div style={{ position: 'absolute', left: 120, top: 520, transform: `rotate(-14deg) scale(${lerp(2.4, 1, s2)})`, opacity: clamp(s2 * 2), padding: '8px 16px', border: '6px solid #1f7a3a', borderRadius: 10, fontFamily: 'Unb', fontWeight: 900, fontSize: 40, color: '#1f7a3a', background: 'rgba(240,250,240,.55)', lineHeight: 1.05, textAlign: 'center' }}>СЕГОДНЯ<br />ВОВРЕМЯ</div>}
+  </div>); };
 export const Tag: React.FC<ShotP> = ({ t, T }) => { const br = Math.sin(t * 7) * .5 + .5; /* тяжёлое дыхание — плечи ходят */
   return (<AbsoluteFill><Close t={t} T={T} who="alish" expr={t < 2 ? 'shock' : 'worried'} look={[.3, .1]} s={2.0} y={720 + br * 10} bg={[1700, 860]} push={.08}
     arms={[{ hand: [-120, 560], pose: 'relaxed' }, { hand: [90, 380], pose: 'phone_grip', item: 'phone', wrist: -10, itemOn: 1, glow: '#dff0ff' }]} />

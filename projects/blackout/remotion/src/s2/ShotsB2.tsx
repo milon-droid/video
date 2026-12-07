@@ -6,6 +6,8 @@ import { Person, Who, Expr, LOOKS, lightOf } from '../s1/rig';
 import { CloseArm } from '../s1/arm';
 import { JetBody, JetFlame } from '../s1/ShotsB';
 import { CtaTags, Pulse } from '../s1/ShotsC';
+import { Note, Bubble, Spot, focus } from '../s1/CtaVariants';
+import { Img, staticFile } from 'remotion';
 import { WatchFace } from '../s1/ui';
 import { spr } from '../anim';
 import { Frame2, tk, ShotP } from './common2';
@@ -146,14 +148,15 @@ export const Cross: React.FC<ShotP> = ({ t, T }) => { const b3 = VO_AT('b3') - (
   </Street3D></g></Frame2></AbsoluteFill>); };
 
 // ── 18. ТАКСИ: Диас кидается к машине с шашечкой → внутри незнакомый старик → лицо Диаса падает ──
-export const Taxi: React.FC<ShotP> = ({ t, T }) => { const d5 = VO_AT('d5') - (T - t), a5 = VO_AT('a5') - (T - t) - .1;
-  if (t >= a5) return <Close t={t} T={T} who="dias" expr="sad" look={[-.4, .3]} s={1.95} bg={[1500, 900]} outfit="jacket" lt={a5} key2="tx" out />;
+export const Taxi: React.FC<ShotP> = ({ t, T }) => { const d5 = VO_AT('d5') - (T - t), a5 = VO_AT('al9') - (T - t) - .1, m2 = VO_AT('m2') - (T - t);
+  if (t >= a5) return <Close t={t} T={T} who="alish" expr="grin" look={[.4, .1]} s={1.95} bg={[1500, 900]} lt={a5} key2="tx" out
+    arms={[{ hand: [-90, 540], pose: 'relaxed' }, { hand: [120, 330], pose: 'phone_grip', item: 'phone', wrist: -20, itemOn: 1 }]} />;
   const c: Cam = PLATES.taxi.cam(t); const run = ease(t, 0, .9); const [jx, jy] = handheld(t, 5, 'tx');
-  const inside = t > d5 + .3;
+  const inside = t > d5 + .3; const gone = ease(t, m2 + .9, m2 + 1.8); /* водитель отказал и уехал */
   return (<AbsoluteFill><Frame2 bg="#05070e" id="tx"><g transform={`translate(${jx},${jy}) translate(640,1100) scale(${lerp(1, 1.5, ease(t, .6, 1.6))}) translate(-640,-1100)`}><Street3D id="taxi" t={t}>
     <Car c={c} X={-200} Z={2400} col="#2a2a30" t={t} id="tx" front={false} brake={1} />
-    <Car c={c} X={330} Z={1000} col="#f0f0ea" taxi t={t} id="tx" front={false} brake={1} inside="g2" />
-    {inside && (() => { const [x, y, k] = P(c)(330, -120, 1440); return <g><circle cx={x} cy={y} r={20 * k} fill="#8a6a50" /><path d={`M${x - 26 * k},${y - 10 * k} Q${x},${y - 34 * k} ${x + 26 * k},${y - 10 * k}`} fill="#d8d8d4" /></g>; })()}
+    <Car c={c} X={330} Z={1000 + gone * 1800} col="#f0f0ea" taxi t={t} id="tx" front={false} brake={gone > 0 ? 0 : 1} inside="g2" />
+    {inside && gone < .05 && (() => { const [x, y, k] = P(c)(330, -120, 1440); return <g><circle cx={x} cy={y} r={20 * k} fill="#8a6a50" /><path d={`M${x - 26 * k},${y - 10 * k} Q${x},${y - 34 * k} ${x + 26 * k},${y - 10 * k}`} fill="#d8d8d4" /></g>; })()}
     <InWorld c={c} who="dias" X={lerp(0, 170, run)} Z={lerp(330, 720, run)} t={t} walk={run < 1 ? 1.2 : 0} sp={3} back dark={.7} outfit="jacket" seed={1}
       arms={run >= 1 ? [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [150, 160 + (t > d5 - .2 && t < d5 + .3 ? Math.sin(t * 40) * 20 : 0)], pose: 'fist', hint: [1, -.2] }] : undefined} />
   </Street3D></g></Frame2></AbsoluteFill>); };
@@ -279,9 +282,24 @@ export const End2: React.FC<ShotP & { cta?: number }> = ({ t, cta = 0 }) => { co
     </g>
     <text x={540} y={1800} textAnchor="middle" fontFamily="Unb" fontWeight={800} fontSize={54} fill="#f4f1ea" letterSpacing={4} opacity={cta ? 0 : win(t, 1.2, 9)}>ЧАСТЬ 3 →</text>
   </svg><Pulse t={t} bpm={150} o={.6} /></AbsoluteFill>); };
-// CTA: бирки-голосование на ниточках поверх титра (как доска дела с.1)
-const CTA2 = [{ at: .1, y: 330, ic: '♥', big: 'ЛАЙК', small: 'если прыгать влево', stamp: 'ВЛЕВО', col: '#d62a4a' },
-  { at: .55, y: 820, ic: '💬', big: 'КОММЕНТ', small: 'если вправо', stamp: 'ВПРАВО', col: '#b3261e' },
-  { at: 1.0, y: 1310, ic: '🔔', big: 'ПОДПИСКА', small: 'чтобы не пропустить часть 3', stamp: '+1', col: '#2a5ab3' }];
-export const Cta2: React.FC<ShotP> = ({ t, T, dur }) => (<AbsoluteFill><End2 t={2.4 + t} T={T} dur={dur} cta={ease(t, 0, .45)} />
-  <AbsoluteFill><CtaTags t={t} items={CTA2 as any} /></AbsoluteFill></AbsoluteFill>);
+// CTA (v5): как доска дела с.1 — титр уезжает вверх, ночная улица становится доской: фото самосвала, улики, переписка, красные нитки; бирки без «влево / вправо»
+const CTA2 = [{ at: .1, y: 330, ic: '♥', big: 'ЛАЙК', small: 'если ждёшь часть 3', stamp: 'ЖДУ', col: '#d62a4a' },
+  { at: .55, y: 820, ic: '💬', big: 'КОММЕНТ', small: 'почему отказали даже тормоза?', stamp: 'ВЕРСИЯ?', col: '#b3261e' },
+  { at: 1.0, y: 1310, ic: '🔔', big: 'ПОДПИСКА', small: 'чтобы не пропустить', stamp: '+1', col: '#2a5ab3' }];
+const Paper: React.FC<{ lines: string[]; red?: string }> = ({ lines, red }) => (<div style={{ background: 'linear-gradient(170deg,#f2ecdc,#ddd2b8)', padding: '14px 18px', fontFamily: 'JBM', fontWeight: 800, fontSize: 27, color: '#2a1d10', lineHeight: 1.2 }}>
+  {lines.map((l, i) => <div key={i}>{l}</div>)}{red && <div style={{ marginTop: 6, color: '#b3261e', fontSize: 25 }}>{red}</div>}</div>);
+export const Cta2: React.FC<ShotP> = ({ t, T, dur }) => { const L = .35, tt = t - L, k = ease(t, 0, L + .1);
+  const thread = (x1: number, y1: number, x2: number, y2: number, at: number) => { const q = ease(tt, at, at + .4); return <line x1={x1} y1={y1} x2={lerp(x1, x2, q)} y2={lerp(y1, y2, q)} stroke="#c3141e" strokeWidth={4} opacity={.85} />; };
+  return (<AbsoluteFill style={{ background: '#000' }}><End2 t={2.4 + t} T={T} dur={dur} cta={k} />
+    <AbsoluteFill style={{ background: 'rgba(0,0,0,.38)', opacity: k }} />
+    {tt > -.2 && <>
+      <Note x={40} y={60} r={-6} w={260} t={tt} at={.8}><div style={{ background: '#e8e4da', padding: '12px 12px 44px' }}>
+        <Img src={staticFile('s3d/plates/truck/070.jpeg')} style={{ width: 236, height: 200, objectFit: 'cover', display: 'block', filter: 'contrast(1.15) brightness(1.3)' }} />
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 10, textAlign: 'center', fontFamily: 'JBM', fontWeight: 800, fontSize: 22, color: '#2a1d10' }}>НАЗАРБАЕВА · 20:42</div></div></Note>
+      <Note x={610} y={600} r={4} w={400} t={tt} at={.4}><Paper lines={['Аварийка —', 'на аккумуляторе.']} red="погасла. не должна" /></Note>
+      <Note x={60} y={1085} r={-4} w={420} t={tt} at={.65}><Paper lines={['Педаль тормоза —', 'в пол.']} red="у машин свой ток. пока." /></Note>
+      <Note x={70} y={1580} r={-3} w={420} t={tt} at={.9}><Bubble out text={['Аружан, ты где?']} st="✕ не доставлено · 20:42" /></Note>
+      <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>{thread(810, 600, 270, 1085, .7)}{thread(270, 1085, 280, 1580, .95)}{thread(810, 600, 170, 60, 1.15)}</svg>
+      <Spot t={tt} /><CtaTags t={tt} foc={focus(tt)} pin items={CTA2 as any} />
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 1760, textAlign: 'center', fontFamily: 'Unb', fontWeight: 800, fontSize: 36, color: '#e5383b', letterSpacing: 6, opacity: win(tt, 4.1, 4.4), textShadow: '0 0 18px rgba(0,0,0,.9)' }}>БЛЭКАУТ · ЧАСТЬ 3 СКОРО</div></>}
+  </AbsoluteFill>); };

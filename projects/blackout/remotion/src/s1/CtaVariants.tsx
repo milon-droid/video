@@ -15,13 +15,13 @@ export const CTA_T = 5.15; // V7f-2: «ровно 3:00» — свет по би�
 export const LEAD = { door: .35, board: .35, peep: 1.25 } as const; // переход: надпись уезжает / наезд в глазок
 export const ctaVDur = (v: keyof typeof LEAD) => CT + LEAD[v] + CTA_T;
 const FOC_AT = [1.4, 2.3, 3.2], ALL_AT = 4.1;
-const focus = (t: number) => {
+export const focus = (t: number) => {
   if (t < FOC_AT[0] - .2) return [1, 1, 1];
   const all = ease(t, ALL_AT - .2, ALL_AT + .2);
   return [0, 1, 2].map(i => { const on = ease(t, FOC_AT[i] - .18, FOC_AT[i] + .18) * (1 - (i < 2 ? ease(t, FOC_AT[i + 1] - .18, FOC_AT[i + 1] + .18) : 0)); return Math.max(on, all); });
 };
 // световое пятно: едет к той бирке, что в фокусе
-const Spot: React.FC<{ t: number; col?: string }> = ({ t, col = '255,214,150' }) => {
+export const Spot: React.FC<{ t: number; col?: string }> = ({ t, col = '255,214,150' }) => {
   const f = focus(t); const sum = f[0] + f[1] + f[2]; const y = sum ? f.reduce((s, v, i) => s + v * (CTA_ITEMS[i].y + 95), 0) / sum : 920;
   const all = ease(t, ALL_AT - .2, ALL_AT + .2), k = win(t, FOC_AT[0] - .3, FOC_AT[0]);
   return <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: k,
@@ -39,10 +39,10 @@ const OnDoor: React.FC<{ t: number }> = ({ t }) => { const tt = t - CT - LEAD.do
   </AbsoluteFill>); };
 
 // ── C. Дверь — доска дела: бирки и переписка приколоты к двери, связаны красной нитью ──
-const Note: React.FC<{ x: number; y: number; r: number; w: number; t: number; at: number; children: React.ReactNode }> = ({ x, y, r, w, t, at, children }) => (
+export const Note: React.FC<{ x: number; y: number; r: number; w: number; t: number; at: number; children: React.ReactNode }> = ({ x, y, r, w, t, at, children }) => (
   <div style={{ position: 'absolute', left: x, top: y, width: w, transform: `rotate(${r}deg) scale(${lerp(1.15, 1, ease(t, at, at + .25))})`, opacity: ease(t, at, at + .2), boxShadow: '0 10px 24px rgba(0,0,0,.7)' }}>{children}
     <div style={{ position: 'absolute', left: '50%', top: -12, width: 26, height: 26, marginLeft: -13, borderRadius: 13, background: 'radial-gradient(circle at 35% 35%, #ffd36a, #a3780e 70%)', boxShadow: '0 4px 6px rgba(0,0,0,.6)' }} /></div>);
-const Bubble: React.FC<{ text: string[]; out?: boolean; st?: string }> = ({ text, out, st }) => (
+export const Bubble: React.FC<{ text: string[]; out?: boolean; st?: string }> = ({ text, out, st }) => (
   <div style={{ background: '#17212b', padding: '16px 18px', fontFamily: 'Int', fontSize: 28, color: '#e9eef3', lineHeight: 1.25 }}>
     <div style={{ background: out ? '#2b5278' : '#182533', borderRadius: 18, padding: '12px 16px' }}>{text.map((l, i) => <div key={i}>{l}</div>)}
       {st && <div style={{ marginTop: 6, fontSize: 22, color: '#ff6b6b', fontWeight: 700 }}>{st}</div>}</div></div>);

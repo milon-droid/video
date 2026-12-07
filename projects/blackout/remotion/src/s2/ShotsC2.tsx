@@ -11,7 +11,8 @@ import { Street3D } from './sets2';
 import { PLATES, loc, A_RB, A_BB, BABU_XZ } from './plates';
 import { Close } from './ShotsA2';
 import { MapShot2 } from './Map2';
-import { Depth } from './ShotsB2';
+import { Depth, Freeze } from './ShotsB2';
+import { PlateImg } from './sets2';
 
 const OUT = (w: Who) => (w === 'dias' ? 'jacket' : undefined) as any;
 const Glow: React.FC<{ x: number; y: number; r: number; col: string; o: number }> = ({ x, y, r, col, o }) => <circle cx={x} cy={y} r={r} fill={col} opacity={o} style={{ filter: `blur(${Math.max(4, r * .35)}px)`, mixBlendMode: 'screen' } as any} />;
@@ -101,3 +102,34 @@ export const STREET_SIGN: Record<string, [string, string]> = { bait: ['БАЙТ�
 export const StreetSign: React.FC<{ k: string; t: number }> = ({ k, t }) => { const o = ease(t, 0, .25) * (1 - ease(t, 2.2, 2.5)); if (o <= 0) return null; const [a, b] = STREET_SIGN[k];
   return (<div style={{ position: 'absolute', left: 60, top: 150, padding: '14px 26px', borderRadius: 10, background: '#1f4fa8', border: '4px solid #f2f4f8', boxShadow: '0 8px 24px rgba(0,0,0,.5)', opacity: o, transform: `translateX(${(1 - ease(t, 0, .3)) * -60}px)`, fontFamily: 'Inter', color: '#fff' }}>
     <div style={{ fontSize: 40, fontWeight: 900, letterSpacing: 1 }}>{a}</div><div style={{ fontSize: 28, fontWeight: 700, opacity: .9 }}>{b}</div></div>); };
+
+// ── 0. ХУК-ФЛЕШФОРВАРД: секунда из кульминации (фары, «Диас! Беги!») → перемотка → «38 МИНУТ НАЗАД» ──
+export const FF: React.FC<ShotP> = ({ t, T, dur }) => { const rw = ease(t, 1.15, 1.45); const cardO = ease(t, 1.2, 1.3);
+  return (<AbsoluteFill style={{ background: '#000' }}>
+    <AbsoluteFill style={{ transform: `translateY(${Math.sin(t * 90) * 30 * rw}px) scaleY(${1 + rw * .08})`, filter: `saturate(${1 - rw * .7}) contrast(${1 + rw * .4})` }}><Freeze t={.9 + t * .9 - rw * 1.2} T={T} dur={dur} /></AbsoluteFill>
+    {/* полосы перемотки (как на кассете) */}{rw > 0 && Array.from({ length: 7 }, (_, i) => { const y = ((hash(i) * 1920 + t * 2600 * (1 + hash(i + 3))) % 2100) - 90; return <div key={i} style={{ position: 'absolute', left: 0, right: 0, top: y, height: 14 + hash(i + 5) * 40, background: 'rgba(255,255,255,.55)', filter: 'blur(3px)', opacity: rw }} />; })}
+    <AbsoluteFill style={{ background: '#05070e', opacity: cardO * .88 }} />
+    <div style={{ position: 'absolute', left: 0, right: 0, top: 820, textAlign: 'center', opacity: cardO, fontFamily: 'Unb', fontWeight: 900, color: '#f4f1ea' }}>
+      <div style={{ fontSize: 40, letterSpacing: 8, color: '#e5383b' }}>◀◀ 20:42 → 20:04</div>
+      <div style={{ fontSize: 92, marginTop: 18, lineHeight: 1.05 }}>38 МИНУТ<br />НАЗАД</div></div>
+  </AbsoluteFill>); };
+
+// ── ЗВОНОК АРУЖАН: экран Диаса на улице — «Вызов…» → «Нет сети» ──
+export const DCall: React.FC<ShotP> = ({ t }) => { const [hx, hy] = handheld(t, 3, 'dc'); const fail = t > 1.9; const ring = (t * 1.4) % 1;
+  const st = fail ? 'Нет сети · вызов не удался' : 'Вызов' + '...'.slice(0, 1 + Math.floor(t * 3) % 3);
+  return (<AbsoluteFill style={{ background: '#03050b' }}>
+    <AbsoluteFill style={{ filter: 'blur(16px) brightness(.9)', transform: 'scale(1.15)' }}><svg width={1080} height={1920}><PlateImg id="worry" t={2} /></svg></AbsoluteFill>
+    <div style={{ position: 'absolute', left: 170 + hx, top: 230 + hy, width: 740, height: 1500, borderRadius: 90, background: '#0b0f1a', border: '14px solid #1c2130', boxShadow: '0 40px 80px rgba(0,0,0,.7), 0 0 160px rgba(120,160,255,.25)', overflow: 'hidden', transform: `rotate(-3deg) scale(${1 + .04 * ease(t, 0, 2.5)})` }}>
+      <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 25%, #3a2a4a 0%, #0b0f1a 70%)' }} />
+      <div style={{ position: 'absolute', top: 40, left: 50, right: 50, display: 'flex', justifyContent: 'space-between', fontFamily: 'Int', fontWeight: 700, fontSize: 30, color: '#e9eef3' }}><span>20:14</span><span style={{ color: '#ff6b6b' }}>✕ нет сети</span></div>
+      <div style={{ position: 'absolute', top: 260, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}>
+        {!fail && [0, 1].map(i => { const a = (ring + i * .5) % 1; return <div key={i} style={{ position: 'absolute', top: 110 - a * 110, width: 220 + a * 220, height: 220 + a * 220, marginTop: 0, borderRadius: '50%', border: '4px solid #ff8ab0', opacity: (1 - a) * .7 }} />; })}
+        <div style={{ position: 'relative', top: 110, width: 220, height: 220, borderRadius: 110, background: 'linear-gradient(135deg,#ff8ab0,#b04a8a)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Unb', fontWeight: 900, fontSize: 110, color: '#fff' }}>А</div></div>
+      <div style={{ position: 'absolute', top: 640, left: 0, right: 0, textAlign: 'center', fontFamily: 'Unb', fontWeight: 900, fontSize: 72, color: '#fff' }}>Аружан ❤</div>
+      <div style={{ position: 'absolute', top: 740, left: 0, right: 0, textAlign: 'center', fontFamily: 'Int', fontWeight: 700, fontSize: 38, color: fail ? '#ff6b6b' : '#c8d2f0' }}>{st}</div>
+      <div style={{ position: 'absolute', top: 820, left: 0, right: 0, textAlign: 'center', fontFamily: 'JBM', fontWeight: 700, fontSize: 28, color: '#7a86a8' }}>попытка 14</div>
+      <div style={{ position: 'absolute', bottom: 150, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}><div style={{ width: 170, height: 170, borderRadius: 85, background: '#e5383b', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 80, color: '#fff', transform: `rotate(135deg) scale(${fail ? 1 + .1 * Math.sin(t * 20) : 1})` }}>✆</div></div>
+    </div>
+    {/* палец Диаса жмёт «позвонить» снова */}
+    <div style={{ position: 'absolute', left: 470 + hx, top: lerp(1900, 1560, ease(t, 1.95, 2.2)) + hy, width: 150, height: 400, borderRadius: 75, background: 'linear-gradient(90deg,#b98a6a,#d8a684)', opacity: t > 1.95 ? 1 : 0 }} />
+  </AbsoluteFill>); };
