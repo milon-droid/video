@@ -127,7 +127,7 @@ export const Gulp: React.FC<ShotP> = ({ t, T }) => { const sip = ease(t, .3, .7)
 // ── 5. ВОСПОМИНАНИЕ: вагон метро — резкое торможение, люди валятся, лампы гаснут рядами. Холодная «плёнка». ──
 const Film: React.FC<{ t: number; children: React.ReactNode; glitch?: boolean }> = ({ t, children, glitch }) => { const fl = .9 + .1 * noise('flm', t, 18);
   return (<AbsoluteFill style={{ background: '#000' }}>
-    <AbsoluteFill style={{ filter: `grayscale(.55) sepia(.15) hue-rotate(170deg) brightness(${fl}) contrast(1.08)`, transform: glitch ? `translateX(${Math.sin(t * 300) * 24}px)` : undefined }}>{children}</AbsoluteFill>
+    <AbsoluteFill style={{ filter: `grayscale(.2) sepia(.3) brightness(${fl * 1.08}) contrast(1.1)` /* v5: воспоминание тёплое, не серое */, transform: glitch ? `translateX(${Math.sin(t * 300) * 24}px)` : undefined }}>{children}</AbsoluteFill>
     <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}><defs><filter id="flG"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves={2} seed={Math.floor(t * 24) % 40} /><feColorMatrix type="saturate" values="0" /></filter></defs>
       <rect width={1080} height={1920} filter="url(#flG)" opacity={.13} style={{ mixBlendMode: 'overlay' } as any} />
       {[0, 1].map(i => <rect key={i} x={(hash(Math.floor(t * 12) + i * 7) * 1080)} y={0} width={2} height={1920} fill="#fff" opacity={.12} />)}
@@ -197,11 +197,11 @@ export const Tunnel: React.FC<ShotP> = ({ t }) => { const c: Cam = { x: 0, y: -1
   const R = 280, arc = (i: number, z: number, r = R) => { const a = Math.PI + i / 12 * Math.PI; return p(Math.cos(a) * r, -R * .9 + Math.sin(a) * R * .9 - 40, z); };
   const torchAt = (z: number) => clamp(1 - Math.min(...[0, 1, 2, 3, 4, 5].map(i => Math.abs(z - (230 + i * 330 + t * 70)))) / 500);
   const rings: React.ReactNode[] = []; for (let z = 4200; z > c.z + 60; z -= 150) { const z2 = z + 150; const k = clamp(1 - (z - c.z) / 4000); const lt = torchAt(z) * k;
-    for (let i = 0; i < 12; i++) { const col = mix(mix('#141820', '#4a5262', lt * .9 + k * .2), '#000000', i > 3 && i < 8 ? .25 : 0);
+    for (let i = 0; i < 12; i++) { const col = mix(mix('#141820', '#7a5e40', lt * .9 + k * .2), '#000000', i > 3 && i < 8 ? .25 : 0);
       rings.push(<path key={z + '-' + i} d={poly([arc(i, z), arc(i + 1, z), arc(i + 1, z2), arc(i, z2)])} fill={col} stroke={mix('#06080c', '#1a1e26', k)} strokeWidth={Math.max(.5, 3 * arc(i, z)[2])} />); }
     // нижняя часть стен (вертикальные) и полотно
-    [-1, 1].forEach(sx => rings.push(<path key={'w' + z + sx} d={poly([p(sx * R, -R * .9 - 40, z), p(sx * R, 0, z), p(sx * R, 0, z2), p(sx * R, -R * .9 - 40, z2)])} fill={mix('#10141a', '#3a404c', lt * .8 + k * .15)} />));
-    rings.push(<path key={'g' + z} d={poly([p(-R, 0, z), p(R, 0, z), p(R, 0, z2), p(-R, 0, z2)])} fill={mix('#0c0e12', '#3a3836', lt * .7 + k * .2)} />);
+    [-1, 1].forEach(sx => rings.push(<path key={'w' + z + sx} d={poly([p(sx * R, -R * .9 - 40, z), p(sx * R, 0, z), p(sx * R, 0, z2), p(sx * R, -R * .9 - 40, z2)])} fill={mix('#10141a', '#5e4a36', lt * .8 + k * .15)} />));
+    rings.push(<path key={'g' + z} d={poly([p(-R, 0, z), p(R, 0, z), p(R, 0, z2), p(-R, 0, z2)])} fill={mix('#0c0e12', '#5a4630', lt * .7 + k * .2)} />);
     if (z % 300 === 0) { const a = p(-120, -4, z), b = p(120, -4, z); rings.push(<path key={'sl' + z} d={`M${a[0]},${a[1]} L${b[0]},${b[1]}`} stroke={mix('#0a0c10', '#5a4a3a', lt + k * .3)} strokeWidth={Math.max(1, 22 * a[2])} />); }
     // кабели на кронштейнах по левой стене
     [0, 1, 2].forEach(j => { const a = p(-R + 8, -150 - j * 22, z), b = p(-R + 8, -150 - j * 22 + 6, z2); rings.push(<path key={'cb' + z + j} d={`M${a[0]},${a[1]} Q${(a[0] + b[0]) / 2},${(a[1] + b[1]) / 2 + 10 * a[2]} ${b[0]},${b[1]}`} stroke={mix('#050608', '#2a2a30', lt)} strokeWidth={Math.max(1, 7 * a[2])} fill="none" />); }); }
@@ -210,11 +210,14 @@ export const Tunnel: React.FC<ShotP> = ({ t }) => { const c: Cam = { x: 0, y: -1
   const people = [0, 1, 2, 3, 4, 5].map(i => ({ X: (i % 2 ? 55 : -45) + hash(i) * 20, Z: 230 + i * 330 + t * 70, sd: i }));
   const dist = p(0, -200, 3600);
   return (<Film t={t}><AbsoluteFill style={{ background: '#020305' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}><Frame2Defs />
-    {/* платформа вдали: слабый отсвет фонариков */}<ellipse cx={dist[0]} cy={dist[1]} rx={180} ry={120} fill="#9ab0d0" opacity={.18} style={{ filter: 'blur(30px)' }} />
+    {/* платформа вдали: слабый отсвет фонариков */}<ellipse cx={dist[0]} cy={dist[1]} rx={180} ry={120} fill="#ffb870" opacity={.25} style={{ filter: 'blur(30px)' }} />
     {rings}{rail(-75)}{rail(75)}<rect x={sig[0] - 10 * sig[2]} y={sig[1]} width={20 * sig[2]} height={50 * sig[2]} fill="#0a0a0c" /><circle cx={sig[0]} cy={sig[1] + 14 * sig[2]} r={6 * sig[2]} fill="#3a1010" />
     {[...people].sort((a, b) => b.Z - a.Z).map(q => <g key={q.sd}><InWorld c={c} who={(['c4', 'c1', 'g4', 'alish', 'c3', 'c2'] as Who[])[q.sd]} X={q.X} Z={q.Z} t={t} walk={.8} ph={q.sd * .37} back dark={.75} seed={q.sd} phone={q.sd % 2 ? 1 : -1} />
-      {(() => { const [x, y] = p(q.X + 40, -120, q.Z), f = p(q.X * .6, 0, q.Z + 380); return <g><ellipse cx={f[0]} cy={f[1]} rx={90 * f[2]} ry={22 * f[2]} fill="#dfeaff" opacity={.12} style={{ filter: 'blur(8px)', mixBlendMode: 'screen' } as any} />
+      {(() => { const [x, y] = p(q.X + 40, -120, q.Z), f = p(q.X * .6, 0, q.Z + 380); return <g><ellipse cx={f[0]} cy={f[1]} rx={90 * f[2]} ry={22 * f[2]} fill="#ffd9a0" opacity={.3} style={{ filter: 'blur(8px)', mixBlendMode: 'screen' } as any} />
         <Torch x={x} y={y} ang={Math.atan2(f[1] - y, f[0] - x)} len={Math.hypot(f[1] - y, f[0] - x) * 1.1} w={.2} id={'tn' + q.sd} o={.6} /></g>; })()}</g>)}
+    {/* v5: пыль в лучах фонариков и блик на рельсах */}{Array.from({ length: 40 }, (_, i) => { const q = people[i % 6]; const [x, y, k] = p(q.X + (hash(i) - .5) * 160, -40 - hash(i + 1) * 180, q.Z + 80 + hash(i + 2) * 300); const dy = Math.sin(t * 1.5 + i) * 8 * k;
+      return <circle key={'ds' + i} cx={x} cy={y + dy} r={Math.max(.8, 2.4 * k)} fill="#ffe2b0" opacity={.55} />; })}
+    {people.map(q => [-75, 75].map(X => { const a = p(X, -10, q.Z + 150), b = p(X, -10, q.Z + 500); return <path key={'rh' + q.sd + X} d={`M${a[0]},${a[1]} L${b[0]},${b[1]}`} stroke="#ffd59a" strokeWidth={Math.max(1.5, 5 * a[2])} opacity={.7} />; }))}
     {/* капли с потолка */}{Array.from({ length: 6 }, (_, i) => { const a = ((t * 1.3 + hash(i)) % 1); return <rect key={i} x={200 + hash(i + 3) * 680} y={300 + a * 1200} width={2} height={18} fill="#9ab0c8" opacity={.4 * (1 - a)} />; })}
   </svg></AbsoluteFill></Film>); };
 

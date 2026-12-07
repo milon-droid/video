@@ -22,8 +22,13 @@ export const MAPS: Record<string, MapShot> = {
   map2: { v0: { cx: 60, cz: -150, s: 1.6 }, v1: { cx: 300, cz: -40, s: 1.25 }, s0: 160, s1: AT_ABAY, title: 'ПРОСПЕКТ АБАЯ', sub: `пройдено ${km(AT_ABAY)} км · осталось ${km(ROUTE_LEN - AT_ABAY)} км` },
   map3: { v0: { cx: 760, cz: 900, s: .52 }, v1: { cx: 1430, cz: 2150, s: .85 }, s0: AT_ABAY + 40, s1: AT_GOGOL, title: 'ПРОСПЕКТ НАЗАРБАЕВА', sub: `до Арбата ${Math.round(ROUTE_LEN - AT_GOGOL)} м` },
 };
+// v5: карта плотнее — ориентиры и районы (те же координаты, что в scripts/citymap.py: O = 43.24104, 76.92737)
+const ll = (lat: number, lon: number): XZ => [(lon - 76.92737) * 111320 * Math.cos(43.24104 * Math.PI / 180), (lat - 43.24104) * 110540];
+const LM: [string, XZ][] = [['Кок-Тобе', ll(43.2330, 76.9770)], ['Парк 28 панфиловцев', ll(43.2590, 76.9530)], ['Зелёный базар', ll(43.2650, 76.9500)], ['пл. Республики', ll(43.2380, 76.9450)],
+  ['ЦПКиО', ll(43.2600, 76.9650)], ['КБТУ', ll(43.2550, 76.9430)], ['гост. «Казахстан»', ll(43.2440, 76.9580)]];
+const DIST: [string, XZ][] = [['АЛМАЛИНСКИЙ', ll(43.2560, 76.9080)], ['МЕДЕУСКИЙ', ll(43.2520, 76.9700)], ['БОСТАНДЫКСКИЙ', ll(43.2250, 76.9150)]];
 const W = (k: string) => (k === 'primary' || k === 'trunk' ? 7 : k === 'secondary' ? 4.5 : k === 'pedestrian' ? 3 : 2.6);
-const C = (k: string) => (k === 'primary' || k === 'trunk' ? '#7a88b4' : k === 'secondary' ? '#5e6a96' : k === 'pedestrian' ? '#9a8a5a' : '#46507a');
+const C = (k: string) => (k === 'primary' || k === 'trunk' ? '#8a98c4' : k === 'secondary' ? '#6e7aa8' : k === 'pedestrian' ? '#b09a62' : '#56608c');
 const ON_ROUTE: [string, string, XZ][] = [['Байтұрсын', 'ул. Байтурсынова', [70, -170]], ['Абай', 'пр. Абая', [900, 60]], ['Назарбаев', 'пр. Назарбаева', [1620, 1250]]];
 
 export const MapShot2: React.FC<{ id: string; t: number; dur: number }> = ({ id, t, dur }) => {
@@ -43,6 +48,9 @@ export const MapShot2: React.FC<{ id: string; t: number; dur: number }> = ({ id,
       {/* горы — на юге (внизу карты) */}<g transform={`translate(0,${Y([0, -1400])})`}><rect x={0} y={-260} width={1080} height={2400} fill="url(#mpMt)" />
         <path d="M0,-40 L120,-150 L210,-90 L330,-230 L450,-120 L560,-260 L700,-110 L820,-210 L940,-100 L1080,-180 L1080,40 L0,40Z" fill="#2a3452" />
         <path d="M300,-210 L330,-230 L362,-200 L342,-206Z M530,-236 L560,-260 L592,-228 L566,-234Z M790,-192 L820,-210 L850,-186Z" fill="#dfe6f6" opacity={.85} /></g>
+      {DIST.map(([n, p], i) => <text key={'ds' + i} x={X(p)} y={Y(p)} fill="#5a6a9e" fontSize={Math.min(60, Math.max(30, 90 * v.s))} fontWeight={900} letterSpacing={8} textAnchor="middle" opacity={.9}>{n}</text>)}
+      {LM.map(([n, p], i) => <g key={'lm' + i}><circle cx={X(p)} cy={Y(p)} r={9} fill="#c8d2f0" stroke="#070b18" strokeWidth={3} />
+        <text x={X(p) + 16} y={Y(p) + 9} fill="#aab6dc" fontSize={25} fontWeight={700} stroke="#070b18" strokeWidth={7} paintOrder="stroke">{n}</text></g>)}
       {/* где может быть Аружан: такси ехало к кафе на Арбате */}
       <circle cx={X(M.cafe as XZ)} cy={Y(M.cafe as XZ)} r={Math.min(200, Math.max(60, 300 * v.s)) * (1 + .06 * pulse)} fill="#ff4d8a" opacity={.1 + .05 * pulse} stroke="#ff4d8a" strokeWidth={3} strokeDasharray="14 10" />
       {/* маршрут: пройдено — сплошная, впереди — пунктир */}

@@ -34,8 +34,8 @@ export const Worry: React.FC<ShotP> = ({ t, T }) => { const c = PLATES.worry.cam
   const far = Array.from({ length: 14 }, (_, i) => { const other = i % 3 !== 0; const X = other ? 1900 + hash(i + 3) * 380 : -380 + hash(i + 5) * 300; const Z = 900 + hash(i + 7) * 5200;
     return { z: Z, el: <g key={'f' + i}><Walker c={c} X={X} Z={Z} t={t} seed={i + 20} phone={i % 2 === 0} dir={hash(i) > .5 ? 1 : -1} /></g> }; });
   // v5: машина с включёнными фарами у бордюра, вокруг — кучка людей слушает радио (живой тёплый свет)
-  const C0 = PLATES.worry.cam(0).z; const car = { z: C0 + 2600, el: <g key="rc"><HeadBeam c={c} X={640} Z={C0 + 2600} id="wr" len={1500} o={1.2} /><Car c={c} X={640} Z={C0 + 2600} col="#7a3a2a" t={t} id="wr" on={1} /></g> };
-  const group = ([['c2', 380, 2450], ['c3', 470, 2300], ['c1', 300, 2350]] as [Who, number, number][]).map(([w, X, d], i) => ({ z: C0 + d, el: <InWorld key={'g' + i} c={c} who={w} X={X} Z={C0 + d} t={t} seed={40 + i} dark={.5} expr="worried" look={[.8, .1]} back={i === 1} /> }));
+  const C0 = PLATES.worry.cam(0).z; const car = { z: C0 + 1700, el: <g key="rc"><HeadBeam c={c} X={560} Z={C0 + 1700} id="wr" len={1500} o={1.2} /><Car c={c} X={560} Z={C0 + 1700} col="#7a3a2a" t={t} id="wr" on={1} /></g> };
+  const group = ([['c2', 330, 1580], ['c3', 420, 1450], ['c1', 250, 1500]] as [Who, number, number][]).map(([w, X, d], i) => ({ z: C0 + d, el: <InWorld key={'g' + i} c={c} who={w} X={X} Z={C0 + d} t={t} seed={40 + i} dark={.5} expr="worried" look={[.8, .1]} back={i === 1} /> }));
   return (<AbsoluteFill><Frame2 bg="#05070e" id="wr"><Street3D id="worry" t={t} bright={1.35}>
     <Depth items={[...far, car, ...group, woman, searcher, pair('alik', -250, 420, 2), pair('alish', -60, 450, 3), pair('dias', -230, 270, 0), pair('beka', -40, 300, 1)]} />
   </Street3D></Frame2></AbsoluteFill>); };

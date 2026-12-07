@@ -78,26 +78,26 @@ export const SPEC = [
   ['stairs', 3.6, [['n4', .5]], [[0, 'steps', .7, { dur: 4 }], [.6, 'flash', .3], [1.9, 'creak', .25]], { clock: '20:06', net: 0 }],
   ['yard', 4.2, [['n5', 2.0]], [[0, 'oc-DOORMetl_HatchOpen_OS_01', .4], [.3, 'wind', .2, { dur: 4.5 }], [1.5, 'bass-rumble-medium', .35], [1.6, 'jet', .45, { dur: 3.2, peak: 1 }]], { clock: '20:07', net: 0 }],
   ['jet', 3.6, [['n6', .7], ['a4', AF('n6', .2)]], [[0, 'jet', .8, { dur: 4, peak: .3 }], [.2, 'impact-heavy-hard', .3], [.3, 'tinkle', .4], [.5, 'leaves', .35, { dur: 1.6 }], [.9, 'crowd', .5, { dur: 3 }]], { clock: '20:08', net: 0 }],
-  ['map1', 4.4, [['nm', .7]], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:08', net: 0 }],
+  ['map1', 4.4, [['nm', .7]], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:08', net: 0, capTop: 1180 }],
   ['worry', 3.6, [['w1', .5], ['w2', AF('w1', .25)]], [[0, 'crowd', .3, { dur: 6 }], [0, 'steps', .45, { dur: 6 }], [.2, 'wind', .12, { dur: 6 }]], { clock: '20:14', net: 0, street: 'bait' }],
   ['dcall', 2.0, [['d7', .9]], [[0, 'crowd', .2, { dur: 3 }], [.1, 'click-tap-firm', .4], [.3, 'phone-keypad', .3], [1.9, 'oc-UIAlert_CasualPopsError_OS_01', .35]], { clock: '20:14', net: 0, capTop: 1700 }],
   ['bwatch', 2.0, [['b4', .9]], [[0, 'crowd', .25, { dur: 4 }], [.2, 'watchTap', .4], [.4, 'oc-UIAlert_CasualPopsError_OS_01', .35], [.5, 'bsb-heartbeat-fast', .4, { dur: 2.6 }]], { clock: '20:14', net: 0 }],
-  ['map2', 2.4, [], [[0, 'whoosh-fast-soft', .3], [.8, 'swipe-medium-soft', .3], [1.6, 'click-tap-firm', .25]], { clock: '20:22', net: 0 }],
+  ['map2', 2.4, [], [[0, 'whoosh-fast-soft', .3], [.8, 'swipe-medium-soft', .3], [1.6, 'click-tap-firm', .25]], { clock: '20:22', net: 0, capTop: 1180 }],
   ['avenue', 3.8, [['n7', .3]], [[0, 'crowd', .55, { dur: 4.2 }], [.4, 'horn', .25, { dur: .6 }], [1.9, 'horn', .18, { dur: .4 }], [2.8, 'horn', .2, { dur: .8 }]], { clock: '20:22', net: 0, street: 'abay' }],
   ['cross', 2.0, [['m1', .9], ['b3', AF('m1', .2)]], [[0, 'crowd', .45, { dur: 4.5 }], [.15, 'screech', .5], [.4, 'hornLong', .55, { dur: 1.0 }]], { clock: '20:23', net: 0 }],
-  ['taxi', 2.0, [['d5', .9], ['m2', AF('d5', .2)], ['al9', AF('m2', .35)]], [[0, 'crowd', .35, { dur: 5 }], [0, 'run', .6, { dur: .9 }], [.85, 'knockGlass', .6], [1.05, 'knockGlass', .5]], { clock: '20:23', net: 0, capTop: 560 }],
+  ['taxi', 2.0, [['d5', .9], ['m2', AF('d5', .2)], ['al9', AF('m2', .35)]], [[0, 'crowd', .35, { dur: 5 }], [0, 'run', .6, { dur: .9 }], [.85, 'knockGlass', .6], [1.05, 'knockGlass', .5], [2.6, 'carPass', .5]], { clock: '20:23', net: 0, capTop: 560 }],
   ['cars', 2.0, [['al7', .3], ['a6', AF('al7', .25)]], [[0, 'crowd', .2, { dur: 5 }], [.5, 'carPass', .35], [2.0, 'carPass', .3]], { clock: '20:24', net: 0 }],
-  ['map3', 2.4, [['a10', .9]], [[0, 'whoosh-fast-soft', .3], [.8, 'swipe-medium-soft', .3], [1.6, 'click-tap-firm', .25]], { clock: '20:41', net: 0 }],
+  ['map3', 2.4, [['a10', .9]], [[0, 'whoosh-fast-soft', .3], [.8, 'swipe-medium-soft', .3], [1.6, 'click-tap-firm', .25]], { clock: '20:41', net: 0, capTop: 1180 }],
   ['rob', 4.0, [['n12', .4], ['a7', AF('n12', .3)], ['b7', AF('a7', .3)], ['a8', AF('b7', .15)]], [[0, 'crowd', .5, { dur: 5 }], [.3, 'tinkle', .6], [1.2, 'crash', .35], [2.0, 'tinkle', .4], [2.6, 'run', .4, { dur: 1.2 }]], { clock: '20:41', net: 0, street: 'gogol', capTop: 560 }],
   ['babu', 2.6, [['bb1', .5], ['d6', AF('bb1', .25)]], [[0, 'crowd', .3, { dur: 3 }], [.3, 'foley-fabric-slide', .6], [.5, 'foley-fabric-slide', .5]], { clock: '20:42', net: 0 }],
-  ['run', 1.6, [['a11', .1]], [[0, 'run', .8, { dur: 1.8 }], [.1, 'breath', .5, { dur: 1.6 }]], { clock: '20:42', net: 0 }],
+  ['run', 1.6, [['a11', .1]], [[0, 'run', .8, { dur: 1.8 }], [.2, 'horn', .25, { dur: .5 }], [.1, 'breath', .5, { dur: 1.6 }]], { clock: '20:42', net: 0 }],
   ['turn', 2.6, [['n8', .25]], [[0, 'scrape', .8], [.3, 'crash', .6], [.9, 'crash', .5], [1.4, 'scrape', .6]], { clock: '20:42', net: 0 }],
   ['truck', 3.4, [['n9', .25]], [[0, 'truck', .8, { dur: 3.8 }], [.3, 'scrape', .7], [.6, 'crash', .7], [1.2, 'truckHorn', .5, { dur: 2.2 }], [1.6, 'crash', .6], [2.0, 'crowdScream', .5, { dur: 2 }]], { clock: '20:42', net: 0 }],
   ['cab', 3.6, [['n10', .25]], [[0, 'truck', .7, { dur: 4 }], [0, 'bsb-heartbeat-fast', .55, { dur: 4 }], [.6, 'pedal', .6], [1.3, 'pedal', .6], [.4, 'beep', .4, { dur: 3.2 }]], { clock: '20:42', net: 0 }],
   ['freeze', 2.0, [['b5', .5]], [[0, 'truckHorn', .8, { dur: 2.4 }], [0, 'truck', .8, { dur: 2.4 }]], { clock: '20:42', net: 0 }],
   ['white', 2.4, [['n11', 1.05, { tail: .5 }]], [[0, 'wind', .12, { dur: 2.4 }]], { clock: null }],
   ['end', 2.4, [], [[.1, 'impact-deep-hard', .6], [.12, 'hornCut', .6], [1.0, 'bass-808-long', .35]], { clock: null }],
-  ['cta', 6.0, [], [[0.45, 'click-clip-medium', .7], [0.47, 'foley-paper-touch', .5], [0.9, 'click-clip-medium', .7], [0.92, 'foley-paper-touch', .5], [1.35, 'click-clip-medium', .7], [1.37, 'foley-paper-touch', .5]], { clock: null }],
+  ['cta', 6.0, [], [[0.45, 'click-clip-medium', .7], [0.47, 'foley-paper-touch', .5], [0.9, 'click-clip-medium', .7], [0.92, 'foley-paper-touch', .5], [1.35, 'click-clip-medium', .7], [1.37, 'foley-paper-touch', .5], [.75, 'props-tape', .4], [1.0, 'props-tape', .35], [1.15, 'props-tape', .35], [1.25, 'props-tape', .35]], { clock: null }],
 ];
 export const SPEED = {};
 export const SHOTS = []; export const VO = []; let at = 0;
@@ -142,6 +142,7 @@ music('m-horror01.wav', S('hook'), E('hook'), .45, 0, .05);
 music('m-badthing.wav', S('title'), S('tag') + .3, 2.2, 0);
 music('u-sonogram.mp3', S('tag') + .2, E('decide'), .24, 47, 1.0, 1.0);        // кухня — разговоры
 music('u-wasteland.mp3', S('stairs'), S('jet'), .3, 33, .6);                  // выход в тёмный город
+music('u-sonogram.mp3', S('map1'), S('avenue') + .4, .2, 80, 1.0, 1.0);          // v5: улица тревоги — тихая тревожная подложка
 music('u-sonogram.mp3', S('avenue') + .4, S('turn'), .24, 118, .3, 1.2);       // проспект — хаос
 music('u-wasteland.mp3', S('truck'), E('freeze'), .42, 47, .05, .2);           // самосвал — кульминация, обрыв перед тишиной
 music('u-wasteland.mp3', S('end') + .2, DUR, .3, 46.6, 1.5, 1.2);              // титр + CTA (как в с.1)
