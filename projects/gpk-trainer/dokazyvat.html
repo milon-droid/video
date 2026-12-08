@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Нужно ли доказывать</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root {
+  --bg: #050807; --paper: #0a110f; --paper2: #08100d; --ink: #d3e6dc; --muted: #7f998d; --line: #1d2c27;
+  --accent: #6dffa0; --accent-soft: #0f2519; --bad: #ff5a47; --bad-soft: #2c0f0b; --warn: #ffb21e; --warn-soft: #2b2008; --blue: #7cc4ff; --blue-soft: #0b1c2a;
+  --display: "Unbounded", "Segoe UI", system-ui, sans-serif; --text: "Golos Text", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html, body { margin: 0 }
+body { color: var(--ink); font: 16px/1.55 var(--text); overflow-x: clip; min-height: 100vh;
+  background: radial-gradient(1100px 520px at 78% -8%, #0e2a1d 0, transparent 62%), radial-gradient(800px 460px at -12% 108%, #2a0c08 0, transparent 60%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), #050807;
+  background-attachment: fixed; }
+::selection { background: rgba(109,255,160,.32); color: #fff }
+button { font: inherit; color: inherit }
+.wrap { max-width: 860px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-left, 0px)) 80px; display: grid; gap: 18px }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px }
+h1 { font: 700 clamp(24px, 4.6vw, 36px)/1.08 var(--display); margin: 0; letter-spacing: -.02em; text-shadow: 0 0 24px rgba(109,255,160,.25) }
+.sub { color: var(--muted); margin: 6px 0 0; font-size: 14px; font-family: var(--mono) }
+.btn { border: 1px solid var(--line); background: var(--paper2); border-radius: 10px; padding: 10px 16px; cursor: pointer; font-weight: 500 }
+.btn:hover { border-color: #2e4a40 }
+.btn.primary { background: var(--accent); color: #04140b; border-color: var(--accent); font-weight: 600; box-shadow: 0 0 22px rgba(109,255,160,.25) }
+.btn.primary:hover { filter: brightness(1.08) }
+.btn:focus-visible, .big-choice:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.card { background: linear-gradient(180deg, rgba(14,24,20,.94), rgba(8,14,12,.94)); border: 1px solid var(--line); border-radius: 16px; padding: 20px; position: relative; min-width: 0 }
+.card::before, .card::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--accent); opacity: .5; pointer-events: none }
+.card::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: 16px }
+.card::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 16px }
+.card > * { min-width: 0 }
+.label { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px }
+h2 { font: 700 21px/1.25 var(--display); margin: 0 }
+p { margin: 0 }
+
+/* вступление */
+.intro { display: grid; gap: 14px }
+.rule { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; font-size: 16px }
+.modes { display: flex; gap: 10px; flex-wrap: wrap }
+details.cheat { border: 1px solid var(--line); border-radius: 12px; background: var(--paper2) }
+details.cheat summary { cursor: pointer; padding: 12px 14px; font-weight: 600; list-style: none }
+details.cheat summary::-webkit-details-marker { display: none }
+details.cheat summary::before { content: "▸ "; color: var(--accent) }
+details.cheat[open] summary::before { content: "▾ " }
+.cheat-list { display: grid; gap: 8px; padding: 0 14px 14px }
+.cheat-list div { font-size: 14px; border-top: 1px solid var(--line); padding-top: 8px }
+.cheat-list b { color: var(--accent); font-weight: 600 }
+.cheat-list span { font: 500 12px var(--mono); color: var(--muted) }
+.foot { color: var(--muted); font-size: 12px; line-height: 1.5 }
+
+/* игра */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--muted) }
+.top b { color: var(--ink) }
+.bar { height: 6px; border-radius: 99px; background: #0d1714; border: 1px solid var(--line); overflow: hidden; margin-top: 8px }
+.bar i { display: block; height: 100%; background: var(--accent); transition: width .4s ease }
+.fact-card { position: relative; overflow: hidden }
+.case { color: var(--muted); font-size: 15px; border-left: 2px solid var(--line); padding-left: 12px; margin-bottom: 14px }
+.fact-q { font: 500 12px var(--mono); color: var(--accent); letter-spacing: .06em; margin-bottom: 6px }
+.fact { font: 600 clamp(19px, 3.2vw, 23px)/1.35 var(--text); margin: 0 }
+.fbhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px }
+.fbhead h3 { margin: 0 }
+.stamp { font: 700 13px/1 var(--display); letter-spacing: .08em; padding: 7px 10px; border: 3px solid; border-radius: 8px; transform: rotate(-4deg); opacity: 0; pointer-events: none; white-space: nowrap }
+.stamp.show { animation: stamp .35s cubic-bezier(.2,1.6,.4,1) both }
+.stamp.prove { color: var(--warn); border-color: var(--warn) }
+.stamp.free { color: var(--accent); border-color: var(--accent) }
+@keyframes stamp { from { opacity: 0; transform: rotate(-4deg) scale(1.8) } to { opacity: .92; transform: rotate(-4deg) scale(1) } }
+@media (prefers-reduced-motion: reduce) { .stamp.show { animation: none; opacity: .92 } .fb { animation: none !important } }
+
+.step-title { font: 600 15px var(--text); margin: 18px 0 10px }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.big-choice { border: 1px solid var(--line); background: var(--paper2); border-radius: 14px; padding: 16px; cursor: pointer; text-align: left; display: grid; gap: 4px }
+.big-choice b { font: 600 17px var(--text) }
+.big-choice span { color: var(--muted); font-size: 13px }
+.big-choice .k { font: 500 11px var(--mono); color: var(--muted) }
+.big-choice.p:hover:not(:disabled) { border-color: var(--warn); background: var(--warn-soft) }
+.big-choice.f:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft) }
+.big-choice:disabled { cursor: default; opacity: .45 }
+.big-choice.sel { opacity: 1 }
+.big-choice.p.sel { border-color: var(--warn); background: var(--warn-soft) }
+.big-choice.f.sel { border-color: var(--accent); background: var(--accent-soft) }
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px }
+.chip { border: 1px solid var(--line); background: var(--paper2); border-radius: 10px; padding: 10px 12px; cursor: pointer; text-align: left; display: grid; grid-template-columns: 22px 1fr; gap: 8px; line-height: 1.3; font-size: 14px }
+.chip i { font: 500 12px var(--mono); font-style: normal; color: var(--accent) }
+.chip small { display: block; font: 500 11px var(--mono); color: var(--muted); margin-top: 3px }
+.chip:hover:not(:disabled) { border-color: var(--accent) }
+.chip:disabled { cursor: default; opacity: .4 }
+.chip.ok { opacity: 1; border-color: var(--accent); background: var(--accent-soft) }
+.chip.no { opacity: 1; border-color: var(--bad); background: var(--bad-soft) }
+.chip.right { opacity: 1; border-color: var(--accent); border-style: dashed }
+.who { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+
+.fb { margin-top: 16px; border-radius: 12px; padding: 14px 16px; border: 1px solid; animation: fade .3s ease both }
+.fb.good { border-color: #1f5a3a; background: var(--accent-soft) }
+.fb.half { border-color: #5a4512; background: var(--warn-soft) }
+.fb.bad { border-color: #5a1f17; background: var(--bad-soft) }
+.fb h3 { margin: 0 0 6px; font: 600 15px var(--text) }
+.fb.good h3 { color: var(--accent) } .fb.half h3 { color: var(--warn) } .fb.bad h3 { color: var(--bad) }
+.fb p + p { margin-top: 6px }
+.fb .ans { font-weight: 600 }
+.law { display: inline-block; font: 500 12px var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; margin-top: 8px }
+@keyframes fade { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+.next { margin-top: 14px; display: flex; justify-content: flex-end }
+.kbd { font: 500 11px var(--mono); color: var(--muted); margin-top: 12px }
+@media (hover: none) { .kbd, .big-choice .k { display: none } }
+
+/* итог */
+.result { display: grid; gap: 16px }
+.score { display: flex; flex-wrap: wrap; gap: 16px; align-items: center }
+.big { font: 700 46px/1 var(--display); color: var(--accent); text-shadow: 0 0 22px rgba(109,255,160,.35) }
+.grade { font: 600 18px var(--text) }
+.stats { display: grid; gap: 6px }
+.srow { display: grid; grid-template-columns: minmax(0, 1fr) 110px 48px; gap: 10px; align-items: center; font-size: 14px }
+.srow .m { height: 8px; border-radius: 99px; background: #0d1714; border: 1px solid var(--line); overflow: hidden }
+.srow .m i { display: block; height: 100%; background: var(--accent) }
+.srow .m i.low { background: var(--bad) } .srow .m i.mid { background: var(--warn) }
+.srow b { font: 500 13px var(--mono); text-align: right }
+.mist { display: grid; gap: 8px }
+.mi { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--paper2); font-size: 14px }
+.mi p + p { margin-top: 4px }
+.mi .ok { color: var(--accent) } .mi .no { color: var(--bad) }
+@media (max-width: 560px) {
+  .card { padding: 16px }
+  .choices, .who { grid-template-columns: 1fr }
+  .srow { grid-template-columns: minmax(0, 1fr) 70px 42px }
+  .stamp { font-size: 11px }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Нужно ли это доказывать?</h1>
+      <p class="sub">ГПК РК · освобождение от доказывания</p>
+    </div>
+    <button class="btn" id="home" hidden>В начало</button>
+  </header>
+
+  <section class="card intro" id="intro">
+    <p class="rule">По общему правилу каждая сторона доказывает то, на что ссылается (ст. 72 ГПК РК). Но некоторые факты суд принимает без доказательств: они общеизвестны, уже установлены другим судом, предполагаются законом или признаны другой стороной.</p>
+    <p>На каждой карточке — ситуация из дела и один факт. Решите:</p>
+    <p>• <b>доказывать</b> — тогда выберите, кто доказывает;<br>• <b>не нужно</b> — тогда выберите основание из закона.</p>
+    <p>Половина карточек — ловушки: похоже на освобождение от доказывания, но одного условия не хватает.</p>
+    <div class="modes">
+      <button class="btn primary" data-mode="short">Короткий раунд · 10 карточек</button>
+      <button class="btn" data-mode="all">Все карточки · <span id="total"></span></button>
+    </div>
+    <p class="foot" id="best"></p>
+    <details class="cheat"><summary>Шпаргалка: основания освобождения от доказывания</summary><div class="cheat-list" id="cheat1"></div></details>
+    <p class="foot">По презентациям «Доказательства» (темы 10–11, ГПП, 3 курс) и тексту ГПК РК: ст. 68 ч. 3, ст. 72, ст. 76, ст. 82 ч. 8. Все лица в карточках вымышлены. Перед использованием в работе сверяйте нормы с действующей редакцией на adilet.zan.kz.</p>
+  </section>
+
+  <div id="game" hidden>
+    <div class="top"><span>Карточка <b id="num"></b></span><span>Баллы <b id="pts"></b></span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <section class="card fact-card" style="margin-top:14px" id="cardEl">
+      <p class="case" id="case"></p>
+      <p class="fact-q">ФАКТ</p>
+      <p class="fact" id="fact"></p>
+
+      <p class="step-title">Этот факт нужно доказывать?</p>
+      <div class="choices">
+        <button class="big-choice p" data-d="prove"><b>Нужно доказывать</b><span>общее правило ст. 72</span><span class="k">клавиша 1</span></button>
+        <button class="big-choice f" data-d="free"><b>Не нужно доказывать</b><span>есть основание освобождения</span><span class="k">клавиша 2</span></button>
+      </div>
+
+      <div id="step2" hidden>
+        <p class="step-title" id="s2title"></p>
+        <div class="chips" id="chips" hidden></div>
+        <div class="who" id="who" hidden>
+          <button class="big-choice p" data-w="plaintiff"><b>Истец</b><span class="k">клавиша 1</span></button>
+          <button class="big-choice p" data-w="defendant"><b>Ответчик</b><span class="k">клавиша 2</span></button>
+        </div>
+      </div>
+
+      <div id="fbox"></div>
+      <div class="next" id="nextBox" hidden><button class="btn primary" id="next">Дальше →</button></div>
+      <p class="kbd">Клавиши: 1–9 — выбор, Enter — дальше</p>
+    </section>
+  </div>
+
+  <section class="card result" id="result" hidden></section>
+</div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* Основания освобождения от доказывания (сверено с текстом ГПК РК) */
+  const BASES = {
+    known:   { t: 'Общеизвестное обстоятельство', law: 'ч. 1 ст. 76', d: 'Широко известно на определённой территории, в том числе суду и участникам дела.' },
+    civil:   { t: 'Решение суда по гражданскому делу', law: 'ч. 2 ст. 76', d: 'Вступившее в силу решение обязательно для суда, если в новом деле участвуют те же лица.' },
+    crim:    { t: 'Уголовное дело: приговор', law: 'ч. 3–4 ст. 76', d: 'Вступивший в силу приговор обязателен: были ли деяния, совершены ли они этим лицом, другие установленные обстоятельства и их правовая оценка.' },
+    admoff:  { t: 'Постановление по делу об АП', law: 'ч. 5 ст. 76', d: 'Виновность лица, установленная вступившим в силу постановлением суда, не доказывается вновь в деле о гражданско-правовых последствиях этого же правонарушения.' },
+    admcase: { t: 'Решение по административному делу', law: 'ч. 8 ст. 76', d: 'Незаконность административного акта, установленная вступившим в силу решением, не доказывается вновь.' },
+    presume: { t: 'Факт предполагается законом', law: 'ч. 6 ст. 76', d: 'Законные презумпции, например презумпция отцовства ребёнка, рождённого в браке.' },
+    rebut:   { t: 'Установлено, пока не доказано обратное', law: 'ч. 7 ст. 76', d: 'Правильность общепринятых научных методов, знание закона, знание своих служебных обязанностей, отсутствие подготовки у того, кто не представил документ о ней.' },
+    admit:   { t: 'Признано другой стороной', law: 'ч. 3 ст. 68', d: 'Сторона не оспаривает и признаёт доказательства другой стороны.' },
+    expert:  { t: 'Уклонение от экспертизы', law: 'ч. 8 ст. 82', d: 'Сторона уклоняется от экспертизы, без неё провести экспертизу невозможно — суд вправе признать факт установленным или опровергнутым.' }
+  };
+  const BKEYS = Object.keys(BASES);
+  const WHO = { plaintiff: 'истец', defendant: 'ответчик' };
+
+  /* Карточки. a: 'prove' + who, или ключ основания. topic — для статистики. */
+  const CARDS = [
+    { topic: 'known', a: 'known',
+      c: 'Арендатор кафе просит снизить арендную плату за март–май 2020 года: заведение не работало из-за ограничений.',
+      f: 'В марте–мае 2020 года в Казахстане действовало чрезвычайное положение из-за COVID-19.',
+      e: 'Факт широко известен на всей территории страны, в том числе суду. Но то, что кафе действительно не работало, арендатору придётся доказать.' },
+    { topic: 'known', a: 'prove', who: 'defendant',
+      c: 'Арендодатель отказывается вернуть залог. В отзыве на иск он пишет: «Все в городе знают, что истец постоянно задерживает оплату».',
+      f: 'Истец постоянно задерживал арендную плату.',
+      e: '«Все знают» — это не общеизвестность, а слухи. Общеизвестный факт должен быть широко известен, в том числе суду. На задержки ссылается ответчик, значит, ему и доказывать (ст. 72).' },
+    { topic: 'civil', a: 'civil',
+      c: 'Решением суда, вступившим в законную силу, по спору ТОО «Береке» и Сейткали установлено, что договор аренды заключён 1 февраля 2024 года. Теперь ТОО взыскивает с Сейткали арендную плату.',
+      f: 'Договор аренды заключён 1 февраля 2024 года.',
+      e: 'Обстоятельство установлено вступившим в силу решением, и в новом деле участвуют те же лица. Повторно его не доказывают.' },
+    { topic: 'civil', a: 'prove', who: 'plaintiff',
+      c: 'Решением суда, вступившим в силу, по иску страховой компании к водителю Ахметову установлено, что ДТП произошло по его вине. Теперь пассажирка Нурланова, которая в том деле не участвовала, требует с Ахметова возместить вред.',
+      f: 'ДТП произошло по вине Ахметова.',
+      e: 'Преюдиция гражданского решения действует, только если в новом деле участвуют те же лица. Нурланова в прошлом деле не участвовала. На вину Ахметова ссылается она — ей и доказывать (ст. 72). Прошлое решение можно представить как письменное доказательство, но обязательной силы для суда оно здесь не имеет.' },
+    { topic: 'civil', a: 'prove', who: 'plaintiff',
+      c: 'По прошлому спору тех же сторон суд установил, что ТОО «Береке» поставило товар в срок. Ответчик обжаловал решение, и в законную силу оно не вступило.',
+      f: 'Товар поставлен в срок.',
+      e: 'Обязательна только сила вступившего в законную силу решения. Пока решение обжалуется, факт нужно доказывать заново — тому, кто на него ссылается, то есть истцу.' },
+    { topic: 'crim', a: 'crim',
+      c: 'Приговором суда, вступившим в силу, водитель Бекмуратов осуждён за ДТП, в котором истцу причинён вред здоровью средней тяжести. Истец требует компенсации морального вреда.',
+      f: 'ДТП совершил именно Бекмуратов.',
+      e: 'Приговор обязателен для гражданского суда по вопросам, имели ли место деяния и совершены ли они этим лицом.' },
+    { topic: 'crim', a: 'prove', who: 'plaintiff',
+      c: 'Приговором суда, вступившим в силу, водитель Бекмуратов осуждён за ДТП, в котором истцу причинён вред здоровью средней тяжести. Истец требует 3 000 000 ₸ компенсации морального вреда.',
+      f: 'Истец перенёс физические и нравственные страдания, и они связаны с ДТП.',
+      e: 'Приговор устанавливает деяние, лицо и правовую оценку, но не страдания конкретного истца и не размер компенсации. Это входит в предмет доказывания по гражданскому делу и доказывается истцом.' },
+    { topic: 'admoff', a: 'admoff',
+      c: 'Постановлением суда по делу об административном правонарушении водитель Касымов признан виновным в нарушении ПДД, из-за которого повреждена машина истца. Истец требует возместить ущерб.',
+      f: 'Касымов виновен в нарушении ПДД.',
+      e: 'Виновность в административном правонарушении, установленная вступившим в силу постановлением суда, не доказывается вновь в деле о гражданско-правовых последствиях.' },
+    { topic: 'admoff', a: 'prove', who: 'plaintiff',
+      c: 'Постановлением суда по делу об АП водитель Касымов признан виновным в нарушении ПДД, из-за которого повреждена машина истца. Истец требует 850 000 ₸ на ремонт.',
+      f: 'Ремонт автомобиля стоит 850 000 ₸.',
+      e: 'Постановление освобождает только от доказывания виновности. Размер ущерба истец доказывает сам: отчётом об оценке, сметой, чеками.' },
+    { topic: 'admcase', a: 'admcase',
+      c: 'Решением суда по административному делу, вступившим в силу, признано незаконным решение акимата о сносе торгового павильона истца. Истец требует возместить убытки.',
+      f: 'Решение акимата о сносе павильона незаконно.',
+      e: 'Незаконность административного акта уже установлена вступившим в силу решением по административному делу. В деле об убытках её повторно не доказывают. Размер убытков доказывать придётся.' },
+    { topic: 'presume', a: 'presume',
+      c: 'Мать требует алименты с мужа на ребёнка, родившегося в браке. Ответчик заявляет: «Пусть истец докажет, что я отец».',
+      f: 'Ответчик — отец ребёнка.',
+      e: 'Действует законная презумпция отцовства: отцом ребёнка, рождённого в браке, считается муж матери. Опровергнуть её можно только отдельным иском об оспаривании отцовства.' },
+    { topic: 'rebut', a: 'rebut',
+      c: 'Эксперт рассчитал скорость автомобиля по длине пути и времени: скорость = путь / время. Ответчик требует, чтобы истец доказал правильность формулы.',
+      f: 'Метод расчёта скорости правильный.',
+      e: 'Правильность общепринятых в науке и технике методов исследования считается установленной, пока не доказано обратное. Это пример из презентации.' },
+    { topic: 'rebut', a: 'rebut',
+      c: 'Ответчик пропустил срок для подачи возражений и объясняет: «Я не знал, что закон устанавливает такой срок».',
+      f: 'Ответчик знал требования закона.',
+      e: 'Знание лицом закона считается установленным без доказательств. Ссылка «я не знал закон» не освобождает от последствий.' },
+    { topic: 'rebut', a: 'rebut',
+      c: 'Родители ученика подали иск к школе: учитель оскорбил ребёнка на уроке. Учитель заявляет, что не знал о требованиях педагогической этики.',
+      f: 'Учитель знал свои профессиональные обязанности, включая педагогическую этику.',
+      e: 'Знание лицом своих служебных и профессиональных обязанностей считается установленным. А вот сам факт оскорбления истцам придётся доказать.' },
+    { topic: 'rebut', a: 'rebut',
+      c: 'Истец утверждает, что у ответчика, который делал ремонт электропроводки, нет специальной подготовки. Ответчик документов о подготовке не представил и учебное заведение не назвал.',
+      f: 'У ответчика нет специальной подготовки электромонтёра.',
+      e: 'Отсутствие специальной подготовки считается установленным у лица, которое не представило документ о ней и не указало, где училось.' },
+    { topic: 'rebut', a: 'prove', who: 'plaintiff',
+      c: 'Истец утверждает, что у ответчика, который делал ремонт электропроводки, нет специальной подготовки. Ответчик представил диплом колледжа по специальности «электромонтёр».',
+      f: 'У ответчика нет специальной подготовки электромонтёра.',
+      e: 'Презумпция работает, только если документа нет. Ответчик представил диплом, и теперь истцу нужно его опровергнуть, например заявить о фальсификации и указать её признаки (ч. 4 ст. 68).' },
+    { topic: 'admit', a: 'admit',
+      c: 'Истец требует вернуть заём. Ответчик: «Иск признаю частично: я занимал эту сумму, но половину уже вернул — есть переписка в WhatsApp, где истец подтвердил перевод».',
+      f: 'Ответчик получил заём в указанной сумме.',
+      e: 'Ответчик не оспаривает и признаёт этот факт, поэтому он считается установленным. Это кейс из презентации.' },
+    { topic: 'admit', a: 'prove', who: 'defendant',
+      c: 'Истец требует вернуть заём. Ответчик: «Иск признаю частично: я занимал эту сумму, но половину уже вернул — есть переписка в WhatsApp, где истец подтвердил перевод». Истец возврат отрицает.',
+      f: 'Ответчик вернул половину суммы.',
+      e: 'На возврат ссылается ответчик — это его возражение, ему и доказывать (ст. 72). Переписка, где истец подтверждает перевод, — как раз его доказательство.' },
+    { topic: 'expert', a: 'expert',
+      c: 'Иск об установлении отцовства. Суд назначил генетическую экспертизу. Ответчик трижды без уважительных причин не явился, без него экспертизу провести невозможно.',
+      f: 'Ребёнок происходит от ответчика.',
+      e: 'Сторона уклоняется от экспертизы, без которой факт не установить, — суд вправе признать его установленным. Важно: «вправе», а не «обязан».' },
+    { topic: 'expert', a: 'prove', who: 'plaintiff',
+      c: 'Иск об установлении отцовства. Ответчик один раз не явился на экспертизу, представил больничный лист, экспертизу перенесли на следующую неделю.',
+      f: 'Ребёнок происходит от ответчика.',
+      e: 'Неявка по уважительной причине — не уклонение, и экспертизу можно провести позже. Факт доказывается обычным порядком: на него ссылается истец.' },
+    { topic: 'general', a: 'prove', who: 'plaintiff',
+      c: 'Истец утверждает, что передал ответчику 2 000 000 ₸ наличными в долг. Ответчик получение денег отрицает, расписки нет.',
+      f: 'Истец передал ответчику 2 000 000 ₸.',
+      e: 'Ни одно основание освобождения не подходит. Общее правило: доказывает тот, кто ссылается на факт, — истец (ст. 72).' }
+  ];
+  const TOPIC = { known: 'Общеизвестность', civil: 'Преюдиция: гражданское дело', crim: 'Преюдиция: приговор', admoff: 'Преюдиция: дело об АП', admcase: 'Преюдиция: административное дело', presume: 'Законная презумпция', rebut: 'Опровержимые презумпции (ч. 7)', admit: 'Признание стороной', expert: 'Уклонение от экспертизы', general: 'Общее правило ст. 72' };
+
+  let deck = [], i = 0, pts = 0, log = [], cur = null, mode = 'short';
+  const shuffle = (a) => { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+  function cheat(el) {
+    $(el).innerHTML = BKEYS.map((k) => `<div><b>${BASES[k].t}</b> <span>· ${BASES[k].law}</span><br>${esc(BASES[k].d)}</div>`).join('');
+  }
+
+  function start(m, list) {
+    mode = m;
+    // В коротком раунде берём ловушки и прямые случаи вперемешку
+    deck = list ? shuffle(list) : (m === 'all' ? shuffle(CARDS) : shuffle(CARDS).slice(0, 10));
+    i = 0; pts = 0; log = [];
+    $('#intro').hidden = true; $('#result').hidden = true; $('#game').hidden = false; $('#home').hidden = false;
+    show();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function show() {
+    cur = { card: deck[i], d: null, second: null, done: false };
+    const c = cur.card;
+    $('#num').textContent = `${i + 1} / ${deck.length}`;
+    $('#pts').textContent = `${pts} / ${i * 2}`;
+    $('#prog').style.width = (i / deck.length * 100) + '%';
+    $('#case').textContent = c.c;
+    $('#fact').textContent = c.f;
+    document.querySelectorAll('[data-d]').forEach((b) => { b.disabled = false; b.classList.remove('sel'); });
+    $('#step2').hidden = true; $('#chips').hidden = true; $('#who').hidden = true;
+    $('#fbox').innerHTML = ''; $('#nextBox').hidden = true;
+  }
+
+  function decide(d) {
+    if (!cur || cur.d) return;
+    cur.d = d;
+    document.querySelectorAll('[data-d]').forEach((b) => { b.disabled = true; b.classList.toggle('sel', b.dataset.d === d); });
+    $('#step2').hidden = false;
+    if (d === 'free') {
+      $('#s2title').textContent = 'На каком основании?';
+      $('#chips').hidden = false;
+      $('#chips').innerHTML = BKEYS.map((k, n) => `<button class="chip" data-b="${k}"><i>${n + 1}</i><span>${BASES[k].t}<small>${BASES[k].law}</small></span></button>`).join('');
+    } else {
+      $('#s2title').textContent = 'Кто должен доказать этот факт?';
+      $('#who').hidden = false;
+      document.querySelectorAll('[data-w]').forEach((b) => { b.disabled = false; b.classList.remove('sel'); });
+    }
+    $('#step2').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function second(v) {
+    if (!cur || !cur.d || cur.done) return;
+    cur.second = v; cur.done = true;
+    const c = cur.card, isProve = c.a === 'prove';
+    const dOk = (cur.d === 'prove') === isProve;
+    const sOk = dOk && (isProve ? v === c.who : v === c.a);
+    const got = (dOk ? 1 : 0) + (sOk ? 1 : 0);
+    pts += got;
+    log.push({ card: c, d: cur.d, v, dOk, sOk, got });
+
+    if (cur.d === 'free') {
+      document.querySelectorAll('.chip').forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.b === v) b.classList.add(sOk ? 'ok' : 'no');
+        if (!isProve && b.dataset.b === c.a && !sOk) b.classList.add('right');
+      });
+    } else {
+      document.querySelectorAll('[data-w]').forEach((b) => { b.disabled = true; b.classList.toggle('sel', b.dataset.w === v); });
+    }
+
+    const right = isProve ? `Нужно доказывать. Доказывает ${WHO[c.who]}.` : `Не нужно доказывать: ${BASES[c.a].t.toLowerCase()}.`;
+    const law = isProve ? 'ст. 72 ГПК РК' : BASES[c.a].law + ' ГПК РК';
+    let cls, title;
+    if (sOk) { cls = 'good'; title = 'Верно'; }
+    else if (dOk) { cls = 'half'; title = isProve ? 'Верно, что доказывать, но не тот, кто доказывает' : 'Верно, что не доказывается, но основание другое'; }
+    else { cls = 'bad'; title = isProve ? 'Ловушка: этот факт нужно доказывать' : 'Этот факт доказывать не нужно'; }
+    $('#fbox').innerHTML = `<div class="fb ${cls}"><div class="fbhead"><h3>${title}</h3><span class="stamp show ${isProve ? 'prove' : 'free'}">${isProve ? 'ДОКАЗЫВАТЬ' : 'НЕ ДОКАЗЫВАЕТСЯ'}</span></div><p class="ans">${esc(right)}</p><p>${esc(c.e)}</p><span class="law">${esc(law)}</span></div>`;
+    $('#nextBox').hidden = false;
+    $('#next').textContent = i + 1 < deck.length ? 'Дальше →' : 'Итоги →';
+    $('#next').focus({ preventScroll: true });
+    $('#fbox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function next() {
+    if (!cur || !cur.done) return;
+    i++;
+    if (i < deck.length) { show(); $('#cardEl').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else result();
+  }
+
+  function result() {
+    const max = deck.length * 2, pct = Math.round(pts / max * 100);
+    const grade = pct >= 90 ? 'Отлично: основания знаете' : pct >= 70 ? 'Хорошо, но ловушки ещё ловят' : pct >= 50 ? 'Стоит повторить ст. 76' : 'Начните со шпаргалки';
+    if (mode === 'all') { const b = +(store.get('dok-best') || 0); if (pct > b) store.set('dok-best', String(pct)); }
+    const by = {};
+    log.forEach((l) => { const t = l.card.topic; by[t] = by[t] || { g: 0, m: 0 }; by[t].g += l.got; by[t].m += 2; });
+    const rows = Object.keys(by).sort((a, b) => by[a].g / by[a].m - by[b].g / by[b].m).map((t) => {
+      const p = Math.round(by[t].g / by[t].m * 100);
+      return `<div class="srow"><span>${TOPIC[t]}</span><div class="m"><i class="${p < 50 ? 'low' : p < 100 ? 'mid' : ''}" style="width:${Math.max(4, p)}%"></i></div><b>${p}%</b></div>`;
+    }).join('');
+    const wrong = log.filter((l) => !l.sOk);
+    const yours = (l) => l.d === 'prove' ? `доказывать, доказывает ${WHO[l.v]}` : `не доказывать: ${BASES[l.v].t.toLowerCase()}`;
+    const rightTxt = (c) => c.a === 'prove' ? `доказывать, доказывает ${WHO[c.who]}` : `не доказывать: ${BASES[c.a].t.toLowerCase()} (${BASES[c.a].law})`;
+    $('#game').hidden = true;
+    const r = $('#result'); r.hidden = false;
+    r.innerHTML = `
+      <p class="label">Итоги раунда</p>
+      <div class="score"><div class="big">${pct}%</div><div><div class="grade">${grade}</div><div class="kbd" style="margin:4px 0 0">${pts} из ${max} баллов · без ошибок ${log.length - wrong.length} из ${log.length} карточек</div></div></div>
+      <div><p class="label">По темам — сначала слабые</p><div class="stats">${rows}</div></div>
+      ${wrong.length ? `<div><p class="label">Разбор ошибок</p><div class="mist">${wrong.map((l) => `
+        <div class="mi"><p style="color:var(--muted)">${esc(l.card.c)}</p><p><b>${esc(l.card.f)}</b></p><p class="no">Ваш ответ: ${esc(yours(l))}</p><p class="ok">Верно: ${esc(rightTxt(l.card))}</p><p>${esc(l.card.e)}</p></div>`).join('')}</div></div>` : '<p>Ни одной ошибки — все ловушки обойдены.</p>'}
+      <div class="modes">
+        ${wrong.length ? '<button class="btn primary" id="redo">Повторить ошибки</button>' : ''}
+        <button class="btn ${wrong.length ? '' : 'primary'}" id="again">Новый раунд</button>
+      </div>
+      <details class="cheat"><summary>Шпаргалка: основания освобождения от доказывания</summary><div class="cheat-list" id="cheat2"></div></details>`;
+    cheat('#cheat2');
+    if (wrong.length) $('#redo').onclick = () => start(mode, wrong.map((l) => l.card));
+    $('#again').onclick = () => start(mode);
+    r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function home() {
+    $('#game').hidden = true; $('#result').hidden = true; $('#intro').hidden = false; $('#home').hidden = true;
+    const b = store.get('dok-best'); $('#best').textContent = b ? `Лучший результат на всех карточках: ${b}%` : '';
+    window.scrollTo({ top: 0 });
+  }
+
+  $('#total').textContent = CARDS.length;
+  cheat('#cheat1');
+  home();
+  document.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => start(b.dataset.mode));
+  $('#home').onclick = home;
+  document.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => decide(b.dataset.d));
+  document.querySelectorAll('[data-w]').forEach((b) => b.onclick = () => second(b.dataset.w));
+  $('#chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b && !b.disabled) second(b.dataset.b); });
+  $('#next').onclick = next;
+  document.addEventListener('keydown', (e) => {
+    if ($('#game').hidden || e.altKey || e.ctrlKey || e.metaKey || !cur) return;
+    const n = +e.key;
+    if (e.key === 'Enter') { if (cur.done && document.activeElement !== $('#next')) { e.preventDefault(); next(); } return; }
+    if (!n) return;
+    if (!cur.d) { if (n === 1) decide('prove'); else if (n === 2) decide('free'); }
+    else if (!cur.done) {
+      if (cur.d === 'free' && n <= BKEYS.length) second(BKEYS[n - 1]);
+      else if (cur.d === 'prove' && n <= 2) second(n === 1 ? 'plaintiff' : 'defendant');
+    }
+  });
+})();
+</script>
+</body>
+</html>
