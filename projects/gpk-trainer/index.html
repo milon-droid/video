@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Симулятор заседания</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root {
+  --bg: #050807; --paper: #0a110f; --paper2: #08100d; --ink: #d3e6dc; --muted: #7f998d; --line: #1d2c27;
+  --accent: #6dffa0; --accent-soft: #0f2519; --bad: #ff5a47; --bad-soft: #2c0f0b; --warn: #ffb21e; --warn-soft: #2b2008;
+  --display: "Unbounded", "Segoe UI", system-ui, sans-serif; --text: "Golos Text", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html, body { margin: 0 }
+body { color: var(--ink); font: 16px/1.55 var(--text); overflow-x: clip; min-height: 100vh;
+  background: radial-gradient(1100px 520px at 78% -8%, #0e2a1d 0, transparent 62%), radial-gradient(800px 460px at -12% 108%, #2a0c08 0, transparent 60%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), #050807;
+  background-attachment: fixed; }
+::selection { background: rgba(109,255,160,.32); color: #fff }
+button { font: inherit; color: inherit }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-left, 0px)) 80px; display: grid; gap: 18px }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px }
+h1 { font: 700 clamp(24px, 4.6vw, 36px)/1.08 var(--display); margin: 0; letter-spacing: -.02em; text-shadow: 0 0 24px rgba(109,255,160,.25) }
+.sub { color: var(--muted); margin: 6px 0 0; font-size: 14px; font-family: var(--mono) }
+.btn { border: 1px solid var(--line); background: var(--paper2); border-radius: 10px; padding: 10px 16px; cursor: pointer; font-weight: 500 }
+.btn:hover { border-color: #2e4a40 }
+.btn.primary { background: var(--accent); color: #04140b; border-color: var(--accent); font-weight: 600; box-shadow: 0 0 22px rgba(109,255,160,.25) }
+.btn.primary:hover { filter: brightness(1.08) }
+.btn:focus-visible, .opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+
+.card { background: linear-gradient(180deg, rgba(14,24,20,.94), rgba(8,14,12,.94)); border: 1px solid var(--line); border-radius: 16px; padding: 20px; position: relative; min-width: 0 }
+.card::before, .card::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--accent); opacity: .5; pointer-events: none }
+.card::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: 16px }
+.card::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 16px }
+.card > * { min-width: 0 }
+.label { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px }
+
+/* стадии */
+.track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px }
+.track div { font: 500 12px/1.2 var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 8px 6px; text-align: center; background: var(--paper2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.track div.done { color: var(--accent); border-color: #1f4a33 }
+.track div.now { color: #04140b; background: var(--accent); border-color: var(--accent) }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; align-items: start }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr) } }
+
+/* зал */
+.hall { width: 100%; height: auto; display: block; border-radius: 12px; background: #060c0a; border: 1px solid var(--line) }
+.hall .seat circle { fill: #0f1a16; stroke: #2a3d36; stroke-width: 2; transition: none }
+.hall .seat text { font: 600 13px var(--text); fill: var(--muted); text-anchor: middle }
+.hall .seat .nm { font: 500 11px var(--mono); fill: #5b7469 }
+.hall .seat.on circle { fill: var(--accent-soft); stroke: var(--accent); filter: drop-shadow(0 0 8px rgba(109,255,160,.6)) }
+.hall .seat.on text { fill: var(--accent) }
+.hall .seat.on .nm { fill: var(--accent) }
+.hall .seat.gone { opacity: .25 }
+.hall .desk { fill: #0c1512; stroke: #22342d; stroke-width: 1.5 }
+
+/* реплика */
+.speech { margin-top: 16px; display: grid; gap: 8px }
+.who { font: 500 13px var(--mono); color: var(--accent); letter-spacing: .04em }
+.say { font-size: 18px; line-height: 1.5; margin: 0; animation: fade .35s ease both }
+.narr { color: var(--muted); font-size: 15px; margin: 0; border-left: 2px solid var(--line); padding-left: 12px; animation: fade .35s ease both }
+@keyframes fade { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce) { .say, .narr, .fb { animation: none } }
+
+.opts { display: grid; gap: 8px; margin-top: 16px }
+.opt { text-align: left; display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; border: 1px solid var(--line); background: var(--paper2); border-radius: 12px; padding: 12px 14px; cursor: pointer; line-height: 1.45 }
+.opt:hover:not(:disabled) { border-color: var(--accent); background: #0b1813 }
+.opt b { font: 500 13px var(--mono); color: var(--accent); border: 1px solid #1f4a33; border-radius: 6px; text-align: center; padding: 2px 0 }
+.opt:disabled { cursor: default; opacity: .5 }
+.opt.pick { opacity: 1 }
+.opt.pick.good { border-color: var(--accent); background: var(--accent-soft) }
+.opt.pick.mid { border-color: var(--warn); background: var(--warn-soft) }
+.opt.pick.bad { border-color: var(--bad); background: var(--bad-soft) }
+.opt.best:not(.pick) { opacity: 1; border-style: dashed; border-color: var(--accent) }
+
+.fb { margin-top: 14px; border-radius: 12px; padding: 14px 16px; border: 1px solid; animation: fade .3s ease both }
+.fb.good { border-color: #1f5a3a; background: var(--accent-soft) }
+.fb.mid { border-color: #5a4512; background: var(--warn-soft) }
+.fb.bad { border-color: #5a1f17; background: var(--bad-soft) }
+.fb h3 { margin: 0 0 6px; font: 600 15px var(--text) }
+.fb.good h3 { color: var(--accent) } .fb.mid h3 { color: var(--warn) } .fb.bad h3 { color: var(--bad) }
+.fb p { margin: 0 0 6px }
+.fb .react { color: var(--ink); font-style: italic; opacity: .9 }
+.law { display: inline-block; font: 500 12px var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; margin-top: 4px }
+.next { margin-top: 14px; display: flex; justify-content: flex-end }
+
+/* боковая панель */
+aside { display: grid; gap: 18px }
+.meter { height: 10px; border-radius: 99px; background: #0d1714; border: 1px solid var(--line); overflow: hidden }
+.meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--bad), var(--warn) 50%, var(--accent)); background-size: 300px 100%; transition: width .5s ease }
+.mrow { display: flex; justify-content: space-between; font: 500 13px var(--mono); color: var(--muted); margin-top: 8px }
+.mrow b { color: var(--ink) }
+.files { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.files li { display: flex; gap: 10px; align-items: baseline; font-size: 14px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; background: var(--paper2) }
+.files li span { font: 500 11px var(--mono); color: var(--muted); margin-left: auto; white-space: nowrap }
+.files li.off { color: var(--muted); border-style: dashed }
+.files li.new { border-color: var(--accent) }
+.proto { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 340px; overflow: auto; font-size: 13px }
+.proto li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; color: var(--muted) }
+.proto li i { font-style: normal; font-family: var(--mono) }
+.proto li.good i { color: var(--accent) } .proto li.mid i { color: var(--warn) } .proto li.bad i { color: var(--bad) }
+.proto li b { color: var(--ink); font-weight: 500 }
+.proto:empty::before { content: "Записей пока нет"; color: var(--muted) }
+
+/* вступление и итог */
+.intro { display: grid; gap: 14px; max-width: 760px }
+.intro h2, .verdict h2 { font: 700 22px/1.2 var(--display); margin: 0 }
+.case { font: 500 13px var(--mono); color: var(--muted) }
+.facts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none }
+.facts li { padding-left: 18px; position: relative }
+.facts li::before { content: "▸"; position: absolute; left: 0; color: var(--accent) }
+.note { border: 1px solid #5a4512; background: var(--warn-soft); border-radius: 12px; padding: 12px 14px; font-size: 15px }
+.verdict { display: grid; gap: 16px }
+.doc { background: #0c1411; border: 1px solid var(--line); border-radius: 12px; padding: 18px; font-size: 15px }
+.doc .t { font: 700 15px var(--display); text-align: center; letter-spacing: .06em; margin: 0 0 10px }
+.doc p { margin: 0 0 8px }
+.score { display: flex; flex-wrap: wrap; gap: 14px; align-items: center }
+.big { font: 700 44px/1 var(--display); color: var(--accent); text-shadow: 0 0 22px rgba(109,255,160,.35) }
+.grade { font: 600 18px var(--text) }
+.review { display: grid; gap: 10px }
+.rv { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--paper2); font-size: 14px }
+.rv h4 { margin: 0 0 6px; font: 600 14px var(--text) }
+.rv.bad h4 { color: var(--bad) } .rv.mid h4 { color: var(--warn) }
+.rv p { margin: 0 0 4px }
+.rv .ok { color: var(--accent) }
+.risk { border-left: 3px solid var(--warn); padding: 4px 0 4px 12px; margin: 0; font-size: 14px }
+.foot { color: var(--muted); font-size: 12px; line-height: 1.5 }
+.kbd { font: 500 11px var(--mono); color: var(--muted) }
+@media (hover: none) { p.kbd { display: none } }
+@media (max-width: 560px) {
+  .card { padding: 16px }
+  .say { font-size: 16px }
+  .track div { font-size: 10px; padding: 7px 2px }
+  .big { font-size: 36px }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Симулятор заседания</h1>
+      <p class="sub">ГПК РК · гражданское дело · вы — представитель истца</p>
+    </div>
+    <button class="btn" id="restart" hidden>Начать заново</button>
+  </header>
+
+  <!-- вступление -->
+  <section class="card intro" id="intro">
+    <p class="case">ДЕЛО № 2-1487/2026 · районный суд</p>
+    <h2>Сапарова А. К. против Жумабекова Е. Т. — взыскание долга по договору займа</h2>
+    <ul class="facts">
+      <li>10.09.2025 Айгерим Сапарова дала Ерлану Жумабекову в долг <b>2 500 000 ₸</b> под расписку. Срок возврата — 01.03.2026.</li>
+      <li>Деньги не вернули. В июле 2026 ответчик написал в WhatsApp: «Верну до осени, дай отсрочку».</li>
+      <li>Вы — представитель истца по нотариальной доверенности. Права заключать мировое соглашение в доверенности <b>нет</b>.</li>
+      <li>У вас на руках оригинал расписки и распечатка переписки. Переписку к иску не приложили.</li>
+      <li>Доверитель предупредила: секретарь заседания Д. Жумабекова — родная сестра ответчика.</li>
+    </ul>
+    <p class="note">Заседание идёт по этапам ГПК РК. В каждой точке выберите действие. Ошибка не останавливает игру, но аукнется позже: то, что не сделали в начале, может помешать в прениях.</p>
+    <div><button class="btn primary" id="start">Начать заседание</button></div>
+    <p class="foot">Учебный кейс, все лица вымышлены. Нормы — по ГПК РК от 31.10.2015 и ГК РК; перед использованием в работе сверяйте с действующей редакцией на adilet.zan.kz.</p>
+  </section>
+
+  <!-- игра -->
+  <div id="game" hidden>
+    <div class="track" id="track"></div>
+    <div class="grid" style="margin-top:18px">
+      <section class="card" id="stage">
+        <svg class="hall" id="hall" viewBox="0 0 640 300" role="img" aria-label="Схема зала суда">
+          <rect class="desk" x="200" y="22" width="240" height="40" rx="6"/>
+          <rect class="desk" x="62" y="70" width="96" height="30" rx="5"/>
+          <rect class="desk" x="40" y="212" width="190" height="34" rx="6"/>
+          <rect class="desk" x="410" y="212" width="190" height="34" rx="6"/>
+          <rect class="desk" x="290" y="150" width="60" height="26" rx="4"/>
+          <g class="seat" data-who="judge"><circle cx="320" cy="42" r="24"/><text x="320" y="47">⚖</text><text class="nm" x="320" y="88">судья</text></g>
+          <g class="seat" data-who="secretary"><circle cx="110" cy="62" r="18"/><text x="110" y="67" id="secIni">ДЖ</text><text class="nm" x="110" y="122">секретарь</text></g>
+          <g class="seat" data-who="witness"><circle cx="320" cy="140" r="18"/><text x="320" y="145">БЖ</text><text class="nm" x="320" y="196" id="witLbl">свидетель</text></g>
+          <g class="seat" data-who="you"><circle cx="90" cy="200" r="20"/><text x="90" y="205">ВЫ</text><text class="nm" x="90" y="272">представитель</text></g>
+          <g class="seat" data-who="plaintiff"><circle cx="175" cy="200" r="18"/><text x="175" y="205">АС</text><text class="nm" x="175" y="272">истец</text></g>
+          <g class="seat" data-who="defendant"><circle cx="465" cy="200" r="20"/><text x="465" y="205">ЕЖ</text><text class="nm" x="465" y="272">ответчик</text></g>
+          <g class="seat gone" data-who="defrep"><circle cx="550" cy="200" r="18"/><text x="550" y="205">?</text><text class="nm" x="550" y="272">его юрист</text></g>
+        </svg>
+        <div class="speech" id="speech"></div>
+        <div class="opts" id="opts"></div>
+        <div id="fbox"></div>
+        <div class="next" id="nextBox" hidden><button class="btn primary" id="next">Дальше →</button></div>
+        <p class="kbd" style="margin:12px 0 0">Клавиши: 1–3 — выбор, Enter — дальше</p>
+      </section>
+      <aside>
+        <section class="card">
+          <p class="label">Позиция в деле</p>
+          <div class="meter"><i id="meter" style="width:50%"></i></div>
+          <div class="mrow"><span>точность ходов</span><b id="acc">—</b></div>
+        </section>
+        <section class="card">
+          <p class="label">Материалы дела</p>
+          <ul class="files" id="files"></ul>
+        </section>
+        <section class="card">
+          <p class="label">Протокол</p>
+          <ol class="proto" id="proto"></ol>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- итог -->
+  <section class="card verdict" id="verdict" hidden></section>
+</div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const STAGES = ['Подготовка', 'По существу', 'Доказательства', 'Прения', 'Решение'];
+  const NAMES = { judge: 'СУДЬЯ АХМЕТОВА Г. С.', secretary: 'СЕКРЕТАРЬ', witness: 'СВИДЕТЕЛЬ ЖУМАБЕКОВ Б. Т.', you: 'ВЫ', plaintiff: 'ИСТЕЦ САПАРОВА А. К.', defendant: 'ОТВЕТЧИК ЖУМАБЕКОВ Е. Т.' };
+
+  let S; // состояние партии
+  const fresh = () => ({ i: 0, pts: 0, max: 0, flags: {}, log: [], answered: false });
+
+  /* Шаги заседания. text/options/fb могут быть функциями от состояния (f = флаги). */
+  const STEPS = [
+    {
+      stage: 0, title: 'Открытие и явка',
+      lines: [
+        ['judge', 'Судебное заседание объявляется открытым. Рассматривается дело по иску Сапаровой А. К. к Жумабекову Е. Т. о взыскании долга. Секретарь, доложите о явке.'],
+        ['secretary', 'Явились истец Сапарова и её представитель, ответчик Жумабеков, свидетель Жумабеков Б. Т. Представитель ответчика извещён, не явился.'],
+        ['judge', 'Представитель истца, предъявите документ, подтверждающий ваши полномочия.']
+      ],
+      options: [
+        { t: 'Нотариально удостоверенную доверенность от Сапаровой А. К.', r: 'good', p: 10,
+          fb: 'Полномочия представителя суд проверяет по документам в подготовительной части. Для представителя гражданина это доверенность.', react: 'Судья: «Полномочия проверены».', law: 'Подготовительная часть · проверка полномочий' },
+        { t: 'Удостоверение юриста — этого достаточно', r: 'bad', p: 0,
+          fb: 'Удостоверение или диплом не подтверждают право представлять конкретного человека. Нужна доверенность.', react: 'Судья: «Предъявите доверенность». Вы достаёте её из папки — минус доверие суда.', law: 'Подготовительная часть · проверка полномочий' },
+        { t: 'Договор на юридические услуги с истцом', r: 'mid', p: 3,
+          fb: 'Договор подтверждает ваши отношения с клиентом, но не заменяет доверенность для суда.', react: 'Судья просит доверенность — к счастью, она у вас с собой.', law: 'Подготовительная часть · проверка полномочий' }
+      ]
+    },
+    {
+      stage: 0, title: 'Свидетель в зале',
+      lines: [
+        ['narr', 'Вы замечаете: свидетель ответчика, его брат Б. Жумабеков, сел в зале и собирается слушать объяснения сторон.']
+      ],
+      options: [
+        { t: 'Обратить внимание суда: свидетели до допроса удаляются из зала', r: 'good', p: 10, flag: 'witnessOut',
+          fb: 'Верно. Явившиеся свидетели удаляются из зала, а суд следит, чтобы допрошенные не общались с недопрошенными. Иначе свидетель подстроит показания под объяснения стороны.', react: 'Судья: «Свидетель, покиньте зал до вызова».', law: 'ст. 192 ГПК РК' },
+        { t: 'Промолчать: если что, потом скажу, что показания недостоверны', r: 'bad', p: 0,
+          fb: 'Свидетель услышит объяснения брата и повторит их слово в слово. Следить за удалением свидетелей — задача и суда, и представителя.', react: 'Свидетель остаётся в зале и внимательно слушает.', law: 'ст. 192 ГПК РК' },
+        { t: 'Потребовать вообще не допрашивать его: он брат ответчика', r: 'mid', p: 2,
+          fb: 'Родство не лишает права быть свидетелем: оно влияет на оценку показаний, а не на право их дать. Правильный ход — попросить удалить его из зала до допроса.', react: 'Судья: «Оснований нет. Но свидетель, покиньте зал до вызова».', law: 'ст. 192 ГПК РК', flag: 'witnessOut' }
+      ]
+    },
+    {
+      stage: 0, title: 'Отводы',
+      lines: [
+        ['judge', 'Дело рассматривает судья Ахметова Г. С. при секретаре судебного заседания Жумабековой Д. Т. Сторонам разъясняется право заявлять отводы. Отводы есть?']
+      ],
+      options: [
+        { t: 'Заявить отвод секретарю: она родная сестра ответчика', r: 'good', p: 10, flag: 'recused',
+          fb: 'Верно. Отвод заявляют не только судье, но и секретарю заседания, эксперту, переводчику. Родство со стороной — основание для отвода. Отвод должен быть мотивирован и заявлен до начала рассмотрения по существу.', react: 'Суд, заслушав мнение сторон, удовлетворяет отвод. Протокол дальше ведёт секретарь Ким А. В.', law: 'ст. 193; ст. 38–42 ГПК РК' },
+        { t: 'Заявить отвод судье, раз секретарь — сестра ответчика', r: 'mid', p: 3,
+          fb: 'Основание касается секретаря, а не судьи. Отвод адресуют тому, в чьей беспристрастности есть сомнение.', react: 'Отвод судье отклонён. Секретарь остаётся.', law: 'ст. 193; ст. 38–42 ГПК РК' },
+        { t: 'Отводов нет. Если проиграем — укажем это в апелляции', r: 'bad', p: 0,
+          fb: 'По общему правилу отвод заявляют до начала рассмотрения по существу. Вы знали основание заранее — «беречь его для апелляции» рискованно, а протокол всё заседание ведёт родственница ответчика.', react: 'Секретарь продолжает вести протокол.', law: 'ст. 193; ст. 38–42 ГПК РК' }
+      ]
+    },
+    {
+      stage: 0, title: 'Права и ходатайства',
+      lines: [
+        ['judge', 'Стороны ознакомлены с процессуальными правами и обязанностями? Хорошо. Есть ли заявления и ходатайства?']
+      ],
+      options: [
+        { t: 'Ходатайствовать о приобщении распечатки переписки, где ответчик в июле 2026 просит отсрочку', r: 'good', p: 10, flag: 'chat',
+          fb: 'Ходатайство разрешается после мнения сторон. Теперь переписка — доказательство в деле: её исследуют в заседании, и на неё можно ссылаться в прениях.', react: 'Ответчик возражает, но суд приобщает переписку.', law: 'ст. 194, 195 ГПК РК' },
+        { t: 'Просить вызвать соседку, которая видела, как истец передавала деньги', r: 'mid', p: 4,
+          fb: 'Можно, но лишнее: сам заём ответчик не оспаривает, и его подтверждает расписка. А главное доказательство — признание долга в переписке — осталось вне дела.', react: 'Суд отказывает: обстоятельство не оспаривается.', law: 'ст. 195 ГПК РК' },
+        { t: 'Ходатайств нет — всё указано в иске', r: 'bad', p: 1,
+          fb: 'Переписка не приложена к иску — для суда её нет. Позже, в прениях, ссылаться на доказательства, которые не исследовались в заседании, нельзя.', react: 'Суд переходит к следующему вопросу.', law: 'ст. 195, 216 ГПК РК' }
+      ]
+    },
+    {
+      stage: 0, title: 'Неявка представителя ответчика',
+      lines: [
+        ['defendant', 'Ваша честь, прошу отложить дело: мой юрист занят в другом процессе.'],
+        ['judge', 'Мнение стороны истца?']
+      ],
+      options: [
+        { t: 'Возразить: представитель извещён, его неявка не мешает рассмотрению дела', r: 'good', p: 10,
+          fb: 'Верно. Неявка извещённого представителя не препятствует рассмотрению. Отложить можно, только если суд признает причину уважительной; занятость в другом процессе — не непредвиденное обстоятельство.', react: 'Суд признаёт причину неуважительной и продолжает рассмотрение.', law: 'ст. 196 ч. 7 ГПК РК' },
+        { t: 'Не возражать против отложения', r: 'mid', p: 4, flag: 'delay',
+          fb: 'Законно, но дело затянется, а доверитель ждёт деньги. Неявка извещённого представителя сама по себе не препятствует рассмотрению.', react: 'Дело откладывается на три недели. В новом заседании юрист ответчика снова не пришёл, и суд продолжает без него.', law: 'ст. 196 ч. 7 ГПК РК' },
+        { t: 'Просить рассмотреть дело в заочном порядке', r: 'bad', p: 1,
+          fb: 'Заочного производства в ГПК РК больше нет: соответствующую норму исключили законом от 20.12.2021. К тому же ответчик сидит в зале.', react: 'Судья: «Ходатайство не основано на законе».', law: 'ст. 196 ГПК РК (ч. 5 исключена)' }
+      ]
+    },
+    {
+      stage: 1, title: 'Мировое соглашение',
+      lines: [
+        ['judge', 'Переходим к рассмотрению дела по существу. Истец поддерживает требования? Ответчик признаёт иск? Не желают ли стороны заключить мировое соглашение или обратиться к медиации?'],
+        ['defendant', 'Предлагаю мир: верну 2 000 000 ₸ в рассрочку на 10 месяцев.']
+      ],
+      options: [
+        { t: 'Посоветоваться с доверителем — она в зале — и ответить: иск поддерживаем, мир возможен только на всю сумму', r: 'good', p: 10,
+          fb: 'Верно. Судья обязан выяснить позицию сторон и предложить примирение. Но решать, мириться ли и на каких условиях, — доверителю: у вас нет полномочий на мировое соглашение.', react: 'Сапарова: «Только вся сумма». Ответчик отказывается. Суд продолжает рассмотрение.', law: 'ст. 201 ГПК РК' },
+        { t: 'Подписать мировое соглашение от имени истца прямо сейчас', r: 'bad', p: 0, flag: 'badPeace',
+          fb: 'Для мирового соглашения представителю нужно особое полномочие в доверенности. У вас его нет — суд не утвердит такое соглашение. К тому же вы бы отдали 500 000 ₸ без согласия клиента.', react: 'Судья: «В доверенности нет права на заключение мирового соглашения». Сапарова возмущена.', law: 'ст. 201 ГПК РК · полномочия представителя' },
+        { t: 'Отказать резко: «С должниками не договариваемся»', r: 'mid', p: 5,
+          fb: 'Поддержать иск можно, но решать о мире должен доверитель, а не представитель. Примирение — законный путь, и суд обязан его предложить.', react: 'Суд фиксирует: стороны к миру не пришли.', law: 'ст. 201 ГПК РК' }
+      ]
+    },
+    {
+      stage: 1, title: 'Объяснения ответчика',
+      lines: [
+        ['defendant', 'Иск не признаю. Деньги я вернул наличными в мае 2026 года, при брате. Расписку назад не взял — доверял.'],
+        ['judge', 'Представитель истца, ваши возражения?']
+      ],
+      options: (f) => [
+        { t: 'Возврат долга — это исполнение сделки в письменной форме. Его нельзя подтверждать свидетелем, а оригинал расписки у истца', r: 'good', p: 10, flag: 'art153',
+          fb: 'Сильный довод. Если простая письменная форма сделки не соблюдена, её исполнение нельзя подтверждать свидетельскими показаниями. Кроме того, оригинал долгового документа у займодателя говорит о том, что долг не погашен.' + (f.chat ? ' А приобщённая переписка от июля 2026 показывает: после «возврата в мае» ответчик сам просил отсрочку.' : ''), react: 'Судья записывает довод в протокол.', law: 'ст. 152, 153, 716 ГК РК' },
+        { t: 'Брат — заинтересованное лицо, его показания недопустимы', r: 'mid', p: 3,
+          fb: 'Родство влияет на доверие к показаниям, но не делает их недопустимыми. Точнее довод: исполнение письменной сделки не подтверждают свидетелями.', react: 'Судья: «Оценку показаниям суд даст в решении».', law: 'ст. 153 ГК РК' },
+        { t: 'Ходатайствовать о почерковедческой экспертизе расписки', r: 'bad', p: 1,
+          fb: 'Подпись на расписке никто не оспаривает. Экспертиза только затянет дело и потребует от истца денег.', react: 'Судья: «Ответчик подпись не оспаривает. Отказать».', law: 'Относимость доказательств' }
+      ]
+    },
+    {
+      stage: 2, title: 'Допрос свидетеля',
+      lines: (f) => [
+        ['judge', 'Приглашается свидетель Жумабеков Б. Т. Свидетель предупреждён об уголовной ответственности за дачу заведомо ложных показаний.'],
+        ['witness', f.witnessOut ? 'Я видел, как брат отдал деньги Айгерим у неё дома. Весной.' : 'В мае брат при мне вернул Айгерим два с половиной миллиона наличными.']
+      ],
+      options: (f) => [
+        { t: 'Спросить точную дату, сумму и где передавали деньги. Выдала ли истец расписку о получении?', r: f.witnessOut ? 'good' : 'mid', p: f.witnessOut ? 10 : 5,
+          fb: f.witnessOut
+            ? 'Точные вопросы вскрывают противоречия. Свидетель путается: «В апреле… может, в марте. Миллион или полтора — точно не помню». Это расходится с объяснениями ответчика (май, 2 500 000 ₸).'
+            : 'Вопрос правильный, но свидетель всё заседание сидел в зале и слышал брата. Он уверенно повторяет: «Май, два с половиной миллиона, без расписки». Противоречий нет — вот цена того, что его не удалили.',
+          react: f.witnessOut ? 'Судья делает пометку о противоречиях.' : 'Показания совпадают с объяснениями ответчика.', law: 'Допрос свидетеля · ст. 192 ГПК РК' },
+        { t: '«Вы ведь лжёте, чтобы выгородить брата?»', r: 'bad', p: 0,
+          fb: 'Вопрос даёт оценку, а не выясняет обстоятельства. Судья его снимает, а вы теряете шанс найти противоречия.', react: 'Судья: «Вопрос снимается».', law: 'Допрос свидетеля' },
+        { t: 'Вопросов нет — показания всё равно недопустимы', r: 'mid', p: 3,
+          fb: 'Довод о ст. 153 ГК сильный, но суд может с ним не согласиться. Допрос — шанс подстраховаться и показать, что показания ещё и противоречивы.', react: 'Свидетель отпущен.', law: 'Допрос свидетеля' }
+      ]
+    },
+    {
+      stage: 2, title: 'Письменные доказательства',
+      lines: (f) => [
+        ['judge', 'Исследуются письменные материалы дела: исковое заявление, расписка от 10.09.2025' + (f.chat ? ', распечатка переписки сторон от июля 2026.' : '.')],
+        ['narr', f.chat ? 'В переписке ответчик пишет: «Верну до осени, дай отсрочку». Это уже после мая, когда он якобы вернул долг.' : 'Переписки в деле нет: о ней знаете только вы и ваш доверитель.'],
+        ['judge', 'Дополнения есть? Нет. Исследование доказательств окончено.']
+      ]
+    },
+    {
+      stage: 3, title: 'Судебные прения',
+      lines: [
+        ['judge', 'Переходим к судебным прениям. Первым выступает истец и его представитель.']
+      ],
+      options: (f) => [
+        { t: 'Расписка у истца, срок возврата прошёл, возврат свидетелем не подтверждается, а в июле 2026 ответчик сам просил отсрочку', r: f.chat ? 'good' : 'bad', p: f.chat ? 10 : 2,
+          fb: f.chat
+            ? 'Речь опирается только на исследованные доказательства и связывает их в цепочку: долг был → срок прошёл → возврат не доказан → ответчик сам признавал долг после «возврата».'
+            : 'Переписка не исследовалась в заседании: вы не заявили ходатайство о её приобщении. Ссылаться на неисследованные доказательства в прениях нельзя.',
+          react: f.chat ? 'Судья внимательно слушает.' : 'Судья: «Переписка в деле отсутствует, ссылаться на неё нельзя».', law: 'ст. 216 ГПК РК' },
+        { t: 'Расписка доказывает заём, срок прошёл, а возврат письменными доказательствами не подтверждён', r: f.chat ? 'mid' : 'good', p: f.chat ? 7 : 9,
+          fb: f.chat ? 'Корректно, но вы не использовали переписку, которую сами приобщили: это самое наглядное доказательство.' : 'Корректно: речь опирается только на исследованные доказательства.',
+          react: 'Судья делает пометки.', law: 'ст. 216 ГПК РК' },
+        { t: 'Сослаться на аудиозапись, где ответчик признаёт долг: мы её не приобщали, но просим учесть', r: 'bad', p: 0,
+          fb: 'В прениях нельзя ссылаться на доказательства, которые не исследовались в заседании. Аудиозапись нужно было заявить в ходатайстве.', react: 'Судья: «Суд не может учитывать неисследованные доказательства».', law: 'ст. 216 ГПК РК' }
+      ]
+    },
+    {
+      stage: 3, title: 'Реплики',
+      lines: [
+        ['defendant', 'Истец — обеспеченный человек, ей эти деньги не нужны, а у меня трое детей.'],
+        ['judge', 'Речи окончены. Реплики есть?']
+      ],
+      options: [
+        { t: 'Коротко ответить: имущественное положение не освобождает от возврата долга', r: 'good', p: 10,
+          fb: 'Реплика — короткий ответ на сказанное в речах, без новых доводов. Довод о детях юридического значения для возврата долга не имеет.', react: 'Ответчик берёт последнюю реплику и повторяет то же самое.', law: 'Судебные прения · реплики' },
+        { t: 'Дождаться реплики ответчика и выступить ещё раз, чтобы последнее слово было за вами', r: 'bad', p: 2,
+          fb: 'Право последней реплики всегда принадлежит ответчику и его представителю. Судья вам слова не даст.', react: 'Судья: «Последняя реплика принадлежит ответчику».', law: 'Судебные прения · реплики' },
+        { t: 'Перебить ответчика во время его речи', r: 'bad', p: 0,
+          fb: 'Нарушение порядка в заседании: судья делает замечание, а при повторе может удалить из зала.', react: 'Судья делает вам замечание.', law: 'Порядок в судебном заседании' }
+      ]
+    },
+    {
+      stage: 4, title: 'Совещательная комната',
+      lines: [
+        ['judge', 'Суд удаляется в совещательную комнату для вынесения решения.'],
+        ['narr', 'Решение принимается в тайне совещательной комнаты. Через сорок минут судья возвращается…']
+      ],
+      final: true
+    }
+  ];
+
+  const val = (x) => typeof x === 'function' ? x(S.flags) : x;
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const VERDICT_TITLE = { good: 'Верный ход', mid: 'Допустимо, но слабо', bad: 'Ошибка' };
+  const ICON = { good: '✓', mid: '~', bad: '✗' };
+
+  function track(stage) {
+    $('#track').innerHTML = STAGES.map((s, k) => `<div class="${k < stage ? 'done' : k === stage ? 'now' : ''}">${s}</div>`).join('');
+  }
+  function hall(active) {
+    document.querySelectorAll('.hall .seat').forEach((g) => {
+      const w = g.dataset.who;
+      g.classList.toggle('on', w === active);
+      if (w === 'witness') g.classList.toggle('gone', !!S.flags.witnessOut && S.i < 7);
+    });
+    $('#secIni').textContent = S.flags.recused ? 'КА' : 'ДЖ';
+    $('#witLbl').textContent = S.flags.witnessOut && S.i < 7 ? 'за дверью' : 'свидетель';
+  }
+  function files() {
+    const f = S.flags, items = [
+      ['Исковое заявление', 'в деле', ''],
+      ['Расписка от 10.09.2025 (оригинал)', 'в деле', ''],
+      ['Переписка WhatsApp, июль 2026', f.chat ? 'приобщена' : 'не приобщена', f.chat ? 'new' : 'off'],
+      ['Доверенность представителя', 'в деле', '']
+    ];
+    $('#files').innerHTML = items.map(([n, s, c]) => `<li class="${c}">${n}<span>${s}</span></li>`).join('');
+  }
+  function meter() {
+    const a = S.max ? Math.round(S.pts / S.max * 100) : null;
+    $('#meter').style.width = (a == null ? 50 : Math.max(4, a)) + '%';
+    $('#acc').textContent = a == null ? '—' : a + '%';
+  }
+  function proto() {
+    $('#proto').innerHTML = S.log.map((l) => `<li class="${l.r}"><i>${ICON[l.r]}</i><span><b>${esc(l.title)}.</b> ${esc(l.short)}</span></li>`).join('');
+    const p = $('#proto'); p.scrollTop = p.scrollHeight;
+  }
+
+  function render() {
+    const st = STEPS[S.i];
+    track(st.stage);
+    const lines = val(st.lines);
+    const last = lines.filter((l) => l[0] !== 'narr').pop();
+    hall(last ? last[0] : null);
+    $('#speech').innerHTML = lines.map(([w, t], k) => w === 'narr'
+      ? `<p class="narr" style="animation-delay:${k * .12}s">${esc(t)}</p>`
+      : `<div style="animation:fade .35s ease ${k * .12}s both"><div class="who">${NAMES[w]}</div><p class="say">${esc(t)}</p></div>`).join('');
+    $('#fbox').innerHTML = '';
+    S.answered = false;
+    const opts = st.options ? shuffle(val(st.options)) : null;
+    S.cur = opts;
+    if (opts) {
+      $('#opts').innerHTML = opts.map((o, k) => `<button class="opt" data-k="${k}"><b>${k + 1}</b><span>${esc(o.t)}</span></button>`).join('');
+      $('#nextBox').hidden = true;
+    } else {
+      $('#opts').innerHTML = '';
+      $('#nextBox').hidden = false;
+      $('#next').textContent = st.final ? 'Огласить решение →' : 'Дальше →';
+    }
+    files(); meter(); proto();
+  }
+
+  function choose(k) {
+    if (S.answered || !S.cur) return;
+    const st = STEPS[S.i], o = S.cur[k];
+    S.answered = true;
+    if (o.flag) S.flags[o.flag] = true;
+    const best = S.cur.reduce((m, x) => x.p > m.p ? x : m, S.cur[0]);
+    S.pts += o.p; S.max += best.p;
+    S.log.push({ title: st.title, short: o.t, r: o.r, fb: o.fb, law: o.law, best: best.t, bestIsMe: best === o });
+    document.querySelectorAll('.opt').forEach((b, j) => {
+      b.disabled = true;
+      if (j === k) b.classList.add('pick', o.r);
+      if (S.cur[j] === best && o.r !== 'good') b.classList.add('best');
+    });
+    $('#fbox').innerHTML = `<div class="fb ${o.r}"><h3>${VERDICT_TITLE[o.r]}</h3><p>${esc(o.fb)}</p>${o.react ? `<p class="react">${esc(o.react)}</p>` : ''}<span class="law">${esc(o.law)}</span></div>`;
+    $('#nextBox').hidden = false;
+    $('#next').textContent = 'Дальше →';
+    hall(null); files(); meter(); proto();
+    $('#next').focus({ preventScroll: true });
+    if (window.matchMedia('(max-width: 900px)').matches) $('#fbox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function next() {
+    const st = STEPS[S.i];
+    if (st.options && !S.answered) return;
+    if (st.final) return verdict();
+    S.i++;
+    render();
+    $('#stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function verdict() {
+    const f = S.flags, pct = Math.round(S.pts / S.max * 100);
+    const grade = pct >= 90 ? 'Сильный процессуалист' : pct >= 70 ? 'Уверенный представитель' : pct >= 50 ? 'Стажёр с потенциалом' : 'Нужна практика';
+    const strong = f.art153 || (f.chat && pct >= 50);
+    let decision, note;
+    if (pct >= 50 && strong) {
+      decision = 'Иск удовлетворить полностью. Взыскать с Жумабекова Е. Т. в пользу Сапаровой А. К. сумму долга по договору займа 2 500 000 ₸ и расходы по оплате государственной пошлины.';
+      note = 'Суд исходил из того, что расписка подтверждает заём, срок возврата наступил, а возврат долга допустимыми доказательствами не подтверждён.';
+    } else {
+      decision = 'Иск удовлетворить частично. Взыскать с Жумабекова Е. Т. в пользу Сапаровой А. К. 1 500 000 ₸ и расходы по оплате государственной пошлины пропорционально удовлетворённой части.';
+      note = 'Учебное допущение: доводы ответчика о частичном возврате представитель истца не опроверг, и суд им частично поверил. В реальной практике такое решение спорно — но ошибки представителя дают ответчику шанс.';
+    }
+    const risks = [];
+    if (!f.recused) risks.push('Протокол всё заседание вела сестра ответчика. Если в нём будут неточности, вам придётся подавать замечания на протокол.');
+    if (f.badPeace) risks.push('Попытка заключить мир без полномочий испортила отношения с доверителем: она может отозвать доверенность.');
+    if (f.delay) risks.push('Отложение стоило доверителю трёх недель ожидания.');
+    if (!f.chat) risks.push('Переписка с признанием долга так и не попала в дело. В апелляции новые доказательства принимают ограниченно, и нужно объяснять, почему их не представили раньше.');
+
+    const mistakes = S.log.filter((l) => l.r !== 'good');
+    $('#game').hidden = true;
+    const v = $('#verdict');
+    v.hidden = false;
+    v.innerHTML = `
+      <p class="label">Итог заседания</p>
+      <div class="doc">
+        <p class="t">РЕШЕНИЕ</p>
+        <p><b>Суд, рассмотрев дело № 2-1487/2026, РЕШИЛ:</b> ${esc(decision)}</p>
+        <p style="color:var(--muted)">${esc(note)}</p>
+      </div>
+      <div class="score"><div class="big">${pct}%</div><div><div class="grade">${grade}</div><div class="kbd">набрано ${S.pts} из ${S.max} · верных ходов ${S.log.length - mistakes.length} из ${S.log.length}</div></div></div>
+      ${risks.length ? `<div><p class="label">Последствия ваших решений</p>${risks.map((r) => `<p class="risk">${esc(r)}</p>`).join('')}</div>` : ''}
+      <div><p class="label">${mistakes.length ? 'Разбор ошибок' : 'Разбор'}</p>
+        <div class="review">${mistakes.length ? mistakes.map((m) => `
+          <div class="rv ${m.r}"><h4>${ICON[m.r]} ${esc(m.title)}</h4>
+            <p><b>Ваш ход:</b> ${esc(m.short)}</p>
+            <p class="ok"><b>Лучше:</b> ${esc(m.best)}</p>
+            <p>${esc(m.fb)}</p><span class="law">${esc(m.law)}</span></div>`).join('') : '<div class="rv"><p>Ни одной ошибки. Все ходы верные — заседание проведено чисто.</p></div>'}
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="again">Пройти ещё раз</button></div>
+      <p class="foot">Учебный кейс. Нормы: ГПК РК (ст. 192–196, 201, 216, 221) и ГК РК (ст. 152, 153, 716). Перед применением сверяйте с действующей редакцией на adilet.zan.kz.</p>`;
+    $('#again').onclick = start;
+    v.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function start() {
+    S = fresh();
+    $('#intro').hidden = true; $('#verdict').hidden = true; $('#game').hidden = false; $('#restart').hidden = false;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  $('#start').onclick = start;
+  $('#restart').onclick = start;
+  $('#next').onclick = next;
+  $('#opts').addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (b) choose(+b.dataset.k); });
+  document.addEventListener('keydown', (e) => {
+    if ($('#game').hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (/^[1-9]$/.test(e.key) && S.cur && +e.key <= S.cur.length) { e.preventDefault(); choose(+e.key - 1); }
+    else if (e.key === 'Enter' && !$('#nextBox').hidden && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); next(); }
+  });
+})();
+</script>
+</body>
+</html>
