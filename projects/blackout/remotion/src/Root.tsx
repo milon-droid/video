@@ -2,13 +2,25 @@ import React from "react";
 import { Composition, Still } from "remotion";
 import { Ep1Native } from "./ep1/Ep1";
 import { CharTest } from "./CharTest";
+import { EmoTest, EMO_FRAMES } from "./s1/EmoTest";
+import { MocapTest, MOCAP_FRAMES, SideBoTest, SIDEBO_FRAMES } from "./rigtest/MocapTest";
+import { HandsA, HandsB, HandPoses, SmoothClip } from "./s1/HandTest";
+import { FrontTest, FRONT_FRAMES, KeysTest, KEYS_FRAMES } from "./rigtest/FrontTest";
 import { S1Test } from "./s1/Test";
+import { BacksTest } from "./s1/BacksTest";
+import { CtaVariant, ctaVDur } from "./s1/CtaVariants";
 import { S1City } from "./s1/TestCity";
 import { DiasV, Faces, AlikV, BekaV, TvGrid, SeatTest } from "./s1/TestDias";
 import { HandSheet, ArmTest } from "./s1/TestHands";
 import { RoomGrid } from "./s1/TestRoom";
 import { AvatarTest } from "./s1/TestAvatar";
 import { S1, S1_FRAMES } from "./s1/S1";
+import { Chars2, Street2 } from "./s2/Test2";
+import { S2, S2_FRAMES } from "./s2/S2";
+import { Reel, REEL_FRAMES } from "./s2/Reel";
+import { WorldTest, WT_FRAMES } from "./s2/WorldTest";
+import { World3D, S3_FRAMES } from "./s3d/World3D";
+import { S3Plate, plateFrames, S3Layers, LAYERS_FRAMES } from "./s3d/Plate";
 import { Ep1Cover } from "./ep1/Cover";
 import { Ep2, EP2_FRAMES } from "./ep2/Ep2";
 import { V4Test } from "./v4/Test";
@@ -25,12 +37,41 @@ export const RemotionRoot: React.FC = () => (<>
   <Composition id="Ep1v4" component={Ep1v4} durationInFrames={2514} fps={30} width={1080} height={1920} />
   <Composition id="Ep1v4-720" component={Ep1v4} durationInFrames={2514} fps={30} width={720} height={1280} />
   <Still id="V4Test" component={V4Test} width={1080} height={1920} />
+  <Composition id="MocapTest" component={MocapTest} durationInFrames={MOCAP_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="MocapTest-720" component={MocapTest} durationInFrames={MOCAP_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="FrontTest" component={FrontTest} durationInFrames={FRONT_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="FrontTest-720" component={FrontTest} durationInFrames={FRONT_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="SideBoTest" component={SideBoTest} durationInFrames={SIDEBO_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="SideBoTest-720" component={SideBoTest} durationInFrames={SIDEBO_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="KeysTest" component={KeysTest} durationInFrames={KEYS_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="KeysTest-720" component={KeysTest} durationInFrames={KEYS_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="HandPoses" component={HandPoses} durationInFrames={30} fps={30} width={1080} height={1920} />
+  <Composition id="SmoothClip" component={SmoothClip} durationInFrames={75} fps={30} width={1080} height={1080} />
+  <Composition id="HandsA" component={HandsA} durationInFrames={30} fps={30} width={1080} height={1920} />
+  <Composition id="HandsB" component={HandsB} durationInFrames={30} fps={30} width={1080} height={1920} />
+  <Composition id="EmoTest" component={EmoTest} durationInFrames={EMO_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="EmoTest-720" component={EmoTest} durationInFrames={EMO_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="S2" component={S2} durationInFrames={S2_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="S2-720" component={S2} durationInFrames={S2_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="S2Reel" component={Reel} durationInFrames={REEL_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="S2World" component={WorldTest} durationInFrames={WT_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="S3World" component={World3D} durationInFrames={S3_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="S3Plate" component={S3Plate} durationInFrames={1} fps={30} width={720} height={1280} defaultProps={{ id: "avenue" }} calculateMetadata={({ props }) => ({ durationInFrames: plateFrames(props.id) })} />
+  <Composition id="S3Layers" component={S3Layers} durationInFrames={LAYERS_FRAMES} fps={30} width={1008} height={1792} />
+  <Composition id="S2-mute" component={S2} defaultProps={{ audio: false }} durationInFrames={S2_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="S2-mute-25" component={S2} defaultProps={{ audio: false, look: "25" as const }} durationInFrames={S2_FRAMES} fps={30} width={720} height={1280} />
+  <Still id="Chars2" component={Chars2} width={1080} height={1920} />
+  <Composition id="Street2" component={Street2} durationInFrames={90} fps={30} width={1080} height={1920} />
   <Still id="CharTest" component={CharTest} width={1080} height={1920} />
   <Still id="HandSheet" component={HandSheet} width={1400} height={3500} />
   <Composition id="ArmTest" component={ArmTest} durationInFrames={60} fps={30} width={1080} height={1920} />
   <Composition id="S1" component={S1} durationInFrames={S1_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="S1-720" component={S1} durationInFrames={S1_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="Cta-door-720" component={CtaVariant} defaultProps={{ v: "door" as const }} durationInFrames={Math.round(ctaVDur("door") * 30)} fps={30} width={720} height={1280} />
+  <Composition id="Cta-peep-720" component={CtaVariant} defaultProps={{ v: "peep" as const }} durationInFrames={Math.round(ctaVDur("peep") * 30)} fps={30} width={720} height={1280} />
+  <Composition id="Cta-board-720" component={CtaVariant} defaultProps={{ v: "board" as const }} durationInFrames={Math.round(ctaVDur("board") * 30)} fps={30} width={720} height={1280} />
   <Composition id="S1-mute" component={S1} defaultProps={{ audio: false }} durationInFrames={S1_FRAMES} fps={30} width={720} height={1280} />
+  <Still id="BacksTest" component={BacksTest} width={1080} height={1920} />
   <Still id="S1Test" component={S1Test} width={1080} height={1920} />
   <Still id="S1Faces" component={Faces} width={1080} height={1920} />
   <Still id="S1City" component={S1City} width={1080} height={1920} />

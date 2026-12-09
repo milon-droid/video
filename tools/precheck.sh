@@ -1,0 +1,35 @@
+#!/bin/bash
+# Одна команда перед сдачей (2026-12-05): прогоняет ВСЕ автопроверки, какие есть у проекта, и печатает
+# только итог. Причина: правила из checks.md забывались — проверки лежали по разным местам.
+#   bash tools/precheck.sh projects/<проект> render/<ролик>.mp4
+# Код выхода 1 — есть ошибки. Пункты «глазами» — в конце, коротко (полный список — knowledge/checks.md).
+P=${1:?проект}; V=$2; R=$(cd "$(dirname "$0")/.." && pwd); bad=0
+run() { local name=$1; shift; local out; out=$("$@" 2>&1); local rc=$?
+  if grep -q "нет реплик" <<<"$out"; then echo "– $name: нет голоса, пропуск"; return; fi
+  if [ $rc -ne 0 ] || grep -qiE "ОШИБКА|FAIL|\[!\]|OVERFLOW" <<<"$out"; then echo "✗ $name"; { grep -iE "ОШИБКА|FAIL|\[!\]|OVERFLOW|warn" <<<"$out" || tail -3 <<<"$out"; } | head -8; bad=1
+  else echo "✓ $name"; fi; }
+if [ -n "$V" ]; then
+  run "qa.py (техпараметры, зоны интерфейса)" python3 "$R/tools/qa.py" "$V" --frames 9
+  run "check-visibility (тёмные/мелкие планы)" python3 "$R/tools/check-visibility.py" "$V" --step 2
+  L=$(ffmpeg -nostats -i "$V" -af ebur128=peak=true -f null - 2>&1 | grep -E "^\s+I:|Peak:" | tail -2 | tr -s ' ' | tr '\n' ' ')
+  echo "• громкость: $L (норма I −14 ±1, пик ≤ −1)"
+fi
+for j in "$P"/sfx*.json "$P"/audio/sfx*.json; do [ -f "$j" ] || continue
+  run "vo-balance $(basename "$j")" python3 "$R/tools/vo-balance.py" "$j"
+  run "sfx-phone $(basename "$j")" python3 "$R/tools/sfx-phone.py" "$j"; done
+for c in "$P"/src/ep*.html; do [ -f "$c" ] && run "scene-audit $(basename "$c")" node "$R/tools/scene-audit.cjs" "$c"; done
+if [ -d "$P/remotion/scripts" ]; then ( cd "$P/remotion"
+  [ -f scripts/commentcheck.mjs ] && run "commentcheck (код после //)" node scripts/commentcheck.mjs
+  [ -f scripts/handcheck.mjs ] && run "handcheck (риг рук)" node scripts/handcheck.mjs
+  [ -f scripts/samecheck.sh ] && run "samecheck (одно место — одна картинка)" bash scripts/samecheck.sh
+  run "tsc" npx tsc --noEmit; exit $bad ) || bad=1; fi
+# 2026-12-06: mix() из anim.ts понимает только #rrggbb — короткий #000/#fff даёт NaN → чёрная заливка
+m=$(grep -rnoE "mix\([^)]*'#[0-9a-fA-F]{3}'" "$P"/remotion/src/s[2-9] --include=*.tsx 2>/dev/null | head -3); [ -n "$m" ] && { echo "✗ mix() с коротким цветом (#rgb → NaN):"; echo "$m"; bad=1; }
+for l in "$P"/render/*.log "$P"/remotion/render/*.log; do [ -f "$l" ] && grep -q OVERFLOW "$l" && { echo "✗ OVERFLOW в $l:"; grep OVERFLOW "$l" | sort -u | head -5; bad=1; }; done
+cat <<'EOF'
+— Глазами по листу кадров (повторы, которые пользователь называл 3+ раз):
+  1 текст внутри плашки с полями, не за краем  2 субтитр не на табличке/лице/глазах  3 руки: один силуэт, предмет в кулаке
+  4 один предмет/место одинаковы во всех планах  5 план ≤ 4 с, нет пустой половины кадра  6 музыка — одна тема мира, тише голоса
+  7 звук только у видимого действия, без «вжух/дверь»  8 голос: один тембр, ударения  9 финал — из языка ролика, не плашкой
+EOF
+exit $bad

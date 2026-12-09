@@ -7,13 +7,17 @@ import { NoodleCup } from './props';
 import React from 'react';
 import { clamp, lerp, mix, noise } from '../anim';
 import { Cel, LT } from './rig';
+import { Hand2 } from './hand2';
+import { Hand3, hasPeep } from './hand3';
+import { Hand4, hasSprite } from './hand4';
 
 export type HandPose = 'relaxed' | 'fist' | 'open_palm' | 'stop' | 'presenting' | 'point_up' | 'point_down' | 'point_side' | 'thumbs_up' | 'hip_rest'
-  | 'phone_grip' | 'phone_tap' | 'paper_grip' | 'remote_grip' | 'cup_grip' | 'bowl_support' | 'watch_check' | 'pinch';
+  | 'phone_grip' | 'phone_tap' | 'paper_grip' | 'remote_grip' | 'cup_grip' | 'bowl_support' | 'watch_check' | 'pinch'
+  | 'smooth_cloth' | 'tv_point' | 'watch_tap' | 'wave'; // v2 (hand2.tsx); в v1 — ближайшие старые позы
 export type HandView = 'palm' | 'back' | 'side' | '3q' | number;
 export type ItemKind = 'phone' | 'phoneScreen' | 'paper' | 'remote' | 'cup' | 'bowl';
 export const HAND_POSES: HandPose[] = ['relaxed', 'fist', 'open_palm', 'stop', 'presenting', 'point_up', 'point_down', 'point_side', 'thumbs_up', 'hip_rest',
-  'phone_grip', 'phone_tap', 'paper_grip', 'remote_grip', 'cup_grip', 'bowl_support', 'watch_check', 'pinch'];
+  'phone_grip', 'phone_tap', 'paper_grip', 'remote_grip', 'cup_grip', 'bowl_support', 'watch_check', 'pinch', 'smooth_cloth', 'tv_point', 'watch_tap', 'wave'];
 
 // палец: [разведение°, сгиб 1-й фаланги°, сгиб 2-й°]; большой: ab — отведение от указательного°, op — к ладони°, c — сгиб 0…1
 type F = [number, number, number];
@@ -39,7 +43,13 @@ export const POSES: Record<HandPose, PoseDef> = {
   bowl_support: { f: [[-6, 18, 14], [-2, 16, 12], [2, 18, 14], [6, 20, 16]], th: { ab: 40, op: 10, c: .1 }, view: 10, grip: { x: 0, y: .95, rot: 0, z: .6 } },
   watch_check: { f: [[-3, 24, 26], [0, 26, 28], [3, 30, 30], [6, 32, 32]], th: { ab: 25, op: 35, c: .25 }, view: 175, wrist: -12 },
   pinch: { f: [[0, 42, 34], [0, 70, 80], [2, 78, 86], [4, 84, 90]], th: { ab: 32, op: 52, c: .25 }, view: 45 },
+  smooth_cloth: { f: [[-4, 10, 10], [0, 8, 8], [4, 10, 10], [8, 12, 12]], th: { ab: 36, op: 0, c: .05 }, view: 180 },
+  tv_point: { f: [[0, 0, 0], fist, fist, fist], th: { ab: 10, op: 60, c: .8 }, view: 80 },
+  watch_tap: { f: [[0, 8, 6], fist, fist, fist], th: { ab: 12, op: 60, c: .7 }, view: 100 },
+  wave: { f: [[-12, 4, 4], [-3, 2, 3], [5, 3, 4], [13, 5, 6]], th: { ab: 48, op: 12, c: .05 }, view: 8 },
 };
+// v2-кисть (hand2.tsx) включается переключателем; по умолчанию серия рисуется v1, пока v2 не одобрена
+export let HAND_V = 1; export const setHandV = (v: number) => { HAND_V = v; };
 const viewDeg = (v: HandView | undefined, d: number) => v == null ? d : typeof v === 'number' ? v : { palm: 0, back: 180, side: 90, '3q': 45 }[v];
 
 // ── кисть: 3D-модель → 2D. Начало — запястье, пальцы вдоль +y, большой палец со стороны +x (до зеркала), +z — сторона ладони ──
@@ -96,6 +106,10 @@ export const Hand: React.FC<{ pose: HandPose; view?: HandView; flip: number; k: 
   return <g>{parts.map(p => p.el)}</g>;
 };
 
+export const HandVCtx = React.createContext<number | null>(null); // версия кисти для поддерева (сравнения «было/стало»)
+const HandX: React.FC<React.ComponentProps<typeof Hand> & { abs?: number }> = ({ abs, ...p }) => { const v = React.useContext(HandVCtx) ?? HAND_V;
+  return v === 4 && hasSprite(p.pose) ? <Hand4 {...p} abs={abs} /> : v === 3 && hasPeep(p.pose) ? <Hand3 {...p} /> : v >= 2 ? <Hand2 {...p} /> : <Hand {...p} />; };
+
 // ── сегмент руки: сужение к локтю и запястью, утолщение у дельты / мышцы предплечья ──
 export const taper = (ax: number, ay: number, bx: number, by: number, ra: number, rm: number, rb: number, m = .32, capA = 1, capB = 1) => {
   const a = Math.atan2(by - ay, bx - ax), nx = -Math.sin(a), ny = Math.cos(a); const mx = lerp(ax, bx, m), my = lerp(ay, by, m);
@@ -122,9 +136,9 @@ export const solveArm = (sx: number, sy: number, tx: number, ty: number, L1: num
 export const Item: React.FC<{ kind: ItemKind; k: number; on?: number; glow?: string; lt: LT }> = ({ kind, k, on = 1, glow = '#bfe2ff', lt }) => {
   if (kind === 'phone') return <g><rect x={-27 * k} y={-55 * k} width={54 * k} height={110 * k} rx={9 * k} fill="#15171d" stroke="#3a3d46" strokeWidth={2 * k} />
     <rect x={-20 * k} y={-48 * k} width={16 * k} height={24 * k} rx={5 * k} fill="#22252e" /><circle cx={-12 * k} cy={-42 * k} r={4 * k} fill="#0a0b0f" /><circle cx={-12 * k} cy={-31 * k} r={4 * k} fill="#0a0b0f" />
-    <rect x={-27 * k} y={-55 * k} width={54 * k} height={110 * k} rx={9 * k} fill="none" stroke={glow} strokeWidth={2.5 * k} opacity={.5 * on} /></g>;
+    <rect x={-27 * k} y={-55 * k} width={54 * k} height={110 * k} rx={9 * k} fill="none" stroke={glow} strokeWidth={2.5 * k} opacity={.25 * on} /></g>;
   if (kind === 'phoneScreen') return <g><rect x={-27 * k} y={-55 * k} width={54 * k} height={110 * k} rx={9 * k} fill="#101218" stroke="#3a3d46" strokeWidth={2 * k} />
-    <rect x={-23 * k} y={-50 * k} width={46 * k} height={100 * k} rx={6 * k} fill={glow} opacity={.25 + .7 * on} /></g>;
+    <rect x={-23 * k} y={-50 * k} width={46 * k} height={100 * k} rx={6 * k} fill="#1a2236" /><rect x={-23 * k} y={-50 * k} width={46 * k} height={100 * k} rx={6 * k} fill={glow} opacity={.1 * on} /></g>;
   if (kind === 'paper') return <g><rect x={-62 * k} y={-30 * k} width={124 * k} height={164 * k} fill={lt.lit('#f4f1ea')} stroke={lt.sh('#d8d2c4')} strokeWidth={2 * k} />
     {[0, 1, 2, 3, 4, 5].map(i => <rect key={i} x={-48 * k} y={(-10 + i * 20) * k} width={(i % 2 ? 70 : 92) * k} height={5 * k} fill="#9a968c" opacity={.6} />)}</g>;
   if (kind === 'remote') return <g transform={`translate(0,${-14 * k})`}><rect x={-14 * k} y={-70 * k} width={28 * k} height={130 * k} rx={10 * k} fill="#1c1d22" stroke="#3a3b42" strokeWidth={2 * k} />
@@ -140,7 +154,7 @@ const Watch: React.FC<{ kind: 'smart' | 'classic'; r: number; k: number; face: n
   {face > .15 && (kind === 'smart' ? <g transform={`scale(${face},1)`}><rect x={-20 * k} y={-17 * k} width={40 * k} height={34 * k} rx={9 * k} fill="#0d0f14" /><rect x={-15 * k} y={-12 * k} width={30 * k} height={24 * k} rx={6 * k} fill={on ? '#3b6dff' : '#1b2a55'} /></g>
     : <g transform={`scale(${face},1)`}><circle r={15 * k} fill="#d8c08a" stroke="#6a5030" strokeWidth={3 * k} /><circle r={11 * k} fill="#f6efe0" /><path d={`M0,0 L0,${-8 * k} M0,0 L${6 * k},${3 * k}`} stroke="#222" strokeWidth={1.6 * k} /></g>)}</g>);
 
-export type ArmSpec = { hand: [number, number]; pose?: HandPose; view?: HandView; hint?: [number, number]; aim?: number; wrist?: number; item?: ItemKind | React.ReactNode; /** v11: поворот предмета в кисти (180 — телефон камерой вверх у уха) */ itemRot?: number;
+export type ArmSpec = { hand: [number, number]; pose?: HandPose; view?: HandView; hint?: [number, number]; aim?: number; wrist?: number; item?: ItemKind | React.ReactNode; /** v18: предмет держит горизонт (утюг) */ itemUpright?: boolean; /** v11: поворот предмета в кисти (180 — телефон камерой вверх у уха) */ itemRot?: number;
   itemOn?: number; glow?: string; behind?: boolean; watch?: 'smart' | 'classic'; watchOn?: boolean; curlAdd?: number;
   /** устар.: grip/bend из старого рига — переводятся в pose/hint */ grip?: 'open' | 'fist' | 'phone' | 'hold' | 'point'; bend?: number };
 const LEGACY: Record<string, HandPose> = { open: 'open_palm', fist: 'fist', phone: 'phone_grip', hold: 'relaxed', point: 'point_side' };
@@ -173,7 +187,7 @@ export const ArmRig: React.FC<{ A: ArmSpec; sx: number; shoulder: [number, numbe
     {!skinArm && <><Cel id={k()} lt={lt} c={skin} d={taper(cx, cy, wX, wY, rw * 1.02, rw, rw * .98, .5)} />
       <path d={taper(lerp(eX, wX, .84), lerp(eY, wY, .84), cx, cy, r * .82, r * .82, r * .8, .5)} fill={lt.sh(sleeve)} /></>}
     {A.watch && <g transform={`translate(${lerp(eX, wX, .95)},${lerp(eY, wY, .95)}) rotate(${fa - 90})`}><Watch kind={A.watch} r={rw} k={kk} face={clamp(Math.abs(Math.cos(viewDeg(A.view, P.view) / 57.3 - Math.PI)) * 1.2)} on={A.watchOn} /></g>}
-    <g transform={`translate(${wX},${wY}) rotate(${ha - 90})`}><Hand pose={pose} view={A.view} flip={sx} k={kk * .98} lt={lt} skin={skin} item={item} detail={detail} curlAdd={A.curlAdd} /></g>
+    <g transform={`translate(${wX},${wY}) rotate(${ha - 90})`}><HandX pose={pose} view={A.view} flip={sx} k={kk * .98} lt={lt} skin={skin} item={item && A.itemUpright ? <g transform={`rotate(${-(ha - 90)})`}>{item}</g> : item} detail={detail} curlAdd={A.curlAdd} abs={ha - 90} /></g>
   </g>);
 };
 
@@ -191,5 +205,5 @@ export const CloseArm: React.FC<{ a: [number, number]; w: [number, number]; r: n
     <ellipse cx={cx} cy={cy} rx={r * .28} ry={r * .97} transform={`rotate(${ang},${cx},${cy})`} fill="none" stroke={lt.sh(sleeve)} strokeWidth={r * .05} opacity={.8} />
     <g transform={`translate(${mx},${my}) rotate(${ang})`}>{band && <><rect x={-r * .42} y={-r * .9} width={r * .84} height={r * 1.8} rx={r * .2} fill={band} />
       <rect x={-r * .42} y={-r * .9} width={r * .84} height={r * .12} fill="#fff" opacity={.08} /></>}<g transform="rotate(-90)">{children}</g></g>
-    <g transform={`translate(${wx},${wy}) rotate(${ang - 90 + wrist})`}><Hand pose={pose} view={view} flip={flip} k={r / 28 * .92} lt={lt} skin={skin} item={item} detail curlAdd={curlAdd} /></g>
+    <g transform={`translate(${wx},${wy}) rotate(${ang - 90 + wrist})`}><HandX pose={pose} view={view} flip={flip} k={r / 28 * .92} lt={lt} skin={skin} item={item} detail curlAdd={curlAdd} abs={ang - 90 + wrist} /></g>
   </g>); };
