@@ -17,17 +17,20 @@ const Y = '#ffd23f'; const PX: React.CSSProperties = { imageRendering: 'pixelate
 const FULL: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: 1080, height: 1920 };
 
 // ── субтитры по центру ──
-const WORDS = TL.lines.flatMap((l) => l.words.map((w, i) => ({ w: String(w[0]), s: +w[1], e: +w[2], first: i === 0 })));
+type TLT = { lines: { words: (string | number)[][] }[] };
 const HL = /^(clones|hermione|first|every|same|how|time|turner|december|25th|real|mandarin|three|months|streamer|indonesian|obama|films|skinny|polyjuice|pull|olympia|13|40|one|which|nap|invent|more|magic|will|clone|built|different|comments)/i;
-const GROUPS: number[][] = []; { let g: number[] = []; WORDS.forEach((w, i) => { if (w.first && g.length) { GROUPS.push(g); g = []; } g.push(i); if (/[.,?!]$/.test(w.w) || g.length >= 2) { GROUPS.push(g); g = []; } }); if (g.length) GROUPS.push(g); }
-export const Subs: React.FC<{ t: number; y: number }> = ({ t, y }) => {
+const build = (tl: TLT) => { const W = tl.lines.flatMap((l) => l.words.map((w, i) => ({ w: String(w[0]), s: +w[1], e: +w[2], first: i === 0 })));
+  const G: number[][] = []; { let g: number[] = []; W.forEach((w, i) => { if (w.first && g.length) { G.push(g); g = []; } g.push(i); if (/[.,?!]$/.test(w.w) || g.length >= 2) { G.push(g); g = []; } }); if (g.length) G.push(g); } return { WORDS: W, GROUPS: G }; };
+const { WORDS } = build(TL as TLT);
+// субтитры по любой разметке времени (v7b — timeline7.json с паузами под клипы)
+export const subsFor = (tl: TLT): React.FC<{ t: number; y: number }> => { const { WORDS, GROUPS } = build(tl); return ({ t, y }) => {
   const gi = GROUPS.findIndex((g, i) => t >= WORDS[g[0]].s - .04 && (i === GROUPS.length - 1 || t < WORDS[GROUPS[i + 1][0]].s - .04));
   if (gi < 0) return null; const g = GROUPS[gi]; if (t > WORDS[g[g.length - 1]].e + .45) return null;
   return <div style={{ position: 'absolute', left: 40, right: 40, top: y, transform: 'translateY(-50%)', display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
     {g.map((i) => { const w = WORDS[i]; const k = clamp((t - w.s) / .08); const hl = HL.test(w.w);
       return <span key={i} style={{ display: 'inline-block', margin: '0 16px', fontFamily: 'Mont', fontWeight: 900, fontSize: hl ? 112 : 100, color: hl ? Y : '#fff', opacity: k > 0 ? 1 : 0, transform: `scale(${.6 + .4 * pop(k)}) rotate(${hl ? -2 : 0}deg)`, WebkitTextStroke: '13px #000', paintOrder: 'stroke fill', textShadow: '0 8px 20px rgba(0,0,0,.5)', textTransform: 'uppercase', letterSpacing: -1 }}>{w.w.replace(/,$/, '')}</span>; })}
-  </div>;
-};
+  </div>; }; };
+export const Subs = subsFor(TL as TLT);
 
 // ── полноэкранный кадр: видео, если прислано, иначе фото с наездом ──
 export const Media: React.FC<{ u: number; src: string; vid?: string; pos?: string; z?: [number, number]; d?: number; start?: number; style?: React.CSSProperties }> = ({ u, src, vid, pos = '50% 35%', z = [1.05, 1.2], d = 3, start = 0, style }) => {

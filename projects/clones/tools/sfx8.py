@@ -1,7 +1,8 @@
 # v7 «Глубина+»: звук v6 (sfx7) + удар-вжух на склейках внутри фраз, ответ на звонок, тиканье часов, конфетти.
 import json, subprocess, sys
+import os
 subprocess.run([sys.executable, 'projects/clones/tools/sfx7.py'], check=True, capture_output=True)
-TL = json.load(open('projects/clones/remotion/src/v4/timeline.json'))
+TL = json.load(open(os.environ.get('TLF', 'projects/clones/remotion/src/v4/timeline.json')))
 L = {l['id']: l['t'] for l in TL['lines']}
 def at(i, w): return next(x[1] for x in next(l for l in TL['lines'] if l['id'] == i)['words'] if str(x[0]).lower().startswith(w))
 c = json.load(open('sfx7.json'))
@@ -13,4 +14,8 @@ for j in range(8): add(at('turner', 'time') + j * .15, type='tick', gain=.1)
 add(at('will', 'just') + .4, type='bloop', gain=.3)
 # 13 стран: кусок песни «World Cup» (пользователь: «пусть заглушат»)
 add(L['count'] - .1, type='file', path='projects/clones/assets/audio/worldcup_hook.wav', dur=2.45, fin=.08, fout=.35, gain=.32)
-json.dump(c, open('sfx8.json', 'w'), indent=0); print('sfx8', len(c))
+# v7b: живой звук клипов в паузах (голос клипа — как голос: глушит музыку)
+for g in TL.get('gaps', []):
+    add(g['t'], type='file', path=f"projects/clones/assets/audio/clones-{g['id']}.wav", dur=g['dur'], fin=.04, fout=.15, gain=.9, voice=True)
+    add(g['t'] - .03, type='lib', id='whoosh-fast-medium', gain=.18)
+out = os.environ.get('OUT', 'sfx8.json'); json.dump(c, open(out, 'w'), indent=0); print(out, len(c))

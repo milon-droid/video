@@ -96,3 +96,9 @@ Hermione had a Time-Turner. What does Speed have? 🧙‍♀️⏳ #ishowspeed #
   («Where did you come from?»), #05 hbo 132.3+112.0 (трио), #02 shanghai 6.0, #03 indo 14.0, #06 obama 6.0, #07 pullup 203.0,
   #08 greatwall 9.0, #09 worldcup — 13 вспышек флагов. Песня World Cup с 84.0 с на 13 стран (`assets/audio/worldcup_hook.wav`).
   Clip теперь в `<Sequence>` — видео стартует с появления рамки. Рендер `render/clones-v7b-720.mp4`.
+- Отзыв: «возьми момент где она надевает цепочку на Гарри / Исправь что считаешь слабым / используй звук клипов и дай им побольше
+  времени раскрыться», «можешь растянуть видео больше 52 секунд». → v7c (65 с): `tools/retime.py` → `timeline7.json` (+gaps) и
+  `assets/vo/full7.wav`; 6 пауз с живым звуком клипов (g04 «Where did you come from?», g01 «This is a time-turner, Harry.»,
+  g02 «加油！大家点关注！», g03 речь, g06 Обама «You got the right accent, too.», g08 толпа на стене), клипы `public/vid/clones-gNN.mp4`,
+  звук `assets/audio/clones-gNN.wav` (−21 LUFS, толпа −25). Звук: `TLF=… VOF=… OUT=projects/clones/sfx9.json python3 projects/clones/tools/sfx8.py`
+  → `assets/sfx9.wav`. Маховик: цепочка 9:23 (#01). Ярче Бамстед, крупнее герой в «3 месяца», Шанхай без вшитого заголовка.

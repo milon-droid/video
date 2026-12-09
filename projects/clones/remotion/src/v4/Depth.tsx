@@ -3,9 +3,10 @@
 import React from 'react';
 import { AbsoluteFill, Img, OffthreadVideo, Sequence, getStaticFiles, staticFile, useCurrentFrame } from 'remotion';
 import '../fonts';
-import TL from './timeline.json';
+import TL from './timeline7.json';
 import { FPS, clamp, eout, pop } from './lib';
-import { Subs, Emoji, Slam } from './Tik';
+import { subsFor, Emoji, Slam } from './Tik';
+const Subs = subsFor(TL);
 import { Win } from './Styles2';
 import { AR, Back, Rays, Dots, B3, HeroX, Echo, Doodle, HandT, Chip, Confetti, Clock, SEAL, Sil, Grain, Vig, Flash, Punch } from './Rich';
 
@@ -80,7 +81,7 @@ const S: Sc[] = [
     : <><Hero n="tower_flag" c="#d01818" u={t - T.mand + .3} t={t} word={'大家\n好!'} s={380} wy={140} wd="#7a0000" h={1250} font="ZH" />
       <Win x={40} y={1000} w={1000} h={230}><div style={{ fontSize: 38, lineHeight: 1.6 }}>SPEED used MANDARIN!<br /><span style={{ color: '#d82800' }}>It's super effective!</span></div></Win></> },
   // 11 · «за 3 месяца» — огонёк-серия + печать
-  { from: L('months'), draw: (t, u) => { const n = Math.round(clamp((t - T.three) / .6) * 90); return <><Hero n="kungfu_fire" c="#c04000" u={u} t={t} word={`${n || 0}\nDAYS`} s={300} wy={170} wd="#5a1a00" h={1150} ray="#ffb03a" />
+  { from: L('months'), draw: (t, u) => { const n = Math.round(clamp((t - T.three) / .6) * 90); return <><Hero n="kungfu_fire" c="#c04000" u={u} t={t} word={`${n || 0}\nDAYS`} s={300} wy={150} wd="#5a1a00" h={1500} ray="#ffb03a" />
     <CardPop t={t} at0={T.three - .2} x={60} y={170} w={330} r={-6}><span style={{ fontSize: 80 }}>🔥</span> streak</CardPop><SEAL u={t - T.three + .2} at={.4} />
     <div style={{ position: 'absolute', left: 60, top: 1310, fontFamily: 'Mont', fontWeight: 700, fontSize: 34, color: '#fff', opacity: .85 }}>*according to fans</div></>; } },
   // 12 · награда — конфетти, потом CLIP #03 с переводом
@@ -110,7 +111,7 @@ const S: Sc[] = [
       <Clip n="07" file="clones-07-pullup.mp4" img="img/pullup.jpg" pos="62% 30%" x={70} y={330} w={940} h={900} r={2} u={u} label="Speed doing pull-ups" />
       <B3 text={`${Math.floor(clamp((u - .2) / 1.4) * 100)} REPS`} y={130} s={190} c="#7dff6a" d="#0b4010" u={u} /></>
     : <><Back n="bumstead" c="#7a5a10" /><Rays t={t} c="#ffe08a" /><Dots o={.18} /><B3 text={'MR.\nOLYMPIA'} y={150} s={250} c="#ffe08a" d="#6a3a00" u={t - T.now} />
-      <div style={{ position: 'absolute', left: 80, top: 640, width: 920, height: 640, border: '12px solid #fff', borderRadius: 30, overflow: 'hidden', transform: `rotate(2deg) scale(${pop(clamp((t - T.now) / .35))})`, boxShadow: '0 30px 60px rgba(0,0,0,.6)' }}><Img src={staticFile('img/bumstead.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 25%' }} /></div><Emoji t={t} at0={T.mr + .3} e="🏆" x={880} y={1000} s={170} /><Chip text="📸 next to Chris Bumstead" x={60} y={110} u={t - T.now} /></> },
+      <div style={{ position: 'absolute', left: 80, top: 640, width: 920, height: 640, border: '12px solid #fff', borderRadius: 30, overflow: 'hidden', transform: `rotate(2deg) scale(${pop(clamp((t - T.now) / .35))})`, boxShadow: '0 30px 60px rgba(0,0,0,.6)' }}><Img src={staticFile('img/bumstead.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 25%', filter: 'brightness(1.45) contrast(1.1) saturate(1.15)' }} /></div><Emoji t={t} at0={T.mr + .3} e="🏆" x={880} y={1000} s={170} /><Chip text="📸 next to Chris Bumstead" x={60} y={110} u={t - T.now} /></> },
   // 16 · 13 стран за 40 дней — карточки-вспышки и счётчик, потом «ONE GUY.» с клонами
   { from: L('count'), draw: (t, u) => { const per = (T.one - L('count')) / 13; const i = Math.max(0, Math.min(12, Math.floor(u / per))); const uu = Math.max(0, u) % per;
     return t < T.one ? <><div style={{ ...FULL, background: ['#c8141e', '#1d5a9a', '#7a1b8a', '#0a7a4a'][i % 4] }} /><Rays t={t * 3} c="#fff" /><Dots o={.2} />
@@ -157,9 +158,28 @@ const S: Sc[] = [
     <Emoji t={t} at0={T.comments} e="💬" x={900} y={180} s={150} /></> },
 ];
 
+// ── пауза в озвучке: клип крупно со своим звуком (звук — в sfx9) ──
+const GAP: Record<string, { img: string; back: string; c: string; vert?: boolean; q: string; sub?: string; lab: string }> = {
+  g04: { img: 'img/three_herm.jpg', back: 'herm_class', c: '#3b1d7a', q: '“Where did you come from?”', sub: 'Harry, 5 seconds after she wasn\'t there', lab: 'Hermione appears' },
+  g01: { img: 'img/herm_ward.jpg', back: 'herm_ward', c: '#7a4a00', q: '“This is a time-turner, Harry.”', sub: 'the secret, revealed', lab: 'Time-turner' },
+  g02: { img: 'img/tower_flag.jpg', back: 'tower_flag', c: '#c8141e', vert: true, q: '“加油！大家点关注！”', sub: '“Let\'s go! Everyone, hit follow!”', lab: 'Speed, 340 m up' },
+  g03: { img: 'img/award.jpg', back: 'award', c: '#8a5a10', vert: true, q: '🇮🇩 the whole speech. In Indonesian.', lab: 'Streamer Awards' },
+  g06: { img: 'img/obama.jpg', back: 'obama', c: '#1c3a8a', vert: true, q: '“You got the right accent, too.”', sub: '— Barack Obama', lab: 'Obama call' },
+  g08: { img: 'img/greatwall.jpg', back: 'greatwall', c: '#a0501a', q: '🔊🔊🔊', lab: 'Great Wall' },
+};
+const Live: React.FC<{ id: string; t: number; u: number }> = ({ id, t, u }) => { const g = GAP[id]; const v = g.vert;
+  return <><Back n={g.back} c={g.c} /><Rays t={t * 1.5} c="#fff" /><Dots o={.15} />
+    <Clip n={id.slice(1)} file={`clones-${id}.mp4`} img={g.img} x={v ? 150 : 30} y={v ? 160 : 330} w={v ? 780 : 1020} h={v ? 1140 : 800} r={v ? 1.5 : -1} u={u} label={g.lab} />
+    <Chip text="🔊 LIVE" x={60} y={v ? 90 : 230} u={u} bg="rgba(232,32,42,.9)" />
+    <div style={{ position: 'absolute', left: 50, right: 50, top: v ? 1340 : 1200, textAlign: 'center', transform: `scale(${pop(clamp((u - .15) / .3))})` }}>
+      <div style={{ display: 'inline-block', fontFamily: g.q.includes('加') ? 'ZH' : 'Mont', fontWeight: 900, fontSize: 70, color: '#fff', background: 'rgba(0,0,0,.75)', padding: '14px 30px', borderRadius: 24, lineHeight: 1.15 }}>{g.q}</div>
+      {g.sub && <div style={{ fontFamily: 'Mont', fontWeight: 700, fontSize: 44, color: Y, marginTop: 14, textShadow: '0 3px 8px #000' }}>{g.sub}</div>}</div></>; };
+const GAPS = (TL as { gaps: { id: string; t: number; dur: number }[] }).gaps;
+const ALL: Sc[] = [...S, ...GAPS.map((g) => ({ from: g.t, draw: (t: number, u: number) => <Live id={g.id} t={t} u={u} /> }))].sort((a, b) => a.from - b.from);
+
 export const Depth: React.FC = () => {
-  const t = useCurrentFrame() / FPS; let i = 0; S.forEach((s, j) => { if (t >= s.from - .02) i = j; }); const u = t - S[i].from;
+  const t = useCurrentFrame() / FPS; let i = 0; ALL.forEach((s, j) => { if (t >= s.from - .02) i = j; }); const u = t - ALL[i].from;
   return <AbsoluteFill style={{ width: 1080, height: 1920, background: '#000', overflow: 'hidden' }}>
-    <Punch u={u}>{S[i].draw(t, u)}</Punch><Vig a={.45} /><Grain t={t} o={.1} /><Flash u={u} /><Subs t={t} y={1440} /></AbsoluteFill>;
+    <Punch u={u}>{ALL[i].draw(t, u)}</Punch><Vig a={.45} /><Grain t={t} o={.1} /><Flash u={u} /><Subs t={t} y={1440} /></AbsoluteFill>;
 };
 export const Depth720: React.FC = () => <div style={{ position: 'relative', width: 1080, height: 1920, transform: 'scale(0.6666667)', transformOrigin: '0 0' }}><Depth /></div>;
