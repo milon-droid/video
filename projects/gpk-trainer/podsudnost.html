@@ -43,6 +43,10 @@ select:focus { border-color: var(--accent); outline: none }
 .chk { display: flex; gap: 10px; align-items: center; cursor: pointer; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper2) }
 .chk input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; flex: none }
 .chk:has(input:checked) { border-color: #1f5a3a; background: var(--accent-soft) }
+.seg label:has(input:disabled) { opacity: .35; cursor: not-allowed; text-decoration: line-through }
+.chk:has(input:disabled) { opacity: .45; cursor: not-allowed }
+.hint { margin: 0; display: grid; gap: 4px; font-size: 14px; color: #bcd9ff; border-left: 3px solid var(--blue); padding: 4px 0 4px 10px }
+.hint:empty { display: none }
 .block { display: grid; gap: 8px; padding-top: 2px }
 .block + .block { border-top: 1px solid var(--line); padding-top: 14px }
 .res h2 { font: 700 clamp(19px, 3.8vw, 24px)/1.25 var(--display); margin: 0; color: var(--accent); text-shadow: 0 0 18px rgba(109,255,160,.25) }
@@ -79,6 +83,7 @@ select:focus { border-color: var(--accent); outline: none }
       <p class="lbl">Ответчик</p>
       <div class="seg">
         <label><input type="radio" name="def" value="person" checked>Гражданин</label>
+        <label><input type="radio" name="def" value="ip">ИП</label>
         <label><input type="radio" name="def" value="org">Юрлицо</label>
       </div>
     </div>
@@ -88,6 +93,7 @@ select:focus { border-color: var(--accent); outline: none }
       <label class="chk"><input type="checkbox" name="military">Одна из сторон — военнослужащий или воинская часть</label>
       <label class="chk"><input type="checkbox" name="minor">Спор затрагивает права несовершеннолетнего</label>
     </div>
+    <div class="hint" id="hint"></div>
   </form>
 
   <section class="card res" id="res" aria-live="polite"></section>
@@ -100,8 +106,42 @@ select:focus { border-color: var(--accent); outline: none }
   const $ = (s) => document.querySelector(s);
   const CHOICE = { alimony: 'Иски о взыскании алиментов', health: 'Иски о возмещении вреда здоровью', consumer: 'Иски о защите прав потребителей' };
 
+  /* Кто может быть ответчиком и какие галочки имеют смысл для каждого вида иска */
+  const ALL = ['person', 'ip', 'org'];
+  const RULES = {
+    other: { defs: ALL },
+    realty: { defs: ALL, off: { agreement: 'Иск о недвижимости: соглашение о суде не действует (ст. 31, 32).' } },
+    alimony: { defs: ['person'], why: 'Алименты платит родитель — ответчиком может быть только гражданин.',
+      off: { business: 'Статус ИП в споре об алиментах роли не играет.', minor: 'Права ребёнка уже учтены: это иск об алиментах на ребёнка.' } },
+    health: { defs: ALL },
+    consumer: { defs: ['org', 'ip'], why: 'Ответчик — продавец или исполнитель: юрлицо или ИП.',
+      off: { business: 'Истец — потребитель, то есть гражданин, а не ИП или юрлицо.' } },
+    corporate: { defs: ['person', 'org'], why: 'Ответчик — участник (акционер) или само ТОО / АО.',
+      off: { business: 'Корпоративный спор и так идёт в экономический суд.' } },
+    invest: { defs: ['org', 'person'], why: 'Ответчик — госорган или сам инвестор.',
+      off: { business: 'Суд для инвестиционного спора уже определён законом.', military: 'Суд для инвестиционного спора уже определён законом.', minor: 'Суд для инвестиционного спора уже определён законом.' } }
+  };
+  const NO_BIZ = 'Ответчик — гражданин без статуса ИП, значит «обе стороны — ИП или юрлица» не подходит.';
+
+  /* Приводит ввод в порядок: недопустимый ответчик → первый допустимый, лишние галочки снимаются */
+  function normalize(s) {
+    const r = RULES[s.kind] || RULES.other, out = { ...s }, reasons = [];
+    if (r.why) reasons.push(r.why);
+    if (!r.defs.includes(out.def)) out.def = r.defs[0];
+    const off = { ...(r.off || {}) };
+    if (out.def === 'person' && !off.business) off.business = NO_BIZ;
+    for (const k of Object.keys(off)) { out[k] = false; if (!reasons.includes(off[k])) reasons.push(off[k]); }
+    return { s: out, defs: r.defs, off: Object.keys(off), reasons };
+  }
+
   /* Родовая подсудность: какой суд (ст. 26, 27) */
-  function court({ kind = 'other', business = false, military = false, minor = false }) {
+  function court(input) {
+    const c = pickCourt(input);
+    c.notes = c.note ? [c.note] : [];
+    if (input.agreement && input.kind !== 'realty') c.notes.push('Соглашение сторон меняет только место рассмотрения (ст. 32), а вид суда остаётся прежним.');
+    return c;
+  }
+  function pickCourt({ kind = 'other', business = false, military = false, minor = false }) {
     if (kind === 'invest') return { court: 'Специализированный межрайонный экономический суд столицы', art: 'ст. 27 ч. 1-2',
       why: 'Инвестиционные споры с участием иностранного инвестора (или инвестора по контракту с государством) и иски госорганов к инвесторам рассматривает этот суд.' };
     if (kind === 'corporate' || business) return { court: 'Специализированный межрайонный экономический суд', art: 'ст. 27 ч. 1',
@@ -118,6 +158,8 @@ select:focus { border-color: var(--accent); outline: none }
   /* Территориальная подсудность: в каком месте (ст. 29–32) */
   function decide({ kind = 'other', def = 'person', agreement = false }) {
     const base = def === 'org' ? 'по месту нахождения ответчика-юрлица' : 'по месту жительства ответчика';
+    const general = def === 'org' ? 'Общее правило: иск к юрлицу подают по месту его нахождения.'
+      : def === 'ip' ? 'Общее правило: иск подают по месту жительства ответчика; ИП — гражданин, поэтому это место его жительства.' : 'Общее правило: иск подают по месту жительства ответчика.';
     if (kind === 'invest') return { court: 'В столице', art: 'ст. 27 ч. 1-2', why: 'Эти дела закон прямо относит к экономическому суду столицы, поэтому общие правила о месте не применяются.' };
     if (kind === 'realty') return { court: 'По месту нахождения недвижимости', art: 'ст. 31',
       why: 'Иски о правах на недвижимость подают только по месту её нахождения' + (agreement ? '; соглашение сторон это не меняет (ст. 32).' : '.') };
@@ -126,15 +168,18 @@ select:focus { border-color: var(--accent); outline: none }
     if (CHOICE[kind]) return { court: `На выбор истца: ${base} или по месту жительства истца`, art: 'ст. 30',
       why: `${CHOICE[kind]} истец может подать и по своему месту жительства — выбор за ним.` };
     return { court: base[0].toUpperCase() + base.slice(1), art: 'ст. 29',
-      why: def === 'org' ? 'Общее правило: иск к юрлицу подают по месту его нахождения.' : 'Общее правило: иск подают по месту жительства ответчика.' };
+      why: general };
   }
 
   const f = $('#form');
   const read = () => ({ kind: f.kind.value, def: f.def.value, agreement: f.agreement.checked, business: f.business.checked, military: f.military.checked, minor: f.minor.checked });
   function render() {
-    const s = read(), c = court(s), w = decide(s);
+    const n = normalize(read()), s = n.s, c = court(s), w = decide(s);
+    for (const el of f.def) { el.disabled = !n.defs.includes(el.value); el.checked = el.value === s.def; }
+    for (const k of ['agreement', 'business', 'military', 'minor']) { const el = f[k], off = n.off.includes(k); el.disabled = off; if (off) el.checked = false; }
+    $('#hint').innerHTML = n.reasons.map((t) => `<span>${t}</span>`).join('');
     $('#res').innerHTML = `
-      <div class="block"><p class="lbl">Какой суд · родовая подсудность</p><h2>${c.court}</h2><span class="art">${c.art} ГПК РК</span><p class="why"><b>Почему:</b> ${c.why}</p>${c.note ? `<p class="note">${c.note}</p>` : ''}</div>
+      <div class="block"><p class="lbl">Какой суд · родовая подсудность</p><h2>${c.court}</h2><span class="art">${c.art} ГПК РК</span><p class="why"><b>Почему:</b> ${c.why}</p>${c.notes.map((t) => `<p class="note">${t}</p>`).join('')}</div>
       <div class="block where"><p class="lbl">Где · территориальная подсудность</p><h2>${w.court}</h2><span class="art">${w.art} ГПК РК</span><p class="why"><b>Почему:</b> ${w.why}</p></div>`;
   }
   f.addEventListener('input', render);
@@ -144,9 +189,15 @@ select:focus { border-color: var(--accent); outline: none }
   /* ---------- 5 тестов (консоль браузера и window.TEST_RESULTS) ---------- */
   const T = [
     ['Недвижимость при соглашении сторон → по месту недвижимости (ст. 31)', () => { const r = decide({ kind: 'realty', agreement: true }); return r.art === 'ст. 31' && /недвижимости/.test(r.court) && /ст\. 32/.test(r.why); }],
-    ['Алименты → суд по делам несовершеннолетних; место — на выбор истца (ст. 30)', () => { const c = court({ kind: 'alimony' }), r = decide({ kind: 'alimony' }); return /несовершеннолетних/.test(c.court) && c.art === 'ст. 27 ч. 3' && r.art === 'ст. 30' && /истца/.test(r.court); }],
+    ['Алименты → суд по делам несовершеннолетних, место на выбор истца (ст. 30); юрлицо ответчиком быть не может; соглашение меняет место, но не суд', () => {
+      const c = court({ kind: 'alimony' }), r = decide({ kind: 'alimony' });
+      const n = normalize({ kind: 'alimony', def: 'org', agreement: true, business: true }), c2 = court(n.s), r2 = decide(n.s);
+      return /несовершеннолетних/.test(c.court) && c.art === 'ст. 27 ч. 3' && r.art === 'ст. 30' && /истца/.test(r.court)
+        && n.s.def === 'person' && n.s.business === false && c2.art === 'ст. 27 ч. 3' && c2.notes.some((t) => /ст\. 32/.test(t)) && r2.art === 'ст. 32'; }],
     ['Долг по расписке → районный суд (ст. 26) по месту жительства ответчика (ст. 29)', () => { const c = court({}), r = decide({}); return c.art === 'ст. 26' && r.art === 'ст. 29' && /жительства ответчика/.test(r.court); }],
-    ['Обе стороны ИП или юрлица → экономический суд (ст. 27 ч. 1)', () => { const c = court({ business: true }); return c.art === 'ст. 27 ч. 1' && /экономический/.test(c.court); }],
+    ['Обе стороны ИП или юрлица → экономический суд (ст. 27 ч. 1); при ответчике-гражданине галочка снимается; потребитель судится с юрлицом или ИП', () => {
+      const c = court(normalize({ kind: 'other', def: 'org', business: true }).s), n = normalize({ kind: 'other', def: 'person', business: true }).s, k = normalize({ kind: 'consumer', def: 'person' }).s;
+      return c.art === 'ст. 27 ч. 1' && /экономический/.test(c.court) && n.business === false && court(n).art === 'ст. 26' && k.def === 'org'; }],
     ['Военнослужащий → военный суд, но спор о правах ребёнка — суд по делам несовершеннолетних', () => court({ military: true }).art === 'ст. 27 ч. 2' && court({ military: true, minor: true }).art === 'ст. 27 ч. 3']
   ];
   window.TEST_RESULTS = T.map(([name, fn]) => { let ok = false; try { ok = !!fn(); } catch (e) {} console[ok ? 'log' : 'error']((ok ? 'PASS ' : 'FAIL ') + name); return { name, ok }; });
