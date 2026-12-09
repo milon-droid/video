@@ -9,7 +9,7 @@
 <style>
 :root {
   --bg: #050807; --paper: #0a110f; --paper2: #08100d; --ink: #d3e6dc; --muted: #7f998d; --line: #1d2c27;
-  --accent: #6dffa0; --accent-soft: #0f2519; --bad: #ff5a47; --warn: #ffb21e; --warn-soft: #2b2008;
+  --accent: #6dffa0; --accent-soft: #0f2519; --warn: #ffb21e; --warn-soft: #2b2008;
   --display: "Unbounded", "Segoe UI", system-ui, sans-serif; --text: "Golos Text", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
   color-scheme: dark;
 }
@@ -22,225 +22,98 @@ body { color: var(--ink); font: 16px/1.55 var(--text); overflow-x: clip; min-hei
 ::selection { background: rgba(109,255,160,.32); color: #fff }
 button, input, select { font: inherit; color: inherit }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
-.wrap { max-width: 1040px; margin: 0 auto; padding: 24px 16px 80px; display: grid; gap: 16px }
-h1 { font: 700 clamp(24px, 4.6vw, 36px)/1.08 var(--display); margin: 0; letter-spacing: -.02em; text-shadow: 0 0 24px rgba(109,255,160,.25) }
+.wrap { max-width: 640px; margin: 0 auto; padding: 24px 16px 80px; display: grid; gap: 16px }
+h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-spacing: -.02em; text-shadow: 0 0 24px rgba(109,255,160,.25) }
 .sub { color: var(--muted); margin: 6px 0 0; font-size: 14px; font-family: var(--mono) }
 .warn { border: 1px solid #5a4512; background: var(--warn-soft); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin: 0 }
-.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; align-items: start }
 .card { background: linear-gradient(180deg, rgba(14,24,20,.94), rgba(8,14,12,.94)); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 14px; position: relative }
 .card::before, .card::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--accent); opacity: .55 }
 .card::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0 }
 .card::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-radius: 0 0 6px 0 }
-.lbl { font: 500 12px var(--mono); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; margin: 0 0 6px }
+.card p { margin: 0 }
+.lbl { font: 500 12px var(--mono); color: var(--muted); letter-spacing: .05em; text-transform: uppercase; margin: 0 0 6px }
 select { width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font-size: 16px }
 select:focus { border-color: var(--accent); outline: none }
 .seg { display: flex; gap: 6px; background: var(--paper2); border: 1px solid var(--line); border-radius: 12px; padding: 4px }
-.seg label { flex: 1; text-align: center; padding: 8px 10px; border-radius: 9px; cursor: pointer; color: var(--muted); font-weight: 500 }
+.seg label { flex: 1; text-align: center; padding: 8px 10px; border-radius: 9px; cursor: pointer; color: var(--muted); font-weight: 500; position: relative }
 .seg input { position: absolute; opacity: 0; pointer-events: none }
 .seg label:has(input:checked) { background: var(--accent); color: #04140b }
 .seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px }
-.chk { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper2) }
-.chk input { accent-color: var(--accent); width: 18px; height: 18px; margin: 2px 0 0; flex: none }
+.chk { display: flex; gap: 10px; align-items: center; cursor: pointer; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper2) }
+.chk input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; flex: none }
 .chk:has(input:checked) { border-color: #1f5a3a; background: var(--accent-soft) }
-.chk:has(input:disabled) { opacity: .45; cursor: not-allowed }
-.chk small { display: block; color: var(--muted); font-size: 13px }
-.ex { display: flex; flex-wrap: wrap; gap: 6px }
-.ex button { border: 1px solid var(--line); background: var(--paper2); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 14px }
-.ex button:hover { border-color: var(--accent); color: var(--accent) }
-
-/* результат */
-.kicker { font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; margin: 0; display: inline-flex; gap: 8px; align-items: center; color: var(--accent) }
-.kicker::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor }
-.res[data-type="exclusive"] .kicker, .res[data-type="counter"] .kicker { color: var(--warn) }
-.res h2 { font: 700 clamp(20px, 3.2vw, 26px)/1.25 var(--display); margin: 0; letter-spacing: -.01em }
-.opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
-.opts li { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--paper2) }
-.opts li b { font-weight: 600 }
-.art { font: 500 12px var(--mono); color: var(--accent); border: 1px solid #1f4a33; border-radius: 6px; padding: 2px 7px; white-space: nowrap; flex: none }
-.why { margin: 0 }
+.res h2 { font: 700 clamp(20px, 4vw, 26px)/1.25 var(--display); margin: 0; color: var(--accent); text-shadow: 0 0 18px rgba(109,255,160,.25) }
+.art { justify-self: start; font: 500 12px var(--mono); color: var(--accent); border: 1px solid #1f4a33; border-radius: 6px; padding: 2px 8px }
 .why b { color: var(--accent); font-weight: 600 }
-.note { margin: 0; border-left: 3px solid var(--warn); padding: 6px 0 6px 12px; font-size: 14px; color: #f0dcb4 }
 .foot { color: var(--muted); font-size: 12px; margin: 0 }
-@media (max-width: 760px) { .cols { grid-template-columns: 1fr } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>Куда подавать иск?</h1>
-    <p class="sub">территориальная подсудность по ГПК РК</p>
+    <p class="sub">территориальная подсудность · ГПК РК</p>
   </header>
-  <p class="warn">Учебный расчёт. Родовая подсудность и специализированные суды не учтены. Проверьте нормы в действующей редакции ГПК РК.</p>
+  <p class="warn">Учебный расчёт. Проверьте нормы в действующей редакции ГПК РК.</p>
 
-  <div class="cols">
-    <form class="card" id="form" onsubmit="return false">
-      <div>
-        <p class="lbl">Примеры</p>
-        <div class="ex" id="examples"></div>
+  <form class="card" id="form" onsubmit="return false">
+    <div>
+      <p class="lbl"><label for="kind">Вид иска</label></p>
+      <select id="kind" name="kind">
+        <option value="other">Другое (долг, договор)</option>
+        <option value="realty">Недвижимость</option>
+        <option value="alimony">Алименты</option>
+        <option value="health">Вред здоровью</option>
+        <option value="consumer">Защита прав потребителей</option>
+      </select>
+    </div>
+    <div>
+      <p class="lbl">Ответчик</p>
+      <div class="seg">
+        <label><input type="radio" name="def" value="person" checked>Гражданин</label>
+        <label><input type="radio" name="def" value="org">Юрлицо</label>
       </div>
-      <div>
-        <p class="lbl"><label for="kind">Вид иска</label></p>
-        <select id="kind" name="kind"></select>
-      </div>
-      <div>
-        <p class="lbl">Ответчик</p>
-        <div class="seg">
-          <label><input type="radio" name="def" value="person" checked>Гражданин</label>
-          <label><input type="radio" name="def" value="org">Юрлицо</label>
-        </div>
-      </div>
-      <label class="chk"><input type="checkbox" name="unknown"><span>Место жительства ответчика неизвестно или не в РК<small>только для гражданина</small></span></label>
-      <label class="chk"><input type="checkbox" name="agreement"><span>Есть письменное соглашение сторон о суде</span></label>
-      <label class="chk"><input type="checkbox" name="counter"><span>Это встречный иск или иск третьего лица<small>с самостоятельными требованиями</small></span></label>
-    </form>
+    </div>
+    <label class="chk"><input type="checkbox" name="agreement">Есть соглашение сторон о суде</label>
+  </form>
 
-    <section class="card res" id="res" aria-live="polite"></section>
-  </div>
+  <section class="card res" id="res" aria-live="polite"></section>
 
-  <p class="foot">Статьи 29–33 сверены по тексту ГПК РК (adilet.zan.kz, редакция 2026 года). Помощник определяет только территориальную подсудность: в каком месте подавать иск.</p>
+  <p class="foot">Статьи 29–32 сверены по тексту ГПК РК (adilet.zan.kz). Помощник подсказывает, в каком месте подавать иск, но не определяет вид суда.</p>
 </div>
 
 <script>
 (() => {
   const $ = (s) => document.querySelector(s);
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const CHOICE = { alimony: 'Иски о взыскании алиментов', health: 'Иски о возмещении вреда здоровью', consumer: 'Иски о защите прав потребителей' };
 
-  const KINDS = [
-    ['other', 'Другое (долг, договор без места исполнения и т. п.)'],
-    ['realty', 'Права на недвижимость'],
-    ['creditors', 'Иск кредиторов наследодателя'],
-    ['inherit', 'Признание недостойным наследником / восстановление срока принятия наследства'],
-    ['carrier', 'Иск к перевозчику'],
-    ['alimony', 'Алименты или отцовство'],
-    ['health', 'Вред здоровью или смерть кормильца'],
-    ['consumer', 'Защита прав потребителей'],
-    ['insurance', 'Страховая выплата'],
-    ['contract', 'Договор с указанным местом исполнения'],
-    ['branch', 'Спор из деятельности филиала'],
-    ['many', 'Несколько ответчиков']
-  ];
-
-  /* Исключительная подсудность — ст. 31 */
-  const EXCLUSIVE = {
-    realty: { court: 'Суд по месту нахождения недвижимости', art: 'ст. 31 ч. 1', why: 'Иски о правах на земельные участки, здания, помещения и другую недвижимость рассматривает только суд по месту нахождения объекта. Если объектов несколько — суд по месту нахождения любого из них.' },
-    creditors: { court: 'Суд по месту нахождения наследственного имущества', art: 'ст. 31 ч. 2', why: 'Иски кредиторов наследодателя к наследникам или исполнителю завещания подают по месту нахождения наследственного имущества.' },
-    inherit: { court: 'Суд по месту открытия наследства', art: 'ст. 31 ч. 3', why: 'Иски о признании недостойным наследником, о продлении или восстановлении срока для принятия наследства подают по месту открытия наследства.' },
-    carrier: { court: 'Суд по месту нахождения перевозчика', art: 'ст. 31 ч. 4', why: 'Иски к перевозчикам из договоров перевозки грузов, пассажиров или багажа подают по месту нахождения перевозчика.' }
-  };
-
-  /* Особые варианты по выбору истца — ст. 30 */
-  const SPECIAL = {
-    branch: [['По месту нахождения филиала или представительства', 'ст. 30 ч. 3']],
-    alimony: [['По месту жительства истца', 'ст. 30 ч. 4']],
-    health: [['По месту жительства истца', 'ст. 30 ч. 5'], ['По месту причинения вреда', 'ст. 30 ч. 5']],
-    contract: [['По месту исполнения договора', 'ст. 30 ч. 6']],
-    consumer: [['По месту жительства истца', 'ст. 30 ч. 9'], ['По месту заключения договора', 'ст. 30 ч. 9'], ['По месту исполнения договора', 'ст. 30 ч. 9']],
-    insurance: [['По месту жительства истца', 'ст. 30 ч. 11']]
-  };
-
-  /* Главная функция: вход → какой суд. Её проверяют тесты. */
-  function decide({ kind = 'other', def = 'person', unknown = false, agreement = false, counter = false }) {
-    const notes = [];
-    if (kind === 'branch' && def === 'person') { def = 'org'; notes.push('Филиал или представительство бывают только у юрлица — ответчиком считаем юрлицо.'); }
-    if (def === 'org') unknown = false;
-
-    // 1. Связанные дела
-    if (counter) return { type: 'counter', label: 'Подсудность связанных дел', court: 'Суд, где рассматривается первоначальный иск',
-      options: [['Суд первоначального иска', 'ст. 33 ч. 1']],
-      why: 'Встречный иск и иск третьего лица с самостоятельными требованиями подают туда, где рассматривается первоначальный иск, — независимо от их собственной подсудности.',
-      notes: [...notes, 'Остальные поля на ответ не влияют.'] };
-
-    // 2. Исключительная подсудность
-    const ex = EXCLUSIVE[kind];
-    if (ex) {
-      if (agreement) notes.push('Соглашение сторон здесь не действует: исключительную подсудность нельзя изменить соглашением (ст. 32).');
-      if (unknown) notes.push('Неизвестное место жительства ответчика на выбор суда не влияет.');
-      return { type: 'exclusive', label: 'Исключительная подсудность', court: ex.court, options: [[ex.court, ex.art]], why: ex.why, notes };
-    }
-
-    // 3. Договорная подсудность
-    if (agreement) return { type: 'agreement', label: 'Договорная подсудность', court: 'Суд, указанный в соглашении сторон',
-      options: [['Суд из соглашения сторон', 'ст. 32']],
-      why: 'Стороны вправе по соглашению изменить территориальную подсудность — в том числе по делу, которое уже в суде, на стадии подготовки. Исключительную подсудность (ст. 31) так изменить нельзя.', notes };
-
-    // 4–5. По выбору истца или общее правило
-    let base;
-    if (kind === 'many') base = [['По месту жительства или нахождения любого из ответчиков', 'ст. 30 ч. 12']];
-    else if (unknown) base = [['По месту нахождения недвижимого имущества ответчика', 'ст. 30 ч. 1'], ['По последнему известному месту жительства ответчика', 'ст. 30 ч. 1']];
-    else if (def === 'org') base = [['По месту нахождения юрлица', 'ст. 29 ч. 2']];
-    else base = [['По месту жительства ответчика', 'ст. 29 ч. 1']];
-
-    const extra = [...(def === 'org' ? [['По месту нахождения имущества юрлица', 'ст. 30 ч. 2']] : []), ...(SPECIAL[kind] || [])];
-    const options = [...base, ...extra];
-
-    if (options.length === 1) {
-      return { type: 'general', label: 'Общее правило', court: def === 'org' ? 'Суд по месту нахождения юрлица' : 'Суд по месту жительства ответчика', options,
-        why: def === 'org' ? 'Иск к юрлицу подают по месту его нахождения — по учредительным документам и (или) адресу в Национальном реестре бизнес-идентификационных номеров.' : 'Общее правило: иск подают в суд по месту жительства ответчика.', notes };
-    }
-    return { type: 'choice', label: 'Подсудность по выбору истца', court: `Истец выбирает один из ${options.length} судов`, options,
-      why: 'Кодекс даёт истцу несколько судов на выбор, и выбор принадлежит только истцу (ст. 30 ч. 13).', notes };
+  /* Главная функция: вход → суд. Её проверяют тесты. */
+  function decide({ kind = 'other', def = 'person', agreement = false }) {
+    const base = def === 'org' ? 'по месту нахождения ответчика-юрлица' : 'по месту жительства ответчика';
+    if (kind === 'realty') return { court: 'Суд по месту нахождения недвижимости', art: 'ст. 31',
+      why: 'Иски о правах на недвижимость рассматривает только суд по месту её нахождения' + (agreement ? '; соглашение сторон эту подсудность не меняет (ст. 32).' : '.') };
+    if (agreement) return { court: 'Суд, указанный в соглашении сторон', art: 'ст. 32',
+      why: 'Стороны вправе договориться о другом суде — кроме исков о недвижимости.' };
+    if (CHOICE[kind]) return { court: `На выбор истца: ${base} или по месту жительства истца`, art: 'ст. 30',
+      why: `${CHOICE[kind]} истец может подать и по своему месту жительства — выбор за ним.` };
+    return { court: `Суд ${base}`, art: 'ст. 29',
+      why: def === 'org' ? 'Общее правило: иск к юрлицу подают по месту его нахождения.' : 'Общее правило: иск подают по месту жительства ответчика.' };
   }
 
-  /* ---------- интерфейс ---------- */
-  $('#kind').innerHTML = KINDS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
   const f = $('#form');
-  const read = () => ({ kind: f.kind.value, def: f.def.value, unknown: f.unknown.checked, agreement: f.agreement.checked, counter: f.counter.checked });
-
   function render() {
-    f.unknown.disabled = f.def.value === 'org';
-    if (f.unknown.disabled) f.unknown.checked = false;
-    const r = decide(read());
-    const box = $('#res');
-    box.dataset.type = r.type;
-    box.innerHTML = `
-      <p class="kicker">${esc(r.label)}</p>
-      <h2>${esc(r.court)}</h2>
-      ${r.options.length === 1 ? `<p style="margin:0"><span class="art">${esc(r.options[0][1])} ГПК РК</span></p>`
-        : `<ul class="opts">${r.options.map(([t, a]) => `<li><b>${esc(t)}</b><span class="art">${esc(a)} ГПК</span></li>`).join('')}</ul>`}
-      <p class="why"><b>Почему:</b> ${esc(r.why)}</p>
-      ${r.notes.map((n) => `<p class="note">${esc(n)}</p>`).join('')}`;
+    const r = decide({ kind: f.kind.value, def: f.def.value, agreement: f.agreement.checked });
+    $('#res').innerHTML = `<p class="lbl">Куда подавать</p><h2>${r.court}</h2><span class="art">${r.art} ГПК РК</span><p class="why"><b>Почему:</b> ${r.why}</p>`;
   }
   f.addEventListener('input', render);
   f.addEventListener('change', render);
-
-  const EXAMPLES = [
-    ['Дом + соглашение о суде', { kind: 'realty', agreement: true }],
-    ['Алименты', { kind: 'alimony' }],
-    ['Встречный иск', { counter: true }],
-    ['Ответчик уехал из РК', { unknown: true }],
-    ['Долг по расписке', {}]
-  ];
-  $('#examples').innerHTML = EXAMPLES.map(([l], i) => `<button type="button" data-i="${i}">${esc(l)}</button>`).join('');
-  $('#examples').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    const v = { kind: 'other', def: 'person', unknown: false, agreement: false, counter: false, ...EXAMPLES[b.dataset.i][1] };
-    f.kind.value = v.kind; f.def.value = v.def; f.unknown.checked = v.unknown; f.agreement.checked = v.agreement; f.counter.checked = v.counter;
-    render();
-  });
   render();
 
-  /* ---------- 5 тестов (консоль браузера и window.TEST_RESULTS) ---------- */
+  /* ---------- 3 теста (консоль браузера и window.TEST_RESULTS) ---------- */
   const T = [
-    ['Недвижимость при соглашении сторон → только суд по месту недвижимости (ст. 31), соглашение не действует', () => {
-      const r = decide({ kind: 'realty', agreement: true });
-      return r.type === 'exclusive' && r.options.length === 1 && r.options[0][1].startsWith('ст. 31') && r.notes.some((n) => n.includes('ст. 32'));
-    }],
-    ['Алименты → выбор истца: место жительства ответчика или истца', () => {
-      const r = decide({ kind: 'alimony' }), t = r.options.map((o) => o[0]);
-      return r.type === 'choice' && t.includes('По месту жительства ответчика') && t.includes('По месту жительства истца');
-    }],
-    ['Встречный иск → суд первоначального иска (ст. 33), даже если спор о недвижимости', () => {
-      const a = decide({ counter: true }), b = decide({ kind: 'realty', counter: true });
-      return a.type === 'counter' && b.type === 'counter' && a.options[0][1].startsWith('ст. 33');
-    }],
-    ['Ответчик без места жительства в РК → недвижимость или последнее известное место (ст. 30 ч. 1)', () => {
-      const r = decide({ unknown: true });
-      return r.type === 'choice' && r.options.length === 2 && r.options.every((o) => o[1] === 'ст. 30 ч. 1');
-    }],
-    ['Обычный долг по расписке → общее правило, место жительства ответчика (ст. 29)', () => {
-      const r = decide({});
-      return r.type === 'general' && r.options.length === 1 && r.options[0][1] === 'ст. 29 ч. 1';
-    }]
+    ['Недвижимость при соглашении сторон → суд по месту недвижимости (ст. 31)', () => { const r = decide({ kind: 'realty', agreement: true }); return r.art === 'ст. 31' && /недвижимости/.test(r.court) && /ст\. 32/.test(r.why); }],
+    ['Алименты → выбор истца: место жительства ответчика или истца (ст. 30)', () => { const r = decide({ kind: 'alimony' }); return r.art === 'ст. 30' && /ответчика/.test(r.court) && /истца/.test(r.court); }],
+    ['Долг по расписке → по месту жительства ответчика (ст. 29)', () => { const r = decide({}); return r.art === 'ст. 29' && /жительства ответчика/.test(r.court); }]
   ];
   window.TEST_RESULTS = T.map(([name, fn]) => { let ok = false; try { ok = !!fn(); } catch (e) {} console[ok ? 'log' : 'error']((ok ? 'PASS ' : 'FAIL ') + name); return { name, ok }; });
 })();
