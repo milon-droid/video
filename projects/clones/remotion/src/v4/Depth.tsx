@@ -40,7 +40,7 @@ const CN = ['japan', 'korea', 'tower_flag', 'philippines', 'thailand', 'indo_fla
 
 const S: Sc[] = [
   // 1 · хук: клоны расходятся
-  { from: 0, draw: (t, u) => <><Hero n="tower_flag" c="#c8141e" u={u} t={t} word="CLONE?" s={330} wy={250} h={1250} echo /><Chip text="🔴 LIVE · Shanghai · 632 m" x={60} y={150} u={u} />
+  { from: 0, draw: (t, u) => <><Hero n="tower_flag" c="#c8141e" u={u} t={t} word="CLONE?" s={330} wy={250} h={1250} echo /><Chip text="🔴 LIVE · Shanghai · 340 m" x={60} y={150} u={u} />
     <Doodle d="M860,700 C820,800 760,860 690,900 M690,900 l50,-10 M690,900 l20,-45" u={u} at={.35} /><HandT text={'the real\none?'} x={790} y={560} u={u} at={.5} s={70} r={8} /></> },
   // 2 · «Relax»: стоп-кадр, клоны схлопываются, всё серое
   { from: T.relax - .05, draw: (t, u) => <><div style={{ ...FULL, filter: `grayscale(${clamp(u / .15)})` }}><Hero n="tower_flag" c="#555" u={1} t={t} word="CLONE?" s={330} wy={250} h={1250} echo={Math.max(0, .6 - u * 1.5)} /></div>
@@ -76,7 +76,7 @@ const S: Sc[] = [
   // 10 · Шанхай — CLIP #02, потом «大家好!» и игровое окно
   { from: L('china'), draw: (t, u) => t < T.mand - .3 ? <><Back n="tower_flag" c="#c8141e" /><Rays t={t} c="#ffd23f" /><Dots o={.18} />
       <Clip n="02" file="clones-02-mandarin.mp4" img="img/tower_flag.jpg" pos="50% 22%" x={70} y={180} w={940} h={1060} r={-1.5} u={u} label="Speed on the Shanghai tower: 大家好!" />
-      <Chip text="📍 Shanghai · 632 m · China tour day 1" x={60} y={1270} u={u} /></>
+      <Chip text="📍 Jin Mao Tower · 340 m · China tour day 1" x={60} y={1270} u={u} /></>
     : <><Hero n="tower_flag" c="#d01818" u={t - T.mand + .3} t={t} word={'大家\n好!'} s={380} wy={140} wd="#7a0000" h={1250} font="ZH" />
       <Win x={40} y={1000} w={1000} h={230}><div style={{ fontSize: 38, lineHeight: 1.6 }}>SPEED used MANDARIN!<br /><span style={{ color: '#d82800' }}>It's super effective!</span></div></Win></> },
   // 11 · «за 3 месяца» — огонёк-серия + печать
