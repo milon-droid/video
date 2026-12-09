@@ -119,9 +119,9 @@ IndexTTS-2 — нет русского; Chatterbox — на CPU в 20 раз м�
 ## 2026-12-09 — рисерч «обучение монтажу TikTok» (просьба пользователя, проект clones)
 | Что | Лицензия / цена | Итог |
 |-----|-----------------|------|
-| Kapwing `/shorts-editor` (zip, FFmpeg+Whisper+HyperFrames, учится стилю по 3–10 референсам → layout-guide.md) | лицензия не указана | кандидат: идея «стиль из референсов» уже есть у нас (reference-research); ставить только после чтения кода |
+| Kapwing `/shorts-editor` (zip, FFmpeg+Whisper+HyperFrames, учится стилю по 3–10 референсам → layout-guide.md) | лицензия не указана | прочитан 2026-12-09: один SKILL.md (7 КБ), кода и сети нет. Под «говорящую голову». Не ставим; взяли правила: проверка первых 0,5 с каждой карточки 4 кадра/с, паузы между фразами ≈0,1 с по энергии голоса, «рецепт» стиля из референсов, повторная расшифровка готового ролика |
 | Montage AI (beat-sync, шаблоны темпа mtv/dynamic, 9:16, −14 LUFS) | PolyForm NC (некоммерч.) | отклонено: не открытая лицензия, Docker-монтаж из сырья, у нас Remotion |
-| floomhq/opencut (Remotion, субтитры Whisper, баннеры) | MIT | дублирует наш движок; можно подсмотреть компоненты |
+| floomhq/opencut (Remotion, субтитры Whisper, баннеры) | MIT | прочитан 2026-12-09: ~15 тыс. строк, компоненты (KeywordOverlay, NotificationBanner, KineticTypography, Ken Burns, glitch, частицы) и MusicSync (склейки в бит). AI-часть — платные Gemini/ElevenLabs/Pexels по ключу. Не ставим: дублирует наш движок, правил монтажа нет; идея «склейки в бит музыки» — взять при случае |
 | silvabyte/skills@edit-video | ? | отклонено: расшифровка через внешний сервис audetic |
 | Agensi «Viral Short-Form Editing Blueprint» (правила хука, SFX, субтитров) | платно $5, аккаунт | отклонено (платно); правила те же, что в нашем digest/lessons |
 | CutClaw (arXiv 2603.29664, мультиагентный монтаж под музыку) | CC BY-NC-SA, GPU | отклонено |

@@ -33,7 +33,7 @@ const Hero: React.FC<{ n: string; c: string; u: number; t: number; word: string;
   <><Back n={n} c={c} /><Rays t={t} c={ray} /><Dots o={.2} /><B3 text={word} y={wy} s={s} c={wc} d={wd} u={u} font={font} ls={font ? 0 : -4} />
     {echo !== undefined && echo !== false && <Echo n={n} u={typeof echo === 'number' ? echo : u} h={h} cx={cx} />}<HeroX n={n} u={u} h={h} cx={cx} /></>;
 
-type Sc = { from: number; draw: (t: number, u: number) => React.ReactNode };
+type Sc = { from: number; gap?: boolean; draw: (t: number, u: number) => React.ReactNode };
 const T = { relax: at('hook', 'relax'), herm: at('hook', 'hermione'), every: at('year3', 'every'), same: at('year3', 'same'), how: at('ron', 'how'), nope: at('turner', 'nope'), tt: at('turner', 'time'), dec: at('series', 'december'),
   mand: at('china', 'mandarin'), three: at('months', 'three'), ind: at('award', 'indonesian'), films: at('obama', 'films'), inind: L('obama') + 3.3, pj: at('skinny', 'polyjuice'), now: at('pullup', 'now'), mr: at('pullup', 'mr'),
   one: at('count', 'one'), which: at('board', 'which'), need: at('nap', 'need'), napw: at('nap', 'nap'), two: at('nap', 'two'), just: at('will', 'just'), magic: at('will', 'magic'), tell: at('cta', 'tell'), comments: at('cta', 'comments') };
@@ -216,11 +216,11 @@ const Live: React.FC<{ id: string; t: number; u: number }> = ({ id, t, u }) => {
     {FX[id] && FX[id](t, u)}
     {u < .12 && <div style={{ ...FULL, background: 'repeating-linear-gradient(0deg,rgba(255,255,255,.55) 0 3px,rgba(0,0,0,.6) 3px 7px)', transform: `translateY(${Math.floor(u * 300) % 7}px)` }} />}</>; };
 const GAPS = (TL as { gaps: { id: string; t: number; dur: number }[] }).gaps;
-const ALL: Sc[] = [...S, ...GAPS.map((g) => ({ from: g.t, draw: (t: number, u: number) => <Live id={g.id} t={t} u={u} /> }))].sort((a, b) => a.from - b.from);
+const ALL: Sc[] = [...S, ...GAPS.map((g) => ({ from: g.t, gap: true, draw: (t: number, u: number) => <Live id={g.id} t={t} u={u} /> }))].sort((a, b) => a.from - b.from);
 
 export const Depth: React.FC = () => {
   const t = useCurrentFrame() / FPS; let i = 0; ALL.forEach((s, j) => { if (t >= s.from - .02) i = j; }); const u = t - ALL[i].from;
   return <AbsoluteFill style={{ width: 1080, height: 1920, background: '#000', overflow: 'hidden' }}>
-    <Punch u={u}>{ALL[i].draw(t, u)}</Punch><Vig a={.45} /><Grain t={t} o={.1} /><Flash u={u} /><Subs t={t} y={1440} /></AbsoluteFill>;
+    <Punch u={u}>{ALL[i].draw(t, u)}</Punch><Vig a={.45} /><Grain t={t} o={.1} /><Flash u={u} />{!ALL[i].gap && <Subs t={t} y={1440} />}</AbsoluteFill>;
 };
 export const Depth720: React.FC = () => <div style={{ position: 'relative', width: 1080, height: 1920, transform: 'scale(0.6666667)', transformOrigin: '0 0' }}><Depth /></div>;
