@@ -8,3 +8,5 @@ f('FellSC', 'im-fell-english-sc-400-normal.ttf');
 f('Hand', 'kalam-700-normal.ttf');
 f('Osw', 'oswald-700-normal.ttf');
 f('ZH', 'zh-sub.ttf');
+f('Anton', 'anton-400-normal.ttf');
+f('Cinzel', 'cinzel-700-normal.ttf');
