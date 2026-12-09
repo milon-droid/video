@@ -58,11 +58,9 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
     <div>
       <p class="lbl" id="kind-lbl">Вид спора</p>
       <div class="checks" role="radiogroup" aria-labelledby="kind-lbl">
-        <label class="chk"><input type="radio" name="kind" value="debt" checked>Долг или договор</label>
-        <label class="chk"><input type="radio" name="kind" value="alimony">Алименты на ребёнка</label>
-        <label class="chk"><input type="radio" name="kind" value="divorce">Развод при общих несовершеннолетних детях</label>
-        <label class="chk"><input type="radio" name="kind" value="child">Другой спор о правах ребёнка</label>
-        <label class="chk"><input type="radio" name="kind" value="corporate">Корпоративный спор (участник и ТОО / АО)</label>
+        <label class="chk"><input type="radio" name="kind" value="other" checked>Иной</label>
+        <label class="chk"><input type="radio" name="kind" value="minor">Спор, затрагивающий права и законные интересы несовершеннолетнего</label>
+        <label class="chk"><input type="radio" name="kind" value="corporate">Корпоративный спор</label>
         <label class="chk"><input type="radio" name="kind" value="invest">Инвестиционный спор с иностранным инвестором</label>
       </div>
     </div>
@@ -82,15 +80,10 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
 
 <script>
 (() => {
-  const JUVENILE = {
-    alimony: 'Иски о взыскании алиментов на детей рассматривает суд по делам несовершеннолетних.',
-    divorce: 'Расторжение брака супругов, у которых есть общие несовершеннолетние дети, рассматривает суд по делам несовершеннолетних.',
-    child: 'Споры о правах и законных интересах несовершеннолетних рассматривает суд по делам несовершеннолетних.'
-  };
   const NOT_MILITARY = ' Военный суд не подходит: дело относится к другому специализированному суду.';
 
   /* Родовая подсудность: правила по порядку, срабатывает первое подходящее */
-  function court({ kind = 'debt', business = false, military = false }) {
+  function court({ kind = 'other', business = false, military = false }) {
     const tail = military ? NOT_MILITARY : '';
     if (kind === 'invest') return { court: 'Специализированный межрайонный экономический суд столицы', art: 'ст. 27 ч. 1-2',
       why: 'Инвестиционные споры с участием иностранного инвестора закон отнёс к экономическому суду столицы.' + tail };
@@ -98,7 +91,8 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
       why: 'Корпоративные споры рассматривает экономический суд — даже если участник обычный гражданин.' + tail };
     if (business) return { court: 'Специализированный межрайонный экономический суд', art: 'ст. 27 ч. 1',
       why: 'Споры, где обе стороны — ИП или юрлица, рассматривает экономический суд.' + tail };
-    if (JUVENILE[kind]) return { court: 'Специализированный межрайонный суд по делам несовершеннолетних', art: 'ст. 27 ч. 3', why: JUVENILE[kind] + tail };
+    if (kind === 'minor') return { court: 'Специализированный межрайонный суд по делам несовершеннолетних', art: 'ст. 27 ч. 3',
+      why: 'Споры, затрагивающие права и законные интересы несовершеннолетних, рассматривает суд по делам несовершеннолетних.' + tail };
     if (military) return { court: 'Военный суд', art: 'ст. 27 ч. 2',
       why: 'Одна из сторон — военнослужащий или воинская часть, а дело не относится к другому специализированному суду.' };
     return { court: 'Районный (городской) суд', art: 'ст. 26',
@@ -109,17 +103,17 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
   function render() {
     const c = court({ kind: f.kind.value, business: f.business.checked, military: f.military.checked });
     document.getElementById('res').innerHTML = `<p class="lbl">Дело рассмотрит</p><h2>${c.court}</h2><span class="art">${c.art} ГПК РК</span>
-      <p class="why"><b>Почему:</b> ${c.why}</p><p class="note">Соглашение сторон вид суда не меняет.</p>`;
+      <p class="why"><b>Почему:</b> ${c.why}</p>`;
   }
   f.addEventListener('change', render);
   render();
 
-  /* ---------- 3 теста (консоль браузера и window.TEST_RESULTS) ---------- */
+  /* ---------- 4 теста (консоль браузера и window.TEST_RESULTS) ---------- */
   const T = [
-    ['Долг по договору → районный (городской) суд, ст. 26', () => { const c = court({ kind: 'debt' }); return c.art === 'ст. 26' && /Районный/.test(c.court); }],
-    ['Алименты → суд по делам несовершеннолетних, ст. 27 ч. 3', () => { const c = court({ kind: 'alimony' }); return c.art === 'ст. 27 ч. 3' && /несовершеннолетних/.test(c.court); }],
-    ['Военнослужащий в споре о ребёнке → суд по делам несовершеннолетних, а без ребёнка → военный суд', () =>
-      court({ kind: 'child', military: true }).art === 'ст. 27 ч. 3' && court({ kind: 'debt', military: true }).art === 'ст. 27 ч. 2']
+    ['Иной спор → районный (городской) суд, ст. 26', () => court({ kind: 'other' }).art === 'ст. 26'],
+    ['Спор о правах несовершеннолетнего → суд по делам несовершеннолетних, ст. 27 ч. 3', () => court({ kind: 'minor' }).art === 'ст. 27 ч. 3'],
+    ['Обе стороны ИП / юрлица → экономический суд, ст. 27 ч. 1; инвестиционный спор → суд столицы, ст. 27 ч. 1-2', () => court({ business: true }).art === 'ст. 27 ч. 1' && court({ kind: 'invest', business: true }).art === 'ст. 27 ч. 1-2'],
+    ['Военнослужащий → военный суд, но в споре о правах несовершеннолетнего — суд по делам несовершеннолетних', () => court({ military: true }).art === 'ст. 27 ч. 2' && court({ kind: 'minor', military: true }).art === 'ст. 27 ч. 3']
   ];
   window.TEST_RESULTS = T.map(([name, fn]) => { let ok = false; try { ok = !!fn(); } catch (e) {} console[ok ? 'log' : 'error']((ok ? 'PASS ' : 'FAIL ') + name); return { name, ok }; });
 })();
