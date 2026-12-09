@@ -43,6 +43,11 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
 .top b { color: var(--ink) }
 .bar { height: 6px; border-radius: 999px; background: #14211c; overflow: hidden }
 .bar i { display: block; height: 100%; background: var(--accent); box-shadow: 0 0 12px rgba(109,255,160,.5); transition: width .3s }
+.file { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.file .lbl { margin-right: 4px }
+.doc { font: 500 12px var(--mono); border: 1px dashed #2e4a40; color: #4f6a5f; border-radius: 999px; padding: 3px 10px }
+.doc.on { border-style: solid; border-color: #1f5a3a; color: var(--accent); background: var(--accent-soft) }
+.doc.on::before { content: "✓ " }
 .stage { font: 600 clamp(18px, 3vw, 22px)/1.3 var(--display); margin: 0 }
 .sit { font-size: 17px }
 .opts { display: grid; gap: 8px }
@@ -54,6 +59,8 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
 .opt.ok i { background: var(--accent); color: #04140b; border-color: var(--accent) }
 .opt.no { opacity: 1; border-color: #5a1f17; background: var(--bad-soft) }
 .opt.no i { background: var(--bad); color: #fff; border-color: var(--bad) }
+.react { margin: 0; padding: 10px 14px; border-radius: 12px; background: #0d1714; border: 1px solid var(--line); font-style: italic; animation: fade .25s ease both }
+.react::before { content: "В зале: "; font: 500 12px var(--mono); font-style: normal; color: var(--muted); text-transform: uppercase; letter-spacing: .05em }
 .fb { border-radius: 12px; padding: 12px 14px; border: 1px solid; animation: fade .25s ease both }
 .fb.good { border-color: #1f5a3a; background: var(--accent-soft) }
 .fb.bad { border-color: #5a1f17; background: var(--bad-soft) }
@@ -62,9 +69,17 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
 .art { display: inline-block; margin-top: 6px; font: 500 12px var(--mono); color: var(--accent); border: 1px solid #1f4a33; border-radius: 6px; padding: 2px 7px }
 @keyframes fade { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
 
-/* итог */
-.big { font: 700 52px/1 var(--display); color: var(--accent); margin: 0 }
-.big span { font-size: 24px; color: var(--muted) }
+/* решение */
+.verdict { border: 2px solid; border-radius: 14px; padding: 16px; display: grid; gap: 6px; text-align: center }
+.verdict.full { border-color: var(--accent); background: var(--accent-soft) }
+.verdict.part { border-color: var(--warn); background: var(--warn-soft) }
+.verdict.none { border-color: var(--bad); background: var(--bad-soft) }
+.verdict h2 { margin: 0; font: 700 clamp(20px, 4vw, 28px)/1.2 var(--display) }
+.verdict.full h2 { color: var(--accent) } .verdict.part h2 { color: var(--warn) } .verdict.none h2 { color: var(--bad) }
+.factors { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
+.factors li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--paper2); display: grid; gap: 2px }
+.factors li.y b { color: var(--accent) } .factors li.n b { color: var(--bad) }
+.score { font: 600 15px var(--mono) }
 .mi { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; background: var(--paper2) }
 .mi .no { color: #ffb4a9 } .mi .yes { color: var(--accent) }
 .foot { color: var(--muted); font-size: 12px; margin: 0 }
@@ -74,100 +89,179 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
 <div class="wrap">
   <header>
     <h1>Симулятор заседания</h1>
-    <p class="sub">гражданское дело · ГПК РК · 6 шагов</p>
+    <p class="sub">гражданское дело · ГПК РК · 10 шагов</p>
   </header>
   <p class="warn">Учебный симулятор. Проверьте нормы в действующей редакции ГПК РК.</p>
 
   <section class="card" id="intro">
     <p class="lbl">Дело</p>
-    <p class="case">Айгерим дала Ерлану в долг 2 000 000 ₸ по расписке. Срок возврата прошёл, деньги не вернулись. Айгерим подала иск о возврате займа.</p>
-    <p><b>Вы — адвокат истца.</b> На каждом шаге заседания выберите правильное действие из трёх вариантов.</p>
+    <p class="case">Айгерим дала Ерлану в долг 2 000 000 ₸ по расписке. Срок прошёл — она подала иск о возврате займа. Ерлан утверждает, что вернул всё: <b>1 000 000 ₸ переводом</b> и <b>1 000 000 ₸ наличными</b> при брате.</p>
+    <p><b>Вы — адвокат Айгерим.</b> У вас удостоверение, уведомление о представительстве и доверенность — без права на мировое соглашение.</p>
+    <p>Ваши решения меняют ход заседания. В конце суд решит: взыскать всё, часть или отказать.</p>
     <button class="btn primary" id="go">Начать заседание</button>
   </section>
 
   <section class="card" id="game" hidden>
-    <div class="top"><span>Шаг <b id="num"></b> из 6</span><span>Верно: <b id="score"></b></span></div>
+    <div class="top"><span>Шаг <b id="num"></b> из 10</span><span>Верных решений: <b id="score"></b></span></div>
     <div class="bar"><i id="prog"></i></div>
+    <div class="file" id="file"></div>
     <p class="stage" id="stage"></p>
     <p class="sit" id="sit"></p>
     <div class="opts" id="opts"></div>
-    <div id="fb"></div>
+    <div id="fb" style="display:grid;gap:10px"></div>
     <button class="btn primary" id="next" hidden>Дальше →</button>
   </section>
 
   <section class="card" id="result" hidden></section>
 
-  <p class="foot">Статьи 60, 61, 176, 192, 193, 195, 216 ГПК РК сверены по тексту кодекса. Все лица вымышлены.</p>
+  <p class="foot">Статьи ГПК РК 60, 61, 68, 72, 176, 192, 193, 195, 196, 201, 216 и ст. 153 ГК РК сверены по тексту кодексов. Все лица вымышлены.</p>
 </div>
 
 <script>
 (() => {
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const val = (x, f) => typeof x === 'function' ? x(f) : x;
 
-  /* Шаги заседания. ok: true — верный вариант (ровно один на шаг) */
+  /* Шаги. У каждого варианта: ok — лучший ход; set — какие флаги ставит; react — что происходит в зале; fb — объяснение; law — статья.
+     Флаги, которые влияют на решение: witnessOut, chat, statement, contradiction, art153. */
   const STEPS = [
-    { stage: 'Проверка полномочий', art: 'ст. 61 ч. 3, ст. 60 ч. 1',
-      sit: 'Судья: «Представитель истца, подтвердите свои полномочия».',
+    { stage: 'Проверка полномочий', sit: 'Судья: «Представитель истца, подтвердите полномочия».',
       opts: [
-        { t: 'Предъявить удостоверение адвоката и уведомление о представительстве, а на мировое соглашение — доверенность.', ok: true },
-        { t: 'Назваться устно: истец сидит рядом в зале и подтвердит, что вы его представитель.' },
-        { t: 'Показать договор с истцом об оказании юридической помощи — его хватит для любых действий.' }
-      ],
-      e: 'Полномочия адвоката подтверждают удостоверение и уведомление о защите (представительстве); особые действия из ч. 1 ст. 60, например мировое соглашение, — только по доверенности.' },
-    { stage: 'Свидетель в зале', art: 'ст. 192',
-      sit: 'Вы замечаете, что ваш свидетель, которого ещё не допрашивали, сидит в зале и слушает объяснения сторон.',
+        { t: 'Предъявить удостоверение адвоката, уведомление о представительстве и доверенность.', ok: true,
+          react: 'Судья допускает вас к участию в деле.',
+          fb: 'Полномочия адвоката подтверждают удостоверение и уведомление; доверенность нужна на особые действия из ч. 1 ст. 60.', law: 'ст. 61 ч. 3, ст. 60 ч. 1' },
+        { t: 'Назваться устно: истец сидит рядом и подтвердит, что вы её представитель.',
+          react: 'Судья: «Адвокат подтверждает полномочия документами». Объявлен перерыв, пока вы их не предъявите.',
+          fb: 'Устное заявление доверителя — способ для члена палаты юридических консультантов, а не для адвоката.', law: 'ст. 61 ч. 3, 5' },
+        { t: 'Показать договор с истцом об оказании юридической помощи.',
+          react: 'Судья: «Договор полномочий не подтверждает». Объявлен перерыв, пока вы не предъявите документы.',
+          fb: 'Договор — ваши отношения с клиентом. Суду полномочия адвоката подтверждают удостоверение и уведомление.', law: 'ст. 61 ч. 3' }
+      ] },
+    { stage: 'Свидетель в зале', sit: 'Брат ответчика — его свидетель — сидит в зале и слушает объяснения сторон.',
       opts: [
-        { t: 'Сообщить суду — свидетеля удалят из зала до допроса.', ok: true },
-        { t: 'Промолчать: так свидетель лучше поймёт, о чём рассказывать.' },
-        { t: 'Попросить свидетеля записывать, что говорят стороны.' }
-      ],
-      e: 'Свидетели до допроса удаляются из зала, чтобы чужие объяснения не повлияли на их показания.' },
-    { stage: 'Право отвода', art: 'ст. 193',
-      sit: 'Судья объявляет состав суда и разъясняет право отвода. Причин сомневаться в беспристрастности судьи и секретаря нет.',
+        { t: 'Сообщить суду: свидетель должен выйти из зала до допроса.', ok: true, set: ['witnessOut'],
+          react: 'Судья: «Свидетель, покиньте зал до вызова».',
+          fb: 'Свидетели удаляются из зала до допроса, чтобы объяснения сторон не повлияли на их показания.', law: 'ст. 192' },
+        { t: 'Промолчать: это свидетель ответчика, пусть его сторона и следит.',
+          react: 'Брат остаётся в зале и внимательно слушает объяснения ответчика.',
+          fb: 'Следить за удалением свидетелей — в интересах вашей стороны: иначе свидетель подстроит показания под услышанное.', law: 'ст. 192' },
+        { t: 'Потребовать вообще не допрашивать брата как родственника.',
+          react: 'Судья: «Родство не лишает права быть свидетелем». Брат остаётся в зале.',
+          fb: 'Родство влияет на оценку показаний, а не на право их дать. Правильный ход — удалить свидетеля из зала до допроса.', law: 'ст. 192' }
+      ] },
+    { stage: 'Право отвода', sit: 'Судья объявляет состав суда и разъясняет право отвода. Причин сомневаться в беспристрастности судьи и секретаря нет.',
       opts: [
-        { t: 'Отводов не заявлять.', ok: true },
-        { t: 'Заявить отвод судье «на всякий случай».' },
-        { t: 'Заявить отвод секретарю: он слишком молод.' }
-      ],
-      e: 'Отвод заявляют только при законных основаниях; без них он лишь затягивает заседание.' },
-    { stage: 'Ходатайство', art: 'ст. 195',
-      sit: 'Ответчик говорит, что вернул деньги банковским переводом. Чтобы это проверить, нужна выписка по его счёту, а у вас её нет.',
+        { t: 'Отводов не заявлять.', ok: true, react: 'Суд переходит к ходатайствам.', fb: 'Отвод заявляют только при законных основаниях.', law: 'ст. 193' },
+        { t: 'Заявить отвод судье «на всякий случай».', react: 'Суд отклоняет отвод: оснований нет. Время потеряно.', fb: 'Отвод без законных оснований отклоняют — он только затягивает заседание.', law: 'ст. 193' },
+        { t: 'Заявить отвод секретарю: он слишком молод.', react: 'Отвод отклонён: возраст — не основание.', fb: 'Отвод заявляют при сомнениях в беспристрастности, а не из-за возраста.', law: 'ст. 193' }
+      ] },
+    { stage: 'Ходатайства', sit: 'У вас есть переписка в WhatsApp. В июле ответчик пишет истцу: «Наличными пока отдать не могу, дай отсрочку до осени». К иску она не приложена.',
       opts: [
-        { t: 'Заявить ходатайство об истребовании выписки из банка.', ok: true },
-        { t: 'Попросить ответчика прислать выписку в мессенджер после заседания.' },
-        { t: 'Промолчать: суд сам соберёт все доказательства.' }
-      ],
-      e: 'Нужное доказательство просят у суда ходатайством; суд разрешает его, выслушав мнение других участников.' },
-    { stage: 'Мировое соглашение', art: 'ст. 176 ч. 1',
-      sit: 'Ответчик предлагает мировое: вернуть 1 500 000 ₸ в течение месяца. Истца в зале нет.',
+        { t: 'Заявить ходатайство о приобщении переписки к делу.', ok: true, set: ['chat'],
+          react: 'Ответчик возражает, но суд приобщает переписку.',
+          fb: 'Новое доказательство приобщают по ходатайству; суд разрешает его, выслушав стороны. Теперь переписку исследуют в заседании.', law: 'ст. 195' },
+        { t: 'Не заявлять сейчас, а зачитать переписку в прениях.',
+          react: 'Суд переходит к следующему вопросу. Переписки в деле нет.',
+          fb: 'В прениях нельзя ссылаться на доказательства, которые не исследовались в заседании.', law: 'ст. 195, 216' },
+        { t: 'Отдать распечатку секретарю в перерыве.',
+          react: 'Секретарь возвращает распечатку: «Заявите ходатайство в заседании».',
+          fb: 'Доказательство попадает в дело через ходатайство в заседании, а не через секретаря.', law: 'ст. 195' }
+      ] },
+    { stage: 'Неявка юриста ответчика', sit: 'Ответчик просит отложить дело: его юрист, извещённый о заседании, занят в другом процессе.',
       opts: [
-        { t: 'Подписать, только если это полномочие есть в доверенности; иначе согласовать с истцом.', ok: true },
-        { t: 'Подписать сразу: удостоверения адвоката и уведомления для этого достаточно.' },
-        { t: 'Подписать от имени истца, а об условиях рассказать ему после заседания.' }
-      ],
-      e: 'Представитель подписывает мировое соглашение, только если такое полномочие специально предусмотрено в доверенности.' },
-    { stage: 'Прения', art: 'ст. 216',
-      sit: 'Ваша речь в прениях. Вы вспоминаете о переписке с ответчиком, которую суду не показывали.',
+        { t: 'Возразить: неявка извещённого представителя не мешает рассмотреть дело.', ok: true,
+          react: 'Суд не признаёт причину уважительной и продолжает рассмотрение.',
+          fb: 'Неявка извещённого представителя не препятствует рассмотрению; отложить можно, если суд признает причину уважительной.', law: 'ст. 196 ч. 7' },
+        { t: 'Согласиться отложить на три недели.',
+          react: 'Дело отложено на три недели. В новом заседании юрист ответчика снова не пришёл.',
+          fb: 'Законно, но дело затянулось, а доверитель ждёт деньги. Неявка извещённого представителя сама по себе не мешает рассмотрению.', law: 'ст. 196 ч. 7' },
+        { t: 'Попросить суд вынести заочное решение.',
+          react: 'Судья: «Ходатайство не основано на законе».',
+          fb: 'Заочного производства в ГПК РК больше нет, к тому же ответчик сидит в зале.', law: 'ст. 196' }
+      ] },
+    { stage: 'Примирение', sit: 'Судья предлагает сторонам примириться. Ответчик: «Готов заплатить 1 000 000 ₸ в течение года». Права на мировое в вашей доверенности нет.',
       opts: [
-        { t: 'Ссылаться только на доказательства, исследованные в заседании.', ok: true },
-        { t: 'Зачитать переписку в речи — суд её учтёт.' },
-        { t: 'Передать судье распечатку переписки прямо во время речи.' }
-      ],
-      e: 'В прениях нельзя ссылаться на доказательства, которые не исследовались в судебном заседании.' }
+        { t: 'Попросить перерыв и позвонить доверителю: решать ей.', ok: true,
+          react: 'Айгерим по телефону: «Только вся сумма». Мира нет, рассмотрение продолжается.',
+          fb: 'Суд выясняет, хотят ли стороны примириться, но решать о мире — доверителю.', law: 'ст. 201' },
+        { t: 'Подписать мировое: деньги лучше, чем ничего.',
+          react: 'Судья: «Полномочия на мировое соглашение у представителя нет». Соглашение не утверждено. Айгерим возмущена.',
+          fb: 'Представитель подписывает мировое, только если это полномочие специально указано в доверенности.', law: 'ст. 176 ч. 1, ст. 60 ч. 1' },
+        { t: 'Сразу отказаться, не спрашивая доверителя.',
+          react: 'Мира нет, рассмотрение продолжается. После заседания Айгерим спросит, почему с ней не посоветовались.',
+          fb: 'Закон это не нарушает, но решать о мире должен доверитель, а не представитель.', law: 'ст. 201' }
+      ] },
+    { stage: 'Скриншот перевода', sit: 'Ответчик показывает скриншот: перевод 1 000 000 ₸ «в счёт долга». Айгерим говорит, что этих денег не получала.',
+      opts: [
+        { t: 'Заявить ходатайство об истребовании выписки по счёту ответчика.', ok: true, set: ['statement'],
+          react: 'Выписка пришла: перевода Айгерим нет — деньги ушли другому человеку.',
+          fb: 'Нужное доказательство просят у суда ходатайством. На возврат ссылается ответчик, и выписка его опровергает.', law: 'ст. 195, ст. 72' },
+        { t: 'Заявить, что скриншот поддельный, без объяснений.',
+          react: 'Судья: «Укажите признаки подделки». Заявление остаётся без последствий, скриншот в деле.',
+          fb: 'В заявлении о фальсификации нужно указать её признаки. Надёжнее было истребовать выписку.', law: 'ст. 68 ч. 4' },
+        { t: 'Промолчать: скриншот — это ещё не доказательство.',
+          react: 'Возражений нет. Суд принимает скриншот во внимание.',
+          fb: 'Неоспоренное доказательство суд может принять. Перевод нужно было проверить выпиской.', law: 'ст. 68 ч. 3' }
+      ] },
+    { stage: 'Допрос свидетеля', sit: 'Брат ответчика: «Я видел, как Ерлан отдал Айгерим миллион наличными в мае».',
+      opts: [
+        { t: 'Спросить подробности: где это было, в какой день, какими купюрами, кто ещё видел.', ok: true, set: (f) => f.witnessOut ? ['contradiction'] : [],
+          react: (f) => f.witnessOut ? 'Брат путается: называет то кафе, то квартиру, то апрель, то май.' : 'Брат слышал объяснения ответчика и повторяет их слово в слово — противоречий нет.',
+          fb: (f) => f.witnessOut ? 'Подробные вопросы выявили противоречия — свидетель не слышал объяснений сторон и не смог подстроиться.' : 'Вопросы правильные, но свидетель сидел в зале (шаг 2) и подстроил показания под объяснения брата.', law: 'ст. 192' },
+        { t: 'Спросить: «Вы ведь просто покрываете брата?»',
+          react: 'Судья снимает вопрос.', fb: 'Вопрос даёт оценку, а не выясняет факты — противоречий так не найти.', law: '' },
+        { t: 'Отказаться от вопросов к свидетелю.',
+          react: 'Свидетель отпущен.', fb: 'Допрос — шанс найти противоречия в показаниях. Его упустили.', law: '' }
+      ] },
+    { stage: 'Довод о наличных', sit: 'Ответчик: «Второй миллион я вернул наличными, расписку не брал — брат свидетель».',
+      opts: [
+        { t: 'Заявить: исполнение сделки, совершённой в письменной форме, нельзя подтверждать свидетельскими показаниями.', ok: true, set: ['art153'],
+          react: 'Судья записывает довод в протокол.',
+          fb: 'Заём оформлен распиской. Без письменного подтверждения возврат нельзя доказывать показаниями свидетелей.', law: 'ст. 153 ГК РК' },
+        { t: 'Заявить, что показания брата недопустимы, потому что он родственник.',
+          react: 'Судья: «Оценку показаниям суд даст в решении».',
+          fb: 'Родство влияет на доверие к показаниям, но не делает их недопустимыми. Сильнее — довод о письменной форме.', law: '' },
+        { t: 'Попросить почерковедческую экспертизу расписки.',
+          react: 'Судья: «Ответчик подпись не оспаривает». В ходатайстве отказано.',
+          fb: 'Подпись на расписке никто не оспаривает — экспертиза ничего не даст.', law: '' }
+      ] },
+    { stage: 'Прения', sit: 'Ваша речь в прениях. Вы вспоминаете об аудиозаписи разговора с ответчиком, которую суду не представляли.',
+      opts: [
+        { t: 'Опереться только на доказательства, исследованные в заседании.', ok: true,
+          react: (f) => 'Вы ссылаетесь на ' + ['расписку', f.chat && 'переписку', f.statement && 'выписку из банка'].filter(Boolean).join(', ') + '. Судья делает пометки.',
+          fb: 'В прениях можно ссылаться только на доказательства, исследованные в судебном заседании.', law: 'ст. 216' },
+        { t: 'Рассказать суду об аудиозаписи.',
+          react: 'Судья: «Суд не может учитывать неисследованные доказательства».',
+          fb: 'В прениях нельзя ссылаться на доказательства, которые не исследовались в заседании.', law: 'ст. 216' },
+        { t: 'Говорить о том, какой ответчик ненадёжный человек.',
+          react: 'Судья: «Ближе к делу».', fb: 'Прения — выводы из доказательств, а не оценка личности.', law: '' }
+      ] }
   ];
+
+  /* Решение суда по флагам */
+  function verdict(f) {
+    const transferRejected = !!f.statement;
+    const cashReasons = [f.art153 && 'довод о ст. 153 ГК', f.chat && 'переписка, где ответчик просит отсрочку', f.witnessOut && f.contradiction && 'противоречия в показаниях брата'].filter(Boolean);
+    const cashRejected = cashReasons.length > 0;
+    const debt = 2000000 - (transferRejected ? 0 : 1000000) - (cashRejected ? 0 : 1000000);
+    const type = debt === 2000000 ? 'full' : debt > 0 ? 'part' : 'none';
+    return { debt, type, transferRejected, cashRejected, cashReasons };
+  }
 
   /* Логика игры отдельно от экрана — её проверяют тесты */
   function makeGame() {
-    const g = { i: 0, score: 0, log: [], answered: false };
-    g.start = () => { g.i = 0; g.score = 0; g.log = []; g.answered = false; };
-    g.answer = (n) => {                       // n — индекс варианта в STEPS[i].opts
+    const g = { i: 0, score: 0, log: [], f: {}, answered: false };
+    g.start = () => { g.i = 0; g.score = 0; g.log = []; g.f = {}; g.answered = false; };
+    g.answer = (n) => {
       if (g.answered || g.i >= STEPS.length) return null;
-      const st = STEPS[g.i], ok = !!st.opts[n].ok;
+      const st = STEPS[g.i], o = st.opts[n], ok = !!o.ok;
+      const react = val(o.react, g.f), fb = val(o.fb, g.f);   // реакция зависит от прошлых решений
+      (val(o.set, g.f) || []).forEach((k) => { g.f[k] = true; });
       if (ok) g.score++;
-      g.log.push({ step: st, pick: st.opts[n], ok });
+      g.log.push({ step: st, pick: o, ok, react, fb });
       g.answered = true;
-      return ok;
+      return g.log[g.log.length - 1];
     };
     g.next = () => { if (!g.answered) return; g.i++; g.answered = false; };
     g.done = () => g.i >= STEPS.length;
@@ -176,62 +270,79 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
 
   /* ---------- экран ---------- */
   const G = makeGame();
-  let order = [];
   const shuffle = (a) => { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
   const show = (id) => ['intro', 'game', 'result'].forEach((x) => $('#' + x).hidden = x !== id);
+  const money = (n) => n.toLocaleString('ru-RU').replace(/ /g, ' ') + ' ₸';
 
+  function renderFile() {
+    const docs = [['Расписка', true], ['Переписка', G.f.chat], ['Выписка из банка', G.f.statement], ['Свидетель удалён из зала', G.f.witnessOut]];
+    $('#file').innerHTML = '<span class="lbl">Материалы дела</span>' + docs.map(([t, on]) => `<span class="doc ${on ? 'on' : ''}">${t}</span>`).join('');
+  }
   function startGame() { G.start(); show('game'); renderStep(); }
   function renderStep() {
-    const st = STEPS[G.i];
-    order = shuffle(st.opts.map((_, n) => n));
+    const st = STEPS[G.i], order = shuffle(st.opts.map((_, n) => n));
     $('#num').textContent = G.i + 1;
     $('#score').textContent = G.score;
     $('#prog').style.width = (G.i / STEPS.length * 100) + '%';
+    renderFile();
     $('#stage').textContent = st.stage;
     $('#sit').textContent = st.sit;
     $('#opts').innerHTML = order.map((n, k) => `<button class="opt" data-n="${n}"><i>${'АБВ'[k]}</i><span>${esc(st.opts[n].t)}</span></button>`).join('');
     $('#fb').innerHTML = ''; $('#next').hidden = true;
+    $('#game').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   $('#opts').addEventListener('click', (e) => {
     const b = e.target.closest('.opt'); if (!b) return;
-    const n = +b.dataset.n, ok = G.answer(n); if (ok === null) return;
-    const st = STEPS[G.i];
+    const r = G.answer(+b.dataset.n); if (!r) return;
     document.querySelectorAll('.opt').forEach((x) => {
       x.disabled = true;
-      if (st.opts[+x.dataset.n].ok) x.classList.add('ok');
+      if (r.step.opts[+x.dataset.n].ok) x.classList.add('ok');
       else if (x === b) x.classList.add('no');
     });
     $('#score').textContent = G.score;
-    $('#fb').innerHTML = `<div class="fb ${ok ? 'good' : 'bad'}"><b>${ok ? 'Верно' : 'Неверно'}</b>${esc(st.e)}<br><span class="art">${esc(st.art)} ГПК РК</span></div>`;
-    $('#next').textContent = G.i + 1 < STEPS.length ? 'Дальше →' : 'Итог →';
+    renderFile();
+    $('#fb').innerHTML = `<p class="react">${esc(r.react)}</p>
+      <div class="fb ${r.ok ? 'good' : 'bad'}"><b>${r.ok ? 'Верное решение' : 'Неудачное решение'}</b>${esc(r.fb)}${r.pick.law ? `<br><span class="art">${esc(r.pick.law)}${/ГК/.test(r.pick.law) ? '' : ' ГПК РК'}</span>` : ''}</div>`;
+    $('#next').textContent = G.i + 1 < STEPS.length ? 'Дальше →' : 'Решение суда →';
     $('#next').hidden = false; $('#next').focus({ preventScroll: true });
   });
   $('#next').onclick = () => { G.next(); G.done() ? renderResult() : renderStep(); };
 
   function renderResult() {
     show('result');
-    const wrong = G.log.filter((l) => !l.ok);
-    const grade = G.score === 6 ? 'Отлично: заседание проведено без ошибок' : G.score >= 4 ? 'Хорошо, но есть что повторить' : 'Стоит повторить порядок заседания';
+    const v = verdict(G.f), wrong = G.log.filter((l) => !l.ok);
+    const head = { full: ['Иск удовлетворён полностью', `Взыскать с ответчика ${money(v.debt)}.`],
+      part: ['Иск удовлетворён частично', `Взыскать ${money(v.debt)}, в остальной части отказать.`],
+      none: ['В иске отказано', 'Суд счёл, что долг возвращён.'] }[v.type];
     $('#result').innerHTML = `
-      <p class="lbl">Итог заседания</p>
-      <p class="big">${G.score} <span>из 6</span></p>
-      <p><b>${grade}</b></p>
+      <p class="lbl">Решение суда</p>
+      <div class="verdict ${v.type}"><h2>${head[0]}</h2><p>${head[1]}</p></div>
+      <p class="lbl">Что повлияло на решение</p>
+      <ul class="factors">
+        <li class="${v.transferRejected ? 'y' : 'n'}"><b>${v.transferRejected ? '✓' : '✗'} Перевод 1 000 000 ₸</b><span>${v.transferRejected ? 'Опровергнут выпиской из банка.' : 'Принят по скриншоту — выписку по счёту не истребовали.'}</span></li>
+        <li class="${v.cashRejected ? 'y' : 'n'}"><b>${v.cashRejected ? '✓' : '✗'} Наличные 1 000 000 ₸ «при брате»</b><span>${v.cashRejected ? 'Отклонены: ' + v.cashReasons.join('; ') + '.' : 'Приняты: показания брата ничем не опровергнуты.'}</span></li>
+      </ul>
+      <p class="score">Верных решений: ${G.score} из 10</p>
       ${wrong.length ? `<p class="lbl">Разбор ошибок</p>${wrong.map((l) => `
         <div class="mi"><b>${esc(l.step.stage)}</b>
-          <span class="no">Ваш ответ: ${esc(l.pick.t)}</span>
-          <span class="yes">Верно: ${esc(l.step.opts.find((o) => o.ok).t)}</span>
-          <span>${esc(l.step.e)} <span class="art">${esc(l.step.art)}</span></span></div>`).join('')}` : ''}
+          <span class="no">Ваше решение: ${esc(l.pick.t)}</span>
+          <span class="yes">Лучше: ${esc(l.step.opts.find((o) => o.ok).t)}</span>
+          <span>${esc(l.fb)}</span></div>`).join('')}` : ''}
       <button class="btn primary" id="again">Начать заново</button>`;
     $('#again').onclick = startGame;
+    $('#result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   $('#go').onclick = startGame;
 
-  /* ---------- 3 теста (консоль браузера и window.TEST_RESULTS) ---------- */
-  const playAll = (pickOk) => { const g = makeGame(); g.start(); STEPS.forEach((st) => { g.answer(st.opts.findIndex((o) => !!o.ok === pickOk)); g.next(); }); return g; };
+  /* ---------- 5 тестов (консоль браузера и window.TEST_RESULTS) ---------- */
+  // pick(stepIndex) → true: лучший вариант, false: первый неудачный
+  const play = (pick) => { const g = makeGame(); g.start(); STEPS.forEach((st, k) => { const good = pick(k); g.answer(st.opts.findIndex((o) => !!o.ok === good)); g.next(); }); return g; };
   const T = [
-    ['Все ответы верные → 6 из 6', () => { const g = playAll(true); return g.done() && g.score === 6; }],
-    ['Все ответы неверные → 0 из 6', () => { const g = playAll(false); return g.done() && g.score === 0 && g.log.length === 6; }],
-    ['«Начать заново» обнуляет счёт', () => { const g = playAll(true); g.start(); return g.score === 0 && g.i === 0 && g.log.length === 0 && !g.done(); }]
+    ['Все решения верные → 10 из 10, иск удовлетворён полностью (2 000 000 ₸)', () => { const g = play(() => true), v = verdict(g.f); return g.score === 10 && v.type === 'full' && v.debt === 2000000; }],
+    ['Все решения неудачные → 0 из 10, в иске отказано', () => { const g = play(() => false), v = verdict(g.f); return g.score === 0 && v.type === 'none' && v.debt === 0; }],
+    ['Верно только с выпиской (шаг 7) → иск удовлетворён частично (1 000 000 ₸)', () => { const v = verdict(play((k) => k === 6).f); return v.type === 'part' && v.debt === 1000000; }],
+    ['Свидетель остался в зале → подробные вопросы противоречий не дают', () => { const g = play((k) => k === 7); return !g.f.witnessOut && !g.f.contradiction && !verdict(g.f).cashRejected; }],
+    ['«Начать заново» обнуляет счёт и материалы дела', () => { const g = play(() => true); g.start(); return g.score === 0 && g.i === 0 && g.log.length === 0 && Object.keys(g.f).length === 0; }]
   ];
   window.TEST_RESULTS = T.map(([name, fn]) => { let ok = false; try { ok = !!fn(); } catch (e) {} console[ok ? 'log' : 'error']((ok ? 'PASS ' : 'FAIL ') + name); return { name, ok }; });
 })();
