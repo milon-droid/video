@@ -149,14 +149,12 @@ details.cheat[open] summary::before { content: "▾ " }
   <section class="card intro" id="intro">
     <p class="rule">По общему правилу каждая сторона доказывает то, на что ссылается (ст. 72 ГПК РК). Но некоторые факты суд принимает без доказательств: они общеизвестны, уже установлены другим судом, предполагаются законом или признаны другой стороной.</p>
     <p>На каждой карточке — ситуация из дела и один факт. Решите:</p>
-    <p>• <b>доказывать</b> — тогда выберите, кто доказывает;<br>• <b>не нужно</b> — тогда выберите основание из закона.</p>
+    <p>• <b>нужно доказывать</b> — ни одно основание не подходит;<br>• <b>не нужно</b> — тогда выберите основание из закона.</p>
     <p><b id="traps"></b> — ловушки: похоже на освобождение от доказывания, но одного условия не хватает.</p>
     <div class="modes">
-      <button class="btn primary" data-mode="short">Короткий раунд · 10 карточек</button>
-      <button class="btn" data-mode="all">Все карточки · <span id="total"></span></button>
+      <button class="btn primary" data-mode="go">Начать · <span id="total"></span> карточек</button>
     </div>
     <p class="foot" id="best"></p>
-    <details class="cheat"><summary>Шпаргалка: основания освобождения от доказывания</summary><div class="cheat-list" id="cheat1"></div></details>
     <p class="foot">По презентациям «Доказательства» (темы 10–11, ГПП, 3 курс) и тексту ГПК РК: ст. 68 ч. 3, ст. 72, ст. 76, ст. 82 ч. 8. Все лица в карточках вымышлены. Перед использованием в работе сверяйте нормы с действующей редакцией на adilet.zan.kz.</p>
   </section>
 
@@ -177,15 +175,11 @@ details.cheat[open] summary::before { content: "▾ " }
       <div id="step2" hidden>
         <p class="step-title" id="s2title"></p>
         <div class="chips" id="chips" hidden></div>
-        <div class="who" id="who" hidden>
-          <button class="big-choice p" data-w="plaintiff"><b>Истец</b><span class="k">клавиша 1</span></button>
-          <button class="big-choice p" data-w="defendant"><b>Ответчик</b><span class="k">клавиша 2</span></button>
-        </div>
       </div>
 
       <div id="fbox"></div>
       <div class="next" id="nextBox" hidden><button class="btn primary" id="next">Дальше →</button></div>
-      <p class="kbd">Клавиши: 1–9 — выбор, Enter — дальше</p>
+      <p class="kbd">Клавиши: 1 — доказывать, 2 — не нужно, затем 1–9 — основание, Enter — дальше</p>
     </section>
   </div>
 
@@ -210,15 +204,14 @@ details.cheat[open] summary::before { content: "▾ " }
     expert:  { t: 'Уклонение от экспертизы', law: 'ч. 8 ст. 82', d: 'Сторона уклоняется от экспертизы, без неё провести экспертизу невозможно — суд вправе признать факт установленным или опровергнутым.' }
   };
   const BKEYS = Object.keys(BASES);
-  const WHO = { plaintiff: 'истец', defendant: 'ответчик' };
 
-  /* Карточки. a: 'prove' + who, или ключ основания. topic — для статистики. */
+  /* Карточки. a: 'prove' — нужно доказывать, или ключ основания освобождения. */
   const CARDS = [
     { topic: 'known', a: 'known',
       c: 'Арендатор кафе просит снизить арендную плату за март–май 2020 года: заведение не работало из-за ограничений.',
       f: 'В марте–мае 2020 года в Казахстане действовало чрезвычайное положение из-за COVID-19.',
       e: 'Факт широко известен на всей территории страны, в том числе суду. Но то, что кафе действительно не работало, арендатору придётся доказать.' },
-    { topic: 'known', a: 'prove', who: 'defendant',
+    { topic: 'known', a: 'prove',
       c: 'Арендодатель отказывается вернуть залог. В отзыве на иск он пишет: «Все в городе знают, что истец постоянно задерживает оплату».',
       f: 'Истец постоянно задерживал арендную плату.',
       e: '«Все знают» — это не общеизвестность, а слухи. Общеизвестный факт должен быть широко известен, в том числе суду. На задержки ссылается ответчик, значит, ему и доказывать (ст. 72).' },
@@ -226,34 +219,18 @@ details.cheat[open] summary::before { content: "▾ " }
       c: 'Решением суда, вступившим в законную силу, по спору ТОО «Береке» и Сейткали установлено, что договор аренды заключён 1 февраля 2024 года. Теперь ТОО взыскивает с Сейткали арендную плату.',
       f: 'Договор аренды заключён 1 февраля 2024 года.',
       e: 'Обстоятельство установлено вступившим в силу решением, и в новом деле участвуют те же лица. Повторно его не доказывают.' },
-    { topic: 'civil', a: 'prove', who: 'plaintiff',
+    { topic: 'civil', a: 'prove',
       c: 'Решением суда, вступившим в силу, по иску страховой компании к водителю Ахметову установлено, что ДТП произошло по его вине. Теперь пассажирка Нурланова, которая в том деле не участвовала, требует с Ахметова возместить вред.',
       f: 'ДТП произошло по вине Ахметова.',
       e: 'Преюдиция гражданского решения действует, только если в новом деле участвуют те же лица. Нурланова в прошлом деле не участвовала. На вину Ахметова ссылается она — ей и доказывать (ст. 72). Прошлое решение можно представить как письменное доказательство, но обязательной силы для суда оно здесь не имеет.' },
-    { topic: 'civil', a: 'prove', who: 'plaintiff',
-      c: 'По прошлому спору тех же сторон суд установил, что ТОО «Береке» поставило товар в срок. Ответчик обжаловал решение, и в законную силу оно не вступило.',
-      f: 'Товар поставлен в срок.',
-      e: 'Обязательна только сила вступившего в законную силу решения. Пока решение обжалуется, факт нужно доказывать заново — тому, кто на него ссылается, то есть истцу.' },
     { topic: 'crim', a: 'crim',
       c: 'Приговором суда, вступившим в силу, водитель Бекмуратов осуждён за ДТП, в котором истцу причинён вред здоровью средней тяжести. Истец требует компенсации морального вреда.',
       f: 'ДТП совершил именно Бекмуратов.',
       e: 'Приговор обязателен для гражданского суда по вопросам, имели ли место деяния и совершены ли они этим лицом.' },
-    { topic: 'crim', a: 'prove', who: 'plaintiff',
+    { topic: 'crim', a: 'prove',
       c: 'Приговором суда, вступившим в силу, водитель Бекмуратов осуждён за ДТП, в котором истцу причинён вред здоровью средней тяжести. Истец требует 3 000 000 ₸ компенсации морального вреда.',
       f: 'Истец перенёс физические и нравственные страдания, и они связаны с ДТП.',
       e: 'Приговор устанавливает деяние, лицо и правовую оценку, но не страдания конкретного истца и не размер компенсации. Это входит в предмет доказывания по гражданскому делу и доказывается истцом.' },
-    { topic: 'admoff', a: 'admoff',
-      c: 'Постановлением суда по делу об административном правонарушении водитель Касымов признан виновным в нарушении ПДД, из-за которого повреждена машина истца. Истец требует возместить ущерб.',
-      f: 'Касымов виновен в нарушении ПДД.',
-      e: 'Виновность в административном правонарушении, установленная вступившим в силу постановлением суда, не доказывается вновь в деле о гражданско-правовых последствиях.' },
-    { topic: 'admoff', a: 'prove', who: 'plaintiff',
-      c: 'Постановлением суда по делу об АП водитель Касымов признан виновным в нарушении ПДД, из-за которого повреждена машина истца. Истец требует 850 000 ₸ на ремонт.',
-      f: 'Ремонт автомобиля стоит 850 000 ₸.',
-      e: 'Постановление освобождает только от доказывания виновности. Размер ущерба истец доказывает сам: отчётом об оценке, сметой, чеками.' },
-    { topic: 'admcase', a: 'admcase',
-      c: 'Решением суда по административному делу, вступившим в силу, признано незаконным решение акимата о сносе торгового павильона истца. Истец требует возместить убытки.',
-      f: 'Решение акимата о сносе павильона незаконно.',
-      e: 'Незаконность административного акта уже установлена вступившим в силу решением по административному делу. В деле об убытках её повторно не доказывают. Размер убытков доказывать придётся.' },
     { topic: 'presume', a: 'presume',
       c: 'Мать требует алименты с мужа на ребёнка, родившегося в браке. Ответчик заявляет: «Пусть истец докажет, что я отец».',
       f: 'Ответчик — отец ребёнка.',
@@ -262,66 +239,35 @@ details.cheat[open] summary::before { content: "▾ " }
       c: 'Эксперт рассчитал скорость автомобиля по длине пути и времени: скорость = путь / время. Ответчик требует, чтобы истец доказал правильность формулы.',
       f: 'Метод расчёта скорости правильный.',
       e: 'Правильность общепринятых в науке и технике методов исследования считается установленной, пока не доказано обратное. Это пример из презентации.' },
-    { topic: 'rebut', a: 'rebut',
-      c: 'Ответчик пропустил срок для подачи возражений и объясняет: «Я не знал, что закон устанавливает такой срок».',
-      f: 'Ответчик знал требования закона.',
-      e: 'Знание лицом закона считается установленным без доказательств. Ссылка «я не знал закон» не освобождает от последствий.' },
-    { topic: 'rebut', a: 'rebut',
-      c: 'Истец утверждает, что у ответчика, который делал ремонт электропроводки, нет специальной подготовки. Ответчик документов о подготовке не представил и учебное заведение не назвал.',
-      f: 'У ответчика нет специальной подготовки электромонтёра.',
-      e: 'Отсутствие специальной подготовки считается установленным у лица, которое не представило документ о ней и не указало, где училось.' },
-    { topic: 'rebut', a: 'prove', who: 'plaintiff',
-      c: 'Истец утверждает, что у ответчика, который делал ремонт электропроводки, нет специальной подготовки. Ответчик представил диплом колледжа по специальности «электромонтёр».',
-      f: 'У ответчика нет специальной подготовки электромонтёра.',
-      e: 'Презумпция работает, только если документа нет. Ответчик представил диплом, и теперь истцу нужно его опровергнуть, например заявить о фальсификации и указать её признаки (ч. 4 ст. 68).' },
     { topic: 'admit', a: 'admit',
       c: 'Истец требует вернуть заём. Ответчик: «Иск признаю частично: я занимал эту сумму, но половину уже вернул — есть переписка в WhatsApp, где истец подтвердил перевод».',
       f: 'Ответчик получил заём в указанной сумме.',
       e: 'Ответчик не оспаривает и признаёт этот факт, поэтому он считается установленным. Это кейс из презентации.' },
-    { topic: 'admit', a: 'prove', who: 'defendant',
-      c: 'Истец требует вернуть заём. Ответчик: «Иск признаю частично: я занимал эту сумму, но половину уже вернул — есть переписка в WhatsApp, где истец подтвердил перевод». Истец возврат отрицает.',
-      f: 'Ответчик вернул половину суммы.',
-      e: 'На возврат ссылается ответчик — это его возражение, ему и доказывать (ст. 72). Переписка, где истец подтверждает перевод, — как раз его доказательство.' },
-    { topic: 'expert', a: 'expert',
-      c: 'Иск об установлении отцовства. Суд назначил генетическую экспертизу. Ответчик трижды без уважительных причин не явился, без него экспертизу провести невозможно.',
-      f: 'Ребёнок происходит от ответчика.',
-      e: 'Сторона уклоняется от экспертизы, без которой факт не установить, — суд вправе признать его установленным. Важно: «вправе», а не «обязан».' },
-    { topic: 'expert', a: 'prove', who: 'plaintiff',
+    { topic: 'expert', a: 'prove',
       c: 'Иск об установлении отцовства. Ответчик один раз не явился на экспертизу, представил больничный лист, экспертизу перенесли на следующую неделю.',
       f: 'Ребёнок происходит от ответчика.',
-      e: 'Неявка по уважительной причине — не уклонение, и экспертизу можно провести позже. Факт доказывается обычным порядком: на него ссылается истец.' },
-    { topic: 'general', a: 'prove', who: 'plaintiff',
-      c: 'Истец утверждает, что передал ответчику 2 000 000 ₸ наличными в долг. Ответчик получение денег отрицает, расписки нет.',
-      f: 'Истец передал ответчику 2 000 000 ₸.',
-      e: 'Ни одно основание освобождения не подходит. Общее правило: доказывает тот, кто ссылается на факт, — истец (ст. 72).' }
+      e: 'Неявка по уважительной причине — не уклонение, и экспертизу можно провести позже. Факт доказывается обычным порядком: на него ссылается истец.' }
   ];
-  const TOPIC = { known: 'Общеизвестность', civil: 'Преюдиция: гражданское дело', crim: 'Преюдиция: приговор', admoff: 'Преюдиция: дело об АП', admcase: 'Преюдиция: административное дело', presume: 'Законная презумпция', rebut: 'Опровержимые презумпции (ч. 7)', admit: 'Признание стороной', expert: 'Уклонение от экспертизы', general: 'Общее правило ст. 72' };
 
   /* Ловушка: похоже на основание освобождения, но доказывать нужно */
   const isTrap = (c) => c.a === 'prove' && c.topic !== 'general';
 
-  /* Баллы за карточку: 1 за первый шаг, 1 за второй (второй засчитывается только при верном первом) */
+  /* Балл за карточку: 1 — если ответ полностью верный («доказывать» или «не доказывать» + верное основание) */
   function score(c, d, v) {
     const isProve = c.a === 'prove';
     const dOk = (d === 'prove') === isProve;
-    const sOk = dOk && (isProve ? v === c.who : v === c.a);
-    return { dOk, sOk, got: (dOk ? 1 : 0) + (sOk ? 1 : 0) };
+    const sOk = dOk && (isProve || v === c.a);
+    return { dOk, sOk, got: sOk ? 1 : 0 };
   }
   /* «Повторить ошибки»: только карточки, где ответ не полностью верный */
   const mistakes = (log) => log.filter((l) => !l.sOk).map((l) => l.card);
 
-  let deck = [], i = 0, pts = 0, log = [], cur = null, mode = 'short';
+  let deck = [], i = 0, pts = 0, log = [], cur = null;
   const shuffle = (a) => { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
-  function cheat(el) {
-    $(el).innerHTML = BKEYS.map((k) => `<div><b>${BASES[k].t}</b> <span>· ${BASES[k].law}</span><br>${esc(BASES[k].d)}</div>`).join('');
-  }
-
-  function start(m, list) {
-    mode = m;
-    // В коротком раунде берём ловушки и прямые случаи вперемешку
-    deck = list ? shuffle(list) : (m === 'all' ? shuffle(CARDS) : shuffle(CARDS).slice(0, 10));
+  function start(list) {
+    deck = shuffle(list || CARDS);
     i = 0; pts = 0; log = [];
     $('#intro').hidden = true; $('#result').hidden = true; $('#game').hidden = false; $('#home').hidden = false;
     show();
@@ -332,12 +278,12 @@ details.cheat[open] summary::before { content: "▾ " }
     cur = { card: deck[i], d: null, second: null, done: false };
     const c = cur.card;
     $('#num').textContent = `${i + 1} / ${deck.length}`;
-    $('#pts').textContent = `${pts} / ${i * 2}`;
+    $('#pts').textContent = `${pts} / ${i}`;
     $('#prog').style.width = (i / deck.length * 100) + '%';
     $('#case').textContent = c.c;
     $('#fact').textContent = c.f;
     document.querySelectorAll('[data-d]').forEach((b) => { b.disabled = false; b.classList.remove('sel'); });
-    $('#step2').hidden = true; $('#chips').hidden = true; $('#who').hidden = true;
+    $('#step2').hidden = true; $('#chips').hidden = true;
     $('#fbox').innerHTML = ''; $('#nextBox').hidden = true;
   }
 
@@ -345,16 +291,11 @@ details.cheat[open] summary::before { content: "▾ " }
     if (!cur || cur.d) return;
     cur.d = d;
     document.querySelectorAll('[data-d]').forEach((b) => { b.disabled = true; b.classList.toggle('sel', b.dataset.d === d); });
+    if (d === 'prove') { second(null); return; }
     $('#step2').hidden = false;
-    if (d === 'free') {
-      $('#s2title').textContent = 'На каком основании?';
-      $('#chips').hidden = false;
-      $('#chips').innerHTML = BKEYS.map((k, n) => `<button class="chip" data-b="${k}"><i>${n + 1}</i><span>${BASES[k].t}<small>${BASES[k].law}</small></span></button>`).join('');
-    } else {
-      $('#s2title').textContent = 'Кто должен доказать этот факт?';
-      $('#who').hidden = false;
-      document.querySelectorAll('[data-w]').forEach((b) => { b.disabled = false; b.classList.remove('sel'); });
-    }
+    $('#s2title').textContent = 'На каком основании?';
+    $('#chips').hidden = false;
+    $('#chips').innerHTML = BKEYS.map((k, n) => `<button class="chip" data-b="${k}"><i>${n + 1}</i><span>${BASES[k].t}<small>${BASES[k].law}</small></span></button>`).join('');
     $('#step2').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
@@ -372,15 +313,13 @@ details.cheat[open] summary::before { content: "▾ " }
         if (b.dataset.b === v) b.classList.add(sOk ? 'ok' : 'no');
         if (!isProve && b.dataset.b === c.a && !sOk) b.classList.add('right');
       });
-    } else {
-      document.querySelectorAll('[data-w]').forEach((b) => { b.disabled = true; b.classList.toggle('sel', b.dataset.w === v); });
     }
 
-    const right = isProve ? `Нужно доказывать. Доказывает ${WHO[c.who]}.` : `Не нужно доказывать: ${BASES[c.a].t.toLowerCase()}.`;
+    const right = isProve ? 'Нужно доказывать: ни одно основание освобождения не подходит.' : `Не нужно доказывать: ${BASES[c.a].t.toLowerCase()}.`;
     const law = isProve ? 'ст. 72 ГПК РК' : BASES[c.a].law + ' ГПК РК';
     let cls, title;
     if (sOk) { cls = 'good'; title = 'Верно'; }
-    else if (dOk) { cls = 'half'; title = isProve ? 'Верно, что доказывать, но не тот, кто доказывает' : 'Верно, что не доказывается, но основание другое'; }
+    else if (dOk) { cls = 'half'; title = 'Верно, что не доказывается, но основание другое'; }
     else { cls = 'bad'; title = isProve ? 'Ловушка: этот факт нужно доказывать' : 'Этот факт доказывать не нужно'; }
     $('#fbox').innerHTML = `<div class="fb ${cls}"><div class="fbhead"><h3>${title}</h3><span class="stamp show ${isProve ? 'prove' : 'free'}">${isProve ? 'ДОКАЗЫВАТЬ' : 'НЕ ДОКАЗЫВАЕТСЯ'}</span></div><p class="ans">${esc(right)}</p><p>${esc(c.e)}</p><span class="law">${esc(law)}</span></div>`;
     $('#nextBox').hidden = false;
@@ -397,51 +336,41 @@ details.cheat[open] summary::before { content: "▾ " }
   }
 
   function result() {
-    const max = deck.length * 2, pct = Math.round(pts / max * 100);
+    const max = deck.length, pct = Math.round(pts / max * 100);
     const grade = pct >= 90 ? 'Отлично: основания знаете' : pct >= 70 ? 'Хорошо, но ловушки ещё ловят' : pct >= 50 ? 'Стоит повторить ст. 76' : 'Начните со шпаргалки';
-    if (mode === 'all') { const b = +(store.get('dok-best') || 0); if (pct > b) store.set('dok-best', String(pct)); }
-    const by = {};
-    log.forEach((l) => { const t = l.card.topic; by[t] = by[t] || { g: 0, m: 0 }; by[t].g += l.got; by[t].m += 2; });
-    const rows = Object.keys(by).sort((a, b) => by[a].g / by[a].m - by[b].g / by[b].m).map((t) => {
-      const p = Math.round(by[t].g / by[t].m * 100);
-      return `<div class="srow"><span>${TOPIC[t]}</span><div class="m"><i class="${p < 50 ? 'low' : p < 100 ? 'mid' : ''}" style="width:${Math.max(4, p)}%"></i></div><b>${p}%</b></div>`;
-    }).join('');
+    if (deck.length === CARDS.length) { const b = +(store.get('dok-best') || 0); if (pct > b) store.set('dok-best', String(pct)); }
     const wrong = log.filter((l) => !l.sOk);
-    const yours = (l) => l.d === 'prove' ? `доказывать, доказывает ${WHO[l.v]}` : `не доказывать: ${BASES[l.v].t.toLowerCase()}`;
-    const rightTxt = (c) => c.a === 'prove' ? `доказывать, доказывает ${WHO[c.who]}` : `не доказывать: ${BASES[c.a].t.toLowerCase()} (${BASES[c.a].law})`;
+    const yours = (l) => l.d === 'prove' ? 'нужно доказывать' : `не доказывать: ${BASES[l.v].t.toLowerCase()}`;
+    const rightTxt = (c) => c.a === 'prove' ? 'нужно доказывать (ст. 72)' : `не доказывать: ${BASES[c.a].t.toLowerCase()} (${BASES[c.a].law})`;
     $('#game').hidden = true;
     const r = $('#result'); r.hidden = false;
     r.innerHTML = `
       <p class="label">Итоги раунда</p>
-      <div class="score"><div class="big">${pct}%</div><div><div class="grade">${grade}</div><div class="kbd" style="margin:4px 0 0">${pts} из ${max} баллов · без ошибок ${log.length - wrong.length} из ${log.length} карточек</div></div></div>
-      <div><p class="label">По темам — сначала слабые</p><div class="stats">${rows}</div></div>
+      <div class="score"><div class="big">${pct}%</div><div><div class="grade">${grade}</div><div class="kbd" style="margin:4px 0 0">Верно ${pts} из ${max} карточек</div></div></div>
       ${wrong.length ? `<div><p class="label">Разбор ошибок</p><div class="mist">${wrong.map((l) => `
         <div class="mi"><p style="color:var(--muted)">${esc(l.card.c)}</p><p><b>${esc(l.card.f)}</b></p><p class="no">Ваш ответ: ${esc(yours(l))}</p><p class="ok">Верно: ${esc(rightTxt(l.card))}</p><p>${esc(l.card.e)}</p></div>`).join('')}</div></div>` : '<p>Ни одной ошибки — все ловушки обойдены.</p>'}
       <div class="modes">
         ${wrong.length ? '<button class="btn primary" id="redo">Повторить ошибки</button>' : ''}
         <button class="btn ${wrong.length ? '' : 'primary'}" id="again">Новый раунд</button>
       </div>
-      <details class="cheat"><summary>Шпаргалка: основания освобождения от доказывания</summary><div class="cheat-list" id="cheat2"></div></details>`;
-    cheat('#cheat2');
-    if (wrong.length) $('#redo').onclick = () => start(mode, mistakes(log));
-    $('#again').onclick = () => start(mode);
+`;
+    if (wrong.length) $('#redo').onclick = () => start(mistakes(log));
+    $('#again').onclick = () => start();
     r.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function home() {
     $('#game').hidden = true; $('#result').hidden = true; $('#intro').hidden = false; $('#home').hidden = true;
-    const b = store.get('dok-best'); $('#best').textContent = b ? `Лучший результат на всех карточках: ${b}%` : '';
+    const b = store.get('dok-best'); $('#best').textContent = b ? `Лучший результат: ${b}%` : '';
     window.scrollTo({ top: 0 });
   }
 
   $('#total').textContent = CARDS.length;
   $('#traps').textContent = `${CARDS.filter(isTrap).length} из ${CARDS.length} карточек`;
-  cheat('#cheat1');
   home();
-  document.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => start(b.dataset.mode));
+  document.querySelector('[data-mode]').onclick = () => start();
   $('#home').onclick = home;
   document.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => decide(b.dataset.d));
-  document.querySelectorAll('[data-w]').forEach((b) => b.onclick = () => second(b.dataset.w));
   $('#chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b && !b.disabled) second(b.dataset.b); });
   $('#next').onclick = next;
   document.addEventListener('keydown', (e) => {
@@ -452,22 +381,19 @@ details.cheat[open] summary::before { content: "▾ " }
     if (!cur.d) { if (n === 1) decide('prove'); else if (n === 2) decide('free'); }
     else if (!cur.done) {
       if (cur.d === 'free' && n <= BKEYS.length) second(BKEYS[n - 1]);
-      else if (cur.d === 'prove' && n <= 2) second(n === 1 ? 'plaintiff' : 'defendant');
     }
   });
 
   /* ---------- 5 тестов (консоль браузера и window.TEST_RESULTS) ---------- */
   const byFact = (part) => CARDS.find((c) => c.f.includes(part));
   const T = [
-    ['Верный ответ «доказывать + кто» → 2 балла', () => score(byFact('2 000 000'), 'prove', 'plaintiff').got === 2],
-    ['Верное основание → 2 балла', () => score(byFact('чрезвычайное положение'), 'free', 'known').got === 2],
-    ['Ловушка с неверным основанием («не доказывать: решение по гражданскому делу») → 0 баллов', () => {
-      const c = byFact('по вине Ахметова'); return isTrap(c) && score(c, 'free', 'civil').got === 0;
-    }],
-    ['Неверный первый шаг → 0 баллов, даже если второй выбор «угадан»', () => score(byFact('чрезвычайное положение'), 'prove', 'plaintiff').got === 0 && score(byFact('2 000 000'), 'free', 'known').got === 0],
+    ['Верный ответ «нужно доказывать» на ловушке → 1 балл, без вопроса «кто»', () => { const c = byFact('по вине Ахметова'); return isTrap(c) && score(c, 'prove', null).got === 1; }],
+    ['Верное основание → 1 балл', () => score(byFact('чрезвычайное положение'), 'free', 'known').got === 1],
+    ['Ловушка с неверным основанием («не доказывать: решение по гражданскому делу») → 0', () => score(byFact('по вине Ахметова'), 'free', 'civil').got === 0],
+    ['«Не нужно», но основание не то → 0; «доказывать» вместо основания → 0', () => score(byFact('чрезвычайное положение'), 'free', 'civil').got === 0 && score(byFact('чрезвычайное положение'), 'prove', null).got === 0],
     ['«Повторить ошибки» берёт только ошибки', () => {
-      const ok = byFact('чрезвычайное положение'), trap = byFact('по вине Ахметова'), half = byFact('2 000 000');
-      const lg = [[ok, 'free', 'known'], [trap, 'free', 'civil'], [half, 'prove', 'defendant']].map(([card, d, v]) => ({ card, ...score(card, d, v) }));
+      const ok = byFact('чрезвычайное положение'), trap = byFact('по вине Ахметова'), half = byFact('отец ребёнка');
+      const lg = [[ok, 'free', 'known'], [trap, 'free', 'civil'], [half, 'free', 'admit']].map(([card, d, v]) => ({ card, ...score(card, d, v) }));
       const m = mistakes(lg); return m.length === 2 && m.includes(trap) && m.includes(half) && !m.includes(ok);
     }]
   ];
