@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Какой суд рассмотрит дело?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root {
+  --bg: #050807; --paper: #0a110f; --paper2: #08100d; --ink: #d3e6dc; --muted: #7f998d; --line: #1d2c27;
+  --accent: #6dffa0; --accent-soft: #0f2519; --warn: #ffb21e; --warn-soft: #2b2008;
+  --display: "Unbounded", "Segoe UI", system-ui, sans-serif; --text: "Golos Text", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box }
+html, body { margin: 0 }
+body { color: var(--ink); font: 16px/1.55 var(--text); overflow-x: clip; min-height: 100vh;
+  background: radial-gradient(1100px 520px at 78% -8%, #0e2a1d 0, transparent 62%), radial-gradient(800px 460px at -12% 108%, #2a0c08 0, transparent 60%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), #050807;
+  background-attachment: fixed; }
+::selection { background: rgba(109,255,160,.32); color: #fff }
+button, input, select { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.wrap { max-width: 660px; margin: 0 auto; padding: 24px 16px 80px; display: grid; gap: 16px }
+h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-spacing: -.02em; text-shadow: 0 0 24px rgba(109,255,160,.25) }
+.sub { color: var(--muted); margin: 6px 0 0; font-size: 14px; font-family: var(--mono) }
+.def { margin: 0; font-size: 15px }
+.def b { color: var(--accent); font-weight: 600 }
+.warn { border: 1px solid #5a4512; background: var(--warn-soft); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin: 0 }
+.card { background: linear-gradient(180deg, rgba(14,24,20,.94), rgba(8,14,12,.94)); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 14px; position: relative }
+.card::before, .card::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--accent); opacity: .55 }
+.card::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0 }
+.card::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-radius: 0 0 6px 0 }
+.card p { margin: 0 }
+.lbl { font: 500 12px var(--mono); color: var(--muted); letter-spacing: .05em; text-transform: uppercase; margin: 0 0 6px }
+.checks { display: grid; gap: 8px }
+.chk { display: flex; gap: 10px; align-items: center; cursor: pointer; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper2) }
+.chk input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; flex: none }
+.chk:has(input:checked) { border-color: #1f5a3a; background: var(--accent-soft) }
+.res h2 { font: 700 clamp(19px, 3.8vw, 24px)/1.25 var(--display); margin: 0; color: var(--accent); text-shadow: 0 0 18px rgba(109,255,160,.25) }
+.art { justify-self: start; font: 500 12px var(--mono); color: var(--accent); border: 1px solid #1f4a33; border-radius: 6px; padding: 2px 8px }
+.why b { font-weight: 600 }
+.note { margin: 0; border-left: 3px solid var(--warn); padding: 4px 0 4px 10px; font-size: 14px; color: #f0dcb4 }
+.foot { color: var(--muted); font-size: 12px; margin: 0 }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Какой суд рассмотрит дело?</h1>
+    <p class="sub">родовая подсудность · ГПК РК</p>
+  </header>
+  <p class="def"><b>Родовая подсудность</b> — какой суд рассматривает дело, <b>территориальная</b> — в каком месте.</p>
+  <p class="warn">Учебный расчёт. Проверьте нормы в действующей редакции ГПК РК.</p>
+
+  <form class="card" id="form" onsubmit="return false">
+    <div>
+      <p class="lbl" id="kind-lbl">Вид спора</p>
+      <div class="checks" role="radiogroup" aria-labelledby="kind-lbl">
+        <label class="chk"><input type="radio" name="kind" value="debt" checked>Долг или договор</label>
+        <label class="chk"><input type="radio" name="kind" value="alimony">Алименты на ребёнка</label>
+        <label class="chk"><input type="radio" name="kind" value="divorce">Развод при общих несовершеннолетних детях</label>
+        <label class="chk"><input type="radio" name="kind" value="child">Другой спор о правах ребёнка</label>
+        <label class="chk"><input type="radio" name="kind" value="corporate">Корпоративный спор (участник и ТОО / АО)</label>
+        <label class="chk"><input type="radio" name="kind" value="invest">Инвестиционный спор с иностранным инвестором</label>
+      </div>
+    </div>
+    <div>
+      <p class="lbl">Стороны</p>
+      <div class="checks">
+      <label class="chk"><input type="checkbox" name="business">Обе стороны — ИП или юрлица</label>
+      <label class="chk"><input type="checkbox" name="military">Одна из сторон — военнослужащий или воинская часть</label>
+      </div>
+    </div>
+  </form>
+
+  <section class="card res" id="res" aria-live="polite"></section>
+
+  <p class="foot">Статьи 26 и 27 сверены по тексту ГПК РК (adilet.zan.kz).</p>
+</div>
+
+<script>
+(() => {
+  const JUVENILE = {
+    alimony: 'Иски о взыскании алиментов на детей рассматривает суд по делам несовершеннолетних.',
+    divorce: 'Расторжение брака супругов, у которых есть общие несовершеннолетние дети, рассматривает суд по делам несовершеннолетних.',
+    child: 'Споры о правах и законных интересах несовершеннолетних рассматривает суд по делам несовершеннолетних.'
+  };
+  const NOT_MILITARY = ' Военный суд не подходит: дело относится к другому специализированному суду.';
+
+  /* Родовая подсудность: правила по порядку, срабатывает первое подходящее */
+  function court({ kind = 'debt', business = false, military = false }) {
+    const tail = military ? NOT_MILITARY : '';
+    if (kind === 'invest') return { court: 'Специализированный межрайонный экономический суд столицы', art: 'ст. 27 ч. 1-2',
+      why: 'Инвестиционные споры с участием иностранного инвестора закон отнёс к экономическому суду столицы.' + tail };
+    if (kind === 'corporate') return { court: 'Специализированный межрайонный экономический суд', art: 'ст. 27 ч. 1',
+      why: 'Корпоративные споры рассматривает экономический суд — даже если участник обычный гражданин.' + tail };
+    if (business) return { court: 'Специализированный межрайонный экономический суд', art: 'ст. 27 ч. 1',
+      why: 'Споры, где обе стороны — ИП или юрлица, рассматривает экономический суд.' + tail };
+    if (JUVENILE[kind]) return { court: 'Специализированный межрайонный суд по делам несовершеннолетних', art: 'ст. 27 ч. 3', why: JUVENILE[kind] + tail };
+    if (military) return { court: 'Военный суд', art: 'ст. 27 ч. 2',
+      why: 'Одна из сторон — военнослужащий или воинская часть, а дело не относится к другому специализированному суду.' };
+    return { court: 'Районный (городской) суд', art: 'ст. 26',
+      why: 'Районные (городские) суды рассматривают все гражданские дела, кроме отнесённых к специализированным судам.' };
+  }
+
+  const f = document.getElementById('form');
+  function render() {
+    const c = court({ kind: f.kind.value, business: f.business.checked, military: f.military.checked });
+    document.getElementById('res').innerHTML = `<p class="lbl">Дело рассмотрит</p><h2>${c.court}</h2><span class="art">${c.art} ГПК РК</span>
+      <p class="why"><b>Почему:</b> ${c.why}</p><p class="note">Соглашение сторон вид суда не меняет.</p>`;
+  }
+  f.addEventListener('change', render);
+  render();
+
+  /* ---------- 3 теста (консоль браузера и window.TEST_RESULTS) ---------- */
+  const T = [
+    ['Долг по договору → районный (городской) суд, ст. 26', () => { const c = court({ kind: 'debt' }); return c.art === 'ст. 26' && /Районный/.test(c.court); }],
+    ['Алименты → суд по делам несовершеннолетних, ст. 27 ч. 3', () => { const c = court({ kind: 'alimony' }); return c.art === 'ст. 27 ч. 3' && /несовершеннолетних/.test(c.court); }],
+    ['Военнослужащий в споре о ребёнке → суд по делам несовершеннолетних, а без ребёнка → военный суд', () =>
+      court({ kind: 'child', military: true }).art === 'ст. 27 ч. 3' && court({ kind: 'debt', military: true }).art === 'ст. 27 ч. 2']
+  ];
+  window.TEST_RESULTS = T.map(([name, fn]) => { let ok = false; try { ok = !!fn(); } catch (e) {} console[ok ? 'log' : 'error']((ok ? 'PASS ' : 'FAIL ') + name); return { name, ok }; });
+})();
+</script>
+</body>
+</html>
