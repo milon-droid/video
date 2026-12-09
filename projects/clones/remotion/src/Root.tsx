@@ -1,6 +1,7 @@
 import React from 'react';
 import { Composition } from 'remotion';
 import { DUR, Video, Video720 } from './Video';
+import { Test } from './v4/Test';
 import { DUR2, Edit, Edit720 } from './v2/Edit';
 export const RemotionRoot: React.FC = () => (
   <>
@@ -8,5 +9,6 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Clones720" component={Video720} durationInFrames={DUR} fps={30} width={720} height={1280} />
     <Composition id="Clones2" component={Edit} durationInFrames={DUR2} fps={30} width={1080} height={1920} />
     <Composition id="Clones2-720" component={Edit720} durationInFrames={DUR2} fps={30} width={720} height={1280} />
+    <Composition id="Test4" component={Test} durationInFrames={120} fps={30} width={1080} height={1920} />
   </>
 );
