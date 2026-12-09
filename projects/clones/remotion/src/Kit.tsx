@@ -9,7 +9,7 @@ export const Paper: React.FC<{ dark?: number }> = ({ dark = 0 }) => {
   const f = useCurrentFrame();
   const flick = .03 * Math.sin(f * .37) + .02 * Math.sin(f * 1.13 + 1);
   return (
-    <AbsoluteFill style={{ background: C.paper }}>
+    <AbsoluteFill style={{ background: C.paper, width: 1080, height: 1920 }}>
       <svg width={W} height={H} style={{ position: 'absolute' }}>
         <defs>
           <filter id="fib"><feTurbulence type="fractalNoise" baseFrequency=".9 .025" numOctaves={3} seed={4} /><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .24  0 0 0 0 .12  0 0 0 .55 0" /></filter>

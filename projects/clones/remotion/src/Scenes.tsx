@@ -39,7 +39,7 @@ export const S2: React.FC = () => {
   const f = useCurrentFrame();
   const rows = ['9:00  Divination', '9:00  Muggle Studies', '9:00  Arithmancy'];
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ width: 1080, height: 1920 }}>
       <Paper />
       <Banner text="Hogwarts · Year Three" at={0} />
       <Photo src="herm_close.jpg" x={330} y={700} w={520} h={600} rot={-4} at={2} focus="50% 35%" label="Hermione Granger" />
@@ -63,7 +63,7 @@ export const S3: React.FC = () => {
   const rev = ramp(f, 36, 48);
   const ty = mix(-500, 820, ramp(f, 36, 50));
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ width: 1080, height: 1920 }}>
       <Paper dark={rev * .25} />
       <div style={{ opacity: 1 - rev * .85, transform: `scale(${1 - rev * .1})` }}>
         <Photo src="herm_ward.jpg" x={540} y={560} w={940} h={540} rot={2} at={0} focus="55% 35%" />
@@ -79,7 +79,7 @@ export const S3: React.FC = () => {
 
 // 4. Мост: новый сериал HBO 25 декабря.
 export const S4: React.FC = () => (
-  <AbsoluteFill>
+  <AbsoluteFill style={{ width: 1080, height: 1920 }}>
     <Paper />
     <Photo src="hbo_trio.jpg" x={540} y={620} w={980} h={440} rot={-2} at={0} focus="50% 30%" label="the new Hermione: Arabella Stanton" />
     <Stamp text="DEC 25 · HBO" at={14} x={760} y={900} rot={-10} size={84} />
@@ -100,7 +100,7 @@ export const S5: React.FC = () => {
   const f = useCurrentFrame();
   const u = ramp(f, 0, 12);
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ width: 1080, height: 1920 }}>
       <Paper dark={.05} />
       <div style={{ position: 'absolute', inset: 0, transform: `scaleX(${mix(.05, 1, u)})`, opacity: cl(u * 2) }}>
         <MapPlan />
@@ -114,7 +114,7 @@ export const S5: React.FC = () => {
 
 // 6. Улика №1: Шанхай, речь на мандаринском с небоскрёба.
 export const S6: React.FC = () => (
-  <AbsoluteFill>
+  <AbsoluteFill style={{ width: 1080, height: 1920 }}>
     <Paper />
     <Banner text="Evidence #1 · Shanghai, Dec 7" at={0} />
     <Photo src="tower_flag.jpg" x={540} y={640} w={960} h={620} rot={-2} at={0} focus="38% 30%" sepia={.25} />
@@ -127,7 +127,7 @@ export const S6: React.FC = () => (
 
 // 7. Улика №2: речь «Стример года» на индонезийском, Обама.
 export const S7: React.FC = () => (
-  <AbsoluteFill>
+  <AbsoluteFill style={{ width: 1080, height: 1920 }}>
     <Paper />
     <Banner text="Evidence #2 · Streamer Awards" at={0} />
     <Photo src="award.jpg" x={480} y={600} w={780} h={600} rot={-3} at={0} focus="50% 30%" sepia={.25} />
@@ -142,7 +142,7 @@ export const S8: React.FC = () => {
   const f = useCurrentFrame();
   const dive = ramp(f, 20, 32);
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ width: 1080, height: 1920 }}>
       <Paper />
       <Banner text="Evidence #3 · The Body" at={0} />
       <Cauldron x={540} y={950} s={1.0} />
@@ -161,7 +161,7 @@ export const S9: React.FC = () => {
   const f = useCurrentFrame();
   const more: [number, number][][] = [...TRAILS, [MID, [700, 760], [930, 830]], [MID, [480, 900], [470, 960]]];
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ width: 1080, height: 1920 }}>
       <Paper dark={.05} />
       <MapPlan />
       {more.map((t, i) => <Trail key={i} pts={t} at={i * 2} speed={1.6} label="" />)}
@@ -181,7 +181,7 @@ export const S10: React.FC = () => {
   const g = ramp(f, 14, 26);
   const pins: [number, number][] = [[220, 600], [540, 520], [860, 600]];
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ width: 1080, height: 1920 }}>
       <Paper />
       <svg width={1080} height={1920} style={{ position: 'absolute' }}>
         {pins.map(([x, y], i) => <line key={i} x1={x} y1={y} x2={mix(x, 540, g)} y2={mix(y, 900, g)} stroke={C.red} strokeWidth={6} />)}
@@ -201,7 +201,7 @@ export const S11: React.FC = () => {
   const f = useCurrentFrame();
   const B = 50;
   if (f < B) return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ width: 1080, height: 1920 }}>
       <Paper />
       <Banner text="Us" at={0} color={C.ink2} />
       <div style={{ position: 'absolute', left: 290, top: 330, width: 500, padding: '20px 30px', background: '#f6ecd3', border: `3px solid ${C.ink2}`, transform: `rotate(-3deg) scale(${pop(f, 2)})`, fontFamily: 'Hand', fontSize: 50, color: C.ink, boxShadow: '0 12px 20px rgba(0,0,0,.3)' }}>
@@ -214,7 +214,7 @@ export const S11: React.FC = () => {
   );
   const t = f - B;
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ width: 1080, height: 1920 }}>
       <Paper />
       <Banner text="Him" at={B} />
       <div style={{ position: 'absolute', left: 170, top: 300, width: 740, height: mix(80, 560, ramp(t, 0, 26)), overflow: 'hidden', background: '#f6ecd3', border: `4px solid ${C.ink2}`, borderRadius: 8, boxShadow: '0 14px 24px rgba(0,0,0,.35)', padding: '14px 40px' }}>
@@ -235,7 +235,7 @@ export const S11: React.FC = () => {
 export const S12: React.FC = () => {
   const f = useCurrentFrame();
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ width: 1080, height: 1920 }}>
       <Paper />
       <Photo src="herm_close.jpg" x={300} y={620} w={450} h={560} rot={-4} at={0} focus="50% 35%" label="Hermione" />
       <Photo src="hangzhou.jpg" x={780} y={620} w={450} h={560} rot={4} at={4} focus="50% 30%" label="Speed" sepia={.25} />
@@ -252,7 +252,7 @@ export const S12: React.FC = () => {
 export const S13: React.FC = () => {
   const f = useCurrentFrame();
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ width: 1080, height: 1920 }}>
       <Paper dark={.08} />
       <TimeTurner x={540} y={760} s={.75} spin={f * .3} sand={ramp(f, 0, 60)} />
       <div style={{ position: 'absolute', top: 300, left: 0, right: 0, textAlign: 'center', fontFamily: 'Fell', fontStyle: 'italic', fontSize: 96, color: C.ink, clipPath: `inset(0 ${100 - ramp(f, 0, 18) * 100}% 0 0)` }}>Mischief managed.</div>
