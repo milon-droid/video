@@ -5,7 +5,7 @@ TL = json.load(open(os.environ.get('TLF', 'projects/clones/remotion/src/v4/timel
 L = {l['id']: l['t'] for l in TL['lines']}
 def at(i, w): return next(x[1] for x in next(l for l in TL['lines'] if l['id'] == i)['words'] if str(x[0]).lower().startswith(w))
 END = TL['end'] + .4
-c = [{'t': 0, 'type': 'file', 'path': 'projects/clones/assets/music/lofi52.wav', 'dur': END, 'fin': .3, 'fout': 1.5, 'gain': .085},
+c = [{'t': 0, 'type': 'file', 'path': 'projects/clones/assets/music/lofi104.wav', 'dur': END, 'fin': .3, 'fout': 1.5, 'gain': .085},
      {'t': 0, 'type': 'file', 'path': os.environ.get('VOF', 'projects/clones/assets/vo/full.wav'), 'dur': END, 'gain': 1.0}]
 def lib(t, i, g=.3): c.append({'t': round(t, 3), 'type': 'lib', 'id': i, 'gain': g})
 def f(t, n, g=.4): c.append({'t': round(t, 3), 'type': 'file', 'path': A + n, 'gain': g})
@@ -26,7 +26,8 @@ lib(L['china'], 'zip-in-hard', .3); lib(at('china', 'china'), 'mechanical-shutte
 for i in range(3): lib(L['months'] + .15 + i * .3, 'swipe-medium-firm', .22)
 f(at('months', 'three'), 'syn_airhorn.wav', .3)
 lib(L['award'], 'pop-large-in', .25); lib(at('award', 'streamer'), 'celebration-applause-big', .18); lib(at('award', 'indonesian') - .1, 'zip-in-medium', .25); lib(at('award', 'indonesian'), 'pop-large-bubble', .28)
-lib(L['obama'], 'whoosh-fast-medium', .25); lib(at('obama', 'obama'), 'notification-success-ding-ding', .22); lib(at('obama', 'loves'), 'pop-large-bubble', .28); f(L['obama'] + 3.09, 'syn_vineboom.wav', .4)
+_ow = next(l for l in TL['lines'] if l['id'] == 'obama')['words']; OB2 = _ow[[w[0].lower().strip('.') for w in _ow].index('films') + 1][1] - .2
+lib(L['obama'], 'whoosh-fast-medium', .25); lib(at('obama', 'obama'), 'notification-success-ding-ding', .22); lib(at('obama', 'loves'), 'pop-large-bubble', .28); f(OB2, 'syn_vineboom.wav', .4)
 lib(L['skinny'], 'swipe-medium-firm', .25); lib(at('skinny', 'polyjuice') - .1, 'props-splash', .3); f(at('skinny', 'polyjuice'), 'syn_slide_up.wav', .3)
 f(L['pullup'], 'syn_slide_down.wav', .35); lib(at('pullup', 'pull') - .2, 'swipe-medium-firm', .25); lib(at('pullup', 'now'), 'swipe-medium-firm', .25); lib(at('pullup', 'mr'), 'celebration-applause-big', .15)
 for i in range(9): lib(L['count'] + i * .2, 'pop-large-in', .18)

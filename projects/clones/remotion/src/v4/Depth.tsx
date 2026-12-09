@@ -33,9 +33,9 @@ const Hero: React.FC<{ n: string; c: string; u: number; t: number; word: string;
   <><Back n={n} c={c} /><Rays t={t} c={ray} /><Dots o={.2} /><B3 text={word} y={wy} s={s} c={wc} d={wd} u={u} font={font} ls={font ? 0 : -4} />
     {echo !== undefined && echo !== false && <Echo n={n} u={typeof echo === 'number' ? echo : u} h={h} cx={cx} />}<HeroX n={n} u={u} h={h} cx={cx} /></>;
 
-type Sc = { from: number; gap?: boolean; draw: (t: number, u: number) => React.ReactNode };
+type Sc = { from: number; gap?: boolean; subY?: number; draw: (t: number, u: number) => React.ReactNode };
 const T = { relax: at('hook', 'relax'), herm: at('hook', 'hermione'), every: at('year3', 'every'), same: at('year3', 'same'), how: at('ron', 'how'), nope: at('turner', 'nope'), tt: at('turner', 'time'), dec: at('series', 'december'),
-  mand: at('china', 'mandarin'), three: at('months', 'three'), ind: at('award', 'indonesian'), films: at('obama', 'films'), inind: L('obama') + 3.3, pj: at('skinny', 'polyjuice'), now: at('pullup', 'now'), mr: at('pullup', 'mr'),
+  mand: at('china', 'mandarin'), three: at('months', 'three'), ind: at('award', 'indonesian'), films: at('obama', 'films'), inind: (() => { const w = TL.lines.find((x) => x.id === 'obama')!.words; return +w[w.findIndex((x) => String(x[0]).toLowerCase().startsWith('films')) + 1][1]; })(), pj: at('skinny', 'polyjuice'), now: at('pullup', 'now'), mr: at('pullup', 'mr'),
   one: at('count', 'one'), which: at('board', 'which'), need: at('nap', 'need'), napw: at('nap', 'nap'), two: at('nap', 'two'), just: at('will', 'just'), magic: at('will', 'magic'), tell: at('cta', 'tell'), comments: at('cta', 'comments') };
 const CN = ['japan', 'korea', 'tower_flag', 'philippines', 'thailand', 'indo_flag', 'bali', 'greatwall', 'muaythai', 'pacquiao', 'kungfu_fire', 'hangzhou_crowd', 'shaolin'];
 
@@ -47,19 +47,19 @@ const S: Sc[] = [
   { from: T.relax - .05, draw: (t, u) => <><div style={{ ...FULL, filter: `grayscale(${clamp(u / .15)})` }}><Hero n="tower_flag" c="#555" u={1} t={t} word="CLONE?" s={330} wy={250} h={1250} echo={Math.max(0, .6 - u * 1.5)} /></div>
     <Emoji t={t} at0={T.relax} e="⏸️" x={540} y={1080} s={200} /><HandT text="record scratch" x={560} y={1180} u={u} at={.15} s={56} r={-4} /></> },
   // 3 · Гермиона «first»
-  { from: T.herm - .05, draw: (t, u) => <><Hero n="herm_close" c="#4b2a8a" u={u} t={t} word="FIRST." s={300} wy={220} wc="#ffe08a" h={1150} ray="#ffd27a" /><Emoji t={t} at0={T.herm + .25} e="🤓☝️" x={830} y={1050} s={170} /><Chip text="🪄 Hogwarts · 2004" x={60} y={150} u={u} bg="rgba(60,20,120,.6)" /></> },
+  { from: T.herm - .05, subY: 640, draw: (t, u) => <><Hero n="herm_close" c="#4b2a8a" u={u} t={t} word="FIRST." s={300} wy={220} wc="#ffe08a" h={1150} ray="#ffd27a" /><Emoji t={t} at0={T.herm + .25} e="🤓☝️" x={830} y={1050} s={170} /><Chip text="🪄 Hogwarts · 2004" x={60} y={150} u={u} bg="rgba(60,20,120,.6)" /></> },
   // 4 · 3 урока в 9:00 — CLIP #04
-  { from: L('year3'), draw: (t, u) => <><Back n="herm_ward" c="#3b1d7a" /><Rays t={t} c="#ffd27a" /><Dots o={.18} />
+  { from: L('year3'), subY: 1590, draw: (t, u) => <><Back n="herm_ward" c="#3b1d7a" /><Rays t={t} c="#ffd27a" /><Dots o={.18} />
     <Clip n="04" file="clones-04-hogwarts.mp4" img="img/three_herm.jpg" x={80} y={180} w={920} h={620} r={-2} u={u} label="PoA: Hermione appears out of nowhere" />
     {[['📜 ANCIENT RUNES', '9:00'], ['🔮 DIVINATION', '9:00'], ['🔢 ARITHMANCY', '9:00']].map(([a, b], i) => <CardPop key={a} t={t} at0={T.every + i * .22} x={90} y={860 + i * 135} w={900} r={[-2, 1.5, -1][i]}>{a}<span style={{ float: 'right', color: '#e8202a' }}>{b}</span></CardPop>)}
-    <Slam t={t} at0={T.same} text="SAME TIME?!" y={1270} c={Y} s={110} r={-6} /></> },
+    <Slam t={t} at0={T.same} text="1 GIRL · 3 ROOMS 🤯" y={1270} c={Y} s={96} r={-6} /></> },
   // 5 · Рон: «HOW?!»
   { from: L('ron'), draw: (t, u) => <><Back n="herm_class" c="#b01020" /><Rays t={t * 2} c="#ff8a3d" /><Dots /><B3 text="HOW?!" y={200} s={380} c="#fff" d="#5a0000" u={t > T.how ? t - T.how : 0} />
     <Img src={staticFile('cut/r_ron.png')} style={{ position: 'absolute', left: 90, top: 700, width: 900, transform: `scale(${pop(clamp(u / .3)) * (t > T.how ? 1.15 : 1)}) rotate(-3deg)`, filter: 'drop-shadow(0 30px 40px rgba(0,0,0,.6))' }} />
     {t > T.how && ['?', '?', '?'].map((q, i) => <HandT key={i} text={q} x={[120, 860, 780][i]} y={[760, 700, 1180][i]} u={t - T.how} at={i * .1} s={180} r={[-15, 12, 20][i]} c={Y} />)}</> },
   // 6 · «A clone? Nope.» — три Гермионы, крестик
   { from: L('turner'), draw: (t, u) => { const no = t > T.nope; return <><Hero n="herm_ward" c="#4b2a8a" u={u} t={t} word={'A\nCLONE?'} s={280} wy={180} wc="#ffe08a" h={1350} cx={.52} echo={no ? Math.max(0, .6 - (t - T.nope) * 2) : u} ray="#b08cff" />
-    {no && <><div style={{ ...FULL, background: 'rgba(200,0,0,.25)' }} /><Slam t={t} at0={T.nope} text="❌ NOPE" y={1050} c="#fff" s={150} bg="#e8202a" r={-4} /></>}</>; } },
+    {no && <><div style={{ ...FULL, background: 'rgba(200,0,0,.25)' }} /><Slam t={t} at0={T.nope} text="❌" y={950} c="#fff" s={300} r={-8} /></>}</>; } },
   // 7 · маховик времени — CLIP #01 + часы назад + REWIND
   { from: T.tt - .1, draw: (t, u) => <><Back n="herm_ward" c="#7a4a00" /><Rays t={-t * 3} c="#ffe08a" /><div style={{ position: 'absolute', left: 0, top: 120, width: 1080, height: 1080, transform: 'scale(1.3)' }}><Clock u={u * 2} /></div>
     <Clip n="01" file="clones-01-timeturner.mp4" img="img/herm_ward.jpg" pos="62% 40%" x={110} y={380} w={860} h={760} r={3} u={u} label="PoA: the time-turner reveal" />
@@ -98,14 +98,16 @@ const S: Sc[] = [
     : <><Back n="obama" c="#1c3a8a" /><Rays t={t} c="#8fb0ff" /><Dots o={.15} /><B3 text="OBAMA" y={150} s={300} c="#fff" d="#0a1a5a" u={u - 1} />
       <Clip n="06" file="clones-06-obama.mp4" img="img/obama.jpg" pos="50% 35%" x={140} y={330} w={800} h={1000} r={-2} u={u - 1} label="Video call with Obama, 16.11" />
       {t > T.films && <Chip text="🇮🇩 “Aku suka nonton film Indonesia”" x={60} y={1250} u={t - T.films} bg="rgba(0,0,0,.7)" />}
-      {t > T.inind && <HandT text="in INDONESIAN 😳" x={420} y={360} u={t - T.inind} at={0} s={80} r={-6} c={Y} />}</> },
+      {t > T.inind && <HandT text="fluent?! 😳" x={420} y={360} u={t - T.inind} at={0} s={80} r={-6} c={Y} />}</> },
   // 14 · худой Спид → оборотное зелье? шторка «до/после»
   { from: L('skinny'), draw: (t, u) => { const w = 1080 * (1 - eout(clamp((t - T.pj + .3) / .7))); return <><Back n="flex" c="#1d5a24" /><Rays t={t} c="#7dff6a" />
-    <div style={{ position: 'absolute', left: 60, top: 260, width: 960, height: 1000, borderRadius: 34, overflow: 'hidden', border: '12px solid #fff', boxShadow: '0 30px 60px rgba(0,0,0,.6)' }}>
-      <Img src={staticFile('img/flex.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '70% 30%' }} />
-      <div style={{ position: 'absolute', left: 0, top: 0, width: w * .89, height: '100%', overflow: 'hidden' }}><Img src={staticFile('img/skinny_old.jpg')} style={{ width: 960, height: 1000, objectFit: 'cover', objectPosition: '62% 40%' }} /></div>
-      <div style={{ position: 'absolute', left: w * .89 - 6, top: 0, width: 12, height: '100%', background: '#fff' }} /></div>
-    <Chip text="old stream → NOW" x={60} y={150} u={u} /><B3 text="🧪" y={1050} s={200} c="#fff" d="#0b4010" u={t > T.pj ? t - T.pj : 0} /><HandT text="Polyjuice?!" x={560} y={1120} u={t - T.pj} at={0} s={90} c="#7dff6a" r={-8} /></>; } },
+    <div style={{ position: 'absolute', left: 140, top: 190, width: 800, height: 1100, borderRadius: 34, overflow: 'hidden', border: '12px solid #fff', boxShadow: '0 30px 60px rgba(0,0,0,.6)' }}>
+      <Img src={staticFile('img/sk_after.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 12%' }} />
+      <div style={{ position: 'absolute', left: 0, top: 0, width: w * 800 / 1080, height: '100%', overflow: 'hidden' }}><Img src={staticFile('img/sk_before.jpg')} style={{ width: 800, height: 1100, objectFit: 'cover', objectPosition: '50% 12%' }} /></div>
+      <div style={{ position: 'absolute', left: w * 800 / 1080 - 6, top: 0, width: 12, height: '100%', background: '#fff' }} />
+      <div style={{ position: 'absolute', left: 20, bottom: 20, fontFamily: 'Mont', fontWeight: 900, fontSize: 44, color: '#fff', background: 'rgba(0,0,0,.6)', padding: '6px 18px', borderRadius: 14 }}>BEFORE</div>
+      <div style={{ position: 'absolute', right: 20, bottom: 20, fontFamily: 'Mont', fontWeight: 900, fontSize: 44, color: '#111', background: '#7dff6a', padding: '6px 18px', borderRadius: 14 }}>AFTER</div></div>
+    <Chip text="📸 real photos · before → after" x={60} y={110} u={u} /><B3 text="🧪" y={1050} s={200} c="#fff" d="#0b4010" u={t > T.pj ? t - T.pj : 0} /><HandT text="glow-up potion?!" x={560} y={1120} u={t - T.pj} at={0} s={90} c="#7dff6a" r={-8} /></>; } },
   // 15 · турник — CLIP #07 со счётчиком, потом Мистер Олимпия
   { from: L('pullup'), draw: (t, u) => t < T.now ? <><Back n="pullup" c="#1a1a1a" /><Rays t={t * 2} c="#7dff6a" /><Dots o={.2} />
       <Clip n="07" file="clones-07-pullup.mp4" img="img/pullup.jpg" pos="62% 30%" x={70} y={330} w={940} h={900} r={2} u={u} label="Speed doing pull-ups" />
@@ -129,7 +131,7 @@ const S: Sc[] = [
         <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${(p as number) * eout(clamp((t - k) / .6))}%`, background: hot ? Y : '#cfd8ff' }} />
         <div style={{ position: 'absolute', left: 40, top: 0, lineHeight: '144px', fontFamily: 'Mont', fontWeight: 900, fontSize: 60, color: '#111' }}>{e} {l}</div>
         <div style={{ position: 'absolute', right: 40, top: 0, lineHeight: '144px', fontFamily: 'Mont', fontWeight: 900, fontSize: 56, color: '#111' }}>{Math.round((p as number) * eout(clamp((t - k) / .6)))}%</div></div>; })}
-    {t > T.which && <HandT text="which one?!" x={330} y={1000} u={t - T.which} at={0} s={110} c={Y} />}</> },
+    {t > T.which && <HandT text="you decide 👇" x={330} y={1000} u={t - T.which} at={0} s={110} c={Y} />}</> },
   // 18 · «а мы — две вещи и спать»
   { from: L('nap'), draw: (t, u) => <AbsoluteFill style={{ width: 1080, height: 1920, background: '#fdfbf3', backgroundImage: 'repeating-linear-gradient(transparent 0 108px, #cfe0ff 108px 112px)' }}>
     <div style={{ position: 'absolute', top: 0, bottom: 0, left: 120, width: 6, background: '#ff9aa8' }} />
@@ -141,7 +143,7 @@ const S: Sc[] = [
   { from: L('invent'), draw: (t, u) => { const n = u < .3 ? 1 : u < .6 ? 2 : u < .9 ? 3 : 4; const cols = ['#c8141e', '#1d5a9a', '#7a1b8a', '#0a7a4a', '#c07000'];
     return <>{Array.from({ length: n * n }, (_, i) => <div key={`${n}${i}`} style={{ position: 'absolute', left: (i % n) * 1080 / n, top: Math.floor(i / n) * 1920 / n, width: 1080 / n, height: 1920 / n, overflow: 'hidden', background: cols[(i + n) % 5], border: '4px solid #000' }}>
       <Img src={staticFile('depth/f_tower_flag.png')} style={{ position: 'absolute', height: 1920 / n * .75, left: '50%', bottom: 0, transform: 'translateX(-50%)', filter: 'drop-shadow(0 0 3px #fff)' }} /></div>)}
-      <Slam t={t} at0={L('invent') + .3} text="CLONES." y={200} c={Y} s={200} /></>; } },
+      <Slam t={t} at0={L('invent') + .3} text="🧬 ×16" y={200} c={Y} s={200} /></>; } },
   // 20 · «просто хочет сильнее» — CLIP #08, золото
   { from: L('wants'), draw: (t, u) => <><Back n="greatwall" c="#a0501a" /><Rays t={t} c="#ffcf6a" /><Dots o={.15} /><B3 text="MORE." y={160} s={330} c="#ffe08a" d="#7a2a00" u={u} />
     <Clip n="08" file="clones-08-hype.mp4" img="img/greatwall.jpg" x={90} y={560} w={900} h={760} r={-2} u={u} label="Speed hype moment" /></> },
@@ -149,17 +151,23 @@ const S: Sc[] = [
   { from: L('will'), draw: (t, u) => <><Hero n="greatwall" c="#b0401a" u={u} t={t} word={t > T.just ? 'WILL' : 'MAGIC?'} s={t > T.just ? 560 : 300} wy={t > T.just ? 160 : 260} wc="#ffe08a" wd="#7a2a00" h={1300} echo={Math.max(0, .8 - u * 1.2)} ray="#ffcf6a" />
     {t > T.just + .4 && <div style={{ transform: `scale(${pop(clamp((t - T.just - .4) / .3))})`, transformOrigin: '50% 1150px', position: 'absolute', inset: 0 }}><Win x={120} y={1020} w={840} h={260}><div style={{ fontSize: 34, lineHeight: 1.9 }}><span style={{ color: '#d8a000' }}>LEVEL UP!</span><br />MAGIC ....... <span style={{ color: '#d82800' }}>0</span><br />WILL ........ <span style={{ color: '#48a048' }}>MAX</span></div></Win></div>}</> },
   // 22 · вопрос в комментарии + голосование
-  { from: L('cta'), draw: (t, u) => <><Back n="flex" c="#222" /><Rays t={t} c="#888" />
-    <Sil n="tower_flag" h={900} dx={-300} c="#00e5ff" op={.85} /><Sil n="flex" h={900} dx={300} c="#ff2bd6" op={.85} />
-    <div style={{ position: 'absolute', left: 50, right: 50, top: 200, background: '#fff', borderRadius: 34, padding: '34px 36px', fontFamily: 'Mont', transform: `translateY(${(1 - eout(clamp(u / .3))) * -900}px)` }}>
-      <div style={{ fontSize: 34, color: '#888', fontWeight: 700 }}>Reply to comments</div>
-      <div style={{ fontSize: 66, fontWeight: 900, color: '#111', marginTop: 14 }}>Clone 🧬 or built different 💪?</div>
-      <div style={{ marginTop: 30, background: '#f1f1f2', borderRadius: 40, padding: '22px 30px', fontSize: 44, color: '#333' }}>{'built different. no cap'.slice(0, Math.max(0, Math.floor((t - T.tell) * 18)))}<span style={{ opacity: Math.sin(t * 12) > 0 ? 1 : 0 }}>|</span></div></div>
-    <Chip text="🧬 CLONE" x={80} y={1180} u={u - .3} bg="rgba(0,150,180,.8)" /><Chip text="💪 BUILT DIFFERENT" x={560} y={1180} u={u - .4} bg="rgba(180,0,140,.8)" />
-    <Emoji t={t} at0={T.comments} e="💬" x={900} y={180} s={150} /></> },
+  { from: L('cta'), draw: (t, u) => { const vote = 50 + Math.sin(t * 5) * 8 * Math.exp(-u * .6); const cm = T.comments;
+    const C = [['@hogwarts_dropout', 'he has a time-turner, 100% 🧬'], ['@gym_rat', 'built different. no cap 💪'], ['@ron_weasley', 'how?! 😭'], ['@speedfan', 'SIUUU 🐐'], ['@realist', 'he just never sleeps 💀']];
+    return <><div style={{ ...FULL, background: 'linear-gradient(100deg,#00a6c8 0 50%,#c0129a 50% 100%)' }} /><Rays t={t} c="#fff" /><Dots o={.15} />
+    <Sil n="tower_flag" h={1000} dx={-270} c="#003a4a" op={.6} /><Sil n="flex" h={1000} dx={270} c="#4a003a" op={.6} />
+    <div style={{ position: 'absolute', left: 50, right: 50, top: 150, background: '#fff', borderRadius: 34, padding: '26px 34px', fontFamily: 'Mont', transform: `translateY(${(1 - eout(clamp(u / .3))) * -900}px)` }}>
+      <div style={{ fontSize: 66, fontWeight: 900, color: '#111' }}>Clone 🧬 or built different 💪?</div>
+      <div style={{ position: 'relative', marginTop: 22, height: 70, borderRadius: 35, overflow: 'hidden', background: '#c0129a' }}><div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${vote}%`, background: '#00a6c8' }} />
+        <div style={{ position: 'absolute', left: 24, lineHeight: '70px', fontSize: 38, fontWeight: 900, color: '#fff' }}>🧬 {Math.round(vote)}%</div><div style={{ position: 'absolute', right: 24, lineHeight: '70px', fontSize: 38, fontWeight: 900, color: '#fff' }}>{100 - Math.round(vote)}% 💪</div></div></div>
+    <Slam t={t} at0={L('cta') + .3} text="VS" y={760} c={Y} s={260} r={-6} />
+    {C.map(([n, c], i) => { const k = t - cm + .3 - i * .18; if (k < 0) return null; const e = eout(clamp(k / .35));
+      return <div key={n} style={{ position: 'absolute', left: i % 2 ? 300 : 60, top: 1250 - i * 120 - k * 60, width: 720, background: 'rgba(255,255,255,.95)', borderRadius: 28, padding: '14px 24px', fontFamily: 'Mont', opacity: e, transform: `scale(${.6 + .4 * e})`, boxShadow: '0 10px 30px rgba(0,0,0,.4)' }}>
+        <div style={{ fontSize: 28, color: '#888', fontWeight: 700 }}>{n}</div><div style={{ fontSize: 40, color: '#111', fontWeight: 800 }}>{c}</div></div>; })}
+    <Emoji t={t} at0={T.tell} e="👆" x={900} y={1250 + Math.sin(t * 14) * 15} s={170} /></>; } },
+
   // v8 · «Spoiler: she was.» — Гермиона размножается, штамп
-  { from: L('spoil'), draw: (t, u) => { const w = at('spoil', 'was'); return <><Hero n="herm_close" c="#4b2a8a" u={u} t={t} word={t > w ? 'LIAR!' : 'PLOT\nTWIST'} s={t > w ? 260 : 220} wy={220} wc="#ffe08a" h={1150} ray="#ffd27a" echo={t > w ? t - w : false} />
-    {t > w && <Slam t={t} at0={w} text="🤫 TOP SECRET" y={1250} c="#ff3b3b" s={110} r={-9} />}</>; } },
+  { from: L('spoil'), subY: 640, draw: (t, u) => { const w = at('spoil', 'was'); return <><Hero n="herm_close" c="#4b2a8a" u={u} t={t} word={t > w ? 'LIAR!' : 'PLOT\nTWIST'} s={t > w ? 260 : 220} wy={220} wc="#ffe08a" h={1150} ray="#ffd27a" echo={t > w ? t - w : false} />
+    {t > w && <Slam t={t} at0={w} text="🤫 TOP SECRET" y={1640} c="#ff3b3b" s={110} r={-9} />}</>; } },
   // v8 · «He chased Ronaldo for years.» — попытки встретить кумира
   { from: L('idol'), draw: (t, u) => { const n = Math.min(99, Math.floor(Math.pow(clamp(u / 1.7), 2) * 99) + 1); return <><Back n="ronaldo" c="#7a1020" /><Rays t={t * 1.5} c="#ff6a6a" /><Dots o={.2} />
     <B3 text="IDOL." y={150} s={300} c="#fff" d="#5a0010" u={u} />
@@ -169,8 +177,14 @@ const S: Sc[] = [
     <Chip text={`❌ attempt #${n} to meet Ronaldo`} x={140} y={1250} u={u} at={.1} bg="rgba(0,0,0,.75)" /></>; } },
   // v8 · «Now Ronaldo gives him drum lessons.»
   { from: L('drum'), draw: (t, u) => <><Back n="ronaldo" c="#8a6a00" /><Rays t={t * 2} c={Y} /><Dots o={.2} />
-    <B3 text={'COACH\nCR7'} y={170} s={260} c={Y} d="#5a3a00" u={u} /><Emoji t={t} at0={L('drum') + .25} e="🥁" x={540} y={1050} s={330} />
-    <HandT text={'teacher:\nthe GOAT 🐐'} x={600} y={1300} u={u} at={.9} s={80} r={-6} /></> },
+    <B3 text={'COACH\nCR7'} y={170} s={260} c={Y} d="#5a3a00" u={u} /><Emoji t={t} at0={L('drum') + .25} e="🥁" x={330} y={1000} s={330} />
+    <HandT text={'teacher:\nthe GOAT 🐐'} x={560} y={880} u={u} at={.9} s={80} r={-6} c={Y} /></> },
+  // v9 · «The real time-turner? Hard work. And you already own one.»
+  { from: L('own'), draw: (t, u) => { const hw = at('own', 'hard'), yo = at('own', 'you'); const w = t > yo ? 'YOU.' : t > hw ? 'HARD\nWORK.' : 'REAL\nTIME-TURNER?';
+    return <><Back n="greatwall" c={t > yo ? '#0a5a3a' : '#7a4a00'} /><Rays t={t * 2} c="#ffe08a" /><Dots o={.2} />
+      <B3 text={w} y={170} s={t > hw ? 300 : 210} c="#ffe08a" d="#6a3a00" u={t > yo ? t - yo : t > hw ? t - hw : u} />
+      <Emoji t={t} at0={L('own') + .1} e={t > yo ? '🫵' : t > hw ? '💪' : '⏳'} x={540} y={1020} s={t > yo ? 420 : 360} r={t > hw ? 0 : u * 120} />
+      {t > yo + .5 && <Chip text="✅ already in your inventory" x={180} y={1260} u={t - yo - .5} at={0} bg="rgba(10,90,58,.85)" />}</>; } },
 ];
 
 // ── пауза в озвучке: клип крупно со своим звуком (звук — в sfx9) ──
@@ -181,6 +195,7 @@ const GAP: Record<string, { img: string; back: string; c: string; vert?: boolean
   g03: { img: 'img/award.jpg', back: 'award', c: '#8a5a10', vert: true, q: '🇮🇩 the whole speech. In Indonesian.', lab: 'Streamer Awards' },
   g06: { img: 'img/obama.jpg', back: 'obama', c: '#1c3a8a', vert: true, q: '“You got the right accent, too.”', sub: '— Barack Obama', lab: 'Obama call' },
   g10: { img: 'img/three_herm.jpg', back: 'herm_class', c: '#2a3d5a', q: '“How could anyone be in two classes at once?”', sub: '— Hermione, to Ron. Straight face.', lab: 'Ron vs Hermione' },
+  g23: { img: 'img/ronaldo.jpg', back: 'ronaldo', c: '#0a4a7a', vert: true, q: '“CRISTIANO RONALDO! SIUUU!”', sub: 'young Speed, already a superfan', lab: 'SIUUU' },
   g20: { img: 'img/ronaldo.jpg', back: 'ronaldo', c: '#7a1020', vert: true, q: '“OH MY GOD! RONALDO!”', sub: 'Speed, meeting his idol', lab: 'Speed meets Ronaldo' },
   g21: { img: 'img/ronaldo.jpg', back: 'ronaldo', c: '#8a6a00', vert: true, q: '🥁 Drum lesson #1', sub: 'teacher: Cristiano Ronaldo', lab: 'Ronaldo teaches drums' },
   g22: { img: 'img/skinny_old.jpg', back: 'flex', c: '#2a2a5a', q: '😴 nap ✓', at: .55, q2: '“GET OUT.”', sub2: '— Speed, to everyone', lab: 'Speed napping' },
@@ -200,7 +215,8 @@ const FX: Record<string, (t: number, u: number) => React.ReactNode> = {
   g10: (t, u) => LIE(u),
   g01: (t, u) => <><Emoji t={u} at0={.2} e="⏳" x={900} y={250} s={170} r={u * 200} /><HandT text={'3 turns =\n3 hours back'} x={640} y={1500} u={u} at={.6} s={70} r={-5} c={Y} /></>,
   g12: (t, u) => <>{Bubbles(u)}{u > 3.5 && <Emoji t={u} at0={3.5} e="😱" x={880} y={300} s={190} />}</>,
-  g11: (t, u) => u > .78 ? <><div style={{ ...FULL, background: '#fff', opacity: clamp(1 - (u - .78) / .15) }} /><Slam t={u} at0={.78} text="POW! 👊" y={480} c={Y} s={240} r={-10} /></> : null,
+  g11: (t, u) => u > .78 ? <><div style={{ ...FULL, background: '#fff', opacity: clamp(1 - (u - .78) / .15) }} /></> : null,
+  g23: (t, u) => <>{u > 1.8 && <Slam t={u} at0={1.8} text="SIUUU!" y={640} c={Y} s={150} r={-8} />}</>,
   g20: (t, u) => <>{Achieve(u, 'ACHIEVEMENT UNLOCKED', 'Meet your idol 🐐')}{u > 2.4 && <Emoji t={u} at0={2.4} e="😭" x={880} y={1150} s={190} />}</>,
   g21: (t, u) => <>{u > 3.4 && <Slam t={u} at0={3.4} text="GRADE: A+ 💯" y={980} c="#7dff6a" s={120} r={-8} />}</>,
   g22: (t, u) => u < .55 ? <Emoji t={u} at0={0} e="💤" x={860} y={330} s={170} /> : <div style={{ ...FULL, boxShadow: 'inset 0 0 260px rgba(255,0,0,.55)' }} />,
@@ -218,9 +234,14 @@ const Live: React.FC<{ id: string; t: number; u: number }> = ({ id, t, u }) => {
 const GAPS = (TL as { gaps: { id: string; t: number; dur: number }[] }).gaps;
 const ALL: Sc[] = [...S, ...GAPS.map((g) => ({ from: g.t, gap: true, draw: (t: number, u: number) => <Live id={g.id} t={t} u={u} /> }))].sort((a, b) => a.from - b.from);
 
+// v9 «СДВГ»: толчок кадра на каждом слове (сильнее на ключевых), хлёсткий сдвиг на каждой склейке
+const KEY = /^(clones?|hermione|first|every|same|how|time|turner|spoiler|was|december|real|mandarin|three|months|streamer|indonesian|obama|films|skinny|polyjuice|pull|olympia|13|40|one|which|nap|invent|more|ronaldo|drum|magic|will|hard|you|built|different|comments)/i;
+const WS = TL.lines.flatMap((l) => l.words.map((w) => ({ s: +w[1], k: KEY.test(String(w[0])) }))).sort((a, b) => a.s - b.s);
+const kick = (t: number) => { let w = null as null | { s: number; k: boolean }; for (const x of WS) { if (x.s <= t) w = x; else break; } if (!w) return { sc: 1, r: 0 }; const d = t - w.s; const e = Math.exp(-d * 14);
+  return { sc: 1 + (w.k ? .055 : .018) * e, r: w.k ? Math.sin(w.s * 77) * 1.6 * e : 0 }; };
 export const Depth: React.FC = () => {
   const t = useCurrentFrame() / FPS; let i = 0; ALL.forEach((s, j) => { if (t >= s.from - .02) i = j; }); const u = t - ALL[i].from;
   return <AbsoluteFill style={{ width: 1080, height: 1920, background: '#000', overflow: 'hidden' }}>
-    <Punch u={u}>{ALL[i].draw(t, u)}</Punch><Vig a={.45} /><Grain t={t} o={.1} /><Flash u={u} />{!ALL[i].gap && <Subs t={t} y={1440} />}</AbsoluteFill>;
+    <div style={{ ...FULL, transform: `translateX(${(i % 2 ? 1 : -1) * 160 * Math.pow(clamp(1 - u / .12), 2)}px) scale(${kick(t).sc * (1 + .2 * Math.pow(clamp(1 - u / .12), 2))}) rotate(${kick(t).r}deg)`, filter: u < .08 ? `blur(${(1 - u / .08) * 10}px)` : undefined }}><Punch u={u}>{ALL[i].draw(t, u)}</Punch></div><Vig a={.45} /><Grain t={t} o={.1} /><Flash u={u} />{!ALL[i].gap && <Subs t={t} y={ALL[i].subY ?? 1440} />}</AbsoluteFill>;
 };
 export const Depth720: React.FC = () => <div style={{ position: 'relative', width: 1080, height: 1920, transform: 'scale(0.6666667)', transformOrigin: '0 0' }}><Depth /></div>;

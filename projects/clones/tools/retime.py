@@ -13,11 +13,11 @@ def cut(line, w, keep):  # укоротить паузу после слова w
     if d > 0: E_.append((p0 + keep / 2, len(E_), ('cut', d)))
 gap(before('ron'), 'g10', 3.1); vo(before('ron'), 'spoil')
 cut('ron', 'like', .22); cut('turner', 'clone', .3); cut('turner', 'nope', .35)
-gap(before('series'), 'g01', 2.3); gap(before('months'), 'g02', 3.0); gap(before('obama'), 'g03', 2.6)
+gap(before('series'), 'g01', 2.3); gap(before('months'), 'g02', 3.0); gap(before('obama'), 'g03', 2.6); cut('obama', 'films', .3)
 gap(before('skinny'), 'g06', 2.5); gap(before('pullup'), 'g12', 5.2)
 cut('nap', 'things', .3); gap(before('invent'), 'g22', 2.3)
-vo(before('will'), 'idol'); gap(before('will'), 'g20', 5.2); vo(before('will'), 'drum'); gap(before('will'), 'g21', 4.8)
-gap(before('cta'), 'g11', 3.0); cut('cta', 'different', .4)
+vo(before('will'), 'idol'); gap(before('will'), 'g23', 2.6); gap(before('will'), 'g20', 5.2); vo(before('will'), 'drum'); gap(before('will'), 'g21', 4.8)
+vo(before('cta'), 'own'); gap(before('cta'), 'g11', 3.0); cut('cta', 'different', .4)
 E_.sort(key=lambda e: (e[0], e[1]))
 def sh(x):
     s = 0
