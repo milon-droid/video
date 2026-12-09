@@ -20,7 +20,7 @@ const FULL: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width
 const WORDS = TL.lines.flatMap((l) => l.words.map((w, i) => ({ w: String(w[0]), s: +w[1], e: +w[2], first: i === 0 })));
 const HL = /^(clones|hermione|first|every|same|how|time|turner|december|25th|real|mandarin|three|months|streamer|indonesian|obama|films|skinny|polyjuice|pull|olympia|13|40|one|which|nap|invent|more|magic|will|clone|built|different|comments)/i;
 const GROUPS: number[][] = []; { let g: number[] = []; WORDS.forEach((w, i) => { if (w.first && g.length) { GROUPS.push(g); g = []; } g.push(i); if (/[.,?!]$/.test(w.w) || g.length >= 2) { GROUPS.push(g); g = []; } }); if (g.length) GROUPS.push(g); }
-const Subs: React.FC<{ t: number; y: number }> = ({ t, y }) => {
+export const Subs: React.FC<{ t: number; y: number }> = ({ t, y }) => {
   const gi = GROUPS.findIndex((g, i) => t >= WORDS[g[0]].s - .04 && (i === GROUPS.length - 1 || t < WORDS[GROUPS[i + 1][0]].s - .04));
   if (gi < 0) return null; const g = GROUPS[gi]; if (t > WORDS[g[g.length - 1]].e + .45) return null;
   return <div style={{ position: 'absolute', left: 40, right: 40, top: y, transform: 'translateY(-50%)', display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -30,16 +30,16 @@ const Subs: React.FC<{ t: number; y: number }> = ({ t, y }) => {
 };
 
 // ── полноэкранный кадр: видео, если прислано, иначе фото с наездом ──
-const Media: React.FC<{ u: number; src: string; vid?: string; pos?: string; z?: [number, number]; d?: number; start?: number; style?: React.CSSProperties }> = ({ u, src, vid, pos = '50% 35%', z = [1.05, 1.2], d = 3, start = 0, style }) => {
+export const Media: React.FC<{ u: number; src: string; vid?: string; pos?: string; z?: [number, number]; d?: number; start?: number; style?: React.CSSProperties }> = ({ u, src, vid, pos = '50% 35%', z = [1.05, 1.2], d = 3, start = 0, style }) => {
   const k = z[0] + (z[1] - z[0]) * clamp(u / d);
   if (vid && has(`vid/${vid}`)) return <OffthreadVideo src={staticFile(`vid/${vid}`)} startFrom={Math.round(start * FPS)} volume={0} style={{ ...FULL, objectFit: 'cover', objectPosition: pos, transform: `scale(${k})`, ...style }} />;
   return <Img src={staticFile(src)} style={{ ...FULL, objectFit: 'cover', objectPosition: pos, transform: `scale(${k})`, ...style }} />;
 };
-const Emoji: React.FC<{ t: number; at0: number; e: string; x: number; y: number; s?: number; r?: number }> = ({ t, at0, e, x, y, s = 200, r = 0 }) => { const u = t - at0; if (u < 0) return null;
+export const Emoji: React.FC<{ t: number; at0: number; e: string; x: number; y: number; s?: number; r?: number }> = ({ t, at0, e, x, y, s = 200, r = 0 }) => { const u = t - at0; if (u < 0) return null;
   return <div style={{ position: 'absolute', left: x, top: y, fontSize: s, transform: `translate(-50%,-50%) scale(${pop(clamp(u / .3))}) rotate(${r + Math.sin(u * 8) * 6}deg)` }}>{e}</div>; };
-const Slam: React.FC<{ t: number; at0: number; text: string; y: number; c?: string; s?: number; r?: number; bg?: string }> = ({ t, at0, text, y, c = '#fff', s = 150, r = -4, bg }) => { const u = t - at0; if (u < 0) return null; const k = clamp(u / .12);
+export const Slam: React.FC<{ t: number; at0: number; text: string; y: number; c?: string; s?: number; r?: number; bg?: string }> = ({ t, at0, text, y, c = '#fff', s = 150, r = -4, bg }) => { const u = t - at0; if (u < 0) return null; const k = clamp(u / .12);
   return <div style={{ position: 'absolute', top: y, width: '100%', textAlign: 'center', transform: `rotate(${r}deg) scale(${1.6 - .6 * eout(k)})`, opacity: k }}><span style={{ fontFamily: 'Anton', fontSize: s, color: c, background: bg, padding: bg ? '0 30px' : 0, WebkitTextStroke: bg ? undefined : '10px #000', paintOrder: 'stroke fill', lineHeight: 1.1 }}>{text}</span></div>; };
-const Dim: React.FC<{ a?: number }> = ({ a = .35 }) => <div style={{ ...FULL, background: `linear-gradient(rgba(0,0,0,${a * .6}), rgba(0,0,0,${a}) 55%, rgba(0,0,0,${a * 1.4}))` }} />;
+export const Dim: React.FC<{ a?: number }> = ({ a = .35 }) => <div style={{ ...FULL, background: `linear-gradient(rgba(0,0,0,${a * .6}), rgba(0,0,0,${a}) 55%, rgba(0,0,0,${a * 1.4}))` }} />;
 
 type Sc = { from: number; draw: (t: number, u: number) => React.ReactNode; flash?: boolean };
 const T = { relax: at('hook', 'relax'), herm: at('hook', 'hermione'), how: at('ron', 'how'), nope: at('turner', 'nope'), tt: at('turner', 'time'), mand: at('china', 'mandarin'), pj: at('skinny', 'polyjuice'), now: at('pullup', 'now'), one: at('count', 'one'), which: at('board', 'which'), just: at('will', 'just') };
