@@ -13,7 +13,7 @@ const cover = (pos: string, k: number): React.CSSProperties => ({ ...FULL, objec
 const Photo: React.FC<P> = ({ n, pos = '50% 30%', k = 1.05, filter, style }) => <Img src={staticFile(`img/${n}.jpg`)} style={{ ...cover(pos, k), filter, ...style }} />;
 const Hero: React.FC<P> = ({ n, pos = '50% 30%', k = 1.05, filter, style }) => <Img src={staticFile(`depth/f_${n}.png`)} style={{ ...cover(pos, k), filter, ...style }} />;
 // R1: герой крупно снизу, над головой — место для слова; фон — тот же кадр размыто
-const AR: Record<string, number> = { tower_flag: 1280 / 720, herm_ward: 1280 / 720, shaolin: 1280 / 720, flex: 1280 / 720, skinny: 950 / 590, greatwall: 1100 / 660 };
+const AR: Record<string, number> = { tower_flag: 1280 / 720, herm_ward: 1280 / 720, shaolin: 1280 / 720, flex: 1280 / 720, skinny: 950 / 590, greatwall: 1100 / 660, award: 920 / 660 };
 const Fit: React.FC<{ n: string; h?: number; cx?: number; cut?: boolean; filter?: string; dx?: number; op?: number }> = ({ n, h = 1250, cx = .5, cut, filter, dx = 0, op = 1 }) => { const w = h * AR[n];
   return <Img src={staticFile(cut ? `depth/f_${n}.png` : `img/${n}.jpg`)} style={{ position: 'absolute', height: h, width: w, left: 540 - cx * w + dx, top: 1920 - h, filter, opacity: op }} />; };
 const Back: React.FC<{ n: string; c: string }> = ({ n, c }) => <><Img src={staticFile(`img/${n}.jpg`)} style={{ ...FULL, objectFit: 'cover', filter: 'blur(30px) grayscale(1) brightness(.7)', transform: 'scale(1.2)' }} /><div style={{ ...FULL, background: c, mixBlendMode: 'multiply' }} /></>;
@@ -106,4 +106,64 @@ const mk = (S: ((u: number, t: number) => React.ReactNode)[], grain = .14, sp = 
   return <AbsoluteFill style={{ width: 1080, height: 1920, background: '#000', overflow: 'hidden' }}>{S[i](u, t)}<Grain t={t} o={grain} /></AbsoluteFill>; };
 export const Rich1 = mk(R1); export const Rich2 = mk(R2, .1, 1.6); export const Rich3 = mk(R3, .2);
 export const DURR = 5 * FPS;
+
+// ── R4 «Глубина+»: слои — лучи, точки, 3D-слово, силуэты-клоны, герой с обводкой, каракули, чип, конфетти ──
+const geo = (n: string, h: number, cx: number, dx: number) => { const w = h * AR[n]; return { position: 'absolute' as const, height: h, width: w, left: 540 - cx * w + dx, top: 1920 - h }; };
+const Sil: React.FC<{ n: string; h: number; cx?: number; dx: number; c: string; op?: number }> = ({ n, h, cx = .5, dx, c, op = .85 }) => { const m = `url(${staticFile(`depth/f_${n}.png`)})`;
+  return <div style={{ ...geo(n, h, cx, dx), background: c, opacity: op, WebkitMaskImage: m, maskImage: m, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' } as React.CSSProperties} />; };
+const Rays: React.FC<{ t: number; c: string; y?: number }> = ({ t, c, y = 900 }) => <div style={{ position: 'absolute', left: 540 - 1600, top: y - 1600, width: 3200, height: 3200, background: `repeating-conic-gradient(from ${t * 12}deg, ${c} 0deg 7deg, transparent 7deg 20deg)`, opacity: .35, maskImage: 'radial-gradient(circle, #000 10%, transparent 55%)', WebkitMaskImage: 'radial-gradient(circle, #000 10%, transparent 55%)' } as React.CSSProperties} />;
+const Dots: React.FC<{ o?: number }> = ({ o = .25 }) => <div style={{ ...FULL, opacity: o, backgroundImage: 'radial-gradient(rgba(0,0,0,.8) 28%, transparent 30%)', backgroundSize: '16px 16px', mixBlendMode: 'multiply' }} />;
+const B3: React.FC<{ text: string; y: number; s: number; c: string; d: string; u: number; font?: string; ls?: number }> = ({ text, y, s, c, d, u, font = 'Anton', ls = -4 }) => { const k = eout(clamp(u / .3));
+  return <div style={{ position: 'absolute', left: -300, right: -300, top: y, textAlign: 'center', fontFamily: font, fontSize: s, lineHeight: .86, color: c, letterSpacing: ls, whiteSpace: 'pre',
+    textShadow: Array.from({ length: 14 }, (_, i) => `${i + 1}px ${i + 1}px 0 ${d}`).join(',') + ', 20px 30px 40px rgba(0,0,0,.5)', transform: `scale(${1.5 - .5 * k}) rotate(${-3 * (1 - k)}deg) translateY(${-u * 20}px)`, opacity: k }}>{text}</div>; };
+const HeroX: React.FC<{ n: string; h?: number; cx?: number; dx?: number; u: number }> = ({ n, h = 1300, cx = .5, dx = 0, u }) => { const sp = Math.max(0, 1 - u / .18) * 14;
+  const f = 'drop-shadow(0 0 0 #fff) drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 30px 40px rgba(0,0,0,.6))';
+  return <>{sp > 0 && <><div style={{ mixBlendMode: 'screen', opacity: .8 }}><Sil n={n} h={h} cx={cx} dx={dx - sp} c="#ff0040" op={1} /></div><div style={{ mixBlendMode: 'screen', opacity: .8 }}><Sil n={n} h={h} cx={cx} dx={dx + sp} c="#00e5ff" op={1} /></div></>}
+    <Img src={staticFile(`depth/f_${n}.png`)} style={{ ...geo(n, h, cx, dx), filter: f }} /></>; };
+const Echo: React.FC<{ n: string; h?: number; cx?: number; u: number; spread?: number; cols?: string[] }> = ({ n, h = 1300, cx = .5, u, spread = 230, cols = ['#00e5ff', '#ff2bd6', '#ffd23f'] }) => { const k = eout(clamp((u - .1) / .5));
+  return <>{cols.flatMap((c, i) => [-1, 1].map((sg) => <Sil key={c + sg} n={n} h={h * (1 - .06 * (i + 1))} cx={cx} dx={sg * spread * (i + 1) * k} c={c} op={.75 - i * .18} />))}</>; };
+const Doodle: React.FC<{ d: string; u: number; at?: number; c?: string; w?: number }> = ({ d, u, at = .3, c = '#fff', w = 10 }) => <svg style={FULL}><path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - clamp((u - at) / .3)} style={{ filter: 'drop-shadow(0 4px 4px rgba(0,0,0,.5))' }} /></svg>;
+const HandT: React.FC<{ text: string; x: number; y: number; u: number; at?: number; s?: number; r?: number; c?: string }> = ({ text, x, y, u, at = .45, s = 80, r = -6, c = '#fff' }) => { const k = clamp((u - at) / .2);
+  return <div style={{ position: 'absolute', left: x, top: y, fontFamily: 'Hand', fontSize: s, color: c, transform: `rotate(${r}deg) scale(${pop(k)})`, opacity: k > 0 ? 1 : 0, textShadow: '0 4px 6px rgba(0,0,0,.6)', whiteSpace: 'pre', lineHeight: 1 }}>{text}</div>; };
+const Chip: React.FC<{ text: string; x: number; y: number; u: number; at?: number; bg?: string }> = ({ text, x, y, u, at = .2, bg = 'rgba(0,0,0,.55)' }) => { const k = eout(clamp((u - at) / .25));
+  return <div style={{ position: 'absolute', left: x, top: y, fontFamily: 'Mont', fontWeight: 800, fontSize: 38, color: '#fff', background: bg, padding: '12px 26px', borderRadius: 40, border: '2px solid rgba(255,255,255,.35)', transform: `translateY(${(1 - k) * 40}px)`, opacity: k, backdropFilter: 'blur(8px)' }}>{text}</div>; };
+const Confetti: React.FC<{ u: number; n?: number }> = ({ u, n = 50 }) => <>{Array.from({ length: n }, (_, i) => { const x = (i * 197) % 1080, y = -100 + u * (500 + (i % 7) * 120) + ((i * 89) % 400) - 200;
+  return <div key={i} style={{ position: 'absolute', left: x + Math.sin(u * 4 + i) * 40, top: y, width: 18, height: 30, background: ['#ffd23f', '#ff2bd6', '#00e5ff', '#7dff6a', '#fff'][i % 5], transform: `rotate(${u * 400 + i * 30}deg)` }} />; })}</>;
+const Clock: React.FC<{ u: number }> = ({ u }) => <svg style={{ position: 'absolute', left: 140, top: 380, width: 800, height: 800, opacity: .9 }} viewBox="-100 -100 200 200">
+  <circle r={92} fill="none" stroke="#ffe08a" strokeWidth={3} /><circle r={80} fill="none" stroke="#ffe08a" strokeWidth={1} strokeDasharray="2 6" />
+  {Array.from({ length: 12 }, (_, i) => <line key={i} x1={0} y1={-86} x2={0} y2={-74} stroke="#ffe08a" strokeWidth={3} transform={`rotate(${i * 30})`} />)}
+  <line x1={0} y1={0} x2={0} y2={-60} stroke="#fff" strokeWidth={4} transform={`rotate(${-u * 720})`} /><line x1={0} y1={0} x2={0} y2={-40} stroke="#fff" strokeWidth={6} transform={`rotate(${-u * 60})`} /></svg>;
+const SEAL: React.FC<{ u: number; at?: number }> = ({ u, at = .5 }) => { const k = clamp((u - at) / .12); if (k <= 0) return null;
+  return <div style={{ position: 'absolute', left: 760, top: 1130, width: 220, height: 220, border: '10px solid #ff2a2a', borderRadius: 18, color: '#ff2a2a', fontFamily: 'ZH', fontSize: 82, lineHeight: '100px', textAlign: 'center', transform: `rotate(8deg) scale(${2 - eout(k)})`, background: 'rgba(255,255,255,.85)' }}>三个<br />月</div>; };
+const Flash: React.FC<{ u: number }> = ({ u }) => u < .1 ? <div style={{ ...FULL, background: '#fff', opacity: 1 - u / .1 }} /> : null;
+const Punch: React.FC<{ u: number; children: React.ReactNode }> = ({ u, children }) => <div style={{ ...FULL, transform: `scale(${1 + .12 * Math.exp(-u * 10)}) rotate(${Math.sin(u * 40) * Math.exp(-u * 8) * 1.2}deg)` }}>{children}</div>;
+const R4: ((u: number, t: number) => React.ReactNode)[] = [
+  (u, t) => <><Back n="tower_flag" c="#c8141e" /><Rays t={t} c="#ff6a3d" /><Dots /><B3 text={'CLONE?'} y={250} s={330} c={Y} d="#8a5a00" u={u} />
+    <Echo n="tower_flag" u={u} h={1250} /><HeroX n="tower_flag" u={u} h={1250} />
+    <Chip text="🔴 LIVE · Shanghai · 632 m" x={60} y={150} u={u} /><Doodle d="M860,700 C820,800 760,860 690,900 M690,900 l50,-10 M690,900 l20,-45" u={u} at={.35} /><HandT text={'the real\none?'} x={790} y={560} u={u} at={.5} s={70} r={8} />
+    <Cap text="Relax. Hermione did it first." hl="Hermione" y={1560} /></>,
+  (u, t) => <><Back n="herm_ward" c="#3b1d7a" /><Rays t={-t * 2} c="#ffd27a" y={800} /><Dots o={.18} /><Clock u={u} /><B3 text={'TIME\nTURNER'} y={200} s={300} c="#ffe08a" d="#7a4a00" u={u} />
+    <Echo n="herm_ward" u={u} h={1350} cx={.52} spread={260} cols={['#ffd27a', '#b08cff']} /><HeroX n="herm_ward" u={u} h={1350} cx={.52} />
+    <Chip text="⏳ 3 classes · same time" x={60} y={150} u={u} bg="rgba(60,20,120,.6)" /><HandT text="×3" x={820} y={1000} u={u} at={.45} s={150} c={Y} />
+    <Cap text="She used a time-turner." hl="time" y={1560} /></>,
+  (u, t) => <><Back n="shaolin" c="#d01818" /><Rays t={t} c="#ffd23f" /><Dots /><B3 text={'大家\n好!'} y={150} s={400} c={Y} d="#7a0000" u={u} font="ZH" ls={0} />
+    <HeroX n="shaolin" u={u} h={1300} /><SEAL u={u} /><Chip text="🇨🇳 Mandarin · day 90" x={60} y={150} u={u} />
+    <Doodle d="M120,1180 C180,1100 300,1120 330,1200 C360,1290 200,1320 150,1250" u={u} at={.3} c={Y} /><HandT text="3 months?!" x={60} y={1300} u={u} at={.5} s={84} c={Y} />
+    <Cap text="Mandarin in three months?" hl="three" y={1560} /></>,
+  (u, t) => <><Back n="award" c="#a8761a" /><Rays t={t} c="#fff2b0" /><Dots o={.15} /><B3 text={'TERIMA\nKASIH'} y={220} s={260} c="#fff" d="#8a5a00" u={u} />
+    <HeroX n="award" u={u} h={1250} cx={.45} /><Confetti u={u} /><Chip text="🇮🇩 → 🇬🇧  “thank you, everyone”" x={60} y={150} u={u} bg="rgba(0,0,0,.6)" />
+    <Cap text="Speech in Indonesian." hl="Indonesian" y={1560} /></>,
+  (u, t) => <><div style={{ ...FULL, background: 'radial-gradient(ellipse at 50% 45%, #1f5a24, #041006 75%)' }} /><Rays t={t * 3} c="#7dff6a" /><Dots o={.2} /><B3 text={'1 YEAR'} y={250} s={300} c="#7dff6a" d="#0b4010" u={u} />
+    <Echo n="flex" u={u} h={1250} cols={['#7dff6a', '#00e5ff']} spread={200} /><HeroX n="flex" u={u} h={1250} />
+    <div style={{ position: 'absolute', left: 90, top: 560, width: 900, height: 40, borderRadius: 20, background: 'rgba(255,255,255,.2)', overflow: 'hidden' }}><div style={{ width: `${100 * eout(clamp(u / 1.2))}%`, height: '100%', background: '#7dff6a' }} /></div>
+    <div style={{ position: 'absolute', left: 90, top: 610, fontFamily: 'Mont', fontWeight: 900, fontSize: 40, color: '#fff' }}>DAY {Math.round(365 * eout(clamp(u / 1.2)))} / 365</div>
+    <HandT text="no polyjuice" x={600} y={1250} u={u} at={.5} s={70} r={-8} /><Cap text="Polyjuice? No. Pull-up bar." hl="Pull" y={1560} /></>,
+  (u, t) => <><Back n="greatwall" c="#b0401a" /><Rays t={t} c="#ffcf6a" /><Dots o={.18} /><B3 text="WILL" y={170} s={560} c="#ffe08a" d="#7a2a00" u={u} />
+    <Echo n="greatwall" u={1 - Math.min(1, u * 1.3) + .1} h={1300} spread={260} /><HeroX n="greatwall" u={u} h={1300} />
+    <HandT text="ONE guy." x={640} y={1150} u={u} at={.7} s={100} c={Y} r={-8} /><Cap text="No magic. Just will." hl="will" y={1560} /></>,
+];
+export const SC4 = 1.8;
+export const Rich4: React.FC = () => { const t = useCurrentFrame() / FPS; const i = Math.min(R4.length - 1, Math.floor(t / SC4)); const u = t - i * SC4;
+  return <AbsoluteFill style={{ width: 1080, height: 1920, background: '#000', overflow: 'hidden' }}><Punch u={u}>{R4[i](u, t)}</Punch><Vig a={.5} /><Grain t={t} o={.12} /><Flash u={u} /></AbsoluteFill>; };
+export const DUR4R = Math.round(6 * SC4 * FPS);
 void pop;
