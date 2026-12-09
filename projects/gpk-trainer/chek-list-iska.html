@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Готов ли иск?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root {
+  --bg: #050807; --paper: #0a110f; --paper2: #08100d; --ink: #d3e6dc; --muted: #7f998d; --line: #1d2c27;
+  --accent: #6dffa0; --accent-soft: #0f2519; --bad: #ff5a47; --bad-soft: #2c0f0b; --warn: #ffb21e; --warn-soft: #2b2008;
+  --display: "Unbounded", "Segoe UI", system-ui, sans-serif; --text: "Golos Text", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box }
+html, body { margin: 0 }
+body { color: var(--ink); font: 16px/1.55 var(--text); overflow-x: clip; min-height: 100vh;
+  background: radial-gradient(1100px 520px at 78% -8%, #0e2a1d 0, transparent 62%), radial-gradient(800px 460px at -12% 108%, #2a0c08 0, transparent 60%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), #050807;
+  background-attachment: fixed; }
+::selection { background: rgba(109,255,160,.32); color: #fff }
+button, input { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 80px; display: grid; gap: 16px }
+h1 { font: 700 clamp(24px, 4.6vw, 36px)/1.08 var(--display); margin: 0; letter-spacing: -.02em; text-shadow: 0 0 24px rgba(109,255,160,.25) }
+.sub { color: var(--muted); margin: 6px 0 0; font-size: 14px; font-family: var(--mono) }
+.warn { border: 1px solid #5a4512; background: var(--warn-soft); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin: 0 }
+.cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start }
+.card { background: linear-gradient(180deg, rgba(14,24,20,.94), rgba(8,14,12,.94)); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 12px; position: relative }
+.card::before, .card::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--accent); opacity: .55 }
+.card::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0 }
+.card::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-radius: 0 0 6px 0 }
+.lbl { font: 500 12px var(--mono); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; margin: 0 }
+.main { display: grid; gap: 16px }
+
+/* переключатели */
+.seg { display: flex; gap: 6px; background: var(--paper2); border: 1px solid var(--line); border-radius: 12px; padding: 4px }
+.seg label { flex: 1; text-align: center; padding: 8px 10px; border-radius: 9px; cursor: pointer; color: var(--muted); font-weight: 500 }
+.seg input { position: absolute; opacity: 0; pointer-events: none }
+.seg label:has(input:checked) { background: var(--accent); color: #04140b }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px }
+.toggles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.tg { display: flex; gap: 10px; align-items: center; cursor: pointer; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper2); font-size: 15px }
+.tg input { appearance: none; width: 34px; height: 20px; border-radius: 999px; background: #22332d; position: relative; flex: none; margin: 0; cursor: pointer }
+.tg input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--muted) }
+.tg input:checked { background: var(--accent-soft); box-shadow: inset 0 0 0 1px #1f5a3a }
+.tg input:checked::after { left: 17px; background: var(--accent) }
+.tg:has(input:checked) { border-color: #1f5a3a }
+
+/* пункты */
+.items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
+.item label { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; cursor: pointer; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper2) }
+.item input { appearance: none; width: 22px; height: 22px; border: 2px solid #2e4a40; border-radius: 6px; margin: 1px 0 0; cursor: pointer; display: grid; place-items: center }
+.item input:checked { background: var(--accent); border-color: var(--accent) }
+.item input:checked::after { content: ""; width: 6px; height: 11px; border: solid #04140b; border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg) }
+.item:has(input:checked) label { border-color: #1f5a3a; background: var(--accent-soft) }
+.item b { display: block; font-weight: 600 }
+.item small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px }
+.item .new { font: 500 11px var(--mono); color: var(--warn); margin-left: 6px }
+.art { font: 500 11px var(--mono); color: var(--accent); border: 1px solid #1f4a33; border-radius: 6px; padding: 2px 7px; white-space: nowrap }
+
+/* итог */
+.side { position: sticky; top: 16px }
+.big { font: 700 40px/1 var(--display); margin: 0 }
+.big span { color: var(--muted); font-size: 22px }
+.bar { height: 10px; border-radius: 999px; background: #14211c; overflow: hidden; border: 1px solid var(--line) }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #2bd46f, var(--accent)); box-shadow: 0 0 14px rgba(109,255,160,.5); transition: width .25s }
+.ok { margin: 0; border: 1px solid #1f5a3a; background: var(--accent-soft); color: var(--accent); border-radius: 10px; padding: 10px 12px; font-weight: 600 }
+.miss { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.miss li { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font-size: 14px; border-left: 3px solid var(--bad); padding: 4px 0 4px 10px }
+.law { margin: 0; font-size: 13px; color: #f0dcb4; border-left: 3px solid var(--warn); padding: 4px 0 4px 10px }
+.btn { border: 1px solid var(--line); background: var(--paper2); border-radius: 10px; padding: 9px 14px; cursor: pointer; font-weight: 500; justify-self: start }
+.btn:hover { border-color: #2e4a40 }
+.foot { color: var(--muted); font-size: 12px; margin: 0 }
+@media (max-width: 820px) { .cols { grid-template-columns: 1fr } .side { position: relative; top: 0 } }
+@media (max-width: 480px) { .toggles { grid-template-columns: 1fr } .item label { grid-template-columns: auto 1fr } .item .art { grid-column: 2; justify-self: start } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Готов ли иск?</h1>
+    <p class="sub">чек-лист содержания иска · ст. 148 ГПК РК</p>
+  </header>
+  <p class="warn">Учебный чек-лист. Проверьте нормы в действующей редакции ГПК РК.</p>
+
+  <div class="cols">
+    <div class="main">
+      <form class="card" id="opts" onsubmit="return false">
+        <p class="lbl">Ваш иск</p>
+        <div class="seg">
+          <label><input type="radio" name="plaintiff" value="person" checked>Истец — гражданин</label>
+          <label><input type="radio" name="plaintiff" value="org">Истец — юрлицо</label>
+        </div>
+        <div class="toggles">
+          <label class="tg"><input type="checkbox" name="rep">Иск подаёт представитель</label>
+          <label class="tg"><input type="checkbox" name="money" checked>Иск подлежит оценке (денежный)</label>
+          <label class="tg"><input type="checkbox" name="pretrial">Досудебный порядок обязателен</label>
+          <label class="tg"><input type="checkbox" name="peace">Были попытки примирения</label>
+        </div>
+      </form>
+
+      <section class="card">
+        <p class="lbl">Что должно быть в иске</p>
+        <ul class="items" id="items"></ul>
+      </section>
+    </div>
+
+    <aside class="card side" id="side" aria-live="polite"></aside>
+  </div>
+
+  <p class="foot">Пункты сверены с текстом ст. 148 и ст. 152 ГПК РК (adilet.zan.kz, редакция 2026 года). Иск прокурора (ч. 3 ст. 148) и приложения по ст. 149 в чек-лист не входят.</p>
+</div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* show(s) — нужен ли пункт при этих переключателях; hint(s) — подсказка */
+  const ITEMS = [
+    { id: 'form', title: 'Форма иска', art: 'ч. 1', hint: () => 'Письменно на бумаге или в форме электронного документа.' },
+    { id: 'court', title: 'Наименование суда', art: 'ч. 2 п. 1', hint: () => 'Точное название суда, в который подаётся иск.' },
+    { id: 'plaintiff', title: 'Данные истца', art: 'ч. 2 п. 2', hint: (s) => s.plaintiff === 'org'
+      ? 'Полное наименование, место нахождения, БИН и банковские реквизиты; телефон и e-mail, если есть.'
+      : 'ФИО (отчество — если оно есть в удостоверении), дата рождения, место жительства, ИИН; телефон и e-mail, если есть.' },
+    { id: 'rep', title: 'Данные представителя', art: 'ч. 2 п. 2', show: (s) => s.rep, hint: () => 'Наименование представителя и его адрес; телефон и e-mail, если есть.' },
+    { id: 'defendant', title: 'Данные ответчика', art: 'ч. 2 п. 3', hint: () => 'ФИО и место жительства (для юрлица — полное наименование и место нахождения). ИИН, БИН, банковские реквизиты, телефон и e-mail — если известны истцу.' },
+    { id: 'essence', title: 'Суть нарушения и требования', art: 'ч. 2 п. 4', hint: () => 'Какое право нарушено или под угрозой и чего истец просит у суда.' },
+    { id: 'facts', title: 'Обстоятельства и доказательства', art: 'ч. 2 п. 5', hint: () => 'Факты, на которых основаны требования, и содержание доказательств, которые их подтверждают.' },
+    { id: 'pretrial', title: 'Досудебный порядок', art: 'ч. 2 п. 6', show: (s) => s.pretrial, hint: () => 'Сведения о том, как истец обращался к ответчику до суда, — порядок установлен законом или договором.' },
+    { id: 'peace', title: 'Попытки примирения', art: 'ч. 2 п. 6-1', show: (s) => s.peace, hint: () => 'Какие действия для примирения предпринимала сторона (стороны).' },
+    { id: 'price', title: 'Цена иска и расчёт', art: 'ч. 2 п. 7', show: (s) => s.money, hint: () => 'Цена иска и расчёт взыскиваемых или оспариваемых денежных сумм.' },
+    { id: 'list', title: 'Перечень приложений', art: 'ч. 2 п. 8', hint: () => 'Список документов, которые прилагаются к иску.' },
+    { id: 'norm', title: 'Ссылка на норму закона', art: 'ч. 2, посл. абзац', show: (s) => s.rep, hint: () => 'Статья закона, на которой основаны требования. Обязательна, когда иск предъявляет и подписывает представитель.' },
+    { id: 'sign', title: 'Подпись', art: 'ч. 4', hint: (s) => s.rep
+      ? 'Подпись представителя — только при полномочии на подписание иска. Электронный иск — ЭЦП представителя.'
+      : 'Подпись истца. Электронный иск удостоверяется ЭЦП истца.' }
+  ];
+
+  /* Главная функция: переключатели + отмеченные пункты → итог. Её проверяют тесты. */
+  function status(s, checked) {
+    const visible = ITEMS.filter((x) => !x.show || x.show(s));
+    const missing = visible.filter((x) => !checked.has(x.id));
+    return { visible, missing, done: visible.length - missing.length, total: visible.length };
+  }
+
+  /* ---------- интерфейс ---------- */
+  const f = $('#opts');
+  const checked = new Set();
+  let prevIds = null;
+  const readOpts = () => ({ plaintiff: f.plaintiff.value, rep: f.rep.checked, money: f.money.checked, pretrial: f.pretrial.checked, peace: f.peace.checked });
+
+  function render() {
+    const s = readOpts(), r = status(s, checked);
+    const appeared = prevIds ? r.visible.filter((x) => !prevIds.has(x.id)).map((x) => x.id) : [];
+    prevIds = new Set(r.visible.map((x) => x.id));
+    $('#items').innerHTML = r.visible.map((x, i) => `
+      <li class="item"><label>
+        <input type="checkbox" data-id="${x.id}" ${checked.has(x.id) ? 'checked' : ''}>
+        <span><b>${i + 1}. ${esc(x.title)}${appeared.includes(x.id) ? '<span class="new">новый пункт</span>' : ''}</b><small>${esc(x.hint(s))}</small></span>
+        <span class="art">ст. 148 ${esc(x.art)}</span>
+      </label></li>`).join('');
+    renderSide(r);
+  }
+  function renderSide(r) {
+    const pct = r.total ? Math.round(r.done / r.total * 100) : 0;
+    $('#side').innerHTML = `
+      <p class="lbl">Готовность</p>
+      <p class="big">${r.done} <span>из ${r.total}</span></p>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${r.total}" aria-valuenow="${r.done}"><i style="width:${pct}%"></i></div>
+      ${r.missing.length ? `<p class="lbl">Не хватает</p><ul class="miss">${r.missing.map((x) => `<li><span>${esc(x.title)}</span><span class="art">${esc(x.art)}</span></li>`).join('')}</ul>`
+        : '<p class="ok">✓ Иск по ст. 148 заполнен</p>'}
+      <p class="law">Недостатки, которые нельзя устранить на подготовке дела, — основание вернуть иск (ст. 152 ч. 1 п. 3).</p>
+      <p class="law">Иск, подписанный без полномочий, возвращают (ст. 152 ч. 1 п. 5).</p>
+      <button type="button" class="btn" id="reset">Сбросить отметки</button>`;
+    $('#reset').onclick = () => { checked.clear(); render(); };
+  }
+  $('#items').addEventListener('change', (e) => {
+    const id = e.target.dataset.id; if (!id) return;
+    e.target.checked ? checked.add(id) : checked.delete(id);
+    renderSide(status(readOpts(), checked));
+  });
+  f.addEventListener('change', render);
+  render();
+
+  /* ---------- 5 тестов (консоль браузера и window.TEST_RESULTS) ---------- */
+  const base = { plaintiff: 'person', rep: false, money: true, pretrial: false, peace: false };
+  const ids = (s) => status(s, new Set()).visible.map((x) => x.id);
+  const T = [
+    ['Всё отмечено → готово M из M, недостающих нет', () => {
+      const all = new Set(ITEMS.map((x) => x.id)), r = status(base, all);
+      return r.done === r.total && r.total === 9 && r.missing.length === 0;
+    }],
+    ['Ничего не отмечено → 0 из M, в списке недостающих все пункты', () => {
+      const r = status(base, new Set());
+      return r.done === 0 && r.missing.length === r.total;
+    }],
+    ['Включён представитель → появились «Данные представителя» и «Ссылка на норму закона»', () => {
+      const off = ids(base), on = ids({ ...base, rep: true });
+      return !off.includes('rep') && !off.includes('norm') && on.includes('rep') && on.includes('norm') && on.length === off.length + 2;
+    }],
+    ['Неденежный иск → пропал пункт «Цена иска и расчёт», он не считается', () => {
+      const r = status({ ...base, money: false }, new Set(['price']));
+      return !r.visible.some((x) => x.id === 'price') && r.done === 0;
+    }],
+    ['Истец-юрлицо → подсказка про БИН и банковские реквизиты', () => {
+      const p = ITEMS.find((x) => x.id === 'plaintiff');
+      return /БИН/.test(p.hint({ ...base, plaintiff: 'org' })) && /банковские реквизиты/.test(p.hint({ ...base, plaintiff: 'org' })) && /ИИН/.test(p.hint(base));
+    }]
+  ];
+  window.TEST_RESULTS = T.map(([name, fn]) => { let ok = false; try { ok = !!fn(); } catch (e) {} console[ok ? 'log' : 'error']((ok ? 'PASS ' : 'FAIL ') + name); return { name, ok }; });
+})();
+</script>
+</body>
+</html>
