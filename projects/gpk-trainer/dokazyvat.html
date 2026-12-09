@@ -72,7 +72,26 @@ details.cheat[open] summary::before { content: "▾ " }
 .stamp.prove { color: var(--warn); border-color: var(--warn) }
 .stamp.free { color: var(--accent); border-color: var(--accent) }
 @keyframes stamp { from { opacity: 0; transform: rotate(-4deg) scale(1.8) } to { opacity: .92; transform: rotate(-4deg) scale(1) } }
-@media (prefers-reduced-motion: reduce) { .stamp.show { animation: none; opacity: .92 } .fb { animation: none !important } }
+/* тряска карточки при ошибке + вспышка рамки */
+@keyframes shake { 0%, 100% { transform: none } 12% { transform: translateX(-11px) rotate(-.6deg) } 26% { transform: translateX(10px) rotate(.5deg) } 40% { transform: translateX(-8px) rotate(-.3deg) } 54% { transform: translateX(6px) } 68% { transform: translateX(-4px) } 82% { transform: translateX(2px) } }
+@keyframes flash-bad { from { box-shadow: 0 0 0 2px var(--bad), 0 0 32px rgba(255, 90, 71, .45) } to { box-shadow: 0 0 0 0 transparent } }
+@keyframes flash-half { from { box-shadow: 0 0 0 2px var(--warn), 0 0 32px rgba(255, 178, 30, .4) } to { box-shadow: 0 0 0 0 transparent } }
+@keyframes flash-good { from { box-shadow: 0 0 0 2px var(--accent), 0 0 32px rgba(109, 255, 160, .35) } to { box-shadow: 0 0 0 0 transparent } }
+.fact-card.shake { animation: shake .5s cubic-bezier(.36, .07, .19, .97) both, flash-bad 1s ease-out both }
+.fact-card.shake.half { animation: shake .5s cubic-bezier(.36, .07, .19, .97) both, flash-half 1s ease-out both }
+.fact-card.glow { animation: flash-good .9s ease-out both }
+/* печатная машинка для пояснения */
+.tw { position: relative; min-height: 1.5em }
+.tw .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+.tw.typing { cursor: pointer }
+.caret { display: inline-block; width: .55ch; height: 1.05em; margin-left: 1px; vertical-align: -.15em; background: currentColor; opacity: .8; animation: blink .9s steps(1) infinite }
+.tw:not(.typing) .caret { animation: blink .9s steps(1) 2 both; opacity: 0 }
+@keyframes blink { 0% { opacity: .8 } 50% { opacity: 0 } }
+.tw-hint { font: 500 11px var(--mono); color: var(--muted); margin-top: 4px }
+.tw:not(.typing) + .tw-hint { display: none }
+.fb .law { opacity: 0; transition: opacity .3s ease }
+.fb.typed .law { opacity: 1 }
+@media (prefers-reduced-motion: reduce) { .stamp.show { animation: none; opacity: .92 } .fb { animation: none !important } .fact-card.shake, .fact-card.glow { animation: none !important } .caret { display: none } .fb .law { transition: none } }
 
 .step-title { font: 600 15px var(--text); margin: 18px 0 10px }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
@@ -318,15 +337,54 @@ details.cheat[open] summary::before { content: "▾ " }
     if (sOk) { cls = 'good'; title = 'Верно'; }
     else if (dOk) { cls = 'half'; title = 'Верно, что не доказывается, но основание другое'; }
     else { cls = 'bad'; title = isProve ? 'Этот факт нужно доказывать' : 'Этот факт доказывать не нужно'; }
-    $('#fbox').innerHTML = `<div class="fb ${cls}"><div class="fbhead"><h3>${title}</h3><span class="stamp show ${isProve ? 'prove' : 'free'}">${isProve ? 'ДОКАЗЫВАТЬ' : 'НЕ ДОКАЗЫВАЕТСЯ'}</span></div><p class="ans">${esc(right)}</p><p>${esc(c.e)}</p><span class="law">${esc(law)}</span></div>`;
+    $('#fbox').innerHTML = `<div class="fb ${cls}"><div class="fbhead"><h3>${title}</h3><span class="stamp show ${isProve ? 'prove' : 'free'}">${isProve ? 'ДОКАЗЫВАТЬ' : 'НЕ ДОКАЗЫВАЕТСЯ'}</span></div><p class="ans">${esc(right)}</p><p class="tw"><span class="sr">${esc(c.e)}</span><span class="tw-out" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span></p><p class="tw-hint">Нажмите на текст, чтобы показать его сразу</p><span class="law">${esc(law)}</span></div>`;
+    cardFx($('#cardEl'), fxClass(sOk, dOk));
+    typeText($('#fbox .tw'), c.e, () => $('#fbox .fb').classList.add('typed'));
     $('#nextBox').hidden = false;
     $('#next').textContent = i + 1 < deck.length ? 'Дальше →' : 'Итоги →';
     $('#next').focus({ preventScroll: true });
     $('#fbox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
+  /* ---------- анимации: тряска при ошибке и печатная машинка ---------- */
+  const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* какой эффект у карточки: верно — зелёная вспышка, ошибка — тряска (основание не то — жёлтая) */
+  const fxClass = (sOk, dOk) => sOk ? 'glow' : dOk ? 'shake half' : 'shake';
+  function cardFx(el, cls) {
+    el.classList.remove('shake', 'half', 'glow');
+    void el.offsetWidth; // перезапуск анимации, если класс уже был
+    el.classList.add(...cls.split(' '));
+    el.addEventListener('animationend', function off(e) { if (e.target !== el) return; el.classList.remove('shake', 'half', 'glow'); el.removeEventListener('animationend', off); });
+  }
+
+  let tw = null; // текущая печать: { timer, finish }
+  function typeText(box, text, onDone) {
+    stopType();
+    const out = box.querySelector('.tw-out');
+    let n = 0;
+    const finish = () => {
+      clearTimeout(tw && tw.timer);
+      out.textContent = text; box.classList.remove('typing'); tw = null;
+      if (onDone) onDone();
+    };
+    if (reduced()) { finish(); return; }
+    box.classList.add('typing');
+    tw = { timer: 0, finish };
+    box.addEventListener('click', () => { if (tw && tw.finish === finish) finish(); }, { once: true });
+    const tick = () => {
+      n = Math.min(text.length, n + 2);
+      out.textContent = text.slice(0, n);
+      if (n >= text.length) { finish(); return; }
+      const ch = text[n - 1];
+      tw.timer = setTimeout(tick, /[.!?]/.test(ch) ? 220 : /[,:;—)]/.test(ch) ? 110 : 26);
+    };
+    tw.timer = setTimeout(tick, 250); // начинает печатать, когда штамп уже стукнул
+  }
+  function stopType() { if (tw) tw.finish(); }
+
   function next() {
     if (!cur || !cur.done) return;
+    stopType();
     i++;
     if (i < deck.length) { show(); $('#cardEl').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     else result();
@@ -357,6 +415,7 @@ details.cheat[open] summary::before { content: "▾ " }
   }
 
   function home() {
+    stopType();
     $('#game').hidden = true; $('#result').hidden = true; $('#intro').hidden = false; $('#home').hidden = true;
     const b = store.get('dok-best'); $('#best').textContent = b ? `Лучший результат: ${b}%` : '';
     window.scrollTo({ top: 0 });
@@ -380,7 +439,7 @@ details.cheat[open] summary::before { content: "▾ " }
     }
   });
 
-  /* ---------- 5 тестов (консоль браузера и window.TEST_RESULTS) ---------- */
+  /* ---------- 7 тестов (консоль браузера и window.TEST_RESULTS) ---------- */
   const byFact = (part) => CARDS.find((c) => c.f.includes(part));
   const T = [
     ['Верный ответ «нужно доказывать» → 1 балл', () => score(byFact('2 000 000'), 'prove', null).got === 1],
@@ -391,6 +450,17 @@ details.cheat[open] summary::before { content: "▾ " }
       const ok = byFact('чрезвычайное положение'), bad1 = byFact('2 000 000'), bad2 = byFact('отец ребёнка');
       const lg = [[ok, 'free', 'known'], [bad1, 'free', 'admit'], [bad2, 'free', 'admit']].map(([card, d, v]) => ({ card, ...score(card, d, v) }));
       const m = mistakes(lg); return m.length === 2 && m.includes(bad1) && m.includes(bad2) && !m.includes(ok);
+    }],
+    ['Ошибка → карточка трясётся, верный ответ → нет', () => {
+      const c = byFact('2 000 000'), w = score(c, 'free', 'admit'), r = score(c, 'prove', null);
+      return fxClass(w.sOk, w.dOk).includes('shake') && !fxClass(r.sOk, r.dOk).includes('shake');
+    }],
+    ['Печатная машинка: клик показывает весь текст сразу', () => {
+      const box = document.createElement('p'); box.className = 'tw'; box.innerHTML = '<span class="tw-out"></span>';
+      let done = false; const text = byFact('2 000 000').e;
+      typeText(box, text, () => { done = true; });
+      if (box.classList.contains('typing')) box.click();
+      return done && box.querySelector('.tw-out').textContent === text && !box.classList.contains('typing') && tw === null;
     }]
   ];
   window.TEST_RESULTS = T.map(([name, fn]) => { let ok = false; try { ok = !!fn(); } catch (e) {} console[ok ? 'log' : 'error']((ok ? 'PASS ' : 'FAIL ') + name); return { name, ok }; });
