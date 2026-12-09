@@ -83,3 +83,5 @@ Hermione had a Time-Turner. What does Speed have? 🧙‍♀️⏳ #ishowspeed #
 - Отзыв: «1 is interesting but it is not enough». → R4 «Глубина+» (`Rich4`, preview/v4-rich4.jpg): лучи, точки, 3D-слово,
   цветные силуэты-клоны (расходятся/сходятся), белая обводка героя, RGB-сдвиг и удар зумом на склейке, каракули рукой,
   чип сверху, конфетти/часы/печать 三个月/полоса DAY 365. Показан клип 11 с без звука.
+- «попробуй, но еще фишки нужны, и места для вставок» → **v7 «Глубина+»** (`src/v4/Depth.tsx`, `Clones7` / `Clones7-720`, звук `tools/sfx8.py` → `assets/sfx8.wav`).
+  22 сцены, 8 рамок CLIP #01–#08 (видео из `public/vid/<file>` подставится само). Лист: preview/v7-sheet.jpg.

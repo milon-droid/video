@@ -1,6 +1,6 @@
 # Звуковая дорожка v4 (комикс) по timeline.json: лоу-фай, голос, вход панелей, удары надписей, мемные звуки.
 import json
-TL = json.load(open('remotion/src/v4/timeline.json')); A = 'projects/clones/assets/audio/'
+TL = json.load(open('projects/clones/remotion/src/v4/timeline.json')); A = 'projects/clones/assets/audio/'
 L = {l['id']: l['t'] for l in TL['lines']}
 def at(i, w): return next(x[1] for x in next(l for l in TL['lines'] if l['id'] == i)['words'] if str(x[0]).lower().startswith(w))
 END = TL['end'] + .4

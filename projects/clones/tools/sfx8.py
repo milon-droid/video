@@ -1,0 +1,14 @@
+# v7 «Глубина+»: звук v6 (sfx7) + удар-вжух на склейках внутри фраз, ответ на звонок, тиканье часов, конфетти.
+import json, subprocess, sys
+subprocess.run([sys.executable, 'projects/clones/tools/sfx7.py'], check=True, capture_output=True)
+TL = json.load(open('projects/clones/remotion/src/v4/timeline.json'))
+L = {l['id']: l['t'] for l in TL['lines']}
+def at(i, w): return next(x[1] for x in next(l for l in TL['lines'] if l['id'] == i)['words'] if str(x[0]).lower().startswith(w))
+c = json.load(open('sfx7.json'))
+def add(t, **k): c.append({'t': round(t, 3), **k})
+for t in [at('hook', 'hermione'), at('turner', 'time') - .1, at('china', 'mandarin') - .3, at('award', 'indonesian') - .2, at('pullup', 'now'), at('count', 'one'), at('will', 'just')]:
+    add(t - .02, type='lib', id='whoosh-fast-hard', gain=.22)
+add(L['obama'] + 1, type='lib', id='pop-large-bubble', gain=.3)
+for j in range(8): add(at('turner', 'time') + j * .15, type='tick', gain=.1)
+add(at('will', 'just') + .4, type='bloop', gain=.3)
+json.dump(c, open('sfx8.json', 'w'), indent=0); print('sfx8', len(c))
