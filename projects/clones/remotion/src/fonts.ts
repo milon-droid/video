@@ -15,3 +15,4 @@ loadFont2({ family: 'Mont', url: staticFile('fonts/Montserrat-VF.ttf'), weight: 
 loadFont2({ family: 'JBM', url: staticFile('fonts/JetBrainsMono-VF.ttf'), weight: '100 800' });
 loadFont2({ family: 'Alfa', url: staticFile('fonts/AlfaSlabOne-Regular.ttf'), weight: '400' });
 loadFont2({ family: 'Comic', url: staticFile('fonts/bangers-400-normal.ttf'), weight: '400' });
+loadFont2({ family: 'Pixel', url: staticFile('fonts/pressstart-400-normal.ttf'), weight: '400' });
