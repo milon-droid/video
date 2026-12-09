@@ -1,7 +1,8 @@
 // v4 «анимированный комикс»: фото, переведённые в графический роман (tools/comic.py), на странице-раскладке.
 // Панели выезжают, внутри — медленный наезд; герой может «выйти» за рамку (tools/breakout.py); плашки-рассказчик, пузыри, звукоподражания.
 import React from 'react';
-import { AbsoluteFill, Img, staticFile } from 'remotion';
+import { AbsoluteFill, Img, OffthreadVideo, getStaticFiles, staticFile } from 'remotion';
+const has = (f: string) => getStaticFiles().some((x) => x.name === f);
 import { clamp, eout, pop } from './lib';
 
 export const INK = '#1a101e';
@@ -10,7 +11,7 @@ export const Page: React.FC<{ c1?: string; c2?: string; dot?: string }> = ({ c1 
   <AbsoluteFill style={{ width: 1080, height: 1920, background: `radial-gradient(${dot} 22%, transparent 24%) 0 0/22px 22px, linear-gradient(160deg, ${c1}, ${c2})` }} />
 );
 
-export type Pan = { src: string; x: number; y: number; w: number; h: number; at: number; from?: 'l' | 'r' | 't' | 'b' | 'pop'; zoom?: [number, number]; fx?: number; fy?: number; dur?: number; tilt?: number; bo?: { src: string; fr: number[] }; poly?: number[] };
+export type Pan = { src: string; x: number; y: number; w: number; h: number; at: number; from?: 'l' | 'r' | 't' | 'b' | 'pop'; zoom?: [number, number]; fx?: number; fy?: number; dur?: number; tilt?: number; bo?: { src: string; fr: number[] }; poly?: number[]; vid?: string; vstart?: number };
 // геометрия картинки внутри панели (общая для панели и «выхода» героя)
 const geo = (p: Pan, t: number, ar: number) => {
   const u = clamp((t - p.at) / (p.dur ?? 4)); const z = (p.zoom?.[0] ?? 1.05) + ((p.zoom?.[1] ?? 1.15) - (p.zoom?.[0] ?? 1.05)) * u;
@@ -27,7 +28,10 @@ export const Panel: React.FC<{ t: number; p: Pan; ar: number; children?: React.R
     <div style={{ position: 'absolute', left: p.x, top: p.y, width: p.w, height: p.h, opacity: e.o, transform: `translate(${e.tx}px,${e.ty}px) scale(${e.s}) rotate(${p.tilt ?? 0}deg)` }}>
       <div style={{ position: 'absolute', inset: -12, background: INK, clipPath: cp, filter: 'drop-shadow(10px 14px 0 rgba(0,0,0,.35))' }} />
       <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', clipPath: cp }}>
-        <Img src={staticFile(`comic/${p.src}`)} style={{ position: 'absolute', left: g.ix, top: g.iy, width: g.iw, height: g.ih }} />
+        {p.vid && has(`vid/${p.vid}`)
+          ? <OffthreadVideo src={staticFile(`vid/${p.vid}`)} startFrom={Math.round((p.vstart ?? 0) * 30)} muted style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'contrast(1.15) saturate(1.25)' }} />
+          : <Img src={staticFile(`comic/${p.src}`)} style={{ position: 'absolute', left: g.ix, top: g.iy, width: g.iw, height: g.ih }} />}
+        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(rgba(0,0,0,.22) 20%, transparent 22%) 0 0/8px 8px', mixBlendMode: 'multiply', opacity: .35 }} />
         {children}
       </div>
     </div>
@@ -54,7 +58,7 @@ export const Bubble: React.FC<{ t: number; at: number; x: number; y: number; tex
   return (
     <div style={{ position: 'absolute', left: x, top: y, transform: `translate(-50%,-50%) scale(${k})` }}>
       <svg width={400} height={400} style={{ position: 'absolute', left: '50%', top: '50%', overflow: 'visible' }}><path d={`M-40,-10 L${tail[0]},${tail[1]} L30,-10 Z`} fill="#fff" stroke={INK} strokeWidth={7} strokeLinejoin="round" /></svg>
-      <div style={{ position: 'relative', background: '#fff', border: `7px solid ${INK}`, borderRadius: shout ? 18 : '50%', padding: shout ? '16px 30px' : '34px 48px', fontFamily: font, fontSize: size, color: INK, whiteSpace: w ? 'normal' : 'nowrap', width: w, textAlign: 'center', lineHeight: 1.05, textTransform: font === 'Comic' ? 'uppercase' : 'none', boxShadow: '8px 10px 0 rgba(0,0,0,.25)' }}>{text}</div>
+      <div style={{ position: 'relative', background: '#fff', border: `7px solid ${INK}`, borderRadius: shout ? 18 : '50%', padding: shout ? '16px 30px' : '34px 48px', fontFamily: font, fontSize: size, color: INK, whiteSpace: w ? 'pre-line' : 'nowrap', width: w, textAlign: 'center', lineHeight: 1.05, textTransform: font === 'Comic' ? 'uppercase' : 'none', boxShadow: '8px 10px 0 rgba(0,0,0,.25)' }}>{text}</div>
     </div>
   );
 };

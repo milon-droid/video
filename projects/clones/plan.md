@@ -59,3 +59,5 @@ Hermione had a Time-Turner. What does Speed have? 🧙‍♀️⏳ #ishowspeed #
 Новое решение: «анимированный комикс» — фото переводятся в графический роман (tools/comic.py, look paint + CLAHE, чтобы лица не темнели),
 раскладка панелей, герой выходит за рамку (tools/breakout.py), жёлтые плашки рассказчика, пузыри, звукоподражания (шрифт Bangers, OFL).
 Код: remotion/src/v4/Comic.tsx; пробный лист preview/v4-comic.jpg — ждёт одобрения.
+Пользователь: «Попробуй» → собран весь v4 в комикс-стиле: `remotion/src/v4/Full.tsx` (композиции Clones4 / Clones4-720), звук `tools/sfx5.py` → `sfx5.json` → `assets/sfx5.wav`.
+Видеослоты: панели turner/china/award берут `public/vid/clones-0{1,2,3}-*.mp4`, если файл есть, иначе комикс-кадр.
