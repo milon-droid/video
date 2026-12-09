@@ -272,7 +272,7 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
   const G = makeGame();
   const shuffle = (a) => { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
   const show = (id) => ['intro', 'game', 'result'].forEach((x) => $('#' + x).hidden = x !== id);
-  const money = (n) => n.toLocaleString('ru-RU').replace(/ /g, ' ') + ' ₸';
+  const money = (n) => n.toLocaleString('ru-RU').replace(/\s/g, '\u00a0') + '\u00a0₸';
 
   function renderFile() {
     const docs = [['Расписка', true], ['Переписка', G.f.chat], ['Выписка из банка', G.f.statement], ['Свидетель удалён из зала', G.f.witnessOut]];
