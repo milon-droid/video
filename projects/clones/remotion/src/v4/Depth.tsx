@@ -34,7 +34,7 @@ const Hero: React.FC<{ n: string; c: string; u: number; t: number; word: string;
     {echo !== undefined && echo !== false && <Echo n={n} u={typeof echo === 'number' ? echo : u} h={h} cx={cx} />}<HeroX n={n} u={u} h={h} cx={cx} /></>;
 
 type Sc = { from: number; gap?: boolean; subY?: number; draw: (t: number, u: number) => React.ReactNode };
-const T = { relax: at('hook', 'relax'), herm: at('hook', 'hermione'), every: at('year3', 'every'), same: at('year3', 'same'), how: at('ron', 'how'), nope: at('turner', 'nope'), tt: at('turner', 'time'), dec: at('series', 'december'),
+const T = { relax: at('hook', 'relax'), herm: at('hook', 'hermione'), every: at('year3', 'every'), same: at('year3', 'same'), how: at('ron', 'how'), nope: at('turner', 'nope'), tt: at('turner', 'time'),
   mand: at('china', 'mandarin'), three: at('months', 'three'), ind: at('award', 'indonesian'), films: at('obama', 'films'), inind: (() => { const w = TL.lines.find((x) => x.id === 'obama')!.words; return +w[w.findIndex((x) => String(x[0]).toLowerCase().startsWith('films')) + 1][1]; })(), pj: at('skinny', 'polyjuice'), now: at('pullup', 'now'), mr: at('pullup', 'mr'),
   one: at('count', 'one'), which: at('board', 'which'), need: at('nap', 'need'), napw: at('nap', 'nap'), two: at('nap', 'two'), just: at('will', 'just'), magic: at('will', 'magic'), tell: at('cta', 'tell'), comments: at('cta', 'comments') };
 const CN = ['japan', 'korea', 'tower_flag', 'philippines', 'thailand', 'indo_flag', 'bali', 'greatwall', 'muaythai', 'pacquiao', 'kungfu_fire', 'hangzhou_crowd', 'shaolin'];
@@ -64,12 +64,6 @@ const S: Sc[] = [
   { from: T.tt - .1, draw: (t, u) => <><Back n="herm_ward" c="#7a4a00" /><Rays t={-t * 3} c="#ffe08a" /><div style={{ position: 'absolute', left: 0, top: 120, width: 1080, height: 1080, transform: 'scale(1.3)' }}><Clock u={u * 2} /></div>
     <Clip n="01" file="clones-01-timeturner.mp4" img="img/herm_ward.jpg" pos="62% 40%" x={110} y={380} w={860} h={760} r={3} u={u} label="PoA: the time-turner reveal" />
     <Chip text="◀◀ REWIND · 3 hours" x={60} y={180} u={u} bg="rgba(120,70,0,.7)" /><div style={{ position: 'absolute', left: 780, top: 1100, fontSize: 200, transform: `rotate(${u * 300}deg)` }}>⏳</div></> },
-  // 8 · сериал HBO — CLIP #05 + календарь
-  { from: L('series'), draw: (t, u) => <><Back n="hbo_trio" c="#1a1a3a" /><Rays t={t} c="#8fb0ff" /><Dots o={.15} />
-    <Clip n="05" file="clones-05-hbo.mp4" img="img/hbo_trio.jpg" x={70} y={200} w={940} h={700} r={-2} u={u} label="HBO series teaser" />
-    {t > T.dec && <div style={{ position: 'absolute', left: 330, top: 870, width: 420, borderRadius: 30, overflow: 'hidden', background: '#fff', transform: `perspective(800px) rotateX(${(1 - eout(clamp((t - T.dec) / .4))) * 90}deg) rotate(-5deg)`, transformOrigin: '50% 0', boxShadow: '0 20px 40px rgba(0,0,0,.5)', textAlign: 'center', fontFamily: 'Mont', fontWeight: 900 }}>
-      <div style={{ background: '#e8202a', color: '#fff', fontSize: 60, padding: 10 }}>DEC</div><div style={{ fontSize: 220, lineHeight: 1.1, color: '#111' }}>25</div></div>}
-    <Chip text="📺 HBO · new series" x={60} y={120} u={u} /></> },
   // 9 · «в реальной жизни» — глитч, монах 🤫
   { from: L('real'), draw: (t, u) => <><Hero n="shaolin" c="#d01818" u={u} t={t} word={'REAL\nLIFE'} s={320} wy={170} h={1300} />
     {u < .3 && <div style={{ ...FULL, background: 'repeating-linear-gradient(transparent 0 40px, rgba(255,0,90,.5) 40px 70px, rgba(0,255,255,.4) 70px 90px)', transform: `translateX(${Math.sin(u * 90) * 40}px)` }} />}

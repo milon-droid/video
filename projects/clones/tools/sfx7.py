@@ -20,7 +20,7 @@ for i in range(3): lib(at('year3', 'same') + i * .08, 'tone-ding-high', .12)
 f(at('ron', 'how') - .05, 'syn_vineboom.wav', .5)
 lib(L['turner'] + .05, 'pop-large-bubble', .25); f(at('turner', 'nope'), 'syn_slide_down.wav', .35); lib(at('turner', 'nope'), 'notification-error-clear', .25)
 lib(at('turner', 'time') - .3, 'bsb-cassette-rewind', .3); lib(at('turner', 'time'), 'shimmer-long-sparkle', .28)
-lib(L['series'], 'pop-large-in', .25); lib(at('series', 'december'), 'notification-success-ding-ding', .25)
+
 f(L['real'] - .05, 'cc0_scratch.wav', .4); lib(at('real', 'real'), 'impact-deep-firm', .25)
 lib(L['china'], 'zip-in-hard', .3); lib(at('china', 'china'), 'mechanical-shutter-light', .2); lib(at('china', 'shanghai'), 'mechanical-shutter-light', .2); lib(at('china', 'mandarin') - .3, 'pop-large-bubble', .3)
 for i in range(3): lib(L['months'] + .15 + i * .3, 'swipe-medium-firm', .22)

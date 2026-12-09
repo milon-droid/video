@@ -13,11 +13,12 @@ def cut(line, w, keep):  # укоротить паузу после слова w
     if d > 0: E_.append((p0 + keep / 2, len(E_), ('cut', d)))
 gap(before('ron'), 'g10', 3.1); vo(before('ron'), 'spoil')
 cut('ron', 'like', .22); cut('turner', 'clone', .3); cut('turner', 'nope', .35)
-gap(before('series'), 'g01', 2.3); gap(before('months'), 'g02', 3.0); gap(before('obama'), 'g03', 2.6); cut('obama', 'films', .3)
+gap(before('series'), 'g01', 2.3); E_.append((before('series'), 99, ('cut', before('real') - before('series')))); DROP = {'series'}  # «Про сериал убери»
+gap(before('months'), 'g02', 3.0); gap(before('obama'), 'g03', 2.6); cut('obama', 'films', .3)
 gap(before('skinny'), 'g06', 2.5); gap(before('pullup'), 'g12', 5.2)
 cut('nap', 'things', .3); gap(before('invent'), 'g22', 2.3)
-vo(before('will'), 'idol'); gap(before('will'), 'g23', 2.6); gap(before('will'), 'g20', 5.2); vo(before('will'), 'drum'); gap(before('will'), 'g21', 4.8)
-vo(before('cta'), 'own'); gap(before('cta'), 'g11', 3.0); cut('cta', 'different', .4)
+vo(before('will'), 'idol'); gap(before('will'), 'g23', 2.6); gap(before('will'), 'g20', 3.6); vo(before('will'), 'drum'); gap(before('will'), 'g21', 3.8)
+gap(before('cta'), 'g11', 3.0); vo(before('cta'), 'own')  # «После джаст уилл — сцена с Гермионой, затем новое предложение»; cut('cta', 'different', .4)
 E_.sort(key=lambda e: (e[0], e[1]))
 def sh(x):
     s = 0
@@ -26,7 +27,9 @@ def sh(x):
         elif p <= x: s += e[2]
     return x + s
 out = {'lines': [], 'gaps': []}
-for l in TL['lines']: out['lines'].append({**l, 't': round(sh(l['t']), 3), 'end': round(sh(l['end']), 3), 'words': [[w[0], round(sh(w[1]), 3), round(sh(w[2]), 3)] for w in l['words']]})
+for l in TL['lines']:
+    if l['id'] in DROP: continue
+    out['lines'].append({**l, 't': round(sh(l['t']), 3), 'end': round(sh(l['end']), 3), 'words': [[w[0], round(sh(w[1]), 3), round(sh(w[2]), 3)] for w in l['words']]})
 acc = 0
 for p, _, e in E_:
     if e[0] == 'cut': acc -= e[1]; continue
@@ -34,7 +37,7 @@ for p, _, e in E_:
     if e[0] == 'gap': out['gaps'].append({'id': e[1], 't': t0, 'dur': e[2]})
     else: a = e[3]; out['lines'].append({'id': e[1], 'text': a['text'], 't': t0, 'end': round(t0 + a['dur'], 3), 'words': [[w[0], round(t0 + w[1], 3), round(t0 + w[2], 3)] for w in a['words']]})
     acc += e[2]
-out['lines'].sort(key=lambda l: l['t']); out['end'] = round(sh(TL['end']), 3)
+out['lines'].sort(key=lambda l: l['t']); out['end'] = round(sh(LN['cta']['end']) + .45, 3)  # «Tell me in the comments» — хвост короче на секунду
 json.dump(out, open('remotion/src/v4/timeline7.json', 'w'), ensure_ascii=False)
 # голос
 ins, parts, cur = ['-i', 'assets/vo/full.wav'], [], 0
