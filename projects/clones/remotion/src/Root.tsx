@@ -8,6 +8,7 @@ import { StyleTest3 } from './v4/Styles3';
 import { DUR5, Mix, Mix720 } from './v4/Mix';
 import { DUR6, Tik, Tik720 } from './v4/Tik';
 import { BoardB, BoardC } from './v4/Boards';
+import { Rich1, Rich2, Rich3, DURR } from './v4/Rich';
 import { DUR4, Full, Full720 } from './v4/Full';
 import { DUR2, Edit, Edit720 } from './v2/Edit';
 export const RemotionRoot: React.FC = () => (
@@ -28,5 +29,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Clones6-720" component={Tik720} durationInFrames={DUR6} fps={30} width={720} height={1280} />
     <Composition id="BoardB" component={BoardB} durationInFrames={DUR6} fps={30} width={1080} height={1920} />
     <Composition id="BoardC" component={BoardC} durationInFrames={DUR6} fps={30} width={1080} height={1920} />
+    <Composition id="Rich1" component={Rich1} durationInFrames={DURR} fps={30} width={1080} height={1920} />
+    <Composition id="Rich2" component={Rich2} durationInFrames={DURR} fps={30} width={1080} height={1920} />
+    <Composition id="Rich3" component={Rich3} durationInFrames={DURR} fps={30} width={1080} height={1920} />
   </>
 );
