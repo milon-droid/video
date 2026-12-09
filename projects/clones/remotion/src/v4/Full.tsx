@@ -48,7 +48,7 @@ const TodoPanel: React.FC<{ t: number; at0: number }> = ({ t, at0 }) => {
 
 type Sc = { from: string; bg: [string, string, string]; draw: (t: number) => React.ReactNode };
 const S: Sc[] = [
-  { from: 'hook', bg: ['#1d1638', '#0e0b1e', 'rgba(255,210,63,.12)'], draw: (t) => { const h = at('hook', 'hermione');
+  { from: 'hook', bg: ['#3b78e0', '#1f3f99', 'rgba(255,225,77,.22)'], draw: (t) => { const h = at('hook', 'hermione');
     const P: Pan[] = [
       { src: 'tower_flag.jpg', x: 40, y: 300, w: 330, h: 560, at: 0, from: 't', fx: .5, fy: .15, poly: [0, 0, 1, .03, .96, 1, 0, .97] },
       { src: 'flex.jpg', x: 375, y: 270, w: 330, h: 600, at: .26, from: 't', fx: .38, fy: .3, poly: [.04, .02, 1, 0, 1, .98, 0, 1] },
@@ -58,7 +58,7 @@ const S: Sc[] = [
       <Sfx t={t} at={.48} x={540} y={170} text="CLONES?!" size={150} rot={-4} dur={9} />
       {t > 1.44 && t < h && <Bubble t={t} at={1.44} x={540} y={1100} text="relax..." tail={[0, -170]} size={70} />}
       <Sfx t={t} at={2.94} x={790} y={930} text="FIRST." c="#ff4a4a" size={130} rot={8} dur={9} /></>; } },
-  { from: 'year3', bg: ['#2a1c14', '#120a06', 'rgba(255,200,120,.12)'], draw: (t) => { const a = L('year3'); const e = at('year3', 'every');
+  { from: 'year3', bg: ['#d0803e', '#7a3c18', 'rgba(255,240,180,.22)'], draw: (t) => { const a = L('year3'); const e = at('year3', 'every');
     const top: Pan = { src: 'hog_castle2.jpg', x: 40, y: 230, w: 1000, h: 420, at: a, from: 'l', fy: .4, zoom: [1.05, 1.2] };
     const cls = ['DIVINATION', 'MUGGLE STUDIES', 'ARITHMANCY'];
     return <><Panel t={t} p={top} ar={ar(top.src)} /><Caption t={t} at={a + .3} x={70} y={200} text="Hogwarts · year 3" size={50} />
@@ -68,7 +68,7 @@ const S: Sc[] = [
     const p: Pan = { src: 'herm_class.jpg', x: 40, y: 330, w: 1000, h: 980, at: a, from: 'pop', fx: 0, fy: .3, zoom: [1.3, 1.55], dur: 1.8 };
     return <><Speedlines t={t} cy={800} c="#c81e1e" o={.5} /><Panel t={t} p={p} ar={ar(p.src)} />
       <Bubble t={t} at={at('ron', 'how') - .05} x={700} y={420} text="HOW?!" size={130} tail={[-150, 150]} shout /></>; } },
-  { from: 'turner', bg: ['#0f1a3a', '#060a1a', 'rgba(120,180,255,.12)'], draw: (t) => { const a = L('turner'); const n = at('turner', 'nope'); const tt = at('turner', 'time');
+  { from: 'turner', bg: ['#2fa0e0', '#155a99', 'rgba(255,255,255,.18)'], draw: (t) => { const a = L('turner'); const n = at('turner', 'nope'); const tt = at('turner', 'time');
     const p: Pan = { src: 'herm_ward.jpg', x: 40, y: 260, w: 1000, h: 1100, at: a, fx: .62, fy: .5, zoom: [1.05, 1.25], vid: 'clones-01-timeturner.mp4', poly: [0, 0, 1, .02, .98, 1, .02, .98] };
     const k = clamp((t - tt + .3) / .4);
     return <><Panel t={t} p={p} ar={ar(p.src)} />
@@ -76,7 +76,7 @@ const S: Sc[] = [
       <Sfx t={t} at={n} x={540} y={700} text="NOPE." c="#ff4a4a" size={220} rot={-8} dur={.9} />
       {k > 0 && <AbsoluteFill style={{ background: `rgba(6,10,26,${.55 * k})` }}><Clock x={540} y={800} r={330 * k} t={-t * 6} opacity={.5 * k} /><TimeTurner x={540} y={820} s={1.1 * pop(k)} spin={t * 5} sand={(t * .5) % 1} /></AbsoluteFill>}
       <Sfx t={t} at={tt} x={540} y={170} text="TICK... TOCK..." c="#ffe14d" size={110} rot={-3} dur={9} /></>; } },
-  { from: 'series', bg: ['#140a1e', '#05030a', 'rgba(170,120,255,.14)'], draw: (t) => { const a = L('series');
+  { from: 'series', bg: ['#9a4fe0', '#4a1a8a', 'rgba(255,225,77,.2)'], draw: (t) => { const a = L('series');
     const p: Pan = { src: 'hbo_trio.jpg', x: 40, y: 480, w: 1000, h: 640, at: a, from: 'pop', fy: .3, zoom: [1.1, 1.2] };
     return <><Panel t={t} p={p} ar={ar(p.src)} />
       <Caption t={t} at={a + .3} x={70} y={400} text="New HBO series" size={54} />
@@ -90,28 +90,28 @@ const S: Sc[] = [
       <Caption t={t} at={at('china', 'china')} x={60} y={230} text="China tour · day 1" size={52} />
       <Caption t={t} at={at('china', 'shanghai')} x={420} y={330} text="Shanghai · 632 m" size={44} rot={2} />
       <Bubble t={t} at={at('china', 'mandarin') - .3} x={800} y={600} text="大家好!" font="ZH" size={100} tail={[-90, 150]} shout /></>; } },
-  { from: 'months', bg: ['#1e3a2a', '#0a1a10', 'rgba(125,255,165,.12)'], draw: (t) => { const a = L('months'); const th = at('months', 'three');
+  { from: 'months', bg: ['#35c070', '#137040', 'rgba(255,255,255,.18)'], draw: (t) => { const a = L('months'); const th = at('months', 'three');
     const src = ['hangzhou.jpg', 'kungfu_fire.jpg', 'greatwall.jpg'];
     return <><Caption t={t} at={a} x={70} y={230} text="*according to fans" size={44} />
       {src.map((s, i) => { const p: Pan = { src: s, x: 60 + (i % 2) * 40, y: 340 + i * 330, w: 920, h: 300, at: a + .15 + i * .3, from: i % 2 ? 'r' : 'l', fy: .35, tilt: [-1.5, 1, -1][i] };
         return <React.Fragment key={i}><Panel t={t} p={p} ar={ar(s)} /><Caption t={t} at={p.at + .15} x={p.x + 20} y={p.y + 220} text={`Month ${i + 1}`} size={40} /></React.Fragment>; })}
       <Sfx t={t} at={th} x={540} y={720} text="3 MONTHS?!" c="#7dff6a" size={180} rot={-6} dur={9} /></>; } },
-  { from: 'award', bg: ['#2a1050', '#0a0418', 'rgba(255,210,63,.14)'], draw: (t) => { const a = L('award'); const ind = at('award', 'indonesian');
+  { from: 'award', bg: ['#8a4fe0', '#3a1a7a', 'rgba(255,225,77,.22)'], draw: (t) => { const a = L('award'); const ind = at('award', 'indonesian');
     const p: Pan = { src: 'award.jpg', x: 40, y: 250, w: 1000, h: 1080, at: a, from: 'pop', fx: .38, fy: .3, zoom: [1.05, 1.2], vid: 'clones-03-indonesian.mp4' };
     const f: Pan = { src: 'indo_flag.jpg', x: 560, y: 860, w: 460, h: 420, at: ind - .1, from: 'r', fx: .5, fy: .6, tilt: 4 };
     return <><Panel t={t} p={p} ar={ar(p.src)} /><Caption t={t} at={at('award', 'streamer')} x={60} y={220} text="Streamer of the Year" size={56} />
       <Panel t={t} p={f} ar={ar(f.src)} /><Bubble t={t} at={ind} x={330} y={780} text="TERIMA KASIH!" size={76} tail={[-40, 160]} shout /></>; } },
-  { from: 'obama', bg: ['#0e2a4a', '#05101e', 'rgba(120,200,255,.14)'], draw: (t) => { const a = L('obama');
+  { from: 'obama', bg: ['#3a96e0', '#1a4a8a', 'rgba(255,255,255,.18)'], draw: (t) => { const a = L('obama');
     const p: Pan = { src: 'obama.jpg', x: 40, y: 320, w: 1000, h: 1000, at: a, from: 'b', fx: .5, fy: .4, zoom: [1.05, 1.15], dur: 4 };
     return <><Panel t={t} p={p} ar={ar(p.src)} /><Caption t={t} at={at('obama', 'obama')} x={560} y={260} text="Barack Obama" size={50} rot={2} />
       <Bubble t={t} at={at('obama', 'loves')} x={330} y={470} text={'"AKU SUKA\nFILM INDONESIA!"'} size={60} tail={[-40, 200]} shout w={560} />
       <Sfx t={t} at={at('obama', 'in') > 27 ? 27.52 : 27.52} x={540} y={1250} text="IN INDONESIAN." c="#ff4a4a" size={120} rot={-5} dur={9} /></>; } },
-  { from: 'skinny', bg: ['#2a2f3a', '#11141b', 'rgba(125,255,165,.1)'], draw: (t) => { const a = L('skinny'); const pj = at('skinny', 'polyjuice');
+  { from: 'skinny', bg: ['#4ac0b8', '#1e6a7a', 'rgba(255,255,255,.18)'], draw: (t) => { const a = L('skinny'); const pj = at('skinny', 'polyjuice');
     const A: Pan = { src: 'skinny.jpg', x: 40, y: 230, w: 1000, h: 560, at: a, from: 'l', fx: .5, fy: .25, tilt: -1.5 };
     const B: Pan = { src: 'polyjuice.jpg', x: 40, y: 860, w: 1000, h: 500, at: pj - .1, from: 'r', fx: .5, fy: .5, tilt: 1.2 };
     return <><Panel t={t} p={A} ar={ar(A.src)} /><Caption t={t} at={a + .2} x={60} y={200} text="Skinny Speed · 2022" size={48} /><Panel t={t} p={B} ar={ar(B.src)} />
       <Sfx t={t} at={pj} x={540} y={850} text="POLYJUICE?!" c="#7dff6a" size={150} dur={9} /></>; } },
-  { from: 'pullup', bg: ['#1a1a1a', '#0a0a0a', 'rgba(255,90,90,.12)'], draw: (t) => { const a = L('pullup'); const nw = at('pullup', 'now');
+  { from: 'pullup', bg: ['#e04040', '#7a1414', 'rgba(255,225,77,.2)'], draw: (t) => { const a = L('pullup'); const nw = at('pullup', 'now');
     const A: Pan = { src: 'pullup.jpg', x: 40, y: 260, w: 1000, h: 600, at: at('pullup', 'pull') - .2, from: 'l', fx: .55, fy: .3, tilt: -1 };
     const B: Pan = { src: 'bumstead.jpg', x: 40, y: 900, w: 1000, h: 480, at: nw, from: 'r', fx: .6, fy: .3, tilt: 1 };
     return <><Sfx t={t} at={a} x={540} y={560} text="NOPE." c="#ff4a4a" size={220} rot={-8} dur={A.at - a + .2} /><Panel t={t} p={A} ar={ar(A.src)} />
@@ -124,7 +124,7 @@ const S: Sc[] = [
       <Sfx t={t} at={a} x={540} y={200} text="13 COUNTRIES" c="#ffe14d" size={130} dur={at('count', '40') - a} />
       <Sfx t={t} at={at('count', '40')} x={540} y={200} text="40 DAYS" c="#ffe14d" size={150} dur={at('count', 'one') - at('count', '40')} />
       <Sfx t={t} at={at('count', 'one')} x={540} y={800} text="ONE GUY." c="#fff" size={220} rot={-6} dur={9} /></>; } },
-  { from: 'board', bg: ['#1d1638', '#0e0b1e', 'rgba(255,210,63,.12)'], draw: (t) => { const a = L('board');
+  { from: 'board', bg: ['#3b78e0', '#1f3f99', 'rgba(255,225,77,.22)'], draw: (t) => { const a = L('board');
     const o: [string, string, string][] = [['three_herm.jpg', 'CLONE?', 'clone'], ['herm_ward.jpg', 'TIME-TURNER?', 'time'], ['polyjuice.jpg', 'POLYJUICE?', 'polyjuice']];
     return <>{o.map(([s, txt, w], i) => { const p: Pan = { src: s, x: 40, y: 230 + i * 380, w: 1000, h: 350, at: at('board', w) - .05, from: i % 2 ? 'r' : 'l', fy: .4, tilt: [-1, 1, -1][i] };
       return <React.Fragment key={i}><Panel t={t} p={p} ar={ar(s)} /><Caption t={t} at={p.at + .1} x={i % 2 ? 560 : 70} y={p.y + 250} text={txt} size={60} /></React.Fragment>; })}
@@ -133,20 +133,20 @@ const S: Sc[] = [
   { from: 'nap', bg: ['#cfe3f5', '#9fc3e8', 'rgba(30,60,120,.15)'], draw: (t) => { const a = L('nap');
     return <><Caption t={t} at={a} x={70} y={200} text="Meanwhile... us" size={60} /><TodoPanel t={t} at0={a + .2} />
       <Sfx t={t} at={at('nap', 'nap')} x={700} y={1180} text="ZZZ..." c="#7b4dff" size={170} rot={-10} dur={9} /></>; } },
-  { from: 'invent', bg: ['#1d1638', '#0e0b1e', 'rgba(255,210,63,.12)'], draw: (t) => { const a = L('invent'); const u = t - a; const n = u < .35 ? 1 : u < .7 ? 2 : u < 1 ? 3 : 4;
+  { from: 'invent', bg: ['#3b78e0', '#1f3f99', 'rgba(255,225,77,.22)'], draw: (t) => { const a = L('invent'); const u = t - a; const n = u < .35 ? 1 : u < .7 ? 2 : u < 1 ? 3 : 4;
     return <>{Array.from({ length: n * n }, (_, i) => { const w = 1000 / n; const p: Pan = { src: 'tower_harness.jpg', x: 40 + (i % n) * w, y: 260 + Math.floor(i / n) * w * 1.1, w: w - 12, h: w * 1.1 - 12, at: a, fy: .3, zoom: [1.1, 1.1] };
       return <Panel key={`${n}-${i}`} t={t} p={p} ar={ar(p.src)} />; })}
       <Sfx t={t} at={at('invent', 'clones')} x={540} y={760} text="CLONES!" c="#7dff6a" size={190} rot={6} dur={9} /></>; } },
   { from: 'wants', bg: ['#ffb21f', '#ff7a1a', 'rgba(160,40,0,.22)'], draw: (t) => { const a = L('wants');
     const p: Pan = { src: 'greatwall.jpg', x: 40, y: 330, w: 1000, h: 980, at: a, from: 'pop', fx: .5, fy: .3, zoom: [1.1, 1.3], dur: 1.6 };
     return <><Speedlines t={t} cy={800} c="#fff3c0" o={.6} /><Panel t={t} p={p} ar={ar(p.src)} /><Sfx t={t} at={at('wants', 'more')} x={540} y={240} text="WANTS IT MORE" c="#fff" size={120} rot={-4} dur={9} /></>; } },
-  { from: 'will', bg: ['#0a0a12', '#000', 'rgba(255,210,63,.1)'], draw: (t) => { const a = L('will'); const j = at('will', 'just');
+  { from: 'will', bg: ['#e8a828', '#8a4a08', 'rgba(255,255,255,.2)'], draw: (t) => { const a = L('will'); const j = at('will', 'just');
     const A: Pan = { src: 'herm_close.jpg', x: 40, y: 300, w: 490, h: 900, at: a, from: 'l', fx: .5, fy: .3, tilt: -1.5 };
     const B: Pan = { src: 'hangzhou.jpg', x: 550, y: 300, w: 490, h: 900, at: a + .15, from: 'r', fx: .45, fy: .3, tilt: 1.5 };
     return <><Panel t={t} p={A} ar={ar(A.src)} /><Panel t={t} p={B} ar={ar(B.src)} />
       <Sfx t={t} at={at('will', 'magic')} x={540} y={200} text="NO MAGIC." c="#fff" size={140} rot={-3} dur={9} />
       <Sfx t={t} at={j} x={540} y={760} text="JUST WILL." c="#ffe14d" size={190} rot={-6} dur={9} /></>; } },
-  { from: 'cta', bg: ['#1d1638', '#0e0b1e', 'rgba(255,210,63,.12)'], draw: (t) => { const a = L('cta'); const u = t - a;
+  { from: 'cta', bg: ['#3b78e0', '#1f3f99', 'rgba(255,225,77,.22)'], draw: (t) => { const a = L('cta'); const u = t - a;
     const A: Pan = { src: 'three_herm.jpg', x: 40, y: 260, w: 490, h: 820, at: a, from: 'l', fx: .5, fy: .3 };
     const B: Pan = { src: 'flex.jpg', x: 550, y: 260, w: 490, h: 820, at: at('cta', 'built') - .1, from: 'r', fx: .4, fy: .3 };
     const va = Math.round(clamp((u - 1.8) / 1.2) * 41), vb = Math.round(clamp((u - 1.8) / 1.2) * 59);

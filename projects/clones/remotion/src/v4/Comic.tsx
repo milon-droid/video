@@ -30,7 +30,7 @@ export const Panel: React.FC<{ t: number; p: Pan; ar: number; children?: React.R
       <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', clipPath: cp }}>
         {p.vid && has(`vid/${p.vid}`)
           ? <OffthreadVideo src={staticFile(`vid/${p.vid}`)} startFrom={Math.round((p.vstart ?? 0) * 30)} muted style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'contrast(1.15) saturate(1.25)' }} />
-          : <Img src={staticFile(`comic/${p.src}`)} style={{ position: 'absolute', left: g.ix, top: g.iy, width: g.iw, height: g.ih }} />}
+          : <Img src={staticFile(`comic/${p.src}`)} style={{ position: 'absolute', left: g.ix, top: g.iy, width: g.iw, height: g.ih, filter: 'brightness(1.12) saturate(1.08)' }} />}
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(rgba(0,0,0,.22) 20%, transparent 22%) 0 0/8px 8px', mixBlendMode: 'multiply', opacity: .35 }} />
         {children}
       </div>
