@@ -26,6 +26,6 @@
 Hermione had a Time-Turner. What does Speed have? 🧙‍♀️⏳ #ishowspeed #harrypotter #hermione #timeturner #speedinchina
 
 ## Статус (2026-12-09)
-- Сделано: рисерч, сценарий, сборка, своя музыка, звуки (sfx.json → assets/sfx.wav), 720p-превью.
+- Сделано: рисерч, сценарий, сборка, своя музыка, звуки (sfx.json → assets/sfx.wav), 720p v1 сдан (render/clones-v1-720.mp4). Кадр уменьшен до 0.87 — текст вне зон интерфейса.
 - Ждёт: отзыв; озвучка (по просьбе, сначала проба 2–3 реплик); 4K по просьбе.
 - Кадры — обложки YouTube (не видео): Claude in Chrome в облачной сессии недоступен.
