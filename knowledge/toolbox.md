@@ -115,3 +115,13 @@ IndexTTS-2 — нет русского; Chatterbox — на CPU в 20 раз м�
 - **Silero TTS v5** (рус., `v5_ru`): быстрый, ударения хорошие, голоса готовые, без клона. Лицензия CC BY-NC 4.0 — только некоммерческое; монетизация роликов = риск.
 - Пробы 2026-11-27: D = kokoro-ru «dima» (HF zaakirio/kokoro-ru, веса OpenRAIL, код Apache; venv ~/.venvs/kokoro py3.11, ударения RUAccent — все верны, 5,8 с за секунды); E = Fun-CosyVoice3-0.5B-2512 клон с ten_sam_ru.wav (venv ~/.venvs/cosy py3.11, torch 2.3.1 cpu, +openai-whisper; CPU rtf≈5). Ждут отзыва.
 - Англ. сравнение 2026-11-27: `projects/ten/vo/sam-en-compare/` (Qwen эталон senya_en, CosyVoice клон senya_en, Kokoro-82M am_puck/am_fenrir/am_michael; для англ. Kokoro нужен en_core_web_sm 3.8.0). По отзывам в сети: Kokoro — лучший по качеству на размер, без клона; CosyVoice 3 — лучший zero-shot клон, но тяжелее; у CosyVoice в лицензии есть оговорка — проверить перед заработком.
+
+## 2026-12-09 — рисерч «обучение монтажу TikTok» (просьба пользователя, проект clones)
+| Что | Лицензия / цена | Итог |
+|-----|-----------------|------|
+| Kapwing `/shorts-editor` (zip, FFmpeg+Whisper+HyperFrames, учится стилю по 3–10 референсам → layout-guide.md) | лицензия не указана | кандидат: идея «стиль из референсов» уже есть у нас (reference-research); ставить только после чтения кода |
+| Montage AI (beat-sync, шаблоны темпа mtv/dynamic, 9:16, −14 LUFS) | PolyForm NC (некоммерч.) | отклонено: не открытая лицензия, Docker-монтаж из сырья, у нас Remotion |
+| floomhq/opencut (Remotion, субтитры Whisper, баннеры) | MIT | дублирует наш движок; можно подсмотреть компоненты |
+| silvabyte/skills@edit-video | ? | отклонено: расшифровка через внешний сервис audetic |
+| Agensi «Viral Short-Form Editing Blueprint» (правила хука, SFX, субтитров) | платно $5, аккаунт | отклонено (платно); правила те же, что в нашем digest/lessons |
+| CutClaw (arXiv 2603.29664, мультиагентный монтаж под музыку) | CC BY-NC-SA, GPU | отклонено |
