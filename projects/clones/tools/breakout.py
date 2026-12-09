@@ -12,6 +12,7 @@ cc = c.crop(tuple(v * 2 for v in bx)).convert('RGBA'); cc.putalpha(a)
 bb = a.point(lambda v: 255 if v > 40 else 0).getbbox(); cc = cc.crop(bb); al = cc.getchannel('A')
 S = 9; big = Image.new('RGBA', (cc.size[0] + 2 * S, cc.size[1] + 2 * S)); big.paste(cc, (S, S))
 ring = big.getchannel('A').point(lambda v: 255 if v > 100 else 0).filter(ImageFilter.MaxFilter(S | 1))
-ink = Image.new('RGBA', big.size, (26, 16, 30, 255)); ink.putalpha(ring); ink.alpha_composite(big); ink = ink.resize((ink.size[0] // 2, ink.size[1] // 2), Image.LANCZOS); ink.save(out)
+import os
+ink = Image.new('RGBA', big.size, (26, 16, 30, 255)); ink.putalpha(ring if not os.environ.get('NOINK') else Image.new('L', big.size, 0)); ink.alpha_composite(big); ink = ink.resize((ink.size[0] // 2, ink.size[1] // 2), Image.LANCZOS); ink.save(out)
 import json; fr = [(bx[0] * 2 + bb[0] - S) / (2 * W), (bx[1] * 2 + bb[1] - S) / (2 * H), (bx[0] * 2 + bb[2] + S) / (2 * W), (bx[1] * 2 + bb[3] + S) / (2 * H)]
 json.dump([round(v, 4) for v in fr], open(out.rsplit('.', 1)[0] + '.json', 'w')); print(out, ink.size, fr)

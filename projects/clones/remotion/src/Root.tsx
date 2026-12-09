@@ -2,6 +2,7 @@ import React from 'react';
 import { Composition } from 'remotion';
 import { DUR, Video, Video720 } from './Video';
 import { Test } from './v4/Test';
+import { StyleTest } from './v4/Styles';
 import { DUR4, Full, Full720 } from './v4/Full';
 import { DUR2, Edit, Edit720 } from './v2/Edit';
 export const RemotionRoot: React.FC = () => (
@@ -13,5 +14,6 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Test4" component={Test} durationInFrames={120} fps={30} width={1080} height={1920} />
     <Composition id="Clones4" component={Full} durationInFrames={DUR4} fps={30} width={1080} height={1920} />
     <Composition id="Clones4-720" component={Full720} durationInFrames={DUR4} fps={30} width={720} height={1280} />
+    <Composition id="Styles4" component={StyleTest} durationInFrames={270} fps={30} width={1080} height={1920} />
   </>
 );
