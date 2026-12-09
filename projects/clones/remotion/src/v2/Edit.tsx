@@ -26,7 +26,7 @@ const Montage: React.FC<{ d: number }> = () => {
       <div style={{ position: 'absolute', left: 90 + rnd(i) * 300, top: 820 + rnd(i + 3) * 300, transform: `rotate(${(rnd(i + 1) - .5) * 24}deg) scale(${k < 2 ? 1.5 : 1})`, border: `8px solid ${RED}`, color: RED, background: 'rgba(255,255,255,.85)', fontFamily: 'Anton', fontSize: 66, padding: '0 22px', borderRadius: 12 }}>{tag}</div>
       <Big t="13 COUNTRIES" y={300} size={150} at={0} />
       <Big t="40 DAYS" y={470} size={150} color={GOLD} at={36} />
-      <Big t="ONE GUY?!" y={1300} size={170} color={GOLD} at={66} />
+      <Big t="ONE GUY?!" y={1150} size={170} color={GOLD} at={66} />
     </AbsoluteFill>
   );
 };
@@ -72,14 +72,14 @@ const Notes: React.FC<{ d: number }> = () => {
   return (
     <AbsoluteFill style={FULL}>
       <Night dim={.45} hue="#101020" />
-      <div style={{ position: 'absolute', left: 170, top: 560, width: 680, height: 640, background: '#fffdf4', borderRadius: 50, border: '10px solid #111', boxShadow: '0 30px 60px rgba(0,0,0,.6)', padding: '40px 50px', transform: `rotate(-4deg) scale(${pop(f, 0)})` }}>
+      <div style={{ position: 'absolute', left: 170, top: 440, width: 680, height: 640, background: '#fffdf4', borderRadius: 50, border: '10px solid #111', boxShadow: '0 30px 60px rgba(0,0,0,.6)', padding: '40px 50px', transform: `rotate(-4deg) scale(${pop(f, 0)})` }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'Anton', fontSize: 44, color: '#111' }}><span>TO-DO</span><span style={{ color: RED }}>🔋 2%</span></div>
         {['laundry', 'one email', 'learn Mandarin', 'get abs'].map((s, i) => (
           <div key={s} style={{ fontFamily: 'Anton', fontSize: 64, color: i < 2 ? '#111' : '#aaa', marginTop: 26, textDecoration: i >= 2 && f > 20 + i * 4 ? 'line-through' : 'none', opacity: cl((f - 4 - i * 4) / 3) }}>{i < 2 ? '✅ ' : '⬜ '}{s}</div>
         ))}
       </div>
       <Big t="US:" y={280} size={150} at={0} />
-      <Big t="2 THINGS → NAP" y={1300} size={140} color={GOLD} at={18} />
+      <Big t="2 THINGS → NAP" y={1150} size={140} color={GOLD} at={18} />
     </AbsoluteFill>
   );
 };
@@ -90,7 +90,7 @@ const ClassCards: React.FC<{ d: number }> = () => (
     <Card t="DIVINATION" sub="9:00" x={420} y={330} rot={-6} at={0} />
     <Card t="MUGGLE STUDIES" sub="9:00" x={540} y={640} rot={5} at={12} color={GOLD} w={640} />
     <Card t="ARITHMANCY" sub="9:00" x={440} y={950} rot={-3} at={24} />
-    <Big t="SAME TIME." y={1300} size={170} color={GOLD} at={26} />
+    <Big t="SAME TIME." y={1150} size={170} color={GOLD} at={26} />
   </AbsoluteFill>
 );
 
@@ -104,7 +104,7 @@ const Turner: React.FC<{ d: number }> = () => {
       <Lines color={GOLD} />
       <Rewind at={2} d={30} />
       <Big t="NOPE." y={270} size={170} at={0} />
-      <Big t="TIME-TURNER" y={1300} size={170} color={GOLD} at={10} />
+      <Big t="TIME-TURNER" y={1150} size={170} color={GOLD} at={10} />
     </AbsoluteFill>
   );
 };
@@ -115,7 +115,7 @@ const Duo: React.FC<{ d: number }> = () => (
     <Sticker src="h_close" x={300} y={1200} h={560} rot={-5} anim="left" />
     <Sticker src="s_smile" x={740} y={1220} h={620} rot={5} anim="right" at={4} />
     <Big t="NO MAGIC." y={280} size={170} at={0} />
-    <Big t="JUST WILL." y={1300} size={180} color={GOLD} at={20} />
+    <Big t="JUST WILL." y={1150} size={180} color={GOLD} at={20} />
   </AbsoluteFill>
 );
 
@@ -126,7 +126,7 @@ const Final: React.FC<{ d: number }> = () => {
       <Night />
       <TimeTurner x={510} y={980} s={.9} spin={f * .35} sand={ramp(f, 0, 48)} />
       <Big t="COMMENT" y={300} size={190} at={0} />
-      <Big t="CLONE OR NOT?" y={1260} size={150} color={GOLD} at={8} />
+      <Big t="CLONE OR NOT?" y={1110} size={150} color={GOLD} at={8} />
       <Big t="mischief managed." y={1440} size={70} at={22} font="Cinzel" />
     </AbsoluteFill>
   );
@@ -140,24 +140,24 @@ export const SHOTS: Shot[] = [
   { d: 12, hit: true, C: () => <AbsoluteFill style={FULL}><Night hue="#2a0b40" /><Sticker src="h_wand" x={600} y={1620} h={1000} /><Big t="HERMIONE" y={250} size={170} /><Big t="DID IT FIRST" y={420} size={130} color={GOLD} /></AbsoluteFill> },
   // ГЕРМИОНА (такты 1–5)
   { d: 24, hit: true, C: ({ d }) => <AbsoluteFill style={FULL}><Plate src="hog_castle.jpg" d={d} /><Big t="HOGWARTS" y={300} size={180} /><Big t="YEAR 3" y={480} size={150} color={GOLD} at={8} /></AbsoluteFill> },
-  { d: 36, C: ({ d }) => <AbsoluteFill style={FULL}><Plate src="herm_class.jpg" d={d} focus="70% 40%" /><Big t="SHE TOOK" y={300} size={170} /><Big t="EVERY CLASS" y={1300} size={160} color={GOLD} at={8} /></AbsoluteFill> },
+  { d: 36, C: ({ d }) => <AbsoluteFill style={FULL}><Plate src="herm_class.jpg" d={d} focus="70% 40%" /><Big t="SHE TOOK" y={300} size={170} /><Big t="EVERY CLASS" y={1150} size={160} color={GOLD} at={8} /></AbsoluteFill> },
   { d: 36, C: ClassCards },
   { d: 36, hit: true, rgb: true, C: () => <AbsoluteFill style={FULL}><Night hue="#3a1408" /><Lines /><Sticker src="r_ron" x={510} y={1580} h={980} /><Big t="HOW?!" y={290} size={240} color={GOLD} /></AbsoluteFill> },
   { d: 24, C: () => <AbsoluteFill style={FULL}><Night /><Sticker src="h_hand" x={300} y={1500} h={820} rot={-6} anim="left" /><Sticker src="h_hand" x={720} y={1500} h={820} rot={6} anim="right" flip /><Big t="A CLONE?" y={290} size={190} /><Cross at={14} x={510} y={1080} s={760} /></AbsoluteFill> },
   { d: 36, hit: true, C: Turner },
-  { d: 24, hit: true, C: ({ d }) => <AbsoluteFill style={FULL}><Plate src="three_herm.jpg" d={d} focus="50% 30%" /><Big t="NEW SERIES" y={300} size={160} /><Big t="DEC 25" y={1260} size={220} color={GOLD} at={6} /></AbsoluteFill> },
+  { d: 24, hit: true, C: ({ d }) => <AbsoluteFill style={FULL}><Plate src="three_herm.jpg" d={d} focus="50% 30%" /><Big t="NEW SERIES" y={300} size={160} /><Big t="DEC 25" y={1110} size={220} color={GOLD} at={6} /></AbsoluteFill> },
   { d: 24, C: () => <AbsoluteFill style={FULL}><Night dim={.35} /><Sticker src="s_shush" x={510} y={1640} h={1080} anim="up" /><Big t="BUT IN REAL LIFE..." y={300} size={120} style="type" /></AbsoluteFill> },
   // ДРОП (такты 6–15): Китай
   { d: 12, hit: true, rgb: true, C: ({ d }) => <AbsoluteFill style={FULL}><Plate src="tower_flag.jpg" d={d} focus="38% 30%" /><Bolt /><Big t="SHANGHAI" y={300} size={200} /></AbsoluteFill> },
   { d: 24, C: () => <AbsoluteFill style={FULL}><Night hue="#4a0606" /><Glyphs text="大家好我是" /><Sticker src="s_flag" x={510} y={1640} h={640} anim="up" /><Big t="SPEECH IN MANDARIN" y={1150} size={120} color={GOLD} at={8} /></AbsoluteFill> },
   { d: 12, hit: true, C: ({ d }) => <AbsoluteFill style={FULL}><Plate src="greatwall.jpg" d={d} /><Big t="3 MONTHS?!" y={300} size={200} color={GOLD} /><Big t="*fans say" y={500} size={70} /></AbsoluteFill> },
   { d: 12, rgb: true, C: P('kungfu_fire.jpg', '50% 40%') },
-  { d: 12, C: ({ d }) => <AbsoluteFill style={FULL}><Plate src="shaolin.jpg" d={d} focus="30% 30%" /><Big t="SHAOLIN" y={1300} size={170} /></AbsoluteFill> },
+  { d: 12, C: ({ d }) => <AbsoluteFill style={FULL}><Plate src="shaolin.jpg" d={d} focus="30% 30%" /><Big t="SHAOLIN" y={1150} size={170} /></AbsoluteFill> },
   { d: 24, C: ({ d }) => <AbsoluteFill style={FULL}><Plate src="hangzhou.jpg" d={d} /><Big t="DAY 3 IN CHINA" y={300} size={140} /></AbsoluteFill> },
   // Индонезийский
   { d: 24, hit: true, C: ({ d }) => <AbsoluteFill style={FULL}><Plate src="award.jpg" d={d} focus="50% 30%" /><Big t="STREAMER" y={300} size={180} /><Big t="OF THE YEAR" y={480} size={150} color={GOLD} at={6} /></AbsoluteFill> },
-  { d: 24, rgb: true, C: () => <AbsoluteFill style={FULL}><Night hue="#3a0b0b" /><Lines /><Sticker src="s_award" x={510} y={1620} h={1000} /><Big t="SPEECH:" y={290} size={150} /><Big t="IN INDONESIAN" y={1300} size={150} color={GOLD} at={6} /></AbsoluteFill> },
-  { d: 24, C: ({ d }) => <AbsoluteFill style={FULL}><Plate src="obama.jpg" d={d} /><Big t="“AKU SUKA NONTON" y={1180} size={110} /><Big t="FILM INDONESIA”" y={1310} size={110} color={GOLD} at={6} /><Big t="— to OBAMA" y={300} size={90} /></AbsoluteFill> },
+  { d: 24, rgb: true, C: () => <AbsoluteFill style={FULL}><Night hue="#3a0b0b" /><Lines /><Sticker src="s_award" x={510} y={1620} h={1000} /><Big t="SPEECH:" y={290} size={150} /><Big t="IN INDONESIAN" y={1150} size={150} color={GOLD} at={6} /></AbsoluteFill> },
+  { d: 24, C: ({ d }) => <AbsoluteFill style={FULL}><Plate src="obama.jpg" d={d} /><Big t="“AKU SUKA NONTON" y={1020} size={110} /><Big t="FILM INDONESIA”" y={1160} size={110} color={GOLD} at={6} /><Big t="— to OBAMA" y={300} size={90} /></AbsoluteFill> },
   { d: 12, C: P('indo_flag.jpg', '50% 30%') },
   { d: 12, C: P('bali.jpg', '50% 40%') },
   // Тело
@@ -173,13 +173,27 @@ export const SHOTS: Shot[] = [
   { d: 48, hit: true, rgb: true, C: Multiply },
   // ПРОИГРЫШ (такты 16–19)
   { d: 48, C: Notes },
-  { d: 48, C: () => <AbsoluteFill style={FULL}><Night dim={.2} /><CloneGrid src="s_smile" cols={3} rows={3} per={2} top={560} bottom={1500} /><Big t="SO WE INVENT" y={280} size={140} style="rise" /><Big t="CLONES." y={1300} size={200} color={GOLD} at={16} style="rise" /></AbsoluteFill> },
-  { d: 48, C: ({ d }) => <AbsoluteFill style={FULL}><Plate src="hangzhou.jpg" d={d} /><Big t="MAYBE HE JUST" y={290} size={130} style="rise" /><Big t="WANTS IT MORE." y={1290} size={150} color={GOLD} at={14} style="rise" /></AbsoluteFill> },
+  { d: 48, C: () => <AbsoluteFill style={FULL}><Night dim={.2} /><CloneGrid src="s_smile" cols={3} rows={3} per={2} top={560} bottom={1500} /><Big t="SO WE INVENT" y={280} size={140} style="rise" /><Big t="CLONES." y={1150} size={200} color={GOLD} at={16} style="rise" /></AbsoluteFill> },
+  { d: 48, C: ({ d }) => <AbsoluteFill style={FULL}><Plate src="hangzhou.jpg" d={d} /><Big t="MAYBE HE JUST" y={290} size={130} style="rise" /><Big t="WANTS IT MORE." y={1140} size={150} color={GOLD} at={14} style="rise" /></AbsoluteFill> },
   { d: 48, C: Duo },
   // ФИНАЛ (такты 20–21)
   { d: 48, hit: true, rgb: true, C: () => <AbsoluteFill style={FULL}><Night /><Lines color={GOLD} /><Sticker src="s_tongue" x={510} y={1600} h={1000} /><Bolt /><Big t="CLONE" y={260} size={190} /><Big t="OR BUILT DIFFERENT?" y={430} size={110} color={GOLD} at={8} /></AbsoluteFill> },
   { d: 48, hit: true, C: Final },
 ];
+// v3: длительности планов — под голос (ElevenLabs, vo/align2.json): группа планов = одна реплика.
+import AL from './align.json';
+const GROUPS: [string, number[]][] = [['hook', [0, 1, 2, 3]], ['year3', [4, 5, 6]], ['ron', [7]], ['turner', [8, 9]], ['series', [10]], ['real', [11]],
+  ['china', [12, 13]], ['months', [14, 15, 16, 17]], ['award', [18, 19]], ['obama', [20, 21, 22]], ['skinny', [23, 24]], ['pullup', [25, 26, 27]],
+  ['count', [28]], ['board', [29, 30]], ['nap', [31]], ['invent', [32]], ['wants', [33]], ['will', [34]], ['cta', [35, 36]]];
+export const VO_LEAD = 0;
+{
+  const al = AL as { id: string; start: number; end: number }[];
+  GROUPS.forEach(([id, idx], gi) => {
+    const a = al.find(x => x.id === id)!; const next = gi + 1 < GROUPS.length ? al.find(x => x.id === GROUPS[gi + 1][0])!.start : a.end + 1.2;
+    const G = Math.round(next * 30) - Math.round(a.start * 30); const sum = idx.reduce((s, i) => s + SHOTS[i].d, 0);
+    let used = 0; idx.forEach((i, k) => { const d = k === idx.length - 1 ? G - used : Math.max(6, Math.round(SHOTS[i].d * G / sum)); SHOTS[i].d = d; used += d; });
+  });
+}
 export const STARTS2 = SHOTS.reduce<number[]>((a, s, i) => [...a, i ? a[i - 1] + SHOTS[i - 1].d : 0], []);
 export const DUR2 = SHOTS.reduce((s, x) => s + x.d, 0);
 
@@ -200,6 +214,17 @@ const Shell: React.FC<{ s: Shot; abs: number }> = ({ s, abs }) => {
   );
 };
 
+// Субтитры по голосу: куски ≤ 5 слов, время — пропорционально буквам внутри реплики.
+const CHUNKS = (AL as { text: string; start: number; end: number }[]).flatMap(l => {
+  const w = l.text.split(' '); const parts: string[] = []; for (let i = 0; i < w.length; i += 3) parts.push(w.slice(i, i + 3).join(' '));
+  const tot = parts.reduce((s, p) => s + p.length, 0); let t = l.start;
+  return parts.map(p => { const d = (l.end - l.start) * p.length / tot; const c = { t: p, a: t, b: t + d }; t += d; return c; });
+});
+const Subs: React.FC = () => {
+  const f = useCurrentFrame(); const s = f / 30; const c = CHUNKS.find(x => s >= x.a && s < x.b + .12); if (!c) return null;
+  return <div style={{ position: 'absolute', left: 90, width: 840, top: 1415, textAlign: 'center', fontFamily: 'Anton', fontSize: fit(c.t, 'Anton', 400, 76, 820, 'subs'), color: '#fff', WebkitTextStroke: '9px #000', paintOrder: 'stroke fill', textShadow: '0 4px 0 #000', whiteSpace: 'nowrap' }}>{c.t}</div>;
+};
+
 const Grain: React.FC = () => {
   const f = useCurrentFrame();
   return (
@@ -218,6 +243,7 @@ export const Edit: React.FC = () => (
     {SHOTS.map((s, i) => (
       <Sequence key={i} from={STARTS2[i]} durationInFrames={s.d} layout="none"><Shell s={s} abs={STARTS2[i]} /></Sequence>
     ))}
+    <Subs />
     <Grain />
   </AbsoluteFill>
 );
