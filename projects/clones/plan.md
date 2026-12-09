@@ -102,3 +102,9 @@ Hermione had a Time-Turner. What does Speed have? 🧙‍♀️⏳ #ishowspeed #
   g02 «加油！大家点关注！», g03 речь, g06 Обама «You got the right accent, too.», g08 толпа на стене), клипы `public/vid/clones-gNN.mp4`,
   звук `assets/audio/clones-gNN.wav` (−21 LUFS, толпа −25). Звук: `TLF=… VOF=… OUT=projects/clones/sfx9.json python3 projects/clones/tools/sfx8.py`
   → `assets/sfx9.wav`. Маховик: цепочка 9:23 (#01). Ярче Бамстед, крупнее герой в «3 месяца», Шанхай без вшитого заголовка.
+
+## v7d (2026-12-09)
+- Пользователь: «1 5» — добавлены отрывки ГП: g10 Рон/Гермиона «two classes at once» (hermione 105.3, 5.15 с, после year3),
+  g11 удар Малфоя «That felt good» (hermione 338.95, 3.0 с, перед CTA).
+- «Загрузил полиджус» — g12 Оборотное зелье (polyjuice.mp4: превращение 15–22 с ×2 + «Bloody hell» 34.95–36.65; 5.2 с) после «Polyjuice Potion?».
+- Подпись паузы может меняться по реплике (`at`/`q2`/`sub2` в GAP). retime.py сохраняет порядок пауз в одной точке. Длина 78.8 с.

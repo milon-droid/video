@@ -1,8 +1,8 @@
 # v7b: паузы в озвучке под живой звук клипов. timeline.json + vo/full.wav → timeline7.json + vo/full7.wav
 import json, subprocess
-G = [('ron', 'g04', 1.9), ('series', 'g01', 2.3), ('months', 'g02', 3.0), ('obama', 'g03', 2.6), ('skinny', 'g06', 2.5), ('will', 'g08', 1.4)]
+G = [('ron', 'g10', 5.15), ('ron', 'g04', 1.9), ('series', 'g01', 2.3), ('months', 'g02', 3.0), ('obama', 'g03', 2.6), ('skinny', 'g06', 2.5), ('pullup', 'g12', 5.2), ('will', 'g08', 1.4), ('cta', 'g11', 3.0)]
 TL = json.load(open('remotion/src/v4/timeline.json')); P = {l['id']: l['t'] - .05 for l in TL['lines']}
-cuts = sorted((P[a], n, d) for a, n, d in G)
+cuts = sorted(((P[a], n, d) for a, n, d in G), key=lambda c: c[0])  # порядок в G сохраняется при одной точке
 def sh(x): return x + sum(d for p, n, d in cuts if p <= x)
 out = {'lines': [], 'gaps': []}; acc = 0
 for p, n, d in cuts: out['gaps'].append({'id': n, 't': round(p + acc, 3), 'dur': d}); acc += d

@@ -159,19 +159,22 @@ const S: Sc[] = [
 ];
 
 // ── пауза в озвучке: клип крупно со своим звуком (звук — в sfx9) ──
-const GAP: Record<string, { img: string; back: string; c: string; vert?: boolean; q: string; sub?: string; lab: string }> = {
+const GAP: Record<string, { img: string; back: string; c: string; vert?: boolean; q: string; sub?: string; at?: number; q2?: string; sub2?: string; lab: string }> = {
   g04: { img: 'img/three_herm.jpg', back: 'herm_class', c: '#3b1d7a', q: '“Where did you come from?”', sub: 'Harry, 5 seconds after she wasn\'t there', lab: 'Hermione appears' },
   g01: { img: 'img/herm_ward.jpg', back: 'herm_ward', c: '#7a4a00', q: '“This is a time-turner, Harry.”', sub: 'the secret, revealed', lab: 'Time-turner' },
   g02: { img: 'img/tower_flag.jpg', back: 'tower_flag', c: '#c8141e', vert: true, q: '“加油！大家点关注！”', sub: '“Let\'s go! Everyone, hit follow!”', lab: 'Speed, 340 m up' },
   g03: { img: 'img/award.jpg', back: 'award', c: '#8a5a10', vert: true, q: '🇮🇩 the whole speech. In Indonesian.', lab: 'Streamer Awards' },
   g06: { img: 'img/obama.jpg', back: 'obama', c: '#1c3a8a', vert: true, q: '“You got the right accent, too.”', sub: '— Barack Obama', lab: 'Obama call' },
+  g10: { img: 'img/three_herm.jpg', back: 'herm_class', c: '#2a3d5a', q: '“You\'d have to be in two classes at once.”', sub: '— Ron', at: 2.05, q2: '“How could anyone be in two classes at once?”', sub2: '— Hermione. Who was. 🤥', lab: 'Ron vs Hermione' },
+  g11: { img: 'img/three_herm.jpg', back: 'herm_close', c: '#5a1a3a', q: '“That felt good.” 👊', sub: '— Hermione, after punching Malfoy', lab: 'The punch' },
+  g12: { img: 'img/skinny.jpg', back: 'skinny', c: '#1f5a2a', q: '🧪 Polyjuice Potion', sub: 'Chamber of Secrets, 2002', at: 3.5, q2: '“Bloody hell.”', sub2: 'the only correct reaction', lab: 'Polyjuice' },
   g08: { img: 'img/greatwall.jpg', back: 'greatwall', c: '#a0501a', q: '🔊🔊🔊', lab: 'Great Wall' },
 };
-const Live: React.FC<{ id: string; t: number; u: number }> = ({ id, t, u }) => { const g = GAP[id]; const v = g.vert;
+const Live: React.FC<{ id: string; t: number; u: number }> = ({ id, t, u }) => { const g0 = GAP[id]; const two = g0.at !== undefined && u >= g0.at; const g = two ? { ...g0, q: g0.q2!, sub: g0.sub2 } : g0; const uq = two ? u - g0.at! : u; const v = g.vert;
   return <><Back n={g.back} c={g.c} /><Rays t={t * 1.5} c="#fff" /><Dots o={.15} />
     <Clip n={id.slice(1)} file={`clones-${id}.mp4`} img={g.img} x={v ? 150 : 30} y={v ? 160 : 330} w={v ? 780 : 1020} h={v ? 1140 : 800} r={v ? 1.5 : -1} u={u} label={g.lab} />
     <Chip text="🔊 LIVE" x={60} y={v ? 90 : 230} u={u} bg="rgba(232,32,42,.9)" />
-    <div style={{ position: 'absolute', left: 50, right: 50, top: v ? 1340 : 1200, textAlign: 'center', transform: `scale(${pop(clamp((u - .15) / .3))})` }}>
+    <div style={{ position: 'absolute', left: 50, right: 50, top: v ? 1340 : 1200, textAlign: 'center', transform: `scale(${pop(clamp((uq - (two ? 0 : .15)) / .3))})` }}>
       <div style={{ display: 'inline-block', fontFamily: g.q.includes('加') ? 'ZH' : 'Mont', fontWeight: 900, fontSize: 70, color: '#fff', background: 'rgba(0,0,0,.75)', padding: '14px 30px', borderRadius: 24, lineHeight: 1.15 }}>{g.q}</div>
       {g.sub && <div style={{ fontFamily: 'Mont', fontWeight: 700, fontSize: 44, color: Y, marginTop: 14, textShadow: '0 3px 8px #000' }}>{g.sub}</div>}</div></>; };
 const GAPS = (TL as { gaps: { id: string; t: number; dur: number }[] }).gaps;
