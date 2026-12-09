@@ -44,3 +44,8 @@ Hermione had a Time-Turner. What does Speed have? 🧙‍♀️⏳ #ishowspeed #
 - 2026-12-09 отзыв на v2: «Давай с озвучкой елевенлабс попррбуем, фоновая музыка очень отвлекает.» → ElevenLabs разрешён в этом чате.
   Проба `vo/probe/narrator-{liam,george,charlie}.mp3` (3 фразы, Whisper — слова совпали). Ждёт выбор голоса → весь текст,
   музыка тише голоса на 14–16 дБ, без хэтов/хора под речью.
+- v3 сдан (`render/clones-v3-720.mp4`, 51,7 с): голос ElevenLabs Liam одним заходом с таймингом (`tools/vo11.py` → `vo/align.json`,
+  паузы ужаты, atempo 1.15 → `assets/vo/full.wav`, `vo/align2.json`), планы растянуты под реплики (GROUPS в Edit.tsx), субтитры по 3 слова.
+- Отзыв: «На фон другую музыку, еще мемных звков, эффектов накидай» → лоу-фай `tools/lofi.py` (88 BPM, −10 дБ под голосом),
+  мемные звуки: свои `tools/memes.py` (vine boom, air horn, slide whistle, гонг) + CC0 Freesound (скретч, сверчки, храп — `assets/audio/CREDITS.md`).
+  Дорожка — `sfx4.json`. Хорошо зашло: ничего пока (ждём отзыв).
