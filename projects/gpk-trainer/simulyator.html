@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Симулятор заседания</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root {
+  --bg: #050807; --paper: #0a110f; --paper2: #08100d; --ink: #d3e6dc; --muted: #7f998d; --line: #1d2c27;
+  --accent: #6dffa0; --accent-soft: #0f2519; --bad: #ff5a47; --bad-soft: #2c0f0b; --warn: #ffb21e; --warn-soft: #2b2008;
+  --display: "Unbounded", "Segoe UI", system-ui, sans-serif; --text: "Golos Text", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html, body { margin: 0 }
+body { color: var(--ink); font: 16px/1.55 var(--text); overflow-x: clip; min-height: 100vh;
+  background: radial-gradient(1100px 520px at 78% -8%, #0e2a1d 0, transparent 62%), radial-gradient(800px 460px at -12% 108%, #2a0c08 0, transparent 60%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), #050807;
+  background-attachment: fixed; }
+::selection { background: rgba(109,255,160,.32); color: #fff }
+button { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 80px; display: grid; gap: 16px }
+h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-spacing: -.02em; text-shadow: 0 0 24px rgba(109,255,160,.25) }
+.sub { color: var(--muted); margin: 6px 0 0; font-size: 14px; font-family: var(--mono) }
+.warn { border: 1px solid #5a4512; background: var(--warn-soft); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin: 0 }
+.card { background: linear-gradient(180deg, rgba(14,24,20,.94), rgba(8,14,12,.94)); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 14px; position: relative }
+.card::before, .card::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--accent); opacity: .55 }
+.card::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0 }
+.card::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-radius: 0 0 6px 0 }
+.card p { margin: 0 }
+.lbl { font: 500 12px var(--mono); color: var(--muted); letter-spacing: .05em; text-transform: uppercase }
+.case { border-left: 3px solid var(--accent); padding-left: 12px }
+.btn { border: 1px solid var(--line); background: var(--paper2); border-radius: 10px; padding: 11px 18px; cursor: pointer; font-weight: 500; justify-self: start }
+.btn:hover { border-color: #2e4a40 }
+.btn.primary { background: var(--accent); color: #04140b; border-color: var(--accent); font-weight: 600; box-shadow: 0 0 22px rgba(109,255,160,.25) }
+
+/* шаг */
+.top { display: flex; justify-content: space-between; gap: 10px; font: 500 13px var(--mono); color: var(--muted) }
+.top b { color: var(--ink) }
+.bar { height: 6px; border-radius: 999px; background: #14211c; overflow: hidden }
+.bar i { display: block; height: 100%; background: var(--accent); box-shadow: 0 0 12px rgba(109,255,160,.5); transition: width .3s }
+.stage { font: 600 clamp(18px, 3vw, 22px)/1.3 var(--display); margin: 0 }
+.sit { font-size: 17px }
+.opts { display: grid; gap: 8px }
+.opt { text-align: left; border: 1px solid var(--line); background: var(--paper2); border-radius: 12px; padding: 13px 14px; cursor: pointer; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start }
+.opt i { font: 600 13px var(--mono); font-style: normal; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; border: 1px solid #2e4a40; color: var(--muted) }
+.opt:hover:not(:disabled) { border-color: var(--accent) }
+.opt:disabled { cursor: default; opacity: .55 }
+.opt.ok { opacity: 1; border-color: #1f5a3a; background: var(--accent-soft) }
+.opt.ok i { background: var(--accent); color: #04140b; border-color: var(--accent) }
+.opt.no { opacity: 1; border-color: #5a1f17; background: var(--bad-soft) }
+.opt.no i { background: var(--bad); color: #fff; border-color: var(--bad) }
+.fb { border-radius: 12px; padding: 12px 14px; border: 1px solid; animation: fade .25s ease both }
+.fb.good { border-color: #1f5a3a; background: var(--accent-soft) }
+.fb.bad { border-color: #5a1f17; background: var(--bad-soft) }
+.fb b { display: block; margin-bottom: 4px }
+.fb.good b { color: var(--accent) } .fb.bad b { color: var(--bad) }
+.art { display: inline-block; margin-top: 6px; font: 500 12px var(--mono); color: var(--accent); border: 1px solid #1f4a33; border-radius: 6px; padding: 2px 7px }
+@keyframes fade { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+
+/* итог */
+.big { font: 700 52px/1 var(--display); color: var(--accent); margin: 0 }
+.big span { font-size: 24px; color: var(--muted) }
+.mi { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; background: var(--paper2) }
+.mi .no { color: #ffb4a9 } .mi .yes { color: var(--accent) }
+.foot { color: var(--muted); font-size: 12px; margin: 0 }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Симулятор заседания</h1>
+    <p class="sub">гражданское дело · ГПК РК · 6 шагов</p>
+  </header>
+  <p class="warn">Учебный симулятор. Проверьте нормы в действующей редакции ГПК РК.</p>
+
+  <section class="card" id="intro">
+    <p class="lbl">Дело</p>
+    <p class="case">Айгерим дала Ерлану в долг 2 000 000 ₸ по расписке. Срок возврата прошёл, деньги не вернулись. Айгерим подала иск о возврате займа.</p>
+    <p><b>Вы — адвокат истца.</b> На каждом шаге заседания выберите правильное действие из трёх вариантов.</p>
+    <button class="btn primary" id="go">Начать заседание</button>
+  </section>
+
+  <section class="card" id="game" hidden>
+    <div class="top"><span>Шаг <b id="num"></b> из 6</span><span>Верно: <b id="score"></b></span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <p class="stage" id="stage"></p>
+    <p class="sit" id="sit"></p>
+    <div class="opts" id="opts"></div>
+    <div id="fb"></div>
+    <button class="btn primary" id="next" hidden>Дальше →</button>
+  </section>
+
+  <section class="card" id="result" hidden></section>
+
+  <p class="foot">Статьи 60, 61, 176, 192, 193, 195, 216 ГПК РК сверены по тексту кодекса. Все лица вымышлены.</p>
+</div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* Шаги заседания. ok: true — верный вариант (ровно один на шаг) */
+  const STEPS = [
+    { stage: 'Проверка полномочий', art: 'ст. 61 ч. 3, ст. 60 ч. 1',
+      sit: 'Судья: «Представитель истца, подтвердите свои полномочия».',
+      opts: [
+        { t: 'Предъявить удостоверение адвоката и уведомление о представительстве, а на мировое соглашение — доверенность.', ok: true },
+        { t: 'Назваться устно: истец сидит рядом в зале и подтвердит, что вы его представитель.' },
+        { t: 'Показать договор с истцом об оказании юридической помощи — его хватит для любых действий.' }
+      ],
+      e: 'Полномочия адвоката подтверждают удостоверение и уведомление о защите (представительстве); особые действия из ч. 1 ст. 60, например мировое соглашение, — только по доверенности.' },
+    { stage: 'Свидетель в зале', art: 'ст. 192',
+      sit: 'Вы замечаете, что ваш свидетель, которого ещё не допрашивали, сидит в зале и слушает объяснения сторон.',
+      opts: [
+        { t: 'Сообщить суду — свидетеля удалят из зала до допроса.', ok: true },
+        { t: 'Промолчать: так свидетель лучше поймёт, о чём рассказывать.' },
+        { t: 'Попросить свидетеля записывать, что говорят стороны.' }
+      ],
+      e: 'Свидетели до допроса удаляются из зала, чтобы чужие объяснения не повлияли на их показания.' },
+    { stage: 'Право отвода', art: 'ст. 193',
+      sit: 'Судья объявляет состав суда и разъясняет право отвода. Причин сомневаться в беспристрастности судьи и секретаря нет.',
+      opts: [
+        { t: 'Отводов не заявлять.', ok: true },
+        { t: 'Заявить отвод судье «на всякий случай».' },
+        { t: 'Заявить отвод секретарю: он слишком молод.' }
+      ],
+      e: 'Отвод заявляют только при законных основаниях; без них он лишь затягивает заседание.' },
+    { stage: 'Ходатайство', art: 'ст. 195',
+      sit: 'Ответчик говорит, что вернул деньги банковским переводом. Чтобы это проверить, нужна выписка по его счёту, а у вас её нет.',
+      opts: [
+        { t: 'Заявить ходатайство об истребовании выписки из банка.', ok: true },
+        { t: 'Попросить ответчика прислать выписку в мессенджер после заседания.' },
+        { t: 'Промолчать: суд сам соберёт все доказательства.' }
+      ],
+      e: 'Нужное доказательство просят у суда ходатайством; суд разрешает его, выслушав мнение других участников.' },
+    { stage: 'Мировое соглашение', art: 'ст. 176 ч. 1',
+      sit: 'Ответчик предлагает мировое: вернуть 1 500 000 ₸ в течение месяца. Истца в зале нет.',
+      opts: [
+        { t: 'Подписать, только если это полномочие есть в доверенности; иначе согласовать с истцом.', ok: true },
+        { t: 'Подписать сразу: удостоверения адвоката и уведомления для этого достаточно.' },
+        { t: 'Подписать от имени истца, а об условиях рассказать ему после заседания.' }
+      ],
+      e: 'Представитель подписывает мировое соглашение, только если такое полномочие специально предусмотрено в доверенности.' },
+    { stage: 'Прения', art: 'ст. 216',
+      sit: 'Ваша речь в прениях. Вы вспоминаете о переписке с ответчиком, которую суду не показывали.',
+      opts: [
+        { t: 'Ссылаться только на доказательства, исследованные в заседании.', ok: true },
+        { t: 'Зачитать переписку в речи — суд её учтёт.' },
+        { t: 'Передать судье распечатку переписки прямо во время речи.' }
+      ],
+      e: 'В прениях нельзя ссылаться на доказательства, которые не исследовались в судебном заседании.' }
+  ];
+
+  /* Логика игры отдельно от экрана — её проверяют тесты */
+  function makeGame() {
+    const g = { i: 0, score: 0, log: [], answered: false };
+    g.start = () => { g.i = 0; g.score = 0; g.log = []; g.answered = false; };
+    g.answer = (n) => {                       // n — индекс варианта в STEPS[i].opts
+      if (g.answered || g.i >= STEPS.length) return null;
+      const st = STEPS[g.i], ok = !!st.opts[n].ok;
+      if (ok) g.score++;
+      g.log.push({ step: st, pick: st.opts[n], ok });
+      g.answered = true;
+      return ok;
+    };
+    g.next = () => { if (!g.answered) return; g.i++; g.answered = false; };
+    g.done = () => g.i >= STEPS.length;
+    return g;
+  }
+
+  /* ---------- экран ---------- */
+  const G = makeGame();
+  let order = [];
+  const shuffle = (a) => { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+  const show = (id) => ['intro', 'game', 'result'].forEach((x) => $('#' + x).hidden = x !== id);
+
+  function startGame() { G.start(); show('game'); renderStep(); }
+  function renderStep() {
+    const st = STEPS[G.i];
+    order = shuffle(st.opts.map((_, n) => n));
+    $('#num').textContent = G.i + 1;
+    $('#score').textContent = G.score;
+    $('#prog').style.width = (G.i / STEPS.length * 100) + '%';
+    $('#stage').textContent = st.stage;
+    $('#sit').textContent = st.sit;
+    $('#opts').innerHTML = order.map((n, k) => `<button class="opt" data-n="${n}"><i>${'АБВ'[k]}</i><span>${esc(st.opts[n].t)}</span></button>`).join('');
+    $('#fb').innerHTML = ''; $('#next').hidden = true;
+  }
+  $('#opts').addEventListener('click', (e) => {
+    const b = e.target.closest('.opt'); if (!b) return;
+    const n = +b.dataset.n, ok = G.answer(n); if (ok === null) return;
+    const st = STEPS[G.i];
+    document.querySelectorAll('.opt').forEach((x) => {
+      x.disabled = true;
+      if (st.opts[+x.dataset.n].ok) x.classList.add('ok');
+      else if (x === b) x.classList.add('no');
+    });
+    $('#score').textContent = G.score;
+    $('#fb').innerHTML = `<div class="fb ${ok ? 'good' : 'bad'}"><b>${ok ? 'Верно' : 'Неверно'}</b>${esc(st.e)}<br><span class="art">${esc(st.art)} ГПК РК</span></div>`;
+    $('#next').textContent = G.i + 1 < STEPS.length ? 'Дальше →' : 'Итог →';
+    $('#next').hidden = false; $('#next').focus({ preventScroll: true });
+  });
+  $('#next').onclick = () => { G.next(); G.done() ? renderResult() : renderStep(); };
+
+  function renderResult() {
+    show('result');
+    const wrong = G.log.filter((l) => !l.ok);
+    const grade = G.score === 6 ? 'Отлично: заседание проведено без ошибок' : G.score >= 4 ? 'Хорошо, но есть что повторить' : 'Стоит повторить порядок заседания';
+    $('#result').innerHTML = `
+      <p class="lbl">Итог заседания</p>
+      <p class="big">${G.score} <span>из 6</span></p>
+      <p><b>${grade}</b></p>
+      ${wrong.length ? `<p class="lbl">Разбор ошибок</p>${wrong.map((l) => `
+        <div class="mi"><b>${esc(l.step.stage)}</b>
+          <span class="no">Ваш ответ: ${esc(l.pick.t)}</span>
+          <span class="yes">Верно: ${esc(l.step.opts.find((o) => o.ok).t)}</span>
+          <span>${esc(l.step.e)} <span class="art">${esc(l.step.art)}</span></span></div>`).join('')}` : ''}
+      <button class="btn primary" id="again">Начать заново</button>`;
+    $('#again').onclick = startGame;
+  }
+  $('#go').onclick = startGame;
+
+  /* ---------- 3 теста (консоль браузера и window.TEST_RESULTS) ---------- */
+  const playAll = (pickOk) => { const g = makeGame(); g.start(); STEPS.forEach((st) => { g.answer(st.opts.findIndex((o) => !!o.ok === pickOk)); g.next(); }); return g; };
+  const T = [
+    ['Все ответы верные → 6 из 6', () => { const g = playAll(true); return g.done() && g.score === 6; }],
+    ['Все ответы неверные → 0 из 6', () => { const g = playAll(false); return g.done() && g.score === 0 && g.log.length === 6; }],
+    ['«Начать заново» обнуляет счёт', () => { const g = playAll(true); g.start(); return g.score === 0 && g.i === 0 && g.log.length === 0 && !g.done(); }]
+  ];
+  window.TEST_RESULTS = T.map(([name, fn]) => { let ok = false; try { ok = !!fn(); } catch (e) {} console[ok ? 'log' : 'error']((ok ? 'PASS ' : 'FAIL ') + name); return { name, ok }; });
+})();
+</script>
+</body>
+</html>
