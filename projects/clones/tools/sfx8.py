@@ -11,4 +11,6 @@ for t in [at('hook', 'hermione'), at('turner', 'time') - .1, at('china', 'mandar
 add(L['obama'] + 1, type='lib', id='pop-large-bubble', gain=.3)
 for j in range(8): add(at('turner', 'time') + j * .15, type='tick', gain=.1)
 add(at('will', 'just') + .4, type='bloop', gain=.3)
+# 13 стран: кусок песни «World Cup» (пользователь: «пусть заглушат»)
+add(L['count'] - .1, type='file', path='projects/clones/assets/audio/worldcup_hook.wav', dur=2.45, fin=.08, fout=.35, gain=.32)
 json.dump(c, open('sfx8.json', 'w'), indent=0); print('sfx8', len(c))

@@ -893,5 +893,14 @@
 "t": 47.06,
 "type": "bloop",
 "gain": 0.3
+},
+{
+"t": 34.453,
+"type": "file",
+"path": "projects/clones/assets/audio/worldcup_hook.wav",
+"dur": 2.45,
+"fin": 0.08,
+"fout": 0.35,
+"gain": 0.32
 }
 ]

@@ -1,7 +1,7 @@
 // CLONES v7 «Глубина+»: герой-вырезка с белой обводкой, огромное 3D-слово за ним, цветные силуэты-клоны, лучи, каракули, чипы.
 // На каждую фразу своя фишка. Рамки CLIP #NN — места под фрагменты фильма и стримов (public/vid/<file>, см. assets/requests/clones.md).
 import React from 'react';
-import { AbsoluteFill, Img, OffthreadVideo, getStaticFiles, staticFile, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Img, OffthreadVideo, Sequence, getStaticFiles, staticFile, useCurrentFrame } from 'remotion';
 import '../fonts';
 import TL from './timeline.json';
 import { FPS, clamp, eout, pop } from './lib';
@@ -18,9 +18,9 @@ Object.assign(AR, { herm_close: 437 / 423, kungfu_fire: 1100 / 720, tower_harnes
 
 // ── рамка под видеофрагмент: есть файл — играет он, нет — фото и метка CLIP #NN ──
 const Clip: React.FC<{ n: string; file: string; img: string; pos?: string; x: number; y: number; w: number; h: number; r?: number; u: number; start?: number; label: string; vol?: number }> = ({ n, file, img, pos = '50% 30%', x, y, w, h, r = -2, u, start = 0, label, vol = 0 }) => {
-  const k = pop(clamp(u / .35)); const v = has(`vid/${file}`); const fit: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos };
+  const k = pop(clamp(u / .35)); const v = has(`vid/${file}`); const f0 = useCurrentFrame() - Math.round(Math.max(0, u) * FPS); const fit: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos };
   return <div style={{ position: 'absolute', left: x, top: y, width: w, height: h, transform: `rotate(${r}deg) scale(${k})`, border: '12px solid #fff', borderRadius: 34, overflow: 'hidden', boxShadow: '0 30px 60px rgba(0,0,0,.65)', background: '#000' }}>
-    {v ? <OffthreadVideo src={staticFile(`vid/${file}`)} startFrom={Math.round(start * FPS)} volume={vol} style={fit} />
+    {v ? <Sequence from={f0} layout="none"><OffthreadVideo src={staticFile(`vid/${file}`)} startFrom={Math.round(start * FPS)} volume={vol} style={fit} /></Sequence>
       : <><Img src={staticFile(img)} style={{ ...fit, transform: `scale(${1.05 + u * .03})` }} />
         <div style={{ position: 'absolute', left: 18, top: 18, fontFamily: 'Mont', fontWeight: 900, fontSize: 34, color: '#fff', background: '#e8202a', padding: '8px 18px', borderRadius: 12 }}>▶ CLIP #{n}</div>
         <div style={{ position: 'absolute', left: 18, bottom: 18, right: 18, fontFamily: 'Mont', fontWeight: 700, fontSize: 28, color: '#fff', background: 'rgba(0,0,0,.6)', padding: '8px 16px', borderRadius: 10 }}>{label}</div></>}
@@ -95,8 +95,8 @@ const S: Sc[] = [
       <div style={{ position: 'absolute', top: 260, width: '100%', fontSize: 40, color: '#bbb' }}>incoming video call…</div><div style={{ position: 'absolute', top: 760, width: '100%', fontSize: 80, fontWeight: 900 }}>Barack Obama</div>
       <div style={{ position: 'absolute', top: 1060, left: 190, width: 170, height: 170, borderRadius: 85, background: '#ff3b30', fontSize: 80, lineHeight: '170px' }}>✕</div><div style={{ position: 'absolute', top: 1060, right: 190, width: 170, height: 170, borderRadius: 85, background: '#34c759', fontSize: 80, lineHeight: '170px', transform: `scale(${1 + .12 * Math.abs(Math.sin(u * 10))})` }}>✆</div></AbsoluteFill>
     : <><Back n="obama" c="#1c3a8a" /><Rays t={t} c="#8fb0ff" /><Dots o={.15} /><B3 text="OBAMA" y={150} s={300} c="#fff" d="#0a1a5a" u={u - 1} />
-      <Clip n="06" file="clones-06-obama.mp4" img="img/obama.jpg" pos="50% 35%" x={70} y={470} w={940} h={680} r={-2} u={u - 1} label="Video call with Obama, 16.11" />
-      {t > T.films && <Chip text="🇮🇩 “Aku suka nonton film Indonesia”" x={60} y={1180} u={t - T.films} bg="rgba(0,0,0,.7)" />}
+      <Clip n="06" file="clones-06-obama.mp4" img="img/obama.jpg" pos="50% 35%" x={140} y={330} w={800} h={1000} r={-2} u={u - 1} label="Video call with Obama, 16.11" />
+      {t > T.films && <Chip text="🇮🇩 “Aku suka nonton film Indonesia”" x={60} y={1250} u={t - T.films} bg="rgba(0,0,0,.7)" />}
       {t > T.inind && <HandT text="in INDONESIAN 😳" x={420} y={360} u={t - T.inind} at={0} s={80} r={-6} c={Y} />}</> },
   // 14 · худой Спид → оборотное зелье? шторка «до/после»
   { from: L('skinny'), draw: (t, u) => { const w = 1080 * (1 - eout(clamp((t - T.pj + .3) / .7))); return <><Back n="flex" c="#1d5a24" /><Rays t={t} c="#7dff6a" />
@@ -116,7 +116,7 @@ const S: Sc[] = [
     return t < T.one ? <><div style={{ ...FULL, background: ['#c8141e', '#1d5a9a', '#7a1b8a', '#0a7a4a'][i % 4] }} /><Rays t={t * 3} c="#fff" /><Dots o={.2} />
       <B3 text={`${i + 1}`} y={140} s={420} c={Y} d="#5a3a00" u={.5} />
       <div style={{ position: 'absolute', left: 140, top: 640, width: 800, height: 640, border: '14px solid #fff', borderRadius: 20, overflow: 'hidden', transform: `rotate(${(i % 2 ? 4 : -4)}deg) scale(${1.15 - .15 * eout(clamp(uu / .1))})`, boxShadow: '0 30px 60px rgba(0,0,0,.6)' }}>
-        <Img src={staticFile(`img/${CN[i]}.jpg`)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 30%' }} /></div>
+        {has('vid/clones-09-worldcup.mp4') ? <Sequence from={Math.round(L('count') * FPS)} layout="none"><OffthreadVideo src={staticFile('vid/clones-09-worldcup.mp4')} playbackRate={.2 / per} volume={0} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></Sequence> : <Img src={staticFile(`img/${CN[i]}.jpg`)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 30%' }} />}</div>
       <Chip text={`✈️ day ${Math.round((i + 1) / 13 * 40)} / 40`} x={60} y={120} u={1} /></>
       : <Hero n="tower_harness" c="#c8141e" u={t - T.one} t={t} word={'ONE\nGUY.'} s={330} wy={160} h={1250} echo={Math.max(0, .8 - (t - T.one) * 1.6)} />; } },
   // 17 · викторина с голосованием

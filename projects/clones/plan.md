@@ -91,3 +91,8 @@ Hermione had a Time-Turner. What does Speed have? 🧙‍♀️⏳ #ishowspeed #
   #03 196X2IpJ_No, #06 5MVKzG417DM, #07 0r2-Xv5MZD8 (турник), #08 uLCknc-ygS0 (сальто на Великой стене), экстра vrY1THC_NQE (клип «World Cup»).
   Скачать отсюда нельзя (YouTube: «not a bot»); ждём файлы или Remote Control.
 - «TikTok может заглушить — все равно, пусть заглушат»: звук песни «World Cup» можно брать (13 стран, 0:34–0:37).
+- 2026-12-09: клипы пришли через Drive («Ассеты», открыта по ссылке → curl drive.usercontent.google.com; коннектор Drive режет >10 МБ).
+  Оригиналы в `assets/src/` (не в git). Нарезка в `remotion/public/vid/`: #01 hermione 569.3 (маховик крупно), #04 hermione 72.5
+  («Where did you come from?»), #05 hbo 132.3+112.0 (трио), #02 shanghai 6.0, #03 indo 14.0, #06 obama 6.0, #07 pullup 203.0,
+  #08 greatwall 9.0, #09 worldcup — 13 вспышек флагов. Песня World Cup с 84.0 с на 13 стран (`assets/audio/worldcup_hook.wav`).
+  Clip теперь в `<Sequence>` — видео стартует с появления рамки. Рендер `render/clones-v7b-720.mp4`.
