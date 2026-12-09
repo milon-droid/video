@@ -30,7 +30,7 @@ export const A2 = () => <Depth src="tower_flag" w={1700} x={560} y={1960} word={
 export const A3 = () => <Depth src="greatwall" w={2200} x={540} y={2010} word={'JUST\nWILL.'} wsize={330} wy={190} tag="NO MAGIC" sub="No magic. Just will." color="#fff" />;
 
 // ── B: интернет / экран телефона ──
-const XPost: React.FC = () => (
+export const XPost: React.FC = () => (
   <div style={{ position: 'absolute', left: 40, right: 40, top: 250, background: '#000', border: '2px solid #2f3336', borderRadius: 30, padding: '34px 36px', color: '#e7e9ea', fontFamily: 'Mont' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}><Img src={staticFile('cut/s_shock.png')} style={{ width: 96, height: 96, borderRadius: 48, objectFit: 'cover', background: '#333' }} />
       <div><div style={{ fontWeight: 800, fontSize: 40 }}>speed theories <span style={{ color: '#1d9bf0' }}>✔</span></div><div style={{ fontSize: 32, color: '#71767b' }}>@cloneinvestigator · 2h</div></div></div>

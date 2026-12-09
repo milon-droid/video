@@ -7,10 +7,10 @@ const PX: React.CSSProperties = { imageRendering: 'pixelated' };
 const Sub: React.FC<{ t: string; y: number; c?: string; f?: string; s?: number }> = ({ t, y, c = '#fff', f = 'Mont', s = 70 }) => <div style={{ position: 'absolute', top: y, width: '100%', textAlign: 'center', fontFamily: f, fontWeight: 900, fontSize: s, color: c, WebkitTextStroke: '10px #000', paintOrder: 'stroke fill' }}>{t}</div>;
 
 // ── D: ретро-игра ──
-const Win: React.FC<{ x: number; y: number; w: number; h: number; children: React.ReactNode; bg?: string }> = ({ x, y, w, h, children, bg = '#f8f8f0' }) => (
+export const Win: React.FC<{ x: number; y: number; w: number; h: number; children: React.ReactNode; bg?: string }> = ({ x, y, w, h, children, bg = '#f8f8f0' }) => (
   <div style={{ position: 'absolute', left: x, top: y, width: w, height: h, background: bg, border: '8px solid #282828', boxShadow: 'inset 0 0 0 6px #f8f8f0, inset 0 0 0 12px #5878a8', padding: '34px 40px', fontFamily: 'Pixel', color: '#282828', lineHeight: 1.6 }}>{children}</div>
 );
-const Hp: React.FC<{ x: number; y: number; name: string; lv: string; v: number }> = ({ x, y, name, lv, v }) => (
+export const Hp: React.FC<{ x: number; y: number; name: string; lv: string; v: number }> = ({ x, y, name, lv, v }) => (
   <Win x={x} y={y} w={560} h={190}><div style={{ fontSize: 34, display: 'flex', justifyContent: 'space-between' }}><span>{name}</span><span>{lv}</span></div>
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 14 }}><span style={{ fontSize: 24, color: '#e8a000' }}>HP</span><div style={{ flex: 1, height: 22, background: '#585858', border: '4px solid #282828' }}><div style={{ width: `${v}%`, height: '100%', background: v > 50 ? '#48d048' : '#f8b800' }} /></div></div></Win>
 );

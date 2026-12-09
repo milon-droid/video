@@ -5,6 +5,7 @@ import { Test } from './v4/Test';
 import { StyleTest } from './v4/Styles';
 import { StyleTest2 } from './v4/Styles2';
 import { StyleTest3 } from './v4/Styles3';
+import { DUR5, Mix, Mix720 } from './v4/Mix';
 import { DUR4, Full, Full720 } from './v4/Full';
 import { DUR2, Edit, Edit720 } from './v2/Edit';
 export const RemotionRoot: React.FC = () => (
@@ -19,5 +20,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Styles4" component={StyleTest} durationInFrames={270} fps={30} width={1080} height={1920} />
     <Composition id="Styles5" component={StyleTest2} durationInFrames={270} fps={30} width={1080} height={1920} />
     <Composition id="Styles6" component={StyleTest3} durationInFrames={450} fps={30} width={1080} height={1920} />
+    <Composition id="Clones5" component={Mix} durationInFrames={DUR5} fps={30} width={1080} height={1920} />
+    <Composition id="Clones5-720" component={Mix720} durationInFrames={DUR5} fps={30} width={720} height={1280} />
   </>
 );

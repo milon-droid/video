@@ -39,7 +39,7 @@ export const G3 = () => <Notebook>
 
 // ── H: синтвейв / VHS ──
 const Synth: React.FC<{ children: React.ReactNode; tc: string }> = ({ children, tc }) => <F bg="linear-gradient(#1a0634 0%, #4a0a5e 40%, #ff3d8b 62%, #ff9f43 64%, #12021f 64%)">
-  <div style={{ position: 'absolute', left: 290, top: 620, width: 500, height: 500, borderRadius: '50%', background: 'linear-gradient(#ffe259,#ff2f7a)', maskImage: 'linear-gradient(#000 0 55%, transparent 55% 58%, #000 58% 66%, transparent 66% 70%, #000 70% 77%, transparent 77% 82%, #000 82%)', WebkitMaskImage: 'linear-gradient(#000 0 55%, transparent 55% 58%, #000 58% 66%, transparent 66% 70%, #000 70% 77%, transparent 77% 82%, #000 82%)', clipPath: 'inset(0 0 0 0)', height: 600, top: 630 }} />
+  <div style={{ position: 'absolute', left: 290, width: 500, borderRadius: '50%', background: 'linear-gradient(#ffe259,#ff2f7a)', maskImage: 'linear-gradient(#000 0 55%, transparent 55% 58%, #000 58% 66%, transparent 66% 70%, #000 70% 77%, transparent 77% 82%, #000 82%)', WebkitMaskImage: 'linear-gradient(#000 0 55%, transparent 55% 58%, #000 58% 66%, transparent 66% 70%, #000 70% 77%, transparent 77% 82%, #000 82%)', clipPath: 'inset(0 0 0 0)', height: 600, top: 630 }} />
   <div style={{ position: 'absolute', left: -600, right: -600, top: 1228, height: 900, background: 'repeating-linear-gradient(90deg, #ff2fd0 0 4px, transparent 4px 120px), repeating-linear-gradient(#ff2fd0 0 4px, transparent 4px 90px)', transform: 'perspective(500px) rotateX(62deg)', transformOrigin: '50% 0', opacity: .8 }} />
   {children}
   <div style={{ position: 'absolute', inset: 0, background: 'repeating-linear-gradient(transparent 0 3px, rgba(0,0,0,.25) 3px 5px)' }} />
