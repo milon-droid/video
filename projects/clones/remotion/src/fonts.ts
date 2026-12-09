@@ -1,0 +1,10 @@
+import { loadFont } from '@remotion/fonts';
+import { staticFile } from 'remotion';
+const f = (family: string, file: string, style = 'normal') => loadFont({ family, url: staticFile('fonts/' + file), style });
+f('Prophet', 'unifrakturmaguntia-400-normal.ttf');
+f('Fell', 'im-fell-english-400-normal.ttf');
+f('Fell', 'im-fell-english-400-italic.ttf', 'italic');
+f('FellSC', 'im-fell-english-sc-400-normal.ttf');
+f('Hand', 'kalam-700-normal.ttf');
+f('Osw', 'oswald-700-normal.ttf');
+f('ZH', 'zh-sub.ttf');

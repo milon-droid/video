@@ -1,0 +1,31 @@
+# CLONES — план (36,4 с, 1080×1920, 30 fps, английский)
+
+Стиль: **«волшебный архив»** — пергамент, чернила, золото; реальные кадры стримов и фильма как «живые фото» из
+«Ежедневного пророка» (тонировка, наезд, дыхание, блик); Маховик времени, «Карта Мародёров» мира как план замка со
+следами «Darren Watkins Jr.», котёл оборотного зелья; Спид и «мы» нарисованы чернилами. Музыка — своя тема
+(`tools/theme.py`, челеста-вальс, ми минор). Код: `remotion/src` (Kit — бумага/фото/подписи, Magic — предметы и
+персонажи, Scenes — сцены, Video — монтаж и SCENES).
+
+| # | время | что в кадре | текст на экране | VO (озвучка позже, черновик) |
+|---|---|---|---|---|
+| 1 | 0:00 | «Ежедневный пророк» влетает с вращением, фото Спида раздваивается на трёх | THERE ARE THREE SPEEDS / …and Hermione had two. | "There are three IShowSpeeds. And Hermione Granger had two." |
+| 2 | 0:02.6 | Хогвартс, 3 курс: фото Гермионы, расписание, три галочки на 9:00 | Three classes. Same hour. | "In year three she took classes that ran at the same time." |
+| 3 | 0:05.4 | Фото с Гарри, пузырь Рона → часы бегут назад, Маховик времени | Not a clone. A Time-Turner. | "Everyone thought she had a clone. It was a Time-Turner." |
+| 4 | 0:08.4 | Новое трио HBO, печать DEC 25 · HBO | New Hogwarts arrives Dec 25. / But the real Hermione today? | "The new series drops on Christmas. But the real-life Hermione right now…" |
+| 5 | 0:10.6 | Карта раскрывается, «I solemnly swear…», 4 следа с одним именем | One name. Four places. | "…is Darren Watkins Jr. One name. Four places." |
+| 6 | 0:13.0 | Улика 1: Шанхай 7.12, флаг на башне, 大家好，我是甲亢哥 | Opens his China tour in Mandarin. From a skyscraper. / fans: "learned it in ~3 months" | "He opened his China tour with a speech in Mandarin — from a skyscraper." |
+| 7 | 0:16.0 | Улика 2: Streamer Awards, звонок Обаме | Streamer of the Year speech — entirely in Indonesian. | "Then gave his Streamer of the Year speech entirely in Indonesian." |
+| 8 | 0:19.0 | Улика 3: худой Спид ныряет в котёл → позирует с Бамстедом | Skinny streamer → posing with Mr. Olympia. / his "potion": a pull-up bar | "Skinny kid to posing next to Mr. Olympia. Polyjuice?" |
+| 9 | 0:22.0 | Улика 4: карта, следы везде, фото ЧМ/Ханчжоу/Бали/Обама, печать 13 COUNTRIES · 40 DAYS | One guy. Everywhere. At once. | "Thirteen countries. Forty days. One guy?" |
+| 10 | 0:24.8 | Доска теорий: CLONE? TIME-TURNER? POLYJUICE? нитки к нарисованному Спиду | …or none of them? | "Clones? Time-Turner? Or none of them?" |
+| 11 | 0:27.4 | «Мы» на диване после двух дел → свиток дел Спида с галочками, он бежит | We do two things… and need a nap. / So we invent clones. | "We do two things and need a nap. So we invent clones." |
+| 12 | 0:30.9 | Гермиона и Спид в золотых рамках | Easier than admitting: he just wants it more. / No clones. No Time-Turner. Just will. / Hermione had it too. | "Because it's easier than admitting he just wants it more. No magic. Just will." |
+| 13 | 0:34.4 | «Mischief managed.», Маховик | Clone — or just built different? / TELL US IN THE COMMENTS | "Clone, or built different? Tell me in the comments." |
+
+## Подпись к посту
+Hermione had a Time-Turner. What does Speed have? 🧙‍♀️⏳ #ishowspeed #harrypotter #hermione #timeturner #speedinchina
+
+## Статус (2026-12-09)
+- Сделано: рисерч, сценарий, сборка, своя музыка, звуки (sfx.json → assets/sfx.wav), 720p-превью.
+- Ждёт: отзыв; озвучка (по просьбе, сначала проба 2–3 реплик); 4K по просьбе.
+- Кадры — обложки YouTube (не видео): Claude in Chrome в облачной сессии недоступен.
