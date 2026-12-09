@@ -3,51 +3,58 @@ import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { clamp, ease, handheld, io, lerp, mix, out, shake, spr, win, noise } from '../anim';
 import { Frame, tk, ShotP } from './common';
-import { Person, Phone, PhoneGlow, LOOKS, lightOf, AruAvatar } from './rig';
+import { Person, Phone, PhoneGlow, LOOKS, lightOf, AruAvatar, RigDefs } from './rig';
+import { Back } from './ShotsB';
 import { CloseArm } from './arm';
 import { Wisps } from './props';
 import { Kitchen, Facade, CityView, Layer, View, Crows, IronBoard } from './sets';
 import { ChatScreen, WatchFace } from './ui';
+import { Studio, Lower, TvFrame, Glitch } from './tv';
 import { usePlates, PImg, Cam, Flock, FlockShadows, TreeShadow, Landmark, WaveCity, flick } from './plates';
 
 // ── 1. ХУК: лицо в темноте, «Не доставлено» в очках, «5 минут», удар в дверь, перемотка ──
-export const Hook: React.FC<ShotP> = ({ t }) => {
-  const rw = win(t, 3.9, 5.4); const [hx, hy, hr] = handheld(t, 5, 'hk'); const z = lerp(1.0, 1.12, ease(t, 0, 3.8));
-  const knock = t > 3.05; const [kx, ky] = shake(t, 3.05, 14, .4); const [k2x, k2y] = shake(t, 3.3, 14, .4);
-  const swing = 1 + (knock ? 1.5 : 0);
-  const v: View = { cx: 1300, cy: 900, z: .62, dx: hx + kx + k2x, dy: hy + ky + k2y };
-  const words = 'До глобального блэкаута оставалось'; const typed = words.slice(0, Math.round(words.length * win(t, 1.1, 1.9)));
-  const five = spr(t, 2.25, { damping: 9, stiffness: 160 });
-  const warm = ease(rw, .55, 1, io);
-  return (<AbsoluteFill>
-    <Frame bg="#03050b" rim="#8fc8ff">
-      <g transform={`translate(540,960) scale(${z}) rotate(${hr}) translate(-540,-960)`}>
-        <g style={{ filter: 'blur(5px)' }}><Kitchen ironUp={false} t={t} v={v} dark={1 - warm} swing={swing} noTable monitor={false} ironOn={0} /></g>
-        {/* v8: светлее (серость от темноты, но не «вампир»), телефон поднимается к лицу, на стук — рывок к двери */}
-        <Person who="dias" x={540 + hx + (knock ? 18 : 0)} y={900 + hy} s={1.9} t={t} expr={knock ? 'shock' : 'worried'} look={knock ? [1, -.2] : [0, .8]} hx={knock ? .3 : lerp(-.12, 0, ease(t, 0, 2))} tilt={knock ? 4 : lerp(-3, 0, ease(t, 0, 2))}
-          L={{ dark: lerp(.28, .36, ease(t, 0, 3)) * (1 - warm), tv: .25 * (1 - warm) }} rimId="rimCold"
-          arms={[{ hand: knock ? [lerp(-30, -80, ease(t, 3.05, 3.4)), lerp(250, 420, ease(t, 3.05, 3.5))] : [lerp(-10, -30, ease(t, 0, 1.4)), lerp(380, 250, ease(t, 0, 1.4, io))], pose: 'phone_grip', item: 'phone', glow: '#cfe6ff', wrist: 25 },
-            { hand: knock ? [140, 300] : [96, 545], pose: knock ? 'open_palm' : 'relaxed', hint: knock ? [1, .6] : undefined }]} />
-        <PhoneGlow x={540} y={1500} r={700} o={.42 * (1 - warm)} />
-      </g>
-      {/* «Не доставлено» — пуш-баннер сверху, не на лице */}
-      {warm < .5 && (() => { const p = spr(t, .5, { damping: 14 }); const er = t > 1.0; return <g transform={`translate(540,${lerp(140, 330, p)})`} opacity={p * (1 - win(t, 3.0, 3.3))}>
-        <rect x={-400} y={-62} width={800} height={124} rx={34} fill="#141822" opacity={.92} stroke="#2a3040" strokeWidth={2} />
-        <g transform="translate(-338,0)"><AruAvatar r={38} /></g>
-        <text x={-284} y={-14} fontFamily="Rub" fontWeight={700} fontSize={32} fill="#f2f4f8">Аружан ❤️</text>
-        <text x={-284} y={30} fontFamily="Rub" fontWeight={500} fontSize={28} fill={er ? '#ff7a7a' : '#9aa3b5'}>{er ? '⚠ Не доставлено' : 'Отправка…'}</text>
-        <text x={370} y={-14} textAnchor="end" fontFamily="Rub" fontSize={24} fill="#7d8597">20:03</text></g>; })()}
-      {/* перемотка: полосы VHS, сдвиг */}
-      {rw > 0 && rw < 1 && Array.from({ length: 9 }, (_, i) => { const y = ((i * 211 + t * 2400) % 2100) - 100; return <rect key={i} x={0} y={y} width={1080} height={10 + (i % 3) * 14} fill={i % 2 ? '#fff' : '#ff3b5c'} opacity={.12 + .1 * Math.sin(i + t * 30)} />; })}
-      {rw > 0 && <rect width={1080} height={1920} fill="#ffb35a" opacity={warm * .35} style={{ mixBlendMode: 'overlay' } as any} />}
-    </Frame>
-    {/* текст рассказчика */}
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 1250, textAlign: 'center', opacity: 1 - win(t, 3.8, 4.1) }}>
-      <div style={{ fontFamily: 'Rub', fontWeight: 700, fontSize: 46, color: '#e9eef8', letterSpacing: 1, textShadow: '0 0 20px #000, 0 3px 0 #000' }}>{typed}<span style={{ opacity: t < 2.2 && Math.floor(t * 3) % 2 ? 1 : 0 }}>|</span></div>
-      {t > 2.25 && <div style={{ marginTop: 6, fontFamily: 'Unb', fontWeight: 900, fontSize: 120, color: '#ff3b3b', transform: `scale(${lerp(1.35, 1, five)})`, textShadow: '0 0 40px rgba(255,40,40,.7), 0 8px 0 #000', letterSpacing: -2 }}>5 МИНУТ</div>}
-    </div>
-    {rw > 0 && <div style={{ position: 'absolute', left: 60, top: 260, fontFamily: 'JBM', fontWeight: 800, fontSize: 64, color: '#fff', textShadow: '0 0 20px #000', opacity: rw < 1 ? 1 : 0 }}>◀◀ {rw < .9 ? `20:0${Math.max(0, 3 - Math.floor(rw * 4))}` : '19:58'}</div>}
-  </AbsoluteFill>);
+// v13 (ТЗ финальных правок): хук без закадра — экстренный выпуск «Оставайтесь дома…» → ТВ резко гаснет, звук обрывается →
+// темнота и тишина → три удара в дверь → Бека шёпотом «Вы кого-нибудь ждёте?» → «БЛЭКАУТ» (заставка). Кто за дверью — не показываем.
+export const HK = { off: 3.2, k: [3.75, 3.95, 4.15, 4.35, 4.55, 5.3, 5.5, 5.7, 5.95], /* v16c: «в начале больше стука» */ beka: 4.75, creak: 6.3, light: 6.7, boom: 8.55 }; // v14: диктор в панике 3 с, затем обрыв
+export const Hook: React.FC<ShotP> = ({ t, T }) => {
+  const col = clamp((t - HK.off) / .32); const [hx, hy] = handheld(t, 3, 'hk');
+  const hit = HK.k.reduce((m, k) => Math.max(m, t > k && t < k + .3 ? Math.exp(-(t - k) * 14) : 0), 0);
+  if (t < HK.off + .4) return (<AbsoluteFill><Frame bg="#020306">
+    <g style={{ filter: 'blur(12px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 1500, cy: 850, z: 1.25 }} routerRed dark={.85} /></g><rect width={1080} height={1920} fill="#000" opacity={.45} />
+    {/* v14: «паника в репортаже»: камера рывками наезжает, диктор дрожит, графика мигает, эфир сбоит, красные вспышки на комнату */}
+    {(() => { const pz = .45 + .55 * clamp(t / HK.off), jx = noise('hkj', t, 13) * 12 * pz, jy = noise('hkk', t, 13) * 8 * pz; const red = Math.sin(t * 13) > .2 ? 1 : 0;
+      const z = lerp(1.0, 1.2, ease(t, 0, HK.off)) + (t > 1.2 ? .04 : 0) + (t > 2.3 ? .05 : 0);
+      return <><g transform={`translate(540,800) scale(${z}) translate(-540,-800)`}><TvFrame x={76 + hx + jx} y={430 + hy + jy} s={.86} collapse={col}>
+        <Studio t={t} talk={tk('anchor', T)} expr={t < 1.2 ? 'worried' : 'shock'} sh={pz} /><Lower t={t} title="ЭКСТРЕННЫЙ ВЫПУСК" ticker="ОСТАВАЙТЕСЬ ДОМА · НЕ ВЫХОДИТЕ НА УЛИЦУ · ОСТАВАЙТЕСЬ ДОМА · " panic={1} />
+        <rect width={1080} height={760} fill="#ff1020" opacity={.16 * red} /><Glitch t={t} k={pz} /></TvFrame></g>
+        <rect width={1080} height={1920} fill="#ff1a2a" opacity={.1 * red * (1 - col)} /></>; })()}
+  </Frame></AbsoluteFill>);
+  const face = ease(t, HK.beka - .25, HK.beka + .2);
+  // v15: скрип двери справа → щель света растёт → щелчок фонаря, луч падает на Беку → медленное «жд-ёте?» → удар тока: вспышка, искры, всё гаснет → заставка
+  const slit = ease(t, HK.creak, HK.light + .1); const fl = t < HK.light ? 0 : t < HK.boom ? ease(t, HK.light, HK.light + .12) * (.88 + .12 * Math.max(0, noise('fl', t, 20))) : 0;
+  const bt = t - HK.boom, boom = bt > 0 ? Math.exp(-bt * 7) : 0, dead = bt > .35 ? 1 : 0; const push = ease(t, HK.light, HK.boom, io);
+  const sk = boom * 26; const lit = fl * (1 - dead);
+  return (<AbsoluteFill><Frame bg="#000">
+    <g transform={`translate(${hit * Math.sin(t * 90) * 12 + noise('bkt', t, 16) * 5 * face + Math.sin(t * 97) * sk},${hit * 8 + noise('bku', t, 16) * 4 * face + Math.cos(t * 83) * sk})`}>{/* v14: Бека дрожит */}
+      {/* дверь в темноте: на ударах еле заметно дрожит контур и щель света снизу — кто за дверью, не видно */}
+      <g opacity={(.1 + hit * .35) * (1 - face)}><rect x={300} y={420} width={480} height={1100} rx={6} fill="none" stroke="#3a4050" strokeWidth={6} /><circle cx={720} cy={1000} r={14} fill="#4a5060" />
+        <rect x={300} y={1512} width={480} height={8} fill="#c9d6ff" opacity={.4 + hit * .6} /></g>
+      {/* щель открывающейся двери — справа, куда смотрит Бека */}
+      {slit > 0 && !dead && <rect x={1080 - slit * 70} y={0} width={slit * 70} height={1920} fill="#9fb0c8" opacity={.16 * slit} style={{ filter: 'blur(18px)' }} />}
+      {face > 0 && <g opacity={face * (1 - ease(bt, .2, .45))} transform={`translate(540,700) scale(${1 + push * .14}) translate(-540,-700)`}><Person who="beka" x={540} y={760} s={1.9} t={t} hx={.35} expr="shock" talk={tk('beka', T)} seed={3} look={fl > 0 ? [1, -.25] : [1, -.1]} L={{ dark: lerp(.72, .12, lit) }} rimId="rimCold"
+        arms={[{ hand: [-30, 330], pose: 'phone_grip', item: 'phone', glow: '#cfe6ff', wrist: 20 }, { hand: [96, 545], pose: 'relaxed' }]} /><PhoneGlow x={520} y={1250} r={600} o={.38 * (1 - dead)} /></g>}
+      {/* луч фонаря из двери: тёплый конус + пятно на лице, пыль в луче */}
+      {lit > 0 && <g style={{ mixBlendMode: 'screen' } as any}>
+        <path d="M1180,180 L1180,330 L250,1300 L120,520 Z" fill="url(#hkBeam)" opacity={.55 * lit} style={{ filter: 'blur(14px)' }} />
+        <ellipse cx={560} cy={830} rx={250} ry={270} fill="#fff1d0" opacity={.2 * lit} style={{ filter: 'blur(40px)' }} />
+        {Array.from({ length: 14 }, (_, i) => { const u = ((t * .12 + i * .071) % 1); return <circle key={i} cx={1150 - u * 800 + Math.sin(i * 3 + t) * 40} cy={260 + u * 560 + Math.sin(i * 5) * 120} r={2 + (i % 3)} fill="#fff6e0" opacity={.5 * lit} />; })}</g>}
+      <defs><linearGradient id="hkBeam" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff8e6" /><stop offset="1" stopColor="#ffe2a8" stopOpacity={.1} /></linearGradient></defs>
+      {/* удар тока: искры летят из двери */}
+      {bt > 0 && bt < .6 && Array.from({ length: 22 }, (_, i) => { const ang = -Math.PI * .9 + (i / 22) * Math.PI * .8, d = bt * (600 + (i % 5) * 160); const x = 1080 + Math.cos(ang) * d, y = 300 + Math.sin(ang) * d * .7 + bt * bt * 900;
+        return <line key={i} x1={x} y1={y} x2={x - Math.cos(ang) * 40} y2={y - Math.sin(ang) * 28} stroke="#cfe8ff" strokeWidth={5} opacity={1 - bt / .6} />; })}
+    </g>
+    <rect width={1080} height={1920} fill="#dcecff" opacity={boom * .9} />
+  </Frame></AbsoluteFill>);
 };
 
 // ── 2. ЗАСТАВКА: «БЛЭКАУТ» из окон, ровная линия тьмы идёт с запада на восток ──
@@ -105,31 +112,113 @@ export const FacadeShot: React.FC<ShotP> = ({ t }) => {
 };
 
 // персонажи кухни: координаты мира
-const BEKA = { x: 1150, y: 760, s: 1 }, ALIK = { x: 560, y: 924, s: .95 }, DIAS = { x: 1760, y: 810, s: .95 };
+export const TF = 1.04; // v16b: глубина стола/стульев/сидящих (стол сдвинут вперёд)
+const BEKA = { x: 1150, y: 760, s: 1 }, ALIK = { x: 560, y: 1040, s: 1 }, DIAS = { x: 1990, y: 760, s: 1 }; // v16b: Алихан снова за своим столом с монитором (сидит), рост у всех одинаковый
 type K = { t: number; T: number; L?: any; beka?: any; alik?: any; dias?: any };
-export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, alik = {}, dias = {} }) => (<Layer v={v}>
-  {alik !== false && <Person who="alik" {...ALIK} pose="sit" t={t} hx={-.65} expr="focus" talk={tk('alik', T)} seed={2} L={L} arms={[{ hand: [-30, 480], pose: 'relaxed', curlAdd: 8 }, { hand: [150, 398], pose: 'relaxed', view: 'back' }]} {...alik} />}
+// v16: «Алихан готовится к рубежке — показать»: сидит за столом, ноутбук с учебным сайтом, пишет в тетради, смотрит в экран.
+// study=false — реакция (смотрит на остальных), руки остаются на столе
+// стулья у стола (v16: «поставь около стола стулья») — спинки за столом
+// v16b: «стулья будто приклеены — должно быть три отдельных»: узкие, с промежутками, спинки за столом
+// v16b: размеры в масштабе комнаты (1 м ≈ 640 старых ед., пол 1760): спинка до ≈ 90 см, сиденье ≈ 45 см — задвинуты под стол (столешница ≈ 75 см)
+export const Chairs: React.FC<{ xs?: number[] }> = ({ xs = [790, 1150, 1510] }) => (<g>{xs.map((x, i) => <g key={i} transform={`translate(${x},1180)`}>
+  <rect x={-86} y={0} width={16} height={580} rx={6} fill="#4a2e1c" /><rect x={70} y={0} width={16} height={580} rx={6} fill="#4a2e1c" />
+  <rect x={-92} y={-6} width={184} height={34} rx={12} fill="#6e4a2e" /><rect x={-84} y={90} width={168} height={12} rx={5} fill="#5a3a24" />
+  <rect x={-100} y={286} width={200} height={26} rx={9} fill="#7a5232" /><rect x={-100} y={286} width={200} height={7} rx={3} fill="#8e643e" />
+  <rect x={-96} y={310} width={18} height={270} rx={6} fill="#5a3a24" /><rect x={78} y={310} width={18} height={270} rx={6} fill="#5a3a24" /><rect x={-88} y={470} width={176} height={10} rx={4} fill="#4a2e1c" /></g>)}</g>);
+// v16b: ноутбука нет («че богатые что ли»): Алихан приносит к столу записку-шпаргалку — на неё проливается доширак
+export const AlikNote: React.FC<{ v: View; wet?: number; on?: number }> = ({ v, wet = 0, on = 1 }) => on <= 0 ? null : (<Layer v={v} f={TF}>
+  <g transform={`translate(${1030 - (1 - on) * 60},${900 - (1 - on) * 120}) scale(1)`} opacity={clamp(on * 3)}>
+    <path d="M-200,402 L-70,398 L-56,434 L-212,438Z" fill="#f6f3ea" stroke="#d8d0c0" strokeWidth={1.5} />
+    {[0, 1, 2, 3].map(i => <path key={i} d={`M${-196 + i * 1.5},${408 + i * 7} l${[86, 70, 92, 50][i]},-1`} stroke="#1d3fa8" strokeWidth={2.2 + wet * 3} opacity={1 - wet * .5} />)}
+    {wet > 0 && <><path d="M-190,404 L-80,400 L-66,432 L-204,436Z" fill="#e0a848" opacity={.55 * wet} /><ellipse cx={-130} cy={436} rx={100 * wet} ry={9 * wet} fill="#e0a848" opacity={.6} /></>}
+  </g></Layer>);
+// ноутбук и тетрадь Алихана на столе — рисуются поверх столешницы (Kitchen front); wet — тетрадь залита бульоном
+export const AlikDesk: React.FC<{ t: number; v: View; L?: any; wet?: number; x?: number; y?: number; s?: number }> = ({ t, v, L = {}, wet = 0, x = ALIK.x, y = ALIK.y, s = ALIK.s }) => { const line = (t * .9) % 1; const scr = (L.dark ?? 0) < .5 ? 1 : .4;
+  return (<Layer v={v}>
+    <g transform={`translate(${x},${y}) scale(${s})`}>
+      {/* тетрадь в клетку: строчки дописываются */}
+      <path d="M-210,404 L-60,404 L-50,432 L-224,432Z" fill="#f6f3ea" /><path d="M-137,404 L-137,432" stroke="#c9b8a0" strokeWidth={3} />
+      {wet > 0 && <><path d="M-200,406 L-70,406 L-62,430 L-214,430Z" fill="#e0a848" opacity={.55 * wet} /><ellipse cx={-120} cy={430} rx={110 * wet} ry={10 * wet} fill="#e0a848" opacity={.6} /></>}
+      {[0, 1, 2].map(i => <path key={i} d={`M${-206 + i * 2},${410 + i * 7} l${i < 2 ? 60 : 60 * line},0`} stroke="#1d3fa8" strokeWidth={2.5 + wet * 3} opacity={1 - wet * .5} />)}
+      {/* ноутбук: крышка спиной к камере, светится лого; свет экрана — на лицо */}
+      <path d="M-6,408 L176,408 L168,272 L2,272Z" fill="#a9afb9" /><path d="M-6,408 L176,408 L172,398 L-2,398Z" fill="#7d838e" /><circle cx={86} cy={334} r={12} fill="#fff" opacity={.75 * scr} />
+      <ellipse cx={30} cy={10} rx={120} ry={110} fill="#bfe0ff" opacity={.16 * scr} style={{ mixBlendMode: 'screen' } as any} />
+    </g>
+  </Layer>); };
+export const StudyAlik: React.FC<{ t: number; T: number; L?: any; study?: boolean; expr?: any; look?: [number, number]; hx?: number; x?: number; y?: number; s?: number; arms?: any; rimId?: string }> = ({ t, T, L = {}, study: st0, expr, look, hx, arms, rimId, x = ALIK.x, y = ALIK.y, s = ALIK.s }) => {
+  const study = st0 ?? !look; const wr = study ? Math.sin(t * 9) * 5 : 0, line = study ? (t * .9) % 1 : 0; const scr = (L.dark ?? 0) < .5 ? 1 : .4;
+  return (<g>
+    <Person who="alik" x={x} y={y} s={s} pose="sit" t={t} hx={hx ?? (study ? .3 : -.2)} expr={expr ?? 'focus'} talk={tk('alik', T)} seed={2} L={L} look={look ?? (study ? [.5, .8] : [-.4, -.1])}
+      rimId={rimId} arms={arms || [{ hand: [-120 + wr, 418], pose: 'fist', view: 'back', item: <g transform="rotate(-30)"><rect x={-3} y={-46} width={7} height={60} rx={3} fill="#1d3fa8" /><path d="M-3,14 L4,14 L0.5,24Z" fill="#222" /></g> }, { hand: [70, 404], pose: 'relaxed', view: 'back', curlAdd: 18 }]} />
+  </g>); };
+// v16b: проверка «ноги ниже пола» (пользователь: Бека за столом, а ноги перед столом): стопы героя должны стоять на полу (старые коорд. 1760)
+const floorCheck = (who: string, o: any, d: { y: number; s: number }) => { if (!o || typeof o !== 'object') return; const y = o.y ?? d.y, s = o.s ?? d.s, p = o.pose || 'stand';
+  const foot = y + (p === 'stand' ? 1000 : p === 'sit' ? 850 : 880) * s; if (Math.abs(foot - 1760) > 40 && !o.noFloor) throw new Error(`floorCheck: ${who} стопы на ${foot.toFixed(0)}, пол 1760 (поза ${p}) — герой провалится/повиснет`); };
+export const Trio: React.FC<K & { v: View }> = ({ t, T, v, L = {}, beka = {}, alik = {}, dias = {} }) => { floorCheck('beka', beka, BEKA); floorCheck('dias', dias, DIAS); const dsit = !!dias && (dias as any).pose === 'sit'; const adesk = !!alik && typeof alik === 'object' && (Object.keys(alik).length === 0 || (alik as any).desk); /* v16c: за компом только в начале, дальше стоит со всеми */ return (<><Layer v={v}>
+  {alik !== false && adesk && <g>
+  {/* v16b: «сделай его сидящим» + «за компом спиной»: Алихан на стуле спиной к нам, лицом к монитору, печатает */}
+    <Back who="alik" x={ALIK.x - 70 + Math.sin(t * 17) * 2} y={ALIK.y - 150} s={.82} t={t} turn={-.6 + Math.sin(t * .7) * .15} col />
+    <g transform={`translate(${ALIK.x - 70},${ALIK.y - 150}) scale(.82)`}><rect x={-150} y={330} width={300} height={260} rx={20} fill="#6e4a2e" /><rect x={-150} y={330} width={300} height={22} rx={10} fill="#8a5e3a" />
+      <rect x={-140} y={590} width={22} height={300} fill="#5a3a24" /><rect x={118} y={590} width={22} height={300} fill="#5a3a24" /><rect x={-170} y={560} width={340} height={40} rx={12} fill="#7a5232" /></g></g>}
+  {dias !== false && !dsit && <Person who="dias" {...DIAS} t={t} hx={-.2} expr="neutral" talk={tk('dias', T)} seed={1} L={L} arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 400], pose: 'phone_grip', item: 'phone', itemOn: .3, wrist: -30 }]} {...dias} />}
+
+</Layer><Layer v={v} f={TF}>
+  <Chairs />
+  {dias !== false && dsit && <Person who="dias" {...DIAS} t={t} hx={-.2} expr="neutral" talk={tk('dias', T)} seed={1} L={L} arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 400], pose: 'phone_grip', item: 'phone', itemOn: .3, wrist: -30 }]} {...dias} />} {/* v16b: сидящий Диас — на глубине стола, а не за ним */}
+  {alik && typeof alik === 'object' && alik.face && !alik.come && <Person who="alik" {...ALIK} pose="sit" t={t} hx={-.65} expr="focus" talk={tk('alik', T)} seed={2} L={L} {...alik} />}
+  {alik && typeof alik === 'object' && !adesk && !alik.come && !alik.face && <Person who="alik" x={660} y={760} s={1} t={t} hx={.25} expr="neutral" talk={tk('alik', T)} seed={2} L={L} {...alik} />}
+  {alik && alik.come && <Person who="alik" t={t} seed={2} L={L} talk={tk('alik', T)} {...alik} />}
   {beka !== false && <Person who="beka" {...BEKA} t={t} expr="smile" talk={tk('beka', T)} seed={3} L={L} {...beka} />}
-  {dias !== false && <Person who="dias" {...DIAS} t={t} hx={-.2} expr="neutral" talk={tk('dias', T)} seed={1} L={L} arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 400], pose: 'phone_grip', item: 'phone', itemOn: .3, wrist: -30 }]} {...dias} />}
-</Layer>);
+</Layer></>); };
 const Tag: React.FC<{ t: number; at: number; x: number; y: number; name: string; note: string; col: string }> = ({ t, at, x, y, name, note, col }) => { const k = spr(t, at, { damping: 14 }); if (t < at) return null;
   return (<div style={{ position: 'absolute', left: x, top: y, transform: `scale(${k})`, transformOrigin: '0 50%' }}>
     <div style={{ display: 'inline-block', padding: '8px 18px', background: 'rgba(6,8,14,.78)', borderLeft: `6px solid ${col}`, borderRadius: 6 }}>
       <div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 30, color: col, letterSpacing: 2 }}>{name}</div>
       <div style={{ fontFamily: 'Rub', fontWeight: 600, fontSize: 24, color: '#e8e4dc' }}>{note}</div></div></div>); };
 
+const Chip: React.FC<{ t: number; a: number; b: number; name: string; note: string; col: string }> = ({ t, a, b, name, note, col }) => { if (t < a || t > b + .3) return null;
+  const k = spr(t, a, { damping: 14, stiffness: 200 }); const gone = out(win(t, b, b + .25));
+  return (<div style={{ position: 'absolute', left: 48, top: 300, transform: `translateX(${(1 - k) * -120 + gone * -140}px)`, opacity: clamp(k * 1.6) * (1 - gone) }}>
+    <div style={{ display: 'inline-block', padding: '10px 20px 12px', background: 'rgba(6,8,14,.8)', borderLeft: `8px solid ${col}`, borderRadius: 8 }}>
+      <div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 38, color: col, letterSpacing: 2, lineHeight: 1.1 }}>{name}</div>
+      <div style={{ fontFamily: 'Rub', fontWeight: 700, fontSize: 28, color: '#f1ece2', whiteSpace: 'nowrap' }}>{note}</div></div></div>); };
+
+// v15: «бирки — на крупных планах, красивее и ассоциативнее»: у каждого своя вещь-бирка
+const pop = (t: number, a: number, b: number) => { const k = spr(t, a, { damping: 12, stiffness: 170 }), g = out(win(t, b, b + .3)); return { k, g, on: t >= a && t <= b + .3 }; };
+// Алихан — листок в клетку из конспекта к рубежке: имя маркером, формула вместо характера
+const AlikTag: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => { const { k, g, on } = pop(t, a, b); if (!on) return null; const w = ease(t, a + .3, a + 1.0);
+  return (<div style={{ position: 'absolute', left: 60, top: 270, transform: `translateY(${(1 - k) * -80 + g * -60}px) rotate(${lerp(-12, -4, k)}deg)`, opacity: clamp(k * 1.5) * (1 - g) }}>
+    <div style={{ width: 430, padding: '20px 26px 22px', background: '#f6f3ea', backgroundImage: 'linear-gradient(#c9d8ee 1px, transparent 1px), linear-gradient(90deg, #c9d8ee 1px, transparent 1px)', backgroundSize: '26px 26px', boxShadow: '0 14px 30px rgba(0,0,0,.55)', borderLeft: '4px solid #e57373' }}>
+      <div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 46, color: '#1d3fa8', letterSpacing: 1 }}>АЛИХАН</div>
+      <div style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 34, color: '#1a1a22', marginTop: 6, whiteSpace: 'nowrap', clipPath: `inset(0 ${(1 - w) * 100}% 0 0)` }}>логика &gt; паника</div>
+      <svg width={380} height={16} style={{ display: 'block', marginTop: 4 }}><path d={`M4,10 Q120,2 ${4 + 370 * w},9`} stroke="#e53935" strokeWidth={5} fill="none" strokeLinecap="round" /></svg>
+      <div style={{ fontFamily: 'Rub', fontWeight: 600, fontSize: 24, color: '#555', marginTop: 6 }}>завтра рубежка · спать некогда</div></div></div>); };
+// Бека — чек из «ресторана У Беки»: шутки бесплатно, перезвонить маме — «потом»
+const BekaTag: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => { const { k, g, on } = pop(t, a, b); if (!on) return null; const pr = ease(t, a, a + .7);
+  const row = (l: string, r: string, c = '#222') => <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'JBM', fontWeight: 700, fontSize: 26, color: c, marginTop: 6 }}><span>{l}</span><span>{r}</span></div>;
+  return (<div style={{ position: 'absolute', left: 600, top: 230, transform: `translateY(${g * -60}px) rotate(5deg)`, opacity: (1 - g), clipPath: `inset(0 0 ${(1 - pr) * 100}% 0)` }}>
+    <div style={{ width: 390, padding: '22px 24px 30px', background: '#fbfaf5', boxShadow: '0 14px 30px rgba(0,0,0,.55)', clipPath: 'polygon(0 0,100% 0,100% 96%,95% 100%,90% 96%,85% 100%,80% 96%,75% 100%,70% 96%,65% 100%,60% 96%,55% 100%,50% 96%,45% 100%,40% 96%,35% 100%,30% 96%,25% 100%,20% 96%,15% 100%,10% 96%,5% 100%,0 96%)' }}>
+      <div style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 22, color: '#666', textAlign: 'center', letterSpacing: 2 }}>РЕСТОРАН «У БЕКИ»</div>
+      <div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 48, color: '#1a1a1a', textAlign: 'center', marginTop: 4 }}>БЕКА</div>
+      <div style={{ borderTop: '3px dashed #999', margin: '10px 0 4px' }} />
+      {row('шутки', '∞')}{row('смелость', '3/10')}{row('перезвонить маме', 'ПОТОМ', '#d32f2f')}
+      <div style={{ borderTop: '3px dashed #999', margin: '10px 0 0' }} /></div></div>); };
+// Диас — его же пузырь «ок» в мессенджере; под ним стёртое настоящее
+const DiasTag: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => { const { k, g, on } = pop(t, a, b); if (!on) return null; const er = ease(t, a + .6, a + 1.3);
+  return (<div style={{ position: 'absolute', left: 70, top: 280, transform: `scale(${.6 + .4 * k}) translateY(${g * -60}px)`, transformOrigin: '0 0', opacity: clamp(k * 1.5) * (1 - g) }}>
+    <div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 64, color: '#ffd27a', textShadow: '0 3px 10px #000', letterSpacing: 2 }}>ДИАС</div>
+    <div style={{ display: 'inline-block', marginTop: 10, padding: '16px 34px', borderRadius: '36px 36px 10px 36px', background: '#2f7cf6', fontFamily: 'Int', fontWeight: 700, fontSize: 60, color: '#fff', boxShadow: '0 10px 24px rgba(0,0,0,.5)' }}>ок <span style={{ fontSize: 22, opacity: .85 }}>✓✓</span></div>
+    <div style={{ marginTop: 12, fontFamily: 'Rub', fontWeight: 700, fontSize: 36, color: '#e8e4dc', textShadow: '0 2px 8px #000', whiteSpace: 'nowrap' }}>
+      <span style={{ textDecoration: er > 0 ? 'line-through' : 'none', opacity: 1 - er * .55 }}>я по тебе скучаю</span> → пишет «ок»</div></div>); };
 // ── 4. КУХНЯ: Бека разливает кипяток, как бармен; бирки героев ──
 export const KitchenShot: React.FC<ShotP> = ({ t, T }) => {
-  const z = lerp(.64, .72, ease(t, 0, 5.2, io)); const cx = lerp(1130, 1100, ease(t, 0, 5)); const v: View = { cx, cy: 1000, z, dx: lerp(-110, 200, ease(t, 0, 5.2, io)), dy: lerp(-60, 30, ease(t, 0, 5.2, io)) };
+  const z = lerp(.56, .6, ease(t, 0, 5.2, io)); const cx = lerp(1130, 1100, ease(t, 0, 5)); const v: View = { cx, cy: 1000, z, dx: lerp(-130, -110, ease(t, 0, 5.2, io)), dy: lerp(-60, 30, ease(t, 0, 5.2, io)) };
   const pour = (t % 1.7) / 1.7; const kx = lerp(-90, 120, Math.floor(t / 1.7) % 3 / 2);
   return (<AbsoluteFill><Frame bg="#1a1210">
-    <Kitchen ironUp={false} t={t} v={v} mid={<Trio t={t} T={T} v={v} beka={{ expr: 'grin', arms: [{ hand: [kx - 40, 500], pose: 'cup_grip', item: 'cup' }, { hand: [100, 545], pose: 'relaxed' }] }} />}
-      front={<Layer v={v} f={1.06}>{Array.from({ length: 3 }, (_, i) => <g key={i}>{Array.from({ length: 3 }, (_, j) => { const p = (t * .6 + j / 3 + i * .2) % 1; return <ellipse key={j} cx={820 + i * 260 + Math.sin(p * 8 + i) * 20} cy={1400 - p * 300} rx={30 + p * 30} ry={20 + p * 20} fill="#fff" opacity={.22 * (1 - p)} />; })}</g>)}
-        <path d={`M${1150 + kx - 60},${1290} q-10,60 ${-20},${120}`} stroke="#cfe6ff" strokeWidth={8} opacity={pour < .7 ? .6 : 0} fill="none" /></Layer>} />
+    <Kitchen ironUp={false} t={t} v={v} mid={<Trio t={t} T={T} v={v} beka={{ expr: 'grin', arms: [{ hand: [-96, 545], pose: 'relaxed' }, { hand: [lerp(120, 250, ease(t, .2, .7)), lerp(520, 380, ease(t, .2, .7))], pose: 'presenting', view: 'palm' }] }} />}
+      front={<><Layer v={v} f={1.06}>{Array.from({ length: 3 }, (_, i) => <g key={i}>{Array.from({ length: 3 }, (_, j) => { const p = (t * .6 + j / 3 + i * .2) % 1; return <ellipse key={j} cx={820 + i * 260 + Math.sin(p * 8 + i) * 20} cy={1400 - p * 300} rx={30 + p * 30} ry={20 + p * 20} fill="#fff" opacity={.22 * (1 - p)} />; })}</g>)}
+        </Layer></>} />
   </Frame>
-    <Tag t={t} at={1.2} x={40} y={420} name="АЛИХАН" note="всё объясняет логикой" col="#ff9a7a" />
-    <Tag t={t} at={1.9} x={380} y={600} name="БЕКА" note="шутит, пока может" col="#7fb2ff" />
-    <Tag t={t} at={2.6} x={640} y={330} name="ДИАС" note="пишет «ок» вместо чувств" col="#ffd27a" />
   </AbsoluteFill>);
 };
 
@@ -148,34 +237,71 @@ export const WatchShot: React.FC<ShotP> = ({ t, T }) => {
       <g opacity={t > .7 && t < 1.7 ? 1 : 0}><CloseArm a={[lerp(760, 300, sw), lerp(620, 420, sw)]} w={[lerp(420, -20, sw), lerp(300, 110, sw)]} r={120} cuff={.5} sleeve={LOOKS.beka.top} skin={LOOKS.beka.skin} pose="phone_tap" view="back" flip={1} lt={lightOf({})} id="wb" /></g>
     </g>
     {t > 1.2 && <g opacity={win(t, 1.2, 1.4)}><circle cx={630} cy={860} r={230} fill="none" stroke="#ff6b6b" strokeWidth={4} opacity={.0} /></g>}
-  </Frame></AbsoluteFill>);
+  </Frame><BekaTag t={t} a={1.9} b={4.0} /></AbsoluteFill>);
 };
 
-// ── 6. АЛИХАН: формулы, Бека ставит доширак прямо на клавиатуру ──
+// ── 6. АЛИХАН (v16: «не рассказывай — покажи»): экран ноутбука — учебный портал, рубежка завтра в 9:00 → тетрадь, пишет формулу ──
+const NOTE = 'lim sin x / x = 1';
 export const AlikShot: React.FC<ShotP> = ({ t, T }) => {
-  const v: View = { cx: 470, cy: 960, z: lerp(1.05, 1.12, t / 3.4) }; const put = ease(t, .9, 1.4);
-  return (<AbsoluteFill><Frame bg="#1a1210">
-    <Kitchen ironUp={false} t={t} v={v} noTable mid={<Layer v={v}><Person who="alik" x={640} y={880} s={1} pose="sit" t={t} hx={-.55} expr="annoyed" talk={tk('alik', T)} seed={2} arms={[{ hand: [-210, 300], pose: 'relaxed', curlAdd: 10 }, { hand: [-130, 330], pose: 'relaxed', curlAdd: 10 }]} />
-      <g transform={`translate(${lerp(760, 470, put)},${lerp(1100, 1240, put)})`}><path d="M-80,0 L80,0 L66,120 L-66,120Z" fill="#c8202c" /><ellipse rx={78} ry={18} fill="#e8c87a" /><path d="M-80,0 L80,0 L80,14 L-80,14Z" fill="#f5d04a" />
-        <g opacity={1 - win(t, 1.6, 2.0)}><CloseArm a={[340, 40]} w={[96, 60]} r={34} cuff={.5} sleeve={LOOKS.beka.top} skin={LOOKS.beka.skin} pose="cup_grip" view={100} flip={1} lt={lightOf({})} id="bk" /></g></g></Layer>} />
-  </Frame></AbsoluteFill>);
+  const sw = 2.6; const scroll = ease(t, .3, 2.2, io) * 120; const [hx, hy] = handheld(t, 2, 'al'); const n = Math.floor(clamp((t - sw - .1) / 1.3) * NOTE.length); // v16b: «сначала просто спиной» — монитор + Алихан со спины, потом крупно лицо («думает»)
+  if (t < sw) return (<AbsoluteFill style={{ background: '#0c0e14' }}>{/* v16c: «дизайн плохой, тексты лезут друг в друга» — одна вкладка, без прокрутки под шапку, курсор на полях */}
+    <div style={{ position: 'absolute', left: 90 + hx, top: 300 + hy, width: 900, height: 880, transform: `scale(${lerp(1, 1.05, t / sw)}) rotate(-1.5deg)`, background: '#f4f6fa', borderRadius: 18, overflow: 'hidden', boxShadow: '0 0 160px rgba(140,190,255,.35)', border: '14px solid #1c1f27' }}>
+      <div style={{ height: 64, background: '#e3e7ee', display: 'flex', alignItems: 'center', gap: 12, padding: '0 22px', fontFamily: 'Int', fontSize: 24, color: '#333', fontWeight: 600 }}>
+        {['#ff5f57', '#febc2e', '#28c840'].map(c => <div key={c} style={{ width: 16, height: 16, borderRadius: 8, background: c }} />)}
+        <div style={{ marginLeft: 16, padding: '8px 18px', borderRadius: 10, background: '#fff' }}>Moodle · Высшая математика</div></div>
+      <div style={{ padding: '44px 60px', fontFamily: 'Int' }}>
+        <div style={{ fontSize: 26, color: '#1d3fa8', fontWeight: 700, letterSpacing: 1 }}>1 КУРС · ВЫСШАЯ МАТЕМАТИКА</div>
+        <div style={{ fontSize: 60, fontWeight: 800, color: '#111', marginTop: 14, lineHeight: 1.05 }}>Рубежный контроль №1</div>
+        <div style={{ display: 'inline-block', marginTop: 22, padding: '12px 22px', background: '#ffe2e0', color: '#c62828', fontSize: 34, fontWeight: 800, borderRadius: 10 }}>завтра 09:00 · осталось 13 ч</div>
+        <div style={{ marginTop: 34 }}>{['Замечательные пределы', 'Производная сложной функции', 'Интеграл по частям', 'Ряды Тейлора'].map((x, i) => { const done = i === 0 || (i === 1 && t > 1.4);
+          return <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 18, fontSize: 34, color: done ? '#888' : '#222', padding: '14px 0', borderBottom: '2px solid #e2e6ee' }}>
+            <div style={{ width: 34, height: 34, borderRadius: 8, border: '3px solid ' + (done ? '#2e9b5a' : '#9aa3b2'), background: done ? '#2e9b5a' : 'transparent', color: '#fff', fontSize: 26, lineHeight: '30px', textAlign: 'center', flexShrink: 0 }}>{done ? '✓' : ''}</div>
+            <span style={{ textDecoration: done ? 'line-through' : 'none' }}>{x}</span></div>; })}</div>
+        <div style={{ fontFamily: 'JBM', fontSize: 38, color: '#1d3fa8', marginTop: 34 }}>lim<sub style={{ fontSize: 22 }}>x→0</sub> sin x / x = 1</div></div></div>
+    <div style={{ position: 'absolute', left: lerp(900, 820, ease(t, .4, 1.4)) + hx, top: lerp(760, 830, ease(t, .4, 1.4)) + hy, width: 0, height: 0, borderLeft: '20px solid transparent', borderTop: '36px solid #111', transform: 'rotate(-25deg)', filter: 'drop-shadow(0 0 2px #fff)' }} />
+    <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}><RigDefs id="rimCold" rim="#cfe4ff" />
+      <ellipse cx={540} cy={1000} rx={700} ry={600} fill="#bfe0ff" opacity={.12} /><Back who="alik" x={560 + hx * 1.5} y={1480} s={1.75} t={t} turn={Math.sin(t * .9) * .25} /></svg>
+  </AbsoluteFill>);
+  const lt = t - sw;
+  return (<AbsoluteFill><Frame bg="#0c0e14">
+    <g style={{ filter: 'blur(14px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 700, cy: 820, z: 1.4 }} /></g><rect width={1080} height={1920} fill="#000" opacity={.35} />
+    <Person who="alik" x={540 + hx} y={820 + hy} s={1.85} t={t} hx={.35} expr="focus" talk={tk('alik', T)} seed={2} look={lt < 1.2 ? [.6, .2] : [.2, -.5]} L={{ dark: .25, tv: .6 }} rimId="rimCold"
+      arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />
+  </Frame><AlikTag t={t} a={sw + .3} b={sw + 2.8} /></AbsoluteFill>);
 };
 
 // ── 7. ДЕДУШКИНЫ ЧАСЫ: заводит, подносит к уху ──
 export const GrandpaShot: React.FC<ShotP> = ({ t, T }) => {
-  const ear = ease(t, 1.8, 2.6); const v: View = { cx: 560, cy: 900, z: 1.5 };
-  return (<AbsoluteFill><Frame bg="#1a1210">
+  // v12: «руки пропали, когда часы рассматривал» — крупный план как у часов Беки (CloseArm): рука поперёк кадра, часы на ремешке, другая рука заводит
+  if (t < 1.8) return (<AbsoluteFill><Frame bg="#1a1210">
     <g style={{ filter: 'blur(6px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 900, cy: 800, z: 1.1 }} noTable /></g>
     <rect width={1080} height={1920} fill="#1a0c06" opacity={.3} />
-    <Person who="alik" x={600} y={760} s={1.6} t={t} hx={-.15} tilt={lerp(0, -5, ear)} expr={tk('alik', T) ? 'focus' : 'neutral'} talk={tk('alik', T)} seed={2}
-      look={ear > .5 ? [-.4, .9] : [-.6, 0]} arms={[{ hand: [lerp(-96, -10, ear), lerp(545, 300, ear)], pose: ear > .4 ? 'watch_check' : 'relaxed', view: ear > .4 ? 'back' : undefined }, { hand: [100, 545], pose: 'relaxed' }]} />
-    {/* циферблат крупно, вставкой */}
-    <g transform="translate(300,1450)" opacity={win(t, 2.8, 3.1)}>
-      <circle r={180} fill="#d8c08a" stroke="#6a5030" strokeWidth={14} /><circle r={160} fill="#f6efe0" />
-      {Array.from({ length: 12 }, (_, i) => <rect key={i} x={-4} y={-150} width={8} height={24} fill="#3a2a1a" transform={`rotate(${i * 30})`} />)}
-      <text y={-60} textAnchor="middle" fontFamily="Mont" fontWeight={700} fontSize={22} fill="#6a5030">ПОБЕДА</text>
-      <path d={`M0,0 L0,-100`} stroke="#222" strokeWidth={8} strokeLinecap="round" transform="rotate(-6)" /><path d="M0,0 L0,-130" stroke="#222" strokeWidth={5} strokeLinecap="round" transform="rotate(60)" />
-      <path d="M0,20 L0,-140" stroke="#c0392b" strokeWidth={3} transform={`rotate(${Math.floor(t) * 6})`} /><circle r={10} fill="#222" /></g>
+    <Person who="alik" x={600} y={760} s={1.6} t={t} hx={-.15} expr={tk('alik', T) ? 'focus' : 'neutral'} talk={tk('alik', T)} seed={2} look={[-.4, .5]}
+      arms={[{ hand: [50, 270], pose: 'watch_check', view: 'back' }, { hand: [96, 545], pose: 'relaxed' }]} />{/* v16c: «рука нормально, как ранее, и видны часы» */}
+  </Frame></AbsoluteFill>);
+  const [hx, hy] = handheld(t, 4, 'gp'); const tw = t > 2.1 && t < 3.6 ? Math.sin(t * 14) * 8 : 0; const sec = Math.floor(t * 2) * 6;
+  return (<AbsoluteFill><Frame bg="#140e0c">
+    <g style={{ filter: 'blur(14px)' }}><Kitchen ironUp={false} t={t} v={{ cx: 900, cy: 900, z: 1.4 }} noTable /></g>
+    <rect width={1080} height={1920} fill="#000" opacity={.35} />
+    <g transform={`translate(${470 + hx},${880 + hy}) rotate(-8)`}>
+      <CloseArm a={[-640, 10]} w={[330, -6]} r={190} cuff={.36} sleeve={LOOKS.alik.top} skin={LOOKS.alik.skin} pose="watch_check" view="back" flip={-1} lt={lightOf({})} id="ga" band="#5a3a20">
+        <g transform="rotate(90)">
+          {/* v12: по фото пользователя — «Победа»: стальной корпус, кремовый циферблат, арабские цифры, малая секундная стрелка вместо «6» */}
+          <defs><linearGradient id="pbCase" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#eef0f2" /><stop offset=".45" stopColor="#9aa0a6" /><stop offset="1" stopColor="#5d6268" /></linearGradient>
+            <radialGradient id="pbDial" cx=".45" cy=".4" r=".7"><stop offset="0" stopColor="#f3e9cf" /><stop offset="1" stopColor="#d9c8a0" /></radialGradient></defs>
+          {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([u, v], i) => <rect key={i} x={u * 62 - 9} y={v * 112 - 16} width={18} height={32} rx={6} fill="url(#pbCase)" />)}
+          <circle r={122} fill="url(#pbCase)" /><rect x={118} y={-15} width={20} height={30} rx={5} fill="url(#pbCase)" />{[0, 1, 2, 3].map(i => <rect key={i} x={121 + i * 4} y={-15} width={1.5} height={30} fill="#55595e" />)}
+          <circle r={106} fill="url(#pbDial)" /><circle r={99} fill="none" stroke="#3a2e22" strokeWidth={1.2} /><circle r={91} fill="none" stroke="#3a2e22" strokeWidth={1.2} />
+          {Array.from({ length: 60 }, (_, i) => <rect key={i} x={-.7} y={-99} width={1.4} height={8} fill="#3a2e22" transform={`rotate(${i * 6})`} />)}
+          {[1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12].map(n => { const an = n * 30 / 57.3; return <text key={n} x={Math.sin(an) * 72} y={-Math.cos(an) * 72 + 9} textAnchor="middle" fontFamily="Georgia, serif" fontWeight={700} fontSize={26} fill="#2a2018">{n}</text>; })}
+          <text y={-34} textAnchor="middle" fontFamily="Rub" fontWeight={600} fontSize={13} fill="#2a2018" letterSpacing={1}>ПОБЕДА</text>
+          <g transform="translate(0,46)"><circle r={22} fill="#e6d8b5" stroke="#3a2e22" strokeWidth={1.2} />{Array.from({ length: 12 }, (_, i) => <rect key={i} x={-.6} y={-21} width={1.2} height={4} fill="#3a2e22" transform={`rotate(${i * 30})`} />)}
+            <path d="M0,4 L0,-18" stroke="#1a1410" strokeWidth={1.8} transform={`rotate(${sec})`} /><circle r={2.5} fill="#1a1410" /></g>
+          <path d="M0,8 L0,-60" stroke="#1a1410" strokeWidth={6} strokeLinecap="round" transform="rotate(-4)" /><path d="M0,10 L0,-86" stroke="#1a1410" strokeWidth={4} strokeLinecap="round" transform="rotate(118)" /><circle r={7} fill="#1a1410" />
+          <ellipse cx={-34} cy={-52} rx={44} ry={16} fill="#fff" opacity={.2} transform="rotate(-30)" /></g></CloseArm>
+      {/* другая рука заводит часы за головку */}
+      <CloseArm a={[700, 520]} w={[lerp(440, 410, ease(t, 1.8, 2.1)), 110 + tw * .3]} r={110} cuff={.5} sleeve={LOOKS.alik.top} skin={LOOKS.alik.skin} pose="pinch" view="3q" flip={1} wrist={tw} lt={lightOf({})} id="gb" />
+    </g>
   </Frame></AbsoluteFill>);
 };
 
@@ -201,7 +327,7 @@ export const ChatShot: React.FC<ShotP> = ({ t, T, clock }: any) => {
         { side: 'in', text: ['Уже в такси 🚕'], at: .6, time: '19:59' },
         { side: 'in', text: ['Буду у кафе на Арбате', 'через полчаса'], at: 1.2, time: '19:59' },
         { side: 'out', text: ['Ок, выхожу через 5 минут 🙂'], at: 5.5, time: '20:00', st: 'sent', stAt: [[6.0, 'read']] },
-      ]} typing={{ text: conf, a: 1.6, b: 3.1, del: [3.4, 4.2], text2: 'Ок, выхожу через 5 минут 🙂', a2: 4.4, b2: 5.3 }} />
+      ]} typing={{ text: conf, a: 1.6, b: 3.1, del: [3.4, 4.2], text2: 'Ок, выхожу через 5 минут 🙂', a2: 4.4, b2: 5.3, clear: 5.5 }} />
     </g>
     {/* палец зависает над «отправить» */}
     {t > 6.0 && t < 6.5 && <circle cx={850} cy={1590} r={50} fill="#e6b08a" opacity={.0} />}
@@ -222,6 +348,6 @@ export const BurnShot: React.FC<ShotP> = ({ t, T }) => {
       <Person who="dias" x={1760} y={810} s={.95} t={t} hx={-.05} look={[-.3, .95]} expr={t > .5 ? 'shock' : 'focus'} talk={tk('dias', T)} seed={1}
         arms={[{ hand: hp, pose: hold ? 'fist' : 'point_down' }, { hand: [100, 440], pose: 'relaxed' }]} />
     </Layer>} />
-  </Frame></AbsoluteFill>);
+  </Frame><DiasTag t={t} a={.4} b={2.8} /></AbsoluteFill>);
 };
 

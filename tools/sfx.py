@@ -108,6 +108,8 @@ def lib_sound(c):
     x = np.frombuffer(raw, dtype=np.float32).astype(np.float64)
     if c.get("offset"):  # начать звук не с начала (длинные атмосферы), с плавным входом 50 мс
         x = x[int(c["offset"] * SR):].copy(); x[:int(.05 * SR)] *= np.linspace(0, 1, int(.05 * SR))[:len(x)]
+    if c.get("fin"):  # плавный вход за fin секунд (нарастающий гул)
+        k = min(len(x), int(c["fin"] * SR)); x = x.copy(); x[:k] *= np.linspace(0, 1, k) ** 1.5
     rate = c.get("rate", 1.0)
     if rate != 1.0:
         x = np.interp(np.arange(0, len(x), rate), np.arange(len(x)), x)
@@ -125,6 +127,12 @@ def gen(c):
         n = int(d * SR); t = np.arange(n) / SR; f = c.get("freq", 440.0) * p
         x = np.sin(2 * np.pi * f * t) + 0.28 * np.sin(2 * np.pi * 4.0 * f * t) * np.exp(-t * 30) + 0.12 * np.sin(2 * np.pi * 10 * f * t) * np.exp(-t * 60)
         return x * np.minimum(1, t / 0.002) * np.exp(-t * 6.5)
+    if ty == "scratch":  # зажёванная пластинка: быстрый спуск высоты «вжжик» + шорох иглы
+        d = d or 0.5
+        n = int(d * SR); t = np.arange(n) / SR; f = 900 * p * np.exp(-t * 7) + 60
+        ph = 2 * np.pi * np.cumsum(f) / SR; x = 0.6 * np.sign(np.sin(ph)) * 0.5 + 0.5 * np.sin(ph * 2.01)
+        x = x * (0.6 + 0.4 * np.sin(2 * np.pi * 18 * t)) + 0.25 * band(noise(n), 1500, 6000)
+        return x * np.minimum(1, t / 0.004) * np.exp(-t * 4)
     if ty == "step":
         n = int(0.09 * SR)
         x = lowpass(noise(n), 0.08) * 3 + 0.6 * sweep(120 * p, 60 * p, 0.09)
@@ -216,7 +224,7 @@ def gen(c):
         n = int(d * SR)
         t = np.arange(n) / SR
         x = np.sin(2 * np.pi * 55 * p * t) + 0.5 * np.sin(2 * np.pi * 82.5 * p * t + np.sin(t * 2)) + 0.3 * lowpass(noise(n), 0.01) * 6
-        e = np.minimum(1, t / 0.8) * np.minimum(1, (d - t) / 0.3)
+        e = np.minimum(1, t / c.get("attack", 0.8)) ** 1.5 * np.minimum(1, (d - t) / c.get("release", 0.3))  # attack: нарастание (гул)
         return x * e * 0.35
     if ty == "pop":
         n = int(0.12 * SR)

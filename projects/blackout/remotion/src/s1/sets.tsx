@@ -1,9 +1,11 @@
 // «Блэкаут» с.1 v6 — декорации 2.5D: слои с параллаксом (стена · герои · стол · передний план), свет люстры, жизнь фона.
+import { CookTV } from './cook';
 import React, { useId } from 'react';
 import { clamp, lerp, mix, noise } from '../anim';
 import { Wisps } from './props';
 import { Almaty, CityP } from './almaty';
 import { NoodleCup } from './props';
+import { PImg, usePlates } from './plates';
 
 const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 export type View = { cx: number; cy: number; z: number; dx?: number; dy?: number; rot?: number };
@@ -68,8 +70,8 @@ const Room: React.FC<{ v: View; dk: (c: string) => string; id: string; dark: num
     <g stroke={dk('#2a1810')} strokeWidth={3} opacity={.45}>{Array.from({ length: 30 }, (_, i) => { const X = RX0 + i * 70; return <path key={i} d={`M${S(X, RFY, FB)} L${S(X, RFY, FF)}`} />; })}
       {fs.map((f, i) => <path key={'c' + i} d={`M${S(RX0, RFY, f)} L${S(RX1, RFY, f)}`} />)}</g>
     {/* дорожка-палас у стола */}
-    <path d={pts([S(650, RFY, 1.0), S(1650, RFY, 1.0), S(1650, RFY, 1.16), S(650, RFY, 1.16)])} fill={dk('#7a2a2a')} opacity={.85} />
-    <path d={pts([S(690, RFY, 1.01), S(1610, RFY, 1.01), S(1610, RFY, 1.15), S(690, RFY, 1.15)])} fill="none" stroke={dk('#d9a85a')} strokeWidth={5} />
+    <path d={pts([S(650, RFY, 1.04), S(1650, RFY, 1.04), S(1650, RFY, 1.2), S(650, RFY, 1.2)])} fill={dk('#7a2a2a')} opacity={.85} />
+    <path d={pts([S(690, RFY, 1.05), S(1610, RFY, 1.05), S(1610, RFY, 1.19), S(690, RFY, 1.19)])} fill="none" stroke={dk('#d9a85a')} strokeWidth={5} />
     <path d={pts([S(900, RFY, FB), S(1400, RFY, FB), S(1480, RFY, 1.2), S(820, RFY, 1.2)])} fill={city ? '#9fb8ff' : '#ffd9a0'} opacity={.07 * (1 - dark * .5)} />
     <path d={pts([S(600, RFY, .98), S(1700, RFY, .98), S(1800, RFY, 1.3), S(500, RFY, 1.3)])} fill="#ffcf8a" opacity={.1 * (1 - dark)} />
     {wall(RX0, -1)}{wall(RX1, 1)}
@@ -78,7 +80,7 @@ const Room: React.FC<{ v: View; dk: (c: string) => string; id: string; dark: num
 };
 
 // стол — коробка по точкам S: столешница с клеёнкой, кромка, ножки; дошираки стоят на столешнице
-const TABLE = { x0: 720, x1: 1580, fb: 1.025, ff: 1.12, y: 760 };
+const TABLE = { x0: 720, x1: 1580, fb: 1.065, ff: 1.16, y: 760 }; // v16b: стол, стулья и коврик — на .04 вперёд («холодос не открыть»)
 const Table3: React.FC<{ v: View; dk: (c: string) => string; id: string; t: number; boxes: number; spill: number; tr: number }> = ({ v, dk, id, t, boxes, spill, tr }) => {
   const S0 = Sx(v), S = (X: number, Y: number, f: number) => { const p = S0(X, Y, f); return [p[0] + tr, p[1]] as [number, number]; }; const { x0, x1, fb, ff, y } = TABLE;
   const legs = [[x0 + 30, fb + .005], [x1 - 30, fb + .005], [x0 + 30, ff - .005], [x1 - 30, ff - .005]];
@@ -99,9 +101,12 @@ const Table3: React.FC<{ v: View; dk: (c: string) => string; id: string; t: numb
   </g>);
 };
 
-export type KitchenP = { t: number; v: View; dark?: number; tvOn?: React.ReactNode; tvLight?: number; swing?: number; mid?: React.ReactNode; front?: React.ReactNode; fore?: React.ReactNode;
+export type KitchenP = { noTv?: boolean; t: number; v: View; dark?: number; tvOn?: React.ReactNode; tvLight?: number; swing?: number; mid?: React.ReactNode; front?: React.ReactNode; fore?: React.ReactNode;
   noTable?: boolean; boxes?: number; jetShadow?: number; monitor?: boolean; ironOn?: number; routerRed?: boolean; city?: { wave?: number; jet?: number }; spill?: number; tremble?: number; noIron?: boolean; noBoard?: boolean; ironUp?: boolean };
-export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLight = 0, swing = 0, mid, front, fore, noTable, boxes = 3, jetShadow = 0, monitor = true, ironOn = 1, routerRed, city, spill = 0, tremble = 0, noIron, noBoard, ironUp = true }) => {
+// v16b: до переключения на новости по телику идёт кулинарное шоу (S1 выставляет время ролика)
+export let KTV: number | null = null; export const setKtv = (x: number | null) => { KTV = x; };
+export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn: tvOn0, tvLight: tvL0 = 0, swing = 0, mid, front, fore, noTable, boxes = 3, jetShadow = 0, monitor = true, ironOn = 1, routerRed, city, spill = 0, tremble = 0, noIron, noBoard, ironUp = true, noTv }) => { usePlates(['city-lit.jpg', 'city-blackout.jpg']);
+  const tvOn = tvOn0 ?? (KTV != null && dark < .5 ? <CookTV t={KTV} /> : undefined); const tvLight = tvOn0 ? tvL0 : tvOn ? Math.max(tvL0, .35) : tvL0;
   const id = useId().replace(/:/g, ''); const v = K2N(vOld); const dk = (c: string) => mix(c, '#04060c', dark * .9);
   const sw = Math.sin(t * 2.4) * swing; const tr = tremble ? Math.sin(t * 61) * tremble * v.z * 6 : 0;
   const W0 = 820, W1 = 1300, WY0 = -60, WY1 = 700; // окно
@@ -126,7 +131,8 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
       {/* окно: откос (глубина проёма), рама, город */}
       <path d={`M${W0 - 40},${WY0 - 40} L${W1 + 40},${WY0 - 40} L${W1},${WY0} L${W0},${WY0}Z`} fill={dk('#cfc2a8')} /><path d={`M${W0 - 40},${WY0 - 40} L${W0},${WY0} L${W0},${WY1} L${W0 - 40},${WY1 + 30}Z`} fill={dk('#e2d6bc')} />
       <path d={`M${W1 + 40},${WY0 - 40} L${W1},${WY0} L${W1},${WY1} L${W1 + 40},${WY1 + 30}Z`} fill={dk('#b8aa90')} />
-      <svg x={W0} y={WY0} width={W1 - W0} height={WY1 - WY0} viewBox={`0 0 ${W1 - W0} ${WY1 - WY0}`}><CityView t={t} w={W1 - W0} h={WY1 - WY0} dark={city ? 0 : dark} wave={city?.wave ?? -1} jet={city?.jet ?? -1} pan={(v.dx || 0) * -.3 + (v.cx - 1150) * -.15} /></svg>
+      <svg x={W0} y={WY0} width={W1 - W0} height={WY1 - WY0} viewBox={`0 0 ${W1 - W0} ${WY1 - WY0}`}><CityView t={t} w={W1 - W0} h={WY1 - WY0} dark={city ? 0 : dark} wave={city?.wave ?? -1} jet={city?.jet ?? -1} pan={(v.dx || 0) * -.3 + (v.cx - 1150) * -.15} />{/* v16c: «две фотки одного окошка — в чём разница? Я уже говорил»: в кухонном окне тот же вид, что в кадре «смотрят в окно» (city-lit) */}
+        {!city && <><PImg src="city-lit.jpg" w={W1 - W0} h={WY1 - WY0} o={1 - dark} x={0} y={0} /><PImg src="city-blackout.jpg" w={W1 - W0} h={WY1 - WY0} o={dark} /></>}</svg>
       <rect x={W0} y={WY0} width={W1 - W0} height={WY1 - WY0} fill="none" stroke={dk('#f2eee6')} strokeWidth={20} />
       <path d={`M${(W0 + W1) / 2},${WY0} L${(W0 + W1) / 2},${WY1} M${W0},${WY0 + 260} L${W1},${WY0 + 260}`} stroke={dk('#f2eee6')} strokeWidth={14} />
       <path d={`M${W0 + 30},${WY0 + 40} L${W0 + 120},${WY0 + 40} L${W0 + 40},${WY0 + 200}Z`} fill="#fff" opacity={.06} />
@@ -203,15 +209,15 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
       front={<g transform="translate(1500,430) scale(.98,1)">
         <rect x={0} y={0} width={250} height={720} rx={18} fill={dk('#ecebe6')} /><rect x={0} y={0} width={20} height={720} rx={10} fill={dk('#d8d5cc')} /><rect x={0} y={260} width={250} height={8} fill={dk('#c6c2b8')} />
         <rect x={200} y={90} width={14} height={120} rx={7} fill={dk('#aaa59a')} /><rect x={200} y={300} width={14} height={170} rx={7} fill={dk('#aaa59a')} />
-        <circle cx={190} cy={250} r={14} fill={dk('#5aa0e8')} /><rect x={60} y={150} width={40} height={50} fill={dk('#f4f4f4')} />
+        <circle cx={190} cy={250} r={14} fill={dk('#5aa0e8')} /><rect x={60} y={430} width={40} height={50} fill={dk('#f4f4f4')} />
         <rect x={0} y={690} width={250} height={30} fill="#000" opacity={.12} />
-        <g transform="translate(40,410) rotate(-3)"><rect width={130} height={160} fill={dk('#f7f3ea')} /><rect width={130} height={36} fill={dk('#c8202c')} /><text x={65} y={26} textAnchor="middle" fontFamily="Rub" fontWeight={800} fontSize={20} fill="#fff">НОЯБРЬ</text>
+        <g transform="translate(42,62) rotate(-3) scale(.95)"><rect width={130} height={160} fill={dk('#f7f3ea')} /><rect width={130} height={36} fill={dk('#c8202c')} /><text x={65} y={26} textAnchor="middle" fontFamily="Rub" fontWeight={800} fontSize={20} fill="#fff">НОЯБРЬ</text>
           {Array.from({ length: 28 }, (_, i) => <rect key={i} x={10 + (i % 7) * 16} y={48 + Math.floor(i / 7) * 26} width={10} height={10} fill={dk(i === 20 ? '#c8202c' : '#999')} />)}<circle cx={65} cy={-4} r={9} fill={dk('#3a7bd5')} /></g></g>} />
     {/* v10: телевизор на угловой полке над холодильником (выше голов): коробка с боковиной */}
     <path d={pts([Sx(v)(1500, 70, .93), Sx(v)(1760, 70, .93), Sx(v)(1760, 70, 1.0), Sx(v)(1500, 70, 1.0)])} fill={dk('#7a5236')} />
     <Layer v={v} f={1.0}><rect x={1500} y={70} width={260} height={16} fill={dk('#5a3a26')} /></Layer>
     {/* v11: старый кинескопный телевизор — такой же, как на крупных планах: серебристый корпус, выпуклый экран, панель снизу, рожки */}
-    <Box v={v} x0={1515} x1={1740} y0={-128} y1={70} f0={.92} f1={.975} side={dk('#4e5158')} top={dk('#8d9098')}
+    {!noTv && <Box v={v} x0={1515} x1={1740} y0={-128} y1={70} f0={.92} f1={.975} side={dk('#4e5158')} top={dk('#8d9098')}
       front={<g transform="translate(1515,-128) scale(.995,1)">
         <path d="M113,-2 L-5,-52 M113,-2 L238,-56" stroke={dk('#b8bcc4')} strokeWidth={3} strokeLinecap="round" /><ellipse cx={113} cy={0} rx={18} ry={6} fill={dk('#2a2b30')} />
         <rect width={226} height={198} rx={12} fill={dk('#8a8d95')} /><rect width={226} height={4} rx={2} fill="#fff" opacity={.2} />
@@ -219,7 +225,7 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
         {tvOn && <svg x={17} y={16} width={192} height={134} viewBox="0 0 268 190" preserveAspectRatio="none"><defs><clipPath id={id + 'tvc'}><rect width={268} height={190} rx={24} /></clipPath></defs><g clipPath={`url(#${id}tvc)`}>{tvOn}</g></svg>}
         <rect x={17} y={16} width={192} height={134} rx={18} fill="#fff" opacity={.05} />
         {Array.from({ length: 4 }, (_, i) => <rect key={i} x={14} y={164 + i * 7} width={110} height={3} rx={1.5} fill={dk('#3a3c42')} />)}
-        {[168, 200].map(cx => <circle key={cx} cx={cx} cy={177} r={10} fill={dk('#3a3c42')} />)}{tvOn && <circle cx={142} cy={177} r={11} fill="#ff2a1a" opacity={.45} style={{ filter: 'blur(3px)' }} />}<circle cx={142} cy={177} r={4.5} fill={tvOn ? '#ff4a32' : '#2a1616'} stroke={tvOn ? '#ffb0a0' : 'none'} strokeWidth={1} /></g>} />
+        {[168, 200].map(cx => <circle key={cx} cx={cx} cy={177} r={10} fill={dk('#3a3c42')} />)}{tvOn && <circle cx={142} cy={177} r={11} fill="#ff2a1a" opacity={.45} style={{ filter: 'blur(3px)' }} />}<circle cx={142} cy={177} r={4.5} fill={tvOn ? '#ff4a32' : '#2a1616'} stroke={tvOn ? '#ffb0a0' : 'none'} strokeWidth={1} /></g>} />}
     {/* стул Алихана у стола */}
     <Layer v={v} f={.985}><g transform="translate(560,600)" fill={dk('#7a4a2c')}><rect x={10} y={0} width={20} height={550} /><rect x={210} y={0} width={20} height={550} /><rect x={0} y={20} width={240} height={150} rx={14} fill={dk('#8a5a3a')} />
       <rect x={0} y={300} width={240} height={22} rx={6} fill={dk('#9a6a44')} /><rect x={20} y={322} width={16} height={228} /><rect x={204} y={322} width={16} height={228} /><ellipse cx={120} cy={552} rx={150} ry={14} fill="#000" opacity={.25} /></g></Layer>
@@ -228,7 +234,7 @@ export const Kitchen: React.FC<KitchenP> = ({ t, v: vOld, dark = 0, tvOn, tvLigh
     {mid}
     {/* гладильная доска перед Диасом (по новой шкале: высота ≈ 0.9 м) */}
     <Layer v={v} f={1.03}>
-      {!noBoard && <g transform="translate(1300,740)"><IronBoard t={t} dk={dk} ix={noIron ? null : ironUp ? 95 : 190} ironOn={ironOn > .5 && dark < .5 ? 1 : 0} up={ironUp ? 1 : 0} burn={ironUp ? 1 : 0} /></g>}
+      {!noBoard && <g transform="translate(1620,740)"><IronBoard t={t} dk={dk} ix={noIron ? null : ironUp ? 95 : 190} ironOn={ironOn > .5 && dark < .5 ? 1 : 0} up={ironUp ? 1 : 0} burn={ironUp ? 1 : 0} /></g>}
     </Layer>
     {!noTable && <Table3 v={v} dk={dk} id={id} t={t} boxes={boxes} spill={spill} tr={tr} />}
     {front}

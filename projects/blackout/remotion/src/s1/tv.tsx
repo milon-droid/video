@@ -80,23 +80,24 @@ export const ToyShow: React.FC<{ t: number }> = ({ t }) => (<g>
 
 // плашка «ЭКСТРЕННЫЙ ВЫПУСК» + бегущая строка
 // v10: плашка «экстренно» с тревогой: пульс красного, бегущая «опасная» лента, блик, мигающий LIVE и «СРОЧНО»
-export const Lower: React.FC<{ t: number; ticker?: string; title?: string }> = ({ t, ticker = 'АНОМАЛЬНЫЕ ГРОЗЫ · ОТКЛЮЧЕНИЯ СВЕТА В ЕВРОПЕ · ВОЛГОГРАД · ЮГ РОССИИ · КАВКАЗ · ', title = 'ЭКСТРЕННЫЙ ВЫПУСК' }) => {
-  const pulse = .5 + .5 * Math.sin(t * 7); const sweep = ((t * .45) % 1.4) * TVW * 1.2 - 200; const blink = Math.floor(t * 2.5) % 2 === 0;
+// v14: panic — паника в графике: бегущая строка ×2,6, плашка мигает белым/красным, СРОЧНО чаще
+export const Lower: React.FC<{ t: number; ticker?: string; title?: string; panic?: number }> = ({ t, ticker = 'АНОМАЛЬНЫЕ ГРОЗЫ · ОТКЛЮЧЕНИЯ СВЕТА В ЕВРОПЕ · ВОЛГОГРАД · ЮГ РОССИИ · КАВКАЗ · ', title = 'ЭКСТРЕННЫЙ ВЫПУСК', panic = 0 }) => {
+  const pulse = .5 + .5 * Math.sin(t * (7 + panic * 12)); const sweep = ((t * (.45 + panic)) % 1.4) * TVW * 1.2 - 200; const blink = Math.floor(t * (2.5 + panic * 5)) % 2 === 0; const tsp = 220 * (1 + panic * 1.6);
   const fs = fit(title, 'Unb', 900, 52, TVW - 190 - 200 - 16, 'Lower'); // заголовок не вылезает за плашку
   return (<g>
     <defs><clipPath id="lwC"><rect y={560} width={TVW} height={110} /></clipPath><pattern id="lwHz" width={40} height={22} patternUnits="userSpaceOnUse" patternTransform={`translate(${-t * 80},0) skewX(-35)`}><rect width={20} height={22} fill="#ffd23a" /><rect x={20} width={20} height={22} fill="#111" /></pattern></defs>
     <rect y={538} width={TVW} height={22} fill="url(#lwHz)" />
-    <rect y={560} width={TVW} height={110} fill="#c4161c" /><rect y={560} width={TVW} height={110} fill="#ff3a3a" opacity={.35 * pulse} />
+    <rect y={560} width={TVW} height={110} fill="#c4161c" /><rect y={560} width={TVW} height={110} fill={panic && !blink ? '#fff' : '#ff3a3a'} opacity={panic && !blink ? .22 : .35 * pulse} />
     <g clipPath="url(#lwC)"><rect x={sweep} y={540} width={120} height={150} fill="#fff" opacity={.18} transform={`skewX(-20)`} /></g>
-    <rect x={20} y={578} width={150} height={74} rx={8} fill={blink ? '#fff' : '#ffd23a'} /><text x={95} y={628} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={fit('СРОЧНО', 'Unb', 900, 30, 130, 'srochno')} fill="#c4161c">СРОЧНО</text>
+    <rect x={20} y={578} width={150} height={74} rx={8} fill={blink ? '#fff' : '#ffd23a'} /><text x={95} y={628} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={Math.min(26, fit('СРОЧНО', 'Unb', 900, 30, 126, 'srochno'))} textLength={122} lengthAdjust="spacingAndGlyphs" fill="#c4161c">СРОЧНО</text>
     <text x={190} y={634} fontFamily="Unb" fontWeight={900} fontSize={fs} fill="#fff">{title}</text>
     <rect x={TVW - 180} y={580} width={140} height={70} fill="#fff" /><circle cx={TVW - 152} cy={615} r={11} fill="#c4161c" opacity={blink ? 1 : .25} /><text x={TVW - 98} y={628} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={fit('LIVE', 'Unb', 900, 30, 80, 'live')} fill="#c4161c">LIVE</text>
     <rect y={670} width={TVW} height={90} fill="#0b0e18" /><rect x={60} y={676} width={140} height={60} rx={8} fill="#ffd23a" /><text x={130} y={718} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={32} fill="#0b0e18">20:02</text>
-    <svg x={214} y={670} width={TVW - 214 - 60} height={90}><text x={TVW - (t * 220) % 2600} y={60} fontFamily="Int" fontWeight={800} fontSize={44} fill="#ffd23a">{ticker + ticker}</text></svg>
+    <svg x={214} y={670} width={TVW - 214 - 60} height={90}><text x={TVW - (t * tsp) % 2600} y={60} fontFamily="Int" fontWeight={800} fontSize={44} fill="#ffd23a">{ticker + ticker}</text></svg>
   </g>); };
 
 // студия: диктор за столом
-export const Studio: React.FC<{ t: number; talk?: boolean; expr?: any; paper?: number; look?: [number, number] }> = ({ t, talk, expr = 'neutral', paper = 0, look }) => (<g>
+export const Studio: React.FC<{ t: number; talk?: boolean; expr?: any; paper?: number; look?: [number, number]; sh?: number }> = ({ t, talk, expr = 'neutral', paper = 0, look, sh = 0 }) => (<g>
   <defs><radialGradient id="stBg" cx=".5" cy=".4" r=".8"><stop offset="0" stopColor="#2a4a9a" /><stop offset="1" stopColor="#060c24" /></radialGradient></defs>
   <rect width={TVW} height={TVH} fill="url(#stBg)" />
   {Array.from({ length: 9 }, (_, i) => <rect key={i} x={((i * 130 + t * 40) % 1170) - 40} y={0} width={4 + (i % 3) * 3} height={TVH} fill="#5a8aff" opacity={.12 + .06 * Math.sin(t * 2 + i)} />)}
@@ -107,7 +108,7 @@ export const Studio: React.FC<{ t: number; talk?: boolean; expr?: any; paper?: n
     <path d="M-120,0 L120,0 M0,-120 L0,120" stroke="#5a8aff" strokeWidth={3} opacity={.3} />
     <g transform={`rotate(${t * 120})`}><path d="M0,0 L150,0 A150,150 0 0 0 106,-106Z" fill="#5a8aff" opacity={.25} /></g>
     {[[60, -40], [-70, 50], [30, 90]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={7} fill="#ff4a4a" opacity={.5 + .5 * Math.sin(t * 5 + i * 2)} />)}</g>
-  <Person who="anchor" x={430} y={250} s={.8} t={t} talk={talk} expr={expr} look={look} L={{ tv: 0 }} seed={4}
+  <Person who="anchor" x={430 + noise('as', t, 11) * 16 * sh} y={250 + noise('at', t, 11) * 8 * sh + Math.sin(t * 9) * 3 * sh} s={.8} t={t} talk={talk} expr={expr} look={look} L={{ tv: 0 }} seed={4}
     arms={[{ hand: [-110, 420], pose: 'relaxed', view: 'back' }, { hand: [lerp(120, 50, paper), lerp(430, 280, paper)], pose: paper > 0 ? 'paper_grip' : 'relaxed', view: paper > 0 ? undefined : 'back', item: paper > 0 ? 'paper' : undefined }]} />
   <path d="M0,520 L1080,520 L1080,760 L0,760Z" fill="#0d1a3a" /><path d="M0,520 L1080,520" stroke="#5a8aff" strokeWidth={4} opacity={.6} />
   {paper > 0 && paper < 1 && <g transform={`translate(${lerp(1100, 640, paper)},${lerp(300, 400, paper)})`}><rect x={-60} y={-80} width={120} height={160} fill="#f4f1ea" /><ellipse cx={80} cy={0} rx={60} ry={30} fill="#d8a080" /></g>}
@@ -194,3 +195,9 @@ export const TvFrame: React.FC<{ children: React.ReactNode; x: number; y: number
       {Array.from({ length: 76 }, (_, i) => <rect key={i} y={i * 10} width={W} height={3} fill="#000" opacity={.12} />)}
       <rect width={W} height={H} fill="url(#crtVig)" /><rect width={W} height={H} fill="url(#crtGl)" /></g></svg>
   </g>); };
+
+// v14: сбой картинки в эфире — сдвинутые полосы, цветные расслоения, «снег»; k — сила 0…1
+export const Glitch: React.FC<{ t: number; k: number }> = ({ t, k }) => { const f = Math.floor(t * 30); const on = k > 0 && (hash(f * .37) < .18 + .3 * k);
+  if (!on) return null; return (<g>{Array.from({ length: 5 }, (_, i) => { const y = hash(f + i * 7.1) * TVH, h = 8 + hash(f * 3 + i) * 70, dx = (hash(f + i * 1.3) - .5) * 160 * k;
+    return <g key={i}><rect x={dx} y={y} width={TVW} height={h} fill={i % 2 ? '#00e5ff' : '#ff2050'} opacity={.28} style={{ mixBlendMode: 'screen' } as any} /><rect x={-dx} y={y + h * .4} width={TVW} height={h * .3} fill="#fff" opacity={.2} /></g>; })}
+    <rect width={TVW} height={TVH} fill="#fff" opacity={.05 + .08 * hash(f)} /></g>); };

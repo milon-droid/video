@@ -8,7 +8,7 @@ import { Kitchen, CityView, Layer, View, Hallway } from './sets';
 import { ChatScreen } from './ui';
 import { Studio, Lower, TvFrame, MapNews } from './tv';
 import { Back } from './ShotsB';
-import { Trio } from './ShotsA';
+import { Trio, AlikNote } from './ShotsA';
 import { CLUE_TOTAL } from './timeline.mjs';
 import { usePlates, Cam, Landmark, WaveCity, Districts, softOff } from './plates';
 
@@ -17,8 +17,8 @@ export const Off: React.FC<ShotP> = ({ t, T }) => {
   if (t < .8) return (<AbsoluteFill><Frame bg="#04060c"><TvFrame x={76} y={430} s={.86} collapse={win(t, .05, .78)}><Studio t={t} talk expr="worried" /><Lower t={t} /></TvFrame></Frame></AbsoluteFill>);
   const d1 = t > .8 ? 1 : 0, d2 = t > 1.05, d3 = t > 1.3; const dark = d3 ? 1 : d2 ? .8 : .55;
   // v11: реакции и диалог после блэкаута: вздрог → Бека про маму → Алихан «Тихо. Слушайте» (ладонь вверх, все замирают и смотрят вверх) → наезд на Диаса
-  const flinch = d3 ? Math.max(0, 1 - (t - 1.3) * 4) : 0; const hush = ease(t, 3.9, 4.3) * (1 - ease(t, 5.6, 6.0)); const push = ease(t, 5.4, 7.6, io);
-  const v: View = { cx: lerp(lerp(1180, 1000, hush), 1700, push), cy: lerp(1000, 900, push), z: lerp(lerp(.62, .7, ease(t, 1.2, 5.4)), 1.15, push), dx: lerp(lerp(200, -160, ease(t, 0, 5.4)) * (1 - hush), 0, push) + flinch * 14 * Math.sin(t * 60), dy: lerp(lerp(-80, 40, ease(t, 0, 5.4)), 0, push) };
+  const flinch = d3 ? Math.max(0, 1 - (t - 1.3) * 4) : 0; const hush = ease(t, 3.15, 3.5); const push = 0; // v14: короче, «Тихо. Слушайте» уходит в темноту волны
+  const v: View = { cx: lerp(lerp(1330, 1060, hush), 1700, push), cy: lerp(1000, 900, push), z: lerp(lerp(.6, .64, ease(t, 1.2, 5.4)) + hush * .06, 1.15, push), dx: lerp(lerp(60, -60, ease(t, 0, 5.4)) * (1 - hush), 0, push) + flinch * 14 * Math.sin(t * 60) /* v16c: Алихан стоит со всеми — в кадре */, dy: lerp(lerp(-80, 40, ease(t, 0, 5.4)), 0, push) };
   const ph = ease(t, 1.8, 2.6); const L = { dark }; const up: [number, number] = [0, -.9];
   return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
     <Kitchen t={t} v={v} routerRed dark={dark} monitor={!d1} ironOn={d3 ? 0 : 1} swing={.2 + flinch}
@@ -27,7 +27,7 @@ export const Off: React.FC<ShotP> = ({ t, T }) => {
         alik={{ expr: hush > .2 ? 'focus' : 'worried', hx: hush > .2 ? .2 : t > 1.8 ? .5 : .1, look: hush > .2 ? up : t > 1.8 ? [1, -.2] : [0, -.4], rimId: 'rimCold',
           arms: hush > .2 ? [{ hand: [-40, 340], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [150, lerp(420, 60, hush)], pose: 'stop', hint: [1, .6] }] : [{ hand: [-40, 340], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }}
         dias={{ expr: t > 5.4 ? 'sad' : hush > .5 ? 'worried' : 'shock', hx: t > 5.4 ? -.1 : -.3, look: hush > .5 ? up : t > 5.4 ? [0, .9] : [-.6, .2], rimId: 'rimCold', arms: [{ hand: [-40, 330], pose: 'phone_grip', item: 'phone', itemOn: ph, wrist: 30 }, { hand: [100, 545], pose: 'relaxed' }] }} />
-        <Layer v={v}>{ph > 0 && [[560 - 20, 800 + 310], [1150 - 60, 760 + 330], [1760 - 30, 600 + 310]].map(([x, y], i) => <PhoneGlow key={i} x={x} y={y} r={420} o={.5 * ph} />)}</Layer></>} />
+        <Layer v={v}>{ph > 0 && [[560 - 20, 800 + 310], [1150 - 60, 760 + 330], [1760 - 30, 600 + 310]].map(([x, y], i) => <PhoneGlow key={i} x={x} y={y} r={420} o={.5 * ph} />)}</Layer></>} front={<AlikNote v={v}  wet={1} />} />
   </Frame></AbsoluteFill>);
 };
 
@@ -63,27 +63,52 @@ export const Wave: React.FC<ShotP> = ({ t }) => {
 };
 
 // ── 27. «Я ИДУ»: Диас срывает куртку, свитер падает; Алихан в дверях ──
+// v16c: «2:15 кадр только на Диасе почти 10 секунд — меняй кадры: общий, средний, крупняки друзей, логично»
+const GoFace: React.FC<{ t: number; lt: number; T: number; who: 'beka' | 'alik'; look: [number, number] }> = ({ t, lt, T, who, look }) => { const [hx, hy] = handheld(t, 3, 'gf' + who);
+  return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
+    <g style={{ filter: 'blur(8px)' }}><Kitchen t={t} v={{ cx: who === 'beka' ? 1150 : 700, cy: 900, z: 1.2 }} dark={1} /></g>
+    <g transform={`translate(${540 + hx},${960 + hy}) scale(${lerp(1, 1.06, clamp(lt / 1.2))}) translate(-540,-960)`}>
+      <Person who={who} x={540} y={900} s={1.85} t={t} hx={look[0] * .4} expr={who === 'beka' ? 'worried' : 'focus'} talk={tk(who, T)} seed={who === 'beka' ? 3 : 2} look={look} L={{ dark: .9 }} rimId="rimCold"
+        arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} /></g>
+    <PhoneGlow x={540} y={1700} r={600} o={.25} />
+  </Frame></AbsoluteFill>); };
 export const Go: React.FC<ShotP> = ({ t, T }) => {
-  const alik = tk('alik', T); const grab = ease(t, .2, .8); const [hx, hy] = handheld(t, 4, 'go');
-  if (alik) return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
-    <rect x={260} y={200} width={560} height={1700} fill="#0c0e16" /><rect x={240} y={180} width={600} height={1740} fill="none" stroke="#1a1c26" strokeWidth={30} />
-    <Person who="alik" x={540 + hx} y={760 + hy} s={1.7} t={t} expr="annoyed" talk seed={2} look={[0, .1]} L={{ dark: 1 }} rimId="rimCold" arms={[{ hand: [-150, lerp(440, 370, ease(t, 3.4, 3.9))], pose: 'presenting' }, { hand: [90, 420], pose: 'phone_grip', item: 'phone', wrist: -30 }]} />
-    <PhoneGlow x={640} y={1500} r={700} o={.4} />
-  </Frame></AbsoluteFill>);
+  const grab = ease(t, 2.1, 2.7); const [hx, hy] = handheld(t, 4, 'go');
+  // 0–1.9 средний Диас «без связи» → 1.9–3.3 общий: хватает куртку, пацаны оборачиваются → 3.3–4.3 крупно Бека → 4.3–6.2 Диас ближе → 6.2–7.1 крупно Алихан → Диас «Третьего не будет»
+  if (t >= 1.9 && t < 3.3) { const v: View = { cx: 1380, cy: 980, z: lerp(.56, .6, (t - 1.9) / 1.4), dx: 0, dy: -40 }; const L = { dark: .9 };
+    return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff"><Kitchen t={t} v={v} routerRed dark={1} ironOn={0}
+      mid={<Trio t={t} T={T} v={v} L={L} beka={{ expr: 'worried', look: [1, 0], hx: .5, rimId: 'rimCold' }} alik={{ expr: 'worried', look: [1, -.1], hx: .5, rimId: 'rimCold' }}
+        dias={{ expr: 'focus', hx: -.3, look: [-.3, 0], rimId: 'rimCold', arms: [{ hand: [lerp(-330, -110, grab), lerp(300, 530, grab)], pose: 'fist', hint: [-1, .3] }, { hand: [110, 450], pose: 'phone_grip', item: 'phone', wrist: -20, hint: [1, .9] }] }} />} />
+    </Frame></AbsoluteFill>); }
+  if (t >= 3.3 && t < 4.3) return <GoFace t={t} lt={t - 3.3} T={T} who="beka" look={[.6, -.1]} />;
+  if (t >= 6.2 && t < 7.1) return <GoFace t={t} lt={t - 6.2} T={T} who="alik" look={[.6, -.1]} />;
+  const close = t >= 4.3 ? 1 : 0; const z = close ? lerp(1.15, 1.25, clamp((t - 4.3) / 3.9)) : 1;
   return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
     <g style={{ filter: 'blur(6px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 900, z: 1.1 }} dark={1} /></g>
-    <Person who="dias" x={540 + hx} y={800 + hy} s={1.6} t={t} hx={-.1} expr={t > 4 ? 'focus' : 'worried'} talk={tk('dias', T)} seed={1} look={[-.3, 0]} L={{ dark: .9 }} rimId="rimCold" outfit={grab > .9 ? 'jacket' : 'base'}
-      arms={[{ hand: [lerp(-330, -120, grab), lerp(300, 380, grab)], pose: 'fist', hint: [-1, .3] }, { hand: [90, 340], pose: 'phone_grip', item: 'phone', wrist: -30 }]} />
+    <g transform={`translate(540,${close ? 700 : 960}) scale(${z}) translate(-540,${close ? -700 : -960})`}>
+    <Person who="dias" x={540 + hx} y={800 + hy} s={1.6} t={t} hx={-.1} expr={t > 4 ? 'focus' : 'worried'} talk={tk('dias', T)} seed={1} look={[-.3, 0]} L={{ dark: .9 }} rimId="rimCold"
+      arms={[{ hand: close ? [-110, 530] : [-330, 300], pose: 'fist', hint: [-1, .3] }, { hand: [110, 450], pose: 'phone_grip', item: 'phone', wrist: -20, hint: [1, .9] }]} /></g> {/* v13: кисти не сводить у живота */}
     <PhoneGlow x={680} y={1340} r={700} o={.45} />
   </Frame></AbsoluteFill>);
 };
 
 // ── 28. ПРИЗНАНИЕ: «Ты мне очень нравишься» → не доставлено → вспышка сети → «Не выходи из дома» ──
+// v16c: «на телефоне кадре 8 секунд — с монтажом что-то придумай, чтобы не висели»: экран ↔ лицо Диаса в свете телефона
+const FACE_CUTS: [number, number, string, [number, number]][] = [[0, 1.3, 'focus', [0, .6]], [3.5, 4.5, 'worried', [0, .5]], [5.8, 6.4, 'shock', [0, .5]], [7.6, 99, 'sad', [0, .4]]];
+const PhoneFace: React.FC<{ t: number; lt: number; T: number; expr: string; look: [number, number]; flash: number }> = ({ t, lt, T, expr, look, flash }) => { const [hx, hy] = handheld(t, 2.5, 'pf');
+  return (<AbsoluteFill><Frame bg="#03050b" rim="#8fc8ff">
+    <g style={{ filter: 'blur(12px)' }}><Kitchen t={t} v={{ cx: 1700, cy: 800, z: 1.4 }} dark={1} /></g>
+    <g transform={`translate(${540 + hx},${700 + hy}) scale(${lerp(1, 1.07, clamp(lt / 2))}) translate(-540,-700)`}>
+      <Person who="dias" x={540} y={760} s={2.0} t={t} hx={-.05} expr={expr as any} talk={tk('dias', T)} seed={1} look={look} L={{ dark: .95 }} rimId="rimCold"
+        arms={[{ hand: [-60, 470], pose: 'relaxed' }, { hand: [50, 330], pose: 'phone_grip', item: 'phone', wrist: -20 }]} /></g>
+    <PhoneGlow x={600} y={1500} r={900} o={.55 + flash * .4} />
+  </Frame></AbsoluteFill>); };
 export const Confess: React.FC<ShotP> = ({ t, T }) => {
+  { const c = FACE_CUTS.find(([a, b]) => t >= a && t < b); if (c) return <PhoneFace t={t} lt={t - c[0]} T={T} expr={c[2]} look={c[3]} flash={t >= 4.6 && t < 4.8 ? 1 : 0} />; }
   const [hx, hy, hr] = handheld(t, 3, 'cf'); const fl = t >= 4.6 && t < 7.4; const flashK = t >= 4.6 && t < 4.8 ? 1 - (t - 4.6) * 5 : 0;
   return (<AbsoluteFill><Frame bg="#03050b">
     <g style={{ filter: 'blur(14px)' }}><Kitchen t={t} v={{ cx: 1600, cy: 900, z: 1.2 }} dark={1} /></g>
-    <g transform={`translate(${77 + hx},${-40 + hy}) rotate(${hr}) scale(1.25)`}>
+    <g transform={`translate(${125 + hx},${-30 + hy}) rotate(${hr}) scale(1.12)`}>{/* v16c: телефон чуть меньше — субтитр под ним, не на поле ввода */}
       <ChatScreen t={t} clock="20:03" net={0} flash={fl} msgs={[
         { side: 'out', text: ['Ок, выхожу через 5 минут 🙂'], at: -1, time: '20:00', st: 'read' },
         { side: 'out', text: ['Ты видела самолёт?', 'У вас нормально?'], at: -1, time: '20:01', st: 'fail' },
@@ -94,7 +119,7 @@ export const Confess: React.FC<ShotP> = ({ t, T }) => {
     </g>
     <rect width={1080} height={1920} fill="#bfe8ff" opacity={flashK * .5} />
   </Frame>
-    {t > 4.7 && t < 7.4 && <div style={{ position: 'absolute', left: 0, right: 0, top: 1760, textAlign: 'center', fontFamily: 'Rub', fontWeight: 700, fontSize: 40, color: '#7dffb0', textShadow: '0 2px 8px #000' }}>на полсекунды появилась сеть</div>}
+    {/* v16c: надпись «на полсекунды появилась сеть» убрана — это теперь слова рассказчика (n17) */}
   </AbsoluteFill>);
 };
 
