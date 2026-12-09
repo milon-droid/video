@@ -112,7 +112,7 @@ const S: Sc[] = [
     : <><Back n="bumstead" c="#7a5a10" /><Rays t={t} c="#ffe08a" /><Dots o={.18} /><B3 text={'MR.\nOLYMPIA'} y={150} s={250} c="#ffe08a" d="#6a3a00" u={t - T.now} />
       <div style={{ position: 'absolute', left: 80, top: 640, width: 920, height: 640, border: '12px solid #fff', borderRadius: 30, overflow: 'hidden', transform: `rotate(2deg) scale(${pop(clamp((t - T.now) / .35))})`, boxShadow: '0 30px 60px rgba(0,0,0,.6)' }}><Img src={staticFile('img/bumstead.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 25%' }} /></div><Emoji t={t} at0={T.mr + .3} e="🏆" x={880} y={1000} s={170} /><Chip text="📸 next to Chris Bumstead" x={60} y={110} u={t - T.now} /></> },
   // 16 · 13 стран за 40 дней — карточки-вспышки и счётчик, потом «ONE GUY.» с клонами
-  { from: L('count'), draw: (t, u) => { const per = (T.one - L('count')) / 13; const i = Math.min(12, Math.floor(u / per)); const uu = u % per;
+  { from: L('count'), draw: (t, u) => { const per = (T.one - L('count')) / 13; const i = Math.max(0, Math.min(12, Math.floor(u / per))); const uu = Math.max(0, u) % per;
     return t < T.one ? <><div style={{ ...FULL, background: ['#c8141e', '#1d5a9a', '#7a1b8a', '#0a7a4a'][i % 4] }} /><Rays t={t * 3} c="#fff" /><Dots o={.2} />
       <B3 text={`${i + 1}`} y={140} s={420} c={Y} d="#5a3a00" u={.5} />
       <div style={{ position: 'absolute', left: 140, top: 640, width: 800, height: 640, border: '14px solid #fff', borderRadius: 20, overflow: 'hidden', transform: `rotate(${(i % 2 ? 4 : -4)}deg) scale(${1.15 - .15 * eout(clamp(uu / .1))})`, boxShadow: '0 30px 60px rgba(0,0,0,.6)' }}>
