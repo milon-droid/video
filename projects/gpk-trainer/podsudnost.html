@@ -9,7 +9,7 @@
 <style>
 :root {
   --bg: #050807; --paper: #0a110f; --paper2: #08100d; --ink: #d3e6dc; --muted: #7f998d; --line: #1d2c27;
-  --accent: #6dffa0; --accent-soft: #0f2519; --warn: #ffb21e; --warn-soft: #2b2008;
+  --accent: #6dffa0; --accent-soft: #0f2519; --warn: #ffb21e; --warn-soft: #2b2008; --blue: #7cc4ff;
   --display: "Unbounded", "Segoe UI", system-ui, sans-serif; --text: "Golos Text", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
   color-scheme: dark;
 }
@@ -22,7 +22,7 @@ body { color: var(--ink); font: 16px/1.55 var(--text); overflow-x: clip; min-hei
 ::selection { background: rgba(109,255,160,.32); color: #fff }
 button, input, select { font: inherit; color: inherit }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
-.wrap { max-width: 640px; margin: 0 auto; padding: 24px 16px 80px; display: grid; gap: 16px }
+.wrap { max-width: 660px; margin: 0 auto; padding: 24px 16px 80px; display: grid; gap: 16px }
 h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-spacing: -.02em; text-shadow: 0 0 24px rgba(109,255,160,.25) }
 .sub { color: var(--muted); margin: 6px 0 0; font-size: 14px; font-family: var(--mono) }
 .warn { border: 1px solid #5a4512; background: var(--warn-soft); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin: 0 }
@@ -39,12 +39,18 @@ select:focus { border-color: var(--accent); outline: none }
 .seg input { position: absolute; opacity: 0; pointer-events: none }
 .seg label:has(input:checked) { background: var(--accent); color: #04140b }
 .seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px }
+.checks { display: grid; gap: 8px }
 .chk { display: flex; gap: 10px; align-items: center; cursor: pointer; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper2) }
 .chk input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; flex: none }
 .chk:has(input:checked) { border-color: #1f5a3a; background: var(--accent-soft) }
-.res h2 { font: 700 clamp(20px, 4vw, 26px)/1.25 var(--display); margin: 0; color: var(--accent); text-shadow: 0 0 18px rgba(109,255,160,.25) }
+.block { display: grid; gap: 8px; padding-top: 2px }
+.block + .block { border-top: 1px solid var(--line); padding-top: 14px }
+.res h2 { font: 700 clamp(19px, 3.8vw, 24px)/1.25 var(--display); margin: 0; color: var(--accent); text-shadow: 0 0 18px rgba(109,255,160,.25) }
+.res .where h2 { color: var(--blue); text-shadow: 0 0 18px rgba(124,196,255,.2) }
 .art { justify-self: start; font: 500 12px var(--mono); color: var(--accent); border: 1px solid #1f4a33; border-radius: 6px; padding: 2px 8px }
-.why b { color: var(--accent); font-weight: 600 }
+.where .art { color: var(--blue); border-color: #1f3a52 }
+.why b { font-weight: 600 }
+.note { margin: 0; border-left: 3px solid var(--warn); padding: 4px 0 4px 10px; font-size: 14px; color: #f0dcb4 }
 .foot { color: var(--muted); font-size: 12px; margin: 0 }
 </style>
 </head>
@@ -52,7 +58,7 @@ select:focus { border-color: var(--accent); outline: none }
 <div class="wrap">
   <header>
     <h1>Куда подавать иск?</h1>
-    <p class="sub">территориальная подсудность · ГПК РК</p>
+    <p class="sub">родовая и территориальная подсудность · ГПК РК</p>
   </header>
   <p class="warn">Учебный расчёт. Проверьте нормы в действующей редакции ГПК РК.</p>
 
@@ -62,9 +68,11 @@ select:focus { border-color: var(--accent); outline: none }
       <select id="kind" name="kind">
         <option value="other">Другое (долг, договор)</option>
         <option value="realty">Недвижимость</option>
-        <option value="alimony">Алименты</option>
+        <option value="alimony">Алименты на ребёнка</option>
         <option value="health">Вред здоровью</option>
         <option value="consumer">Защита прав потребителей</option>
+        <option value="corporate">Корпоративный спор (участник и ТОО / АО)</option>
+        <option value="invest">Инвестиционный спор с иностранным инвестором</option>
       </select>
     </div>
     <div>
@@ -74,12 +82,17 @@ select:focus { border-color: var(--accent); outline: none }
         <label><input type="radio" name="def" value="org">Юрлицо</label>
       </div>
     </div>
-    <label class="chk"><input type="checkbox" name="agreement">Есть соглашение сторон о суде</label>
+    <div class="checks">
+      <label class="chk"><input type="checkbox" name="agreement">Есть соглашение сторон о суде</label>
+      <label class="chk"><input type="checkbox" name="business">Обе стороны — ИП или юрлица</label>
+      <label class="chk"><input type="checkbox" name="military">Одна из сторон — военнослужащий или воинская часть</label>
+      <label class="chk"><input type="checkbox" name="minor">Спор затрагивает права несовершеннолетнего</label>
+    </div>
   </form>
 
   <section class="card res" id="res" aria-live="polite"></section>
 
-  <p class="foot">Статьи 29–32 сверены по тексту ГПК РК (adilet.zan.kz). Помощник подсказывает, в каком месте подавать иск, но не определяет вид суда.</p>
+  <p class="foot">Статьи 26, 27, 29–32 сверены по тексту ГПК РК (adilet.zan.kz). Родовая подсудность — какой суд рассматривает дело; территориальная — в каком месте.</p>
 </div>
 
 <script>
@@ -87,33 +100,54 @@ select:focus { border-color: var(--accent); outline: none }
   const $ = (s) => document.querySelector(s);
   const CHOICE = { alimony: 'Иски о взыскании алиментов', health: 'Иски о возмещении вреда здоровью', consumer: 'Иски о защите прав потребителей' };
 
-  /* Главная функция: вход → суд. Её проверяют тесты. */
+  /* Родовая подсудность: какой суд (ст. 26, 27) */
+  function court({ kind = 'other', business = false, military = false, minor = false }) {
+    if (kind === 'invest') return { court: 'Специализированный межрайонный экономический суд столицы', art: 'ст. 27 ч. 1-2',
+      why: 'Инвестиционные споры с участием иностранного инвестора (или инвестора по контракту с государством) и иски госорганов к инвесторам рассматривает этот суд.' };
+    if (kind === 'corporate' || business) return { court: 'Специализированный межрайонный экономический суд', art: 'ст. 27 ч. 1',
+      why: kind === 'corporate' ? 'Корпоративные споры — экономическому суду, даже если в споре участвует обычный гражданин.' : 'Споры, где стороны — ИП и юрлица, рассматривает экономический суд.' };
+    if (kind === 'alimony' || minor) return { court: 'Специализированный межрайонный суд по делам несовершеннолетних', art: 'ст. 27 ч. 3',
+      why: kind === 'alimony' ? 'Иски о взыскании алиментов на детей и другие споры о правах несовершеннолетних рассматривает этот суд.' : 'Споры, затрагивающие права и законные интересы несовершеннолетних, рассматривает этот суд.',
+      note: 'По ходатайству законных представителей ребёнка дело может рассмотреть районный (городской) суд по месту жительства ребёнка — кроме столицы, городов республиканского значения и областных центров.' };
+    if (military) return { court: 'Военный суд', art: 'ст. 27 ч. 2',
+      why: 'Если одна из сторон — военнослужащий, орган военного управления или воинская часть, дело рассматривает военный суд, если оно не подсудно другому специализированному суду.' };
+    return { court: 'Районный (городской) суд', art: 'ст. 26',
+      why: 'Районные (городские) суды рассматривают все гражданские дела, кроме отнесённых к специализированным судам.' };
+  }
+
+  /* Территориальная подсудность: в каком месте (ст. 29–32) */
   function decide({ kind = 'other', def = 'person', agreement = false }) {
     const base = def === 'org' ? 'по месту нахождения ответчика-юрлица' : 'по месту жительства ответчика';
-    if (kind === 'realty') return { court: 'Суд по месту нахождения недвижимости', art: 'ст. 31',
-      why: 'Иски о правах на недвижимость рассматривает только суд по месту её нахождения' + (agreement ? '; соглашение сторон эту подсудность не меняет (ст. 32).' : '.') };
+    if (kind === 'invest') return { court: 'В столице', art: 'ст. 27 ч. 1-2', why: 'Эти дела закон прямо относит к экономическому суду столицы, поэтому общие правила о месте не применяются.' };
+    if (kind === 'realty') return { court: 'По месту нахождения недвижимости', art: 'ст. 31',
+      why: 'Иски о правах на недвижимость подают только по месту её нахождения' + (agreement ? '; соглашение сторон это не меняет (ст. 32).' : '.') };
     if (agreement) return { court: 'Суд, указанный в соглашении сторон', art: 'ст. 32',
-      why: 'Стороны вправе договориться о другом суде — кроме исков о недвижимости.' };
+      why: 'Стороны вправе договориться о другом месте рассмотрения — кроме исков о недвижимости.' };
     if (CHOICE[kind]) return { court: `На выбор истца: ${base} или по месту жительства истца`, art: 'ст. 30',
       why: `${CHOICE[kind]} истец может подать и по своему месту жительства — выбор за ним.` };
-    return { court: `Суд ${base}`, art: 'ст. 29',
+    return { court: base[0].toUpperCase() + base.slice(1), art: 'ст. 29',
       why: def === 'org' ? 'Общее правило: иск к юрлицу подают по месту его нахождения.' : 'Общее правило: иск подают по месту жительства ответчика.' };
   }
 
   const f = $('#form');
+  const read = () => ({ kind: f.kind.value, def: f.def.value, agreement: f.agreement.checked, business: f.business.checked, military: f.military.checked, minor: f.minor.checked });
   function render() {
-    const r = decide({ kind: f.kind.value, def: f.def.value, agreement: f.agreement.checked });
-    $('#res').innerHTML = `<p class="lbl">Куда подавать</p><h2>${r.court}</h2><span class="art">${r.art} ГПК РК</span><p class="why"><b>Почему:</b> ${r.why}</p>`;
+    const s = read(), c = court(s), w = decide(s);
+    $('#res').innerHTML = `
+      <div class="block"><p class="lbl">Какой суд · родовая подсудность</p><h2>${c.court}</h2><span class="art">${c.art} ГПК РК</span><p class="why"><b>Почему:</b> ${c.why}</p>${c.note ? `<p class="note">${c.note}</p>` : ''}</div>
+      <div class="block where"><p class="lbl">Где · территориальная подсудность</p><h2>${w.court}</h2><span class="art">${w.art} ГПК РК</span><p class="why"><b>Почему:</b> ${w.why}</p></div>`;
   }
   f.addEventListener('input', render);
   f.addEventListener('change', render);
   render();
 
-  /* ---------- 3 теста (консоль браузера и window.TEST_RESULTS) ---------- */
+  /* ---------- 5 тестов (консоль браузера и window.TEST_RESULTS) ---------- */
   const T = [
-    ['Недвижимость при соглашении сторон → суд по месту недвижимости (ст. 31)', () => { const r = decide({ kind: 'realty', agreement: true }); return r.art === 'ст. 31' && /недвижимости/.test(r.court) && /ст\. 32/.test(r.why); }],
-    ['Алименты → выбор истца: место жительства ответчика или истца (ст. 30)', () => { const r = decide({ kind: 'alimony' }); return r.art === 'ст. 30' && /ответчика/.test(r.court) && /истца/.test(r.court); }],
-    ['Долг по расписке → по месту жительства ответчика (ст. 29)', () => { const r = decide({}); return r.art === 'ст. 29' && /жительства ответчика/.test(r.court); }]
+    ['Недвижимость при соглашении сторон → по месту недвижимости (ст. 31)', () => { const r = decide({ kind: 'realty', agreement: true }); return r.art === 'ст. 31' && /недвижимости/.test(r.court) && /ст\. 32/.test(r.why); }],
+    ['Алименты → суд по делам несовершеннолетних; место — на выбор истца (ст. 30)', () => { const c = court({ kind: 'alimony' }), r = decide({ kind: 'alimony' }); return /несовершеннолетних/.test(c.court) && c.art === 'ст. 27 ч. 3' && r.art === 'ст. 30' && /истца/.test(r.court); }],
+    ['Долг по расписке → районный суд (ст. 26) по месту жительства ответчика (ст. 29)', () => { const c = court({}), r = decide({}); return c.art === 'ст. 26' && r.art === 'ст. 29' && /жительства ответчика/.test(r.court); }],
+    ['Обе стороны ИП или юрлица → экономический суд (ст. 27 ч. 1)', () => { const c = court({ business: true }); return c.art === 'ст. 27 ч. 1' && /экономический/.test(c.court); }],
+    ['Военнослужащий → военный суд, но спор о правах ребёнка — суд по делам несовершеннолетних', () => court({ military: true }).art === 'ст. 27 ч. 2' && court({ military: true, minor: true }).art === 'ст. 27 ч. 3']
   ];
   window.TEST_RESULTS = T.map(([name, fn]) => { let ok = false; try { ok = !!fn(); } catch (e) {} console[ok ? 'log' : 'error']((ok ? 'PASS ' : 'FAIL ') + name); return { name, ok }; });
 })();
