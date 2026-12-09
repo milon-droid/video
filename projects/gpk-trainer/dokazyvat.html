@@ -54,6 +54,7 @@ details.cheat[open] summary::before { content: "▾ " }
 .cheat-list b { color: var(--accent); font-weight: 600 }
 .cheat-list span { font: 500 12px var(--mono); color: var(--muted) }
 .foot { color: var(--muted); font-size: 12px; line-height: 1.5 }
+.warn { border: 1px solid #5a4512; background: var(--warn-soft); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin: 0 }
 
 /* игра */
 .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--muted) }
@@ -143,11 +144,13 @@ details.cheat[open] summary::before { content: "▾ " }
     <button class="btn" id="home" hidden>В начало</button>
   </header>
 
+  <p class="warn">Учебный тренажёр. Проверьте нормы в действующей редакции ГПК РК.</p>
+
   <section class="card intro" id="intro">
     <p class="rule">По общему правилу каждая сторона доказывает то, на что ссылается (ст. 72 ГПК РК). Но некоторые факты суд принимает без доказательств: они общеизвестны, уже установлены другим судом, предполагаются законом или признаны другой стороной.</p>
     <p>На каждой карточке — ситуация из дела и один факт. Решите:</p>
     <p>• <b>доказывать</b> — тогда выберите, кто доказывает;<br>• <b>не нужно</b> — тогда выберите основание из закона.</p>
-    <p>Половина карточек — ловушки: похоже на освобождение от доказывания, но одного условия не хватает.</p>
+    <p><b id="traps"></b> — ловушки: похоже на освобождение от доказывания, но одного условия не хватает.</p>
     <div class="modes">
       <button class="btn primary" data-mode="short">Короткий раунд · 10 карточек</button>
       <button class="btn" data-mode="all">Все карточки · <span id="total"></span></button>
@@ -264,10 +267,6 @@ details.cheat[open] summary::before { content: "▾ " }
       f: 'Ответчик знал требования закона.',
       e: 'Знание лицом закона считается установленным без доказательств. Ссылка «я не знал закон» не освобождает от последствий.' },
     { topic: 'rebut', a: 'rebut',
-      c: 'Родители ученика подали иск к школе: учитель оскорбил ребёнка на уроке. Учитель заявляет, что не знал о требованиях педагогической этики.',
-      f: 'Учитель знал свои профессиональные обязанности, включая педагогическую этику.',
-      e: 'Знание лицом своих служебных и профессиональных обязанностей считается установленным. А вот сам факт оскорбления истцам придётся доказать.' },
-    { topic: 'rebut', a: 'rebut',
       c: 'Истец утверждает, что у ответчика, который делал ремонт электропроводки, нет специальной подготовки. Ответчик документов о подготовке не представил и учебное заведение не назвал.',
       f: 'У ответчика нет специальной подготовки электромонтёра.',
       e: 'Отсутствие специальной подготовки считается установленным у лица, которое не представило документ о ней и не указало, где училось.' },
@@ -297,6 +296,19 @@ details.cheat[open] summary::before { content: "▾ " }
       e: 'Ни одно основание освобождения не подходит. Общее правило: доказывает тот, кто ссылается на факт, — истец (ст. 72).' }
   ];
   const TOPIC = { known: 'Общеизвестность', civil: 'Преюдиция: гражданское дело', crim: 'Преюдиция: приговор', admoff: 'Преюдиция: дело об АП', admcase: 'Преюдиция: административное дело', presume: 'Законная презумпция', rebut: 'Опровержимые презумпции (ч. 7)', admit: 'Признание стороной', expert: 'Уклонение от экспертизы', general: 'Общее правило ст. 72' };
+
+  /* Ловушка: похоже на основание освобождения, но доказывать нужно */
+  const isTrap = (c) => c.a === 'prove' && c.topic !== 'general';
+
+  /* Баллы за карточку: 1 за первый шаг, 1 за второй (второй засчитывается только при верном первом) */
+  function score(c, d, v) {
+    const isProve = c.a === 'prove';
+    const dOk = (d === 'prove') === isProve;
+    const sOk = dOk && (isProve ? v === c.who : v === c.a);
+    return { dOk, sOk, got: (dOk ? 1 : 0) + (sOk ? 1 : 0) };
+  }
+  /* «Повторить ошибки»: только карточки, где ответ не полностью верный */
+  const mistakes = (log) => log.filter((l) => !l.sOk).map((l) => l.card);
 
   let deck = [], i = 0, pts = 0, log = [], cur = null, mode = 'short';
   const shuffle = (a) => { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
@@ -350,9 +362,7 @@ details.cheat[open] summary::before { content: "▾ " }
     if (!cur || !cur.d || cur.done) return;
     cur.second = v; cur.done = true;
     const c = cur.card, isProve = c.a === 'prove';
-    const dOk = (cur.d === 'prove') === isProve;
-    const sOk = dOk && (isProve ? v === c.who : v === c.a);
-    const got = (dOk ? 1 : 0) + (sOk ? 1 : 0);
+    const { dOk, sOk, got } = score(c, cur.d, v);
     pts += got;
     log.push({ card: c, d: cur.d, v, dOk, sOk, got });
 
@@ -413,7 +423,7 @@ details.cheat[open] summary::before { content: "▾ " }
       </div>
       <details class="cheat"><summary>Шпаргалка: основания освобождения от доказывания</summary><div class="cheat-list" id="cheat2"></div></details>`;
     cheat('#cheat2');
-    if (wrong.length) $('#redo').onclick = () => start(mode, wrong.map((l) => l.card));
+    if (wrong.length) $('#redo').onclick = () => start(mode, mistakes(log));
     $('#again').onclick = () => start(mode);
     r.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -425,6 +435,7 @@ details.cheat[open] summary::before { content: "▾ " }
   }
 
   $('#total').textContent = CARDS.length;
+  $('#traps').textContent = `${CARDS.filter(isTrap).length} из ${CARDS.length} карточек`;
   cheat('#cheat1');
   home();
   document.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => start(b.dataset.mode));
@@ -444,6 +455,23 @@ details.cheat[open] summary::before { content: "▾ " }
       else if (cur.d === 'prove' && n <= 2) second(n === 1 ? 'plaintiff' : 'defendant');
     }
   });
+
+  /* ---------- 5 тестов (консоль браузера и window.TEST_RESULTS) ---------- */
+  const byFact = (part) => CARDS.find((c) => c.f.includes(part));
+  const T = [
+    ['Верный ответ «доказывать + кто» → 2 балла', () => score(byFact('2 000 000'), 'prove', 'plaintiff').got === 2],
+    ['Верное основание → 2 балла', () => score(byFact('чрезвычайное положение'), 'free', 'known').got === 2],
+    ['Ловушка с неверным основанием («не доказывать: решение по гражданскому делу») → 0 баллов', () => {
+      const c = byFact('по вине Ахметова'); return isTrap(c) && score(c, 'free', 'civil').got === 0;
+    }],
+    ['Неверный первый шаг → 0 баллов, даже если второй выбор «угадан»', () => score(byFact('чрезвычайное положение'), 'prove', 'plaintiff').got === 0 && score(byFact('2 000 000'), 'free', 'known').got === 0],
+    ['«Повторить ошибки» берёт только ошибки', () => {
+      const ok = byFact('чрезвычайное положение'), trap = byFact('по вине Ахметова'), half = byFact('2 000 000');
+      const lg = [[ok, 'free', 'known'], [trap, 'free', 'civil'], [half, 'prove', 'defendant']].map(([card, d, v]) => ({ card, ...score(card, d, v) }));
+      const m = mistakes(lg); return m.length === 2 && m.includes(trap) && m.includes(half) && !m.includes(ok);
+    }]
+  ];
+  window.TEST_RESULTS = T.map(([name, fn]) => { let ok = false; try { ok = !!fn(); } catch (e) {} console[ok ? 'log' : 'error']((ok ? 'PASS ' : 'FAIL ') + name); return { name, ok }; });
 })();
 </script>
 </body>
