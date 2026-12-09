@@ -15,7 +15,20 @@ add(at('will', 'just') + .4, type='bloop', gain=.3)
 # 13 стран: кусок песни «World Cup» (пользователь: «пусть заглушат»)
 add(L['count'] - .1, type='file', path='projects/clones/assets/audio/worldcup_hook.wav', dur=2.45, fin=.08, fout=.35, gain=.32)
 # v7b: живой звук клипов в паузах (голос клипа — как голос: глушит музыку)
+G = {}
 for g in TL.get('gaps', []):
-    add(g['t'], type='file', path=f"projects/clones/assets/audio/clones-{g['id']}.wav", dur=g['dur'], fin=.04, fout=.15, gain=.9, voice=True)
-    add(g['t'] - .03, type='lib', id='whoosh-fast-medium', gain=.18)
+    G[g['id']] = g['t']; f = f"projects/clones/assets/audio/clones-{g['id']}.wav"
+    if os.path.exists(f): add(g['t'], type='file', path=f, dur=g['dur'], fin=.04, fout=.15, gain=.9, voice=True)
+    add(g['t'] - .03, type='lib', id='whoosh-fast-medium', gain=.18); add(g['t'] - .02, type='lib', id='digital-static', gain=.1, dur=.2)
+# v8: фишки в паузах
+if 'g10' in G: add(G['g10'] + 2.95, type='lib', id='notification-error-clear', gain=.35)  # детектор лжи
+if 'spoil' in L: add(at('spoil', 'was') - .02, type='lib', id='impact-deep-firm', gain=.5)
+if 'g11' in G: add(G['g11'] + .78, type='lib', id='impact-deep-firm', gain=.55); add(G['g11'] + .78, type='lib', id='bass-808-short', gain=.3)
+if 'g12' in G:
+    for j in range(9): add(G['g12'] + .2 + j * .35, type='lib', id=['pop-small-bubble', 'pop-medium-bubble', 'pop-large-bubble'][j % 3], gain=.14)
+if 'g22' in G:  # сон: музыка — тишина, только «GET OUT» (звук от пользователя)
+    add(G['g22'] - .05, type='duck', dur=2.4, db=-60, ramp=.08)
+    add(G['g22'] + .55, type='file', path='projects/clones/assets/audio/tuco.mp3', dur=1.1, gain=1.0, keep=True)
+if 'g20' in G: add(G['g20'] + .25, type='lib', id='notification-success-fanfare', gain=.3)
+for j in range(13): add(L['count'] + j * (at('count', 'one') - L['count']) / 13, type='lib', id='impact-light-soft', gain=.12)
 out = os.environ.get('OUT', 'sfx8.json'); json.dump(c, open(out, 'w'), indent=0); print(out, len(c))

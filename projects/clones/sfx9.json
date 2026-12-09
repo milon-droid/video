@@ -3,7 +3,7 @@
 "t": 0,
 "type": "file",
 "path": "projects/clones/assets/music/lofi52.wav",
-"dur": 79.186,
+"dur": 90.60600000000001,
 "fin": 0.3,
 "fout": 1.5,
 "gain": 0.085
@@ -12,7 +12,7 @@
 "t": 0,
 "type": "file",
 "path": "projects/clones/assets/vo/full7.wav",
-"dur": 79.186,
+"dur": 90.60600000000001,
 "gain": 1.0
 },
 {
@@ -22,103 +22,121 @@
 "gain": 0.28
 },
 {
-"t": 14.014,
+"t": 10.014,
 "type": "lib",
 "id": "swipe-medium-soft",
 "gain": 0.28
 },
 {
-"t": 15.843,
+"t": 11.936,
 "type": "lib",
 "id": "swipe-medium-soft",
 "gain": 0.28
 },
 {
-"t": 21.425,
+"t": 13.285,
 "type": "lib",
 "id": "swipe-medium-soft",
 "gain": 0.28
 },
 {
-"t": 23.743,
+"t": 18.077,
 "type": "lib",
 "id": "swipe-medium-soft",
 "gain": 0.28
 },
 {
-"t": 25.092,
+"t": 20.395,
 "type": "lib",
 "id": "swipe-medium-soft",
 "gain": 0.28
 },
 {
-"t": 31.708,
+"t": 21.744,
 "type": "lib",
 "id": "swipe-medium-soft",
 "gain": 0.28
 },
 {
-"t": 33.577,
+"t": 28.36,
 "type": "lib",
 "id": "swipe-medium-soft",
 "gain": 0.28
 },
 {
-"t": 39.348,
+"t": 30.229,
 "type": "lib",
 "id": "swipe-medium-soft",
 "gain": 0.28
 },
 {
-"t": 46.12,
+"t": 36.0,
 "type": "lib",
 "id": "swipe-medium-soft",
 "gain": 0.28
 },
 {
-"t": 53.694,
+"t": 42.772,
 "type": "lib",
 "id": "swipe-medium-soft",
 "gain": 0.28
 },
 {
-"t": 57.173,
+"t": 50.346,
 "type": "lib",
 "id": "swipe-medium-soft",
 "gain": 0.28
 },
 {
-"t": 59.95,
+"t": 53.825,
 "type": "lib",
 "id": "swipe-medium-soft",
 "gain": 0.28
 },
 {
-"t": 63.076,
+"t": 56.602,
 "type": "lib",
 "id": "swipe-medium-soft",
 "gain": 0.28
 },
 {
-"t": 65.713,
+"t": 59.728,
 "type": "lib",
 "id": "swipe-medium-soft",
 "gain": 0.28
 },
 {
-"t": 67.067,
+"t": 64.465,
 "type": "lib",
 "id": "swipe-medium-soft",
 "gain": 0.28
 },
 {
-"t": 69.872,
+"t": 65.819,
 "type": "lib",
 "id": "swipe-medium-soft",
 "gain": 0.28
 },
 {
-"t": 74.644,
+"t": 67.174,
+"type": "lib",
+"id": "swipe-medium-soft",
+"gain": 0.28
+},
+{
+"t": 74.432,
+"type": "lib",
+"id": "swipe-medium-soft",
+"gain": 0.28
+},
+{
+"t": 81.572,
+"type": "lib",
+"id": "swipe-medium-soft",
+"gain": 0.28
+},
+{
+"t": 86.344,
 "type": "lib",
 "id": "swipe-medium-soft",
 "gain": 0.28
@@ -202,457 +220,457 @@
 "gain": 0.12
 },
 {
-"t": 15.24,
+"t": 12.682,
 "type": "file",
 "path": "projects/clones/assets/audio/syn_vineboom.wav",
 "gain": 0.5
 },
 {
-"t": 15.923,
+"t": 13.365,
 "type": "lib",
 "id": "pop-large-bubble",
 "gain": 0.25
 },
 {
-"t": 16.99,
+"t": 14.072,
 "type": "file",
 "path": "projects/clones/assets/audio/syn_slide_down.wav",
 "gain": 0.35
 },
 {
-"t": 16.99,
+"t": 14.072,
 "type": "lib",
 "id": "notification-error-clear",
 "gain": 0.25
 },
 {
-"t": 17.95,
+"t": 14.602,
 "type": "lib",
 "id": "bsb-cassette-rewind",
 "gain": 0.3
 },
 {
-"t": 18.25,
+"t": 14.902,
 "type": "lib",
 "id": "shimmer-long-sparkle",
 "gain": 0.28
 },
 {
-"t": 21.455,
+"t": 18.107,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.25
 },
 {
-"t": 22.29,
+"t": 18.942,
 "type": "lib",
 "id": "notification-success-ding-ding",
 "gain": 0.25
 },
 {
-"t": 23.723,
+"t": 20.375,
 "type": "file",
 "path": "projects/clones/assets/audio/cc0_scratch.wav",
 "gain": 0.4
 },
 {
-"t": 24.03,
+"t": 20.682,
 "type": "lib",
 "id": "impact-deep-firm",
 "gain": 0.25
 },
 {
-"t": 25.122,
+"t": 21.774,
 "type": "lib",
 "id": "zip-in-hard",
 "gain": 0.3
 },
 {
-"t": 25.83,
+"t": 22.482,
 "type": "lib",
 "id": "mechanical-shutter-light",
 "gain": 0.2
 },
 {
-"t": 26.51,
+"t": 23.162,
 "type": "lib",
 "id": "mechanical-shutter-light",
 "gain": 0.2
 },
 {
-"t": 27.63,
+"t": 24.282,
 "type": "lib",
 "id": "pop-large-bubble",
 "gain": 0.3
 },
 {
-"t": 31.888,
+"t": 28.54,
 "type": "lib",
 "id": "swipe-medium-firm",
 "gain": 0.22
 },
 {
-"t": 32.188,
+"t": 28.84,
 "type": "lib",
 "id": "swipe-medium-firm",
 "gain": 0.22
 },
 {
-"t": 32.488,
+"t": 29.14,
 "type": "lib",
 "id": "swipe-medium-firm",
 "gain": 0.22
 },
 {
-"t": 32.73,
+"t": 29.382,
 "type": "file",
 "path": "projects/clones/assets/audio/syn_airhorn.wav",
 "gain": 0.3
 },
 {
-"t": 33.607,
+"t": 30.259,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.25
 },
 {
-"t": 35.85,
+"t": 32.502,
 "type": "lib",
 "id": "zip-in-medium",
 "gain": 0.25
 },
 {
-"t": 35.95,
+"t": 32.602,
 "type": "lib",
 "id": "pop-large-bubble",
 "gain": 0.28
 },
 {
-"t": 39.378,
+"t": 36.03,
 "type": "lib",
 "id": "whoosh-fast-medium",
 "gain": 0.25
 },
 {
-"t": 39.91,
+"t": 36.562,
 "type": "lib",
 "id": "notification-success-ding-ding",
 "gain": 0.22
 },
 {
-"t": 40.43,
+"t": 37.082,
 "type": "lib",
 "id": "pop-large-bubble",
 "gain": 0.28
 },
 {
-"t": 42.468,
+"t": 39.12,
 "type": "file",
 "path": "projects/clones/assets/audio/syn_vineboom.wav",
 "gain": 0.4
 },
 {
-"t": 46.15,
+"t": 42.802,
 "type": "lib",
 "id": "swipe-medium-firm",
 "gain": 0.25
 },
 {
-"t": 47.47,
+"t": 44.122,
 "type": "lib",
 "id": "props-splash",
 "gain": 0.3
 },
 {
-"t": 47.57,
+"t": 44.222,
 "type": "file",
 "path": "projects/clones/assets/audio/syn_slide_up.wav",
 "gain": 0.3
 },
 {
-"t": 53.724,
+"t": 50.376,
 "type": "file",
 "path": "projects/clones/assets/audio/syn_slide_down.wav",
 "gain": 0.35
 },
 {
-"t": 54.41,
+"t": 51.062,
 "type": "lib",
 "id": "swipe-medium-firm",
 "gain": 0.25
 },
 {
-"t": 55.43,
+"t": 52.082,
 "type": "lib",
 "id": "swipe-medium-firm",
 "gain": 0.25
 },
 {
-"t": 57.203,
+"t": 53.855,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.18
 },
 {
-"t": 57.403,
+"t": 54.055,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.18
 },
 {
-"t": 57.603,
+"t": 54.255,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.18
 },
 {
-"t": 57.803,
+"t": 54.455,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.18
 },
 {
-"t": 58.003,
+"t": 54.655,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.18
 },
 {
-"t": 58.203,
+"t": 54.855,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.18
 },
 {
-"t": 58.403,
+"t": 55.055,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.18
 },
 {
-"t": 58.603,
+"t": 55.255,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.18
 },
 {
-"t": 58.803,
+"t": 55.455,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.18
 },
 {
-"t": 59.13,
+"t": 55.782,
 "type": "file",
 "path": "projects/clones/assets/audio/syn_gong.wav",
 "gain": 0.35
 },
 {
-"t": 60.16,
+"t": 56.812,
 "type": "lib",
 "id": "swipe-medium-firm",
 "gain": 0.25
 },
 {
-"t": 60.56,
+"t": 57.212,
 "type": "lib",
 "id": "swipe-medium-firm",
 "gain": 0.25
 },
 {
-"t": 61.3,
+"t": 57.952,
 "type": "lib",
 "id": "swipe-medium-firm",
 "gain": 0.25
 },
 {
-"t": 62.11,
+"t": 58.762,
 "type": "file",
 "path": "projects/clones/assets/audio/syn_vineboom.wav",
 "gain": 0.45
 },
 {
-"t": 63.306,
+"t": 59.958,
 "type": "lib",
 "id": "foley-paper-slide",
 "gain": 0.3
 },
 {
-"t": 63.856,
+"t": 60.508,
 "type": "lib",
 "id": "tone-ding-high",
 "gain": 0.15
 },
 {
-"t": 64.056,
+"t": 60.708,
 "type": "lib",
 "id": "tone-ding-high",
 "gain": 0.15
 },
 {
-"t": 65.006,
+"t": 61.658,
 "type": "lib",
 "id": "notification-failure-deflate",
 "gain": 0.25
 },
 {
-"t": 65.17,
+"t": 61.622,
 "type": "file",
 "path": "projects/clones/assets/audio/cc0_snore.wav",
 "gain": 0.35
 },
 {
-"t": 65.743,
+"t": 64.495,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.22
 },
 {
-"t": 66.093,
+"t": 64.845,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.22
 },
 {
-"t": 66.443,
+"t": 65.195,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.22
 },
 {
-"t": 66.743,
+"t": 65.495,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.22
 },
 {
-"t": 66.23,
+"t": 64.982,
 "type": "file",
 "path": "projects/clones/assets/audio/syn_airhorn1.wav",
 "gain": 0.25
 },
 {
-"t": 67.097,
+"t": 65.849,
 "type": "lib",
 "id": "whoosh-fast-hard",
 "gain": 0.25
 },
 {
-"t": 67.89,
+"t": 66.642,
 "type": "lib",
 "id": "shimmer-long-bright",
 "gain": 0.25
 },
 {
-"t": 69.902,
+"t": 81.602,
 "type": "lib",
 "id": "swipe-medium-firm",
 "gain": 0.25
 },
 {
-"t": 70.05,
+"t": 81.75,
 "type": "lib",
 "id": "impact-deep-firm",
 "gain": 0.25
 },
 {
-"t": 70.71,
+"t": 82.41,
 "type": "lib",
 "id": "impact-deep-hard",
 "gain": 0.35
 },
 {
-"t": 74.674,
+"t": 86.374,
 "type": "lib",
 "id": "swipe-medium-firm",
 "gain": 0.25
 },
 {
-"t": 75.17,
+"t": 86.87,
 "type": "lib",
 "id": "swipe-medium-firm",
 "gain": 0.25
 },
 {
-"t": 74.93,
+"t": 86.63,
 "type": "file",
 "path": "projects/clones/assets/audio/syn_vineboom.wav",
 "gain": 0.35
 },
 {
-"t": 76.474,
+"t": 88.174,
 "type": "lib",
 "id": "notification-success-fanfare",
 "gain": 0.2
 },
 {
-"t": 76.49,
+"t": 87.91,
 "type": "lib",
 "id": "pop-large-bubble",
 "gain": 0.3
 },
 {
-"t": 27.53,
+"t": 24.182,
 "type": "bloop",
 "gain": 0.35
 },
 {
-"t": 27.63,
+"t": 24.282,
 "type": "tick",
 "gain": 0.12
 },
 {
-"t": 27.69,
+"t": 24.342,
 "type": "tick",
 "gain": 0.12
 },
 {
-"t": 27.75,
+"t": 24.402,
 "type": "tick",
 "gain": 0.12
 },
 {
-"t": 27.81,
+"t": 24.462,
 "type": "tick",
 "gain": 0.12
 },
 {
-"t": 27.87,
+"t": 24.522,
 "type": "tick",
 "gain": 0.12
 },
 {
-"t": 27.93,
+"t": 24.582,
 "type": "tick",
 "gain": 0.12
 },
 {
-"t": 27.99,
+"t": 24.642,
 "type": "tick",
 "gain": 0.12
 },
 {
-"t": 28.05,
+"t": 24.702,
 "type": "tick",
 "gain": 0.12
 },
 {
-"t": 28.11,
+"t": 24.762,
 "type": "tick",
 "gain": 0.12
 },
 {
-"t": 28.17,
+"t": 24.822,
 "type": "tick",
 "gain": 0.12
 },
 {
-"t": 69.902,
+"t": 81.602,
 "type": "bloop",
 "gain": 0.35
 },
 {
-"t": 69.952,
+"t": 81.652,
 "type": "lib",
 "id": "notification-success-fanfare",
 "gain": 0.28
@@ -664,133 +682,133 @@
 "gain": 0.4
 },
 {
-"t": 39.378,
+"t": 36.03,
 "type": "lib",
 "id": "phone-ring-modern",
 "gain": 0.22
 },
 {
-"t": 57.203,
+"t": 53.855,
 "type": "lib",
 "id": "mechanical-shutter-light",
 "gain": 0.2
 },
 {
-"t": 57.351,
+"t": 54.003,
 "type": "lib",
 "id": "mechanical-shutter-light",
 "gain": 0.2
 },
 {
-"t": 57.499,
+"t": 54.151,
 "type": "lib",
 "id": "mechanical-shutter-light",
 "gain": 0.2
 },
 {
-"t": 57.648,
+"t": 54.3,
 "type": "lib",
 "id": "mechanical-shutter-light",
 "gain": 0.2
 },
 {
-"t": 57.796,
+"t": 54.448,
 "type": "lib",
 "id": "mechanical-shutter-light",
 "gain": 0.2
 },
 {
-"t": 57.944,
+"t": 54.596,
 "type": "lib",
 "id": "mechanical-shutter-light",
 "gain": 0.2
 },
 {
-"t": 58.092,
+"t": 54.744,
 "type": "lib",
 "id": "mechanical-shutter-light",
 "gain": 0.2
 },
 {
-"t": 58.241,
+"t": 54.893,
 "type": "lib",
 "id": "mechanical-shutter-light",
 "gain": 0.2
 },
 {
-"t": 58.389,
+"t": 55.041,
 "type": "lib",
 "id": "mechanical-shutter-light",
 "gain": 0.2
 },
 {
-"t": 58.537,
+"t": 55.189,
 "type": "lib",
 "id": "mechanical-shutter-light",
 "gain": 0.2
 },
 {
-"t": 58.685,
+"t": 55.337,
 "type": "lib",
 "id": "mechanical-shutter-light",
 "gain": 0.2
 },
 {
-"t": 58.834,
+"t": 55.486,
 "type": "lib",
 "id": "mechanical-shutter-light",
 "gain": 0.2
 },
 {
-"t": 58.982,
+"t": 55.634,
 "type": "lib",
 "id": "mechanical-shutter-light",
 "gain": 0.2
 },
 {
-"t": 62.11,
+"t": 58.762,
 "type": "lib",
 "id": "whoosh-fast-medium",
 "gain": 0.25
 },
 {
-"t": 64.89,
+"t": 61.342,
 "type": "lib",
 "id": "foley-paper-touch",
 "gain": 0.25
 },
 {
-"t": 65.01,
+"t": 61.462,
 "type": "lib",
 "id": "foley-paper-touch",
 "gain": 0.25
 },
 {
-"t": 65.13,
+"t": 61.582,
 "type": "lib",
 "id": "foley-paper-touch",
 "gain": 0.25
 },
 {
-"t": 65.743,
+"t": 64.495,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.22
 },
 {
-"t": 66.043,
+"t": 64.795,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.22
 },
 {
-"t": 66.343,
+"t": 65.095,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.22
 },
 {
-"t": 66.643,
+"t": 65.395,
 "type": "lib",
 "id": "pop-large-in",
 "gain": 0.22
@@ -802,94 +820,94 @@
 "gain": 0.22
 },
 {
-"t": 18.13,
+"t": 14.782,
 "type": "lib",
 "id": "whoosh-fast-hard",
 "gain": 0.22
 },
 {
-"t": 27.61,
+"t": 24.262,
 "type": "lib",
 "id": "whoosh-fast-hard",
 "gain": 0.22
 },
 {
-"t": 35.73,
+"t": 32.382,
 "type": "lib",
 "id": "whoosh-fast-hard",
 "gain": 0.22
 },
 {
-"t": 55.41,
+"t": 52.062,
 "type": "lib",
 "id": "whoosh-fast-hard",
 "gain": 0.22
 },
 {
-"t": 59.11,
+"t": 55.762,
 "type": "lib",
 "id": "whoosh-fast-hard",
 "gain": 0.22
 },
 {
-"t": 70.69,
+"t": 82.39,
 "type": "lib",
 "id": "whoosh-fast-hard",
 "gain": 0.22
 },
 {
-"t": 40.378,
+"t": 37.03,
 "type": "lib",
 "id": "pop-large-bubble",
 "gain": 0.3
 },
 {
-"t": 18.25,
+"t": 14.902,
 "type": "tick",
 "gain": 0.1
 },
 {
-"t": 18.4,
+"t": 15.052,
 "type": "tick",
 "gain": 0.1
 },
 {
-"t": 18.55,
+"t": 15.202,
 "type": "tick",
 "gain": 0.1
 },
 {
-"t": 18.7,
+"t": 15.352,
 "type": "tick",
 "gain": 0.1
 },
 {
-"t": 18.85,
+"t": 15.502,
 "type": "tick",
 "gain": 0.1
 },
 {
-"t": 19.0,
+"t": 15.652,
 "type": "tick",
 "gain": 0.1
 },
 {
-"t": 19.15,
+"t": 15.802,
 "type": "tick",
 "gain": 0.1
 },
 {
-"t": 19.3,
+"t": 15.952,
 "type": "tick",
 "gain": 0.1
 },
 {
-"t": 71.11,
+"t": 82.81,
 "type": "bloop",
 "gain": 0.3
 },
 {
-"t": 57.103,
+"t": 53.755,
 "type": "file",
 "path": "projects/clones/assets/audio/worldcup_hook.wav",
 "dur": 2.45,
@@ -901,7 +919,7 @@
 "t": 6.944,
 "type": "file",
 "path": "projects/clones/assets/audio/clones-g10.wav",
-"dur": 5.15,
+"dur": 3.1,
 "fin": 0.04,
 "fout": 0.15,
 "gain": 0.9,
@@ -914,23 +932,14 @@
 "gain": 0.18
 },
 {
-"t": 12.094,
-"type": "file",
-"path": "projects/clones/assets/audio/clones-g04.wav",
-"dur": 1.9,
-"fin": 0.04,
-"fout": 0.15,
-"gain": 0.9,
-"voice": true
-},
-{
-"t": 12.064,
+"t": 6.924,
 "type": "lib",
-"id": "whoosh-fast-medium",
-"gain": 0.18
+"id": "digital-static",
+"gain": 0.1,
+"dur": 0.2
 },
 {
-"t": 19.105,
+"t": 15.757,
 "type": "file",
 "path": "projects/clones/assets/audio/clones-g01.wav",
 "dur": 2.3,
@@ -940,13 +949,20 @@
 "voice": true
 },
 {
-"t": 19.075,
+"t": 15.727,
 "type": "lib",
 "id": "whoosh-fast-medium",
 "gain": 0.18
 },
 {
-"t": 28.688,
+"t": 15.737,
+"type": "lib",
+"id": "digital-static",
+"gain": 0.1,
+"dur": 0.2
+},
+{
+"t": 25.34,
 "type": "file",
 "path": "projects/clones/assets/audio/clones-g02.wav",
 "dur": 3.0,
@@ -956,13 +972,20 @@
 "voice": true
 },
 {
-"t": 28.658,
+"t": 25.31,
 "type": "lib",
 "id": "whoosh-fast-medium",
 "gain": 0.18
 },
 {
-"t": 36.728,
+"t": 25.32,
+"type": "lib",
+"id": "digital-static",
+"gain": 0.1,
+"dur": 0.2
+},
+{
+"t": 33.38,
 "type": "file",
 "path": "projects/clones/assets/audio/clones-g03.wav",
 "dur": 2.6,
@@ -972,13 +995,20 @@
 "voice": true
 },
 {
-"t": 36.698,
+"t": 33.35,
 "type": "lib",
 "id": "whoosh-fast-medium",
 "gain": 0.18
 },
 {
-"t": 43.6,
+"t": 33.36,
+"type": "lib",
+"id": "digital-static",
+"gain": 0.1,
+"dur": 0.2
+},
+{
+"t": 40.252,
 "type": "file",
 "path": "projects/clones/assets/audio/clones-g06.wav",
 "dur": 2.5,
@@ -988,13 +1018,20 @@
 "voice": true
 },
 {
-"t": 43.57,
+"t": 40.222,
 "type": "lib",
 "id": "whoosh-fast-medium",
 "gain": 0.18
 },
 {
-"t": 48.474,
+"t": 40.232,
+"type": "lib",
+"id": "digital-static",
+"gain": 0.1,
+"dur": 0.2
+},
+{
+"t": 45.126,
 "type": "file",
 "path": "projects/clones/assets/audio/clones-g12.wav",
 "dur": 5.2,
@@ -1004,29 +1041,79 @@
 "voice": true
 },
 {
-"t": 48.444,
+"t": 45.096,
 "type": "lib",
 "id": "whoosh-fast-medium",
 "gain": 0.18
 },
 {
-"t": 68.452,
+"t": 45.106,
+"type": "lib",
+"id": "digital-static",
+"gain": 0.1,
+"dur": 0.2
+},
+{
+"t": 62.115,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.18
+},
+{
+"t": 62.125,
+"type": "lib",
+"id": "digital-static",
+"gain": 0.1,
+"dur": 0.2
+},
+{
+"t": 69.262,
 "type": "file",
-"path": "projects/clones/assets/audio/clones-g08.wav",
-"dur": 1.4,
+"path": "projects/clones/assets/audio/clones-g20.wav",
+"dur": 5.2,
 "fin": 0.04,
 "fout": 0.15,
 "gain": 0.9,
 "voice": true
 },
 {
-"t": 68.422,
+"t": 69.232,
 "type": "lib",
 "id": "whoosh-fast-medium",
 "gain": 0.18
 },
 {
-"t": 71.624,
+"t": 69.242,
+"type": "lib",
+"id": "digital-static",
+"gain": 0.1,
+"dur": 0.2
+},
+{
+"t": 76.752,
+"type": "file",
+"path": "projects/clones/assets/audio/clones-g21.wav",
+"dur": 4.8,
+"fin": 0.04,
+"fout": 0.15,
+"gain": 0.9,
+"voice": true
+},
+{
+"t": 76.722,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.18
+},
+{
+"t": 76.732,
+"type": "lib",
+"id": "digital-static",
+"gain": 0.1,
+"dur": 0.2
+},
+{
+"t": 83.324,
 "type": "file",
 "path": "projects/clones/assets/audio/clones-g11.wav",
 "dur": 3.0,
@@ -1036,9 +1123,193 @@
 "voice": true
 },
 {
-"t": 71.594,
+"t": 83.294,
 "type": "lib",
 "id": "whoosh-fast-medium",
 "gain": 0.18
+},
+{
+"t": 83.304,
+"type": "lib",
+"id": "digital-static",
+"gain": 0.1,
+"dur": 0.2
+},
+{
+"t": 9.894,
+"type": "lib",
+"id": "notification-error-clear",
+"gain": 0.35
+},
+{
+"t": 11.081,
+"type": "lib",
+"id": "impact-deep-firm",
+"gain": 0.5
+},
+{
+"t": 84.104,
+"type": "lib",
+"id": "impact-deep-firm",
+"gain": 0.55
+},
+{
+"t": 84.104,
+"type": "lib",
+"id": "bass-808-short",
+"gain": 0.3
+},
+{
+"t": 45.326,
+"type": "lib",
+"id": "pop-small-bubble",
+"gain": 0.14
+},
+{
+"t": 45.676,
+"type": "lib",
+"id": "pop-medium-bubble",
+"gain": 0.14
+},
+{
+"t": 46.026,
+"type": "lib",
+"id": "pop-large-bubble",
+"gain": 0.14
+},
+{
+"t": 46.376,
+"type": "lib",
+"id": "pop-small-bubble",
+"gain": 0.14
+},
+{
+"t": 46.726,
+"type": "lib",
+"id": "pop-medium-bubble",
+"gain": 0.14
+},
+{
+"t": 47.076,
+"type": "lib",
+"id": "pop-large-bubble",
+"gain": 0.14
+},
+{
+"t": 47.426,
+"type": "lib",
+"id": "pop-small-bubble",
+"gain": 0.14
+},
+{
+"t": 47.776,
+"type": "lib",
+"id": "pop-medium-bubble",
+"gain": 0.14
+},
+{
+"t": 48.126,
+"type": "lib",
+"id": "pop-large-bubble",
+"gain": 0.14
+},
+{
+"t": 62.095,
+"type": "duck",
+"dur": 2.4,
+"db": -60,
+"ramp": 0.08
+},
+{
+"t": 62.695,
+"type": "file",
+"path": "projects/clones/assets/audio/tuco.mp3",
+"dur": 1.1,
+"gain": 1.0,
+"keep": true
+},
+{
+"t": 69.512,
+"type": "lib",
+"id": "notification-success-fanfare",
+"gain": 0.3
+},
+{
+"t": 53.855,
+"type": "lib",
+"id": "impact-light-soft",
+"gain": 0.12
+},
+{
+"t": 54.003,
+"type": "lib",
+"id": "impact-light-soft",
+"gain": 0.12
+},
+{
+"t": 54.151,
+"type": "lib",
+"id": "impact-light-soft",
+"gain": 0.12
+},
+{
+"t": 54.3,
+"type": "lib",
+"id": "impact-light-soft",
+"gain": 0.12
+},
+{
+"t": 54.448,
+"type": "lib",
+"id": "impact-light-soft",
+"gain": 0.12
+},
+{
+"t": 54.596,
+"type": "lib",
+"id": "impact-light-soft",
+"gain": 0.12
+},
+{
+"t": 54.744,
+"type": "lib",
+"id": "impact-light-soft",
+"gain": 0.12
+},
+{
+"t": 54.893,
+"type": "lib",
+"id": "impact-light-soft",
+"gain": 0.12
+},
+{
+"t": 55.041,
+"type": "lib",
+"id": "impact-light-soft",
+"gain": 0.12
+},
+{
+"t": 55.189,
+"type": "lib",
+"id": "impact-light-soft",
+"gain": 0.12
+},
+{
+"t": 55.337,
+"type": "lib",
+"id": "impact-light-soft",
+"gain": 0.12
+},
+{
+"t": 55.486,
+"type": "lib",
+"id": "impact-light-soft",
+"gain": 0.12
+},
+{
+"t": 55.634,
+"type": "lib",
+"id": "impact-light-soft",
+"gain": 0.12
 }
 ]
