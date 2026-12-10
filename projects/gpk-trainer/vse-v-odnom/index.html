@@ -124,9 +124,11 @@ h2, h3 { margin: 0 }
 .vseek:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px rgba(109,255,160,.6) }
 .vseek:disabled { opacity: .45 }
 .vtick { position: absolute; top: 9px; width: 2px; height: 4px; margin-left: -1px; background: rgba(5,8,7,.9); pointer-events: none }
-.vtip { position: absolute; left: 0; bottom: 22px; z-index: 3; white-space: nowrap; font: 500 10.5px var(--mono); color: var(--ink); background: rgba(5,8,7,.94); border: 1px solid rgba(109,255,160,.4); border-radius: 8px; padding: 4px 8px; pointer-events: none }
+/* подсказка над рядом кнопок: полоса 22 + отступ 3 + кнопка 34 + зазор 6 */
+.vtip { position: absolute; left: 0; bottom: 65px; z-index: 3; white-space: nowrap; font: 500 10.5px var(--mono); color: var(--ink); background: rgba(5,8,7,.94); border: 1px solid rgba(109,255,160,.4); border-radius: 8px; padding: 4px 8px; pointer-events: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis }
 .vhint { position: absolute; right: 8px; bottom: 70px; z-index: 2; white-space: nowrap; font: 500 10.5px var(--mono); color: var(--accent); background: rgba(5,8,7,.78); border: 1px solid rgba(109,255,160,.3); border-radius: 99px; padding: 4px 9px; pointer-events: none; animation: hint 1.6s var(--ease) .8s both }
 @keyframes hint { from { opacity: 0; transform: translateY(-6px) } to { opacity: 1; transform: none } }
+.screen:has(.vtip:not([hidden])) .vhint { visibility: hidden } /* пока видна подсказка перемотки — надпись про звук не мешает */
 .vbtn.ask { animation: vring 1.8s var(--ease) 1s infinite } /* звук выключен, видео идёт — кнопка звука мягко пульсирует */
 @keyframes vring { 0% { box-shadow: 0 0 0 0 rgba(109,255,160,.55) } 70%, 100% { box-shadow: 0 0 0 9px rgba(109,255,160,0) } }
 /* двойное касание на телефоне: вспышка «−5 с» / «+5 с» с той стороны */
@@ -141,11 +143,11 @@ h2, h3 { margin: 0 }
 .vplay svg { width: 30px; height: 30px; margin-left: 4px }
 /* узкое видео (телефон): кнопки меньше, время без длительности; на самом узком — без времени (оно есть в подсказке полосы) */
 @container (max-width: 250px) {
-  .vctl { padding: 26px 6px 4px } .vrow { gap: 5px } .vbtn { width: 30px; height: 30px } .vbtn svg { width: 16px; height: 16px }
+  .vctl { padding: 26px 6px 4px } .vrow { gap: 5px } .vbtn { width: 30px; height: 30px } .vbtn svg { width: 16px; height: 16px } .vtip { bottom: 60px } .vtip .tn { display: none }
   .vdur { display: none } .vhint { display: none } /* в узком кадре надпись легла бы на субтитры — остаётся пульс кнопки */ .vtap { bottom: 64px }
   .vplay span { width: 60px; height: 60px } .vplay svg { width: 24px; height: 24px }
 }
-@container (max-width: 175px) { .vbtn { width: 27px; height: 27px } .vrow { gap: 4px } .vtime { visibility: hidden } .vtap { bottom: 60px } }
+@container (max-width: 175px) { .vbtn { width: 27px; height: 27px } .vrow { gap: 4px } .vtime { visibility: hidden } .vtap { bottom: 60px } .vtip { bottom: 56px } }
 /* шаги ролика под видео: «‹» — этот шаг сначала (в первые 2 с шага — предыдущий), список шагов, «›» — следующий */
 .vsteps { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 12px; min-width: 0 }
 .vstep-btn { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line2); background: var(--paper); color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; transition: border-color .2s, color .2s, transform .15s }
@@ -911,7 +913,9 @@ mod('Видео', () => {
   };
   let tipTimer = 0;
   const tipAt = (t, ms) => { // подсказка над полосой: время и шаг
-    clearTimeout(tipTimer); tip.hidden = false; tip.textContent = `${fmt(t)} · ${shortName(stepAt(t))}`;
+    clearTimeout(tipTimer); tip.hidden = false;
+    const k = stepAt(t); // на узком кадре название шага скрыто (.tn) — оно видно в списке шагов
+    tip.innerHTML = `${fmt(t)} · ${k ? `Шаг ${k}<span class="tn"> · ${esc(STEPS[k][1])}</span>` : esc(shortName(0))}`;
     const W = wrap.offsetWidth, w = tip.offsetWidth, x = 7 + (W - 14) * Math.min(1, Math.max(0, t / dur()));
     tip.style.left = Math.round(Math.min(Math.max(0, x - w / 2), Math.max(0, W - w))) + 'px';
     if (ms) tipTimer = setTimeout(() => { if (!scrubbing) tip.hidden = true; }, ms);

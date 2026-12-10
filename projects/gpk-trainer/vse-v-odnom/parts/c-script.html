@@ -116,7 +116,9 @@ mod('Видео', () => {
   };
   let tipTimer = 0;
   const tipAt = (t, ms) => { // подсказка над полосой: время и шаг
-    clearTimeout(tipTimer); tip.hidden = false; tip.textContent = `${fmt(t)} · ${shortName(stepAt(t))}`;
+    clearTimeout(tipTimer); tip.hidden = false;
+    const k = stepAt(t); // на узком кадре название шага скрыто (.tn) — оно видно в списке шагов
+    tip.innerHTML = `${fmt(t)} · ${k ? `Шаг ${k}<span class="tn"> · ${esc(STEPS[k][1])}</span>` : esc(shortName(0))}`;
     const W = wrap.offsetWidth, w = tip.offsetWidth, x = 7 + (W - 14) * Math.min(1, Math.max(0, t / dur()));
     tip.style.left = Math.round(Math.min(Math.max(0, x - w / 2), Math.max(0, W - w))) + 'px';
     if (ms) tipTimer = setTimeout(() => { if (!scrubbing) tip.hidden = true; }, ms);
