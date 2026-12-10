@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Путь дела в суде — 16:9</title>
+<!-- Горизонталь 16:9 для монитора на сайте. Рендер: node tools/render.mjs projects/gpk-put-dela/src/ep1-wide.html (код кадра — ep1.js, тексты — timeline.js) -->
+<style>
+@font-face { font-family: IX; src: url(../../../fonts/Inter-Black.otf); font-weight: 900 }
+@font-face { font-family: IX; src: url(../../../fonts/Inter-ExtraBold.otf); font-weight: 800 }
+@font-face { font-family: IX; src: url(../../../fonts/Inter-Bold.otf); font-weight: 700 }
+@font-face { font-family: IX; src: url(../../../fonts/Inter-SemiBold.otf); font-weight: 600 }
+@font-face { font-family: JBM; src: url(../../../fonts/JetBrainsMono-VF.ttf); font-weight: 100 800 }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #050807 }
+canvas { display: block }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script src="../../../templates/components/text-fit.js"></script>
+<script src="timeline.js"></script>
+<script>window.WIDE = true;</script>
+<script src="ep1.js"></script>
+</body>
+</html>

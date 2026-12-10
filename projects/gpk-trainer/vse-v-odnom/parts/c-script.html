@@ -1,6 +1,7 @@
 
 <!-- Видео «Путь дела в суде» (MP4, base64). Вставляет build.py. -->
 <script type="text/plain" id="vdata">__VIDEO_B64__</script>
+<script type="text/plain" id="vdataw">__VIDEO_W_B64__</script>
 <script>
 (() => {
 'use strict';
@@ -75,11 +76,15 @@ mod('Видео', () => {
   const v = $('#vid'), big = $('#vBig'), bs = $('#vSound'), bp = $('#vPlay'), hint = $('#vHint');
   const seek = $('#vSeek'), wrap = seek.parentElement, tip = $('#vTip'), cur = $('#vCur'), durEl = $('.vdur'), fx = $('#vTap');
   const back = $('#vBack'), fwd = $('#vFwd'), sel = $('#vStep'), prevB = $('#vPrevStep'), nextB = $('#vNextStep');
+  const scr = $('.screen'), full = $('#vFull'), fail = $('#vFail'), steps = $('.vsteps'), row = $('.vrow'), home = steps.parentElement;
+  const wideMq = matchMedia('(min-width: 861px)'); // компьютер: монитор и горизонтальное видео
   const IC = {
     on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
     off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 5 6M22 9l-5 6"/></svg>',
     pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
-    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+    full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    exit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>'
   };
   let ready = false, meta = false, userPaused = reduced(), autoPaused = false, visible = true;
 
@@ -95,11 +100,14 @@ mod('Видео', () => {
   const prevStart = (t) => { const k = stepAt(t); return k && t - STEPS[k][0] < REPLAY ? STEPS[k - 1][0] : STEPS[k][0]; };
   const nextStart = (t) => { const k = stepAt(t); return k < LAST ? STEPS[k + 1][0] : 0; };
   const makeTaps = () => { let at = -1e9, was = ''; return (now, side) => { const dbl = side !== 'mid' && side === was && now - at < DOUBLE; at = now; was = side; return dbl; }; };
+  const keyTo = (key, t, d) => (key === 'ArrowLeft' ? skipTo(t, d, -SKIP) : key === 'ArrowRight' ? skipTo(t, d, SKIP) : null);
+  const pickMode = (wide, hasTall, hasWide) => (wide ? (hasWide ? 'wide' : 'tall') : (hasTall ? 'tall' : 'wide'));
+  const inBar = (screenW, wide) => wide && screenW >= 600; // шаги в панели монитора, если она не уже 600 px
 
   const paint = () => {
     bs.innerHTML = v.muted ? IC.off : IC.on; bs.setAttribute('aria-label', v.muted ? 'Включить звук' : 'Выключить звук');
     bp.innerHTML = v.paused ? IC.play : IC.pause; bp.setAttribute('aria-label', v.paused ? 'Смотреть' : 'Пауза');
-    big.hidden = !ready || !v.paused || autoPaused;
+    big.hidden = !ready || !v.paused || autoPaused || !fail.hidden; // видео не открылось — вместо кнопки подсказка
     hint.hidden = !v.muted || v.paused; bs.classList.toggle('ask', !hint.hidden);
     [seek, back, fwd, sel, prevB, nextB].forEach((el) => { el.disabled = !meta; });
   };
@@ -183,20 +191,46 @@ mod('Видео', () => {
   seek.addEventListener('blur', () => { if (drag === null) { scrubbing = false; tip.hidden = true; } });
 
   /* касание видео: одно — пауза / просмотр; два быстрых слева или справа — на 5 секунд назад или вперёд */
-  const isDouble = makeTaps(); let single = 0, ptype = 'mouse';
+  const isDouble = makeTaps(); let single = 0;
   const fxShow = (side) => { const el = fx.querySelector('.' + side); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); };
   const onTap = (e) => {
-    if (e.detail === 0 || ptype === 'mouse' || !meta) { toggle(); return; }
+    if (e.detail === 0 || !meta) { toggle(); return; } // клавиатура или видео ещё не готово — просто пауза / просмотр
     const r = v.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, side = x < .4 ? 'back' : x > .6 ? 'fwd' : 'mid';
     clearTimeout(single); single = 0;
     if (side === 'mid') { toggle(); return; }
     if (isDouble(performance.now(), side)) { go(skipTo(v.currentTime, dur(), side === 'back' ? -SKIP : SKIP)); fxShow(side); return; }
     single = setTimeout(() => { single = 0; toggle(); }, DOUBLE);
   };
-  [v, big].forEach((el) => {
-    el.addEventListener('pointerdown', (e) => { ptype = e.pointerType; }, { passive: true });
-    el.addEventListener('click', onTap);
+  [v, big].forEach((el) => el.addEventListener('click', onTap)); // мышь — как палец: двойной щелчок слева или справа тоже перематывает
+
+  /* стрелки ← → на компьютере: на 5 секунд, пока видео на экране и курсор не в поле ввода (на полосе — свои клавиши) */
+  document.addEventListener('keydown', (e) => {
+    if (!meta || !visible || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const to = keyTo(e.key, v.currentTime, dur()), tg = e.target;
+    if (to === null || (tg && tg.closest && tg.closest('input, select, textarea, [contenteditable="true"]'))) return;
+    e.preventDefault(); go(to);
   });
+
+  /* во весь экран (монитор): картинка и панель плеера — на весь экран */
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const fsOn = scr.requestFullscreen || scr.webkitRequestFullscreen, fsOff = document.exitFullscreen || document.webkitExitFullscreen;
+  const paintFull = () => { const on = !!fsEl(), l = on ? 'Выйти из полноэкранного режима' : 'Во весь экран'; full.innerHTML = on ? IC.exit : IC.full; full.setAttribute('aria-label', l); full.title = l; };
+  full.hidden = !fsOn;
+  full.addEventListener('click', () => {
+    const r = fsEl() ? fsOff && fsOff.call(document) : fsOn.call(scr);
+    if (r && r.catch) r.catch(() => {});
+  });
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => document.addEventListener(ev, () => { paintFull(); placeSteps(); }));
+  paintFull();
+
+  /* шаги: на мониторе — в панели плеера, если она шире 600 px; иначе — под монитором (на телефоне — над видео) */
+  const placeSteps = () => {
+    const want = inBar(scr.clientWidth, wideMq.matches || !!fsEl());
+    if (want && steps.parentElement !== row) row.insertBefore(steps, bs);
+    else if (!want && steps.parentElement !== home) home.appendChild(steps);
+  };
+  placeSteps();
+  if ('ResizeObserver' in window) new ResizeObserver(placeSteps).observe(scr); else addEventListener('resize', placeSteps);
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
@@ -206,16 +240,20 @@ mod('Видео', () => {
       paint();
     }, { threshold: .25 }).observe(v);
   }
-  window.VIDEO = { STEPS, stepAt, go, state: () => ({ t: v.currentTime, step: stepAt(v.currentTime), paused: v.paused, meta }) };
+  window.VIDEO = { STEPS, stepAt, go, state: () => ({ t: v.currentTime, step: stepAt(v.currentTime), paused: v.paused, meta, mode: window.VIDEO_MODE || '' }) };
   tests('Перемотка', [
     ['«−5 с» и «+5 с»: ровно 5 секунд, не раньше начала и не дальше конца', () =>
-      skipTo(20, 60, -5) === 15 && skipTo(20, 60, 5) === 25 && skipTo(2, 60, -5) === 0 && Math.abs(skipTo(58, 60, 5) - 59.9) < 1e-9],
+      skipTo(20, 60, -5) === 15 && skipTo(20, 60, 5) === 25 && skipTo(2, 60, -5) === 0 && Math.abs(skipTo(58, 60, 5) - 59.9) < 1e-9 &&
+      keyTo('ArrowLeft', 20, 60) === 15 && keyTo('ArrowRight', 58, 60) === 59.9 && keyTo('ArrowUp', 20, 60) === null && keyTo(' ', 20, 60) === null],
     ['Шаги: какой идёт сейчас; «›» — следующий, «‹» — этот шаг сначала, в первые 2 с — предыдущий', () =>
       stepAt(0) === 0 && stepAt(23) === 3 && stepAt(59.9) === 7 && nextStart(23) === 30 && nextStart(55) === 0 &&
       prevStart(33) === 30 && prevStart(31) === 22.5 && prevStart(1) === 0],
     ['Полоса: время и шаг в подсказке, 8 шагов в списке, 7 отметок', () =>
       fmt(0) === '0:00' && fmt(45.6) === '0:45' && fmt(60) === '1:00' && shortName(stepAt(45)) === 'Шаг 6 · Заседание' &&
       sel.options.length === 8 && sel.options[3].textContent === 'Шаг 3 из 7 · Проверка иска' && wrap.querySelectorAll('.vtick').length === 7],
+    ['Монитор: на компьютере — горизонтальное видео, на телефоне — вертикальное; шаги в панели, если она не уже 600 px', () =>
+      pickMode(true, true, true) === 'wide' && pickMode(false, true, true) === 'tall' && pickMode(true, true, false) === 'tall' && pickMode(false, false, true) === 'wide' &&
+      inBar(800, true) && !inBar(560, true) && !inBar(900, false)],
     ['Двойное касание: два касания с одной стороны быстрее 0,3 с — перемотка', () => {
       const t = makeTaps();
       return !t(1000, 'fwd') && t(1200, 'fwd') && t(1400, 'fwd') && !t(2000, 'back') && !t(2400, 'back') && !t(3000, 'mid') && !t(3100, 'mid') && !t(4000, 'back') && !t(4100, 'fwd');
@@ -223,10 +261,11 @@ mod('Видео', () => {
   ]);
   paint(); show(0);
 
-  /* Видео лежит в этом же файле: base64 → Blob → адрес для <video> */
-  const b64 = ($('#vdata').textContent || '').trim();
-  if (!b64 || b64.indexOf('__') === 0) return;
-  const toBlob = async () => {
+  /* Видео лежит в этом же файле: base64 → Blob → адрес для <video>. Компьютер — горизонтальное 16:9, телефон — вертикальное 9:16 */
+  const data = { tall: ($('#vdata').textContent || '').trim(), wide: ($('#vdataw').textContent || '').trim() };
+  const has = (k) => data[k].length > 1000 && data[k].indexOf('__') !== 0;
+  if (!has('tall') && !has('wide')) return;
+  const toBlob = async (b64) => {
     try { return await (await fetch('data:video/mp4;base64,' + b64)).blob(); }
     catch (e) {
       const bin = atob(b64), u = new Uint8Array(bin.length);
@@ -234,17 +273,42 @@ mod('Видео', () => {
       return new Blob([u], { type: 'video/mp4' });
     }
   };
-  toBlob().then((blob) => {
-    v.src = URL.createObjectURL(blob);
-    ready = true; window.VIDEO_READY = true;
+  const urls = {};
+  let mode = '', pendingT = null, failTimer = 0, triedData = false;
+  const showFail = () => { if (!meta) { fail.hidden = false; paint(); } };
+  const use = async (m) => { // смена видео (окно сузили или расширили) сохраняет время и «идёт / пауза»
+    if (m === mode) return;
+    const t = mode ? v.currentTime : 0;
+    mode = m; meta = false; ready = false; paint();
+    try { if (!urls[m]) urls[m] = URL.createObjectURL(await toBlob(data[m])); }
+    catch (e) { console.error('[Видео]', e); urls[m] = 'data:video/mp4;base64,' + data[m]; }
+    if (mode !== m) return;
+    v.poster = v.getAttribute(m === 'wide' ? 'data-poster-wide' : 'data-poster-tall') || '';
+    pendingT = t > 0 ? t : null; triedData = false;
+    v.src = urls[m];
+    ready = true; window.VIDEO_READY = true; window.VIDEO_MODE = m;
+    clearTimeout(failTimer); failTimer = setTimeout(showFail, 8000);
     if (!userPaused && visible) play();
     paint();
-  }).catch((e) => console.error('[Видео]', e));
+  };
+  v.addEventListener('error', () => { // окно не пустило адрес blob: — то же видео прямо из текста файла; не вышло — подсказка
+    if (!mode) return;
+    if (triedData) { showFail(); return; }
+    triedData = true; v.src = 'data:video/mp4;base64,' + data[mode];
+    if (!userPaused && visible) play();
+  });
+  v.addEventListener('loadedmetadata', () => {
+    clearTimeout(failTimer); fail.hidden = true;
+    if (pendingT !== null) { v.currentTime = Math.min(pendingT, dur() - .1); pendingT = null; }
+  });
+  const sync = () => use(pickMode(wideMq.matches, has('tall'), has('wide')));
+  if (wideMq.addEventListener) wideMq.addEventListener('change', sync); else wideMq.addListener(sync);
+  sync();
 });
 
 /* видео на телефоне целиком на первом экране: по высоте — до корабля Ксенона */
 mod('Видео по экрану', () => {
-  const sh = $('.phone-shell'), scr = sh && sh.querySelector('.screen'), mq = matchMedia('(max-width: 860px)');
+  const sh = $('.bezel'), scr = sh && sh.querySelector('.screen'), mq = matchMedia('(max-width: 860px)');
   if (!scr) return;
   let lastW = 0;
   const docTop = (n) => { let y = 0; for (; n; n = n.offsetParent) y += n.offsetTop; return y; };
@@ -1022,7 +1086,7 @@ mod('Появление', () => {
 tests('Страница', [
   ['Семь разделов по пути дела на месте', () => ['glossary', 'court', 'claim', 'terms', 'proof', 'sim', 'quiz'].every((id) => !!document.getElementById(id))],
   ['В каждом разделе есть предупреждение «Проверьте нормы в действующей редакции ГПК РК»', () => ['glossary', 'court', 'claim', 'terms', 'proof', 'sim', 'quiz'].every((id) => /Проверьте нормы в действующей редакции ГПК РК/.test(document.querySelector('#' + id + ' .warn').textContent))],
-  ['Видео встроено в файл', () => ($('#vdata').textContent || '').trim().length > 1e6]
+  ['Оба видео встроены в файл: вертикальное для телефона и горизонтальное для монитора', () => ['#vdata', '#vdataw'].every((id) => ($(id).textContent || '').trim().length > 1e6)]
 ]);
 })();
 </script>

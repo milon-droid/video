@@ -94,11 +94,17 @@ h2, h3 { margin: 0 }
 .facts { display: flex; flex-wrap: wrap; gap: 26px; margin: 30px 0 0; padding: 0; list-style: none }
 .facts b { display: block; font: 700 26px/1.1 var(--display); color: var(--accent) }
 .facts span { font: 500 12px var(--mono); color: var(--muted) }
-.phone { grid-area: video; margin: 0; justify-self: center; width: min(372px, calc((100svh - var(--nav-h) - 110px - var(--mx-room)) * 9 / 16)); min-width: 220px; display: flex; flex-direction: column }
-.phone-shell { position: relative; padding: 9px; border-radius: 34px; background: linear-gradient(160deg, #15231d, #060b09); border: 1px solid #24382f;
+/* плеер: на телефоне (до 860 px) — рамка телефона и вертикальное видео; на компьютере — монитор с подставкой (ниже, «монитор») */
+.player { grid-area: video; margin: 0; min-width: 0; display: flex; flex-direction: column; align-items: center }
+.bezel { position: relative; width: 100%; padding: 7px; border-radius: 28px; background: linear-gradient(160deg, #15231d, #060b09); border: 1px solid #24382f;
   box-shadow: inset 0 0 0 1px #0b1210, 0 30px 80px rgba(0,0,0,.6), 0 0 70px rgba(109,255,160,.12) }
-.screen { position: relative; aspect-ratio: 9 / 16; border-radius: 26px; overflow: hidden; background: #000; container-type: inline-size; touch-action: manipulation }
-.screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block }
+.screen { position: relative; aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; background: #000; container-type: inline-size; touch-action: manipulation }
+.pic { position: absolute; inset: 0 }
+.pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block }
+.stand, .vbtn.vfull { display: none } /* подставка и «во весь экран» — только у монитора */
+/* видео не открылось (например, окно просмотра не пускает видео) — честная подсказка вместо пустого кадра */
+.vfail { position: absolute; left: 10%; right: 10%; top: 50%; transform: translateY(-50%); z-index: 4; margin: 0; padding: 12px 14px; border-radius: 12px;
+  background: rgba(5,8,7,.92); border: 1px solid rgba(255,178,30,.5); color: var(--ink); font-size: 13px; line-height: 1.4; text-align: center }
 /* управление видео — внизу кадра, где в ролике пусто: «−5 с», пауза, «+5 с», время, звук и полоса перемотки */
 .vctl { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 30px 8px 5px; background: linear-gradient(180deg, transparent, rgba(5,8,7,.8) 60%); pointer-events: none }
 .vctl > * { pointer-events: auto }
@@ -162,22 +168,75 @@ h2, h3 { margin: 0 }
 .vstep-btn:disabled, .vstep-sel select:disabled { opacity: .45; cursor: default }
 .vstep-btn:focus-visible, .vstep-sel select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 .hero > * { animation: rise .9s var(--ease) both }
-.hero .phone { animation-delay: .12s }
+.hero .player { animation-delay: .12s }
 .hero .hero-body { animation-delay: .22s }
 @keyframes rise { from { opacity: 0; transform: translateY(22px) } to { opacity: 1; transform: none } }
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "video" "body"; min-height: 0; padding-top: 18px; row-gap: 16px }
   .hero-head, .hero-body { align-self: auto }
   :root { --mx-room: 56px }
-  .phone { width: auto; min-width: 0; justify-self: stretch; align-items: center }
-  .phone-shell { width: min(78vw, calc((100svh - 260px - var(--mx-room)) * 9 / 16), 330px); min-width: 150px } /* точнее подгоняет скрипт «Видео по экрану» */
+  .player { justify-self: stretch }
+  .bezel { width: min(78vw, calc((100svh - 260px - var(--mx-room)) * 9 / 16), 330px); min-width: 150px } /* точнее подгоняет скрипт «Видео по экрану» */
   .vsteps { order: -1; width: 100%; max-width: 380px; margin: 0 0 10px } /* на телефоне шаги — над видео: внизу стоит Ксенон */
-  .phone-shell { border-radius: 28px; padding: 7px }
-  .screen { border-radius: 22px }
   .lead { margin-top: 4px }
   .facts { gap: 20px; margin-top: 22px }
   .kicker { margin-bottom: 10px }
 }
+
+/* ============ монитор (компьютер, от 861 px) ============
+   Ширина монитора — меньшее из трёх: по высоте экрана (весь монитор с подставкой виден без прокрутки, внизу место Ксенону),
+   по ширине (тексту слева остаётся не меньше 300 px) и не больше 65 % ширины первого экрана. */
+@media (min-width: 861px) {
+  .hero { --hgap: clamp(28px, 3vw, 60px); container-type: inline-size; max-width: 1800px; padding: 24px clamp(20px, 3vw, 48px) 20px;
+    grid-template-columns: minmax(300px, 1fr) auto; column-gap: var(--hgap) }
+  .hero h1 { font-size: clamp(30px, 3.2cqw, 56px); text-wrap: balance }
+  .lead { font-size: clamp(16px, 1.25cqw, 20px) }
+  .player { justify-self: end; width: min(calc((100svh - var(--nav-h) - var(--mx-room) - 196px) * 16 / 9 + 22px), calc(100cqw - var(--hgap) - 300px), 65cqw); min-width: 400px }
+  .bezel { padding: 11px 11px 16px; border-radius: 18px; background: linear-gradient(180deg, #131f1a, #070c0a 85%);
+    box-shadow: inset 0 0 0 1px #0b1210, inset 0 1px 0 rgba(255,255,255,.04), 0 34px 90px rgba(0,0,0,.65), 0 0 90px rgba(109,255,160,.10) }
+  .bezel::after { content: ''; position: absolute; right: 20px; bottom: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); opacity: .85 } /* огонёк питания */
+  .screen { aspect-ratio: auto; border-radius: 8px; display: flex; flex-direction: column; box-shadow: 0 0 0 1px #0c1411 }
+  .pic { position: relative; inset: auto; aspect-ratio: 16 / 9; flex: none }
+  /* панель плеера под картинкой: полоса перемотки во всю ширину, под ней кнопки, время, шаги, звук и «во весь экран» */
+  .vctl { position: relative; inset: auto; display: flex; flex-direction: column; gap: 3px; padding: 4px 14px 10px; background: #070d0b; border-top: 1px solid #15221c; pointer-events: auto }
+  .vseek-wrap { order: -1; margin: 0; height: 26px }
+  .vtick { top: 11px }
+  .vrow { gap: 8px }
+  .vbtn { width: 38px; height: 38px } .vbtn svg { width: 20px; height: 20px } .vbtn text { font-size: 8.5px }
+  .vtime { flex: none; min-width: 92px; text-align: left; font-size: 12.5px; padding-left: 4px }
+  .vbtn.vfull { display: grid }
+  .vrow #vSound { margin-left: auto }
+  .vrow .vsteps { margin: 0 auto; flex: 0 1 auto; min-width: 0; gap: 6px } /* шаги в панели — по центру, если хватает места (переносит скрипт) */
+  .vrow .vsteps + #vSound { margin-left: 0 }
+  .vrow .vstep-btn { width: 34px; height: 34px } .vrow .vstep-sel select { height: 34px }
+  .vtip { bottom: 30px; font-size: 12px; padding: 5px 9px } /* подсказка — над полосой, на краю картинки */
+  .vhint { right: 14px; bottom: 14px; font-size: 12px }
+  .vtap { bottom: 0 }
+  .vtap i { font-size: 16px }
+  .vplay span { width: 88px; height: 88px } .vplay svg { width: 34px; height: 34px }
+  .stand { display: grid; justify-items: center; width: 100%; margin-top: -1px }
+  .stand i { width: 14%; height: 30px; background: linear-gradient(90deg, #0a110e, #16241e 50%, #0a110e); clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%) }
+  .stand b { width: 30%; height: 10px; border-radius: 7px 7px 3px 3px; background: linear-gradient(180deg, #23382e, #0b1310); box-shadow: 0 12px 30px rgba(0,0,0,.6), 0 0 40px rgba(109,255,160,.07) }
+  .player > .vsteps { margin-top: 12px }
+  /* во весь экран: картинка — на всё, панель плеера — внизу */
+  .screen:fullscreen { width: 100vw; height: 100vh; border-radius: 0; background: #000 }
+  .screen:fullscreen .pic { flex: 1 1 auto; aspect-ratio: auto; min-height: 0 }
+  .screen:fullscreen .pic video { object-fit: contain }
+  .screen:-webkit-full-screen { width: 100vw; height: 100vh; border-radius: 0; background: #000 }
+  .screen:-webkit-full-screen .pic { flex: 1 1 auto; aspect-ratio: auto; min-height: 0 }
+  .screen:-webkit-full-screen .pic video { object-fit: contain }
+}
+/* узкий монитор (окно браузера сжато): без длительности, список шагов уже; телефонов не касается */
+@media (min-width: 861px) { @container (max-width: 700px) { .vctl .vdur { display: none } .vtime { min-width: 0 } .vrow .vstep-sel select { max-width: 190px } } }
+
+/* ============ большой экран компьютера ============
+   Разделы ниже первого экрана — крупнее, как масштаб браузера 108–140 %: на мониторе 1920 px текст и тренажёры не теряются.
+   Первый экран, меню и Ксенон не масштабируются — у них свои размеры. */
+@media (min-width: 1400px) { :root { --z: 1.08 } }
+@media (min-width: 1680px) { :root { --z: 1.16 } .nav-links a { font-size: 15px } .logo b { font-size: 15px } }
+@media (min-width: 1900px) { :root { --z: 1.24 } }
+@media (min-width: 2400px) { :root { --z: 1.4 } }
+main, .footer { zoom: var(--z, 1) }
 
 /* ============ секции ============ */
 .sec { max-width: 1100px; margin: 0 auto; padding: 76px 20px 8px; display: grid; gap: 18px }
@@ -279,7 +338,7 @@ mark { background: rgba(255,178,30,.3); color: inherit; border-radius: 3px; padd
 .ck-item .newtag { font: 500 10px var(--mono); color: var(--blue); border: 1px solid #1d3a52; border-radius: 99px; padding: 1px 7px; margin-left: 8px; vertical-align: 2px }
 .ck-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start }
 .ck-main { display: grid; gap: 16px }
-.ck-side { position: sticky; top: calc(var(--nav-h) + 16px); display: grid; gap: 12px; justify-items: center; text-align: center }
+.ck-side { position: sticky; top: calc((var(--nav-h) + 16px) / var(--z, 1)); display: grid; gap: 12px; justify-items: center; text-align: center }
 .ring { position: relative; width: 168px; height: 168px }
 .ring svg { width: 100%; height: 100%; transform: rotate(-90deg) }
 .ring circle { fill: none; stroke-width: 11 }
