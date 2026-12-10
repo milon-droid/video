@@ -128,6 +128,9 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
   .gk-drop, .gk-grp.open .gk-drop { position: static; display: grid; gap: 4px; width: auto; padding: 8px 0 0; background: none; border: 0; box-shadow: none; animation: none }
   .gk-link { border-color: #1d2c27; background: #0b1311; padding: 10px }
 }
+/* появление при прокрутке: блок ниже экрана выплывает, когда до него дочитали */
+.gk-rv { opacity: 0; transform: translateY(24px); transition: opacity .7s cubic-bezier(.23,1,.32,1), transform .7s cubic-bezier(.23,1,.32,1) }
+.gk-rv.gk-in { opacity: 1; transform: none }
 @media (prefers-reduced-motion: reduce) { .gk-bar *, .gk-next * { animation: none !important; transition: none !important } }
 </style>
 <nav class="gk-bar" id="gkBar" aria-label="Меню сайта"></nav>
@@ -202,7 +205,34 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
     else { a.href = 'index.html'; a.style.setProperty('--c', '#6dffa0'); a.innerHTML = `<span><small>Путь пройден</small><b>Все инструменты</b></span><span class="gk-arr" aria-hidden="true">→</span>`; }
     wrap.appendChild(a);
   };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addNext); else addNext();
+  /* Появление при прокрутке. Трогаем только блоки, которые при загрузке ниже экрана:
+     то, что видно сразу, не мигает. Блок с data-reveal-children выплывает по частям. */
+  const reveal = () => {
+    if (!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    const wrap = document.querySelector('.wrap'); if (!wrap) return;
+    const els = [];
+    [...wrap.children].forEach((el) => {
+      if (el.hasAttribute('data-reveal-children')) els.push(...el.querySelectorAll('.ghead, .tool'));
+      else if (!/^(SCRIPT|STYLE)$/.test(el.tagName)) els.push(el);
+    });
+    const fold = window.innerHeight * .92;
+    const io = new IntersectionObserver((ents) => {
+      let k = 0;
+      ents.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const el = e.target, d = Math.min(k++, 5) * 70;
+        io.unobserve(el); el.style.transitionDelay = d + 'ms';
+        requestAnimationFrame(() => el.classList.add('gk-in'));
+        setTimeout(() => { el.classList.remove('gk-rv', 'gk-in'); el.style.transitionDelay = ''; }, 800 + d);
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    els.forEach((el) => {
+      if (!el.getClientRects().length || el.getBoundingClientRect().top < fold) return;
+      el.classList.add('gk-rv'); io.observe(el);
+    });
+  };
+  const ready = () => { addNext(); reveal(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();
 </script>
 <!-- ШАПКА: конец -->
