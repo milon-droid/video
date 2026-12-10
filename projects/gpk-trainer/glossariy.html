@@ -636,6 +636,8 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
 @media (max-width: 600px) {
   .mx-dock { width: 112px; height: 66px; right: 8px; bottom: 6px }
   .mx-pet { width: 78px; height: 65px }
+  .mx-bubble { font-size: 13px; line-height: 1.35; padding: 8px 10px }
+  .mx-bubble.mx-keep { padding-right: 26px }
 }
 @media (prefers-reduced-motion: reduce) {
   .mx-pet *, .mx-ship *, .mx-ship svg, .mx-bubble, .mx-menu { animation: none !important; transition: none !important }
@@ -823,20 +825,46 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
       return false;
     }
     /* облачко не закрывает кнопки страницы: сверху или слева от Ксенона; из двух свободных мест — то, где не закрывает видео */
+    /* сколько видимых кнопок страницы закрывает прямоугольник (площадь) */
+    function coverArea(r, hits) {
+      let s = 0;
+      for (const [el, q] of hits) {
+        const L = Math.max(q.left, r.left), T = Math.max(q.top, r.top), R = Math.min(q.right, r.left + r.width), B = Math.min(q.bottom, r.top + r.height);
+        if (R <= L || B <= T) continue;
+        if (document.elementsFromPoint && !document.elementsFromPoint((L + R) / 2, (T + B) / 2).some((n) => n === el || el.contains(n))) continue;
+        s += (R - L) * (B - T);
+      }
+      return s;
+    }
     function chooseSide(hits) {
       if (bubble.hidden) return;
       hits = hits || pageHits();
-      let spare = '';
+      let spare = '', least = '', leastArea = Infinity;
       bubble.classList.remove('mx-pass');
       for (const side of ['above', 'left']) {
         bubble.dataset.side = side; place(bubble);
         const r = boxOf(bubble);
-        if (rectBlocked(r, hits)) continue;
+        if (rectBlocked(r, hits)) { const a = coverArea(r, hits); if (a < leastArea) { leastArea = a; least = side; } continue; }
         if (!softHit(r)) return;
         spare = spare || side;
       }
-      bubble.dataset.side = spare || 'above'; place(bubble);
+      bubble.dataset.side = spare || least || 'above'; place(bubble); // некуда — где закрывает меньше
       if (!spare && !bubble.querySelector('button')) bubble.classList.add('mx-pass'); // кнопки страницы под ним нажимаются
+    }
+    /* где встанет облачко с этим текстом — не показывая его: страница может заранее оставить ему место */
+    function bubbleBox(html, side = 'left') {
+      const was = pos; if (state === 'entering') pos = homePos(); // ещё выходит из корабля — поздоровается уже у дома
+      try { return boxAt(html, side); } finally { pos = was; }
+    }
+    function boxAt(html, side) {
+      const probe = bubble.cloneNode(false);
+      ['id', 'aria-live', 'role'].forEach((a) => probe.removeAttribute(a));
+      probe.className = 'mx-bubble'; probe.hidden = false; probe.style.visibility = 'hidden'; probe.setAttribute('aria-hidden', 'true');
+      probe.innerHTML = html; probe.dataset.side = side; (bubble.parentNode || document.body).appendChild(probe);
+      place(probe);
+      const r = boxOf(probe), at = probe.classList.contains('left') ? 'left' : 'above';
+      probe.remove();
+      return { left: r.left, top: r.top, width: r.width, height: r.height, side: at };
     }
     function say(html, ms = 3200, keep) {
       if (destroyed) return;
@@ -1089,7 +1117,8 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
       if (!GEST[g] || state === 'inside' || busy() || moving) return false;
       activity(); flash(pet, g, GEST[g]); return true;
     }
-    const INTERACTIVE = 'a[href], button, input, select, textarea, label, summary, [role="button"], [tabindex]:not([tabindex="-1"])';
+    /* data-mx-hit — свой элемент управления страницы без тега button (например, полоса перемотки видео) */
+    const INTERACTIVE = 'a[href], button, input, select, textarea, label, summary, [role="button"], [tabindex]:not([tabindex="-1"]), [data-mx-hit]';
     /* кнопки и ссылки страницы, которые сейчас на экране, с их прямоугольниками (меряю один раз на проверку) */
     function pageHits() {
       const out = [], vw = window.innerWidth, vh = window.innerHeight;
@@ -1203,6 +1232,7 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
 
     return {
       say: (text, ms) => say(esc(text), ms),
+      bubbleBox: (text, side) => bubbleBox(esc(text), side),
       react, explain, goInside, comeOut, startFollow, stopFollow: goHome,
       hint: giveHint, quiz: startQuiz, answer, gesture, findTerm: find, terms: dict,
       get blitz() { return quiz; },

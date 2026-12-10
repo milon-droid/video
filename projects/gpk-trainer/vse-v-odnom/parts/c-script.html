@@ -72,31 +72,129 @@ mod('Меню', () => {
 
 /* ================= видео на первом экране ================= */
 mod('Видео', () => {
-  const v = $('#vid'), big = $('#vBig'), bs = $('#vSound'), bp = $('#vPlay'), hint = $('#vHint'), bar = $('#vProg');
+  const v = $('#vid'), big = $('#vBig'), bs = $('#vSound'), bp = $('#vPlay'), hint = $('#vHint');
+  const seek = $('#vSeek'), wrap = seek.parentElement, tip = $('#vTip'), cur = $('#vCur'), durEl = $('.vdur'), fx = $('#vTap');
+  const back = $('#vBack'), fwd = $('#vFwd'), sel = $('#vStep'), prevB = $('#vPrevStep'), nextB = $('#vNextStep');
   const IC = {
     on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
     off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 5 6M22 9l-5 6"/></svg>',
     pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
   };
-  let ready = false, userPaused = reduced(), autoPaused = false, visible = true;
+  let ready = false, meta = false, userPaused = reduced(), autoPaused = false, visible = true;
+
+  /* шаги ролика: сцена k идёт с 7,5·k секунды (план ролика); кнопки и двойное касание — на 5 секунд */
+  const STEPS = [[0, 'ГПК РК'], [7.5, 'Куда подать'], [15, 'Иск'], [22.5, 'Проверка иска'], [30, 'Представитель'], [37.5, 'Доказательства'], [45, 'Заседание'], [52.5, 'Апелляция']];
+  const SKIP = 5, LAST = STEPS.length - 1, DOUBLE = 300, REPLAY = 2;
+  const dur = () => (isFinite(v.duration) && v.duration > 0 ? v.duration : 60);
+  const fmt = (t) => { const x = Math.max(0, Math.floor(t + 1e-6)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
+  const stepAt = (t) => { let k = 0; STEPS.forEach(([s], i) => { if (t + .05 >= s) k = i; }); return k; };
+  const longName = (k) => (k ? `Шаг ${k} из ${LAST} · ${STEPS[k][1]}` : `Начало · ${STEPS[0][1]}`);
+  const shortName = (k) => (k ? `Шаг ${k} · ${STEPS[k][1]}` : 'Начало');
+  const skipTo = (t, d, by) => Math.min(Math.max(0, t + by), Math.max(0, d - .1));
+  const prevStart = (t) => { const k = stepAt(t); return k && t - STEPS[k][0] < REPLAY ? STEPS[k - 1][0] : STEPS[k][0]; };
+  const nextStart = (t) => { const k = stepAt(t); return k < LAST ? STEPS[k + 1][0] : 0; };
+  const makeTaps = () => { let at = -1e9, was = ''; return (now, side) => { const dbl = side !== 'mid' && side === was && now - at < DOUBLE; at = now; was = side; return dbl; }; };
+
   const paint = () => {
     bs.innerHTML = v.muted ? IC.off : IC.on; bs.setAttribute('aria-label', v.muted ? 'Включить звук' : 'Выключить звук');
     bp.innerHTML = v.paused ? IC.play : IC.pause; bp.setAttribute('aria-label', v.paused ? 'Смотреть' : 'Пауза');
     big.hidden = !ready || !v.paused || autoPaused;
-    hint.hidden = !v.muted || v.paused;
+    hint.hidden = !v.muted || v.paused; bs.classList.toggle('ask', !hint.hidden);
+    [seek, back, fwd, sel, prevB, nextB].forEach((el) => { el.disabled = !meta; });
+  };
+  let scrubbing = false, shownStep = -1;
+  const show = (t) => { // полоса, время, шаг — без перемотки
+    const d = dur(), k = stepAt(t);
+    seek.max = String(d); if (!scrubbing) seek.value = String(t);
+    seek.style.setProperty('--f', Math.min(1, Math.max(0, t / d)).toFixed(4));
+    cur.textContent = fmt(t);
+    seek.setAttribute('aria-valuetext', `${fmt(t)} из ${fmt(d)}, ${longName(k)}`);
+    if (k !== shownStep) { shownStep = k; sel.value = String(k); }
+    const lbl = k && t - STEPS[k][0] < REPLAY ? 'Предыдущий шаг' : 'Этот шаг сначала';
+    if (prevB.title !== lbl) { prevB.title = lbl; prevB.setAttribute('aria-label', lbl); }
+  };
+  let tipTimer = 0;
+  const tipAt = (t, ms) => { // подсказка над полосой: время и шаг
+    clearTimeout(tipTimer); tip.hidden = false; tip.textContent = `${fmt(t)} · ${shortName(stepAt(t))}`;
+    const W = wrap.offsetWidth, w = tip.offsetWidth, x = 7 + (W - 14) * Math.min(1, Math.max(0, t / dur()));
+    tip.style.left = Math.round(Math.min(Math.max(0, x - w / 2), Math.max(0, W - w))) + 'px';
+    if (ms) tipTimer = setTimeout(() => { if (!scrubbing) tip.hidden = true; }, ms);
+  };
+  const go = (t) => { // перемотка не меняет «идёт / пауза»
+    if (!meta) return;
+    v.currentTime = Math.min(Math.max(0, t), Math.max(0, dur() - .1));
+    show(v.currentTime); tipAt(v.currentTime, 1100);
   };
   const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => { userPaused = true; paint(); }); };
+  const toggle = () => { if (v.paused) { userPaused = false; autoPaused = false; play(); } else { userPaused = true; v.pause(); } paint(); };
   ['play', 'pause', 'volumechange'].forEach((ev) => v.addEventListener(ev, paint));
-  v.addEventListener('timeupdate', () => { if (v.duration) bar.style.width = (v.currentTime / v.duration * 100).toFixed(2) + '%'; });
+  ['timeupdate', 'seeked'].forEach((ev) => v.addEventListener(ev, () => { if (!scrubbing) show(v.currentTime); }));
+  v.addEventListener('loadedmetadata', () => { meta = true; durEl.textContent = ' / ' + fmt(dur()); show(v.currentTime); paint(); });
   let cheered = false;
   bs.addEventListener('click', () => {
     v.muted = !v.muted; if (!v.muted && v.paused) { userPaused = false; play(); } paint();
     if (!v.muted && !cheered) { cheered = true; mx((m) => { m.gesture('joy'); m.say('Со звуком понятнее!', 2200); }); }
   });
-  bp.addEventListener('click', () => { if (v.paused) { userPaused = false; autoPaused = false; play(); } else { userPaused = true; v.pause(); } paint(); });
-  big.addEventListener('click', () => { userPaused = false; autoPaused = false; play(); });
-  v.addEventListener('click', () => bp.click());
+  bp.addEventListener('click', toggle);
+  back.addEventListener('click', () => go(skipTo(v.currentTime, dur(), -SKIP)));
+  fwd.addEventListener('click', () => go(skipTo(v.currentTime, dur(), SKIP)));
+
+  /* список шагов и «‹ ›» */
+  sel.innerHTML = STEPS.map((s, k) => `<option value="${k}">${esc(longName(k))}</option>`).join('');
+  const nod = () => mx((m) => m.gesture('nod'));
+  sel.addEventListener('change', () => { go(STEPS[+sel.value][0]); nod(); });
+  prevB.addEventListener('click', () => { go(prevStart(v.currentTime)); nod(); });
+  nextB.addEventListener('click', () => { go(nextStart(v.currentTime)); nod(); });
+
+  /* полоса: отметки шагов; палец и мышь — своя обработка (одинаково во всех браузерах), клавиши — сама полоса */
+  STEPS.slice(1).forEach(([s]) => { const i = document.createElement('i'); i.className = 'vtick'; i.style.left = `calc(7px + (100% - 14px) * ${(s / 60).toFixed(4)})`; wrap.appendChild(i); });
+  const fromX = (x) => { const r = wrap.getBoundingClientRect(); return Math.min(1, Math.max(0, (x - r.left - 7) / Math.max(1, r.width - 14))) * dur(); };
+  const scrub = (t) => { scrubbing = true; seek.value = String(t); v.currentTime = Math.min(t, dur() - .1); show(t); tipAt(t); };
+  const release = () => { scrubbing = false; wrap.classList.remove('drag'); show(v.currentTime); tipAt(v.currentTime, 800); };
+  let drag = null;
+  wrap.addEventListener('pointerdown', (e) => {
+    if (!meta || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault(); drag = e.pointerId; wrap.classList.add('drag');
+    try { wrap.setPointerCapture(drag); } catch (_) {}
+    try { seek.focus({ preventScroll: true }); } catch (_) {}
+    scrub(fromX(e.clientX));
+  });
+  wrap.addEventListener('pointermove', (e) => {
+    if (drag !== null) { if (e.pointerId === drag) scrub(fromX(e.clientX)); return; }
+    if (e.pointerType === 'mouse' && meta) tipAt(fromX(e.clientX)); // наведение мышью: куда попаду
+  });
+  const endDrag = (e) => { if (drag === null || e.pointerId !== drag) return; drag = null; release(); };
+  wrap.addEventListener('pointerup', endDrag); wrap.addEventListener('pointercancel', endDrag);
+  // палец на полосе — только перемотка: браузер не прокручивает страницу и не «бросает» жест, поэтому следующее касание кнопки не теряется
+  ['touchstart', 'touchmove'].forEach((ev) => wrap.addEventListener(ev, (e) => { if (meta && e.cancelable) e.preventDefault(); }, { passive: false }));
+  wrap.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && drag === null) { clearTimeout(tipTimer); tip.hidden = true; } });
+  seek.addEventListener('input', () => scrub(+seek.value));
+  seek.addEventListener('keydown', (e) => { // с клавиатуры — те же шаги: 5 секунд, шаг ролика, начало и конец
+    const t = v.currentTime, k = e.key;
+    const to = k === 'ArrowLeft' || k === 'ArrowDown' ? skipTo(t, dur(), -SKIP) : k === 'ArrowRight' || k === 'ArrowUp' ? skipTo(t, dur(), SKIP)
+      : k === 'PageDown' ? prevStart(t) : k === 'PageUp' ? nextStart(t) : k === 'Home' ? 0 : k === 'End' ? dur() - .1 : null;
+    if (to === null || !meta) return;
+    e.preventDefault(); go(to);
+  });
+  seek.addEventListener('change', release);
+  seek.addEventListener('blur', () => { if (drag === null) { scrubbing = false; tip.hidden = true; } });
+
+  /* касание видео: одно — пауза / просмотр; два быстрых слева или справа — на 5 секунд назад или вперёд */
+  const isDouble = makeTaps(); let single = 0, ptype = 'mouse';
+  const fxShow = (side) => { const el = fx.querySelector('.' + side); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); };
+  const onTap = (e) => {
+    if (e.detail === 0 || ptype === 'mouse' || !meta) { toggle(); return; }
+    const r = v.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, side = x < .4 ? 'back' : x > .6 ? 'fwd' : 'mid';
+    clearTimeout(single); single = 0;
+    if (side === 'mid') { toggle(); return; }
+    if (isDouble(performance.now(), side)) { go(skipTo(v.currentTime, dur(), side === 'back' ? -SKIP : SKIP)); fxShow(side); return; }
+    single = setTimeout(() => { single = 0; toggle(); }, DOUBLE);
+  };
+  [v, big].forEach((el) => {
+    el.addEventListener('pointerdown', (e) => { ptype = e.pointerType; }, { passive: true });
+    el.addEventListener('click', onTap);
+  });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
@@ -106,7 +204,22 @@ mod('Видео', () => {
       paint();
     }, { threshold: .25 }).observe(v);
   }
-  paint();
+  window.VIDEO = { STEPS, stepAt, go, state: () => ({ t: v.currentTime, step: stepAt(v.currentTime), paused: v.paused, meta }) };
+  tests('Перемотка', [
+    ['«−5 с» и «+5 с»: ровно 5 секунд, не раньше начала и не дальше конца', () =>
+      skipTo(20, 60, -5) === 15 && skipTo(20, 60, 5) === 25 && skipTo(2, 60, -5) === 0 && Math.abs(skipTo(58, 60, 5) - 59.9) < 1e-9],
+    ['Шаги: какой идёт сейчас; «›» — следующий, «‹» — этот шаг сначала, в первые 2 с — предыдущий', () =>
+      stepAt(0) === 0 && stepAt(23) === 3 && stepAt(59.9) === 7 && nextStart(23) === 30 && nextStart(55) === 0 &&
+      prevStart(33) === 30 && prevStart(31) === 22.5 && prevStart(1) === 0],
+    ['Полоса: время и шаг в подсказке, 8 шагов в списке, 7 отметок', () =>
+      fmt(0) === '0:00' && fmt(45.6) === '0:45' && fmt(60) === '1:00' && shortName(stepAt(45)) === 'Шаг 6 · Заседание' &&
+      sel.options.length === 8 && sel.options[3].textContent === 'Шаг 3 из 7 · Проверка иска' && wrap.querySelectorAll('.vtick').length === 7],
+    ['Двойное касание: два касания с одной стороны быстрее 0,3 с — перемотка', () => {
+      const t = makeTaps();
+      return !t(1000, 'fwd') && t(1200, 'fwd') && t(1400, 'fwd') && !t(2000, 'back') && !t(2400, 'back') && !t(3000, 'mid') && !t(3100, 'mid') && !t(4000, 'back') && !t(4100, 'fwd');
+    }]
+  ]);
+  paint(); show(0);
 
   /* Видео лежит в этом же файле: base64 → Blob → адрес для <video> */
   const b64 = ($('#vdata').textContent || '').trim();
@@ -129,20 +242,29 @@ mod('Видео', () => {
 
 /* видео на телефоне целиком на первом экране: по высоте — до корабля Ксенона */
 mod('Видео по экрану', () => {
-  const ph = $('.phone'), scr = ph && ph.querySelector('.screen'), mq = matchMedia('(max-width: 860px)');
+  const sh = $('.phone-shell'), scr = sh && sh.querySelector('.screen'), mq = matchMedia('(max-width: 860px)');
   if (!scr) return;
   let lastW = 0;
   const docTop = (n) => { let y = 0; for (; n; n = n.offsetParent) y += n.offsetTop; return y; };
+  const MIN = 150; // уже — кнопки видео тесные
   const fit = () => {
-    lastW = innerWidth; ph.style.width = '';
+    lastW = innerWidth; sh.style.width = '';
     if (!mq.matches) return;
     const dock = document.querySelector('.mx-dock');
-    const floor = dock ? innerHeight - (parseFloat(getComputedStyle(dock).bottom) || 0) - dock.offsetHeight : innerHeight;
-    for (let i = 0; i < 2; i++) { // второй проход: подпись под узким видео может уйти на две строки
-      const fixH = ph.offsetHeight - scr.offsetHeight, fixW = ph.offsetWidth - scr.offsetWidth;
-      const w = (floor - 10 - docTop(ph) - fixH) * 9 / 16 + fixW;
-      ph.style.width = Math.round(Math.max(150, Math.min(innerWidth * .78, 330, w))) + 'px';
-    }
+    const dockTop = dock ? innerHeight - (parseFloat(getComputedStyle(dock).bottom) || 0) - dock.offsetHeight : innerHeight;
+    const widthFor = (floor) => { // видео заканчивается на 10 px выше floor
+      let w = 0;
+      for (let i = 0; i < 2; i++) {
+        const fixH = sh.offsetHeight - scr.offsetHeight, fixW = sh.offsetWidth - scr.offsetWidth;
+        w = (floor - 10 - docTop(sh) - fixH) * 9 / 16 + fixW;
+        sh.style.width = Math.round(Math.max(MIN, Math.min(innerWidth * .78, 330, w))) + 'px';
+      }
+      return w;
+    };
+    // приветствие Ксенона встаёт слева от него; если оно выше дока — видео заканчивается над приветствием, чтобы облачко не легло на кнопки видео
+    let hi = null; mx((m) => { if (m.bubbleBox && m.greeting) hi = m.bubbleBox(m.greeting, 'left'); });
+    const hiTop = hi && hi.side === 'left' ? hi.top + 4 : dockTop;
+    if (hiTop >= dockTop || widthFor(hiTop) < MIN) widthFor(dockTop); // если видео стало бы мельче 150 px — как раньше, облачко пропустит нажатия
   };
   window.fitVideo = fit;
   document.addEventListener('DOMContentLoaded', fit);
@@ -779,6 +901,7 @@ mod('Ксенон', () => {
   const HINTS = {
     top: () => [
       { text: 'Начни с видео: за 60 секунд — весь путь дела от иска до решения. Потом иди по разделам сверху вниз.', go: '#about', goLabel: 'К маршруту' },
+      { text: 'Видео можно перематывать: тяни полоску внизу кадра, жми круглые стрелки «5» — на 5 секунд назад или вперёд — или выбери шаг в списке у видео. На телефоне — двойное касание слева или справа.' },
       { text: 'Хочешь сразу проверить себя? Квиз — в самом конце страницы.', go: '#quiz', goLabel: 'К квизу' }
     ],
     about: () => {
