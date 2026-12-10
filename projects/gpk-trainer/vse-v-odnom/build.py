@@ -5,6 +5,7 @@
   parts/a-head.html, parts/b-body.html, parts/c-script.html — страница;
   ../glossariy.html, ../chek-list-iska.html, ../dokazyvat.html, ../simulyator.html — данные тренажёров
   (термины, пункты иска, карточки, шаги заседания берутся оттуда, чтобы правки жили в одном месте);
+  ../maskot.html — маскот Ксенон (блок между метками КСЕНОН вставляется в конец страницы);
   видео «Путь дела в суде» (720p) — встраивается в base64, обложка — кадр на 4,5 с.
 
   python3 build.py                 # обычная сборка
@@ -82,6 +83,10 @@ def main():
     chk = read(os.path.join(TOOLS, 'chek-list-iska.html'))
     dok = read(os.path.join(TOOLS, 'dokazyvat.html'))
     sim = read(os.path.join(TOOLS, 'simulyator.html'))
+    mxs = read(os.path.join(TOOLS, 'maskot.html'))
+    a0, z0 = mxs.find('<!-- КСЕНОН: начало'), mxs.find('<!-- КСЕНОН: конец -->')
+    if a0 < 0 or z0 < 0:
+        sys.exit('В maskot.html не найден блок Ксенона')
 
     data = {
         '/*@TERMS@*/': block(glo, 'const TERMS = [', r'^  \];$', 'TERMS'),
@@ -92,6 +97,7 @@ def main():
         '__PF_RULE__': tag(dok, r'<p class="rule">.*?</p>', 'rule'),
         '__SIM_CASE__': tag(sim, r'<p class="case">.*?</p>', 'case'),
         '__WARN_ICON__': WARN,
+        '<!--@MASCOT@-->': mxs[a0:z0 + len('<!-- КСЕНОН: конец -->')],
     }
     if 'презентац' in data['/*@PROOF_DATA@*/'] + data['/*@TERMS@*/']:
         sys.exit('В данных осталось упоминание презентации — уберите его в исходном тренажёре')

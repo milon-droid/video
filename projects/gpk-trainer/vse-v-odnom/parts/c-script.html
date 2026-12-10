@@ -35,6 +35,9 @@ const progress = {
   paint() { const d = this.get(); $$('.route li[data-k]').forEach((li) => li.classList.toggle('done', !!d[li.dataset.k] && !!li.querySelector('.ok'))); }
 };
 
+/* Ксенон (блок из maskot.html, вставляется в конец страницы): реакции на действия на странице */
+const mx = (fn) => { try { if (window.Mascot) fn(window.Mascot); } catch (e) { console.error('[Ксенон]', e); } };
+
 /* ================= шапка: меню и подсветка раздела ================= */
 mod('Меню', () => {
   const nav = $('#nav'), burger = $('#burger');
@@ -86,7 +89,11 @@ mod('Видео', () => {
   const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => { userPaused = true; paint(); }); };
   ['play', 'pause', 'volumechange'].forEach((ev) => v.addEventListener(ev, paint));
   v.addEventListener('timeupdate', () => { if (v.duration) bar.style.width = (v.currentTime / v.duration * 100).toFixed(2) + '%'; });
-  bs.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted && v.paused) { userPaused = false; play(); } paint(); });
+  let cheered = false;
+  bs.addEventListener('click', () => {
+    v.muted = !v.muted; if (!v.muted && v.paused) { userPaused = false; play(); } paint();
+    if (!v.muted && !cheered) { cheered = true; mx((m) => { m.gesture('joy'); m.say('Со звуком понятнее!', 2200); }); }
+  });
   bp.addEventListener('click', () => { if (v.paused) { userPaused = false; autoPaused = false; play(); } else { userPaused = true; v.pause(); } paint(); });
   big.addEventListener('click', () => { userPaused = false; autoPaused = false; play(); });
   v.addEventListener('click', () => bp.click());
@@ -118,6 +125,29 @@ mod('Видео', () => {
     if (!userPaused && visible) play();
     paint();
   }).catch((e) => console.error('[Видео]', e));
+});
+
+/* видео на телефоне целиком на первом экране: по высоте — до корабля Ксенона */
+mod('Видео по экрану', () => {
+  const ph = $('.phone'), scr = ph && ph.querySelector('.screen'), mq = matchMedia('(max-width: 860px)');
+  if (!scr) return;
+  let lastW = 0;
+  const docTop = (n) => { let y = 0; for (; n; n = n.offsetParent) y += n.offsetTop; return y; };
+  const fit = () => {
+    lastW = innerWidth; ph.style.width = '';
+    if (!mq.matches) return;
+    const dock = document.querySelector('.mx-dock');
+    const floor = dock ? innerHeight - (parseFloat(getComputedStyle(dock).bottom) || 0) - dock.offsetHeight : innerHeight;
+    for (let i = 0; i < 2; i++) { // второй проход: подпись под узким видео может уйти на две строки
+      const fixH = ph.offsetHeight - scr.offsetHeight, fixW = ph.offsetWidth - scr.offsetWidth;
+      const w = (floor - 10 - docTop(ph) - fixH) * 9 / 16 + fixW;
+      ph.style.width = Math.round(Math.max(150, Math.min(innerWidth * .78, 330, w))) + 'px';
+    }
+  };
+  window.fitVideo = fit;
+  document.addEventListener('DOMContentLoaded', fit);
+  addEventListener('resize', () => { if (innerWidth !== lastW) fit(); }); // от прыжков панели браузера при прокрутке размер не меняется
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 });
 
 /* ================= 01 · глоссарий ================= */
@@ -160,10 +190,19 @@ mod('Глоссарий', () => {
     more.hidden = filtered || list.length <= LIMIT;
     more.textContent = expanded ? 'Свернуть' : `Показать все ${list.length} терминов`;
   }
-  qEl.addEventListener('input', render);
+  let seenQ = '', seenT = 0;
+  qEl.addEventListener('input', () => {
+    render();
+    clearTimeout(seenT);
+    seenT = setTimeout(() => { const q = norm(qEl.value); if (!q || q === seenQ) return; seenQ = q; mx((m) => m.gesture(filter(qEl.value, topic).length ? 'nod' : 'sad')); }, 700);
+  });
   $('#gl-chips').addEventListener('click', (e) => { const b = e.target.closest('.fchip'); if (!b) return; topic = b.dataset.t; render(); });
   more.addEventListener('click', () => { expanded = !expanded; render(); if (!expanded) goTo($('#gl-count'), 'center'); });
-  window.GLOSSARY = { setTopic(t) { topic = t || ''; qEl.value = ''; render(); } };
+  window.GLOSSARY = {
+    terms: TERMS,
+    setTopic(t) { topic = t || ''; qEl.value = ''; render(); },
+    search(q) { topic = ''; expanded = false; qEl.value = q; render(); }
+  };
   render();
 
   tests('Глоссарий', [
@@ -213,7 +252,7 @@ mod('Подсудность', () => {
       <p class="why"><b>Почему:</b> ${esc(c.why)}</p>
       <p class="lbl" style="margin:8px 0 0">Правила — по порядку</p>
       <ol class="ladder">${RULES.map((r, k) => `<li class="${k < at ? 'skip' : k === at ? 'hit' : ''}"><i>${k < 5 ? k + 1 : '—'}</i><span class="t">${k < 5 ? esc(r.t) : 'Иначе'} → ${esc(r.c)}</span><span class="a">${esc(r.art)}</span></li>`).join('')}</ol>`;
-    if (last && last !== c.rule) { res.classList.remove('flash'); void res.offsetWidth; res.classList.add('flash'); }
+    if (last && last !== c.rule) { res.classList.remove('flash'); void res.offsetWidth; res.classList.add('flash'); mx((m) => m.gesture('nod')); }
     last = c.rule;
   }
   f.addEventListener('change', render);
@@ -271,9 +310,14 @@ mod('Иск', () => {
     $('#ck-miss').innerHTML = full ? '<p class="ck-ok">✓ Иск по ст. 148 заполнен</p>'
       : `<p class="lbl">Не хватает</p><ul class="miss">${r.missing.map((x) => `<li><span>${esc(x.title)}</span><span>${esc(x.art)}</span></li>`).join('')}</ul>`;
     if (full) progress.mark('claim');
+    if (full && !wasFull && touched) mx((m) => m.react('right', 'Иск по ст. 148 готов!'));
+    wasFull = full;
   }
+  let wasFull = false, touched = false;
+  window.CLAIM = { missing() { const o = readOpts(); return status(o, checked).missing.map((x) => ({ id: x.id, title: x.title, art: x.art, hint: x.hint(o) })); } };
   $('#ck-items').addEventListener('change', (e) => {
     const id = e.target.dataset.id; if (!id) return;
+    touched = true;
     e.target.checked ? checked.add(id) : checked.delete(id);
     side(status(readOpts(), checked));
   });
@@ -340,11 +384,17 @@ mod('Сроки', () => {
       ${r.shifted ? '<span><i style="border:1px dashed var(--warn)"></i>последний день периода</span>' : ''}
       <span><i style="background:var(--accent)"></i>окончание срока</span></div>`;
   }
+  let shiftKey = '', shiftT = 0, curKey = '', curShift = false;
   function render(flash) {
     const start = parse(startEl.value), n = Number(daysEl.value), type = f.type.value;
     if (!start) { res.innerHTML = '<p class="cal-err">Укажите дату, от которой считаем.</p>'; return; }
     if (!Number.isInteger(n) || n < 1 || n > 365) { res.innerHTML = '<p class="cal-err">Введите целое число дней от 1 до 365.</p>'; return; }
-    const r = calcTerm(start, n, type);
+    const r = calcTerm(start, n, type), key = iso(start) + '|' + n + '|' + type;
+    curKey = key; curShift = r.shifted;
+    if (flash && r.shifted && key !== shiftKey) {
+      clearTimeout(shiftT);
+      shiftT = setTimeout(() => { if (curKey !== key || !curShift) return; shiftKey = key; mx((m) => { m.gesture('look'); m.say('Выпал выходной — переношу конец срока на рабочий день!', 3000); }); }, 800);
+    }
     const unit = type === 'work' ? plural(n, 'рабочий день', 'рабочих дня', 'рабочих дней') : plural(n, 'календарный день', 'календарных дня', 'календарных дней');
     res.innerHTML = `
       <p class="lbl" style="margin:0">Срок истекает</p>
@@ -432,6 +482,7 @@ mod('Доказывание', () => {
       <p class="tw-hint">Нажмите на текст, чтобы показать его сразу</p>
       <span class="art">${esc(law)}</span></div>`;
     cardFx(cardEl, fxClass(sOk, dOk));
+    mx((m) => m.react(sOk ? 'right' : 'wrong', !sOk && dOk ? 'Почти! Основание другое' : ''));
     typeText($('#pf-fbox .tw'), c.e, () => { const fb = $('#pf-fbox .fb'); if (fb) fb.classList.add('typed'); });
     $('#pf-nextBox').hidden = false;
     $('#pf-next').textContent = i + 1 < deck.length ? 'Дальше →' : 'Итоги →';
@@ -482,6 +533,7 @@ mod('Доказывание', () => {
     const yours = (l) => l.d === 'prove' ? 'нужно доказывать' : `не доказывать: ${BASES[l.v].t.toLowerCase()}`;
     const rightTxt = (c) => c.a === 'prove' ? 'нужно доказывать (ст. 72)' : `не доказывать: ${BASES[c.a].t.toLowerCase()} (${BASES[c.a].law})`;
     game.hidden = true; result.hidden = false;
+    mx((m) => m.react(pct >= 70 ? 'right' : 'wrong', `Итог раунда: ${pct}%. ${pct >= 70 ? 'Хорошо!' : 'Разберём ошибки ниже.'}`));
     result.innerHTML = `
       <p class="lbl" style="margin:0">Итоги раунда</p>
       <div class="score"><div class="big">${pct}%</div><div><div class="grade">${grade}</div><div class="foot" style="margin-top:4px">Верно ${pts} из ${max} карточек</div></div></div>
@@ -567,6 +619,7 @@ mod('Симулятор', () => {
       else if (x === b) x.classList.add('no');
     });
     $('#sim-score').textContent = G.score;
+    mx((m) => m.react(r.ok ? 'right' : 'wrong'));
     renderFile();
     $('#sim-fb').innerHTML = `<p class="react">${esc(r.react)}</p>
       <div class="fb ${r.ok ? 'good' : 'bad'}"><b>${r.ok ? 'Верное решение' : 'Неудачное решение'}</b>${esc(r.fb)}${r.pick.law ? `<br><span class="art">${esc(r.pick.law)}${/ГК/.test(r.pick.law) ? '' : ' ГПК РК'}</span>` : ''}</div>`;
@@ -581,6 +634,7 @@ mod('Симулятор', () => {
     const head = { full: ['Иск удовлетворён полностью', `Взыскать с ответчика ${money(v.debt)}.`],
       part: ['Иск удовлетворён частично', `Взыскать ${money(v.debt)}, в остальной части отказать.`],
       none: ['В иске отказано', 'Суд счёл, что долг возвращён.'] }[v.type];
+    mx((m) => m.react(v.type === 'full' ? 'right' : 'wrong', { full: 'Иск удовлетворён полностью!', part: 'Частично… Посмотрим, где потеряли.', none: 'Отказ. Разберём ошибки.' }[v.type]));
     $('#sim-result').innerHTML = `
       <p class="lbl" style="margin:0">Решение суда</p>
       <div class="verdict ${v.type}"><h3>${head[0]}</h3><p>${head[1]}</p></div>
@@ -668,12 +722,14 @@ mod('Квиз', () => {
     $('#qz-fb').innerHTML = `<div class="fb ${r.ok ? 'good' : 'bad'}"><h3>${r.ok ? '✓ Верно' : '✗ Неверно'}</h3>
       ${r.ok ? '' : `<p class="ans">Правильный ответ: ${esc(q.opts[r.right])}</p>`}<p>${esc(q.why)}</p><span class="art">${esc(artTxt(q.art))}</span></div>`;
     $('#qz-score').textContent = Z.score;
+    mx((m) => m.react(r.ok ? 'right' : 'wrong'));
     $('#qz-dots').innerHTML = dots();
     $('#qz-nextBox').hidden = false; $('#qz-next').focus({ preventScroll: true });
     goTo($('#qz-nextBox'), 'nearest');
   }
   function renderResult() {
     const n = QS.length, s = Z.score, wrong = Z.answers.filter((a) => !a.ok);
+    mx((m) => m.react(s >= 6 ? 'right' : 'wrong', `Квиз: ${s} из ${n}. ${s === n ? 'Безупречно!' : s >= 6 ? 'Хорошо!' : 'Пересмотрим видео?'}`));
     const msg = s === n ? 'Отлично! Путь дела вы знаете.' : s >= 6 ? 'Хорошо. Повторите вопросы с ошибками.' : s >= 4 ? 'Неплохо, но стоит повторить.' : 'Посмотрите видео ещё раз и пройдите квиз снова.';
     box.innerHTML = `
       <p class="lbl" style="margin:0 0 12px">Итоги квиза</p>
@@ -710,6 +766,111 @@ mod('Квиз', () => {
   ]);
 });
 
+/* ================= Ксенон: словарь, подсказки по разделам, тема для «Проверь меня» ================= */
+mod('Ксенон', () => {
+  const G = window.GLOSSARY;
+  const TOOLS = [['claim', 'Готов ли иск?'], ['proof', 'Нужно ли доказывать?'], ['sim', 'Симулятор заседания'], ['quiz', 'Квиз «Путь дела в суде»']];
+  /* раздел, который сейчас посередине экрана */
+  const here = () => {
+    const y = innerHeight * 0.45; let id = 'top';
+    $$('[data-spy]').forEach((el) => { const r = el.getBoundingClientRect(); if (r.top <= y && r.bottom > y) id = el.id; });
+    return id;
+  };
+  const HINTS = {
+    top: () => [
+      { text: 'Начни с видео: за 60 секунд — весь путь дела от иска до решения. Потом иди по разделам сверху вниз.', go: '#about', goLabel: 'К маршруту' },
+      { text: 'Хочешь сразу проверить себя? Квиз — в самом конце страницы.', go: '#quiz', goLabel: 'К квизу' }
+    ],
+    about: () => {
+      const d = progress.get(), next = TOOLS.find(([k]) => !d[k]), done = TOOLS.filter(([k]) => d[k]).length;
+      return [
+        next ? { text: `Пройдено тренажёров: ${done} из ${TOOLS.length}. Следующий — «${next[1]}».`, go: '#' + next[0], goLabel: 'Перейти' }
+          : { text: 'Все тренажёры пройдены! Повтори термины или пройди квиз ещё раз.', go: '#quiz', goLabel: 'К квизу' },
+        { text: 'Разделы идут как путь дела: термины → суд → иск → сроки → доказывание → заседание → квиз.' }
+      ];
+    },
+    glossary: () => [
+      { text: 'Поиск смотрит и в определения: например, «срок» найдёт все термины про сроки.' },
+      { text: 'Темы над карточками — быстрый фильтр: участники, доказательства, сроки, обжалование.' },
+      { text: 'Выдели незнакомое слово на странице — если оно есть в глоссарии, я объясню.' }
+    ],
+    court: () => [
+      { text: 'Правила проверяются по порядку, срабатывает первое подходящее. Смотри лесенку правил под ответом.' },
+      { text: 'Военнослужащий в деле — ещё не значит военный суд: спор о правах ребёнка рассмотрит суд по делам несовершеннолетних.', art: 'ст. 27 ч. 2, 3 ГПК РК' },
+      { text: 'Обе стороны — ИП или юрлица? Тогда спор идёт в экономический суд.', art: 'ст. 27 ч. 1 ГПК РК' }
+    ],
+    claim: () => {
+      const miss = window.CLAIM ? window.CLAIM.missing() : [], x = miss[0];
+      return [
+        x ? { title: 'Не хватает:', text: `«${x.title}»${miss.length > 1 ? ` и ещё ${miss.length - 1}` : ''}. ${x.hint}`, art: `ст. 148 ${x.art} ГПК РК`,
+              go: `#ck-items input[data-id="${x.id}"]`, goLabel: 'Показать', goBlock: 'center' }
+          : { text: 'Все пункты отмечены. Помни: иск, подписанный без полномочий, суд возвращает.', art: 'ст. 152 ч. 1 п. 5 ГПК РК' },
+        { text: 'Переключатели сверху меняют список: у иска через представителя появляются «Данные представителя» и «Ссылка на норму закона», у денежного — цена иска.' }
+      ];
+    },
+    terms: () => [
+      { text: 'Срок начинается на следующий день после даты или события.', art: 'ст. 122 ч. 2 ГПК РК' },
+      { text: 'Последний день выпал на выходной — срок кончается в следующий рабочий день.', art: 'ст. 123 ч. 4 ГПК РК' },
+      { text: 'Действие можно совершить до 24:00 последнего дня срока.', art: 'ст. 123 ч. 5 ГПК РК' },
+      { text: 'Праздники я не знаю — сверь их с производственным календарём.' }
+    ],
+    proof: () => [
+      { text: 'Ищи основание освобождения: признание другой стороной, общеизвестный факт, преюдиция, презумпция, уклонение от экспертизы. Не нашёл — доказывать.', art: 'ст. 68, 72, 76, 82 ГПК РК' },
+      { text: 'Решение по гражданскому делу освобождает от доказывания, только если в новом деле участвуют те же лица.', art: 'ч. 2 ст. 76 ГПК РК' },
+      { text: 'Приговор обязателен в вопросах: было ли деяние и совершено ли оно этим лицом.', art: 'ч. 3–4 ст. 76 ГПК РК' }
+    ],
+    sim: () => [
+      { text: 'Перед ответом загляни в «Материалы дела»: там видно, какие доказательства уже есть.' },
+      { text: 'Не угадывай — спроси себя, чего требует ГПК именно на этом шаге заседания.' },
+      { text: 'Ошибки не страшны: в конце будет разбор, а заседание можно начать заново.' }
+    ],
+    quiz: () => [
+      { text: 'Вопросы идут по пути дела, как в видео. Сомневаешься — пересмотри видео.', go: '#top', goLabel: 'К видео' },
+      { text: 'После каждого ответа на странице появляется статья — запоминай номер.' }
+    ]
+  };
+  const seen = {};
+  function hintFor(id, k) { const list = (HINTS[id] || HINTS.top)(); return list[k % list.length]; }
+  const TOPIC = { court: 'Участники', claim: 'Участники', terms: 'Сроки', proof: 'Доказательства', quiz: 'Обжалование' };
+  const SUGG = {
+    court: ['Подсудность', 'Истец', 'Ответчик', 'Третье лицо', 'Представитель', 'Ходатайство'],
+    claim: ['Истец', 'Ответчик', 'Представитель', 'Подсудность', 'Доказательства', 'Мировое соглашение'],
+    terms: ['Процессуальный срок', 'Начало течения срока', 'Окончание срока', 'Пропуск срока', 'Продление срока', 'Восстановление срока'],
+    proof: ['Доказательства', 'Обязанность доказывания', 'Преюдиция', 'Предмет доказывания', 'Допустимость', 'Эксперт'],
+    sim: ['Ходатайство', 'Отвод', 'Свидетель', 'Эксперт', 'Представитель', 'Мировое соглашение'],
+    quiz: ['Апелляция', 'Решение в окончательной форме', 'Законная сила решения', 'Частная жалоба', 'Кассация', 'Подсудность']
+  };
+  window.MASCOT_OPTIONS = {
+    terms: G ? G.terms.map((x) => ({ t: x.t, d: x.d, ex: x.ex, topic: x.topic, art: x.art + ' ГПК РК' })) : undefined,
+    hint: () => { const id = here(), k = seen[id] || 0; seen[id] = k + 1; return hintFor(id, k); },
+    topic: () => TOPIC[here()] || null,
+    suggest: () => SUGG[here()] || null,
+    termOpen: (x) => { if (!G) return; G.search(x.t); goTo($('#glossary')); }
+  };
+
+  /* тесты — после того, как блок Ксенона загрузился */
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!window.createMascot) { tests('Ксенон', [['Ксенон загрузился', () => false]]); return; }
+    const make = () => window.createMascot(Object.assign({}, window.MASCOT_OPTIONS, { store: window.MascotTerms.memStore({ 'mx-seen': '1' }), host: document.createElement('div'), instant: true }));
+    tests('Ксенон', [
+      ['Ксенон на странице и здоровается: «рад помочь»', () => !!window.Mascot && /рад помочь/i.test(window.Mascot.greeting)],
+      ['Меню: ходить за курсором, объяснить термин, дать подсказку, проверь меня, уйти в корабль', () => {
+        const m = make(); m.el.pet.click();
+        const acts = $$('.mx-item', m.el.menu).map((b) => b.dataset.act).join(','), want = (reduced() ? [] : ['follow']).concat(['term', 'hint', 'quiz', 'ship']).join(',');
+        m.destroy(); return acts === want;
+      }],
+      ['Термины — из глоссария страницы (30), со статьёй: «преюдиции» → «Преюдиция», ст. 76', () => {
+        const m = make(), x = m.explain('преюдиции'), ok = m.terms.length === 30 && x && x.t === 'Преюдиция' && m.el.bubble.textContent.includes('ст. 76 ГПК РК');
+        m.destroy(); return ok;
+      }],
+      ['Подсказка в «Готов ли иск?» называет недостающий пункт и ведёт к нему', () => {
+        const h = hintFor('claim', 0), miss = window.CLAIM.missing();
+        return miss.length > 0 && h.text.includes(miss[0].title) && h.go.includes(miss[0].id);
+      }]
+    ]);
+  });
+});
+
 /* ================= появление при прокрутке ================= */
 mod('Появление', () => {
   progress.paint();
@@ -740,5 +901,6 @@ tests('Страница', [
 ]);
 })();
 </script>
+<!--@MASCOT@-->
 </body>
 </html>

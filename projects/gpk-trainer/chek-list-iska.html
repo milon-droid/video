@@ -401,19 +401,48 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
       d: 'время, за которое нужно совершить действие в деле, например подать жалобу. Пропущенный срок суд может восстановить, если причина уважительная.' }
   ];
   const norm = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9 -]+/g, ' ').replace(/\s+/g, ' ').trim();
-  function findTerm(q) {
-    const n = norm(q); if (!n) return null;
-    for (const x of TERMS) if (norm(x.t) === n || x.al.includes(n)) return x;
-    const words = n.split(' ');
-    for (const x of TERMS) if (words.some((w) => x.al.includes(w) || x.st.some((s) => w.startsWith(s)))) return x;
-    return null;
+  /* свой словарь страницы: [{ t, d, art?, ex?, topic? }]; формы слова подбираются сами,
+     у терминов с тем же названием, что во встроенном словаре, берутся и его формы */
+  const longWords = (t) => norm(t).split(' ').filter((w) => w.length >= 4);
+  const autoStems = (t) => longWords(t).map((w) => w.slice(0, Math.max(4, w.length - 2)));
+  function prep(list) {
+    return list.filter((x) => x && x.t && x.d).map((x) => {
+      const own = TERMS.find((y) => norm(y.t) === norm(x.t));
+      return Object.assign({}, x, {
+        al: x.al || (own ? own.al.slice() : []),
+        st: x.st || [...new Set((own ? own.st : []).concat(autoStems(x.t)))]
+      });
+    });
   }
+  /* поиск: точное название или форма слова; если подходят несколько — больше совпавших слов, потом короче название */
+  function finder(list) {
+    return function findTerm(q) {
+      const n = norm(q); if (!n) return null;
+      for (const x of list) if (norm(x.t) === n || x.al.includes(n)) return x;
+      const words = n.split(' ').filter((w) => w.length >= 3);
+      let best = null, top = 0;
+      for (const x of list) {
+        const hit = words.filter((w) => x.al.includes(w) || x.st.some((s) => w.startsWith(s))).length;
+        if (!hit) continue;
+        const parts = Math.max(1, longWords(x.t).length), score = hit * 10 + (hit >= parts ? 5 : 0) - parts;
+        if (score > top) { top = score; best = x; }
+      }
+      return best;
+    };
+  }
+  const findTerm = finder(TERMS);
 
   const GREET = 'Привет! Я Ксенон, рад помочь. Нажми на меня — открою меню.';
+  const AGAIN = 'С возвращением! Я рядом и рад помочь — нажми на меня.';
+  const INSIDE_HI = 'Привет! Я в корабле, но рад помочь. Нажми на корабль — выйду.';
+  const BLITZ = 5; // вопросов в «Проверь меня»
   const RIGHT = ['Верно!', 'Так держать!', 'Точно в цель!', 'Отлично!'];
   const WRONG = ['Ой… Читаем пояснение', 'Бывает. Разберёмся!', 'Почти! Смотри объяснение'];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const low = (s) => (s.length > 1 && s[1] !== s[1].toUpperCase() ? s[0].toLowerCase() + s.slice(1) : s);
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const safe = (fn) => { try { return fn(); } catch (e) { return null; } };
   const rand = (a, b) => a + Math.random() * (b - a);
   const localStore = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
   const memStore = (o = {}) => ({ get: (k) => (k in o ? o[k] : null), set: (k, v) => { o[k] = String(v); }, del: (k) => { delete o[k]; } });
@@ -517,7 +546,7 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
 @keyframes mx-walkwin { 0%, 100% { opacity: .85 } 10%, 22% { opacity: .2 } }
 @keyframes mx-pop { from { opacity: 0; transform: translateY(6px) scale(.94) } to { opacity: 1; transform: none } }
 
-.mx-bubble, .mx-menu { position: fixed; left: 0; top: 0; z-index: 2147483002; width: max-content; max-width: min(270px, calc(100vw - 16px));
+.mx-bubble, .mx-menu { position: fixed; left: 0; top: 0; z-index: 2147483002; width: max-content; max-width: min(300px, calc(100vw - 16px));
   background: #0d1714; color: #d3e6dc; border: 1px solid #1f5a3a; border-radius: 14px; padding: 10px 12px;
   font: 500 14px/1.45 "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif; text-align: left;
   box-shadow: 0 12px 30px rgba(0,0,0,.55), 0 0 18px rgba(109,255,160,.08) }
@@ -525,6 +554,7 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
 .mx-bubble::after, .mx-menu::after { content: ""; position: absolute; bottom: -6px; left: var(--tx, 80%); width: 10px; height: 10px; background: #0d1714;
   border-right: 1px solid #1f5a3a; border-bottom: 1px solid #1f5a3a; transform: translateX(-50%) rotate(45deg) }
 .mx-bubble.below::after, .mx-menu.below::after { bottom: auto; top: -6px; transform: translateX(-50%) rotate(225deg) }
+.mx-bubble.mx-pass { pointer-events: none }
 .mx-bubble.left::after { left: auto; right: -6px; bottom: auto; top: 50%; transform: translateY(-50%) rotate(-45deg) }
 .mx-bubble b { color: #6dffa0; font-weight: 600 }
 .mx-acts { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap }
@@ -545,6 +575,14 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
 .mx-chip { background: none; border: 1px solid #1d2c27; border-radius: 99px; padding: 4px 9px; color: #d3e6dc; font-family: inherit; font-size: 13px; line-height: 1.2; cursor: pointer }
 .mx-chip:hover { border-color: #6dffa0; color: #6dffa0 }
 .mx-none { color: #7f998d; font-size: 13px }
+.mx-bubble .mx-art { display: inline-block; margin-top: 6px; font: 500 11px/1.4 ui-monospace, monospace; color: #6dffa0; border: 1px solid #1f4a33; border-radius: 6px; padding: 1px 6px }
+.mx-q { display: block; margin: 0 0 4px; font: 600 11px/1.3 ui-monospace, monospace; color: #7f998d; letter-spacing: .06em; text-transform: uppercase }
+.mx-def, .mx-ex { display: block; margin-top: 4px; color: #b9cec4 }
+.mx-no { color: #ff7a6b; font-weight: 600 }
+.mx-col { flex-direction: column; align-items: stretch }
+.mx-col .mx-btn { text-align: left; line-height: 1.3 }
+.mx-bubble .mx-x { position: absolute; top: 4px; right: 4px }
+.mx-bubble.mx-keep { padding-right: 28px }
 @media (max-width: 600px) {
   .mx-dock { width: 112px; height: 66px; right: 8px; bottom: 6px }
   .mx-pet { width: 78px; height: 65px }
@@ -620,6 +658,11 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
     const instant = !!opt.instant;
     const noMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     const mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; return e; };
+    /* что даёт страница: свой словарь, подсказку, тему для «Проверь меня», термины-подсказки, переход в глоссарий */
+    const dict = opt.terms && opt.terms.length ? prep(opt.terms) : TERMS;
+    const find = dict === TERMS ? findTerm : finder(dict);
+    const fnOpt = (k) => (typeof opt[k] === 'function' ? opt[k] : null);
+    const hintFn = fnOpt('hint'), topicFn = fnOpt('topic'), suggestFn = fnOpt('suggest'), termOpen = fnOpt('termOpen');
 
     const dock = mk('div', 'mx-dock');
     dock.innerHTML = `<button class="mx-ship" type="button" aria-label="Корабль Ксенона">${SHIP(u)}</button>`;
@@ -665,11 +708,18 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
       if (!menu.hidden) place(menu);
     }
     function place(el) {
-      const { w, h } = petSize(), bw = el.offsetWidth, bh = el.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
-      if (el.dataset.side === 'left' && pos.x - bw - 10 >= 8) { // облачко слева от Ксенона
-        const top = clamp(pos.y + h / 2 - bh / 2, 8, Math.max(8, vh - bh - 8));
-        el.style.left = (pos.x - bw - 10) + 'px'; el.style.top = top + 'px';
-        el.classList.remove('below'); el.classList.add('left'); return;
+      const { w, h } = petSize(), vw = window.innerWidth, vh = window.innerHeight;
+      el.style.maxWidth = '';
+      let bw = el.offsetWidth, bh = el.offsetHeight;
+      if (el.dataset.side === 'left') { // облачко слева от Ксенона; если места мало — уже и выше
+        const room = pos.x - 18, minRoom = el.querySelector('button') ? 160 : 110; // короткую фразу можно и в узкую колонку
+        if (bw > room && room >= minRoom) { el.style.maxWidth = room + 'px'; bw = el.offsetWidth; bh = el.offsetHeight; }
+        if (pos.x - bw - 10 >= 8) {
+          const top = clamp(pos.y + h / 2 - bh / 2, 8, Math.max(8, vh - bh - 8));
+          el.style.left = (pos.x - bw - 10) + 'px'; el.style.top = top + 'px';
+          el.classList.remove('below'); el.classList.add('left'); return;
+        }
+        el.style.maxWidth = ''; bw = el.offsetWidth; bh = el.offsetHeight;
       }
       el.classList.remove('left');
       const left = clamp(pos.x + w / 2 - bw + 40, 8, Math.max(8, vw - bw - 8));
@@ -712,15 +762,35 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
 
     /* ---------- облачко и меню ---------- */
     function pop(el) { el.classList.remove('mx-pop'); void el.offsetWidth; el.classList.add('mx-pop'); }
-    /* облачко не закрывает кнопки страницы: сверху, а если там кнопка — слева от Ксенона */
-    function chooseSide() {
-      if (bubble.hidden) return;
-      for (const side of ['above', 'left']) { bubble.dataset.side = side; place(bubble); if (!rectBlocked(bubble.getBoundingClientRect())) return; }
-      bubble.dataset.side = 'above'; place(bubble);
+    /* где облачко стоит на самом деле — без сдвига анимации появления */
+    const boxOf = (el) => ({ left: parseFloat(el.style.left) || 0, top: parseFloat(el.style.top) || 0, width: el.offsetWidth, height: el.offsetHeight });
+    /* заходит ли на то, что страница просит не закрывать (атрибут data-mx-avoid, например видео) */
+    function softHit(r) {
+      for (const el of document.querySelectorAll('[data-mx-avoid]')) {
+        const q = el.getBoundingClientRect();
+        if (q.width && q.right > r.left && q.left < r.left + r.width && q.bottom > r.top && q.top < r.top + r.height) return true;
+      }
+      return false;
     }
-    function say(html, ms = 3200) {
+    /* облачко не закрывает кнопки страницы: сверху или слева от Ксенона; из двух свободных мест — то, где не закрывает видео */
+    function chooseSide(hits) {
+      if (bubble.hidden) return;
+      hits = hits || pageHits();
+      let spare = '';
+      bubble.classList.remove('mx-pass');
+      for (const side of ['above', 'left']) {
+        bubble.dataset.side = side; place(bubble);
+        const r = boxOf(bubble);
+        if (rectBlocked(r, hits)) continue;
+        if (!softHit(r)) return;
+        spare = spare || side;
+      }
+      bubble.dataset.side = spare || 'above'; place(bubble);
+      if (!spare && !bubble.querySelector('button')) bubble.classList.add('mx-pass'); // кнопки страницы под ним нажимаются
+    }
+    function say(html, ms = 3200, keep) {
       if (destroyed) return;
-      bubble.innerHTML = html; bubble.hidden = false; pop(bubble); chooseSide();
+      bubble.innerHTML = html; bubble.hidden = false; bubble.classList.toggle('mx-keep', !!keep); pop(bubble); chooseSide();
       cancel(tSay); tSay = ms ? later(hideBubble, ms) : 0;
     }
     function hideBubble() { bubble.hidden = true; cancel(tSay); }
@@ -739,26 +809,105 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
       } else {
         const items = [];
         if (!noMotion()) items.push(['follow', state === 'follow' ? 'Хватит ходить' : 'Ходить за курсором', '↝']);
-        items.push(['term', 'Объяснить термин', '?'], ['ship', 'Уйти в корабль', '⌂']);
+        items.push(['term', 'Объяснить термин', '?']);
+        if (hintFn) items.push(['hint', 'Дать подсказку', '!']);
+        items.push(['quiz', 'Проверь меня', '✓'], ['ship', 'Уйти в корабль', '⌂']);
         menu.innerHTML = `<div class="mx-mhead"><span>Ксенон</span><button class="mx-x" type="button" data-act="close" aria-label="Закрыть меню">×</button></div>` +
           items.map(([a, t, i]) => `<button class="mx-item" role="menuitem" type="button" data-act="${a}"><i aria-hidden="true">${i}</i>${t}</button>`).join('');
       }
       place(menu);
     }
     function fillSugg(q) {
-      const n = norm(q), hit = findTerm(q);
-      const list = n ? TERMS.filter((x) => norm(x.t).includes(n) || x === hit) : TERMS.slice(0, 6);
+      const n = norm(q), hit = find(q);
+      let list = n ? dict.filter((x) => norm(x.t).includes(n) || x === hit) : [];
+      if (!n) {
+        const want = suggestFn ? safe(suggestFn) : null;
+        if (want && want.length) list = want.map((t) => dict.find((x) => x.t === t)).filter(Boolean);
+        if (!list.length) list = dict.slice(0, 6);
+      }
       menu.querySelector('.mx-sugg').innerHTML = list.length
         ? list.slice(0, 6).map((x) => `<button type="button" class="mx-chip" data-act="pick" data-t="${esc(x.t)}">${esc(x.t)}</button>`).join('')
         : '<span class="mx-none">Нет в словаре</span>';
       place(menu);
     }
+    let shown = null, hintN = 0, quiz = null;
+    const artTag = (x) => (x && x.art ? `<br><span class="mx-art">${esc(x.art)}</span>` : '');
+    const closeX = '<button class="mx-x" type="button" data-act="no" aria-label="Закрыть">×</button>';
     function explain(q) {
-      const x = findTerm(q);
+      const x = find(q);
       if (state !== 'inside') flash(pet, 'nod', 600);
-      if (x) say(`<b>${esc(x.t)}</b> — ${esc(x.d)}<div class="mx-acts"><button type="button" class="mx-btn ghost" data-act="more">Ещё термин</button></div>`, 14000);
-      else say(`«${esc(String(q).trim().slice(0, 40))}»: такого термина пока нет в словаре.<div class="mx-acts"><button type="button" class="mx-btn ghost" data-act="more">Выбрать из словаря</button></div>`, 7000);
+      if (x) {
+        shown = x;
+        const acts = [];
+        if (x.ex) acts.push('<button type="button" class="mx-btn ghost" data-act="ex">Пример</button>');
+        if (termOpen) acts.push('<button type="button" class="mx-btn ghost" data-act="open">В глоссарии</button>');
+        acts.push('<button type="button" class="mx-btn ghost" data-act="more">Ещё термин</button>');
+        say(`<b>${esc(x.t)}</b> — ${esc(low(x.d))}${artTag(x)}<div class="mx-acts">${acts.join('')}</div>`, 16000);
+      } else say(`«${esc(String(q).trim().slice(0, 40))}»: такого термина пока нет в словаре.<div class="mx-acts"><button type="button" class="mx-btn ghost" data-act="more">Выбрать из словаря</button></div>`, 7000);
       return x;
+    }
+    function showExample() {
+      if (!shown || !shown.ex) return;
+      const acts = (termOpen ? '<button type="button" class="mx-btn ghost" data-act="open">В глоссарии</button>' : '') + '<button type="button" class="mx-btn ghost" data-act="more">Ещё термин</button>';
+      say(`<b>${esc(shown.t)}</b><span class="mx-ex">Пример: ${esc(shown.ex)}</span><div class="mx-acts">${acts}</div>`, 14000);
+    }
+
+    /* подсказка: текст даёт страница — по тому, что сейчас на экране */
+    function giveHint() {
+      if (!hintFn) return null;
+      let h = safe(() => hintFn(hintN++));
+      if (typeof h === 'string') h = { text: h };
+      if (!h || !h.text) { say('Здесь подсказок пока нет. Могу объяснить термин или проверить тебя.', 4000); return null; }
+      if (state !== 'inside') flash(pet, 'nod', 600);
+      const acts = [];
+      if (h.go) acts.push(`<button type="button" class="mx-btn" data-act="go" data-go="${esc(h.go)}" data-block="${esc(h.goBlock || 'start')}">${esc(h.goLabel || 'Перейти')}</button>`);
+      if (h.more !== false) acts.push('<button type="button" class="mx-btn ghost" data-act="hint">Ещё подсказка</button>');
+      say(`${h.title ? `<b>${esc(h.title)}</b> ` : ''}${esc(h.text)}${h.art ? `<br><span class="mx-art">${esc(h.art)}</span>` : ''}${acts.length ? `<div class="mx-acts">${acts.join('')}</div>` : ''}`, 16000);
+      return h;
+    }
+    function goTarget(b) {
+      hideBubble();
+      const t = safe(() => document.querySelector(b.dataset.go));
+      if (!t) return;
+      t.scrollIntoView({ behavior: noMotion() ? 'auto' : 'smooth', block: b.dataset.block || 'start' });
+      if (t.matches && t.matches('input, select, textarea, button')) later(() => safe(() => t.focus({ preventScroll: true })), noMotion() ? 0 : 650);
+      if (state === 'home' && !moving) flash(pet, 'peek', 1600);
+    }
+
+    /* «Проверь меня»: 5 вопросов — какой термин подходит к определению */
+    function blitzPool() {
+      let pool = dict.filter((x) => x.d);
+      const t = topicFn ? safe(topicFn) : null;
+      if (t) { const p = pool.filter((x) => x.topic === t); if (p.length >= 3) pool = p; }
+      return pool;
+    }
+    function nextQuestion() {
+      if (!quiz) return;
+      const pool = blitzPool(), fresh = pool.filter((x) => quiz.used.indexOf(x.t) < 0);
+      const from = fresh.length ? fresh : pool, x = from[Math.floor(Math.random() * from.length)];
+      quiz.used.push(x.t);
+      let others = dict.filter((y) => y !== x && y.d);
+      if (x.topic) { const same = others.filter((y) => y.topic === x.topic); if (same.length >= 2) others = same; }
+      quiz.cur = { x, opts: shuffle([x].concat(shuffle(others).slice(0, 2))), done: false };
+      say(`${closeX}<span class="mx-q">Проверь себя · ${quiz.n + 1} из ${BLITZ}</span>Какой термин подходит?<span class="mx-def">«${esc(x.d)}»</span>` +
+        `<div class="mx-acts mx-col">${quiz.cur.opts.map((o, k) => `<button type="button" class="mx-btn ghost" data-act="qa" data-k="${k}">${esc(o.t)}</button>`).join('')}</div>`, 0, true);
+    }
+    function startQuiz() { quiz = { n: 0, ok: 0, used: [], cur: null }; wake(); nextQuestion(); return quiz; }
+    function answer(k) {
+      const c = quiz && quiz.cur;
+      if (!c || c.done || !c.opts[k]) return null;
+      const ok = c.opts[k] === c.x;
+      c.done = true; quiz.n++; if (ok) quiz.ok++;
+      if (state === 'inside') flash(ship, ok ? 'ok' : 'bad', 900); else flash(pet, ok ? 'joy' : 'sad', ok ? 750 : 1400);
+      const head = ok ? `<b>${esc(pick(RIGHT))}</b> Это «${esc(c.x.t)}».` : `<span class="mx-no">Не то.</span> Это <b>${esc(c.x.t)}</b>.`;
+      if (quiz.n < BLITZ) {
+        say(`${closeX}${head}${artTag(c.x)}<div class="mx-acts"><button type="button" class="mx-btn" data-act="qnext">Дальше</button></div>`, 0, true);
+      } else {
+        const s = quiz.ok, word = s === BLITZ ? 'Идеально!' : s >= BLITZ - 1 ? 'Отлично!' : s >= 3 ? 'Неплохо!' : 'Повтори термины и попробуй ещё.';
+        say(`${closeX}${head}${artTag(c.x)}<br><b>Итог: ${s} из ${BLITZ}.</b> ${word}<div class="mx-acts"><button type="button" class="mx-btn" data-act="quiz">Ещё раз</button><button type="button" class="mx-btn ghost" data-act="no">Хватит</button></div>`, 0, true);
+        if (s >= BLITZ - 1 && state !== 'inside') later(() => flash(pet, 'wave', 2000), 900);
+      }
+      return ok;
     }
 
     menu.addEventListener('click', (e) => {
@@ -769,15 +918,25 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
       else if (a === 'term') renderMenu('term');
       else if (a === 'follow') { closeMenu(); if (state === 'follow') goHome(); else startFollow(); }
       else if (a === 'ship') goInside();
+      else if (a === 'hint') { closeMenu(); giveHint(); }
+      else if (a === 'quiz') { closeMenu(); startQuiz(); }
       else if (a === 'pick') { closeMenu(); explain(b.dataset.t); }
     });
     menu.addEventListener('submit', (e) => { e.preventDefault(); const v = menu.querySelector('.mx-input').value; if (!v.trim()) return; closeMenu(); explain(v); });
     menu.addEventListener('input', (e) => { if (e.target.classList.contains('mx-input')) fillSugg(e.target.value); });
     bubble.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
-      if (!b) { hideBubble(); return; }
-      if (b.dataset.act === 'more') openMenu('term');
-      else if (b.dataset.act === 'yes') explain(offered);
+      if (!b) { if (!bubble.classList.contains('mx-keep')) hideBubble(); return; }
+      const a = b.dataset.act;
+      if (a === 'more') openMenu('term');
+      else if (a === 'yes') explain(offered);
+      else if (a === 'ex') showExample();
+      else if (a === 'open') { hideBubble(); if (termOpen && shown) termOpen(shown); }
+      else if (a === 'hint') giveHint();
+      else if (a === 'go') goTarget(b);
+      else if (a === 'qa') answer(+b.dataset.k);
+      else if (a === 'qnext') nextQuestion();
+      else if (a === 'quiz') startQuiz();
       else hideBubble();
     });
 
@@ -865,33 +1024,53 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
       const now = Date.now(); if (now - lastAct < 400 && !sleeping) return; lastAct = now;
       wake(); cancel(tSleep); tSleep = later(sleep, 60000);
     }
-    function react(kind) {
+    /* реакция на ответ на странице; text — своя фраза вместо стандартной */
+    function react(kind, text) {
       activity();
       if (state === 'inside') { flash(ship, kind === 'right' ? 'ok' : 'bad', 900); return; }
       if (busy()) return;
       closeMenu();
-      if (kind === 'right') { flash(pet, 'joy', 750); say(pick(RIGHT), 1800); }
-      else { flash(pet, 'sad', 1400); say(pick(WRONG), 2200); }
+      if (kind === 'right') { flash(pet, 'joy', 750); say(esc(text || pick(RIGHT)), text ? 2800 : 1800); }
+      else { flash(pet, 'sad', 1400); say(esc(text || pick(WRONG)), text ? 3200 : 2200); }
+    }
+    /* короткий жест без слов: кивнуть, обрадоваться, помахать… */
+    const GEST = { nod: 600, joy: 750, sad: 1400, hop: 450, wave: 2000, look: 1800, peek: 1600, sway: 900 };
+    function gesture(g) {
+      if (!GEST[g] || state === 'inside' || busy() || moving) return false;
+      activity(); flash(pet, g, GEST[g]); return true;
     }
     const INTERACTIVE = 'a[href], button, input, select, textarea, label, summary, [role="button"], [tabindex]:not([tabindex="-1"])';
-    function rectBlocked(r) {
-      if (!document.elementsFromPoint || !r.width) return false;
-      for (let i = 1; i <= 3; i++) for (let j = 1; j <= 2; j++) {
-        for (const el of document.elementsFromPoint(r.left + r.width * i / 4, r.top + r.height * j / 3)) {
-          if (!inUI(el) && el.closest && el.closest(INTERACTIVE)) return true;
-        }
+    /* кнопки и ссылки страницы, которые сейчас на экране, с их прямоугольниками (меряю один раз на проверку) */
+    function pageHits() {
+      const out = [], vw = window.innerWidth, vh = window.innerHeight;
+      for (const el of document.querySelectorAll(INTERACTIVE)) {
+        if (inUI(el)) continue;
+        const q = el.getBoundingClientRect();
+        if (q.width && q.height && q.bottom > 0 && q.top < vh && q.right > 0 && q.left < vw) out.push([el, q]);
+      }
+      return out;
+    }
+    /* задевает ли прямоугольник видимую кнопку или ссылку страницы — хотя бы краем */
+    function rectBlocked(r, hits = pageHits(), pad = 2) {
+      if (!r.width) return false;
+      const L = r.left - pad, T = r.top - pad, R = r.left + r.width + pad, B = r.top + r.height + pad;
+      for (const [el, q] of hits) {
+        if (q.right <= L || q.left >= R || q.bottom <= T || q.top >= B) continue;
+        if (!document.elementsFromPoint) return true;
+        const x = (Math.max(q.left, L) + Math.min(q.right, R)) / 2, y = (Math.max(q.top, T) + Math.min(q.bottom, B)) / 2;
+        if (document.elementsFromPoint(x, y).some((n) => n === el || el.contains(n))) return true; // не спрятана ли кнопка
       }
       return false;
     }
-    function zoneBlocked() {
-      if (rectBlocked(ship.getBoundingClientRect())) return true;
-      if (state === 'home' || state === 'returning') { const { w, h } = petSize(); return rectBlocked({ left: pos.x, top: pos.y, width: w, height: h }); }
+    function zoneBlocked(hits) {
+      if (rectBlocked(ship.getBoundingClientRect(), hits)) return true;
+      if (state === 'home' || state === 'returning') { const { w, h } = petSize(); return rectBlocked({ left: pos.x, top: pos.y, width: w, height: h }, hits); }
       return false;
     }
     function updateShy() {
       if (destroyed) return;
-      const b = zoneBlocked(); dock.classList.toggle('mx-shy', b); pet.classList.toggle('mx-shy', b && state !== 'follow');
-      chooseSide();
+      const hits = pageHits(), b = zoneBlocked(hits); dock.classList.toggle('mx-shy', b); pet.classList.toggle('mx-shy', b && state !== 'follow');
+      chooseSide(hits);
     }
     const inUI = (n) => !!n && (pet.contains(n) || bubble.contains(n) || menu.contains(n) || dock.contains(n));
     function checkSelection() {
@@ -900,17 +1079,22 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
       const text = sel.toString().replace(/\s+/g, ' ').trim();
       if (!text || text === offered || text.length > 40 || text.split(' ').length > 3 || !/[a-zа-яё]/i.test(text)) return;
       if (inUI(sel.anchorNode && sel.anchorNode.parentElement)) return;
-      offered = text; wake();
+      offered = text;
+      if (!find(text)) return; // предлагаю объяснить только то, что есть в словаре
+      wake();
       say(`Объяснить «${esc(text)}»?<div class="mx-acts"><button type="button" class="mx-btn" data-act="yes">Да</button><button type="button" class="mx-btn ghost" data-act="no">Нет</button></div>`, 7000);
     }
 
     /* ---------- старт ---------- */
     const seen = !!store.get('mx-seen'); store.set('mx-seen', '1');
-    const greeting = seen ? 'С возвращением!' : GREET;
+    const greeting = seen ? AGAIN : GREET;
     setFace(-1); setHead(0);
-    if (store.get('mx-inside')) { state = 'inside'; pet.classList.add('mx-hidden'); ship.classList.add('home'); pos = doorPos(); render(); }
+    if (store.get('mx-inside')) {
+      state = 'inside'; pet.classList.add('mx-hidden'); ship.classList.add('home'); pos = doorPos(); render();
+      later(() => { if (state === 'inside') { flash(ship, 'ping', 900); say(esc(INSIDE_HI), 4500); } }, 700);
+    }
     else if (!seen) { state = 'entering'; pet.classList.add('mx-hidden'); pos = doorPos(); render(); later(() => enterFromShip(true), 700); }
-    else { state = 'home'; pos = homePos(); render(); later(() => { if (state === 'home') { flash(pet, 'hop', 450); say(greeting, 2600); } }, 600); }
+    else { state = 'home'; pos = homePos(); render(); later(() => { if (state === 'home') { flash(pet, 'wave', 2000); say(esc(greeting), 4500); } }, 600); }
     later(idleTick, 9000);
 
     const off = [];
@@ -970,6 +1154,8 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
     return {
       say: (text, ms) => say(esc(text), ms),
       react, explain, goInside, comeOut, startFollow, stopFollow: goHome,
+      hint: giveHint, quiz: startQuiz, answer, gesture, findTerm: find, terms: dict,
+      get blitz() { return quiz; },
       get state() { return state; },
       greeting,
       el: { pet, ship, menu, bubble },
@@ -981,8 +1167,9 @@ a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
   }
 
   window.createMascot = createMascot;
-  window.MascotTerms = { TERMS, findTerm, memStore };
-  const init = () => { if (!window.Mascot) window.Mascot = createMascot({ store: localStore, listen: true }); };
+  window.MascotTerms = { TERMS, findTerm, memStore, prep, finder };
+  /* страница может заранее задать window.MASCOT_OPTIONS: { terms, hint, topic, suggest, termOpen } */
+  const init = () => { if (!window.Mascot) window.Mascot = createMascot(Object.assign({ store: localStore, listen: true }, window.MASCOT_OPTIONS || {})); };
   if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
 })();
 </script>

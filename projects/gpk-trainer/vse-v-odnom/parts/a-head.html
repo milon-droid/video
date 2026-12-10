@@ -16,6 +16,7 @@
   --accent: #6dffa0; --accent-soft: #0f2519; --bad: #ff5a47; --bad-soft: #2c0f0b; --warn: #ffb21e; --warn-soft: #2b2008; --blue: #7cc4ff; --blue-soft: #0b1c2a;
   --display: "Unbounded", "Segoe UI", system-ui, sans-serif; --text: "Golos Text", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
   --ease: cubic-bezier(.23, 1, .32, 1); --nav-h: 60px;
+  --mx-room: 84px; /* место внизу первого экрана: там стоят Ксенон и его корабль */
   color-scheme: dark;
 }
 * { box-sizing: border-box }
@@ -82,7 +83,7 @@ h2, h3 { margin: 0 }
 
 /* ============ первый экран: видео ============ */
 .hero { max-width: 1160px; margin: 0 auto; padding: 32px 20px 28px; display: grid; grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "head video" "body video"; column-gap: 56px; row-gap: 0; align-content: center; min-height: calc(100svh - var(--nav-h)) }
+  grid-template-areas: "head video" "body video"; column-gap: 56px; row-gap: 0; align-content: center; min-height: calc(100svh - var(--nav-h) - var(--mx-room)) }
 .hero-head { grid-area: head; align-self: end }
 .hero-body { grid-area: body; align-self: start }
 .kicker { font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin: 0 0 14px }
@@ -93,7 +94,7 @@ h2, h3 { margin: 0 }
 .facts { display: flex; flex-wrap: wrap; gap: 26px; margin: 30px 0 0; padding: 0; list-style: none }
 .facts b { display: block; font: 700 26px/1.1 var(--display); color: var(--accent) }
 .facts span { font: 500 12px var(--mono); color: var(--muted) }
-.phone { grid-area: video; margin: 0; justify-self: center; width: min(372px, calc((100svh - var(--nav-h) - 110px) * 9 / 16)); min-width: 220px }
+.phone { grid-area: video; margin: 0; justify-self: center; width: min(372px, calc((100svh - var(--nav-h) - 110px - var(--mx-room)) * 9 / 16)); min-width: 220px }
 .phone-shell { position: relative; padding: 9px; border-radius: 34px; background: linear-gradient(160deg, #15231d, #060b09); border: 1px solid #24382f;
   box-shadow: inset 0 0 0 1px #0b1210, 0 30px 80px rgba(0,0,0,.6), 0 0 70px rgba(109,255,160,.12) }
 .screen { position: relative; aspect-ratio: 9 / 16; border-radius: 26px; overflow: hidden; background: #000 }
@@ -105,6 +106,9 @@ h2, h3 { margin: 0 }
 .vbtn:hover { background: rgba(15,37,25,.9) }
 .vhint { position: absolute; right: 106px; bottom: 23px; white-space: nowrap; z-index: 2; font: 500 11px var(--mono); color: var(--accent); background: rgba(5,8,7,.72); border: 1px solid rgba(109,255,160,.3); border-radius: 99px; padding: 5px 10px; pointer-events: none; animation: hint 1.6s var(--ease) .8s both }
 @keyframes hint { from { opacity: 0; transform: translateX(-8px) } to { opacity: 1; transform: none } }
+.screen { container-type: inline-size } /* подсказка «Со звуком» подстраивается под ширину видео */
+@container (max-width: 230px) { .vhint { font-size: 10px; padding: 4px 8px; bottom: 24px } }
+@container (max-width: 196px) { .vhint { display: none } }
 .vprog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.08); z-index: 2 }
 .vprog i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s linear }
 .vplay { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: rgba(5,8,7,.35); border: 0; cursor: pointer; padding: 0 }
@@ -118,7 +122,8 @@ h2, h3 { margin: 0 }
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "video" "body"; min-height: 0; padding-top: 18px; row-gap: 16px }
   .hero-head, .hero-body { align-self: auto }
-  .phone { width: min(78vw, calc((100svh - 240px) * 9 / 16), 330px) }
+  :root { --mx-room: 56px }
+  .phone { width: min(78vw, calc((100svh - 240px - var(--mx-room)) * 9 / 16), 330px); min-width: 150px } /* точнее подгоняет скрипт «Видео по экрану» */
   .phone-shell { border-radius: 28px; padding: 7px }
   .screen { border-radius: 22px }
   .lead { margin-top: 4px }
@@ -249,14 +254,19 @@ mark { background: rgba(255,178,30,.3); color: inherit; border-radius: 3px; padd
 .law-note { font-size: 13px; color: var(--muted); text-align: left; border-left: 2px solid var(--line2); padding-left: 10px }
 @media (max-width: 900px) {
   .ck-layout { grid-template-columns: minmax(0, 1fr) }
-  .ck-side { position: sticky; bottom: 10px; top: auto; z-index: 5; grid-template-columns: auto 1fr; justify-items: start; text-align: left; align-items: center; padding: 12px 14px; box-shadow: 0 -10px 30px rgba(0,0,0,.45) }
+  .ck-side { position: sticky; bottom: 104px; top: auto; z-index: 5; background: linear-gradient(180deg, #0e1814, #080e0c); grid-template-columns: auto 1fr; justify-items: start; text-align: left; align-items: center; padding: 12px 14px; box-shadow: 0 -10px 30px rgba(0,0,0,.45) }
   .ck-side .ring { width: 74px; height: 74px; grid-row: span 2 }
   .ck-side .ring circle { stroke-width: 12 }
   .ck-side .ring .num b { font-size: 17px }
   .ck-side .ring .num span { display: none }
   .ck-side .miss, .ck-side .law-note, .ck-side .lbl { display: none }
   .ck-side .ck-btns { grid-column: 2 }
-  .ck-item { scroll-margin-bottom: 130px }
+  .ck-item { scroll-margin-bottom: 230px }
+}
+/* на телефоне Ксенон меньше — панель иска стоит сразу над ним */
+@media (max-width: 600px) {
+  .ck-side { bottom: 80px }
+  .ck-item { scroll-margin-bottom: 200px }
 }
 
 /* ============ калькулятор сроков ============ */
