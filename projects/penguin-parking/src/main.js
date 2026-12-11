@@ -215,7 +215,7 @@ function cameraFor(t, shot) {
     case 5: return topDown(lerp(98, 92, k));
     case 6: { const h = carFrame(HATCH), T = TYPES.hatch, nose = h.P.clone().add(h.f.clone().multiplyScalar(T.L / 2));
       const pos = nose.clone().add(h.f.clone().multiplyScalar(lerp(2.1, 1.7, ease(k)))).add(h.r.clone().multiplyScalar(-.5)).add(V(0, .55, 0));
-      const look = nose.clone().add(h.f.clone().multiplyScalar(-2)).add(V(0, lerp(1.6, 2.6, ease(k)), 0));
+      const look = nose.clone().add(h.f.clone().multiplyScalar(-2)).add(V(0, lerp(.9, 1.35, ease(k)), 0));
       return { pos, look, fov: 66 }; }
     case 7: return topDown(104);
     case 8: { const h = carFrame(HATCH), T = TYPES.hatch;
@@ -224,7 +224,7 @@ function cameraFor(t, shot) {
       return { pos, look, fov: 40 }; }
     case 9: return { pos: V(-.5, 13.5, -19), look: V(5, .2, 8.5), fov: 40 };
     case 10: { const o = ownerPose(u);
-      return { pos: V(6.45, 6.0, 16.0), look: vlerp(V(5.4, 0, 9.0), V(5.3, 0, 8.6), ease(k)), fov: 52 }; }
+      return { pos: V(6.45, 6.0, 16.0), look: vlerp(V(5.25, 0, 8.1), V(5.2, 0, 7.8), ease(k)), fov: 56 }; }
     case 11: { const s = carFrame(SUV), T = TYPES.suv, oe = suvOuterEye() === 0 ? -1 : 1;
       const eye = s.P.clone().add(s.f.clone().multiplyScalar(T.L / 2 + .1)).add(s.r.clone().multiplyScalar(oe * T.eyeX)).add(V(0, T.eyeY, 0));
       const out = s.r.clone().multiplyScalar(oe);
@@ -235,15 +235,15 @@ function cameraFor(t, shot) {
 
 // ---------- owner (shot 10 only) ----------
 function ownerPose(u) {
-  const z0 = 17.0, z1 = 13.6, wk = smooth(0, 1.7, u);
+  const z0 = 17.0, z1 = 12.4, wk = smooth(0, 2.05, u);
   const z = lerp(z0, z1, wk);
   return { x: 6.1, z, y: z > 15.7 ? .45 : 0 };
 }
 function setOwner(t, shot) {
   if (shot.id !== 10) { owner.set({ visible: false }); return; }
-  const u = t - shot.t0, o = ownerPose(u), walking = u < 1.7;
+  const u = t - shot.t0, o = ownerPose(u), walking = u < 2.05;
   const yaw = keys(u, [[3.3, 0], [3.7, .9], [4.25, .9], [4.6, -.75], [5, -.75]]);
-  owner.set({ visible: true, x: o.x, z: o.z, heading: Math.PI, walking, walk: (17 - o.z), armUp: win(u, 1.95, 3.2, .3, .35), led: u > 2.35 && u < 2.6 ? 1 : 0,
+  owner.set({ visible: true, x: o.x, z: o.z, heading: Math.PI, walking, walk: (17 - o.z), armUp: win(u, 2.0, 3.2, .3, .35), led: u > 2.35 && u < 2.6 ? 1 : 0,
     headYaw: yaw, headPitch: u < 1.9 && u > 1.3 ? -.08 : 0, look: yaw > .3 ? -1 : yaw < -.3 ? 1 : 0, squint: smooth(3.2, 3.6, u) });
   owner.root.position.y = o.y;
 }
@@ -271,7 +271,7 @@ window.renderFrame = (t) => {
   const snowAmt = { 1: .15, 2: .9, 3: .9, 4: .9, 5: .55, 6: .8, 7: 1, 8: .75, 9: .2, 10: .2, 11: .25 }[shot.id];
   snow.set(t * (shot.id === 7 ? 2.5 : 1), tmpV.copy(cam.look).setY(8), PX, snowAmt, night ? '#eaf2ff' : '#ffffff');
   const hz = shot.id === 6 ? smooth(.3, 2.2, u) : shot.id === 7 ? 1 : shot.id === 8 ? .9 : 0;
-  haze.set(t * (shot.id === 7 ? 3 : 1), HC, 8.2, hz * (shot.id === 7 ? 3.2 : 2.6), PX);
+  haze.set(t * (shot.id === 7 ? 3 : 1), HC, 8.2, hz * (shot.id === 7 ? 3.2 : shot.id === 6 ? 2.2 : 2.6), shot.id === 6 ? PX * 3.5 : PX);
   if (shot.id === 10 || shot.id === 11) {
     const h = carFrame(HATCH), T = TYPES.hatch; const age = t - (SH(10).t0 + 2.6);
     exhaust.set(age, h.P.clone().add(h.f.clone().multiplyScalar(-T.L / 2 - .15)).add(h.r.clone().multiplyScalar(.45)).add(V(0, .35, 0)), h.f.clone().multiplyScalar(-1), PX);
