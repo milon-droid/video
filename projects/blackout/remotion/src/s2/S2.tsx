@@ -10,13 +10,14 @@ import * as A from './ShotsA2';
 import * as B from './ShotsB2';
 import * as C from './ShotsC2';
 import * as D from './ShotsD2';
+import * as E from './ShotsE2';
 import { RouteWidget } from './Map2';
 const ROUTE_K: Record<string, [number, number]> = { worry: [.03, .07], avenue: [.12, .2], cross: [.21, .25], cars: [.3, .4], rob: [.95, .97] };
 const MAP: Record<string, React.FC<any>> = {
-  hook: D.HookR, kok: D.Kok, facade2: D.Facade2, signal: D.Signal, taxiIn: D.TaxiIn, lights: D.Lights, title: A.Title2, tag: D.Tag3, gulp: A.Gulp, metro: A.Metro, tunnel: A.Tunnel, escal: A.Escal, alikK: A.AlikK, sad: A.Sad, phone: A.PhoneShot, decide: A.Decide, watch: A.Watch2,
+  hook: D.HookR, hint: E.Hint, duck: E.Duck, dogs: E.Dogs, cats: E.Cats, runner: E.Runner, shop: E.Shop, cradle: E.Cradle, tour: E.Tour, trolley: E.Trolley, term: E.Term, tea: E.Tea, melon: E.Melon, traffic: E.Traffic, kok: D.Kok, facade2: D.Facade2, signal: D.Signal, taxiIn: D.TaxiIn, lights: D.Lights, title: A.Title2, tag: E.Tag7, gulp: A.Gulp, metro: A.Metro, tunnel: A.Tunnel, escal: A.Escal, alikK: A.AlikK, sad: A.Sad, phone: A.PhoneShot, decide: A.Decide, watch: A.Watch2,
   stairs: B.Stairs, yard: B.Yard, jet: B.Jet2, avenue: B.Avenue, cross: B.Cross, taxi: B.Taxi, bwatch: B.BWatch, turn: B.Turn,
   map1: (p: any) => <C.MapS {...p} id="map1" />, map2: (p: any) => <C.MapS {...p} id="map2" />, map3: (p: any) => <C.MapS {...p} id="map3" />,
-  ff: C.FF, dcall: C.DCall, worry: C.Worry, cars: C.Cars, rob: C.Rob, babu: C.Babu, run: C.Run, truck: D.TruckDark, cab: B.Cab, freeze: B.Freeze, white: B.White, end: B.End2, cta: B.Cta2,
+  ff: C.FF, dcall: C.DCall, worry: C.Worry, cars: C.Cars, rob: C.Rob, babu: C.Babu, run: C.Run, truck: B.Truck, cab: B.Cab, freeze: B.Freeze, white: B.White, end: B.End2, cta: B.Cta2,
 };
 const NO_HUD = ['title', 'white', 'end', 'cta', 'phone'];
 const ShotAt: React.FC<{ id: string; a: number; dur: number }> = ({ id, a, dur }) => { const f = useCurrentFrame(), { fps } = useVideoConfig(); const Comp = MAP[id]; LIP.T = a + f / fps;

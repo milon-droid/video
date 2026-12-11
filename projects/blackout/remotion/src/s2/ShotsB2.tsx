@@ -227,8 +227,8 @@ export const Cab: React.FC<ShotP> = ({ t, T }) => { const pedal = t > 2.0; const
       <defs><clipPath id="cbRW"><rect x={170} y={160} width={740} height={420} rx={30} /></clipPath></defs>
       <rect x={170} y={160} width={740} height={420} rx={30} fill="none" stroke="#1a1c22" strokeWidth={22} />
       <Person who="drv" x={540} y={620} s={1.5} t={t} expr="shock" talk={false} seed={5} look={[0, -.1]} L={{ dark: .55 }} rimId="rimWarm" hx={Math.sin(t * 9) * .1}
-        arms={[{ hand: [-240, 560], pose: 'fist', hint: [-1, .4] }, { hand: [240, 560], pose: 'fist', hint: [1, .4] }]} />
-      {/* руль: обод с бликом, спицы */}<g transform={`translate(0,-120) rotate(${Math.sin(t * 7) * 6} 540 1500)`}><ellipse cx={540} cy={1500} rx={430} ry={150} fill="none" stroke="#141418" strokeWidth={46} />
+        arms={(() => { const y = Math.sin(t * 11) * 70; return [{ hand: [-240, 560 - y], pose: 'fist', hint: [-1, .4] }, { hand: [240, 560 + y], pose: 'fist', hint: [1, .4] }]; })() as any} />
+      {/* руль: водитель отчаянно дёргает — обод ходит на ±25° */}<g transform={`translate(0,-120) rotate(${Math.sin(t * 11) * 25} 540 1500)`}><ellipse cx={540} cy={1500} rx={430} ry={150} fill="none" stroke="#141418" strokeWidth={46} />
         <ellipse cx={540} cy={1490} rx={430} ry={150} fill="none" stroke="#5a5a66" strokeWidth={4} strokeDasharray="300 2400" opacity={.6} />
         <path d="M540,1500 L170,1470 M540,1500 L910,1470 M540,1500 L540,1650" stroke="#141418" strokeWidth={30} /><circle cx={540} cy={1500} r={70} fill="#1a1a20" /></g>
       <rect x={0} y={1640} width={1080} height={280} fill="#101014" />
@@ -260,9 +260,9 @@ export const Freeze: React.FC<ShotP> = ({ t, T }) => { const w = ease(t, .2, 2.6
     {/* свет фар падает на асфальт и спины-тени уходят назад */}<path d="M0,1920 L1080,1920 L700,1000 L380,1000Z" fill="#fff4d0" opacity={.12 + w * .1} style={{ filter: 'blur(30px)', mixBlendMode: 'screen' } as any} />
     {HEROES.map(([w2, X], i) => <ellipse key={'sh' + i} cx={540 + X * 2.4} cy={1640} rx={120} ry={30} fill="#000000" opacity={.5} />)}
     {HEROES.map(([w2, X], i) => <Person key={w2} who={w2} x={540 + X * 2.4} y={640 + (i % 2) * 40} s={1.05} t={t} expr="shock" talk={tk(w2, T)} seed={i + 1} look={[0, 0]} outfit={OUT(w2)}
-      L={{ dark: lerp(.6, .35, w) }} rimId="rimCold" arms={[{ hand: [-90, 540], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />)}
-    {/* v6: фар нет — тёмная решётка самосвала надвигается, лица выхватывают мигалки */}<rect x={540 - (200 + w * 700)} y={900 - (120 + w * 500)} width={2 * (200 + w * 700)} height={(120 + w * 500) * 1.6} rx={30} fill="#07080b" opacity={.55 + w * .4} />
-    {(() => { const b = Math.sin(t * 16) > 0; return <rect width={1080} height={1920} fill={b ? '#ff2a40' : '#2a5aff'} opacity={.18 + .12 * w} style={{ mixBlendMode: 'screen' } as any} />; })()}
+      L={{ dark: lerp(.6, .1, w) }} rimId="rimWarm" arms={[{ hand: [-90, 540], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />)}
+    {/* v7 (сценарий): фары горят и заполняют весь экран */}{[-1, 1].map(k => <circle key={k} cx={540 + k * lerp(150, 520, w)} cy={lerp(1000, 1050, w)} r={lerp(70, 620, w * w)} fill="#fff8e6" opacity={.55 + w * .45} style={{ filter: `blur(${20 + w * 50}px)`, mixBlendMode: 'screen' } as any} />)}
+    <rect width={1080} height={1920} fill="#fffaf0" opacity={Math.pow(w, 2.2) * .85} style={{ mixBlendMode: 'screen' } as any} />
   </g></Frame2><Pulse t={t} bpm={170} o={.6} /></AbsoluteFill>); };
 
 // ── 25. БЕЛОЕ: секунда тишины (ветер), шёпот «Он не тормозил» ──
@@ -283,7 +283,7 @@ export const End2: React.FC<ShotP & { cta?: number }> = ({ t, cta = 0 }) => { co
   </svg><Pulse t={t} bpm={150} o={.6} /></AbsoluteFill>); };
 // CTA (v5): как доска дела с.1 — титр уезжает вверх, ночная улица становится доской: фото самосвала, улики, переписка, красные нитки; бирки без «влево / вправо»
 const CTA2 = [{ at: .1, y: 330, ic: '♥', big: 'ЛАЙК', small: 'если ждёшь часть 3', stamp: 'ЖДУ', col: '#d62a4a' },
-  { at: .55, y: 820, ic: '💬', big: 'КОММЕНТ', small: 'что выключает город по очереди?', stamp: 'ВЕРСИЯ?', col: '#b3261e' },
+  { at: .55, y: 820, ic: '💬', big: 'КОММЕНТ', small: 'что прячет Нурсултан?', stamp: 'ВЕРСИЯ?', col: '#b3261e' },
   { at: 1.0, y: 1310, ic: '🔔', big: 'ПОДПИСКА', small: 'чтобы не пропустить', stamp: '+1', col: '#2a5ab3' }];
 const Paper: React.FC<{ lines: string[]; red?: string }> = ({ lines, red }) => (<div style={{ background: 'linear-gradient(170deg,#f2ecdc,#ddd2b8)', padding: '14px 18px', fontFamily: 'JBM', fontWeight: 800, fontSize: 27, color: '#2a1d10', lineHeight: 1.2 }}>
   {lines.map((l, i) => <div key={i}>{l}</div>)}{red && <div style={{ marginTop: 6, color: '#b3261e', fontSize: 25 }}>{red}</div>}</div>);
@@ -294,10 +294,10 @@ export const Cta2: React.FC<ShotP> = ({ t, T, dur }) => { const L = .35, tt = t 
     {tt > -.2 && <>
       <Note x={40} y={60} r={-6} w={260} t={tt} at={.8}><div style={{ background: '#e8e4da', padding: '12px 12px 44px' }}>
         <Img src={staticFile('s3d/plates/truck/070.jpeg')} style={{ width: 236, height: 200, objectFit: 'cover', display: 'block', filter: 'contrast(1.15) brightness(1.3)' }} />
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 10, textAlign: 'center', fontFamily: 'JBM', fontWeight: 800, fontSize: 22, color: '#2a1d10' }}>НАЗАРБАЕВА · 20:42</div></div></Note>
-      <Note x={610} y={600} r={4} w={400} t={tt} at={.4}><Paper lines={['Город гас', 'кварталами.']} red="по очереди. не авария" /></Note>
-      <Note x={60} y={1085} r={-4} w={420} t={tt} at={.65}><Paper lines={['Фары и моторы —', 'тоже. по очереди.']} red="у машин свой ток. пока." /></Note>
-      <Note x={70} y={1580} r={-3} w={420} t={tt} at={.9}><Paper lines={['Айдана · 11 лет', 'танцы у Арбата']} red="трубку не берёт" /></Note>
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 10, textAlign: 'center', fontFamily: 'JBM', fontWeight: 800, fontSize: 22, color: '#2a1d10' }}>ПРОСПЕКТ · 20:15</div></div></Note>
+      <Note x={610} y={600} r={4} w={400} t={tt} at={.4}><Paper lines={['Нурсултан:', 'грязь, спешка']} red="не домой. почему?" /></Note>
+      <Note x={60} y={1085} r={-4} w={420} t={tt} at={.65}><Paper lines={['В кармане —', 'свёрток.']} red="что внутри?" /></Note>
+      <Note x={70} y={1580} r={-3} w={420} t={tt} at={.9}><Paper lines={['Самосвал:', 'фары горят']} red="но не тормозит" /></Note>
       <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>{thread(810, 600, 270, 1085, .7)}{thread(270, 1085, 280, 1580, .95)}{thread(810, 600, 170, 60, 1.15)}</svg>
       <Spot t={tt} /><CtaTags t={tt} foc={focus(tt)} pin items={CTA2 as any} />
       <div style={{ position: 'absolute', left: 0, right: 0, top: 1760, textAlign: 'center', fontFamily: 'Unb', fontWeight: 800, fontSize: 36, color: '#e5383b', letterSpacing: 6, opacity: win(tt, 4.1, 4.4), textShadow: '0 0 18px rgba(0,0,0,.9)' }}>БЛЭКАУТ · ЧАСТЬ 3 СКОРО</div></>}
