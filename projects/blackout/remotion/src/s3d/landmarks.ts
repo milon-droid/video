@@ -92,8 +92,8 @@ const palace = (root: THREE.Group, b: Bld) => { const ys = b.p.map(q => gH(q[0],
   // стеклянные входы в граните
   for (let u = 8; u < L - 8; u += 7) box(G, 5, 3.6, .3, u, base + 1.9, .62, glass);
   // надпись на металле — без подсветки (света нет)
-  const T = ['БАЛУАН ШОЛАҚ АТЫНДАҒЫ СПОРТ КЕШЕНІ']; const t = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(L - 30, 64), 3.0), new THREE.MeshLambertMaterial({ map: plateTex(T, '#4a3c2a', null, 2048, 128), transparent: true }));
-  t.position.set(L / 2 + 4, top - 2.6, .55); G.add(t);
+  const T = ['БАЛУАН ШОЛАҚ АТЫНДАҒЫ СПОРТ КЕШЕНІ']; const t = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(L - 16, 84), 4.0), new THREE.MeshLambertMaterial({ map: plateTex(T, '#d8d2c4', null, 2048, 98), transparent: true }));
+  t.position.set(L / 2 + 4, top - 3.1, .55); G.add(t);
   // LED-экран у восточного края (слева, если смотреть с Абая): тёмный, тонкая рамка
   { const w = 14, h = 11, u = 10; box(G, w + .8, h + .8, 1.2, u, base + 5 + h / 2, 2.4, lambert('#1a1a1c')); const sc = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshPhongMaterial({ color: '#05070a', specular: '#2a3a4a', shininess: 90 })); sc.position.set(u, base + 5 + h / 2, 3.05); G.add(sc); }
   // бирюзовый стеклянный козырёк дугой на колоннах — правее центра (к западу)

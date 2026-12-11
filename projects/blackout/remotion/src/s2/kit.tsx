@@ -49,7 +49,8 @@ export const Sky: React.FC<{ h: number; t: number; moon?: [number, number]; id: 
     <radialGradient id={id + 'mn'}><stop offset="0" stopColor="#dfe8ff" stopOpacity=".55" /><stop offset="1" stopColor="#dfe8ff" stopOpacity="0" /></radialGradient></defs>
   <rect x={-400} y={-200} width={1880} height={2400} fill="#0e1322" /><rect x={-400} y={-200} width={1880} height={h + 200} fill={`url(#${id}sk)`} />
   {Array.from({ length: 60 }, (_, i) => <circle key={i} cx={-300 + hash(i) * 1700} cy={-150 + hash(i + 9) * h * .7} r={1 + hash(i + 3) * 1.6} fill="#fff" opacity={.25 + .35 * Math.max(0, Math.sin(t * 2 + i))} />)}
-  <circle cx={moon[0]} cy={moon[1]} r={160} fill={`url(#${id}mn)`} /><circle cx={moon[0]} cy={moon[1]} r={34} fill="#eef2ff" /><circle cx={moon[0] + 8} cy={moon[1] - 6} r={30} fill="#dfe6fa" opacity={.6} />
+  {/* v8 (разбор п.10): не яркая полная луна-штамп — тусклая, за облаком */}<circle cx={moon[0]} cy={moon[1]} r={110} fill={`url(#${id}mn)`} opacity={.45} /><circle cx={moon[0]} cy={moon[1]} r={20} fill="#c8d2ea" opacity={.55} style={{ filter: 'blur(2px)' }} />
+  <ellipse cx={moon[0] - 40} cy={moon[1] + 18} rx={220} ry={30} fill="#1a2338" opacity={.85} style={{ filter: 'blur(10px)' }} />
 </g>);
 export const Mountains: React.FC<{ y: number; s?: number; x?: number; o?: number }> = ({ y, s = 1, x = 0, o = 1 }) => {
   const R = [[-500, 160], [-300, 40], [-120, 120], [80, -10], [260, 90], [420, 20], [600, 110], [780, -30], [980, 80], [1160, 30], [1400, 140], [1600, 60]];

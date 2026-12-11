@@ -131,7 +131,7 @@ const Film: React.FC<{ t: number; children: React.ReactNode; glitch?: boolean }>
     <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}><defs><filter id="flG"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves={2} seed={Math.floor(t * 24) % 40} /><feColorMatrix type="saturate" values="0" /></filter></defs>
       <rect width={1080} height={1920} filter="url(#flG)" opacity={.13} style={{ mixBlendMode: 'overlay' } as any} />
       {[0, 1].map(i => <rect key={i} x={(hash(Math.floor(t * 12) + i * 7) * 1080)} y={0} width={2} height={1920} fill="#fff" opacity={.12} />)}
-      <rect x={18} y={18} width={1044} height={1884} rx={40} fill="none" stroke="#000" strokeWidth={36} /><rect x={36} y={36} width={1008} height={1848} rx={30} fill="none" stroke="#9fb4d0" strokeWidth={3} opacity={.35} />
+      <rect x={14} y={14} width={1052} height={1892} rx={34} fill="none" stroke="#9fb4d0" strokeWidth={3} opacity={.3} />{/* v8: тонкая рамка воспоминания, без чёрных полей */}
       <text x={70} y={300} fontFamily="JBM" fontWeight={700} fontSize={34} fill="#cfe0f5" opacity={.8}>◀◀ 20:03 · МЕТРО</text>
       {glitch && Array.from({ length: 6 }, (_, i) => <rect key={i} x={0} y={hash(Math.floor(t * 30) + i) * 1920} width={1080} height={10 + hash(i) * 60} fill={i % 2 ? '#7fb3ff' : '#e5383b'} opacity={.35} />)}
     </svg></AbsoluteFill>); };
@@ -175,32 +175,34 @@ export const MetroCar: React.FC<{ t: number; brake: number; lamps: number; c: Ca
       {l > .3 && <path d={q([[-28, 0, za + 30], [28, 0, za + 30], [28, 0, zb - 30], [-28, 0, zb - 30]])} fill="#e8f2ff" opacity={.14 * l} style={{ filter: 'blur(4px)' }} />}
     </g>); }
   return <g>{segs}</g>; };
-export const Metro: React.FC<ShotP> = ({ t, T }) => { const brake = ease(t, .1, .5) - ease(t, .9, 1.4) * .6; const lamps = 1 - ease(t, 1.2, 2.0); const glitch = t > 1.5 && t < 1.64;
+export const Metro: React.FC<ShotP> = ({ t, T }) => { const brake = ease(t, .1, .5) - ease(t, .9, 1.4) * .6; const lamps = 1 - ease(t, 1.2, 2.0) * .8; const glitch = t > 1.5 && t < 1.64;
   const [sx, sy] = shake(t, .1, .8, 18); const c: Cam = { x: 0, y: -135, z: -30, f: 900, cy: 960 };
   const people: [Who, number, number, number][] = [['g4', -85, 330, 1], ['wash', 80, 470, 2], ['c1', -60, 700, 3], ['clerk', 90, 950, 4], ['c2', 20, 1250, 5]]; // 2026-12-11: все разные (возраст, шапки, одежда)
   return (<Film t={t} glitch={glitch}><AbsoluteFill style={{ background: '#05070a' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}><Frame2Defs />
     <g transform={`translate(${sx},${sy})`}><MetroCar t={t} brake={brake} lamps={lamps} c={c} id="mc" speed={1 - ease(t, .1, 1.2)} />
       {/* сидят на диванах вдоль стен (лицом к проходу) */}{([['babu', -112, 620, 11], ['dad', 112, 840, 12], ['melon', -112, 1300, 13], ['g2', 112, 1500, 14], ['c3', -112, 1900, 15]] as [Who, number, number, number][]).map(([w, X, Z, sd]) =>
-        <g key={'s' + sd} transform={(() => { const [x, y] = P(c)(X, 0, Z); return `rotate(${brake * 8} ${x} ${y})`; })()}><InWorld c={c} who={w} X={X} Z={Z} t={t} seed={sd} pose="sit" dark={lerp(.3, .92, 1 - lamps)} expr={brake > .3 ? 'shock' : 'neutral'} look={[X < 0 ? .5 : -.5, 0]} hx={X < 0 ? .35 : -.35} rimId="rimCold" /></g>)}
+        <g key={'s' + sd} transform={(() => { const [x, y] = P(c)(X, 0, Z); return `rotate(${brake * 8} ${x} ${y})`; })()}><InWorld c={c} who={w} X={X} Z={Z} t={t} seed={sd} pose="sit" dark={lerp(.3, .66, 1 - lamps)} expr={brake > .3 ? 'shock' : 'neutral'} look={[X < 0 ? .5 : -.5, 0]} hx={X < 0 ? .35 : -.35} rimId="rimCold" /></g>)}
       {people.sort((a, b) => b[2] - a[2]).map(([w, X, Z, sd]) => <g key={sd} transform={(() => { const [x, y] = P(c)(X, 0, Z); return `rotate(${brake * 14} ${x} ${y})`; })()}>
-        <InWorld c={c} who={w} X={X} Z={Z} t={t} seed={sd} dark={lerp(.2, .9, 1 - lamps)} expr={brake > .3 ? 'shock' : sd % 2 ? 'neutral' : 'focus'} rimId="rimCold" look={brake > .3 ? [X < 0 ? .4 : -.4, -.1] : sd % 2 ? [.2, .3] : [-.3, 0]}
+        <InWorld c={c} who={w} X={X} Z={Z} t={t} seed={sd} dark={lerp(.2, .62, 1 - lamps)} expr={brake > .3 ? 'shock' : sd % 2 ? 'neutral' : 'focus'} rimId="rimCold" look={brake > .3 ? [X < 0 ? .4 : -.4, -.1] : sd % 2 ? [.2, .3] : [-.3, 0]}
           lean={Math.sin(t * 1.7 + sd) * 2.5 + brake * 6}
           arms={sd % 2 ? [{ hand: [-70 * Math.sign(X || 1), -150], pose: 'fist', hint: [-1, -.2] }, { hand: [90, 540], pose: 'relaxed' }] : [{ hand: [-110, 560], pose: 'relaxed' }, { hand: [40, 360], pose: 'phone_grip', item: 'phoneScreen', itemOn: lamps > .5 ? .7 : 1, hint: [1, .5] }]} /></g>)}
-      <g transform={`rotate(${brake * 10} 560 1700)`}><InWorld c={c} who="alish" X={40} Z={230} t={t} seed={7} dark={lerp(.2, .9, 1 - lamps)} expr={brake > .3 ? 'shock' : 'neutral'} look={[0, 0]}
+      <g transform={`rotate(${brake * 10} 560 1700)`}><InWorld c={c} who="alish" X={40} Z={230} t={t} seed={7} dark={lerp(.2, .5, 1 - lamps)} expr={brake > .3 ? 'shock' : 'neutral'} look={[0, 0]}
         arms={[{ hand: [-150, 120], pose: 'fist', hint: [-1, -.2] }, { hand: [100, 520], pose: 'relaxed' }]} /></g>
       {lamps < .2 && [[380, 980], [700, 1060], [520, 1180]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={60} fill="#dff0ff" opacity={.12 + .08 * Math.sin(t * 7 + i)} style={{ filter: 'blur(10px)' }} />)}
-      <rect width={1080} height={1920} fill="#000" opacity={(1 - lamps) * .55} />
+      <rect width={1080} height={1920} fill="#000" opacity={(1 - lamps) * .12} />
+      {/* v8: аварийная лампа у торца — тусклый красный, мигает; без неё кадр был чёрным */}<rect width={1080} height={1920} fill="#ff2a20" opacity={(1 - lamps) * (.07 + .04 * Math.sin(t * 9))} style={{ mixBlendMode: 'screen' } as any} />
+      {lamps < .6 && [[300, 1050, 0], [760, 1120, 1], [520, 1500, 2], [240, 1380, 3]].map(([x, y, i]) => <circle key={'ph' + i} cx={x} cy={y} r={150} fill="#e8f4ff" opacity={(1 - lamps) * (.3 + .06 * Math.sin(t * 5 + i))} style={{ filter: 'blur(40px)', mixBlendMode: 'screen' } as any} />)}
     </g></svg></AbsoluteFill></Film>); };
 const Frame2Defs: React.FC = () => <><RigDefs rim="#8fc8ff" /><RigDefs id="rimCold" rim="#8fc8ff" /></>;
 
 // ── 6. ТОННЕЛЬ: цепочка людей идёт по шпалам с фонариками к платформе (одноточечная перспектива) ──
-export const Tunnel: React.FC<ShotP> = ({ t }) => { const c: Cam = { x: 0, y: -165, z: -200 + t * 60, f: 760, cy: 940 }; const p = P(c);
+export const Tunnel: React.FC<ShotP> = ({ t }) => { const c: Cam = { x: 0, y: -165, z: -120 + t * 60, f: 980, cy: 980 }; const p = P(c);
   // v2: тоннель из тюбингов — сегменты стен и свода (освещены только фонариками: светлее рядом с людьми), кабели, шпалы, щебень, мёртвый светофор
   const R = 280, arc = (i: number, z: number, r = R) => { const a = Math.PI + i / 12 * Math.PI; return p(Math.cos(a) * r, -R * .9 + Math.sin(a) * R * .9 - 40, z); };
-  const torchAt = (z: number) => clamp(1 - Math.min(...[0, 1, 2, 3, 4, 5].map(i => Math.abs(z - (230 + i * 330 + t * 70)))) / 500);
+  const torchAt = (z: number) => clamp(1 - Math.min(...[0, 1, 2, 3, 4, 5].map(i => Math.abs(z - (150 + i * 260 + t * 70)))) / 500);
   const rings: React.ReactNode[] = []; for (let z = 4200; z > c.z + 60; z -= 150) { const z2 = z + 150; const k = clamp(1 - (z - c.z) / 4000); const lt = torchAt(z) * k;
-    for (let i = 0; i < 12; i++) { const col = mix(mix('#141820', '#7a5e40', lt * .9 + k * .2), '#000000', i > 3 && i < 8 ? .25 : 0);
-      rings.push(<path key={z + '-' + i} d={poly([arc(i, z), arc(i + 1, z), arc(i + 1, z2), arc(i, z2)])} fill={col} stroke={mix('#06080c', '#1a1e26', k)} strokeWidth={Math.max(.5, 3 * arc(i, z)[2])} />); }
+    for (let i = 0; i < 12; i++) { const col = mix(mix(mix('#141820', '#7a5e40', lt * .9 + k * .2), '#000000', i > 3 && i < 8 ? .25 : 0), '#2a2018', hash(z * .01 + i) * .25); // v8: тюбинги разного тона — не «сетка»
+      rings.push(<path key={z + '-' + i} d={poly([arc(i, z), arc(i + 1, z), arc(i + 1, z2), arc(i, z2)])} fill={col} stroke={mix('#06080c', '#1a1e26', k)} strokeOpacity={.45} strokeWidth={Math.max(.5, 2 * arc(i, z)[2])} />); }
     // нижняя часть стен (вертикальные) и полотно
     [-1, 1].forEach(sx => rings.push(<path key={'w' + z + sx} d={poly([p(sx * R, -R * .9 - 40, z), p(sx * R, 0, z), p(sx * R, 0, z2), p(sx * R, -R * .9 - 40, z2)])} fill={mix('#10141a', '#5e4a36', lt * .8 + k * .15)} />));
     rings.push(<path key={'g' + z} d={poly([p(-R, 0, z), p(R, 0, z), p(R, 0, z2), p(-R, 0, z2)])} fill={mix('#0c0e12', '#5a4630', lt * .7 + k * .2)} />);
@@ -209,7 +211,7 @@ export const Tunnel: React.FC<ShotP> = ({ t }) => { const c: Cam = { x: 0, y: -1
     [0, 1, 2].forEach(j => { const a = p(-R + 8, -150 - j * 22, z), b = p(-R + 8, -150 - j * 22 + 6, z2); rings.push(<path key={'cb' + z + j} d={`M${a[0]},${a[1]} Q${(a[0] + b[0]) / 2},${(a[1] + b[1]) / 2 + 10 * a[2]} ${b[0]},${b[1]}`} stroke={mix('#050608', '#2a2a30', lt)} strokeWidth={Math.max(1, 7 * a[2])} fill="none" />); }); }
   const sig = p(R - 40, -170, 2400);
   const rail = (X: number) => { const a = p(X, -10, c.z + 40), b = p(X, -10, 5000); return <path d={`M${a[0]},${a[1]} L${b[0]},${b[1]}`} stroke="#8a90a0" strokeWidth={4} />; };
-  const people = [0, 1, 2, 3, 4, 5].map(i => ({ X: (i % 2 ? 55 : -45) + hash(i) * 20, Z: 230 + i * 330 + t * 70, sd: i }));
+  const people = [0, 1, 2, 3, 4, 5].map(i => ({ X: (i % 2 ? 55 : -45) + hash(i) * 20, Z: 150 + i * 260 + t * 70, sd: i }));
   const dist = p(0, -200, 3600);
   return (<Film t={t}><AbsoluteFill style={{ background: '#020305' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}><Frame2Defs />
     {/* платформа вдали: слабый отсвет фонариков */}<ellipse cx={dist[0]} cy={dist[1]} rx={180} ry={120} fill="#ffb870" opacity={.25} style={{ filter: 'blur(30px)' }} />
@@ -256,7 +258,7 @@ export const Sad: React.FC<ShotP> = ({ t, T }) => { const hand = ease(t, VO_AT('
   return (<AbsoluteFill><Frame2 bg="#03050b"><KBG t={t} cx={1400} cy={950} blur={10} />
     <g transform={`translate(${jx},${jy}) translate(540,800) scale(${1 + .05 * ease(t, 0, 5)}) translate(-540,-800)`}>
       <Person who="beka" x={830} y={560} s={1.45} t={t} expr={tk('beka', T) ? 'smile' : 'worried'} talk={tk('beka', T)} seed={1} look={[-.6, .3]} L={{ dark: .9 }} rimId="rimCold" hx={-.3}
-        arms={[{ hand: [lerp(-90, -300, hand), lerp(520, 330, hand)], pose: 'open_palm', view: 'back', hint: [-1, .4] }, { hand: [96, 520], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#dff0ff' }]} />
+        arms={[{ hand: [lerp(-90, -300, hand), lerp(520, 330, hand)], pose: 'open_palm', view: 'back', hint: [-1, .4] }, { hand: [96, 545], pose: 'relaxed' }]} />
       <Person who="alish" x={430} y={760} s={1.45} t={t} expr="sad" talk={tk('alish', T)} seed={3} look={[.1, .5]} L={{ dark: .9 }} rimId="rimCold" pose="sit" hx={.1}
         arms={[{ hand: [-60, 470], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#dff0ff' }, { hand: [80, 520], pose: 'relaxed' }]} />
     </g>
@@ -280,13 +282,28 @@ export const PhoneShot: React.FC<ShotP> = ({ t, T }) => { const d3 = VO_AT('d3')
 
 // ── 11. РЕШЕНИЕ: пинг-понг крупных планов на смене реплики (Алихан → Диас в куртке → Бека → Алишер) ──
 export const Decide: React.FC<ShotP> = ({ t, T }) => { const at = (id: string) => VO_AT(id) - (T - t) - .12;
-  if (t < at('d4')) return <Close t={t} T={T} who="alik" expr="worried" look={[.4, 0]} bg={[1800, 900]} s={1.85} key2="a2" />;
-  if (t < at('b2')) { const j = ease(t, at('d4'), at('d4') + .5); return <Close t={t} T={T} who="dias" expr="focus" look={[-.2, 0]} bg={[1200, 900]} s={1.9} outfit="jacket" lt={at('d4')} key2="d4"
+  if (t < at('d4')) return <Close t={t} T={T} who="alik" expr="worried" look={[.4, 0]} bg={[1800, 900]} s={1.3} y={980} x={400} push={.14} key2="a2" ots={null}
+    arms={[{ hand: [-170, 330], pose: 'open_palm', hint: [-1, .2] }, { hand: [96, 545], pose: 'relaxed' }]} />; // v8: общий план — видно комнату
+  if (t < at('b2')) { const j = ease(t, at('d4'), at('d4') + .5); return <Close t={t} T={T} who="dias" expr="focus" look={[-.2, 0]} bg={[1200, 900]} s={2.55} y={600} outfit="jacket" lt={at('d4')} key2="d4"
     arms={[{ hand: [lerp(-200, -110, j), lerp(260, 470, j)], pose: 'fist', hint: [-1, .3] }, { hand: [lerp(200, 110, j), lerp(260, 470, j)], pose: 'fist', hint: [1, .3] }]} />; }
-  if (t < at('al6')) return <Close t={t} T={T} who="beka" expr="annoyed" look={[-.3, 0]} bg={[1500, 900]} s={1.9} lt={at('b2')} key2="b2"
+  if (t < at('al6')) return <Close t={t} T={T} who="beka" expr="annoyed" look={[-.3, 0]} bg={[1500, 900]} s={1.75} x={660} hx={.3} lt={at('b2')} key2="b2"
     arms={[{ hand: [-30, 300], pose: 'fist', hint: [-1, .4] }, { hand: [100, 540], pose: 'relaxed' }]} />;
-  return <Close t={t} T={T} who="alish" expr="focus" look={[0, 0]} bg={[1700, 860]} s={1.95} lt={at('al6')} key2="a6"
+  return <Close t={t} T={T} who="alish" expr="focus" look={[0, 0]} bg={[1700, 860]} s={2.1} push={.22} lt={at('al6')} key2="a6"
     arms={[{ hand: [-110, 290], pose: 'fist', hint: [-1, .4] }, { hand: [100, 540], pose: 'relaxed' }]} />; };
 
 // ── 12. Часы деда «Победа»: 20:05, идут ──
 export const Watch2: React.FC<ShotP> = (p) => <GrandpaShot {...p} t={p.t + 1.85} hm={[242.5, 30]} />;
+
+// ── v8 (разбор п.34/35/38): посреди хаоса — телефон Диаса: «Мы идём. Держись» не уходит, батарея тает. Цель серии не теряется ──
+export const Ping: React.FC<ShotP> = ({ t }) => { const [hx, hy] = handheld(t, 3, 'pg'); const fail = t > 1.15; const bat = t > 1.4 ? 8 : 9;
+  return (<AbsoluteFill><Frame2 bg="#03050b"><KBG t={t} cx={1600} cy={900} z={1.2} blur={14} /></Frame2>
+    <div style={{ position: 'absolute', inset: 0, transform: `translate(${125 + hx}px,${-30 + hy}px) scale(${1.14 + .06 * ease(t, 0, 2)})`, transformOrigin: '440px 1316px' }}>
+      <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}><ChatScreen t={t + 10} clock="20:13" net={0} msgs={[
+        ...ARU_HIST, ...ARU_TAXI,
+        { side: 'in', text: ['Не выходи из дома.'], at: -1, time: '20:02' },
+        { side: 'out', text: ['Я иду за тобой'], at: -1, time: '20:08', st: 'fail' },
+        { side: 'out', text: ['Мы на Абая. Держись'], at: .3, time: '20:13', st: fail ? 'fail' : 'wait' },
+      ]} /></svg></div>
+    {/* батарея — красная, тает */}<div style={{ position: 'absolute', right: 120, top: 330, padding: '8px 16px', borderRadius: 12, background: 'rgba(20,6,6,.85)', border: '3px solid #e5383b', color: '#ff6a5a', fontFamily: 'JBM', fontWeight: 800, fontSize: 34, opacity: ease(t, .6, .8), transform: `scale(${t > 1.4 && t < 1.6 ? 1.15 : 1})` }}>▮ {bat}%</div>
+    {fail && <div style={{ position: 'absolute', left: 0, right: 0, top: 1560, textAlign: 'center', fontFamily: 'JBM', fontWeight: 800, fontSize: 40, color: '#ff5a4a', textShadow: '0 2px 10px #000', opacity: ease(t, 1.15, 1.3) }}>✕ НЕ ДОСТАВЛЕНО</div>}
+  </AbsoluteFill>); };

@@ -101,7 +101,7 @@ export const Run: React.FC<ShotP> = ({ t, T }) => { const c = PLATES.run.cam(t);
   </Street3D></g></Frame2></AbsoluteFill>); };
 
 // ── табличка улицы (синяя, как в Алматы): первые 2 с плана ──
-export const STREET_SIGN: Record<string, [string, string]> = { bait: ['БАЙТҰРСЫНҰЛЫ КӨШЕСІ', 'улица Байтурсынова'], abay: ['АБАЙ ДАҢҒЫЛЫ', 'проспект Абая'], gogol: ['ГОГОЛЬ КӨШЕСІ', 'улица Гоголя'], naz: ['НАЗАРБАЕВ ДАҢҒЫЛЫ', 'проспект Назарбаева'] };
+export const STREET_SIGN: Record<string, [string, string]> = { bait: ['БАЙТҰРСЫНҰЛЫ КӨШЕСІ', 'улица Байтурсынова'], abay: ['АБАЙ ДАҢҒЫЛЫ', 'проспект Абая'], gogol: ['ГОГОЛЬ КӨШЕСІ', 'улица Гоголя'], naz: ['НАЗАРБАЕВ ДАҢҒЫЛЫ', 'проспект Назарбаева'], yard: ['ДВОР · АБАЯ 101', 'выход из подъезда'], stop: ['ОСТАНОВКА', 'проспект Абая · Дворец спорта'] }; // v8 п.37: подписи мест
 export const StreetSign: React.FC<{ k: string; t: number }> = ({ k, t }) => { const o = ease(t, 0, .25) * (1 - ease(t, 2.2, 2.5)); if (o <= 0) return null; const [a, b] = STREET_SIGN[k];
   return (<div style={{ position: 'absolute', left: 60, top: 150, padding: '14px 26px', borderRadius: 10, background: '#1f4fa8', border: '4px solid #f2f4f8', boxShadow: '0 8px 24px rgba(0,0,0,.5)', opacity: o, transform: `translateX(${(1 - ease(t, 0, .3)) * -60}px)`, fontFamily: 'Inter', color: '#fff' }}>
     <div style={{ fontSize: 40, fontWeight: 900, letterSpacing: 1 }}>{a}</div><div style={{ fontSize: 28, fontWeight: 700, opacity: .9 }}>{b}</div></div>); };

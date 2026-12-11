@@ -8,7 +8,7 @@ import { Person, Who, LOOKS, lightOf } from '../s1/rig';
 import { CloseArm } from '../s1/arm';
 import { Flock } from '../s1/plates';
 import { Frame2, ShotP } from './common2';
-import { P, Cam, ease, clamp, lerp, hash, handheld, InWorld, Walker, Car, HeadBeam, Torch, shake, walkRig, walkArms } from './kit';
+import { P, Cam, ease, clamp, lerp, hash, handheld, InWorld, Walker, Car, HeadBeam, Torch, shake, walkRig, walkArms, mix } from './kit';
 import { Street3D } from './sets2';
 import { PLATES } from './plates';
 import { Close } from './ShotsA2';
@@ -23,7 +23,7 @@ const OUT = (w: Who) => (w === 'dias' ? 'jacket' : undefined) as 'jacket' | unde
 // ── НАМЁК: взгляд Нурсултана бегает → вставка: в кармане грязной куртки — свёрток, рука заталкивает его глубже ──
 export const Hint: React.FC<ShotP> = ({ t, T }) => {
   if (t < 1.25) { const dart = Math.sin(t * 7) > 0 ? -.45 : .35;
-    return (<AbsoluteFill><Close t={t} T={T} who="alish" expr="worried" look={[dart, .12]} s={2.15} y={740} bg={[1700, 860]} push={.1} ots={null}
+    return (<AbsoluteFill><Close t={t} T={T} who="alish" expr={t < .5 ? 'worried' : 'focus'} look={[t < .5 ? dart : lerp(.1, -.55, ease(t, .5, 1.1)), .12]} s={2.35} y={720} bg={[1700, 860]} push={.22} ots={null}
       arms={[{ hand: [-120, 560], pose: 'relaxed' }, { hand: [110, 520], pose: 'relaxed' }]} /></AbsoluteFill>); }
   const k = t - 1.25; const [hx, hy] = handheld(t, 3, 'hint'); const push = ease(k, .35, 1.0); const L = LOOKS.alish;
   return (<AbsoluteFill style={{ background: '#0c0e0a' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
@@ -68,16 +68,16 @@ export const Duck: React.FC<ShotP> = ({ t }) => { const c: Cam = PLATES.avenue.c
 
 // ── СОБАКИ И ГОЛУБИ ──
 export const Dog: React.FC<{ x: number; y: number; s: number; t: number; dir: 1 | -1; col: string; bark: number; seed: number }> = ({ x, y, s, t, dir, col, bark, seed }) => {
-  const b = Math.max(0, Math.sin(t * 13 + seed * 2)) * bark; const st = Math.sin(t * 6 + seed) * 4;
+  const b = Math.max(0, Math.sin(t * 13 + seed * 2)) * bark; const st = Math.sin(t * 6 + seed) * 4; const lop = seed % 2 === 0; // v8 п.11: две разные собаки — вислоухая с кольцом-хвостом и пятном / остроухая
   const leg = (lx: number, ph: number) => <path d={`M${lx},40 L${lx + Math.sin(t * 13 + ph) * 6 * bark},110`} stroke={col} strokeWidth={17} strokeLinecap="round" />;
   return (<g transform={`translate(${x},${y}) scale(${s * dir},${s})`}><ellipse cx={0} cy={112} rx={90} ry={12} fill="#000" opacity={.45} />
     {leg(-55, 0)}{leg(-35, 1)}{leg(42, 2)}{leg(62, 3)}
-    <path d={`M-70,${-st * .3} Q-120,${-60 - st * 3} -110,${-80 - st * 4}`} stroke={col} strokeWidth={14} fill="none" strokeLinecap="round" />
-    <path d="M-80,0 Q-80,-40 -20,-42 L50,-40 Q90,-35 88,10 Q85,50 40,52 L-50,52 Q-82,48 -80,0Z" fill={col} />
+    {lop ? <path d={`M-72,-10 Q-130,${-40 - st * 2} -96,${-70 - st * 2} Q-70,-80 -84,-46`} stroke={col} strokeWidth={13} fill="none" strokeLinecap="round" /> : <path d={`M-70,${-st * .3} Q-120,${-60 - st * 3} -110,${-80 - st * 4}`} stroke={col} strokeWidth={14} fill="none" strokeLinecap="round" />}
+    <path d="M-80,0 Q-80,-40 -20,-42 L50,-40 Q90,-35 88,10 Q85,50 40,52 L-50,52 Q-82,48 -80,0Z" fill={col} />{lop && <ellipse cx={58} cy={18} rx={26} ry={30} fill="#e8dcc4" opacity={.85} />}
     <g transform={`translate(80,${-30 - b * 6}) rotate(${-b * 18})`}>
       <path d="M-10,-10 Q0,-60 40,-55 Q70,-50 78,-28 L96,-20 Q100,-8 92,-2 L60,0 Q20,20 -10,10Z" fill={col} />
       <path d={`M60,0 L94,${6 + b * 22} L66,${8 + b * 10}Z`} fill="#3a1010" opacity={b > .2 ? 1 : 0} />
-      <path d="M8,-46 L-4,-84 L28,-56Z" fill={col} /><circle cx={50} cy={-36} r={5} fill="#ffe8b0" /><circle cx={96} cy={-20} r={6} fill="#111" />
+      {lop ? <path d="M4,-48 Q-22,-40 -18,4 Q-6,8 10,-30Z" fill={mix(col, '#000000', .35)} /> : <path d="M8,-46 L-4,-84 L28,-56Z" fill={col} />}<circle cx={50} cy={-36} r={5} fill="#ffe8b0" /><circle cx={96} cy={-20} r={6} fill="#111" />
     </g></g>); };
 export const Dogs: React.FC<ShotP> = ({ t }) => { const c: Cam = PLATES.avenue.cam(2.2); const [hx, hy] = handheld(t, 4, 'dg');
   return (<AbsoluteFill><Frame2 bg="#05070e" id="dg"><g transform={`translate(${hx},${hy})`}><Z z={1.18} y={1300}><Street3D id="avenue" t={2.2} bright={.95}>
@@ -103,7 +103,7 @@ export const Cats: React.FC<ShotP> = ({ t }) => { const c: Cam = { ...PLATES.ave
     <Depth items={[...crowd(c, t, 26, 5, 600, 4200),
       { z: 520, el: <Car key="pk" c={c} X={-470} Z={520} col="#5a5a64" front={false} on={0} t={t} id="ct" /> },
       { z: 420, el: <InWorld key="pp" c={c} who="g3" X={-60 + t * 60} Z={420} t={t} walk={tang < .3 ? 1 : 0} seed={51} dark={.7} expr={tang > .2 ? 'shock' : 'worried'} lean={st} look={[0, .5]}
-        arms={tang > .2 ? [{ hand: [-230, 380], pose: 'open_palm' }, { hand: [220, 360], pose: 'open_palm' }] : undefined} /> }]} />
+        arms={tang > .2 ? [{ hand: [-200, 230], pose: 'open_palm', hint: [-1, -.3] }, { hand: [150, 470], pose: 'open_palm', hint: [1, .5] }] : undefined} /> }]} />
   </Street3D>
     <Cat x={lerp(820, 300, ease(t, 0, .8))} y={1500} s={1} t={t} dir={-1} col="#c8843a" />
     <Cat x={lerp(980, 380, ease(t, .2, 1.1))} y={1530} s={.9} t={t} dir={-1} col="#2a2624" />
@@ -136,15 +136,17 @@ export const Shop: React.FC<ShotP> = ({ t }) => { const [hx, hy] = handheld(t, 3
     <rect x={40} y={300} width={1000} height={150} fill="#1e2a22" /><text x={540} y={405} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={96} fill="#3a4a3e" letterSpacing={8}>СУПЕРМАРКЕТ</text>
     {[[60, 480, 300], [720, 480, 300]].map(([x, y, w], i) => <g key={i}><rect x={x} y={y} width={w} height={760} fill="#0a0c12" stroke="#3a3e48" strokeWidth={10} />
       {Array.from({ length: 4 }, (_, j) => <rect key={j} x={x + 20} y={y + 60 + j * 170} width={w - 40} height={14} fill="#2a2c34" />)}</g>)}
-    <rect x={380} y={480} width={320} height={1020} fill="#020204" /><rect x={380 - out * 150} y={480} width={160} height={1020} fill="#1a2030" opacity={.55} stroke="#4a5060" strokeWidth={6} />
+    <rect x={380} y={480} width={320} height={1020} fill="#020204" />
+    {/* v8: внутри не «чёрная дыра» — силуэты стеллажей и зелёная табличка выхода */}{[0, 1, 2].map(i => <rect key={'sh' + i} x={400 + i * 100} y={620 + i * 20} width={70} height={700 - i * 40} fill="#0c1014" stroke="#1a2228" strokeWidth={3} />)}<rect x={480} y={520} width={120} height={44} rx={6} fill="#1f8a4a" opacity={.75} /><text x={540} y={552} textAnchor="middle" fontFamily="Inter" fontWeight={800} fontSize={26} fill="#d8ffe4" opacity={.85}>ВЫХОД</text><rect x={380 - out * 150} y={480} width={160} height={1020} fill="#1a2030" opacity={.55} stroke="#4a5060" strokeWidth={6} />
     <rect x={540 + out * 150} y={480} width={160} height={1020} fill="#1a2030" opacity={.55} stroke="#4a5060" strokeWidth={6} />
     <rect x={0} y={1500} width={1080} height={420} fill="#0c0d12" />
     {/* работники: один выходит, второй выглядывает из дверей */}
     <g style={{ filter: 'brightness(.8)' }}><Person who="clerk" x={lerp(500, 380, out)} y={lerp(830, 880, out)} s={.74} t={t} expr="worried" look={[-.5, -.2]} hx={-.4} rimId="rimCold" seed={71}
       arms={[{ hand: [-150, 470], pose: 'open_palm', hint: [-1, .4] }, { hand: [150, 470], pose: 'open_palm', hint: [1, .4] }]} />
       <Apron x={lerp(500, 380, out)} y={lerp(830, 880, out)} s={.74} />
-      <Person who="melon" x={640} y={800} s={.66} t={t} expr="shock" look={[.6, -.1]} rimId="rimCold" seed={72} arms={[{ hand: [-100, 560], pose: 'relaxed' }, { hand: [140, 300], pose: 'open_palm', hint: [1, .2] }]} />
+      <Person who="melon" x={640} y={800} s={.66} t={t} expr="shock" look={[.6, -.1]} rimId="rimCold" seed={72} arms={[{ hand: [-100, 560], pose: 'relaxed' }, { hand: [150, 160], pose: 'phone_grip', item: 'phoneScreen', itemOn: 1, hint: [1, -.2] }]} />
       <Apron x={640} y={800} s={.66} /></g>
+    <Torch x={640 + 150 * .66} y={800 + 160 * .66} ang={Math.PI * .95} len={500} w={.25} id="sh2" o={.5} />
     <Torch x={1200} y={1200} ang={Math.PI * 1.08} len={900} w={.3} id="sh" o={.6} />
     <Grade o={.3} /><Vig /></g></Frame2></AbsoluteFill>); };
 
@@ -165,7 +167,7 @@ export const Cradle: React.FC<ShotP> = ({ t }) => { const [hx, hy] = handheld(t,
       <line x1={330} y1={-50} x2={330} y2={980} stroke="#c8c8d0" strokeWidth={4} /><line x1={750} y1={-50} x2={750} y2={980} stroke="#c8c8d0" strokeWidth={4} />
       <g transform="translate(0,0)">
         <Person who="wash" x={420} y={500} s={.5} t={t} expr="worried" look={[.6, -.2]} talk={t > .4 && t < 1.4} rimId="rimCold" seed={81} arms={[{ hand: [-140, 420], pose: 'fist', hint: [-1, .3] }, { hand: [160, 300], pose: 'open_palm', hint: [1, .2] }]} />
-        <Person who="wash" x={660} y={505} s={.5} t={t} expr="shock" look={[-.6, .1]} hx={-.3} talk={t > 1.4} rimId="rimCold" seed={82} arms={[{ hand: [-160, 300], pose: 'open_palm', hint: [-1, .3] }, { hand: [140, 420], pose: 'fist' }]} />
+        <Person who="c4" x={660} y={505} s={.5} t={t} expr="shock" look={[-.6, .1]} hx={-.3} talk={t > 1.4} rimId="rimCold" seed={82} arms={[{ hand: [-160, 300], pose: 'open_palm', hint: [-1, .3] }, { hand: [140, 420], pose: 'fist' }]} />
         <rect x={290} y={880} width={500} height={110} fill="#c8a23a" stroke="#3a3020" strokeWidth={8} /><rect x={290} y={780} width={500} height={14} fill="#c8a23a" />
         {[0, 1, 2, 3, 4, 5].map(i => <line key={i} x1={300 + i * 96} y1={790} x2={300 + i * 96} y2={880} stroke="#c8a23a" strokeWidth={8} />)}
         <rect x={300} y={900} width={140} height={60} fill="#2a2a30" /><circle cx={330} cy={930} r={10} fill="#3a1010" />
@@ -182,18 +184,18 @@ export const Tour: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t
     <Person who="tour2" x={lerp(900, 760, ar)} y={700} s={.95} t={t} expr="worried" look={[-.4, .1]} rimId="rimCold" seed={91}
       arms={[{ hand: [-90, 560], pose: 'relaxed' }, { hand: [60, 330], pose: 'phone_grip', item: 'phoneScreen', itemOn: .6, hint: [1, .5] }]} />
     <Person who="tour1" x={lerp(180, 360, ar)} y={640} s={1.05} t={t} expr="worried" look={[.2, 0]} talk={talk} rimId="rimCold" seed={92}
-      arms={[{ hand: [-170, 300], pose: 'open_palm', hint: [-1, .4] }, { hand: [190, 330 + Math.sin(t * 3) * 30], pose: 'open_palm', hint: [1, .4] }]} />
+      arms={[{ hand: [-190, 250], pose: 'open_palm', view: 'palm', hint: [-1, .6] }, { hand: [200, 260 + Math.sin(t * 3) * 25], pose: 'open_palm', view: 'palm', hint: [1, .6] }]} />
     {/* плечо Диаса на переднем плане */}<ellipse cx={1020} cy={1750} rx={300} ry={360} fill="#151a28" />
     <Torch x={1060} y={1500} ang={Math.PI * 1.16} len={900} w={.26} id="tu" o={.7} />
     <Grade o={.25} /><Vig /></g></Frame2>
     {/* перевод под английской репликой */}
-    {t > .35 && <div style={{ position: 'absolute', left: 90, right: 90, top: 1690, textAlign: 'center', fontFamily: 'Inter', fontWeight: 600, fontSize: 34, color: '#e8e8ee', textShadow: '0 2px 8px #000', opacity: ease(t, .35, .6) }}>
+    {t > .35 && <div style={{ position: 'absolute', left: 70, right: 70, top: 1700, textAlign: 'center', fontFamily: 'Inter', fontWeight: 800, fontSize: 44, lineHeight: 1.2, color: '#fff', background: 'rgba(8,10,16,.72)', borderRadius: 18, padding: '14px 22px', textShadow: '0 2px 8px #000', opacity: ease(t, .35, .6) }}>{/* v8: перевод крупно, на плашке — читается с телефона */}
       Извините… что происходит? Ни света, ни вайфая… это нормально?</div>}</AbsoluteFill>); };
 
 // ── ТРОЛЛЕЙБУС: штанги слетели и искрят, пассажиры высыпают, кондуктор бежит за безбилетником ──
 const Trolleybus: React.FC<{ t: number }> = ({ t }) => { const sp = Math.sin(t * 31) > .3;
   return (<g>
-    <line x1={-100} y1={330} x2={1200} y2={300} stroke="#22242c" strokeWidth={4} /><line x1={-100} y1={360} x2={1200} y2={330} stroke="#22242c" strokeWidth={4} />
+    <line x1={-400} y1={190} x2={1500} y2={150} stroke="#7a808c" strokeWidth={5} /><line x1={-400} y1={250} x2={1500} y2={210} stroke="#7a808c" strokeWidth={5} />{/* v8: контактная сеть видна — это троллейбус, не фургон */}
     {/* корпус */}
     <path d="M-60,560 L840,520 Q900,520 905,580 L920,1180 L-60,1220Z" fill="#c8c4b8" /><path d="M-60,560 L840,520 Q900,520 905,580 L907,640 L-60,680Z" fill="#a8a498" />
     {Array.from({ length: 5 }, (_, i) => <rect key={i} x={-30 + i * 170} y={690} width={140} height={230} fill="#0e1018" />)}
@@ -201,7 +203,7 @@ const Trolleybus: React.FC<{ t: number }> = ({ t }) => { const sp = Math.sin(t *
     <rect x={-60} y={980} width={980} height={50} fill="#2a6ab0" /><rect x={-60} y={1170} width={980} height={60} fill="#3a3a40" />
     {[110, 760].map((x, i) => <g key={i}><circle cx={x} cy={1230} r={78} fill="#111" /><circle cx={x} cy={1230} r={34} fill="#555" /></g>)}
     {/* штанги: одна задрана вверх, вторая висит, на конце — искры */}
-    <line x1={500} y1={520} x2={980} y2={180} stroke="#333" strokeWidth={10} /><line x1={540} y1={520} x2={1060} y2={470} stroke="#333" strokeWidth={10} />
+    <rect x={470} y={500} width={110} height={26} rx={6} fill="#5a5e68" /><line x1={500} y1={510} x2={980} y2={180} stroke="#8a8e98" strokeWidth={11} /><line x1={540} y1={510} x2={1060} y2={470} stroke="#8a8e98" strokeWidth={11} />
     {sp && <g style={{ mixBlendMode: 'screen' } as any}><circle cx={980} cy={180} r={36} fill="#bfe8ff" opacity={.9} style={{ filter: 'blur(6px)' }} />
       {Array.from({ length: 9 }, (_, i) => { const a = hash(i + Math.floor(t * 30)) * Math.PI * 2, r = 40 + hash(i * 7 + Math.floor(t * 30)) * 90; return <line key={i} x1={980} y1={180} x2={980 + Math.cos(a) * r} y2={180 + Math.sin(a) * r + r * .4} stroke="#e8f6ff" strokeWidth={3} />; })}</g>}
     {sp && <rect width={1080} height={1920} fill="#9ad8ff" opacity={.06} />}
@@ -213,9 +215,9 @@ export const Trolley: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handhel
     <g transform="translate(140,420) scale(.72)" style={{ filter: 'brightness(.6) saturate(.8)' }}><Trolleybus t={t} /></g>
     {pax.map(([w, x, d], i) => { const k = ease(t, d, d + .7); return <Person key={w} who={w} x={x + 90 + k * (120 + i * 150)} y={980 + k * 120} s={.36 + k * .06} t={t} expr="worried" look={[.5, 0]} rimId="rimCold" seed={100 + i} /> })}
     {/* безбилетник убегает, кондуктор — за ним, машет руками и кричит */}
-    <Person who="thief" x={lerp(500, 1250, ease(t, .3, 1.7))} y={lerp(1080, 1160, ease(t, .3, 1.7))} s={.55} t={t} expr="grin" look={[-.9, 0]} hx={-.8} seed={111} rimId="rimCold"
+    <Person who="thief" x={lerp(640, 1300, ease(t, .15, 1.5))} y={lerp(1100, 1180, ease(t, .15, 1.5))} s={.55} t={t} expr="grin" look={[-.9, 0]} hx={-.8} seed={111} rimId="rimCold"
       rig={walkRig(t, LOOKS.thief.sw, 3.4, 0, 1.3)} arms={walkArms(t, LOOKS.thief.sw, 3.4, 0, 0, 1.4)} />
-    <Person who="cond" x={lerp(420, 900, run)} y={lerp(1080, 1180, run)} s={.66} t={t} expr="annoyed" look={[.8, -.1]} talk={t > .8} seed={112} rimId="rimCold"
+    <Person who="cond" x={lerp(330, 900, run)} y={lerp(1060, 1180, run)} s={.66} t={t} expr="annoyed" look={[.8, -.1]} talk={t > .8} seed={112} rimId="rimCold"
       rig={walkRig(t, LOOKS.cond.sw, 2.8, .5, run > 0 && run < 1 ? 1.2 : .3)}
       arms={[{ hand: [-120 + Math.sin(t * 5) * 70, -40 + Math.abs(Math.sin(t * 5)) * 40], pose: 'open_palm', view: 'palm', hint: [-1, -.3] }, walkArms(t, LOOKS.cond.sw, 2.8, .5, 0, 1.2)[1]]} />
     <Grade o={.28} /><Vig /></g></Frame2></AbsoluteFill>); };
@@ -229,7 +231,7 @@ export const Term: React.FC<ShotP> = ({ t }) => { const [hx, hy] = handheld(t, 3
     <g transform="translate(540,1120) rotate(-6)"><rect x={-210} y={-380} width={420} height={680} rx={48} fill="#1c1d22" /><rect x={-170} y={-330} width={340} height={230} rx={14} fill="#06070a" />
       <text x={0} y={-200} textAnchor="middle" fontFamily="Inter" fontWeight={700} fontSize={34} fill="#1a1c22">· · ·</text>
       {Array.from({ length: 12 }, (_, i) => <rect key={i} x={-150 + (i % 3) * 110} y={-50 + Math.floor(i / 3) * 80} width={80} height={56} rx={10} fill="#2c2e34" />)}</g>
-    <g transform={`translate(${560 - tap * 20},${lerp(700, 860, tap)})`}><CloseArm a={[-640, -700]} w={[-40, -30]} r={140} cuff={.4} sleeve={L.top} skin={L.skin} pose="pinch" view="back" flip={1} lt={lightOf({ dark: .3 })} id="tm" item={card} /></g>
+    <g transform={`translate(${560 - tap * 20},${lerp(700, 860, tap)})`}><CloseArm a={[-640, -700]} w={[-40, -30]} r={140} cuff={.4} sleeve={L.top} skin={L.skin} pose="pinch" view="back" flip={1} lt={lightOf({ dark: .5, dir: [-.6, -.8] })} id="tm" item={card} /></g>
     <Torch x={-100} y={300} ang={.9} len={1500} w={.3} id="tm" o={.6} />
   </g><Vig /></svg></AbsoluteFill>); };
 
@@ -276,7 +278,7 @@ export const Traffic: React.FC<ShotP> = ({ t }) => { const c: Cam = PLATES.avenu
 // ── КАРТОЧКА НУРСУЛТАНА: проездной метро — «Байконур», поезд встал ──
 const MetroCard: React.FC<{ t: number; a: number }> = ({ t, a }) => { if (t < a) return null; const k = ease(t, a, a + .35); const st = ['Райымбек', 'Жибек Жолы', 'Алмалы', 'Абай', 'Байконур'];
   const run = ease(t, a + .2, a + 1.1); const stop = t > a + 1.1;
-  return (<div style={{ position: 'absolute', left: 56, top: 190, width: 480, transform: `translateY(${(1 - k) * -80}px) rotate(-4deg)`, opacity: k, borderRadius: 30, background: 'linear-gradient(160deg,#1a1c22,#0b0c10)', border: '4px solid #2a2e36', padding: '22px 26px', boxShadow: '0 20px 40px rgba(0,0,0,.6)', fontFamily: 'JBM', fontWeight: 800, color: '#f2efe8' }}>
+  return (<div style={{ position: 'absolute', left: 560, top: 860, width: 480, transform: `translateX(${(1 - k) * 120}px) rotate(4deg)`, opacity: k, borderRadius: 30, background: 'linear-gradient(160deg,#1a1c22,#0b0c10)', border: '4px solid #2a2e36', padding: '22px 26px', boxShadow: '0 20px 40px rgba(0,0,0,.6)', fontFamily: 'JBM', fontWeight: 800, color: '#f2efe8' }}>
     <div style={{ fontSize: 20, letterSpacing: 3, color: '#e5383b' }}>● МЕТРО · 20:03</div>
     <div style={{ fontFamily: 'Unb', fontWeight: 900, fontSize: 52, marginTop: 6 }}>НУРСУЛТАН</div>
     <div style={{ fontSize: 22, color: '#9aa0ac' }}>друг · живёт в Калкамане</div>

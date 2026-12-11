@@ -26,7 +26,7 @@ const OUT = (w: Who) => (w === 'dias' ? 'jacket' : undefined) as any;
 const stepY = (Z: number) => Z < 200 ? 0 : Z < 592 ? Math.ceil((Z - 200) / 28) * 16 : 224;
 export const Stairs: React.FC<ShotP> = ({ t }) => { const c: Cam = { x: 10, y: -175, z: -120 + t * 35, f: 820, cy: 760 }; const p = P(c); const [jx, jy] = handheld(t, 4, 'stw');
   const q = (pts: [number, number, number][]) => poly(pts.map(v => p(...v)));
-  const heroes = HEROES.map(([w], i) => { const Z = 60 + i * 150 + t * 60; return { w, Z, X: (i % 2 ? 34 : -30), Y: stepY(Z) }; });
+  const heroes = HEROES.map(([w], i) => { const Z = 40 + i * 210 + t * 60; return { w, Z, X: (i % 2 ? 44 : -38), Y: stepY(Z) }; }); // v8: шире, не слипаются
   const lightAt = (X: number, Y: number, Z: number) => clamp(heroes.reduce((m, h) => Math.max(m, 1 - Math.hypot(Z - (h.Z + 160), (Y - h.Y) * 1.5, (X - h.X) * .6) / 360), 0));
   const zs = [c.z + 20, 0, 200, 592, 900]; const wy = (Z: number) => stepY(Z);
   const col = (base: string, X: number, Y: number, Z: number, amb0 = .12, amb = amb0 + .14) => mix(mix(base, '#020306', 1 - amb - lightAt(X, Y, Z) * .8), '#020306', clamp((Z - c.z) / 1400) * .4);
@@ -94,11 +94,11 @@ export const Yard: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: 0, y: -
     <Car c={c} X={-900} Z={1000} col="#6a6a62" front t={t} id="yd" on={0} /><Car c={c} X={-900} Z={350} col="#3a4a5a" front t={t} id="yd" on={0} />
     <Tree c={c} X={-650} Z={900} t={t} seed={2} /><Tree c={c} X={720} Z={1100} t={t} seed={5} />
     {/* листья на асфальте */}{Array.from({ length: 40 }, (_, i) => { const [x, y, k] = p(-1200 + hash(i) * 2400, 0, -200 + hash(i + 5) * 1600); return <ellipse key={i} cx={x} cy={y} rx={10 * k} ry={5 * k} fill={['#6a5222', '#4a3a1a'][i % 2]} opacity={.7} />; })}
-    {HEROES.map(([w, X], i) => { const Z = lerp(1450, 60 + (i % 2) * 70, ease(t, 0, 1.6 + i * .12)); const walking = t < 1.6 + i * .12 ? 1 : 0;
-      return <g key={w}><InWorld c={c} who={w} X={X * 1.25} Z={Z} t={t} walk={walking} ph={i * .3} seed={i + 1} dark={.7} outfit={OUT(w)} phone={i === 1 ? 1 : 0}
+    {HEROES.map(([w, X], i) => { const Z = lerp(1450, [60, 300, 150, 420][i], ease(t, 0, 1.6 + i * .12)); const walking = t < 1.6 + i * .12 ? 1 : 0; // v8: встают неровно, не «в ряд»
+      return <g key={w}><InWorld c={c} who={w} X={X * [1.5, .6, 1.1, 1.6][i]} Z={Z} t={t} walk={walking} ph={i * .3} seed={i + 1} dark={.7} outfit={OUT(w)} phone={i === 1 ? 1 : 0}
         expr={up > .5 ? 'shock' : 'worried'} look={[i < 2 ? .2 : -.2, -up]} hx={0} />
-        {(() => { const [x, y, k] = p(X * 1.25, -150, Z); return <ellipse cx={x + 20 * k} cy={y - 40 * k} rx={30 * k * (1 + Math.sin(t * 3 + i))} ry={14 * k} fill="#dfe8f5" opacity={.25 * (.5 + .5 * Math.sin(t * 2.6 + i * 2))} style={{ filter: 'blur(6px)' }} />; })()}</g>; })}
-    {/* передний план: спинка лавочки у камеры, размыта */}<g style={{ filter: 'blur(7px)' }}><rect x={-40} y={1660} width={620} height={46} rx={10} fill="#3a2616" /><rect x={-40} y={1740} width={620} height={46} rx={10} fill="#33210f" /><rect x={480} y={1620} width={34} height={320} fill="#14161c" /></g>
+        {(() => { const [x, y, k] = p(X * 1.25, -150, Z); const ph = (t * .9 + i * .37) % 1; return <ellipse cx={x + (20 + ph * 30) * k} cy={y - (30 + ph * 90) * k} rx={(30 + ph * 50) * k} ry={(14 + ph * 22) * k} fill="#dfe8f5" opacity={.2 * (1 - ph)} style={{ filter: 'blur(12px)' }} />; })()}</g>; })}
+    {/* v8: пар изо рта поднимается и тает */}{/* передний план: спинка лавочки у камеры, размыта */}<g style={{ filter: 'blur(7px)' }}><rect x={-40} y={1660} width={620} height={46} rx={10} fill="#3a2616" /><rect x={-40} y={1740} width={620} height={46} rx={10} fill="#33210f" /><rect x={480} y={1620} width={34} height={320} fill="#14161c" /></g>
     <FgLeaves t={t} seed={3} n={5} />
   </g></Frame2></AbsoluteFill>); };
 
@@ -189,10 +189,10 @@ export const Turn: React.FC<ShotP> = ({ t }) => { const turn = ease(t, .15, .45)
     {/* вдали, наверху улицы — искры и фары */}{(() => { const [x, y] = P(c)(200, -150, 9000); return <><circle cx={x} cy={y} r={30} fill="#fff8e0" style={{ filter: 'blur(6px)' }} />{Array.from({ length: 8 }, (_, i) => <circle key={i} cx={x + 40 + hash(i + Math.floor(t * 20)) * 40} cy={y + hash(i * 3) * 20} r={3} fill="#ffb030" />)}</>; })()}
   </Street3D></Frame2></AbsoluteFill>{fr && <AbsoluteFill style={{ border: '18px solid rgba(229,56,59,.0)', background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 50%, rgba(0,0,0,.6) 100%)' }} />}</AbsoluteFill>); };
 
-// ── 22. САМОСВАЛ несётся вниз по склону: задевает припаркованные машины, искры, люди разбегаются ──
+// ── 22. САМОСВАЛ (v8: стартует ближе — угроза видна) несётся вниз по склону: задевает припаркованные машины, искры, люди разбегаются ──
 const SPARK = (t: number, x: number, y: number, n: number, k: number, seed: number) => Array.from({ length: n }, (_, i) => { const a = (t * 3 + hash(i + seed)) % 1; const ang = -Math.PI * (.2 + hash(i * 7 + seed) * .6);
   return <path key={seed + '-' + i} d={`M${x + Math.cos(ang) * a * 260 * k},${y + Math.sin(ang) * a * 260 * k + a * a * 200 * k} l${Math.cos(ang) * 18 * k},${Math.sin(ang) * 18 * k}`} stroke="#ffcf60" strokeWidth={3} opacity={1 - a} />; });
-export const Truck: React.FC<ShotP & { dark?: boolean; z0?: number }> = ({ t, dark, z0 = 4200 }) => { const Z = lerp(z0, 300, Math.pow(clamp(t / 3.4), 1.4)); const c: Cam = PLATES.truck.cam(t);
+export const Truck: React.FC<ShotP & { dark?: boolean; z0?: number }> = ({ t, dark, z0 = 2600 }) => { const Z = lerp(z0, 300, Math.pow(clamp(t / 3.4), .9)); const c: Cam = PLATES.truck.cam(t);
   const sway = Math.sin(t * 5) * 1.5; const hitA = t > .55 && t < 1.2, hitB = t > 1.55 && t < 2.3; const [sx, sy] = shake(t, .55, .6, 6); const [sx2, sy2] = shake(t, 1.55, .6, 8);
   const parked = [[720, 5200, '#6a6a70'], [720, 3600, '#2a4a6a'], [720, 2300, '#5a3030']] as const;
   return (<AbsoluteFill><Frame2 bg="#05070e" id="tr"><g transform={`translate(${sx + sx2},${sy + sy2})`}><Street3D id="truck" t={t}>
@@ -226,8 +226,8 @@ export const Cab: React.FC<ShotP> = ({ t, T }) => { const pedal = t > 2.0; const
       <g clipPath="url(#cbRW)">{Array.from({ length: 10 }, (_, k) => { const a = flow(k); return <circle key={k} cx={170 + a * 900} cy={260 + hash(k) * 260} r={14 + hash(k + 3) * 22} fill={k % 3 ? '#ffd9a0' : '#dfeaff'} opacity={.5 * (1 - a)} style={{ filter: 'blur(6px)' }} />; })}</g>
       <defs><clipPath id="cbRW"><rect x={170} y={160} width={740} height={420} rx={30} /></clipPath></defs>
       <rect x={170} y={160} width={740} height={420} rx={30} fill="none" stroke="#1a1c22" strokeWidth={22} />
-      <Person who="drv" x={540} y={620} s={1.5} t={t} expr="shock" talk={false} seed={5} look={[0, -.1]} L={{ dark: .55 }} rimId="rimWarm" hx={Math.sin(t * 9) * .1}
-        arms={(() => { const y = Math.sin(t * 11) * 70; return [{ hand: [-240, 560 - y], pose: 'fist', hint: [-1, .4] }, { hand: [240, 560 + y], pose: 'fist', hint: [1, .4] }]; })() as any} />
+      <Person who="drv" x={540 + Math.sin(t * 11) * 22} y={620} s={1.5} t={t} expr="shock" talk={Math.sin(t * 4) > .2} seed={5} look={[Math.sin(t * 7) * .3, -.1]} L={{ dark: .55 }} rimId="rimWarm" hx={Math.sin(t * 11) * .25}
+        arms={(() => { const a = Math.sin(t * 11) * 25 * Math.PI / 180, ox = Math.sin(t * 11) * 22 / 1.5; return [{ hand: [-267 * Math.cos(a) - ox, 507 - 267 * Math.sin(a)], pose: 'fist', hint: [-1, .4] }, { hand: [267 * Math.cos(a) - ox, 507 + 267 * Math.sin(a)], pose: 'fist', hint: [1, .4] }]; })() as any} />{/* v8: кулаки на ободе — ходят вместе с рулём */}
       {/* руль: водитель отчаянно дёргает — обод ходит на ±25° */}<g transform={`translate(0,-120) rotate(${Math.sin(t * 11) * 25} 540 1500)`}><ellipse cx={540} cy={1500} rx={430} ry={150} fill="none" stroke="#141418" strokeWidth={46} />
         <ellipse cx={540} cy={1490} rx={430} ry={150} fill="none" stroke="#5a5a66" strokeWidth={4} strokeDasharray="300 2400" opacity={.6} />
         <path d="M540,1500 L170,1470 M540,1500 L910,1470 M540,1500 L540,1650" stroke="#141418" strokeWidth={30} /><circle cx={540} cy={1500} r={70} fill="#1a1a20" /></g>
@@ -259,24 +259,30 @@ export const Freeze: React.FC<ShotP> = ({ t, T }) => { const w = ease(t, .2, 2.6
       {Array.from({ length: 10 }, (_, i) => <Walker key={i} c={PLATES.freeze.cam(0)} X={(hash(i) > .5 ? 1 : -1) * (920 + hash(i + 4) * 300)} Z={900 + hash(i + 2) * 4000} t={t} seed={i + 30} run={1} dir={hash(i) > .5 ? 1 : -1} />)}</Street3D></g>
     {/* свет фар падает на асфальт и спины-тени уходят назад */}<path d="M0,1920 L1080,1920 L700,1000 L380,1000Z" fill="#fff4d0" opacity={.12 + w * .1} style={{ filter: 'blur(30px)', mixBlendMode: 'screen' } as any} />
     {HEROES.map(([w2, X], i) => <ellipse key={'sh' + i} cx={540 + X * 2.4} cy={1640} rx={120} ry={30} fill="#000000" opacity={.5} />)}
-    {HEROES.map(([w2, X], i) => <Person key={w2} who={w2} x={540 + X * 2.4} y={640 + (i % 2) * 40} s={1.05} t={t} expr="shock" talk={tk(w2, T)} seed={i + 1} look={[0, 0]} outfit={OUT(w2)}
-      L={{ dark: lerp(.6, .1, w) }} rimId="rimWarm" arms={[{ hand: [-90, 540], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />)}
-    {/* v7 (сценарий): фары горят и заполняют весь экран */}{[-1, 1].map(k => <circle key={k} cx={540 + k * lerp(150, 520, w)} cy={lerp(1000, 1050, w)} r={lerp(70, 620, w * w)} fill="#fff8e6" opacity={.55 + w * .45} style={{ filter: `blur(${20 + w * 50}px)`, mixBlendMode: 'screen' } as any} />)}
+    {HEROES.map(([w2, X], i) => { const R2: Record<string, { e: any; lk: [number, number]; dy: number; a: any }> = {
+        dias: { e: 'shock', lk: [0, -.1], dy: 0, a: [{ hand: [-60, 120], pose: 'open_palm', view: 'palm', hint: [-1, -.3] }, { hand: [96, 545], pose: 'relaxed' }] }, // заслоняется от света
+        beka: { e: 'shock', lk: [.5, 0], dy: 30, a: [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [230, 330], pose: 'open_palm', hint: [1, .1] }] },              // тянет Алихана за рукав
+        alik: { e: 'worried', lk: [-.2, 0], dy: -20, a: [{ hand: [-150, 380], pose: 'open_palm', hint: [-1, .3] }, { hand: [150, 380], pose: 'open_palm', hint: [1, .3] }] }, // отшатнулся
+        alish: { e: 'focus', lk: [-.3, .1], dy: 10, a: [{ hand: [-30, 300], pose: 'fist', hint: [-1, .5] }, { hand: [96, 545], pose: 'relaxed' }] } };       // Нурсултан: спокоен, прижал свёрток к груди
+      const r = R2[w2]; return <Person key={w2} who={w2} x={540 + X * 2.4} y={640 + (i % 2) * 40 + r.dy} s={1.05} t={t} expr={r.e} talk={tk(w2, T)} seed={i + 1} look={r.lk} outfit={OUT(w2)} hx={w2 === 'alik' ? -.25 : 0}
+        L={{ dark: lerp(.6, .05, w) }} rimId="rimWarm" arms={r.a} />; })}
+    {/* v7 (сценарий): фары горят и заполняют весь экран */}{/* v8: фары — блики у нижних краёв кадра (свет идёт от камеры), заливка растёт на всех сразу */}{[-1, 1].map(k => <circle key={k} cx={540 + k * lerp(420, 600, w)} cy={lerp(1820, 1700, w)} r={lerp(120, 700, w * w)} fill="#fff8e6" opacity={.6 + w * .4} style={{ filter: `blur(${30 + w * 50}px)`, mixBlendMode: 'screen' } as any} />)}
+    <rect width={1080} height={1920} fill="#fff4dc" opacity={.08 + w * .22} style={{ mixBlendMode: 'soft-light' } as any} />
     <rect width={1080} height={1920} fill="#fffaf0" opacity={Math.pow(w, 2.2) * .85} style={{ mixBlendMode: 'screen' } as any} />
   </g></Frame2><Pulse t={t} bpm={170} o={.6} /></AbsoluteFill>); };
 
 // ── 25. БЕЛОЕ: секунда тишины (ветер), шёпот «Он не тормозил» ──
 export const White: React.FC<ShotP> = ({ t }) => (<AbsoluteFill style={{ background: '#fffdf6' }}><AbsoluteFill style={{ background: '#fff', opacity: .5 + .5 * Math.sin(t * 3) }} /></AbsoluteFill>);
 
-// ── 26. ТИТР «ОН НЕ ТОРМОЗИТ» (язык с.1: красный Unbounded, буквы на ударе) ──
+// ── 26. ТИТР «КТО ЗА РУЛЁМ?» (v8: не повторяет реплику Беки) (язык с.1: красный Unbounded, буквы на ударе) ──
 export const End2: React.FC<ShotP & { cta?: number }> = ({ t, cta = 0 }) => { const s1 = t < .1 ? 0 : 1; const sc = t < .1 ? 2 : lerp(1.5, 1, clamp((t - .1) / .08)); const k = Math.max(0, 1 - (t - .1) * 4);
   const lights = 1 - ease(t, .3, 2.2);
   return (<AbsoluteFill style={{ background: '#000' }}><svg width={1080} height={1920}>
     {[-1, 1].map(s => <circle key={s} cx={540 + s * 230} cy={1250} r={140} fill="#fff6dc" opacity={lights * .7} style={{ filter: 'blur(40px)' }} />)}
     <g transform={`translate(${Math.sin(t * 90) * 14 * k},0) translate(540,${lerp(860, 205, cta)}) scale(${lerp(1, .4, cta)}) translate(-540,-860)`}>
       <g style={{ filter: `drop-shadow(0 0 ${20 + k * 40}px rgba(229,56,59,.8))` }} opacity={s1}>
-        <text x={540} y={700} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={112} fill="#e5383b" transform={`translate(540,640) scale(${sc}) translate(-540,-640)`}>ОН НЕ</text>
-        <text x={540} y={880} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={112} fill="#e5383b" transform={`translate(540,820) scale(${sc}) translate(-540,-820)`}>ТОРМОЗИТ</text></g>
+        <text x={540} y={700} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={112} fill="#e5383b" transform={`translate(540,640) scale(${sc}) translate(-540,-640)`}>КТО ЗА</text>
+        <text x={540} y={880} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={112} fill="#e5383b" transform={`translate(540,820) scale(${sc}) translate(-540,-820)`}>РУЛЁМ?</text></g>
       {/* следы шин под буквами */}<path d="M200,940 Q540,925 880,960" stroke="#e5383b" strokeWidth={6} opacity={.5 * s1} fill="none" strokeDasharray="22 14" />
     </g>
     <text x={540} y={1800} textAnchor="middle" fontFamily="Unb" fontWeight={800} fontSize={54} fill="#f4f1ea" letterSpacing={4} opacity={cta ? 0 : win(t, 1.2, 9)}>ЧАСТЬ 3 →</text>
@@ -285,7 +291,7 @@ export const End2: React.FC<ShotP & { cta?: number }> = ({ t, cta = 0 }) => { co
 const CTA2 = [{ at: .1, y: 330, ic: '♥', big: 'ЛАЙК', small: 'если ждёшь часть 3', stamp: 'ЖДУ', col: '#d62a4a' },
   { at: .55, y: 820, ic: '💬', big: 'КОММЕНТ', small: 'что прячет Нурсултан?', stamp: 'ВЕРСИЯ?', col: '#b3261e' },
   { at: 1.0, y: 1310, ic: '🔔', big: 'ПОДПИСКА', small: 'чтобы не пропустить', stamp: '+1', col: '#2a5ab3' }];
-const Paper: React.FC<{ lines: string[]; red?: string }> = ({ lines, red }) => (<div style={{ background: 'linear-gradient(170deg,#f2ecdc,#ddd2b8)', padding: '14px 18px', fontFamily: 'JBM', fontWeight: 800, fontSize: 27, color: '#2a1d10', lineHeight: 1.2 }}>
+const Paper: React.FC<{ lines: string[]; red?: string }> = ({ lines, red }) => (<div style={{ background: 'linear-gradient(170deg,#f2ecdc,#ddd2b8)', padding: '14px 18px', fontFamily: 'JBM', fontWeight: 800, fontSize: 32, color: '#2a1d10', lineHeight: 1.2 }}>
   {lines.map((l, i) => <div key={i}>{l}</div>)}{red && <div style={{ marginTop: 6, color: '#b3261e', fontSize: 25 }}>{red}</div>}</div>);
 export const Cta2: React.FC<ShotP> = ({ t, T, dur }) => { const L = .35, tt = t - L, k = ease(t, 0, L + .1);
   const thread = (x1: number, y1: number, x2: number, y2: number, at: number) => { const q = ease(tt, at, at + .4); return <line x1={x1} y1={y1} x2={lerp(x1, x2, q)} y2={lerp(y1, y2, q)} stroke="#c3141e" strokeWidth={4} opacity={.85} />; };
@@ -300,5 +306,5 @@ export const Cta2: React.FC<ShotP> = ({ t, T, dur }) => { const L = .35, tt = t 
       <Note x={70} y={1580} r={-3} w={420} t={tt} at={.9}><Paper lines={['Самосвал:', 'фары горят']} red="но не тормозит" /></Note>
       <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>{thread(810, 600, 270, 1085, .7)}{thread(270, 1085, 280, 1580, .95)}{thread(810, 600, 170, 60, 1.15)}</svg>
       <Spot t={tt} /><CtaTags t={tt} foc={focus(tt)} pin items={CTA2 as any} />
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 1760, textAlign: 'center', fontFamily: 'Unb', fontWeight: 800, fontSize: 36, color: '#e5383b', letterSpacing: 6, opacity: win(tt, 4.1, 4.4), textShadow: '0 0 18px rgba(0,0,0,.9)' }}>БЛЭКАУТ · ЧАСТЬ 3 СКОРО</div></>}
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 1760, textAlign: 'center', fontFamily: 'Unb', fontWeight: 800, fontSize: 36, color: '#e5383b', letterSpacing: 6, opacity: win(tt, 3.3, 3.6), textShadow: '0 0 18px rgba(0,0,0,.9)' }}>БЛЭКАУТ · ЧАСТЬ 3 СКОРО</div></>}
   </AbsoluteFill>); };

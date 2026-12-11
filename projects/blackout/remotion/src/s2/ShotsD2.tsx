@@ -26,7 +26,7 @@ export const HookR: React.FC<ShotP> = ({ t, T, dur }) => {
       <Img src={staticFile(`s2/recap/r${i + 1}.jpg`)} style={{ width: 1080, height: 1920, objectFit: 'cover', transform: `scale(${1.04 + a * .05}) translateX(${a < .1 ? (hash(i) - .5) * 60 : 0}px)`, filter: `saturate(.55) contrast(1.15) brightness(${a < .08 ? 1.6 : .95})` }} />
       {/* полосы помех на ударе */}{a < .2 && Array.from({ length: 6 }, (_, k) => <div key={k} style={{ position: 'absolute', left: 0, right: 0, top: hash(k + i * 7) * 1920, height: 10 + hash(k + 3) * 50, background: 'rgba(255,255,255,.35)', transform: `translateX(${(hash(k + 9) - .5) * 200}px)` }} />)}
       <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 45%, rgba(0,0,0,.75) 100%)' }} /></AbsoluteFill>}
-    <div style={{ position: 'absolute', left: 60, top: 120, fontFamily: 'JBM', fontWeight: 800, fontSize: 30, color: '#e5383b', letterSpacing: 4, opacity: i >= 0 && o > .3 ? .9 : 0 }}>◉ СЕРИЯ 1</div>
+    <div style={{ position: 'absolute', left: 60, top: 120, fontFamily: 'JBM', fontWeight: 800, fontSize: 30, color: '#e5383b', letterSpacing: 4, opacity: i >= 0 && o > .3 ? .9 : 0 }}>◉ РАНЕЕ В «БЛЭКАУТЕ»</div>
   </AbsoluteFill>); };
 
 // ── 3. АЛИШЕР: трекер пробежки на часах — Кок-Тобе, км, пульс; GPS теряет сигнал ──

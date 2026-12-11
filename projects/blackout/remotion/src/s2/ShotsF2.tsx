@@ -45,6 +45,11 @@ export const plaza = (c: Cam, t: number, n: number, seed: number, run = 0) => Ar
   const x = med ? lerp(-90, -34, hash(k)) : lerp(-185, 20, hash(k)), z = med ? zAt(NP, x) - 9.6 - hash(k + 2) * 1.6 : zAt(SP, x) - 8 - Math.pow(hash(k + 2), .8) * 24; const [X, Z] = W(x, z);
   const side = hash(k + 5) < .35; const d = side ? (hash(k + 6) < .5 ? 1 : -1) : 0;
   return { z: Z, el: <Walker key={'pw' + k} c={c} X={X + (side ? d * t * (run ? 260 : 90) : Math.sin(t * .7 + i) * 12)} Z={Z} t={t} seed={k} dir={d} run={run} phone={hash(k + 8) < .5} /> }; });
+// v8 (разбор п.17): у ближних разные позы — телефон, рука у рта, руки на голове, обхватил себя
+const POSE4: any[] = [[{ hand: [-110, 560], pose: 'relaxed' }, { hand: [60, 330], pose: 'phone_grip', item: 'phoneScreen', itemOn: 1, hint: [1, .5] }],
+  [{ hand: [-40, 170], pose: 'open_palm', view: 'back', hint: [-1, .3] }, { hand: [100, 540], pose: 'relaxed' }],
+  [{ hand: [-120, 0], pose: 'open_palm', view: 'back', hint: [-1, -.4] }, { hand: [120, 0], pose: 'open_palm', view: 'back', hint: [1, -.4] }],
+  [{ hand: [70, 330], pose: 'fist', hint: [-1, .6] }, { hand: [-70, 340], pose: 'fist', hint: [1, .6] }]];
 // ближние — тем же ригом, что герои, все разные
 // у бордюра ближней проезжей части (вышли с тротуара на крайний ряд), абсолютные координаты плана, см
 const NEAR: [Who, number, number][] = [['babu', -330, 560], ['dad', 250, 600], ['melon', -40, 680], ['wash', 480, 720], ['clerk', -520, 740], ['g2', 110, 800], ['c3', 350, 860], ['g5', -230, 900]];
@@ -53,7 +58,7 @@ export const nearAbay = (c: Cam, t: number, mode: 'look' | 'duck' | 'mill', d = 
     expr={mode === 'mill' ? (i % 2 ? 'worried' : 'shock') : 'shock'} look={mode === 'look' ? [(i % 2 ? .3 : -.3), -.8] : [0, -.3]} pose={dn ? 'crouch' : 'stand'} lean={Math.sin(t * 1.3 + i) * 2}
     arms={dn ? [{ hand: [-70, 150], pose: 'open_palm', view: 'back', hint: [-1, -.3] }, { hand: [80, 170], pose: 'open_palm', view: 'back', hint: [1, -.3] }]
       : mode === 'look' ? (i % 3 === 0 ? [{ hand: [-150, 120], pose: 'point_up', hint: [-1, -.2] }, { hand: [100, 540], pose: 'relaxed' }] : i % 3 === 1 ? [{ hand: [-110, 560], pose: 'relaxed' }, { hand: [60, 330], pose: 'phone_grip', item: 'phoneScreen', itemOn: 1, hint: [1, .5] }] : undefined)
-      : i % 2 ? [{ hand: [-110, 560], pose: 'relaxed' }, { hand: [60, 330], pose: 'phone_grip', item: 'phoneScreen', itemOn: 1, hint: [1, .5] }] : undefined} /> }; });
+      : POSE4[i % 4]} /> }; });
 const Grade: React.FC = () => <><rect width={1080} height={1920} fill="#0a1236" opacity={.22} style={{ mixBlendMode: 'multiply' } as any} />
   <defs><radialGradient id="f2vg" cx=".5" cy=".5" r=".75"><stop offset=".55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".7" /></radialGradient></defs><rect width={1080} height={1920} fill="url(#f2vg)" /></>;
 // подпись места — как в с.1 (улица на табличке)
@@ -63,11 +68,12 @@ const Place: React.FC<{ t: number }> = ({ t }) => <g opacity={ease(t, .2, .5) * 
 
 // ── 0:50 ИСТРЕБИТЕЛЬ НАД АБАЯ: площадь перед Дворцом полна людей, машины ещё идут; низко с рёвом проносится самолёт ──
 export const AbayJet: React.FC<ShotP> = ({ t }) => { const c: Cam = PLATES.abay.cam(t); const k = ease(t, .3, 1.9); const [sx, sy] = shake(t, .6, 1.4, 12);
-  const jx = lerp(-700, 1800, k), jy = lerp(520, 300, k);
+  const jx = lerp(-500, 1700, k), jy = lerp(330, 170, k); // v8 п.23: не как в хуке — выше, меньше, с инверсионным следом
   return (<AbsoluteFill><Frame2 bg="#05070e" id="aj"><g transform={`translate(${sx},${sy})`}><Street3D id="abay" t={t} bright={1.35} wind={ease(t, .6, 1.2)}>
     <Depth items={[...plaza(c, t, 230, 1), ...nearAbay(c, t, 'look'), ...flow(c, t, 1, 0)]} />
   </Street3D>
-    <g transform={`translate(${jx},${jy}) rotate(-5) scale(1.7)`}><JetFlame t={t} len={1.1} /><JetBody t={t} /></g>
+    <path d={`M${jx - 60},${jy + 8} L${lerp(-500, jx, .02)},${lerp(330, jy, .02) + 40}`} stroke="#c8d2e8" strokeWidth={18} opacity={.22} strokeLinecap="round" style={{ filter: 'blur(8px)' }} />
+    <g transform={`translate(${jx},${jy}) rotate(-5) scale(.95)`}><JetFlame t={t} len={1.1} /><JetBody t={t} /></g>
     <Flock t={t} n={90} t0={.8} dx={1} dy={-.45} color="#10101a" />
     <Place t={t} /><Grade /></g></Frame2></AbsoluteFill>); };
 
@@ -79,6 +85,9 @@ export const AbayDuck: React.FC<ShotP> = ({ t }) => { const c: Cam = PLATES.abay
     <g style={{ mixBlendMode: 'multiply', filter: 'blur(30px)' } as any} opacity={.55}><path transform={`translate(${lerp(-200, 1300, sh)},${lerp(900, 1500, sh)}) rotate(-12) scale(4)`} d="M0,-160 L40,-20 L170,40 L170,70 L40,50 L30,130 L70,160 L70,180 L0,165 L-70,180 L-70,160 L-30,130 L-40,50 L-170,70 L-170,40 L-40,-20Z" fill="#020208" /></g>
     <Grade /></g></Frame2></AbsoluteFill>); };
 
+// v8 (разбор п.22): герои не пропадают — четверо пробираются через толпу и между машинами (спинами к нам)
+const HERO4: [Who, number][] = [['dias', -260], ['beka', -80], ['alik', 110], ['alish', 290]];
+const heroesAbay = (c: Cam, t: number, z0: number, v: number) => HERO4.map(([w, X], i) => { const Z = z0 + i % 2 * 90 + t * v; return { z: Z, el: <InWorld key={'h4' + w} c={c} who={w} X={X + Math.sin(t * 1.3 + i) * 20} Z={Z} t={t} walk={v > 0 ? 1 : .0001} ph={i * .4} back seed={400 + i} dark={.55} outfit={w === 'dias' ? 'jacket' : undefined} phone={w === 'dias' ? 1 : 0} /> }; });
 // ── хаос на Абая: широкий план (для собак, бегущего, пробки) — толпа мечется, машины ещё едут / уже встали ──
 export const AbayWide: React.FC<ShotP & { stop?: number; extra?: (c: Cam, t: number) => { z: number; el: React.ReactNode }[]; z?: number; zy?: number; tt?: number }> = ({ t, stop = 0, extra, z = 1, zy = 1300, tt = 3 }) => {
   const c: Cam = PLATES.abay.cam(tt); const [hx, hy] = handheld(t, 3, 'aw');
@@ -87,11 +96,11 @@ export const AbayWide: React.FC<ShotP & { stop?: number; extra?: (c: Cam, t: num
   </Street3D><Grade /></g></Frame2></AbsoluteFill>); };
 
 // ── собаки лают посреди площади, голуби срываются с козырька Дворца ──
-export const AbayDogs: React.FC<ShotP> = (p) => (<AbsoluteFill><AbayWide {...p} z={1.25} zy={1500} tt={1} />
+export const AbayDogs: React.FC<ShotP> = (p) => (<AbsoluteFill><AbayWide {...p} z={1.25} zy={1500} tt={1} extra={(c, t) => heroesAbay(c, t, 560, 120)} />
   <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}><Dog x={330} y={1640} s={.95} t={p.t} dir={1} col="#8a6a44" bark={1} seed={1} /><Dog x={760} y={1700} s={1.1} t={p.t + .2} dir={-1} col="#3a3430" bark={1} seed={2} />
     <Flock t={p.t} n={140} t0={.75} dx={1} dy={-.5} color="#14141c" /></svg></AbsoluteFill>);
 // ── пробка на Абая: светофоры мёртвые, машины встали, люди перебегают прямо перед бамперами ──
-export const AbayTraffic: React.FC<ShotP> = (p) => (<AbsoluteFill><AbayWide {...p} stop={1} tt={3.5} extra={(c, t) => Array.from({ length: 6 }, (_, i) => { const Zz = [1350, 1960, 2350][i % 3]; const k = ((t * .5 + i * .23) % 1);
-    return { z: Zz - 5, el: <Walker key={'x' + i} c={c} X={lerp(-900, 900, i % 2 ? 1 - k : k)} Z={Zz - 5} t={t} seed={300 + i} run={1} dir={i % 2 ? -1 : 1} back={false} /> }; })} />
+export const AbayTraffic: React.FC<ShotP> = (p) => (<AbsoluteFill><AbayWide {...p} stop={1} tt={3.5} extra={(c, t) => [...heroesAbay(c, t, 640, 260), ...Array.from({ length: 6 }, (_, i) => { const Zz = [1350, 1960, 2350][i % 3]; const k = ((t * .5 + i * .23) % 1);
+    return { z: Zz - 5, el: <Walker key={'x' + i} c={c} X={lerp(-900, 900, i % 2 ? 1 - k : k)} Z={Zz - 5} t={t} seed={300 + i} run={1} dir={i % 2 ? -1 : 1} back={false} /> }; })]} />
   <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}><rect x={890} y={300} width={22} height={1700} fill="#0e0f14" /><rect x={830} y={300} width={140} height={360} rx={20} fill="#16171d" />
     {[0, 1, 2].map(i => <circle key={i} cx={900} cy={370 + i * 110} r={40} fill="#0a0a0e" stroke="#26272e" strokeWidth={6} />)}</svg></AbsoluteFill>);

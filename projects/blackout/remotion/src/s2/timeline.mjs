@@ -40,30 +40,31 @@ export const SPEC = [
   ['decide', 2.0, [['a2', .2], ['d4', AF('a2', .15)], ['b2', AF('d4', .15)], ['al6', AF('b2', .05)]], [[.1, 'foley-fabric-slide', .6], [.35, 'zip', .4], [2.3, 'foley-fabric-slide', .5], [3.4, 'click-clip-medium', .4]], { clock: '20:07', net: 0 }],
   ['watch', 2.0, [['a3', .45]], [[0, 'time-clock', .55, { dur: 3 }]], { clock: '20:08', net: 0 }],
   ['stairs', 3.2, [['n4', .5]], [[0, 'steps', .7, { dur: 4 }], [.6, 'flash', .3], [1.9, 'creak', .25]], { clock: '20:09', net: 0 }],
-  ['facade2', 2.4, [], [[0, 'oc-DOORMetl_HatchOpen_OS_01', .4], [.2, 'wind', .2, { dur: 3 }], [.4, 'steps', .4, { dur: 2.5 }], [1.0, 'crowd', .2, { dur: 2 }]], { clock: '20:10', net: 0 }],
-  ['yard', 3.6, [['n5', 1.6]], [[.3, 'wind', .2, { dur: 4 }], [1.2, 'bass-rumble-medium', .4], [1.3, 'jet', .5, { dur: 3.2, peak: 1 }]], { clock: '20:10', net: 0 }],
+  ['facade2', 2.4, [], [[0, 'oc-DOORMetl_HatchOpen_OS_01', .4], [.2, 'wind', .2, { dur: 3 }], [.4, 'steps', .4, { dur: 2.5 }], [1.0, 'crowd2', .2, { dur: 2 }]], { clock: '20:10', net: 0 }],
+  ['yard', 3.6, [['n5', 1.6]], [[.3, 'wind', .2, { dur: 4 }], [1.2, 'bass-rumble-medium', .4], [1.3, 'jet', .5, { dur: 3.2, peak: 1 }]], { clock: '20:10', net: 0, street: 'yard' }],
   ['jet', 2.6, [], [[0, 'jet', .9, { dur: 3.4, peak: .3 }], [.2, 'impact-heavy-hard', .35], [.3, 'tinkle', .4], [.5, 'crowdScream', .4, { dur: 1.6 }]], { clock: '20:10', net: 0 }],
   ['duck', 2.2, [], [[0, 'jet', .5, { dur: 2.2, peak: .1 }], [.2, 'crowdScream', .45, { dur: 1.5 }], [.4, 'leaves', .35, { dur: 1.6 }]], { clock: '20:10', net: 0 }],
   // проспект: хаос микросценами (без рассказчика)
-  ['dogs', 2.4, [], [[0, 'crowd', .45, { dur: 2.6 }], [.1, 'dogBark', .7, { dur: 2.2 }], [.9, 'pigeons', .6, { dur: 1.6 }]], { clock: '20:12', net: 0 }],
-  ['cats', 2.0, [], [[0, 'crowd', .4, { dur: 2.2 }], [.2, 'catHiss', .6], [1.0, 'catMeow', .5], [1.2, 'foley-fabric-slide', .4]], { clock: '20:12', net: 0 }],
-  ['runner', 2.6, [['kid', 1.0]], [[0, 'crowd', .4, { dur: 2.8 }], [0, 'run', .6, { dur: 1.4 }], [.9, 'kidCry', .7, { dur: 1.8 }]], { clock: '20:12', net: 0 }],
-  ['shop', 2.2, [], [[0, 'crowd', .4, { dur: 2.4 }], [.2, 'oc-DOORMetl_HatchOpen_OS_01', .3], [.8, 'murmur', .5, { dur: 1.4 }]], { clock: '20:13', net: 0 }],
-  ['cradle', 2.4, [], [[0, 'wind', .3, { dur: 2.6 }], [.2, 'creak', .3], [.6, 'murmur', .4, { dur: 1.6 }]], { clock: '20:13', net: 0 }],
-  ['tour', 2.0, [['tr', .3]], [[0, 'crowd', .35, { dur: 4 }]], { clock: '20:13', net: 0, capTop: 1500 }],
-  ['trolley', 2.0, [['cd', .8]], [[0, 'crowd', .4, { dur: 4 }], [.1, 'spark', .6, { dur: 1.5 }], [.5, 'run', .5, { dur: 1.6 }]], { clock: '20:14', net: 0 }],
-  ['term', 1.5, [], [[.2, 'beep', .3, { dur: .2 }], [.6, 'beep', .3, { dur: .2 }], [1.0, 'beep', .3, { dur: .2 }]], { clock: '20:14', net: 0 }],
-  ['tea', 1.4, [], [[0, 'crowd', .3, { dur: 1.5 }], [.2, 'kettle', .35, { dur: 1.2 }]], { clock: '20:14', net: 0 }],
-  ['melon', 1.6, [], [[0, 'crowd', .3, { dur: 1.7 }], [.3, 'horn', .25, { dur: .5 }]], { clock: '20:14', net: 0 }],
-  ['traffic', 2.6, [], [[0, 'crowd', .55, { dur: 2.8 }], [.2, 'horn', .35, { dur: .6 }], [.8, 'hornLong', .3, { dur: .8 }], [1.5, 'screech', .3], [1.9, 'horn', .3, { dur: .4 }]], { clock: '20:15', net: 0 }],
+  ['dogs', 2.4, [], [[0, 'crowd2', .45, { dur: 2.6 }], [.3, 'carPass', .45, { dur: 2.2 }], [.1, 'dogBark', .7, { dur: 2.2 }], [.9, 'pigeons', .6, { dur: 1.6 }]], { clock: '20:12', net: 0 }],
+  ['cats', 2.0, [], [[0, 'crowd', .4, { dur: 2.2 }], [.5, 'carPass', .3, { dur: 1.6 }], [1.05, 'steps', .4, { dur: .6 }], [.2, 'catHiss', .6], [1.0, 'catMeow', .5], [1.2, 'foley-fabric-slide', .4]], { clock: '20:12', net: 0 }],
+  ['runner', 2.6, [['kid', 1.0]], [[0, 'crowd3', .4, { dur: 2.8 }], [0, 'run', .6, { dur: 1.4 }], [.9, 'kidCry', .7, { dur: 1.8 }]], { clock: '20:12', net: 0 }],
+  ['shop', 2.2, [], [[0, 'crowd2', .4, { dur: 2.4 }], [.15, 'oc-DOORSlid_SlidingDoorOpen_OS_01', .5], [.9, 'flash', .35], [.8, 'murmur', .5, { dur: 1.4 }]], { clock: '20:13', net: 0 }],
+  ['cradle', 2.4, [], [[0, 'wind', .3, { dur: 2.6 }], [.2, 'creak', .3], [.1, 'chain', .5, { dur: 2.2 }], [.6, 'murmur', .4, { dur: 1.6 }]], { clock: '20:13', net: 0 }],
+  ['tour', 2.0, [['tr', .3]], [[0, 'crowd2', .35, { dur: 4 }], [0, 'steps', .35, { dur: .8 }], [.6, 'carPass', .25, { dur: 2.5 }]], { clock: '20:13', net: 0, capTop: 1500 }],
+  ['ping', 1.9, [], [[.25, 'keyboard-letter-soft', .45], [.4, 'keyboard-letter-soft', .4], [.55, 'keyboard-letter-medium', .4], [.8, 'click-clip-medium', .5], [1.15, 'digital-glitch-subtle', .45], [1.4, 'bsb-heartbeat-fast', .35, { dur: .6 }]], { clock: '20:13', net: 0 }], // v8: цель серии — Аружан не на связи
+  ['trolley', 2.0, [['cd', .8]], [[0, 'crowd3', .4, { dur: 4 }], [.1, 'spark', .6, { dur: 1.5 }], [.5, 'run', .5, { dur: 1.6 }]], { clock: '20:14', net: 0, street: 'stop' }],
+  ['term', 2.0, [], [[.25, 'terminal', .5], [1.05, 'terminal', .5], [1.85, 'terminal', .45], [.27, 'click-tap-firm', .4], [1.07, 'click-tap-firm', .4], [1.4, 'foley-fabric-slide', .3]], { clock: '20:14', net: 0 }],
+  ['tea', 2.0, [], [[0, 'crowd', .3, { dur: 2.1 }], [.2, 'kettle', .35, { dur: 1.2 }]], { clock: '20:14', net: 0 }],
+  ['melon', 2.0, [], [[0, 'crowd2', .3, { dur: 2.1 }], [.6, 'carPass', .3, { dur: 1.4 }], [.3, 'horn', .25, { dur: .5 }]], { clock: '20:14', net: 0 }],
+  ['traffic', 2.6, [], [[0, 'crowd3', .55, { dur: 2.2 }], [1.7, 'bass-rumble-medium', .55], [.2, 'horn', .35, { dur: .6 }], [.8, 'hornLong', .3, { dur: .8 }], [1.5, 'screech', .3], [1.9, 'horn', .3, { dur: .4 }]], { clock: '20:15', net: 0 }],
   // удары и скрежет → оборачиваются → «Камаз» без тормозов, водитель дёргает руль, фары на весь экран
-  ['turn', 2.4, [], [[0, 'crash', .7], [.3, 'scrape', .8], [.8, 'crash', .6], [1.4, 'scrape', .6]], { clock: '20:15', net: 0 }],
-  ['truck', 3.0, [], [[0, 'truck', .8, { dur: 3.4 }], [.3, 'crash', .6], [.9, 'truckHorn', .5, { dur: 2.2 }], [1.4, 'crash', .5], [1.8, 'crowdScream', .5, { dur: 1.6 }]], { clock: '20:15', net: 0 }],
+  ['turn', 2.4, [], [[0, 'crash', .7], [.3, 'scrape', .8], [.8, 'crash2', .7], [1.4, 'scrape', .6]], { clock: '20:15', net: 0 }],
+  ['truck', 3.0, [], [[0, 'truck', .8, { dur: 3.4 }], [.3, 'crash2', .7], [.9, 'truckHorn', .5, { dur: 2.2 }], [1.4, 'crash', .5], [1.8, 'crowdScream', .5, { dur: 1.6 }]], { clock: '20:15', net: 0 }],
   ['cab', 2.8, [], [[0, 'truck', .7, { dur: 3 }], [0, 'bsb-heartbeat-fast', .55, { dur: 3 }], [.4, 'pedal', .6], [1.0, 'pedal', .6], [.3, 'beep', .4, { dur: 2.4 }]], { clock: '20:15', net: 0 }],
   ['freeze', 2.0, [['b5', .4]], [[0, 'truckHorn', .8, { dur: 2.4 }], [0, 'truck', .8, { dur: 2.4 }]], { clock: '20:15', net: 0 }],
   ['white', 1.2, [], [[0, 'impact-deep-hard', .5]], { clock: null }],
   ['end', 2.4, [], [[.1, 'impact-deep-hard', .6], [.12, 'hornCut', .6], [1.0, 'bass-808-long', .35]], { clock: null }],
-  ['cta', 6.0, [], [[0.45, 'click-clip-medium', .7], [0.47, 'foley-paper-touch', .5], [0.9, 'click-clip-medium', .7], [0.92, 'foley-paper-touch', .5], [1.35, 'click-clip-medium', .7], [1.37, 'foley-paper-touch', .5], [.75, 'props-tape', .4], [1.0, 'props-tape', .35], [1.15, 'props-tape', .35], [1.25, 'props-tape', .35]], { clock: null }],
+  ['cta', 4.6, [], [[0.45, 'click-clip-medium', .7], [0.47, 'foley-paper-touch', .5], [0.9, 'click-clip-medium', .7], [0.92, 'foley-paper-touch', .5], [1.35, 'click-clip-medium', .7], [1.37, 'foley-paper-touch', .5], [.75, 'props-tape', .4], [1.0, 'props-tape', .35], [1.15, 'props-tape', .35], [1.25, 'props-tape', .35]], { clock: null }],
 ];
 export const SPEED = {};
 export const SHOTS = []; export const VO = []; let at = 0;
@@ -90,6 +91,9 @@ for (const v of VO) {
   const all = toks.map((r, i) => { if (r.startsWith('{') || r.startsWith('«{')) inA = true; const accent = inA; if (r.includes('}')) inA = false; return { text: r.replace(/[{}]/g, ''), t: tw(i), accent }; });
   const sents = []; let cur = []; all.forEach((w, i) => { cur.push(w); if (/[.?!…]$/.test(w.text) || i === all.length - 1) { sents.push(cur); cur = []; } });
   const chunks = []; for (const s of sents) { const n = s.length; if (n <= 5) { chunks.push(s); continue; } const k = Math.ceil(n / Math.ceil(n / 4)); for (let i = 0; i < n; i += k) chunks.push(s.slice(i, i + k)); }
+  // v8 (разбор п.42): кусок не кончается предлогом/союзом — «Сидеть в» → «Сидеть / в темноте»
+  const WEAK = /^(в|во|на|и|а|с|со|к|ко|по|за|не|ни|из|у|о|об|от|до|для|что|как|но|the|a|is|to|of)$/i;
+  for (let i = 0; i < chunks.length - 1; i++) while (chunks[i].length > 1 && WEAK.test(chunks[i][chunks[i].length - 1].text)) chunks[i + 1].unshift(chunks[i].pop());
   const merged = []; for (const c of chunks) { const l = merged[merged.length - 1]; if (l && (c.length === 1 || l.length === 1) && l.length + c.length <= 5) l.push(...c); else merged.push([...c]); }
   merged.forEach((c, i) => CAPS.push({ who: v.who, vo: v.id, a: c[0].t - .05, b: i < merged.length - 1 ? merged[i + 1][0].t - .06 : v.t + v.d + .2, words: c })); }
 for (const c of CAPS) { if (VO.find(v => v.id === c.vo).l) continue; const sh = SHOTS.find(q => c.a + .06 >= q.a && c.a + .06 < q.b); if (sh) c.b = Math.min(c.b, sh.b - .02); }
@@ -123,7 +127,10 @@ export const S2 = { // [файл, с какой секунды, длина, ус
   gulp: ['gulping-liquid-8f886c.mp3', 1, 1.2, 2.5], unlock: ['door-unlocking-opening-ed3f1d.mp3', 1.5, 2, .8],
   catHiss: ['cathisses-6541f2.mp3', 0, 2.2, 1.6], catMeow: ['cat-meow-meowing-80bb1b.mp3', 0, 1.6, 2.2], kidCry: ['child-crying-904ab8.mp3', 11, 3, 1.2],
   dish: ['breaking-big-dish-22fef5.mp3', 0, 1.4, 1.2], spark: ['electric-sparks-3e4031.mp3', 8.8, 1.6, 1.4], murmur: ['indoor-adult-murmur-couple-0b7d39.mp3', 2, 3, 1.6],
-  pigeons: ['pigeons-flying-836af9.mp3', 0, 2.4, 1.2] };
+  pigeons: ['pigeons-flying-836af9.mp3', 0, 2.4, 1.2],
+  // v8 (разбор п.28/29/32): разные толпы и аварии вместо одной записи 11 раз; машины на Абая; цепь люльки
+  crowd2: ['140802-london-oxfordstside-r-b855dc.mp3', 20, 4, 1.5], crowd3: ['s30-05-crowd-in-a-speakeasy-during-a-raid-264984.mp3', 6, 4, 1.0],
+  carPass: ['car-passing-by-32ddca.mp3', .8, 3.5, 1.3], crash2: ['s36-08-car-crash-metal-sweetener-47a669.mp3', 0, 2.2, 1.0], chain: ['chain-d13c2e.mp3', 1, 2.4, 1.1] };
 export const REAL = (shot, snd, g, ex) => {
   const d = ex.dur;
   if (snd === 'knock') { kn++; return F(RW + 'loud-knock-on-door-21adf7.mp3', g * 1.3, LK[kn % 8] - .012, .2); }
@@ -138,7 +145,7 @@ export const REAL = (shot, snd, g, ex) => {
   if (snd === 'tinkle') return { type: 'lib', id: 'foley-glass-slide', gain: g * 1.2 };
   if (S2[snd]) { const [file, from, len, k] = S2[snd]; return F(R2 + file, g * (k || 1), from + (ex.off || 0), d || len, ex.fin ?? .04, ex.fout ?? .25); }
   const FB = { breath: 'bsb-breathing-man-slow', glass: 'foley-glass-touch', gulp: 'props-splash', train: 'oc-TRNSbwy_SubwayPassbyExit_OS_01', drip: 'props-drip', steps: 'oc-FEETHmn_ShoeConcreteWalk_OS_01',
-    zip: 'foley-fabric-slide', crowd: 'celebration-applause-small', run: 'oc-FEETHmn_ShoeConcreteWalk_OS_02', knockGlass: 'foley-glass-touch', 'watchTap': 'click-tap-firm', carPass: 'whoosh-medium-soft',
+    zip: 'foley-fabric-slide', crowd: 'celebration-applause-small', run: 'oc-FEETHmn_ShoeConcreteWalk_OS_02', knockGlass: 'foley-glass-touch', 'watchTap': 'click-tap-firm', carPass: 'whoosh-medium-soft', crowd2: 'celebration-applause-small', crowd3: 'celebration-applause-big', crash2: 'cinematic-metal-big', chain: 'money-coin-drop',
     scrape: 'cinematic-metal-big', crash: 'cinematic-metal-massive', truck: 'oc-VEHCar_CarEngineHigh_LOOP_01', hornLong: 'bsb-car-door-alarm', screech: 'whoosh-fast-medium', crowdScream: 'celebration-applause-big', pedal: 'click-latch-firm', beep: 'bsb-car-door-alarm', brake: 'cinematic-metal-big', hornCut: 'impact-deep-soft', dogBark: 'oc-ANMLDog_DogBark_OS_01', kettle: 'bsb-kettle-electric', terminal: 'money-card-tap' };
   if (FB[snd]) return { type: 'lib', id: FB[snd], gain: g, ...(d ? { dur: d } : {}) };
   return null;
