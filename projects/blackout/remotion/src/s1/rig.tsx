@@ -7,7 +7,7 @@ import React, { useId } from 'react';
 import { blink, clamp, lerp, mix, noise } from '../anim';
 import { ArmRig, ArmSpec } from './arm';
 
-export type Who = 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'mama' | 'alish' | 'drv' | 'c1' | 'c2' | 'c3' | 'c4' | 'babu' | 'thief';
+export type Who = 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'mama' | 'alish' | 'drv' | 'c1' | 'c2' | 'c3' | 'c4' | 'babu' | 'thief' | 'tour1' | 'tour2' | 'cond' | 'kid' | 'clerk' | 'waiter' | 'dad' | 'wash' | 'melon';
 export type Expr = 'neutral' | 'smile' | 'grin' | 'worried' | 'shock' | 'focus' | 'sad' | 'hope' | 'annoyed';
 export type Light = { dark?: number; tv?: number; rim?: string; dir?: [number, number] };
 type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean; adult?: boolean;
@@ -32,7 +32,7 @@ export const LOOKS: Record<Who, LookT> = {
   // v13: мама Беки — свой персонаж (будет в следующих сериях): кожа и глаза как у Беки, очки, пучок с проседью, зелёная кофта — не похожа на гостей тоя
   mama: { skin: '#CF9568', hair: '#241A15', hair2: '#8A7A70', iris: '#3A2414', sw: 108, jaw: .9, fem: true, adult: true, glasses: true, top: '#4A6A3A', top2: '#EDE4D0', sleeve: 'long', pants: '#3A3A40', shoe: '#222', sole: '#222', style: 'bun' },
   // с.2 (2026-12-05): Алишер — худой, длинная шея, шапка-бини, оливковый пуховик нараспашку, шарф, лямка рюкзака (ТЗ: «пуховик, рюкзак, шарф»)
-  alish: { skin: '#E8BC94', hair: '#16100E', hair2: '#4A3424', iris: '#2A1A10', sw: 104, jaw: .8, adult: true, pretty: true, style: 'spiky', hat: 'lamp', top: '#F06A2A', top2: '#1E2028', sleeve: 'long', pants: '#1E2028', shoe: '#E8E4DA', sole: '#E8562A' }, // v6: бегун — оранжевая ветровка, налобный фонарь, волосы видны
+  alish: { skin: '#D6A47A', hair: '#120C0A', hair2: '#3A2A20', iris: '#2A1A10', sw: 106, jaw: .84, adult: true, pretty: true, style: 'spiky', top: '#4E5638', top2: '#2A2620', sleeve: 'long', pants: '#2A2C34', shoe: '#3A3530', sole: '#1A1714', pack: '#2A2E36' }, // v7: Нурсултан (код alish) — потёртая куртка хаки, торчащие волосы, рюкзак
   // водитель самосвала (ТЗ: кепка, жилет, усы; лицо простыми формами)
   drv: { skin: '#D19A70', hair: '#2A1C14', hair2: '#6A5040', iris: '#2A1A10', sw: 130, jaw: 1.0, adult: true, old: true, style: 'buzz', stache: '#2A1C14', hat: 'cap', top: '#3E5A7A', top2: '#E8A030', sleeve: 'long', pants: '#2A2C34', shoe: '#222', sole: '#111' },
   // прохожие на проспекте (не похожи на героев)
@@ -43,6 +43,16 @@ export const LOOKS: Record<Who, LookT> = {
   // с.2 (2026-12-06): бабушка, которую грабят (седой пучок, очки, тёмное пальто, сумка) и молодой грабитель (капюшон-кепка, тёмная куртка)
   babu: { skin: '#D8A884', hair: '#B8B4AC', hair2: '#E8E4DC', iris: '#3A2414', sw: 104, jaw: .86, fem: true, adult: true, old: true, glasses: true, style: 'bun', top: '#3A2E3A', top2: '#C8B8A8', sleeve: 'long', pants: '#2A2228', shoe: '#2A2020', sole: '#111' },
   thief: { skin: '#E2B28A', hair: '#120E0C', hair2: '#3A2A20', iris: '#2A1A10', sw: 100, jaw: .8, adult: true, style: 'buzz', hat: 'cap', top: '#1A1C22', top2: '#3A3E48', sleeve: 'long', pants: '#1A1C24', shoe: '#E8E8E8', sole: '#888' },
+  // с.2 v7 — массовка хаоса на проспекте и филлер
+  tour1: { skin: '#F2D2B8', hair: '#8A5A30', hair2: '#C89A60', iris: '#3A5A7A', sw: 118, jaw: .95, adult: true, style: 'buzz', beard: '#8A5A30', hat: 'beanie', top: '#2A6A8A', top2: '#E8E0D0', sleeve: 'long', pants: '#5A5040', shoe: '#5A3A20', sole: '#2A1A10', pack: '#C8562A' },
+  tour2: { skin: '#F4D8C4', hair: '#C8A060', hair2: '#E8C890', iris: '#3A6A5A', sw: 96, jaw: .76, fem: true, adult: true, style: 'braid', top: '#B8402A', top2: '#F0E6D8', sleeve: 'long', pants: '#2A3A5A', shoe: '#E8E4DA', sole: '#888', pack: '#3A5A3A' },
+  cond: { skin: '#D8A27E', hair: '#3A2418', hair2: '#8A6A50', iris: '#2A1A10', sw: 116, jaw: .9, fem: true, adult: true, old: true, style: 'bun', top: '#E8762A', top2: '#2A2A30', sleeve: 'long', pants: '#2A2A30', shoe: '#222', sole: '#111' },
+  kid: { skin: '#F0C8A4', hair: '#2A1A12', hair2: '#5A3A24', iris: '#2A1A10', sw: 92, jaw: .7, style: 'bob', top: '#E8C83A', top2: '#F8F0D0', sleeve: 'long', pants: '#3A5A8A', shoe: '#C83A3A', sole: '#fff' },
+  clerk: { skin: '#E0AE88', hair: '#1A1210', hair2: '#4A3424', iris: '#2A1A10', sw: 110, jaw: .86, adult: true, style: 'buzz', top: '#2E7A3A', top2: '#F0F0E8', sleeve: 'short', pants: '#22242C', shoe: '#222', sole: '#111' },
+  waiter: { skin: '#E6B892', hair: '#16100E', hair2: '#4A3424', iris: '#2A1A10', sw: 104, jaw: .82, adult: true, style: 'slick', top: '#F2F0EA', top2: '#16161A', sleeve: 'long', pants: '#16161A', shoe: '#111', sole: '#000' },
+  dad: { skin: '#C89068', hair: '#1A1410', hair2: '#6A6A6A', iris: '#2A1A10', sw: 134, jaw: 1.05, adult: true, old: true, style: 'buzz', stache: '#3A3430', top: '#5A4A3A', top2: '#8A7A60', sleeve: 'long', pants: '#2A2620', shoe: '#2A2018', sole: '#111' },
+  wash: { skin: '#D0986C', hair: '#1A1410', hair2: '#4A3424', iris: '#2A1A10', sw: 118, jaw: .95, adult: true, style: 'buzz', hat: 'cap', top: '#2A4A8A', top2: '#E8C83A', sleeve: 'long', pants: '#2A4A8A', shoe: '#222', sole: '#111' },
+  melon: { skin: '#D8A47C', hair: '#2A1A12', hair2: '#6A4A30', iris: '#3A2414', sw: 112, jaw: .86, fem: true, adult: true, style: 'scarf', top: '#6A2A5A', top2: '#E8C8A0', sleeve: 'long', pants: '#3A2A3A', shoe: '#222', sole: '#111' },
   anchor: { skin: '#F2CDAE', hair: '#241418', hair2: '#6A3A40', iris: '#4A2A1A', sw: 100, jaw: .8, fem: true, top: '#1E2A44', top2: '#EFE6DA', sleeve: 'long', pants: '#1E2A44', shoe: '#1A1416', sole: '#1A1416' },
 };
 

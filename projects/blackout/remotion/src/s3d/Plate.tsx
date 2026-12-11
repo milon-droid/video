@@ -5,7 +5,8 @@ import { PLATES, to3, LAYER_IDS, LAYER_KINDS, O25 } from '../s2/plates';
 import { World } from './World3D';
 
 export const S3Plate: React.FC<{ id: string }> = ({ id }) => { const f = useCurrentFrame(); const P = PLATES[id];
-  return <World scene={P.scene} cam={to3(P.a, P.cam3(f / 30))} seed={f + id.length * 1000} />; };
+  return <World scene={P.scene} cam={to3(P.a, P.cam3(f / 30))} seed={f + id.length * 1000} cel={CEL} />; };
+export const CEL = true; // v7: «единый стиль» — уличные подложки в рисовке с.1 (Kuwahara), не псевдореализм
 export const plateFrames = (id: string) => Math.max(1, Math.round(PLATES[id].need * 30) + 1);
 
 // 2,5Д: кадр i = план LAYER_IDS[i/4], слой LAYER_KINDS[i%4]; рисованная заливка (cel). Кадр шире на O25 — запас под сдвиги.
