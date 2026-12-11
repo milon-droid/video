@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ГПК·Тренажёр</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root {
+  --bg: #050807; --paper2: #08100d; --ink: #d3e6dc; --muted: #7f998d; --line: #1d2c27;
+  --accent: #6dffa0; --bad: #ff5a47; --warn: #ffb21e; --warn-soft: #2b2008; --blue: #7cc4ff;
+  --display: "Unbounded", "Segoe UI", system-ui, sans-serif; --text: "Golos Text", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html, body { margin: 0 }
+body { color: var(--ink); font: 16px/1.55 var(--text); overflow-x: clip; min-height: 100vh;
+  background: radial-gradient(1100px 520px at 78% -8%, #0e2a1d 0, transparent 62%), radial-gradient(800px 460px at -12% 108%, #2a0c08 0, transparent 60%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), #050807;
+  background-attachment: fixed; }
+::selection { background: rgba(109,255,160,.32); color: #fff }
+a { color: inherit }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 28px 16px 80px; display: grid; gap: 34px }
+.eyebrow { font: 500 12px var(--mono); color: var(--accent); letter-spacing: .12em; text-transform: uppercase; margin: 0 0 10px }
+h1 { font: 700 clamp(30px, 6vw, 54px)/1.04 var(--display); margin: 0; letter-spacing: -.03em; text-shadow: 0 0 34px rgba(109,255,160,.25) }
+h1 em { font-style: normal; color: var(--accent) }
+h2 { font: 600 clamp(18px, 2.6vw, 22px)/1.2 var(--display); margin: 0 0 14px; letter-spacing: -.01em }
+.lead { color: var(--muted); font-size: clamp(16px, 2.2vw, 19px); margin: 14px 0 22px; max-width: 560px }
+.btns { display: flex; flex-wrap: wrap; gap: 10px }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--paper2); border-radius: 12px; padding: 12px 18px; font-weight: 600; text-decoration: none }
+.btn:hover { border-color: #2e4a40 }
+.btn.primary { background: var(--accent); color: #04140b; border-color: var(--accent); box-shadow: 0 0 26px rgba(109,255,160,.28) }
+.btn.primary:hover { filter: brightness(1.08) }
+.btn:focus-visible, .tool:focus-visible, .step:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+.card { background: linear-gradient(180deg, rgba(14,24,20,.94), rgba(8,14,12,.94)); border: 1px solid var(--line); border-radius: 16px; padding: 20px; position: relative; min-width: 0 }
+.card::before, .card::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--accent); opacity: .5; pointer-events: none }
+.card::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: 16px }
+.card::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 16px }
+
+/* путь дела */
+.path { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; list-style: none; margin: 0; padding: 0; counter-reset: s }
+.path li { position: relative; display: flex; justify-content: center }
+.path li + li::before { content: ""; position: absolute; top: 22px; right: 50%; width: 100%; height: 2px; background: linear-gradient(90deg, var(--line), #2e5a45) }
+.step { position: relative; z-index: 1; display: grid; justify-items: center; gap: 8px; text-decoration: none; text-align: center; padding: 0 4px }
+.step .dot { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #0b1512; border: 2px solid var(--c, var(--accent)); color: var(--c, var(--accent)); box-shadow: 0 0 18px color-mix(in srgb, var(--c, #6dffa0) 25%, transparent); transition: transform .2s }
+.step .dot svg { width: 22px; height: 22px }
+.step b { font: 600 14px var(--text) }
+.step small { font: 500 11px var(--mono); color: var(--muted) }
+a.step:hover .dot { transform: translateY(-3px) scale(1.06) }
+.step.soon .dot { border-style: dashed; opacity: .55; box-shadow: none }
+.step.soon b { color: var(--muted) }
+
+/* карточки */
+.group { display: grid; gap: 12px }
+.ghead { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap }
+.ghead h2 { margin: 0; color: var(--c) }
+.ghead p { margin: 0; color: var(--muted); font-size: 14px }
+.tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px }
+.tool { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-content: start; text-decoration: none; padding: 18px; border-radius: 14px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(14,24,20,.94), rgba(8,14,12,.94)); position: relative; transition: border-color .2s, transform .2s }
+a.tool:hover { border-color: color-mix(in srgb, var(--c) 55%, transparent); transform: translateY(-2px) }
+.tool .ico { grid-row: span 2; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 10%, #050807); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent) }
+.tool .ico svg { width: 24px; height: 24px }
+.tool b { font: 600 16px/1.25 var(--text); align-self: end }
+.tool p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4 }
+.tool .meta { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; font: 500 12px var(--mono); color: var(--muted) }
+.tool .meta span { border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px }
+.tool .meta .best { color: var(--c); border-color: color-mix(in srgb, var(--c) 40%, transparent) }
+.tool.soon { opacity: .55; border-style: dashed }
+.tool .badge { position: absolute; top: 12px; right: 12px; font: 600 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 2px 8px }
+
+.cont { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap }
+.cont p { margin: 0 }
+.cont .lbl { font: 500 12px var(--mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase }
+.cont .nm { font: 600 18px var(--display); margin-top: 4px }
+.warn { border: 1px solid #5a4512; background: var(--warn-soft); color: #ffd98a; border-radius: 12px; padding: 10px 14px; font-size: 14px; margin: 0 }
+footer { color: var(--muted); font: 500 12px var(--mono); text-align: center }
+@media (max-width: 640px) {
+  .path { grid-template-columns: 1fr; gap: 14px }
+  .path li { justify-content: flex-start }
+  .path li + li::before { top: -14px; left: 22px; right: auto; width: 2px; height: 14px; background: #2e5a45 }
+  .step { grid-template-columns: 46px auto; justify-items: start; align-items: center; text-align: left; column-gap: 14px; row-gap: 0 }
+  .step .dot { grid-row: span 2 }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+</head>
+<body>
+<!-- ШАПКА: начало (блок вставляется сразу после <body> в каждый инструмент) -->
+<style>
+html { scroll-padding-top: 96px }
+.gk-bar { position: sticky; top: 0; z-index: 2147482000; background: rgba(5,8,7,.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid #1d2c27;
+  font: 500 15px/1.4 "Golos Text", "Segoe UI", system-ui, sans-serif; color: #d3e6dc }
+.gk-bar * { box-sizing: border-box }
+.gk-in { max-width: 1040px; margin: 0 auto; padding: 0 16px; height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 16px }
+.gk-logo { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: #d3e6dc; font: 700 15px "Unbounded", "Segoe UI", system-ui, sans-serif; letter-spacing: -.01em; white-space: nowrap }
+.gk-logo i { font-style: normal; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: #6dffa0; color: #04140b; font: 700 16px "Unbounded", system-ui, sans-serif; box-shadow: 0 0 16px rgba(109,255,160,.35) }
+.gk-logo b { color: #6dffa0; font-weight: 700 }
+.gk-menu { display: flex; gap: 4px }
+.gk-grp { position: relative }
+.gk-gbtn { display: inline-flex; align-items: center; gap: 7px; background: none; border: 1px solid transparent; color: #d3e6dc; font: inherit; padding: 8px 12px; border-radius: 10px; cursor: pointer }
+.gk-gbtn::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c) }
+.gk-gbtn:hover, .gk-grp.open .gk-gbtn { border-color: #1d2c27; background: #0b1512 }
+.gk-grp.here .gk-gbtn { color: var(--c) }
+.gk-car { font-size: 10px; opacity: .7; transition: transform .2s }
+.gk-grp.open .gk-car { transform: rotate(180deg) }
+.gk-drop { position: absolute; top: calc(100% + 8px); right: 0; width: 300px; padding: 8px; border-radius: 14px; background: #0b1311; border: 1px solid #1d2c27; box-shadow: 0 18px 40px rgba(0,0,0,.6); display: none }
+.gk-grp.open .gk-drop { display: grid; gap: 2px; animation: gk-pop .18s ease both }
+@keyframes gk-pop { from { opacity: 0; transform: translateY(-4px) } to { opacity: 1; transform: none } }
+.gk-link { display: grid; grid-template-columns: 34px 1fr; gap: 0 10px; align-items: center; padding: 8px; border-radius: 10px; text-decoration: none; color: #d3e6dc; border: 1px solid transparent }
+.gk-link .gk-ico { grid-row: span 2; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: var(--c); background: #050807; border: 1px solid #1d2c27 }
+.gk-link .gk-ico svg { width: 19px; height: 19px }
+.gk-link b { font-weight: 600; font-size: 14px }
+.gk-link small { color: #7f998d; font-size: 12px; line-height: 1.3 }
+a.gk-link:hover { background: #0f1c17; border-color: #1d2c27 }
+.gk-link.cur { border-color: color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 7%, transparent) }
+.gk-link.soon { opacity: .5 }
+.gk-link.soon b::after { content: "скоро"; margin-left: 8px; font: 600 9px ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: #7f998d; border: 1px solid #2c4639; border-radius: 99px; padding: 1px 6px; vertical-align: 2px }
+.gk-burger { display: none; width: 42px; height: 42px; border-radius: 10px; border: 1px solid #1d2c27; background: #0b1512; color: #d3e6dc; font: 20px/1 system-ui, sans-serif; cursor: pointer }
+.gk-crumbs { max-width: 1040px; margin: 0 auto; padding: 0 16px 9px; font: 500 12px "JetBrains Mono", ui-monospace, monospace; color: #7f998d; display: flex; gap: 8px; flex-wrap: wrap }
+.gk-crumbs a { color: #7f998d; text-decoration: none } .gk-crumbs a:hover { color: #d3e6dc }
+.gk-crumbs .gk-c { color: var(--c) }
+.gk-gbtn:focus-visible, .gk-link:focus-visible, .gk-logo:focus-visible, .gk-burger:focus-visible, .gk-next:focus-visible { outline: 2px solid #6dffa0; outline-offset: 2px }
+.gk-next { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none; color: #d3e6dc; padding: 16px 18px; border-radius: 14px; border: 1px dashed #2c4639; background: rgba(11,21,18,.7); font: 500 15px/1.4 "Golos Text", system-ui, sans-serif }
+.gk-next small { display: block; font: 500 11px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: #7f998d }
+.gk-next b { font: 600 17px "Unbounded", system-ui, sans-serif; color: var(--c) }
+.gk-next span.gk-arr { font-size: 22px; color: var(--c); transition: transform .2s }
+.gk-next:hover { border-color: var(--c) } .gk-next:hover .gk-arr { transform: translateX(4px) }
+@media (max-width: 760px) {
+  .gk-burger { display: block }
+  .gk-menu { display: none; position: fixed; inset: 58px 0 0 0; background: #050807; padding: 14px 16px 120px; overflow-y: auto; flex-direction: column; gap: 18px }
+  .gk-bar.open .gk-menu { display: flex }
+  .gk-bar.open { backdrop-filter: none; -webkit-backdrop-filter: none; background: #050807 } /* иначе меню на весь экран сжимается до высоты шапки */
+  .gk-gbtn { pointer-events: none; padding: 0 4px; font: 600 13px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--c) }
+  .gk-car { display: none }
+  .gk-drop, .gk-grp.open .gk-drop { position: static; display: grid; gap: 4px; width: auto; padding: 8px 0 0; background: none; border: 0; box-shadow: none; animation: none }
+  .gk-link { border-color: #1d2c27; background: #0b1311; padding: 10px }
+}
+/* появление при прокрутке: блок ниже экрана выплывает, когда до него дочитали */
+.gk-rv { opacity: 0; transform: translateY(24px); transition: opacity .7s cubic-bezier(.23,1,.32,1), transform .7s cubic-bezier(.23,1,.32,1) }
+.gk-rv.gk-in { opacity: 1; transform: none }
+@media (prefers-reduced-motion: reduce) { .gk-bar *, .gk-next * { animation: none !important; transition: none !important } }
+</style>
+<nav class="gk-bar" id="gkBar" aria-label="Меню сайта"></nav>
+<script>
+(function () {
+  'use strict';
+  if (window.GK_SITE) return;
+  const I = {
+    court: '<path d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18M12 3l9 5H3z"/>',
+    check: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16l1.6 1.6L14.5 14"/>',
+    calc: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h3M7.5 17.5h6"/>',
+    proof: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.7 10.6l2 2 3.6-4"/>',
+    gavel: '<path d="M13 3.5l7.5 7.5M10 6.5l7.5 7.5M11.5 5l-4 4 7.5 7.5 4-4M10.5 12.5L3 20M3 21h10"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5V5.5M20 18v3H6.5M8.5 7.5h7M8.5 11h7"/>',
+    exam: '<path d="M12 4L2 9l10 5 10-5zM6 11v5c0 1.6 2.7 3 6 3s6-1.4 6-3v-5M22 9v6"/>'
+  };
+  const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+  const GROUPS = [
+    { id: 'before', t: 'До суда', c: '#6dffa0', d: 'Куда подать, что написать, когда успеть', items: [
+      { f: 'podsudnost.html', t: 'Подсудность', d: 'В какой суд и куда подавать иск', min: 3, ico: 'court' },
+      { f: 'chek-list-iska.html', t: 'Чек-лист иска', d: 'Есть ли в иске всё, что требует ст. 148', min: 3, ico: 'check' },
+      { f: '', t: 'Калькулятор сроков', d: 'Последний день процессуального срока', min: 2, ico: 'calc' }] },
+    { id: 'court', t: 'В суде', c: '#ffb21e', d: 'Что доказывать и как идёт заседание', items: [
+      { f: 'dokazyvat.html', t: 'Нужно ли доказывать', d: 'Факты, которые доказывать не нужно', min: 5, ico: 'proof', best: 'dok-best' },
+      { f: 'simulyator.html', t: 'Симулятор заседания', d: 'Заседание по шагам, решения меняют исход', min: 7, ico: 'gavel' }] },
+    { id: 'study', t: 'Учёба', c: '#7cc4ff', d: 'Термины и итоговая проверка', items: [
+      { f: 'glossariy.html', t: 'Глоссарий', d: 'Термины ГПК простыми словами', min: 5, ico: 'book' },
+      { f: '', t: 'Экзамен', d: 'Итоговый тест по всем темам', min: 10, ico: 'exam' }] }
+  ];
+  GROUPS.forEach((g) => g.items.forEach((x) => { x.g = g; }));
+  const ALL = GROUPS.flatMap((g) => g.items);
+  const FLOW = ALL.filter((x) => x.f);
+  const here = decodeURIComponent(location.pathname.split('/').pop() || '') || 'index.html';
+  const cur = ALL.find((x) => x.f === here) || null;
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  if (cur) store.set('gk-last', cur.f);
+  window.GK_SITE = { GROUPS, ALL, FLOW, cur, svg, store };
+
+  const link = (x) => {
+    const inner = `<span class="gk-ico">${svg(x.ico)}</span><b>${x.t}</b><small>${x.d}</small>`;
+    return x.f ? `<a class="gk-link${x === cur ? ' cur' : ''}" href="${x.f}"${x === cur ? ' aria-current="page"' : ''} style="--c:${x.g.c}">${inner}</a>`
+      : `<span class="gk-link soon" aria-disabled="true" style="--c:${x.g.c}">${inner}</span>`;
+  };
+  const bar = document.getElementById('gkBar');
+  bar.innerHTML = `<div class="gk-in">
+  <a class="gk-logo" href="index.html" aria-label="ГПК·Тренажёр — на главную"><i>§</i><span>ГПК<b>·</b>Тренажёр</span></a>
+  <div class="gk-menu" id="gkMenu">${GROUPS.map((g) => `<div class="gk-grp${cur && cur.g === g ? ' here' : ''}" style="--c:${g.c}">
+    <button class="gk-gbtn" type="button" aria-expanded="false">${g.t}<span class="gk-car" aria-hidden="true">▼</span></button>
+    <div class="gk-drop">${g.items.map(link).join('')}</div></div>`).join('')}</div>
+  <button class="gk-burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="gkMenu">☰</button>
+</div>` + (cur ? `<div class="gk-crumbs"><a href="index.html">Главная</a><span>/</span><span class="gk-c" style="--c:${cur.g.c}">${cur.g.t}</span><span>/</span><span>${cur.t}</span></div>` : '');
+
+  const grps = [...bar.querySelectorAll('.gk-grp')], burger = bar.querySelector('.gk-burger');
+  const closeAll = (except) => grps.forEach((g) => { if (g !== except) { g.classList.remove('open'); g.querySelector('.gk-gbtn').setAttribute('aria-expanded', 'false'); } });
+  grps.forEach((g) => g.querySelector('.gk-gbtn').addEventListener('click', () => {
+    const open = !g.classList.contains('open'); closeAll(g);
+    g.classList.toggle('open', open); g.querySelector('.gk-gbtn').setAttribute('aria-expanded', String(open));
+  }));
+  const setBurger = (open) => { bar.classList.toggle('open', open); burger.setAttribute('aria-expanded', String(open)); burger.textContent = open ? '✕' : '☰'; burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню'); document.documentElement.style.overflow = open ? 'hidden' : ''; };
+  burger.addEventListener('click', () => setBurger(!bar.classList.contains('open')));
+  document.addEventListener('click', (e) => { if (!bar.contains(e.target)) closeAll(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeAll(); setBurger(false); } });
+  window.addEventListener('resize', () => { if (window.innerWidth > 760) setBurger(false); });
+
+  /* «Следующий шаг» внизу страницы инструмента */
+  const addNext = () => {
+    if (!cur) return;
+    const wrap = document.querySelector('.wrap'); if (!wrap) return;
+    const nx = FLOW[FLOW.indexOf(cur) + 1];
+    const a = document.createElement('a'); a.className = 'gk-next';
+    if (nx) { a.href = nx.f; a.style.setProperty('--c', nx.g.c); a.innerHTML = `<span><small>Следующий шаг</small><b>${nx.t}</b></span><span class="gk-arr" aria-hidden="true">→</span>`; }
+    else { a.href = 'index.html'; a.style.setProperty('--c', '#6dffa0'); a.innerHTML = `<span><small>Путь пройден</small><b>Все инструменты</b></span><span class="gk-arr" aria-hidden="true">→</span>`; }
+    wrap.appendChild(a);
+  };
+  /* Появление при прокрутке. Трогаем только блоки, которые при загрузке ниже экрана:
+     то, что видно сразу, не мигает. Блок с data-reveal-children выплывает по частям. */
+  const reveal = () => {
+    if (!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    const wrap = document.querySelector('.wrap'); if (!wrap) return;
+    const els = [];
+    [...wrap.children].forEach((el) => {
+      if (el.hasAttribute('data-reveal-children')) els.push(...el.querySelectorAll('.ghead, .tool'));
+      else if (!/^(SCRIPT|STYLE)$/.test(el.tagName)) els.push(el);
+    });
+    const fold = window.innerHeight * .92;
+    const io = new IntersectionObserver((ents) => {
+      let k = 0;
+      ents.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const el = e.target, d = Math.min(k++, 5) * 70;
+        io.unobserve(el); el.style.transitionDelay = d + 'ms';
+        requestAnimationFrame(() => el.classList.add('gk-in'));
+        setTimeout(() => { el.classList.remove('gk-rv', 'gk-in'); el.style.transitionDelay = ''; }, 800 + d);
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    els.forEach((el) => {
+      if (!el.getClientRects().length || el.getBoundingClientRect().top < fold) return;
+      el.classList.add('gk-rv'); io.observe(el);
+    });
+  };
+  const ready = () => { addNext(); reveal(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+})();
+</script>
+<!-- ШАПКА: конец -->
+
+<main class="wrap">
+  <section>
+    <p class="eyebrow">Гражданский процесс · ГПК РК</p>
+    <h1>Тренажёр<br>по <em>ГПК РК</em></h1>
+    <p class="lead">Учимся применять кодекс на живых ситуациях: от подачи иска до решения суда.</p>
+    <div class="btns">
+      <a class="btn primary" href="podsudnost.html">Начать с подсудности →</a>
+      <a class="btn" href="dokazyvat.html">Проверить себя</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Путь дела</h2>
+    <ol class="path" id="path"></ol>
+  </section>
+
+  <section class="card cont" id="cont" hidden>
+    <div><p class="lbl">Вы остановились здесь</p><p class="nm" id="contName"></p></div>
+    <a class="btn primary" id="contBtn" href="#">Продолжить →</a>
+  </section>
+
+  <div id="groups" data-reveal-children style="display:grid;gap:30px"></div>
+
+  <p class="warn">Учебный тренажёр. Проверьте нормы в действующей редакции ГПК РК.</p>
+  <footer>ГПК·Тренажёр — учебный проект для студентов-юристов</footer>
+</main>
+
+<script>
+(function () {
+  const { GROUPS, ALL, svg, store } = window.GK_SITE;
+  const byFile = (f) => ALL.find((x) => x.f === f);
+
+  /* путь дела */
+  const STEPS = [['podsudnost.html', 'Подсудность', 'куда подать'], ['chek-list-iska.html', 'Иск', 'что написать'], ['', 'Сроки', 'когда успеть', 'Калькулятор сроков'],
+    ['dokazyvat.html', 'Доказывание', 'что доказывать'], ['simulyator.html', 'Заседание', 'как идёт дело']];
+  document.getElementById('path').innerHTML = STEPS.map(([f, t, s, name]) => {
+    const x = f ? byFile(f) : ALL.find((y) => y.t === name);
+    const inner = `<span class="dot">${svg(x.ico)}</span><b>${t}</b><small>${f ? s : 'скоро'}</small>`;
+    return `<li>${f ? `<a class="step" href="${f}" style="--c:${x.g.c}">${inner}</a>` : `<span class="step soon" style="--c:${x.g.c}">${inner}</span>`}</li>`;
+  }).join('');
+
+  /* карточки по группам */
+  document.getElementById('groups').innerHTML = GROUPS.map((g) => `<section class="group" data-group="${g.id}" style="--c:${g.c}">
+    <div class="ghead"><h2>${g.t}</h2><p>${g.d}</p></div>
+    <div class="tools">${g.items.map((x) => {
+      const best = x.best && store.get(x.best);
+      const meta = `<div class="meta"><span>≈ ${x.min} мин</span>${best ? `<span class="best">Лучший: ${best}%</span>` : ''}</div>`;
+      const inner = `<span class="ico">${svg(x.ico)}</span><b>${x.t}</b><p>${x.d}</p>${meta}`;
+      return x.f ? `<a class="tool" href="${x.f}">${inner}</a>` : `<div class="tool soon" aria-disabled="true"><span class="badge">Скоро</span>${inner}</div>`;
+    }).join('')}</div></section>`).join('');
+
+  /* продолжить */
+  const last = byFile(store.get('gk-last'));
+  if (last) {
+    document.getElementById('cont').hidden = false;
+    document.getElementById('contName').textContent = last.t;
+    document.getElementById('contBtn').href = last.f;
+  }
+})();
+</script>
+
+<!-- КСЕНОН: начало (блок можно вставить перед </body> в любой инструмент) -->
+<script>
+(function () {
+  'use strict';
+  if (window.createMascot) return;
+
+  /* ---------- словарь: 10 терминов, без номеров статей ---------- */
+  const TERMS = [
+    { t: 'Иск', al: ['иск', 'иска', 'иску', 'иском', 'иске', 'иски', 'исков'], st: ['исков'],
+      d: 'обращение в суд с требованием защитить нарушенное или оспариваемое право. Подаётся исковым заявлением.' },
+    { t: 'Истец', al: ['истец', 'истца', 'истцу', 'истцом', 'истце', 'истцы', 'истцов'], st: [],
+      d: 'тот, кто обратился в суд за защитой своего права, или тот, в чьих интересах подан иск.' },
+    { t: 'Ответчик', al: [], st: ['ответчик'],
+      d: 'тот, к кому предъявлено требование: по мнению истца, он нарушил или оспаривает его право.' },
+    { t: 'Подсудность', al: [], st: ['подсудн'],
+      d: 'правило о том, какой суд рассматривает дело: суд какого вида (родовая) и какого места (территориальная).' },
+    { t: 'Доказательства', al: [], st: ['доказательств', 'доказыв'],
+      d: 'законно полученные сведения о фактах, по которым суд устанавливает, что произошло. Например, документы, показания свидетелей, заключение эксперта.' },
+    { t: 'Представитель', al: [], st: ['представител'],
+      d: 'тот, кто ведёт дело в суде от имени стороны в пределах своих полномочий, например адвокат. Сторона может вести дело и сама.' },
+    { t: 'Апелляция', al: [], st: ['апелляц'],
+      d: 'обжалование решения суда первой инстанции, которое ещё не вступило в законную силу. Жалобу рассматривает вышестоящий суд.' },
+    { t: 'Судебное заседание', al: [], st: ['заседани'],
+      d: 'форма разбирательства дела: суд с участием сторон исследует доказательства, выслушивает их и разрешает дело.' },
+    { t: 'Решение суда', al: [], st: ['решени'],
+      d: 'итоговый акт суда первой инстанции, которым дело разрешается по существу: иск удовлетворён полностью, частично или в нём отказано.' },
+    { t: 'Процессуальный срок', al: [], st: ['срок'],
+      d: 'время, за которое нужно совершить действие в деле, например подать жалобу. Пропущенный срок суд может восстановить, если причина уважительная.' }
+  ];
+  const norm = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-яәғқңөұүһі0-9 -]+/g, ' ').replace(/\s+/g, ' ').trim();
+  /* если на странице есть переключатель языка (window.I18N) — текст облачка и меню переводится до замера размера */
+  const T = (s) => (window.I18N ? window.I18N.t(s) : s);
+  const L = (h) => (window.I18N ? window.I18N.html(h) : h);
+  /* свой словарь страницы: [{ t, d, art?, ex?, topic? }]; формы слова подбираются сами,
+     у терминов с тем же названием, что во встроенном словаре, берутся и его формы */
+  const longWords = (t) => norm(t).split(' ').filter((w) => w.length >= 4);
+  const autoStems = (t) => longWords(t).map((w) => w.slice(0, Math.max(4, w.length - 2)));
+  function prep(list) {
+    return list.filter((x) => x && x.t && x.d).map((x) => {
+      const own = TERMS.find((y) => norm(y.t) === norm(x.t));
+      return Object.assign({}, x, {
+        al: x.al || (own ? own.al.slice() : []),
+        st: x.st || [...new Set((own ? own.st : []).concat(autoStems(x.t)))]
+      });
+    });
+  }
+  /* поиск: точное название или форма слова; если подходят несколько — больше совпавших слов, потом короче название */
+  function finder(list) {
+    return function findTerm(q) {
+      const n = norm(q); if (!n) return null;
+      for (const x of list) if (norm(x.t) === n || x.al.includes(n) || norm(T(x.t)) === n) return x;
+      const words = n.split(' ').filter((w) => w.length >= 3);
+      let best = null, top = 0;
+      for (const x of list) {
+        const kk = T(x.t) !== x.t ? autoStems(T(x.t)) : [];   // название на языке страницы
+        const hit = words.filter((w) => x.al.includes(w) || x.st.some((s) => w.startsWith(s)) || kk.some((s) => w.startsWith(s))).length;
+        if (!hit) continue;
+        const parts = Math.max(1, longWords(x.t).length), score = hit * 10 + (hit >= parts ? 5 : 0) - parts;
+        if (score > top) { top = score; best = x; }
+      }
+      return best;
+    };
+  }
+  const findTerm = finder(TERMS);
+
+  const GREET = 'Привет! Я Ксенон, рад помочь. Нажми на меня — открою меню.';
+  const AGAIN = 'С возвращением! Я рядом и рад помочь — нажми на меня.';
+  const INSIDE_HI = 'Привет! Я в корабле, но рад помочь. Нажми на корабль — выйду.';
+  const BLITZ = 5; // вопросов в «Проверь меня»
+  const RIGHT = ['Верно!', 'Так держать!', 'Точно в цель!', 'Отлично!'];
+  const WRONG = ['Ой… Читаем пояснение', 'Бывает. Разберёмся!', 'Почти! Смотри объяснение'];
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const low = (s) => (s.length > 1 && s[1] !== s[1].toUpperCase() ? s[0].toLowerCase() + s.slice(1) : s);
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const safe = (fn) => { try { return fn(); } catch (e) { return null; } };
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const localStore = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+  const memStore = (o = {}) => ({ get: (k) => (k in o ? o[k] : null), set: (k, v) => { o[k] = String(v); }, del: (k) => { delete o[k]; } });
+
+  const CSS = `
+.mx-dock { position: fixed; right: 12px; bottom: 8px; width: 150px; height: 88px; z-index: 2147483000; pointer-events: none }
+.mx-ship { display: block; width: 100%; height: 100%; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent }
+.mx-ship svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 10px rgba(109,255,160,.14)) }
+.mx-ship:focus-visible, .mx-pet:focus-visible { outline: 2px dashed #6dffa0; outline-offset: 4px; border-radius: 12px }
+.mx-hull, .mx-bridge { stroke: #35574a; stroke-width: 1.2; stroke-linejoin: round }
+.mx-panel, .mx-strut, .mx-ant { fill: none; stroke: #23392f; stroke-width: 1.2; stroke-linecap: round }
+.mx-strut, .mx-ant { stroke: #35574a; stroke-width: 1.6 }
+.mx-win { fill: #ffcf6e; opacity: .85; transition: fill .2s }
+.mx-win.w3 { animation: mx-flicker 7s steps(1) infinite }
+.mx-ship.home .mx-win { animation: mx-walkwin 3.2s steps(1) infinite }
+.mx-ship.home .mx-win.w2 { animation-delay: .35s } .mx-ship.home .mx-win.w3 { animation-delay: .7s } .mx-ship.home .mx-win.w4 { animation-delay: 1.05s }
+.mx-ship.ok .mx-win { fill: #6dffa0 } .mx-ship.bad .mx-win { fill: #ff5a47 }
+.mx-ship.bad svg { animation: mx-tickle .5s ease-in-out }
+.mx-ship.ping .mx-lamp { fill: #6dffa0 }
+.mx-beacon { fill: #ff5a47; animation: mx-blink 2.4s steps(1) infinite } .mx-beacon.b2 { animation-delay: 1.2s }
+.mx-engine { fill: #6dffa0; opacity: .7; filter: drop-shadow(0 0 3px #6dffa0) }
+.mx-label { font: 700 7px ui-monospace, monospace; fill: #4f7a68; letter-spacing: .08em }
+.mx-hatch-bg { fill: #020403 }
+.mx-door rect { fill: #15211c; stroke: #35574a; stroke-width: 1 } .mx-door path { stroke: #2c4639; stroke-width: 1 }
+.mx-door { transition: transform .35s cubic-bezier(.6,0,.3,1) }
+.mx-ship.open .mx-door { transform: translateY(-23px) }
+.mx-hatch-frame { fill: none; stroke: #4a7563; stroke-width: 1.2 }
+.mx-lamp { fill: #ffcf6e; transition: fill .2s } .mx-ship.open .mx-lamp { fill: #6dffa0 }
+
+.mx-pet { position: fixed; left: 0; top: 0; width: 104px; height: 87px; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; z-index: 2147483001; -webkit-tap-highlight-color: transparent; will-change: transform }
+.mx-pet { transition: opacity .25s } .mx-dock { transition: opacity .25s }
+.mx-pet.moving { pointer-events: none }
+.mx-pet.mx-hidden { pointer-events: none; visibility: hidden; transition: opacity .25s, visibility 0s .38s }
+/* под маскотом кнопка страницы — становится прозрачным и пропускает нажатия */
+.mx-dock.mx-shy, .mx-pet.mx-shy { opacity: .2 }
+.mx-dock.mx-shy .mx-ship, .mx-pet.mx-shy { pointer-events: none }
+.mx-bounce { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; transition: opacity .35s, transform .35s }
+.mx-pet.mx-hidden .mx-bounce { opacity: 0; transform: scale(.35) }
+.mx-svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 6px rgba(109,255,160,.35)) }
+.mx-skin { stroke: #6dffa0; stroke-width: 1.4; stroke-opacity: .85; stroke-linejoin: round }
+.mx-leg path, .mx-tail-line, .mx-spine { fill: none; stroke: #0c1411; stroke-width: 3.8; stroke-linecap: round; stroke-linejoin: round }
+.mx-legs, .mx-tail, .mx-spine { filter: drop-shadow(0 0 .9px #6dffa0) drop-shadow(0 0 .5px #6dffa0) }
+.mx-legs.far { opacity: .55 }
+.mx-tail-tip { fill: #0c1411; stroke: #6dffa0; stroke-width: 1; stroke-linejoin: round }
+.mx-rib { fill: none; stroke: #6dffa0; stroke-opacity: .28; stroke-width: 1; stroke-linecap: round }
+.mx-spark { fill: #fff; opacity: .9 }
+.mx-smile { fill: none; stroke: #6dffa0; stroke-width: 1.6; stroke-linecap: round }
+.mx-zzz text { font: 700 10px ui-monospace, monospace; fill: #6dffa0; opacity: 0 }
+.mx-tail { animation: mx-tail 2.6s ease-in-out infinite }
+.mx-breath { animation: mx-breath 3.2s ease-in-out infinite }
+.mx-pose { transform-origin: 60px 96px; transition: transform .3s }
+
+.mx-pet.walking .mx-leg.a { animation: mx-step .3s ease-in-out infinite alternate }
+.mx-pet.walking .mx-leg.b { animation: mx-step .3s ease-in-out infinite alternate-reverse }
+.mx-pet.walking .mx-pose { animation: mx-bob .3s ease-in-out infinite alternate }
+.mx-pet.walking .mx-tail { animation-duration: .9s }
+.mx-pet.sleep .mx-pose { transform: translateY(5px) }
+.mx-pet.sleep .mx-head { transform: rotate(16deg) }
+.mx-pet.sleep .mx-breath { animation-duration: 5s }
+.mx-pet.sleep .mx-tail { animation: none; transform: rotate(12deg) }
+.mx-pet.sleep .mx-glare { opacity: .35 }
+.mx-pet.sleep .mx-zzz text { animation: mx-z 2.4s ease-in-out infinite }
+.mx-pet.sleep .mx-zzz text:nth-child(2) { animation-delay: .8s } .mx-pet.sleep .mx-zzz text:nth-child(3) { animation-delay: 1.6s }
+.mx-pet.look .mx-head { animation: mx-look 1.8s ease-in-out }
+.mx-pet.nod .mx-head { animation: mx-nod .6s ease-in-out }
+.mx-pet.peek .mx-pose { animation: mx-peek 1.6s ease-in-out }
+.mx-pet.scratch .near .mx-leg.b { animation: mx-scratch .16s ease-in-out 6 alternate }
+.mx-pet.flick .mx-tail { animation: mx-flick .7s ease-in-out }
+.mx-pet.wave .mx-front { animation: mx-wave .45s ease-in-out 4 alternate }
+.mx-pet.wave .mx-tail, .mx-pet.joy .mx-tail { animation: mx-wag .3s ease-in-out 6 alternate }
+.mx-pet.joy .mx-bounce { animation: mx-jump .7s cubic-bezier(.3,.7,.4,1) }
+.mx-pet.sad .mx-leg.a { animation: mx-hold 1.4s ease both }
+.mx-pet.sad .mx-head { animation: mx-shakehead 1.4s ease both }
+.mx-pet.hop .mx-bounce { animation: mx-hop .45s ease-out }
+.mx-pet.sway .mx-bounce { animation: mx-sway .9s ease-in-out }
+.mx-pet.tickle .mx-bounce { animation: mx-tickle .6s ease-in-out }
+.mx-pet.stretch .mx-bounce { animation: mx-stretch .8s ease-in-out }
+.mx-pet.lean .mx-pose { transform: translateX(3px) rotate(5deg) }
+
+@keyframes mx-tail { 0%, 100% { transform: rotate(-4deg) } 50% { transform: rotate(6deg) } }
+@keyframes mx-breath { 0%, 100% { transform: none } 50% { transform: scale(1.015, 1.035) } }
+@keyframes mx-step { from { transform: rotate(-16deg) } to { transform: rotate(16deg) } }
+@keyframes mx-bob { from { transform: none } to { transform: translateY(-2px) } }
+@keyframes mx-z { 0% { opacity: 0; transform: translate(0, 4px) } 30% { opacity: 1 } 100% { opacity: 0; transform: translate(7px, -11px) } }
+@keyframes mx-look { 0%, 100% { transform: none } 25% { transform: rotate(-14deg) } 60% { transform: rotate(10deg) } }
+@keyframes mx-nod { 0%, 100% { transform: none } 40% { transform: rotate(10deg) } }
+@keyframes mx-peek { 0%, 100% { transform: none } 30%, 70% { transform: translateX(5px) rotate(5deg) } }
+@keyframes mx-scratch { from { transform: rotate(-30deg) } to { transform: rotate(-55deg) } }
+@keyframes mx-flick { 0%, 100% { transform: none } 35% { transform: rotate(24deg) } 70% { transform: rotate(-10deg) } }
+@keyframes mx-wave { from { transform: rotate(-110deg) } to { transform: rotate(-150deg) } }
+@keyframes mx-wag { from { transform: rotate(-12deg) } to { transform: rotate(18deg) } }
+@keyframes mx-jump { 0% { transform: none } 15% { transform: scale(1.08, .9) } 45% { transform: translateY(-30px) scale(.95, 1.06) } 75% { transform: scale(1.06, .94) } 100% { transform: none } }
+@keyframes mx-hold { 0%, 100% { transform: none } 15%, 85% { transform: rotate(-150deg) } }
+@keyframes mx-shakehead { 0%, 100% { transform: none } 20% { transform: rotate(8deg) } 35% { transform: rotate(14deg) } 50% { transform: rotate(6deg) } 65% { transform: rotate(14deg) } 80% { transform: rotate(8deg) } }
+@keyframes mx-hop { 0%, 100% { transform: none } 40% { transform: translateY(-10px) } }
+@keyframes mx-sway { 0%, 100% { transform: none } 30% { transform: rotate(-5deg) } 65% { transform: rotate(4deg) } }
+@keyframes mx-tickle { 0%, 100% { transform: none } 15% { transform: rotate(-8deg) } 30% { transform: rotate(8deg) } 45% { transform: rotate(-6deg) } 60% { transform: rotate(6deg) } 75% { transform: rotate(-3deg) } }
+@keyframes mx-stretch { 0%, 100% { transform: none } 40% { transform: scale(.96, 1.1) } }
+@keyframes mx-blink { 0%, 100% { opacity: 1 } 50% { opacity: .15 } }
+@keyframes mx-flicker { 0%, 100% { opacity: .85 } 62% { opacity: .2 } 64% { opacity: .85 } 66% { opacity: .3 } 68% { opacity: .85 } }
+@keyframes mx-walkwin { 0%, 100% { opacity: .85 } 10%, 22% { opacity: .2 } }
+@keyframes mx-pop { from { opacity: 0; transform: translateY(6px) scale(.94) } to { opacity: 1; transform: none } }
+
+.mx-bubble, .mx-menu { position: fixed; left: 0; top: 0; z-index: 2147483002; width: max-content; max-width: min(300px, calc(100vw - 16px));
+  background: #0d1714; color: #d3e6dc; border: 1px solid #1f5a3a; border-radius: 14px; padding: 10px 12px;
+  font: 500 14px/1.45 "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif; text-align: left;
+  box-shadow: 0 12px 30px rgba(0,0,0,.55), 0 0 18px rgba(109,255,160,.08) }
+.mx-bubble.mx-pop, .mx-menu.mx-pop { animation: mx-pop .25s cubic-bezier(.2,1.4,.4,1) both }
+.mx-bubble::after, .mx-menu::after { content: ""; position: absolute; bottom: -6px; left: var(--tx, 80%); width: 10px; height: 10px; background: #0d1714;
+  border-right: 1px solid #1f5a3a; border-bottom: 1px solid #1f5a3a; transform: translateX(-50%) rotate(45deg) }
+.mx-bubble.below::after, .mx-menu.below::after { bottom: auto; top: -6px; transform: translateX(-50%) rotate(225deg) }
+.mx-bubble.mx-pass { pointer-events: none }
+.mx-bubble.left::after { left: auto; right: -6px; bottom: auto; top: 50%; transform: translateY(-50%) rotate(-45deg) }
+.mx-bubble b { color: #6dffa0; font-weight: 600 }
+.mx-acts { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap }
+.mx-btn, .mx-go { font-family: inherit; font-weight: 600; font-size: 13px; line-height: 1; color: #04140b; background: #6dffa0; border: 0; border-radius: 8px; min-height: 32px; padding: 7px 11px; cursor: pointer }
+.mx-btn.ghost { background: none; color: #d3e6dc; border: 1px solid #2c4639 }
+.mx-menu { width: 230px; padding: 8px }
+.mx-mhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 600 12px ui-monospace, monospace; color: #7f998d; letter-spacing: .06em; text-transform: uppercase; padding: 2px 4px 6px }
+.mx-mhead span { flex: 1 }
+.mx-x, .mx-back { background: none; border: 0; color: #7f998d; font-family: inherit; font-weight: 600; font-size: 18px; line-height: 1; cursor: pointer; min-width: 32px; min-height: 32px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 8px }
+.mx-x:hover, .mx-back:hover { color: #d3e6dc }
+.mx-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 1px solid transparent; color: #d3e6dc; font: inherit; padding: 9px 8px; border-radius: 9px; cursor: pointer }
+.mx-item i { font-style: normal; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; background: #0f2519; color: #6dffa0; font-size: 13px; flex: none }
+.mx-item:hover, .mx-item:focus-visible { background: rgba(109,255,160,.07); border-color: #1f5a3a; outline: none }
+.mx-form { display: flex; gap: 6px; padding: 0 2px }
+.mx-input { flex: 1; min-width: 0; background: #050807; border: 1px solid #1d2c27; border-radius: 8px; padding: 7px 9px; color: #d3e6dc; font-family: inherit; font-size: 16px; line-height: 1.2 }
+.mx-input:focus { outline: 1px solid #6dffa0; border-color: #6dffa0 }
+.mx-sugg { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 2px 2px }
+.mx-chip { background: none; border: 1px solid #1d2c27; border-radius: 99px; min-height: 32px; padding: 6px 11px; color: #d3e6dc; font-family: inherit; font-size: 13px; line-height: 1.2; cursor: pointer }
+.mx-chip:hover { border-color: #6dffa0; color: #6dffa0 }
+.mx-none { color: #7f998d; font-size: 13px }
+.mx-bubble .mx-art { display: inline-block; margin-top: 6px; font: 500 11px/1.4 ui-monospace, monospace; color: #6dffa0; border: 1px solid #1f4a33; border-radius: 6px; padding: 1px 6px }
+.mx-q { display: block; margin: 0 0 4px; font: 600 11px/1.3 ui-monospace, monospace; color: #7f998d; letter-spacing: .06em; text-transform: uppercase }
+.mx-def, .mx-ex { display: block; margin-top: 4px; color: #b9cec4 }
+.mx-no { color: #ff7a6b; font-weight: 600 }
+.mx-col { flex-direction: column; align-items: stretch }
+.mx-col .mx-btn { text-align: left; line-height: 1.3 }
+.mx-bubble .mx-x { position: absolute; top: 3px; right: 3px }
+.mx-bubble.mx-keep { padding-right: 40px }
+@media (max-width: 600px) {
+  .mx-dock { width: 112px; height: 66px; right: 8px; bottom: 6px }
+  .mx-pet { width: 78px; height: 65px }
+  .mx-bubble { font-size: 13px; line-height: 1.35; padding: 8px 10px }
+  .mx-bubble.mx-keep { padding-right: 38px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mx-pet *, .mx-ship *, .mx-ship svg, .mx-bubble, .mx-menu { animation: none !important; transition: none !important }
+}`;
+
+  const PET = (u) => `<svg class="mx-svg" viewBox="0 0 120 100" aria-hidden="true">
+<defs>
+  <radialGradient id="${u}b" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#34463e"/><stop offset=".45" stop-color="#121b17"/><stop offset="1" stop-color="#040706"/></radialGradient>
+  <linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<g class="mx-fig"><g class="mx-pose">
+  <g class="mx-legs far">
+    <g class="mx-leg a" style="transform-origin:74px 75px"><path d="M74 75 L80 85 L77 95"/></g>
+    <g class="mx-leg b" style="transform-origin:50px 74px"><path d="M50 74 L45 85 L49 95"/></g>
+  </g>
+  <g class="mx-tail" style="transform-origin:38px 70px">
+    <path class="mx-tail-line" d="M38 70 C26 74 16 68 13 58 C11 51 14 45 19 42"/>
+    <path class="mx-tail-tip" d="M19 42 L15 33 L25 38 Z"/>
+  </g>
+  <g class="mx-breath" style="transform-origin:60px 90px">
+    <path class="mx-spine" d="M50 55 L46 45 M58 53 L56 43"/>
+    <path class="mx-skin" fill="url(#${u}b)" d="M36 70 C36 57 49 50 63 52 C75 54 84 60 82 70 C80 79 68 82 56 81 C44 80 36 78 36 70 Z"/>
+    <path class="mx-rib" d="M50 57 q3 6 0 12 M57 56 q3 7 0 14 M64 57 q3 6 0 12"/>
+    <g class="mx-track"><g class="mx-head" style="transform-origin:74px 56px">
+      <path class="mx-skin" fill="url(#${u}b)" d="M100 52 C102 43 95 36 85 33 C75 30 64 24 55 19 C50 16 46 20 48 25 C52 34 59 43 66 50 C72 57 84 62 93 60 C97 59 99 56 100 52 Z"/>
+      <ellipse class="mx-glare" cx="73" cy="36" rx="15" ry="3" transform="rotate(33 73 36)" fill="url(#${u}g)"/>
+      <circle class="mx-spark" cx="92" cy="45" r="1.8"/>
+      <path class="mx-smile" d="M88 55 q4 3.5 8 -.5"/>
+    </g></g>
+  </g>
+  <g class="mx-legs near">
+    <g class="mx-leg b" style="transform-origin:46px 75px"><path d="M46 75 L40 86 L44 96"/></g>
+    <g class="mx-leg a mx-front" style="transform-origin:70px 76px"><path d="M70 76 L77 86 L73 96"/></g>
+  </g>
+</g></g>
+<g class="mx-zzz"><text x="0" y="0">z</text><text x="7" y="-8">z</text><text x="15" y="-17">Z</text></g>
+</svg>`;
+
+  const SHIP = (u) => `<svg viewBox="0 0 170 100" aria-hidden="true">
+<defs>
+  <linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22322b"/><stop offset="1" stop-color="#0a110e"/></linearGradient>
+  <linearGradient id="${u}i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6dffa0" stop-opacity=".5"/><stop offset="1" stop-color="#6dffa0" stop-opacity="0"/></linearGradient>
+  <clipPath id="${u}c"><rect x="27" y="61" width="20" height="23" rx="2"/></clipPath>
+</defs>
+<path class="mx-strut" d="M36 84 L30 95 M25 95 H36 M138 84 L144 95 M138 95 H149 M88 84 V95 M83 95 H93"/>
+<path class="mx-hull" fill="url(#${u}h)" d="M6 72 L20 54 L58 46 L122 44 L152 50 L166 62 L166 76 L152 85 L18 85 Z"/>
+<path class="mx-bridge" fill="url(#${u}h)" d="M68 46 L77 31 L113 31 L122 44 Z"/>
+<path class="mx-panel" d="M58 46 L60 85 M100 44 V85 M122 44 L124 85 M50 70 H164 M140 50 V62 M150 52 V70"/>
+<rect class="mx-win w1" x="81" y="35" width="6" height="5" rx="1"/><rect class="mx-win w2" x="90" y="35" width="6" height="5" rx="1"/>
+<rect class="mx-win w3" x="99" y="35" width="6" height="5" rx="1"/><rect class="mx-win w4" x="108" y="35" width="5" height="5" rx="1"/>
+<path class="mx-ant" d="M90 31 V15 M104 31 L108 19"/>
+<circle class="mx-beacon" cx="90" cy="14" r="2.2"/><circle class="mx-beacon b2" cx="108" cy="18" r="1.6"/>
+<rect class="mx-engine" x="165" y="64" width="4" height="10" rx="1.5"/>
+<text class="mx-label" x="128" y="81">К-01</text>
+<rect class="mx-hatch-bg" x="27" y="61" width="20" height="23" rx="2"/>
+<rect x="27" y="61" width="20" height="23" rx="2" fill="url(#${u}i)"/>
+<g clip-path="url(#${u}c)"><g class="mx-door"><rect x="27" y="61" width="20" height="23" rx="2"/><path d="M27 72.5 H47"/></g></g>
+<rect class="mx-hatch-frame" x="27" y="61" width="20" height="23" rx="2"/>
+<rect class="mx-lamp" x="34" y="57" width="6" height="2" rx="1"/>
+</svg>`;
+
+  let count = 0;
+  function createMascot(opt = {}) {
+    if (!document.getElementById('mx-css')) {
+      const st = document.createElement('style'); st.id = 'mx-css'; st.textContent = CSS; document.head.appendChild(st);
+    }
+    const u = 'mx' + (++count) + Math.random().toString(36).slice(2, 6);
+    const store = opt.store || memStore();
+    const host = opt.host || document.body;
+    const instant = !!opt.instant;
+    const noMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; return e; };
+    /* что даёт страница: свой словарь, подсказку, тему для «Проверь меня», термины-подсказки, переход в глоссарий */
+    const dict = opt.terms && opt.terms.length ? prep(opt.terms) : TERMS;
+    const find = dict === TERMS ? findTerm : finder(dict);
+    const fnOpt = (k) => (typeof opt[k] === 'function' ? opt[k] : null);
+    const hintFn = fnOpt('hint'), topicFn = fnOpt('topic'), suggestFn = fnOpt('suggest'), termOpen = fnOpt('termOpen');
+
+    const dock = mk('div', 'mx-dock');
+    dock.innerHTML = `<button class="mx-ship" type="button" aria-label="Корабль Ксенона">${SHIP(u)}</button>`;
+    const pet = mk('button', 'mx-pet'); pet.type = 'button';
+    pet.setAttribute('aria-label', 'Ксенон, помощник. Открыть меню'); pet.setAttribute('aria-haspopup', 'menu'); pet.setAttribute('aria-expanded', 'false');
+    pet.innerHTML = `<span class="mx-bounce">${PET(u)}</span>`;
+    const bubble = mk('div', 'mx-bubble'); bubble.setAttribute('role', 'status'); bubble.setAttribute('aria-live', 'polite'); bubble.hidden = true;
+    const menu = mk('div', 'mx-menu'); menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', 'Меню Ксенона'); menu.hidden = true;
+    host.append(dock, pet, bubble, menu);
+    const ship = dock.querySelector('.mx-ship');
+    const fig = pet.querySelector('.mx-fig'), track = pet.querySelector('.mx-track'), zzz = pet.querySelector('.mx-zzz');
+
+    /* таймеры: все через later, чтобы destroy() их снял */
+    const timers = new Set(), flashT = {};
+    const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); return id; };
+    const cancel = (id) => { if (id) { clearTimeout(id); timers.delete(id); } };
+    const wait = (ms) => instant ? Promise.resolve() : new Promise((r) => later(r, ms));
+    function flash(el, cls, ms) {
+      const key = cls + (el === ship ? 's' : 'p');
+      el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls);
+      cancel(flashT[key]); flashT[key] = later(() => el.classList.remove(cls), ms);
+    }
+
+    let state = 'home', face = 0, pos = { x: 0, y: 0 }, target = { x: 0, y: 0 }, vmax = 170;
+    let moving = false, sleeping = false, menuOpen = false, leanOn = false, destroyed = false;
+    let cursor = null, raf = 0, last = 0, pending = null, tSay = 0, tSleep = 0, tLean = 0, lastAct = 0, lastPhrase = '', clicks = [], offered = '';
+    const busy = () => state === 'entering' || state === 'going';
+
+    const petSize = () => ({ w: pet.offsetWidth || 104, h: pet.offsetHeight || 87 });
+    const shipRect = () => ship.getBoundingClientRect();
+    function homePos() { const r = shipRect(), { w, h } = petSize(); return { x: r.left - w + r.width * .1, y: r.bottom - h }; }
+    function doorPos() { const r = shipRect(), { w, h } = petSize(); return { x: r.left + r.width * 37 / 170 - w / 2, y: r.bottom - h }; }
+
+    function setFace(f) {
+      if (f === face) return; face = f;
+      fig.setAttribute('transform', f > 0 ? '' : 'translate(120 0) scale(-1 1)');
+      zzz.setAttribute('transform', f > 0 ? 'translate(86 16)' : 'translate(20 16)');
+    }
+    const setHead = (a) => track.setAttribute('transform', `rotate(${a.toFixed(1)} 74 56)`);
+    function render() {
+      pet.style.transform = `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0)`;
+      if (!bubble.hidden) place(bubble);
+      if (!menu.hidden) place(menu);
+    }
+    function place(el) {
+      const { w, h } = petSize(), vw = window.innerWidth, vh = window.innerHeight;
+      el.style.maxWidth = '';
+      let bw = el.offsetWidth, bh = el.offsetHeight;
+      if (el.dataset.side === 'left') { // облачко слева от Ксенона; если места мало — уже и выше
+        const room = pos.x - 18, minRoom = el.querySelector('button') ? 160 : 110; // короткую фразу можно и в узкую колонку
+        if (bw > room && room >= minRoom) { el.style.maxWidth = room + 'px'; bw = el.offsetWidth; bh = el.offsetHeight; }
+        if (pos.x - bw - 10 >= 8) {
+          const top = clamp(pos.y + h / 2 - bh / 2, 8, Math.max(8, vh - bh - 8));
+          el.style.left = (pos.x - bw - 10) + 'px'; el.style.top = top + 'px';
+          el.classList.remove('below'); el.classList.add('left'); return;
+        }
+        el.style.maxWidth = ''; bw = el.offsetWidth; bh = el.offsetHeight;
+      }
+      el.classList.remove('left');
+      const left = clamp(pos.x + w / 2 - bw + 40, 8, Math.max(8, vw - bw - 8));
+      let top = pos.y - bh - 8, below = false;
+      if (top < 8) { top = Math.min(pos.y + h + 8, vh - bh - 8); below = true; }
+      el.style.left = left + 'px'; el.style.top = top + 'px';
+      el.classList.toggle('below', below);
+      el.style.setProperty('--tx', clamp(pos.x + w / 2 - left, 16, Math.max(16, bw - 16)) + 'px');
+    }
+
+    /* ---------- ходьба ---------- */
+    function setMoving(m) { if (m === moving) return; moving = m; pet.classList.toggle('moving', m); pet.classList.toggle('walking', m); }
+    function arrive() {
+      setMoving(false);
+      if (pending) { const p = pending; pending = null; p(true); }
+      if (state === 'follow' && cursor) faceTo(cursor.x);
+    }
+    function loop(ts) {
+      raf = 0; if (destroyed) return;
+      const dt = Math.min(.05, Math.max(.001, (ts - last) / 1000)); last = ts;
+      const dx = target.x - pos.x, dy = target.y - pos.y, d = Math.hypot(dx, dy);
+      if (d < 1.5) { pos.x = target.x; pos.y = target.y; render(); arrive(); return; }
+      const s = Math.min(d, Math.min(vmax, 50 + d * 3.2) * dt);
+      pos.x += dx / d * s; pos.y += dy / d * s;
+      if (Math.abs(dx) > 2) setFace(dx > 0 ? 1 : -1);
+      setMoving(true); render();
+      raf = requestAnimationFrame(loop);
+    }
+    function steer(x, y, v) {
+      target = { x, y }; vmax = v || 170;
+      if (instant || noMotion()) { cancelAnimationFrame(raf); raf = 0; pos = { x, y }; render(); arrive(); return; }
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); }
+    }
+    function moveTo(x, y, v) {
+      if (pending) { const p = pending; pending = null; p(false); }
+      return new Promise((res) => { pending = res; steer(x, y, v); });
+    }
+    const trip = (p) => Math.max(190, Math.hypot(p.x - pos.x, p.y - pos.y) / 2.2); // дальний путь — не дольше ~2.5 с
+    function faceTo(x) { const { w } = petSize(); const c = pos.x + w / 2; if (Math.abs(x - c) > 30) setFace(x > c ? 1 : -1); }
+
+    /* ---------- облачко и меню ---------- */
+    function pop(el) { el.classList.remove('mx-pop'); void el.offsetWidth; el.classList.add('mx-pop'); }
+    /* где облачко стоит на самом деле — без сдвига анимации появления */
+    const boxOf = (el) => ({ left: parseFloat(el.style.left) || 0, top: parseFloat(el.style.top) || 0, width: el.offsetWidth, height: el.offsetHeight });
+    /* заходит ли на то, что страница просит не закрывать (атрибут data-mx-avoid, например видео) */
+    function softHit(r) {
+      for (const el of document.querySelectorAll('[data-mx-avoid]')) {
+        const q = el.getBoundingClientRect();
+        if (q.width && q.right > r.left && q.left < r.left + r.width && q.bottom > r.top && q.top < r.top + r.height) return true;
+      }
+      return false;
+    }
+    /* облачко не закрывает кнопки страницы: сверху или слева от Ксенона; из двух свободных мест — то, где не закрывает видео */
+    /* сколько видимых кнопок страницы закрывает прямоугольник (площадь) */
+    function coverArea(r, hits) {
+      let s = 0;
+      for (const [el, q] of hits) {
+        const L = Math.max(q.left, r.left), T = Math.max(q.top, r.top), R = Math.min(q.right, r.left + r.width), B = Math.min(q.bottom, r.top + r.height);
+        if (R <= L || B <= T) continue;
+        if (document.elementsFromPoint && !document.elementsFromPoint((L + R) / 2, (T + B) / 2).some((n) => n === el || el.contains(n))) continue;
+        s += (R - L) * (B - T);
+      }
+      return s;
+    }
+    function chooseSide(hits) {
+      if (bubble.hidden) return;
+      hits = hits || pageHits();
+      let spare = '', least = '', leastArea = Infinity;
+      bubble.classList.remove('mx-pass');
+      for (const side of ['above', 'left']) {
+        bubble.dataset.side = side; place(bubble);
+        const r = boxOf(bubble);
+        if (rectBlocked(r, hits)) { const a = coverArea(r, hits); if (a < leastArea) { leastArea = a; least = side; } continue; }
+        if (!softHit(r)) return;
+        spare = spare || side;
+      }
+      bubble.dataset.side = spare || least || 'above'; place(bubble); // некуда — где закрывает меньше
+      if (!spare && !bubble.querySelector('button')) bubble.classList.add('mx-pass'); // кнопки страницы под ним нажимаются
+    }
+    /* где встанет облачко с этим текстом — не показывая его: страница может заранее оставить ему место */
+    function bubbleBox(html, side = 'left') {
+      const was = pos; if (state === 'entering') pos = homePos(); // ещё выходит из корабля — поздоровается уже у дома
+      try { return boxAt(html, side); } finally { pos = was; }
+    }
+    function boxAt(html, side) {
+      const probe = bubble.cloneNode(false);
+      ['id', 'aria-live', 'role'].forEach((a) => probe.removeAttribute(a));
+      probe.className = 'mx-bubble'; probe.hidden = false; probe.style.visibility = 'hidden'; probe.setAttribute('aria-hidden', 'true');
+      probe.innerHTML = L(html); probe.dataset.side = side; (bubble.parentNode || document.body).appendChild(probe);
+      place(probe);
+      const r = boxOf(probe), at = probe.classList.contains('left') ? 'left' : 'above';
+      probe.remove();
+      return { left: r.left, top: r.top, width: r.width, height: r.height, side: at };
+    }
+    function say(html, ms = 3200, keep) {
+      if (destroyed) return;
+      bubble.innerHTML = L(html); bubble.hidden = false; bubble.classList.toggle('mx-keep', !!keep); pop(bubble); chooseSide();
+      cancel(tSay); tSay = ms ? later(hideBubble, ms) : 0;
+    }
+    function hideBubble() { bubble.hidden = true; cancel(tSay); }
+    function pick(list) { let p; do { p = list[Math.floor(Math.random() * list.length)]; } while (p === lastPhrase && list.length > 1); lastPhrase = p; return p; }
+
+    function openMenu(view) { hideBubble(); menuOpen = true; menu.hidden = false; pet.setAttribute('aria-expanded', 'true'); renderMenu(view || 'main'); pop(menu); }
+    function closeMenu() { if (!menuOpen) return; menuOpen = false; menu.hidden = true; pet.setAttribute('aria-expanded', 'false'); }
+    function renderMenu(view) {
+      if (view === 'term') {
+        menu.innerHTML = L(`<div class="mx-mhead"><button class="mx-back" type="button" data-act="back" aria-label="Назад">←</button><span>Объяснить термин</span></div>
+<form class="mx-form"><input class="mx-input" type="text" placeholder="Например: иск" aria-label="Термин" autocomplete="off"><button class="mx-go" type="submit">Объяснить</button></form>
+<div class="mx-sugg"></div>`);
+        fillSugg('');
+        const inp = menu.querySelector('.mx-input');
+        if (window.matchMedia && matchMedia('(hover: hover)').matches) inp.focus({ preventScroll: true });
+      } else {
+        const items = [];
+        if (!noMotion()) items.push(['follow', state === 'follow' ? 'Хватит ходить' : 'Ходить за курсором', '↝']);
+        items.push(['term', 'Объяснить термин', '?']);
+        if (hintFn) items.push(['hint', 'Дать подсказку', '!']);
+        items.push(['quiz', 'Проверь меня', '✓'], ['ship', 'Уйти в корабль', '⌂']);
+        menu.innerHTML = L(`<div class="mx-mhead"><span>Ксенон</span><button class="mx-x" type="button" data-act="close" aria-label="Закрыть меню">×</button></div>` +
+          items.map(([a, t, i]) => `<button class="mx-item" role="menuitem" type="button" data-act="${a}"><i aria-hidden="true">${i}</i>${t}</button>`).join(''));
+      }
+      place(menu);
+    }
+    function fillSugg(q) {
+      const n = norm(q), hit = find(q);
+      let list = n ? dict.filter((x) => norm(x.t).includes(n) || norm(T(x.t)).includes(n) || x === hit) : [];
+      if (!n) {
+        const want = suggestFn ? safe(suggestFn) : null;
+        if (want && want.length) list = want.map((t) => dict.find((x) => x.t === t)).filter(Boolean);
+        if (!list.length) list = dict.slice(0, 6);
+      }
+      menu.querySelector('.mx-sugg').innerHTML = L(list.length
+        ? list.slice(0, 6).map((x) => `<button type="button" class="mx-chip" data-act="pick" data-t="${esc(x.t)}">${esc(x.t)}</button>`).join('')
+        : '<span class="mx-none">Нет в словаре</span>');
+      place(menu);
+    }
+    let shown = null, hintN = 0, quiz = null;
+    const artTag = (x) => (x && x.art ? `<br><span class="mx-art">${esc(x.art)}</span>` : '');
+    const closeX = '<button class="mx-x" type="button" data-act="no" aria-label="Закрыть">×</button>';
+    function explain(q) {
+      const x = find(q);
+      if (state !== 'inside') flash(pet, 'nod', 600);
+      if (x) {
+        shown = x;
+        const acts = [];
+        if (x.ex) acts.push('<button type="button" class="mx-btn ghost" data-act="ex">Пример</button>');
+        if (termOpen) acts.push('<button type="button" class="mx-btn ghost" data-act="open">В глоссарии</button>');
+        acts.push('<button type="button" class="mx-btn ghost" data-act="more">Ещё термин</button>');
+        say(`<b>${esc(x.t)}</b> — ${esc(low(x.d))}${artTag(x)}<div class="mx-acts">${acts.join('')}</div>`, 16000);
+      } else say(`«${esc(String(q).trim().slice(0, 40))}»: такого термина пока нет в словаре.<div class="mx-acts"><button type="button" class="mx-btn ghost" data-act="more">Выбрать из словаря</button></div>`, 7000);
+      return x;
+    }
+    function showExample() {
+      if (!shown || !shown.ex) return;
+      const acts = (termOpen ? '<button type="button" class="mx-btn ghost" data-act="open">В глоссарии</button>' : '') + '<button type="button" class="mx-btn ghost" data-act="more">Ещё термин</button>';
+      say(`<b>${esc(shown.t)}</b><span class="mx-ex">Пример: ${esc(shown.ex)}</span><div class="mx-acts">${acts}</div>`, 14000);
+    }
+
+    /* подсказка: текст даёт страница — по тому, что сейчас на экране */
+    function giveHint() {
+      if (!hintFn) return null;
+      let h = safe(() => hintFn(hintN++));
+      if (typeof h === 'string') h = { text: h };
+      if (!h || !h.text) { say('Здесь подсказок пока нет. Могу объяснить термин или проверить тебя.', 4000); return null; }
+      if (state !== 'inside') flash(pet, 'nod', 600);
+      const acts = [];
+      if (h.go) acts.push(`<button type="button" class="mx-btn" data-act="go" data-go="${esc(h.go)}" data-block="${esc(h.goBlock || 'start')}">${esc(h.goLabel || 'Перейти')}</button>`);
+      if (h.more !== false) acts.push('<button type="button" class="mx-btn ghost" data-act="hint">Ещё подсказка</button>');
+      say(`${h.title ? `<b>${esc(h.title)}</b> ` : ''}${esc(h.text)}${h.art ? `<br><span class="mx-art">${esc(h.art)}</span>` : ''}${acts.length ? `<div class="mx-acts">${acts.join('')}</div>` : ''}`, 16000);
+      return h;
+    }
+    function goTarget(b) {
+      hideBubble();
+      const t = safe(() => document.querySelector(b.dataset.go));
+      if (!t) return;
+      t.scrollIntoView({ behavior: noMotion() ? 'auto' : 'smooth', block: b.dataset.block || 'start' });
+      if (t.matches && t.matches('input, select, textarea, button')) later(() => safe(() => t.focus({ preventScroll: true })), noMotion() ? 0 : 650);
+      if (state === 'home' && !moving) flash(pet, 'peek', 1600);
+    }
+
+    /* «Проверь меня»: 5 вопросов — какой термин подходит к определению */
+    function blitzPool() {
+      let pool = dict.filter((x) => x.d);
+      const t = topicFn ? safe(topicFn) : null;
+      if (t) { const p = pool.filter((x) => x.topic === t); if (p.length >= 3) pool = p; }
+      return pool;
+    }
+    function nextQuestion() {
+      if (!quiz) return;
+      const pool = blitzPool(), fresh = pool.filter((x) => quiz.used.indexOf(x.t) < 0);
+      const from = fresh.length ? fresh : pool, x = from[Math.floor(Math.random() * from.length)];
+      quiz.used.push(x.t);
+      let others = dict.filter((y) => y !== x && y.d);
+      if (x.topic) { const same = others.filter((y) => y.topic === x.topic); if (same.length >= 2) others = same; }
+      quiz.cur = { x, opts: shuffle([x].concat(shuffle(others).slice(0, 2))), done: false };
+      say(`${closeX}<span class="mx-q">Проверь себя · ${quiz.n + 1} из ${BLITZ}</span>Какой термин подходит?<span class="mx-def">«${esc(x.d)}»</span>` +
+        `<div class="mx-acts mx-col">${quiz.cur.opts.map((o, k) => `<button type="button" class="mx-btn ghost" data-act="qa" data-k="${k}">${esc(o.t)}</button>`).join('')}</div>`, 0, true);
+    }
+    function startQuiz() { quiz = { n: 0, ok: 0, used: [], cur: null }; wake(); nextQuestion(); return quiz; }
+    function answer(k) {
+      const c = quiz && quiz.cur;
+      if (!c || c.done || !c.opts[k]) return null;
+      const ok = c.opts[k] === c.x;
+      c.done = true; quiz.n++; if (ok) quiz.ok++;
+      if (state === 'inside') flash(ship, ok ? 'ok' : 'bad', 900); else flash(pet, ok ? 'joy' : 'sad', ok ? 750 : 1400);
+      const head = ok ? `<b>${esc(pick(RIGHT))}</b> Это «${esc(c.x.t)}».` : `<span class="mx-no">Не то.</span> Это <b>${esc(c.x.t)}</b>.`;
+      if (quiz.n < BLITZ) {
+        say(`${closeX}${head}${artTag(c.x)}<div class="mx-acts"><button type="button" class="mx-btn" data-act="qnext">Дальше</button></div>`, 0, true);
+      } else {
+        const s = quiz.ok, word = s === BLITZ ? 'Идеально!' : s >= BLITZ - 1 ? 'Отлично!' : s >= 3 ? 'Неплохо!' : 'Повтори термины и попробуй ещё.';
+        say(`${closeX}${head}${artTag(c.x)}<br><b>Итог: ${s} из ${BLITZ}.</b> ${word}<div class="mx-acts"><button type="button" class="mx-btn" data-act="quiz">Ещё раз</button><button type="button" class="mx-btn ghost" data-act="no">Хватит</button></div>`, 0, true);
+        if (s >= BLITZ - 1 && state !== 'inside') later(() => flash(pet, 'wave', 2000), 900);
+      }
+      return ok;
+    }
+
+    menu.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const a = b.dataset.act;
+      if (a === 'close') closeMenu();
+      else if (a === 'back') renderMenu('main');
+      else if (a === 'term') renderMenu('term');
+      else if (a === 'follow') { closeMenu(); if (state === 'follow') goHome(); else startFollow(); }
+      else if (a === 'ship') goInside();
+      else if (a === 'hint') { closeMenu(); giveHint(); }
+      else if (a === 'quiz') { closeMenu(); startQuiz(); }
+      else if (a === 'pick') { closeMenu(); explain(b.dataset.t); }
+    });
+    menu.addEventListener('submit', (e) => { e.preventDefault(); const v = menu.querySelector('.mx-input').value; if (!v.trim()) return; closeMenu(); explain(v); });
+    menu.addEventListener('input', (e) => { if (e.target.classList.contains('mx-input')) fillSugg(e.target.value); });
+    bubble.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) { if (!bubble.classList.contains('mx-keep')) hideBubble(); return; }
+      const a = b.dataset.act;
+      if (a === 'more') openMenu('term');
+      else if (a === 'yes') explain(offered);
+      else if (a === 'ex') showExample();
+      else if (a === 'open') { hideBubble(); if (termOpen && shown) termOpen(shown); }
+      else if (a === 'hint') giveHint();
+      else if (a === 'go') goTarget(b);
+      else if (a === 'qa') answer(+b.dataset.k);
+      else if (a === 'qnext') nextQuestion();
+      else if (a === 'quiz') startQuiz();
+      else hideBubble();
+    });
+
+    pet.addEventListener('click', () => {
+      const now = Date.now(); clicks = clicks.filter((t) => now - t < 1500); clicks.push(now);
+      if (clicks.length >= 4) { clicks = []; closeMenu(); flash(pet, 'tickle', 600); say('Щекотно!', 1600); return; }
+      if (busy() || state === 'inside') return;
+      wake();
+      if (menuOpen) closeMenu(); else openMenu();
+    });
+    pet.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse' || moving || sleeping || busy() || pet.classList.contains('hop')) return;
+      flash(pet, 'hop', 450);
+    });
+    ship.addEventListener('click', () => {
+      closeMenu();
+      if (busy()) return;
+      if (state === 'inside') comeOut();
+      else if (state === 'follow' || state === 'returning') goHome();
+      else { setFace(1); flash(pet, 'peek', 1600); flash(ship, 'ping', 900); later(() => { if (state === 'home' && !moving) setFace(-1); }, 1700); }
+    });
+
+    /* ---------- корабль ---------- */
+    async function enterFromShip(greet) {
+      state = 'entering'; ship.classList.remove('home');
+      pos = doorPos(); setFace(-1); render();
+      ship.classList.add('open'); await wait(380);
+      pet.classList.remove('mx-hidden'); await wait(380);
+      const h = homePos(); await moveTo(h.x, h.y, 150);
+      ship.classList.remove('open'); state = 'home'; setFace(-1);
+      if (greet) { flash(pet, 'wave', 2000); say(esc(GREET), 8000); }
+    }
+    async function goInside() {
+      if (busy() || state === 'inside') return;
+      closeMenu(); hideBubble(); wake();
+      store.set('mx-inside', '1'); state = 'going';
+      const d = doorPos(); await moveTo(d.x, d.y, trip(d));
+      if (destroyed) return;
+      setFace(1); ship.classList.add('open'); await wait(350);
+      pet.classList.add('mx-hidden'); await wait(380);
+      ship.classList.remove('open'); ship.classList.add('home'); state = 'inside';
+      say('Я в корабле. Нажми на него — выйду.', 3000);
+    }
+    async function comeOut() {
+      if (state !== 'inside') return;
+      store.del('mx-inside'); hideBubble();
+      await enterFromShip(false);
+      say(pick(['Я снова тут!', 'Соскучился?', 'Продолжаем!']), 2200);
+    }
+    function startFollow() { state = 'follow'; wake(); say('Иду за тобой!', 1600); if (cursor) followTo(cursor); }
+    async function goHome() {
+      state = 'returning'; const h = homePos(); await moveTo(h.x, h.y, trip(h));
+      if (state === 'returning') { state = 'home'; setFace(-1); }
+    }
+    function followTo(c) {
+      const { w, h } = petSize(), cx = pos.x + w / 2, cy = pos.y + h / 2;
+      const dx = cx - c.x, dy = cy - c.y, d = Math.hypot(dx, dy) || 1, D = 95;
+      if (d <= D + 12) { if (!moving) faceTo(c.x); return; }
+      const tx = clamp(c.x + dx / d * D - w / 2, 4, window.innerWidth - w - 4);
+      const ty = clamp(c.y + dy / d * D - h / 2, 4, window.innerHeight - h - 4);
+      steer(tx, ty, 260);
+    }
+
+    /* ---------- живое поведение ---------- */
+    function trackHead() {
+      if (sleeping || state === 'inside' || !cursor || leanOn) return;
+      const { w, h } = petSize(), hx = pos.x + (face > 0 ? .72 : .28) * w, hy = pos.y + .4 * h;
+      const dx = cursor.x - hx, dy = cursor.y - hy;
+      if (!moving && (state === 'home' || state === 'follow') && Math.abs(dx) > 40) setFace(dx > 0 ? 1 : -1);
+      setHead(clamp(Math.atan2(dy, Math.max(20, Math.abs(dx))) * 57.3, -30, 22) * .7);
+    }
+    function idleTick() {
+      later(idleTick, rand(7000, 13000));
+      if (state !== 'home' || sleeping || menuOpen || moving || !bubble.hidden) return;
+      const a = ['look', 'peek', 'scratch', 'flick'][Math.floor(Math.random() * 4)];
+      if (a === 'peek') { setFace(1); flash(pet, 'peek', 1600); later(() => { if (state === 'home' && !moving) setFace(-1); }, 1700); }
+      else flash(pet, a, a === 'scratch' ? 1100 : 1800);
+    }
+    function sleep() {
+      if (!(state === 'home' || state === 'follow') || moving || menuOpen) { tSleep = later(sleep, 10000); return; }
+      sleeping = true; pet.classList.add('sleep'); setHead(0); hideBubble();
+    }
+    function wake() { if (!sleeping) return; sleeping = false; pet.classList.remove('sleep'); flash(pet, 'stretch', 800); }
+    function activity() {
+      const now = Date.now(); if (now - lastAct < 400 && !sleeping) return; lastAct = now;
+      wake(); cancel(tSleep); tSleep = later(sleep, 60000);
+    }
+    /* реакция на ответ на странице; text — своя фраза вместо стандартной */
+    function react(kind, text) {
+      activity();
+      if (state === 'inside') { flash(ship, kind === 'right' ? 'ok' : 'bad', 900); return; }
+      if (busy()) return;
+      closeMenu();
+      if (kind === 'right') { flash(pet, 'joy', 750); say(esc(text || pick(RIGHT)), text ? 2800 : 1800); }
+      else { flash(pet, 'sad', 1400); say(esc(text || pick(WRONG)), text ? 3200 : 2200); }
+    }
+    /* короткий жест без слов: кивнуть, обрадоваться, помахать… */
+    const GEST = { nod: 600, joy: 750, sad: 1400, hop: 450, wave: 2000, look: 1800, peek: 1600, sway: 900 };
+    function gesture(g) {
+      if (!GEST[g] || state === 'inside' || busy() || moving) return false;
+      activity(); flash(pet, g, GEST[g]); return true;
+    }
+    /* data-mx-hit — свой элемент управления страницы без тега button (например, полоса перемотки видео) */
+    const INTERACTIVE = 'a[href], button, input, select, textarea, label, summary, [role="button"], [tabindex]:not([tabindex="-1"]), [data-mx-hit]';
+    /* кнопки и ссылки страницы, которые сейчас на экране, с их прямоугольниками (меряю один раз на проверку) */
+    function pageHits() {
+      const out = [], vw = window.innerWidth, vh = window.innerHeight;
+      for (const el of document.querySelectorAll(INTERACTIVE)) {
+        if (inUI(el)) continue;
+        const q = el.getBoundingClientRect();
+        if (q.width && q.height && q.bottom > 0 && q.top < vh && q.right > 0 && q.left < vw) out.push([el, q]);
+      }
+      return out;
+    }
+    /* задевает ли прямоугольник видимую кнопку или ссылку страницы — хотя бы краем */
+    function rectBlocked(r, hits = pageHits(), pad = 2) {
+      if (!r.width) return false;
+      const L = r.left - pad, T = r.top - pad, R = r.left + r.width + pad, B = r.top + r.height + pad;
+      for (const [el, q] of hits) {
+        if (q.right <= L || q.left >= R || q.bottom <= T || q.top >= B) continue;
+        if (!document.elementsFromPoint) return true;
+        const x = (Math.max(q.left, L) + Math.min(q.right, R)) / 2, y = (Math.max(q.top, T) + Math.min(q.bottom, B)) / 2;
+        if (document.elementsFromPoint(x, y).some((n) => n === el || el.contains(n))) return true; // не спрятана ли кнопка
+      }
+      return false;
+    }
+    function zoneBlocked(hits) {
+      if (rectBlocked(ship.getBoundingClientRect(), hits)) return true;
+      if (state === 'home' || state === 'returning') { const { w, h } = petSize(); return rectBlocked({ left: pos.x, top: pos.y, width: w, height: h }, hits); }
+      return false;
+    }
+    function updateShy() {
+      if (destroyed) return;
+      const hits = pageHits(), b = zoneBlocked(hits); dock.classList.toggle('mx-shy', b); pet.classList.toggle('mx-shy', b && state !== 'follow');
+      chooseSide(hits);
+    }
+    const inUI = (n) => !!n && (pet.contains(n) || bubble.contains(n) || menu.contains(n) || dock.contains(n));
+    function checkSelection() {
+      if (state === 'inside' || busy() || menuOpen) return;
+      const sel = window.getSelection && window.getSelection(); if (!sel || sel.isCollapsed) { offered = ''; return; }
+      const text = sel.toString().replace(/\s+/g, ' ').trim();
+      if (!text || text === offered || text.length > 40 || text.split(' ').length > 3 || !/[a-zа-яё]/i.test(text)) return;
+      if (inUI(sel.anchorNode && sel.anchorNode.parentElement)) return;
+      offered = text;
+      if (!find(text)) return; // предлагаю объяснить только то, что есть в словаре
+      wake();
+      say(`Объяснить «${esc(text)}»?<div class="mx-acts"><button type="button" class="mx-btn" data-act="yes">Да</button><button type="button" class="mx-btn ghost" data-act="no">Нет</button></div>`, 7000);
+    }
+
+    /* ---------- старт ---------- */
+    const seen = !!store.get('mx-seen'); store.set('mx-seen', '1');
+    const greeting = seen ? AGAIN : GREET;
+    setFace(-1); setHead(0);
+    if (store.get('mx-inside')) {
+      state = 'inside'; pet.classList.add('mx-hidden'); ship.classList.add('home'); pos = doorPos(); render();
+      later(() => { if (state === 'inside') { flash(ship, 'ping', 900); say(esc(INSIDE_HI), 4500); } }, 700);
+    }
+    else if (!seen) { state = 'entering'; pet.classList.add('mx-hidden'); pos = doorPos(); render(); later(() => enterFromShip(true), 700); }
+    else { state = 'home'; pos = homePos(); render(); later(() => { if (state === 'home') { flash(pet, 'wave', 2000); say(esc(greeting), 4500); } }, 600); }
+    later(idleTick, 9000);
+
+    const off = [];
+    if (opt.listen) {
+      const on = (t, ev, fn, o) => { t.addEventListener(ev, fn, o); off.push(() => t.removeEventListener(ev, fn, o)); };
+      let tick = 0, hiddenAt = 0;
+      on(document, 'mousemove', (e) => {
+        cursor = { x: e.clientX, y: e.clientY }; activity();
+        if (!tick) tick = requestAnimationFrame(() => { tick = 0; if (state === 'follow' && !menuOpen) followTo(cursor); trackHead(); });
+      }, { passive: true });
+      on(document, 'pointerdown', (e) => {
+        activity();
+        if (menuOpen && !inUI(e.target)) closeMenu();
+        if (e.pointerType !== 'mouse' && state === 'follow' && !inUI(e.target)) { cursor = { x: e.clientX, y: e.clientY }; followTo(cursor); }
+      }, { passive: true });
+      on(document, 'keydown', (e) => { activity(); if (e.key === 'Escape') { closeMenu(); hideBubble(); } });
+      let shyTick = 0;
+      const shySoon = () => { if (!shyTick) shyTick = requestAnimationFrame(() => { shyTick = 0; updateShy(); }); };
+      on(document, 'pointerup', () => later(updateShy, 400), { passive: true });
+      const shyLoop = () => { updateShy(); later(shyLoop, 1200); }; later(shyLoop, 300);
+      on(window, 'scroll', () => {
+        activity(); shySoon();
+        if ((state === 'home' || state === 'follow') && !moving && !sleeping && !pet.classList.contains('sway')) flash(pet, 'sway', 900);
+      }, { passive: true });
+      on(document, 'input', (e) => {
+        const t = e.target; if (inUI(t) || !t.matches || !t.matches('input, textarea, [contenteditable]')) return;
+        activity();
+        if (!(state === 'home' || state === 'follow') || moving) return;
+        const r = t.getBoundingClientRect(); faceTo(r.left + r.width / 2);
+        const { w, h } = petSize();
+        setHead(clamp(Math.atan2(r.top + r.height / 2 - (pos.y + .4 * h), Math.max(20, Math.abs(r.left + r.width / 2 - pos.x - w / 2))) * 57.3, -30, 22) * .7);
+        leanOn = true; pet.classList.add('lean');
+        cancel(tLean); tLean = later(() => { leanOn = false; pet.classList.remove('lean'); }, 1400);
+      });
+      on(document, 'mouseup', () => later(checkSelection, 20));
+      on(document, 'touchend', () => later(checkSelection, 350), { passive: true });
+      on(document, 'selectionchange', () => { cancel(on.selT); on.selT = later(checkSelection, 700); });
+      on(document, 'visibilitychange', () => {
+        if (document.hidden) { hiddenAt = Date.now(); return; }
+        if (hiddenAt && Date.now() - hiddenAt > 5000) {
+          if (state === 'inside') flash(ship, 'ok', 900);
+          else if (!busy()) { wake(); flash(pet, 'hop', 450); say('Я тут сторожил.', 2400); }
+        }
+      });
+      on(window, 'resize', () => {
+        shySoon();
+        if (state === 'home') { pos = homePos(); render(); }
+        else if (state === 'inside') { pos = doorPos(); render(); }
+        else render();
+      });
+      const pb = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+      if (pb < 120) document.body.style.paddingBottom = '120px';
+      document.documentElement.style.scrollPaddingBottom = '120px';
+      tSleep = later(sleep, 60000);
+    }
+
+    return {
+      say: (text, ms) => say(esc(text), ms),
+      bubbleBox: (text, side) => bubbleBox(esc(text), side),
+      react, explain, goInside, comeOut, startFollow, stopFollow: goHome,
+      hint: giveHint, quiz: startQuiz, answer, gesture, findTerm: find, terms: dict,
+      get blitz() { return quiz; },
+      get state() { return state; },
+      greeting,
+      el: { pet, ship, menu, bubble },
+      destroy() {
+        destroyed = true; timers.forEach(clearTimeout); timers.clear(); cancelAnimationFrame(raf);
+        off.forEach((f) => f()); dock.remove(); pet.remove(); bubble.remove(); menu.remove();
+      }
+    };
+  }
+
+  window.createMascot = createMascot;
+  window.MascotTerms = { TERMS, findTerm, memStore, prep, finder };
+  /* страница может заранее задать window.MASCOT_OPTIONS: { terms, hint, topic, suggest, termOpen } */
+  const init = () => { if (!window.Mascot) window.Mascot = createMascot(Object.assign({ store: localStore, listen: true }, window.MASCOT_OPTIONS || {})); };
+  if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+<!-- КСЕНОН: конец -->
+
+<script>
+  /* Ксенон на главной: при повторном заходе предлагает выбрать инструмент */
+  setTimeout(() => { if (window.Mascot && Mascot.greeting !== 'С возвращением!') return; if (window.Mascot && Mascot.state === 'home') Mascot.say('Выбери, с чего начнём.', 3200); }, 900);
+
+  /* ---------- 3 теста (консоль браузера и window.TEST_RESULTS) ---------- */
+  const T = [
+    ['В меню 7 инструментов', () => document.querySelectorAll('#gkMenu .gk-link').length === 7],
+    ['Карточки разбиты на 3 группы', () => document.querySelectorAll('#groups .group').length === 3 && document.querySelectorAll('#groups .tool').length === 7],
+    ['«Продолжить» скрыт, если ничего не открывали', () => {
+      let had = null; try { had = localStorage.getItem('gk-last'); } catch (e) {}
+      return had ? !document.getElementById('cont').hidden : document.getElementById('cont').hidden;
+    }]
+  ];
+  window.TEST_RESULTS = T.map(([name, fn]) => { let ok = false; try { ok = !!fn(); } catch (e) { console.error(e); } console[ok ? 'log' : 'error']((ok ? 'PASS ' : 'FAIL ') + name); return { name, ok }; });
+</script>
+</body>
+</html>

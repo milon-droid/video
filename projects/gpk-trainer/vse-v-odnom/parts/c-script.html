@@ -1,0 +1,1195 @@
+
+<!-- Видео «Путь дела в суде» (MP4, base64). Вставляет build.py. -->
+<script type="text/plain" id="vdata">__VIDEO_B64__</script>
+<script type="text/plain" id="vdataw">__VIDEO_W_B64__</script>
+<script>
+(() => {
+'use strict';
+/* ================= общее ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const T = (s) => (window.I18N ? window.I18N.t(s) : s);   // перевод на выбранный язык (Қазақша / Русский)
+const reduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const shuffle = (a) => { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+const goTo = (el, block = 'start') => { if (el) el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block }); };
+
+/* Тесты: каждый раздел добавляет свои в window.TEST_RESULTS (и пишет в консоль) */
+const RESULTS = window.TEST_RESULTS = [];
+function tests(group, list) {
+  list.forEach(([name, fn]) => {
+    let ok = false; try { ok = !!fn(); } catch (e) { console.error(e); }
+    console[ok ? 'log' : 'error'](`${ok ? 'PASS' : 'FAIL'} [${group}] ${name}`);
+    RESULTS.push({ group, name, ok });
+  });
+}
+/* Раздел запускается отдельно: ошибка в одном не ломает остальные */
+function mod(name, fn) {
+  try { fn(); } catch (e) { console.error(`[${name}]`, e); RESULTS.push({ group: name, name: 'раздел запустился', ok: false }); }
+}
+
+/* Отметки «пройдено» на маршруте (только в этом браузере) */
+const progress = {
+  key: 'gpp-done',
+  get() { try { return JSON.parse(store.get(this.key) || '{}') || {}; } catch (e) { return {}; } },
+  mark(k) { const d = this.get(); if (!d[k]) { d[k] = 1; store.set(this.key, JSON.stringify(d)); } this.paint(); },
+  paint() { const d = this.get(); $$('.route li[data-k]').forEach((li) => li.classList.toggle('done', !!d[li.dataset.k] && !!li.querySelector('.ok'))); }
+};
+
+/* Ксенон (блок из maskot.html, вставляется в конец страницы): реакции на действия на странице */
+const mx = (fn) => { try { if (window.Mascot) fn(window.Mascot); } catch (e) { console.error('[Ксенон]', e); } };
+
+/* ================= шапка: меню и подсветка раздела ================= */
+mod('Меню', () => {
+  const nav = $('#nav'), burger = $('#burger');
+  const setOpen = (o) => { nav.classList.toggle('open', o); burger.setAttribute('aria-expanded', String(o)); burger.setAttribute('aria-label', o ? 'Закрыть меню' : 'Открыть меню'); };
+  burger.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!nav.classList.contains('open')); });
+  $$('.nav-links a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  document.addEventListener('click', (e) => { if (!nav.contains(e.target)) setOpen(false); });
+
+  const links = new Map($$('.nav-links a').map((a) => [a.getAttribute('href').slice(1), a]));
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((ents) => ents.forEach((e) => {
+      if (!e.isIntersecting) return;
+      links.forEach((a) => a.classList.remove('on'));
+      const a = links.get(e.target.id); if (a) a.classList.add('on');
+    }), { rootMargin: '-45% 0px -50% 0px' });
+    $$('[data-spy]').forEach((s) => io.observe(s));
+  }
+  let raf = 0;
+  const onScroll = () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      nav.style.setProperty('--sp', max > 0 ? Math.min(1, scrollY / max).toFixed(4) : '0');
+    });
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+});
+
+/* ================= видео на первом экране ================= */
+mod('Видео', () => {
+  const v = $('#vid'), big = $('#vBig'), bs = $('#vSound'), bp = $('#vPlay'), hint = $('#vHint');
+  const seek = $('#vSeek'), wrap = seek.parentElement, tip = $('#vTip'), cur = $('#vCur'), durEl = $('.vdur'), fx = $('#vTap');
+  const back = $('#vBack'), fwd = $('#vFwd'), sel = $('#vStep'), prevB = $('#vPrevStep'), nextB = $('#vNextStep');
+  const scr = $('.screen'), full = $('#vFull'), fail = $('#vFail'), steps = $('.vsteps'), row = $('.vrow'), home = steps.parentElement;
+  const wideMq = matchMedia('(min-width: 861px)'); // компьютер: монитор и горизонтальное видео
+  const IC = {
+    on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+    off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 5 6M22 9l-5 6"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+    full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    exit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>'
+  };
+  let ready = false, meta = false, userPaused = reduced(), autoPaused = false, visible = true;
+
+  /* шаги ролика: сцена k идёт с 7,5·k секунды (план ролика); кнопки и двойное касание — на 5 секунд */
+  const STEPS = [[0, 'ГПК РК'], [7.5, 'Куда подать'], [15, 'Иск'], [22.5, 'Проверка иска'], [30, 'Представитель'], [37.5, 'Доказательства'], [45, 'Заседание'], [52.5, 'Апелляция']];
+  const SKIP = 5, LAST = STEPS.length - 1, DOUBLE = 300, REPLAY = 2;
+  const dur = () => (isFinite(v.duration) && v.duration > 0 ? v.duration : 60);
+  const fmt = (t) => { const x = Math.max(0, Math.floor(t + 1e-6)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
+  const stepAt = (t) => { let k = 0; STEPS.forEach(([s], i) => { if (t + .05 >= s) k = i; }); return k; };
+  const longName = (k) => (k ? `Шаг ${k} из ${LAST} · ${STEPS[k][1]}` : `Начало · ${STEPS[0][1]}`);
+  const shortName = (k) => (k ? `Шаг ${k} · ${STEPS[k][1]}` : 'Начало');
+  const skipTo = (t, d, by) => Math.min(Math.max(0, t + by), Math.max(0, d - .1));
+  const prevStart = (t) => { const k = stepAt(t); return k && t - STEPS[k][0] < REPLAY ? STEPS[k - 1][0] : STEPS[k][0]; };
+  const nextStart = (t) => { const k = stepAt(t); return k < LAST ? STEPS[k + 1][0] : 0; };
+  const makeTaps = () => { let at = -1e9, was = ''; return (now, side) => { const dbl = side !== 'mid' && side === was && now - at < DOUBLE; at = now; was = side; return dbl; }; };
+  const keyTo = (key, t, d) => (key === 'ArrowLeft' ? skipTo(t, d, -SKIP) : key === 'ArrowRight' ? skipTo(t, d, SKIP) : null);
+  const pickMode = (wide, hasTall, hasWide) => (wide ? (hasWide ? 'wide' : 'tall') : (hasTall ? 'tall' : 'wide'));
+  const inBar = (screenW, wide) => wide && screenW >= 600; // шаги в панели монитора, если она не уже 600 px
+
+  const paint = () => {
+    bs.innerHTML = v.muted ? IC.off : IC.on; bs.setAttribute('aria-label', v.muted ? 'Включить звук' : 'Выключить звук');
+    bp.innerHTML = v.paused ? IC.play : IC.pause; bp.setAttribute('aria-label', v.paused ? 'Смотреть' : 'Пауза');
+    big.hidden = !ready || !v.paused || autoPaused || !fail.hidden; // видео не открылось — вместо кнопки подсказка
+    hint.hidden = !v.muted || v.paused; bs.classList.toggle('ask', !hint.hidden);
+    [seek, back, fwd, sel, prevB, nextB].forEach((el) => { el.disabled = !meta; });
+  };
+  let scrubbing = false, shownStep = -1;
+  const show = (t) => { // полоса, время, шаг — без перемотки
+    const d = dur(), k = stepAt(t);
+    seek.max = String(d); if (!scrubbing) seek.value = String(t);
+    seek.style.setProperty('--f', Math.min(1, Math.max(0, t / d)).toFixed(4));
+    cur.textContent = fmt(t);
+    seek.setAttribute('aria-valuetext', `${fmt(t)} из ${fmt(d)}, ${longName(k)}`);
+    if (k !== shownStep) { shownStep = k; sel.value = String(k); }
+    const lbl = k && t - STEPS[k][0] < REPLAY ? 'Предыдущий шаг' : 'Этот шаг сначала';
+    if (prevB.title !== lbl) { prevB.title = lbl; prevB.setAttribute('aria-label', lbl); }
+  };
+  let tipTimer = 0;
+  const tipAt = (t, ms) => { // подсказка над полосой: время и шаг
+    clearTimeout(tipTimer); tip.hidden = false;
+    const k = stepAt(t); // на узком кадре название шага скрыто (.tn) — оно видно в списке шагов
+    tip.innerHTML = `${fmt(t)} · ${k ? `Шаг ${k}<span class="tn"> · ${esc(STEPS[k][1])}</span>` : esc(shortName(0))}`;
+    const W = wrap.offsetWidth, w = tip.offsetWidth, x = 7 + (W - 14) * Math.min(1, Math.max(0, t / dur()));
+    tip.style.left = Math.round(Math.min(Math.max(0, x - w / 2), Math.max(0, W - w))) + 'px';
+    if (ms) tipTimer = setTimeout(() => { if (!scrubbing) tip.hidden = true; }, ms);
+  };
+  const go = (t) => { // перемотка не меняет «идёт / пауза»
+    if (!meta) return;
+    v.currentTime = Math.min(Math.max(0, t), Math.max(0, dur() - .1));
+    show(v.currentTime); tipAt(v.currentTime, 1100);
+  };
+  const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => { userPaused = true; paint(); }); };
+  const toggle = () => { if (v.paused) { userPaused = false; autoPaused = false; play(); } else { userPaused = true; v.pause(); } paint(); };
+  ['play', 'pause', 'volumechange'].forEach((ev) => v.addEventListener(ev, paint));
+  ['timeupdate', 'seeked'].forEach((ev) => v.addEventListener(ev, () => { if (!scrubbing) show(v.currentTime); }));
+  v.addEventListener('loadedmetadata', () => { meta = true; durEl.textContent = ' / ' + fmt(dur()); show(v.currentTime); paint(); });
+  let cheered = false;
+  bs.addEventListener('click', () => {
+    v.muted = !v.muted; if (!v.muted && v.paused) { userPaused = false; play(); } paint();
+    if (!v.muted && !cheered) { cheered = true; mx((m) => { m.gesture('joy'); m.say('Со звуком понятнее!', 2200); }); }
+  });
+  bp.addEventListener('click', toggle);
+  back.addEventListener('click', () => go(skipTo(v.currentTime, dur(), -SKIP)));
+  fwd.addEventListener('click', () => go(skipTo(v.currentTime, dur(), SKIP)));
+
+  /* список шагов и «‹ ›» */
+  sel.innerHTML = STEPS.map((s, k) => `<option value="${k}">${esc(longName(k))}</option>`).join('');
+  const nod = () => mx((m) => m.gesture('nod'));
+  sel.addEventListener('change', () => { go(STEPS[+sel.value][0]); nod(); });
+  prevB.addEventListener('click', () => { go(prevStart(v.currentTime)); nod(); });
+  nextB.addEventListener('click', () => { go(nextStart(v.currentTime)); nod(); });
+
+  /* полоса: отметки шагов; палец и мышь — своя обработка (одинаково во всех браузерах), клавиши — сама полоса */
+  STEPS.slice(1).forEach(([s]) => { const i = document.createElement('i'); i.className = 'vtick'; i.style.left = `calc(7px + (100% - 14px) * ${(s / 60).toFixed(4)})`; wrap.appendChild(i); });
+  const fromX = (x) => { const r = wrap.getBoundingClientRect(); return Math.min(1, Math.max(0, (x - r.left - 7) / Math.max(1, r.width - 14))) * dur(); };
+  const scrub = (t) => { scrubbing = true; seek.value = String(t); v.currentTime = Math.min(t, dur() - .1); show(t); tipAt(t); };
+  const release = () => { scrubbing = false; wrap.classList.remove('drag'); show(v.currentTime); tipAt(v.currentTime, 800); };
+  let drag = null;
+  wrap.addEventListener('pointerdown', (e) => {
+    if (!meta || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault(); drag = e.pointerId; wrap.classList.add('drag');
+    try { wrap.setPointerCapture(drag); } catch (_) {}
+    try { seek.focus({ preventScroll: true }); } catch (_) {}
+    scrub(fromX(e.clientX));
+  });
+  wrap.addEventListener('pointermove', (e) => {
+    if (drag !== null) { if (e.pointerId === drag) scrub(fromX(e.clientX)); return; }
+    if (e.pointerType === 'mouse' && meta) tipAt(fromX(e.clientX)); // наведение мышью: куда попаду
+  });
+  const endDrag = (e) => { if (drag === null || e.pointerId !== drag) return; drag = null; release(); };
+  wrap.addEventListener('pointerup', endDrag); wrap.addEventListener('pointercancel', endDrag);
+  // палец на полосе — только перемотка: браузер не прокручивает страницу и не «бросает» жест, поэтому следующее касание кнопки не теряется
+  ['touchstart', 'touchmove'].forEach((ev) => wrap.addEventListener(ev, (e) => { if (meta && e.cancelable) e.preventDefault(); }, { passive: false }));
+  wrap.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && drag === null) { clearTimeout(tipTimer); tip.hidden = true; } });
+  seek.addEventListener('input', () => scrub(+seek.value));
+  seek.addEventListener('keydown', (e) => { // с клавиатуры — те же шаги: 5 секунд, шаг ролика, начало и конец
+    const t = v.currentTime, k = e.key;
+    const to = k === 'ArrowLeft' || k === 'ArrowDown' ? skipTo(t, dur(), -SKIP) : k === 'ArrowRight' || k === 'ArrowUp' ? skipTo(t, dur(), SKIP)
+      : k === 'PageDown' ? prevStart(t) : k === 'PageUp' ? nextStart(t) : k === 'Home' ? 0 : k === 'End' ? dur() - .1 : null;
+    if (to === null || !meta) return;
+    e.preventDefault(); go(to);
+  });
+  seek.addEventListener('change', release);
+  seek.addEventListener('blur', () => { if (drag === null) { scrubbing = false; tip.hidden = true; } });
+
+  /* касание видео: одно — пауза / просмотр; два быстрых слева или справа — на 5 секунд назад или вперёд */
+  const isDouble = makeTaps(); let single = 0;
+  const fxShow = (side) => { const el = fx.querySelector('.' + side); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); };
+  const onTap = (e) => {
+    if (e.detail === 0 || !meta) { toggle(); return; } // клавиатура или видео ещё не готово — просто пауза / просмотр
+    const r = v.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, side = x < .4 ? 'back' : x > .6 ? 'fwd' : 'mid';
+    clearTimeout(single); single = 0;
+    if (side === 'mid') { toggle(); return; }
+    if (isDouble(performance.now(), side)) { go(skipTo(v.currentTime, dur(), side === 'back' ? -SKIP : SKIP)); fxShow(side); return; }
+    single = setTimeout(() => { single = 0; toggle(); }, DOUBLE);
+  };
+  [v, big].forEach((el) => el.addEventListener('click', onTap)); // мышь — как палец: двойной щелчок слева или справа тоже перематывает
+
+  /* стрелки ← → на компьютере: на 5 секунд, пока видео на экране и курсор не в поле ввода (на полосе — свои клавиши) */
+  document.addEventListener('keydown', (e) => {
+    if (!meta || !visible || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const to = keyTo(e.key, v.currentTime, dur()), tg = e.target;
+    if (to === null || (tg && tg.closest && tg.closest('input, select, textarea, [contenteditable="true"]'))) return;
+    e.preventDefault(); go(to);
+  });
+
+  /* во весь экран (монитор): картинка и панель плеера — на весь экран */
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const fsOn = scr.requestFullscreen || scr.webkitRequestFullscreen, fsOff = document.exitFullscreen || document.webkitExitFullscreen;
+  const paintFull = () => { const on = !!fsEl(), l = on ? 'Выйти из полноэкранного режима' : 'Во весь экран'; full.innerHTML = on ? IC.exit : IC.full; full.setAttribute('aria-label', l); full.title = l; };
+  full.hidden = !fsOn;
+  full.addEventListener('click', () => {
+    const r = fsEl() ? fsOff && fsOff.call(document) : fsOn.call(scr);
+    if (r && r.catch) r.catch(() => {});
+  });
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => document.addEventListener(ev, () => { paintFull(); placeSteps(); }));
+  paintFull();
+
+  /* шаги: на мониторе — в панели плеера, если она шире 600 px; иначе — под монитором (на телефоне — над видео) */
+  const placeSteps = () => {
+    const want = inBar(scr.clientWidth, wideMq.matches || !!fsEl());
+    if (want && steps.parentElement !== row) row.insertBefore(steps, bs);
+    else if (!want && steps.parentElement !== home) home.appendChild(steps);
+  };
+  placeSteps();
+  if ('ResizeObserver' in window) new ResizeObserver(placeSteps).observe(scr); else addEventListener('resize', placeSteps);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (!ready) return;
+      if (!visible && !v.paused) { autoPaused = true; v.pause(); }
+      else if (visible && autoPaused) { autoPaused = false; if (!userPaused) play(); }
+      paint();
+    }, { threshold: .25 }).observe(v);
+  }
+  window.VIDEO = { STEPS, stepAt, go, state: () => ({ t: v.currentTime, step: stepAt(v.currentTime), paused: v.paused, meta, mode: window.VIDEO_MODE || '' }) };
+  tests('Видео', [
+    ['«−5 с» и «+5 с»: ровно 5 секунд, не раньше начала и не дальше конца', () =>
+      skipTo(20, 60, -5) === 15 && skipTo(20, 60, 5) === 25 && skipTo(2, 60, -5) === 0 && Math.abs(skipTo(58, 60, 5) - 59.9) < 1e-9 &&
+      keyTo('ArrowLeft', 20, 60) === 15 && keyTo('ArrowRight', 58, 60) === 59.9 && keyTo('ArrowUp', 20, 60) === null && keyTo(' ', 20, 60) === null],
+    ['Шаги: какой идёт сейчас; «›» — следующий, «‹» — этот шаг сначала, в первые 2 с — предыдущий', () =>
+      stepAt(0) === 0 && stepAt(23) === 3 && stepAt(59.9) === 7 && nextStart(23) === 30 && nextStart(55) === 0 &&
+      prevStart(33) === 30 && prevStart(31) === 22.5 && prevStart(1) === 0],
+    ['Полоса: время и шаг в подсказке, 8 шагов в списке, 7 отметок', () =>
+      fmt(0) === '0:00' && fmt(45.6) === '0:45' && fmt(60) === '1:00' && shortName(stepAt(45)) === 'Шаг 6 · Заседание' &&
+      sel.options.length === 8 && sel.options[3].textContent === 'Шаг 3 из 7 · Проверка иска' && wrap.querySelectorAll('.vtick').length === 7],
+    ['Монитор: на компьютере — горизонтальное видео, на телефоне — вертикальное; шаги в панели, если она не уже 600 px', () =>
+      pickMode(true, true, true) === 'wide' && pickMode(false, true, true) === 'tall' && pickMode(true, true, false) === 'tall' && pickMode(false, false, true) === 'wide' &&
+      inBar(800, true) && !inBar(560, true) && !inBar(900, false)],
+    ['Двойное касание: два касания с одной стороны быстрее 0,3 с — перемотка', () => {
+      const t = makeTaps();
+      return !t(1000, 'fwd') && t(1200, 'fwd') && t(1400, 'fwd') && !t(2000, 'back') && !t(2400, 'back') && !t(3000, 'mid') && !t(3100, 'mid') && !t(4000, 'back') && !t(4100, 'fwd');
+    }]
+  ]);
+  paint(); show(0);
+
+  /* Видео лежит в этом же файле: base64 → Blob → адрес для <video>. Компьютер — горизонтальное 16:9, телефон — вертикальное 9:16 */
+  const data = { tall: ($('#vdata').textContent || '').trim(), wide: ($('#vdataw').textContent || '').trim() };
+  const has = (k) => data[k].length > 1000 && data[k].indexOf('__') !== 0;
+  if (!has('tall') && !has('wide')) return;
+  const toBlob = async (b64) => {
+    try { return await (await fetch('data:video/mp4;base64,' + b64)).blob(); }
+    catch (e) {
+      const bin = atob(b64), u = new Uint8Array(bin.length);
+      for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
+      return new Blob([u], { type: 'video/mp4' });
+    }
+  };
+  const urls = {};
+  let mode = '', pendingT = null, failTimer = 0, triedData = false;
+  const showFail = () => { if (!meta) { fail.hidden = false; paint(); } };
+  const use = async (m) => { // смена видео (окно сузили или расширили) сохраняет время и «идёт / пауза»
+    if (m === mode) return;
+    const t = mode ? v.currentTime : 0;
+    mode = m; meta = false; ready = false; paint();
+    try { if (!urls[m]) urls[m] = URL.createObjectURL(await toBlob(data[m])); }
+    catch (e) { console.error('[Видео]', e); urls[m] = 'data:video/mp4;base64,' + data[m]; }
+    if (mode !== m) return;
+    v.poster = v.getAttribute(m === 'wide' ? 'data-poster-wide' : 'data-poster-tall') || '';
+    pendingT = t > 0 ? t : null; triedData = false;
+    v.src = urls[m];
+    ready = true; window.VIDEO_READY = true; window.VIDEO_MODE = m;
+    clearTimeout(failTimer); failTimer = setTimeout(showFail, 8000);
+    if (!userPaused && visible) play();
+    paint();
+  };
+  v.addEventListener('error', () => { // окно не пустило адрес blob: — то же видео прямо из текста файла; не вышло — подсказка
+    if (!mode) return;
+    if (triedData) { showFail(); return; }
+    triedData = true; v.src = 'data:video/mp4;base64,' + data[mode];
+    if (!userPaused && visible) play();
+  });
+  v.addEventListener('loadedmetadata', () => {
+    clearTimeout(failTimer); fail.hidden = true;
+    if (pendingT !== null) { v.currentTime = Math.min(pendingT, dur() - .1); pendingT = null; }
+  });
+  const sync = () => use(pickMode(wideMq.matches, has('tall'), has('wide')));
+  if (wideMq.addEventListener) wideMq.addEventListener('change', sync); else wideMq.addListener(sync);
+  sync();
+});
+
+/* видео на телефоне целиком на первом экране: по высоте — до корабля Ксенона */
+mod('Видео по экрану', () => {
+  const sh = $('.bezel'), scr = sh && sh.querySelector('.screen'), mq = matchMedia('(max-width: 860px)');
+  if (!scr) return;
+  let lastW = 0;
+  const docTop = (n) => { let y = 0; for (; n; n = n.offsetParent) y += n.offsetTop; return y; };
+  const MIN = 150; // уже — кнопки видео тесные
+  const fit = () => {
+    lastW = innerWidth; sh.style.width = '';
+    if (!mq.matches) return;
+    const dock = document.querySelector('.mx-dock');
+    const dockTop = dock ? innerHeight - (parseFloat(getComputedStyle(dock).bottom) || 0) - dock.offsetHeight : innerHeight;
+    const widthFor = (floor) => { // видео заканчивается на 10 px выше floor
+      let w = 0;
+      for (let i = 0; i < 2; i++) {
+        const fixH = sh.offsetHeight - scr.offsetHeight, fixW = sh.offsetWidth - scr.offsetWidth;
+        w = (floor - 10 - docTop(sh) - fixH) * 9 / 16 + fixW;
+        sh.style.width = Math.round(Math.max(MIN, Math.min(innerWidth * .78, 330, w))) + 'px';
+      }
+      return w;
+    };
+    // приветствие Ксенона встаёт слева от него; если оно выше дока — видео заканчивается над приветствием, чтобы облачко не легло на кнопки видео
+    let hi = null; mx((m) => { if (m.bubbleBox && m.greeting) hi = m.bubbleBox(m.greeting, 'left'); });
+    const hiTop = hi && hi.side === 'left' ? hi.top + 4 : dockTop;
+    if (hiTop >= dockTop || widthFor(hiTop) < MIN) widthFor(dockTop); // если видео стало бы мельче 150 px — как раньше, облачко пропустит нажатия
+  };
+  window.fitVideo = fit;
+  document.addEventListener('DOMContentLoaded', fit);
+  addEventListener('resize', () => { if (innerWidth !== lastW) fit(); }); // от прыжков панели браузера при прокрутке размер не меняется
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+});
+
+/* ================= 01 · глоссарий ================= */
+mod('Глоссарий', () => {
+  const TOPICS = ['Участники', 'Доказательства', 'Сроки', 'Обжалование'];
+  /*@TERMS@*/
+  const norm = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-яәғқңөұүһі0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  /* Номера из поля «статья»: «ст. 58–61» → ст58…ст61, «ст. 46, 195» → ст46, ст195, «ст. 73 ч. 2» → ст73, «гл. 3» → гл3 */
+  const refs = (art) => { const kind = /^гл/.test(art) ? 'гл' : 'ст', out = [];
+    art.replace(/ч\.\s*\d+/g, '').replace(/(\d+)\s*[–-]\s*(\d+)|(\d+)/g, (m, a, b, c) => { if (c) out.push(kind + c); else for (let k = +a; k <= +b; k++) out.push(kind + k); return m; });
+    return out; };
+  /* Запрос-номер: «76», «ст. 76», «статья 76», «76-бап», «гл. 3», «3-тарау» → ст76 / гл3; иначе null — обычный поиск по словам */
+  const artRef = (q) => { const m = q.match(/^(?:(ст|статья|статьи|бап|гл|глава|тарау)\s*)?(\d+)(?:\s*(бап|бабы|баптары|тарау|тарауы))?$/);
+    return m ? (/^(гл|глава|тарау)/.test(m[1] || m[3] || '') ? 'гл' : 'ст') + m[2] : null; };
+  const hit = (x, q) => { if (!q) return true; const r = artRef(q);   // номер ищем точно: «76» не находит ст. 176, «40» — ст. 401
+    return r ? refs(x.art).includes(r) : norm(x.t + ' ' + x.d + ' ' + T(x.t) + ' ' + T(x.d)).includes(q); };   // ищем и по-русски, и по-казахски
+  /* Поиск по термину и определению + тема */
+  function filter(query, topic) { const q = norm(query); return TERMS.filter((x) => (!topic || x.topic === topic) && hit(x, q)); }
+  function counts(query) {
+    const q = norm(query), base = TERMS.filter((x) => hit(x, q)), c = { '': base.length };
+    TOPICS.forEach((t) => { c[t] = base.filter((x) => x.topic === t).length; });
+    return c;
+  }
+  function hl(text, q) {
+    const s = esc(text), nq = norm(q); if (!nq || artRef(nq)) return s;
+    const src = text.toLowerCase().replace(/ё/g, 'е');
+    let out = '', i = 0, k;
+    while ((k = src.indexOf(nq, i)) !== -1) { out += esc(text.slice(i, k)) + '<mark>' + esc(text.slice(k, k + nq.length)) + '</mark>'; i = k + nq.length; }
+    return out + esc(text.slice(i));
+  }
+  const LIMIT = 9;
+  let topic = '', expanded = false;
+  const qEl = $('#gl-q'), grid = $('#gl-grid'), more = $('#gl-more');
+  const card = (q) => (x) => `
+    <article class="term">
+      <h3>${hl(T(x.t), q)}</h3>
+      <div class="meta"><span class="tag">${esc(T(x.topic))}</span><span class="art">${artRef(norm(q)) ? `<mark>${esc(T(x.art + ' ГПК РК'))}</mark>` : esc(T(x.art + ' ГПК РК'))}</span></div>
+      <p class="def">${hl(T(x.d), q)}</p>
+      <p class="ex"><b>${T('Пример')}</b>${esc(T(x.ex))}</p>
+    </article>`;
+  function render() {
+    const q = qEl.value, list = filter(q, topic), c = counts(q), filtered = !!norm(q) || !!topic;
+    $('#gl-chips').innerHTML = [['', 'Все'], ...TOPICS.map((t) => [t, t])]
+      .map(([v, l]) => `<button type="button" class="fchip" data-t="${v}" aria-pressed="${v === topic}">${l}<span>${c[v]}</span></button>`).join('');
+    const shown = filtered || expanded ? list : list.slice(0, LIMIT);
+    $('#gl-count').textContent = filtered ? `Найдено: ${list.length} из ${TERMS.length}` : expanded ? `Все ${TERMS.length} терминов` : `Показаны ${shown.length} из ${TERMS.length}`;
+    grid.innerHTML = shown.length ? shown.map(card(q)).join('') : `<p class="empty">${esc(T('Ничего не нашлось. Попробуйте часть слова или другую тему.'))}</p>`;
+    more.hidden = filtered || list.length <= LIMIT;
+    more.textContent = expanded ? 'Свернуть' : `Показать все ${list.length} терминов`;
+  }
+  let seenQ = '', seenT = 0;
+  qEl.addEventListener('input', () => {
+    render();
+    clearTimeout(seenT);
+    seenT = setTimeout(() => { const q = norm(qEl.value); if (!q || q === seenQ) return; seenQ = q; mx((m) => m.gesture(filter(qEl.value, topic).length ? 'nod' : 'sad')); }, 700);
+  });
+  $('#gl-chips').addEventListener('click', (e) => { const b = e.target.closest('.fchip'); if (!b) return; topic = b.dataset.t; render(); });
+  more.addEventListener('click', () => { expanded = !expanded; render(); if (!expanded) goTo($('#gl-count'), 'center'); });
+  if (window.I18N) I18N.on(render);   // карточки с подсветкой переводятся здесь, а не слоем языка
+  window.GLOSSARY = {
+    terms: TERMS,
+    setTopic(t) { topic = t || ''; qEl.value = ''; render(); },
+    search(q) { topic = ''; expanded = false; qEl.value = q; render(); }
+  };
+  render();
+
+  tests('Глоссарий', [
+    ['30 терминов: участники 8, доказательства 8, сроки 7, обжалование 7', () => { const c = counts(''); return TERMS.length === 30 && c['Участники'] === 8 && c['Доказательства'] === 8 && c['Сроки'] === 7 && c['Обжалование'] === 7; }],
+    ['Поиск идёт и по определению: «беспристрастност» → «Отвод»', () => filter('беспристрастност', '').some((x) => x.t === 'Отвод')],
+    ['Тема + поиск: «срок» в теме «Сроки» даёт только термины этой темы', () => { const r = filter('срок', 'Сроки'); return r.length > 0 && r.every((x) => x.topic === 'Сроки'); }],
+    ['У каждого термина есть статья, определение и пример', () => TERMS.every((x) => x.art && x.d && x.ex)],
+    ['Поиск по номеру статьи: «76» → только «Преюдиция» (не ст. 176), «ст. 60» → «Представитель» (ст. 58–61), «ст. 40» → «Отвод» (не ст. 401), «гл. 3» → «Подсудность», «47-бап» → «Истец» и «Ответчик»', () => {
+      const t = (q) => filter(q, '').map((x) => x.t).join('|');
+      return t('76') === 'Преюдиция' && t('ст. 60') === 'Представитель' && t('ст. 40') === 'Отвод' && t('гл. 3') === 'Подсудность' && t('47-бап') === 'Истец|Ответчик' && t('126') === 'Продление срока|Восстановление срока' && t('999') === '';
+    }]
+  ]);
+});
+
+/* ================= 02 · какой суд рассмотрит дело ================= */
+mod('Подсудность', () => {
+  const NOT_MILITARY = ' Военный суд не подходит: дело относится к другому специализированному суду.';
+  const RULES = [
+    { id: 'invest', t: 'Инвестиционный спор с иностранным инвестором', c: 'экономический суд столицы', art: 'ст. 27 ч. 1-2' },
+    { id: 'corporate', t: 'Корпоративный спор', c: 'экономический суд', art: 'ст. 27 ч. 1' },
+    { id: 'business', t: 'Обе стороны — ИП или юрлица', c: 'экономический суд', art: 'ст. 27 ч. 1' },
+    { id: 'minor', t: 'Спор о правах несовершеннолетнего', c: 'суд по делам несовершеннолетних', art: 'ст. 27 ч. 3' },
+    { id: 'military', t: 'Сторона — военнослужащий или воинская часть', c: 'военный суд', art: 'ст. 27 ч. 2' },
+    { id: 'other', t: 'Ни одно правило не подошло', c: 'районный (городской) суд', art: 'ст. 26' }
+  ];
+  /* Родовая подсудность: правила по порядку, срабатывает первое подходящее */
+  function court({ kind = 'other', business = false, military = false }) {
+    const tail = military ? NOT_MILITARY : '';
+    if (kind === 'invest') return { rule: 'invest', court: 'Специализированный межрайонный экономический суд столицы', art: 'ст. 27 ч. 1-2',
+      why: 'Инвестиционные споры с участием иностранного инвестора закон отнёс к экономическому суду столицы.' + tail };
+    if (kind === 'corporate') return { rule: 'corporate', court: 'Специализированный межрайонный экономический суд', art: 'ст. 27 ч. 1',
+      why: 'Корпоративные споры рассматривает экономический суд — даже если участник обычный гражданин.' + tail };
+    if (business) return { rule: 'business', court: 'Специализированный межрайонный экономический суд', art: 'ст. 27 ч. 1',
+      why: 'Споры, где обе стороны — ИП или юрлица, рассматривает экономический суд.' + tail };
+    if (kind === 'minor') return { rule: 'minor', court: 'Специализированный межрайонный суд по делам несовершеннолетних', art: 'ст. 27 ч. 3',
+      why: 'Споры, затрагивающие права и законные интересы несовершеннолетних, рассматривает суд по делам несовершеннолетних.' + tail,
+      note: 'По ходатайству законных представителей ребёнка дело может рассмотреть районный (городской) суд по месту жительства ребёнка — кроме судов столицы, городов республиканского значения и областных центров. Ходатайство подают до окончания подготовки дела к судебному разбирательству (ст. 27 ч. 3).' };   // ст. 27 ч. 3, последний абзац
+    if (military) return { rule: 'military', court: 'Военный суд', art: 'ст. 27 ч. 2',
+      why: 'Одна из сторон — военнослужащий или воинская часть, а дело не относится к другому специализированному суду.' };
+    return { rule: 'other', court: 'Районный (городской) суд', art: 'ст. 26',
+      why: 'Районные (городские) суды рассматривают все гражданские дела, кроме отнесённых к специализированным судам.' };
+  }
+  const f = $('#rd-form'), res = $('#rd-res');
+  let last = '';
+  function render() {
+    const c = court({ kind: f.kind.value, business: f.business.checked, military: f.military.checked });
+    const at = RULES.findIndex((r) => r.id === c.rule);
+    res.innerHTML = `
+      <p class="lbl" style="margin:0">Дело рассмотрит</p>
+      <h3>${esc(c.court)}</h3>
+      <span class="art">${esc(c.art)} ГПК РК</span>
+      <p class="why"><b>Почему:</b> ${esc(c.why)}</p>
+      ${c.note ? `<p class="why rd-note"><b>Можно иначе:</b> ${esc(c.note)}</p>` : ''}
+      <p class="lbl" style="margin:8px 0 0">Правила — по порядку</p>
+      <ol class="ladder">${RULES.map((r, k) => `<li class="${k < at ? 'skip' : k === at ? 'hit' : ''}"><i>${k < 5 ? k + 1 : '—'}</i><span class="t">${k < 5 ? esc(r.t) : 'Иначе'} → ${esc(r.c)}</span><span class="a">${esc(r.art)}</span></li>`).join('')}</ol>`;
+    if (last && last !== c.rule) { res.classList.remove('flash'); void res.offsetWidth; res.classList.add('flash'); mx((m) => m.gesture('nod')); }
+    last = c.rule;
+  }
+  f.addEventListener('change', render);
+  render();
+
+  tests('Подсудность', [
+    ['Иной спор → районный (городской) суд, ст. 26', () => court({ kind: 'other' }).art === 'ст. 26'],
+    ['Спор о правах несовершеннолетнего → суд по делам несовершеннолетних, ст. 27 ч. 3, и примечание о ходатайстве; у других правил примечания нет', () => court({ kind: 'minor' }).art === 'ст. 27 ч. 3' && /ходатайству законных представителей/.test(court({ kind: 'minor' }).note) && !court({ kind: 'other' }).note],
+    ['Обе стороны ИП / юрлица → экономический суд, ст. 27 ч. 1; инвестиционный спор → суд столицы, ст. 27 ч. 1-2', () => court({ business: true }).art === 'ст. 27 ч. 1' && court({ kind: 'invest', business: true }).art === 'ст. 27 ч. 1-2'],
+    ['Военнослужащий → военный суд, но в споре о правах несовершеннолетнего — суд по делам несовершеннолетних', () => court({ military: true }).art === 'ст. 27 ч. 2' && court({ kind: 'minor', military: true }).art === 'ст. 27 ч. 3'],
+    ['Срабатывает первое правило по порядку: корпоративный спор между юрлицами → правило 2', () => court({ kind: 'corporate', business: true }).rule === 'corporate']
+  ]);
+});
+
+/* ================= 03 · готов ли иск (ст. 148) ================= */
+mod('Иск', () => {
+  /*@ITEMS@*/
+  const f = $('#ck-form'), checked = new Set(), ring = $('#ck-ring');
+  let prevIds = null, shown = 0, anim = 0;
+  const readOpts = () => ({ plaintiff: f.plaintiff.value, rep: f.rep.checked, money: f.money.checked, pretrial: f.pretrial.checked, peace: f.peace.checked });
+  const pctOf = (r) => r.total ? Math.round(r.done / r.total * 100) : 0;
+  function render() {
+    const s = readOpts(), r = status(s, checked);
+    const appeared = prevIds ? r.visible.filter((x) => !prevIds.has(x.id)).map((x) => x.id) : [];
+    prevIds = new Set(r.visible.map((x) => x.id));
+    $('#ck-items').innerHTML = r.visible.map((x, i) => `
+      <li class="ck-item${appeared.includes(x.id) ? ' new' : ''}"><label>
+        <input type="checkbox" data-id="${x.id}"${checked.has(x.id) ? ' checked' : ''}>
+        <span><b>${i + 1}. ${esc(x.title)}${appeared.includes(x.id) ? '<span class="newtag">новый пункт</span>' : ''}</b><small>${esc(x.hint(s))}</small></span>
+        <span class="art">ст. 148 ${esc(x.art)}</span>
+      </label></li>`).join('');
+    side(r);
+  }
+  function countTo(target) {
+    cancelAnimationFrame(anim);
+    const el = $('#ck-pct'), from = shown;
+    if (reduced() || from === target) { shown = target; el.textContent = target + '%'; return; }
+    const t0 = performance.now(), dur = 750;
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4);
+      shown = Math.round(from + (target - from) * e); el.textContent = shown + '%';
+      if (p < 1) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  }
+  function side(r) {
+    const pct = pctOf(r), full = r.total > 0 && r.done === r.total;
+    $('#ck-fg').style.strokeDashoffset = String(100 - pct);
+    ring.classList.toggle('zero', pct === 0);
+    ring.classList.toggle('full', full);
+    ring.setAttribute('aria-valuenow', String(pct));
+    countTo(pct);
+    $('#ck-done').textContent = `Готово ${r.done} из ${r.total}`;
+    $('#ck-side').classList.toggle('full', full);
+    $('#ck-miss').innerHTML = full ? '<p class="ck-ok">✓ Иск по ст. 148 заполнен</p>'
+      : `<p class="lbl">Не хватает</p><ul class="miss">${r.missing.map((x) => `<li><span>${esc(x.title)}</span><span>${esc(x.art)}</span></li>`).join('')}</ul>`;
+    if (full) progress.mark('claim');
+    if (full && !wasFull && touched) mx((m) => m.react('right', 'Иск по ст. 148 готов!'));
+    wasFull = full;
+  }
+  let wasFull = false, touched = false;
+  window.CLAIM = { missing() { const o = readOpts(); return status(o, checked).missing.map((x) => ({ id: x.id, title: x.title, art: x.art, hint: x.hint(o) })); } };
+  $('#ck-items').addEventListener('change', (e) => {
+    const id = e.target.dataset.id; if (!id) return;
+    touched = true;
+    e.target.checked ? checked.add(id) : checked.delete(id);
+    side(status(readOpts(), checked));
+  });
+  f.addEventListener('change', render);
+  $('#ck-reset').addEventListener('click', () => { checked.clear(); render(); });
+  render();
+
+  const base = { plaintiff: 'person', rep: false, money: true, pretrial: false, peace: false };
+  const ids = (s) => status(s, new Set()).visible.map((x) => x.id);
+  tests('Иск', [
+    ['Всё отмечено → готово M из M, недостающих нет', () => { const r = status(base, new Set(ITEMS.map((x) => x.id))); return r.done === r.total && r.total === 9 && r.missing.length === 0; }],
+    ['Ничего не отмечено → 0 из M, в списке недостающих все пункты', () => { const r = status(base, new Set()); return r.done === 0 && r.missing.length === r.total; }],
+    ['Включён представитель → появились «Данные представителя» и «Ссылка на норму закона»', () => { const off = ids(base), on = ids({ ...base, rep: true }); return !off.includes('rep') && !off.includes('norm') && on.includes('rep') && on.includes('norm') && on.length === off.length + 2; }],
+    ['Неденежный иск → пункт «Цена иска и расчёт» скрыт и не считается', () => { const r = status({ ...base, money: false }, new Set(['price'])); return !r.visible.some((x) => x.id === 'price') && r.done === 0; }],
+    ['Истец-юрлицо → подсказка про БИН и банковские реквизиты', () => { const p = ITEMS.find((x) => x.id === 'plaintiff'), h = p.hint({ ...base, plaintiff: 'org' }); return /БИН/.test(h) && /банковские реквизиты/.test(h) && /ИИН/.test(p.hint(base)); }],
+    ['Кольцо: 4 из 9 → 44 %, все 13 пунктов включены → 100 % только когда отмечены все', () => { const all = { plaintiff: 'org', rep: true, money: true, pretrial: true, peace: true }; return pctOf(status(base, new Set(['form', 'court', 'plaintiff', 'defendant']))) === 44 && status(all, new Set()).total === 13 && pctOf(status(all, new Set(ITEMS.map((x) => x.id)))) === 100; }]
+  ]);
+});
+
+/* ================= 04 · калькулятор сроков ================= */
+mod('Сроки', () => {
+  const WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+  const MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  const MS = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  const D = (y, m, d) => new Date(y, m - 1, d);
+  const add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const same = (a, b) => !!a && !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  const fmt =(d) => `${WD[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const parse = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? D(+m[1], +m[2], +m[3]) : null; };
+  const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
+
+  /* Нерабочие дни: сб, вс и праздники РК (Закон «О праздниках в Республике Казахстан», 2026).
+     Праздник выпал на сб или вс → выходной — следующий после праздника рабочий день. 7 января — выходной без переноса.
+     Не учитываем: первый день Курбан айта (дата каждый год своя) и переносы выходных, объявленные на конкретный год. */
+  const FEAST = ['01-01', '01-02', '03-08', '03-21', '03-22', '03-23', '05-01', '05-07', '05-09', '07-06', '10-25', '12-16'];
+  const offYear = new Map();
+  function daysOff(y) {                                            // 'ММ-ДД' нерабочих будних и праздничных дней года y
+    if (offYear.has(y)) return offYear.get(y);
+    // День Конституции перенесён с 30 августа на 15 марта (с 1 июля 2026): в 2026 году не выпал ни тот, ни другой
+    const feast = FEAST.concat(y >= 2027 ? ['03-15'] : [], y <= 2025 ? ['08-30'] : []).sort();
+    const md = (d) => iso(d).slice(5), off = new Set([...feast, '01-07']);
+    for (const f of feast) {
+      const d = D(y, +f.slice(0, 2), +f.slice(3));
+      if (d.getDay() % 6) continue;                                // праздник в будни — переносить нечего
+      let n = add(d, 1);
+      while (n.getDay() % 6 === 0 || off.has(md(n))) n = add(n, 1);
+      off.add(md(n));                                              // следующий после праздника рабочий день — выходной
+    }
+    offYear.set(y, off);
+    return off;
+  }
+  const isWork = (d) => d.getDay() % 6 !== 0 && !daysOff(d.getFullYear()).has(iso(d).slice(5));   // пн–пт, кроме праздников
+
+  /* Главная функция. start — дата события, n — число дней или месяцев, type: 'cal' | 'work' | 'month' */
+  function calcTerm(start, n, type) {
+    const begin = add(start, 1);                                   // ст. 122 ч. 2: со следующего дня
+    const counted = [];
+    if (type === 'work') { for (let d = begin; counted.length < n; d = add(d, 1)) if (isWork(d)) counted.push(d); }
+    else if (type === 'month') {                                   // ст. 123 ч. 2: то же число последнего месяца, нет его — последний день месяца
+      const y = start.getFullYear(), m = start.getMonth() + n;
+      const lastDay = new Date(y, m, Math.min(start.getDate(), new Date(y, m + 1, 0).getDate()));
+      for (let d = begin; d <= lastDay; d = add(d, 1)) counted.push(d);
+    }
+    else for (let k = 0; k < n; k++) counted.push(add(begin, k));
+    const last = counted[counted.length - 1];                      // ст. 123 ч. 2 и 3: последний день периода
+    let end = last; while (!isWork(end)) end = add(end, 1);        // ст. 123 ч. 4: нерабочий → следующий рабочий
+    return { begin, last, end, shifted: !same(end, last), counted };
+  }
+
+  const f = $('#cal-form'), startEl = $('#cal-start'), daysEl = $('#cal-days'), nLbl = $('#cal-n-lbl'), res = $('#cal-res');
+  startEl.value = iso(new Date());
+  function calendar(start, r) {
+    const from = add(start, -((start.getDay() + 6) % 7));          // понедельник недели отсчёта
+    const to = add(r.end, 6 - ((r.end.getDay() + 6) % 7));          // воскресенье недели окончания
+    if (Math.round((r.end - start) / 864e5) > 70) return '<p class="foot">Календарь показываем для сроков до 10 недель.</p>';   // от даты отсчёта до окончания — не больше 70 дней
+    const days = Math.round((to - from) / 864e5) + 1;                                                                           // клеток в сетке: целые недели
+    const num = new Map(r.counted.map((d, k) => [iso(d), k + 1])), today = new Date();
+    let html = '<div class="cal" aria-hidden="true">' + ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'].map((w) => `<span class="h">${w}</span>`).join('');
+    for (let k = 0; k < days; k++) {
+      const d = add(from, k), n = num.get(iso(d));
+      const cls = ['d', d >= start && d <= r.end && 'in', !isWork(d) && 'we', n && 'cnt', same(d, start) && 'st',
+        r.shifted && same(d, r.last) && 'last', same(d, r.end) && 'end', same(d, today) && 'today'].filter(Boolean).join(' ');
+      html += `<span class="${cls}" title="${fmt(d)}">${d.getDate() === 1 || k === 0 ? `<small>${MS[d.getMonth()]}</small>` : ''}${d.getDate()}${n ? `<em>${n}</em>` : ''}</span>`;
+    }
+    return html + `</div><div class="legend">
+      <span><i style="border:1px solid var(--blue)"></i>дата отсчёта</span>
+      <span><i style="background:#0e2219;border:1px solid #1a3d2b"></i>дни срока (номер внизу)</span>
+      <span><i style="background:repeating-linear-gradient(135deg,#1d2a26 0 3px,#08100d 3px 6px)"></i>выходные и праздники</span>
+      ${r.shifted ? '<span><i style="border:1px dashed var(--warn)"></i>последний день периода</span>' : ''}
+      <span><i style="background:var(--accent)"></i>окончание срока</span></div>`;
+  }
+  let shiftKey = '', shiftT = 0, curKey = '', curShift = false;
+  function render(flash) {
+    const start = parse(startEl.value), n = Number(daysEl.value), type = f.type.value, mon = type === 'month', max = mon ? 12 : 365;
+    if (nLbl.dataset.mon !== String(mon)) { nLbl.dataset.mon = mon; nLbl.textContent = mon ? 'Сколько месяцев' : 'Сколько дней'; daysEl.max = max; }
+    if (!start) { res.innerHTML = '<p class="cal-err">Укажите дату, от которой считаем.</p>'; return; }
+    if (!Number.isInteger(n) || n < 1 || n > max) { res.innerHTML = `<p class="cal-err">Введите целое число ${mon ? 'месяцев' : 'дней'} от 1 до ${max}.</p>`; return; }
+    const r = calcTerm(start, n, type), key = iso(start) + '|' + n + '|' + type;
+    curKey = key; curShift = r.shifted;
+    if (flash && r.shifted && key !== shiftKey) {
+      clearTimeout(shiftT);
+      shiftT = setTimeout(() => { if (curKey !== key || !curShift) return; shiftKey = key; mx((m) => { m.gesture('look'); m.say('Выпал выходной — переношу конец срока на рабочий день!', 3000); }); }, 800);
+    }
+    const unit = type === 'work' ? plural(n, 'рабочий день', 'рабочих дня', 'рабочих дней') : mon ? plural(n, 'месяц', 'месяца', 'месяцев') : plural(n, 'календарный день', 'календарных дня', 'календарных дней');
+    res.innerHTML = `
+      <p class="lbl" style="margin:0">Срок истекает</p>
+      <p class="cal-big${flash ? ' flash' : ''}">${fmt(r.end)}</p>
+      <p class="foot" style="font-size:13px">Действие можно совершить до 24:00 этого дня (ст. 123 ч. 5). Если действие совершается прямо в суде — до конца рабочего дня суда (ст. 123 ч. 6).</p>
+      ${r.shifted ? `<p class="cal-shift">Последний день периода — ${fmt(r.last)} — нерабочий, поэтому срок кончается в следующий рабочий день (ст. 123 ч. 4).</p>` : ''}
+      <div class="cal-row"><span>Отсчёт от: <b>${fmt(start)}</b></span><span></span></div>
+      <div class="cal-row"><span>Срок начинается: <b>${fmt(r.begin)}</b></span><span class="art">ст. 122 ч. 2</span></div>
+      ${type === 'work' && !same(r.counted[0], r.begin) ? `<div class="cal-row"><span>Первый рабочий день в счёте: <b>${fmt(r.counted[0])}</b></span><span></span></div>` : ''}
+      <div class="cal-row"><span>Считаем: <b>${n} ${unit}</b></span><span class="art">${mon ? 'ст. 123 ч. 2' : 'ст. 123 ч. 3'}</span></div>
+      <p class="foot cal-note">Учтены праздники Казахстана и выходной за праздник, выпавший на субботу или воскресенье. Не учтены первый день Курбан айта и переносы выходных на конкретный год.</p>
+      ${calendar(start, r)}`;
+  }
+  const edit = (e) => {                                            // перешли на месяцы с числом больше 12 — ставим 1 месяц
+    if (e.target.name === 'type' && e.target.value === 'month' && Number(daysEl.value) > 12) daysEl.value = 1;
+    render(true);
+  };
+  f.addEventListener('input', edit);
+  f.addEventListener('change', edit);
+  $$('.pre', f).forEach((b) => b.addEventListener('click', () => {
+    daysEl.value = b.dataset.days; f.querySelector(`input[name="type"][value="${b.dataset.type}"]`).checked = true; render(true);
+  }));
+  render(false);
+
+  tests('Сроки', [
+    ['Календарные: 10 дней от пт 04.12.2026 → начало сб 05.12, конец пн 14.12 без переноса', () => { const r = calcTerm(D(2026, 12, 4), 10, 'cal'); return same(r.begin, D(2026, 12, 5)) && same(r.end, D(2026, 12, 14)) && !r.shifted; }],
+    ['Последний день — суббота 12.12 → срок кончается в пн 14.12 (ст. 123 ч. 4)', () => { const r = calcTerm(D(2026, 12, 7), 5, 'cal'); return same(r.last, D(2026, 12, 12)) && same(r.end, D(2026, 12, 14)) && r.shifted && $('#cal-res').textContent.includes('до конца рабочего дня суда (ст. 123 ч. 6)'); }],
+    ['Рабочие: 5 дней от пт 04.12.2026 → пт 11.12, сб и вс не считаются', () => { const r = calcTerm(D(2026, 12, 4), 5, 'work'); return same(r.end, D(2026, 12, 11)) && r.counted.every(isWork); }],
+    ['Рабочие: отсчёт от субботы — срок начинается в вс, первый рабочий день — пн 07.12', () => { const r = calcTerm(D(2026, 12, 5), 1, 'work'); return same(r.begin, D(2026, 12, 6)) && same(r.end, D(2026, 12, 7)); }],
+    ['Через Новый год: 3 календарных дня от 30.12.2026 → сб 02.01 (праздник), пн 04.01 — выходной за 2 января → вт 05.01.2027', () => { const r = calcTerm(D(2026, 12, 30), 3, 'cal'); return same(r.last, D(2027, 1, 2)) && same(r.end, D(2027, 1, 5)); }],
+    ['Праздники: 10 календарных от 06.12.2026 → ср 16.12 (День Независимости) → чт 17.12; 5 рабочих от 14.12 → вт 22.12; выходные за Наурыз 24 и 25.03.2026; 7.01 и 15.03.2027 — выходные, 31.08.2026 — рабочий', () => {
+      const a = calcTerm(D(2026, 12, 6), 10, 'cal'), b = calcTerm(D(2026, 12, 14), 5, 'work');
+      return same(a.last, D(2026, 12, 16)) && same(a.end, D(2026, 12, 17)) && same(b.end, D(2026, 12, 22))
+        && !isWork(D(2026, 3, 24)) && !isWork(D(2026, 3, 25)) && isWork(D(2026, 3, 26))
+        && !isWork(D(2027, 1, 7)) && !isWork(D(2027, 3, 15)) && isWork(D(2026, 8, 31));
+    }],
+    ['Месяцы: 1 месяц от сб 31.01.2026 → 31 февраля нет → сб 28.02 → пн 02.03.2026; 1 месяц от 11.12.2026 → пн 11.01.2027 (ст. 123 ч. 2 и 4)', () => {
+      const a = calcTerm(D(2026, 1, 31), 1, 'month'), b = calcTerm(D(2026, 12, 11), 1, 'month');
+      return same(a.last, D(2026, 2, 28)) && same(a.end, D(2026, 3, 2)) && a.shifted && a.counted.length === 28
+        && same(b.last, D(2027, 1, 11)) && same(b.end, D(2027, 1, 11));
+    }],
+    ['Календарик: 63 дня от вс 06.12.2026 и 70 дней от ср 02.12.2026 — показан, 71 день — сообщение «до 10 недель»', () => {
+      const has = (d, n) => calendar(d, calcTerm(d, n, 'cal')).includes('class="cal"');
+      return has(D(2026, 12, 6), 63) && has(D(2026, 12, 2), 70) && !has(D(2026, 12, 2), 71);
+    }]
+  ]);
+});
+
+/* ================= 05 · нужно ли доказывать ================= */
+mod('Доказывание', () => {
+  /*@PROOF_DATA@*/
+  let deck = [], i = 0, pts = 0, log = [], cur = null, tw = null;
+  const intro = $('#pf-intro'), game = $('#pf-game'), result = $('#pf-result'), cardEl = $('#pf-card');
+  function start(list) {
+    stopType();
+    deck = shuffle(list || CARDS); i = 0; pts = 0; log = [];
+    intro.hidden = true; result.hidden = true; game.hidden = false;
+    show(); goTo(game);
+  }
+  function show() {
+    cur = { card: deck[i], d: null, second: null, done: false };
+    const c = cur.card;
+    $('#pf-num').textContent = `${i + 1} / ${deck.length}`;
+    $('#pf-pts').textContent = `${pts} / ${i}`;
+    $('#pf-prog').style.width = (i / deck.length * 100) + '%';
+    $('#pf-case').textContent = c.c;
+    $('#pf-fact').textContent = c.f;
+    $$('[data-d]', cardEl).forEach((b) => { b.disabled = false; b.classList.remove('sel'); });
+    $('#pf-step2').hidden = true; $('#pf-chips').innerHTML = '';
+    $('#pf-fbox').innerHTML = ''; $('#pf-nextBox').hidden = true;
+  }
+  function decide(d) {
+    if (!cur || cur.d) return;
+    cur.d = d;
+    $$('[data-d]', cardEl).forEach((b) => { b.disabled = true; b.classList.toggle('sel', b.dataset.d === d); });
+    if (d === 'prove') { second(null); return; }
+    $('#pf-step2').hidden = false;
+    $('#pf-chips').innerHTML = BKEYS.map((k, n) => `<button type="button" class="bchip" data-b="${k}"><i>${n + 1}</i><span>${esc(BASES[k].t)}<small>${esc(BASES[k].law)}</small></span></button>`).join('');
+    goTo($('#pf-step2'), 'nearest');
+  }
+  function second(v) {
+    if (!cur || !cur.d || cur.done) return;
+    cur.second = v; cur.done = true;
+    const c = cur.card, isProve = c.a === 'prove';
+    const { dOk, sOk, got } = score(c, cur.d, v);
+    pts += got;
+    $('#pf-pts').textContent = `${pts} / ${i + 1}`;
+    log.push({ card: c, d: cur.d, v, dOk, sOk, got });
+    if (cur.d === 'free') {
+      $$('.bchip', cardEl).forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.b === v) b.classList.add(sOk ? 'ok' : 'no');
+        if (!isProve && b.dataset.b === c.a && !sOk) b.classList.add('right');
+      });
+    }
+    const right = isProve ? 'Нужно доказывать: ни одно основание освобождения не подходит.' : `Не нужно доказывать: ${BASES[c.a].t.toLowerCase()}.`;
+    const law = isProve ? 'ст. 72 ГПК РК' : BASES[c.a].law + ' ГПК РК';
+    let cls, title;
+    if (sOk) { cls = 'good'; title = 'Верно'; }
+    else if (dOk) { cls = 'half'; title = 'Верно, что не доказывается, но основание другое'; }
+    else { cls = 'bad'; title = isProve ? 'Этот факт нужно доказывать' : 'Этот факт доказывать не нужно'; }
+    $('#pf-fbox').innerHTML = `<div class="fb pf-fb ${cls}"><div class="fbhead"><h3>${title}</h3><span class="stamp show ${isProve ? 'prove' : 'free'}">${isProve ? 'ДОКАЗЫВАТЬ' : 'НЕ ДОКАЗЫВАЕТСЯ'}</span></div>
+      <p class="ans">${esc(right)}</p>
+      <p class="tw"><span class="sr">${esc(c.e)}</span><span class="tw-out" aria-hidden="true" data-i18n-skip></span><span class="caret" aria-hidden="true"></span></p>
+      <p class="tw-hint">Нажмите на текст, чтобы показать его сразу</p>
+      <span class="art">${esc(law)}</span></div>`;
+    cardFx(cardEl, fxClass(sOk, dOk));
+    mx((m) => m.react(sOk ? 'right' : 'wrong', !sOk && dOk ? 'Почти! Основание другое' : ''));
+    typeText($('#pf-fbox .tw'), c.e, () => { const fb = $('#pf-fbox .fb'); if (fb) fb.classList.add('typed'); });
+    $('#pf-nextBox').hidden = false;
+    $('#pf-next').textContent = i + 1 < deck.length ? 'Дальше →' : 'Итоги →';
+    $('#pf-next').focus({ preventScroll: true });
+    goTo($('#pf-nextBox'), 'nearest');
+  }
+  /* верно — зелёная вспышка; ошибка — тряска с красной вспышкой; основание не то — с жёлтой */
+  const fxClass = (sOk, dOk) => sOk ? 'glow' : dOk ? 'shake half' : 'shake';
+  function cardFx(el, cls) {
+    el.classList.remove('shake', 'half', 'glow');
+    void el.offsetWidth;
+    el.classList.add(...cls.split(' '));
+    el.addEventListener('animationend', function off(e) { if (e.target !== el) return; el.classList.remove('shake', 'half', 'glow'); el.removeEventListener('animationend', off); });
+  }
+  /* печатная машинка: клик по тексту показывает его сразу */
+  let typed = null;   // что напечатано: при смене языка текст меняется на перевод
+  if (window.I18N) I18N.on(() => { stopType(); if (typed && typed.out.isConnected) typed.out.textContent = T(typed.src); });
+  function typeText(box, src, onDone) {
+    stopType();
+    const out = box.querySelector('.tw-out'), text = T(src);
+    typed = { out, src };
+    let n = 0;
+    const finish = () => {
+      clearTimeout(tw && tw.timer);
+      out.textContent = text; box.classList.remove('typing'); tw = null;
+      if (onDone) onDone();
+    };
+    if (reduced()) { finish(); return; }
+    box.classList.add('typing');
+    tw = { timer: 0, finish };
+    box.addEventListener('click', () => { if (tw && tw.finish === finish) finish(); }, { once: true });
+    const tick = () => {
+      n = Math.min(text.length, n + 2);
+      out.textContent = text.slice(0, n);
+      if (n >= text.length) { finish(); return; }
+      const ch = text[n - 1];
+      tw.timer = setTimeout(tick, /[.!?]/.test(ch) ? 220 : /[,:;—)]/.test(ch) ? 110 : 26);
+    };
+    tw.timer = setTimeout(tick, 250);
+  }
+  function stopType() { if (tw) tw.finish(); }
+  function next() {
+    if (!cur || !cur.done) return;
+    stopType(); i++;
+    if (i < deck.length) { show(); goTo(cardEl); } else showResult();
+  }
+  function showResult() {
+    const max = deck.length, pct = Math.round(pts / max * 100);
+    const grade = pct >= 90 ? 'Отлично: основания знаете' : pct >= 70 ? 'Хорошо, но есть что повторить' : pct >= 50 ? 'Стоит повторить ст. 76' : 'Перечитайте ст. 72 и 76';
+    const wrong = log.filter((l) => !l.sOk);
+    const yours = (l) => l.d === 'prove' ? 'нужно доказывать' : `не доказывать: ${BASES[l.v].t.toLowerCase()}`;
+    const rightTxt = (c) => c.a === 'prove' ? 'нужно доказывать (ст. 72)' : `не доказывать: ${BASES[c.a].t.toLowerCase()} (${BASES[c.a].law})`;
+    game.hidden = true; result.hidden = false;
+    mx((m) => m.react(pct >= 70 ? 'right' : 'wrong', `Итог раунда: ${pct}%. ${pct >= 70 ? 'Хорошо!' : 'Разберём ошибки ниже.'}`));
+    result.innerHTML = `
+      <p class="lbl" style="margin:0">Итоги раунда</p>
+      <div class="score"><div class="big">${pct}%</div><div><div class="grade">${grade}</div><div class="foot" style="margin-top:4px">Верно ${pts} из ${max} карточек</div></div></div>
+      ${wrong.length ? `<div><p class="lbl">Разбор ошибок</p><div class="mist">${wrong.map((l) => `
+        <div class="mi"><p class="q">${esc(l.card.c)}</p><p><b>${esc(l.card.f)}</b></p><p class="no">Ваш ответ: ${esc(yours(l))}</p><p class="ok">Верно: ${esc(rightTxt(l.card))}</p><p>${esc(l.card.e)}</p></div>`).join('')}</div></div>` : '<p>Ни одной ошибки — так держать!</p>'}
+      <div class="modes">
+        ${wrong.length ? '<button type="button" class="btn primary" id="pf-redo">Повторить ошибки</button>' : ''}
+        <button type="button" class="btn ${wrong.length ? '' : 'primary'}" id="pf-again">Новый раунд</button>
+        <a class="btn" href="#sim">Дальше: симулятор →</a>
+      </div>`;
+    if (wrong.length) $('#pf-redo').addEventListener('click', () => start(mistakes(log)));
+    $('#pf-again').addEventListener('click', () => start());
+    if (max === CARDS.length) progress.mark('proof');
+    goTo(result);
+  }
+  function home() { stopType(); game.hidden = true; result.hidden = true; intro.hidden = false; goTo(intro); }
+  $('#pf-total').textContent = CARDS.length;
+  $('#pf-go').addEventListener('click', () => start());
+  $('#pf-home').addEventListener('click', home);
+  $$('[data-d]', cardEl).forEach((b) => b.addEventListener('click', () => decide(b.dataset.d)));
+  $('#pf-chips').addEventListener('click', (e) => { const b = e.target.closest('.bchip'); if (b && !b.disabled) second(b.dataset.b); });
+  $('#pf-next').addEventListener('click', next);
+
+  const byFact = (part) => CARDS.find((c) => c.f.includes(part));
+  tests('Доказывание', [
+    ['10 карточек: 6 «не доказывается» с разными основаниями и 4 «доказывать»', () => { const free = CARDS.filter((c) => c.a !== 'prove'); return CARDS.length === 10 && free.length === 6 && new Set(free.map((c) => c.a)).size === 6; }],
+    ['Верный ответ «нужно доказывать» → 1 балл', () => score(byFact('2 000 000'), 'prove', null).got === 1],
+    ['Верное основание → 1 балл', () => score(byFact('чрезвычайное положение'), 'free', 'known').got === 1],
+    ['«Не нужно» на карточке, где нужно доказывать → 0', () => score(byFact('2 000 000'), 'free', 'admit').got === 0],
+    ['«Не нужно» с неверным основанием → 0', () => score(byFact('чрезвычайное положение'), 'free', 'civil').got === 0],
+    ['«Повторить ошибки» берёт только ошибки', () => {
+      const ok = byFact('чрезвычайное положение'), bad1 = byFact('2 000 000'), bad2 = byFact('отец ребёнка');
+      const lg = [[ok, 'free', 'known'], [bad1, 'free', 'admit'], [bad2, 'free', 'admit']].map(([card, d, v]) => ({ card, ...score(card, d, v) }));
+      const m = mistakes(lg); return m.length === 2 && m.includes(bad1) && m.includes(bad2) && !m.includes(ok);
+    }],
+    ['Ошибка → карточка трясётся (не то основание — жёлтая вспышка), верный ответ → зелёная вспышка', () => {
+      const c = byFact('2 000 000'), w = score(c, 'free', 'admit'), r = score(c, 'prove', null), h = score(byFact('чрезвычайное положение'), 'free', 'civil');
+      return fxClass(w.sOk, w.dOk) === 'shake' && fxClass(h.sOk, h.dOk) === 'shake half' && fxClass(r.sOk, r.dOk) === 'glow';
+    }],
+    ['Печатная машинка: клик показывает весь текст сразу', () => {
+      const box = document.createElement('p'); box.className = 'tw'; box.innerHTML = '<span class="tw-out"></span>';
+      let done = false; const text = byFact('2 000 000').e;
+      typeText(box, text, () => { done = true; });
+      if (box.classList.contains('typing')) box.click();
+      return done && box.querySelector('.tw-out').textContent === T(text) && !box.classList.contains('typing') && tw === null;
+    }],
+    ['Статьи в тренажёре — только 68, 72, 76, 82', () => Object.values(BASES).every((b) => /ст\. (68|72|76|82)$/.test(b.law))]
+  ]);
+});
+
+/* ================= 06 · симулятор заседания ================= */
+mod('Заседание', () => {
+  const val = (x, f) => typeof x === 'function' ? x(f) : x;
+  /*@SIM_DATA@*/
+  const G = makeGame();
+  const money = (n) => n.toLocaleString('ru-RU').replace(/\s/g, ' ') + ' ₸';
+  const only = (id) => ['sim-intro', 'sim-game', 'sim-result'].forEach((x) => { $('#' + x).hidden = x !== id; });
+  let had = new Set();
+  function renderFile() {
+    const docs = [['Расписка', true], ['Переписка', G.f.chat], ['Выписка из банка', G.f.statement], ['Свидетель удалён из зала', G.f.witnessOut]];
+    $('#sim-file').innerHTML = '<span class="lbl">Материалы дела</span>' + docs.map(([t, on]) => `<span class="doc${on ? ' on' : ''}${on && !had.has(t) ? ' pop' : ''}">${t}</span>`).join('');
+    had = new Set(docs.filter((d) => d[1]).map((d) => d[0]));
+  }
+  function startGame() { G.start(); had = new Set(['Расписка']); only('sim-game'); renderStep(); }
+  function renderStep() {
+    const st = STEPS[G.i], order = shuffle(st.opts.map((_, n) => n));
+    $('#sim-num').textContent = G.i + 1;
+    $('#sim-score').textContent = G.score;
+    $('#sim-prog').style.width = (G.i / STEPS.length * 100) + '%';
+    renderFile();
+    $('#sim-stage').textContent = st.stage;
+    $('#sim-sit').textContent = st.sit;
+    $('#sim-opts').innerHTML = order.map((n, k) => `<button type="button" class="opt" data-n="${n}"><i>${'АБВГД'[k]}</i><span>${esc(st.opts[n].t)}</span></button>`).join('');
+    $('#sim-fb').innerHTML = ''; $('#sim-next').hidden = true;
+    goTo($('#sim-game'));
+  }
+  $('#sim-opts').addEventListener('click', (e) => {
+    const b = e.target.closest('.opt'); if (!b) return;
+    const r = G.answer(+b.dataset.n); if (!r) return;
+    $$('.opt', $('#sim-opts')).forEach((x) => {
+      x.disabled = true;
+      if (r.step.opts[+x.dataset.n].ok) x.classList.add('ok');
+      else if (x === b) x.classList.add('no');
+    });
+    $('#sim-score').textContent = G.score;
+    mx((m) => m.react(r.ok ? 'right' : 'wrong'));
+    renderFile();
+    $('#sim-fb').innerHTML = `<p class="react">${esc(r.react)}</p>
+      <div class="fb ${r.ok ? 'good' : 'bad'}"><b>${r.ok ? 'Верное решение' : 'Неудачное решение'}</b>${esc(r.fb)}${r.pick.law ? `<br><span class="art">${esc(r.pick.law)}${/ГК/.test(r.pick.law) ? '' : ' ГПК РК'}</span>` : ''}</div>`;
+    $('#sim-next').textContent = G.i + 1 < STEPS.length ? 'Дальше →' : 'Решение суда →';
+    $('#sim-next').hidden = false; $('#sim-next').focus({ preventScroll: true });
+    goTo($('#sim-next'), 'nearest');
+  });
+  $('#sim-next').addEventListener('click', () => { G.next(); G.done() ? renderResult() : renderStep(); });
+  function renderResult() {
+    only('sim-result');
+    const v = verdict(G.f), wrong = G.log.filter((l) => !l.ok);
+    const head = { full: ['Иск удовлетворён полностью', `Взыскать с ответчика ${money(v.debt)}.`],
+      part: ['Иск удовлетворён частично', `Взыскать ${money(v.debt)}, в остальной части отказать.`],
+      none: ['В иске отказано', 'Суд счёл, что долг возвращён.'] }[v.type];
+    mx((m) => m.react(v.type === 'full' ? 'right' : 'wrong', { full: 'Иск удовлетворён полностью!', part: 'Частично… Посмотрим, где потеряли.', none: 'Отказ. Разберём ошибки.' }[v.type]));
+    $('#sim-result').innerHTML = `
+      <p class="lbl" style="margin:0">Решение суда</p>
+      <div class="verdict ${v.type}"><h3>${head[0]}</h3><p>${head[1]}</p></div>
+      <p class="lbl" style="margin:0">Что повлияло на решение</p>
+      <ul class="factors">
+        <li class="${v.transferRejected ? 'y' : 'n'}"><b>${v.transferRejected ? '✓' : '✗'} Перевод 1 000 000 ₸</b><span>${v.transferRejected ? 'Опровергнут выпиской из банка.' : 'Принят по скриншоту — выписку по счёту не истребовали.'}</span></li>
+        <li class="${v.cashRejected ? 'y' : 'n'}"><b>${v.cashRejected ? '✓' : '✗'} Наличные 1 000 000 ₸ «при брате»</b><span>${v.cashRejected ? 'Отклонены: ' + esc(v.cashReasons.join('; ')) + '.' : 'Приняты: показания брата ничем не опровергнуты.'}</span></li>
+      </ul>
+      <p class="mono">Верных решений: ${G.score} из 10</p>
+      ${wrong.length ? `<p class="lbl" style="margin:0">Разбор ошибок</p><div class="mist">${wrong.map((l) => `
+        <div class="mi"><b>${esc(l.step.stage)}</b>
+          <span class="no">Ваше решение: ${esc(l.pick.t)}</span>
+          <span class="yes">Лучше: ${esc(l.step.opts.find((o) => o.ok).t)}</span>
+          <span>${esc(l.fb)}</span></div>`).join('')}</div>` : ''}
+      <div class="modes"><button type="button" class="btn primary" id="sim-again">Начать заново</button><a class="btn" href="#quiz">Дальше: квиз →</a></div>`;
+    $('#sim-again').addEventListener('click', startGame);
+    progress.mark('sim');
+    goTo($('#sim-result'));
+  }
+  $('#sim-go').addEventListener('click', startGame);
+
+  const play = (pick) => { const g = makeGame(); g.start(); STEPS.forEach((st, k) => { const good = pick(k); g.answer(st.opts.findIndex((o) => !!o.ok === good)); g.next(); }); return g; };
+  tests('Заседание', [
+    ['Все решения верные → 10 из 10, иск удовлетворён полностью (2 000 000 ₸)', () => { const g = play(() => true), v = verdict(g.f); return g.score === 10 && v.type === 'full' && v.debt === 2000000; }],
+    ['Все решения неудачные → 0 из 10, в иске отказано', () => { const g = play(() => false), v = verdict(g.f); return g.score === 0 && v.type === 'none' && v.debt === 0; }],
+    ['Верно только с выпиской (шаг 7) → иск удовлетворён частично (1 000 000 ₸)', () => { const v = verdict(play((k) => k === 6).f); return v.type === 'part' && v.debt === 1000000; }],
+    ['Свидетель остался в зале → подробные вопросы противоречий не дают', () => { const g = play((k) => k === 7); return !g.f.witnessOut && !g.f.contradiction && !verdict(g.f).cashRejected; }],
+    ['«Начать заново» обнуляет счёт и материалы дела', () => { const g = play(() => true); g.start(); return g.score === 0 && g.i === 0 && g.log.length === 0 && Object.keys(g.f).length === 0; }]
+  ]);
+});
+
+/* ================= 07 · квиз «Путь дела в суде» ================= */
+mod('Квиз', () => {
+  const QS = [
+    { q: 'С какого года действует ГПК РК?', opts: ['С 1 июля 1999 года', 'С 1 января 2016 года', 'С 1 января 2021 года'], right: 1,
+      why: 'Кодекс принят 31 октября 2015 года № 377-V и введён в действие с 1 января 2016 года.', art: 'ГПК РК № 377-V' },
+    { q: 'Куда обычно подают иск к гражданину?', opts: ['В суд по месту жительства истца', 'В любой суд по выбору истца', 'В суд по месту жительства ответчика'], right: 2,
+      why: 'Общее правило: иск предъявляют по месту жительства ответчика, а к юрлицу — по месту его нахождения.', art: 'ст. 29' },
+    { q: 'Как можно подписать иск?', opts: ['От руки или электронной цифровой подписью (ЭЦП)', 'Только от руки и только у нотариуса', 'Только ЭЦП — бумажные иски не принимают'], right: 0,
+      why: 'Иск подписывает истец или представитель с полномочиями. Электронный иск удостоверяется ЭЦП.', art: 'ст. 148 ч. 4' },
+    { q: 'За сколько рабочих дней судья решает, принять ли иск?', opts: ['За 3 рабочих дня', 'За 5 рабочих дней', 'За 30 календарных дней'], right: 1,
+      why: 'По общему правилу судья решает вопрос о принятии иска в течение пяти рабочих дней со дня его поступления.', art: 'ст. 150 ч. 1' },
+    { q: 'Что судья может сделать с поступившим иском?', opts: ['Только принять или вернуть', 'Принять и сразу вынести решение', 'Принять, отказать в принятии или вернуть'], right: 2,
+      why: 'Судья принимает иск, отказывает в его принятии или возвращает его — у каждого варианта свои основания.', art: 'ст. 150, 151, 152' },
+    { q: 'Может ли гражданин участвовать в деле лично, если у него есть представитель?', opts: ['Да: личное участие не лишает права иметь представителя', 'Нет: при представителе сам гражданин в заседание не допускается', 'Только с разрешения суда'], right: 0,
+      why: 'Граждане ведут дела в суде лично или через представителей, и личное участие не лишает права иметь представителя.', art: 'ст. 57 ч. 1' },
+    { q: 'Кто доказывает обстоятельства дела?', opts: ['Только истец — ведь он начал спор', 'Каждая сторона — те, на которые ссылается; общеизвестное не доказывают', 'Суд сам собирает все доказательства'], right: 1,
+      why: 'Каждая сторона доказывает обстоятельства, на которые ссылается. Общеизвестные обстоятельства в доказывании не нуждаются.', art: 'ст. 72, 76' },
+    { q: 'Сколько времени есть на апелляционную жалобу?', opts: ['10 рабочих дней со дня оглашения решения', 'Три месяца со дня вступления решения в силу', 'Месяц со дня вынесения решения в окончательной форме'], right: 2,
+      why: 'Апелляционную жалобу подают в течение месяца со дня вынесения решения в окончательной форме.', art: 'ст. 403 ч. 3' }
+  ];
+  /* Логика квиза отдельно от экрана — её проверяют тесты */
+  function makeQuiz() {
+    const z = { i: 0, score: 0, answers: [], answered: false };
+    z.check = (qi, n) => n === QS[qi].right;
+    z.answer = (n) => {
+      if (z.answered || z.i >= QS.length) return null;
+      const ok = z.check(z.i, n);
+      if (ok) z.score++;
+      z.answers.push({ qi: z.i, pick: n, ok });
+      z.answered = true;
+      return { ok, right: QS[z.i].right };
+    };
+    z.next = () => { if (!z.answered) return; z.i++; z.answered = false; };
+    z.done = () => z.i >= QS.length;
+    z.restart = () => { z.i = 0; z.score = 0; z.answers = []; z.answered = false; };
+    return z;
+  }
+  const Z = makeQuiz(), box = $('#qz-card'), L = 'АБВ';
+  const artTxt = (a) => /ГПК/.test(a) ? a : a + ' ГПК РК';
+  /* Варианты каждого вопроса — в случайном порядке при каждом показе: верный ответ не стоит всегда под одной буквой (data-n — номер варианта в QS) */
+  const orderFor = (qi) => shuffle(QS[qi].opts.map((_, n) => n));
+  const dots = () => `<div class="dots" aria-hidden="true">${QS.map((_, k) => { const a = Z.answers[k]; return `<i class="${a ? (a.ok ? 'y' : 'n') : k === Z.i ? 'cur' : ''}"></i>`; }).join('')}</div>`;
+  function renderQ() {
+    const q = QS[Z.i];
+    box.innerHTML = `
+      <div class="topline"><span>Вопрос <b>${Z.i + 1}</b> из ${QS.length}</span><span>Верно: <b id="qz-score">${Z.score}</b></span></div>
+      <div style="margin-top:10px" id="qz-dots">${dots()}</div>
+      <p class="qz-q">${esc(q.q)}</p>
+      <div class="opts">${orderFor(Z.i).map((n, k) => `<button type="button" class="opt" data-n="${n}"><i>${L[k]}</i><span>${esc(q.opts[n])}</span></button>`).join('')}</div>
+      <div id="qz-fb"></div>
+      <div class="next" id="qz-nextBox" hidden><button type="button" class="btn primary" id="qz-next">${Z.i + 1 < QS.length ? 'Следующий вопрос →' : 'Итоги →'}</button></div>`;
+  }
+  function onAnswer(n) {
+    const q = QS[Z.i], r = Z.answer(n); if (!r) return;
+    $$('.opt', box).forEach((b) => { const k = +b.dataset.n; b.disabled = true; if (k === r.right) b.classList.add('ok'); else if (k === n) b.classList.add('no'); });
+    $('#qz-fb').innerHTML = `<div class="fb ${r.ok ? 'good' : 'bad'}"><h3>${r.ok ? '✓ Верно' : '✗ Неверно'}</h3>
+      ${r.ok ? '' : `<p class="ans">Правильный ответ: ${esc(q.opts[r.right])}</p>`}<p>${esc(q.why)}</p><span class="art">${esc(artTxt(q.art))}</span></div>`;
+    $('#qz-score').textContent = Z.score;
+    mx((m) => m.react(r.ok ? 'right' : 'wrong'));
+    $('#qz-dots').innerHTML = dots();
+    $('#qz-nextBox').hidden = false; $('#qz-next').focus({ preventScroll: true });
+    goTo($('#qz-nextBox'), 'nearest');
+  }
+  /* конфетти за максимум баллов: один залп ~2,6 с, холст поверх страницы не ловит нажатия и потом удаляется; при «уменьшении движения» — ничего */
+  let confettiOn = false;
+  function confetti(from) {
+    if (reduced() || confettiOn || !window.requestAnimationFrame) return false;
+    confettiOn = true;
+    const cv = document.createElement('canvas'), ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = innerWidth, H = innerHeight;
+    cv.className = 'confetti'; cv.setAttribute('aria-hidden', 'true'); cv.width = W * dpr; cv.height = H * dpr;
+    document.body.appendChild(cv); ctx.scale(dpr, dpr);
+    const r = from ? from.getBoundingClientRect() : { left: W / 2, top: H / 2, width: 0, height: 0 };
+    const ox = r.left + r.width / 2, oy = Math.min(H * 0.8, Math.max(H * 0.2, r.top + r.height / 2));
+    const COLORS = ['#6dffa0', '#ffb21e', '#7cc4ff', '#d3e6dc', '#ff5a47'], N = W < 600 ? 90 : 150;
+    const P = Array.from({ length: N }, () => { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 7 + Math.random() * 9;
+      return { x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 6 + Math.random() * 6, h: 4 + Math.random() * 6, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.4, c: COLORS[Math.floor(Math.random() * COLORS.length)] }; });
+    const LIFE = 2600, t0 = performance.now(); let last = t0;
+    (function frame(now) {
+      const k = Math.min(2.5, (now - last) / 16.7), age = now - t0; last = now;
+      ctx.clearRect(0, 0, W, H); ctx.globalAlpha = age > LIFE - 600 ? Math.max(0, (LIFE - age) / 600) : 1;
+      for (const q of P) { q.vx *= Math.pow(0.985, k); q.vy = q.vy * Math.pow(0.985, k) + 0.32 * k; q.x += q.vx * k; q.y += q.vy * k; q.rot += q.vr * k;
+        ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.scale(1, Math.cos(q.rot * 1.7)); ctx.fillStyle = q.c; ctx.fillRect(-q.w / 2, -q.h / 2, q.w, q.h); ctx.restore(); }
+      if (age < LIFE) requestAnimationFrame(frame); else { cv.remove(); confettiOn = false; }
+    })(t0);
+    return true;
+  }
+  function renderResult() {
+    const n = QS.length, s = Z.score, wrong = Z.answers.filter((a) => !a.ok);
+    mx((m) => m.react(s >= 6 ? 'right' : 'wrong', `Квиз: ${s} из ${n}. ${s === n ? 'Безупречно!' : s >= 6 ? 'Хорошо!' : 'Пересмотрим видео?'}`));
+    const msg = s === n ? 'Отлично! Путь дела вы знаете.' : s >= 6 ? 'Хорошо. Повторите вопросы с ошибками.' : s >= 4 ? 'Неплохо, но стоит повторить.' : 'Посмотрите видео ещё раз и пройдите квиз снова.';
+    box.innerHTML = `
+      <p class="lbl" style="margin:0 0 12px">Итоги квиза</p>
+      <div class="score qz-res"><div class="big">${s}<b> / ${n}</b></div><div><div class="grade">${msg}</div><div class="foot" style="margin-top:4px">Верных ответов: ${s} из ${n}</div></div></div>
+      <div style="margin:14px 0">${dots()}</div>
+      ${wrong.length ? `<p class="lbl">Разбор ошибок</p><div class="mist">${wrong.map((a) => { const q = QS[a.qi]; return `
+        <div class="mi"><b>${a.qi + 1}. ${esc(q.q)}</b><span class="no">Ваш ответ: ${esc(q.opts[a.pick])}</span><span class="yes">Верно: ${esc(q.opts[q.right])} — ${esc(artTxt(q.art))}</span></div>`; }).join('')}</div>` : ''}
+      <div class="modes" style="margin-top:16px"><button type="button" class="btn primary" id="qz-again">Пройти снова</button>${s < n ? '<a class="btn" href="#top">Пересмотреть видео</a>' : ''}</div>`;
+    progress.mark('quiz');
+    if (s === n) confetti(box.querySelector('.qz-res .big'));   // максимум баллов — один залп конфетти
+  }
+  box.addEventListener('click', (e) => {
+    const o = e.target.closest('.opt');
+    if (o && !o.disabled) { onAnswer(+o.dataset.n); return; }
+    if (e.target.closest('#qz-next')) { Z.next(); if (Z.done()) renderResult(); else renderQ(); goTo(box); return; }
+    if (e.target.closest('#qz-again')) { Z.restart(); renderQ(); goTo(box); }
+  });
+  renderQ();
+
+  tests('Квиз', [
+    ['Подсчёт очков: все ответы верные → 8 из 8, верны только первые три → 3 из 8', () => {
+      const a = makeQuiz(); QS.forEach((q) => { a.answer(q.right); a.next(); });
+      const b = makeQuiz(); QS.forEach((q, k) => { b.answer(k < 3 ? q.right : (q.right + 1) % 3); b.next(); });
+      return a.score === 8 && a.done() && b.score === 3 && b.done();
+    }],
+    ['Проверка ответа: верный вариант засчитан, неверный — нет и показан правильный, повторный ответ не принимается', () => {
+      const z = makeQuiz(), q = QS[0], wrong = (q.right + 1) % 3;
+      const r1 = z.answer(wrong), r2 = z.answer(q.right);
+      return z.check(0, q.right) && !z.check(0, wrong) && r1 && !r1.ok && r1.right === q.right && r2 === null && z.score === 0;
+    }],
+    ['Варианты перемешиваются: за 60 показов верный ответ каждого вопроса побывал под буквами А, Б и В', () =>
+      QS.every((q, qi) => { const pos = new Set(); for (let k = 0; k < 60; k++) pos.add(orderFor(qi).indexOf(q.right)); return pos.size === q.opts.length; })],
+    ['Перезапуск: счёт, номер вопроса и ответы обнуляются', () => {
+      const z = makeQuiz(); QS.forEach((q) => { z.answer(q.right); z.next(); }); z.restart();
+      return z.i === 0 && z.score === 0 && z.answers.length === 0 && !z.answered && !z.done();
+    }]
+  ]);
+});
+
+/* ================= Ксенон: словарь, подсказки по разделам, тема для «Проверь меня» ================= */
+mod('Ксенон', () => {
+  const G = window.GLOSSARY;
+  const TOOLS = [['claim', 'Готов ли иск?'], ['proof', 'Нужно ли доказывать?'], ['sim', 'Симулятор заседания'], ['quiz', 'Квиз «Путь дела в суде»']];
+  /* раздел, который сейчас посередине экрана */
+  const here = () => {
+    const y = innerHeight * 0.45; let id = 'top';
+    $$('[data-spy]').forEach((el) => { const r = el.getBoundingClientRect(); if (r.top <= y && r.bottom > y) id = el.id; });
+    return id;
+  };
+  const HINTS = {
+    top: () => [
+      { text: 'Начни с видео: за 60 секунд — весь путь дела от иска до решения. Потом иди по разделам сверху вниз.', go: '#about', goLabel: 'К маршруту' },
+      { text: 'Видео можно перематывать: тяни полоску внизу кадра, жми круглые стрелки «5» — на 5 секунд назад или вперёд — или выбери шаг в списке у видео. На телефоне — двойное касание слева или справа.' },
+      { text: 'Хочешь сразу проверить себя? Квиз — в самом конце страницы.', go: '#quiz', goLabel: 'К квизу' }
+    ],
+    about: () => {
+      const d = progress.get(), next = TOOLS.find(([k]) => !d[k]), done = TOOLS.filter(([k]) => d[k]).length;
+      return [
+        next ? { text: `Пройдено тренажёров: ${done} из ${TOOLS.length}. Следующий — «${next[1]}».`, go: '#' + next[0], goLabel: 'Перейти' }
+          : { text: 'Все тренажёры пройдены! Повтори термины или пройди квиз ещё раз.', go: '#quiz', goLabel: 'К квизу' },
+        { text: 'Разделы идут как путь дела: термины → суд → иск → сроки → доказывание → заседание → квиз.' }
+      ];
+    },
+    glossary: () => [
+      { text: 'Поиск смотрит и в определения: например, «срок» найдёт все термины про сроки.' },
+      { text: 'Темы над карточками — быстрый фильтр: участники, доказательства, сроки, обжалование.' },
+      { text: 'Выдели незнакомое слово на странице — если оно есть в глоссарии, я объясню.' }
+    ],
+    court: () => [
+      { text: 'Правила проверяются по порядку, срабатывает первое подходящее. Смотри лесенку правил под ответом.' },
+      { text: 'Военнослужащий в деле — ещё не значит военный суд: спор о правах ребёнка рассмотрит суд по делам несовершеннолетних.', art: 'ст. 27 ч. 2, 3 ГПК РК' },
+      { text: 'Обе стороны — ИП или юрлица? Тогда спор идёт в экономический суд.', art: 'ст. 27 ч. 1 ГПК РК' }
+    ],
+    claim: () => {
+      const miss = window.CLAIM ? window.CLAIM.missing() : [], x = miss[0];
+      return [
+        x ? { title: 'Не хватает:', text: `«${x.title}»${miss.length > 1 ? ` и ещё ${miss.length - 1}` : ''}. ${x.hint}`, art: `ст. 148 ${x.art} ГПК РК`,
+              go: `#ck-items input[data-id="${x.id}"]`, goLabel: 'Показать', goBlock: 'center' }
+          : { text: 'Все пункты отмечены. Помни: иск, подписанный без полномочий, суд возвращает.', art: 'ст. 152 ч. 1 п. 5 ГПК РК' },
+        { text: 'Переключатели сверху меняют список: у иска через представителя появляются «Данные представителя» и «Ссылка на норму закона», у денежного — цена иска.' }
+      ];
+    },
+    terms: () => [
+      { text: 'Срок начинается на следующий день после даты или события.', art: 'ст. 122 ч. 2 ГПК РК' },
+      { text: 'Последний день выпал на выходной — срок кончается в следующий рабочий день.', art: 'ст. 123 ч. 4 ГПК РК' },
+      { text: 'Действие можно совершить до 24:00 последнего дня срока.', art: 'ст. 123 ч. 5 ГПК РК' },
+      { text: 'Праздники я не знаю — сверь их с производственным календарём.' }
+    ],
+    proof: () => [
+      { text: 'Ищи основание освобождения: признание другой стороной, общеизвестный факт, преюдиция, презумпция, уклонение от экспертизы. Не нашёл — доказывать.', art: 'ст. 68 ч. 3, ст. 72, ст. 76, ст. 82 ч. 8 ГПК РК' },
+      { text: 'Решение по гражданскому делу освобождает от доказывания, только если в новом деле участвуют те же лица.', art: 'ч. 2 ст. 76 ГПК РК' },
+      { text: 'Приговор обязателен в вопросах: было ли деяние и совершено ли оно этим лицом.', art: 'ч. 3–4 ст. 76 ГПК РК' }
+    ],
+    sim: () => [
+      { text: 'Перед ответом загляни в «Материалы дела»: там видно, какие доказательства уже есть.' },
+      { text: 'Не угадывай — спроси себя, чего требует ГПК именно на этом шаге заседания.' },
+      { text: 'Ошибки не страшны: в конце будет разбор, а заседание можно начать заново.' }
+    ],
+    quiz: () => [
+      { text: 'Вопросы идут по пути дела, как в видео. Сомневаешься — пересмотри видео.', go: '#top', goLabel: 'К видео' },
+      { text: 'После каждого ответа на странице появляется статья — запоминай номер.' }
+    ]
+  };
+  const seen = {};
+  function hintFor(id, k) { const list = (HINTS[id] || HINTS.top)(); return list[k % list.length]; }
+  const TOPIC = { court: 'Участники', claim: 'Участники', terms: 'Сроки', proof: 'Доказательства', quiz: 'Обжалование' };
+  const SUGG = {
+    court: ['Подсудность', 'Истец', 'Ответчик', 'Третье лицо', 'Представитель', 'Ходатайство'],
+    claim: ['Истец', 'Ответчик', 'Представитель', 'Подсудность', 'Доказательства', 'Мировое соглашение'],
+    terms: ['Процессуальный срок', 'Начало течения срока', 'Окончание срока', 'Пропуск срока', 'Продление срока', 'Восстановление срока'],
+    proof: ['Доказательства', 'Обязанность доказывания', 'Преюдиция', 'Предмет доказывания', 'Допустимость', 'Эксперт'],
+    sim: ['Ходатайство', 'Отвод', 'Свидетель', 'Эксперт', 'Представитель', 'Мировое соглашение'],
+    quiz: ['Апелляция', 'Решение в окончательной форме', 'Законная сила решения', 'Частная жалоба', 'Кассация', 'Подсудность']
+  };
+  window.MASCOT_OPTIONS = {
+    terms: G ? G.terms.map((x) => ({ t: x.t, d: x.d, ex: x.ex, topic: x.topic, art: x.art + ' ГПК РК' })) : undefined,
+    hint: () => { const id = here(), k = seen[id] || 0; seen[id] = k + 1; return hintFor(id, k); },
+    topic: () => TOPIC[here()] || null,
+    suggest: () => SUGG[here()] || null,
+    termOpen: (x) => { if (!G) return; G.search(x.t); goTo($('#glossary')); }
+  };
+
+  /* тесты — после того, как блок Ксенона загрузился */
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!window.createMascot) { tests('Ксенон', [['Ксенон загрузился', () => false]]); return; }
+    const make = () => window.createMascot(Object.assign({}, window.MASCOT_OPTIONS, { store: window.MascotTerms.memStore({ 'mx-seen': '1' }), host: document.createElement('div'), instant: true }));
+    tests('Ксенон', [
+      ['Ксенон на странице и здоровается: «рад помочь»', () => !!window.Mascot && /рад помочь/i.test(window.Mascot.greeting)],
+      ['Меню: ходить за курсором, объяснить термин, дать подсказку, проверь меня, уйти в корабль', () => {
+        const m = make(); m.el.pet.click();
+        const acts = $$('.mx-item', m.el.menu).map((b) => b.dataset.act).join(','), want = (reduced() ? [] : ['follow']).concat(['term', 'hint', 'quiz', 'ship']).join(',');
+        m.destroy(); return acts === want;
+      }],
+      ['Термины — из глоссария страницы (30), со статьёй: «преюдиции» → «Преюдиция», ст. 76', () => {
+        const m = make(), x = m.explain('преюдиции'), ok = m.terms.length === 30 && x && x.t === 'Преюдиция' && m.el.bubble.textContent.includes(T('ст. 76 ГПК РК'));
+        m.destroy(); return ok;
+      }],
+      ['Подсказка в «Готов ли иск?» называет недостающий пункт и ведёт к нему', () => {
+        const h = hintFor('claim', 0), miss = window.CLAIM.missing();
+        return miss.length > 0 && h.text.includes(miss[0].title) && h.go.includes(miss[0].id);
+      }]
+    ]);
+  });
+});
+
+/* ================= появление при прокрутке ================= */
+mod('Появление', () => {
+  progress.paint();
+  if (reduced() || !('IntersectionObserver' in window)) { window.REVEAL_COUNT = 0; return; }
+  const els = [...$$('[data-rv]'), ...$$('[data-rv-children]').flatMap((p) => [...p.children])];
+  const fold = innerHeight * .92;
+  const hidden = els.filter((el) => el.getBoundingClientRect().top > fold);
+  hidden.forEach((el) => el.classList.add('rv'));
+  const io = new IntersectionObserver((ents) => {
+    const vis = ents.filter((e) => e.isIntersecting).map((e) => e.target)
+      .sort((a, b) => { const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return ra.top - rb.top || ra.left - rb.left; });
+    vis.forEach((el, k) => {
+      io.unobserve(el);
+      const d = Math.min(k, 5) * 70;
+      el.style.setProperty('--d', d + 'ms');
+      el.classList.add('in');
+      setTimeout(() => { el.classList.remove('rv', 'in'); el.style.removeProperty('--d'); }, 800 + d);
+    });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  hidden.forEach((el) => io.observe(el));
+  window.REVEAL_COUNT = hidden.length;
+});
+
+tests('Страница', [
+  ['Семь разделов по пути дела на месте', () => ['glossary', 'court', 'claim', 'terms', 'proof', 'sim', 'quiz'].every((id) => !!document.getElementById(id))],
+  ['В каждом разделе есть предупреждение «Проверьте нормы в действующей редакции ГПК РК»', () => ['glossary', 'court', 'claim', 'terms', 'proof', 'sim', 'quiz'].every((id) => ((t) => /Проверьте нормы в действующей редакции ГПК РК/.test(t) || t.includes(T('Проверьте нормы в действующей редакции ГПК РК')))(document.querySelector('#' + id + ' .warn').textContent.replace(/\s+/g, ' ')))],
+  ['Оба видео встроены в файл: вертикальное для телефона и горизонтальное для монитора', () => ['#vdata', '#vdataw'].every((id) => ($(id).textContent || '').trim().length > 1e6)]
+]);
+/* Итог всех тестов. Тесты Ксенона ждут DOMContentLoaded; этот обработчик добавлен позже и срабатывает после них */
+document.addEventListener('DOMContentLoaded', () => {
+  const pass = RESULTS.filter((t) => t.ok).length;
+  window.TEST_SUMMARY = { pass, total: RESULTS.length };
+  console[pass === RESULTS.length ? 'log' : 'error'](`Итог: ${pass} из ${RESULTS.length} PASS`);
+});
+})();
+</script>
+<!--@MASCOT@-->
+</body>
+</html>
