@@ -63,7 +63,7 @@ html[lang="kk"] .art { white-space: normal; max-width: 100% }   /* казахс�
   padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
   background: rgba(5,8,7,.82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line) }
 .logo { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; white-space: nowrap; min-width: 0 }
-.logo i { flex: none; width: 30px; height: 30px; border-radius: 9px; border: 1.5px solid var(--accent); display: grid; place-items: center; color: var(--accent); font: 700 15px var(--mono); font-style: normal; box-shadow: 0 0 14px rgba(109,255,160,.22) }
+.logo i { flex: none; width: 32px; height: 32px; border-radius: 9px; border: 1.5px solid var(--accent); display: grid; place-items: center; color: var(--accent); font: 700 15px var(--mono); font-style: normal; box-shadow: 0 0 14px rgba(109,255,160,.22) }
 .logo b { font: 700 14px/1.1 var(--display); display: block }
 .logo small { font: 500 10px var(--mono); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; display: block; margin-top: 2px }
 .nav-links { display: flex; gap: 2px; margin: 0 0 0 auto; padding: 0; list-style: none }
@@ -76,7 +76,7 @@ html[lang="kk"] .art { white-space: normal; max-width: 100% }   /* казахс�
 html.i18n-wait body { visibility: hidden; animation: i18n-show 0s 1.5s forwards }
 @keyframes i18n-show { to { visibility: visible } }
 .lang { flex: none; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper2) }
-.lang button { font: 500 13px/1 var(--text); padding: 8px 10px; border: 0; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; white-space: nowrap }
+.lang button { font: 500 13px/1 var(--text); min-height: 32px; padding: 8px 10px; border: 0; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; white-space: nowrap }
 .lang button:hover { color: var(--ink) }
 .lang button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); cursor: default }
 .lang button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
@@ -1370,7 +1370,7 @@ mod('Видео', () => {
     }, { threshold: .25 }).observe(v);
   }
   window.VIDEO = { STEPS, stepAt, go, state: () => ({ t: v.currentTime, step: stepAt(v.currentTime), paused: v.paused, meta, mode: window.VIDEO_MODE || '' }) };
-  tests('Перемотка', [
+  tests('Видео', [
     ['«−5 с» и «+5 с»: ровно 5 секунд, не раньше начала и не дальше конца', () =>
       skipTo(20, 60, -5) === 15 && skipTo(20, 60, 5) === 25 && skipTo(2, 60, -5) === 0 && Math.abs(skipTo(58, 60, 5) - 59.9) < 1e-9 &&
       keyTo('ArrowLeft', 20, 60) === 15 && keyTo('ArrowRight', 58, 60) === 59.9 && keyTo('ArrowUp', 20, 60) === null && keyTo(' ', 20, 60) === null],
@@ -1742,8 +1742,8 @@ mod('Сроки', () => {
   function calendar(start, r) {
     const from = add(start, -((start.getDay() + 6) % 7));          // понедельник недели отсчёта
     const to = add(r.end, 6 - ((r.end.getDay() + 6) % 7));          // воскресенье недели окончания
-    const days = Math.round((to - from) / 864e5) + 1;
-    if (days / 7 > 10) return '<p class="foot">Календарь показываем для сроков до 10 недель.</p>';
+    if (Math.round((r.end - start) / 864e5) > 70) return '<p class="foot">Календарь показываем для сроков до 10 недель.</p>';   // от даты отсчёта до окончания — не больше 70 дней
+    const days = Math.round((to - from) / 864e5) + 1;                                                                           // клеток в сетке: целые недели
     const num = new Map(r.counted.map((d, k) => [iso(d), k + 1])), today = new Date();
     let html = '<div class="cal" aria-hidden="true">' + ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'].map((w) => `<span class="h">${w}</span>`).join('');
     for (let k = 0; k < days; k++) {
@@ -1794,7 +1794,11 @@ mod('Сроки', () => {
     ['Последний день — суббота 12.12 → срок кончается в пн 14.12 (ст. 123 ч. 4)', () => { const r = calcTerm(D(2026, 12, 7), 5, 'cal'); return same(r.last, D(2026, 12, 12)) && same(r.end, D(2026, 12, 14)) && r.shifted; }],
     ['Рабочие: 5 дней от пт 04.12.2026 → пт 11.12, сб и вс не считаются', () => { const r = calcTerm(D(2026, 12, 4), 5, 'work'); return same(r.end, D(2026, 12, 11)) && r.counted.every(isWork); }],
     ['Рабочие: отсчёт от субботы — срок начинается в вс, первый рабочий день — пн 07.12', () => { const r = calcTerm(D(2026, 12, 5), 1, 'work'); return same(r.begin, D(2026, 12, 6)) && same(r.end, D(2026, 12, 7)); }],
-    ['Через Новый год: 3 календарных дня от 30.12.2026 → сб 02.01 → пн 04.01.2027', () => { const r = calcTerm(D(2026, 12, 30), 3, 'cal'); return same(r.last, D(2027, 1, 2)) && same(r.end, D(2027, 1, 4)); }]
+    ['Через Новый год: 3 календарных дня от 30.12.2026 → сб 02.01 → пн 04.01.2027', () => { const r = calcTerm(D(2026, 12, 30), 3, 'cal'); return same(r.last, D(2027, 1, 2)) && same(r.end, D(2027, 1, 4)); }],
+    ['Календарик: 63 дня от вс 06.12.2026 и 70 дней от ср 02.12.2026 — показан, 71 день — сообщение «до 10 недель»', () => {
+      const has = (d, n) => calendar(d, calcTerm(d, n, 'cal')).includes('class="cal"');
+      return has(D(2026, 12, 6), 63) && has(D(2026, 12, 2), 70) && !has(D(2026, 12, 2), 71);
+    }]
   ]);
 });
 
@@ -2029,7 +2033,7 @@ mod('Доказывание', () => {
 });
 
 /* ================= 06 · симулятор заседания ================= */
-mod('Симулятор', () => {
+mod('Заседание', () => {
   const val = (x, f) => typeof x === 'function' ? x(f) : x;
   const STEPS = [
     { stage: 'Проверка полномочий', sit: 'Судья: «Представитель истца, подтвердите полномочия».',
@@ -2242,7 +2246,7 @@ mod('Симулятор', () => {
   $('#sim-go').addEventListener('click', startGame);
 
   const play = (pick) => { const g = makeGame(); g.start(); STEPS.forEach((st, k) => { const good = pick(k); g.answer(st.opts.findIndex((o) => !!o.ok === good)); g.next(); }); return g; };
-  tests('Симулятор', [
+  tests('Заседание', [
     ['Все решения верные → 10 из 10, иск удовлетворён полностью (2 000 000 ₸)', () => { const g = play(() => true), v = verdict(g.f); return g.score === 10 && v.type === 'full' && v.debt === 2000000; }],
     ['Все решения неудачные → 0 из 10, в иске отказано', () => { const g = play(() => false), v = verdict(g.f); return g.score === 0 && v.type === 'none' && v.debt === 0; }],
     ['Верно только с выпиской (шаг 7) → иск удовлетворён частично (1 000 000 ₸)', () => { const v = verdict(play((k) => k === 6).f); return v.type === 'part' && v.debt === 1000000; }],
@@ -2426,7 +2430,7 @@ mod('Ксенон', () => {
       { text: 'Праздники я не знаю — сверь их с производственным календарём.' }
     ],
     proof: () => [
-      { text: 'Ищи основание освобождения: признание другой стороной, общеизвестный факт, преюдиция, презумпция, уклонение от экспертизы. Не нашёл — доказывать.', art: 'ст. 68, 72, 76, 82 ГПК РК' },
+      { text: 'Ищи основание освобождения: признание другой стороной, общеизвестный факт, преюдиция, презумпция, уклонение от экспертизы. Не нашёл — доказывать.', art: 'ст. 68 ч. 3, ст. 72, ст. 76, ст. 82 ч. 8 ГПК РК' },
       { text: 'Решение по гражданскому делу освобождает от доказывания, только если в новом деле участвуют те же лица.', art: 'ч. 2 ст. 76 ГПК РК' },
       { text: 'Приговор обязателен в вопросах: было ли деяние и совершено ли оно этим лицом.', art: 'ч. 3–4 ст. 76 ГПК РК' }
     ],
@@ -2510,6 +2514,12 @@ tests('Страница', [
   ['В каждом разделе есть предупреждение «Проверьте нормы в действующей редакции ГПК РК»', () => ['glossary', 'court', 'claim', 'terms', 'proof', 'sim', 'quiz'].every((id) => ((t) => /Проверьте нормы в действующей редакции ГПК РК/.test(t) || t.includes(T('Проверьте нормы в действующей редакции ГПК РК')))(document.querySelector('#' + id + ' .warn').textContent.replace(/\s+/g, ' ')))],
   ['Оба видео встроены в файл: вертикальное для телефона и горизонтальное для монитора', () => ['#vdata', '#vdataw'].every((id) => ($(id).textContent || '').trim().length > 1e6)]
 ]);
+/* Итог всех тестов. Тесты Ксенона ждут DOMContentLoaded; этот обработчик добавлен позже и срабатывает после них */
+document.addEventListener('DOMContentLoaded', () => {
+  const pass = RESULTS.filter((t) => t.ok).length;
+  window.TEST_SUMMARY = { pass, total: RESULTS.length };
+  console[pass === RESULTS.length ? 'log' : 'error'](`Итог: ${pass} из ${RESULTS.length} PASS`);
+});
 })();
 </script>
 <!-- КСЕНОН: начало (блок можно вставить перед </body> в любой инструмент) -->
@@ -2703,12 +2713,12 @@ tests('Страница', [
 .mx-bubble.left::after { left: auto; right: -6px; bottom: auto; top: 50%; transform: translateY(-50%) rotate(-45deg) }
 .mx-bubble b { color: #6dffa0; font-weight: 600 }
 .mx-acts { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap }
-.mx-btn, .mx-go { font-family: inherit; font-weight: 600; font-size: 13px; line-height: 1; color: #04140b; background: #6dffa0; border: 0; border-radius: 8px; padding: 7px 11px; cursor: pointer }
+.mx-btn, .mx-go { font-family: inherit; font-weight: 600; font-size: 13px; line-height: 1; color: #04140b; background: #6dffa0; border: 0; border-radius: 8px; min-height: 32px; padding: 7px 11px; cursor: pointer }
 .mx-btn.ghost { background: none; color: #d3e6dc; border: 1px solid #2c4639 }
 .mx-menu { width: 230px; padding: 8px }
 .mx-mhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 600 12px ui-monospace, monospace; color: #7f998d; letter-spacing: .06em; text-transform: uppercase; padding: 2px 4px 6px }
 .mx-mhead span { flex: 1 }
-.mx-x, .mx-back { background: none; border: 0; color: #7f998d; font-family: inherit; font-weight: 600; font-size: 16px; line-height: 1; cursor: pointer; padding: 2px 6px; border-radius: 6px }
+.mx-x, .mx-back { background: none; border: 0; color: #7f998d; font-family: inherit; font-weight: 600; font-size: 18px; line-height: 1; cursor: pointer; min-width: 32px; min-height: 32px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 8px }
 .mx-x:hover, .mx-back:hover { color: #d3e6dc }
 .mx-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 1px solid transparent; color: #d3e6dc; font: inherit; padding: 9px 8px; border-radius: 9px; cursor: pointer }
 .mx-item i { font-style: normal; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; background: #0f2519; color: #6dffa0; font-size: 13px; flex: none }
@@ -2717,7 +2727,7 @@ tests('Страница', [
 .mx-input { flex: 1; min-width: 0; background: #050807; border: 1px solid #1d2c27; border-radius: 8px; padding: 7px 9px; color: #d3e6dc; font-family: inherit; font-size: 16px; line-height: 1.2 }
 .mx-input:focus { outline: 1px solid #6dffa0; border-color: #6dffa0 }
 .mx-sugg { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 2px 2px }
-.mx-chip { background: none; border: 1px solid #1d2c27; border-radius: 99px; padding: 4px 9px; color: #d3e6dc; font-family: inherit; font-size: 13px; line-height: 1.2; cursor: pointer }
+.mx-chip { background: none; border: 1px solid #1d2c27; border-radius: 99px; min-height: 32px; padding: 6px 11px; color: #d3e6dc; font-family: inherit; font-size: 13px; line-height: 1.2; cursor: pointer }
 .mx-chip:hover { border-color: #6dffa0; color: #6dffa0 }
 .mx-none { color: #7f998d; font-size: 13px }
 .mx-bubble .mx-art { display: inline-block; margin-top: 6px; font: 500 11px/1.4 ui-monospace, monospace; color: #6dffa0; border: 1px solid #1f4a33; border-radius: 6px; padding: 1px 6px }
@@ -2726,13 +2736,13 @@ tests('Страница', [
 .mx-no { color: #ff7a6b; font-weight: 600 }
 .mx-col { flex-direction: column; align-items: stretch }
 .mx-col .mx-btn { text-align: left; line-height: 1.3 }
-.mx-bubble .mx-x { position: absolute; top: 4px; right: 4px }
-.mx-bubble.mx-keep { padding-right: 28px }
+.mx-bubble .mx-x { position: absolute; top: 3px; right: 3px }
+.mx-bubble.mx-keep { padding-right: 40px }
 @media (max-width: 600px) {
   .mx-dock { width: 112px; height: 66px; right: 8px; bottom: 6px }
   .mx-pet { width: 78px; height: 65px }
   .mx-bubble { font-size: 13px; line-height: 1.35; padding: 8px 10px }
-  .mx-bubble.mx-keep { padding-right: 26px }
+  .mx-bubble.mx-keep { padding-right: 38px }
 }
 @media (prefers-reduced-motion: reduce) {
   .mx-pet *, .mx-ship *, .mx-ship svg, .mx-bubble, .mx-menu { animation: none !important; transition: none !important }
