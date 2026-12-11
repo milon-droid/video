@@ -534,24 +534,50 @@ mod('Сроки', () => {
   const D = (y, m, d) => new Date(y, m - 1, d);
   const add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const same = (a, b) => !!a && !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-  const isWork = (d) => d.getDay() > 0 && d.getDay() < 6; // пн–пт
-  const fmt = (d) => `${WD[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
+  const fmt =(d) => `${WD[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const parse = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? D(+m[1], +m[2], +m[3]) : null; };
   const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
 
-  /* Главная функция. start — дата события, days — число дней, type: 'cal' | 'work' */
-  function calcTerm(start, days, type) {
+  /* Нерабочие дни: сб, вс и праздники РК (Закон «О праздниках в Республике Казахстан», 2026).
+     Праздник выпал на сб или вс → выходной — следующий после праздника рабочий день. 7 января — выходной без переноса.
+     Не учитываем: первый день Курбан айта (дата каждый год своя) и переносы выходных, объявленные на конкретный год. */
+  const FEAST = ['01-01', '01-02', '03-08', '03-21', '03-22', '03-23', '05-01', '05-07', '05-09', '07-06', '10-25', '12-16'];
+  const offYear = new Map();
+  function daysOff(y) {                                            // 'ММ-ДД' нерабочих будних и праздничных дней года y
+    if (offYear.has(y)) return offYear.get(y);
+    // День Конституции перенесён с 30 августа на 15 марта (с 1 июля 2026): в 2026 году не выпал ни тот, ни другой
+    const feast = FEAST.concat(y >= 2027 ? ['03-15'] : [], y <= 2025 ? ['08-30'] : []).sort();
+    const md = (d) => iso(d).slice(5), off = new Set([...feast, '01-07']);
+    for (const f of feast) {
+      const d = D(y, +f.slice(0, 2), +f.slice(3));
+      if (d.getDay() % 6) continue;                                // праздник в будни — переносить нечего
+      let n = add(d, 1);
+      while (n.getDay() % 6 === 0 || off.has(md(n))) n = add(n, 1);
+      off.add(md(n));                                              // следующий после праздника рабочий день — выходной
+    }
+    offYear.set(y, off);
+    return off;
+  }
+  const isWork = (d) => d.getDay() % 6 !== 0 && !daysOff(d.getFullYear()).has(iso(d).slice(5));   // пн–пт, кроме праздников
+
+  /* Главная функция. start — дата события, n — число дней или месяцев, type: 'cal' | 'work' | 'month' */
+  function calcTerm(start, n, type) {
     const begin = add(start, 1);                                   // ст. 122 ч. 2: со следующего дня
     const counted = [];
-    if (type === 'work') { for (let d = begin; counted.length < days; d = add(d, 1)) if (isWork(d)) counted.push(d); }
-    else for (let k = 0; k < days; k++) counted.push(add(begin, k));
-    const last = counted[counted.length - 1];                      // ст. 123 ч. 3: последний день периода
+    if (type === 'work') { for (let d = begin; counted.length < n; d = add(d, 1)) if (isWork(d)) counted.push(d); }
+    else if (type === 'month') {                                   // ст. 123 ч. 2: то же число последнего месяца, нет его — последний день месяца
+      const y = start.getFullYear(), m = start.getMonth() + n;
+      const lastDay = new Date(y, m, Math.min(start.getDate(), new Date(y, m + 1, 0).getDate()));
+      for (let d = begin; d <= lastDay; d = add(d, 1)) counted.push(d);
+    }
+    else for (let k = 0; k < n; k++) counted.push(add(begin, k));
+    const last = counted[counted.length - 1];                      // ст. 123 ч. 2 и 3: последний день периода
     let end = last; while (!isWork(end)) end = add(end, 1);        // ст. 123 ч. 4: нерабочий → следующий рабочий
     return { begin, last, end, shifted: !same(end, last), counted };
   }
 
-  const f = $('#cal-form'), startEl = $('#cal-start'), daysEl = $('#cal-days'), res = $('#cal-res');
+  const f = $('#cal-form'), startEl = $('#cal-start'), daysEl = $('#cal-days'), nLbl = $('#cal-n-lbl'), res = $('#cal-res');
   startEl.value = iso(new Date());
   function calendar(start, r) {
     const from = add(start, -((start.getDay() + 6) % 7));          // понедельник недели отсчёта
@@ -569,22 +595,23 @@ mod('Сроки', () => {
     return html + `</div><div class="legend">
       <span><i style="border:1px solid var(--blue)"></i>дата отсчёта</span>
       <span><i style="background:#0e2219;border:1px solid #1a3d2b"></i>дни срока (номер внизу)</span>
-      <span><i style="background:repeating-linear-gradient(135deg,#1d2a26 0 3px,#08100d 3px 6px)"></i>сб и вс</span>
+      <span><i style="background:repeating-linear-gradient(135deg,#1d2a26 0 3px,#08100d 3px 6px)"></i>выходные и праздники</span>
       ${r.shifted ? '<span><i style="border:1px dashed var(--warn)"></i>последний день периода</span>' : ''}
       <span><i style="background:var(--accent)"></i>окончание срока</span></div>`;
   }
   let shiftKey = '', shiftT = 0, curKey = '', curShift = false;
   function render(flash) {
-    const start = parse(startEl.value), n = Number(daysEl.value), type = f.type.value;
+    const start = parse(startEl.value), n = Number(daysEl.value), type = f.type.value, mon = type === 'month', max = mon ? 12 : 365;
+    if (nLbl.dataset.mon !== String(mon)) { nLbl.dataset.mon = mon; nLbl.textContent = mon ? 'Сколько месяцев' : 'Сколько дней'; daysEl.max = max; }
     if (!start) { res.innerHTML = '<p class="cal-err">Укажите дату, от которой считаем.</p>'; return; }
-    if (!Number.isInteger(n) || n < 1 || n > 365) { res.innerHTML = '<p class="cal-err">Введите целое число дней от 1 до 365.</p>'; return; }
+    if (!Number.isInteger(n) || n < 1 || n > max) { res.innerHTML = `<p class="cal-err">Введите целое число ${mon ? 'месяцев' : 'дней'} от 1 до ${max}.</p>`; return; }
     const r = calcTerm(start, n, type), key = iso(start) + '|' + n + '|' + type;
     curKey = key; curShift = r.shifted;
     if (flash && r.shifted && key !== shiftKey) {
       clearTimeout(shiftT);
       shiftT = setTimeout(() => { if (curKey !== key || !curShift) return; shiftKey = key; mx((m) => { m.gesture('look'); m.say('Выпал выходной — переношу конец срока на рабочий день!', 3000); }); }, 800);
     }
-    const unit = type === 'work' ? plural(n, 'рабочий день', 'рабочих дня', 'рабочих дней') : plural(n, 'календарный день', 'календарных дня', 'календарных дней');
+    const unit = type === 'work' ? plural(n, 'рабочий день', 'рабочих дня', 'рабочих дней') : mon ? plural(n, 'месяц', 'месяца', 'месяцев') : plural(n, 'календарный день', 'календарных дня', 'календарных дней');
     res.innerHTML = `
       <p class="lbl" style="margin:0">Срок истекает</p>
       <p class="cal-big${flash ? ' flash' : ''}">${fmt(r.end)}</p>
@@ -593,11 +620,16 @@ mod('Сроки', () => {
       <div class="cal-row"><span>Отсчёт от: <b>${fmt(start)}</b></span><span></span></div>
       <div class="cal-row"><span>Срок начинается: <b>${fmt(r.begin)}</b></span><span class="art">ст. 122 ч. 2</span></div>
       ${type === 'work' && !same(r.counted[0], r.begin) ? `<div class="cal-row"><span>Первый рабочий день в счёте: <b>${fmt(r.counted[0])}</b></span><span></span></div>` : ''}
-      <div class="cal-row"><span>Считаем: <b>${n} ${unit}</b></span><span class="art">ст. 123 ч. 3</span></div>
+      <div class="cal-row"><span>Считаем: <b>${n} ${unit}</b></span><span class="art">${mon ? 'ст. 123 ч. 2' : 'ст. 123 ч. 3'}</span></div>
+      <p class="foot cal-note">Учтены праздники Казахстана и выходной за праздник, выпавший на субботу или воскресенье. Не учтены первый день Курбан айта и переносы выходных на конкретный год.</p>
       ${calendar(start, r)}`;
   }
-  f.addEventListener('input', () => render(true));
-  f.addEventListener('change', () => render(true));
+  const edit = (e) => {                                            // перешли на месяцы с числом больше 12 — ставим 1 месяц
+    if (e.target.name === 'type' && e.target.value === 'month' && Number(daysEl.value) > 12) daysEl.value = 1;
+    render(true);
+  };
+  f.addEventListener('input', edit);
+  f.addEventListener('change', edit);
   $$('.pre', f).forEach((b) => b.addEventListener('click', () => {
     daysEl.value = b.dataset.days; f.querySelector(`input[name="type"][value="${b.dataset.type}"]`).checked = true; render(true);
   }));
@@ -608,7 +640,18 @@ mod('Сроки', () => {
     ['Последний день — суббота 12.12 → срок кончается в пн 14.12 (ст. 123 ч. 4)', () => { const r = calcTerm(D(2026, 12, 7), 5, 'cal'); return same(r.last, D(2026, 12, 12)) && same(r.end, D(2026, 12, 14)) && r.shifted; }],
     ['Рабочие: 5 дней от пт 04.12.2026 → пт 11.12, сб и вс не считаются', () => { const r = calcTerm(D(2026, 12, 4), 5, 'work'); return same(r.end, D(2026, 12, 11)) && r.counted.every(isWork); }],
     ['Рабочие: отсчёт от субботы — срок начинается в вс, первый рабочий день — пн 07.12', () => { const r = calcTerm(D(2026, 12, 5), 1, 'work'); return same(r.begin, D(2026, 12, 6)) && same(r.end, D(2026, 12, 7)); }],
-    ['Через Новый год: 3 календарных дня от 30.12.2026 → сб 02.01 → пн 04.01.2027', () => { const r = calcTerm(D(2026, 12, 30), 3, 'cal'); return same(r.last, D(2027, 1, 2)) && same(r.end, D(2027, 1, 4)); }],
+    ['Через Новый год: 3 календарных дня от 30.12.2026 → сб 02.01 (праздник), пн 04.01 — выходной за 2 января → вт 05.01.2027', () => { const r = calcTerm(D(2026, 12, 30), 3, 'cal'); return same(r.last, D(2027, 1, 2)) && same(r.end, D(2027, 1, 5)); }],
+    ['Праздники: 10 календарных от 06.12.2026 → ср 16.12 (День Независимости) → чт 17.12; 5 рабочих от 14.12 → вт 22.12; выходные за Наурыз 24 и 25.03.2026; 7.01 и 15.03.2027 — выходные, 31.08.2026 — рабочий', () => {
+      const a = calcTerm(D(2026, 12, 6), 10, 'cal'), b = calcTerm(D(2026, 12, 14), 5, 'work');
+      return same(a.last, D(2026, 12, 16)) && same(a.end, D(2026, 12, 17)) && same(b.end, D(2026, 12, 22))
+        && !isWork(D(2026, 3, 24)) && !isWork(D(2026, 3, 25)) && isWork(D(2026, 3, 26))
+        && !isWork(D(2027, 1, 7)) && !isWork(D(2027, 3, 15)) && isWork(D(2026, 8, 31));
+    }],
+    ['Месяцы: 1 месяц от сб 31.01.2026 → 31 февраля нет → сб 28.02 → пн 02.03.2026; 1 месяц от 11.12.2026 → пн 11.01.2027 (ст. 123 ч. 2 и 4)', () => {
+      const a = calcTerm(D(2026, 1, 31), 1, 'month'), b = calcTerm(D(2026, 12, 11), 1, 'month');
+      return same(a.last, D(2026, 2, 28)) && same(a.end, D(2026, 3, 2)) && a.shifted && a.counted.length === 28
+        && same(b.last, D(2027, 1, 11)) && same(b.end, D(2027, 1, 11));
+    }],
     ['Календарик: 63 дня от вс 06.12.2026 и 70 дней от ср 02.12.2026 — показан, 71 день — сообщение «до 10 недель»', () => {
       const has = (d, n) => calendar(d, calcTerm(d, n, 'cal')).includes('class="cal"');
       return has(D(2026, 12, 6), 63) && has(D(2026, 12, 2), 70) && !has(D(2026, 12, 2), 71);
