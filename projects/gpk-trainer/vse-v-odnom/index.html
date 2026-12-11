@@ -3213,6 +3213,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const out = [], vw = window.innerWidth, vh = window.innerHeight;
       for (const el of document.querySelectorAll(INTERACTIVE)) {
         if (inUI(el)) continue;
+        /* пункт чек-листа иска — большая подпись-карточка на всю ширину: под ней Ксенон был бы недоступен почти всегда.
+           Уступаю только самой галочке (она слева и проверяется отдельно как input); на текст пункта вне Ксенона нажимать можно как раньше */
+        if (el.matches('.ck-item label')) continue;
         const q = el.getBoundingClientRect();
         if (q.width && q.height && q.bottom > 0 && q.top < vh && q.right > 0 && q.left < vw) out.push([el, q]);
       }
