@@ -96,7 +96,7 @@
   </div>
   <p class="warn" data-rv>__WARN_ICON__<span>Учебный глоссарий. Проверьте нормы в действующей редакции ГПК РК.</span></p>
   <div class="card gl-tools" data-rv>
-    <input class="search" id="gl-q" type="search" placeholder="Поиск по термину, определению или номеру статьи" aria-label="Поиск по глоссарию" autocomplete="off">
+    <input class="search" id="gl-q" type="search" placeholder="Поиск по термину или определению" aria-label="Поиск по глоссарию" autocomplete="off">
     <div class="fchips" id="gl-chips" role="group" aria-label="Темы глоссария"></div>
   </div>
   <p class="gl-count" id="gl-count" aria-live="polite"></p>
@@ -185,28 +185,26 @@
     <h2>Калькулятор процессуальных сроков</h2>
     <p class="sec-lead">Укажите дату, от которой идёт отсчёт, и сколько дней даёт закон или суд. Калькулятор покажет, когда срок начинается и в какой день истекает.</p>
   </div>
-  <p class="warn" data-rv>__WARN_ICON__<span>Учебный расчёт. Первый день Курбан айта и переносы выходных на конкретный год калькулятор не учитывает — сверьте с производственным календарём. Проверьте нормы в действующей редакции ГПК РК.</span></p>
+  <p class="warn" data-rv>__WARN_ICON__<span>Учебный расчёт. Праздничные дни калькулятор не учитывает — сверьте их с производственным календарём. Проверьте нормы в действующей редакции ГПК РК.</span></p>
   <div class="cols">
     <form class="card form" id="cal-form" data-rv onsubmit="return false">
       <label class="field">Дата, от которой считаем (событие, вынесение акта)<input type="date" id="cal-start" required></label>
       <div>
-        <p class="lbl">Как считаем</p>
+        <p class="lbl">Какие дни считаем</p>
         <div class="seg">
           <label><input type="radio" name="type" value="cal" checked>Календарные</label>
           <label><input type="radio" name="type" value="work">Рабочие (пн–пт)</label>
-          <label><input type="radio" name="type" value="month">Месяцы</label>
         </div>
       </div>
-      <label class="field"><span id="cal-n-lbl">Сколько дней</span><input type="number" id="cal-days" min="1" max="365" step="1" value="10" inputmode="numeric"></label>
+      <label class="field">Сколько дней<input type="number" id="cal-days" min="1" max="365" step="1" value="10" inputmode="numeric"></label>
       <div>
         <p class="lbl">Частые сроки</p>
         <div class="presets">
           <button type="button" class="pre" data-days="5" data-type="work">5 рабочих — принять иск (ст. 150 ч. 1)</button>
           <button type="button" class="pre" data-days="10" data-type="work">10 рабочих — частная жалоба (ст. 429)</button>
-          <button type="button" class="pre" data-days="1" data-type="month">1 месяц — апелляционная жалоба (ст. 403 ч. 3)</button>
         </div>
       </div>
-      <p class="foot">Срок начинается на следующий день после даты или события (ст. 122 ч. 2) и истекает в последний день периода (ст. 123 ч. 3). Срок в месяцах истекает в то же число последнего месяца, а если такого числа нет — в последний день месяца (ст. 123 ч. 2). Если последний день нерабочий, срок кончается в следующий рабочий день (ст. 123 ч. 4).</p>
+      <p class="foot">Срок начинается на следующий день после даты или события (ст. 122 ч. 2) и истекает в последний день периода (ст. 123 ч. 3). Если последний день нерабочий, срок кончается в следующий рабочий день (ст. 123 ч. 4).</p>
     </form>
     <div class="card cal-res" id="cal-res" aria-live="polite" data-rv></div>
   </div>
