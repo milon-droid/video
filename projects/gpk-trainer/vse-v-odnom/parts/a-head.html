@@ -373,21 +373,18 @@ mark { background: rgba(255,178,30,.3); color: inherit; border-radius: 3px; padd
 .miss li span:last-child { font: 500 11px var(--mono); color: var(--muted); white-space: nowrap }
 .ck-ok { color: var(--accent); font-weight: 600; font-size: 16px; animation: fade .35s var(--ease) both }
 .law-note { font-size: 13px; color: var(--muted); text-align: left; border-left: 2px solid var(--line2); padding-left: 10px }
+/* планшет и телефон: «Готовность» — тонкая строка, прилипает сверху под меню, чтобы не закрывать Ксенона внизу экрана */
 @media (max-width: 900px) {
   .ck-layout { grid-template-columns: minmax(0, 1fr) }
-  .ck-side { position: sticky; bottom: 104px; top: auto; z-index: 5; background: linear-gradient(180deg, #0e1814, #080e0c); grid-template-columns: auto 1fr; justify-items: start; text-align: left; align-items: center; padding: 12px 14px; box-shadow: 0 -10px 30px rgba(0,0,0,.45) }
-  .ck-side .ring { width: 74px; height: 74px; grid-row: span 2 }
+  .ck-side { order: -1; position: sticky; top: calc(var(--nav-h) + 6px); bottom: auto; z-index: 5; background: linear-gradient(180deg, #0e1814, #080e0c); grid-template-columns: auto 1fr auto; gap: 12px; justify-items: start; text-align: left; align-items: center; padding: 8px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.45) }
+  .ck-side .ring { width: 48px; height: 48px }
   .ck-side .ring circle { stroke-width: 12 }
-  .ck-side .ring .num b { font-size: 17px }
+  .ck-side .ring .num b { font-size: 13px }
   .ck-side .ring .num span { display: none }
-  .ck-side .miss, .ck-side .law-note, .ck-side .lbl { display: none }
-  .ck-side .ck-btns { grid-column: 2 }
-  .ck-item { scroll-margin-bottom: 230px }
-}
-/* на телефоне Ксенон меньше — панель иска стоит сразу над ним */
-@media (max-width: 600px) {
-  .ck-side { bottom: 80px }
-  .ck-item { scroll-margin-bottom: 200px }
+  .ck-side #ck-miss, .ck-side .law-note, .ck-side .lbl { display: none }
+  .ck-side .ck-btns { justify-self: end }
+  .ck-side .ck-btns .btn { padding: 8px 12px; font-size: 13px; min-height: 36px }
+  .ck-item { scroll-margin-top: 150px }
 }
 
 /* ============ калькулятор сроков ============ */
