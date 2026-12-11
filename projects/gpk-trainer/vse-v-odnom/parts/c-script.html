@@ -425,7 +425,8 @@ mod('Подсудность', () => {
       why: 'Инвестиционные споры с участием иностранного инвестора закон отнёс к экономическому суду столицы.' + tail };
     if (kind === 'corporate') return { rule: 'corporate', court: 'Специализированный межрайонный экономический суд', art: 'ст. 27 ч. 1',
       why: 'Корпоративные споры рассматривает экономический суд — даже если участник обычный гражданин.' + tail };
-    if (business) return { rule: 'business', court: 'Специализированный межрайонный экономический суд', art: 'ст. 27 ч. 1',
+    /* в споре о правах ребёнка стороны не ИП и не юрлица — галочка недоступна, и правило 3 не срабатывает */
+    if (business && kind !== 'minor') return { rule: 'business', court: 'Специализированный межрайонный экономический суд', art: 'ст. 27 ч. 1',
       why: 'Споры, где обе стороны — ИП или юрлица, рассматривает экономический суд.' + tail };
     if (kind === 'minor') return { rule: 'minor', court: 'Специализированный межрайонный суд по делам несовершеннолетних', art: 'ст. 27 ч. 3',
       why: 'Споры, затрагивающие права и законные интересы несовершеннолетних, рассматривает суд по делам несовершеннолетних.' + tail };
@@ -436,7 +437,15 @@ mod('Подсудность', () => {
   }
   const f = $('#rd-form'), res = $('#rd-res');
   let last = '';
+  /* спор о правах несовершеннолетнего: стороны — граждане (ребёнок, родители), поэтому «Обе стороны — ИП или юрлица» недоступна и снимается */
+  function syncParties() {
+    const minor = f.kind.value === 'minor', box = f.business, lab = box.closest('label');
+    if (minor) box.checked = false;
+    box.disabled = minor; lab.classList.toggle('off', minor);
+    $('#rd-biz-note').hidden = !minor;
+  }
   function render() {
+    syncParties();
     const c = court({ kind: f.kind.value, business: f.business.checked, military: f.military.checked });
     const at = RULES.findIndex((r) => r.id === c.rule);
     res.innerHTML = `
@@ -457,7 +466,15 @@ mod('Подсудность', () => {
     ['Спор о правах несовершеннолетнего → суд по делам несовершеннолетних, ст. 27 ч. 3', () => court({ kind: 'minor' }).art === 'ст. 27 ч. 3'],
     ['Обе стороны ИП / юрлица → экономический суд, ст. 27 ч. 1; инвестиционный спор → суд столицы, ст. 27 ч. 1-2', () => court({ business: true }).art === 'ст. 27 ч. 1' && court({ kind: 'invest', business: true }).art === 'ст. 27 ч. 1-2'],
     ['Военнослужащий → военный суд, но в споре о правах несовершеннолетнего — суд по делам несовершеннолетних', () => court({ military: true }).art === 'ст. 27 ч. 2' && court({ kind: 'minor', military: true }).art === 'ст. 27 ч. 3'],
-    ['Срабатывает первое правило по порядку: корпоративный спор между юрлицами → правило 2', () => court({ kind: 'corporate', business: true }).rule === 'corporate']
+    ['Срабатывает первое правило по порядку: корпоративный спор между юрлицами → правило 2', () => court({ kind: 'corporate', business: true }).rule === 'corporate'],
+    ['Спор о правах несовершеннолетнего: галочка «Обе стороны — ИП или юрлица» снимается и недоступна, ответ — суд по делам несовершеннолетних; при другом виде спора снова доступна', () => {
+      const kind0 = f.kind.value, biz0 = f.business.checked, pick = (v) => { f.querySelector(`input[name="kind"][value="${v}"]`).checked = true; render(); };
+      f.business.checked = true; pick('minor');
+      const ok1 = f.business.disabled && !f.business.checked && court({ kind: 'minor', business: true }).rule === 'minor' && /несовершеннолетних/.test(res.textContent);
+      pick('other'); const ok2 = !f.business.disabled;
+      pick(kind0); f.business.checked = biz0; render();
+      return ok1 && ok2;
+    }]
   ]);
 });
 
