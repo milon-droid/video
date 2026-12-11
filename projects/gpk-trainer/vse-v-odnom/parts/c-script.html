@@ -343,7 +343,15 @@ mod('Глоссарий', () => {
   const TOPICS = ['Участники', 'Доказательства', 'Сроки', 'Обжалование'];
   /*@TERMS@*/
   const norm = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-яәғқңөұүһі0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
-  const hit = (x, q) => !q || norm(x.t + ' ' + x.d + ' ' + T(x.t) + ' ' + T(x.d)).includes(q);   // ищем и по-русски, и по-казахски
+  /* Номера из поля «статья»: «ст. 58–61» → ст58…ст61, «ст. 46, 195» → ст46, ст195, «ст. 73 ч. 2» → ст73, «гл. 3» → гл3 */
+  const refs = (art) => { const kind = /^гл/.test(art) ? 'гл' : 'ст', out = [];
+    art.replace(/ч\.\s*\d+/g, '').replace(/(\d+)\s*[–-]\s*(\d+)|(\d+)/g, (m, a, b, c) => { if (c) out.push(kind + c); else for (let k = +a; k <= +b; k++) out.push(kind + k); return m; });
+    return out; };
+  /* Запрос-номер: «76», «ст. 76», «статья 76», «76-бап», «гл. 3», «3-тарау» → ст76 / гл3; иначе null — обычный поиск по словам */
+  const artRef = (q) => { const m = q.match(/^(?:(ст|статья|статьи|бап|гл|глава|тарау)\s*)?(\d+)(?:\s*(бап|бабы|баптары|тарау|тарауы))?$/);
+    return m ? (/^(гл|глава|тарау)/.test(m[1] || m[3] || '') ? 'гл' : 'ст') + m[2] : null; };
+  const hit = (x, q) => { if (!q) return true; const r = artRef(q);   // номер ищем точно: «76» не находит ст. 176, «40» — ст. 401
+    return r ? refs(x.art).includes(r) : norm(x.t + ' ' + x.d + ' ' + T(x.t) + ' ' + T(x.d)).includes(q); };   // ищем и по-русски, и по-казахски
   /* Поиск по термину и определению + тема */
   function filter(query, topic) { const q = norm(query); return TERMS.filter((x) => (!topic || x.topic === topic) && hit(x, q)); }
   function counts(query) {
@@ -352,7 +360,7 @@ mod('Глоссарий', () => {
     return c;
   }
   function hl(text, q) {
-    const s = esc(text), nq = norm(q); if (!nq) return s;
+    const s = esc(text), nq = norm(q); if (!nq || artRef(nq)) return s;
     const src = text.toLowerCase().replace(/ё/g, 'е');
     let out = '', i = 0, k;
     while ((k = src.indexOf(nq, i)) !== -1) { out += esc(text.slice(i, k)) + '<mark>' + esc(text.slice(k, k + nq.length)) + '</mark>'; i = k + nq.length; }
@@ -364,7 +372,7 @@ mod('Глоссарий', () => {
   const card = (q) => (x) => `
     <article class="term">
       <h3>${hl(T(x.t), q)}</h3>
-      <div class="meta"><span class="tag">${esc(T(x.topic))}</span><span class="art">${esc(T(x.art + ' ГПК РК'))}</span></div>
+      <div class="meta"><span class="tag">${esc(T(x.topic))}</span><span class="art">${artRef(norm(q)) ? `<mark>${esc(T(x.art + ' ГПК РК'))}</mark>` : esc(T(x.art + ' ГПК РК'))}</span></div>
       <p class="def">${hl(T(x.d), q)}</p>
       <p class="ex"><b>${T('Пример')}</b>${esc(T(x.ex))}</p>
     </article>`;
@@ -398,7 +406,11 @@ mod('Глоссарий', () => {
     ['30 терминов: участники 8, доказательства 8, сроки 7, обжалование 7', () => { const c = counts(''); return TERMS.length === 30 && c['Участники'] === 8 && c['Доказательства'] === 8 && c['Сроки'] === 7 && c['Обжалование'] === 7; }],
     ['Поиск идёт и по определению: «беспристрастност» → «Отвод»', () => filter('беспристрастност', '').some((x) => x.t === 'Отвод')],
     ['Тема + поиск: «срок» в теме «Сроки» даёт только термины этой темы', () => { const r = filter('срок', 'Сроки'); return r.length > 0 && r.every((x) => x.topic === 'Сроки'); }],
-    ['У каждого термина есть статья, определение и пример', () => TERMS.every((x) => x.art && x.d && x.ex)]
+    ['У каждого термина есть статья, определение и пример', () => TERMS.every((x) => x.art && x.d && x.ex)],
+    ['Поиск по номеру статьи: «76» → только «Преюдиция» (не ст. 176), «ст. 60» → «Представитель» (ст. 58–61), «ст. 40» → «Отвод» (не ст. 401), «гл. 3» → «Подсудность», «47-бап» → «Истец» и «Ответчик»', () => {
+      const t = (q) => filter(q, '').map((x) => x.t).join('|');
+      return t('76') === 'Преюдиция' && t('ст. 60') === 'Представитель' && t('ст. 40') === 'Отвод' && t('гл. 3') === 'Подсудность' && t('47-бап') === 'Истец|Ответчик' && t('126') === 'Продление срока|Восстановление срока' && t('999') === '';
+    }]
   ]);
 });
 
@@ -946,6 +958,8 @@ mod('Квиз', () => {
   }
   const Z = makeQuiz(), box = $('#qz-card'), L = 'АБВ';
   const artTxt = (a) => /ГПК/.test(a) ? a : a + ' ГПК РК';
+  /* Варианты каждого вопроса — в случайном порядке при каждом показе: верный ответ не стоит всегда под одной буквой (data-n — номер варианта в QS) */
+  const orderFor = (qi) => shuffle(QS[qi].opts.map((_, n) => n));
   const dots = () => `<div class="dots" aria-hidden="true">${QS.map((_, k) => { const a = Z.answers[k]; return `<i class="${a ? (a.ok ? 'y' : 'n') : k === Z.i ? 'cur' : ''}"></i>`; }).join('')}</div>`;
   function renderQ() {
     const q = QS[Z.i];
@@ -953,7 +967,7 @@ mod('Квиз', () => {
       <div class="topline"><span>Вопрос <b>${Z.i + 1}</b> из ${QS.length}</span><span>Верно: <b id="qz-score">${Z.score}</b></span></div>
       <div style="margin-top:10px" id="qz-dots">${dots()}</div>
       <p class="qz-q">${esc(q.q)}</p>
-      <div class="opts">${q.opts.map((t, n) => `<button type="button" class="opt" data-n="${n}"><i>${L[n]}</i><span>${esc(t)}</span></button>`).join('')}</div>
+      <div class="opts">${orderFor(Z.i).map((n, k) => `<button type="button" class="opt" data-n="${n}"><i>${L[k]}</i><span>${esc(q.opts[n])}</span></button>`).join('')}</div>
       <div id="qz-fb"></div>
       <div class="next" id="qz-nextBox" hidden><button type="button" class="btn primary" id="qz-next">${Z.i + 1 < QS.length ? 'Следующий вопрос →' : 'Итоги →'}</button></div>`;
   }
@@ -1025,6 +1039,8 @@ mod('Квиз', () => {
       const r1 = z.answer(wrong), r2 = z.answer(q.right);
       return z.check(0, q.right) && !z.check(0, wrong) && r1 && !r1.ok && r1.right === q.right && r2 === null && z.score === 0;
     }],
+    ['Варианты перемешиваются: за 60 показов верный ответ каждого вопроса побывал под буквами А, Б и В', () =>
+      QS.every((q, qi) => { const pos = new Set(); for (let k = 0; k < 60; k++) pos.add(orderFor(qi).indexOf(q.right)); return pos.size === q.opts.length; })],
     ['Перезапуск: счёт, номер вопроса и ответы обнуляются', () => {
       const z = makeQuiz(); QS.forEach((q) => { z.answer(q.right); z.next(); }); z.restart();
       return z.i === 0 && z.score === 0 && z.answers.length === 0 && !z.answered && !z.done();
