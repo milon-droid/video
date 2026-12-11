@@ -24,13 +24,13 @@ body { color: var(--ink); font: 16px/1.55 var(--text); overflow-x: clip; min-hei
 button, input { font: inherit; color: inherit }
 .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 80px; display: grid; gap: 18px }
 h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-spacing: -.02em; text-shadow: 0 0 24px rgba(109,255,160,.25) }
-.sub { color: var(--muted); margin: 6px 0 0; font-size: 14px; font-family: var(--mono) }
-.warn { border: 1px solid #5a4512; background: var(--warn-soft); color: #ffd98a; border-radius: 12px; padding: 10px 14px; font-size: 14px; margin: 0 }
+.sub { color: var(--muted); margin: 6px 0 0; font-size: 16px; font-family: var(--mono) }
+.warn { border: 1px solid #5a4512; background: var(--warn-soft); color: #ffd98a; border-radius: 12px; padding: 10px 14px; font-size: 16px; margin: 0 }
 .card { background: linear-gradient(180deg, rgba(14,24,20,.94), rgba(8,14,12,.94)); border: 1px solid var(--line); border-radius: 16px; padding: 20px; position: relative; min-width: 0 }
 .card::before, .card::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--accent); opacity: .5; pointer-events: none }
 .card::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: 16px }
 .card::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 16px }
-.card h2 { font: 600 15px var(--display); margin: 0 0 10px; color: var(--accent); letter-spacing: .02em }
+.card h2 { font: 600 16px var(--display); margin: 0 0 10px; color: var(--accent); letter-spacing: .02em }
 .card p { margin: 0 }
 .card p + p { margin-top: 10px }
 .card ul { margin: 0; padding-left: 20px; display: grid; gap: 6px }
@@ -42,7 +42,7 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
 .btn.no { border-color: #5a1f17; color: var(--bad) }
 .btn:focus-visible, .field:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 .field { width: 100%; background: #050807; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 16px }
-.muted { color: var(--muted); font-size: 14px }
+.muted { color: var(--muted); font-size: 16px }
 </style>
 </head>
 <body>
@@ -281,7 +281,7 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
 
 .mx-bubble, .mx-menu { position: fixed; left: 0; top: 0; z-index: 2147483002; width: max-content; max-width: min(300px, calc(100vw - 16px));
   background: #0d1714; color: #d3e6dc; border: 1px solid #1f5a3a; border-radius: 14px; padding: 10px 12px;
-  font: 500 14px/1.45 "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif; text-align: left;
+  font: 500 16px/1.45 "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif; text-align: left;
   box-shadow: 0 12px 30px rgba(0,0,0,.55), 0 0 18px rgba(109,255,160,.08) }
 .mx-bubble.mx-pop, .mx-menu.mx-pop { animation: mx-pop .25s cubic-bezier(.2,1.4,.4,1) both }
 .mx-bubble::after, .mx-menu::after { content: ""; position: absolute; bottom: -6px; left: var(--tx, 80%); width: 10px; height: 10px; background: #0d1714;
@@ -291,25 +291,25 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
 .mx-bubble.left::after { left: auto; right: -6px; bottom: auto; top: 50%; transform: translateY(-50%) rotate(-45deg) }
 .mx-bubble b { color: #6dffa0; font-weight: 600 }
 .mx-acts { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap }
-.mx-btn, .mx-go { font-family: inherit; font-weight: 600; font-size: 13px; line-height: 1; color: #04140b; background: #6dffa0; border: 0; border-radius: 8px; min-height: 32px; padding: 7px 11px; cursor: pointer }
+.mx-btn, .mx-go { font-family: inherit; font-weight: 600; font-size: 16px; line-height: 1; color: #04140b; background: #6dffa0; border: 0; border-radius: 8px; min-height: 32px; padding: 7px 11px; cursor: pointer }
 .mx-btn.ghost { background: none; color: #d3e6dc; border: 1px solid #2c4639 }
 .mx-menu { width: 230px; padding: 8px }
-.mx-mhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 600 12px ui-monospace, monospace; color: #7f998d; letter-spacing: .06em; text-transform: uppercase; padding: 2px 4px 6px }
+.mx-mhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 600 16px ui-monospace, monospace; color: #7f998d; letter-spacing: .06em; text-transform: uppercase; padding: 2px 4px 6px }
 .mx-mhead span { flex: 1 }
 .mx-x, .mx-back { background: none; border: 0; color: #7f998d; font-family: inherit; font-weight: 600; font-size: 18px; line-height: 1; cursor: pointer; min-width: 32px; min-height: 32px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 8px }
 .mx-x:hover, .mx-back:hover { color: #d3e6dc }
 .mx-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 1px solid transparent; color: #d3e6dc; font: inherit; padding: 9px 8px; border-radius: 9px; cursor: pointer }
-.mx-item i { font-style: normal; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; background: #0f2519; color: #6dffa0; font-size: 13px; flex: none }
+.mx-item i { font-style: normal; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; background: #0f2519; color: #6dffa0; font-size: 16px; flex: none }
 .mx-item:hover, .mx-item:focus-visible { background: rgba(109,255,160,.07); border-color: #1f5a3a; outline: none }
 .mx-form { display: flex; gap: 6px; padding: 0 2px }
 .mx-input { flex: 1; min-width: 0; background: #050807; border: 1px solid #1d2c27; border-radius: 8px; padding: 7px 9px; color: #d3e6dc; font-family: inherit; font-size: 16px; line-height: 1.2 }
 .mx-input:focus { outline: 1px solid #6dffa0; border-color: #6dffa0 }
 .mx-sugg { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 2px 2px }
-.mx-chip { background: none; border: 1px solid #1d2c27; border-radius: 99px; min-height: 32px; padding: 6px 11px; color: #d3e6dc; font-family: inherit; font-size: 13px; line-height: 1.2; cursor: pointer }
+.mx-chip { background: none; border: 1px solid #1d2c27; border-radius: 99px; min-height: 32px; padding: 6px 11px; color: #d3e6dc; font-family: inherit; font-size: 16px; line-height: 1.2; cursor: pointer }
 .mx-chip:hover { border-color: #6dffa0; color: #6dffa0 }
-.mx-none { color: #7f998d; font-size: 13px }
-.mx-bubble .mx-art { display: inline-block; margin-top: 6px; font: 500 11px/1.4 ui-monospace, monospace; color: #6dffa0; border: 1px solid #1f4a33; border-radius: 6px; padding: 1px 6px }
-.mx-q { display: block; margin: 0 0 4px; font: 600 11px/1.3 ui-monospace, monospace; color: #7f998d; letter-spacing: .06em; text-transform: uppercase }
+.mx-none { color: #7f998d; font-size: 16px }
+.mx-bubble .mx-art { display: inline-block; margin-top: 6px; font: 500 16px/1.4 ui-monospace, monospace; color: #6dffa0; border: 1px solid #1f4a33; border-radius: 6px; padding: 1px 6px }
+.mx-q { display: block; margin: 0 0 4px; font: 600 16px/1.3 ui-monospace, monospace; color: #7f998d; letter-spacing: .06em; text-transform: uppercase }
 .mx-def, .mx-ex { display: block; margin-top: 4px; color: #b9cec4 }
 .mx-no { color: #ff7a6b; font-weight: 600 }
 .mx-col { flex-direction: column; align-items: stretch }
@@ -319,7 +319,7 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
 @media (max-width: 600px) {
   .mx-dock { width: 112px; height: 66px; right: 8px; bottom: 6px }
   .mx-pet { width: 78px; height: 65px }
-  .mx-bubble { font-size: 13px; line-height: 1.35; padding: 8px 10px }
+  .mx-bubble { font-size: 16px; line-height: 1.35; padding: 8px 10px }
   .mx-bubble.mx-keep { padding-right: 38px }
 }
 @media (prefers-reduced-motion: reduce) {

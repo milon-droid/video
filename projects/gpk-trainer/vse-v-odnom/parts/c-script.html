@@ -610,7 +610,7 @@ mod('Сроки', () => {
     res.innerHTML = `
       <p class="lbl" style="margin:0">Срок истекает</p>
       <p class="cal-big${flash ? ' flash' : ''}">${fmt(r.end)}</p>
-      <p class="foot" style="font-size:13px">Действие можно совершить до 24:00 этого дня (ст. 123 ч. 5).</p>
+      <p class="foot" style="font-size:16px">Действие можно совершить до 24:00 этого дня (ст. 123 ч. 5).</p>
       ${r.shifted ? `<p class="cal-shift">Последний день периода — ${fmt(r.last)} — нерабочий, поэтому срок кончается в следующий рабочий день (ст. 123 ч. 4).</p>` : ''}
       <div class="cal-row"><span>Отсчёт от: <b>${fmt(start)}</b></span><span></span></div>
       <div class="cal-row"><span>Срок начинается: <b>${fmt(r.begin)}</b></span><span class="art">ст. 122 ч. 2</span></div>
