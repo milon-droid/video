@@ -184,7 +184,7 @@ export const Tour: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t
     <Person who="tour2" x={lerp(900, 760, ar)} y={700} s={.95} t={t} expr="worried" look={[-.4, .1]} rimId="rimCold" seed={91}
       arms={[{ hand: [-90, 560], pose: 'relaxed' }, { hand: [60, 330], pose: 'phone_grip', item: 'phoneScreen', itemOn: .6, hint: [1, .5] }]} />
     <Person who="tour1" x={lerp(180, 360, ar)} y={640} s={1.05} t={t} expr="worried" look={[.2, 0]} talk={talk} rimId="rimCold" seed={92}
-      arms={[{ hand: [-190, 250], pose: 'open_palm', view: 'palm', hint: [-1, .6] }, { hand: [200, 260 + Math.sin(t * 3) * 25], pose: 'open_palm', view: 'palm', hint: [1, .6] }]} />
+      arms={[{ hand: [-210, 160], pose: 'open_palm', hint: [-1, .2] }, { hand: [120, 300 + Math.sin(t * 3) * 25], pose: 'open_palm', hint: [1, .5] }]} />
     {/* плечо Диаса на переднем плане */}<ellipse cx={1020} cy={1750} rx={300} ry={360} fill="#151a28" />
     <Torch x={1060} y={1500} ang={Math.PI * 1.16} len={900} w={.26} id="tu" o={.7} />
     <Grade o={.25} /><Vig /></g></Frame2>
