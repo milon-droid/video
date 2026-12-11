@@ -268,7 +268,7 @@ function words(s, u) {
   ctx.save(); ctx.font = F.s(f.size); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   const y0 = LY.sub[1] + LY.sub[3] / 2 - (f.lines.length - 1) * f.lineH / 2; let wi = 0;
   f.lines.forEach((line, li) => { let x = LY.sub[0] - ctx.measureText(line).width / 2;
-    for (const w of line.split(' ')) { const vw = VO && VO.words[SCENES.indexOf(s)], p = P(u, vw ? vw[wi] : T.sub + wi * T.word, .2);   // слово — когда его говорит голос if (p > 0) { ctx.globalAlpha = eo(p); ctx.fillStyle = /\d/.test(w) ? C.yellow : C.ink; ctx.fillText(w, x, y0 + li * f.lineH + (1 - eo(p)) * 12); }
+    for (const w of line.split(' ')) { const vw = VO && VO.words[SCENES.indexOf(s)], p = P(u, vw ? vw[wi] : T.sub + wi * T.word, .2); /* слово — когда его говорит голос */ if (p > 0) { ctx.globalAlpha = eo(p); ctx.fillStyle = /\d/.test(w) ? C.yellow : C.ink; ctx.fillText(w, x, y0 + li * f.lineH + (1 - eo(p)) * 12); }
       x += ctx.measureText(w + ' ').width; wi++; } });
   ctx.restore();
 }
