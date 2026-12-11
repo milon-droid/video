@@ -2612,7 +2612,7 @@ document.addEventListener('DOMContentLoaded', () => {
 .mx-lamp { fill: #ffcf6e; transition: fill .2s } .mx-ship.open .mx-lamp { fill: #6dffa0 }
 
 .mx-pet { position: fixed; left: 0; top: 0; width: 104px; height: 87px; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; z-index: 2147483001; -webkit-tap-highlight-color: transparent; will-change: transform }
-.mx-pet { transition: opacity .25s } .mx-dock { transition: opacity .25s }
+.mx-pet { transition: opacity .25s } .mx-dock { transition: opacity .25s, transform .45s cubic-bezier(.23, 1, .32, 1) }
 .mx-pet.moving { pointer-events: none }
 .mx-pet.mx-hidden { pointer-events: none; visibility: hidden; transition: opacity .25s, visibility 0s .38s }
 /* под маскотом кнопка страницы — становится прозрачным и пропускает нажатия */
@@ -2834,7 +2834,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const petSize = () => ({ w: pet.offsetWidth || 104, h: pet.offsetHeight || 87 });
     const shipRect = () => ship.getBoundingClientRect();
-    function homePos() { const r = shipRect(), { w, h } = petSize(); return { x: r.left - w + r.width * .1, y: r.bottom - h }; }
+    /* где стоит корабль: сдвиг от обычного места (правый нижний угол). В левом углу Ксенон стоит справа от корабля */
+    let spot = { dx: 0, dy: 0 }, spotAt = 0, lastScroll = 0, settleT = 0;
+    const dockLeft = () => spot.dx < 0;
+    const homeFace = () => (dockLeft() ? 1 : -1);
+    const homeAt = (r, w, h) => ({ x: dockLeft() ? r.right - r.width * .1 : r.left - w + r.width * .1, y: r.bottom - h });
+    function homePos() { const { w, h } = petSize(); return homeAt(shipRect(), w, h); }
     function doorPos() { const r = shipRect(), { w, h } = petSize(); return { x: r.left + r.width * 37 / 170 - w / 2, y: r.bottom - h }; }
 
     function setFace(f) {
@@ -3123,7 +3128,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (busy()) return;
       if (state === 'inside') comeOut();
       else if (state === 'follow' || state === 'returning') goHome();
-      else { setFace(1); flash(pet, 'peek', 1600); flash(ship, 'ping', 900); later(() => { if (state === 'home' && !moving) setFace(-1); }, 1700); }
+      else { setFace(1); flash(pet, 'peek', 1600); flash(ship, 'ping', 900); later(() => { if (state === 'home' && !moving) setFace(homeFace()); }, 1700); }
     });
 
     /* ---------- корабль ---------- */
@@ -3133,7 +3138,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ship.classList.add('open'); await wait(380);
       pet.classList.remove('mx-hidden'); await wait(380);
       const h = homePos(); await moveTo(h.x, h.y, 150);
-      ship.classList.remove('open'); state = 'home'; setFace(-1);
+      ship.classList.remove('open'); state = 'home'; setFace(homeFace());
       if (greet) { flash(pet, 'wave', 2000); say(esc(GREET), 8000); }
     }
     async function goInside() {
@@ -3156,7 +3161,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function startFollow() { state = 'follow'; wake(); say('Иду за тобой!', 1600); if (cursor) followTo(cursor); }
     async function goHome() {
       state = 'returning'; const h = homePos(); await moveTo(h.x, h.y, trip(h));
-      if (state === 'returning') { state = 'home'; setFace(-1); }
+      if (state === 'returning') { state = 'home'; setFace(homeFace()); }
     }
     function followTo(c) {
       const { w, h } = petSize(), cx = pos.x + w / 2, cy = pos.y + h / 2;
@@ -3179,7 +3184,7 @@ document.addEventListener('DOMContentLoaded', () => {
       later(idleTick, rand(7000, 13000));
       if (state !== 'home' || sleeping || menuOpen || moving || !bubble.hidden) return;
       const a = ['look', 'peek', 'scratch', 'flick'][Math.floor(Math.random() * 4)];
-      if (a === 'peek') { setFace(1); flash(pet, 'peek', 1600); later(() => { if (state === 'home' && !moving) setFace(-1); }, 1700); }
+      if (a === 'peek') { setFace(1); flash(pet, 'peek', 1600); later(() => { if (state === 'home' && !moving) setFace(homeFace()); }, 1700); }
       else flash(pet, a, a === 'scratch' ? 1100 : 1800);
     }
     function sleep() {
@@ -3227,6 +3232,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const L = r.left - pad, T = r.top - pad, R = r.left + r.width + pad, B = r.top + r.height + pad;
       for (const [el, q] of hits) {
         if (q.right <= L || q.left >= R || q.bottom <= T || q.top >= B) continue;
+        /* большая карточка-ссылка или подпись, закрытая только с края: нажать можно в любом другом её месте — не помеха */
+        const ow = Math.min(q.right, R) - Math.max(q.left, L), oh = Math.min(q.bottom, B) - Math.max(q.top, T);
+        if (q.width >= 160 && q.height >= 40 && ow * oh < .3 * q.width * q.height && q.width - ow >= 120) continue;
         if (!document.elementsFromPoint) return true;
         const x = (Math.max(q.left, L) + Math.min(q.right, R)) / 2, y = (Math.max(q.top, T) + Math.min(q.bottom, B)) / 2;
         if (document.elementsFromPoint(x, y).some((n) => n === el || el.contains(n))) return true; // не спрятана ли кнопка
@@ -3238,9 +3246,45 @@ document.addEventListener('DOMContentLoaded', () => {
       if (state === 'home' || state === 'returning') { const { w, h } = petSize(); return rectBlocked({ left: pos.x, top: pos.y, width: w, height: h }, hits); }
       return false;
     }
+    /* Под Ксеноном кнопка или поле — он не бледнеет, а переходит туда, где пусто: в другой нижний угол или чуть выше.
+       Так он всегда виден и нажимается, а кнопки страницы открыты. Решаю, когда прокрутка остановилась */
+    function spotsFor() {
+      const r = shipRect(), vh = window.innerHeight, { h } = petSize();
+      const base = { left: r.left - spot.dx, top: r.top - spot.dy, width: r.width, height: r.height };
+      const L = -(base.left - 8), U = h + 14, out = [];
+      for (let k = 0; k <= 4; k++) for (const dx of [0, L]) { const dy = -k * U; if (base.top + dy < vh * .45) continue; out.push({ dx, dy }); }
+      return { base, out };
+    }
+    function spotRects(base, sp) {
+      const r = { left: base.left + sp.dx, top: base.top + sp.dy, width: base.width, height: base.height }; r.right = r.left + r.width; r.bottom = r.top + r.height;
+      const { w, h } = petSize(), was = spot; spot = sp; const hp = homeAt(r, w, h); spot = was;
+      return state === 'home' || state === 'returning' ? [r, { left: hp.x, top: hp.y, width: w, height: h }] : [r];
+    }
+    function settleSpot(hits) {
+      if (state === 'entering' || state === 'going' || moving || menuOpen || Date.now() - spotAt < 900) return;
+      const { base, out } = spotsFor();
+      const cost = (sp) => spotRects(base, sp).reduce((a, r) => a + (rectBlocked(r, hits) ? 1 + coverArea(r, hits) : 0), 0);
+      const same = (a, b) => Math.abs(a.dx - b.dx) < 1 && Math.abs(a.dy - b.dy) < 1;
+      if (!cost(out[0])) { if (!same(spot, out[0])) moveDock(out[0]); return; }   // обычное место свободно — туда
+      if (!cost(spot)) return;                                                       // и здесь свободно — стою
+      let best = null, bc = Infinity;
+      for (const sp of out) { const c = cost(sp); if (!c) { best = sp; break; } if (c < bc) { bc = c; best = sp; } }
+      if (best && !same(best, spot)) moveDock(best);
+    }
+    function moveDock(sp) {
+      spot = sp; spotAt = Date.now();
+      dock.style.transform = sp.dx || sp.dy ? `translate(${sp.dx}px, ${sp.dy}px)` : '';
+      later(() => {
+        if (state === 'home') { state = 'returning'; const h = homePos(); moveTo(h.x, h.y, 150).then(() => { if (state === 'returning') { state = 'home'; setFace(homeFace()); } chooseSide(); }); }
+        else if (state === 'inside') { pos = doorPos(); render(); }
+        chooseSide();
+      }, 470);
+    }
     function updateShy() {
       if (destroyed) return;
-      const hits = pageHits(), b = zoneBlocked(hits); dock.classList.toggle('mx-shy', b); pet.classList.toggle('mx-shy', b && state !== 'follow');
+      dock.classList.remove('mx-shy'); pet.classList.remove('mx-shy');
+      const hits = pageHits();
+      if (Date.now() - lastScroll < 250) { if (!settleT) settleT = later(() => { settleT = 0; updateShy(); }, 300); } else settleSpot(hits);
       chooseSide(hits);
     }
     const inUI = (n) => !!n && (pet.contains(n) || bubble.contains(n) || menu.contains(n) || dock.contains(n));
@@ -3287,7 +3331,7 @@ document.addEventListener('DOMContentLoaded', () => {
       on(document, 'pointerup', () => later(updateShy, 400), { passive: true });
       const shyLoop = () => { updateShy(); later(shyLoop, 1200); }; later(shyLoop, 300);
       on(window, 'scroll', () => {
-        activity(); shySoon();
+        activity(); lastScroll = Date.now(); shySoon();
         if ((state === 'home' || state === 'follow') && !moving && !sleeping && !pet.classList.contains('sway')) flash(pet, 'sway', 900);
       }, { passive: true });
       on(document, 'input', (e) => {
@@ -3311,7 +3355,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
       on(window, 'resize', () => {
-        shySoon();
+        spot = { dx: 0, dy: 0 }; dock.style.transform = ''; shySoon();
         if (state === 'home') { pos = homePos(); render(); }
         else if (state === 'inside') { pos = doorPos(); render(); }
         else render();
