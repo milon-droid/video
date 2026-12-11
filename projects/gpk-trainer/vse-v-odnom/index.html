@@ -114,7 +114,13 @@ html[lang="kk"] .react::before { content: "Залда: " }
 .screen { position: relative; aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; background: #000; container-type: inline-size; touch-action: manipulation }
 .pic { position: absolute; inset: 0 }
 .pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block }
-.stand, .vbtn.vfull { display: none } /* подставка и «во весь экран» — только у монитора */
+.stand, .vbtn.vfull[hidden] { display: none } /* подставка — только у монитора; «во весь экран» — везде, где браузер это умеет */
+/* телефон: «во весь экран» — кадр на весь экран, видео целиком, без обрезки */
+.screen:fullscreen { width: 100vw; height: 100vh; max-width: none; max-height: none; aspect-ratio: auto; border-radius: 0; background: #000 }
+.screen:-webkit-full-screen { width: 100vw; height: 100vh; max-width: none; max-height: none; aspect-ratio: auto; border-radius: 0; background: #000 }
+.screen:fullscreen .pic video { object-fit: contain }
+.screen:-webkit-full-screen .pic video { object-fit: contain }
+@container (max-width: 190px) { .vctl .vbtn.vfull { position: absolute; right: 8px; bottom: 100% } } /* узкий кадр (телефон 320 px): в ряд не влезает — в правый угол над панелью */
 /* видео не открылось (например, окно просмотра не пускает видео) — честная подсказка вместо пустого кадра */
 .vfail { position: absolute; left: 10%; right: 10%; top: 50%; transform: translateY(-50%); z-index: 4; margin: 0; padding: 12px 14px; border-radius: 12px;
   background: rgba(5,8,7,.92); border: 1px solid rgba(255,178,30,.5); color: var(--ink); font-size: 13px; line-height: 1.4; text-align: center }
@@ -1324,11 +1330,16 @@ mod('Видео', () => {
   const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
   const fsOn = scr.requestFullscreen || scr.webkitRequestFullscreen, fsOff = document.exitFullscreen || document.webkitExitFullscreen;
   const paintFull = () => { const on = !!fsEl(), l = on ? 'Выйти из полноэкранного режима' : 'Во весь экран'; full.innerHTML = on ? IC.exit : IC.full; full.setAttribute('aria-label', l); full.title = l; };
-  full.hidden = !fsOn;
+  /* iPhone не разворачивает на весь экран обычный блок — только само видео, своим плеером */
+  const fsVid = typeof v.webkitEnterFullscreen === 'function' ? () => { try { v.webkitEnterFullscreen(); } catch (e) {} } : null;
+  full.hidden = !fsOn && !fsVid;
   full.addEventListener('click', () => {
-    const r = fsEl() ? fsOff && fsOff.call(document) : fsOn.call(scr);
-    if (r && r.catch) r.catch(() => {});
+    if (fsEl()) { const r = fsOff && fsOff.call(document); if (r && r.catch) r.catch(() => {}); return; }
+    if (!fsOn) { if (fsVid) fsVid(); return; }
+    const r = fsOn.call(scr);
+    if (r && r.catch) r.catch(() => { if (fsVid) fsVid(); });
   });
+  v.addEventListener('webkitendfullscreen', () => { paint(); });   // вышли из плеера iPhone — обновить кнопку «пауза/играть»
   ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => document.addEventListener(ev, () => { paintFull(); placeSteps(); }));
   paintFull();
 

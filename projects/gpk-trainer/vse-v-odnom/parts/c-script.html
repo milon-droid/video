@@ -215,11 +215,16 @@ mod('Видео', () => {
   const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
   const fsOn = scr.requestFullscreen || scr.webkitRequestFullscreen, fsOff = document.exitFullscreen || document.webkitExitFullscreen;
   const paintFull = () => { const on = !!fsEl(), l = on ? 'Выйти из полноэкранного режима' : 'Во весь экран'; full.innerHTML = on ? IC.exit : IC.full; full.setAttribute('aria-label', l); full.title = l; };
-  full.hidden = !fsOn;
+  /* iPhone не разворачивает на весь экран обычный блок — только само видео, своим плеером */
+  const fsVid = typeof v.webkitEnterFullscreen === 'function' ? () => { try { v.webkitEnterFullscreen(); } catch (e) {} } : null;
+  full.hidden = !fsOn && !fsVid;
   full.addEventListener('click', () => {
-    const r = fsEl() ? fsOff && fsOff.call(document) : fsOn.call(scr);
-    if (r && r.catch) r.catch(() => {});
+    if (fsEl()) { const r = fsOff && fsOff.call(document); if (r && r.catch) r.catch(() => {}); return; }
+    if (!fsOn) { if (fsVid) fsVid(); return; }
+    const r = fsOn.call(scr);
+    if (r && r.catch) r.catch(() => { if (fsVid) fsVid(); });
   });
+  v.addEventListener('webkitendfullscreen', () => { paint(); });   // вышли из плеера iPhone — обновить кнопку «пауза/играть»
   ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => document.addEventListener(ev, () => { paintFull(); placeSteps(); }));
   paintFull();
 
