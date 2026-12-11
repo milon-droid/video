@@ -1,4 +1,4 @@
-const D = TL_DATA, { LEN, SCENES, T } = D;
+const D = TL_DATA, { LEN, SCENES, T, VO } = D;
 // режим кадра: вертикаль 9:16 (ep1.html) или горизонталь 16:9 (ep1-wide.html — для монитора на сайте)
 const WIDE = !!window.WIDE, FW = WIDE ? 1920 : 1080, FH = WIDE ? 1080 : 1920;
 window.SCENE = { duration: D.DURATION, fps: 30, width: FW, height: FH };
@@ -268,7 +268,7 @@ function words(s, u) {
   ctx.save(); ctx.font = F.s(f.size); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   const y0 = LY.sub[1] + LY.sub[3] / 2 - (f.lines.length - 1) * f.lineH / 2; let wi = 0;
   f.lines.forEach((line, li) => { let x = LY.sub[0] - ctx.measureText(line).width / 2;
-    for (const w of line.split(' ')) { const p = P(u, T.sub + wi * T.word, .2); if (p > 0) { ctx.globalAlpha = eo(p); ctx.fillStyle = /\d/.test(w) ? C.yellow : C.ink; ctx.fillText(w, x, y0 + li * f.lineH + (1 - eo(p)) * 12); }
+    for (const w of line.split(' ')) { const vw = VO && VO.words[SCENES.indexOf(s)], p = P(u, vw ? vw[wi] : T.sub + wi * T.word, .2);   // слово — когда его говорит голос if (p > 0) { ctx.globalAlpha = eo(p); ctx.fillStyle = /\d/.test(w) ? C.yellow : C.ink; ctx.fillText(w, x, y0 + li * f.lineH + (1 - eo(p)) * 12); }
       x += ctx.measureText(w + ' ').width; wi++; } });
   ctx.restore();
 }
