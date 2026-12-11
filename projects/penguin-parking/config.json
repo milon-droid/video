@@ -1,0 +1,27 @@
+{
+  "title": "Penguin Parking",
+  "design": { "width": 1080, "height": 1920 },
+  "output": { "width": 720, "height": 1280 },
+  "fps": 24,
+  "frames": 1104,
+  "safeArea": { "x0": 0.2, "x1": 0.8, "y0": 0.12, "y1": 0.78 },
+  "shots": [
+    { "id": 1,  "from": 1,    "to": 72,   "name": "drone descent, dawn spiral",   "light": "dawn" },
+    { "id": 2,  "from": 73,   "to": 144,  "name": "street level, rows, thermometer", "light": "night" },
+    { "id": 3,  "from": 145,  "to": 240,  "name": "hatchback freezing close-up",  "light": "night" },
+    { "id": 4,  "from": 241,  "to": 336,  "name": "SUV hazards, cars answer",      "light": "night" },
+    { "id": 5,  "from": 337,  "to": 456,  "name": "top-down roll-in",              "light": "night" },
+    { "id": 6,  "from": 457,  "to": 576,  "name": "low angle inside huddle",       "light": "night" },
+    { "id": 7,  "from": 577,  "to": 720,  "name": "top-down time-lapse waves",     "light": "night" },
+    { "id": 8,  "from": 721,  "to": 792,  "name": "hatchback in center, charged",  "light": "night" },
+    { "id": 9,  "from": 793,  "to": 888,  "name": "morning, door opens, freeze",   "light": "dawn" },
+    { "id": 10, "from": 889,  "to": 1008, "name": "owner, remote start",           "light": "dawn" },
+    { "id": 11, "from": 1009, "to": 1104, "name": "SUV wink",                      "light": "dawn" }
+  ],
+  "texts": [
+    { "shot": 1,  "text": "-32°C. Nobody parked like this." },
+    { "shot": 2,  "text": "Last night, 2:00 AM" },
+    { "shot": 6,  "text": "To survive the night, they share warmth." },
+    { "shot": 11, "text": "Emperor penguins do this too." }
+  ]
+}
