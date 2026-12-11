@@ -32,7 +32,7 @@ export const LOOKS: Record<Who, LookT> = {
   // v13: мама Беки — свой персонаж (будет в следующих сериях): кожа и глаза как у Беки, очки, пучок с проседью, зелёная кофта — не похожа на гостей тоя
   mama: { skin: '#CF9568', hair: '#241A15', hair2: '#8A7A70', iris: '#3A2414', sw: 108, jaw: .9, fem: true, adult: true, glasses: true, top: '#4A6A3A', top2: '#EDE4D0', sleeve: 'long', pants: '#3A3A40', shoe: '#222', sole: '#222', style: 'bun' },
   // с.2 (2026-12-05): Алишер — худой, длинная шея, шапка-бини, оливковый пуховик нараспашку, шарф, лямка рюкзака (ТЗ: «пуховик, рюкзак, шарф»)
-  alish: { skin: '#D6A47A', hair: '#120C0A', hair2: '#3A2A20', iris: '#2A1A10', sw: 106, jaw: .84, adult: true, pretty: true, style: 'spiky', top: '#4E5638', top2: '#2A2620', sleeve: 'long', pants: '#2A2C34', shoe: '#3A3530', sole: '#1A1714', pack: '#2A2E36' }, // v7: Нурсултан (код alish) — потёртая куртка хаки, торчащие волосы, рюкзак
+  alish: { skin: '#C38E64', hair: '#120C0A', hair2: '#3A2A20', iris: '#2A1A10', sw: 118, jaw: .97, adult: true, style: 'buzz', hat: 'beanie', puffer: true, top: '#4E5638', top2: '#D0662A', sleeve: 'long', pants: '#2A2C34', shoe: '#3A3530', sole: '#1A1714', pack: '#2A2E36' }, // v7b (2026-12-11, «оба почти одинаковые»): Нурсултан — горчичная шапка, дутая куртка, смуглее и шире лицо, хаки с оранжевой подкладкой
   // водитель самосвала (ТЗ: кепка, жилет, усы; лицо простыми формами)
   drv: { skin: '#D19A70', hair: '#2A1C14', hair2: '#6A5040', iris: '#2A1A10', sw: 130, jaw: 1.0, adult: true, old: true, style: 'buzz', stache: '#2A1C14', hat: 'cap', top: '#3E5A7A', top2: '#E8A030', sleeve: 'long', pants: '#2A2C34', shoe: '#222', sole: '#111' },
   // прохожие на проспекте (не похожи на героев)
@@ -499,8 +499,8 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
         <g transform="scale(-1,1)"><Hair who={who} lt={lt} hx={-hx} uid={uid + 'f'} hv={hv} dbh={dbh} /></g></g>
         : <Hair who={who} lt={lt} hx={hx} uid={uid + 'f'} hv={hv} dbh={dbh} />}
       {P.hat === 'beanie' && <g transform={`translate(${hx * 10},${backView ? -20 : -46})`}>{/* с.2: вязаная шапка с отворотом */}
-        {backView && <path d="M-104,40 Q-112,-96 0,-110 Q112,-96 104,40 Q0,70 -104,40Z" fill={lt.sh(who === 'alish' ? '#3A3F4A' : '#5A2A2A')} />}
-        <path d="M-98,6 Q-104,-96 0,-104 Q104,-96 98,6Z" fill={lt.lit(who === 'alish' ? '#3A3F4A' : '#5A2A2A')} /><path d="M0,-104 Q104,-96 98,6 L44,6 Q52,-60 0,-104Z" fill={lt.sh(who === 'alish' ? '#3A3F4A' : '#5A2A2A')} opacity={.55} />
+        {backView && <path d="M-104,40 Q-112,-96 0,-110 Q112,-96 104,40 Q0,70 -104,40Z" fill={lt.sh(who === 'alish' ? '#B8782A' : '#5A2A2A')} />}
+        <path d="M-98,6 Q-104,-96 0,-104 Q104,-96 98,6Z" fill={lt.lit(who === 'alish' ? '#B8782A' : '#5A2A2A')} /><path d="M0,-104 Q104,-96 98,6 L44,6 Q52,-60 0,-104Z" fill={lt.sh(who === 'alish' ? '#B8782A' : '#5A2A2A')} opacity={.55} />
         {[-60, -30, 0, 30, 60].map(x => <path key={x} d={`M${x},-2 Q${x * 1.05},-50 ${x * .7},-92`} stroke="#000" strokeWidth={4} opacity={.18} fill="none" />)}
         <path d="M-104,4 Q0,-14 104,4 L102,44 Q0,28 -102,44Z" fill={lt.lit(who === 'alish' ? '#4A505C' : '#6A3434')} />{[-80, -48, -16, 16, 48, 80].map(x => <path key={x} d={`M${x},${-4 + Math.abs(x) * .05} L${x},${38 - Math.abs(x) * .02}`} stroke="#000" strokeWidth={3} opacity={.2} />)}</g>}
       {P.hat === 'lamp' && <g transform={`translate(${hx * 10},-54)`}>{/* с.2 v6: налобный фонарь бегуна на резинке */}

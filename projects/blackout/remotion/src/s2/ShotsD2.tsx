@@ -2,11 +2,11 @@
 // Диас ловит сеть, салон такси, гаснущие фары, тёмный самосвал. Фоны — иллюстрации с.1 (единый стиль) или 3D-подложки.
 import React from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
-import { Person, Who } from '../s1/rig';
+import { Person, Who, LOOKS } from '../s1/rig';
 import { PImg, Cam as PCam } from '../s1/plates';
 import { Back } from '../s1/ShotsB';
 import { Frame2, tk, ShotP } from './common2';
-import { P, ease, clamp, lerp, hash, handheld, InWorld, Walker, Car, HeadBeam, Torch } from './kit';
+import { P, ease, clamp, lerp, hash, handheld, InWorld, Walker, Car, HeadBeam, Torch, walkRig, walkArms } from './kit';
 import { Street3D, PlateImg } from './sets2';
 import { PLATES } from './plates';
 import { Close, Hook2 } from './ShotsA2';
@@ -69,7 +69,9 @@ export const Facade2: React.FC<ShotP> = ({ t }) => { const [hx, hy] = handheld(t
     <rect width={1080} height={1920} fill="#0a1236" opacity={.35} style={{ mixBlendMode: 'multiply' } as any} />
     {/* свечи в двух окнах — единственный тёплый свет в доме */}{[[300, 520], [760, 820]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={14} fill="#ffb24a" opacity={.6 + .2 * Math.sin(t * 7 + i)} style={{ filter: 'blur(6px)' }} />)}
     {H.map(([w, d], i) => { const k = clamp((go - d) / (1 - d)); if (k <= 0) return null; const x = lerp(640, 300 + i * 150, k), y = lerp(1330, 1560 + (i % 2) * 30, k);
-      return <g key={w}><Torch x={x + 20} y={y - 150} ang={Math.PI / 2 + .35 - i * .2} len={420} w={.3} id={'f2' + i} o={.7} /><Back who={w} x={x} y={y} s={.36 + k * .1} t={t} turn={.6} /></g>; })}
+      const sc = .36 + k * .1, mv = k > 0 && k < 1 ? 1 : .25; // 2026-12-11 «движения картонные»: настоящий шаг (риг ходьбы), руки в такт, корпус качается
+      return <g key={w}><Torch x={x + 20} y={y - 150} ang={Math.PI / 2 + .35 - i * .2} len={420} w={.3} id={'f2' + i} o={.7} />
+        <Person who={w} x={x} y={y + 10} s={sc} t={t} backView L={{ dark: .8 }} hx={-.3} rig={walkRig(t, LOOKS[w].sw, 1.9, i * .45, mv)} arms={walkArms(t, LOOKS[w].sw, 1.9, i * .45, i === 0 ? 1 : 0, mv)} outfit={OUT(w)} /></g>; })}
   </svg></AbsoluteFill>); };
 
 // ── 15. ДИАС ЛОВИТ СЕТЬ: телефон поднят над головой, на бордюре; мигнуло одно деление → «Я иду» → «не доставлено» ──

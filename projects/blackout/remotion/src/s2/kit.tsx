@@ -156,16 +156,22 @@ export const Walker: React.FC<{ c: Cam; X: number; Z: number; t: number; seed: n
   const coat = WK.coat[Math.floor(r(2) * 8)], pants = WK.pants[Math.floor(r(3) * 4)], skin = WK.skin[Math.floor(r(4) * 4)], hair = WK.hair[Math.floor(r(5) * 4)];
   const hat = r(6) < .35 ? WK.hat[Math.floor(r(7) * 4)] : null, long = r(8) < .4, puff = !long && r(9) < .45, bag = r(10) < .3, fem = r(11) < .45;
   const h = .94 + r(12) * .12, bw = (fem ? .86 : 1) * (puff ? 1.12 : 1); const amp = run ? 1.5 : 1; const isBack = back ?? r(13) < .5;
-  const leg = (sg: number) => { const a = Math.sin(ph + (sg > 0 ? 0 : Math.PI)) * 22 * amp, kn = Math.max(0, -Math.cos(ph + (sg > 0 ? 0 : Math.PI))) * 14 * amp;
-    const hx = sg * 10, hy = -150, kx = hx + a * .55 + kn * .3, ky = -78, fx = hx + a, fy = -4 - kn * .4; return { d: `M${hx},${hy} L${kx},${ky} L${fx},${fy}`, fx, fy }; };
-  const L1 = leg(1), L2 = leg(-1); const arm = (sg: number) => { const a = Math.sin(ph + (sg > 0 ? Math.PI : 0)) * 20 * amp; return `M${sg * 30 * bw},-232 Q${sg * 38 * bw + a * .4},-190 ${sg * 34 * bw + a},-150`; };
+  // 2026-12-11 (отзыв: «у фигур на заднем плане неестественно двигаются руки»): в анфас/со спины руки и ноги ходят вперёд-назад —
+  // на экране это вверх-вниз и чуть внутрь, а не размах вбок; вбок качаются только у тех, кого видно сбоку (dir ≠ 0). Локоть согнут, есть кисть.
+  const side = dir !== 0; const ws = side ? 1 : .18;
+  const leg = (sg: number) => { const a = Math.sin(ph + (sg > 0 ? 0 : Math.PI)) * 22 * amp * ws, kn = Math.max(0, -Math.cos(ph + (sg > 0 ? 0 : Math.PI))) * 14 * amp;
+    const hx = sg * 10, hy = -150, kx = hx + a * .55 + (side ? kn * .3 : 0), ky = -78 - (side ? 0 : kn * .5), fx = hx + a, fy = -4 - kn * (side ? .4 : .9); return { d: `M${hx},${hy} L${kx},${ky} L${fx},${fy}`, fx, fy }; };
+  const L1 = leg(1), L2 = leg(-1);
+  const armP = (sg: number) => { const sw = Math.sin(ph + (sg > 0 ? Math.PI : 0)) * amp; const a = sw * (side ? 20 : 3), up = side ? 0 : Math.max(0, sw) * 14, bend = 6 + Math.max(0, sw) * (side ? 10 : 6);
+    const sx = sg * 30 * bw, ex = sg * (36 * bw) + a * .35, ey = -192 - up * .3, hx2 = sg * (31 * bw - bend * .4) + a, hy2 = -152 - up; return { d: `M${sx},-232 L${ex},${ey} L${hx2},${hy2}`, hx: hx2, hy: hy2 }; };
+  const arm = (sg: number) => armP(sg).d;
   const lit = '#9fb4e0'; const ink = mix(coat, '#000000', .45);
   return (<g transform={`translate(${x},${y}) scale(${s * (dir < 0 ? -1 : 1)},${s})`}>
     {/* v5: тёплое пятно фонарика телефона на асфальте (у 40% прохожих) — блэкауту нужен живой свет */}{r(15) < .4 && <ellipse cx={isBack ? 30 : -10} cy={isBack ? -14 : 26} rx={150} ry={30} fill="#ffd49a" opacity={.3 + .05 * Math.sin(t * 9 + seed)} style={{ mixBlendMode: 'screen', filter: 'blur(10px)' } as any} />}
     <ellipse cx={0} cy={0} rx={46} ry={7} fill="#000000" opacity={.45} />
     {[L2, L1].map((L, i) => <g key={i}><path d={L.d} stroke={i ? pants : mix(pants, '#000000', .3)} strokeWidth={22} strokeLinecap="round" strokeLinejoin="round" fill="none" />
       <ellipse cx={L.fx + 6} cy={L.fy} rx={15} ry={7} fill="#0c0c10" /></g>)}
-    {!phone || isBack ? <path d={arm(-1)} stroke={ink} strokeWidth={18} strokeLinecap="round" fill="none" /> : null}
+    {!phone || isBack ? <><path d={arm(-1)} stroke={ink} strokeWidth={18} strokeLinecap="round" strokeLinejoin="round" fill="none" /><circle cx={armP(-1).hx} cy={armP(-1).hy + 4} r={8} fill={mix(skin, '#000000', .3)} /></> : null}
     {/* корпус: трапеция с талией, длинное пальто ниже бёдер */}
     <g transform={`scale(1,${h})`} style={{ transformOrigin: '0px -150px' } as any}>
       <path d={`M${-30 * bw},-250 Q${-40 * bw},-200 ${-34 * bw},${long ? -96 : -146} L${34 * bw},${long ? -96 : -146} Q${40 * bw},-200 ${30 * bw},-250 Q0,-262 ${-30 * bw},-250Z`} fill={coat} />
@@ -175,7 +181,7 @@ export const Walker: React.FC<{ c: Cam; X: number; Z: number; t: number; seed: n
       {!isBack && <path d={`M0,-250 L0,${long ? -100 : -150}`} stroke={ink} strokeWidth={3} />}
       {bag && <><path d={`M${-24 * bw},-246 L${30 * bw},-170`} stroke="#1a1410" strokeWidth={5} /><rect x={22 * bw} y={-178} width={26} height={30} rx={4} fill="#2a2018" /></>}
     </g>
-    <path d={arm(1)} stroke={coat} strokeWidth={18} strokeLinecap="round" fill="none" />
+    <path d={arm(1)} stroke={coat} strokeWidth={18} strokeLinecap="round" strokeLinejoin="round" fill="none" /><circle cx={armP(1).hx} cy={armP(1).hy + 4} r={8} fill={skin} />
     {phone && !isBack && <path d={`M${-30 * bw},-232 Q${-36 * bw},-205 -14,-205`} stroke={coat} strokeWidth={18} strokeLinecap="round" fill="none" />}
     {/* голова: шея, лицо/затылок, волосы или шапка */}
     <rect x={-7} y={-268 * h} width={14} height={16} fill={mix(skin, '#000000', .3)} />

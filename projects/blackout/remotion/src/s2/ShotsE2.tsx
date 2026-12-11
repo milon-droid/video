@@ -8,7 +8,7 @@ import { Person, Who, LOOKS, lightOf } from '../s1/rig';
 import { CloseArm } from '../s1/arm';
 import { Flock } from '../s1/plates';
 import { Frame2, ShotP } from './common2';
-import { P, Cam, ease, clamp, lerp, hash, handheld, InWorld, Walker, Car, HeadBeam, Torch, shake } from './kit';
+import { P, Cam, ease, clamp, lerp, hash, handheld, InWorld, Walker, Car, HeadBeam, Torch, shake, walkRig, walkArms } from './kit';
 import { Street3D } from './sets2';
 import { PLATES } from './plates';
 import { Close } from './ShotsA2';
@@ -67,7 +67,7 @@ export const Duck: React.FC<ShotP> = ({ t }) => { const c: Cam = PLATES.avenue.c
     <Grade o={.3} /><Vig /></g></Frame2></AbsoluteFill>); };
 
 // ── СОБАКИ И ГОЛУБИ ──
-const Dog: React.FC<{ x: number; y: number; s: number; t: number; dir: 1 | -1; col: string; bark: number; seed: number }> = ({ x, y, s, t, dir, col, bark, seed }) => {
+export const Dog: React.FC<{ x: number; y: number; s: number; t: number; dir: 1 | -1; col: string; bark: number; seed: number }> = ({ x, y, s, t, dir, col, bark, seed }) => {
   const b = Math.max(0, Math.sin(t * 13 + seed * 2)) * bark; const st = Math.sin(t * 6 + seed) * 4;
   const leg = (lx: number, ph: number) => <path d={`M${lx},40 L${lx + Math.sin(t * 13 + ph) * 6 * bark},110`} stroke={col} strokeWidth={17} strokeLinecap="round" />;
   return (<g transform={`translate(${x},${y}) scale(${s * dir},${s})`}><ellipse cx={0} cy={112} rx={90} ry={12} fill="#000" opacity={.45} />
@@ -213,9 +213,11 @@ export const Trolley: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handhel
     <g transform="translate(140,420) scale(.72)" style={{ filter: 'brightness(.6) saturate(.8)' }}><Trolleybus t={t} /></g>
     {pax.map(([w, x, d], i) => { const k = ease(t, d, d + .7); return <Person key={w} who={w} x={x + 90 + k * (120 + i * 150)} y={980 + k * 120} s={.36 + k * .06} t={t} expr="worried" look={[.5, 0]} rimId="rimCold" seed={100 + i} /> })}
     {/* безбилетник убегает, кондуктор — за ним, машет руками и кричит */}
-    <Person who="thief" x={lerp(500, 1250, ease(t, .3, 1.7))} y={lerp(1080, 1160, ease(t, .3, 1.7))} s={.55} t={t} expr="grin" look={[-.9, 0]} hx={-.8} lean={8} seed={111} rimId="rimCold" />
-    <Person who="cond" x={lerp(420, 900, run)} y={lerp(1080, 1180, run)} s={.66} t={t} expr="annoyed" look={[.8, -.1]} talk={t > .8} lean={6} seed={112} rimId="rimCold"
-      arms={[{ hand: [-160 + Math.sin(t * 9) * 40, lerp(300, 120, Math.max(0, Math.sin(t * 9)))], pose: 'open_palm', hint: [-1, .2] }, { hand: [210, 140 + Math.sin(t * 9 + 2) * 60], pose: 'point_side', hint: [1, -.1] }]} />
+    <Person who="thief" x={lerp(500, 1250, ease(t, .3, 1.7))} y={lerp(1080, 1160, ease(t, .3, 1.7))} s={.55} t={t} expr="grin" look={[-.9, 0]} hx={-.8} seed={111} rimId="rimCold"
+      rig={walkRig(t, LOOKS.thief.sw, 3.4, 0, 1.3)} arms={walkArms(t, LOOKS.thief.sw, 3.4, 0, 0, 1.4)} />
+    <Person who="cond" x={lerp(420, 900, run)} y={lerp(1080, 1180, run)} s={.66} t={t} expr="annoyed" look={[.8, -.1]} talk={t > .8} seed={112} rimId="rimCold"
+      rig={walkRig(t, LOOKS.cond.sw, 2.8, .5, run > 0 && run < 1 ? 1.2 : .3)}
+      arms={[{ hand: [-120 + Math.sin(t * 5) * 70, -40 + Math.abs(Math.sin(t * 5)) * 40], pose: 'open_palm', view: 'palm', hint: [-1, -.3] }, walkArms(t, LOOKS.cond.sw, 2.8, .5, 0, 1.2)[1]]} />
     <Grade o={.28} /><Vig /></g></Frame2></AbsoluteFill>); };
 
 // ── ТЕРМИНАЛ: карту прикладывают снова и снова, экран мёртвый ──

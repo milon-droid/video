@@ -19,6 +19,8 @@ export const prepAbay = (D: Data) => {
   D.roads.forEach(r => { if (!ABAY(r)) return; r.p = r.p.map((q, i) => { const a = r.p[Math.max(0, i - 1)], b = r.p[Math.min(r.p.length - 1, i + 1)]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     return [q[0] + (b[1] - a[1]) / L * 2.2, q[1] - (b[0] - a[0]) / L * 2.2]; }); });
   D.buildings.forEach(b => { if (b.name.includes('Байқоңыр')) { b.lv = 3; b.h = 3 * 3.6; b.kind = 'glasshall'; } if (b.name.includes('Шолақ')) { b.h = 17; b.kind = 'palace'; } });
+  // площадь перед Дворцом открытая (фото пользователя): без деревьев между Абая и фасадом
+  D.trees = D.trees.filter(t => !(t[0] > -200 && t[0] < -12 && t[1] > -60 && t[1] < -9));
   D.buildings.push({ id: '800000001', p: [[48, -52], [78, -50], [80, -24], [50, -26]], lv: 17, h: 17 * 3.6, kind: 'tower', name: 'башня БЦ' });
 };
 // молодые деревья на разделителе Абая
@@ -71,7 +73,7 @@ export const street = (root: THREE.Group, D: Data, scene: string) => {
       const g = new THREE.BoxGeometry(1, 1, 1, 6, 2, 2); const p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) { if (p.getY(i) > .4) p.setY(i, .5 + hash(i * 3.1) * .08); } g.computeVertexNormals();
       inst(root, g, ms, new THREE.MeshLambertMaterial({ color: '#1e2c1c' })); }
     // щиты 3×6 с социальной рекламой (без брендов)
-    ([[-14, 60, 0], [16, -60, 0], [60, 21, 1], [-70, -13, 1]] as number[][]).forEach(([X, Z, rot], bi) => { const G = new THREE.Group(); G.position.copy(V(X, gH(X, Z), Z)); G.quaternion.copy(rot ? rotY(1, .077) : rotY(0, 1));
+    ([[-14, 60, 0], [16, -60, 0], [60, 21, 1], [-175, -16, 1]] as number[][]).forEach(([X, Z, rot], bi) => { const G = new THREE.Group(); G.position.copy(V(X, gH(X, Z), Z)); G.quaternion.copy(rot ? rotY(1, .077) : rotY(0, 1));
       [-1.2, 1.2].forEach(u => { const l = new THREE.Mesh(new THREE.BoxGeometry(.24, 3, .24), metal); l.position.set(u, 1.5, 0); l.castShadow = true; G.add(l); });
       const fr = new THREE.Mesh(new THREE.BoxGeometry(6.4, 3.2, .25), new THREE.MeshLambertMaterial({ color: '#2a2e38' })); fr.position.y = 4.6; fr.castShadow = true; G.add(fr);
       const T = [['ҚАЛА — БІЗДІҢ ҮЙ', 'ГОРОД — НАШ ДОМ'], ['БЕРЕГИТЕ ВОДУ', 'КАЖДАЯ КАПЛЯ'], ['ПРОВЕРЬ ДАВЛЕНИЕ', 'ЗДОРОВЬЕ — ВАЖНО'], ['ЗИМНИЕ ШИНЫ', 'С 15 ОКТЯБРЯ']][bi];

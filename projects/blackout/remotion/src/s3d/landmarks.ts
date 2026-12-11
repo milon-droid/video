@@ -2,7 +2,7 @@
 // Балуана Шолака (фриз с надписью, рёбра, стилобат), ЦУМ (аттик, козырёк). Стоят по настоящим координатам (lat/lon → метры сцены).
 import * as THREE from 'three';
 import { Data, Bld, V, ll, col, gH, FOG } from './geo';
-import { facadeAtlas, plateTex, concreteTex, textTex, hotelTex, domeTex, flagTex } from './tex';
+import { facadeAtlas, plateTex, concreteTex, textTex, hotelTex, domeTex, flagTex, ornTex, panelTex } from './tex';
 
 const lambert = (c: string, o: Partial<THREE.MeshLambertMaterialParameters> = {}) => new THREE.MeshLambertMaterial({ color: c, ...o });
 const box = (G: THREE.Object3D, w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material, shadow = true) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = shadow; b.receiveShadow = true; G.add(b); return b; };
@@ -70,21 +70,44 @@ const circus = (root: THREE.Group, x: number, z: number, y0: number) => { const 
   const lan = new THREE.Mesh(new THREE.CylinderGeometry(5, 6, 3, 24), wh); lan.position.y = 13 + 36 * .42 + 1; G.add(lan); root.add(G); };
 
 // Дворец спорта Балуана Шолака: стилобат со ступенями, стекло между частыми белыми рёбрами, бетонный фриз с надписью, нависающая крыша
-const palace = (root: THREE.Group, b: Bld) => { const ys = b.p.map(q => gH(q[0], q[1])); const base = Math.min(...ys) - .3, top = Math.max(...ys) + b.h; const n = b.p.length; const wh = lambert('#e4e0d4'), fr = new THREE.MeshLambertMaterial({ map: concreteTex(), color: '#d8d2c2' });
-  b.p.forEach((q, j) => { const r = b.p[(j + 1) % n]; const L = Math.hypot(r[0] - q[0], r[1] - q[1]); if (L < 2) return; const ex = (r[0] - q[0]) / L, ez = (r[1] - q[1]) / L, nx = ez, nz = -ex;
-    const G = new THREE.Group(); G.position.copy(V(q[0], 0, q[1])); G.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(ez, ex)); // локальная x — вдоль стены, +z — наружу
-    for (let u = 1.6; u < L - 1; u += 3.2) box(G, .55, top - base - 4.6, 1.1, u, base + 1.2 + (top - base - 4.6) / 2, .5, wh); // рёбра
-    box(G, L + 1.6, 3.6, 1.6, L / 2, top - 1.8, .7, fr); box(G, L + 4, .5, 4.2, L / 2, top + .1, 1.6, lambert('#bdb8ac')); // фриз и козырёк крыши
-    box(G, L + 6, 1.2, 6, L / 2, base + .6, 3, lambert('#5e5e62'), false); for (let s = 0; s < 3; s++) box(G, L + 6, .3, .5, L / 2, base + .15 + s * .3 + .15, 6.2 + (2 - s) * .5 - 1.2, lambert('#6a6a6e'), false); // стилобат и ступени
+// Дворец спорта Балуана Шолака — по фото пользователя (2026-12-11, assets/ref/abay): низ — красный гранит со стеклянными входами,
+// над ним белый фриз-орнамент; выше — тёмная полоса и светло-серый металлический объём с надписью; слева на фасаде — большой
+// LED-экран (в блэкаут — чёрный), справа от центра — дугой стеклянный бирюзовый козырёк на колоннах; на углу — тёмная башня
+// с вертикальными полосами; перед фасадом — гранитная площадь со ступенями и парапетами.
+const palace = (root: THREE.Group, b: Bld) => { const ys = b.p.map(q => gH(q[0], q[1])); const base = Math.min(...ys) - .3, top = Math.max(...ys) + b.h; const n = b.p.length; const H = top - base;
+  const gran = lambert('#7c4e46'), dark = lambert('#262c32'), glass = new THREE.MeshPhongMaterial({ color: '#1c2a30', specular: '#6a8a9a', shininess: 60 });
+  const pt = panelTex(); const metal = (w: number, h: number) => { const t = pt.clone(); t.needsUpdate = true; t.repeat.set(w / 8, h / 8); return new THREE.MeshLambertMaterial({ map: t }); };
+  const orn = (w: number) => { const t = ornTex(); t.repeat.set(w / 8, 1); return new THREE.MeshLambertMaterial({ map: t }); };
+  // облицовка всех стен (из контура OSM): гранит 0–6 м, орнамент 6–7, тёмная полоса 7–10, металл 10–верх
+  b.p.forEach((q, j) => { const r = b.p[(j + 1) % n]; const L = Math.hypot(r[0] - q[0], r[1] - q[1]); if (L < .8) return; const ex = (r[0] - q[0]) / L, ez = (r[1] - q[1]) / L;
+    const G = new THREE.Group(); G.position.copy(V(q[0], 0, q[1])); G.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(ez, ex));
+    box(G, L + .6, 6, .5, L / 2, base + 3, .25, gran); box(G, L + .6, 1, .55, L / 2, base + 6.5, .27, orn(L)); box(G, L + .6, 3, .45, L / 2, base + 8.5, .22, dark);
+    box(G, L + .6, H - 10 + .4, .5, L / 2, base + 10 + (H - 10 + .4) / 2, .25, metal(L, H - 10)); box(G, L + 1.2, .4, 1.2, L / 2, top + .4, .4, lambert('#c8ccd0'));
     root.add(G); });
-  // надпись и баннеры — на самой длинной цепочке северных граней (контур в OSM дробный)
+  // главный (северный, к Абая) фасад — самая длинная цепочка граней, смотрящих на север
   const ch: number[][] = []; let cur: number[] = []; for (let j = 0; j < n; j++) { const q = b.p[j], r = b.p[(j + 1) % n]; const L = Math.hypot(r[0] - q[0], r[1] - q[1]); if (L > .5 && -(r[0] - q[0]) / L > .7) cur.push(j); else if (L > .5) { if (cur.length) ch.push(cur); cur = []; } } if (cur.length) ch.push(cur);
   const len = (c: number[]) => { const q = b.p[c[0]], r = b.p[(c[c.length - 1] + 1) % n]; return Math.hypot(r[0] - q[0], r[1] - q[1]); }; const best = ch.sort((a, c) => len(c) - len(a))[0]; if (!best) return;
   const q = b.p[best[0]], r = b.p[(best[best.length - 1] + 1) % n]; const L = len(best); const ex = (r[0] - q[0]) / L, ez = (r[1] - q[1]) / L;
-  const G = new THREE.Group(); G.position.copy(V(q[0], 0, q[1])); G.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(ez, ex));
-  const T = ['БАЛУАН ШОЛАҚ АТЫНДАҒЫ', 'СПОРТ КЕШЕНІ']; const t = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(L - 2, 60), 3), new THREE.MeshLambertMaterial({ map: plateTex(T, '#f4eedc', null, 2048, 200), transparent: true, emissive: '#ffffff', emissiveIntensity: .35, emissiveMap: plateTex(T, '#ffffff', null, 2048, 200) }));
-  t.position.set(L / 2, top - 1.8, 1.7); G.add(t);
-  [-1, 1].forEach(s => { const bn = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 7), new THREE.MeshLambertMaterial({ map: plateTex(['ТЕННИС', 'ВОЛЕЙБОЛ', 'БОКС'], '#f0ead8', '#7a2a3a', 256, 760) })); bn.position.set(L / 2 + s * (L / 2 - 5), top - 8, 1.25); G.add(bn); });
+  const G = new THREE.Group(); G.position.copy(V(q[0], 0, q[1])); G.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(ez, ex)); // x — вдоль фасада (с востока на запад), +z — наружу
+  // стеклянные входы в граните
+  for (let u = 8; u < L - 8; u += 7) box(G, 5, 3.6, .3, u, base + 1.9, .62, glass);
+  // надпись на металле — без подсветки (света нет)
+  const T = ['БАЛУАН ШОЛАҚ АТЫНДАҒЫ СПОРТ КЕШЕНІ']; const t = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(L - 30, 64), 3.0), new THREE.MeshLambertMaterial({ map: plateTex(T, '#4a3c2a', null, 2048, 128), transparent: true }));
+  t.position.set(L / 2 + 4, top - 2.6, .55); G.add(t);
+  // LED-экран у восточного края (слева, если смотреть с Абая): тёмный, тонкая рамка
+  { const w = 14, h = 11, u = 10; box(G, w + .8, h + .8, 1.2, u, base + 5 + h / 2, 2.4, lambert('#1a1a1c')); const sc = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshPhongMaterial({ color: '#05070a', specular: '#2a3a4a', shininess: 90 })); sc.position.set(u, base + 5 + h / 2, 3.05); G.add(sc); }
+  // бирюзовый стеклянный козырёк дугой на колоннах — правее центра (к западу)
+  { const cu = L * .62, R = 15; const sh = new THREE.Shape(); sh.absarc(0, 0, R, Math.PI * .08, Math.PI * .92, false); sh.absarc(0, 0, R - 9, Math.PI * .92, Math.PI * .08, true);
+    const cp = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .35, bevelEnabled: false }), new THREE.MeshPhongMaterial({ color: '#5aa8a0', transparent: true, opacity: .75, specular: '#c8f0e8', shininess: 80 }));
+    cp.rotation.x = Math.PI / 2; cp.position.set(cu, base + 6.6, -R + 10); G.add(cp);
+    for (let k = 0; k < 6; k++) { const a = Math.PI * (.12 + k * .152); box(G, .7, 6.2, .7, cu + Math.cos(a) * (R - 1), base + 3.1, Math.sin(a) * (R - 1) - R + 10, gran); } }
+  // тёмная угловая башня с вертикальными полосами (западный край — справа с Абая)
+  { box(G, 7, H + 1.5, 6, L - 3, base + (H + 1.5) / 2, 1.5, dark); for (let k = 0; k < 4; k++) box(G, .35, H - 2, .2, L - 5.4 + k * 1.4, base + H / 2 + .5, 4.55, lambert('#8a8e94')); }
+  // площадь: гранитные ступени и парапеты
+  for (let s = 0; s < 4; s++) box(G, L + 6, .3, 1, L / 2, base - .15 + s * .3, 12 - s * .9, lambert('#b8b0a6'), false);
+  box(G, L + 6, .2, 30, L / 2, base - .25, 26, lambert('#c4bcb2'), false);
+  [-1, 1].forEach(sd => box(G, 1.2, 1.1, 22, L / 2 + sd * (L / 2 - 4), base + .3, 20, gran));
+  for (let k = 0; k < 3; k++) { const fp = new THREE.Mesh(new THREE.CylinderGeometry(.12, .15, 14, 6), lambert('#8a8e94')); fp.position.set(22 + k * 3, base + 7, 14); G.add(fp); }
   root.add(G); };
 
 // КБТУ (бывший Дом правительства): колоннада на южном фасаде (к Толе би), антаблемент, аттик, ступени, флаг на крыше

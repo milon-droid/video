@@ -177,13 +177,15 @@ export const MetroCar: React.FC<{ t: number; brake: number; lamps: number; c: Ca
   return <g>{segs}</g>; };
 export const Metro: React.FC<ShotP> = ({ t, T }) => { const brake = ease(t, .1, .5) - ease(t, .9, 1.4) * .6; const lamps = 1 - ease(t, 1.2, 2.0); const glitch = t > 1.5 && t < 1.64;
   const [sx, sy] = shake(t, .1, .8, 18); const c: Cam = { x: 0, y: -135, z: -30, f: 900, cy: 960 };
-  const people: [Who, number, number, number][] = [['c1', -85, 330, 1], ['g4', 80, 470, 2], ['c4', -60, 700, 3], ['g5', 90, 950, 4], ['c2', 20, 1250, 5]];
+  const people: [Who, number, number, number][] = [['g4', -85, 330, 1], ['wash', 80, 470, 2], ['c1', -60, 700, 3], ['clerk', 90, 950, 4], ['c2', 20, 1250, 5]]; // 2026-12-11: все разные (возраст, шапки, одежда)
   return (<Film t={t} glitch={glitch}><AbsoluteFill style={{ background: '#05070a' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}><Frame2Defs />
     <g transform={`translate(${sx},${sy})`}><MetroCar t={t} brake={brake} lamps={lamps} c={c} id="mc" speed={1 - ease(t, .1, 1.2)} />
-      {/* сидят на диванах вдоль стен (лицом к проходу) */}{([['g2', -112, 620, 11], ['c3', 112, 840, 12], ['g5', -112, 1300, 13], ['c1', 112, 1500, 14], ['c4', -112, 1900, 15]] as [Who, number, number, number][]).map(([w, X, Z, sd]) =>
+      {/* сидят на диванах вдоль стен (лицом к проходу) */}{([['babu', -112, 620, 11], ['dad', 112, 840, 12], ['melon', -112, 1300, 13], ['g2', 112, 1500, 14], ['c3', -112, 1900, 15]] as [Who, number, number, number][]).map(([w, X, Z, sd]) =>
         <g key={'s' + sd} transform={(() => { const [x, y] = P(c)(X, 0, Z); return `rotate(${brake * 8} ${x} ${y})`; })()}><InWorld c={c} who={w} X={X} Z={Z} t={t} seed={sd} pose="sit" dark={lerp(.3, .92, 1 - lamps)} expr={brake > .3 ? 'shock' : 'neutral'} look={[X < 0 ? .5 : -.5, 0]} hx={X < 0 ? .35 : -.35} rimId="rimCold" /></g>)}
       {people.sort((a, b) => b[2] - a[2]).map(([w, X, Z, sd]) => <g key={sd} transform={(() => { const [x, y] = P(c)(X, 0, Z); return `rotate(${brake * 14} ${x} ${y})`; })()}>
-        <InWorld c={c} who={w} X={X} Z={Z} t={t} seed={sd} dark={lerp(.2, .9, 1 - lamps)} expr={brake > .3 ? 'shock' : 'neutral'} rimId="rimCold" /></g>)}
+        <InWorld c={c} who={w} X={X} Z={Z} t={t} seed={sd} dark={lerp(.2, .9, 1 - lamps)} expr={brake > .3 ? 'shock' : sd % 2 ? 'neutral' : 'focus'} rimId="rimCold" look={brake > .3 ? [X < 0 ? .4 : -.4, -.1] : sd % 2 ? [.2, .3] : [-.3, 0]}
+          lean={Math.sin(t * 1.7 + sd) * 2.5 + brake * 6}
+          arms={sd % 2 ? [{ hand: [-70 * Math.sign(X || 1), -150], pose: 'fist', hint: [-1, -.2] }, { hand: [90, 540], pose: 'relaxed' }] : [{ hand: [-110, 560], pose: 'relaxed' }, { hand: [40, 360], pose: 'phone_grip', item: 'phoneScreen', itemOn: lamps > .5 ? .7 : 1, hint: [1, .5] }]} /></g>)}
       <g transform={`rotate(${brake * 10} 560 1700)`}><InWorld c={c} who="alish" X={40} Z={230} t={t} seed={7} dark={lerp(.2, .9, 1 - lamps)} expr={brake > .3 ? 'shock' : 'neutral'} look={[0, 0]}
         arms={[{ hand: [-150, 120], pose: 'fist', hint: [-1, -.2] }, { hand: [100, 520], pose: 'relaxed' }]} /></g>
       {lamps < .2 && [[380, 980], [700, 1060], [520, 1180]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={60} fill="#dff0ff" opacity={.12 + .08 * Math.sin(t * 7 + i)} style={{ filter: 'blur(10px)' }} />)}

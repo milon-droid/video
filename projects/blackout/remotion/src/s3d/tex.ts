@@ -105,3 +105,11 @@ export const domeTex = (seed: number) => { const [c, g] = cv(512, 512); const P 
 export const flagTex = () => { const [c, g] = cv(512, 256); g.fillStyle = '#00a3d8'; g.fillRect(0, 0, 512, 256); g.fillStyle = '#f2c230'; g.beginPath(); g.arc(270, 110, 38, 0, 7); g.fill();
   for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; g.beginPath(); g.moveTo(270 + Math.cos(a) * 44, 110 + Math.sin(a) * 44); g.lineTo(270 + Math.cos(a + .1) * 60, 110 + Math.sin(a + .1) * 60); g.lineTo(270 + Math.cos(a - .1) * 60, 110 + Math.sin(a - .1) * 60); g.fill(); }
   g.beginPath(); g.moveTo(180, 175); g.quadraticCurveTo(270, 140, 360, 175); g.quadraticCurveTo(270, 160, 180, 175); g.fill(); for (let i = 0; i < 8; i++) g.fillRect(24, 16 + i * 30, 20, 18); return tex(c, false); };
+// Дворец Балуана Шолака: белый казахский орнамент (бараньи рога) по красному граниту — фриз над входами
+export const ornTex = () => { const [c, g] = cv(512, 64); g.fillStyle = '#8a5048'; g.fillRect(0, 0, 512, 64); noise(g, 512, 64, 800, .08, 5); g.strokeStyle = '#efe8dc'; g.lineWidth = 5; g.lineCap = 'round';
+  for (let x = 0; x < 512; x += 64) { g.beginPath(); g.moveTo(x + 32, 54); g.lineTo(x + 32, 34); g.bezierCurveTo(x + 32, 14, x + 8, 10, x + 10, 28); g.bezierCurveTo(x + 12, 38, x + 22, 34, x + 20, 28);
+    g.moveTo(x + 32, 34); g.bezierCurveTo(x + 32, 14, x + 56, 10, x + 54, 28); g.bezierCurveTo(x + 52, 38, x + 42, 34, x + 44, 28); g.stroke(); }
+  g.fillStyle = '#efe8dc'; g.fillRect(0, 2, 512, 4); g.fillRect(0, 58, 512, 4); return tex(c); };
+// металлические панели верхнего объёма: светло-серые кассеты со швами
+export const panelTex = () => { const [c, g] = cv(256, 256); g.fillStyle = '#a4a8ae'; g.fillRect(0, 0, 256, 256); noise(g, 256, 256, 2500, .05, 9); g.fillStyle = '#7a7e84';
+  for (let y = 0; y < 256; y += 64) g.fillRect(0, y, 256, 3); for (let x = 0; x < 256; x += 128) g.fillRect(x, 0, 2, 256); return tex(c); };
