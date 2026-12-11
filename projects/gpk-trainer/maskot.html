@@ -129,7 +129,10 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
     { t: 'Процессуальный срок', al: [], st: ['срок'],
       d: 'время, за которое нужно совершить действие в деле, например подать жалобу. Пропущенный срок суд может восстановить, если причина уважительная.' }
   ];
-  const norm = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9 -]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const norm = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-яәғқңөұүһі0-9 -]+/g, ' ').replace(/\s+/g, ' ').trim();
+  /* если на странице есть переключатель языка (window.I18N) — текст облачка и меню переводится до замера размера */
+  const T = (s) => (window.I18N ? window.I18N.t(s) : s);
+  const L = (h) => (window.I18N ? window.I18N.html(h) : h);
   /* свой словарь страницы: [{ t, d, art?, ex?, topic? }]; формы слова подбираются сами,
      у терминов с тем же названием, что во встроенном словаре, берутся и его формы */
   const longWords = (t) => norm(t).split(' ').filter((w) => w.length >= 4);
@@ -147,11 +150,12 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
   function finder(list) {
     return function findTerm(q) {
       const n = norm(q); if (!n) return null;
-      for (const x of list) if (norm(x.t) === n || x.al.includes(n)) return x;
+      for (const x of list) if (norm(x.t) === n || x.al.includes(n) || norm(T(x.t)) === n) return x;
       const words = n.split(' ').filter((w) => w.length >= 3);
       let best = null, top = 0;
       for (const x of list) {
-        const hit = words.filter((w) => x.al.includes(w) || x.st.some((s) => w.startsWith(s))).length;
+        const kk = T(x.t) !== x.t ? autoStems(T(x.t)) : [];   // название на языке страницы
+        const hit = words.filter((w) => x.al.includes(w) || x.st.some((s) => w.startsWith(s)) || kk.some((s) => w.startsWith(s))).length;
         if (!hit) continue;
         const parts = Math.max(1, longWords(x.t).length), score = hit * 10 + (hit >= parts ? 5 : 0) - parts;
         if (score > top) { top = score; best = x; }
@@ -539,7 +543,7 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
       const probe = bubble.cloneNode(false);
       ['id', 'aria-live', 'role'].forEach((a) => probe.removeAttribute(a));
       probe.className = 'mx-bubble'; probe.hidden = false; probe.style.visibility = 'hidden'; probe.setAttribute('aria-hidden', 'true');
-      probe.innerHTML = html; probe.dataset.side = side; (bubble.parentNode || document.body).appendChild(probe);
+      probe.innerHTML = L(html); probe.dataset.side = side; (bubble.parentNode || document.body).appendChild(probe);
       place(probe);
       const r = boxOf(probe), at = probe.classList.contains('left') ? 'left' : 'above';
       probe.remove();
@@ -547,7 +551,7 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
     }
     function say(html, ms = 3200, keep) {
       if (destroyed) return;
-      bubble.innerHTML = html; bubble.hidden = false; bubble.classList.toggle('mx-keep', !!keep); pop(bubble); chooseSide();
+      bubble.innerHTML = L(html); bubble.hidden = false; bubble.classList.toggle('mx-keep', !!keep); pop(bubble); chooseSide();
       cancel(tSay); tSay = ms ? later(hideBubble, ms) : 0;
     }
     function hideBubble() { bubble.hidden = true; cancel(tSay); }
@@ -557,9 +561,9 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
     function closeMenu() { if (!menuOpen) return; menuOpen = false; menu.hidden = true; pet.setAttribute('aria-expanded', 'false'); }
     function renderMenu(view) {
       if (view === 'term') {
-        menu.innerHTML = `<div class="mx-mhead"><button class="mx-back" type="button" data-act="back" aria-label="Назад">←</button><span>Объяснить термин</span></div>
+        menu.innerHTML = L(`<div class="mx-mhead"><button class="mx-back" type="button" data-act="back" aria-label="Назад">←</button><span>Объяснить термин</span></div>
 <form class="mx-form"><input class="mx-input" type="text" placeholder="Например: иск" aria-label="Термин" autocomplete="off"><button class="mx-go" type="submit">Объяснить</button></form>
-<div class="mx-sugg"></div>`;
+<div class="mx-sugg"></div>`);
         fillSugg('');
         const inp = menu.querySelector('.mx-input');
         if (window.matchMedia && matchMedia('(hover: hover)').matches) inp.focus({ preventScroll: true });
@@ -569,22 +573,22 @@ h1 { font: 700 clamp(24px, 4.6vw, 34px)/1.08 var(--display); margin: 0; letter-s
         items.push(['term', 'Объяснить термин', '?']);
         if (hintFn) items.push(['hint', 'Дать подсказку', '!']);
         items.push(['quiz', 'Проверь меня', '✓'], ['ship', 'Уйти в корабль', '⌂']);
-        menu.innerHTML = `<div class="mx-mhead"><span>Ксенон</span><button class="mx-x" type="button" data-act="close" aria-label="Закрыть меню">×</button></div>` +
-          items.map(([a, t, i]) => `<button class="mx-item" role="menuitem" type="button" data-act="${a}"><i aria-hidden="true">${i}</i>${t}</button>`).join('');
+        menu.innerHTML = L(`<div class="mx-mhead"><span>Ксенон</span><button class="mx-x" type="button" data-act="close" aria-label="Закрыть меню">×</button></div>` +
+          items.map(([a, t, i]) => `<button class="mx-item" role="menuitem" type="button" data-act="${a}"><i aria-hidden="true">${i}</i>${t}</button>`).join(''));
       }
       place(menu);
     }
     function fillSugg(q) {
       const n = norm(q), hit = find(q);
-      let list = n ? dict.filter((x) => norm(x.t).includes(n) || x === hit) : [];
+      let list = n ? dict.filter((x) => norm(x.t).includes(n) || norm(T(x.t)).includes(n) || x === hit) : [];
       if (!n) {
         const want = suggestFn ? safe(suggestFn) : null;
         if (want && want.length) list = want.map((t) => dict.find((x) => x.t === t)).filter(Boolean);
         if (!list.length) list = dict.slice(0, 6);
       }
-      menu.querySelector('.mx-sugg').innerHTML = list.length
+      menu.querySelector('.mx-sugg').innerHTML = L(list.length
         ? list.slice(0, 6).map((x) => `<button type="button" class="mx-chip" data-act="pick" data-t="${esc(x.t)}">${esc(x.t)}</button>`).join('')
-        : '<span class="mx-none">Нет в словаре</span>';
+        : '<span class="mx-none">Нет в словаре</span>');
       place(menu);
     }
     let shown = null, hintN = 0, quiz = null;

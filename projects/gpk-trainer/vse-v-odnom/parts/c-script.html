@@ -9,6 +9,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const T = (s) => (window.I18N ? window.I18N.t(s) : s);   // перевод на выбранный язык (Қазақша / Русский)
 const reduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const shuffle = (a) => { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
@@ -342,8 +343,8 @@ mod('Видео по экрану', () => {
 mod('Глоссарий', () => {
   const TOPICS = ['Участники', 'Доказательства', 'Сроки', 'Обжалование'];
   /*@TERMS@*/
-  const norm = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
-  const hit = (x, q) => !q || norm(x.t + ' ' + x.d).includes(q);
+  const norm = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-яәғқңөұүһі0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const hit = (x, q) => !q || norm(x.t + ' ' + x.d + ' ' + T(x.t) + ' ' + T(x.d)).includes(q);   // ищем и по-русски, и по-казахски
   /* Поиск по термину и определению + тема */
   function filter(query, topic) { const q = norm(query); return TERMS.filter((x) => (!topic || x.topic === topic) && hit(x, q)); }
   function counts(query) {
@@ -363,10 +364,10 @@ mod('Глоссарий', () => {
   const qEl = $('#gl-q'), grid = $('#gl-grid'), more = $('#gl-more');
   const card = (q) => (x) => `
     <article class="term">
-      <h3>${hl(x.t, q)}</h3>
-      <div class="meta"><span class="tag">${esc(x.topic)}</span><span class="art">${esc(x.art)} ГПК РК</span></div>
-      <p class="def">${hl(x.d, q)}</p>
-      <p class="ex"><b>Пример</b>${esc(x.ex)}</p>
+      <h3>${hl(T(x.t), q)}</h3>
+      <div class="meta"><span class="tag">${esc(T(x.topic))}</span><span class="art">${esc(T(x.art + ' ГПК РК'))}</span></div>
+      <p class="def">${hl(T(x.d), q)}</p>
+      <p class="ex"><b>${T('Пример')}</b>${esc(T(x.ex))}</p>
     </article>`;
   function render() {
     const q = qEl.value, list = filter(q, topic), c = counts(q), filtered = !!norm(q) || !!topic;
@@ -374,7 +375,7 @@ mod('Глоссарий', () => {
       .map(([v, l]) => `<button type="button" class="fchip" data-t="${v}" aria-pressed="${v === topic}">${l}<span>${c[v]}</span></button>`).join('');
     const shown = filtered || expanded ? list : list.slice(0, LIMIT);
     $('#gl-count').textContent = filtered ? `Найдено: ${list.length} из ${TERMS.length}` : expanded ? `Все ${TERMS.length} терминов` : `Показаны ${shown.length} из ${TERMS.length}`;
-    grid.innerHTML = shown.length ? shown.map(card(q)).join('') : '<p class="empty">Ничего не нашлось. Попробуйте часть слова или другую тему.</p>';
+    grid.innerHTML = shown.length ? shown.map(card(q)).join('') : `<p class="empty">${esc(T('Ничего не нашлось. Попробуйте часть слова или другую тему.'))}</p>`;
     more.hidden = filtered || list.length <= LIMIT;
     more.textContent = expanded ? 'Свернуть' : `Показать все ${list.length} терминов`;
   }
@@ -386,6 +387,7 @@ mod('Глоссарий', () => {
   });
   $('#gl-chips').addEventListener('click', (e) => { const b = e.target.closest('.fchip'); if (!b) return; topic = b.dataset.t; render(); });
   more.addEventListener('click', () => { expanded = !expanded; render(); if (!expanded) goTo($('#gl-count'), 'center'); });
+  if (window.I18N) I18N.on(render);   // карточки с подсветкой переводятся здесь, а не слоем языка
   window.GLOSSARY = {
     terms: TERMS,
     setTopic(t) { topic = t || ''; qEl.value = ''; render(); },
@@ -666,7 +668,7 @@ mod('Доказывание', () => {
     else { cls = 'bad'; title = isProve ? 'Этот факт нужно доказывать' : 'Этот факт доказывать не нужно'; }
     $('#pf-fbox').innerHTML = `<div class="fb pf-fb ${cls}"><div class="fbhead"><h3>${title}</h3><span class="stamp show ${isProve ? 'prove' : 'free'}">${isProve ? 'ДОКАЗЫВАТЬ' : 'НЕ ДОКАЗЫВАЕТСЯ'}</span></div>
       <p class="ans">${esc(right)}</p>
-      <p class="tw"><span class="sr">${esc(c.e)}</span><span class="tw-out" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span></p>
+      <p class="tw"><span class="sr">${esc(c.e)}</span><span class="tw-out" aria-hidden="true" data-i18n-skip></span><span class="caret" aria-hidden="true"></span></p>
       <p class="tw-hint">Нажмите на текст, чтобы показать его сразу</p>
       <span class="art">${esc(law)}</span></div>`;
     cardFx(cardEl, fxClass(sOk, dOk));
@@ -686,9 +688,12 @@ mod('Доказывание', () => {
     el.addEventListener('animationend', function off(e) { if (e.target !== el) return; el.classList.remove('shake', 'half', 'glow'); el.removeEventListener('animationend', off); });
   }
   /* печатная машинка: клик по тексту показывает его сразу */
-  function typeText(box, text, onDone) {
+  let typed = null;   // что напечатано: при смене языка текст меняется на перевод
+  if (window.I18N) I18N.on(() => { stopType(); if (typed && typed.out.isConnected) typed.out.textContent = T(typed.src); });
+  function typeText(box, src, onDone) {
     stopType();
-    const out = box.querySelector('.tw-out');
+    const out = box.querySelector('.tw-out'), text = T(src);
+    typed = { out, src };
     let n = 0;
     const finish = () => {
       clearTimeout(tw && tw.timer);
@@ -766,7 +771,7 @@ mod('Доказывание', () => {
       let done = false; const text = byFact('2 000 000').e;
       typeText(box, text, () => { done = true; });
       if (box.classList.contains('typing')) box.click();
-      return done && box.querySelector('.tw-out').textContent === text && !box.classList.contains('typing') && tw === null;
+      return done && box.querySelector('.tw-out').textContent === T(text) && !box.classList.contains('typing') && tw === null;
     }],
     ['Статьи в тренажёре — только 68, 72, 76, 82', () => Object.values(BASES).every((b) => /ст\. (68|72|76|82)$/.test(b.law))]
   ]);
@@ -1049,7 +1054,7 @@ mod('Ксенон', () => {
         m.destroy(); return acts === want;
       }],
       ['Термины — из глоссария страницы (30), со статьёй: «преюдиции» → «Преюдиция», ст. 76', () => {
-        const m = make(), x = m.explain('преюдиции'), ok = m.terms.length === 30 && x && x.t === 'Преюдиция' && m.el.bubble.textContent.includes('ст. 76 ГПК РК');
+        const m = make(), x = m.explain('преюдиции'), ok = m.terms.length === 30 && x && x.t === 'Преюдиция' && m.el.bubble.textContent.includes(T('ст. 76 ГПК РК'));
         m.destroy(); return ok;
       }],
       ['Подсказка в «Готов ли иск?» называет недостающий пункт и ведёт к нему', () => {
@@ -1085,7 +1090,7 @@ mod('Появление', () => {
 
 tests('Страница', [
   ['Семь разделов по пути дела на месте', () => ['glossary', 'court', 'claim', 'terms', 'proof', 'sim', 'quiz'].every((id) => !!document.getElementById(id))],
-  ['В каждом разделе есть предупреждение «Проверьте нормы в действующей редакции ГПК РК»', () => ['glossary', 'court', 'claim', 'terms', 'proof', 'sim', 'quiz'].every((id) => /Проверьте нормы в действующей редакции ГПК РК/.test(document.querySelector('#' + id + ' .warn').textContent))],
+  ['В каждом разделе есть предупреждение «Проверьте нормы в действующей редакции ГПК РК»', () => ['glossary', 'court', 'claim', 'terms', 'proof', 'sim', 'quiz'].every((id) => ((t) => /Проверьте нормы в действующей редакции ГПК РК/.test(t) || t.includes(T('Проверьте нормы в действующей редакции ГПК РК')))(document.querySelector('#' + id + ' .warn').textContent.replace(/\s+/g, ' ')))],
   ['Оба видео встроены в файл: вертикальное для телефона и горизонтальное для монитора', () => ['#vdata', '#vdataw'].every((id) => ($(id).textContent || '').trim().length > 1e6)]
 ]);
 })();

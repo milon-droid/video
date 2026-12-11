@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* язык из прошлого визита: до первой отрисовки, чтобы не мелькал русский */
+try { if (localStorage.getItem('gpp-lang') === 'kk') { document.documentElement.lang = 'kk'; document.documentElement.classList.add('i18n-wait'); } } catch (e) {}</script>
 <title>ГПП: учебный тренажёр по ГПК РК</title>
 <meta name="description" content="Гражданский процесс для студентов 2–3 курса: видео «Путь дела в суде», глоссарий, подсудность, иск по ст. 148, сроки, доказывание, симулятор заседания и квиз.">
 <meta name="theme-color" content="#050807">
@@ -46,6 +48,7 @@ h2, h3 { margin: 0 }
 .card > * { min-width: 0 }
 .lbl { font: 500 12px var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px }
 .art { display: inline-block; justify-self: start; font: 500 12px var(--mono); color: var(--accent); border: 1px solid #1f4a33; border-radius: 6px; padding: 2px 7px; white-space: nowrap }
+html[lang="kk"] .art { white-space: normal; max-width: 100% }   /* казахские ссылки длиннее: «148-баптың 2-бөлігінің 1-тармағы» */
 .warn { display: flex; gap: 10px; align-items: flex-start; border: 1px solid #5a4512; background: var(--warn-soft); border-radius: 12px; padding: 10px 14px; font-size: 14px; color: #f0dcb4 }
 .warn svg { flex: none; width: 18px; height: 18px; color: var(--warn); margin-top: 1px }
 .foot { color: var(--muted); font-size: 12px; line-height: 1.5 }
@@ -69,11 +72,23 @@ h2, h3 { margin: 0 }
 .nav-links a:hover { color: var(--ink); background: #0c1512 }
 .nav-links a.on { color: var(--accent); background: var(--accent-soft) }
 .nav-links a.on i { color: var(--accent) }
+/* переключатель языка */
+html.i18n-wait body { visibility: hidden; animation: i18n-show 0s 1.5s forwards }
+@keyframes i18n-show { to { visibility: visible } }
+.lang { flex: none; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper2) }
+.lang button { font: 500 13px/1 var(--text); padding: 8px 10px; border: 0; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; white-space: nowrap }
+.lang button:hover { color: var(--ink) }
+.lang button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); cursor: default }
+.lang button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+html[lang="kk"] .react::before { content: "Залда: " }
+@media (min-width: 1041px) and (max-width: 1240px) { .nav-links a { padding: 8px 8px } .nav-links a i { display: none } } /* место для языка */
+@media (max-width: 440px) { .logo span { display: none } } /* на узком телефоне — только значок §, название есть в подвале */
 .burger { display: none; margin-left: auto; width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper2); cursor: pointer; place-items: center }
 .burger svg { width: 20px; height: 20px }
 .nav .prog { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(var(--sp, 0)); box-shadow: 0 0 8px rgba(109,255,160,.6); pointer-events: none }
 @media (max-width: 1040px) {
-  .burger { display: grid }
+  .burger { display: grid; margin-left: 0 }
+  .lang { margin-left: auto }
   .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 2px; background: #050807; border-bottom: 1px solid var(--line);
     padding: 8px 12px 16px; max-height: calc(100vh - var(--nav-h)); overflow: auto; box-shadow: 0 20px 40px rgba(0,0,0,.5) }
   .nav.open .nav-links { display: flex; animation: fade .2s var(--ease) both }
@@ -533,6 +548,7 @@ mark { background: rgba(255,178,30,.3); color: inherit; border-radius: 3px; padd
   .stamp { font-size: 11px }
   .sec-lead { font-size: 16px }
   .logo small { display: none }
+  .nav { gap: 10px }
   /* статья уходит под текст, чтобы строка не распирала экран */
   .ck-item label { grid-template-columns: 22px minmax(0, 1fr); row-gap: 8px }
   .ck-item label .art { grid-column: 2 }

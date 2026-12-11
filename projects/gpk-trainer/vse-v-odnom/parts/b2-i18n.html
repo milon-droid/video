@@ -1,0 +1,244 @@
+
+<script>
+/* ================= язык: Қазақша / Русский =================
+   Логика страницы пишет русский текст, как и раньше. Этот слой переводит на казахский текст и подписи
+   (aria-label, title, placeholder…) — сразу и всё, что страница допишет потом, — и умеет вернуть русский.
+   Словарь ru → kk вставляет build.py из i18n/kk.tsv. Выбор языка хранится в этом браузере (gpp-lang). */
+(function () {
+  'use strict';
+  const KEY = 'gpp-lang', root = document.documentElement;
+  const KK = /*@KK@*/{};
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const CYR = /[А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]/;
+  const sp = (s) => s.replace(/\s+/g, ' ').trim();
+  const back = new Map();                 // kk → ru: чтобы вернуть русский
+  for (const k in KK) if (!back.has(KK[k])) back.set(KK[k], k);
+  const made = new Map();                 // то же для строк, собранных по правилам (даты, шаги…)
+  const misses = new Map();               // чего нет в словаре — для проверки перед сдачей
+  let lang = 'ru';
+  try { if (localStorage.getItem(KEY) === 'kk') lang = 'kk'; } catch (e) { /* хранилище закрыто — русский */ }
+
+  /* ---------- части по правилам: даты, ссылки на статьи, числа ---------- */
+  const MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  const MONKK = ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'];
+  const WD = { пн: 'дс', вт: 'сс', ср: 'ср', чт: 'бс', пт: 'жм', сб: 'сн', вс: 'жс' };
+  const DATE = new RegExp(`(?:(пн|вт|ср|чт|пт|сб|вс), )?(\\d{1,2}) (${MON.join('|')}) (\\d{4})`, 'g');
+  const dateKK = (w, d, mo, y) => `${w ? WD[w] + ', ' : ''}${d} ${MONKK[MON.indexOf(mo)]} ${y} ж.`;
+  /* «ст. 123 ч. 4 п. 2 ГПК РК» → «ҚР АПК 123-бабының 4-бөлігінің 2-тармағы» */
+  const R = '\\d+(?:[–-]\\d+)?(?:, \\d+(?:[–-]\\d+)?)*';   // «76», «29–31», «51, 52»
+  const ART = new RegExp(`(^|[^А-Яа-яЁё])(?:(?:ч\\. ?(${R}) )?ст\\. ?(${R})(?: ч\\. ?(${R}))?(?: п\\. ?(${R}))?|ч\\. ?(${R})(?: п\\. ?(${R}))?)( (?:ГПК|ГК)(?: РК)?)?`, 'g');
+  const NOUN = { //     ед.: им., род., притяж., притяж.+род.        мн.: то же
+    бап: [['бап', 'баптың', 'бабы', 'бабының'], ['баптар', 'баптардың', 'баптары', 'баптарының']],
+    бөлік: [['бөлік', 'бөліктің', 'бөлігі', 'бөлігінің'], ['бөліктер', 'бөліктердің', 'бөліктері', 'бөліктерінің']],
+    тармақ: [['тармақ', 'тармақтың', 'тармағы', 'тармағының'], ['тармақтар', 'тармақтардың', 'тармақтары', 'тармақтарының']]
+  };
+  function artKK(st, ch, pt, code) {
+    const seq = [[st, 'бап'], [ch, 'бөлік'], [pt, 'тармақ']].filter((x) => x[0]);
+    const pre = code ? (/РК/.test(code) ? 'ҚР ' : '') + (/ГПК/.test(code) ? 'АПК ' : 'АК ') : '';
+    return pre + seq.map(([n, w], k) => {
+      const f = NOUN[w][/[–,-]/.test(n) ? 1 : 0], first = k === 0 && !code, last = k === seq.length - 1;
+      return `${n}-${last ? f[first ? 0 : 2] : f[first ? 1 : 3]}`;
+    }).join(' ');
+  }
+  const NUM = /\d{1,2}:\d{2}|\d{1,3}(?: \d{3})+(?!\d)|\d+(?:,\d+)?/g;
+  /* заменить даты, статьи и числа метками {0}, {1}…; вернуть шаблон и переведённые части */
+  function tokens(s) {
+    const parts = [];
+    const put = (v) => String.fromCharCode(0xE000 + parts.push(v) - 1);   // метка без цифр
+    let x = s.replace(DATE, (m, w, d, mo, y) => put(dateKK(w, d, mo, y)));
+    x = x.replace(ART, (m, b, ch1, st, ch2, pt, ch3, pt3, code) => b + put(artKK(st, ch1 || ch2 || ch3, pt || pt3, code)));
+    x = x.replace(/(^|[^А-Яа-яЁё])гл\. ?(\d+)( ГПК РК)?/g, (m, b, n, code) => b + put(code ? `ҚР АПК ${n}-тарауы` : `${n}-тарау`));
+    x = x.replace(NUM, (m) => put(m));
+    let k = 0; const order = [];
+    const key = x.replace(/[\uE000-\uE0FF]/g, (m) => { order.push(parts[m.charCodeAt(0) - 0xE000]); return `{${k++}}`; });
+    return { key, parts: order };
+  }
+  const fill = (tpl, parts) => tpl.replace(/\{(\d+)\}/g, (m, i) => (parts[+i] != null ? parts[+i] : m));
+
+  /* ---------- составные строки, которые страница собирает из кусков ---------- */
+  const PAT = [];
+  const pat = (re, fn) => PAT.push([re, fn]);
+  const part = (s) => { const r = core(sp(s)); if (r == null) miss(sp(s)); return r == null ? s : r; };   // кусок без перевода — тоже в список пропусков
+  /* шаги ролика: «Шаг 3 из 7 · Проверка иска», «Шаг 3 · Иск», «0:12 из 1:05, Шаг 3 · Иск» */
+  pat(/^Шаг (\d+) из (\d+) · (.+)$/, (m) => `${m[1]}-қадам / ${m[2]} · ${part(m[3])}`);
+  pat(/^Шаг (\d+) · (.+)$/, (m) => `${m[1]}-қадам · ${part(m[2])}`);
+  pat(/^(\d+:\d{2}) из (\d+:\d{2}), (.+)$/, (m) => `${m[1]} / ${m[2]}, ${part(m[3])}`);
+  /* ответы квиза и тренажёров: «Правильный ответ: …», «Ваш ответ: …», «Верно: … — ст. 29 ГПК РК» */
+  pat(/^Правильный ответ: (.+)$/, (m) => `Дұрыс жауап: ${part(m[1])}`);
+  /* итог симулятора: «✓ …», «Отклонены: a; b.», «Ваше решение: …», «Лучше: …» */
+  pat(/^([✓✗]) (.+)$/, (m) => `${m[1]} ${part(m[2])}`);
+  pat(/^Отклонены: (.+)\.$/, (m) => `Қабылданбады: ${m[1].split('; ').map(part).join('; ')}.`);
+  pat(/^Ваше решение: (.+)$/, (m) => `Сіздің шешіміңіз: ${part(m[1])}`);
+  pat(/^Лучше: (.+)$/, (m) => `Дұрысы: ${part(m[1])}`);
+  pat(/^Ваш ответ: (.+)$/, (m) => `Сіздің жауабыңыз: ${part(m[1])}`);
+  pat(/^Верно: (.+?) — ((?:ст\.|ч\.|гл\.|ГПК РК).+)$/, (m) => `Дұрыс: ${part(m[1])} — ${part(m[2])}`);
+  pat(/^Верно: (.+)$/, (m) => `Дұрыс: ${part(m[1])}`);
+  pat(/^Не нужно доказывать: (.+)\.$/, (m) => `Дәлелдеу керек емес: ${part(m[1])}.`);
+  pat(/^не доказывать: (.+?)(?: \((.+)\))?$/, (m) => `дәлелдемеу: ${part(m[1])}${m[2] ? ` (${part(m[2])})` : ''}`);
+  pat(/^Пример: (.+)$/, (m) => `Мысал: ${part(m[1])}`);
+  /* Ксенон */
+  pat(/^«(.+)»: такого термина пока нет в словаре\.$/, (m) => `«${m[1]}»: мұндай термин сөздікте әзірге жоқ.`);
+  pat(/^Объяснить «(.+)»\?$/, (m) => `«${m[1]}» — түсіндірейін бе?`);
+  pat(/^Это «(.+)»\.$/, (m) => `Бұл — «${part(m[1])}».`);
+  pat(/^Итог: (\d+) из (\d+)\.$/, (m) => `Қорытынды: ${m[1]} / ${m[2]}.`);
+  pat(/^Следующий — «(.+)»\.$/, (m) => `Келесісі — «${part(m[1])}».`);
+  pat(/^«(.+)» и ещё (\d+)\.$/, (m) => `«${part(m[1])}» және тағы ${m[2]}.`);
+  /* симулятор: «Вы ссылаетесь на расписку, переписку…» */
+  const CITE = { расписку: 'қолхатқа', переписку: 'хат алмасуға', 'выписку из банка': 'банктен үзінді көшірмеге' };
+  pat(/^Вы ссылаетесь на (.+)\.$/, (m) => { const xs = m[1].split(', '); return xs.every((x) => CITE[x]) ? `Сіз ${xs.map((x) => CITE[x]).join(', ')} сілтеме жасайсыз.` : null; });
+
+  /* ---------- перевод одной строки ---------- */
+  const EDGE = /^([\s—–:·,;.!?«»"“”()[\]…•→←↝✓✗×+−-]*)([\s\S]*?)([\s—–:·,;.!?«»"“”()[\]…•→←✓✗×%]*)$/;
+  function find(c) {
+    if (own(KK, c)) return KK[c];
+    if (/\d/.test(c)) { const t = tokens(c); if (t.key !== c && own(KK, t.key)) return fill(KK[t.key], t.parts); }
+    return null;
+  }
+  /* то же, но прощает точку в конце и регистр первой буквы («— правило, по которому…» → «Правило, по которому….») */
+  const flip = (x) => { const f = x.charAt(0), u = f.toUpperCase(); return (f === u ? f.toLowerCase() : u) + x.slice(1); };
+  function look(c) {
+    const dot = /[^.]\.$/.test(c), end = /[.!?…:;]$/.test(c);
+    const ways = [[c, (r) => r]];
+    if (dot) ways.push([c.slice(0, -1), (r) => r + '.']);
+    else if (!end) ways.push([c + '.', (r) => r.replace(/\.$/, '')]);
+    for (const [x, back1] of ways.slice()) ways.push([flip(x), (r) => flip(back1(r))]);
+    for (const [x, fix] of ways) { const r = find(x); if (r != null) return fix(r); }
+    return null;
+  }
+  function core(c) {
+    let r = look(c);
+    if (r != null) return r;
+    for (const [re, fn] of PAT) { const m = re.exec(c); if (m) { r = fn(m); if (r != null) return r; } }
+    const m = EDGE.exec(c);
+    if (m && (m[1] || m[3]) && m[2] && CYR.test(m[2])) {
+      r = core(m[2]);
+      if (r != null) return m[1] + r + m[3];
+    }
+    if (/\d/.test(c)) {           // только даты и статьи без слов вокруг
+      const t = tokens(c);
+      if (!CYR.test(t.key)) return fill(t.key, t.parts);
+    }
+    const ss = sentences(c);      // несколько предложений — по одному
+    if (ss.length > 1) {
+      const out = ss.map((x) => core(x));
+      if (out.every((x) => x != null)) return out.join(' ');
+    }
+    return null;
+  }
+  /* «Раз. Два!» → ['Раз.', 'Два!'] — граница: знак конца, пробел, заглавная буква / кавычка / цифра */
+  const ABBR = /(^|[\s(.])(?:г|гг|ст|ч|п|пп|гл|см|ср|др|т|тыс|млн|руб|абз|им|ул|д|кв|стр|напр|рис|тт)$/;
+  function sentences(c) {
+    const out = []; let from = 0; const re = /[.!?…]+[»)]?\s+(?=[А-ЯЁ«(])/g; let m;
+    while ((m = re.exec(c))) {
+      if (c[m.index] === '.' && ABBR.test(c.slice(from, m.index))) continue;   // «г. Алматы», «ст. Иванова»; «суд.» — конец предложения
+      out.push(c.slice(from, m.index + m[0].length).trim()); from = m.index + m[0].length;
+    }
+    out.push(c.slice(from).trim());
+    return out.filter(Boolean);
+  }
+  const keyOf = (c) => (/\d/.test(c) ? tokens(c).key : c);
+  function miss(c) {
+    const ss = sentences(c);
+    for (const x of ss.length > 1 ? ss.filter((y) => core(y) == null) : [c]) { const k = keyOf(x); misses.set(k, (misses.get(k) || 0) + 1); }
+  }
+  /* перевести строку на текущий язык; пробелы по краям сохраняются */
+  function t(s) {
+    if (lang !== 'kk' || typeof s !== 'string' || !CYR.test(s)) return s;
+    const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), c = sp(m[2]);
+    if (!c || back.has(c) || made.has(c)) return s;      // уже по-казахски
+    const r = core(c);
+    if (r == null) { miss(c); return s; }
+    if (!own(KK, c) && made.size < 5000) made.set(r, c);
+    return m[1] + r + m[3];
+  }
+  function ruOf(s) {
+    const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), c = sp(m[2]), r = back.get(c) || made.get(c);
+    return r ? m[1] + r + m[3] : s;
+  }
+
+  /* ---------- страница ---------- */
+  const ATTRS = ['aria-label', 'title', 'placeholder', 'alt', 'aria-valuetext', 'aria-roledescription'];
+  const SKIP = 'script,style,noscript,[data-i18n-skip]';
+  const TX = new WeakMap(), AT = new WeakMap();   // узел → { ru: исходник, out: что поставили мы }
+  const want = (ru) => (lang === 'kk' ? t(ru) : ru);
+  function text(n) {
+    const cur = n.data; let e = TX.get(n);
+    if (!e || cur !== e.out) { if (!e && !CYR.test(cur)) return; e = { ru: ruOf(cur) }; TX.set(n, e); }
+    const w = want(e.ru); e.out = w;
+    if (w !== cur) n.data = w;
+  }
+  function attr(el, a) {
+    const cur = el.getAttribute(a); if (cur == null) return;
+    let m = AT.get(el), e = m && m[a];
+    if (!e || cur !== e.out) {
+      if (!e && !CYR.test(cur)) return;
+      if (!m) AT.set(el, m = {});
+      e = m[a] = { ru: ruOf(cur) };
+    }
+    const w = want(e.ru); e.out = w;
+    if (w !== cur) el.setAttribute(a, w);
+  }
+  const skipped = (n) => { const el = n.nodeType === 1 ? n : n.parentElement; return !!(el && el.closest(SKIP)); };
+  const reject = { acceptNode: (n) => (n.nodeType === 1 && n.matches(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) };
+  function walk(node) {
+    const type = node.nodeType;
+    if (type === 3) { if (!skipped(node)) text(node); return; }
+    if (type !== 1 && type !== 11) return;
+    if (type === 1) { if (skipped(node)) return; for (const a of ATTRS) attr(node, a); }
+    const w = document.createTreeWalker(node, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, reject);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (n.nodeType === 3) text(n);
+      else for (const a of ATTRS) if (n.hasAttribute(a)) attr(n, a);
+    }
+  }
+  const mo = new MutationObserver((recs) => {
+    for (const r of recs) {
+      if (r.type === 'childList') r.addedNodes.forEach((n) => { if (n.isConnected) walk(n); });
+      else if (r.type === 'characterData') { if (!skipped(r.target)) text(r.target); }
+      else if (!skipped(r.target)) attr(r.target, r.attributeName);
+    }
+  });
+  const watch = (on) => (on ? mo.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS }) : mo.disconnect());
+
+  /* кусок HTML — перевести до вставки (нужно, когда размер меряют сразу, как у облачка Ксенона) */
+  function html(h) {
+    if (lang !== 'kk' || typeof h !== 'string' || !CYR.test(h)) return h;
+    const tpl = document.createElement('template');
+    tpl.innerHTML = h; walk(tpl.content);
+    return tpl.innerHTML;
+  }
+
+  const subs = [];
+  function paint() {
+    root.lang = lang;
+    document.querySelectorAll('.lang [data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  }
+  function set(l, save) {
+    l = l === 'kk' ? 'kk' : 'ru';
+    const was = lang;
+    lang = l;
+    if (save) try { localStorage.setItem(KEY, l); } catch (e) { /* не сохранилось — язык всё равно сменится */ }
+    watch(false);
+    walk(root);
+    if (l === 'kk') watch(true);
+    paint();
+    if (was !== l) subs.forEach((f) => { try { f(l); } catch (e) { console.error('[Язык]', e); } });
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest && e.target.closest('.lang [data-lang]');
+    if (b && b.dataset.lang !== lang) set(b.dataset.lang, true);
+  });
+
+  window.I18N = {
+    get lang() { return lang; },
+    t, html, set: (l) => set(l, true), on: (f) => subs.push(f),
+    misses: () => [...misses.keys()], resetMisses: () => misses.clear(), key: (s) => keyOf(sp(s)),
+    need: (s) => { const c = sp(s); return CYR.test(c) && core(c) == null; },
+    dict: KK, pattern: pat, ruOf
+  };
+  /* статичная разметка уже на месте — перевести её до первой отрисовки */
+  if (lang === 'kk') { walk(root); watch(true); }
+  paint();
+  root.classList.remove('i18n-wait');
+})();
+</script>

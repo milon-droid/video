@@ -15,7 +15,7 @@
 Если исходного ролика нет, видео и обложка берутся из уже собранного index.html.
 Пережатые ролики кэшируются во временной папке (по размеру и времени изменения исходника).
 """
-import argparse, base64, hashlib, os, re, shutil, subprocess, sys, tempfile
+import json, argparse, base64, hashlib, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(HERE)
@@ -88,6 +88,30 @@ def media(video_path, wide_path, no_video):
     return tall + wide
 
 
+def load_kk(path):
+    """Словарь ru → kk: строки «русский<TAB>казахский», # — комментарий. Ключи с {0} — шаблоны (числа, даты, статьи)."""
+    kk = {}
+    if not os.path.exists(path):
+        return kk
+    for no, line in enumerate(read(path).splitlines(), 1):
+        if not line.strip() or line.startswith('#'):
+            continue
+        if line.count('\t') != 1:
+            sys.exit(f'i18n/kk.tsv:{no}: нужна ровно одна табуляция')
+        ru, k = (' '.join(x.split()) for x in line.split('\t'))
+        if not ru or not k:
+            sys.exit(f'i18n/kk.tsv:{no}: пустая половина')
+        if ru in kk and kk[ru] != k:
+            sys.exit(f'i18n/kk.tsv:{no}: «{ru}» переведено дважды по-разному')
+        if re.findall(r'\{\d+\}', ru) and sorted(re.findall(r'\{\d+\}', ru)) != sorted(re.findall(r'\{\d+\}', k)):
+            sys.exit(f'i18n/kk.tsv:{no}: метки {{0}} не совпадают')
+        kk[ru] = k
+    clash = [r for r, k in kk.items() if k in kk and kk[k] != k and k != r]
+    if clash:
+        sys.exit(f'i18n/kk.tsv: перевод совпадает с другим русским ключом: {clash[:5]}')
+    return kk
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--video', default=VIDEO)
@@ -95,7 +119,8 @@ def main():
     ap.add_argument('--no-video', action='store_true')
     a = ap.parse_args()
 
-    page = ''.join(read(os.path.join(HERE, 'parts', n)) for n in ('a-head.html', 'b-body.html', 'c-script.html'))
+    page = ''.join(read(os.path.join(HERE, 'parts', n)) for n in ('a-head.html', 'b-body.html', 'b2-i18n.html', 'c-script.html'))
+    kk = load_kk(os.path.join(HERE, 'i18n', 'kk.tsv'))
     glo = read(os.path.join(TOOLS, 'glossariy.html'))
     chk = read(os.path.join(TOOLS, 'chek-list-iska.html'))
     dok = read(os.path.join(TOOLS, 'dokazyvat.html'))
@@ -115,6 +140,7 @@ def main():
         '__SIM_CASE__': tag(sim, r'<p class="case">.*?</p>', 'case'),
         '__WARN_ICON__': WARN,
         '<!--@MASCOT@-->': mxs[a0:z0 + len('<!-- КСЕНОН: конец -->')],
+        '/*@KK@*/{}': json.dumps(kk, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'),
     }
     if 'презентац' in data['/*@PROOF_DATA@*/'] + data['/*@TERMS@*/']:
         sys.exit('В данных осталось упоминание презентации — уберите его в исходном тренажёре')
