@@ -13,6 +13,9 @@ for (const f of fs.readdirSync('src/s2').filter(f => /^Shots.*\.tsx$/.test(f))) 
       const d = ws.filter((w, i) => ws.indexOf(w) !== i);
       if (ws.length >= 3 && d.length) { console.log(`ОШИБКА crowdcheck: ${f} ${name}: массовка повторяется (${[...new Set(d)].join(', ')}) — сделать всех разными`); bad++; }
     }
+    // 2026-12-11: клоны и в разметке — два <Person who="wash"> в одном плане (мойщики окон v8)
+    const js = [...blk.matchAll(/who="(\w+)"/g)].map(x => x[1]).filter(w => !HERO.has(w)); const dj = js.filter((w, i) => js.indexOf(w) !== i);
+    if (dj.length) { console.log(`ОШИБКА crowdcheck: ${f} ${name}: два одинаковых человека в кадре (${[...new Set(dj)].join(', ')})`); bad++; }
   }
 }
 const kit = fs.readFileSync('src/s2/kit.tsx', 'utf8');
