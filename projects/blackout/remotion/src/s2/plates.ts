@@ -26,7 +26,7 @@ export const A_BB: Anchor = { x: 159.5, z: -229, yaw: Math.PI / 2 - 0.094 }; // 
 export const BABU_XZ: [number, number] = [176.5, -224];
 export const A_RN: Anchor = { x: 181, z: -236, yaw: -Math.PI / 2 - 0.094 }; // восточный край зебры, лицом на запад — герои бегут к нам
 // проспект Абая у Дворца Балуана Шолака: сверху (≈6,5 м, как с пешеходного моста) над южной половиной Абая западнее Дворца, лицом на восток — посередине поток, справа площадь и фасад
-export const A_AB: Anchor = { x: -180, z: -34, yaw: 1.82 };
+export const A_AB: Anchor = { x: -62, z: 15, yaw: Math.PI + .1 };
 export const A_SW: Anchor = { x: 13.6, z: -60, yaw: Math.PI - 0.095 };     // Байтурсынова: восточный тротуар, лицом в гору
 // карта → 2D-координаты плана (см): X вправо, Z вперёд от якоря
 export const loc = (a: Anchor, x: number, z: number): [number, number] => { const dx = x - a.x, dz = z - a.z;

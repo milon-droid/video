@@ -20,7 +20,7 @@ export const prepAbay = (D: Data) => {
     return [q[0] + (b[1] - a[1]) / L * 2.2, q[1] - (b[0] - a[0]) / L * 2.2]; }); });
   D.buildings.forEach(b => { if (b.name.includes('Байқоңыр')) { b.lv = 3; b.h = 3 * 3.6; b.kind = 'glasshall'; } if (b.name.includes('Шолақ')) { b.h = 17; b.kind = 'palace'; } });
   // площадь перед Дворцом открытая (фото пользователя): без деревьев между Абая и фасадом
-  D.trees = D.trees.filter(t => !(t[0] > -200 && t[0] < -12 && t[1] > -60 && t[1] < -9));
+  D.trees = D.trees.filter(t => !(t[0] > -260 && t[0] < -12 && t[1] > -62 && t[1] < -4));
   D.buildings.push({ id: '800000001', p: [[48, -52], [78, -50], [80, -24], [50, -26]], lv: 17, h: 17 * 3.6, kind: 'tower', name: 'башня БЦ' });
 };
 // молодые деревья на разделителе Абая

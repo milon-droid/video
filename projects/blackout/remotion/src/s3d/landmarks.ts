@@ -107,7 +107,8 @@ const palace = (root: THREE.Group, b: Bld) => { const ys = b.p.map(q => gH(q[0],
   for (let s = 0; s < 4; s++) box(G, L + 6, .3, 1, L / 2, base - .15 + s * .3, 12 - s * .9, lambert('#b8b0a6'), false);
   box(G, L + 6, .2, 30, L / 2, base - .25, 26, lambert('#c4bcb2'), false);
   [-1, 1].forEach(sd => box(G, 1.2, 1.1, 22, L / 2 + sd * (L / 2 - 4), base + .3, 20, gran));
-  for (let k = 0; k < 3; k++) { const fp = new THREE.Mesh(new THREE.CylinderGeometry(.12, .15, 14, 6), lambert('#8a8e94')); fp.position.set(22 + k * 3, base + 7, 14); G.add(fp); }
+  // флагштоки убраны: заслоняли кадр с Абая
+  if (0)   for (let k = 0; k < 3; k++) { const fp = new THREE.Mesh(new THREE.CylinderGeometry(.12, .15, 14, 6), lambert('#8a8e94')); fp.position.set(22 + k * 3, base + 7, 14); G.add(fp); }
   root.add(G); };
 
 // КБТУ (бывший Дом правительства): колоннада на южном фасаде (к Толе би), антаблемент, аттик, ступени, флаг на крыше

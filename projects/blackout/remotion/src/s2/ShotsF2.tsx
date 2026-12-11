@@ -1,15 +1,15 @@
 // «Блэкаут» с.2 v7b — ПРОСПЕКТ АБАЯ у Дворца спорта Балуана Шолака и Центрального стадиона (отзыв пользователя 2026-12-11:
 // «показать главную магистраль — проспект Абая; большие толпы растерянных людей, машины ещё едут; события — перед стадионом и Дворцом»).
-// Подложка 3D 'abay': с разделителя Абая лицом на юг, через проезжую часть на площадь и фасад Дворца. Машины идут поперёк кадра.
+// Подложка 3D 'abay': с северного тротуара Абая (≈6,5 м, как с моста) лицом на юг — через обе проезжие части на площадь и фасад Дворца. Машины идут поперёк кадра.
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { Who } from '../s1/rig';
 import { JetBody, JetFlame } from '../s1/ShotsB';
 import { Flock } from '../s1/plates';
 import { Frame2, ShotP } from './common2';
-import { P, Cam, ease, clamp, lerp, hash, handheld, InWorld, Walker, shake, mix, Car, HeadBeam } from './kit';
+import { P, Cam, ease, clamp, lerp, hash, handheld, InWorld, Walker, shake, mix } from './kit';
 import { Street3D } from './sets2';
-import { PLATES } from './plates';
+import { PLATES, A_AB, loc } from './plates';
 import { Depth } from './ShotsB2';
 import { Dog } from './ShotsE2';
 
@@ -29,19 +29,26 @@ export const SideCar: React.FC<{ c: Cam; X: number; Z: number; dir: 1 | -1; col:
     <rect x={-L / 2 - 2} y={-76} width={10} height={14} fill={brake ? '#ff3a30' : '#8a1a18'} /><circle cx={-L / 2} cy={-69} r={brake ? 26 : 12} fill="#ff3020" opacity={brake ? .6 : .3} style={{ filter: 'blur(8px)' }} />
     <path d={`M${-L / 2},-30 L${L / 2},-30`} stroke={ink} strokeWidth={6} />
   </g>); };
-// поток по Абая: слева в кадре, уходит влево-вглубь (X ≈ −900 − 0.45·Z). Ближняя половина — машины едут на нас (фары), дальняя — от нас.
-// stop — к этому времени встают (0..1)
-const ROAD = (Z: number, lane: number) => -950 - lane * 420 - .45 * Z;
-export const flow = (c: Cam, t: number, speed = 1, stop = 0, n = 9) => Array.from({ length: n }, (_, i) => { const lane = i % 3; const toward = lane < 2; const v = (900 + lane * 150) * speed;
-  const run = lerp(t, Math.min(t, .8 + i * .1), stop); const Zr = 400 + ((hash(i * 7) * 9000 + (toward ? -1 : 1) * run * v) % 9000 + 9000) % 9000; const Z = c.z + Zr; const X = c.x + ROAD(Zr, lane);
-  return { z: Z, el: <g key={'fc' + i}>{toward && <HeadBeam c={c} X={X} Z={Z} id="aw" len={1200} o={.9} />}<Car c={c} X={X} Z={Z} col={CARC[i % CARC.length]} front={toward} t={run} id="aw" brake={stop > .3 || !toward ? 1 : 0} /></g> }; });
-// толпа на площади перед Дворцом и на тротуаре: сотни растерянных людей; часть смотрит вверх, часть с фонариками
-export const plaza = (c: Cam, t: number, n: number, seed: number, z0 = 300, z1 = 5200, run = 0) => Array.from({ length: n }, (_, i) => { const k = i + seed * 1000;
-  const Zr = z0 + Math.pow(hash(k + 2), .7) * (z1 - z0); const Z = c.z + Zr; const road = ROAD(Zr, 0) + 300; const X = c.x + lerp(road, 600 + Zr * .55, hash(k)); const side = hash(k + 5) < .35; const d = side ? (hash(k + 6) < .5 ? 1 : -1) : 0;
+// геометрия Абая (м, сцена abay): оси двух проезжих частей по OSM (+ раздвижка разделителя 2,2 м, как в prepAbay)
+const NP = [[-260, -26], [-101, -4], [-53, 3], [-16, 6], [-1, 8], [28, 10]].map(([x, z]) => [x, z + 2.2]);   // северная: на запад (в кадре — вправо)
+const SP = [[-260, -33], [-188, -26], [-99, -17], [-32, -11], [-15, -10], [1, -8], [60, -2]].map(([x, z]) => [x, z - 2.2]); // южная: на восток (влево)
+const zAt = (P: number[][], x: number) => { let i = 0; while (i < P.length - 2 && x > P[i + 1][0]) i++; const [a, b] = [P[i], P[i + 1]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
+const W = (x: number, z: number) => loc(A_AB, x, z);
+// поток по Абая поперёк кадра: ближняя проезжая часть — 2 ряда вправо, дальняя — 3 ряда влево. stop — к этому времени встают (0..1)
+// stop=1 — пробка: бампер к бамперу; петля 60 м (пробка — 32 м) — только видимый участок, разрыв за кадром
+export const flow = (c: Cam, t: number, speed = 1, stop = 0, n = 18) => Array.from({ length: n }, (_, i) => { const north = i % 2 === 0; const lane = (i >> 1) % (north ? 2 : 3); const v = (11 + lane * 2.5) * speed;
+  const run = lerp(t, Math.min(t, .8 + i * .1), stop); const jam = stop >= 1; const Lp = jam ? 32 : 60; const s = jam ? ((i >> 1) * 4.6 + hash(i) * 1.5 + Math.min(t, 1.2) * 1.5) % Lp : ((hash(i * 7) * Lp + run * v) % Lp + Lp) % Lp; const x = north ? -62 + Lp / 2 - s : -62 - Lp / 2 + s;
+  const z = north ? zAt(NP, x) - 4.6 + lane * 4.1 : zAt(SP, x) - 4.4 + lane * 4.4; const [X, Z] = W(x, z);
+  return { z: Z, el: <SideCar key={'fc' + i} c={c} X={X} Z={Z} dir={north ? 1 : -1} col={CARC[i % CARC.length]} t={run} seed={i} brake={stop > .3 ? 1 : 0} /> }; });
+// толпа на площади перед Дворцом и у стадиона (справа), часть — на разделителе: сотни растерянных людей, кто-то с фонариком
+export const plaza = (c: Cam, t: number, n: number, seed: number, run = 0) => Array.from({ length: n }, (_, i) => { const k = i + seed * 1000; const med = hash(k + 9) < .22;
+  const x = med ? lerp(-90, -34, hash(k)) : lerp(-185, 20, hash(k)), z = med ? zAt(NP, x) - 9.6 - hash(k + 2) * 1.6 : zAt(SP, x) - 8 - Math.pow(hash(k + 2), .8) * 24; const [X, Z] = W(x, z);
+  const side = hash(k + 5) < .35; const d = side ? (hash(k + 6) < .5 ? 1 : -1) : 0;
   return { z: Z, el: <Walker key={'pw' + k} c={c} X={X + (side ? d * t * (run ? 260 : 90) : Math.sin(t * .7 + i) * 12)} Z={Z} t={t} seed={k} dir={d} run={run} phone={hash(k + 8) < .5} /> }; });
 // ближние — тем же ригом, что герои, все разные
-const NEAR: [Who, number, number][] = [['babu', -120, 420], ['dad', 220, 520], ['melon', 30, 760], ['wash', 420, 900], ['clerk', -330, 980], ['g2', 160, 1200], ['c3', 560, 1350], ['g5', -150, 1500]];
-export const nearAbay = (c: Cam, t: number, mode: 'look' | 'duck' | 'mill', d = 0) => NEAR.map(([w, X0, Z0], i) => { const X = c.x + X0, Z = c.z + Z0; const dn = mode === 'duck' && d > .3 + i * .05;
+// у бордюра ближней проезжей части (вышли с тротуара на крайний ряд), абсолютные координаты плана, см
+const NEAR: [Who, number, number][] = [['babu', -330, 560], ['dad', 250, 600], ['melon', -40, 680], ['wash', 480, 720], ['clerk', -520, 740], ['g2', 110, 800], ['c3', 350, 860], ['g5', -230, 900]];
+export const nearAbay = (c: Cam, t: number, mode: 'look' | 'duck' | 'mill', d = 0) => NEAR.map(([w, X, Z], i) => { const dn = mode === 'duck' && d > .3 + i * .05;
   return { z: Z, el: <InWorld key={'na' + i} c={c} who={w} X={X + (mode === 'mill' ? Math.sin(t * .9 + i) * 40 : 0)} Z={Z} t={t} walk={mode === 'mill' && i % 3 === 0 ? 1 : dn ? 0 : .0001} seed={i + 200} dark={.62}
     expr={mode === 'mill' ? (i % 2 ? 'worried' : 'shock') : 'shock'} look={mode === 'look' ? [(i % 2 ? .3 : -.3), -.8] : [0, -.3]} pose={dn ? 'crouch' : 'stand'} lean={Math.sin(t * 1.3 + i) * 2}
     arms={dn ? [{ hand: [-70, 150], pose: 'open_palm', view: 'back', hint: [-1, -.3] }, { hand: [80, 170], pose: 'open_palm', view: 'back', hint: [1, -.3] }]
@@ -76,7 +83,7 @@ export const AbayDuck: React.FC<ShotP> = ({ t }) => { const c: Cam = PLATES.abay
 export const AbayWide: React.FC<ShotP & { stop?: number; extra?: (c: Cam, t: number) => { z: number; el: React.ReactNode }[]; z?: number; zy?: number; tt?: number }> = ({ t, stop = 0, extra, z = 1, zy = 1300, tt = 3 }) => {
   const c: Cam = PLATES.abay.cam(tt); const [hx, hy] = handheld(t, 3, 'aw');
   return (<AbsoluteFill><Frame2 bg="#05070e" id="aw"><g transform={`translate(${hx},${hy}) translate(540,${zy}) scale(${z}) translate(-540,${-zy})`}><Street3D id="abay" t={tt} bright={1.35}>
-    <Depth items={[...plaza(c, t, 230, 3, 1150, 3300, stop > .5 ? 0 : 0), ...nearAbay(c, t, 'mill'), ...flow(c, t + 5, 1, stop), ...(extra ? extra(c, t) : [])]} />
+    <Depth items={[...plaza(c, t, 260, 3), ...nearAbay(c, t, 'mill'), ...flow(c, t + 5, 1, stop, stop >= 1 ? 28 : 18), ...(extra ? extra(c, t) : [])]} />
   </Street3D><Grade /></g></Frame2></AbsoluteFill>); };
 
 // ── собаки лают посреди площади, голуби срываются с козырька Дворца ──
@@ -84,7 +91,7 @@ export const AbayDogs: React.FC<ShotP> = (p) => (<AbsoluteFill><AbayWide {...p} 
   <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}><Dog x={330} y={1640} s={.95} t={p.t} dir={1} col="#8a6a44" bark={1} seed={1} /><Dog x={760} y={1700} s={1.1} t={p.t + .2} dir={-1} col="#3a3430" bark={1} seed={2} />
     <Flock t={p.t} n={140} t0={.75} dx={1} dy={-.5} color="#14141c" /></svg></AbsoluteFill>);
 // ── пробка на Абая: светофоры мёртвые, машины встали, люди перебегают прямо перед бамперами ──
-export const AbayTraffic: React.FC<ShotP> = (p) => (<AbsoluteFill><AbayWide {...p} stop={1} tt={3.5} extra={(c, t) => Array.from({ length: 6 }, (_, i) => { const Zr = [700, 1300, 2100][i % 3]; const Zz = c.z + Zr; const k = ((t * .5 + i * .23) % 1);
-    return { z: Zz - 5, el: <Walker key={'x' + i} c={c} X={c.x + lerp(-2200 - Zr * .45, 300, i % 2 ? 1 - k : k)} Z={Zz - 5} t={t} seed={300 + i} run={1} dir={i % 2 ? -1 : 1} back={false} /> }; })} />
+export const AbayTraffic: React.FC<ShotP> = (p) => (<AbsoluteFill><AbayWide {...p} stop={1} tt={3.5} extra={(c, t) => Array.from({ length: 6 }, (_, i) => { const Zz = [1350, 1960, 2350][i % 3]; const k = ((t * .5 + i * .23) % 1);
+    return { z: Zz - 5, el: <Walker key={'x' + i} c={c} X={lerp(-900, 900, i % 2 ? 1 - k : k)} Z={Zz - 5} t={t} seed={300 + i} run={1} dir={i % 2 ? -1 : 1} back={false} /> }; })} />
   <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}><rect x={890} y={300} width={22} height={1700} fill="#0e0f14" /><rect x={830} y={300} width={140} height={360} rx={20} fill="#16171d" />
     {[0, 1, 2].map(i => <circle key={i} cx={900} cy={370 + i * 110} r={40} fill="#0a0a0e" stroke="#26272e" strokeWidth={6} />)}</svg></AbsoluteFill>);

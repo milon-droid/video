@@ -21,6 +21,7 @@ for c in "$P"/src/ep*.html; do [ -f "$c" ] && run "scene-audit $(basename "$c")"
 if [ -d "$P/remotion/scripts" ]; then ( cd "$P/remotion"
   [ -f scripts/commentcheck.mjs ] && run "commentcheck (код после //)" node scripts/commentcheck.mjs
   [ -f scripts/handcheck.mjs ] && run "handcheck (риг рук)" node scripts/handcheck.mjs
+  [ -f scripts/crowdcheck.mjs ] && run "crowdcheck (массовка разная, руки фона)" node scripts/crowdcheck.mjs
   [ -f scripts/samecheck.sh ] && run "samecheck (одно место — одна картинка)" bash scripts/samecheck.sh
   run "tsc" npx tsc --noEmit; exit $bad ) || bad=1; fi
 # 2026-12-06: mix() из anim.ts понимает только #rrggbb — короткий #000/#fff даёт NaN → чёрная заливка
