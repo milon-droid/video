@@ -69,7 +69,6 @@ mod('Меню', () => {
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  $$('[data-topic]').forEach((a) => a.addEventListener('click', () => { if (window.GLOSSARY) window.GLOSSARY.setTopic(a.dataset.topic); }));
 });
 
 /* ================= видео на первом экране ================= */
