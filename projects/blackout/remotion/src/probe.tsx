@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react';
 import { getInputProps } from 'remotion';
 
-export const PROBE: boolean = (() => { try { return !!(getInputProps() as any)?.framecheck; } catch { return false; } })();
+export const PROBE: boolean = (() => { try { return typeof window !== 'undefined' && !!(getInputProps() as any)?.framecheck; } catch { return false; } })();
 export const probeLog = (k: string, d: object) => console.log('FC ' + JSON.stringify({ k, ...d }));
 /** итоговая прозрачность элемента с учётом всех родителей */
 export const effOpacity = (el: Element | null) => { let o = 1; for (let e = el; e && e instanceof Element; e = e.parentElement) {
