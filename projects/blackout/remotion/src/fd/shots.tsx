@@ -57,7 +57,7 @@ const bag3 = (x: number, y: number, z: number, c = '#7A2A30'): El => group([x, y
 // ── 3. Новенький: (а) с задних парт — учительница и Нурсултан у доски, класс хихикает; (б) спереди — Диас убирает рюкзак со стула, Нурсултан садится ──
 // v3 (разбор №4): рюкзак лежит на соседнем стуле → Диас берёт его за лямку, переносит на пол со своей стороны; камера ближе и сбоку
 export const DNew: React.FC<ShotP> = ({ t, T }) => { const B = t > 3.1; const tt = B ? t - 3.1 : t;
-  const cam: CamT = B ? { x: .7, y: 1.75, z: 5.45, yaw: -156, pitch: -17, f: lerp(1450, 1530, tt / 2.5), cy: 860 } : { x: 1.0, y: 1.3, z: 1.4, yaw: -4, pitch: -2.5, f: lerp(2300, 2450, tt / 3), cy: 1000 };
+  const cam: CamT = B ? { x: .7, y: 1.75, z: 5.45, yaw: -156, pitch: -17, f: lerp(1450, 1530, tt / 2.5), cy: 860 } : { x: lerp(1.15, .8, tt / 3.1), y: 1.3, z: lerp(1.3, 2.4, tt / 3.1), yaw: lerp(-6, -2, tt / 3.1), pitch: -2.5, f: 2300, cy: 1000 };
   const reach = ease(tt, 0, .45), lift = ease(tt, .45, .8), swing = ease(tt, .8, 1.3), drop = ease(tt, 1.3, 1.55);
   const inHand = B && tt > .45 && tt <= 1.5, onFloor = B && tt > 1.5;
   const hand: [number, number] = tt < .45 ? [lerp(-96, -330, reach), lerp(520, 470, reach)] : tt < .8 ? [lerp(-330, -190, lift), lerp(470, -60, lift)] : tt < 1.3 ? [lerp(-190, 230, swing), lerp(-60, -30, swing) - Math.sin(swing * Math.PI) * 60] : [lerp(230, 260, drop), lerp(-30, 560, drop)];
@@ -66,8 +66,8 @@ export const DNew: React.FC<ShotP> = ({ t, T }) => { const B = t > 3.1; const tt
     diasK: { expr: tt > 1.6 && B ? 'smile' : 'neutral', hx: B ? (tt < 1.4 ? lerp(-.4, .4, swing) : .55) : .1, look: B ? (tt < 1.4 ? [lerp(-.6, .5, swing), .3] : [.6, 0]) : undefined,
       P: B ? { arms: [{ hand, pose: inHand ? 'fist' : reach > .5 && !onFloor ? 'open_palm' : 'relaxed', item: inHand ? <g transform="translate(0,78)"><BagSvg /></g> : undefined, itemUpright: true }, { hand: [96, 300], pose: 'relaxed' }] } : undefined } }, nSit);
   const els: El[] = [...Classroom(t, kids)];
-  if (!B) els.push(person('teach', [.25, 0, 8.7], { t, h: 1.66, face: 180, props: () => ({ expr: 'smile', talk: talking('teach', T), L: DAY, hx: .2 }) }),
-    person('nurK', [1.05, 0, 8.55], { t, h: 1.6, face: 180, seed: 11, props: () => ({ expr: 'neutral', L: DAY, look: [.2, .3] }) }), bag3(.3, .45, 3.7));
+  if (!B) els.push(person('teach', [.25, 0, 8.7], { t, h: 1.66, face: 180, props: () => ({ expr: 'smile', talk: talking('teach', T), L: DAY, hx: .2, arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [lerp(120, 260, ease(t, .4, 1.0)), lerp(450, 230, ease(t, .4, 1.0)) + Math.sin(t * 5) * 12], pose: 'presenting' }] }) }),
+    person('nurK', [1.05, 0, 8.55], { t, h: 1.6, face: 180, seed: 11, props: () => ({ expr: 'neutral', L: DAY, look: [lerp(.2, -.4, ease(t, 1.2, 1.8)), .3], hx: lerp(0, -.3, ease(t, 1.2, 1.8)), arms: [{ hand: [-80, 300], pose: 'fist' }, { hand: [100, 560], pose: 'relaxed' }] }) }), bag3(.3, .45, 3.7));
   else { if (!inHand) els.push(onFloor ? bag3(-.78, 0, 3.8) : bag3(.3, .45, 3.7)); if (!nSit) els.push(person('nurK', [lerp(1.15, .32, nk), 0, lerp(2.9, 3.75, nk)], { t, h: 1.6, face: lerp(60, 0, nk), seed: 11, props: () => ({ expr: 'neutral', L: DAY, hx: .5, look: [-.4, .1] }) })); }
   return <Svg bg="#cfd9c8"><Scene3 cam={cam} els={els} /></Svg>; };
 
@@ -289,7 +289,7 @@ export const DNote: React.FC<ShotP> = ({ t, T }) => { if (t < 1.7) { const cam: 
     return <AbsoluteFill><Svg bg="#cfd9c8"><Scene3 cam={cam} els={[...Classroom(t, []), umb]} />
       <OnPlane cam={cam} o={[-.2, .805, 4.5]} u={[.05, .805, 4.5]} v={[-.2, .805, 4.25]} w={120} h={120}><g transform="translate(60,60)"><Note at="center" /></g></OnPlane>
       <Dust t={t} /></Svg></AbsoluteFill>; }
-  const tt = t - 1.7; const cam: CamT = { x: -2.85, y: 1.38, z: 7.7, yaw: 150, pitch: -7, f: lerp(1500, 1580, tt / 2.5), cy: 800 };
+  const tt = t - 1.7; const cam: CamT = { x: lerp(-2.85, -2.55, tt / 2.5), y: 1.38, z: lerp(7.75, 7.25, tt / 2.5), yaw: lerp(152, 147, tt / 2.5), pitch: -7, f: lerp(1450, 1680, tt / 2.5), cy: 800 }; // v3: заметный наезд (videocheck: кадр стоял 2,4 с)
   const kids = K(T, { aruK: { hx: .35, expr: 'smile', look: [.3, .7] }, diasK: { hx: 0, look: [0, .7], expr: 'smile', P: { arms: [{ hand: [-40, 260], pose: 'pinch', item: <Note s={.8} text={false} />, itemUpright: true }, { hand: [96, 300], pose: 'relaxed' }] } } as any }, false);
   return <Svg bg="#cfd9c8"><Scene3 cam={cam} els={Classroom(t, kids)} /><Dust t={t} box={[0, 200, 600, 1200]} /></Svg>; };
 
@@ -322,8 +322,8 @@ export const DTease: React.FC<ShotP> = ({ t, T }) => { const DRY = { dark: .15, 
 
 // ── 10. Эхо: Диас 13 лет в серой тьме, вокруг смеющиеся лица → растворяется во взрослого Диаса ──
 export const DEcho: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.8, 4.0);
-  return (<Svg bg="#0c0d12"><g opacity={1 - k}><Person who="diasK" x={540} y={620} s={2.1} t={t} expr="sad" look={[0, .4]} L={{ dark: .55 }} rimId="rimCold" /></g>
-    <g opacity={k}><Person who="dias" x={540} y={600} s={2.0} t={t} expr="sad" look={[0, .4]} L={{ dark: .6 }} rimId="rimCold" /></g>
+  return (<Svg bg="#0c0d12"><g transform={`translate(540,800) scale(${lerp(1, 1.16, t / 5.6)}) rotate(${Math.sin(t * .9) * 1.2}) translate(-540,-800)`}><g opacity={1 - k}><Person who="diasK" x={540} y={620} s={2.1} t={t} expr="sad" look={[0, .4]} L={{ dark: .55 }} rimId="rimCold" /></g>
+    <g opacity={k}><Person who="dias" x={540} y={600} s={2.0} t={t} expr="sad" look={[lerp(0, -.3, ease(t, 4.2, 5.2)), .4]} hx={lerp(0, -.2, ease(t, 4.2, 5.2))} L={{ dark: .6 }} rimId="rimCold" arms={[{ hand: [-100, 560], pose: 'relaxed' }, { hand: [lerp(100, 40, ease(t, 4.0, 4.8)), lerp(560, 300, ease(t, 4.0, 4.8))], pose: 'fist' }]} /></g></g>
     <text x={540} y={1650} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={34} fill="#8a92a8" letterSpacing={6} opacity={ease(t, 3.2, 3.8)}>2020 → 2026</text></Svg>); };
 
 // ── 15. ЭКСТ. Арбат, дождь, 15 ноября: Диас с цветами у двери кафе, внутри ждёт Аружан; в стекле — он в 7 классе; уходит; у неё загорается телефон ──
