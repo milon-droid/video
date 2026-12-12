@@ -56,7 +56,7 @@ export const LOOKS: Record<Who, LookT> = {
   // филлер «Одна галочка» (2026-12-12): 7 «Б», 2019 — дети 13 лет (adult нет → круглее лицо), школьная форма Казахстана (тёмно-синий пиджак, белое)
   diasK: { skin: '#F3D2B6', hair: '#1A1512', hair2: '#6E5240', iris: '#3A2414', sw: 104, jaw: .74, hairAs: 'dias', top: '#1E2E52', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#1A1A1E', sole: '#111' },
   aruK: { skin: '#F2CBA8', hair: '#4A2416', hair2: '#C8844A', iris: '#3E7A4A', sw: 88, jaw: .68, fem: true, hairAs: 'aru', top: '#F6F2EE', top2: '#1E2E52', sleeve: 'long', pants: '#1E2E52', shoe: '#1A1A1E', sole: '#111' },
-  nurK: { skin: '#B98258', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 108, jaw: .8, style: 'buzz', top: '#2C3440', top2: '#E8E4DA', sleeve: 'long', pants: '#2C3440', shoe: '#3A3028', sole: '#1A1410', pack: '#4A4030' },
+  nurK: { skin: '#B5784E', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 96, jaw: .92, style: 'buzz', hat: 'beanie', top: '#5A4E3C', top2: '#E8E4DA', sleeve: 'long', pants: '#2C3440', shoe: '#3A3028', sole: '#1A1410', pack: '#4A4030' }, // v2: горчичная шапка (как взрослый в с.2), тонкий, пиджак с чужого плеча — не как Бека
   timur: { skin: '#E8BC94', hair: '#2A1A10', hair2: '#7A5030', iris: '#3A2414', sw: 106, jaw: .78, style: 'spiky', top: '#F4F2EC', top2: '#1E2E52', sleeve: 'long', pants: '#1E2E52', shoe: '#E8E8E8', sole: '#888' },
   teach: { skin: '#E6B48E', hair: '#3A2620', hair2: '#9A8A80', iris: '#3A2414', sw: 104, jaw: .86, fem: true, adult: true, glasses: true, style: 'bun', top: '#7A4A5A', top2: '#EDE4D8', sleeve: 'long', pants: '#2E2A30', shoe: '#2A2020', sole: '#111' },
   k1: { skin: '#F0C8A4', hair: '#1A1210', hair2: '#5A3A24', iris: '#2A1A10', sw: 90, jaw: .68, fem: true, style: 'braid', top: '#F6F2EE', top2: '#1E2E52', sleeve: 'long', pants: '#1E2E52', shoe: '#222', sole: '#111' },
@@ -68,7 +68,7 @@ export const LOOKS: Record<Who, LookT> = {
   // выпускной 2024 (17 лет): костюмы, платье
   diasP: { skin: '#F3D2B6', hair: '#1A1512', hair2: '#6E5240', iris: '#3A2414', sw: 112, jaw: .8, adult: true, pretty: true, hairAs: 'dias', top: '#1A1C26', top2: '#F4F2EC', sleeve: 'long', pants: '#1A1C26', shoe: '#111', sole: '#000' },
   aruP: { skin: '#F2CBA8', hair: '#4A2416', hair2: '#C8844A', iris: '#3E7A4A', sw: 92, jaw: .7, fem: true, glam: true, hairAs: 'aru', top: '#E8B4C8', top2: '#FBE8EE', sleeve: 'short', pants: '#E8B4C8', shoe: '#F4E8E0', sole: '#C8B8B0' },
-  nurP: { skin: '#B98258', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 118, jaw: .88, adult: true, style: 'buzz', top: '#2E3440', top2: '#E8E4DA', sleeve: 'long', pants: '#2E3440', shoe: '#111', sole: '#000' },
+  nurP: { skin: '#B5784E', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 104, jaw: .95, adult: true, style: 'buzz', hat: 'beanie', top: '#3E4A3A', top2: '#E8E4DA', sleeve: 'long', pants: '#2E3440', shoe: '#111', sole: '#000' },
   anchor: { skin: '#F2CDAE', hair: '#241418', hair2: '#6A3A40', iris: '#4A2A1A', sw: 100, jaw: .8, fem: true, top: '#1E2A44', top2: '#EFE6DA', sleeve: 'long', pants: '#1E2A44', shoe: '#1A1416', sole: '#1A1416' },
 };
 
@@ -515,8 +515,8 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
         <g transform="scale(-1,1)"><Hair who={who} lt={lt} hx={-hx} uid={uid + 'f'} hv={hv} dbh={dbh} /></g></g>
         : <Hair who={who} lt={lt} hx={hx} uid={uid + 'f'} hv={hv} dbh={dbh} />}
       {P.hat === 'beanie' && <g transform={`translate(${hx * 10},${backView ? -20 : -46})`}>{/* с.2: вязаная шапка с отворотом */}
-        {backView && <path d="M-104,40 Q-112,-96 0,-110 Q112,-96 104,40 Q0,70 -104,40Z" fill={lt.sh(who === 'alish' ? '#B8782A' : '#5A2A2A')} />}
-        <path d="M-98,6 Q-104,-96 0,-104 Q104,-96 98,6Z" fill={lt.lit(who === 'alish' ? '#B8782A' : '#5A2A2A')} /><path d="M0,-104 Q104,-96 98,6 L44,6 Q52,-60 0,-104Z" fill={lt.sh(who === 'alish' ? '#B8782A' : '#5A2A2A')} opacity={.55} />
+        {backView && <path d="M-104,40 Q-112,-96 0,-110 Q112,-96 104,40 Q0,70 -104,40Z" fill={lt.sh((who === 'alish' || who === 'nurK' || who === 'nurP') ? '#B8782A' : '#5A2A2A')} />}
+        <path d="M-98,6 Q-104,-96 0,-104 Q104,-96 98,6Z" fill={lt.lit((who === 'alish' || who === 'nurK' || who === 'nurP') ? '#B8782A' : '#5A2A2A')} /><path d="M0,-104 Q104,-96 98,6 L44,6 Q52,-60 0,-104Z" fill={lt.sh((who === 'alish' || who === 'nurK' || who === 'nurP') ? '#B8782A' : '#5A2A2A')} opacity={.55} />
         {[-60, -30, 0, 30, 60].map(x => <path key={x} d={`M${x},-2 Q${x * 1.05},-50 ${x * .7},-92`} stroke="#000" strokeWidth={4} opacity={.18} fill="none" />)}
         <path d="M-104,4 Q0,-14 104,4 L102,44 Q0,28 -102,44Z" fill={lt.lit(who === 'alish' ? '#4A505C' : '#6A3434')} />{[-80, -48, -16, 16, 48, 80].map(x => <path key={x} d={`M${x},${-4 + Math.abs(x) * .05} L${x},${38 - Math.abs(x) * .02}`} stroke="#000" strokeWidth={3} opacity={.2} />)}</g>}
       {P.hat === 'lamp' && <g transform={`translate(${hx * 10},-54)`}>{/* с.2 v6: налобный фонарь бегуна на резинке */}

@@ -22,6 +22,7 @@ if [ -d "$P/remotion/scripts" ]; then ( cd "$P/remotion"
   [ -f scripts/commentcheck.mjs ] && run "commentcheck (код после //)" node scripts/commentcheck.mjs
   [ -f scripts/handcheck.mjs ] && run "handcheck (риг рук)" node scripts/handcheck.mjs
   [ -f scripts/crowdcheck.mjs ] && run "crowdcheck (массовка разная, руки фона)" node scripts/crowdcheck.mjs
+  [ -f scripts/lookcheck.mjs ] && run "lookcheck (герои не похожи друг на друга)" node scripts/lookcheck.mjs
   [ -f scripts/westcheck.mjs ] && run "westcheck («запад» = Атырау/Орал/ЗКО, не сторона Алматы)" node scripts/westcheck.mjs
   [ -f scripts/samecheck.sh ] && run "samecheck (одно место — одна картинка)" bash scripts/samecheck.sh
   run "tsc" npx tsc --noEmit; exit $bad ) || bad=1; fi
