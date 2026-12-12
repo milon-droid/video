@@ -215,11 +215,16 @@ mod('Видео', () => {
   const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
   const fsOn = scr.requestFullscreen || scr.webkitRequestFullscreen, fsOff = document.exitFullscreen || document.webkitExitFullscreen;
   const paintFull = () => { const on = !!fsEl(), l = on ? 'Выйти из полноэкранного режима' : 'Во весь экран'; full.innerHTML = on ? IC.exit : IC.full; full.setAttribute('aria-label', l); full.title = l; };
-  full.hidden = !fsOn;
+  /* iPhone не разворачивает на весь экран обычный блок — только само видео, своим плеером */
+  const fsVid = typeof v.webkitEnterFullscreen === 'function' ? () => { try { v.webkitEnterFullscreen(); } catch (e) {} } : null;
+  full.hidden = !fsOn && !fsVid;
   full.addEventListener('click', () => {
-    const r = fsEl() ? fsOff && fsOff.call(document) : fsOn.call(scr);
-    if (r && r.catch) r.catch(() => {});
+    if (fsEl()) { const r = fsOff && fsOff.call(document); if (r && r.catch) r.catch(() => {}); return; }
+    if (!fsOn) { if (fsVid) fsVid(); return; }
+    const r = fsOn.call(scr);
+    if (r && r.catch) r.catch(() => { if (fsVid) fsVid(); });
   });
+  v.addEventListener('webkitendfullscreen', () => { paint(); });   // вышли из плеера iPhone — обновить кнопку «пауза/играть»
   ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => document.addEventListener(ev, () => { paintFull(); placeSteps(); }));
   paintFull();
 
@@ -343,15 +348,7 @@ mod('Глоссарий', () => {
   const TOPICS = ['Участники', 'Доказательства', 'Сроки', 'Обжалование'];
   /*@TERMS@*/
   const norm = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-яәғқңөұүһі0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
-  /* Номера из поля «статья»: «ст. 58–61» → ст58…ст61, «ст. 46, 195» → ст46, ст195, «ст. 73 ч. 2» → ст73, «гл. 3» → гл3 */
-  const refs = (art) => { const kind = /^гл/.test(art) ? 'гл' : 'ст', out = [];
-    art.replace(/ч\.\s*\d+/g, '').replace(/(\d+)\s*[–-]\s*(\d+)|(\d+)/g, (m, a, b, c) => { if (c) out.push(kind + c); else for (let k = +a; k <= +b; k++) out.push(kind + k); return m; });
-    return out; };
-  /* Запрос-номер: «76», «ст. 76», «статья 76», «76-бап», «гл. 3», «3-тарау» → ст76 / гл3; иначе null — обычный поиск по словам */
-  const artRef = (q) => { const m = q.match(/^(?:(ст|статья|статьи|бап|гл|глава|тарау)\s*)?(\d+)(?:\s*(бап|бабы|баптары|тарау|тарауы))?$/);
-    return m ? (/^(гл|глава|тарау)/.test(m[1] || m[3] || '') ? 'гл' : 'ст') + m[2] : null; };
-  const hit = (x, q) => { if (!q) return true; const r = artRef(q);   // номер ищем точно: «76» не находит ст. 176, «40» — ст. 401
-    return r ? refs(x.art).includes(r) : norm(x.t + ' ' + x.d + ' ' + T(x.t) + ' ' + T(x.d)).includes(q); };   // ищем и по-русски, и по-казахски
+  const hit = (x, q) => !q || norm(x.t + ' ' + x.d + ' ' + T(x.t) + ' ' + T(x.d)).includes(q);   // ищем и по-русски, и по-казахски
   /* Поиск по термину и определению + тема */
   function filter(query, topic) { const q = norm(query); return TERMS.filter((x) => (!topic || x.topic === topic) && hit(x, q)); }
   function counts(query) {
@@ -360,7 +357,7 @@ mod('Глоссарий', () => {
     return c;
   }
   function hl(text, q) {
-    const s = esc(text), nq = norm(q); if (!nq || artRef(nq)) return s;
+    const s = esc(text), nq = norm(q); if (!nq) return s;
     const src = text.toLowerCase().replace(/ё/g, 'е');
     let out = '', i = 0, k;
     while ((k = src.indexOf(nq, i)) !== -1) { out += esc(text.slice(i, k)) + '<mark>' + esc(text.slice(k, k + nq.length)) + '</mark>'; i = k + nq.length; }
@@ -372,7 +369,7 @@ mod('Глоссарий', () => {
   const card = (q) => (x) => `
     <article class="term">
       <h3>${hl(T(x.t), q)}</h3>
-      <div class="meta"><span class="tag">${esc(T(x.topic))}</span><span class="art">${artRef(norm(q)) ? `<mark>${esc(T(x.art + ' ГПК РК'))}</mark>` : esc(T(x.art + ' ГПК РК'))}</span></div>
+      <div class="meta"><span class="tag">${esc(T(x.topic))}</span><span class="art">${esc(T(x.art + ' ГПК РК'))}</span></div>
       <p class="def">${hl(T(x.d), q)}</p>
       <p class="ex"><b>${T('Пример')}</b>${esc(T(x.ex))}</p>
     </article>`;
@@ -406,11 +403,7 @@ mod('Глоссарий', () => {
     ['30 терминов: участники 8, доказательства 8, сроки 7, обжалование 7', () => { const c = counts(''); return TERMS.length === 30 && c['Участники'] === 8 && c['Доказательства'] === 8 && c['Сроки'] === 7 && c['Обжалование'] === 7; }],
     ['Поиск идёт и по определению: «беспристрастност» → «Отвод»', () => filter('беспристрастност', '').some((x) => x.t === 'Отвод')],
     ['Тема + поиск: «срок» в теме «Сроки» даёт только термины этой темы', () => { const r = filter('срок', 'Сроки'); return r.length > 0 && r.every((x) => x.topic === 'Сроки'); }],
-    ['У каждого термина есть статья, определение и пример', () => TERMS.every((x) => x.art && x.d && x.ex)],
-    ['Поиск по номеру статьи: «76» → только «Преюдиция» (не ст. 176), «ст. 60» → «Представитель» (ст. 58–61), «ст. 40» → «Отвод» (не ст. 401), «гл. 3» → «Подсудность», «47-бап» → «Истец» и «Ответчик»', () => {
-      const t = (q) => filter(q, '').map((x) => x.t).join('|');
-      return t('76') === 'Преюдиция' && t('ст. 60') === 'Представитель' && t('ст. 40') === 'Отвод' && t('гл. 3') === 'Подсудность' && t('47-бап') === 'Истец|Ответчик' && t('126') === 'Продление срока|Восстановление срока' && t('999') === '';
-    }]
+    ['У каждого термина есть статья, определение и пример', () => TERMS.every((x) => x.art && x.d && x.ex)]
   ]);
 });
 
@@ -432,11 +425,11 @@ mod('Подсудность', () => {
       why: 'Инвестиционные споры с участием иностранного инвестора закон отнёс к экономическому суду столицы.' + tail };
     if (kind === 'corporate') return { rule: 'corporate', court: 'Специализированный межрайонный экономический суд', art: 'ст. 27 ч. 1',
       why: 'Корпоративные споры рассматривает экономический суд — даже если участник обычный гражданин.' + tail };
-    if (business) return { rule: 'business', court: 'Специализированный межрайонный экономический суд', art: 'ст. 27 ч. 1',
+    /* в споре о правах ребёнка стороны не ИП и не юрлица — галочка недоступна, и правило 3 не срабатывает */
+    if (business && kind !== 'minor') return { rule: 'business', court: 'Специализированный межрайонный экономический суд', art: 'ст. 27 ч. 1',
       why: 'Споры, где обе стороны — ИП или юрлица, рассматривает экономический суд.' + tail };
     if (kind === 'minor') return { rule: 'minor', court: 'Специализированный межрайонный суд по делам несовершеннолетних', art: 'ст. 27 ч. 3',
-      why: 'Споры, затрагивающие права и законные интересы несовершеннолетних, рассматривает суд по делам несовершеннолетних.' + tail,
-      note: 'По ходатайству законных представителей ребёнка дело может рассмотреть районный (городской) суд по месту жительства ребёнка — кроме судов столицы, городов республиканского значения и областных центров. Ходатайство подают до окончания подготовки дела к судебному разбирательству (ст. 27 ч. 3).' };   // ст. 27 ч. 3, последний абзац
+      why: 'Споры, затрагивающие права и законные интересы несовершеннолетних, рассматривает суд по делам несовершеннолетних.' + tail };
     if (military) return { rule: 'military', court: 'Военный суд', art: 'ст. 27 ч. 2',
       why: 'Одна из сторон — военнослужащий или воинская часть, а дело не относится к другому специализированному суду.' };
     return { rule: 'other', court: 'Районный (городской) суд', art: 'ст. 26',
@@ -444,7 +437,15 @@ mod('Подсудность', () => {
   }
   const f = $('#rd-form'), res = $('#rd-res');
   let last = '';
+  /* спор о правах несовершеннолетнего: стороны — граждане (ребёнок, родители), поэтому «Обе стороны — ИП или юрлица» недоступна и снимается */
+  function syncParties() {
+    const minor = f.kind.value === 'minor', box = f.business, lab = box.closest('label');
+    if (minor) box.checked = false;
+    box.disabled = minor; lab.classList.toggle('off', minor);
+    $('#rd-biz-note').hidden = !minor;
+  }
   function render() {
+    syncParties();
     const c = court({ kind: f.kind.value, business: f.business.checked, military: f.military.checked });
     const at = RULES.findIndex((r) => r.id === c.rule);
     res.innerHTML = `
@@ -452,7 +453,6 @@ mod('Подсудность', () => {
       <h3>${esc(c.court)}</h3>
       <span class="art">${esc(c.art)} ГПК РК</span>
       <p class="why"><b>Почему:</b> ${esc(c.why)}</p>
-      ${c.note ? `<p class="why rd-note"><b>Можно иначе:</b> ${esc(c.note)}</p>` : ''}
       <p class="lbl" style="margin:8px 0 0">Правила — по порядку</p>
       <ol class="ladder">${RULES.map((r, k) => `<li class="${k < at ? 'skip' : k === at ? 'hit' : ''}"><i>${k < 5 ? k + 1 : '—'}</i><span class="t">${k < 5 ? esc(r.t) : 'Иначе'} → ${esc(r.c)}</span><span class="a">${esc(r.art)}</span></li>`).join('')}</ol>`;
     if (last && last !== c.rule) { res.classList.remove('flash'); void res.offsetWidth; res.classList.add('flash'); mx((m) => m.gesture('nod')); }
@@ -463,10 +463,18 @@ mod('Подсудность', () => {
 
   tests('Подсудность', [
     ['Иной спор → районный (городской) суд, ст. 26', () => court({ kind: 'other' }).art === 'ст. 26'],
-    ['Спор о правах несовершеннолетнего → суд по делам несовершеннолетних, ст. 27 ч. 3, и примечание о ходатайстве; у других правил примечания нет', () => court({ kind: 'minor' }).art === 'ст. 27 ч. 3' && /ходатайству законных представителей/.test(court({ kind: 'minor' }).note) && !court({ kind: 'other' }).note],
+    ['Спор о правах несовершеннолетнего → суд по делам несовершеннолетних, ст. 27 ч. 3', () => court({ kind: 'minor' }).art === 'ст. 27 ч. 3'],
     ['Обе стороны ИП / юрлица → экономический суд, ст. 27 ч. 1; инвестиционный спор → суд столицы, ст. 27 ч. 1-2', () => court({ business: true }).art === 'ст. 27 ч. 1' && court({ kind: 'invest', business: true }).art === 'ст. 27 ч. 1-2'],
     ['Военнослужащий → военный суд, но в споре о правах несовершеннолетнего — суд по делам несовершеннолетних', () => court({ military: true }).art === 'ст. 27 ч. 2' && court({ kind: 'minor', military: true }).art === 'ст. 27 ч. 3'],
-    ['Срабатывает первое правило по порядку: корпоративный спор между юрлицами → правило 2', () => court({ kind: 'corporate', business: true }).rule === 'corporate']
+    ['Срабатывает первое правило по порядку: корпоративный спор между юрлицами → правило 2', () => court({ kind: 'corporate', business: true }).rule === 'corporate'],
+    ['Спор о правах несовершеннолетнего: галочка «Обе стороны — ИП или юрлица» снимается и недоступна, ответ — суд по делам несовершеннолетних; при другом виде спора снова доступна', () => {
+      const kind0 = f.kind.value, biz0 = f.business.checked, pick = (v) => { f.querySelector(`input[name="kind"][value="${v}"]`).checked = true; render(); };
+      f.business.checked = true; pick('minor');
+      const ok1 = f.business.disabled && !f.business.checked && court({ kind: 'minor', business: true }).rule === 'minor' && /несовершеннолетних/.test(res.textContent);
+      pick('other'); const ok2 = !f.business.disabled;
+      pick(kind0); f.business.checked = biz0; render();
+      return ok1 && ok2;
+    }]
   ]);
 });
 
@@ -548,50 +556,24 @@ mod('Сроки', () => {
   const D = (y, m, d) => new Date(y, m - 1, d);
   const add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const same = (a, b) => !!a && !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-  const fmt =(d) => `${WD[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
+  const isWork = (d) => d.getDay() > 0 && d.getDay() < 6; // пн–пт
+  const fmt = (d) => `${WD[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const parse = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? D(+m[1], +m[2], +m[3]) : null; };
   const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
 
-  /* Нерабочие дни: сб, вс и праздники РК (Закон «О праздниках в Республике Казахстан», 2026).
-     Праздник выпал на сб или вс → выходной — следующий после праздника рабочий день. 7 января — выходной без переноса.
-     Не учитываем: первый день Курбан айта (дата каждый год своя) и переносы выходных, объявленные на конкретный год. */
-  const FEAST = ['01-01', '01-02', '03-08', '03-21', '03-22', '03-23', '05-01', '05-07', '05-09', '07-06', '10-25', '12-16'];
-  const offYear = new Map();
-  function daysOff(y) {                                            // 'ММ-ДД' нерабочих будних и праздничных дней года y
-    if (offYear.has(y)) return offYear.get(y);
-    // День Конституции перенесён с 30 августа на 15 марта (с 1 июля 2026): в 2026 году не выпал ни тот, ни другой
-    const feast = FEAST.concat(y >= 2027 ? ['03-15'] : [], y <= 2025 ? ['08-30'] : []).sort();
-    const md = (d) => iso(d).slice(5), off = new Set([...feast, '01-07']);
-    for (const f of feast) {
-      const d = D(y, +f.slice(0, 2), +f.slice(3));
-      if (d.getDay() % 6) continue;                                // праздник в будни — переносить нечего
-      let n = add(d, 1);
-      while (n.getDay() % 6 === 0 || off.has(md(n))) n = add(n, 1);
-      off.add(md(n));                                              // следующий после праздника рабочий день — выходной
-    }
-    offYear.set(y, off);
-    return off;
-  }
-  const isWork = (d) => d.getDay() % 6 !== 0 && !daysOff(d.getFullYear()).has(iso(d).slice(5));   // пн–пт, кроме праздников
-
-  /* Главная функция. start — дата события, n — число дней или месяцев, type: 'cal' | 'work' | 'month' */
-  function calcTerm(start, n, type) {
+  /* Главная функция. start — дата события, days — число дней, type: 'cal' | 'work' */
+  function calcTerm(start, days, type) {
     const begin = add(start, 1);                                   // ст. 122 ч. 2: со следующего дня
     const counted = [];
-    if (type === 'work') { for (let d = begin; counted.length < n; d = add(d, 1)) if (isWork(d)) counted.push(d); }
-    else if (type === 'month') {                                   // ст. 123 ч. 2: то же число последнего месяца, нет его — последний день месяца
-      const y = start.getFullYear(), m = start.getMonth() + n;
-      const lastDay = new Date(y, m, Math.min(start.getDate(), new Date(y, m + 1, 0).getDate()));
-      for (let d = begin; d <= lastDay; d = add(d, 1)) counted.push(d);
-    }
-    else for (let k = 0; k < n; k++) counted.push(add(begin, k));
-    const last = counted[counted.length - 1];                      // ст. 123 ч. 2 и 3: последний день периода
+    if (type === 'work') { for (let d = begin; counted.length < days; d = add(d, 1)) if (isWork(d)) counted.push(d); }
+    else for (let k = 0; k < days; k++) counted.push(add(begin, k));
+    const last = counted[counted.length - 1];                      // ст. 123 ч. 3: последний день периода
     let end = last; while (!isWork(end)) end = add(end, 1);        // ст. 123 ч. 4: нерабочий → следующий рабочий
     return { begin, last, end, shifted: !same(end, last), counted };
   }
 
-  const f = $('#cal-form'), startEl = $('#cal-start'), daysEl = $('#cal-days'), nLbl = $('#cal-n-lbl'), res = $('#cal-res');
+  const f = $('#cal-form'), startEl = $('#cal-start'), daysEl = $('#cal-days'), res = $('#cal-res');
   startEl.value = iso(new Date());
   function calendar(start, r) {
     const from = add(start, -((start.getDay() + 6) % 7));          // понедельник недели отсчёта
@@ -609,41 +591,35 @@ mod('Сроки', () => {
     return html + `</div><div class="legend">
       <span><i style="border:1px solid var(--blue)"></i>дата отсчёта</span>
       <span><i style="background:#0e2219;border:1px solid #1a3d2b"></i>дни срока (номер внизу)</span>
-      <span><i style="background:repeating-linear-gradient(135deg,#1d2a26 0 3px,#08100d 3px 6px)"></i>выходные и праздники</span>
+      <span><i style="background:repeating-linear-gradient(135deg,#1d2a26 0 3px,#08100d 3px 6px)"></i>сб и вс</span>
       ${r.shifted ? '<span><i style="border:1px dashed var(--warn)"></i>последний день периода</span>' : ''}
       <span><i style="background:var(--accent)"></i>окончание срока</span></div>`;
   }
   let shiftKey = '', shiftT = 0, curKey = '', curShift = false;
   function render(flash) {
-    const start = parse(startEl.value), n = Number(daysEl.value), type = f.type.value, mon = type === 'month', max = mon ? 12 : 365;
-    if (nLbl.dataset.mon !== String(mon)) { nLbl.dataset.mon = mon; nLbl.textContent = mon ? 'Сколько месяцев' : 'Сколько дней'; daysEl.max = max; }
+    const start = parse(startEl.value), n = Number(daysEl.value), type = f.type.value;
     if (!start) { res.innerHTML = '<p class="cal-err">Укажите дату, от которой считаем.</p>'; return; }
-    if (!Number.isInteger(n) || n < 1 || n > max) { res.innerHTML = `<p class="cal-err">Введите целое число ${mon ? 'месяцев' : 'дней'} от 1 до ${max}.</p>`; return; }
+    if (!Number.isInteger(n) || n < 1 || n > 365) { res.innerHTML = '<p class="cal-err">Введите целое число дней от 1 до 365.</p>'; return; }
     const r = calcTerm(start, n, type), key = iso(start) + '|' + n + '|' + type;
     curKey = key; curShift = r.shifted;
     if (flash && r.shifted && key !== shiftKey) {
       clearTimeout(shiftT);
       shiftT = setTimeout(() => { if (curKey !== key || !curShift) return; shiftKey = key; mx((m) => { m.gesture('look'); m.say('Выпал выходной — переношу конец срока на рабочий день!', 3000); }); }, 800);
     }
-    const unit = type === 'work' ? plural(n, 'рабочий день', 'рабочих дня', 'рабочих дней') : mon ? plural(n, 'месяц', 'месяца', 'месяцев') : plural(n, 'календарный день', 'календарных дня', 'календарных дней');
+    const unit = type === 'work' ? plural(n, 'рабочий день', 'рабочих дня', 'рабочих дней') : plural(n, 'календарный день', 'календарных дня', 'календарных дней');
     res.innerHTML = `
       <p class="lbl" style="margin:0">Срок истекает</p>
       <p class="cal-big${flash ? ' flash' : ''}">${fmt(r.end)}</p>
-      <p class="foot" style="font-size:13px">Действие можно совершить до 24:00 этого дня (ст. 123 ч. 5). Если действие совершается прямо в суде — до конца рабочего дня суда (ст. 123 ч. 6).</p>
+      <p class="foot" style="font-size:16px">Действие можно совершить до 24:00 этого дня (ст. 123 ч. 5).</p>
       ${r.shifted ? `<p class="cal-shift">Последний день периода — ${fmt(r.last)} — нерабочий, поэтому срок кончается в следующий рабочий день (ст. 123 ч. 4).</p>` : ''}
       <div class="cal-row"><span>Отсчёт от: <b>${fmt(start)}</b></span><span></span></div>
       <div class="cal-row"><span>Срок начинается: <b>${fmt(r.begin)}</b></span><span class="art">ст. 122 ч. 2</span></div>
       ${type === 'work' && !same(r.counted[0], r.begin) ? `<div class="cal-row"><span>Первый рабочий день в счёте: <b>${fmt(r.counted[0])}</b></span><span></span></div>` : ''}
-      <div class="cal-row"><span>Считаем: <b>${n} ${unit}</b></span><span class="art">${mon ? 'ст. 123 ч. 2' : 'ст. 123 ч. 3'}</span></div>
-      <p class="foot cal-note">Учтены праздники Казахстана и выходной за праздник, выпавший на субботу или воскресенье. Не учтены первый день Курбан айта и переносы выходных на конкретный год.</p>
+      <div class="cal-row"><span>Считаем: <b>${n} ${unit}</b></span><span class="art">ст. 123 ч. 3</span></div>
       ${calendar(start, r)}`;
   }
-  const edit = (e) => {                                            // перешли на месяцы с числом больше 12 — ставим 1 месяц
-    if (e.target.name === 'type' && e.target.value === 'month' && Number(daysEl.value) > 12) daysEl.value = 1;
-    render(true);
-  };
-  f.addEventListener('input', edit);
-  f.addEventListener('change', edit);
+  f.addEventListener('input', () => render(true));
+  f.addEventListener('change', () => render(true));
   $$('.pre', f).forEach((b) => b.addEventListener('click', () => {
     daysEl.value = b.dataset.days; f.querySelector(`input[name="type"][value="${b.dataset.type}"]`).checked = true; render(true);
   }));
@@ -651,21 +627,10 @@ mod('Сроки', () => {
 
   tests('Сроки', [
     ['Календарные: 10 дней от пт 04.12.2026 → начало сб 05.12, конец пн 14.12 без переноса', () => { const r = calcTerm(D(2026, 12, 4), 10, 'cal'); return same(r.begin, D(2026, 12, 5)) && same(r.end, D(2026, 12, 14)) && !r.shifted; }],
-    ['Последний день — суббота 12.12 → срок кончается в пн 14.12 (ст. 123 ч. 4)', () => { const r = calcTerm(D(2026, 12, 7), 5, 'cal'); return same(r.last, D(2026, 12, 12)) && same(r.end, D(2026, 12, 14)) && r.shifted && $('#cal-res').textContent.includes('до конца рабочего дня суда (ст. 123 ч. 6)'); }],
+    ['Последний день — суббота 12.12 → срок кончается в пн 14.12 (ст. 123 ч. 4)', () => { const r = calcTerm(D(2026, 12, 7), 5, 'cal'); return same(r.last, D(2026, 12, 12)) && same(r.end, D(2026, 12, 14)) && r.shifted; }],
     ['Рабочие: 5 дней от пт 04.12.2026 → пт 11.12, сб и вс не считаются', () => { const r = calcTerm(D(2026, 12, 4), 5, 'work'); return same(r.end, D(2026, 12, 11)) && r.counted.every(isWork); }],
     ['Рабочие: отсчёт от субботы — срок начинается в вс, первый рабочий день — пн 07.12', () => { const r = calcTerm(D(2026, 12, 5), 1, 'work'); return same(r.begin, D(2026, 12, 6)) && same(r.end, D(2026, 12, 7)); }],
-    ['Через Новый год: 3 календарных дня от 30.12.2026 → сб 02.01 (праздник), пн 04.01 — выходной за 2 января → вт 05.01.2027', () => { const r = calcTerm(D(2026, 12, 30), 3, 'cal'); return same(r.last, D(2027, 1, 2)) && same(r.end, D(2027, 1, 5)); }],
-    ['Праздники: 10 календарных от 06.12.2026 → ср 16.12 (День Независимости) → чт 17.12; 5 рабочих от 14.12 → вт 22.12; выходные за Наурыз 24 и 25.03.2026; 7.01 и 15.03.2027 — выходные, 31.08.2026 — рабочий', () => {
-      const a = calcTerm(D(2026, 12, 6), 10, 'cal'), b = calcTerm(D(2026, 12, 14), 5, 'work');
-      return same(a.last, D(2026, 12, 16)) && same(a.end, D(2026, 12, 17)) && same(b.end, D(2026, 12, 22))
-        && !isWork(D(2026, 3, 24)) && !isWork(D(2026, 3, 25)) && isWork(D(2026, 3, 26))
-        && !isWork(D(2027, 1, 7)) && !isWork(D(2027, 3, 15)) && isWork(D(2026, 8, 31));
-    }],
-    ['Месяцы: 1 месяц от сб 31.01.2026 → 31 февраля нет → сб 28.02 → пн 02.03.2026; 1 месяц от 11.12.2026 → пн 11.01.2027 (ст. 123 ч. 2 и 4)', () => {
-      const a = calcTerm(D(2026, 1, 31), 1, 'month'), b = calcTerm(D(2026, 12, 11), 1, 'month');
-      return same(a.last, D(2026, 2, 28)) && same(a.end, D(2026, 3, 2)) && a.shifted && a.counted.length === 28
-        && same(b.last, D(2027, 1, 11)) && same(b.end, D(2027, 1, 11));
-    }],
+    ['Через Новый год: 3 календарных дня от 30.12.2026 → сб 02.01 → пн 04.01.2027', () => { const r = calcTerm(D(2026, 12, 30), 3, 'cal'); return same(r.last, D(2027, 1, 2)) && same(r.end, D(2027, 1, 4)); }],
     ['Календарик: 63 дня от вс 06.12.2026 и 70 дней от ср 02.12.2026 — показан, 71 день — сообщение «до 10 недель»', () => {
       const has = (d, n) => calendar(d, calcTerm(d, n, 'cal')).includes('class="cal"');
       return has(D(2026, 12, 6), 63) && has(D(2026, 12, 2), 70) && !has(D(2026, 12, 2), 71);
@@ -958,8 +923,6 @@ mod('Квиз', () => {
   }
   const Z = makeQuiz(), box = $('#qz-card'), L = 'АБВ';
   const artTxt = (a) => /ГПК/.test(a) ? a : a + ' ГПК РК';
-  /* Варианты каждого вопроса — в случайном порядке при каждом показе: верный ответ не стоит всегда под одной буквой (data-n — номер варианта в QS) */
-  const orderFor = (qi) => shuffle(QS[qi].opts.map((_, n) => n));
   const dots = () => `<div class="dots" aria-hidden="true">${QS.map((_, k) => { const a = Z.answers[k]; return `<i class="${a ? (a.ok ? 'y' : 'n') : k === Z.i ? 'cur' : ''}"></i>`; }).join('')}</div>`;
   function renderQ() {
     const q = QS[Z.i];
@@ -967,7 +930,7 @@ mod('Квиз', () => {
       <div class="topline"><span>Вопрос <b>${Z.i + 1}</b> из ${QS.length}</span><span>Верно: <b id="qz-score">${Z.score}</b></span></div>
       <div style="margin-top:10px" id="qz-dots">${dots()}</div>
       <p class="qz-q">${esc(q.q)}</p>
-      <div class="opts">${orderFor(Z.i).map((n, k) => `<button type="button" class="opt" data-n="${n}"><i>${L[k]}</i><span>${esc(q.opts[n])}</span></button>`).join('')}</div>
+      <div class="opts">${q.opts.map((t, n) => `<button type="button" class="opt" data-n="${n}"><i>${L[n]}</i><span>${esc(t)}</span></button>`).join('')}</div>
       <div id="qz-fb"></div>
       <div class="next" id="qz-nextBox" hidden><button type="button" class="btn primary" id="qz-next">${Z.i + 1 < QS.length ? 'Следующий вопрос →' : 'Итоги →'}</button></div>`;
   }
@@ -1039,8 +1002,6 @@ mod('Квиз', () => {
       const r1 = z.answer(wrong), r2 = z.answer(q.right);
       return z.check(0, q.right) && !z.check(0, wrong) && r1 && !r1.ok && r1.right === q.right && r2 === null && z.score === 0;
     }],
-    ['Варианты перемешиваются: за 60 показов верный ответ каждого вопроса побывал под буквами А, Б и В', () =>
-      QS.every((q, qi) => { const pos = new Set(); for (let k = 0; k < 60; k++) pos.add(orderFor(qi).indexOf(q.right)); return pos.size === q.opts.length; })],
     ['Перезапуск: счёт, номер вопроса и ответы обнуляются', () => {
       const z = makeQuiz(); QS.forEach((q) => { z.answer(q.right); z.next(); }); z.restart();
       return z.i === 0 && z.score === 0 && z.answers.length === 0 && !z.answered && !z.done();
