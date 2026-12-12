@@ -330,8 +330,8 @@ export const DArbat: React.FC<ShotP> = ({ t, T }) => { if (t > 5.0) return <DCaf
   const refl: Sprite3 = { k: 's', at: [.55, 0, 6.0], h: 1.5, face: 0, layer: 2, node: (ppm, x, y) => { const s = ppm * 1.5 / 1120; return <g opacity={.55 * ease(t, .8, 1.4) * (1 - ease(t, 2.6, 3.0))} style={{ mixBlendMode: 'screen' }}><Person who="diasK" x={x} y={y - 1000 * s} s={s} t={t} expr="worried" L={{ dark: .2 }} /></g>; } };
   const els: El[] = [...CafeIn(t), ...ArbatOut(t), CafeTable(-.85, 4.55, 0),
     person('aru', [-.85, 0, 3.95], { t, h: 1.64, face: 0, pose: 'sit', seed: 2, props: () => ({ expr: 'sad', L: { dark: .2, rim: '#ffb860' }, hx: .4, look: [.3, .2] }) }),
-    B ? walker('dias', [1.0, 0, dz], t, 180, 1.6, { h: 1.82, L: WET, expr: 'sad', arms: [{ hand: [-110, 560], pose: 'fist', item: <g transform="rotate(170)"><Flowers /></g> }, { hand: [100, 560], pose: 'relaxed' }] })
-      : person('dias', [.55, 0, dz], { t, h: 1.82, face: 180, seed: 1, props: (back: boolean) => ({ expr: 'worried', L: WET, outfit: 'jacket', arms: back ? [] : [] }) }), refl];
+    B ? walker('dias', [1.0, 0, dz], t, 0, 1.6, { h: 1.82, L: WET, expr: 'sad', arms: [{ hand: [-110, 560], pose: 'fist', item: <g transform="rotate(170)"><Flowers /></g> }, { hand: [100, 560], pose: 'relaxed' }] })
+      : person('dias', [.55, 0, dz], { t, h: 1.82, face: t > 2.3 ? 0 : 180, seed: 1, props: (back: boolean) => ({ expr: t > 2.3 ? 'sad' : 'worried', L: WET, outfit: 'jacket', look: [.2, .5], hx: t > 2.3 ? .3 : 0, arms: back ? [] : [{ hand: [-100, 560], pose: 'fist', item: <g transform="rotate(170)"><Flowers /></g> }, { hand: [100, 560], pose: 'relaxed' }] }) }), refl];
   return <AbsoluteFill><Svg bg="#0e1220"><Scene3 cam={cam} els={els} /><CafeSign cam={cam} /><Rain t={t} n={190} o={.55} /></Svg>
     <Title t={t} a={.1} b={2.6} top={200}>15 НОЯБРЯ · АРБАТ</Title></AbsoluteFill>; };
 
