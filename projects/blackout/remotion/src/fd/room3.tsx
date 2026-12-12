@@ -1,7 +1,7 @@
 // филлер «Одна галочка»: интерьер как 3D-сцена из плоских граней. Одна комната → любые ракурсы (общий и крупный план из ОДНОГО рисунка).
 // Мир: X — вправо (м), Y — вверх (м), Z — вглубь. Камера {x,y,z,yaw,pitch,f}. Грани — многоугольники; люди — Person в точке пола.
 import React from 'react';
-import { Person, Who } from '../s1/rig';
+import { Person, Who, LOOKS } from '../s1/rig';
 
 export type V3 = [number, number, number];
 export type CamT = { x: number; y: number; z: number; yaw?: number; pitch?: number; f?: number; cx?: number; cy?: number };
@@ -51,5 +51,5 @@ export const group = (at: V3, faces: (Face3 | Sprite3)[]): Group3 => ({ k: 'g', 
 
 // человек: рост h (м). Person: стоя стопа на y+1000·s, сидя — y+850·s; полный рост рисунка ≈ 1120 ед.
 export const person = (who: Who, at: V3, o: { h?: number; face?: number; pose?: 'stand' | 'sit'; props?: (back: boolean) => any; t: number; seed?: number }): Sprite3 => ({
-  k: 's', at, h: o.h ?? 1.55, face: o.face ?? 0, node: (ppm, x, y, back) => { const s = ppm * (o.h ?? 1.55) / 1120; const sit = o.pose === 'sit';
+  k: 's', at, h: o.h ?? 1.55, face: o.face ?? 0, node: (ppm, x, y, back) => { const s = ppm * (o.h ?? 1.55) * (LOOKS[who].kid ? .86 : 1) / 1120; const sit = o.pose === 'sit';
     const P = o.props ? o.props(back) : {}; return <Person who={who} x={x} y={y - (sit ? 850 : 1000) * s} s={s} t={o.t} seed={o.seed ?? 1} pose={o.pose} backView={back} {...P} />; } });

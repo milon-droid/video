@@ -12,7 +12,7 @@ export type Expr = 'neutral' | 'smile' | 'grin' | 'worried' | 'shock' | 'focus' 
 export type Light = { dark?: number; tv?: number; rim?: string; dir?: [number, number] };
 type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean; adult?: boolean;
   top: string; top2: string; sleeve: 'short' | 'long'; pants: string; shoe: string; sole: string; over?: string; hairAs?: Who; hat?: 'saukele' | 'kalpak' | 'takiya' | 'beanie' | 'cap' | 'lamp'; /** с.2 */ puffer?: boolean; scarf?: string; pack?: string;
-  /** v11: свои причёски для массовки, усы/борода, возраст */ glam?: boolean; style?: 'buzz' | 'bald' | 'bun' | 'scarf' | 'braid' | 'slick' | 'bob' | 'spiky'; stache?: string; beard?: string; old?: boolean; /** v16 */ stubble?: string; chain?: boolean; pretty?: boolean; vline?: boolean };
+  /** v11: свои причёски для массовки, усы/борода, возраст */ glam?: boolean; style?: 'buzz' | 'bald' | 'bun' | 'scarf' | 'braid' | 'slick' | 'bob' | 'spiky'; stache?: string; beard?: string; old?: boolean; /** v16 */ stubble?: string; chain?: boolean; pretty?: boolean; vline?: boolean; /** FD 2026-12-12: школьники — детские пропорции и форма */ kid?: boolean; uni?: 'boy' | 'girl' };
 export const LOOKS: Record<Who, LookT> = {
   dias: { skin: '#F3D2B6', hair: '#1A1512', hair2: '#6E5240', iris: '#3A2414', sw: 116, jaw: .84, glasses: false, adult: true, pretty: true, vline: true, chain: true, top: '#22384A', top2: '#E9E2D2', sleeve: 'long', pants: '#23252E', shoe: '#F4F4F2', sole: '#D8D8D8', over: '#F5F2EC' },
   beka: { skin: '#CF9568', hair: '#120E0C', hair2: '#4A3424', iris: '#3A2414', sw: 134, jaw: 1.0, adult: true, pretty: true, stubble: '#1E1410', top: '#8E2436', top2: '#E8E0D8', sleeve: 'long', pants: '#1E1F25', shoe: '#F2F2F0', sole: '#C83A3A' },
@@ -54,18 +54,18 @@ export const LOOKS: Record<Who, LookT> = {
   wash: { skin: '#D0986C', hair: '#1A1410', hair2: '#4A3424', iris: '#2A1A10', sw: 118, jaw: .95, adult: true, style: 'buzz', hat: 'cap', top: '#2A4A8A', top2: '#E8C83A', sleeve: 'long', pants: '#2A4A8A', shoe: '#222', sole: '#111' },
   melon: { skin: '#D8A47C', hair: '#2A1A12', hair2: '#6A4A30', iris: '#3A2414', sw: 112, jaw: .86, fem: true, adult: true, style: 'scarf', top: '#6A2A5A', top2: '#E8C8A0', sleeve: 'long', pants: '#3A2A3A', shoe: '#222', sole: '#111' },
   // филлер «Одна галочка» (2026-12-12): 7 «Б», 2019 — дети 13 лет (adult нет → круглее лицо), школьная форма Казахстана (тёмно-синий пиджак, белое)
-  diasK: { skin: '#F3D2B6', hair: '#1A1512', hair2: '#6E5240', iris: '#3A2414', sw: 104, jaw: .74, hairAs: 'dias', top: '#1E2E52', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#1A1A1E', sole: '#111' },
-  aruK: { skin: '#F2CBA8', hair: '#4A2416', hair2: '#C8844A', iris: '#3E7A4A', sw: 88, jaw: .68, fem: true, hairAs: 'aru', top: '#F6F2EE', top2: '#1E2E52', sleeve: 'long', pants: '#1E2E52', shoe: '#1A1A1E', sole: '#111' },
-  nurK: { skin: '#B5784E', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 96, jaw: .92, style: 'buzz', hat: 'beanie', top: '#5A4E3C', top2: '#E8E4DA', sleeve: 'long', pants: '#2C3440', shoe: '#3A3028', sole: '#1A1410', pack: '#4A4030' }, // v2: горчичная шапка (как взрослый в с.2), тонкий, пиджак с чужого плеча — не как Бека
-  nurKb: { skin: '#B5784E', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 96, jaw: .92, style: 'buzz', top: '#5A4E3C', top2: '#E8E4DA', sleeve: 'long', pants: '#2C3440', shoe: '#3A3028', sole: '#1A1410', pack: '#4A4030' },
-  timur: { skin: '#E8BC94', hair: '#2A1A10', hair2: '#7A5030', iris: '#3A2414', sw: 106, jaw: .78, style: 'spiky', top: '#F4F2EC', top2: '#1E2E52', sleeve: 'long', pants: '#1E2E52', shoe: '#E8E8E8', sole: '#888' },
+  diasK: { kid: true, uni: 'boy', skin: '#F3D2B6', hair: '#1A1512', hair2: '#6E5240', iris: '#3A2414', sw: 104, jaw: .74, hairAs: 'dias', top: '#1E2E52', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#1A1A1E', sole: '#111' },
+  aruK: { kid: true, uni: 'girl', skin: '#F2CBA8', hair: '#4A2416', hair2: '#C8844A', iris: '#3E7A4A', sw: 88, jaw: .68, fem: true, hairAs: 'aru', top: '#F6F2EE', top2: '#1E2E52', sleeve: 'long', pants: '#2A2E3E', shoe: '#1A1A1E', sole: '#111' },
+  nurK: { kid: true, uni: 'boy', skin: '#B5784E', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 96, jaw: .92, style: 'buzz', hat: 'beanie', top: '#5A4E3C', top2: '#E8E4DA', sleeve: 'long', pants: '#2C3440', shoe: '#3A3028', sole: '#1A1410', pack: '#4A4030' }, // v2: горчичная шапка (как взрослый в с.2), тонкий, пиджак с чужого плеча — не как Бека
+  nurKb: { kid: true, uni: 'boy', skin: '#B5784E', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 96, jaw: .92, style: 'buzz', top: '#5A4E3C', top2: '#E8E4DA', sleeve: 'long', pants: '#2C3440', shoe: '#3A3028', sole: '#1A1410', pack: '#4A4030' },
+  timur: { kid: true, uni: 'boy', skin: '#E8BC94', hair: '#2A1A10', hair2: '#7A5030', iris: '#3A2414', sw: 106, jaw: .78, style: 'spiky', top: '#1E2E52', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#E8E8E8', sole: '#888' },
   teach: { skin: '#E6B48E', hair: '#3A2620', hair2: '#9A8A80', iris: '#3A2414', sw: 104, jaw: .86, fem: true, adult: true, glasses: true, style: 'bun', top: '#7A4A5A', top2: '#EDE4D8', sleeve: 'long', pants: '#2E2A30', shoe: '#2A2020', sole: '#111' },
-  k1: { skin: '#F0C8A4', hair: '#1A1210', hair2: '#5A3A24', iris: '#2A1A10', sw: 90, jaw: .68, fem: true, style: 'braid', top: '#F6F2EE', top2: '#1E2E52', sleeve: 'long', pants: '#1E2E52', shoe: '#222', sole: '#111' },
-  k2: { skin: '#D8A47C', hair: '#120E0C', hair2: '#4A3424', iris: '#2A1A10', sw: 110, jaw: .8, style: 'buzz', glasses: true, top: '#1E2E52', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#222', sole: '#111' },
-  k3: { skin: '#EAC09A', hair: '#6A3A1A', hair2: '#B07A40', iris: '#3A5A3A', sw: 88, jaw: .66, fem: true, style: 'bob', top: '#F6F2EE', top2: '#7A2A3A', sleeve: 'long', pants: '#1E2E52', shoe: '#222', sole: '#111' },
-  k4: { skin: '#C8926A', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 112, jaw: .82, style: 'slick', top: '#1E2E52', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#222', sole: '#111' },
-  k5: { skin: '#F2D2B4', hair: '#1E1214', hair2: '#5A3A30', iris: '#2A1A10', sw: 90, jaw: .68, fem: true, style: 'bun', top: '#F6F2EE', top2: '#1E2E52', sleeve: 'long', pants: '#1E2E52', shoe: '#222', sole: '#111' },
-  k6: { skin: '#DCA880', hair: '#241A14', hair2: '#5A4A3A', iris: '#2A1A10', sw: 104, jaw: .76, style: 'spiky', top: '#2A3A5A', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#222', sole: '#111' },
+  k1: { kid: true, uni: 'girl', skin: '#F0C8A4', hair: '#1A1210', hair2: '#5A3A24', iris: '#2A1A10', sw: 90, jaw: .68, fem: true, style: 'braid', top: '#F6F2EE', top2: '#1E2E52', sleeve: 'long', pants: '#2A2E3E', shoe: '#222', sole: '#111' },
+  k2: { kid: true, uni: 'boy', skin: '#D8A47C', hair: '#120E0C', hair2: '#4A3424', iris: '#2A1A10', sw: 110, jaw: .8, style: 'buzz', glasses: true, top: '#1E2E52', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#222', sole: '#111' },
+  k3: { kid: true, uni: 'girl', skin: '#EAC09A', hair: '#6A3A1A', hair2: '#B07A40', iris: '#3A5A3A', sw: 88, jaw: .66, fem: true, style: 'bob', top: '#F6F2EE', top2: '#1E2E52', sleeve: 'long', pants: '#2A2E3E', shoe: '#222', sole: '#111' },
+  k4: { kid: true, uni: 'boy', skin: '#C8926A', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 112, jaw: .82, style: 'slick', top: '#1E2E52', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#222', sole: '#111' },
+  k5: { kid: true, uni: 'girl', skin: '#F2D2B4', hair: '#1E1214', hair2: '#5A3A30', iris: '#2A1A10', sw: 90, jaw: .68, fem: true, style: 'bun', top: '#F6F2EE', top2: '#1E2E52', sleeve: 'long', pants: '#2A2E3E', shoe: '#222', sole: '#111' },
+  k6: { kid: true, uni: 'boy', skin: '#DCA880', hair: '#241A14', hair2: '#5A4A3A', iris: '#2A1A10', sw: 104, jaw: .76, style: 'spiky', top: '#1E2E52', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#222', sole: '#111' },
   // выпускной 2024 (17 лет): костюмы, платье
   diasP: { skin: '#F3D2B6', hair: '#1A1512', hair2: '#6E5240', iris: '#3A2414', sw: 112, jaw: .8, adult: true, pretty: true, hairAs: 'dias', top: '#1A1C26', top2: '#F4F2EC', sleeve: 'long', pants: '#1A1C26', shoe: '#111', sole: '#000' },
   aruP: { skin: '#F2CBA8', hair: '#4A2416', hair2: '#C8844A', iris: '#3E7A4A', sw: 92, jaw: .7, fem: true, glam: true, hairAs: 'aru', top: '#E8B4C8', top2: '#FBE8EE', sleeve: 'short', pants: '#E8B4C8', shoe: '#F4E8E0', sole: '#C8B8B0' },
@@ -401,8 +401,9 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
   const M = (px: number, py: number): [number, number] => RM ? [RM.a * px + RM.c * py + RM.e, RM.b * px + RM.d * py + RM.f] : [px, py];
   const only = rig?.part === 'over';
   // голова: над шеей по оси корпуса; при наклоне к камере шея короче, но не меньше 0.7
-  const hT = rig ? (() => { const [nx, ny] = rig.neck, [hx2, hy2] = rig.hip; const L0 = Math.hypot(nx - hx2, ny - hy2) || 1; const k0 = 160 * Math.max(.7, L0 / 400) / L0;
-    return `translate(${nx + (nx - hx2) * k0 + hx * 6},${ny + (ny - hy2) * k0 + br * .5}) rotate(${(rig.tilt || 0) + tilt})`; })() : `translate(${hx * 6},${br * .5}) rotate(${tilt})`;
+  const kS = P.kid ? ' scale(1.14)' : '';
+  const hT0 = rig ? (() => { const [nx, ny] = rig.neck, [hx2, hy2] = rig.hip; const L0 = Math.hypot(nx - hx2, ny - hy2) || 1; const k0 = 160 * Math.max(.7, L0 / 400) / L0;
+    return `translate(${nx + (nx - hx2) * k0 + hx * 6},${ny + (ny - hy2) * k0 + br * .5}) rotate(${(rig.tilt || 0) + tilt})`; })() : `translate(${hx * 6},${br * .5}) rotate(${tilt})`; const hT = hT0 + kS;
   const sh = (sx: number): [number, number] => M(sx * sw * .84, 178 + br * .3);
   let n = 0; const k = () => `${uid}c${n++}`;
   // ноги
@@ -441,7 +442,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
   return (<g transform={`translate(${x},${y}) scale(${s}) rotate(${rig ? 0 : lean + (pose === "stand" ? sway * .9 : 0)})`}>
     {!noBody && !rig && <ellipse cx={0} cy={sit ? 875 : crouch ? 905 : 1022} rx={sw * 1.5} ry={30} fill="url(#footSh)" />}
     <g filter={`url(#${rimId})`}>
-    {!only && <g transform={rig ? hT : undefined}><Hair who={who} lt={lt} hx={hx} back uid={uid + 'b'} hv={hv} dbh={dbh} /></g>}
+    {!only && <g transform={rig || P.kid ? hT : undefined}><Hair who={who} lt={lt} hx={hx} back uid={uid + 'b'} hv={hv} dbh={dbh} /></g>}
     {!noBody && <>
       {ov(0, 'legs') && leg(-1)}{ov(1, 'legs') && leg(1)}
       {!front(A0) && ov(0, 'arms') && arm(A0, -1)}{!front(A1) && ov(1, 'arms') && arm(A1, 1)}
@@ -490,6 +491,18 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
             <path d={`M${-sw * .48},${176 + br} Q0,${262 + br} ${sw * .48},${176 + br}`} stroke={lt.sh(P.top)} strokeWidth={8} fill="none" opacity={.8} /><path d={`M${-sw * .84},565 L${sw * .84},565`} stroke={lt.sh(P.top)} strokeWidth={34} /></>}
           {who === 'alik' && <g opacity={.35}>{[-80, -40, 0, 40, 80].map(px => <path key={px} d={`M${px},150 L${px * .9},600`} stroke={P.top2} strokeWidth={px % 80 ? 6 : 12} />)}{[240, 320, 400, 480].map(py => <path key={py} d={`M${-sw},${py} L${sw},${py}`} stroke={P.top2} strokeWidth={py % 160 ? 6 : 12} />)}
             <path d={`M-52,152 Q0,176 52,152`} stroke={P.top2} strokeWidth={14} fill="none" /></g>}</>}
+        {P.uni === 'boy' && (backView ? <path d={`M-50,${152 + br} Q0,${172 + br} 50,${152 + br}`} stroke={lt.lit(P.top2)} strokeWidth={12} fill="none" /> : <>{/* школьная форма: пиджак, рубашка, галстук, эмблема */}
+          <path d={`M-44,${148 + br} L0,${292 + br} L44,${148 + br}Z`} fill={lt.lit(P.top2)} />
+          <path d={`M-11,${168 + br} L11,${168 + br} L15,${262 + br} L0,${290 + br} L-15,${262 + br}Z`} fill={lt.lit('#8A2232')} /><path d={`M-12,${158 + br} L12,${158 + br} L8,${176 + br} L-8,${176 + br}Z`} fill={lt.sh('#8A2232')} />
+          <path d={`M-48,${150 + br} L-34,${214 + br} L-4,${306 + br} M48,${150 + br} L34,${214 + br} L4,${306 + br}`} stroke={lt.lit(mix(P.top, '#ffffff', .18))} strokeWidth={9} fill="none" strokeLinejoin="round" />
+          <circle cx={-4} cy={350} r={7} fill={lt.sh(P.top)} stroke={lt.lit(mix(P.top, '#ffffff', .3))} strokeWidth={2} /><circle cx={-4} cy={430} r={7} fill={lt.sh(P.top)} stroke={lt.lit(mix(P.top, '#ffffff', .3))} strokeWidth={2} />
+          <path d={`M${sw * .3},250 L${sw * .72},250`} stroke={lt.sh(P.top)} strokeWidth={5} /><path d={`M${sw * .4},228 l12,-8 l12,8 l-2,16 l-10,6 l-10,-6Z`} fill={lt.lit('#E8C060')} />
+          <path d={`M${-sw * .72},470 L${-sw * .3},470 M${sw * .3},470 L${sw * .72},470`} stroke={lt.sh(P.top)} strokeWidth={6} /></>)}
+        {P.uni === 'girl' && (backView ? <path d={`M${-sw * .7},${154 + br} Q0,${190 + br} ${sw * .7},${154 + br} L${sw * .9},${200 + br} L${sw * .9},580 L${-sw * .9},580 L${-sw * .9},${200 + br}Z`} fill={lt.lit(P.top2)} /> : <>{/* сарафан поверх блузки, круглый воротничок */}
+          <path d={`M${-sw * .56},${150 + br} L-26,${300 + br} Q0,${316 + br} 26,${300 + br} L${sw * .56},${150 + br} L${sw * .9},${210 + br} L${sw * .9},580 L${-sw * .9},580 L${-sw * .9},${210 + br}Z`} fill={lt.lit(P.top2)} />
+          <path d={`M${-sw * .56},${150 + br} L-26,${300 + br} Q0,${316 + br} 26,${300 + br} L${sw * .56},${150 + br}`} stroke={lt.sh(P.top2)} strokeWidth={6} fill="none" />
+          <path d={`M-46,${150 + br} Q-48,${190 + br} -4,${186 + br} Q-14,${164 + br} -40,${148 + br}Z M46,${150 + br} Q48,${190 + br} 4,${186 + br} Q14,${164 + br} 40,${148 + br}Z`} fill={lt.lit('#FFFFFF')} stroke={lt.sh(P.top)} strokeWidth={3} />
+          <path d={`M${-sw * .88},420 L${sw * .88},420`} stroke={lt.sh(P.top2)} strokeWidth={8} /></>)}
         {who === 'anchor' && <><path d={`M-34,${148 + br} L0,${250 + br} L34,${148 + br}Z`} fill={lt.lit(P.top2)} /><path d={`M-40,${150 + br} L-6,${310 + br} L-30,330 M40,${150 + br} L6,${310 + br} L30,330`} stroke="#121a2c" strokeWidth={10} fill="none" /><circle cx={0} cy={210} r={6} fill="#f2d27a" /></>}
       </Cel>
       {sit && <g fill="none" strokeLinecap="round">{/* v16b: «сидя рубашки/толстовки не прямые» — ткань собирается на животе, низ топорщится */}
@@ -499,7 +512,9 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
         <path d={`M${-sw * .45},592 Q${-sw * .35},575 ${-sw * .25},596 M${sw * .25},596 Q${sw * .38},574 ${sw * .5},594`} stroke={lt.sh(top)} strokeWidth={7} opacity={.85} />
         <path d={`M${-sw * .55},502 Q${-sw * .2},526 ${sw * .1},514 M${-sw * .6},578 Q${-sw * .35},592 ${-sw * .1},580`} stroke={lt.lit(top)} strokeWidth={5} opacity={.5} />
       </g>}
-      {!sit && <path d={`M${-sw * .86},565 L${sw * .86},565`} stroke={lt.sh(P.pants)} strokeWidth={14} />}</g>}
+      {P.uni === 'girl' && (sit ? <path d={`M${-sw * .95},520 L${sw * .95},520 L${sw * 1.18},630 Q0,656 ${-sw * 1.18},630Z`} fill={lt.lit(P.top2)} stroke={lt.sh(P.top2)} strokeWidth={5} />
+        : <g><path d={`M${-sw * .92},540 L${sw * .92},540 L${sw * 1.2},735 Q0,752 ${-sw * 1.2},735Z`} fill={lt.lit(P.top2)} />{[-.6, -.2, .2, .6].map(f => <path key={f} d={`M${sw * f * .92},548 L${sw * f * 1.2},740`} stroke={lt.sh(P.top2)} strokeWidth={5} />)}</g>)}
+      {!sit && P.uni !== 'girl' && <path d={`M${-sw * .86},565 L${sw * .86},565`} stroke={lt.sh(P.pants)} strokeWidth={14} />}</g>}
     </>}
     {/* голова */}
     {!only && <g transform={hT}>

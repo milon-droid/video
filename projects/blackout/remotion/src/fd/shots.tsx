@@ -271,7 +271,7 @@ export const DBoard: React.FC<ShotP> = ({ t, T }) => { const R = t > 1.1 && t < 
     arms: back ? [{ hand: [100, Math.sin(t * 14) * 15 + 60], pose: 'pinch' }, { hand: [-90, 430], pose: 'relaxed' }] : [{ hand: [-90, 430], pose: 'relaxed' }, { hand: [90, 430], pose: 'relaxed' }] }) }));
   const w1 = ease(t, .1, .9), w2 = ease(t, 2.6, 3.8);
   return <AbsoluteFill><Svg bg="#cfd9c8"><Scene3 cam={cam} els={els} />
-    {!R && <OnPlane cam={cam} o={[.45, 2.02, RD - .07]} u={[2.15, 2.02, RD - .07]} v={[.45, .95, RD - .07]} w={340} h={214}>
+    {!R && <OnPlane cam={cam} o={[.12, 1.86, RD - .07]} u={[1.82, 1.86, RD - .07]} v={[.12, .79, RD - .07]} w={440} h={277}>
       <text x={10} y={60} fontFamily="Rub" fontWeight={500} fontSize={36} fill="#F4F4EC" style={{ fontStyle: 'italic' }}>3x + 7 = 22</text>
       <defs><clipPath id="bw1"><rect width={340 * w1} height={214} /></clipPath><clipPath id="bw2"><rect width={340 * w2} height={214} /></clipPath></defs>
       <text x={10} y={112} fontFamily="Rub" fontWeight={500} fontSize={32} fill="#F4F4EC" clipPath="url(#bw1)" style={{ fontStyle: 'italic' }}>3x = 22 − 7 = 15</text>
