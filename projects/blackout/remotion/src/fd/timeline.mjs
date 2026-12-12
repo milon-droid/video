@@ -54,4 +54,23 @@ for (const v of VO) {
   const chunks = []; let cur = []; all.forEach((w, i) => { cur.push(w); if (/[.?!…]$/.test(w.text) || cur.length >= 4 || i === all.length - 1) { chunks.push(cur); cur = []; } });
   chunks.forEach((c, i) => CAPS.push({ who: v.who, vo: v.id, a: c[0].t - .05, b: i < chunks.length - 1 ? chunks[i + 1][0].t - .06 : v.t + v.d + .2, words: c })); }
 for (let i = 0; i < CAPS.length - 1; i++) CAPS[i].b = Math.min(CAPS[i].b, CAPS[i + 1].a - .02);
-export const CUES = []; // звук соберём после «ок» на кадры (ids проверить через tools/sfx-find.py)
+// звук: свои записи (assets/sfx/fd, CC0, CREDITS.md) + библиотека (lib). Музыка: тёплая lofi под флешбек, тема мира (blackout) — в настоящем.
+const FD = 'projects/blackout/assets/sfx/fd/', M = 'projects/blackout/assets/music/';
+const FILES = { bell: ['school-bell-c4fd63.mp3', .3, 2.0, .5], crowdLaugh: ['r08-33-pre-teens-talking-and-laughing-101c58.mp3', 3, 3, 1.4], classroom: ['school-classroom-ambience-d12163.mp3', 10, 4, 1.0],
+  cups: ['people-talking-at-cafe-ambience-477037.mp3', 30, 5, .9], crowdMurmur: ['people-talking-at-cafe-ambience-477037.mp3', 60, 4, 1.2], rain: ['rain-heavy-close-to-window-to-05-3f1ee1.mp3', 4, 5, .9],
+  zipper: ['zipper-13df73.mp3', .2, 1.2, 1.2], 'foley-pen': ['writing-on-paper-011678.mp3', 2, 1.6, 1.4] };
+const LIB = { 'foley-paper-slide': 'writing-chalk-write', 'foley-scissors': 'props-scissors', 'foley-wood-scrape': 'foley-wood-slide', heartbeat: 'bsb-heartbeat-slow', whistle: 'swish-medium',
+  notif: 'phone-vibrate-table', kettle: 'bsb-kettle-electric', birds: 'oc-AMBForst_ForestBirds_OS_01', steps: 'oc-FEETHmn_ShoeConcreteWalk_OS_01', 'oc-AMBRoom_RoomToneQuiet_OS_01': 'oc-AMBHome_RoomTone_LOOP_01' };
+export const CUES = []; const S = id => SHOT[id].a;
+const music = (file, t0, t1, gain, from = 0, fout = .8, fin = .4) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain, from, dur: +(t1 - t0).toFixed(2), fin, fout, voice: false });
+music('m-blackout.wav', 0, S('dchalk') + .3, .35, 20, .6, .2);
+music('m-lofi.wav', S('dchalk'), S('dread'), .3, 8, .4, .8);
+music('m-lofi.wav', S('dchat'), S('dnow'), .28, 40, 1.0, .8);
+music('m-blackout.wav', S('dnow'), DUR, .35, 46, 1.2, .6);
+SHOTS.forEach(s => s.cues.forEach(([o, snd, gain, ex]) => { const t = +(s.a + o).toFixed(3); const d = ex?.dur;
+  if (FILES[snd]) { const [f, from, len, k] = FILES[snd]; return CUES.push({ t, type: 'file', path: FD + f, gain: +(gain * k).toFixed(3), from, dur: d || len, fin: .05, fout: .3, voice: false }); }
+  if (snd === 'waltz') return; // под выпускным уже идёт lofi
+  CUES.push({ t, type: 'lib', id: LIB[snd] || snd, gain, ...(d ? { dur: d } : {}) }); }));
+// школьный фон под всеми планами в классе
+CUES.push({ t: S('dchalk'), type: 'file', path: FD + FILES.classroom[0], gain: .25, from: 10, dur: +(S('dcard') - S('dchalk')).toFixed(2), fin: .3, fout: .3, voice: false });
+CUES.push({ t: S('dread'), type: 'file', path: FD + FILES.classroom[0], gain: .2, from: 40, dur: +(S('dchat') - S('dread')).toFixed(2), fin: .3, fout: .5, voice: false });

@@ -57,7 +57,7 @@ export const DChalk: React.FC<ShotP> = ({ t }) => { const cam: CamT = { x: -.95,
       <defs><clipPath id="ch1"><rect x={0} y={0} width={800 * w1} height={110} /></clipPath><clipPath id="ch2"><rect x={0} y={110} width={800 * w2} height={110} /></clipPath></defs>
       <text x={30} y={78} fontFamily="Rub" fontWeight={500} fontSize={44} fill="#F4F4EC" opacity={.92} clipPath="url(#ch1)" style={{ fontStyle: 'italic' }}>Второе сентября</text>
       <text x={30} y={170} fontFamily="Rub" fontWeight={500} fontSize={44} fill="#F4F4EC" opacity={.92} clipPath="url(#ch2)" style={{ fontStyle: 'italic' }}>Классная работа</text></OnPlane></Svg>
-    <Title t={t} a={.5} b={2.2}>7 «Б» · КАЛКАМАН · 2019</Title></AbsoluteFill>; };
+    <Title t={t} a={.5} b={2.2} top={1180}>7 «Б» · КАЛКАМАН · 2019</Title></AbsoluteFill>; };
 
 // ── 4. Окно: Аружан на первом плане, Диас смотрит на неё; она оборачивается — он в тетрадь; она улыбается в свою ──
 export const DWin: React.FC<ShotP> = ({ t, T }) => { const cam: CamT = { x: -2.85, y: 1.38, z: 7.7, yaw: 150, pitch: -7, f: lerp(1500, 1600, t / 3.4), cy: 800 };
@@ -121,17 +121,18 @@ const YEARS: Msg[] = [
 export const DChatY: React.FC<ShotP> = ({ t }) => <Chat t={t} msgs={YEARS} clock="" net={3} title="Аружан" z={lerp(1, 1.08, t / 4)} />;
 
 // ── 10. Выпускной: Аружан одна смотрит на него; Диас со стаканами делает шаг — и отдаёт стакан Нурсултану ──
-export const DProm: React.FC<ShotP> = ({ t, T }) => { const cam: CamT = { x: -.55, y: 1.6, z: lerp(1.3, 1.6, t / 4.2), yaw: 4, pitch: -4, f: 1250, cy: 800 };
-  const step = ease(t, .5, 1.3) - ease(t, 1.5, 2.1) * .8; const give = t > 1.9;
+export const DProm: React.FC<ShotP> = ({ t, T }) => { const B = t > 2.0; // (а) из-за плеча Диаса — Аружан одна ждёт; (б) обратный: Диас отдаёт стакан Нурсултану
+  const cam: CamT = B ? { x: -.95, y: 1.55, z: lerp(6.3, 6.1, (t - 2) / 2.2), yaw: 180, pitch: -3, f: 1500, cy: 820 } : { x: -.45, y: 1.62, z: lerp(1.9, 2.2, t / 2), yaw: 0, pitch: -3, f: 1500, cy: 800 };
+  const step = ease(t, .4, 1.3); const give = ease(t, 2.4, 3.0); const handed = t > 2.9;
   const dance = (a: Who, b: Who, x: number, z: number, i: number): El[] => { const r = Math.sin(t * 1.6 + i) * .25;
     return [person(a, [x + r, 0, z], { t, h: 1.72, face: 180, seed: i, props: () => ({ expr: 'smile', L: { dark: .45, rim: '#ff9ac8' } }) }), person(b, [x + r + .05, 0, z + .35], { t, h: 1.62, face: 0, seed: i + 1, props: () => ({ expr: 'smile', L: { dark: .45, rim: '#9ad8ff' } }) })]; };
   const els: El[] = [...Hall(t), ...dance('c4', 'c1', -3.2, 8.5, 1), ...dance('tour1', 'g5', 2.8, 10.5, 3), ...dance('clerk', 'c3', -1.2, 11, 5), ...dance('waiter', 'g3', 4.2, 7.5, 7),
-    person('aruP', [.75, 0, 6.6], { t, h: 1.64, face: 180, seed: 2, props: () => ({ expr: t > 2.6 ? 'sad' : 'hope', look: [-.2, 0], hx: -.25, L: { dark: .3, rim: '#ffd9a0' } }) }),
-    person('diasP', [-.85, 0, lerp(3.5, 4.1, step)], { t, h: 1.78, face: 0, seed: 1, props: (back: boolean) => ({ expr: 'worried', L: { dark: .5 }, hx: give ? -.6 : 0,
-      arms: give ? [{ hand: [-260, 360], pose: 'fist', item: 'cup' }, { hand: [80, 400], pose: 'fist', item: 'cup' }] : [{ hand: [-90, 400], pose: 'fist', item: 'cup' }, { hand: [90, 400], pose: 'fist', item: 'cup' }] }) }),
-    person('nurP', [-1.35, 0, 4.1], { t, h: 1.8, face: 160, seed: 11, props: () => ({ expr: give ? 'annoyed' : 'neutral', talk: talking('nurP', T), L: { dark: .45 }, hx: .5,
-      arms: give ? [{ hand: [-90, 420], pose: 'relaxed' }, { hand: [200, 360], pose: 'fist', item: 'cup' }] : [{ hand: [-90, 420], pose: 'relaxed' }, { hand: [90, 420], pose: 'relaxed' }] }) })];
-  return <AbsoluteFill><Svg bg="#120c18"><Scene3 cam={cam} els={els} /></Svg><Title t={t} a={.1} b={1.6} top={200}>ВЫПУСКНОЙ · 2024</Title></AbsoluteFill>; };
+    person('aruP', [.75, 0, 6.6], { t, h: 1.64, face: 180, seed: 2, props: () => ({ expr: B ? 'sad' : 'hope', look: [-.15, 0], hx: -.2, L: { dark: .3, rim: '#ffd9a0' } }) }),
+    person('diasP', [-.55, 0, lerp(3.4, 3.75, step)], { t, h: 1.78, face: 0, seed: 1, props: (back: boolean) => back ? { expr: 'worried', L: { dark: .45, rim: '#ffd9a0' } } : ({ expr: 'worried', L: { dark: .45, rim: '#ffd9a0' }, hx: B ? lerp(0, .55, give) : 0, look: B ? [lerp(0, .6, give), .2] : [0, 0],
+      arms: [{ hand: [lerp(-90, -330, give), lerp(420, 380, give)], pose: 'fist', item: handed ? undefined : 'cup' }, { hand: [95, 420], pose: 'fist', item: 'cup' }] }) }),
+    person('nurP', [-1.35, 0, 3.9], { t, h: 1.8, face: B ? 0 : 160, seed: 11, props: () => ({ expr: handed ? 'annoyed' : 'neutral', talk: talking('nurP', T), L: { dark: .4, rim: '#ffd9a0' }, hx: -.45,
+      arms: [{ hand: [-90, 420], pose: 'relaxed' }, { hand: [lerp(90, 210, give), lerp(420, 380, give)], pose: give > .5 ? 'fist' : 'relaxed', item: handed ? 'cup' : undefined }] }) })];
+  return <AbsoluteFill><Svg bg="#120c18"><Scene3 cam={cam} els={els} /></Svg><Title t={t} a={.1} b={1.8} top={200}>ВЫПУСКНОЙ · 2024</Title></AbsoluteFill>; };
 
 // ── 11. Утро, кухня: список зачисленных — «Сейтова Аружан — КБТУ»; Диас меняет вуз в заявлении ──
 export const DList: React.FC<ShotP> = ({ t }) => { const [hx, hy] = handheld(t, 2, 'ls'); const sw = t > 2.0; const k = ease(t, 2.2, 2.9);
@@ -155,13 +156,13 @@ export const DList: React.FC<ShotP> = ({ t }) => { const [hx, hy] = handheld(t, 
 
 // ── 12. Атриум КБТУ: Диас смеётся с Бекой и Алиханом; на лестнице машет Аружан — он деревенеет и неловко кивает ──
 export const DAtrium: React.FC<ShotP> = ({ t, T }) => { const B = t > 1.4 && t < 2.5; const C = t >= 2.5;
-  const cam: CamT = B ? { x: .6, y: 1.65, z: 9.5, yaw: -2, pitch: 2, f: 1700, cy: 880 } : C ? { x: -.1, y: 1.6, z: 7.2, yaw: 180, pitch: -2, f: 2300, cy: 900 } : { x: 0, y: 1.6, z: 7.2, yaw: 180, pitch: -3, f: 1650, cy: 860 };
+  const cam: CamT = B ? { x: .5, y: 1.75, z: 12.2, yaw: 2, pitch: 1, f: 1500, cy: 920 } : C ? { x: -.1, y: 1.6, z: 7.2, yaw: 180, pitch: -2, f: 2300, cy: 900 } : { x: 0, y: 1.6, z: lerp(6.6, 6.4, t / 1.4), yaw: 180, pitch: -3, f: 1500, cy: 860 };
   const DL = { dark: .05, rim: '#fff2d0' };
   const els: El[] = [...Atrium(t),
     person('beka', [-.75, 0, 4.6], { t, h: 1.8, face: 15, seed: 3, props: () => ({ expr: 'grin', L: DL, hx: .4 }) }), person('alik', [.85, 0, 4.4], { t, h: 1.77, face: -15, seed: 2, props: () => ({ expr: 'smile', L: DL, hx: -.4 }) }),
     person('dias', [.05, 0, 4.2], { t, h: 1.82, face: B ? 180 : 0, seed: 1, props: () => ({ expr: C ? 'worried' : 'grin', L: DL, hx: C ? .15 : 0, look: C ? [.1, -.2] : [0, 0], tilt: C ? Math.sin(Math.max(0, t - 2.9) * 9) * 4 * (t < 3.3 ? 1 : 0) : 0 }) }),
-    person('c1', [-2.6, 0, 6.2], { t, h: 1.66, face: 120, seed: 5, props: () => ({ expr: 'smile', L: DL, hx: .6 }) }), person('c3', [2.4, 0, 7.6], { t, h: 1.62, face: -140, seed: 6, props: () => ({ expr: 'smile', L: DL, hx: -.5 }) }),
-    person('aru', [.9, 1.02, 15.0], { t, h: 1.66, face: 180, seed: 2, props: () => ({ expr: 'smile', L: DL, hx: -.1, arms: [{ hand: [-180, Math.sin(t * 9) * 40 - 120], pose: 'open_palm' }, { hand: [90, 420], pose: 'relaxed' }] }) })];
+    person('c1', [-1.55, 0, 5.4], { t, h: 1.66, face: 120, seed: 5, props: () => ({ expr: 'smile', L: DL, hx: .6 }) }), person('c3', [1.6, 0, 5.6], { t, h: 1.62, face: -140, seed: 6, props: () => ({ expr: 'smile', L: DL, hx: -.5 }) }),
+    person('aru', [.75, .68, 17.0], { t, h: 1.66, face: 180, seed: 2, props: () => ({ expr: 'smile', L: DL, hx: -.1, arms: [{ hand: [-180, Math.sin(t * 9) * 40 - 120], pose: 'open_palm' }, { hand: [90, 420], pose: 'relaxed' }] }) })];
   return <Svg bg="#E8E0D0"><Scene3 cam={cam} els={els} /></Svg>; };
 
 // ── 13. Кафе, 15 ноября: Аружан ждёт; за стеклом Диас с цветами, в стекле — он же в 7 классе; уходит; у неё загорается телефон ──
@@ -170,7 +171,7 @@ const Flowers: React.FC = () => <g><path d="M-10,0 L-30,-110 M0,0 L0,-120 M10,0 
 export const DCafe: React.FC<ShotP> = ({ t, T }) => { const cam: CamT = { x: -.75, y: 1.3, z: lerp(2.3, 2.6, t / 4.8), yaw: 9, pitch: -4, f: 1150, cy: 860 };
   const leave = ease(t, 2.4, 4.2); const goes = t > 2.3; const phone = t > 3.7 ? 1 : 0;
   const dOut: V3x = [lerp(.6, 2.6, leave), 0, 6.6];
-  const refl: Sprite3 = { k: 's', at: [dOut[0], 0, 6.02], h: 1.5, face: 180, node: (ppm, x, y) => { const s = ppm * 1.5 / 1120; return <g opacity={.28 * (1 - leave)} style={{ mixBlendMode: 'screen' }}><Person who="diasK" x={x} y={y - 1000 * s} s={s} t={t} expr="worried" L={{ dark: .2 }} /></g>; }, layer: 2 };
+  const refl: Sprite3 = { k: 's', at: [dOut[0], 0, 6.02], h: 1.5, face: 180, node: (ppm, x, y) => { const s = ppm * 1.5 / 1120; return <g opacity={.5 * (1 - ease(t, 1.6, 2.3))} style={{ mixBlendMode: 'screen' }}><Person who="diasK" x={x} y={y - 1000 * s} s={s} t={t} expr="worried" L={{ dark: .2 }} /></g>; }, layer: 2 };
   const els: El[] = [...CafeIn(t), CafeTable(-.85, 4.55, phone),
     person('aru', [-.85, 0, 3.95], { t, h: 1.64, face: 0, pose: 'sit', seed: 2, props: () => ({ expr: 'sad', L: { dark: .45, rim: '#ffb860' }, hx: t > 1 && t < 2 ? .5 : 0 }) }),
     person('dias', dOut, { t, h: 1.82, face: goes ? 0 : 180, seed: 1, props: (back: boolean) => ({ expr: 'worried', L: { dark: .55, rim: '#8fc8ff' }, outfit: 'jacket',
