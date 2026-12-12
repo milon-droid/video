@@ -3,7 +3,8 @@
 // крупные выразительные глаза с бликами, современные причёски с бликом и одежда (футболка, бомбер, олимпийка, овершот, кроссовки).
 // Начало координат — центр головы; голова ≈ 230 по высоте при s=1; пояс ≈ y 480; стопы ≈ y 1095 (сидя — ≈ 900).
 import { DB_HAIR, DB_LOR } from './dbhair';
-import React, { useId } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
+import { PROBE, probeLog, effOpacity, rectOf, TextProbe, scanTexts } from '../probe';
 import { blink, clamp, lerp, mix, noise } from '../anim';
 import { ArmRig, ArmSpec } from './arm';
 
@@ -98,6 +99,7 @@ const cap = (ax: number, ay: number, bx: number, by: number, ra: number, rb: num
   return `M${ax + nx * ra},${ay + ny * ra} L${bx + nx * rb},${by + ny * rb} A${rb},${rb} 0 0 0 ${bx - nx * rb},${by - ny * rb} L${ax - nx * ra},${ay - ny * ra} A${ra},${ra} 0 0 0 ${ax + nx * ra},${ay + ny * ra}Z`; };
 
 export const RigDefs: React.FC<{ rim?: string; id?: string }> = ({ rim = '#ffe2b0', id = 'rimLit' }) => (<defs>
+  {PROBE && <TextProbe />}
   {id === 'rimLit' && <><linearGradient id="formL" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset=".35" stopColor="#fff" stopOpacity=".12" /><stop offset=".7" stopColor="#000" stopOpacity=".1" /><stop offset="1" stopColor="#000" stopOpacity=".6" /></linearGradient>
     <linearGradient id="formD" x1="0" y1="1" x2=".2" y2="0"><stop offset="0" stopColor="#fff" stopOpacity=".45" /><stop offset=".45" stopColor="#fff" stopOpacity=".05" /><stop offset="1" stopColor="#000" stopOpacity=".55" /></linearGradient>
  <radialGradient id="footSh"><stop offset="0" stopColor="#000" stopOpacity=".55" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
@@ -393,6 +395,11 @@ export type BodyRig = { hip: [number, number]; neck: [number, number]; lat: [num
 export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: number; expr?: Expr; talk?: boolean; hx?: number; tilt?: number; look?: [number, number];
   L?: Light; arms?: [ArmT?, ArmT?]; seed?: number; glare?: string; lean?: number; outfit?: 'jacket' | 'base'; noBody?: boolean; rimId?: string; pose?: 'stand' | 'sit' | 'crouch'; hv?: number; dbh?: string; bs?: BS; rig?: BodyRig; backView?: boolean }> =
   ({ who, x, y, s = 1, t, expr, talk, hx = 0, tilt = 0, look, L = {}, arms = [], seed = 1, glare, lean = 0, outfit = 'base', noBody, rimId = 'rimLit', pose = 'stand', hv = DIAS_HV, dbh, bs, rig, backView }) => {
+  const pref = useRef<SVGGElement>(null);
+  useEffect(() => { if (!PROBE || !pref.current) return; const sw0 = LOOKS[who].sw; // framecheck: где человек, есть ли тень, какая поза рук
+    const sig = [0, 1].map(i => { const A = arms[i]; const sx = i ? 1 : -1; if (!A) return 'default'; const hx0 = A.hand[0] - (rig ? rig.neck[0] : 0) - sx * sw0 * .84, hy0 = A.hand[1] - (rig ? rig.neck[1] + 18 : 178);
+      return `${A.pose || A.grip || 'relaxed'}:${Math.round(Math.atan2(hy0, hx0) * 57.3 / 45)}:${Math.hypot(hx0, hy0) > 160 ? 1 : 0}${A.item ? ':item' : ''}`; });
+    scanTexts(); probeLog('person', { who, r: rectOf(pref.current), op: +effOpacity(pref.current).toFixed(2), shadow: noBody ? null : rig ? !!rig.shadow : true, sit: rig ? (rig.sit ?? 0) > .5 : pose !== 'stand', body: rig ? 'rig' : pose, sig }); });
   const uid = useId().replace(/:/g, ''); const lt = lightOf(L); const P = LOOKS[who]; const br = Math.sin(t * 2.1 + seed) * 3; const sw = P.sw;
   const jacket = outfit === 'jacket'; const top = jacket ? '#24324F' : P.top; const sleeveC = jacket ? '#24324F' : who === 'alik' ? P.top : P.top;
   const shortSl = P.sleeve === 'short' && !jacket;
@@ -440,7 +447,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
   const [A0, A1] = arms; const front = (A?: ArmT) => A && !A.behind;
   const torso = `M${-sw},${200 + br} Q${-sw - 4},${160 + br} ${-sw * .6},${150 + br} L${sw * .6},${150 + br} Q${sw + 4},${160 + br} ${sw},${200 + br} Q${sw * .9},360 ${sw * .8},480 ${sit ? `Q${sw * 1.1},540 ${sw * 1.02},590 Q${sw * .6},610 ${sw * .3},600 Q0,618 ${-sw * .3},600 Q${-sw * .6},610 ${-sw * 1.02},590 Q${-sw * 1.1},540 ${-sw * .8},480` : `L${sw * .88},580 L${-sw * .88},580 L${-sw * .8},480`} Q${-sw * .9},360 ${-sw},${200 + br}Z`;
   const ov = (i: number, kind: 'legs' | 'arms') => !only || !!rig?.over?.[kind]?.[i];
-  return (<g transform={`translate(${x},${y}) scale(${s}) rotate(${rig ? 0 : lean + (pose === "stand" ? sway * .9 : 0)})`}>
+  return (<g ref={pref} transform={`translate(${x},${y}) scale(${s}) rotate(${rig ? 0 : lean + (pose === "stand" ? sway * .9 : 0)})`}>
     {!noBody && !rig && <ellipse cx={0} cy={sit ? 875 : crouch ? 905 : 1022} rx={sw * 1.5} ry={30} fill="url(#footSh)" />}
     {!noBody && rig?.shadow && rig.part !== 'over' && <ellipse cx={rig.shadow[0]} cy={rig.shadow[1]} rx={rig.shadow[2]} ry={30} fill="url(#footSh)" />}
     <g filter={`url(#${rimId})`}>

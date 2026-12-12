@@ -1,16 +1,18 @@
 #!/bin/bash
 # Одна команда перед сдачей (2026-12-05): прогоняет ВСЕ автопроверки, какие есть у проекта, и печатает
 # только итог. Причина: правила из checks.md забывались — проверки лежали по разным местам.
-#   bash tools/precheck.sh projects/<проект> render/<ролик>.mp4
+#   bash tools/precheck.sh projects/<проект> render/<ролик>.mp4 [композиция Remotion, напр. FD-720]
+#   (с композицией — ещё framecheck по кадрам: одинаковые позы, без тени, предмет за середину, бледные титры)
 # Код выхода 1 — есть ошибки. Пункты «глазами» — в конце, коротко (полный список — knowledge/checks.md).
-P=${1:?проект}; V=$2; R=$(cd "$(dirname "$0")/.." && pwd); bad=0
+P=${1:?проект}; V=$2; C=$3; R=$(cd "$(dirname "$0")/.." && pwd); bad=0
 run() { local name=$1; shift; local out; out=$("$@" 2>&1); local rc=$?
   if grep -q "нет реплик" <<<"$out"; then echo "– $name: нет голоса, пропуск"; return; fi
-  if [ $rc -ne 0 ] || grep -qiE "ОШИБКА|FAIL|\[!\]|OVERFLOW" <<<"$out"; then echo "✗ $name"; { grep -iE "ОШИБКА|FAIL|\[!\]|OVERFLOW|warn" <<<"$out" || tail -3 <<<"$out"; } | head -8; bad=1
-  else echo "✓ $name"; fi; }
+  if [ $rc -ne 0 ] || grep -qiE "ОШИБКА|FAIL|\[!\]|OVERFLOW" <<<"$out"; then echo "✗ $name"; { grep -iE "ОШИБКА|FAIL|\[!\]|OVERFLOW|warn|^внимание" <<<"$out" || tail -3 <<<"$out"; } | head -8; bad=1
+  else echo "✓ $name"; grep "^внимание" <<<"$out" | head -5 | sed 's/^/    /'; fi; }
 if [ -n "$V" ]; then
   run "qa.py (техпараметры, зоны интерфейса)" python3 "$R/tools/qa.py" "$V" --frames 9
   run "check-visibility (тёмные/мелкие планы)" python3 "$R/tools/check-visibility.py" "$V" --step 2
+  run "videocheck (застывший кадр > 2 с, план > 6 с)" python3 "$R/tools/videocheck.py" "$V"
   L=$(ffmpeg -nostats -i "$V" -af ebur128=peak=true -f null - 2>&1 | grep -E "^\s+I:|Peak:" | tail -2 | tr -s ' ' | tr '\n' ' ')
   echo "• громкость: $L (норма I −14 ±1, пик ≤ −1)"
 fi
@@ -25,6 +27,8 @@ if [ -d "$P/remotion/scripts" ]; then ( cd "$P/remotion"
   [ -f scripts/lookcheck.mjs ] && run "lookcheck (герои не похожи друг на друга)" node scripts/lookcheck.mjs
   [ -f scripts/westcheck.mjs ] && run "westcheck («запад» = Атырау/Орал/ЗКО, не сторона Алматы)" node scripts/westcheck.mjs
   [ -f scripts/samecheck.sh ] && run "samecheck (одно место — одна картинка)" bash scripts/samecheck.sh
+  if [ -n "$C" ] && [ -f scripts/framecheck.mjs ]; then REMOTION_TELEMETRY=0 run "framecheck $C (позы, тени, хват, титры)" node scripts/framecheck.mjs "$C" 1.5
+  elif [ -f scripts/framecheck.mjs ]; then echo "– framecheck: не запущен — укажите композицию третьим аргументом"; fi
   run "tsc" npx tsc --noEmit; exit $bad ) || bad=1; fi
 # 2026-12-09: всплывающий текст (Slam/HandT) не повторяет слова реплики — их уже показывают субтитры
 if [ -f "$P/tools/dupcheck.py" ]; then pushd "$P" >/dev/null; run "dupcheck (текст = субтитры)" python3 tools/dupcheck.py; popd >/dev/null; fi

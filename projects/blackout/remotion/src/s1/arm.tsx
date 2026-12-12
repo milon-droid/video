@@ -5,6 +5,7 @@
 // GripAnchor: где лежит предмет и на какой глубине; части кисти глубже предмета рисуются за ним, остальные — перед ним.
 import { NoodleCup } from './props';
 import React from 'react';
+import { PROBE } from '../probe';
 import { clamp, lerp, mix, noise } from '../anim';
 import { Cel, LT } from './rig';
 import { Hand2 } from './hand2';
@@ -177,7 +178,9 @@ export const ArmRig: React.FC<{ A: ArmSpec; sx: number; shoulder: [number, numbe
   // v11: телефон всегда камерой вверх (абсолютный угол корпуса в кадре), если поворот не задан явно
   const absAng = ((ha - 90 + (P.grip?.rot || 0) * sx) % 360 + 540) % 360 - 180;
   const iRot = A.itemRot ?? (A.item === 'phone' && pose === 'phone_grip' ? 180 : A.item === 'phone' && Math.abs(absAng) > 90 ? 180 : 0); // в кулаке камера — со стороны указательного (верх торчит над рукой)
-  const item = item0 && iRot ? <g transform={`rotate(${iRot})`}>{item0}</g> : item0;
+  // framecheck: свой предмет (не из Item) — где точка хвата относительно предмета (0,0 = хват; «за середину» = ошибка)
+  const item1 = item0 && PROBE && typeof A.item !== 'string' ? <g data-fcitem={seed}>{item0}</g> : item0;
+  const item = item1 && iRot ? <g transform={`rotate(${iRot})`}>{item1}</g> : item1;
   const cuffT = .9; const cx = lerp(eX, wX, cuffT), cy = lerp(eY, wY, cuffT);
   return (<g>
     <Cel id={k()} lt={lt} c={skinArm ? skin : sleeve} d={taper(S[0], S[1], eX, eY, r * 1.12, r * 1.06, r * .86)} />
@@ -197,6 +200,7 @@ export const CloseArm: React.FC<{ a: [number, number]; w: [number, number]; r: n
   ({ a, w, r, sleeve, skin, cuff = .45, pose, view, flip = 1, lt, id, item, wrist = 0, children, band, curlAdd }) => {
   const [ax, ay] = a, [wx, wy] = w; const ang = Math.atan2(wy - ay, wx - ax) * 57.3; const cx = lerp(ax, wx, cuff), cy = lerp(ay, wy, cuff); const rw = r * .74;
   const mx = lerp(cx, wx, .58), my = lerp(cy, wy, .58);
+  const itemP = item && PROBE ? <g data-fcitem={id}>{item}</g> : item; // framecheck: точка хвата относительно предмета (probe.tsx)
   return (<g>
     <Cel id={id + 's'} lt={lt} c={skin} d={taper(cx, cy, wx, wy, r * .86, r * .8, rw, .4)} />
     {/* рукав: начало далеко за кадром, край манжеты — плоский овал (отверстие в ракурсе), а не шар */}
@@ -205,5 +209,5 @@ export const CloseArm: React.FC<{ a: [number, number]; w: [number, number]; r: n
     <ellipse cx={cx} cy={cy} rx={r * .28} ry={r * .97} transform={`rotate(${ang},${cx},${cy})`} fill="none" stroke={lt.sh(sleeve)} strokeWidth={r * .05} opacity={.8} />
     <g transform={`translate(${mx},${my}) rotate(${ang})`}>{band && <><rect x={-r * .42} y={-r * .9} width={r * .84} height={r * 1.8} rx={r * .2} fill={band} />
       <rect x={-r * .42} y={-r * .9} width={r * .84} height={r * .12} fill="#fff" opacity={.08} /></>}<g transform="rotate(-90)">{children}</g></g>
-    <g transform={`translate(${wx},${wy}) rotate(${ang - 90 + wrist})`}><HandX pose={pose} view={view} flip={flip} k={r / 28 * .92} lt={lt} skin={skin} item={item} detail curlAdd={curlAdd} abs={ang - 90 + wrist} /></g>
+    <g transform={`translate(${wx},${wy}) rotate(${ang - 90 + wrist})`}><HandX pose={pose} view={view} flip={flip} k={r / 28 * .92} lt={lt} skin={skin} item={itemP} detail curlAdd={curlAdd} abs={ang - 90 + wrist} /></g>
   </g>); };
