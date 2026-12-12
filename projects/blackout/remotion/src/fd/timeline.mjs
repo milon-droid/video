@@ -3,6 +3,8 @@
 import { REAL, S2 } from '../s2/timeline.mjs';
 export const CAP = { // v2 (2026-12-12): эхо смеха, записка «Спасибо, Диас», Нурсултан берёт позор
   n1: ['nar', 'Эту записку он носит {семь лет}.'],
+  a0: ['aruK', 'Он почти {решил}.'],
+  n0: ['nar', 'Смеялся весь класс. {Кроме неё.}'],
   n2: ['nar', 'Она первая сказала ему {спасибо}.'],
   t1: ['teach', 'Это Нурсултан. Приехал {из Узбекистана}.'],
   n3: ['nar', 'Так у Диаса появился {друг}.'],
@@ -27,6 +29,7 @@ export const ECHO = [['dnotme', .2, 2.4], ['decho', .3, 1.6], ['dchat', 2.6, 1.3
 // [план, мин. длительность, реплики, звуки, инфо]
 export const SPEC = [
   ['dhook', 3.8, [['n1', 1.6]], [[0, 'room', .3, { dur: 3.8 }], [1.7, 'foley-paper', .5]], {}],
+  ['dboard', 6.0, [['a0', 2.7], ['n0', AF('a0', .3)]], [[0, 'classroom', .3, { dur: 6 }], [.4, 'writing-chalk-write', .5], [1.1, 'writing-chalk-tick', .7], [1.3, 'crowdLaugh', .45, { dur: 1.5 }], [2.6, 'writing-chalk-write', .5], [3.4, 'writing-chalk-draw', .5]], {}],
   ['dyard', 6.0, [], [[0, 'rain', .6, { dur: 6 }], [0, 'thunder', .3], [2.2, 'umbrella', .6], [3.0, 'run', .5, { dur: 2.4 }]], {}],
   ['dnote', 4.2, [['n2', 1.6]], [[0, 'classroom', .3, { dur: 4.2 }], [.6, 'foley-paper', .6], [2.0, 'foley-paper', .4]], {}],
   ['dnew', 5.6, [['t1', .3], ['n3', AF('t1', .4)]], [[0, 'bell', .4], [.8, 'crowdLaugh', .25, { dur: 1.4 }], [3.6, 'foley-wood-scrape', .5]], {}],
@@ -68,8 +71,8 @@ const LIB = { room: 'oc-AMBHome_RoomTone_LOOP_01', 'foley-paper': 'writing-scrib
   notif: 'phone-vibrate-table', kettle: 'bsb-kettle-electric', birds: 'oc-AMBForst_ForestBirds_OS_01', steps: 'oc-FEETHmn_ShoeConcreteWalk_OS_01', 'oc-AMBRoom_RoomToneQuiet_OS_01': 'oc-AMBHome_RoomTone_LOOP_01' };
 export const CUES = []; const S = id => SHOT[id].a;
 const music = (file, t0, t1, gain, from = 0, fout = .8, fin = .4) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain, from, dur: +(t1 - t0).toFixed(2), fin, fout, voice: false });
-music('m-blackout.wav', 0, S('dyard') + .3, .35, 20, .6, .2);
-music('m-lofi.wav', S('dyard'), S('dread'), .3, 8, .4, .8);
+music('m-blackout.wav', 0, S('dboard') + .3, .35, 20, .6, .2);
+music('m-lofi.wav', S('dboard'), S('dread'), .3, 8, .4, .8);
 music('m-lofi.wav', S('dchat'), S('dnow'), .28, 40, 1.0, .8);
 music('m-blackout.wav', S('dnow'), DUR, .35, 46, 1.2, .6);
 // эхо смеха — тот же смех класса, громче и «в голове» (без фона)

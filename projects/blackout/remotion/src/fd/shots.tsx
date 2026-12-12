@@ -214,7 +214,7 @@ export const DYard: React.FC<ShotP> = ({ t }) => { const cam: CamT = { x: -.4, y
         arms: give ? [{ hand: [-90, 430], pose: 'relaxed' }, { hand: [-60, 300], pose: 'open_palm' }] : [{ hand: [-90, 430], pose: 'relaxed' }, { hand: [60, 250], pose: 'fist', item: <Umbrella />, itemUpright: true } as any] }) })];
   return <AbsoluteFill><Svg bg="#5A6A80"><defs><linearGradient id="skyR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4A5468" /><stop offset="1" stopColor="#8A98AC" /></linearGradient></defs>
     <rect width={1080} height={1920} fill="url(#skyR)" /><Scene3 cam={cam} els={els} /><SchoolSign cam={cam} /><Rain t={t} n={170} o={.6} /><Leaves t={t} n={8} /></Svg>
-    <Title t={t} a={.3} b={2.4} top={200}>7 «Б» · КАЛКАМАН · 2019</Title></AbsoluteFill>; };
+    <Title t={t} a={.3} b={2.4} top={200}>ОКТЯБРЬ · ЛИВЕНЬ</Title></AbsoluteFill>; };
 
 // ── 3. Класс, утро: на парте — зонт и жёлтая записка «Спасибо, Диас 🙂»; он прячет её в пенал и улыбается, она у окна — тоже ──
 export const DNote: React.FC<ShotP> = ({ t, T }) => { if (t < 1.7) { const cam: CamT = { x: -.3, y: 1.75, z: lerp(3.9, 4.05, t / 1.7), yaw: 0, pitch: -62, f: 1300, cy: 960 };
@@ -259,4 +259,23 @@ export const DArbat: React.FC<ShotP> = ({ t, T }) => { if (t > 5.0) return <DCaf
   return <AbsoluteFill><Svg bg="#0e1220"><Scene3 cam={cam} els={els} /><CafeSign cam={cam} /><Rain t={t} n={190} o={.55} /></Svg>
     <Title t={t} a={.1} b={2.6} top={200}>15 НОЯБРЯ · АРБАТ</Title></AbsoluteFill>; };
 
-export const MAP: Record<string, React.FC<ShotP>> = { dyard: DYard, dnote: DNote, dtease: DTease, decho: DEcho, darbat: DArbat, dhook: DHook, dcard: DCard, dchat: DChatY, dprom: DProm, dlist: DList, datrium: DAtrium, dcafe: DCafe, dnow: DNow, dchalk: DChalk, dnew: DNew, dwin: DWin, dread: DRead, dnotme: DNotMe, dmine: DMine };
+// ── 2. Почему он влюбился: Диас у доски замер, мел сломался, класс хихикает — Аружан выходит и спокойно дописывает: «Он почти решил.» ──
+export const DBoard: React.FC<ShotP> = ({ t, T }) => { const R = t > 1.1 && t < 2.3; /* обратный план: класс ржёт */ const cam: CamT = R ? { x: -.6, y: 1.55, z: 9.0, yaw: 180, pitch: -6, f: lerp(1100, 1180, t - 1.1), cy: 860 } : { x: -.1, y: 1.35, z: lerp(6.2, 6.7, t / 6), yaw: 0, pitch: 2, f: 1400, cy: 1000 };
+  const B = t > 2.3, turn = t > 4.0; const lk: any = { expr: t > 1.1 && t < 3 ? 'grin' : 'neutral', hx: .3, P: { tilt: R ? Math.sin(t * 18) * 4 : 0 } };
+  const kids = K(T, { diasK: { pose: 'stand', props: undefined } as any, aruK: { pose: 'stand' } as any, timur: { expr: t > 1.1 && t < 3 ? 'grin' : 'neutral', hx: -.6 }, k1: lk, k2: lk, k3: lk, k4: lk, k5: lk, k6: lk }, false)
+    .filter(k => k.who !== 'diasK' && k.who !== 'aruK');
+  const els: El[] = [...Classroom(t, kids, { sun: .8 }),
+    person('diasK', [-.75, 0, 9.35], { t, h: 1.55, face: 180, seed: 1, props: () => ({ expr: B ? (turn ? 'hope' : 'shock') : 'worried', L: DAY, hx: B ? .55 : 0, look: B ? [.6, 0] : [0, .2], bs: { blush: t > 1.1 ? .8 : 0, sweat: t > 1 && t < 2.6 ? .6 : 0 },
+      arms: [{ hand: [-90, 430], pose: 'relaxed' }, { hand: [120, t < 1.1 ? 200 : 330], pose: 'pinch', item: <rect x={-4} y={-30} width={8} height={t < 1.1 ? 40 : 18} rx={3} fill="#F4F4EC" /> }] }) })];
+  if (B) els.push(person('aruK', [.05, 0, 9.45], { t, h: 1.52, face: turn ? 180 : 0, seed: 2, props: (back: boolean) => ({ expr: 'smile', talk: talking('aruK', T), L: DAY, hx: turn ? -.5 : 0, look: [-.6, 0],
+    arms: back ? [{ hand: [100, Math.sin(t * 14) * 15 + 60], pose: 'pinch' }, { hand: [-90, 430], pose: 'relaxed' }] : [{ hand: [-90, 430], pose: 'relaxed' }, { hand: [90, 430], pose: 'relaxed' }] }) }));
+  const w1 = ease(t, .1, .9), w2 = ease(t, 2.6, 3.8);
+  return <AbsoluteFill><Svg bg="#cfd9c8"><Scene3 cam={cam} els={els} />
+    {!R && <OnPlane cam={cam} o={[.45, 2.02, RD - .07]} u={[2.15, 2.02, RD - .07]} v={[.45, .95, RD - .07]} w={340} h={214}>
+      <text x={10} y={60} fontFamily="Rub" fontWeight={500} fontSize={36} fill="#F4F4EC" style={{ fontStyle: 'italic' }}>3x + 7 = 22</text>
+      <defs><clipPath id="bw1"><rect width={340 * w1} height={214} /></clipPath><clipPath id="bw2"><rect width={340 * w2} height={214} /></clipPath></defs>
+      <text x={10} y={112} fontFamily="Rub" fontWeight={500} fontSize={32} fill="#F4F4EC" clipPath="url(#bw1)" style={{ fontStyle: 'italic' }}>3x = 22 − 7 = 15</text>
+      <text x={10} y={164} fontFamily="Rub" fontWeight={500} fontSize={36} fill="#FFE9A8" clipPath="url(#bw2)" style={{ fontStyle: 'italic' }}>x = 5 ✓</text></OnPlane>}
+    <Dust t={t} box={[0, 200, 500, 1200]} /></Svg><Title t={t} a={.2} b={2.2} top={200}>7 «Б» · КАЛКАМАН · 2019</Title></AbsoluteFill>; };
+
+export const MAP: Record<string, React.FC<ShotP>> = { dboard: DBoard, dyard: DYard, dnote: DNote, dtease: DTease, decho: DEcho, darbat: DArbat, dhook: DHook, dcard: DCard, dchat: DChatY, dprom: DProm, dlist: DList, datrium: DAtrium, dcafe: DCafe, dnow: DNow, dchalk: DChalk, dnew: DNew, dwin: DWin, dread: DRead, dnotme: DNotMe, dmine: DMine };
