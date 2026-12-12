@@ -69,6 +69,17 @@ export const Classroom = (t: number, kids: Kid[], o: { sun?: number; extra?: El[
   [3, 6.5].forEach(z => [-1.6, 1.6].forEach(x => E.push(...box(x - .6, x + .6, RH - .05, RH, z - .08, z + .08, { top: '#DDD', front: '#F4F4F0', side: '#E8E8E4' }).map(f => ({ ...f, layer: 0 })))));
   // учительский стол
   E.push(group([2.4, .5, 8.9], box(1.6, 3.2, .72, .78, 8.6, 9.2, { top: '#9A6A40', front: '#7A5030', side: '#6A4428' }).concat(box(1.62, 3.18, 0, .72, 9.15, 9.2, { top: '#7A5030', front: '#6A4428', side: '#5A3820' }), [rect('y', .785, 2.0, 2.5, 8.7, 9.0, '#2A3A6A'), rect('y', .786, 2.7, 3.0, 8.75, 8.95, '#F0E8D8')]) as any));
+  // детали (v2): часы над доской, глобус, рюкзаки у парт, вешалка с куртками, книжный шкаф сзади
+  const ang = t * .5; E.push({ k: 'f', pts: Array.from({ length: 24 }, (_, j) => [3.0 + Math.cos(j / 24 * 6.28) * .26, 2.65 + Math.sin(j / 24 * 6.28) * .26, RD - .012] as V3), fill: '#F4F2EC', stroke: '#2A2A30', sw: 3, layer: 0 } as Face3,
+    quad([3.0, 2.65, RD - .014], [3.0 + Math.sin(ang) * .2, 2.65 + Math.cos(ang) * .2, RD - .014], [3.0 + Math.sin(ang) * .2 + .01, 2.65 + Math.cos(ang) * .2, RD - .014], [3.01, 2.65, RD - .014], '#222', { layer: 0, stroke: '#222', sw: 2 }),
+    quad([3.0, 2.65, RD - .014], [3.12, 2.72, RD - .014], [3.13, 2.71, RD - .014], [3.01, 2.64, RD - .014], '#222', { layer: 0, stroke: '#222', sw: 3 }));
+  E.push(group([2.75, 1, 8.9], [{ k: 'f', pts: Array.from({ length: 16 }, (_, j) => [2.75 + Math.cos(j / 16 * 6.28) * .16, .98 + Math.sin(j / 16 * 6.28) * .16, 8.9] as V3), fill: '#3A7AC8' } as Face3,
+    { k: 'f', pts: [[2.68, 1.02, 8.89], [2.78, 1.08, 8.89], [2.82, .95, 8.89], [2.72, .92, 8.89]], fill: '#5AA04A' } as Face3, ...box(2.73, 2.77, .78, .82, 8.88, 8.92, { top: '#8A6A3A', front: '#8A6A3A', side: '#6A4A2A' })] as any));
+  [[0, 0, '#2A5A9A'], [1, 2, '#6A2A6A'], [2, 1, '#2A7A5A'], [0, 3, '#B8682A'], [2, 3, '#3A3A3A'], [1, 0, '#8A2A2A']].forEach(([c, r, col]) => { const x = COLS[c as number] + .64, z = ROWS[r as number] + .2;
+    E.push(group([x, .4, z], [...box(x, x + .12, .3, .62, z - .14, z + .14, { top: col as string, front: col as string, side: '#00000055' }), rect('x', x + .121, z - .1, z + .1, .35, .5, '#00000033')] as any)); });
+  for (let i = 0; i < 7; i++) { const x = -3.4 + i * .45; E.push(...box(x, x + .04, 1.7, 1.74, .01, .12, { top: '#888', front: '#999', side: '#777' }).map(f => ({ ...f, layer: 0 })), rect('z', .02 + i * .001, x - .14, x + .18, 1.0, 1.72, ['#3A4A6A', '#8A3A3A', '#4A6A3A', '#2A2A2A', '#7A6A4A', '#5A3A6A', '#3A6A7A'][i], { layer: 0 })); }
+  E.push(...box(1.6, 3.6, 0, 2.0, .01, .4, { top: '#7A5A3A', front: '#8A6A48', side: '#6A4A2A' }));
+  [.4, .9, 1.4].forEach(y => { for (let i = 0; i < 10; i++) { const x = 1.7 + i * .18; E.push(rect('z', .41, x, x + .14, y, y + .32 - (i % 3) * .05, ['#C83A3A', '#3A6AB0', '#E8C050', '#3A8A5A', '#E8E4DC'][i % 5])); } });
   // парты, стулья, дети
   COLS.forEach((_, c) => ROWS.forEach((__, r) => { E.push(desk(c, r, t)); [0, 1].forEach(sd => E.push(chair(seatPos(c, r, sd)))); }));
   kids.forEach(k => { const p = seatPos(k.seat[0], k.seat[1], k.seat[2]); const at: V3 = k.pose === 'stand' ? [p[0] + (k.dx || 0), 0, p[2] - .15] : [p[0] + (k.dx || 0), 0, p[2] + .08];

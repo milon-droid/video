@@ -1,42 +1,47 @@
 // «Блэкаут» · филлер «Одна галочка» (Диас и Аружан, 7 «Б» → КБТУ → 20:03). Сценарий — projects/blackout/f-dias.md.
 // Машинерия как в s2/filler.mjs: SPEC → SHOTS, VO, CAPS, CUES. Голоса пока нет — длительность реплик по словам.
 import { REAL, S2 } from '../s2/timeline.mjs';
-export const CAP = {
-  n1: ['nar', 'Эти два предложения он носил в себе {с седьмого класса}.'],
+export const CAP = { // v2 (2026-12-12): эхо смеха, записка «Спасибо, Диас», Нурсултан берёт позор
+  n1: ['nar', 'Эту записку он носит {семь лет}.'],
+  n2: ['nar', 'Она первая сказала ему {спасибо}.'],
   t1: ['teach', 'Это Нурсултан. Приехал {из Узбекистана}.'],
-  m1: ['timur', 'Кандас…'],
-  n2: ['nar', 'Так у Диаса появился {единственный друг}.'],
-  n3: ['nar', 'А смотрел он всегда {в одну сторону}.'],
-  n4: ['nar', 'Четырнадцатое февраля. {Без подписи.}'],
-  m2: ['timur', 'О-о! «Ты лучше всех»! {Чей почерк, а?!}'],
+  n3: ['nar', 'Так у Диаса появился {друг}.'],
+  n4: ['nar', 'Ответить он решился {через полгода}.'],
+  m2: ['timur', '«Ты лучше всех»! {Кто этот лох, а?!}'],
   d1: ['diasK', 'Не моё.'],
   u1: ['nurK', 'Моё.'],
-  n5: ['nar', 'С того дня он отвечал ей {одним словом}.'],
+  u3: ['nurK', 'Забей. {Мне не привыкать.}'],
+  n5: ['nar', 'С тех пор этот смех звучал в нём каждый раз, когда он хотел сказать {больше одного слова}.'],
   u2: ['nurP', 'Иди, {тормоз!}'],
-  n6: ['nar', 'Признаться не смог. Зато поступил {туда же, куда она}.'],
-  n7: ['nar', 'Для всех он стал уверенным. {Кроме неё.}'],
-  n8: ['nar', 'Сегодня она снова ждёт его {в том же кафе}.'],
+  n6: ['nar', 'Сказать не смог. Зато пошёл {за ней}.'],
+  a1: ['aru', 'Диас?! {Ты тоже здесь?!}'],
+  n7: ['nar', 'Для всех — уверенный. {Кроме неё.}'],
+  n8: ['nar', 'Сегодня она ждёт его {в том же кафе}.'],
   d2: ['dias', 'В этот раз — {дойду}.'],
 };
 const nw = id => CAP[id][1].split(/\s+/).filter(w => w && w !== '—').length;
 export const D = Object.fromEntries(Object.keys(CAP).map(id => [id, +(0.55 + 0.3 * nw(id)).toFixed(2)]));
 const AF = (id, gap = .2) => ['after', id, gap];
-// [план, мин. длительность, реплики [[id, сдвиг]], звуки [[сдвиг, id, громкость, доп]], инфо]
+// эхо смеха (фишка): [план, сдвиг, длина] — смех класса + серый кадр с лицами смеющихся
+export const ECHO = [['dnotme', .2, 2.4], ['decho', .3, 1.6], ['dchat', 2.6, 1.3], ['dprom', 1.4, 1.2], ['darbat', 1.6, 1.4]];
+// [план, мин. длительность, реплики, звуки, инфо]
 export const SPEC = [
-  ['dhook', 3.2, [['n1', .3]], [[0, 'oc-AMBRoom_RoomToneQuiet_OS_01', .3, { dur: 3.2 }], [.4, 'foley-paper-touch', .2]], { clock: '20:03', net: 0 }],
-  ['dchalk', 2.2, [], [[.1, 'foley-paper-slide', .6], [1.4, 'bell', .5]], {}],
-  ['dnew', 5.0, [['t1', .3], ['m1', AF('t1', .1)], ['n2', AF('m1', .3)]], [[0, 'crowdLaugh', .25, { dur: 1.2 }], [3.1, 'foley-wood-scrape', .5]], {}],
-  ['dwin', 3.4, [['n3', .4]], [[0, 'birds', .2, { dur: 4 }], [.8, 'foley-paper-touch', .4]], {}],
-  ['dcard', 3.6, [['n4', .5]], [[.3, 'foley-scissors', .6], [1.8, 'foley-pen', .5]], {}],
-  ['dread', 4.6, [['m2', .3]], [[0, 'crowdLaugh', .45, { dur: 3 }], [1.6, 'whistle', .4]], {}],
-  ['dnotme', 3.0, [['d1', .9]], [[0, 'heartbeat', .3, { dur: 2.5 }]], {}],
-  ['dmine', 4.2, [['u1', .3]], [[.2, 'foley-wood-scrape', .4], [.9, 'crowdLaugh', .5, { dur: 2.6 }]], {}],
-  ['dchat', 4.0, [['n5', .4]], [[.6, 'keyboard-letter-soft', .4], [1.6, 'keyboard-letter-soft', .4], [2.6, 'keyboard-letter-soft', .4]], {}],
-  ['dprom', 4.2, [['u2', 2.2]], [[0, 'waltz', .25, { dur: 4.2 }], [0, 'crowdMurmur', .25, { dur: 4.2 }]], {}],
-  ['dlist', 4.2, [['n6', .3]], [[.5, 'click-clip-medium', .5], [2.2, 'click-clip-medium', .5], [0, 'kettle', .25, { dur: 4 }]], {}],
-  ['datrium', 3.6, [['n7', .3]], [[0, 'crowdMurmur', .3, { dur: 3.6 }], [.4, 'steps', .3, { dur: 2 }]], {}],
-  ['dcafe', 4.8, [], [[0, 'rain', .4, { dur: 5.2 }], [.6, 'cups', .3], [3.9, 'notif', .5]], {}],
-  ['dnow', 4.2, [['n8', .2], ['d2', AF('n8', .35)]], [[0, 'oc-AMBRoom_RoomToneQuiet_OS_01', .3, { dur: 4.2 }], [2.9, 'zipper', .6]], { clock: '20:04', net: 0 }],
+  ['dhook', 3.8, [['n1', 1.6]], [[0, 'room', .3, { dur: 3.8 }], [1.7, 'foley-paper', .5]], {}],
+  ['dyard', 6.0, [], [[0, 'rain', .6, { dur: 6 }], [0, 'thunder', .3], [2.2, 'umbrella', .6], [3.0, 'run', .5, { dur: 2.4 }]], {}],
+  ['dnote', 4.2, [['n2', 1.6]], [[0, 'classroom', .3, { dur: 4.2 }], [.6, 'foley-paper', .6], [2.0, 'foley-paper', .4]], {}],
+  ['dnew', 5.6, [['t1', .3], ['n3', AF('t1', .4)]], [[0, 'bell', .4], [.8, 'crowdLaugh', .25, { dur: 1.4 }], [3.6, 'foley-wood-scrape', .5]], {}],
+  ['dcard', 4.4, [['n4', .4]], [[.3, 'foley-scissors', .6], [.7, 'foley-scissors', .5], [1.9, 'foley-pen', .5], [3.2, 'erase', .6]], {}],
+  ['dread', 5.0, [['m2', .3]], [[0, 'crowdLaugh', .5, { dur: 4.6 }], [1.8, 'whistle', .4]], {}],
+  ['dnotme', 3.2, [['d1', 1.4]], [[0, 'heartbeat', .35, { dur: 3 }]], {}],
+  ['dmine', 4.2, [['u1', .4]], [[.2, 'foley-wood-scrape', .4], [1.0, 'crowdLaugh', .5, { dur: 3 }]], {}],
+  ['dtease', 4.6, [['u3', 2.3]], [[0, 'wind', .3, { dur: 4.6 }], [0, 'crowdLaugh', .3, { dur: 1.8 }], [.9, 'splash', .6]], {}],
+  ['decho', 5.6, [['n5', .3]], [[0, 'heartbeat', .2, { dur: 5 }]], {}],
+  ['dchat', 6.2, [], [[.3, 'typing', .4, { dur: 2.1 }], [4.0, 'typing', .3, { dur: .4 }], [4.7, 'send', .5]], {}],
+  ['dprom', 6.6, [['u2', 3.2]], [[0, 'crowdMurmur', .3, { dur: 6.6 }], [4.6, 'birdsDawn', .3, { dur: 2 }]], {}],
+  ['dlist', 4.6, [['n6', .4]], [[.5, 'click-clip-medium', .5], [2.4, 'click-clip-medium', .5], [3.8, 'click-clip-medium', .5], [0, 'kettle', .25, { dur: 4 }]], {}],
+  ['datrium', 6.0, [['a1', 2.0], ['n7', AF('a1', .4)]], [[0, 'traffic', .3, { dur: 2 }], [2, 'crowdMurmur', .3, { dur: 4 }], [2.1, 'steps', .3, { dur: 2 }]], {}],
+  ['darbat', 6.6, [], [[0, 'rain', .5, { dur: 6.6 }], [.4, 'steps', .3, { dur: 1 }], [3.4, 'steps', .4, { dur: 1.6 }], [5.4, 'notif', .6]], {}],
+  ['dnow', 7.4, [['n8', 1.0], ['d2', AF('n8', .5)]], [[0, 'room', .3, { dur: 7.4 }], [.6, 'foley-paper', .5], [3.9, 'zipper', .7]], { clock: '20:04', net: 0 }],
 ];
 export const SHOTS = []; export const VO = []; let at = 0;
 for (const [id, min, vo, cues, info] of SPEC) {
@@ -56,21 +61,23 @@ for (const v of VO) {
 for (let i = 0; i < CAPS.length - 1; i++) CAPS[i].b = Math.min(CAPS[i].b, CAPS[i + 1].a - .02);
 // звук: свои записи (assets/sfx/fd, CC0, CREDITS.md) + библиотека (lib). Музыка: тёплая lofi под флешбек, тема мира (blackout) — в настоящем.
 const FD = 'projects/blackout/assets/sfx/fd/', M = 'projects/blackout/assets/music/';
-const FILES = { bell: ['school-bell-c4fd63.mp3', .3, 2.0, .5], crowdLaugh: ['r08-33-pre-teens-talking-and-laughing-101c58.mp3', 3, 3, 1.4], classroom: ['school-classroom-ambience-d12163.mp3', 10, 4, 1.0],
+const FILES = { wind: ['rain-heavy-close-to-window-to-05-3f1ee1.mp3', 20, 4, .3], traffic: ['people-talking-at-cafe-ambience-477037.mp3', 90, 2, .8], run: ['writing-on-paper-011678.mp3', 0, .1, 0], bell: ['school-bell-c4fd63.mp3', .3, 2.0, .5], crowdLaugh: ['r08-33-pre-teens-talking-and-laughing-101c58.mp3', 3, 3, 1.4], classroom: ['school-classroom-ambience-d12163.mp3', 10, 4, 1.0],
   cups: ['people-talking-at-cafe-ambience-477037.mp3', 30, 5, .9], crowdMurmur: ['people-talking-at-cafe-ambience-477037.mp3', 60, 4, 1.2], rain: ['rain-heavy-close-to-window-to-05-3f1ee1.mp3', 4, 5, .9],
   zipper: ['zipper-13df73.mp3', .2, 1.2, 1.2], 'foley-pen': ['writing-on-paper-011678.mp3', 2, 1.6, 1.4] };
-const LIB = { 'foley-paper-slide': 'writing-chalk-write', 'foley-scissors': 'props-scissors', 'foley-wood-scrape': 'foley-wood-slide', heartbeat: 'bsb-heartbeat-slow', whistle: 'swish-medium',
+const LIB = { room: 'oc-AMBHome_RoomTone_LOOP_01', 'foley-paper': 'writing-scribble', erase: 'writing-eraser', typing: 'keyboard-letter-soft', send: 'swipe-fast-soft', splash: 'props-splash', birdsDawn: 'oc-AMBForst_ForestBirds_OS_02', umbrella: 'foley-fabric-slide', thunder: 'cinematic-thunder-big', 'foley-paper-slide': 'writing-chalk-write', 'foley-scissors': 'props-scissors', 'foley-wood-scrape': 'foley-wood-slide', heartbeat: 'bsb-heartbeat-slow', whistle: 'swish-medium',
   notif: 'phone-vibrate-table', kettle: 'bsb-kettle-electric', birds: 'oc-AMBForst_ForestBirds_OS_01', steps: 'oc-FEETHmn_ShoeConcreteWalk_OS_01', 'oc-AMBRoom_RoomToneQuiet_OS_01': 'oc-AMBHome_RoomTone_LOOP_01' };
 export const CUES = []; const S = id => SHOT[id].a;
 const music = (file, t0, t1, gain, from = 0, fout = .8, fin = .4) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain, from, dur: +(t1 - t0).toFixed(2), fin, fout, voice: false });
-music('m-blackout.wav', 0, S('dchalk') + .3, .35, 20, .6, .2);
-music('m-lofi.wav', S('dchalk'), S('dread'), .3, 8, .4, .8);
+music('m-blackout.wav', 0, S('dyard') + .3, .35, 20, .6, .2);
+music('m-lofi.wav', S('dyard'), S('dread'), .3, 8, .4, .8);
 music('m-lofi.wav', S('dchat'), S('dnow'), .28, 40, 1.0, .8);
 music('m-blackout.wav', S('dnow'), DUR, .35, 46, 1.2, .6);
+// эхо смеха — тот же смех класса, громче и «в голове» (без фона)
+ECHO.forEach(([id, o, d]) => CUES.push({ t: +(S(id) + o).toFixed(2), type: 'file', path: FD + 'r08-33-pre-teens-talking-and-laughing-101c58.mp3', gain: .9, from: 5, dur: d, fin: .3, fout: .4, voice: false }));
 SHOTS.forEach(s => s.cues.forEach(([o, snd, gain, ex]) => { const t = +(s.a + o).toFixed(3); const d = ex?.dur;
   if (FILES[snd]) { const [f, from, len, k] = FILES[snd]; return CUES.push({ t, type: 'file', path: FD + f, gain: +(gain * k).toFixed(3), from, dur: d || len, fin: .05, fout: .3, voice: false }); }
-  if (snd === 'waltz') return; // под выпускным уже идёт lofi
+  if (snd === 'run') return;
   CUES.push({ t, type: 'lib', id: LIB[snd] || snd, gain, ...(d ? { dur: d } : {}) }); }));
 // школьный фон под всеми планами в классе
-CUES.push({ t: S('dchalk'), type: 'file', path: FD + FILES.classroom[0], gain: .25, from: 10, dur: +(S('dcard') - S('dchalk')).toFixed(2), fin: .3, fout: .3, voice: false });
-CUES.push({ t: S('dread'), type: 'file', path: FD + FILES.classroom[0], gain: .2, from: 40, dur: +(S('dchat') - S('dread')).toFixed(2), fin: .3, fout: .5, voice: false });
+CUES.push({ t: S('dnote'), type: 'file', path: FD + FILES.classroom[0], gain: .25, from: 10, dur: +(S('dcard') - S('dnote')).toFixed(2), fin: .3, fout: .3, voice: false });
+CUES.push({ t: S('dread'), type: 'file', path: FD + FILES.classroom[0], gain: .2, from: 40, dur: +(S('dtease') - S('dread')).toFixed(2), fin: .3, fout: .5, voice: false });
