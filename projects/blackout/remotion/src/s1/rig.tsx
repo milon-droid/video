@@ -7,7 +7,7 @@ import React, { useId } from 'react';
 import { blink, clamp, lerp, mix, noise } from '../anim';
 import { ArmRig, ArmSpec } from './arm';
 
-export type Who = 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'mama' | 'alish' | 'drv' | 'c1' | 'c2' | 'c3' | 'c4' | 'babu' | 'thief' | 'tour1' | 'tour2' | 'cond' | 'kid' | 'clerk' | 'waiter' | 'dad' | 'wash' | 'melon';
+export type Who = 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'mama' | 'alish' | 'drv' | 'c1' | 'c2' | 'c3' | 'c4' | 'babu' | 'thief' | 'tour1' | 'tour2' | 'cond' | 'kid' | 'clerk' | 'waiter' | 'dad' | 'wash' | 'melon' | 'diasK' | 'aruK' | 'nurK' | 'timur' | 'teach' | 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'k6' | 'diasP' | 'aruP' | 'nurP';
 export type Expr = 'neutral' | 'smile' | 'grin' | 'worried' | 'shock' | 'focus' | 'sad' | 'hope' | 'annoyed';
 export type Light = { dark?: number; tv?: number; rim?: string; dir?: [number, number] };
 type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean; adult?: boolean;
@@ -53,6 +53,22 @@ export const LOOKS: Record<Who, LookT> = {
   dad: { skin: '#C89068', hair: '#1A1410', hair2: '#6A6A6A', iris: '#2A1A10', sw: 134, jaw: 1.05, adult: true, old: true, style: 'buzz', stache: '#3A3430', top: '#5A4A3A', top2: '#8A7A60', sleeve: 'long', pants: '#2A2620', shoe: '#2A2018', sole: '#111' },
   wash: { skin: '#D0986C', hair: '#1A1410', hair2: '#4A3424', iris: '#2A1A10', sw: 118, jaw: .95, adult: true, style: 'buzz', hat: 'cap', top: '#2A4A8A', top2: '#E8C83A', sleeve: 'long', pants: '#2A4A8A', shoe: '#222', sole: '#111' },
   melon: { skin: '#D8A47C', hair: '#2A1A12', hair2: '#6A4A30', iris: '#3A2414', sw: 112, jaw: .86, fem: true, adult: true, style: 'scarf', top: '#6A2A5A', top2: '#E8C8A0', sleeve: 'long', pants: '#3A2A3A', shoe: '#222', sole: '#111' },
+  // филлер «Одна галочка» (2026-12-12): 7 «Б», 2019 — дети 13 лет (adult нет → круглее лицо), школьная форма Казахстана (тёмно-синий пиджак, белое)
+  diasK: { skin: '#F3D2B6', hair: '#1A1512', hair2: '#6E5240', iris: '#3A2414', sw: 104, jaw: .74, hairAs: 'dias', top: '#1E2E52', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#1A1A1E', sole: '#111' },
+  aruK: { skin: '#F2CBA8', hair: '#4A2416', hair2: '#C8844A', iris: '#3E7A4A', sw: 88, jaw: .68, fem: true, hairAs: 'aru', top: '#F6F2EE', top2: '#1E2E52', sleeve: 'long', pants: '#1E2E52', shoe: '#1A1A1E', sole: '#111' },
+  nurK: { skin: '#B98258', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 108, jaw: .8, style: 'buzz', top: '#2C3440', top2: '#E8E4DA', sleeve: 'long', pants: '#2C3440', shoe: '#3A3028', sole: '#1A1410', pack: '#4A4030' },
+  timur: { skin: '#E8BC94', hair: '#2A1A10', hair2: '#7A5030', iris: '#3A2414', sw: 106, jaw: .78, style: 'spiky', top: '#F4F2EC', top2: '#1E2E52', sleeve: 'long', pants: '#1E2E52', shoe: '#E8E8E8', sole: '#888' },
+  teach: { skin: '#E6B48E', hair: '#3A2620', hair2: '#9A8A80', iris: '#3A2414', sw: 104, jaw: .86, fem: true, adult: true, glasses: true, style: 'bun', top: '#7A4A5A', top2: '#EDE4D8', sleeve: 'long', pants: '#2E2A30', shoe: '#2A2020', sole: '#111' },
+  k1: { skin: '#F0C8A4', hair: '#1A1210', hair2: '#5A3A24', iris: '#2A1A10', sw: 90, jaw: .68, fem: true, style: 'braid', top: '#F6F2EE', top2: '#1E2E52', sleeve: 'long', pants: '#1E2E52', shoe: '#222', sole: '#111' },
+  k2: { skin: '#D8A47C', hair: '#120E0C', hair2: '#4A3424', iris: '#2A1A10', sw: 110, jaw: .8, style: 'buzz', glasses: true, top: '#1E2E52', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#222', sole: '#111' },
+  k3: { skin: '#EAC09A', hair: '#6A3A1A', hair2: '#B07A40', iris: '#3A5A3A', sw: 88, jaw: .66, fem: true, style: 'bob', top: '#F6F2EE', top2: '#7A2A3A', sleeve: 'long', pants: '#1E2E52', shoe: '#222', sole: '#111' },
+  k4: { skin: '#C8926A', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 112, jaw: .82, style: 'slick', top: '#1E2E52', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#222', sole: '#111' },
+  k5: { skin: '#F2D2B4', hair: '#1E1214', hair2: '#5A3A30', iris: '#2A1A10', sw: 90, jaw: .68, fem: true, style: 'bun', top: '#F6F2EE', top2: '#1E2E52', sleeve: 'long', pants: '#1E2E52', shoe: '#222', sole: '#111' },
+  k6: { skin: '#DCA880', hair: '#241A14', hair2: '#5A4A3A', iris: '#2A1A10', sw: 104, jaw: .76, style: 'spiky', top: '#2A3A5A', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#222', sole: '#111' },
+  // выпускной 2024 (17 лет): костюмы, платье
+  diasP: { skin: '#F3D2B6', hair: '#1A1512', hair2: '#6E5240', iris: '#3A2414', sw: 112, jaw: .8, adult: true, pretty: true, hairAs: 'dias', top: '#1A1C26', top2: '#F4F2EC', sleeve: 'long', pants: '#1A1C26', shoe: '#111', sole: '#000' },
+  aruP: { skin: '#F2CBA8', hair: '#4A2416', hair2: '#C8844A', iris: '#3E7A4A', sw: 92, jaw: .7, fem: true, glam: true, hairAs: 'aru', top: '#E8B4C8', top2: '#FBE8EE', sleeve: 'short', pants: '#E8B4C8', shoe: '#F4E8E0', sole: '#C8B8B0' },
+  nurP: { skin: '#B98258', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 118, jaw: .88, adult: true, style: 'buzz', top: '#2E3440', top2: '#E8E4DA', sleeve: 'long', pants: '#2E3440', shoe: '#111', sole: '#000' },
   anchor: { skin: '#F2CDAE', hair: '#241418', hair2: '#6A3A40', iris: '#4A2A1A', sw: 100, jaw: .8, fem: true, top: '#1E2A44', top2: '#EFE6DA', sleeve: 'long', pants: '#1E2A44', shoe: '#1A1416', sole: '#1A1416' },
 };
 
