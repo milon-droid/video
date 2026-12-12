@@ -1,0 +1,30 @@
+{
+  "_": "Клипы библиотеки движений (tools/mocap-lib.py build). src — номер записи CMU, t0/t1 — кусок в секундах (кадр 0 файла — служебная Т-поза). hands: позы кистей R/L (rig arm.tsx HandPose), expr — подсказка лица (rig Expr).",
+  "clips": [
+    {"name": "idle",       "ru": "стоит, переминается",             "src": "82_08",  "t0": 0.6, "t1": 9.0, "loop": true},
+    {"name": "idle_look",  "ru": "стоит, оглядывается",             "src": "113_21", "t0": 0.6, "t1": 10.5, "loop": true},
+    {"name": "wait",       "ru": "ждёт, нетерпение",                "src": "141_20", "t0": 0.5, "t1": 6.2, "loop": true, "expr": "annoyed"},
+    {"name": "walk",       "ru": "идёт",                            "src": "07_01",  "t0": 0.3, "t1": 2.5, "loop": true},
+    {"name": "walk_sad",   "ru": "идёт грустно, голова вниз",       "src": "142_15", "t0": 1.0, "t1": 8.0, "loop": true, "expr": "sad"},
+    {"name": "walk_happy", "ru": "идёт радостно",                   "src": "142_08", "t0": 1.0, "t1": 8.0, "loop": true, "expr": "smile"},
+    {"name": "walk_shy",   "ru": "идёт стеснительно",               "src": "142_19", "t0": 1.0, "t1": 8.0, "loop": true, "expr": "hope"},
+    {"name": "mope",       "ru": "поник, плетётся",                 "src": "141_27", "t0": 0.5, "t1": 4.5, "expr": "sad"},
+    {"name": "laugh",      "ru": "смеётся, рука к груди",           "src": "13_14",  "t0": 0.5, "t1": 4.5, "expr": "grin"},
+    {"name": "laugh_big",  "ru": "хохочет, сгибается",              "src": "13_14",  "t0": 5.0, "t1": 7.8, "expr": "grin"},
+    {"name": "laugh_bend", "ru": "хохочет до упаду",                "src": "13_15",  "t0": 12.5, "t1": 15.5, "expr": "grin"},
+    {"name": "scared",     "ru": "испуг, отшатнулся",               "src": "142_16", "t0": 2.0, "t1": 7.0, "expr": "shock"},
+    {"name": "shrug",      "ru": "пожимает плечами",                "src": "141_21", "t0": 0.4, "t1": 2.4, "hands": {"R": "open_palm", "L": "open_palm"}, "expr": "worried"},
+    {"name": "wave",       "ru": "машет рукой",                     "src": "113_27", "t0": 0.5, "t1": 2.8, "hands": {"R": "wave"}, "expr": "smile"},
+    {"name": "wave_hi",    "ru": "привет, рука у головы",           "src": "141_16", "t0": 0.4, "t1": 2.0, "hands": {"R": "wave"}, "expr": "smile"},
+    {"name": "point",      "ru": "показывает рукой",                "src": "13_27",  "t0": 17.5, "t1": 19.8, "hands": {"R": "point_side"}, "expr": "focus"},
+    {"name": "high_five",  "ru": "дай пять",                        "src": "141_22", "t0": 0.3, "t1": 1.7, "hands": {"R": "open_palm"}, "expr": "grin"},
+    {"name": "handshake",  "ru": "рукопожатие",                     "src": "141_23", "t0": 0.3, "t1": 2.4, "hands": {"R": "open_palm"}, "expr": "smile"},
+    {"name": "pick_up",    "ru": "поднимает с пола (наклон)",       "src": "111_17", "t0": 0.4, "t1": 3.2},
+    {"name": "pick_squat", "ru": "поднимает с пола (присел)",       "src": "137_27", "t0": 5.0, "t1": 8.2},
+    {"name": "sit_down",   "ru": "садится на стул",                 "src": "113_15", "t0": 1.0, "t1": 3.0},
+    {"name": "seated",     "ru": "сидит",                           "src": "113_15", "t0": 3.0, "t1": 4.8, "loop": true},
+    {"name": "stand_up",   "ru": "встаёт со стула",                 "src": "113_15", "t0": 4.8, "t1": 6.3},
+    {"name": "drink",      "ru": "пьёт из бутылки/стакана",         "src": "13_09",  "t0": 6.3, "t1": 9.0, "hands": {"R": "cup_grip"}},
+    {"name": "stretch",    "ru": "потягивается, зевает",            "src": "141_13", "t0": 0.5, "t1": 3.0, "hands": {"R": "fist", "L": "fist"}}
+  ]
+}

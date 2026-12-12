@@ -6,6 +6,7 @@ import { EmoTest, EMO_FRAMES } from "./s1/EmoTest";
 import { MocapTest, MOCAP_FRAMES, SideBoTest, SIDEBO_FRAMES } from "./rigtest/MocapTest";
 import { HandsA, HandsB, HandPoses, SmoothClip } from "./s1/HandTest";
 import { FrontTest, FRONT_FRAMES, KeysTest, KEYS_FRAMES } from "./rigtest/FrontTest";
+import { MotionLib, MOTIONLIB_FRAMES } from "./rigtest/MotionLib";
 import { S1Test } from "./s1/Test";
 import { BacksTest } from "./s1/BacksTest";
 import { CtaVariant, ctaVDur } from "./s1/CtaVariants";
@@ -41,6 +42,8 @@ export const RemotionRoot: React.FC = () => (<>
   <Still id="V4Test" component={V4Test} width={1080} height={1920} />
   <Composition id="MocapTest" component={MocapTest} durationInFrames={MOCAP_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="MocapTest-720" component={MocapTest} durationInFrames={MOCAP_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="MotionLib" component={MotionLib} durationInFrames={MOTIONLIB_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="MotionLib-720" component={MotionLib} durationInFrames={MOTIONLIB_FRAMES} fps={30} width={720} height={1280} />
   <Composition id="FrontTest" component={FrontTest} durationInFrames={FRONT_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="FrontTest-720" component={FrontTest} durationInFrames={FRONT_FRAMES} fps={30} width={720} height={1280} />
   <Composition id="SideBoTest" component={SideBoTest} durationInFrames={SIDEBO_FRAMES} fps={30} width={1080} height={1920} />

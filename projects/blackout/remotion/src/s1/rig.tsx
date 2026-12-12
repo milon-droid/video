@@ -388,7 +388,8 @@ const ik = (sx: number, sy: number, hx: number, hy: number, L1: number, L2: numb
 // neck — основание шеи (y 160 рисунка), hip — таз (y 560), lat — ось ширины корпуса (поворот/сужение), legs [правая, левая] — бедро/колено/голеностоп,
 // fr/mir — поворот и зеркало кроссовка. part 'over' — второй проход: только конечности, лежащие поверх мебели (ноги на столе, руки на столе).
 export type BodyRig = { hip: [number, number]; neck: [number, number]; lat: [number, number]; tilt?: number; sit?: number;
-  legs: { h: [number, number]; k: [number, number]; a: [number, number]; fr: number; mir?: boolean }[]; part?: 'all' | 'over'; over?: { legs?: boolean[]; arms?: boolean[] } };
+  legs: { h: [number, number]; k: [number, number]; a: [number, number]; fr: number; mir?: boolean }[]; part?: 'all' | 'over';
+  /** тень у ног [x, y, rx] — при движениях из записей (char/motion.ts), чтобы герой не «висел» */ shadow?: [number, number, number]; over?: { legs?: boolean[]; arms?: boolean[] } };
 export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: number; expr?: Expr; talk?: boolean; hx?: number; tilt?: number; look?: [number, number];
   L?: Light; arms?: [ArmT?, ArmT?]; seed?: number; glare?: string; lean?: number; outfit?: 'jacket' | 'base'; noBody?: boolean; rimId?: string; pose?: 'stand' | 'sit' | 'crouch'; hv?: number; dbh?: string; bs?: BS; rig?: BodyRig; backView?: boolean }> =
   ({ who, x, y, s = 1, t, expr, talk, hx = 0, tilt = 0, look, L = {}, arms = [], seed = 1, glare, lean = 0, outfit = 'base', noBody, rimId = 'rimLit', pose = 'stand', hv = DIAS_HV, dbh, bs, rig, backView }) => {
@@ -441,6 +442,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
   const ov = (i: number, kind: 'legs' | 'arms') => !only || !!rig?.over?.[kind]?.[i];
   return (<g transform={`translate(${x},${y}) scale(${s}) rotate(${rig ? 0 : lean + (pose === "stand" ? sway * .9 : 0)})`}>
     {!noBody && !rig && <ellipse cx={0} cy={sit ? 875 : crouch ? 905 : 1022} rx={sw * 1.5} ry={30} fill="url(#footSh)" />}
+    {!noBody && rig?.shadow && rig.part !== 'over' && <ellipse cx={rig.shadow[0]} cy={rig.shadow[1]} rx={rig.shadow[2]} ry={30} fill="url(#footSh)" />}
     <g filter={`url(#${rimId})`}>
     {!only && <g transform={rig || P.kid ? hT : undefined}><Hair who={who} lt={lt} hx={hx} back uid={uid + 'b'} hv={hv} dbh={dbh} /></g>}
     {!noBody && <>
