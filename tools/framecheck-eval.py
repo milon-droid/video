@@ -29,6 +29,9 @@ for f in sorted(by):
         if n >= 3: err.append(f'{tc(f)}: {n} человека в одной позе рук ({s.replace("|", " / ")}) — у каждого своя поза по действию (char/motion.ts)')
     hips = [p['who'] for p in P if all(x.startswith('hip_rest') for x in p['sig'])]
     if len(hips) >= 2: err.append(f'{tc(f)}: «руки в боки» у {len(hips)} ({", ".join(hips)})')
+    # пустые кисти у пояса возле середины тела — локти торчат, читается как «руки в боки» (разбор Диас v2 №9)
+    waist = [p['who'] for p in P if not p.get('sit') and all(':waist' in x for x in p['sig'])]
+    if waist: err.append(f'{tc(f)}: руки у пояса — выглядит как «руки в боки» ({", ".join(waist)}); опустить кисти (y≈560) или дать дело')
     # 2) без тени: ноги в кадре, тени нет
     for p in P:
         x, y, w, h = p['r']

@@ -398,8 +398,8 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
   const pref = useRef<SVGGElement>(null);
   useEffect(() => { if (!PROBE || !pref.current) return; const sw0 = LOOKS[who].sw; // framecheck: где человек, есть ли тень, какая поза рук
     const sig = [0, 1].map(i => { const A = arms[i]; const sx = i ? 1 : -1; if (!A) return 'default'; const hx0 = A.hand[0] - (rig ? rig.neck[0] : 0) - sx * sw0 * .84, hy0 = A.hand[1] - (rig ? rig.neck[1] + 18 : 178);
-      return `${A.pose || A.grip || 'relaxed'}:${Math.round(Math.atan2(hy0, hx0) * 57.3 / 45)}:${Math.hypot(hx0, hy0) > 160 ? 1 : 0}${A.item ? ':item' : ''}`; });
-    scanTexts(); probeLog('person', { who, r: rectOf(pref.current), op: +effOpacity(pref.current).toFixed(2), shadow: noBody ? null : rig ? !!rig.shadow : true, sit: rig ? (rig.sit ?? 0) > .5 : pose !== 'stand', body: rig ? 'rig' : pose, sig }); });
+      return `${A.pose || A.grip || 'relaxed'}:${Math.round(Math.atan2(hy0, hx0) * 57.3 / 45)}:${Math.hypot(hx0, hy0) > 160 ? 1 : 0}${A.item ? ':item' : ''}${!A.item && hy0 > 170 && hy0 < 330 && Math.abs(hx0) < 70 && ['relaxed', 'fist', 'open_palm', undefined].includes(A.pose as any) ? ':waist' : ''}`; });
+    scanTexts(); const el = pref.current; setTimeout(() => probeLog('person', { who, r: rectOf(el), op: +effOpacity(el).toFixed(2), shadow: noBody ? null : rig ? !!rig.shadow : true, sit: rig ? (rig.sit ?? 0) > .5 : pose !== 'stand', body: rig ? 'rig' : pose, sig }), 0); });
   const uid = useId().replace(/:/g, ''); const lt = lightOf(L); const P = LOOKS[who]; const br = Math.sin(t * 2.1 + seed) * 3; const sw = P.sw;
   const jacket = outfit === 'jacket'; const top = jacket ? '#24324F' : P.top; const sleeveC = jacket ? '#24324F' : who === 'alik' ? P.top : P.top;
   const shortSl = P.sleeve === 'short' && !jacket;
