@@ -24,7 +24,7 @@ op_max = {}
 for f in sorted(by):
     P = [p for p in by[f]['person'] if p['op'] > .5 and p['r'][2] * p['r'][3] > W * H * .004 and p['r'][0] < W and p['r'][0] + p['r'][2] > 0]
     # 1) одинаковые позы
-    sigs = Counter('|'.join(p['sig']) for p in P if p['body'] != 'rig')
+    sigs = Counter('|'.join(p['sig']) for p in P if p['body'] != 'rig' and p['shadow'] is not None)  # без тела (лица-эхо) — рук не видно
     for s, n in sigs.items():
         if n >= 3: err.append(f'{tc(f)}: {n} человека в одной позе рук ({s.replace("|", " / ")}) — у каждого своя поза по действию (char/motion.ts)')
     hips = [p['who'] for p in P if all(x.startswith('hip_rest') for x in p['sig'])]
@@ -53,6 +53,8 @@ for f in sorted(by):
             ring = np.concatenate([im[y0:y0 + 4, x0:x1].reshape(-1, 3), im[y1 - 4:y1, x0:x1].reshape(-1, 3), im[y0:y1, x0:x0 + 4].reshape(-1, 3), im[y0:y1, x1 - 4:x1].reshape(-1, 3)])
             if not len(ring): continue
             bg = np.median(ring, 0); fill = rgb(t['fill'])
+            m = re.match(r'rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?', t.get('bgc') or '')
+            if m and float(m[4] or 1) > .3: ba = float(m[4] or 1); bg = ba * np.array([float(m[1]), float(m[2]), float(m[3])]) + (1 - ba) * bg  # своя плашка у текста
             if not t.get('vis', True) and fill is not None:  # сверху другой слой: виден ли текст по пикселям (его цвет есть в рамке) или сливается с фоном
                 inner = im[int(max(0, y)):int(y + h), int(max(0, x)):int(x + w)].reshape(-1, 3)
                 near = (np.abs(inner - fill).max(1) < 28).mean() if len(inner) else 0
@@ -71,7 +73,8 @@ for f in sorted(by):
             if key not in text_best or c > text_best[key][0]: text_best[key] = (c, f, t['fs'])
 for s, (c, f, fs) in text_best.items():
     lim = 3.0 if fs >= 40 else 4.5
-    if c < lim: (err if c < 2 else warn).append(f'{tc(f)}: бледный текст «{s[:40]}» — контраст {c:.1f}:1 (нужно ≥ {lim:g}:1): плашка, обводка или ярче цвет')
+    if c < lim and op_max.get(s, 1) < .9: warn.append(f'{tc(f)}: текст «{s[:40]}» попал в проверку только при появлении/исчезании (≤ {op_max[s]:.0%}), контраст {c:.1f}:1 — проверить шагом мельче')
+    elif c < lim: (err if c < 2 else warn).append(f'{tc(f)}: бледный текст «{s[:40]}» — контраст {c:.1f}:1 (нужно ≥ {lim:g}:1): плашка, обводка или ярче цвет')
     elif op_max.get(s, 1) < .6: warn.append(f'{tc(f)}: текст «{s[:40]}» во всех проверенных кадрах полупрозрачный (≤ {op_max[s]:.0%}) — точно ли так задумано?')
 
 frames = len(by); np_ = sum(len(v['person']) for v in by.values())

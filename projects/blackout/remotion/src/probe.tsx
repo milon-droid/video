@@ -25,5 +25,5 @@ export const scanTexts = () => { if (!PROBE) return; const w = window as any; if
         op: +(effOpacity(el) * (+cs.fillOpacity || 1)).toFixed(3), vis: visible(el) }); });
     document.querySelectorAll('div, span, p, h1, h2, h3').forEach(el => { const own = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(); if (!own) return;
       const cs = getComputedStyle(el); probeLog('text', { s: (el.textContent || '').trim().slice(0, 60), r: rectOf(el), fill: cs.color, stroke: cs.webkitTextStrokeColor,
-        sw: parseFloat(cs.webkitTextStrokeWidth) || 0, fs: parseFloat(cs.fontSize) || 0, op: +effOpacity(el).toFixed(3), html: 1, vis: visible(el) }); }); }, 0); };
+        sw: parseFloat(cs.webkitTextStrokeWidth) || 0, fs: parseFloat(cs.fontSize) || 0, op: +effOpacity(el).toFixed(3), html: 1, vis: visible(el), bgc: cs.backgroundColor }); }); }, 0); };
 export const TextProbe: React.FC = () => { useEffect(scanTexts); return null; };
