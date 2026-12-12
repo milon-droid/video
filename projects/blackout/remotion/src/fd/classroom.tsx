@@ -80,6 +80,14 @@ export const Classroom = (t: number, kids: Kid[], o: { sun?: number; extra?: El[
   for (let i = 0; i < 7; i++) { const x = -3.4 + i * .45; E.push(...box(x, x + .04, 1.7, 1.74, .01, .12, { top: '#888', front: '#999', side: '#777' }).map(f => ({ ...f, layer: 0 })), rect('z', .02 + i * .001, x - .14, x + .18, 1.0, 1.72, ['#3A4A6A', '#8A3A3A', '#4A6A3A', '#2A2A2A', '#7A6A4A', '#5A3A6A', '#3A6A7A'][i], { layer: 0 })); }
   E.push(...box(1.6, 3.6, 0, 2.0, .01, .4, { top: '#7A5A3A', front: '#8A6A48', side: '#6A4A2A' }));
   [.4, .9, 1.4].forEach(y => { for (let i = 0; i < 10; i++) { const x = 1.7 + i * .18; E.push(rect('z', .41, x, x + .14, y, y + .32 - (i % 3) * .05, ['#C83A3A', '#3A6AB0', '#E8C050', '#3A8A5A', '#E8E4DC'][i % 5])); } });
+  // v3 (разбор «Глубже»: рисовка): тени парт и стульев на полу (мягкие, со сдвигом от окон), пятна штукатурки на стенах, потёртость линолеума в проходах
+  COLS.forEach(c => ROWS.forEach(r => { const x0 = c - .66, x1 = c + .66, z0 = r - .05, z1 = r + .6;
+    E.push({ k: 'f', pts: [[x0 + .12, .002, z0], [x1 + .3, .002, z0 + .08], [x1 + .3, .002, z1 + .1], [x0 + .12, .002, z1]], fill: '#1E120A', o: .32, blur: 8, layer: 0 } as Face3);
+    [-.3, .3].forEach(dx => E.push({ k: 'f', pts: [[c + dx - .2, .002, r - .55], [c + dx + .3, .002, r - .5], [c + dx + .3, .002, r - .1], [c + dx - .2, .002, r - .12]], fill: '#1E120A', o: .22, blur: 6, layer: 0 } as Face3)); }));
+  for (let i = 0; i < 26; i++) { const z = ((i * 37) % 97) / 97 * RD, y = .3 + ((i * 53) % 89) / 89 * 2.6, r = .25 + (i % 4) * .12, c = i % 2 ? '#FFFFFF' : '#2E3A2A';
+    if (i % 3 === 0) E.push({ k: 'f', pts: Array.from({ length: 8 }, (_, j) => [RW - .005, y + Math.sin(j / 8 * 6.28) * r * .7, z + Math.cos(j / 8 * 6.28) * r] as V3), fill: c, o: .06, blur: 10, layer: 0 } as Face3);
+    else { const x = -RW + ((i * 29) % 80) / 10; E.push({ k: 'f', pts: Array.from({ length: 8 }, (_, j) => [x + Math.cos(j / 8 * 6.28) * r, y + Math.sin(j / 8 * 6.28) * r * .7, RD - .004] as V3), fill: c, o: .05, blur: 10, layer: 0 } as Face3); } }
+  [-1.15, 1.15].forEach(x => E.push({ k: 'f', pts: [[x - .25, .0015, 1.5], [x + .25, .0015, 1.5], [x + .3, .0015, 8.4], [x - .3, .0015, 8.4]], fill: '#9A6A44', o: .18, blur: 12, layer: 0 } as Face3));
   // парты, стулья, дети
   COLS.forEach((_, c) => ROWS.forEach((__, r) => { E.push(desk(c, r, t)); [0, 1].forEach(sd => E.push(chair(seatPos(c, r, sd)))); }));
   kids.forEach(k => { const p = seatPos(k.seat[0], k.seat[1], k.seat[2]); const at: V3 = k.pose === 'stand' ? [p[0] + (k.dx || 0), 0, p[2] - .15] : [p[0] + (k.dx || 0), 0, p[2] + .08];
