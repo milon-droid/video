@@ -23,6 +23,15 @@ export const CAP = { // v7 (2026-12-11): строго по сценарию по
   kid: ['kid', '{Мама-а-а!}'],
   tr: ['tour1', 'Excuse me… what is happening? No lights, no Wi-Fi… {is it normal?}'],
   cd: ['cond', 'Эй, парень, плату за проезд оплати, я тебе говорю! {Куда бежишь?!}'],
+  // v10 (2026-12-12, разбор сценария): Аружан просила не выходить; мама Беки; решение с ребёнком; почему идут по Абая и по дороге
+  b1: ['beka', 'Она же написала: {не выходи}.'],
+  n6: ['nar', 'От «Байконура» пешком — минут двадцать. {А Нурсултан постучал через две.}'],
+  d5: ['dias', 'Аружан на западе. {По Абая — быстрее.}'],
+  al7: ['alish', 'Только не по проспекту. {Дворами.}'],
+  b6: ['beka', 'Там ребёнок {один}!'],
+  d6: ['dias', '{Нет времени!}'],
+  b7: ['beka', 'Маме тоже {не доходит}.'],
+  a4: ['alik', 'Светофоры мёртвые. {Перебегаем, пока стоят!}'],
   b5: ['beka', 'Он что... {не тормозит}?!'],
 };
 const nw = id => CAP[id][1].split(/\s+/).filter(w => w && w !== '—').length;
@@ -37,26 +46,26 @@ export const SPEC = [
   ['tunnel', 2.0, [['al2', .2], ['al3', AF('al2', .3)]], [[0, 'drip', .4, { dur: 5 }], [.2, 'steps', .45, { dur: 5 }], [1.0, 'crowd', .15, { dur: 3 }]], { clock: '20:03', net: 0, flash: 1 }],
   ['sad', 2.0, [['al5', .25]], [[0, 'time-clock', .2, { dur: 3 }]], { clock: '20:05', net: 0 }],
   ['hint', 2.6, [['n1', .2]], [[.2, 'foley-fabric-slide', .5], [1.2, 'foley-fabric-touch', .4], [.5, 'bsb-heartbeat-fast', .3, { dur: 2.5 }]], { clock: '20:05', net: 0 }],
-  ['decide', 2.0, [['a2', .2], ['d4', AF('a2', .15)], ['b2', AF('d4', .15)], ['al6', AF('b2', .05)]], [[.1, 'foley-fabric-slide', .6], [.35, 'zip', .4], [2.3, 'foley-fabric-slide', .5], [3.4, 'click-clip-medium', .4]], { clock: '20:07', net: 0 }],
+  ['decide', 2.0, [['a2', .2], ['d4', AF('a2', .15)], ['b1', AF('d4', .1)], ['b2', AF('b1', .15)], ['al6', AF('b2', .05)]], [[.1, 'foley-fabric-slide', .6], [.35, 'zip', .4], [2.3, 'foley-fabric-slide', .5], [3.4, 'click-clip-medium', .4]], { clock: '20:07', net: 0 }],
   ['watch', 2.0, [['a3', .45]], [[0, 'time-clock', .55, { dur: 3 }]], { clock: '20:08', net: 0 }],
-  ['stairs', 3.2, [['n4', .5]], [[0, 'steps', .7, { dur: 4 }], [.6, 'flash', .3], [1.9, 'creak', .25]], { clock: '20:09', net: 0 }],
-  ['facade2', 2.4, [], [[0, 'oc-DOORMetl_HatchOpen_OS_01', .4], [.2, 'wind', .2, { dur: 3 }], [.4, 'steps', .4, { dur: 2.5 }], [1.0, 'crowd2', .2, { dur: 2 }]], { clock: '20:10', net: 0 }],
+  ['stairs', 3.2, [['n4', .3], ['n6', AF('n4', .2)]], [[0, 'steps', .7, { dur: 4 }], [.6, 'flash', .3], [1.9, 'creak', .25]], { clock: '20:09', net: 0 }],
+  ['facade2', 2.4, [['d5', .3], ['al7', AF('d5', .1)]], [[0, 'oc-DOORMetl_HatchOpen_OS_01', .4], [.2, 'wind', .2, { dur: 3 }], [.4, 'steps', .4, { dur: 2.5 }], [1.0, 'crowd2', .2, { dur: 2 }]], { clock: '20:10', net: 0 }],
   ['yard', 3.6, [['n5', 1.6]], [[.3, 'wind', .2, { dur: 4 }], [1.2, 'bass-rumble-medium', .4], [1.3, 'jet', .5, { dur: 3.2, peak: 1 }]], { clock: '20:10', net: 0, street: 'yard' }],
   ['jet', 2.6, [], [[0, 'jet', .9, { dur: 3.4, peak: .3 }], [.2, 'impact-heavy-hard', .35], [.3, 'tinkle', .4], [.5, 'crowdScream', .4, { dur: 1.6 }]], { clock: '20:10', net: 0 }],
   ['duck', 2.2, [], [[0, 'jet', .5, { dur: 2.2, peak: .1 }], [.2, 'crowdScream', .45, { dur: 1.5 }], [.4, 'leaves', .35, { dur: 1.6 }]], { clock: '20:10', net: 0 }],
   // проспект: хаос микросценами (без рассказчика)
   ['dogs', 2.4, [], [[0, 'crowd2', .45, { dur: 2.6 }], [.3, 'carPass', .45, { dur: 2.2 }], [.1, 'dogBark', .7, { dur: 2.2 }], [.9, 'pigeons', .6, { dur: 1.6 }]], { clock: '20:12', net: 0 }],
   ['cats', 2.0, [], [[0, 'crowd', .4, { dur: 2.2 }], [.5, 'carPass', .3, { dur: 1.6 }], [1.05, 'steps', .4, { dur: .6 }], [.2, 'catHiss', .6], [1.0, 'catMeow', .5], [1.2, 'foley-fabric-slide', .4]], { clock: '20:12', net: 0 }],
-  ['runner', 2.6, [['kid', 1.0]], [[0, 'crowd3', .4, { dur: 2.8 }], [0, 'run', .6, { dur: 1.4 }], [.9, 'kidCry', .7, { dur: 1.8 }]], { clock: '20:12', net: 0 }],
+  ['runner', 2.6, [['kid', 1.0], ['b6', AF('kid', .05)], ['d6', AF('b6', .05)]], [[0, 'crowd3', .4, { dur: 2.8 }], [0, 'run', .6, { dur: 1.4 }], [.9, 'kidCry', .7, { dur: 1.8 }]], { clock: '20:12', net: 0 }],
   ['shop', 2.2, [], [[0, 'crowd2', .4, { dur: 2.4 }], [.15, 'oc-DOORSlid_SlidingDoorOpen_OS_01', .5], [.9, 'flash', .35], [.8, 'murmur', .5, { dur: 1.4 }]], { clock: '20:13', net: 0 }],
   ['cradle', 2.4, [], [[0, 'wind', .3, { dur: 2.6 }], [.2, 'creak', .3], [.1, 'chain', .5, { dur: 2.2 }], [.6, 'murmur', .4, { dur: 1.6 }]], { clock: '20:13', net: 0 }],
   ['tour', 2.0, [['tr', .3]], [[0, 'crowd2', .35, { dur: 4 }], [0, 'steps', .35, { dur: .8 }], [.6, 'carPass', .25, { dur: 2.5 }]], { clock: '20:13', net: 0, capTop: 1500 }],
-  ['ping', 1.9, [], [[.25, 'keyboard-letter-soft', .45], [.4, 'keyboard-letter-soft', .4], [.55, 'keyboard-letter-medium', .4], [.8, 'click-clip-medium', .5], [1.15, 'digital-glitch-subtle', .45], [1.4, 'bsb-heartbeat-fast', .35, { dur: .6 }]], { clock: '20:13', net: 0 }], // v8: цель серии — Аружан не на связи
+  ['ping', 1.9, [['b7', 1.3]], [[.25, 'keyboard-letter-soft', .45], [.4, 'keyboard-letter-soft', .4], [.55, 'keyboard-letter-medium', .4], [.8, 'click-clip-medium', .5], [1.15, 'digital-glitch-subtle', .45], [1.4, 'bsb-heartbeat-fast', .35, { dur: .6 }]], { clock: '20:13', net: 0 }], // v8: цель серии — Аружан не на связи
   ['trolley', 2.0, [['cd', .8]], [[0, 'crowd3', .4, { dur: 4 }], [.1, 'spark', .6, { dur: 1.5 }], [.5, 'run', .5, { dur: 1.6 }]], { clock: '20:14', net: 0, street: 'stop' }],
   ['term', 2.0, [], [[.25, 'terminal', .5], [1.05, 'terminal', .5], [1.85, 'terminal', .45], [.27, 'click-tap-firm', .4], [1.07, 'click-tap-firm', .4], [1.4, 'foley-fabric-slide', .3]], { clock: '20:14', net: 0 }],
   ['tea', 2.0, [], [[0, 'crowd', .3, { dur: 2.1 }], [.2, 'kettle', .35, { dur: 1.2 }]], { clock: '20:14', net: 0 }],
   ['melon', 2.0, [], [[0, 'crowd2', .3, { dur: 2.1 }], [.6, 'carPass', .3, { dur: 1.4 }], [.3, 'horn', .25, { dur: .5 }]], { clock: '20:14', net: 0 }],
-  ['traffic', 2.6, [], [[0, 'crowd3', .55, { dur: 2.2 }], [1.7, 'bass-rumble-medium', .55], [.2, 'horn', .35, { dur: .6 }], [.8, 'hornLong', .3, { dur: .8 }], [1.5, 'screech', .3], [1.9, 'horn', .3, { dur: .4 }]], { clock: '20:15', net: 0 }],
+  ['traffic', 2.6, [['a4', .3]], [[0, 'crowd3', .55, { dur: 2.2 }], [1.7, 'bass-rumble-medium', .55], [.2, 'horn', .35, { dur: .6 }], [.8, 'hornLong', .3, { dur: .8 }], [1.5, 'screech', .3], [1.9, 'horn', .3, { dur: .4 }]], { clock: '20:15', net: 0 }],
   // удары и скрежет → оборачиваются → «Камаз» без тормозов, водитель дёргает руль, фары на весь экран
   ['turn', 2.4, [], [[0, 'crash', .7], [.3, 'scrape', .8], [.8, 'crash2', .7], [1.4, 'scrape', .6]], { clock: '20:15', net: 0 }],
   ['truck', 3.0, [], [[0, 'truck', .8, { dur: 3.4 }], [.3, 'crash2', .7], [.9, 'truckHorn', .5, { dur: 2.2 }], [1.4, 'crash', .5], [1.8, 'crowdScream', .5, { dur: 1.6 }]], { clock: '20:15', net: 0 }],

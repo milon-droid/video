@@ -41,7 +41,8 @@ export const flow = (c: Cam, t: number, speed = 1, stop = 0, n = 18) => Array.fr
   const z = north ? zAt(NP, x) - 4.6 + lane * 4.1 : zAt(SP, x) - 4.4 + lane * 4.4; const [X, Z] = W(x, z);
   return { z: Z, el: <SideCar key={'fc' + i} c={c} X={X} Z={Z} dir={north ? 1 : -1} col={CARC[i % CARC.length]} t={run} seed={i} brake={stop > .3 ? 1 : 0} /> }; });
 // толпа на площади перед Дворцом и у стадиона (справа), часть — на разделителе: сотни растерянных людей, кто-то с фонариком
-export const plaza = (c: Cam, t: number, n: number, seed: number, run = 0) => Array.from({ length: n }, (_, i) => { const k = i + seed * 1000; const med = hash(k + 9) < .22;
+// v10: пока машины едут, на разделителе почти никого (medP .06); в пробке люди выходят на него (.22)
+export const plaza = (c: Cam, t: number, n: number, seed: number, run = 0, medP = .06) => Array.from({ length: n }, (_, i) => { const k = i + seed * 1000; const med = hash(k + 9) < medP;
   const x = med ? lerp(-90, -34, hash(k)) : lerp(-185, 20, hash(k)), z = med ? zAt(NP, x) - 9.6 - hash(k + 2) * 1.6 : zAt(SP, x) - 8 - Math.pow(hash(k + 2), .8) * 24; const [X, Z] = W(x, z);
   const side = hash(k + 5) < .35; const d = side ? (hash(k + 6) < .5 ? 1 : -1) : 0;
   return { z: Z, el: <Walker key={'pw' + k} c={c} X={X + (side ? d * t * (run ? 260 : 90) : Math.sin(t * .7 + i) * 12)} Z={Z} t={t} seed={k} dir={d} run={run} phone={hash(k + 8) < .5} /> }; });
@@ -53,7 +54,8 @@ const POSE4: any[] = [[{ hand: [-110, 560], pose: 'relaxed' }, { hand: [60, 330]
 // ближние — тем же ригом, что герои, все разные
 // у бордюра ближней проезжей части (вышли с тротуара на крайний ряд), абсолютные координаты плана, см
 const NEAR: [Who, number, number][] = [['babu', -330, 560], ['dad', 250, 600], ['melon', -40, 680], ['wash', 480, 720], ['clerk', -520, 740], ['g2', 110, 800], ['c3', 350, 860], ['g5', -230, 900]];
-export const nearAbay = (c: Cam, t: number, mode: 'look' | 'duck' | 'mill', d = 0) => NEAR.map(([w, X, Z], i) => { const dn = mode === 'duck' && d > .3 + i * .05;
+// v10 («почему все идут по дороге»): пока машины едут — ближние на тротуаре (Z сжат к камере); на крайний ряд выходят только в пробке (onRoad)
+export const nearAbay = (c: Cam, t: number, mode: 'look' | 'duck' | 'mill', d = 0, onRoad = false) => NEAR.map(([w, X, Z0], i) => { const dn = mode === 'duck' && d > .3 + i * .05; const Z = onRoad ? Z0 : 470 + (Z0 - 560) * .55;
   return { z: Z, el: <InWorld key={'na' + i} c={c} who={w} X={X + (mode === 'mill' ? Math.sin(t * .9 + i) * 40 : 0)} Z={Z} t={t} walk={mode === 'mill' && i % 3 === 0 ? 1 : dn ? 0 : .0001} seed={i + 200} dark={.62}
     expr={mode === 'mill' ? (i % 2 ? 'worried' : 'shock') : 'shock'} look={mode === 'look' ? [(i % 2 ? .3 : -.3), -.8] : [0, -.3]} pose={dn ? 'crouch' : 'stand'} lean={Math.sin(t * 1.3 + i) * 2}
     arms={dn ? [{ hand: [-70, 150], pose: 'open_palm', view: 'back', hint: [-1, -.3] }, { hand: [80, 170], pose: 'open_palm', view: 'back', hint: [1, -.3] }]
@@ -92,11 +94,11 @@ const heroesAbay = (c: Cam, t: number, z0: number, v: number) => HERO4.map(([w, 
 export const AbayWide: React.FC<ShotP & { stop?: number; extra?: (c: Cam, t: number) => { z: number; el: React.ReactNode }[]; z?: number; zy?: number; tt?: number }> = ({ t, stop = 0, extra, z = 1, zy = 1300, tt = 3 }) => {
   const c: Cam = PLATES.abay.cam(tt); const [hx, hy] = handheld(t, 3, 'aw');
   return (<AbsoluteFill><Frame2 bg="#05070e" id="aw"><g transform={`translate(${hx},${hy}) translate(540,${zy}) scale(${z}) translate(-540,${-zy})`}><Street3D id="abay" t={tt} bright={1.35}>
-    <Depth items={[...plaza(c, t, 260, 3), ...nearAbay(c, t, 'mill'), ...flow(c, t + 5, 1, stop, stop >= 1 ? 28 : 18), ...(extra ? extra(c, t) : [])]} />
+    <Depth items={[...plaza(c, t, 260, 3, 0, stop >= 1 ? .22 : .06), ...nearAbay(c, t, 'mill', 0, stop >= 1), ...flow(c, t + 5, 1, stop, stop >= 1 ? 28 : 18), ...(extra ? extra(c, t) : [])]} />
   </Street3D><Grade /></g></Frame2></AbsoluteFill>); };
 
 // ── собаки лают посреди площади, голуби срываются с козырька Дворца ──
-export const AbayDogs: React.FC<ShotP> = (p) => (<AbsoluteFill><AbayWide {...p} z={1.25} zy={1500} tt={1} extra={(c, t) => heroesAbay(c, t, 560, 120)} />
+export const AbayDogs: React.FC<ShotP> = (p) => (<AbsoluteFill><AbayWide {...p} z={1.25} zy={1500} tt={1} />
   <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}><Dog x={330} y={1640} s={.95} t={p.t} dir={1} col="#8a6a44" bark={1} seed={1} /><Dog x={760} y={1700} s={1.1} t={p.t + .2} dir={-1} col="#3a3430" bark={1} seed={2} />
     <Flock t={p.t} n={140} t0={.75} dx={1} dy={-.5} color="#14141c" /></svg></AbsoluteFill>);
 // ── пробка на Абая: светофоры мёртвые, машины встали, люди перебегают прямо перед бамперами ──
