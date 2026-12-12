@@ -11,7 +11,7 @@ import { SchoolYard, SchoolSign, KbtuFacade, KbtuSign, ArbatOut, CafeSign } from
 import { Rain, Leaves, Dust, PaperBits, Umbrella, Note, Notebooks, BeanieItem } from './fx';
 import { walkRig, walkArms } from '../s2/kit';
 import { LOOKS } from '../s1/rig';
-import { Scene3, CamT, person, El, group, box, rect } from './room3';
+import { Scene3, CamT, person, El, group, box, rect, Face3, V3 } from './room3';
 import { Classroom, Kid, OnPlane, RD } from './classroom';
 import { talking } from './timeline.mjs';
 export type ShotP = { t: number; T: number; dur: number };
@@ -273,18 +273,30 @@ export const DNote: React.FC<ShotP> = ({ t, T }) => { if (t < 1.7) { const cam: 
   return <Svg bg="#cfd9c8"><Scene3 cam={cam} els={Classroom(t, kids)} /><Dust t={t} box={[0, 200, 600, 1200]} /></Svg>; };
 
 // ── 9. ЭКСТ. Двор после уроков: Нурсултана дразнят «Ромео», его шапка летит в лужу; Диас в стороне; «Забей. Мне не привыкать.» ──
-export const DTease: React.FC<ShotP> = ({ t, T }) => { const cam: CamT = { x: .9, y: 1.4, z: lerp(7.9, 8.3, t / 4.6), yaw: -8, pitch: 2, f: 1450, cy: 960 };
-  const throwK = ease(t, .5, 1.0); const pick = ease(t, 1.6, 2.2) * (1 - ease(t, 2.4, 2.9)); const has = t > 2.5; const DRY = { dark: .15, rim: '#f4e8d0' };
-  const hatX = lerp(.9, -.3, throwK), hatY = lerp(1.4, .02, throwK) + Math.sin(throwK * 3.14) * .5;
+// v3 (разбор №3): А — крупнее: Тимур срывает шапку с головы Нурсултана, тот тянется, Диас рядом молчит; Б — шапка шлёпается в лужу (деталь);
+// В — Нурсултан поднимает мокрую шапку: «Забей. Мне не привыкать.», Диас опускает глаза
+const HatHeld: React.FC = () => <g transform="translate(-55,-18)"><BeanieItem /></g>;
+export const DTease: React.FC<ShotP> = ({ t, T }) => { const DRY = { dark: .15, rim: '#f4e8d0' }; const P = t < 1.5 ? 0 : t < 2.2 ? 1 : 2;
+  const cam: CamT = P === 0 ? { x: .45, y: 1.35, z: lerp(8.75, 8.95, t / 1.5), yaw: -3, pitch: 1, f: 1500, cy: 930 }
+    : P === 1 ? { x: -.6, y: .6, z: 9.75, yaw: 0, pitch: -22, f: 1600, cy: 900 } : { x: .5, y: 1.35, z: lerp(8.5, 8.75, (t - 2.2) / 2.6), yaw: -2, pitch: 1, f: 1450, cy: 940 };
+  const snatch = ease(t, .2, .45), up = ease(t, .45, .8), throwK = ease(t, 1.35, 1.95), fallen = t > 1.95; const shake = Math.sin(t * 11) * 25 * up * (1 - throwK);
+  const pick = ease(t, 2.5, 3.0) * (1 - ease(t, 3.2, 3.7)); const has = t > 3.25; const lost = t > .3;
+  const hatX = lerp(.1, -.6, throwK), hatY = lerp(1.75, .03, throwK) + Math.sin(throwK * 3.14) * .6;
+  const tHand: [number, number] = t < .45 ? [lerp(-100, -390, snatch), lerp(560, -130, snatch)] : throwK > 0 ? [lerp(-60, -240, throwK), lerp(-330, 120, throwK)] : [lerp(-390, -60, up) + shake, lerp(-130, -330, up)];
+  const nHand: [number, number] = P === 0 ? [lerp(100, 250, ease(t, .4, .75)) + shake * .6, lerp(560, -260, ease(t, .4, .75))] : [lerp(100, 60, pick), lerp(560, 640, pick)];
   const els: El[] = [...SchoolYard(t, { wet: 1 }),
-    person(has ? 'nurK' : 'nurKb', [-.2, 0, 11.6], { t, h: 1.6, face: 180, seed: 11, props: () => ({ expr: has ? 'neutral' : 'sad', talk: talking('nurK', T), L: DRY, tilt: pick * 8, look: has ? [.6, 0] : [0, .6], hx: has ? .4 : 0,
-      arms: has ? [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [100, 560], pose: 'relaxed' }] : [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [lerp(90, 60, pick), lerp(430, 640, pick)], pose: pick > .5 ? 'fist' : 'relaxed', item: pick > .8 ? <BeanieItem /> : undefined }] }) }),
-    person('timur', [1.0, 0, 11.0], { t, h: 1.55, face: 200, seed: 3, props: () => ({ expr: 'grin', L: DRY, hx: -.4, arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [lerp(-160, 120, throwK), lerp(-60, 300, throwK)], pose: throwK < .2 ? 'fist' : 'open_palm', item: throwK < .2 ? <BeanieItem /> : undefined }] }) }),
+    person(lost && !has ? 'nurKb' : 'nurK', P === 0 ? [-.2, 0, 11.45] : [-.4, 0, 11.55], { t, h: 1.6, face: 180, seed: 11, props: () => ({ expr: P === 0 ? (lost ? 'shock' : 'neutral') : has ? 'neutral' : 'sad', talk: talking('nurK', T), L: DRY,
+      tilt: P === 0 ? ease(t, .4, .75) * 7 : pick * 8, look: P === 0 ? [.5, -.5] : has ? [.6, 0] : [-.2, .6], hx: P === 0 ? .4 : has ? .4 : 0,
+      arms: P === 0 ? [{ hand: [-100, 560], pose: 'relaxed' }, { hand: nHand, pose: 'open_palm' }] : [{ hand: [-nHand[0], nHand[1]], pose: pick > .5 ? 'fist' : 'relaxed', item: P === 2 && pick > .8 && !has ? <HatHeld /> : undefined, itemUpright: true }, { hand: [100, 560], pose: 'relaxed' }] }) }),
+    person('timur', P === 0 ? [.42, 0, 11.2] : [.3, 0, 12.0], { t, h: 1.55, face: 190, seed: 3, props: () => ({ expr: 'grin', L: DRY, hx: -.4, look: [-.4, -.2], tilt: P === 0 ? Math.sin(t * 14) * 3 : 0,
+      arms: [{ hand: P === 0 ? tHand : [-100, 560], pose: lost && throwK < .3 && P === 0 ? 'fist' : 'open_palm', item: P === 0 && lost && throwK < .3 ? <HatHeld /> : undefined, itemUpright: true }, { hand: [100, 560], pose: 'relaxed' }] }) }),
     person('k4', [1.8, 0, 12.0], { t, h: 1.56, face: 200, seed: 7, props: () => ({ expr: 'grin', L: DRY, hx: -.5, arms: [{ hand: [-160, 200], pose: 'point_side' }, { hand: [100, 560], pose: 'relaxed' }] }) }),
-    person('k2', [-1.3, 0, 12.6], { t, h: 1.58, face: 170, seed: 5, props: () => ({ expr: 'grin', L: DRY, hx: .3 }) }),
-    person('diasK', [2.9, 0, 9.4], { t, h: 1.55, face: 220, seed: 1, props: () => ({ expr: 'sad', L: DRY, hx: t > 2.6 ? -.6 : .4, look: t > 2.6 ? [-.6, .1] : [.3, .6] }) })];
-  if (throwK > 0 && throwK < 1) els.push({ k: 's', at: [hatX, hatY, 11.3], h: .2, node: (ppm: number, x: number, y: number) => <g transform={`translate(${x},${y}) scale(${ppm / 700}) rotate(${throwK * 400})`}><BeanieItem /></g> } as any);
-  if (throwK >= 1 && !has) els.push(group([-.3, .02, 11.3], [rect('y', .02, -.42, -.18, 11.2, 11.4, '#9A6020')] as any));
+    person('k2', [-1.3, 0, 12.6], { t, h: 1.58, face: 170, seed: 5, props: () => ({ expr: 'grin', L: DRY, hx: .3, arms: [{ hand: [-40, 380], pose: 'open_palm' }, { hand: [30, 80], pose: 'fist' }] }) }),
+    person('diasK', P === 0 ? [.85, 0, 10.9] : [.95, 0, 10.6], { t, h: 1.55, face: 205, seed: 1, props: () => ({ expr: 'sad', L: DRY, hx: P === 2 && t > 3.6 ? -.6 : .4, look: P === 2 && t > 3.6 ? [-.6, .7] : [-.3, .5],
+      arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [70, 330], pose: 'fist' }] }) })];
+  if (throwK > 0 && !fallen) els.push({ k: 's', at: [hatX, hatY, 11.25], h: .2, node: (ppm: number, x: number, y: number) => <g transform={`translate(${x},${y}) scale(${ppm / 700}) rotate(${throwK * 400})`}><BeanieItem /></g> } as any);
+  if (fallen && !(P === 2 && pick > .8)) { const sp = ease(t, 1.95, 2.4); els.push(group([-.6, .02, 11.15], [rect('y', .015, -.74, -.46, 11.05, 11.25, '#9A6020'), rect('y', .016, -.7, -.5, 11.09, 11.21, '#B8782A'),
+    ...[0, 1, 2].map(k => ({ k: 'f', pts: Array.from({ length: 14 }, (_, j) => [-.6 + Math.cos(j / 14 * 6.28) * (.15 + sp * (.3 + k * .2)), .02, 11.15 + Math.sin(j / 14 * 6.28) * (.15 + sp * (.3 + k * .2)) * .55] as V3), fill: 'none', stroke: '#E8F0F8', sw: 3, o: (1 - sp) * .9 } as Face3))] as any)); }
   return <Svg bg="#8A98AC"><rect width={1080} height={1920} fill="#9AA6B8" /><Scene3 cam={cam} els={els} /><SchoolSign cam={cam} /><Leaves t={t} n={14} /></Svg>; };
 
 // ── 10. Эхо: Диас 13 лет в серой тьме, вокруг смеющиеся лица → растворяется во взрослого Диаса ──

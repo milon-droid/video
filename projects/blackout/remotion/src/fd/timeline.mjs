@@ -37,7 +37,7 @@ export const SPEC = [
   ['dread', 5.0, [['m2', .3]], [[0, 'crowdLaugh', .5, { dur: 4.6 }], [1.8, 'whistle', .4]], {}],
   ['dnotme', 3.2, [['d1', 1.4]], [[0, 'heartbeat', .35, { dur: 3 }]], {}],
   ['dmine', 4.2, [['u1', .4]], [[.2, 'foley-wood-scrape', .4], [1.0, 'crowdLaugh', .5, { dur: 3 }]], {}],
-  ['dtease', 4.6, [['u3', 2.3]], [[0, 'wind', .3, { dur: 4.6 }], [0, 'crowdLaugh', .3, { dur: 1.8 }], [.9, 'splash', .6]], {}],
+  ['dtease', 4.8, [['u3', 2.6]], [[0, 'wind', .3, { dur: 4.8 }], [.25, 'foley-fabric-slide', .6], [.3, 'crowdLaugh', .35, { dur: 1.8 }], [1.4, 'whoosh-fast-soft', .5], [1.95, 'splash', .7], [2.7, 'props-splash', .3]], {}],
   ['decho', 5.6, [['n5', .3]], [[0, 'heartbeat', .45, { dur: 5.4 }], [0, 'bass-rumble-long', .5], [3.2, 'bass-rumble-medium', .4], [0, 'room', .35, { dur: 5.6 }]], {}], // v3 (разбор №12): гул и сердце под тишиной
   ['dchat', 6.2, [], [[.3, 'typing', .4, { dur: 2.1 }], [4.0, 'typing', .3, { dur: .4 }], [4.7, 'send', .5]], {}],
   ['dprom', 6.6, [['u2', 3.2]], [[0, 'crowdMurmur', .3, { dur: 6.6 }], [4.6, 'birdsDawn', .3, { dur: 2 }]], {}],
