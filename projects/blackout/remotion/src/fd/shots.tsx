@@ -172,13 +172,17 @@ export const DProm: React.FC<ShotP> = ({ t, T }) => { if (t > 4.7) return <DPorc
   const step = ease(t, .4, 1.3); const give = ease(t, 2.4, 3.0); const handed = t > 2.9;
   const dance = (a: Who, b: Who, x: number, z: number, i: number): El[] => { const r = Math.sin(t * 1.6 + i) * .25;
     return [person(a, [x + r, 0, z], { t, h: 1.72, face: 180, seed: i, props: () => ({ expr: 'smile', L: { dark: .45, rim: '#ff9ac8' } }) }), person(b, [x + r + .05, 0, z + .35], { t, h: 1.62, face: 0, seed: i + 1, props: () => ({ expr: 'smile', L: { dark: .45, rim: '#9ad8ff' } }) })]; };
-  const els: El[] = [...Hall(t), ...dance('c4', 'c1', -3.2, 8.5, 1), ...dance('tour1', 'g5', 2.8, 10.5, 3), ...dance('clerk', 'c3', -1.2, 11, 5), ...dance('waiter', 'g3', 4.2, 7.5, 7),
+  const els: El[] = [...Hall(t), ...dance('c4', 'c1', -2.0, 7.9, 1), ...dance('tour1', 'g5', 1.7, 8.8, 3), ...dance('clerk', 'c3', -.9, 10.6, 5), ...dance('waiter', 'g3', 2.6, 11.4, 7), ...dance('g1', 'c2', -2.9, 10.2, 9),
+    // v3: обратный план — у задней стены одноклассники с пуншем, не пусто
+    ...(B ? [person('g4', [-3.4, 0, 1.4], { t, h: 1.7, face: 30, seed: 4, props: () => ({ expr: 'smile', L: { dark: .4, rim: '#ffd9a0' }, arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [60, 300], pose: 'cup_grip', item: 'cup' }] }) }),
+      person('g6', [-2.6, 0, 1.3], { t, h: 1.62, face: -20, seed: 6, props: () => ({ expr: 'grin', L: { dark: .4, rim: '#ffd9a0' }, arms: [{ hand: [-30, 80 + Math.sin(t * 9) * 10], pose: 'open_palm' }, { hand: [100, 560], pose: 'relaxed' }] }) }),
+      person('c4', [1.9, 0, 1.6], { t, h: 1.72, face: 10, seed: 8, props: () => ({ expr: 'smile', L: { dark: .4, rim: '#ffd9a0' }, arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [120, 120], pose: 'phone_grip', item: 'phone' }] }) })] : []),
     person('aruP', [.75, 0, 6.6], { t, h: 1.64, face: 180, seed: 2, props: () => ({ expr: B && t > 3.4 ? 'sad' : 'hope', look: [-.15, 0], hx: -.2, L: { dark: .3, rim: '#ffd9a0' } }) }),
     person('diasP', [-.55, 0, lerp(3.4, 3.75, step)], { t, h: 1.78, face: 0, seed: 1, props: (back: boolean) => back ? { expr: 'worried', L: { dark: .45, rim: '#ffd9a0' } } : ({ expr: 'worried', L: { dark: .45, rim: '#ffd9a0' }, hx: B ? lerp(0, .55, give) : 0, look: B ? [lerp(0, .6, give), .2] : [0, 0],
-      arms: [{ hand: [lerp(-90, -330, give), lerp(420, 380, give)], pose: 'cup_grip', item: handed ? undefined : 'cup' }, { hand: [95, 420], pose: 'cup_grip', item: 'cup' }] }) }),
-    person('nurP', [-1.35, 0, 3.9], { t, h: 1.8, face: B ? 0 : 160, seed: 11, props: () => ({ expr: handed ? 'annoyed' : 'neutral', talk: talking('nurP', T), L: { dark: .4, rim: '#ffd9a0' }, hx: -.45,
-      arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [lerp(90, 210, give), lerp(420, 380, give)], pose: handed ? 'cup_grip' : give > .5 ? 'fist' : 'relaxed', item: handed ? 'cup' : undefined }] }) })];
-  return <AbsoluteFill><Svg bg="#120c18"><Scene3 cam={cam} els={els} /></Svg><Title t={t} a={.1} b={1.8} top={200}>ВЫПУСКНОЙ · 2024</Title></AbsoluteFill>; };
+      arms: [{ hand: [lerp(-130, -330, give), lerp(310, 300, give)], pose: handed ? 'open_palm' : 'cup_grip', item: handed ? undefined : 'cup' }, { hand: [125, 330], pose: 'cup_grip', item: 'cup' }] }) }),
+    person('nurPb', [-1.35, 0, 3.9], { t, h: 1.8, face: B ? 0 : 160, seed: 11, props: () => ({ expr: handed ? 'annoyed' : 'neutral', talk: talking('nurP', T), L: { dark: .4, rim: '#ffd9a0' }, hx: -.45,
+      arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [lerp(100, 220, give), lerp(560, 310, give)], pose: handed ? 'cup_grip' : give > .5 ? 'open_palm' : 'relaxed', item: handed ? 'cup' : undefined }] }) })];
+  return <AbsoluteFill><Svg bg="#120c18"><Scene3 cam={cam} els={els} />{!B && <OnPlane cam={cam} o={[-3, 3.8, 13.68]} u={[3, 3.8, 13.68]} v={[-3, 3.3, 13.68]} w={1200} h={100}><text x={600} y={68} textAnchor="middle" fontFamily="Rub" fontWeight={800} fontSize={44} fill="#8A1420">ВЫПУСК 2024 · ЖОЛДАРЫҢ АШЫҚ БОЛСЫН!</text></OnPlane>}</Svg><Title t={t} a={.1} b={1.8} top={200}>ВЫПУСКНОЙ · 2024</Title></AbsoluteFill>; };
 
 const DPorch: React.FC<{ t: number }> = ({ t }) => { const cam: CamT = { x: .3, y: 1.5, z: lerp(18.5, 19.2, t / 2), yaw: 0, pitch: 1, f: 2000, cy: 1000 };
   const els: El[] = [...SchoolYard(t + 30, { wet: 0, dawn: 1 }), walker('aruP', [lerp(-.6, -.2, t / 2), 0, lerp(25.5, 23.2, t / 2)], t, 180, 1.3, { h: 1.64, L: { dark: .45, rim: '#ffb08a' }, expr: 'sad', seed: 2 })];

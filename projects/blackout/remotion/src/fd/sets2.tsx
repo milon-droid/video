@@ -38,7 +38,7 @@ export const Bedroom = (t: number): El[] => { const W = 1.7, H = 2.7, D = 3.6; c
 export const Hall = (t: number): El[] => { const W = 7, H = 5, D = 14; const E: El[] = [];
   E.push(L0(rect('y', 0, -W, W, 0, D, '#6A4426')));
   for (let x = -W; x < W; x += .5) E.push(L0(rect('y', .001, x, x + .02, 0, D, '#4A2E18', { o: .4 })));
-  E.push(L0(rect('y', H, -W, W, 0, D, '#1A1420')), L0(rect('x', -W, 0, D, 0, H, '#3A2A3E')), L0(rect('x', W, 0, D, 0, H, '#3A2A3E')), L0(rect('z', 0, -W, W, 0, H, '#2E2232')), L0(rect('z', D, -W, W, 0, H, '#2A1E2E')));
+  E.push(L0(rect('y', H, -W, W, 0, D, '#1A1420')), L0(rect('x', -W, 0, D, 0, H, '#3A2A3E')), L0(rect('x', W, 0, D, 0, H, '#3A2A3E')), L0(rect('z', 0, -W, W, 0, H, '#4A3850')), L0(rect('z', D, -W, W, 0, H, '#2A1E2E')));
   // сцена и занавес
   E.push(group([0, .4, D - 1.5], box(-4.5, 4.5, 0, .8, D - 2.6, D, { top: '#5A3A22', front: '#4A2E1A', side: '#3E2616' }) as any));
   for (let i = 0; i < 18; i++) { const x = -4.5 + i * .5; E.push(L0(rect('z', D - .3, x, x + .5, .8, 4.6, i % 2 ? '#8A1420' : '#A81C2A'))); }
@@ -46,6 +46,17 @@ export const Hall = (t: number): El[] => { const W = 7, H = 5, D = 14; const E: 
   // гирлянды (лампочки) и шары
   for (let g = 0; g < 4; g++) for (let i = 0; i < 26; i++) { const x = -W + i * (2 * W / 25), z = 3 + g * 2.6, y = H - .5 - Math.sin(i / 25 * Math.PI) * .9; const on = .6 + .4 * Math.sin(t * 3 + i + g);
     E.push({ k: 'f', pts: [[x - .05, y - .05, z], [x + .05, y - .05, z], [x + .05, y + .05, z], [x - .05, y + .05, z]], fill: ['#FFD27A', '#FF9AC8', '#9AD8FF'][i % 3], o: on, layer: 0, blur: 1 }); }
+  // v3 (разбор №5): провод гирлянд, флажки, крупные связки шаров, задняя стена — дверь со светом, стол с пуншем, шары
+  for (let g = 0; g < 4; g++) { const z = 3 + g * 2.6; const yA = (x: number) => H - .5 - Math.sin((x + W) / (2 * W) * Math.PI) * .9;
+    for (let i = 0; i < 28; i++) { const x0 = -W + i * (2 * W / 28), x1 = x0 + 2 * W / 28; E.push({ k: 'f', pts: [[x0, yA(x0), z], [x1, yA(x1), z], [x1, yA(x1) - .015, z], [x0, yA(x0) - .015, z]], fill: '#2A2230', layer: 0 } as any);
+      if (i % 2 === 0) { const xm = (x0 + x1) / 2; E.push({ k: 'f', pts: [[x0 + .04, yA(x0) - .02, z], [x1 - .04, yA(x1) - .02, z], [xm, yA(xm) - .34, z]], fill: ['#E8C060', '#D84A7A', '#4AA8D8', '#F4F0E4'][(i / 2 + g) % 4], layer: 0, o: .95 } as any); } } }
+  [[-5.6, 12.5, 7], [5.4, 12.3, 7], [-6.4, 6.5, 5], [6.4, 6, 5], [-5.5, .4, 6], [5.5, .4, 6], [-2.2, .3, 4], [2.2, .3, 4]].forEach(([bx, bz, n], q) => { for (let i = 0; i < n; i++) {
+    const x = bx + Math.cos(i * 2.4) * .35, y = 2.2 + (i % 3) * .35 + Math.sin(t * 1.3 + i + q) * .04, z = bz + Math.sin(i * 2.4) * .2;
+    E.push({ k: 'f', pts: Array.from({ length: 12 }, (_, j) => [x + Math.cos(j / 12 * 6.28) * .22, y + Math.sin(j / 12 * 6.28) * .27, z] as V3), fill: ['#E8C060', '#D84A7A', '#F4F0E4', '#4AA8D8', '#9A5AD8'][(i + q) % 5], stroke: '#00000030', sw: 1 } as any);
+    E.push({ k: 'f', pts: [[x, y - .27, z], [x + .005, y - .27, z], [bx + .01, .9, bz], [bx, .9, bz]], fill: '#DDD', o: .6 } as any); } });
+  E.push(L0(rect('z', .01, -.9, .9, 0, 2.4, '#F4D8A0')), L0(rect('z', .012, -.8, .8, .05, 2.3, '#FFE8B8')), L0(rect('z', .011, -.95, .95, 2.35, 2.45, '#5A4030')));
+  E.push(...box(-4.4, -2.4, .75, .8, .3, 1.0, { top: '#F4F0E8', front: '#E8E0D4', side: '#D8D0C4' }), ...box(-4.35, -2.45, 0, .75, .32, .98, { top: '#E8E0D4', front: '#F0E8DC', side: '#D8D0C4' }));
+  [-4.1, -3.8, -3.5, -3.2, -2.9, -2.7].forEach((x, i) => E.push(...box(x, x + .08, .8, .92, .55 + (i % 2) * .15, .63 + (i % 2) * .15, { top: '#F8F8F8', front: '#E8E8F0', side: '#D8D8E0' })));
   [[-5.5, 12], [-4.8, 12.4], [5.2, 12.2], [4.6, 11.9], [-6.2, 7], [6.2, 6]].forEach(([x, z], i) => { const y = 3.4 + (i % 3) * .3 + Math.sin(t * 1.5 + i) * .05;
     E.push({ k: 'f', pts: Array.from({ length: 10 }, (_, j) => [x + Math.cos(j / 10 * 6.28) * .25, y + Math.sin(j / 10 * 6.28) * .3, z] as V3), fill: i % 2 ? '#F4E8D0' : '#E8C060', layer: 0 }); });
   // цветные пятна света на полу
