@@ -71,7 +71,10 @@ export const DNew: React.FC<ShotP> = ({ t, T }) => { const B = t > 3.1; const tt
 const Heart: React.FC<{ s?: number; sign?: number; text?: boolean; at?: 'grip' | 'center' }> = ({ s = 1, sign = 0, text = true, at = 'grip' }) => <g transform={`scale(${s}) ${at === 'grip' ? 'translate(0,54) ' : ''}rotate(-8)`}><path d="M0,40 C-70,-10 -60,-70 -18,-62 C-6,-60 0,-50 0,-42 C0,-50 6,-60 18,-62 C60,-70 70,-10 0,40Z" fill="#D8283A" stroke="#8A1020" strokeWidth={4} />
   <path d="M-30,-30 Q-10,-40 0,-20" stroke="#fff" strokeWidth={3} fill="none" opacity={.8} />{text && <g><text x={0} y={-8} textAnchor="middle" fontFamily="Rub" fontWeight={700} fontSize={13} fill="#fff">Ты лучше</text><text x={0} y={8} textAnchor="middle" fontFamily="Rub" fontWeight={700} fontSize={13} fill="#fff">всех</text>
   {sign > 0 && <text x={22} y={26} fontFamily="Rub" fontWeight={700} fontSize={14} fill="#fff" opacity={sign} style={{ fontStyle: 'italic' }}>— Д.</text>}</g>}</g>;
-const Title: React.FC<{ t: number; a: number; b: number; children: React.ReactNode; top?: number }> = ({ t, a, b, children, top = 260 }) => <div style={{ position: 'absolute', left: 0, right: 0, top, textAlign: 'center', fontFamily: 'JBM', fontWeight: 800, fontSize: 34, letterSpacing: 4, color: '#fff', textShadow: '0 2px 10px #000a', opacity: ease(t, a, a + .4) * (1 - ease(t, b - .4, b)) }}>{children}</div>;
+const Title: React.FC<{ t: number; a: number; b: number; children: React.ReactNode; top?: number }> = ({ t, a, b, children, top = 260 }) => { const k = ease(t, a, a + .4) * (1 - ease(t, b - .4, b));
+  // v3 (разбор №10): крупнее, на тёмной плашке — читается на любом фоне
+  return <div style={{ position: 'absolute', left: 0, right: 0, top, display: 'flex', justifyContent: 'center', opacity: k, transform: `translateY(${(1 - k) * 14}px)` }}>
+    <div style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 50, letterSpacing: 5, color: '#fff', background: 'rgba(14,16,24,.72)', padding: '14px 30px', borderRadius: 14, boxShadow: '0 6px 24px #0006', borderLeft: '6px solid #F4C542' }}>{children}</div></div>; };
 
 // ── 2. Мел по доске: «2 сентября 2019 · 7 «Б»» ──
 export const DChalk: React.FC<ShotP> = ({ t }) => { const cam: CamT = { x: -.95, y: 1.5, z: lerp(7.7, 7.95, t / 2.2), yaw: 0, pitch: -4, f: 900, cy: 860 };
@@ -114,18 +117,24 @@ export const DMine: React.FC<ShotP> = ({ t, T }) => { const cam: CamT = { x: -2.
 // ── телефон крупно + лицо Диаса в свете экрана (как в с.1, ShotsC) ──
 const CONF: Msg[] = [...ARU_HIST.slice(-3), { side: 'out', text: ['Ты видела самолёт?', 'У вас нормально?'], at: -1, time: '20:01', st: 'fail' },
   { side: 'out', text: ['Я давно хотел сказать.', 'Ты мне очень нравишься'], at: -1, time: '20:03', st: 'one', hl: true }];
-const PhoneFace: React.FC<{ t: number; T: number; expr: Expr; look: [number, number]; jacket?: boolean; arms?: any }> = ({ t, T, expr, look, jacket, arms }) => { const [hx, hy] = handheld(t, 2.5, 'pf');
-  return (<Svg bg="#03050b"><g style={{ filter: 'blur(12px)' }}><Kitchen t={t} v={{ cx: 1700, cy: 800, z: 1.4 }} dark={1} /></g>
-    <g transform={`translate(${540 + hx},${700 + hy}) scale(${lerp(1, 1.06, Math.min(1, t / 3))}) translate(-540,-700)`}>
+const PhoneFace: React.FC<{ t: number; T: number; expr: Expr; look: [number, number]; jacket?: boolean; arms?: any; rise?: number; lamp?: number }> = ({ t, T, expr, look, jacket, arms, rise = 0, lamp = 1 }) => { const [hx, hy] = handheld(t, 2.5, 'pf');
+  return (<Svg bg="#03050b"><g style={{ filter: 'blur(12px)' }} opacity={lamp}><Kitchen t={t} v={{ cx: 1700, cy: 800, z: 1.4 }} dark={1} /></g>
+    <g transform={`translate(${540 + hx},${700 + hy - rise}) scale(${lerp(1, 1.06, Math.min(1, t / 3))}) translate(-540,-700)`}>
       <Person who="dias" x={540} y={760} s={2.0} t={t} hx={-.05} expr={expr} talk={talking('dias', T)} seed={1} look={look} L={{ dark: .95 }} rimId="rimCold" outfit={jacket ? 'jacket' : 'base'}
         arms={arms || [{ hand: [-60, 470], pose: 'relaxed' }, { hand: [50, 330], pose: 'phone_grip', item: 'phone', wrist: -20 }]} /></g>
     <PhoneGlow x={600} y={1500} r={900} o={.55} /></Svg>); };
-const Chat: React.FC<{ t: number; msgs: Msg[]; clock: string; net: number; z?: number; zp?: [number, number]; title?: string }> = ({ t, msgs, clock, net, z = 1, zp = [540, 900], title }) => { const [hx, hy] = handheld(t, 3, 'ch');
-  return (<Svg bg="#03050b"><g transform={`translate(${zp[0]},${zp[1]}) scale(${z}) translate(${-zp[0]},${-zp[1]})`}><g transform={`translate(${125 + hx},${-30 + hy}) scale(1.12)`}>
-    <ChatScreen t={t} clock={clock} net={net} msgs={msgs} title={title} /></g></g></Svg>); };
+const Chat: React.FC<{ t: number; msgs: Msg[]; clock: string; net: number; z?: number; zp?: [number, number]; title?: string; pan?: [number, number]; children?: React.ReactNode }> = ({ t, msgs, clock, net, z = 1, zp = [540, 900], title, pan = [0, 0], children }) => { const [hx, hy] = handheld(t, 3, 'ch');
+  return (<Svg bg="#03050b"><g transform={`translate(${pan[0]},${pan[1]}) translate(${zp[0]},${zp[1]}) scale(${z}) translate(${-zp[0]},${-zp[1]})`}><g transform={`translate(${125 + hx},${-30 + hy}) scale(1.12)`}>
+    <ChatScreen t={t} clock={clock} net={net} msgs={msgs} title={title} /></g></g>{children}</Svg>); };
+// v3 (разбор №11): хук — наезд на «Ты мне очень нравишься», пульс серой одной галочки
+const HookChat: React.FC<{ t: number }> = ({ t }) => { const k = ease(t, .15, 1.0), z = lerp(1, 1.7, k), pan: [number, number] = [lerp(0, -25, k), lerp(0, -330, k)];
+  const cx = 600 + (850 - 600) * z + pan[0], cy = 1330 + (1393 - 1330) * z + pan[1]; const pu = t > .9 ? (t - .9) / .3 % 1 : -1;
+  return <Chat t={t} msgs={CONF} clock="20:03" net={0} z={z} zp={[600, 1330]} pan={pan}>
+    {pu >= 0 && <g><circle cx={cx} cy={cy} r={22 + pu * 60} fill="none" stroke="#E4E7F0" strokeWidth={9 * (1 - pu)} opacity={1 - pu} />
+      <circle cx={cx} cy={cy} r={22} fill="#C8CCD8" opacity={.18 + .12 * Math.sin(t * 20)} /></g>}</Chat>; };
 
 // ── 1. ХУК: «Ты мне очень нравишься» — одна галочка; лицо Диаса в свете экрана ──
-export const DHook: React.FC<ShotP> = ({ t, T }) => t < 1.5 ? <Chat t={t} msgs={CONF} clock="20:03" net={0} z={lerp(1, 1.35, ease(t, .2, 1.4))} zp={[700, 1250]} />
+export const DHook: React.FC<ShotP> = ({ t, T }) => t < 1.5 ? <HookChat t={t} />
   : <PhoneFace t={t - 1.5} T={T} expr="sad" look={[-.3, .5]} arms={[{ hand: [lerp(-60, -150, ease(t, 1.7, 2.4)), lerp(470, 330, ease(t, 1.7, 2.4))], pose: 'pinch', item: t > 1.9 ? <Note s={1.3} /> : undefined, itemUpright: true }, { hand: [50, 330], pose: 'phone_grip', item: 'phone', wrist: -20 }]} />;
 
 // ── 5. Ночь, 14 февраля: Диас вырезает сердце, пишет без подписи ──
@@ -217,8 +226,13 @@ export const DCafe: React.FC<ShotP> = ({ t, T }) => { const cam: CamT = { x: -.7
 type V3x = [number, number, number];
 
 // ── 14. Сейчас, 20:04: та же одна галочка → куртка → «В этот раз — дойду.» ──
-export const DNow: React.FC<ShotP> = ({ t, T }) => t < 3.6 ? <PhoneFace t={t} T={T} expr={t < 1.8 ? 'sad' : 'hope'} look={[-.3, .5]} arms={[{ hand: [lerp(-150, -60, ease(t, 2.6, 3.4)), lerp(330, 560, ease(t, 2.6, 3.4))], pose: 'pinch', item: t < 3.2 ? <Note s={1.3} /> : undefined, itemUpright: true }, { hand: [50, 330], pose: 'phone_grip', item: 'phone', wrist: -20 }]} />
-  : <PhoneFace t={t} T={T} expr="focus" look={[0, 0]} jacket arms={[{ hand: [-60, 470], pose: 'relaxed' }, { hand: [lerp(40, 90, ease(t, 3.8, 4.4)), lerp(560, 300, ease(t, 3.8, 4.4))], pose: 'pinch' }]} />;
+// v3 (разбор №13): финал — надевает куртку, встаёт, щёлкает выключатель, свет гаснет (мост в с.2)
+export const DNow: React.FC<ShotP> = ({ t, T }) => { if (t < 3.6) return <PhoneFace t={t} T={T} expr={t < 1.8 ? 'sad' : 'hope'} look={[-.3, .5]} arms={[{ hand: [lerp(-150, -60, ease(t, 2.6, 3.4)), lerp(330, 560, ease(t, 2.6, 3.4))], pose: 'pinch', item: t < 3.2 ? <Note s={1.3} /> : undefined, itemUpright: true }, { hand: [50, 330], pose: 'phone_grip', item: 'phone', wrist: -20 }]} />;
+  const up = ease(t, 6.1, 6.9), off = ease(t, 7.25, 7.33), zip = ease(t, 3.8, 4.4);
+  return <AbsoluteFill><PhoneFace t={t} T={T} expr={t > 5.9 ? 'focus' : 'neutral'} look={[0, lerp(0, -.3, up)]} jacket rise={up * 760 + Math.sin(up * Math.PI) * 40} lamp={1 - off}
+    arms={t < 5.9 ? [{ hand: [lerp(-120, -60, zip), lerp(380, 560, zip)], pose: zip < 1 ? 'pinch' : 'relaxed' }, { hand: [lerp(-10, 12, zip), lerp(560, 250, zip)], pose: 'pinch' }]
+      : [{ hand: [-80, 520], pose: 'relaxed' }, { hand: [lerp(12, 160, up), lerp(250, 120, up)], pose: up > .3 ? 'phone_grip' : 'pinch', item: up > .3 ? 'phone' : undefined, wrist: -20 }]} />
+    <AbsoluteFill style={{ background: '#000', opacity: off * .96 }} /></AbsoluteFill>; };
 
 const walker = (who: Who, at: V3x, t: number, face: number, sp: number, o: any = {}): El => person(who, at, { t, h: o.h ?? 1.55, face, seed: o.seed ?? 1, props: (back: boolean) => ({ L: o.L, expr: o.expr ?? 'neutral', backView: back,
   rig: walkRig(t, LOOKS[who].sw, sp, 0, 1), arms: o.arms ?? walkArms(t, LOOKS[who].sw, sp, 0, 0, 1) }) });

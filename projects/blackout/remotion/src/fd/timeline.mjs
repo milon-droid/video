@@ -8,7 +8,7 @@ export const CAP = { // v2 (2026-12-12): эхо смеха, записка «С�
   n2: ['nar', 'Она первая сказала ему {спасибо}.'],
   t1: ['teach', 'Это Нурсултан. Приехал {из Узбекистана}.'],
   n3: ['nar', 'Так у Диаса появился {друг}.'],
-  n4: ['nar', 'Ответить он решился {через полгода}.'],
+  n4: ['nar', 'Ответить он решился {через четыре месяца}.'],
   m2: ['timur', '«Ты лучше всех»! {Кто этот лох, а?!}'],
   d1: ['diasK', 'Не моё.'],
   u1: ['nurK', 'Моё.'],
@@ -38,13 +38,13 @@ export const SPEC = [
   ['dnotme', 3.2, [['d1', 1.4]], [[0, 'heartbeat', .35, { dur: 3 }]], {}],
   ['dmine', 4.2, [['u1', .4]], [[.2, 'foley-wood-scrape', .4], [1.0, 'crowdLaugh', .5, { dur: 3 }]], {}],
   ['dtease', 4.6, [['u3', 2.3]], [[0, 'wind', .3, { dur: 4.6 }], [0, 'crowdLaugh', .3, { dur: 1.8 }], [.9, 'splash', .6]], {}],
-  ['decho', 5.6, [['n5', .3]], [[0, 'heartbeat', .2, { dur: 5 }]], {}],
+  ['decho', 5.6, [['n5', .3]], [[0, 'heartbeat', .45, { dur: 5.4 }], [0, 'bass-rumble-long', .5], [3.2, 'bass-rumble-medium', .4], [0, 'room', .35, { dur: 5.6 }]], {}], // v3 (разбор №12): гул и сердце под тишиной
   ['dchat', 6.2, [], [[.3, 'typing', .4, { dur: 2.1 }], [4.0, 'typing', .3, { dur: .4 }], [4.7, 'send', .5]], {}],
   ['dprom', 6.6, [['u2', 3.2]], [[0, 'crowdMurmur', .3, { dur: 6.6 }], [4.6, 'birdsDawn', .3, { dur: 2 }]], {}],
   ['dlist', 4.6, [['n6', .4]], [[.5, 'click-clip-medium', .5], [2.4, 'click-clip-medium', .5], [3.8, 'click-clip-medium', .5], [0, 'kettle', .25, { dur: 4 }]], {}],
   ['datrium', 6.0, [['a1', 2.0], ['n7', AF('a1', .4)]], [[0, 'traffic', .3, { dur: 2 }], [2, 'crowdMurmur', .3, { dur: 4 }], [2.1, 'steps', .3, { dur: 2 }]], {}],
   ['darbat', 6.6, [], [[0, 'rain', .5, { dur: 6.6 }], [.4, 'steps', .3, { dur: 1 }], [3.4, 'steps', .4, { dur: 1.6 }], [5.4, 'notif', .6]], {}],
-  ['dnow', 7.4, [['n8', 1.0], ['d2', AF('n8', .5)]], [[0, 'room', .3, { dur: 7.4 }], [.6, 'foley-paper', .5], [3.9, 'zipper', .7]], { clock: '20:04', net: 0 }],
+  ['dnow', 8.4, [['n8', 1.0], ['d2', AF('n8', .5)]], [[0, 'room', .3, { dur: 7.3 }], [.6, 'foley-paper', .5], [3.6, 'foley-fabric-slide', .6], [3.9, 'zipper', .7], [6.1, 'foley-wood-scrape', .5], [7.2, 'click-toggle-soft', .9]], { clock: '20:04', net: 0 }],
 ];
 export const SHOTS = []; export const VO = []; let at = 0;
 for (const [id, min, vo, cues, info] of SPEC) {
