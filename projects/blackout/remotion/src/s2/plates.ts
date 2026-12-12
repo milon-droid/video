@@ -42,7 +42,7 @@ export const PLATES: Record<string, Plate> = {
   babu: mk(A_BB, 1.6, t => ({ x: loc(A_BB, ...BABU_XZ)[0], y: -160, z: lerp(0, 60, ease(t, 0, 1.6)), f: 4200, cy: 1020 }), { ...AR, dn: 3 }),
   run: mk(A_RN, 1.7, () => ({ x: 0, y: -150, z: -150, f: 900, cy: 1120 }), { ...AR, dn: 2 }),
   turn: mk(A_T, .6, () => ({ x: 0, y: -165, z: -350, f: 1000, cy: 1180 }), { ...AR, dn: 1.8 }),
-  truck: mk(A_T, 3.4, () => ({ x: 30, y: -170, z: 0, f: 950, cy: 1150 }), { ...AR, dn: 2.5 }),
+  truck: mk(A_T, 3.4, () => ({ x: 1550, y: -170, z: 0, f: 950, cy: 1150 }), { ...AR, dn: 2.5 }),
   abay: mk(A_AB, 4.0, t => ({ x: lerp(-60, 60, ease(t, 0, 4)), y: -650, z: lerp(0, 200, ease(t, 0, 4)), f: 820, cy: 760 }), { dn: 4 }), // +X — к Дворцу (вправо)
   freeze: mk({ ...A_T, yaw: -0.094 }, 0, () => ({ x: 0, y: -150, z: -600, f: 950, cy: 1080 }), AR),
 };

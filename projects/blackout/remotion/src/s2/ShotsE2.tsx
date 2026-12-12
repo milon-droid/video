@@ -12,6 +12,7 @@ import { P, Cam, ease, clamp, lerp, hash, handheld, InWorld, Walker, Car, HeadBe
 import { Street3D } from './sets2';
 import { PLATES } from './plates';
 import { Close } from './ShotsA2';
+import { VO_AT } from './timeline.mjs';
 import { Depth, crowd } from './ShotsB2';
 
 const Z: React.FC<{ z: number; x?: number; y?: number; children: React.ReactNode }> = ({ z, x = 540, y = 960, children }) =>
@@ -116,12 +117,14 @@ export const Runner: React.FC<ShotP> = ({ t, T }) => { const c: Cam = PLATES.ave
     <Depth items={[...crowd(c, t, 36, 6, 500, 4200),
       { z: 1300 - t * 900, el: <InWorld key="rm" c={c} who="c2" X={260} Z={1300 - t * 900} t={t} walk={1} sp={3.6} seed={61} dark={.72} expr="shock" look={[.9, -.1]} hx={.9} lean={-6} /> }]} />
   </Street3D></Z><Grade o={.25} /><Vig /></Frame2></AbsoluteFill>);
-  const k = t - 1.0; const sob = Math.sin(k * 14) * .5 + .5;
+  const k = t - 1.0; const sob = Math.sin(k * 14) * .5 + .5; const mo = ease(t, VO_AT('b6') - (T - t) + .3, VO_AT('b6') - (T - t) + 1.0); // v11: Бека задержался — из толпы мать
   return (<AbsoluteFill><Close t={k} T={T} who="kid" expr="sad" look={[0, -.25]} s={2.2} y={820 + sob * 10} bg={[1500, 900]} push={.05} key2="kd" out ots={null}
     arms={[{ hand: [-90, 200], pose: 'fist', view: 'back', hint: [-1, .3] }, { hand: [130, 560], pose: 'relaxed' }]} />
     {/* слёзы и силуэты взрослых, проходящих мимо */}<svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>
       {[0, 1].map(i => <ellipse key={i} cx={470 + i * 150} cy={760 + ((k * 260 + i * 80) % 160)} rx={6} ry={12} fill="#cfe8ff" opacity={.7} />)}
-      {[0, 1].map(i => { const x = lerp(-300, 1400, ((k + i * .55) / 1.2) % 1); return <ellipse key={'s' + i} cx={x} cy={1100} rx={210} ry={900} fill="#030308" opacity={.85} style={{ filter: 'blur(14px)' }} />; })}
+      {mo > 0 && <Person who="g3" x={lerp(-260, 250, mo)} y={830} s={2.3} t={t} expr="shock" seed={71} look={[.6, .2]} L={{ dark: .45 }} rimId="rimWarm" lean={-6 * mo}
+        arms={[{ hand: [lerp(120, 330, mo), 420], pose: 'open_palm', hint: [1, .3] }, { hand: [lerp(60, 300, mo), 620], pose: 'open_palm', hint: [1, .6] }]} />}
+      {mo === 0 && [0, 1].map(i => { const x = lerp(-300, 1400, ((k + i * .55) / 1.2) % 1); return <ellipse key={'s' + i} cx={x} cy={1100} rx={210} ry={900} fill="#030308" opacity={.85} style={{ filter: 'blur(14px)' }} />; })}
     </svg></AbsoluteFill>); };
 
 // ── СУПЕРМАРКЕТ: из тёмных дверей выходят работники в фартуках и бейджах ──

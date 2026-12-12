@@ -13,24 +13,38 @@ export const CAP = { // v7 (2026-12-11): строго по сценарию по
   al3: ['alish', 'Выбирались по путям. Светили {телефонами}.'],
   al5: ['alish', 'Я живу на окраине Калкамана. Туда {не добраться}.'],
   n1: ['nar', 'Но в его взгляде было что-то ещё. Он был {не просто пассажиром}.'],
-  a2: ['alik', 'Сидеть в темноте — {не вариант}.'],
-  d4: ['dias', 'Я иду {за Аружан}.'],
-  b2: ['beka', 'Нурсултан, а ты? {Домой не пойдёшь?}'],
-  al6: ['alish', 'Нет-нет, я буду с вами! Диас, пойдём — {помогу тебе найти твою девушку}.'],
+  a2: ['alik', 'Сидеть в темноте — не вариант. {Идём вместе.}'],
+  d4: ['dias', 'Я иду за Аружан. {Кафе на Арбате.}'],
+  al6: ['alish', 'Нет-нет, я с вами! Диас, {помогу найти твою девушку}.'],
   a3: ['alik', 'Двадцать ноль восемь. {Пошли.}'],
   n4: ['nar', 'Вчетвером они спустились {в тёмный город}.'],
   n5: ['nar', 'И снова — {этот рёв}.'],
   kid: ['kid', '{Мама-а-а!}'],
   tr: ['tour1', 'Excuse me… what is happening? No lights, no Wi-Fi… {is it normal?}'],
   cd: ['cond', 'Эй, парень, плату за проезд оплати, я тебе говорю! {Куда бежишь?!}'],
-  // v10 (2026-12-12, разбор сценария): Аружан просила не выходить; мама Беки; решение с ребёнком; почему идут по Абая и по дороге
-  b1: ['beka', 'Она же написала: {не выходи}.'],
-  n6: ['nar', 'От «Байконура» пешком — минут двадцать. {А Нурсултан постучал через две.}'],
-  al7: ['alish', 'Только не по проспекту. {Дворами.}'],
-  b6: ['beka', 'Там ребёнок {один}!'],
-  d6: ['dias', '{Нет времени!}'],
-  b7: ['beka', 'Маме тоже {не доходит}.'],
+  // v11 (2026-12-12): сценарий ep2-scenario-v10.md — герои действуют; улики Нурсултана; радио про Атырау; грабёж; бабушка; самосвал на тротуар
+  a5: ['alik', 'Свет погас в восемь ноль три. Из тоннеля за две минуты {не выйти}.'],
+  b1: ['beka', 'Она же написала: {не выходи}!'],
+  d7: ['dias', 'Поэтому {и иду}.'],
+  b8: ['beka', 'Апа, ну возьми… {возьми}…'],
+  ws: ['woman', 'Ребята, что случилось? {Дочь не отвечает…}'],
+  b9: ['beka', 'Ты даже {не пригнулся}.'],
+  al8: ['alish', '{Привык.}'],
+  d9: ['dias', '{Нет времени!}'],
+  b6: ['beka', '{Минуту!}'],
+  wsh: ['man2', 'Эй! {Снимите нас кто-нибудь!}'],
+  a6: ['alik', 'No. {It is not normal.}'],
   a4: ['alik', 'Светофоры мёртвые. {Перебегаем, пока стоят!}'],
+  m1: ['drv', 'Куда прёшь?! {Светофор не видишь?!}'],
+  b3: ['beka', '{Какой светофор?!}'],
+  rd: ['anchor', '…связи с Атырау и Оралом нет с семи вечера… {не выходите из домов}…'],
+  b4: ['beka', 'Атырау… {мама}.'],
+  a7: ['alik', 'Полиция! {Сюда!}'],
+  al10: ['alish', 'Не надо {к ним}!'],
+  bb1: ['babu', '{Помогите!}'],
+  d6: ['dias', '{Держи его!}'],
+  a11: ['alik', 'Через дорогу — {бегом!}'],
+  al11: ['alish', 'Это же… {он}…'],
   b5: ['beka', 'Он что... {не тормозит}?!'],
 };
 const nw = id => CAP[id][1].split(/\s+/).filter(w => w && w !== '—').length;
@@ -44,32 +58,42 @@ export const SPEC = [
   ['metro', 2.6, [['al1', .2]], [[0, 'train', .6, { dur: 3.4 }], [.1, 'brake', .7], [.8, 'impact-heavy-hard', .4], [.95, 'foley-fabric-slide', .5], [1.3, 'powerdown', .5], [1.5, 'digital-glitch-subtle', .3]], { clock: '20:03', net: 0, flash: 1 }],
   ['tunnel', 2.0, [['al2', .2], ['al3', AF('al2', .3)]], [[0, 'drip', .4, { dur: 5 }], [.2, 'steps', .45, { dur: 5 }], [1.0, 'crowd', .15, { dur: 3 }]], { clock: '20:03', net: 0, flash: 1 }],
   ['sad', 2.0, [['al5', .25]], [[0, 'time-clock', .2, { dur: 3 }]], { clock: '20:05', net: 0 }],
-  ['hint', 2.6, [['n1', .2]], [[.2, 'foley-fabric-slide', .5], [1.2, 'foley-fabric-touch', .4], [.5, 'bsb-heartbeat-fast', .3, { dur: 2.5 }]], { clock: '20:05', net: 0 }],
-  ['decide', 2.0, [['a2', .2], ['d4', AF('a2', .15)], ['b1', AF('d4', .1)], ['b2', AF('b1', .15)], ['al6', AF('b2', .05)]], [[.1, 'foley-fabric-slide', .6], [.35, 'zip', .4], [2.3, 'foley-fabric-slide', .5], [3.4, 'click-clip-medium', .4]], { clock: '20:07', net: 0 }],
-  ['watch', 2.0, [['a3', .45]], [[0, 'time-clock', .55, { dur: 3 }]], { clock: '20:08', net: 0 }],
-  ['stairs', 3.2, [['n4', .3], ['n6', AF('n4', .2)]], [[0, 'steps', .7, { dur: 4 }], [.6, 'flash', .3], [1.9, 'creak', .25]], { clock: '20:09', net: 0 }],
-  ['facade2', 2.4, [['al7', .4]], [[0, 'oc-DOORMetl_HatchOpen_OS_01', .4], [.2, 'wind', .2, { dur: 3 }], [.4, 'steps', .4, { dur: 2.5 }], [1.0, 'crowd2', .2, { dur: 2 }]], { clock: '20:10', net: 0 }],
+  ['lie', 2.2, [['a5', .3]], [[0, 'time-clock', .55, { dur: 4 }], [.2, 'watchTap', .4]], { clock: '20:05', net: 0 }],
+  ['hint', 1.8, [], [[.2, 'foley-fabric-slide', .5], [1.2, 'foley-fabric-touch', .4], [.5, 'bsb-heartbeat-fast', .3, { dur: 2.5 }]], { clock: '20:05', net: 0 }],
+  ['bundle', 1.9, [], [[.2, 'foley-fabric-slide', .6], [1.0, 'zip', .6], [.3, 'bsb-heartbeat-fast', .35, { dur: 1.6 }]], { clock: '20:06', net: 0 }],
+  ['decide', 2.0, [['a2', .2], ['d4', AF('a2', .15)], ['b1', AF('d4', .1)], ['d7', AF('b1', .1)], ['al6', AF('d7', .15)]], [[.1, 'foley-fabric-slide', .6], [.35, 'zip', .4], [2.3, 'foley-fabric-slide', .5], [3.4, 'click-clip-medium', .4]], { clock: '20:07', net: 0 }],
+  ['prep', 3.0, [['b8', 1.2]], [[.05, 'flash', .5], [.75, 'zip', .45], [1.5, 'click-tap-firm', .4], [2.25, 'foley-fabric-slide', .5]], { clock: '20:07', net: 0 }],
+  ['stairs', 3.2, [['n4', .3], ['ws', AF('n4', .3)]], [[0, 'steps', .7, { dur: 4 }], [.6, 'flash', .3], [1.9, 'creak', .25]], { clock: '20:09', net: 0 }],
+  ['facade2', 2.0, [], [[0, 'oc-DOORMetl_HatchOpen_OS_01', .4], [.2, 'wind', .2, { dur: 3 }], [.4, 'steps', .4, { dur: 2.5 }], [1.0, 'crowd2', .2, { dur: 2 }]], { clock: '20:10', net: 0 }],
+  ['map1', 3.4, [], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:09', net: 0 }],
   ['yard', 3.6, [['n5', 1.6]], [[.3, 'wind', .2, { dur: 4 }], [1.2, 'bass-rumble-medium', .4], [1.3, 'jet', .5, { dur: 3.2, peak: 1 }]], { clock: '20:10', net: 0, street: 'yard' }],
   ['jet', 2.6, [], [[0, 'jet', .9, { dur: 3.4, peak: .3 }], [.2, 'impact-heavy-hard', .35], [.3, 'tinkle', .4], [.5, 'crowdScream', .4, { dur: 1.6 }]], { clock: '20:10', net: 0 }],
   ['duck', 2.2, [], [[0, 'jet', .5, { dur: 2.2, peak: .1 }], [.2, 'crowdScream', .45, { dur: 1.5 }], [.4, 'leaves', .35, { dur: 1.6 }]], { clock: '20:10', net: 0 }],
+  ['calm', 1.6, [['b9', .2], ['al8', AF('b9', .2)]], [[0, 'crowdScream', .25, { dur: 2.4 }], [.1, 'bsb-heartbeat-fast', .35, { dur: 2.4 }]], { clock: '20:10', net: 0 }],
   // проспект: хаос микросценами (без рассказчика)
   ['dogs', 2.4, [], [[0, 'crowd2', .45, { dur: 2.6 }], [.3, 'carPass', .45, { dur: 2.2 }], [.1, 'dogBark', .7, { dur: 2.2 }], [.9, 'pigeons', .6, { dur: 1.6 }]], { clock: '20:12', net: 0 }],
   ['cats', 2.0, [], [[0, 'crowd', .4, { dur: 2.2 }], [.5, 'carPass', .3, { dur: 1.6 }], [1.05, 'steps', .4, { dur: .6 }], [.2, 'catHiss', .6], [1.0, 'catMeow', .5], [1.2, 'foley-fabric-slide', .4]], { clock: '20:12', net: 0 }],
-  ['runner', 2.6, [['kid', 1.0], ['b6', AF('kid', .05)], ['d6', AF('b6', .05)]], [[0, 'crowd3', .4, { dur: 2.8 }], [0, 'run', .6, { dur: 1.4 }], [.9, 'kidCry', .7, { dur: 1.8 }]], { clock: '20:12', net: 0 }],
+  ['runner', 2.6, [['kid', .8], ['d9', AF('kid', .05)], ['b6', AF('d9', .05)]], [[0, 'crowd3', .4, { dur: 2.8 }], [0, 'run', .6, { dur: 1.4 }], [.9, 'kidCry', .7, { dur: 1.8 }]], { clock: '20:12', net: 0 }],
   ['shop', 2.2, [], [[0, 'crowd2', .4, { dur: 2.4 }], [.15, 'oc-DOORSlid_SlidingDoorOpen_OS_01', .5], [.9, 'flash', .35], [.8, 'murmur', .5, { dur: 1.4 }]], { clock: '20:13', net: 0 }],
-  ['cradle', 2.4, [], [[0, 'wind', .3, { dur: 2.6 }], [.2, 'creak', .3], [.1, 'chain', .5, { dur: 2.2 }], [.6, 'murmur', .4, { dur: 1.6 }]], { clock: '20:13', net: 0 }],
-  ['tour', 2.0, [['tr', .3]], [[0, 'crowd2', .35, { dur: 4 }], [0, 'steps', .35, { dur: .8 }], [.6, 'carPass', .25, { dur: 2.5 }]], { clock: '20:13', net: 0, capTop: 1500 }],
-  ['ping', 1.9, [['b7', 1.3]], [[.25, 'keyboard-letter-soft', .45], [.4, 'keyboard-letter-soft', .4], [.55, 'keyboard-letter-medium', .4], [.8, 'click-clip-medium', .5], [1.15, 'digital-glitch-subtle', .45], [1.4, 'bsb-heartbeat-fast', .35, { dur: .6 }]], { clock: '20:13', net: 0 }], // v8: цель серии — Аружан не на связи
+  ['cradle', 2.2, [['wsh', .4]], [[0, 'wind', .3, { dur: 2.6 }], [.2, 'creak', .3], [.1, 'chain', .5, { dur: 2.2 }], [.6, 'murmur', .4, { dur: 1.6 }]], { clock: '20:13', net: 0 }],
+  ['tour', 2.0, [['tr', .3], ['a6', AF('tr', .2)]], [[0, 'crowd2', .35, { dur: 4 }], [0, 'steps', .35, { dur: .8 }], [.6, 'carPass', .25, { dur: 2.5 }]], { clock: '20:13', net: 0, capTop: 1500 }],
+  ['ping', 1.9, [], [[.25, 'keyboard-letter-soft', .45], [.4, 'keyboard-letter-soft', .4], [.55, 'keyboard-letter-medium', .4], [.8, 'click-clip-medium', .5], [1.15, 'digital-glitch-subtle', .45], [1.4, 'bsb-heartbeat-fast', .35, { dur: .6 }]], { clock: '20:13', net: 0 }], // v8: цель серии — Аружан не на связи
   ['trolley', 2.0, [['cd', .8]], [[0, 'crowd3', .4, { dur: 4 }], [.1, 'spark', .6, { dur: 1.5 }], [.5, 'run', .5, { dur: 1.6 }]], { clock: '20:14', net: 0, street: 'stop' }],
   ['term', 2.0, [], [[.25, 'terminal', .5], [1.05, 'terminal', .5], [1.85, 'terminal', .45], [.27, 'click-tap-firm', .4], [1.07, 'click-tap-firm', .4], [1.4, 'foley-fabric-slide', .3]], { clock: '20:14', net: 0 }],
   ['tea', 2.0, [], [[0, 'crowd', .3, { dur: 2.1 }], [.2, 'kettle', .35, { dur: 1.2 }]], { clock: '20:14', net: 0 }],
   ['melon', 2.0, [], [[0, 'crowd2', .3, { dur: 2.1 }], [.6, 'carPass', .3, { dur: 1.4 }], [.3, 'horn', .25, { dur: .5 }]], { clock: '20:14', net: 0 }],
   ['traffic', 2.6, [['a4', .3]], [[0, 'crowd3', .55, { dur: 2.2 }], [1.7, 'bass-rumble-medium', .55], [.2, 'horn', .35, { dur: .6 }], [.8, 'hornLong', .3, { dur: .8 }], [1.5, 'screech', .3], [1.9, 'horn', .3, { dur: .4 }]], { clock: '20:15', net: 0 }],
+  ['cross', 2.0, [['m1', .7], ['b3', AF('m1', .15)], ['rd', AF('b3', .2)]], [[0, 'crowd', .45, { dur: 4.5 }], [.1, 'screech', .5], [.3, 'hornLong', .55, { dur: 1.0 }]], { clock: '20:23', net: 0, street: 'bait' }],
+  ['bwatch', 1.6, [['b4', .3]], [[0, 'crowd', .25, { dur: 2.4 }], [.2, 'watchTap', .4], [.4, 'bsb-heartbeat-fast', .4, { dur: 2 }]], { clock: '20:23', net: 0 }],
+  ['rob', 3.0, [['a7', 1.6]], [[0, 'crowd', .5, { dur: 5 }], [.3, 'tinkle', .6], [1.2, 'crash', .35], [2.0, 'tinkle', .4], [2.6, 'run', .4, { dur: 1.2 }]], { clock: '20:41', net: 0, street: 'gogol' }],
+  ['grab', 1.6, [['al10', .15]], [[0, 'foley-fabric-slide', .7], [.1, 'bsb-heartbeat-fast', .4, { dur: 1.6 }]], { clock: '20:41', net: 0 }],
+  ['babu', 2.4, [['bb1', .5], ['d6', AF('bb1', .2)]], [[0, 'crowd', .3, { dur: 3 }], [.3, 'foley-fabric-slide', .6], [.5, 'foley-fabric-slide', .5]], { clock: '20:42', net: 0 }],
+  ['run', 1.6, [['a11', .1]], [[0, 'run', .8, { dur: 1.8 }], [.2, 'horn', .25, { dur: .5 }]], { clock: '20:42', net: 0 }],
   // удары и скрежет → оборачиваются → «Камаз» без тормозов, водитель дёргает руль, фары на весь экран
-  ['turn', 2.4, [], [[0, 'crash', .7], [.3, 'scrape', .8], [.8, 'crash2', .7], [1.4, 'scrape', .6]], { clock: '20:15', net: 0 }],
-  ['truck', 3.0, [], [[0, 'truck', .8, { dur: 3.4 }], [.3, 'crash2', .7], [.9, 'truckHorn', .5, { dur: 2.2 }], [1.4, 'crash', .5], [1.8, 'crowdScream', .5, { dur: 1.6 }]], { clock: '20:15', net: 0 }],
-  ['cab', 2.8, [], [[0, 'truck', .7, { dur: 3 }], [0, 'bsb-heartbeat-fast', .55, { dur: 3 }], [.4, 'pedal', .6], [1.0, 'pedal', .6], [.3, 'beep', .4, { dur: 2.4 }]], { clock: '20:15', net: 0 }],
-  ['freeze', 2.0, [['b5', .4]], [[0, 'truckHorn', .8, { dur: 2.4 }], [0, 'truck', .8, { dur: 2.4 }]], { clock: '20:15', net: 0 }],
+  ['truck', 3.0, [], [[0, 'truck', .8, { dur: 3.4 }], [.3, 'crash2', .7], [.9, 'truckHorn', .5, { dur: 2.2 }], [1.4, 'crash', .5], [1.8, 'crowdScream', .5, { dur: 1.6 }]], { clock: '20:42', net: 0 }],
+  ['cab', 2.8, [], [[0, 'truck', .7, { dur: 3 }], [0, 'bsb-heartbeat-fast', .55, { dur: 3 }], [.4, 'pedal', .6], [1.0, 'pedal', .6], [.3, 'beep', .4, { dur: 2.4 }]], { clock: '20:42', net: 0 }],
+  ['know', 1.6, [['al11', .3]], [[0, 'truck', .6, { dur: 1.8 }], [0, 'bsb-heartbeat-fast', .5, { dur: 1.8 }]], { clock: '20:42', net: 0 }],
+  ['freeze', 2.0, [['b5', .4]], [[0, 'truckHorn', .8, { dur: 2.4 }], [0, 'truck', .8, { dur: 2.4 }]], { clock: '20:42', net: 0 }],
   ['white', 1.2, [], [[0, 'impact-deep-hard', .5]], { clock: null }],
   ['end', 2.4, [], [[.1, 'impact-deep-hard', .6], [.12, 'hornCut', .6], [1.0, 'bass-808-long', .35]], { clock: null }],
   ['cta', 4.6, [], [[0.45, 'click-clip-medium', .7], [0.47, 'foley-paper-touch', .5], [0.9, 'click-clip-medium', .7], [0.92, 'foley-paper-touch', .5], [1.35, 'click-clip-medium', .7], [1.37, 'foley-paper-touch', .5], [.75, 'props-tape', .4], [1.0, 'props-tape', .35], [1.15, 'props-tape', .35], [1.25, 'props-tape', .35]], { clock: null }],
@@ -118,9 +142,9 @@ const music = (file, t0, t1, gain, from = 0, fade = .6, fin = .3) => CUES.push({
 // временные замены из с.1 (m-darkest / m-blackout); прислал — build-s2.sh подставит настоящие.
 music('m-horror01.wav', S('hook'), E('hook'), .45, 0, .05);
 music('m-badthing.wav', S('title'), S('tag') + .3, 2.2, 0);
-music('u-sonogram.mp3', S('tag') + .2, E('decide'), .24, 47, 1.0, 1.0);        // кухня — разговоры
+music('u-sonogram.mp3', S('tag') + .2, E('prep'), .24, 47, 1.0, 1.0);        // кухня — разговоры
 music('u-wasteland.mp3', S('stairs'), S('jet'), .3, 33, .6);                  // выход в тёмный город
-music('u-sonogram.mp3', S('dogs'), S('turn'), .26, 118, .3, .8);       // проспект — хаос
+music('u-sonogram.mp3', S('dogs'), S('truck'), .26, 118, .3, .8);       // проспект — хаос
 music('u-wasteland.mp3', S('truck'), E('freeze'), .42, 47, .05, .2);           // самосвал — кульминация, обрыв перед тишиной
 music('u-wasteland.mp3', S('end') + .2, DUR, .3, 46.6, 1.5, 1.2);              // титр + CTA (как в с.1)
 const RW = 'projects/blackout/assets/sfx/real/', R2 = 'projects/blackout/assets/sfx/s2/';
@@ -165,7 +189,7 @@ export const buildCues = () => {
     const r = REAL(s.id, snd, gain, ex || {}); if (r) CUES.push({ t, ...r }); }));
   // фон: квартира в темноте (тикают часы), улица — ветер и далёкая сирена
   CUES.push({ t: +S('tag').toFixed(2), ...F(RW + 'room-tone-quiet-apartment-kitchen-night-nice-with-distant-ci-5e75e7.mp3', 1.0, 2, S('stairs') - S('tag'), .8, .4) });
-  CUES.push({ t: +(S('yard') + .3).toFixed(2), ...F(RW + '180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .35, 4, S('turn') - S('yard'), 2, 1.5) });
+  CUES.push({ t: +(S('yard') + .3).toFixed(2), ...F(RW + '180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .35, 4, S('truck') - S('yard'), 2, 1.5) });
   VO.forEach(v => VO_DUR[v.id] && CUES.push({ t: +v.t.toFixed(3), type: 'file', path: 'projects/blackout/assets/vo/s2/' + v.id + '-fit.wav', gain: 1.0, from: 0, dur: VO_DUR[v.id], fin: .01, fout: .05, voice: true }));
   return CUES; };
 buildCues();

@@ -286,6 +286,8 @@ export const Decide: React.FC<ShotP> = ({ t, T }) => { const at = (id: string) =
     arms={[{ hand: [-170, 330], pose: 'open_palm', hint: [-1, .2] }, { hand: [96, 545], pose: 'relaxed' }]} />; // v8: общий план — видно комнату
   if (t < at('b1')) { const j = ease(t, at('d4'), at('d4') + .5); return <Close t={t} T={T} who="dias" expr="focus" look={[-.2, 0]} bg={[1200, 900]} s={2.55} y={600} outfit="jacket" lt={at('d4')} key2="d4"
     arms={[{ hand: [lerp(-200, -110, j), lerp(260, 470, j)], pose: 'fist', hint: [-1, .3] }, { hand: [lerp(200, 110, j), lerp(260, 470, j)], pose: 'fist', hint: [1, .3] }]} />; }
+  if (t >= at('d7') && t < at('al6')) return <Close t={t} T={T} who="dias" expr="annoyed" look={[.35, 0]} bg={[1200, 900]} s={2.2} y={640} x={560} outfit="jacket" lt={at('d7')} key2="d7" push={.2}
+    arms={[{ hand: [-120, 470], pose: 'fist', hint: [-1, .3] }, { hand: [150, 330], pose: 'point_side', hint: [1, .1] }]} />; // v11: «Поэтому и иду» — жёстко, на Беку
   if (t < at('al6')) return <Close t={t} T={T} who="beka" expr="annoyed" look={[-.3, 0]} bg={[1500, 900]} s={1.75} x={660} hx={.3} lt={at('b1')} key2="b1"
     arms={[{ hand: [-30, 300], pose: 'fist', hint: [-1, .4] }, { hand: [100, 540], pose: 'relaxed' }]} />;
   return <Close t={t} T={T} who="alish" expr="focus" look={[0, 0]} bg={[1700, 860]} s={2.1} push={.22} lt={at('al6')} key2="a6"

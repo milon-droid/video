@@ -1,6 +1,6 @@
 // v14: ловит код, «проглоченный» комментарием // в той же строке (ошибка повторялась: v13 хук/истребитель, v14 «Go»)
 import fs from 'fs';
-const files = fs.readdirSync('src/s1').filter(f => /\.(tsx|mjs|ts)$/.test(f)).map(f => 'src/s1/' + f);
+const files = ['src/s1', 'src/s2', 'src/s3d'].flatMap(d => fs.readdirSync(d).filter(f => /\.(tsx|mjs|ts)$/.test(f)).map(f => d + '/' + f)); // 2026-12-12: и с.2 (ошибка повторилась в ShotsB2)
 let bad = 0;
 for (const f of files) fs.readFileSync(f, 'utf8').split('\n').forEach((l, i) => {
   const k = l.search(/(?<![:'"`\\])\/\/(?![^'"`]*['"`]\s*[,)\]}])/); if (k < 0 || !l.slice(0, k).trim()) return; const c = l.slice(k);

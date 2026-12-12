@@ -55,8 +55,9 @@ const POSE4: any[] = [[{ hand: [-110, 560], pose: 'relaxed' }, { hand: [60, 330]
 // у бордюра ближней проезжей части (вышли с тротуара на крайний ряд), абсолютные координаты плана, см
 const NEAR: [Who, number, number][] = [['babu', -330, 560], ['dad', 250, 600], ['melon', -40, 680], ['wash', 480, 720], ['clerk', -520, 740], ['g2', 110, 800], ['c3', 350, 860], ['g5', -230, 900]];
 // v10 («почему все идут по дороге»): пока машины едут — ближние на тротуаре (Z сжат к камере); на крайний ряд выходят только в пробке (onRoad)
-export const nearAbay = (c: Cam, t: number, mode: 'look' | 'duck' | 'mill', d = 0, onRoad = false) => NEAR.map(([w, X, Z0], i) => { const dn = mode === 'duck' && d > .3 + i * .05; const Z = onRoad ? Z0 : 470 + (Z0 - 560) * .55;
-  return { z: Z, el: <InWorld key={'na' + i} c={c} who={w} X={X + (mode === 'mill' ? Math.sin(t * .9 + i) * 40 : 0)} Z={Z} t={t} walk={mode === 'mill' && i % 3 === 0 ? 1 : dn ? 0 : .0001} seed={i + 200} dark={.62}
+// surge (v11): после рёва толпу выдавливает с тротуара на проезжую часть — отсюда люди на дороге
+export const nearAbay = (c: Cam, t: number, mode: 'look' | 'duck' | 'mill', d = 0, onRoad = false, surge = 0) => NEAR.map(([w, X, Z0], i) => { const sg = clamp(surge * 1.6 - i * .08); const dn = mode === 'duck' && d > .3 + i * .05 && sg < .05; const Z0s = 470 + (Z0 - 560) * .55; const Z = onRoad ? Z0 : lerp(Z0s, Z0 + 260, sg);
+  return { z: Z, el: <InWorld key={'na' + i} c={c} who={w} X={X + (mode === 'mill' ? Math.sin(t * .9 + i) * 40 : 0)} Z={Z} t={t} walk={sg > .02 && sg < .98 ? 1.4 : mode === 'mill' && i % 3 === 0 ? 1 : dn ? 0 : .0001} back={sg > .02} seed={i + 200} dark={.62}
     expr={mode === 'mill' ? (i % 2 ? 'worried' : 'shock') : 'shock'} look={mode === 'look' ? [(i % 2 ? .3 : -.3), -.8] : [0, -.3]} pose={dn ? 'crouch' : 'stand'} lean={Math.sin(t * 1.3 + i) * 2}
     arms={dn ? [{ hand: [-70, 150], pose: 'open_palm', view: 'back', hint: [-1, -.3] }, { hand: [80, 170], pose: 'open_palm', view: 'back', hint: [1, -.3] }]
       : mode === 'look' ? (i % 3 === 0 ? [{ hand: [-150, 120], pose: 'point_up', hint: [-1, -.2] }, { hand: [100, 540], pose: 'relaxed' }] : i % 3 === 1 ? [{ hand: [-110, 560], pose: 'relaxed' }, { hand: [60, 330], pose: 'phone_grip', item: 'phoneScreen', itemOn: 1, hint: [1, .5] }] : undefined)
@@ -82,7 +83,7 @@ export const AbayJet: React.FC<ShotP> = ({ t }) => { const c: Cam = PLATES.abay.
 // ── 0:54 ПРИГНУЛИСЬ: тень самолёта по площади, сотни людей приседают; машины резко тормозят, но ещё катятся ──
 export const AbayDuck: React.FC<ShotP> = ({ t }) => { const c: Cam = PLATES.abay.cam(2 + t * .5); const sh = ease(t, .05, 1.0); const [sx, sy] = shake(t, 0, 1.2, 10);
   return (<AbsoluteFill><Frame2 bg="#05070e" id="ad"><g transform={`translate(${sx},${sy})`}><Street3D id="abay" t={2 + t * .5} bright={1.35}>
-    <Depth items={[...plaza(c, t, 230, 2), ...nearAbay(c, t, 'duck', sh * 1.2), ...flow(c, t + 3, lerp(1, .35, ease(t, .4, 1.6)), 0)]} />
+    <Depth items={[...plaza(c, t, 230, 2), ...nearAbay(c, t, 'duck', sh * 1.2, false, ease(t, .9, 2.2)), ...flow(c, t + 3, lerp(1, .35, ease(t, .4, 1.6)), 0)]} />
   </Street3D>
     <g style={{ mixBlendMode: 'multiply', filter: 'blur(30px)' } as any} opacity={.55}><path transform={`translate(${lerp(-200, 1300, sh)},${lerp(900, 1500, sh)}) rotate(-12) scale(4)`} d="M0,-160 L40,-20 L170,40 L170,70 L40,50 L30,130 L70,160 L70,180 L0,165 L-70,180 L-70,160 L-30,130 L-40,50 L-170,70 L-170,40 L-40,-20Z" fill="#020208" /></g>
     <Grade /></g></Frame2></AbsoluteFill>); };

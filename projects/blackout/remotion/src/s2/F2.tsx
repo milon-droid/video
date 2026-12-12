@@ -20,10 +20,10 @@ const talkF = (who: string, T: number) => (VO as any[]).some(v => v.who === who 
 const Vig: React.FC<{ o?: number }> = ({ o = .75 }) => <><defs><radialGradient id="fvg" cx=".5" cy=".5" r=".75"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity={o} /></radialGradient></defs><rect width={1080} height={1920} fill="url(#fvg)" /></>;
 const NUR = LOOKS.alish;
 // кровь на руках — пятна поверх кисти рига (сами кисти — только риг)
-const Blood: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => <g transform={`translate(${x},${y}) scale(${s})`} opacity={.85}>
+export const Blood: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => <g transform={`translate(${x},${y}) scale(${s})`} opacity={.85}>
   <path d="M-30,-10 Q-10,-34 14,-18 Q34,-6 20,14 Q0,30 -22,16Z" fill="#7a0e10" /><circle cx={30} cy={-26} r={7} fill="#7a0e10" /><path d="M-40,20 Q-30,40 -10,44" stroke="#5a0a0c" strokeWidth={6} fill="none" /></g>;
 // свёрток: красная ткань с узором и золотой нитью
-const Bundle: React.FC<{ open?: number; s?: number }> = ({ open = 0, s = 1 }) => <g transform={`scale(${s})`}>
+export const Bundle: React.FC<{ open?: number; s?: number }> = ({ open = 0, s = 1 }) => <g transform={`scale(${s})`}>
   <defs><pattern id="fbp" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="40" height="40" fill="#7a1e22" /><circle cx="20" cy="20" r="8" fill="none" stroke="#d8a83a" strokeWidth="3" /></pattern></defs>
   <path d="M-150,-60 Q0,-110 150,-60 L170,70 Q0,120 -170,70Z" fill="url(#fbp)" />
   {open > 0 && <g opacity={open}>

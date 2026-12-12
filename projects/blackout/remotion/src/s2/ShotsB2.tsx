@@ -192,16 +192,22 @@ export const Turn: React.FC<ShotP> = ({ t }) => { const turn = ease(t, .15, .45)
 // ── 22. САМОСВАЛ (v8: стартует ближе — угроза видна) несётся вниз по склону: задевает припаркованные машины, искры, люди разбегаются ──
 const SPARK = (t: number, x: number, y: number, n: number, k: number, seed: number) => Array.from({ length: n }, (_, i) => { const a = (t * 3 + hash(i + seed)) % 1; const ang = -Math.PI * (.2 + hash(i * 7 + seed) * .6);
   return <path key={seed + '-' + i} d={`M${x + Math.cos(ang) * a * 260 * k},${y + Math.sin(ang) * a * 260 * k + a * a * 200 * k} l${Math.cos(ang) * 18 * k},${Math.sin(ang) * 18 * k}`} stroke="#ffcf60" strokeWidth={3} opacity={1 - a} />; });
+// v11 (2026-12-12, «пусть самосвал едет прямо к тротуару»): с середины полосы уводит вправо — через припаркованные машины на тротуар,
+// где герои с бабушкой (спинами к нам); на бордюре кабину подбрасывает
 export const Truck: React.FC<ShotP & { dark?: boolean; z0?: number }> = ({ t, dark, z0 = 2600 }) => { const Z = lerp(z0, 300, Math.pow(clamp(t / 3.4), .9)); const c: Cam = PLATES.truck.cam(t);
+  /* v11: камера на тротуаре (plates.ts truck x=1550) — самосвал съезжает прямо на неё */
+  const veer = ease(t, .9, 2.8); const TX = lerp(260, 1550, veer); const curb = t > 1.9 && t < 2.3 ? Math.sin((t - 1.9) / .4 * Math.PI) * -60 : 0;
   const sway = Math.sin(t * 5) * 1.5; const hitA = t > .55 && t < 1.2, hitB = t > 1.55 && t < 2.3; const [sx, sy] = shake(t, .55, .6, 6); const [sx2, sy2] = shake(t, 1.55, .6, 8);
   const parked = [[720, 5200, '#6a6a70'], [720, 3600, '#2a4a6a'], [720, 2300, '#5a3030']] as const;
   return (<AbsoluteFill><Frame2 bg="#05070e" id="tr"><g transform={`translate(${sx + sx2},${sy + sy2})`}><Street3D id="truck" t={t}>
     {parked.map(([X, PZ, col], i) => { const hit = Z < PZ + 300; return <g key={i} transform={hit ? (() => { const [x, y] = P(c)(X, 0, PZ); return `rotate(${8} ${x} ${y}) translate(${30},0)`; })() : undefined}>
       <Car c={c} X={X + (hit ? 80 : 0)} Z={PZ} col={col} front={false} on={0} t={t} id="tr" /></g>; })}
     <Depth items={crowd(c, t, 24, 3, 600, 5000, 1).map(q => ({ ...q, el: <g key={q.z} transform={`translate(${(q.z % 2 ? 1 : -1) * t * 90},0)`}>{q.el}</g> }))} />
-    {!dark && <HeadBeam c={c} X={260} Z={Z} id="tr" len={2600} o={1.6} />}
-    <TruckFront c={c} X={260} Z={Z} t={t} id="tr" sway={sway} lights={dark ? 0 : 1} />
-    {(hitA || hitB) && (() => { const [x, y, k] = P(c)(400, -60, Z + 200); return <g>{SPARK(t, x, y, 18, k * 2, hitA ? 1 : 2)}</g>; })()}
+    {!dark && <HeadBeam c={c} X={TX} Z={Z} id="tr" len={2600} o={1.6} />}
+    <g transform={`translate(0,${curb})`}><TruckFront c={c} X={TX} Z={Z} t={t} id="tr" sway={sway + veer * 4} lights={dark ? 0 : 1} /></g>
+    {/* герои и бабушка на тротуаре справа — ближе к нам; оборачиваются на свет */}{([['dias', 1450, 420], ['beka', 1680, 520], ['alik', 1310, 600], ['alish', 1850, 400], ['babu', 1580, 330]] as [Who, number, number][]).map(([w, X, Zh], i) =>
+      <InWorld key={'th' + w} c={c} who={w} X={X} Z={Zh} t={t} seed={i + 1} dark={lerp(.6, .1, veer)} outfit={OUT(w)} back={t > .5} expr="shock" look={[-.3, 0]} pose={w === 'babu' ? 'crouch' : 'stand'} />)}
+    {(hitA || hitB) && (() => { const [x, y, k] = P(c)(TX + 140, -60, Z + 200); return <g>{SPARK(t, x, y, 18, k * 2, hitA ? 1 : 2)}</g>; })()}
   </Street3D></g></Frame2></AbsoluteFill>); };
 
 // ── 23. КАБИНА: водитель вцепился в руль (через лобовое стекло) → педаль тормоза проваливается в пол ──
