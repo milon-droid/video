@@ -1,0 +1,51 @@
+# Звуковая дорожка v4 (комикс) по timeline.json: лоу-фай, голос, вход панелей, удары надписей, мемные звуки.
+import json
+TL = json.load(open('remotion/src/v4/timeline.json')); A = 'projects/clones/assets/audio/'
+L = {l['id']: l['t'] for l in TL['lines']}
+def at(i, w): return next(x[1] for x in next(l for l in TL['lines'] if l['id'] == i)['words'] if str(x[0]).lower().startswith(w))
+END = TL['end'] + .4
+c = [{'t': 0, 'type': 'file', 'path': 'projects/clones/assets/music/lofi52.wav', 'dur': END, 'fin': .3, 'fout': 1.5, 'gain': .085},
+     {'t': 0, 'type': 'file', 'path': 'projects/clones/assets/vo/full.wav', 'dur': END, 'gain': 1.0}]
+def lib(t, i, g=.3): c.append({'t': round(t, 3), 'type': 'lib', 'id': i, 'gain': g})
+def f(t, n, g=.4): c.append({'t': round(t, 3), 'type': 'file', 'path': A + n, 'gain': g})
+# смена страницы — бумажный шорох
+for k in list(L)[1:]: lib(L[k] - .03, 'swipe-medium-soft', .28)
+# вход панелей
+for t in [0, .26, .48]: lib(t, 'swipe-medium-firm', .26)
+lib(at('hook', 'hermione'), 'zip-in-hard', .3); f(.48, 'syn_vineboom.wav', .42); lib(2.94, 'impact-deep-firm', .3)
+lib(at('year3', 'year'), 'swipe-medium-soft', .25)
+for i in range(3): lib(at('year3', 'every') + i * .15, 'pop-large-in', .22)
+for i in range(3): lib(at('year3', 'same') + i * .08, 'tone-ding-high', .12)
+f(at('ron', 'how') - .05, 'syn_vineboom.wav', .5)
+lib(L['turner'] + .05, 'pop-large-bubble', .25); f(at('turner', 'nope'), 'syn_slide_down.wav', .35); lib(at('turner', 'nope'), 'notification-error-clear', .25)
+lib(at('turner', 'time') - .3, 'bsb-cassette-rewind', .3); lib(at('turner', 'time'), 'shimmer-long-sparkle', .28)
+lib(L['series'], 'pop-large-in', .25); lib(at('series', 'december'), 'notification-success-ding-ding', .25)
+f(L['real'] - .05, 'cc0_scratch.wav', .4); lib(at('real', 'real'), 'impact-deep-firm', .25)
+lib(L['china'], 'zip-in-hard', .3); lib(at('china', 'china'), 'mechanical-shutter-light', .2); lib(at('china', 'shanghai'), 'mechanical-shutter-light', .2); lib(at('china', 'mandarin') - .3, 'pop-large-bubble', .3)
+for i in range(3): lib(L['months'] + .15 + i * .3, 'swipe-medium-firm', .22)
+f(at('months', 'three'), 'syn_airhorn.wav', .3)
+lib(L['award'], 'pop-large-in', .25); lib(at('award', 'streamer'), 'celebration-applause-big', .18); lib(at('award', 'indonesian') - .1, 'zip-in-medium', .25); lib(at('award', 'indonesian'), 'pop-large-bubble', .28)
+lib(L['obama'], 'whoosh-fast-medium', .25); lib(at('obama', 'obama'), 'notification-success-ding-ding', .22); lib(at('obama', 'loves'), 'pop-large-bubble', .28); f(27.52, 'syn_vineboom.wav', .4)
+lib(L['skinny'], 'swipe-medium-firm', .25); lib(at('skinny', 'polyjuice') - .1, 'props-splash', .3); f(at('skinny', 'polyjuice'), 'syn_slide_up.wav', .3)
+f(L['pullup'], 'syn_slide_down.wav', .35); lib(at('pullup', 'pull') - .2, 'swipe-medium-firm', .25); lib(at('pullup', 'now'), 'swipe-medium-firm', .25); lib(at('pullup', 'mr'), 'celebration-applause-big', .15)
+for i in range(9): lib(L['count'] + i * .2, 'pop-large-in', .18)
+f(at('count', 'one'), 'syn_gong.wav', .35)
+for w in ['clone', 'time', 'polyjuice']: lib(at('board', w) - .05, 'swipe-medium-firm', .25)
+f(at('board', 'which'), 'syn_vineboom.wav', .45)
+lib(L['nap'] + .2, 'foley-paper-slide', .3); lib(L['nap'] + .75, 'tone-ding-high', .15); lib(L['nap'] + .95, 'tone-ding-high', .15); lib(L['nap'] + 1.9, 'notification-failure-deflate', .25)
+f(at('nap', 'nap'), 'cc0_snore.wav', .35)
+for i, d in enumerate([0, .35, .7, 1.0]): lib(L['invent'] + d, 'pop-large-in', .22)
+f(at('invent', 'clones'), 'syn_airhorn1.wav', .25)
+lib(L['wants'], 'whoosh-fast-hard', .25); lib(at('wants', 'more'), 'shimmer-long-bright', .25)
+lib(L['will'], 'swipe-medium-firm', .25); lib(at('will', 'magic'), 'impact-deep-firm', .25); lib(at('will', 'just'), 'impact-deep-hard', .35)
+lib(L['cta'], 'swipe-medium-firm', .25); lib(at('cta', 'built') - .1, 'swipe-medium-firm', .25); f(at('cta', 'or'), 'syn_vineboom.wav', .35)
+lib(L['cta'] + 1.8, 'notification-success-fanfare', .2); lib(at('cta', 'tell'), 'pop-large-bubble', .3)
+json.dump(c, open('sfx6.json', 'w'), indent=0); print(len(c), END)
+# игровые сцены: 8-бит «блип» на вход, печать текста тиками, эволюция, значки, уровень
+c = json.load(open('sfx6.json'))
+for k in ['real', 'china', 'months', 'skinny', 'count', 'will']:
+    c.append({'t': round(L[k], 3), 'type': 'bloop', 'gain': .3})
+    for j in range(8): c.append({'t': round(L[k] + .05 + j * .07, 3), 'type': 'tick', 'gain': .12})
+pj = at('skinny', 'polyjuice'); c += [{'t': round(pj + j * .125, 3), 'type': 'beep', 'gain': .14} for j in range(9)]
+c.append({'t': round(at('will', 'no') - .05, 3), 'type': 'lib', 'id': 'notification-success-fanfare', 'gain': .25})
+json.dump(c, open('sfx6.json', 'w'), indent=0); print('sfx6', len(c))

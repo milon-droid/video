@@ -1,0 +1,497 @@
+[
+{
+"t": 0,
+"type": "file",
+"path": "projects/clones/assets/music/theme.wav",
+"dur": 36.4,
+"fin": 0.05,
+"fout": 1.5,
+"gain": 0.32
+},
+{
+"t": 0,
+"type": "lib",
+"id": "reverse-whoosh-medium-soft",
+"gain": 0.45
+},
+{
+"t": 0.45,
+"type": "lib",
+"id": "impact-deep-firm",
+"gain": 0.45
+},
+{
+"t": 0.47,
+"type": "lib",
+"id": "foley-paper-slide",
+"gain": 0.5
+},
+{
+"t": 0.62,
+"type": "lib",
+"id": "appear-flip-slow",
+"gain": 0.35
+},
+{
+"t": 0.87,
+"type": "lib",
+"id": "transform-morph",
+"gain": 0.45
+},
+{
+"t": 0.87,
+"type": "lib",
+"id": "shimmer-long-sparkle",
+"gain": 0.3
+},
+{
+"t": 2.55,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.35
+},
+{
+"t": 5.35,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.35
+},
+{
+"t": 8.35,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.35
+},
+{
+"t": 10.55,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.35
+},
+{
+"t": 12.95,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.35
+},
+{
+"t": 15.95,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.35
+},
+{
+"t": 18.95,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.35
+},
+{
+"t": 21.95,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.35
+},
+{
+"t": 24.75,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.35
+},
+{
+"t": 27.35,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.35
+},
+{
+"t": 30.85,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.35
+},
+{
+"t": 34.35,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.35
+},
+{
+"t": 2.65,
+"type": "lib",
+"id": "foley-paper-touch",
+"gain": 0.4
+},
+{
+"t": 2.9,
+"type": "lib",
+"id": "foley-paper-slide",
+"gain": 0.35
+},
+{
+"t": 3.2,
+"type": "lib",
+"id": "writing-pencil-tick",
+"gain": 0.5
+},
+{
+"t": 3.5,
+"type": "lib",
+"id": "writing-pencil-tick",
+"gain": 0.5
+},
+{
+"t": 3.8,
+"type": "lib",
+"id": "writing-pencil-tick",
+"gain": 0.5
+},
+{
+"t": 5.67,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.4
+},
+{
+"t": 6.6,
+"type": "lib",
+"id": "time-clock-fast",
+"gain": 0.35
+},
+{
+"t": 6.6,
+"type": "lib",
+"id": "reverse-whoosh-long-soft",
+"gain": 0.4
+},
+{
+"t": 7.05,
+"type": "lib",
+"id": "shimmer-long-bright",
+"gain": 0.35
+},
+{
+"t": 8.87,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.5
+},
+{
+"t": 10.6,
+"type": "lib",
+"id": "foley-paper-slide",
+"gain": 0.45
+},
+{
+"t": 10.75,
+"type": "lib",
+"id": "writing-pencil-draw",
+"gain": 0.35
+},
+{
+"t": 11.07,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.25
+},
+{
+"t": 11.15,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.25
+},
+{
+"t": 11.23,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.25
+},
+{
+"t": 11.31,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.25
+},
+{
+"t": 11.39,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.25
+},
+{
+"t": 11.47,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.25
+},
+{
+"t": 11.55,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.25
+},
+{
+"t": 11.63,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.25
+},
+{
+"t": 11.71,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.25
+},
+{
+"t": 11.79,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.25
+},
+{
+"t": 11.87,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.25
+},
+{
+"t": 11.95,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.25
+},
+{
+"t": 13.0,
+"type": "lib",
+"id": "celebration-applause-small",
+"gain": 0.15
+},
+{
+"t": 13.33,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.4
+},
+{
+"t": 13.87,
+"type": "lib",
+"id": "foley-paper-touch",
+"gain": 0.4
+},
+{
+"t": 16.0,
+"type": "lib",
+"id": "celebration-applause-big",
+"gain": 0.14
+},
+{
+"t": 17.33,
+"type": "lib",
+"id": "foley-paper-touch",
+"gain": 0.4
+},
+{
+"t": 17.6,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.4
+},
+{
+"t": 19.0,
+"type": "lib",
+"id": "pop-large-bubble",
+"gain": 0.25
+},
+{
+"t": 19.33,
+"type": "lib",
+"id": "pop-large-bubble",
+"gain": 0.25
+},
+{
+"t": 19.66,
+"type": "lib",
+"id": "pop-large-bubble",
+"gain": 0.25
+},
+{
+"t": 19.99,
+"type": "lib",
+"id": "pop-large-bubble",
+"gain": 0.25
+},
+{
+"t": 20.32,
+"type": "lib",
+"id": "pop-large-bubble",
+"gain": 0.25
+},
+{
+"t": 20.65,
+"type": "lib",
+"id": "pop-large-bubble",
+"gain": 0.25
+},
+{
+"t": 20.98,
+"type": "lib",
+"id": "pop-large-bubble",
+"gain": 0.25
+},
+{
+"t": 19.67,
+"type": "lib",
+"id": "zip-in-medium",
+"gain": 0.3
+},
+{
+"t": 20.03,
+"type": "lib",
+"id": "props-splash",
+"gain": 0.5
+},
+{
+"t": 20.1,
+"type": "lib",
+"id": "shimmer-long-sparkle",
+"gain": 0.35
+},
+{
+"t": 20.2,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.4
+},
+{
+"t": 22.2,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.32
+},
+{
+"t": 22.4,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.32
+},
+{
+"t": 22.6,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.32
+},
+{
+"t": 22.8,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.32
+},
+{
+"t": 23.13,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.5
+},
+{
+"t": 24.8,
+"type": "lib",
+"id": "foley-paper-touch",
+"gain": 0.4
+},
+{
+"t": 24.97,
+"type": "lib",
+"id": "foley-paper-touch",
+"gain": 0.4
+},
+{
+"t": 25.13,
+"type": "lib",
+"id": "foley-paper-touch",
+"gain": 0.4
+},
+{
+"t": 25.27,
+"type": "lib",
+"id": "zip-in-soft",
+"gain": 0.3
+},
+{
+"t": 25.47,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.45
+},
+{
+"t": 27.47,
+"type": "lib",
+"id": "foley-paper-touch",
+"gain": 0.35
+},
+{
+"t": 29.17,
+"type": "lib",
+"id": "writing-pencil-tick",
+"gain": 0.45
+},
+{
+"t": 29.29,
+"type": "lib",
+"id": "writing-pencil-tick",
+"gain": 0.45
+},
+{
+"t": 29.4,
+"type": "lib",
+"id": "writing-pencil-tick",
+"gain": 0.45
+},
+{
+"t": 29.52,
+"type": "lib",
+"id": "writing-pencil-tick",
+"gain": 0.45
+},
+{
+"t": 29.64,
+"type": "lib",
+"id": "writing-pencil-tick",
+"gain": 0.45
+},
+{
+"t": 29.75,
+"type": "lib",
+"id": "writing-pencil-tick",
+"gain": 0.45
+},
+{
+"t": 29.87,
+"type": "lib",
+"id": "writing-pencil-tick",
+"gain": 0.45
+},
+{
+"t": 31.03,
+"type": "lib",
+"id": "appear-flip-slow",
+"gain": 0.35
+},
+{
+"t": 32.83,
+"type": "lib",
+"id": "shimmer-long-soft",
+"gain": 0.35
+},
+{
+"t": 34.4,
+"type": "lib",
+"id": "writing-pencil-draw",
+"gain": 0.35
+},
+{
+"t": 35.4,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.45
+}
+]

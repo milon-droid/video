@@ -1,0 +1,18 @@
+import { loadFont as loadFont2 } from '@remotion/fonts';
+import { loadFont } from '@remotion/fonts';
+import { staticFile } from 'remotion';
+const f = (family: string, file: string, style = 'normal') => loadFont({ family, url: staticFile('fonts/' + file), style });
+f('Prophet', 'unifrakturmaguntia-400-normal.ttf');
+f('Fell', 'im-fell-english-400-normal.ttf');
+f('Fell', 'im-fell-english-400-italic.ttf', 'italic');
+f('FellSC', 'im-fell-english-sc-400-normal.ttf');
+f('Hand', 'kalam-700-normal.ttf');
+f('Osw', 'oswald-700-normal.ttf');
+f('ZH', 'zh-sub.ttf');
+f('Anton', 'anton-400-normal.ttf');
+f('Cinzel', 'cinzel-700-normal.ttf');
+loadFont2({ family: 'Mont', url: staticFile('fonts/Montserrat-VF.ttf'), weight: '100 900' });
+loadFont2({ family: 'JBM', url: staticFile('fonts/JetBrainsMono-VF.ttf'), weight: '100 800' });
+loadFont2({ family: 'Alfa', url: staticFile('fonts/AlfaSlabOne-Regular.ttf'), weight: '400' });
+loadFont2({ family: 'Comic', url: staticFile('fonts/bangers-400-normal.ttf'), weight: '400' });
+loadFont2({ family: 'Pixel', url: staticFile('fonts/pressstart-400-normal.ttf'), weight: '400' });

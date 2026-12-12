@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор процессуальных сроков</title>
+<style>
+  :root { --bg: #050807; --card: #0b1310; --line: #1d2a26; --ink: #e8f2ec; --muted: #8fa39a; --accent: #6dffa0; --warn: #ffb21e; --bad: #ff5a47 }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 16px 48px; display: grid; gap: 16px }
+  h1 { margin: 0; font-size: clamp(24px, 6vw, 32px); line-height: 1.2 }
+  .lead { margin: 0; color: var(--muted) }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 16px }
+  label { display: grid; gap: 6px; font-size: 14px; color: var(--muted) }
+  input[type=date], input[type=text] { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: #070d0b; color: var(--ink); font-size: 16px; color-scheme: dark }
+  input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(109,255,160,.15) }
+  .lbl { margin: 0 0 6px; font-size: 14px; color: var(--muted) }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: #070d0b }
+  .seg label { display: block; text-align: center; padding: 10px 4px; border-radius: 9px; cursor: pointer; font-size: 15px; white-space: nowrap; color: var(--muted); min-height: 40px }
+  .seg input { position: absolute; opacity: 0; pointer-events: none }
+  .seg label:has(input:checked) { background: #0f2a1c; color: var(--accent); box-shadow: inset 0 0 0 1px #1f5a3a }
+  .seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px }
+  .res { min-height: 120px }
+  .res-lbl { margin: 0; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+  .big { margin: 4px 0; font-size: clamp(40px, 13vw, 64px); font-weight: 800; line-height: 1.1; color: var(--accent); letter-spacing: .01em }
+  .what { margin: 0; font-size: 18px }
+  .row { margin: 0; color: var(--muted) }
+  .shift { margin: 0; border: 1px solid #5a4512; background: #1d1606; color: #f0dcb4; border-radius: 10px; padding: 10px 12px; font-size: 15px }
+  .note { margin: 0; font-size: 14px; color: var(--muted) }
+  .err { margin: 0; color: var(--bad); font-size: 17px }
+  .warn { margin: 0; border: 1px solid #5a4512; background: #140f04; color: #f0dcb4; border-radius: 12px; padding: 12px 14px; font-size: 15px }
+  .warn b { color: var(--warn) }
+  details { color: var(--muted); font-size: 14px }
+  details li { margin: 4px 0 }
+  .ok { color: var(--accent) } .no { color: var(--bad) }
+  @media (max-width: 360px) { .seg label { font-size: 14px } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Калькулятор процессуальных сроков</h1>
+  <p class="lead">Укажите начальную дату, количество дней и какие дни считать — калькулятор покажет день окончания срока.</p>
+
+  <form class="card" id="form" onsubmit="return false">
+    <label>Начальная дата<input type="date" id="start"></label>
+    <label>Количество дней<input type="text" id="days" inputmode="numeric" autocomplete="off" value="30"></label>
+    <div>
+      <p class="lbl">Какие дни считаем</p>
+      <div class="seg">
+        <label><input type="radio" name="type" value="cal" checked>Календарные</label>
+        <label><input type="radio" name="type" value="work">Рабочие (пн–пт)</label>
+      </div>
+    </div>
+  </form>
+
+  <section class="card res" id="res" aria-live="polite"></section>
+
+  <p class="warn"><b>Учебный расчёт.</b> Проверьте применимые нормы.</p>
+
+  <details id="tests"><summary>Тесты</summary><ul id="test-list"></ul></details>
+</main>
+
+<script>
+(() => {
+  const WD = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+  const MAX = 3650;
+  const D = (y, m, d) => new Date(y, m - 1, d);
+  const add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const isWork = (d) => d.getDay() >= 1 && d.getDay() <= 5;          // рабочие — пн–пт, праздники не учитываем
+  const fmt = (d) => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+  const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
+  const unit = (n, type) => type === 'work'
+    ? plural(n, 'рабочий день', 'рабочих дня', 'рабочих дней')
+    : plural(n, 'календарный день', 'календарных дня', 'календарных дней');
+
+  /* Проверка ввода: вернуть текст ошибки или null */
+  function check(startStr, daysStr) {
+    if (!startStr) return 'Укажите начальную дату.';
+    const s = String(daysStr).trim();
+    if (!/^\d+$/.test(s) || Number(s) < 1) return 'Срок должен быть целым числом дней — от 1 до 3650.';
+    if (Number(s) > MAX) return 'Срок не может быть больше 3650 дней.';
+    return null;
+  }
+
+  /* Расчёт. start — начальная дата, n — число дней, type: 'cal' | 'work' */
+  function calc(start, n, type) {
+    const begin = add(start, 1);                                     // срок начинает течь на следующий день (ст. 122 ч. 2)
+    let last;
+    if (type === 'work') { let k = 0; for (let d = begin; ; d = add(d, 1)) if (isWork(d) && ++k === n) { last = d; break; } }
+    else last = add(start, n);                                       // календарные дни идут подряд
+    let end = last; while (!isWork(end)) end = add(end, 1);          // нерабочий последний день → следующий рабочий (ст. 123 ч. 4)
+    return { begin, last, end, shifted: end.getTime() !== last.getTime() };
+  }
+
+  const form = document.getElementById('form'), startEl = document.getElementById('start'), daysEl = document.getElementById('days'), res = document.getElementById('res');
+  const today = new Date();
+  startEl.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+  function render() {
+    const type = form.type.value, err = check(startEl.value, daysEl.value);
+    if (err) { res.innerHTML = `<p class="err">${err}</p>`; return; }
+    const [y, m, d] = startEl.value.split('-').map(Number), start = D(y, m, d), n = Number(daysEl.value.trim());
+    const r = calc(start, n, type);
+    res.innerHTML = `
+      <p class="res-lbl">Срок истекает</p>
+      <p class="big">${fmt(r.end)}</p>
+      <p class="what">${fmt(start)} + ${n} ${unit(n, type)}</p>
+      <p class="row">Срок начинается: ${fmt(r.begin)}</p>
+      ${r.shifted ? `<p class="shift">Последний день срока — ${fmt(r.last)} (${WD[r.last.getDay()]}) — нерабочий, поэтому днём окончания срока считается следующий рабочий день — ${fmt(r.end)} (ст. 123 ч. 4 ГПК РК).</p>` : ''}
+      <p class="note">Праздничные дни не учитываются — сверьте их с производственным календарём.</p>`;
+  }
+  form.addEventListener('input', render);
+  form.addEventListener('change', render);
+  render();
+
+  /* ---------- 5 тестов: запускаются при открытии, итог — в консоли и в блоке «Тесты» ---------- */
+  const same = (a, b) => a.getTime() === b.getTime();
+  const TESTS = [
+    ['Переход через конец месяца: 25.04.2026 + 10 календарных → 05.05.2026',
+      () => same(calc(D(2026, 4, 25), 10, 'cal').end, D(2026, 5, 5))],
+    ['Конец года с переносом: 28.12.2026 + 5 календарных → последний день 02.01.2027 (сб) → 04.01.2027',
+      () => { const r = calc(D(2026, 12, 28), 5, 'cal'); return same(r.last, D(2027, 1, 2)) && same(r.end, D(2027, 1, 4)) && r.shifted; }],
+    ['Рабочие дни: 12.04.2026 + 5 рабочих → 17.04.2026',
+      () => same(calc(D(2026, 4, 12), 5, 'work').end, D(2026, 4, 17))],
+    ['Последний день — суббота: 07.12.2026 + 5 календарных → 14.12.2026',
+      () => { const r = calc(D(2026, 12, 7), 5, 'cal'); return same(r.last, D(2026, 12, 12)) && same(r.end, D(2026, 12, 14)); }],
+    ['Ошибки: пустая дата, срок 2,5 и срок 3651 — сообщение вместо результата',
+      () => !!check('', '10') && !!check('2026-04-12', '2,5') && !!check('2026-04-12', '3651') && check('2026-04-12', '3650') === null],
+  ];
+  const results = TESTS.map(([name, fn]) => { let ok = false; try { ok = fn() === true; } catch (e) { ok = false; } return { name, ok }; });
+  window.TEST_RESULTS = results;
+  results.forEach((t) => console[t.ok ? 'log' : 'error'](`${t.ok ? 'PASS' : 'FAIL'} ${t.name}`));
+  const pass = results.filter((t) => t.ok).length;
+  console[pass === results.length ? 'log' : 'error'](`Итог: ${pass} из ${results.length} PASS`);
+  document.querySelector('#tests summary').textContent = `Тесты: ${pass} из ${results.length} PASS`;
+  document.getElementById('test-list').innerHTML = results.map((t) => `<li class="${t.ok ? 'ok' : 'no'}">${t.ok ? '✓' : '✗'} ${t.name}</li>`).join('');
+})();
+</script>
+</body>
+</html>

@@ -24,6 +24,8 @@ if [ -d "$P/remotion/scripts" ]; then ( cd "$P/remotion"
   [ -f scripts/crowdcheck.mjs ] && run "crowdcheck (массовка разная, руки фона)" node scripts/crowdcheck.mjs
   [ -f scripts/samecheck.sh ] && run "samecheck (одно место — одна картинка)" bash scripts/samecheck.sh
   run "tsc" npx tsc --noEmit; exit $bad ) || bad=1; fi
+# 2026-12-09: всплывающий текст (Slam/HandT) не повторяет слова реплики — их уже показывают субтитры
+if [ -f "$P/tools/dupcheck.py" ]; then pushd "$P" >/dev/null; run "dupcheck (текст = субтитры)" python3 tools/dupcheck.py; popd >/dev/null; fi
 # 2026-12-06: mix() из anim.ts понимает только #rrggbb — короткий #000/#fff даёт NaN → чёрная заливка
 m=$(grep -rnoE "mix\([^)]*'#[0-9a-fA-F]{3}'" "$P"/remotion/src/s[2-9] --include=*.tsx 2>/dev/null | head -3); [ -n "$m" ] && { echo "✗ mix() с коротким цветом (#rgb → NaN):"; echo "$m"; bad=1; }
 for l in "$P"/render/*.log "$P"/remotion/render/*.log; do [ -f "$l" ] && grep -q OVERFLOW "$l" && { echo "✗ OVERFLOW в $l:"; grep OVERFLOW "$l" | sort -u | head -5; bad=1; }; done

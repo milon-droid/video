@@ -1,0 +1,301 @@
+<body>
+<nav class="nav" id="nav" aria-label="Разделы">
+  <a class="logo" href="#top"><i>§</i><span><b>ГПП · тренажёр</b><small>гражданский процесс · ГПК РК</small></span></a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#glossary"><i>01</i>Глоссарий</a></li>
+    <li><a href="#court"><i>02</i>Подсудность</a></li>
+    <li><a href="#claim"><i>03</i>Иск</a></li>
+    <li><a href="#terms"><i>04</i>Сроки</a></li>
+    <li><a href="#proof"><i>05</i>Доказывание</a></li>
+    <li><a href="#sim"><i>06</i>Заседание</a></li>
+    <li><a href="#quiz"><i>07</i>Квиз</a></li>
+  </ul>
+  <div class="lang" role="group" aria-label="Тіл / Язык" data-i18n-skip>
+    <button type="button" lang="kk" data-lang="kk" aria-pressed="false">Қазақша</button>
+    <button type="button" lang="ru" data-lang="ru" aria-pressed="true">Русский</button>
+  </div>
+  <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Открыть меню">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <span class="prog" aria-hidden="true"></span>
+</nav>
+
+<header class="hero" id="top" data-spy>
+  <div class="hero-head">
+    <p class="kicker">ГПК РК · учебный тренажёр для 2–3 курса</p>
+    <h1>Гражданский процесс: <span>от иска до решения</span></h1>
+  </div>
+  <figure class="player">
+    <!-- на телефоне — рамка телефона и вертикальное видео 9:16; на компьютере — монитор и горизонтальное 16:9 -->
+    <div class="bezel" data-mx-avoid>
+      <div class="screen">
+        <div class="pic">
+          <video id="vid" muted loop playsinline preload="auto" aria-label="Видео «Путь дела в суде — за минуту»" data-poster-tall="data:image/jpeg;base64,__POSTER_B64__" data-poster-wide="data:image/jpeg;base64,__POSTER_W_B64__"></video>
+          <script>(function (v) { v.poster = v.getAttribute(matchMedia('(min-width: 861px)').matches ? 'data-poster-wide' : 'data-poster-tall'); })(document.getElementById('vid'));</script>
+          <div class="vtap" id="vTap" aria-hidden="true"><i class="back">−5 с</i><i class="fwd">+5 с</i></div>
+          <span class="vhint" id="vHint">Со звуком ↓</span>
+          <p class="vfail" id="vFail" role="status" hidden>Видео не открылось в этом окне. Откройте файл в браузере — Chrome, Edge, Safari или Firefox.</p>
+          <button class="vplay" id="vBig" type="button" aria-label="Смотреть видео" hidden><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></span></button>
+        </div>
+        <div class="vctl">
+          <div class="vrow">
+            <button class="vbtn" id="vBack" type="button" aria-label="Назад на 5 секунд" title="Назад на 5 секунд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a8 8 0 1 1-8 8"/><path d="M15 2l-3 3 3 3"/><text x="12" y="16.3" text-anchor="middle" fill="currentColor" stroke="none">5</text></svg></button>
+            <button class="vbtn" id="vPlay" type="button" aria-label="Пауза"></button>
+            <button class="vbtn" id="vFwd" type="button" aria-label="Вперёд на 5 секунд" title="Вперёд на 5 секунд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a8 8 0 1 0 8 8"/><path d="M9 2l3 3-3 3"/><text x="12" y="16.3" text-anchor="middle" fill="currentColor" stroke="none">5</text></svg></button>
+            <span class="vtime" aria-hidden="true"><span id="vCur">0:00</span><span class="vdur"> / 1:00</span></span>
+            <button class="vbtn" id="vSound" type="button" aria-label="Включить звук"></button>
+            <button class="vbtn vfull" id="vFull" type="button" aria-label="Во весь экран" title="Во весь экран"></button>
+          </div>
+          <div class="vseek-wrap" data-mx-hit>
+            <input class="vseek" id="vSeek" type="range" min="0" max="60" step="0.1" value="0" aria-label="Перемотка видео">
+            <span class="vtip" id="vTip" hidden></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stand" aria-hidden="true"><i></i><b></b></div>
+    <div class="vsteps" role="group" aria-label="Шаги ролика">
+      <button class="vstep-btn" id="vPrevStep" type="button" aria-label="Этот шаг сначала" title="Этот шаг сначала"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+      <span class="vstep-sel"><select id="vStep" aria-label="Шаг видео"></select></span>
+      <button class="vstep-btn" id="vNextStep" type="button" aria-label="Следующий шаг" title="Следующий шаг"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+    </div>
+  </figure>
+  <div class="hero-body">
+    <p class="lead">Видео за минуту покажет весь путь дела: куда подать иск, что в нём написать, сколько ждать ответа суда и как спорят в заседании. Ниже — тренажёры по главным темам: участники, подсудность, иск, сроки и доказывание.</p>
+    <div class="cta">
+      <a class="btn primary big" href="#about">Начать обучение ↓</a>
+      <a class="btn big" href="#quiz">Сразу проверить себя</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="sec" id="about" data-spy>
+  <div class="sec-head" data-rv>
+    <p class="sec-num">00 · О курсе</p>
+    <h2>Что изучает гражданский процесс</h2>
+    <p class="sec-lead">Гражданский процесс — порядок, по которому суд рассматривает споры граждан и организаций: о долгах, договорах, имуществе, семье. Правила записаны в Гражданском процессуальном кодексе РК от 31 октября 2015 года № 377-V. Кодекс действует с 1 января 2016 года.</p>
+  </div>
+  <p class="lbl" data-rv style="margin:6px 0 0">Маршрут: от терминов к заседанию</p>
+  <ol class="route" data-rv-children>
+    <li data-k="glossary"><a href="#glossary"><span class="n">01</span><b>Глоссарий</b><small>30 терминов простыми словами — со статьями и примерами</small></a></li>
+    <li data-k="court"><a href="#court"><span class="n">02</span><b>Какой суд рассмотрит дело?</b><small>Родовая подсудность: районный или специализированный суд</small></a></li>
+    <li data-k="claim"><a href="#claim"><span class="n">03</span><b>Готов ли иск?</b><small>Чек-лист содержания иска по ст. 148</small><span class="ok">✓ пройдено</span></a></li>
+    <li data-k="terms"><a href="#terms"><span class="n">04</span><b>Калькулятор сроков</b><small>Когда срок начинается и в какой день истекает</small></a></li>
+    <li data-k="proof"><a href="#proof"><span class="n">05</span><b>Нужно ли доказывать?</b><small>10 карточек: ст. 72 и основания освобождения</small><span class="ok">✓ пройдено</span></a></li>
+    <li data-k="sim"><a href="#sim"><span class="n">06</span><b>Симулятор заседания</b><small>Вы — адвокат истца: 10 решений в суде</small><span class="ok">✓ пройдено</span></a></li>
+    <li data-k="quiz"><a href="#quiz"><span class="n">07</span><b>Квиз «Путь дела в суде»</b><small>8 вопросов — проверка в конце</small><span class="ok">✓ пройдено</span></a></li>
+  </ol>
+</section>
+
+<section class="sec" id="glossary" data-spy>
+  <div class="sec-head" data-rv>
+    <p class="sec-num">01 · Глоссарий</p>
+    <h2>Учебный глоссарий по ГПК РК</h2>
+    <p class="sec-lead">30 главных терминов: определение простыми словами, статья кодекса и пример из жизни.</p>
+  </div>
+  <p class="warn" data-rv>__WARN_ICON__<span>Учебный глоссарий. Проверьте нормы в действующей редакции ГПК РК.</span></p>
+  <div class="card gl-tools" data-rv>
+    <input class="search" id="gl-q" type="search" placeholder="Поиск по термину, определению или номеру статьи" aria-label="Поиск по глоссарию" autocomplete="off">
+    <div class="fchips" id="gl-chips" role="group" aria-label="Темы глоссария"></div>
+  </div>
+  <p class="gl-count" id="gl-count" aria-live="polite"></p>
+  <div class="gl-grid" id="gl-grid" data-rv-children data-i18n-skip></div>
+  <button class="btn more" id="gl-more" type="button"></button>
+</section>
+
+<section class="sec" id="court" data-spy>
+  <div class="sec-head" data-rv>
+    <p class="sec-num">02 · Подсудность</p>
+    <h2>Какой суд рассмотрит дело?</h2>
+    <p class="sec-lead">Выберите вид спора и отметьте, кто стороны. Правила проверяются по порядку — срабатывает первое подходящее.</p>
+  </div>
+  <p class="def-line" data-rv><b>Родовая подсудность</b> — какой суд рассматривает дело в зависимости от вида спора и сторон.</p>
+  <p class="warn" data-rv>__WARN_ICON__<span>Учебный расчёт. Проверьте нормы в действующей редакции ГПК РК.</span></p>
+  <div class="cols">
+    <form class="card form" id="rd-form" data-rv onsubmit="return false">
+      <div>
+        <p class="lbl" id="rd-kind-lbl">Вид спора</p>
+        <div class="opts-list" role="radiogroup" aria-labelledby="rd-kind-lbl">
+          <label class="chk"><input type="radio" name="kind" value="other" checked>Иной</label>
+          <label class="chk"><input type="radio" name="kind" value="minor">Спор, затрагивающий права и законные интересы несовершеннолетнего</label>
+          <label class="chk"><input type="radio" name="kind" value="corporate">Корпоративный спор</label>
+          <label class="chk"><input type="radio" name="kind" value="invest">Инвестиционный спор с иностранным инвестором</label>
+        </div>
+      </div>
+      <div>
+        <p class="lbl">Стороны</p>
+        <div class="opts-list">
+          <label class="chk"><input type="checkbox" name="business">Обе стороны — ИП или юрлица</label>
+          <label class="chk"><input type="checkbox" name="military">Одна из сторон — военнослужащий или воинская часть</label>
+        </div>
+      </div>
+    </form>
+    <section class="card rd-res" id="rd-res" aria-live="polite" data-rv></section>
+  </div>
+</section>
+
+<section class="sec" id="claim" data-spy>
+  <div class="sec-head" data-rv>
+    <p class="sec-num">03 · Иск</p>
+    <h2>Готов ли иск?</h2>
+    <p class="sec-lead">Чек-лист содержания иска по ст. 148 ГПК РК. Отметьте свой случай — список подстроится: лишние пункты скроются и в счёт не войдут.</p>
+  </div>
+  <p class="warn" data-rv>__WARN_ICON__<span>Учебный чек-лист. Проверьте нормы в действующей редакции ГПК РК.</span></p>
+  <div class="ck-layout">
+    <div class="ck-main">
+      <form class="card form" id="ck-form" data-rv onsubmit="return false">
+        <div>
+          <p class="lbl">Ваш иск</p>
+          <div class="seg">
+            <label><input type="radio" name="plaintiff" value="person" checked>Истец — гражданин</label>
+            <label><input type="radio" name="plaintiff" value="org">Истец — юрлицо</label>
+          </div>
+        </div>
+        <div class="opts-list">
+          <label class="chk"><input type="checkbox" name="rep">Иск подаёт представитель</label>
+          <label class="chk"><input type="checkbox" name="money" checked>Иск подлежит оценке (денежный)</label>
+          <label class="chk"><input type="checkbox" name="pretrial">Досудебный порядок обязателен по закону или договору</label>
+          <label class="chk"><input type="checkbox" name="peace">Были попытки примирения</label>
+        </div>
+      </form>
+      <div class="card" data-rv>
+        <p class="lbl">Что должно быть в иске</p>
+        <ul class="ck-items" id="ck-items"></ul>
+      </div>
+    </div>
+    <aside class="card ck-side" id="ck-side" data-rv>
+      <p class="lbl">Готовность</p>
+      <div class="ring zero" id="ck-ring" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Готовность иска, процентов">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" id="ck-fg" cx="60" cy="60" r="50" pathLength="100"/></svg>
+        <div class="num"><b id="ck-pct">0%</b><span>готово</span></div>
+      </div>
+      <p class="ck-done" id="ck-done" aria-live="polite"></p>
+      <div id="ck-miss" style="width:100%"></div>
+      <p class="law-note">Недостатки, которые нельзя устранить на подготовке дела, — основание вернуть иск (ст. 152 ч. 1 п. 3).</p>
+      <p class="law-note">Иск, подписанный без полномочий, возвращают (ст. 152 ч. 1 п. 5).</p>
+      <div class="ck-btns"><button type="button" class="btn" id="ck-reset">Сбросить отметки</button></div>
+    </aside>
+  </div>
+</section>
+
+<section class="sec" id="terms" data-spy>
+  <div class="sec-head" data-rv>
+    <p class="sec-num">04 · Сроки</p>
+    <h2>Калькулятор процессуальных сроков</h2>
+    <p class="sec-lead">Укажите дату, от которой идёт отсчёт, и сколько дней даёт закон или суд. Калькулятор покажет, когда срок начинается и в какой день истекает.</p>
+  </div>
+  <p class="warn" data-rv>__WARN_ICON__<span>Учебный расчёт. Первый день Курбан айта и переносы выходных на конкретный год калькулятор не учитывает — сверьте с производственным календарём. Проверьте нормы в действующей редакции ГПК РК.</span></p>
+  <div class="cols">
+    <form class="card form" id="cal-form" data-rv onsubmit="return false">
+      <label class="field">Дата, от которой считаем (событие, вынесение акта)<input type="date" id="cal-start" required></label>
+      <div>
+        <p class="lbl">Как считаем</p>
+        <div class="seg">
+          <label><input type="radio" name="type" value="cal" checked>Календарные</label>
+          <label><input type="radio" name="type" value="work">Рабочие (пн–пт)</label>
+          <label><input type="radio" name="type" value="month">Месяцы</label>
+        </div>
+      </div>
+      <label class="field"><span id="cal-n-lbl">Сколько дней</span><input type="number" id="cal-days" min="1" max="365" step="1" value="10" inputmode="numeric"></label>
+      <div>
+        <p class="lbl">Частые сроки</p>
+        <div class="presets">
+          <button type="button" class="pre" data-days="5" data-type="work">5 рабочих — принять иск (ст. 150 ч. 1)</button>
+          <button type="button" class="pre" data-days="10" data-type="work">10 рабочих — частная жалоба (ст. 429)</button>
+          <button type="button" class="pre" data-days="1" data-type="month">1 месяц — апелляционная жалоба (ст. 403 ч. 3)</button>
+        </div>
+      </div>
+      <p class="foot">Срок начинается на следующий день после даты или события (ст. 122 ч. 2) и истекает в последний день периода (ст. 123 ч. 3). Срок в месяцах истекает в то же число последнего месяца, а если такого числа нет — в последний день месяца (ст. 123 ч. 2). Если последний день нерабочий, срок кончается в следующий рабочий день (ст. 123 ч. 4).</p>
+    </form>
+    <div class="card cal-res" id="cal-res" aria-live="polite" data-rv></div>
+  </div>
+</section>
+
+<section class="sec" id="proof" data-spy>
+  <div class="sec-head" data-rv>
+    <p class="sec-num">05 · Доказывание</p>
+    <h2>Нужно ли это доказывать?</h2>
+    <p class="sec-lead">10 карточек с ситуациями из дел. Решите, нужно ли доказывать факт, а если нет — на каком основании.</p>
+  </div>
+  <p class="warn" data-rv>__WARN_ICON__<span>Учебный тренажёр. Проверьте нормы в действующей редакции ГПК РК.</span></p>
+  <div class="pf-wrap">
+    <section class="card intro" id="pf-intro" data-rv>
+      __PF_RULE__
+      <p>На каждой карточке — ситуация из дела и один факт. Решите:</p>
+      <p>• <b>нужно доказывать</b> — ни одно основание не подходит;<br>• <b>не нужно</b> — тогда выберите основание из закона.</p>
+      <div class="modes"><button class="btn primary" id="pf-go" type="button">Начать · <span id="pf-total"></span> карточек</button></div>
+      <p class="foot">Основания — ст. 68 ч. 3, ст. 72, ст. 76, ст. 82 ч. 8 ГПК РК. Все лица в карточках вымышлены.</p>
+    </section>
+    <div id="pf-game" hidden>
+      <div class="topline"><span>Карточка <b id="pf-num"></b></span><span>Баллы <b id="pf-pts"></b></span><button class="btn" id="pf-home" type="button">В начало</button></div>
+      <div class="bar" style="margin-top:10px"><i id="pf-prog"></i></div>
+      <section class="card fact-card" style="margin-top:14px" id="pf-card">
+        <p class="case" id="pf-case"></p>
+        <p class="fact-q">ФАКТ</p>
+        <p class="fact" id="pf-fact"></p>
+        <p class="step-title">Этот факт нужно доказывать?</p>
+        <div class="choices">
+          <button class="big-choice p" type="button" data-d="prove"><b>Нужно доказывать</b><span>общее правило ст. 72</span></button>
+          <button class="big-choice f" type="button" data-d="free"><b>Не нужно доказывать</b><span>есть основание освобождения</span></button>
+        </div>
+        <div id="pf-step2" hidden>
+          <p class="step-title">На каком основании?</p>
+          <div class="bchips" id="pf-chips"></div>
+        </div>
+        <div id="pf-fbox"></div>
+        <div class="next" id="pf-nextBox" hidden><button class="btn primary" id="pf-next" type="button">Дальше →</button></div>
+      </section>
+    </div>
+    <section class="card result" id="pf-result" hidden></section>
+  </div>
+</section>
+
+<section class="sec" id="sim" data-spy>
+  <div class="sec-head" data-rv>
+    <p class="sec-num">06 · Заседание</p>
+    <h2>Симулятор судебного заседания</h2>
+    <p class="sec-lead">Дело о возврате займа. Вы — адвокат истца: 10 шагов заседания, и каждое решение влияет на итог.</p>
+  </div>
+  <p class="warn" data-rv>__WARN_ICON__<span>Учебный симулятор. Проверьте нормы в действующей редакции ГПК РК.</span></p>
+  <div class="sim-wrap">
+    <section class="card intro" id="sim-intro" data-rv>
+      <p class="lbl" style="margin:0">Дело</p>
+      __SIM_CASE__
+      <p><b>Вы — адвокат Айгерим.</b> У вас удостоверение, уведомление о представительстве и доверенность — без права на мировое соглашение.</p>
+      <p>Ваши решения меняют ход заседания. В конце суд решит: взыскать всё, часть или отказать.</p>
+      <div class="modes"><button class="btn primary" id="sim-go" type="button">Начать заседание</button></div>
+      <p class="foot">Статьи ГПК РК 60, 61, 68, 72, 176, 192, 193, 195, 196, 201, 216 и ст. 153 ГК РК сверены по тексту кодексов. Все лица вымышлены.</p>
+    </section>
+    <section class="card intro" id="sim-game" hidden>
+      <div class="topline"><span>Шаг <b id="sim-num"></b> из 10</span><span>Верных решений: <b id="sim-score"></b></span></div>
+      <div class="bar"><i id="sim-prog"></i></div>
+      <div class="file" id="sim-file"></div>
+      <p class="stage" id="sim-stage"></p>
+      <p class="sit" id="sim-sit"></p>
+      <div class="opts" id="sim-opts"></div>
+      <div class="sim-fb" id="sim-fb"></div>
+      <div class="next" style="margin:0"><button class="btn primary" id="sim-next" type="button" hidden>Дальше →</button></div>
+    </section>
+    <section class="card result" id="sim-result" hidden></section>
+  </div>
+</section>
+
+<section class="sec" id="quiz" data-spy>
+  <div class="sec-head" data-rv>
+    <p class="sec-num">07 · Проверка</p>
+    <h2>Квиз «Путь дела в суде»</h2>
+    <p class="sec-lead">8 вопросов по порядку — от подачи иска до апелляции. После каждого ответа — верный вариант и статья.</p>
+  </div>
+  <p class="warn" data-rv>__WARN_ICON__<span>Учебный квиз. Проверьте нормы в действующей редакции ГПК РК.</span></p>
+  <div class="qz-wrap">
+    <section class="card" id="qz-card" data-rv></section>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <a class="logo" href="#top"><i>§</i><span><b>ГПП · тренажёр</b><small>гражданский процесс · ГПК РК</small></span></a>
+  <p>Учебный тренажёр по гражданскому процессу для студентов 2–3 курса. Он не заменяет текст кодекса и консультацию юриста.</p>
+  <p>Номера статей сверены с текстом ГПК РК (adilet.zan.kz) в декабре 2026 года. Нормы меняются — перед экзаменом и в работе проверяйте действующую редакцию. Все лица в примерах вымышлены.</p>
+</footer>

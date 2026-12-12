@@ -1,0 +1,641 @@
+[
+{
+"t": 0,
+"type": "file",
+"path": "projects/clones/assets/music/trap.wav",
+"dur": 36.0,
+"fin": 0,
+"fout": 1.2,
+"gain": 0.5
+},
+{
+"t": 0.0,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.3
+},
+{
+"t": 0.4,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.3
+},
+{
+"t": 0.8,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.3
+},
+{
+"t": 1.2,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.3
+},
+{
+"t": 1.6,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.3
+},
+{
+"t": 2.4,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 3.6,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 4.8,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.3
+},
+{
+"t": 6.0,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 6.8,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.3
+},
+{
+"t": 8.0,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.3
+},
+{
+"t": 8.8,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 9.6,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.3
+},
+{
+"t": 10.0,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 10.8,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.3
+},
+{
+"t": 11.2,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 11.6,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 12.0,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 12.8,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.3
+},
+{
+"t": 13.6,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 14.4,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 15.2,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 15.6,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 16.0,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.3
+},
+{
+"t": 16.4,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 17.2,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.3
+},
+{
+"t": 18.0,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 18.4,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 19.2,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.3
+},
+{
+"t": 22.4,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.3
+},
+{
+"t": 24.0,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.3
+},
+{
+"t": 25.6,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 27.2,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 28.8,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 30.4,
+"type": "lib",
+"id": "whoosh-fast-medium",
+"gain": 0.28
+},
+{
+"t": 32.0,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.3
+},
+{
+"t": 33.6,
+"type": "lib",
+"id": "impact-light-hard",
+"gain": 0.3
+},
+{
+"t": 0.4,
+"type": "lib",
+"id": "transform-morph",
+"gain": 0.35
+},
+{
+"t": 0.8,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.2
+},
+{
+"t": 0.82,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.2
+},
+{
+"t": 0.84,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.2
+},
+{
+"t": 0.86,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.2
+},
+{
+"t": 0.88,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.2
+},
+{
+"t": 0.9,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.2
+},
+{
+"t": 0.92,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.2
+},
+{
+"t": 0.94,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.2
+},
+{
+"t": 0.96,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.2
+},
+{
+"t": 3.6,
+"type": "lib",
+"id": "foley-paper-slide",
+"gain": 0.4
+},
+{
+"t": 4.0,
+"type": "lib",
+"id": "foley-paper-slide",
+"gain": 0.4
+},
+{
+"t": 4.4,
+"type": "lib",
+"id": "foley-paper-slide",
+"gain": 0.4
+},
+{
+"t": 6.467,
+"type": "lib",
+"id": "writing-eraser",
+"gain": 0.45
+},
+{
+"t": 6.8,
+"type": "lib",
+"id": "time-clock-fast",
+"gain": 0.3
+},
+{
+"t": 6.8,
+"type": "lib",
+"id": "reverse-whoosh-long-soft",
+"gain": 0.35
+},
+{
+"t": 6.933,
+"type": "lib",
+"id": "shimmer-long-bright",
+"gain": 0.3
+},
+{
+"t": 8.8,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.18
+},
+{
+"t": 8.84,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.18
+},
+{
+"t": 8.88,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.18
+},
+{
+"t": 8.92,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.18
+},
+{
+"t": 8.96,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.18
+},
+{
+"t": 9.0,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.18
+},
+{
+"t": 9.04,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.18
+},
+{
+"t": 9.08,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.18
+},
+{
+"t": 9.12,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.18
+},
+{
+"t": 9.16,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.18
+},
+{
+"t": 9.2,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.18
+},
+{
+"t": 9.24,
+"type": "lib",
+"id": "click-clip-soft",
+"gain": 0.18
+},
+{
+"t": 10.0,
+"type": "lib",
+"id": "shimmer-long-sparkle",
+"gain": 0.25
+},
+{
+"t": 10.0,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.18
+},
+{
+"t": 10.067,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.18
+},
+{
+"t": 10.133,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.18
+},
+{
+"t": 10.2,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.18
+},
+{
+"t": 10.267,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.18
+},
+{
+"t": 16.4,
+"type": "lib",
+"id": "pop-large-bubble",
+"gain": 0.3
+},
+{
+"t": 16.667,
+"type": "lib",
+"id": "pop-large-bubble",
+"gain": 0.3
+},
+{
+"t": 16.933,
+"type": "lib",
+"id": "props-splash",
+"gain": 0.3
+},
+{
+"t": 19.2,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.25
+},
+{
+"t": 19.4,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.25
+},
+{
+"t": 19.6,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.25
+},
+{
+"t": 19.8,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.25
+},
+{
+"t": 20.0,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.25
+},
+{
+"t": 20.2,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.25
+},
+{
+"t": 20.4,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.25
+},
+{
+"t": 20.6,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.25
+},
+{
+"t": 20.8,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.25
+},
+{
+"t": 21.0,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.25
+},
+{
+"t": 21.2,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.25
+},
+{
+"t": 21.4,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.25
+},
+{
+"t": 21.6,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.25
+},
+{
+"t": 21.8,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.25
+},
+{
+"t": 22.0,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.25
+},
+{
+"t": 22.2,
+"type": "lib",
+"id": "click-clip-firm",
+"gain": 0.25
+},
+{
+"t": 22.4,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.3
+},
+{
+"t": 22.8,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.3
+},
+{
+"t": 23.2,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.3
+},
+{
+"t": 23.333,
+"type": "lib",
+"id": "zip-in-soft",
+"gain": 0.3
+},
+{
+"t": 24.0,
+"type": "lib",
+"id": "transform-morph",
+"gain": 0.25
+},
+{
+"t": 24.4,
+"type": "lib",
+"id": "transform-morph",
+"gain": 0.25
+},
+{
+"t": 24.8,
+"type": "lib",
+"id": "transform-morph",
+"gain": 0.25
+},
+{
+"t": 25.2,
+"type": "lib",
+"id": "transform-morph",
+"gain": 0.25
+},
+{
+"t": 25.733,
+"type": "lib",
+"id": "writing-pencil-tick",
+"gain": 0.35
+},
+{
+"t": 25.867,
+"type": "lib",
+"id": "writing-pencil-tick",
+"gain": 0.35
+},
+{
+"t": 26.0,
+"type": "lib",
+"id": "writing-pencil-tick",
+"gain": 0.35
+},
+{
+"t": 26.133,
+"type": "lib",
+"id": "writing-pencil-tick",
+"gain": 0.35
+},
+{
+"t": 27.733,
+"type": "lib",
+"id": "shimmer-long-soft",
+"gain": 0.25
+},
+{
+"t": 31.067,
+"type": "lib",
+"id": "shimmer-long-soft",
+"gain": 0.25
+}
+]
