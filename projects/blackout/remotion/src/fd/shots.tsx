@@ -210,19 +210,33 @@ export const DList: React.FC<ShotP> = ({ t }) => { const [hx, hy] = handheld(t, 
       <rect x={90} y={590} width={900} height={640} rx={8} fill="#7A9AC8" opacity={.06} /></g></Svg>); };
 
 // ── 12. Атриум КБТУ: Диас смеётся с Бекой и Алиханом; на лестнице машет Аружан — он деревенеет и неловко кивает ──
-export const DAtrium: React.FC<ShotP> = ({ t: t0, T }) => { if (t0 < 1.9) { const cam: CamT = { x: 2, y: 1.6, z: lerp(8, 10, t0 / 1.9), yaw: -6, pitch: 9, f: 1000, cy: 1120 };
+// v3 (разбор №6, №7): фасад → Диас шутит в кругу (Бека, Алихан, девчонки смеются) → «Диас?! Ты тоже здесь?!» — Аружан на лестнице → Диас замолкает
+// смех стоя: за живот, хлопки, показывает на рассказчика, ладонь ко рту — у каждого своё, с тряской
+const standLaugh = (seed: number, T: number): any => { const b = Math.abs(Math.sin(T * 9 + seed)), c = Math.abs(Math.sin(T * 12 + seed)) * 30; const v = seed % 4;
+  const arms = v === 0 ? [{ hand: [-75, 380 + b * 20], pose: 'open_palm' }, { hand: [70, 420 + b * 15], pose: 'open_palm' }]
+    : v === 1 ? [{ hand: [-30 - c, 250], pose: 'open_palm' }, { hand: [30 + c, 250], pose: 'open_palm' }]
+    : v === 2 ? [{ hand: [-215, 150 + b * 20], pose: 'point_side' }, { hand: [60, 400 + b * 15], pose: 'open_palm' }]
+    : [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [25, 55 + b * 12], pose: 'open_palm' }];
+  return { arms, tilt: Math.sin(T * 17 + seed) * 3 + (v === 0 ? 5 : 0), lean: .1 + b * .2 }; };
+export const DAtrium: React.FC<ShotP> = ({ t: t0, T }) => { if (t0 < 1.5) { const cam: CamT = { x: 2, y: 1.6, z: lerp(8, 9.6, t0 / 1.5), yaw: -6, pitch: 9, f: 1000, cy: 1120 };
     const els: El[] = [...KbtuFacade(t0), walker('c1', [-3, 0, 22], t0, 0, 1.6, { h: 1.66, seed: 5 }), walker('c4', [4.5, 0, 20 - t0 * .8], t0, 180, 1.8, { h: 1.78, seed: 6 }), walker('g5', [1.6, 0, 18 + t0 * .7], t0, 0, 1.7, { h: 1.62, seed: 7 })];
     return <AbsoluteFill><Svg bg="#9ac8e8"><defs><linearGradient id="skyK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6AA8E0" /><stop offset="1" stopColor="#D8ECF8" /></linearGradient></defs>
-      <rect width={1080} height={1920} fill="url(#skyK)" /><Scene3 cam={cam} els={els} /><KbtuSign cam={cam} /><Leaves t={t0} n={10} /></Svg><Title t={t0} a={.2} b={1.9} top={200}>КБТУ · ТОЛЕ БИ · 2024</Title></AbsoluteFill>; }
-  const t = t0 - 1.9 + .2; const B = t > .2 && t < 2.2; const C = t >= 2.2;
-  const cam: CamT = B ? { x: .5, y: 1.75, z: 12.2, yaw: 2, pitch: 1, f: 1500, cy: 920 } : C ? { x: -.1, y: 1.6, z: 7.2, yaw: 180, pitch: -2, f: 2300, cy: 900 } : { x: 0, y: 1.6, z: lerp(6.6, 6.4, t / 1.4), yaw: 180, pitch: -3, f: 1500, cy: 860 };
+      <rect width={1080} height={1920} fill="url(#skyK)" /><Scene3 cam={cam} els={els} /><KbtuSign cam={cam} /><Leaves t={t0} n={10} /></Svg><Title t={t0} a={.2} b={1.5} top={200}>КБТУ · ТОЛЕ БИ · 2024</Title></AbsoluteFill>; }
+  const t = t0 - 1.5; const A = t < 1.35, B = !A && t < 3.4, C = t >= 3.4; const quiet = ease(t, 3.4, 4.0);
+  const cam: CamT = A ? { x: .05, y: 1.6, z: lerp(1.5, 1.8, t / 1.35), yaw: 0, pitch: 0, f: 1450, cy: 840 } : B ? { x: .5, y: 1.75, z: 12.2, yaw: 2, pitch: 1, f: 1500, cy: 920 } : { x: -.1, y: 1.6, z: 7.2, yaw: 180, pitch: -2, f: 2300, cy: 900 };
   const DL = { dark: .05, rim: '#fff2d0' };
+  const laugh = (seed: number, who: Who, at: V3x, face: number, h: number) => person(who, at, { t, h, face, seed, props: () => { const a = standLaugh(seed, T);
+    return { expr: quiet > .5 ? 'smile' : 'grin', L: DL, hx: at[0] < 0 ? .4 : -.4, ...(quiet > .5 ? { arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [100, 560], pose: 'relaxed' }] } : a), look: quiet > .5 ? [0, -.1] : undefined }; } });
+  const g = Math.sin(t * 7);
+  const diasArms = C ? [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [lerp(150, 70, quiet), lerp(150, 330, quiet)], pose: quiet > .5 ? 'fist' : 'open_palm' }]
+    : [{ hand: [-175 + g * 25, 300 + g * 30], pose: 'presenting' }, { hand: [175 - g * 30, 230 - Math.abs(g) * 70], pose: 'open_palm' }];
   const els: El[] = [...Atrium(t),
-    person('beka', [-.75, 0, 4.6], { t, h: 1.8, face: 15, seed: 3, props: () => ({ expr: 'grin', L: DL, hx: .4 }) }), person('alik', [.85, 0, 4.4], { t, h: 1.77, face: -15, seed: 2, props: () => ({ expr: 'smile', L: DL, hx: -.4 }) }),
-    person('dias', [.05, 0, 4.2], { t, h: 1.82, face: B ? 180 : 0, seed: 1, props: () => ({ expr: C ? 'worried' : 'grin', L: DL, hx: C ? .15 : 0, look: C ? [.1, -.2] : [0, 0], tilt: C ? Math.sin(Math.max(0, t - 2.9) * 9) * 4 * (t < 3.3 ? 1 : 0) : 0 }) }),
-    person('c1', [-1.55, 0, 5.4], { t, h: 1.66, face: 120, seed: 5, props: () => ({ expr: 'smile', L: DL, hx: .6 }) }), person('c3', [1.6, 0, 5.6], { t, h: 1.62, face: -140, seed: 6, props: () => ({ expr: 'smile', L: DL, hx: -.5 }) }),
+    laugh(0, 'beka', [-.9, 0, 4.3], 140, 1.8), laugh(1, 'alik', [1.0, 0, 4.4], 220, 1.77), laugh(2, 'c1', [-.75, 0, 3.3], 30, 1.66), laugh(3, 'c3', [.8, 0, 3.4], -30, 1.62),
+    person('dias', [.05, 0, 4.6], { t, h: 1.82, face: C ? 0 : 180, seed: 1, props: () => ({ expr: C ? 'worried' : 'grin', talk: A, L: DL, hx: C ? .15 : 0, look: C ? [.1, -.2] : [0, 0], tilt: A ? g * 3 : 0, arms: diasArms }) }),
+    walker('g4', [-1.9, lerp(0, 1.2, (t % 3) / 3), lerp(16, 18, (t % 3) / 3)], t, 0, 1.6, { h: 1.62, seed: 8 }), walker('c2', [2.0, lerp(1.4, .2, (t % 3) / 3), lerp(18.3, 16.3, (t % 3) / 3)], t, 180, 1.6, { h: 1.7, seed: 9 }),
     person('aru', [.75, .68, 17.0], { t, h: 1.66, face: 180, seed: 2, props: () => ({ expr: 'smile', talk: talking('aru', T), L: DL, hx: -.1, arms: [{ hand: [-180, Math.sin(t * 9) * 40 - 120], pose: 'open_palm' }, { hand: [100, 560], pose: 'relaxed' }] }) })];
-  return <Svg bg="#E8E0D0"><Scene3 cam={cam} els={els} /></Svg>; };
+  return <Svg bg="#E8E0D0"><Scene3 cam={cam} els={els} />{B && <OnPlane cam={cam} o={[-2.1, 5.2, 21.97]} u={[2.1, 5.2, 21.97]} v={[-2.1, 4.2, 21.97]} w={840} h={200}>
+    <text x={420} y={80} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={56} fill="#FFC850">ДОБРО ПОЖАЛОВАТЬ</text><text x={420} y={160} textAnchor="middle" fontFamily="JBM" fontWeight={700} fontSize={48} fill="#8FD0FF">1 КУРС · 2024</text></OnPlane>}</Svg>; };
 
 // ── 13. Кафе, 15 ноября: Аружан ждёт; за стеклом Диас с цветами, в стекле — он же в 7 классе; уходит; у неё загорается телефон ──
 const Flowers: React.FC = () => <g><path d="M-10,0 L-30,-110 M0,0 L0,-120 M10,0 L30,-110" stroke="#3A7A3A" strokeWidth={6} />{[[-30, -120], [0, -132], [30, -120], [-15, -105], [15, -108]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={20} fill={i % 2 ? '#E84A6A' : '#F07A9A'} stroke="#A82A4A" strokeWidth={3} />)}

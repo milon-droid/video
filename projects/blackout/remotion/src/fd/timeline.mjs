@@ -42,7 +42,7 @@ export const SPEC = [
   ['dchat', 6.2, [], [[.3, 'typing', .4, { dur: 2.1 }], [4.0, 'typing', .3, { dur: .4 }], [4.7, 'send', .5]], {}],
   ['dprom', 6.6, [['u2', 3.2]], [[0, 'crowdMurmur', .3, { dur: 6.6 }], [4.6, 'birdsDawn', .3, { dur: 2 }]], {}],
   ['dlist', 4.6, [['n6', .4]], [[.5, 'click-clip-medium', .5], [2.4, 'click-clip-medium', .5], [3.8, 'click-clip-medium', .5], [0, 'kettle', .25, { dur: 4 }]], {}],
-  ['datrium', 6.0, [['a1', 2.0], ['n7', AF('a1', .4)]], [[0, 'traffic', .3, { dur: 2 }], [2, 'crowdMurmur', .3, { dur: 4 }], [2.1, 'steps', .3, { dur: 2 }]], {}],
+  ['datrium', 6.6, [['a1', 3.0], ['n7', AF('a1', .4)]], [[0, 'traffic', .3, { dur: 1.5 }], [1.5, 'crowdMurmur', .3, { dur: 5 }], [1.55, 'crowdLaugh', .45, { dur: 1.3 }], [2.9, 'steps', .3, { dur: 2 }]], {}], // v3: круг смеётся → Аружан
   ['darbat', 6.6, [], [[0, 'rain', .5, { dur: 6.6 }], [.4, 'steps', .3, { dur: 1 }], [3.4, 'steps', .4, { dur: 1.6 }], [5.4, 'notif', .6]], {}],
   ['dnow', 8.4, [['n8', 1.0], ['d2', AF('n8', .5)]], [[0, 'room', .3, { dur: 7.3 }], [.6, 'foley-paper', .5], [3.6, 'foley-fabric-slide', .6], [3.9, 'zipper', .7], [6.1, 'foley-wood-scrape', .5], [7.2, 'click-toggle-soft', .9]], { clock: '20:04', net: 0 }],
 ];

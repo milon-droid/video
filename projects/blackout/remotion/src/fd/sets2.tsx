@@ -82,6 +82,14 @@ export const Atrium = (t: number): El[] => { const W = 8, H = 9, D = 22; const E
   [[0, 6], [0, 13]].forEach(([x, z]) => E.push(group([x, 7.4, z], [...box(x - .6, x + .6, 7.1, 7.3, z - .6, z + .6, { top: '#C8A050', front: '#D8B060', side: '#B89040' }), glow([[x - 1.2, 7.0, z], [x + 1.2, 7.0, z], [x + 1.2, 7.6, z], [x - 1.2, 7.6, z]], '#FFF0C0', .5, 16)] as any)));
   // пятна солнца на полу
   for (let z = 2; z < D - 4; z += 4) E.push({ k: 'f', pts: [[-W, .003, z], [-W + 3.2, .003, z + .6], [-W + 3.2, .003, z + 2.6], [-W, .003, z + 2]], fill: '#FFF2D0', o: .35, add: true, layer: 0 });
+  // v3 (разбор №7): купол — световой колодец, лучи солнца до пола, пятно; табло над галереей; доска объявлений; скамьи
+  E.push(L0(rect('y', H - .01, -2, 2, 7, 11, '#FFF8E4')), { k: 'f', pts: Array.from({ length: 16 }, (_, j) => [Math.cos(j / 16 * 6.28) * 2.2, H - .02, 9 + Math.sin(j / 16 * 6.28) * 2.2] as V3), fill: 'none', stroke: '#C8A050', sw: 4, layer: 0 } as any);
+  [[-1.6, 7.2], [-.4, 7.6], [.8, 7.3], [-1.2, 9.8], [1.4, 10.2]].forEach(([x, z], i) => { const w = .5 + (i % 2) * .3, o = .1 + .03 * Math.sin(t * .7 + i);
+    E.push({ k: 'f', pts: [[x, H, z], [x + w, H, z], [x + w + 1.4, .01, z + 1.6], [x + 1.4, .01, z + 1.6]], fill: '#FFF4D0', o, add: true, blur: 18, layer: 2 } as any); });
+  E.push({ k: 'f', pts: Array.from({ length: 14 }, (_, j) => [.6 + Math.cos(j / 14 * 6.28) * 2.2, .004, 10.6 + Math.sin(j / 14 * 6.28) * 1.6] as V3), fill: '#FFF2D0', o: .38, add: true, blur: 10, layer: 0 } as any);
+  E.push(L0(rect('z', D - .02, -2.2, 2.2, 4.1, 5.3, '#1A1E2A')), L0(rect('z', D - .03, -2.1, 2.1, 4.2, 5.2, '#22304A')));
+  E.push(L0(rect('x', -W + .01, 5.2, 7.6, 1.2, 2.4, '#8A6A44')), ...[[5.35, 1.4, '#F4E8C0'], [5.95, 1.7, '#C8E0F0'], [6.55, 1.35, '#F0C8C8'], [7.0, 1.8, '#FFF4D0'], [6.1, 1.3, '#E0F0C8']].map(([z, y, c]) => L0(rect('x', -W + .02, z as number, (z as number) + .45, y as number, (y as number) + .55, c as string))));
+  [[-4.2, 7], [4.2, 11.5]].forEach(([x, z]) => E.push(...box(x - .25, x + .25, .42, .48, z - 1.2, z + 1.2, { top: '#8A6040', front: '#7A5434', side: '#6A4828' }), ...box(x - .22, x - .18, 0, .42, z - 1.1, z - 1.06, { top: '#333', front: '#333', side: '#222' }), ...box(x - .22, x - .18, 0, .42, z + 1.06, z + 1.1, { top: '#333', front: '#333', side: '#222' })));
   return E; };
 
 // ── кафе на Арбате (Жибек Жолы), вечер, дождь: витрина и стеклянная дверь в глубине (Z=6), столик у окна ──
