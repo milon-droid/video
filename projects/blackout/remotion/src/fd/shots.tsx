@@ -28,7 +28,25 @@ const K = (T: number, o: Partial<Record<string, Partial<Kid> & { expr?: Expr; hx
     { who: 'k4', seat: [2, 0, 1], seed: 7 }, { who: 'k5', seat: [1, 2, 0], seed: 8 }, { who: 'k6', seat: [1, 3, 1], seed: 9 }, { who: 'k2', seat: [2, 3, 0], seed: 10, h: 1.6 }];
   if (nurHere) base.push({ who: 'nurK', seat: [1, 1, 1], seed: 11, h: 1.6 });
   return base.map(k => { const x = o[k.who] || {}; const { expr, hx, look, ...rest } = x as any;
-    return { ...k, ...rest, props: (back: boolean) => ({ expr: expr ?? 'neutral', hx: hx ?? 0, look, talk: talking(k.who, T), L: DAY, ...(x as any).P }) }; }); };
+    const st = (rest.pose ?? k.pose) === 'stand';
+    return { ...k, ...rest, props: (back: boolean) => ({ expr: expr ?? 'neutral', hx: hx ?? 0, look, talk: talking(k.who, T), L: DAY, ...(st ? {} : seatAct(k.seed ?? 1, T, expr ?? 'neutral')), ...(x as any).P }) }; }); };
+
+// v3 (разбор №9 «сидят столбом, одинаковые позы»): у каждого сидящего — своё дело за партой по seed; смех — с движением тела и рук
+const PEN = <rect x={-3} y={-46} width={7} height={54} rx={3} fill="#1d3fa8" />;
+const seatAct = (seed: number, T: number, expr: Expr): any => { const ph = seed * 1.7, w = Math.sin(T * 2.2 + ph);
+  if (expr === 'grin') { const b = Math.abs(Math.sin(T * 9 + ph)); const sh = Math.sin(T * 17 + ph) * 3; // смех: плечи трясутся, рука к животу / ко рту / в сторону Диаса / по парте
+    const v = seed % 4; const arms = v === 0 ? [{ hand: [-45, 370 + b * 20], pose: 'open_palm' }, { hand: [80, 250 + b * 45], pose: 'open_palm' }]
+      : v === 1 ? [{ hand: [-100, 300], pose: 'relaxed' }, { hand: [22, 70 + b * 15], pose: 'fist' }]
+      : v === 2 ? [{ hand: [-210, 140 + b * 20], pose: 'point_side' }, { hand: [45, 380 + b * 15], pose: 'open_palm' }]
+      : [{ hand: [-30, -20 + b * 20], pose: 'open_palm' }, { hand: [105, 285], pose: 'relaxed' }];
+    return { arms, tilt: sh + (v === 2 ? -4 : 3), lean: .15 + b * .2 }; }
+  const v = seed % 6; const arms = v === 0 ? [{ hand: [-95, 275], pose: 'relaxed' }, { hand: [55 + Math.sin(T * 13 + ph) * 14, 255], pose: 'pinch', item: PEN }]
+    : v === 1 ? [{ hand: [-100, 285], pose: 'relaxed' }, { hand: [18, 75 + w * 6], pose: 'fist' }]
+    : v === 2 ? [{ hand: [-112, 285], pose: 'relaxed' }, { hand: [108, 292], pose: 'open_palm' }]
+    : v === 3 ? [{ hand: [-70 + w * 18, 278], pose: 'smooth_cloth' }, { hand: [92, 252], pose: 'pinch' }]
+    : v === 4 ? [{ hand: [-28, 45 + w * 5], pose: 'open_palm' }, { hand: [82, 282], pose: 'relaxed' }]
+    : [{ hand: [-100, 292], pose: 'relaxed' }, { hand: [70, 238 + Math.abs(Math.sin(T * 5 + ph)) * 16], pose: 'pinch', item: PEN }];
+  return { arms, tilt: w * 2 }; };
 
 // рюкзак: в руке (единицы Person) и на стуле/полу (мир)
 const BagSvg: React.FC<{ c?: string }> = ({ c = '#7A2A30' }) => <g><rect x={-95} y={-40} width={190} height={240} rx={40} fill={c} /><rect x={-70} y={80} width={140} height={100} rx={22} fill="#00000030" />
