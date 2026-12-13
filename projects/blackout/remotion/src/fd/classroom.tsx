@@ -55,11 +55,18 @@ const chair = (p: V3): El => { const [x, , z] = p; const c = { top: '#B08A60', f
 export const Classroom = (t: number, kids: Kid[], o: { sun?: number; extra?: El[]; stand?: El[] } = {}): El[] => {
   const sun = o.sun ?? 1; const E: El[] = [];
   // стены, пол, потолок (layer 0)
-  E.push(rect('y', 0, -RW, RW, 0, RD, FLOOR, { layer: 0 }));
+  E.push(rect('y', 0, -RW, RW, 0, RD, FLOOR, { layer: 0, tex: 'wood', texO: .9 }));
   for (let z = .5; z < RD; z += .9) E.push(quad([-RW, .001, z], [RW, .001, z], [RW, .001, z + .02], [-RW, .001, z + .02], '#5E3E28', { layer: 0, o: .5 }));
   E.push(rect('y', RH, -RW, RW, 0, RD, CEIL, { layer: 0 }));
-  E.push(rect('z', RD, -RW, RW, 0, RH, WALL, { layer: 0 }), rect('z', RD - .001, -RW, RW, 0, 1.3, DADO, { layer: 0 }), rect('z', 0, -RW, RW, 0, RH, WALL_D, { layer: 0 }), rect('z', .001, -RW, RW, 0, 1.3, DADO, { layer: 0 }));
-  E.push(rect('x', RW, 0, RD, 0, RH, WALL_D, { layer: 0 }), rect('x', RW - .001, 0, RD, 0, 1.3, '#6A3E28', { layer: 0 }));
+  E.push(rect('z', RD, -RW, RW, 0, RH, WALL, { layer: 0, tex: 'plaster' }), rect('z', RD - .001, -RW, RW, 0, 1.3, DADO, { layer: 0, tex: 'wood', texO: .7 }), rect('z', 0, -RW, RW, 0, RH, WALL_D, { layer: 0, tex: 'plaster' }), rect('z', .001, -RW, RW, 0, 1.3, DADO, { layer: 0, tex: 'wood', texO: .7 }));
+  // как в с.1: поручень над панелью, филёнки, плинтус, карниз под потолком (обе торцевые стены)
+  ([[RD - .003, -1], [.003, 1]] as [number, number][]).forEach(([z, sd]) => { const zz = z - sd * .002;
+    E.push(rect('z', zz, -RW, RW, 1.28, 1.36, '#A8774F', { layer: 0 }), rect('z', zz, -RW, RW, 1.255, 1.28, '#3E2416', { layer: 0, o: .7 }), rect('z', zz, -RW, RW, 0, .1, '#3A2418', { layer: 0 }), rect('z', zz, -RW, RW, RH - .12, RH, '#F4ECDA', { layer: 0 }), rect('z', zz, -RW, RW, RH - .145, RH - .12, '#7A5A40', { layer: 0, o: .45 }));
+    for (let x = -RW + .12; x < RW - .5; x += .62) E.push(quad([x, 1.16, zz], [x + .5, 1.16, zz], [x + .5, .22, zz], [x, .22, zz], 'none', { layer: 0, stroke: '#4E2E1C', sw: 3, noShade: true })); });
+  // свет плафонов на потолке и тёплое пятно на стенах
+  [3, 6.5].forEach(z => [-1.6, 1.6].forEach(x => E.push({ k: 'f', pts: Array.from({ length: 12 }, (_, j) => [x + Math.cos(j / 12 * 6.28) * 1.3, RH - .004, z + Math.sin(j / 12 * 6.28) * .9] as V3), fill: '#FFF6DE', o: .35, blur: 20, add: true, layer: 0 } as Face3)));
+  [[RD - .01, 1.2], [.01, -.6]].forEach(([z, x]) => E.push({ k: 'f', pts: Array.from({ length: 14 }, (_, j) => [x + Math.cos(j / 14 * 6.28) * 3.2, 2.5 + Math.sin(j / 14 * 6.28) * 1.4, z] as V3), fill: '#FFE6B8', o: .2, blur: 40, add: true, layer: 0 } as Face3));
+  E.push(rect('x', RW, 0, RD, 0, RH, WALL_D, { layer: 0, tex: 'plaster' }), rect('x', RW - .001, 0, RD, 0, 1.3, '#6A3E28', { layer: 0 }));
   // левая стена с окнами: простенки
   const zs = [0, ...WINS.flat(), RD]; for (let i = 0; i < zs.length; i += 2) E.push(rect('x', -RW, zs[i], zs[i + 1], 0, RH, WALL, { layer: 0 }));
   WINS.forEach(([a, b]) => { E.push(rect('x', -RW, a, b, 0, .9, WALL, { layer: 0 }), rect('x', -RW, a, b, 2.9, RH, WALL, { layer: 0 }), rect('x', -RW + .001, a, b, 0, .9, DADO, { layer: 0 }));

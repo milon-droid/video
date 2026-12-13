@@ -35,11 +35,11 @@ const clip = (pts: V3[]): V3[] => { const out: V3[] = []; for (let i = 0; i < pt
   NEAR = nearOf(); const ia = a[2] > NEAR, ib = b[2] > NEAR; if (ia) out.push(a);
   if (ia !== ib) { const k = (NEAR - a[2]) / (b[2] - a[2]); out.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, NEAR]); } } return out; };
 
-export type Face3 = { k: 'f'; pts: V3[]; fill: string; o?: number; stroke?: string; sw?: number; blur?: number; layer?: number; add?: boolean; depth?: number };
+export type Face3 = { k: 'f'; pts: V3[]; fill: string; o?: number; stroke?: string; sw?: number; blur?: number; layer?: number; add?: boolean; depth?: number; noShade?: boolean; tex?: 'brick' | 'plaster' | 'wp' | 'tile' | 'wood' | 'asph'; texO?: number };
 export type Sprite3 = { k: 's'; at: V3; h: number; node: (s: number, x: number, y: number, back: boolean, dist: number) => React.ReactNode; face?: number; layer?: number };
 export type Group3 = { k: 'g'; at: V3; faces: (Face3 | Sprite3)[]; layer?: number };
 // плоский рисунок на плоскости (стенд, плакат, цветок): o — левый верх, u — правый верх, v — левый низ (мир); w×h — единицы рисунка
-export type Pic3 = { k: 'p'; o: V3; u: V3; v: V3; w: number; h: number; node: React.ReactNode; layer?: number; op?: number };
+export type Pic3 = { k: 'p'; o: V3; u: V3; v: V3; w: number; h: number; node: React.ReactNode; layer?: number; op?: number; flat?: boolean };
 export type El = Face3 | Sprite3 | Group3 | Pic3;
 export const pic = (o: V3, u: V3, v: V3, w: number, h: number, node: React.ReactNode, layer = 0): Pic3 => ({ k: 'p', o, u, v, w, h, node, layer });
 // на стену z = const (вид со стороны +z → s=-1 отражает, чтобы читалось): x0..x1, y0..y1
@@ -49,15 +49,38 @@ export const picZ = (z: number, x0: number, x1: number, y0: number, y1: number, 
 // глубина грани — средняя по вершинам (художник: дальнее раньше). layer: 0 стены/пол, 1 предметы и люди
 const depthOf = (c: CamT, e: El): number => e.k === 'p' ? toCam(c, [(e.u[0] + e.v[0]) / 2, (e.u[1] + e.v[1]) / 2, (e.u[2] + e.v[2]) / 2])[2] : e.k === 'f' ? (e.depth ?? e.pts.reduce((s, p) => s + toCam(c, p)[2], 0) / e.pts.length) : toCam(c, e.at)[2];
 const drawFace = (cam: CamT, e: Face3, i: number) => { CUR = cam; const q = clip(e.pts.map(p => toCam(cam, p))); if (q.length < 3) return null; const d = q.map(p => scr(cam, p)).map(([x, y], j) => `${j ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('') + 'Z';
-  return <path key={i} d={d} fill={e.fill} opacity={e.o ?? 1} stroke={e.stroke} strokeWidth={e.sw} strokeLinejoin="round" style={{ ...(e.blur ? { filter: `blur(${e.blur}px)` } : {}), ...(e.add ? { mixBlendMode: 'screen' as any } : {}) }} />; };
+  const base = <path key={i} d={d} fill={e.fill} opacity={e.o ?? 1} stroke={e.stroke} strokeWidth={e.sw} strokeLinejoin="round" style={{ ...(e.blur ? { filter: `blur(${e.blur}px)` } : {}), ...(e.add ? { mixBlendMode: 'screen' as any } : {}) }} />;
+  // светотень как в с.1: вертикальные грани — свет сверху, темнее к полу; горизонтальные — темнее к краям
+  const tx = e.tex && SHADE.on ? <path d={d} fill={`url(#r3t-${e.tex})`} opacity={(e.texO ?? 1) * (e.o ?? 1)} style={{ pointerEvents: 'none' }} /> : null;
+  if (!SHADE.on || e.add || e.blur || (e.o ?? 1) < .95 || e.noShade || e.pts.length < 3) return base;
+  const [a, b, c] = e.pts; const n = [(b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])];
+  const L = Math.hypot(n[0], n[1], n[2]) || 1; const up = Math.abs(n[1]) / L;
+  return <g key={i}>{base}{tx}<path d={d} fill={up > .7 ? 'url(#r3shH)' : 'url(#r3shV)'} opacity={SHADE.k * (e.o ?? 1)} style={{ pointerEvents: 'none' }} /></g>; };
+export const SHADE = { on: true, k: 1 };
+const ShadeDefs = () => <defs>
+  <linearGradient id="r3shV" x1={0} y1={0} x2={0} y2={1}><stop offset={0} stopColor="#fff2d8" stopOpacity={.16} /><stop offset={.35} stopColor="#fff" stopOpacity={0} /><stop offset={.75} stopColor="#000" stopOpacity={.08} /><stop offset={1} stopColor="#140a04" stopOpacity={.3} /></linearGradient>
+  <radialGradient id="r3shH" cx={.5} cy={.6} r={.75}><stop offset={0} stopColor="#fff2d8" stopOpacity={.08} /><stop offset={.55} stopColor="#000" stopOpacity={0} /><stop offset={1} stopColor="#140a04" stopOpacity={.32} /></radialGradient>
+  {/* фактуры (экранные, под фронтальные камеры 2D): кирпич, штукатурка, обои с узором, плитка, доски, асфальт */}
+  <pattern id="r3t-brick" width={64} height={28} patternUnits="userSpaceOnUse"><rect width={64} height={28} fill="#000" opacity={0} /><path d="M0,.5H64M0,14.5H64M.5,0V14M32.5,14V28" stroke="#1a0c06" strokeWidth={2} opacity={.28} /><rect x={3} y={3} width={24} height={4} fill="#fff" opacity={.05} /><rect x={36} y={17} width={22} height={4} fill="#fff" opacity={.05} /><rect x={8} y={18} width={18} height={8} fill="#000" opacity={.07} /></pattern>
+  <filter id="r3noise" x={0} y={0} width={1} height={1}><feTurbulence type="fractalNoise" baseFrequency={.9} numOctaves={2} seed={3} /><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .06  0 0 0 0 .03  0 0 0 .55 -.18" /></filter>
+  <filter id="r3blot" x={0} y={0} width={1} height={1}><feTurbulence type="fractalNoise" baseFrequency={.012} numOctaves={3} seed={7} /><feColorMatrix values="0 0 0 0 .12  0 0 0 0 .07  0 0 0 0 .03  0 0 0 .9 -.32" /></filter>
+  <pattern id="r3t-plaster" width={540} height={540} patternUnits="userSpaceOnUse"><rect width={540} height={540} filter="url(#r3blot)" /><rect width={540} height={540} filter="url(#r3noise)" opacity={.5} /></pattern>
+  <pattern id="r3t-asph" width={300} height={300} patternUnits="userSpaceOnUse"><rect width={300} height={300} filter="url(#r3noise)" /><rect width={300} height={300} filter="url(#r3blot)" opacity={.7} /></pattern>
+  <pattern id="r3t-wp" width={60} height={84} patternUnits="userSpaceOnUse"><path d="M30,8 q10,15 0,30 q-10,15 0,30" fill="none" stroke="#5a3418" strokeWidth={2.2} opacity={.16} /><circle cx={0} cy={42} r={3.5} fill="#5a3418" opacity={.14} /><circle cx={60} cy={42} r={3.5} fill="#5a3418" opacity={.14} /></pattern>
+  <pattern id="r3t-tile" width={56} height={22} patternUnits="userSpaceOnUse"><path d="M0,.5H56M.5,0V11M28.5,11V22M0,11.5H56" stroke="#000" strokeWidth={1.6} opacity={.3} /><rect x={4} y={3} width={18} height={3} fill="#fff" opacity={.05} /></pattern>
+  <pattern id="r3t-wood" width={180} height={24} patternUnits="userSpaceOnUse"><path d="M0,.5H180M.5,0V24M90.5,12V24M0,12.5H180" stroke="#1a0c06" strokeWidth={1.6} opacity={.3} /><path d="M10,6 q40,-3 70,1 M100,18 q30,3 70,-1" stroke="#1a0c06" strokeWidth={1} fill="none" opacity={.14} /><rect x={92} y={13} width={86} height={10} fill="#fff" opacity={.04} /></pattern>
+  <radialGradient id="r3cs"><stop offset={0} stopColor="#000" stopOpacity={.55} /><stop offset={.6} stopColor="#000" stopOpacity={.22} /><stop offset={1} stopColor="#000" stopOpacity={0} /></radialGradient>
+</defs>;
 const drawSprite = (cam: CamT, e: Sprite3, i: number) => { CUR = cam; const q = toCam(cam, e.at); if (q[2] < nearOf() + .28) return null; const [x, y] = scr(cam, q); const fc = flatCam(cam); const f = fc.f || 900;
   const yaw = ((fc.yaw || 0) - (e.face ?? 0)) % 360; const back = Math.cos(yaw * Math.PI / 180) > .3;
-  return <g key={i}>{e.node(f / q[2], x, y, back, q[2])}</g>; };
+  const ppm = f / q[2];
+  return <g key={i}>{SHADE.on && <ellipse cx={x} cy={y} rx={ppm * .42} ry={ppm * .1} fill="url(#r3cs)" />}{e.node(ppm, x, y, back, q[2])}</g>; };
 const drawPic = (cam: CamT, e: Pic3, i: number) => { const O = proj(cam, e.o), U = proj(cam, e.u), V = proj(cam, e.v); if (!O || !U || !V) return null;
-  return <g key={i} opacity={e.op ?? 1} transform={`matrix(${(U[0] - O[0]) / e.w},${(U[1] - O[1]) / e.w},${(V[0] - O[0]) / e.h},${(V[1] - O[1]) / e.h},${O[0]},${O[1]})`}>{e.node}</g>; };
+  const sc = Math.hypot(U[0] - O[0], U[1] - O[1]) / e.w; const px = (k: number) => (k / sc).toFixed(2); // тень предмета на стене (в пикселях экрана)
+  return <g key={i} opacity={e.op ?? 1} transform={`matrix(${(U[0] - O[0]) / e.w},${(U[1] - O[1]) / e.w},${(V[0] - O[0]) / e.h},${(V[1] - O[1]) / e.h},${O[0]},${O[1]})`} style={SHADE.on && !e.flat ? { filter: `drop-shadow(${px(3)}px ${px(6)}px ${px(5)}px rgba(20,10,4,.38))` } : undefined}>{e.node}</g>; };
 const drawList = (cam: CamT, els: El[]): React.ReactNode[] => els.map((e, i) => ({ e, i, d: depthOf(cam, e) })).sort((a, b) => ((a.e.layer ?? 1) - (b.e.layer ?? 1)) || (b.d - a.d))
   .map(({ e, i }) => e.k === 'p' ? drawPic(cam, e, i) : e.k === 'f' ? drawFace(cam, e, i) : e.k === 's' ? drawSprite(cam, e, i) : <g key={i}>{drawList(cam, e.faces)}</g>);
-export const Scene3: React.FC<{ cam: CamT; els: El[] }> = ({ cam, els }) => <g>{drawList(cam, els)}</g>;
+export const Scene3: React.FC<{ cam: CamT; els: El[] }> = ({ cam, els }) => <g><ShadeDefs />{drawList(cam, els)}</g>;
 
 // ── строители граней ──
 export const quad = (a: V3, b: V3, c: V3, d: V3, fill: string, x: Partial<Face3> = {}): Face3 => ({ k: 'f', pts: [a, b, c, d], fill, ...x });

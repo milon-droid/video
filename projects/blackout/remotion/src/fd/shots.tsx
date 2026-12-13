@@ -4,6 +4,7 @@ import { AbsoluteFill } from 'remotion';
 import { RigDefs, Expr, Person, PhoneGlow, Who, lightOf } from '../s1/rig';
 import { CloseArm } from '../s1/arm';
 import { Kitchen } from '../s1/sets';
+import { PImg } from '../s1/plates';
 import { handheld } from '../s2/kit';
 import { ChatScreen, Msg, ARU_HIST } from '../s1/ui';
 import { Bedroom, Hall, Atrium, CafeIn, CafeTable } from './sets2';
@@ -131,7 +132,7 @@ export const DMine: React.FC<ShotP> = ({ t, T }) => { const A = t < 1.7;
 const CONF: Msg[] = [...ARU_HIST.slice(-3), { side: 'out', text: ['Ты видела самолёт?', 'У вас нормально?'], at: -1, time: '20:01', st: 'fail' },
   { side: 'out', text: ['Я давно хотел сказать.', 'Ты мне очень нравишься'], at: -1, time: '20:03', st: 'one', hl: true }];
 const PhoneFace: React.FC<{ t: number; T: number; expr: Expr; look: [number, number]; jacket?: boolean; arms?: any; rise?: number; lamp?: number }> = ({ t, T, expr, look, jacket, arms, rise = 0, lamp = 1 }) => { const [hx, hy] = handheld(t, 2.5, 'pf');
-  return (<Svg bg="#03050b"><g style={{ filter: 'blur(12px)' }} opacity={lamp}><Kitchen t={t} v={{ cx: 1700, cy: 800, z: 1.4 }} dark={1} /></g>
+  return (<Svg bg="#03050b"><g style={{ filter: 'blur(5px) brightness(1.5)' }} opacity={lamp}><Kitchen t={t} v={{ cx: 1700, cy: 800, z: 1.4 }} dark={.88} /></g>
     <g transform={`translate(${540 + hx},${700 + hy - rise}) scale(${lerp(1, 1.06, Math.min(1, t / 3))}) translate(-540,-700)`}>
       <Person who="dias" x={540} y={760} s={2.0} t={t} hx={-.05} expr={expr} talk={talking('dias', T)} seed={1} look={look} L={{ dark: .95 }} rimId="rimCold" outfit={jacket ? 'jacket' : 'base'}
         arms={arms || [{ hand: [-60, 470], pose: 'relaxed' }, { hand: [50, 330], pose: 'phone_grip', item: 'phone', wrist: -20 }]} /></g>
@@ -223,9 +224,11 @@ const standLaugh = (seed: number, T: number): any => { const b = Math.abs(Math.s
     : [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [25, 55 + b * 12], pose: 'open_palm' }];
   return { arms, tilt: Math.sin(T * 17 + seed) * 3 + (v === 0 ? 5 : 0), lean: .1 + b * .2 }; };
 export const DAtrium: React.FC<ShotP> = ({ t: t0, T }) => { if (t0 < 1.5) { const cam: CamT = cam2(0, 7, 34, 0, lerp(95, 102, t0 / 1.5), { front: 26, D: 40 });
-    const els: El[] = [...KbtuFacade(t0), walker('c1', [-3, 0, 22], t0, 0, 1.6, { h: 1.66, seed: 5 }), walker('c4', [4.5, 0, 20 - t0 * .8], t0, 180, 1.8, { h: 1.78, seed: 6 }), walker('g5', [1.6, 0, 18 + t0 * .7], t0, 0, 1.7, { h: 1.62, seed: 7 })];
-    return <AbsoluteFill><Svg bg="#9ac8e8"><defs><linearGradient id="skyK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6AA8E0" /><stop offset="1" stopColor="#D8ECF8" /></linearGradient></defs>
-      <rect width={1080} height={1920} fill="url(#skyK)" /><Scene3 cam={cam} els={els} /><KbtuSign cam={cam} /><Leaves t={t0} n={10} /></Svg><Title t={t0} a={.2} b={1.5} top={200}>КБТУ · ТОЛЕ БИ · 2024</Title></AbsoluteFill>; }
+    // v5 (2026-12-13, «рисовка с.1 выше»): фасад — та же картинка КБТУ, что в с.1 (портик из 8 колонн), студенты идут по площади
+    const pc: CamT = cam2(0, 1.0, 14, 0, 130, { front: 9, cy: 1430 }); const els: El[] = [walker('c1', [-2.6, 0, 17], t0, 0, 1.6, { h: 1.66, seed: 5 , L: EVE }), walker('c4', [2.4, 0, 15.5 - t0 * .8], t0, 180, 1.8, { h: 1.78, seed: 6 , L: EVE }), walker('g5', [.6, 0, 12.6 + t0 * .7], t0, 0, 1.7, { h: 1.62, seed: 7 , L: EVE }), walker('g2', [-1.5, 0, 11.4 + t0 * .6], t0, 0, 1.5, { h: 1.6, seed: 8 , L: EVE })];
+    const z = lerp(1.0, 1.06, t0 / 1.5);
+    return <AbsoluteFill><Svg bg="#0e1424"><g transform={`translate(540,1100) scale(${z}) translate(-540,-1100)`}><PImg src="kbtu-lit.jpg" /></g>
+      <rect width={1080} height={1920} fill="#FFB060" opacity={.08} style={{ mixBlendMode: 'soft-light' }} /><Scene3 cam={pc} els={els} /><Leaves t={t0} n={10} /></Svg><Title t={t0} a={.2} b={1.5} top={200}>КБТУ · ТОЛЕ БИ · 2024</Title></AbsoluteFill>; }
   const t = t0 - 1.5; const A = t < 1.35, B = !A && t < 3.4, C = t >= 3.4; const quiet = ease(t, 3.4, 4.0);
   const cam: CamT = A ? cam2(.05, 1.4, 4.3, 0, lerp(400, 430, t / 1.35), { front: 1.6 }) : B ? cam2(.6, 1.6, 17, 0, 220, { front: 3 }) : cam2(.05, 1.5, 4.6, 180, lerp(700, 760, (t - 3.4) / 3), { front: .9 });
   const DL = { dark: .05, rim: '#fff2d0' };
@@ -278,6 +281,7 @@ export const DNow: React.FC<ShotP> = ({ t, T }) => { if (t > .3 && t < 1.7) retu
 const walker = (who: Who, at: V3x, t: number, face: number, sp: number, o: any = {}): El => person(who, at, { t, h: o.h ?? 1.55, face, seed: o.seed ?? 1, props: (back: boolean) => ({ L: o.L, expr: o.expr ?? 'neutral', backView: back,
   rig: { ...walkRig(t, LOOKS[who].sw, sp, 0, 1), shadow: [0, 1022, LOOKS[who].sw * 1.5] }, arms: o.arms ?? walkArms(t, LOOKS[who].sw, sp, 0, 0, 1) }) });
 const WET = { dark: .35, rim: '#cfe0f0' };
+const EVE = { dark: .3, rim: '#ffcf8a' };
 // ── 2. ЭКСТ. Школьный двор, ливень: Аружан у ворот без зонта → Диас суёт ей зонт и убегает под дождь ──
 export const DYard: React.FC<ShotP> = ({ t }) => { const cam: CamT = cam2(-.5, 1.1, 12.5, 0, lerp(320, 340, t / 6), { front: 2.6, cy: 1000 });
   const come = ease(t, .6, 2.0), give = t > 2.3, run = ease(t, 2.9, 6.0); const dx = lerp(-2.4, -.7, come) + run * 6, dz = lerp(11.6, 12.6, come) - run * 1.5;
@@ -335,7 +339,14 @@ export const DEcho: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.8, 4.0);
     <text x={540} y={1650} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={34} fill="#8a92a8" letterSpacing={6} opacity={ease(t, 3.2, 3.8)}>2020 → 2026</text></Svg>); };
 
 // ── 15. ЭКСТ. Арбат, дождь, 15 ноября: Диас с цветами у двери кафе, внутри ждёт Аружан; в стекле — он в 7 классе; уходит; у неё загорается телефон ──
+// v5: общий план Арбата — картинка из с.1 (Жибек жолы, фонари), дождь, Диас с цветами идёт к кафе
+const ArbatWide: React.FC<{ t: number }> = ({ t }) => { const pc: CamT = cam2(0, 1.0, 12, 0, 190, { front: 7, cy: 1350 });
+  const els: El[] = [walker('dias', [.5, 0, 9.0 + t * .9], t, 180, 1.5, { h: 1.82, L: WET, expr: 'sad', arms: [{ hand: [-110, 560], pose: 'fist', item: <g transform="rotate(170)"><Flowers /></g> }, { hand: [100, 560], pose: 'relaxed' }] }),
+    walker('c4', [-1.9, 0, 12.5 - t * .6], t, 0, 1.7, { h: 1.76, seed: 6, L: WET })];
+  return <Svg bg="#0e1220"><g transform={`translate(540,1000) scale(${lerp(1.04, 1.1, t / 1.2)}) translate(-540,-1000)`}><PImg src="arbat-lit.jpg" /></g>
+    <rect width={1080} height={1920} fill="#0a1428" opacity={.25} /><Scene3 cam={pc} els={els} /><Rain t={t} n={220} o={.6} /></Svg>; };
 export const DArbat: React.FC<ShotP> = ({ t, T }) => { if (t > 5.0) return <DCafe t={t - 5.0 + 3.6} T={T} dur={4.8} />;
+  if (t < 1.2) return <AbsoluteFill><ArbatWide t={t} /><Title t={t} a={.1} b={1.2} top={200}>15 НОЯБРЯ · АРБАТ</Title></AbsoluteFill>;
   const B = t > 3.1; const cam: CamT = B ? cam2(.6, 1.3, 7, 180, 250, { front: 4 }) : cam2(.3, 1.2, 6.6, 180, lerp(300, 340, t / 3.1), { front: 1.2 });
   const walk = ease(t, 3.1, 5.0); const dz = B ? lerp(6.9, 10.5, walk) : 6.75;
   const refl: Sprite3 = { k: 's', at: [.55, 0, 6.0], h: 1.5, face: 0, layer: 2, node: (ppm, x, y) => { const s = ppm * 1.5 / 1120; return <g opacity={.55 * ease(t, .8, 1.4) * (1 - ease(t, 2.6, 3.0))} style={{ mixBlendMode: 'screen' }}><Person who="diasK" x={x} y={y - 1000 * s} s={s} t={t} expr="worried" L={{ dark: .2 }} arms={[{ hand: [-100, 560], pose: 'relaxed' }, { hand: [60, 330], pose: 'fist' }]} /></g>; } };
@@ -344,10 +355,10 @@ export const DArbat: React.FC<ShotP> = ({ t, T }) => { if (t > 5.0) return <DCaf
     B ? walker('dias', [1.0, 0, dz], t, 0, 1.6, { h: 1.82, L: WET, expr: 'sad', arms: [{ hand: [-110, 560], pose: 'fist', item: <g transform="rotate(170)"><Flowers /></g> }, { hand: [100, 560], pose: 'relaxed' }] })
       : person('dias', [.55, 0, dz], { t, h: 1.82, face: t > 2.3 ? 0 : 180, seed: 1, props: (back: boolean) => ({ expr: t > 2.3 ? 'sad' : 'worried', L: WET, outfit: 'jacket', look: [.2, .5], hx: t > 2.3 ? .3 : 0, arms: [{ hand: [-100, 560], pose: 'fist', item: <g transform="rotate(170)"><Flowers /></g> }, { hand: [100, 560], pose: 'relaxed' }] }) }), refl];
   return <AbsoluteFill><Svg bg="#0e1220"><Scene3 cam={cam} els={els} /><CafeSign cam={cam} /><Rain t={t} n={190} o={.55} /></Svg>
-    <Title t={t} a={.1} b={2.6} top={200}>15 НОЯБРЯ · АРБАТ</Title></AbsoluteFill>; };
+    </AbsoluteFill>; };
 
 // ── 2. Почему он влюбился: Диас у доски замер, мел сломался, класс хихикает — Аружан выходит и спокойно дописывает: «Он почти решил.» ──
-export const DBoard: React.FC<ShotP> = ({ t, T }) => { const R = t > 1.1 && t < 2.3; /* обратный план: класс ржёт */ const cam: CamT = R ? cam2(0, .9, 4.6, 180, lerp(215, 230, t - 1.1), { front: 3.0, cy: 900, tilt: 16 }) : cam2(.3, 1.1, 9.4, 0, lerp(330, 350, t / 6), { front: 1.5 });
+export const DBoard: React.FC<ShotP> = ({ t, T }) => { const R = t > 1.1 && t < 2.3; /* обратный план: класс ржёт */ const cam: CamT = R ? cam2(0, .9, 4.6, 180, lerp(215, 230, t - 1.1), { front: 3.0, cy: 900, tilt: 16 }) : cam2(.05, 1.05, 9.4, 0, lerp(430, 455, t / 6), { front: 1.5 });
   const B = t > 2.3, turn = t > 4.0; const lk: any = { expr: t > 1.1 && t < 3 ? 'grin' : 'neutral', hx: .3, P: { tilt: R ? Math.sin(t * 18) * 4 : 0 } };
   const kids = K(T, { diasK: { pose: 'stand', props: undefined } as any, aruK: { pose: 'stand' } as any, timur: { expr: t > 1.1 && t < 3 ? 'grin' : 'neutral', hx: -.6 }, k1: lk, k2: lk, k3: lk, k4: lk, k5: lk, k6: lk }, false)
     .filter(k => k.who !== 'diasK' && k.who !== 'aruK');
