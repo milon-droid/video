@@ -17,6 +17,7 @@ import { LOOKS } from '../s1/rig';
 import { Scene3, CamT, cam2, person, El, group, box, rect, Face3, V3, plane } from './room3';
 import { Classroom, Kid, RD } from './classroom';
 import { talking } from './timeline.mjs';
+import { DeskTop } from './shots6';
 export type ShotP = { t: number; T: number; dur: number };
 export const ease = (t: number, a: number, b: number) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
 export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -150,7 +151,7 @@ const HookChat: React.FC<{ t: number }> = ({ t }) => { const k = ease(t, .15, 1.
 
 // ── 1. ХУК: «Ты мне очень нравишься» — одна галочка; лицо Диаса в свете экрана ──
 export const DHook: React.FC<ShotP> = ({ t, T }) => t < 1.5 ? <HookChat t={t} />
-  : <PhoneFace t={t - 1.5} T={T} expr="sad" look={[-.3, .5]} arms={[{ hand: [lerp(-60, -150, ease(t, 1.7, 2.4)), lerp(470, 330, ease(t, 1.7, 2.4))], pose: 'pinch', item: t > 1.9 ? <Note s={.85} old /> : undefined, itemUpright: true }, { hand: [50, 330], pose: 'phone_grip', item: 'phone', wrist: -20 }]} />;
+  : <PhoneFace t={t - 1.5} T={T} expr="sad" look={[-.3, .5]} arms={[{ hand: [lerp(-118, -150, ease(t, 1.9, 2.6)), lerp(600, 330, ease(t, 1.9, 2.6))], pose: 'pinch', item: t > 2.0 ? <Note s={.42} old text={false} /> : undefined, itemUpright: true }, { hand: [50, 330], pose: 'phone_grip', item: 'phone', wrist: -20 }]} />;
 
 // ── 5. Ночь, 14 февраля: Диас вырезает сердце, пишет без подписи ──
 // v3: ножницы держат за кольца (0,0 — между кольцами), лезвия — от кисти
@@ -269,10 +270,10 @@ export type V3x = [number, number, number];
 const NoteClose: React.FC<{ t: number }> = ({ t }) => { const [hx, hy] = handheld(t, 2.2, 'nc'); const lt = lightOf({ dark: .55, rim: '#8fc8ff' });
   return <Svg bg="#06080f"><rect width={1080} height={1920} fill="url(#ncG)" /><defs><radialGradient id="ncG" cx=".5" cy=".85" r=".8"><stop offset="0" stopColor="#2a3a5a" /><stop offset="1" stopColor="#05070d" /></radialGradient></defs>
     <g transform={`translate(${hx},${hy}) translate(540,900) scale(${lerp(1, 1.08, t / 1.4)}) translate(-540,-900)`}>
-      <g transform="translate(560,830) rotate(-5)"><Note s={3.3} old at="center" /></g>
+      <g transform="translate(560,830) rotate(-5)"><Note s={2.0} old at="center" /></g>
       <CloseArm a={[250, 1980]} w={[520, 1330]} r={150} cuff={.5} sleeve={LOOKS.dias.top} skin={LOOKS.dias.skin} pose="pinch" view="back" flip={1} lt={lt} id="ncA" wrist={-8} /></g>
     <PhoneGlow x={540} y={1900} r={1100} o={.45} /></Svg>; };
-export const DNow: React.FC<ShotP> = ({ t, T }) => { if (t > .3 && t < 1.7) return <NoteClose t={t - .3} />; if (t < 3.6) return <PhoneFace t={t} T={T} expr={t < 1.8 ? 'sad' : 'hope'} look={[-.3, .5]} arms={[{ hand: [lerp(-150, -60, ease(t, 2.6, 3.4)), lerp(330, 560, ease(t, 2.6, 3.4))], pose: 'pinch', item: t < 3.2 ? <Note s={.85} old /> : undefined, itemUpright: true }, { hand: [50, 330], pose: 'phone_grip', item: 'phone', wrist: -20 }]} />;
+export const DNow: React.FC<ShotP> = ({ t, T }) => { if (t > .3 && t < 1.7) return <NoteClose t={t - .3} />; if (t < 3.6) return <PhoneFace t={t} T={T} expr={t < 1.8 ? 'sad' : 'hope'} look={[-.3, .5]} arms={[{ hand: [lerp(-150, -60, ease(t, 2.6, 3.4)), lerp(330, 560, ease(t, 2.6, 3.4))], pose: 'pinch', item: t < 3.2 ? <Note s={.42} old text={false} /> : undefined, itemUpright: true }, { hand: [50, 330], pose: 'phone_grip', item: 'phone', wrist: -20 }]} />;
   const up = ease(t, 6.1, 6.9), off = ease(t, 7.25, 7.33), zip = ease(t, 3.8, 4.4);
   return <AbsoluteFill><PhoneFace t={t} T={T} expr={t > 5.9 ? 'focus' : 'neutral'} look={[0, lerp(0, -.3, up)]} jacket rise={up * 760 + Math.sin(up * Math.PI) * 40} lamp={1 - off}
     arms={t < 5.9 ? [{ hand: [lerp(-120, -60, zip), lerp(380, 560, zip)], pose: zip < 1 ? 'pinch' : 'relaxed' }, { hand: [lerp(-10, 12, zip), lerp(560, 250, zip)], pose: 'pinch' }]
@@ -297,13 +298,13 @@ export const DYard: React.FC<ShotP> = ({ t }) => { const cam: CamT = cam2(-.5, 1
     <Title t={t} a={.3} b={2.4} top={200}>ОКТЯБРЬ · ЛИВЕНЬ</Title></AbsoluteFill>; };
 
 // ── 3. Класс, утро: на парте — зонт и жёлтая записка «Спасибо, Диас 🙂»; он прячет её в пенал и улыбается, она у окна — тоже ──
-export const DNote: React.FC<ShotP> = ({ t, T }) => { if (t < 1.7) { const cam: CamT = { x: -.3, y: 1.75, z: lerp(3.9, 4.05, t / 1.7), yaw: 0, pitch: -62, f: 1300, cy: 960 };
-    const umb: El = group([-.3, .8, 4.35], [...box(-.62, .1, .77, .8, 4.28, 4.32, { top: '#1E3A7A', front: '#0E1E4A', side: '#0E1E4A' }), ...box(.1, .2, .76, .8, 4.27, 4.33, { top: '#2A2A30', front: '#222', side: '#222' })] as any);
-    return <AbsoluteFill><Svg bg="#3a2418"><Scene3 cam={cam} els={[...Classroom(t, []), umb, { ...plane([-.2, .805, 4.5], [.05, .805, 4.5], [-.2, .805, 4.25], 120, 120, <g><g transform="translate(60,60)"><Note at="center" /></g></g>), layer: 2 } /* записка лежит поверх зонта: сверху по центру глубины не судить */]} />
-      
+export const DNote: React.FC<ShotP> = ({ t, T }) => { if (t < 1.7) { const cam: CamT = { x: -.2, y: 1.32, z: lerp(3.78, 3.84, t / 1.7), yaw: 0, pitch: -60, f: 1050, cy: 760 };
+    // v6 (2026-12-13, отзыв): тетрадь заполнена, ручка, рюкзак у парты, зонт как настоящий, к зонту — шоколадка, записка с ладонь
+    return <AbsoluteFill><Svg bg="#3a2418"><Scene3 cam={cam} els={[...Classroom(t, []), plane([.0, .02, 4.06], [.36, .02, 4.06], [.0, .02, 3.78], 360, 280, <g transform="translate(180,140) rotate(-12)"><rect x={-120} y={-95} width={240} height={190} rx={60} fill="#2A4A7A" /><rect x={-80} y={-10} width={160} height={90} rx={26} fill="#22406A" stroke="#1A2E50" strokeWidth={4} />
+        <path d="M-100,-40 Q0,-70 100,-40" stroke="#C8C8D0" strokeWidth={5} fill="none" /><path d="M-60,-95 Q0,-150 60,-95" stroke="#1A2E50" strokeWidth={16} fill="none" /><circle cx={92} cy={-42} r={7} fill="#C8C8D0" /><rect x={-30} y={20} width={60} height={22} rx={6} fill="#F4C542" /></g>), { ...plane([-.62, .772, 4.62], [.62, .772, 4.62], [-.62, .772, 4.1], 1240, 520, <DeskTop />), layer: 2 }]} />
       <Dust t={t} /></Svg></AbsoluteFill>; }
   const tt = t - 1.7; const cam: CamT = cam2(-1.15, .9, 4.5, 180, lerp(320, 370, tt / 2.5), { front: 1.4, tilt: 14 }); // v3: заметный наезд (videocheck: кадр стоял 2,4 с)
-  const kids = K(T, { aruK: { hx: .35, expr: 'smile', look: [.3, .7] }, diasK: { hx: 0, look: [0, .7], expr: 'smile', P: { arms: [{ hand: [-40, 260], pose: 'pinch', item: <Note s={.8} text={false} />, itemUpright: true }, { hand: [96, 300], pose: 'relaxed' }] } } as any }, false);
+  const kids = K(T, { aruK: { hx: .35, expr: 'smile', look: [.3, .7] }, diasK: { hx: 0, look: [0, .7], expr: 'smile', P: { arms: [{ hand: [-40, 260], pose: 'pinch', item: <Note s={.42} text={false} />, itemUpright: true }, { hand: [96, 300], pose: 'relaxed' }] } } as any }, false);
   return <Svg bg="#3a2418"><Scene3 cam={cam} els={Classroom(t, kids)} /><Dust t={t} box={[0, 200, 600, 1200]} /></Svg>; };
 
 // ── 9. ЭКСТ. Двор после уроков: Нурсултана дразнят «Ромео», его шапка летит в лужу; Диас в стороне; «Забей. Мне не привыкать.» ──
@@ -352,7 +353,7 @@ export const DArbat: React.FC<ShotP> = ({ t, T }) => { if (t > 5.0) return <DCaf
   if (t < 1.2) return <AbsoluteFill><ArbatWide t={t} /><Title t={t} a={.1} b={1.2} top={200}>15 НОЯБРЯ · АРБАТ</Title></AbsoluteFill>;
   const B = t > 3.1; const cam: CamT = B ? cam2(.6, 1.3, 7, 180, 250, { front: 4 }) : cam2(.3, 1.2, 6.6, 180, lerp(300, 340, t / 3.1), { front: 1.2 });
   const walk = ease(t, 3.1, 5.0); const dz = B ? lerp(6.9, 10.5, walk) : 6.75;
-  const refl: Sprite3 = { k: 's', at: [.55, 0, 6.0], h: 1.5, face: 0, layer: 2, node: (ppm, x, y) => { const s = ppm * 1.5 / 1120; return <g opacity={.55 * ease(t, .8, 1.4) * (1 - ease(t, 2.6, 3.0))} style={{ mixBlendMode: 'screen' }}><Person who="aruK" x={x} y={y - 1000 * s} s={s} t={t * 3} expr="grin" talk L={{ dark: .2 }} arms={[{ hand: [-100, 560], pose: 'relaxed' }, { hand: [60, 330], pose: 'fist' }]} /></g>; } };
+  const refl: Sprite3 = { k: 's', at: [.55, 0, 6.0], h: 1.5, face: 0, layer: 2, node: (ppm, x, y) => { const s = ppm * 1.5 / 1120; return <g opacity={.9 * ease(t, .8, 1.4) * (1 - ease(t, 2.6, 3.0))} style={{ mixBlendMode: 'screen' }}><Person who="aruK" x={x} y={y - 1000 * s} s={s} t={t * 3} expr="grin" talk L={{ dark: .2 }} arms={[{ hand: [-100, 560], pose: 'relaxed' }, { hand: [60, 330], pose: 'fist' }]} /></g>; } };
   const els: El[] = [...CafeIn(t), ...ArbatOut(t), CafeTable(-.85, 4.55, 0),
     person('aru', [-.85, 0, 3.95], { t, h: 1.64, face: 0, pose: 'sit', seed: 2, props: () => ({ arms: [{ hand: [-70, 290], pose: 'cup_grip' }, { hand: [85, 300], pose: 'open_palm' }], expr: 'sad', L: { dark: .2, rim: '#ffb860' }, hx: .4, look: [.3, .2] }) }),
     B ? walker('dias', [1.0, 0, dz], t, 0, 1.6, { h: 1.82, L: WET, expr: 'sad', arms: [{ hand: [-110, 560], pose: 'fist', item: <g transform="rotate(170)"><Flowers /></g> }, { hand: [100, 560], pose: 'relaxed' }] })
@@ -362,20 +363,20 @@ export const DArbat: React.FC<ShotP> = ({ t, T }) => { if (t > 5.0) return <DCaf
 
 // ── 2. Почему он влюбился: Диас у доски замер, мел сломался, класс хихикает — Аружан выходит и спокойно дописывает: «Он почти решил.» ──
 export const DBoard: React.FC<ShotP> = ({ t, T }) => { const R = t > 1.1 && t < 2.3; /* обратный план: класс ржёт */ const cam: CamT = R ? cam2(0, .9, 4.6, 180, lerp(215, 230, t - 1.1), { front: 3.0, cy: 900, tilt: 16 }) : cam2(.05, 1.05, 9.4, 0, lerp(430, 455, t / 6), { front: 1.5 });
-  const B = t > 2.3, turn = t > 4.0; const lk: any = { expr: t > 1.1 && t < 3 ? 'grin' : 'neutral', hx: .3, P: { tilt: R ? Math.sin(t * 18) * 4 : 0 } };
+  const B = t > 2.3, turn = t > 2.65; const lk: any = { expr: t > 1.1 && t < 3 ? 'grin' : 'neutral', hx: .3, P: { tilt: R ? Math.sin(t * 18) * 4 : 0 } };
   const kids = K(T, { diasK: { pose: 'stand', props: undefined } as any, aruK: { pose: 'stand' } as any, timur: { expr: t > 1.1 && t < 3 ? 'grin' : 'neutral', hx: -.6 }, k1: lk, k2: lk, k3: lk, k4: lk, k5: lk, k6: lk }, false)
     .filter(k => k.who !== 'diasK' && k.who !== 'aruK');
   const els: El[] = [...Classroom(t, kids, { sun: .8 }),
     person('diasK', [-.5, 0, 9.35], { t, h: 1.55, face: 180, seed: 1, props: () => ({ expr: B ? (turn ? 'hope' : 'shock') : 'worried', L: DAY, hx: B ? .55 : 0, look: B ? [.6, 0] : [0, .2], bs: { blush: t > 1.1 ? .8 : 0, sweat: t > 1 && t < 2.6 ? .6 : 0 },
       arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [120, t < 1.1 ? 200 : 330], pose: 'pinch', item: <rect x={-4} y={-30} width={8} height={t < 1.1 ? 40 : 18} rx={3} fill="#F4F4EC" /> }] }) })];
-  if (B) els.push(person('aruK', [.05, 0, 9.45], { t, h: 1.52, face: turn ? 180 : 0, seed: 2, props: (back: boolean) => ({ expr: 'smile', talk: talking('aruK', T), L: DAY, hx: turn ? -.5 : 0, look: [-.6, 0],
+  if (B) els.push(person('aruK', [-.08, 0, 9.45], { t, h: 1.52, face: turn ? 180 : 0, seed: 2, props: (back: boolean) => ({ expr: 'smile', talk: talking('aruK', T), L: DAY, hx: turn ? -.5 : 0, look: [-.6, 0],
     arms: back ? [{ hand: [100, Math.sin(t * 14) * 15 + 60], pose: 'pinch' }, { hand: [-100, 560], pose: 'relaxed' }] : [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [100, 560], pose: 'relaxed' }] }) }));
-  const w1 = ease(t, .1, .9), w2 = ease(t, 2.6, 3.8);
-  return <AbsoluteFill><Svg bg="#3a2418"><Scene3 cam={cam} els={[...els, ...(!R ? [plane([.12, 1.86, RD - .07], [1.82, 1.86, RD - .07], [.12, .79, RD - .07], 440, 277, <g>
-      <FT mw={420} x={10} y={60} fontFamily="Rub" fontWeight={500} fontSize={36} fill="#F4F4EC" style={{ fontStyle: 'italic' }}>3x + 7 = 22</FT>
-      <defs><clipPath id="bw1"><rect width={340 * w1} height={214} /></clipPath><clipPath id="bw2"><rect width={340 * w2} height={214} /></clipPath></defs>
-      <FT mw={420} x={10} y={112} fontFamily="Rub" fontWeight={500} fontSize={32} fill="#F4F4EC" clipPath="url(#bw1)" style={{ fontStyle: 'italic' }}>3x = 22 − 7 = 15</FT>
-      <FT mw={420} x={10} y={164} fontFamily="Rub" fontWeight={500} fontSize={36} fill="#FFE9A8" clipPath="url(#bw2)" style={{ fontStyle: 'italic' }}>x = 5 ✓</FT></g>)] : [])]} />
+  const w1 = ease(t, .1, .9), w2 = ease(t, 2.3, 2.6);
+  return <AbsoluteFill><Svg bg="#3a2418"><Scene3 cam={cam} els={[...els, ...(!R ? [plane([.14, 1.86, RD - .07], [.94, 1.86, RD - .07], [.14, 1.26, RD - .07], 440, 330, <g>
+      <FT mw={420} x={10} y={62} fontFamily="Rub" fontWeight={500} fontSize={58} fill="#F4F4EC" style={{ fontStyle: 'italic' }}>3x + 7 = 22</FT>
+      <defs><clipPath id="bw1"><rect width={430 * w1} height={448} /></clipPath><clipPath id="bw2"><rect width={430 * w2} height={448} /></clipPath></defs>
+      <FT mw={420} x={10} y={142} fontFamily="Rub" fontWeight={500} fontSize={58} fill="#F4F4EC" clipPath="url(#bw1)" style={{ fontStyle: 'italic' }}>3x = 15</FT>
+      <FT mw={420} x={10} y={222} fontFamily="Rub" fontWeight={500} fontSize={58} fill="#FFE9A8" clipPath="url(#bw2)" style={{ fontStyle: 'italic' }}>x = 5 ✓</FT></g>)] : [])]} />
     
     <Dust t={t} box={[0, 200, 500, 1200]} /></Svg><Title t={t} a={.2} b={2.2} top={200}>7 «Б» · КАЛКАМАН · 2019</Title></AbsoluteFill>; };
 

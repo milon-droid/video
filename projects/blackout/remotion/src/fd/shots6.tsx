@@ -74,3 +74,33 @@ export const DInvite: React.FC<ShotP> = ({ t, T }) => t < 1.5 ? <Chat t={t} msgs
   : <Chat t={t - 4.6} msgs={INV3} clock="22:05" net={3} title="Аружан" />;
 
 export const MAP6: Record<string, React.FC<ShotP>> = { dschool: DSchool, dfriends: DFriends, dinvite: DInvite };
+
+// ── парта сверху (DNote): открытая тетрадь, ручка, сложенный зонт, шоколадка-«спасибо», записка с ладонь. 1 px = 1 мм, 1240×520 ──
+import { Note } from './fx';
+export const DeskTop: React.FC = () => <g>
+  <rect width={1240} height={520} fill="#C9A77C" />{Array.from({ length: 14 }, (_, i) => <path key={i} d={`M0,${18 + i * 37} Q400,${12 + i * 37 + (i % 3) * 4} 820,${20 + i * 37} T1240,${16 + i * 37}`} stroke="#A9855A" strokeWidth={2} fill="none" opacity={.45} />)}
+  <rect width={1240} height={520} fill="none" stroke="#8A6646" strokeWidth={10} />
+  {/* открытая тетрадь в клетку: слева классная работа, справа уравнение */}
+  <g transform="translate(60,170) rotate(-4)"><rect x={6} y={8} width={340} height={210} rx={4} fill="#00000022" />
+    {[0, 170].map(x => <g key={x}><rect x={x} y={0} width={170} height={205} fill="#F7F8F4" stroke="#C8CCD0" strokeWidth={1.5} />
+      {Array.from({ length: 40 }, (_, i) => <line key={'v' + i} x1={x + 5 + i * 5 * (170 / 200)} y1={0} x2={x + 5 + i * 5 * (170 / 200)} y2={205} stroke="#B8D0E8" strokeWidth={.6} opacity={i % 1 ? 0 : .8} />)}
+      {Array.from({ length: 40 }, (_, i) => <line key={'h' + i} x1={x} y1={4 + i * 5.1} x2={x + 170} y2={4 + i * 5.1} stroke="#B8D0E8" strokeWidth={.6} />)}
+      <line x1={x + 150} y1={0} x2={x + 150} y2={205} stroke="#E86A6A" strokeWidth={1.4} /></g>)}
+    <rect x={168} y={0} width={4} height={205} fill="#D8DCE0" />
+    <g fill="#1D3FA8" fontFamily="HandC, HandL" fontWeight={600}><FT mw={120} x={14} y={26} fontSize={15}>Сынып жұмысы</FT><FT mw={120} x={14} y={52} fontSize={15}>3x + 7 = 22</FT>
+      <FT mw={120} x={14} y={76} fontSize={15}>3x = 15</FT><FT mw={120} x={14} y={100} fontSize={15}>x = 5</FT><FT mw={120} x={184} y={26} fontSize={15}>Үй жұмысы</FT>
+      <FT mw={120} x={184} y={52} fontSize={15}>№ 214, 215</FT><path d="M184,70 l40,0 M184,90 l70,0 M184,110 l55,0" stroke="#1D3FA8" strokeWidth={2} opacity={.6} /></g></g>
+  {/* ручка */}
+  <g transform="translate(420,330) rotate(-28)"><rect x={0} y={-5} width={140} height={10} rx={5} fill="#1D3FA8" /><path d="M140,-5 L158,0 L140,5Z" fill="#D8D8D0" /><rect x={8} y={-7} width={30} height={14} rx={4} fill="#14287A" /></g>
+  {/* сложенный зонт: купол в складках, ремешок, ручка */}
+  <g transform="translate(470,150) rotate(14)"><path d="M0,-24 Q150,-30 300,-8 L318,0 L300,8 Q150,30 0,24Z" fill="#22356E" />
+    {[-14, 0, 14].map(y => <path key={y} d={`M10,${y} Q150,${y * .8} 300,${y * .3}`} stroke="#14204A" strokeWidth={3} fill="none" />)}
+    <path d="M20,-22 Q160,-24 296,-6" stroke="#5A6AA0" strokeWidth={2} fill="none" opacity={.6} /><rect x={150} y={-27} width={16} height={54} rx={4} fill="#14204A" /><circle cx={158} cy={0} r={5} fill="#C8C8D0" />
+    <rect x={318} y={-2} width={26} height={4} fill="#9A9AA0" /><rect x={-70} y={-14} width={74} height={28} rx={12} fill="#1E1E22" /><rect x={-64} y={-8} width={60} height={4} rx={2} fill="#3A3A40" /></g>
+  {/* шоколадка: обёртка + фольга с краю */}
+  <g transform="translate(560,300) rotate(-8)"><rect x={6} y={8} width={170} height={80} rx={3} fill="#00000025" /><rect width={170} height={80} rx={3} fill="#6A2A2A" /><rect x={130} width={40} height={80} fill="#D8D8DC" />
+    {[136, 148, 160].map(x => <line key={x} x1={x} y1={0} x2={x} y2={80} stroke="#A8A8B0" strokeWidth={1.5} />)}<rect x={12} y={22} width={110} height={36} rx={6} fill="#E8C070" />
+    <FT mw={100} x={67} y={47} textAnchor="middle" fontFamily="Int" fontWeight={800} fontSize={16} fill="#5A1E1E">ШОКОЛАД</FT></g>
+  {/* записка ~78 мм — с ладонь */}
+  <g transform="translate(720,240) rotate(8)"><rect x={-36} y={-34} width={80} height={80} fill="#00000020" /><Note s={.65} at="center" /></g>
+</g>;
