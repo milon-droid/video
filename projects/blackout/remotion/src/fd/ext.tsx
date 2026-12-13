@@ -1,9 +1,9 @@
 // филлер v2: экстерьеры на движке room3 — школьный двор (Калкаман), корпус КБТУ (Толе би), Арбат снаружи кафе.
 import React from 'react';
-import { picZ } from './room3';
+import { FT } from './ftext';
+import { picZ, plane } from './room3';
 import { Banner, TireBed, Bench, FlagPole, GateSign, AppleTree, Bikes, NoticeBoard, Hoop } from './decor';
 import { El, V3, rect, box, group, quad, Face3, CamT } from './room3';
-import { OnPlane } from './classroom';
 
 const L0 = (f: Face3): Face3 => ({ ...f, layer: 0 });
 const glow = (pts: V3[], c: string, o: number, blur = 20): Face3 => ({ k: 'f', pts, fill: c, o, blur, add: true, layer: 2 });
@@ -41,7 +41,7 @@ export const SchoolYard = (t: number, o: { wet?: number; dawn?: number } = {}): 
     picZ(Z - 3.4, -2.6, -1.4, 0, .33, 400, <g transform="translate(200,110)"><TireBed /></g>, -1), picZ(Z - 3.4, .8, 2.0, 0, .33, 400, <g transform="translate(200,110)"><TireBed /></g>, -1));
   // двор «как класс» (2026-12-13): флагшток с флагом, «Қош келдіңіз!» над воротами, яблоня с побелкой, велосипеды, доска объявлений, кольцо
   const Y = (z: number, x0: number, y0: number, wm: number, wu: number, hu: number, node: React.ReactNode) => picZ(z, x0, x0 + wm, y0, y0 + wm * hu / wu, wu, node, -1);
-  E.push(Y(23, .2, 0, 1.75, 600, 1540, <g transform="translate(80,1520)"><FlagPole t={t} wet={!!wet} /></g>), Y(13.97, -1.25, 1.72, 2.5, 900, 140, <GateSign />),
+  E.push(Y(23, 2.5, 0, 1.75, 600, 1540, <g transform="translate(80,1520)"><FlagPole t={t} wet={!!wet} /></g>), Y(13.97, -1.25, 1.72, 2.5, 900, 140, <GateSign />),
     Y(19, -5, 0, 4, 600, 720, <g transform="translate(300,710)"><AppleTree t={t} /></g>), Y(16.5, -1.3, 0, 2.1, 640, 190, <g transform="translate(320,180)"><Bikes /></g>),
     Y(15.3, .9, 0, 1.64, 460, 640, <g transform="translate(40,635)"><NoticeBoard /></g>), Y(24, 3.0, 0, .9, 300, 1080, <g transform="translate(200,1075)"><Hoop /></g>));
   // лужи с отражением неба
@@ -49,8 +49,8 @@ export const SchoolYard = (t: number, o: { wet?: number; dawn?: number } = {}): 
     E.push({ k: 'f', pts: Array.from({ length: 14 }, (_, j) => [x + Math.cos(j / 14 * 6.28) * r, .003, z + Math.sin(j / 14 * 6.28) * r * .55] as V3), fill: '#8A9AB0', o: .55, layer: 0 },
       ...[0, 1].map(k => { const rr = ((t * .8 + k * .5 + i * .3) % 1) * r * .7; return { k: 'f', pts: Array.from({ length: 12 }, (_, j) => [x + .2 + Math.cos(j / 12 * 6.28) * rr, .004, z + Math.sin(j / 12 * 6.28) * rr * .5] as V3), fill: 'none', stroke: '#D8E4F0', sw: 1.5, o: .7 * (1 - ((t * .8 + k * .5 + i * .3) % 1)), layer: 0 } as Face3; })); });
   return E; };
-export const SchoolSign: React.FC<{ cam: CamT }> = ({ cam }) => <OnPlane cam={cam} o={[-3.3, 4.25, 29.9]} u={[1.8, 4.25, 29.9]} v={[-3.3, 3.55, 29.9]} w={510} h={70}>
-  <text x={255} y={50} textAnchor="middle" fontFamily="Unb" fontWeight={800} fontSize={38} fill="#fff">МЕКТЕП · ШКОЛА</text></OnPlane>;
+export const schoolSign = () => plane([-3.3, 4.25, 29.9], [1.8, 4.25, 29.9], [-3.3, 3.55, 29.9], 510, 70, <g>
+  <FT mw={480} x={255} y={50} textAnchor="middle" fontFamily="Unb" fontWeight={800} fontSize={38} fill="#fff">МЕКТЕП · ШКОЛА</FT></g>);
 
 // ── корпус КБТУ (сталинский, Толе би): колоннада, фронтон, ступени, каштаны, студенты ──
 export const KbtuFacade = (t: number): El[] => { const E: El[] = []; const Z = 40;
@@ -64,8 +64,8 @@ export const KbtuFacade = (t: number): El[] => { const E: El[] = []; const Z = 4
   E.push(...box(-9.5, 9.5, 13.4, 15, Z - 4, Z, { top: '#E8DCC4', front: '#E0D4BC', side: '#CFC2A8' }).map(L0), L0(quad([-9.5, 15, Z - 4], [9.5, 15, Z - 4], [0, 19, Z - 4], [0, 19, Z - 4], '#E8DCC4')), L0(quad([-7, 15.4, Z - 4.01], [7, 15.4, Z - 4.01], [0, 18.2, Z - 4.01], [0, 18.2, Z - 4.01], '#D8CCB4')));
   [-18, -13, 13, 18, 24].forEach((x, i) => E.push(poplar(x, 30 + (i % 2) * 3, 9, t, ['#C88A30', '#D8A040', '#E8B850'], i)));
   return E; };
-export const KbtuSign: React.FC<{ cam: CamT }> = ({ cam }) => <OnPlane cam={cam} o={[-8, 14.7, 35.9]} u={[8, 14.7, 35.9]} v={[-8, 13.6, 35.9]} w={1600} h={110}>
-  <text x={800} y={82} textAnchor="middle" fontFamily="Unb" fontWeight={800} fontSize={74} fill="#5A4A30" letterSpacing={18}>КБТУ</text></OnPlane>;
+export const kbtuSign = () => plane([-8, 14.7, 35.9], [8, 14.7, 35.9], [-8, 13.6, 35.9], 1600, 110, <g>
+  <FT mw={1500} x={800} y={82} textAnchor="middle" fontFamily="Unb" fontWeight={800} fontSize={74} fill="#5A4A30" letterSpacing={18}>КБТУ</FT></g>);
 
 // ── Арбат снаружи кафе (вечер, дождь): фасад над витриной, соседние витрины, плитка, фонари, гирлянды на деревьях ──
 // кафе внутри — CafeIn (sets2), витрина на Z=6; камера снаружи смотрит в −Z
@@ -76,8 +76,8 @@ export const ArbatOut = (t: number): El[] => { const E: El[] = []; const D = 6;
   E.push(L0(rect('z', D + .04, -10, -4, .3, 2.8, '#FFE0A8', { o: .8 })), L0(rect('z', D + .04, 4, 10, .3, 2.8, '#FFC8D8', { o: .7 })));
   // v3 (разбор №8): витрина кафе — цоколь, рама с импостами, дверь, стекло с бликами и струйками дождя (поверх интерьера)
   E.push(L0(rect('z', D + .02, -3, 3, 0, .45, '#3A2A24')), L0(rect('z', D + .019, -3, 3, .45, .53, '#1E1A18')), L0(rect('z', D + .019, -3, 3, 2.5, 2.58, '#1E1A18')));
-  [-3, -1.75, .45, 1.55, 2.92].forEach(x => E.push({ ...rect('z', D + .015, x, x + .08, .45, 3.2, '#1E1A18'), layer: 2 } as any));
-  E.push({ ...rect('z', D + .016, .45, 1.63, 0, .45, '#1E1A18'), layer: 2 } as any, { ...rect('z', D + .014, 1.42, 1.46, 1.0, 1.5, '#C8A060'), layer: 2 } as any);
+  [-3, -1.75, .45, 1.55, 2.92].forEach(x => E.push({ ...rect('z', D + .015, x, x + .08, .45, 2.58, '#1E1A18'), layer: 1 } as any)); // рама — по глубине: внутри (Аружан) за ней, снаружи (Диас) перед ней
+  E.push({ ...rect('z', D + .016, .45, 1.63, 0, .45, '#1E1A18'), layer: 1 } as any, { ...rect('z', D + .014, 1.42, 1.46, 1.0, 1.5, '#C8A060'), layer: 1 } as any);
   E.push({ ...rect('z', D + .018, -3, 3, .53, 3.2, '#B8D0E8'), layer: 2, o: .07 } as any);
   [[-2.8, -2.2], [-1.4, -.9], [.7, 1.1], [2.0, 2.6]].forEach(([a, b], i) => E.push({ k: 'f', pts: [[a, 3.1, D + .013], [a + .25, 3.1, D + .013], [b + .25, .6, D + .013], [b, .6, D + .013]], fill: '#FFFFFF', o: .07, add: true, layer: 2 } as any));
   for (let i = 0; i < 22; i++) { const x = -2.9 + ((i * 41) % 580) / 100, ph = ((t * (.25 + (i % 4) * .08) + i * .37) % 1), y = 3.1 - ph * 2.6, L = .18 + (i % 3) * .12;
@@ -91,5 +91,5 @@ export const ArbatOut = (t: number): El[] => { const E: El[] = []; const D = 6;
   [[-8, D + 3], [8, D + 3.5]].forEach(([x, z], i) => { E.push(L0(rect('z', z, x - .12, x + .12, 0, 3, '#3A2A20')), poly([x, 4.2, z], 1.6, 1.4, 14, '#2A3A2A', { layer: 0 }, .2, i));
     for (let k = 0; k < 18; k++) { const a = k / 18 * 6.28; E.push({ k: 'f', pts: [[x + Math.cos(a) * 1.3, 4.2 + Math.sin(a) * 1.1, z - .3], [x + Math.cos(a) * 1.3 + .07, 4.2 + Math.sin(a) * 1.1, z - .3], [x + Math.cos(a) * 1.3 + .07, 4.27 + Math.sin(a) * 1.1, z - .3], [x + Math.cos(a) * 1.3, 4.27 + Math.sin(a) * 1.1, z - .3]], fill: '#FFE6A0', o: .6 + .4 * Math.sin(t * 4 + k), layer: 0 }); } });
   return E; };
-export const CafeSign: React.FC<{ cam: CamT }> = ({ cam }) => <OnPlane cam={cam} o={[2.6, 3.0, 6.06]} u={[-2.6, 3.0, 6.06]} v={[2.6, 2.6, 6.06]} w={520} h={40}>
-  <text x={260} y={32} textAnchor="middle" fontFamily="Unb" fontWeight={800} fontSize={30} fill="#FF9AB0" letterSpacing={8} style={{ filter: 'drop-shadow(0 0 6px #ff6a8a)' }}>КОФЕЙНЯ</text></OnPlane>;
+export const cafeSign = () => plane([1.7, 3.0, 6.06], [-1.7, 3.0, 6.06], [1.7, 2.6, 6.06], 520, 61, <g>
+  <FT mw={490} x={260} y={42} textAnchor="middle" fontFamily="Unb" fontWeight={800} fontSize={30} fill="#FF9AB0" letterSpacing={8} style={{ filter: 'drop-shadow(0 0 6px #ff6a8a)' }}>КОФЕЙНЯ</FT></g>);

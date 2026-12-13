@@ -2,10 +2,11 @@
 // Рисунки в своих единицах (500 ед. ≈ 1 м), ставятся на стену через picZ (room3.tsx). Отзыв: «пустоватые комнаты, больше дополнения».
 import React from 'react';
 import GEO from '../s1/geo.json';
+import { FT } from './ftext';
 const KZ = (GEO as any).countries.find((c: any) => c.name === 'Kazakhstan').d as string;
 const F = 'Rub';
-const T: React.FC<{ x: number; y: number; s: number; c?: string; w?: number; a?: 'start' | 'middle' | 'end'; children: React.ReactNode; f?: string; it?: boolean }> = ({ x, y, s, c = '#2A2018', w = 700, a = 'middle', children, f = F, it }) =>
-  <text x={x} y={y} fontSize={s} fill={c} fontWeight={w} textAnchor={a} fontFamily={f} style={it ? { fontStyle: 'italic' } : undefined}>{children}</text>;
+const T: React.FC<{ x: number; y: number; s: number; mw: number; c?: string; w?: number; a?: 'start' | 'middle' | 'end'; children: React.ReactNode; f?: string; it?: boolean }> = ({ x, y, s, mw, c = '#2A2018', w = 700, a = 'middle', children, f = F, it }) =>
+  <FT mw={mw} x={x} y={y} fontSize={s} fill={c} fontWeight={w} textAnchor={a} fontFamily={f} style={it ? { fontStyle: 'italic' } : undefined}>{children}</FT>;
 const Frame: React.FC<{ w: number; h: number; c?: string; b?: string; r?: number }> = ({ w, h, c = '#F6EEDC', b = '#8A5A34', r = 6 }) =>
   <g><rect x={6} y={10} width={w} height={h} rx={r} fill="#000" opacity={.18} /><rect width={w} height={h} rx={r} fill={b} /><rect x={10} y={10} width={w - 20} height={h - 20} rx={r * .6} fill={c} /></g>;
 
@@ -19,7 +20,7 @@ export const StateSymbols: React.FC = () => (<g>
     <circle cx={130} cy={130} r={38} fill="#FEC50C" />{Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.283; return <line key={i} x1={130 + Math.cos(a) * 40} y1={130 + Math.sin(a) * 40} x2={130 + Math.cos(a) * 88} y2={130 + Math.sin(a) * 88} stroke="#FEC50C" strokeWidth={6} />; })}
     <circle cx={130} cy={130} r={18} fill="#00AFCA" /><path d="M118,34 l12,-14 l12,14Z" fill="#FEC50C" />
     <path d="M34,150 Q20,100 60,70 Q50,110 70,140Z M226,150 Q240,100 200,70 Q210,110 190,140Z" fill="#FEC50C" /></g>
-  <g transform="translate(650,20)"><Frame w={300} h={220} c="#FBF6EA" b="#B8903A" /><T x={150} y={50} s={30} c="#1E4A8A" w={800}>ӘНҰРАН</T>
+  <g transform="translate(650,20)"><Frame w={300} h={220} c="#FBF6EA" b="#B8903A" /><T mw={260} x={150} y={50} s={30} c="#1E4A8A" w={800}>ӘНҰРАН</T>
     {Array.from({ length: 7 }, (_, i) => <rect key={i} x={40 + (i % 2) * 14} y={72 + i * 18} width={210 - (i % 3) * 30} height={6} rx={3} fill="#4A4A5A" opacity={.55} />)}</g>
 </g>);
 
@@ -31,39 +32,39 @@ export const Ornament: React.FC<{ w: number; c?: string; bg?: string }> = ({ w, 
 // ── стенд «Біздің сынып · 7 «Б»» (800×550): фото класса, дежурные, звезда недели, дни рождения ──
 export const ClassStand: React.FC<{ t?: number }> = () => { const heads = ['#2A1A12', '#4A2416', '#120E0C', '#3A2A20', '#241A14', '#5A3A2A', '#1A1512', '#0E0A08'];
   return (<g><Frame w={800} h={550} c="#E9DDB8" b="#7A4A2A" /><rect x={10} y={10} width={780} height={74} fill="#1E5A8A" />
-    <T x={400} y={60} s={46} c="#FFF4D0" w={800}>БІЗДІҢ СЫНЫП · 7 «Б»</T>
+    <T mw={740} x={400} y={60} s={46} c="#FFF4D0" w={800}>БІЗДІҢ СЫНЫП · 7 «Б»</T>
     <g transform="translate(40,110) rotate(-2)"><rect width={330} height={220} fill="#fff" /><rect x={12} y={12} width={306} height={170} fill="#9AC0D8" /><rect x={12} y={130} width={306} height={52} fill="#8A6A48" />
       {heads.map((c, i) => <g key={i} transform={`translate(${40 + (i % 4) * 75},${(i < 4 ? 78 : 118)})`}><circle r={18} fill="#E8B48E" /><path d="M-19,-2 Q-18,-22 0,-21 Q18,-22 19,-2 Q12,-14 0,-14 Q-12,-14 -19,-2Z" fill={c} /><rect x={-20} y={16} width={40} height={30} rx={10} fill="#1E2E52" /></g>)}
-      <T x={165} y={208} s={20} c="#555" w={600} f="HandC, HandL">1 қыркүйек 2019</T></g>
+      <T mw={290} x={165} y={208} s={20} c="#555" w={600} f="HandC, HandL">1 қыркүйек 2019</T></g>
     <rect x={385} y={122} width={10} height={10} rx={5} fill="#D8283A" /><rect x={120} y={104} width={10} height={10} rx={5} fill="#2A7AC8" />
-    <g transform="translate(410,110)"><rect width={350} height={200} fill="#FFF8E8" /><T x={175} y={38} s={28} c="#8A2A26" w={800}>КЕЗЕКШІЛЕР</T>
-      {['Дс — Тимур, Дана', 'Сс — Диас, Айгерим', 'Ср — Аружан, Ерлан', 'Бс — Мадина, Санжар', 'Жм — Алия, Нурлан'].map((s, i) => <T key={i} x={24} y={74 + i * 27} s={22} a="start" w={500} c="#2A2A3A" f="HandC, HandL">{s}</T>)}</g>
-    <g transform="translate(110,430)"><path d="M0,-60 L16,-18 L60,-18 L24,8 L38,52 L0,26 L-38,52 L-24,8 L-60,-18 L-16,-18Z" fill="#FEC50C" stroke="#C8901A" strokeWidth={4} /><T x={0} y={92} s={22} c="#2A2018" w={700}>Апта үздігі</T></g>
-    <g transform="translate(260,350)"><rect width={230} height={160} fill="#F8D8E0" /><T x={115} y={36} s={24} c="#A82A4A" w={800}>ТУҒАН КҮН</T><rect x={85} y={80} width={60} height={44} rx={6} fill="#fff" stroke="#E86A8A" strokeWidth={4} /><rect x={112} y={60} width={6} height={20} fill="#3A8ACA" /><path d="M115,50 q6,6 0,12 q-6,-6 0,-12Z" fill="#FFA82A" /></g>
-    <g transform="translate(520,345) rotate(3)"><rect width={240} height={170} fill="#D8ECD0" /><T x={120} y={38} s={24} c="#2A6A3A" w={800}>СЫНЫП ЕРЕЖЕСІ</T>{[0, 1, 2, 3].map(i => <g key={i}><circle cx={26} cy={66 + i * 26} r={6} fill="#2A6A3A" /><rect x={42} y={61 + i * 26} width={160 - i * 18} height={8} rx={4} fill="#3A4A3A" opacity={.5} /></g>)}</g>
+    <g transform="translate(410,110)"><rect width={350} height={200} fill="#FFF8E8" /><T mw={320} x={175} y={38} s={28} c="#8A2A26" w={800}>КЕЗЕКШІЛЕР</T>
+      {['Дс — Тимур, Дана', 'Сс — Диас, Айгерим', 'Ср — Аружан, Ерлан', 'Бс — Мадина, Санжар', 'Жм — Алия, Нурлан'].map((s, i) => <T mw={310} key={i} x={24} y={74 + i * 27} s={22} a="start" w={500} c="#2A2A3A" f="HandC, HandL">{s}</T>)}</g>
+    <g transform="translate(110,430)"><path d="M0,-60 L16,-18 L60,-18 L24,8 L38,52 L0,26 L-38,52 L-24,8 L-60,-18 L-16,-18Z" fill="#FEC50C" stroke="#C8901A" strokeWidth={4} /><T mw={170} x={0} y={92} s={22} c="#2A2018" w={700}>Апта үздігі</T></g>
+    <g transform="translate(260,350)"><rect width={230} height={160} fill="#F8D8E0" /><T mw={206} x={115} y={36} s={24} c="#A82A4A" w={800}>ТУҒАН КҮН</T><rect x={85} y={80} width={60} height={44} rx={6} fill="#fff" stroke="#E86A8A" strokeWidth={4} /><rect x={112} y={60} width={6} height={20} fill="#3A8ACA" /><path d="M115,50 q6,6 0,12 q-6,-6 0,-12Z" fill="#FFA82A" /></g>
+    <g transform="translate(520,345) rotate(3)"><rect width={240} height={170} fill="#D8ECD0" /><T mw={216} x={120} y={38} s={24} c="#2A6A3A" w={800}>СЫНЫП ЕРЕЖЕСІ</T>{[0, 1, 2, 3].map(i => <g key={i}><circle cx={26} cy={66 + i * 26} r={6} fill="#2A6A3A" /><rect x={42} y={61 + i * 26} width={160 - i * 18} height={8} rx={4} fill="#3A4A3A" opacity={.5} /></g>)}</g>
   </g>); };
 
 // ── стенд «Алгебра» (600×480) ──
-export const MathStand: React.FC = () => (<g><Frame w={600} h={480} c="#EAF2F8" b="#2A4A7A" /><rect x={10} y={10} width={580} height={70} fill="#2A4A7A" /><T x={300} y={60} s={44} c="#fff" w={800}>АЛГЕБРА</T>
-  {['(a + b)² = a² + 2ab + b²', '(a − b)² = a² − 2ab + b²', 'a² − b² = (a − b)(a + b)'].map((s, i) => <T key={i} x={40} y={136 + i * 52} s={32} a="start" w={600} c="#1A2A4A" it>{s}</T>)}
-  <g transform="translate(60,300)"><line x1={0} y1={140} x2={220} y2={140} stroke="#333" strokeWidth={3} /><line x1={20} y1={150} x2={20} y2={0} stroke="#333" strokeWidth={3} /><line x1={0} y1={150} x2={200} y2={20} stroke="#D8283A" strokeWidth={5} /><T x={150} y={30} s={26} c="#D8283A" w={700} it>y = kx + b</T></g>
-  <g transform="translate(360,300)"><path d="M0,140 L180,140 L0,10Z" fill="#FFE9A8" stroke="#8A6A2A" strokeWidth={4} /><rect x={0} y={120} width={20} height={20} fill="none" stroke="#8A6A2A" strokeWidth={3} /><T x={170} y={60} s={26} c="#2A2A3A" w={700} it>c² = a² + b²</T></g>
+export const MathStand: React.FC = () => (<g><Frame w={600} h={480} c="#EAF2F8" b="#2A4A7A" /><rect x={10} y={10} width={580} height={70} fill="#2A4A7A" /><T mw={540} x={300} y={60} s={44} c="#fff" w={800}>АЛГЕБРА</T>
+  {['(a + b)² = a² + 2ab + b²', '(a − b)² = a² − 2ab + b²', 'a² − b² = (a − b)(a + b)'].map((s, i) => <T mw={520} key={i} x={40} y={136 + i * 52} s={32} a="start" w={600} c="#1A2A4A" it>{s}</T>)}
+  <g transform="translate(60,300)"><line x1={0} y1={140} x2={220} y2={140} stroke="#333" strokeWidth={3} /><line x1={20} y1={150} x2={20} y2={0} stroke="#333" strokeWidth={3} /><line x1={0} y1={150} x2={200} y2={20} stroke="#D8283A" strokeWidth={5} /><T mw={140} x={150} y={30} s={26} c="#D8283A" w={700} it>y = kx + b</T></g>
+  <g transform="translate(360,300)"><path d="M0,140 L180,140 L0,10Z" fill="#FFE9A8" stroke="#8A6A2A" strokeWidth={4} /><rect x={0} y={120} width={20} height={20} fill="none" stroke="#8A6A2A" strokeWidth={3} /><T mw={150} x={170} y={60} s={26} c="#2A2A3A" w={700} it>c² = a² + b²</T></g>
 </g>);
 
 // ── расписание «Сабақ кестесі» (420×520) ──
-export const Schedule: React.FC = () => (<g><Frame w={420} h={520} c="#FFFDF4" b="#6A3A2A" /><T x={210} y={56} s={34} c="#6A3A2A" w={800}>САБАҚ КЕСТЕСІ</T>
+export const Schedule: React.FC = () => (<g><Frame w={420} h={520} c="#FFFDF4" b="#6A3A2A" /><T mw={380} x={210} y={56} s={34} c="#6A3A2A" w={800}>САБАҚ КЕСТЕСІ</T>
   {['Дс', 'Сс', 'Ср', 'Бс', 'Жм'].map((d, i) => <g key={i} transform={`translate(30,${82 + i * 84})`}><rect width={360} height={74} rx={6} fill={['#F8E0C8', '#E0ECF8', '#E0F4E0', '#F4E0F0', '#FFF0C0'][i]} />
-    <T x={16} y={46} s={30} a="start" c="#2A2018" w={800}>{d}</T>{[0, 1, 2].map(j => <rect key={j} x={80} y={14 + j * 18} width={250 - j * 40 - (i * 13) % 40} height={9} rx={4} fill="#4A4A5A" opacity={.45} />)}</g>)}</g>);
+    <T mw={60} x={16} y={46} s={30} a="start" c="#2A2018" w={800}>{d}</T>{[0, 1, 2].map(j => <rect key={j} x={80} y={14 + j * 18} width={250 - j * 40 - (i * 13) % 40} height={9} rx={4} fill="#4A4A5A" opacity={.45} />)}</g>)}</g>);
 
 // ── баннер-лента (w×h): цитата/лозунг ──
 export const Banner: React.FC<{ w: number; h: number; line1: string; line2?: string; bg?: string; c?: string; c2?: string }> = ({ w, h, line1, line2, bg = '#F4E6C8', c = '#6A2A1A', c2 = '#8A6A4A' }) => (<g>
   <rect x={5} y={8} width={w} height={h} rx={10} fill="#000" opacity={.16} /><rect width={w} height={h} rx={10} fill={bg} stroke="#B8903A" strokeWidth={6} />
-  <T x={w / 2} y={line2 ? h * .48 : h * .64} s={h * (line2 ? .3 : .42)} c={c} w={800}>{line1}</T>{line2 && <T x={w / 2} y={h * .82} s={h * .2} c={c2} w={600} it>{line2}</T>}</g>);
+  <T mw={w * .9} x={w / 2} y={line2 ? h * .48 : h * .64} s={h * (line2 ? .3 : .42)} c={c} w={800}>{line1}</T>{line2 && <T mw={w * .9} x={w / 2} y={h * .82} s={h * .2} c={c2} w={600} it>{line2}</T>}</g>);
 
 // ── карта Казахстана (700×420), реальные границы из geo.json ──
 export const KzMap: React.FC = () => (<g><Frame w={700} h={420} c="#CFE6F2" b="#5A3A24" /><g transform="translate(26,20) scale(.97)"><path d={KZ} transform="translate(-402,-161)" fill="#F4D58A" stroke="#A8783A" strokeWidth={3} />
-  {[[1040 - 402, 470 - 161, 'Алматы'], [770 - 402, 260 - 161, 'Астана'], [520 - 402, 330 - 161, 'Атырау']].map(([x, y, n], i) => <g key={i}><circle cx={x as number} cy={y as number} r={8} fill="#D8283A" /><T x={(x as number) + (i === 0 ? -16 : 12)} y={(y as number) - 12} s={24} c="#2A2018" w={700} a={i === 0 ? 'end' : 'start'}>{n}</T></g>)}</g>
-  <T x={350} y={404} s={26} c="#2A4A6A" w={800}>ҚАЗАҚСТАН РЕСПУБЛИКАСЫ</T></g>);
+  {[[1040 - 402, 470 - 161, 'Алматы'], [770 - 402, 260 - 161, 'Астана'], [520 - 402, 330 - 161, 'Атырау']].map(([x, y, n], i) => <g key={i}><circle cx={x as number} cy={y as number} r={8} fill="#D8283A" /><T mw={150} x={(x as number) + (i === 0 ? -16 : 12)} y={(y as number) - 12} s={24} c="#2A2018" w={700} a={i === 0 ? 'end' : 'start'}>{n}</T></g>)}</g>
+  <T mw={620} x={350} y={404} s={26} c="#2A4A6A" w={800}>ҚАЗАҚСТАН РЕСПУБЛИКАСЫ</T></g>);
 
 // ── цветы (низ рисунка — дно горшка) ──
 const Pot: React.FC<{ w: number; h: number; c?: string }> = ({ w, h, c = '#B8623A' }) => <g><path d={`M${-w / 2},${-h} L${w / 2},${-h} L${w * .38},0 L${-w * .38},0Z`} fill={c} /><rect x={-w / 2 - 6} y={-h - 10} width={w + 12} height={16} rx={4} fill={c} /><rect x={-w / 2 - 6} y={-h - 10} width={w + 12} height={6} fill="#fff" opacity={.15} />
@@ -93,11 +94,11 @@ export const Kilim: React.FC = () => (<g><rect width={900} height={600} rx={8} f
 export const Dombra: React.FC = () => (<g transform="rotate(-24)"><ellipse cx={0} cy={0} rx={70} ry={100} fill="#B8783A" /><ellipse cx={0} cy={0} rx={56} ry={86} fill="#D89A52" /><circle cx={0} cy={-10} r={14} fill="#5A3A1A" />
   <rect x={-12} y={-420} width={24} height={330} fill="#8A5A2A" />{[-380, -340, -300, -260, -220, -180, -140].map(y => <line key={y} x1={-12} y1={y} x2={12} y2={y} stroke="#E8D8B0" strokeWidth={3} />)}<rect x={-16} y={-470} width={32} height={60} rx={6} fill="#6A4020" />
   <line x1={-4} y1={-460} x2={-4} y2={60} stroke="#F4F0E0" strokeWidth={2} /><line x1={4} y1={-460} x2={4} y2={60} stroke="#F4F0E0" strokeWidth={2} /><rect x={-24} y={48} width={48} height={10} fill="#5A3A1A" /></g>);
-export const Calendar2020: React.FC = () => (<g><rect width={300} height={340} rx={6} fill="#FBF6EA" stroke="#C8B89A" strokeWidth={3} /><rect width={300} height={80} rx={6} fill="#D8283A" /><T x={150} y={56} s={40} c="#fff" w={800}>АҚПАН 2020</T>
-  {Array.from({ length: 29 }, (_, i) => { const d = i + 1, c = (i + 5) % 7, r = Math.floor((i + 5) / 7); const x = 30 + c * 40, y = 120 + r * 44; return <g key={i}><T x={x} y={y} s={22} c={c > 4 ? '#D8283A' : '#3A3A4A'} w={600}>{d}</T>{d === 14 && <circle cx={x} cy={y - 8} r={20} fill="none" stroke="#D8283A" strokeWidth={4} />}</g>; })}</g>);
+export const Calendar2020: React.FC = () => (<g><rect width={300} height={340} rx={6} fill="#FBF6EA" stroke="#C8B89A" strokeWidth={3} /><rect width={300} height={80} rx={6} fill="#D8283A" /><T mw={270} x={150} y={56} s={40} c="#fff" w={800}>АҚПАН 2020</T>
+  {Array.from({ length: 29 }, (_, i) => { const d = i + 1, c = (i + 5) % 7, r = Math.floor((i + 5) / 7); const x = 30 + c * 40, y = 120 + r * 44; return <g key={i}><T mw={36} x={x} y={y} s={22} c={c > 4 ? '#D8283A' : '#3A3A4A'} w={600}>{d}</T>{d === 14 && <circle cx={x} cy={y - 8} r={20} fill="none" stroke="#D8283A" strokeWidth={4} />}</g>; })}</g>);
 export const Shelf: React.FC = () => (<g><rect y={0} width={600} height={18} fill="#7A5030" />{[0, 1, 2, 3, 4, 5, 6, 7].map(i => <rect key={i} x={20 + i * 34} y={-110 + (i % 3) * 12} width={28} height={110 - (i % 3) * 12} fill={['#C83A3A', '#3A6AB0', '#E8C050', '#3A8A5A', '#6A3A8A', '#E8E4DC', '#2A2A3A', '#B8682A'][i]} />)}
   <g transform="translate(400,0)"><rect x={-22} y={-60} width={44} height={60} rx={6} fill="#8A8A9A" /><circle cx={0} cy={-80} r={26} fill="#9A9AAA" /><circle cx={-9} cy={-82} r={6} fill="#4AC8F0" /><circle cx={9} cy={-82} r={6} fill="#4AC8F0" /></g>
-  <g transform="translate(520,-10)"><line x1={-20} y1={-120} x2={0} y2={-60} stroke="#3A6AB0" strokeWidth={6} /><line x1={20} y1={-120} x2={0} y2={-60} stroke="#D8283A" strokeWidth={6} /><circle cx={0} cy={-40} r={26} fill="#E8B84A" stroke="#B8883A" strokeWidth={4} /><T x={0} y={-32} s={22} c="#8A5A1A" w={800}>1</T></g></g>);
+  <g transform="translate(520,-10)"><line x1={-20} y1={-120} x2={0} y2={-60} stroke="#3A6AB0" strokeWidth={6} /><line x1={20} y1={-120} x2={0} y2={-60} stroke="#D8283A" strokeWidth={6} /><circle cx={0} cy={-40} r={26} fill="#E8B84A" stroke="#B8883A" strokeWidth={4} /><T mw={40} x={0} y={-32} s={22} c="#8A5A1A" w={800}>1</T></g></g>);
 export const Lights: React.FC<{ w: number; t: number }> = ({ w, t }) => (<g><path d={`M0,0 Q${w / 4},40 ${w / 2},10 Q${w * .75},40 ${w},0`} stroke="#3A3A2A" strokeWidth={3} fill="none" />
   {Array.from({ length: 14 }, (_, i) => { const x = (i + .5) / 14 * w, y = 10 + Math.sin((i + .5) / 14 * Math.PI * 2) * -14 + 22; const on = .55 + .45 * Math.sin(t * 2 + i * 1.7); return <g key={i}><circle cx={x} cy={y} r={20} fill="#FFD27A" opacity={.25 * on} /><circle cx={x} cy={y} r={8} fill={['#FFD27A', '#FF9A8A', '#9AD8FF'][i % 3]} opacity={.6 + .4 * on} /></g>; })}</g>);
 // ── выпускной: шары, стол с пуншем, фотостена «Түлектер 2024» ──
@@ -108,7 +109,7 @@ export const PunchTable: React.FC<{ t: number }> = ({ t }) => (<g><rect x={-300}
   <path d="M-80,-160 Q-90,-250 -60,-270 L60,-270 Q90,-250 80,-160Z" fill="#F07A5A" opacity={.85} /><ellipse cx={0} cy={-270} rx={60} ry={10} fill="#FFB8A0" />
   {[-220, -170, 130, 180, 230].map((x, i) => <g key={i}><rect x={x - 14} y={-210} width={28} height={50} rx={4} fill="#F4F4F8" opacity={.8} /><rect x={x - 14} y={-190} width={28} height={30} fill="#F07A5A" opacity={.8} /></g>)}
   <g transform="translate(-160,-160)"><Geranium t={t} c="#FFFFFF" /></g></g>);
-export const PhotoWall: React.FC = () => (<g><Frame w={900} h={520} c="#1E2A4A" b="#C8A050" /><T x={450} y={80} s={60} c="#F4C542" w={800}>ТҮЛЕКТЕР · 2024</T>
+export const PhotoWall: React.FC = () => (<g><Frame w={900} h={520} c="#1E2A4A" b="#C8A050" /><T mw={820} x={450} y={80} s={60} c="#F4C542" w={800}>ТҮЛЕКТЕР · 2024</T>
   {Array.from({ length: 12 }, (_, i) => { const x = 60 + (i % 6) * 135, y = 120 + Math.floor(i / 6) * 180; return <g key={i} transform={`translate(${x},${y}) rotate(${(i % 3 - 1) * 4})`}><rect width={110} height={140} fill="#fff" /><rect x={8} y={8} width={94} height={100} fill={['#9AC0D8', '#D8C09A', '#C0D89A', '#D89AB0'][i % 4]} />
     <circle cx={55} cy={62} r={22} fill="#E8B48E" /><path d={`M33,58 Q34,34 55,34 Q76,34 77,58 Q68,44 55,44 Q42,44 33,58Z`} fill={['#2A1A12', '#4A2416', '#120E0C'][i % 3]} /><rect x={30} y={86} width={50} height={22} rx={8} fill="#1E2E52" /></g>; })}
   {Array.from({ length: 10 }, (_, i) => <path key={i} transform={`translate(${40 + i * 92},${490 - (i % 2) * 20})`} d="M0,-14 L4,-4 L14,-4 L6,2 L9,12 L0,6 L-9,12 L-6,2 L-14,-4 L-4,-4Z" fill="#F4C542" />)}</g>);
@@ -117,7 +118,7 @@ export const Poster: React.FC<{ title: string; sub: string; bg: string; c?: stri
   {shape === 0 ? <g opacity={.35}>{[0, 1, 2, 3].map(i => <circle key={i} cx={220} cy={250} r={60 + i * 40} fill="none" stroke={c} strokeWidth={8} />)}</g>
     : shape === 1 ? <g opacity={.4}>{Array.from({ length: 6 }, (_, i) => <rect key={i} x={60 + i * 55} y={380 - i * 45} width={40} height={i * 45 + 20} fill={c} />)}</g>
     : <g opacity={.4}><path d="M80,380 L220,120 L360,380Z" fill="none" stroke={c} strokeWidth={10} /><path d="M140,380 L220,230 L300,380Z" fill={c} /></g>}
-  <T x={220} y={500} s={54} c={c} w={900}>{title}</T><T x={220} y={560} s={28} c={c} w={600}>{sub}</T><rect x={20} y={20} width={14} height={14} rx={7} fill="#fff" opacity={.8} /></g>);
+  <T mw={400} x={220} y={500} s={54} c={c} w={900}>{title}</T><T mw={400} x={220} y={560} s={28} c={c} w={600}>{sub}</T><rect x={20} y={20} width={14} height={14} rx={7} fill="#fff" opacity={.8} /></g>);
 // ── двор: клумба из крашеных шин с бархатцами, скамейка ──
 export const TireBed: React.FC<{ c?: string }> = ({ c = '#E8E4DC' }) => (<g>{[-120, 0, 120].map((x, i) => <g key={i} transform={`translate(${x},0)`}><ellipse cx={0} cy={-40} rx={62} ry={40} fill={['#E8E4DC', '#3A8AC8', '#E8C050'][i] || c} /><ellipse cx={0} cy={-52} rx={40} ry={20} fill="#3A2A1E" />
   {Array.from({ length: 6 }, (_, j) => <g key={j} transform={`translate(${-28 + j * 11},${-62 - (j % 2) * 12})`}><line y2={18} stroke="#3A6A2A" strokeWidth={3} /><circle r={9} fill={j % 2 ? '#F49A1A' : '#E8C020'} /><circle r={3} fill="#8A4A10" /></g>)}</g>)}</g>);
@@ -134,7 +135,7 @@ export const SlideScreen: React.FC<{ t: number }> = ({ t }) => { const k = Math.
   return <g><rect width={1200} height={700} fill="#0E1018" /><rect x={20} y={20} width={1160} height={600} fill={['#9AC0D8', '#D8C09A', '#E8B8C8'][k]} />
     {Array.from({ length: k === 0 ? 10 : 8 }, (_, i) => { const x = 120 + (i % 5) * 230, y = (i < 5 ? 300 : 470) - (k === 0 ? 40 : 0), s = k === 0 ? .8 : k === 1 ? 1 : 1.15;
       return <g key={i} transform={`translate(${x},${y}) scale(${s})`}><circle r={44} fill="#E8B48E" /><path d="M-46,-6 Q-44,-50 0,-48 Q44,-50 46,-6 Q30,-30 0,-30 Q-30,-30 -46,-6Z" fill={['#2A1A12', '#4A2416', '#120E0C', '#3A2A20'][i % 4]} /><rect x={-50} y={40} width={100} height={80} rx={20} fill={k === 2 ? '#2A2A34' : '#1E2E52'} /></g>; })}
-    <rect x={20} y={620} width={1160} height={60} fill="#000" opacity={.6} /><T x={600} y={666} s={44} c="#F4C542" w={800}>{yrs[k]}</T></g>; };
+    <rect x={20} y={620} width={1160} height={60} fill="#000" opacity={.6} /><T mw={760} x={420} y={666} s={44} c="#F4C542" w={800}>{yrs[k]}</T></g>; };
 export const Bouquets: React.FC = () => (<g><rect x={-260} y={-180} width={520} height={20} fill="#F4F0E4" /><path d="M-260,-160 L260,-160 L250,0 L-250,0Z" fill="#E8E0D0" />
   {[-180, -60, 60, 180].map((x, i) => <g key={i} transform={`translate(${x},-170)`}><path d="M-30,0 L-50,-140 L50,-140 L30,0Z" fill={['#F4E8F0', '#E8F4F8', '#FFF4E0', '#F0F4E8'][i]} stroke="#C8B8C8" strokeWidth={2} />
     {Array.from({ length: 7 }, (_, j) => <circle key={j} cx={-34 + (j % 4) * 22 + (j > 3 ? 11 : 0)} cy={-160 - (j > 3 ? 26 : 0)} r={19} fill={[['#E84A6A', '#F07A9A'], ['#FFFFFF', '#F4E8C8'], ['#F49A1A', '#E8C020'], ['#C83A8A', '#E87AC0']][i][j % 2]} />)}</g>)}</g>);
@@ -146,7 +147,7 @@ export const DiscoSpots: React.FC<{ w: number; h: number; t: number }> = ({ w, h
 export const FlagPole: React.FC<{ t: number; wet?: boolean }> = ({ t, wet }) => (<g><rect x={-8} y={-1500} width={16} height={1500} fill="#C8CCD4" /><circle cx={0} cy={-1508} r={14} fill="#E8C050" /><rect x={-70} y={-20} width={140} height={20} fill="#8A8A86" />
   <g transform="translate(8,-1480)"><path d={Array.from({ length: 13 }, (_, i) => { const x = i * 40, y = Math.sin(t * (wet ? 2.2 : 4) - i * .6) * (6 + i * 1.6) * (wet ? .6 : 1); return `${i ? 'L' : 'M'}${x},${y}`; }).join(' ') + Array.from({ length: 13 }, (_, j) => { const i = 12 - j, x = i * 40, y = 260 + Math.sin(t * (wet ? 2.2 : 4) - i * .6) * (6 + i * 1.6) * (wet ? .6 : 1) + (wet ? i * 6 : 0); return ` L${x},${y}`; }).join('') + 'Z'} fill={wet ? '#0A96B4' : '#00AFCA'} />
     <circle cx={250} cy={120 + Math.sin(t * 3 - 6) * 10} r={42} fill="#FEC50C" /><path d={`M190,${190 + Math.sin(t * 3 - 5) * 10} Q250,${165 + Math.sin(t * 3 - 6) * 10} 310,${190 + Math.sin(t * 3 - 7) * 10}`} stroke="#FEC50C" strokeWidth={12} fill="none" /><rect x={14} y={0} width={18} height={258} fill="none" stroke="#FEC50C" strokeWidth={4} strokeDasharray="12 8" /></g></g>);
-export const GateSign: React.FC = () => (<g><path d="M0,120 Q450,-30 900,120" stroke="#2A3A4A" strokeWidth={14} fill="none" /><rect x={140} y={20} width={620} height={110} rx={14} fill="#1E5A9A" stroke="#F4C542" strokeWidth={6} /><T x={450} y={98} s={64} c="#fff" w={800}>ҚОШ КЕЛДІҢІЗ!</T></g>);
+export const GateSign: React.FC = () => (<g><path d="M0,120 Q450,-30 900,120" stroke="#2A3A4A" strokeWidth={14} fill="none" /><rect x={140} y={20} width={620} height={110} rx={14} fill="#1E5A9A" stroke="#F4C542" strokeWidth={6} /><T mw={570} x={450} y={98} s={64} c="#fff" w={800}>ҚОШ КЕЛДІҢІЗ!</T></g>);
 export const AppleTree: React.FC<{ t: number }> = ({ t }) => (<g><path d="M-22,0 L-16,-360 L16,-360 L22,0Z" fill="#6A4A30" /><rect x={-22} y={-150} width={44} height={150} fill="#F2F0EA" /><path d="M-10,-340 L-120,-520 M10,-340 L110,-540 M0,-360 L0,-600" stroke="#6A4A30" strokeWidth={18} />
   <g transform={`rotate(${Math.sin(t * .9) * 1.2} 0 -360)`}>{Array.from({ length: 16 }, (_, i) => <circle key={i} cx={Math.cos(i * 2.4) * (90 + (i % 4) * 40)} cy={-560 + Math.sin(i * 2.4) * (70 + (i % 3) * 30)} r={90 - (i % 4) * 12} fill={['#7A8A3A', '#8A9A3A', '#C8A030', '#9A7A2A'][i % 4]} />)}
     {Array.from({ length: 12 }, (_, i) => <circle key={'a' + i} cx={Math.cos(i * 1.9) * 160} cy={-540 + Math.sin(i * 1.9) * 110} r={14} fill="#C8323A" />)}</g>
@@ -154,6 +155,6 @@ export const AppleTree: React.FC<{ t: number }> = ({ t }) => (<g><path d="M-22,0
 export const Bikes: React.FC = () => (<g><rect x={-300} y={-100} width={600} height={10} fill="#8A8A90" />{[-220, -40, 160].map((x, i) => <g key={i} transform={`translate(${x},0)`}>{[-60, 60].map(d => <circle key={d} cx={d} cy={-50} r={48} fill="none" stroke="#1A1A1E" strokeWidth={7} />)}
   <path d="M-60,-50 L-10,-130 L50,-130 L60,-50 M-10,-130 L0,-50 L50,-130 M-20,-150 L0,-150 M50,-130 L44,-165 L70,-170" stroke={['#D8283A', '#2A6AB0', '#2A8A4A'][i]} strokeWidth={9} fill="none" strokeLinejoin="round" /></g>)}</g>);
 export const NoticeBoard: React.FC = () => (<g><rect x={-12} y={-560} width={20} height={560} fill="#4A4A50" /><rect x={392} y={-560} width={20} height={560} fill="#4A4A50" /><rect x={0} y={-620} width={400} height={300} rx={8} fill="#2A5A3A" /><rect x={14} y={-606} width={372} height={272} fill="#C8A878" />
-  <T x={200} y={-570} s={30} c="#2A2018" w={800}>ХАБАРЛАНДЫРУ</T>{[[30, -540, '#FFF4C0'], [150, -548, '#E0ECF8'], [262, -536, '#FFFFFF'], [60, -450, '#F8D8E0'], [210, -456, '#E0F4E0']].map(([x, y, c], i) => <g key={i} transform={`translate(${x},${y}) rotate(${(i % 3 - 1) * 4})`}><rect width={100} height={80} fill={c as string} />{[0, 1, 2].map(j => <rect key={j} x={10} y={16 + j * 18} width={78 - j * 14} height={6} fill="#555" opacity={.5} />)}<circle cx={50} cy={4} r={5} fill="#D8283A" /></g>)}</g>);
+  <T mw={340} x={200} y={-570} s={30} c="#2A2018" w={800}>ХАБАРЛАНДЫРУ</T>{[[30, -540, '#FFF4C0'], [150, -548, '#E0ECF8'], [262, -536, '#FFFFFF'], [60, -450, '#F8D8E0'], [210, -456, '#E0F4E0']].map(([x, y, c], i) => <g key={i} transform={`translate(${x},${y}) rotate(${(i % 3 - 1) * 4})`}><rect width={100} height={80} fill={c as string} />{[0, 1, 2].map(j => <rect key={j} x={10} y={16 + j * 18} width={78 - j * 14} height={6} fill="#555" opacity={.5} />)}<circle cx={50} cy={4} r={5} fill="#D8283A" /></g>)}</g>);
 export const Hoop: React.FC = () => (<g><rect x={-12} y={-1000} width={24} height={1000} fill="#3A4A6A" /><rect x={-180} y={-1060} width={260} height={180} fill="#F4F4F0" stroke="#D8283A" strokeWidth={8} /><rect x={-100} y={-990} width={100} height={70} fill="none" stroke="#D8283A" strokeWidth={6} />
   <ellipse cx={-50} cy={-905} rx={56} ry={12} fill="none" stroke="#E86A1A" strokeWidth={8} />{Array.from({ length: 6 }, (_, i) => <line key={i} x1={-100 + i * 20} y1={-900} x2={-80 + i * 12} y2={-840} stroke="#fff" strokeWidth={3} />)}</g>);

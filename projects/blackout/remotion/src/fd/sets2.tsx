@@ -48,7 +48,7 @@ export const Hall = (t: number): El[] => { const W = 7, H = 5, D = 14; const E: 
   // сцена и занавес
   E.push(group([0, .4, D - 1.5], box(-4.5, 4.5, 0, .8, D - 2.6, D, { top: '#5A3A22', front: '#4A2E1A', side: '#3E2616' }) as any));
   for (let i = 0; i < 18; i++) { const x = -4.5 + i * .5; E.push(L0(rect('z', D - .3, x, x + .5, .8, 4.6, i % 2 ? '#8A1420' : '#A81C2A'))); }
-  E.push(L0(rect('z', D - .31, -3, 3, 3.3, 3.8, '#F4E8C8')));
+  E.push(L0(rect('z', D - .31, -1.8, 1.8, 3.02, 3.58, '#F4E8C8')));
   // гирлянды (лампочки) и шары
   for (let g = 0; g < 4; g++) for (let i = 0; i < 26; i++) { const x = -W + i * (2 * W / 25), z = 3 + g * 2.6, y = H - .5 - Math.sin(i / 25 * Math.PI) * .9; const on = .6 + .4 * Math.sin(t * 3 + i + g);
     E.push({ k: 'f', pts: [[x - .05, y - .05, z], [x + .05, y - .05, z], [x + .05, y + .05, z], [x - .05, y + .05, z]], fill: ['#FFD27A', '#FF9AC8', '#9AD8FF'][i % 3], o: on, layer: 0, blur: 1 }); }

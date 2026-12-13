@@ -31,6 +31,9 @@ if [ -d "$P/remotion/scripts" ]; then ( cd "$P/remotion"
   [ -f scripts/lookcheck.mjs ] && run "lookcheck (герои не похожи друг на друга)" node scripts/lookcheck.mjs
   [ -f scripts/westcheck.mjs ] && run "westcheck («запад» = Атырау/Орал/ЗКО, не сторона Алматы)" node scripts/westcheck.mjs
   [ -f scripts/samecheck.sh ] && run "samecheck (одно место — одна картинка)" bash scripts/samecheck.sh
+  # 2026-12-13: «текст вылезает за фигуру» и «элементы не по слою впереди» — повторы, теперь автоматом
+  [ -f scripts/textcheck.mjs ] && run "textcheck (текст в плашках через FT+mw, надписи сцены через plane)" node scripts/textcheck.mjs
+  if [ -n "$C" ] && [ -f scripts/layercheck.mjs ]; then REMOTION_TELEMETRY=0 run "layercheck $C (ближний под дальним, TEXT-FIT по кадрам)" node scripts/layercheck.mjs "$C" 1; fi
   if [ -n "$C" ] && [ -f scripts/framecheck.mjs ]; then REMOTION_TELEMETRY=0 run "framecheck $C (позы, тени, хват, титры)" node scripts/framecheck.mjs "$C" 1.5
   elif [ -f scripts/framecheck.mjs ]; then echo "– framecheck: не запущен — укажите композицию третьим аргументом"; fi
   run "tsc" npx tsc --noEmit; exit $bad ) || bad=1; fi

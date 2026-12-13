@@ -43,7 +43,9 @@ export type Pic3 = { k: 'p'; o: V3; u: V3; v: V3; w: number; h: number; node: Re
 export type El = Face3 | Sprite3 | Group3 | Pic3;
 export const pic = (o: V3, u: V3, v: V3, w: number, h: number, node: React.ReactNode, layer = 0): Pic3 => ({ k: 'p', o, u, v, w, h, node, layer });
 // на стену z = const (вид со стороны +z → s=-1 отражает, чтобы читалось): x0..x1, y0..y1
-export const picZ = (z: number, x0: number, x1: number, y0: number, y1: number, w: number, node: React.ReactNode, facing: 1 | -1 = -1, layer = 0): Pic3 => {
+// надпись/рисунок на плоскости (доска, вывеска, табло) — элемент сцены, сортируется по глубине вместе с людьми (не поверх них)
+export const plane = (o: V3, u: V3, v: V3, w: number, h: number, node: React.ReactNode): Pic3 => ({ k: 'p', o, u, v, w, h, node, layer: 1, flat: true });
+export const picZ = (z: number, x0: number, x1: number, y0: number, y1: number, w: number, node: React.ReactNode, facing: 1 | -1 = -1, layer = 1): Pic3 => {
   const h = w * (y1 - y0) / (x1 - x0); return facing === -1 ? pic([x0, y1, z], [x1, y1, z], [x0, y0, z], w, h, node, layer) : pic([x1, y1, z], [x0, y1, z], [x1, y0, z], w, h, node, layer); };
 
 // глубина грани — средняя по вершинам (художник: дальнее раньше). layer: 0 стены/пол, 1 предметы и люди
@@ -78,8 +80,25 @@ const drawSprite = (cam: CamT, e: Sprite3, i: number) => { CUR = cam; const q = 
 const drawPic = (cam: CamT, e: Pic3, i: number) => { const O = proj(cam, e.o), U = proj(cam, e.u), V = proj(cam, e.v); if (!O || !U || !V) return null;
   const sc = Math.hypot(U[0] - O[0], U[1] - O[1]) / e.w; const px = (k: number) => (k / sc).toFixed(2); // тень предмета на стене (в пикселях экрана)
   return <g key={i} opacity={e.op ?? 1} transform={`matrix(${(U[0] - O[0]) / e.w},${(U[1] - O[1]) / e.w},${(V[0] - O[0]) / e.h},${(V[1] - O[1]) / e.h},${O[0]},${O[1]})`} style={SHADE.on && !e.flat ? { filter: `drop-shadow(${px(3)}px ${px(6)}px ${px(5)}px rgba(20,10,4,.38))` } : undefined}>{e.node}</g>; };
-const drawList = (cam: CamT, els: El[]): React.ReactNode[] => els.map((e, i) => ({ e, i, d: depthOf(cam, e) })).sort((a, b) => ((a.e.layer ?? 1) - (b.e.layer ?? 1)) || (b.d - a.d))
-  .map(({ e, i }) => e.k === 'p' ? drawPic(cam, e, i) : e.k === 'f' ? drawFace(cam, e, i) : e.k === 's' ? drawSprite(cam, e, i) : <g key={i}>{drawList(cam, e.faces)}</g>);
+// автопроверка слоёв (2026-12-13, «элементы не по слою впереди»): ближний предмет не должен оказаться ПОД дальним из-за layer.
+// Пишет в лог LAYER <ближний> под <дальний>; ловит scripts/layercheck.mjs (в precheck).
+const nameOf = (e: El): string => { const n: any = (e as any).node; const nm = (x: any): string => x?.type?.displayName || x?.type?.name || (typeof x?.type === 'string' ? nm(Array.isArray(x.props?.children) ? x.props.children[0] : x.props?.children) || '' : '');
+  return e.k === 'p' ? (e as any).tag || nm(n) || 'pic' : e.k === 's' ? (e as any).tag || 'person' : e.k === 'f' ? `грань ${(e as any).fill}` : (e as any).tag || 'group'; };
+const bboxOf = (c: CamT, e: El): number[] | null => { let pts: ([number, number] | null)[] = [];
+  if (e.k === 'p') { const w: V3 = [e.u[0] + e.v[0] - e.o[0], e.u[1] + e.v[1] - e.o[1], e.u[2] + e.v[2] - e.o[2]]; pts = [proj(c, e.o), proj(c, e.u), proj(c, e.v), proj(c, w)]; }
+  else if (e.k === 's') { const q = toCam(c, e.at); if (q[2] < .3) return null; const [x, y] = scr(c, q); const ppm = (flatCam(c).f || 900) / q[2]; return [x - ppm * .3, y - ppm * e.h, x + ppm * .3, y]; }
+  else if (e.k === 'f') pts = e.pts.map(p => proj(c, p));
+  else if (e.k === 'g') e.faces.forEach(f => { if (f.k === 'f') f.pts.forEach(p => pts.push(proj(c, p))); });
+  const ok = pts.filter(Boolean) as [number, number][]; if (ok.length < 2) return null;
+  return [Math.min(...ok.map(p => p[0])), Math.min(...ok.map(p => p[1])), Math.max(...ok.map(p => p[0])), Math.max(...ok.map(p => p[1]))]; };
+const seenL = new Set<string>();
+const layerCheck = (cam: CamT, list: { e: El; d: number }[]) => { const L = list.filter(x => x.e.k !== 'f' ? (x.e.layer ?? 1) < 2 : (x.e.layer ?? 1) === 2 && !x.e.add && !x.e.blur && (x.e.o ?? 1) >= .5).map(x => ({ ...x, b: bboxOf(cam, x.e), l: x.e.layer ?? 1 }))
+    .filter(x => x.b && (x.b[2] - x.b[0]) * (x.b[3] - x.b[1]) < 1080 * 1920 * .3 && x.b[2] > 0 && x.b[0] < 1080 && x.b[3] > 0 && x.b[1] < 1920);
+  for (const a of L) for (const b of L) { if (a.l >= b.l || a.d > b.d - .6) continue; // a нарисован раньше (ниже), но a БЛИЖЕ b
+    const ox = Math.min(a.b![2], b.b![2]) - Math.max(a.b![0], b.b![0]), oy = Math.min(a.b![3], b.b![3]) - Math.max(a.b![1], b.b![1]); if (ox < 12 || oy < 12) continue;
+    const m = `LAYER ${nameOf(a.e)} (${a.d.toFixed(1)} м) под ${nameOf(b.e)} (${b.d.toFixed(1)} м)`; if (!seenL.has(m)) { seenL.add(m); console.warn(m); } } };
+const drawList = (cam: CamT, els: El[]): React.ReactNode[] => { const list = els.map((e, i) => ({ e, i, d: depthOf(cam, e) })).sort((a, b) => ((a.e.layer ?? 1) - (b.e.layer ?? 1)) || (b.d - a.d)); layerCheck(cam, list); return list
+  .map(({ e, i }) => e.k === 'p' ? drawPic(cam, e, i) : e.k === 'f' ? drawFace(cam, e, i) : e.k === 's' ? drawSprite(cam, e, i) : <g key={i}>{drawList(cam, e.faces)}</g>); };
 export const Scene3: React.FC<{ cam: CamT; els: El[] }> = ({ cam, els }) => <g><ShadeDefs />{drawList(cam, els)}</g>;
 
 // ── строители граней ──

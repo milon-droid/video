@@ -1,5 +1,6 @@
 // филлер v2: эффекты поверх кадра (дождь, листья, пылинки в луче, бумажки, эхо смеха) и предметы в руке (зонт, записка, шапка)
 import React from 'react';
+import { FT } from './ftext';
 import { Person, Who } from '../s1/rig';
 
 const h = (i: number, k = 1) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -45,8 +46,8 @@ export const Note: React.FC<{ s?: number; text?: boolean; at?: 'grip' | 'center'
       <path d="M-60,57 L-47,55 L-42,60" fill="#C8B070" stroke={edge} strokeWidth={1.5} /></g>
       : <path d="M-60,40 L-40,60" stroke={edge} strokeWidth={3} />}
     {text && <g fill={ink} opacity={io} fontFamily="HandC, HandL" fontWeight={600}>
-      <text x={-44} y={-16} fontSize={34} transform="rotate(-4)">Спасибо,</text>
-      <text x={-46} y={26} fontSize={36} transform="rotate(-3)">Диас</text>
+      <FT mw={106} x={-52} y={-16} fontSize={29} transform="rotate(-4)">Спасибо,</FT>
+      <FT mw={90} x={-46} y={26} fontSize={36} transform="rotate(-3)">Диас</FT>
       <g transform="translate(44,14) rotate(-8) scale(.85)" stroke={ink} strokeWidth={3} fill="none" strokeLinecap="round"><path d="M-12,-2 C-13,-14 11,-15 12,-2 C13,10 -10,13 -12,0" /><path d="M-5,-5 l0,2 M5,-5 l0,2" /><path d="M-6,3 Q0,8 6,3" /></g>
       <path d="M-40,40 Q-10,36 30,40" stroke={ink} strokeWidth={2.5} fill="none" opacity={.6} strokeLinecap="round" /></g>}
   </g>; };
