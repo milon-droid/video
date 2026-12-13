@@ -2,7 +2,7 @@
 import React from 'react';
 import { AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig } from 'remotion';
 import '../fonts';
-import { SHOTS, CAPS, DUR, talking, ECHO } from './timeline.mjs';
+import { SHOTS, CAPS, DUR, talking, ECHO, TRANS } from './timeline.mjs';
 import { EchoFaces } from './fx';
 import { RigDefs, LIP } from '../s1/rig';
 import { Captions, BottomShade, Post } from '../s1/ui';
@@ -22,6 +22,13 @@ const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVide
 export const FD: React.FC = () => { const { width } = useVideoConfig(); LIP.fn = () => null;
   return (<AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}><div style={{ position: 'absolute', width: 1080, height: 1920, transform: `scale(${width / 1080})`, transformOrigin: '0 0', overflow: 'hidden' }}>
     {(SHOTS as any[]).map(s => <Sequence key={s.id} name={s.id} from={Math.round(s.a * 30)} durationInFrames={Math.max(1, Math.round((s.b - s.a) * 30))}><ShotAt id={s.id} a={Math.round(s.a * 30) / 30} dur={s.b - s.a} /></Sequence>)}
+    {(TRANS as any[]).map(([id, kind, d]) => { const i = (SHOTS as any[]).findIndex(s => s.id === id); if (i < 1) return null; const p = (SHOTS as any[])[i - 1], s = (SHOTS as any[])[i];
+      const from = Math.round(s.a * 30), n = Math.round(d * 30);
+      return <Sequence key={'tr' + id} from={from - (kind === 'x' ? 0 : Math.round(n / 2))} durationInFrames={n}><Trans kind={kind} n={n} prev={p} /></Sequence>; })}
     <Overlay /></div></AbsoluteFill>); };
+// переход: x — прошлый план поверх нового, гаснет; w/b — вспышка/затемнение по горбу
+const Trans: React.FC<{ kind: string; n: number; prev: any }> = ({ kind, n, prev }) => { const f = useCurrentFrame(); const k = f / n;
+  if (kind === 'x') { const a = Math.round(prev.a * 30) / 30, dur = prev.b - prev.a; return <AbsoluteFill style={{ opacity: 1 - k }}><Sequence from={-Math.round(dur * 30)}><ShotAt id={prev.id} a={a} dur={dur} /></Sequence></AbsoluteFill>; }
+  const o = Math.sin(Math.PI * Math.min(1, k)); return <AbsoluteFill style={{ background: kind === 'w' ? '#FFF6E4' : '#000', opacity: o * (kind === 'w' ? .9 : 1) }} />; };
 export const FD_FRAMES = Math.round(DUR * 30);
 export { RigDefs };

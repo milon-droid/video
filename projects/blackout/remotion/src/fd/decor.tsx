@@ -1,6 +1,7 @@
 // филлер 2D (2026-12-13): плоский декор в палитре с.1 — стенды и цветы казахстанской школы, комната Диаса.
 // Рисунки в своих единицах (500 ед. ≈ 1 м), ставятся на стену через picZ (room3.tsx). Отзыв: «пустоватые комнаты, больше дополнения».
 import React from 'react';
+import { staticFile } from 'remotion';
 import GEO from '../s1/geo.json';
 import { FT } from './ftext';
 const KZ = (GEO as any).countries.find((c: any) => c.name === 'Kazakhstan').d as string;
@@ -11,13 +12,15 @@ const Frame: React.FC<{ w: number; h: number; c?: string; b?: string; r?: number
   <g><rect x={6} y={10} width={w} height={h} rx={r} fill="#000" opacity={.18} /><rect width={w} height={h} rx={r} fill={b} /><rect x={10} y={10} width={w - 20} height={h - 20} rx={r * .6} fill={c} /></g>;
 
 // ── госсимволы: Ту · Елтаңба · Әнұран (950×330) ──
+// v7 (2026-12-13): точные флаг и герб (официальные SVG, public/kz) в золочёных рамах; кривые самодельные и «сынып жетекшісі» — отвергнуты
 export const StateSymbols: React.FC = () => (<g>
-  <g transform="translate(0,40)"><Frame w={300} h={200} c="#FBF6EA" b="#B8903A" /><T mw={260} x={150} y={90} s={64} c="#1E4A8A" w={900}>7 «Б»</T><T mw={260} x={150} y={150} s={28} c="#6A3A2A" w={700}>сынып жетекшісі</T></g>
-  <g transform="translate(475,130)"><circle r={118} fill="#FBF8F0" stroke="#3A2A22" strokeWidth={14} />{Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.283; return <line key={i} x1={Math.cos(a) * 92} y1={Math.sin(a) * 92} x2={Math.cos(a) * (i % 3 ? 100 : 84)} y2={Math.sin(a) * (i % 3 ? 100 : 84)} stroke="#2A2A30" strokeWidth={i % 3 ? 4 : 8} />; })}
-    <line x1={0} y1={0} x2={-30} y2={-52} stroke="#1A1A1E" strokeWidth={10} strokeLinecap="round" /><line x1={0} y1={0} x2={62} y2={20} stroke="#1A1A1E" strokeWidth={7} strokeLinecap="round" /><circle r={9} fill="#C8283A" /></g>
+  <g transform="translate(0,40)"><Frame w={300} h={180} b="#B8903A" /><rect x={10} y={10} width={280} height={160} fill="#C8A050" /><image href={staticFile('kz/flag.svg')} x={14} y={14} width={272} height={152} preserveAspectRatio="none" />
+    <rect x={14} y={14} width={272} height={152} fill="url(#ssGl)" /></g>
+  <g transform="translate(345,0)"><Frame w={260} h={260} b="#B8903A" /><rect x={10} y={10} width={240} height={240} fill="#F4EEDC" /><image href={staticFile('kz/emblem.svg')} x={22} y={22} width={216} height={216} /><rect x={10} y={10} width={240} height={240} fill="url(#ssGl)" /></g>
+  <defs><linearGradient id="ssGl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".28" /><stop offset=".35" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".12" /></linearGradient></defs>
   <g transform="translate(650,20)"><Frame w={300} h={220} c="#FBF6EA" b="#B8903A" /><T mw={260} x={150} y={50} s={30} c="#1E4A8A" w={800}>ӘНҰРАН</T>
     {Array.from({ length: 7 }, (_, i) => <rect key={i} x={40 + (i % 2) * 14} y={72 + i * 18} width={210 - (i % 3) * 30} height={6} rx={3} fill="#4A4A5A" opacity={.55} />)}</g>
-</g>);;
+</g>);;;
 
 // ── ою-өрнек: полоса «қошқар мүйіз» (ширина w, высота 60) ──
 export const Ornament: React.FC<{ w: number; c?: string; bg?: string }> = ({ w, c = '#E8B84A', bg = '#8A2A26' }) => (<g><rect width={w} height={60} fill={bg} />
@@ -152,3 +155,49 @@ export const NoticeBoard: React.FC = () => (<g><rect x={-12} y={-560} width={20}
   <T mw={340} x={200} y={-570} s={30} c="#2A2018" w={800}>ХАБАРЛАНДЫРУ</T>{[[30, -540, '#FFF4C0'], [150, -548, '#E0ECF8'], [262, -536, '#FFFFFF'], [60, -450, '#F8D8E0'], [210, -456, '#E0F4E0']].map(([x, y, c], i) => <g key={i} transform={`translate(${x},${y}) rotate(${(i % 3 - 1) * 4})`}><rect width={100} height={80} fill={c as string} />{[0, 1, 2].map(j => <rect key={j} x={10} y={16 + j * 18} width={78 - j * 14} height={6} fill="#555" opacity={.5} />)}<circle cx={50} cy={4} r={5} fill="#D8283A" /></g>)}</g>);
 export const Hoop: React.FC = () => (<g><rect x={-12} y={-1000} width={24} height={1000} fill="#3A4A6A" /><rect x={-180} y={-1060} width={260} height={180} fill="#F4F4F0" stroke="#D8283A" strokeWidth={8} /><rect x={-100} y={-990} width={100} height={70} fill="none" stroke="#D8283A" strokeWidth={6} />
   <ellipse cx={-50} cy={-905} rx={56} ry={12} fill="none" stroke="#E86A1A" strokeWidth={8} />{Array.from({ length: 6 }, (_, i) => <line key={i} x1={-100 + i * 20} y1={-900} x2={-80 + i * 12} y2={-840} stroke="#fff" strokeWidth={3} />)}</g>);
+
+// ── стена подростка (v7, вместо ковра): пробковая доска с полароидами, билетами, стикерами; постер с мячом (900×624) ──
+export const TeenWall: React.FC = () => { const pins = ['#E8323A', '#2A7AD8', '#F4C542', '#3AAA5A'];
+  const pol = (x: number, y: number, r: number, scene: React.ReactNode, cap: string, i: number) => <g key={i} transform={`translate(${x},${y}) rotate(${r})`}><rect x={-4} y={4} width={150} height={176} fill="#00000040" /><rect width={150} height={176} fill="#FBFAF4" /><g transform="translate(10,10)"><clipPath id={'tw' + i}><rect width={130} height={120} /></clipPath><g clipPath={`url(#tw${i})`}>{scene}</g></g>
+    <FT mw={130} x={75} y={160} textAnchor="middle" fontFamily="HandC, HandL" fontSize={20} fill="#3A3A4A">{cap}</FT><circle cx={75} cy={6} r={8} fill={pins[i % 4]} /><circle cx={73} cy={4} r={3} fill="#fff" opacity={.6} /></g>;
+  return <g>
+    {/* доска */}<rect x={0} y={0} width={560} height={420} rx={8} fill="#6A4A2A" /><rect x={14} y={14} width={532} height={392} fill="#C8955A" />
+    {Array.from({ length: 140 }, (_, i) => <circle key={i} cx={20 + ((i * 97) % 520)} cy={20 + ((i * 61) % 380)} r={1.5 + (i % 3)} fill={i % 2 ? '#A87440' : '#D8A86A'} opacity={.6} />)}
+    {pol(40, 40, -6, <g><rect width={130} height={120} fill="#8AC8F0" /><path d="M0,120 L40,50 L70,90 L95,40 L130,110 L130,120Z" fill="#E8EEF4" /><path d="M0,120 L40,70 L70,100 L95,60 L130,120Z" fill="#5A7A9A" /></g>, 'Шымбұлақ', 0)}
+    {pol(210, 30, 4, <g><rect width={130} height={120} fill="#F4E0B0" /><circle cx={65} cy={70} r={34} fill="#F4F4F4" stroke="#222" strokeWidth={4} /><path d="M65,48 l14,10 l-5,16 h-18 l-5,-16Z" fill="#222" /></g>, '5 «Б» — чемпион!', 1)}
+    {pol(380, 50, -3, <g><rect width={130} height={120} fill="#2A3A5A" /><circle cx={100} cy={30} r={16} fill="#F4F0D8" />{Array.from({ length: 14 }, (_, k) => <circle key={k} cx={(k * 37) % 130} cy={(k * 53) % 90} r={1.6} fill="#fff" />)}</g>, 'звёзды', 2)}
+    {/* билет и стикеры */}
+    <g transform="translate(60,250) rotate(5)"><rect width={180} height={70} rx={6} fill="#F4C542" /><path d="M140,0 L140,70" stroke="#C89A2A" strokeWidth={3} strokeDasharray="6 4" /><FT mw={120} x={14} y={30} fontFamily="Int" fontWeight={800} fontSize={18} fill="#5A3A10">КИНО</FT><FT mw={120} x={14} y={54} fontFamily="Int" fontSize={14} fill="#5A3A10">ряд 7 · место 12</FT><circle cx={90} cy={-2} r={7} fill="#2A7AD8" /></g>
+    <g transform="translate(280,240) rotate(-4)"><rect width={110} height={110} fill="#9AE0A8" /><FT mw={96} x={10} y={36} fontFamily="HandC, HandL" fontSize={22} fill="#1A4A2A">алгебра</FT><FT mw={96} x={10} y={66} fontFamily="HandC, HandL" fontSize={22} fill="#1A4A2A">№ 214!!</FT><circle cx={55} cy={2} r={7} fill="#E8323A" /></g>
+    <g transform="translate(420,250) rotate(7)"><rect width={110} height={130} fill="#F4F4F8" /><path d="M10,20 h90 M10,40 h80 M10,60 h90 M10,80 h60" stroke="#8A8AA0" strokeWidth={4} /><FT mw={96} x={10} y={115} fontFamily="Int" fontWeight={700} fontSize={14} fill="#2A2A3A">расписание</FT><circle cx={55} cy={2} r={7} fill="#F4C542" /></g>
+    {/* постер справа */}
+    <g transform="translate(600,0)"><rect width={300} height={420} rx={4} fill="#1E2A4A" /><circle cx={150} cy={170} r={90} fill="#F4F4F4" /><path d="M150,110 l40,30 l-15,48 h-50 l-15,-48Z" fill="#1A1A1E" />
+      {[[150, 80, 0], [232, 150, 72], [200, 250, 144], [100, 250, 216], [68, 150, 288]].map(([x, y], k) => <path key={k} d={`M${x - 14},${y} l14,-10 l14,10 l-5,16 h-18Z`} fill="#1A1A1E" opacity={.9} />)}
+      <path d="M40,300 Q150,280 260,300" stroke="#E8323A" strokeWidth={10} fill="none" /><FT mw={260} x={150} y={360} textAnchor="middle" fontFamily="Int" fontWeight={900} fontSize={44} fill="#F4C542">ФУТБОЛ</FT><FT mw={260} x={150} y={398} textAnchor="middle" fontFamily="Int" fontWeight={700} fontSize={20} fill="#C8D0E8">школьная лига · 2019</FT></g>
+  </g>; };
+
+// ── стеллажи библиотеки (1600×1040): 4 полки, корешки разной высоты и цвета, лежачие стопки, таблички разделов ──
+export const Shelves: React.FC = () => { const cs = ['#8A2A2A', '#2A4A7A', '#3A6A3A', '#C89A3A', '#5A3A6A', '#2A2A30', '#B85A2A', '#E8E0D0', '#4A6A8A', '#7A5A3A'];
+  return <g><rect width={1600} height={1040} fill="#5A3A22" />{[0, 1, 2, 3].map(r => { const y0 = 30 + r * 250; let x = 30; const books: React.ReactNode[] = []; let k = r * 31;
+    while (x < 1560) { k++; const lying = k % 17 === 0; if (lying) { for (let j = 0; j < 4; j++) books.push(<rect key={k + '-' + j} x={x} y={y0 + 200 - (j + 1) * 26} width={150} height={24} rx={2} fill={cs[(k + j) % 10]} />); x += 170; continue; }
+      const w = 22 + (k * 7) % 20, h = 150 + (k * 13) % 50, c = cs[(k * 3) % 10];
+      books.push(<g key={k}><rect x={x} y={y0 + 200 - h} width={w} height={h} rx={2} fill={c} /><rect x={x + 3} y={y0 + 214 - h} width={w - 6} height={6} fill="#E8C878" opacity={.7} /><rect x={x + 3} y={y0 + 182} width={w - 6} height={4} fill="#E8C878" opacity={.5} /><rect x={x} y={y0 + 200 - h} width={4} height={h} fill="#fff" opacity={.12} /></g>);
+      x += w + 2 + ((k % 9 === 0) ? 30 : 0); }
+    return <g key={r}><rect x={0} y={y0 - 20} width={1600} height={250} fill="#3A2414" />{books}<rect x={0} y={y0 + 200} width={1600} height={26} fill="#7A5232" /><rect x={0} y={y0 + 200} width={1600} height={6} fill="#9A7252" /></g>; })}
+    {[0, 400, 800, 1200, 1580].map(x => <rect key={x} x={x} y={0} width={20} height={1040} fill="#6A4428" />)}
+    {[['ФИЗИКА', 200], ['МАТЕМАТИКА', 600], ['IT · КОДИНГ', 1000], ['ӘДЕБИЕТ', 1400]].map(([t, x]) => <g key={t as string}><rect x={(x as number) - 90} y={4} width={180} height={34} rx={6} fill="#F4ECD8" /><FT mw={170} x={x as number} y={29} textAnchor="middle" fontFamily="Int" fontWeight={800} fontSize={20} fill="#3A2414">{t}</FT></g>)}</g>; };
+
+// ── вещи на парте (v7, «парты пустые»): у каждого места свой набор — тетрадь открытая/закрытая, учебник, пенал, линейка, бутылка. 1240×520 (1 px = 1 мм) ──
+export const DeskStuff: React.FC<{ seed: number }> = ({ seed }) => { const cs = ['#2A6AB0', '#C83A3A', '#3A8A5A', '#E8A030', '#7A4AA0', '#2A2A30'];
+  const side = (x0: number, k: number) => { const c = cs[k % 6], c2 = cs[(k + 2) % 6]; const open = k % 3 !== 1;
+    return <g transform={`translate(${x0},0)`}>
+      {open ? <g transform={`translate(70,150) rotate(${(k % 5) - 2})`} filter="url(#dsS)"><rect width={330} height={200} fill="#FAFBF8" /><rect x={163} width={4} height={200} fill="#D8DCE0" />
+        {Array.from({ length: 12 }, (_, i) => <line key={i} x1={10} y1={22 + i * 15} x2={320} y2={22 + i * 15} stroke="#B8D0E8" strokeWidth={1.2} />)}
+        {Array.from({ length: 5 + k % 4 }, (_, i) => <path key={i} d={`M${18 + (i > 5 ? 170 : 0)},${30 + (i % 6) * 15} l${60 + ((i * 37 + k * 13) % 80)},0`} stroke="#1D3FA8" strokeWidth={2.4} strokeLinecap="round" opacity={.75} />)}</g>
+        : <g transform={`translate(90,170) rotate(${3 - k % 4})`} filter="url(#dsS)"><rect width={170} height={210} rx={3} fill={c} /><rect x={20} y={30} width={130} height={40} fill="#fff" opacity={.85} /><path d="M30,46 h100 M30,58 h70" stroke="#555" strokeWidth={3} /></g>}
+      <g transform={`translate(${open ? 420 : 300},${120 + (k % 3) * 30}) rotate(${(k * 7) % 14 - 7})`} filter="url(#dsS)"><rect width={150} height={210} rx={4} fill={c2} /><rect width={14} height={210} fill="#000" opacity={.2} /><rect x={24} y={24} width={110} height={70} rx={4} fill="#fff" opacity={.3} /></g>
+      {k % 2 === 0 && <g transform="translate(110,40) rotate(2)" filter="url(#dsS)"><rect width={260} height={60} rx={26} fill={cs[(k + 4) % 6]} /><rect y={26} width={260} height={8} fill="#000" opacity={.2} /></g>}
+      {k % 3 === 0 && <g transform="translate(330,420) rotate(-6)" filter="url(#dsS)"><rect width={240} height={34} fill="#E8E0A0" opacity={.9} />{Array.from({ length: 24 }, (_, i) => <line key={i} x1={i * 10} y1={0} x2={i * 10} y2={i % 5 ? 10 : 18} stroke="#333" strokeWidth={1.5} />)}</g>}
+      {k % 4 === 1 && <g transform="translate(470,60)" filter="url(#dsS)"><circle r={34} fill="#9AD0F0" opacity={.85} /><circle r={20} fill="#3A7AC8" /></g>}
+      <g transform={`translate(${300 + (k % 3) * 40},${400 - (k % 2) * 30}) rotate(${-30 + k * 11})`}><rect width={140} height={10} rx={5} fill={cs[(k + 1) % 6]} /><path d="M140,0 l14,5 l-14,5Z" fill="#E8D8B0" /></g></g>; };
+  return <g><defs><filter id="dsS" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="-6" dy="6" stdDeviation="4" floodColor="#2A1608" floodOpacity=".4" /></filter></defs>{side(0, seed)}{side(620, seed * 3 + 1)}</g>; };

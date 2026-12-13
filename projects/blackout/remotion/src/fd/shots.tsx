@@ -18,6 +18,7 @@ import { Scene3, CamT, cam2, person, El, group, box, rect, Face3, V3, plane } fr
 import { Classroom, Kid, RD } from './classroom';
 import { talking } from './timeline.mjs';
 import { DeskTop } from './shots6';
+import { Backpack, bagS } from './bag';
 export type ShotP = { t: number; T: number; dur: number };
 export const ease = (t: number, a: number, b: number) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
 export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -44,6 +45,12 @@ export const seatAct = (seed: number, T: number, expr: Expr): any => { const ph 
       : v === 2 ? [{ hand: [-210, 140 + b * 20], pose: 'point_side' }, { hand: [45, 380 + b * 15], pose: 'open_palm' }]
       : [{ hand: [-30, -20 + b * 20], pose: 'open_palm' }, { hand: [105, 285], pose: 'relaxed' }];
     return { arms, tilt: sh + (v === 2 ? -4 : 3), lean: .15 + b * .2 }; }
+  // v7 («ученики пустоватые, без действий»): кто-то тянет руку, шепчется с соседом, подпёр щёку, листает учебник
+  const v2 = seed % 10;
+  if (v2 === 6) return { arms: [{ hand: [-60 + w * 6, -330], pose: 'open_palm' }, { hand: [90, 290], pose: 'relaxed' }], tilt: -3, hx: .1 };
+  if (v2 === 7) return { arms: [{ hand: [-30, 40], pose: 'open_palm' }, { hand: [100, 300], pose: 'relaxed' }], hx: .7, talk: Math.sin(T * 3 + ph) > 0, tilt: 6, look: [.8, 0] };
+  if (v2 === 8) return { arms: [{ hand: [10, 90], pose: 'fist' }, { hand: [100, 300], pose: 'relaxed' }], tilt: 7, look: [-.3, .3], expr: 'neutral' };
+  if (v2 === 9) return { arms: [{ hand: [-90, 290], pose: 'relaxed' }, { hand: [60 + Math.abs(Math.sin(T * 1.3 + ph)) * 60, 250], pose: 'pinch' }], look: [.2, .8] };
   const v = seed % 6; const arms = v === 0 ? [{ hand: [-95, 275], pose: 'relaxed' }, { hand: [55 + Math.sin(T * 13 + ph) * 14, 255], pose: 'pinch', item: PEN }]
     : v === 1 ? [{ hand: [-100, 285], pose: 'relaxed' }, { hand: [18, 75 + w * 6], pose: 'fist' }]
     : v === 2 ? [{ hand: [-112, 285], pose: 'relaxed' }, { hand: [108, 292], pose: 'open_palm' }]
@@ -53,10 +60,8 @@ export const seatAct = (seed: number, T: number, expr: Expr): any => { const ph 
   return { arms, tilt: w * 2 }; };
 
 // рюкзак: в руке (единицы Person) и на стуле/полу (мир)
-export const BagSvg: React.FC<{ c?: string }> = ({ c = '#7A2A30' }) => <g><rect x={-95} y={-40} width={190} height={240} rx={40} fill={c} /><rect x={-70} y={80} width={140} height={100} rx={22} fill="#00000030" />
-  <path d="M-60,-40 Q0,-110 60,-40" stroke="#3A1A1A" strokeWidth={16} fill="none" /><rect x={-95} y={20} width={190} height={14} fill="#4A1A1E" /><circle cx={0} cy={130} r={8} fill="#D8C070" /></g>;
-const bag3 = (x: number, y: number, z: number, c = '#7A2A30'): El => group([x, y + .2, z], [...box(x - .16, x + .16, y, y + .38, z - .08, z + .08, { top: '#5A1E22', front: c, side: '#5E2024' }),
-  rect('z', z - .081, x - .1, x + .1, y + .05, y + .2, '#5E2024')] as any);
+export const BagSvg: React.FC<{ c?: string }> = ({ c = '#7A2A30' }) => <g transform="translate(0,190) scale(.8)"><Backpack c={c} /></g>;
+const bag3 = (x: number, y: number, z: number, c = '#7A2A30'): El => bagS([x, y, z], c, .42, { lean: y > .1 ? 0 : -6 });
 
 // ── 3. Новенький: (а) с задних парт — учительница и Нурсултан у доски, класс хихикает; (б) спереди — Диас убирает рюкзак со стула, Нурсултан садится ──
 // v3 (разбор №4): рюкзак лежит на соседнем стуле → Диас берёт его за лямку, переносит на пол со своей стороны; камера ближе и сбоку
@@ -181,9 +186,9 @@ export const DProm: React.FC<ShotP> = ({ t, T }) => { if (t > 4.7) return <DPorc
     return [person(a, [x + r, 0, z], { t, h: 1.72, face: 180, seed: i, props: () => ({ expr: 'smile', L: { dark: .45, rim: '#ff9ac8' }, arms: aA, tilt: sw * .15 }) }), person(b, [x + r + .05, 0, z + .35], { t, h: 1.62, face: 0, seed: i + 1, props: () => ({ expr: v === 2 ? 'grin' : 'smile', L: { dark: .45, rim: '#9ad8ff' }, arms: aB, tilt: -sw * .15 }) })]; };
   const els: El[] = [...Hall(t), ...dance('c4', 'c1', -2.0, 7.9, 1), ...dance('tour1', 'g5', 1.7, 8.8, 3), ...dance('clerk', 'c3', -.9, 10.6, 5), ...dance('waiter', 'g3', 2.6, 11.4, 7), ...dance('g1', 'c2', -2.9, 10.2, 9),
     // v3: обратный план — у задней стены одноклассники с пуншем, не пусто
-    ...(B ? [person('g4', [-3.4, 0, 1.4], { t, h: 1.7, face: 30, seed: 4, props: () => ({ expr: 'smile', L: { dark: .4, rim: '#ffd9a0' }, arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [60, 300], pose: 'cup_grip', item: 'cup' }] }) }),
-      person('g6', [-2.6, 0, 1.3], { t, h: 1.62, face: -20, seed: 6, props: () => ({ expr: 'grin', L: { dark: .4, rim: '#ffd9a0' }, arms: [{ hand: [-30, 80 + Math.sin(t * 9) * 10], pose: 'open_palm' }, { hand: [100, 560], pose: 'relaxed' }] }) }),
-      person('c4', [1.9, 0, 1.6], { t, h: 1.72, face: 10, seed: 8, props: () => ({ expr: 'smile', L: { dark: .4, rim: '#ffd9a0' }, arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [120, 120], pose: 'phone_grip', item: 'phone' }] }) })] : []),
+    ...(B ? [person('k2P', [-3.4, 0, 1.4], { t, h: 1.7, face: 30, seed: 4, props: () => ({ expr: 'smile', L: { dark: .4, rim: '#ffd9a0' }, arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [60, 300], pose: 'cup_grip', item: 'cup' }] }) }),
+      person('k3P', [-2.6, 0, 1.3], { t, h: 1.62, face: -20, seed: 6, props: () => ({ expr: 'grin', L: { dark: .4, rim: '#ffd9a0' }, arms: [{ hand: [-30, 80 + Math.sin(t * 9) * 10], pose: 'open_palm' }, { hand: [100, 560], pose: 'relaxed' }] }) }),
+      person('k4P', [1.9, 0, 1.6], { t, h: 1.72, face: 10, seed: 8, props: () => ({ expr: 'smile', L: { dark: .4, rim: '#ffd9a0' }, arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [120, 120], pose: 'phone_grip', item: 'phone' }] }) })] : []),
     person('aruP', [.75, 0, 6.6], { t, h: 1.64, face: 180, seed: 2, props: () => ({ expr: B && t > 3.4 ? 'sad' : 'hope', look: [-.15, 0], hx: -.2, L: { dark: .3, rim: '#ffd9a0' } }) }),
     person('diasP', [-.55, 0, lerp(3.4, 3.75, step)], { t, h: 1.78, face: 0, seed: 1, props: (back: boolean) => back ? { expr: 'worried', L: { dark: .45, rim: '#ffd9a0' } } : ({ expr: 'worried', L: { dark: .45, rim: '#ffd9a0' }, hx: B ? lerp(0, .55, give) : 0, look: B ? [lerp(0, .6, give), .2] : [0, 0],
       arms: [{ hand: [lerp(-130, -330, give), lerp(310, 300, give)], pose: handed ? 'open_palm' : 'cup_grip', item: handed ? undefined : 'cup' }, { hand: [125, 330], pose: 'cup_grip', item: 'cup' }] }) }),
@@ -191,8 +196,14 @@ export const DProm: React.FC<ShotP> = ({ t, T }) => { if (t > 4.7) return <DPorc
       arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [lerp(100, 220, give), lerp(560, 310, give)], pose: handed ? 'cup_grip' : give > .5 ? 'open_palm' : 'relaxed', item: handed ? 'cup' : undefined }] }) })];
   return <AbsoluteFill><Svg bg="#120c18"><Scene3 cam={cam} els={[...els, ...(!B ? [plane([-1.75, 3.55, 13.68], [1.75, 3.55, 13.68], [-1.75, 3.05, 13.68], 1200, 171, <g><FT mw={1120} x={600} y={110} textAnchor="middle" fontFamily="Rub" fontWeight={800} fontSize={44} fill="#8A1420">ВЫПУСК 2024 · ЖОЛДАРЫҢ АШЫҚ БОЛСЫН!</FT></g>)] : [])]} /></Svg><Title t={t} a={.1} b={1.8} top={200}>ВЫПУСКНОЙ · 2024</Title></AbsoluteFill>; };
 
-const DPorch: React.FC<{ t: number }> = ({ t }) => { const cam: CamT = cam2(-.4, 1.1, 23.5, 0, lerp(260, 280, t / 2), { front: 5 });
-  const els: El[] = [...SchoolYard(t + 30, { wet: 0, dawn: 1 }), walker('aruP', [lerp(-.6, -.2, t / 2), 0, lerp(25.5, 23.2, t / 2)], t, 180, 1.3, { h: 1.64, L: { dark: .45, rim: '#ffb08a' }, expr: 'sad', seed: 2 })];
+const DPorch: React.FC<{ t: number }> = ({ t }) => { const cam: CamT = cam2(lerp(-.25, -.1, t / 2), 1.5, 24.6, 0, lerp(300, 325, t / 2), { front: 5, D: 7, tilt: 3, cy: 1100 });
+  // v7: не пустой кадр — она выходит одна на рассвете, в дверях остался Диас со стаканами (не пошёл); шарики у крыльца
+  const DL = { dark: .45, rim: '#ffb08a' };
+  const els: El[] = [...SchoolYard(t + 30, { wet: 0, dawn: 1 }), walker('aruP', [lerp(-.5, -.1, t / 2), 0, lerp(25.0, 23.0, t / 2)], t, 180, 1.3, { h: 1.64, L: DL, expr: 'sad', seed: 2, arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [110, 520], pose: 'fist', item: <Flowers />, itemUpright: true }] }),
+    rect('z', 29.93, .2, 1.3, 0, 2.2, '#4A2E1E', { layer: 1 }), rect('z', 29.92, .3, 1.2, 0, 2.1, '#FFD9A0', { layer: 1 }), { k: 'f', pts: [[.0, 0, 29.9], [1.5, 0, 29.9], [1.5, 2.4, 29.9], [.0, 2.4, 29.9]], fill: '#FFC870', o: .35, blur: 30, add: true, layer: 2 } as any,
+    person('diasP' as any, [.75, 0, 29.6], { t, h: 1.82, face: 180, seed: 1, props: () => ({ expr: 'sad', L: { dark: .7, rim: '#ffb08a' }, look: [-.4, .1], hx: -.3, arms: [{ hand: [-90, 330], pose: 'cup_grip', item: <rect x={-16} y={-40} width={32} height={46} rx={4} fill="#E8E4F0" /> }, { hand: [90, 330], pose: 'cup_grip', item: <rect x={-16} y={-40} width={32} height={46} rx={4} fill="#E8E4F0" /> }] }) }),
+    ...[[-1.25, '#F4C542'], [-1.1, '#FFFFFF'], [1.1, '#E84A6A'], [1.3, '#8AC8FF']].map(([x, c], i) => ({ k: 's', at: [x as number, 0, 25.6], h: 1.8, node: (ppm: number, X: number, Y: number) => { const k = ppm / 100, sw = Math.sin(t * 2 + i) * 6 * k;
+      return <g><path d={`M${X},${Y} Q${X + sw},${Y - 90 * k} ${X + sw * 1.5},${Y - 150 * k}`} stroke="#E8E4DC" strokeWidth={1.5 * k} fill="none" /><ellipse cx={X + sw * 1.5} cy={Y - 170 * k} rx={16 * k} ry={20 * k} fill={c as string} /><ellipse cx={X + sw * 1.5 - 5 * k} cy={Y - 176 * k} rx={4 * k} ry={6 * k} fill="#fff" opacity={.5} /></g>; } } as any))];
   return <Svg bg="#E8A88A"><defs><linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3A4A7A" /><stop offset=".6" stopColor="#E8988A" /><stop offset="1" stopColor="#FFD8A0" /></linearGradient></defs>
     <rect width={1080} height={1920} fill="url(#dawn)" /><Scene3 cam={cam} els={els} /></Svg>; };
 
@@ -228,7 +239,7 @@ export const standLaugh = (seed: number, T: number): any => { const b = Math.abs
   return { arms, tilt: Math.sin(T * 17 + seed) * 3 + (v === 0 ? 5 : 0), lean: .1 + b * .2 }; };
 export const DAtrium: React.FC<ShotP> = ({ t: t0, T }) => { if (t0 < 1.5) { const cam: CamT = cam2(0, 7, 34, 0, lerp(95, 102, t0 / 1.5), { front: 26, D: 40 });
     // v5c: фасад нарисован кодом (vista.tsx; картинки с.1 пользователь отверг), студенты идут по площади
-    const pc: CamT = cam2(0, 1.0, 14, 0, 130, { front: 9, cy: 1430 }); const els: El[] = [walker('c1', [-2.6, 0, 17], t0, 0, 1.6, { h: 1.66, seed: 5 , L: EVE }), walker('c4', [2.4, 0, 15.5 - t0 * .8], t0, 180, 1.8, { h: 1.78, seed: 6 , L: EVE }), walker('g5', [.6, 0, 12.6 + t0 * .7], t0, 0, 1.7, { h: 1.62, seed: 7 , L: EVE }), walker('g2', [-1.5, 0, 11.4 + t0 * .6], t0, 0, 1.5, { h: 1.6, seed: 8 , L: EVE })];
+    const pc: CamT = cam2(0, 1.0, 14, 0, 130, { front: 9, cy: 1430 }); const els: El[] = [walker('s1', [-2.6, 0, 17], t0, 0, 1.6, { h: 1.66, seed: 5 , L: EVE }), walker('s2', [2.4, 0, 15.5 - t0 * .8], t0, 180, 1.8, { h: 1.78, seed: 6 , L: EVE }), walker('s3', [.6, 0, 12.6 + t0 * .7], t0, 0, 1.7, { h: 1.62, seed: 7 , L: EVE }), walker('s4', [-1.5, 0, 11.4 + t0 * .6], t0, 0, 1.5, { h: 1.6, seed: 8 , L: EVE })];
     const z = lerp(1.0, 1.06, t0 / 1.5);
     return <AbsoluteFill><Svg bg="#0e1424"><g transform={`translate(540,1100) scale(${z}) translate(-540,-1100)`}><KbtuDusk t={t0} /></g><Scene3 cam={pc} els={els} /><Leaves t={t0} n={10} /></Svg><Title t={t0} a={.2} b={1.5} top={200}>КБТУ · ТОЛЕ БИ · 2024</Title></AbsoluteFill>; }
   const t = t0 - 1.5; const A = t < 1.35, B = !A && t < 3.4, C = t >= 3.4; const quiet = ease(t, 3.4, 4.0);
@@ -240,9 +251,9 @@ export const DAtrium: React.FC<ShotP> = ({ t: t0, T }) => { if (t0 < 1.5) { cons
   const diasArms = C ? [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [lerp(150, 70, quiet), lerp(150, 330, quiet)], pose: quiet > .5 ? 'fist' : 'open_palm' }]
     : [{ hand: [-175 + g * 25, 300 + g * 30], pose: 'presenting' }, { hand: [175 - g * 30, 230 - Math.abs(g) * 70], pose: 'open_palm' }];
   const els: El[] = [...Atrium(t),
-    laugh(0, 'beka', [-.9, 0, 4.3], 140, 1.8), laugh(1, 'alik', [1.0, 0, 4.4], 220, 1.77), laugh(2, 'c1', [-.75, 0, 3.3], 30, 1.66), laugh(3, 'c3', [.8, 0, 3.4], -30, 1.62),
+    laugh(0, 'beka', [-.9, 0, 4.3], 140, 1.8), laugh(1, 'alik', [1.0, 0, 4.4], 220, 1.77), laugh(2, 's1', [-.75, 0, 3.3], 30, 1.66), laugh(3, 's3', [.8, 0, 3.4], -30, 1.62),
     person('dias', [.05, 0, 4.6], { t, h: 1.82, face: C ? 0 : 180, seed: 1, props: () => ({ expr: C ? 'worried' : 'grin', talk: A, L: DL, hx: C ? .15 : 0, look: C ? [.1, -.2] : [0, 0], tilt: A ? g * 3 : 0, arms: diasArms }) }),
-    walker('g4', [-1.9, lerp(0, 1.2, (t % 3) / 3), lerp(16, 18, (t % 3) / 3)], t, 0, 1.6, { h: 1.62, seed: 8 }), walker('c2', [2.0, lerp(1.4, .2, (t % 3) / 3), lerp(18.3, 16.3, (t % 3) / 3)], t, 180, 1.6, { h: 1.7, seed: 9 }),
+    walker('s4', [-1.9, lerp(0, 1.2, (t % 3) / 3), lerp(16, 18, (t % 3) / 3)], t, 0, 1.6, { h: 1.62, seed: 8 }), walker('s2', [2.0, lerp(1.4, .2, (t % 3) / 3), lerp(18.3, 16.3, (t % 3) / 3)], t, 180, 1.6, { h: 1.7, seed: 9 }),
     person('aru', [.75, .68, 17.0], { t, h: 1.66, face: 180, seed: 2, props: () => ({ expr: 'smile', talk: talking('aru', T), L: DL, hx: -.1, arms: [{ hand: [-180, Math.sin(t * 9) * 40 - 120], pose: 'open_palm' }, { hand: [100, 560], pose: 'relaxed' }] }) })];
   return <Svg bg="#E8E0D0"><Scene3 cam={cam} els={[...els, ...(B ? [plane([-2.1, 5.2, 21.97], [2.1, 5.2, 21.97], [-2.1, 4.2, 21.97], 840, 200, <g>
     <FT mw={800} x={420} y={80} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={56} fill="#FFC850">ДОБРО ПОЖАЛОВАТЬ</FT><FT mw={800} x={420} y={160} textAnchor="middle" fontFamily="JBM" fontWeight={700} fontSize={48} fill="#8FD0FF">1 КУРС · 2024</FT></g>)] : [])]} /></Svg>; };
@@ -298,10 +309,9 @@ export const DYard: React.FC<ShotP> = ({ t }) => { const cam: CamT = cam2(-.5, 1
     <Title t={t} a={.3} b={2.4} top={200}>ОКТЯБРЬ · ЛИВЕНЬ</Title></AbsoluteFill>; };
 
 // ── 3. Класс, утро: на парте — зонт и жёлтая записка «Спасибо, Диас 🙂»; он прячет её в пенал и улыбается, она у окна — тоже ──
-export const DNote: React.FC<ShotP> = ({ t, T }) => { if (t < 1.7) { const cam: CamT = { x: -.2, y: 1.32, z: lerp(3.78, 3.84, t / 1.7), yaw: 0, pitch: -60, f: 1050, cy: 760 };
+export const DNote: React.FC<ShotP> = ({ t, T }) => { if (t < 1.7) { const cam: CamT = { x: lerp(-.02, .02, t / 1.7), y: lerp(1.26, 1.22, t / 1.7), z: lerp(3.98, 4.02, t / 1.7), yaw: 0, pitch: -64, f: lerp(1350, 1420, t / 1.7), cy: 760 };
     // v6 (2026-12-13, отзыв): тетрадь заполнена, ручка, рюкзак у парты, зонт как настоящий, к зонту — шоколадка, записка с ладонь
-    return <AbsoluteFill><Svg bg="#3a2418"><Scene3 cam={cam} els={[...Classroom(t, []), plane([.0, .02, 4.06], [.36, .02, 4.06], [.0, .02, 3.78], 360, 280, <g transform="translate(180,140) rotate(-12)"><rect x={-120} y={-95} width={240} height={190} rx={60} fill="#2A4A7A" /><rect x={-80} y={-10} width={160} height={90} rx={26} fill="#22406A" stroke="#1A2E50" strokeWidth={4} />
-        <path d="M-100,-40 Q0,-70 100,-40" stroke="#C8C8D0" strokeWidth={5} fill="none" /><path d="M-60,-95 Q0,-150 60,-95" stroke="#1A2E50" strokeWidth={16} fill="none" /><circle cx={92} cy={-42} r={7} fill="#C8C8D0" /><rect x={-30} y={20} width={60} height={22} rx={6} fill="#F4C542" /></g>), { ...plane([-.62, .772, 4.62], [.62, .772, 4.62], [-.62, .772, 4.1], 1240, 520, <DeskTop />), layer: 2 }]} />
+    return <AbsoluteFill><Svg bg="#3a2418"><Scene3 cam={cam} els={[...Classroom(t, []), bagS([-.5, 0, 4.02], '#7A2A30', .42, { lean: -6 }) /* его красный рюкзак — там же, где в сцене с Нурсултаном */, { ...plane([-.62, .772, 4.62], [.62, .772, 4.62], [-.62, .772, 4.1], 1240, 520, <DeskTop />), layer: 2 }]} />
       <Dust t={t} /></Svg></AbsoluteFill>; }
   const tt = t - 1.7; const cam: CamT = cam2(-1.15, .9, 4.5, 180, lerp(320, 370, tt / 2.5), { front: 1.4, tilt: 14 }); // v3: заметный наезд (videocheck: кадр стоял 2,4 с)
   const kids = K(T, { aruK: { hx: .35, expr: 'smile', look: [.3, .7] }, diasK: { hx: 0, look: [0, .7], expr: 'smile', P: { arms: [{ hand: [-40, 260], pose: 'pinch', item: <Note s={.42} text={false} />, itemUpright: true }, { hand: [96, 300], pose: 'relaxed' }] } } as any }, false);
@@ -312,8 +322,8 @@ export const DNote: React.FC<ShotP> = ({ t, T }) => { if (t < 1.7) { const cam: 
 // В — Нурсултан поднимает мокрую шапку: «Забей. Мне не привыкать.», Диас опускает глаза
 const HatHeld: React.FC = () => <g transform="translate(-55,-18)"><BeanieItem /></g>;
 export const DTease: React.FC<ShotP> = ({ t, T }) => { const DRY = { dark: .15, rim: '#f4e8d0' }; const P = t < 1.5 ? 0 : t < 2.2 ? 1 : 2;
-  const cam: CamT = P === 0 ? cam2(.3, 1.1, 11.3, 0, lerp(380, 400, t / 1.5), { front: 1.4 })
-    : P === 1 ? { x: -.6, y: .6, z: 9.75, yaw: 0, pitch: -22, f: 1600, cy: 900 } : cam2(.25, 1.1, 11.4, 0, lerp(370, 410, (t - 2.2) / 2.6), { front: 1.8 });
+  const cam: CamT = P === 0 ? cam2(.3, 1.15, 11.6, 0, lerp(360, 385, t / 1.5), { front: 2.4, D: 6, tilt: 6 })
+    : P === 1 ? { x: -.6, y: .6, z: 9.75, yaw: 0, pitch: -22, f: 1600, cy: 900 } : cam2(lerp(.75, .5, (t - 2.2) / 2.6), 1.2, 11.9, 0, lerp(330, 360, (t - 2.2) / 2.6), { front: 3.6, D: 4.8, tilt: 7 }); // v7: из-за плеча Диаса — он на переднем плане, травля в глубине
   const snatch = ease(t, .2, .45), up = ease(t, .45, .8), throwK = ease(t, 1.35, 1.95), fallen = t > 1.95; const shake = Math.sin(t * 11) * 25 * up * (1 - throwK);
   const pick = ease(t, 2.5, 3.0) * (1 - ease(t, 3.2, 3.7)); const has = t > 3.25; const lost = t > .3;
   const hatX = lerp(.1, -.6, throwK), hatY = lerp(1.75, .03, throwK) + Math.sin(throwK * 3.14) * .6;
@@ -325,9 +335,11 @@ export const DTease: React.FC<ShotP> = ({ t, T }) => { const DRY = { dark: .15, 
       arms: P === 0 ? [{ hand: [-100, 560], pose: 'relaxed' }, { hand: nHand, pose: 'open_palm' }] : [{ hand: [-nHand[0], nHand[1]], pose: pick > .5 ? 'fist' : 'relaxed', item: P === 2 && pick > .8 && !has ? <HatHeld /> : undefined, itemUpright: true }, { hand: [100, 560], pose: 'relaxed' }] }) }),
     person('timur', P === 0 ? [.42, 0, 11.2] : [.3, 0, 12.0], { t, h: 1.55, face: 190, seed: 3, props: () => ({ expr: 'grin', L: DRY, hx: -.4, look: [-.4, -.2], tilt: P === 0 ? Math.sin(t * 14) * 3 : 0,
       arms: [{ hand: P === 0 ? tHand : [-100, 560], pose: lost && throwK < .3 && P === 0 ? 'fist' : 'open_palm', item: P === 0 && lost && throwK < .3 ? <HatHeld /> : undefined, itemUpright: true }, { hand: [100, 560], pose: 'relaxed' }] }) }),
-    person('k4', [1.8, 0, 12.0], { t, h: 1.56, face: 200, seed: 7, props: () => ({ expr: 'grin', L: DRY, hx: -.5, arms: [{ hand: [-160, 200], pose: 'point_side' }, { hand: [100, 560], pose: 'relaxed' }] }) }),
-    person('k2', [-1.3, 0, 12.6], { t, h: 1.58, face: 170, seed: 5, props: () => ({ expr: 'grin', L: DRY, hx: .3, arms: [{ hand: [-40, 380], pose: 'open_palm' }, { hand: [30, 80], pose: 'fist' }] }) }),
-    person('diasK', P === 0 ? [.85, 0, 10.9] : [.95, 0, 10.6], { t, h: 1.55, face: 205, seed: 1, props: () => ({ expr: 'sad', L: DRY, hx: P === 2 && t > 3.6 ? -.6 : .4, look: P === 2 && t > 3.6 ? [-.6, .7] : [-.3, .5],
+    person('k4', [.75, 0, 12.45], { t, h: 1.56, face: 200, seed: 7, props: () => ({ expr: 'grin', L: DRY, hx: -.5, arms: [{ hand: [-160, 200], pose: 'point_side' }, { hand: [100, 560], pose: 'relaxed' }] }) }),
+    person('k2', [-1.15, 0, 12.25], { t, h: 1.58, face: 150, seed: 5, props: () => ({ expr: 'grin', L: DRY, hx: .3, arms: [{ hand: [-40, 380], pose: 'open_palm' }, { hand: [30, 80], pose: 'fist' }] }) }),
+    person('k3', [-.35, 0, 12.75], { t, h: 1.55, face: 175, seed: 6, props: () => ({ expr: 'grin', L: DRY, hx: -.2, arms: [{ hand: [-30, 60], pose: 'open_palm' }, { hand: [100, 560], pose: 'relaxed' }] }) }),
+    person('k5', [1.55, 0, 12.0], { t, h: 1.6, face: 230, seed: 8, props: () => ({ expr: 'grin', L: DRY, hx: -.5, arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [120, 300], pose: 'phone_grip', item: 'phone', wrist: -20 }] }) }),
+    person('diasK', P === 0 ? [1.35, 0, 10.5] : [1.2, 0, 10.2], { t, h: 1.55, face: P === 2 ? 140 : 215, seed: 1, props: () => ({ expr: 'sad', L: DRY, hx: P === 2 && t > 3.6 ? -.6 : .4, look: P === 2 && t > 3.6 ? [-.6, .7] : [-.3, .5],
       arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [70, 330], pose: 'fist' }] }) })];
   if (throwK > 0 && !fallen) els.push({ k: 's', at: [hatX, hatY, 11.25], h: .2, node: (ppm: number, x: number, y: number) => <g transform={`translate(${x},${y}) scale(${ppm / 700}) rotate(${throwK * 400})`}><BeanieItem /></g> } as any);
   if (fallen && !(P === 2 && pick > .8)) { const sp = ease(t, 1.95, 2.4); els.push(group([-.6, .02, 11.15], [rect('y', .015, -.74, -.46, 11.05, 11.25, '#9A6020'), rect('y', .016, -.7, -.5, 11.09, 11.21, '#B8782A'),
@@ -346,7 +358,7 @@ export const DEcho: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.8, 4.0);
 const ArbatWide: React.FC<{ t: number }> = ({ t }) => { const pc: CamT = cam2(0, 1.0, 12, 0, 230, { front: 7, cy: 1290 });
   // Диас со спины идёт через улицу к кофейне (она на дальнем фасаде), навстречу — прохожий с зонтом
   const els: El[] = [walker('dias', [lerp(-.6, -.1, t / 1.2), 0, lerp(9.6, 10.4, t / 1.2)], t, 0, 1.5, { h: 1.82, L: WET, expr: 'sad', arms: [{ hand: [-110, 560], pose: 'fist', item: <g transform="rotate(170)"><Flowers /></g> }, { hand: [100, 560], pose: 'relaxed' }] }),
-    walker('c4', [1.05, 0, 11.2 - t * .5], t, 180, 1.7, { h: 1.76, seed: 6, L: WET, arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [60, 250], pose: 'fist', item: <Umbrella />, itemUpright: true }] })];
+    walker('s2', [1.05, 0, 11.2 - t * .5], t, 180, 1.7, { h: 1.76, seed: 6, L: WET, arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [60, 250], pose: 'fist', item: <Umbrella />, itemUpright: true }] })];
   return <Svg bg="#0e1220"><g transform={`translate(540,1200) scale(${lerp(1.0, 1.04, t / 1.2)}) translate(-540,-1200)`}><ArbatFront t={t} /></g>
     <Scene3 cam={pc} els={els} /><Rain t={t} n={220} o={.6} /></Svg>; };
 export const DArbat: React.FC<ShotP> = ({ t, T }) => { if (t > 5.0) return <DCafe t={t - 5.0 + 3.6} T={T} dur={4.8} />;

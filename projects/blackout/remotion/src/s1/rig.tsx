@@ -8,7 +8,7 @@ import { PROBE, probeLog, effOpacity, rectOf, TextProbe, scanTexts } from '../pr
 import { blink, clamp, lerp, mix, noise } from '../anim';
 import { ArmRig, ArmSpec } from './arm';
 
-export type Who = 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'mama' | 'alish' | 'drv' | 'c1' | 'c2' | 'c3' | 'c4' | 'babu' | 'thief' | 'tour1' | 'tour2' | 'cond' | 'kid' | 'clerk' | 'waiter' | 'dad' | 'wash' | 'melon' | 'diasK' | 'aruK' | 'nurK' | 'timur' | 'teach' | 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'k6' | 'diasP' | 'aruP' | 'nurP' | 'nurKb' | 'nurPb';
+export type Who = 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'mama' | 'alish' | 'drv' | 'c1' | 'c2' | 'c3' | 'c4' | 'babu' | 'thief' | 'tour1' | 'tour2' | 'cond' | 'kid' | 'clerk' | 'waiter' | 'dad' | 'wash' | 'melon' | 'diasK' | 'aruK' | 'nurK' | 'timur' | 'teach' | 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'k6' | 'diasP' | 'aruP' | 'nurP' | 'nurKb' | 'nurPb' | 'timurP' | 'k1P' | 'k2P' | 'k3P' | 'k4P' | 'k5P' | 'k6P' | 's1' | 's2' | 's3' | 's4';
 export type Expr = 'neutral' | 'smile' | 'grin' | 'worried' | 'shock' | 'focus' | 'sad' | 'hope' | 'annoyed';
 export type Light = { dark?: number; tv?: number; rim?: string; dir?: [number, number] };
 type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean; adult?: boolean;
@@ -73,6 +73,19 @@ export const LOOKS: Record<Who, LookT> = {
   nurP: { skin: '#B5784E', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 104, jaw: .95, adult: true, style: 'buzz', hat: 'beanie', top: '#3E4A3A', top2: '#E8E4DA', sleeve: 'long', pants: '#2E3440', shoe: '#111', sole: '#000' },
   nurPb: { skin: '#B5784E', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 104, jaw: .95, adult: true, style: 'buzz', top: '#3E4A3A', top2: '#E8E4DA', sleeve: 'long', pants: '#2E3440', shoe: '#111', sole: '#000' }, // v3: выпускной — без шапки
   anchor: { skin: '#F2CDAE', hair: '#241418', hair2: '#6A3A40', iris: '#4A2A1A', sw: 100, jaw: .8, fem: true, top: '#1E2A44', top2: '#EFE6DA', sleeve: 'long', pants: '#1E2A44', shoe: '#1A1416', sole: '#1A1416' },
+  // филлер Диаса (2026-12-13): выпускники = те же одноклассники повзрослевшие (k*P, timurP); студенты КБТУ s1–s4 — только для филлера.
+  // Людей из других серий (c1–c4, g1–g6 и т.д.) в филлер не брать — проверка scripts/castcheck.mjs.
+  timurP: { skin: '#E8BC94', hair: '#2A1A10', hair2: '#7A5030', iris: '#3A2414', sw: 112, jaw: .84, adult: true, style: 'spiky', top: '#2A2E3A', top2: '#F4F2EC', sleeve: 'long', pants: '#2A2E3A', shoe: '#111', sole: '#000' },
+  k1P: { skin: '#F0C8A4', hair: '#1A1210', hair2: '#5A3A24', iris: '#2A1A10', sw: 92, jaw: .7, fem: true, glam: true, style: 'braid', top: '#3A7AC8', top2: '#DDEBFA', sleeve: 'short', pants: '#3A7AC8', shoe: '#E8E0D8', sole: '#B8B0A8' },
+  k2P: { skin: '#D8A47C', hair: '#120E0C', hair2: '#4A3424', iris: '#2A1A10', sw: 116, jaw: .86, adult: true, style: 'buzz', glasses: true, top: '#F4F2EC', top2: '#1E2E52', sleeve: 'long', pants: '#22262E', shoe: '#111', sole: '#000' },
+  k3P: { skin: '#EAC09A', hair: '#2A1610', hair2: '#7A4A2A', iris: '#3A2414', sw: 92, jaw: .72, fem: true, glam: true, top: '#C83A5A', top2: '#F8DDE4', sleeve: 'short', pants: '#C83A5A', shoe: '#F4E8E0', sole: '#C8B8B0' },
+  k4P: { skin: '#C8926A', hair: '#1A1412', hair2: '#3A2A20', iris: '#2A1A10', sw: 114, jaw: .9, adult: true, top: '#3A4A3A', top2: '#E8E4DA', sleeve: 'long', pants: '#2A2E2A', shoe: '#111', sole: '#000' },
+  k5P: { skin: '#F2D2B4', hair: '#0E0A0C', hair2: '#4A3A44', iris: '#2A1A10', sw: 90, jaw: .72, fem: true, glam: true, top: '#E8C060', top2: '#FFF4D0', sleeve: 'short', pants: '#E8C060', shoe: '#F4E8E0', sole: '#C8B8B0' },
+  k6P: { skin: '#E6B892', hair: '#2A1A12', hair2: '#6A4A30', iris: '#3A2414', sw: 110, jaw: .82, adult: true, style: 'spiky', top: '#5A2A3A', top2: '#F4F2EC', sleeve: 'long', pants: '#1E1E26', shoe: '#111', sole: '#000' },
+  s1: { skin: '#ECC4A0', hair: '#3A2214', hair2: '#8A5A34', iris: '#3A2414', sw: 92, jaw: .72, fem: true, style: 'bob', top: '#E8E0D0', top2: '#3A5A7A', sleeve: 'long', pants: '#3A4A6A', shoe: '#F4F4F4', sole: '#C8C8C8' },
+  s2: { skin: '#D8A47C', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 112, jaw: .86, adult: true, style: 'spiky', top: '#2A6A5A', top2: '#E8F4EE', sleeve: 'long', pants: '#22262E', shoe: '#E8E8E8', sole: '#888' },
+  s3: { skin: '#F2D2B4', hair: '#1A1210', hair2: '#5A3A24', iris: '#2A1A10', sw: 94, jaw: .72, fem: true, style: 'braid', top: '#8A4AA0', top2: '#F0E0FF', sleeve: 'long', pants: '#2A2E3E', shoe: '#222', sole: '#111' },
+  s4: { skin: '#C8926A', hair: '#1A1412', hair2: '#4A3424', iris: '#2A1A10', sw: 118, jaw: .92, adult: true, glasses: true, top: '#C86A2A', top2: '#FFE8D0', sleeve: 'long', pants: '#2A2E3A', shoe: '#111', sole: '#000' },
 };
 
 // свет сцены → цвета (свет / тень) и направление на источник

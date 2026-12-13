@@ -1,7 +1,7 @@
 // филлер «Одна галочка»: остальные интерьеры на движке room3 — комната Диаса (ночь), актовый зал (выпускной), атриум КБТУ, кафе на Арбате.
 import React from 'react';
 import { picZ } from './room3';
-import { Kilim, Lights, Dombra, Shelf, Calendar2020, Balloons, PunchTable, PhotoWall, Poster, Ficus, Banner, Ornament, BalloonArch, MicStand, Speaker, SlideScreen, Bouquets, ChairRow, DiscoSpots } from './decor';
+import { TeenWall, Kilim, Lights, Dombra, Shelf, Calendar2020, Balloons, PunchTable, PhotoWall, Poster, Ficus, Banner, Ornament, BalloonArch, MicStand, Speaker, SlideScreen, Bouquets, ChairRow, DiscoSpots } from './decor';
 import { El, V3, rect, box, group, quad, Face3 } from './room3';
 
 const L0 = (f: Face3): Face3 => ({ ...f, layer: 0 });
@@ -18,12 +18,10 @@ export const Bedroom = (t: number): El[] => { const W = 1.7, H = 2.7, D = 3.6; c
   E.push(L0(quad([-.7, .9, D + .23], [.7, .9, D + .23], [.7, 1.25, D + .23], [-.7, 1.1, D + .23], '#141A2E')));
   E.push(...box(-.72, .72, .86, .9, D, D + .25, { top: '#E8E4DC', front: '#CFCBC2', side: '#BDB9B0' }), L0(rect('z', D + .01, -.04, .04, .9, 2.2, '#D8D4CC')));
   E.push(L0(quad([-.7, 2.2, D - .02], [-.3, 2.2, D - .02], [-.35, .7, D - .02], [-.75, .7, D - .02], '#7A2A3A', { o: .9 })), L0(quad([.3, 2.2, D - .02], [.7, 2.2, D - .02], [.75, .7, D - .02], [.35, .7, D - .02], '#7A2A3A', { o: .9 })));
-  // ковёр на левой стене: красный, орнамент
-  E.push(L0(rect('x', -W + .01, .8, 2.6, .6, 2.2, '#8A1E24')), L0(rect('x', -W + .012, .95, 2.45, .75, 2.05, '#B8323A')));
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const z = 1.1 + i * .38, y = .9 + j * .42; E.push(L0(quad([-W + .014, y + .17, z], [-W + .014, y, z + .14], [-W + .014, y - .17 + .34, z + .28], [-W + .014, y + .34, z + .14], '#E8C060', { o: .85 }))); }
+  // v7: ковёр с орнаментом убран («кривые орнаменты — осудят») — на левой стене постер-карта
   // 2D-декор (2026-12-13): за спиной Диаса — ковёр, домбра, гирлянда, полка с медалью, календарь с обведённым 14-м
   const W1 = (x0: number, y0: number, wm: number, wu: number, hu: number, node: React.ReactNode) => picZ(.03, x0, x0 + wm, y0, y0 + wm * hu / wu, wu, node, 1);
-  E.push(W1(-.7, 1.05, 1.4, 900, 624, <Kilim />), W1(-1.65, 2.35, 3.3, 1600, 70, <Lights w={1600} t={t} />), W1(.95, .75, .55, 500, 620, <g transform="translate(250,500)"><Dombra /></g>),
+  E.push(W1(-.75, 1.0, 1.5, 900, 420, <TeenWall />), W1(-1.65, 2.35, 3.3, 1600, 70, <Lights w={1600} t={t} />), W1(.95, .75, .55, 500, 620, <g transform="translate(250,500)"><Dombra /></g>),
     W1(-1.6, 1.55, .6, 600, 150, <g transform="translate(0,130)"><Shelf /></g>), W1(1.05, 1.62, .34, 300, 340, <Calendar2020 />));
   // кровать слева, шкаф справа
   E.push(group([-1.2, .3, 1.4], box(-W, -.8, 0, .45, .3, 2.4, { top: '#3A4A7A', front: '#2A3A6A', side: '#22305A' }).concat(box(-W, -.8, .45, .55, 2.0, 2.4, { top: '#E8E4F0', front: '#D8D4E0', side: '#C8C4D0' })) as any));

@@ -1,7 +1,8 @@
 // филлер: класс 7 «Б» (Калкаман, 2019) — одна комната для всех школьных планов. Окна слева (X=-4), доска впереди (Z=10), дверь справа.
 import React from 'react';
-import { picZ } from './room3';
-import { StateSymbols, Ornament, ClassStand, MathStand, Schedule, Banner, KzMap, Geranium, Aloe, Ficus, Spider, FlowerStand, Bin, Violets, Cactus } from './decor';
+import { bagS } from './bag';
+import { picZ, plane } from './room3';
+import { DeskStuff, StateSymbols, Ornament, ClassStand, MathStand, Schedule, Banner, KzMap, Geranium, Aloe, Ficus, Spider, FlowerStand, Bin, Violets, Cactus } from './decor';
 // рисунок по центру cx: wu×hu единиц (500 ед. = 1 м), низ на y0; facing 1 — смотрит в класс со стороны доски (задняя стена), -1 — к доске
 const P = (z: number, cx: number, y0: number, wu: number, hu: number, node: React.ReactNode, facing: 1 | -1) =>
   picZ(z, cx - wu / 1000, cx + wu / 1000, y0, y0 + hu / 500, wu, <g transform={`translate(${wu / 2},${hu})`}>{node}</g>, facing);
@@ -44,9 +45,7 @@ const desk = (c: number, r: number, t: number, extra: El[] = []): El => { const 
   const top = { top: '#C9A77C', front: '#9A7550', side: '#8A6646' }; const leg = '#5A5E66';
   const f: El[] = [...box(x0, x1, .72, .76, z0, z1, top), rect('z', z1 - .02, x0 + .04, x1 - .04, .4, .72, '#8C6A48'),
     ...[[x0 + .05, z0 + .05], [x1 - .08, z0 + .05], [x0 + .05, z1 - .08], [x1 - .08, z1 - .08]].flatMap(([x, z]) => box(x, x + .03, 0, .72, z, z + .03, { top: leg, front: leg, side: '#44484E' })),
-    // тетради и пенал на столешнице
-    rect('y', .765, COLS[c] - .5, COLS[c] - .12, z0 + .1, z0 + .36, '#EEF1F4'), rect('y', .768, COLS[c] - .48, COLS[c] - .3, z0 + .12, z0 + .34, '#3A6AB0', { o: .9 }),
-    rect('y', .765, COLS[c] + .14, COLS[c] + .5, z0 + .12, z0 + .38, '#F4F0E2'), ...extra];
+    ...extra];
   return group([COLS[c], .5, (z0 + z1) / 2], f as any); };
 const chair = (p: V3): El => { const [x, , z] = p; const c = { top: '#B08A60', front: '#8E6A44', side: '#7A5A3A' }; const m = { top: '#4A4E56', front: '#4A4E56', side: '#3A3E44' };
   return group([x, .4, z - .1], [...box(x - .2, x + .2, .42, .45, z - .2, z + .18, c), ...box(x - .2, x + .2, .55, .85, z - .24, z - .21, c),
@@ -102,7 +101,7 @@ export const Classroom = (t: number, kids: Kid[], o: { sun?: number; extra?: El[
   E.push(group([2.75, 1, 8.9], [{ k: 'f', pts: Array.from({ length: 16 }, (_, j) => [2.75 + Math.cos(j / 16 * 6.28) * .16, .98 + Math.sin(j / 16 * 6.28) * .16, 8.9] as V3), fill: '#3A7AC8' } as Face3,
     { k: 'f', pts: [[2.68, 1.02, 8.89], [2.78, 1.08, 8.89], [2.82, .95, 8.89], [2.72, .92, 8.89]], fill: '#5AA04A' } as Face3, ...box(2.73, 2.77, .78, .82, 8.88, 8.92, { top: '#8A6A3A', front: '#8A6A3A', side: '#6A4A2A' })] as any));
   [[0, 0, '#2A5A9A'], [1, 2, '#6A2A6A'], [2, 1, '#2A7A5A'], [0, 3, '#B8682A'], [2, 3, '#3A3A3A'], [1, 0, '#8A2A2A']].forEach(([c, r, col]) => { const x = COLS[c as number] + .64, z = ROWS[r as number] + .2;
-    E.push(group([x, .4, z], [...box(x, x + .12, .3, .62, z - .14, z + .14, { top: col as string, front: col as string, side: '#00000055' }), rect('x', x + .121, z - .1, z + .1, .35, .5, '#00000033')] as any)); });
+    const i = (c as number) * 4 + (r as number); E.push(bagS([x + .12, 0, z], col as string, [.42, .46, .4, .36][i % 4], { kind: i % 4, lean: i % 2 ? -5 : 4, c2: ['#F4C542', '#E8323A', '#F4F4F4', '#3AAA5A'][(i + 1) % 4] })); });
   for (let i = 0; i < 7; i++) { const x = -3.4 + i * .45; E.push(...box(x, x + .04, 1.7, 1.74, .01, .12, { top: '#888', front: '#999', side: '#777' }).map(f => ({ ...f, layer: 0 })), rect('z', .02 + i * .001, x - .14, x + .18, 1.0, 1.72, ['#3A4A6A', '#8A3A3A', '#4A6A3A', '#2A2A2A', '#7A6A4A', '#5A3A6A', '#3A6A7A'][i], { layer: 0 })); }
   E.push(...box(1.6, 3.6, 0, 2.0, .01, .4, { top: '#7A5A3A', front: '#8A6A48', side: '#6A4A2A' }));
   [.4, .9, 1.4].forEach(y => { for (let i = 0; i < 10; i++) { const x = 1.7 + i * .18; E.push(rect('z', .41, x, x + .14, y, y + .32 - (i % 3) * .05, ['#C83A3A', '#3A6AB0', '#E8C050', '#3A8A5A', '#E8E4DC'][i % 5])); } });
@@ -117,7 +116,7 @@ export const Classroom = (t: number, kids: Kid[], o: { sun?: number; extra?: El[
   // 2D-декор (2026-12-13, «пустоватые комнаты»): как в казахстанской школе — госсимволы, ою-өрнек, стенды, цитата Абая, цветы
   E.push(...decorClass(t));
   // парты, стулья, дети
-  COLS.forEach((_, c) => ROWS.forEach((__, r) => { E.push(desk(c, r, t)); [0, 1].forEach(sd => E.push(chair(seatPos(c, r, sd)))); }));
+  COLS.forEach((_, c) => ROWS.forEach((__, r) => { E.push(desk(c, r, t)); E.push({ ...plane([COLS[c] - .62, .762, ROWS[r] + .52], [COLS[c] + .62, .762, ROWS[r] + .52], [COLS[c] - .62, .762, ROWS[r]], 1240, 520, <DeskStuff seed={c * 4 + r + 1} />) }); [0, 1].forEach(sd => E.push(chair(seatPos(c, r, sd)))); }));
   kids.forEach(k => { const p = seatPos(k.seat[0], k.seat[1], k.seat[2]); const at: V3 = k.pose === 'stand' ? [p[0] + (k.dx || 0), 0, p[2] - .15] : [p[0] + (k.dx || 0), 0, p[2] + .08];
     E.push(person(k.who, at, { t, pose: k.pose === 'stand' ? 'stand' : 'sit', h: k.h ?? 1.55, face: k.face ?? 0, seed: k.seed, props: k.props })); });
   if (o.extra) E.push(...o.extra); if (o.stand) E.push(...o.stand);

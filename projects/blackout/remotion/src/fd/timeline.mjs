@@ -52,6 +52,8 @@ export const SPEC = [
   ['darbat', 6.6, [], [[0, 'rain', .5, { dur: 6.6 }], [.4, 'steps', .3, { dur: 1 }], [3.4, 'steps', .4, { dur: 1.6 }], [5.4, 'notif', .6]], {}],
   ['dnow', 8.4, [['n8', 1.0], ['d2', AF('n8', .5)]], [[0, 'room', .3, { dur: 7.3 }], [.6, 'foley-paper', .5], [3.6, 'foley-fabric-slide', .6], [3.9, 'zipper', .7], [6.1, 'foley-wood-scrape', .5], [7.2, 'click-toggle-soft', .9]], { clock: '20:04', net: 0 }],
 ];
+// v7 («монтаж примитивный»): переходы на стыках эпох. w — вспышка в воспоминание, x — наплыв, b — через затемнение. [план, вид, длина]
+export const TRANS = [['dboard', 'w', .5], ['dyard', 'x', .5], ['dschool', 'x', .6], ['dcard', 'b', .5], ['dchat', 'b', .6], ['dprom', 'x', .5], ['dlist', 'x', .5], ['datrium', 'x', .6], ['dfriends', 'x', .5], ['darbat', 'b', .5], ['dnow', 'w', .5]];
 export const SHOTS = []; export const VO = []; let at = 0;
 for (const [id, min, vo, cues, info] of SPEC) {
   const off = {}; vo.forEach(([v, o]) => { off[v] = Array.isArray(o) ? off[o[1]] + D[o[1]] + o[2] : o; });
@@ -77,10 +79,12 @@ const LIB = { room: 'oc-AMBHome_RoomTone_LOOP_01', 'foley-paper': 'writing-scrib
   notif: 'phone-vibrate-table', kettle: 'bsb-kettle-electric', birds: 'oc-AMBForst_ForestBirds_OS_01', steps: 'oc-FEETHmn_ShoeConcreteWalk_OS_01', 'oc-AMBRoom_RoomToneQuiet_OS_01': 'oc-AMBHome_RoomTone_LOOP_01' };
 export const CUES = []; const S = id => SHOT[id].a;
 const music = (file, t0, t1, gain, from = 0, fout = .8, fin = .4) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain, from, dur: +(t1 - t0).toFixed(2), fin, fout, voice: false });
-music('m-blackout.wav', 0, S('dboard') + .3, .35, 20, .6, .2);
-music('m-lofi.wav', S('dboard'), S('dread'), .3, 8, .4, .8);
-music('m-lofi.wav', S('dchat'), S('dnow'), .28, 40, 1.0, .8);
-music('m-blackout.wav', S('dnow'), DUR, .35, 46, 1.2, .6);
+// v6 (2026-12-13, «музыка уебищная… под жанр каждый раз»): своя музыка под жанр — тихое фортепиано (ностальгическая драма), CC BY, см. ../music-credits-fd.md.
+// хук — тишина комнаты; фортепиано входит, когда он достаёт записку; на насмешке класса обрывается (тишина + смех);
+// годы и КБТУ — нарастающая тема; Арбат — уходит под дождь; «сейчас» — тёплая надежда.
+music('m-fd-piano.mp3', 1.9, S('dread') + .3, .5, 0, .35, 1.2);
+music('m-fd-rise.mp3', S('dchat'), S('darbat') + 2.0, .45, 0, 2.5, 1.5);
+music('m-fd-hope.mp3', S('dnow') + .4, DUR, .5, 150, 1.2, 1.5);
 // эхо смеха — тот же смех класса, громче и «в голове» (без фона)
 ECHO.forEach(([id, o, d]) => CUES.push({ t: +(S(id) + o).toFixed(2), type: 'file', path: FD + 'r08-33-pre-teens-talking-and-laughing-101c58.mp3', gain: .9, from: 5, dur: d, fin: .3, fout: .4, voice: false }));
 SHOTS.forEach(s => s.cues.forEach(([o, snd, gain, ex]) => { const t = +(s.a + o).toFixed(3); const d = ex?.dur;
