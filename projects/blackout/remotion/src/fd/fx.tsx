@@ -35,17 +35,25 @@ export const Umbrella: React.FC<{ open?: number }> = ({ open = 1 }) => <g><line 
 // v3 (2026-12-12, «проваливается в руку»): предмет рисуется от точки хвата (0,0) — записку держат за верхний край, тело уходит от кисти (+y)
 // записка «Спасибо, Диас» — синей ручкой от руки (2026-12-13). old — та же бумажка через 7 лет: выцвела, сгибы крест-накрест (носит в чехле), надорван угол, чернила бледнее
 export const Note: React.FC<{ s?: number; text?: boolean; at?: 'grip' | 'center'; old?: boolean }> = ({ s = 1, text = true, at = 'grip', old = false }) => {
-  const paper = old ? '#E9D99A' : '#FFE45A', edge = old ? '#B9A468' : '#D8B830', ink = old ? '#3A4A8A' : '#1D3FA8', io = old ? .72 : .95;
-  const body = old ? 'M-58,-60 L52,-61 L55,-52 L60,-50 L59,58 L-42,60 L-47,55 L-60,57 L-59,-20 L-62,-24 L-59,-30Z' : 'M-60,-60 L60,-60 L60,60 L-60,60Z';
+  // v5e («ещё потрепаннее, 7 лет лежит»): пожелтела к краям, рваный край, оторван угол, сгиб надорван и подклеен скотчем, кофейное кольцо, чернила выцвели и поплыли
+  const paper = old ? '#DCC584' : '#FFE45A', edge = old ? '#9A8450' : '#D8B830', ink = old ? '#4A5A8A' : '#1D3FA8', io = old ? .58 : .95;
+  const body = old ? 'M-57,-58 L-40,-60 L-22,-58 L-6,-61 L12,-59 L30,-61 L38,-57 L44,-46 L52,-44 L58,-36 L60,-20 L58,-2 L61,14 L59,32 L60,48 L56,58 L38,60 L20,57 L4,60 L-14,58 L-30,61 L-44,58 L-52,60 L-60,52 L-58,36 L-61,18 L-59,4 L-62,-2 L-58,-10 L-61,-26 L-58,-42 L-61,-52Z' : 'M-60,-60 L60,-60 L60,60 L-60,60Z';
   return <g transform={`scale(${s}) ${at === 'grip' ? 'translate(4,52) ' : ''}rotate(-6)`}>
-    <path d={body} fill={paper} stroke={edge} strokeWidth={old ? 2.5 : 3} strokeLinejoin="round" />
-    {old ? <g>{/* сгибы, потёртости, пятно */}
-      <path d="M-60,1 L60,-1 M1,-61 L-1,59" stroke="#9A8650" strokeWidth={2} opacity={.55} /><path d="M-60,3 L60,1 M3,-61 L1,59" stroke="#FFF6D0" strokeWidth={1.5} opacity={.6} />
-      <rect x={-60} y={-60} width={60} height={60} fill="#FFFFFF" opacity={.07} /><rect x={0} y={0} width={60} height={60} fill="#6A5020" opacity={.07} />
-      <ellipse cx={32} cy={36} rx={16} ry={11} fill="#A08040" opacity={.18} /><path d="M-58,-60 Q-30,-57 0,-60 Q30,-62 52,-61" stroke="#FFF6D8" strokeWidth={3} fill="none" opacity={.5} />
-      <path d="M-60,57 L-47,55 L-42,60" fill="#C8B070" stroke={edge} strokeWidth={1.5} /></g>
+    {old && <defs><radialGradient id="noteAge" cx=".45" cy=".45" r=".7"><stop offset="0" stopColor="#F2E2A8" stopOpacity={.55} /><stop offset=".6" stopColor="#C8A860" stopOpacity={0} /><stop offset="1" stopColor="#7A5A28" stopOpacity={.55} /></radialGradient></defs>}
+    <path d={body} fill={paper} stroke={edge} strokeWidth={old ? 2 : 3} strokeLinejoin="round" />
+    {old ? <g>{/* старение к краям */}<path d={body} fill="url(#noteAge)" />
+      {/* сгибы вчетверо + диагональ, вытертые до белёсого */}
+      <path d="M-60,1 L60,-1 M1,-60 L-1,59 M-56,-54 L54,52" stroke="#8A7440" strokeWidth={2.2} opacity={.6} /><path d="M-60,3.5 L60,1.5 M3.5,-60 L1.5,59" stroke="#FFF4D0" strokeWidth={2.4} opacity={.55} />
+      <path d="M-60,-1 L-34,0" stroke="#5A4420" strokeWidth={1.4} opacity={.8} />{/* надрыв по сгибу */}
+      <rect x={-58} y={-8} width={34} height={16} fill="#F4F0D8" opacity={.38} stroke="#E8E0C0" strokeWidth={1} transform="rotate(-3)" />{/* скотч поверх надрыва */}
+      {/* оторванный угол справа сверху — тёмная тень под ним */}<path d="M38,-57 L44,-46 L52,-44" stroke="#6A5020" strokeWidth={1.6} fill="none" opacity={.7} />
+      {/* кофейное кольцо, пятна, графит от чехла */}
+      <circle cx={30} cy={34} r={15} fill="none" stroke="#8A6030" strokeWidth={2.6} opacity={.3} /><ellipse cx={-36} cy={40} rx={9} ry={6} fill="#7A5A28" opacity={.22} />
+      <rect x={-50} y={-50} width={100} height={100} rx={20} fill="none" stroke="#6A6A70" strokeWidth={3} opacity={.12} />{/* след от чехла телефона */}
+      {Array.from({ length: 9 }, (_, i) => <circle key={i} cx={-50 + ((i * 37) % 100)} cy={-48 + ((i * 53) % 96)} r={.9 + (i % 3) * .5} fill="#5A4A30" opacity={.35} />)}
+      <path d="M-57,-58 Q-30,-55 -6,-61 Q20,-56 38,-57" stroke="#FFF6D8" strokeWidth={2.5} fill="none" opacity={.45} /></g>
       : <path d="M-60,40 L-40,60" stroke={edge} strokeWidth={3} />}
-    {text && <g fill={ink} opacity={io} fontFamily="HandC, HandL" fontWeight={600}>
+    {text && <g fill={ink} opacity={io} fontFamily="HandC, HandL" fontWeight={600} style={old ? { filter: 'blur(.5px)' } : undefined}>
       <FT mw={106} x={-52} y={-16} fontSize={29} transform="rotate(-4)">Спасибо,</FT>
       <FT mw={90} x={-46} y={26} fontSize={36} transform="rotate(-3)">Диас</FT>
       <g transform="translate(44,14) rotate(-8) scale(.85)" stroke={ink} strokeWidth={3} fill="none" strokeLinecap="round"><path d="M-12,-2 C-13,-14 11,-15 12,-2 C13,10 -10,13 -12,0" /><path d="M-5,-5 l0,2 M5,-5 l0,2" /><path d="M-6,3 Q0,8 6,3" /></g>
