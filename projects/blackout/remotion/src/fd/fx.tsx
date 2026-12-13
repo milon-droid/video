@@ -32,8 +32,23 @@ export const Umbrella: React.FC<{ open?: number }> = ({ open = 1 }) => <g><line 
   <path d={`M${-300 * open},-330 Q0,${-560} ${300 * open},-330 Q${225 * open},-360 ${150 * open},-335 Q${75 * open},-365 0,-335 Q${-75 * open},-365 ${-150 * open},-335 Q${-225 * open},-360 ${-300 * open},-330Z`} fill="#1E3A7A" stroke="#0E1E4A" strokeWidth={5} />
   {[-150, 0, 150].map(x => <line key={x} x1={0} y1={-455} x2={x * open} y2={-336} stroke="#2E4A8A" strokeWidth={4} />)}</g>;
 // v3 (2026-12-12, «проваливается в руку»): предмет рисуется от точки хвата (0,0) — записку держат за верхний край, тело уходит от кисти (+y)
-export const Note: React.FC<{ s?: number; text?: boolean; at?: 'grip' | 'center' }> = ({ s = 1, text = true, at = 'grip' }) => <g transform={`scale(${s}) ${at === 'grip' ? 'translate(4,52) ' : ''}rotate(-6)`}><rect x={-60} y={-60} width={120} height={120} fill="#FFE45A" stroke="#D8B830" strokeWidth={3} />
-  <path d="M-60,40 L-40,60" stroke="#D8B830" strokeWidth={3} />{text && <><text x={0} y={-14} textAnchor="middle" fontFamily="Rub" fontWeight={600} fontSize={22} fill="#2A2A6A" style={{ fontStyle: 'italic' }}>Спасибо,</text>
-  <text x={0} y={16} textAnchor="middle" fontFamily="Rub" fontWeight={600} fontSize={22} fill="#2A2A6A" style={{ fontStyle: 'italic' }}>Диас 🙂</text></>}</g>;
+// записка «Спасибо, Диас» — синей ручкой от руки (2026-12-13). old — та же бумажка через 7 лет: выцвела, сгибы крест-накрест (носит в чехле), надорван угол, чернила бледнее
+export const Note: React.FC<{ s?: number; text?: boolean; at?: 'grip' | 'center'; old?: boolean }> = ({ s = 1, text = true, at = 'grip', old = false }) => {
+  const paper = old ? '#E9D99A' : '#FFE45A', edge = old ? '#B9A468' : '#D8B830', ink = old ? '#3A4A8A' : '#1D3FA8', io = old ? .72 : .95;
+  const body = old ? 'M-58,-60 L52,-61 L55,-52 L60,-50 L59,58 L-42,60 L-47,55 L-60,57 L-59,-20 L-62,-24 L-59,-30Z' : 'M-60,-60 L60,-60 L60,60 L-60,60Z';
+  return <g transform={`scale(${s}) ${at === 'grip' ? 'translate(4,52) ' : ''}rotate(-6)`}>
+    <path d={body} fill={paper} stroke={edge} strokeWidth={old ? 2.5 : 3} strokeLinejoin="round" />
+    {old ? <g>{/* сгибы, потёртости, пятно */}
+      <path d="M-60,1 L60,-1 M1,-61 L-1,59" stroke="#9A8650" strokeWidth={2} opacity={.55} /><path d="M-60,3 L60,1 M3,-61 L1,59" stroke="#FFF6D0" strokeWidth={1.5} opacity={.6} />
+      <rect x={-60} y={-60} width={60} height={60} fill="#FFFFFF" opacity={.07} /><rect x={0} y={0} width={60} height={60} fill="#6A5020" opacity={.07} />
+      <ellipse cx={32} cy={36} rx={16} ry={11} fill="#A08040" opacity={.18} /><path d="M-58,-60 Q-30,-57 0,-60 Q30,-62 52,-61" stroke="#FFF6D8" strokeWidth={3} fill="none" opacity={.5} />
+      <path d="M-60,57 L-47,55 L-42,60" fill="#C8B070" stroke={edge} strokeWidth={1.5} /></g>
+      : <path d="M-60,40 L-40,60" stroke={edge} strokeWidth={3} />}
+    {text && <g fill={ink} opacity={io} fontFamily="HandC, HandL" fontWeight={600}>
+      <text x={-44} y={-16} fontSize={34} transform="rotate(-4)">Спасибо,</text>
+      <text x={-46} y={26} fontSize={36} transform="rotate(-3)">Диас</text>
+      <g transform="translate(44,14) rotate(-8) scale(.85)" stroke={ink} strokeWidth={3} fill="none" strokeLinecap="round"><path d="M-12,-2 C-13,-14 11,-15 12,-2 C13,10 -10,13 -12,0" /><path d="M-5,-5 l0,2 M5,-5 l0,2" /><path d="M-6,3 Q0,8 6,3" /></g>
+      <path d="M-40,40 Q-10,36 30,40" stroke={ink} strokeWidth={2.5} fill="none" opacity={.6} strokeLinecap="round" /></g>}
+  </g>; };
 export const Notebooks: React.FC<{ at?: 'grip' | 'center' }> = ({ at = 'grip' }) => <g transform={at === 'grip' ? 'translate(105,30)' : undefined}><rect x={-130} y={-30} width={260} height={30} rx={4} fill="#3A6AB0" /><rect x={-124} y={-56} width={250} height={26} rx={4} fill="#C83A3A" /><rect x={-118} y={-78} width={240} height={22} rx={4} fill="#EEE" /></g>;
 export const BeanieItem: React.FC = () => <g><path d="M-70,20 Q-76,-60 0,-66 Q76,-60 70,20Z" fill="#B8782A" /><rect x={-74} y={8} width={148} height={26} rx={8} fill="#9A6020" /></g>;

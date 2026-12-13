@@ -1,5 +1,7 @@
 // филлер «Одна галочка»: остальные интерьеры на движке room3 — комната Диаса (ночь), актовый зал (выпускной), атриум КБТУ, кафе на Арбате.
 import React from 'react';
+import { picZ } from './room3';
+import { Kilim, Lights, Dombra, Shelf, Calendar2020, Balloons, PunchTable, PhotoWall, Poster, Ficus, Banner, Ornament } from './decor';
 import { El, V3, rect, box, group, quad, Face3 } from './room3';
 
 const L0 = (f: Face3): Face3 => ({ ...f, layer: 0 });
@@ -19,6 +21,10 @@ export const Bedroom = (t: number): El[] => { const W = 1.7, H = 2.7, D = 3.6; c
   // ковёр на левой стене: красный, орнамент
   E.push(L0(rect('x', -W + .01, .8, 2.6, .6, 2.2, '#8A1E24')), L0(rect('x', -W + .012, .95, 2.45, .75, 2.05, '#B8323A')));
   for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const z = 1.1 + i * .38, y = .9 + j * .42; E.push(L0(quad([-W + .014, y + .17, z], [-W + .014, y, z + .14], [-W + .014, y - .17 + .34, z + .28], [-W + .014, y + .34, z + .14], '#E8C060', { o: .85 }))); }
+  // 2D-декор (2026-12-13): за спиной Диаса — ковёр, домбра, гирлянда, полка с медалью, календарь с обведённым 14-м
+  const W1 = (x0: number, y0: number, wm: number, wu: number, hu: number, node: React.ReactNode) => picZ(.03, x0, x0 + wm, y0, y0 + wm * hu / wu, wu, node, 1);
+  E.push(W1(-.7, 1.05, 1.4, 900, 624, <Kilim />), W1(-1.65, 2.35, 3.3, 1600, 70, <Lights w={1600} t={t} />), W1(.95, .75, .55, 500, 620, <g transform="translate(250,500)"><Dombra /></g>),
+    W1(-1.6, 1.55, .6, 600, 150, <g transform="translate(0,130)"><Shelf /></g>), W1(1.05, 1.62, .34, 300, 340, <Calendar2020 />));
   // кровать слева, шкаф справа
   E.push(group([-1.2, .3, 1.4], box(-W, -.8, 0, .45, .3, 2.4, { top: '#3A4A7A', front: '#2A3A6A', side: '#22305A' }).concat(box(-W, -.8, .45, .55, 2.0, 2.4, { top: '#E8E4F0', front: '#D8D4E0', side: '#C8C4D0' })) as any));
   E.push(group([1.4, 1, .8], box(1.1, W, 0, 2.2, .1, 1.5, { top: '#6A4A30', front: '#7A5838', side: '#6A4A30' }) as any));
@@ -62,6 +68,11 @@ export const Hall = (t: number): El[] => { const W = 7, H = 5, D = 14; const E: 
   // цветные пятна света на полу
   [['#FF6AB0', -2, 7], ['#6AC8FF', 1.5, 5.5], ['#FFD27A', 3, 8.5]].forEach(([c, x, z], i) => { const dx = Math.sin(t * .8 + i * 2) * 1.2;
     E.push({ k: 'f', pts: Array.from({ length: 12 }, (_, j) => [(x as number) + dx + Math.cos(j / 12 * 6.28) * 1.1, .002, (z as number) + Math.sin(j / 12 * 6.28) * .8] as V3), fill: c as string, o: .3, blur: 18, add: true, layer: 0 }); });
+  // 2D-декор (2026-12-13): задняя стена — фотостена «Түлектер 2024», стол с пуншем, шары, гирлянда, орнамент
+  const H1 = (x0: number, y0: number, wm: number, wu: number, hu: number, node: React.ReactNode, z = .05) => picZ(z, x0, x0 + wm, y0, y0 + wm * hu / wu, wu, node, 1);
+  E.push(H1(-2.8, 1.5, 2.7, 900, 520, <PhotoWall />), H1(-6, 3.6, 12, 4000, 60, <Ornament w={4000} />), H1(-6, 3.2, 12, 3000, 70, <Lights w={3000} t={t} />),
+    H1(.4, 0, 2.4, 600, 280, <g transform="translate(300,280)"><PunchTable t={t} /></g>, .6), H1(-3.9, 0, 1.2, 300, 420, <g transform="translate(150,420)"><Balloons t={t} /></g>, .4),
+    H1(3.0, 0, 1.2, 300, 420, <g transform="translate(150,420)"><Balloons t={t + 2} cs={['#E84A6A', '#F4C542', '#FFFFFF', '#E84A6A']} /></g>, .4));
   return E; };
 
 // ── атриум КБТУ (сталинский корпус на Толе би): колонны, мраморная лестница, люстры, дневной свет ──
@@ -90,6 +101,15 @@ export const Atrium = (t: number): El[] => { const W = 8, H = 9, D = 22; const E
   E.push(L0(rect('z', D - .02, -2.2, 2.2, 4.1, 5.3, '#1A1E2A')), L0(rect('z', D - .03, -2.1, 2.1, 4.2, 5.2, '#22304A')));
   E.push(L0(rect('x', -W + .01, 5.2, 7.6, 1.2, 2.4, '#8A6A44')), ...[[5.35, 1.4, '#F4E8C0'], [5.95, 1.7, '#C8E0F0'], [6.55, 1.35, '#F0C8C8'], [7.0, 1.8, '#FFF4D0'], [6.1, 1.3, '#E0F0C8']].map(([z, y, c]) => L0(rect('x', -W + .02, z as number, (z as number) + .45, y as number, (y as number) + .55, c as string))));
   [[-4.2, 7], [4.2, 11.5]].forEach(([x, z]) => E.push(...box(x - .25, x + .25, .42, .48, z - 1.2, z + 1.2, { top: '#8A6040', front: '#7A5434', side: '#6A4828' }), ...box(x - .22, x - .18, 0, .42, z - 1.1, z - 1.06, { top: '#333', front: '#333', side: '#222' }), ...box(x - .22, x - .18, 0, .42, z + 1.06, z + 1.1, { top: '#333', front: '#333', side: '#222' })));
+  // 2D-декор (2026-12-13): афиши студенческой жизни на дальней стене, фикусы у колонн, орнамент; на ближней — стенд «Ашық есік күні»
+  const A1 = (z: number, x0: number, y0: number, wm: number, wu: number, hu: number, node: React.ReactNode, f: 1 | -1) => picZ(z, x0, x0 + wm, y0, y0 + wm * hu / wu, wu, node, f);
+  E.push(A1(D - .05, -2.6, 2.55, .7, 440, 620, <Poster title="IT FEST" sub="қазан · 2024" bg="#2A4A8A" />, -1), A1(D - .05, -1.4, 2.55, .7, 440, 620, <Poster title="HACKATHON" sub="48 сағат" bg="#D8483A" shape={1} />, -1),
+    A1(D - .05, 1.6, 2.55, .7, 440, 620, <Poster title="ДЕБАТ" sub="клуб · сейсенбі" bg="#2A7A5A" shape={2} />, -1), A1(D - .05, 2.8, 2.55, .7, 440, 620, <Poster title="ROBOTICS" sub="лаборатория 204" bg="#6A3A8A" />, -1),
+    A1(D - .04, -8, 6.6, 16, 4000, 60, <Ornament w={4000} c="#C8A050" bg="#1E3A6A" />, -1),
+    A1(.05, -2.4, 2.75, 4.8, 1200, 260, <Banner w={1200} h={260} line1="АШЫҚ ЕСІК КҮНІ · КБТУ" line2="Қош келдіңдер, бірінші курс!" bg="#F4F0E6" c="#1E3A6A" />, 1),
+    A1(.06, -1.3, 1.25, .62, 440, 620, <Poster title="IT FEST" sub="қазан · 2024" bg="#2A4A8A" />, 1), A1(.06, .55, 1.25, .62, 440, 620, <Poster title="ДЕБАТ" sub="клуб · сейсенбі" bg="#2A7A5A" shape={2} />, 1),
+    A1(.06, -3.6, 0, 1.0, 200, 640, <g transform="translate(100,640)"><Ficus t={t} /></g>, 1), A1(.06, 2.6, 0, 1.0, 200, 640, <g transform="translate(100,640)"><Ficus t={t + 1} /></g>, 1),
+    A1(D - 1, -5.6, 0, 1.0, 200, 640, <g transform="translate(100,640)"><Ficus t={t + 2} /></g>, -1), A1(D - 1, 4.6, 0, 1.0, 200, 640, <g transform="translate(100,640)"><Ficus t={t + 3} /></g>, -1));
   return E; };
 
 // ── кафе на Арбате (Жибек Жолы), вечер, дождь: витрина и стеклянная дверь в глубине (Z=6), столик у окна ──

@@ -1,5 +1,7 @@
 // филлер v2: экстерьеры на движке room3 — школьный двор (Калкаман), корпус КБТУ (Толе би), Арбат снаружи кафе.
 import React from 'react';
+import { picZ } from './room3';
+import { Banner, TireBed, Bench } from './decor';
 import { El, V3, rect, box, group, quad, Face3, CamT } from './room3';
 import { OnPlane } from './classroom';
 
@@ -32,6 +34,11 @@ export const SchoolYard = (t: number, o: { wet?: number; dawn?: number } = {}): 
   // тополя вдоль забора, фонари
   [-14, -9, -5, 5, 9, 13, 18].forEach((x, i) => E.push(poplar(x, 16 + (i % 2) * 2, 11 + (i % 3), t, wet ? ['#4E6A34', '#6A7A34', '#9A8A30'] : ['#5E7A3A', '#8A8A30', '#C8A030'], i)));
   [-7, 7].forEach(x => { E.push(L0(rect('z', 12, x, x + .1, 0, 4, '#333'))); if (o.dawn) E.push(L0(rect('z', 11.98, x - .2, x + .3, 3.9, 4.1, '#FFD890')), glow([[x - 1.5, 2.8, 11.9], [x + 1.6, 2.8, 11.9], [x + 1.6, 5, 11.9], [x - 1.5, 5, 11.9]], '#FFD890', .35, 26)); });
+  // 2D-декор (2026-12-13): баннер на фасаде, клумбы из крашеных шин, скамейка у забора
+  E.push(picZ(Z - .06, -2.9, 1.9, 4.9, 5.44, 1600, <Banner w={1600} h={180} line1="БІЛІМ — БОЛАШАҚ КІЛТІ" bg="#F4F0E6" c="#1E5A9A" />, -1),
+    picZ(14.4, .25, 1.75, 0, .41, 400, <g transform="translate(200,110)"><TireBed /></g>, -1), picZ(14.4, -2.2, -.7, 0, .41, 400, <g transform="translate(200,110)"><TireBed /></g>, -1),
+    picZ(15.2, 2.6, 4.2, 0, .6, 400, <g transform="translate(200,150)"><Bench /></g>, -1),
+    picZ(Z - 3.4, -2.6, -1.4, 0, .33, 400, <g transform="translate(200,110)"><TireBed /></g>, -1), picZ(Z - 3.4, .8, 2.0, 0, .33, 400, <g transform="translate(200,110)"><TireBed /></g>, -1));
   // лужи с отражением неба
   if (wet) [[-1.2, 11], [2.5, 9], [-3.5, 8], [.8, 6.5], [4, 12.5]].forEach(([x, z], i) => { const r = .9 + (i % 3) * .4;
     E.push({ k: 'f', pts: Array.from({ length: 14 }, (_, j) => [x + Math.cos(j / 14 * 6.28) * r, .003, z + Math.sin(j / 14 * 6.28) * r * .55] as V3), fill: '#8A9AB0', o: .55, layer: 0 },

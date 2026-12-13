@@ -8,3 +8,6 @@ loadFont({ family: 'Int', url: staticFile('fonts/Inter-Regular.otf'), weight: '4
 loadFont({ family: 'Int', url: staticFile('fonts/Inter-SemiBold.otf'), weight: '600' });
 loadFont({ family: 'Int', url: staticFile('fonts/Inter-Bold.otf'), weight: '700' });
 loadFont({ family: 'Int', url: staticFile('fonts/Inter-Black.otf'), weight: '900' });
+// филлер 2D: почерк (Caveat, OFL — fonts/LICENSE-Caveat.txt); кириллица и латиница — отдельные семейства, запятая берётся из латиницы
+loadFont({ family: 'HandC', url: staticFile('fonts/caveat-cyrillic-600-normal.woff2'), weight: '600' });
+loadFont({ family: 'HandL', url: staticFile('fonts/caveat-latin-600-normal.woff2'), weight: '600' });
