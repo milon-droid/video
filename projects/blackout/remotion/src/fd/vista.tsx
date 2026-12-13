@@ -1,7 +1,8 @@
 // филлер v5c: общие планы, нарисованные кодом (НЕ картинки — «я ждал твоей рисовки», 2026-12-13).
 // KbtuDusk — главный корпус КБТУ на Толе би (портик из 8 колонн, крылья, флаг), вечер, подсветка снизу.
-// ArbatDusk — пешеходный Арбат (Жибек жолы): аллея фонарей в перспективе, плитка, дома справа, деревья слева, дождь.
+// ArbatFront — Арбат фронтально (ряд домов через улицу, кофейня с неоном), без перспективы «в глубину».
 import React from 'react';
+import { FT } from './ftext';
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
@@ -91,42 +92,61 @@ export const KbtuDusk: React.FC<{ t: number }> = ({ t }) => {
     <Lamp x={170} y={1260} s={.9} /><Lamp x={910} y={1260} s={.9} />
   </g>; };
 
-// ── Арбат: точка схода в центре, фонари рядами, дома справа, деревья слева ──
-export const ArbatDusk: React.FC<{ t: number }> = ({ t }) => {
-  const VX = 560, VY = 1010; const P = (x: number, z: number) => [VX + x / z, VY + 900 / z] as const; // x — смещение в «метрах·900», z — глубина
-  const lamps = [1.9, 2.8, 4.2, 6.2, 9, 13];
+// ── v5d: Арбат ФРОНТАЛЬНО (2026-12-13, «80,3 перекос в 3Д и неудачный»): через улицу — ряд старых домов,
+// внизу кофейня с неоном (стык со следующим планом), перед ними фонари и деревья с гирляндами, мокрая плитка с отражениями.
+type House = { x: number; w: number; top: number; c: string; c2: string; fl: number; arch?: boolean; balc?: boolean; shop: string; shopC: string; neon?: boolean };
+const HOUSES: House[] = [
+  { x: -40, w: 330, top: 560, c: '#D8B47A', c2: '#B8915A', fl: 3, arch: true, balc: true, shop: 'КІТАПТАР', shopC: '#2A5A4A' },
+  { x: 290, w: 420, top: 470, c: '#C9A0A0', c2: '#A87E7E', fl: 3, balc: true, shop: 'КОФЕЙНЯ', shopC: '#3A2A24', neon: true },
+  { x: 710, w: 400, top: 600, c: '#E2CDA0', c2: '#C2A878', fl: 2, arch: true, shop: 'ГҮЛДЕР', shopC: '#6A2A3A' }];
+const GROUND = 1330; // низ фасадов = край тротуара
+const HouseF: React.FC<{ h: House; t: number }> = ({ h, t }) => { const fh = (GROUND - 330 - h.top) / h.fl; const cols = Math.floor(h.w / 105);
+  return <g>
+    <rect x={h.x} y={h.top} width={h.w} height={GROUND - h.top} fill={h.c} />
+    <rect x={h.x} y={h.top} width={h.w} height={GROUND - h.top} fill="url(#vUp)" opacity={.7} />
+    {/* карниз и пояса между этажами */}
+    <rect x={h.x - 12} y={h.top - 26} width={h.w + 24} height={30} fill={h.c2} /><rect x={h.x - 6} y={h.top + 4} width={h.w + 12} height={8} fill="#000" opacity={.18} />
+    {Array.from({ length: h.fl }, (_, f) => <rect key={f} x={h.x} y={h.top + (f + 1) * fh - 6} width={h.w} height={10} fill={h.c2} />)}
+    {/* окна: тёплые и тёмные, наличники, у арочных — полукруг */}
+    {Array.from({ length: h.fl }, (_, f) => Array.from({ length: cols }, (_, i) => { const ww = 54, wh = fh * .58, x = h.x + (h.w - cols * 105) / 2 + 25 + i * 105, y = h.top + f * fh + fh * .22; const lit = rnd(i * 7 + f * 3 + h.x) > .35;
+      return <g key={f + '-' + i}>
+        <rect x={x - 8} y={y - 10} width={ww + 16} height={wh + 18} fill={h.c2} />
+        {h.arch ? <path d={`M${x},${y + wh} V${y + ww / 2} A${ww / 2},${ww / 2} 0 0 1 ${x + ww},${y + ww / 2} V${y + wh}Z`} fill={lit ? 'url(#vWin)' : '#2E2C3A'} /> : <rect x={x} y={y} width={ww} height={wh} fill={lit ? 'url(#vWin)' : '#2E2C3A'} />}
+        <path d={`M${x + ww / 2},${y + (h.arch ? 6 : 0)} V${y + wh} M${x},${y + wh * .45} H${x + ww}`} stroke={h.c2} strokeWidth={4} />
+        {lit && <rect x={x - 20} y={y - 20} width={ww + 40} height={wh + 40} fill="#FFD890" opacity={.1} />}
+        <rect x={x - 12} y={y + wh + 4} width={ww + 24} height={8} fill="#F2E6CC" opacity={.8} />
+        {h.balc && f === 0 && i % 2 === 1 && <g><rect x={x - 22} y={y + wh + 12} width={ww + 44} height={10} fill="#3A3438" />{Array.from({ length: 7 }, (_, k) => <rect key={k} x={x - 20 + k * ((ww + 40) / 6)} y={y + wh - 30} width={3} height={42} fill="#3A3438" />)}<rect x={x - 22} y={y + wh - 34} width={ww + 44} height={5} fill="#3A3438" /></g>}
+      </g>; }))}
+    {/* первый этаж: витрина, тент, вывеска */}
+    <rect x={h.x + 20} y={GROUND - 300} width={h.w - 40} height={300} fill="#2A2026" />
+    <rect x={h.x + 34} y={GROUND - 240} width={h.w - 68} height={226} fill={h.neon ? '#FFC890' : '#FFE0A8'} opacity={.85} />
+    {h.neon && <>{/* силуэты внутри кафе: столик у окна */}<rect x={h.x + 60} y={GROUND - 110} width={90} height={8} fill="#4A3020" /><circle cx={h.x + 250} cy={GROUND - 150} r={22} fill="#6A4A3A" opacity={.6} /></>}
+    {Array.from({ length: 3 }, (_, k) => <rect key={k} x={h.x + 34 + (k + 1) * (h.w - 68) / 4} y={GROUND - 240} width={6} height={226} fill="#2A2026" />)}
+    <path d={`M${h.x + 10},${GROUND - 300} L${h.x + h.w - 10},${GROUND - 300} L${h.x + h.w + 6},${GROUND - 250} L${h.x - 6},${GROUND - 250}Z`} fill={h.shopC} />
+    {Array.from({ length: Math.floor(h.w / 40) }, (_, k) => <rect key={k} x={h.x + k * 40} y={GROUND - 300} width={20} height={50} fill="#fff" opacity={.12} />)}
+    {h.neon ? <g><rect x={h.x + 50} y={GROUND - 372} width={h.w - 100} height={66} rx={8} fill="#2A1A22" /><g style={{ filter: 'drop-shadow(0 0 10px #ff6a8a)' }}><FT mw={h.w - 80} x={h.x + h.w / 2} y={GROUND - 322} textAnchor="middle" fontFamily="Unb" fontWeight={800} fontSize={42} letterSpacing={6} fill="#FFC4D4" opacity={.85 + .15 * Math.sin(t * 9)}>{h.shop}</FT></g></g>
+      : <><rect x={h.x + h.w / 2 - 110} y={GROUND - 372} width={220} height={56} rx={8} fill={h.shopC} /><FT mw={196} x={h.x + h.w / 2} y={GROUND - 332} textAnchor="middle" fontFamily="Unb" fontWeight={800} fontSize={30} fill="#F4E8C8">{h.shop}</FT></>}
+    {/* водосток, тень между домами */}
+    <rect x={h.x + h.w - 14} y={h.top} width={10} height={GROUND - h.top} fill="#4A4448" opacity={.6} /><rect x={h.x + h.w - 4} y={h.top} width={8} height={GROUND - h.top} fill="#000" opacity={.25} />
+  </g>; };
+export const ArbatFront: React.FC<{ t: number }> = ({ t }) => {
+  const lamps = [60, 400, 740, 1060];
   return <g><VistaDefs />
     <rect width={1080} height={1920} fill="url(#vSky)" />
-    {/* дома справа: фасад-плоскость в перспективе */}
-    {(() => { const z0 = 1, z1 = 14; const [x0, yb0] = P(560, z0), [x1, yb1] = P(560, z1); const H0 = 1000 / z0, H1 = 1000 / z1;
-      const q = (u: number, v: number) => { const z = lerp(z0, z1, u), [x, yb] = P(560, z), H = 1000 / z; return [x, yb - H * v] as const; };
-      return <g>
-        <path d={`M${x0},${yb0} L${x1},${yb1} L${x1},${yb1 - H1} L${x0},${yb0 - H0}Z`} fill="#c89a6a" /><path d={`M${x0},${yb0} L${x1},${yb1} L${x1},${yb1 - H1} L${x0},${yb0 - H0}Z`} fill="url(#vUp)" />
-        {Array.from({ length: 20 }, (_, i) => Array.from({ length: 4 }, (_, r) => { const u0 = i / 20 + .01, u1 = u0 + .025, v0 = .34 + r * .16, v1 = v0 + .08; const a = q(u0, v1), b = q(u1, v1), c = q(u1, v0), d = q(u0, v0); const lit = rnd(i * 5 + r) > .35;
-          return <path key={i + '-' + r} d={`M${a[0]},${a[1]} L${b[0]},${b[1]} L${c[0]},${c[1]} L${d[0]},${d[1]}Z`} fill={lit ? 'url(#vWin)' : '#3a3444'} />; }))}
-        {/* витрины первого этажа: кафе, тёплый свет */}
-        {Array.from({ length: 8 }, (_, i) => { const u0 = i / 8 + .02, u1 = u0 + .09; const a = q(u0, .2), b = q(u1, .2), c = q(u1, .02), d = q(u0, .02);
-          return <path key={i} d={`M${a[0]},${a[1]} L${b[0]},${b[1]} L${c[0]},${c[1]} L${d[0]},${d[1]}Z`} fill={i % 3 === 1 ? '#ffb0c0' : '#ffd890'} opacity={.85} />; })}
-        {Array.from({ length: 8 }, (_, i) => { const u0 = i / 8 + .02; const a = q(u0, .24), b = q(u0 + .1, .24), c = q(u0 + .1, .2), d = q(u0, .2);
-          return <path key={'aw' + i} d={`M${a[0]},${a[1]} L${b[0]},${b[1]} L${c[0]},${c[1]} L${d[0]},${d[1]}Z`} fill={['#8a2a2a', '#2a5a4a', '#5a3a2a'][i % 3]} />; })}
-      </g>; })()}
-    {/* дальние дома: силуэты с окнами у точки схода и слева за деревьями */}
-    {[[VX - 380, 230, 210], [VX - 170, 150, 150], [VX + 20, 120, 120], [VX - 600, 300, 260]].map(([x, w, h], i) => <g key={i}><rect x={x} y={VY - h} width={w} height={h + 10} fill={i % 2 ? '#2a2a3e' : '#34304a'} />
-      {Array.from({ length: Math.floor(w / 22) * Math.floor(h / 30) }, (_, k) => { const cx = x + 8 + (k % Math.floor(w / 22)) * 22, cy = VY - h + 10 + Math.floor(k / Math.floor(w / 22)) * 30; return rnd(k + i * 50) > .45 ? <rect key={k} x={cx} y={cy} width={10} height={14} fill="#ffd27a" opacity={.8} /> : null; })}</g>)}
-    {/* дальний конец аллеи: огни */}
-    {Array.from({ length: 40 }, (_, i) => <circle key={i} cx={VX - 120 + rnd(i) * 240} cy={VY - 10 + rnd(i + 5) * 30} r={2 + rnd(i + 3) * 3} fill="#ffd890" opacity={.7} />)}
-    {/* земля: газон слева, плитка */}
-    <path d={`M0,${VY + 40} L${VX - 30},${VY} L${VX + 60},${VY} L1080,1920 L0,1920Z`} fill="url(#vPave)" />
-    <path d={`M0,${VY + 60} L${VX - 40},${VY + 4} L${VX - 160},${VY + 30} L0,1250Z`} fill="#24361e" />
-    {Array.from({ length: 30 }, (_, i) => { const z = 1 + Math.pow(i / 29, 1.6) * 20; const [, y] = P(0, z); return <line key={'h' + i} x1={0} y1={y} x2={1080} y2={y} stroke="#24202a" strokeWidth={Math.max(.6, 3 / z)} opacity={.55} />; })}
-    {Array.from({ length: 16 }, (_, i) => { const x = -1400 + i * 190; const [xa, ya] = P(x, 1), [xb, yb] = P(x, 25); return <line key={'v' + i} x1={xa} y1={ya} x2={xb} y2={yb} stroke="#24202a" strokeWidth={1.4} opacity={.45} />; })}
-    {/* фонари двумя рядами + блики на мокрой плитке */}
-    {lamps.map((z, i) => [-360, 380].map((x, k) => { const [px, py] = P(x, z); const s = 1.5 / z;
-      return <g key={i + '-' + k}><rect x={px - 30 * s} y={py} width={60 * s} height={420 * s} fill="#ffd890" opacity={.13} /><Lamp x={px} y={py} s={s * 1.4} /></g>; }))}
-    {/* кашпо с кустами */}
-    {[2, 4, 7].map((z, i) => { const [px, py] = P(-200, z), s = 1.4 / z; return <g key={i} transform={`translate(${px},${py}) scale(${s})`}><path d="M-110,0 L110,0 L90,-60 L-90,-60Z" fill="#d8d0c0" /><ellipse cx={0} cy={-80} rx={110} ry={50} fill="#3a5a2a" /></g>; })}
-    {/* голые деревья слева (ноябрь) */}
-    {[2.0, 3.2, 5, 8].map((z, i) => { const [px, py] = P(-600, z); return <Tree key={i} x={px} y={py} s={2.0 / z} t={t} bare i={i} />; })}
-    {/* холодный дождливый воздух */}
-    <rect width={1080} height={1920} fill="#0a1830" opacity={.18} />
+    {/* горы в тучах за крышами */}
+    <path d="M0,520 L120,430 L230,470 L360,380 L500,450 L640,360 L780,440 L900,400 L1080,470 L1080,640 L0,640Z" fill="#2A3352" />
+    <path d="M360,380 L392,402 L376,408 M640,360 L676,388 L656,392 M900,400 L926,418" stroke="#B8C4DC" strokeWidth={8} opacity={.3} fill="none" />
+    {Array.from({ length: 5 }, (_, i) => <ellipse key={i} cx={(i * 260 + t * 12) % 1400 - 160} cy={300 + (i % 2) * 90} rx={260} ry={60} fill="#3A4466" opacity={.5} />)}
+    {HOUSES.map((h, i) => <HouseF key={i} h={h} t={t} />)}
+    {/* тротуар: бордюр, плитка рядами (ближе — крупнее), мокрые отражения окон и фонарей */}
+    <rect x={0} y={GROUND} width={1080} height={22} fill="#8A8488" /><rect x={0} y={GROUND + 22} width={1080} height={1920 - GROUND} fill="url(#vPave)" />
+    {Array.from({ length: 12 }, (_, i) => { const y = GROUND + 22 + Math.pow(i / 11, 1.5) * (1920 - GROUND - 22); const step = 60 + i * 14;
+      return <g key={i}><line x1={0} y1={y} x2={1080} y2={y} stroke="#24202a" strokeWidth={1.5 + i * .2} opacity={.55} />
+        {Array.from({ length: Math.ceil(1080 / step) + 1 }, (_, k) => <line key={k} x1={k * step + (i % 2) * step / 2} y1={y} x2={k * step + (i % 2) * step / 2} y2={y + 20 + i * 8} stroke="#24202a" strokeWidth={1.2} opacity={.45} />)}</g>; })}
+    {HOUSES.map((h, i) => <rect key={i} x={h.x + 40} y={GROUND + 24} width={h.w - 80} height={260} fill={h.neon ? '#FFB0C4' : '#FFD890'} opacity={.09} />)}
+    {/* деревья с гирляндами и фонари в ряд вдоль бордюра */}
+    {[230, 570, 905].map((x, i) => <g key={i}><Tree x={x} y={GROUND + 90} s={.95} t={t} bare i={i + 4} />
+      {Array.from({ length: 16 }, (_, k) => { const a = -2.8 + k * .34; return <circle key={k} cx={x + Math.cos(a) * 95} cy={GROUND + 90 - 190 + Math.sin(a) * 70} r={5} fill="#FFE6A0" opacity={.6 + .4 * Math.sin(t * 4 + k)} />; })}</g>)}
+    {lamps.map((x, i) => <g key={i}><rect x={x - 26} y={GROUND + 70} width={52} height={420} fill="#FFD890" opacity={.08} /><Lamp x={x} y={GROUND + 80} s={1.0} /></g>)}
+    <rect width={1080} height={1920} fill="#0a1830" opacity={.12} />
   </g>; };

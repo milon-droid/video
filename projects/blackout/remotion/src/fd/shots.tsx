@@ -5,7 +5,7 @@ import { AbsoluteFill } from 'remotion';
 import { RigDefs, Expr, Person, PhoneGlow, Who, lightOf } from '../s1/rig';
 import { CloseArm } from '../s1/arm';
 import { Kitchen } from '../s1/sets';
-import { KbtuDusk, ArbatDusk } from './vista';
+import { KbtuDusk, ArbatFront } from './vista';
 import { handheld } from '../s2/kit';
 import { ChatScreen, Msg, ARU_HIST } from '../s1/ui';
 import { Bedroom, Hall, Atrium, CafeIn, CafeTable } from './sets2';
@@ -340,10 +340,12 @@ export const DEcho: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.8, 4.0);
 
 // ── 15. ЭКСТ. Арбат, дождь, 15 ноября: Диас с цветами у двери кафе, внутри ждёт Аружан; в стекле — он в 7 классе; уходит; у неё загорается телефон ──
 // v5c: общий план Арбата кодом (vista.tsx), дождь, Диас с цветами идёт к кафе
-const ArbatWide: React.FC<{ t: number }> = ({ t }) => { const pc: CamT = cam2(0, 1.0, 12, 0, 190, { front: 7, cy: 1350 });
-  const els: El[] = [walker('dias', [.5, 0, 9.0 + t * .9], t, 180, 1.5, { h: 1.82, L: WET, expr: 'sad', arms: [{ hand: [-110, 560], pose: 'fist', item: <g transform="rotate(170)"><Flowers /></g> }, { hand: [100, 560], pose: 'relaxed' }] }),
-    walker('c4', [-1.9, 0, 12.5 - t * .6], t, 0, 1.7, { h: 1.76, seed: 6, L: WET })];
-  return <Svg bg="#0e1220"><g transform={`translate(540,1000) scale(${lerp(1.0, 1.06, t / 1.2)}) translate(-540,-1000)`}><ArbatDusk t={t} /></g><Scene3 cam={pc} els={els} /><Rain t={t} n={220} o={.6} /></Svg>; };
+const ArbatWide: React.FC<{ t: number }> = ({ t }) => { const pc: CamT = cam2(0, 1.0, 12, 0, 230, { front: 7, cy: 1290 });
+  // Диас со спины идёт через улицу к кофейне (она на дальнем фасаде), навстречу — прохожий с зонтом
+  const els: El[] = [walker('dias', [lerp(-.6, -.1, t / 1.2), 0, lerp(9.6, 10.4, t / 1.2)], t, 0, 1.5, { h: 1.82, L: WET, expr: 'sad', arms: [{ hand: [-110, 560], pose: 'fist', item: <g transform="rotate(170)"><Flowers /></g> }, { hand: [100, 560], pose: 'relaxed' }] }),
+    walker('c4', [1.05, 0, 11.2 - t * .5], t, 180, 1.7, { h: 1.76, seed: 6, L: WET, arms: [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [60, 250], pose: 'fist', item: <Umbrella />, itemUpright: true }] })];
+  return <Svg bg="#0e1220"><g transform={`translate(540,1200) scale(${lerp(1.0, 1.04, t / 1.2)}) translate(-540,-1200)`}><ArbatFront t={t} /></g>
+    <Scene3 cam={pc} els={els} /><Rain t={t} n={220} o={.6} /></Svg>; };
 export const DArbat: React.FC<ShotP> = ({ t, T }) => { if (t > 5.0) return <DCafe t={t - 5.0 + 3.6} T={T} dur={4.8} />;
   if (t < 1.2) return <AbsoluteFill><ArbatWide t={t} /><Title t={t} a={.1} b={1.2} top={200}>15 НОЯБРЯ · АРБАТ</Title></AbsoluteFill>;
   const B = t > 3.1; const cam: CamT = B ? cam2(.6, 1.3, 7, 180, 250, { front: 4 }) : cam2(.3, 1.2, 6.6, 180, lerp(300, 340, t / 3.1), { front: 1.2 });
