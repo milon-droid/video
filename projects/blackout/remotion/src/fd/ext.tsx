@@ -1,7 +1,7 @@
 // филлер v2: экстерьеры на движке room3 — школьный двор (Калкаман), корпус КБТУ (Толе би), Арбат снаружи кафе.
 import React from 'react';
 import { picZ } from './room3';
-import { Banner, TireBed, Bench } from './decor';
+import { Banner, TireBed, Bench, FlagPole, GateSign, AppleTree, Bikes, NoticeBoard, Hoop } from './decor';
 import { El, V3, rect, box, group, quad, Face3, CamT } from './room3';
 import { OnPlane } from './classroom';
 
@@ -39,6 +39,11 @@ export const SchoolYard = (t: number, o: { wet?: number; dawn?: number } = {}): 
     picZ(14.4, .25, 1.75, 0, .41, 400, <g transform="translate(200,110)"><TireBed /></g>, -1), picZ(14.4, -2.2, -.7, 0, .41, 400, <g transform="translate(200,110)"><TireBed /></g>, -1),
     picZ(15.2, 2.6, 4.2, 0, .6, 400, <g transform="translate(200,150)"><Bench /></g>, -1),
     picZ(Z - 3.4, -2.6, -1.4, 0, .33, 400, <g transform="translate(200,110)"><TireBed /></g>, -1), picZ(Z - 3.4, .8, 2.0, 0, .33, 400, <g transform="translate(200,110)"><TireBed /></g>, -1));
+  // двор «как класс» (2026-12-13): флагшток с флагом, «Қош келдіңіз!» над воротами, яблоня с побелкой, велосипеды, доска объявлений, кольцо
+  const Y = (z: number, x0: number, y0: number, wm: number, wu: number, hu: number, node: React.ReactNode) => picZ(z, x0, x0 + wm, y0, y0 + wm * hu / wu, wu, node, -1);
+  E.push(Y(23, .2, 0, 1.75, 600, 1540, <g transform="translate(80,1520)"><FlagPole t={t} wet={!!wet} /></g>), Y(13.97, -1.25, 1.72, 2.5, 900, 140, <GateSign />),
+    Y(19, -5, 0, 4, 600, 720, <g transform="translate(300,710)"><AppleTree t={t} /></g>), Y(16.5, -1.3, 0, 2.1, 640, 190, <g transform="translate(320,180)"><Bikes /></g>),
+    Y(15.3, .9, 0, 1.64, 460, 640, <g transform="translate(40,635)"><NoticeBoard /></g>), Y(24, 3.0, 0, .9, 300, 1080, <g transform="translate(200,1075)"><Hoop /></g>));
   // лужи с отражением неба
   if (wet) [[-1.2, 11], [2.5, 9], [-3.5, 8], [.8, 6.5], [4, 12.5]].forEach(([x, z], i) => { const r = .9 + (i % 3) * .4;
     E.push({ k: 'f', pts: Array.from({ length: 14 }, (_, j) => [x + Math.cos(j / 14 * 6.28) * r, .003, z + Math.sin(j / 14 * 6.28) * r * .55] as V3), fill: '#8A9AB0', o: .55, layer: 0 },

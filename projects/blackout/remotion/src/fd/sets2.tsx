@@ -1,7 +1,7 @@
 // филлер «Одна галочка»: остальные интерьеры на движке room3 — комната Диаса (ночь), актовый зал (выпускной), атриум КБТУ, кафе на Арбате.
 import React from 'react';
 import { picZ } from './room3';
-import { Kilim, Lights, Dombra, Shelf, Calendar2020, Balloons, PunchTable, PhotoWall, Poster, Ficus, Banner, Ornament } from './decor';
+import { Kilim, Lights, Dombra, Shelf, Calendar2020, Balloons, PunchTable, PhotoWall, Poster, Ficus, Banner, Ornament, BalloonArch, MicStand, Speaker, SlideScreen, Bouquets, ChairRow, DiscoSpots } from './decor';
 import { El, V3, rect, box, group, quad, Face3 } from './room3';
 
 const L0 = (f: Face3): Face3 => ({ ...f, layer: 0 });
@@ -72,7 +72,13 @@ export const Hall = (t: number): El[] => { const W = 7, H = 5, D = 14; const E: 
   const H1 = (x0: number, y0: number, wm: number, wu: number, hu: number, node: React.ReactNode, z = .05) => picZ(z, x0, x0 + wm, y0, y0 + wm * hu / wu, wu, node, 1);
   E.push(H1(-2.8, 1.5, 2.7, 900, 520, <PhotoWall />), H1(-6, 3.6, 12, 4000, 60, <Ornament w={4000} />), H1(-6, 3.2, 12, 3000, 70, <Lights w={3000} t={t} />),
     H1(.4, 0, 2.4, 600, 280, <g transform="translate(300,280)"><PunchTable t={t} /></g>, .6), H1(-3.9, 0, 1.2, 300, 420, <g transform="translate(150,420)"><Balloons t={t} /></g>, .4),
-    H1(3.0, 0, 1.2, 300, 420, <g transform="translate(150,420)"><Balloons t={t + 2} cs={['#E84A6A', '#F4C542', '#FFFFFF', '#E84A6A']} /></g>, .4));
+    H1(3.0, 0, 1.2, 300, 420, <g transform="translate(150,420)"><Balloons t={t + 2} cs={['#E84A6A', '#F4C542', '#FFFFFF', '#E84A6A']} /></g>, .4),
+    H1(-4.3, 0, 3.3, 1100, 340, <ChairRow />, .5), H1(-7, 0, 14, 1400, 500, <DiscoSpots w={1400} h={500} t={t} />, .04));
+  // сцена «как класс» (2026-12-13): экран со слайдами 2013→2024, арка из шаров, микрофон, колонки, стол с букетами
+  const S1 = (z: number, x0: number, y0: number, wm: number, wu: number, hu: number, node: React.ReactNode) => picZ(z, x0, x0 + wm, y0, y0 + wm * hu / wu, wu, node, -1);
+  E.push(S1(D - .33, -1.2, 1.3, 3.0, 1200, 700, <SlideScreen t={t} />), S1(D - .4, -2.6, .8, 5.8, 1450, 1000, <BalloonArch w={1450} h={1000} t={t} />),
+    S1(12.6, -1.1, .8, .4, 160, 640, <g transform="translate(60,635)"><MicStand /></g>), S1(12.3, -2.5, .8, .55, 200, 340, <g transform="translate(100,338)"><Speaker /></g>),
+    S1(12.3, 2.4, .8, .55, 200, 340, <g transform="translate(100,338)"><Speaker /></g>), S1(10.9, 1.3, 0, 1.3, 540, 380, <g transform="translate(270,378)"><Bouquets /></g>));
   return E; };
 
 // ── атриум КБТУ (сталинский корпус на Толе би): колонны, мраморная лестница, люстры, дневной свет ──
