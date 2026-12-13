@@ -6,7 +6,9 @@ import { SHOTS, CAPS, DUR, talking, ECHO } from './timeline.mjs';
 import { EchoFaces } from './fx';
 import { RigDefs, LIP } from '../s1/rig';
 import { Captions, BottomShade, Post } from '../s1/ui';
-import { MAP } from './shots';
+import { MAP as MAP0 } from './shots';
+import { MAP6 } from './shots6';
+const MAP = { ...MAP0, ...MAP6 };
 
 // эхо смеха: сила 0…1 по ECHO (план, сдвиг, длина)
 const echoK = (id: string, t: number) => { const e = (ECHO as any[]).find(q => q[0] === id); if (!e) return 0; const [, o, d] = e; const k = Math.min(1, Math.max(0, (t - o) / .25), Math.max(0, (o + d - t) / .35)); return Math.max(0, k); };
