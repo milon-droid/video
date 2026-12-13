@@ -4,7 +4,7 @@ import { AbsoluteFill } from 'remotion';
 import { RigDefs, Expr, Person, PhoneGlow, Who, lightOf } from '../s1/rig';
 import { CloseArm } from '../s1/arm';
 import { Kitchen } from '../s1/sets';
-import { PImg } from '../s1/plates';
+import { KbtuDusk, ArbatDusk } from './vista';
 import { handheld } from '../s2/kit';
 import { ChatScreen, Msg, ARU_HIST } from '../s1/ui';
 import { Bedroom, Hall, Atrium, CafeIn, CafeTable } from './sets2';
@@ -224,11 +224,10 @@ const standLaugh = (seed: number, T: number): any => { const b = Math.abs(Math.s
     : [{ hand: [-100, 560], pose: 'relaxed' }, { hand: [25, 55 + b * 12], pose: 'open_palm' }];
   return { arms, tilt: Math.sin(T * 17 + seed) * 3 + (v === 0 ? 5 : 0), lean: .1 + b * .2 }; };
 export const DAtrium: React.FC<ShotP> = ({ t: t0, T }) => { if (t0 < 1.5) { const cam: CamT = cam2(0, 7, 34, 0, lerp(95, 102, t0 / 1.5), { front: 26, D: 40 });
-    // v5 (2026-12-13, «рисовка с.1 выше»): фасад — та же картинка КБТУ, что в с.1 (портик из 8 колонн), студенты идут по площади
+    // v5c: фасад нарисован кодом (vista.tsx; картинки с.1 пользователь отверг), студенты идут по площади
     const pc: CamT = cam2(0, 1.0, 14, 0, 130, { front: 9, cy: 1430 }); const els: El[] = [walker('c1', [-2.6, 0, 17], t0, 0, 1.6, { h: 1.66, seed: 5 , L: EVE }), walker('c4', [2.4, 0, 15.5 - t0 * .8], t0, 180, 1.8, { h: 1.78, seed: 6 , L: EVE }), walker('g5', [.6, 0, 12.6 + t0 * .7], t0, 0, 1.7, { h: 1.62, seed: 7 , L: EVE }), walker('g2', [-1.5, 0, 11.4 + t0 * .6], t0, 0, 1.5, { h: 1.6, seed: 8 , L: EVE })];
     const z = lerp(1.0, 1.06, t0 / 1.5);
-    return <AbsoluteFill><Svg bg="#0e1424"><g transform={`translate(540,1100) scale(${z}) translate(-540,-1100)`}><PImg src="kbtu-lit.jpg" /></g>
-      <rect width={1080} height={1920} fill="#FFB060" opacity={.08} style={{ mixBlendMode: 'soft-light' }} /><Scene3 cam={pc} els={els} /><Leaves t={t0} n={10} /></Svg><Title t={t0} a={.2} b={1.5} top={200}>КБТУ · ТОЛЕ БИ · 2024</Title></AbsoluteFill>; }
+    return <AbsoluteFill><Svg bg="#0e1424"><g transform={`translate(540,1100) scale(${z}) translate(-540,-1100)`}><KbtuDusk t={t0} /></g><Scene3 cam={pc} els={els} /><Leaves t={t0} n={10} /></Svg><Title t={t0} a={.2} b={1.5} top={200}>КБТУ · ТОЛЕ БИ · 2024</Title></AbsoluteFill>; }
   const t = t0 - 1.5; const A = t < 1.35, B = !A && t < 3.4, C = t >= 3.4; const quiet = ease(t, 3.4, 4.0);
   const cam: CamT = A ? cam2(.05, 1.4, 4.3, 0, lerp(400, 430, t / 1.35), { front: 1.6 }) : B ? cam2(.6, 1.6, 17, 0, 220, { front: 3 }) : cam2(.05, 1.5, 4.6, 180, lerp(700, 760, (t - 3.4) / 3), { front: .9 });
   const DL = { dark: .05, rim: '#fff2d0' };
@@ -339,12 +338,11 @@ export const DEcho: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.8, 4.0);
     <text x={540} y={1650} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={34} fill="#8a92a8" letterSpacing={6} opacity={ease(t, 3.2, 3.8)}>2020 → 2026</text></Svg>); };
 
 // ── 15. ЭКСТ. Арбат, дождь, 15 ноября: Диас с цветами у двери кафе, внутри ждёт Аружан; в стекле — он в 7 классе; уходит; у неё загорается телефон ──
-// v5: общий план Арбата — картинка из с.1 (Жибек жолы, фонари), дождь, Диас с цветами идёт к кафе
+// v5c: общий план Арбата кодом (vista.tsx), дождь, Диас с цветами идёт к кафе
 const ArbatWide: React.FC<{ t: number }> = ({ t }) => { const pc: CamT = cam2(0, 1.0, 12, 0, 190, { front: 7, cy: 1350 });
   const els: El[] = [walker('dias', [.5, 0, 9.0 + t * .9], t, 180, 1.5, { h: 1.82, L: WET, expr: 'sad', arms: [{ hand: [-110, 560], pose: 'fist', item: <g transform="rotate(170)"><Flowers /></g> }, { hand: [100, 560], pose: 'relaxed' }] }),
     walker('c4', [-1.9, 0, 12.5 - t * .6], t, 0, 1.7, { h: 1.76, seed: 6, L: WET })];
-  return <Svg bg="#0e1220"><g transform={`translate(540,1000) scale(${lerp(1.04, 1.1, t / 1.2)}) translate(-540,-1000)`}><PImg src="arbat-lit.jpg" /></g>
-    <rect width={1080} height={1920} fill="#0a1428" opacity={.25} /><Scene3 cam={pc} els={els} /><Rain t={t} n={220} o={.6} /></Svg>; };
+  return <Svg bg="#0e1220"><g transform={`translate(540,1000) scale(${lerp(1.0, 1.06, t / 1.2)}) translate(-540,-1000)`}><ArbatDusk t={t} /></g><Scene3 cam={pc} els={els} /><Rain t={t} n={220} o={.6} /></Svg>; };
 export const DArbat: React.FC<ShotP> = ({ t, T }) => { if (t > 5.0) return <DCafe t={t - 5.0 + 3.6} T={T} dur={4.8} />;
   if (t < 1.2) return <AbsoluteFill><ArbatWide t={t} /><Title t={t} a={.1} b={1.2} top={200}>15 НОЯБРЯ · АРБАТ</Title></AbsoluteFill>;
   const B = t > 3.1; const cam: CamT = B ? cam2(.6, 1.3, 7, 180, 250, { front: 4 }) : cam2(.3, 1.2, 6.6, 180, lerp(300, 340, t / 3.1), { front: 1.2 });

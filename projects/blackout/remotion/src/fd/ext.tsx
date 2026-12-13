@@ -20,9 +20,9 @@ const mountains = (z: number, snow = true): Face3[] => { const peaks: [number, n
 // ── школьный двор, Калкаман: трёхэтажная школа, крыльцо, забор с воротами, тополя, горы, лужи ──
 export const SchoolYard = (t: number, o: { wet?: number; dawn?: number } = {}): El[] => { const E: El[] = []; const wet = o.wet ?? 1; const Z = 30;
   E.push(...mountains(400));
-  E.push(L0(rect('y', 0, -60, 60, -10, 120, wet ? '#4A4E54' : '#6A6A66')));
+  E.push(L0(rect('y', 0, -60, 60, -10, 120, wet ? '#4A4E54' : '#6A6A66', { tex: 'asph' })));
   // школа: фасад, окна по этажам, крыльцо с козырьком
-  E.push(L0(rect('z', Z, -22, 22, 0, 11, '#C8B89A')), L0(rect('z', Z - .01, -22, 22, 0, 1.2, '#8A7A6A')), L0(rect('z', Z - .02, -22, 22, 10.6, 11.2, '#A89880')));
+  E.push(L0(rect('z', Z, -22, 22, 0, 11, '#C8B89A', { tex: 'plaster' })), L0(rect('z', Z - .01, -22, 22, 0, 1.2, '#8A7A6A')), L0(rect('z', Z - .02, -22, 22, 10.6, 11.2, '#A89880')));
   for (let f = 0; f < 3; f++) for (let i = 0; i < 14; i++) { const x = -20.5 + i * 3, y = 1.8 + f * 3.1; if (Math.abs(x + .8) < 2.5 && f === 0) continue;
     const lit = o.dawn ? (i * 7 + f) % 5 === 0 : false; E.push(L0(rect('z', Z - .02, x, x + 1.7, y, y + 1.9, lit ? '#FFD890' : wet ? '#5A6A7A' : '#8AA8C0')), L0(rect('z', Z - .03, x + .82, x + .88, y, y + 1.9, '#E8E4DC')), L0(rect('z', Z - .03, x - .08, x + 1.78, y - .1, y, '#E8E4DC'))); }
   E.push(...box(-3.5, 2, 0, .45, Z - 3, Z, { top: '#9A9A96', front: '#8A8A86', side: '#7A7A76' }).map(L0), ...box(-3.2, 1.7, 3.2, 3.4, Z - 2.8, Z, { top: '#6A6A70', front: '#5A5A60', side: '#4A4A50' }).map(L0),
@@ -54,7 +54,7 @@ export const SchoolSign: React.FC<{ cam: CamT }> = ({ cam }) => <OnPlane cam={ca
 
 // ── корпус КБТУ (сталинский, Толе би): колоннада, фронтон, ступени, каштаны, студенты ──
 export const KbtuFacade = (t: number): El[] => { const E: El[] = []; const Z = 40;
-  E.push(...mountains(500)); E.push(L0(rect('y', 0, -80, 80, -10, 140, '#8A8A84')));
+  E.push(...mountains(500)); E.push(L0(rect('y', 0, -80, 80, -10, 140, '#8A8A84', { tex: 'tile' })));
   E.push(L0(rect('z', Z, -34, 34, 0, 18, '#D8C8A8')), L0(rect('z', Z - .01, -34, 34, 0, 2, '#B8A888')), L0(rect('z', Z - .02, -34, 34, 17, 18.5, '#C8B898')));
   for (let f = 0; f < 4; f++) for (let i = 0; i < 18; i++) { const x = -32 + i * 3.7, y = 2.8 + f * 3.6; if (Math.abs(x) < 9) continue; E.push(L0(rect('z', Z - .02, x, x + 1.8, y, y + 2.4, '#7A90A8')), L0(rect('z', Z - .03, x - .15, x + 1.95, y - .15, y, '#E8DCC4'))); }
   // портик: ступени, 8 колонн, антаблемент, фронтон
@@ -70,7 +70,7 @@ export const KbtuSign: React.FC<{ cam: CamT }> = ({ cam }) => <OnPlane cam={cam}
 // ── Арбат снаружи кафе (вечер, дождь): фасад над витриной, соседние витрины, плитка, фонари, гирлянды на деревьях ──
 // кафе внутри — CafeIn (sets2), витрина на Z=6; камера снаружи смотрит в −Z
 export const ArbatOut = (t: number): El[] => { const E: El[] = []; const D = 6;
-  E.push(L0(rect('z', D + .03, -12, -3, 0, 14, '#8A6A54')), L0(rect('z', D + .03, 3, 12, 0, 14, '#7A6050')), L0(rect('z', D + .03, -3, 3, 3.2, 14, '#8A6A54')));
+  E.push(L0(rect('z', D + .03, -12, -3, 0, 14, '#8A6A54', { tex: 'brick' })), L0(rect('z', D + .03, 3, 12, 0, 14, '#7A6050', { tex: 'brick' })), L0(rect('z', D + .03, -3, 3, 3.2, 14, '#8A6A54', { tex: 'brick' })));
   for (let f = 0; f < 3; f++) for (let i = 0; i < 7; i++) { const x = -10.5 + i * 3.1, y = 4.2 + f * 3.2; E.push(L0(rect('z', D + .04, x, x + 1.6, y, y + 2, (i + f) % 3 ? '#FFD27A' : '#3A3440', { o: .9 }))); }
   // соседние витрины: книжный и цветы
   E.push(L0(rect('z', D + .04, -10, -4, .3, 2.8, '#FFE0A8', { o: .8 })), L0(rect('z', D + .04, 4, 10, .3, 2.8, '#FFC8D8', { o: .7 })));
@@ -83,7 +83,7 @@ export const ArbatOut = (t: number): El[] => { const E: El[] = []; const D = 6;
   for (let i = 0; i < 22; i++) { const x = -2.9 + ((i * 41) % 580) / 100, ph = ((t * (.25 + (i % 4) * .08) + i * .37) % 1), y = 3.1 - ph * 2.6, L = .18 + (i % 3) * .12;
     E.push({ k: 'f', pts: [[x, y, D + .012], [x + .012, y, D + .012], [x + .012, y - L, D + .012], [x, y - L, D + .012]], fill: '#DDEEFF', o: .35, layer: 2 } as any); }
   // тротуарная плитка и мокрые отражения
-  E.push(L0(rect('y', -.005, -14, 14, D, D + 14, '#3A3A42')));
+  E.push(L0(rect('y', -.005, -14, 14, D, D + 14, '#3A3A42', { tex: 'tile' })));
   for (let z = D; z < D + 14; z += .6) E.push(L0(rect('y', -.004, -14, 14, z, z + .02, '#26262C', { o: .6 })));
   [[-5, D + 4], [5, D + 4.5], [-1, D + 9]].forEach(([x, z], i) => { E.push(L0(rect('z', z, x, x + .12, 0, 4.2, '#222'))); E.push(L0(rect('z', z - .01, x - .25, x + .37, 4.1, 4.4, '#FFE0A0')));
     E.push(glow([[x - 1.5, 3.2, z - .02], [x + 1.6, 3.2, z - .02], [x + 1.6, 5.4, z - .02], [x - 1.5, 5.4, z - .02]], '#FFD890', .35, 26), glow([[x - .25, 0, z - 3], [x + .35, 0, z - 3], [x + .5, 0, z], [x - .4, 0, z]], '#FFD890', .3, 10)); });

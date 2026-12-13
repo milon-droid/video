@@ -10,9 +10,9 @@ const glow = (pts: V3[], c: string, o: number, blur = 20): Face3 => ({ k: 'f', p
 // ── комната Диаса, 14.02.2020, ночь: стол у окна, настольная лампа, ковёр на стене, шкаф, кровать ──
 export const Bedroom = (t: number): El[] => { const W = 1.7, H = 2.7, D = 3.6; const E: El[] = [];
   const wall = '#6A5A7A', wallL = '#B89A70';
-  E.push(L0(rect('y', 0, -W, W, 0, D, '#5A3A26')), L0(rect('y', H, -W, W, 0, D, '#2A2430')), L0(rect('x', -W, 0, D, 0, H, '#5E4E6A')), L0(rect('x', W, 0, D, 0, H, '#5E4E6A')), L0(rect('z', 0, -W, W, 0, H, '#4A3E56')));
+  E.push(L0(rect('y', 0, -W, W, 0, D, '#5A3A26', { tex: 'wood' })), L0(rect('y', H, -W, W, 0, D, '#2A2430')), L0(rect('x', -W, 0, D, 0, H, '#5E4E6A', { tex: 'wp' })), L0(rect('x', W, 0, D, 0, H, '#5E4E6A', { tex: 'wp' })), L0(rect('z', 0, -W, W, 0, H, '#4A3E56', { tex: 'wp' })));
   // задняя стена с окном (ночной город)
-  E.push(L0(rect('z', D, -W, -.7, 0, H, wall)), L0(rect('z', D, .7, W, 0, H, wall)), L0(rect('z', D, -.7, .7, 0, .9, wall)), L0(rect('z', D, -.7, .7, 2.2, H, wall)));
+  E.push(L0(rect('z', D, -W, -.7, 0, H, wall, { tex: 'wp' })), L0(rect('z', D, .7, W, 0, H, wall, { tex: 'wp' })), L0(rect('z', D, -.7, .7, 0, .9, wall, { tex: 'wp' })), L0(rect('z', D, -.7, .7, 2.2, H, wall, { tex: 'wp' })));
   E.push(L0(rect('z', D + .25, -.7, .7, .9, 2.2, '#0E1430')));
   for (let i = 0; i < 26; i++) { const x = -.68 + ((i * 37) % 136) / 100, y = .95 + ((i * 53) % 90) / 100; E.push(L0(rect('z', D + .24, x, x + .04, y, y + .05, i % 3 ? '#FFD27A' : '#BFE0FF', { o: .8 }))); }
   E.push(L0(quad([-.7, .9, D + .23], [.7, .9, D + .23], [.7, 1.25, D + .23], [-.7, 1.1, D + .23], '#141A2E')));
@@ -42,9 +42,9 @@ export const Bedroom = (t: number): El[] => { const W = 1.7, H = 2.7, D = 3.6; c
 
 // ── актовый зал, выпускной 2024: сцена с бархатом, гирлянды, шары, паркет, цветные пятна ──
 export const Hall = (t: number): El[] => { const W = 7, H = 5, D = 14; const E: El[] = [];
-  E.push(L0(rect('y', 0, -W, W, 0, D, '#6A4426')));
+  E.push(L0(rect('y', 0, -W, W, 0, D, '#6A4426', { tex: 'wood' })));
   for (let x = -W; x < W; x += .5) E.push(L0(rect('y', .001, x, x + .02, 0, D, '#4A2E18', { o: .4 })));
-  E.push(L0(rect('y', H, -W, W, 0, D, '#1A1420')), L0(rect('x', -W, 0, D, 0, H, '#3A2A3E')), L0(rect('x', W, 0, D, 0, H, '#3A2A3E')), L0(rect('z', 0, -W, W, 0, H, '#4A3850')), L0(rect('z', D, -W, W, 0, H, '#2A1E2E')));
+  E.push(L0(rect('y', H, -W, W, 0, D, '#1A1420')), L0(rect('x', -W, 0, D, 0, H, '#3A2A3E', { tex: 'plaster' })), L0(rect('x', W, 0, D, 0, H, '#3A2A3E', { tex: 'plaster' })), L0(rect('z', 0, -W, W, 0, H, '#4A3850', { tex: 'plaster' })), L0(rect('z', D, -W, W, 0, H, '#2A1E2E')));
   // сцена и занавес
   E.push(group([0, .4, D - 1.5], box(-4.5, 4.5, 0, .8, D - 2.6, D, { top: '#5A3A22', front: '#4A2E1A', side: '#3E2616' }) as any));
   for (let i = 0; i < 18; i++) { const x = -4.5 + i * .5; E.push(L0(rect('z', D - .3, x, x + .5, .8, 4.6, i % 2 ? '#8A1420' : '#A81C2A'))); }
@@ -83,9 +83,9 @@ export const Hall = (t: number): El[] => { const W = 7, H = 5, D = 14; const E: 
 
 // ── атриум КБТУ (сталинский корпус на Толе би): колонны, мраморная лестница, люстры, дневной свет ──
 export const Atrium = (t: number): El[] => { const W = 8, H = 9, D = 22; const E: El[] = [];
-  E.push(L0(rect('y', 0, -W, W, 0, D, '#C8BCA8')));
+  E.push(L0(rect('y', 0, -W, W, 0, D, '#C8BCA8', { tex: 'tile' })));
   for (let x = -W; x < W; x += 1.2) for (let z = 0; z < D; z += 1.2) if (((x + z) / 1.2) % 2 === 0) E.push(L0(rect('y', .001, x, x + 1.2, z, z + 1.2, '#B0A28C', { o: .6 })));
-  E.push(L0(rect('y', H, -W, W, 0, D, '#E8E0D0')), L0(rect('x', -W, 0, D, 0, H, '#E4D8C2')), L0(rect('x', W, 0, D, 0, H, '#E4D8C2')), L0(rect('z', D, -W, W, 0, H, '#DCD0B8')), L0(rect('z', 0, -W, W, 0, H, '#DCD0B8')));
+  E.push(L0(rect('y', H, -W, W, 0, D, '#E8E0D0')), L0(rect('x', -W, 0, D, 0, H, '#E4D8C2', { tex: 'plaster' })), L0(rect('x', W, 0, D, 0, H, '#E4D8C2', { tex: 'plaster' })), L0(rect('z', D, -W, W, 0, H, '#DCD0B8', { tex: 'plaster' })), L0(rect('z', 0, -W, W, 0, H, '#DCD0B8', { tex: 'plaster' })));
   // высокие окна в боковых стенах — дневной свет
   for (let z = 2; z < D - 2; z += 4) [-W, W].forEach(x => E.push(L0(rect('x', x * .999, z, z + 2, 2.5, 7.5, '#DCEEFA')), L0(rect('x', x * .998, z + .97, z + 1.03, 2.5, 7.5, '#F4F0E8')))
   );
@@ -120,9 +120,9 @@ export const Atrium = (t: number): El[] => { const W = 8, H = 9, D = 22; const E
 
 // ── кафе на Арбате (Жибек Жолы), вечер, дождь: витрина и стеклянная дверь в глубине (Z=6), столик у окна ──
 export const CafeIn = (t: number): El[] => { const W = 3, H = 3.2, D = 6; const E: El[] = [];
-  E.push(L0(rect('y', 0, -W, W, 0, D + 3, '#4A3226')));
+  E.push(L0(rect('y', 0, -W, W, 0, D + 3, '#4A3226', { tex: 'wood' })));
   for (let z = 0; z < D; z += .4) E.push(L0(rect('y', .001, -W, W, z, z + .015, '#2E1E16', { o: .5 })));
-  E.push(L0(rect('y', H, -W, W, 0, D, '#2A1E18')), L0(rect('x', -W, 0, D, 0, H, '#7A5A44')), L0(rect('x', W, 0, D, 0, H, '#6A4A3A')), L0(rect('z', 0, -W, W, 0, H, '#5A3E30')));
+  E.push(L0(rect('y', H, -W, W, 0, D, '#2A1E18')), L0(rect('x', -W, 0, D, 0, H, '#7A5A44', { tex: 'brick' })), L0(rect('x', W, 0, D, 0, H, '#6A4A3A', { tex: 'brick' })), L0(rect('z', 0, -W, W, 0, H, '#5A3E30', { tex: 'brick' })));
   // кирпич на левой стене
   for (let y = .2; y < H; y += .22) for (let z = (y * 10) % 2 ? 0 : .2; z < D; z += .42) E.push(L0(rect('x', -W + .005, z, z + .38, y, y + .18, '#8A5A40', { o: .6 })));
   // улица за витриной: мокрый тротуар, огни, силуэты деревьев
