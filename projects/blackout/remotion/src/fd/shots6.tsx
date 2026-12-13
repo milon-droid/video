@@ -150,8 +150,8 @@ export const DeskTop: React.FC = () => <g>
     <rect width={180} height={84} rx={3} fill="url(#dkW)" /><path d="M140,0 L180,0 L180,84 L140,84 Q146,62 138,42 Q146,20 140,0Z" fill="url(#dkF)" />
     {[[150, 10], [164, 34], [156, 60]].map(([x, y], i) => <path key={i} d={`M${x},${y} l8,6 l-6,8`} stroke="#8A8A94" strokeWidth={1.2} fill="none" />)}
     <path d="M8,64 Q30,46 52,58 Q74,70 96,54 Q114,42 132,52 L132,84 L8,84Z" fill="#F4F0E8" opacity={.95} />{/* молочная волна */}
-    <path d="M30,46 L52,20 L66,34 L82,14 L104,46Z" fill="#E8C060" opacity={.85} /><path d="M52,20 L58,28 L46,30Z M82,14 L88,22 L76,24Z" fill="#fff" opacity={.8} />{/* горы золотом */}
-    <FT mw={120} x={70} y={78} textAnchor="middle" fontFamily="Int" fontWeight={900} fontSize={13} fill="#4A1E86">СҮТТІ ШОКОЛАД</FT>
+    <path d="M22,62 L40,46 L52,56 L66,42 L86,62Z" fill="#E8C060" opacity={.7} />{/* горы золотом */}
+    <FT mw={124} x={70} y={40} textAnchor="middle" fontFamily="Int" fontWeight={900} fontSize={24} fill="#F4D27A" style={{ fontStyle: 'italic' }}>Alpen Gold</FT><FT mw={110} x={70} y={78} textAnchor="middle" fontFamily="Int" fontWeight={800} fontSize={11} fill="#4A1E86">молочный шоколад</FT>
     <path d="M4,6 L134,6" stroke="#fff" strokeWidth={4} opacity={.3} /><path d="M4,12 L60,12" stroke="#fff" strokeWidth={2} opacity={.2} /></g>
   {/* записка с ладонь: угол чуть загнут */}
   <g filter="url(#dkS2)" transform="translate(890,330) rotate(10)"><Note s={.65} at="center" /></g>

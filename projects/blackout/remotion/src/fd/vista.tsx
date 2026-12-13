@@ -2,6 +2,7 @@
 // KbtuDusk — главный корпус КБТУ на Толе би (портик из 8 колонн, крылья, флаг), вечер, подсветка снизу.
 // ArbatFront — Арбат фронтально (ряд домов через улицу, кофейня с неоном), без перспективы «в глубину».
 import React from 'react';
+import { WavyFlag } from './decor';
 import { FT } from './ftext';
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -61,7 +62,7 @@ export const KbtuDusk: React.FC<{ t: number }> = ({ t }) => {
     <rect x={292} y={616} width={496} height={4} fill="#e8dcc0" />
     <circle cx={540} cy={665} r={18} fill="#c8a050" stroke="#8a6a30" strokeWidth={3} />
     <rect x={538} y={470} width={4} height={148} fill="#ccc" />
-    <path d={`M542,474 q30,${8 + Math.sin(t * 3) * 6} 60,0 t60,0 v40 q-30,${-8 - Math.sin(t * 3 + 1) * 6} -60,0 t-60,0Z`} fill="#00AFCA" /><circle cx={600} cy={494} r={8} fill="#FEC50C" />
+    <g transform="translate(542,470)"><WavyFlag t={t} w={120} h={60} id="kbf" /></g>
     {/* антаблемент */}
     <rect x={296} y={700} width={488} height={44} fill="#ecdcbc" /><rect x={296} y={744} width={488} height={10} fill="#bfa47a" />
     {Array.from({ length: 30 }, (_, i) => <rect key={i} x={300 + i * 16.2} y={706} width={8} height={10} fill="#c8b08a" />)}
