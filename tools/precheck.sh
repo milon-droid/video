@@ -13,6 +13,7 @@ if [ -n "$V" ]; then
   run "qa.py (техпараметры, зоны интерфейса)" python3 "$R/tools/qa.py" "$V" --frames 9
   run "check-visibility (тёмные/мелкие планы)" python3 "$R/tools/check-visibility.py" "$V" --step 2
   run "videocheck (застывший кадр > 2 с, план > 6 с)" python3 "$R/tools/videocheck.py" "$V"
+  run "emptycheck (пустые стены/фон)" python3 "$R/tools/emptycheck.py" "$V" --step 2
   E="$R/knowledge/etalon/$(basename "$P")"   # эталонные кадры пользователя (2026-12-12)
   if ls "$E"/*.jpg "$E"/*.png >/dev/null 2>&1; then run "refcompare (сравнение с эталонами → $P/qa/refcompare.jpg)" python3 "$R/tools/refcompare.py" "$E" "$V" -o "$P/qa/refcompare.jpg"
   else echo "– refcompare: эталонов нет ($E) — попросить у пользователя 5–10 кадров"; fi
