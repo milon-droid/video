@@ -1,6 +1,7 @@
 // «Блэкаут» · филлер «Одна галочка» (Диас и Аружан, 7 «Б» → КБТУ → 20:03). Сценарий — projects/blackout/f-dias.md.
-// Машинерия как в s2/filler.mjs: SPEC → SHOTS, VO, CAPS, CUES. Голоса пока нет — длительность реплик по словам.
+// Машинерия как в s2/filler.mjs: SPEC → SHOTS, VO, CAPS, CUES. v7: голос ElevenLabs, длительность реплик — по файлам озвучки.
 import { REAL, S2 } from '../s2/timeline.mjs';
+import { VO_DUR } from './vo-dur.mjs'; // v7: озвучка ElevenLabs (scripts/vo-fd.py)
 export const CAP = { // v2 (2026-12-12): эхо смеха, записка «Спасибо, Диас», Нурсултан берёт позор
   n1: ['nar', 'Эту записку он носит {семь лет}.'],
   a0: ['aruK', 'Он почти {решил}.'],
@@ -25,7 +26,7 @@ export const CAP = { // v2 (2026-12-12): эхо смеха, записка «С�
   d2: ['dias', 'В этот раз — {дойду}.'],
 };
 const nw = id => CAP[id][1].split(/\s+/).filter(w => w && w !== '—').length;
-export const D = Object.fromEntries(Object.keys(CAP).map(id => [id, +(0.55 + 0.3 * nw(id)).toFixed(2)]));
+export const D = Object.fromEntries(Object.keys(CAP).map(id => [id, VO_DUR[id] || +(0.55 + 0.3 * nw(id)).toFixed(2)]));
 const AF = (id, gap = .2) => ['after', id, gap];
 // эхо смеха (фишка): [план, сдвиг, длина] — смех класса + серый кадр с лицами смеющихся
 export const ECHO = [['dnotme', .2, 2.4], ['decho', .3, 2.6], ['dchat', 2.6, 1.3], ['dprom', 1.4, 1.2], ['darbat', 1.6, 1.4]];
@@ -85,6 +86,8 @@ const music = (file, t0, t1, gain, from = 0, fout = .8, fin = .4) => CUES.push({
 music('m-fd-piano.mp3', 1.9, S('dread') + .3, .5, 0, .35, 1.2);
 music('m-fd-rise.mp3', S('dchat'), S('darbat') + 2.0, .45, 0, 2.5, 1.5);
 music('m-fd-hope.mp3', S('dnow') + .4, DUR, .5, 150, 1.2, 1.5);
+// голос: реплики поверх всего (voice: true — под ним приглушается фон)
+VO.forEach(v => VO_DUR[v.id] && CUES.push({ t: +v.t.toFixed(3), type: 'file', path: 'projects/blackout/assets/vo/fd/' + v.id + '.wav', gain: 1.0, from: 0, dur: VO_DUR[v.id], fin: .01, fout: .05, voice: true }));
 // эхо смеха — тот же смех класса, громче и «в голове» (без фона)
 ECHO.forEach(([id, o, d]) => CUES.push({ t: +(S(id) + o).toFixed(2), type: 'file', path: FD + 'r08-33-pre-teens-talking-and-laughing-101c58.mp3', gain: .9, from: 5, dur: d, fin: .3, fout: .4, voice: false }));
 SHOTS.forEach(s => s.cues.forEach(([o, snd, gain, ex]) => { const t = +(s.a + o).toFixed(3); const d = ex?.dur;
