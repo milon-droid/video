@@ -150,7 +150,7 @@ const HookChat: React.FC<{ t: number }> = ({ t }) => { const k = ease(t, .15, 1.
 
 // ── 1. ХУК: «Ты мне очень нравишься» — одна галочка; лицо Диаса в свете экрана ──
 export const DHook: React.FC<ShotP> = ({ t, T }) => t < 1.5 ? <HookChat t={t} />
-  : <PhoneFace t={t - 1.5} T={T} expr="sad" look={[-.3, .5]} arms={[{ hand: [lerp(-60, -150, ease(t, 1.7, 2.4)), lerp(470, 330, ease(t, 1.7, 2.4))], pose: 'pinch', item: t > 1.9 ? <Note s={1.3} old /> : undefined, itemUpright: true }, { hand: [50, 330], pose: 'phone_grip', item: 'phone', wrist: -20 }]} />;
+  : <PhoneFace t={t - 1.5} T={T} expr="sad" look={[-.3, .5]} arms={[{ hand: [lerp(-60, -150, ease(t, 1.7, 2.4)), lerp(470, 330, ease(t, 1.7, 2.4))], pose: 'pinch', item: t > 1.9 ? <Note s={.85} old /> : undefined, itemUpright: true }, { hand: [50, 330], pose: 'phone_grip', item: 'phone', wrist: -20 }]} />;
 
 // ── 5. Ночь, 14 февраля: Диас вырезает сердце, пишет без подписи ──
 // v3: ножницы держат за кольца (0,0 — между кольцами), лезвия — от кисти
@@ -268,10 +268,10 @@ type V3x = [number, number, number];
 const NoteClose: React.FC<{ t: number }> = ({ t }) => { const [hx, hy] = handheld(t, 2.2, 'nc'); const lt = lightOf({ dark: .55, rim: '#8fc8ff' });
   return <Svg bg="#06080f"><rect width={1080} height={1920} fill="url(#ncG)" /><defs><radialGradient id="ncG" cx=".5" cy=".85" r=".8"><stop offset="0" stopColor="#2a3a5a" /><stop offset="1" stopColor="#05070d" /></radialGradient></defs>
     <g transform={`translate(${hx},${hy}) translate(540,900) scale(${lerp(1, 1.08, t / 1.4)}) translate(-540,-900)`}>
-      <g transform="translate(560,830) rotate(-5)"><Note s={4.4} old at="center" /></g>
+      <g transform="translate(560,830) rotate(-5)"><Note s={3.3} old at="center" /></g>
       <CloseArm a={[250, 1980]} w={[520, 1330]} r={150} cuff={.5} sleeve={LOOKS.dias.top} skin={LOOKS.dias.skin} pose="pinch" view="back" flip={1} lt={lt} id="ncA" wrist={-8} /></g>
     <PhoneGlow x={540} y={1900} r={1100} o={.45} /></Svg>; };
-export const DNow: React.FC<ShotP> = ({ t, T }) => { if (t > .3 && t < 1.7) return <NoteClose t={t - .3} />; if (t < 3.6) return <PhoneFace t={t} T={T} expr={t < 1.8 ? 'sad' : 'hope'} look={[-.3, .5]} arms={[{ hand: [lerp(-150, -60, ease(t, 2.6, 3.4)), lerp(330, 560, ease(t, 2.6, 3.4))], pose: 'pinch', item: t < 3.2 ? <Note s={1.3} old /> : undefined, itemUpright: true }, { hand: [50, 330], pose: 'phone_grip', item: 'phone', wrist: -20 }]} />;
+export const DNow: React.FC<ShotP> = ({ t, T }) => { if (t > .3 && t < 1.7) return <NoteClose t={t - .3} />; if (t < 3.6) return <PhoneFace t={t} T={T} expr={t < 1.8 ? 'sad' : 'hope'} look={[-.3, .5]} arms={[{ hand: [lerp(-150, -60, ease(t, 2.6, 3.4)), lerp(330, 560, ease(t, 2.6, 3.4))], pose: 'pinch', item: t < 3.2 ? <Note s={.85} old /> : undefined, itemUpright: true }, { hand: [50, 330], pose: 'phone_grip', item: 'phone', wrist: -20 }]} />;
   const up = ease(t, 6.1, 6.9), off = ease(t, 7.25, 7.33), zip = ease(t, 3.8, 4.4);
   return <AbsoluteFill><PhoneFace t={t} T={T} expr={t > 5.9 ? 'focus' : 'neutral'} look={[0, lerp(0, -.3, up)]} jacket rise={up * 760 + Math.sin(up * Math.PI) * 40} lamp={1 - off}
     arms={t < 5.9 ? [{ hand: [lerp(-120, -60, zip), lerp(380, 560, zip)], pose: zip < 1 ? 'pinch' : 'relaxed' }, { hand: [lerp(-10, 12, zip), lerp(560, 250, zip)], pose: 'pinch' }]
