@@ -350,8 +350,13 @@ export const Truck3: React.FC<ShotP> = ({ t }) => { const cam: Cam2 = { z: 1.15,
 export const Cab3: React.FC<ShotP> = ({ t }) => { const yank = Math.sin(t * 7) * ease(t, .3, .8); const [sx, sy] = shake(t, 0, 2.8, 9);
   const blink = (Math.sin(t * 19) > .2 ? 1 : .25) * ease(t, .2, .5); const wa = yank * .9;
   const sp = (k: number) => { const an = wa + k * Math.PI * 2 / 3; return [Math.cos(an) * 290, Math.sin(an) * 70]; };
+  // v14c: «окно другое, чем на общем — вертикальное стало»: камера у кабины, видна водительская половина того же широкого лобового
+  // (пропорции как у TruckFront: половина стекла чуть шире, чем высота), слева — средняя стойка и край пассажирской половины
+  const k = .84, PANE = 'M150,430 L1000,430 L1016,1150 L150,1150Z M-40,430 L110,430 L110,1150 L-40,1150Z';
   return <Shot t={t} id="cb" sh={[sx, sy]}>
-    <rect width={1080} height={1920} fill="#14151c" />
+    <defs><clipPath id="cbPane"><path d={PANE} /></clipPath></defs>
+    <g clipPath="url(#cbPane)"><rect width={1080} height={1920} fill="#14151c" />
+      <g transform={`translate(${575 - 780 * k},${430 - 640 * k}) scale(${k})`}>
     {/* задняя стенка кабины: маленькое окошко, за ним — передний борт кузова (мигалок там не видно) */}
     <rect x={0} y={300} width={1080} height={900} fill="#22232a" />
     <rect x={380} y={400} width={320} height={130} rx={18} fill="#0e1018" />{Array.from({ length: 4 }, (_, i) => <rect key={i} x={400 + i * 80} y={410} width={14} height={110} fill="#3a3a38" opacity={.6} />)}
@@ -370,18 +375,23 @@ export const Cab3: React.FC<ShotP> = ({ t }) => { const yank = Math.sin(t * 7) *
     {/* приборная панель: верхний край, отсвет мигающих ламп */}
     <path d="M0,1560 L1080,1540 L1080,1760 L0,1760Z" fill="#1c1c22" /><path d="M0,1560 L1080,1540" stroke="#3a3a42" strokeWidth={8} />
     <rect x={620} y={1548} width={300} height={16} rx={6} fill="#ff8a30" opacity={blink * .8} /><circle cx={770} cy={1556} r={160} fill="url(#fWarm)" opacity={blink * .5} />
-    {/* лобовое: стекло, блики; отражение мигалок с улицы впереди */}
-    <circle cx={260} cy={420} r={200} fill={Math.sin(t * 9) > 0 ? '#3a6aff' : '#ff3a4a'} opacity={.14} style={{ mixBlendMode: 'screen' } as any} />
-    <path d="M60,250 L520,250 L520,1600 L40,1620Z M560,250 L1020,250 L1040,1620 L560,1600Z" fill="#9ab0e0" opacity={.06} />
-    <path d="M80,260 L300,260 L60,900Z" fill="#fff" opacity={.06} /><path d="M600,260 L700,260 L580,520Z" fill="#fff" opacity={.05} />
-    {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${120 + i * 170},${330 + (i % 3) * 40} l${40 + i * 7},${70} l${-20},${30}`} stroke="#dfe8ff" strokeWidth={3} fill="none" opacity={.3} />)}
     {/* подвеска на зеркале */}
     <rect x={500} y={250} width={80} height={30} rx={8} fill="#1a1a20" /><g transform={`rotate(${Math.sin(t * 6) * 18 + yank * 20},540,280)`}><line x1={540} y1={280} x2={540} y2={400} stroke="#c8a040" strokeWidth={3} /><path d="M540,400 l-24,40 l24,40 l24,-40z" fill="#2a8a4a" /><path d="M530,480 l10,40 l10,-40" fill="#c84a20" /></g>
-    {/* рама: оранжевая кабина вокруг стекла, стойка посередине, дворники */}
-    <path d="M0,0 L1080,0 L1080,250 L0,250Z M0,250 L60,250 L40,1620 L0,1620Z M1080,250 L1020,250 L1040,1620 L1080,1620Z" fill={CAB} />
-    <rect x={520} y={250} width={40} height={1360} fill={CAB} /><path d="M0,1610 L1080,1610 L1080,1920 L0,1920Z" fill={CAB} />
-    <path d="M0,0 L1080,0 L1080,250 L0,250Z M0,1610 L1080,1610 L1080,1920 L0,1920Z" fill="url(#fNoise)" opacity={.35} />
-    <path d="M60,250 L520,250 M560,250 L1020,250" stroke={CAB_D} strokeWidth={10} />
-    {Array.from({ length: 4 }, (_, i) => <rect key={i} x={140} y={1700 + i * 44} width={800} height={20} rx={8} fill="#1a1410" />)}
-    <path d="M120,1590 L470,1520 M620,1590 L970,1520" stroke="#0c0c0e" strokeWidth={12} strokeLinecap="round" />
-    <rect x={0} y={0} width={1080} height={1920} fill="#0a0c18" opacity={.25} /></Shot>; };
+    </g>
+      <path d={PANE} fill="#9ab0e0" opacity={.06} /><path d="M150,430 L420,430 L150,900Z" fill="#fff" opacity={.07} />
+      <circle cx={300} cy={560} r={220} fill={Math.sin(t * 9) > 0 ? '#3a6aff' : '#ff3a4a'} opacity={.14} style={{ mixBlendMode: 'screen' } as any} />
+      {Array.from({ length: 4 }, (_, i) => <path key={i} d={`M${260 + i * 190},${500 + (i % 2) * 50} l${40 + i * 7},${70} l${-20},${30}`} stroke="#dfe8ff" strokeWidth={3} fill="none" opacity={.3} />)}</g>
+    {/* кабина вокруг: козырёк кузова и огни на крыше, стойки, дворник, решётка, бампер с фарой */}
+    <path d={`M0,0 L1080,0 L1080,430 L0,430Z M0,430 L-40,430 L-40,1920 L0,1920Z M110,430 L150,430 L150,1150 L110,1150Z M1000,430 L1080,430 L1080,1150 L1016,1150Z M0,1150 L1080,1150 L1080,1920 L0,1920Z`} fill={CAB} fillRule="evenodd" />
+    <path d="M0,0 L1080,0 L1080,430 L0,430Z M0,1150 L1080,1150 L1080,1920 L0,1920Z" fill="url(#fNoise)" opacity={.35} />
+    <rect x={0} y={0} width={1080} height={150} fill={BODY} /><rect x={0} y={130} width={1080} height={26} fill={BODY_D} /><rect x={0} y={156} width={1080} height={40} fill="#2a2a2a" />
+    {[300, 470].map(x => <rect key={x} x={x - 30} y={226} width={60} height={30} rx={8} fill="#ffb040" />)}
+    <path d="M150,430 L1000,430" stroke={CAB_D} strokeWidth={12} />
+    <path d="M300,1140 L760,1050" stroke="#0c0c0e" strokeWidth={14} strokeLinecap="round" /><circle cx={300} cy={1140} r={14} fill="#0c0c0e" />
+    <rect x={-20} y={1240} width={1000} height={250} rx={14} fill={CAB_D} />{Array.from({ length: 4 }, (_, i) => <rect key={i} x={20} y={1262 + i * 56} width={920} height={28} rx={12} fill="#1a1410" />)}
+    <rect x={-20} y={1600} width={1120} height={230} rx={16} fill="#2c2c32" /><rect x={-20} y={1600} width={1120} height={16} fill="#4a4a52" />
+    <rect x={680} y={1630} width={260} height={120} rx={18} fill="#fff6dc" /><circle cx={810} cy={1690} r={460} fill="url(#fWarm)" />
+    <circle cx={420} cy={1700} r={44} fill="#ffe6b0" />
+    {/* зеркало на кронштейне справа */}
+    <path d="M1040,560 L1100,520" stroke="#1a1a20" strokeWidth={12} />
+    <rect x={0} y={0} width={1080} height={1920} fill="#0a0c18" opacity={.22} /></Shot>; };
