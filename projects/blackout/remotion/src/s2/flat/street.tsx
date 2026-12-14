@@ -197,15 +197,15 @@ export const AddrSign: React.FC<{ x: number; y: number; s?: number; kz: string; 
 
 // ── машины в профиль: седан, такси, внедорожник, полиция; фары — конусом вперёд, стопы — красным ──
 const CARC = { sedan: '#d8d8dc', grey: '#7a7e88', black: '#1e2028', red: '#8a2a2a', blue: '#2a3e6a', white: '#e8e8ec' };
-export const Car: React.FC<{ x: number; y: number; s?: number; dir?: 1 | -1; col?: string; kind?: 'sedan' | 'taxi' | 'suv' | 'police'; lights?: number; brake?: number; t: number; driver?: Who; beam?: number }> =
-  ({ x, y, s = 1, dir = 1, col = CARC.sedan, kind = 'sedan', lights = 1, brake = 0, t, driver, beam = 1 }) => { const suv = kind === 'suv'; const hb = suv ? 20 : 0;
+export const Car: React.FC<{ x: number; y: number; s?: number; dir?: 1 | -1; col?: string; kind?: 'sedan' | 'taxi' | 'suv' | 'police'; lights?: number; brake?: number; t: number; driver?: Who; beam?: number; talk?: boolean; dlook?: [number, number] }> =
+  ({ x, y, s = 1, dir = 1, col = CARC.sedan, kind = 'sedan', lights = 1, brake = 0, t, driver, beam = 1, talk, dlook }) => { const suv = kind === 'suv'; const hb = suv ? 20 : 0;
   const body = suv ? 'M-230,-40 L-230,-110 L-150,-120 L-100,-190 L120,-190 L170,-120 L230,-105 L232,-40Z' : 'M-240,-40 L-238,-95 L-160,-108 L-100,-165 L80,-168 L150,-112 L236,-98 L240,-40Z';
   return <g transform={`translate(${x},${y}) scale(${s * dir},${s})`}>
     {lights > 0 && beam > 0 && <path d="M232,-80 L1100,-220 L1100,90 L232,-50Z" fill="url(#fBeamR)" opacity={lights * beam * .9} />}
     <ellipse cx={0} cy={6} rx={250} ry={16} fill="#000" opacity={.55} />
     <path d={body} fill={col} /><path d={body} fill="url(#fNoise)" opacity={.25} />
     <path d={suv ? 'M-140,-125 L-92,-180 L0,-180 L0,-125Z M12,-125 L12,-180 L112,-180 L158,-125Z' : 'M-150,-110 L-96,-158 L-6,-158 L-6,-110Z M6,-110 L6,-158 L74,-160 L136,-112Z'} fill="#0c1220" />
-    {driver && <g transform="translate(60,-150) scale(.12)"><Person who={driver} x={0} y={-140} s={1} t={t} expr="annoyed" L={{ dark: .8 }} noBody /></g>}
+    {driver && <g transform="translate(60,-124) scale(.115)"><path d="M-150,212 Q-150,150 0,140 Q150,150 150,212Z" fill="#2a2c34" /><Person who={driver} x={0} y={-140} s={1} t={t} expr="annoyed" talk={talk} look={dlook} L={{ dark: .6 }} noBody /></g>}
     <path d={suv ? 'M-140,-125 L-92,-180 L-60,-180 L-110,-125Z' : 'M-150,-110 L-96,-158 L-70,-158 L-122,-110Z'} fill="#fff" opacity={.08} />
     <path d="M-236,-70 H236" stroke="#000" strokeOpacity={.3} strokeWidth={3} /><path d="M-20,-100 v56 M-150,-100 v56" stroke="#000" strokeOpacity={.25} strokeWidth={2.5} />
     {kind === 'taxi' && <g><rect x={-40} y={-196 - hb} width={80} height={26} rx={5} fill="#f0c020" /><path d="M-36,-192 h12v9h-12z M-12,-192 h12v9h-12z M12,-192 h12v9h-12z M-24,-183 h12v9h-12z M0,-183 h12v9h-12z M24,-183 h12v9h-12z" fill="#1a1a1a" />

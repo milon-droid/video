@@ -228,9 +228,8 @@ export const Cross3: React.FC<ShotP> = ({ t, T }) => { const m1 = vo('m1', T, t)
     <Fore cam={cam} k={.6}>
       <TLight x={170} base={1150} s={1.5} hang={120} />
       <Fig who="alish" x={1000} y={1700} s={.5} t={t} look={[-.3, .1]} seed={4} /><Fig who="alik" x={860} y={1690} s={.5} t={t} torch={1} look={[-.4, 0]} seed={3} />
-      <Car x={330} y={1760} s={1.4} dir={1} kind="taxi" col="#e8e8ec" t={t} brake={1} beam={.5} />
-      <Z zy={1761}><g transform="translate(470,1520)"><Fig who="drv" x={0} y={0} s={.3} t={t} talk={tk('drv', T)} expr="annoyed" look={[.6, 0]} seed={5} arms={[{ hand: [300, 120], pose: 'fist', hint: [1, .2] }, { hand: [96, 545], pose: 'relaxed' }]} /></g>      </Z><Z zy={1762}><g><path d="M345,1606 L580,1606 L590,1700 L345,1700Z" fill="#e8e8ec" /><rect x={345} y={1650} width={245} height={20} fill="#f0c020" /><path d="M345,1606 L590,1606" stroke="#000" strokeOpacity={.3} strokeWidth={3} />
-      {radio > 0 && <circle cx={420} cy={1560} r={160} fill="url(#fWarm)" opacity={radio * .55} />}</g></Z>
+      <Car x={330} y={1760} s={1.4} dir={1} kind="taxi" col="#e8e8ec" t={t} brake={1} beam={.5} driver="drv" talk={tk('drv', T)} dlook={[.6, 0]} />
+      {radio > 0 && <circle cx={420} cy={1560} r={160} fill="url(#fWarm)" opacity={radio * .55} />}
       <Fig who="beka" x={760} y={1990} s={.78} t={t} talk={tk('beka', T)} expr={t > rd + 1 ? 'sad' : 'annoyed'} look={[-.6, 0]} seed={1} arms={t > b3 - .2 && t < rd + .6 ? [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [-250, -300], pose: 'point_up', hint: [-1, .3] }] : undefined} />
       <Fig who="dias" x={960} y={2060} s={.82} t={t} outfit="jacket" look={[-.5, 0]} seed={2} arms={t > rd + 2.4 ? [{ hand: [-260, 160], pose: 'open_palm', hint: [-1, .3] }, { hand: [96, 545], pose: 'relaxed' }] : undefined} />
     </Fore></Shot>; };
