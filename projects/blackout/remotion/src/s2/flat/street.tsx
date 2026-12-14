@@ -124,24 +124,40 @@ export const Tree: React.FC<{ x: number; base: number; s?: number; t: number; se
   </g>; };
 
 // ── тротуар, арык, бордюр, дорога ──
-export const Pave: React.FC<{ y0: number; y1: number }> = ({ y0, y1 }) => <g>
-  <rect x={-500} y={y0} width={2080} height={y1 - y0} fill="url(#fPave)" /><rect x={-500} y={y0} width={2080} height={y1 - y0} fill="url(#fTile)" opacity={.7} />
-  <rect x={-500} y={y0} width={2080} height={y1 - y0} filter="url(#fNoise)" opacity={.5} />
+export const Pave: React.FC<{ y0: number; y1: number }> = ({ y0, y1 }) => { const H2 = Math.min(y1, y0 + 1300) - y0; const rows = 16;
+  return <g>
+  <rect x={-500} y={y0} width={2080} height={y1 - y0} fill="url(#fPave)" /><rect x={-500} y={y0} width={2080} height={y1 - y0} filter="url(#fNoise)" opacity={.5} />
+  {/* плитка в ракурсе: ряды ближе — выше, швы гуще вдали */}
+  {Array.from({ length: rows }, (_, i) => { const u = i / rows, y = y0 + Math.pow(u, 1.7) * H2, hh = Math.pow((i + 1) / rows, 1.7) * H2 - Math.pow(u, 1.7) * H2; const step = 34 + u * 150;
+    return <g key={i}><line x1={-500} x2={1580} y1={y} y2={y} stroke="#15131a" strokeWidth={1 + u * 2} opacity={.55} />
+      {Array.from({ length: Math.ceil(2080 / step) + 1 }, (_, k) => { const x = -500 + k * step + (i % 2) * step / 2; return <line key={k} x1={x} y1={y} x2={x + (x - 540) * hh / 2600} y2={y + hh} stroke="#15131a" strokeWidth={1 + u * 1.5} opacity={.45} />; })}</g>; })}
+  <rect x={-500} y={y0} width={2080} height={140} fill="#0a0c18" opacity={.35} />
   {Array.from({ length: 22 }, (_, i) => <path key={i} d={`M${-400 + r(i) * 1900},${y0 + r(i + 3) * (y1 - y0)} l${8 + r(i + 4) * 10},${-4} l${6},${6}z`} fill={['#8a6a2a', '#a8822e', '#5a4a24'][i % 3]} opacity={.7} />)}
+</g>; };
+// дымка: дальний план тонет в ночном воздухе (атмосферная перспектива), гуще у земли
+export const Haze: React.FC<{ y0: number; y1: number; o?: number }> = ({ y0, y1, o = .5 }) => <g><defs><linearGradient id={`hz${y0}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a3460" stopOpacity="0" /><stop offset=".7" stopColor="#2e3862" stopOpacity={o * .7} /><stop offset="1" stopColor="#343c64" stopOpacity={o} /></linearGradient></defs>
+  <rect x={-600} y={y0} width={2280} height={y1 - y0} fill={`url(#hz${y0})`} /></g>;
+// передний план: размытый ствол/столб/ветка у края кадра — даёт глубину (ближе камеры)
+export const FgTrunk: React.FC<{ x: number; w?: number; blur?: number; kind?: 'tree' | 'post' | 'branch' }> = ({ x, w = 120, blur = 10, kind = 'tree' }) => <g style={{ filter: `blur(${blur}px)` }}>
+  {kind === 'tree' && <g><path d={`M${x - w / 2},2000 L${x - w * .42},-100 L${x + w * .42},-100 L${x + w / 2},2000Z`} fill="#140e0c" /><path d={`M${x - w / 2},2000 L${x - w * .48},1500 L${x + w * .48},1500 L${x + w / 2},2000Z`} fill="#bcbab0" opacity={.55} /></g>}
+  {kind === 'post' && <rect x={x - w / 4} y={-100} width={w / 2} height={2200} fill="#1a1c22" />}
+  {kind === 'branch' && <path d={`M${x},-40 q${-200},${160} ${-420},${220} M${x - 160},${80} q-40,90 -160,150 M${x - 60},${30} q30,120 -20,240`} stroke="#0e0a08" strokeWidth={w / 4} fill="none" strokeLinecap="round" />}
 </g>;
+
 export const Aryk: React.FC<{ y: number; h?: number }> = ({ y, h = 34 }) => <g>
   <rect x={-500} y={y} width={2080} height={h} fill="#14141a" /><rect x={-500} y={y} width={2080} height={5} fill="#7a7680" /><rect x={-500} y={y + h - 5} width={2080} height={5} fill="#5a5660" />
   {Array.from({ length: 30 }, (_, i) => <ellipse key={i} cx={-480 + r(i + 40) * 2040} cy={y + h * .65} rx={6 + r(i) * 6} ry={3} fill={['#8a6a2a', '#6a5424'][i % 2]} opacity={.75} />)}
   {Array.from({ length: 9 }, (_, i) => <rect key={i} x={-460 + i * 240} y={y - 2} width={44} height={h + 4} fill="#6a6670" />)}
 </g>;
 export const Curb: React.FC<{ y: number }> = ({ y }) => <g><rect x={-500} y={y} width={2080} height={14} fill="#8a8690" /><rect x={-500} y={y + 14} width={2080} height={6} fill="#000" opacity={.5} /></g>;
+export const laneY = (u: number) => Math.pow(u, 1.35);
 export const Road: React.FC<{ y0: number; y1: number; lanes?: number; zebra?: [number, number]; median?: boolean }> = ({ y0, y1, lanes = 3, zebra, median }) => { const h = y1 - y0;
   return <g>
     <rect x={-500} y={y0} width={2080} height={h} fill="url(#fAsph)" /><rect x={-500} y={y0} width={2080} height={h} filter="url(#fNoise)" opacity={.9} />
-    {Array.from({ length: lanes * 2 - 1 }, (_, i) => { const y = y0 + (i + 1) * h / (lanes * 2); const mid = i === lanes - 1;
+    {Array.from({ length: lanes * 2 - 1 }, (_, i) => { const y = y0 + laneY((i + 1) / (lanes * 2)) * h; const mid = i === lanes - 1;
       return mid ? (median ? <g key={i}><rect x={-500} y={y - 10} width={2080} height={20} fill="#6a6670" /><rect x={-500} y={y - 10} width={2080} height={4} fill="#9a96a0" /></g> : <g key={i}><rect x={-500} y={y - 4} width={2080} height={3} fill="#d8d4c8" opacity={.55} /><rect x={-500} y={y + 2} width={2080} height={3} fill="#d8d4c8" opacity={.55} /></g>)
         : <g key={i}>{Array.from({ length: 16 }, (_, k) => <rect key={k} x={-480 + k * 140} y={y - 2} width={70} height={4} fill="#d8d4c8" opacity={.4} />)}</g>; })}
-    {zebra && Array.from({ length: Math.round(h / 34) }, (_, k) => <rect key={k} x={zebra[0]} y={y0 + 8 + k * 34} width={zebra[1] - zebra[0]} height={18} fill="#e8e4d8" opacity={.55} />)}
+    {zebra && Array.from({ length: 9 }, (_, k) => { const ya = y0 + laneY(k / 9) * h, yb = y0 + laneY((k + .55) / 9) * h; const g = (yy: number) => (yy - y0) / h * 40; return <path key={k} d={`M${zebra[0] - g(ya)},${ya} L${zebra[1] + g(ya)},${ya} L${zebra[1] + g(yb)},${yb} L${zebra[0] - g(yb)},${yb}Z`} fill="#e8e4d8" opacity={.55} />; })}
     {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${r(i + 70) * 1080},${y0 + r(i + 71) * h} l${30 + r(i) * 50},${8} l${20},${-6}`} stroke="#0c0c10" strokeWidth={2} fill="none" opacity={.6} />)}
   </g>; };
 

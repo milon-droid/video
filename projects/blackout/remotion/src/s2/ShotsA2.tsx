@@ -148,7 +148,12 @@ export const MetroCar: React.FC<{ t: number; brake: number; lamps: number; c: Ca
   const zE = L + 40, lE = lit(zE);
   segs.push(<g key="end"><path d={q([[-W, 0, zE], [-W, -H, zE], [W, -H, zE], [W, 0, zE]])} fill={dk('#7c8796', zE, lE)} />
     <path d={q([[-48, -4, zE], [-48, -200, zE], [48, -200, zE], [48, -4, zE]])} fill={dk('#4a5262', zE, lE)} />
-    <path d={q([[-36, -110, zE], [-36, -188, zE], [36, -188, zE], [36, -110, zE]])} fill={lamps > .3 ? '#cfe2f0' : '#0a0e14'} opacity={.9} /></g>);
+    <path d={q([[-36, -110, zE], [-36, -188, zE], [36, -188, zE], [36, -110, zE]])} fill={lamps > .3 ? '#cfe2f0' : '#0a0e14'} opacity={.9} />
+    {/* 2026-12-14: схема 1-й линии над торцевой дверью (как в вагонах метро Алматы): красная линия, «Байқоңыр» выделена */}
+    {(() => { const a = p(-W + 12, -226, zE), b = p(W - 12, -206, zE); const w = b[0] - a[0], h = b[1] - a[1]; const n = 9; return <g opacity={.35 + lE * .65}>
+      <rect x={a[0]} y={a[1]} width={w} height={h} fill="#eef0f2" />{<line x1={a[0] + w * .06} x2={a[0] + w * .94} y1={a[1] + h * .4} y2={a[1] + h * .4} stroke="#d8262a" strokeWidth={h * .12} />}
+      {Array.from({ length: n }, (_, k) => <circle key={k} cx={a[0] + w * (.06 + k * .88 / (n - 1))} cy={a[1] + h * .4} r={h * (k === 4 ? .16 : .1)} fill={k === 4 ? '#d8262a' : '#fff'} stroke="#d8262a" strokeWidth={h * .04} />)}
+      <text x={a[0] + w * (.06 + 4 * .88 / 8)} y={a[1] + h * .86} textAnchor="middle" fontFamily="Int" fontWeight={800} fontSize={h * .26} fill="#1a1c22">Байқоңыр</text></g>; })()}</g>);
   for (let i = N - 1; i >= 0; i--) { const za = i * SL + 40, zb = za + SL; const l = lit(za), zm = (za + zb) / 2;
     const wallX = (sx: number, y0: number, y1: number, z0 = za, z1 = zb, xx = W) => q([[sx * xx, y0, z0], [sx * xx, y1, z0], [sx * xx, y1, z1], [sx * xx, y0, z1]]);
     segs.push(<g key={i}>
@@ -163,9 +168,9 @@ export const MetroCar: React.FC<{ t: number; brake: number; lamps: number; c: Ca
           return <path key={'tl' + k} d={wallX(sx, -150, -138, z0, z1, W - 1)} fill="#ffd9a0" opacity={.55 * speed} style={{ filter: 'blur(2px)' }} />; })}
         <path d={q([[sx * W, -175, za + 22], [sx * W, -175, zb - 22], [sx * (W - 10), -175, zb - 22], [sx * (W - 10), -175, za + 22]])} fill={dk('#c8d0dc', zm, l)} />
         {/* диван: сиденье (верх), фасад, спинка */}
-        <path d={q([[sx * W, -60, za + 6], [sx * W, -60, zb - 6], [sx * (W - 52), -48, zb - 6], [sx * (W - 52), -48, za + 6]])} fill={dk('#b5583e', zm, l)} />
-        <path d={q([[sx * (W - 52), -48, za + 6], [sx * (W - 52), -48, zb - 6], [sx * (W - 50), -8, zb - 6], [sx * (W - 50), -8, za + 6]])} fill={dk('#6a3426', zm, l)} />
-        <path d={q([[sx * W, -60, za + 6], [sx * W, -100, za + 6], [sx * W, -100, zb - 6], [sx * W, -60, zb - 6]])} fill={dk('#9a4a34', zm, l)} />
+        <path d={q([[sx * W, -60, za + 6], [sx * W, -60, zb - 6], [sx * (W - 52), -48, zb - 6], [sx * (W - 52), -48, za + 6]])} fill={dk('#2f5ea8', zm, l)} />
+        <path d={q([[sx * (W - 52), -48, za + 6], [sx * (W - 52), -48, zb - 6], [sx * (W - 50), -8, zb - 6], [sx * (W - 50), -8, za + 6]])} fill={dk('#1c3a6e', zm, l)} />
+        <path d={q([[sx * W, -60, za + 6], [sx * W, -100, za + 6], [sx * W, -100, zb - 6], [sx * W, -60, zb - 6]])} fill={dk('#26508e', zm, l)} />
         {/* поручень под потолком + ручки */}
         {(() => { const a = p(sx * 95, -196, za), b = p(sx * 95, -196, zb); return <path d={`M${a[0]},${a[1]} L${b[0]},${b[1]}`} stroke={dk('#e6ecf2', zm, l)} strokeWidth={Math.max(1, 5 * a[2])} />; })()}
         {[.3, .7].map(f => { const z = za + SL * f; const sw = Math.sin(t * 3 + i + f * 5) * 4 + brake * 26; const a = p(sx * 95, -196, z), b = p(sx * 95 + 0, -164, z + sw); return <g key={f}>

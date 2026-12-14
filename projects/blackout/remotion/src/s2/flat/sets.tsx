@@ -1,6 +1,6 @@
 // с.2 в 2D: наборы мест (одна рисовка на все планы места; крупные планы — та же сцена другой камерой Cam2).
 import React from 'react';
-import { Layer, Cam2, FDefs, Sky, Alatau, Block, Palace, Tree, Pave, Aryk, Curb, Road, Lamp, TLight, Stop, AddrSign, Car, Crowd, Wires, Plaque, W } from './street';
+import { Layer, Cam2, FDefs, Sky, Alatau, Block, Palace, Tree, Pave, Aryk, Curb, Road, laneY, Haze, Lamp, TLight, Stop, AddrSign, Car, Crowd, Wires, Plaque, W } from './street';
 
 // ── ПРОСПЕКТ АБАЯ у Дворца Балуана Шолака: смотрим с северного тротуара на юг — через проспект дворец, за ним горы.
 // Ярусы (y на ближнем слое): небо 0–760, горы ~700, дальний тротуар 1000, дорога 1030–1290, арык 1300, ближний тротуар 1330+.
@@ -15,16 +15,17 @@ export const AbayBack: React.FC<{ t: number; cam: Cam2 }> = ({ t, cam }) => <g>
     <Block x={900} base={1000} w={420} fl={5} col="#c8a890" seed={7} t={t} brick shops={[{ l1: 'КАФЕ «ЖЕРҰЙЫҚ»', l2: 'бизнес-ланч', bg: '#6a2a2a' }]} />
     {[-430, -250, 120, 330, 560, 760, 960, 1150].map((x, i) => <Tree key={i} x={x} base={1004} s={.62} t={t} seed={i} poplar={i % 3 === 0} />)}
     {[-300, 380, 840, 1300].map((x, i) => <Lamp key={i} x={x} base={1004} s={.6} />)}
+    <Haze y0={560} y1={1010} o={.55} />
   </Layer>
 </g>;
 // дорога и машины (слой .7): cars — список {x0, v, lane(0..5), col, kind, brake}
 export type CarSpec = { x0: number; v: number; lane: number; col?: string; kind?: any; stop?: number; brakeAt?: number; lights?: number };
 export const carX = (c: CarSpec, t: number) => { if (c.stop == null) return c.x0 + c.v * t; const ts = (c.stop - c.x0) / c.v; if (ts <= 0) return c.stop; const tb = c.brakeAt ?? ts * .7; if (t < tb) return c.x0 + c.v * t; const k = Math.min(1, (t - tb) / (ts - tb) / 1.6); const x1 = c.x0 + c.v * tb; return x1 + (c.stop - x1) * (1 - (1 - k) * (1 - k)); };
-export const RoadLayer: React.FC<{ t: number; cam: Cam2; cars: CarSpec[]; zebra?: [number, number]; median?: boolean; y0?: number; y1?: number; tl?: number[] }> = ({ t, cam, cars, zebra, median = true, y0 = ABAY.road0, y1 = ABAY.road1, tl = [] }) => { const lh = (y1 - y0) / 6;
+export const RoadLayer: React.FC<{ t: number; cam: Cam2; cars: CarSpec[]; zebra?: [number, number]; median?: boolean; y0?: number; y1?: number; tl?: number[] }> = ({ t, cam, cars, zebra, median = true, y0 = ABAY.road0, y1 = ABAY.road1, tl = [] }) => { const ly = (u: number) => y0 + laneY(u) * (y1 - y0);
   return <Layer cam={cam} p={.7}>
     <Curb y={y0 - 20} /><Road y0={y0} y1={y1} lanes={3} zebra={zebra} median={median} />
-    {[...cars].sort((a, b) => a.lane - b.lane).map((c, i) => { const y = y0 + (c.lane + .85) * lh; const dir = c.lane < 3 ? -1 : 1; const x = carX(c, t); const braking = c.stop != null && t > (c.brakeAt ?? 0) && Math.abs(x - c.stop) > 2;
-      return <Car key={i} x={x} y={y} s={.5 + c.lane * .03} dir={dir as any} col={c.col} kind={c.kind} t={t} brake={braking || (c.stop != null && Math.abs(x - c.stop) < 3) ? 1 : 0} lights={c.lights ?? 1} />; })}
+    {[...cars].sort((a, b) => a.lane - b.lane).map((c, i) => { const y = ly((c.lane + .85) / 6); const dir = c.lane < 3 ? -1 : 1; const x = carX(c, t); const braking = c.stop != null && t > (c.brakeAt ?? 0) && Math.abs(x - c.stop) > 2;
+      return <Car key={i} x={x} y={y} s={.42 + c.lane * .05} dir={dir as any} col={c.col} kind={c.kind} t={t} brake={braking || (c.stop != null && Math.abs(x - c.stop) < 3) ? 1 : 0} lights={c.lights ?? 1} />; })}
     {tl.map((x, i) => <TLight key={i} x={x} base={y1 + 30} s={.9} hang={90} />)}
   </Layer>; };
 // ближний тротуар: арык, плитка, стволы деревьев, табличка на столбе
@@ -54,6 +55,7 @@ export const YardSet: React.FC<{ t: number; cam: Cam2; door?: number }> = ({ t, 
     {/* лавка, урна, «жигули» у подъезда */}
     <rect x={180} y={1200} width={200} height={14} fill="#6a4a2a" /><rect x={190} y={1214} width={8} height={40} fill="#2a2c34" /><rect x={362} y={1214} width={8} height={40} fill="#2a2c34" />
     <Car x={880} y={1300} s={.62} dir={-1} col="#8a3a2a" t={t} lights={0} />
+    <Haze y0={700} y1={1300} o={.3} />
   </Layer>
   <Layer cam={cam} p={1}><Pave y0={1260} y1={2400} /></Layer>
 </g>;

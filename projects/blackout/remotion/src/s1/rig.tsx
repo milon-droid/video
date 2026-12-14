@@ -13,7 +13,7 @@ export type Expr = 'neutral' | 'smile' | 'grin' | 'worried' | 'shock' | 'focus' 
 export type Light = { dark?: number; tv?: number; rim?: string; dir?: [number, number] };
 type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean; adult?: boolean;
   top: string; top2: string; sleeve: 'short' | 'long'; pants: string; shoe: string; sole: string; over?: string; hairAs?: Who; hat?: 'saukele' | 'kalpak' | 'takiya' | 'beanie' | 'cap' | 'lamp'; /** с.2 */ puffer?: boolean; scarf?: string; pack?: string;
-  /** v11: свои причёски для массовки, усы/борода, возраст */ glam?: boolean; style?: 'buzz' | 'bald' | 'bun' | 'scarf' | 'braid' | 'slick' | 'bob' | 'spiky'; stache?: string; beard?: string; old?: boolean; /** v16 */ stubble?: string; chain?: boolean; pretty?: boolean; vline?: boolean; /** FD 2026-12-12: школьники — детские пропорции и форма */ kid?: boolean; uni?: 'boy' | 'girl' };
+  /** v11: свои причёски для массовки, усы/борода, возраст */ glam?: boolean; style?: 'buzz' | 'bald' | 'bun' | 'scarf' | 'braid' | 'slick' | 'bob' | 'spiky' | 'wavy'; stache?: string; beard?: string; old?: boolean; /** v16 */ stubble?: string; chain?: boolean; pretty?: boolean; vline?: boolean; /** FD 2026-12-12: школьники — детские пропорции и форма */ kid?: boolean; uni?: 'boy' | 'girl' };
 export const LOOKS: Record<Who, LookT> = {
   dias: { skin: '#F3D2B6', hair: '#1A1512', hair2: '#6E5240', iris: '#3A2414', sw: 116, jaw: .84, glasses: false, adult: true, pretty: true, vline: true, chain: true, top: '#22384A', top2: '#E9E2D2', sleeve: 'long', pants: '#23252E', shoe: '#F4F4F2', sole: '#D8D8D8', over: '#F5F2EC' },
   beka: { skin: '#CF9568', hair: '#120E0C', hair2: '#4A3424', iris: '#3A2414', sw: 134, jaw: 1.0, adult: true, pretty: true, stubble: '#1E1410', top: '#8E2436', top2: '#E8E0D8', sleeve: 'long', pants: '#1E1F25', shoe: '#F2F2F0', sole: '#C83A3A' },
@@ -33,7 +33,7 @@ export const LOOKS: Record<Who, LookT> = {
   // v13: мама Беки — свой персонаж (будет в следующих сериях): кожа и глаза как у Беки, очки, пучок с проседью, зелёная кофта — не похожа на гостей тоя
   mama: { skin: '#CF9568', hair: '#241A15', hair2: '#8A7A70', iris: '#3A2414', sw: 108, jaw: .9, fem: true, adult: true, glasses: true, top: '#4A6A3A', top2: '#EDE4D0', sleeve: 'long', pants: '#3A3A40', shoe: '#222', sole: '#222', style: 'bun' },
   // с.2 (2026-12-05): Алишер — худой, длинная шея, шапка-бини, оливковый пуховик нараспашку, шарф, лямка рюкзака (ТЗ: «пуховик, рюкзак, шарф»)
-  alish: { skin: '#C38E64', hair: '#120C0A', hair2: '#3A2A20', iris: '#2A1A10', sw: 118, jaw: .97, adult: true, style: 'buzz', hat: 'beanie', puffer: true, top: '#4E5638', top2: '#D0662A', sleeve: 'long', pants: '#2A2C34', shoe: '#3A3530', sole: '#1A1714', pack: '#2A2E36' }, // v7b (2026-12-11, «оба почти одинаковые»): Нурсултан — горчичная шапка, дутая куртка, смуглее и шире лицо, хаки с оранжевой подкладкой
+  alish: { skin: '#C38E64', hair: '#1C120C', hair2: '#6A4630', iris: '#2A1A10', sw: 118, jaw: .97, adult: true, style: 'wavy', puffer: true, top: '#4E5638', top2: '#D0662A', sleeve: 'long', pants: '#2A2C34', shoe: '#3A3530', sole: '#1A1714', pack: '#2A2E36' }, // v7b (2026-12-11, «оба почти одинаковые»): Нурсултан — горчичная шапка, дутая куртка, смуглее и шире лицо, хаки с оранжевой подкладкой
   // водитель самосвала (ТЗ: кепка, жилет, усы; лицо простыми формами)
   drv: { skin: '#D19A70', hair: '#2A1C14', hair2: '#6A5040', iris: '#2A1A10', sw: 130, jaw: 1.0, adult: true, old: true, style: 'buzz', stache: '#2A1C14', hat: 'cap', top: '#3E5A7A', top2: '#E8A030', sleeve: 'long', pants: '#2A2C34', shoe: '#222', sole: '#111' },
   // прохожие на проспекте (не похожи на героев)
@@ -57,7 +57,7 @@ export const LOOKS: Record<Who, LookT> = {
   // филлер «Одна галочка» (2026-12-12): 7 «Б», 2019 — дети 13 лет (adult нет → круглее лицо), школьная форма Казахстана (тёмно-синий пиджак, белое)
   diasK: { kid: true, uni: 'boy', skin: '#F3D2B6', hair: '#1A1512', hair2: '#6E5240', iris: '#3A2414', sw: 104, jaw: .74, hairAs: 'dias', top: '#1E2E52', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#1A1A1E', sole: '#111' },
   aruK: { kid: true, uni: 'girl', skin: '#F2CBA8', hair: '#4A2416', hair2: '#C8844A', iris: '#3E7A4A', sw: 88, jaw: .68, fem: true, hairAs: 'aru', top: '#F6F2EE', top2: '#1E2E52', sleeve: 'long', pants: '#2A2E3E', shoe: '#1A1A1E', sole: '#111' },
-  nurK: { kid: true, uni: 'boy', skin: '#B5784E', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 96, jaw: .92, style: 'buzz', hat: 'beanie', top: '#5A4E3C', top2: '#E8E4DA', sleeve: 'long', pants: '#2C3440', shoe: '#3A3028', sole: '#1A1410', pack: '#4A4030' }, // v2: горчичная шапка (как взрослый в с.2), тонкий, пиджак с чужого плеча — не как Бека
+  nurK: { kid: true, uni: 'boy', skin: '#B5784E', hair: '#1C120C', hair2: '#6A4630', iris: '#2A1A10', sw: 96, jaw: .92, style: 'wavy', top: '#5A4E3C', top2: '#E8E4DA', sleeve: 'long', pants: '#2C3440', shoe: '#3A3028', sole: '#1A1410', pack: '#4A4030' }, // v2: горчичная шапка (как взрослый в с.2), тонкий, пиджак с чужого плеча — не как Бека
   nurKb: { kid: true, uni: 'boy', skin: '#B5784E', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 96, jaw: .92, style: 'buzz', top: '#5A4E3C', top2: '#E8E4DA', sleeve: 'long', pants: '#2C3440', shoe: '#3A3028', sole: '#1A1410', pack: '#4A4030' },
   timur: { kid: true, uni: 'boy', skin: '#E8BC94', hair: '#2A1A10', hair2: '#7A5030', iris: '#3A2414', sw: 106, jaw: .78, style: 'spiky', top: '#1E2E52', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#E8E8E8', sole: '#888' },
   teach: { skin: '#E6B48E', hair: '#3A2620', hair2: '#9A8A80', iris: '#3A2414', sw: 104, jaw: .86, fem: true, adult: true, glasses: true, style: 'bun', top: '#7A4A5A', top2: '#EDE4D8', sleeve: 'long', pants: '#2E2A30', shoe: '#2A2020', sole: '#111' },
@@ -70,8 +70,8 @@ export const LOOKS: Record<Who, LookT> = {
   // выпускной 2024 (17 лет): костюмы, платье
   diasP: { skin: '#F3D2B6', hair: '#1A1512', hair2: '#6E5240', iris: '#3A2414', sw: 112, jaw: .8, adult: true, pretty: true, hairAs: 'dias', top: '#1A1C26', top2: '#F4F2EC', sleeve: 'long', pants: '#1A1C26', shoe: '#111', sole: '#000' },
   aruP: { skin: '#F2CBA8', hair: '#4A2416', hair2: '#C8844A', iris: '#3E7A4A', sw: 92, jaw: .7, fem: true, glam: true, hairAs: 'aru', top: '#E8B4C8', top2: '#FBE8EE', sleeve: 'short', pants: '#E8B4C8', shoe: '#F4E8E0', sole: '#C8B8B0' },
-  nurP: { skin: '#B5784E', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 104, jaw: .95, adult: true, style: 'buzz', hat: 'beanie', top: '#3E4A3A', top2: '#E8E4DA', sleeve: 'long', pants: '#2E3440', shoe: '#111', sole: '#000' },
-  nurPb: { skin: '#B5784E', hair: '#0E0A08', hair2: '#3A2A20', iris: '#2A1A10', sw: 104, jaw: .95, adult: true, style: 'buzz', top: '#3E4A3A', top2: '#E8E4DA', sleeve: 'long', pants: '#2E3440', shoe: '#111', sole: '#000' }, // v3: выпускной — без шапки
+  nurP: { skin: '#B5784E', hair: '#1C120C', hair2: '#6A4630', iris: '#2A1A10', sw: 104, jaw: .95, adult: true, style: 'wavy', top: '#3E4A3A', top2: '#E8E4DA', sleeve: 'long', pants: '#2E3440', shoe: '#111', sole: '#000' },
+  nurPb: { skin: '#B5784E', hair: '#1C120C', hair2: '#6A4630', iris: '#2A1A10', sw: 104, jaw: .95, adult: true, style: 'wavy', top: '#3E4A3A', top2: '#E8E4DA', sleeve: 'long', pants: '#2E3440', shoe: '#111', sole: '#000' }, // v3: выпускной — без шапки
   anchor: { skin: '#F2CDAE', hair: '#241418', hair2: '#6A3A40', iris: '#4A2A1A', sw: 100, jaw: .8, fem: true, top: '#1E2A44', top2: '#EFE6DA', sleeve: 'long', pants: '#1E2A44', shoe: '#1A1416', sole: '#1A1416' },
   // филлер Диаса (2026-12-13): выпускники = те же одноклассники повзрослевшие (k*P, timurP); студенты КБТУ s1–s4 — только для филлера.
   // Людей из других серий (c1–c4, g1–g6 и т.д.) в филлер не брать — проверка scripts/castcheck.mjs.
@@ -343,6 +343,13 @@ const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string
   if (P.style) { const st = P.style;
     if (st === 'buzz') return back ? null : <g><Cel id={uid + 'h'} lt={lt} c={mix(c, P.skin, .3)} off={6} d="M-94,-6 Q-100,-118 0,-128 Q100,-118 94,-6 Q88,-66 60,-84 Q0,-94 -60,-84 Q-88,-66 -94,-6Z" />
       <path d="M-92,-6 L-88,26 L-80,26 L-82,-20Z M92,-6 L88,26 L80,26 L82,-20Z" fill={c} opacity={.8} /></g>;
+    if (st === 'wavy') { // 2026-12-14 Нурсултан без шапки: густой волнистый верх с объёмом, косой пробор слева, рваная чёлка вправо, виски короткие — уши открыты
+      if (back) return <path d="M-104,-10 Q-120,-160 0,-170 Q120,-160 104,-10 L96,20 L-96,20Z" fill={lt.sh(c)} />;
+      return <g><path d="M-98,6 Q-104,-80 -86,-100 L-84,-30Z M98,6 Q104,-80 86,-100 L84,-30Z" fill={lt.lit(mix(c, P.skin, .45))} />
+        <Cel id={uid + 'h'} lt={lt} c={c} off={10} d={`M-96,-30 Q-124,-128 -70,-168 Q-10,-204 60,-184 Q124,-160 112,-80 Q110,-50 98,-34 Q96,-62 86,-78 Q${70 + o},-60 ${56 + o},-48 Q${50 + o},-70 ${30 + o},-74 Q${16 + o},-56 ${-2 + o},-60 Q${-8 + o},-82 ${-30 + o},-92 Q-56,-96 -74,-84 Q-90,-64 -96,-30Z`} />
+        <Locks col={c} ls={[[-40, -150, 20, -70, 20, 16], [-14, -160, 58, -56, 20, 14], [16, -160, 92, -62, 18, 12], [48, -150, 106, -84, 16, 8], [-70, -140, -92, -60, 16, -6]]} />
+        <path d={`M${-56 + o * .3},-170 Q${-54 + o * .3},-140 ${-46 + o * .4},-112`} stroke={lt.sh(c)} strokeWidth={5} fill="none" opacity={.85} />
+        <path d={`M${-30 + o * .4},-176 Q${30 + o * .5},-190 ${84 + o * .5},-150`} stroke={hl} strokeWidth={6} fill="none" strokeLinecap="round" opacity={.8} /></g>; }
     if (st === 'bald') return back ? null : <g><path d="M-98,24 Q-108,-44 -74,-84 Q-82,-40 -84,24Z M98,24 Q108,-44 74,-84 Q82,-40 84,24Z" fill={lt.lit(c)} /><ellipse cx={-20 + o} cy={-104} rx={30} ry={10} fill="#fff" opacity={.25} /></g>;
     if (st === 'spiky') return back ? <Cel id={uid + 'h'} lt={lt} c={c} off={8} d="M-100,20 Q-112,-120 0,-140 Q112,-120 100,20Z" /> : <g>{/* с.2 v6: Алишер — торчащие пряди над повязкой фонаря */}
       <Cel id={uid + 'h'} lt={lt} c={c} off={8} d="M-100,6 Q-114,-96 -70,-128 L-58,-176 L-30,-140 L-6,-192 L18,-144 L50,-180 L58,-132 Q112,-110 100,6 Q92,-52 60,-74 Q0,-88 -60,-74 Q-92,-52 -100,6Z" /></g>;

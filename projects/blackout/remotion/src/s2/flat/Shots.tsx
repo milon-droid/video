@@ -7,7 +7,7 @@ import { ShotP } from '../common2';
 import { VO_AT } from '../timeline.mjs';
 import { tk } from '../common2';
 import { ease, lerp, clamp, handheld, shake } from '../kit';
-import { Layer, Cam2, FDefs, Sky, Alatau, Block, Palace, Tree, Pave, Aryk, Curb, Road, Lamp, TLight, Stop, AddrSign, Car, Crowd, Fig, Dog, Cat, Pigeons, Flashers, Trolleybus, Wires, Plaque } from './street';
+import { FgTrunk, Haze, Layer, Cam2, FDefs, Sky, Alatau, Block, Palace, Tree, Pave, Aryk, Curb, Road, Lamp, TLight, Stop, AddrSign, Car, Crowd, Fig, Dog, Cat, Pigeons, Flashers, Trolleybus, Wires, Plaque } from './street';
 import { AbayBack, RoadLayer, NearWalk, YardSet, ABAY, CarSpec } from './sets';
 
 const vo = (id: string, T: number, t: number) => VO_AT(id) - (T - t); // время реплики внутри плана
@@ -33,8 +33,12 @@ const AbayAll: React.FC<{ t: number; cam: Cam2; cars?: CarSpec[]; blur?: number;
   <NearWalk t={t} cam={cam} stop={stop} sign={sign} trees={trees} />
   {crowd > 0 && <Layer cam={cam} p={1}><Crowd y0={1370} y1={1490} n={crowd} t={t} s0={.2} s1={.25} seed={7} /></Layer>}
 </g>;
-// передний план — в координатах кадра, параллакс сильнее ближнего слоя
-const Fore: React.FC<{ cam: Cam2; children: React.ReactNode; k?: number }> = ({ cam, children, k = 1.3 }) => <g transform={`translate(${-(cam.x ?? 0) * k},0)`}>{children}</g>;
+// передний план — в координатах кадра, параллакс сильнее ближнего слоя. Слои (2026-12-14, «слои проверять»): дети сортируются по точке пола
+// (y у Fig/Car, base у столбов, zy у обёрток Z) — кто ниже в кадре, тот ближе и рисуется позже; пятно света — под ногами.
+export const Z: React.FC<{ zy: number; children: React.ReactNode }> = ({ children }) => <>{children}</>;
+const zKey = (c: any): number => { const p = c?.props; if (!p) return -1e9; if (c.type === Pool) return p.y - 400; if (c.type === FgTrunk) return 1e9; return p.zy ?? p.y ?? p.base ?? -1e9; };
+const Fore: React.FC<{ cam: Cam2; children: React.ReactNode; k?: number }> = ({ cam, children, k = 1.3 }) => { const list = React.Children.toArray(children).map((c, i) => ({ c, i, z: zKey(c) })).sort((a, b) => a.z - b.z || a.i - b.i);
+  return <g transform={`translate(${-(cam.x ?? 0) * k},0)`}>{list.map(x => x.c)}</g>; };
 const Leaves: React.FC<{ t: number; n?: number }> = ({ t, n = 10 }) => <g>{Array.from({ length: n }, (_, i) => { const y = ((i * 211 + t * (90 + i * 13)) % 2100) - 100, x = (i * 397 + Math.sin(t + i) * 60) % 1080;
   return <path key={i} d={`M${x},${y} q10,-14 22,0 q-10,10 -22,0z`} fill={['#a8822e', '#8a6a2a'][i % 2]} opacity={.7} transform={`rotate(${t * 120 + i * 40} ${x + 11} ${y})`} />; })}</g>;
 
@@ -43,6 +47,7 @@ export const Exit2: React.FC<ShotP> = ({ t }) => { const cam: Cam2 = { x: lerp(-
   return <Shot t={t} id="ex"><YardSet t={t} cam={cam} door={1} />
     <Fore cam={cam} k={1}>{(['alik', 'dias', 'beka', 'alish'] as const).map((w, i) => { const k = clamp(t / 2 + .25 - i * .14); const x = 540 + lerp(0, -330 + i * 210, k), y = lerp(1250, 1700 + (i % 2) * 60, k * k), s = lerp(.24, .5, k * k);
       return k > 0 ? <g key={w}>{w === 'alik' && <Pool x={x + 120} y={y + 40} w={300} o={.55} />}<Fig who={w} x={x} y={y} s={s} t={t} walk={1} torch={w === 'alik' ? 1 : 0} phone={w === 'beka' ? 1 : 0} outfit={w === 'dias' ? 'jacket' : undefined} seed={i} look={[w === 'alish' ? -.5 : .1, 0]} /></g> : null; }).reverse()}</Fore>
+    <FgTrunk x={30} w={150} />
     <Leaves t={t} n={6} />
   </Shot>; };
 // ── РЁВ НАД ДВОРОМ (yard): герои спиной к нам, задирают головы — над крышей проходит самолёт ──
@@ -62,7 +67,7 @@ export const Jet3: React.FC<ShotP> = ({ t }) => { const [sx, sy] = shake(t, .25,
     <Layer cam={cam} p={.12}>{JET(t, -.2, 300)}</Layer>
     <Layer cam={cam} p={1}><g transform={`translate(0,${-surge * 300})`}><Crowd y0={1380} y1={1460} n={8} t={t * 2} s0={.19} s1={.23} seed={5} surge={surge} /></g>
       <Crowd y0={1480} y1={1640} n={9} t={t} s0={.26} s1={.33} seed={11} skip={x => x > 560 && x < 1060} /></Layer>
-    <Fore cam={cam}><Crowd y0={1760} y1={1960} n={6} t={t * 1.6} s0={.5} s1={.62} seed={17} surge={surge * .3} dark={.85} /></Fore>
+    <FgTrunk x={1060} kind="post" w={90} /><Fore cam={cam}><Crowd y0={1760} y1={1960} n={6} t={t * 1.6} s0={.5} s1={.62} seed={17} surge={surge * .3} dark={.85} /></Fore>
   </Shot>; };
 // герои вжаты в стену павильона: Диас прикрывает голову Беке, Алихан присел, Нурсултан стоит и смотрит в небо
 export const Duck3: React.FC<ShotP> = ({ t }) => { const [sx, sy] = shake(t, 0, 1.2, 10); const cam: Cam2 = { x: 180, z: 1.6, y: 300 };
@@ -83,7 +88,7 @@ export const Dogs3: React.FC<ShotP> = ({ t }) => { const cam: Cam2 = { x: lerp(-
     <Layer cam={cam} p={.42}><Pigeons t={t} t0={.4} x={420} y={930} n={14} s={.9} /></Layer>
     <Fore cam={cam}><Pool x={600} y={1800} w={420} o={.35} c="fWarm" />
       <Dog x={300} y={1830} s={1.5} t={t} bark={1} col="#8a6a44" /><Dog x={760} y={1900} s={1.25} t={t + .3} bark={1} col="#d8d0c0" dir={-1} />
-      <Fig who="c3" x={560} y={1690} s={.42} t={t} m="scared" yaw={-30} seed={9} /><Fig who="g5" x={980} y={1720} s={.44} t={t} walk={1} phone={-1} seed={10} /></Fore>
+      <Fig who="c3" x={560} y={1690} s={.42} t={t} m="scared" yaw={-30} seed={9} /><FgTrunk x={1180} kind="branch" w={60} blur={6} /><Fig who="g5" x={980} y={1720} s={.44} t={t} walk={1} phone={-1} seed={10} /></Fore>
   </Shot>; };
 // кошка путается под ногами у Алихана: спотыкается, удерживается
 export const Cats3: React.FC<ShotP> = ({ t }) => { const trip = ease(t, .5, .8), back = ease(t, .9, 1.4); const cam: Cam2 = { x: lerp(-40, 40, t / 2), z: 1.5, y: 260 };
@@ -109,11 +114,14 @@ export const Runner3: React.FC<ShotP> = ({ t, T }) => { const d9 = vo('d9', T, t
 // супермаркет: работники в фартуках выходят с фонариками; витрина тёмная, вывеска не горит
 export const Shop3: React.FC<ShotP> = ({ t }) => { const cam: Cam2 = { x: lerp(-30, 30, t / 2.2), z: lerp(1.05, 1.1, t / 2.2), y: -80 };
   return <Shot t={t} id="sp"><Layer cam={cam} p={.08}><Sky t={t} /></Layer>
-    <Layer cam={cam} p={.6}><Block x={-260} base={1420} w={1600} fl={5} col="#a89a8a" seed={31} t={t} fh={210} shops={[{ l1: 'СУПЕРМАРКЕТ', l2: 'тәулік бойы · 24/7', bg: '#7a1e22' }, { l1: 'ГАЛАНТЕРЕЯ', l2: 'кілт · аяқ киім жөндеу', bg: '#2a4a3a' }]} /></Layer>
+    <Layer cam={cam} p={.18}><Alatau y={900} s={.9} /></Layer>
+    <Layer cam={cam} p={.45}><Block x={-560} base={1180} w={760} fl={9} col="#8a8478" seed={33} t={t} /><Block x={880} base={1180} w={760} fl={9} col="#9a8a78" seed={34} t={t} /><Haze y0={700} y1={1180} o={.5} /></Layer>
+    <Layer cam={cam} p={.6}><Block x={170} base={1420} w={740} fl={4} col="#a89a8a" seed={31} t={t} fh={210} shops={[{ l1: 'СУПЕРМАРКЕТ', l2: 'тәулік бойы · 24/7', bg: '#7a1e22' }, { l1: 'ГАЛАНТЕРЕЯ', l2: 'кілт · аяқ киім жөндеу', bg: '#2a4a3a' }]} />
+      {[100, 980].map((x, i) => <Tree key={i} x={x} base={1424} s={.9} t={t} seed={35 + i} />)}<Haze y0={1000} y1={1424} o={.3} /></Layer>
     <Layer cam={cam} p={1}><Pave y0={1420} y1={2400} /></Layer>
     <Fore cam={cam}>{(['clerk', 'waiter', 'g6'] as const).map((w, i) => { const k = clamp(t * .9 - i * .22); const x = 300 + i * 220 + k * 60, y = lerp(1420, 1760 + i * 40, k);
       return <g key={w}><Pool x={x + 40} y={y + 60} w={260} o={.5} /><Fig who={w} x={x} y={y} s={lerp(.32, .55, k)} t={t} walk={k < 1 ? 1 : .2} torch={1} look={[.3, -.2]} seed={i + 11} expr="worried" /></g>; }).reverse()}
-      <Fig who="beka" x={940} y={2140} s={.86} t={t} back look={[-.4, 0]} seed={3} dark={.85} /></Fore></Shot>; };
+      <Fig who="beka" x={940} y={2140} s={.86} t={t} back look={[-.4, 0]} seed={3} dark={.85} /><FgTrunk x={-10} kind="post" w={80} /></Fore></Shot>; };
 // люлька мойщиков застряла на высотке, крик сверху; Алихан светит вверх и разводит руками
 export const Cradle3: React.FC<ShotP> = ({ t }) => { const cam: Cam2 = { y: lerp(-320, 120, ease(t, 0, 2.2)), z: 1.1 }; const sw = Math.sin(t * 2.3) * 6;
   return <Shot t={t} id="cr"><Layer cam={cam} p={.1}><Sky t={t} h={2400} /></Layer>
@@ -131,7 +139,7 @@ export const Tour3: React.FC<ShotP> = ({ t, T }) => { const a6 = vo('a6', T, t);
     <Fore cam={cam}>
       <Backpack x={600} y={1300} s={.9} c="#c84a2a" /><Fig who="tour1" x={620} y={2080} s={.78} t={t} talk={tk('tour1', T)} expr="worried" look={[-.45, 0]} seed={1} phone={1} />
       <Backpack x={900} y={1320} s={.85} c="#2a6a8a" /><Fig who="tour2" x={900} y={2060} s={.74} t={t} expr="worried" look={[-.35, -.1]} m="shrug" yaw={-30} seed={2} />
-      <Fig who="alik" x={200} y={2140} s={.86} t={t} talk={tk('alik', T)} walk={t > a6 + 1 ? 1 : 0} torch={1} look={[.5, 0]} expr="focus" seed={3} /></Fore></Shot>; };
+      <FgTrunk x={1090} w={170} /><Fig who="alik" x={200} y={2140} s={.86} t={t} talk={tk('alik', T)} walk={t > a6 + 1 ? 1 : 0} torch={1} look={[.5, 0]} expr="focus" seed={3} /></Fore></Shot>; };
 // троллейбус: штанги упали и искрят; кондуктор гонится за безбилетником; Бека невольно смеётся
 export const Trolley3: React.FC<ShotP> = ({ t, T }) => { const cd = vo('cd', T, t); const cam: Cam2 = { x: lerp(-80, 80, t / 5), z: 1.2, y: 80 };
   return <Shot t={t} id="tb"><AbayBack t={t} cam={cam} />
@@ -153,11 +161,14 @@ export const Term3: React.FC<ShotP> = ({ t }) => { const tap = [.25, 1.05, 1.85]
         {Array.from({ length: 9 }, (_, k) => <rect key={k} x={-48 + (k % 3) * 34} y={-64 + Math.floor(k / 3) * 20} width={28} height={14} rx={3} fill="#3a3e48" />)}</g>
       <Pool x={620} y={1510} w={300} o={.4} /></Fore></Shot>; };
 export const Tea3: React.FC<ShotP> = ({ t }) => { const cam: Cam2 = { z: lerp(1.04, 1.0, t / 2), x: lerp(20, -20, t / 2), y: -100 };
-  return <Shot t={t} id="te"><Layer cam={cam} p={.08}><Sky t={t} /></Layer><Layer cam={cam} p={.6}><Block x={-260} base={1500} w={1600} fl={5} col="#9a7a5a" seed={61} t={t} fh={250} brick shops={[{ l1: 'ШАЙХАНА', l2: 'шай · бауырсақ · палау', bg: '#7a4a1a' }]} /></Layer>
+  return <Shot t={t} id="te"><Layer cam={cam} p={.08}><Sky t={t} /></Layer><Layer cam={cam} p={.18}><Alatau y={980} s={.9} /></Layer>
+    <Layer cam={cam} p={.45}><Block x={-560} base={1260} w={780} fl={9} col="#8a8478" seed={63} t={t} /><Block x={880} base={1260} w={760} fl={9} col="#9a8a78" seed={64} t={t} /><Haze y0={760} y1={1260} o={.5} /></Layer>
+    <Layer cam={cam} p={.6}><Block x={190} base={1500} w={700} fl={3} col="#9a7a5a" seed={61} t={t} fh={250} brick shops={[{ l1: 'ШАЙХАНА', l2: 'шай · бауырсақ · палау', bg: '#7a4a1a' }]} />
+      {[110, 970].map((x, i) => <Tree key={i} x={x} base={1504} s={.95} t={t} seed={65 + i} />)}<Haze y0={1100} y1={1504} o={.3} /></Layer>
     <Layer cam={cam} p={1}><Pave y0={1500} y1={2400} /></Layer>
     <Fore cam={cam}><Fig who="waiter" x={500} y={2250} s={.98} t={t} expr="worried" look={[-.3, 0]} seed={3}
       arms={[{ hand: [210, 330], pose: 'fist', hint: [1, .5], item: <g transform="translate(0,40)"><path d="M-46,0 Q-56,-80 0,-86 Q56,-80 46,0Z" fill="#c8c8d0" /><path d="M46,-46 q44,-10 56,-46" stroke="#c8c8d0" strokeWidth={11} fill="none" /><rect x={-34} y={-100} width={68} height={16} rx={6} fill="#a8a8b0" /></g> }, { hand: [-90, 540], pose: 'relaxed' }]} />
-      {[0, 1, 2].map(i => { const a = ((t + i * .4) % 1.2) / 1.2; return <ellipse key={i} cx={830 + a * 50} cy={1350 - a * 220} rx={24 + a * 50} ry={16 + a * 26} fill="#e8eef8" opacity={(1 - a) * .35} style={{ filter: 'blur(8px)' }} />; })}</Fore></Shot>; };
+      {[0, 1, 2].map(i => { const a = ((t + i * .4) % 1.2) / 1.2; return <ellipse key={i} cx={830 + a * 50} cy={1350 - a * 220} rx={24 + a * 50} ry={16 + a * 26} fill="#e8eef8" opacity={(1 - a) * .35} style={{ filter: 'blur(8px)' }} />; })}<FgTrunk x={1060} w={150} /></Fore></Shot>; };
 export const Melon3: React.FC<ShotP> = ({ t }) => { const cam: Cam2 = { z: lerp(2.0, 2.1, t / 2), y: 470, x: 40 };
   return <Shot t={t} id="ml"><AbayAll t={t} cam={cam} crowd={0} blur={2} />
     <Fore cam={cam}><Car x={-120} y={1720} s={1.3} col="#d8d8dc" t={t} lights={1} beam={.5} /><Car x={1220} y={1780} s={1.35} dir={-1} kind="taxi" col="#e8e8ec" t={t} lights={1} beam={.5} />
@@ -182,11 +193,10 @@ export const Cross3: React.FC<ShotP> = ({ t, T }) => { const m1 = vo('m1', T, t)
   return <Shot t={t} id="cx" sh={[sx, sy]}><AbayAll t={t} cam={cam} cars={[]} zebra={[430, 650]} tl={[330, 940]} crowd={4} blur={3} />
     <Fore cam={cam} k={.6}>
       <TLight x={170} base={1150} s={1.5} hang={120} />
-      <Fig who="alish" x={1010} y={1820} s={.56} t={t} look={[-.3, .1]} seed={4} /><Fig who="alik" x={880} y={1800} s={.56} t={t} torch={1} look={[-.4, 0]} seed={3} />
+      <Fig who="alish" x={1000} y={1700} s={.5} t={t} look={[-.3, .1]} seed={4} /><Fig who="alik" x={860} y={1690} s={.5} t={t} torch={1} look={[-.4, 0]} seed={3} />
       <Car x={330} y={1760} s={1.4} dir={1} kind="taxi" col="#e8e8ec" t={t} brake={1} beam={.5} />
-      <g transform="translate(470,1520)"><Fig who="drv" x={0} y={0} s={.3} t={t} talk={tk('drv', T)} expr="annoyed" look={[.6, 0]} seed={5} arms={[{ hand: [300, 120], pose: 'fist', hint: [1, .2] }, { hand: [96, 545], pose: 'relaxed' }]} /></g>
-      <path d="M345,1606 L580,1606 L590,1700 L345,1700Z" fill="#e8e8ec" /><rect x={345} y={1650} width={245} height={20} fill="#f0c020" /><path d="M345,1606 L590,1606" stroke="#000" strokeOpacity={.3} strokeWidth={3} />
-      {radio > 0 && <circle cx={420} cy={1560} r={160} fill="url(#fWarm)" opacity={radio * .55} />}
+      <Z zy={1761}><g transform="translate(470,1520)"><Fig who="drv" x={0} y={0} s={.3} t={t} talk={tk('drv', T)} expr="annoyed" look={[.6, 0]} seed={5} arms={[{ hand: [300, 120], pose: 'fist', hint: [1, .2] }, { hand: [96, 545], pose: 'relaxed' }]} /></g>      </Z><Z zy={1762}><g><path d="M345,1606 L580,1606 L590,1700 L345,1700Z" fill="#e8e8ec" /><rect x={345} y={1650} width={245} height={20} fill="#f0c020" /><path d="M345,1606 L590,1606" stroke="#000" strokeOpacity={.3} strokeWidth={3} />
+      {radio > 0 && <circle cx={420} cy={1560} r={160} fill="url(#fWarm)" opacity={radio * .55} />}</g></Z>
       <Fig who="beka" x={760} y={1990} s={.78} t={t} talk={tk('beka', T)} expr={t > rd + 1 ? 'sad' : 'annoyed'} look={[-.6, 0]} seed={1} arms={t > b3 - .2 && t < rd + .6 ? [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [-250, -300], pose: 'point_up', hint: [-1, .3] }] : undefined} />
       <Fig who="dias" x={960} y={2060} s={.82} t={t} outfit="jacket" look={[-.5, 0]} seed={2} arms={t > rd + 2.4 ? [{ hand: [-260, 160], pose: 'open_palm', hint: [-1, .3] }, { hand: [96, 545], pose: 'relaxed' }] : undefined} />
     </Fore></Shot>; };
@@ -207,6 +217,7 @@ const FurmBack: React.FC<{ t: number; cam: Cam2; truckX?: number; broke?: boolea
     {broke && <g>{Array.from({ length: 14 }, (_, i) => <path key={i} d={`M${300 + (i * 41) % 260},${985 + (i * 23) % 22} l${10 + i % 7},${-14} l12,${16}z`} fill="#bcd0f0" opacity={.6} />)}<path d="M290,890 l80,40 l40,-30 l60,50 l50,-20" stroke="#dfe8ff" strokeWidth={3} fill="none" opacity={.7} /></g>}
     {[-380, 180, 900, 1250].map((x, i) => <Tree key={i} x={x} base={1014} s={.62} t={t} seed={80 + i} />)}
     <Crowd y0={1004} y1={1012} n={8} t={t} s0={.09} s1={.1} seed={44} dark={.85} />
+    <Haze y0={560} y1={1014} o={.5} />
   </Layer>
   <Layer cam={cam} p={.55}>{truckX > -800 && <DumpTruck x={truckX} y={1066} s={.42} t={t} dir={-1} lights={.6} />}
     {loot && [0, 1, 2, 3].map(i => { const k = ((t * .45 + i * .25) % 1); const x = lerp(390, truckX - 140, k); return <g key={i}><Fig who={(['thief', 'c2', 'g3', 'c4'] as const)[i]} x={x} y={1060} s={.15} t={t} walk={1} seed={i + 20} arms={[{ hand: [-80, 280], pose: 'open_palm', hint: [-1, .3] }, { hand: [80, 280], pose: 'open_palm', hint: [1, .3] }]} />
@@ -221,12 +232,12 @@ export const Rob3: React.FC<ShotP> = ({ t, T }) => { const a7 = vo('a7', T, t); 
     <Fore cam={cam}><Pool x={300} y={2050} w={380} o={.5} />
       <Fig who="dias" x={90} y={2180} s={.84} t={t} outfit="jacket" look={[.4, -.1]} seed={3} dark={.8} />
       <Fig who="alik" x={350} y={2120} s={.84} t={t} talk={tk('alik', T)} expr="focus" torch={1} look={[.4, -.1]} seed={1} arms={t > a7 - .3 ? [{ hand: [-210, -260], pose: 'open_palm', hint: [-1, .1] }, { hand: [96, 545], pose: 'relaxed' }] : undefined} />
-      <Fig who="alish" x={640} y={2140} s={.82} t={t} look={[-.5, 0]} expr={t > a7 ? 'annoyed' : 'focus'} seed={2} /><Fig who="beka" x={900} y={2170} s={.82} t={t} look={[-.5, -.1]} seed={4} /></Fore></Shot>; };
+      <Fig who="alish" x={640} y={2140} s={.82} t={t} look={[-.5, 0]} expr={t > a7 ? 'annoyed' : 'focus'} seed={2} /><FgTrunk x={1070} kind="post" w={80} /><Fig who="beka" x={900} y={2170} s={.82} t={t} look={[-.5, -.1]} seed={4} /></Fore></Shot>; };
 // бабушку грабят через дорогу; Диас кричит «Держи его!»
 export const Babu3: React.FC<ShotP> = ({ t, T }) => { const bb = vo('bb1', T, t); const fall = ease(t, bb - .3, bb + .2); const cam: Cam2 = { x: 40, z: lerp(2.3, 2.45, t / 3), y: 130 };
   return <Shot t={t} id="bb"><FurmBack t={t} cam={cam} truckX={-900} broke={false} />
-    <Layer cam={cam} p={.45}><Fig who="babu" x={560} y={1010} s={.28} t={t} expr="shock" talk={tk('babu', T)} lean={fall * -18} pose={fall > .5 ? 'crouch' : undefined} seed={1} torch={0} />
-      <Fig who="thief" x={lerp(590, 900, ease(t, bb - .2, bb + 1.4))} y={1012} s={.28} t={t} walk={1} run seed={2} arms={[{ hand: [-80, 300], pose: 'fist', hint: [-1, .3], item: <rect x={-30} y={0} width={60} height={50} rx={8} fill="#5a2a3a" /> }, { hand: [80, 520], pose: 'relaxed' }]} /></Layer>
+    <Layer cam={cam} p={.7}><Pool x={600} y={1076} w={160} o={.35} /><Fig who="babu" x={560} y={1074} s={.22} t={t} expr="shock" talk={tk('babu', T)} lean={fall * -18} pose={fall > .5 ? 'crouch' : undefined} seed={1} torch={0} />
+      <Fig who="thief" x={lerp(600, 980, ease(t, bb - .2, bb + 1.4))} y={1078} s={.22} t={t} walk={1} run seed={2} arms={[{ hand: [-80, 300], pose: 'fist', hint: [-1, .3], item: <rect x={-30} y={0} width={60} height={50} rx={8} fill="#5a2a3a" /> }, { hand: [80, 520], pose: 'relaxed' }]} /></Layer>
     <Fore cam={cam} k={.5}>
       <Fig who="beka" x={760} y={2240} s={.9} t={t} back seed={4} dark={.85} />
       <Fig who="dias" x={360} y={2200} s={.94} t={t} back talk={tk('dias', T)} outfit="jacket" look={[.2, -.2]} seed={3} dark={.8} arms={t > bb + .8 ? [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [330, -160], pose: 'point_side', hint: [1, -.3] }] : undefined} /></Fore></Shot>; };

@@ -25,7 +25,7 @@ const MAP0: Record<string, React.FC<any>> = {
 };
 const MAP: Record<string, React.FC<any>> = { ...MAP0,
   // 2026-12-14: с.2 в 2D (как филлер) — улицы фронтально слоями
-  metro: In.Metro3, tunnel: In.Tunnel3, stairs: In.Stairs3, facade2: Fl.Exit2, yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3, runner: Fl.Runner3, shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
+  stairs: In.Stairs3, facade2: Fl.Exit2, yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3, runner: Fl.Runner3, shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
   trolley: Fl.Trolley3, term: Fl.Term3, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: Fl.Cross3, rob: Fl.Rob3, babu: Fl.Babu3, run: Fl.Run3, truck: Fl.Truck3, cab: Fl.Cab3,
 };
 // v8 (разбор п.27): переходы-фишки на смене места — вспышка (удар/свет) и смаз (рывок камеры), 0,2 с

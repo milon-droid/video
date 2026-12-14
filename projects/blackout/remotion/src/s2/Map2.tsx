@@ -18,7 +18,7 @@ const km = (m: number) => (m / 1000).toFixed(1).replace('.', ',');
 type View = { cx: number; cz: number; s: number }; // центр (м) и масштаб (px/м)
 export type MapShot = { v0: View; v1: View; s0: number; s1: number; title: string; sub: string };
 export const MAPS: Record<string, MapShot> = {
-  map1: { v0: { cx: 40, cz: -250, s: 2.4 }, v1: { cx: 800, cz: 1000, s: .42 }, s0: 0, s1: 60, title: 'ДО АРБАТА — 4,5 КМ', sub: 'бегом ≈ 30 минут · 3 улицы' },
+  map1: { v0: { cx: 40, cz: -250, s: 2.4 }, v1: { cx: 800, cz: 1000, s: .42 }, s0: 0, s1: 60, title: 'ДО АРБАТА — 2,5 КМ', sub: 'пешком ≈ 35 минут' },
   map2: { v0: { cx: 60, cz: -150, s: 1.6 }, v1: { cx: 300, cz: -40, s: 1.25 }, s0: 160, s1: AT_ABAY, title: 'ПРОСПЕКТ АБАЯ', sub: `пройдено ${km(AT_ABAY)} км · осталось ${km(ROUTE_LEN - AT_ABAY)} км` },
   map3: { v0: { cx: 760, cz: 900, s: .52 }, v1: { cx: 1430, cz: 2150, s: .85 }, s0: AT_ABAY + 40, s1: AT_GOGOL, title: 'ПРОСПЕКТ НАЗАРБАЕВА', sub: `до Арбата ${Math.round(ROUTE_LEN - AT_GOGOL)} м` },
 };
