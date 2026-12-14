@@ -15,6 +15,8 @@ import { VO_AT } from './timeline.mjs';
 import { P, Cam, ease, win, clamp, lerp, mix, noise, hash, handheld, InWorld, Walker, Torch, poly, shake, Car, HeadBeam, Mountains, Sky, EndFacade } from './kit';
 import { StreetSet, Street3D, TruckFront, Tree, FgLeaves } from './sets2';
 import { PLATES } from './plates';
+import { TruckFront as TruckFront2D } from './flat/Shots';
+import { FDefs } from './flat/street';
 import { Facade3, Front3, Haze } from './city3';
 import { Close } from './ShotsA2';
 
@@ -305,8 +307,8 @@ export const Cta2: React.FC<ShotP> = ({ t, T, dur }) => { const L = .35, tt = t 
     <AbsoluteFill style={{ background: 'rgba(0,0,0,.38)', opacity: k }} />
     {tt > -.2 && <>
       <Note x={40} y={60} r={-6} w={260} t={tt} at={.8}><div style={{ background: '#e8e4da', padding: '12px 12px 44px' }}>
-        <Img src={staticFile('s3d/plates/truck/070.jpeg')} style={{ width: 236, height: 200, objectFit: 'cover', display: 'block', filter: 'contrast(1.15) brightness(1.3)' }} />
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 10, textAlign: 'center', fontFamily: 'JBM', fontWeight: 800, fontSize: 22, color: '#2a1d10' }}>ПРОСПЕКТ · 20:15</div></div></Note>
+        <svg viewBox="0 0 1080 920" width={236} height={200} style={{ display: 'block', background: '#0c1430' }}><FDefs /><g transform="translate(540,860) scale(1.1)"><TruckFront2D t={0} /></g></svg>
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 10, textAlign: 'center', fontFamily: 'JBM', fontWeight: 800, fontSize: 22, color: '#2a1d10' }}>НАЗАРБАЕВА · 20:42</div></div></Note>
       <Note x={610} y={600} r={4} w={400} t={tt} at={.4}><Paper lines={['Нурсултан:', 'грязь, спешка']} red="не домой. почему?" /></Note>
       <Note x={60} y={1085} r={-4} w={420} t={tt} at={.65}><Paper lines={['В кармане —', 'свёрток.']} red="что внутри?" /></Note>
       <Note x={70} y={1580} r={-3} w={420} t={tt} at={.9}><Paper lines={['Самосвал:', 'фары горят']} red="но не тормозит" /></Note>

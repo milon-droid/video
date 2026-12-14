@@ -11,6 +11,8 @@ import { spr } from '../anim';
 import { Frame2, tk, ShotP } from './common2';
 import { VO_AT, D } from './timeline.mjs';
 import { PlateImg } from './sets2';
+import { AbayBack, RoadLayer, NearWalk } from './flat/sets';
+import { FDefs, Layer, Crowd } from './flat/street';
 import { P, Cam, ease, win, clamp, lerp, mix, noise, hash, handheld, InWorld, Walker, Torch, poly, shake } from './kit';
 
 // размытая тёмная кухня за героями (как в с.1 «go»/«confess»), v2: кухня различима, огоньки свечей, лунный луч из окна, пыль в луче
@@ -21,10 +23,11 @@ const KBG: React.FC<{ t: number; cx?: number; cy?: number; z?: number; blur?: nu
     {[[180, 1000, 1], [900, 1080, .7], [330, 1180, .5]].map(([x, y, o], i) => <g key={i} style={{ mixBlendMode: 'screen' } as any}><circle cx={x} cy={y} r={70} fill="#ffb24a" opacity={.22 * o * (.85 + .15 * Math.sin(t * 7 + i * 2))} style={{ filter: 'blur(16px)' }} /><circle cx={x} cy={y} r={22} fill="#ffd890" opacity={.5 * o} style={{ filter: 'blur(5px)' }} /></g>)}
   </g>;
 // улица за героем в крупном плане: тот же проспект, сильно размыт; фары и фонарики — боке
-const StreetBG: React.FC<{ t: number; pan: number }> = ({ t, pan }) => { const c: Cam = { x: (pan - 1500) * .6, y: -165, z: -300, f: 900, cy: 1250 };
-  return <g><g transform={`translate(${-(pan - 1500) * .3},0) translate(540,960) scale(1.15) translate(-540,-960)`} style={{ filter: 'brightness(1.1)' }}><PlateImg id="avenue" t={0} blur={10} /></g>
-    {Array.from({ length: 12 }, (_, i) => { const x = (hash(i * 3) * 1300 - 100 + t * 30 * (hash(i) - .5)), y = 1050 + hash(i + 9) * 380, r = 30 + hash(i + 4) * 50, w = i % 4 === 0;
-      return <circle key={i} cx={x} cy={y} r={r} fill={w ? '#ffe9b8' : i % 4 === 1 ? '#ff4a3a' : '#dfeaff'} opacity={.18 + .08 * Math.sin(t * 2 + i)} style={{ filter: 'blur(6px)', mixBlendMode: 'screen' } as any} />; })}</g>; };
+// улица за героем в крупном плане (2026-12-14, 2D): тот же проспект Абая, что в общих планах (flat/sets), размыт как глубина резкости
+const StreetBG: React.FC<{ t: number; pan: number }> = ({ t, pan }) => { const cam = { x: (pan - 1500) * .4, z: 1.7, y: 330 };
+  return <g style={{ filter: 'blur(7px) brightness(1.05)' }}><FDefs /><AbayBack t={t} cam={cam} /><RoadLayer t={t} cam={cam} cars={BG_CARS} /><NearWalk t={t} cam={cam} />
+    <Layer cam={cam} p={1}><Crowd y0={1380} y1={1520} n={9} t={t} s0={.22} s1={.28} seed={13} /></Layer></g>; };
+const BG_CARS = [{ x0: 80, v: 0, lane: 4, col: '#d8d8dc' }, { x0: 620, v: 0, lane: 4, kind: 'suv', col: '#1e2028' }, { x0: 300, v: 0, lane: 1, kind: 'taxi', col: '#e8e8ec' }, { x0: 900, v: 0, lane: 2, col: '#8a2a2a' }];
 const OTS: Partial<Record<Who, Who>> = { dias: 'beka', beka: 'alik', alik: 'alish', alish: 'dias' };
 // крупный план героя в тёмной кухне, свет телефонов снизу; ots — размытое плечо соседа на переднем плане (глубина)
 export const Close: React.FC<{ t: number; T: number; who: Who; expr: Expr; look?: [number, number]; x?: number; s?: number; bg?: [number, number]; outfit?: 'jacket' | 'base'; arms?: any; lt?: number; hx?: number; push?: number; y?: number; key2?: string; ots?: Who | null; out?: boolean }> =

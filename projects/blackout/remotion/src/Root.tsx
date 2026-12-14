@@ -21,6 +21,7 @@ import { S2, S2_FRAMES } from "./s2/S2";
 import { F2, F2_FRAMES } from "./s2/F2";
 import { FD, FD_FRAMES } from "./fd/FD";
 import { Reel, REEL_FRAMES } from "./s2/Reel";
+import { FlatTest } from "./s2/flat/Test";
 import { WorldTest, WT_FRAMES } from "./s2/WorldTest";
 import { World3D, S3_FRAMES } from "./s3d/World3D";
 import { S3Plate, plateFrames, S3Layers, LAYERS_FRAMES } from "./s3d/Plate";
@@ -59,6 +60,8 @@ export const RemotionRoot: React.FC = () => (<>
   <Composition id="S2" component={S2} durationInFrames={S2_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="S2-720" component={S2} durationInFrames={S2_FRAMES} fps={30} width={720} height={1280} />
   <Composition id="S2Reel" component={Reel} durationInFrames={REEL_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="FlatTest" component={FlatTest} durationInFrames={90} fps={30} width={1080} height={1920} />
+  <Composition id="FlatTestY" component={FlatTest} defaultProps={{ k: "yard" }} durationInFrames={90} fps={30} width={1080} height={1920} />
   <Composition id="S2World" component={WorldTest} durationInFrames={WT_FRAMES} fps={30} width={720} height={1280} />
   <Composition id="S3World" component={World3D} durationInFrames={S3_FRAMES} fps={30} width={720} height={1280} />
   <Composition id="S3Plate" component={S3Plate} durationInFrames={1} fps={30} width={720} height={1280} defaultProps={{ id: "avenue" }} calculateMetadata={({ props }) => ({ durationInFrames: plateFrames(props.id) })} />

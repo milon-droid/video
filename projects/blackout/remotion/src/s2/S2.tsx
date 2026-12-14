@@ -14,12 +14,19 @@ import * as E from './ShotsE2';
 import * as F from './ShotsF2';
 import * as G from './ShotsG2';
 import { RouteWidget } from './Map2';
+import * as Fl from './flat/Shots';
+import * as In from './flat/inside';
 const ROUTE_K: Record<string, [number, number]> = { worry: [.03, .07], avenue: [.12, .2], cross: [.21, .25], cars: [.3, .4], rob: [.95, .97] };
-const MAP: Record<string, React.FC<any>> = {
+const MAP0: Record<string, React.FC<any>> = {
   hook: D.HookR, lie: A.Watch2, bundle: G.BundleIns, prep: G.Prep, calm: G.Calm, grab: G.Grab, know: G.Know, hint: E.Hint, ping: A.Ping, duck: F.AbayDuck, dogs: F.AbayDogs, cats: E.Cats, runner: E.Runner, shop: E.Shop, cradle: E.Cradle, tour: E.Tour, trolley: E.Trolley, term: E.Term, tea: E.Tea, melon: E.Melon, traffic: F.AbayTraffic, kok: D.Kok, facade2: D.Facade2, signal: D.Signal, taxiIn: D.TaxiIn, lights: D.Lights, title: A.Title2, tag: E.Tag7, gulp: A.Gulp, metro: A.Metro, tunnel: A.Tunnel, escal: A.Escal, alikK: A.AlikK, sad: A.Sad, phone: A.PhoneShot, decide: A.Decide, watch: A.Watch2,
   stairs: B.Stairs, yard: B.Yard, jet: F.AbayJet, avenue: B.Avenue, cross: B.Cross, taxi: B.Taxi, bwatch: B.BWatch, turn: B.Turn,
   map1: (p: any) => <C.MapS {...p} id="map1" />, map2: (p: any) => <C.MapS {...p} id="map2" />, map3: (p: any) => <C.MapS {...p} id="map3" />,
   ff: C.FF, dcall: C.DCall, worry: C.Worry, cars: C.Cars, rob: C.Rob, babu: C.Babu, run: C.Run, truck: B.Truck, cab: B.Cab, freeze: B.Freeze, white: B.White, end: B.End2, cta: B.Cta2,
+};
+const MAP: Record<string, React.FC<any>> = { ...MAP0,
+  // 2026-12-14: с.2 в 2D (как филлер) — улицы фронтально слоями
+  metro: In.Metro3, tunnel: In.Tunnel3, stairs: In.Stairs3, facade2: Fl.Exit2, yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3, runner: Fl.Runner3, shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
+  trolley: Fl.Trolley3, term: Fl.Term3, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: Fl.Cross3, rob: Fl.Rob3, babu: Fl.Babu3, run: Fl.Run3, truck: Fl.Truck3, cab: Fl.Cab3,
 };
 // v8 (разбор п.27): переходы-фишки на смене места — вспышка (удар/свет) и смаз (рывок камеры), 0,2 с
 const TRANS: Record<string, 'flash' | 'whip'> = { title: 'flash', metro: 'flash', stairs: 'whip', yard: 'whip', jet: 'flash', dogs: 'whip', shop: 'whip', ping: 'flash', trolley: 'whip', traffic: 'whip', truck: 'whip', cab: 'flash', lie: 'flash', map1: 'whip', calm: 'flash', cross: 'whip', rob: 'whip', babu: 'flash', know: 'flash' };
