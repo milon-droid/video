@@ -300,6 +300,27 @@ export const Run3: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: lerp
     <Fore cam={cam} k={.3}>{(['dias', 'alik', 'beka', 'alish'] as const).map((w, i) => <Fig key={w} who={w} x={lerp(380, 900, t / 1.8) - i * 190} y={1900 + (i % 2) * 60} s={.6} t={t * 1.6} m="walk" yaw={80} talk={tk(w, T)} outfit={w === 'dias' ? 'jacket' : undefined} torch={w === 'alik' ? 1 : 0} seed={i} look={[.7, 0]} />)}</Fore>
     <Leaves t={t} n={8} /></Shot>; };
 // самосвал вылетает с Фурманова: сносит машины, разворачивается на тротуар — анфас, фары растут на весь кадр
+// v14d: ОДНА внутренность кабины на оба плана (общий анфас и крупный через лобовое) — в единицах TruckFront.
+// «у него только голова» — урок: один и тот же объект в разных планах рисуется одним компонентом.
+export const CabInside: React.FC<{ t: number; yank: number; blink: number }> = ({ t, yank, blink }) => { const wa = yank * .9;
+  const sp = (k: number) => { const an = wa + k * Math.PI * 2 / 3; return [Math.cos(an) * 57, Math.sin(an) * 14]; };
+  return <g>
+    <rect x={-300} y={-720} width={600} height={320} fill="#22232a" />
+    <rect x={-46} y={-628} width={92} height={36} rx={6} fill="#0e1018" />{Array.from({ length: 4 }, (_, i) => <rect key={i} x={-40 + i * 22} y={-625} width={4} height={30} fill="#3a3a38" opacity={.6} />)}
+    {[-140, 140].map(x => <g key={x}><rect x={x - 18} y={-602} width={36} height={28} rx={8} fill="#3a2e28" /><path d={`M${x - 46},-430 L${x - 44},-560 Q${x - 42},-570 ${x - 30},-570 L${x + 30},-570 Q${x + 42},-570 ${x + 44},-560 L${x + 46},-430Z`} fill="#3a2e28" />
+      {Array.from({ length: 4 }, (_, i) => <line key={i} x1={x - 38} y1={-548 + i * 26} x2={x + 38} y2={-548 + i * 26} stroke="#2a201c" strokeWidth={2} />)}</g>)}
+    <Fig who="drv" x={144} y={-380} s={.2} t={t} expr="shock" look={[yank * .4, -.1]} lean={yank * 8} seed={3} dark={.6} rim="rimLit"
+      arms={[{ hand: [-250 + yank * 50, 790 + yank * 14], pose: 'fist', hint: [-1, .4] }, { hand: [230 + yank * 50, 800 - yank * 14], pose: 'fist', hint: [1, .4] }]} />
+    <ellipse cx={144} cy={-540} rx={46} ry={54} fill="#ff8a30" opacity={blink * .16} style={{ mixBlendMode: 'screen' } as any} />
+    <g transform="translate(140,-462)"><rect x={-5} y={0} width={10} height={24} fill="#141418" />
+      <ellipse rx={57} ry={14} fill="none" stroke="#24242a" strokeWidth={6.5} /><ellipse rx={57} ry={14} fill="none" stroke="#6a6a74" strokeWidth={1.2} transform="translate(0,-2)" />
+      {[0, 1, 2].map(k => <line key={k} x1={0} y1={0} x2={sp(k)[0]} y2={sp(k)[1]} stroke="#2a2a30" strokeWidth={4} />)}<ellipse rx={12} ry={4} fill="#2a2a30" /></g>
+    <path d="M-300,-446 L300,-450 L300,-400 L-300,-400Z" fill="#1c1c22" /><path d="M-300,-446 L300,-450" stroke="#3a3a42" strokeWidth={2} />
+    <rect x={80} y={-452} width={120} height={4} rx={2} fill="#ff8a30" opacity={blink * .8} /><circle cx={140} cy={-450} r={40} fill="url(#fWarm)" opacity={blink * .5} />
+    <rect x={-14} y={-646} width={28} height={8} rx={2} fill="#1a1a20" /><g transform={`rotate(${Math.sin(t * 6) * 18 + yank * 20},0,-638)`}><line x1={0} y1={-638} x2={0} y2={-608} stroke="#c8a040" strokeWidth={1} /><path d="M0,-608 l-6,10 l6,10 l6,-10z" fill="#2a8a4a" /></g>
+  </g>; };
+const cabYank = (t: number) => Math.sin(t * 7) * ease(t, .3, .8);
+const cabBlink = (t: number) => (Math.sin(t * 19) > .2 ? 1 : .25) * ease(t, .2, .5);
 export const TruckFront: React.FC<{ t: number; sx?: number }> = ({ t, sx = 1 }) => <g transform={`scale(${sx},1)`}>
   {/* козырёк кузова над кабиной + сам кузов за ней */}
   <rect x={-330} y={-760} width={660} height={60} fill={BODY} /><rect x={-330} y={-712} width={660} height={12} fill={BODY_D} /><rect x={-310} y={-700} width={620} height={30} fill="#2a2a2a" />
@@ -307,8 +328,8 @@ export const TruckFront: React.FC<{ t: number; sx?: number }> = ({ t, sx = 1 }) 
   <path d="M-300,-660 Q-300,-690 -270,-690 L270,-690 Q300,-690 300,-660 L304,-200 L-304,-200Z" fill={CAB} /><path d="M-300,-660 Q-300,-690 -270,-690 L270,-690 Q300,-690 300,-660 L304,-200 L-304,-200Z" fill="url(#fNoise)" opacity={.3} />
   {[-1, 0, 1].map(i => <rect key={i} x={i * 70 - 14} y={-706} width={28} height={14} rx={4} fill="#ffb040" />)}
   {/* лобовое из двух половин, водитель слева по ходу (справа для нас) */}
-  <path d="M-268,-646 L-10,-646 L-10,-430 L-276,-430Z" fill="#0c1220" /><path d="M10,-646 L268,-646 L276,-430 L10,-430Z" fill="#0c1220" />
-  <g transform="translate(140,-500) scale(.2)"><Person who="drv" x={0} y={0} s={1} t={t} expr="shock" L={{ dark: .9 }} noBody /></g>
+  <clipPath id="tfPane"><path d="M-268,-646 L-10,-646 L-10,-430 L-276,-430Z M10,-646 L268,-646 L276,-430 L10,-430Z" /></clipPath>
+  <g clipPath="url(#tfPane)"><CabInside t={t} yank={cabYank(t)} blink={cabBlink(t)} /><rect x={-300} y={-700} width={600} height={300} fill="#0a1024" opacity={.35} /></g>
   <path d="M-268,-646 L-150,-646 L-246,-470 L-272,-470Z" fill="#fff" opacity={.09} /><path d="M10,-646 L80,-646 L30,-560 L10,-560Z" fill="#fff" opacity={.07} />
   <path d="M-240,-436 L-60,-470 M60,-436 L240,-470" stroke="#111" strokeWidth={7} strokeLinecap="round" />
   <rect x={-320} y={-680} width={20} height={20} fill={CAB_D} /><rect x={300} y={-680} width={20} height={20} fill={CAB_D} />
@@ -352,32 +373,11 @@ export const Cab3: React.FC<ShotP> = ({ t }) => { const yank = Math.sin(t * 7) *
   const sp = (k: number) => { const an = wa + k * Math.PI * 2 / 3; return [Math.cos(an) * 290, Math.sin(an) * 70]; };
   // v14c: «окно другое, чем на общем — вертикальное стало»: камера у кабины, видна водительская половина того же широкого лобового
   // (пропорции как у TruckFront: половина стекла чуть шире, чем высота), слева — средняя стойка и край пассажирской половины
-  const k = .84, PANE = 'M150,430 L1000,430 L1016,1150 L150,1150Z M-40,430 L110,430 L110,1150 L-40,1150Z';
+  const PANE = 'M150,430 L1000,430 L1016,1150 L150,1150Z M-40,430 L110,430 L110,1150 L-40,1150Z';
   return <Shot t={t} id="cb" sh={[sx, sy]}>
     <defs><clipPath id="cbPane"><path d={PANE} /></clipPath></defs>
     <g clipPath="url(#cbPane)"><rect width={1080} height={1920} fill="#14151c" />
-      <g transform={`translate(${575 - 780 * k},${430 - 640 * k}) scale(${k})`}>
-    {/* задняя стенка кабины: маленькое окошко, за ним — передний борт кузова (мигалок там не видно) */}
-    <rect x={0} y={300} width={1080} height={900} fill="#22232a" />
-    <rect x={380} y={400} width={320} height={130} rx={18} fill="#0e1018" />{Array.from({ length: 4 }, (_, i) => <rect key={i} x={400 + i * 80} y={410} width={14} height={110} fill="#3a3a38" opacity={.6} />)}
-    <rect x={380} y={400} width={320} height={130} rx={18} fill="none" stroke="#3a3c44" strokeWidth={12} />
-    {/* сиденья: спинка + подголовник, пассажирское пустое */}
-    {[290, 790].map(x => <g key={x}><rect x={x - 70} y={620} width={140} height={120} rx={30} fill="#3a2e28" /><rect x={x - 30} y={735} width={18} height={40} fill="#1a1614" /><rect x={x + 12} y={735} width={18} height={40} fill="#1a1614" />
-      <path d={`M${x - 180},1320 L${x - 170},800 Q${x - 160},770 ${x - 120},770 L${x + 120},770 Q${x + 160},770 ${x + 170},800 L${x + 180},1320Z`} fill="#3a2e28" />
-      {Array.from({ length: 5 }, (_, i) => <line key={i} x1={x - 150} y1={850 + i * 90} x2={x + 150} y2={850 + i * 90} stroke="#2a201c" strokeWidth={6} />)}</g>)}
-    <Fig who="drv" x={780} y={1920} s={1.05} t={t} expr="shock" look={[yank * .4, -.1]} lean={yank * 8} seed={3} dark={.6} rim="rimLit"
-      arms={[{ hand: [-250 + yank * 50, 790 + yank * 14], pose: 'fist', hint: [-1, .4] }, { hand: [230 + yank * 50, 800 - yank * 14], pose: 'fist', hint: [1, .4] }]} />
-    <ellipse cx={780} cy={1000} rx={220} ry={260} fill="#ff8a30" opacity={blink * .16} style={{ mixBlendMode: 'screen' } as any} />
-    {/* руль: большой, почти горизонтальный, колонка к приборке */}
-    <g transform="translate(760,1480)"><rect x={-24} y={0} width={48} height={120} fill="#141418" />
-      <ellipse rx={300} ry={72} fill="none" stroke="#24242a" strokeWidth={34} /><ellipse rx={300} ry={72} fill="none" stroke="#6a6a74" strokeWidth={6} transform="translate(0,-10)" />
-      {[0, 1, 2].map(k => <line key={k} x1={0} y1={0} x2={sp(k)[0]} y2={sp(k)[1]} stroke="#2a2a30" strokeWidth={22} />)}<ellipse rx={64} ry={22} fill="#2a2a30" /></g>
-    {/* приборная панель: верхний край, отсвет мигающих ламп */}
-    <path d="M0,1560 L1080,1540 L1080,1760 L0,1760Z" fill="#1c1c22" /><path d="M0,1560 L1080,1540" stroke="#3a3a42" strokeWidth={8} />
-    <rect x={620} y={1548} width={300} height={16} rx={6} fill="#ff8a30" opacity={blink * .8} /><circle cx={770} cy={1556} r={160} fill="url(#fWarm)" opacity={blink * .5} />
-    {/* подвеска на зеркале */}
-    <rect x={500} y={250} width={80} height={30} rx={8} fill="#1a1a20" /><g transform={`rotate(${Math.sin(t * 6) * 18 + yank * 20},540,280)`}><line x1={540} y1={280} x2={540} y2={400} stroke="#c8a040" strokeWidth={3} /><path d="M540,400 l-24,40 l24,40 l24,-40z" fill="#2a8a4a" /><path d="M530,480 l10,40 l10,-40" fill="#c84a20" /></g>
-    </g>
+      <g transform="translate(117,2562) scale(3.3)"><CabInside t={t} yank={yank} blink={blink} /></g>
       <path d={PANE} fill="#9ab0e0" opacity={.06} /><path d="M150,430 L420,430 L150,900Z" fill="#fff" opacity={.07} />
       <circle cx={300} cy={560} r={220} fill={Math.sin(t * 9) > 0 ? '#3a6aff' : '#ff3a4a'} opacity={.14} style={{ mixBlendMode: 'screen' } as any} />
       {Array.from({ length: 4 }, (_, i) => <path key={i} d={`M${260 + i * 190},${500 + (i % 2) * 50} l${40 + i * 7},${70} l${-20},${30}`} stroke="#dfe8ff" strokeWidth={3} fill="none" opacity={.3} />)}</g>
