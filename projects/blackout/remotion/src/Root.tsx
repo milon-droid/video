@@ -11,7 +11,7 @@ import { S1Test } from "./s1/Test";
 import { BacksTest } from "./s1/BacksTest";
 import { CtaVariant, ctaVDur } from "./s1/CtaVariants";
 import { S1City } from "./s1/TestCity";
-import { DiasV, Faces, AlikV, BekaV, TvGrid, SeatTest } from "./s1/TestDias";
+import { DiasV, Faces, AlikV, BekaV, NursV, NursFace, TvGrid, SeatTest } from "./s1/TestDias";
 import { HandSheet, ArmTest } from "./s1/TestHands";
 import { RoomGrid } from "./s1/TestRoom";
 import { AvatarTest } from "./s1/TestAvatar";
@@ -93,6 +93,8 @@ export const RemotionRoot: React.FC = () => (<>
   <Still id="BekaV" component={BekaV} width={1080} height={1920} />
   <Still id="TvGrid" component={TvGrid} width={1080} height={1920} />
   <Still id="SeatTest" component={SeatTest} width={1080} height={1920} />
+  <Still id="NursFace" component={NursFace} width={1080} height={1920} />
+  <Still id="NursV" component={NursV} width={1080} height={1920} />
   <Still id="AvatarTest" component={AvatarTest} width={1200} height={900} />
   <Still id="RoomGrid" component={RoomGrid} width={1080} height={1920} />
 </>);

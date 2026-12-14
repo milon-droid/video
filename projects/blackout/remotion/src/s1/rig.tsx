@@ -33,7 +33,7 @@ export const LOOKS: Record<Who, LookT> = {
   // v13: мама Беки — свой персонаж (будет в следующих сериях): кожа и глаза как у Беки, очки, пучок с проседью, зелёная кофта — не похожа на гостей тоя
   mama: { skin: '#CF9568', hair: '#241A15', hair2: '#8A7A70', iris: '#3A2414', sw: 108, jaw: .9, fem: true, adult: true, glasses: true, top: '#4A6A3A', top2: '#EDE4D0', sleeve: 'long', pants: '#3A3A40', shoe: '#222', sole: '#222', style: 'bun' },
   // с.2 (2026-12-05): Алишер — худой, длинная шея, шапка-бини, оливковый пуховик нараспашку, шарф, лямка рюкзака (ТЗ: «пуховик, рюкзак, шарф»)
-  alish: { skin: '#C38E64', hair: '#1C120C', hair2: '#6A4630', iris: '#2A1A10', sw: 118, jaw: .97, adult: true, style: 'wavy', puffer: true, top: '#4E5638', top2: '#D0662A', sleeve: 'long', pants: '#2A2C34', shoe: '#3A3530', sole: '#1A1714', pack: '#2A2E36' }, // v7b (2026-12-11, «оба почти одинаковые»): Нурсултан — горчичная шапка, дутая куртка, смуглее и шире лицо, хаки с оранжевой подкладкой
+  alish: { skin: '#A86E46', hair: '#1C120C', hair2: '#6A4630', iris: '#2A1A10', sw: 118, jaw: 1.1, glasses: true, adult: true, style: 'wavy', puffer: true, top: '#4E5638', top2: '#D0662A', sleeve: 'long', pants: '#2A2C34', shoe: '#3A3530', sole: '#1A1714', pack: '#2A2E36' }, // v7b (2026-12-11, «оба почти одинаковые»): Нурсултан — горчичная шапка, дутая куртка, смуглее и шире лицо, хаки с оранжевой подкладкой
   // водитель самосвала (ТЗ: кепка, жилет, усы; лицо простыми формами)
   drv: { skin: '#D19A70', hair: '#2A1C14', hair2: '#6A5040', iris: '#2A1A10', sw: 130, jaw: 1.0, adult: true, old: true, style: 'buzz', stache: '#2A1C14', hat: 'cap', top: '#3E5A7A', top2: '#E8A030', sleeve: 'long', pants: '#2A2C34', shoe: '#222', sole: '#111' },
   // прохожие на проспекте (не похожи на героев)
@@ -70,8 +70,8 @@ export const LOOKS: Record<Who, LookT> = {
   // выпускной 2024 (17 лет): костюмы, платье
   diasP: { skin: '#F3D2B6', hair: '#1A1512', hair2: '#6E5240', iris: '#3A2414', sw: 112, jaw: .8, adult: true, pretty: true, hairAs: 'dias', top: '#1A1C26', top2: '#F4F2EC', sleeve: 'long', pants: '#1A1C26', shoe: '#111', sole: '#000' },
   aruP: { skin: '#F2CBA8', hair: '#4A2416', hair2: '#C8844A', iris: '#3E7A4A', sw: 92, jaw: .7, fem: true, glam: true, hairAs: 'aru', top: '#E8B4C8', top2: '#FBE8EE', sleeve: 'short', pants: '#E8B4C8', shoe: '#F4E8E0', sole: '#C8B8B0' },
-  nurP: { skin: '#B5784E', hair: '#1C120C', hair2: '#6A4630', iris: '#2A1A10', sw: 104, jaw: .95, adult: true, style: 'wavy', top: '#3E4A3A', top2: '#E8E4DA', sleeve: 'long', pants: '#2E3440', shoe: '#111', sole: '#000' },
-  nurPb: { skin: '#B5784E', hair: '#1C120C', hair2: '#6A4630', iris: '#2A1A10', sw: 104, jaw: .95, adult: true, style: 'wavy', top: '#3E4A3A', top2: '#E8E4DA', sleeve: 'long', pants: '#2E3440', shoe: '#111', sole: '#000' }, // v3: выпускной — без шапки
+  nurP: { skin: '#A86E46', hair: '#1C120C', hair2: '#6A4630', iris: '#2A1A10', sw: 104, jaw: 1.1, glasses: true, adult: true, style: 'wavy', top: '#3E4A3A', top2: '#E8E4DA', sleeve: 'long', pants: '#2E3440', shoe: '#111', sole: '#000' },
+  nurPb: { skin: '#A86E46', hair: '#1C120C', hair2: '#6A4630', iris: '#2A1A10', sw: 104, jaw: 1.1, glasses: true, adult: true, style: 'wavy', top: '#3E4A3A', top2: '#E8E4DA', sleeve: 'long', pants: '#2E3440', shoe: '#111', sole: '#000' }, // v3: выпускной — без шапки
   anchor: { skin: '#F2CDAE', hair: '#241418', hair2: '#6A3A40', iris: '#4A2A1A', sw: 100, jaw: .8, fem: true, top: '#1E2A44', top2: '#EFE6DA', sleeve: 'long', pants: '#1E2A44', shoe: '#1A1416', sole: '#1A1416' },
   // филлер Диаса (2026-12-13): выпускники = те же одноклассники повзрослевшие (k*P, timurP); студенты КБТУ s1–s4 — только для филлера.
   // Людей из других серий (c1–c4, g1–g6 и т.д.) в филлер не брать — проверка scripts/castcheck.mjs.
@@ -217,7 +217,8 @@ export const DIAS_HAIR_D = "M-128.8,-107.1 C-128.4,-104.3 -123.4,-95.2 -120.4,-9
 export let DIAS_HV = 23; // v16: пряди-«клочья» с объёмом (ClumpHair) // v16: как на фото пользователя — объём вверх, чёлка набок, короткие виски // v16: «бабник» — объёмная укладка назад (G)
 export const setDiasHv = (n: number) => { DIAS_HV = n; };
 // v16: причёска DiceBear для любого персонажа: 'a:short03' (adventurer, CC BY 4.0) или 'l:variant05' (lorelei, CC0)
-export const DBH: Partial<Record<string, string>> = {};
+// 2026-12-15: Нурсултан — причёска из библиотеки DiceBear Adventurer short09 (CC BY 4.0), выбор пользователя из 05/08/09/14/16/17, по просьбе «бери из библиотеки с аватарами»
+export const DBH: Partial<Record<string, string>> = { alish: 'a:nshort09', nurK: 'a:nshort09', nurP: 'a:nshort09', nurPb: 'a:nshort09' };
 // линия кончиков прядей: точки [x,y], y больше — кончик
 const tipLine = (pts: number[][], o: number) => { let d = ''; for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; const tip = y1 > y0; d += ` Q${(x0 + x1) / 2 + (tip ? 5 : -2) + o},${(y0 + y1) / 2 + (tip ? 5 : -3)} ${x1 + (i < pts.length - 1 ? o : 0)},${y1}`; } return d; };
 // ── v16: «волосы как у корейцев — опрятные»: новый способ — купол с объёмным градиентом, блик-кольцо (angel ring) по макушке,
@@ -340,7 +341,7 @@ const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string
     return (<g key={i}><path d={d} fill={lt.sh(col)} /><path d={d} fill={lt.lit(col)} transform={`translate(${lt.dir[0] * 6},${lt.dir[1] * 6}) scale(.94)`} style={{ transformOrigin: `${x0}px ${y0}px`, transformBox: 'view-box' } as any} />
       {tip && <path d={lock(lerp(x0, x1, .55) + o * .7, lerp(y0, y1, .55), x1 + o, y1, w * .5, b * .4)} fill={lt.lit(tip)} />}
       <path d={`M${lerp(x0, x1, .2) + o * .5},${lerp(y0, y1, .2)} Q${lerp(x0, x1, .45) + o * .7 + (b || 0) * .4},${lerp(y0, y1, .45)} ${lerp(x0, x1, .65) + o * .8},${lerp(y0, y1, .65)}`} stroke={hl} strokeWidth={4} fill="none" strokeLinecap="round" opacity={.75} /></g>); })}</g>);
-  if (P.style) { const st = P.style;
+  if (P.style && !(dbh ?? DBH[who])) { const st = P.style;
     if (st === 'buzz') return back ? null : <g><Cel id={uid + 'h'} lt={lt} c={mix(c, P.skin, .3)} off={6} d="M-94,-6 Q-100,-118 0,-128 Q100,-118 94,-6 Q88,-66 60,-84 Q0,-94 -60,-84 Q-88,-66 -94,-6Z" />
       <path d="M-92,-6 L-88,26 L-80,26 L-82,-20Z M92,-6 L88,26 L80,26 L82,-20Z" fill={c} opacity={.8} /></g>;
     if (st === 'wavy') { // 2026-12-14 Нурсултан без шапки: густой волнистый верх с объёмом, косой пробор слева, рваная чёлка вправо, виски короткие — уши открыты
