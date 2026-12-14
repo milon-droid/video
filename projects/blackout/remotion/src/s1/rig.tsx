@@ -33,7 +33,7 @@ export const LOOKS: Record<Who, LookT> = {
   // v13: мама Беки — свой персонаж (будет в следующих сериях): кожа и глаза как у Беки, очки, пучок с проседью, зелёная кофта — не похожа на гостей тоя
   mama: { skin: '#CF9568', hair: '#241A15', hair2: '#8A7A70', iris: '#3A2414', sw: 108, jaw: .9, fem: true, adult: true, glasses: true, top: '#4A6A3A', top2: '#EDE4D0', sleeve: 'long', pants: '#3A3A40', shoe: '#222', sole: '#222', style: 'bun' },
   // с.2 (2026-12-05): Алишер — худой, длинная шея, шапка-бини, оливковый пуховик нараспашку, шарф, лямка рюкзака (ТЗ: «пуховик, рюкзак, шарф»)
-  alish: { skin: '#A86E46', hair: '#1C120C', hair2: '#6A4630', iris: '#2A1A10', sw: 118, jaw: 1.1, glasses: true, adult: true, style: 'wavy', puffer: true, top: '#4E5638', top2: '#D0662A', sleeve: 'long', pants: '#2A2C34', shoe: '#3A3530', sole: '#1A1714', pack: '#2A2E36' }, // v7b (2026-12-11, «оба почти одинаковые»): Нурсултан — горчичная шапка, дутая куртка, смуглее и шире лицо, хаки с оранжевой подкладкой
+  alish: { skin: '#C38E64', hair: '#1C120C', hair2: '#6A4630', iris: '#2A1A10', sw: 118, jaw: .97, glasses: true, vline: true, adult: true, style: 'wavy', puffer: true, top: '#26282E', top2: '#C8962A', sleeve: 'long', pants: '#3E4450', shoe: '#3A3530', sole: '#1A1714', pack: '#2A2E36' }, // v7b (2026-12-11, «оба почти одинаковые»): Нурсултан — горчичная шапка, дутая куртка, смуглее и шире лицо, хаки с оранжевой подкладкой
   // водитель самосвала (ТЗ: кепка, жилет, усы; лицо простыми формами)
   drv: { skin: '#D19A70', hair: '#2A1C14', hair2: '#6A5040', iris: '#2A1A10', sw: 130, jaw: 1.0, adult: true, old: true, style: 'buzz', stache: '#2A1C14', hat: 'cap', top: '#3E5A7A', top2: '#E8A030', sleeve: 'long', pants: '#2A2C34', shoe: '#222', sole: '#111' },
   // прохожие на проспекте (не похожи на героев)
@@ -70,8 +70,8 @@ export const LOOKS: Record<Who, LookT> = {
   // выпускной 2024 (17 лет): костюмы, платье
   diasP: { skin: '#F3D2B6', hair: '#1A1512', hair2: '#6E5240', iris: '#3A2414', sw: 112, jaw: .8, adult: true, pretty: true, hairAs: 'dias', top: '#1A1C26', top2: '#F4F2EC', sleeve: 'long', pants: '#1A1C26', shoe: '#111', sole: '#000' },
   aruP: { skin: '#F2CBA8', hair: '#4A2416', hair2: '#C8844A', iris: '#3E7A4A', sw: 92, jaw: .7, fem: true, glam: true, hairAs: 'aru', top: '#E8B4C8', top2: '#FBE8EE', sleeve: 'short', pants: '#E8B4C8', shoe: '#F4E8E0', sole: '#C8B8B0' },
-  nurP: { skin: '#A86E46', hair: '#1C120C', hair2: '#6A4630', iris: '#2A1A10', sw: 104, jaw: 1.1, glasses: true, adult: true, style: 'wavy', top: '#3E4A3A', top2: '#E8E4DA', sleeve: 'long', pants: '#2E3440', shoe: '#111', sole: '#000' },
-  nurPb: { skin: '#A86E46', hair: '#1C120C', hair2: '#6A4630', iris: '#2A1A10', sw: 104, jaw: 1.1, glasses: true, adult: true, style: 'wavy', top: '#3E4A3A', top2: '#E8E4DA', sleeve: 'long', pants: '#2E3440', shoe: '#111', sole: '#000' }, // v3: выпускной — без шапки
+  nurP: { skin: '#C38E64', hair: '#1C120C', hair2: '#6A4630', iris: '#2A1A10', sw: 104, jaw: .97, glasses: true, vline: true, adult: true, style: 'wavy', top: '#3E4A3A', top2: '#E8E4DA', sleeve: 'long', pants: '#2E3440', shoe: '#111', sole: '#000' },
+  nurPb: { skin: '#C38E64', hair: '#1C120C', hair2: '#6A4630', iris: '#2A1A10', sw: 104, jaw: .97, glasses: true, vline: true, adult: true, style: 'wavy', top: '#3E4A3A', top2: '#E8E4DA', sleeve: 'long', pants: '#2E3440', shoe: '#111', sole: '#000' }, // v3: выпускной — без шапки
   anchor: { skin: '#F2CDAE', hair: '#241418', hair2: '#6A3A40', iris: '#4A2A1A', sw: 100, jaw: .8, fem: true, top: '#1E2A44', top2: '#EFE6DA', sleeve: 'long', pants: '#1E2A44', shoe: '#1A1416', sole: '#1A1416' },
   // филлер Диаса (2026-12-13): выпускники = те же одноклассники повзрослевшие (k*P, timurP); студенты КБТУ s1–s4 — только для филлера.
   // Людей из других серий (c1–c4, g1–g6 и т.д.) в филлер не брать — проверка scripts/castcheck.mjs.

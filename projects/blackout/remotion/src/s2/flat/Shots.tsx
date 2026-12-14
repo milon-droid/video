@@ -352,14 +352,16 @@ export const Cab3: React.FC<ShotP> = ({ t }) => { const yank = Math.sin(t * 7) *
   const sp = (k: number) => { const an = wa + k * Math.PI * 2 / 3; return [Math.cos(an) * 290, Math.sin(an) * 70]; };
   return <Shot t={t} id="cb" sh={[sx, sy]}>
     <rect width={1080} height={1920} fill="#14151c" />
-    {/* задняя стенка кабины, окошки, мигалки за ними */}
+    {/* задняя стенка кабины: маленькое окошко, за ним — передний борт кузова (мигалок там не видно) */}
     <rect x={0} y={300} width={1080} height={900} fill="#22232a" />
-    {[[120, 420], [640, 420]].map(([x, y], i) => <g key={i}><rect x={x} y={y} width={320} height={170} rx={20} fill="#0c1430" /><Flashers t={t + i * .2} x={x + 160} y={y + 85} o={.9} r0={170} /><rect x={x} y={y} width={320} height={170} rx={20} fill="none" stroke="#3a3c44" strokeWidth={14} /></g>)}
-    {/* спинки сидений */}
-    <path d="M110,1300 Q100,820 300,800 Q480,820 470,1300Z" fill="#3a2e28" /><path d="M600,1300 Q590,820 790,800 Q970,820 960,1300Z" fill="#3a2e28" />
-    {Array.from({ length: 6 }, (_, i) => <line key={i} x1={130} y1={880 + i * 70} x2={450} y2={880 + i * 70} stroke="#2a201c" strokeWidth={6} />)}
+    <rect x={380} y={400} width={320} height={130} rx={18} fill="#0e1018" />{Array.from({ length: 4 }, (_, i) => <rect key={i} x={400 + i * 80} y={410} width={14} height={110} fill="#3a3a38" opacity={.6} />)}
+    <rect x={380} y={400} width={320} height={130} rx={18} fill="none" stroke="#3a3c44" strokeWidth={12} />
+    {/* сиденья: спинка + подголовник, пассажирское пустое */}
+    {[290, 790].map(x => <g key={x}><rect x={x - 70} y={620} width={140} height={120} rx={30} fill="#3a2e28" /><rect x={x - 30} y={735} width={18} height={40} fill="#1a1614" /><rect x={x + 12} y={735} width={18} height={40} fill="#1a1614" />
+      <path d={`M${x - 180},1320 L${x - 170},800 Q${x - 160},770 ${x - 120},770 L${x + 120},770 Q${x + 160},770 ${x + 170},800 L${x + 180},1320Z`} fill="#3a2e28" />
+      {Array.from({ length: 5 }, (_, i) => <line key={i} x1={x - 150} y1={850 + i * 90} x2={x + 150} y2={850 + i * 90} stroke="#2a201c" strokeWidth={6} />)}</g>)}
     <Fig who="drv" x={780} y={1920} s={1.05} t={t} expr="shock" look={[yank * .4, -.1]} lean={yank * 8} seed={3} dark={.6} rim="rimLit"
-      arms={[{ hand: [sp(1)[0] - 20, 560 + sp(1)[1]], pose: 'fist', hint: [-1, .4] }, { hand: [sp(0)[0] - 20, 560 + sp(0)[1]], pose: 'fist', hint: [1, .4] }]} />
+      arms={[{ hand: [-250 + yank * 50, 790 + yank * 14], pose: 'fist', hint: [-1, .4] }, { hand: [230 + yank * 50, 800 - yank * 14], pose: 'fist', hint: [1, .4] }]} />
     <ellipse cx={780} cy={1000} rx={220} ry={260} fill="#ff8a30" opacity={blink * .16} style={{ mixBlendMode: 'screen' } as any} />
     {/* руль: большой, почти горизонтальный, колонка к приборке */}
     <g transform="translate(760,1480)"><rect x={-24} y={0} width={48} height={120} fill="#141418" />
@@ -368,7 +370,8 @@ export const Cab3: React.FC<ShotP> = ({ t }) => { const yank = Math.sin(t * 7) *
     {/* приборная панель: верхний край, отсвет мигающих ламп */}
     <path d="M0,1560 L1080,1540 L1080,1760 L0,1760Z" fill="#1c1c22" /><path d="M0,1560 L1080,1540" stroke="#3a3a42" strokeWidth={8} />
     <rect x={620} y={1548} width={300} height={16} rx={6} fill="#ff8a30" opacity={blink * .8} /><circle cx={770} cy={1556} r={160} fill="url(#fWarm)" opacity={blink * .5} />
-    {/* лобовое: стекло, блики */}
+    {/* лобовое: стекло, блики; отражение мигалок с улицы впереди */}
+    <circle cx={260} cy={420} r={200} fill={Math.sin(t * 9) > 0 ? '#3a6aff' : '#ff3a4a'} opacity={.14} style={{ mixBlendMode: 'screen' } as any} />
     <path d="M60,250 L520,250 L520,1600 L40,1620Z M560,250 L1020,250 L1040,1620 L560,1600Z" fill="#9ab0e0" opacity={.06} />
     <path d="M80,260 L300,260 L60,900Z" fill="#fff" opacity={.06} /><path d="M600,260 L700,260 L580,520Z" fill="#fff" opacity={.05} />
     {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${120 + i * 170},${330 + (i % 3) * 40} l${40 + i * 7},${70} l${-20},${30}`} stroke="#dfe8ff" strokeWidth={3} fill="none" opacity={.3} />)}
