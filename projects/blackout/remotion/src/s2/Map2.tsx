@@ -16,11 +16,12 @@ const LEG = M.legs as number[]; export const AT_ABAY = LEG[0], AT_NAZ = LEG[0] +
 const km = (m: number) => (m / 1000).toFixed(1).replace('.', ',');
 
 type View = { cx: number; cz: number; s: number }; // центр (м) и масштаб (px/м)
-export type MapShot = { v0: View; v1: View; s0: number; s1: number; title: string; sub: string };
+export type MapShot = { v0: View; v1: View; s0: number; s1: number; title: string; sub: string; pin?: { s: number; l1: string; l2: string }; done?: number };
 export const MAPS: Record<string, MapShot> = {
-  map1: { v0: { cx: 40, cz: -250, s: 2.4 }, v1: { cx: 800, cz: 1000, s: .42 }, s0: 0, s1: 60, title: 'ДО АРБАТА — 2,5 КМ', sub: 'пешком ≈ 35 минут' },
+  // v23: из мини-карты Казахстана — наезд на Алматы; виден весь путь, первый отрезок пройден, второй (по Абая до Назарбаева — переход, такси, пробка) рисуется
+  map1: { v0: { cx: 800, cz: 900, s: .16 }, v1: { cx: 1010, cz: 140, s: .5 }, s0: AT_ABAY, s1: AT_NAZ, done: AT_ABAY, title: 'ДАЛЬШЕ — ПО АБАЯ', sub: `до Назарбаева ${km(AT_NAZ - AT_ABAY)} км · до Арбата ${km(ROUTE_LEN - AT_ABAY)} км`, pin: { s: AT_NAZ, l1: 'ПЕРЕКРЁСТОК', l2: 'светофоры не работают' } },
   map2: { v0: { cx: 60, cz: -150, s: 1.6 }, v1: { cx: 300, cz: -40, s: 1.25 }, s0: 160, s1: AT_ABAY, title: 'ПРОСПЕКТ АБАЯ', sub: `пройдено ${km(AT_ABAY)} км · осталось ${km(ROUTE_LEN - AT_ABAY)} км` },
-  map3: { v0: { cx: 760, cz: 900, s: .52 }, v1: { cx: 1430, cz: 2150, s: .85 }, s0: AT_ABAY + 40, s1: AT_GOGOL, title: 'ПРОСПЕКТ НАЗАРБАЕВА', sub: `до Арбата ${Math.round(ROUTE_LEN - AT_GOGOL)} м` },
+  map3: { v0: { cx: 760, cz: 900, s: .52 }, v1: { cx: 1430, cz: 2150, s: .85 }, s0: AT_NAZ, s1: AT_GOGOL, title: 'ПРОСПЕКТ НАЗАРБАЕВА', sub: `до Арбата ${Math.round(ROUTE_LEN - AT_GOGOL)} м` },
 };
 // v5: карта плотнее — ориентиры и районы (те же координаты, что в scripts/citymap.py: O = 43.24104, 76.92737)
 const ll = (lat: number, lon: number): XZ => [(lon - 76.92737) * 111320 * Math.cos(43.24104 * Math.PI / 180), (lat - 43.24104) * 110540];
@@ -63,6 +64,12 @@ export const MapShot2: React.FC<{ id: string; t: number; dur: number }> = ({ id,
       {/* Арбат / кафе */}{(() => { const x = X(M.cafe as XZ), y = Y(M.cafe as XZ); return <g><circle cx={x} cy={y} r={16} fill="#ff4d8a" stroke="#fff" strokeWidth={4} />
         <text x={x} y={y - 34} fill="#fff" fontSize={32} fontWeight={900} textAnchor="middle" stroke="#070b18" strokeWidth={8} paintOrder="stroke">АРБАТ · КАФЕ</text>
         <text x={x} y={y + 58} fill="#ff8ab0" fontSize={27} fontWeight={800} textAnchor="middle" stroke="#070b18" strokeWidth={8} paintOrder="stroke">Аружан — где-то здесь?</text></g>; })()}
+      {S.done != null && <path d={d(part(S.done))} fill="none" stroke="#8a6a3a" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />}
+      {S.pin && (() => { const p = at(S.pin.s); const x = X(p), y = Y(p); const k = ease(t, .9, 1.3); return <g opacity={k} transform={`translate(${x},${y}) scale(${.6 + .4 * k})`}>
+        <circle r={28 + 10 * pulse} fill="#ff5a4a" opacity={.25} /><circle r={16} fill="#ff5a4a" stroke="#fff" strokeWidth={4} />
+        <g transform="translate(-22,-110)"><rect x={-8} y={-6} width={60} height={92} rx={10} fill="#1a1c22" stroke="#fff" strokeWidth={3} />{[0, 1, 2].map(i => <circle key={i} cx={22} cy={14 + i * 28} r={10} fill="#3a3c44" />)}</g>
+        <text x={0} y={-140} fill="#fff" fontSize={32} fontWeight={900} textAnchor="middle" stroke="#070b18" strokeWidth={8} paintOrder="stroke">{S.pin.l1}</text>
+        <text x={0} y={60} fill="#ff9a8a" fontSize={26} fontWeight={800} textAnchor="middle" stroke="#070b18" strokeWidth={8} paintOrder="stroke">{S.pin.l2}</text></g>; })()}
       {/* мы */}<circle cx={X(me)} cy={Y(me)} r={22 + 14 * pulse} fill="#ffb43a" opacity={.25} /><circle cx={X(me)} cy={Y(me)} r={14} fill="#ffb43a" stroke="#fff" strokeWidth={4} />
       <text x={X(me) - 30} y={Y(me) + 8} fill="#ffd27a" fontSize={30} fontWeight={900} textAnchor="end" stroke="#070b18" strokeWidth={8} paintOrder="stroke">МЫ</text>
       <rect width={1080} height={1920} fill="url(#mpV)" />

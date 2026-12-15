@@ -227,8 +227,8 @@ export const Traffic3: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: 
       <Fig who="dias" x={90} y={2160} s={.82} t={t} look={[.4, 0]} seed={3} /></Fore></Shot>; };
 
 // ── ПЕРЕКРЁСТОК АБАЯ / НАЗАРБАЕВА (в народе Фурманова): зебра, такси тормозит в метре от Беки, таксист орёт, радио про Атырау ──
-export const Cross3: React.FC<ShotP> = ({ t, T }) => { const m1 = vo('m1', T, t), b3 = vo('b3', T, t), rd = vo('rd', T, t); const [sx, sy] = shake(t, .15, .4, 10);
-  const wide = t < m1 - .1; const cam: Cam2 = wide ? { x: 0, z: 1.15, y: 0 } : { x: 120, z: lerp(1.7, 1.85, ease(t, rd, rd + 3)), y: 330 };
+export const Cross3: React.FC<ShotP> = ({ t, T }) => { const m1 = vo('m1', T, t), b3 = vo('b3', T, t), rd = 99; /* v23: радио про Атырау убрано */ const [sx, sy] = shake(t, .15, .4, 10);
+  const wide = t < m1 - .1; const cam: Cam2 = wide ? { x: 0, z: 1.15, y: 0 } : { x: 120, z: lerp(1.7, 1.85, ease(t, m1, m1 + 2.5)), y: 330 };
   const taxiX = lerp(-700, 300, 1 - Math.pow(1 - clamp(t / .5), 2)); const radio = t > rd ? .6 + .4 * Math.sin(t * 20) : 0;
   if (wide) return <Shot t={t} id="cx" sh={[sx, sy]}><AbayAll t={t} cam={cam} cars={[{ x0: taxiX, v: 0, lane: 4, kind: 'taxi', col: '#e8e8ec' }]} zebra={[430, 650]} tl={[330, 940]} crowd={5} sign={{ x: 60, kz: 'Назарбаев даңғылы', ru: 'проспект Назарбаева' }} />
     <Layer cam={cam} p={.7}>{(['alik', 'beka', 'dias', 'alish'] as const).map((w, i) => <Fig key={w} who={w} x={470 + i * 50} y={1170 + i * 24} s={.17} t={t} walk={1 - clamp(t * 2)} torch={w === 'alik' ? 1 : 0} seed={i} outfit={undefined} />)}</Layer></Shot>;
@@ -430,3 +430,79 @@ export const KzWest: React.FC<ShotP> = ({ t }) => { const fr = Math.floor(t * 30
       <text x={540} y={860} fontSize={66} fill="#f4f1ea" letterSpacing={6}>АТЫРАУ · ОРАЛ</text><text x={540} y={950} fontSize={66} fill="#f4f1ea" letterSpacing={6}>АҚТӨБЕ · АҚТАУ</text>
       <text x={540} y={1060} fontSize={44} fill="#ff6a6a" letterSpacing={10} opacity={.6 + .4 * Math.sin(t * 9)}>НЕТ СИГНАЛА</text></g>
   </svg></AbsoluteFill>; };
+
+// ── 2026-12-15 v23 (пользователь: «выходит из дома — толпа негодует, кто-то не может связаться с родителями, кто-то не может найти парня;
+// потом маршрутка; потом по всему Казахстану; потом маршрут; переход — водитель негодует, Диас ищет в такси Аружан; светофоры — пробка;
+// следующий маршрут — девочка плачет, наши идут к ней, несётся КамАЗ») ──
+
+// толпа у дома: женщина звонит маме, девушка не может найти парня; наши за ними — узнают себя
+export const Street3: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: lerp(-40, 40, t / 4.2), z: lerp(1.15, 1.25, t / 4.2), y: 120 };
+  const s1 = tk('zhen', T), s2 = tk('dev', T);
+  return <Shot t={t} id="st"><AbayAll t={t} cam={cam} crowd={16} blur={2} />
+    <Layer cam={cam} p={1}>{(['dias', 'beka', 'alik', 'alish'] as const).map((w, i) => <Fig key={w} who={w} x={430 + i * 70} y={1560 + (i % 2) * 14} s={.36} t={t} look={[i < 2 ? .4 : -.3, 0]} seed={i + 20} torch={w === 'alik' ? 1 : 0} expr="worried" />)}</Layer>
+    <Fore cam={cam}>
+      {/* женщина: телефон у уха, второй рукой машет — «ответь же» */}
+      <Fig who="g6" x={790} y={2000} s={.78} t={t} expr={s1 ? 'annoyed' : 'worried'} talk={s1} look={[-.3, -.1]} seed={41} lean={s1 ? -4 : 0}
+        arms={[{ hand: [-60, 40], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#eaf2ff', hint: [-1, -.4] }, { hand: [200, 260 + Math.sin(t * 7) * 40], pose: 'open_palm', hint: [1, .2] }]} />
+      {/* девушка: смотрит в телефон, «не в сети», вот-вот заплачет */}
+      <Fig who="c1" x={280} y={2060} s={.8} t={t} expr="sad" talk={s2} look={[.1, .5]} seed={42} phone={1} bs={{ brow: .6 }} />
+      <Pool x={300} y={1820} w={180} o={.35} />
+    </Fore></Shot>; };
+
+// маршрутка: белый микроавтобус с высокой крышей, табличка с номером и остановками; парень выпрыгивает без оплаты, водитель кричит из окна
+export const Marsh: React.FC<{ x: number; y: number; s?: number; t: number; door?: number }> = ({ x, y, s = 1, t, door = 1 }) => <g transform={`translate(${x},${y}) scale(${s})`}><Foot n="marsh" x={0} y={0} />
+  <ellipse cx={0} cy={6} rx={470} ry={18} fill="#000" opacity={.55} />
+  <path d="M-440,-40 L-440,-400 Q-440,-430 -410,-430 L300,-430 Q340,-430 360,-400 L430,-230 Q450,-200 450,-170 L452,-40Z" fill="#eceef0" />
+  <path d="M-440,-150 L452,-150 L452,-130 L-440,-130Z" fill="#c8302a" />
+  {Array.from({ length: 4 }, (_, i) => <rect key={i} x={-420 + i * 150} y={-390} width={130} height={170} rx={8} fill="#0c1220" />)}
+  {/* силуэты пассажиров в окнах */}{Array.from({ length: 4 }, (_, i) => <g key={i}><circle cx={-355 + i * 150} cy={-300} r={30} fill="#1e2636" /><path d={`M${-400 + i * 150},-220 Q${-355 + i * 150},-280 ${-310 + i * 150},-220Z`} fill="#1e2636" /></g>)}
+  {/* сдвижная дверь открыта */}<rect x={180} y={-400} width={120} height={360} fill={door ? '#05070c' : '#dfe2e6'} stroke="#9aa0a8" strokeWidth={4} />
+  {/* лобовое и водитель */}<path d="M310,-400 L350,-400 L420,-235 L310,-235Z" fill="#0c1220" /><circle cx={360} cy={-300} r={26} fill="#2a2e3a" />
+  {/* табличка маршрута за стеклом */}<rect x={-300} y={-410} width={300} height={62} rx={4} fill="#f4e04a" /><text x={-150} y={-370} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={34} fill="#1a1a1a">№ 37</text>
+  <rect x={-430} y={-130} width={170} height={30} fill="#f4f0e4" /><text x={-345} y={-108} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={15} fill="#1a1a1a">Абая · Сайран</text>
+  <rect x={-440} y={-40} width={892} height={14} fill="#2a2c34" />
+  {[-300, 300].map(wx => <g key={wx}><circle cx={wx} cy={-28} r={48} fill="#0a0a0e" /><circle cx={wx} cy={-28} r={22} fill="#5a5e68" /></g>)}
+  <rect x={430} y={-120} width={24} height={30} rx={4} fill="#fff6dc" /><circle cx={444} cy={-105} r={160} fill="url(#fWarm)" opacity={.6} />
+  {/* аварийка мигает */}{Math.sin(t * 9) > 0 && <g><rect x={-446} y={-120} width={14} height={30} fill="#ffa030" /><circle cx={-440} cy={-105} r={60} fill="#ffa030" opacity={.3} /></g>}
+  <rect x={-440} y={-430} width={892} height={390} fill="#0a1024" opacity={.3} />
+</g>;
+export const Marsh3: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: lerp(-60, 60, t / 4.6), z: lerp(1.25, 1.1, ease(t, 2.6, 4.4)), y: lerp(80, 20, ease(t, 2.6, 4.4)) };
+  return <Shot t={t} id="mr"><AbayBack t={t} cam={cam} />
+    <Layer cam={cam} p={.7}><Curb y={ABAY.road0 - 20} /><Road y0={ABAY.road0} y1={ABAY.road1} median /><Marsh x={480} y={1270} s={.66} t={t} />
+      <Fig who="cond" x={720} y={1060} s={.16} t={t} talk={tk('cond', T)} expr="annoyed" look={[.6, 0]} seed={5} arms={[{ hand: [-80, 300], pose: 'fist', hint: [-1, .4] }, { hand: [220, 40], pose: 'point_side', hint: [1, -.2] }]} /></Layer>
+    <NearWalk t={t} cam={cam} stop={{ x: 760, broke: 0 }} />
+    <Layer cam={cam} p={1}><Fig who="thief" x={lerp(620, 1300, clamp((t - .2) / 2.6))} y={1560} s={.32} t={t} walk={1} run look={[.6, 0]} seed={4} /></Layer>
+    <Fore cam={cam}><Fig who="beka" x={300} y={2100} s={.78} t={t} m={t > 2 ? 'laugh' : undefined} yaw={30} look={[.5, 0]} seed={6} dark={.8} />
+      <Fig who="dias" x={80} y={2160} s={.82} t={t} look={[.6, 0]} seed={7} dark={.85} /></Fore></Shot>; };
+
+// такси и пробка: крупно — Диас заглядывает в окно такси («Аружан?!» — не она); отъезд — светофоры мёртвые, пробка на весь проспект
+export const Taxi3: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: 0, z: 1.2, y: 120 };
+  const zo = ease(t, 1.6, 3.1); const Z = lerp(2.3, 1, zo); const fx = lerp(610, 540, zo), fy = lerp(1640, 960, zo);
+  const JAM: CarSpec[] = Array.from({ length: 30 }, (_, i) => ({ x0: -400 + (i % 6) * 300 + (Math.floor(i / 6) % 2) * 140, v: 0, lane: [5, 4, 3, 2, 1][Math.floor(i / 6) % 5], col: ['#d8d8dc', '#1e2028', '#7a7e88', '#8a2a2a', '#2a3e6a', '#e8e8ec'][i % 6], kind: i % 5 === 2 ? 'suv' : i % 7 === 3 ? 'taxi' : 'sedan' }));
+  const pasLook: [number, number] = t > .9 ? [.7, 0] : [0, 0];
+  return <Shot t={t} id="tx"><g transform={`translate(540,960) scale(${Z}) translate(${-fx},${-fy})`}>
+    <AbayAll t={t} cam={cam} cars={JAM} crowd={5} blur={1} />
+    <TLight x={160} base={1520} s={1.5} hang={120} />
+    {/* передние ряды пробки: бампер к бамперу, фары и стопы горят */}
+    {[-140, 360, 860, 1300].map((x, i) => <Car key={'r' + i} x={x} y={1560} s={.9} col={['#7a7e88', '#1e2028', '#8a2a2a', '#d8d8dc'][i]} t={t} lights={1} brake={1} beam={.3} />)}
+    {[-260, 1180].map((x, i) => <Car key={'f' + i} x={x} y={1800} s={1.15} col={['#2a3e6a', '#e8e8ec'][i]} t={t} lights={1} brake={1} beam={.3} />)}
+    <Car x={560} y={1800} s={1.15} kind="taxi" col="#e8e8ec" t={t} lights={1} brake={1} beam={.3} driver="g4" dlook={pasLook} />
+    <Fig who="dias" x={720} y={1930} s={.5} t={t} lean={-10} expr={t < .9 ? 'worried' : 'sad'} talk={tk('dias', T)} look={[-.7, .1]} seed={3}
+      arms={[{ hand: [-150, 230], pose: 'open_palm', hint: [-1, .2] }, { hand: [96, 545], pose: 'relaxed' }]} />
+    <Fig who="alik" x={940} y={1960} s={.52} t={t} talk={tk('alik', T)} expr="focus" torch={1} seed={1} look={[-.4, -.3]} arms={zo > .5 ? [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [-260, -200], pose: 'point_up', hint: [-1, -.2] }] : undefined} />
+    <Fig who="beka" x={1040} y={1990} s={.54} t={t} look={[-.5, 0]} seed={2} /><Fig who="alish" x={860} y={2010} s={.54} t={t} look={[-.5, 0]} seed={4} dark={.6} />
+  </g></Shot>; };
+
+// девочка плачет на той стороне Фурманова, ищет маму; наши слышат и идут к ней
+export const Runner4: React.FC<ShotP> = ({ t, T }) => { const b6 = vo('b6', T, t); const go = ease(t, b6 + .6, b6 + 1.6);
+  const cam: Cam2 = { x: lerp(0, 60, t / 3.4), z: lerp(1.3, 1.75, ease(t, 0, 2.2)), y: lerp(60, 200, ease(t, 0, 2.2)) };
+  return <Shot t={t} id="rn4"><FurmBack t={t} cam={cam} truckX={-900} broke={false} />
+    <Layer cam={cam} p={.7}><Pool x={600} y={1085} w={90} o={.4} />
+      <Fig who="kid" x={600} y={1080} s={.2} t={t} expr="sad" talk={tk('kid', T)} look={[Math.sin(t * 1.5) * .6, .1]} seed={4} arms={[{ hand: [-30, 120], pose: 'fist', hint: [-1, .6] }, { hand: [30, 120], pose: 'fist', hint: [1, .6] }]} /></Layer>
+    <FurmNear t={t} cam={cam} />
+    <Fore cam={cam} k={.4}>
+      <Fig who="alik" x={lerp(860, 760, go)} y={lerp(2100, 1960, go)} s={.82} t={t} back={go > .3} walk={go > 0 && go < 1 ? 1 : 0} torch={1} look={[-.3, -.2]} seed={1} />
+      <Fig who="beka" x={lerp(300, 420, go)} y={lerp(2080, 1950, go)} s={.8} t={t} back={go > .3} walk={go > 0 && go < 1 ? 1 : 0} expr="worried" talk={tk('beka', T)} look={[.4, -.3]} seed={5}
+        arms={t > b6 - .2 && go < .3 ? [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [300, -80], pose: 'point_side', hint: [1, -.2] }] : undefined} />
+      <Fig who="dias" x={lerp(80, 220, go)} y={2160} s={.84} t={t} back={go > .3} walk={go > 0 && go < 1 ? 1 : 0} look={[.5, -.2]} seed={6} dark={.7} />
+    </Fore></Shot>; };

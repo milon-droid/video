@@ -44,9 +44,12 @@ export const CAP = { // v7 (2026-12-11): строго по сценарию по
   ty1: ['singer', '♪Ты моя {звезда}…♪'], // 2026-12-15: Туркестан, той — певец под фонограмму
   ty2: ['singer', '{♪Звезда-а-а-а!♪}'], // живой голос после отключения
   sh1: ['seller', 'Только {наличные}!'], // 2026-12-15: Шымкент, магазин — терминал без связи // v20b: связка «города»
-  kid: ['kid', '{Мама-а-а!}'],
+  kid: ['kid', 'Мама-а-а! {Где ты?!}'],
   tr: ['tour1', 'Excuse me… what is happening? No lights, no Wi-Fi… {is it normal?}'],
-  cd: ['cond', 'Эй, парень, плату за проезд оплати, я тебе говорю! {Куда бежишь?!}'],
+  cd: ['cond', 'Эй! {А за проезд кто платить будет?!}'],
+  st1: ['zhen', 'Мама, ответь… {ну ответь же!}'],
+  st2: ['dev', 'Ерлан не отвечает… {где он?!}'],
+  dt1: ['dias', 'Аружан?! … {Нет. Не она.}'],
   // v11 (2026-12-12): сценарий ep2-scenario-v10.md — герои действуют; улики Нурсултана; радио про Атырау; грабёж; бабушка; самосвал на тротуар
   a5: ['alikT', 'В 20:03? Из тоннеля {за две минуты}?..'],
   b1: ['beka', 'Она же написала: {не выходи}!'],
@@ -56,7 +59,7 @@ export const CAP = { // v7 (2026-12-11): строго по сценарию по
   b9: ['beka', 'Ты даже {не пригнулся}.'],
   al8: ['alish', '{Привык.}'],
   d9: ['dias', '{Нет времени!}'],
-  b6: ['beka', '{Минуту!}'],
+  b6: ['beka', 'Слышите? {Ребёнок плачет!}'],
   wsh: ['man2', 'Эй! {Снимите нас кто-нибудь!}'],
   a6: ['alik', 'No. {It is not normal.}'],
   a4: ['alik', 'Светофоры мёртвые. {Перебегаем, пока стоят!}'],
@@ -98,37 +101,21 @@ export const SPEC = [
   ['neigh', 4.4, [['n5s', .2], ['gen', AF('n5s', .25)], ['ws', AF('gen', .25)], ['n5t', AF('ws', .2)]], [[0, 'crackle', .18, { dur: 1.6 }], [.1, 'hiss', .12, { dur: 1.8 }], [1.4, 'creak', .4], [1.6, 'murmur', .35, { dur: 2.6 }], [2.2, 'zap', .25]], { clock: '20:08', net: 0 }],
   ['stairs', 3.2, [['n4', .3]], [[0, 'steps', .7, { dur: 3.4 }], [.5, 'flash', .3]], { clock: '20:08', net: 0 }],
   ['facade2', 2.0, [], [[0, 'oc-DOORMetl_HatchOpen_OS_01', .4], [.2, 'wind', .2, { dur: 3 }], [.4, 'steps', .4, { dur: 2.5 }], [1.0, 'crowd2', .2, { dur: 2 }]], { clock: '20:10', net: 0 }],
-  // v20b «по всему Казахстану»: связка городов после выхода на улицу
-  ['kzA', 2.4, [['n6', .5]], [[0, 'crowd3', .5, { dur: 2.6 }], [.2, 'murmur', .4, { dur: 2.2 }]], { clock: '20:10', net: 0, city: 'АЛМАТЫ' }],
-  // 2026-12-15 порядок связки: Алматы → Астана → Шымкент → Павлодар (парк, пёс в панике) → Туркестан (той) → Караганда (лифт) → Запад
+  // v23 (2026-12-15, пользователь): толпа у дома → маршрутка → по всему Казахстану → маршрут → переход/такси/пробка → маршрут → девочка → КамАЗ
+  ['street', 4.0, [['st1', .4], ['st2', AF('st1', .2)]], [[0, 'crowd3', .5, { dur: 4.2 }], [.2, 'murmur', .45, { dur: 4 }], [1.2, 'horn', .2, { dur: .5 }]], { clock: '20:10', net: 0 }],
+  ['trolley', 2.0, [['cd', .4], ['n6', AF('cd', .15)]], [[0, 'crowd3', .35, { dur: 4.6 }], [.1, 'hornLong', .3, { dur: .6 }], [.3, 'run', .5, { dur: 1.8 }], [2.6, 'whoosh-fast-soft', .3]], { clock: '20:11', net: 0 }],
   ['kzAst', 4.4, [['wsh', .3]], [[0, 'wind', .35, { dur: 3.6 }], [.2, 'creak', .3], [.1, 'chain', .45, { dur: 2.4 }], [2.3, 'whoosh-fast-soft', .3]], { clock: '20:10', net: 0, city: 'АСТАНА' }],
   ['term', 3.4, [['sh1', 2.0]], [[0, 'whoosh-fast-soft', .25], [0, 'hum50', .25, { dur: .45 }], [.42, 'powerdown', .5], [.85, 'terminal', .5], [1.15, 'terminal', .5], [1.45, 'terminal', .45], [.87, 'click-tap-firm', .4], [1.17, 'click-tap-firm', .4], [1.47, 'click-tap-firm', .4], [1.8, 'foley-fabric-slide', .3], [2.2, 'props-tape', .5]], { clock: '20:10', net: 0, city: 'ШЫМКЕНТ', capTop: 1700 }],
   ['kzPav', 3.6, [['pv1', 1.6]], [[0, 'whoosh-fast-soft', .25], [0, 'wind', .2, { dur: 3.8 }], [.8, 'hum50', .35, { dur: .25 }], [1.0, 'powerdown', .45], [1.3, 'dogBark', .6, { dur: .6 }], [1.8, 'flash', .4]], { clock: '20:10', net: 0, city: 'ПАВЛОДАР', capTop: 560 }],
   ['kzTur', 4.5, [['ty1', .05], ['ty2', 1.6]], [[0, 'whoosh-fast-soft', .2], [0, 'toyPlay', .8, { dur: 1.27, fout: .02 }], [0, 'crowd3', .25, { dur: 1.27, fout: .02 }], [1.25, 'powerdown', .5], [1.35, 'toyReal', 1.0, { dur: 3.1 }], [1.8, 'flash', .25], [3.3, 'murmur', .45, { dur: 1.2 }]], { clock: '20:10', net: 0, city: 'ТҮРКІСТАН', capTop: 1560 }],
   ['kzKar', 13.3, [['sm1', 3.35], ['tm1', 5.1], ['sm2', 6.15]], [] /* звук сцены — свой микс scripts/lift500-audio.py */, { clock: '20:10', net: 0, city: 'ҚАРАҒАНДЫ' }],
   ['kzW', 1.6, [], [[0, 'digital-static', .5], [.6, 'digital-static', .45], [1.1, 'digital-corrupt', .35]], { clock: '20:10', net: 0, city: 'ЗАПАД' }],
-  ['map1', 3.4, [], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:09', net: 0 }],
-  ['yard', 3.6, [['n5', 1.6]], [[.3, 'wind', .2, { dur: 4 }], [1.2, 'bass-rumble-medium', .4], [1.3, 'jet', .5, { dur: 3.2, peak: 1 }]], { clock: '20:10', net: 0 }],
-  ['jet', 2.6, [], [[0, 'jet', .9, { dur: 3.4, peak: .3 }], [.2, 'impact-heavy-hard', .35], [.3, 'tinkle', .4], [.5, 'crowdScream', .4, { dur: 1.6 }]], { clock: '20:10', net: 0 }],
-  ['duck', 2.2, [], [[0, 'jet', .5, { dur: 2.2, peak: .1 }], [.2, 'crowdScream', .45, { dur: 1.5 }], [.4, 'leaves', .35, { dur: 1.6 }]], { clock: '20:10', net: 0 }],
-  ['calm', 1.6, [['b9', .2], ['al8', AF('b9', .2)]], [[0, 'crowdScream', .25, { dur: 2.4 }], [.1, 'bsb-heartbeat-fast', .35, { dur: 2.4 }]], { clock: '20:10', net: 0 }],
-  // проспект: хаос микросценами (без рассказчика)
-  ['cats', 2.0, [], [[0, 'crowd', .4, { dur: 2.2 }], [.5, 'carPass', .3, { dur: 1.6 }], [1.05, 'steps', .4, { dur: .6 }], [.2, 'catHiss', .6], [1.0, 'catMeow', .5], [1.2, 'foley-fabric-slide', .4]], { clock: '20:12', net: 0 }],
-  ['runner', 2.6, [['kid', .8], ['d9', AF('kid', .05)], ['b6', AF('d9', .05)]], [[0, 'crowd3', .4, { dur: 2.8 }], [0, 'run', .6, { dur: 1.4 }], [.9, 'kidCry', .7, { dur: 1.8 }]], { clock: '20:12', net: 0 }],
-  ['shop', 2.2, [], [[0, 'crowd2', .4, { dur: 2.4 }], [.15, 'oc-DOORSlid_SlidingDoorOpen_OS_01', .5], [.9, 'flash', .35], [.8, 'murmur', .5, { dur: 1.4 }]], { clock: '20:13', net: 0 }],
-  ['tour', 2.0, [['tr', .3], ['a6', AF('tr', .2)]], [[0, 'crowd2', .35, { dur: 4 }], [0, 'steps', .35, { dur: .8 }], [.6, 'carPass', .25, { dur: 2.5 }]], { clock: '20:13', net: 0, capTop: 1500 }],
-  ['ping', 1.9, [], [[.25, 'keyboard-letter-soft', .45], [.4, 'keyboard-letter-soft', .4], [.55, 'keyboard-letter-medium', .4], [.8, 'click-clip-medium', .5], [1.15, 'digital-glitch-subtle', .45], [1.4, 'bsb-heartbeat-fast', .35, { dur: .6 }]], { clock: '20:13', net: 0 }], // v8: цель серии — Аружан не на связи
-  ['trolley', 2.0, [['cd', .8]], [[0, 'crowd3', .4, { dur: 4 }], [.1, 'spark', .6, { dur: 1.5 }], [.5, 'run', .5, { dur: 1.6 }]], { clock: '20:14', net: 0 }],
-  ['tea', 2.0, [], [[0, 'crowd', .3, { dur: 2.1 }], [.2, 'kettle', .35, { dur: 1.2 }]], { clock: '20:14', net: 0 }],
-  ['melon', 2.0, [], [[0, 'crowd2', .3, { dur: 2.1 }], [.6, 'carPass', .3, { dur: 1.4 }], [.3, 'horn', .25, { dur: .5 }]], { clock: '20:14', net: 0 }],
-  ['traffic', 2.6, [['a4', .3]], [[0, 'crowd3', .55, { dur: 2.2 }], [1.7, 'bass-rumble-medium', .55], [.2, 'horn', .35, { dur: .6 }], [.8, 'hornLong', .3, { dur: .8 }], [1.5, 'screech', .3], [1.9, 'horn', .3, { dur: .4 }]], { clock: '20:15', net: 0 }],
-  ['cross', 2.0, [['m1', .7], ['b3', AF('m1', .15)], ['rd', AF('b3', .2)]], [[0, 'crowd', .45, { dur: 4.5 }], [.1, 'screech', .5], [.3, 'hornLong', .55, { dur: 1.0 }]], { clock: '20:23', net: 0 }],
-  ['bwatch', 1.6, [['b4', .3]], [[0, 'crowd', .25, { dur: 2.4 }], [.2, 'watchTap', .4], [.4, 'bsb-heartbeat-fast', .4, { dur: 2 }]], { clock: '20:23', net: 0 }],
-  ['rob', 3.0, [['a7', 1.6]], [[0, 'crowd', .5, { dur: 5 }], [.3, 'tinkle', .6], [1.2, 'crash', .35], [2.0, 'tinkle', .4], [2.6, 'run', .4, { dur: 1.2 }]], { clock: '20:41', net: 0 }],
-  ['grab', 1.6, [['al10', .15]], [[0, 'foley-fabric-slide', .7], [.1, 'bsb-heartbeat-fast', .4, { dur: 1.6 }]], { clock: '20:41', net: 0 }],
-  ['babu', 2.4, [['bb1', .5], ['d6', AF('bb1', .2)]], [[0, 'crowd', .3, { dur: 3 }], [.3, 'foley-fabric-slide', .6], [.5, 'foley-fabric-slide', .5]], { clock: '20:42', net: 0 }],
+  ['map1', 2.8, [], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:12', net: 0 }],
+  ['cross', 2.0, [['m1', .7], ['b3', AF('m1', .15)]], [[0, 'crowd', .45, { dur: 4.5 }], [.1, 'screech', .5], [.3, 'hornLong', .55, { dur: 1.0 }]], { clock: '20:14', net: 0 }],
+  ['taxi', 4.2, [['dt1', .25], ['a4', AF('dt1', 1.0)]], [[0, 'crowd', .3, { dur: 4.4 }], [.1, 'horn', .3, { dur: .5 }], [1.6, 'whoosh-fast-soft', .3], [1.8, 'hornLong', .4, { dur: 1.0 }], [2.4, 'horn', .35, { dur: .5 }], [2.9, 'horn', .3, { dur: .4 }], [3.4, 'hornLong', .3, { dur: .8 }]], { clock: '20:16', net: 0 }],
+  ['map3', 2.6, [], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:40', net: 0 }],
+  ['runner', 3.0, [['kid', .2], ['b6', AF('kid', .2)]], [[0, 'crowd', .25, { dur: 3.2 }], [.1, 'kidCry', .8, { dur: 2.6 }]], { clock: '20:42', net: 0 }],
   ['run', 1.6, [['a11', .1]], [[0, 'run', .8, { dur: 1.8 }], [.2, 'horn', .25, { dur: .5 }]], { clock: '20:42', net: 0 }],
-  // удары и скрежет → оборачиваются → «Камаз» без тормозов, водитель дёргает руль, фары на весь экран
   ['truck', 3.0, [], [[0, 'truck', .8, { dur: 3.4 }], [.3, 'crash2', .7], [.9, 'truckHorn', .5, { dur: 2.2 }], [1.4, 'crash', .5], [1.8, 'crowdScream', .5, { dur: 1.6 }]], { clock: '20:42', net: 0 }],
   ['cab', 2.8, [], [[0, 'truck', .7, { dur: 3 }], [0, 'bsb-heartbeat-fast', .55, { dur: 3 }], [.4, 'pedal', .6], [1.0, 'pedal', .6], [.3, 'beep', .4, { dur: 2.4 }]], { clock: '20:42', net: 0 }],
   ['know', 1.6, [['al11', .3]], [[0, 'truck', .6, { dur: 1.8 }], [0, 'bsb-heartbeat-fast', .5, { dur: 1.8 }]], { clock: '20:42', net: 0 }],
@@ -224,8 +211,8 @@ const musicPlan = () => {
   music('m-km-Darkness_Speaks.wav', S('door'), S('metro') + .6, .4, 0, .8, .3);   // незнакомец у двери — тайна (Kevin MacLeod, CC BY 4.0)
   music('m-km-Gathering_Darkness.wav', S('metro'), S('lie') + .5, .42, 10, .8, .5); // метро и тоннель (Kevin MacLeod, CC BY 4.0)
   music('m-km-Echoes_of_Time_v2.wav', S('lie'), S('neigh') + .4, .32, 10, .8, .8);  // кухня — подозрение (Kevin MacLeod, CC BY 4.0)
-  music('m-km-Lightless_Dawn.wav', S('neigh'), S('jet'), .38, 5, .6, 1.0);            // подъезд и выход в мёртвый тёмный город
-  music('u-sonogram.mp3', S('cats'), S('truck'), .26, 118, .3, .8);       // проспект — хаос
+  music('m-km-Lightless_Dawn.wav', S('neigh'), S('map1') + .3, .38, 5, .6, 1.0);            // подъезд и выход в мёртвый тёмный город
+  music('u-sonogram.mp3', S('map1'), S('truck'), .26, 118, .3, .8);       // проспект — хаос
   music('u-wasteland.mp3', S('truck'), E('freeze'), .42, 47, .05, .2);           // самосвал — кульминация, обрыв перед тишиной
   music('u-wasteland.mp3', S('end') + .2, DUR, .3, 46.6, 1.5, 1.2);              // титр + CTA (как в с.1)
 };
@@ -239,7 +226,7 @@ export const buildCues = () => {
   // v19: тишина квартиры — только в квартире (у двери и на кухне), не под метро и тоннелем
   CUES.push({ t: +S('tag').toFixed(2), ...F(RW + 'room-tone-quiet-apartment-kitchen-night-nice-with-distant-ci-5e75e7.mp3', 1.0, 2, S('metro') - S('tag'), .8, .4) });
   CUES.push({ t: +S('lie').toFixed(2), ...F(RW + 'room-tone-quiet-apartment-kitchen-night-nice-with-distant-ci-5e75e7.mp3', 1.0, 20, S('neigh') - S('lie'), .8, .6) });
-  CUES.push({ t: +(S('yard') + .3).toFixed(2), ...F(RW + '180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .35, 4, S('truck') - S('yard'), 2, 1.5) });
+  CUES.push({ t: +(S('street') + .3).toFixed(2), ...F(RW + '180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .35, 4, S('truck') - S('street'), 2, 1.5) });
   VO.forEach(v => VO_DUR[v.id] && CUES.push({ t: +v.t.toFixed(3), type: 'file', path: 'projects/blackout/assets/vo/s2/' + v.id + '-fit.wav', gain: 1.0, from: 0, dur: VO_DUR[v.id], fin: .01, fout: .05, voice: true }));
   return CUES; };
 buildCues();
