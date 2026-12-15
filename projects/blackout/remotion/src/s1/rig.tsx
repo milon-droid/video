@@ -460,9 +460,9 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
   const legDraw = (sx: number, hipX: number, hipY: number, kx: number, ky: number, ax: number, ay: number, fr: number, mir: number, kb: number, pc: string) => {
     return (<g key={'l' + sx}>
       <Cel id={k()} lt={lt} c={pc} d={cap(hipX, hipY, kx, ky, 56, 44)} />
-      <Cel id={k()} lt={lt} c={pc} d={cap(kx, ky, ax, ay - 8, 44, 36)} />
+      <Cel id={k()} lt={lt} c={pc} d={cap(kx, ky, ax, ay - (sit ? 34 : 8), 44, 36)} />{/* сидя: низ голени внутри ботинка, не вылезает под подошву (с.2) */}
       {/* складки на колене и у щиколотки */}
-      <path d={`M${kx - 30},${ky - 6} q30,${14 + kb * .3} 60,0 M${kx - 22},${ky + 18} q22,10 44,0`} stroke={lt.sh(pc)} strokeWidth={5} fill="none" strokeLinecap="round" opacity={.8} />
+      {!(sit && F < 1) && <path d={`M${kx - 30},${ky - 6} q30,${14 + kb * .3} 60,0 M${kx - 22},${ky + 18} q22,10 44,0`} stroke={lt.sh(pc)} strokeWidth={5} fill="none" strokeLinecap="round" opacity={.8} />}
       <path d={`M${ax - 32},${ay - 26} q32,-10 64,0`} stroke={lt.sh(pc)} strokeWidth={4} fill="none" opacity={.7} />
       {who === 'beka' && <path d={`M${hipX + sx * 32},${hipY} L${kx + sx * 30},${ky} L${ax + sx * 26},${ay - 14}`} stroke="#fff" strokeWidth={5} fill="none" strokeLinejoin="round" opacity={.8 * (1 - lt.d * .7)} />}
       <g transform={`translate(${ax},${ay}) scale(${mir},1) rotate(${fr})`}>
