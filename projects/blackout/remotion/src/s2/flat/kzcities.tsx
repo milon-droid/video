@@ -67,13 +67,15 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.9, 4.7
       {[CR.x - 18, CR.x + 22].map((x, i) => <line key={i} x1={x + (i ? 24 : -12)} y1={TOP - 12} x2={x + sw * .3} y2={CR.y - 10} stroke="#2a2e38" strokeWidth={.7} />)}
       {/* люлька: перила, сетка, пол, двое машут — мир 1:10 от крупного плана */}
       <g transform={`translate(${CR.x},${CR.y}) rotate(${sw}) scale(.1)`}>
-        <Fig who="wash" x={-110} y={-6} s={.3} t={t} m="wave" seed={2} /><Fig who="g2" x={110} y={-6} s={.3} t={t} m="wave_hi" seed={3} talk torch={1} />
+        <Fig who="wash" x={-110} y={-6} s={.3} t={t} seed={2} look={[0, 0]} />{/* голова прямо; машет только говорящий, пока кричит */}
+        {(() => { const on = ease(t, .1, .4) * (1 - ease(t, 2.9, 3.4)); const wv = Math.sin(t * 9) * 32 * on;
+          return <Fig who="g2" x={110} y={-6} s={.3} t={t} seed={3} talk={t > .3 && t < 2.8} torch={1} look={[0, 0]}
+            arms={[undefined, { hand: [lerp(150, 230, on) + wv, lerp(330, -60, on)], pose: 'open_palm', hint: [1, .4] }]} />; })()}
         <rect x={-290} y={-150} width={580} height={10} fill="#9aa0aa" /><rect x={-290} y={-90} width={580} height={8} fill="#8a909a" />
         {[-290, -145, 0, 145, 282].map(x => <rect key={x} x={x} y={-150} width={8} height={160} fill="#8a909a" />)}
         {Array.from({ length: 24 }, (_, i) => <line key={i} x1={-290 + i * 25} y1={-90} x2={-290 + i * 25} y2={-40} stroke="#6a707a" strokeWidth={2} />)}
         <rect x={-296} y={-40} width={592} height={56} fill="#6a707a" /><rect x={-296} y={-40} width={592} height={10} fill="#b8bec8" /><rect x={-296} y={16} width={592} height={12} fill="#2a2e36" />
         {[-250, 250].map(x => <rect key={x} x={x - 20} y={-70} width={40} height={40} rx={6} fill="#c84a20" />)}
-        <text x={0} y={2} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={30} fill="#e8e8ec" opacity={.7}>CLEAN·KZ</text>
         <circle cx={110} cy={-210} r={200} fill="url(#fCold)" opacity={.45} style={{ mixBlendMode: 'screen' } as any} /></g>
       {/* на общем плане люлька — светящаяся точка у самой крыши (фонарик мойщика) */}<circle cx={CR.x + 11} cy={CR.y - 18} r={18 * k} fill="url(#kGl)" opacity={k} /><circle cx={CR.x + 11} cy={CR.y - 18} r={2.2 * k} fill="#fff8e8" opacity={k} />
       {/* подиум и площадь: толпа крошечная, телефоны */}
