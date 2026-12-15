@@ -334,6 +334,23 @@ export const KzPark: React.FC<ShotP> = ({ t }) => { const z = 1 + .035 * t; cons
 // певец открывает глаза и замирает.
 export const TOY_OFF = 1.25; export const TOY_CRACK = 2.95; // срыв голоса (bad-singer.wav, 1.6 с от начала живого голоса)
 const MIC = <g transform="rotate(180)"><rect x={-16} y={-40} width={32} height={130} rx={12} fill="#1e1e24" /><rect x={-17} y={-40} width={34} height={14} fill="#c8c8cc" /><circle cy={-66} r={36} fill="#8a8a92" /><circle cy={-66} r={36} fill="none" stroke="#5a5a62" strokeWidth={4} /><path d="M-30,-66 L30,-66 M-22,-88 L22,-88 M-22,-44 L22,-44" stroke="#5a5a62" strokeWidth={3} /><circle cx={-12} cy={-80} r={9} fill="#fff" opacity={.5} /></g>;
+// круглый стол в тойхане (по фото залов): белая скатерть до пола, салаты, фруктовая ваза, соки в пакетах, лимонад, нарезка, лепёшки;
+// стулья в белых чехлах с золотыми бантами
+const ToyTable: React.FC<{ x: number; y: number; s: number; d: number }> = ({ x, y, s, d }) => <g transform={`translate(${x},${y}) scale(${s})`}>
+  {[-300, -150, 150, 300].map((cx, i) => <g key={i} transform={`translate(${cx},${-40 - Math.abs(cx) * .08})`}><rect x={-46} y={-170} width={92} height={190} rx={18} fill="#f4f0ea" /><path d="M-46,-40 Q0,-20 46,-40" stroke="#e0d8cc" strokeWidth={4} fill="none" />
+    <path d="M-30,-70 Q0,-50 30,-70 L0,-60Z" fill="#e8c060" /><path d="M0,-64 l-22,-20 l0,34z M0,-64 l22,-20 l0,34z" fill="#e8c060" /><circle cx={0} cy={-64} r={7} fill="#c89a3a" /></g>)}
+  <ellipse cx={0} cy={0} rx={360} ry={90} fill="#f8f6f2" /><path d="M-360,0 L-370,170 Q0,230 370,170 L360,0 Q0,90 -360,0Z" fill="#eeeae4" />
+  {Array.from({ length: 9 }, (_, i) => <line key={i} x1={-300 + i * 75} y1={70} x2={-310 + i * 77} y2={190} stroke="#d8d2c8" strokeWidth={3} />)}
+  {/* блюда */}{[[-200, -10, '#e86a4a'], [-90, 30, '#f0d070'], [60, 34, '#7ac85a'], [190, -6, '#e8e0c8'], [-30, -40, '#c84a3a']].map(([cx, cy, c], i) => <g key={i}><ellipse cx={cx as number} cy={cy as number} rx={56} ry={20} fill="#fff" stroke="#d8d0c0" strokeWidth={3} /><ellipse cx={cx as number} cy={(cy as number) - 6} rx={40} ry={13} fill={c as string} />
+    {Array.from({ length: 5 }, (_, k) => <circle key={k} cx={(cx as number) - 24 + k * 12} cy={(cy as number) - 8 + (k % 2) * 4} r={4} fill="#fff" opacity={.5} />)}</g>)}
+  {/* фруктовая ваза в центре */}<path d="M-50,-30 L50,-30 L20,10 L-20,10Z" fill="#dfeaf2" opacity={.8} /><rect x={-6} y={10} width={12} height={20} fill="#dfeaf2" />
+  {[[-30, -44, '#e8a020'], [0, -56, '#c8302a'], [28, -44, '#7ac85a'], [-12, -70, '#8a2a8a'], [16, -72, '#e8c020']].map(([a, b, c], i) => <circle key={i} cx={a as number} cy={b as number} r={20} fill={c as string} />)}
+  {/* соки в пакетах и лимонад */}{[[-280, '#e8a020'], [250, '#c8302a']].map(([cx, c], i) => <g key={i} transform={`translate(${cx},-20)`}><rect x={-22} y={-90} width={44} height={90} fill={c as string} /><path d="M-22,-90 L0,-108 L22,-90Z" fill="#f4f0e4" /><circle cx={0} cy={-40} r={13} fill="#fff" opacity={.6} /></g>)}
+  {[[-140, '#2a7a3a'], [120, '#c8302a']].map(([cx, c], i) => <g key={i}><rect x={(cx as number) - 13} y={-140} width={26} height={110} rx={8} fill={c as string} opacity={.85} /><rect x={(cx as number) - 6} y={-160} width={12} height={24} fill={c as string} /><rect x={(cx as number) - 13} y={-100} width={26} height={24} fill="#f4f0e4" /></g>)}
+  <ellipse cx={0} cy={0} rx={360} ry={90} fill="#000" opacity={d} /><path d="M-360,0 L-370,170 Q0,230 370,170 L360,0 Q0,90 -360,0Z" fill="#000" opacity={d} />
+</g>;
+const Balloons: React.FC<{ x: number; y: number; t: number; seed: number }> = ({ x, y, t, seed }) => <g>{Array.from({ length: 7 }, (_, i) => { const bx = x + Math.cos(i * 2.1 + seed) * 50, by = y - 60 * (i % 3) + Math.sin(t * 1.2 + i) * 4;
+  return <g key={i}><line x1={x} y1={y + 260} x2={bx} y2={by + 44} stroke="#e8e0d0" strokeWidth={2} /><ellipse cx={bx} cy={by} rx={38} ry={44} fill={['#f4f0ea', '#e8c060', '#f4f0ea', '#ff8aa8'][i % 4]} /><ellipse cx={bx - 12} cy={by - 16} rx={8} ry={12} fill="#fff" opacity={.6} /></g>; })}</g>;
 export const KzToy: React.FC<ShotP> = ({ t }) => { const off = TOY_OFF, cr = TOY_CRACK; const on = t < off ? 1 : t < off + .1 ? (Math.sin(t * 120) > 0 ? .6 : 0) : 0; const dk = ease(t, off, off + .15);
   const ph = ease(t, off + .35, off + .9); const wince = t > cr; const realize = ease(t, cr + .55, cr + .75);
   // камера: общий план → наезд на певца, когда вылезает живой голос
@@ -354,6 +371,8 @@ export const KzToy: React.FC<ShotP> = ({ t }) => { const off = TOY_OFF, cr = TOY
       <path d={`M${x - 90},470 Q${x},540 ${x + 90},470Z`} fill="url(#kGold)" />{Array.from({ length: 9 }, (_, k) => <path key={k} d={`M${x - 80 + k * 20},490 l-4,${24 + (k % 3) * 14} l8,0z`} fill="#dfeaf2" opacity={.8} />)}
       {on > 0 && <circle cx={x} cy={500} r={240} fill="url(#kGl)" opacity={.6 * on} />}</g>)}
     {Array.from({ length: 22 }, (_, i) => { const x = 20 + i * 50, y = 560 + Math.sin(i * .9) * 18 + (i % 2) * 14; return <g key={i}><circle cx={x} cy={y} r={14} fill="#ffd77a" opacity={on * (.25 + .25 * Math.sin(t * 4 + i))} /><circle cx={x} cy={y} r={5} fill={on ? '#fff4c8' : '#4a3a2a'} /></g>; })}
+    {[-20, 1100].map(x => <g key={x}><rect x={x - 60} y={712} width={120} height={660} fill="#f0e8dc" />{[-30, 0, 30].map(f => <line key={f} x1={x + f} y1={730} x2={x + f} y2={1360} stroke="#d8ccb8" strokeWidth={4} />)}<rect x={x - 76} y={712} width={152} height={30} fill="url(#kGold)" /><rect x={x - 76} y={1340} width={152} height={30} fill="url(#kGold)" /></g>)}
+    <Balloons x={130} y={960} t={t} seed={1} /><Balloons x={950} y={960} t={t} seed={4} />
     {/* экран за сценой: «ТОЙ» в сердечках, ноты → гаснет */}
     <rect x={250} y={740} width={580} height={330} rx={10} fill={on ? '#1a0a2a' : '#050308'} stroke="url(#kGold)" strokeWidth={8} />
     {on > 0 && <g opacity={on}>{[330, 750].map(x => <path key={x} d={`M${x},850 c-40,-30 -30,-60 -10,-60 q8,0 10,10 q2,-10 10,-10 c20,0 30,30 -10,60z`} transform={`translate(${x},850) scale(1.4) translate(${-x},-850)`} fill="#ff4a7a" opacity={.8} />)}
@@ -375,7 +394,9 @@ export const KzToy: React.FC<ShotP> = ({ t }) => { const off = TOY_OFF, cr = TOY
     <Fig who="bride" x={1010} y={1500} s={.38} t={t} yaw={-20} seed={122} dark={dark(.12)} expr={t < off ? 'smile' : wince ? 'smile' : 'shock'} look={[-.7, 0]}
       arms={wince ? [{ hand: [-20, 160], pose: 'open_palm', hint: [-1, .5] }, { hand: [60, 430], pose: 'relaxed' }] : [{ hand: [-60, 430], pose: 'relaxed' }, { hand: [60, 430], pose: 'relaxed' }]} />
     <g><rect x={800} y={1320} width={400} height={26} fill="#f7f1e6" /><rect x={800} y={1346} width={400} height={160} fill="#e2d6c2" /><path d={`M800,1506 ${Array.from({ length: 40 }, (_, k) => `L${800 + k * 10 + 5},1518 L${800 + k * 10 + 10},1506`).join(' ')}`} fill="#E8C060" /></g>
-    <rect x={-100} y={1364} width={1280} height={700} fill="#2a1a14" />{Array.from({ length: 8 }, (_, i) => <line key={i} x1={-100} y1={1380 + i * i * 9} x2={1180} y2={1380 + i * i * 9} stroke="#3a2418" strokeWidth={3} />)}
+    <rect x={-100} y={1364} width={1280} height={700} fill="#3a2418" />{Array.from({ length: 8 }, (_, i) => <line key={i} x1={-100} y1={1380 + i * i * 9} x2={1180} y2={1380 + i * i * 9} stroke="#2a1810" strokeWidth={3} />)}
+    {/* глянцевый танцпол отражает люстры и сцену */}{on > 0 && <g opacity={on}>{[230, 850].map(x => <ellipse key={x} cx={x} cy={1480} rx={90} ry={22} fill="#ffe6b0" opacity={.25} />)}<ellipse cx={540} cy={1420} rx={300} ry={30} fill="#ff8ad0" opacity={.12} /></g>}
+    <ToyTable x={150} y={1560} s={.5} d={.4 * dk} />
     {/* гости танцуют у сцены → в темноте: телефоны, одна зажимает уши на срыве */}
     {([['g6', 260, 1760, .52], ['g4', 760, 1800, .55], ['g3', 60, 1700, .46]] as const).map(([w, x, y, s], i) => { const u = dance(i); const ears = wince && i === 0;
       return <Fig key={w} who={w} x={x - Math.abs(u) * 6} y={y - Math.abs(u) * 10} s={s} t={t} yaw={i === 1 ? -20 : 20} seed={130 + i} dark={dark(.2)} expr={t < off ? 'grin' : ears ? 'annoyed' : wince ? 'shock' : 'worried'}
@@ -383,6 +404,7 @@ export const KzToy: React.FC<ShotP> = ({ t }) => { const off = TOY_OFF, cr = TOY
         arms={t < off ? [{ hand: [-170, -60 + u * 70], pose: 'open_palm', hint: [-1, .4] }, { hand: [170, -60 - u * 70], pose: 'open_palm', hint: [1, .4] }]
           : ears ? [{ hand: [-95, 95], pose: 'open_palm', hint: [-1, .2] }, { hand: [95, 95], pose: 'open_palm', hint: [1, .2] }]
           : ph > .3 && i !== 1 ? undefined : [{ hand: [-120, 300], pose: 'relaxed', hint: [-1, .4] }, { hand: [120, 300], pose: 'relaxed', hint: [1, .4] }]} />; })}
+    <ToyTable x={1000} y={1960} s={.75} d={.5 * dk} />
     <rect x={-200} y={-400} width={1480} height={2600} fill="#03020a" opacity={.35 * dk} />
     {/* в темноте певца выхватывают телефоны из зала */}{ph > 0 && <ellipse cx={540} cy={1000} rx={260} ry={420} fill="url(#kPhL)" opacity={ph} style={{ mixBlendMode: 'screen' } as any} />}
     <Phones y0={1450} y1={1700} n={16} t={t} seed={61} s={ph} />
