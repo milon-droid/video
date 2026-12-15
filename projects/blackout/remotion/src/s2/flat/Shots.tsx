@@ -70,7 +70,8 @@ const CARS_JET: CarSpec[] = [{ x0: -400, v: 300, lane: 4, col: '#d8d8dc', stop: 
   { x0: 1300, v: -280, lane: 1, kind: 'taxi', col: '#e8e8ec', stop: 700, brakeAt: .7 }, { x0: 1700, v: -300, lane: 2, col: '#8a2a2a', stop: 1150, brakeAt: .8 }, { x0: 600, v: 260, lane: 3, col: '#7a7e88', stop: 980, brakeAt: .5 }];
 export const Jet3: React.FC<ShotP> = ({ t }) => { const [sx, sy] = shake(t, .25, 1.4, 16); const cam: Cam2 = { x: lerp(-40, 40, t / 2.6), z: lerp(1.0, 1.06, t / 2.6), y: -60 }; const surge = ease(t, .5, 1.6);
   return <Shot t={t} id="jt" sh={[sx, sy]}><AbayAll t={t} cam={cam} cars={CARS_JET} crowd={0} stop={{ x: 600, broke: ease(t, .35, 1.2) }} sign={{ x: 30, kz: 'Абай даңғылы', ru: 'проспект Абая' }}
-      {...{ [surge > .25 ? 'behindTrees' : 'behindStop']: <Layer cam={cam} p={1}><g transform={`translate(0,${-surge * 300})`}><Crowd y0={1380} y1={1430} n={8} t={t * 2} s0={.19} s1={.23} seed={5} surge={surge} /></g></Layer> }} />{/* убегают вглубь: пересекли линию деревьев (1330) — рисуются за ними */}
+      behindTrees={<Layer cam={cam} p={1}><g transform={`translate(0,${-surge * 300})`}><Crowd y0={1380} y1={1430} n={8} t={t * 2} s0={.19} s1={.23} seed={5} surge={surge} keepY={y => y - surge * 300 < 1330} /></g></Layer>}
+      behindStop={<Layer cam={cam} p={1}><g transform={`translate(0,${-surge * 300})`}><Crowd y0={1380} y1={1430} n={8} t={t * 2} s0={.19} s1={.23} seed={5} surge={surge} keepY={y => y - surge * 300 >= 1330} /></g></Layer>} />{/* убегают: кто пересёк линию деревьев (1330) — за деревьями, остальные — перед */}
     <Layer cam={cam} p={.12}>{JET(t, -.2, 300)}</Layer>
     <Layer cam={cam} p={1}>
       <Crowd y0={1480} y1={1640} n={9} t={t} s0={.26} s1={.33} seed={11} skip={x => x > 560 && x < 1060} /></Layer>

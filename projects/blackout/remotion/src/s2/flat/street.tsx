@@ -256,12 +256,12 @@ export const Fig: React.FC<{ who: Who; x: number; y: number; s: number; t: numbe
 
 // толпа на тротуаре: разные люди (свой образ, рост, шаг, дело), идут в обе стороны; surge — выплёскиваются вниз (на дорогу)
 const CROWD: Who[] = ['c1', 'g2', 'c3', 'dad', 'g4', 'clerk', 'c2', 'g5', 'wash', 'c4', 'g1', 'melon', 'g3', 'waiter', 'g6', 'babu'];
-export const Crowd: React.FC<{ y0: number; y1: number; n: number; t: number; s0: number; s1: number; seed?: number; surge?: number; speed?: number; x0?: number; x1?: number; dark?: number; skip?: (x: number) => boolean }> =
-  ({ y0, y1, n, t, s0, s1, seed = 0, surge = 0, speed = 1, x0 = -150, x1 = 1230, dark = .78, skip }) => {
+export const Crowd: React.FC<{ y0: number; y1: number; n: number; t: number; s0: number; s1: number; seed?: number; surge?: number; speed?: number; x0?: number; x1?: number; dark?: number; skip?: (x: number) => boolean; keepY?: (y: number) => boolean }> =
+  ({ y0, y1, n, t, s0, s1, seed = 0, surge = 0, speed = 1, x0 = -150, x1 = 1230, dark = .78, skip, keepY }) => {
   const L = Array.from({ length: n }, (_, i) => { const k = (i + .5) / n; const row = r(i * 3 + seed); const y = lerp(y0, y1, row); const dir = r(i + seed * 7) > .5 ? 1 : -1; const v = (40 + r(i + 11) * 50) * speed * dir;
     const span = x1 - x0; let x = x0 + ((k * span + r(i + seed) * 120 + t * v) % span + span) % span; const sg = surge * (60 + r(i + 21) * 260) * (r(i + 4) > .25 ? 1 : 0);
     return { i, x, y: y + sg, s: lerp(s0, s1, row) * (.92 + r(i + 8) * .14), who: CROWD[(i + seed) % CROWD.length], dir, ph: r(i + 30) > .45 ? (dir as 1 | -1) : 0 }; })
-    .filter(p => !skip || !skip(p.x)).sort((a, b) => a.y - b.y);
+    .filter(p => (!skip || !skip(p.x)) && (!keepY || keepY(p.y))).sort((a, b) => a.y - b.y); // keepY — делить толпу по земле на «за предметом / перед ним»
   return <g>{L.map(p => <Fig key={p.i} who={p.who} x={p.x} y={p.y} s={p.s} t={t} walk={surge > .2 ? 1 : .8} run={surge > .2} phone={p.ph as any} back={p.dir < 0 && r(p.i + 50) > .6} seed={p.i + seed} dark={dark} lean={p.dir * 3} />)}</g>; };
 
 // ── звери ──
