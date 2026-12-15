@@ -108,14 +108,7 @@ export const Stairs5: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handhel
       return <g fill="none" strokeLinecap="round"><path d={d} stroke="#16161a" strokeWidth={Math.max(2, 5 * sc[0][2])} /><path d={`M${dn[0][0]},${dn[0][1]} L${dn[1][0]},${dn[1][1]}`} stroke="#16161a" strokeWidth={Math.max(2, 5 * dn[0][2])} />
         {[-180, -100, -20, 60, 140].map(X => { const q = p(X, -270, 696); return <rect key={X} x={q[0] - 3} y={q[1] - 4} width={6} height={8} fill="#3a3a40" />; })}
         {[520, 360, 200, 40].map(Z => { const q = p(204, -262, Z); return <rect key={Z} x={q[0] - 4 * q[2]} y={q[1] - 5 * q[2]} width={8 * q[2]} height={10 * q[2]} fill="#3a3a40" />; })}</g>; })()}
-    {/* верхний марш над головой слева (как в рефе): косой низ марша и торец ступенек (перила сверху снизу не видны) */}
-    {(() => { const n = 8, X = -70, z0 = 250, z1 = 600, yA = -290, yB = -150; const at = (f: number) => [z0 + (z1 - z0) * f, yA + (yB - yA) * f] as const;
-      const soff = [p(-240, yA, z0), p(X, yA, z0), p(X, yB, z1), p(-240, yB, z1)]; const v = lum(L, X, -200, 300);
-      const prof: string[] = []; for (let i = 0; i <= n; i++) { const [z, y] = at(i / n), [z2] = at((i + 1) / n); const a = p(X, y - 26, z), b = p(X, y - 26, Math.min(z2, z1)); prof.push(`${a[0]},${a[1]}`, `${b[0]},${b[1]}`); }
-      const bot = [p(X, yB, z1), p(X, yA, z0)];
-      return <g><path d={`M${soff.map(q => q[0] + ',' + q[1]).join(' L')}Z`} fill={shade('#6a665e', v)} />
-        <path d={`M${prof.join(' L')} L${bot[0][0]},${bot[0][1]} L${bot[1][0]},${bot[1][1]}Z`} fill={shade('#7a766c', v + .1)} stroke={shade('#3a3832', v)} strokeWidth={1.5} />
-      </g>; })()}
+    {/* v20b: верхний марш над головой убран (просьба пользователя «убери часть лестницы сверху») */}
     {/* герои спиной: дальние раньше */}
     {[...ppl].sort((a, b) => b.Z - a.Z).map(q => { const hand = p(q.X + 25, q.Y - 105, q.Z + 20), pool = p(q.X, stepY5(q.Z + 120) - 2, q.Z + 120);
       return <g key={q.w}>

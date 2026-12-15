@@ -118,6 +118,17 @@ export const Window: React.FC<{ c: Cam; L: Light[]; x0: number; Z: number; y0: n
     {/* облезлая краска и ручка */}{[[.1, .02], [.5, .3], [.95, .7], [.3, .98]].map(([fx, fy], i) => <rect key={i} x={a[0] + W * fx - tw * .4} y={a[1] + H * fy - tw * .4} width={tw * .8} height={tw * .5} fill={frD} />)}
     <rect x={a[0] + W * .66} y={ty + (b[1] - ty) * .45} width={tw * .35} height={tw * 1.1} fill={shade('#c8c0a8', v + .2)} />
     <rect x={a[0] - W * .1} y={b[1]} width={W * 1.2} height={Math.max(3, H * .05)} fill={shade('#c8c2b4', v + .2)} /><rect x={a[0] - W * .1} y={b[1] + H * .05} width={W * 1.2} height={Math.max(2, H * .02)} fill={shade('#5a564e', v)} />
+    {/* v20b («окно постарее, фактурности нет»): грязь по углам стёкол, потёки, трещина, сколы краски до дерева, ржавчина на ручке, пятна на подоконнике */}
+    {[[0, 0, .62, .3], [0, .3, .62, .7], [.62, .3, .38, .7], [.62, 0, .38, .3]].map(([fx, fy, fw, fh], i) => <g key={'g' + i}>
+      <rect x={a[0] + W * fx} y={a[1] + H * fy} width={W * fw} height={H * fh} fill="none" stroke="#3a3428" strokeWidth={tw * 1.6} opacity={.35} style={{ filter: `blur(${tw * .6}px)` }} />
+      <rect x={a[0] + W * fx} y={a[1] + H * (fy + fh * .82)} width={W * fw} height={H * fh * .18} fill="#4a4232" opacity={.22} /></g>)}
+    {[.15, .33, .48, .78, .9].map((fx, i) => <path key={'st' + i} d={`M${a[0] + W * fx},${a[1] + H * (i % 2 ? .3 : .02) + tw} q${W * .01},${H * .08} 0,${H * (.12 + hs(i + 40) * .15)}`} stroke="#5a5040" strokeWidth={Math.max(1, tw * .25)} opacity={.35} fill="none" />)}
+    <path d={`M${a[0] + W * .8},${a[1] + H * .35} l${-W * .06},${H * .12} l${W * .03},${H * .05} l${-W * .05},${H * .1}`} stroke="#c8d4e8" strokeWidth={Math.max(1, tw * .1)} opacity={.22} fill="none" />
+    {Array.from({ length: 22 }, (_, i) => { const side = i % 4; const f = hs(i + 70); const X = side < 2 ? a[0] + W * f : side === 2 ? a[0] : b[0]; const Y = side === 0 ? a[1] : side === 1 ? b[1] : side === 2 ? a[1] + H * f : ty + (b[1] - ty) * f;
+      return <g key={'ch' + i}><rect x={X - tw * .5} y={Y - tw * .35} width={tw * (.3 + hs(i) * 1.4)} height={tw * (.2 + hs(i + 5) * .3)} fill="#7a7060" opacity={.6} /></g>; })}
+    {[.2, .5, .62].map((fx, i) => <line key={'cr' + i} x1={a[0] + W * fx} y1={ty - tw * .3} x2={a[0] + W * fx + tw * .6} y2={ty + tw * .4} stroke={frD} strokeWidth={Math.max(1, tw * .12)} />)}
+    <rect x={a[0] + W * .66} y={ty + (b[1] - ty) * .45 + tw * .7} width={tw * .35} height={tw * .4} fill="#7a4a24" />
+    {[.1, .45, .85].map((fx, i) => <ellipse key={'sp' + i} cx={a[0] + W * fx} cy={b[1] + H * .025} rx={W * .05} ry={H * .01} fill="#6a6252" opacity={.5} />)}
     <path d={`M${a[0] + W * .5},${a[1] + H} L${a[0] - W * .6},${a[1] + H * 3.2} L${a[0] + W * 1.3},${a[1] + H * 3.2}Z`} fill="#9ab0e0" opacity={.06} /></g>; };
 // электрощиток в стене
 export const Panel: React.FC<{ c: Cam; L: Light[]; x0: number; Z: number }> = ({ c, L, x0, Z }) => <g>
