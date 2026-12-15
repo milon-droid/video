@@ -8,8 +8,11 @@ const files = []; for (const [i, s] of times.entries()) { const f = path.join(di
 execSync(`python3 -c "
 import sys,glob
 from PIL import Image, ImageDraw
-fs=sorted(glob.glob('${dir}/*.jpg')); ts='${times.join(' ')}'.split(); ims=[Image.open(f) for f in fs]; w,h=ims[0].size; n=len(ims); c=min(n,int(process_cols) if False else min(n,6)); r=(n+c-1)//c
+fs=sorted(glob.glob('${dir}/*.jpg')); ts='${(process.env.LABELS || times.join(' ')).replace(/'/g, '')}'.split(); ims=[Image.open(f) for f in fs]; w,h=ims[0].size; n=len(ims); c=min(n,int(process_cols) if False else min(n,6)); r=(n+c-1)//c
 o=Image.new('RGB',(c*w,r*h),'black'); d=ImageDraw.Draw(o)
-for i,im in enumerate(ims): o.paste(im,((i%c)*w,(i//c)*h)); d.text(((i%c)*w+6,(i//c)*h+6),ts[i],fill='yellow')
+from PIL import ImageFont
+try: F=ImageFont.truetype('/home/user/video/fonts/Inter-Bold.otf',20)
+except Exception: F=ImageFont.load_default()
+for i,im in enumerate(ims): o.paste(im,((i%c)*w,(i//c)*h)); lab=ts[i].replace('_',' '); d.rectangle(((i%c)*w,(i//c)*h+h-30,(i%c)*w+w,(i//c)*h+h),fill='black'); d.text(((i%c)*w+6,(i//c)*h+h-26),lab,fill='yellow',font=F)
 o.save('${out}',quality=85)"`.replace('int(process_cols) if False else ', ''));
 console.log('ok', files.length);
