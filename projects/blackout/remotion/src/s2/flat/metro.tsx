@@ -71,8 +71,14 @@ export const Car: React.FC<{ t: number; L: number; sp: number; lurch: number; sp
 // сидящие и стоящие пассажиры (одни и те же во всех планах вагона)
 // v20b: «сидят впритык — в метро так не бывает»: трое с пустыми местами между ними (они же в крупных планах)
 const SEATED: [Who, number, number, 0 | 1 | -1][] = [['babu', 270, 0, 0], ['g2', 480, 1, 1], ['dad', 960, 0, 0]];
+// v20b: «у рук постоянно одно положение» — у каждого своя поза, на коленях кисть тыльной стороной (сидя низ кофты y≈530)
+const SEAT_ARMS: Record<string, any> = {
+  babu: [{ hand: [-10, 585], pose: 'fist', view: 'back', hint: [-1, .5] }, { hand: [22, 572], pose: 'relaxed', view: 'back', hint: [1, .5] }],   // сложила руки на коленях
+  g2: [{ hand: [-52, 600], pose: 'relaxed', view: 'back', hint: [-1, .4] }, { hand: [40, 470], pose: 'phone_grip', item: 'phone', hint: [1, .6] }], // телефон, другая на колене
+  dad: [{ hand: [-78, 560], pose: 'fist', view: 'side', hint: [-1, .3] }, { hand: [62, 600], pose: 'relaxed', view: 'back', hint: [1, .4] }],    // кулак на бедре, ладонь на колене
+};
 export const Passengers: React.FC<{ t: number; L: number; lurch: number; phones?: number; scale?: number }> = ({ t, L, lurch, phones = 0 }) => <g>
-  {SEATED.map(([w, x, ph, d], i) => <Fig key={w} who={w} x={x + lurch * 18} y={1770} s={.72} t={t} pose="sit" folds={.6} flare={0} lean={lurch * 14} dark={L > .5 ? .25 : .9} seed={i + 30} expr={lurch > .3 ? 'shock' : w === 'dad' ? 'sad' : 'neutral'}
+  {SEATED.map(([w, x, ph, d], i) => <Fig key={w} who={w} x={x + lurch * 18} y={1770} s={.72} t={t} pose="sit" folds={.6} flare={0} arms={L > .5 ? SEAT_ARMS[w] : undefined} lean={lurch * 14} dark={L > .5 ? .25 : .9} seed={i + 30} expr={lurch > .3 ? 'shock' : w === 'dad' ? 'sad' : 'neutral'}
     look={[lurch * .5 + (i % 2 ? .1 : -.1), lurch > .3 ? -.1 : .25]} phone={(L > .5 ? (ph ? d : 0) : phones > (i % 3) * .33 && i % 2 === 0 ? 1 : 0) as any} />)}
 </g>;
 
@@ -87,10 +93,10 @@ export const Metro4: React.FC<ShotP> = ({ t, T }) => { const BR = 2.2; const br 
       <rect x={-200} y={RY - 20} width={1500} height={34} rx={17} fill="#b8bec6" stroke="#3a4048" strokeWidth={3} /><rect x={-200} y={RY - 12} width={1500} height={8} fill="#f4f8fc" opacity={.8} />
       {[[HX[0], 14, 120], [HX[1], 16, 92]].map(([x, r, dr], i) => <g key={'h' + i} transform={`rotate(${lurch * r} ${x} ${RY})`}><rect x={x - 11} y={RY} width={22} height={dr + 30} fill="#2f6fd0" /><Handle x={x} y={RY + dr} k={1.1} /></g>)}
       {[-60, 330, 520, 1000].map((x, i) => <g key={'hb' + i} transform={`rotate(${lurch * 18 + Math.sin(t * 3 + i) * 3} ${x} ${RY})`}><Handle x={x} y={RY} k={1.1} /></g>)}
-      <g transform={`rotate(${lurch * 14} ${HX[0]} ${RY})`}><Fig who="c1" x={115} y={1950} s={1.2} t={t} lean={0} dark={.25} seed={41} expr={lurch > .3 ? 'shock' : 'neutral'} look={[.3, 0]} arms={[{ hand: [40, -270], pose: 'fist', hint: [1, .3] }, { hand: [-90, 540], pose: 'relaxed' }]} /></g>
+      <g transform={`rotate(${lurch * 14} ${HX[0]} ${RY})`}><Fig who="c1" x={115} y={1950} s={1.2} t={t} lean={0} dark={.25} seed={41} expr={lurch > .3 ? 'shock' : 'neutral'} look={[.3, 0]} arms={[{ hand: [40, -270], pose: 'fist', hint: [1, .3] }, { hand: [-60, 470], pose: 'phone_grip', item: 'phone', hint: [-1, .6] }]} /></g>
       {/* Нурсултан: чёрный пуховик, сумка с перчатками, держится за поручень — после тренировки, в наушнике */}
       <g transform={`rotate(${lurch * 16} ${HX[1]} ${RY})`}><Fig who="alish" x={760} y={2020} s={1.28} t={t} lean={0} dark={.2} seed={2} expr={lurch > .3 ? 'shock' : 'neutral'} look={[lurch * .6 - .15, lurch > .3 ? -.1 : .1]}
-        arms={[{ hand: [-30, -300], pose: 'fist', hint: [-1, .3] }, { hand: [100, 540], pose: 'relaxed' }]} /></g>
+        arms={[{ hand: [-30, -300], pose: 'fist', hint: [-1, .3] }, { hand: [112, 500], pose: 'fist', view: 'side', hint: [1, .3] }]} /></g>
     </Layer>
     <rect width={1080} height={1920} fill="#fff" opacity={t > BR && t < BR + .06 ? .25 : 0} />
   </Box>; };
