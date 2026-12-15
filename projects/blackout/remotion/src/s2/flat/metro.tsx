@@ -72,7 +72,7 @@ export const Car: React.FC<{ t: number; L: number; sp: number; lurch: number; sp
 // v20b: «сидят впритык — в метро так не бывает»: трое с пустыми местами между ними (они же в крупных планах)
 const SEATED: [Who, number, number, 0 | 1 | -1][] = [['babu', 270, 0, 0], ['g2', 480, 1, 1], ['dad', 960, 0, 0]];
 export const Passengers: React.FC<{ t: number; L: number; lurch: number; phones?: number; scale?: number }> = ({ t, L, lurch, phones = 0 }) => <g>
-  {SEATED.map(([w, x, ph, d], i) => <Fig key={w} who={w} x={x + lurch * 18} y={1770} s={.72} t={t} pose="sit" folds={.3} lean={lurch * 14} dark={L > .5 ? .25 : .9} seed={i + 30} expr={lurch > .3 ? 'shock' : w === 'dad' ? 'sad' : 'neutral'}
+  {SEATED.map(([w, x, ph, d], i) => <Fig key={w} who={w} x={x + lurch * 18} y={1770} s={.72} t={t} pose="sit" folds={.6} flare={0} lean={lurch * 14} dark={L > .5 ? .25 : .9} seed={i + 30} expr={lurch > .3 ? 'shock' : w === 'dad' ? 'sad' : 'neutral'}
     look={[lurch * .5 + (i % 2 ? .1 : -.1), lurch > .3 ? -.1 : .25]} phone={(L > .5 ? (ph ? d : 0) : phones > (i % 3) * .33 && i % 2 === 0 ? 1 : 0) as any} />)}
 </g>;
 
