@@ -21,8 +21,17 @@ const Box: React.FC<{ t: number; id: string; sh?: [number, number]; children: Re
     <g transform={`translate(${hx + sh[0]},${hy + sh[1]}) rotate(${hr} 540 960)`}>{children}</g></svg></AbsoluteFill>; };
 
 // ── ВАГОН: общий для всех планов в метро. L — свет (1 горит, 0 погас), sp — скорость за окнами, lurch — качка от тормоза ──
+// подвесная ручка: ремешок + треугольная пластиковая ручка (фото пользователя, 2026-12-15: «стойки убери, оставь такие штучки»)
+export const Handle: React.FC<{ x: number; y: number; k?: number; c?: (a: string, b: string) => string }> = ({ x, y, k = 1, c = a => a }) => <g transform={`translate(${x},${y}) scale(${k})`}>
+  <rect x={-14} y={-10} width={28} height={30} rx={8} fill={c('#e8a21a', '#3a2c10')} /><rect x={-11} y={14} width={22} height={110} fill={c('#f0b428', '#3a2c10')} />
+  <rect x={-15} y={60} width={30} height={46} rx={5} fill={c('#d8941a', '#2e2410')} /><circle cx={0} cy={72} r={3.5} fill="#c8ccd2" /><circle cx={0} cy={94} r={3.5} fill="#c8ccd2" />
+  <path d="M-8,120 L-46,232 Q-48,246 -34,246 L34,246 Q48,246 46,232 L8,120Z" fill={c('#f4b42a', '#3a2c10')} stroke={c('#b87810', '#1e1608')} strokeWidth={4} strokeLinejoin="round" />
+  <path d="M-4,146 L-28,226 L28,226 L4,146Z" fill={c('#cdd0d4', '#1c1d23')} />
+  {[-18, -6, 6, 18].map(d => <rect key={d} x={d - 3} y={226} width={6} height={10} rx={2} fill={c('#d8941a', '#2e2410')} />)}
+</g>;
+
 export const Car: React.FC<{ t: number; L: number; sp: number; lurch: number; sparks?: number }> = ({ t, L, sp, lurch, sparks = 0 }) => {
-  const c = (on: string, off: string) => L > .5 ? on : off; const seat = 1430, floor = 1660;
+  const c = (on: string, off: string) => L > .5 ? on : off; const seat = 1480, floor = 1680;
   return <g>
     {/* потолок в перспективе: две световые полосы, решётки вентиляции */}
     <path d="M-100,0 L1180,0 L1180,300 L-100,300Z" fill={c('#dfe2e6', '#121318')} />
@@ -57,29 +66,30 @@ export const Car: React.FC<{ t: number; L: number; sp: number; lurch: number; sp
     {Array.from({ length: 60 }, (_, i) => <circle key={i} cx={-80 + (i % 15) * 85 + (Math.floor(i / 15) % 2) * 40} cy={floor + 30 + Math.floor(i / 15) * 70} r={5} fill="#000" opacity={.18} />)}
     {/* стойки и верхний поручень с петлями (качаются на тормозе) */}
     <rect x={-100} y={300} width={1280} height={12} fill={c('#e6e9ee', '#2a2c32')} />
-    {[300, 700].map(x => <g key={x}><rect x={x - 9} y={300} width={18} height={floor - 300} fill={c('#d8dde4', '#2e3036')} /><rect x={x - 3} y={300} width={4} height={floor - 300} fill="#fff" opacity={L > .5 ? .6 : .08} /></g>)}
-    {Array.from({ length: 9 }, (_, i) => { const x = 40 + i * 115; const sw = lurch * 22 + Math.sin(t * 3 + i) * 3; return <g key={i} transform={`rotate(${sw} ${x} 306)`}>
-      <line x1={x} y1={306} x2={x} y2={380} stroke={c('#3a3c44', '#1a1b20')} strokeWidth={6} /><path d={`M${x - 22},380 L${x + 22},380 L${x},420Z`} fill="none" stroke={c('#e8eaee', '#2a2c32')} strokeWidth={7} strokeLinejoin="round" /></g>; })}
+    {Array.from({ length: 9 }, (_, i) => { const x = 40 + i * 115; const sw = lurch * 22 + Math.sin(t * 3 + i) * 3; return <g key={i} transform={`rotate(${sw} ${x} 306)`}><Handle x={x} y={306} k={.55} c={c} /></g>; })}
   </g>; };
 
 // сидящие и стоящие пассажиры (одни и те же во всех планах вагона)
 const SEATED: [Who, number, number, 0 | 1 | -1][] = [['babu', 60, 0, 0], ['g2', 230, 1, 1], ['clerk', 400, 0, 0], ['g4', 570, 1, -1], ['dad', 740, 0, 0], ['c3', 900, 1, 1]];
 export const Passengers: React.FC<{ t: number; L: number; lurch: number; phones?: number; scale?: number }> = ({ t, L, lurch, phones = 0 }) => <g>
-  {SEATED.map(([w, x, ph, d], i) => <Fig key={w} who={w} x={x + lurch * 18} y={1580} s={.46} t={t} pose="sit" lean={lurch * 14} dark={L > .5 ? .25 : .9} seed={i + 30} expr={lurch > .3 ? 'shock' : i === 4 ? 'sad' : 'neutral'}
+  {SEATED.map(([w, x, ph, d], i) => <Fig key={w} who={w} x={x + lurch * 18} y={1660} s={.72} t={t} pose="sit" lean={lurch * 14} dark={L > .5 ? .25 : .9} seed={i + 30} expr={lurch > .3 ? 'shock' : i === 4 ? 'sad' : 'neutral'}
     look={[lurch * .5 + (i % 2 ? .1 : -.1), lurch > .3 ? -.1 : .25]} phone={(L > .5 ? (ph ? d : 0) : phones > (i % 3) * .33 && i % 2 === 0 ? 1 : 0) as any} />)}
 </g>;
 
 // ── 1. МЕТРО: общий план вагона, Нурсултан стоит у стойки с сумкой; у «Байқоңыр» поезд резко тормозит ──
+const HX = [165, 678], RY = 240;
 export const Metro4: React.FC<ShotP> = ({ t, T }) => { const BR = 2.2; const br = ease(t, BR, BR + .5); const lurch = t > BR ? Math.sin(clamp((t - BR) / .8) * Math.PI) : 0; const [sx, sy] = shake(t, BR, .8, 20);
   const cam: Cam2 = { z: lerp(1.0, 1.06, t / 3.2), y: 40 }; const sp = 1 - br * .85;
   return <Box t={t} id="mt4" sh={[sx, sy]}>
     <Layer cam={cam} p={1}><Car t={t} L={1} sp={sp} lurch={lurch} sparks={t > BR ? 1 - ease(t, BR + .6, BR + 1) : 0} /><Passengers t={t} L={1} lurch={lurch} /></Layer>
     <Layer cam={cam} p={1.15}>
-      {/* v20 («держат воздух»): стойки на слое стоящих — кулак всегда на стойке, качаются вместе с людьми */}
-      {[117, 694].map((x, i) => <g key={'pole' + i}><rect x={x - 13} y={-400} width={30} height={3400} fill="#a8b0ba" stroke="#3a4048" strokeWidth={3} /><rect x={x - 8} y={-400} width={7} height={3400} fill="#f4f8fc" opacity={.9} /></g>)}
-      <g transform={`rotate(${lurch * 14} 117 760)`}><Fig who="c1" x={150} y={1930} s={.86} t={t} lean={0} dark={.25} seed={41} expr={lurch > .3 ? 'shock' : 'neutral'} look={[.3, 0]} arms={[{ hand: [40, -270], pose: 'fist', hint: [1, .3] }, { hand: [-90, 540], pose: 'relaxed' }]} /></g>
+      {/* v20b («масштаб нарушен», «стойки убери — оставь ручки»): верхний поручень у камеры, ручки качаются вместе с рукой */}
+      <rect x={-200} y={RY - 20} width={1500} height={34} rx={17} fill="#b8bec6" stroke="#3a4048" strokeWidth={3} /><rect x={-200} y={RY - 12} width={1500} height={8} fill="#f4f8fc" opacity={.8} />
+      {[[HX[0], 14, 62], [HX[1], 16, 34]].map(([x, r, dr], i) => <g key={'h' + i} transform={`rotate(${lurch * r} ${x} ${RY})`}><rect x={x - 15} y={RY} width={30} height={dr + 40} fill="#f0b428" /><Handle x={x} y={RY + dr} k={1.35} /></g>)}
+      {[-60, 330, 520, 1000].map((x, i) => <g key={'hb' + i} transform={`rotate(${lurch * 18 + Math.sin(t * 3 + i) * 3} ${x} ${RY})`}><Handle x={x} y={RY} k={1.35} /></g>)}
+      <g transform={`rotate(${lurch * 14} ${HX[0]} ${RY})`}><Fig who="c1" x={150} y={1950} s={1.2} t={t} lean={0} dark={.25} seed={41} expr={lurch > .3 ? 'shock' : 'neutral'} look={[.3, 0]} arms={[{ hand: [40, -270], pose: 'fist', hint: [1, .3] }, { hand: [-90, 540], pose: 'relaxed' }]} /></g>
       {/* Нурсултан: чёрный пуховик, сумка с перчатками, держится за поручень — после тренировки, в наушнике */}
-      <g transform={`rotate(${lurch * 16} 694 860)`}><Fig who="alish" x={720} y={2010} s={.94} t={t} lean={0} dark={.2} seed={2} expr={lurch > .3 ? 'shock' : 'neutral'} look={[lurch * .6 - .15, lurch > .3 ? -.1 : .1]}
+      <g transform={`rotate(${lurch * 16} ${HX[1]} ${RY})`}><Fig who="alish" x={720} y={2020} s={1.28} t={t} lean={0} dark={.2} seed={2} expr={lurch > .3 ? 'shock' : 'neutral'} look={[lurch * .6 - .15, lurch > .3 ? -.1 : .1]}
         arms={[{ hand: [-30, -300], pose: 'fist', hint: [-1, .3] }, { hand: [100, 540], pose: 'relaxed' }]} /></g>
     </Layer>
     <rect width={1080} height={1920} fill="#fff" opacity={t > BR && t < BR + .06 ? .25 : 0} />
