@@ -224,7 +224,7 @@ export const TagFig2: React.FC<{ v: 'D' | 'E' | 'F' | 'G'; k?: number }> = ({ v,
     {/* загнутый уголок */}<path d="M240,55 L200,95 L208,62Z" fill="url(#tgC)" /><path d="M240,55 L208,62 L200,95" fill="none" stroke="#a89e88" strokeWidth={1.5} />
     <GloveDoodle x={180} y={20} s={1.1} col={WHO_COL.alish} /><Tape x={-150} y={-95} r={-12} />
     <FT mw={300} x={-205} y={-22} fontFamily="Unb" fontWeight={900} fontSize={44} fill={WHO_COL.alish} stroke="#7a1a12" strokeWidth={1.5}>НУРСУЛТАН</FT><rect x={-205} y={-8} width={110} height={6} fill="#1a1c22" />
-    <FT mw={300} x={-205} y={34} fontFamily="Int" fontWeight={700} fontSize={24} fill="#3a3a40">одноклассник Диаса · қандас</FT>
+    <FT mw={300} x={-205} y={34} fontFamily="Int" fontWeight={700} fontSize={24} fill="#3a3a40">одноклассник Диаса · оралман</FT>
     <FT mw={300} x={-205} y={70} fontFamily="Int" fontWeight={900} fontSize={26} fill="#1a1c22">молчун.</FT></g>}
   {v === 'E' && <g>{/* E — боксёрский бинт: имя маркером на белой ленте, лента скручивается в рулончик */}
     <path d="M-230,-40 L190,-52 L196,40 L-224,52Z" fill="#000" opacity={.35} transform="translate(8,10)" />

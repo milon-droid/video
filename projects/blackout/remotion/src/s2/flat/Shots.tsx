@@ -124,7 +124,7 @@ export const Shop3: React.FC<ShotP> = ({ t }) => { const cam: Cam2 = { x: lerp(-
   return <Shot t={t} id="sp"><Layer cam={cam} p={.08}><Sky t={t} /></Layer>
     <Layer cam={cam} p={.18}><Alatau y={900} s={.9} /></Layer>
     <Layer cam={cam} p={.45}><Block x={-560} base={1180} w={760} fl={9} col="#8a8478" seed={33} t={t} /><Block x={880} base={1180} w={760} fl={9} col="#9a8a78" seed={34} t={t} /><Haze y0={700} y1={1180} o={.5} /></Layer>
-    <Layer cam={cam} p={.6}><Block x={170} base={1420} w={740} fl={4} col="#a89a8a" seed={31} t={t} fh={210} shops={[{ l1: 'СУПЕРМАРКЕТ', l2: 'тәулік бойы · 24/7', bg: '#7a1e22' }, { l1: 'ГАЛАНТЕРЕЯ', l2: 'кілт · аяқ киім жөндеу', bg: '#2a4a3a' }]} />
+    <Layer cam={cam} p={.6}><Block x={170} base={1420} w={740} fl={4} col="#a89a8a" seed={31} t={t} fh={210} shops={[{ l1: 'СУПЕРМАРКЕТ', l2: 'круглосуточно · 24/7', bg: '#7a1e22' }, { l1: 'ГАЛАНТЕРЕЯ', l2: 'ключи · ремонт обуви', bg: '#2a4a3a' }]} />
       {[100, 980].map((x, i) => <Tree key={i} x={x} base={1424} s={.9} t={t} seed={35 + i} />)}<Haze y0={1000} y1={1424} o={.3} /></Layer>
     <Layer cam={cam} p={1}><Pave y0={1420} y1={2400} /></Layer>
     <Fore cam={cam}>{(['clerk', 'waiter', 'g6'] as const).map((w, i) => { const k = clamp(t * .9 - i * .22); const x = 300 + i * 220 + k * 60, y = lerp(1420, 1760 + i * 40, k);
@@ -205,7 +205,7 @@ export const Term3: React.FC<ShotP> = ({ t }) => { const tap = [.25, 1.05, 1.85]
 export const Tea3: React.FC<ShotP> = ({ t }) => { const cam: Cam2 = { z: lerp(1.04, 1.0, t / 2), x: lerp(20, -20, t / 2), y: -100 };
   return <Shot t={t} id="te"><Layer cam={cam} p={.08}><Sky t={t} /></Layer><Layer cam={cam} p={.18}><Alatau y={980} s={.9} /></Layer>
     <Layer cam={cam} p={.45}><Block x={-560} base={1260} w={780} fl={9} col="#8a8478" seed={63} t={t} /><Block x={880} base={1260} w={760} fl={9} col="#9a8a78" seed={64} t={t} /><Haze y0={760} y1={1260} o={.5} /></Layer>
-    <Layer cam={cam} p={.6}><Block x={190} base={1500} w={700} fl={3} col="#9a7a5a" seed={61} t={t} fh={250} brick shops={[{ l1: 'ШАЙХАНА', l2: 'шай · бауырсақ · палау', bg: '#7a4a1a' }]} />
+    <Layer cam={cam} p={.6}><Block x={190} base={1500} w={700} fl={3} col="#9a7a5a" seed={61} t={t} fh={250} brick shops={[{ l1: 'ЧАЙХАНА', l2: 'чай · баурсаки · плоу', bg: '#7a4a1a' }]} />
       {[110, 970].map((x, i) => <Tree key={i} x={x} base={1504} s={.95} t={t} seed={65 + i} />)}<Haze y0={1100} y1={1504} o={.3} /></Layer>
     <Layer cam={cam} p={1}><Pave y0={1500} y1={2400} /></Layer>
     <Fore cam={cam}><Fig who="waiter" x={500} y={2250} s={.98} t={t} expr="worried" look={[-.3, 0]} seed={3}
@@ -270,8 +270,8 @@ export const DumpTruck: React.FC<{ x: number; y: number; s?: number; t: number; 
 const FurmNear: React.FC<{ t: number; cam: Cam2; blur?: number }> = ({ t, cam, blur = 0 }) => <g style={blur ? { filter: `blur(${blur}px)` } : undefined}><Layer cam={cam} p={1}>{[-60, 900].map((x, i) => <Tree key={i} x={x} base={1330} s={1.25} t={t} seed={90 + i} />)}</Layer></g>;
 const FurmBack: React.FC<{ t: number; cam: Cam2; truckX?: number; broke?: boolean; loot?: boolean; blur?: number }> = ({ t, cam, truckX = 520, broke = true, loot, blur = 0 }) => <g style={blur ? { filter: `blur(${blur}px)` } : undefined}>
   <Layer cam={cam} p={.08}><Sky t={t} /></Layer><Layer cam={cam} p={.18}><Alatau y={720} s={1} /></Layer>
-  <Layer cam={cam} p={.45}><Block x={-500} base={1010} w={760} fl={7} col="#a8907a" seed={71} t={t} shops={[{ l1: 'ЭЛЕКТРОНИКА', l2: 'телефон · ноутбук', bg: '#1e3a6a' }, { l1: 'ДӘРІХАНА', l2: 'аптека', bg: '#1e6a4a' }]} />
-    <Block x={260} base={1010} w={1200} fl={5} col="#c8b49a" seed={72} t={t} brick shops={[{ l1: 'МАРКЕТ «БЕРЕКЕ»', l2: 'азық-түлік · 24', bg: '#7a1e22' }, { l1: 'ТҰРМЫСТЫҚ ТЕХНИКА', l2: 'тоңазытқыш · теледидар', bg: '#3a2a5a' }]} />
+  <Layer cam={cam} p={.45}><Block x={-500} base={1010} w={760} fl={7} col="#a8907a" seed={71} t={t} shops={[{ l1: 'ЭЛЕКТРОНИКА', l2: 'телефон · ноутбук', bg: '#1e3a6a' }, { l1: 'АПТЕКА', l2: 'лекарства · 24', bg: '#1e6a4a' }]} />
+    <Block x={260} base={1010} w={1200} fl={5} col="#c8b49a" seed={72} t={t} brick shops={[{ l1: 'МАРКЕТ «БЕРЕКЕ»', l2: 'продукты · 24', bg: '#7a1e22' }, { l1: 'БЫТОВАЯ ТЕХНИКА', l2: 'холодильники · ТВ', bg: '#3a2a5a' }]} />
     {broke && <g>{Array.from({ length: 14 }, (_, i) => <path key={i} d={`M${300 + (i * 41) % 260},${985 + (i * 23) % 22} l${10 + i % 7},${-14} l12,${16}z`} fill="#bcd0f0" opacity={.6} />)}<path d="M290,890 l80,40 l40,-30 l60,50 l50,-20" stroke="#dfe8ff" strokeWidth={3} fill="none" opacity={.7} /></g>}
     {[-380, 180, 900, 1250].map((x, i) => <Tree key={i} x={x} base={1014} s={.62} t={t} seed={80 + i} />)}
     <Crowd y0={1004} y1={1012} n={8} t={t} s0={.09} s1={.1} seed={44} dark={.85} />
@@ -427,6 +427,6 @@ export const KzWest: React.FC<ShotP> = ({ t }) => { const fr = Math.floor(t * 30
     {Array.from({ length: 6 }, (_, i) => { const y = (hash(fr + i * 11) * 1920) | 0; return <rect key={i} x={0} y={y} width={1080} height={4 + hash(i + fr) * 30} fill="#fff" opacity={.08 + hash(i * 5 + fr) * .12} />; })}
     <rect width={1080} height={1920} fill="url(#kzv)" />
     <g opacity={glitch ? .25 : .7} transform={`translate(${glitch ? 14 : 0},0)`} fontFamily="Mont" fontWeight={900} textAnchor="middle">
-      <text x={540} y={860} fontSize={66} fill="#f4f1ea" letterSpacing={6}>АТЫРАУ · ОРАЛ</text><text x={540} y={950} fontSize={66} fill="#f4f1ea" letterSpacing={6}>АҚТӨБЕ · АҚТАУ</text>
+      <text x={540} y={860} fontSize={66} fill="#f4f1ea" letterSpacing={6}>АТЫРАУ · ОРАЛ</text><text x={540} y={950} fontSize={66} fill="#f4f1ea" letterSpacing={6}>АКТОБЕ · АКТАУ</text>
       <text x={540} y={1060} fontSize={44} fill="#ff6a6a" letterSpacing={10} opacity={.6 + .4 * Math.sin(t * 9)}>НЕТ СИГНАЛА</text></g>
   </svg></AbsoluteFill>; };

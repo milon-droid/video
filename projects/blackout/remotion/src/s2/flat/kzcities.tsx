@@ -85,7 +85,7 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 1.15, 3.
 // остальные города — бытовые сценки без наших героев. Шымкент — терминал (кадр серии term).
 
 // ── ҚАРАҒАНДЫ: застряли в лифте — кабина, кнопки мёртвые, мигает только «вызов диспетчера», свет — телефон
-export const KzLift: React.FC<ShotP> = ({ t }) => { const bang = t > .7 && t < 1.1 ? Math.sin((t - .7) * 60) * 6 : 0; const blink = Math.floor(t * 4) % 2;
+export const KzLift: React.FC<ShotP> = ({ t }) => { const bang = 0; const blink = Math.floor(t * 4) % 2;
   return <KShot t={t} id="klift" hh={2.5}><g transform={`translate(${bang},0)`}>
     <defs><linearGradient id="kSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#2a2e36" /><stop offset=".5" stopColor="#4a505c" /><stop offset="1" stopColor="#22262e" /></linearGradient>
       <linearGradient id="kSteelL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#14161c" /><stop offset="1" stopColor="#2e323a" /></linearGradient>
@@ -101,17 +101,31 @@ export const KzLift: React.FC<ShotP> = ({ t }) => { const bang = t > .7 && t < 1
     <rect x={300} y={360} width={440} height={1200} fill="#2a2e36" /><rect x={300} y={360} width={218} height={1200} fill="url(#kSteel)" /><rect x={522} y={360} width={218} height={1200} fill="url(#kSteel)" />
     <rect x={518} y={360} width={4} height={1200} fill="#050608" /><rect x={290} y={350} width={460} height={14} fill="#5a606c" /><rect x={286} y={350} width={14} height={1210} fill="#5a606c" /><rect x={740} y={350} width={14} height={1210} fill="#5a606c" />
     <rect x={460} y={318} width={120} height={28} rx={4} fill="#0a0a0c" /><text x={520} y={340} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={24} fill="#3a1a14">– –</text>
-    <g transform="translate(790,820)"><rect x={-34} y={0} width={68} height={330} rx={8} fill="#1a1c22" stroke="#8a909c" strokeWidth={3} />
+    <g transform="translate(790,700)"><rect x={-34} y={0} width={68} height={330} rx={8} fill="#1a1c22" stroke="#8a909c" strokeWidth={3} />
       {Array.from({ length: 10 }, (_, i) => <g key={i}><circle cx={-14 + (i % 2) * 28} cy={30 + Math.floor(i / 2) * 44} r={11} fill="#3a3e46" stroke="#6a707c" strokeWidth={2} />
         <text x={-14 + (i % 2) * 28} y={35 + Math.floor(i / 2) * 44} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={11} fill="#8a909c">{i + 1}</text></g>)}
       <circle cx={0} cy={292} r={16} fill={blink ? '#e8b020' : '#5a4010'} /><circle cx={0} cy={292} r={blink ? 40 : 0} fill="url(#kGl)" opacity={.6} /></g>
     <rect x={230} y={1100} width={620} height={16} rx={8} fill="#8a909c" /><rect x={230} y={1100} width={620} height={5} rx={3} fill="#d8dce4" opacity={.6} />
-    {/* люди: мужчина жмёт «вызов» и стучит, женщина светит телефоном, бабушка сидит на сумке */}
-    <Fig who="c4" x={420} y={1800} s={.95} t={t} back={false} yaw={-25} seed={81} dark={.35} phone={1} look={[.2, -.2]} />
-    <Fig who="dad" x={640} y={1880} s={1.0} t={t} yaw={-50} seed={82} dark={.3} expr="annoyed" talk arms={[{ hand: [150, -560], pose: 'point_side', hint: [1, -.2] }]} />
-    <Fig who="babu" x={190} y={1840} s={.85} t={t} pose="sit" yaw={20} seed={83} dark={.35} expr="sad" />
+    {/* люди (2026-12-15: «персонажи не похожи — надо, чтобы их можно было распознать»): у каждого одно ясное дело, лица на свету.
+        Мужчина у панели раз за разом жмёт «вызов»; женщина в красном пальто светит телефоном; бабушка сидит на клетчатой сумке. */}
+    <CheckBag x={210} y={1665} s={1.15} />
+    <Fig who="babu" x={210} y={1760} s={.8} t={t} pose="sit" yaw={25} seed={83} dark={.12} expr="sad" look={[.4, -.1]} arms={[{ hand: [-20, 560], pose: 'relaxed' }, { hand: [40, 570], pose: 'relaxed' }]} />
+    <Fig who="dad" x={640} y={1700} s={.82} t={t} yaw={-35} seed={82} dark={.12} expr="annoyed" talk look={[.5, -.2]}
+      arms={[{ hand: [-60, 560], pose: 'hip_rest' }, { hand: [178 - (Math.floor(t * 6) % 2 ? 7 : 0), 140], pose: 'point_side', hint: [1, -.2] }]} />
+    <Fig who="liftW" x={420} y={1880} s={.98} t={t} yaw={15} seed={81} dark={.1} expr="worried" phone={1} look={[.3, -.3]} />
     <ellipse cx={600} cy={900} rx={520} ry={700} fill="url(#kPh)" style={{ mixBlendMode: 'screen' } as any} />
   </g></KShot>; };
+
+// клетчатая сумка-«челночница» (сиденье бабушки в лифте)
+const CheckBag: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => <g transform={`translate(${x},${y}) scale(${s})`}>
+  <defs><pattern id="kChk" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#e8e4dc" /><rect width="18" height="36" fill="#2a4a8a" opacity=".75" /><rect width="36" height="18" fill="#b8302a" opacity=".55" /></pattern>
+    <linearGradient id="kBagSh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#000" stopOpacity=".45" /><stop offset=".35" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".5" /></linearGradient></defs>
+  <ellipse cx={0} cy={6} rx={190} ry={22} fill="#000" opacity={.5} />
+  <path d="M-170,0 Q-178,-120 -160,-230 Q0,-252 160,-230 Q178,-120 170,0 Q0,12 -170,0Z" fill="url(#kChk)" />
+  <path d="M-170,0 Q-178,-120 -160,-230 Q0,-252 160,-230 Q178,-120 170,0 Q0,12 -170,0Z" fill="url(#kBagSh)" />
+  <path d="M-160,-230 Q0,-252 160,-230" stroke="#1a1a1e" strokeWidth={8} fill="none" />
+  {[-70, 70].map(hx => <path key={hx} d={`M${hx - 30},-238 Q${hx},-300 ${hx + 30},-238`} stroke="#2a2a30" strokeWidth={10} fill="none" />)}
+</g>;
 
 // ── ТҮРКІСТАН: кухня при свече — газ горит, мама мешает в казане, сын делает уроки под фонариком телефона, холодильник открыт и тёмный
 export const KzKitchen: React.FC<ShotP> = ({ t }) => { const fl = Math.sin(t * 13) * .5 + Math.sin(t * 7.3) * .5;

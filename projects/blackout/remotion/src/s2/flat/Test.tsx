@@ -4,7 +4,9 @@ import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { RigDefs } from '../../s1/rig';
 import { AbayBack, RoadLayer, NearWalk, YardSet, ABAY } from './sets';
 import { Layer, Crowd, Fig } from './street';
+import * as Kz from './kzcities';
 export const FlatTest: React.FC<{ k?: string }> = ({ k = 'abay' }) => { const t = useCurrentFrame() / 30; const cam = { x: t * 10 };
+  if (k === 'lift') return <Kz.KzLift t={t} T={t} dur={1.5} />;
   return <AbsoluteFill style={{ background: '#000' }}><svg viewBox="0 0 1080 1920" width="100%" height="100%"><RigDefs />
     {k === 'abay' ? <g><AbayBack t={t} cam={cam} />
       <RoadLayer t={t} cam={cam} cars={[{ x0: -200, v: 220, lane: 4, col: '#d8d8dc' }, { x0: 900, v: -180, lane: 1, col: '#2a3e6a', kind: 'taxi' }, { x0: 300, v: 200, lane: 5, kind: 'suv', col: '#1e2028' }]} />
