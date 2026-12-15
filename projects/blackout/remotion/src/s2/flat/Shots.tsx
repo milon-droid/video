@@ -439,13 +439,13 @@ export const KzWest: React.FC<ShotP> = ({ t }) => { const fr = Math.floor(t * 30
 export const Street3: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: lerp(-40, 40, t / 4.2), z: lerp(1.15, 1.25, t / 4.2), y: 120 };
   const s1 = tk('zhen', T), s2 = tk('dev', T);
   return <Shot t={t} id="st"><AbayAll t={t} cam={cam} crowd={16} blur={2} />
-    <Layer cam={cam} p={1}>{(['dias', 'beka', 'alik', 'alish'] as const).map((w, i) => <Fig key={w} who={w} x={430 + i * 70} y={1560 + (i % 2) * 14} s={.36} t={t} look={[i < 2 ? .4 : -.3, 0]} seed={i + 20} torch={w === 'alik' ? 1 : 0} expr="worried" />)}</Layer>
+    <Layer cam={cam} p={1}>{(['dias', 'beka', 'alik', 'alish'] as const).map((w, i) => <Fig key={w} who={w} x={420 + i * 90} y={1640 + (i % 2) * 14} s={.42} t={t} look={[i < 2 ? .4 : -.3, 0]} seed={i + 20} torch={w === 'alik' ? 1 : 0} expr="worried" />)}</Layer>
     <Fore cam={cam}>
       {/* женщина: телефон у уха, второй рукой машет — «ответь же» */}
-      <Fig who="g6" x={790} y={2000} s={.78} t={t} expr={s1 ? 'annoyed' : 'worried'} talk={s1} look={[-.3, -.1]} seed={41} lean={s1 ? -4 : 0}
-        arms={[{ hand: [-60, 40], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#eaf2ff', hint: [-1, -.4] }, { hand: [200, 260 + Math.sin(t * 7) * 40], pose: 'open_palm', hint: [1, .2] }]} />
+      <Fig who="g6" x={900} y={2060} s={.78} t={t} expr={s1 ? 'annoyed' : 'worried'} talk={s1} look={[-.3, -.1]} seed={41} lean={s1 ? -4 : 0}
+        arms={[{ hand: [-105, 10], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#eaf2ff', hint: [-1, -.6] }, { hand: [200, 260 + Math.sin(t * 7) * 40], pose: 'open_palm', hint: [1, .2] }]} />
       {/* девушка: смотрит в телефон, «не в сети», вот-вот заплачет */}
-      <Fig who="c1" x={280} y={2060} s={.8} t={t} expr="sad" talk={s2} look={[.1, .5]} seed={42} phone={1} bs={{ brow: .6 }} />
+      <Fig who="c1" x={170} y={2080} s={.8} t={t} expr="sad" talk={s2} look={[.1, .5]} seed={42} phone={1} bs={{ brow: .6 }} />
       <Pool x={300} y={1820} w={180} o={.35} />
     </Fore></Shot>; };
 
@@ -469,7 +469,7 @@ export const Marsh: React.FC<{ x: number; y: number; s?: number; t: number; door
 export const Marsh3: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: lerp(-60, 60, t / 4.6), z: lerp(1.25, 1.1, ease(t, 2.6, 4.4)), y: lerp(80, 20, ease(t, 2.6, 4.4)) };
   return <Shot t={t} id="mr"><AbayBack t={t} cam={cam} />
     <Layer cam={cam} p={.7}><Curb y={ABAY.road0 - 20} /><Road y0={ABAY.road0} y1={ABAY.road1} median /><Marsh x={480} y={1270} s={.66} t={t} />
-      <Fig who="cond" x={720} y={1060} s={.16} t={t} talk={tk('cond', T)} expr="annoyed" look={[.6, 0]} seed={5} arms={[{ hand: [-80, 300], pose: 'fist', hint: [-1, .4] }, { hand: [220, 40], pose: 'point_side', hint: [1, -.2] }]} /></Layer>
+      <Fig who="cond" x={650} y={1276} s={.3} t={t} talk={tk('cond', T)} expr="annoyed" look={[.6, 0]} seed={5} arms={[{ hand: [-80, 300], pose: 'fist', hint: [-1, .4] }, { hand: [220, 40], pose: 'point_side', hint: [1, -.2] }]} /></Layer>
     <NearWalk t={t} cam={cam} stop={{ x: 760, broke: 0 }} />
     <Layer cam={cam} p={1}><Fig who="thief" x={lerp(620, 1300, clamp((t - .2) / 2.6))} y={1560} s={.32} t={t} walk={1} run look={[.6, 0]} seed={4} /></Layer>
     <Fore cam={cam}><Fig who="beka" x={300} y={2100} s={.78} t={t} m={t > 2 ? 'laugh' : undefined} yaw={30} look={[.5, 0]} seed={6} dark={.8} />
@@ -477,7 +477,7 @@ export const Marsh3: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: le
 
 // такси и пробка: крупно — Диас заглядывает в окно такси («Аружан?!» — не она); отъезд — светофоры мёртвые, пробка на весь проспект
 export const Taxi3: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: 0, z: 1.2, y: 120 };
-  const zo = ease(t, 1.6, 3.1); const Z = lerp(2.3, 1, zo); const fx = lerp(610, 540, zo), fy = lerp(1640, 960, zo);
+  const zo = ease(t, 1.6, 3.1); const Z = lerp(1.9, 1, zo); const fx = lerp(700, 540, zo), fy = lerp(1600, 960, zo);
   const JAM: CarSpec[] = Array.from({ length: 30 }, (_, i) => ({ x0: -400 + (i % 6) * 300 + (Math.floor(i / 6) % 2) * 140, v: 0, lane: [5, 4, 3, 2, 1][Math.floor(i / 6) % 5], col: ['#d8d8dc', '#1e2028', '#7a7e88', '#8a2a2a', '#2a3e6a', '#e8e8ec'][i % 6], kind: i % 5 === 2 ? 'suv' : i % 7 === 3 ? 'taxi' : 'sedan' }));
   const pasLook: [number, number] = t > .9 ? [.7, 0] : [0, 0];
   return <Shot t={t} id="tx"><g transform={`translate(540,960) scale(${Z}) translate(${-fx},${-fy})`}>
@@ -487,10 +487,10 @@ export const Taxi3: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: 0, 
     {[-140, 360, 860, 1300].map((x, i) => <Car key={'r' + i} x={x} y={1560} s={.9} col={['#7a7e88', '#1e2028', '#8a2a2a', '#d8d8dc'][i]} t={t} lights={1} brake={1} beam={.3} />)}
     {[-260, 1180].map((x, i) => <Car key={'f' + i} x={x} y={1800} s={1.15} col={['#2a3e6a', '#e8e8ec'][i]} t={t} lights={1} brake={1} beam={.3} />)}
     <Car x={560} y={1800} s={1.15} kind="taxi" col="#e8e8ec" t={t} lights={1} brake={1} beam={.3} driver="g4" dlook={pasLook} />
-    <Fig who="dias" x={720} y={1930} s={.5} t={t} lean={-10} expr={t < .9 ? 'worried' : 'sad'} talk={tk('dias', T)} look={[-.7, .1]} seed={3}
+    <Fig who="dias" x={830} y={1900} s={.42} t={t} lean={-8} expr={t < .9 ? 'worried' : 'sad'} talk={tk('dias', T)} look={[-.7, .1]} seed={3}
       arms={[{ hand: [-150, 230], pose: 'open_palm', hint: [-1, .2] }, { hand: [96, 545], pose: 'relaxed' }]} />
-    <Fig who="alik" x={940} y={1960} s={.52} t={t} talk={tk('alik', T)} expr="focus" torch={1} seed={1} look={[-.4, -.3]} arms={zo > .5 ? [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [-260, -200], pose: 'point_up', hint: [-1, -.2] }] : undefined} />
-    <Fig who="beka" x={1040} y={1990} s={.54} t={t} look={[-.5, 0]} seed={2} /><Fig who="alish" x={860} y={2010} s={.54} t={t} look={[-.5, 0]} seed={4} dark={.6} />
+    <Fig who="alik" x={1110} y={1960} s={.5} t={t} talk={tk('alik', T)} expr="focus" torch={1} seed={1} look={[-.4, -.3]} arms={zo > .5 ? [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [-260, -200], pose: 'point_up', hint: [-1, -.2] }] : undefined} />
+    <Fig who="beka" x={1190} y={2000} s={.52} t={t} look={[-.5, 0]} seed={2} /><Fig who="alish" x={1040} y={2040} s={.52} t={t} look={[-.5, 0]} seed={4} dark={.6} />
   </g></Shot>; };
 
 // девочка плачет на той стороне Фурманова, ищет маму; наши слышат и идут к ней
