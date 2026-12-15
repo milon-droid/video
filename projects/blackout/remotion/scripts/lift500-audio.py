@@ -37,9 +37,12 @@ put(load(LIB / 'sfx-kit/sounds/interface/click-latch-firm.wav'), STOP + .35, db(
 put(load(LIB / 'sfx-kit/sounds/mechanical/mechanical-switch-light.wav'), STOP + .9, db(-16))  # щёлкнула аварийная лампа
 # 3) песня из наушников (трек пользователя: The Smiths — There Is a Light That Never Goes Out, с «To die by your side» ≈ 71 с)
 SONG = R.parent / 'assets/music/smiths-light.mp3'
-song = load(SONG); s0 = int((71.0 - 2.3) * SR); song = song[s0:s0 + len(mix)]
-song = np.pad(song, (0, len(mix) - len(song)))
-leak = np.tanh(bp(song, 500, 4500) * 2.2) / 2.2  # «утечка» из наушников: тонко, без низа
+if SONG.exists():
+    song = load(SONG); s0 = int((71.0 - 2.3) * SR); song = song[s0:s0 + len(mix)]
+    song = np.pad(song, (0, len(mix) - len(song)))
+    leak = np.tanh(bp(song, 500, 4500) * 2.2) / 2.2  # «утечка» из наушников: тонко, без низа
+else:
+    print('ВНИМАНИЕ: нет', SONG, '— лифт без песни из наушников'); leak = np.zeros(len(mix))
 # громкость: общий — еле слышно; крупно Саммер — слышнее; Том снял наушник (4.8–6.0) — громче; затихает со светом
 env = np.interp(t, [0, 2.0, 2.2, 4.8, 5.1, 6.0, 6.4, OFF, STOP + .1, dur], [db(-30), db(-30), db(-20), db(-21), db(-13), db(-14), db(-21), db(-22), 0, 0])
 put(leak * env, 0, 1.0)

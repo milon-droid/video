@@ -328,49 +328,125 @@ export const KzPark: React.FC<ShotP> = ({ t }) => { const z = 1 + .035 * t; cons
     <PDog x={dx} y={dy} s={ds} t={t} dir={spin as 1 | -1} p={p * (1 - .5 * rear)} trot={walkOn ? 1 : 0} shine={torch} whine={p} rear={rear} />
   </g></KShot>; };
 
-// ── ТҮРКІСТАН: той в банкетном зале. Тамада с микрофоном поднимает тост, молодые за столом, гости танцуют под огнями →
-// свет и музыка обрываются на полуслове → темнота, зал в огоньках телефонов, жених светит на невесту; тамада без микрофона: «Не расходимся!»
-export const TOY_OFF = 1.3;
+// ── ТҮРКІСТАН v2 (2026-12-15, просьба: «певец поёт под фонограмму, свет гаснет — фонограмма выключается и вылезает его
+// настоящий ужасный голос»): той, певец на сцене с микрофоном, молодые за столом, гости танцуют → свет и фонограмма обрываются →
+// певец по инерции поёт дальше — живой голос фальшивит и срывается «петухом» → гости морщатся, зажимают уши, жених хохочет →
+// певец открывает глаза и замирает.
+export const TOY_OFF = 1.25; export const TOY_CRACK = 2.95; // срыв голоса (bad-singer.wav, 1.6 с от начала живого голоса)
 const MIC = <g transform="rotate(180)"><rect x={-16} y={-40} width={32} height={130} rx={12} fill="#1e1e24" /><rect x={-17} y={-40} width={34} height={14} fill="#c8c8cc" /><circle cy={-66} r={36} fill="#8a8a92" /><circle cy={-66} r={36} fill="none" stroke="#5a5a62" strokeWidth={4} /><path d="M-30,-66 L30,-66 M-22,-88 L22,-88 M-22,-44 L22,-44" stroke="#5a5a62" strokeWidth={3} /><circle cx={-12} cy={-80} r={9} fill="#fff" opacity={.5} /></g>;
-export const KzToy: React.FC<ShotP> = ({ t }) => { const off = TOY_OFF; const on = t < off ? 1 : t < off + .12 ? (Math.sin(t * 120) > 0 ? .6 : 0) : 0; const dk = ease(t, off, off + .15);
-  const z = 1 + .03 * t; const ph = ease(t, off + .35, off + .9); const go = t > off + .7; // «Не расходимся!» — тамада снова в деле
+export const KzToy: React.FC<ShotP> = ({ t }) => { const off = TOY_OFF, cr = TOY_CRACK; const on = t < off ? 1 : t < off + .1 ? (Math.sin(t * 120) > 0 ? .6 : 0) : 0; const dk = ease(t, off, off + .15);
+  const ph = ease(t, off + .35, off + .9); const wince = t > cr; const realize = ease(t, cr + .55, cr + .75);
+  // камера: общий план → наезд на певца, когда вылезает живой голос
+  const pz = ease(t, off + .25, off + .9); const z = lerp(1 + .02 * t, 1.42, pz); const cx = lerp(540, 520, pz), cy = lerp(1060, 1180, pz);
   const dance = (i: number) => on * Math.sin(t * 6 + i * 1.4);
   const dark = (base: number) => lerp(base, .8, dk) - .3 * ph * (base < .4 ? 1 : .5);
-  return <KShot t={t} id="ktoy" hh={1.6}><g transform={`translate(540,980) scale(${z}) translate(-540,-980)`}>
+  const sing = t < cr + .6; // поёт с закрытыми глазами до срыва и чуть после
+  return <KShot t={t} id="ktoy" hh={1.6}><g transform={`translate(540,1060) scale(${z}) translate(${-cx},${-cy})`}>
     <defs><linearGradient id="kHall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a0c22" /><stop offset="1" stopColor="#5a1a30" /></linearGradient>
       <linearGradient id="kGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f6dc8a" /><stop offset=".5" stopColor="#b88a2a" /><stop offset="1" stopColor="#f2d27a" /></linearGradient>
-      <radialGradient id="kSpot2" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#fff0c8" stopOpacity=".6" /><stop offset="1" stopColor="#fff0c8" stopOpacity="0" /></radialGradient></defs>
-    {/* стена зала, золотой орнамент, драпировка */}
+      <radialGradient id="kPhL" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#eaf2ff" stopOpacity=".22" /><stop offset="1" stopColor="#eaf2ff" stopOpacity="0" /></radialGradient>
+      <radialGradient id="kSpot2" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#fff0c8" stopOpacity=".7" /><stop offset="1" stopColor="#fff0c8" stopOpacity="0" /></radialGradient></defs>
     <rect x={-100} y={-100} width={1280} height={1400} fill="url(#kHall)" />
     {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M${i * 130 - 40},420 Q${i * 130 + 25},520 ${i * 130 + 90},420`} fill="#e8d8c0" opacity={.5} />)}
     {[110, 330, 540, 750, 970].map(x => <Orn key={x} x={x} y={640} s={1.1} c="#e8c060" />)}
     <rect x={-100} y={700} width={1280} height={12} fill="url(#kGold)" />
-    {/* люстры */}{[230, 850].map((x, i) => <g key={x}><line x1={x} y1={-100} x2={x} y2={470} stroke="#8a6a2a" strokeWidth={4} />
+    {[230, 850].map(x => <g key={x}><line x1={x} y1={-100} x2={x} y2={470} stroke="#8a6a2a" strokeWidth={4} />
       <path d={`M${x - 90},470 Q${x},540 ${x + 90},470Z`} fill="url(#kGold)" />{Array.from({ length: 9 }, (_, k) => <path key={k} d={`M${x - 80 + k * 20},490 l-4,${24 + (k % 3) * 14} l8,0z`} fill="#dfeaf2" opacity={.8} />)}
       {on > 0 && <circle cx={x} cy={500} r={240} fill="url(#kGl)" opacity={.6 * on} />}</g>)}
-    {/* гирлянда-бокэ */}{Array.from({ length: 22 }, (_, i) => { const x = 20 + i * 50, y = 560 + Math.sin(i * .9) * 18 + (i % 2) * 14; return <g key={i}><circle cx={x} cy={y} r={14} fill="#ffd77a" opacity={on * (.25 + .25 * Math.sin(t * 4 + i))} /><circle cx={x} cy={y} r={5} fill={on ? '#fff4c8' : '#4a3a2a'} /></g>; })}
-    {/* светодиодный экран за молодыми: «ТОЙ» в сердце → гаснет */}
-    <rect x={300} y={740} width={480} height={300} rx={10} fill={on ? '#1a0a2a' : '#050308'} stroke="url(#kGold)" strokeWidth={8} />
-    {on > 0 && <g opacity={on}>{[370, 710].map(x => <path key={x} d={`M${x},850 c-40,-30 -30,-60 -10,-60 q8,0 10,10 q2,-10 10,-10 c20,0 30,30 -10,60z`} transform={`translate(${x},850) scale(1.4) translate(${-x},-850)`} fill="#ff4a7a" opacity={.8} />)}<text x={540} y={815} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={60} fill="#fff4e0" letterSpacing={6}>ТОЙ</text></g>}
-    {/* стол молодых: молодые стоят за столом (ниже пояса скрыто скатертью) */}
-    <Fig who="groom" x={640} y={1300} s={.42} t={t} yaw={-15} seed={121} dark={dark(.15)} expr={t < off ? 'smile' : ph > .5 ? 'focus' : 'shock'} look={t < off ? [-.3, .1] : [-.5, .2]}
-      arms={ph > 0 ? [{ hand: [-40, 420], pose: 'relaxed' }, { hand: [-150, 260], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#eaf2ff', hint: [1, .2] }] : [{ hand: [-110, 400], pose: 'relaxed' }, { hand: [130, 480], pose: 'relaxed' }]} />
-    <Fig who="bride" x={450} y={1300} s={.4} t={t} yaw={15} seed={122} dark={dark(.12) - .3 * ph} expr={t < off ? 'smile' : ph > .5 ? 'smile' : 'shock'} look={t < off ? [.3, .1] : [.4, 0]}
-      arms={t < off + .2 ? [{ hand: [-60, 430], pose: 'relaxed' }, { hand: [60, 430], pose: 'relaxed' }] : [{ hand: [-30, 200], pose: 'open_palm', hint: [-1, .5] }, { hand: [60, 430], pose: 'relaxed' }]} />
-    {ph > 0 && <path d={`M${640 - 150 * .42},${1300 - 260 * .42 - 340} L${380},${1300 - 760 * .4} L${520},${1300 - 820 * .4}Z`} fill="#f4f8ff" opacity={.18 * ph} style={{ mixBlendMode: 'screen' } as any} />}
-    <g><rect x={240} y={1110} width={600} height={30} fill="#f7f1e6" /><rect x={240} y={1140} width={600} height={170} fill="#e2d6c2" /><path d={`M240,1310 ${Array.from({ length: 60 }, (_, k) => `L${240 + k * 10 + 5},1322 L${240 + k * 10 + 10},1310`).join(' ')}`} fill="#E8C060" />
-      <path d="M240,1150 Q540,1200 840,1150" stroke="#c42a3a" strokeWidth={5} fill="none" opacity={.6} /></g>
-    {/* пол-паркет + столы гостей */}<rect x={-100} y={1310} width={1280} height={700} fill="#2a1a14" />{Array.from({ length: 8 }, (_, i) => <line key={i} x1={-100} y1={1330 + i * i * 9} x2={1180} y2={1330 + i * i * 9} stroke="#3a2418" strokeWidth={3} />)}
-    {[150, 930].map((x, i) => <g key={x} transform={`translate(${x},1400) scale(1.2)`}><Dastarkhan x={0} y={0} v={i} t={t} /></g>)}
-    {/* цветные лучи */}{on > 0 && [0, 1, 2, 3].map(i => <path key={i} d={`M${150 + i * 260},-100 L${60 + i * 260 + Math.sin(t * 1.6 + i) * 160},1500 L${260 + i * 260 + Math.sin(t * 1.6 + i) * 160},1500Z`} fill={['#ff5ad1', '#ffd23a', '#5ad1ff', '#ffd23a'][i]} opacity={.1 * on} style={{ mixBlendMode: 'screen' } as any} />)}
-    {/* гости танцуют (руки вверх) → замерли */}
-    {([['g6', 620, 1700, .5], ['g4', 860, 1760, .54], ['g3', 1010, 1660, .46]] as const).map(([w, x, y, s], i) => { const u = dance(i);
-      return <Fig key={w} who={w} x={x - Math.abs(u) * 6} y={y - Math.abs(u) * 10} s={s} t={t} yaw={-20} seed={130 + i} dark={dark(.2)} expr={t < off ? 'grin' : 'shock'} look={t < off ? [0, -.2] : [-.2, -.6]} phone={ph > .3 && i !== 1 ? 1 : 0}
-        arms={t < off ? [{ hand: [-170, -60 + u * 70], pose: 'open_palm', hint: [-1, .4] }, { hand: [170, -60 - u * 70], pose: 'open_palm', hint: [1, .4] }] : ph > .3 && i !== 1 ? undefined : [{ hand: [-120, 300], pose: 'relaxed', hint: [-1, .4] }, { hand: [120, 300], pose: 'relaxed', hint: [1, .4] }]} />; })}
-    {/* общая темнота */}<rect x={-200} y={-400} width={1480} height={2600} fill="#03020a" opacity={.74 * dk} />
-    <Phones y0={1150} y1={1450} n={14} t={t} seed={61} s={ph} />
-    {/* тамада на переднем плане: тост в микрофон → микрофон умер (стучит по нему) → кричит без микрофона */}
-    <Fig who="tamada" x={250} y={1900} s={.7} t={t} yaw={25} seed={140} dark={dark(.15) - (go ? .25 : 0)} talk={t < off || go} expr={t < off ? 'grin' : go ? 'grin' : 'shock'} look={t < off ? [.4, .1] : go ? [.5, -.1] : [-.2, .6]}
-      arms={[go ? { hand: [-190, 40 + Math.sin(t * 8) * 20], pose: 'open_palm', hint: [-1, .3] } : { hand: [-150, 260 - 60 * on], pose: 'open_palm', hint: [-1, .3] },
-        { hand: [70, t < off || go ? 120 : 300 + Math.sin(t * 22) * 8], pose: 'remote_grip', hint: [1, .8], wrist: -30, item: MIC }]} />
+    {Array.from({ length: 22 }, (_, i) => { const x = 20 + i * 50, y = 560 + Math.sin(i * .9) * 18 + (i % 2) * 14; return <g key={i}><circle cx={x} cy={y} r={14} fill="#ffd77a" opacity={on * (.25 + .25 * Math.sin(t * 4 + i))} /><circle cx={x} cy={y} r={5} fill={on ? '#fff4c8' : '#4a3a2a'} /></g>; })}
+    {/* экран за сценой: «ТОЙ» в сердечках, ноты → гаснет */}
+    <rect x={250} y={740} width={580} height={330} rx={10} fill={on ? '#1a0a2a' : '#050308'} stroke="url(#kGold)" strokeWidth={8} />
+    {on > 0 && <g opacity={on}>{[330, 750].map(x => <path key={x} d={`M${x},850 c-40,-30 -30,-60 -10,-60 q8,0 10,10 q2,-10 10,-10 c20,0 30,30 -10,60z`} transform={`translate(${x},850) scale(1.4) translate(${-x},-850)`} fill="#ff4a7a" opacity={.8} />)}
+      {[0, 1, 2].map(i => { const k = (t * .8 + i * .33) % 1; return <text key={i} x={300 + i * 230} y={1040 - k * 120} fontSize={44} fill="#ffd77a" opacity={1 - k}>♪</text>; })}</g>}
+    {/* сцена-подиум */}<path d="M150,1280 L930,1280 L990,1350 L90,1350Z" fill="#3a0c22" /><rect x={90} y={1350} width={900} height={14} fill="url(#kGold)" />
+    {on > 0 && <ellipse cx={540} cy={1300} rx={260} ry={46} fill="url(#kSpot2)" opacity={on} />}
+    {/* колонки по краям сцены */}{[170, 910].map(x => <g key={x}><rect x={x - 50} y={1110} width={100} height={170} rx={8} fill="#141418" /><circle cx={x} cy={1160} r={26} fill="#2a2a30" /><circle cx={x} cy={1230} r={34} fill="#2a2a30" /><circle cx={x} cy={1230} r={12} fill="#0a0a0e" /></g>)}
+    <rect x={-200} y={-400} width={1480} height={2600} fill="#03020a" opacity={.55 * dk} />{/* зал темнеет за певцом сильнее, чем он сам */}
+    {/* певец: блестящий пиджак (блёстки), поёт с закрытыми глазами, рука к сердцу → после срыва открывает глаза и замирает */}
+    <Fig who="tamada" x={540} y={1330} s={.5} t={t} yaw={5} seed={160} dark={lerp(.12, .8, dk) - .5 * ph} talk={sing} expr={sing ? (t < off ? 'grin' : 'focus') : 'shock'} look={sing ? [0, -.3] : [-.5, .2]}
+      bs={sing && t > off ? { open: .08, brow: .4 } : realize > 0 ? { blush: realize, sweat: realize } : undefined}
+      arms={[sing ? { hand: [-60, 360 - 40 * Math.sin(t * 2)], pose: 'open_palm', hint: [-1, .3] } : { hand: [-140, 420], pose: 'open_palm', hint: [-1, .3] },
+        { hand: [55, sing ? 120 : 260], pose: 'remote_grip', hint: [1, .8], wrist: -30, item: MIC }]} />
+    {/* блёстки на пиджаке ловят свет */}{on > 0 && Array.from({ length: 14 }, (_, i) => <circle key={i} cx={540 - 50 + hash(i) * 100} cy={1330 - 500 * .5 + 120 + hash(i + 9) * 180} r={3} fill="#fff8e0" opacity={on * (.3 + .7 * Math.max(0, Math.sin(t * 9 + i * 2)))} />)}
+    {/* лучи прожекторов */}{on > 0 && [0, 1, 2, 3].map(i => <path key={i} d={`M${150 + i * 260},-100 L${60 + i * 260 + Math.sin(t * 1.6 + i) * 160},1500 L${260 + i * 260 + Math.sin(t * 1.6 + i) * 160},1500Z`} fill={['#ff5ad1', '#ffd23a', '#5ad1ff', '#ffd23a'][i]} opacity={.1 * on} style={{ mixBlendMode: 'screen' } as any} />)}
+    {/* стол молодых справа: жених хохочет после срыва, невеста закрывает рот ладонью */}
+    <Fig who="groom" x={900} y={1500} s={.4} t={t} yaw={-25} seed={121} dark={dark(.15)} expr={t < off ? 'smile' : wince ? 'grin' : 'shock'} look={[-.6, .1]} talk={wince && t < cr + 1}
+      arms={ph > 0 ? [{ hand: [-150, 260], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#eaf2ff', hint: [-1, .2] }, { hand: [120, 430], pose: 'relaxed' }] : [{ hand: [-110, 400], pose: 'relaxed' }, { hand: [130, 480], pose: 'relaxed' }]} />
+    <Fig who="bride" x={1010} y={1500} s={.38} t={t} yaw={-20} seed={122} dark={dark(.12)} expr={t < off ? 'smile' : wince ? 'smile' : 'shock'} look={[-.7, 0]}
+      arms={wince ? [{ hand: [-20, 160], pose: 'open_palm', hint: [-1, .5] }, { hand: [60, 430], pose: 'relaxed' }] : [{ hand: [-60, 430], pose: 'relaxed' }, { hand: [60, 430], pose: 'relaxed' }]} />
+    <g><rect x={800} y={1320} width={400} height={26} fill="#f7f1e6" /><rect x={800} y={1346} width={400} height={160} fill="#e2d6c2" /><path d={`M800,1506 ${Array.from({ length: 40 }, (_, k) => `L${800 + k * 10 + 5},1518 L${800 + k * 10 + 10},1506`).join(' ')}`} fill="#E8C060" /></g>
+    <rect x={-100} y={1364} width={1280} height={700} fill="#2a1a14" />{Array.from({ length: 8 }, (_, i) => <line key={i} x1={-100} y1={1380 + i * i * 9} x2={1180} y2={1380 + i * i * 9} stroke="#3a2418" strokeWidth={3} />)}
+    {/* гости танцуют у сцены → в темноте: телефоны, одна зажимает уши на срыве */}
+    {([['g6', 260, 1760, .52], ['g4', 760, 1800, .55], ['g3', 60, 1700, .46]] as const).map(([w, x, y, s], i) => { const u = dance(i); const ears = wince && i === 0;
+      return <Fig key={w} who={w} x={x - Math.abs(u) * 6} y={y - Math.abs(u) * 10} s={s} t={t} yaw={i === 1 ? -20 : 20} seed={130 + i} dark={dark(.2)} expr={t < off ? 'grin' : ears ? 'annoyed' : wince ? 'shock' : 'worried'}
+        bs={ears ? { squint: 1 } : undefined} look={t < off ? [0, -.2] : [i === 1 ? -.3 : .4, -.4]} phone={ph > .3 && !ears && i !== 1 ? 1 : 0}
+        arms={t < off ? [{ hand: [-170, -60 + u * 70], pose: 'open_palm', hint: [-1, .4] }, { hand: [170, -60 - u * 70], pose: 'open_palm', hint: [1, .4] }]
+          : ears ? [{ hand: [-95, 95], pose: 'open_palm', hint: [-1, .2] }, { hand: [95, 95], pose: 'open_palm', hint: [1, .2] }]
+          : ph > .3 && i !== 1 ? undefined : [{ hand: [-120, 300], pose: 'relaxed', hint: [-1, .4] }, { hand: [120, 300], pose: 'relaxed', hint: [1, .4] }]} />; })}
+    <rect x={-200} y={-400} width={1480} height={2600} fill="#03020a" opacity={.35 * dk} />
+    {/* в темноте певца выхватывают телефоны из зала */}{ph > 0 && <ellipse cx={540} cy={1000} rx={260} ry={420} fill="url(#kPhL)" opacity={ph} style={{ mixBlendMode: 'screen' } as any} />}
+    <Phones y0={1450} y1={1700} n={16} t={t} seed={61} s={ph} />
+    {/* срыв голоса: дрожащие «волны» от микрофона */}{wince && t < cr + .5 && [0, 1, 2].map(i => { const k = ((t - cr) * 3 + i * .33) % 1; return <path key={i} d={`M${600 + k * 90},${930 - k * 40} q14,-20 0,-40 q-14,-20 0,-40`} stroke="#ff6a6a" strokeWidth={5} fill="none" opacity={1 - k} />; })}
+  </g></KShot>; };
+
+// ── ШЫМКЕНТ v2 (2026-12-15, отзыв: «Шымкент самый слабый — рисовка недетальная»): магазин у дома ночью. Полки с товаром
+// (бутылки, банки, коробки чая, макароны, крупы, семечки на ленте), лепёшки на хлебной полке, тёмный холодильник с напитками,
+// касса, весы, терминал «НЕТ СВЯЗИ». Покупатель тычет картой в терминал → продавщица при свече и фонарике достаёт деревянные счёты.
+export const SHOP_ABACUS = 1.5;
+const Bottle: React.FC<{ x: number; y: number; h: number; col: string; lab: string; cap: string }> = ({ x, y, h, col, lab, cap }) => { const w = h * .3;
+  return <g><path d={`M${x - w / 2},${y} L${x - w / 2},${y - h * .62} Q${x - w / 2},${y - h * .78} ${x - w * .18},${y - h * .84} L${x - w * .18},${y - h * .95} L${x + w * .18},${y - h * .95} L${x + w * .18},${y - h * .84} Q${x + w / 2},${y - h * .78} ${x + w / 2},${y - h * .62} L${x + w / 2},${y}Z`} fill={col} opacity={.88} />
+    <rect x={x - w * .2} y={y - h} width={w * .4} height={h * .07} rx={2} fill={cap} /><rect x={x - w / 2} y={y - h * .5} width={w} height={h * .22} fill={lab} />
+    <rect x={x - w * .36} y={y - h * .8} width={w * .12} height={h * .7} rx={3} fill="#fff" opacity={.35} /></g>; };
+const Can: React.FC<{ x: number; y: number; c: string; c2: string }> = ({ x, y, c, c2 }) => <g><rect x={x - 17} y={y - 58} width={34} height={58} rx={5} fill={c} /><rect x={x - 17} y={y - 40} width={34} height={14} fill={c2} /><ellipse cx={x} cy={y - 58} rx={17} ry={4} fill="#c8ccd4" /><rect x={x - 12} y={y - 54} width={5} height={50} fill="#fff" opacity={.3} /></g>;
+const Box: React.FC<{ x: number; y: number; w: number; h: number; c: string; c2: string; t?: string }> = ({ x, y, w, h, c, c2, t }) => <g><rect x={x} y={y - h} width={w} height={h} fill={c} /><rect x={x + w} y={y - h + 6} width={8} height={h - 6} fill="#000" opacity={.35} />
+  <rect x={x + 4} y={y - h * .62} width={w - 8} height={h * .26} fill={c2} />{t && <text x={x + w / 2} y={y - h * .43} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={Math.min(w * .2, 20)} fill="#fff">{t}</text>}<circle cx={x + w * .5} cy={y - h * .2} r={w * .12} fill="#fff" opacity={.5} /></g>;
+const Pack: React.FC<{ x: number; y: number; c: string; win?: string }> = ({ x, y, c, win = '#e8d8a0' }) => <g><path d={`M${x - 26},${y} L${x - 30},${y - 80} Q${x},${y - 92} ${x + 30},${y - 80} L${x + 26},${y}Z`} fill={c} /><rect x={x - 16} y={y - 60} width={32} height={30} rx={4} fill={win} /><path d={`M${x - 30},${y - 80} Q${x},${y - 92} ${x + 30},${y - 80}`} stroke="#fff" strokeWidth={4} opacity={.4} fill="none" /></g>;
+const Nan: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => <g transform={`translate(${x},${y}) scale(${s})`}><ellipse rx={58} ry={20} fill="#b87a3a" /><ellipse rx={50} ry={16} fill="#d89a4a" /><ellipse rx={26} ry={8} fill="#c8843a" />
+  {Array.from({ length: 8 }, (_, i) => <circle key={i} cx={Math.cos(i * .8) * 14} cy={Math.sin(i * .8) * 4} r={2} fill="#6a4020" />)}<ellipse cx={-20} cy={-8} rx={14} ry={4} fill="#f0c07a" opacity={.6} /></g>;
+const ShopShelf: React.FC<{ y: number; row: number }> = ({ y, row }) => { const items: React.ReactNode[] = []; let x = 40;
+  const pal = [['#2a7a3a', '#e8e0c8', '#c8302a'], ['#c8302a', '#f4f0e4', '#e8e8e8'], ['#e8a020', '#2a3a8a', '#f4f0e4'], ['#3a8ac8', '#f4f4f8', '#1a4a8a'], ['#6a2a8a', '#f0d040', '#f4f0e4']];
+  for (let k = 0; x < 1030; k++) { const kind = (row * 3 + k * 7 + (k >> 1)) % 5; const p = pal[(k + row) % 5];
+    if (row === 0) { items.push(<Bottle key={k} x={x + 22} y={y} h={130 + (k % 3) * 18} col={p[0]} lab={p[1]} cap={p[2]} />); x += 50; }
+    else if (row === 1) { if (kind < 3) { items.push(<Can key={k} x={x + 18} y={y} c={p[0]} c2={p[1]} />); x += 40; } else { items.push(<Box key={k} x={x} y={y} w={70} h={110} c={p[0]} c2={p[1]} t={kind === 3 ? 'ЧАЙ' : 'КОФЕ'} />); x += 84; } }
+    else { items.push(<Pack key={k} x={x + 32} y={y} c={p[0]} win={kind % 2 ? '#f0e0b0' : '#e8c890'} />); x += 68; } }
+  return <g>{items}<rect x={20} y={y} width={1040} height={22} fill="#7a5a3a" /><rect x={20} y={y + 22} width={1040} height={10} fill="#000" opacity={.4} />
+    {Array.from({ length: 9 }, (_, i) => <g key={i}><rect x={50 + i * 112} y={y + 2} width={56} height={18} fill="#f4f0e4" /><text x={78 + i * 112} y={y + 16} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={13} fill="#c8302a">{[350, 480, 220, 790, 1200, 650, 390, 940, 280][(i + row * 2) % 9]} ₸</text></g>)}</g>; };
+export const KzShop: React.FC<ShotP> = ({ t }) => { const ab = ease(t, SHOP_ABACUS, SHOP_ABACUS + .45); const z = 1 + .05 * t; const tap = [.25, .8, 1.3].some(a => t > a && t < a + .18);
+  const fl = Math.sin(t * 13) * .5 + Math.sin(t * 7.3) * .5; const blink = Math.floor(t * 3) % 2 === 0;
+  return <KShot t={t} id="kshop" hh={1.6}><g transform={`translate(540,1100) scale(${z}) translate(-540,-1100)`}>
+    <defs><linearGradient id="kSW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a3428" /><stop offset="1" stopColor="#2a241c" /></linearGradient>
+      <linearGradient id="kCnt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8a6440" /><stop offset="1" stopColor="#4a3220" /></linearGradient>
+      <linearGradient id="kGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#9ab0c8" stopOpacity=".18" /><stop offset=".5" stopColor="#fff" stopOpacity=".05" /><stop offset="1" stopColor="#9ab0c8" stopOpacity=".2" /></linearGradient>
+      <radialGradient id="kWarm" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#ffc870" stopOpacity=".5" /><stop offset="1" stopColor="#ffc870" stopOpacity="0" /></radialGradient></defs>
+    <rect x={-100} y={-100} width={1280} height={2200} fill="url(#kSW)" />
+    {/* кафель-панель и календарь */}<rect x={-100} y={1060} width={1280} height={400} fill="#4a5a4a" />{Array.from({ length: 12 }, (_, i) => <line key={i} x1={i * 100} y1={1060} x2={i * 100} y2={1460} stroke="#3a4a3a" strokeWidth={3} />)}
+    {/* полки с товаром */}{[470, 710, 950].map((y, r) => <ShopShelf key={r} y={y} row={r} />)}
+    {/* семечки и чипсы на ленте */}<line x1={60} y1={990} x2={60} y2={1240} stroke="#c8c8cc" strokeWidth={4} />{Array.from({ length: 4 }, (_, i) => <g key={i} transform={`translate(60,${1010 + i * 58})`}><rect x={-30} y={0} width={60} height={50} rx={6} fill={['#e8c020', '#2a6ac8', '#e8c020', '#c8302a'][i]} /><circle cy={25} r={12} fill="#1a1a1a" opacity={.6} /></g>)}
+    {/* хлебная полка: лепёшки и батоны */}<rect x={130} y={1180} width={420} height={16} fill="#7a5a3a" />{[190, 300, 410, 500].map((x, i) => <Nan key={i} x={x} y={1160 - (i % 2) * 14} s={.9} />)}
+    {[0, 1, 2].map(i => <g key={i} transform={`translate(${200 + i * 120},1250) rotate(-8)`}><rect x={-60} y={-18} width={120} height={36} rx={18} fill="#c88a40" />{[-30, 0, 30].map(c => <path key={c} d={`M${c - 8},-14 l16,10`} stroke="#e8b870" strokeWidth={4} />)}</g>)}
+    {/* холодильник со стеклом: свет погас, напитки видно в отблеске */}<g transform="translate(610,1000)"><rect x={0} y={0} width={420} height={560} rx={12} fill="#d8dce2" /><rect x={16} y={60} width={388} height={480} fill="#0c1016" />
+      <rect x={16} y={14} width={388} height={36} fill="#c8302a" /><text x={210} y={40} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={26} fill="#fff" letterSpacing={4}>НАПИТКИ</text>
+      {[200, 340, 480].map((y, r) => <g key={r}>{Array.from({ length: 9 }, (_, k) => <Bottle key={k} x={40 + k * 42} y={y} h={110} col={['#2a7a3a', '#c8302a', '#e8a020', '#3a8ac8'][(k + r) % 4]} lab="#f4f0e4" cap="#e8e8e8" />)}<rect x={16} y={y} width={388} height={6} fill="#3a3e46" /></g>)}
+      <rect x={16} y={60} width={388} height={480} fill="url(#kGlass)" /><rect x={16} y={60} width={388} height={480} fill="#000" opacity={.45} /></g>
+    {/* прилавок */}<rect x={-100} y={1560} width={1280} height={600} fill="url(#kCnt)" /><rect x={-100} y={1540} width={1280} height={30} fill="#a88058" /><rect x={-100} y={1570} width={1280} height={8} fill="#000" opacity={.4} />
+    {/* продавщица за прилавком: светит телефоном, потом выкладывает счёты */}
+    <Fig who="c1" x={760} y={1980} s={.62} t={t} yaw={-30} seed={151} dark={.45} expr={t < SHOP_ABACUS - .2 ? 'worried' : 'focus'} talk={t > SHOP_ABACUS + .1 && t < SHOP_ABACUS + 1.1} look={t < SHOP_ABACUS ? [-.4, .5] : [-.5, .2]}
+      arms={[{ hand: [-60, 380], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#fff', hint: [-1, .3] }, ab > 0 ? { hand: [lerp(160, -120, ab), lerp(420, 560, ab)], pose: 'fist', hint: [1, .5] } : { hand: [140, 520], pose: 'relaxed' }]} />
+    <rect x={-100} y={1600} width={1280} height={560} fill="url(#kCnt)" /><rect x={-100} y={1590} width={1280} height={18} fill="#b89068" />
+    {/* касса, весы, банка чупа-чупсов, терминал */}
+    <g transform="translate(860,1595)"><rect x={-110} y={-120} width={220} height={120} rx={10} fill="#2a2c34" /><rect x={-90} y={-160} width={120} height={50} rx={6} fill="#1a1c22" /><rect x={-80} y={-152} width={100} height={30} fill="#0a1a10" />
+      {Array.from({ length: 12 }, (_, k) => <rect key={k} x={-96 + (k % 6) * 32} y={-100 + Math.floor(k / 6) * 34} width={26} height={26} rx={4} fill="#4a4c56" />)}</g>
+    <g transform="translate(560,1595)"><rect x={-90} y={-30} width={180} height={30} rx={6} fill="#c8ccd4" /><rect x={-80} y={-46} width={160} height={16} rx={4} fill="#e8ecf0" /><rect x={-40} y={-14} width={80} height={10} fill="#0a1a10" /></g>
+    <g transform="translate(980,1595)"><path d="M-30,0 L-34,-80 L34,-80 L30,0Z" fill="#dfeaf2" opacity={.5} />{Array.from({ length: 7 }, (_, k) => <g key={k}><line x1={-20 + k * 7} y1={-40} x2={-20 + k * 7} y2={-110 - (k % 2) * 12} stroke="#f4f0e4" strokeWidth={3} /><circle cx={-20 + k * 7} cy={-112 - (k % 2) * 12} r={11} fill={['#c8302a', '#e8a020', '#2a8a4a', '#8a2a8a'][k % 4]} /></g>)}</g>
+    {/* свечка на прилавке */}<g transform="translate(430,1595)"><rect x={-14} y={-60} width={28} height={60} fill="#f0e8d8" /><ellipse cx={0} cy={-74} rx={8} ry={18 + fl * 3} fill="#ffcc60" /><ellipse cx={0} cy={-70} rx={4} ry={9} fill="#fff4d0" /><circle cx={0} cy={-70} r={300} fill="url(#kWarm)" /></g>
+    {/* счёты — деревянные, костяшки */}{ab > 0 && <g transform={`translate(${lerp(820, 640, ab)},${lerp(1420, 1598, ab)}) rotate(${lerp(-25, -4, ab)})`}><rect x={-120} y={-120} width={240} height={120} rx={8} fill="#7a4a22" /><rect x={-108} y={-108} width={216} height={96} fill="#2a1a10" />
+      {Array.from({ length: 5 }, (_, r) => <g key={r}><line x1={-108} y1={-96 + r * 20} x2={108} y2={-96 + r * 20} stroke="#c8c8cc" strokeWidth={3} />{Array.from({ length: 10 }, (_, k) => <ellipse key={k} cx={-90 + k * 15 + (k > 6 - r ? 40 : 0)} cy={-96 + r * 20} rx={8} ry={8} fill={k === 4 || k === 5 ? '#2a1a10' : '#f0e8d8'} stroke="#8a6a4a" strokeWidth={2} />)}</g>)}</g>}
+    {/* табличка на стекле прилавка */}<g transform="translate(300,1700) rotate(-3)"><rect x={-130} y={-36} width={260} height={72} rx={6} fill="#f4f0e4" /><text x={0} y={-4} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={24} fill="#1a1a1a">ОПЛАТА ПО QR</text><text x={0} y={24} textAnchor="middle" fontFamily="Mont" fontWeight={700} fontSize={18} fill="#c8302a">и картой</text></g>
+    <rect x={-200} y={-200} width={1480} height={2400} fill="#03040a" opacity={.38} />
+    {/* покупатель на переднем плане: тычет картой в терминал */}
+    <Fig who="dad" x={200} y={2280} s={.92} t={t} yaw={35} seed={152} dark={.3} expr={t < 1.4 ? 'annoyed' : ab > .5 ? 'shock' : 'annoyed'} look={t < 1.45 ? [.4, .5] : [.6, .1]}
+      arms={[{ hand: [-90, 540], pose: 'relaxed' }, { hand: [tap ? 400 : 370, tap ? 330 : 290], pose: 'pinch', hint: [1, .4], item: <g><rect x={-36} y={-23} width={72} height={46} rx={6} fill="#1a4a8a" /><rect x={-26} y={-8} width={18} height={14} rx={2} fill="#e8c060" /><rect x={-28} y={12} width={50} height={4} fill="#c8d8f0" /></g> }]} />
+    {/* терминал в руке у прилавка: «НЕТ СВЯЗИ» мигает */}<g transform="translate(560,1540) rotate(8)"><rect x={-56} y={-120} width={112} height={180} rx={16} fill="#1e2028" /><rect x={-44} y={-106} width={88} height={64} rx={6} fill="#0a0c10" />
+      <text x={0} y={-82} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={14} fill={blink ? '#ff4a4a' : '#5a1a1a'}>НЕТ СВЯЗИ</text><text x={0} y={-60} textAnchor="middle" fontFamily="Mont" fontWeight={700} fontSize={11} fill="#8a8e96">повторите</text>
+      {Array.from({ length: 12 }, (_, k) => <rect key={k} x={-38 + (k % 3) * 28} y={-30 + Math.floor(k / 3) * 20} width={22} height={14} rx={3} fill={k === 9 ? '#c8302a' : k === 11 ? '#2a8a4a' : '#3a3e48'} />)}<circle cx={0} cy={-120} r={70} fill="#ff4a4a" opacity={blink ? .08 : 0} /></g>
   </g></KShot>; };

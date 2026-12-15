@@ -11,6 +11,11 @@ open('projects/blackout/sfx-s2-tmp.json','w').write(s)
 PY
 DUR=$(cd projects/blackout/remotion && node scripts/export-s2.mjs | grep -o "DUR [0-9.]*" | cut -d' ' -f2)
 python3 tools/sfx.py projects/blackout/sfx-s2-tmp.json -o projects/blackout/out/s2-mix.wav --duration $DUR 2>&1 | tail -3
+# лифт (Караганда) — свой микс сцены, вклеивается в общий по времени плана kzKar
+KA=$(cd projects/blackout/remotion && node -e "import('./src/s2/timeline.mjs').then(m=>console.log(m.SHOT.kzKar.a))")
+KD=$(cd projects/blackout/remotion && node -e "import('./src/s2/timeline.mjs').then(m=>console.log(m.SHOT.kzKar.b-m.SHOT.kzKar.a))")
+(cd projects/blackout/remotion && python3 scripts/lift500-audio.py $KD ../out/lift-scene.wav)
+ffmpeg -v error -y -i projects/blackout/out/s2-mix.wav -i projects/blackout/out/lift-scene.wav -filter_complex "[1:a]adelay=delays=$(python3 -c "print(int($KA*1000))"):all=1[l];[0:a][l]amix=inputs=2:normalize=0:duration=first" projects/blackout/out/s2-mix-l.wav && mv projects/blackout/out/s2-mix-l.wav projects/blackout/out/s2-mix.wav
 cd projects/blackout/remotion; mkdir -p ../render
 npx remotion render ${COMP:-S2-mute} ../render/s2-v${V:-2}-720-mute.mp4 --browser-executable=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell --concurrency=4 2>&1 | tail -2
 cd ..

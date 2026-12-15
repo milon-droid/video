@@ -41,7 +41,9 @@ export const CAP = { // v7 (2026-12-11): строго по сценарию по
   sm2: ['sum', 'Говорю, обожаю The Smiths. {У тебя хороший вкус.}'],
   n6: ['nar', 'И так было {по всему Казахстану}.'],
   pv1: ['walker', 'Тихо, тихо… {я рядом}.'], // 2026-12-15: Павлодар, парк — хозяин успокаивает пса
-  tam1: ['tamada', 'Не расходимся! {Той продолжается!}'], // 2026-12-15: Туркестан, той — микрофон умер // v20b: связка «города»
+  ty1: ['singer', '♪Ты моя {звезда}…♪'], // 2026-12-15: Туркестан, той — певец под фонограмму
+  ty2: ['singer', '{♪Звезда-а-а-а!♪}'], // живой голос после отключения
+  sh1: ['seller', 'Только {наличные}!'], // 2026-12-15: Шымкент, магазин — терминал без связи // v20b: связка «города»
   kid: ['kid', '{Мама-а-а!}'],
   tr: ['tour1', 'Excuse me… what is happening? No lights, no Wi-Fi… {is it normal?}'],
   cd: ['cond', 'Эй, парень, плату за проезд оплати, я тебе говорю! {Куда бежишь?!}'],
@@ -100,9 +102,9 @@ export const SPEC = [
   ['kzA', 2.4, [['n6', .5]], [[0, 'crowd3', .5, { dur: 2.6 }], [.2, 'murmur', .4, { dur: 2.2 }]], { clock: '20:10', net: 0, city: 'АЛМАТЫ' }],
   // 2026-12-15 порядок связки: Алматы → Астана → Шымкент → Павлодар (парк, пёс в панике) → Туркестан (той) → Караганда (лифт) → Запад
   ['kzAst', 6.4, [['wsh', .3]], [[0, 'wind', .35, { dur: 3.6 }], [.2, 'creak', .3], [.1, 'chain', .45, { dur: 2.4 }], [1.2, 'whoosh-fast-soft', .3]], { clock: '20:10', net: 0, city: 'АСТАНА' }],
-  ['term', 2.0, [], [[.25, 'terminal', .5], [1.05, 'terminal', .5], [1.85, 'terminal', .45], [.27, 'click-tap-firm', .4], [1.07, 'click-tap-firm', .4], [1.4, 'foley-fabric-slide', .3]], { clock: '20:14', net: 0, city: 'ШЫМКЕНТ' }],
+  ['term', 3.3, [['sh1', 1.75]], [[.25, 'terminal', .5], [.8, 'terminal', .5], [1.3, 'terminal', .45], [.27, 'click-tap-firm', .4], [.82, 'click-tap-firm', .4], [1.32, 'click-tap-firm', .4], [1.6, 'foley-fabric-slide', .3], [1.95, 'props-tape', .5]], { clock: '20:10', net: 0, city: 'ШЫМКЕНТ', capTop: 1700 }],
   ['kzPav', 3.8, [['pv1', 1.9]], [[0, 'wind', .2, { dur: 3.8 }], [1.05, 'hum50', .35, { dur: .25 }], [1.25, 'powerdown', .45], [1.5, 'dogBark', .6, { dur: .6 }], [2.0, 'flash', .4]], { clock: '20:10', net: 0, city: 'ПАВЛОДАР' }],
-  ['kzTur', 3.6, [['tam1', 2.0]], [[0, 'crowd3', .45, { dur: 1.35, fout: .02 }], [1.3, 'powerdown', .5], [1.6, 'murmur', .45, { dur: 2 }], [1.9, 'flash', .3]], { clock: '20:10', net: 0, city: 'ТҮРКІСТАН', capTop: 1560 }],
+  ['kzTur', 4.5, [['ty1', .05], ['ty2', 1.6]], [[0, 'toyPlay', .8, { dur: 1.27, fout: .02 }], [0, 'crowd3', .25, { dur: 1.27, fout: .02 }], [1.25, 'powerdown', .5], [1.35, 'toyReal', 1.0, { dur: 3.1 }], [1.8, 'flash', .25], [3.3, 'murmur', .45, { dur: 1.2 }]], { clock: '20:10', net: 0, city: 'ТҮРКІСТАН', capTop: 1560 }],
   ['kzKar', 15.0, [['sm1', 3.35], ['tm1', 5.1], ['sm2', 6.15]], [] /* звук сцены — свой микс scripts/lift500-audio.py */, { clock: '20:10', net: 0, city: 'ҚАРАҒАНДЫ' }],
   ['kzW', 1.6, [], [[0, 'digital-static', .5], [.6, 'digital-static', .45], [1.1, 'digital-corrupt', .35]], { clock: '20:10', net: 0, city: 'ЗАПАД' }],
   ['map1', 3.4, [], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:09', net: 0 }],
@@ -191,6 +193,7 @@ export const S2 = { // [файл, с какой секунды, длина, ус
   catHiss: ['cathisses-6541f2.mp3', 0, 2.2, 1.6], catMeow: ['cat-meow-meowing-80bb1b.mp3', 0, 1.6, 2.2], kidCry: ['child-crying-904ab8.mp3', 11, 3, 1.2],
   dish: ['breaking-big-dish-22fef5.mp3', 0, 1.4, 1.2], spark: ['electric-sparks-3e4031.mp3', 8.8, 1.6, 1.4], murmur: ['indoor-adult-murmur-couple-0b7d39.mp3', 2, 3, 1.6],
   pigeons: ['pigeons-flying-836af9.mp3', 0, 2.4, 1.2],
+  toyPlay: ['toy-playback.wav', 0, 3, 1], toyReal: ['toy-real-voice.wav', 0, 3.3, 1], // 2026-12-15 той: фонограмма и живой голос (CC0, CREDITS.md)
   // v8 (разбор п.28/29/32): разные толпы и аварии вместо одной записи 11 раз; машины на Абая; цепь люльки
   crowd2: ['140802-london-oxfordstside-r-b855dc.mp3', 20, 4, 1.5], crowd3: ['s30-05-crowd-in-a-speakeasy-during-a-raid-264984.mp3', 6, 4, 1.0],
   carPass: ['car-passing-by-32ddca.mp3', .8, 3.5, 1.3], crash2: ['s36-08-car-crash-metal-sweetener-47a669.mp3', 0, 2.2, 1.0], chain: ['chain-d13c2e.mp3', 1, 2.4, 1.1] };
