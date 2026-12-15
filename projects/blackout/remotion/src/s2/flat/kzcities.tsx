@@ -32,7 +32,7 @@ const Wins: React.FC<{ x: number; y: number; w: number; h: number; cols: number;
 // Начало — крупно люлька мойщиков у самой крыши; потом отъезд до общего плана: они на самом верху, город внизу без света.
 const TOP = 150, BASE = 1760, TX0 = 470, TX1 = 640; // главная башня в мировых координатах общего плана
 const CR = { x: 600, y: 232 }; // люлька
-export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.9, 4.7); /* 2026-12-15: сначала крик крупно, после него отъезд, потом ~2 с общий план «это Астана» */ const S = Math.pow(10, 1 - k); const px = lerp(CR.x, 540, k), py = lerp(CR.y + 4, 580, k); // в конце башня ниже плашки города — верх с люлькой виден
+export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6); /* 2026-12-15: сначала крик крупно, после него отъезд, потом ~2 с общий план «это Астана» */ const S = Math.pow(10, 1 - k); const px = lerp(CR.x, 540, k), py = lerp(CR.y + 4, 580, k); // в конце башня ниже плашки города — верх с люлькой виден
   const sw = Math.sin(t * 2.1) * 3;
   const faces = (x0: number, x1: number, top: number, cut: number, seed: number, main = false) => { const mid = x0 + (x1 - x0) * .62;
     return <g key={seed}>

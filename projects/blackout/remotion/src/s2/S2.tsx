@@ -38,11 +38,32 @@ const MAP: Record<string, React.FC<any>> = { ...MAP0,
 };
 // v8 (разбор п.27): переходы-фишки на смене места — вспышка (удар/свет) и смаз (рывок камеры), 0,2 с
 // v20b: крупная плашка города сверху (кадры «по всему Казахстану»); ЗАПАД — с рябью
+// 2026-12-15 «чтобы было продолжением»: мини-карта Казахстана в углу для всей связки городов — все города горят,
+// и каждый гаснет ровно в момент, когда в кадре выключается свет; пунктир ведёт от прошлого города к текущему
+import GEO from '../s1/geo.json';
+const KZ_D = (GEO as any).countries.find((c: any) => c.name === 'Kazakhstan').d as string;
+const KZC: Record<string, [number, number][]> = { kzA: [[896, 458]], kzAst: [[807, 264]], term: [[778, 481]], kzPav: [[896, 237]], kzTur: [[756, 457]], kzKar: [[834, 298]], kzW: [[488, 363], [480, 263], [575, 286]] };
+const KZ_ORDER = ['kzA', 'kzAst', 'term', 'kzPav', 'kzTur', 'kzKar', 'kzW'];
+const KZ_OFF: Record<string, number> = { kzA: 0, kzAst: .15, term: Kz.SHOP_OFF, kzPav: Kz.EMB_OFF, kzTur: Kz.TOY_OFF, kzKar: Kz.LIFT_CUTS[5] + Kz.LIFT_OFF, kzW: .05 };
+const MiniKz: React.FC<{ T: number }> = ({ T }) => { const sh = (SHOTS as any[]); const at = (id: string) => sh.find(s => s.id === id);
+  const cur = sh.find(s => T >= s.a && T < s.b); if (!cur || !KZ_ORDER.includes(cur.id)) return null; const ci = KZ_ORDER.indexOf(cur.id); const lt = T - cur.a;
+  const S = .36, X0 = 1050 - 1067 * S, Y0 = 400 - 161 * S; const fin = Math.min(1, (T - at('kzA').a) / .3);
+  const prev = ci > 0 ? KZC[KZ_ORDER[ci - 1]][0] : null; const here = KZC[cur.id][0]; const draw = Math.min(1, lt / .35);
+  return <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0, opacity: fin }}>
+    <g transform={`translate(${X0},${Y0}) scale(${S})`}>
+      <path d={KZ_D} fill="rgba(10,14,24,.55)" stroke="rgba(244,241,234,.75)" strokeWidth={3 / S * .4} />
+      {prev && <line x1={prev[0]} y1={prev[1]} x2={prev[0] + (here[0] - prev[0]) * draw} y2={prev[1] + (here[1] - prev[1]) * draw} stroke="#ffd77a" strokeWidth={5} strokeDasharray="14 10" opacity={.8} />}
+      {KZ_ORDER.map((id, i) => KZC[id].map(([x, y], j) => { const offAt = at(id).a + KZ_OFF[id]; const isCur = id === cur.id; const lit = T < offAt;
+        const pulse = isCur && lit ? 1 + .25 * Math.sin(T * 9) : 1; const flash = T >= offAt && T < offAt + .25 ? 1 - (T - offAt) / .25 : 0;
+        return <g key={id + j}>{lit && <circle cx={x} cy={y} r={30 * pulse} fill="#ffd77a" opacity={isCur ? .35 : .18} />}
+          <circle cx={x} cy={y} r={isCur ? 13 : 9} fill={lit ? '#ffe6a0' : '#2a2e38'} stroke={lit ? 'none' : (isCur ? '#ff5a4a' : '#555b68')} strokeWidth={4} />
+          {flash > 0 && <circle cx={x} cy={y} r={20 + 60 * (1 - flash)} fill="none" stroke="#ff5a4a" strokeWidth={6} opacity={flash} />}</g>; }))}
+    </g></svg>; };
 const CityCard: React.FC<{ name: string; t: number }> = ({ name, t }) => { const k = Math.min(1, t / .25); const west = name === 'ЗАПАД'; const j = west && Math.floor(t * 30) % 5 === 0 ? 10 : 0;
   return <div style={{ position: 'absolute', top: 250, left: 0, right: 0, textAlign: 'center', fontFamily: 'Mont', fontWeight: 900, fontSize: 120, letterSpacing: 14, color: west ? '#ff6a6a' : '#f4f1ea',
     textShadow: '0 6px 30px rgba(0,0,0,.8)', opacity: k, transform: `translate(${j}px,${(1 - k) * -30}px)` }}>{name}</div>; };
-const TRANS: Record<string, 'flash' | 'whip'> = { title: 'flash', door: 'flash', gloves: 'flash', metro: 'flash', tunnel: 'whip', doubt: 'flash', neigh: 'whip', stairs: 'whip', yard: 'whip', jet: 'flash', dogs: 'whip', shop: 'whip', ping: 'flash', trolley: 'whip', traffic: 'whip', truck: 'whip', cab: 'flash', lie: 'flash', map1: 'whip', calm: 'flash', cross: 'whip', rob: 'whip', babu: 'flash', know: 'flash' };
-const DIP_OUT: Record<string, number> = { kzKar: .9 }; const DIP_IN: Record<string, number> = { kzW: .6 };
+const TRANS: Record<string, 'flash' | 'whip'> = { title: 'flash', door: 'flash', gloves: 'flash', metro: 'flash', tunnel: 'whip', doubt: 'flash', neigh: 'whip', stairs: 'whip', yard: 'whip', jet: 'flash', dogs: 'whip', shop: 'whip', ping: 'flash', trolley: 'whip', traffic: 'whip', truck: 'whip', cab: 'flash', lie: 'flash', map1: 'whip', calm: 'flash', cross: 'whip', rob: 'whip', babu: 'flash', know: 'flash', kzAst: 'whip', term: 'whip', kzPav: 'whip', kzTur: 'whip', kzKar: 'whip' };
+const DIP_OUT: Record<string, number> = {}; const DIP_IN: Record<string, number> = {}; // 2026-12-15: без чёрных провалов — связка городов идёт без пауз
 const Trans: React.FC<{ kind: 'flash' | 'whip'; k: number }> = ({ kind, k }) => kind === 'flash'
   ? <AbsoluteFill style={{ background: '#fff8ec', opacity: (1 - k) * .85, mixBlendMode: 'screen' }} />
   : <AbsoluteFill style={{ opacity: 1 - k }}>{Array.from({ length: 14 }, (_, i) => <div key={i} style={{ position: 'absolute', left: -200, right: -200, top: i * 140 + ((i * 37) % 60), height: 40 + (i * 53) % 90, background: 'rgba(200,215,240,.22)', filter: 'blur(18px)', transform: `translateX(${(1 - k) * (i % 2 ? 300 : -300)}px)` }} />)}<AbsoluteFill style={{ background: '#05070e', opacity: .35 * (1 - k) }} /></AbsoluteFill>;
@@ -51,7 +72,7 @@ const ShotAt: React.FC<{ id: string; a: number; dur: number }> = ({ id, a, dur }
   return Comp ? <Comp t={f / fps} T={a + f / fps} dur={dur} /> : <AbsoluteFill style={{ background: '#222', color: '#fff', fontSize: 80, alignItems: 'center', justifyContent: 'center', display: 'flex' }}>{id}</AbsoluteFill>; };
 const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVideoConfig(), T = f / fps;
   const cur = (SHOTS as any[]).find(s => T >= s.a && T < s.b) || SHOTS[SHOTS.length - 1]; const ck = clockAt(T); const hud = !NO_HUD.includes(cur.id) && ck.clock && true;
-  return (<AbsoluteFill>{!['title', 'end', 'cta', 'white', 'phone', 'tour'].includes(cur.id) && <BottomShade />}{hud && <Hud t={T} clock={ck.clock} net={ck.net} flash={false} city={cur.info?.city} />}{cur.info?.city && <CityCard name={cur.info.city} t={T - cur.a} />}{cur.info?.street && <C.StreetSign k={cur.info.street} t={T - cur.a} />}
+  return (<AbsoluteFill>{!['title', 'end', 'cta', 'white', 'phone', 'tour'].includes(cur.id) && <BottomShade />}{hud && <Hud t={T} clock={ck.clock} net={ck.net} flash={false} city={cur.info?.city} />}{cur.info?.city && <CityCard name={cur.info.city} t={T - cur.a} />}<MiniKz T={T} />{cur.info?.street && <C.StreetSign k={cur.info.street} t={T - cur.a} />}
     {cur.info?.route && ROUTE_K[cur.id] && <RouteWidget k={ROUTE_K[cur.id][0] + (ROUTE_K[cur.id][1] - ROUTE_K[cur.id][0]) * Math.min(1, (T - cur.a) / (cur.b - cur.a))} t={T - cur.a} />}
     {TRANS[cur.id] && T - cur.a < .2 && <Trans kind={TRANS[cur.id]} k={(T - cur.a) / .2} />}
     {/* 2026-12-15 «плавный переход на некст сцену»: лифт уходит в темноту, следующий кадр проявляется из неё */}
