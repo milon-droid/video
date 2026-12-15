@@ -7,7 +7,7 @@ import { Person, Who } from '../../s1/rig';
 import { ShotP, Frame2, tk } from '../common2';
 import { VO_AT } from '../timeline.mjs';
 import { P, Cam, ease, lerp, clamp, handheld, InWorld, hash } from '../kit';
-import { Light, Floor, WallZ, WallX, Flight, Window, AptDoor, lum, shade } from './stairwell';
+import { Light, Floor, WallZ, WallX, Flight, Window, AptDoor, lum, shade, Q } from './stairwell';
 import { Close } from '../ShotsA2';
 import { LandingSet } from './open';
 const SBG: React.FC<{ t: number; warm: number; x?: number }> = ({ t, warm, x = 0 }) => <g style={{ filter: 'blur(9px)' }}><LandingSet c={{ x, y: -160, z: -120, f: 760, cy: 900 }} t={t} L={[{ X: 60, Y: -250, Z: 120, r: 420 * warm, k: 1.3 * warm, warm: true }, { X: -100, Y: -120, Z: 0, r: 200, k: .4 }]} /></g>;
@@ -26,7 +26,7 @@ export const Stairs4: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handhel
   return <AbsoluteFill><Frame2 bg="#000" id="st4"><g transform={`translate(${hx},${hy})`}>
     <rect width={1080} height={1920} fill="#020205" />
     {/* верхняя площадка и стена с дверями */}
-    <WallZ c={c} L={L} x0={-260} x1={260} Z={620} y0={0} top={-300} seed={5} /><AptDoor c={c} L={L} x0={-200} Z={618} no="9" col="#4a2a1c" /><AptDoor c={c} L={L} x0={110} Z={618} no="10" col="#3a2418" />
+    <WallZ c={c} L={L} x0={-260} x1={260} Z={620} y0={0} top={-300} seed={5} /><AptDoor c={c} L={L} x0={-200} Z={618} no="47" col="#4a2a1c" /><AptDoor c={c} L={L} x0={110} Z={618} no="48" col="#3a2418" />
     <Floor c={c} L={L} x0={-260} x1={260} z0={400} z1={620} Y={0} />
     {/* правая стена вдоль марша (ступенчатый низ), окно сзади-справа даёт лунный свет */}
     <WallX c={c} L={L} X={110} z0={148} z1={620} y0={144} y1={0} top={-300} />
@@ -61,8 +61,53 @@ export const Neigh: React.FC<ShotP> = ({ t, T }) => { const g = vo('gen', T, t),
   if (t < ws - .1) { const k = t - g + .1; return <AbsoluteFill><Close t={k} T={T} who="dad" expr="worried" look={[.4, -.2]} s={2.3} y={600} x={540} push={.12} key2="ngd" tw="gen" ots={null} bgEl={<SBG t={t} warm={1} x={-60} />}
     arms={[{ hand: [180, 140 + Math.sin(k * 8) * 20], pose: 'point_side', hint: [1, .2] }, { hand: [-96, 545], pose: 'relaxed' }]} />
     <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 30% 70%, rgba(255,200,120,.25) 0%, rgba(0,0,0,0) 55%)', mixBlendMode: 'screen' }} /></AbsoluteFill>; }
-  const k = t - ws + .1; const end = vo('ws', T, t) + 1.6;
+  const k = t - ws + .1; const end = vo('n5t', T, t) - .05; // v18: соседка договаривает, под «Они тоже ничего не понимали» — Нурс у щитка
   if (t < end) return <AbsoluteFill><Close t={k} T={T} who="mama" expr="worried" look={[.35, -.05]} s={2.3} y={600} x={540} push={.12} key2="ngw" tw="neib" ots={null} bgEl={<SBG t={t} warm={.7} x={60} />}
     arms={[{ hand: [-150, 140], pose: 'phone_grip', item: 'phone', hint: [-1, .4] }, { hand: [96, 545], pose: 'relaxed' }]} /></AbsoluteFill>;
   // Нурсултан смотрит на дымящийся щиток — и отводит глаза
   const kk = t - end; return <AbsoluteFill><Close t={kk} T={T} who="alish" expr="worried" look={kk < .5 ? [.45, -.25] : [-.55, .25]} s={2.3} y={620} x={520} push={.15} key2="ngn" ots={null} bgEl={<SBG t={t} warm={.6} x={80} />} /></AbsoluteFill>; };
+
+// ── v18 СПУСК (2026-12-15: «бери кадр по-другому: видны деревянные ноги и что они не спускаются»; «тёмная часть дома непонятна»):
+// камера сверху-сзади на площадке 4-го этажа (дверь 47 слева, как в глазке с.1), четверо спиной уходят вниз по маршу —
+// головы опускаются ступенька за ступенькой, фонари бьют вперёд на ступени. Пустой черноты нет: обе стены, потолок,
+// пролёт между маршами с нижним маршем и окно на межэтажной площадке.
+const stepY5 = (Z: number) => clamp((Z - 250) / 28, 0, 9) * 16 + clamp((Z - 502) / 1e3, 0, 1) * 0;
+const HER5: [Who, number, number, boolean][] = [['alik', 60, 0, true], ['beka', 140, .4, false], ['dias', 50, .8, false], ['alish', 130, 1.2, false]];
+export const Stairs5: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t, 3, 'st5');
+  const c: Cam = { x: 70, y: -270, z: -70 + ease(t, 0, 3.4) * 150, f: 900, cy: 470 };
+  const ppl = HER5.map(([w, X, d, torch], i) => { const Z = lerp(120, 560, clamp((t - d) / 3.0)); return { w, X, Z, Y: stepY5(Z), torch, i }; });
+  const L: Light[] = ppl.map(q => ({ X: q.X, Y: q.Y - 20, Z: q.Z + 120, r: q.torch ? 420 : 260, k: q.torch ? 1.6 : .9 }));
+  L.push({ X: 0, Y: 40, Z: 690, r: 380, k: .55 }, { X: 60, Y: -150, Z: 0, r: 300, k: .3 }, { X: 40, Y: -230, Z: 150 + t * 60, r: 380, k: .45 }); // луна из окна; отсвет на площадке; отсвет фонарей на потолке
+  const p = P(c);
+  return <AbsoluteFill><Frame2 bg="#000" id="st5"><g transform={`translate(${hx},${hy})`}>
+    <rect width={1080} height={1920} fill="#07080b" />
+    {/* потолок над площадкой и маршем */}
+    {Array.from({ length: 8 }, (_, i) => { const z0 = Math.max(c.z + 15, -40 + i * 92.5), z1 = -40 + (i + 1) * 92.5; return z1 > z0 ? <Q key={'ce' + i} c={c} L={L} pts={[[-240, -280, z0], [210, -280, z0], [210, -280, z1], [-240, -280, z1]]} col="#5e5a52" /> : null; })}
+    {/* дальняя стена межэтажной площадки с окном */}
+    <WallZ c={c} L={L} x0={-240} x1={210} Z={700} y0={144} top={-280} seed={7} />
+    <Window c={c} L={L} x0={-40} Z={699} y0={30} w={150} h={170} />
+    {/* левая стена: у площадки — дверь 47; ниже — стена пролёта до нижнего марша */}
+    <WallX c={c} L={L} X={-240} z0={-150} z1={250} />
+    <WallX c={c} L={L} X={-240} z0={250} z1={700} y0={304} y1={144} />
+    <AptDoor c={c} L={L} side X={-238} z0={20} no="47" col="#3b2418" x0={0} Z={0} />
+    {/* нижний марш в пролёте (уходит к нам и вниз), межэтажная площадка */}
+    <Flight c={c} L={L} x0={-240} x1={-20} z0={474} y0={160} n={9} dz={-28} dy={16} railSide={1} />
+    <Floor c={c} L={L} x0={-240} x1={210} z0={502} z1={700} Y={144} />
+    {/* правая стена вдоль марша */}
+    <WallX c={c} L={L} X={210} z0={-150} z1={250} />
+    <WallX c={c} L={L} X={210} z0={250} z1={502} y0={0} y1={144} top={-280} />
+    <WallX c={c} L={L} X={210} z0={502} z1={700} y0={144} top={-280} />
+    {/* наш марш вниз и площадка 4-го этажа */}
+    <Flight c={c} L={L} x0={-20} x1={210} z0={250} y0={0} n={9} dz={28} dy={16} railSide={-1} />
+    <Floor c={c} L={L} x0={-240} x1={210} z0={-150} z1={250} Y={0} />
+    {/* герои спиной: дальние раньше */}
+    {[...ppl].sort((a, b) => b.Z - a.Z).map(q => { const hand = p(q.X + 25, q.Y - 105, q.Z + 20), pool = p(q.X, stepY5(q.Z + 120) - 2, q.Z + 120);
+      return <g key={q.w}>
+        <path d={`M${hand[0]},${hand[1]} L${pool[0] - (q.torch ? 150 : 90) * pool[2]},${pool[1]} L${pool[0] + (q.torch ? 150 : 90) * pool[2]},${pool[1]}Z`} fill="#fff4dc" opacity={q.torch ? .16 : .09} style={{ filter: 'blur(5px)' }} />
+        <ellipse cx={pool[0]} cy={pool[1]} rx={(q.torch ? 140 : 90) * pool[2]} ry={(q.torch ? 50 : 32) * pool[2]} fill="#fff4dc" opacity={q.torch ? .32 : .16} style={{ filter: 'blur(10px)' }} />
+        <InWorld c={c} who={q.w} X={q.X} Z={q.Z} Y={q.Y} t={t} walk={1} sp={1.6} ph={q.i * .3} seed={q.i + 1} dark={.45} back rimId="rimCold" />
+      </g>; })}
+    {/* виньетка */}
+    <rect width={1080} height={1920} fill="url(#st5v)" />
+    <defs><radialGradient id="st5v" cx="50%" cy="45%" r="70%"><stop offset="55%" stopColor="#000" stopOpacity={0} /><stop offset="100%" stopColor="#000" stopOpacity={.6} /></radialGradient></defs>
+  </g></Frame2></AbsoluteFill>; };

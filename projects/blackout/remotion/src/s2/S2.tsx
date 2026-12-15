@@ -32,7 +32,7 @@ const MAP: Record<string, React.FC<any>> = { ...MAP0,
   facade2: Fl.Exit2, yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3, runner: Fl.Runner3, shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
   // 2026-12-15 v15: новое начало серии (нарезка → стук → дверь → Нурсултан), метро/тоннель, кухня-саспенс, подъезд
   cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Op.Gloves, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
-  doubt: Kt.Doubt, think: Kt.Think, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs4, neigh: Sw.Neigh,
+  doubt: Kt.Doubt, think: Kt.Think, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs5, neigh: Sw.Neigh,
   trolley: Fl.Trolley3, term: Fl.Term3, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: Fl.Cross3, rob: Fl.Rob3, babu: Fl.Babu3, run: Fl.Run3, truck: Fl.Truck3, cab: Fl.Cab3,
 };
 // v8 (разбор п.27): переходы-фишки на смене места — вспышка (удар/свет) и смаз (рывок камеры), 0,2 с

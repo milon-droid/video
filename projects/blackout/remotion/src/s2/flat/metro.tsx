@@ -90,9 +90,12 @@ export const MReact: React.FC<ShotP> = ({ t }) => { const i = Math.min(3, Math.f
   const last = i === 3; const kk = last ? t - 1.5 : k;
   return <Box t={t} id={'mr' + i} sh={[sx, sy]} hh={5}><CarBG t={t} pan={pan} />
     <g transform={`translate(540,900) scale(${1 + .08 * ease(kk, 0, last ? .5 : .5)}) translate(-540,-900)`}>
+      {/* поручни, за которые держатся: бабушка — за вертикальный, мужчина — за верхний с петлёй (кулак на поручне) */}
+      {i === 0 && <g><rect x={108} y={0} width={36} height={1920} fill="#c8ced6" /><rect x={108} y={0} width={10} height={1920} fill="#eef2f6" opacity={.8} /><rect x={136} y={0} width={8} height={1920} fill="#6a727c" opacity={.6} /></g>}
+      {i === 1 && <g><rect x={0} y={150} width={1080} height={30} fill="#c8ced6" /><rect x={0} y={150} width={1080} height={8} fill="#eef2f6" opacity={.8} />
+        <path d="M880,180 L880,232 M932,180 L932,232" stroke="#2a2c32" strokeWidth={14} /><rect x={866} y={222} width={80} height={26} rx={8} fill="#3a3c44" /></g>}
       <Person who={w} x={540} y={last ? 560 : 640} s={last ? 2.6 : 2.3} t={t} expr={e} look={lk} L={{ dark: .3 }} seed={i + 4} rimId="rimCold" lean={i === 0 ? -8 : i === 2 ? 6 : 0}
-        arms={i === 0 ? [{ hand: [-260, 140], pose: 'fist', hint: [-1, .2] }, { hand: [96, 545], pose: 'relaxed' }] : i === 1 ? [{ hand: [-90, 540], pose: 'open_palm', hint: [-1, .5] }, { hand: [96, 545], pose: 'relaxed' }] : undefined} /></g>
-    {i === 0 && <rect x={230} y={0} width={34} height={1920} fill="#d8dde4" />}
+        arms={i === 0 ? [{ hand: [-170, -140], pose: 'fist', hint: [-1, .6] }, { hand: [96, 545], pose: 'relaxed' }] : i === 1 ? [{ hand: [-90, 540], pose: 'open_palm', hint: [-1, .5] }, { hand: [170, -140], pose: 'fist', hint: [1, .6] }] : undefined} /></g>
     {i === 1 && (() => { const f = ease(k, .05, .45); return <g transform={`translate(${300 - f * 60},${1500 + f * 380}) rotate(${-20 + f * 200})`}><rect x={-45} y={-90} width={90} height={180} rx={16} fill="#121318" /><rect x={-38} y={-80} width={76} height={150} rx={10} fill="#7fb2ff" opacity={.7} /></g>; })()}
     {last && <FT mw={400} x={540} y={1560} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={30} letterSpacing={5} fill="#ffc65a" opacity={ease(kk, .1, .3)}>20:03</FT>}
   </Box>; };
@@ -106,7 +109,7 @@ export const MDark: React.FC<ShotP> = ({ t, T }) => { const off = t > .35 || (t 
     {[[190, 1300, 200], [880, 1220, 150], [520, 1350, 175]].slice(0, on).map(([x, y, a], i) => <g key={i} transform={`translate(${x},${y}) rotate(${a + Math.sin(t * 2 + i) * 4})`}>
       <path d="M0,0 L-200,-700 L200,-700Z" fill="url(#mPh)" style={{ mixBlendMode: 'screen' } as any} /><circle r={14} fill="#fff" /></g>)}
     {/* Нурсултан крупнее слева, свет снизу от своего телефона после 1.9 */}
-    <Person who="alish" x={250} y={1000} s={1.55} t={t} expr={t > 1.9 ? 'focus' : 'worried'} talk={tk('alish', T)} look={[.4, -.1]} L={{ dark: t > 1.9 ? .45 : .9 }} seed={2} rimId="rimCold"
+    <Person who="alish" x={250} y={1000} s={1.55} t={t} expr={t > 1.9 ? 'focus' : 'worried'} talk={false} look={[.4, -.1]} L={{ dark: t > 1.9 ? .45 : .9 }} seed={2} rimId="rimCold"
       arms={[{ hand: [120, 520], pose: 'phone_grip', item: 'phone', hint: [1, .5] }, { hand: [-90, 545], pose: 'relaxed' }]} />
     {t > 1.9 && <ellipse cx={330} cy={1400} rx={300} ry={500} fill="#dfe8ff" opacity={.12} style={{ filter: 'blur(40px)', mixBlendMode: 'screen' } as any} />}
   </Box>; };
@@ -139,7 +142,7 @@ export const Tunnel4: React.FC<ShotP> = ({ t, T }) => { const c = TC(t);
     {[...ppl].reverse().map((q, i) => { const hand = p(q.X + 25, -95, q.Z - 30), pool = p(q.X * .8, 0, q.Z - 140);
       return <g key={q.w}>
         {/* луч: из руки вперёд-вниз, на шпалы перед собой */}<path d={`M${hand[0]},${hand[1]} L${pool[0] - 170 * pool[2]},${pool[1]} L${pool[0] + 170 * pool[2]},${pool[1]}Z`} fill="#e8f0ff" opacity={.1} style={{ filter: 'blur(6px)' }} />
-        <InWorld c={c} who={q.w} X={q.X} Z={q.Z} t={t} walk={1} sp={1.5} ph={q.ph} seed={i + 2} dark={.55} expr={q.w === 'alish' ? 'focus' : 'worried'} talk={tk(q.w, T)} look={[0, .35]} phone={1} rimId="rimCold" />
+        <InWorld c={c} who={q.w} X={q.X} Z={q.Z} t={t} walk={1} sp={1.5} ph={q.ph} seed={i + 2} dark={.55} expr={q.w === 'alish' ? 'focus' : 'worried'} talk={false} look={[0, .35]} phone={1} rimId="rimCold" />
         <circle cx={hand[0]} cy={hand[1]} r={10 * hand[2]} fill="#fff" /></g>; })}
     <rect width={1080} height={1920} fill="#000" opacity={.15} />
   </Box>; };

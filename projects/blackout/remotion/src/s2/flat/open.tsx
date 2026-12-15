@@ -19,18 +19,20 @@ import { Light, Floor, WallZ, WallX, Flight, Window, Panel, AptDoor, lum, shade,
 const vo = (id: string, T: number, t: number) => VO_AT(id) - (T - t);
 
 // ── 1. РЕКАП С.1 живыми кадрами: новости → самолёт → тряска → грозы → город гаснет → письмо Аружан → стук → глазок (лампа искрит, тень) ──
-const REC = [1.5, 1.0, 1.3, 1.1, 1.1, 1.4, 1.3, 3.2]; // истребитель · город · КБТУ · нет сети · город гаснет · мама не отвечает · стук · глазок
+// v18 (2026-12-15, «хук с заставкой сократить до 10 секунд»): рекап 6.1 с, без отдельного клипа стука (стук — следующим кадром)
+const REC = [.8, .5, .6, .7, .7, 1.2, 1.85]; // истребитель · город · КБТУ · нет сети · город гаснет · мама не отвечает · глазок
+const CLIP = [1, 2, 3, 4, 5, 6, 8], CL0 = [0, 0, 0, 0, 0, 0, .5]; // номер клипа c*.mp4 и сдвиг начала, с
 export const Cold: React.FC<ShotP> = ({ t }) => { let a = 0; let i = 0; for (; i < REC.length - 1; i++) { if (t < a + REC[i]) break; a += REC[i]; } const k = t - a;
   const last = i === REC.length - 1; const fl = last ? 0 : 1 - ease(k, 0, .1);
   return <AbsoluteFill style={{ background: '#000' }}>
     {REC.map((d, j) => { const f0 = Math.round(REC.slice(0, j).reduce((x, y) => x + y, 0) * 30); return <Sequence key={j} from={f0} durationInFrames={Math.round(d * 30)}>
-      <AbsoluteFill style={{ transform: `scale(${j === i ? 1.02 + .025 * k : 1})`, filter: j < REC.length - 1 ? 'saturate(.8) contrast(1.05)' : undefined }}><OffthreadVideo src={staticFile(`s2/recap/c${j + 1}.mp4`)} muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill></Sequence>; })}
+      <AbsoluteFill style={{ transform: `scale(${j === i ? 1.02 + .025 * k : 1})`, filter: j < REC.length - 1 ? 'saturate(.8) contrast(1.05)' : undefined }}><OffthreadVideo src={staticFile(`s2/recap/c${CLIP[j]}.mp4`)} startFrom={Math.round(CL0[j] * 30)} muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill></Sequence>; })}
     <AbsoluteFill style={{ background: '#fff6e4', opacity: fl * .45, mixBlendMode: 'screen' }} />
   </AbsoluteFill>; };
 
 // ── 2. СТУК: на каждый удар — лицо (Бека, Диас, Алихан) в свете фонаря; потом закрытая дверь, голос из-за неё ──
 const FACES: [Who, [number, number]][] = [['beka', [.45, -.05]], ['dias', [-.4, 0]], ['alik', [.35, .05]]];
-export const Knock: React.FC<ShotP> = ({ t, T, dur }) => { const HITS = [.05, .6, 1.15];
+export const Knock: React.FC<ShotP> = ({ t, T, dur }) => { const HITS = [.05, .45, .85]; // v18: короче, только лица
   const i = HITS.filter(h => h <= t).length - 1;
   if (t < 1.65 && i >= 0) { const [w, lk] = FACES[i]; const k = t - HITS[i]; const sh = Math.max(0, 1 - k * 7);
     return <AbsoluteFill style={{ transform: `translate(${Math.sin(t * 90) * 14 * sh}px,${Math.cos(t * 70) * 9 * sh}px)` }}>
@@ -87,7 +89,8 @@ export const LandingSet: React.FC<{ c: Cam; L: Light[]; t: number; neighbor?: nu
 export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t, 4, 'dr'); const br = Math.sin(t * 7.5);
   const c: Cam = { ...DOORCAM, z: DOORCAM.z + ease(t, .2, 3) * 40 };
   const beam = { X: lerp(-10, -25, ease(t, 0, 1)), Y: -120, Z: 40 };
-  const L: Light[] = [{ X: beam.X, Y: -110, Z: beam.Z, r: 360, k: 1.4, warm: true }, { X: 20, Y: -120, Z: -100, r: 600, k: .7 }, { X: 150, Y: 70, Z: 420, r: 260, k: .45 }];
+  // v18 («свет горит, когда открыл дверь»): света в подъезде нет — только фонарь Беки из-за камеры, пятно на Нурсе; потолок и дальняя стена почти в темноте
+  const L: Light[] = [{ X: beam.X, Y: -70, Z: beam.Z - 10, r: 230, k: 1.25 }, { X: 0, Y: -90, Z: -140, r: 260, k: .25 }];
   const p = P(c); const nurs = p(-20, 0, 35);
   return <AbsoluteFill><Frame2 bg="#000" id="dr"><g transform={`translate(${hx},${hy})`}>
     <LandingSet c={c} L={L} t={t} />
@@ -112,7 +115,7 @@ export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t
 
 // ── 4. ЗНАКОМСТВО (выбран вариант D): Нурсултан в дверях, справа сверху прилетает наклейка с пластырем — как у героев с.1 ──
 export const Tag8: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: -10, y: -150, z: -150 + ease(t, 0, 3.4) * 40, f: 900, cy: 960 }; const [hx, hy] = handheld(t, 2.5, 'tg8');
-  const L: Light[] = [{ X: -20, Y: -200, Z: 40, r: 320, k: 1.4, warm: true }, { X: 150, Y: 70, Z: 420, r: 260, k: .4 }];
+  const L: Light[] = [{ X: -20, Y: -70, Z: 30, r: 230, k: 1.25 }, { X: 0, Y: -90, Z: -140, r: 260, k: .25 }]; // v18: только фонарь Беки
   const k = ease(t, .3, .55);
   return <AbsoluteFill><Frame2 bg="#000" id="tg"><g transform={`translate(${hx},${hy})`}><LandingSet c={c} L={L} t={t} />
     <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr={tk('dias', T) ? 'worried' : 'focus'} talk={tk('alish', T)} look={tk('dias', T) ? [.25, .12] : [0, .05]} dark={.25} seed={3} rimId="rimCold"

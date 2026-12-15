@@ -225,7 +225,8 @@ const FACE = ['skin', 'hair', 'hair2', 'iris', 'sw', 'jaw', 'glasses', 'vline', 
 export const swapNB = () => { const b: any = LOOKS.beka, n: any = LOOKS.alish; const fb: any = {}, fn: any = {}; FACE.forEach((k) => { fb[k] = b[k]; fn[k] = n[k]; });
   for (const w of ['alish', 'nurP', 'nurPb'] as Who[]) { const o: any = LOOKS[w]; FACE.forEach((k) => { o[k] = fb[k]; }); o.hairAs = 'beka'; delete (DBH as any)[w]; }
   FACE.forEach((k) => { b[k] = fn[k]; }); b.hairAs = undefined; DBH.beka = 'a:nshort09'; };
-try { if ((getInputProps() as any)?.swapNB) swapNB(); } catch { /* студия без props */ }
+// 2026-12-15: пользователь выбрал обмен («давай поменяем всё-таки») — включён во всём сериале; старый вид — inputProps.noSwap
+try { if (!(getInputProps() as any)?.noSwap) swapNB(); } catch { swapNB(); }
 // линия кончиков прядей: точки [x,y], y больше — кончик
 const tipLine = (pts: number[][], o: number) => { let d = ''; for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; const tip = y1 > y0; d += ` Q${(x0 + x1) / 2 + (tip ? 5 : -2) + o},${(y0 + y1) / 2 + (tip ? 5 : -3)} ${x1 + (i < pts.length - 1 ? o : 0)},${y1}`; } return d; };
 // ── v16: «волосы как у корейцев — опрятные»: новый способ — купол с объёмным градиентом, блик-кольцо (angel ring) по макушке,
@@ -565,7 +566,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
       </Cel>
       {!backView && <Face who={who} t={t} expr={expr} talk={talk} hx={hx} look={look} seed={seed} lt={lt} glare={glare} uid={uid} bs={bs} />}
       {backView ? <g>{/* V7g вид сзади: затылок волосами, поверх — та же причёска героя, отражённая (контур, пряди, блики как спереди) */}
-        <Cel id={uid + 'nape'} lt={{ ...lt, lit: (q: string) => mix(lt.lit(q), lt.sh(q), .6 * lt.d) }} c={P.hair} off={8} d={who === 'beka' ? 'M-90,14 Q-100,-118 0,-132 Q100,-118 90,14 Q84,58 50,74 Q0,84 -50,74 Q-84,58 -90,14Z' : 'M-96,10 Q-106,-124 0,-140 Q106,-124 96,10 Q90,62 52,82 Q0,94 -52,82 Q-90,62 -96,10Z'} />
+        <Cel id={uid + 'nape'} lt={{ ...lt, lit: (q: string) => mix(lt.lit(q), lt.sh(q), .6 * lt.d) }} c={P.hair} off={8} d={(P.hairAs || who) === 'beka' ? 'M-90,14 Q-100,-118 0,-132 Q100,-118 90,14 Q84,58 50,74 Q0,84 -50,74 Q-84,58 -90,14Z' : 'M-96,10 Q-106,-124 0,-140 Q106,-124 96,10 Q90,62 52,82 Q0,94 -52,82 Q-90,62 -96,10Z'} />
         <g transform="scale(-1,1)"><Hair who={who} lt={lt} hx={-hx} uid={uid + 'f'} hv={hv} dbh={dbh} /></g></g>
         : <Hair who={who} lt={lt} hx={hx} uid={uid + 'f'} hv={hv} dbh={dbh} />}
       {P.hat === 'beanie' && <g transform={`translate(${hx * 10},${backView ? -20 : -46})`}>{/* с.2: вязаная шапка с отворотом */}
