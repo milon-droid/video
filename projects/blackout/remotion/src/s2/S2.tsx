@@ -42,6 +42,7 @@ const CityCard: React.FC<{ name: string; t: number }> = ({ name, t }) => { const
   return <div style={{ position: 'absolute', top: 250, left: 0, right: 0, textAlign: 'center', fontFamily: 'Mont', fontWeight: 900, fontSize: 120, letterSpacing: 14, color: west ? '#ff6a6a' : '#f4f1ea',
     textShadow: '0 6px 30px rgba(0,0,0,.8)', opacity: k, transform: `translate(${j}px,${(1 - k) * -30}px)` }}>{name}</div>; };
 const TRANS: Record<string, 'flash' | 'whip'> = { title: 'flash', door: 'flash', gloves: 'flash', metro: 'flash', tunnel: 'whip', doubt: 'flash', neigh: 'whip', stairs: 'whip', yard: 'whip', jet: 'flash', dogs: 'whip', shop: 'whip', ping: 'flash', trolley: 'whip', traffic: 'whip', truck: 'whip', cab: 'flash', lie: 'flash', map1: 'whip', calm: 'flash', cross: 'whip', rob: 'whip', babu: 'flash', know: 'flash' };
+const DIP_OUT: Record<string, number> = { kzKar: .9 }; const DIP_IN: Record<string, number> = { kzTur: .6 };
 const Trans: React.FC<{ kind: 'flash' | 'whip'; k: number }> = ({ kind, k }) => kind === 'flash'
   ? <AbsoluteFill style={{ background: '#fff8ec', opacity: (1 - k) * .85, mixBlendMode: 'screen' }} />
   : <AbsoluteFill style={{ opacity: 1 - k }}>{Array.from({ length: 14 }, (_, i) => <div key={i} style={{ position: 'absolute', left: -200, right: -200, top: i * 140 + ((i * 37) % 60), height: 40 + (i * 53) % 90, background: 'rgba(200,215,240,.22)', filter: 'blur(18px)', transform: `translateX(${(1 - k) * (i % 2 ? 300 : -300)}px)` }} />)}<AbsoluteFill style={{ background: '#05070e', opacity: .35 * (1 - k) }} /></AbsoluteFill>;
@@ -52,7 +53,10 @@ const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVide
   const cur = (SHOTS as any[]).find(s => T >= s.a && T < s.b) || SHOTS[SHOTS.length - 1]; const ck = clockAt(T); const hud = !NO_HUD.includes(cur.id) && ck.clock && true;
   return (<AbsoluteFill>{!['title', 'end', 'cta', 'white', 'phone', 'tour'].includes(cur.id) && <BottomShade />}{hud && <Hud t={T} clock={ck.clock} net={ck.net} flash={false} city={cur.info?.city} />}{cur.info?.city && <CityCard name={cur.info.city} t={T - cur.a} />}{cur.info?.street && <C.StreetSign k={cur.info.street} t={T - cur.a} />}
     {cur.info?.route && ROUTE_K[cur.id] && <RouteWidget k={ROUTE_K[cur.id][0] + (ROUTE_K[cur.id][1] - ROUTE_K[cur.id][0]) * Math.min(1, (T - cur.a) / (cur.b - cur.a))} t={T - cur.a} />}
-    {TRANS[cur.id] && T - cur.a < .2 && <Trans kind={TRANS[cur.id]} k={(T - cur.a) / .2} />}<Captions t={T} caps={CAPS as any} top={cur.info?.capTop ?? (cur.id === 'phone' ? 1700 : 1330)} /><Post t={T} /></AbsoluteFill>); };
+    {TRANS[cur.id] && T - cur.a < .2 && <Trans kind={TRANS[cur.id]} k={(T - cur.a) / .2} />}
+    {/* 2026-12-15 «плавный переход на некст сцену»: лифт уходит в темноту, следующий кадр проявляется из неё */}
+    {DIP_OUT[cur.id] && cur.b - T < DIP_OUT[cur.id] && <AbsoluteFill style={{ background: '#000', opacity: 1 - (cur.b - T) / DIP_OUT[cur.id] }} />}
+    {DIP_IN[cur.id] && T - cur.a < DIP_IN[cur.id] && <AbsoluteFill style={{ background: '#000', opacity: 1 - (T - cur.a) / DIP_IN[cur.id] }} />}<Captions t={T} caps={CAPS as any} top={cur.info?.capTop ?? (cur.id === 'phone' ? 1700 : 1330)} /><Post t={T} /></AbsoluteFill>); };
 export const S2: React.FC<{ audio?: boolean; look?: '3d' | '25' }> = ({ audio = true, look = '3d' }) => { const { fps, width } = useVideoConfig(); LIP.fn = mouth; MODE.v = look;
   return (<AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}><div style={{ position: 'absolute', width: 1080, height: 1920, transform: `scale(${width / 1080})`, transformOrigin: '0 0', overflow: 'hidden' }}>
     {(SHOTS as any[]).map(s => <Sequence key={s.id} name={s.id} from={Math.round(s.a * fps)} durationInFrames={Math.max(1, Math.round((s.b - s.a) * fps))}><ShotAt id={s.id} a={Math.round(s.a * fps) / fps} dur={s.b - s.a} /></Sequence>)}

@@ -30,7 +30,7 @@ const Wins: React.FC<{ x: number; y: number; w: number; h: number; cols: number;
 // Начало — крупно люлька мойщиков у самой крыши; потом отъезд до общего плана: они на самом верху, город внизу без света.
 const TOP = 150, BASE = 1760, TX0 = 470, TX1 = 640; // главная башня в мировых координатах общего плана
 const CR = { x: 600, y: 232 }; // люлька
-export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 1.15, 3.1); const S = Math.pow(10, 1 - k); const px = lerp(CR.x, 540, k), py = lerp(CR.y + 4, 580, k); // в конце башня ниже плашки города — верх с люлькой виден
+export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.9, 4.7); /* 2026-12-15: сначала крик крупно, после него отъезд, потом ~2 с общий план «это Астана» */ const S = Math.pow(10, 1 - k); const px = lerp(CR.x, 540, k), py = lerp(CR.y + 4, 580, k); // в конце башня ниже плашки города — верх с люлькой виден
   const sw = Math.sin(t * 2.1) * 3;
   const faces = (x0: number, x1: number, top: number, cut: number, seed: number, main = false) => { const mid = x0 + (x1 - x0) * .62;
     return <g key={seed}>
@@ -92,7 +92,7 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 1.15, 3.
 export const LIFT_CUTS = [0, 2.0, 3.2, 4.8, 6.0, 9.6, 99];
 // 2026-12-15 v3 (отзыв): разговор — в едущем лифте при свете; после «…хороший вкус» общий план: Том смущается →
 // свет гаснет → лифт резко встаёт, героев по инерции качает → музыка и гул лифта обрываются, в глазах ужас.
-export const LIFT_OFF = 1.3; // от начала последнего плана
+export const LIFT_OFF = 1.9; // от начала последнего плана
 const VD = (id: string) => (VO_DUR as any)[id] ?? 1.2;
 const LiftBox: React.FC<{ close?: number; on?: number; emg?: number; floor?: string }> = ({ close = 0, on = 0, emg = 1, floor = '– –' }) => <g>
   <defs><linearGradient id="kWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3A2414" /><stop offset=".5" stopColor="#5A3820" /><stop offset="1" stopColor="#32200F" /></linearGradient>
@@ -125,7 +125,7 @@ export const KzLift: React.FC<ShotP> = ({ t }) => { const c = LIFT_CUTS; const s
     {sh === 2 && <g><LiftBox close={1} on={1} emg={0} />{SUM({ expr: 'smile', talk: lt > .15 && lt < .15 + VD('sm1'), look: [.7, 0], hx: .25 })}</g>}
     {sh === 3 && <g>{/* Том снимает наушник: «Простите?» */}
       <LiftBox close={1} on={1} emg={0} /><Fig who="tom" x={560} y={3480} s={2.6} t={t} seed={12} dark={.15} expr="focus" talk={lt > .3 && lt < .3 + VD('tm1')} look={[-.7, 0]} hx={-.25}
-        arms={[undefined, { hand: [lerp(170, 150, ease(lt, 0, .4)), lerp(330, 40, ease(lt, 0, .4))], pose: 'open_palm', hint: [1, .6] }]} /></g>}
+        bs={{ phonesLift: ease(lt, .1, .35) }} arms={[undefined, { hand: [lerp(175, 205, ease(lt, .1, .35)), lerp(330, -20, ease(lt, 0, .3))], pose: 'fist', hint: [1, .7] }]} /></g>}
     {sh === 4 && <g><LiftBox close={1} on={1} emg={0} />{SUM({ expr: 'smile', talk: lt > .15 && lt < .15 + VD('sm2'), look: [.7, 0], hx: .25 })}</g>}
     {sh >= 5 && (() => { const off = LIFT_OFF; const fl = lt < off ? 1 : lt < off + .22 ? (Math.floor(lt * 30) % 3 ? 0 : 1) : 0;
       const j = lt - off - .22; const box = j > 0 && j < .6 ? Math.sin(j * 38) * 16 * (1 - j / .6) : 0; // кабину дёрнуло
@@ -135,10 +135,10 @@ export const KzLift: React.FC<ShotP> = ({ t }) => { const c = LIFT_CUTS; const s
         <LiftBox on={fl} emg={emg} floor={fl ? '6' : '– –'} />
         <g transform={`translate(0,${iner})`}><Fig who="sum" x={330} y={1840} s={.92} t={t} yaw={10} seed={11} dark={.2} lean={iner * .15}
           expr={fear ? 'shock' : 'smile'} look={fear ? [lerp(.6, -.2, ease(j, .1, .5)), -.7] : [.7, 0]}
-          arms={fear ? [{ hand: [-150, 285], pose: 'open_palm', hint: [-1, .3] }, { hand: [60, 600], pose: 'relaxed' }] : [{ hand: [-40, 560], pose: 'relaxed' }, { hand: [60, 600], pose: 'relaxed' }]} /></g>
+          arms={fear ? [{ hand: [-112, 300], pose: 'fist', hint: [-.3, 1] }, { hand: [60, 600], pose: 'relaxed' }] : [{ hand: [-40, 560], pose: 'relaxed' }, { hand: [60, 600], pose: 'relaxed' }]} /></g>
         <g transform={`translate(0,${iner * 1.15})`}><Fig who="tom" x={770} y={1860} s={.96} t={t} yaw={-10} seed={12} dark={.2} lean={iner * .18} noTorch phone={fear ? 1 : 0}
           expr={fear ? 'shock' : 'smile'} bs={fear ? undefined : { blush: ease(lt, 0, .5) }} look={fear ? [lerp(-.5, .1, ease(j, .1, .6)), -.7] : [-.3, .6]}
-          arms={fear ? undefined : [{ hand: [-118, 20], pose: 'open_palm', hint: [-1, -.6] }, { hand: [60, 600], pose: 'relaxed' }]} /></g>
+          arms={fear ? [undefined, { hand: [122, 310], pose: 'fist', hint: [.3, 1] }] : [{ hand: [-70, 110], pose: 'open_palm', hint: [-1, -.3], behind: true } as any, { hand: [60, 600], pose: 'relaxed' }]} /></g>
       </g>; })()}
   </KShot>; };
 

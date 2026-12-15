@@ -1,0 +1,4 @@
+{"roles": {"sum": {"voice": "masha", "lang": "ru", "speed": 0.95}, "sum2": {"voice": "sveta", "lang": "ru", "speed": 0.95}, "tom": {"voice": "dima", "lang": "ru", "speed": 1.0}},
+ "lines": [{"id": "sm1-masha", "role": "sum", "text": "Обожаю Смитс."}, {"id": "sm2-masha", "role": "sum", "text": "Говорю, обожаю Смитс. У тебя хороший вкус."},
+  {"id": "sm1-sveta", "role": "sum2", "text": "Обожаю Смитс."}, {"id": "sm2-sveta", "role": "sum2", "text": "Говорю, обожаю Смитс. У тебя хороший вкус."},
+  {"id": "tm1-dima", "role": "tom", "text": "Простите?"}]}

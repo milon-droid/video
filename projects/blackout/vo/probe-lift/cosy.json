@@ -1,0 +1,38 @@
+{
+ "roles": {
+  "sum": {
+   "ref_wav": "assets/voices/qwen-ref/sum.wav",
+   "ref": "Слушай, а у тебя хороший вкус в музыке."
+  },
+  "tom": {
+   "ref_wav": "assets/voices/qwen-ref/tom.wav",
+   "ref": "Простите, я не расслышал, что вы сказали."
+  },
+  "man2": {
+   "ref_wav": "assets/voices/qwen-ref/man2.wav",
+   "ref": "Эй, помогите нам!"
+  }
+ },
+ "lines": [
+  {
+   "id": "sm1",
+   "role": "sum",
+   "text": "Обожаю Смитс."
+  },
+  {
+   "id": "tm1",
+   "role": "tom",
+   "text": "Простите?"
+  },
+  {
+   "id": "sm2",
+   "role": "sum",
+   "text": "Говорю, обожаю Смитс. У тебя хороший вкус."
+  },
+  {
+   "id": "wsh",
+   "role": "man2",
+   "text": "Эй! Снимите нас кто-нибудь!"
+  }
+ ]
+}

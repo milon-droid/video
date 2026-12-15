@@ -21,12 +21,12 @@ def lp(x, hi): return sosfilt(butter(4, hi, 'lowpass', fs=SR, output='sos'), x)
 db = lambda d: 10 ** (d / 20)
 t = np.arange(len(mix)) / SR
 # v3 (2026-12-15): разговор в едущем лифте, потом общий план 9.6 с: свет гаснет в 9.6+1.3, рывок, всё обрывается
-OFF = 9.6 + 1.3; STOP = OFF + .22
+OFF = 9.6 + 1.9; STOP = OFF + .22
 # 1) лифт едет: мотор и гул — до остановки, потом тишина, тихий гул аварийной лампы
 ride = lp(np.random.randn(len(mix)), 180) * 2.2 + .25 * np.sin(2 * np.pi * 96 * t)
 ride *= np.clip((STOP + .05 - t) / .08, 0, 1); put(ride, 0, db(-24))
 hum = .5 * np.sin(2 * np.pi * 50 * t) + .25 * np.sin(2 * np.pi * 100 * t) + .1 * np.sin(2 * np.pi * 150 * t)
-hum *= np.clip((t - STOP - 1.0) / .4, 0, 1); put(hum, 0, db(-40))
+hum *= np.clip((t - STOP - 1.0) / .4, 0, 1) * np.clip((dur - t) / .9, 0, 1); put(hum, 0, db(-40))  # затихает в переход
 # 2) мигание, отключение, рывок и стоп
 sw = load(LIB / 'sfx-kit/sounds/mechanical/mechanical-switch-light.wav')
 for k in (0, .07, .14): put(sw, OFF + k, db(-8))

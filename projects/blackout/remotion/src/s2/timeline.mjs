@@ -96,9 +96,9 @@ export const SPEC = [
   ['facade2', 2.0, [], [[0, 'oc-DOORMetl_HatchOpen_OS_01', .4], [.2, 'wind', .2, { dur: 3 }], [.4, 'steps', .4, { dur: 2.5 }], [1.0, 'crowd2', .2, { dur: 2 }]], { clock: '20:10', net: 0 }],
   // v20b «по всему Казахстану»: толпа в Алматы → Астана (мойщики в люльке) → Шымкент (мёртвый терминал) → ЗАПАД (шипение, связи нет)
   ['kzA', 2.4, [['n6', .5]], [[0, 'crowd3', .5, { dur: 2.6 }], [.2, 'murmur', .4, { dur: 2.2 }]], { clock: '20:10', net: 0, city: 'АЛМАТЫ' }],
-  ['kzAst', 3.4, [['wsh', .3]], [[0, 'wind', .35, { dur: 3.6 }], [.2, 'creak', .3], [.1, 'chain', .45, { dur: 2.4 }], [1.2, 'whoosh-fast-soft', .3]], { clock: '20:10', net: 0, city: 'АСТАНА' }],
   ['term', 2.0, [], [[.25, 'terminal', .5], [1.05, 'terminal', .5], [1.85, 'terminal', .45], [.27, 'click-tap-firm', .4], [1.07, 'click-tap-firm', .4], [1.4, 'foley-fabric-slide', .3]], { clock: '20:14', net: 0}],
-  ['kzKar', 13.4, [['sm1', 3.35], ['tm1', 5.1], ['sm2', 6.15]], [] /* звук сцены — свой микс scripts/lift500-audio.py */, { clock: '20:10', net: 0, city: 'ҚАРАҒАНДЫ' }],
+  ['kzAst', 6.4, [['wsh', .3]], [[0, 'wind', .35, { dur: 3.6 }], [.2, 'creak', .3], [.1, 'chain', .45, { dur: 2.4 }], [1.2, 'whoosh-fast-soft', .3]], { clock: '20:10', net: 0, city: 'АСТАНА' }],
+  ['kzKar', 15.0, [['sm1', 3.35], ['tm1', 5.1], ['sm2', 6.15]], [] /* звук сцены — свой микс scripts/lift500-audio.py */, { clock: '20:10', net: 0, city: 'ҚАРАҒАНДЫ' }],
   ['kzTur', 1.5, [], [[0, 'kettle', .3, { dur: 1.6 }]], { clock: '20:10', net: 0, city: 'ТҮРКІСТАН' }],
   ['kzPav', 1.8, [], [[.2, 'crowd', .25, { dur: 1.4 }], [.1, 'dogBark', .7, { dur: 1.6 }], [.5, 'pigeons', .5, { dur: 1.2 }]], { clock: '20:10', net: 0, city: 'ПАВЛОДАР' }],
   ['kzW', 1.6, [], [[0, 'digital-static', .5], [.6, 'digital-static', .45], [1.1, 'digital-corrupt', .35]], { clock: '20:10', net: 0, city: 'ЗАПАД' }],
