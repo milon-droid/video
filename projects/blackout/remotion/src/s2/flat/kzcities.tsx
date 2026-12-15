@@ -84,34 +84,51 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 1.15, 3.
 // v20e (отзыв: «почему на здания перешёл — лучше бытовые примеры, как терминал в Шымкенте»): Астана — здание с мойщиками,
 // остальные города — бытовые сценки без наших героев. Шымкент — терминал (кадр серии term).
 
-// ── ҚАРАҒАНДЫ: застряли в лифте — кабина, кнопки мёртвые, мигает только «вызов диспетчера», свет — телефон
-export const KzLift: React.FC<ShotP> = ({ t }) => { const bang = t > .7 && t < 1.1 ? Math.sin((t - .7) * 60) * 6 : 0; const blink = Math.floor(t * 4) % 2;
-  return <KShot t={t} id="klift" hh={2.5}><g transform={`translate(${bang},0)`}>
-    <defs><linearGradient id="kSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#2a2e36" /><stop offset=".5" stopColor="#4a505c" /><stop offset="1" stopColor="#22262e" /></linearGradient>
-      <linearGradient id="kSteelL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#14161c" /><stop offset="1" stopColor="#2e323a" /></linearGradient>
-      <radialGradient id="kPh" cx=".55" cy=".35" r=".6"><stop offset="0" stopColor="#fff4dc" stopOpacity=".55" /><stop offset="1" stopColor="#fff4dc" stopOpacity="0" /></radialGradient></defs>
-    {/* кабина: задняя стена со шлифовкой, боковые в перспективе, пол, потолок с мёртвой лампой */}
-    <rect width={1080} height={1920} fill="#0a0b0e" />
-    <path d="M220,300 L860,300 L860,1560 L220,1560Z" fill="url(#kSteel)" />
-    {Array.from({ length: 60 }, (_, i) => <line key={i} x1={220 + i * 10.7} y1={300} x2={220 + i * 10.7} y2={1560} stroke="#fff" strokeWidth={1} opacity={.03 + (i % 3) * .015} />)}
-    <path d="M0,80 L220,300 L220,1560 L0,1840Z" fill="url(#kSteelL)" /><path d="M1080,80 L860,300 L860,1560 L1080,1840Z" fill="url(#kSteelL)" transform="matrix(-1 0 0 1 1080 0) translate(0,0)" />
-    <path d="M0,80 L1080,80 L860,300 L220,300Z" fill="#1a1c22" /><rect x={420} y={150} width={240} height={60} rx={10} fill="#2a2c32" /><rect x={430} y={160} width={220} height={40} rx={8} fill="#3a3c44" />
-    <path d="M0,1840 L220,1560 L860,1560 L1080,1840 L1080,1920 L0,1920Z" fill="#1c1a18" />{Array.from({ length: 7 }, (_, i) => <line key={i} x1={220 - i * 31} y1={1560 + i * 40} x2={860 + i * 31} y2={1560 + i * 40} stroke="#2a2622" strokeWidth={3} />)}
-    {/* закрытые двери лифта со щелью, табло этажа мёртвое; панель кнопок справа на задней стене, мигает только «вызов» */}
-    <rect x={300} y={360} width={440} height={1200} fill="#2a2e36" /><rect x={300} y={360} width={218} height={1200} fill="url(#kSteel)" /><rect x={522} y={360} width={218} height={1200} fill="url(#kSteel)" />
-    <rect x={518} y={360} width={4} height={1200} fill="#050608" /><rect x={290} y={350} width={460} height={14} fill="#5a606c" /><rect x={286} y={350} width={14} height={1210} fill="#5a606c" /><rect x={740} y={350} width={14} height={1210} fill="#5a606c" />
-    <rect x={460} y={318} width={120} height={28} rx={4} fill="#0a0a0c" /><text x={520} y={340} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={24} fill="#3a1a14">– –</text>
-    <g transform="translate(790,820)"><rect x={-34} y={0} width={68} height={330} rx={8} fill="#1a1c22" stroke="#8a909c" strokeWidth={3} />
-      {Array.from({ length: 10 }, (_, i) => <g key={i}><circle cx={-14 + (i % 2) * 28} cy={30 + Math.floor(i / 2) * 44} r={11} fill="#3a3e46" stroke="#6a707c" strokeWidth={2} />
-        <text x={-14 + (i % 2) * 28} y={35 + Math.floor(i / 2) * 44} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={11} fill="#8a909c">{i + 1}</text></g>)}
-      <circle cx={0} cy={292} r={16} fill={blink ? '#e8b020' : '#5a4010'} /><circle cx={0} cy={292} r={blink ? 40 : 0} fill="url(#kGl)" opacity={.6} /></g>
-    <rect x={230} y={1100} width={620} height={16} rx={8} fill="#8a909c" /><rect x={230} y={1100} width={620} height={5} rx={3} fill="#d8dce4" opacity={.6} />
-    {/* люди: мужчина жмёт «вызов» и стучит, женщина светит телефоном, бабушка сидит на сумке */}
-    <Fig who="c4" x={420} y={1800} s={.95} t={t} back={false} yaw={-25} seed={81} dark={.35} phone={1} look={[.2, -.2]} />
-    <Fig who="dad" x={640} y={1880} s={1.0} t={t} yaw={-50} seed={82} dark={.3} expr="annoyed" talk arms={[{ hand: [150, -560], pose: 'point_side', hint: [1, -.2] }]} />
-    <Fig who="babu" x={190} y={1840} s={.85} t={t} pose="sit" yaw={20} seed={83} dark={.35} expr="sad" />
-    <ellipse cx={600} cy={900} rx={520} ry={700} fill="url(#kPh)" style={{ mixBlendMode: 'screen' } as any} />
-  </g></KShot>; };
+// ── ҚАРАҒАНДЫ: застряли в лифте — отсылка к «500 дней лета» (реф assets/ref-s2/smiths/kadry.jpg, просьба 2026-12-15:
+// «повторим сцену… в точь в точь персонажей, коротко, макс 10 с, но чтобы было понятно»). Света нет с 20:03 — кабина встала,
+// горит только аварийная лампа; Том слушает музыку с телефона (без сети играет), Саммер слышит её из наушников.
+// Монтаж как в фильме: общий → Саммер прислушивается → «Обожаю The Smiths» → Том снимает наушник «Простите?» → «Говорю…».
+export const LIFT_CUTS = [0, 2.3, 3.3, 5.0, 6.4, 99]; // 2026-12-15: «лифт резко остановился после того как свет погас»
+export const LIFT_OFF = 1.1; // свет мигнул и погас → рывок и стоп
+const LiftBox: React.FC<{ close?: number; on?: number; emg?: number; floor?: string }> = ({ close = 0, on = 0, emg = 1, floor = '– –' }) => <g>
+  <defs><linearGradient id="kWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3A2414" /><stop offset=".5" stopColor="#5A3820" /><stop offset="1" stopColor="#32200F" /></linearGradient>
+    <linearGradient id="kStrip" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#5A5850" /><stop offset=".5" stopColor="#C8C4B8" /><stop offset="1" stopColor="#4A4840" /></linearGradient>
+    <radialGradient id="kEmg" cx=".5" cy=".08" r=".9"><stop offset="0" stopColor="#ffd9a0" stopOpacity=".42" /><stop offset=".6" stopColor="#ffb870" stopOpacity=".1" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient></defs>
+  <rect width={1080} height={1920} fill="url(#kWood)" />
+  {/* как в фильме: тёмное дерево, две узкие стальные полосы; на крупном — одна, размытая */}
+  {(close ? [150] : [250, 800]).map((x, i) => <rect key={i} x={x} y={0} width={close ? 90 : 46} height={1920} fill="url(#kStrip)" opacity={close ? .45 : .7} filter={close ? 'blur(6px)' : undefined} />)}
+  {Array.from({ length: 9 }, (_, i) => <path key={'g' + i} d={`M${i * 130 + 20},0 Q${i * 130 + 50},960 ${i * 130 + 10},1920`} stroke="#1E1208" strokeWidth={3} opacity={.25} fill="none" />)}
+  {!close && <><path d="M0,0 L1080,0 L1080,130 L0,130Z" fill="#1A120C" /><rect x={470} y={40} width={140} height={44} rx={6} fill="#0A0806" /><text x={540} y={72} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={28} fill={on > .5 ? '#ff5a3a' : '#3A1A14'}>{floor}</text>
+    <rect x={0} y={1180} width={1080} height={18} rx={9} fill="#B8B4A8" /><rect x={0} y={1180} width={1080} height={6} fill="#F0ECE0" opacity={.5} />
+    <path d="M0,1700 L1080,1700 L1080,1920 L0,1920Z" fill="#1E1610" /></>}
+  {/* аварийная лампа под потолком — тёплый тусклый свет сверху */}
+  {/* свет: потолочная лампа (on) → темнота → аварийная лампа (emg) */}
+  {!close && <rect x={380} y={0} width={320} height={22} fill={on > .5 ? '#fff4dc' : '#2a2420'} />}
+  <rect width={1080} height={1920} fill="#000" opacity={(1 - on) * .55} />
+  <rect width={1080} height={1920} fill="url(#kEmg)" opacity={Math.max(on * .6, emg)} style={{ mixBlendMode: 'screen' } as any} />
+</g>;
+export const KzLift: React.FC<ShotP> = ({ t }) => { const c = LIFT_CUTS; const sh = c.findIndex((x, i) => t >= x && t < (c[i + 1] ?? 99)); const lt = t - c[Math.max(0, sh)];
+  return <KShot t={t} id={'klift' + sh} hh={1.2}>
+    {sh <= 0 && (() => { const off = LIFT_OFF; const fl = t < off ? 1 : t < off + .2 ? (Math.floor(t * 30) % 2) : 0; // мигнул и погас
+      const jolt = t > off + .2 && t < off + .7 ? Math.sin((t - off - .2) * 40) * 18 * (1 - (t - off - .2) / .5) : 0; const emg = ease(t, off + .6, off + .9);
+      const scared = t > off + .25; return <g transform={`translate(0,${jolt})`}>{/* общий: едут, свет гаснет, кабину дёргает — встала */}
+      <LiftBox on={fl} emg={emg} floor={t < .6 ? '4' : '5'} />
+      <Fig who="sum" x={330} y={1840} s={.92} t={t} yaw={10} seed={11} dark={.2} expr={scared ? 'shock' : 'neutral'} look={scared ? [.2, -.6] : [0, -.1]}
+        arms={scared ? [{ hand: [-150, 285], pose: 'open_palm', hint: [-1, .3] }, { hand: [60, 600], pose: 'relaxed' }] : [{ hand: [-40, 560], pose: 'relaxed' }, { hand: [60, 600], pose: 'relaxed' }]} />
+      <Fig who="tom" x={770} y={1860} s={.96} t={t} yaw={-10} seed={12} dark={.2} expr={scared ? 'shock' : 'neutral'} look={scared ? [-.1, -.6] : [0, .5]} phone={1} />
+    </g>; })()}
+    {sh === 1 && <g>{/* Саммер прислушивается: из наушников играет музыка — глаза в сторону Тома */}
+      <LiftBox close={1} emg={1} />{/* музыка из наушников Тома — ноты вплывают справа, откуда он стоит */}
+      {[0, 1, 2].map(i => { const k = ((lt * .7 + i / 3) % 1); return <text key={i} x={1060 - k * 260} y={700 + i * 120 - k * 80} fontSize={70} fill="#ffe6b0" opacity={Math.sin(k * Math.PI) * .7} fontFamily="Int">{i % 2 ? '♫' : '♪'}</text>; })}
+      <Fig who="sum" x={540} y={3450} s={2.6} t={t} seed={11} dark={.15} expr={lt < .4 ? 'shock' : 'neutral'} look={[lerp(0, .7, ease(lt, .4, .8)), lerp(-.5, -.05, ease(lt, 0, .4))]} hx={-.1} />
+    </g>}
+    {sh === 2 && <g><LiftBox close={1} emg={1} /><Fig who="sum" x={540} y={3450} s={2.6} t={t} seed={11} dark={.15} expr="smile" talk={lt > .15 && lt < 1.24} look={[.7, 0]} hx={.25} /></g>}
+    {sh === 3 && <g>{/* Том снимает наушник: «Простите?» */}
+      <LiftBox close={1} emg={1} /><Fig who="tom" x={560} y={3480} s={2.6} t={t} seed={12} dark={.15} expr="focus" talk={lt > .35 && lt < 1.09} look={[-.7, 0]} hx={-.25}
+        arms={[undefined, { hand: [lerp(170, 150, ease(lt, 0, .4)), lerp(330, 40, ease(lt, 0, .4))], pose: 'open_palm', hint: [1, .6] }]} />
+    </g>}
+    {sh >= 4 && <g><LiftBox close={1} emg={1} /><Fig who="sum" x={540} y={3450} s={2.6} t={t} seed={11} dark={.15} expr="smile" talk={lt > .15 && lt < 3.36} look={[.7, 0]} hx={.25} /></g>}
+  </KShot>; };
 
 // ── ТҮРКІСТАН: кухня при свече — газ горит, мама мешает в казане, сын делает уроки под фонариком телефона, холодильник открыт и тёмный
 export const KzKitchen: React.FC<ShotP> = ({ t }) => { const fl = Math.sin(t * 13) * .5 + Math.sin(t * 7.3) * .5;

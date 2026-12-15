@@ -1,0 +1,9 @@
+{"roles": {
+  "sum": {"instruct": "Young woman, 25, soft, light, slightly playful and charming voice, calm and confident, a hint of a smile, natural Russian conversational speech, not theatrical.", "ref": "Слушай, а у тебя хороший вкус."},
+  "tom": {"instruct": "Young man, 27, gentle tenor voice, caught off guard, a little awkward and surprised, natural Russian conversational speech.", "ref": "Простите, я не расслышал."}
+ },
+ "lines": [
+  {"id": "sm1", "role": "sum", "text": "Обожаю The Smiths.", "say": "Обожаю Смитс."},
+  {"id": "tm1", "role": "tom", "text": "Простите?", "say": "Простите?"},
+  {"id": "sm2", "role": "sum", "text": "Говорю, обожаю The Smiths. У тебя хороший вкус.", "say": "Говорю, обожаю Смитс. У тебя хороший вкус."}
+ ]}

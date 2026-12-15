@@ -9,16 +9,19 @@ import { PROBE, probeLog, effOpacity, rectOf, TextProbe, scanTexts } from '../pr
 import { blink, clamp, lerp, mix, noise } from '../anim';
 import { ArmRig, ArmSpec } from './arm';
 
-export type Who = 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'mama' | 'alish' | 'drv' | 'c1' | 'c2' | 'c3' | 'c4' | 'babu' | 'thief' | 'tour1' | 'tour2' | 'cond' | 'kid' | 'clerk' | 'waiter' | 'dad' | 'wash' | 'melon' | 'diasK' | 'aruK' | 'nurK' | 'timur' | 'teach' | 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'k6' | 'diasP' | 'aruP' | 'nurP' | 'nurKb' | 'nurPb' | 'timurP' | 'k1P' | 'k2P' | 'k3P' | 'k4P' | 'k5P' | 'k6P' | 's1' | 's2' | 's3' | 's4';
+export type Who = 'tom' | 'sum' | 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'mama' | 'alish' | 'drv' | 'c1' | 'c2' | 'c3' | 'c4' | 'babu' | 'thief' | 'tour1' | 'tour2' | 'cond' | 'kid' | 'clerk' | 'waiter' | 'dad' | 'wash' | 'melon' | 'diasK' | 'aruK' | 'nurK' | 'timur' | 'teach' | 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'k6' | 'diasP' | 'aruP' | 'nurP' | 'nurKb' | 'nurPb' | 'timurP' | 'k1P' | 'k2P' | 'k3P' | 'k4P' | 'k5P' | 'k6P' | 's1' | 's2' | 's3' | 's4';
 export type Expr = 'neutral' | 'smile' | 'grin' | 'worried' | 'shock' | 'focus' | 'sad' | 'hope' | 'annoyed';
 export type Light = { dark?: number; tv?: number; rim?: string; dir?: [number, number] };
 type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean; adult?: boolean;
-  top: string; top2: string; sleeve: 'short' | 'long'; pants: string; shoe: string; sole: string; over?: string; hairAs?: Who; hat?: 'saukele' | 'kalpak' | 'takiya' | 'beanie' | 'cap' | 'lamp'; /** с.2 */ puffer?: boolean; scarf?: string; pack?: string;
+  top: string; top2: string; sleeve: 'short' | 'long'; pants: string; shoe: string; sole: string; over?: string; hairAs?: Who; hat?: 'saukele' | 'kalpak' | 'takiya' | 'beanie' | 'cap' | 'lamp' | 'phones' | 'bangs'; /** с.2 */ puffer?: boolean; scarf?: string; pack?: string;
   /** v11: свои причёски для массовки, усы/борода, возраст */ glam?: boolean; style?: 'buzz' | 'bald' | 'bun' | 'scarf' | 'braid' | 'slick' | 'bob' | 'spiky' | 'wavy'; stache?: string; beard?: string; old?: boolean; /** v16 */ stubble?: string; chain?: boolean; pretty?: boolean; vline?: boolean; /** FD 2026-12-12: школьники — детские пропорции и форма */ kid?: boolean; uni?: 'boy' | 'girl' };
 export const LOOKS: Record<Who, LookT> = {
   dias: { skin: '#F3D2B6', hair: '#1A1512', hair2: '#6E5240', iris: '#3A2414', sw: 116, jaw: .84, glasses: false, adult: true, pretty: true, vline: true, chain: true, top: '#22384A', top2: '#E9E2D2', sleeve: 'long', pants: '#23252E', shoe: '#F4F4F2', sole: '#D8D8D8', over: '#F5F2EC' },
   beka: { skin: '#CF9568', hair: '#120E0C', hair2: '#4A3424', iris: '#3A2414', sw: 134, jaw: 1.0, adult: true, pretty: true, stubble: '#1E1410', top: '#8E2436', top2: '#E8E0D8', sleeve: 'long', pants: '#1E1F25', shoe: '#F2F2F0', sole: '#C83A3A' },
   alik: { skin: '#F0C7A2', hair: '#4A2A16', hair2: '#8A5430', iris: '#2F6A4A', sw: 112, jaw: .88, top: '#B4532E', top2: '#5E2414', sleeve: 'long', pants: '#33507E', shoe: '#6A4026', sole: '#2A1A10', over: '#1C1C22' },
+  // 2026-12-15 с.2, лифт в Караганде — отсылка к «500 дней лета» (реф assets/ref-s2/smiths/kadry.jpg): Том и Саммер
+  tom: { skin: '#EDC6A6', hair: '#2A1A12', hair2: '#5A3A26', iris: '#5A3A24', sw: 112, jaw: .84, adult: true, top: '#8E8B86', top2: '#F4F2EC', over: '#F4F2EC', sleeve: 'long', pants: '#3A3632', shoe: '#2A2420', sole: '#111', hat: 'phones' },
+  sum: { skin: '#F4D8C6', hair: '#24140E', hair2: '#5A3424', iris: '#3E78C0', sw: 92, jaw: .7, fem: true, adult: true, top: '#F7F5F0', top2: '#FFFFFF', sleeve: 'short', pants: '#7E7C78', shoe: '#5A4634', sole: '#222', hat: 'bangs' },
   aru: { skin: '#F2CBA8', hair: '#4A2416', hair2: '#C8844A', iris: '#3E7A4A', sw: 94, jaw: .72, fem: true, glam: true, top: '#D9829A', top2: '#FBE8EE', sleeve: 'long', pants: '#2A2A34', shoe: '#F2F2F0', sole: '#D8D8D8' },
   // v11: люди в той-шоу — тем же ригом, что герои
   bride: { skin: '#F0CCAA', hair: '#1E1214', hair2: '#5A3A30', iris: '#3A2414', sw: 96, jaw: .78, fem: true, top: '#FBF7F2', top2: '#E8C060', sleeve: 'long', pants: '#FBF7F2', shoe: '#FBF7F2', sole: '#E0D6C8', hat: 'saukele' },
@@ -219,7 +222,7 @@ export let DIAS_HV = 23; // v16: пряди-«клочья» с объёмом (
 export const setDiasHv = (n: number) => { DIAS_HV = n; };
 // v16: причёска DiceBear для любого персонажа: 'a:short03' (adventurer, CC BY 4.0) или 'l:variant05' (lorelei, CC0)
 // 2026-12-15: Нурсултан — причёска из библиотеки DiceBear Adventurer short09 (CC BY 4.0), выбор пользователя из 05/08/09/14/16/17, по просьбе «бери из библиотеки с аватарами»
-export const DBH: Partial<Record<string, string>> = { alish: 'a:nshort09', nurK: 'a:nshort09', nurP: 'a:nshort09', nurPb: 'a:nshort09' };
+export const DBH: Partial<Record<string, string>> = { tom: 'a:short06', alish: 'a:nshort09', nurK: 'a:nshort09', nurP: 'a:nshort09', nurPb: 'a:nshort09' };
 // 2026-12-15, проба «Бека — это Нурс, а Нурс — это Бека»: меняем местами лицо и причёску (одежда остаётся у роли). Включается inputProps.swapNB
 const FACE = ['skin', 'hair', 'hair2', 'iris', 'sw', 'jaw', 'glasses', 'vline', 'pretty', 'stubble', 'style', 'hairAs'] as const;
 export const swapNB = () => { const b: any = LOOKS.beka, n: any = LOOKS.alish; const fb: any = {}, fn: any = {}; FACE.forEach((k) => { fb[k] = b[k]; fn[k] = n[k]; });
@@ -515,6 +518,21 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
           {P.pack && backView && <path d={`M${-sw * .4},330 L${sw * .4},330 M${-sw * .46},430 L${sw * .46},430`} stroke={lt.sh(P.pack)} strokeWidth={8} />}
           {P.scarf && <><path d={`M-62,${146 + br} Q0,${196 + br} 62,${146 + br} L58,${176 + br} Q0,${224 + br} -58,${176 + br}Z`} fill={lt.lit(P.scarf)} />
             {!backView && <path d={`M22,${190 + br} L34,${330 + br} L8,${336 + br} L4,${200 + br}Z`} fill={lt.sh(P.scarf)} />}</>}</>}
+        {who === 'tom' && !backView && <>{/* Том: серый кардиган с V-вырезом, белая рубашка, ослабленный полосатый галстук, лямка сумки */}
+          <path d={`M-56,${150 + br} L0,${340} L56,${150 + br}Z`} fill={lt.lit('#F4F2EC')} />
+          <path d={`M-48,${148 + br} L-8,${186 + br} L-30,${206 + br}Z M48,${148 + br} L8,${186 + br} L30,${206 + br}Z`} fill={lt.lit('#FFFFFF')} stroke={lt.sh('#D8D4CC')} strokeWidth={3} />
+          <g transform={`rotate(4 0 ${190 + br})`}><path d={`M-12,${180 + br} L12,${180 + br} L9,${202 + br} L-9,${202 + br}Z`} fill={lt.lit('#B23A44')} />
+            <path d={`M-9,${202 + br} L9,${202 + br} L20,${330} L0,${352} L-18,${330}Z`} fill={lt.lit('#B23A44')} />
+            {[0, 1, 2, 3, 4].map(i => <path key={i} d={`M-14,${214 + br + i * 26} L18,${204 + br + i * 26}`} stroke={i % 2 ? '#8C8C90' : '#F2EEE6'} strokeWidth={8} />)}</g>
+          <path d={`M-56,${150 + br} L0,${340} L56,${150 + br}`} fill="none" stroke={lt.sh(P.top)} strokeWidth={10} />
+          <path d="M0,340 L0,600" stroke={lt.sh(P.top)} strokeWidth={5} />{[380, 440, 500, 560].map(py => <circle key={py} cx={0} cy={py} r={6} fill={lt.sh('#5A5650')} />)}
+          <path d={`M${-sw * .72},${150 + br} L${sw * .78},540`} stroke={lt.lit('#9A8A64')} strokeWidth={30} strokeLinecap="round" /><path d={`M${-sw * .72},${150 + br} L${sw * .78},540`} stroke={lt.sh('#7A6A48')} strokeWidth={4} strokeDasharray="8 5" />
+          <path d={`M${-sw * .86},565 L${sw * .86},565`} stroke={lt.sh(P.top)} strokeWidth={26} /></>}
+        {who === 'sum' && !backView && <>{/* Саммер: белая блузка без рукавов с воротником и сборкой, серые брюки с высокой талией */}
+          <path d={`M-46,${146 + br} L-6,${190 + br} L-34,${214 + br}Z M46,${146 + br} L6,${190 + br} L34,${214 + br}Z`} fill={lt.lit('#FFFFFF')} stroke={lt.sh('#DCD8D0')} strokeWidth={3} />
+          <path d={`M0,${192 + br} L0,560`} stroke={lt.sh('#E4E0D8')} strokeWidth={6} />{[250, 320, 390, 460].map(py => <circle key={py} cx={0} cy={py} r={5} fill={lt.sh('#E8E4DC')} />)}
+          {[-1, 1].map(px => [0, 1, 2].map(i => <path key={px + '' + i} d={`M${px * (24 + i * 22)},${250} Q${px * (30 + i * 22)},${330} ${px * (22 + i * 20)},${420}`} stroke={lt.sh('#E8E4DC')} strokeWidth={3} fill="none" />))}
+          <path d={`M${-sw * .9},540 L${sw * .9},540 L${sw * .9},600 L${-sw * .9},600Z`} fill={lt.lit(P.pants)} /><rect x={-22} y={552} width={44} height={30} rx={4} fill="none" stroke={lt.sh('#6A6864')} strokeWidth={4} /></>}
         {who === 'drv' && <>{/* с.2: сигнальный жилет водителя */}<path d={`M${-sw * .9},${190 + br} L${-sw * .86},560 L-30,560 L-40,${160 + br}Z M${sw * .9},${190 + br} L${sw * .86},560 L30,560 L40,${160 + br}Z`} fill={lt.lit('#E8A030')} />
           <path d={`M${-sw * .88},430 L-32,430 M32,430 L${sw * .88},430`} stroke="#e8e8e0" strokeWidth={14} opacity={.85} /></>}
         {who === 'beka' && !backView && <><path d={`M-70,${150 + br} Q0,${120 + br} 70,${150 + br} Q60,${210 + br} 0,${214 + br} Q-60,${210 + br} -70,${150 + br}Z`} fill={lt.sh(P.top)} /><path d={`M-50,${156 + br} Q0,${196 + br} 50,${156 + br}`} fill="none" stroke={lt.lit(P.top)} strokeWidth={8} />
@@ -576,6 +594,14 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
         <path d="M-98,6 Q-104,-96 0,-104 Q104,-96 98,6Z" fill={lt.lit((who === 'alish' || who === 'nurK' || who === 'nurP') ? '#B8782A' : '#5A2A2A')} /><path d="M0,-104 Q104,-96 98,6 L44,6 Q52,-60 0,-104Z" fill={lt.sh((who === 'alish' || who === 'nurK' || who === 'nurP') ? '#B8782A' : '#5A2A2A')} opacity={.55} />
         {[-60, -30, 0, 30, 60].map(x => <path key={x} d={`M${x},-2 Q${x * 1.05},-50 ${x * .7},-92`} stroke="#000" strokeWidth={4} opacity={.18} fill="none" />)}
         <path d="M-104,4 Q0,-14 104,4 L102,44 Q0,28 -102,44Z" fill={lt.lit(who === 'alish' ? '#4A505C' : '#6A3434')} />{[-80, -48, -16, 16, 48, 80].map(x => <path key={x} d={`M${x},${-4 + Math.abs(x) * .05} L${x},${38 - Math.abs(x) * .02}`} stroke="#000" strokeWidth={3} opacity={.2} />)}</g>}
+      {P.hat === 'phones' && <g transform={`translate(${hx * 10},0)`}>{/* Том: большие чёрные наушники (дужка через макушку, чашки на ушах) */}
+        <path d="M-104,0 Q-112,-150 0,-158 Q112,-150 104,0" fill="none" stroke="#1A1A1E" strokeWidth={14} /><path d="M-100,-10 Q-106,-140 0,-148 Q106,-140 100,-10" fill="none" stroke="#5A5A62" strokeWidth={3} opacity={.6} />
+        {[-1, 1].map(sx => <g key={sx}><rect x={sx * 108 - 26} y={-24} width={52} height={74} rx={24} fill="#141418" /><rect x={sx * 108 - 18} y={-16} width={36} height={58} rx={18} fill="#2A2A30" /><ellipse cx={sx * 108 - sx * 6} cy={0} rx={8} ry={16} fill="#fff" opacity={.12} /></g>)}
+        <path d="M-108,50 Q-118,140 -96,220" stroke="#111" strokeWidth={4} fill="none" /></g>}
+      {P.hat === 'bangs' && <g transform={`translate(${hx * 12},0)`}>{/* Саммер: прямая густая чёлка до бровей и тонкий голубой ободок */}
+        <path d="M-98,-30 Q-100,-130 0,-138 Q100,-130 98,-30 L84,-26 L70,-34 L54,-26 L38,-33 L22,-26 L6,-33 L-10,-26 L-26,-33 L-42,-26 L-58,-33 L-74,-26 L-88,-32Z" fill={lt.lit(P.hair)} />
+        <path d="M-60,-120 Q-20,-80 -30,-34 M0,-130 Q10,-90 2,-34 M50,-118 Q30,-80 40,-34" stroke={lt.sh(P.hair)} strokeWidth={5} fill="none" opacity={.6} />
+        <path d="M-102,-60 Q-98,-150 0,-156 Q98,-150 102,-60" fill="none" stroke="#7AB0E0" strokeWidth={9} /><path d="M-100,-64 Q-96,-148 0,-152 Q96,-148 100,-64" fill="none" stroke="#E8F4FF" strokeWidth={3} /></g>}
       {P.hat === 'lamp' && <g transform={`translate(${hx * 10},-54)`}>{/* с.2 v6: налобный фонарь бегуна на резинке */}
         <path d="M-100,-4 Q0,-26 100,-4 L100,12 Q0,-10 -100,12Z" fill={lt.lit('#22252C')} />
         {!backView && <><rect x={-24 + hx * 40} y={-28} width={48} height={32} rx={8} fill={lt.lit('#2A2E36')} /><circle cx={hx * 40} cy={-12} r={11} fill="#fff8e0" />
