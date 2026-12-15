@@ -76,10 +76,10 @@ export const Metro4: React.FC<ShotP> = ({ t, T }) => { const BR = 2.2; const br 
     <Layer cam={cam} p={1}><Car t={t} L={1} sp={sp} lurch={lurch} sparks={t > BR ? 1 - ease(t, BR + .6, BR + 1) : 0} /><Passengers t={t} L={1} lurch={lurch} /></Layer>
     <Layer cam={cam} p={1.15}>
       {/* v20 («держат воздух»): стойки на слое стоящих — кулак всегда на стойке, качаются вместе с людьми */}
-      {[117, 694].map((x, i) => <g key={'pole' + i}><rect x={x - 13} y={-200} width={26} height={2300} fill="#a8b0ba" stroke="#3a4048" strokeWidth={3} /><rect x={x - 8} y={-200} width={6} height={2300} fill="#f4f8fc" opacity={.9} /></g>)}
-      <g transform={`rotate(${lurch * 14} 117 950)`}><Fig who="c1" x={150} y={1900} s={.66} t={t} lean={0} dark={.25} seed={41} expr={lurch > .3 ? 'shock' : 'neutral'} look={[.3, 0]} arms={[{ hand: [40, -270], pose: 'fist', hint: [1, .3] }, { hand: [-90, 540], pose: 'relaxed' }]} /></g>
+      {[117, 694].map((x, i) => <g key={'pole' + i}><rect x={x - 13} y={-400} width={30} height={3400} fill="#a8b0ba" stroke="#3a4048" strokeWidth={3} /><rect x={x - 8} y={-400} width={7} height={3400} fill="#f4f8fc" opacity={.9} /></g>)}
+      <g transform={`rotate(${lurch * 14} 117 760)`}><Fig who="c1" x={150} y={1930} s={.86} t={t} lean={0} dark={.25} seed={41} expr={lurch > .3 ? 'shock' : 'neutral'} look={[.3, 0]} arms={[{ hand: [40, -270], pose: 'fist', hint: [1, .3] }, { hand: [-90, 540], pose: 'relaxed' }]} /></g>
       {/* Нурсултан: чёрный пуховик, сумка с перчатками, держится за поручень — после тренировки, в наушнике */}
-      <g transform={`rotate(${lurch * 16} 694 1056)`}><Fig who="alish" x={720} y={1960} s={.74} t={t} lean={0} dark={.2} seed={2} expr={lurch > .3 ? 'shock' : 'neutral'} look={[lurch * .6 - .15, lurch > .3 ? -.1 : .1]}
+      <g transform={`rotate(${lurch * 16} 694 860)`}><Fig who="alish" x={720} y={2010} s={.94} t={t} lean={0} dark={.2} seed={2} expr={lurch > .3 ? 'shock' : 'neutral'} look={[lurch * .6 - .15, lurch > .3 ? -.1 : .1]}
         arms={[{ hand: [-30, -300], pose: 'fist', hint: [-1, .3] }, { hand: [100, 540], pose: 'relaxed' }]} /></g>
     </Layer>
     <rect width={1080} height={1920} fill="#fff" opacity={t > BR && t < BR + .06 ? .25 : 0} />
