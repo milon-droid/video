@@ -8,7 +8,7 @@ import '../../fonts';
 import { RigDefs } from '../../s1/rig';
 import { ShotP } from '../common2';
 import { ease, lerp, clamp, handheld, hash } from '../kit';
-import { FDefs, Sky, Haze, Crowd, Fig, Car } from './street';
+import { FDefs, Sky, Haze, Crowd, Fig, Car, Dog, Pigeons } from './street';
 
 const KShot: React.FC<{ t: number; id: string; children: React.ReactNode; hh?: number }> = ({ t, id, children, hh = 2 }) => { const [hx, hy, hr] = handheld(t, hh, id);
   return <AbsoluteFill style={{ background: '#04060c' }}><svg viewBox="0 0 1080 1920" width="100%" height="100%" style={{ overflow: 'hidden' }}><RigDefs /><FDefs />
@@ -156,6 +156,9 @@ export const KzFuel: React.FC<ShotP> = ({ t }) => { const z = 1 + .04 * t;
     <Car x={560} y={1330} s={.75} dir={-1} t={t} col="#c8c8cc" beam={1} />
     <Fig who="c3" x={360} y={1420} s={.46} t={t} yaw={30} seed={95} dark={.6} phone={1} talk />
     <Fig who="g5" x={780} y={1460} s={.5} t={t} yaw={-30} seed={96} dark={.6} arms={[{ hand: [-120, 260], pose: 'open_palm', hint: [-1, .2] }, { hand: [120, 260], pose: 'open_palm', hint: [1, .2] }]} />
+    {/* v20f (просьба: «собак в Павлодар перенеси»): собаки лают на людей в очереди, голуби срываются с навеса */}
+    <Pigeons t={t} t0={.5} x={520} y={540} n={12} s={.8} />
     <Car x={300} y={1640} s={1.05} dir={-1} t={t} kind="taxi" beam={1} />
+    <Dog x={560} y={1700} s={1.3} t={t} bark={1} col="#8a6a44" /><Dog x={340} y={1830} s={1.1} t={t + .3} bark={1} col="#d8d0c0" />
     <Fig who="c2" x={820} y={1800} s={.7} t={t} yaw={-20} seed={97} dark={.7} phone={1} />
   </g></KShot>; };

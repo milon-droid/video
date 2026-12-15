@@ -96,7 +96,7 @@ export const SPEC = [
   ['term', 2.0, [], [[.25, 'terminal', .5], [1.05, 'terminal', .5], [1.85, 'terminal', .45], [.27, 'click-tap-firm', .4], [1.07, 'click-tap-firm', .4], [1.4, 'foley-fabric-slide', .3]], { clock: '20:14', net: 0}],
   ['kzKar', 1.5, [], [[.7, 'knock', .6], [.85, 'knock', .55], [1.0, 'knock', .5]], { clock: '20:10', net: 0, city: 'ҚАРАҒАНДЫ' }],
   ['kzTur', 1.5, [], [[0, 'kettle', .3, { dur: 1.6 }]], { clock: '20:10', net: 0, city: 'ТҮРКІСТАН' }],
-  ['kzPav', 1.4, [], [[0, 'horn', .35], [.2, 'crowd', .3, { dur: 1.4 }]], { clock: '20:10', net: 0, city: 'ПАВЛОДАР' }],
+  ['kzPav', 1.8, [], [[0, 'horn', .35], [.2, 'crowd', .3, { dur: 1.4 }], [.1, 'dogBark', .7, { dur: 1.6 }], [.5, 'pigeons', .5, { dur: 1.2 }]], { clock: '20:10', net: 0, city: 'ПАВЛОДАР' }],
   ['kzW', 1.6, [], [[0, 'digital-static', .5], [.6, 'digital-static', .45], [1.1, 'digital-corrupt', .35]], { clock: '20:10', net: 0, city: 'ЗАПАД' }],
   ['map1', 3.4, [], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:09', net: 0 }],
   ['yard', 3.6, [['n5', 1.6]], [[.3, 'wind', .2, { dur: 4 }], [1.2, 'bass-rumble-medium', .4], [1.3, 'jet', .5, { dur: 3.2, peak: 1 }]], { clock: '20:10', net: 0 }],
@@ -104,7 +104,6 @@ export const SPEC = [
   ['duck', 2.2, [], [[0, 'jet', .5, { dur: 2.2, peak: .1 }], [.2, 'crowdScream', .45, { dur: 1.5 }], [.4, 'leaves', .35, { dur: 1.6 }]], { clock: '20:10', net: 0 }],
   ['calm', 1.6, [['b9', .2], ['al8', AF('b9', .2)]], [[0, 'crowdScream', .25, { dur: 2.4 }], [.1, 'bsb-heartbeat-fast', .35, { dur: 2.4 }]], { clock: '20:10', net: 0 }],
   // проспект: хаос микросценами (без рассказчика)
-  ['dogs', 2.4, [], [[0, 'crowd2', .45, { dur: 2.6 }], [.3, 'carPass', .45, { dur: 2.2 }], [.1, 'dogBark', .7, { dur: 2.2 }], [.9, 'pigeons', .6, { dur: 1.6 }]], { clock: '20:12', net: 0 }],
   ['cats', 2.0, [], [[0, 'crowd', .4, { dur: 2.2 }], [.5, 'carPass', .3, { dur: 1.6 }], [1.05, 'steps', .4, { dur: .6 }], [.2, 'catHiss', .6], [1.0, 'catMeow', .5], [1.2, 'foley-fabric-slide', .4]], { clock: '20:12', net: 0 }],
   ['runner', 2.6, [['kid', .8], ['d9', AF('kid', .05)], ['b6', AF('d9', .05)]], [[0, 'crowd3', .4, { dur: 2.8 }], [0, 'run', .6, { dur: 1.4 }], [.9, 'kidCry', .7, { dur: 1.8 }]], { clock: '20:12', net: 0 }],
   ['shop', 2.2, [], [[0, 'crowd2', .4, { dur: 2.4 }], [.15, 'oc-DOORSlid_SlidingDoorOpen_OS_01', .5], [.9, 'flash', .35], [.8, 'murmur', .5, { dur: 1.4 }]], { clock: '20:13', net: 0 }],
@@ -216,7 +215,7 @@ const musicPlan = () => {
   music('m-km-Gathering_Darkness.wav', S('metro'), S('lie') + .5, .42, 10, .8, .5); // метро и тоннель (Kevin MacLeod, CC BY 4.0)
   music('m-km-Echoes_of_Time_v2.wav', S('lie'), S('neigh') + .4, .32, 10, .8, .8);  // кухня — подозрение (Kevin MacLeod, CC BY 4.0)
   music('m-km-Lightless_Dawn.wav', S('neigh'), S('jet'), .38, 5, .6, 1.0);            // подъезд и выход в мёртвый тёмный город
-  music('u-sonogram.mp3', S('dogs'), S('truck'), .26, 118, .3, .8);       // проспект — хаос
+  music('u-sonogram.mp3', S('cats'), S('truck'), .26, 118, .3, .8);       // проспект — хаос
   music('u-wasteland.mp3', S('truck'), E('freeze'), .42, 47, .05, .2);           // самосвал — кульминация, обрыв перед тишиной
   music('u-wasteland.mp3', S('end') + .2, DUR, .3, 46.6, 1.5, 1.2);              // титр + CTA (как в с.1)
 };
