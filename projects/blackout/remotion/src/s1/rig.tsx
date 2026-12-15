@@ -470,11 +470,13 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
         <path d={`M${-14 + sx * 6},-26 q14,10 28,0`} stroke={lt.sh(P.shoe)} strokeWidth={4} fill="none" />
         <path d={`M${-42 + sx * 6},6 L${52 + sx * 22},6 L${50 + sx * 22},18 Q${4 + sx * 10},22 ${-40 + sx * 6},18Z`} fill={lt.lit(P.sole)} /></g></g>); };
   // ── руки v9: единая система arm.tsx (ArmRig + HandPose + GripAnchor), см. projects/blackout/hands.md ──
-  const arm = (A: ArmT | undefined, sx: number) => { if (!A) A = { hand: [sx * sw * .8, 560], pose: 'relaxed' };
+  const arm = (A: ArmT | undefined, sx: number) => { if (!A) A = sit ? { hand: [sx * sw * .45, HEM + 40], pose: 'relaxed', hint: [sx, .4] } : { hand: [sx * sw * .8, 560], pose: 'relaxed' };
     const watch = A.watch ?? (sx === -1 ? (who === 'beka' ? 'smart' : who === 'alik' ? 'classic' : undefined) : undefined);
     return <ArmRig key={'a' + sx} A={{ ...A, watch, watchOn: talk }} sx={sx} shoulder={sh(sx)} L1={168} L2={150} r={who === 'beka' ? 31 : who === 'anchor' ? 25 : 28}
       sleeve={sleeveC} skin={P.skin} skinArm={shortSl} lt={lt} k={k} t={t} seed={who + sx} talk={talk} detail={s > 1.4} />; };
-  const [A0, A1] = arms; const front = (A?: ArmT) => A && !A.behind;
+  const [A0, A1] = arms; const front = (A?: ArmT) => (A && !A.behind) || (sit && !A); /* сидя рука по умолчанию лежит на коленях — перед кофтой (с.2 «проблема со слоем») */
+  [A0, A1].forEach((A, i) => { const sx = i ? 1 : -1; const h = A ? A.hand : null; if (sit && A && A.behind && h && Math.abs(h[0]) < sw * .85 && h[1] > 300 && h[1] < 640)
+    console.warn(`LAYER: рука ${who}${sx < 0 ? ' левая' : ' правая'} сидя на животе/коленях, но нарисована ЗА кофтой (behind)`); });
   const torso = `M${-sw},${200 + br} Q${-sw - 4},${160 + br} ${-sw * .6},${150 + br} L${sw * .6},${150 + br} Q${sw + 4},${160 + br} ${sw},${200 + br} Q${sw * .9},360 ${sw * .8},480 ${sit ? `Q${sw * (.88 + .22 * FL)},${(480 + HEM) / 2} ${sw * (.88 + .14 * FL)},${HEM} Q${sw * .6},${HEM + 20 * FL} ${sw * .3},${HEM + 10 * FL} Q0,${HEM + 28 * FL} ${-sw * .3},${HEM + 10 * FL} Q${-sw * .6},${HEM + 20 * FL} ${-sw * (.88 + .14 * FL)},${HEM} Q${-sw * (.88 + .22 * FL)},${(480 + HEM) / 2} ${-sw * .8},480` : `L${sw * .88},580 L${-sw * .88},580 L${-sw * .8},480`} Q${-sw * .9},360 ${-sw},${200 + br}Z`;
   const ov = (i: number, kind: 'legs' | 'arms') => !only || !!rig?.over?.[kind]?.[i];
   return (<g ref={pref} transform={`translate(${x},${y}) scale(${s}) rotate(${rig ? 0 : lean + (pose === "stand" ? sway * .9 : 0)})`}>
