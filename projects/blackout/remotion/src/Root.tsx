@@ -63,7 +63,6 @@ export const RemotionRoot: React.FC = () => (<>
   <Composition id="S2-720" component={S2} durationInFrames={S2_FRAMES} fps={30} width={720} height={1280} />
   <Composition id="S2Reel" component={Reel} durationInFrames={REEL_FRAMES} fps={30} width={720} height={1280} />
   <Composition id="FlatTest" component={FlatTest} durationInFrames={90} fps={30} width={1080} height={1920} />
-  <Composition id="FlatTestL" component={FlatTest} defaultProps={{ k: "lift" }} durationInFrames={45} fps={30} width={1080} height={1920} />
   <Composition id="FlatTestY" component={FlatTest} defaultProps={{ k: "yard" }} durationInFrames={90} fps={30} width={1080} height={1920} />
   <Composition id="Heads" component={Heads} durationInFrames={30} fps={30} width={1080} height={1920} />
   <Composition id="S2World" component={WorldTest} durationInFrames={WT_FRAMES} fps={30} width={720} height={1280} />

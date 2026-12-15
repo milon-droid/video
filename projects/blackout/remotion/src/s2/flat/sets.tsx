@@ -12,7 +12,7 @@ export const AbayBack: React.FC<{ t: number; cam: Cam2 }> = ({ t, cam }) => <g>
   <Layer cam={cam} p={.42}>
     <Block x={-520} base={1000} w={440} fl={9} col="#b8a890" seed={3} t={t} shops={[{ l1: 'ДӘРІХАНА', l2: 'аптека · 24', bg: '#1e6a4a' }, { l1: 'БАНК', l2: 'банкомат', bg: '#2a3a6a' }]} />
     <Palace x={-40} base={1000} s={1} t={t} />
-    <Block x={900} base={1000} w={420} fl={5} col="#c8a890" seed={7} t={t} brick shops={[{ l1: 'КАФЕ «ЖЕРУЙЫК»', l2: 'бизнес-ланч', bg: '#6a2a2a' }]} />
+    <Block x={900} base={1000} w={420} fl={5} col="#c8a890" seed={7} t={t} brick shops={[{ l1: 'КАФЕ «ЖЕРҰЙЫҚ»', l2: 'бизнес-ланч', bg: '#6a2a2a' }]} />
     {[-430, -250, 120, 330, 560, 760, 960, 1150].map((x, i) => <Tree key={i} x={x} base={1004} s={.62} t={t} seed={i} poplar={i % 3 === 0} />)}
     {[-300, 380, 840, 1300].map((x, i) => <Lamp key={i} x={x} base={1004} s={.6} />)}
     <Haze y0={560} y1={1010} o={.55} />

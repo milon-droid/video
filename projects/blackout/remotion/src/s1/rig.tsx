@@ -9,7 +9,7 @@ import { PROBE, probeLog, effOpacity, rectOf, TextProbe, scanTexts } from '../pr
 import { blink, clamp, lerp, mix, noise } from '../anim';
 import { ArmRig, ArmSpec } from './arm';
 
-export type Who = 'liftW' | 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'mama' | 'alish' | 'drv' | 'c1' | 'c2' | 'c3' | 'c4' | 'babu' | 'thief' | 'tour1' | 'tour2' | 'cond' | 'kid' | 'clerk' | 'waiter' | 'dad' | 'wash' | 'melon' | 'diasK' | 'aruK' | 'nurK' | 'timur' | 'teach' | 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'k6' | 'diasP' | 'aruP' | 'nurP' | 'nurKb' | 'nurPb' | 'timurP' | 'k1P' | 'k2P' | 'k3P' | 'k4P' | 'k5P' | 'k6P' | 's1' | 's2' | 's3' | 's4';
+export type Who = 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'mama' | 'alish' | 'drv' | 'c1' | 'c2' | 'c3' | 'c4' | 'babu' | 'thief' | 'tour1' | 'tour2' | 'cond' | 'kid' | 'clerk' | 'waiter' | 'dad' | 'wash' | 'melon' | 'diasK' | 'aruK' | 'nurK' | 'timur' | 'teach' | 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'k6' | 'diasP' | 'aruP' | 'nurP' | 'nurKb' | 'nurPb' | 'timurP' | 'k1P' | 'k2P' | 'k3P' | 'k4P' | 'k5P' | 'k6P' | 's1' | 's2' | 's3' | 's4';
 export type Expr = 'neutral' | 'smile' | 'grin' | 'worried' | 'shock' | 'focus' | 'sad' | 'hope' | 'annoyed';
 export type Light = { dark?: number; tv?: number; rim?: string; dir?: [number, number] };
 type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean; adult?: boolean;
@@ -79,7 +79,6 @@ export const LOOKS: Record<Who, LookT> = {
   timurP: { skin: '#E8BC94', hair: '#2A1A10', hair2: '#7A5030', iris: '#3A2414', sw: 112, jaw: .84, adult: true, style: 'spiky', top: '#2A2E3A', top2: '#F4F2EC', sleeve: 'long', pants: '#2A2E3A', shoe: '#111', sole: '#000' },
   k1P: { skin: '#F0C8A4', hair: '#1A1210', hair2: '#5A3A24', iris: '#2A1A10', sw: 92, jaw: .7, fem: true, glam: true, style: 'braid', top: '#3A7AC8', top2: '#DDEBFA', sleeve: 'short', pants: '#3A7AC8', shoe: '#E8E0D8', sole: '#B8B0A8' },
   k2P: { skin: '#D8A47C', hair: '#120E0C', hair2: '#4A3424', iris: '#2A1A10', sw: 116, jaw: .86, adult: true, style: 'buzz', glasses: true, top: '#F4F2EC', top2: '#1E2E52', sleeve: 'long', pants: '#22262E', shoe: '#111', sole: '#000' },
-  liftW: { skin: '#E8BC96', hair: '#241410', hair2: '#6A3A22', iris: '#3A2414', sw: 96, jaw: .74, fem: true, glam: true, adult: true, top: '#B8323E', top2: '#F4D8D0', sleeve: 'long', pants: '#22242C', shoe: '#2A2020', sole: '#111' }, // 2026-12-15 лифт: женщина в красном пальто, длинные волосы
   k3P: { skin: '#EAC09A', hair: '#2A1610', hair2: '#7A4A2A', iris: '#3A2414', sw: 92, jaw: .72, fem: true, glam: true, top: '#C83A5A', top2: '#F8DDE4', sleeve: 'short', pants: '#C83A5A', shoe: '#F4E8E0', sole: '#C8B8B0' },
   k4P: { skin: '#C8926A', hair: '#1A1412', hair2: '#3A2A20', iris: '#2A1A10', sw: 114, jaw: .9, adult: true, top: '#3A4A3A', top2: '#E8E4DA', sleeve: 'long', pants: '#2A2E2A', shoe: '#111', sole: '#000' },
   k5P: { skin: '#F2D2B4', hair: '#0E0A0C', hair2: '#4A3A44', iris: '#2A1A10', sw: 90, jaw: .72, fem: true, glam: true, top: '#E8C060', top2: '#FFF4D0', sleeve: 'short', pants: '#E8C060', shoe: '#F4E8E0', sole: '#C8B8B0' },

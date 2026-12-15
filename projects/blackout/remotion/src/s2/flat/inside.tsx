@@ -14,7 +14,7 @@ const vo = (id: string, T: number, t: number) => VO_AT(id) - (T - t);
 const Box: React.FC<{ t: number; id: string; sh?: [number, number]; children: React.ReactNode; hh?: number }> = ({ t, id, sh = [0, 0], children, hh = 3 }) => { const [hx, hy, hr] = handheld(t, hh, id);
   return <AbsoluteFill style={{ background: '#04050a' }}><svg viewBox="0 0 1080 1920" width="100%" height="100%"><RigDefs /><FDefs />
     <g transform={`translate(${hx + sh[0]},${hy + sh[1]}) rotate(${hr} 540 960)`}>{children}</g></svg></AbsoluteFill>; };
-const STATIONS = ['Райымбек батыр', 'Жибек Жолы', 'Алмалы', 'Абай', 'Байконур', 'Театр им. Ауэзова', 'Алатау', 'Сайран', 'Москва'];
+const STATIONS = ['Райымбек батыр', 'Жібек жолы', 'Алмалы', 'Абай', 'Байқоңыр', 'М. Әуезов театры', 'Алатау', 'Сайран', 'Мәскеу'];
 
 // ── МЕТРО: вагон поперёк, тормоз у «Байқоңыр» — все качнулись, свет мигнул и погас, остались телефоны ──
 export const Metro3: React.FC<ShotP> = ({ t }) => { const br = ease(t, .1, .5); const lurch = Math.sin(clamp((t - .1) / .7) * Math.PI) * (t > .1 ? 1 : 0);

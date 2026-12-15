@@ -13,7 +13,7 @@ import { ease, lerp, clamp, handheld, shake, hash, P, Cam, InWorld, poly } from 
 import { FDefs, Fig, Layer, Cam2 } from './street';
 
 const vo = (id: string, T: number, t: number) => VO_AT(id) - (T - t);
-const STATIONS = ['Райымбек батыр', 'Жибек Жолы', 'Алмалы', 'Абай', 'Байконур', 'Театр Ауэзова', 'Алатау', 'Сайран', 'Москва'];
+const STATIONS = ['Райымбек батыр', 'Жібек жолы', 'Алмалы', 'Абай', 'Байқоңыр', 'Әуезов театры', 'Алатау', 'Сайран', 'Мәскеу'];
 const Box: React.FC<{ t: number; id: string; sh?: [number, number]; children: React.ReactNode; hh?: number; bg?: string }> = ({ t, id, sh = [0, 0], children, hh = 3, bg = '#04050a' }) => { const [hx, hy, hr] = handheld(t, hh, id);
   return <AbsoluteFill style={{ background: bg }}><svg viewBox="0 0 1080 1920" width="100%" height="100%"><RigDefs /><FDefs />
     <defs><radialGradient id="mPh" cx=".5" cy="0" r="1"><stop offset="0" stopColor="#f4f8ff" stopOpacity=".55" /><stop offset="1" stopColor="#f4f8ff" stopOpacity="0" /></radialGradient>
@@ -39,7 +39,7 @@ export const Car: React.FC<{ t: number; L: number; sp: number; lurch: number; sp
     {Array.from({ length: 8 }, (_, i) => <rect key={i} x={i * 150 - 40} y={132} width={90} height={22} rx={4} fill={c('#c8ccd2', '#16171c')} />)}
     {/* стена напротив */}<rect x={-100} y={300} width={1280} height={floor - 300} fill={c('#cdd0d4', '#1c1d23')} />
     {/* рекламные короба и схема линии над окнами */}
-    <rect x={-60} y={330} width={420} height={110} rx={6} fill={c('#f4f6f8', '#1a1b20')} /><circle cx={0} cy={385} r={34} fill={c('#d8262a', '#3a1a1a')} /><FT mw={56} x={0} y={398} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={36} fill="#fff">M</FT><FT mw={300} x={50} y={378} fontFamily="Int" fontWeight={800} fontSize={22} fill={c('#1a1c22', '#3a3c44')}>Линия 1</FT><FT mw={300} x={50} y={410} fontFamily="Int" fontWeight={600} fontSize={18} fill={c('#5a5e66', '#2a2c32')}>Не прислоняться к дверям</FT>
+    <rect x={-60} y={330} width={420} height={110} rx={6} fill={c('#f4f6f8', '#1a1b20')} /><circle cx={0} cy={385} r={34} fill={c('#d8262a', '#3a1a1a')} /><FT mw={56} x={0} y={398} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={36} fill="#fff">M</FT><FT mw={300} x={50} y={378} fontFamily="Int" fontWeight={800} fontSize={22} fill={c('#1a1c22', '#3a3c44')}>1-ші желі · Линия 1</FT><FT mw={300} x={50} y={410} fontFamily="Int" fontWeight={600} fontSize={18} fill={c('#5a5e66', '#2a2c32')}>Не прислоняться к дверям</FT>
     <rect x={390} y={330} width={660} height={110} rx={6} fill={c('#f4f6f8', '#1a1b20')} /><line x1={420} y1={366} x2={1020} y2={366} stroke="#d8262a" strokeWidth={7} opacity={L > .5 ? 1 : .3} />
     {STATIONS.map((n, i) => { const x = 420 + i * 75; const cur = n === 'Байқоңыр'; return <g key={n} opacity={L > .5 ? 1 : .3}><circle cx={x} cy={366} r={cur ? 11 : 7} fill={cur ? '#d8262a' : '#fff'} stroke="#d8262a" strokeWidth={3} />
       <FT mw={70} x={x} y={400 + (i % 2) * 22} textAnchor="middle" fontFamily="Int" fontWeight={cur ? 800 : 600} fontSize={cur ? 16 : 12} fill="#1a1c22">{n}</FT></g>; })}

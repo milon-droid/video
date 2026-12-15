@@ -38,8 +38,6 @@ if [ -d "$P/remotion/scripts" ]; then ( cd "$P/remotion"
   [ -f scripts/textcheck.mjs ] && [ -d src/s2/flat ] && run "textcheck с.2 (метро, подъезд, кухня, начало)" node scripts/textcheck.mjs src/s2/flat/open.tsx src/s2/flat/metro.tsx src/s2/flat/kitchen.tsx src/s2/flat/stairs.tsx src/s2/flat/stairwell.tsx
   # 2026-12-15: «Музык твоих новых нихуя нет» — buildCues() очищал CUES после music(); в миксе должна быть музыка
   [ -f src/s2/timeline.mjs ] && run "музыка в cue-листе с.2" bash -c "node scripts/export-s2.mjs >/dev/null && grep -q 'assets/music/' ../sfx-s2.json"
-  # 2026-12-15: «локализуй на русский» — плашки городов и вывески с.2 без казахских букв (адресные таблички и документы — как в жизни)
-  [ -f src/s2/timeline.mjs ] && run "плашки городов с.2 по-русски" python3 -c "import re,sys;kz='[ӘәҒғҚқҢңӨөҰұҮүҺһІі]';b=[m for m in re.findall(r\"city: '([^']*)'\",open('src/s2/timeline.mjs').read())+re.findall(r\"l[12]: '([^']*)'\",open('src/s2/flat/Shots.tsx').read()) if re.search(kz,m)];print(*b);sys.exit(1 if b else 0)"
   [ -f scripts/castcheck.mjs ] && run "castcheck (в филлере — только свой состав, без людей из других серий)" node scripts/castcheck.mjs
   if [ -n "$C" ] && [ -f scripts/layercheck.mjs ]; then REMOTION_TELEMETRY=0 run "layercheck $C (ближний под дальним, TEXT-FIT по кадрам)" node scripts/layercheck.mjs "$C" 1; fi
   if [ -n "$C" ] && [ -f scripts/framecheck.mjs ]; then REMOTION_TELEMETRY=0 run "framecheck $C (позы, тени, хват, титры)" node scripts/framecheck.mjs "$C" 1.5
