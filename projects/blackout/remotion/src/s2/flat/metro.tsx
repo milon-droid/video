@@ -78,7 +78,7 @@ const SEAT_ARMS: Record<string, any> = {
   dad: [{ hand: [-78, 560], pose: 'fist', view: 'side', hint: [-1, .3] }, { hand: [62, 600], pose: 'relaxed', view: 'back', hint: [1, .4] }],    // кулак на бедре, ладонь на колене
 };
 export const Passengers: React.FC<{ t: number; L: number; lurch: number; phones?: number; scale?: number }> = ({ t, L, lurch, phones = 0 }) => <g>
-  {SEATED.map(([w, x, ph, d], i) => <Fig key={w} who={w} x={x + lurch * 18} y={1770} s={.72} t={t} pose="sit" folds={.6} flare={0} arms={L > .5 ? SEAT_ARMS[w] : undefined} lean={lurch * 14} dark={L > .5 ? .25 : .9} seed={i + 30} expr={lurch > .3 ? 'shock' : w === 'dad' ? 'sad' : 'neutral'}
+  {SEATED.map(([w, x, ph, d], i) => <Fig key={w} who={w} x={x + lurch * 18} y={1770} s={.72} t={t} pose="sit" folds={.6} flare={0} arms={SEAT_ARMS[w]} lean={lurch * 14} dark={L > .5 ? .25 : .9} seed={i + 30} expr={lurch > .3 ? 'shock' : w === 'dad' ? 'sad' : 'neutral'}
     look={[lurch * .5 + (i % 2 ? .1 : -.1), lurch > .3 ? -.1 : .25]} phone={(L > .5 ? (ph ? d : 0) : phones > (i % 3) * .33 && i % 2 === 0 ? 1 : 0) as any} />)}
 </g>;
 

@@ -247,7 +247,7 @@ export const Fig: React.FC<{ who: Who; x: number; y: number; s: number; t: numbe
   if (arms) P.arms = arms; if (back !== undefined) P.backView = back;
   const tx = phone ? x + phone * 70 * s : x; const ty = y - 1000 * s + 300 * s;
   return <g>
-    <ellipse cx={x} cy={y} rx={150 * s} ry={24 * s} fill="#000" opacity={.5} />
+    <ellipse data-shadow="1" cx={x} cy={y} rx={150 * s} ry={24 * s} fill="#000" opacity={.5} />
     {(phone || torch) ? <path d={`M${tx},${ty} L${tx - 260 * s},${ty - 1400 * s} L${tx + 260 * s},${ty - 1400 * s}Z`} fill="url(#fTorch)" opacity={.55} style={{ mixBlendMode: 'screen' } as any} /> : null}
     <Person who={who} x={x} y={y - 1000 * s} s={s} t={tt} expr={expr} look={look} L={{ dark }} seed={seed} talk={talk} hx={hx ?? P.hx} lean={lean} pose={pose} rimId={rim} outfit={outfit} folds={folds} flare={flare} {...P} />
     {(phone || torch) ? <circle cx={tx} cy={ty} r={110 * s} fill="url(#fCold)" opacity={.7} style={{ mixBlendMode: 'screen' } as any} /> : null}

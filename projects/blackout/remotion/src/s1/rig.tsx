@@ -429,7 +429,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
   useEffect(() => { if (!PROBE || !pref.current) return; const sw0 = LOOKS[who].sw; // framecheck: где человек, есть ли тень, какая поза рук
     const sig = [0, 1].map(i => { const A = arms[i]; const sx = i ? 1 : -1; if (!A) return 'default'; const hx0 = A.hand[0] - (rig ? rig.neck[0] : 0) - sx * sw0 * .84, hy0 = A.hand[1] - (rig ? rig.neck[1] + 18 : 178);
       return `${A.pose || A.grip || 'relaxed'}:${Math.round(Math.atan2(hy0, hx0) * 57.3 / 45)}:${Math.hypot(hx0, hy0) > 160 ? 1 : 0}${A.item ? ':item' : ''}${!A.item && hy0 > 170 && hy0 < 330 && Math.abs(hx0) < 70 && ['relaxed', 'fist', 'open_palm', undefined].includes(A.pose as any) ? ':waist' : ''}`; });
-    scanTexts(); const el = pref.current; setTimeout(() => probeLog('person', { who, r: rectOf(el), op: +effOpacity(el).toFixed(2), shadow: noBody ? null : rig ? !!rig.shadow : true, sit: rig ? (rig.sit ?? 0) > .5 : pose !== 'stand', body: rig ? 'rig' : pose, sig }), 0); });
+    scanTexts(); const el = pref.current; setTimeout(() => probeLog('person', { who, ord: Array.from(document.querySelectorAll('[data-person]')).indexOf(el), bg: (() => { for (let e: Element | null = el.parentElement; e; e = e.parentElement) { const f = getComputedStyle(e).filter; if (f && f.includes('blur')) return true; } return false; })(), r: rectOf(el), op: +effOpacity(el).toFixed(2), shadow: noBody ? null : rig ? (!!rig.shadow || !!el.parentElement?.querySelector(':scope > [data-shadow]')) : true, sit: rig ? (rig.sit ?? 0) > .5 : pose !== 'stand', body: rig ? 'rig' : pose, sig }), 0); });
   const uid = useId().replace(/:/g, ''); const lt = lightOf(L); const P = LOOKS[who]; const br = Math.sin(t * 2.1 + seed) * 3; const sw = P.sw;
   const jacket = outfit === 'jacket'; const top = jacket ? '#24324F' : P.top; const sleeveC = jacket ? '#24324F' : who === 'alik' ? P.top : P.top;
   const shortSl = P.sleeve === 'short' && !jacket;
@@ -479,7 +479,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
     console.warn(`LAYER: рука ${who}${sx < 0 ? ' левая' : ' правая'} сидя на животе/коленях, но нарисована ЗА кофтой (behind)`); });
   const torso = `M${-sw},${200 + br} Q${-sw - 4},${160 + br} ${-sw * .6},${150 + br} L${sw * .6},${150 + br} Q${sw + 4},${160 + br} ${sw},${200 + br} Q${sw * .9},360 ${sw * .8},480 ${sit ? `Q${sw * (.88 + .22 * FL)},${(480 + HEM) / 2} ${sw * (.88 + .14 * FL)},${HEM} Q${sw * .6},${HEM + 20 * FL} ${sw * .3},${HEM + 10 * FL} Q0,${HEM + 28 * FL} ${-sw * .3},${HEM + 10 * FL} Q${-sw * .6},${HEM + 20 * FL} ${-sw * (.88 + .14 * FL)},${HEM} Q${-sw * (.88 + .22 * FL)},${(480 + HEM) / 2} ${-sw * .8},480` : `L${sw * .88},580 L${-sw * .88},580 L${-sw * .8},480`} Q${-sw * .9},360 ${-sw},${200 + br}Z`;
   const ov = (i: number, kind: 'legs' | 'arms') => !only || !!rig?.over?.[kind]?.[i];
-  return (<g ref={pref} transform={`translate(${x},${y}) scale(${s}) rotate(${rig ? 0 : lean + (pose === "stand" ? sway * .9 : 0)})`}>
+  return (<g ref={pref} data-person={who} transform={`translate(${x},${y}) scale(${s}) rotate(${rig ? 0 : lean + (pose === "stand" ? sway * .9 : 0)})`}>
     {!noBody && !rig && <ellipse cx={0} cy={sit ? 875 : crouch ? 905 : 1022} rx={sw * 1.5} ry={30} fill="url(#footSh)" />}
     {!noBody && rig?.shadow && rig.part !== 'over' && <ellipse cx={rig.shadow[0]} cy={rig.shadow[1]} rx={rig.shadow[2]} ry={30} fill="url(#footSh)" />}
     <g filter={`url(#${rimId})`}>

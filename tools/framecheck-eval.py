@@ -32,6 +32,17 @@ for f in sorted(by):
     # пустые кисти у пояса возле середины тела — локти торчат, читается как «руки в боки» (разбор Диас v2 №9)
     waist = [p['who'] for p in P if not p.get('sit') and all(':waist' in x for x in p['sig'])]
     if waist: err.append(f'{tc(f)}: руки у пояса — выглядит как «руки в боки» ({", ".join(waist)}); опустить кисти (y≈560) или дать дело')
+    # 1б) ПОРЯДОК СЛОЁВ (2026-12-15: «постоянно на слоях ошибки… на улице, где много слоёв»): дальний (заметно ниже ростом)
+    #     нарисован ПОВЕРХ ближнего, и они перекрываются → дальний «вылез» вперёд. Рост сидящего ≈ 0,8 стоящего.
+    L_ = [p for p in P if p.get('ord', -1) >= 0 and not p.get('bg') and p['shadow'] is not None]
+    for a_ in L_:
+        for b_ in L_:
+            if b_['ord'] <= a_['ord'] or a_['who'] == b_['who']: continue
+            ax, ay, aw, ah = a_['r']; bx, by_, bw, bh = b_['r']
+            ox = max(0, min(ax + aw, bx + bw) - max(ax, bx)); oy = max(0, min(ay + ah, by_ + bh) - max(ay, by_))
+            if ox * oy < .12 * min(aw * ah, bw * bh): continue
+            ha = ah / (.8 if a_.get('sit') else 1); hb = bh / (.8 if b_.get('sit') else 1)
+            if hb < ha * .72: err.append(f'{tc(f)}: СЛОЙ — дальний {b_["who"]} (рост {bh}px) нарисован поверх ближнего {a_["who"]} ({ah}px): поменять порядок отрисовки / слой')
     # 2) без тени: ноги в кадре, тени нет
     for p in P:
         x, y, w, h = p['r']
