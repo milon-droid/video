@@ -8,7 +8,7 @@ import '../../fonts';
 import { RigDefs } from '../../s1/rig';
 import { ShotP } from '../common2';
 import { ease, lerp, clamp, handheld, hash } from '../kit';
-import { FDefs, Sky, Haze, Crowd, Fig, Car, Dog, Pigeons } from './street';
+import { FDefs, Sky, Haze, Crowd, Fig, Car, Dog, Cat, Pigeons } from './street';
 
 const KShot: React.FC<{ t: number; id: string; children: React.ReactNode; hh?: number }> = ({ t, id, children, hh = 2 }) => { const [hx, hy, hr] = handheld(t, hh, id);
   return <AbsoluteFill style={{ background: '#04060c' }}><svg viewBox="0 0 1080 1920" width="100%" height="100%" style={{ overflow: 'hidden' }}><RigDefs /><FDefs />
@@ -161,4 +161,46 @@ export const KzFuel: React.FC<ShotP> = ({ t }) => { const z = 1 + .04 * t;
     <Car x={300} y={1640} s={1.05} dir={-1} t={t} kind="taxi" beam={1} />
     <Dog x={560} y={1700} s={1.3} t={t} bark={1} col="#8a6a44" /><Dog x={340} y={1830} s={1.1} t={t + .3} bark={1} col="#d8d0c0" />
     <Fig who="c2" x={820} y={1800} s={.7} t={t} yaw={-20} seed={97} dark={.7} phone={1} />
+  </g></KShot>; };
+
+// ── ПАВЛОДАР v20g (просьба: «оставь задумку с собачками и кошками и их хозяевами; фон без машин и АЗС — просто дома, с перспективой»):
+// двор между панельками, точка схода в глубине; собака рвётся с поводка на кошку на лавке, хозяин тянет; женщина прижимает кошку к себе;
+// вторая собака лает; в окнах кое-где свечи
+const VP = { x: 540, y: 880 };
+const persp = (x: number, y: number, k: number) => [VP.x + (x - VP.x) * k, VP.y + (y - VP.y) * k]; // k=1 у камеры, →0 к горизонту
+export const KzPets: React.FC<ShotP> = ({ t }) => { const z = 1 + .04 * t; const pull = Math.sin(t * 9) * 8;
+  const side = (L: boolean) => { const x0 = L ? -260 : 1340; const out: React.ReactNode[] = []; const K = [1, .2]; const top = -300, bot = 1560;
+    const P = (k: number, y: number) => persp(x0, y, k);
+    const [a1, a2, a3, a4] = [P(K[0], top), P(K[1], top), P(K[1], bot), P(K[0], bot)];
+    out.push(<path key="f" d={`M${a1[0]},${a1[1]} L${a2[0]},${a2[1]} L${a3[0]},${a3[1]} L${a4[0]},${a4[1]}Z`} fill={L ? 'url(#kPnL)' : 'url(#kPnR)'} />);
+    const cols = 9, rows = 12;
+    for (let c = 0; c < cols; c++) { const ka = lerp(K[0], K[1], Math.pow((c + .2) / cols, .55)), kb = lerp(K[0], K[1], Math.pow((c + .8) / cols, .55));
+      for (let r = 0; r < rows; r++) { const ya = top + (bot - top) * (r + .25) / rows, yb = top + (bot - top) * (r + .7) / rows; const lit = hash(c * 13 + r * 7 + (L ? 1 : 5)) > .93;
+        const p1 = persp(x0, ya, ka), p2 = persp(x0, ya, kb), p3 = persp(x0, yb, kb), p4 = persp(x0, yb, ka);
+        out.push(<path key={c + '-' + r} d={`M${p1[0]},${p1[1]} L${p2[0]},${p2[1]} L${p3[0]},${p3[1]} L${p4[0]},${p4[1]}Z`} fill={lit ? '#e8a850' : '#0a0e1a'} opacity={lit ? .85 : .9} />);
+        if (c % 3 === 1) { const b1 = persp(x0, yb + 6, ka), b2 = persp(x0, yb + 6, kb); out.push(<line key={'b' + c + '-' + r} x1={b1[0]} y1={b1[1]} x2={b2[0]} y2={b2[1]} stroke="#2a3044" strokeWidth={Math.max(1, 8 * ka)} />); } } }
+    for (let r = 1; r < rows; r++) { const y = top + (bot - top) * r / rows; const q1 = persp(x0, y, K[0]), q2 = persp(x0, y, K[1]); out.push(<line key={'s' + r} x1={q1[0]} y1={q1[1]} x2={q2[0]} y2={q2[1]} stroke="#1a2032" strokeWidth={2} opacity={.6} />); }
+    return <g>{out}</g>; };
+  return <KShot t={t} id="kpets"><g transform={`translate(540,960) scale(${z}) translate(-540,-960)`}>
+    <defs><linearGradient id="kPnL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3a4058" /><stop offset="1" stopColor="#1e2234" /></linearGradient>
+      <linearGradient id="kPnR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stopColor="#2a2e40" /><stop offset="1" stopColor="#181c2a" /></linearGradient>
+      <linearGradient id="kYard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#141820" /><stop offset="1" stopColor="#22242a" /></linearGradient></defs>
+    <Sky t={t} h={1000} />
+    {/* дом в торце двора */}<rect x={380} y={560} width={320} height={420} fill="#232838" /><Wins x={380} y={580} w={320} h={380} cols={8} rows={9} seed={77} lit={.06} />
+    {/* земля двора: перспективные швы плитки */}<path d={`M-200,1960 L${VP.x - 40},980 L${VP.x + 40},980 L1280,1960Z`} fill="url(#kYard)" />
+    {Array.from({ length: 9 }, (_, i) => { const x = -200 + i * 185; return <line key={i} x1={x} y1={1960} x2={VP.x - 40 + i * 10} y2={980} stroke="#2a2c34" strokeWidth={2} />; })}
+    {Array.from({ length: 10 }, (_, i) => { const y = 980 + Math.pow(i / 9, 2) * 980; return <line key={'h' + i} x1={-200} y1={y} x2={1280} y2={y} stroke="#2a2c34" strokeWidth={2} opacity={.7} />; })}
+    {side(true)}{side(false)}
+    {/* голое дерево и лавка у подъезда */}<g stroke="#0a0c12" strokeLinecap="round" fill="none"><path d="M860,1300 L870,820" strokeWidth={18} />{[[870, 980, 960, 880], [866, 900, 790, 820], [868, 1050, 960, 1000], [870, 860, 930, 780]].map(([a, b, c, d], i) => <path key={i} d={`M${a},${b} Q${(a + c) / 2},${b - 30} ${c},${d}`} strokeWidth={7} />)}</g>
+    <g transform="translate(650,1290)"><rect x={-160} y={-10} width={320} height={20} rx={6} fill="#5a3a24" /><rect x={-160} y={-60} width={320} height={16} rx={6} fill="#6a4a2e" />{[-140, 140].map(x => <rect key={x} x={x - 6} y={-60} width={12} height={110} fill="#2a2c34" />)}</g>
+    <Cat x={700} y={1280} s={1.3} t={t} dir={-1} />
+    <Haze y0={900} y1={1300} o={.3} />
+    {/* хозяева и питомцы */}
+    <Fig who="g5" x={880} y={1640} s={.62} t={t} yaw={-35} seed={101} dark={.35} expr="worried" look={[-.3, .1]} arms={[{ hand: [-40, 430], pose: 'relaxed', view: 'back', hint: [-1, .5] }, { hand: [40, 450], pose: 'relaxed', view: 'back', hint: [1, .5] }]} />
+    <Cat x={884} y={1262} s={1.05} t={t} dir={-1} />{/* кошка на руках у хозяйки, прижата к груди */}
+    <Fig who="c3" x={260} y={1760} s={.74} t={t} yaw={30} lean={-8} seed={102} dark={.35} expr="annoyed" talk arms={[{ hand: [150, 520], pose: 'fist', hint: [1, .3] }]} />
+    <path d={`M${260 + 150 * .74},${1760 - 520 * .74 + 6} Q${420},${1520 + pull} ${470 + pull},${1660}`} stroke="#c8302a" strokeWidth={5} fill="none" />
+    <Dog x={520} y={1700} s={1.35} t={t} bark={1} col="#8a6a44" />
+    <Dog x={420} y={1830} s={1.05} t={t + .3} bark={1} col="#d8d0c0" />
+    <Phones y0={1150} y1={1250} n={6} t={t} seed={33} />
   </g></KShot>; };

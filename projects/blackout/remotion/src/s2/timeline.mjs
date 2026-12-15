@@ -96,7 +96,7 @@ export const SPEC = [
   ['term', 2.0, [], [[.25, 'terminal', .5], [1.05, 'terminal', .5], [1.85, 'terminal', .45], [.27, 'click-tap-firm', .4], [1.07, 'click-tap-firm', .4], [1.4, 'foley-fabric-slide', .3]], { clock: '20:14', net: 0}],
   ['kzKar', 1.5, [], [[.7, 'knock', .6], [.85, 'knock', .55], [1.0, 'knock', .5]], { clock: '20:10', net: 0, city: 'ҚАРАҒАНДЫ' }],
   ['kzTur', 1.5, [], [[0, 'kettle', .3, { dur: 1.6 }]], { clock: '20:10', net: 0, city: 'ТҮРКІСТАН' }],
-  ['kzPav', 1.8, [], [[0, 'horn', .35], [.2, 'crowd', .3, { dur: 1.4 }], [.1, 'dogBark', .7, { dur: 1.6 }], [.5, 'pigeons', .5, { dur: 1.2 }]], { clock: '20:10', net: 0, city: 'ПАВЛОДАР' }],
+  ['kzPav', 1.8, [], [[.2, 'crowd', .25, { dur: 1.4 }], [.1, 'dogBark', .7, { dur: 1.6 }], [.5, 'pigeons', .5, { dur: 1.2 }]], { clock: '20:10', net: 0, city: 'ПАВЛОДАР' }],
   ['kzW', 1.6, [], [[0, 'digital-static', .5], [.6, 'digital-static', .45], [1.1, 'digital-corrupt', .35]], { clock: '20:10', net: 0, city: 'ЗАПАД' }],
   ['map1', 3.4, [], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:09', net: 0 }],
   ['yard', 3.6, [['n5', 1.6]], [[.3, 'wind', .2, { dur: 4 }], [1.2, 'bass-rumble-medium', .4], [1.3, 'jet', .5, { dur: 3.2, peak: 1 }]], { clock: '20:10', net: 0 }],
