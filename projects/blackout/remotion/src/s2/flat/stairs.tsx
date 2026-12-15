@@ -20,8 +20,8 @@ const HER: [Who, number, number, boolean][] = [['alik', 20, 0, true], ['beka', -
 export const Stairs4: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t, 4, 'st4');
   const c: Cam = { x: 30, y: 144 - 165, z: -40 + ease(t, 0, 3.2) * 30, f: 860, cy: 1180 };
   const ppl = HER.map(([w, X, d, torch], i) => { const Z = lerp(560, 150, clamp((t - d) / 3.4)); return { w, X, Z, Y: stepY(Z), torch, i }; });
-  const L: Light[] = ppl.flatMap(q => [{ X: q.X, Y: q.Y - 20, Z: q.Z - 120, r: q.torch ? 420 : 260, k: q.torch ? 1.4 : .8 }]);
-  L.push({ X: 100, Y: 40, Z: 60, r: 380, k: .35 }, { X: 0, Y: -200, Z: 500, r: 300, k: .25 }); // луна из окна
+  const L: Light[] = ppl.flatMap(q => [{ X: q.X, Y: q.Y - 20, Z: q.Z - 120, r: q.torch ? 520 : 340, k: q.torch ? 1.8 : 1.1 }]);
+  L.push({ X: 100, Y: 40, Z: 60, r: 460, k: .5 }, { X: 0, Y: -200, Z: 500, r: 420, k: .45 }); // луна из окна
   const p = P(c);
   return <AbsoluteFill><Frame2 bg="#000" id="st4"><g transform={`translate(${hx},${hy})`}>
     <rect width={1080} height={1920} fill="#020205" />
@@ -37,7 +37,7 @@ export const Stairs4: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handhel
     {/* герои: дальние раньше */}
     {[...ppl].sort((a, b) => b.Z - a.Z).map(q => { const hand = p(q.X + 30, q.Y - 100, q.Z - 25), pool = p(q.X, stepY(q.Z - 110) - 2, q.Z - 110);
       return <g key={q.w}>
-        <InWorld c={c} who={q.w} X={q.X} Z={q.Z} Y={q.Y} t={t} walk={q.Z > 150 ? 1 : 0} sp={1.5} ph={q.i * .3} seed={q.i + 1} dark={.5} expr={q.w === 'alish' ? 'focus' : 'worried'} look={[0, .4]} talk={tk(q.w, T)}
+        <InWorld c={c} who={q.w} X={q.X} Z={q.Z} Y={q.Y} t={t} walk={q.Z > 150 ? 1 : 0} sp={1.5} ph={q.i * .3} seed={q.i + 1} dark={.3} expr={q.w === 'alish' ? 'focus' : 'worried'} look={[0, .4]} talk={tk(q.w, T)}
           phone={q.torch ? 0 : 1} rimId="rimCold" arms={q.torch ? [{ hand: [140, 380], pose: 'fist', hint: [1, .6] }, undefined] : undefined} />
         {/* луч вперёд-вниз: из руки на ступени перед собой */}
         <path d={`M${hand[0]},${hand[1]} L${pool[0] - (q.torch ? 200 : 120) * pool[2]},${pool[1]} L${pool[0] + (q.torch ? 200 : 120) * pool[2]},${pool[1]}Z`} fill="#fff4dc" opacity={q.torch ? .16 : .09} style={{ filter: 'blur(5px)' }} />
