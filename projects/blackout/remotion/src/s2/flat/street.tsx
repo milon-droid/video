@@ -238,8 +238,8 @@ export const Wires: React.FC<{ y: number }> = ({ y }) => <g stroke="#0c0e14" str
 
 // ── люди: фигура по стопам (x, y — точка пола), риг сериала. m — клип из записей (char/motion), walk — ходьба на месте,
 //    phone: луч телефона-фонарика вверх-вперёд
-export const Fig: React.FC<{ who: Who; x: number; y: number; s: number; t: number; m?: MotionName; yaw?: number; walk?: number; run?: boolean; phone?: 0 | 1 | -1; back?: boolean; expr?: any; look?: [number, number]; arms?: any; dark?: number; seed?: number; talk?: boolean; hx?: number; lean?: number; pose?: any; rim?: string; torch?: number; outfit?: any; folds?: number; flare?: number }> =
-  ({ who, x, y, s, t, m, yaw = 20, walk = 0, run, phone = 0, back, expr, look, arms, dark = .7, seed = 1, talk, hx, lean, pose, rim = 'rimCold', torch = 0, outfit, folds, flare }) => {
+export const Fig: React.FC<{ who: Who; x: number; y: number; s: number; t: number; m?: MotionName; yaw?: number; walk?: number; run?: boolean; phone?: 0 | 1 | -1; back?: boolean; expr?: any; look?: [number, number]; arms?: any; dark?: number; seed?: number; talk?: boolean; hx?: number; lean?: number; pose?: any; rim?: string; torch?: number; outfit?: any; folds?: number; flare?: number; bs?: any; noTorch?: boolean }> =
+  ({ who, x, y, s, t, m, yaw = 20, walk = 0, run, phone = 0, back, expr, look, arms, dark = .7, seed = 1, talk, hx, lean, pose, rim = 'rimCold', torch = 0, outfit, folds, flare, bs, noTorch }) => {
   const sw = LOOKS[who].sw; const tt = t + seed * .37;
   let P: any = {};
   if (m) { const o = motion(m, tt, { yaw, sw, inPlace: true, loop: true }); P = { ...o.person }; if (o.expr && !expr) expr = o.expr; }
@@ -249,8 +249,8 @@ export const Fig: React.FC<{ who: Who; x: number; y: number; s: number; t: numbe
   const tx = phone ? x + phone * 70 * s : x; const ty = y - 1000 * s + 300 * s;
   return <g>
     <ellipse data-shadow="1" cx={x} cy={y} rx={150 * s} ry={24 * s} fill="#000" opacity={.5} />
-    {(phone || torch) ? <path d={`M${tx},${ty} L${tx - 260 * s},${ty - 1400 * s} L${tx + 260 * s},${ty - 1400 * s}Z`} fill="url(#fTorch)" opacity={.55} style={{ mixBlendMode: 'screen' } as any} /> : null}
-    <Person who={who} x={x} y={y - 1000 * s} s={s} t={tt} expr={expr} look={look} L={{ dark }} seed={seed} talk={talk} hx={hx ?? P.hx} lean={lean} pose={pose} rimId={rim} outfit={outfit} folds={folds} flare={flare} {...P} />
+    {(phone || torch) && !noTorch ? <path d={`M${tx},${ty} L${tx - 260 * s},${ty - 1400 * s} L${tx + 260 * s},${ty - 1400 * s}Z`} fill="url(#fTorch)" opacity={.55} style={{ mixBlendMode: 'screen' } as any} /> : null}
+    <Person who={who} x={x} y={y - 1000 * s} s={s} t={tt} expr={expr} look={look} L={{ dark }} seed={seed} talk={talk} hx={hx ?? P.hx} lean={lean} pose={pose} rimId={rim} outfit={outfit} folds={folds} flare={flare} bs={bs} {...P} />
     {(phone || torch) ? <circle cx={tx} cy={ty} r={110 * s} fill="url(#fCold)" opacity={.7} style={{ mixBlendMode: 'screen' } as any} /> : null}
   </g>; };
 

@@ -8,6 +8,7 @@ import '../../fonts';
 import { RigDefs } from '../../s1/rig';
 import { ShotP } from '../common2';
 import { ease, lerp, clamp, handheld, hash } from '../kit';
+import { VO_DUR } from '../vo-dur.mjs';
 import { FDefs, Sky, Haze, Crowd, Fig, Car, Dog, Cat, Pigeons } from './street';
 
 const KShot: React.FC<{ t: number; id: string; children: React.ReactNode; hh?: number }> = ({ t, id, children, hh = 2 }) => { const [hx, hy, hr] = handheld(t, hh, id);
@@ -88,8 +89,11 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 1.15, 3.
 // «повторим сцену… в точь в точь персонажей, коротко, макс 10 с, но чтобы было понятно»). Света нет с 20:03 — кабина встала,
 // горит только аварийная лампа; Том слушает музыку с телефона (без сети играет), Саммер слышит её из наушников.
 // Монтаж как в фильме: общий → Саммер прислушивается → «Обожаю The Smiths» → Том снимает наушник «Простите?» → «Говорю…».
-export const LIFT_CUTS = [0, 2.3, 3.3, 5.0, 6.4, 99]; // 2026-12-15: «лифт резко остановился после того как свет погас»
-export const LIFT_OFF = 1.1; // свет мигнул и погас → рывок и стоп
+export const LIFT_CUTS = [0, 2.0, 3.2, 4.8, 6.0, 9.6, 99];
+// 2026-12-15 v3 (отзыв): разговор — в едущем лифте при свете; после «…хороший вкус» общий план: Том смущается →
+// свет гаснет → лифт резко встаёт, героев по инерции качает → музыка и гул лифта обрываются, в глазах ужас.
+export const LIFT_OFF = 1.3; // от начала последнего плана
+const VD = (id: string) => (VO_DUR as any)[id] ?? 1.2;
 const LiftBox: React.FC<{ close?: number; on?: number; emg?: number; floor?: string }> = ({ close = 0, on = 0, emg = 1, floor = '– –' }) => <g>
   <defs><linearGradient id="kWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3A2414" /><stop offset=".5" stopColor="#5A3820" /><stop offset="1" stopColor="#32200F" /></linearGradient>
     <linearGradient id="kStrip" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#5A5850" /><stop offset=".5" stopColor="#C8C4B8" /><stop offset="1" stopColor="#4A4840" /></linearGradient>
@@ -104,30 +108,38 @@ const LiftBox: React.FC<{ close?: number; on?: number; emg?: number; floor?: str
   {/* аварийная лампа под потолком — тёплый тусклый свет сверху */}
   {/* свет: потолочная лампа (on) → темнота → аварийная лампа (emg) */}
   {!close && <rect x={380} y={0} width={320} height={22} fill={on > .5 ? '#fff4dc' : '#2a2420'} />}
-  <rect width={1080} height={1920} fill="#000" opacity={(1 - on) * .55} />
+  <rect width={1080} height={1920} fill="#000" opacity={(1 - on) * .74} />
   <rect width={1080} height={1920} fill="url(#kEmg)" opacity={Math.max(on * .6, emg)} style={{ mixBlendMode: 'screen' } as any} />
 </g>;
 export const KzLift: React.FC<ShotP> = ({ t }) => { const c = LIFT_CUTS; const sh = c.findIndex((x, i) => t >= x && t < (c[i + 1] ?? 99)); const lt = t - c[Math.max(0, sh)];
+  const SUM = (p: any) => <Fig who="sum" x={540} y={3450} s={2.6} t={t} seed={11} dark={.15} {...p} />;
   return <KShot t={t} id={'klift' + sh} hh={1.2}>
-    {sh <= 0 && (() => { const off = LIFT_OFF; const fl = t < off ? 1 : t < off + .2 ? (Math.floor(t * 30) % 2) : 0; // мигнул и погас
-      const jolt = t > off + .2 && t < off + .7 ? Math.sin((t - off - .2) * 40) * 18 * (1 - (t - off - .2) / .5) : 0; const emg = ease(t, off + .6, off + .9);
-      const scared = t > off + .25; return <g transform={`translate(0,${jolt})`}>{/* общий: едут, свет гаснет, кабину дёргает — встала */}
-      <LiftBox on={fl} emg={emg} floor={t < .6 ? '4' : '5'} />
-      <Fig who="sum" x={330} y={1840} s={.92} t={t} yaw={10} seed={11} dark={.2} expr={scared ? 'shock' : 'neutral'} look={scared ? [.2, -.6] : [0, -.1]}
-        arms={scared ? [{ hand: [-150, 285], pose: 'open_palm', hint: [-1, .3] }, { hand: [60, 600], pose: 'relaxed' }] : [{ hand: [-40, 560], pose: 'relaxed' }, { hand: [60, 600], pose: 'relaxed' }]} />
-      <Fig who="tom" x={770} y={1860} s={.96} t={t} yaw={-10} seed={12} dark={.2} expr={scared ? 'shock' : 'neutral'} look={scared ? [-.1, -.6] : [0, .5]} phone={1} />
-    </g>; })()}
-    {sh === 1 && <g>{/* Саммер прислушивается: из наушников играет музыка — глаза в сторону Тома */}
-      <LiftBox close={1} emg={1} />{/* музыка из наушников Тома — ноты вплывают справа, откуда он стоит */}
+    {sh <= 0 && <g>{/* общий: едут при свете; Том в наушниках в телефоне, Саммер смотрит перед собой, потом на него */}
+      <LiftBox on={1} emg={0} floor={t < 1.2 ? '4' : '5'} />
+      <Fig who="sum" x={330} y={1840} s={.92} t={t} yaw={10} seed={11} dark={.2} look={[ease(t, 1.2, 1.7) * .7, -.1]} arms={[{ hand: [-40, 560], pose: 'relaxed' }, { hand: [60, 600], pose: 'relaxed' }]} />
+      <Fig who="tom" x={770} y={1860} s={.96} t={t} yaw={-10} seed={12} dark={.2} look={[0, .5]} phone={1} noTorch hx={Math.sin(t * 6.7) * .05} />
+    </g>}
+    {sh === 1 && <g><LiftBox close={1} on={1} emg={0} />{/* музыка из наушников — ноты справа, откуда он стоит */}
       {[0, 1, 2].map(i => { const k = ((lt * .7 + i / 3) % 1); return <text key={i} x={1060 - k * 260} y={700 + i * 120 - k * 80} fontSize={70} fill="#ffe6b0" opacity={Math.sin(k * Math.PI) * .7} fontFamily="Int">{i % 2 ? '♫' : '♪'}</text>; })}
-      <Fig who="sum" x={540} y={3450} s={2.6} t={t} seed={11} dark={.15} expr={lt < .4 ? 'shock' : 'neutral'} look={[lerp(0, .7, ease(lt, .4, .8)), lerp(-.5, -.05, ease(lt, 0, .4))]} hx={-.1} />
-    </g>}
-    {sh === 2 && <g><LiftBox close={1} emg={1} /><Fig who="sum" x={540} y={3450} s={2.6} t={t} seed={11} dark={.15} expr="smile" talk={lt > .15 && lt < 1.24} look={[.7, 0]} hx={.25} /></g>}
+      {SUM({ expr: 'neutral', look: [lerp(0, .7, ease(lt, .4, .8)), -.05] })}</g>}
+    {sh === 2 && <g><LiftBox close={1} on={1} emg={0} />{SUM({ expr: 'smile', talk: lt > .15 && lt < .15 + VD('sm1'), look: [.7, 0], hx: .25 })}</g>}
     {sh === 3 && <g>{/* Том снимает наушник: «Простите?» */}
-      <LiftBox close={1} emg={1} /><Fig who="tom" x={560} y={3480} s={2.6} t={t} seed={12} dark={.15} expr="focus" talk={lt > .35 && lt < 1.09} look={[-.7, 0]} hx={-.25}
-        arms={[undefined, { hand: [lerp(170, 150, ease(lt, 0, .4)), lerp(330, 40, ease(lt, 0, .4))], pose: 'open_palm', hint: [1, .6] }]} />
-    </g>}
-    {sh >= 4 && <g><LiftBox close={1} emg={1} /><Fig who="sum" x={540} y={3450} s={2.6} t={t} seed={11} dark={.15} expr="smile" talk={lt > .15 && lt < 3.36} look={[.7, 0]} hx={.25} /></g>}
+      <LiftBox close={1} on={1} emg={0} /><Fig who="tom" x={560} y={3480} s={2.6} t={t} seed={12} dark={.15} expr="focus" talk={lt > .3 && lt < .3 + VD('tm1')} look={[-.7, 0]} hx={-.25}
+        arms={[undefined, { hand: [lerp(170, 150, ease(lt, 0, .4)), lerp(330, 40, ease(lt, 0, .4))], pose: 'open_palm', hint: [1, .6] }]} /></g>}
+    {sh === 4 && <g><LiftBox close={1} on={1} emg={0} />{SUM({ expr: 'smile', talk: lt > .15 && lt < .15 + VD('sm2'), look: [.7, 0], hx: .25 })}</g>}
+    {sh >= 5 && (() => { const off = LIFT_OFF; const fl = lt < off ? 1 : lt < off + .22 ? (Math.floor(lt * 30) % 3 ? 0 : 1) : 0;
+      const j = lt - off - .22; const box = j > 0 && j < .6 ? Math.sin(j * 38) * 16 * (1 - j / .6) : 0; // кабину дёрнуло
+      const iner = j > .04 ? -34 * Math.exp(-(j - .04) * 5) * Math.cos((j - .04) * 12) : 0; // тела по инерции: вверх и назад
+      const emg = ease(lt, off + .9, off + 1.3); const fear = j > .1;
+      return <g transform={`translate(0,${box})`}>{/* общий: Том смущён (румянец, взгляд вниз, рука на затылке), Саммер улыбается ему */}
+        <LiftBox on={fl} emg={emg} floor={fl ? '6' : '– –'} />
+        <g transform={`translate(0,${iner})`}><Fig who="sum" x={330} y={1840} s={.92} t={t} yaw={10} seed={11} dark={.2} lean={iner * .15}
+          expr={fear ? 'shock' : 'smile'} look={fear ? [lerp(.6, -.2, ease(j, .1, .5)), -.7] : [.7, 0]}
+          arms={fear ? [{ hand: [-150, 285], pose: 'open_palm', hint: [-1, .3] }, { hand: [60, 600], pose: 'relaxed' }] : [{ hand: [-40, 560], pose: 'relaxed' }, { hand: [60, 600], pose: 'relaxed' }]} /></g>
+        <g transform={`translate(0,${iner * 1.15})`}><Fig who="tom" x={770} y={1860} s={.96} t={t} yaw={-10} seed={12} dark={.2} lean={iner * .18} noTorch phone={fear ? 1 : 0}
+          expr={fear ? 'shock' : 'smile'} bs={fear ? undefined : { blush: ease(lt, 0, .5) }} look={fear ? [lerp(-.5, .1, ease(j, .1, .6)), -.7] : [-.3, .6]}
+          arms={fear ? undefined : [{ hand: [-118, 20], pose: 'open_palm', hint: [-1, -.6] }, { hand: [60, 600], pose: 'relaxed' }]} /></g>
+      </g>; })()}
   </KShot>; };
 
 // ── ТҮРКІСТАН: кухня при свече — газ горит, мама мешает в казане, сын делает уроки под фонариком телефона, холодильник открыт и тёмный
