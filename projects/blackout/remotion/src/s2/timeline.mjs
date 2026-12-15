@@ -79,7 +79,7 @@ export const SPEC = [
   ['gloves', 2.4, [['n0b', .15]], [[0, 'foley-fabric-slide', .45], [.4, 'impact-light-soft', .35]], { clock: '20:05', net: 0 }],
   ['metro', 3.2, [['al1', .2]], [[0, 'train', .6, { dur: 3.6 }], [2.2, 'brake', .8], [2.5, 'impact-heavy-hard', .35]], { clock: '20:03', net: 0, flash: 1 }],
   ['mreact', 2.0, [], [[0, 'brake', .6, { off: .6 }], [.05, 'foley-fabric-slide', .5], [.5, 'click-tap-firm', .4], [1.0, 'foley-fabric-touch', .4]], { clock: '20:03', net: 0, flash: 1 }],
-  ['mdark', 2.8, [['al2', .35]], [[.05, 'powerdown', .55], [.9, 'murmur', .35, { dur: 1.8 }], [1.3, 'flash', .35], [1.6, 'flash', .3], [1.9, 'flash', .3]], { clock: '20:03', net: 0, flash: 1 }],
+  ['mdark', 2.8, [['al2', .35]], [[.05, 'powerdown', .15], [.9, 'murmur', .15, { dur: 1.8 }], [1.3, 'flash', .35], [1.6, 'flash', .3], [1.9, 'flash', .3]], { clock: '20:03', net: 0, flash: 1 }],
   ['tunnel', 3.0, [['al3', .2]], [[0, 'drip', .4, { dur: 3.2 }], [.1, 'steps', .5, { dur: 3.2 }], [.6, 'murmur', .2, { dur: 2.2 }]], { clock: '20:04', net: 0, flash: 1 }],
   ['tfeet', 2.2, [['n1', .3]], [[0, 'steps', .55, { dur: 2.2 }], [.4, 'drip', .4, { dur: 1 }]], { clock: '20:04', net: 0, flash: 1 }],
   ['lie', 2.2, [['a5', .15]], [[0, 'time-clock', .55, { dur: 2.2 }], [.1, 'watchTap', .4]], { clock: '20:05', net: 0 }],
@@ -217,7 +217,9 @@ export const buildCues = () => {
     if (!(snd in S2) && (snd.includes('-') || snd.startsWith('oc') || snd.startsWith('bsb'))) return CUES.push({ t, type: 'lib', id: snd, gain, ...(ex || {}) });
     const r = REAL(s.id, snd, gain, ex || {}); if (r) CUES.push({ t, ...r }); }));
   // фон: квартира в темноте (тикают часы), улица — ветер и далёкая сирена
-  CUES.push({ t: +S('tag').toFixed(2), ...F(RW + 'room-tone-quiet-apartment-kitchen-night-nice-with-distant-ci-5e75e7.mp3', 1.0, 2, S('stairs') - S('tag'), .8, .4) });
+  // v19: тишина квартиры — только в квартире (у двери и на кухне), не под метро и тоннелем
+  CUES.push({ t: +S('tag').toFixed(2), ...F(RW + 'room-tone-quiet-apartment-kitchen-night-nice-with-distant-ci-5e75e7.mp3', 1.0, 2, S('metro') - S('tag'), .8, .4) });
+  CUES.push({ t: +S('lie').toFixed(2), ...F(RW + 'room-tone-quiet-apartment-kitchen-night-nice-with-distant-ci-5e75e7.mp3', 1.0, 20, S('neigh') - S('lie'), .8, .6) });
   CUES.push({ t: +(S('yard') + .3).toFixed(2), ...F(RW + '180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .35, 4, S('truck') - S('yard'), 2, 1.5) });
   VO.forEach(v => VO_DUR[v.id] && CUES.push({ t: +v.t.toFixed(3), type: 'file', path: 'projects/blackout/assets/vo/s2/' + v.id + '-fit.wav', gain: 1.0, from: 0, dur: VO_DUR[v.id], fin: .01, fout: .05, voice: true }));
   return CUES; };
