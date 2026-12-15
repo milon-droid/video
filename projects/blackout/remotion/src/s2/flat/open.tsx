@@ -5,7 +5,7 @@ import React from 'react';
 import { AbsoluteFill, OffthreadVideo, Sequence, staticFile } from 'remotion';
 import '../../fonts';
 import { FT } from '../../fd/ftext';
-import { Hud } from '../../s1/ui';
+import { Hud, WHO_COL } from '../../s1/ui';
 import { Who } from '../../s1/rig';
 import { Back } from '../../s1/ShotsB';
 import { ShotP, Frame2, tk } from '../common2';
@@ -14,7 +14,7 @@ import { Close, Hook2 } from '../ShotsA2';
 import * as G from '../ShotsG2';
 import * as Fl from './Shots';
 import { P, Cam, ease, lerp, clamp, hash, handheld, InWorld } from '../kit';
-import { Light, Floor, WallZ, WallX, Flight, Window, Panel, AptDoor, lum, shade } from './stairwell';
+import { Light, Floor, WallZ, WallX, Flight, Window, Panel, AptDoor, lum, shade, Q } from './stairwell';
 
 const vo = (id: string, T: number, t: number) => VO_AT(id) - (T - t);
 
@@ -74,6 +74,10 @@ export const LandingSet: React.FC<{ c: Cam; L: Light[]; t: number; neighbor?: nu
   <BurntPanel c={c} L={L} x0={110} Z={262} t={t} />
   <WallX c={c} L={L} X={-238} z0={0} z1={262} /><AptDoor c={c} L={L} side X={-236} z0={90} no="47" col="#3b2418" open={neighbor} x0={0} Z={0} />
   <Floor c={c} L={L} x0={-240} x1={62} z0={0} z1={262} />
+  {/* потолок (2026-12-15: «где потолок?» — его не было): побелка с потёками и трещиной над площадкой и над маршем */}
+  {[[-240, 238, 0, 262], [62, 238, -20, 300]].map(([x0, x1, z0, z1], i) => <Q key={'ce' + i} c={c} L={L} pts={[[x0, -280, z0], [x1, -280, z0], [x1, -280, z1], [x0, -280, z1]]} col="#5e5a52" />)}
+  {(() => { const a = p(-180, -280, 40), b = p(60, -280, 200), d = p(150, -280, 120); return <path d={`M${a[0]},${a[1]} Q${d[0]},${d[1]} ${b[0]},${b[1]}`} stroke="#3a362e" strokeWidth={2} fill="none" opacity={.6} />; })()}
+  {(() => { const a = p(120, -280, 230); return <ellipse cx={a[0]} cy={a[1]} rx={70 * a[2]} ry={18 * a[2]} fill="#4a4236" opacity={.5} />; })()}
   {/* потолок и аварийная лампа (сгорела, решётка) */}
   {(() => { const a = p(-40, -280, 150), b = p(40, -266, 150); const v = lum(L, 0, -270, 150); return <g><rect x={a[0]} y={a[1]} width={b[0] - a[0]} height={b[1] - a[1]} rx={4 * a[2]} fill="#1b1a18" />
     <rect x={a[0] + 4 * a[2]} y={a[1] + 3 * a[2]} width={b[0] - a[0] - 8 * a[2]} height={b[1] - a[1] - 6 * a[2]} rx={3 * a[2]} fill={lamp > 0 ? '#ffe9b0' : shade('#4a4538', v + .1)} />
@@ -106,25 +110,14 @@ export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t
     <path d="M980,1560 L620,1080 L470,1100Z" fill="#fff1d0" opacity={.07} style={{ filter: 'blur(20px)' }} />
   </g></Frame2></AbsoluteFill>; };
 
-// ── 4. ЗНАКОМСТВО «как перед боем»: колокол, сверху луч-софит, на передний план въезжают канаты ринга, подпись как у ринг-анонсера:
-//    «В КРАСНОМ УГЛУ — НУРСУЛТАН». На реплику Диаса канаты уходят — снова тёмный подъезд ──
-export const Tag8: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: -10, y: -150, z: -150 + ease(t, 0, 3.4) * 50, f: 900, cy: 960 }; const [hx, hy] = handheld(t, 2.5, 'tg8');
-  const back = ease(t, vo('d1', T, t) - .3, vo('d1', T, t) + .1); const ring = ease(t, .1, .45) * (1 - back);
-  const L: Light[] = [{ X: -20, Y: -260, Z: 40, r: 300, k: 1.2 + ring * .8, warm: true }, { X: 150, Y: 70, Z: 420, r: 260, k: .4 }];
+// ── 4. ЗНАКОМСТВО (выбран вариант D): Нурсултан в дверях, справа сверху прилетает наклейка с пластырем — как у героев с.1 ──
+export const Tag8: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: -10, y: -150, z: -150 + ease(t, 0, 3.4) * 40, f: 900, cy: 960 }; const [hx, hy] = handheld(t, 2.5, 'tg8');
+  const L: Light[] = [{ X: -20, Y: -200, Z: 40, r: 320, k: 1.4, warm: true }, { X: 150, Y: 70, Z: 420, r: 260, k: .4 }];
+  const k = ease(t, .3, .55);
   return <AbsoluteFill><Frame2 bg="#000" id="tg"><g transform={`translate(${hx},${hy})`}><LandingSet c={c} L={L} t={t} />
-    <rect width={1080} height={1920} fill="#000" opacity={ring * .55} />
-    {/* софит сверху, как над рингом */}<path d="M440,0 L640,0 L900,1700 L180,1700Z" fill="#fff4d8" opacity={ring * .14} style={{ filter: 'blur(18px)' }} />
-    <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr={tk('dias', T) ? 'smile' : 'focus'} talk={tk('alish', T)} look={tk('dias', T) ? [-.35, 0] : [0, .05]} dark={.25 - ring * .1} seed={3} rimId="rimCold"
+    <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr={tk('dias', T) ? 'smile' : 'focus'} talk={tk('alish', T)} look={tk('dias', T) ? [-.35, 0] : [0, .05]} dark={.25} seed={3} rimId="rimCold"
       arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [120, 330], pose: 'fist', hint: [1, .3] }]} /></g>
-    {/* канаты ринга на переднем плане (красный угол) */}
-    {[0, 1, 2].map(i => { const y = 1180 + i * 170; const sl = (1 - ring) * (i % 2 ? 1200 : -1200); return <g key={i} transform={`translate(${sl},0)`} opacity={ring}>
-      <path d={`M-40,${y} Q540,${y + 30} 1120,${y - 10}`} stroke="#000" strokeWidth={34} fill="none" opacity={.4} transform="translate(0,14)" />
-      <path d={`M-40,${y} Q540,${y + 30} 1120,${y - 10}`} stroke="#c8242a" strokeWidth={30} fill="none" /><path d={`M-40,${y - 8} Q540,${y + 22} 1120,${y - 18}`} stroke="#ff6a5a" strokeWidth={6} fill="none" opacity={.6} /></g>; })}
-    <g opacity={ring}><rect x={0} y={1120} width={70} height={600} fill="#c8242a" transform={`translate(${(1 - ring) * -120},0)`} /><rect x={8} y={1120} width={54} height={600} fill="#e8402e" opacity={.5} transform={`translate(${(1 - ring) * -120},0)`} /></g>
-    {/* подпись ринг-анонсера */}<g opacity={ring} transform={`translate(${(1 - ring) * -80},0)`}>
-      <FT mw={500} x={70} y={250} fontFamily="JBM" fontWeight={800} fontSize={30} letterSpacing={6} fill="#ff5a4a">В КРАСНОМ УГЛУ</FT>
-      <FT mw={940} x={66} y={350} fontFamily="Unb" fontWeight={900} fontSize={92} fill="#fff">НУРСУЛТАН</FT>
-      <rect x={70} y={378} width={180} height={8} fill="#c8242a" /><FT mw={900} x={70} y={432} fontFamily="Int" fontWeight={700} fontSize={30} fill="#d8d4cc">экс-КМС по боксу · 11 «Б» · КБТУ</FT></g>
+    <g transform={`translate(${(1 - k) * 120},${(1 - k) * -60})`}><TagFig2 v="D" k={k} /></g>
   </Frame2></AbsoluteFill>; };
 
 // ── 4б. СУМКА: вставка — расстёгнутая спортивная сумка в луче фонаря: красные потёртые перчатки, бинты, медаль «КМС» ──
@@ -186,17 +179,21 @@ export const TagVar: React.FC<{ v: 'A' | 'B' | 'C' }> = ({ v }) => { const t = 1
 
 // ── v2 вариантов (2026-12-15: «ещё варианты, справа сверху, не перекрывать время; пояс хороший, но не под стиль»):
 // в стиле наклеек с.1 (бумага, синее имя, красная черта) + боксёрский предмет. Правый верх: x 560…1030, y 210…560 — ниже и правее HUD.
-const Tape: React.FC<{ x: number; y: number; r: number; w?: number }> = ({ x, y, r, w = 120 }) => <rect x={x - w / 2} y={y - 18} width={w} height={36} fill="#e8dcb8" opacity={.85} transform={`rotate(${r} ${x} ${y})`} />;
+// пластырь (2026-12-15: «пластырь вместо жёлтой приклеенной штуки») — телесный, подушечка посередине, дырочки
+const Tape: React.FC<{ x: number; y: number; r: number; w?: number }> = ({ x, y, r, w = 130 }) => <g transform={`rotate(${r} ${x} ${y})`}>
+  <rect x={x - w / 2} y={y - 20} width={w} height={40} rx={20} fill="#d9a77e" /><rect x={x - w * .17} y={y - 14} width={w * .34} height={28} rx={5} fill="#f0dcc8" />
+  {[-1, 1].map(d => [0, 1, 2].map(i => <circle key={d + '' + i} cx={x + d * (w * .3 + (i % 2) * 10)} cy={y - 8 + i * 8} r={2.2} fill="#b8855c" />))}
+  <rect x={x - w / 2} y={y - 20} width={w} height={10} rx={5} fill="#fff" opacity={.15} /></g>;
 const GloveDoodle: React.FC<{ x: number; y: number; s?: number; col?: string }> = ({ x, y, s = 1, col = '#c8242a' }) => <g transform={`translate(${x},${y}) scale(${s})`}>
   <path d="M-34,-6 Q-38,-46 0,-50 Q38,-48 36,-8 Q34,24 12,30 L-14,30 Q-34,24 -34,-6Z" fill={col} /><path d="M-34,6 Q-54,2 -52,-16 Q-48,-30 -34,-24" fill={col} stroke="#00000033" strokeWidth={2} />
   <rect x={-18} y={28} width={32} height={14} rx={3} fill="#f1ede4" stroke="#8a8478" strokeWidth={2} /><path d="M-14,-30 Q4,-38 20,-30" stroke="#fff" strokeWidth={4} fill="none" opacity={.5} /></g>;
 export const TagFig2: React.FC<{ v: 'D' | 'E' | 'F' | 'G'; k?: number }> = ({ v, k = 1 }) => <g opacity={k} transform={`translate(790,${v === 'G' ? 400 : 380}) rotate(${v === 'E' ? -3 : 5}) scale(${.85 + .15 * k})`}>
-  {v === 'D' && <g>{/* D — наклейка как у Алихана + перчатка-рисунок, приклеена скотчем */}
+  {v === 'D' && <g>{/* D — наклейка как у Алихана + перчатка; имя — цветом его субтитров; пластырь */}
     <rect x={-230} y={-95} width={470} height={190} fill="#000" opacity={.35} transform="translate(8,10)" /><rect x={-230} y={-95} width={470} height={190} fill="#f1ede4" />
-    <GloveDoodle x={180} y={20} s={1.1} /><Tape x={-150} y={-95} r={-12} />
-    <FT mw={300} x={-205} y={-22} fontFamily="Unb" fontWeight={900} fontSize={44} fill="#1d4f9a">НУРСУЛТАН</FT><rect x={-195} y={-8} width={110} height={6} fill="#d0302a" />
-    <FT mw={300} x={-195} y={34} fontFamily="Int" fontWeight={700} fontSize={23} fill="#3a3a40">бьёт первым,</FT>
-    <FT mw={300} x={-195} y={64} fontFamily="Int" fontWeight={700} fontSize={23} fill="#3a3a40">рассказывает последним</FT></g>}
+    <GloveDoodle x={180} y={20} s={1.1} col={WHO_COL.alish} /><Tape x={-150} y={-95} r={-12} />
+    <FT mw={300} x={-205} y={-22} fontFamily="Unb" fontWeight={900} fontSize={44} fill={WHO_COL.alish} stroke="#7a1a12" strokeWidth={1.5}>НУРСУЛТАН</FT><rect x={-205} y={-8} width={110} height={6} fill="#1a1c22" />
+    <FT mw={300} x={-205} y={34} fontFamily="Int" fontWeight={700} fontSize={24} fill="#3a3a40">одноклассник Диаса · қандас</FT>
+    <FT mw={300} x={-205} y={70} fontFamily="Int" fontWeight={900} fontSize={26} fill="#1a1c22">молчун.</FT></g>}
   {v === 'E' && <g>{/* E — боксёрский бинт: имя маркером на белой ленте, лента скручивается в рулончик */}
     <path d="M-230,-40 L190,-52 L196,40 L-224,52Z" fill="#000" opacity={.35} transform="translate(8,10)" />
     <path d="M-230,-40 L190,-52 L196,40 L-224,52Z" fill="#f4f1ea" />{Array.from({ length: 9 }, (_, i) => <line key={i} x1={-210 + i * 46} y1={-44} x2={-206 + i * 46} y2={46} stroke="#d8d2c4" strokeWidth={3} />)}
