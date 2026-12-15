@@ -102,8 +102,8 @@ export const MReact: React.FC<ShotP> = ({ t }) => { const i = Math.min(3, Math.f
   const last = i === 3; const kk = last ? t - 1.5 : k;
   return <Box t={t} id={'mr' + i} sh={[sx, sy]} hh={5}><CarBG t={t} pan={pan} />
     <g transform={`translate(540,900) scale(${1 + .08 * ease(kk, 0, last ? .5 : .5)}) translate(-540,-900)`}>
-      {/* v20: в общем плане бабушка и мужчина СИДЯТ — и в крупном сидят: за спиной синяя спинка сиденья, руками не за поручень */}
-      {i < 2 && <g><rect x={0} y={1180} width={1080} height={300} rx={30} fill="#2a5ab0" /><rect x={0} y={1180} width={1080} height={26} fill="#4a7ad0" /><rect x={0} y={1480} width={1080} height={440} fill="#d8dce2" /></g>}
+      {/* v20: в общем плане бабушка, мужчина и усатый СИДЯТ — и в крупном сидят: за спиной синяя спинка сиденья, руками не за поручень */}
+      {i < 3 && <g><rect x={0} y={1180} width={1080} height={300} rx={30} fill="#2a5ab0" /><rect x={0} y={1180} width={1080} height={26} fill="#4a7ad0" /><rect x={0} y={1480} width={1080} height={440} fill="#d8dce2" /></g>}
       <Person who={w} x={540} y={last ? 560 : 640} s={last ? 2.6 : 2.3} t={t} expr={e} look={lk} L={{ dark: .3 }} seed={i + 4} rimId="rimCold" lean={i === 0 ? -8 : i === 2 ? 6 : 0}
         arms={i === 0 ? [{ hand: [-40, 330], pose: 'open_palm', hint: [-1, .4] }, { hand: [96, 545], pose: 'relaxed' }] : i === 1 ? [{ hand: [-90, 540], pose: 'open_palm', hint: [-1, .5] }, { hand: [150, 560], pose: 'fist', hint: [1, .3] }] : undefined} /></g>
     {i === 1 && (() => { const f = ease(k, .05, .45); return <g transform={`translate(${300 - f * 60},${1500 + f * 380}) rotate(${-20 + f * 200})`}><rect x={-45} y={-90} width={90} height={180} rx={16} fill="#121318" /><rect x={-38} y={-80} width={76} height={150} rx={10} fill="#7fb2ff" opacity={.7} /></g>; })()}
@@ -119,7 +119,7 @@ export const MDark: React.FC<ShotP> = ({ t, T }) => { const off = t > .35 || (t 
     {[[190, 1300, 200], [880, 1220, 150], [520, 1350, 175]].slice(0, on).map(([x, y, a], i) => <g key={i} transform={`translate(${x},${y}) rotate(${a + Math.sin(t * 2 + i) * 4})`}>
       <path d="M0,0 L-200,-700 L200,-700Z" fill="url(#mPh)" style={{ mixBlendMode: 'screen' } as any} /><circle r={14} fill="#fff" /></g>)}
     {/* Нурсултан крупнее слева, свет снизу от своего телефона после 1.9 */}
-    <Person who="alish" x={250} y={1000} s={1.55} t={t} expr={t > 1.9 ? 'focus' : 'worried'} talk={false} look={[.4, -.1]} L={{ dark: t > 1.9 ? .45 : .9 }} seed={2} rimId="rimCold"
+    <Person who="alish" x={260} y={800} s={1.8} t={t} expr={t > 1.9 ? 'focus' : 'worried'} talk={false} look={[.4, -.1]} L={{ dark: t > 1.9 ? .45 : .9 }} seed={2} rimId="rimCold"
       arms={[{ hand: [120, 520], pose: 'phone_grip', item: 'phone', hint: [1, .5] }, { hand: [-90, 545], pose: 'relaxed' }]} />
     {t > 1.9 && <ellipse cx={330} cy={1400} rx={300} ry={500} fill="#dfe8ff" opacity={.12} style={{ filter: 'blur(40px)', mixBlendMode: 'screen' } as any} />}
   </Box>; };
