@@ -47,38 +47,22 @@ export const Stairs4: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handhel
     <rect width={1080} height={1920} fill="#05060c" opacity={.2} />
   </g></Frame2></AbsoluteFill>; };
 
-// ── СОСЕДИ: сосед дёргает шнур генератора (2 раза — глохнет, 3-й — завёлся) → лампочка загорается, соседи выглядывают ──
-const Generator: React.FC<{ x: number; y: number; s: number; on: number; t: number }> = ({ x, y, s, on, t }) => { const j = on ? Math.sin(t * 90) * 2 : 0;
-  return <g transform={`translate(${x + j},${y}) scale(${s})`}>
-    <ellipse cx={0} cy={10} rx={170} ry={20} fill="#000" opacity={.5} />
-    <rect x={-150} y={-180} width={300} height={190} rx={10} fill="none" stroke="#1a1a1c" strokeWidth={14} />
-    <rect x={-130} y={-160} width={150} height={150} rx={12} fill="#c8352a" /><rect x={20} y={-150} width={100} height={130} rx={8} fill="#2a2c30" />
-    <circle cx={-55} cy={-85} r={44} fill="#1a1a1c" /><circle cx={-55} cy={-85} r={30} fill="#3a3c40" />{Array.from({ length: 8 }, (_, i) => <line key={i} x1={-55} y1={-85} x2={-55 + 30 * Math.cos(i)} y2={-85 + 30 * Math.sin(i)} stroke="#1a1a1c" strokeWidth={4} />)}
-    <rect x={30} y={-130} width={80} height={30} rx={4} fill="#d8d0c0" /><text x={70} y={-109} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={18} fill="#2a2a30">220V</text>
-    {on > 0 && [0, 1, 2].map(i => { const a = (t * 1.2 + i / 3) % 1; return <circle key={i} cx={140 + a * 60} cy={-140 - a * 120} r={14 + a * 40} fill="#8a8a90" opacity={(1 - a) * .3} style={{ filter: 'blur(8px)' }} />; })}</g>; };
-export const Neigh: React.FC<ShotP> = ({ t, T }) => { const PULL = [.1, .4]; const on = t > .72 ? 1 : 0; const blink = t > .72 && t < 1.0 ? (Math.sin(t * 60) > 0 ? .4 : 1) : on;
-  const g = vo('gen', T, t), ws = vo('ws', T, t);
-  // три плана: общий (шнур, лампа) 0–1.5 · соседка в дверях щурится 1.5–2.6 · сосед гордо + пацаны проходят 2.6–3.6
-  if (t < 1.5) { const [hx, hy] = handheld(t, 3, 'ng'); const c: Cam = { x: 0, y: -140, z: -320 + t * 12, f: 880, cy: 980 };
-    const L: Light[] = [{ X: 30, Y: -260, Z: 150, r: 420 * blink, k: 1.3 * blink, warm: true }, { X: 220, Y: -110, Z: 20, r: 200, k: .5 }]; const p = P(c);
-    const pull = Math.max(...PULL.map(a => t > a && t < a + .3 ? Math.sin((t - a) / .3 * Math.PI) : 0), t > .62 && t < .9 ? Math.sin((t - .62) / .28 * Math.PI) : 0);
-    const bulb = p(30, -250, 150); const gen = p(-60, 0, 100);
-    return <AbsoluteFill><Frame2 bg="#000" id="ng"><g transform={`translate(${hx},${hy})`}><rect width={1080} height={1920} fill="#020204" />
-      <WallZ c={c} L={L} x0={-260} x1={260} Z={300} seed={7} /><AptDoor c={c} L={L} x0={-220} Z={298} no="5" col="#3a2418" open={ease(t, 1.0, 1.4)} /><AptDoor c={c} L={L} x0={130} Z={298} no="6" col="#4a2a1c" />
-      <WallX c={c} L={L} X={-262} z0={-100} z1={300} /><Floor c={c} L={L} x0={-262} x1={260} z0={-100} z1={300} />
-      {/* провод от генератора к патрону, лампочка */}<path d={`M${gen[0] + 120},${gen[1] - 60} Q${bulb[0] + 200},${bulb[1] + 300} ${bulb[0]},${bulb[1] - 40}`} stroke="#0c0c0e" strokeWidth={4} fill="none" />
-      <circle cx={bulb[0]} cy={bulb[1]} r={22} fill={on ? (blink > .5 ? '#fff4c8' : '#a89060') : '#5a5a54'} />
-      {on > 0 && <circle cx={bulb[0]} cy={bulb[1]} r={420} fill="#ffcf7a" opacity={.22 * blink} style={{ filter: 'blur(60px)', mixBlendMode: 'screen' } as any} />}
-      <Generator x={gen[0]} y={gen[1]} s={gen[2] * .19} on={on} t={t} />
-      {/* сосед на корточках, дёргает шнур правой рукой */}
-      <InWorld c={c} who="dad" X={0} Z={110} t={t} pose="crouch" dark={on ? .3 : .85} seed={7} expr={on ? 'grin' : 'focus'} look={[-.5, .3]} talk={tk('gen', T)} rimId="rimCold"
-        arms={[{ hand: [-120 - pull * 40, lerp(420, 180, pull)], pose: 'fist', hint: [-1, .2] }, { hand: [-60, 520], pose: 'relaxed' }]} />
-      {(() => { const h = p(60 - 70 - pull * 25, -70 + pull * 60 - 60, 110); return <line x1={gen[0] - 20} y1={gen[1] - 60} x2={h[0]} y2={h[1]} stroke="#e8e0d0" strokeWidth={2} />; })()}
-      {/* соседка из 5-й выглядывает на свет */}{t > 1.0 && <InWorld c={c} who="mama" X={-175} Z={290} t={t} dark={.35} seed={8} expr="worried" look={[.4, 0]} rimId="rimCold" />}
+// ── СОСЕДИ: тот же 4-й этаж; щиток, искривший в глазке с.1, ещё дымится. Из 47-й выходит сосед со свечой, соседка сверху — с телефоном ──
+export const Neigh: React.FC<ShotP> = ({ t, T }) => { const g = vo('gen', T, t), ws = vo('ws', T, t);
+  if (t < g - .1) { const [hx, hy] = handheld(t, 3, 'ng'); const c: Cam = { x: -30, y: -150, z: -90 + t * 20, f: 650, cy: 900 };
+    const L: Light[] = [{ X: 60, Y: -120, Z: 120, r: 380, k: 1.3, warm: true }, { X: -200, Y: -130, Z: 140, r: 260 * ease(t, .8, 1.2), k: .9 * ease(t, .8, 1.2), warm: true }];
+    const p = P(c); const cd = p(-170, -110, 150);
+    return <AbsoluteFill><Frame2 bg="#000" id="ng"><g transform={`translate(${hx},${hy})`}><LandingSet c={c} L={L} t={t} neighbor={ease(t, .6, 1.1)} />
+      {t > .8 && <InWorld c={c} who="dad" X={-170} Z={150} t={t} dark={.35} seed={7} expr="worried" look={[.4, -.15]} talk={tk('gen', T)} rimId="rimCold"
+        arms={[{ hand: [90, 300], pose: 'fist', hint: [1, .5], item: <g><rect x={-10} y={-90} width={20} height={80} fill="#f4ecd8" /><path d="M0,-90 q-8,-14 0,-30 q8,16 0,30" fill="#ffd27a" /></g>, itemUpright: true }, { hand: [-90, 540], pose: 'relaxed' }]} />}
+      {t > .8 && <circle cx={cd[0] + 60} cy={cd[1]} r={260} fill="#ffcf7a" opacity={.12 * ease(t, .8, 1.2)} style={{ filter: 'blur(40px)', mixBlendMode: 'screen' } as any} />}
+      {/* луч фонаря Алихана — на щиток */}{(() => { const q = p(30, -150, 260); return <path d={`M760,1900 L${q[0] - 120},${q[1]} L${q[0] + 120},${q[1]}Z`} fill="#fff4dc" opacity={.08} style={{ filter: 'blur(10px)' }} />; })()}
     </g></Frame2></AbsoluteFill>; }
-  if (t < 2.6) { const k = t - 1.5; return <AbsoluteFill><Close t={k} T={T} who="mama" expr={tk('woman', T) ? 'worried' : 'shock'} look={[.35, -.05]} s={2.3} y={600} x={540} push={.12} key2="ngw" ots={null} bgEl={<SBG t={t} warm={1} x={-60} />}
-    arms={[{ hand: [-150, 140], pose: 'phone_grip', item: 'phone', hint: [-1, .4] }, { hand: [96, 545], pose: 'relaxed' }]} />
-    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 80% 20%, rgba(255,200,120,.28) 0%, rgba(0,0,0,0) 60%)', mixBlendMode: 'screen' }} /></AbsoluteFill>; }
-  // соседи в тёплом свете смотрят друг на друга; Нурсултан проходит последним, отворачивается от света
-  const k = t - 2.6; return <AbsoluteFill><Close t={k} T={T} who="alish" expr="worried" look={[-.6, .25]} s={2.2} y={640} x={lerp(640, 480, ease(k, 0, 1))} push={.1} key2="ngn" ots={null} bgEl={<SBG t={t} warm={1} x={80} />} />
-    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 95% 30%, rgba(255,200,120,.35) 0%, rgba(0,0,0,0) 55%)', mixBlendMode: 'screen' }} /></AbsoluteFill>; };
+  if (t < ws - .1) { const k = t - g + .1; return <AbsoluteFill><Close t={k} T={T} who="dad" expr="worried" look={[.4, -.2]} s={2.3} y={600} x={540} push={.12} key2="ngd" tw="gen" ots={null} bgEl={<SBG t={t} warm={1} x={-60} />}
+    arms={[{ hand: [180, 140 + Math.sin(k * 8) * 20], pose: 'point_side', hint: [1, .2] }, { hand: [-96, 545], pose: 'relaxed' }]} />
+    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 30% 70%, rgba(255,200,120,.25) 0%, rgba(0,0,0,0) 55%)', mixBlendMode: 'screen' }} /></AbsoluteFill>; }
+  const k = t - ws + .1; const end = vo('ws', T, t) + 1.6;
+  if (t < end) return <AbsoluteFill><Close t={k} T={T} who="mama" expr="worried" look={[.35, -.05]} s={2.3} y={600} x={540} push={.12} key2="ngw" tw="neib" ots={null} bgEl={<SBG t={t} warm={.7} x={60} />}
+    arms={[{ hand: [-150, 140], pose: 'phone_grip', item: 'phone', hint: [-1, .4] }, { hand: [96, 545], pose: 'relaxed' }]} /></AbsoluteFill>;
+  // Нурсултан смотрит на дымящийся щиток — и отводит глаза
+  const kk = t - end; return <AbsoluteFill><Close t={kk} T={T} who="alish" expr="worried" look={kk < .5 ? [.45, -.25] : [-.55, .25]} s={2.3} y={620} x={520} push={.15} key2="ngn" ots={null} bgEl={<SBG t={t} warm={.6} x={80} />} /></AbsoluteFill>; };

@@ -3,6 +3,7 @@
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import '../../fonts';
+import { FT } from '../../fd/ftext';
 import { ShotP } from '../common2';
 import { Close } from '../ShotsA2';
 import { ease, lerp, clamp } from '../kit';
@@ -48,5 +49,5 @@ export const Bundle2: React.FC<ShotP> = ({ t }) => { const hide = ease(t, .55, 1
       {/* край кармана поверх — свёрток прячется за ним */}<rect x={630} y={1100} width={380} height={220} rx={16} fill="#a87a1e" opacity={hide} /><path d="M630,1100 L1010,1100" stroke="#6a4c10" strokeWidth={8} opacity={hide} />
       {/* тёплый свет свечи сбоку */}<rect width={1080} height={1920} fill="#ffb46a" opacity={.08} style={{ mixBlendMode: 'soft-light' } as any} />
     </g>
-    <text x={70} y={300} fontFamily="JBM" fontWeight={800} fontSize={28} letterSpacing={4} fill="#e5383b" opacity={ease(t, .2, .4) * (1 - ease(t, 1.2, 1.5))}>◉ ЧТО ЭТО?</text>
+    <FT mw={500} x={70} y={300} fontFamily="JBM" fontWeight={800} fontSize={28} letterSpacing={4} fill="#e5383b" opacity={ease(t, .2, .4) * (1 - ease(t, 1.2, 1.5))}>◉ ЧТО ЭТО?</FT>
   </Svg></AbsoluteFill>; };

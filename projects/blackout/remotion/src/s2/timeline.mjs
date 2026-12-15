@@ -14,9 +14,12 @@ export const CAP = { // v7 (2026-12-11): строго по сценарию по
   al5: ['alish', 'Я живу на окраине Калкамана. Туда {не добраться}.'],
   n1: ['nar', 'Кажется, Нурсултан {что-то недоговаривал}.'],
   // 2026-12-15 v15: догадка Алихана — про себя; рассказчик проговаривает действия (саспенс); соседи и генератор
-  n2: ['nar', 'Алихан посмотрел на Нурсултана. {Тот отвёл глаза.}'],
-  n3: ['nar', 'И застегнул куртку. {Слишком быстро.}'],
-  gen: ['gen', 'Генератор! {Сам собирал!}'],
+  n2: ['nar', 'Тот {отвёл глаза}…'],
+  n3: ['nar', 'И слишком быстро {застегнул куртку}.'],
+  gen: ['gen', 'Щиток {искрил}! Я сам видел!'],
+  n0: ['nar', 'Нурсултан. Одноклассник Диаса, {сокурсник пацанов}.'],
+  n0b: ['nar', 'Бывший боксёр. Бьёт первым — {рассказывает последним}.'],
+  n5s: ['nar', 'Щиток на четвёртом {ещё дымился}.'],
   a2: ['alik', 'Сидеть в темноте — не вариант. {Идём вместе.}'],
   d4: ['dias', 'Я иду за Аружан. {Кафе на Арбате.}'],
   al6: ['alish', 'Я {с вами}.'],
@@ -27,11 +30,11 @@ export const CAP = { // v7 (2026-12-11): строго по сценарию по
   tr: ['tour1', 'Excuse me… what is happening? No lights, no Wi-Fi… {is it normal?}'],
   cd: ['cond', 'Эй, парень, плату за проезд оплати, я тебе говорю! {Куда бежишь?!}'],
   // v11 (2026-12-12): сценарий ep2-scenario-v10.md — герои действуют; улики Нурсултана; радио про Атырау; грабёж; бабушка; самосвал на тротуар
-  a5: ['alikT', 'Свет погас в 20:03. Из тоннеля за две минуты {не выйти}…'],
+  a5: ['alikT', 'В 20:03? Из тоннеля {за две минуты}?..'],
   b1: ['beka', 'Она же написала: {не выходи}!'],
   d7: ['dias', 'Поэтому {и иду}.'],
   b8: ['beka', 'Апа, ну возьми… {возьми}…'],
-  ws: ['woman', 'Ребята, что случилось? {Дочь не отвечает…}'],
+  ws: ['neib', 'Ребята, что случилось? {Дочь не отвечает…}'],
   b9: ['beka', 'Ты даже {не пригнулся}.'],
   al8: ['alish', '{Привык.}'],
   d9: ['dias', '{Нет времени!}'],
@@ -56,28 +59,30 @@ export const D = Object.fromEntries(Object.keys(CAP).map(id => [id, +(VO_DUR[id]
 const AF = (id, gap = .2) => ['after', id, gap];
 // SPEC: [id плана, мин. длительность, [[реплика, сдвиг | AF]], [[сдвиг, звук, громкость, доп.]], {clock, net}]
 export const SPEC = [
-  // v15 (2026-12-15): нарезка серии → клиффхэнгер с.1 (стук, лица) → заставка на звук двери → вид от двери на Нурсултана
-  ['cold', 7.4, [], [[0, 'jet', .7, { dur: 1.2, peak: .4 }], [1.0, 'dogBark', .6, { dur: .8 }], [1.0, 'whoosh-fast-soft', .5], [1.8, 'chain', .5, { dur: .9 }], [1.8, 'whoosh-fast-soft', .5], [2.6, 'crash', .45], [2.6, 'crowdScream', .35, { dur: .9 }],
-    [3.4, 'whoosh-fast-soft', .5], [3.5, 'kidCry', .35, { dur: .8 }], [4.2, 'truckHorn', .6, { dur: 1.3 }], [4.2, 'impact-heavy-hard', .45], [5.5, 'whoosh-fast-soft', .45], [5.6, 'bsb-heartbeat-fast', .45, { dur: 1.2 }], [6.5, 'impact-deep-hard', .5]], { clock: null }],
-  ['knock', 3.6, [['h1', 1.75]], [[.05, 'knock', .9], [.6, 'knock', .9], [1.15, 'knock', .9], [.3, 'bsb-heartbeat-fast', .4, { dur: 3.2 }], [.1, 'breath', .35, { dur: 3.2 }]], { clock: '20:05', net: 0 }],
+  // v16 (2026-12-15): рекап с.1 живыми кадрами (новости, самолёт, тряска, грозы, город гаснет, письмо Аружан, стук, глазок — лампа искрит) →
+  // стук и лица пацанов (кто за дверью — тайна) → заставка на звук двери → от двери: Нурсултан → рассказчик его представляет
+  ['cold', 12.0, [], [[0, 'bsb-tv-zapping', .35, { dur: .3 }], [1.2, 'jet', .7, { dur: 1.3, peak: .5 }], [2.4, 'rattle', .45, { dur: 1.0 }], [2.45, 'tinkle', .35], [3.4, 'cinematic-thunder-big', .4], [3.45, 'zap', .35],
+    [4.5, 'powerdown', .5], [5.7, 'whoosh-fast-soft', .35], [6.3, 'click-tap-firm', .4], [7.0, 'knock', .8], [7.45, 'knock', .8], [8.4, 'hum50', .25, { dur: 3.4 }], [8.6, 'crackle', .2, { dur: 1 }], [9.3, 'zap', .6], [9.32, 'crackle', .3, { dur: .6 }],
+    [8.4, 'bsb-heartbeat-fast', .45, { dur: 3.6 }], [10.4, 'bsb-breathing-man-slow', .35, { dur: 1.6 }], [10.5, 'impact-deep-hard', .4]], { clock: null }],
+  ['knock', 2.4, [], [[.05, 'knock', .9], [.6, 'knock', .9], [1.15, 'knock', .9], [.3, 'bsb-heartbeat-fast', .4, { dur: 2.4 }], [.1, 'breath', .35, { dur: 2.4 }]], { clock: '20:05', net: 0 }],
   ['title', 3.3, [], [[0, 'unlock', .55], [.35, 'creak', .65], [0, 'hum50', .2, { dur: 1.5 }], [1.4, 'impact-deep-hard', .45], [1.45, 'cinematic-thunder-big', .2]], { clock: null }],
-  ['door', 3.0, [['h2', .55]], [[0, 'breath', .6, { dur: 3.2 }], [.05, 'creak', .25], [.2, 'bsb-heartbeat-fast', .35, { dur: 2.6 }]], { clock: '20:05', net: 0 }],
-  ['tag', 3.8, [['d1', 2.5]], [[0, 'breath', .45, { dur: 4 }], [.2, 'impact-heavy-hard', .35], [.25, 'whoosh-fast-soft', .4], [.9, 'click-tap-firm', .35], [1.4, 'click-tap-firm', .35], [1.9, 'click-tap-firm', .35]], { clock: '20:05', net: 0 }],
+  ['door', 2.6, [['h2', .5]], [[0, 'breath', .6, { dur: 2.8 }], [.05, 'creak', .25], [.2, 'bsb-heartbeat-fast', .35, { dur: 2.4 }]], { clock: '20:05', net: 0 }],
+  ['tag', 3.4, [['n0', .2], ['d1', AF('n0', .3)]], [[0, 'breath', .45, { dur: 3.6 }], [.3, 'foley-paper-touch', .5], [.35, 'whoosh-fast-soft', .35]], { clock: '20:05', net: 0 }],
+  ['gloves', 2.4, [['n0b', .15]], [[0, 'foley-fabric-slide', .45], [.4, 'impact-light-soft', .35], [1.2, 'bsb-heartbeat-fast', .3, { dur: 1.2 }]], { clock: '20:05', net: 0 }],
   ['metro', 3.2, [['al1', .2]], [[0, 'train', .6, { dur: 3.6 }], [2.2, 'brake', .8], [2.5, 'impact-heavy-hard', .35]], { clock: '20:03', net: 0, flash: 1 }],
   ['mreact', 2.0, [], [[0, 'brake', .6, { off: .6 }], [.05, 'foley-fabric-slide', .5], [.5, 'click-tap-firm', .4], [1.0, 'foley-fabric-touch', .4], [1.5, 'bsb-heartbeat-fast', .35, { dur: .6 }]], { clock: '20:03', net: 0, flash: 1 }],
   ['mdark', 2.8, [['al2', .35]], [[.05, 'powerdown', .55], [.9, 'murmur', .35, { dur: 1.8 }], [1.3, 'flash', .35], [1.6, 'flash', .3], [1.9, 'flash', .3]], { clock: '20:03', net: 0, flash: 1 }],
   ['tunnel', 3.0, [['al3', .2]], [[0, 'drip', .4, { dur: 3.2 }], [.1, 'steps', .5, { dur: 3.2 }], [.6, 'murmur', .2, { dur: 2.2 }]], { clock: '20:04', net: 0, flash: 1 }],
-  ['tfeet', 1.4, [], [[0, 'steps', .55, { dur: 1.4 }], [.4, 'drip', .4, { dur: 1 }]], { clock: '20:04', net: 0, flash: 1 }],
+  ['tfeet', 2.2, [['n1', .3]], [[0, 'steps', .55, { dur: 2.2 }], [.4, 'drip', .4, { dur: 1 }], [.3, 'bsb-heartbeat-fast', .3, { dur: 1.9 }]], { clock: '20:04', net: 0, flash: 1 }],
   ['sad', 2.0, [['al5', .25]], [[0, 'time-clock', .2, { dur: 3 }]], { clock: '20:05', net: 0 }],
-  ['doubt', 2.4, [['n1', .3]], [[0, 'bsb-heartbeat-fast', .3, { dur: 2.4 }], [1.2, 'gulp', .25]], { clock: '20:05', net: 0 }],
-  ['lie', 2.8, [['a5', .3]], [[0, 'time-clock', .55, { dur: 3 }], [.2, 'watchTap', .4]], { clock: '20:05', net: 0 }],
-  ['think', 2.4, [['n2', .25]], [[0, 'time-clock', .25, { dur: 2.4 }], [.4, 'bsb-heartbeat-fast', .3, { dur: 2 }]], { clock: '20:05', net: 0 }],
-  ['sweat', 2.4, [['n3', .3]], [[.6, 'zip', .7], [.2, 'bsb-heartbeat-fast', .4, { dur: 2.2 }], [1.6, 'foley-fabric-touch', .4]], { clock: '20:06', net: 0 }],
-  ['bundle', 1.5, [], [[0, 'foley-fabric-slide', .55], [.7, 'zip', .6], [.1, 'bsb-heartbeat-fast', .4, { dur: 1.4 }]], { clock: '20:06', net: 0 }],
+  ['lie', 2.2, [['a5', .15]], [[0, 'time-clock', .55, { dur: 2.2 }], [.1, 'watchTap', .4]], { clock: '20:05', net: 0 }],
+  ['think', 1.8, [['n2', .1]], [[0, 'bsb-heartbeat-fast', .3, { dur: 1.8 }]], { clock: '20:05', net: 0 }],
+  ['sweat', 1.8, [['n3', .15]], [[.45, 'zip', .7], [.1, 'bsb-heartbeat-fast', .4, { dur: 1.7 }]], { clock: '20:06', net: 0 }],
+  ['bundle', 1.2, [], [[0, 'foley-fabric-slide', .55], [.6, 'zip', .6]], { clock: '20:06', net: 0 }],
   ['decide', 2.0, [['d4', .2], ['b1', AF('d4', .1)], ['d7', AF('b1', .1)], ['al6', AF('d7', .15)]], [[.1, 'foley-fabric-slide', .5], [2.3, 'foley-fabric-slide', .4]], { clock: '20:07', net: 0 }],
   ['prep', 3.0, [['b8', 1.2]], [[.05, 'flash', .5], [.75, 'zip', .45], [1.5, 'click-tap-firm', .4], [2.25, 'foley-fabric-slide', .5]], { clock: '20:07', net: 0 }],
+  ['neigh', 4.4, [['n5s', .2], ['gen', AF('n5s', .25)], ['ws', AF('gen', .25)]], [[0, 'crackle', .18, { dur: 1.6 }], [.1, 'hiss', .12, { dur: 1.8 }], [1.4, 'creak', .4], [1.6, 'murmur', .35, { dur: 2.6 }], [2.2, 'zap', .25]], { clock: '20:08', net: 0 }],
   ['stairs', 3.2, [['n4', .3]], [[0, 'steps', .7, { dur: 3.4 }], [.5, 'flash', .3]], { clock: '20:08', net: 0 }],
-  ['neigh', 3.6, [['gen', .9], ['ws', AF('gen', .3)]], [[.1, 'pedal', .6], [.4, 'pedal', .6], [.6, 'oc-VEHCar_CarEngineHigh_LOOP_01', .35, { dur: 3 }], [.75, 'hum50', .4, { dur: 2.6 }], [.8, 'murmur', .35, { dur: 2.6 }]], { clock: '20:09', net: 0 }],
   ['facade2', 2.0, [], [[0, 'oc-DOORMetl_HatchOpen_OS_01', .4], [.2, 'wind', .2, { dur: 3 }], [.4, 'steps', .4, { dur: 2.5 }], [1.0, 'crowd2', .2, { dur: 2 }]], { clock: '20:10', net: 0 }],
   ['map1', 3.4, [], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:09', net: 0 }],
   ['yard', 3.6, [['n5', 1.6]], [[.3, 'wind', .2, { dur: 4 }], [1.2, 'bass-rumble-medium', .4], [1.3, 'jet', .5, { dur: 3.2, peak: 1 }]], { clock: '20:10', net: 0 }],
@@ -179,6 +184,7 @@ export const S2 = { // [файл, с какой секунды, длина, ус
   carPass: ['car-passing-by-32ddca.mp3', .8, 3.5, 1.3], crash2: ['s36-08-car-crash-metal-sweetener-47a669.mp3', 0, 2.2, 1.0], chain: ['chain-d13c2e.mp3', 1, 2.4, 1.1] };
 export const REAL = (shot, snd, g, ex) => {
   const d = ex.dur;
+  if (['crackle', 'zap', 'rattle', 'hiss'].includes(snd)) return { type: snd, gain: g, ...(d ? { dur: d } : {}) };
   if (snd === 'knock') { kn++; return F(RW + 'loud-knock-on-door-21adf7.mp3', g * 1.3, LK[kn % 8] - .012, .2); }
   if (snd === 'creak') return F(RW + 'door-creak-02-83976a.mp3', g * 2.6, 0, 1.4, .02, .2);
   if (snd === 'flash') return F(RW + 'flashlight-switch-99bec3.mp3', g * 9, 0, .5, .005, .05);

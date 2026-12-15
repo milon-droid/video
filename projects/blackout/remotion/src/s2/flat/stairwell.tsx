@@ -5,16 +5,18 @@
 // двери квартир — металлические/дерматин с номерами; окно на межэтажной площадке; провода, облупленная краска.
 import React from 'react';
 import { P, Cam, poly, mix, clamp, hash } from '../kit';
+import { FT } from '../../fd/ftext';
 
 export type Light = { X: number; Y: number; Z: number; r: number; k?: number; warm?: boolean };
 // освещённость точки мира: фонари телефонов/свеча/лампа генератора; без света — почти чёрное
 export const lum = (L: Light[], X: number, Y: number, Z: number) => clamp(L.reduce((a, l) => a + (l.k ?? 1) * Math.max(0, 1 - Math.hypot(X - l.X, Y - l.Y, Z - l.Z) / l.r) ** 1.4, .06));
 export const shade = (col: string, v: number, warm = false) => mix(warm ? mix(col, '#ffcf8a', .12) : col, '#04050a', 1 - Math.min(1, v));
 
-const PAINT = '#3f6b5a', PAINT_D = '#2c4c40', WHITE = '#cfcabb', TILE = '#7a4a34', TILE2 = '#6a3e2c', STEP = '#8a8478', RAIL = '#5a3a22';
+// палитра — как в глазке с.1: приглушённая побелка, сине-зелёная масляная краска, тёмная плитка, бетонные ступени
+const PAINT = '#3a5a52', PAINT_D = '#22382f', WHITE = '#a8a092', TILE = '#5a4a3c', TILE2 = '#4c3e32', STEP = '#7a756c', RAIL = '#6a5236';
 
 type QP = [number, number, number][];
-const Q: React.FC<{ c: Cam; pts: QP; col: string; L: Light[]; warm?: boolean; o?: number; stroke?: string }> = ({ c, pts, col, L, warm, o, stroke }) => {
+export const Q: React.FC<{ c: Cam; pts: QP; col: string; L: Light[]; warm?: boolean; o?: number; stroke?: string }> = ({ c, pts, col, L, warm, o, stroke }) => {
   if (pts.some(q => q[2] - c.z < 5)) return null; const p = P(c); const m = pts.reduce((a, q) => [a[0] + q[0] / 4, a[1] + q[1] / 4, a[2] + q[2] / 4], [0, 0, 0]);
   return <path d={poly(pts.map(q => p(...q)))} fill={shade(col, lum(L, m[0], m[1], m[2]), warm)} opacity={o} stroke={stroke} strokeWidth={stroke ? 1.2 : undefined} />; };
 
@@ -23,7 +25,7 @@ export const AptDoor: React.FC<{ c: Cam; L: Light[]; x0: number; Z: number; no: 
   const p = P(c); const W = 90, H = 205;
   if (side) { const pts: QP = [[X, 0, z0], [X, -H, z0], [X, -H, z0 + W], [X, 0, z0 + W]];
     return <g><Q c={c} pts={pts} col="#0a0806" L={L} /><Q c={c} pts={[[X, 0, z0], [X, -H, z0], [X + open * 70, -H, z0 + W * (1 - open * .7)], [X + open * 70, 0, z0 + W * (1 - open * .7)]]} col={col} L={L} />
-      {(() => { const a = p(X, -H - 22, z0 + W * .5); return <text x={a[0]} y={a[1]} fontFamily="Mont" fontWeight={800} fontSize={Math.max(6, 16 * a[2])} fill={shade('#d8d0c0', lum(L, X, -H, z0 + 45))} textAnchor="middle">{no}</text>; })()}</g>; }
+      {(() => { const a = p(X, -H - 22, z0 + W * .5); return <FT mw={60 * a[2]} x={a[0]} y={a[1]} fontFamily="Mont" fontWeight={800} fontSize={Math.max(6, 16 * a[2])} fill={shade('#d8d0c0', lum(L, X, -H, z0 + 45))} textAnchor="middle">{no}</FT>; })()}</g>; }
   const pts: QP = [[x0, 0, Z], [x0, -H, Z], [x0 + W, -H, Z], [x0 + W, 0, Z]]; const v = lum(L, x0 + 45, -100, Z);
   const a = p(x0, -H, Z), b = p(x0 + W, 0, Z); const w = b[0] - a[0], h = b[1] - a[1];
   return <g><Q c={c} pts={[[x0 - 6, 6, Z + 1], [x0 - 6, -H - 6, Z + 1], [x0 + W + 6, -H - 6, Z + 1], [x0 + W + 6, 6, Z + 1]]} col="#2a2420" L={L} />
@@ -31,7 +33,7 @@ export const AptDoor: React.FC<{ c: Cam; L: Light[]; x0: number; Z: number; no: 
     <rect x={a[0]} y={a[1]} width={w * (1 - open * .75)} height={h} fill={shade(col, v)} />
     {open < .3 && Array.from({ length: 12 }, (_, i) => <circle key={i} cx={a[0] + w * (.22 + (i % 3) * .28)} cy={a[1] + h * (.1 + Math.floor(i / 3) * .22)} r={Math.max(.8, 2.4 * a[2])} fill={shade('#c8a060', v)} />)}
     {open < .3 && <><circle cx={a[0] + w * .5} cy={a[1] + h * .3} r={Math.max(1, 3 * a[2])} fill={shade('#c8c0a0', v)} /><rect x={a[0] + w * .82} y={a[1] + h * .5} width={Math.max(2, 4 * a[2])} height={Math.max(4, 12 * a[2])} fill={shade('#a8a090', v)} /></>}
-    <rect x={a[0] + w * .3} y={a[1] - h * .13} width={w * .4} height={h * .1} rx={2} fill={shade('#e0dace', v)} /><text x={a[0] + w * .5} y={a[1] - h * .05} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={Math.max(6, h * .07)} fill={shade('#1a1a20', v)}>{no}</text></g>; };
+    <rect x={a[0] + w * .3} y={a[1] - h * .13} width={w * .4} height={h * .1} rx={2} fill={shade('#e0dace', v)} /><FT mw={w * .36} x={a[0] + w * .5} y={a[1] - h * .05} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={Math.max(6, h * .07)} fill={shade('#1a1a20', v)}>{no}</FT></g>; };
 
 // стена лицом к камере (Z = const), окрашенная снизу и побелённая сверху, с облупленной краской и проводом
 export const WallZ: React.FC<{ c: Cam; L: Light[]; x0: number; x1: number; Z: number; y0?: number; top?: number; seed?: number }> = ({ c, L, x0, x1, Z, y0 = 0, top = -280, seed = 1 }) => {

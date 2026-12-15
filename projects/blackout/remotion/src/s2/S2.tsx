@@ -31,12 +31,12 @@ const MAP: Record<string, React.FC<any>> = { ...MAP0,
   // 2026-12-14: с.2 в 2D (как филлер) — улицы фронтально слоями
   facade2: Fl.Exit2, yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3, runner: Fl.Runner3, shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
   // 2026-12-15 v15: новое начало серии (нарезка → стук → дверь → Нурсултан), метро/тоннель, кухня-саспенс, подъезд
-  cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
+  cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Op.Gloves, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
   doubt: Kt.Doubt, think: Kt.Think, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs4, neigh: Sw.Neigh,
   trolley: Fl.Trolley3, term: Fl.Term3, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: Fl.Cross3, rob: Fl.Rob3, babu: Fl.Babu3, run: Fl.Run3, truck: Fl.Truck3, cab: Fl.Cab3,
 };
 // v8 (разбор п.27): переходы-фишки на смене места — вспышка (удар/свет) и смаз (рывок камеры), 0,2 с
-const TRANS: Record<string, 'flash' | 'whip'> = { title: 'flash', door: 'flash', metro: 'flash', tunnel: 'whip', doubt: 'flash', neigh: 'whip', stairs: 'whip', yard: 'whip', jet: 'flash', dogs: 'whip', shop: 'whip', ping: 'flash', trolley: 'whip', traffic: 'whip', truck: 'whip', cab: 'flash', lie: 'flash', map1: 'whip', calm: 'flash', cross: 'whip', rob: 'whip', babu: 'flash', know: 'flash' };
+const TRANS: Record<string, 'flash' | 'whip'> = { title: 'flash', door: 'flash', gloves: 'flash', metro: 'flash', tunnel: 'whip', doubt: 'flash', neigh: 'whip', stairs: 'whip', yard: 'whip', jet: 'flash', dogs: 'whip', shop: 'whip', ping: 'flash', trolley: 'whip', traffic: 'whip', truck: 'whip', cab: 'flash', lie: 'flash', map1: 'whip', calm: 'flash', cross: 'whip', rob: 'whip', babu: 'flash', know: 'flash' };
 const Trans: React.FC<{ kind: 'flash' | 'whip'; k: number }> = ({ kind, k }) => kind === 'flash'
   ? <AbsoluteFill style={{ background: '#fff8ec', opacity: (1 - k) * .85, mixBlendMode: 'screen' }} />
   : <AbsoluteFill style={{ opacity: 1 - k }}>{Array.from({ length: 14 }, (_, i) => <div key={i} style={{ position: 'absolute', left: -200, right: -200, top: i * 140 + ((i * 37) % 60), height: 40 + (i * 53) % 90, background: 'rgba(200,215,240,.22)', filter: 'blur(18px)', transform: `translateX(${(1 - k) * (i % 2 ? 300 : -300)}px)` }} />)}<AbsoluteFill style={{ background: '#05070e', opacity: .35 * (1 - k) }} /></AbsoluteFill>;

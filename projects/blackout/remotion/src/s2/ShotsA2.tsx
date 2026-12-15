@@ -30,13 +30,13 @@ const StreetBG: React.FC<{ t: number; pan: number }> = ({ t, pan }) => { const c
 const BG_CARS = [{ x0: 80, v: 0, lane: 4, col: '#d8d8dc' }, { x0: 620, v: 0, lane: 4, kind: 'suv', col: '#1e2028' }, { x0: 300, v: 0, lane: 1, kind: 'taxi', col: '#e8e8ec' }, { x0: 900, v: 0, lane: 2, col: '#8a2a2a' }];
 const OTS: Partial<Record<Who, Who>> = { dias: 'beka', beka: 'alik', alik: 'alish', alish: 'dias' };
 // крупный план героя в тёмной кухне, свет телефонов снизу; ots — размытое плечо соседа на переднем плане (глубина)
-export const Close: React.FC<{ t: number; T: number; who: Who; expr: Expr; look?: [number, number]; x?: number; s?: number; bg?: [number, number]; outfit?: 'jacket' | 'base'; arms?: any; lt?: number; hx?: number; push?: number; y?: number; key2?: string; ots?: Who | null; out?: boolean; bgEl?: React.ReactNode }> =
-  ({ t, T, who, expr, look = [0, 0], x = 500, s = 1.9, bg = [1500, 900], outfit, arms, lt = 0, hx = 0, push = .06, y = 760, key2 = 'cl', ots, out, bgEl }) => { const [jx, jy] = handheld(t, 3, key2 + who);
+export const Close: React.FC<{ t: number; T: number; who: Who; expr: Expr; look?: [number, number]; x?: number; s?: number; bg?: [number, number]; outfit?: 'jacket' | 'base'; arms?: any; lt?: number; hx?: number; push?: number; y?: number; key2?: string; ots?: Who | null; out?: boolean; bgEl?: React.ReactNode; tw?: string }> =
+  ({ t, T, who, expr, look = [0, 0], x = 500, s = 1.9, bg = [1500, 900], outfit, arms, lt = 0, hx = 0, push = .06, y = 760, key2 = 'cl', ots, out, bgEl, tw }) => { const [jx, jy] = handheld(t, 3, key2 + who);
   const o2 = ots === undefined ? OTS[who] : ots; const side = look[0] > .15 ? -1 : 1; // плечо — с той стороны, куда герой НЕ смотрит… смотрит на соседа
   const px = x + side * -40;
   return (<AbsoluteFill><Frame2 bg="#03050b"><g transform={`translate(${-jx * 1.5},${-jy})`}>{bgEl ? bgEl : out ? <StreetBG t={t} pan={bg[0]} /> : <KBG t={t} cx={bg[0]} cy={bg[1]} blur={9} />}</g>
     <g transform={`translate(${540 + jx},${760 + jy}) scale(${1 + push * ease(t - lt, 0, 3)}) translate(-540,-760)`}>
-      <Person who={who} x={px} y={y} s={s} t={t} hx={hx} expr={expr} talk={tk(who, T)} seed={2} look={look} L={{ dark: out ? .62 : .78 }} rimId="rimCold" outfit={outfit}
+      <Person who={who} x={px} y={y} s={s} t={t} hx={hx} expr={expr} talk={tk(tw ?? who, T)} seed={2} look={look} L={{ dark: out ? .62 : .78 }} rimId="rimCold" outfit={outfit}
         arms={arms || [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} /></g>
     {!out && <PhoneGlow x={540} y={1700} r={900} o={.6} />}
     {out && <><PhoneGlow x={px - 120} y={y + 700} r={760} c="#ffb46a" o={.9} /><rect width={1080} height={1920} fill="#ff9a4a" opacity={.06} style={{ mixBlendMode: 'soft-light' } as any} /></>}

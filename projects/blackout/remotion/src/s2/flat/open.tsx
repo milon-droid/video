@@ -2,8 +2,9 @@
 // нарезка главных моментов → клиффхэнгер с.1 (стук, лица пацанов) → заставка на звук двери → вид от двери в подъезд на Нурсултана →
 // карточка-характеристика. Подъезд — одна модель (stairwell.tsx) на все планы.
 import React from 'react';
-import { AbsoluteFill } from 'remotion';
+import { AbsoluteFill, OffthreadVideo, Sequence, staticFile } from 'remotion';
 import '../../fonts';
+import { FT } from '../../fd/ftext';
 import { Who } from '../../s1/rig';
 import { Back } from '../../s1/ShotsB';
 import { ShotP, Frame2, tk } from '../common2';
@@ -16,21 +17,15 @@ import { Light, Floor, WallZ, WallX, Flight, Window, Panel, AptDoor, lum, shade 
 
 const vo = (id: string, T: number, t: number) => VO_AT(id) - (T - t);
 
-// ── 1. НАРЕЗКА СЕРИИ: 7 ударных моментов по 0,8–1,3 с, на стыке — вспышка и толчок камеры; в конце — чёрный и «20:05» ──
-const CUTS: [string, React.FC<any>, number | ((T0: number) => number), number][] = [
-  ['jet', Fl.Jet3, .55, 1.0], ['dogs', Fl.Dogs3, .25, .8], ['cradle', Fl.Cradle3, 1.7, .8], ['rob', Fl.Rob3, .7, .8],
-  ['babu', Fl.Babu3, () => VO_AT('bb1') - SHOT.babu.a - .05, .8], ['truck', Fl.Truck3, 1.55, 1.3], ['know', G.Know, .5, .9]];
-export const Cold: React.FC<ShotP> = ({ t }) => { let a = 0; let i = 0; for (; i < CUTS.length; i++) { if (t < a + CUTS[i][3]) break; a += CUTS[i][3]; }
-  if (i >= CUTS.length) { const k = t - a; return <AbsoluteFill style={{ background: '#000', alignItems: 'center', justifyContent: 'center', display: 'flex' }}>
-    <div style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 40, letterSpacing: 8, color: '#e5383b', opacity: ease(k, .15, .4) }}>20:05</div>
-    <div style={{ position: 'absolute', top: 1010, fontFamily: 'Int', fontWeight: 700, fontSize: 30, letterSpacing: 4, color: 'rgba(255,255,255,.55)', opacity: ease(k, .3, .6) }}>ЗА ЧАС ДО ЭТОГО</div></AbsoluteFill>; }
-  const [id, Comp, off, d] = CUTS[i]; const k = t - a; const tt = (typeof off === 'function' ? off(0) : off) + k;
-  const punch = 1 + .06 * (1 - ease(k, 0, .25)) + .03 * k; const fl = 1 - ease(k, 0, .12);
+// ── 1. РЕКАП С.1 живыми кадрами: новости → самолёт → тряска → грозы → город гаснет → письмо Аружан → стук → глазок (лампа искрит, тень) ──
+const REC = [1.2, 1.2, 1.0, 1.1, 1.2, 1.2, 1.5, 3.6];
+export const Cold: React.FC<ShotP> = ({ t }) => { let a = 0; let i = 0; for (; i < REC.length - 1; i++) { if (t < a + REC[i]) break; a += REC[i]; } const k = t - a;
+  const last = i === REC.length - 1; const fl = last ? 0 : 1 - ease(k, 0, .1);
   return <AbsoluteFill style={{ background: '#000' }}>
-    <AbsoluteFill style={{ transform: `scale(${punch})`, transformOrigin: '540px 900px', filter: 'saturate(.85) contrast(1.08)' }}><Comp t={tt} T={SHOT[id].a + tt} dur={d} /></AbsoluteFill>
-    <AbsoluteFill style={{ background: '#fff6e4', opacity: fl * .7, mixBlendMode: 'screen' }} />
-    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.6) 100%)' }} />
-    {/* полоски «плёнки» — это кадры из будущего серии */}<div style={{ position: 'absolute', left: 60, top: 130, fontFamily: 'JBM', fontWeight: 800, fontSize: 26, letterSpacing: 4, color: '#e5383b', opacity: .85 }}>◉ В ЭТОЙ СЕРИИ</div>
+    {REC.map((d, j) => { const f0 = Math.round(REC.slice(0, j).reduce((x, y) => x + y, 0) * 30); return <Sequence key={j} from={f0} durationInFrames={Math.round(d * 30)}>
+      <AbsoluteFill style={{ transform: `scale(${j === i ? 1.02 + .025 * k : 1})`, filter: j < REC.length - 1 ? 'saturate(.8) contrast(1.05)' : undefined }}><OffthreadVideo src={staticFile(`s2/recap/c${j + 1}.mp4`)} muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill></Sequence>; })}
+    <AbsoluteFill style={{ background: '#fff6e4', opacity: fl * .45, mixBlendMode: 'screen' }} />
+    <div style={{ position: 'absolute', left: 60, top: 150, fontFamily: 'JBM', fontWeight: 800, fontSize: 28, letterSpacing: 4, color: '#e5383b', opacity: last ? 1 - ease(k, 0, .4) : .9 }}>◉ РАНЕЕ В «БЛЭКАУТЕ»</div>
   </AbsoluteFill>; };
 
 // ── 2. СТУК: на каждый удар — лицо (Бека, Диас, Алихан) в свете фонаря; потом закрытая дверь, голос из-за неё ──
@@ -56,31 +51,46 @@ export const GymBag: React.FC<{ x: number; y: number; s: number; dark?: number }
     <rect x={-30} y={128} width={64} height={22} rx={6} fill={shade('#e8e0d0', 1 - dark)} /></g>)}</g>;
 
 export const DOORCAM: Cam = { x: -10, y: -150, z: -150, f: 900, cy: 900 };
-export const LandingSet: React.FC<{ c: Cam; L: Light[]; t: number; neighbor?: number }> = ({ c, L, t, neighbor = 0 }) => <g>
+// площадка 4-го этажа — та же, что в глазке с.1: дальняя стена со щитком (дверца открыта, провода, копоть) и трафаретом «ЭТАЖ 4»,
+// аварийная лампа под потолком (сгорела), слева дверь 47 (дерматин), справа — лестница вниз с деревянными перилами
+export const BurntPanel: React.FC<{ c: Cam; L: Light[]; x0: number; Z: number; t: number; smoke?: number }> = ({ c, L, x0, Z, t, smoke = 1 }) => { const p = P(c);
+  const a = p(x0, -200, Z - 1), b = p(x0 + 80, -100, Z - 1); const w = b[0] - a[0], h = b[1] - a[1]; const v = lum(L, x0 + 40, -150, Z);
+  return <g><path d={`M${a[0] - w * .2},${a[1]} Q${a[0] + w * .4},${a[1] - h * 1.6} ${a[0] + w * 1.1},${a[1] - h * 2.2} L${a[0] + w * .9},${a[1]}Z`} fill="#0a0806" opacity={.55} />
+    <rect x={a[0]} y={a[1]} width={w} height={h} fill={shade('#5a5a54', v)} stroke="#141412" strokeWidth={Math.max(1, 3 * a[2])} />
+    <rect x={a[0] + w * .08} y={a[1] + h * .1} width={w * .84} height={h * .8} fill={shade('#2a2a28', v)} />
+    {Array.from({ length: 4 }, (_, i) => <rect key={i} x={a[0] + w * (.14 + i * .2)} y={a[1] + h * .25} width={w * .12} height={h * .3} rx={2} fill={i === 2 ? '#0a0806' : shade('#d8d4c8', v)} />)}
+    {/* обгоревший автомат, оплавленный провод */}<ellipse cx={a[0] + w * .6} cy={a[1] + h * .4} rx={w * .18} ry={h * .25} fill="#000" opacity={.7} />
+    <path d={`M${a[0] + w * .2},${a[1]} Q${a[0]},${a[1] - h * .9} ${a[0] - w * .5},${a[1] - h * 1.4} M${a[0] + w * .7},${a[1]} Q${a[0] + w * .9},${a[1] - h} ${a[0] + w * 1.5},${a[1] - h * 1.5} M${a[0] + w * .5},${b[1]} Q${a[0] + w * .55},${b[1] + h * .4} ${a[0] + w * .3},${b[1] + h * .9}`} stroke="#0c0c0b" strokeWidth={Math.max(1, 4 * a[2])} fill="none" />
+    {/* дверца щитка открыта к нам */}<path d={`M${b[0]},${a[1]} L${b[0] + w * .45},${a[1] + h * .08} L${b[0] + w * .45},${b[1] + h * .05} L${b[0]},${b[1]}Z`} fill={shade('#4a4a44', v)} />
+    {/* искорка и дым */}{Math.sin(t * 11) > .93 && <circle cx={a[0] + w * .6} cy={a[1] + h * .4} r={6 * a[2]} fill="#fff3c0" />}
+    {smoke > 0 && [0, 1, 2, 3].map(i => { const k = ((t * .35 + i / 4) % 1); return <ellipse key={i} cx={a[0] + w * (.5 + k * .4)} cy={a[1] - k * h * 2.4} rx={w * (.2 + k * .5)} ry={h * (.12 + k * .3)} fill="#8a8a88" opacity={(1 - k) * .18 * smoke} style={{ filter: 'blur(8px)' }} />; })}</g>; };
+export const LandingSet: React.FC<{ c: Cam; L: Light[]; t: number; neighbor?: number; lamp?: number }> = ({ c, L, t, neighbor = 0, lamp = 0 }) => { const p = P(c); return <g>
   <rect width={1080} height={1920} fill="#030306" />
-  {/* межэтажная площадка внизу и стена с окном (за маршем, справа) */}
-  <WallZ c={c} L={L} x0={70} x1={240} Z={440} y0={144} top={-150} seed={4} /><Window c={c} L={L} x0={100} Z={438} y0={60} w={110} h={130} />
-  <Floor c={c} L={L} x0={70} x1={230} z0={292} z1={440} Y={144} />
-  <WallX c={c} L={L} X={235} z0={30} z1={440} y0={0} y1={144} top={-280} />
-  <Flight c={c} L={L} x0={70} x1={232} z0={40} y0={0} n={9} dz={28} dy={16} railSide={-1} />
-  {/* площадка: дальняя стена с дверью 13 и щитком, левая стена с дверью 14 */}
-  <WallZ c={c} L={L} x0={-235} x1={70} Z={262} seed={2} /><AptDoor c={c} L={L} x0={-205} Z={260} no="13" open={neighbor} col="#3a2a24" /><Panel c={c} L={L} x0={-70} Z={262} />
-  <WallX c={c} L={L} X={-235} z0={0} z1={262} /><AptDoor c={c} L={L} side X={-233} z0={70} no="14" col="#5a3020" x0={0} Z={0} />
-  <Floor c={c} L={L} x0={-240} x1={80} z0={0} z1={280} />
-  {/* потолок и провод с мёртвой лампочкой */}{(() => { const p = P(c); const a = p(-40, -280, 140), b = p(-40, -250, 140); return <g><line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#111" strokeWidth={2 * a[2]} /><circle cx={b[0]} cy={b[1] + 5 * b[2]} r={6 * b[2]} fill={shade('#8a8a80', lum(L, -40, -250, 140))} /></g>; })()}
-</g>;
+  {/* лестница вниз справа: марш уходит от нас, за ним — тёмный пролёт */}
+  <WallX c={c} L={L} X={238} z0={30} z1={300} y0={0} y1={144} top={-280} />
+  <Flight c={c} L={L} x0={62} x1={236} z0={40} y0={0} n={9} dz={28} dy={16} railSide={-1} />
+  <WallZ c={c} L={L} x0={-238} x1={238} Z={262} seed={2} />
+  {(() => { const q = p(-150, -175, 261); return <FT mw={120 * q[2]} x={q[0]} y={q[1]} fontFamily="Int" fontWeight={800} fontSize={Math.max(8, 26 * q[2])} fill={shade('#2a2620', .9)} opacity={.6} transform={`rotate(-3 ${q[0]} ${q[1]})`}>ЭТАЖ 4</FT>; })()}
+  <BurntPanel c={c} L={L} x0={110} Z={262} t={t} />
+  <WallX c={c} L={L} X={-238} z0={0} z1={262} /><AptDoor c={c} L={L} side X={-236} z0={90} no="47" col="#3b2418" open={neighbor} x0={0} Z={0} />
+  <Floor c={c} L={L} x0={-240} x1={62} z0={0} z1={262} />
+  {/* потолок и аварийная лампа (сгорела, решётка) */}
+  {(() => { const a = p(-40, -280, 150), b = p(40, -266, 150); const v = lum(L, 0, -270, 150); return <g><rect x={a[0]} y={a[1]} width={b[0] - a[0]} height={b[1] - a[1]} rx={4 * a[2]} fill="#1b1a18" />
+    <rect x={a[0] + 4 * a[2]} y={a[1] + 3 * a[2]} width={b[0] - a[0] - 8 * a[2]} height={b[1] - a[1] - 6 * a[2]} rx={3 * a[2]} fill={lamp > 0 ? '#ffe9b0' : shade('#4a4538', v + .1)} />
+    {Array.from({ length: 5 }, (_, i) => { const x = a[0] + (b[0] - a[0]) * (i + .5) / 5; return <line key={i} x1={x} y1={a[1]} x2={x} y2={b[1]} stroke="#111" strokeWidth={Math.max(1, 1.5 * a[2])} />; })}</g>; })()}
+</g>; };
 
 export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t, 4, 'dr'); const br = Math.sin(t * 7.5);
   const c: Cam = { ...DOORCAM, z: DOORCAM.z + ease(t, .2, 3) * 40 };
   const beam = { X: lerp(-10, -25, ease(t, 0, 1)), Y: -120, Z: 110 };
   const L: Light[] = [{ X: beam.X, Y: -110, Z: beam.Z, r: 360, k: 1.4, warm: true }, { X: 20, Y: -120, Z: -100, r: 600, k: .7 }, { X: 150, Y: 70, Z: 420, r: 260, k: .45 }];
-  const p = P(c); const nurs = p(-25, 0, 120);
+  const p = P(c); const nurs = p(-60, 0, 120);
   return <AbsoluteFill><Frame2 bg="#000" id="dr"><g transform={`translate(${hx},${hy})`}>
     <LandingSet c={c} L={L} t={t} />
-    <InWorld c={c} who="alish" X={-25} Z={120} t={t} expr={t > 1.6 ? 'worried' : 'shock'} talk={tk('alish', T)} look={[0, .05]} dark={.35} seed={3} rimId="rimCold" lean={br * 1.2}
+    <InWorld c={c} who="alish" X={-60} Z={120} t={t} expr={t > 1.6 ? 'worried' : 'shock'} talk={tk('alish', T)} look={[0, .05]} dark={.35} seed={3} rimId="rimCold" lean={br * 1.2}
       arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [120, 330], pose: 'fist', hint: [1, .3] }]} />
     {(() => { const s = nurs[2] * 175 / 1130; return <g>
-      <GymBag x={nurs[0] + 45 * nurs[2]} y={nurs[1] - 96 * nurs[2] * .19} s={nurs[2] * .19} dark={.3} />
+      {/* сумка — во вставке Gloves */}
       {/* грязь на коленях и пар изо рта */}{[-1, 1].map(d => <ellipse key={d} cx={nurs[0] + d * 34 * s} cy={nurs[1] - 230 * s} rx={30 * s} ry={22 * s} fill="#4a3a26" opacity={.7} />)}
       {[0, 1].map(i => { const a = ((t * .9 + i * .5) % 1); return <ellipse key={i} cx={nurs[0] + 20 * s + a * 40 * s} cy={nurs[1] - 870 * s - a * 50 * s} rx={(30 + a * 60) * s} ry={(18 + a * 30) * s} fill="#dfe8f5" opacity={(1 - a) * .3} style={{ filter: 'blur(6px)' }} />; })}</g>; })()}
     {/* луч Беки: пятно на Нурсултане */}<ellipse cx={nurs[0]} cy={nurs[1] - 280} rx={260} ry={420} fill="#fff1d0" opacity={.1} style={{ filter: 'blur(40px)', mixBlendMode: 'screen' } as any} />
@@ -96,25 +106,40 @@ export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t
     <path d="M980,1560 L620,1080 L470,1100Z" fill="#fff1d0" opacity={.07} style={{ filter: 'blur(20px)' }} />
   </g></Frame2></AbsoluteFill>; };
 
-// ── 4. КАРТОЧКА-ХАРАКТЕРИСТИКА: Нурсултан крупно в дверях; карточка как у бойца перед боем ──
-const Glove: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => <g transform={`translate(${x},${y}) scale(${s})`}><path d="M-16,-6 Q-20,30 0,34 Q22,32 20,0 Q18,-16 0,-15 Q-14,-15 -16,-6Z" fill="#d0302a" /><path d="M-16,12 Q-28,8 -26,-4 Q-22,-12 -14,-8" fill="#a8201c" /><rect x={-14} y={24} width={30} height={10} rx={3} fill="#f0e8dc" /></g>;
-const Row: React.FC<{ y: number; k: number; icon: React.ReactNode; a: string; b: string }> = ({ y, k, icon, a, b }) => <g transform={`translate(${(1 - k) * -60},${y})`} opacity={k}>
-  <g transform="translate(40,0)">{icon}</g><text x={84} y={-2} fontFamily="Mont" fontWeight={800} fontSize={34} fill="#fff">{a}</text>
-  <text x={84} y={34} fontFamily="Int" fontWeight={600} fontSize={25} fill="#b8bcc8">{b}</text></g>;
-export const Tag8: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: -20, y: -150, z: -40 + ease(t, 0, 3.8) * 25, f: 900, cy: 1000 }; const [hx, hy] = handheld(t, 3, 'tg8');
+// ── 4. ЗНАКОМСТВО как в с.1: рассказчик + бумажная наклейка с именем (как у Алихана) ──
+export const Tag8: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: -20, y: -150, z: -40 + ease(t, 0, 3.4) * 25, f: 900, cy: 1000 }; const [hx, hy] = handheld(t, 3, 'tg8');
   const L: Light[] = [{ X: -20, Y: -130, Z: 60, r: 360, k: 1.4, warm: true }, { X: 150, Y: 70, Z: 420, r: 260, k: .45 }];
-  const k0 = ease(t, .15, .45), r = (a: number) => ease(t, a, a + .25);
+  const k = ease(t, .25, .5);
   return <AbsoluteFill><Frame2 bg="#000" id="tg"><g transform={`translate(${hx},${hy})`}><LandingSet c={c} L={L} t={t} />
-    <InWorld c={c} who="alish" X={-15} Z={150} t={t} expr="worried" talk={tk('alish', T)} look={[-.25, .05]} dark={.3} seed={3} rimId="rimCold"
+    <InWorld c={c} who="alish" X={-55} Z={150} t={t} expr={tk('dias', T) ? 'smile' : 'worried'} talk={tk('alish', T)} look={tk('dias', T) ? [-.35, 0] : [-.1, .05]} dark={.3} seed={3} rimId="rimCold"
       arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [120, 330], pose: 'fist', hint: [1, .3] }]} /></g>
-    <rect width={1080} height={1920} fill="#05060c" opacity={k0 * .35} />
-    {/* карточка */}<g transform={`translate(${40 + (1 - k0) * -500},150)`} opacity={k0}>
-      <rect x={0} y={0} width={700} height={560} rx={22} fill="#0c0e14" opacity={.92} stroke="#2a2e38" strokeWidth={3} /><rect x={0} y={0} width={16} height={560} rx={8} fill="#d0302a" />
-      <text x={40} y={58} fontFamily="JBM" fontWeight={800} fontSize={24} letterSpacing={4} fill="#e5383b">◉ ИЗ МЕТРО · 20:05</text>
-      <text x={38} y={140} fontFamily="Unb" fontWeight={900} fontSize={78} fill="#fff">НУРСУЛТАН</text>
-      <Row y={210} k={r(.9)} icon={<Glove x={0} y={-12} s={1.1} />} a="Бывший боксёр" b="КМС · бросил после травмы, но тренируется" />
-      <Row y={300} k={r(1.4)} icon={<g transform="translate(0,-12)"><path d="M-22,-4 L0,-16 L22,-4 L0,8Z" fill="#7fb2ff" /><path d="M-12,2 L-12,14 Q0,22 12,14 L12,2" fill="#5a8ad8" /></g>} a="КБТУ" b="учится вместе с пацанами" />
-      <Row y={390} k={r(1.9)} icon={<g transform="translate(0,-12)"><rect x={-18} y={-16} width={36} height={30} rx={4} fill="#ffd27a" /><text x={0} y={8} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={18} fill="#1a1a20">11</text></g>} a="Одноклассник Диаса" b="11 «Б», за одной партой" />
-      <g opacity={r(2.3)}><line x1={40} y1={470} x2={660} y2={470} stroke="#2a2e38" strokeWidth={2} />
-        <text x={40} y={515} fontFamily="Int" fontWeight={700} fontSize={26} fill="#8a90a0">Удар держит. На вопросы —</text><text x={420} y={515} fontFamily="Int" fontWeight={800} fontSize={26} fill="#ffc65a">уходит в защиту.</text></g>
-    </g></Frame2></AbsoluteFill>; };
+    <g transform={`translate(70,250) rotate(${-6 + (1 - k) * -14}) scale(${.8 + k * .2})`} opacity={k}>
+      <rect x={6} y={10} width={470} height={150} fill="#000" opacity={.35} /><rect width={470} height={150} fill="#f1ede4" />
+      <FT mw={420} x={28} y={66} fontFamily="Unb" fontWeight={900} fontSize={50} fill="#1d4f9a">НУРСУЛТАН</FT><rect x={28} y={84} width={120} height={6} fill="#d0302a" />
+      <FT mw={420} x={28} y={126} fontFamily="Int" fontWeight={700} fontSize={26} fill="#3a3a40">держит удар. и секреты</FT></g>
+  </Frame2></AbsoluteFill>; };
+
+// ── 4б. СУМКА: вставка — расстёгнутая спортивная сумка в луче фонаря: красные потёртые перчатки, бинты, медаль «КМС» ──
+export const Gloves: React.FC<ShotP> = ({ t }) => { const z = 1 + .07 * ease(t, 0, 2.4); const bx = lerp(-200, 260, ease(t, 0, 1.6)); const zip = ease(t, 1.5, 2.2);
+  return <AbsoluteFill style={{ background: '#050505' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
+    <defs><radialGradient id="glB" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#fff1d0" stopOpacity=".55" /><stop offset="1" stopColor="#fff1d0" stopOpacity="0" /></radialGradient>
+      <clipPath id="glIn"><path d="M130,1000 Q540,520 950,1000 Q540,1480 130,1000Z" /></clipPath></defs>
+    <g transform={`translate(540,960) scale(${z}) translate(-540,-960)`}>
+      {/* плитка прихожей, сумка */}<rect width={1080} height={1920} fill="#2a241e" />{Array.from({ length: 6 }, (_, i) => <line key={i} x1={0} y1={300 + i * 300} x2={1080} y2={260 + i * 300} stroke="#1a1612" strokeWidth={6} />)}
+      <path d="M50,1000 Q40,610 540,560 Q1040,610 1030,1000 Q1040,1400 540,1450 Q40,1400 50,1000Z" fill="#1c2230" />{[-1, 1].map(d => <path key={d} d={`M60,${1000 + d * 330} Q540,${1000 + d * 470} 1020,${1000 + d * 330}`} stroke="#11151e" strokeWidth={10} fill="none" />)}
+      {/* ручки и логотип */}<path d="M300,600 Q540,380 780,600" stroke="#11151e" strokeWidth={34} fill="none" /><rect x={430} y={1330} width={220} height={60} rx={10} fill="#d0442a" />
+      <g clipPath="url(#glIn)"><rect x={100} y={500} width={900} height={1000} fill="#07080c" />
+        {/* бинты */}<g transform="translate(300,1150)"><circle r={110} fill="#e8e4da" /><circle r={70} fill="#d0ccc0" /><circle r={30} fill="#b8b4a8" /><path d="M100,40 Q240,80 330,30" stroke="#e8e4da" strokeWidth={50} fill="none" /></g>
+        {/* перчатки: красные, потёртые, со шнуровкой */}{[[600, 820, -18], [430, 900, 24]].map(([x, y, r], i) => <g key={i} transform={`translate(${x},${y}) rotate(${r})`}>
+          <path d="M-150,-60 Q-170,-220 0,-240 Q170,-230 160,-40 Q150,120 40,150 L-60,150 Q-150,120 -150,-60Z" fill="#a8201c" /><path d="M-150,-10 Q-230,-30 -220,-110 Q-200,-170 -140,-140" fill="#8a1a18" />
+          <path d="M-60,-200 Q20,-220 90,-180" stroke="#d84a40" strokeWidth={14} fill="none" opacity={.6} /><ellipse cx={30} cy={-60} rx={70} ry={40} fill="#6a1210" opacity={.5} />
+          <rect x={-80} y={110} width={140} height={60} rx={14} fill="#f0e8dc" />{[0, 1, 2].map(j => <line key={j} x1={-50 + j * 40} y1={120} x2={-30 + j * 40} y2={160} stroke="#8a8478" strokeWidth={5} />)}</g>)}
+        {/* медаль на ленте */}<g transform="translate(760,1200) rotate(12)"><path d="M-40,-160 L0,-40 L40,-160" stroke="#2a5aa8" strokeWidth={34} fill="none" /><circle r={70} fill="#c8a040" /><circle r={52} fill="#a8842a" />
+          <FT mw={100} y={14} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={38} fill="#5a4410">КМС</FT><circle cx={-24} cy={-30} r={10} fill="#fff" opacity={Math.max(0, Math.sin(t * 3)) * .8} /></g>
+      </g>
+      {/* края молнии: зубчики по обеим губам; к концу губы смыкаются — он прячет */}
+      {[-1, 1].map(d => <path key={d} d={`M130,1000 Q540,${1000 + d * 480 * (1 - zip * .97)} 950,1000`} stroke="#c8c8d0" strokeWidth={14} strokeDasharray="8 8" fill="none" />)}
+      <path d={`M130,1000 Q540,${1000 - 480 * (1 - zip * .97)} 950,1000 Q540,520 130,1000Z`} fill="#1c2230" opacity={zip > 0 ? 1 : 0} />
+      <path d={`M130,1000 Q540,${1000 + 480 * (1 - zip * .97)} 950,1000 Q540,1480 130,1000Z`} fill="#1c2230" opacity={zip > 0 ? 1 : 0} />
+      <ellipse cx={540 + bx} cy={1000} rx={520} ry={420} fill="url(#glB)" style={{ mixBlendMode: 'screen' } as any} />
+    </g></svg></AbsoluteFill>; };

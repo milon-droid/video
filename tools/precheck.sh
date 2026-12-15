@@ -33,6 +33,7 @@ if [ -d "$P/remotion/scripts" ]; then ( cd "$P/remotion"
   [ -f scripts/samecheck.sh ] && run "samecheck (одно место — одна картинка)" bash scripts/samecheck.sh
   # 2026-12-13: «текст вылезает за фигуру» и «элементы не по слою впереди» — повторы, теперь автоматом
   [ -f scripts/textcheck.mjs ] && run "textcheck (текст в плашках через FT+mw, надписи сцены через plane)" node scripts/textcheck.mjs
+  [ -f scripts/textcheck.mjs ] && [ -d src/s2/flat ] && run "textcheck с.2 (метро, подъезд, кухня, начало)" node scripts/textcheck.mjs src/s2/flat/open.tsx src/s2/flat/metro.tsx src/s2/flat/kitchen.tsx src/s2/flat/stairs.tsx src/s2/flat/stairwell.tsx
   [ -f scripts/castcheck.mjs ] && run "castcheck (в филлере — только свой состав, без людей из других серий)" node scripts/castcheck.mjs
   if [ -n "$C" ] && [ -f scripts/layercheck.mjs ]; then REMOTION_TELEMETRY=0 run "layercheck $C (ближний под дальним, TEXT-FIT по кадрам)" node scripts/layercheck.mjs "$C" 1; fi
   if [ -n "$C" ] && [ -f scripts/framecheck.mjs ]; then REMOTION_TELEMETRY=0 run "framecheck $C (позы, тени, хват, титры)" node scripts/framecheck.mjs "$C" 1.5
