@@ -10,7 +10,7 @@ export const TVW = 1080, TVH = 760;
 
 // v11: вечерний той по ТВ — банкетный зал: LED-стена с шаныраком и казахским орнаментом, гирлянды, тамада с микрофоном,
 // невеста в белом с саукеле и вуалью, жених в золотом шапане и калпаке, гости танцуют у круглых столов, конфетти; логотип канала
-const Orn: React.FC<{ x: number; y: number; s?: number; c: string }> = ({ x, y, s = 1, c }) => (<g transform={`translate(${x},${y}) scale(${s})`} fill="none" stroke={c} strokeWidth={5} strokeLinecap="round">
+export const Orn: React.FC<{ x: number; y: number; s?: number; c: string }> = ({ x, y, s = 1, c }) => (<g transform={`translate(${x},${y}) scale(${s})`} fill="none" stroke={c} strokeWidth={5} strokeLinecap="round">
   <path d="M0,0 C-10,-30 -40,-34 -46,-12 C-50,4 -32,10 -24,0" /><path d="M0,0 C10,-30 40,-34 46,-12 C50,4 32,10 24,0" /><path d="M0,0 L0,30 M-12,30 L12,30" /></g>);
 const Guest: React.FC<{ x: number; y: number; c: string; t: number; i: number; s?: number }> = ({ x, y, c, t, i, s = 1 }) => {
   const b = Math.abs(Math.sin(t * 5 + i * 1.7)) * 10, a = Math.sin(t * 5 + i) * 30;
@@ -19,7 +19,7 @@ const Guest: React.FC<{ x: number; y: number; c: string; t: number; i: number; s
     <path d="M-26,-80 Q0,-92 26,-80 L34,10 L-34,10Z" fill={c} /><circle cy={-104} r={20} fill="#e0b48a" /><path d="M-20,-110 Q0,-132 20,-110 Q14,-122 0,-124 Q-14,-122 -20,-110Z" fill="#1a1012" /></g>);
 };
 // v11: накрытый стол — белая скатерть с бахромой, бешбармак, баурсаки горкой, фрукты, чайник с пиалами, сок/лимонад, бутылка, салфетки
-const Dastarkhan: React.FC<{ x: number; y: number; v: number; t: number }> = ({ x, y, v }) => {
+export const Dastarkhan: React.FC<{ x: number; y: number; v: number; t: number }> = ({ x, y, v }) => {
   const plate = (px: number, py: number, r: number, food: React.ReactNode) => <g transform={`translate(${px},${py})`}><ellipse rx={r} ry={r * .32} fill="#e8e2d8" /><ellipse rx={r * .78} ry={r * .24} fill="#fff" stroke="#3a6ad1" strokeWidth={1.5} />{food}</g>;
   const bes = <g><ellipse rx={30} ry={8} fill="#f0dca0" /><path d="M-22,-2 q8,-6 16,0 q8,-6 16,0 M-18,3 q8,-5 14,0 q8,-5 14,0" stroke="#d8bc70" strokeWidth={2} fill="none" /><ellipse cx={-6} cy={-6} rx={12} ry={7} fill="#8a4a2a" /><ellipse cx={10} cy={-5} rx={10} ry={6} fill="#a05a32" /><path d="M-14,-8 l6,-2 M6,-8 l6,-2" stroke="#3a8a3a" strokeWidth={2} /></g>;
   const baursak = <g>{[[-18, 0], [-6, 0], [6, 0], [18, 0], [-12, -8], [0, -8], [12, -8], [-6, -16], [6, -16], [0, -23]].map(([bx, by], i) => <g key={i}><rect x={bx - 7} y={by - 7} width={14} height={12} rx={5} fill="#d89a3a" /><rect x={bx - 5} y={by - 6} width={7} height={4} rx={2} fill="#f2c870" /></g>)}</g>;

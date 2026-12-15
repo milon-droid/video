@@ -30,7 +30,7 @@ const MAP0: Record<string, React.FC<any>> = {
 };
 const MAP: Record<string, React.FC<any>> = { ...MAP0,
   // 2026-12-14: с.2 в 2D (как филлер) — улицы фронтально слоями
-  facade2: Fl.Exit2, kzA: Fl.KzCrowd, kzW: Fl.KzWest, kzAst: Kz.KzAstana, kzKar: Kz.KzLift, kzTur: Kz.KzKitchen, kzPav: Kz.KzPets, yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3, runner: Fl.Runner3, shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
+  facade2: Fl.Exit2, kzA: Fl.KzCrowd, kzW: Fl.KzWest, kzAst: Kz.KzAstana, kzKar: Kz.KzLift, kzTur: Kz.KzToy, kzPav: Kz.KzPark, yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3, runner: Fl.Runner3, shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
   // 2026-12-15 v15: новое начало серии (нарезка → стук → дверь → Нурсултан), метро/тоннель, кухня-саспенс, подъезд
   cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Op.Gloves, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
   doubt: Kt.Doubt, think: Kt.Think, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs5, neigh: Sw.Neigh,
@@ -42,7 +42,7 @@ const CityCard: React.FC<{ name: string; t: number }> = ({ name, t }) => { const
   return <div style={{ position: 'absolute', top: 250, left: 0, right: 0, textAlign: 'center', fontFamily: 'Mont', fontWeight: 900, fontSize: 120, letterSpacing: 14, color: west ? '#ff6a6a' : '#f4f1ea',
     textShadow: '0 6px 30px rgba(0,0,0,.8)', opacity: k, transform: `translate(${j}px,${(1 - k) * -30}px)` }}>{name}</div>; };
 const TRANS: Record<string, 'flash' | 'whip'> = { title: 'flash', door: 'flash', gloves: 'flash', metro: 'flash', tunnel: 'whip', doubt: 'flash', neigh: 'whip', stairs: 'whip', yard: 'whip', jet: 'flash', dogs: 'whip', shop: 'whip', ping: 'flash', trolley: 'whip', traffic: 'whip', truck: 'whip', cab: 'flash', lie: 'flash', map1: 'whip', calm: 'flash', cross: 'whip', rob: 'whip', babu: 'flash', know: 'flash' };
-const DIP_OUT: Record<string, number> = { kzKar: .9 }; const DIP_IN: Record<string, number> = { kzTur: .6 };
+const DIP_OUT: Record<string, number> = { kzKar: .9 }; const DIP_IN: Record<string, number> = { kzW: .6 };
 const Trans: React.FC<{ kind: 'flash' | 'whip'; k: number }> = ({ kind, k }) => kind === 'flash'
   ? <AbsoluteFill style={{ background: '#fff8ec', opacity: (1 - k) * .85, mixBlendMode: 'screen' }} />
   : <AbsoluteFill style={{ opacity: 1 - k }}>{Array.from({ length: 14 }, (_, i) => <div key={i} style={{ position: 'absolute', left: -200, right: -200, top: i * 140 + ((i * 37) % 60), height: 40 + (i * 53) % 90, background: 'rgba(200,215,240,.22)', filter: 'blur(18px)', transform: `translateX(${(1 - k) * (i % 2 ? 300 : -300)}px)` }} />)}<AbsoluteFill style={{ background: '#05070e', opacity: .35 * (1 - k) }} /></AbsoluteFill>;

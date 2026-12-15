@@ -10,6 +10,8 @@ import { ShotP } from '../common2';
 import { ease, lerp, clamp, handheld, hash } from '../kit';
 import { VO_DUR } from '../vo-dur.mjs';
 import { FDefs, Sky, Haze, Crowd, Fig, Car, Dog, Cat, Pigeons } from './street';
+import { Foot } from '../../probe';
+import { Orn, Dastarkhan } from '../../s1/tv';
 
 const KShot: React.FC<{ t: number; id: string; children: React.ReactNode; hh?: number }> = ({ t, id, children, hh = 2 }) => { const [hx, hy, hr] = handheld(t, hh, id);
   return <AbsoluteFill style={{ background: '#04060c' }}><svg viewBox="0 0 1080 1920" width="100%" height="100%" style={{ overflow: 'hidden' }}><RigDefs /><FDefs />
@@ -234,4 +236,141 @@ export const KzPets: React.FC<ShotP> = ({ t }) => { const z = 1 + .04 * t; const
     <Dog x={520} y={1700} s={1.35} t={t} bark={1} col="#8a6a44" />
     <Dog x={420} y={1830} s={1.05} t={t + .3} bark={1} col="#d8d0c0" />
     <Phones y0={1150} y1={1250} n={6} t={t} seed={33} />
+  </g></KShot>; };
+
+// ══ 2026-12-15 (просьба: «Павлодар — парк и прогулка хозяина и пса, когда света нет — паника пса»; «Түркістан поменять полностью»)
+// Порядок связки: Алматы → Астана → Шымкент → Павлодар → Туркестан → Караганда (лифт) → Запад.
+
+// пёс с паникой: p=0 — бодро трусит (хвост вверх, уши торчком), p=1 — присел, хвост поджат, уши прижаты, дрожит, белки глаз
+const PDog: React.FC<{ x: number; y: number; s?: number; t: number; dir?: 1 | -1; col?: string; p: number; trot?: number; shine?: number; whine?: number; rear?: number }> =
+  ({ x, y, s = 1, t, dir = 1, col = '#c8964a', p, trot = 0, shine = 0, whine = 0, rear = 0 }) => {
+  const tr = Math.sin(t * 55) * 4 * p; const low = 28 * p; const st = Math.sin(t * 11) * 9 * trot; const bob = Math.abs(Math.sin(t * 11)) * 5 * trot;
+  const tail = p < .5 ? `M-95,-115 q-30,${-40 - Math.sin(t * 16) * 18} -10,${-80}` : `M-92,-90 q-10,40 30,${60 - low}`; // вверх и виляет / поджат между лап
+  const dark = '#5a3a1e';
+  return <g transform={`translate(${x + tr},${y - bob}) scale(${s * dir},${s})`}><Foot n="dog" x={0} y={0} /><ellipse cx={0} cy={4} rx={110} ry={12} fill="#000" opacity={.45} />
+    <g transform={`rotate(${-38 * rear} -60 0)`}>{/* встал на задние лапы — передние на ногу хозяина */}
+    {[-70, -45, 50, 75].map((lx, i) => <path key={i} d={`M${lx},${-70 + low} L${lx + (i % 2 ? st : -st) + (i < 2 ? -10 : 10) * p},0`} stroke={i % 2 ? dark : col} strokeWidth={16} strokeLinecap="round" />)}
+    <g transform={`translate(0,${low})`}>
+      <path d={tail} stroke={col} strokeWidth={14} fill="none" strokeLinecap="round" />
+      <path d="M-95,-110 Q-100,-60 -60,-55 L70,-55 Q100,-60 100,-100 Q90,-130 40,-128 L-60,-128 Q-90,-128 -95,-110Z" fill={col} />
+      <path d="M-80,-70 Q0,-50 80,-70" stroke={dark} strokeWidth={10} fill="none" opacity={.35} />
+      <rect x={70} y={-128} width={16} height={46} rx={6} fill="#c8302a" transform="rotate(-12 78 -105)" />{/* ошейник */}
+      <g transform={`translate(95,-120) rotate(${20 * p})`}><path d="M-10,-10 Q10,-60 60,-40 L90,-20 Q95,0 70,5 L10,10Z" fill={col} />
+        {p < .5 ? <path d="M5,-40 l-10,-40 l30,25z" fill={dark} /> : <path d="M2,-38 q-40,-4 -52,16 q30,-2 48,-6z" fill={dark} />}{/* ухо торчком / прижато назад */}
+        <circle cx={50} cy={-28} r={5 + 4 * p} fill="#f4f0e8" opacity={p} /><circle cx={50 + 2 * p} cy={-28} r={5} fill="#0a0a0a" />
+        {shine > 0 && <circle cx={51} cy={-29} r={4} fill="#d8ffb0" opacity={shine} />}
+        <circle cx={92} cy={-18} r={7} fill="#0a0a0a" />
+        {whine > 0 && <path d="M70,5 q12,6 20,2" stroke="#1a0a0a" strokeWidth={4} fill="none" />}</g></g>
+      {/* скулёж: короткие дуги у морды */}
+      {whine > 0 && [0, 1].map(i => { const k = (t * 2.2 + i * .5) % 1; return <path key={i} d={`M${190 + k * 40},${-160 - k * 30} q14,-14 0,-30`} stroke="#e8e4dc" strokeWidth={5} fill="none" opacity={whine * (1 - k) * .8} strokeLinecap="round" />; })}
+    </g></g>; };
+
+// берёза: белый ствол с чёрными чёрточками, голые ветки (декабрь)
+const Birch: React.FC<{ x: number; base: number; s: number; t: number; seed: number }> = ({ x, base, s, t, seed }) => { const h = 980 * s, sw = Math.sin(t * .9 + seed) * 3 * s;
+  return <g><Foot n="tree" x={x} y={base} />
+    <path d={`M${x - 20 * s},${base} L${x - 8 * s},${base - h} L${x + 8 * s},${base - h} L${x + 20 * s},${base}Z`} fill="#cfd2d6" />
+    {Array.from({ length: 9 }, (_, i) => <rect key={i} x={x - (16 - i * 1.2) * s} y={base - h * (.08 + i * .1) - 6 * s} width={(10 + hash(seed + i) * 14) * s} height={6 * s} fill="#1a1c22" transform={`translate(${hash(seed * 3 + i) * 6 * s},0)`} />)}
+    <g stroke="#2a2830" strokeLinecap="round" fill="none">{Array.from({ length: 14 }, (_, k) => { const y0 = base - h * (.4 + k * .042), L = (120 + hash(seed + k * 7) * 160) * s, d = k % 2 ? 1 : -1;
+      return <path key={k} d={`M${x},${y0} q${d * L * .5},${-L * .2} ${d * L + sw},${L * .35}`} strokeWidth={5 * s} />; })}</g></g>; };
+
+// ── ПАВЛОДАР: вечерний парк, аллея берёз с фонарями. Хозяин гуляет с псом → фонари гаснут цепочкой (дальние первыми) →
+// пёс в панике: крутится, жмётся, тянет назад, скулит; хозяин успокаивает и светит телефоном
+export const PARK_OFF = 1.25;
+export const KzPark: React.FC<ShotP> = ({ t }) => { const z = 1 + .035 * t; const off = PARK_OFF;
+  const PV = { x: 540, y: 930 }; const pp = (x: number, y: number, k: number) => [PV.x + (x - PV.x) * k, PV.y + (y - PV.y) * k];
+  const D = [.9, .6, .42, .3, .22, .16]; // глубины фонарей и деревьев
+  const lampOn = (i: number) => { const tO = off + (D.length - 1 - i) * .05; if (t < tO - .18) return 1; if (t < tO) return Math.sin(t * 90 + i) > 0 ? 1 : .25; return 0; }; // дальние гаснут первыми, перед этим мигают
+  const dk = ease(t, off, off + .35); // общая темнота
+  const walkOn = t < off + .1; const oy = lerp(1540, 1610, clamp(t / off)); const os = lerp(.6, .64, clamp(t / off));
+  const p = ease(t, off + .15, off + .45); // паника пса
+  const spin = t > off + .2 && t < off + 1.1 ? (Math.floor((t - off) * 5) % 2 ? -1 : 1) : t >= off + 1.1 ? -1 : 1; // крутится на месте, потом мордой к хозяину
+  const back = ease(t, off + 1.1, off + 1.5); // потом жмётся к хозяину
+  const rear = ease(t, off + 1.5, off + 1.75); // и встаёт лапами ему на ногу — «возьми на руки»
+  const torch = ease(t, off + .7, off + .9);
+  const dx = lerp(lerp(700, 720, clamp(t / off)), 585, back), dy = lerp(oy + 60, oy + 110, back); const ds = 1.2;
+  const hand = [400 + 150 * os, oy - 470 * os]; const collar = [dx + 95 * ds * spin, dy - 115 * ds + 28 * p * ds];
+  const tight = back < .2 && t > off + .2 && spin < 0; // рвётся в сторону — натянут; прижался к хозяину — провис
+  const ph = [400 - 70 * os, oy - 640 * os]; // телефон в левой руке
+  return <KShot t={t} id="kpark"><g transform={`translate(540,960) scale(${z}) translate(-540,-960)`}>
+    <defs><radialGradient id="kPool" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#ffd890" stopOpacity=".55" /><stop offset="1" stopColor="#ffd890" stopOpacity="0" /></radialGradient>
+      <linearGradient id="kLawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#10161a" /><stop offset="1" stopColor="#1c2420" /></linearGradient>
+      <linearGradient id="kAlley" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a2a2e" /><stop offset="1" stopColor="#4a4642" /></linearGradient>
+      <linearGradient id="kTorch2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f4f8ff" stopOpacity=".55" /><stop offset="1" stopColor="#f4f8ff" stopOpacity="0" /></linearGradient></defs>
+    <Sky t={t} h={1000} />
+    {/* дальние панельки за парком: окна гаснут вместе с фонарями */}
+    {[[120, 640, 260, 300], [380, 700, 180, 240], [700, 620, 280, 320]].map(([x, y, w, h], i) => <g key={i}><rect x={x} y={y} width={w} height={h} fill="#1a1e2a" /><Wins x={x} y={y + 10} w={w} h={h - 20} cols={7} rows={8} seed={200 + i} lit={lerp(.35, .03, dk)} /></g>)}
+    <path d="M-200,930 L1280,930 L1280,1960 L-200,1960Z" fill="url(#kLawn)" />
+    {/* аллея в перспективу + плитка */}<path d={`M-60,1960 L${PV.x - 24},${PV.y} L${PV.x + 24},${PV.y} L1140,1960Z`} fill="url(#kAlley)" />
+    {Array.from({ length: 12 }, (_, i) => { const y = PV.y + Math.pow((i + 1) / 12, 2.2) * 1030; const w = (y - PV.y) / 1030; return <line key={i} x1={PV.x - 24 - (PV.x + 36) * w} y1={y} x2={PV.x + 24 + (1140 - PV.x - 24) * w} y2={y} stroke="#1e1e22" strokeWidth={2 + 3 * w} opacity={.6} />; })}
+    {/* поребрик */}{[-1, 1].map(k => <path key={k} d={`M${k < 0 ? -60 : 1140},1960 L${PV.x + k * 24},${PV.y}`} stroke="#8a8a86" strokeWidth={8} opacity={.5} />)}
+    {/* деревья и фонари по сторонам, от дальних к ближним */}
+    {D.slice().reverse().map((k, ri) => { const i = D.length - 1 - ri; const on = lampOn(i);
+      return <g key={i}>{[-1, 1].map(sd => { const gx = sd < 0 ? 40 : 1040; const [bx, by] = pp(gx, 1900, k); const [tx, ty] = pp(gx + sd * 170, 1860, k);
+        return <g key={sd}>
+          <Birch x={tx} base={ty} s={k * 1.3} t={t} seed={i * 7 + (sd > 0 ? 3 : 0)} />
+          {on > 0 && <ellipse cx={bx - sd * 130 * k} cy={by + 10 * k} rx={380 * k} ry={90 * k} fill="url(#kPool)" opacity={on} />}
+          <g><rect x={bx - 10 * k} y={by - 900 * k} width={20 * k} height={900 * k} fill="#22242c" /><rect x={bx - 16 * k} y={by - 90 * k} width={32 * k} height={90 * k} fill="#1a1c22" /><path d={`M${bx},${by - 890 * k} q${-sd * 70 * k},${-40 * k} ${-sd * 130 * k},${-8 * k}`} stroke="#22242c" strokeWidth={12 * k} fill="none" />
+            <path d={`M${bx - sd * 130 * k - 34 * k},${by - 900 * k} h${68 * k} l${-10 * k},${22 * k} h${-48 * k}z`} fill="#2a2c34" /><ellipse cx={bx - sd * 130 * k} cy={by - 874 * k} rx={30 * k} ry={10 * k} fill={on > 0 ? '#fff2c8' : '#3a3c44'} />
+            {on > 0 && <circle cx={bx - sd * 130 * k} cy={by - 870 * k} r={220 * k} fill="url(#kGl)" opacity={.75 * on} />}
+            {on > 0 && <path d={`M${bx - sd * 130 * k},${by - 870 * k} L${bx - sd * 130 * k - 180 * k},${by} L${bx - sd * 130 * k + 180 * k},${by}Z`} fill="#ffd890" opacity={.08 * on} />}</g>
+        </g>; })}</g>; })}
+    {/* лавка справа */}<g transform="translate(900,1500) scale(.9)"><rect x={-150} y={-10} width={300} height={18} rx={6} fill="#5a3a24" /><rect x={-150} y={-70} width={300} height={16} rx={6} fill="#6a4a2e" />{[-130, 130].map(x => <rect key={x} x={x - 6} y={-70} width={12} height={130} fill="#2a2c34" />)}</g>
+    <Haze y0={880} y1={1250} o={.35} />
+    {/* общая темнота после отключения */}<rect x={-200} y={-400} width={1480} height={2600} fill="#020410" opacity={.55 * dk} />
+    {/* луч телефона вниз на пса */}{torch > 0 && <path d={`M${ph[0]},${ph[1]} L${dx - 200},${dy + 30} L${dx + 260},${dy + 30}Z`} fill="url(#kTorch2)" opacity={torch * .8} style={{ mixBlendMode: 'screen' } as any} />}
+    {/* хозяин: идёт к камере → встаёт, тянет поводок, успокаивает, светит телефоном */}
+    <Fig who="c4" x={400} y={oy} s={os} t={t} yaw={walkOn ? 15 : 35} walk={walkOn ? 1 : 0} seed={111} dark={lerp(.3, .7, dk) - .25 * torch} lean={tight ? 6 : 0}
+      expr={t < off + .1 ? 'smile' : 'worried'} talk={t > off + .6} look={t < off ? [.2, .1] : t < off + .5 ? [0, -.5] : [.5, .6]}
+      arms={[torch > 0 ? { hand: [-70, 640 - 60 * torch], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#eaf2ff', hint: [-1, .4] } : { hand: [-120, 480 + Math.sin(t * 6) * 30 * (walkOn ? 1 : 0)], pose: 'relaxed', hint: [-1, .5] },
+        { hand: [150, 470], pose: 'fist', hint: [1, .4] }]} />
+    {/* поводок: провис на прогулке, натянут, когда пёс тянет */}
+    <path d={tight ? `M${hand[0]},${hand[1]} L${collar[0]},${collar[1]}` : `M${hand[0]},${hand[1]} Q${(hand[0] + collar[0]) / 2},${Math.max(hand[1], collar[1]) + 90} ${collar[0]},${collar[1]}`} stroke="#c8302a" strokeWidth={5} fill="none" />
+    <PDog x={dx} y={dy} s={ds} t={t} dir={spin as 1 | -1} p={p * (1 - .5 * rear)} trot={walkOn ? 1 : 0} shine={torch} whine={p} rear={rear} />
+  </g></KShot>; };
+
+// ── ТҮРКІСТАН: той в банкетном зале. Тамада с микрофоном поднимает тост, молодые за столом, гости танцуют под огнями →
+// свет и музыка обрываются на полуслове → темнота, зал в огоньках телефонов, жених светит на невесту; тамада без микрофона: «Не расходимся!»
+export const TOY_OFF = 1.3;
+const MIC = <g transform="rotate(180)"><rect x={-16} y={-40} width={32} height={130} rx={12} fill="#1e1e24" /><rect x={-17} y={-40} width={34} height={14} fill="#c8c8cc" /><circle cy={-66} r={36} fill="#8a8a92" /><circle cy={-66} r={36} fill="none" stroke="#5a5a62" strokeWidth={4} /><path d="M-30,-66 L30,-66 M-22,-88 L22,-88 M-22,-44 L22,-44" stroke="#5a5a62" strokeWidth={3} /><circle cx={-12} cy={-80} r={9} fill="#fff" opacity={.5} /></g>;
+export const KzToy: React.FC<ShotP> = ({ t }) => { const off = TOY_OFF; const on = t < off ? 1 : t < off + .12 ? (Math.sin(t * 120) > 0 ? .6 : 0) : 0; const dk = ease(t, off, off + .15);
+  const z = 1 + .03 * t; const ph = ease(t, off + .35, off + .9); const go = t > off + .7; // «Не расходимся!» — тамада снова в деле
+  const dance = (i: number) => on * Math.sin(t * 6 + i * 1.4);
+  const dark = (base: number) => lerp(base, .8, dk) - .3 * ph * (base < .4 ? 1 : .5);
+  return <KShot t={t} id="ktoy" hh={1.6}><g transform={`translate(540,980) scale(${z}) translate(-540,-980)`}>
+    <defs><linearGradient id="kHall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a0c22" /><stop offset="1" stopColor="#5a1a30" /></linearGradient>
+      <linearGradient id="kGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f6dc8a" /><stop offset=".5" stopColor="#b88a2a" /><stop offset="1" stopColor="#f2d27a" /></linearGradient>
+      <radialGradient id="kSpot2" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#fff0c8" stopOpacity=".6" /><stop offset="1" stopColor="#fff0c8" stopOpacity="0" /></radialGradient></defs>
+    {/* стена зала, золотой орнамент, драпировка */}
+    <rect x={-100} y={-100} width={1280} height={1400} fill="url(#kHall)" />
+    {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M${i * 130 - 40},420 Q${i * 130 + 25},520 ${i * 130 + 90},420`} fill="#e8d8c0" opacity={.5} />)}
+    {[110, 330, 540, 750, 970].map(x => <Orn key={x} x={x} y={640} s={1.1} c="#e8c060" />)}
+    <rect x={-100} y={700} width={1280} height={12} fill="url(#kGold)" />
+    {/* люстры */}{[230, 850].map((x, i) => <g key={x}><line x1={x} y1={-100} x2={x} y2={470} stroke="#8a6a2a" strokeWidth={4} />
+      <path d={`M${x - 90},470 Q${x},540 ${x + 90},470Z`} fill="url(#kGold)" />{Array.from({ length: 9 }, (_, k) => <path key={k} d={`M${x - 80 + k * 20},490 l-4,${24 + (k % 3) * 14} l8,0z`} fill="#dfeaf2" opacity={.8} />)}
+      {on > 0 && <circle cx={x} cy={500} r={240} fill="url(#kGl)" opacity={.6 * on} />}</g>)}
+    {/* гирлянда-бокэ */}{Array.from({ length: 22 }, (_, i) => { const x = 20 + i * 50, y = 560 + Math.sin(i * .9) * 18 + (i % 2) * 14; return <g key={i}><circle cx={x} cy={y} r={14} fill="#ffd77a" opacity={on * (.25 + .25 * Math.sin(t * 4 + i))} /><circle cx={x} cy={y} r={5} fill={on ? '#fff4c8' : '#4a3a2a'} /></g>; })}
+    {/* светодиодный экран за молодыми: «ТОЙ» в сердце → гаснет */}
+    <rect x={300} y={740} width={480} height={300} rx={10} fill={on ? '#1a0a2a' : '#050308'} stroke="url(#kGold)" strokeWidth={8} />
+    {on > 0 && <g opacity={on}>{[370, 710].map(x => <path key={x} d={`M${x},850 c-40,-30 -30,-60 -10,-60 q8,0 10,10 q2,-10 10,-10 c20,0 30,30 -10,60z`} transform={`translate(${x},850) scale(1.4) translate(${-x},-850)`} fill="#ff4a7a" opacity={.8} />)}<text x={540} y={815} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={60} fill="#fff4e0" letterSpacing={6}>ТОЙ</text></g>}
+    {/* стол молодых: молодые стоят за столом (ниже пояса скрыто скатертью) */}
+    <Fig who="groom" x={640} y={1300} s={.42} t={t} yaw={-15} seed={121} dark={dark(.15)} expr={t < off ? 'smile' : ph > .5 ? 'focus' : 'shock'} look={t < off ? [-.3, .1] : [-.5, .2]}
+      arms={ph > 0 ? [{ hand: [-40, 420], pose: 'relaxed' }, { hand: [-150, 260], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#eaf2ff', hint: [1, .2] }] : [{ hand: [-110, 400], pose: 'relaxed' }, { hand: [130, 480], pose: 'relaxed' }]} />
+    <Fig who="bride" x={450} y={1300} s={.4} t={t} yaw={15} seed={122} dark={dark(.12) - .3 * ph} expr={t < off ? 'smile' : ph > .5 ? 'smile' : 'shock'} look={t < off ? [.3, .1] : [.4, 0]}
+      arms={t < off + .2 ? [{ hand: [-60, 430], pose: 'relaxed' }, { hand: [60, 430], pose: 'relaxed' }] : [{ hand: [-30, 200], pose: 'open_palm', hint: [-1, .5] }, { hand: [60, 430], pose: 'relaxed' }]} />
+    {ph > 0 && <path d={`M${640 - 150 * .42},${1300 - 260 * .42 - 340} L${380},${1300 - 760 * .4} L${520},${1300 - 820 * .4}Z`} fill="#f4f8ff" opacity={.18 * ph} style={{ mixBlendMode: 'screen' } as any} />}
+    <g><rect x={240} y={1110} width={600} height={30} fill="#f7f1e6" /><rect x={240} y={1140} width={600} height={170} fill="#e2d6c2" /><path d={`M240,1310 ${Array.from({ length: 60 }, (_, k) => `L${240 + k * 10 + 5},1322 L${240 + k * 10 + 10},1310`).join(' ')}`} fill="#E8C060" />
+      <path d="M240,1150 Q540,1200 840,1150" stroke="#c42a3a" strokeWidth={5} fill="none" opacity={.6} /></g>
+    {/* пол-паркет + столы гостей */}<rect x={-100} y={1310} width={1280} height={700} fill="#2a1a14" />{Array.from({ length: 8 }, (_, i) => <line key={i} x1={-100} y1={1330 + i * i * 9} x2={1180} y2={1330 + i * i * 9} stroke="#3a2418" strokeWidth={3} />)}
+    {[150, 930].map((x, i) => <g key={x} transform={`translate(${x},1400) scale(1.2)`}><Dastarkhan x={0} y={0} v={i} t={t} /></g>)}
+    {/* цветные лучи */}{on > 0 && [0, 1, 2, 3].map(i => <path key={i} d={`M${150 + i * 260},-100 L${60 + i * 260 + Math.sin(t * 1.6 + i) * 160},1500 L${260 + i * 260 + Math.sin(t * 1.6 + i) * 160},1500Z`} fill={['#ff5ad1', '#ffd23a', '#5ad1ff', '#ffd23a'][i]} opacity={.1 * on} style={{ mixBlendMode: 'screen' } as any} />)}
+    {/* гости танцуют (руки вверх) → замерли */}
+    {([['g6', 620, 1700, .5], ['g4', 860, 1760, .54], ['g3', 1010, 1660, .46]] as const).map(([w, x, y, s], i) => { const u = dance(i);
+      return <Fig key={w} who={w} x={x - Math.abs(u) * 6} y={y - Math.abs(u) * 10} s={s} t={t} yaw={-20} seed={130 + i} dark={dark(.2)} expr={t < off ? 'grin' : 'shock'} look={t < off ? [0, -.2] : [-.2, -.6]} phone={ph > .3 && i !== 1 ? 1 : 0}
+        arms={t < off ? [{ hand: [-170, -60 + u * 70], pose: 'open_palm', hint: [-1, .4] }, { hand: [170, -60 - u * 70], pose: 'open_palm', hint: [1, .4] }] : ph > .3 && i !== 1 ? undefined : [{ hand: [-120, 300], pose: 'relaxed', hint: [-1, .4] }, { hand: [120, 300], pose: 'relaxed', hint: [1, .4] }]} />; })}
+    {/* общая темнота */}<rect x={-200} y={-400} width={1480} height={2600} fill="#03020a" opacity={.74 * dk} />
+    <Phones y0={1150} y1={1450} n={14} t={t} seed={61} s={ph} />
+    {/* тамада на переднем плане: тост в микрофон → микрофон умер (стучит по нему) → кричит без микрофона */}
+    <Fig who="tamada" x={250} y={1900} s={.7} t={t} yaw={25} seed={140} dark={dark(.15) - (go ? .25 : 0)} talk={t < off || go} expr={t < off ? 'grin' : go ? 'grin' : 'shock'} look={t < off ? [.4, .1] : go ? [.5, -.1] : [-.2, .6]}
+      arms={[go ? { hand: [-190, 40 + Math.sin(t * 8) * 20], pose: 'open_palm', hint: [-1, .3] } : { hand: [-150, 260 - 60 * on], pose: 'open_palm', hint: [-1, .3] },
+        { hand: [70, t < off || go ? 120 : 300 + Math.sin(t * 22) * 8], pose: 'remote_grip', hint: [1, .8], wrist: -30, item: MIC }]} />
   </g></KShot>; };
