@@ -150,3 +150,35 @@ export const Gloves: React.FC<ShotP> = ({ t }) => { const z = 1 + .07 * ease(t, 
       <path d={`M130,1000 Q540,${1000 + 480 * (1 - zip * .97)} 950,1000 Q540,1480 130,1000Z`} fill="#1c2230" opacity={zip > 0 ? 1 : 0} />
       <ellipse cx={540 + bx} cy={1000} rx={520} ry={420} fill="url(#glB)" style={{ mixBlendMode: 'screen' } as any} />
     </g></svg></AbsoluteFill>; };
+
+// ── варианты «фигурки над головой» для знакомства (2026-12-15, просьба: «просто фигурку, что будет выше него», 3 варианта) ──
+// A — наклейка-перчатка · B — чемпионский пояс · C — табличка раунда («как у ринг-гёрл»)
+export const TagFig: React.FC<{ v: 'A' | 'B' | 'C'; k?: number }> = ({ v, k = 1 }) => <g opacity={k} transform={`translate(540,640) rotate(${v === "B" ? 0 : -5}) scale(${.85 + .15 * k})`}>
+  {v === 'A' && <g>{/* перчатка-плашка: бумага, вырезанная по контуру перчатки */}
+    <path d="M-250,-80 Q-260,-190 -110,-200 L170,-200 Q270,-190 270,-70 Q275,60 170,90 L-120,90 Q-200,85 -230,30 Q-330,20 -320,-60 Q-310,-130 -240,-110Z" fill="#000" opacity={.35} transform="translate(8,10)" />
+    <path d="M-250,-80 Q-260,-190 -110,-200 L170,-200 Q270,-190 270,-70 Q275,60 170,90 L-120,90 Q-200,85 -230,30 Q-330,20 -320,-60 Q-310,-130 -240,-110Z" fill="#c8242a" />
+    <path d="M-120,90 L170,90 L170,150 L-120,150Z" fill="#f1ede4" />{[0, 1, 2, 3].map(i => <line key={i} x1={-80 + i * 70} y1={98} x2={-60 + i * 70} y2={142} stroke="#8a8478" strokeWidth={6} />)}
+    <FT mw={440} x={-200} y={-80} fontFamily="Unb" fontWeight={900} fontSize={62} fill="#fff">НУРСУЛТАН</FT>
+    <FT mw={440} x={-198} y={0} fontFamily="Int" fontWeight={800} fontSize={30} fill="#ffd8cc">бьёт первым.</FT>
+    <FT mw={440} x={-198} y={44} fontFamily="Int" fontWeight={800} fontSize={30} fill="#ffd8cc">рассказывает последним.</FT></g>}
+  {v === 'B' && <g>{/* чемпионский пояс: кожаный ремень, золотая бляха с именем */}
+    <path d="M-500,-40 Q0,-70 500,-40 L500,60 Q0,30 -500,60Z" fill="#000" opacity={.35} transform="translate(0,12)" />
+    <path d="M-500,-40 Q0,-70 500,-40 L500,60 Q0,30 -500,60Z" fill="#1a1a1e" />{[-1, 1].map(d => <g key={d}>{[0, 1, 2].map(i => <circle key={i} cx={d * (330 + i * 60)} cy={8} r={20} fill="#c8a040" stroke="#8a6a20" strokeWidth={4} />)}</g>)}
+    <path d="M-230,-150 L230,-150 Q290,-40 230,150 L-230,150 Q-290,-40 -230,-150Z" fill="#c8a040" stroke="#8a6a20" strokeWidth={8} />
+    <path d="M-200,-120 L200,-120 Q250,-40 200,120 L-200,120 Q-250,-40 -200,-120Z" fill="#e0bc58" />
+    <FT mw={360} x={0} y={-60} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={24} letterSpacing={4} fill="#6a4c10">ЭКС-КМС · БОКС</FT>
+    <FT mw={380} x={0} y={20} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={58} fill="#3a2a08">НУРСУЛТАН</FT>
+    <FT mw={360} x={0} y={78} textAnchor="middle" fontFamily="Int" fontWeight={800} fontSize={26} fill="#6a4c10">чемпион по молчанию</FT></g>}
+  {v === 'C' && <g>{/* табличка раунда: белая карточка на ручке, как между раундами */}
+    <rect x={-14} y={150} width={28} height={200} fill="#2a2a2e" />
+    <rect x={-250} y={-200} width={500} height={360} rx={18} fill="#000" opacity={.35} transform="translate(8,10)" /><rect x={-250} y={-200} width={500} height={360} rx={18} fill="#f4f2ec" />
+    <rect x={-250} y={-200} width={500} height={70} rx={18} fill="#c8242a" /><FT mw={440} x={0} y={-150} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={30} letterSpacing={6} fill="#fff">РАУНД 2</FT>
+    <FT mw={440} x={0} y={-40} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={62} fill="#16181e">НУРСУЛТАН</FT>
+    <FT mw={440} x={0} y={20} textAnchor="middle" fontFamily="Int" fontWeight={700} fontSize={28} fill="#5a5e66">одноклассник Диаса · КБТУ</FT>
+    <FT mw={440} x={0} y={110} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={40} fill="#c8242a">экс-КМС 🥊</FT></g>}
+</g>;
+export const TagVar: React.FC<{ v: 'A' | 'B' | 'C' }> = ({ v }) => { const t = 1.5; const c: Cam = { x: -10, y: -150, z: -110, f: 900, cy: 960 };
+  const L: Light[] = [{ X: -20, Y: -200, Z: 40, r: 320, k: 1.4, warm: true }, { X: 150, Y: 70, Z: 420, r: 260, k: .4 }];
+  return <AbsoluteFill><Frame2 bg="#000" id={'tv' + v}><LandingSet c={c} L={L} t={t} />
+    <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr="focus" look={[0, .05]} dark={.25} seed={3} rimId="rimCold" arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [120, 330], pose: 'fist', hint: [1, .3] }]} />
+    <TagFig v={v} /></Frame2></AbsoluteFill>; };

@@ -1,3 +1,4 @@
+import { TagVar } from './s2/flat/open';
 import React from "react";
 import { Composition, Still } from "remotion";
 import { Ep1Native } from "./ep1/Ep1";
@@ -83,6 +84,9 @@ export const RemotionRoot: React.FC = () => (<>
   <Composition id="Cta-door-720" component={CtaVariant} defaultProps={{ v: "door" as const }} durationInFrames={Math.round(ctaVDur("door") * 30)} fps={30} width={720} height={1280} />
   <Composition id="Cta-peep-720" component={CtaVariant} defaultProps={{ v: "peep" as const }} durationInFrames={Math.round(ctaVDur("peep") * 30)} fps={30} width={720} height={1280} />
   <Composition id="Cta-board-720" component={CtaVariant} defaultProps={{ v: "board" as const }} durationInFrames={Math.round(ctaVDur("board") * 30)} fps={30} width={720} height={1280} />
+  <Still id="NursTagA" component={TagVar} defaultProps={{ v: 'A' }} width={1080} height={1920} />
+  <Still id="NursTagB" component={TagVar} defaultProps={{ v: 'B' }} width={1080} height={1920} />
+  <Still id="NursTagC" component={TagVar} defaultProps={{ v: 'C' }} width={1080} height={1920} />
   <Composition id="S1-clean" component={S1} defaultProps={{ audio: false, clean: true }} durationInFrames={S1_FRAMES} fps={30} width={720} height={1280} />
   <Composition id="S1-mute" component={S1} defaultProps={{ audio: false }} durationInFrames={S1_FRAMES} fps={30} width={720} height={1280} />
   <Still id="BacksTest" component={BacksTest} width={1080} height={1920} />
