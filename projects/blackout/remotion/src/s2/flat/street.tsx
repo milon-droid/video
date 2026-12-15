@@ -3,6 +3,7 @@
 // окна и вывески не горят; люди — риг сериала (Person), у каждого своё дело.
 // Детали с фото Алматы: побелённые стволы карагачей и тополей, бетонные арыки вдоль тротуаров, горы Алатау на юге со снегом,
 // адресные таблички — синий фон, белые буквы, сверху казахский; остеклённые разноцветные балконы старых домов; троллейбусная сеть.
+import { Foot } from '../../probe';
 import React from 'react';
 import { Person, Who, LOOKS } from '../../s1/rig';
 import { walkRig, walkArms, hash, clamp, lerp } from '../kit';
@@ -68,7 +69,7 @@ const BALC = ['#c8d2c0', '#e8dcc0', '#9ab0c0', '#d8c8a8', '#b8b8b0', '#a8c0a0', 
 export const Block: React.FC<{ x: number; base: number; w: number; fl: number; col: string; seed: number; t: number; s?: number; brick?: boolean; shops?: { l1: string; l2?: string; bg?: string }[]; fh?: number; lit?: number }> =
   ({ x, base, w, fl, col, seed, t, s = 1, brick, shops = [], fh = 62, lit = .07 }) => {
   const fhs = fh * s, hgt = fl * fhs + 18 * s, top = base - hgt; const n = Math.max(2, Math.round(w / (64 * s))); const cw = w / n;
-  return <g>
+  return <g><Foot n="block" x={x + w / 2} y={base} />
     <rect x={x} y={top} width={w} height={hgt} fill={col} />
     <rect x={x} y={top} width={w} height={hgt} fill={brick ? 'url(#fBrick)' : 'url(#fPanel)'} />
     <rect x={x} y={top} width={w} height={hgt} filter="url(#fNoise)" opacity={.6} />
@@ -96,7 +97,7 @@ export const Block: React.FC<{ x: number; base: number; w: number; fl: number; c
 // Дворец спорта им. Балуана Шолака (Абая — Байтурсынова, с фото после реконструкции 2011): широкий низкий объём, по центру —
 // лоджия со сплошным витражом, по бокам глухие стены в светлом граните, расширенный первый этаж с козырьком, буквы названия на крыше (не горят)
 export const Palace: React.FC<{ x: number; base: number; s?: number; t: number }> = ({ x, base, s = 1, t }) => { const w = 900 * s, h = 300 * s, top = base - h;
-  return <g>
+  return <g><Foot n="palace" x={x + w / 2} y={base} />
     <rect x={x} y={top} width={w} height={h} fill="#8a8a92" /><rect x={x} y={top} width={w} height={h} filter="url(#fNoise)" opacity={.7} />
     {Array.from({ length: 18 }, (_, i) => <line key={i} x1={x} x2={x + w} y1={top + i * h / 18} y2={top + i * h / 18} stroke="#000" strokeOpacity={.12} />)}
     <rect x={x + w * .28} y={top + 30 * s} width={w * .44} height={h - 110 * s} fill="#0c1424" />
@@ -114,7 +115,7 @@ export const Palace: React.FC<{ x: number; base: number; s?: number; t: number }
 // ── деревья: карагач/тополь с побелённым стволом (ноябрь — почти голые, жёлтые остатки) ──
 export const Tree: React.FC<{ x: number; base: number; s?: number; t: number; seed?: number; poplar?: boolean; leaves?: number }> = ({ x, base, s = 1, t, seed = 0, poplar, leaves = .35 }) => {
   const sw = Math.sin(t * 1.1 + seed) * 4 * s; const hh = (poplar ? 520 : 380) * s;
-  return <g>
+  return <g><Foot n="tree" x={x} y={base} />
     <path d={`M${x - 10 * s},${base} L${x - 6 * s},${base - hh * .45} L${x + 6 * s},${base - hh * .45} L${x + 10 * s},${base}Z`} fill="#2a1e18" />
     <path d={`M${x - 10.5 * s},${base} L${x - 9 * s},${base - 70 * s} L${x + 9 * s},${base - 70 * s} L${x + 10.5 * s},${base}Z`} fill="#d8d6cc" opacity={.85} />
     {Array.from({ length: poplar ? 16 : 12 }, (_, k) => { const a = poplar ? -1.57 + (r(k + seed) - .5) * .7 : -2.7 + k * .2; const L = (poplar ? 200 + r(k + seed * 3) * 260 : 120 + r(k + seed) * 120) * s; const y0 = base - hh * (poplar ? .3 + r(k) * .4 : .45);
@@ -162,12 +163,12 @@ export const Road: React.FC<{ y0: number; y1: number; lanes?: number; zebra?: [n
   </g>; };
 
 // ── столбы: фонарь (мёртвый), светофор (мёртвый — линзы чёрные), остановка ──
-export const Lamp: React.FC<{ x: number; base: number; s?: number }> = ({ x, base, s = 1 }) => <g>
+export const Lamp: React.FC<{ x: number; base: number; s?: number }> = ({ x, base, s = 1 }) => <g><Foot n="lamp" x={x} y={base} />
   <rect x={x - 5 * s} y={base - 520 * s} width={10 * s} height={520 * s} fill="#2a2c34" /><rect x={x - 9 * s} y={base - 60 * s} width={18 * s} height={60 * s} fill="#22242c" />
   <path d={`M${x},${base - 500 * s} q${60 * s},${-30 * s} ${130 * s},${-10 * s} M${x},${base - 500 * s} q${-60 * s},${-30 * s} ${-130 * s},${-10 * s}`} stroke="#2a2c34" strokeWidth={7 * s} fill="none" />
   {[-1, 1].map(k => <path key={k} d={`M${x + k * 112 * s},${base - 512 * s} h${k * 40 * s} l${-k * 6 * s},${12 * s} h${-k * 28 * s}z`} fill="#3a3c46" />)}
 </g>;
-export const TLight: React.FC<{ x: number; base: number; s?: number; hang?: number }> = ({ x, base, s = 1, hang = 0 }) => <g>
+export const TLight: React.FC<{ x: number; base: number; s?: number; hang?: number }> = ({ x, base, s = 1, hang = 0 }) => <g><Foot n="tlight" x={x} y={base} />
   <rect x={x - 6 * s} y={base - 420 * s} width={12 * s} height={420 * s} fill="#3a3c44" />
   {hang > 0 && <rect x={x} y={base - 420 * s} width={hang * s} height={10 * s} fill="#3a3c44" />}
   <g transform={`translate(${x + hang * s},${base - 410 * s})`}><rect x={-26 * s} y={0} width={52 * s} height={150 * s} rx={8 * s} fill="#1a1c22" stroke="#0a0a0e" strokeWidth={3 * s} />
@@ -176,7 +177,7 @@ export const TLight: React.FC<{ x: number; base: number; s?: number; hang?: numb
 </g>;
 // остановка: стеклянный павильон, лавка, схема маршрутов; broke 0…1 — стекло лопается и сыплется
 export const Stop: React.FC<{ x: number; base: number; s?: number; broke?: number; t: number }> = ({ x, base, s = 1, broke = 0, t }) => { const w = 420 * s, h = 300 * s;
-  return <g>
+  return <g><Foot n="stop" x={x + w / 2} y={base} />
     <rect x={x} y={base - h - 16 * s} width={w + 20 * s} height={16 * s} fill="#2a2e3a" /><rect x={x + 6 * s} y={base - h} width={8 * s} height={h} fill="#3a3e4a" /><rect x={x + w + 6 * s} y={base - h} width={8 * s} height={h} fill="#3a3e4a" />
     {broke < .3 ? <rect x={x + 14 * s} y={base - h} width={w - 8 * s} height={h - 20 * s} fill="url(#fGlass)" opacity={.55} />
       : <g>{Array.from({ length: 18 }, (_, i) => { const fx = x + 14 * s + r(i) * w, fy = base - h + r(i + 5) * h * .8 + Math.pow(Math.max(0, broke - .3), 2) * 900 * r(i + 2); return <path key={i} d={`M${fx},${fy} l${12 * s},${-18 * s} l${10 * s},${20 * s}z`} fill="#9ab0d0" opacity={.5 * (1 - broke * .6)} />; })}
@@ -200,7 +201,7 @@ const CARC = { sedan: '#d8d8dc', grey: '#7a7e88', black: '#1e2028', red: '#8a2a2
 export const Car: React.FC<{ x: number; y: number; s?: number; dir?: 1 | -1; col?: string; kind?: 'sedan' | 'taxi' | 'suv' | 'police'; lights?: number; brake?: number; t: number; driver?: Who; beam?: number; talk?: boolean; dlook?: [number, number] }> =
   ({ x, y, s = 1, dir = 1, col = CARC.sedan, kind = 'sedan', lights = 1, brake = 0, t, driver, beam = 1, talk, dlook }) => { const suv = kind === 'suv'; const hb = suv ? 20 : 0;
   const body = suv ? 'M-230,-40 L-230,-110 L-150,-120 L-100,-190 L120,-190 L170,-120 L230,-105 L232,-40Z' : 'M-240,-40 L-238,-95 L-160,-108 L-100,-165 L80,-168 L150,-112 L236,-98 L240,-40Z';
-  return <g transform={`translate(${x},${y}) scale(${s * dir},${s})`}>
+  return <g transform={`translate(${x},${y}) scale(${s * dir},${s})`}><Foot n="car" x={0} y={0} />
     {lights > 0 && beam > 0 && <path d="M232,-80 L1100,-220 L1100,90 L232,-50Z" fill="url(#fBeamR)" opacity={lights * beam * .9} />}
     <ellipse cx={0} cy={6} rx={250} ry={16} fill="#000" opacity={.55} />
     <path d={body} fill={col} /><path d={body} fill="url(#fNoise)" opacity={.25} />
@@ -219,7 +220,7 @@ export const Car: React.FC<{ x: number; y: number; s?: number; dir?: 1 | -1; col
 
 // троллейбус в профиль: штанги (up 0 — упали, искрят), окна, гармошка дверей
 export const Trolleybus: React.FC<{ x: number; y: number; s?: number; t: number; down?: number }> = ({ x, y, s = 1, t, down = 1 }) => { const sp = down > .5 && Math.sin(t * 37) > .3;
-  return <g transform={`translate(${x},${y}) scale(${s})`}>
+  return <g transform={`translate(${x},${y}) scale(${s})`}><Foot n="trolley" x={0} y={0} />
     <ellipse cx={0} cy={6} rx={560} ry={18} fill="#000" opacity={.55} />
     <path d="M-560,-40 L-560,-330 Q-560,-360 -530,-360 L530,-360 Q570,-360 570,-320 L575,-40Z" fill="#e4e6e8" /><rect x={-560} y={-150} width={1135} height={40} fill="#1a7a6a" />
     {Array.from({ length: 8 }, (_, i) => <rect key={i} x={-520 + i * 125} y={-320} width={110} height={150} rx={6} fill="#0c1220" />)}
@@ -265,13 +266,13 @@ export const Crowd: React.FC<{ y0: number; y1: number; n: number; t: number; s0:
 
 // ── звери ──
 export const Dog: React.FC<{ x: number; y: number; s?: number; t: number; dir?: 1 | -1; col?: string; bark?: number }> = ({ x, y, s = 1, t, dir = 1, col = '#8a6a44', bark = 0 }) => { const b = bark ? Math.max(0, Math.sin(t * 14)) : 0; const st = Math.sin(t * 9) * 5;
-  return <g transform={`translate(${x},${y}) scale(${s * dir},${s})`}><ellipse cx={0} cy={4} rx={110} ry={12} fill="#000" opacity={.45} />
+  return <g transform={`translate(${x},${y}) scale(${s * dir},${s})`}><Foot n="dog" x={0} y={0} /><ellipse cx={0} cy={4} rx={110} ry={12} fill="#000" opacity={.45} />
     {[-70, -45, 50, 75].map((lx, i) => <path key={i} d={`M${lx},-70 L${lx + (i % 2 ? st : -st)},0`} stroke={col} strokeWidth={16} strokeLinecap="round" />)}
     <path d="M-95,-110 Q-100,-60 -60,-55 L70,-55 Q100,-60 100,-100 Q90,-130 40,-128 L-60,-128 Q-90,-128 -95,-110Z" fill={col} />
     <path d={`M-95,-115 q-40,${-20 - Math.sin(t * 12) * 15} -50,${-40}`} stroke={col} strokeWidth={14} fill="none" strokeLinecap="round" />
     <g transform={`translate(95,-120) rotate(${-b * 15})`}><path d="M-10,-10 Q10,-60 60,-40 L90,-20 Q95,0 70,5 L10,10Z" fill={col} /><path d="M5,-40 l-10,-40 l30,25z" fill="#3a2a1a" /><circle cx={50} cy={-28} r={5} fill="#0a0a0a" /><circle cx={92} cy={-18} r={7} fill="#0a0a0a" />
       {b > .3 && <path d={`M70,5 L95,${12 + b * 20} L60,12z`} fill="#5a1a1a" />}</g></g>; };
-export const Cat: React.FC<{ x: number; y: number; s?: number; t: number; dir?: 1 | -1 }> = ({ x, y, s = 1, t, dir = 1 }) => <g transform={`translate(${x},${y}) scale(${s * dir},${s})`}>
+export const Cat: React.FC<{ x: number; y: number; s?: number; t: number; dir?: 1 | -1 }> = ({ x, y, s = 1, t, dir = 1 }) => <g transform={`translate(${x},${y}) scale(${s * dir},${s})`}><Foot n="cat" x={0} y={0} />
   <ellipse cx={0} cy={3} rx={60} ry={8} fill="#000" opacity={.4} />
   <path d="M-50,-30 Q-55,-60 -20,-62 L35,-62 Q55,-58 50,-30 L45,0 M-45,-30 L-48,0 M30,-30 L28,0 M-25,-30 L-28,0" stroke="#2a2a30" strokeWidth={10} fill="#2a2a30" strokeLinecap="round" />
   <path d={`M-50,-50 q-40,${-30 + Math.sin(t * 6) * 15} -30,-70`} stroke="#2a2a30" strokeWidth={9} fill="none" strokeLinecap="round" />

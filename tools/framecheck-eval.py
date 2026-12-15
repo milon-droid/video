@@ -43,6 +43,18 @@ for f in sorted(by):
             if ox * oy < .12 * min(aw * ah, bw * bh): continue
             ha = ah / (.8 if a_.get('sit') else 1); hb = bh / (.8 if b_.get('sit') else 1)
             if hb < ha * .72: err.append(f'{tc(f)}: СЛОЙ — дальний {b_["who"]} (рост {bh}px) нарисован поверх ближнего {a_["who"]} ({ah}px): поменять порядок отрисовки / слой')
+    # 1в) СЛОИ ПРЕДМЕТОВ (2026-12-15, «на улице много слоёв — очень много где»): у предмета/человека точка на земле fy (метка Foot / низ ног).
+    #     Кто стоит заметно ДАЛЬШЕ (fy выше на экране), но нарисован ПОЗЖЕ и перекрывает ближнего — вылез вперёд.
+    for dp in by[f].get('depth', []):
+        Ls = [q for q in dp['list'] if 0 < q['fy'] < H * 1.02]
+        for a_ in Ls:
+            for b_ in Ls:
+                if b_['ord'] <= a_['ord'] or (a_['person'] and b_['person']): continue  # люди между собой — правило 1б
+                ax, ay, aw, ah = a_['r']; bx, by_, bw, bh = b_['r']
+                ox = max(0, min(ax + aw, bx + bw) - max(ax, bx)); oy = max(0, min(ay + ah, by_ + bh) - max(ay, by_))
+                if ox * oy < .12 * min(aw * ah, bw * bh): continue
+                if b_['fy'] < a_['fy'] - H * .025:
+                    err.append(f'{tc(f)}: СЛОЙ — {b_["n"]} стоит дальше (земля y={b_["fy"]}), но нарисован поверх {a_["n"]} (земля y={a_["fy"]}): поменять порядок / слой')
     # 2) без тени: ноги в кадре, тени нет
     for p in P:
         x, y, w, h = p['r']
