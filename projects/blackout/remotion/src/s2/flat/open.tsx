@@ -66,6 +66,25 @@ export const BurntPanel: React.FC<{ c: Cam; L: Light[]; x0: number; Z: number; t
     {/* дверца щитка открыта к нам */}<path d={`M${b[0]},${a[1]} L${b[0] + w * .45},${a[1] + h * .08} L${b[0] + w * .45},${b[1] + h * .05} L${b[0]},${b[1]}Z`} fill={shade('#4a4a44', v)} />
     {/* искорка и дым */}{Math.sin(t * 11) > .93 && <circle cx={a[0] + w * .6} cy={a[1] + h * .4} r={6 * a[2]} fill="#fff3c0" />}
     {smoke > 0 && [0, 1, 2, 3].map(i => { const k = ((t * .35 + i / 4) % 1); return <ellipse key={i} cx={a[0] + w * (.5 + k * .4)} cy={a[1] - k * h * 2.4} rx={w * (.2 + k * .5)} ry={h * (.12 + k * .3)} fill="#8a8a88" opacity={(1 - k) * .18 * smoke} style={{ filter: 'blur(8px)' }} />; })}</g>; };
+// v19 (2026-12-15: «подъезд на этом кадре пустоватый»): жилые следы — объявления на скотче, кабель к щитку под потолком,
+// облупленная краска, надписи маркером, коврик у 47-й, мешок с мусором в углу, банка-пепельница на перилах
+export const LandingDetails: React.FC<{ c: Cam; L: Light[] }> = ({ c, L }) => { const p = P(c); const v = (X: number, Y: number, Z: number) => lum(L, X, Y, Z);
+  const quad = (pts: number[][]) => pts.map(q => p(q[0], q[1], q[2])).map(q => q[0] + ',' + q[1]).join(' ');
+  return <g>
+    {/* облупленная краска на зелёной панели дальней стены */}{[[-200, -60, 30], [-70, -30, 22], [30, -90, 18]].map(([x, y, r], i) => { const a = p(x, y, 261); return <path key={'pl' + i} d={`M${a[0] - r * a[2]},${a[1]} q${r * .6 * a[2]},${-r * .9 * a[2]} ${r * 1.4 * a[2]},${-r * .2 * a[2]} q${r * .7 * a[2]},${r * .5 * a[2]} ${r * .2 * a[2]},${r * .9 * a[2]} q${-r * .9 * a[2]},${r * .5 * a[2]} ${-r * 1.6 * a[2]},${-r * .7 * a[2]}Z`} fill={shade('#a8a092', v(x, y, 261) * .8)} opacity={.75} />; })}
+    {/* объявления на скотче */}{[[28, -105, -4, 40, 52], [72, -98, 5, 34, 44], [-200, -125, 2, 50, 30]].map(([x, y, r, w, h], i) => { const a = p(x, y, 260), b = p(x + w, y + h, 260); const lv = v(x + w / 2, y, 260);
+      return <g key={'ad' + i} transform={`rotate(${r} ${a[0]} ${a[1]})`}><rect x={a[0]} y={a[1]} width={b[0] - a[0]} height={b[1] - a[1]} fill={shade(i === 2 ? '#e8d27a' : '#e8e4da', lv + .1)} />
+        {[.25, .45, .65, .8].map((f, j) => <rect key={j} x={a[0] + (b[0] - a[0]) * .12} y={a[1] + (b[1] - a[1]) * f} width={(b[0] - a[0]) * (j === 0 ? .76 : .6)} height={Math.max(1, 2.5 * a[2])} fill={shade('#3a3a3a', lv + .1)} />)}
+        <rect x={a[0] + (b[0] - a[0]) * .35} y={a[1] - 4 * a[2]} width={(b[0] - a[0]) * .3} height={9 * a[2]} fill="#d8d0a8" opacity={.55} /></g>; })}
+    {/* надписи маркером */}{(() => { const a = p(-215, -60, 261); return <path d={`M${a[0]},${a[1]} l${14 * a[2]},${-18 * a[2]} l${10 * a[2]},${16 * a[2]} l${12 * a[2]},${-20 * a[2]} m${10 * a[2]},${4 * a[2]} q${12 * a[2]},${-14 * a[2]} ${20 * a[2]},${2 * a[2]} q${-8 * a[2]},${14 * a[2]} ${-18 * a[2]},${6 * a[2]}`} stroke="#141414" strokeWidth={Math.max(1, 2.5 * a[2])} fill="none" opacity={.7} />; })()}
+    {/* кабель от щитка под потолком */}{(() => { const a = p(150, -200, 260), b = p(150, -272, 260), d = p(-236, -272, 260), e = p(-236, -272, 40); return <path d={`M${a[0]},${a[1]} L${b[0]},${b[1]} L${d[0]},${d[1]} L${e[0]},${e[1]}`} stroke="#101012" strokeWidth={Math.max(2, 4 * a[2])} fill="none" />; })()}
+    {(() => { const a = p(60, -272, 260), b = p(-120, -272, 260); return [0, 1, 2, 3].map(i => { const x = a[0] + (b[0] - a[0]) * i / 3; return <rect key={'cl' + i} x={x - 3 * a[2]} y={a[1] - 3 * a[2]} width={6 * a[2]} height={8 * a[2]} fill="#c8c0ae" opacity={.4} />; }); })()}
+    {/* коврик у 47-й */}<polygon points={quad([[-236, 0, 95], [-170, 0, 95], [-170, 0, 175], [-236, 0, 175]])} fill={shade('#5a2a22', v(-200, 0, 135) + .05)} />
+    <polygon points={quad([[-230, 0, 101], [-176, 0, 101], [-176, 0, 169], [-230, 0, 169]])} fill="none" stroke={shade('#8a4a32', v(-200, 0, 135))} strokeWidth={2} />
+    {/* мешок с мусором в углу у щитка */}{(() => { const a = p(-215, 0, 240); const s = a[2]; const lv = v(-215, -20, 240);
+      return <g><ellipse cx={a[0]} cy={a[1]} rx={34 * s} ry={8 * s} fill="#000" opacity={.4} /><path d={`M${a[0] - 30 * s},${a[1]} Q${a[0] - 36 * s},${a[1] - 50 * s} ${a[0] - 6 * s},${a[1] - 60 * s} L${a[0] - 2 * s},${a[1] - 72 * s} L${a[0] + 8 * s},${a[1] - 60 * s} Q${a[0] + 36 * s},${a[1] - 46 * s} ${a[0] + 30 * s},${a[1]}Z`} fill={shade('#1c1e24', lv + .25)} />
+        <path d={`M${a[0] - 14 * s},${a[1] - 44 * s} q${10 * s},${8 * s} ${24 * s},${-4 * s}`} stroke={shade('#5a6070', lv + .2)} strokeWidth={2 * s} fill="none" /></g>; })()}
+  </g>; };
 export const LandingSet: React.FC<{ c: Cam; L: Light[]; t: number; neighbor?: number; lamp?: number }> = ({ c, L, t, neighbor = 0, lamp = 0 }) => { const p = P(c); return <g>
   <rect width={1080} height={1920} fill="#030306" />
   {/* лестница вниз справа: марш уходит от нас, за ним — тёмный пролёт */}
@@ -76,10 +95,10 @@ export const LandingSet: React.FC<{ c: Cam; L: Light[]; t: number; neighbor?: nu
   <BurntPanel c={c} L={L} x0={110} Z={262} t={t} />
   <WallX c={c} L={L} X={-238} z0={0} z1={262} /><AptDoor c={c} L={L} side X={-236} z0={90} no="47" col="#3b2418" open={neighbor} x0={0} Z={0} />
   <Floor c={c} L={L} x0={-240} x1={62} z0={0} z1={262} />
+  <LandingDetails c={c} L={L} />
   {/* потолок (2026-12-15: «где потолок?» — его не было): побелка с потёками и трещиной над площадкой и над маршем */}
   {[[-240, 238, 0, 262], [62, 238, -20, 300]].map(([x0, x1, z0, z1], i) => <Q key={'ce' + i} c={c} L={L} pts={[[x0, -280, z0], [x1, -280, z0], [x1, -280, z1], [x0, -280, z1]]} col="#5e5a52" />)}
   {(() => { const a = p(-180, -280, 40), b = p(60, -280, 200), d = p(150, -280, 120); return <path d={`M${a[0]},${a[1]} Q${d[0]},${d[1]} ${b[0]},${b[1]}`} stroke="#3a362e" strokeWidth={2} fill="none" opacity={.6} />; })()}
-  {(() => { const a = p(120, -280, 230); return <ellipse cx={a[0]} cy={a[1]} rx={70 * a[2]} ry={18 * a[2]} fill="#4a4236" opacity={.5} />; })()}
   {/* потолок и аварийная лампа (сгорела, решётка) */}
   {(() => { const a = p(-40, -280, 150), b = p(40, -266, 150); const v = lum(L, 0, -270, 150); return <g><rect x={a[0]} y={a[1]} width={b[0] - a[0]} height={b[1] - a[1]} rx={4 * a[2]} fill="#1b1a18" />
     <rect x={a[0] + 4 * a[2]} y={a[1] + 3 * a[2]} width={b[0] - a[0] - 8 * a[2]} height={b[1] - a[1] - 6 * a[2]} rx={3 * a[2]} fill={lamp > 0 ? '#ffe9b0' : shade('#4a4538', v + .1)} />
@@ -90,7 +109,7 @@ export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t
   const c: Cam = { ...DOORCAM, z: DOORCAM.z + ease(t, .2, 3) * 40 };
   const beam = { X: lerp(-10, -25, ease(t, 0, 1)), Y: -120, Z: 40 };
   // v18 («свет горит, когда открыл дверь»): света в подъезде нет — только фонарь Беки из-за камеры, пятно на Нурсе; потолок и дальняя стена почти в темноте
-  const L: Light[] = [{ X: beam.X, Y: -70, Z: beam.Z - 10, r: 230, k: 1.25 }, { X: 0, Y: -90, Z: -140, r: 260, k: .25 }];
+  const L: Light[] = [{ X: beam.X, Y: -80, Z: beam.Z - 10, r: 300, k: 1.2 }, { X: -40, Y: -130, Z: 200, r: 260, k: .45 }, { X: 0, Y: -90, Z: -140, r: 260, k: .25 }]; // фонарь на Нурсе + его отсвет на стене за ним
   const p = P(c); const nurs = p(-20, 0, 35);
   return <AbsoluteFill><Frame2 bg="#000" id="dr"><g transform={`translate(${hx},${hy})`}>
     <LandingSet c={c} L={L} t={t} />
@@ -115,11 +134,15 @@ export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t
 
 // ── 4. ЗНАКОМСТВО (выбран вариант D): Нурсултан в дверях, справа сверху прилетает наклейка с пластырем — как у героев с.1 ──
 export const Tag8: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: -10, y: -150, z: -150 + ease(t, 0, 3.4) * 40, f: 900, cy: 960 }; const [hx, hy] = handheld(t, 2.5, 'tg8');
-  const L: Light[] = [{ X: -20, Y: -70, Z: 30, r: 230, k: 1.25 }, { X: 0, Y: -90, Z: -140, r: 260, k: .25 }]; // v18: только фонарь Беки
+  const L: Light[] = [{ X: -20, Y: -80, Z: 30, r: 300, k: 1.2 }, { X: -40, Y: -130, Z: 200, r: 260, k: .45 }, { X: 0, Y: -90, Z: -140, r: 260, k: .25 }]; // v18: только фонарь Беки
   const k = ease(t, .3, .55);
   return <AbsoluteFill><Frame2 bg="#000" id="tg"><g transform={`translate(${hx},${hy})`}><LandingSet c={c} L={L} t={t} />
     <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr={tk('dias', T) ? 'worried' : 'focus'} talk={tk('alish', T)} look={tk('dias', T) ? [.25, .12] : [0, .05]} dark={.25} seed={3} rimId="rimCold"
       arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [120, 330], pose: 'fist', hint: [1, .3] }]} /></g>
+    {/* v19: глубина — мы смотрим из квартиры: косяк двери по краям и плечи ребят на переднем плане (в расфокусе) */}
+    <g style={{ filter: 'blur(6px)' }}><rect x={-20} y={0} width={110} height={1920} fill="#2a1a12" /><rect x={84} y={0} width={14} height={1920} fill="#4a3020" />
+      <rect x={1000} y={0} width={100} height={1920} fill="#24160e" /><rect x={988} y={0} width={14} height={1920} fill="#3e2818" />
+      <g opacity={.97}><Back who="dias" x={90} y={1760} s={1.45} t={t} turn={.2} /><Back who="beka" x={1010} y={1800} s={1.55} t={t} turn={-.3} /></g></g>
     <g transform={`translate(${(1 - k) * 120},${(1 - k) * -60})`}><TagFig2 v="D" k={k} /></g>
   </Frame2></AbsoluteFill>; };
 
@@ -192,7 +215,14 @@ const GloveDoodle: React.FC<{ x: number; y: number; s?: number; col?: string }> 
   <rect x={-18} y={28} width={32} height={14} rx={3} fill="#f1ede4" stroke="#8a8478" strokeWidth={2} /><path d="M-14,-30 Q4,-38 20,-30" stroke="#fff" strokeWidth={4} fill="none" opacity={.5} /></g>;
 export const TagFig2: React.FC<{ v: 'D' | 'E' | 'F' | 'G'; k?: number }> = ({ v, k = 1 }) => <g opacity={k} transform={`translate(790,${v === 'G' ? 400 : 380}) rotate(${v === 'E' ? -3 : 5}) scale(${.85 + .15 * k})`}>
   {v === 'D' && <g>{/* D — наклейка как у Алихана + перчатка; имя — цветом его субтитров; пластырь */}
-    <rect x={-230} y={-95} width={470} height={190} fill="#000" opacity={.35} transform="translate(8,10)" /><rect x={-230} y={-95} width={470} height={190} fill="#f1ede4" />
+    <defs><linearGradient id="tgP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fbf8f1" /><stop offset=".55" stopColor="#efe9dc" /><stop offset="1" stopColor="#d9d1c0" /></linearGradient>
+      <linearGradient id="tgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#c9c0ae" /><stop offset="1" stopColor="#f6f1e6" /></linearGradient></defs>
+    <path d="M-230,-95 L240,-95 L240,55 L200,95 L-230,95Z" fill="#000" opacity={.45} transform="translate(10,14)" style={{ filter: 'blur(6px)' }} />
+    <path d="M-230,-95 L240,-95 L240,55 L200,95 L-230,95Z" fill="url(#tgP)" />
+    {/* бледные канаты ринга на бумаге */}{[-40, 0, 40].map((y, i) => <path key={i} d={`M-230,${y + 30} L240,${y - 10}`} stroke={i === 1 ? '#3a6ad0' : '#d03a2a'} strokeWidth={10} opacity={.07} />)}
+    {/* волокна и залом */}{[[-200, -70, -120, -66], [-40, 80, 60, 76], [120, -80, 200, -84]].map(([a, b, c, d], i) => <path key={i} d={`M${a},${b} L${c},${d}`} stroke="#b8ae98" strokeWidth={1.5} opacity={.5} />)}
+    <path d="M-60,-95 L-80,95" stroke="#fff" strokeWidth={2} opacity={.5} /><path d="M-58,-95 L-78,95" stroke="#b8ae98" strokeWidth={1} opacity={.5} />
+    {/* загнутый уголок */}<path d="M240,55 L200,95 L208,62Z" fill="url(#tgC)" /><path d="M240,55 L208,62 L200,95" fill="none" stroke="#a89e88" strokeWidth={1.5} />
     <GloveDoodle x={180} y={20} s={1.1} col={WHO_COL.alish} /><Tape x={-150} y={-95} r={-12} />
     <FT mw={300} x={-205} y={-22} fontFamily="Unb" fontWeight={900} fontSize={44} fill={WHO_COL.alish} stroke="#7a1a12" strokeWidth={1.5}>НУРСУЛТАН</FT><rect x={-205} y={-8} width={110} height={6} fill="#1a1c22" />
     <FT mw={300} x={-205} y={34} fontFamily="Int" fontWeight={700} fontSize={24} fill="#3a3a40">одноклассник Диаса · қандас</FT>

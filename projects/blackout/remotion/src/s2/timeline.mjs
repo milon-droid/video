@@ -167,8 +167,11 @@ const music = (file, t0, t1, gain, from = 0, fade = .6, fin = .3) => CUES.push({
 // временные замены из с.1 (m-darkest / m-blackout); прислал — build-s2.sh подставит настоящие.
 music('m-horror01.wav', S('cold'), E('knock'), .3, 0, .05);
 music('m-badthing.wav', S('title'), S('door') + .4, 2.2, 0);
-music('u-sonogram.mp3', S('tag') + .2, E('prep'), .24, 47, 1.0, 1.0);        // кухня — разговоры
-music('u-wasteland.mp3', S('stairs'), S('jet'), .3, 33, .6);                  // выход в тёмный город
+// v19 (2026-12-15, «музыку на фоне хорошую по тематике»): своя тема у каждого куска, переходы внахлёст
+music('m-doubts.wav', S('door'), S('metro') + .6, .34, 4, .8, .6);           // незнакомец у двери — тайна, тревожный синт
+music('m-deep.wav', S('metro'), S('lie') + .5, .4, 0, .8, .5);              // метро и тоннель — глухой низкий гул
+music('m-darkest.wav', S('lie'), S('neigh') + .4, .3, 8, .8, .8);           // кухня — подозрение, тихое напряжение
+music('m-blackout.wav', S('neigh'), S('jet'), .32, 33, .6, 1.0);            // подъезд и выход в мёртвый тёмный город
 music('u-sonogram.mp3', S('dogs'), S('truck'), .26, 118, .3, .8);       // проспект — хаос
 music('u-wasteland.mp3', S('truck'), E('freeze'), .42, 47, .05, .2);           // самосвал — кульминация, обрыв перед тишиной
 music('u-wasteland.mp3', S('end') + .2, DUR, .3, 46.6, 1.5, 1.2);              // титр + CTA (как в с.1)
