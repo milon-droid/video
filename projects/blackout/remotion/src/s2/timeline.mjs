@@ -80,8 +80,7 @@ export const SPEC = [
   ['metro', 3.2, [['al1', .2]], [[0, 'train', .6, { dur: 3.6 }], [2.2, 'brake', .8], [2.5, 'impact-heavy-hard', .35]], { clock: '20:03', net: 0, flash: 1 }],
   ['mreact', 2.0, [], [[0, 'brake', .6, { off: .6 }], [.05, 'foley-fabric-slide', .5], [.5, 'click-tap-firm', .4], [1.0, 'foley-fabric-touch', .4]], { clock: '20:03', net: 0, flash: 1 }],
   ['mdark', 2.8, [['al2', .35]], [[.05, 'powerdown', .15], [.9, 'murmur', .15, { dur: 1.8 }], [1.3, 'flash', .35], [1.6, 'flash', .3], [1.9, 'flash', .3]], { clock: '20:03', net: 0, flash: 1 }],
-  ['tunnel', 3.0, [['al3', .2]], [[0, 'drip', .4, { dur: 3.2 }], [.1, 'steps', .5, { dur: 3.2 }], [.6, 'murmur', .2, { dur: 2.2 }]], { clock: '20:04', net: 0, flash: 1 }],
-  ['tfeet', 2.2, [['n1', .3]], [[0, 'steps', .55, { dur: 2.2 }], [.4, 'drip', .4, { dur: 1 }]], { clock: '20:04', net: 0, flash: 1 }],
+  ['tunnel', 3.0, [['al3', .2], ['n1', AF('al3', .25)]], [[0, 'drip', .4, { dur: 3.2 }], [.1, 'steps', .5, { dur: 3.2 }], [.6, 'murmur', .2, { dur: 2.2 }]], { clock: '20:04', net: 0, flash: 1 }],
   ['lie', 2.2, [['a5', .15]], [[0, 'time-clock', .55, { dur: 2.2 }], [.1, 'watchTap', .4]], { clock: '20:05', net: 0 }],
   ['think', 1.8, [['n2', .1]], [[0, 'bsb-heartbeat-fast', .3, { dur: 1.8 }]], { clock: '20:05', net: 0 }],
   ['sweat', 1.8, [['n3', .15]], [[.45, 'zip', .7], [.1, 'bsb-heartbeat-fast', .4, { dur: 1.7 }]], { clock: '20:06', net: 0 }],
@@ -165,16 +164,7 @@ const MUS = .5; // как с.1: музыка −6 дБ, голос громче 
 const music = (file, t0, t1, gain, from = 0, fade = .6, fin = .3) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain: +(gain * MUS).toFixed(3), from, dur: +(t1 - t0).toFixed(2), fin, fout: fade, voice: false });
 // музыка: темы мира с.1 (Sonogram — тревога, Day R «Wasteland» — мёртвый город). Пока треков пользователя нет на сервере — их
 // временные замены из с.1 (m-darkest / m-blackout); прислал — build-s2.sh подставит настоящие.
-music('m-km-Long_Note_Four.wav', S('cold'), E('knock'), .45, 8, .05, .4); // v19: Kevin MacLeod (CC BY 4.0) — в титры
-music('m-badthing.wav', S('title'), S('door') + .4, 2.2, 0);
 // v19 (2026-12-15, «музыку на фоне хорошую по тематике»): своя тема у каждого куска, переходы внахлёст
-music('m-km-Darkness_Speaks.wav', S('door'), S('metro') + .6, .4, 0, .8, .3);   // незнакомец у двери — тайна (Kevin MacLeod, CC BY 4.0)
-music('m-km-Gathering_Darkness.wav', S('metro'), S('lie') + .5, .42, 10, .8, .5); // метро и тоннель (Kevin MacLeod, CC BY 4.0)
-music('m-km-Echoes_of_Time_v2.wav', S('lie'), S('neigh') + .4, .32, 10, .8, .8);  // кухня — подозрение (Kevin MacLeod, CC BY 4.0)
-music('m-km-Lightless_Dawn.wav', S('neigh'), S('jet'), .38, 5, .6, 1.0);            // подъезд и выход в мёртвый тёмный город
-music('u-sonogram.mp3', S('dogs'), S('truck'), .26, 118, .3, .8);       // проспект — хаос
-music('u-wasteland.mp3', S('truck'), E('freeze'), .42, 47, .05, .2);           // самосвал — кульминация, обрыв перед тишиной
-music('u-wasteland.mp3', S('end') + .2, DUR, .3, 46.6, 1.5, 1.2);              // титр + CTA (как в с.1)
 const RW = 'projects/blackout/assets/sfx/real/', R2 = 'projects/blackout/assets/sfx/s2/';
 const F = (path, gain, from, dur, fin = .03, fout = .08) => ({ type: 'file', path, gain, from, dur: +dur.toFixed(2), fin, fout, voice: false });
 const LK = [.47, .665, .84, 1.015, 1.19, 1.365, 1.53, 1.7]; let kn = 0;
@@ -211,8 +201,21 @@ export const REAL = (shot, snd, g, ex) => {
   if (FB[snd]) return { type: 'lib', id: FB[snd], gain: g, ...(d ? { dur: d } : {}) };
   return null;
 };
+// 2026-12-15 («музык твоих новых нихуя нет»): music() раньше вызывался до buildCues, который чистит CUES — музыка стиралась. Теперь внутри.
+const musicPlan = () => {
+  music('m-km-Long_Note_Four.wav', S('cold'), E('knock'), .45, 8, .05, .4); // v19: Kevin MacLeod (CC BY 4.0) — в титры
+  music('m-badthing.wav', S('title'), S('door') + .4, 2.2, 0);
+  music('m-km-Darkness_Speaks.wav', S('door'), S('metro') + .6, .4, 0, .8, .3);   // незнакомец у двери — тайна (Kevin MacLeod, CC BY 4.0)
+  music('m-km-Gathering_Darkness.wav', S('metro'), S('lie') + .5, .42, 10, .8, .5); // метро и тоннель (Kevin MacLeod, CC BY 4.0)
+  music('m-km-Echoes_of_Time_v2.wav', S('lie'), S('neigh') + .4, .32, 10, .8, .8);  // кухня — подозрение (Kevin MacLeod, CC BY 4.0)
+  music('m-km-Lightless_Dawn.wav', S('neigh'), S('jet'), .38, 5, .6, 1.0);            // подъезд и выход в мёртвый тёмный город
+  music('u-sonogram.mp3', S('dogs'), S('truck'), .26, 118, .3, .8);       // проспект — хаос
+  music('u-wasteland.mp3', S('truck'), E('freeze'), .42, 47, .05, .2);           // самосвал — кульминация, обрыв перед тишиной
+  music('u-wasteland.mp3', S('end') + .2, DUR, .3, 46.6, 1.5, 1.2);              // титр + CTA (как в с.1)
+};
 export const buildCues = () => {
   CUES.length = 0; kn = 0;
+  musicPlan();
   SHOTS.forEach(s => s.cues.forEach(c => { const [o, snd, gain, ex] = c; if (!gain) return; const t = +((o < 0 ? s.b : s.a) + o).toFixed(3);
     if (!(snd in S2) && (snd.includes('-') || snd.startsWith('oc') || snd.startsWith('bsb'))) return CUES.push({ t, type: 'lib', id: snd, gain, ...(ex || {}) });
     const r = REAL(s.id, snd, gain, ex || {}); if (r) CUES.push({ t, ...r }); }));

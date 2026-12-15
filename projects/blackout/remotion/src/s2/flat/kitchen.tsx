@@ -27,8 +27,15 @@ export const Sweat: React.FC<ShotP> = ({ t, T }) => { const z = ease(t, .6, .9);
   return <AbsoluteFill><Close t={t} T={T} who="alish" expr="worried" look={[-.35, .2]} s={2.7} y={top} x={cx} push={.08} key2="sw" ots={null}
     arms={[{ hand: [10, lerp(560, 300, z)], pose: 'pinch', hint: [-1, .3] }, { hand: [96, 545], pose: 'relaxed' }]} />
     <Svg>{/* молния: собачка идёт вверх вместе с рукой */}<line x1={cx + 10} y1={1300} x2={cx + 10} y2={1920} stroke="#9aa0a8" strokeWidth={6} strokeDasharray="6 6" opacity={.6} />
-      {/* капля пота с виска */}<g transform={`translate(${cx + 215},${top + 330 + d * 170})`} opacity={1 - ease(t, 1.6, 2)}><path d="M0,-26 Q14,-2 12,10 Q8,24 0,24 Q-8,24 -12,10 Q-14,-2 0,-26Z" fill="#cfe2ff" opacity={.75} /><ellipse cx={-4} cy={6} rx={3} ry={6} fill="#fff" opacity={.8} /></g>
-      <path d={`M${cx + 215},${top + 300} L${cx + 215},${top + 330 + d * 150}`} stroke="#cfe2ff" strokeWidth={4} opacity={.3} /></Svg></AbsoluteFill>; };
+      {/* v20 («пот капающий нереалистичный»): не мультяшная капля с полосой, а мелкие бисеринки — блестят на лбу и виске,
+          проступают постепенно; одна у виска медленно сползает по контуру лица и тает */}
+      {[[-80, 340, 6], [-25, 330, 5], [35, 335, 6], [95, 345, 5], [196, 455, 7], [212, 490, 6], [-200, 470, 5]].map(([x, y, r], i) => { const a = ease(t, .1 + i * .08, .7 + i * .08); const cx = 503, top = 0;
+        return <g key={i} opacity={a * .85}><ellipse cx={cx + x} cy={top + y} rx={r} ry={r * 1.15} fill="#f2d2b8" opacity={.35} /><ellipse cx={cx + x} cy={top + y + r * .35} rx={r * .8} ry={r * .5} fill="#8a5a44" opacity={.25} />
+          <circle cx={cx + x - r * .3} cy={top + y - r * .35} r={r * .32} fill="#fff" opacity={.9} /></g>; })}
+      {(() => { const cx = 503, top = 0; const k = ease(t, .9, 2.2); const y = 490 + k * 80, x = 212 + Math.sin(k * 3) * 4 - k * 14, r = 7 * (1 - k * .35);
+        return <g opacity={ease(t, .6, .9) * (1 - ease(t, 2.0, 2.4))}><path d={`M${cx + 212 - r * .3},${top + 490} Q${cx + x - 2},${top + (490 + y) / 2} ${cx + x},${top + y}`} stroke="#fff" strokeWidth={2} opacity={.12} fill="none" />
+          <ellipse cx={cx + x} cy={top + y} rx={r} ry={r * 1.25} fill="#f2d2b8" opacity={.4} /><circle cx={cx + x - r * .3} cy={top + y - r * .4} r={r * .33} fill="#fff" opacity={.95} /></g>; })()}
+</Svg></AbsoluteFill>; };
 
 // ── СВЁРТОК крупно: тряпичный узел, перевязан бечёвкой, бурое засохшее пятно; рука прячет его во внутренний карман ──
 export const Rag: React.FC<{ s?: number }> = ({ s = 1 }) => <g transform={`scale(${s})`}>

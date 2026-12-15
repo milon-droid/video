@@ -72,12 +72,52 @@ export const Flight: React.FC<{ c: Cam; L: Light[]; x0: number; x1: number; z0: 
     {(() => { const a = top(0), b = top(n - 1); const v = lum(L, rail, y0 - 90, z0 + n * dz * .5); return <><path d={`M${a[0]},${a[1]} L${b[0]},${b[1]}`} stroke={shade(RAIL, v + .1)} strokeWidth={Math.max(2, 7 * a[2])} strokeLinecap="round" />
       <path d={`M${a[0]},${a[1] + 3 * a[2]} L${b[0]},${b[1] + 3 * b[2]}`} stroke={shade('#8a5a32', v)} strokeWidth={Math.max(1, 2 * a[2])} opacity={.6} /></>; })()}</g>; };
 // окно на межэтажной площадке: ночь, луна, рама с облезлой краской
+// v20 (2026-12-15, «вид из окна плоская хуетень»; реф пользователя assets/ref-s2/marsh-okno.jpg): вид за окном слоями с параллаксом —
+// небо со звёздами, месяц с ореолом, Заилийский Алатау со снегом, панельки с балконами (тёмные, пара окон со свечой), голые деревья
+const hs = (i: number) => { const x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x); };
+export const NightView: React.FC<{ x: number; y: number; W: number; H: number; px?: number; id: string }> = ({ x, y, W, H, px = 0, id }) => {
+  const u = (f: number) => x + W * f, v = (f: number) => y + H * f; const sh = (k: number) => px * k * W;
+  const bld = (bx: number, by: number, bw: number, bh: number, cols: number, rows: number, col: string, k: number, seed: number) => {
+    const X = u(bx) + sh(k), Y = v(by), BW = W * bw, BH = H * bh; const out: React.ReactNode[] = [<rect key="b" x={X} y={Y} width={BW} height={BH} fill={col} />];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const lit = hs(seed + r * 13 + c * 7) > .94; const wx = X + BW * (c + .25) / cols, wy = Y + BH * (r + .3) / rows;
+      out.push(<rect key={r + '-' + c} x={wx} y={wy} width={BW * .5 / cols} height={BH * .42 / rows} fill={lit ? '#e8a850' : '#0a0e18'} opacity={lit ? .85 : .9} />);
+      if (r % 1 === 0 && c % 2 === 0) out.push(<rect key={'bl' + r + '-' + c} x={wx - BW * .08 / cols} y={wy + BH * .42 / rows} width={BW * .66 / cols} height={Math.max(1, BH * .06 / rows)} fill="#1c2232" />); }
+    return <g key={'bd' + seed}>{out}</g>; };
+  return <g><defs><clipPath id={id + 'c'}><rect x={x} y={y} width={W} height={H} /></clipPath>
+    <linearGradient id={id + 's'} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0a1430" /><stop offset=".6" stopColor="#16244a" /><stop offset="1" stopColor="#24305a" /></linearGradient>
+    <radialGradient id={id + 'm'}><stop offset="0" stopColor="#e8eef8" stopOpacity={.5} /><stop offset="1" stopColor="#e8eef8" stopOpacity={0} /></radialGradient></defs>
+    <g clipPath={`url(#${id}c)`}>
+      <rect x={x} y={y} width={W} height={H} fill={`url(#${id}s)`} />
+      {Array.from({ length: 26 }, (_, i) => <circle key={'st' + i} cx={u(hs(i + 3)) + sh(.02)} cy={v(hs(i + 50) * .45)} r={Math.max(.6, W * .004 * (hs(i + 9) > .8 ? 1.6 : 1))} fill="#dfe6f2" opacity={.4 + hs(i) * .5} />)}
+      <circle cx={u(.74) + sh(.02)} cy={v(.16)} r={W * .16} fill={`url(#${id}m)`} />
+      <circle cx={u(.74) + sh(.02)} cy={v(.16)} r={W * .045} fill="#eef2f8" /><circle cx={u(.755) + sh(.02)} cy={v(.15)} r={W * .042} fill="#16244a" />
+      {/* горы: дальний хребет со снегом */}
+      <path d={`M${u(-.1) + sh(.05)},${v(.62)} L${u(.08) + sh(.05)},${v(.5)} L${u(.2) + sh(.05)},${v(.55)} L${u(.36) + sh(.05)},${v(.41)} L${u(.5) + sh(.05)},${v(.5)} L${u(.66) + sh(.05)},${v(.38)} L${u(.82) + sh(.05)},${v(.48)} L${u(1.1) + sh(.05)},${v(.44)} L${u(1.1) + sh(.05)},${v(.7)} L${u(-.1) + sh(.05)},${v(.7)}Z`} fill="#2a3456" />
+      <path d={`M${u(.3) + sh(.05)},${v(.46)} L${u(.36) + sh(.05)},${v(.41)} L${u(.42) + sh(.05)},${v(.455)} L${u(.38) + sh(.05)},${v(.445)} L${u(.35) + sh(.05)},${v(.46)}Z M${u(.6) + sh(.05)},${v(.43)} L${u(.66) + sh(.05)},${v(.38)} L${u(.73) + sh(.05)},${v(.43)} L${u(.68) + sh(.05)},${v(.42)} L${u(.64) + sh(.05)},${v(.44)}Z`} fill="#b8c4dc" opacity={.75} />
+      {/* дальние дома (силуэты), ближние панельки с окнами и балконами */}
+      {[[-.05, .56, .14, .2], [.12, .6, .1, .16], [.5, .58, .12, .2], [.7, .55, .1, .22], [.86, .6, .16, .16]].map(([a, b, c2, d], i) => <rect key={'f' + i} x={u(a) + sh(.1)} y={v(b)} width={W * c2} height={H * d} fill="#151c30" />)}
+      {bld(-.08, .36, .42, .7, 5, 9, '#1e2436', .22, 11)}
+      {bld(.58, .5, .5, .6, 6, 7, '#1a2032', .2, 29)}
+      {/* голые деревья перед домами */}
+      {[[.4, .98, .34], [.55, .98, .26], [.95, .98, .3]].map(([a, b, hh], i) => { const X = u(a) + sh(.35), Y = v(b), T = H * hh;
+        return <g key={'tr' + i} stroke="#070a12" strokeLinecap="round" fill="none"><path d={`M${X},${Y} L${X},${Y - T}`} strokeWidth={Math.max(1.5, W * .012)} />
+          {[.35, .55, .72, .86].map((f, j) => <path key={j} d={`M${X},${Y - T * f} q${(j % 2 ? -1 : 1) * W * .06},${-T * .12} ${(j % 2 ? -1 : 1) * W * .1},${-T * .2}`} strokeWidth={Math.max(1, W * .006)} />)}</g>; })}
+    </g></g>; };
 export const Window: React.FC<{ c: Cam; L: Light[]; x0: number; Z: number; y0: number; w?: number; h?: number }> = ({ c, L, x0, Z, y0, w = 120, h = 140 }) => {
-  const p = P(c); const a = p(x0, y0 - h, Z), b = p(x0 + w, y0, Z); const W = b[0] - a[0], H = b[1] - a[1];
-  return <g><rect x={a[0]} y={a[1]} width={W} height={H} fill="#0b1328" /><circle cx={a[0] + W * .7} cy={a[1] + H * .25} r={W * .07} fill="#dfe6f2" opacity={.8} />
-    <rect x={a[0]} y={a[1] + H * .72} width={W} height={H * .28} fill="#06080e" />{[.15, .4, .6].map((f, i) => <rect key={i} x={a[0] + W * f} y={a[1] + H * (.6 - i * .05)} width={W * .12} height={H * (.12 + i * .05)} fill="#0a0d16" />)}
-    <rect x={a[0]} y={a[1]} width={W} height={H} fill="none" stroke={shade('#c8c0ae', lum(L, x0, y0 - h / 2, Z) + .15)} strokeWidth={Math.max(2, 6 * a[2])} />
-    <line x1={a[0] + W / 2} y1={a[1]} x2={a[0] + W / 2} y2={a[1] + H} stroke={shade('#c8c0ae', .25)} strokeWidth={Math.max(1, 4 * a[2])} />
+  const p = P(c); const a = p(x0, y0 - h, Z), b = p(x0 + w, y0, Z); const W = b[0] - a[0], H = b[1] - a[1]; const v = lum(L, x0 + w / 2, y0 - h / 2, Z);
+  const fr = shade('#d8d2c4', v + .25), frD = shade('#8a8476', v + .1); const tw = Math.max(3, W * .055); const px = clamp((c.x - (x0 + w / 2)) / 600, -1, 1) * -.25;
+  const ty = a[1] + H * .3; // импост: форточка сверху, две створки снизу
+  return <g>
+    {/* откос и подоконник */}<rect x={a[0] - W * .06} y={a[1] - H * .04} width={W * 1.12} height={H * 1.08} fill={shade('#9a948a', v)} />
+    <NightView x={a[0]} y={a[1]} W={W} H={H} px={px} id={'nv' + Math.round(x0) + Math.round(Z)} />
+    {/* блик и пыль на стекле */}<path d={`M${a[0] + W * .08},${a[1] + H * .95} L${a[0] + W * .32},${a[1] + H * .35} L${a[0] + W * .4},${a[1] + H * .35} L${a[0] + W * .16},${a[1] + H * .95}Z`} fill="#c8d4f0" opacity={.06} />
+    {/* рама: наружная, импост, средник, форточка */}
+    <rect x={a[0]} y={a[1]} width={W} height={H} fill="none" stroke={fr} strokeWidth={tw} />
+    <line x1={a[0]} y1={ty} x2={b[0]} y2={ty} stroke={fr} strokeWidth={tw * .8} /><line x1={a[0] + W * .62} y1={ty} x2={a[0] + W * .62} y2={b[1]} stroke={fr} strokeWidth={tw * .8} />
+    <rect x={a[0] + W * .62 + tw * .6} y={ty + tw * .6} width={W * .38 - tw * 1.2} height={b[1] - ty - tw * 1.2} fill="none" stroke={frD} strokeWidth={tw * .35} />
+    {/* облезлая краска и ручка */}{[[.1, .02], [.5, .3], [.95, .7], [.3, .98]].map(([fx, fy], i) => <rect key={i} x={a[0] + W * fx - tw * .4} y={a[1] + H * fy - tw * .4} width={tw * .8} height={tw * .5} fill={frD} />)}
+    <rect x={a[0] + W * .66} y={ty + (b[1] - ty) * .45} width={tw * .35} height={tw * 1.1} fill={shade('#c8c0a8', v + .2)} />
+    <rect x={a[0] - W * .1} y={b[1]} width={W * 1.2} height={Math.max(3, H * .05)} fill={shade('#c8c2b4', v + .2)} /><rect x={a[0] - W * .1} y={b[1] + H * .05} width={W * 1.2} height={Math.max(2, H * .02)} fill={shade('#5a564e', v)} />
     <path d={`M${a[0] + W * .5},${a[1] + H} L${a[0] - W * .6},${a[1] + H * 3.2} L${a[0] + W * 1.3},${a[1] + H * 3.2}Z`} fill="#9ab0e0" opacity={.06} /></g>; };
 // электрощиток в стене
 export const Panel: React.FC<{ c: Cam; L: Light[]; x0: number; Z: number }> = ({ c, L, x0, Z }) => <g>

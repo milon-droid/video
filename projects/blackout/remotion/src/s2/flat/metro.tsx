@@ -75,9 +75,11 @@ export const Metro4: React.FC<ShotP> = ({ t, T }) => { const BR = 2.2; const br 
   return <Box t={t} id="mt4" sh={[sx, sy]}>
     <Layer cam={cam} p={1}><Car t={t} L={1} sp={sp} lurch={lurch} sparks={t > BR ? 1 - ease(t, BR + .6, BR + 1) : 0} /><Passengers t={t} L={1} lurch={lurch} /></Layer>
     <Layer cam={cam} p={1.15}>
-      <Fig who="c1" x={150 + lurch * 60} y={1900} s={.66} t={t} lean={lurch * 18} dark={.25} seed={41} expr={lurch > .3 ? 'shock' : 'neutral'} look={[.3, 0]} arms={[{ hand: [40, -270], pose: 'fist', hint: [1, .3] }, { hand: [-90, 540], pose: 'relaxed' }]} />
+      {/* v20 («держат воздух»): стойки на слое стоящих — кулак всегда на стойке, качаются вместе с людьми */}
+      {[117, 694].map((x, i) => <g key={'pole' + i}><rect x={x - 13} y={-200} width={26} height={2300} fill="#a8b0ba" stroke="#3a4048" strokeWidth={3} /><rect x={x - 8} y={-200} width={6} height={2300} fill="#f4f8fc" opacity={.9} /></g>)}
+      <g transform={`rotate(${lurch * 14} 117 950)`}><Fig who="c1" x={150} y={1900} s={.66} t={t} lean={0} dark={.25} seed={41} expr={lurch > .3 ? 'shock' : 'neutral'} look={[.3, 0]} arms={[{ hand: [40, -270], pose: 'fist', hint: [1, .3] }, { hand: [-90, 540], pose: 'relaxed' }]} /></g>
       {/* Нурсултан: чёрный пуховик, сумка с перчатками, держится за поручень — после тренировки, в наушнике */}
-      <g><Fig who="alish" x={720 + lurch * 70} y={1960} s={.74} t={t} lean={lurch * 20} dark={.2} seed={2} expr={lurch > .3 ? 'shock' : 'neutral'} look={[lurch * .6 - .15, lurch > .3 ? -.1 : .1]}
+      <g transform={`rotate(${lurch * 16} 694 1056)`}><Fig who="alish" x={720} y={1960} s={.74} t={t} lean={0} dark={.2} seed={2} expr={lurch > .3 ? 'shock' : 'neutral'} look={[lurch * .6 - .15, lurch > .3 ? -.1 : .1]}
         arms={[{ hand: [-30, -300], pose: 'fist', hint: [-1, .3] }, { hand: [100, 540], pose: 'relaxed' }]} /></g>
     </Layer>
     <rect width={1080} height={1920} fill="#fff" opacity={t > BR && t < BR + .06 ? .25 : 0} />
@@ -90,12 +92,10 @@ export const MReact: React.FC<ShotP> = ({ t }) => { const i = Math.min(3, Math.f
   const last = i === 3; const kk = last ? t - 1.5 : k;
   return <Box t={t} id={'mr' + i} sh={[sx, sy]} hh={5}><CarBG t={t} pan={pan} />
     <g transform={`translate(540,900) scale(${1 + .08 * ease(kk, 0, last ? .5 : .5)}) translate(-540,-900)`}>
-      {/* поручни, за которые держатся: бабушка — за вертикальный, мужчина — за верхний с петлёй (кулак на поручне) */}
-      {i === 0 && <g><rect x={102} y={0} width={48} height={1920} fill="#8e98a4" stroke="#2a2e34" strokeWidth={4} /><rect x={110} y={0} width={10} height={1920} fill="#f4f8fc" opacity={.9} /><rect x={136} y={0} width={10} height={1920} fill="#4a525c" opacity={.8} /></g>}
-      {i === 1 && <g><rect x={0} y={212} width={1080} height={38} rx={19} fill="#8e98a4" stroke="#2a2e34" strokeWidth={4} /><rect x={0} y={218} width={1080} height={9} fill="#f4f8fc" opacity={.9} /><rect x={0} y={240} width={1080} height={8} fill="#5a626c" opacity={.7} />
-        {/* ременная петля: от поручня к кулаку (кулак рисуется поверх) */}<path d="M856,248 L850,338 M908,248 L912,338" stroke="#24262c" strokeWidth={18} strokeLinecap="round" /><rect x={826} y={326} width={108} height={36} rx={12} fill="#30333a" stroke="#16181c" strokeWidth={4} /></g>}
+      {/* v20: в общем плане бабушка и мужчина СИДЯТ — и в крупном сидят: за спиной синяя спинка сиденья, руками не за поручень */}
+      {i < 2 && <g><rect x={0} y={1180} width={1080} height={300} rx={30} fill="#2a5ab0" /><rect x={0} y={1180} width={1080} height={26} fill="#4a7ad0" /><rect x={0} y={1480} width={1080} height={440} fill="#d8dce2" /></g>}
       <Person who={w} x={540} y={last ? 560 : 640} s={last ? 2.6 : 2.3} t={t} expr={e} look={lk} L={{ dark: .3 }} seed={i + 4} rimId="rimCold" lean={i === 0 ? -8 : i === 2 ? 6 : 0}
-        arms={i === 0 ? [{ hand: [-170, -140], pose: 'fist', hint: [-1, .6] }, { hand: [96, 545], pose: 'relaxed' }] : i === 1 ? [{ hand: [-90, 540], pose: 'open_palm', hint: [-1, .5] }, { hand: [170, -95], pose: 'fist', hint: [1, .6] }] : undefined} /></g>
+        arms={i === 0 ? [{ hand: [-40, 330], pose: 'open_palm', hint: [-1, .4] }, { hand: [96, 545], pose: 'relaxed' }] : i === 1 ? [{ hand: [-90, 540], pose: 'open_palm', hint: [-1, .5] }, { hand: [150, 560], pose: 'fist', hint: [1, .3] }] : undefined} /></g>
     {i === 1 && (() => { const f = ease(k, .05, .45); return <g transform={`translate(${300 - f * 60},${1500 + f * 380}) rotate(${-20 + f * 200})`}><rect x={-45} y={-90} width={90} height={180} rx={16} fill="#121318" /><rect x={-38} y={-80} width={76} height={150} rx={10} fill="#7fb2ff" opacity={.7} /></g>; })()}
     {last && <FT mw={400} x={540} y={1560} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={30} letterSpacing={5} fill="#ffc65a" opacity={ease(kk, .1, .3)}>20:03</FT>}
   </Box>; };
