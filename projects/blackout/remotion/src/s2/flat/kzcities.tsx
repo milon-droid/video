@@ -450,3 +450,76 @@ export const KzShop: React.FC<ShotP> = ({ t }) => { const ab = ease(t, SHOP_ABAC
       <text x={0} y={-82} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={14} fill={blink ? '#ff4a4a' : '#5a1a1a'}>НЕТ СВЯЗИ</text><text x={0} y={-60} textAnchor="middle" fontFamily="Mont" fontWeight={700} fontSize={11} fill="#8a8e96">повторите</text>
       {Array.from({ length: 12 }, (_, k) => <rect key={k} x={-38 + (k % 3) * 28} y={-30 + Math.floor(k / 3) * 20} width={22} height={14} rx={3} fill={k === 9 ? '#c8302a' : k === 11 ? '#2a8a4a' : '#3a3e48'} />)}<circle cx={0} cy={-120} r={70} fill="#ff4a4a" opacity={blink ? .08 : 0} /></g>
   </g></KShot>; };
+
+// ── ПАВЛОДАР v3 (2026-12-15, просьба: «как в жизни, можно набережку»; по фото набережной Иртыша после реконструкции 2024–26):
+// камера на нижнем променаде у воды. Слева Иртыш и гранитный парапет со столбиками и бронзовыми шарами, вдоль воды фонари;
+// справа — гранитные подпорные стенки, зелёные террасы и широкая каскадная лестница, наверху белый «парус» сцены; вдали мост с огнями.
+// Гаснут фонари (от дальнего к ближнему), мост, подсветка «паруса», отражения → пёс в панике, хозяин светит телефоном.
+export const EMB_OFF = 1.0;
+export const KzEmb: React.FC<ShotP> = ({ t }) => { const off = EMB_OFF; const z = 1 + .035 * t;
+  const VX = 430, VY = 830; const L = (k: number) => [VX + (-420 - VX) * k, VY + (1620 - VY) * k]; const R = (k: number) => [VX + (1700 - VX) * k, VY + (1480 - VY) * k];
+  const D = [1, .7, .5, .36, .26, .19, .14, .1];
+  const lampOn = (i: number) => { const tO = off + (D.length - 1 - i) * .035; if (t < tO - .15) return 1; if (t < tO) return Math.sin(t * 90 + i) > 0 ? 1 : .2; return 0; };
+  const city = t < off + .1 ? 1 : 0; const dk = ease(t, off, off + .3);
+  const walkOn = t < off + .1; const oy = lerp(1650, 1700, clamp(t / off)); const os = .46;
+  const p = ease(t, off + .15, off + .45); const spin = t > off + .2 && t < off + 1.0 ? (Math.floor((t - off) * 5) % 2 ? -1 : 1) : t >= off + 1.0 ? -1 : 1;
+  const back = ease(t, off + 1.0, off + 1.35), rear = ease(t, off + 1.35, off + 1.6), torch = ease(t, off + .6, off + .8);
+  const OX = 520; const ds = 1.0; const dx = lerp(lerp(700, 715, clamp(t / off)), 640, back), dy = lerp(oy + 40, oy + 70, back);
+  const hand = [OX + 150 * os, oy - 470 * os]; const collar = [dx + 95 * ds * spin, dy - 115 * ds + 28 * p * ds]; const tight = back < .2 && t > off + .2 && spin < 0;
+  const ph = [OX - 70 * os, oy - 640 * os]; const H = 560; // высота береговых террас у камеры
+  const st0 = .2, st1 = .36; // где каскадная лестница
+  return <KShot t={t} id="kemb"><g transform={`translate(540,1100) scale(${z}) translate(-540,-1100)`}>
+    <defs><linearGradient id="eRiv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1a2440" /><stop offset="1" stopColor="#080e1c" /></linearGradient>
+      <linearGradient id="eWalk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4c4044" /><stop offset="1" stopColor="#7a625c" /></linearGradient>
+      <linearGradient id="eGr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a4228" /><stop offset="1" stopColor="#1a2c1a" /></linearGradient>
+      <radialGradient id="ePool" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#ffdca0" stopOpacity=".65" /><stop offset="1" stopColor="#ffdca0" stopOpacity="0" /></radialGradient>
+      <linearGradient id="eTorch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f4f8ff" stopOpacity=".55" /><stop offset="1" stopColor="#f4f8ff" stopOpacity="0" /></linearGradient>
+      <radialGradient id="eSph" cx=".35" cy=".3" r=".7"><stop offset="0" stopColor="#f4d088" /><stop offset=".5" stopColor="#aa7630" /><stop offset="1" stopColor="#4a3014" /></radialGradient></defs>
+    <Sky t={t} h={VY + 10} />
+    {/* тот берег: низкая полоса леса */}<path d={`M-300,${VY - 22} Q0,${VY - 40} 250,${VY - 26} T${VX},${VY - 18} L${VX},${VY + 4} L-300,${VY + 4}Z`} fill="#0e1612" />
+    {/* мост вдали с огнями */}<g><path d={`M-300,${VY - 70} L380,${VY - 56}`} stroke="#20242e" strokeWidth={9} />
+      {Array.from({ length: 9 }, (_, i) => <rect key={i} x={-280 + i * 78} y={VY - 66 + i * 1.6} width={7} height={50} fill="#1a1e26" />)}
+      {Array.from({ length: 18 }, (_, i) => <circle key={i} cx={-290 + i * 38} cy={VY - 76 + i * .8} r={3.5} fill="#ffd890" opacity={city} />)}</g>
+    {/* Иртыш */}<path d={`M-300,${VY} L${VX},${VY} L${L(1)[0]},${L(1)[1]} L-300,${L(1)[1]}Z`} fill="url(#eRiv)" />
+    {city > 0 && Array.from({ length: 18 }, (_, i) => <rect key={'b' + i} x={-292 + i * 38} y={VY + 6} width={3} height={40 + (i % 4) * 18} fill="#ffd890" opacity={.3} />)}
+    {Array.from({ length: 12 }, (_, i) => { const y = VY + 14 + Math.pow(i / 12, 1.6) * 640; return <path key={i} d={`M${-300 + ((i * 197 + t * 40) % 700)},${y} q${30 + i * 6},-3 ${60 + i * 12},0`} stroke="#4a5a84" strokeWidth={1.5 + i * .2} fill="none" opacity={.45} />; })}
+    {/* правый берег: подпорные стенки + террасы */}
+    <path d={`M${VX},${VY} L1400,${R(1)[1] - H * 1.9} L1400,${R(1)[1]} L${VX},${VY}Z`} fill="url(#eGr)" />
+    {[0, .3, .62, .95].map((f, r) => { const hh = (k: number) => H * f * k; const k1 = 1.05; const [x0, y0] = R(.03), [x1, y1] = R(k1);
+      return <g key={r}><path d={`M${x0},${y0 - hh(.03)} L${x1},${y1 - hh(k1)} L${x1},${y1 - hh(k1) + 46 * k1} L${x0},${y0 - hh(.03) + 2}Z`} fill="#8e8c90" />
+        <path d={`M${x0},${y0 - hh(.03)} L${x1},${y1 - hh(k1)}`} stroke="#b4b2b6" strokeWidth={3} /></g>; })}
+    {/* каскадная лестница — прорезает террасы */}
+    {(() => { const [a0, b0] = R(st0), [a1, b1] = R(st1); const N = 22;
+      return <g><path d={`M${a0},${b0} L${a1},${b1} L${a1 + 40},${b1 - H * st1} L${a0 + 30},${b0 - H * st0}Z`} fill="#77767c" />
+        {Array.from({ length: N }, (_, j) => { const f = j / N; return <line key={j} x1={a0 + 30 * f} y1={b0 - H * st0 * f} x2={a1 + 40 * f} y2={b1 - H * st1 * f} stroke={j % 2 ? '#a2a0a6' : '#5e5c62'} strokeWidth={3} />; })}
+        <line x1={a0} y1={b0} x2={a0 + 30} y2={b0 - H * st0} stroke="#c8c6ca" strokeWidth={3} /></g>; })()}
+    {/* клумбы-чаши */}{[[.75, .3], [.6, .64], [.22, .66]].map(([k, f], i) => { const [x, y] = R(k); return <g key={i}><ellipse cx={x - 140 * k} cy={y - H * f * k - 10} rx={120 * k} ry={30 * k} fill="#9a989c" /><ellipse cx={x - 140 * k} cy={y - H * f * k - 16 * k} rx={104 * k} ry={22 * k} fill="#3a5a2c" /></g>; })}
+    {/* белый «парус» сцены Ertis Promenade наверху */}{(() => { const [x, y] = R(.3); const yy = y - H * .3 * .95 - 4; return <g transform={`translate(${x - 30},${yy}) scale(.55)`}>
+      {city > 0 && <ellipse cx={-10} cy={-70} rx={190} ry={120} fill="url(#ePool)" />}<path d="M-120,0 Q-100,-170 90,-190 Q30,-90 80,0Z" fill="#eef0f2" /><path d="M-120,0 Q-100,-170 90,-190" stroke="#fff" strokeWidth={4} fill="none" />
+      <rect x={-130} y={-2} width={220} height={10} fill="#5a565a" /></g>; })()}
+    {/* нижний променад: плитка */}<path d={`M${VX},${VY} L${R(1.2)[0]},${R(1.2)[1]} L${L(1.2)[0]},${L(1.2)[1]}Z`} fill="url(#eWalk)" />
+    {D.map((k, i) => { const [a, b] = L(k), [c, d] = R(k); return <line key={i} x1={a} y1={b} x2={c} y2={d} stroke="#3a3034" strokeWidth={1 + 3 * k} opacity={.5} />; })}
+    {[.25, .5, .75].map(f => <line key={f} x1={VX} y1={VY} x2={lerp(L(1.2)[0], R(1.2)[0], f)} y2={lerp(L(1.2)[1], R(1.2)[1], f)} stroke="#3a3034" strokeWidth={2} opacity={.4} />)}
+    {/* парапет: стенка, поручень, столбики с шарами, фонари */}
+    {(() => { const [a, b] = L(1.1); return <path d={`M${VX},${VY} L${a},${b} L${a},${b - 150 * 1.1} L${VX},${VY - 4}Z`} fill="#55545a" opacity={.9} />; })()}
+    {(() => { const [a, b] = L(1.1); return <path d={`M${VX},${VY - 4} L${a},${b - 170 * 1.1}`} stroke="#6a686e" strokeWidth={14} />; })()}
+    {D.slice().reverse().map((k, ri) => { const i = D.length - 1 - ri; const on = lampOn(i); const [bx, by] = L(k); const lx = bx + 40 * k, ly = by + 10 * k;
+      return <g key={i}>
+        {on > 0 && <ellipse cx={lx + 220 * k} cy={ly + 20 * k} rx={360 * k} ry={80 * k} fill="url(#ePool)" opacity={on} />}
+        {on > 0 && <rect x={bx - 120 * k} y={by + 4} width={10 * k + 2} height={200 * k} fill="#ffd890" opacity={.25 * on} />}
+        <rect x={bx - 26 * k} y={by - 190 * k} width={52 * k} height={190 * k} fill="#6a686e" /><rect x={bx - 30 * k} y={by - 200 * k} width={60 * k} height={14 * k} fill="#86848a" />
+        <circle cx={bx} cy={by - 240 * k} r={40 * k} fill="url(#eSph)" />{on > 0 && <circle cx={bx - 13 * k} cy={by - 254 * k} r={9 * k} fill="#fff4d0" opacity={.7 * on} />}
+        <rect x={lx - 9 * k} y={ly - 900 * k} width={18 * k} height={900 * k} fill="#26282e" />
+        <rect x={lx - 4 * k} y={ly - 900 * k} width={120 * k} height={10 * k} fill="#26282e" /><rect x={lx + 86 * k} y={ly - 896 * k} width={50 * k} height={14 * k} fill={on > 0 ? '#fff2c8' : '#3a3c44'} />
+        {on > 0 && <circle cx={lx + 110 * k} cy={ly - 880 * k} r={220 * k} fill="url(#kGl)" opacity={.8 * on} />}
+      </g>; })}
+    <Haze y0={VY - 40} y1={VY + 260} o={.3} />
+    <rect x={-300} y={-400} width={1680} height={2800} fill="#020410" opacity={.55 * dk} />
+    {torch > 0 && <path d={`M${ph[0]},${ph[1]} L${dx - 200},${dy + 30} L${dx + 260},${dy + 30}Z`} fill="url(#eTorch)" opacity={torch * .8} style={{ mixBlendMode: 'screen' } as any} />}
+    <Fig who="c4" x={OX} y={oy} s={os} t={t} yaw={walkOn ? 15 : 35} walk={walkOn ? 1 : 0} seed={111} dark={lerp(.3, .7, dk) - .25 * torch} lean={tight ? 6 : 0}
+      expr={t < off + .1 ? 'smile' : 'worried'} talk={t > off + .5} look={t < off ? [.2, .1] : t < off + .45 ? [-.3, -.5] : [.5, .6]}
+      arms={[torch > 0 ? { hand: [-70, 640 - 60 * torch], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#eaf2ff', hint: [-1, .4] } : { hand: [-120, 480 + Math.sin(t * 6) * 30 * (walkOn ? 1 : 0)], pose: 'relaxed', hint: [-1, .5] },
+        { hand: [150, 470], pose: 'fist', hint: [1, .4] }]} />
+    <path d={tight ? `M${hand[0]},${hand[1]} L${collar[0]},${collar[1]}` : `M${hand[0]},${hand[1]} Q${(hand[0] + collar[0]) / 2},${Math.max(hand[1], collar[1]) + 90} ${collar[0]},${collar[1]}`} stroke="#c8302a" strokeWidth={5} fill="none" />
+    <PDog x={dx} y={dy} s={ds} t={t} dir={spin as 1 | -1} p={p * (1 - .5 * rear)} trot={walkOn ? 1 : 0} shine={torch} whine={p} rear={rear} />
+  </g></KShot>; };
