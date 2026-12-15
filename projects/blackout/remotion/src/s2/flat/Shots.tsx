@@ -7,6 +7,7 @@ import { ShotP } from '../common2';
 import { VO_AT } from '../timeline.mjs';
 import { tk } from '../common2';
 import { ease, lerp, clamp, handheld, shake, hash } from '../kit';
+import { Foot } from '../../probe';
 import { FgTrunk, Haze, Layer, Cam2, FDefs, Sky, Alatau, Block, Palace, Tree, Pave, Aryk, Curb, Road, Lamp, TLight, Stop, AddrSign, Car, Crowd, Fig, Dog, Cat, Pigeons, Flashers, Trolleybus, Wires, Plaque } from './street';
 import { AbayBack, RoadLayer, NearWalk, YardSet, ABAY, CarSpec } from './sets';
 
@@ -25,13 +26,18 @@ const JET = (t: number, t0: number, y = 260) => { const k = (t - t0) / 1.4; if (
 const Pool: React.FC<{ x: number; y: number; w?: number; c?: string; o?: number }> = ({ x, y, w = 260, c = 'fCold', o = .45 }) => <ellipse cx={x} cy={y} rx={w} ry={w * .2} fill={`url(#${c})`} opacity={o} style={{ mixBlendMode: 'screen' } as any} />;
 const STOPPED: CarSpec[] = [{ x0: 80, v: 0, lane: 4, col: '#d8d8dc' }, { x0: 620, v: 0, lane: 4, kind: 'suv', col: '#1e2028' }, { x0: 1150, v: 0, lane: 5, col: '#7a7e88' }, { x0: 300, v: 0, lane: 1, kind: 'taxi', col: '#e8e8ec' }, { x0: 900, v: 0, lane: 2, col: '#8a2a2a' }, { x0: -200, v: 0, lane: 5, col: '#2a3e6a' }];
 // проспект Абая целиком: дальний тротуар с людьми, дорога, ближний тротуар; blur — глубина резкости за героями среднего плана
-const AbayAll: React.FC<{ t: number; cam: Cam2; cars?: CarSpec[]; blur?: number; stop?: { x: number; broke: number }; sign?: any; crowd?: number; zebra?: [number, number]; tl?: number[]; trees?: number[] }> =
-  ({ t, cam, cars = STOPPED, blur = 0, stop, sign, crowd = 9, zebra, tl, trees }) => <g style={blur ? { filter: `blur(${blur}px)` } : undefined}>
+const AbayAll: React.FC<{ t: number; cam: Cam2; cars?: CarSpec[]; blur?: number; stop?: { x: number; broke: number }; sign?: any; crowd?: number; zebra?: [number, number]; tl?: number[]; trees?: number[]; behindStop?: React.ReactNode; behindTrees?: React.ReactNode }> =
+  ({ t, cam, cars = STOPPED, blur = 0, stop, sign, crowd = 9, zebra, tl, trees, behindStop, behindTrees }) => <g style={blur ? { filter: `blur(${blur}px)` } : undefined}>
   <AbayBack t={t} cam={cam} />
   <Layer cam={cam} p={.42}><Crowd y0={996} y1={1008} n={12} t={t} s0={.085} s1={.095} seed={30} dark={.85} /></Layer>
   <RoadLayer t={t} cam={cam} cars={cars} zebra={zebra} tl={tl} />
-  <NearWalk t={t} cam={cam} stop={stop} sign={sign} trees={trees} />
-  {crowd > 0 && <Layer cam={cam} p={1}><Crowd y0={1370} y1={1490} n={crowd} t={t} s0={.2} s1={.25} seed={7} /></Layer>}
+  {behindTrees}
+  <NearWalk t={t} cam={cam} sign={sign} trees={trees} />
+  {/* остановка (земля 1440) — между теми, кто за ней, и теми, кто перед ней (framecheck СЛОЙ 2026-12-15) */}
+  {crowd > 0 && <Layer cam={cam} p={1}><Crowd y0={1370} y1={1432} n={Math.ceil(crowd * .55)} t={t} s0={.2} s1={.225} seed={7} /></Layer>}
+  {behindStop}
+  {stop && <Layer cam={cam} p={1}><Stop x={stop.x} base={1440} s={1} broke={stop.broke} t={t} /></Layer>}
+  {crowd > 0 && <Layer cam={cam} p={1}><Crowd y0={1448} y1={1490} n={Math.floor(crowd * .45)} t={t} s0={.23} s1={.25} seed={8} /></Layer>}
 </g>;
 // передний план — в координатах кадра, параллакс сильнее ближнего слоя. Слои (2026-12-14, «слои проверять»): дети сортируются по точке пола
 // (y у Fig/Car, base у столбов, zy у обёрток Z) — кто ниже в кадре, тот ближе и рисуется позже; пятно света — под ногами.
@@ -63,9 +69,10 @@ export const Yard2: React.FC<ShotP> = ({ t, T }) => { const roar = vo('n5', T, t
 const CARS_JET: CarSpec[] = [{ x0: -400, v: 300, lane: 4, col: '#d8d8dc', stop: 380, brakeAt: .55 }, { x0: -900, v: 320, lane: 5, kind: 'suv', col: '#1e2028', stop: -60, brakeAt: .6 },
   { x0: 1300, v: -280, lane: 1, kind: 'taxi', col: '#e8e8ec', stop: 700, brakeAt: .7 }, { x0: 1700, v: -300, lane: 2, col: '#8a2a2a', stop: 1150, brakeAt: .8 }, { x0: 600, v: 260, lane: 3, col: '#7a7e88', stop: 980, brakeAt: .5 }];
 export const Jet3: React.FC<ShotP> = ({ t }) => { const [sx, sy] = shake(t, .25, 1.4, 16); const cam: Cam2 = { x: lerp(-40, 40, t / 2.6), z: lerp(1.0, 1.06, t / 2.6), y: -60 }; const surge = ease(t, .5, 1.6);
-  return <Shot t={t} id="jt" sh={[sx, sy]}><AbayAll t={t} cam={cam} cars={CARS_JET} crowd={0} stop={{ x: 600, broke: ease(t, .35, 1.2) }} sign={{ x: 30, kz: 'Абай даңғылы', ru: 'проспект Абая' }} />
+  return <Shot t={t} id="jt" sh={[sx, sy]}><AbayAll t={t} cam={cam} cars={CARS_JET} crowd={0} stop={{ x: 600, broke: ease(t, .35, 1.2) }} sign={{ x: 30, kz: 'Абай даңғылы', ru: 'проспект Абая' }}
+      {...{ [surge > .25 ? 'behindTrees' : 'behindStop']: <Layer cam={cam} p={1}><g transform={`translate(0,${-surge * 300})`}><Crowd y0={1380} y1={1430} n={8} t={t * 2} s0={.19} s1={.23} seed={5} surge={surge} /></g></Layer> }} />{/* убегают вглубь: пересекли линию деревьев (1330) — рисуются за ними */}
     <Layer cam={cam} p={.12}>{JET(t, -.2, 300)}</Layer>
-    <Layer cam={cam} p={1}><g transform={`translate(0,${-surge * 300})`}><Crowd y0={1380} y1={1460} n={8} t={t * 2} s0={.19} s1={.23} seed={5} surge={surge} /></g>
+    <Layer cam={cam} p={1}>
       <Crowd y0={1480} y1={1640} n={9} t={t} s0={.26} s1={.33} seed={11} skip={x => x > 560 && x < 1060} /></Layer>
     <FgTrunk x={1060} kind="post" w={90} /><Fore cam={cam}><Crowd y0={1760} y1={1960} n={6} t={t * 1.6} s0={.5} s1={.62} seed={17} surge={surge * .3} dark={.85} /></Fore>
   </Shot>; };
@@ -237,7 +244,7 @@ export const Cross3: React.FC<ShotP> = ({ t, T }) => { const m1 = vo('m1', T, t)
 // ── НАЗАРБАЕВА (Фурманова): разбита витрина, выносят коробки, задом стоит самосвал; вдали мигалки; «Полиция! Сюда!» ──
 // 2026-12-15 v14: привычный «наш» самосвал (кабина над мотором, оранжевая; серый кузов с козырьком над кабиной; задняя тележка из 2 осей), без марки и логотипов
 const CAB = '#e2701c', CAB_D = '#a8480e', BODY = '#7c7d78', BODY_D = '#565752';
-export const DumpTruck: React.FC<{ x: number; y: number; s?: number; t: number; dir?: 1 | -1; lights?: number; sx?: number }> = ({ x, y, s = 1, t, dir = 1, lights = 1, sx = 1 }) => <g transform={`translate(${x},${y}) scale(${s * dir * sx},${s})`}>
+export const DumpTruck: React.FC<{ x: number; y: number; s?: number; t: number; dir?: 1 | -1; lights?: number; sx?: number }> = ({ x, y, s = 1, t, dir = 1, lights = 1, sx = 1 }) => <g transform={`translate(${x},${y}) scale(${s * dir * sx},${s})`}><Foot n="truck" x={0} y={0} />
   {lights > 0 && <path d="M390,-150 L1400,-320 L1400,90 L390,-110Z" fill="url(#fBeamR)" opacity={lights} />}
   <ellipse cx={0} cy={8} rx={460} ry={24} fill="#000" opacity={.55} />
   <rect x={-440} y={-120} width={830} height={26} fill="#1a1a1e" />
@@ -258,6 +265,8 @@ export const DumpTruck: React.FC<{ x: number; y: number; s?: number; t: number; 
   {[-330, -190, 300].map(wx => <g key={wx}><circle cx={wx} cy={-40} r={62} fill="#0a0a0e" /><circle cx={wx} cy={-40} r={30} fill="#5a5e68" /><circle cx={wx} cy={-40} r={10} fill="#2a2a30" /></g>)}
   <path d="M220,-110 Q300,-140 380,-110" stroke="#1a1a1e" strokeWidth={14} fill="none" /><rect x={-120} y={-110} width={14} height={80} fill="#1a1a1e" />
   <rect x={-440} y={-430} width={890} height={430} fill="#0a1024" opacity={.28} /></g>;
+// ближние деревья тротуара — ОТДЕЛЬНО и ПОСЛЕ середины сцены (2026-12-15, framecheck СЛОЙ: люди дальнего тротуара рисовались поверх ближнего дерева)
+const FurmNear: React.FC<{ t: number; cam: Cam2; blur?: number }> = ({ t, cam, blur = 0 }) => <g style={blur ? { filter: `blur(${blur}px)` } : undefined}><Layer cam={cam} p={1}>{[-60, 900].map((x, i) => <Tree key={i} x={x} base={1330} s={1.25} t={t} seed={90 + i} />)}</Layer></g>;
 const FurmBack: React.FC<{ t: number; cam: Cam2; truckX?: number; broke?: boolean; loot?: boolean; blur?: number }> = ({ t, cam, truckX = 520, broke = true, loot, blur = 0 }) => <g style={blur ? { filter: `blur(${blur}px)` } : undefined}>
   <Layer cam={cam} p={.08}><Sky t={t} /></Layer><Layer cam={cam} p={.18}><Alatau y={720} s={1} /></Layer>
   <Layer cam={cam} p={.45}><Block x={-500} base={1010} w={760} fl={7} col="#a8907a" seed={71} t={t} shops={[{ l1: 'ЭЛЕКТРОНИКА', l2: 'телефон · ноутбук', bg: '#1e3a6a' }, { l1: 'ДӘРІХАНА', l2: 'аптека', bg: '#1e6a4a' }]} />
@@ -271,12 +280,13 @@ const FurmBack: React.FC<{ t: number; cam: Cam2; truckX?: number; broke?: boolea
     {loot && [0, 1, 2, 3].map(i => { const k = ((t * .45 + i * .25) % 1); const x = lerp(390, truckX - 140, k); return <g key={i}><Fig who={(['thief', 'c2', 'g3', 'c4'] as const)[i]} x={x} y={1060} s={.15} t={t} walk={1} seed={i + 20} arms={[{ hand: [-80, 280], pose: 'open_palm', hint: [-1, .3] }, { hand: [80, 280], pose: 'open_palm', hint: [1, .3] }]} />
       <rect x={x - 26} y={1060 - 126} width={52} height={40} fill="#b8946a" stroke="#6a4a2a" strokeWidth={3} /></g>; })}</Layer>
   <Layer cam={cam} p={.7}><Curb y={1080} /><Road y0={1100} y1={1290} lanes={2} zebra={[430, 650]} /></Layer>
-  <Layer cam={cam} p={1}><Aryk y={1296} /><Pave y0={1334} y1={2400} />{[-60, 900].map((x, i) => <Tree key={i} x={x} base={1330} s={1.25} t={t} seed={90 + i} />)}</Layer>
+  <Layer cam={cam} p={1}><Aryk y={1296} /><Pave y0={1334} y1={2400} /></Layer>
 </g>;
 export const Rob3: React.FC<ShotP> = ({ t, T }) => { const a7 = vo('a7', T, t); const cam: Cam2 = { x: lerp(-40, 40, t / 3.1), z: lerp(1.3, 1.38, t / 3.1), y: 80 };
   return <Shot t={t} id="rb"><FurmBack t={t} cam={cam} loot />
     <Layer cam={cam} p={.3}><Flashers t={t} x={-160} y={1000} o={.9} r0={360} /></Layer>
     <Layer cam={cam} p={1}><AddrSign x={640} y={960} s={.8} kz="Назарбаев даңғылы" ru="проспект Назарбаева" /><rect x={760} y={1052} width={10} height={290} fill="#3a3c44" /></Layer>
+    <FurmNear t={t} cam={cam} />
     <Fore cam={cam}><Pool x={300} y={2050} w={380} o={.5} />
       <Fig who="dias" x={90} y={2180} s={.84} t={t} look={[.4, -.1]} seed={3} dark={.8} />
       <Fig who="alik" x={350} y={2120} s={.84} t={t} talk={tk('alik', T)} expr="focus" torch={1} look={[.4, -.1]} seed={1} arms={t > a7 - .3 ? [{ hand: [-210, -260], pose: 'open_palm', hint: [-1, .1] }, { hand: [96, 545], pose: 'relaxed' }] : undefined} />
@@ -290,12 +300,14 @@ export const Babu3: React.FC<ShotP> = ({ t, T }) => { const bb = vo('bb1', T, t)
       <Fig who="babu" x={560} y={1500} s={.36} t={t} expr="shock" talk={tk('babu', T)} lean={fall * -14} seed={1} arms={[{ hand: [-120 - fall * 60, 120 - fall * 80], pose: 'open_palm', hint: [-1, -.2] }, { hand: [90, 520], pose: 'relaxed' }]} />
       <ellipse cx={tx} cy={1512} rx={60} ry={10} fill="#000" opacity={.4} />
       <Fig who="thief" x={tx} y={1510} s={.37} t={t} walk={1} run seed={2} arms={[{ hand: [-80, 300], pose: 'fist', hint: [-1, .3], item: <rect x={-30} y={0} width={60} height={50} rx={8} fill="#5a2a3a" /> }, { hand: [80, 520], pose: 'relaxed' }]} /></Layer>
+    <FurmNear t={t} cam={cam} />
     <Fore cam={cam} k={.5}>
       <Fig who="beka" x={800} y={2260} s={.9} t={t} back seed={4} dark={.85} />
       <Fig who="dias" x={300} y={2220} s={.94} t={t} back talk={tk('dias', T)} look={[.2, -.2]} seed={3} dark={.8} arms={t > bb + .8 ? [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [330, -160], pose: 'point_side', hint: [1, -.3] }] : undefined} /></Fore></Shot>; };
 // все четверо бегом по зебре (профиль), «Через дорогу — бегом!»
 export const Run3: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: lerp(-60, 140, t / 1.8), z: 1.7, y: 300 };
   return <Shot t={t} id="ru"><FurmBack t={t} cam={cam} truckX={-900} broke={false} blur={2} />
+    <FurmNear t={t} cam={cam} blur={2} />
     <Fore cam={cam} k={.3}>{(['dias', 'alik', 'beka', 'alish'] as const).map((w, i) => <Fig key={w} who={w} x={lerp(380, 900, t / 1.8) - i * 190} y={1900 + (i % 2) * 60} s={.6} t={t * 1.6} m="walk" yaw={80} talk={tk(w, T)} outfit={undefined} torch={w === 'alik' ? 1 : 0} seed={i} look={[.7, 0]} />)}</Fore>
     <Leaves t={t} n={8} /></Shot>; };
 // самосвал вылетает с Фурманова: сносит машины, разворачивается на тротуар — анфас, фары растут на весь кадр
@@ -320,7 +332,7 @@ export const CabInside: React.FC<{ t: number; yank: number; blink: number }> = (
   </g>; };
 const cabYank = (t: number) => Math.sin(t * 7) * ease(t, .3, .8);
 const cabBlink = (t: number) => (Math.sin(t * 19) > .2 ? 1 : .25) * ease(t, .2, .5);
-export const TruckFront: React.FC<{ t: number; sx?: number }> = ({ t, sx = 1 }) => <g transform={`scale(${sx},1)`}>
+export const TruckFront: React.FC<{ t: number; sx?: number }> = ({ t, sx = 1 }) => <g transform={`scale(${sx},1)`}><Foot n="truck" x={0} y={50} />
   {/* козырёк кузова над кабиной + сам кузов за ней */}
   <rect x={-330} y={-760} width={660} height={60} fill={BODY} /><rect x={-330} y={-712} width={660} height={12} fill={BODY_D} /><rect x={-310} y={-700} width={620} height={30} fill="#2a2a2a" />
   {/* кабина */}
@@ -361,6 +373,7 @@ export const Truck3: React.FC<ShotP> = ({ t }) => { const cam: Cam2 = { z: 1.15,
         const x = 380 + Math.cos(an) * v * q, y = 1190 + Math.sin(an) * v * q + 300 * q * q; return <line key={i} x1={x} y1={y} x2={x - Math.cos(an) * 18} y2={y - Math.sin(an) * 18} stroke="#ffd27a" strokeWidth={4} strokeLinecap="round" opacity={q > 0 && q < 1 ? 1 - q : 0} />; })}
       {[0, 1].map(i => <Fig key={i} who={(['g3', 'c4'] as const)[i]} x={lerp(700 + i * 120, 980 + i * 150, ease(t, .3, 1.6))} y={1076 + i * 4} s={.2} t={t} walk={1} run seed={30 + i} expr="shock" />)}
       {turn < 1 && <g opacity={1 - turn}><DumpTruck x={tx0} y={1262} s={.42} t={t} lights={1} sx={1 - turn * .55} /></g>}</Layer>
+    <FurmNear t={t} cam={cam} />
     <Flashers t={t} x={540} y={1020} o={.5} r0={420} />
     {turn > 0 && <g opacity={turn} transform={`translate(540,${fy}) scale(${s})`}><ellipse cx={0} cy={50} rx={380} ry={36} fill="#000" opacity={.6} /><TruckFront t={t} sx={.55 + turn * .45} /></g>}
     <Fore cam={{}}><Fig who="alish" x={830} y={2150} s={.78} t={t} back seed={1} dark={.9} /><Fig who="beka" x={200} y={2200} s={.86} t={t} back seed={2} dark={.9} /></Fore>

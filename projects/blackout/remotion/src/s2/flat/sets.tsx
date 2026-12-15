@@ -31,9 +31,10 @@ export const RoadLayer: React.FC<{ t: number; cam: Cam2; cars: CarSpec[]; zebra?
 // ближний тротуар: арык, плитка, стволы деревьев, табличка на столбе
 export const NearWalk: React.FC<{ t: number; cam: Cam2; sign?: { kz: string; ru: string; no?: string; x: number }; stop?: { x: number; broke: number }; trees?: number[] }> = ({ t, cam, sign, stop, trees = [-60, 700] }) => <Layer cam={cam} p={1}>
   <Aryk y={ABAY.aryk} /><Pave y0={ABAY.near} y1={2400} />
-  {stop && <Stop x={stop.x} base={1440} s={1} broke={stop.broke} t={t} />}
+  {/* по месту на земле: дальше — раньше (деревья 1330 → столб 1340 → остановка 1440); framecheck СЛОЙ 2026-12-15 */}
   {trees.map((x, i) => <Tree key={i} x={x} base={1330} s={1.25} t={t} seed={20 + i} />)}
   {sign && <g><rect x={sign.x + 40} y={980} width={12} height={360} fill="#3a3c44" /><AddrSign x={sign.x} y={900} s={1} kz={sign.kz} ru={sign.ru} no={sign.no} /></g>}
+  {stop && <Stop x={stop.x} base={1440} s={1} broke={stop.broke} t={t} />}
 </Layer>;
 
 // ── ДВОР «Абая 101»: старый алматинский 4-этажный кирпичный дом фронтально, подъезд с козырьком, лавка, «жигули», карагачи ──
