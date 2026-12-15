@@ -107,7 +107,7 @@ export const Stairs3: React.FC<ShotP> = ({ t, T }) => { const ws = vo('ws', T, t
       <circle cx={290} cy={1060} r={240} fill="url(#fWarm)" opacity={.7} />
       {/* женщина у 4-й: трясёт телефоном */}
       {t > ws - 1 && <Fig who="mama" x={960} y={1720} s={.46} t={t} dark={.55} seed={8} talk={tk('woman', T)} expr="worried" look={[-.5, 0]} arms={[{ hand: [-160 + Math.sin(t * 22) * 20, 150], pose: 'phone_grip', item: 'phone', itemOn: 1, hint: [-1, .4], glow: '#dff0ff' }, { hand: [90, 540], pose: 'relaxed' }]} />}
-      {(['alik', 'dias', 'beka', 'alish'] as const).map((w, i) => { const p = walk(i); return <Fig key={w} who={w} x={p.x} y={p.y + 8} s={.5} t={t} walk={1} torch={w === 'alik' ? 1 : 0} phone={w === 'beka' ? -1 : 0} outfit={w === 'dias' ? 'jacket' : undefined} seed={i} dark={.55}
+      {(['alik', 'dias', 'beka', 'alish'] as const).map((w, i) => { const p = walk(i); return <Fig key={w} who={w} x={p.x} y={p.y + 8} s={.5} t={t} walk={1} torch={w === 'alik' ? 1 : 0} phone={w === 'beka' ? -1 : 0} outfit={undefined} seed={i} dark={.55}
         look={[p.x > 600 ? -.4 : .4, .3]} back={false} expr={w === 'alish' ? 'focus' : 'worried'} />; })}
       <rect x={-100} y={0} width={1280} height={2400} fill="#0a0c18" opacity={.3} />
       <circle cx={walk(0).x + 100} cy={walk(0).y - 200} r={420} fill="url(#fCold)" opacity={.45} style={{ mixBlendMode: 'screen' } as any} />

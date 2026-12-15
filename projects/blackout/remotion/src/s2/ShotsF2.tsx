@@ -90,7 +90,7 @@ export const AbayDuck: React.FC<ShotP> = ({ t }) => { const c: Cam = PLATES.abay
 
 // v8 (разбор п.22): герои не пропадают — четверо пробираются через толпу и между машинами (спинами к нам)
 const HERO4: [Who, number][] = [['dias', -260], ['beka', -80], ['alik', 110], ['alish', 290]];
-const heroesAbay = (c: Cam, t: number, z0: number, v: number) => HERO4.map(([w, X], i) => { const Z = z0 + i % 2 * 90 + t * v; return { z: Z, el: <InWorld key={'h4' + w} c={c} who={w} X={X + Math.sin(t * 1.3 + i) * 20} Z={Z} t={t} walk={v > 0 ? 1 : .0001} ph={i * .4} back seed={400 + i} dark={.55} outfit={w === 'dias' ? 'jacket' : undefined} phone={w === 'dias' ? 1 : 0} /> }; });
+const heroesAbay = (c: Cam, t: number, z0: number, v: number) => HERO4.map(([w, X], i) => { const Z = z0 + i % 2 * 90 + t * v; return { z: Z, el: <InWorld key={'h4' + w} c={c} who={w} X={X + Math.sin(t * 1.3 + i) * 20} Z={Z} t={t} walk={v > 0 ? 1 : .0001} ph={i * .4} back seed={400 + i} dark={.55} outfit={undefined} phone={w === 'dias' ? 1 : 0} /> }; });
 // ── хаос на Абая: широкий план (для собак, бегущего, пробки) — толпа мечется, машины ещё едут / уже встали ──
 export const AbayWide: React.FC<ShotP & { stop?: number; extra?: (c: Cam, t: number) => { z: number; el: React.ReactNode }[]; z?: number; zy?: number; tt?: number }> = ({ t, stop = 0, extra, z = 1, zy = 1300, tt = 3 }) => {
   const c: Cam = PLATES.abay.cam(tt); const [hx, hy] = handheld(t, 3, 'aw');

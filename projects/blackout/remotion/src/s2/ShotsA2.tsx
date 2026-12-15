@@ -30,17 +30,17 @@ const StreetBG: React.FC<{ t: number; pan: number }> = ({ t, pan }) => { const c
 const BG_CARS = [{ x0: 80, v: 0, lane: 4, col: '#d8d8dc' }, { x0: 620, v: 0, lane: 4, kind: 'suv', col: '#1e2028' }, { x0: 300, v: 0, lane: 1, kind: 'taxi', col: '#e8e8ec' }, { x0: 900, v: 0, lane: 2, col: '#8a2a2a' }];
 const OTS: Partial<Record<Who, Who>> = { dias: 'beka', beka: 'alik', alik: 'alish', alish: 'dias' };
 // крупный план героя в тёмной кухне, свет телефонов снизу; ots — размытое плечо соседа на переднем плане (глубина)
-export const Close: React.FC<{ t: number; T: number; who: Who; expr: Expr; look?: [number, number]; x?: number; s?: number; bg?: [number, number]; outfit?: 'jacket' | 'base'; arms?: any; lt?: number; hx?: number; push?: number; y?: number; key2?: string; ots?: Who | null; out?: boolean }> =
-  ({ t, T, who, expr, look = [0, 0], x = 500, s = 1.9, bg = [1500, 900], outfit, arms, lt = 0, hx = 0, push = .06, y = 760, key2 = 'cl', ots, out }) => { const [jx, jy] = handheld(t, 3, key2 + who);
+export const Close: React.FC<{ t: number; T: number; who: Who; expr: Expr; look?: [number, number]; x?: number; s?: number; bg?: [number, number]; outfit?: 'jacket' | 'base'; arms?: any; lt?: number; hx?: number; push?: number; y?: number; key2?: string; ots?: Who | null; out?: boolean; bgEl?: React.ReactNode }> =
+  ({ t, T, who, expr, look = [0, 0], x = 500, s = 1.9, bg = [1500, 900], outfit, arms, lt = 0, hx = 0, push = .06, y = 760, key2 = 'cl', ots, out, bgEl }) => { const [jx, jy] = handheld(t, 3, key2 + who);
   const o2 = ots === undefined ? OTS[who] : ots; const side = look[0] > .15 ? -1 : 1; // плечо — с той стороны, куда герой НЕ смотрит… смотрит на соседа
   const px = x + side * -40;
-  return (<AbsoluteFill><Frame2 bg="#03050b"><g transform={`translate(${-jx * 1.5},${-jy})`}>{out ? <StreetBG t={t} pan={bg[0]} /> : <KBG t={t} cx={bg[0]} cy={bg[1]} blur={9} />}</g>
+  return (<AbsoluteFill><Frame2 bg="#03050b"><g transform={`translate(${-jx * 1.5},${-jy})`}>{bgEl ? bgEl : out ? <StreetBG t={t} pan={bg[0]} /> : <KBG t={t} cx={bg[0]} cy={bg[1]} blur={9} />}</g>
     <g transform={`translate(${540 + jx},${760 + jy}) scale(${1 + push * ease(t - lt, 0, 3)}) translate(-540,-760)`}>
       <Person who={who} x={px} y={y} s={s} t={t} hx={hx} expr={expr} talk={tk(who, T)} seed={2} look={look} L={{ dark: out ? .62 : .78 }} rimId="rimCold" outfit={outfit}
         arms={arms || [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} /></g>
     {!out && <PhoneGlow x={540} y={1700} r={900} o={.6} />}
     {out && <><PhoneGlow x={px - 120} y={y + 700} r={760} c="#ffb46a" o={.9} /><rect width={1080} height={1920} fill="#ff9a4a" opacity={.06} style={{ mixBlendMode: 'soft-light' } as any} /></>}
-    {o2 && <g style={{ filter: 'blur(14px)' }} transform={`translate(${jx * 2.2},${jy * 1.5})`}><Person who={o2} x={side > 0 ? 1160 : -80} y={980} s={3.1} t={t} seed={5} backView L={{ dark: .95 }} rimId={out ? 'rimCold' : 'rimWarm'} outfit={o2 === 'dias' ? 'jacket' : undefined} /></g>}
+    {o2 && <g style={{ filter: 'blur(14px)' }} transform={`translate(${jx * 2.2},${jy * 1.5})`}><Person who={o2} x={side > 0 ? 1160 : -80} y={980} s={3.1} t={t} seed={5} backView L={{ dark: .95 }} rimId={out ? 'rimCold' : 'rimWarm'} outfit={undefined} /></g>}
   </Frame2></AbsoluteFill>); };
 
 // ── 1. ХУК: удары → голос из-за двери → дверь открывается, в луче фонаря — Алишер, пар изо рта ──
@@ -258,7 +258,7 @@ export const Escal: React.FC<ShotP> = ({ t }) => { const c: Cam = { x: 0, y: -15
 // ── 8. Алихан: «аварийка на аккумуляторах» → Диас вспоминает лампу в подъезде (вставка из с.1: лампа искрит и гаснет) ──
 export const AlikK: React.FC<ShotP> = ({ t, T }) => { const d2 = VO_AT('d2') - (T - t);
   if (t > d2 - .1 && t < d2 + .55) return <Peep t={2.1 + (t - d2 + .1)} T={T} dur={1} />;
-  if (t >= d2 + .55) return <Close t={t} T={T} who="dias" expr="worried" look={[.4, -.1]} s={1.9} bg={[1200, 900]} outfit="jacket" lt={d2 + .55} key2="dk" />;
+  if (t >= d2 + .55) return <Close t={t} T={T} who="dias" expr="worried" look={[.4, -.1]} s={1.9} bg={[1200, 900]} lt={d2 + .55} key2="dk" />;
   return <Close t={t} T={T} who="alik" expr="focus" look={[-.3, 0]} s={1.9} bg={[1800, 900]} key2="ak" />; };
 
 // ── 9. Алишер сел: «домой не добраться»; Бека кладёт руку на плечо — «доширак ещё есть» ──
@@ -275,7 +275,7 @@ export const Sad: React.FC<ShotP> = ({ t, T }) => { const hand = ease(t, VO_AT('
 
 // ── 10. Телефон Диаса: последняя переписка с Аружан (как в финале с.1) → лицо Диаса в свете экрана ──
 export const PhoneShot: React.FC<ShotP> = ({ t, T }) => { const d3 = VO_AT('d3') - (T - t);
-  if (t >= d3 - .1) return <Close t={t} T={T} who="dias" expr="focus" look={[.1, .35]} s={2.05} y={740} bg={[1600, 800]} outfit="jacket" lt={d3}
+  if (t >= d3 - .1) return <Close t={t} T={T} who="dias" expr="focus" look={[.1, .35]} s={2.05} y={740} bg={[1600, 800]} lt={d3}
     arms={[{ hand: [-70, 470], pose: 'relaxed' }, { hand: [60, 330], pose: 'phone_grip', item: 'phone', wrist: -20, itemOn: 1 }]} key2="dp" />;
   const [hx, hy] = handheld(t, 3, 'ph');
   return (<AbsoluteFill><Frame2 bg="#03050b"><KBG t={t} cx={1600} cy={900} z={1.2} blur={14} /></Frame2>
@@ -292,9 +292,9 @@ export const PhoneShot: React.FC<ShotP> = ({ t, T }) => { const d3 = VO_AT('d3')
 export const Decide: React.FC<ShotP> = ({ t, T }) => { const at = (id: string) => VO_AT(id) - (T - t) - .12;
   if (t < at('d4')) return <Close t={t} T={T} who="alik" expr="worried" look={[.4, 0]} bg={[1800, 900]} s={1.3} y={980} x={400} push={.14} key2="a2" ots={null}
     arms={[{ hand: [-170, 330], pose: 'open_palm', hint: [-1, .2] }, { hand: [96, 545], pose: 'relaxed' }]} />; // v8: общий план — видно комнату
-  if (t < at('b1')) { const j = ease(t, at('d4'), at('d4') + .5); return <Close t={t} T={T} who="dias" expr="focus" look={[-.2, 0]} bg={[1200, 900]} s={2.55} y={600} outfit="jacket" lt={at('d4')} key2="d4"
+  if (t < at('b1')) { const j = ease(t, at('d4'), at('d4') + .5); return <Close t={t} T={T} who="dias" expr="focus" look={[-.2, 0]} bg={[1200, 900]} s={2.55} y={600} lt={at('d4')} key2="d4"
     arms={[{ hand: [lerp(-200, -110, j), lerp(260, 470, j)], pose: 'fist', hint: [-1, .3] }, { hand: [lerp(200, 110, j), lerp(260, 470, j)], pose: 'fist', hint: [1, .3] }]} />; }
-  if (t >= at('d7') && t < at('al6')) return <Close t={t} T={T} who="dias" expr="annoyed" look={[.35, 0]} bg={[1200, 900]} s={2.2} y={640} x={560} outfit="jacket" lt={at('d7')} key2="d7" push={.2}
+  if (t >= at('d7') && t < at('al6')) return <Close t={t} T={T} who="dias" expr="annoyed" look={[.35, 0]} bg={[1200, 900]} s={2.2} y={640} x={560} lt={at('d7')} key2="d7" push={.2}
     arms={[{ hand: [-120, 470], pose: 'fist', hint: [-1, .3] }, { hand: [150, 330], pose: 'point_side', hint: [1, .1] }]} />; // v11: «Поэтому и иду» — жёстко, на Беку
   if (t < at('al6')) return <Close t={t} T={T} who="beka" expr="annoyed" look={[-.3, 0]} bg={[1500, 900]} s={1.75} x={660} hx={.3} lt={at('b1')} key2="b1"
     arms={[{ hand: [-30, 300], pose: 'fist', hint: [-1, .4] }, { hand: [100, 540], pose: 'relaxed' }]} />;

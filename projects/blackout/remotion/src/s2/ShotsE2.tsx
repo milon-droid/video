@@ -19,7 +19,7 @@ const Z: React.FC<{ z: number; x?: number; y?: number; children: React.ReactNode
   <g transform={`translate(${x},${y}) scale(${z}) translate(${-x},${-y})`}>{children}</g>;
 const Grade: React.FC<{ o?: number }> = ({ o = .35 }) => <rect width={1080} height={1920} fill="#0a1236" opacity={o} style={{ mixBlendMode: 'multiply' } as any} />;
 const Vig: React.FC = () => <><defs><radialGradient id="e2vg" cx=".5" cy=".5" r=".75"><stop offset=".55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".75" /></radialGradient></defs><rect width={1080} height={1920} fill="url(#e2vg)" /></>;
-const OUT = (w: Who) => (w === 'dias' ? 'jacket' : undefined) as 'jacket' | undefined;
+const OUT = (w: Who) => (undefined) as 'jacket' | undefined;
 
 // ── НАМЁК: взгляд Нурсултана бегает → вставка: в кармане грязной куртки — свёрток, рука заталкивает его глубже ──
 export const Hint: React.FC<ShotP> = ({ t, T }) => {

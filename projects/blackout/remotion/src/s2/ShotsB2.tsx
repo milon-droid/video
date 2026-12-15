@@ -21,7 +21,7 @@ import { Facade3, Front3, Haze } from './city3';
 import { Close } from './ShotsA2';
 
 const HEROES: [Who, number][] = [['dias', -150], ['beka', -40], ['alik', 75], ['alish', 190]];
-const OUT = (w: Who) => (w === 'dias' ? 'jacket' : undefined) as any;
+const OUT = (w: Who) => (undefined) as any;
 
 // ── 13. ЛЕСТНИЦА (v2): подъезд-сталинка в перспективе — пролёт уходит вниз, стены «зелёная панель + побелка», деревянные перила,
 // внизу в пролёте — перила нижних этажей (глубина вниз), окно с луной на площадке, у соседки за дверью свеча. Четверо спускаются с фонариками.
@@ -159,7 +159,7 @@ export const Taxi: React.FC<ShotP> = ({ t, T }) => { const d5 = VO_AT('d5') - (T
     <Car c={c} X={-200} Z={2400} col="#2a2a30" t={t} id="tx" front={false} brake={1} />
     <Car c={c} X={330} Z={1000 + gone * 1800} col="#f0f0ea" taxi t={t} id="tx" front={false} brake={gone > 0 ? 0 : 1} inside="g2" />
     {inside && gone < .05 && (() => { const [x, y, k] = P(c)(330, -120, 1440); return <g><circle cx={x} cy={y} r={20 * k} fill="#8a6a50" /><path d={`M${x - 26 * k},${y - 10 * k} Q${x},${y - 34 * k} ${x + 26 * k},${y - 10 * k}`} fill="#d8d8d4" /></g>; })()}
-    <InWorld c={c} who="dias" X={lerp(0, 170, run)} Z={lerp(330, 720, run)} t={t} walk={run < 1 ? 1.2 : 0} sp={3} back dark={.7} outfit="jacket" seed={1}
+    <InWorld c={c} who="dias" X={lerp(0, 170, run)} Z={lerp(330, 720, run)} t={t} walk={run < 1 ? 1.2 : 0} sp={3} back dark={.7} seed={1}
       arms={run >= 1 ? [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [150, 160 + (t > d5 - .2 && t < d5 + .3 ? Math.sin(t * 40) * 20 : 0)], pose: 'fist', hint: [1, -.2] }] : undefined} />
   </Street3D></g></Frame2></AbsoluteFill>); };
 

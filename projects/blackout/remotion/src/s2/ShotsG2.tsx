@@ -8,7 +8,7 @@ import { Bundle, Blood } from './F2';
 import { ease, lerp, clamp } from './kit';
 
 // фонарик в кулаке: корпус + луч, включается щелчком в момент on
-const TorchItem: React.FC<{ on: number }> = ({ on }) => <g>
+export const TorchItem: React.FC<{ on: number }> = ({ on }) => <g>
   <rect x={-16} y={-70} width={32} height={120} rx={8} fill="#2a2c32" stroke="#4a4e58" strokeWidth={3} />
   <rect x={-22} y={-86} width={44} height={22} rx={6} fill="#3a3e48" />
   {on > 0 && <><ellipse cx={0} cy={-90} rx={18} ry={8} fill="#fff8e0" opacity={on} />
@@ -33,7 +33,7 @@ export const Prep: React.FC<ShotP> = ({ t, T }) => { const b8 = VO_AT('b8') - (T
     arms={[{ hand: [170, 230], pose: 'fist', hint: [1, .5], item: <TorchItem on={on} />, itemUpright: true }, { hand: [-96, 545], pose: 'relaxed' }]} />; }
   if (t < cuts[2]) return <Close t={t - cuts[1]} T={T} who="beka" expr="worried" look={[-.3, .25]} s={2.35} y={620} x={540} push={.15} key2="p2" ots={null}
     arms={[{ hand: [-90, 540], pose: 'relaxed' }, { hand: [175, 60], pose: 'phone_grip', item: 'phone', itemOn: 1, hint: [1, .6] }]} />;
-  if (t < cuts[3]) return <Close t={t - cuts[2]} T={T} who="dias" expr="sad" look={[.1, .5]} s={2.3} y={600} outfit="jacket" push={.2} key2="p3" ots={null}
+  if (t < cuts[3]) return <Close t={t - cuts[2]} T={T} who="dias" expr="sad" look={[.1, .5]} s={2.3} y={600} push={.2} key2="p3" ots={null}
     arms={[{ hand: [40, 330], pose: 'phone_grip', item: 'phoneScreen', itemOn: 1, hint: [1, .5] }, { hand: [-96, 545], pose: 'relaxed' }]} />;
   const z = ease(t - cuts[3], 0, .5);
   return <Close t={t - cuts[3]} T={T} who="alish" expr="annoyed" look={[-.4, 0]} s={2.3} y={600} push={.25} key2="p4" ots={null}

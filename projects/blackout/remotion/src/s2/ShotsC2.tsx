@@ -14,7 +14,7 @@ import { MapShot2 } from './Map2';
 import { Depth, Freeze, Truck } from './ShotsB2';
 import { PlateImg } from './sets2';
 
-const OUT = (w: Who) => (w === 'dias' ? 'jacket' : undefined) as any;
+const OUT = (w: Who) => (undefined) as any;
 const Glow: React.FC<{ x: number; y: number; r: number; col: string; o: number }> = ({ x, y, r, col, o }) => <circle cx={x} cy={y} r={r} fill={col} opacity={o} style={{ filter: `blur(${Math.max(4, r * .35)}px)`, mixBlendMode: 'screen' } as any} />;
 // экран телефона в руке прохожего: светится, освещает лицо снизу
 const PhoneUp: React.FC<{ c: Cam; X: number; Z: number; h?: number }> = ({ c, X, Z, h = -175 }) => { const [x, y, k] = P(c)(X, h, Z); if (k <= 0) return null;
@@ -79,7 +79,7 @@ export const Rob: React.FC<ShotP> = ({ t, T }) => { const c = PLATES.rob.cam(t);
 
 // ── через дорогу: молодой вырывает сумку у бабушки; герои (спиной, на переднем плане) замечают — Диас кричит ──
 export const Babu: React.FC<ShotP> = ({ t, T }) => { const d6 = VO_AT('d6') - (T - t) - .1;
-  if (t >= d6) return <Close t={t} T={T} who="dias" expr="shock" look={[.6, -.1]} s={1.95} bg={[1500, 900]} outfit="jacket" lt={d6} key2="bbd" out
+  if (t >= d6) return <Close t={t} T={T} who="dias" expr="shock" look={[.6, -.1]} s={1.95} bg={[1500, 900]} lt={d6} key2="bbd" out
     arms={[{ hand: [-90, 540], pose: 'relaxed' }, { hand: [300, 120], pose: 'point_side', hint: [1, -.3] }]} />;
   const c = PLATES.babu.cam(t); const [BX, BZ] = loc(A_BB, ...BABU_XZ); const yank = ease(t, .25, .5), run = ease(t, .7, 2.4), fall = ease(t, .45, .8);
   const bag = (X: number, Z: number) => { const [x, y, k] = P(c)(X, -85, Z); return <g><rect x={x - 16 * k} y={y - 12 * k} width={32 * k} height={26 * k} rx={4 * k} fill="#7a2a2a" /><path d={`M${x - 10 * k},${y - 12 * k} Q${x},${y - 34 * k} ${x + 10 * k},${y - 12 * k}`} stroke="#3a1414" strokeWidth={3 * k} fill="none" /></g>; };
@@ -139,5 +139,5 @@ export const DCall: React.FC<ShotP> = ({ t }) => { const [hx, hy] = handheld(t, 
 const CUTS: [number, number, Who | null][] = [[0, .8, null], [.8, 1.15, 'dias'], [1.15, 1.85, null], [1.85, 2.15, 'beka'], [2.15, 2.6, null], [2.6, 2.85, 'alish'], [2.85, 9, null]];
 export const TruckCut: React.FC<ShotP> = ({ t, T, dur }) => { const [, , w] = CUTS.find(([a, b]) => t >= a && t < b) || CUTS[0]; const L = clamp(t / 3.2);
   if (!w) return <Truck t={t} T={T} dur={dur} />;
-  return (<AbsoluteFill><Close t={t} T={T} who={w} expr="shock" look={[0, -.1]} s={2.1} bg={[1500, 900]} outfit={w === 'dias' ? 'jacket' : undefined} key2="tc" out ots={null} />
+  return (<AbsoluteFill><Close t={t} T={T} who={w} expr="shock" look={[0, -.1]} s={2.1} bg={[1500, 900]} outfit={undefined} key2="tc" out ots={null} />
     <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 35%, rgba(255,246,220,${.12 + L * .33}) 0%, rgba(255,240,200,${.05 + L * .15}) 45%, rgba(0,0,0,0) 80%)`, mixBlendMode: 'screen' }} /></AbsoluteFill>); };

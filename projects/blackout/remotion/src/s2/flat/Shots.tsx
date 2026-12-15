@@ -46,7 +46,7 @@ const Leaves: React.FC<{ t: number; n?: number }> = ({ t, n = 10 }) => <g>{Array
 export const Exit2: React.FC<ShotP> = ({ t }) => { const cam: Cam2 = { x: lerp(-20, 20, t / 2), z: 1.12, y: 40 };
   return <Shot t={t} id="ex"><YardSet t={t} cam={cam} door={1} />
     <Fore cam={cam} k={1}>{(['alik', 'dias', 'beka', 'alish'] as const).map((w, i) => { const k = clamp(t / 2 + .25 - i * .14); const x = 540 + lerp(0, -330 + i * 210, k), y = lerp(1250, 1700 + (i % 2) * 60, k * k), s = lerp(.24, .5, k * k);
-      return k > 0 ? <g key={w}>{w === 'alik' && <Pool x={x + 120} y={y + 40} w={300} o={.55} />}<Fig who={w} x={x} y={y} s={s} t={t} walk={1} torch={w === 'alik' ? 1 : 0} phone={w === 'beka' ? 1 : 0} outfit={w === 'dias' ? 'jacket' : undefined} seed={i} look={[w === 'alish' ? -.5 : .1, 0]} /></g> : null; }).reverse()}</Fore>
+      return k > 0 ? <g key={w}>{w === 'alik' && <Pool x={x + 120} y={y + 40} w={300} o={.55} />}<Fig who={w} x={x} y={y} s={s} t={t} walk={1} torch={w === 'alik' ? 1 : 0} phone={w === 'beka' ? 1 : 0} outfit={undefined} seed={i} look={[w === 'alish' ? -.5 : .1, 0]} /></g> : null; }).reverse()}</Fore>
     <FgTrunk x={30} w={150} />
     <Leaves t={t} n={6} />
   </Shot>; };
@@ -55,7 +55,7 @@ export const Yard2: React.FC<ShotP> = ({ t, T }) => { const roar = vo('n5', T, t
   const up = ease(t, roar, roar + .5);
   return <Shot t={t} id="yd" sh={[sx, sy]}><YardSet t={t} cam={cam} />
     <Layer cam={cam} p={.12}>{JET(t, roar)}</Layer>
-    <Fore cam={cam}>{(['beka', 'alik', 'dias', 'alish'] as const).map((w, i) => <Fig key={w} who={w} x={150 + i * 260} y={2020 + (i % 2) * 50} s={.78} t={t} back look={[0, lerp(0, -.8, up)]} torch={w === 'alik' ? 1 : 0} outfit={w === 'dias' ? 'jacket' : undefined} seed={i} dark={.8}
+    <Fore cam={cam}>{(['beka', 'alik', 'dias', 'alish'] as const).map((w, i) => <Fig key={w} who={w} x={150 + i * 260} y={2020 + (i % 2) * 50} s={.78} t={t} back look={[0, lerp(0, -.8, up)]} torch={w === 'alik' ? 1 : 0} outfit={undefined} seed={i} dark={.8}
       arms={w === 'beka' && up > .5 ? [{ hand: [-60, 120], pose: 'open_palm', hint: [-1, .5] }, { hand: [96, 545], pose: 'relaxed' }] : undefined} />)}</Fore>
   </Shot>; };
 
@@ -76,7 +76,7 @@ export const Duck3: React.FC<ShotP> = ({ t }) => { const [sx, sy] = shake(t, 0, 
       <Pool x={300} y={1960} w={380} o={.5} />
       <Fig who="alik" x={250} y={1980} s={.62} t={t} pose="crouch" expr="shock" look={[.3, -.4]} torch={1} seed={1} />
       <Fig who="beka" x={480} y={2060} s={.78} t={t} expr="shock" look={[-.2, .3]} lean={-10} seed={2} arms={[{ hand: [-40, 60], pose: 'fist', hint: [-1, .3] }, { hand: [40, 60], pose: 'fist', hint: [1, .3] }]} />
-      <Fig who="dias" x={640} y={2080} s={.8} t={t} expr="shock" outfit="jacket" lean={-14} look={[-.5, .2]} seed={3} arms={[{ hand: [-190, 0], pose: 'open_palm', view: 'back', hint: [-1, -.5] }, { hand: [96, 545], pose: 'relaxed' }]} />
+      <Fig who="dias" x={640} y={2080} s={.8} t={t} expr="shock" lean={-14} look={[-.5, .2]} seed={3} arms={[{ hand: [-190, 0], pose: 'open_palm', view: 'back', hint: [-1, -.5] }, { hand: [96, 545], pose: 'relaxed' }]} />
       <Fig who="alish" x={900} y={2040} s={.8} t={t} expr="focus" look={[0, -.85]} seed={4} arms={[{ hand: [-30, 330], pose: 'fist', hint: [-1, .5] }, { hand: [96, 545], pose: 'relaxed' }]} />
       {Array.from({ length: 22 }, (_, i) => { const k = (t * 1.3 + i / 22) % 1; return <path key={i} d={`M${120 + (i * 53) % 860},${700 + k * 1100} l10,-16 l10,18z`} fill="#bcd0f0" opacity={.7 * (1 - k)} />; })}</Fore>
   </Shot>; };
@@ -94,7 +94,7 @@ export const Dogs3: React.FC<ShotP> = ({ t }) => { const cam: Cam2 = { x: lerp(-
 export const Cats3: React.FC<ShotP> = ({ t }) => { const trip = ease(t, .5, .8), back = ease(t, .9, 1.4); const cam: Cam2 = { x: lerp(-40, 40, t / 2), z: 1.5, y: 260 };
   return <Shot t={t} id="ct"><AbayAll t={t} cam={cam} blur={3} />
     <Fore cam={cam}><Pool x={600} y={1950} w={360} o={.55} />
-      <Fig who="dias" x={230} y={2000} s={.72} t={t} walk={1} outfit="jacket" seed={2} look={[.5, .2]} />
+      <Fig who="dias" x={230} y={2000} s={.72} t={t} walk={1} seed={2} look={[.5, .2]} />
       <Fig who="alik" x={620} y={2040} s={.78} t={t} walk={1 - trip * .8} torch={1} lean={trip * 22 - back * 20} expr={trip > .5 && back < .8 ? 'shock' : 'focus'} look={[0, .5]} seed={1} />
       <Cat x={lerp(420, 860, t / 2)} y={1960} s={1.5} t={t} /></Fore>
   </Shot>; };
@@ -104,7 +104,7 @@ export const Runner3: React.FC<ShotP> = ({ t, T }) => { const d9 = vo('d9', T, t
   return <Shot t={t} id="rn"><AbayAll t={t} cam={cam} blur={3} />
     <Fore cam={cam}>
       <Fig who="c1" x={lerp(-200, 1300, t / 1.3)} y={1760} s={.5} t={t} walk={1} run look={[-.6, 0]} seed={3} />
-      <Fig who="dias" x={170} y={2080} s={.8} t={t} outfit="jacket" expr="annoyed" talk={tk('dias', T)} look={[.5, 0]} seed={6} />
+      <Fig who="dias" x={170} y={2080} s={.8} t={t} expr="annoyed" talk={tk('dias', T)} look={[.5, 0]} seed={6} />
       {crouch && <Pool x={560} y={1960} w={300} o={.5} />}
       <Fig who="kid" x={660} y={1960} s={.56} t={t} expr="sad" talk={tk('kid', T)} look={[-.2, .2]} seed={4} arms={[{ hand: [-30, 300], pose: 'fist', hint: [-1, .6] }, { hand: [30, 300], pose: 'fist', hint: [1, .6] }]} />
       <Fig who="beka" x={crouch ? 470 : lerp(330, 470, clamp(t / Math.max(.1, d9)))} y={2000} s={.74} t={t} pose={crouch ? 'crouch' : undefined} walk={crouch ? 0 : 1} expr="worried" talk={tk('beka', T)} look={[.5, .2]} seed={5}
@@ -182,7 +182,7 @@ export const Trolley3: React.FC<ShotP> = ({ t, T }) => { const cd = vo('cd', T, 
     <Layer cam={cam} p={1}><Fig who="thief" x={lerp(150, 1250, clamp((t - .3) / 3))} y={1560} s={.32} t={t} walk={1} run look={[-.6, 0]} seed={4} />
       <Fig who="cond" x={lerp(0, 1050, clamp((t - .6) / 3.4))} y={1590} s={.33} t={t} walk={1} run talk={tk('cond', T)} expr="annoyed" seed={5} arms={[{ hand: [-80, 300], pose: 'fist', hint: [-1, .4] }, { hand: [220, 40], pose: 'point_side', hint: [1, -.2] }]} /></Layer>
     <Fore cam={cam}><Fig who="beka" x={300} y={2100} s={.78} t={t} m={t > cd + 1 ? 'laugh' : undefined} yaw={30} look={[.5, 0]} seed={6} dark={.8} />
-      <Fig who="dias" x={80} y={2160} s={.82} t={t} outfit="jacket" look={[.6, 0]} seed={7} dark={.85} /></Fore></Shot>; };
+      <Fig who="dias" x={80} y={2160} s={.82} t={t} look={[.6, 0]} seed={7} dark={.85} /></Fore></Shot>; };
 // быстрая тройка: терминал, чайник, арбуз
 export const Term3: React.FC<ShotP> = ({ t }) => { const tap = [.25, 1.05, 1.85].some(a => t > a && t < a + .2); const cam: Cam2 = { z: lerp(1, 1.05, t / 2) };
   return <Shot t={t} id="tm"><Layer cam={cam} p={.5}><rect x={-200} y={-200} width={1480} height={2400} fill="#15161e" />
@@ -216,14 +216,14 @@ export const Traffic3: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: 
       <Fig who="alish" x={720} y={2060} s={.72} t={t} look={[-.4, 0]} seed={4} dark={.8} />
       <Fig who="beka" x={530} y={2100} s={.76} t={t} look={[-.4, -.1]} seed={2} />
       <Fig who="alik" x={300} y={2130} s={.84} t={t} talk={tk('alik', T)} expr="focus" torch={1} seed={1} arms={[{ hand: [-90, 540], pose: 'relaxed' }, { hand: [300, 60], pose: 'point_side', hint: [1, -.2] }]} />
-      <Fig who="dias" x={90} y={2160} s={.82} t={t} outfit="jacket" look={[.4, 0]} seed={3} /></Fore></Shot>; };
+      <Fig who="dias" x={90} y={2160} s={.82} t={t} look={[.4, 0]} seed={3} /></Fore></Shot>; };
 
 // ── ПЕРЕКРЁСТОК АБАЯ / НАЗАРБАЕВА (в народе Фурманова): зебра, такси тормозит в метре от Беки, таксист орёт, радио про Атырау ──
 export const Cross3: React.FC<ShotP> = ({ t, T }) => { const m1 = vo('m1', T, t), b3 = vo('b3', T, t), rd = vo('rd', T, t); const [sx, sy] = shake(t, .15, .4, 10);
   const wide = t < m1 - .1; const cam: Cam2 = wide ? { x: 0, z: 1.15, y: 0 } : { x: 120, z: lerp(1.7, 1.85, ease(t, rd, rd + 3)), y: 330 };
   const taxiX = lerp(-700, 300, 1 - Math.pow(1 - clamp(t / .5), 2)); const radio = t > rd ? .6 + .4 * Math.sin(t * 20) : 0;
   if (wide) return <Shot t={t} id="cx" sh={[sx, sy]}><AbayAll t={t} cam={cam} cars={[{ x0: taxiX, v: 0, lane: 4, kind: 'taxi', col: '#e8e8ec' }]} zebra={[430, 650]} tl={[330, 940]} crowd={5} sign={{ x: 60, kz: 'Назарбаев даңғылы', ru: 'проспект Назарбаева' }} />
-    <Layer cam={cam} p={.7}>{(['alik', 'beka', 'dias', 'alish'] as const).map((w, i) => <Fig key={w} who={w} x={470 + i * 50} y={1170 + i * 24} s={.17} t={t} walk={1 - clamp(t * 2)} torch={w === 'alik' ? 1 : 0} seed={i} outfit={w === 'dias' ? 'jacket' : undefined} />)}</Layer></Shot>;
+    <Layer cam={cam} p={.7}>{(['alik', 'beka', 'dias', 'alish'] as const).map((w, i) => <Fig key={w} who={w} x={470 + i * 50} y={1170 + i * 24} s={.17} t={t} walk={1 - clamp(t * 2)} torch={w === 'alik' ? 1 : 0} seed={i} outfit={undefined} />)}</Layer></Shot>;
   return <Shot t={t} id="cx" sh={[sx, sy]}><AbayAll t={t} cam={cam} cars={[]} zebra={[430, 650]} tl={[330, 940]} crowd={4} blur={3} />
     <Fore cam={cam} k={.6}>
       <TLight x={170} base={1150} s={1.5} hang={120} />
@@ -231,7 +231,7 @@ export const Cross3: React.FC<ShotP> = ({ t, T }) => { const m1 = vo('m1', T, t)
       <Car x={330} y={1760} s={1.4} dir={1} kind="taxi" col="#e8e8ec" t={t} brake={1} beam={.5} driver="drv" talk={tk('drv', T)} dlook={[.6, 0]} />
       {radio > 0 && <circle cx={420} cy={1560} r={160} fill="url(#fWarm)" opacity={radio * .55} />}
       <Fig who="beka" x={760} y={1990} s={.78} t={t} talk={tk('beka', T)} expr={t > rd + 1 ? 'sad' : 'annoyed'} look={[-.6, 0]} seed={1} arms={t > b3 - .2 && t < rd + .6 ? [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [-250, -300], pose: 'point_up', hint: [-1, .3] }] : undefined} />
-      <Fig who="dias" x={960} y={2060} s={.82} t={t} outfit="jacket" look={[-.5, 0]} seed={2} arms={t > rd + 2.4 ? [{ hand: [-260, 160], pose: 'open_palm', hint: [-1, .3] }, { hand: [96, 545], pose: 'relaxed' }] : undefined} />
+      <Fig who="dias" x={960} y={2060} s={.82} t={t} look={[-.5, 0]} seed={2} arms={t > rd + 2.4 ? [{ hand: [-260, 160], pose: 'open_palm', hint: [-1, .3] }, { hand: [96, 545], pose: 'relaxed' }] : undefined} />
     </Fore></Shot>; };
 
 // ── НАЗАРБАЕВА (Фурманова): разбита витрина, выносят коробки, задом стоит самосвал; вдали мигалки; «Полиция! Сюда!» ──
@@ -278,7 +278,7 @@ export const Rob3: React.FC<ShotP> = ({ t, T }) => { const a7 = vo('a7', T, t); 
     <Layer cam={cam} p={.3}><Flashers t={t} x={-160} y={1000} o={.9} r0={360} /></Layer>
     <Layer cam={cam} p={1}><AddrSign x={640} y={960} s={.8} kz="Назарбаев даңғылы" ru="проспект Назарбаева" /><rect x={760} y={1052} width={10} height={290} fill="#3a3c44" /></Layer>
     <Fore cam={cam}><Pool x={300} y={2050} w={380} o={.5} />
-      <Fig who="dias" x={90} y={2180} s={.84} t={t} outfit="jacket" look={[.4, -.1]} seed={3} dark={.8} />
+      <Fig who="dias" x={90} y={2180} s={.84} t={t} look={[.4, -.1]} seed={3} dark={.8} />
       <Fig who="alik" x={350} y={2120} s={.84} t={t} talk={tk('alik', T)} expr="focus" torch={1} look={[.4, -.1]} seed={1} arms={t > a7 - .3 ? [{ hand: [-210, -260], pose: 'open_palm', hint: [-1, .1] }, { hand: [96, 545], pose: 'relaxed' }] : undefined} />
       <Fig who="alish" x={640} y={2140} s={.82} t={t} look={[-.5, 0]} expr={t > a7 ? 'annoyed' : 'focus'} seed={2} /><FgTrunk x={1070} kind="post" w={80} /><Fig who="beka" x={900} y={2170} s={.82} t={t} look={[-.5, -.1]} seed={4} /></Fore></Shot>; };
 // бабушку грабят через дорогу; Диас кричит «Держи его!»
@@ -292,11 +292,11 @@ export const Babu3: React.FC<ShotP> = ({ t, T }) => { const bb = vo('bb1', T, t)
       <Fig who="thief" x={tx} y={1510} s={.37} t={t} walk={1} run seed={2} arms={[{ hand: [-80, 300], pose: 'fist', hint: [-1, .3], item: <rect x={-30} y={0} width={60} height={50} rx={8} fill="#5a2a3a" /> }, { hand: [80, 520], pose: 'relaxed' }]} /></Layer>
     <Fore cam={cam} k={.5}>
       <Fig who="beka" x={800} y={2260} s={.9} t={t} back seed={4} dark={.85} />
-      <Fig who="dias" x={300} y={2220} s={.94} t={t} back talk={tk('dias', T)} outfit="jacket" look={[.2, -.2]} seed={3} dark={.8} arms={t > bb + .8 ? [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [330, -160], pose: 'point_side', hint: [1, -.3] }] : undefined} /></Fore></Shot>; };
+      <Fig who="dias" x={300} y={2220} s={.94} t={t} back talk={tk('dias', T)} look={[.2, -.2]} seed={3} dark={.8} arms={t > bb + .8 ? [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [330, -160], pose: 'point_side', hint: [1, -.3] }] : undefined} /></Fore></Shot>; };
 // все четверо бегом по зебре (профиль), «Через дорогу — бегом!»
 export const Run3: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: lerp(-60, 140, t / 1.8), z: 1.7, y: 300 };
   return <Shot t={t} id="ru"><FurmBack t={t} cam={cam} truckX={-900} broke={false} blur={2} />
-    <Fore cam={cam} k={.3}>{(['dias', 'alik', 'beka', 'alish'] as const).map((w, i) => <Fig key={w} who={w} x={lerp(380, 900, t / 1.8) - i * 190} y={1900 + (i % 2) * 60} s={.6} t={t * 1.6} m="walk" yaw={80} talk={tk(w, T)} outfit={w === 'dias' ? 'jacket' : undefined} torch={w === 'alik' ? 1 : 0} seed={i} look={[.7, 0]} />)}</Fore>
+    <Fore cam={cam} k={.3}>{(['dias', 'alik', 'beka', 'alish'] as const).map((w, i) => <Fig key={w} who={w} x={lerp(380, 900, t / 1.8) - i * 190} y={1900 + (i % 2) * 60} s={.6} t={t * 1.6} m="walk" yaw={80} talk={tk(w, T)} outfit={undefined} torch={w === 'alik' ? 1 : 0} seed={i} look={[.7, 0]} />)}</Fore>
     <Leaves t={t} n={8} /></Shot>; };
 // самосвал вылетает с Фурманова: сносит машины, разворачивается на тротуар — анфас, фары растут на весь кадр
 // v14d: ОДНА внутренность кабины на оба плана (общий анфас и крупный через лобовое) — в единицах TruckFront.

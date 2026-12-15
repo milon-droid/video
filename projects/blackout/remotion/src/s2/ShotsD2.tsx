@@ -12,7 +12,7 @@ import { PLATES } from './plates';
 import { Close, Hook2 } from './ShotsA2';
 import { Depth, Truck } from './ShotsB2';
 
-const OUT = (w: Who) => (w === 'dias' ? 'jacket' : undefined) as 'jacket' | undefined;
+const OUT = (w: Who) => (undefined) as 'jacket' | undefined;
 
 // ── 1. СТУК + РЕКАП: на каждый удар — вспышка кадра с.1, между ударами — тёмная дверь; потом дверь открывается (Hook2) ──
 export const RECAP_AT = [.3, 1.3, 2.3, 3.3, 4.3]; export const RECAP_END = 5.4;
@@ -100,7 +100,7 @@ export const TaxiIn: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld
       {/* рама: стойки, крыша, торпедо */}<path d="M0,0 L1080,0 L1080,320 L0,320Z M0,0 L150,0 L60,1000 L0,1000Z M1080,0 L930,0 L1020,1000 L1080,1000Z" fill="#0b0c10" />
       <path d="M0,880 Q540,820 1080,880 L1080,1920 L0,1920Z" fill="#14151a" /><rect x={420} y={900} width={240} height={70} rx={14} fill="#1c1e24" /><text x={540} y={948} fill="#ffcf3a" fontSize={34} fontWeight={900} textAnchor="middle" fontFamily="JBM">ТАКСИ · 00:00</text>
       {/* боковое окно водителя слева: снаружи — Диас стучит */}<rect x={0} y={330} width={150} height={560} fill="#0e1424" />
-      <g style={{ filter: 'blur(1px)' }} opacity={.9}><Person who="dias" x={60} y={700} s={.95} t={t} expr="worried" talk={false} look={[.6, 0]} seed={1} L={{ dark: .6 }} rimId="rimCold" outfit="jacket"
+      <g style={{ filter: 'blur(1px)' }} opacity={.9}><Person who="dias" x={60} y={700} s={.95} t={t} expr="worried" talk={false} look={[.6, 0]} seed={1} L={{ dark: .6 }} rimId="rimCold"
         arms={[{ hand: [150, 120 + (t < .5 ? Math.sin(t * 40) * 20 : 0)], pose: 'fist', hint: [1, -.2] }, { hand: [-90, 540], pose: 'relaxed' }]} /></g>
     </svg></AbsoluteFill>
     {/* таксист повернулся к окну и орёт; пассажирка справа */}<svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>
