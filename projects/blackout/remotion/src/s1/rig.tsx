@@ -4,6 +4,7 @@
 // Начало координат — центр головы; голова ≈ 230 по высоте при s=1; пояс ≈ y 480; стопы ≈ y 1095 (сидя — ≈ 900).
 import { DB_HAIR, DB_LOR } from './dbhair';
 import React, { useEffect, useId, useRef } from 'react';
+import { getInputProps } from 'remotion';
 import { PROBE, probeLog, effOpacity, rectOf, TextProbe, scanTexts } from '../probe';
 import { blink, clamp, lerp, mix, noise } from '../anim';
 import { ArmRig, ArmSpec } from './arm';
@@ -219,6 +220,12 @@ export const setDiasHv = (n: number) => { DIAS_HV = n; };
 // v16: причёска DiceBear для любого персонажа: 'a:short03' (adventurer, CC BY 4.0) или 'l:variant05' (lorelei, CC0)
 // 2026-12-15: Нурсултан — причёска из библиотеки DiceBear Adventurer short09 (CC BY 4.0), выбор пользователя из 05/08/09/14/16/17, по просьбе «бери из библиотеки с аватарами»
 export const DBH: Partial<Record<string, string>> = { alish: 'a:nshort09', nurK: 'a:nshort09', nurP: 'a:nshort09', nurPb: 'a:nshort09' };
+// 2026-12-15, проба «Бека — это Нурс, а Нурс — это Бека»: меняем местами лицо и причёску (одежда остаётся у роли). Включается inputProps.swapNB
+const FACE = ['skin', 'hair', 'hair2', 'iris', 'sw', 'jaw', 'glasses', 'vline', 'pretty', 'stubble', 'style', 'hairAs'] as const;
+export const swapNB = () => { const b: any = LOOKS.beka, n: any = LOOKS.alish; const fb: any = {}, fn: any = {}; FACE.forEach((k) => { fb[k] = b[k]; fn[k] = n[k]; });
+  for (const w of ['alish', 'nurP', 'nurPb'] as Who[]) { const o: any = LOOKS[w]; FACE.forEach((k) => { o[k] = fb[k]; }); o.hairAs = 'beka'; delete (DBH as any)[w]; }
+  FACE.forEach((k) => { b[k] = fn[k]; }); b.hairAs = undefined; DBH.beka = 'a:nshort09'; };
+try { if ((getInputProps() as any)?.swapNB) swapNB(); } catch { /* студия без props */ }
 // линия кончиков прядей: точки [x,y], y больше — кончик
 const tipLine = (pts: number[][], o: number) => { let d = ''; for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; const tip = y1 > y0; d += ` Q${(x0 + x1) / 2 + (tip ? 5 : -2) + o},${(y0 + y1) / 2 + (tip ? 5 : -3)} ${x1 + (i < pts.length - 1 ? o : 0)},${y1}`; } return d; };
 // ── v16: «волосы как у корейцев — опрятные»: новый способ — купол с объёмным градиентом, блик-кольцо (angel ring) по макушке,

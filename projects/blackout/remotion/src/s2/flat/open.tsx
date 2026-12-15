@@ -115,7 +115,7 @@ export const Tag8: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: -10, y:
   const L: Light[] = [{ X: -20, Y: -200, Z: 40, r: 320, k: 1.4, warm: true }, { X: 150, Y: 70, Z: 420, r: 260, k: .4 }];
   const k = ease(t, .3, .55);
   return <AbsoluteFill><Frame2 bg="#000" id="tg"><g transform={`translate(${hx},${hy})`}><LandingSet c={c} L={L} t={t} />
-    <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr={tk('dias', T) ? 'smile' : 'focus'} talk={tk('alish', T)} look={tk('dias', T) ? [-.35, 0] : [0, .05]} dark={.25} seed={3} rimId="rimCold"
+    <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr={tk('dias', T) ? 'worried' : 'focus'} talk={tk('alish', T)} look={tk('dias', T) ? [.25, .12] : [0, .05]} dark={.25} seed={3} rimId="rimCold"
       arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [120, 330], pose: 'fist', hint: [1, .3] }]} /></g>
     <g transform={`translate(${(1 - k) * 120},${(1 - k) * -60})`}><TagFig2 v="D" k={k} /></g>
   </Frame2></AbsoluteFill>; };
