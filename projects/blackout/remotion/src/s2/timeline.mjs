@@ -35,6 +35,7 @@ export const CAP = { // v7 (2026-12-11): строго по сценарию по
   n5t: ['nar', 'Они тоже {ничего не понимали}.'], // v18: рассказчик про соседей
   n4: ['nar', 'Вчетвером они спустились {в тёмный город}.'],
   n5: ['nar', 'И снова — {этот рёв}.'],
+  n6: ['nar', 'И так было {по всему Казахстану}.'], // v20b: связка «города»
   kid: ['kid', '{Мама-а-а!}'],
   tr: ['tour1', 'Excuse me… what is happening? No lights, no Wi-Fi… {is it normal?}'],
   cd: ['cond', 'Эй, парень, плату за проезд оплати, я тебе говорю! {Куда бежишь?!}'],
@@ -89,6 +90,11 @@ export const SPEC = [
   ['neigh', 4.4, [['n5s', .2], ['gen', AF('n5s', .25)], ['ws', AF('gen', .25)], ['n5t', AF('ws', .2)]], [[0, 'crackle', .18, { dur: 1.6 }], [.1, 'hiss', .12, { dur: 1.8 }], [1.4, 'creak', .4], [1.6, 'murmur', .35, { dur: 2.6 }], [2.2, 'zap', .25]], { clock: '20:08', net: 0 }],
   ['stairs', 3.2, [['n4', .3]], [[0, 'steps', .7, { dur: 3.4 }], [.5, 'flash', .3]], { clock: '20:08', net: 0 }],
   ['facade2', 2.0, [], [[0, 'oc-DOORMetl_HatchOpen_OS_01', .4], [.2, 'wind', .2, { dur: 3 }], [.4, 'steps', .4, { dur: 2.5 }], [1.0, 'crowd2', .2, { dur: 2 }]], { clock: '20:10', net: 0 }],
+  // v20b «по всему Казахстану»: толпа в Алматы → Астана (мойщики в люльке) → Шымкент (мёртвый терминал) → ЗАПАД (шипение, связи нет)
+  ['kzA', 2.4, [['n6', .5]], [[0, 'crowd3', .5, { dur: 2.6 }], [.2, 'murmur', .4, { dur: 2.2 }]], { clock: '20:10', net: 0, city: 'АЛМАТЫ' }],
+  ['cradle', 2.2, [['wsh', .4]], [[0, 'wind', .3, { dur: 2.6 }], [.2, 'creak', .3], [.1, 'chain', .5, { dur: 2.2 }], [.6, 'murmur', .4, { dur: 1.6 }]], { clock: '20:10', net: 0, city: 'АСТАНА' }],
+  ['term', 2.0, [], [[.25, 'terminal', .5], [1.05, 'terminal', .5], [1.85, 'terminal', .45], [.27, 'click-tap-firm', .4], [1.07, 'click-tap-firm', .4], [1.4, 'foley-fabric-slide', .3]], { clock: '20:10', net: 0, city: 'ШЫМКЕНТ' }],
+  ['kzW', 1.6, [], [[0, 'digital-static', .5], [.6, 'digital-static', .45], [1.1, 'digital-corrupt', .35]], { clock: '20:10', net: 0, city: 'ЗАПАД' }],
   ['map1', 3.4, [], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:09', net: 0 }],
   ['yard', 3.6, [['n5', 1.6]], [[.3, 'wind', .2, { dur: 4 }], [1.2, 'bass-rumble-medium', .4], [1.3, 'jet', .5, { dur: 3.2, peak: 1 }]], { clock: '20:10', net: 0 }],
   ['jet', 2.6, [], [[0, 'jet', .9, { dur: 3.4, peak: .3 }], [.2, 'impact-heavy-hard', .35], [.3, 'tinkle', .4], [.5, 'crowdScream', .4, { dur: 1.6 }]], { clock: '20:10', net: 0 }],
@@ -99,11 +105,9 @@ export const SPEC = [
   ['cats', 2.0, [], [[0, 'crowd', .4, { dur: 2.2 }], [.5, 'carPass', .3, { dur: 1.6 }], [1.05, 'steps', .4, { dur: .6 }], [.2, 'catHiss', .6], [1.0, 'catMeow', .5], [1.2, 'foley-fabric-slide', .4]], { clock: '20:12', net: 0 }],
   ['runner', 2.6, [['kid', .8], ['d9', AF('kid', .05)], ['b6', AF('d9', .05)]], [[0, 'crowd3', .4, { dur: 2.8 }], [0, 'run', .6, { dur: 1.4 }], [.9, 'kidCry', .7, { dur: 1.8 }]], { clock: '20:12', net: 0 }],
   ['shop', 2.2, [], [[0, 'crowd2', .4, { dur: 2.4 }], [.15, 'oc-DOORSlid_SlidingDoorOpen_OS_01', .5], [.9, 'flash', .35], [.8, 'murmur', .5, { dur: 1.4 }]], { clock: '20:13', net: 0 }],
-  ['cradle', 2.2, [['wsh', .4]], [[0, 'wind', .3, { dur: 2.6 }], [.2, 'creak', .3], [.1, 'chain', .5, { dur: 2.2 }], [.6, 'murmur', .4, { dur: 1.6 }]], { clock: '20:13', net: 0 }],
   ['tour', 2.0, [['tr', .3], ['a6', AF('tr', .2)]], [[0, 'crowd2', .35, { dur: 4 }], [0, 'steps', .35, { dur: .8 }], [.6, 'carPass', .25, { dur: 2.5 }]], { clock: '20:13', net: 0, capTop: 1500 }],
   ['ping', 1.9, [], [[.25, 'keyboard-letter-soft', .45], [.4, 'keyboard-letter-soft', .4], [.55, 'keyboard-letter-medium', .4], [.8, 'click-clip-medium', .5], [1.15, 'digital-glitch-subtle', .45], [1.4, 'bsb-heartbeat-fast', .35, { dur: .6 }]], { clock: '20:13', net: 0 }], // v8: цель серии — Аружан не на связи
   ['trolley', 2.0, [['cd', .8]], [[0, 'crowd3', .4, { dur: 4 }], [.1, 'spark', .6, { dur: 1.5 }], [.5, 'run', .5, { dur: 1.6 }]], { clock: '20:14', net: 0 }],
-  ['term', 2.0, [], [[.25, 'terminal', .5], [1.05, 'terminal', .5], [1.85, 'terminal', .45], [.27, 'click-tap-firm', .4], [1.07, 'click-tap-firm', .4], [1.4, 'foley-fabric-slide', .3]], { clock: '20:14', net: 0 }],
   ['tea', 2.0, [], [[0, 'crowd', .3, { dur: 2.1 }], [.2, 'kettle', .35, { dur: 1.2 }]], { clock: '20:14', net: 0 }],
   ['melon', 2.0, [], [[0, 'crowd2', .3, { dur: 2.1 }], [.6, 'carPass', .3, { dur: 1.4 }], [.3, 'horn', .25, { dur: .5 }]], { clock: '20:14', net: 0 }],
   ['traffic', 2.6, [['a4', .3]], [[0, 'crowd3', .55, { dur: 2.2 }], [1.7, 'bass-rumble-medium', .55], [.2, 'horn', .35, { dur: .6 }], [.8, 'hornLong', .3, { dur: .8 }], [1.5, 'screech', .3], [1.9, 'horn', .3, { dur: .4 }]], { clock: '20:15', net: 0 }],

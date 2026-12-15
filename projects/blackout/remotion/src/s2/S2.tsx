@@ -29,13 +29,17 @@ const MAP0: Record<string, React.FC<any>> = {
 };
 const MAP: Record<string, React.FC<any>> = { ...MAP0,
   // 2026-12-14: с.2 в 2D (как филлер) — улицы фронтально слоями
-  facade2: Fl.Exit2, yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3, runner: Fl.Runner3, shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
+  facade2: Fl.Exit2, kzA: Fl.KzCrowd, kzW: Fl.KzWest, yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3, runner: Fl.Runner3, shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
   // 2026-12-15 v15: новое начало серии (нарезка → стук → дверь → Нурсултан), метро/тоннель, кухня-саспенс, подъезд
   cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Op.Gloves, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
   doubt: Kt.Doubt, think: Kt.Think, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs5, neigh: Sw.Neigh,
   trolley: Fl.Trolley3, term: Fl.Term3, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: Fl.Cross3, rob: Fl.Rob3, babu: Fl.Babu3, run: Fl.Run3, truck: Fl.Truck3, cab: Fl.Cab3,
 };
 // v8 (разбор п.27): переходы-фишки на смене места — вспышка (удар/свет) и смаз (рывок камеры), 0,2 с
+// v20b: крупная плашка города сверху (кадры «по всему Казахстану»); ЗАПАД — с рябью
+const CityCard: React.FC<{ name: string; t: number }> = ({ name, t }) => { const k = Math.min(1, t / .25); const west = name === 'ЗАПАД'; const j = west && Math.floor(t * 30) % 5 === 0 ? 10 : 0;
+  return <div style={{ position: 'absolute', top: 250, left: 0, right: 0, textAlign: 'center', fontFamily: 'Mont', fontWeight: 900, fontSize: 120, letterSpacing: 14, color: west ? '#ff6a6a' : '#f4f1ea',
+    textShadow: '0 6px 30px rgba(0,0,0,.8)', opacity: k, transform: `translate(${j}px,${(1 - k) * -30}px)` }}>{name}</div>; };
 const TRANS: Record<string, 'flash' | 'whip'> = { title: 'flash', door: 'flash', gloves: 'flash', metro: 'flash', tunnel: 'whip', doubt: 'flash', neigh: 'whip', stairs: 'whip', yard: 'whip', jet: 'flash', dogs: 'whip', shop: 'whip', ping: 'flash', trolley: 'whip', traffic: 'whip', truck: 'whip', cab: 'flash', lie: 'flash', map1: 'whip', calm: 'flash', cross: 'whip', rob: 'whip', babu: 'flash', know: 'flash' };
 const Trans: React.FC<{ kind: 'flash' | 'whip'; k: number }> = ({ kind, k }) => kind === 'flash'
   ? <AbsoluteFill style={{ background: '#fff8ec', opacity: (1 - k) * .85, mixBlendMode: 'screen' }} />
@@ -45,7 +49,7 @@ const ShotAt: React.FC<{ id: string; a: number; dur: number }> = ({ id, a, dur }
   return Comp ? <Comp t={f / fps} T={a + f / fps} dur={dur} /> : <AbsoluteFill style={{ background: '#222', color: '#fff', fontSize: 80, alignItems: 'center', justifyContent: 'center', display: 'flex' }}>{id}</AbsoluteFill>; };
 const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVideoConfig(), T = f / fps;
   const cur = (SHOTS as any[]).find(s => T >= s.a && T < s.b) || SHOTS[SHOTS.length - 1]; const ck = clockAt(T); const hud = !NO_HUD.includes(cur.id) && ck.clock && true;
-  return (<AbsoluteFill>{!['title', 'end', 'cta', 'white', 'phone', 'tour'].includes(cur.id) && <BottomShade />}{hud && <Hud t={T} clock={ck.clock} net={ck.net} flash={false} />}{cur.info?.street && <C.StreetSign k={cur.info.street} t={T - cur.a} />}
+  return (<AbsoluteFill>{!['title', 'end', 'cta', 'white', 'phone', 'tour'].includes(cur.id) && <BottomShade />}{hud && <Hud t={T} clock={ck.clock} net={ck.net} flash={false} city={cur.info?.city} />}{cur.info?.city && <CityCard name={cur.info.city} t={T - cur.a} />}{cur.info?.street && <C.StreetSign k={cur.info.street} t={T - cur.a} />}
     {cur.info?.route && ROUTE_K[cur.id] && <RouteWidget k={ROUTE_K[cur.id][0] + (ROUTE_K[cur.id][1] - ROUTE_K[cur.id][0]) * Math.min(1, (T - cur.a) / (cur.b - cur.a))} t={T - cur.a} />}
     {TRANS[cur.id] && T - cur.a < .2 && <Trans kind={TRANS[cur.id]} k={(T - cur.a) / .2} />}<Captions t={T} caps={CAPS as any} top={cur.info?.capTop ?? (cur.id === 'phone' ? 1700 : 1330)} /><Post t={T} /></AbsoluteFill>); };
 export const S2: React.FC<{ audio?: boolean; look?: '3d' | '25' }> = ({ audio = true, look = '3d' }) => { const { fps, width } = useVideoConfig(); LIP.fn = mouth; MODE.v = look;

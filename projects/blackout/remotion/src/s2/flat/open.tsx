@@ -2,6 +2,7 @@
 // нарезка главных моментов → клиффхэнгер с.1 (стук, лица пацанов) → заставка на звук двери → вид от двери в подъезд на Нурсултана →
 // карточка-характеристика. Подъезд — одна модель (stairwell.tsx) на все планы.
 import React from 'react';
+import { BagStuff } from './bag';
 import { AbsoluteFill, OffthreadVideo, Sequence, staticFile } from 'remotion';
 import '../../fonts';
 import { FT } from '../../fd/ftext';
@@ -150,36 +151,21 @@ export const Tag8: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: -10, y:
 export const Gloves: React.FC<ShotP> = ({ t }) => { const z = 1 + .07 * ease(t, 0, 2.4); const bx = lerp(-200, 260, ease(t, 0, 1.6)); const zip = ease(t, 1.5, 2.2);
   return <AbsoluteFill style={{ background: '#050505' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
     <defs><radialGradient id="glB" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#fff1d0" stopOpacity=".55" /><stop offset="1" stopColor="#fff1d0" stopOpacity="0" /></radialGradient>
-      <clipPath id="glIn"><path d="M130,1000 Q540,520 950,1000 Q540,1480 130,1000Z" /></clipPath></defs>
+      <clipPath id="glIn"><path d="M130,1000 Q540,360 950,1000 Q540,1640 130,1000Z" /></clipPath></defs>
     <g transform={`translate(540,960) scale(${z}) translate(-540,-960)`}>
       {/* плитка прихожей, сумка */}<rect width={1080} height={1920} fill="#2a241e" />{Array.from({ length: 6 }, (_, i) => <line key={i} x1={0} y1={300 + i * 300} x2={1080} y2={260 + i * 300} stroke="#1a1612" strokeWidth={6} />)}
       <path d="M30,1000 Q10,560 540,500 Q1070,560 1050,1000 Q1070,1460 540,1500 Q10,1460 30,1000Z" fill="#1c2230" /><path d="M120,780 Q300,700 480,760 M620,1300 Q800,1350 960,1260" stroke="#2a3244" strokeWidth={12} fill="none" opacity={.8} />{/* раздутые бока — вещей больше, чем места */}{[-1, 1].map(d => <path key={d} d={`M60,${1000 + d * 330} Q540,${1000 + d * 470} 1020,${1000 + d * 330}`} stroke="#11151e" strokeWidth={10} fill="none" />)}
       {/* ручки и логотип */}<path d="M300,600 Q540,380 780,600" stroke="#11151e" strokeWidth={34} fill="none" /><rect x={430} y={1330} width={220} height={60} rx={10} fill="#d0442a" />
       <g clipPath="url(#glIn)"><rect x={100} y={500} width={900} height={1000} fill="#07080c" />
-        {/* v20b (просьба: «сумка набита бытовым — будто ушёл из дома, а не с тренировки»): вещи плотно, друг на друге */}
-        {/* стопка одежды: свитер, футболки */}{['#5a6a4a', '#8a3a3a', '#3a4a6a', '#c8b89a'].map((c, i) => <g key={'cl' + i} transform={`translate(${250 + i * 18},${640 + i * 62}) rotate(${-8 + i * 5})`}>
-          <rect x={-170} y={-38} width={360} height={76} rx={24} fill={c} /><path d="M-150,0 Q10,14 170,-2" stroke="#000" strokeWidth={5} opacity={.25} fill="none" /></g>)}
-        {/* полотенце в полоску */}<g transform="translate(700,700) rotate(14)"><rect x={-190} y={-70} width={380} height={140} rx={40} fill="#e8d8b0" />{[-120, -60, 0, 60, 120].map(x => <rect key={x} x={x - 8} y={-70} width={16} height={140} fill="#c86a3a" opacity={.8} />)}</g>
-        {/* тапочки */}{[0, 1].map(i => <g key={'sl' + i} transform={`translate(${770 + i * 70},${1010 + i * 30}) rotate(${-30 + i * 14})`}><ellipse rx={56} ry={120} fill="#3a5a8a" /><ellipse cy={-40} rx={52} ry={50} fill="#4a6a9a" /><path d="M-50,-50 Q0,-90 50,-50" stroke="#2a4a7a" strokeWidth={10} fill="none" /></g>)}
-        {/* банка тушёнки */}<g transform="translate(560,1060) rotate(-8)"><rect x={-70} y={-90} width={140} height={180} rx={12} fill="#b8bcc4" /><rect x={-70} y={-50} width={140} height={90} fill="#c8342a" /><ellipse cy={-90} rx={70} ry={18} fill="#d8dce2" />
-          <FT mw={120} y={8} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={26} fill="#fff">ТУШЁНКА</FT></g>
-        {/* лапша-стакан */}<g transform="translate(380,1100) rotate(10)"><path d="M-70,-90 L70,-90 L54,90 L-54,90Z" fill="#f2c23a" /><rect x={-74} y={-104} width={148} height={22} rx={6} fill="#e8e4da" /><path d="M-40,-30 Q0,-60 40,-30 Q0,0 -40,-30" fill="#d8402a" /></g>
-        {/* зубная щётка и паста */}<g transform="translate(250,960) rotate(-28)"><rect x={-140} y={-10} width={240} height={20} rx={10} fill="#3ab0d8" /><rect x={100} y={-16} width={50} height={32} rx={6} fill="#f4f4f4" /></g>
-        <g transform="translate(300,1010) rotate(-12)"><rect x={-120} y={-24} width={220} height={48} rx={14} fill="#f4f4f4" /><rect x={-120} y={-24} width={70} height={48} rx={10} fill="#2a6ad8" /></g>
-        {/* документы в обложке */}<g transform="translate(470,860) rotate(6)"><rect x={-90} y={-62} width={180} height={124} rx={8} fill="#1e4a8a" /><circle r={24} fill="#d8b040" opacity={.8} /></g>
-        {/* зарядка с проводом */}<g transform="translate(640,880)"><rect x={-30} y={-30} width={60} height={60} rx={10} fill="#f0f0f0" /><path d="M30,0 Q120,-20 110,60 Q90,130 0,110 Q-80,90 -60,160" stroke="#f0f0f0" strokeWidth={9} fill="none" /></g>
-        {/* носки рулоном */}<g transform="translate(830,840)"><ellipse rx={48} ry={36} fill="#7a7a82" /><ellipse rx={30} ry={22} fill="#9a9aa2" /></g>
-        {/* одна перчатка сверху — он боксёр, но сумка не спортивная */}<g transform="translate(600,1260) rotate(-22) scale(.8)">
-          <path d="M-150,-60 Q-170,-220 0,-240 Q170,-230 160,-40 Q150,120 40,150 L-60,150 Q-150,120 -150,-60Z" fill="#a8201c" /><path d="M-150,-10 Q-230,-30 -220,-110 Q-200,-170 -140,-140" fill="#8a1a18" />
-          <rect x={-80} y={110} width={140} height={60} rx={14} fill="#f0e8dc" /></g>
+        <BagStuff />
       </g>
       {/* края молнии: зубчики по обеим губам; к концу губы смыкаются — он прячет */}
-      {[-1, 1].map(d => <path key={d} d={`M130,1000 Q540,${1000 + d * 480 * (1 - zip * .97)} 950,1000`} stroke="#c8c8d0" strokeWidth={14} strokeDasharray="8 8" fill="none" />)}
-      <path d={`M130,1000 Q540,${1000 - 480 * (1 - zip * .97)} 950,1000 Q540,520 130,1000Z`} fill="#1c2230" opacity={zip > 0 ? 1 : 0} />
-      <path d={`M130,1000 Q540,${1000 + 480 * (1 - zip * .97)} 950,1000 Q540,1480 130,1000Z`} fill="#1c2230" opacity={zip > 0 ? 1 : 0} />
+      {[-1, 1].map(d => <path key={d} d={`M130,1000 Q540,${1000 + d * 640 * (1 - zip * .97)} 950,1000`} stroke="#c8c8d0" strokeWidth={14} strokeDasharray="8 8" fill="none" />)}
+      <path d={`M130,1000 Q540,${1000 - 640 * (1 - zip * .97)} 950,1000 Q540,360 130,1000Z`} fill="#1c2230" opacity={zip > 0 ? 1 : 0} />
+      <path d={`M130,1000 Q540,${1000 + 640 * (1 - zip * .97)} 950,1000 Q540,1640 130,1000Z`} fill="#1c2230" opacity={zip > 0 ? 1 : 0} />
       {/* вещи вылезают через край: рукав свитера свисает наружу, полотенце горкой над молнией — сумка набита до отказа */}
-      <g opacity={1 - ease(zip, .2, .7)}><path d="M250,860 Q300,780 380,800 Q330,900 300,1060 Q280,1160 230,1180 Q190,1170 200,1120 Q240,1000 250,860Z" fill="#5a6a4a" /><path d="M200,1110 Q215,1140 232,1180" stroke="#4a5a3a" strokeWidth={22} fill="none" />
-        <path d="M560,770 Q640,660 760,690 Q840,720 820,800 Q700,760 600,800Z" fill="#e8d8b0" />{[620, 690, 760].map(x => <path key={x} d={`M${x},${700 + (x - 620) * .1} L${x - 20},${790}`} stroke="#c86a3a" strokeWidth={14} />)}</g>
+      <g opacity={1 - ease(zip, .2, .7)}><path d="M250,860 Q300,780 380,800 Q330,900 300,1060 Q280,1160 230,1180 Q190,1170 200,1120 Q240,1000 250,860Z" fill="url(#bgHd)" filter="url(#bgSh)" /><path d="M200,1110 Q215,1140 232,1180" stroke="#5e646e" strokeWidth={22} fill="none" /><path d="M270,880 Q300,960 260,1080" stroke="#464c56" strokeWidth={4} fill="none" opacity={.6} />
+        <path d="M560,770 Q640,660 760,690 Q840,720 820,800 Q700,760 600,800Z" fill="url(#bgTo)" filter="url(#bgSh)" />{[620, 690, 760].map(x => <path key={x} d={`M${x},${700 + (x - 620) * .1} L${x - 20},${790}`} stroke="#c86a3a" strokeWidth={14} />)}</g>
       {zip > .6 && <g opacity={ease(zip, .6, 1)}><path d="M600,990 L700,930 L720,1010Z" fill="#e8d8b0" /><rect x={640} y={950} width={12} height={60} fill="#c86a3a" transform="rotate(-30 646 980)" /><path d="M380,1000 Q360,940 300,950 Q250,960 260,900" stroke="#f0f0f0" strokeWidth={9} fill="none" /></g>}{/* не закрывается до конца: торчит полотенце и провод */}
       <ellipse cx={540 + bx} cy={1000} rx={520} ry={420} fill="url(#glB)" style={{ mixBlendMode: 'screen' } as any} />
     </g></svg></AbsoluteFill>; };

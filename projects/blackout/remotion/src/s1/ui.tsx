@@ -24,13 +24,13 @@ export const Shine: React.FC<{ t: number; period?: number; ph?: number }> = ({ t
   return <div style={{ position: 'absolute', top: -20, bottom: -20, width: 70, left: `${-20 + k * 140}%`, background: 'linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.22), rgba(255,255,255,0))', transform: 'skewX(-20deg)', pointerEvents: 'none' }} />; };
 
 // ── HUD: «АЛМАТЫ · 20:03» + сеть — одна стеклянная панель ──
-export const Hud: React.FC<{ t: number; clock: string; net: number; flash: boolean; top?: number }> = ({ t, clock, net, flash, top = 120 }) => {
+export const Hud: React.FC<{ t: number; clock: string; net: number; flash: boolean; top?: number; city?: string }> = ({ t, clock, net, flash, top = 120, city }) => {
   const blinkC = Math.floor(t * 2) % 2 === 0; const late = clock >= '20:03'; const bars = flash ? 1 : net ? 4 : 0;
   const col = late ? '#ff4d4f' : !bars ? '#ff8a5a' : '#ffc65a'; const alarm = !bars ? .55 + .45 * Math.sin(t * 6) : 1;
   return (<div style={{ ...glass(col), position: 'absolute', left: 44, top, borderRadius: 14, padding: '10px 20px', display: 'flex', alignItems: 'center', gap: 14, fontFamily: DISP, fontWeight: 700, color: '#f4f1ea', fontSize: 28, letterSpacing: 2, opacity: .98 }}>
     <Corners col={col} sz={10} />
     <span style={{ width: 12, height: 12, borderRadius: 6, background: col, boxShadow: `0 0 12px ${col}`, opacity: blinkC ? 1 : .4 }} />
-    <span>АЛМАТЫ</span>
+    <span>{city ?? 'АЛМАТЫ'}</span>
     <span style={{ fontFamily: 'JBM', fontWeight: 800, color: late ? '#ff7070' : '#ffe2a6', fontSize: 30 }}>{clock.slice(0, 2)}<span style={{ opacity: blinkC ? 1 : .25 }}>:</span>{clock.slice(3)}</span>
     <span style={{ width: 2, height: 30, background: 'rgba(255,255,255,.2)' }} />
     <span style={{ display: 'flex', gap: 4, alignItems: 'flex-end', height: 28 }}>{[0, 1, 2, 3].map(i => <span key={i} style={{ width: 7, height: 8 + i * 6, borderRadius: 2, background: i < bars ? (flash ? '#7dffb0' : '#f4f1ea') : 'rgba(255,255,255,.18)', boxShadow: flash && i < bars ? '0 0 12px #7dffb0' : 'none' }} />)}</span>

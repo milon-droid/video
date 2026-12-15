@@ -26,7 +26,7 @@ const JET = (t: number, t0: number, y = 260) => { const k = (t - t0) / 1.4; if (
 const Pool: React.FC<{ x: number; y: number; w?: number; c?: string; o?: number }> = ({ x, y, w = 260, c = 'fCold', o = .45 }) => <ellipse cx={x} cy={y} rx={w} ry={w * .2} fill={`url(#${c})`} opacity={o} style={{ mixBlendMode: 'screen' } as any} />;
 const STOPPED: CarSpec[] = [{ x0: 80, v: 0, lane: 4, col: '#d8d8dc' }, { x0: 620, v: 0, lane: 4, kind: 'suv', col: '#1e2028' }, { x0: 1150, v: 0, lane: 5, col: '#7a7e88' }, { x0: 300, v: 0, lane: 1, kind: 'taxi', col: '#e8e8ec' }, { x0: 900, v: 0, lane: 2, col: '#8a2a2a' }, { x0: -200, v: 0, lane: 5, col: '#2a3e6a' }];
 // проспект Абая целиком: дальний тротуар с людьми, дорога, ближний тротуар; blur — глубина резкости за героями среднего плана
-const AbayAll: React.FC<{ t: number; cam: Cam2; cars?: CarSpec[]; blur?: number; stop?: { x: number; broke: number }; sign?: any; crowd?: number; zebra?: [number, number]; tl?: number[]; trees?: number[]; behindStop?: React.ReactNode; behindTrees?: React.ReactNode }> =
+export const AbayAll: React.FC<{ t: number; cam: Cam2; cars?: CarSpec[]; blur?: number; stop?: { x: number; broke: number }; sign?: any; crowd?: number; zebra?: [number, number]; tl?: number[]; trees?: number[]; behindStop?: React.ReactNode; behindTrees?: React.ReactNode }> =
   ({ t, cam, cars = STOPPED, blur = 0, stop, sign, crowd = 9, zebra, tl, trees, behindStop, behindTrees }) => <g style={blur ? { filter: `blur(${blur}px)` } : undefined}>
   <AbayBack t={t} cam={cam} />
   <Layer cam={cam} p={.42}><Crowd y0={996} y1={1008} n={12} t={t} s0={.085} s1={.095} seed={30} dark={.85} /></Layer>
@@ -172,7 +172,7 @@ export const Cradle3: React.FC<ShotP> = ({ t }) => { const k = ease(t, 0, 2.2); 
     <circle cx={gx + 110 * gs} cy={gy - 160 * gs} r={180} fill="url(#fCold)" opacity={.5} style={{ mixBlendMode: 'screen' } as any} />
     <rect x={-100} y={1860} width={1280} height={900} fill="#1a1c22" /><Pave y0={1900} y1={2700} />
     <Haze y0={1300} y1={1910} o={.35} /></g>
-    <Fore cam={{ z: 1 }}><g transform={`translate(0,${ty0 * .3})`}><Fig who="alik" x={560} y={2300} s={.9} t={t} back torch={1} look={[0, -.9]} seed={1} dark={.85} arms={t > 1.4 ? [{ hand: [-260, 260], pose: 'open_palm', hint: [-1, .2] }, { hand: [260, 260], pose: 'open_palm', hint: [1, .2] }] : undefined} /></g>
+    <Fore cam={{ z: 1 }}><g transform={`translate(0,${ty0 * .3})`}><Fig who="c3" x={560} y={2300} s={.9} t={t} back torch={1} look={[0, -.9]} seed={1} dark={.85} arms={t > 1.4 ? [{ hand: [-260, 260], pose: 'open_palm', hint: [-1, .2] }, { hand: [260, 260], pose: 'open_palm', hint: [1, .2] }] : undefined} /></g>
       <FgTrunk x={60} kind="branch" w={120} /></Fore></Shot>; };
 // туристы с рюкзаками — средний план; Алихан на ходу отвечает
 const Backpack: React.FC<{ x: number; y: number; s: number; c: string }> = ({ x, y, s, c }) => <g transform={`translate(${x},${y}) scale(${s})`}><rect x={-90} y={-160} width={180} height={300} rx={40} fill={c} /><rect x={-70} y={30} width={140} height={80} rx={20} fill="#000" opacity={.2} /><rect x={-100} y={-170} width={200} height={40} rx={20} fill="#2a2a30" /></g>;
@@ -408,3 +408,25 @@ export const Cab3: React.FC<ShotP> = ({ t }) => { const yank = Math.sin(t * 7) *
     {/* зеркало на кронштейне справа */}
     <path d="M1040,560 L1100,520" stroke="#1a1a20" strokeWidth={12} />
     <rect x={0} y={0} width={1080} height={1920} fill="#0a0c18" opacity={.22} /></Shot>; };
+
+// ── v20b «И так было по всему Казахстану» (идея пользователя 2026-12-15): кадры без наших героев, сверху — город ──
+// АЛМАТЫ: проспект забит людьми — все вышли из домов, светят телефонами, камера медленно поднимается над толпой
+export const KzCrowd: React.FC<ShotP> = ({ t }) => { const cam: Cam2 = { x: lerp(-120, 40, t / 2.4), z: 1.15, y: lerp(160, 40, ease(t, 0, 2.4)) };
+  return <Shot t={t} id="kzc"><AbayAll t={t} cam={cam} cars={STOPPED} crowd={44} sign={{ x: 30, kz: 'Абай даңғылы', ru: 'проспект Абая' }} />
+    <Fore cam={cam}>
+      {Array.from({ length: 11 }, (_, i) => { const W = ['c1', 'c3', 'g2', 'g5', 'wash', 'dad', 'babu', 'g2', 'c1', 'g5', 'c3'][i];
+        return <Fig key={i} who={W as any} x={-60 + i * 115 + hash(i * 3) * 40} y={1660 + (i % 3) * 70} s={.4 + (i % 3) * .06} t={t + i * .2} walk={i % 2} phone={i % 3 === 0 ? 1 : 0} torch={i % 4 === 1 ? 1 : 0} look={[0, -.4]} seed={20 + i} dark={.3} />; })}
+      <FgTrunk x={1150} kind="branch" w={70} blur={6} /></Fore>
+  </Shot>; };
+// ЗАПАД: связи нет — экран-шипение, на нём едва проступают названия городов
+export const KzWest: React.FC<ShotP> = ({ t }) => { const fr = Math.floor(t * 30); const glitch = hash(fr * 1.7) > .82;
+  return <AbsoluteFill style={{ background: '#0c0c0e' }}><svg viewBox="0 0 1080 1920" width="100%" height="100%">
+    <defs><filter id="kzn" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves={2} seed={fr % 97} /><feColorMatrix type="saturate" values="0" /><feComponentTransfer><feFuncA type="linear" slope="1" /></feComponentTransfer></filter>
+      <linearGradient id="kzv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#000" stopOpacity={.6} /><stop offset=".5" stopColor="#000" stopOpacity={0} /><stop offset="1" stopColor="#000" stopOpacity={.7} /></linearGradient></defs>
+    <rect width={1080} height={1920} filter="url(#kzn)" opacity={.9} />
+    {Array.from({ length: 6 }, (_, i) => { const y = (hash(fr + i * 11) * 1920) | 0; return <rect key={i} x={0} y={y} width={1080} height={4 + hash(i + fr) * 30} fill="#fff" opacity={.08 + hash(i * 5 + fr) * .12} />; })}
+    <rect width={1080} height={1920} fill="url(#kzv)" />
+    <g opacity={glitch ? .25 : .7} transform={`translate(${glitch ? 14 : 0},0)`} fontFamily="Mont" fontWeight={900} textAnchor="middle">
+      <text x={540} y={900} fontSize={60} fill="#f4f1ea" letterSpacing={6}>АТЫРАУ · ОРАЛ · АҚТӨБЕ</text>
+      <text x={540} y={1010} fontSize={44} fill="#ff6a6a" letterSpacing={10} opacity={.6 + .4 * Math.sin(t * 9)}>НЕТ СИГНАЛА</text></g>
+  </svg></AbsoluteFill>; };
