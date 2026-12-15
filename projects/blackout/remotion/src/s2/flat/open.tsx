@@ -18,14 +18,13 @@ import { Light, Floor, WallZ, WallX, Flight, Window, Panel, AptDoor, lum, shade 
 const vo = (id: string, T: number, t: number) => VO_AT(id) - (T - t);
 
 // ── 1. РЕКАП С.1 живыми кадрами: новости → самолёт → тряска → грозы → город гаснет → письмо Аружан → стук → глазок (лампа искрит, тень) ──
-const REC = [1.2, 1.2, 1.0, 1.1, 1.2, 1.2, 1.5, 3.6];
+const REC = [1.5, 1.0, 1.3, 1.1, 1.1, 1.4, 1.3, 3.2]; // истребитель · город · КБТУ · нет сети · город гаснет · мама не отвечает · стук · глазок
 export const Cold: React.FC<ShotP> = ({ t }) => { let a = 0; let i = 0; for (; i < REC.length - 1; i++) { if (t < a + REC[i]) break; a += REC[i]; } const k = t - a;
   const last = i === REC.length - 1; const fl = last ? 0 : 1 - ease(k, 0, .1);
   return <AbsoluteFill style={{ background: '#000' }}>
     {REC.map((d, j) => { const f0 = Math.round(REC.slice(0, j).reduce((x, y) => x + y, 0) * 30); return <Sequence key={j} from={f0} durationInFrames={Math.round(d * 30)}>
       <AbsoluteFill style={{ transform: `scale(${j === i ? 1.02 + .025 * k : 1})`, filter: j < REC.length - 1 ? 'saturate(.8) contrast(1.05)' : undefined }}><OffthreadVideo src={staticFile(`s2/recap/c${j + 1}.mp4`)} muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill></Sequence>; })}
     <AbsoluteFill style={{ background: '#fff6e4', opacity: fl * .45, mixBlendMode: 'screen' }} />
-    <div style={{ position: 'absolute', left: 60, top: 150, fontFamily: 'JBM', fontWeight: 800, fontSize: 28, letterSpacing: 4, color: '#e5383b', opacity: last ? 1 - ease(k, 0, .4) : .9 }}>◉ РАНЕЕ В «БЛЭКАУТЕ»</div>
   </AbsoluteFill>; };
 
 // ── 2. СТУК: на каждый удар — лицо (Бека, Диас, Алихан) в свете фонаря; потом закрытая дверь, голос из-за неё ──
@@ -82,12 +81,12 @@ export const LandingSet: React.FC<{ c: Cam; L: Light[]; t: number; neighbor?: nu
 
 export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t, 4, 'dr'); const br = Math.sin(t * 7.5);
   const c: Cam = { ...DOORCAM, z: DOORCAM.z + ease(t, .2, 3) * 40 };
-  const beam = { X: lerp(-10, -25, ease(t, 0, 1)), Y: -120, Z: 110 };
+  const beam = { X: lerp(-10, -25, ease(t, 0, 1)), Y: -120, Z: 40 };
   const L: Light[] = [{ X: beam.X, Y: -110, Z: beam.Z, r: 360, k: 1.4, warm: true }, { X: 20, Y: -120, Z: -100, r: 600, k: .7 }, { X: 150, Y: 70, Z: 420, r: 260, k: .45 }];
-  const p = P(c); const nurs = p(-60, 0, 120);
+  const p = P(c); const nurs = p(-20, 0, 35);
   return <AbsoluteFill><Frame2 bg="#000" id="dr"><g transform={`translate(${hx},${hy})`}>
     <LandingSet c={c} L={L} t={t} />
-    <InWorld c={c} who="alish" X={-60} Z={120} t={t} expr={t > 1.6 ? 'worried' : 'shock'} talk={tk('alish', T)} look={[0, .05]} dark={.35} seed={3} rimId="rimCold" lean={br * 1.2}
+    <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr={t > 1.6 ? 'worried' : 'shock'} talk={tk('alish', T)} look={[0, .05]} dark={.35} seed={3} rimId="rimCold" lean={br * 1.2}
       arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [120, 330], pose: 'fist', hint: [1, .3] }]} />
     {(() => { const s = nurs[2] * 175 / 1130; return <g>
       {/* сумка — во вставке Gloves */}
@@ -106,17 +105,25 @@ export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t
     <path d="M980,1560 L620,1080 L470,1100Z" fill="#fff1d0" opacity={.07} style={{ filter: 'blur(20px)' }} />
   </g></Frame2></AbsoluteFill>; };
 
-// ── 4. ЗНАКОМСТВО как в с.1: рассказчик + бумажная наклейка с именем (как у Алихана) ──
-export const Tag8: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: -20, y: -150, z: -40 + ease(t, 0, 3.4) * 25, f: 900, cy: 1000 }; const [hx, hy] = handheld(t, 3, 'tg8');
-  const L: Light[] = [{ X: -20, Y: -130, Z: 60, r: 360, k: 1.4, warm: true }, { X: 150, Y: 70, Z: 420, r: 260, k: .45 }];
-  const k = ease(t, .25, .5);
+// ── 4. ЗНАКОМСТВО «как перед боем»: колокол, сверху луч-софит, на передний план въезжают канаты ринга, подпись как у ринг-анонсера:
+//    «В КРАСНОМ УГЛУ — НУРСУЛТАН». На реплику Диаса канаты уходят — снова тёмный подъезд ──
+export const Tag8: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: -10, y: -150, z: -150 + ease(t, 0, 3.4) * 50, f: 900, cy: 960 }; const [hx, hy] = handheld(t, 2.5, 'tg8');
+  const back = ease(t, vo('d1', T, t) - .3, vo('d1', T, t) + .1); const ring = ease(t, .1, .45) * (1 - back);
+  const L: Light[] = [{ X: -20, Y: -260, Z: 40, r: 300, k: 1.2 + ring * .8, warm: true }, { X: 150, Y: 70, Z: 420, r: 260, k: .4 }];
   return <AbsoluteFill><Frame2 bg="#000" id="tg"><g transform={`translate(${hx},${hy})`}><LandingSet c={c} L={L} t={t} />
-    <InWorld c={c} who="alish" X={-55} Z={150} t={t} expr={tk('dias', T) ? 'smile' : 'worried'} talk={tk('alish', T)} look={tk('dias', T) ? [-.35, 0] : [-.1, .05]} dark={.3} seed={3} rimId="rimCold"
+    <rect width={1080} height={1920} fill="#000" opacity={ring * .55} />
+    {/* софит сверху, как над рингом */}<path d="M440,0 L640,0 L900,1700 L180,1700Z" fill="#fff4d8" opacity={ring * .14} style={{ filter: 'blur(18px)' }} />
+    <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr={tk('dias', T) ? 'smile' : 'focus'} talk={tk('alish', T)} look={tk('dias', T) ? [-.35, 0] : [0, .05]} dark={.25 - ring * .1} seed={3} rimId="rimCold"
       arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [120, 330], pose: 'fist', hint: [1, .3] }]} /></g>
-    <g transform={`translate(70,250) rotate(${-6 + (1 - k) * -14}) scale(${.8 + k * .2})`} opacity={k}>
-      <rect x={6} y={10} width={470} height={150} fill="#000" opacity={.35} /><rect width={470} height={150} fill="#f1ede4" />
-      <FT mw={420} x={28} y={66} fontFamily="Unb" fontWeight={900} fontSize={50} fill="#1d4f9a">НУРСУЛТАН</FT><rect x={28} y={84} width={120} height={6} fill="#d0302a" />
-      <FT mw={420} x={28} y={126} fontFamily="Int" fontWeight={700} fontSize={26} fill="#3a3a40">держит удар. и секреты</FT></g>
+    {/* канаты ринга на переднем плане (красный угол) */}
+    {[0, 1, 2].map(i => { const y = 1180 + i * 170; const sl = (1 - ring) * (i % 2 ? 1200 : -1200); return <g key={i} transform={`translate(${sl},0)`} opacity={ring}>
+      <path d={`M-40,${y} Q540,${y + 30} 1120,${y - 10}`} stroke="#000" strokeWidth={34} fill="none" opacity={.4} transform="translate(0,14)" />
+      <path d={`M-40,${y} Q540,${y + 30} 1120,${y - 10}`} stroke="#c8242a" strokeWidth={30} fill="none" /><path d={`M-40,${y - 8} Q540,${y + 22} 1120,${y - 18}`} stroke="#ff6a5a" strokeWidth={6} fill="none" opacity={.6} /></g>; })}
+    <g opacity={ring}><rect x={0} y={1120} width={70} height={600} fill="#c8242a" transform={`translate(${(1 - ring) * -120},0)`} /><rect x={8} y={1120} width={54} height={600} fill="#e8402e" opacity={.5} transform={`translate(${(1 - ring) * -120},0)`} /></g>
+    {/* подпись ринг-анонсера */}<g opacity={ring} transform={`translate(${(1 - ring) * -80},0)`}>
+      <FT mw={500} x={70} y={250} fontFamily="JBM" fontWeight={800} fontSize={30} letterSpacing={6} fill="#ff5a4a">В КРАСНОМ УГЛУ</FT>
+      <FT mw={940} x={66} y={350} fontFamily="Unb" fontWeight={900} fontSize={92} fill="#fff">НУРСУЛТАН</FT>
+      <rect x={70} y={378} width={180} height={8} fill="#c8242a" /><FT mw={900} x={70} y={432} fontFamily="Int" fontWeight={700} fontSize={30} fill="#d8d4cc">экс-КМС по боксу · 11 «Б» · КБТУ</FT></g>
   </Frame2></AbsoluteFill>; };
 
 // ── 4б. СУМКА: вставка — расстёгнутая спортивная сумка в луче фонаря: красные потёртые перчатки, бинты, медаль «КМС» ──

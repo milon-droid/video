@@ -31,14 +31,14 @@ const CamFx: React.FC<{ id: string; t: number; dur: number; children: React.Reac
   return <AbsoluteFill style={{ transform: `translate(${bx + w * wk * wk * 380}px,${by}px) scale(${z})`, filter: wk > .05 ? `blur(${(wk * 14).toFixed(1)}px)` : undefined }}>{children}</AbsoluteFill>; };
 const ShotAt: React.FC<{ id: string; a: number; dur: number }> = ({ id, a, dur }) => { const f = useCurrentFrame(), { fps } = useVideoConfig(); const Comp = MAP[id]; const sp = (SPEED as any)[id] || 1; LIP.T = a + f / fps; setKtv(a + f / fps < SHOT.tvOn.a + 1.65 + TVON_LEAD /* V7f: «че тут телик выключен?» — шоу идёт до щелчка пульта */ ? a + f / fps : null);
   return Comp ? <CamFx id={id} t={f / fps} dur={dur}><Comp t={f / fps * sp} T={a + f / fps} dur={dur * sp} /></CamFx> : <AbsoluteFill style={{ background: '#222', color: '#fff', fontSize: 80, alignItems: 'center', justifyContent: 'center', display: 'flex' }}>{id}</AbsoluteFill>; };
-const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVideoConfig(), T = f / fps;
+const Overlay: React.FC<{ clean?: boolean }> = ({ clean }) => { const f = useCurrentFrame(), { fps } = useVideoConfig(), T = f / fps;
   const cur = (SHOTS as any[]).find(s => T >= s.a && T < s.b) || SHOTS[SHOTS.length - 1]; const ck = clockAt(T);
   const hud = !NO_HUD.includes(cur.id) && !PHONE.includes(cur.id) && ck.clock;
   return (<AbsoluteFill>{!['title', 'end', 'cta', 'black', ...PHONE].includes(cur.id) && <BottomShade />}{hud && <Hud t={T} clock={ck.clock} net={ck.net} flash={ck.flash} />}
-    <Clues t={T} showCount={!NO_HUD.includes(cur.id) && !PHONE.includes(cur.id)} />
-    <Captions t={T} caps={CAPS as any} top={['chat', 'feed', 'confess', 'dchat'].includes(cur.id) ? 1700 : cur.id === 'trio' ? 1240 : cur.id === 'split' ? 1130 : 1330} topBy={cur.id === 'trio' ? { dias: 580, nar: 1185, beka: 1830 } : undefined} small={cur.id === 'trio'} /><Post t={T} /></AbsoluteFill>); };
-export const S1: React.FC<{ audio?: boolean }> = ({ audio = true }) => { const { fps, width } = useVideoConfig();
+    {!clean && <><Clues t={T} showCount={!NO_HUD.includes(cur.id) && !PHONE.includes(cur.id)} />
+    <Captions t={T} caps={CAPS as any} top={['chat', 'feed', 'confess', 'dchat'].includes(cur.id) ? 1700 : cur.id === 'trio' ? 1240 : cur.id === 'split' ? 1130 : 1330} topBy={cur.id === 'trio' ? { dias: 580, nar: 1185, beka: 1830 } : undefined} small={cur.id === 'trio'} /><Post t={T} /></>}</AbsoluteFill>); };
+export const S1: React.FC<{ audio?: boolean; clean?: boolean }> = ({ audio = true, clean }) => { const { fps, width } = useVideoConfig();
   return (<AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}><div style={{ position: 'absolute', width: 1080, height: 1920, transform: `scale(${width / 1080})`, transformOrigin: '0 0', overflow: 'hidden' }}>
     {(SHOTS as any[]).map(s => <Sequence key={s.id} name={s.id} from={Math.round(s.a * fps)} durationInFrames={Math.max(1, Math.round((s.b - s.a) * fps))}><ShotAt id={s.id} a={Math.round(s.a * fps) / fps} dur={s.b - s.a} /></Sequence>)}
-    <Overlay /></div>{audio && <Audio src={staticFile('s1-mix.wav')} />}</AbsoluteFill>); };
+    <Overlay clean={clean} /></div>{audio && <Audio src={staticFile('s1-mix.wav')} />}</AbsoluteFill>); };
 export const S1_FRAMES = Math.round(DUR * 30);

@@ -17,7 +17,15 @@ export const CAP = { // v7 (2026-12-11): строго по сценарию по
   n2: ['nar', 'Тот {отвёл глаза}…'],
   n3: ['nar', 'И слишком быстро {застегнул куртку}.'],
   gen: ['gen', 'Щиток {искрил}! Я сам видел!'],
-  n0: ['nar', 'Нурсултан. Одноклассник Диаса, {сокурсник пацанов}.'],
+  n0: ['nar', 'В красном углу — {Нурсултан}.'],
+  n0c: ['nar', 'Одноклассник Диаса, {сокурсник по КБТУ}.'],
+  rc1: ['nar', 'Всё началось {с истребителя}.'],
+  rc1b: ['nar', 'Над городом. {Над КБТУ.}'],
+  rc2: ['nar', 'Потом пропала {сеть}.'],
+  rc3: ['nar', 'Погас {свет}.'],
+  rc4: ['nar', 'Оборвалась связь {с родными}.'],
+  rc5: ['nar', 'И вдруг — {стук}.'],
+  rc6: ['nar', 'Кто-то знал, {куда стучать}.'],
   n0b: ['nar', 'Бывший боксёр. Бьёт первым — {рассказывает последним}.'],
   n5s: ['nar', 'Щиток на четвёртом {ещё дымился}.'],
   a2: ['alik', 'Сидеть в темноте — не вариант. {Идём вместе.}'],
@@ -61,19 +69,18 @@ const AF = (id, gap = .2) => ['after', id, gap];
 export const SPEC = [
   // v16 (2026-12-15): рекап с.1 живыми кадрами (новости, самолёт, тряска, грозы, город гаснет, письмо Аружан, стук, глазок — лампа искрит) →
   // стук и лица пацанов (кто за дверью — тайна) → заставка на звук двери → от двери: Нурсултан → рассказчик его представляет
-  ['cold', 12.0, [], [[0, 'bsb-tv-zapping', .35, { dur: .3 }], [1.2, 'jet', .7, { dur: 1.3, peak: .5 }], [2.4, 'rattle', .45, { dur: 1.0 }], [2.45, 'tinkle', .35], [3.4, 'cinematic-thunder-big', .4], [3.45, 'zap', .35],
-    [4.5, 'powerdown', .5], [5.7, 'whoosh-fast-soft', .35], [6.3, 'click-tap-firm', .4], [7.0, 'knock', .8], [7.45, 'knock', .8], [8.4, 'hum50', .25, { dur: 3.4 }], [8.6, 'crackle', .2, { dur: 1 }], [9.3, 'zap', .6], [9.32, 'crackle', .3, { dur: .6 }],
-    [8.4, 'bsb-heartbeat-fast', .45, { dur: 3.6 }], [10.4, 'bsb-breathing-man-slow', .35, { dur: 1.6 }], [10.5, 'impact-deep-hard', .4]], { clock: null }],
-  ['knock', 2.4, [], [[.05, 'knock', .9], [.6, 'knock', .9], [1.15, 'knock', .9], [.3, 'bsb-heartbeat-fast', .4, { dur: 2.4 }], [.1, 'breath', .35, { dur: 2.4 }]], { clock: '20:05', net: 0 }],
+  ['cold', 11.9, [['rc1', .1], ['rc1b', 1.95], ['rc2', 3.9], ['rc3', 4.95], ['rc4', 6.05], ['rc5', 7.45], ['rc6', 9.1]],
+    [[0, 'jet', .6, { dur: 3.8, peak: .35 }], [4.95, 'powerdown', .3], [7.5, 'knock', .7], [7.95, 'knock', .7], [9.55, 'zap', .3], [9.57, 'crackle', .12, { dur: .5 }]], { clock: null }],
+  ['knock', 2.4, [], [[.05, 'knock', .9], [.6, 'knock', .9], [1.15, 'knock', .9]], { clock: '20:05', net: 0 }],
   ['title', 3.3, [], [[0, 'unlock', .55], [.35, 'creak', .65], [0, 'hum50', .2, { dur: 1.5 }], [1.4, 'impact-deep-hard', .45], [1.45, 'cinematic-thunder-big', .2]], { clock: null }],
-  ['door', 2.6, [['h2', .5]], [[0, 'breath', .6, { dur: 2.8 }], [.05, 'creak', .25], [.2, 'bsb-heartbeat-fast', .35, { dur: 2.4 }]], { clock: '20:05', net: 0 }],
-  ['tag', 3.4, [['n0', .2], ['d1', AF('n0', .3)]], [[0, 'breath', .45, { dur: 3.6 }], [.3, 'foley-paper-touch', .5], [.35, 'whoosh-fast-soft', .35]], { clock: '20:05', net: 0 }],
-  ['gloves', 2.4, [['n0b', .15]], [[0, 'foley-fabric-slide', .45], [.4, 'impact-light-soft', .35], [1.2, 'bsb-heartbeat-fast', .3, { dur: 1.2 }]], { clock: '20:05', net: 0 }],
+  ['door', 2.6, [['h2', .5]], [[0, 'breath', .6, { dur: 2.8 }], [.05, 'creak', .25]], { clock: '20:05', net: 0 }],
+  ['tag', 3.4, [['n0', .35], ['n0c', AF('n0', .2)], ['d1', AF('n0c', .15)]], [[.1, 'tone-ding-low', .45], [.35, 'tone-ding-low', .4], [.6, 'tone-ding-low', .35], [.2, 'whoosh-fast-soft', .25]], { clock: '20:05', net: 0 }],
+  ['gloves', 2.4, [['n0b', .15]], [[0, 'foley-fabric-slide', .45], [.4, 'impact-light-soft', .35]], { clock: '20:05', net: 0 }],
   ['metro', 3.2, [['al1', .2]], [[0, 'train', .6, { dur: 3.6 }], [2.2, 'brake', .8], [2.5, 'impact-heavy-hard', .35]], { clock: '20:03', net: 0, flash: 1 }],
-  ['mreact', 2.0, [], [[0, 'brake', .6, { off: .6 }], [.05, 'foley-fabric-slide', .5], [.5, 'click-tap-firm', .4], [1.0, 'foley-fabric-touch', .4], [1.5, 'bsb-heartbeat-fast', .35, { dur: .6 }]], { clock: '20:03', net: 0, flash: 1 }],
+  ['mreact', 2.0, [], [[0, 'brake', .6, { off: .6 }], [.05, 'foley-fabric-slide', .5], [.5, 'click-tap-firm', .4], [1.0, 'foley-fabric-touch', .4]], { clock: '20:03', net: 0, flash: 1 }],
   ['mdark', 2.8, [['al2', .35]], [[.05, 'powerdown', .55], [.9, 'murmur', .35, { dur: 1.8 }], [1.3, 'flash', .35], [1.6, 'flash', .3], [1.9, 'flash', .3]], { clock: '20:03', net: 0, flash: 1 }],
   ['tunnel', 3.0, [['al3', .2]], [[0, 'drip', .4, { dur: 3.2 }], [.1, 'steps', .5, { dur: 3.2 }], [.6, 'murmur', .2, { dur: 2.2 }]], { clock: '20:04', net: 0, flash: 1 }],
-  ['tfeet', 2.2, [['n1', .3]], [[0, 'steps', .55, { dur: 2.2 }], [.4, 'drip', .4, { dur: 1 }], [.3, 'bsb-heartbeat-fast', .3, { dur: 1.9 }]], { clock: '20:04', net: 0, flash: 1 }],
+  ['tfeet', 2.2, [['n1', .3]], [[0, 'steps', .55, { dur: 2.2 }], [.4, 'drip', .4, { dur: 1 }]], { clock: '20:04', net: 0, flash: 1 }],
   ['sad', 2.0, [['al5', .25]], [[0, 'time-clock', .2, { dur: 3 }]], { clock: '20:05', net: 0 }],
   ['lie', 2.2, [['a5', .15]], [[0, 'time-clock', .55, { dur: 2.2 }], [.1, 'watchTap', .4]], { clock: '20:05', net: 0 }],
   ['think', 1.8, [['n2', .1]], [[0, 'bsb-heartbeat-fast', .3, { dur: 1.8 }]], { clock: '20:05', net: 0 }],
@@ -159,7 +166,7 @@ const MUS = .5; // как с.1: музыка −6 дБ, голос громче 
 const music = (file, t0, t1, gain, from = 0, fade = .6, fin = .3) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain: +(gain * MUS).toFixed(3), from, dur: +(t1 - t0).toFixed(2), fin, fout: fade, voice: false });
 // музыка: темы мира с.1 (Sonogram — тревога, Day R «Wasteland» — мёртвый город). Пока треков пользователя нет на сервере — их
 // временные замены из с.1 (m-darkest / m-blackout); прислал — build-s2.sh подставит настоящие.
-music('m-horror01.wav', S('cold'), E('knock'), .45, 0, .05);
+music('m-horror01.wav', S('cold'), E('knock'), .3, 0, .05);
 music('m-badthing.wav', S('title'), S('door') + .4, 2.2, 0);
 music('u-sonogram.mp3', S('tag') + .2, E('prep'), .24, 47, 1.0, 1.0);        // кухня — разговоры
 music('u-wasteland.mp3', S('stairs'), S('jet'), .3, 33, .6);                  // выход в тёмный город
