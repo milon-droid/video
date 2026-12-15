@@ -165,13 +165,13 @@ const MUS = .5; // как с.1: музыка −6 дБ, голос громче 
 const music = (file, t0, t1, gain, from = 0, fade = .6, fin = .3) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain: +(gain * MUS).toFixed(3), from, dur: +(t1 - t0).toFixed(2), fin, fout: fade, voice: false });
 // музыка: темы мира с.1 (Sonogram — тревога, Day R «Wasteland» — мёртвый город). Пока треков пользователя нет на сервере — их
 // временные замены из с.1 (m-darkest / m-blackout); прислал — build-s2.sh подставит настоящие.
-music('m-horror01.wav', S('cold'), E('knock'), .3, 0, .05);
+music('m-km-Long_Note_Four.wav', S('cold'), E('knock'), .45, 8, .05, .4); // v19: Kevin MacLeod (CC BY 4.0) — в титры
 music('m-badthing.wav', S('title'), S('door') + .4, 2.2, 0);
 // v19 (2026-12-15, «музыку на фоне хорошую по тематике»): своя тема у каждого куска, переходы внахлёст
-music('m-doubts.wav', S('door'), S('metro') + .6, .34, 4, .8, .6);           // незнакомец у двери — тайна, тревожный синт
-music('m-deep.wav', S('metro'), S('lie') + .5, .4, 0, .8, .5);              // метро и тоннель — глухой низкий гул
-music('m-darkest.wav', S('lie'), S('neigh') + .4, .3, 8, .8, .8);           // кухня — подозрение, тихое напряжение
-music('m-blackout.wav', S('neigh'), S('jet'), .32, 33, .6, 1.0);            // подъезд и выход в мёртвый тёмный город
+music('m-km-Darkness_Speaks.wav', S('door'), S('metro') + .6, .4, 0, .8, .3);   // незнакомец у двери — тайна (Kevin MacLeod, CC BY 4.0)
+music('m-km-Gathering_Darkness.wav', S('metro'), S('lie') + .5, .42, 10, .8, .5); // метро и тоннель (Kevin MacLeod, CC BY 4.0)
+music('m-km-Echoes_of_Time_v2.wav', S('lie'), S('neigh') + .4, .32, 10, .8, .8);  // кухня — подозрение (Kevin MacLeod, CC BY 4.0)
+music('m-km-Lightless_Dawn.wav', S('neigh'), S('jet'), .38, 5, .6, 1.0);            // подъезд и выход в мёртвый тёмный город
 music('u-sonogram.mp3', S('dogs'), S('truck'), .26, 118, .3, .8);       // проспект — хаос
 music('u-wasteland.mp3', S('truck'), E('freeze'), .42, 47, .05, .2);           // самосвал — кульминация, обрыв перед тишиной
 music('u-wasteland.mp3', S('end') + .2, DUR, .3, 46.6, 1.5, 1.2);              // титр + CTA (как в с.1)
