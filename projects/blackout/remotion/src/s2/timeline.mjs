@@ -70,10 +70,10 @@ const AF = (id, gap = .2) => ['after', id, gap];
 export const SPEC = [
   // v16 (2026-12-15): рекап с.1 живыми кадрами (новости, самолёт, тряска, грозы, город гаснет, письмо Аружан, стук, глазок — лампа искрит) →
   // стук и лица пацанов (кто за дверью — тайна) → заставка на звук двери → от двери: Нурсултан → рассказчик его представляет
-  ['cold', 6.1, [['rc1', .05], ['rc2', 1.85], ['rc4', 3.4], ['rc5', 4.6]],
+  ['cold', 6.1, [['rc1', .05], ['rc2', AF('rc1', .15)], ['rc4', AF('rc2', .15)], ['rc5', AF('rc4', .15)]],
     [[0, 'jet', .6, { dur: 2.0, peak: .3 }], [2.6, 'powerdown', .3], [4.9, 'zap', .3], [4.92, 'crackle', .12, { dur: .5 }]], { clock: null }],
-  ['knock', 1.3, [], [[.05, 'knock', .9], [.45, 'knock', .9], [.85, 'knock', .9]], { clock: '20:05', net: 0 }],
-  ['title', 2.35, [], [[0, 'unlock', .55], [.35, 'creak', .65], [0, 'hum50', .2, { dur: 1.5 }], [1.4, 'impact-deep-hard', .45], [1.45, 'cinematic-thunder-big', .2]], { clock: null }],
+  ['knock', 1.25, [], [[.05, 'knock', .9], [.45, 'knock', .9], [.85, 'knock', .9]], { clock: '20:05', net: 0 }],
+  ['title', 2.1, [], [[0, 'unlock', .55], [.35, 'creak', .65], [0, 'hum50', .2, { dur: 1.5 }], [1.4, 'impact-deep-hard', .45], [1.45, 'cinematic-thunder-big', .2]], { clock: null }],
   ['door', 2.6, [['h2', .5]], [[0, 'breath', .6, { dur: 2.8 }], [.05, 'creak', .25]], { clock: '20:05', net: 0 }],
   ['tag', 3.4, [['n0', .35], ['d1', AF('n0', .25)]], [[.3, 'foley-paper-touch', .5], [.35, 'whoosh-fast-soft', .25]], { clock: '20:05', net: 0 }],
   ['gloves', 2.4, [['n0b', .15]], [[0, 'foley-fabric-slide', .45], [.4, 'impact-light-soft', .35]], { clock: '20:05', net: 0 }],
