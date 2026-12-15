@@ -5,6 +5,7 @@ import React from 'react';
 import { AbsoluteFill, OffthreadVideo, Sequence, staticFile } from 'remotion';
 import '../../fonts';
 import { FT } from '../../fd/ftext';
+import { Hud } from '../../s1/ui';
 import { Who } from '../../s1/rig';
 import { Back } from '../../s1/ShotsB';
 import { ShotP, Frame2, tk } from '../common2';
@@ -182,3 +183,45 @@ export const TagVar: React.FC<{ v: 'A' | 'B' | 'C' }> = ({ v }) => { const t = 1
   return <AbsoluteFill><Frame2 bg="#000" id={'tv' + v}><LandingSet c={c} L={L} t={t} />
     <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr="focus" look={[0, .05]} dark={.25} seed={3} rimId="rimCold" arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [120, 330], pose: 'fist', hint: [1, .3] }]} />
     <TagFig v={v} /></Frame2></AbsoluteFill>; };
+
+// ── v2 вариантов (2026-12-15: «ещё варианты, справа сверху, не перекрывать время; пояс хороший, но не под стиль»):
+// в стиле наклеек с.1 (бумага, синее имя, красная черта) + боксёрский предмет. Правый верх: x 560…1030, y 210…560 — ниже и правее HUD.
+const Tape: React.FC<{ x: number; y: number; r: number; w?: number }> = ({ x, y, r, w = 120 }) => <rect x={x - w / 2} y={y - 18} width={w} height={36} fill="#e8dcb8" opacity={.85} transform={`rotate(${r} ${x} ${y})`} />;
+const GloveDoodle: React.FC<{ x: number; y: number; s?: number; col?: string }> = ({ x, y, s = 1, col = '#c8242a' }) => <g transform={`translate(${x},${y}) scale(${s})`}>
+  <path d="M-34,-6 Q-38,-46 0,-50 Q38,-48 36,-8 Q34,24 12,30 L-14,30 Q-34,24 -34,-6Z" fill={col} /><path d="M-34,6 Q-54,2 -52,-16 Q-48,-30 -34,-24" fill={col} stroke="#00000033" strokeWidth={2} />
+  <rect x={-18} y={28} width={32} height={14} rx={3} fill="#f1ede4" stroke="#8a8478" strokeWidth={2} /><path d="M-14,-30 Q4,-38 20,-30" stroke="#fff" strokeWidth={4} fill="none" opacity={.5} /></g>;
+export const TagFig2: React.FC<{ v: 'D' | 'E' | 'F' | 'G'; k?: number }> = ({ v, k = 1 }) => <g opacity={k} transform={`translate(790,${v === 'G' ? 400 : 380}) rotate(${v === 'E' ? -3 : 5}) scale(${.85 + .15 * k})`}>
+  {v === 'D' && <g>{/* D — наклейка как у Алихана + перчатка-рисунок, приклеена скотчем */}
+    <rect x={-230} y={-95} width={470} height={190} fill="#000" opacity={.35} transform="translate(8,10)" /><rect x={-230} y={-95} width={470} height={190} fill="#f1ede4" />
+    <GloveDoodle x={180} y={20} s={1.1} /><Tape x={-150} y={-95} r={-12} />
+    <FT mw={300} x={-205} y={-22} fontFamily="Unb" fontWeight={900} fontSize={44} fill="#1d4f9a">НУРСУЛТАН</FT><rect x={-195} y={-8} width={110} height={6} fill="#d0302a" />
+    <FT mw={300} x={-195} y={34} fontFamily="Int" fontWeight={700} fontSize={23} fill="#3a3a40">бьёт первым,</FT>
+    <FT mw={300} x={-195} y={64} fontFamily="Int" fontWeight={700} fontSize={23} fill="#3a3a40">рассказывает последним</FT></g>}
+  {v === 'E' && <g>{/* E — боксёрский бинт: имя маркером на белой ленте, лента скручивается в рулончик */}
+    <path d="M-230,-40 L190,-52 L196,40 L-224,52Z" fill="#000" opacity={.35} transform="translate(8,10)" />
+    <path d="M-230,-40 L190,-52 L196,40 L-224,52Z" fill="#f4f1ea" />{Array.from({ length: 9 }, (_, i) => <line key={i} x1={-210 + i * 46} y1={-44} x2={-206 + i * 46} y2={46} stroke="#d8d2c4" strokeWidth={3} />)}
+    <g transform="translate(212,-6)"><circle r={58} fill="#e8e4da" stroke="#c8c2b4" strokeWidth={3} /><circle r={36} fill="#d8d2c4" /><circle r={14} fill="#bcb6a8" /></g>
+    <FT mw={360} x={-200} y={14} fontFamily="Mont" fontWeight={900} fontSize={50} fill="#1d4f9a" transform="rotate(-2)">НУРСУЛТАН</FT>
+    <rect x={-210} y={62} width={300} height={40} fill="#c8242a" transform="rotate(-2)" /><FT mw={280} x={-198} y={90} fontFamily="Int" fontWeight={800} fontSize={22} fill="#fff" transform="rotate(-2)">экс-КМС · держит удар</FT></g>}
+  {v === 'F' && <g>{/* F — абонемент секции бокса: имя, печать «КМС», дырокол отметок, скотч */}
+    <rect x={-210} y={-120} width={420} height={240} rx={10} fill="#000" opacity={.35} transform="translate(8,10)" /><rect x={-210} y={-120} width={420} height={240} rx={10} fill="#f6efd8" />
+    <rect x={-210} y={-120} width={420} height={50} rx={10} fill="#1d4f9a" /><FT mw={380} x={-190} y={-86} fontFamily="JBM" fontWeight={800} fontSize={20} letterSpacing={2} fill="#fff">СЕКЦИЯ БОКСА · АБОНЕМЕНТ</FT>
+    <FT mw={270} x={-190} y={-22} fontFamily="Unb" fontWeight={900} fontSize={40} fill="#16181e">НУРСУЛТАН</FT>
+    <FT mw={250} x={-190} y={14} fontFamily="Int" fontWeight={700} fontSize={21} fill="#5a5e66">11 «Б» · КБТУ</FT>
+    {Array.from({ length: 8 }, (_, i) => <circle key={i} cx={-178 + i * 30} cy={70} r={10} fill={i < 6 ? '#3a3a40' : 'none'} stroke="#3a3a40" strokeWidth={2} />)}
+    <FT mw={200} x={-190} y={104} fontFamily="Int" fontWeight={700} fontSize={16} fill="#8a8478">последняя отметка — сегодня</FT>
+    <g transform="translate(145,55) rotate(-14) scale(.8)" opacity={.85}><circle r={58} fill="none" stroke="#c8242a" strokeWidth={6} /><circle r={46} fill="none" stroke="#c8242a" strokeWidth={2} /><FT mw={80} x={0} y={12} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={34} fill="#c8242a">КМС</FT></g>
+    <Tape x={150} y={-120} r={14} w={100} /></g>}
+  {v === 'G' && <g>{/* G — груша на цепи, на ней наклейка с именем; груша чуть качается */}
+    <line x1={0} y1={-215} x2={0} y2={-170} stroke="#6a6c70" strokeWidth={6} strokeDasharray="10 6" />
+    <rect x={-110} y={-170} width={220} height={330} rx={90} fill="#000" opacity={.35} transform="translate(8,10)" /><rect x={-110} y={-170} width={220} height={330} rx={90} fill="#8a2018" />
+    <rect x={-110} y={-140} width={220} height={20} fill="#6a1610" /><rect x={-110} y={110} width={220} height={20} fill="#6a1610" /><path d="M-70,-150 Q-90,0 -70,140" stroke="#b8392e" strokeWidth={14} fill="none" opacity={.6} />
+    <rect x={-150} y={-60} width={300} height={130} fill="#f1ede4" transform="rotate(-6)" />
+    <FT mw={260} x={-130} y={-6} fontFamily="Unb" fontWeight={900} fontSize={40} fill="#1d4f9a" transform="rotate(-6)">НУРСУЛТАН</FT><rect x={-130} y={6} width={90} height={5} fill="#d0302a" transform="rotate(-6)" />
+    <FT mw={260} x={-130} y={44} fontFamily="Int" fontWeight={700} fontSize={21} fill="#3a3a40" transform="rotate(-6)">держит удар. и секреты</FT></g>}
+</g>;
+export const TagVar2: React.FC<{ v: 'D' | 'E' | 'F' | 'G' }> = ({ v }) => { const t = 1.5; const c: Cam = { x: -10, y: -150, z: -110, f: 900, cy: 960 };
+  const L: Light[] = [{ X: -20, Y: -200, Z: 40, r: 320, k: 1.4, warm: true }, { X: 150, Y: 70, Z: 420, r: 260, k: .4 }];
+  return <AbsoluteFill><Frame2 bg="#000" id={'tw' + v}><LandingSet c={c} L={L} t={t} />
+    <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr="focus" look={[0, .05]} dark={.25} seed={3} rimId="rimCold" arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [120, 330], pose: 'fist', hint: [1, .3] }]} />
+    <TagFig2 v={v} /></Frame2><Hud t={t} clock="20:05" net={0} flash={false} /></AbsoluteFill>; };
