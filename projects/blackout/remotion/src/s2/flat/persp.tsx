@@ -34,7 +34,7 @@ export const CarRF: React.FC<{ x: number; y: number; k: number; kind?: Kind; col
     {kind === 'taxi' && <rect x={-30} y={-h - 18} width={60} height={18} rx={4} fill="#f0c020" />}
     {front ? <g>
       <rect x={-w * .22} y={b + 18} width={w * .44} height={22} rx={6} fill="#14161c" />
-      {[-1, 1].map(d => <g key={d}><path d={`M${d * w * .3 - 22},${b + 14} h44 v18 h-44z`} fill="#fff6dc" /><circle cx={d * w * .3} cy={b + 22} r={60} fill="url(#fWarm)" opacity={.9} /></g>)}
+      {[-1, 1].map(d => <g key={d}><path d={`M${d * w * .3 - 22},${b + 14} h44 v18 h-44z`} fill="#fff6dc" /><circle cx={d * w * .3} cy={b + 22} r={60} fill="url(#fCold)" opacity={.75} /></g>)}
       <rect x={-24} y={-40} width={48} height={14} fill="#e8eaee" />
     </g> : <g>
       {[-1, 1].map(d => <g key={d}><rect x={d * w * .38 - 18} y={b + 12} width={36} height={18} rx={4} fill={brake ? '#ff2a1a' : '#8a1a1a'} /><circle cx={d * w * .38} cy={b + 20} r={44 + brake * 20} fill="url(#fRed)" opacity={.35 + brake * .45} /></g>)}
@@ -60,14 +60,16 @@ const TrolleyRear: React.FC<{ x: number; y: number; k: number; t: number; front?
 // ── мир локации 2: Толе би (смотрим вдоль неё), поперёк — Назарбаева (Z 3000…5000) ──
 type Item = { z: number; el: React.ReactNode };
 const ROAD = 1400, WALK = 2150;
+const STALIN_COLS = ['#a8906a', '#9a8a78', '#b09a74', '#8e8478', '#a48a6c', '#98806e'];
 const STREET_COLS = ['#8e7e6a', '#7e7062', '#968670', '#706862', '#887662', '#7c7468'];
 const Facade: React.FC<{ c: Cam; x: number; z0: number; z1: number; h: number; col: string; seed: number; t: number; shop?: string; stalin?: boolean }> = ({ c, x, z0, z1, h, col, seed, t, shop, stalin }) => {
   const p = P(c); const sd = Math.sign(x); const fl = Math.floor(h / 320); const n = Math.max(1, Math.round((z1 - z0) / (stalin ? 420 : 340)));
   if (z1 < c.z + 50) return null; const za = Math.max(z0, c.z + 60); const far = z0 > 25000;
   const win: React.ReactNode[] = [];
   if (!far) for (let f = 0; f < fl; f++) for (let i = 0; i < n; i++) { const zz0 = z0 + (i + .28) * (z1 - z0) / n, zz1 = z0 + (i + .72) * (z1 - z0) / n; if (zz0 < c.z + 80) continue; const y0 = -(f * 320 + 110), y1 = y0 - (stalin ? 190 : 150); const id = seed * 131 + f * 17 + i;
-    const balc = !stalin && i % 3 !== 1 && f > 0 && r(id) > .4; const cand = r(id + 5) < .05;
-    win.push(<g key={f + '-' + i}><path d={Q(c, [[x, y0, zz0], [x, y1, zz0], [x, y1, zz1], [x, y0, zz1]])} fill="#0a0e18" />
+    const balc = !stalin && i % 3 !== 1 && f > 0 && r(id) > .4; const cand = r(id + 5) < (stalin ? .1 : .05);
+    win.push(<g key={f + '-' + i}>{stalin && <path d={Q(c, [[x - sd * 6, y0 + 28, zz0 - 34], [x - sd * 6, y1 - 40, zz0 - 34], [x - sd * 6, y1 - 40, zz1 + 34], [x - sd * 6, y0 + 28, zz1 + 34]])} fill="#e4d8c0" opacity={.4} />}
+      <path d={Q(c, [[x, y0, zz0], [x, y1, zz0], [x, y1, zz1], [x, y0, zz1]])} fill="#0a0e18" />
       <path d={Q(c, [[x, y0, zz0], [x, y1, zz0], [x, y1, zz1], [x, y0, zz1]])} fill="url(#fGlass)" opacity={.55} />
       {balc && <path d={Q(c, [[x - sd * 90, y0 + 30, zz0 - 40], [x - sd * 90, y1 + 50, zz0 - 40], [x - sd * 90, y1 + 50, zz1 + 40], [x - sd * 90, y0 + 30, zz1 + 40]])} fill={['#d8d2c0', '#b8c4c8', '#e0d4b8', '#a8b8a0'][id % 4]} opacity={.9} />}
       {cand && (() => { const [a, b, k] = p(x, (y0 + y1) / 2, (zz0 + zz1) / 2); return <circle cx={a} cy={b} r={Math.max(3, 40 * k)} fill="url(#fWarm)" />; })()}</g>); }
@@ -77,6 +79,7 @@ const Facade: React.FC<{ c: Cam; x: number; z0: number; z1: number; h: number; c
     {stalin && <path d={Q(c, [[x - sd * 60, -h, za], [x - sd * 60, -h - 60, za], [x - sd * 60, -h - 60, z1], [x - sd * 60, -h, z1]])} fill={col} />}
     {stalin && !far && Array.from({ length: fl }, (_, f) => <path key={'cr' + f} d={Q(c, [[x - sd * 20, -(f * 320 + 70), za], [x - sd * 20, -(f * 320 + 90), za], [x - sd * 20, -(f * 320 + 90), z1], [x - sd * 20, -(f * 320 + 70), z1]])} fill="#d8ccb4" opacity={.35} />)}
     {stalin && !far && Array.from({ length: n + 1 }, (_, i) => { const zz = z0 + i * (z1 - z0) / n; if (zz < c.z + 80) return null; return <path key={'pl' + i} d={Q(c, [[x - sd * 25, 0, zz - 30], [x - sd * 25, -h, zz - 30], [x - sd * 25, -h, zz + 30], [x - sd * 25, 0, zz + 30]])} fill="#000" opacity={.18} />; })}
+    {stalin && !far && <path d={Q(c, [[x - sd * 10, 0, za], [x - sd * 10, -300, za], [x - sd * 10, -300, z1], [x - sd * 10, 0, z1]])} fill="#000" opacity={.22} />}
     {win}
     {shop && !far && <g><path d={Q(c, [[x, -20, za], [x, -260, za], [x, -260, z1], [x, -20, z1]])} fill="#0a0c14" /><path d={Q(c, [[x, -270, za], [x, -330, za], [x, -330, z1], [x, -270, z1]])} fill="#3a2a2a" /></g>}
     {/* торец к нам (угол квартала) */}
@@ -108,7 +111,7 @@ const World2: React.FC<{ c: Cam; t: number; extra: (Item | null)[]; pit?: boolea
   const L = (items.filter(Boolean) as Item[]).sort((a, b) => b.z - a.z);
   const fac: React.ReactNode[] = []; let zz = 0; for (let i = 0; zz < 34000; i++) { const len = 2400 + r(i) * 2600; const z0 = zz, z1 = zz + len; zz = z1 + 120;
     if (z1 > cross[0] && z0 < cross[1]) { zz = cross[1] + 100; continue; }
-    [-1, 1].forEach(sd => fac.push(<Facade key={i + '-' + sd} c={c} x={sd * (WALK + 50)} z0={z0} z1={z1} h={stalin ? 1500 + r(i + sd) * 300 : (r(i * 3 + sd) > .5 ? 2900 : 1700) + r(i + sd * 7) * 600} col={STREET_COLS[(i * 2 + (sd > 0 ? 1 : 0)) % STREET_COLS.length]} seed={i * 2 + sd} t={t} shop={i % 2 ? 'x' : undefined} stalin={stalin} />)); }
+    [-1, 1].forEach(sd => fac.push(<Facade key={i + '-' + sd} c={c} x={sd * (WALK + 50)} z0={z0} z1={z1} h={stalin ? 1500 + r(i + sd) * 300 : (r(i * 3 + sd) > .5 ? 2900 : 1700) + r(i + sd * 7) * 600} col={(stalin ? STALIN_COLS : STREET_COLS)[(i * 2 + (sd > 0 ? 1 : 0)) % STREET_COLS.length]} seed={i * 2 + sd} t={t} shop={i % 2 ? 'x' : undefined} stalin={stalin} />)); }
   const horizon = c.cy ?? 960;
   return <g>
     <g transform={`translate(0,${horizon - 1100})`}><Sky2 t={t} h={1100} moon={[880, 330]} /></g>
@@ -152,29 +155,56 @@ const people = (c: Cam, t: number, n: number, seed: number, side: number): Item[
 // ── ЛОКАЦИЯ 2, кадр «cross»: низко у зебры. Наши переходят; встречная машина тормозит у самой зебры, водитель орёт через лобовое.
 // m1 «Куда прёшь?! Светофор не видишь?!» → b3 «Какой светофор?!» — интерфейсом: светофоры не работают (стойка в кадре одна, не дублируем)
 export const Cross24: React.FC<ShotP> = ({ t, T }) => { const m1 = vo('m1', T, t), b3 = vo('b3', T, t); const push = ease(t, m1 - .2, m1 + 1.2);
-  const c: Cam = { x: lerp(500, -200, push), y: lerp(-160, -135, push), z: lerp(1300, 2250, push), f: lerp(1050, 1500, push), cx: 540, cy: lerp(980, 1060, push), yaw: lerp(0, -.12, push) };
+  const c: Cam = { x: lerp(450, -200, push), y: lerp(-165, -135, push), z: lerp(1750, 2250, push), f: lerp(1150, 1500, push), cx: 540, cy: lerp(1120, 1080, push), yaw: lerp(0, -.12, push) };
   const brake = ease(t, 0, .45); const carZ = lerp(4200, 3080, 1 - (1 - brake) * (1 - brake)); const [sx, sy] = shake(t, .3, .5, 8);
   const cross = [3200, 5200] as [number, number];
   const ex: (Item | null)[] = [car(c, -525, carZ, 7, t, true, { kind: 'cross', col: '#e8e8ec', driver: 'drv', talk: tk('drv', T) }),
     ...jam(c, t, 6200).filter(Boolean), ...people(c, t, 6, 3, -1), ...people(c, t, 5, 7, 1),
     ...heroesW(c, t, [[lerp(900, -250, ease(t, 0, 1.3)), 2700], [lerp(1100, -60, ease(t, 0, 1.3)), 2780], [lerp(1300, 120, ease(t, .05, 1.35)), 2660], [lerp(1500, 300, ease(t, .1, 1.4)), 2760]], { walk: t < 1.4 ? 1 : 0, look: t > m1 ? [-.6, 0] : [-.3, 0] })];
+  if (t > m1 - .05 && t < b3 - .05) return <DriverCU t={t} T={T} c={c} ex={ex} cross={cross} />;
   return <Shot t={t} id="cx24" sh={[sx, sy]}><World2 c={c} t={t} extra={ex} cross={cross} zebra={[2500, 2950]} />
     <DeadLightBadge t={t} k={ease(t, b3 + .2, b3 + .5)} />
   </Shot>; };
 
+// водитель через лобовое — крупно на его реплику (зритель видит, кто орёт); за стеклом в отражении — наши на зебре
+const DriverCU: React.FC<{ t: number; T: number; c: Cam; ex: (Item | null)[]; cross: [number, number] }> = ({ t, T, c, ex, cross }) => { const honk = Math.sin(t * 14) > .3;
+  const WS = 'M150,620 L930,620 L1010,1240 L70,1240Z';
+  return <Shot t={t} id="cxdrv" hh={4}>
+    <g style={{ filter: 'blur(6px)' }}><World2 c={{ ...c, x: -500, z: 1400, cy: 760 }} t={t} extra={ex} cross={cross} zebra={[2500, 2950]} /></g>
+    <defs><clipPath id="dWS"><path d={WS} /></clipPath><linearGradient id="dHood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e8eaee" /><stop offset="1" stopColor="#9a9ea8" /></linearGradient></defs>
+    {/* кузов: крыша, стойки, капот */}
+    <path d="M60,560 L1020,560 L1080,1300 L0,1300Z" fill="#d8dce2" /><path d={WS} fill="#0c1220" />
+    <g clipPath="url(#dWS)"><rect x={0} y={600} width={1080} height={700} fill="#161c2c" />
+      <Person who="drv" x={600} y={700} s={1.25} t={t} expr="annoyed" talk={tk('drv', T)} look={[-.35, .05]} L={{ dark: .45 }} seed={7} lean={-4}
+        arms={[{ hand: [-160, 330 + (honk ? 30 : 0)], pose: 'fist', hint: [-1, .3] }, { hand: [250, 120 + Math.sin(t * 9) * 30], pose: 'open_palm', hint: [1, -.2] }]} />
+      <ellipse cx={560} cy={1230} rx={250} ry={60} fill="none" stroke="#14161c" strokeWidth={30} />
+      <circle cx={620} cy={980} r={260} fill="url(#fCold)" opacity={.25} />
+      <path d="M150,620 L420,620 L170,1240 L70,1240Z" fill="#fff" opacity={.1} /><path d="M700,620 L760,620 L600,1240 L560,1240Z" fill="#fff" opacity={.07} /></g>
+    <path d="M0,1240 L1080,1240 L1080,1920 L0,1920Z" fill="url(#dHood)" /><path d="M0,1240 L1080,1240 L1080,1270 L0,1270Z" fill="#5a5e68" />
+    <path d="M540,1270 L540,1920" stroke="#b8bcc4" strokeWidth={4} opacity={.6} />
+    {/* дворники и зеркало */}<path d="M220,1225 L520,1150 M600,1225 L900,1150" stroke="#14161c" strokeWidth={9} strokeLinecap="round" />
+    <rect x={500} y={600} width={90} height={40} rx={8} fill="#1a1c22" />
+    {/* фары бьют в камеру снизу */}<circle cx={150} cy={1700} r={330} fill="url(#fCold)" opacity={.55} /><circle cx={930} cy={1700} r={330} fill="url(#fCold)" opacity={.55} />
+    <rect width={1080} height={1920} fill="#050814" opacity={.18} />
+  </Shot>; };
 // ── «taxi»: крупно — Диас заглядывает в окно такси (в салоне девушка — не Аружан); отъезд-подъём над перекрёстком: мёртвая пробка до горизонта
 export const Taxi24: React.FC<ShotP> = ({ t, T }) => { const dt1 = vo('dt1', T, t); const a4 = vo('a4', T, t); const cut = a4 - .35;
   if (t < cut) { const k = t / cut;
     return <Shot t={t} id="tx24">
       <g style={{ filter: 'blur(5px)' }}><World2 c={{ x: 900, y: -160, z: 1200, f: 900, cx: 540, cy: 860 }} t={t} extra={jam({ x: 900, y: -160, z: 1200, f: 900 } as Cam, t, 2000)} /></g>
       <g transform={`translate(540,1500) scale(${lerp(1, 1.05, k)}) translate(-540,-1500)`}>
-        <Car2 x={420} y={1840} s={1.75} kind="taxi" col="#e8e8ec" t={t} brake={1} beam={.3} driver="c3" dlook={t > dt1 + .3 ? [.7, 0] : [.2, 0]} dark={.1} />
+        <Car2 x={700} y={2050} s={3} kind="taxi" col="#e8e8ec" t={t} brake={1} beam={0} dark={.1} />
+        {/* пассажирка на заднем сиденье — крупно, поворачивается к стеклу: не Аружан */}
+        <defs><clipPath id="txWin"><path transform="translate(700,2050) scale(3)" d="M-158,-106 L-102,-154 L-8,-154 L-8,-106Z" /></clipPath></defs>
+        <g clipPath="url(#txWin)"><rect x={0} y={1550} width={700} height={300} fill="#141a2a" />
+          <Person who="c3" x={470} y={1650} s={.5} t={t} expr={t > dt1 + .5 ? 'shock' : 'neutral'} look={t > dt1 + .3 ? [.75, -.05] : [0, .3]} L={{ dark: .55 }} seed={9} noBody />
+          <circle cx={480} cy={1680} r={120} fill="url(#fCold)" opacity={.4} /><path d="M200,1590 L330,1590 L180,1850 L60,1850Z" fill="#fff" opacity={.1} /></g>
       </g>
-      <Person who="dias" x={880} y={900} s={1.0} t={t} expr={t < dt1 + 1 ? 'worried' : 'sad'} talk={tk('dias', T)} look={[-.75, .15]} L={{ dark: .55 }} seed={3} lean={-6}
+      <Person who="dias" x={900} y={760} s={1.0} t={t} expr={t < dt1 + 1 ? 'worried' : 'sad'} talk={tk('dias', T)} look={[-.75, .15]} L={{ dark: .55 }} seed={3} lean={-6}
         arms={[{ hand: [-170, 250], pose: 'open_palm', hint: [-1, .2] }, { hand: [96, 545], pose: 'relaxed' }]} />
     </Shot>; }
   const k = ease(t, cut, cut + 2.4); const c: Cam = { x: lerp(200, 0, k), y: lerp(-400, -1900, k), z: lerp(600, -2600, k), f: 1000, cx: 540, cy: lerp(820, 620, k) };
-  const ex = [...jam(c, t, 1400), ...people(c, t, 7, 11, -1), ...people(c, t, 6, 13, 1), ...heroesW(c, t, [[1600, 2300], [1700, 2420], [1820, 2360], [1900, 2500]], { look: [-.4, -.3] })];
+  const ex = [...jam(c, t, 1400), ...people(c, t, 7, 11, -1), ...people(c, t, 6, 13, 1), ...heroesW(c, t, [[1150, 1700], [1300, 1850], [1420, 1760], [1560, 1900]], { look: [-.4, -.3] })];
   return <Shot t={t} id="tx24b"><World2 c={c} t={t} extra={ex} />
     <DeadLightBadge t={t} k={1} />
     <rect width={1080} height={1920} fill="#fff" opacity={Math.max(0, 1 - (t - cut) * 6) * .5} />
@@ -184,28 +214,37 @@ export const Taxi24: React.FC<ShotP> = ({ t, T }) => { const dt1 = vo('dt1', T, 
 // «runner»: наши на ближнем тротуаре слышат плач; девочка 6–7 лет — маленькая, на ДАЛЬНЕЙ стороне, у ствола, светит луной/телефонами
 const W3: React.FC<{ c: Cam; t: number; extra: (Item | null)[] }> = ({ c, t, extra }) => <World2 c={c} t={t} extra={extra} pit={false} stalin tlight={false} wires={false} cross={[9000, 10600]} zebra={[3600, 4000]} />;
 const cars3 = (c: Cam, t: number, z0: number): (Item | null)[] => [[-875, 1], [875, 0], [-525, 1], [525, 0]].flatMap(([X, fr], li) => Array.from({ length: 4 }, (_, j) => { const Z = z0 + li * 1300 + j * 3800 + r(li + j * 9) * 800; return car(c, X, Z, 50 + li * 10 + j, t, !!fr); }));
-export const Runner24: React.FC<ShotP> = ({ t, T }) => { const b6 = vo('b6', T, t); const go = ease(t, b6 + .5, b6 + 1.6);
-  const yaw = lerp(-.92, -.98, ease(t, 0, 3.4)); const c: Cam = { x: 2000, y: -160, z: lerp(300, 420, ease(t, 0, 3.4)), f: 2600, cx: 540, cy: 900, yaw };
+export const Runner24: React.FC<ShotP> = ({ t, T }) => { const b6 = vo('b6', T, t); const go = ease(t, b6 + .5, b6 + 1.6); const kidEnd = b6 - .15;
+  // v24b: сначала длинным фокусом — девочка одна на той стороне (маленькая, но в центре и в свете), отъезд — спины наших на переднем плане
+  const zo = ease(t, kidEnd - .5, kidEnd + .5); const f = lerp(8200, 2600, zo);
+  const yaw = lerp(-.92, -.98, ease(t, 0, 3.4)); const c: Cam = { x: 2000, y: -160, z: lerp(300, 420, ease(t, 0, 3.4)), f, cx: 540, cy: lerp(820, 900, zo), yaw };
   const sn = Math.sin(yaw), cs = Math.cos(yaw); const at = (o: number, d: number): [number, number] => [c.x + sn * d + cs * o, c.z + cs * d - sn * o];
-  const H: [number, number][] = [at(-150, 760 + go * 500), at(-95, 900 + go * 500), at(85, 840 + go * 500), at(150, 720 + go * 500)];
+  const H: [number, number][] = [at(-175, 700 + go * 500), at(-60, 980 + go * 500), at(105, 820 + go * 500), at(205, 1120 + go * 500)];
   const ex: (Item | null)[] = [kidW(c, -ROAD - 280, 3000, t, tk('kid', T)), ...cars3(c, t, 9000), ...people(c, t, 3, 21, -1),
-    ...heroesW(c, t, H, { walk: go > 0 && go < 1 ? 1 : 0, back: true, look: [-.3, -.1] })];
+    ...(f < 4600 ? heroesW(c, t, H, { walk: go > 0 && go < 1 ? 1 : 0, back: true, look: [-.3, -.1] }) : [])];
   return <Shot t={t} id="rn24"><W3 c={c} t={t} extra={ex} /></Shot>; };
-// «run»: наши бегут через дорогу к девочке — камера сбоку низко, ведёт их (другой ракурс: смотрим поперёк улицы)
-export const Run24: React.FC<ShotP> = ({ t, T }) => { const k = t / 1.8;
-  const c: Cam = { x: lerp(900, -300, k), y: -130, z: 1700, f: 1000, cx: 540, cy: 860 };
+// «run»: наши бегут через дорогу к девочке — камера сбоку рядом с ними, ведёт их; девочка впереди
+export const Run24: React.FC<ShotP> = ({ t, T }) => { const k = t / 1.9;
+  const c: Cam = { x: lerp(1150, -450, k), y: -140, z: 1650, f: 1100, cx: 540, cy: 900 };
   const ex: (Item | null)[] = [kidW(c, -ROAD - 280, 3400, t, false), ...cars3(c, t, 7000),
-    ...heroesW(c, t, [[lerp(1200, -300, k), 2700], [lerp(1400, -100, k), 2800], [lerp(1100, -420, k), 2900], [lerp(1550, 60, k), 2750]], { walk: 1, look: [-.6, 0] })];
+    ...heroesW(c, t, [[lerp(1350, -350, k), 2300], [lerp(1550, -160, k), 2420], [lerp(1200, -520, k), 2520], [lerp(1700, 0, k), 2380]], { walk: 1.6, look: [-.6, 0] })];
   return <Shot t={t} id="ru24"><W3 c={c} t={t} extra={ex} /></Shot>; };
 // «truck»: КамАЗ летит по Назарбаева, не может остановиться — проскакивает зебру, его ведёт на тротуар, к девочке и нашим
 export const Truck24: React.FC<ShotP> = ({ t }) => { const [sx, sy] = shake(t, .2, 3, 6 + 14 * ease(t, 1.6, 3));
-  const c: Cam = { x: -1350, y: -150, z: 1900, f: 1300, cx: 540, cy: 980 };
-  const k = clamp(t / 2.6); const Z = lerp(16000, 2650, Math.pow(k, .9)); const X = lerp(-525, -ROAD - 150, ease(t, 1.2, 2.6)); const yaw = ease(t, 1.1, 2.0) * -1;
+  const c: Cam = { x: -1300, y: -155, z: 2450, f: 1200, cx: 540, cy: 960 };
+  const k = clamp(t / 2.6); const Z = lerp(9500, 3150, Math.pow(k, .9)); const X = lerp(-525, -ROAD - 100, ease(t, 1.0, 2.3)); const yaw = ease(t, 1.1, 2.0) * -1;
   const [x, y, kk] = P(c)(X, 0, Z); const s = kk * 250 / 660;
-  const skid = [0, 1].map(i => { const pts = Array.from({ length: 14 }, (_, j) => { const kz = j / 13; const zz = lerp(Math.max(Z + 400, 2500), 7000, kz); const xx = lerp(X, -525, clamp((zz - Z) / 5000)) + (i - .5) * 180; return P(c)(xx, 0, zz); });
+  const skid = [0, 1].map(i => { const pts = Array.from({ length: 14 }, (_, j) => { const kz = j / 13; const zz = lerp(Math.max(Z + 400, 3300), 7000, kz); const xx = lerp(X, -525, clamp((zz - Z) / 5000)) + (i - .5) * 180; return P(c)(xx, 0, zz); });
     return <path key={i} d={'M' + pts.map(q => q[0].toFixed(0) + ',' + q[1].toFixed(0)).join(' L')} stroke="#050506" strokeWidth={10} fill="none" opacity={t > .8 ? .7 : 0} />; });
-  const ex: (Item | null)[] = [kidW(c, -ROAD - 280, 3400, t, false), ...cars3(c, t, 9000).filter((_, i) => i % 2),
-    ...heroesW(c, t, [[-1250, 3300], [-1450, 3450], [-1100, 3550], [-1600, 3350]], { look: [.5, 0] }),
-    { z: Z, el: <g key="kamaz">{skid}<g transform={`translate(${x},${y}) rotate(${yaw * 8}) scale(${s})`}><ellipse cx={0} cy={50} rx={380} ry={36} fill="#000" opacity={.6} /><TruckFront t={t} sx={1 - Math.abs(yaw) * .2} /></g></g> }];
+  const ex: (Item | null)[] = [kidW(c, -1480, 3560, t, false), ...cars3(c, t, 9000).filter((_, i) => i % 2),
+    ...heroesW(c, t, [[-1150, 3300], [-1450, 3420], [-1000, 3500], [-1680, 3360]], { back: true, look: [.4, 0] }),
+    { z: Z, el: <g key="kamaz">{skid}<circle cx={x} cy={y - 140 * kk} r={260 * kk + 90} fill="url(#fWarm)" opacity={.85} /><g transform={`translate(${x},${y}) rotate(${yaw * 8}) scale(${s})`}><ellipse cx={0} cy={50} rx={380} ry={36} fill="#000" opacity={.6} /><TruckFront t={t} sx={1 - Math.abs(yaw) * .2} /></g></g> }];
   return <Shot t={t} id="tk24" sh={[sx, sy]}><W3 c={c} t={t} extra={ex} />
     <rect width={1080} height={1920} fill="#fff4dc" opacity={Math.max(0, ease(t, 2.55, 3.0) - .1) * .95} style={{ mixBlendMode: 'screen' } as any} /></Shot>; };
+
+// фон для крупных планов в локации 3 (Нурсултан «Это же… он…»): та же улица, размыта, фары КамАЗа
+import { FDefs } from './street';
+import { C2Defs } from './street2';
+export const Loc3Bg: React.FC<{ t: number }> = ({ t }) => { const c: Cam = { x: -1300, y: -160, z: 2600, f: 1100, cx: 540, cy: 900 };
+  return <g><FDefs /><C2Defs /><g style={{ filter: 'blur(10px)' }}><W3 c={c} t={t} extra={[]} /></g>
+    <circle cx={430} cy={900} r={420 + t * 120} fill="url(#fWarm)" opacity={.9} /><circle cx={650} cy={900} r={420 + t * 120} fill="url(#fWarm)" opacity={.9} /></g>; };

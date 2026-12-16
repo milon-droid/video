@@ -99,7 +99,7 @@ export const Car2: React.FC<{ x: number; y: number; s?: number; dir?: 1 | -1; co
       <circle cx={wx} cy={-30} r={wr} fill="#0a0a0e" /><circle cx={wx} cy={-30} r={wr * .55} fill="#8a8e98" /><circle cx={wx} cy={-30} r={wr * .45} fill="#4a4e58" />
       {Array.from({ length: 5 }, (_, k) => <line key={k} x1={wx} y1={-30} x2={wx + Math.cos(k * 1.256) * wr * .5} y2={-30 + Math.sin(k * 1.256) * wr * .5} stroke="#9aa0aa" strokeWidth={4} />)}<circle cx={wx} cy={-30} r={6} fill="#2a2c34" /></g>)}
     {/* фары и стопы */}
-    <path d={`M${front - 14},-98 l14,4 v16 l-18,-2z`} fill={lights > 0 ? '#fff6dc' : '#6a6a70'} />{lights > 0 && <circle cx={front - 4} cy={-88} r={50} fill="url(#fWarm)" opacity={lights} />}
+    <path d={`M${front - 14},-98 l14,4 v16 l-18,-2z`} fill={lights > 0 ? '#fff6dc' : '#6a6a70'} />{lights > 0 && <circle cx={front - 4} cy={-88} r={50} fill="url(#fCold)" opacity={lights * .8} />}
     <rect x={-252} y={-100} width={12} height={22} rx={3} fill={brake > 0 ? '#ff2a1a' : '#7a1a1a'} />{(brake > 0 || lights > 0) && <circle cx={-246} cy={-88} r={40 + brake * 34} fill="url(#fRed)" opacity={.3 + brake * .6} />}
     {hz && <><circle cx={-246} cy={-70} r={36} fill="#ffa030" opacity={.6} /><circle cx={front - 6} cy={-70} r={30} fill="#ffa030" opacity={.6} /></>}
     {/* номер KZ: белый, флаг слева */}<g transform={`translate(${-250},-70)`}><rect x={-2} y={-8} width={10} height={20} fill="#e8eaee" /></g>
@@ -127,8 +127,8 @@ export const Palace2: React.FC<{ x: number; base: number; s?: number; t: number 
     <rect x={X(.12)} y={top + 110 * s} width={w * .83} height={92 * s} fill="url(#fGlass)" opacity={.5} />
     {/* правый выступ — более светлая лопатка */}<rect x={X(.86)} y={top + 18 * s} width={w * .09} height={h - 30 * s} fill="#b0b4bc" /><rect x={X(.86)} y={top + 18 * s} width={w * .09} height={h - 30 * s} fill="url(#bsPanel)" opacity={.6} />
     {/* золотые буквы */}
-    <text x={X(.53)} y={top + 72 * s} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={30 * s} fill="url(#bsGold)" letterSpacing={3 * s}>БАЛУАН ШОЛАҚ</text>
-    <text x={X(.53)} y={top + 100 * s} textAnchor="middle" fontFamily="Mont" fontWeight={700} fontSize={19 * s} fill="url(#bsGold)" letterSpacing={2 * s}>АТЫНДАҒЫ СПОРТ САРАЙЫ</text>
+    <text x={X(.53)} y={top + 76 * s} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={40 * s} fill="url(#bsGold)" stroke="#fff2c0" strokeWidth={.6 * s} letterSpacing={3 * s}>БАЛУАН ШОЛАҚ</text>
+    <text x={X(.53)} y={top + 100 * s} textAnchor="middle" fontFamily="Mont" fontWeight={700} fontSize={22 * s} fill="url(#bsGold)" letterSpacing={2 * s}>АТЫНДАҒЫ СПОРТ САРАЙЫ</text>
     {/* экран-куб слева: погас, чёрный, рамка */}
     <rect x={X(.0)} y={top - 40 * s} width={w * .17} height={200 * s} fill="#0a0b10" stroke="#5a5e68" strokeWidth={5 * s} />
     <rect x={X(.0)} y={top - 40 * s} width={w * .17} height={200 * s} fill="url(#fGlass)" opacity={.35} />
@@ -142,7 +142,7 @@ export const Palace2: React.FC<{ x: number; base: number; s?: number; t: number 
     <rect x={X(.0)} y={base - 74 * s} width={w * .3} height={20 * s} fill="#8a5a4c" /><rect x={X(.55)} y={base - 74 * s} width={w * .45} height={20 * s} fill="#8a5a4c" />
     {Array.from({ length: 5 }, (_, i) => <rect key={i} x={X(.3)} y={base - 60 * s + i * 12 * s} width={w * .25} height={4 * s} fill="#4a4448" />)}
     {/* сложенные зонтики кафе */}{[.05, .12, .19].map((u, i) => <g key={i}><rect x={X(u)} y={base - 150 * s} width={3 * s} height={80 * s} fill="#3a3030" /><path d={`M${X(u) - 8 * s},${base - 150 * s} l${9.5 * s},${-26 * s} l${9.5 * s},${26 * s}Z`} fill="#8a6a4a" /></g>)}
-    <rect x={x - 40 * s} y={top - 60 * s} width={w + 80 * s} height={h + 120 * s} fill="#06091a" opacity={.42} />
+    <rect x={x - 40 * s} y={top - 60 * s} width={w + 80 * s} height={h + 120 * s} fill="#06091a" opacity={.26} />
   </g>; };
 
 // ── ЗДАНИЕ (детальнее Block): панельная/кирпичная «хрущёвка»/девятиэтажка с застеклёнными балконами, кондиционерами, водостоками, антеннами ──

@@ -336,7 +336,7 @@ export const KzPark: React.FC<ShotP> = ({ t }) => { const z = 1 + .035 * t; cons
       arms={[torch > 0 ? { hand: [-70, 640 - 60 * torch], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#eaf2ff', hint: [-1, .4] } : { hand: [-120, 480 + Math.sin(t * 6) * 30 * (walkOn ? 1 : 0)], pose: 'relaxed', hint: [-1, .5] },
         { hand: [150, 470], pose: 'fist', hint: [1, .4] }]} />
     {/* поводок: провис на прогулке, натянут, когда пёс тянет */}
-    <path d={tight ? `M${hand[0]},${hand[1]} L${collar[0]},${collar[1]}` : `M${hand[0]},${hand[1]} Q${(hand[0] + collar[0]) / 2},${Math.max(hand[1], collar[1]) + 90} ${collar[0]},${collar[1]}`} stroke="#c8302a" strokeWidth={5} fill="none" />
+    <path d={tight ? `M${hand[0]},${hand[1]} L${collar[0]},${collar[1]}` : `M${hand[0]},${hand[1]} Q${(hand[0] + collar[0]) / 2},${Math.max(hand[1], collar[1]) + 90} ${collar[0]},${collar[1]}`} stroke="#c8302a" strokeWidth={7} fill="none" />
     <PDog x={dx} y={dy} s={ds} t={t} dir={spin as 1 | -1} p={p * (1 - .5 * rear)} trot={walkOn ? 1 : 0} shine={torch} whine={p} rear={rear} />
   </g></KShot>; };
 
@@ -508,10 +508,10 @@ export const KzEmb: React.FC<ShotP> = ({ t }) => { const off = EMB_OFF; const z 
   const D = [1, .7, .5, .36, .26, .19, .14, .1];
   const lampOn = (i: number) => { const tO = off + (D.length - 1 - i) * .035; if (t < tO - .15) return 1; if (t < tO) return Math.sin(t * 90 + i) > 0 ? 1 : .2; return 0; };
   const city = t < off + .1 ? 1 : 0; const dk = ease(t, off, off + .3);
-  const walkOn = t < off + .1; const oy = lerp(1650, 1700, clamp(t / off)); const os = .46;
+  const walkOn = t < off + .1; const oy = lerp(1660, 1710, clamp(t / off)); const os = .68;
   const p = ease(t, off + .15, off + .45); const spin = t > off + .2 && t < off + 1.0 ? (Math.floor((t - off) * 5) % 2 ? -1 : 1) : t >= off + 1.0 ? -1 : 1;
   const back = ease(t, off + 1.0, off + 1.35), rear = ease(t, off + 1.35, off + 1.6), torch = ease(t, off + .6, off + .8);
-  const OX = 520; const ds = 1.0; const dx = lerp(lerp(700, 715, clamp(t / off)), 640, back), dy = lerp(oy + 40, oy + 70, back);
+  const OX = 380; const ds = 1.4; const dx = lerp(lerp(640, 660, clamp(t / off)), 580, back), dy = lerp(oy + 60, oy + 100, back);
   const hand = [OX + 150 * os, oy - 470 * os]; const collar = [dx + 95 * ds * spin, dy - 115 * ds + 28 * p * ds]; const tight = back < .2 && t > off + .2 && spin < 0;
   const ph = [OX - 70 * os, oy - 640 * os]; const H = 560; // высота береговых террас у камеры
   const st0 = .2, st1 = .36; // где каскадная лестница
@@ -567,6 +567,6 @@ export const KzEmb: React.FC<ShotP> = ({ t }) => { const off = EMB_OFF; const z 
       expr={t < off + .1 ? 'smile' : 'worried'} talk={t > off + .5} look={t < off ? [.2, .1] : t < off + .45 ? [-.3, -.5] : [.5, .6]}
       arms={[torch > 0 ? { hand: [-70, 640 - 60 * torch], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#eaf2ff', hint: [-1, .4] } : { hand: [-120, 480 + Math.sin(t * 6) * 30 * (walkOn ? 1 : 0)], pose: 'relaxed', hint: [-1, .5] },
         { hand: [150, 470], pose: 'fist', hint: [1, .4] }]} />
-    <path d={tight ? `M${hand[0]},${hand[1]} L${collar[0]},${collar[1]}` : `M${hand[0]},${hand[1]} Q${(hand[0] + collar[0]) / 2},${Math.max(hand[1], collar[1]) + 90} ${collar[0]},${collar[1]}`} stroke="#c8302a" strokeWidth={5} fill="none" />
+    <path d={tight ? `M${hand[0]},${hand[1]} L${collar[0]},${collar[1]}` : `M${hand[0]},${hand[1]} Q${(hand[0] + collar[0]) / 2},${Math.max(hand[1], collar[1]) + 90} ${collar[0]},${collar[1]}`} stroke="#c8302a" strokeWidth={7} fill="none" />
     <PDog x={dx} y={dy} s={ds} t={t} dir={spin as 1 | -1} p={p * (1 - .5 * rear)} trot={walkOn ? 1 : 0} shine={torch} whine={p} rear={rear} />
   </g></KShot>; };

@@ -255,7 +255,7 @@ export const Fig: React.FC<{ who: Who; x: number; y: number; s: number; t: numbe
   </g>; };
 
 // толпа на тротуаре: разные люди (свой образ, рост, шаг, дело), идут в обе стороны; surge — выплёскиваются вниз (на дорогу)
-const CROWD: Who[] = ['c1', 'g2', 'c3', 'dad', 'g4', 'clerk', 'c2', 'g5', 'wash', 'c4', 'g1', 'melon', 'g3', 'waiter', 'g6', 'babu'];
+const CROWD: Who[] = ['c1', 'g2', 'c3', 'dad', 'g4', 'clerk', 'c2', 'g5', 'wash', 'c4', 'g1', 'melon', 'tour1', 'waiter', 'tour2', 'babu', 'thief', 'drv']; // v24: без «фиолетовых/жёлтых клонов» (g6, g3 — сплошной цвет с головы до ног)
 export const Crowd: React.FC<{ y0: number; y1: number; n: number; t: number; s0: number; s1: number; seed?: number; surge?: number; speed?: number; x0?: number; x1?: number; dark?: number; skip?: (x: number) => boolean; keepY?: (y: number) => boolean }> =
   ({ y0, y1, n, t, s0, s1, seed = 0, surge = 0, speed = 1, x0 = -150, x1 = 1230, dark = .78, skip, keepY }) => {
   const L = Array.from({ length: n }, (_, i) => { const k = (i + .5) / n; const row = r(i * 3 + seed); const y = lerp(y0, y1, row); const dir = r(i + seed * 7) > .5 ? 1 : -1; const v = (40 + r(i + 11) * 50) * speed * dir;

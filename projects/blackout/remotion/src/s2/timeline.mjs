@@ -117,7 +117,7 @@ export const SPEC = [
   ['map1', 2.8, [], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:12', net: 0 }],
   ['cross', 2.0, [['m1', .7], ['b3', AF('m1', .15)]], [[0, 'crowd', .45, { dur: 4.5 }], [.1, 'screech', .5], [.3, 'hornLong', .55, { dur: 1.0 }]], { clock: '20:14', net: 0 }],
   ['taxi', 4.2, [['dt1', .25], ['a4', AF('dt1', 1.0)]], [[0, 'crowd', .3, { dur: 4.4 }], [.1, 'horn', .3, { dur: .5 }], [1.6, 'whoosh-fast-soft', .3], [1.8, 'hornLong', .4, { dur: 1.0 }], [2.4, 'horn', .35, { dur: .5 }], [2.9, 'horn', .3, { dur: .4 }], [3.4, 'hornLong', .3, { dur: .8 }]], { clock: '20:16', net: 0 }],
-  ['map3', 2.6, [], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:40', net: 0 }],
+  ['map3', 2.6, [], [[0, 'crowd', .22, { dur: 2.8 }], [0, 'wind', .3, { dur: 2.8 }], [.3, 'horn', .15, { dur: .4 }], [1.6, 'kidCry', .25, { dur: 1.0 }], [0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:40', net: 0 }],
   ['runner', 3.0, [['kid', .2], ['b6', AF('kid', .2)]], [[0, 'crowd', .25, { dur: 3.2 }], [.1, 'kidCry', .8, { dur: 2.6 }]], { clock: '20:42', net: 0 }],
   ['run', 1.6, [['a11', .1]], [[0, 'run', .8, { dur: 1.8 }], [.2, 'horn', .25, { dur: .5 }]], { clock: '20:42', net: 0 }],
   ['truck', 3.0, [], [[0, 'truck', .8, { dur: 3.4 }], [.3, 'crash2', .7], [.9, 'truckHorn', .5, { dur: 2.2 }], [1.4, 'crash', .5], [1.8, 'crowdScream', .5, { dur: 1.6 }]], { clock: '20:42', net: 0 }],

@@ -9,7 +9,7 @@ import { PROBE, probeLog, effOpacity, rectOf, TextProbe, scanTexts } from '../pr
 import { blink, clamp, lerp, mix, noise } from '../anim';
 import { ArmRig, ArmSpec } from './arm';
 
-export type Who = 'tom' | 'sum' | 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'mama' | 'alish' | 'drv' | 'c1' | 'c2' | 'c3' | 'c4' | 'babu' | 'thief' | 'tour1' | 'tour2' | 'cond' | 'kid' | 'clerk' | 'waiter' | 'dad' | 'wash' | 'melon' | 'diasK' | 'aruK' | 'nurK' | 'timur' | 'teach' | 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'k6' | 'diasP' | 'aruP' | 'nurP' | 'nurKb' | 'nurPb' | 'timurP' | 'k1P' | 'k2P' | 'k3P' | 'k4P' | 'k5P' | 'k6P' | 's1' | 's2' | 's3' | 's4';
+export type Who = 'tom' | 'sum' | 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'mama' | 'alish' | 'drv' | 'c1' | 'c2' | 'c3' | 'c4' | 'babu' | 'thief' | 'tour1' | 'tour2' | 'cond' | 'zhen' | 'kid' | 'clerk' | 'waiter' | 'dad' | 'wash' | 'melon' | 'diasK' | 'aruK' | 'nurK' | 'timur' | 'teach' | 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'k6' | 'diasP' | 'aruP' | 'nurP' | 'nurKb' | 'nurPb' | 'timurP' | 'k1P' | 'k2P' | 'k3P' | 'k4P' | 'k5P' | 'k6P' | 's1' | 's2' | 's3' | 's4';
 export type Expr = 'neutral' | 'smile' | 'grin' | 'worried' | 'shock' | 'focus' | 'sad' | 'hope' | 'annoyed';
 export type Light = { dark?: number; tv?: number; rim?: string; dir?: [number, number] };
 type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean; adult?: boolean;
@@ -52,6 +52,8 @@ export const LOOKS: Record<Who, LookT> = {
   tour1: { skin: '#F2D2B8', hair: '#8A5A30', hair2: '#C89A60', iris: '#3A5A7A', sw: 118, jaw: .95, adult: true, style: 'buzz', beard: '#8A5A30', hat: 'beanie', top: '#2A6A8A', top2: '#E8E0D0', sleeve: 'long', pants: '#5A5040', shoe: '#5A3A20', sole: '#2A1A10', pack: '#C8562A' },
   tour2: { skin: '#F4D8C4', hair: '#C8A060', hair2: '#E8C890', iris: '#3A6A5A', sw: 96, jaw: .76, fem: true, adult: true, style: 'braid', top: '#B8402A', top2: '#F0E6D8', sleeve: 'long', pants: '#2A3A5A', shoe: '#E8E4DA', sole: '#888', pack: '#3A5A3A' },
   cond: { skin: '#D8A27E', hair: '#3A2418', hair2: '#8A6A50', iris: '#2A1A10', sw: 116, jaw: .9, fem: true, adult: true, old: true, style: 'bun', hat: 'cap', top: '#C8E038', top2: '#1E2A44', sleeve: 'long', pants: '#2A2A30', shoe: '#222', sole: '#111' },
+  // с.2 v24: женщина у дворца, звонит маме — тёмно-синее пальто, горчичный шарф, пучок (не фиолетовая, не как массовка)
+  zhen: { skin: '#DCA882', hair: '#1E1410', hair2: '#5A3A28', iris: '#2A1A10', sw: 100, jaw: .82, fem: true, adult: true, style: 'bun', top: '#2E4A6A', top2: '#D8C8B0', sleeve: 'long', pants: '#24262E', shoe: '#222', sole: '#111', scarf: '#C8A040' },
   kid: { skin: '#F0C8A4', hair: '#2A1A12', hair2: '#5A3A24', iris: '#2A1A10', sw: 92, jaw: .7, style: 'bob', top: '#E8C83A', top2: '#F8F0D0', sleeve: 'long', pants: '#3A5A8A', shoe: '#C83A3A', sole: '#fff' },
   clerk: { skin: '#E0AE88', hair: '#1A1210', hair2: '#4A3424', iris: '#2A1A10', sw: 110, jaw: .86, adult: true, style: 'buzz', top: '#2E7A3A', top2: '#F0F0E8', sleeve: 'short', pants: '#22242C', shoe: '#222', sole: '#111' },
   waiter: { skin: '#E6B892', hair: '#16100E', hair2: '#4A3424', iris: '#2A1A10', sw: 104, jaw: .82, adult: true, style: 'slick', top: '#F2F0EA', top2: '#16161A', sleeve: 'long', pants: '#16161A', shoe: '#111', sole: '#000' },
