@@ -11,6 +11,7 @@ import { ease, lerp, clamp, handheld, hash } from '../kit';
 import { VO_DUR } from '../vo-dur.mjs';
 import { FDefs, Sky, Haze, Crowd, Fig, Car, Dog, Cat, Pigeons } from './street';
 import { Foot } from '../../probe';
+import { Sky2 } from './street2';
 import { Orn, Dastarkhan } from '../../s1/tv';
 
 const KShot: React.FC<{ t: number; id: string; children: React.ReactNode; hh?: number }> = ({ t, id, children, hh = 2 }) => { const [hx, hy, hr] = handheld(t, hh, id);
@@ -48,12 +49,23 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6
     <defs><linearGradient id="kGlassL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2a3c64" /><stop offset=".5" stopColor="#16213e" /><stop offset="1" stopColor="#0c1428" /></linearGradient>
       <linearGradient id="kGlassR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3c5288" /><stop offset="1" stopColor="#1c2848" /></linearGradient></defs>
     <g transform={`translate(540,960) scale(${S}) translate(${-px},${-py})`}>
-      <Sky t={t} h={1500} />
+      <Sky2 t={t} h={1500} />
       {/* дальний город: Байтерек, шатёр Хан-Шатыр, жилые свечки — без огней */}
       <g fill="#111830"><rect x={-200} y={1380} width={1500} height={420} />
         {[[-120, 1250, 90], [0, 1300, 70], [820, 1230, 80], [930, 1280, 110], [1060, 1200, 90]].map(([x, y, w], i) => <rect key={i} x={x} y={y} width={w} height={600} />)}
-        <path d="M140,1400 L160,1040 L178,1040 L198,1400Z" /><circle cx={169} cy={1020} r={30} fill="#3a3420" /><circle cx={162} cy={1012} r={9} fill="#6a5a30" opacity={.6} />
-        <path d="M60,1050 Q169,1100 160,1040 M278,1050 Q169,1100 178,1040" stroke="#111830" strokeWidth={8} fill="none" />
+</g>
+      {/* v24: Байтерек по фото — белый ствол из тонких стоек, вверху «крона»-чаша из расходящихся лучей, в ней золотой стеклянный шар;
+          света нет, но шар ловит луну. Стоит отдельно на бульваре, выше окружающих домов */}
+      <g transform="translate(150,1400)">
+        <path d="M-26,0 L-9,-330 L9,-330 L26,0Z" fill="#d8dce4" /><path d="M0,0 L0,-330 L9,-330 L26,0Z" fill="#9aa2b4" />
+        {Array.from({ length: 6 }, (_, i) => <line key={i} x1={-22 + i * 9} y1={0} x2={-8 + i * 3.2} y2={-330} stroke="#7a8296" strokeWidth={1.2} />)}
+        {Array.from({ length: 11 }, (_, i) => { const a = -Math.PI / 2 + (i - 5) * .16; return <path key={i} d={`M0,-322 Q${Math.cos(a) * 30},${-350 + Math.sin(a) * 6} ${Math.cos(a) * 62},${-318 + Math.sin(a) * 110}`} stroke="#e4e8f0" strokeWidth={4} fill="none" />; })}
+        <circle cx={0} cy={-392} r={38} fill="url(#btGold)" /><circle cx={-12} cy={-404} r={12} fill="#fff4c8" opacity={.55} />
+        <path d="M-38,-392 A38,12 0 0 0 38,-392" stroke="#8a6a20" strokeWidth={1.4} fill="none" opacity={.7} />
+        <rect x={-60} y={-6} width={120} height={10} fill="#3a4058" />
+      </g>
+      <defs><radialGradient id="btGold" cx=".35" cy=".35" r=".8"><stop offset="0" stopColor="#ffe8a0" /><stop offset=".5" stopColor="#d8a040" /><stop offset="1" stopColor="#6a4a18" /></radialGradient></defs>
+      <g fill="#111830">
         <path d="M720,1400 Q790,1240 830,1160 Q870,1240 950,1400Z" fill="#141c36" /><line x1={830} y1={1160} x2={834} y2={1100} stroke="#141c36" strokeWidth={5} /></g>
       <Haze y0={1100} y1={1500} o={.4} />
       {/* комплекс: башни пониже на общем подиуме, главная по центру */}
@@ -129,7 +141,7 @@ export const KzLift: React.FC<ShotP> = ({ t }) => { const c = LIFT_CUTS; const s
     {sh === 2 && <g><LiftBox close={1} on={1} emg={0} />{SUM({ expr: 'smile', talk: lt > .15 && lt < .15 + VD('sm1'), look: [.7, 0], hx: .25 })}</g>}
     {sh === 3 && <g>{/* Том снимает наушник: «Простите?» */}
       <LiftBox close={1} on={1} emg={0} /><Fig who="tom" x={560} y={3480} s={2.6} t={t} seed={12} dark={.15} expr="focus" talk={lt > .3 && lt < .3 + VD('tm1')} look={[-.7, 0]} hx={-.25}
-        bs={{ phonesLift: ease(lt, .1, .35) }} arms={[undefined, { hand: [lerp(175, 205, ease(lt, .1, .35)), lerp(330, -20, ease(lt, 0, .3))], pose: 'fist', hint: [1, .7] }]} /></g>}
+        bs={{ phonesLift: ease(lt, .1, .35) }} arms={[undefined, { hand: [lerp(175, 186, ease(lt, .1, .35)), lerp(330, -2, ease(lt, 0, .3))], pose: 'fist', hint: [1, .7] }]} /></g>}
     {sh === 4 && <g><LiftBox close={1} on={1} emg={0} />{SUM({ expr: 'smile', talk: lt > .15 && lt < .15 + VD('sm2'), look: [.7, 0], hx: .25 })}</g>}
     {sh >= 5 && (() => { const off = LIFT_OFF; const fl = lt < off ? 1 : lt < off + .22 ? (Math.floor(lt * 30) % 3 ? 0 : 1) : 0;
       const j = lt - off - .22; const box = j > 0 && j < .6 ? Math.sin(j * 38) * 16 * (1 - j / .6) : 0; // кабину дёрнуло
@@ -174,7 +186,7 @@ export const KzKitchen: React.FC<ShotP> = ({ t }) => { const fl = Math.sin(t * 1
 // ── ПАВЛОДАР: заправка встала — колонки тёмные, на колонке листок «НЕ РАБОТАЕТ», очередь машин светит фарами, водители вышли
 export const KzFuel: React.FC<ShotP> = ({ t }) => { const z = 1 + .04 * t;
   return <KShot t={t} id="kfuel"><g transform={`translate(540,960) scale(${z}) translate(-540,-960)`}>
-    <Sky t={t} h={1100} />
+    <Sky2 t={t} h={1100} />
     <rect x={-100} y={1000} width={1280} height={1000} fill="#14161c" />{Array.from({ length: 10 }, (_, i) => <line key={i} x1={-100} y1={1010 + i * i * 10} x2={1180} y2={1010 + i * i * 10} stroke="#1c1e26" strokeWidth={3} />)}
     {/* навес АЗС: тёмный короб, вывеска без подсветки */}<rect x={-40} y={520} width={1160} height={120} fill="#22252e" /><rect x={-40} y={520} width={1160} height={14} fill="#3a3e4a" />
     <rect x={120} y={548} width={420} height={70} fill="#1a1c22" /><text x={330} y={598} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={52} fill="#3a4a3a" letterSpacing={8}>АЗС</text>
@@ -218,7 +230,7 @@ export const KzPets: React.FC<ShotP> = ({ t }) => { const z = 1 + .04 * t; const
     <defs><linearGradient id="kPnL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3a4058" /><stop offset="1" stopColor="#1e2234" /></linearGradient>
       <linearGradient id="kPnR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stopColor="#2a2e40" /><stop offset="1" stopColor="#181c2a" /></linearGradient>
       <linearGradient id="kYard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#141820" /><stop offset="1" stopColor="#22242a" /></linearGradient></defs>
-    <Sky t={t} h={1000} />
+    <Sky2 t={t} h={1000} />
     {/* дом в торце двора */}<rect x={380} y={560} width={320} height={420} fill="#232838" /><Wins x={380} y={580} w={320} h={380} cols={8} rows={9} seed={77} lit={.06} />
     {/* земля двора: перспективные швы плитки */}<path d={`M-200,1960 L${VP.x - 40},980 L${VP.x + 40},980 L1280,1960Z`} fill="url(#kYard)" />
     {Array.from({ length: 9 }, (_, i) => { const x = -200 + i * 185; return <line key={i} x1={x} y1={1960} x2={VP.x - 40 + i * 10} y2={980} stroke="#2a2c34" strokeWidth={2} />; })}
@@ -296,7 +308,7 @@ export const KzPark: React.FC<ShotP> = ({ t }) => { const z = 1 + .035 * t; cons
       <linearGradient id="kLawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#10161a" /><stop offset="1" stopColor="#1c2420" /></linearGradient>
       <linearGradient id="kAlley" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a2a2e" /><stop offset="1" stopColor="#4a4642" /></linearGradient>
       <linearGradient id="kTorch2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f4f8ff" stopOpacity=".55" /><stop offset="1" stopColor="#f4f8ff" stopOpacity="0" /></linearGradient></defs>
-    <Sky t={t} h={1000} />
+    <Sky2 t={t} h={1000} />
     {/* дальние панельки за парком: окна гаснут вместе с фонарями */}
     {[[120, 640, 260, 300], [380, 700, 180, 240], [700, 620, 280, 320]].map(([x, y, w, h], i) => <g key={i}><rect x={x} y={y} width={w} height={h} fill="#1a1e2a" /><Wins x={x} y={y + 10} w={w} h={h - 20} cols={7} rows={8} seed={200 + i} lit={lerp(.35, .03, dk)} /></g>)}
     <path d="M-200,930 L1280,930 L1280,1960 L-200,1960Z" fill="url(#kLawn)" />
@@ -470,8 +482,11 @@ export const KzShop: React.FC<ShotP> = ({ t }) => { const ab = ease(t, SHOP_ABAC
     <g transform="translate(560,1595)"><rect x={-90} y={-30} width={180} height={30} rx={6} fill="#c8ccd4" /><rect x={-80} y={-46} width={160} height={16} rx={4} fill="#e8ecf0" /><rect x={-40} y={-14} width={80} height={10} fill="#0a1a10" /></g>
     <g transform="translate(980,1595)"><path d="M-30,0 L-34,-80 L34,-80 L30,0Z" fill="#dfeaf2" opacity={.5} />{Array.from({ length: 7 }, (_, k) => <g key={k}><line x1={-20 + k * 7} y1={-40} x2={-20 + k * 7} y2={-110 - (k % 2) * 12} stroke="#f4f0e4" strokeWidth={3} /><circle cx={-20 + k * 7} cy={-112 - (k % 2) * 12} r={11} fill={['#c8302a', '#e8a020', '#2a8a4a', '#8a2a8a'][k % 4]} /></g>)}</g>
     {/* свечка на прилавке */}<g transform="translate(430,1595)"><rect x={-14} y={-60} width={28} height={60} fill="#f0e8d8" /><line x1={0} y1={-60} x2={0} y2={-68} stroke="#1a1a1a" strokeWidth={3} />{dk > .5 && <g><ellipse cx={0} cy={-74} rx={8} ry={18 + fl * 3} fill="#ffcc60" /><ellipse cx={0} cy={-70} rx={4} ry={9} fill="#fff4d0" /></g>}</g>
-    {/* счёты — деревянные, костяшки */}{ab > 0 && <g transform={`translate(${lerp(820, 640, ab)},${lerp(1420, 1598, ab)}) rotate(${lerp(-25, -4, ab)})`}><rect x={-120} y={-120} width={240} height={120} rx={8} fill="#7a4a22" /><rect x={-108} y={-108} width={216} height={96} fill="#2a1a10" />
-      {Array.from({ length: 5 }, (_, r) => <g key={r}><line x1={-108} y1={-96 + r * 20} x2={108} y2={-96 + r * 20} stroke="#c8c8cc" strokeWidth={3} />{Array.from({ length: 10 }, (_, k) => <ellipse key={k} cx={-90 + k * 15 + (k > 6 - r ? 40 : 0)} cy={-96 + r * 20} rx={8} ry={8} fill={k === 4 || k === 5 ? '#2a1a10' : '#f0e8d8'} stroke="#8a6a4a" strokeWidth={2} />)}</g>)}</g>}
+    {/* v24: «зачем счёты?» — вместо них продавщица выставляет на прилавок жестяную кассу с наличными и хлопает по ней («Только наличные!») */}{ab > 0 && <g transform={`translate(${lerp(940, 790, ab)},${lerp(1420, 1592, ab)}) rotate(${lerp(-20, -3, ab)}) scale(1.25)`}>
+      <rect x={-110} y={-70} width={220} height={70} rx={6} fill="#3a5a8a" /><rect x={-110} y={-70} width={220} height={12} fill="#5a7aaa" /><rect x={-20} y={-44} width={40} height={18} rx={3} fill="#c8ccd4" />
+      <g transform="rotate(-24 -60 -70)"><rect x={-110} y={-140} width={220} height={70} rx={6} fill="#2e4a74" /><rect x={-100} y={-132} width={200} height={54} fill="#1a2a44" /></g>
+      {[[-80, '#c8a0d8', '20 000'], [-20, '#a8d0a0', '5 000'], [40, '#e8c890', '10 000']].map(([x, c, v], i) => <g key={i} transform={`translate(${x},-76) rotate(${-8 + i * 7})`}><rect x={-34} y={-30} width={68} height={34} rx={2} fill={c as string} /><text x={0} y={-8} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={11} fill="#3a2a2a">{v as string}</text></g>)}
+      {Array.from({ length: 5 }, (_, k) => <circle key={k} cx={-70 + k * 12} cy={-6 - (k % 2) * 4} r={7} fill="#c8a84a" stroke="#8a6a2a" strokeWidth={1.5} />)}</g>}
     {/* табличка на стекле прилавка */}<g transform="translate(330,1500) rotate(-3) scale(.75)"><rect x={-130} y={-60} width={260} height={120} rx={10} fill="#e8282a" /><rect x={-116} y={-46} width={84} height={84} rx={6} fill="#fff" />{Array.from({ length: 25 }, (_, k) => (k * 7) % 3 ? <rect key={k} x={-110 + (k % 5) * 15} y={-40 + Math.floor(k / 5) * 15} width={13} height={13} fill="#1a1a1a" /> : null)}
       <text x={42} y={-8} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={30} fill="#fff">QR</text><text x={42} y={24} textAnchor="middle" fontFamily="Mont" fontWeight={700} fontSize={16} fill="#fff">оплата здесь</text></g>
     <rect x={-200} y={-200} width={1480} height={2400} fill="#03040a" opacity={.06 + .52 * dk} />{dk > 0 && <circle cx={430} cy={1525} r={360} fill="url(#kWarm)" opacity={dk} />}
@@ -479,7 +494,7 @@ export const KzShop: React.FC<ShotP> = ({ t }) => { const ab = ease(t, SHOP_ABAC
     <Fig who="dad" x={200} y={2280} s={.92} t={t} yaw={35} seed={152} dark={lerp(.05, .3, dk)} expr={t < off ? 'smile' : ab > .5 ? 'shock' : 'annoyed'} look={t < off + .2 ? [.4, -.6] : t < 1.6 ? [.4, .5] : [.6, .1]}
       arms={[{ hand: [-90, 540], pose: 'relaxed' }, { hand: [tap ? 400 : 370, tap ? 330 : 290], pose: 'pinch', hint: [1, .4], item: <g><rect x={-36} y={-23} width={72} height={46} rx={6} fill="#1a4a8a" /><rect x={-26} y={-8} width={18} height={14} rx={2} fill="#e8c060" /><rect x={-28} y={12} width={50} height={4} fill="#c8d8f0" /></g> }]} />
     {/* терминал в руке у прилавка: «НЕТ СВЯЗИ» мигает */}<g transform="translate(560,1540) rotate(8)"><rect x={-56} y={-120} width={112} height={180} rx={16} fill="#d8282a" /><rect x={-44} y={-106} width={88} height={64} rx={6} fill={lit > 0 ? '#eaf2f8' : '#0a0c10'} />
-      {t < off ? <text x={0} y={-70} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={13} fill="#1a1a1a">приложите карту</text> : <g><text x={0} y={-82} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={14} fill={blink ? '#ff4a4a' : '#5a1a1a'}>НЕТ СВЯЗИ</text><text x={0} y={-60} textAnchor="middle" fontFamily="Mont" fontWeight={700} fontSize={11} fill="#8a8e96">повторите</text></g>}
+      {t < off ? <g><text x={0} y={-80} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={12} fill="#1a1a1a">приложите</text><text x={0} y={-62} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={12} fill="#1a1a1a">карту</text></g> : <g><text x={0} y={-78} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={15} fill={blink ? '#ff4a4a' : '#5a1a1a'}>НЕТ</text><text x={0} y={-58} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={15} fill={blink ? '#ff4a4a' : '#5a1a1a'}>СВЯЗИ</text></g>}
       {Array.from({ length: 12 }, (_, k) => <rect key={k} x={-38 + (k % 3) * 28} y={-30 + Math.floor(k / 3) * 20} width={22} height={14} rx={3} fill={k === 9 ? '#c8302a' : k === 11 ? '#2a8a4a' : '#3a3e48'} />)}<circle cx={0} cy={-120} r={70} fill="#ff4a4a" opacity={blink ? .08 : 0} /></g>
   </g></KShot>; };
 
@@ -507,7 +522,7 @@ export const KzEmb: React.FC<ShotP> = ({ t }) => { const off = EMB_OFF; const z 
       <radialGradient id="ePool" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#ffdca0" stopOpacity=".65" /><stop offset="1" stopColor="#ffdca0" stopOpacity="0" /></radialGradient>
       <linearGradient id="eTorch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f4f8ff" stopOpacity=".55" /><stop offset="1" stopColor="#f4f8ff" stopOpacity="0" /></linearGradient>
       <radialGradient id="eSph" cx=".35" cy=".3" r=".7"><stop offset="0" stopColor="#f4d088" /><stop offset=".5" stopColor="#aa7630" /><stop offset="1" stopColor="#4a3014" /></radialGradient></defs>
-    <Sky t={t} h={VY + 10} />
+    <Sky2 t={t} h={VY + 10} />
     {/* тот берег: низкая полоса леса */}<path d={`M-300,${VY - 22} Q0,${VY - 40} 250,${VY - 26} T${VX},${VY - 18} L${VX},${VY + 4} L-300,${VY + 4}Z`} fill="#0e1612" />
     {/* мост вдали с огнями */}<g><path d={`M-300,${VY - 70} L380,${VY - 56}`} stroke="#20242e" strokeWidth={9} />
       {Array.from({ length: 9 }, (_, i) => <rect key={i} x={-280 + i * 78} y={VY - 66 + i * 1.6} width={7} height={50} fill="#1a1e26" />)}
@@ -529,7 +544,7 @@ export const KzEmb: React.FC<ShotP> = ({ t }) => { const off = EMB_OFF; const z 
     {/* белый «парус» сцены Ertis Promenade наверху */}{(() => { const [x, y] = R(.3); const yy = y - H * .3 * .95 - 4; return <g transform={`translate(${x - 30},${yy}) scale(.55)`}>
       {city > 0 && <ellipse cx={-10} cy={-70} rx={190} ry={120} fill="url(#ePool)" />}<path d="M-120,0 Q-100,-170 90,-190 Q30,-90 80,0Z" fill="#eef0f2" /><path d="M-120,0 Q-100,-170 90,-190" stroke="#fff" strokeWidth={4} fill="none" />
       <rect x={-130} y={-2} width={220} height={10} fill="#5a565a" /></g>; })()}
-    {/* нижний променад: плитка */}<path d={`M${VX},${VY} L${R(1.2)[0]},${R(1.2)[1]} L${L(1.2)[0]},${L(1.2)[1]}Z`} fill="url(#eWalk)" />
+    {/* нижний променад: плитка */}<path d={`M${VX},${VY} L${R(2.2)[0]},${R(2.2)[1]} L${L(2.2)[0]},${L(2.2)[1]}Z`} fill="url(#eWalk)" />
     {D.map((k, i) => { const [a, b] = L(k), [c, d] = R(k); return <line key={i} x1={a} y1={b} x2={c} y2={d} stroke="#3a3034" strokeWidth={1 + 3 * k} opacity={.5} />; })}
     {[.25, .5, .75].map(f => <line key={f} x1={VX} y1={VY} x2={lerp(L(1.2)[0], R(1.2)[0], f)} y2={lerp(L(1.2)[1], R(1.2)[1], f)} stroke="#3a3034" strokeWidth={2} opacity={.4} />)}
     {/* парапет: стенка, поручень, столбики с шарами, фонари */}

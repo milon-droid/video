@@ -12,16 +12,16 @@ export const ROUTE_LEN = segL.reduce((a, b) => a + b, 0);
 // точка маршрута на расстоянии s (м) от дома
 const at = (s: number): XZ => { let r = clamp(s, 0, ROUTE_LEN); for (let i = 0; i < segL.length; i++) { if (r <= segL[i]) { const k = r / segL[i]; return [lerp(route[i][0], route[i + 1][0], k), lerp(route[i][1], route[i + 1][1], k)]; } r -= segL[i]; } return route[route.length - 1]; };
 const part = (s: number) => { const o: XZ[] = [route[0]]; let r = s; for (let i = 0; i < segL.length; i++) { if (r <= segL[i]) { o.push(at(s)); break; } o.push(route[i + 1]); r -= segL[i]; } return o; };
-const LEG = M.legs as number[]; export const AT_ABAY = LEG[0], AT_NAZ = LEG[0] + LEG[1], AT_GOGOL = LEG[0] + LEG[1] + LEG[2];
+const LEG = M.legs as number[]; export const AT_ABAY = LEG[0], AT_NAZ = LEG[0] + LEG[1], AT_GOGOL = LEG[0] + LEG[1] + LEG[2]; export const AT_TOLE = AT_NAZ + 850; // v24: перекрёсток с Толе би (стройка LRT)
 const km = (m: number) => (m / 1000).toFixed(1).replace('.', ',');
 
 type View = { cx: number; cz: number; s: number }; // центр (м) и масштаб (px/м)
 export type MapShot = { v0: View; v1: View; s0: number; s1: number; title: string; sub: string; pin?: { s: number; l1: string; l2: string }; done?: number };
 export const MAPS: Record<string, MapShot> = {
   // v23: из мини-карты Казахстана — наезд на Алматы; виден весь путь, первый отрезок пройден, второй (по Абая до Назарбаева — переход, такси, пробка) рисуется
-  map1: { v0: { cx: 800, cz: 900, s: .16 }, v1: { cx: 1010, cz: 140, s: .5 }, s0: AT_ABAY, s1: AT_NAZ, done: AT_ABAY, title: 'ДАЛЬШЕ — ПО АБАЯ', sub: `до Назарбаева ${km(AT_NAZ - AT_ABAY)} км · до Арбата ${km(ROUTE_LEN - AT_ABAY)} км`, pin: { s: AT_NAZ, l1: 'ПЕРЕКРЁСТОК', l2: 'светофоры не работают' } },
+  map1: { v0: { cx: 800, cz: 900, s: .16 }, v1: { cx: 1300, cz: 560, s: .4 }, s0: AT_ABAY, s1: AT_TOLE, done: AT_ABAY, title: 'ДАЛЬШЕ — К ТОЛЕ БИ', sub: `до перекрёстка ${km(AT_TOLE - AT_ABAY)} км · до Арбата ${km(ROUTE_LEN - AT_ABAY)} км`, pin: { s: AT_TOLE, l1: 'НАЗАРБАЕВА × ТОЛЕ БИ', l2: 'светофоры не работают' } },
   map2: { v0: { cx: 60, cz: -150, s: 1.6 }, v1: { cx: 300, cz: -40, s: 1.25 }, s0: 160, s1: AT_ABAY, title: 'ПРОСПЕКТ АБАЯ', sub: `пройдено ${km(AT_ABAY)} км · осталось ${km(ROUTE_LEN - AT_ABAY)} км` },
-  map3: { v0: { cx: 760, cz: 900, s: .52 }, v1: { cx: 1430, cz: 2150, s: .85 }, s0: AT_NAZ, s1: AT_GOGOL, title: 'ПРОСПЕКТ НАЗАРБАЕВА', sub: `до Арбата ${Math.round(ROUTE_LEN - AT_GOGOL)} м` },
+  map3: { v0: { cx: 760, cz: 900, s: .52 }, v1: { cx: 1430, cz: 2150, s: .85 }, s0: AT_TOLE, s1: AT_GOGOL, title: 'ПРОСПЕКТ НАЗАРБАЕВА', sub: `до Арбата ${Math.round(ROUTE_LEN - AT_GOGOL)} м` },
 };
 // v5: карта плотнее — ориентиры и районы (те же координаты, что в scripts/citymap.py: O = 43.24104, 76.92737)
 const ll = (lat: number, lon: number): XZ => [(lon - 76.92737) * 111320 * Math.cos(43.24104 * Math.PI / 180), (lat - 43.24104) * 110540];
