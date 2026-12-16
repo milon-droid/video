@@ -12,7 +12,7 @@ export const ROUTE_LEN = segL.reduce((a, b) => a + b, 0);
 // точка маршрута на расстоянии s (м) от дома
 const at = (s: number): XZ => { let r = clamp(s, 0, ROUTE_LEN); for (let i = 0; i < segL.length; i++) { if (r <= segL[i]) { const k = r / segL[i]; return [lerp(route[i][0], route[i + 1][0], k), lerp(route[i][1], route[i + 1][1], k)]; } r -= segL[i]; } return route[route.length - 1]; };
 const part = (s: number) => { const o: XZ[] = [route[0]]; let r = s; for (let i = 0; i < segL.length; i++) { if (r <= segL[i]) { o.push(at(s)); break; } o.push(route[i + 1]); r -= segL[i]; } return o; };
-const LEG = M.legs as number[]; export const AT_ABAY = LEG[0], AT_NAZ = LEG[0] + LEG[1], AT_GOGOL = LEG[0] + LEG[1] + LEG[2]; export const AT_TOLE = AT_NAZ + 850; // v24: перекрёсток с Толе би (стройка LRT)
+const LEG = M.legs as number[]; export const AT_ABAY = LEG[0], AT_NAZ = LEG[0] + LEG[1], AT_GOGOL = LEG[0] + LEG[1] + LEG[2]; export const AT_TOLE = AT_NAZ + Math.hypot(1712 - 1569, 1542 - 37); // v25: Толе би пересекает Назарбаева в точке маршрута [1569,1542] (OSM), а не +850 м
 const km = (m: number) => (m / 1000).toFixed(1).replace('.', ',');
 
 type View = { cx: number; cz: number; s: number }; // центр (м) и масштаб (px/м)
@@ -26,7 +26,7 @@ export const MAPS: Record<string, MapShot> = {
 // v5: карта плотнее — ориентиры и районы (те же координаты, что в scripts/citymap.py: O = 43.24104, 76.92737)
 const ll = (lat: number, lon: number): XZ => [(lon - 76.92737) * 111320 * Math.cos(43.24104 * Math.PI / 180), (lat - 43.24104) * 110540];
 const LM: [string, XZ][] = [['Кок-Тобе', ll(43.2330, 76.9770)], ['Парк 28 панфиловцев', ll(43.2590, 76.9530)], ['Зелёный базар', ll(43.2650, 76.9500)], ['пл. Республики', ll(43.2380, 76.9450)],
-  ['ЦПКиО', ll(43.2600, 76.9650)], ['КБТУ', ll(43.2550, 76.9430)], ['гост. «Казахстан»', ll(43.2440, 76.9580)]];
+  ['ЦПКиО', ll(43.2600, 76.9650)], ['КБТУ · Старая пл.', ll(43.2550, 76.9430)], ['Казпотребсоюз', [1500, 1590] as XZ], ['гост. «Казахстан»', ll(43.2440, 76.9580)]];
 const DIST: [string, XZ][] = [['АЛМАЛИНСКИЙ', ll(43.2560, 76.9080)], ['МЕДЕУСКИЙ', ll(43.2520, 76.9700)], ['БОСТАНДЫКСКИЙ', ll(43.2250, 76.9150)]];
 const W = (k: string) => (k === 'primary' || k === 'trunk' ? 7 : k === 'secondary' ? 4.5 : k === 'pedestrian' ? 3 : 2.6);
 const C = (k: string) => (k === 'primary' || k === 'trunk' ? '#8a98c4' : k === 'secondary' ? '#6e7aa8' : k === 'pedestrian' ? '#b09a62' : '#56608c');
