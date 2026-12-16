@@ -100,10 +100,14 @@ export const SPEC = [
   ['prep', 3.0, [['b8', 1.2]], [[.05, 'flash', .5], [.75, 'zip', .45], [1.5, 'click-tap-firm', .4], [2.25, 'foley-fabric-slide', .5]], { clock: '20:07', net: 0 }],
   ['neigh', 4.4, [['n5s', .2], ['gen', AF('n5s', .25)], ['ws', AF('gen', .25)], ['n5t', AF('ws', .2)]], [[0, 'crackle', .18, { dur: 1.6 }], [.1, 'hiss', .12, { dur: 1.8 }], [1.4, 'creak', .4], [1.6, 'murmur', .35, { dur: 2.6 }], [2.2, 'zap', .25]], { clock: '20:08', net: 0 }],
   ['stairs', 3.2, [['n4', .3]], [[0, 'steps', .7, { dur: 3.4 }], [.5, 'flash', .3]], { clock: '20:08', net: 0 }],
-  ['facade2', 2.0, [], [[0, 'oc-DOORMetl_HatchOpen_OS_01', .4], [.2, 'wind', .2, { dur: 3 }], [.4, 'steps', .4, { dur: 2.5 }], [1.0, 'crowd2', .2, { dur: 2 }]], { clock: '20:10', net: 0 }],
-  // v23 (2026-12-15, пользователь): толпа у дома → маршрутка → по всему Казахстану → маршрут → переход/такси/пробка → маршрут → девочка → КамАЗ
-  ['street', 4.0, [['st1', .4], ['st2', AF('st1', .2)]], [[0, 'crowd3', .5, { dur: 4.2 }], [.2, 'murmur', .45, { dur: 4 }], [1.2, 'horn', .2, { dur: .5 }]], { clock: '20:10', net: 0 }],
-  ['trolley', 2.0, [['cd', .4], ['n6', AF('cd', .15)]], [[0, 'crowd3', .35, { dur: 4.6 }], [.1, 'hornLong', .3, { dur: .6 }], [.3, 'run', .5, { dur: 1.8 }], [2.6, 'whoosh-fast-soft', .3]], { clock: '20:11', net: 0 }],
+  // v24 (2026-12-16, пользователь): сразу общий у Балуана Шолака — наши заходят и оглядываются → люди в беде крупно через спину героев →
+  // автобус ближе → салон: заплатить нельзя (нет связи) → «по всему Казахстану»
+  ['street', 3.0, [], [[0, 'crowd3', .5, { dur: 3.2 }], [.1, 'steps', .4, { dur: 2.2 }], [.2, 'murmur', .45, { dur: 3 }], [1.4, 'horn', .2, { dur: .5 }]], { clock: '20:10', net: 0 }],
+  ['probA', 2.0, [['st1', .2]], [[0, 'crowd3', .35, { dur: 2.6 }], [.1, 'murmur', .3, { dur: 2.4 }]], { clock: '20:10', net: 0 }],
+  ['probB', 2.0, [['st2', .15]], [[0, 'crowd3', .35, { dur: 2.6 }], [.4, 'horn', .15, { dur: .4 }]], { clock: '20:10', net: 0 }],
+  ['bus', 2.4, [], [[0, 'crowd3', .45, { dur: 2.6 }], [.1, 'hornLong', .25, { dur: .6 }], [.5, 'run', .45, { dur: 1.6 }]], { clock: '20:11', net: 0 }],
+  ['busin', 2.0, [['cd', .75]], [[0, 'murmur', .4, { dur: 3.4 }], [.45, 'terminal', .5], [.65, 'beep', .45, { dur: .35 }]], { clock: '20:11', net: 0 }],
+  ['rise', 2.2, [['n6', .2]], [[0, 'crowd3', .4, { dur: 2.8 }], [0, 'whoosh-fast-soft', .25], [2.3, 'whoosh-fast-soft', .3]], { clock: '20:11', net: 0 }],
   ['kzAst', 4.4, [['wsh', .3]], [[0, 'wind', .35, { dur: 3.6 }], [.2, 'creak', .3], [.1, 'chain', .45, { dur: 2.4 }], [2.3, 'whoosh-fast-soft', .3]], { clock: '20:10', net: 0, city: 'АСТАНА' }],
   ['term', 3.4, [['sh1', 2.0]], [[0, 'whoosh-fast-soft', .25], [0, 'hum50', .25, { dur: .45 }], [.42, 'powerdown', .5], [.85, 'terminal', .5], [1.15, 'terminal', .5], [1.45, 'terminal', .45], [.87, 'click-tap-firm', .4], [1.17, 'click-tap-firm', .4], [1.47, 'click-tap-firm', .4], [1.8, 'foley-fabric-slide', .3], [2.2, 'props-tape', .5]], { clock: '20:10', net: 0, city: 'ШЫМКЕНТ', capTop: 1700 }],
   ['kzPav', 3.6, [['pv1', 1.6]], [[0, 'whoosh-fast-soft', .25], [0, 'wind', .2, { dur: 3.8 }], [.8, 'hum50', .35, { dur: .25 }], [1.0, 'powerdown', .45], [1.3, 'dogBark', .6, { dur: .6 }], [1.8, 'flash', .4]], { clock: '20:10', net: 0, city: 'ПАВЛОДАР', capTop: 560 }],

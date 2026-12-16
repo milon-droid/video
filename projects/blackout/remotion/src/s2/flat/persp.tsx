@@ -1,0 +1,211 @@
+// «Блэкаут» с.2 v24 (2026-12-16) — локации 2 и 3 в честной перспективе (kit.P: см, Y вниз, Z вглубь), чтобы одно место снимать
+// разными камерами: общий сверху, низкий у зебры, через лобовое, сбоку. Пользователь: «из-за одной плоскости один и тот же кадр».
+// Локация 2 — перекрёсток Назарбаева × Толе би (2026: посреди Толе би раскоп под LRT, оранжевые сетки, рельсы трамвая сняты;
+// трамваев в Алматы нет с 2015). Пробку держит троллейбус: света нет — встал посреди полосы, штанги сорваны.
+// Локация 3 — Назарбаева выше Толе би: сталинки, огромные карагачи, узкие тротуары; девочка — на дальней стороне.
+import React from 'react';
+import { Person, Who } from '../../s1/rig';
+import { ShotP, tk } from '../common2';
+import { ease, lerp, clamp, hash, P, Cam, poly, InWorld, shake } from '../kit';
+import { Sky2, Tree2, Car2, CARCOL, CARKIND, Kind, DeadLightBadge } from './street2';
+import { Shot, vo } from './v24';
+import { TruckFront } from './Shots';
+
+const r = hash;
+type V3 = [number, number, number];
+const Q = (c: Cam, pts: V3[]) => { const p = P(c); const sn = Math.sin(c.yaw ?? 0), cs = Math.cos(c.yaw ?? 0); const dep = (q: V3) => (q[0] - c.x) * sn + (q[2] - c.z) * cs;
+  const out: V3[] = []; const n = pts.length; for (let i = 0; i < n; i++) { const A = pts[i], B = pts[(i + 1) % n]; const da = dep(A) - 20, db = dep(B) - 20; if (da >= 0) out.push(A); if ((da >= 0) !== (db >= 0)) { const u = da / (da - db); out.push([A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u, A[2] + (B[2] - A[2]) * u]); } }
+  return out.length < 3 ? '' : poly(out.map(q => p(...q))); };
+
+// ── машина сзади/спереди (единицы — см, масштаб k) ──
+const HGT: Record<string, number> = { camry: 145, hatch: 150, cross: 165, suv: 185, minivan: 190, lada: 140, van: 235, pickup: 180, taxi: 145, police: 150 };
+export const CarRF: React.FC<{ x: number; y: number; k: number; kind?: Kind; col?: string; front?: boolean; t: number; hz?: boolean; driver?: Who; talk?: boolean; seed?: number; brake?: number }> =
+  ({ x, y, k, kind = 'camry', col = '#e8e8ec', front, t, hz, driver, talk, seed = 0, brake = 1 }) => { const h = HGT[kind] ?? 150; const w = kind === 'van' ? 200 : kind === 'suv' ? 192 : 180; const tw = kind === 'van' ? 196 : kind === 'suv' || kind === 'minivan' ? 160 : 130;
+  const b = -h * .52; const blink = hz && Math.sin(t * 9 + seed) > 0;
+  return <g transform={`translate(${x},${y}) scale(${k})`}>
+    <ellipse cx={0} cy={2} rx={w * .62} ry={10} fill="#000" opacity={.55} />
+    {[-1, 1].map(d => <rect key={d} x={d * w * .36 - 14} y={-26} width={28} height={26} rx={5} fill="#0a0a0c" />)}
+    <path d={`M${-w / 2},-20 L${-w / 2},${b + 10} Q${-w / 2},${b} ${-w / 2 + 12},${b} L${w / 2 - 12},${b} Q${w / 2},${b} ${w / 2},${b + 10} L${w / 2},-20Z`} fill={col} />
+    <path d={`M${-w / 2 + 10},${b} L${-tw / 2},${-h + 6} Q${-tw / 2 + 4},${-h} ${-tw / 2 + 14},${-h} L${tw / 2 - 14},${-h} Q${tw / 2 - 4},${-h} ${tw / 2},${-h + 6} L${w / 2 - 10},${b}Z`} fill={col} />
+    <path d={`M${-w / 2 + 22},${b - 4} L${-tw / 2 + 8},${-h + 12} L${tw / 2 - 8},${-h + 12} L${w / 2 - 22},${b - 4}Z`} fill={front ? '#121a2a' : '#0a0f1a'} />
+    {front && driver && <g transform={`translate(${w * .2},${b + 12}) scale(.13)`}><Person who={driver} x={0} y={-560} s={1} t={t} expr="annoyed" talk={talk} L={{ dark: .55 }} noBody seed={seed} /></g>}
+    <path d={`M${-w / 2 + 22},${b - 4} L${-tw / 2 + 8},${-h + 12} L${-tw / 2 + 40},${-h + 12} L${-w / 2 + 50},${b - 4}Z`} fill="#fff" opacity={.08} />
+    <path d={`M${-w / 2},-20 L${-w / 2},${b + 10} Q${-w / 2},${b} ${-w / 2 + 12},${b} L${w / 2 - 12},${b} Q${w / 2},${b} ${w / 2},${b + 10} L${w / 2},-20Z`} fill="url(#c2Shade)" />
+    {kind === 'taxi' && <rect x={-30} y={-h - 18} width={60} height={18} rx={4} fill="#f0c020" />}
+    {front ? <g>
+      <rect x={-w * .22} y={b + 18} width={w * .44} height={22} rx={6} fill="#14161c" />
+      {[-1, 1].map(d => <g key={d}><path d={`M${d * w * .3 - 22},${b + 14} h44 v18 h-44z`} fill="#fff6dc" /><circle cx={d * w * .3} cy={b + 22} r={60} fill="url(#fWarm)" opacity={.9} /></g>)}
+      <rect x={-24} y={-40} width={48} height={14} fill="#e8eaee" />
+    </g> : <g>
+      {[-1, 1].map(d => <g key={d}><rect x={d * w * .38 - 18} y={b + 12} width={36} height={18} rx={4} fill={brake ? '#ff2a1a' : '#8a1a1a'} /><circle cx={d * w * .38} cy={b + 20} r={44 + brake * 20} fill="url(#fRed)" opacity={.35 + brake * .45} /></g>)}
+      <rect x={-24} y={b + 30} width={48} height={14} fill="#e8eaee" />
+    </g>}
+    {blink && [-1, 1].map(d => <circle key={d} cx={d * w * .44} cy={b + 26} r={30} fill="#ffa030" opacity={.7} />)}
+    <rect x={-w / 2} y={-h} width={w} height={h} fill="#050814" opacity={.15} />
+  </g>; };
+// троллейбус сзади: зелёный, штанги сорваны (висят), аварийка
+const TrolleyRear: React.FC<{ x: number; y: number; k: number; t: number; front?: boolean }> = ({ x, y, k, t, front }) => <g transform={`translate(${x},${y}) scale(${k})`}>
+  <ellipse cx={0} cy={2} rx={160} ry={12} fill="#000" opacity={.6} />
+  <rect x={-127} y={-320} width={254} height={300} rx={14} fill="#1f8a4a" /><rect x={-127} y={-320} width={254} height={36} rx={10} fill="#e8eaee" />
+  <rect x={-110} y={-270} width={220} height={130} rx={8} fill="#0a1018" /><rect x={-110} y={-270} width={220} height={130} rx={8} fill="url(#c2Win)" opacity={.4} />
+  {front ? <rect x={-60} y={-312} width={120} height={22} fill="#0a0a0e" /> : <text x={0} y={-90} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={40} fill="#f4f0e4">12</text>}
+  {[-1, 1].map(d => <g key={d}><rect x={d * 100 - 14} y={-70} width={28} height={30} rx={4} fill={Math.sin(t * 9) > 0 ? '#ffa030' : '#5a3a10'} /><circle cx={d * 100} cy={-56} r={40} fill="#ffa030" opacity={Math.sin(t * 9) > 0 ? .5 : 0} /></g>)}
+  <rect x={-127} y={-40} width={254} height={20} fill="#14603a" />{[-1, 1].map(d => <rect key={d} x={d * 90 - 18} y={-26} width={36} height={26} rx={5} fill="#0a0a0c" />)}
+  {/* штанги: опущены набок, одна задралась в сторону от провода */}
+  <rect x={-60} y={-336} width={120} height={16} fill="#3a3e46" />
+  <path d="M-30,-330 L-200,-470 M30,-330 L240,-380" stroke="#1a1c22" strokeWidth={7} strokeLinecap="round" />
+  <rect x={-127} y={-320} width={254} height={300} fill="#050814" opacity={.2} />
+</g>;
+
+// ── мир локации 2: Толе би (смотрим вдоль неё), поперёк — Назарбаева (Z 3000…5000) ──
+type Item = { z: number; el: React.ReactNode };
+const ROAD = 1400, WALK = 2150;
+const STREET_COLS = ['#8e7e6a', '#7e7062', '#968670', '#706862', '#887662', '#7c7468'];
+const Facade: React.FC<{ c: Cam; x: number; z0: number; z1: number; h: number; col: string; seed: number; t: number; shop?: string; stalin?: boolean }> = ({ c, x, z0, z1, h, col, seed, t, shop, stalin }) => {
+  const p = P(c); const sd = Math.sign(x); const fl = Math.floor(h / 320); const n = Math.max(1, Math.round((z1 - z0) / (stalin ? 420 : 340)));
+  if (z1 < c.z + 50) return null; const za = Math.max(z0, c.z + 60); const far = z0 > 25000;
+  const win: React.ReactNode[] = [];
+  if (!far) for (let f = 0; f < fl; f++) for (let i = 0; i < n; i++) { const zz0 = z0 + (i + .28) * (z1 - z0) / n, zz1 = z0 + (i + .72) * (z1 - z0) / n; if (zz0 < c.z + 80) continue; const y0 = -(f * 320 + 110), y1 = y0 - (stalin ? 190 : 150); const id = seed * 131 + f * 17 + i;
+    const balc = !stalin && i % 3 !== 1 && f > 0 && r(id) > .4; const cand = r(id + 5) < .05;
+    win.push(<g key={f + '-' + i}><path d={Q(c, [[x, y0, zz0], [x, y1, zz0], [x, y1, zz1], [x, y0, zz1]])} fill="#0a0e18" />
+      <path d={Q(c, [[x, y0, zz0], [x, y1, zz0], [x, y1, zz1], [x, y0, zz1]])} fill="url(#fGlass)" opacity={.55} />
+      {balc && <path d={Q(c, [[x - sd * 90, y0 + 30, zz0 - 40], [x - sd * 90, y1 + 50, zz0 - 40], [x - sd * 90, y1 + 50, zz1 + 40], [x - sd * 90, y0 + 30, zz1 + 40]])} fill={['#d8d2c0', '#b8c4c8', '#e0d4b8', '#a8b8a0'][id % 4]} opacity={.9} />}
+      {cand && (() => { const [a, b, k] = p(x, (y0 + y1) / 2, (zz0 + zz1) / 2); return <circle cx={a} cy={b} r={Math.max(3, 40 * k)} fill="url(#fWarm)" />; })()}</g>); }
+  return <g>
+    <path d={Q(c, [[x, 0, za], [x, -h, za], [x, -h, z1], [x, 0, z1]])} fill={col} />
+    <path d={Q(c, [[x, 0, za], [x, -h, za], [x, -h, z1], [x, 0, z1]])} fill={stalin ? 'url(#fPanel)' : 'url(#fPanel)'} opacity={.6} />
+    {stalin && <path d={Q(c, [[x - sd * 60, -h, za], [x - sd * 60, -h - 60, za], [x - sd * 60, -h - 60, z1], [x - sd * 60, -h, z1]])} fill={col} />}
+    {stalin && !far && Array.from({ length: fl }, (_, f) => <path key={'cr' + f} d={Q(c, [[x - sd * 20, -(f * 320 + 70), za], [x - sd * 20, -(f * 320 + 90), za], [x - sd * 20, -(f * 320 + 90), z1], [x - sd * 20, -(f * 320 + 70), z1]])} fill="#d8ccb4" opacity={.35} />)}
+    {stalin && !far && Array.from({ length: n + 1 }, (_, i) => { const zz = z0 + i * (z1 - z0) / n; if (zz < c.z + 80) return null; return <path key={'pl' + i} d={Q(c, [[x - sd * 25, 0, zz - 30], [x - sd * 25, -h, zz - 30], [x - sd * 25, -h, zz + 30], [x - sd * 25, 0, zz + 30]])} fill="#000" opacity={.18} />; })}
+    {win}
+    {shop && !far && <g><path d={Q(c, [[x, -20, za], [x, -260, za], [x, -260, z1], [x, -20, z1]])} fill="#0a0c14" /><path d={Q(c, [[x, -270, za], [x, -330, za], [x, -330, z1], [x, -270, z1]])} fill="#3a2a2a" /></g>}
+    {/* торец к нам (угол квартала) */}
+    {z0 > c.z + 60 && <path d={Q(c, [[x, 0, z0], [x, -h, z0], [x + sd * 1800, -h, z0], [x + sd * 1800, 0, z0]])} fill={col} />}
+    {z0 > c.z + 60 && <path d={Q(c, [[x, 0, z0], [x, -h, z0], [x + sd * 1800, -h, z0], [x + sd * 1800, 0, z0]])} fill="#000" opacity={.25} />}
+    <path d={Q(c, [[x, 0, za], [x, -h - 80, za], [x, -h - 80, z1], [x, 0, z1]])} fill="#070b1c" opacity={.3 + Math.min(.4, z0 / 40000)} />
+  </g>; };
+const tree = (c: Cam, X: number, Z: number, t: number, seed: number, H = 900, poplar = false): Item | null => { const [x, y, k] = P(c)(X, 0, Z); if (Z < c.z + 500) return null;
+  return { z: Z, el: <Tree2 key={'t' + seed} x={x} base={y} s={k * H / 520} t={t} seed={seed} poplar={poplar} leaves={.3} dark={Math.min(.5, Z / 30000)} /> }; };
+const lamp = (c: Cam, X: number, Z: number): Item | null => { const p = P(c); if (Z < c.z + 80) return null; const [x, y, k] = p(X, 0, Z); const [, yt] = p(X, -900, Z); const d = -Math.sign(X);
+  return { z: Z, el: <g key={'l' + X + Z}><line x1={x} y1={y} x2={x} y2={yt} stroke="#1c1e26" strokeWidth={Math.max(1, 14 * k)} /><line x1={x} y1={yt} x2={x + d * 180 * k} y2={yt + 20 * k} stroke="#1c1e26" strokeWidth={Math.max(1, 8 * k)} /><rect x={x + d * 180 * k - 30 * k} y={yt + 14 * k} width={60 * k} height={16 * k} fill="#2a2c34" /></g> }; };
+const car = (c: Cam, X: number, Z: number, i: number, t: number, front = false, over: Partial<{ kind: Kind; col: string; driver: Who; talk: boolean }> = {}): Item | null => { if (Z < c.z + 150) return null; const [x, y, k] = P(c)(X, 0, Z);
+  return { z: Z, el: <CarRF key={'c' + i} x={x} y={y} k={k} kind={over.kind ?? CARKIND[(i * 7 + 3) % CARKIND.length]} col={over.col ?? CARCOL[(i * 5 + 1) % CARCOL.length]} front={front} t={t} hz={r(i + 2) > .65} seed={i} driver={over.driver} talk={over.talk} /> }; };
+const kidW = (c: Cam, X: number, Z: number, t: number, talk: boolean): Item => { const [x, y, k] = P(c)(X, 0, Z); const s = k * 118 / 1130;
+  return { z: Z, el: <g key="kid"><circle cx={x} cy={y - 60 * k} r={190 * k} fill="url(#fCold)" opacity={.75} /><ellipse cx={x} cy={y} rx={160 * k} ry={30 * k} fill="url(#fCold)" opacity={.6} /><ellipse cx={x} cy={y} rx={150 * s} ry={22 * s} fill="#000" opacity={.45} />
+    <Person who="kid" x={x} y={y - 1000 * s} s={s} t={t} expr="sad" talk={talk} look={[Math.sin(t * 1.5) * .6, .1]} L={{ dark: .6 }} seed={4} hx={.2}
+      arms={[{ hand: [-30, 120], pose: 'fist', hint: [-1, .6] }, { hand: [30, 120], pose: 'fist', hint: [1, .6] }]} bs={{ tear: 1, brow: .8 }} /></g> }; };
+
+// общий набор улицы: земля, раскоп LRT, фасады, деревья, фонари, провода; extra — машины/люди этой сцены
+const World2: React.FC<{ c: Cam; t: number; extra: (Item | null)[]; pit?: boolean; cross?: [number, number]; zebra?: [number, number]; badge?: number; tlight?: boolean; stalin?: boolean; wires?: boolean }> =
+  ({ c, t, extra, pit = true, cross = [3000, 5000], zebra = [2400, 2900], tlight = true, stalin, wires = true }) => { const p = P(c); const ZF = 60000;
+  const items: (Item | null)[] = [...extra];
+  for (let z = 300; z < 30000; z += 1100) { if (z > cross[0] - 300 && z < cross[1] + 300) continue; items.push(tree(c, -ROAD - 350, z + 200, t, 200 + z / 100, stalin ? 1300 : 950, !stalin && (z / 1100) % 4 === 2)); items.push(tree(c, ROAD + 350, z + 700, t, 300 + z / 100, stalin ? 1250 : 900)); }
+  for (let z = 800; z < 30000; z += 3300) { if (z > cross[0] - 300 && z < cross[1] + 300) continue; items.push(lamp(c, -ROAD - 120, z)); items.push(lamp(c, ROAD + 120, z + 1600)); }
+  // светофор — один, на мачте у перекрёстка, все секции тёмные
+  if (tlight) { const Z = cross[0] - 200, X = ROAD + 200; if (Z > c.z + 100) { const [x, y, k] = p(X, 0, Z), [, yt] = p(X, -620, Z); const [xa] = p(X - 900, -620, Z);
+    items.push({ z: Z, el: <g key="tl"><line x1={x} y1={y} x2={x} y2={yt} stroke="#2a2c34" strokeWidth={Math.max(1, 22 * k)} /><line x1={x} y1={yt} x2={xa} y2={yt} stroke="#2a2c34" strokeWidth={Math.max(1, 14 * k)} />
+      <rect x={xa - 30 * k} y={yt} width={60 * k} height={170 * k} rx={8 * k} fill="#14161c" />{[0, 1, 2].map(i => <circle key={i} cx={xa} cy={yt + (32 + i * 52) * k} r={18 * k} fill="#06070a" stroke="#2a2c34" strokeWidth={3 * k} />)}</g> }); } }
+  const L = (items.filter(Boolean) as Item[]).sort((a, b) => b.z - a.z);
+  const fac: React.ReactNode[] = []; let zz = 0; for (let i = 0; zz < 34000; i++) { const len = 2400 + r(i) * 2600; const z0 = zz, z1 = zz + len; zz = z1 + 120;
+    if (z1 > cross[0] && z0 < cross[1]) { zz = cross[1] + 100; continue; }
+    [-1, 1].forEach(sd => fac.push(<Facade key={i + '-' + sd} c={c} x={sd * (WALK + 50)} z0={z0} z1={z1} h={stalin ? 1500 + r(i + sd) * 300 : (r(i * 3 + sd) > .5 ? 2900 : 1700) + r(i + sd * 7) * 600} col={STREET_COLS[(i * 2 + (sd > 0 ? 1 : 0)) % STREET_COLS.length]} seed={i * 2 + sd} t={t} shop={i % 2 ? 'x' : undefined} stalin={stalin} />)); }
+  const horizon = c.cy ?? 960;
+  return <g>
+    <g transform={`translate(0,${horizon - 1100})`}><Sky2 t={t} h={1100} moon={[880, 330]} /></g>
+    {/* дальний город у горизонта */}
+    {Array.from({ length: 14 }, (_, i) => <rect key={i} x={-100 + i * 95} y={horizon - 40 - r(i) * 120} width={90} height={60 + r(i) * 120} fill="#121a30" />)}
+    <rect x={-200} y={horizon - 4} width={1480} height={1500} fill="#1a1c24" />
+    <path d={Q(c, [[-WALK - 3000, 0, c.z + 20], [WALK + 3000, 0, c.z + 20], [WALK + 3000, 0, ZF], [-WALK - 3000, 0, ZF]])} fill="#2a2830" />
+    <path d={Q(c, [[-ROAD, 0, c.z + 20], [ROAD, 0, c.z + 20], [ROAD, 0, ZF], [-ROAD, 0, ZF]])} fill="#1c1e26" />
+    <path d={Q(c, [[-WALK - 3000, 0, cross[0]], [WALK + 3000, 0, cross[0]], [WALK + 3000, 0, cross[1]], [-WALK - 3000, 0, cross[1]]])} fill="#1c1e26" />
+    {/* бордюры, разметка, зебра */}
+    {[-ROAD, ROAD].map(x => <path key={x} d={Q(c, [[x - 15, 0, c.z + 20], [x + 15, 0, c.z + 20], [x + 15, 0, ZF], [x - 15, 0, ZF]])} fill="#8a8690" />)}
+    {[-1050, -700, 700, 1050].map(x => Array.from({ length: 40 }, (_, i) => { const z = 200 + i * 700; if (z > cross[0] && z < cross[1]) return null; return <path key={x + '-' + i} d={Q(c, [[x - 8, 0, z], [x + 8, 0, z], [x + 8, 0, z + 300], [x - 8, 0, z + 300]])} fill="#c8c8c0" opacity={.5} />; }))}
+    {Array.from({ length: 14 }, (_, i) => { const x = -ROAD + 50 + i * 200; return <path key={'zb' + i} d={Q(c, [[x, 0, zebra[0]], [x + 110, 0, zebra[0]], [x + 110, 0, zebra[1]], [x, 0, zebra[1]]])} fill="#e8e8e0" opacity={.75} />; })}
+    {pit && <g>{[[Math.max(c.z + 1500, cross[1] + 400), ZF]].map(([a, b], i) => <g key={i}>
+      <path d={Q(c, [[-340, 0, a], [340, 0, a], [340, 0, b], [-340, 0, b]])} fill="#4a3a2c" />
+      <path d={Q(c, [[-200, 0, a], [200, 0, a], [200, 0, b], [-200, 0, b]])} fill="#2a2018" />
+      {[-340, 340].map(x => <g key={x}><path d={Q(c, [[x, 0, a], [x, -180, a], [x, -180, b], [x, 0, b]])} fill="#ff7a1a" opacity={.55} /><path d={Q(c, [[x, 0, a], [x, -180, a], [x, -180, b], [x, 0, b]])} fill="url(#fenceMesh)" />
+        {Array.from({ length: 40 }, (_, j) => { const z = a + 300 + j * 500; if (z > b) return null; const [px, py, k] = p(x, 0, z); const [, pt] = p(x, -190, z); return <line key={j} x1={px} y1={py} x2={px} y2={pt} stroke="#3a3a3a" strokeWidth={Math.max(1, 6 * k)} />; })}</g>)}
+      {/* кучи песка в раскопе */}
+      {Array.from({ length: 6 }, (_, j) => { const z = a + 900 + j * 2600; if (z > b) return null; const [px, py, k] = p(r(j + i) * 200 - 100, 0, z); return <ellipse key={j} cx={px} cy={py} rx={160 * k} ry={60 * k} fill="#7a6248" />; })}</g>)}
+      <defs><pattern id="fenceMesh" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0,0 L10,10 M10,0 L0,10" stroke="#ffb060" strokeWidth=".8" opacity=".6" /></pattern></defs></g>}
+    {/* фасады дальше → ближе */}
+    {[...fac].reverse()}
+    {L.map(it => it.el)}
+    {wires && [-700, -650, 650, 700].map(x => { const [a, b] = p(x, -680, c.z + 200), [cx2, cy2] = p(x, -680, ZF); return <line key={'w' + x} x1={a} y1={b} x2={cx2} y2={cy2} stroke="#0a0c12" strokeWidth={2} />; })}
+    <rect x={-200} y={horizon - 300} width={1480} height={420} fill="url(#hz2)" />
+    <defs><linearGradient id="hz2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a3458" stopOpacity="0" /><stop offset=".7" stopColor="#2a3458" stopOpacity=".55" /><stop offset="1" stopColor="#2a3458" stopOpacity="0" /></linearGradient></defs>
+  </g>; };
+
+// пробка: машины рядами во всех полосах; справа — от нас (видим стопы), слева — к нам (фары); троллейбус встал во второй полосе
+const jam = (c: Cam, t: number, z0: number, gapAt?: [number, number]): (Item | null)[] => { const out: (Item | null)[] = [];
+  [[350 + 175, 0], [700 + 175, 0], [1050 + 175, 0], [-350 - 175, 1], [-700 - 175, 1], [-1050 - 175, 1]].forEach(([X, fr], li) => {
+    for (let j = 0; j < 26; j++) { const Z = z0 + j * 620 + r(li * 40 + j) * 180; if (gapAt && Z > gapAt[0] && Z < gapAt[1]) continue; if (li === 1 && j === 3) { const [x, y, k] = P(c)(X, 0, Z); out.push({ z: Z, el: <TrolleyRear key="tr" x={x} y={y} k={k} t={t} /> }); continue; }
+      out.push(car(c, X + (r(j + li) - .5) * 40, Z, li * 100 + j, t, !!fr)); } });
+  return out; };
+const heroesW = (c: Cam, t: number, pts: [number, number][], o: { walk?: number; back?: boolean; look?: [number, number] } = {}): Item[] => (['alik', 'dias', 'beka', 'alish'] as Who[]).map((w, i) =>
+  ({ z: pts[i][1], el: <InWorld key={w} c={c} who={w} X={pts[i][0]} Z={pts[i][1]} t={t} walk={o.walk} ph={i * .37} seed={i + 1} dark={.55} back={o.back} look={o.look} phone={w === 'alik' ? 1 : 0} expr="worried" /> }));
+const people = (c: Cam, t: number, n: number, seed: number, side: number): Item[] => Array.from({ length: n }, (_, i) => { const X = side * (ROAD + 250 + r(i + seed) * 450); const Z = 1500 + r(i * 3 + seed) * 9000; const w = (['c1', 'g2', 'c3', 'dad', 'g4', 'c2', 'g5', 'c4', 'g1', 'clerk'] as Who[])[(i + seed) % 10];
+  return { z: Z, el: <InWorld key={'p' + seed + i} c={c} who={w} X={X + Math.sin(t * .6 + i) * 60} Z={Z} t={t} walk={1} ph={i * .3} seed={i + seed} dark={.75} phone={i % 3 === 0 ? 1 : 0} back={r(i + 9) > .5} /> }; });
+
+// ── ЛОКАЦИЯ 2, кадр «cross»: низко у зебры. Наши переходят; встречная машина тормозит у самой зебры, водитель орёт через лобовое.
+// m1 «Куда прёшь?! Светофор не видишь?!» → b3 «Какой светофор?!» — интерфейсом: светофоры не работают (стойка в кадре одна, не дублируем)
+export const Cross24: React.FC<ShotP> = ({ t, T }) => { const m1 = vo('m1', T, t), b3 = vo('b3', T, t); const push = ease(t, m1 - .2, m1 + 1.2);
+  const c: Cam = { x: lerp(500, -200, push), y: lerp(-160, -135, push), z: lerp(1300, 2250, push), f: lerp(1050, 1500, push), cx: 540, cy: lerp(980, 1060, push), yaw: lerp(0, -.12, push) };
+  const brake = ease(t, 0, .45); const carZ = lerp(4200, 3080, 1 - (1 - brake) * (1 - brake)); const [sx, sy] = shake(t, .3, .5, 8);
+  const cross = [3200, 5200] as [number, number];
+  const ex: (Item | null)[] = [car(c, -525, carZ, 7, t, true, { kind: 'cross', col: '#e8e8ec', driver: 'drv', talk: tk('drv', T) }),
+    ...jam(c, t, 6200).filter(Boolean), ...people(c, t, 6, 3, -1), ...people(c, t, 5, 7, 1),
+    ...heroesW(c, t, [[lerp(900, -250, ease(t, 0, 1.3)), 2700], [lerp(1100, -60, ease(t, 0, 1.3)), 2780], [lerp(1300, 120, ease(t, .05, 1.35)), 2660], [lerp(1500, 300, ease(t, .1, 1.4)), 2760]], { walk: t < 1.4 ? 1 : 0, look: t > m1 ? [-.6, 0] : [-.3, 0] })];
+  return <Shot t={t} id="cx24" sh={[sx, sy]}><World2 c={c} t={t} extra={ex} cross={cross} zebra={[2500, 2950]} />
+    <DeadLightBadge t={t} k={ease(t, b3 + .2, b3 + .5)} />
+  </Shot>; };
+
+// ── «taxi»: крупно — Диас заглядывает в окно такси (в салоне девушка — не Аружан); отъезд-подъём над перекрёстком: мёртвая пробка до горизонта
+export const Taxi24: React.FC<ShotP> = ({ t, T }) => { const dt1 = vo('dt1', T, t); const a4 = vo('a4', T, t); const cut = a4 - .35;
+  if (t < cut) { const k = t / cut;
+    return <Shot t={t} id="tx24">
+      <g style={{ filter: 'blur(5px)' }}><World2 c={{ x: 900, y: -160, z: 1200, f: 900, cx: 540, cy: 860 }} t={t} extra={jam({ x: 900, y: -160, z: 1200, f: 900 } as Cam, t, 2000)} /></g>
+      <g transform={`translate(540,1500) scale(${lerp(1, 1.05, k)}) translate(-540,-1500)`}>
+        <Car2 x={420} y={1840} s={1.75} kind="taxi" col="#e8e8ec" t={t} brake={1} beam={.3} driver="c3" dlook={t > dt1 + .3 ? [.7, 0] : [.2, 0]} dark={.1} />
+      </g>
+      <Person who="dias" x={880} y={900} s={1.0} t={t} expr={t < dt1 + 1 ? 'worried' : 'sad'} talk={tk('dias', T)} look={[-.75, .15]} L={{ dark: .55 }} seed={3} lean={-6}
+        arms={[{ hand: [-170, 250], pose: 'open_palm', hint: [-1, .2] }, { hand: [96, 545], pose: 'relaxed' }]} />
+    </Shot>; }
+  const k = ease(t, cut, cut + 2.4); const c: Cam = { x: lerp(200, 0, k), y: lerp(-400, -1900, k), z: lerp(600, -2600, k), f: 1000, cx: 540, cy: lerp(820, 620, k) };
+  const ex = [...jam(c, t, 1400), ...people(c, t, 7, 11, -1), ...people(c, t, 6, 13, 1), ...heroesW(c, t, [[1600, 2300], [1700, 2420], [1820, 2360], [1900, 2500]], { look: [-.4, -.3] })];
+  return <Shot t={t} id="tx24b"><World2 c={c} t={t} extra={ex} />
+    <DeadLightBadge t={t} k={1} />
+    <rect width={1080} height={1920} fill="#fff" opacity={Math.max(0, 1 - (t - cut) * 6) * .5} />
+  </Shot>; };
+
+// ── ЛОКАЦИЯ 3: Назарбаева выше Толе би — сталинки, старые карагачи, 2+2 полосы без раскопа, редкие машины.
+// «runner»: наши на ближнем тротуаре слышат плач; девочка 6–7 лет — маленькая, на ДАЛЬНЕЙ стороне, у ствола, светит луной/телефонами
+const W3: React.FC<{ c: Cam; t: number; extra: (Item | null)[] }> = ({ c, t, extra }) => <World2 c={c} t={t} extra={extra} pit={false} stalin tlight={false} wires={false} cross={[9000, 10600]} zebra={[3600, 4000]} />;
+const cars3 = (c: Cam, t: number, z0: number): (Item | null)[] => [[-875, 1], [875, 0], [-525, 1], [525, 0]].flatMap(([X, fr], li) => Array.from({ length: 4 }, (_, j) => { const Z = z0 + li * 1300 + j * 3800 + r(li + j * 9) * 800; return car(c, X, Z, 50 + li * 10 + j, t, !!fr); }));
+export const Runner24: React.FC<ShotP> = ({ t, T }) => { const b6 = vo('b6', T, t); const go = ease(t, b6 + .5, b6 + 1.6);
+  const yaw = lerp(-.92, -.98, ease(t, 0, 3.4)); const c: Cam = { x: 2000, y: -160, z: lerp(300, 420, ease(t, 0, 3.4)), f: 2600, cx: 540, cy: 900, yaw };
+  const sn = Math.sin(yaw), cs = Math.cos(yaw); const at = (o: number, d: number): [number, number] => [c.x + sn * d + cs * o, c.z + cs * d - sn * o];
+  const H: [number, number][] = [at(-150, 760 + go * 500), at(-95, 900 + go * 500), at(85, 840 + go * 500), at(150, 720 + go * 500)];
+  const ex: (Item | null)[] = [kidW(c, -ROAD - 280, 3000, t, tk('kid', T)), ...cars3(c, t, 9000), ...people(c, t, 3, 21, -1),
+    ...heroesW(c, t, H, { walk: go > 0 && go < 1 ? 1 : 0, back: true, look: [-.3, -.1] })];
+  return <Shot t={t} id="rn24"><W3 c={c} t={t} extra={ex} /></Shot>; };
+// «run»: наши бегут через дорогу к девочке — камера сбоку низко, ведёт их (другой ракурс: смотрим поперёк улицы)
+export const Run24: React.FC<ShotP> = ({ t, T }) => { const k = t / 1.8;
+  const c: Cam = { x: lerp(900, -300, k), y: -130, z: 1700, f: 1000, cx: 540, cy: 860 };
+  const ex: (Item | null)[] = [kidW(c, -ROAD - 280, 3400, t, false), ...cars3(c, t, 7000),
+    ...heroesW(c, t, [[lerp(1200, -300, k), 2700], [lerp(1400, -100, k), 2800], [lerp(1100, -420, k), 2900], [lerp(1550, 60, k), 2750]], { walk: 1, look: [-.6, 0] })];
+  return <Shot t={t} id="ru24"><W3 c={c} t={t} extra={ex} /></Shot>; };
+// «truck»: КамАЗ летит по Назарбаева, не может остановиться — проскакивает зебру, его ведёт на тротуар, к девочке и нашим
+export const Truck24: React.FC<ShotP> = ({ t }) => { const [sx, sy] = shake(t, .2, 3, 6 + 14 * ease(t, 1.6, 3));
+  const c: Cam = { x: -1350, y: -150, z: 1900, f: 1300, cx: 540, cy: 980 };
+  const k = clamp(t / 2.6); const Z = lerp(16000, 2650, Math.pow(k, .9)); const X = lerp(-525, -ROAD - 150, ease(t, 1.2, 2.6)); const yaw = ease(t, 1.1, 2.0) * -1;
+  const [x, y, kk] = P(c)(X, 0, Z); const s = kk * 250 / 660;
+  const skid = [0, 1].map(i => { const pts = Array.from({ length: 14 }, (_, j) => { const kz = j / 13; const zz = lerp(Math.max(Z + 400, 2500), 7000, kz); const xx = lerp(X, -525, clamp((zz - Z) / 5000)) + (i - .5) * 180; return P(c)(xx, 0, zz); });
+    return <path key={i} d={'M' + pts.map(q => q[0].toFixed(0) + ',' + q[1].toFixed(0)).join(' L')} stroke="#050506" strokeWidth={10} fill="none" opacity={t > .8 ? .7 : 0} />; });
+  const ex: (Item | null)[] = [kidW(c, -ROAD - 280, 3400, t, false), ...cars3(c, t, 9000).filter((_, i) => i % 2),
+    ...heroesW(c, t, [[-1250, 3300], [-1450, 3450], [-1100, 3550], [-1600, 3350]], { look: [.5, 0] }),
+    { z: Z, el: <g key="kamaz">{skid}<g transform={`translate(${x},${y}) rotate(${yaw * 8}) scale(${s})`}><ellipse cx={0} cy={50} rx={380} ry={36} fill="#000" opacity={.6} /><TruckFront t={t} sx={1 - Math.abs(yaw) * .2} /></g></g> }];
+  return <Shot t={t} id="tk24" sh={[sx, sy]}><W3 c={c} t={t} extra={ex} />
+    <rect width={1080} height={1920} fill="#fff4dc" opacity={Math.max(0, ease(t, 2.55, 3.0) - .1) * .95} style={{ mixBlendMode: 'screen' } as any} /></Shot>; };

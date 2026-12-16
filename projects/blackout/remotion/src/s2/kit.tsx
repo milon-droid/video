@@ -10,8 +10,9 @@ export const ease = (t: number, a: number, b: number) => { const x = clamp((t - 
 export const win = (t: number, a: number, b: number) => (t >= a && t < b ? 1 : 0);
 
 // ── камера: X вправо, Y вниз (пол Y=0, рост ≈ 1,75 м = 175), Z вглубь (см). f — фокус в px.
-export type Cam = { x: number; y: number; z: number; f: number; cx?: number; cy?: number; roll?: number; /** подъём улицы вдаль (см на см) от sz */ slope?: number; sz?: number };
+export type Cam = { x: number; y: number; z: number; f: number; cx?: number; cy?: number; roll?: number; /** подъём улицы вдаль (см на см) от sz */ slope?: number; sz?: number; /** поворот камеры, рад (− влево) */ yaw?: number };
 export const P = (c: Cam) => (X: number, Y: number, Z: number): [number, number, number] => {
+  if (c.yaw) { const dx0 = X - c.x, dz0 = Z - c.z, sn = Math.sin(c.yaw), cs = Math.cos(c.yaw); X = c.x + dx0 * cs - dz0 * sn; Z = c.z + dx0 * sn + dz0 * cs; }
   const dz = Math.max(1, Z - c.z), k = c.f / dz; const Yw = Y - (c.slope || 0) * Math.max(0, Z - (c.sz ?? 0)); return [(c.cx ?? 540) + (X - c.x) * k, (c.cy ?? 960) + (Yw - c.y) * k, k]; };
 export const poly = (a: [number, number, number?][]) => 'M' + a.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' L') + 'Z';
 // четырёхугольник в мире: по 4 точкам (X,Y,Z)
