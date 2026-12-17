@@ -261,13 +261,13 @@ export const Cab: React.FC<ShotP> = ({ t, T }) => { const pedal = t > 2.0; const
   </g></Frame2></AbsoluteFill>); };
 
 // ── 24. ФАРЫ В ЛОБ: четверо застыли посреди дороги, свет заливает лица → белое ──
-export const Freeze: React.FC<ShotP> = ({ t, T }) => { const w = ease(t, .2, 2.6); const [sx, sy] = shake(t, 0, 2.6, 4 + w * 8);
+export const Freeze: React.FC<ShotP & { hideAlish?: boolean }> = ({ t, T, hideAlish }) => { const w = ease(t, .2, 2.6); const [sx, sy] = shake(t, 0, 2.6, 4 + w * 8);
   return (<AbsoluteFill><Frame2 bg="#05070e" id="fz"><g transform={`translate(${sx},${sy}) translate(540,900) scale(${1 + w * .12}) translate(-540,-900)`}>
     <g style={{ filter: 'blur(5px)' }}><Street3D id="freeze" t={t} fg={false}>
       {Array.from({ length: 10 }, (_, i) => <Walker key={i} c={PLATES.freeze.cam(0)} X={(hash(i) > .5 ? 1 : -1) * (920 + hash(i + 4) * 300)} Z={900 + hash(i + 2) * 4000} t={t} seed={i + 30} run={1} dir={hash(i) > .5 ? 1 : -1} />)}</Street3D></g>
     {/* свет фар падает на асфальт и спины-тени уходят назад */}<path d="M0,1920 L1080,1920 L700,1000 L380,1000Z" fill="#fff4d0" opacity={.12 + w * .1} style={{ filter: 'blur(30px)', mixBlendMode: 'screen' } as any} />
     {HEROES.map(([w2, X], i) => <ellipse key={'sh' + i} cx={540 + X * 2.4} cy={1640} rx={120} ry={30} fill="#000000" opacity={.5} />)}
-    {HEROES.map(([w2, X], i) => { const R2: Record<string, { e: any; lk: [number, number]; dy: number; a: any }> = {
+    {HEROES.filter(([w2]) => !(hideAlish && w2 === 'alish')).map(([w2, X], i) => { const R2: Record<string, { e: any; lk: [number, number]; dy: number; a: any }> = {
         dias: { e: 'shock', lk: [0, -.1], dy: 0, a: [{ hand: [-60, 120], pose: 'open_palm', view: 'palm', hint: [-1, -.3] }, { hand: [96, 545], pose: 'relaxed' }] }, // заслоняется от света
         beka: { e: 'shock', lk: [.5, 0], dy: 30, a: [{ hand: [-130, 520], pose: 'fist', view: 'back', hint: [-1, .3] }, { hand: [230, 330], pose: 'open_palm', hint: [1, .1] }] },              // тянет Алихана за рукав
         alik: { e: 'worried', lk: [-.2, 0], dy: -20, a: [{ hand: [-150, 380], pose: 'open_palm', hint: [-1, .3] }, { hand: [150, 380], pose: 'open_palm', hint: [1, .3] }] }, // отшатнулся

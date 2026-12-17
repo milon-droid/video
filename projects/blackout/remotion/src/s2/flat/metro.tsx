@@ -40,8 +40,8 @@ export const Car: React.FC<{ t: number; L: number; sp: number; lurch: number; sp
     {/* стена напротив */}<rect x={-100} y={300} width={1280} height={floor - 300} fill={c('#cdd0d4', '#1c1d23')} />
     {/* рекламные короба и схема линии над окнами */}
     <rect x={-60} y={330} width={420} height={110} rx={6} fill={c('#f4f6f8', '#1a1b20')} /><circle cx={0} cy={385} r={34} fill={c('#d8262a', '#3a1a1a')} /><FT mw={56} x={0} y={398} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={36} fill="#fff">M</FT><FT mw={300} x={50} y={378} fontFamily="Int" fontWeight={800} fontSize={22} fill={c('#1a1c22', '#3a3c44')}>1-ші желі · Линия 1</FT><FT mw={300} x={50} y={410} fontFamily="Int" fontWeight={600} fontSize={18} fill={c('#5a5e66', '#2a2c32')}>Не прислоняться к дверям</FT>
-    <rect x={390} y={330} width={660} height={110} rx={6} fill={c('#f4f6f8', '#1a1b20')} /><line x1={420} y1={366} x2={1020} y2={366} stroke="#d8262a" strokeWidth={7} opacity={L > .5 ? 1 : .3} />
-    {STATIONS.map((n, i) => { const x = 420 + i * 75; const cur = n === 'Байқоңыр'; return <g key={n} opacity={L > .5 ? 1 : .3}><circle cx={x} cy={366} r={cur ? 11 : 7} fill={cur ? '#d8262a' : '#fff'} stroke="#d8262a" strokeWidth={3} />
+    <rect x={390} y={330} width={660} height={110} rx={6} fill={c('#f4f6f8', '#1a1b20')} /><line x1={446} y1={366} x2={1014} y2={366} stroke="#d8262a" strokeWidth={7} opacity={L > .5 ? 1 : .3} />
+    {STATIONS.map((n, i) => { const x = 446 + i * 71; const cur = n === 'Байқоңыр'; return <g key={n} opacity={L > .5 ? 1 : .3}><circle cx={x} cy={366} r={cur ? 11 : 7} fill={cur ? '#d8262a' : '#fff'} stroke="#d8262a" strokeWidth={3} />
       <FT mw={70} x={x} y={400 + (i % 2) * 22} textAnchor="middle" fontFamily="Int" fontWeight={cur ? 800 : 600} fontSize={cur ? 16 : 12} fill="#1a1c22">{n}</FT></g>; })}
     {/* окна: тоннель (кабели, тюбинги) несётся; на тормозе — искры */}
     {[0, 1].map(i => { const wx = 40 + i * 520; const W = 470; return <g key={i}><rect x={wx} y={470} width={W} height={430} rx={34} fill="#050608" />
