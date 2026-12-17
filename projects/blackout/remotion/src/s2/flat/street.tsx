@@ -262,7 +262,8 @@ export const Crowd: React.FC<{ y0: number; y1: number; n: number; t: number; s0:
     const span = x1 - x0; let x = x0 + ((k * span + r(i + seed) * 120 + t * v) % span + span) % span; const sg = surge * (60 + r(i + 21) * 260) * (r(i + 4) > .25 ? 1 : 0);
     return { i, x, y: y + sg, s: lerp(s0, s1, row) * (.92 + r(i + 8) * .14), who: CROWD[(i + seed) % CROWD.length], dir, ph: r(i + 30) > .45 ? (dir as 1 | -1) : 0 }; })
     .filter(p => (!skip || !skip(p.x)) && (!keepY || keepY(p.y))).sort((a, b) => a.y - b.y); // keepY — делить толпу по земле на «за предметом / перед ним»
-  return <g>{L.map(p => <Fig key={p.i} who={p.who} x={p.x} y={p.y} s={p.s} t={t} walk={surge > .2 ? 1 : .8} run={surge > .2} phone={p.ph as any} back={p.dir < 0 && r(p.i + 50) > .6} seed={p.i + seed} dark={dark} lean={p.dir * 3} />)}</g>; };
+  return <g>{L.map(p => <Fig key={p.i} who={p.who} x={p.x} y={p.y} s={p.s} t={t} walk={surge > .2 ? 1 : .8} run={surge > .2} phone={p.ph as any} back={p.dir < 0 && r(p.i + 50) > .6} seed={p.i + seed} dark={dark} lean={p.dir * 3}
+    /* 2026-12-17 (разбор: «толпа смотрит в одну сторону»): взгляды разные — к машинам, на тёмные окна, друг на друга */ look={([[0, 0], [.6, -.1], [-.5, -.35], [-.6, .05], [.3, .3]] as [number, number][])[Math.floor(r(p.i + seed + 77) * 5)]} />)}</g>; };
 
 // ── звери ──
 export const Dog: React.FC<{ x: number; y: number; s?: number; t: number; dir?: 1 | -1; col?: string; bark?: number }> = ({ x, y, s = 1, t, dir = 1, col = '#8a6a44', bark = 0 }) => { const b = bark ? Math.max(0, Math.sin(t * 14)) : 0; const st = Math.sin(t * 9) * 5;

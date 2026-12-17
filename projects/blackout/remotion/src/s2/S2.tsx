@@ -75,7 +75,13 @@ const Trans: React.FC<{ kind: 'flash' | 'whip'; k: number }> = ({ kind, k }) => 
   ? <AbsoluteFill style={{ background: '#fff8ec', opacity: (1 - k) * .85, mixBlendMode: 'screen' }} />
   : <AbsoluteFill style={{ opacity: 1 - k }}>{Array.from({ length: 14 }, (_, i) => <div key={i} style={{ position: 'absolute', left: -200, right: -200, top: i * 140 + ((i * 37) % 60), height: 40 + (i * 53) % 90, background: 'rgba(200,215,240,.22)', filter: 'blur(18px)', transform: `translateX(${(1 - k) * (i % 2 ? 300 : -300)}px)` }} />)}<AbsoluteFill style={{ background: '#05070e', opacity: .35 * (1 - k) }} /></AbsoluteFill>;
 const NO_HUD = ['cold', 'title', 'white', 'end', 'cta', 'phone'];
+// 2026-12-17 (разбор, приём «ударный кадр»): 2 точки на серию — искра в щитке и КамАЗ на зебре. Кадр замирает на 0,17 с,
+// поверх — два смещённых контура (красный/голубой) и жёсткий контраст; остальная серия — без этого приёма
+const HITS: Record<string, number> = { neigh: .52, truck: 2.1 };
 const ShotAt: React.FC<{ id: string; a: number; dur: number }> = ({ id, a, dur }) => { const f = useCurrentFrame(), { fps } = useVideoConfig(); const Comp = MAP[id]; LIP.T = a + f / fps;
+  const h = HITS[id], lt = f / fps; if (Comp && h != null && lt >= h && lt < h + .17) { const k = 1 - (lt - h) / .17;
+    return <AbsoluteFill style={{ filter: 'contrast(1.35) saturate(1.2)' }}><Comp t={h} T={a + h} dur={dur} />
+      {[[-14, 'hue-rotate(-40deg) saturate(3)'], [14, 'hue-rotate(160deg) saturate(3)']].map(([dx, fl], i) => <AbsoluteFill key={i} style={{ transform: `translate(${(dx as number) * k}px,${i ? -6 : 6}px) scale(${1 + .02 * k})`, opacity: .35 * k, mixBlendMode: 'screen', filter: fl as string }}><Comp t={h} T={a + h} dur={dur} /></AbsoluteFill>)}</AbsoluteFill>; }
   return Comp ? <Comp t={f / fps} T={a + f / fps} dur={dur} /> : <AbsoluteFill style={{ background: '#222', color: '#fff', fontSize: 80, alignItems: 'center', justifyContent: 'center', display: 'flex' }}>{id}</AbsoluteFill>; };
 const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVideoConfig(), T = f / fps;
   const cur = (SHOTS as any[]).find(s => T >= s.a && T < s.b) || SHOTS[SHOTS.length - 1]; const ck = clockAt(T); const hud = !NO_HUD.includes(cur.id) && ck.clock && true;

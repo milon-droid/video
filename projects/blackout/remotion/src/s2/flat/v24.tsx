@@ -45,7 +45,7 @@ export const BsBack: React.FC<{ t: number; cam: Cam2; blur?: number; crowd?: num
     <Bld x={-600} base={1000} w={500} fl={9} col="#c8b8a0" seed={3} t={t} fh={60} shop={{ l1: 'ДӘРІХАНА', bg: '#1e6a4a' }} />
     <Palace2 x={-150} base={1000} s={1.18} t={t} />
     <Bld x={1060} base={1000} w={460} fl={5} col="#b8866a" brick seed={7} t={t} fh={64} shop={{ l1: 'КАФЕ', bg: '#6a2a2a' }} />
-    {[-470, -260, 90, 820, 1010, 1220].map((x, i) => <Tree2 key={i} x={x} base={1008} s={.44 + (i % 2) * .05} t={t} seed={i * 3 + 1} poplar={i === 4} leaves={.35} dark={.15} />)}
+    {[-470, -260, -20, 900, 1040, 1220].map((x, i) => <Tree2 key={i} x={x} base={1008} s={.44 + (i % 2) * .05} t={t} seed={i * 3 + 1} poplar={i === 4} leaves={.35} dark={.15} />)}
     {[-340, 1120].map((x, i) => <Lamp key={i} x={x} base={1004} s={.6} />)}
     {crowd > 0 && <Crowd y0={996} y1={1010} n={crowd} t={t} s0={.08} s1={.092} seed={30} dark={.85} />}
     <Haze y0={700} y1={1012} o={.35} />
@@ -61,9 +61,10 @@ const BUS1 = (t: number, x = 1180, doors = 1) => <BusYutong x={x} y={1232} s={.6
 // 1. ОБЩИЙ: наши заходят в кадр (спиной к нам) и останавливаются, оглядываются; толпа большая, у остановки — зелёный автобус
 export const BsWide: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: lerp(-30, 30, t / 3.4), z: lerp(1.08, 1.16, ease(t, 0, 3.4)), y: 100 };
   return <Shot t={t} id="bsw"><BsBack t={t} cam={cam} />
-    <RoadLayer2 t={t} cam={cam} cars={FLOW1} bus={BUS1(t)} />
+    {/* 2026-12-17 (разбор: «автобус обрезан и выглядит вклеенным»): автобус въезжает к остановке справа и тормозит — обрез краем кадра читается как движение */}
+    <RoadLayer2 t={t} cam={cam} cars={FLOW1} bus={BUS1(t, lerp(1650, 1180, 1 - Math.pow(1 - ease(t, 0, 2.4), 2)))} />
     <NearWalk2 t={t} cam={cam} />
-    <Layer cam={cam} p={1}><Crowd y0={1360} y1={1440} n={12} t={t} s0={.19} s1={.22} seed={7} />
+    <Layer cam={cam} p={1}><Crowd y0={1330} y1={1400} n={8} t={t} s0={.15} s1={.18} seed={5} /><Crowd y0={1400} y1={1450} n={9} t={t} s0={.19} s1={.22} seed={7} />
       {/* будущие крупные планы — уже здесь, в толпе: женщина звонит маме (справа), девушка у остановки смотрит в телефон (слева) */}
       <Fig who="zhen" x={840} y={1462} s={.235} t={t} expr="worried" seed={41} arms={[{ hand: [-105, 10], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#eaf2ff', hint: [-1, -.6] }, { hand: [200, 260 + Math.sin(t * 7) * 40], pose: 'open_palm', hint: [1, .2] }]} />
       <Fig who="c1" x={230} y={1476} s={.24} t={t} expr="sad" seed={42} phone={1} />
