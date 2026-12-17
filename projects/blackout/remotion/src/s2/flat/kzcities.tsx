@@ -345,10 +345,10 @@ export const KzPark: React.FC<ShotP> = ({ t }) => { const z = 1 + .035 * t; cons
 // певец по инерции поёт дальше — живой голос фальшивит и срывается «петухом» → гости морщатся, зажимают уши, жених хохочет →
 // певец открывает глаза и замирает.
 export const TOY_OFF = 1.25; export const TOY_CRACK = 2.95; // срыв голоса (bad-singer.wav, 1.6 с от начала живого голоса)
-const MIC = <g transform="rotate(180)"><rect x={-16} y={-40} width={32} height={130} rx={12} fill="#1e1e24" /><rect x={-17} y={-40} width={34} height={14} fill="#c8c8cc" /><circle cy={-66} r={36} fill="#8a8a92" /><circle cy={-66} r={36} fill="none" stroke="#5a5a62" strokeWidth={4} /><path d="M-30,-66 L30,-66 M-22,-88 L22,-88 M-22,-44 L22,-44" stroke="#5a5a62" strokeWidth={3} /><circle cx={-12} cy={-80} r={9} fill="#fff" opacity={.5} /></g>;
+export const MIC = <g transform="rotate(180)"><rect x={-16} y={-40} width={32} height={130} rx={12} fill="#1e1e24" /><rect x={-17} y={-40} width={34} height={14} fill="#c8c8cc" /><circle cy={-66} r={36} fill="#8a8a92" /><circle cy={-66} r={36} fill="none" stroke="#5a5a62" strokeWidth={4} /><path d="M-30,-66 L30,-66 M-22,-88 L22,-88 M-22,-44 L22,-44" stroke="#5a5a62" strokeWidth={3} /><circle cx={-12} cy={-80} r={9} fill="#fff" opacity={.5} /></g>;
 // круглый стол в тойхане (по фото залов): белая скатерть до пола, салаты, фруктовая ваза, соки в пакетах, лимонад, нарезка, лепёшки;
 // стулья в белых чехлах с золотыми бантами
-const ToyTable: React.FC<{ x: number; y: number; s: number; d: number }> = ({ x, y, s, d }) => <g transform={`translate(${x},${y}) scale(${s})`}>
+export const ToyTable: React.FC<{ x: number; y: number; s: number; d: number }> = ({ x, y, s, d }) => <g transform={`translate(${x},${y}) scale(${s})`}>
   {[-300, -150, 150, 300].map((cx, i) => <g key={i} transform={`translate(${cx},${-40 - Math.abs(cx) * .08})`}><rect x={-46} y={-170} width={92} height={190} rx={18} fill="#f4f0ea" /><path d="M-46,-40 Q0,-20 46,-40" stroke="#e0d8cc" strokeWidth={4} fill="none" />
     <path d="M-30,-70 Q0,-50 30,-70 L0,-60Z" fill="#e8c060" /><path d="M0,-64 l-22,-20 l0,34z M0,-64 l22,-20 l0,34z" fill="#e8c060" /><circle cx={0} cy={-64} r={7} fill="#c89a3a" /></g>)}
   <ellipse cx={0} cy={0} rx={360} ry={90} fill="#f8f6f2" /><path d="M-360,0 L-370,170 Q0,230 370,170 L360,0 Q0,90 -360,0Z" fill="#eeeae4" />

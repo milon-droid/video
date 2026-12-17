@@ -3,7 +3,7 @@
 // Аппарат оплаты ладонью — по фото 2026 (digitalbusiness.kz, finratings.kz): красная коробка, слева вертикальный экран,
 // справа квадратное окно камеры с голубым кольцом; рядом красный Smart POS с принтером. Логотипов и фирменных надписей НЕТ.
 import React from 'react';
-import { KShot } from './kzcities';
+import { KShot, ToyTable, MIC } from './kzcities';
 import { ShotP } from '../common2';
 import { ease, lerp, clamp, hash } from '../kit';
 import { Fig } from './street';
@@ -70,7 +70,7 @@ const Bot: React.FC<{ x: number; y: number; h: number; c: string; lab: string; c
 const Jar: React.FC<{ x: number; y: number; c: string; lid: string }> = ({ x, y, c, lid }) => <g><rect x={x - 22} y={y - 50} width={44} height={50} rx={8} fill={c} /><rect x={x - 24} y={y - 60} width={48} height={12} rx={3} fill={lid} /><rect x={x - 18} y={y - 40} width={36} height={18} fill="#f4ecd8" opacity={.85} /><rect x={x - 18} y={y - 46} width={5} height={40} fill="#fff" opacity={.3} /></g>;
 const Sack: React.FC<{ x: number; y: number; c: string; lab: string; w?: number }> = ({ x, y, c, lab, w = 64 }) => <g><path d={`M${x - w / 2},${y} Q${x - w / 2 - 6},${y - 50} ${x - w / 2 + 4},${y - 84} L${x + w / 2 - 4},${y - 84} Q${x + w / 2 + 6},${y - 50} ${x + w / 2},${y}Z`} fill={c} /><rect x={x - w / 2 + 8} y={y - 64} width={w - 16} height={30} rx={4} fill={lab} /><path d={`M${x - w / 2 + 4},${y - 84} L${x + w / 2 - 4},${y - 84}`} stroke="#000" strokeWidth={3} opacity={.25} /></g>;
 const Box: React.FC<{ x: number; y: number; w: number; h: number; c: string; c2: string }> = ({ x, y, w, h, c, c2 }) => <g><rect x={x} y={y - h} width={w} height={h} fill={c} /><rect x={x + 4} y={y - h * .65} width={w - 8} height={h * .3} fill={c2} /><rect x={x + w} y={y - h + 4} width={6} height={h - 4} fill="#000" opacity={.3} /></g>;
-const Tag: React.FC<{ x: number; y: number; p: string }> = ({ x, y, p }) => <g transform={`translate(${x},${y}) rotate(${(hash(x + y) - .5) * 8})`}><rect x={-30} y={-16} width={60} height={30} fill="#fffbe8" /><text x={0} y={6} textAnchor="middle" fontFamily="Caveat" fontWeight={600} fontSize={22} fill="#1a3a8a">{p}</text></g>;
+const Tag: React.FC<{ x: number; y: number; p: string }> = ({ x, y, p }) => <g transform={`translate(${x},${y}) rotate(${(hash(x + y) - .5) * 8})`}><rect x={-30} y={-16} width={60} height={30} fill="#fffbe8" /><text x={0} y={6} textAnchor="middle" fontFamily="HandC" fontWeight={600} fontSize={22} fill="#1a3a8a">{p}</text></g>;
 // полки: каждая своя (бутылки, банки, крупы, коробки, пакеты) — v26 было «одинаковые коробочки рядами»
 const SHELF_Y = [330, 520, 710, 900, 1090];
 const ShopWall: React.FC<{ t: number }> = ({ t }) => { const out: React.ReactNode[] = [];
@@ -230,3 +230,69 @@ export const KzCandle: React.FC<ShotP> = ({ t }) => { const off = PAV2_OFF; cons
       arms={[{ hand: [-110, 250], pose: 'fist', hint: [-.4, 1], itemUpright: true, item: <g><rect x={-14} y={-110} width={28} height={110} rx={4} fill="#f4ecd8" /><line x1={0} y1={-110} x2={0} y2={-122} stroke="#222" strokeWidth={3} />{cn > 0 && <ellipse cx={0} cy={-140} rx={10 * fl} ry={22 * fl} fill="#ffd060" opacity={cn} />}</g> }, { hand: [110, 380], pose: 'phone_grip', item: 'phone', hint: [.4, 1] }]} noTorch />
     {cn > 0 && <circle cx={300} cy={900} r={520 * fl} fill="#ffb860" opacity={.22 * cn} style={{ mixBlendMode: 'screen', filter: 'blur(30px)' } as any} />}
   </KShot>; };
+
+// ── ТУРКЕСТАН (разбор §12.1): современная тойхана 2026 — LED-стена с именами и датой, хрустальные люстры, головы-прожекторы,
+// танцпол, круглые столы в белом, стулья в чехлах. Ковров и «восточных» обоев НЕТ, национальное — в орнаменте на экране.
+// Гэг «фанера поехала»: питание садится — фонограмма тянется вниз (звук даст автор), певец ещё секунду поёт в тишине, зал
+// поворачивается; гость: «Он что, под фанеру?!»; асаба в темноте: «Той жалғаса береді!», гости поднимают фонарики.
+export const TY = { OFF: 1.0, SLOW: 1.0, DEAD: 1.85, MOUTH: 2.55, Q: 2.75, ASABA: 3.55, END: 5.2 };
+const Chand: React.FC<{ x: number; y: number; s: number; on: number; t: number }> = ({ x, y, s, on, t }) => <g transform={`translate(${x},${y}) scale(${s})`}>
+  <line x1={0} y1={-400} x2={0} y2={-60} stroke="#c8b070" strokeWidth={4} />
+  {[0, 1, 2].map(r => <g key={r}>{Array.from({ length: 9 + r * 4 }, (_, i) => { const a = i / (9 + r * 4) * Math.PI * 2 + r * .2, R = 60 + r * 50, cx = Math.cos(a) * R, cy = -40 + r * 45 + Math.sin(a) * R * .22;
+    return <g key={i}><line x1={cx} y1={cy - 40} x2={cx} y2={cy} stroke="#dfeaf2" strokeWidth={2} opacity={.6} /><path d={`M${cx - 7},${cy} L${cx},${cy + 26 + (i % 2) * 10} L${cx + 7},${cy}Z`} fill="#eaf4ff" opacity={.55 + .45 * on * (.6 + .4 * Math.sin(t * 5 + i + r))} /></g>; })}</g>)}
+  <ellipse cx={0} cy={-40} rx={70} ry={16} fill="#d8c080" />
+  {on > 0 && <circle cx={0} cy={20} r={230} fill="url(#kGl)" opacity={.7 * on} />}</g>;
+const Head: React.FC<{ x: number; y: number; a: number; on: number; col: string }> = ({ x, y, a, on, col }) => <g transform={`translate(${x},${y})`}>
+  {on > 0 && <path d={`M0,0 L${Math.sin(a) * 1400 - 90},${Math.cos(a) * 1400} L${Math.sin(a) * 1400 + 90},${Math.cos(a) * 1400}Z`} fill={col} opacity={.16 * on} style={{ mixBlendMode: 'screen' } as any} />}
+  <rect x={-22} y={-30} width={44} height={36} rx={8} fill="#1a1a20" /><circle cx={0} cy={10} r={16} fill={on ? col : '#222'} /></g>;
+// LED-стена: имена, дата, анимированный орнамент (казахский — на экране, не на стенах). dead: гаснет полосами
+const LedWall: React.FC<{ t: number; on: number; dead: number }> = ({ t, on, dead }) => { const bands = 14;
+  return <g><rect x={60} y={230} width={960} height={520} fill="#050508" />
+    <g opacity={on}><defs><linearGradient id="ledBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2a0a4a" /><stop offset=".5" stopColor="#7a1a5a" /><stop offset="1" stopColor="#1a2a6a" /></linearGradient>
+      <clipPath id="ledClip"><rect x={60} y={230} width={960} height={520} /></clipPath></defs>
+      <g clipPath="url(#ledClip)"><rect x={60} y={230} width={960} height={520} fill="url(#ledBg)" />
+        {/* орнамент «қошқар мүйіз» — бегущий по кругу */}{Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.283 + t * .5; return <path key={i} transform={`translate(${540 + Math.cos(a) * 380},${490 + Math.sin(a) * 200}) rotate(${a * 57.3}) scale(1.4)`} d="M0,0 C-20,-30 -50,-10 -36,10 C-26,24 -10,14 -14,4 M0,0 C20,-30 50,-10 36,10 C26,24 10,14 14,4" stroke="#f4d070" strokeWidth={5} fill="none" opacity={.55} />; })}
+        <text x={540} y={380} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={84} fill="#fff" style={{ filter: 'drop-shadow(0 0 18px #ff9ad8)' } as any}>Әсел & Дәурен</text>
+        <text x={540} y={450} textAnchor="middle" fontFamily="Mont" fontWeight={700} fontSize={40} letterSpacing={8} fill="#f4d070">ҮЙЛЕНУ ТОЙЫ · 17.12.2026</text>
+        {/* помехи и полосы при отключении */}{dead > 0 && Array.from({ length: bands }, (_, i) => <rect key={i} x={60} y={230 + i * 520 / bands} width={960} height={520 / bands} fill={hash(i + Math.floor(t * 20)) > .5 ? '#000' : '#fff'} opacity={hash(i * 3 + Math.floor(t * 30)) * dead * .8} />)}</g></g>
+    <rect x={60} y={230} width={960} height={520} fill="none" stroke="#222" strokeWidth={6} /></g>; };
+export const KzToy2: React.FC<ShotP> = ({ t }) => { const c = TY;
+  // люстры гаснут волной от сцены (центр) к краям; LED — последним, с полосами
+  const chOn = (i: number) => 1 - ease(t, c.OFF + i * .12, c.OFF + i * .12 + .15); const led = t < c.OFF ? 1 : t < c.DEAD ? 1 - ease(t, c.DEAD - .2, c.DEAD) * .8 : 0; const dead = t > c.OFF && t < c.DEAD ? ease(t, c.OFF, c.DEAD - .3) : 0;
+  const heads = t < c.OFF ? 1 : 1 - ease(t, c.OFF, c.OFF + .08); const D = t < c.OFF ? 0 : ease(t, c.OFF, c.OFF + .5);
+  const mouth = t < c.MOUTH; /* певец «поёт» в старом темпе и после отключения: в этом и шутка */ const froze = t > c.MOUTH; const turn = ease(t, c.DEAD - .2, c.DEAD + .3);
+  const phones = Array.from({ length: 16 }, (_, i) => t > c.ASABA + .25 + hash(i + 40) * 1.0 ? 1 : 0);
+  const pz = ease(t, c.DEAD, c.MOUTH + .2) * (1 - ease(t, c.ASABA - .05, c.ASABA)); const z = lerp(1 + .02 * t, 3.6, pz); const fx = 540, fy = lerp(1000, 545, pz);
+  const asabaShot = t >= c.ASABA;
+  const dk = (b: number) => lerp(b, .82, D) - (asabaShot ? .25 : 0);
+  const guests: [Who3, number, number, number][] = [['g3', 140, 960, .3], ['g5', 330, 1010, .32], ['groom', 760, 990, .31], ['bride', 880, 960, .29], ['c1', 1000, 1030, .33]];
+  return <KShot t={t} id="toy2" hh={1.4}><g transform={`translate(540,${fy}) scale(${z}) translate(${-fx},${-fy})`}>
+    {/* зал: высокий потолок, светлые стены с подсветкой, без ковров */}
+    <rect x={-200} y={-200} width={1480} height={1300} fill={D > .5 ? '#0c0a10' : '#d8ccc0'} /><rect x={-200} y={-200} width={1480} height={1300} fill="#000" opacity={D * .85} />
+    <rect x={-200} y={-200} width={1480} height={120} fill="#f4efe8" opacity={1 - D} /><rect x={-200} y={-80} width={1480} height={8} fill="#f4c070" opacity={(1 - D) * .8} />
+    <Head x={160} y={120} a={Math.sin(t * 1.6) * .5 + .2} on={heads} col="#b48aff" /><Head x={920} y={120} a={-Math.sin(t * 1.4) * .5 - .2} on={heads} col="#ff8ad8" /><Head x={540} y={110} a={Math.sin(t * 2) * .3} on={heads} col="#8ad8ff" />
+    <LedWall t={t} on={led} dead={dead} />
+    {/* сцена и танцпол */}<rect x={-200} y={750} width={1480} height={60} fill="#2a2228" /><rect x={-200} y={750} width={1480} height={6} fill="#f4c070" opacity={1 - D} />
+    <rect x={-200} y={810} width={1480} height={500} fill="#3a3038" /><rect x={-200} y={810} width={1480} height={500} fill="url(#kGl)" opacity={.25 * heads} />
+    {/* дым у сцены */}<ellipse cx={540} cy={800} rx={700} ry={50} fill="#fff" opacity={.12 * (1 - D * .6)} style={{ filter: 'blur(20px)' } as any} />
+    {/* синтезаторщик справа, певец по центру с микрофоном */}
+    <Fig who="c2" x={860} y={790} s={.22} t={t} yaw={-20} seed={181} dark={dk(.15)} expr={froze ? 'shock' : 'neutral'} look={froze ? [-.7, 0] : [0, .5]} arms={[{ hand: [-60, 420], pose: 'relaxed', view: 'back' }, { hand: [80, 420], pose: 'relaxed', view: 'back' }]} noTorch />
+    <rect x={800} y={700} width={120} height={14} rx={4} fill="#111" /><rect x={805} y={702} width={110} height={7} fill="#f4f4f4" opacity={.9} />
+    <Fig who="tamada" x={540} y={800} s={.25} t={t} yaw={0} seed={180} dark={dk(.1)} talk={mouth} expr={froze ? 'shock' : 'grin'} look={froze ? [.2, -.1] : [0, -.2]}
+      arms={[{ hand: [-110, 470 + (mouth ? Math.sin(t * 6) * 30 : 0)], pose: 'open_palm', hint: [-1, .4] }, { hand: [60, 30], pose: 'fist', item: MIC, hint: [1, .8] }]} noTorch />
+    {/* гости на танцполе: танцуют → замерли и повернулись к певцу */}
+    {guests.map(([w, x, y, s], i) => <Fig key={w} who={w} x={x} y={y} s={s} t={t} yaw={lerp(i % 2 ? 20 : -20, x < 540 ? -40 : 40, turn)} seed={190 + i} dark={dk(.2)} expr={turn > .5 ? 'shock' : 'smile'} look={turn > .5 ? [(540 - x) / 400, -.1] : [0, .3]}
+      arms={turn > .5 ? undefined : [{ hand: [-120, 120 + Math.sin(t * 6 + i) * 40], pose: 'open_palm', hint: [-1, .3] }, { hand: [120, 120 + Math.cos(t * 6 + i) * 40], pose: 'open_palm', hint: [1, .3] }]} noTorch />)}
+    {/* люстры над залом (ближе к камере) */}
+    {[[540, 130, .7, 0], [200, 150, .8, 1], [880, 150, .8, 1], [-40, 200, 1.1, 2], [1120, 200, 1.1, 2]].map(([x, y, s, i], k) => <Chand key={k} x={x} y={y} s={s} on={chOn(i)} t={t} />)}
+    {/* передний план: круглые столы в белом, стулья в чехлах */}
+    {[[120, 1150, .42], [540, 1180, .44], [960, 1150, .42]].map(([x, y, k], i) => <ToyTable key={i} x={x} y={y} s={k} d={D * .8} />)}
+    <ToyTable x={230} y={1520} s={.9} d={D * .8} /><ToyTable x={880} y={1560} s={.95} d={D * .8} />
+    {/* фонарики телефонов — после асабы */}{phones.map((p, i) => p ? <g key={i}><circle cx={60 + hash(i + 7) * 960} cy={900 + hash(i + 8) * 700} r={10} fill="#fff" /><circle cx={60 + hash(i + 7) * 960} cy={900 + hash(i + 8) * 700} r={70} fill="url(#kGl)" opacity={.6} /></g> : null)}
+  </g>
+    {asabaShot && <g>{/* асаба крупнее слева, в свете телефона снизу */}<rect width={1080} height={1920} fill="#000" opacity={.25} />
+      <Fig who="asaba" x={300} y={2900} s={2.0} t={t} yaw={15} seed={185} dark={.5 - phones.filter(Boolean).length * .015} talk={t > c.ASABA + .1 && t < c.END - .4} expr="grin" look={[.4, -.1]}
+        arms={[{ hand: [-80, 60], pose: 'fist', item: MIC, hint: [-1, .8] }, { hand: [190, -40], pose: 'open_palm', view: 'palm', hint: [1, .4] }]} noTorch />
+      <ellipse cx={300} cy={1500} rx={300} ry={500} fill="#dfe8ff" opacity={.1} style={{ filter: 'blur(40px)', mixBlendMode: 'screen' } as any} /></g>}
+  </KShot>; };
+type Who3 = 'g3' | 'g5' | 'groom' | 'bride' | 'c1';
