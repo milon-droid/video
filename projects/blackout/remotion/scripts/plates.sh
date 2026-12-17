@@ -2,7 +2,7 @@
 # 3D-подложки уличных планов с.2 → public/s3d/plates/<id>/NNN.jpeg (кадры). Использование: bash scripts/plates.sh [id ...]
 cd "$(dirname "$0")/.." || exit 1
 B=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
-IDS=${*:-"freeze turn cross jet taxi truck avenue down"}
+IDS=${*:-"freeze turn cross jet taxi truck avenue"}
 for id in $IDS; do
   out=public/s3d/plates/$id; rm -rf "$out"; mkdir -p "$out"; t0=$(date +%s)
   REMOTION_TELEMETRY=0 npx remotion render S3Plate "$out" --sequence --image-format=jpeg --jpeg-quality=92 --props="{\"id\":\"$id\"}" \
