@@ -140,7 +140,7 @@ export const KzLift: React.FC<ShotP> = ({ t }) => { const c = LIFT_CUTS; const s
       {SUM({ expr: 'neutral', look: [lerp(0, .7, ease(lt, .4, .8)), -.05] })}</g>}
     {sh === 2 && <g><LiftBox close={1} on={1} emg={0} />{SUM({ expr: 'smile', talk: lt > .15 && lt < .15 + VD('sm1'), look: [.7, 0], hx: .25 })}</g>}
     {sh === 3 && <g>{/* Том снимает наушник: «Простите?» */}
-      <LiftBox close={1} on={1} emg={0} /><Fig who="tom" x={560} y={3480} s={2.6} t={t} seed={12} dark={.15} expr="focus" talk={lt > .3 && lt < .3 + VD('tm1')} look={[-.7, 0]} hx={-.25}
+      <LiftBox close={1} on={1} emg={0} /><Fig who="tom" x={410} y={3200} s={2.3} t={t} seed={12} dark={.15} expr="focus" talk={lt > .3 && lt < .3 + VD('tm1')} look={[-.7, 0]} hx={-.25}
         bs={{ phonesLift: ease(lt, .1, .35) }} arms={[undefined, { hand: [lerp(150, 192, ease(lt, .1, .35)), lerp(420, -14, ease(lt, 0, .3))], pose: 'fist', view: 'back', hint: [.35, 1] }]} /* 2026-12-17 P0: кисть держит чашку наушника, локоть вниз — рука не уходит за кадр и не проходит сквозь наушник */ /></g>}
     {sh === 4 && <g><LiftBox close={1} on={1} emg={0} />{SUM({ expr: 'smile', talk: lt > .15 && lt < .15 + VD('sm2'), look: [.7, 0], hx: .25 })}</g>}
     {sh >= 5 && (() => { const off = LIFT_OFF; const fl = lt < off ? 1 : lt < off + .22 ? (Math.floor(lt * 30) % 3 ? 0 : 1) : 0;

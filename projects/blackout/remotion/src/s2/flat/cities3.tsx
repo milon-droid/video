@@ -164,7 +164,7 @@ export const KzShop2: React.FC<ShotP> = ({ t }) => { const c = SH;
     {sh === 'H' && <circle cx={260} cy={1030} r={300} fill="#cfe0ff" opacity={.14} style={{ filter: 'blur(30px)', mixBlendMode: 'screen' } as any} />}
     {sh === 'I' && <g>{/* покупатель в дверях — силуэт с фонарём, луч в лицо продавцу */}
       <path d="M140,820 L540,760 L560,1100 L160,1180Z" fill="#fff6dc" opacity={.12} style={{ filter: 'blur(14px)' } as any} />
-      <Fig who="c3" x={90} y={1950} s={.95} t={t} yaw={30} seed={163} dark={.85} look={[.6, 0]} expr="neutral" arms={[{ hand: [190, 150], pose: 'phone_grip', item: 'phone', hint: [1, .5] }, { hand: [-60, 560], pose: 'relaxed' }]} noTorch />
+      <Fig who="c3" x={90} y={1950} s={.95} t={t} yaw={30} seed={163} dark={.85} look={[.6, 0]} expr="neutral" arms={[{ hand: [-90, 545], pose: 'relaxed' }, { hand: [190, 150], pose: 'phone_grip', item: 'phone', hint: [1, .5] }]} noTorch />
       <circle cx={260} cy={960} r={60} fill="#fffbe8" opacity={.85} style={{ filter: 'blur(12px)' } as any} /></g>}
     {sh === 'B' && <g>{/* вставка: экран телефона со счётчиком */}<rect width={1080} height={1920} fill="#2a2218" /><rect width={1080} height={1920} fill="url(#shLamp)" opacity={.4} />
       <CounterPhone x={540} y={980} s={2.6} n={n} rot={-4 + (t - c.B) * 2} /></g>}
