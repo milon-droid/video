@@ -93,7 +93,8 @@ export const SPEC = [
   ['title', 2.1, [], [[0, 'unlock', .55], [.35, 'creak', .65], [0, 'hum50', .2, { dur: 1.5 }], [1.4, 'impact-deep-hard', .45], [1.45, 'cinematic-thunder-big', .2]], { clock: null }],
   ['door', 2.6, [['h2', .5]], [[0, 'breath', .6, { dur: 2.8 }], [.05, 'creak', .25]], { clock: '20:05', net: 0 , dark: 0.55}],
   ['tag', 3.4, [['n0', .35], ['d1', AF('n0', .25)]], [[.3, 'foley-paper-touch', .5], [.35, 'whoosh-fast-soft', .25]], { clock: '20:05', net: 0 , dark: 0.5}],
-  ['gloves', 2.4, [['n0b', .15]], [[0, 'foley-fabric-slide', .45], [.4, 'impact-light-soft', .35]], { clock: '20:05', net: 0 , capTop: 1220, dark: 0.35}],
+  // 2026-12-17 (разбор §6.1): сумка нолингом — вещи по одной (flat/ep2extra KNOLL), билет последним
+  ['gloves', 3.6, [['n0b', .15]], [[.1, 'foley-fabric-slide', .45], [.12, 'impact-light-soft', .4], [.47, 'foley-fabric-slide', .35], [.82, 'money-coin-drop', .45], [1.17, 'foley-paper-touch', .5], [1.52, 'foley-paper-touch', .45], [1.87, 'foley-paper-slide', .5], [2.22, 'impact-light-soft', .35], [2.3, 'click-button-firm', .4], [2.57, 'money-coin-spin', .3, { dur: .5 }], [2.97, 'foley-paper-slide', .55], [3.0, 'impact-light-soft', .5]], { clock: '20:05', net: 0 , capTop: 1780, dark: 0.35}],
   ['metro', 3.2, [['al1', .2]], [[0, 'train', .6, { dur: 3.6 }], [2.2, 'brake', .8], [2.5, 'impact-heavy-hard', .35]], { clock: '20:03', net: 0, flash: 1 }],
   ['mreact', 2.0, [], [[0, 'brake', .6, { off: .6 }], [.05, 'foley-fabric-slide', .5], [.5, 'click-tap-firm', .4], [1.0, 'foley-fabric-touch', .4]], { clock: '20:03', net: 0, flash: 1 }],
   ['mdark', 2.8, [['al2', .35]], [[.05, 'powerdown', .15], [.9, 'murmur', .15, { dur: 1.8 }], [1.3, 'flash', .35], [1.6, 'flash', .3], [1.9, 'flash', .3]], { clock: '20:03', net: 0, flash: 1 , capTop: 1120}],

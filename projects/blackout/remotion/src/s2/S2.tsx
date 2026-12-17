@@ -24,6 +24,7 @@ import * as In from './flat/inside';
 import * as Op from './flat/open';
 import * as Mt from './flat/metro';
 import * as C3 from './flat/cities3';
+import * as Ex from './flat/ep2extra';
 import * as Kt from './flat/kitchen';
 import * as Sw from './flat/stairs';
 import * as Cs from './flat/case';
@@ -38,7 +39,7 @@ const MAP: Record<string, React.FC<any>> = { ...MAP0,
   // 2026-12-14: с.2 в 2D (как филлер) — улицы фронтально слоями
   facade2: Fl.Exit2, kzA: Fl.KzCrowd, kzW: Fl.KzWest, kzAst: Kz.KzAstana, kzKar: Kz.KzLift, kzTur: C3.KzToy2, kzPav: C3.KzCandle, kzBaik: C3.KzBaik, wave: (p: any) => <C3.KzWave {...p} kz={KZ_D} />, kzPay: C3.KzPay, term: C3.KzShop2, yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3,  shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
   // 2026-12-15 v15: новое начало серии (нарезка → стук → дверь → Нурсултан), метро/тоннель, кухня-саспенс, подъезд
-  cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Op.Gloves, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
+  cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Ex.Knoll, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
   doubt: Kt.Doubt, think: Kt.Think, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs5, neigh: Sw.Neigh,
   street: V.BsWide, probA: V.BsWoman, probB: V.BsGirl, bus: V.BsBus, busin: V.BusIn, rise: V.BsRise, taxi: Pp.Taxi24, runner: Pp.Runner24, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: Pp.Cross24, rob: Fl.Rob3, babu: Fl.Babu3, run: L25.Run25, tolebi: L25.Tolebi25, truck: Pp.Truck24, cab: Fl.Cab3, white: Cs.WhiteHL, cta: Cs.Case02, hook: Cs.Hook,
 };
