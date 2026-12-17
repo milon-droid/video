@@ -49,8 +49,8 @@ const MAP: Record<string, React.FC<any>> = { ...MAP0,
 // и каждый гаснет ровно в момент, когда в кадре выключается свет; пунктир ведёт от прошлого города к текущему
 import GEO from '../s1/geo.json';
 const KZ_D = (GEO as any).countries.find((c: any) => c.name === 'Kazakhstan').d as string;
-const KZC: Record<string, [number, number][]> = { kzA: [[896, 458]], kzAst: [[807, 264]], term: [[778, 481]], kzPav: [[896, 237]], kzBaik: [[677, 400]], kzPay: [[896, 237]], kzTur: [[756, 457]], kzKar: [[834, 298]], kzW: [[488, 363], [480, 263], [575, 286]] };
-const KZ_ORDER = ['kzW', 'kzBaik', 'kzTur', 'term', 'kzPay', 'kzAst', 'kzKar', 'kzPav']; // 2026-12-17: с запада на восток, как шла тьма
+const KZC: Record<string, [number, number][]> = { kzA: [[896, 458]], kzAst: [[807, 264]], term: [[896, 237]], kzBaik: [[677, 400]], kzTur: [[778, 481]], kzKar: [[834, 298]], kzW: [[488, 363], [480, 263], [575, 286]] };
+const KZ_ORDER = ['kzW', 'kzBaik', 'kzTur', 'kzAst', 'kzKar', 'term']; // той — Шымкент, магазин — Павлодар (правка автора) // 2026-12-17: с запада на восток, как шла тьма
 const KZ_LAST = KZ_ORDER[KZ_ORDER.length - 1];
 const KZ_OFF: Record<string, number> = { kzAst: .15, term: C3.SHOP2_OFF, kzPav: C3.PAV2_OFF, kzPay: 99, kzBaik: C3.BK.OFF, kzTur: C3.TY.OFF, kzKar: Kz.LIFT_CUTS[5] + Kz.LIFT_OFF, kzW: .05 };
 const VHS_IDS = ['metro', 'mreact', 'mdark', 'tunnel', 'tfeet'];
