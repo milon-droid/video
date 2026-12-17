@@ -277,7 +277,7 @@ export const Freeze: React.FC<ShotP> = ({ t, T }) => { const w = ease(t, .2, 2.6
     {/* v23: девочка, к которой они шли, — у ног Беки, держится за его руку */}<Person who="kid" x={600} y={1080} s={.62} t={t} expr="shock" seed={9} look={[0, -.1]} L={{ dark: lerp(.6, .05, w) }} rimId="rimWarm" arms={[{ hand: [-90, 300], pose: 'fist', hint: [-1, .4] }, { hand: [120, 200], pose: 'fist', hint: [1, .4] }]} />
     {/* v7 (сценарий): фары горят и заполняют весь экран */}{/* v8: фары — блики у нижних краёв кадра (свет идёт от камеры), заливка растёт на всех сразу */}{[-1, 1].map(k => <circle key={k} cx={540 + k * lerp(420, 600, w)} cy={lerp(1820, 1700, w)} r={lerp(120, 700, w * w)} fill="#fff8e6" opacity={.6 + w * .4} style={{ filter: `blur(${30 + w * 50}px)`, mixBlendMode: 'screen' } as any} />)}
     <rect width={1080} height={1920} fill="#fff4dc" opacity={.08 + w * .22} style={{ mixBlendMode: 'soft-light' } as any} />
-    <rect width={1080} height={1920} fill="#fffaf0" opacity={Math.pow(w, 2.2) * .85} style={{ mixBlendMode: 'screen' } as any} />
+    <rect width={1080} height={1920} fill="#fffaf0" opacity={Math.pow(w, 2.2) * .38} /* 2026-12-17: не выбеливать до пустоты */ style={{ mixBlendMode: 'screen' } as any} />
   </g></Frame2><Pulse t={t} bpm={170} o={.6} /></AbsoluteFill>); };
 
 // ── 25. БЕЛОЕ: секунда тишины (ветер), шёпот «Он не тормозил» ──

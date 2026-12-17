@@ -41,11 +41,11 @@ export const Hud: React.FC<{ t: number; clock: string; net: number; flash: boole
 
 // ── субтитры: слова загораются, акцент — тёплый янтарь, бирка имени ──
 type Word = { text: string; t: number; accent: boolean };
-export const Captions: React.FC<{ t: number; caps: any[]; top?: number; topBy?: Record<string, number>; small?: boolean }> = ({ t, caps, top: top0 = 1300, topBy, small }) => {
+export const Captions: React.FC<{ t: number; caps: any[]; top?: number; topBy?: Record<string, number>; small?: boolean; names?: (who: string) => boolean }> = ({ t, caps, top: top0 = 1300, topBy, small, names }) => {
   const p = caps.find(q => t >= q.a && t < q.b); if (!p) return null; const top = topBy?.[p.who] ?? top0; /* V5: в сплите — субтитр внутри панели говорящего */ const fa = out(win(t, p.a - .02, p.a + .14)); const col = WHO_COL[p.who] || '#fff';
   return (<div style={{ position: 'absolute', left: 70, width: 940, top, transform: `translate(0,-50%) translateY(${(1 - fa) * 18}px)`, opacity: fa, textAlign: 'center' }}>
-    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: small ? 8 : 14, padding: '6px 20px 6px 14px', borderRadius: 10, ...glass(col), color: col, fontFamily: DISP, fontWeight: 800, fontSize: small ? 20 : 24, letterSpacing: 2 }}><Corners col={col} sz={7} w={2} />
-      <span style={{ width: 12, height: 12, borderRadius: 6, background: col, boxShadow: `0 0 10px ${col}` }} />{NAME[p.who]}</div>
+    {(!names || names(p.who)) && <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: small ? 8 : 14, padding: '6px 20px 6px 14px', borderRadius: 10, ...glass(col), color: col, fontFamily: DISP, fontWeight: 800, fontSize: small ? 20 : 24, letterSpacing: 2 }}><Corners col={col} sz={7} w={2} />
+      <span style={{ width: 12, height: 12, borderRadius: 6, background: col, boxShadow: `0 0 10px ${col}` }} />{NAME[p.who]}</div>}
     <div style={{ fontFamily: SUBF, fontWeight: 800, fontSize: small ? 44 : 58, lineHeight: 1.12, fontStyle: p.who === 'alikT' ? 'italic' : undefined, opacity: p.who === 'alikT' ? .92 : 1, color: '#fff', textShadow: '0 4px 0 rgba(0,0,0,.55), 0 0 18px rgba(0,0,0,.8)', WebkitTextStroke: '2px rgba(0,0,0,.65)', paintOrder: 'stroke fill' as any }}>
       {(p.words as Word[]).map((w, i) => { const k = spr(t, w.t - .04, { damping: 14, stiffness: 220 }); const on = t >= w.t - .04;
         return <span key={i} style={{ display: 'inline-block', marginRight: 14, opacity: on ? 1 : .0, transform: `translateY(${(1 - k) * 14}px) scale(${.9 + .1 * k})`, color: w.accent ? ACC(p.who) : '#fff', textShadow: w.accent ? `0 0 22px ${ACC(p.who)}99, 0 4px 0 rgba(0,0,0,.55)` : undefined }}>{w.text}</span>; })}

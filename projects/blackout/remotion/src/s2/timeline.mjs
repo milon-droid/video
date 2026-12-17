@@ -39,7 +39,7 @@ export const CAP = { // v7 (2026-12-11): строго по сценарию по
   sm1: ['sum', 'Обожаю {The Smiths}.'],
   tm1: ['tom', '{Простите?}'],
   sm2: ['sum', 'Говорю, обожаю The Smiths. {У тебя хороший вкус.}'],
-  n6: ['nar', 'И так было {по всему Казахстану}.'],
+  n6: ['nar', 'Тьма шла {с запада}. Город за городом.'], // 2026-12-17: города по времени — с запада на восток
   pv1: ['walker', 'Тихо, тихо… {я рядом}.'], // 2026-12-15: Павлодар, парк — хозяин успокаивает пса
   ty1: ['singer', '♪Ты моя {звезда}…♪'], // 2026-12-15: Туркестан, той — певец под фонограмму
   ty2: ['singer', '{♪Звезда-а-а-а!♪}'], // живой голос после отключения
@@ -98,7 +98,7 @@ export const SPEC = [
   ['sweat', 1.8, [['n3', .15]], [[.45, 'zip', .7], [.1, 'bsb-heartbeat-fast', .4, { dur: 1.7 }]], { clock: '20:06', net: 0 }],
   ['decide', 2.0, [['d4', .2], ['b1', AF('d4', .1)], ['d7', AF('b1', .1)], ['al6', AF('d7', .15)]], [[.1, 'foley-fabric-slide', .5], [2.3, 'foley-fabric-slide', .4]], { clock: '20:07', net: 0 }],
   ['prep', 3.0, [['b8', 1.2]], [[.05, 'flash', .5], [.75, 'zip', .45], [1.5, 'click-tap-firm', .4], [2.25, 'foley-fabric-slide', .5]], { clock: '20:07', net: 0 }],
-  ['neigh', 4.4, [['n5s', .2], ['gen', AF('n5s', .25)], ['ws', AF('gen', .25)], ['n5t', AF('ws', .2)]], [[0, 'crackle', .18, { dur: 1.6 }], [.1, 'hiss', .12, { dur: 1.8 }], [1.4, 'creak', .4], [1.6, 'murmur', .35, { dur: 2.6 }], [2.2, 'zap', .25]], { clock: '20:08', net: 0 }],
+  ['neigh', 4.4, [['n5s', .2], ['gen', AF('n5s', .25)], ['ws', AF('gen', .25)], ['n5t', AF('ws', .2)]], [[0, 'crackle', .18, { dur: 1.6 }], [.1, 'hiss', .12, { dur: 1.8 }], [1.6, 'creak', .4], [1.9, 'murmur', .35, { dur: 2.6 }], [.5, 'spark', .55], [.52, 'zap', .3]], { clock: '20:08', net: 0 }],
   ['stairs', 3.2, [['n4', .3]], [[0, 'steps', .7, { dur: 3.4 }], [.5, 'flash', .3]], { clock: '20:08', net: 0 }],
   // v24 (2026-12-16, пользователь): сразу общий у Балуана Шолака — наши заходят и оглядываются → люди в беде крупно через спину героев →
   // автобус ближе → салон: заплатить нельзя (нет связи) → «по всему Казахстану»
@@ -108,12 +108,13 @@ export const SPEC = [
   ['bus', 2.4, [], [[0, 'crowd3', .4, { dur: 2.6 }], [.1, 'busAir', .5, { dur: 2.4 }], [.5, 'run', .3, { dur: 1.6 }]], { clock: '20:11', net: 0 }],
   ['busin', 2.0, [['cd', .75]], [[0, 'murmur', .4, { dur: 3.4 }], [.45, 'terminal', .5], [.65, 'beep', .45, { dur: .35 }]], { clock: '20:11', net: 0 }],
   ['rise', 2.2, [['n6', .2]], [[0, 'crowd3', .4, { dur: 2.8 }], [0, 'whoosh-fast-soft', .25], [2.3, 'whoosh-fast-soft', .3]], { clock: '20:11', net: 0 }],
-  ['kzAst', 4.4, [['wsh', .3]], [[0, 'wind', .35, { dur: 3.6 }], [.2, 'creak', .3], [.1, 'chain', .45, { dur: 2.4 }], [2.3, 'whoosh-fast-soft', .3]], { clock: '20:10', net: 0, city: 'АСТАНА' }],
-  ['term', 3.4, [['sh1', 2.0]], [[0, 'whoosh-fast-soft', .25], [0, 'hum50', .25, { dur: .45 }], [.42, 'powerdown', .5], [.85, 'terminal', .5], [1.15, 'terminal', .5], [1.45, 'terminal', .45], [.87, 'click-tap-firm', .4], [1.17, 'click-tap-firm', .4], [1.47, 'click-tap-firm', .4], [1.8, 'foley-fabric-slide', .3], [2.2, 'props-tape', .5]], { clock: '20:10', net: 0, city: 'ШЫМКЕНТ', capTop: 1700 }],
-  ['kzPav', 3.6, [['pv1', 1.6]], [[0, 'whoosh-fast-soft', .25], [0, 'wind', .2, { dur: 3.8 }], [.8, 'hum50', .35, { dur: .25 }], [1.0, 'powerdown', .45], [1.3, 'dogBark', .6, { dur: .6 }], [1.8, 'flash', .4]], { clock: '20:10', net: 0, city: 'ПАВЛОДАР', capTop: 560 }],
-  ['kzTur', 4.5, [['ty1', .05], ['ty2', 1.6]], [[0, 'whoosh-fast-soft', .2], [0, 'toyPlay', .8, { dur: 1.27, fout: .02 }], [0, 'crowd3', .25, { dur: 1.27, fout: .02 }], [1.25, 'powerdown', .5], [1.35, 'toyReal', 1.0, { dur: 3.1 }], [1.8, 'flash', .25], [3.3, 'murmur', .45, { dur: 1.2 }]], { clock: '20:10', net: 0, city: 'ТҮРКІСТАН', capTop: 1560 }],
-  ['kzKar', 13.3, [['sm1', 3.35], ['tm1', 5.1], ['sm2', 6.15]], [] /* звук сцены — свой микс scripts/lift500-audio.py */, { clock: '20:10', net: 0, city: 'ҚАРАҒАНДЫ' }],
-  ['kzW', 1.6, [], [[0, 'digital-static', .5], [.6, 'digital-static', .45], [1.1, 'digital-corrupt', .35]], { clock: '20:10', net: 0, city: 'ЗАПАД' }],
+  // 2026-12-17 (разбор): города по времени — тьма идёт с запада на восток (с.1: «ровной линией с запада»); часы и порядок по долготе
+  ['kzW', 1.6, [], [[0, 'digital-static', .5], [.6, 'digital-static', .45], [1.1, 'digital-corrupt', .35]], { clock: '19:00', net: 0, city: 'ЗАПАД' }],
+  ['kzTur', 4.5, [['ty1', .05], ['ty2', 1.6]], [[0, 'whoosh-fast-soft', .2], [0, 'toyPlay', .8, { dur: 1.27, fout: .02 }], [0, 'crowd3', .25, { dur: 1.27, fout: .02 }], [1.25, 'powerdown', .5], [1.35, 'toyReal', 1.0, { dur: 3.1 }], [1.8, 'flash', .25], [3.3, 'murmur', .45, { dur: 1.2 }]], { clock: '19:51', net: 0, city: 'ТУРКЕСТАН', capTop: 1560 }],
+  ['term', 3.4, [['sh1', 2.0]], [[0, 'whoosh-fast-soft', .25], [0, 'hum50', .25, { dur: .45 }], [.42, 'powerdown', .5], [.85, 'terminal', .5], [1.15, 'terminal', .5], [1.45, 'terminal', .45], [.87, 'click-tap-firm', .4], [1.17, 'click-tap-firm', .4], [1.47, 'click-tap-firm', .4], [1.8, 'foley-fabric-slide', .3], [2.2, 'props-tape', .5]], { clock: '19:53', net: 0, city: 'ШЫМКЕНТ', capTop: 1700 }],
+  ['kzAst', 4.4, [['wsh', .3]], [[0, 'wind', .35, { dur: 3.6 }], [.2, 'creak', .3], [.1, 'chain', .45, { dur: 2.4 }], [2.3, 'whoosh-fast-soft', .3]], { clock: '19:56', net: 0, city: 'АСТАНА' }],
+  ['kzKar', 13.3, [['sm1', 3.35], ['tm1', 5.1], ['sm2', 6.15]], [] /* звук сцены — свой микс scripts/lift500-audio.py */, { clock: '19:59', net: 0, city: 'КАРАГАНДА' }],
+  ['kzPav', 3.6, [['pv1', 1.6]], [[0, 'whoosh-fast-soft', .25], [0, 'wind', .2, { dur: 3.8 }], [.8, 'hum50', .35, { dur: .25 }], [1.0, 'powerdown', .45], [1.3, 'dogBark', .6, { dur: .6 }], [1.8, 'flash', .4]], { clock: '20:03', net: 0, city: 'ПАВЛОДАР', capTop: 560 }],
   ['map1', 2.8, [], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:12', net: 0 }],
   // v25: установочный — Толе би у Назарбаева по фото 2026: раскоп LRT пустой (ночью не работают), сетка звенит на ветру, автобусы стоят
   ['tolebi', 2.0, [], [[0, 'night', .5, { dur: 2.4 }], [0, 'busIdle', .45, { dur: 2.2 }], [.2, 'fence', .4, { dur: 2.0 }], [.9, 'horn', .18, { dur: .5 }], [0, 'whoosh-fast-soft', .2]], { clock: '20:13', net: 0 }],
@@ -126,9 +127,9 @@ export const SPEC = [
   ['cab', 2.8, [], [[0, 'truck', .6, { dur: 3, off: 1.2 }], [0, 'bsb-heartbeat-fast', .55, { dur: 3 }], [.4, 'pedal', .6], [.45, 'airHiss', .6], [1.0, 'pedal', .6], [1.05, 'airHiss', .5], [1.5, 'skid', .4, { dur: 1.3 }]], { clock: '20:42', net: 0 }],
   ['know', 1.6, [['al11', .3]], [[0, 'truck', .6, { dur: 1.8 }], [0, 'bsb-heartbeat-fast', .5, { dur: 1.8 }]], { clock: '20:42', net: 0 }],
   ['freeze', 2.0, [['b5', .4]], [[0, 'truckHorn', .8, { dur: 2.4 }], [0, 'truck', .8, { dur: 2.4 }]], { clock: '20:42', net: 0 }],
-  ['white', 1.2, [], [[0, 'impact-deep-hard', .5]], { clock: null }],
-  ['end', 2.4, [], [[.1, 'impact-deep-hard', .6], [.12, 'hornCut', .6], [1.0, 'bass-808-long', .35]], { clock: null }],
-  ['cta', 4.6, [], [[0.45, 'click-clip-medium', .7], [0.47, 'foley-paper-touch', .5], [0.9, 'click-clip-medium', .7], [0.92, 'foley-paper-touch', .5], [1.35, 'click-clip-medium', .7], [1.37, 'foley-paper-touch', .5], [.75, 'props-tape', .4], [1.0, 'props-tape', .35], [1.15, 'props-tape', .35], [1.25, 'props-tape', .35]], { clock: null }],
+  // 2026-12-17 (разбор): засветка фар без чистого белого → CTA «Дело № 02» (отдельная рисовка; лайк/коммент/подписка убраны)
+  ['white', 1.3, [], [[0, 'impact-deep-hard', .5], [0, 'hornCut', .5], [.9, 'whoosh-slow-soft', .3]], { clock: null }],
+  ['cta', 6.2, [], [[.05, 'mechanical-shutter-heavy', .6], [.3, 'foley-paper-touch', .5], [1.2, 'writing-marker-write', .55], [1.95, 'writing-marker-write', .45, { dur: .45 }], [2.35, 'impact-light-soft', .7], [2.37, 'foley-paper-touch', .5], [2.6, 'writing-marker-write', .45], [3.0, 'props-tape', .45], [3.3, 'props-tape', .4], [3.8, 'foley-paper-touch', .35]], { clock: null }],
 ];
 export const SPEED = {};
 export const SHOTS = []; export const VO = []; let at = 0;
@@ -226,7 +227,7 @@ const musicPlan = () => {
   // v25 (2026-12-17): вместо временных замен — Kevin MacLeod (CC BY 4.0): «Hitman» — ночной хаос на проспекте, «Volatile Reaction» — КамАЗ
   music('m-km-Hitman.wav', S('map1'), S('truck') + .2, .34, 49, .4, .8);       // проспект — хаос
   music('m-km-Volatile_Reaction.wav', S('truck'), E('freeze'), .4, 132, .05, .15);   // КамАЗ — кульминация, обрыв перед тишиной
-  music('u-wasteland.mp3', S('end') + .2, DUR, .3, 46.6, 1.5, 1.2);              // титр + CTA (как в с.1)
+  music('u-wasteland.mp3', S('cta') + .1, DUR, .3, 46.6, 1.2, 1.2);              // титр + CTA (как в с.1)
 };
 export const buildCues = () => {
   CUES.length = 0; kn = 0;

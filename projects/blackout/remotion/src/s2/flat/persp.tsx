@@ -262,6 +262,9 @@ export const Taxi24: React.FC<ShotP> = ({ t, T }) => { const dt1 = vo('dt1', T, 
   if (t < cut) { const k = t / cut;
     return <Shot t={t} id="tx24">
       <g style={{ filter: 'blur(5px)' }}><World2 c={{ x: 900, y: -160, z: 1200, f: 900, cx: 540, cy: 860 }} t={t} extra={jam({ x: 900, y: -160, z: 1200, f: 900 } as Cam, t, 2000)} /></g>
+      {/* 2026-12-17 (разбор: «герой стоит на кузове»): Диас ЗА такси — по ту сторону, заглядывает в салон через крышу; машина перекрывает ему ноги */}
+      <Person who="dias" x={800} y={1090} s={1.0} t={t} expr={t < dt1 + 1 ? 'worried' : 'sad'} talk={tk('dias', T)} look={[-.75, .15]} L={{ dark: .55 }} seed={3} lean={-6}
+        arms={[{ hand: [-170, 250], pose: 'open_palm', hint: [-1, .2] }, { hand: [96, 545], pose: 'relaxed' }]} />
       <g transform={`translate(540,1500) scale(${lerp(1, 1.05, k)}) translate(-540,-1500)`}>
         <Car2 x={700} y={2050} s={3} kind="taxi" col="#e8e8ec" t={t} brake={1} beam={0} dark={.1} />
         {/* пассажирка на заднем сиденье — крупно, поворачивается к стеклу: не Аружан */}
@@ -270,8 +273,6 @@ export const Taxi24: React.FC<ShotP> = ({ t, T }) => { const dt1 = vo('dt1', T, 
           <Person who="c3" x={470} y={1650} s={.5} t={t} expr={t > dt1 + .5 ? 'shock' : 'neutral'} look={t > dt1 + .3 ? [.75, -.05] : [0, .3]} L={{ dark: .55 }} seed={9} noBody />
           <circle cx={480} cy={1680} r={120} fill="url(#fCold)" opacity={.4} /><path d="M200,1590 L330,1590 L180,1850 L60,1850Z" fill="#fff" opacity={.1} /></g>
       </g>
-      <Person who="dias" x={900} y={760} s={1.0} t={t} expr={t < dt1 + 1 ? 'worried' : 'sad'} talk={tk('dias', T)} look={[-.75, .15]} L={{ dark: .55 }} seed={3} lean={-6}
-        arms={[{ hand: [-170, 250], pose: 'open_palm', hint: [-1, .2] }, { hand: [96, 545], pose: 'relaxed' }]} />
     </Shot>; }
   const k = ease(t, cut, cut + 2.4); const c: Cam = { x: lerp(200, 0, k), y: lerp(-400, -1900, k), z: lerp(600, -2600, k), f: 1000, cx: 540, cy: lerp(820, 620, k) };
   const ex = [...jam(c, t, 1400), ...people(c, t, 7, 11, -1), ...people(c, t, 6, 13, 1), ...heroesW(c, t, [[1150, 1700], [1300, 1850], [1420, 1760], [1560, 1900]], { look: [-.4, -.3] })];

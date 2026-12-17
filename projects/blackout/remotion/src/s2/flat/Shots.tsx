@@ -427,7 +427,7 @@ export const KzWest: React.FC<ShotP> = ({ t }) => { const fr = Math.floor(t * 30
     {Array.from({ length: 6 }, (_, i) => { const y = (hash(fr + i * 11) * 1920) | 0; return <rect key={i} x={0} y={y} width={1080} height={4 + hash(i + fr) * 30} fill="#fff" opacity={.08 + hash(i * 5 + fr) * .12} />; })}
     <rect width={1080} height={1920} fill="url(#kzv)" />
     <g opacity={glitch ? .25 : .7} transform={`translate(${glitch ? 14 : 0},0)`} fontFamily="Mont" fontWeight={900} textAnchor="middle">
-      <text x={540} y={860} fontSize={66} fill="#f4f1ea" letterSpacing={6}>АТЫРАУ · ОРАЛ</text><text x={540} y={950} fontSize={66} fill="#f4f1ea" letterSpacing={6}>АҚТӨБЕ · АҚТАУ</text>
+      <text x={540} y={860} fontSize={66} fill="#f4f1ea" letterSpacing={6}>АТЫРАУ · ОРАЛ</text><text x={540} y={950} fontSize={66} fill="#f4f1ea" letterSpacing={6}>АКТОБЕ · АКТАУ</text>
       <text x={540} y={1060} fontSize={44} fill="#ff6a6a" letterSpacing={10} opacity={.6 + .4 * Math.sin(t * 9)}>НЕТ СИГНАЛА</text></g>
   </svg></AbsoluteFill>; };
 

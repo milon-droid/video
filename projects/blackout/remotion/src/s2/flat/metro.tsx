@@ -136,10 +136,18 @@ const TunnelSet: React.FC<{ c: Cam; t: number; pools: [number, number][] }> = ({
   const lit = (X: number, Z: number) => clamp(pools.reduce((a, [px, pz]) => a + Math.max(0, 1 - Math.hypot(X - px, Z - pz) / 160), 0.04));
   const sh = (v: number, a: number[]) => `rgb(${a.map(x => Math.round(6 + x * v)).join(',')})`;
   // тюбинги (кольца) от дальних к ближним
-  for (let Z = 1800; Z >= c.z + 40; Z -= 60) { const ring = Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (i / 12); return p(Math.cos(a) * R, -Math.sin(a) * R * 1.05 + 40, Z); });
+  for (let Z = 1800; Z >= c.z + 40; Z -= 120) { const ring = Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (i / 12); return p(Math.cos(a) * R, -Math.sin(a) * R * 1.05 + 40, Z); });
     out.push(<path key={'r' + Z} d={'M' + ring.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' L')} fill="none" stroke={sh(lit(0, Z) * .6 + .04, [60, 62, 66])} strokeWidth={Math.max(1, 5 * ring[0][2])} />); }
   // кабели на правой стене
   [0, 1, 2].forEach(k => { const a = p(250, -120 - k * 16, c.z + 40), b = p(250, -120 - k * 16, 1800); out.push(<line key={'k' + k} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#16171a" strokeWidth={Math.max(1, 4 * a[2])} />); });
+  // 2026-12-17 (разбор: «туннель абстрактный»): опорные детали — кронштейны кабелей, светильники на левой стене (мёртвые; дальний аварийный — красный),
+  // ниши-укрытия и отражающие пикетные таблички без надписей
+  for (let Z = 1680; Z >= c.z + 80; Z -= 240) { const a = p(252, -150, Z), b = p(252, -98, Z); out.push(<line key={'kb' + Z} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#2a2c30" strokeWidth={Math.max(1, 5 * a[2])} />);
+    const l0 = p(-262, -205, Z), l1 = p(-262, -175, Z + 40); const v = lit(-200, Z); const emerg = Z > 1350 && Z < 1600;
+    out.push(<g key={'lm' + Z}><rect x={Math.min(l0[0], l1[0])} y={l0[1]} width={Math.max(3, Math.abs(l1[0] - l0[0]))} height={Math.max(2, l1[1] - l0[1])} fill={emerg ? '#ff3a2a' : sh(v * .8 + .1, [150, 150, 140])} opacity={emerg ? .55 + .35 * Math.sin(t * 4) : .9} />
+      {emerg && <circle cx={l0[0]} cy={l0[1]} r={40 * l0[2]} fill="#ff3a2a" opacity={.18} style={{ filter: 'blur(6px)' }} />}</g>);
+    if (Z % 480 === 0) { const n0 = p(-276, -170, Z), n1 = p(-276, -10, Z + 70); out.push(<rect key={'ni' + Z} x={Math.min(n0[0], n1[0])} y={n0[1]} width={Math.max(4, Math.abs(n1[0] - n0[0]))} height={n1[1] - n0[1]} fill="#030304" />); }
+    else { const s0 = p(-268, -120, Z), s1 = p(-268, -95, Z + 20); out.push(<rect key={'pk' + Z} x={Math.min(s0[0], s1[0])} y={s0[1]} width={Math.max(3, Math.abs(s1[0] - s0[0]))} height={Math.max(2, s1[1] - s0[1])} fill={sh(lit(-260, Z) + .25, [200, 190, 120])} />); } }
   // шпалы и рельсы
   for (let Z = 1800; Z >= Math.max(c.z + 60, -400); Z -= 55) { const q = [p(-110, 0, Z), p(110, 0, Z), p(110, 0, Z + 22), p(-110, 0, Z + 22)]; const v = lit(0, Z);
     out.push(<path key={'s' + Z} d={poly(q)} fill={sh(v, [92, 74, 56])} />); }

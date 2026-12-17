@@ -25,6 +25,7 @@ import * as Op from './flat/open';
 import * as Mt from './flat/metro';
 import * as Kt from './flat/kitchen';
 import * as Sw from './flat/stairs';
+import * as Cs from './flat/case';
 const ROUTE_K: Record<string, [number, number]> = { worry: [.03, .07], avenue: [.12, .2], cross: [.21, .25], cars: [.3, .4], rob: [.95, .97] };
 const MAP0: Record<string, React.FC<any>> = {
   hook: D.HookR, lie: A.Watch2, bundle: G.BundleIns, prep: G.Prep, calm: G.Calm, grab: G.Grab, know: G.Know, hint: E.Hint, ping: A.Ping, duck: F.AbayDuck, dogs: F.AbayDogs, cats: E.Cats, runner: E.Runner, shop: E.Shop, cradle: E.Cradle, tour: E.Tour, trolley: E.Trolley, term: E.Term, tea: E.Tea, melon: E.Melon, traffic: F.AbayTraffic, kok: D.Kok, facade2: D.Facade2, signal: D.Signal, taxiIn: D.TaxiIn, lights: D.Lights, title: A.Title2, tag: E.Tag7, gulp: A.Gulp, metro: A.Metro, tunnel: A.Tunnel, escal: A.Escal, alikK: A.AlikK, sad: A.Sad, phone: A.PhoneShot, decide: A.Decide, watch: A.Watch2,
@@ -38,7 +39,7 @@ const MAP: Record<string, React.FC<any>> = { ...MAP0,
   // 2026-12-15 v15: новое начало серии (нарезка → стук → дверь → Нурсултан), метро/тоннель, кухня-саспенс, подъезд
   cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Op.Gloves, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
   doubt: Kt.Doubt, think: Kt.Think, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs5, neigh: Sw.Neigh,
-  street: V.BsWide, probA: V.BsWoman, probB: V.BsGirl, bus: V.BsBus, busin: V.BusIn, rise: V.BsRise, taxi: Pp.Taxi24, runner: Pp.Runner24, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: Pp.Cross24, rob: Fl.Rob3, babu: Fl.Babu3, run: L25.Run25, tolebi: L25.Tolebi25, truck: Pp.Truck24, cab: Fl.Cab3,
+  street: V.BsWide, probA: V.BsWoman, probB: V.BsGirl, bus: V.BsBus, busin: V.BusIn, rise: V.BsRise, taxi: Pp.Taxi24, runner: Pp.Runner24, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: Pp.Cross24, rob: Fl.Rob3, babu: Fl.Babu3, run: L25.Run25, tolebi: L25.Tolebi25, truck: Pp.Truck24, cab: Fl.Cab3, white: Cs.WhiteHL, cta: Cs.Case02,
 };
 // v8 (разбор п.27): переходы-фишки на смене места — вспышка (удар/свет) и смаз (рывок камеры), 0,2 с
 // v20b: крупная плашка города сверху (кадры «по всему Казахстану»); ЗАПАД — с рябью
@@ -47,16 +48,17 @@ const MAP: Record<string, React.FC<any>> = { ...MAP0,
 import GEO from '../s1/geo.json';
 const KZ_D = (GEO as any).countries.find((c: any) => c.name === 'Kazakhstan').d as string;
 const KZC: Record<string, [number, number][]> = { kzA: [[896, 458]], kzAst: [[807, 264]], term: [[778, 481]], kzPav: [[896, 237]], kzTur: [[756, 457]], kzKar: [[834, 298]], kzW: [[488, 363], [480, 263], [575, 286]] };
-const KZ_ORDER = ['kzAst', 'term', 'kzPav', 'kzTur', 'kzKar', 'kzW'];
+const KZ_ORDER = ['kzW', 'kzTur', 'term', 'kzAst', 'kzKar', 'kzPav']; // 2026-12-17: с запада на восток, как шла тьма
+const KZ_LAST = KZ_ORDER[KZ_ORDER.length - 1];
 const KZ_OFF: Record<string, number> = { kzAst: .15, term: Kz.SHOP_OFF, kzPav: Kz.EMB_OFF, kzTur: Kz.TOY_OFF, kzKar: Kz.LIFT_CUTS[5] + Kz.LIFT_OFF, kzW: .05 };
 const MiniKz: React.FC<{ T: number }> = ({ T }) => { const sh = (SHOTS as any[]); const at = (id: string) => sh.find(s => s.id === id);
   const cur = sh.find(s => T >= s.a && T < s.b); if (!cur || !KZ_ORDER.includes(cur.id)) return null; const ci = KZ_ORDER.indexOf(cur.id); const lt = T - cur.a;
-  const zi = cur.id === 'kzW' ? ease(lt, cur.b - cur.a - .7, cur.b - cur.a) : 0; const S0 = .36, ax = KZC.kzA[0][0], ay = KZC.kzA[0][1];
-  const S = S0 * Math.exp(Math.log(9) * zi); const X0 = lerp(1050 - 1067 * S0 + ax * S0, 540, zi) - ax * S, Y0 = lerp(400 - 161 * S0 + ay * S0, 760, zi) - ay * S; const fin = Math.min(1, (T - at('kzAst').a) / .3);
-  const prev = ci > 0 ? KZC[KZ_ORDER[ci - 1]][0] : KZC.kzA[0]; /* Алматы — наш город, уже без света */ const here = KZC[cur.id][0]; const draw = Math.min(1, lt / .35);
+  const zi = cur.id === KZ_LAST ? ease(lt, cur.b - cur.a - .7, cur.b - cur.a) : 0; const S0 = .36, ax = KZC.kzA[0][0], ay = KZC.kzA[0][1];
+  const S = S0 * Math.exp(Math.log(9) * zi); const X0 = lerp(1050 - 1067 * S0 + ax * S0, 540, zi) - ax * S, Y0 = lerp(400 - 161 * S0 + ay * S0, 760, zi) - ay * S; const fin = Math.min(1, (T - at(KZ_ORDER[0]).a) / .3);
+  const prev = ci > 0 ? KZC[KZ_ORDER[ci - 1]][0] : null; /* 2026-12-17: хронология — Алматы гаснет вместе с Павлодаром (20:03) */ const almLit = T < at(KZ_LAST).a + KZ_OFF[KZ_LAST]; const here = KZC[cur.id][0]; const draw = Math.min(1, lt / .35);
   return <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0, opacity: fin }}>
     {zi > 0 && <rect width={1080} height={1920} fill="#070b18" opacity={Math.min(1, zi * 1.4)} />}<g transform={`translate(${X0},${Y0}) scale(${S})`}>
-      <path d={KZ_D} fill="rgba(10,14,24,.55)" stroke="rgba(244,241,234,.75)" strokeWidth={3 / S0 * .4 * S0 / S} /><circle cx={KZC.kzA[0][0]} cy={KZC.kzA[0][1]} r={11} fill="#2a2e38" stroke="#ff5a4a" strokeWidth={4} />
+      <path d={KZ_D} fill="rgba(10,14,24,.55)" stroke="rgba(244,241,234,.75)" strokeWidth={3 / S0 * .4 * S0 / S} /><circle cx={KZC.kzA[0][0]} cy={KZC.kzA[0][1]} r={11} fill={almLit ? '#ffe6a0' : '#2a2e38'} stroke={almLit ? 'none' : '#ff5a4a'} strokeWidth={4} />
       {prev && <line x1={prev[0]} y1={prev[1]} x2={prev[0] + (here[0] - prev[0]) * draw} y2={prev[1] + (here[1] - prev[1]) * draw} stroke="#ffd77a" strokeWidth={5} strokeDasharray="14 10" opacity={.8} />}
       {KZ_ORDER.map((id, i) => KZC[id].map(([x, y], j) => { const offAt = at(id).a + KZ_OFF[id]; const isCur = id === cur.id; const lit = T < offAt;
         const pulse = isCur && lit ? 1 + .25 * Math.sin(T * 9) : 1; const flash = T >= offAt && T < offAt + .25 ? 1 - (T - offAt) / .25 : 0;
@@ -77,12 +79,12 @@ const ShotAt: React.FC<{ id: string; a: number; dur: number }> = ({ id, a, dur }
   return Comp ? <Comp t={f / fps} T={a + f / fps} dur={dur} /> : <AbsoluteFill style={{ background: '#222', color: '#fff', fontSize: 80, alignItems: 'center', justifyContent: 'center', display: 'flex' }}>{id}</AbsoluteFill>; };
 const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVideoConfig(), T = f / fps;
   const cur = (SHOTS as any[]).find(s => T >= s.a && T < s.b) || SHOTS[SHOTS.length - 1]; const ck = clockAt(T); const hud = !NO_HUD.includes(cur.id) && ck.clock && true;
-  return (<AbsoluteFill>{!['title', 'end', 'cta', 'white', 'phone', 'tour'].includes(cur.id) && <BottomShade />}{hud && <Hud t={T} clock={ck.clock} net={ck.net} flash={false} city={cur.info?.city} />}{cur.info?.city && <CityCard name={cur.info.city} t={T - cur.a} />}<MiniKz T={T} />{cur.info?.street && <C.StreetSign k={cur.info.street} t={T - cur.a} />}
+  return (<AbsoluteFill>{!['title', 'end', 'cta', 'white', 'phone', 'tour'].includes(cur.id) && <BottomShade />}{hud && <Hud t={T} clock={ck.clock} net={ck.net} flash={false} city={cur.info?.city} />}{/* 2026-12-17 (разбор): название города — один раз, в плашке времени; крупный титр убран (читался как студийная заставка) */}<MiniKz T={T} />{cur.info?.street && <C.StreetSign k={cur.info.street} t={T - cur.a} />}
     {cur.info?.route && ROUTE_K[cur.id] && <RouteWidget k={ROUTE_K[cur.id][0] + (ROUTE_K[cur.id][1] - ROUTE_K[cur.id][0]) * Math.min(1, (T - cur.a) / (cur.b - cur.a))} t={T - cur.a} />}
     {TRANS[cur.id] && T - cur.a < .2 && <Trans kind={TRANS[cur.id]} k={(T - cur.a) / .2} />}
     {/* 2026-12-15 «плавный переход на некст сцену»: лифт уходит в темноту, следующий кадр проявляется из неё */}
     {DIP_OUT[cur.id] && cur.b - T < DIP_OUT[cur.id] && <AbsoluteFill style={{ background: '#000', opacity: 1 - (cur.b - T) / DIP_OUT[cur.id] }} />}
-    {DIP_IN[cur.id] && T - cur.a < DIP_IN[cur.id] && <AbsoluteFill style={{ background: '#000', opacity: 1 - (T - cur.a) / DIP_IN[cur.id] }} />}<Captions t={T} caps={CAPS as any} top={cur.info?.capTop ?? (cur.id === 'phone' ? 1700 : 1330)} /><Post t={T} /></AbsoluteFill>); };
+    {DIP_IN[cur.id] && T - cur.a < DIP_IN[cur.id] && <AbsoluteFill style={{ background: '#000', opacity: 1 - (T - cur.a) / DIP_IN[cur.id] }} />}<Captions t={T} caps={CAPS as any} names={w => w === 'alikT'} top={cur.info?.capTop ?? (cur.id === 'phone' ? 1700 : 1330)} /><Post t={T} /></AbsoluteFill>); };
 export const S2: React.FC<{ audio?: boolean; look?: '3d' | '25' }> = ({ audio = true, look = '3d' }) => { const { fps, width } = useVideoConfig(); LIP.fn = mouth; MODE.v = look;
   return (<AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}><div style={{ position: 'absolute', width: 1080, height: 1920, transform: `scale(${width / 1080})`, transformOrigin: '0 0', overflow: 'hidden' }}>
     {(SHOTS as any[]).map(s => <Sequence key={s.id} name={s.id} from={Math.round(s.a * fps)} durationInFrames={Math.max(1, Math.round((s.b - s.a) * fps))}><ShotAt id={s.id} a={Math.round(s.a * fps) / fps} dur={s.b - s.a} /></Sequence>)}
