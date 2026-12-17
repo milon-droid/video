@@ -71,7 +71,7 @@ export const BsWide: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: le
       <Crowd y0={1470} y1={1530} n={9} t={t} s0={.24} s1={.27} seed={8} skip={x => Math.abs(x - 840) < 70 || Math.abs(x - 230) < 70} />
       {(['alik', 'dias', 'beka', 'alish'] as const).map((w, i) => { const k = ease(t, i * .12, 2.0 + i * .12); const x = lerp(360 + i * 150, 400 + i * 95, k), y = lerp(2350, 1610 + (i % 2) * 16, k), s = lerp(.7, .36, k);
         const look: [number, number] = k < .95 ? [0, 0] : [Math.sin(t * 1.3 + i * 1.7) * .7, -.05];
-        return <g key={w}>{w === 'alik' && <Pool x={x + 60} y={y - 10} w={200} o={.5} />}<Fig who={w} x={x} y={y} s={s} t={t} walk={k < .97 ? 1 : 0} back={k < .9} torch={w === 'alik' ? 1 : 0} seed={i + 20} look={look} expr="worried" dark={.75} /></g>; }).reverse()}
+        return <g key={w}>{w === 'alik' && <Pool x={x + 60} y={y - 10} w={200} o={.5} />}<Fig who={w} x={x} y={y} s={s} t={t} walk={k < .97 ? 1 : 0} back={k < .9} torch={w === 'alik' ? 1 : 0} seed={i + 20} look={look} expr="worried" dark={.45} /* 2026-12-17: не «полупрозрачные в тумане» */ /></g>; }).reverse()}
     </Layer>
   </Shot>; };
 
@@ -107,8 +107,8 @@ export const BsBus: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: ler
   return <Shot t={t} id="bsbus"><BsBack t={t} cam={cam} blur={3} crowd={8} />
     <RoadLayer2 t={t} cam={cam} cars={FLOW1.filter(c => c.lane < 3)} bus={<g>{BUS1(t)}
       {[-380, 70].map((dx, d) => Array.from({ length: 5 }, (_, i) => { const x = door(dx) + (i - 2) * 22 + Math.sin(t * 3 + i) * 6; const inn = (d + i) % 3 === 0;
-        return <Fig key={d + '-' + i} who={(['c2', 'g3', 'c4', 'g1', 'wash', 'g5'] as const)[(i + d * 2) % 6]} x={x} y={1290 + (i % 2) * 8} s={.155} t={t} back={inn} walk={.4} seed={i + d * 9} lean={inn ? -4 : 4} dark={.7} />; }))}
-      <Fig who="thief" x={lerp(door(70) + 40, door(70) + 330, ease(t, .4, 2.2))} y={1296} s={.16} t={t} walk={1} run seed={4} look={[.6, 0]} dark={.65} /></g>} />
+        return <Fig key={d + '-' + i} who={(['c2', 'g3', 'c4', 'g1', 'wash', 'g5'] as const)[(i + d * 2) % 6]} x={x} y={1338 + (i % 2) * 10} s={.18} /* 2026-12-17: на тротуаре перед автобусом, не на колёсах */ t={t} back={inn} walk={.4} seed={i + d * 9} lean={inn ? -4 : 4} dark={.7} />; }))}
+      <Fig who="thief" x={lerp(door(70) + 40, door(70) + 330, ease(t, .4, 2.2))} y={1346} s={.185} t={t} walk={1} run seed={4} look={[.6, 0]} dark={.65} /></g>} />
     <NearWalk2 t={t} cam={cam} trees={[-90]} />
     <Blur b={5}><Fig who="alish" x={980} y={2760} s={1.25} t={t} back seed={1} dark={.5} rim="rimWarm" /><Fig who="alik" x={100} y={2800} s={1.3} t={t} back seed={3} dark={.5} rim="rimWarm" /></Blur>
   </Shot>; };

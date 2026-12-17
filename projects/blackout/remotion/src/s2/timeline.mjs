@@ -49,7 +49,7 @@ export const CAP = { // v7 (2026-12-11): строго по сценарию по
   cd: ['cond', 'Эй! {А за проезд кто платить будет?!}'],
   st1: ['zhen', 'Мама, ответь… {ну ответь же!}'],
   st2: ['dev', 'Ерлан не отвечает… {где он?!}'],
-  dt1: ['dias', 'Аружан?! … {Нет. Не она.}'],
+  dt1: ['dias', 'Аружан?!… {Нет. Не она.}'],
   // v11 (2026-12-12): сценарий ep2-scenario-v10.md — герои действуют; улики Нурсултана; радио про Атырау; грабёж; бабушка; самосвал на тротуар
   a5: ['alikT', 'В 20:03? Из тоннеля {за две минуты}?..'],
   b1: ['beka', 'Она же написала: {не выходи}!'],
@@ -82,51 +82,53 @@ const AF = (id, gap = .2) => ['after', id, gap];
 export const SPEC = [
   // v16 (2026-12-15): рекап с.1 живыми кадрами (новости, самолёт, тряска, грозы, город гаснет, письмо Аружан, стук, глазок — лампа искрит) →
   // стук и лица пацанов (кто за дверью — тайна) → заставка на звук двери → от двери: Нурсултан → рассказчик его представляет
+  // 2026-12-17 (разбор 2): хук-флешфорвард — КамАЗ в 20:42, потом «37 минут назад» и рекап с плашкой «Ранее»
+  ['hook', 1.8, [], [[0, 'truckHorn', .7, { dur: 1.1, fin: .005 }], [0, 'truck', .7, { dur: 1.1 }], [.95, 'airHiss', .6], [1.15, 'impact-deep-hard', .6]], { clock: '20:42', net: 0, ff: 1 }],
   ['cold', 6.1, [['rc1', .05], ['rc2', AF('rc1', .15)], ['rc4', AF('rc2', .15)], ['rc5', AF('rc4', .15)]],
-    [[0, 'jet', .6, { dur: 2.0, peak: .3 }], [2.6, 'powerdown', .3], [4.9, 'zap', .3], [4.92, 'crackle', .12, { dur: .5 }]], { clock: null }],
+    [[0, 'jet', .6, { dur: 2.0, peak: .3 }], [2.6, 'powerdown', .3], [4.9, 'zap', .3], [4.92, 'crackle', .12, { dur: .5 }]], { clock: null, jump: 'РАНЕЕ В «БЛЭКАУТЕ»' }],
   ['knock', 1.25, [], [[.05, 'knock', .9], [.45, 'knock', .9], [.85, 'knock', .9]], { clock: '20:05', net: 0 }],
   ['title', 2.1, [], [[0, 'unlock', .55], [.35, 'creak', .65], [0, 'hum50', .2, { dur: 1.5 }], [1.4, 'impact-deep-hard', .45], [1.45, 'cinematic-thunder-big', .2]], { clock: null }],
-  ['door', 2.6, [['h2', .5]], [[0, 'breath', .6, { dur: 2.8 }], [.05, 'creak', .25]], { clock: '20:05', net: 0 }],
-  ['tag', 3.4, [['n0', .35], ['d1', AF('n0', .25)]], [[.3, 'foley-paper-touch', .5], [.35, 'whoosh-fast-soft', .25]], { clock: '20:05', net: 0 }],
-  ['gloves', 2.4, [['n0b', .15]], [[0, 'foley-fabric-slide', .45], [.4, 'impact-light-soft', .35]], { clock: '20:05', net: 0 }],
+  ['door', 2.6, [['h2', .5]], [[0, 'breath', .6, { dur: 2.8 }], [.05, 'creak', .25]], { clock: '20:05', net: 0 , dark: 0.55}],
+  ['tag', 3.4, [['n0', .35], ['d1', AF('n0', .25)]], [[.3, 'foley-paper-touch', .5], [.35, 'whoosh-fast-soft', .25]], { clock: '20:05', net: 0 , dark: 0.5}],
+  ['gloves', 2.4, [['n0b', .15]], [[0, 'foley-fabric-slide', .45], [.4, 'impact-light-soft', .35]], { clock: '20:05', net: 0 , capTop: 1220, dark: 0.35}],
   ['metro', 3.2, [['al1', .2]], [[0, 'train', .6, { dur: 3.6 }], [2.2, 'brake', .8], [2.5, 'impact-heavy-hard', .35]], { clock: '20:03', net: 0, flash: 1 }],
   ['mreact', 2.0, [], [[0, 'brake', .6, { off: .6 }], [.05, 'foley-fabric-slide', .5], [.5, 'click-tap-firm', .4], [1.0, 'foley-fabric-touch', .4]], { clock: '20:03', net: 0, flash: 1 }],
-  ['mdark', 2.8, [['al2', .35]], [[.05, 'powerdown', .15], [.9, 'murmur', .15, { dur: 1.8 }], [1.3, 'flash', .35], [1.6, 'flash', .3], [1.9, 'flash', .3]], { clock: '20:03', net: 0, flash: 1 }],
-  ['tunnel', 3.0, [['al3', .2], ['n1', AF('al3', .25)]], [[0, 'drip', .4, { dur: 3.2 }], [.1, 'steps', .5, { dur: 3.2 }], [.6, 'murmur', .2, { dur: 2.2 }]], { clock: '20:04', net: 0, flash: 1 }],
-  ['lie', 2.2, [['a5', .15]], [[0, 'time-clock', .55, { dur: 2.2 }], [.1, 'watchTap', .4]], { clock: '20:05', net: 0 }],
-  ['think', 1.8, [['n2', .1]], [[0, 'bsb-heartbeat-fast', .3, { dur: 1.8 }]], { clock: '20:05', net: 0 }],
-  ['sweat', 1.8, [['n3', .15]], [[.45, 'zip', .7], [.1, 'bsb-heartbeat-fast', .4, { dur: 1.7 }]], { clock: '20:06', net: 0 }],
-  ['decide', 2.0, [['d4', .2], ['b1', AF('d4', .1)], ['d7', AF('b1', .1)], ['al6', AF('d7', .15)]], [[.1, 'foley-fabric-slide', .5], [2.3, 'foley-fabric-slide', .4]], { clock: '20:07', net: 0 }],
-  ['prep', 3.0, [['b8', 1.2]], [[.05, 'flash', .5], [.75, 'zip', .45], [1.5, 'click-tap-firm', .4], [2.25, 'foley-fabric-slide', .5]], { clock: '20:07', net: 0 }],
-  ['neigh', 4.4, [['n5s', .2], ['gen', AF('n5s', .25)], ['ws', AF('gen', .25)], ['n5t', AF('ws', .2)]], [[0, 'crackle', .18, { dur: 1.6 }], [.1, 'hiss', .12, { dur: 1.8 }], [1.6, 'creak', .4], [1.9, 'murmur', .35, { dur: 2.6 }], [.5, 'spark', .55], [.52, 'zap', .3]], { clock: '20:08', net: 0 }],
-  ['stairs', 3.2, [['n4', .3]], [[0, 'steps', .7, { dur: 3.4 }], [.5, 'flash', .3]], { clock: '20:08', net: 0 }],
+  ['mdark', 2.8, [['al2', .35]], [[.05, 'powerdown', .15], [.9, 'murmur', .15, { dur: 1.8 }], [1.3, 'flash', .35], [1.6, 'flash', .3], [1.9, 'flash', .3]], { clock: '20:03', net: 0, flash: 1 , capTop: 1120}],
+  ['tunnel', 3.0, [['al3', .2], ['n1', AF('al3', .25)]], [[0, 'drip', .4, { dur: 3.2 }], [.1, 'steps', .5, { dur: 3.2 }], [.6, 'murmur', .2, { dur: 2.2 }]], { clock: '20:04', net: 0, flash: 1 , dark: 0.4}],
+  ['lie', 2.2, [['a5', .15]], [[0, 'time-clock', .55, { dur: 2.2 }], [.1, 'watchTap', .4]], { clock: '20:05', net: 0 , dark: 0.3}],
+  ['think', 1.8, [['n2', .1]], [[0, 'bsb-heartbeat-fast', .3, { dur: 1.8 }]], { clock: '20:05', net: 0 , dark: 0.45}],
+  ['sweat', 1.8, [['n3', .15]], [[.45, 'zip', .7], [.1, 'bsb-heartbeat-fast', .4, { dur: 1.7 }]], { clock: '20:06', net: 0 , dark: 0.45}],
+  ['decide', 2.0, [['d4', .2], ['b1', AF('d4', .1)], ['d7', AF('b1', .1)], ['al6', AF('d7', .15)]], [[.1, 'foley-fabric-slide', .5], [2.3, 'foley-fabric-slide', .4]], { clock: '20:07', net: 0 , dark: 0.45}],
+  ['prep', 3.0, [['b8', 1.2]], [[.05, 'flash', .5], [.75, 'zip', .45], [1.5, 'click-tap-firm', .4], [2.25, 'foley-fabric-slide', .5]], { clock: '20:07', net: 0 , dark: 0.4}],
+  ['neigh', 4.4, [['n5s', .2], ['gen', AF('n5s', .25)], ['ws', AF('gen', .25)], ['n5t', AF('ws', .2)]], [[0, 'crackle', .18, { dur: 1.6 }], [.1, 'hiss', .12, { dur: 1.8 }], [1.6, 'creak', .4], [1.9, 'murmur', .35, { dur: 2.6 }], [.5, 'spark', .55], [.52, 'zap', .3]], { clock: '20:08', net: 0 , dark: 0.35}],
+  ['stairs', 3.2, [['n4', .3]], [[0, 'steps', .7, { dur: 3.4 }], [.5, 'flash', .3]], { clock: '20:08', net: 0 , dark: 0.45}],
   // v24 (2026-12-16, пользователь): сразу общий у Балуана Шолака — наши заходят и оглядываются → люди в беде крупно через спину героев →
   // автобус ближе → салон: заплатить нельзя (нет связи) → «по всему Казахстану»
   ['street', 3.0, [], [[0, 'crowd3', .5, { dur: 3.2 }], [.1, 'steps', .4, { dur: 2.2 }], [.2, 'murmur', .45, { dur: 3 }], [1.4, 'horn', .2, { dur: .5 }]], { clock: '20:10', net: 0 }],
   ['probA', 2.0, [['st1', .2]], [[0, 'crowd3', .35, { dur: 2.6 }], [.1, 'murmur', .3, { dur: 2.4 }]], { clock: '20:10', net: 0 }],
   ['probB', 2.0, [['st2', .15]], [[0, 'crowd3', .35, { dur: 2.6 }], [.4, 'horn', .15, { dur: .4 }]], { clock: '20:10', net: 0 }],
   ['bus', 2.4, [], [[0, 'crowd3', .4, { dur: 2.6 }], [.1, 'busAir', .5, { dur: 2.4 }], [.5, 'run', .3, { dur: 1.6 }]], { clock: '20:11', net: 0 }],
-  ['busin', 2.0, [['cd', .75]], [[0, 'murmur', .4, { dur: 3.4 }], [.45, 'terminal', .5], [.65, 'beep', .45, { dur: .35 }]], { clock: '20:11', net: 0 }],
+  ['busin', 2.0, [['cd', .75]], [[0, 'murmur', .4, { dur: 3.4 }], [.45, 'terminal', .5], [.65, 'beep', .45, { dur: .35 }]], { clock: '20:11', net: 0 , dark: 0.5}],
   ['rise', 2.2, [['n6', .2]], [[0, 'crowd3', .4, { dur: 2.8 }], [0, 'whoosh-fast-soft', .25], [2.3, 'whoosh-fast-soft', .3]], { clock: '20:11', net: 0 }],
   // 2026-12-17 (разбор): города по времени — тьма идёт с запада на восток (с.1: «ровной линией с запада»); часы и порядок по долготе
   ['kzW', 1.6, [], [[0, 'digital-static', .5], [.6, 'digital-static', .45], [1.1, 'digital-corrupt', .35]], { clock: '19:00', net: 0, city: 'ЗАПАД' }],
-  ['kzTur', 4.5, [['ty1', .05], ['ty2', 1.6]], [[0, 'whoosh-fast-soft', .2], [0, 'toyPlay', .8, { dur: 1.27, fout: .02 }], [0, 'crowd3', .25, { dur: 1.27, fout: .02 }], [1.25, 'powerdown', .5], [1.35, 'toyReal', 1.0, { dur: 3.1 }], [1.8, 'flash', .25], [3.3, 'murmur', .45, { dur: 1.2 }]], { clock: '19:51', net: 0, city: 'ТУРКЕСТАН', capTop: 1560 }],
-  ['term', 3.4, [['sh1', 2.0]], [[0, 'whoosh-fast-soft', .25], [0, 'hum50', .25, { dur: .45 }], [.42, 'powerdown', .5], [.85, 'terminal', .5], [1.15, 'terminal', .5], [1.45, 'terminal', .45], [.87, 'click-tap-firm', .4], [1.17, 'click-tap-firm', .4], [1.47, 'click-tap-firm', .4], [1.8, 'foley-fabric-slide', .3], [2.2, 'props-tape', .5]], { clock: '19:53', net: 0, city: 'ШЫМКЕНТ', capTop: 1700 }],
+  ['kzTur', 4.5, [['ty1', .05], ['ty2', 1.6]], [[0, 'whoosh-fast-soft', .2], [0, 'toyPlay', .8, { dur: 1.27, fout: .02 }], [0, 'crowd3', .25, { dur: 1.27, fout: .02 }], [1.23, 'click-latch-firm', .7], [1.25, 'powerdown', .5], [1.35, 'toyReal', 1.0, { dur: 3.1 }], [1.8, 'flash', .25], [3.3, 'murmur', .45, { dur: 1.2 }]], { clock: '19:51', net: 0, city: 'ТУРКЕСТАН', capTop: 1560 }],
+  ['term', 3.4, [['sh1', 2.0]], [[0, 'whoosh-fast-soft', .25], [0, 'hum50', .25, { dur: .45 }], [.4, 'click-latch-firm', .7], [.42, 'powerdown', .5], [.85, 'terminal', .5], [1.15, 'terminal', .5], [1.45, 'terminal', .45], [.87, 'click-tap-firm', .4], [1.17, 'click-tap-firm', .4], [1.47, 'click-tap-firm', .4], [1.8, 'foley-fabric-slide', .3], [2.2, 'props-tape', .5]], { clock: '19:53', net: 0, city: 'ШЫМКЕНТ', capTop: 1700 }],
   ['kzAst', 4.4, [['wsh', .3]], [[0, 'wind', .35, { dur: 3.6 }], [.2, 'creak', .3], [.1, 'chain', .45, { dur: 2.4 }], [2.3, 'whoosh-fast-soft', .3]], { clock: '19:56', net: 0, city: 'АСТАНА' }],
   ['kzKar', 13.3, [['sm1', 3.35], ['tm1', 5.1], ['sm2', 6.15]], [] /* звук сцены — свой микс scripts/lift500-audio.py */, { clock: '19:59', net: 0, city: 'КАРАГАНДА' }],
-  ['kzPav', 3.6, [['pv1', 1.6]], [[0, 'whoosh-fast-soft', .25], [0, 'wind', .2, { dur: 3.8 }], [.8, 'hum50', .35, { dur: .25 }], [1.0, 'powerdown', .45], [1.3, 'dogBark', .6, { dur: .6 }], [1.8, 'flash', .4]], { clock: '20:03', net: 0, city: 'ПАВЛОДАР', capTop: 560 }],
+  ['kzPav', 3.6, [['pv1', 1.6]], [[0, 'whoosh-fast-soft', .25], [0, 'wind', .2, { dur: 3.8 }], [.8, 'hum50', .35, { dur: .25 }], [.98, 'click-latch-firm', .7], [1.0, 'powerdown', .45], [1.3, 'dogBark', .6, { dur: .6 }], [1.8, 'flash', .4]], { clock: '20:03', net: 0, city: 'ПАВЛОДАР', capTop: 560 }],
   ['map1', 2.8, [], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:12', net: 0 }],
   // v25: установочный — Толе би у Назарбаева по фото 2026: раскоп LRT пустой (ночью не работают), сетка звенит на ветру, автобусы стоят
   ['tolebi', 2.0, [], [[0, 'night', .5, { dur: 2.4 }], [0, 'busIdle', .45, { dur: 2.2 }], [.2, 'fence', .4, { dur: 2.0 }], [.9, 'horn', .18, { dur: .5 }], [0, 'whoosh-fast-soft', .2]], { clock: '20:13', net: 0 }],
   ['cross', 2.0, [['m1', .7], ['b3', AF('m1', .15)]], [[0, 'crowd', .45, { dur: 4.5 }], [.1, 'screech', .5], [.3, 'hornLong', .55, { dur: 1.0 }]], { clock: '20:14', net: 0 }],
   ['taxi', 4.2, [['dt1', .25], ['a4', AF('dt1', 1.0)]], [[0, 'crowd', .3, { dur: 6.0 }], [3.6, 'wind', .3, { dur: 2.4 }], [4.3, 'horn', .3, { dur: .5 }], [5.0, 'hornLong', .25, { dur: .7 }], [.1, 'horn', .3, { dur: .5 }], [1.6, 'whoosh-fast-soft', .3], [1.8, 'hornLong', .4, { dur: 1.0 }], [2.4, 'horn', .35, { dur: .5 }], [2.9, 'horn', .3, { dur: .4 }], [3.4, 'hornLong', .3, { dur: .8 }]], { clock: '20:16', net: 0 }],
-  ['map3', 2.6, [], [[0, 'crowd', .22, { dur: 2.8 }], [0, 'wind', .3, { dur: 2.8 }], [.3, 'horn', .15, { dur: .4 }], [1.6, 'kidCry', .25, { dur: 1.0 }], [0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:40', net: 0 }],
+  ['map3', 2.6, [], [[0, 'crowd', .22, { dur: 2.8 }], [0, 'wind', .3, { dur: 2.8 }], [.3, 'horn', .15, { dur: .4 }], [1.6, 'kidCry', .25, { dur: 1.0 }], [0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:40', net: 0, jump: '+24 МИН · ОБХОД ПРОБКИ' }],
   ['runner', 3.0, [['kid', .2], ['b6', AF('kid', .2)]], [[0, 'night', .4, { dur: 3.2 }], [0, 'crowd', .12, { dur: 3.2 }], [.1, 'kidCry', .8, { dur: 2.6 }]], { clock: '20:42', net: 0 }],
-  ['run', 1.6, [['a11', .1]], [[0, 'run', .8, { dur: 1.8 }], [0, 'truck', .35, { dur: 1.8, off: -2.6 }], [.2, 'horn', .2, { dur: .5 }]], { clock: '20:42', net: 0 }],
-  ['truck', 3.0, [], [[0, 'truck', .9, { dur: 3.4 }], [.9, 'truckHorn', .5, { dur: 2.0 }], [1.1, 'skid', .7, { dur: 2.0 }], [1.6, 'truckBrake', .5, { dur: 1.4 }], [2.2, 'crash2', .45], [1.8, 'crowdScream', .45, { dur: 1.4 }]], { clock: '20:42', net: 0 }],
+  ['run', 1.6, [['a11', .1]], [[0, 'run', .8, { dur: 1.15, fout: .08 }], [0, 'truck', .35, { dur: 1.15, off: -2.6, fout: .08 }], [.2, 'horn', .2, { dur: .15 }]], { clock: '20:42', net: 0 }],
+  ['truck', 3.0, [], [[0, 'truck', .9, { dur: 3.4, fin: .01 }], [0, 'truckHorn', .6, { dur: 1.6, fin: .005 }], [.8, 'airHiss', .7], [1.1, 'skid', .7, { dur: 2.0 }], [1.6, 'truckBrake', .5, { dur: 1.4 }], [2.2, 'crash2', .45], [1.8, 'crowdScream', .45, { dur: 1.4 }]], { clock: '20:42', net: 0 }],
   ['cab', 2.8, [], [[0, 'truck', .6, { dur: 3, off: 1.2 }], [0, 'bsb-heartbeat-fast', .55, { dur: 3 }], [.4, 'pedal', .6], [.45, 'airHiss', .6], [1.0, 'pedal', .6], [1.05, 'airHiss', .5], [1.5, 'skid', .4, { dur: 1.3 }]], { clock: '20:42', net: 0 }],
   ['know', 1.6, [['al11', .3]], [[0, 'truck', .6, { dur: 1.8 }], [0, 'bsb-heartbeat-fast', .5, { dur: 1.8 }]], { clock: '20:42', net: 0 }],
-  ['freeze', 2.0, [['b5', .4]], [[0, 'truckHorn', .8, { dur: 2.4 }], [0, 'truck', .8, { dur: 2.4 }]], { clock: '20:42', net: 0 }],
+  ['freeze', 2.0, [['b5', .4]], [[0, 'truckHorn', .8, { dur: 2.4 }], [0, 'truck', .8, { dur: 2.4 }]], { clock: '20:42', net: 0 , capTop: 330}],
   // 2026-12-17 (разбор): засветка фар без чистого белого → CTA «Дело № 02» (отдельная рисовка; лайк/коммент/подписка убраны)
   ['white', 1.3, [], [[0, 'impact-deep-hard', .5], [0, 'hornCut', .5], [.9, 'whoosh-slow-soft', .3]], { clock: null }],
   ['cta', 6.2, [], [[.05, 'mechanical-shutter-heavy', .6], [.3, 'foley-paper-touch', .5], [1.2, 'writing-marker-write', .55], [1.95, 'writing-marker-write', .45, { dur: .45 }], [2.35, 'impact-light-soft', .7], [2.37, 'foley-paper-touch', .5], [2.6, 'writing-marker-write', .45], [3.0, 'props-tape', .45], [3.3, 'props-tape', .4], [3.8, 'foley-paper-touch', .35]], { clock: null }],
@@ -225,8 +227,8 @@ const musicPlan = () => {
   music('m-km-Echoes_of_Time_v2.wav', S('lie'), S('neigh') + .4, .32, 10, .8, .8);  // кухня — подозрение (Kevin MacLeod, CC BY 4.0)
   music('m-km-Lightless_Dawn.wav', S('neigh'), S('map1') + .3, .38, 5, .6, 1.0);            // подъезд и выход в мёртвый тёмный город
   // v25 (2026-12-17): вместо временных замен — Kevin MacLeod (CC BY 4.0): «Hitman» — ночной хаос на проспекте, «Volatile Reaction» — КамАЗ
-  music('m-km-Hitman.wav', S('map1'), S('truck') + .2, .34, 49, .4, .8);       // проспект — хаос
-  music('m-km-Volatile_Reaction.wav', S('truck'), E('freeze'), .4, 132, .05, .15);   // КамАЗ — кульминация, обрыв перед тишиной
+  music('m-km-Hitman.wav', S('map1'), S('truck') - .5, .34, 49, .4, .08); // 2026-12-17: 0,5 с тишины перед КамАЗом       // проспект — хаос
+  music('m-km-Volatile_Reaction.wav', S('truck') + .05, E('freeze'), .4, 132, .05, .15);   // КамАЗ — кульминация, обрыв перед тишиной
   music('u-wasteland.mp3', S('cta') + .1, DUR, .3, 46.6, 1.2, 1.2);              // титр + CTA (как в с.1)
 };
 export const buildCues = () => {
@@ -239,7 +241,7 @@ export const buildCues = () => {
   // v19: тишина квартиры — только в квартире (у двери и на кухне), не под метро и тоннелем
   CUES.push({ t: +S('tag').toFixed(2), ...F(RW + 'room-tone-quiet-apartment-kitchen-night-nice-with-distant-ci-5e75e7.mp3', 1.0, 2, S('metro') - S('tag'), .8, .4) });
   CUES.push({ t: +S('lie').toFixed(2), ...F(RW + 'room-tone-quiet-apartment-kitchen-night-nice-with-distant-ci-5e75e7.mp3', 1.0, 20, S('neigh') - S('lie'), .8, .6) });
-  CUES.push({ t: +(S('street') + .3).toFixed(2), ...F(RW + '180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .35, 4, S('truck') - S('street'), 2, 1.5) });
+  CUES.push({ t: +(S('street') + .3).toFixed(2), ...F(RW + '180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .35, 4, S('truck') - .8 - S('street'), 2, .1) });
   VO.forEach(v => VO_DUR[v.id] && CUES.push({ t: +v.t.toFixed(3), type: 'file', path: 'projects/blackout/assets/vo/s2/' + v.id + '-fit.wav', gain: 1.0, from: 0, dur: VO_DUR[v.id], fin: .01, fout: .05, voice: true }));
   return CUES; };
 buildCues();

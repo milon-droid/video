@@ -391,6 +391,12 @@ export const Cab3: React.FC<ShotP> = ({ t }) => { const yank = Math.sin(t * 7) *
     <defs><clipPath id="cbPane"><path d={PANE} /></clipPath></defs>
     <g clipPath="url(#cbPane)"><rect width={1080} height={1920} fill="#14151c" />
       <g transform="translate(117,2562) scale(3.3)"><CabInside t={t} yank={yank} blink={blink} /></g>
+      {/* 2026-12-17 (разбор 2 §4.12): водитель — силуэт в контровом (лица не видно); улика — боксёрская перчатка на зеркале заднего вида */}
+      <rect width={1080} height={1920} fill="#04050a" opacity={.62} /><path d="M150,1150 L150,700 Q560,560 1000,700 L1016,1150Z" fill="url(#fWarm)" opacity={.12} />
+      <rect x={470} y={440} width={190} height={56} rx={14} fill="#121318" stroke="#2c2e36" strokeWidth={5} /><rect x={480} y={450} width={170} height={36} rx={10} fill="#3a4258" opacity={.7} />
+      <g transform={`translate(565,496) rotate(${Math.sin(t * 6) * 18 * ease(t, .3, .8) + 6})`}><line x1={0} y1={0} x2={0} y2={70} stroke="#ddd" strokeWidth={3} />
+        <path d="M-30,70 Q-36,140 -6,152 L22,152 Q40,128 34,96 Q30,70 6,70Z" fill="#c82020" /><path d="M-30,96 Q-46,104 -34,124 Q-24,120 -20,108Z" fill="#a81818" />
+        <rect x={-14} y={150} width={36} height={20} rx={4} fill="#f2f2f2" /><path d="M-8,84 Q6,78 22,90" stroke="#ff6a5a" strokeWidth={4} fill="none" opacity={.7} /></g>
       <path d={PANE} fill="#9ab0e0" opacity={.06} /><path d="M150,430 L420,430 L150,900Z" fill="#fff" opacity={.07} />
       <circle cx={300} cy={560} r={220} fill={Math.sin(t * 9) > 0 ? '#3a6aff' : '#ff3a4a'} opacity={.14} style={{ mixBlendMode: 'screen' } as any} />
       {Array.from({ length: 4 }, (_, i) => <path key={i} d={`M${260 + i * 190},${500 + (i % 2) * 50} l${40 + i * 7},${70} l${-20},${30}`} stroke="#dfe8ff" strokeWidth={3} fill="none" opacity={.3} />)}</g>

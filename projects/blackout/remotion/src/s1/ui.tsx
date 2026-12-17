@@ -9,7 +9,7 @@ import { AruAvatar } from './rig';
 
 // цвета по характеру (2026-12-15): Бека — оранжевый (шутник, огонь), Алихан — холодный голубой (ум, план), Диас — золото (звезда потока),
 // Нурсултан — красный (красный угол, боксёр), Аружан — розовый; рассказчик — янтарь. Акцент в субтитре — цветом говорящего.
-export const WHO_COL: Record<string, string> = { sum: '#8ec8ff', tom: '#f0e6d6', alikT: '#5ac8ff', gen: '#d8c8a8', neib: '#c8d8b0', dias: '#ffd84a', beka: '#ffa05a', alik: '#5ac8ff', anchor: '#d9e2ff', nar: '#e8d9b8', alish: '#ff6a5a', nurK: '#ff6a5a', nurP: '#ff6a5a', aru: '#f4a8c8', aruK: '#f4a8c8', diasK: '#ffd84a', timur: '#f0a8d8', teach: '#c8d8f0', man: '#c8c8c8' };
+export const WHO_COL: Record<string, string> = { sum: '#f7b2d0', tom: '#f0e6d6', alikT: '#5ac8ff', gen: '#d8c8a8', neib: '#c8d8b0', dias: '#ffd84a', beka: '#ffa05a', alik: '#5ac8ff', anchor: '#d9e2ff', nar: '#e8d9b8', alish: '#ff6a5a', nurK: '#ff6a5a', nurP: '#ff6a5a', aru: '#f4a8c8', aruK: '#f4a8c8', diasK: '#ffd84a', timur: '#f0a8d8', teach: '#c8d8f0', man: '#c8c8c8' };
 const ACC = (who: string) => who === 'nar' ? '#ffc65a' : WHO_COL[who] || '#ffc65a';
 const SUBF = 'Rub', DISP = 'Unb', APP = 'Int';
 
@@ -48,7 +48,7 @@ export const Captions: React.FC<{ t: number; caps: any[]; top?: number; topBy?: 
       <span style={{ width: 12, height: 12, borderRadius: 6, background: col, boxShadow: `0 0 10px ${col}` }} />{NAME[p.who]}</div>}
     <div style={{ fontFamily: SUBF, fontWeight: 800, fontSize: small ? 44 : 58, lineHeight: 1.12, fontStyle: p.who === 'alikT' ? 'italic' : undefined, opacity: p.who === 'alikT' ? .92 : 1, color: '#fff', textShadow: '0 4px 0 rgba(0,0,0,.55), 0 0 18px rgba(0,0,0,.8)', WebkitTextStroke: '2px rgba(0,0,0,.65)', paintOrder: 'stroke fill' as any }}>
       {(p.words as Word[]).map((w, i) => { const k = spr(t, w.t - .04, { damping: 14, stiffness: 220 }); const on = t >= w.t - .04;
-        return <span key={i} style={{ display: 'inline-block', marginRight: 14, opacity: on ? 1 : .0, transform: `translateY(${(1 - k) * 14}px) scale(${.9 + .1 * k})`, color: w.accent ? ACC(p.who) : '#fff', textShadow: w.accent ? `0 0 22px ${ACC(p.who)}99, 0 4px 0 rgba(0,0,0,.55)` : undefined }}>{w.text}</span>; })}
+        return <span key={i} style={{ display: 'inline-block', marginRight: 14, opacity: on ? 1 : .28, /* 2026-12-17: будущие слова бледные, а не пустые — строка не «прыгает» к краю */ transform: `translateY(${(1 - k) * 14}px) scale(${.9 + .1 * k})`, color: w.accent ? ACC(p.who) : '#fff', textShadow: w.accent ? `0 0 22px ${ACC(p.who)}99, 0 4px 0 rgba(0,0,0,.55)` : undefined }}>{w.text}</span>; })}
     </div>
     {p.tr && <div style={{ marginTop: 10, fontFamily: SUBF, fontWeight: 600, fontSize: 32, color: 'rgba(255,255,255,.7)', textShadow: '0 2px 6px #000' }}>({p.tr})</div>}
   </div>);
