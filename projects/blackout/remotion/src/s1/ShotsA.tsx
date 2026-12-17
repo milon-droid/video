@@ -85,8 +85,10 @@ export const Hook: React.FC<ShotP> = ({ t, T }) => {
 };
 
 // ── 2. ЗАСТАВКА: «БЛЭКАУТ» из окон, ровная линия тьмы идёт с запада на восток ──
-export const Title: React.FC<ShotP & { ser?: string; name?: string }> = ({ t, ser = 'СЕРИЯ 1', name = 'ТЕНЬ НАД АЛМАТЫ' }) => {
-  const sweep = ease(t, 1.55, 2.55, io); const front = lerp(-80, 1180, sweep); const sub = spr(t, .15, { damping: 13 }); const z = lerp(1.08, 1, ease(t, 0, 4));
+// dead: доля мёртвых лампочек в буквах (S2+: в каждой серии больше), stopX: где фронт тьмы остановился, darkCity: город внизу уже тёмный
+export const Title: React.FC<ShotP & { ser?: string; name?: string; dead?: number; stopX?: number; darkCity?: boolean }> = ({ t, ser = 'СЕРИЯ 1', name = 'ТЕНЬ НАД АЛМАТЫ', dead = 0, stopX = 1180, darkCity = false }) => {
+  const sweep = stopX < 1180 ? ease(t, .5, 1.5, io) : ease(t, 1.55, 2.55, io); const front = lerp(-80, stopX, sweep);
+  const hsh = (i: number, j: number) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5; return v - Math.floor(v); }; const sub = spr(t, .15, { damping: 13 }); const z = lerp(1.08, 1, ease(t, 0, 4));
   const flashL = (t > 1.6 && t < 2.6 && Math.sin(t * 37) > .7) ? 1 : 0;
   return (<AbsoluteFill style={{ background: '#05070e' }}>
     <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>
@@ -103,10 +105,14 @@ export const Title: React.FC<ShotP & { ser?: string; name?: string }> = ({ t, se
         {[40, 90].map((dy, j) => <g key={'w' + j}><path d={`M-100,${160 + dy} Q240,${260 + dy} 480,${210 + dy} M600,${210 + dy} Q840,${260 + dy} 1180,${160 + dy}`} stroke="#3a4466" strokeWidth={3} fill="none" />
           {Array.from({ length: 7 }, (_, q) => { const x = 60 + q * 160; const on = x > front; return <circle key={q} cx={x} cy={200 + dy + Math.sin(q) * 14} r={on ? 7 : 5} fill={on ? '#ffcf6a' : '#2a3044'} opacity={on ? .7 + .3 * Math.sin(t * 6 + q) : 1} />; })}</g>)}
         {sweep > 0 && sweep < 1 && Array.from({ length: 6 }, (_, q) => <circle key={'sp' + q} cx={front + (q - 3) * 6} cy={260 + ((t * 900 + q * 70) % 140)} r={3} fill="#fff" />)}
-        <g clipPath="url(#litC)"><svg x={0} y={1080} width={1080} height={840} viewBox="0 0 1080 840"><CityView t={t} w={1080} h={840} /></svg></g>
+        <g clipPath="url(#litC)"><svg x={0} y={1080} width={1080} height={840} viewBox="0 0 1080 840"><CityView t={t} w={1080} h={840} dark={darkCity ? 1 : undefined} /></svg></g>
         <g clipPath="url(#offC)"><svg x={0} y={1080} width={1080} height={840} viewBox="0 0 1080 840"><CityView t={t} w={1080} h={840} dark={1} /></svg></g>
+        {darkCity && <rect x={0} y={1080} width={1080} height={840} fill="#03040a" opacity={.72} />}
         <text x={540} y={860} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={210} letterSpacing={-6} fill="url(#winP)" clipPath="url(#litC)">БЛЭК</text>
         <text x={540} y={1060} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={210} letterSpacing={-6} fill="url(#winP)" clipPath="url(#litC)">АУТ</text>
+        {dead > 0 && <><clipPath id="txtC"><text x={540} y={860} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={210} letterSpacing={-6}>БЛЭК</text><text x={540} y={1060} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={210} letterSpacing={-6}>АУТ</text></clipPath>
+          <g clipPath="url(#litC)"><g clipPath="url(#txtC)">{Array.from({ length: 42 * 16 }, (_, k) => { const i = k % 42, j = Math.floor(k / 42); const h = hsh(i, j); if (h > dead) return null;
+            const blink = h > dead * .8 && Math.sin(t * 23 + i * 3.1 + j) > .2; return <rect key={k} x={i * 26} y={690 + j * 30} width={26} height={30} fill={blink ? '#6b4a1a' : '#0d1018'} />; })}</g></g></>}
         <g clipPath="url(#offC)"><text x={540} y={860} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={210} letterSpacing={-6} fill="url(#winOff)" stroke="#e5383b" strokeWidth={3}>БЛЭК</text>
           <text x={540} y={1060} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={210} letterSpacing={-6} fill="url(#winOff)" stroke="#e5383b" strokeWidth={3}>АУТ</text></g>
         {sweep > 0 && sweep < 1 && <><rect x={front - 260} y={0} width={260} height={1920} fill="url(#frontG)" /><path d={`M${front},0 L${front},1920`} stroke="#fff" strokeWidth={4} />

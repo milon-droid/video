@@ -4,6 +4,7 @@ import React from 'react';
 import { AbsoluteFill, staticFile } from 'remotion';
 import { ShotP } from '../common2';
 import { ease, lerp, clamp, hash } from '../kit';
+import { Person, Who } from '../../s1/rig';
 
 // ── документы РК: паспорт — обложка цвета флага, золотой герб тиснением (gov.kz: «обложка цвета Государственного Флага… герб
 // золотистого цвета»), герб — настоящий SVG (public/kz/emblem.svg, Wikimedia, PD). Данные — выдуманные. ──
@@ -121,3 +122,22 @@ export const Battery: React.FC<{ p: number; T: number }> = ({ p, T }) => <div st
       <svg width={30} height={14}><rect x={1} y={1} width={24} height={12} rx={3} fill="none" stroke={dead ? '#777' : '#f4f1ea'} strokeWidth={1.6} /><rect x={26} y={4} width={3} height={6} rx={1} fill={dead ? '#777' : '#f4f1ea'} />
         <rect x={3} y={3} width={20 * v / 100} height={8} rx={1.5} fill={low ? '#ff4a3a' : v > 90 ? '#5aff7a' : '#f4f1ea'} /></svg>
       <span style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 21, color: dead ? '#777' : low ? '#ff6a5a' : '#f4f1ea' }}>{dead ? '✕' : `${v}%`}</span></div>; })}</div>;
+
+// ── P2 (разбор §4.10): «Аружан?!… Нет. Не она.» — стоп-кадр и сканер лиц: фото из чата против девушки в такси, СОВПАДЕНИЕ 23% ──
+export const FaceScan: React.FC<{ t: number }> = ({ t }) => {
+  if (t < 0 || t > 2.1) return null;
+  const inn = ease(t, 0, .18), out = 1 - ease(t, 1.85, 2.1), sc = ease(t, .25, 1.2), pct = Math.round(lerp(0, 23, ease(t, .35, 1.25))), res = ease(t, 1.25, 1.4);
+  const card = (x: number, who: Who, lab: string, col: string, seed: number) => <div style={{ position: 'absolute', left: x, top: 560, width: 400, height: 500, borderRadius: 18, overflow: 'hidden', background: '#11141c', border: `4px solid ${col}`, boxShadow: '0 20px 60px #000a' }}>
+    <svg viewBox="0 0 400 500" width={400} height={500}><Person who={who} x={200} y={40} s={1.15} t={seed} expr="neutral" look={[0, 0]} L={{ dark: .25 }} seed={seed} />
+      <rect y={lerp(0, 500, sc)} width={400} height={6} fill="#5be0ff" opacity={sc < 1 ? .9 : 0} />
+      {[[120, 300], [280, 300], [200, 380], [150, 440], [250, 440]].map(([px, py], i) => <circle key={i} cx={px} cy={py} r={6} fill="none" stroke="#5be0ff" strokeWidth={2} opacity={sc > i * .15 ? .9 : 0} />)}</svg>
+    <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '8px 0', background: '#000c', textAlign: 'center', fontFamily: 'JBM', fontWeight: 700, fontSize: 22, color: col }}>{lab}</div></div>;
+  return (<AbsoluteFill style={{ opacity: inn * out }}>
+    <AbsoluteFill style={{ background: 'rgba(4,8,16,.72)', backdropFilter: 'grayscale(1)' }} />
+    <div style={{ position: 'absolute', left: 0, right: 0, top: 470, textAlign: 'center', fontFamily: 'JBM', fontWeight: 800, fontSize: 30, letterSpacing: 4, color: '#5be0ff' }}>СКАНЕР ЛИЦ · ДИАС v1.0</div>
+    {card(70, 'aru', 'АРУЖАН · ФОТО ИЗ ЧАТА', '#5be0ff', 2)}{card(610, 'c3', 'ДЕВУШКА В ТАКСИ', '#ffb347', 9)}
+    <div style={{ position: 'absolute', left: 0, right: 0, top: 1100, textAlign: 'center' }}>
+      <div style={{ display: 'inline-block', padding: '12px 30px', borderRadius: 12, background: res > 0 ? '#e5383b' : '#1b2230', fontFamily: 'Unb', fontWeight: 900, fontSize: 58, color: '#fff' }}>СОВПАДЕНИЕ {pct}%</div>
+      <div style={{ marginTop: 14, fontFamily: 'JBM', fontWeight: 700, fontSize: 28, color: '#f4f1ea', opacity: res }}>ОБЩЕЕ: ДВА ГЛАЗА, ОДИН НОС</div></div>
+  </AbsoluteFill>);
+};

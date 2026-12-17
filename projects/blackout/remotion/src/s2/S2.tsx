@@ -96,6 +96,7 @@ const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVide
     {hud && <Hud t={T} clock={ck.clock} net={ck.net} flash={false} city={cur.info?.city} />}{/* 2026-12-17 (разбор): название города — один раз, в плашке времени; крупный титр убран (читался как студийная заставка) */}<MiniKz T={T} />{/* 2026-12-17 P1: флешбэк, детективный бит, штамп выбора, вставки сборов, батарея */}
     {VHS_IDS.includes(cur.id) && <Ex.Vhs t={T - (SHOTS as any[]).find(s => s.id === 'metro').a} T={T} />}
     {cur.id === 'lie' && <Ex.Clue2Min t={T - cur.a} />}
+    {cur.id === 'taxi' && <Ex.FaceScan t={T - VO_AT('dt1') - .45} />}
     {cur.id === 'decide' && T > VO_AT('d4') + 1.75 && T < VO_AT('d4') + 1.75 + 1.65 && <Ex.PackIns t={T - VO_AT('d4') - 1.75} />}
     {cur.id === 'decide' && <Ex.ChoiceStamp t={T - VO_AT('d4') - .25} />}
     {BATT_ON(T) && !KZ_ORDER.includes(cur.id) && cur.id !== 'wave' && <Ex.Battery p={(T - BATT_A()) / (BATT_B() - BATT_A())} T={T} />}{cur.info?.jump && (() => { const k = Math.min(1, (T - cur.a) / .25); return <div style={{ position: 'absolute', left: 44, top: 196, padding: '8px 18px', borderRadius: 10, background: 'rgba(255,198,90,.16)', border: '2px solid #ffc65a', color: '#ffc65a', fontFamily: 'JBM', fontWeight: 800, fontSize: 30, letterSpacing: 2, opacity: k, transform: `translateX(${(1 - k) * -40}px)` }}>{cur.info.jump}</div>; })()}

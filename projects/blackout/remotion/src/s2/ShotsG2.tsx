@@ -53,7 +53,7 @@ export const Grab: React.FC<ShotP> = ({ t, T }) => { const g = ease(t, 0, .25);
 // ── «ЭТО ЖЕ… ОН»: Нурсултан в свете фар узнаёт водителя ──
 export const Know: React.FC<ShotP> = ({ t, T }) => { const w = ease(t, 0, 1.6); const fl = .85 + .15 * Math.sin(t * 31);
   return (<AbsoluteFill>
-    <Close t={t} T={T} who="alish" expr="shock" look={[0, -.05]} s={2.45} y={640} push={.3} key2="kn" out ots={null} bgEl={<Loc3Bg t={t} />}
+    <Close t={t} T={T} who="alish" expr="shock" look={[0, -.05]} s={2.45} y={640} push={.02} key2="kn" out ots={null} bgEl={/* P2 (разбор §4.12): долли-зум — Алишер на месте, улица за ним «наезжает» */<g transform={`translate(540,760) scale(${lerp(1, 1.75, ease(t, .15, 1.5))}) translate(-540,-760)`}><Loc3Bg t={t} /></g>}
       arms={[{ hand: [-30, 300], pose: 'fist', hint: [-1, .5] }, { hand: [96, 545], pose: 'relaxed' }]} />
     <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 30%, rgba(255,246,220,.0) 20%, rgba(255,240,200,.55) 100%)', opacity: clamp(w * fl), mixBlendMode: 'screen' }} />
     <AbsoluteFill style={{ background: '#fff4dc', opacity: .1 + w * .25, mixBlendMode: 'soft-light' }} />
