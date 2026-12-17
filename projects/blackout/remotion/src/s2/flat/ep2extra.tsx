@@ -66,3 +66,58 @@ export const Knoll: React.FC<ShotP> = ({ t }) => { const z = 1 + .05 * ease(t, 0
       {it('pb', 860, 1380, -10, <PowerBank k={ease(t, 2.25, 2.5)} />)}{it('ky', 560, 1500, 0, <Keys />)}{it('tk', 560, 1240, -4 + last * 4, <g transform={`scale(${1 + last * .25})`}><Ticket /></g>)}
       <ellipse cx={540} cy={1000} rx={700} ry={900} fill="url(#knSpot)" /><defs><radialGradient id="knSpot"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".6" /></radialGradient></defs>
     </g></svg></AbsoluteFill>; };
+
+// ── флешбэк «по словам Нурсултана»: VHS — строки, шум, дрожь цвета, бирка и REC-таймкод (разбор §3.2, §9.2) ──
+export const Vhs: React.FC<{ t: number; T: number }> = ({ t, T }) => { const fr = Math.floor(T * 30); const jit = hash(fr) > .93 ? (hash(fr + 1) - .5) * 30 : 0; const k = Math.min(1, t / .2);
+  return <AbsoluteFill style={{ pointerEvents: 'none' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
+    <defs><pattern id="vhsL" width="4" height="6" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity=".22" /></pattern></defs>
+    <rect width={1080} height={1920} fill="url(#vhsL)" /><rect width={1080} height={1920} fill="#2a1a40" opacity={.12} style={{ mixBlendMode: 'screen' } as any} />
+    {Array.from({ length: 3 }, (_, i) => { const y = (hash(fr * 3 + i) * 1920); return <rect key={i} x={0} y={y} width={1080} height={3 + hash(i + fr) * 8} fill="#fff" opacity={.12} transform={`translate(${jit},0)`} />; })}
+    <rect x={0} y={(T * 220) % 2100 - 100} width={1080} height={60} fill="#fff" opacity={.05} />
+    <g opacity={k} transform="translate(60,1560)"><rect x={0} y={0} width={560} height={70} rx={8} fill="#000" opacity={.55} /><circle cx={34} cy={35} r={12} fill="#ff4a3a" opacity={fr % 30 < 18 ? 1 : .2} />
+      <text x={60} y={47} fontFamily="JBM" fontWeight={800} fontSize={32} letterSpacing={2} fill="#ff6a5a">ПО СЛОВАМ НУРСУЛТАНА</text></g>
+    <text x={1010} y={1630} textAnchor="end" fontFamily="JBM" fontWeight={800} fontSize={30} fill="#f4f1ea" opacity={.8 * k}>▶ PLAY  20:0{Math.min(3, Math.floor(t / 2.5) + 1)}</text>
+  </svg></AbsoluteFill>; };
+
+// ── детективный бит Алихана: время не сходится ──
+export const Clue2Min: React.FC<{ t: number }> = ({ t }) => { const a = ease(t, .3, .6), b = ease(t, .8, 1.1), c = ease(t, 1.3, 1.55);
+  const chip = (x: number, top: string, tm: string, k: number) => <g transform={`translate(${x},300)`} opacity={k}><rect x={-150} y={-60} width={300} height={130} rx={14} fill="#0a0e18" stroke="#5ac8ff" strokeWidth={3} opacity={.92} />
+    <text x={0} y={-18} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={26} letterSpacing={3} fill="#5ac8ff">{top}</text><text x={0} y={46} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={58} fill="#f4f1ea">{tm}</text></g>;
+  return <AbsoluteFill style={{ pointerEvents: 'none' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
+    {chip(250, 'ТОННЕЛЬ', '20:03', a)}{chip(830, 'У ДВЕРИ', '20:05', b)}
+    <line x1={400} y1={305} x2={400 + 280 * c} y2={305} stroke="#ff5a4a" strokeWidth={6} strokeDasharray="14 10" />
+    <g opacity={c} transform={`translate(540,420) rotate(-6) scale(${1 + (1 - c) * .6})`}><rect x={-150} y={-44} width={300} height={88} rx={10} fill="none" stroke="#ff5a4a" strokeWidth={7} /><text x={0} y={20} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={52} fill="#ff5a4a">2 МИН?</text></g>
+  </svg></AbsoluteFill>; };
+
+// ── штамп выбора зрителей S1 (число лайков не выдумываем — без цифры) ──
+export const ChoiceStamp: React.FC<{ t: number }> = ({ t }) => { if (t < 0 || t > 2.2) return null; const k = clamp(t / .14); const sc = lerp(2.2, 1, k); const fade = 1 - ease(t, 1.8, 2.2);
+  return <AbsoluteFill style={{ pointerEvents: 'none' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
+    <g transform={`translate(540,1560) rotate(-6) scale(${sc * .8})`} opacity={k * fade}><rect x={-400} y={-92} width={800} height={184} rx={18} fill="rgba(229,56,59,.12)" stroke="#e5383b" strokeWidth={10} />
+      <rect x={-384} y={-76} width={768} height={152} rx={12} fill="none" stroke="#e5383b" strokeWidth={3} />
+      <text x={0} y={-14} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={42} letterSpacing={4} fill="#e5383b">ВЫ ВЫБРАЛИ:</text>
+      <text x={0} y={62} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={78} letterSpacing={8} fill="#e5383b">ИДТИ</text></g>
+    {t < .2 && <rect width={1080} height={1920} fill="#fff" opacity={(1 - t / .2) * .25} />}</svg></AbsoluteFill>; };
+
+// ── вставки сборов (по 0,5 с): молния пуховика, щелчок фонаря, ключ в замке — без рук, крупно предмет ──
+export const PackIns: React.FC<{ t: number }> = ({ t }) => { const i = Math.min(2, Math.floor(t / .55)); const k = (t - i * .55) / .55;
+  return <AbsoluteFill style={{ background: '#0a0a0e' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}><g transform={`translate(540,960) scale(${1 + k * .06}) translate(-540,-960)`}>
+    {i === 0 && <g>{/* молния пуховика едет вверх */}<rect width={1080} height={1920} fill="#14161c" />{Array.from({ length: 9 }, (_, j) => <path key={j} d={`M0,${200 + j * 200} Q540,${240 + j * 200} 1080,${200 + j * 200}`} stroke="#22252e" strokeWidth={30} fill="none" />)}
+      {Array.from({ length: 40 }, (_, j) => { const y = 1920 - j * 50; const closed = y > lerp(1500, 300, ease(k, 0, .9)); return <g key={j}><rect x={closed ? 526 : 500 - (1 - y / 1920) * 30} y={y} width={22} height={22} fill="#8a8c94" /><rect x={closed ? 532 : 558 + (1 - y / 1920) * 30} y={y + 25} width={22} height={22} fill="#8a8c94" /></g>; })}
+      <g transform={`translate(540,${lerp(1500, 300, ease(k, 0, .9))})`}><rect x={-40} y={-40} width={80} height={110} rx={12} fill="#c8a040" /><rect x={-16} y={60} width={32} height={90} rx={10} fill="#c8a040" /><rect x={-40} y={-40} width={80} height={20} fill="#fff" opacity={.3} /></g></g>}
+    {i === 1 && <g>{/* фонарь: щелчок — луч */}<rect width={1080} height={1920} fill="#08090c" />{k > .3 && <path d="M540,900 L-200,-100 L1280,-100Z" fill="#fff6d8" opacity={.22} />}
+      <g transform="translate(540,1200) rotate(0)"><rect x={-70} y={-300} width={140} height={600} rx={30} fill="#2a2c32" /><rect x={-90} y={-360} width={180} height={90} rx={20} fill="#3a3c44" /><ellipse cx={0} cy={-360} rx={80} ry={22} fill={k > .3 ? '#fffbe8' : '#4a4c54'} />
+        <rect x={-26} y={-60} width={52} height={70} rx={10} fill={k > .3 ? '#5aff7a' : '#c8302a'} transform={`translate(0,${k > .3 ? 6 : 0})`} /></g></g>}
+    {i === 2 && <g>{/* ключ в замке поворачивается, брелок оранжевый */}<rect width={1080} height={1920} fill="#3a2a1e" /><rect x={240} y={500} width={600} height={900} rx={30} fill="#b8bcc4" /><rect x={240} y={500} width={600} height={60} rx={30} fill="#fff" opacity={.3} />
+      <circle cx={540} cy={950} r={110} fill="#8a8e96" /><g transform={`rotate(${lerp(0, 90, ease(k, .2, .7))} 540 950)`}><rect x={520} y={700} width={40} height={250} rx={8} fill="#d8dce4" /><circle cx={540} cy={690} r={60} fill="#c8ccd4" />
+        <g transform="translate(540,600) rotate(-15)"><rect x={-60} y={-150} width={120} height={160} rx={26} fill="#f07a1a" /><text x={0} y={-50} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={36} fill="#5a2a08">16</text></g></g></g>}
+  </g></svg></AbsoluteFill>; };
+
+// ── батарея у каждого (разбор §9.1): падает по ходу серии, у Беки умирает; у Нурсултана подозрительно 100% (пауэрбанк) ──
+export const BATT: [string, string, number, number][] = [['ДИАС', '#ffd84a', 31, 9], ['БЕКА', '#ffa05a', 12, 0], ['АЛИХАН', '#5ac8ff', 54, 38], ['НУРСУЛТАН', '#ff6a5a', 100, 100]];
+export const Battery: React.FC<{ p: number; T: number }> = ({ p, T }) => <div style={{ position: 'absolute', left: 30, top: 228, display: 'flex', gap: 8, flexWrap: 'wrap', width: 1000 }}>
+  {BATT.map(([n, c, a, b]) => { const v = Math.round(lerp(a, b, clamp(p))); const dead = v <= 0; const low = v < 15 && !dead;
+    return <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 8, background: 'rgba(8,10,18,.62)', border: `1.5px solid ${dead ? '#555' : c}`, opacity: dead && Math.floor(T * 4) % 2 ? .5 : 1 }}>
+      <span style={{ fontFamily: 'Mont', fontWeight: 800, fontSize: 21, letterSpacing: 1, color: dead ? '#777' : c }}>{n}</span>
+      <svg width={30} height={14}><rect x={1} y={1} width={24} height={12} rx={3} fill="none" stroke={dead ? '#777' : '#f4f1ea'} strokeWidth={1.6} /><rect x={26} y={4} width={3} height={6} rx={1} fill={dead ? '#777' : '#f4f1ea'} />
+        <rect x={3} y={3} width={20 * v / 100} height={8} rx={1.5} fill={low ? '#ff4a3a' : v > 90 ? '#5aff7a' : '#f4f1ea'} /></svg>
+      <span style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 21, color: dead ? '#777' : low ? '#ff6a5a' : '#f4f1ea' }}>{dead ? '✕' : `${v}%`}</span></div>; })}</div>;

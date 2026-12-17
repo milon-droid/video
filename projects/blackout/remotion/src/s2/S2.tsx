@@ -5,7 +5,7 @@ import * as Kz from './flat/kzcities';
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import '../fonts';
-import { SHOTS, CAPS, DUR, clockAt, mouth } from './timeline.mjs';
+import { SHOTS, CAPS, DUR, clockAt, mouth, VO_AT } from './timeline.mjs';
 import { LIP } from '../s1/rig';
 import { Captions, Hud, Post, BottomShade } from '../s1/ui';
 import * as A from './ShotsA2';
@@ -53,6 +53,9 @@ const KZC: Record<string, [number, number][]> = { kzA: [[896, 458]], kzAst: [[80
 const KZ_ORDER = ['kzW', 'kzBaik', 'kzTur', 'term', 'kzPay', 'kzAst', 'kzKar', 'kzPav']; // 2026-12-17: с запада на восток, как шла тьма
 const KZ_LAST = KZ_ORDER[KZ_ORDER.length - 1];
 const KZ_OFF: Record<string, number> = { kzAst: .15, term: C3.SHOP2_OFF, kzPav: C3.PAV2_OFF, kzPay: 99, kzBaik: C3.BK.OFF, kzTur: C3.TY.OFF, kzKar: Kz.LIFT_CUTS[5] + Kz.LIFT_OFF, kzW: .05 };
+const VHS_IDS = ['metro', 'mreact', 'mdark', 'tunnel', 'tfeet'];
+const shotAt = (id: string) => (SHOTS as any[]).find(s => s.id === id); const BATT_A = () => shotAt('decide').a, BATT_B = () => shotAt('freeze').b;
+const BATT_ON = (T: number) => T >= BATT_A() && T < BATT_B();
 const MiniKz: React.FC<{ T: number }> = ({ T }) => { const sh = (SHOTS as any[]); const at = (id: string) => sh.find(s => s.id === id);
   const cur = sh.find(s => T >= s.a && T < s.b); if (!cur || !KZ_ORDER.includes(cur.id)) return null; const ci = KZ_ORDER.indexOf(cur.id); const lt = T - cur.a;
   const zi = 0; /* 2026-12-17: после городов — отдельная карта-волна (C3.KzWave), зум в Алматы не нужен */ const S0 = .36, ax = KZC.kzA[0][0], ay = KZC.kzA[0][1];
@@ -90,7 +93,12 @@ const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVide
   return (<AbsoluteFill>{!['title', 'end', 'cta', 'white', 'phone', 'tour'].includes(cur.id) && <BottomShade />}{/* 2026-12-17 (разбор §7): после 20:03 светят только телефоны, фонари, луна, аварийки — края кадра в темноте, свет в центре от источника */}
     {cur.info?.dark && <AbsoluteFill style={{ background: `radial-gradient(ellipse 62% 46% at 50% 42%, rgba(0,0,0,0) 0%, rgba(2,3,8,${cur.info.dark * .55}) 55%, rgba(2,3,8,${cur.info.dark}) 100%)` }} />}
     {cur.id === 'busin' && <AbsoluteFill style={{ background: 'rgba(255,170,80,.10)', mixBlendMode: 'multiply', opacity: .9 }}><AbsoluteFill style={{ background: '#05060c', opacity: (Math.sin(T * 23) > .82 || Math.sin(T * 7.3) > .96) ? .35 : .12 }} /></AbsoluteFill>}
-    {hud && <Hud t={T} clock={ck.clock} net={ck.net} flash={false} city={cur.info?.city} />}{/* 2026-12-17 (разбор): название города — один раз, в плашке времени; крупный титр убран (читался как студийная заставка) */}<MiniKz T={T} />{cur.info?.jump && (() => { const k = Math.min(1, (T - cur.a) / .25); return <div style={{ position: 'absolute', left: 44, top: 196, padding: '8px 18px', borderRadius: 10, background: 'rgba(255,198,90,.16)', border: '2px solid #ffc65a', color: '#ffc65a', fontFamily: 'JBM', fontWeight: 800, fontSize: 30, letterSpacing: 2, opacity: k, transform: `translateX(${(1 - k) * -40}px)` }}>{cur.info.jump}</div>; })()}
+    {hud && <Hud t={T} clock={ck.clock} net={ck.net} flash={false} city={cur.info?.city} />}{/* 2026-12-17 (разбор): название города — один раз, в плашке времени; крупный титр убран (читался как студийная заставка) */}<MiniKz T={T} />{/* 2026-12-17 P1: флешбэк, детективный бит, штамп выбора, вставки сборов, батарея */}
+    {VHS_IDS.includes(cur.id) && <Ex.Vhs t={T - (SHOTS as any[]).find(s => s.id === 'metro').a} T={T} />}
+    {cur.id === 'lie' && <Ex.Clue2Min t={T - cur.a} />}
+    {cur.id === 'decide' && T > VO_AT('d4') + 1.75 && T < VO_AT('d4') + 1.75 + 1.65 && <Ex.PackIns t={T - VO_AT('d4') - 1.75} />}
+    {cur.id === 'decide' && <Ex.ChoiceStamp t={T - VO_AT('d4') - .25} />}
+    {BATT_ON(T) && !KZ_ORDER.includes(cur.id) && cur.id !== 'wave' && <Ex.Battery p={(T - BATT_A()) / (BATT_B() - BATT_A())} T={T} />}{cur.info?.jump && (() => { const k = Math.min(1, (T - cur.a) / .25); return <div style={{ position: 'absolute', left: 44, top: 196, padding: '8px 18px', borderRadius: 10, background: 'rgba(255,198,90,.16)', border: '2px solid #ffc65a', color: '#ffc65a', fontFamily: 'JBM', fontWeight: 800, fontSize: 30, letterSpacing: 2, opacity: k, transform: `translateX(${(1 - k) * -40}px)` }}>{cur.info.jump}</div>; })()}
     {cur.info?.street && <C.StreetSign k={cur.info.street} t={T - cur.a} />}
     {cur.info?.route && ROUTE_K[cur.id] && <RouteWidget k={ROUTE_K[cur.id][0] + (ROUTE_K[cur.id][1] - ROUTE_K[cur.id][0]) * Math.min(1, (T - cur.a) / (cur.b - cur.a))} t={T - cur.a} />}
     {TRANS[cur.id] && T - cur.a < .2 && <Trans kind={TRANS[cur.id]} k={(T - cur.a) / .2} />}
