@@ -147,16 +147,20 @@ export const KBTU: React.FC<{ c: Cam; sd: number; z0: number }> = ({ c, sd, z0 }
   return <g>{boxF(c, [x0, x1, -H, 0, z0, z0 + L], '#9a968e', 'kb')}{boxF(c, [x0 - 60, x1 + 60, -H - 120, -H, z0 - 60, z0 + L + 60], '#a8a49a', 'kbc')}{cols}
     {/* площадь перед ним: светлый гранит, фонари */}<path d={Q(c, [[sd * (WALK + 50), 0, z0 - 1500], [xi, 0, z0 - 1500], [xi, 0, z0 + L + 1500], [sd * (WALK + 50), 0, z0 + L + 1500]])} fill="#3a3a40" /></g>; };
 // ель (вместо вырубленных в 2010–11 лиственных — на Назарбаева сажали ели)
-export const fir = (c: Cam, X: number, Z: number, seed: number, H = 800): Item | null => { if (Z < c.z + 900) return null; const p = P(c); const [x, y, k] = p(X, 0, Z); const hw = 230 * k * H / 800;
-  return { z: Z, el: <g key={'fr' + seed}><rect x={x - 8 * k} y={y - 80 * k} width={16 * k} height={80 * k} fill="#1a1410" />
-    {[0, 1, 2, 3, 4].map(i => { const yb = y - (60 + i * 140) * k * H / 800, yt = yb - 260 * k * H / 800, w = hw * (1 - i * .17); return <path key={i} d={`M${x - w},${yb} L${x},${yt} L${x + w},${yb}Z`} fill={['#0e2018', '#12261c', '#0e2018', '#142a1e', '#10241a'][(i + seed) % 5]} />; })}
-    <path d={`M${x},${y - 860 * k * H / 800} L${x + hw},${y - 60 * k * H / 800} L${x},${y - 60 * k * H / 800}Z`} fill="#000" opacity={.25} /></g> }; };
+export const fir = (c: Cam, X: number, Z: number, seed: number, H = 620): Item | null => { if (Z < c.z + 900) return null; const p = P(c); const [x, y, k] = p(X, 0, Z); const u = k * H / 800;
+  const tiers = 7; const bough = (i: number) => { const yb = y - (70 + i * 100) * u, w = 210 * u * (1 - i / (tiers + 1.5)), hh = 150 * u; const n = 5; const pts: string[] = [`${x - w},${yb}`];
+    for (let j = 1; j < n; j++) { const a = j / n; pts.push(`${x - w + a * w},${yb - a * hh + (j % 2 ? 10 : -6) * u + (r(seed + i * 9 + j) - .5) * 14 * u}`); }
+    pts.push(`${x},${yb - hh}`); for (let j = n - 1; j >= 1; j--) { const a = j / n; pts.push(`${x + w - a * w},${yb - a * hh + (j % 2 ? 10 : -6) * u + (r(seed + i * 7 + j) - .5) * 14 * u}`); } pts.push(`${x + w},${yb}`);
+    pts.push(`${x + w * .5},${yb - 14 * u}`, `${x},${yb + 6 * u}`, `${x - w * .5},${yb - 14 * u}`); return 'M' + pts.join(' L') + 'Z'; };
+  return { z: Z, el: <g key={'fr' + seed}><rect x={x - 7 * k} y={y - 90 * u} width={14 * k} height={90 * u} fill="#1a1410" />
+    {Array.from({ length: tiers }, (_, i) => <g key={i}><path d={bough(i)} fill={['#0f2219', '#132a1f', '#10251b'][(i + seed) % 3]} /><path d={bough(i)} fill="#9ab0d8" opacity={.06} transform={`translate(${-6 * u},${-4 * u})`} /></g>)}
+    <path d={`M${x},${y - (70 + tiers * 100) * u} L${x},${y - 60 * u}`} stroke="#0a1610" strokeWidth={3 * u} /></g> }; };
 
 // общий набор улицы: земля, раскоп LRT, фасады, деревья, фонари, провода; extra — машины/люди этой сцены
 export const World2: React.FC<{ c: Cam; t: number; extra: (Item | null)[]; pit?: boolean; cross?: [number, number]; zebra?: [number, number]; badge?: number; tlight?: boolean; stalin?: boolean; wires?: boolean; kps?: number; aryk?: boolean }> =
   ({ c, t, extra, pit = true, cross = [3000, 5000], zebra = [2400, 2900], tlight = true, stalin, wires = true, kps = pit ? -1 : 0, aryk = !!stalin }) => { const p = P(c); const ZF = 60000; const KZ = cross[1] + 100;
   const items: (Item | null)[] = [...extra];
-  for (let z = 300; z < 30000; z += 1100) { if (z > cross[0] - 300 && z < cross[1] + 300) continue; items.push(tree(c, -ROAD - 350, z + 200, t, 200 + z / 100, stalin ? 1300 : 950, !stalin && (z / 1100) % 4 === 2)); items.push(tree(c, ROAD + 350, z + 700, t, 300 + z / 100, stalin ? 1250 : 900)); if (stalin) { items.push(fir(c, -ROAD - 650, z + 750, z / 100)); if ((z / 1100) % 2 === 1) items.push(fir(c, ROAD + 650, z + 250, z / 100 + 7, 700)); } }
+  for (let z = 300; z < 30000; z += 1100) { if (z > cross[0] - 300 && z < cross[1] + 300) continue; items.push(tree(c, -ROAD - 350, z + 200, t, 200 + z / 100, stalin ? 1300 : 950, !stalin && (z / 1100) % 4 === 2)); items.push(tree(c, ROAD + 350, z + 700, t, 300 + z / 100, stalin ? 1250 : 900)); if (stalin && (z / 1100) % 2 === 1) { items.push(fir(c, -ROAD - 700, z + 750, z / 100)); if ((z / 1100) % 4 === 3) items.push(fir(c, ROAD + 700, z + 250, z / 100 + 7, 560)); } }
   for (let z = 800; z < 30000; z += 3300) { if (z > cross[0] - 300 && z < cross[1] + 300) continue; items.push(lamp(c, -ROAD - 120, z)); items.push(lamp(c, ROAD + 120, z + 1600)); }
   // светофор — один, на мачте у перекрёстка, все секции тёмные
   if (tlight) { const Z = cross[0] - 200, X = ROAD + 200; if (Z > c.z + 100) { const [x, y, k] = p(X, 0, Z), [, yt] = p(X, -620, Z); const [xa] = p(X - 900, -620, Z);
@@ -166,7 +170,7 @@ export const World2: React.FC<{ c: Cam; t: number; extra: (Item | null)[]; pit?:
   const fac: React.ReactNode[] = []; let zz = 0; for (let i = 0; zz < 34000; i++) { const len = 2400 + r(i) * 2600; const z0 = zz, z1 = zz + len; zz = z1 + 120;
     if (z1 > cross[0] && z0 < cross[1]) { zz = cross[1] + 100; continue; }
     [-1, 1].forEach(sd => { if (kps && sd === kps && z1 > KZ && z0 < KZ + 28000) return; fac.push(<Facade key={i + '-' + sd} c={c} x={sd * (WALK + 50)} z0={z0} z1={z1} h={stalin ? 1500 + r(i + sd) * 300 : (r(i * 3 + sd) > .5 ? 2900 : 1700) + r(i + sd * 7) * 600} col={(stalin ? STALIN_COLS : STREET_COLS)[(i * 2 + (sd > 0 ? 1 : 0)) % STREET_COLS.length]} seed={i * 2 + sd} t={t} shop={i % 2 ? (stalin ? SIGNS[(i + (sd > 0 ? 3 : 0)) % SIGNS.length] : 'x') : undefined} stalin={stalin} />); }); }
-  if (kps) { fac.push(<KBTU key="kbtu" c={c} sd={kps} z0={KZ + 15500} />); fac.push(<Facade key="kps" c={c} x={kps * (WALK + 50)} z0={KZ + 1150} z1={KZ + 13000} h={1700} col={PINK} seed={77} t={t} stalin trim={WHITE} shop="x" />); }
+  if (kps) { fac.push(<KBTU key="kbtu" c={c} sd={kps} z0={KZ + 15500} />); fac.push(<Facade key="kps" c={c} x={kps * (WALK + 50)} z0={KZ} z1={KZ + 11850} h={1700} col={PINK} seed={77} t={t} stalin trim={WHITE} shop="x" />); }
   const horizon = c.cy ?? 960;
   return <g>
     <g transform={`translate(0,${horizon - 1100})`}><Sky2 t={t} h={1100} moon={[880, 330]} /></g>
@@ -199,7 +203,7 @@ export const World2: React.FC<{ c: Cam; t: number; extra: (Item | null)[]; pit?:
       <defs><pattern id="fenceMesh" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0,0 L10,10 M10,0 L0,10" stroke="#ffb060" strokeWidth=".8" opacity=".6" /></pattern></defs></g>}
     {/* фасады дальше → ближе */}
     {[...fac].reverse()}
-    {kps ? <Kazpotreb c={c} sd={kps} zc={KZ} /> : null}
+    {kps ? <Kazpotreb c={c} sd={kps} zc={KZ + 11850} /> : null}
     {L.map(it => it.el)}
     {wires && [-700, -650, 650, 700].map(x => { const [a, b] = p(x, -680, c.z + 200), [cx2, cy2] = p(x, -680, ZF); return <line key={'w' + x} x1={a} y1={b} x2={cx2} y2={cy2} stroke="#0a0c12" strokeWidth={2} />; })}
     <rect x={-200} y={horizon - 300} width={1480} height={420} fill="url(#hz2)" />
@@ -313,4 +317,4 @@ import { FDefs } from './street';
 import { C2Defs } from './street2';
 export const Loc3Bg: React.FC<{ t: number }> = ({ t }) => { const c: Cam = { x: -1300, y: -160, z: 2600, f: 1100, cx: 540, cy: 900 };
   return <g><FDefs /><C2Defs /><g style={{ filter: 'blur(10px)' }}><W3 c={c} t={t} extra={[]} /></g>
-    <circle cx={430} cy={900} r={420 + t * 120} fill="url(#fWarm)" opacity={.9} /><circle cx={650} cy={900} r={420 + t * 120} fill="url(#fWarm)" opacity={.9} /></g>; };
+    <circle cx={430} cy={900} r={300 + t * 90} fill="url(#fWarm)" opacity={.7} /><circle cx={650} cy={900} r={300 + t * 90} fill="url(#fWarm)" opacity={.7} /></g>; };

@@ -56,6 +56,15 @@ export const L3Pov: React.FC<ShotP> = ({ t }) => { const c: Cam = { x: -1700, y:
   return <Shot t={t} id="l3pv"><W3 c={c} t={t} extra={ex} />
     <circle cx={-80} cy={1000} r={520} fill="url(#fWarm)" opacity={.5 + .4 * ease(t, 0, 3)} style={{ mixBlendMode: 'screen' } as any} /></Shot>; };
 
+// v25 «run»: кран над Назарбаева — наши бегут поперёк к девочке, вдали растут фары КамАЗа (предвестие), камера опускается
+export const Run25: React.FC<ShotP> = ({ t }) => { const k = Math.min(1, t / 1.9); const c: Cam = { x: lerp(-450, -750, k), y: lerp(-1150, -1000, k), z: lerp(1800, 1950, k), f: 1100, cx: 540, cy: lerp(420, 480, k) };
+  const ex: (Item | null)[] = [kidW(c, -ROAD - 280, 3300, t, true), glowKamaz(c, lerp(14000, 10500, k)), ...cars3(c, t, 15000),
+    ...heroesW(c, t, [[lerp(500, -800, k), 3100], [lerp(700, -600, k), 3250], [lerp(350, -950, k), 3350], [lerp(850, -450, k), 3200]], { walk: 1.8, look: [-.6, 0] })];
+  return <Shot t={t} id="ru25"><W3 c={c} t={t} extra={ex} /></Shot>; };
+// v25 «tolebi»: плоский установочный по фото 2026 — медленный наезд
+import { TolebiFlat } from './flat25';
+export const Tolebi25: React.FC<ShotP> = ({ t }) => { const z = 1 + .05 * Math.min(1, t / 2.2); return <Shot t={t} id="tb25" hh={2}><g transform={`translate(540,1100) scale(${z}) translate(-540,-1100)`}><TolebiFlat t={t} /></g></Shot>; };
+
 // раскадровка: кадр N (по секундам) — панель N
 const PANELS: [React.FC<ShotP>, number][] = [[L2Drone, 1.2], [L2Spire, 1], [L2Long, 1], [L3Est, 1], [L3Aryk, 1], [L3Top, 1.5], [L3Pov, 2.4]];
 export const SB25: React.FC = () => { const f = useCurrentFrame(); const i = Math.floor(f / 30); const [C, t] = PANELS[Math.min(i, PANELS.length - 1)];

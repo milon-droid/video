@@ -56,7 +56,7 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6
 </g>
       {/* v24: Байтерек по фото — белый ствол из тонких стоек, вверху «крона»-чаша из расходящихся лучей, в ней золотой стеклянный шар;
           света нет, но шар ловит луну. Стоит отдельно на бульваре, выше окружающих домов */}
-      <g transform="translate(150,1400)">
+      <g transform="translate(200,1400) scale(1.45)">
         <path d="M-26,0 L-9,-330 L9,-330 L26,0Z" fill="#d8dce4" /><path d="M0,0 L0,-330 L9,-330 L26,0Z" fill="#9aa2b4" />
         {Array.from({ length: 6 }, (_, i) => <line key={i} x1={-22 + i * 9} y1={0} x2={-8 + i * 3.2} y2={-330} stroke="#7a8296" strokeWidth={1.2} />)}
         {Array.from({ length: 11 }, (_, i) => { const a = -Math.PI / 2 + (i - 5) * .16; return <path key={i} d={`M0,-322 Q${Math.cos(a) * 30},${-350 + Math.sin(a) * 6} ${Math.cos(a) * 62},${-318 + Math.sin(a) * 110}`} stroke="#e4e8f0" strokeWidth={4} fill="none" />; })}

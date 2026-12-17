@@ -105,7 +105,7 @@ export const SPEC = [
   ['street', 3.0, [], [[0, 'crowd3', .5, { dur: 3.2 }], [.1, 'steps', .4, { dur: 2.2 }], [.2, 'murmur', .45, { dur: 3 }], [1.4, 'horn', .2, { dur: .5 }]], { clock: '20:10', net: 0 }],
   ['probA', 2.0, [['st1', .2]], [[0, 'crowd3', .35, { dur: 2.6 }], [.1, 'murmur', .3, { dur: 2.4 }]], { clock: '20:10', net: 0 }],
   ['probB', 2.0, [['st2', .15]], [[0, 'crowd3', .35, { dur: 2.6 }], [.4, 'horn', .15, { dur: .4 }]], { clock: '20:10', net: 0 }],
-  ['bus', 2.4, [], [[0, 'crowd3', .45, { dur: 2.6 }], [.1, 'hornLong', .25, { dur: .6 }], [.5, 'run', .45, { dur: 1.6 }]], { clock: '20:11', net: 0 }],
+  ['bus', 2.4, [], [[0, 'crowd3', .4, { dur: 2.6 }], [.1, 'busAir', .5, { dur: 2.4 }], [.5, 'run', .3, { dur: 1.6 }]], { clock: '20:11', net: 0 }],
   ['busin', 2.0, [['cd', .75]], [[0, 'murmur', .4, { dur: 3.4 }], [.45, 'terminal', .5], [.65, 'beep', .45, { dur: .35 }]], { clock: '20:11', net: 0 }],
   ['rise', 2.2, [['n6', .2]], [[0, 'crowd3', .4, { dur: 2.8 }], [0, 'whoosh-fast-soft', .25], [2.3, 'whoosh-fast-soft', .3]], { clock: '20:11', net: 0 }],
   ['kzAst', 4.4, [['wsh', .3]], [[0, 'wind', .35, { dur: 3.6 }], [.2, 'creak', .3], [.1, 'chain', .45, { dur: 2.4 }], [2.3, 'whoosh-fast-soft', .3]], { clock: '20:10', net: 0, city: 'АСТАНА' }],
@@ -115,13 +115,15 @@ export const SPEC = [
   ['kzKar', 13.3, [['sm1', 3.35], ['tm1', 5.1], ['sm2', 6.15]], [] /* звук сцены — свой микс scripts/lift500-audio.py */, { clock: '20:10', net: 0, city: 'ҚАРАҒАНДЫ' }],
   ['kzW', 1.6, [], [[0, 'digital-static', .5], [.6, 'digital-static', .45], [1.1, 'digital-corrupt', .35]], { clock: '20:10', net: 0, city: 'ЗАПАД' }],
   ['map1', 2.8, [], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:12', net: 0 }],
+  // v25: установочный — Толе би у Назарбаева по фото 2026: раскоп LRT пустой (ночью не работают), сетка звенит на ветру, автобусы стоят
+  ['tolebi', 2.0, [], [[0, 'night', .5, { dur: 2.4 }], [0, 'busIdle', .45, { dur: 2.2 }], [.2, 'fence', .4, { dur: 2.0 }], [.9, 'horn', .18, { dur: .5 }], [0, 'whoosh-fast-soft', .2]], { clock: '20:13', net: 0 }],
   ['cross', 2.0, [['m1', .7], ['b3', AF('m1', .15)]], [[0, 'crowd', .45, { dur: 4.5 }], [.1, 'screech', .5], [.3, 'hornLong', .55, { dur: 1.0 }]], { clock: '20:14', net: 0 }],
   ['taxi', 4.2, [['dt1', .25], ['a4', AF('dt1', 1.0)]], [[0, 'crowd', .3, { dur: 6.0 }], [3.6, 'wind', .3, { dur: 2.4 }], [4.3, 'horn', .3, { dur: .5 }], [5.0, 'hornLong', .25, { dur: .7 }], [.1, 'horn', .3, { dur: .5 }], [1.6, 'whoosh-fast-soft', .3], [1.8, 'hornLong', .4, { dur: 1.0 }], [2.4, 'horn', .35, { dur: .5 }], [2.9, 'horn', .3, { dur: .4 }], [3.4, 'hornLong', .3, { dur: .8 }]], { clock: '20:16', net: 0 }],
   ['map3', 2.6, [], [[0, 'crowd', .22, { dur: 2.8 }], [0, 'wind', .3, { dur: 2.8 }], [.3, 'horn', .15, { dur: .4 }], [1.6, 'kidCry', .25, { dur: 1.0 }], [0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:40', net: 0 }],
-  ['runner', 3.0, [['kid', .2], ['b6', AF('kid', .2)]], [[0, 'crowd', .25, { dur: 3.2 }], [.1, 'kidCry', .8, { dur: 2.6 }]], { clock: '20:42', net: 0 }],
-  ['run', 1.6, [['a11', .1]], [[0, 'run', .8, { dur: 1.8 }], [.2, 'horn', .25, { dur: .5 }]], { clock: '20:42', net: 0 }],
-  ['truck', 3.0, [], [[0, 'truck', .8, { dur: 3.4 }], [.3, 'crash2', .7], [.9, 'truckHorn', .5, { dur: 2.2 }], [1.4, 'crash', .5], [1.8, 'crowdScream', .5, { dur: 1.6 }]], { clock: '20:42', net: 0 }],
-  ['cab', 2.8, [], [[0, 'truck', .7, { dur: 3 }], [0, 'bsb-heartbeat-fast', .55, { dur: 3 }], [.4, 'pedal', .6], [1.0, 'pedal', .6], [.3, 'beep', .4, { dur: 2.4 }]], { clock: '20:42', net: 0 }],
+  ['runner', 3.0, [['kid', .2], ['b6', AF('kid', .2)]], [[0, 'night', .4, { dur: 3.2 }], [0, 'crowd', .12, { dur: 3.2 }], [.1, 'kidCry', .8, { dur: 2.6 }]], { clock: '20:42', net: 0 }],
+  ['run', 1.6, [['a11', .1]], [[0, 'run', .8, { dur: 1.8 }], [0, 'truck', .35, { dur: 1.8, off: -2.6 }], [.2, 'horn', .2, { dur: .5 }]], { clock: '20:42', net: 0 }],
+  ['truck', 3.0, [], [[0, 'truck', .9, { dur: 3.4 }], [.9, 'truckHorn', .5, { dur: 2.0 }], [1.1, 'skid', .7, { dur: 2.0 }], [1.6, 'truckBrake', .5, { dur: 1.4 }], [2.2, 'crash2', .45], [1.8, 'crowdScream', .45, { dur: 1.4 }]], { clock: '20:42', net: 0 }],
+  ['cab', 2.8, [], [[0, 'truck', .6, { dur: 3, off: 1.2 }], [0, 'bsb-heartbeat-fast', .55, { dur: 3 }], [.4, 'pedal', .6], [.45, 'airHiss', .6], [1.0, 'pedal', .6], [1.05, 'airHiss', .5], [1.5, 'skid', .4, { dur: 1.3 }]], { clock: '20:42', net: 0 }],
   ['know', 1.6, [['al11', .3]], [[0, 'truck', .6, { dur: 1.8 }], [0, 'bsb-heartbeat-fast', .5, { dur: 1.8 }]], { clock: '20:42', net: 0 }],
   ['freeze', 2.0, [['b5', .4]], [[0, 'truckHorn', .8, { dur: 2.4 }], [0, 'truck', .8, { dur: 2.4 }]], { clock: '20:42', net: 0 }],
   ['white', 1.2, [], [[0, 'impact-deep-hard', .5]], { clock: null }],
@@ -187,7 +189,12 @@ export const S2 = { // [файл, с какой секунды, длина, ус
   toyPlay: ['toy-playback.wav', 0, 3, 1], toyReal: ['toy-real-voice.wav', 0, 3.3, 1], // 2026-12-15 той: фонограмма и живой голос (CC0, CREDITS.md)
   // v8 (разбор п.28/29/32): разные толпы и аварии вместо одной записи 11 раз; машины на Абая; цепь люльки
   crowd2: ['140802-london-oxfordstside-r-b855dc.mp3', 20, 4, 1.5], crowd3: ['s30-05-crowd-in-a-speakeasy-during-a-raid-264984.mp3', 6, 4, 1.0],
-  carPass: ['car-passing-by-32ddca.mp3', .8, 3.5, 1.3], crash2: ['s36-08-car-crash-metal-sweetener-47a669.mp3', 0, 2.2, 1.0], chain: ['chain-d13c2e.mp3', 1, 2.4, 1.1] };
+  carPass: ['car-passing-by-32ddca.mp3', .8, 3.5, 1.3], crash2: ['s36-08-car-crash-metal-sweetener-47a669.mp3', 0, 2.2, 1.0], chain: ['chain-d13c2e.mp3', 1, 2.4, 1.1],
+  // v25 (2026-12-17, разбор звука): вместо подмен — настоящие записи (CC0, CREDITS.md): КамАЗ, пневмотормоз, визг шин, бег группы, отказ карты, сетка на ветру
+  truck: ['truck-trailer-pass-583300.mp3', 6.2, 3.4, 3.2], truckBrake: ['truck-brakes-192170.mp3', 0, 2.5, .9], skid: ['tire-squeal-71738.mp3', 5.6, 2.6, .8],
+  airHiss: ['air-brake-801435.mp3', .8, 1.4, 1.6], busAir: ['bus-air-release-idle-454420.mp3', 0, 2.6, .9], busIdle: ['bus-air-release-idle-454420.mp3', 12, 4, 1.2],
+  run: ['group-running-832004.mp3', 2.6, 2.6, 2.2], fence: ['fence-rattle-189220.mp3', 1.8, 6, 1.6], beep: ['card-reject-324248.mp3', 0, .9, .9],
+  night: ['night-traffic-330427.mp3', 30, 8, 1.4], dogBark: ['dog-bark-260773.mp3', 0, 1.2, 1.2] };
 export const REAL = (shot, snd, g, ex) => {
   const d = ex.dur;
   if (['crackle', 'zap', 'rattle', 'hiss'].includes(snd)) return { type: snd, gain: g, ...(d ? { dur: d } : {}) };
@@ -216,8 +223,9 @@ const musicPlan = () => {
   music('m-km-Gathering_Darkness.wav', S('metro'), S('lie') + .5, .42, 10, .8, .5); // метро и тоннель (Kevin MacLeod, CC BY 4.0)
   music('m-km-Echoes_of_Time_v2.wav', S('lie'), S('neigh') + .4, .32, 10, .8, .8);  // кухня — подозрение (Kevin MacLeod, CC BY 4.0)
   music('m-km-Lightless_Dawn.wav', S('neigh'), S('map1') + .3, .38, 5, .6, 1.0);            // подъезд и выход в мёртвый тёмный город
-  music('u-sonogram.mp3', S('map1'), S('truck'), .26, 118, .3, .8);       // проспект — хаос
-  music('u-wasteland.mp3', S('truck'), E('freeze'), .42, 47, .05, .2);           // самосвал — кульминация, обрыв перед тишиной
+  // v25 (2026-12-17): вместо временных замен — Kevin MacLeod (CC BY 4.0): «Hitman» — ночной хаос на проспекте, «Volatile Reaction» — КамАЗ
+  music('m-km-Hitman.wav', S('map1'), S('truck') + .2, .34, 49, .4, .8);       // проспект — хаос
+  music('m-km-Volatile_Reaction.wav', S('truck'), E('freeze'), .4, 132, .05, .15);   // КамАЗ — кульминация, обрыв перед тишиной
   music('u-wasteland.mp3', S('end') + .2, DUR, .3, 46.6, 1.5, 1.2);              // титр + CTA (как в с.1)
 };
 export const buildCues = () => {
