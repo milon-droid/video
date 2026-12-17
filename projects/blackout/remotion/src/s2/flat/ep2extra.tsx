@@ -95,16 +95,21 @@ const Jeans: React.FC = () => <g>{/* джинсы, сложены в четыр�
 const Towel: React.FC = () => <g>{/* полотенце, свёрнуто валиком 25 см × Ø10 см */}
   <rect x={-125} y={-50} width={250} height={100} rx={18} fill="#d8c8a4" />{Array.from({ length: 9 }, (_, i) => <path key={i} d={`M${-110 + i * 27},-48 Q${-104 + i * 27},0 ${-110 + i * 27},48`} stroke="#c4b48e" strokeWidth={3} fill="none" />)}
   <rect x={-125} y={18} width={250} height={10} fill="#b88a5a" opacity={.6} /><ellipse cx={125} cy={0} rx={22} ry={50} fill="#cbb994" /><path d="M125,0 m-4,-30 a16,30 0 1,1 -2,58 a10,20 0 1,1 2,-40" stroke="#a8986e" strokeWidth={3} fill="none" /></g>;
-const Sneaker: React.FC<{ m?: number }> = ({ m = 1 }) => <g transform={`scale(${m},1)`}>
-  <path d="M-48,120 Q-60,40 -50,-40 Q-44,-120 0,-132 Q46,-124 50,-50 Q58,40 46,120 Q0,140 -48,120Z" fill="#f4f4f2" stroke="#c8c8c4" strokeWidth={3} />
-  <path d="M-36,-70 Q0,-90 36,-70 L34,40 Q0,52 -34,40Z" fill="#1c1e24" />{[-50, -26, -2, 22].map(y => <path key={y} d={`M-26,${y} L26,${y + 8} M26,${y} L-26,${y + 8}`} stroke="#f4f4f2" strokeWidth={4} />)}
-  <path d="M-48,90 Q0,108 46,90" stroke="#d82a2a" strokeWidth={8} fill="none" /></g>;
+const Sneaker: React.FC<{ m?: number }> = ({ m = 1 }) => <g transform={`scale(${m},1)`}>{/* кроссовок сверху: носок вверху, пятка внизу; 11 см ширина */}
+  <path d="M-56,126 Q-70,40 -58,-44 Q-50,-134 0,-146 Q54,-136 58,-52 Q68,40 54,126 Q0,150 -56,126Z" fill="#e8e2d6" stroke="#b8b0a2" strokeWidth={3} />{/* подошва выступает по краю */}
+  <path d="M-56,126 Q0,150 54,126" stroke="#9a9286" strokeWidth={5} fill="none" />{[-30, -10, 10, 30].map(x => <path key={x} d={`M${x - 4},${-150 + Math.abs(x) * .2} l8,0`} stroke="#b8b0a2" strokeWidth={2} />)}
+  <path d="M-48,120 Q-60,40 -50,-40 Q-44,-120 0,-132 Q46,-124 50,-50 Q58,40 46,120 Q0,140 -48,120Z" fill="#f6f6f4" stroke="#c8c8c4" strokeWidth={3} />
+  <path d="M-40,-96 Q0,-136 40,-96 Q30,-118 0,-124 Q-30,-118 -40,-96Z" fill="#e2e2de" />{/* носок */}
+  <path d="M-36,-70 Q0,-90 36,-70 L32,30 Q0,40 -32,30Z" fill="#1c1e24" />{[-50, -28, -6, 16].map(y => <path key={y} d={`M-26,${y} L26,${y + 8} M26,${y} L-26,${y + 8}`} stroke="#f4f4f2" strokeWidth={4} />)}
+  <path d="M-34,60 Q-36,34 0,30 Q36,34 34,60 Q32,100 0,106 Q-32,100 -34,60Z" fill="#3a3c42" /><path d="M-24,66 Q0,52 24,66 Q22,92 0,96 Q-22,92 -24,66Z" fill="#c8b89a" />{/* горловина и стелька */}
+  <path d="M-46,100 Q0,138 46,100 L44,116 Q0,146 -46,116Z" fill="#d82a2a" />{/* задник пятки */}<rect x={-9} y={118} width={18} height={22} rx={4} fill="#1c1e24" />{/* петля на пятке */}
+  <path d="M-48,40 Q-50,70 -44,96 M48,40 Q50,70 44,96" stroke="#d82a2a" strokeWidth={6} fill="none" /></g>;
 
 // ── 4б. СУМКА — нолинг: вид сверху, вещи по одной ложатся на чёрную куртку, каждая со звуком (тайминг — KNOLL) ──
 export const KNOLL: [number, string][] = [[.1, 'gl'], [.34, 'wr'], [.58, 'md'], [.82, 'hd'], [1.06, 'te'], [1.3, 'so'], [1.54, 'tw'], [1.78, 'sn'], [2.02, 'pp'], [2.26, 'id'], [2.5, 'cs'], [2.74, 'pb'], [2.98, 'ky'], [3.3, 'tk']];
 // правило размера вещей (автор 2026-12-17): всё в одном масштабе, 1 см = KN_K px. KN_SZ: [ширина рисунка в px, реальная ширина в см];
 // масштаб вещи = см × KN_K / px. Проверка реальных размеров — scripts/factcheck.mjs. Мелкий текст билета читается за счёт наезда камеры.
-export const KN_K = 10;
+export const KN_K = 13; // автор: «вещи по пропорции увеличь, чтобы было видно» — 10 → 13
 export const KN_SZ: Record<string, [number, number]> = {
   gl: [240, 22], wr: [104, 5.5], md: [112, 6.5], hd: [330, 33], te: [250, 25], so: [250, 25], tw: [250, 25], sn: [100, 11],
   pp: [250, 8.8], id: [340, 8.56], cs: [320, 14.4], pb: [140, 7], ky: [68, 2.8], tk: [420, 15] };
@@ -112,22 +117,20 @@ const ksc = (id: string) => KN_SZ[id][1] * KN_K / KN_SZ[id][0];
 export const Knoll: React.FC<ShotP> = ({ t }) => {
   const it = (id: string, x: number, y: number, r: number, node: React.ReactNode) => { const a = KNOLL.find(k => k[1] === id)![0]; const k = ease(t, a, a + .18); if (t < a) return null;
     const drop = 1 + (1 - k) * .35; return <g key={id} transform={`translate(${x},${y}) rotate(${r + (1 - k) * 12}) scale(${drop * ksc(id)})`} opacity={Math.min(1, k * 3)}>{node}</g>; };
-  const last = ease(t, 3.4, 4.0); const TK: [number, number] = [520, 1460];
-  const Z = lerp(1 + .05 * ease(t, 0, 3.4), 3.3, last), cx = lerp(540, TK[0], last), cy = lerp(960, TK[1], last);
+  const last = ease(t, 3.4, 4.0); const TK: [number, number] = [930, 1530];
+  const Z = lerp(1 + .05 * ease(t, 0, 3.4), 2.6, last), cx = lerp(540, TK[0], last), cy = lerp(960, TK[1], last);
   return <AbsoluteFill style={{ background: '#0a0a0c' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
     <defs><pattern id="knKnit" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#fff" opacity=".12" /></pattern>
       <pattern id="knDenim" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="8" height="3" fill="#1a2a48" opacity=".5" /></pattern></defs>
     <g transform={`translate(540,960) scale(${Z}) translate(${-cx},${-cy})`}>
       {/* чёрный пуховик, расстеленный на полу прихожей (вид сверху): стёганые полосы */}
-      <rect x={-400} y={-400} width={1880} height={2720} fill="#2a241e" /><path d="M60,260 L1020,260 L1060,1700 L20,1700Z" fill="#14161c" />{Array.from({ length: 14 }, (_, i) => <path key={i} d={`M${50 - i * 3},${330 + i * 100} Q540,${350 + i * 100} ${1030 + i * 3},${330 + i * 100}`} stroke="#22252e" strokeWidth={10} fill="none" />)}
-      <rect x={530} y={260} width={20} height={1440} fill="#3a3c44" />{Array.from({ length: 40 }, (_, i) => <rect key={i} x={533} y={270 + i * 36} width={14} height={14} fill="#8a8c94" />)}
-      {/* ряд 1 — одежда */}
-      {it('hd', 240, 580, -3, <Hoodie />)}{it('te', 565, 600, 4, <Tee />)}{it('so', 860, 620, -2, <Jeans />)}
-      {/* ряд 2 — перчатки, бинты, медаль, полотенце, кроссовки */}
-      {it('gl', 290, 990, -6, <Gloves2 />)}{it('tw', 620, 860, 3, <Towel />)}{it('wr', 570, 1010, 0, <Wraps />)}{it('md', 690, 1060, 12, <Medal />)}
-      {it('sn', 870, 1040, 4, <><g transform="translate(-62,0) rotate(-4)"><Sneaker /></g><g transform="translate(62,10) rotate(6)"><Sneaker m={-1} /></g></>)}
-      {/* ряд 3 — документы, деньги, мелочи */}
-      {it('pp', 170, 1300, -6, <Passport />)}{it('id', 310, 1290, 8, <IdCard />)}{it('cs', 490, 1300, 4, <Cash />)}{it('pb', 670, 1305, -8, <PowerBank k={ease(t, 2.78, 3.0)} />)}{it('ky', 820, 1300, 0, <Keys />)}
+      <rect x={-400} y={-400} width={1880} height={2720} fill="#2a241e" /><path d="M40,240 L1040,240 L1080,1960 L0,1960Z" fill="#14161c" />{Array.from({ length: 17 }, (_, i) => <path key={i} d={`M${50 - i * 3},${330 + i * 100} Q540,${350 + i * 100} ${1030 + i * 3},${330 + i * 100}`} stroke="#22252e" strokeWidth={10} fill="none" />)}
+      <rect x={530} y={240} width={20} height={1720} fill="#3a3c44" />{Array.from({ length: 48 }, (_, i) => <rect key={i} x={533} y={270 + i * 36} width={14} height={14} fill="#8a8c94" />)}
+      {/* ряд 1 — худи, футболка; ряд 2 — джинсы, перчатки; ряд 3 — бинты, медаль, кроссовки, полотенце; ряд 4 — документы и мелочи */}
+      {it('hd', 255, 475, -3, <Hoodie />)}{it('te', 765, 495, 4, <Tee />)}
+      {it('so', 230, 925, -2, <Jeans />)}{it('gl', 720, 875, -6, <Gloves2 />)}
+      {it('wr', 200, 1250, 0, <Wraps />)}{it('md', 340, 1270, 12, <Medal />)}{it('sn', 590, 1245, 4, <><g transform="translate(-62,0) rotate(-4)"><Sneaker /></g><g transform="translate(62,10) rotate(6)"><Sneaker m={-1} /></g></>)}{it('tw', 900, 1190, 86, <Towel />)}
+      {it('pp', 150, 1535, -6, <Passport />)}{it('id', 290, 1520, 8, <IdCard />)}{it('cs', 460, 1530, 4, <Cash />)}{it('pb', 640, 1545, -8, <PowerBank k={ease(t, 2.78, 3.0)} />)}{it('ky', 775, 1530, 0, <Keys />)}
       {it('tk', TK[0], TK[1], -4 + last * 4, <Ticket />)}
       <ellipse cx={540} cy={1000} rx={700} ry={900} fill="url(#knSpot)" opacity={1 - last} /><defs><radialGradient id="knSpot"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".6" /></radialGradient></defs>
     </g></svg></AbsoluteFill>; };
