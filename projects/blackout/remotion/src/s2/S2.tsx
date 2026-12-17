@@ -23,6 +23,7 @@ import * as L25 from './flat/loc25';
 import * as In from './flat/inside';
 import * as Op from './flat/open';
 import * as Mt from './flat/metro';
+import * as C3 from './flat/cities3';
 import * as Kt from './flat/kitchen';
 import * as Sw from './flat/stairs';
 import * as Cs from './flat/case';
@@ -35,7 +36,7 @@ const MAP0: Record<string, React.FC<any>> = {
 };
 const MAP: Record<string, React.FC<any>> = { ...MAP0,
   // 2026-12-14: с.2 в 2D (как филлер) — улицы фронтально слоями
-  facade2: Fl.Exit2, kzA: Fl.KzCrowd, kzW: Fl.KzWest, kzAst: Kz.KzAstana, kzKar: Kz.KzLift, kzTur: Kz.KzToy, kzPav: Kz.KzEmb, term: Kz.KzShop, yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3,  shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
+  facade2: Fl.Exit2, kzA: Fl.KzCrowd, kzW: Fl.KzWest, kzAst: Kz.KzAstana, kzKar: Kz.KzLift, kzTur: Kz.KzToy, kzPav: Kz.KzEmb, term: C3.KzShop2, yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3,  shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
   // 2026-12-15 v15: новое начало серии (нарезка → стук → дверь → Нурсултан), метро/тоннель, кухня-саспенс, подъезд
   cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Op.Gloves, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
   doubt: Kt.Doubt, think: Kt.Think, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs5, neigh: Sw.Neigh,
@@ -50,7 +51,7 @@ const KZ_D = (GEO as any).countries.find((c: any) => c.name === 'Kazakhstan').d 
 const KZC: Record<string, [number, number][]> = { kzA: [[896, 458]], kzAst: [[807, 264]], term: [[778, 481]], kzPav: [[896, 237]], kzTur: [[756, 457]], kzKar: [[834, 298]], kzW: [[488, 363], [480, 263], [575, 286]] };
 const KZ_ORDER = ['kzW', 'kzTur', 'term', 'kzAst', 'kzKar', 'kzPav']; // 2026-12-17: с запада на восток, как шла тьма
 const KZ_LAST = KZ_ORDER[KZ_ORDER.length - 1];
-const KZ_OFF: Record<string, number> = { kzAst: .15, term: Kz.SHOP_OFF, kzPav: Kz.EMB_OFF, kzTur: Kz.TOY_OFF, kzKar: Kz.LIFT_CUTS[5] + Kz.LIFT_OFF, kzW: .05 };
+const KZ_OFF: Record<string, number> = { kzAst: .15, term: C3.SHOP2_OFF, kzPav: Kz.EMB_OFF, kzTur: Kz.TOY_OFF, kzKar: Kz.LIFT_CUTS[5] + Kz.LIFT_OFF, kzW: .05 };
 const MiniKz: React.FC<{ T: number }> = ({ T }) => { const sh = (SHOTS as any[]); const at = (id: string) => sh.find(s => s.id === id);
   const cur = sh.find(s => T >= s.a && T < s.b); if (!cur || !KZ_ORDER.includes(cur.id)) return null; const ci = KZ_ORDER.indexOf(cur.id); const lt = T - cur.a;
   const zi = cur.id === KZ_LAST ? ease(lt, cur.b - cur.a - .7, cur.b - cur.a) : 0; const S0 = .36, ax = KZC.kzA[0][0], ay = KZC.kzA[0][1];
