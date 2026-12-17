@@ -5,7 +5,8 @@
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import '../../fonts';
-import { RigDefs, Person } from '../../s1/rig';
+import { RigDefs, Person, lightOf } from '../../s1/rig';
+import { CloseArm } from '../../s1/arm';
 import { ShotP, tk } from '../common2';
 import { VO_AT } from '../timeline.mjs';
 import { ease, lerp, clamp, handheld, hash, P, Cam, poly, InWorld } from '../kit';
@@ -124,7 +125,8 @@ const BusInside: React.FC<{ t: number; tap: number }> = ({ t, tap }) => { const 
     <path d={q([[W0, 0, Z0], [W1, 0, Z0], [W1, 0, Z1], [W0, 0, Z1]])} fill="#3a3a42" />
     {Array.from({ length: 14 }, (_, i) => <path key={i} d={q([[W0, 0, 80 + i * 80], [W1, 0, 80 + i * 80], [W1, 0, 84 + i * 80], [W0, 0, 84 + i * 80]])} fill="#26262c" />)}
     <path d={q([[W0, Hc, Z0], [W1, Hc, Z0], [W1, Hc, Z1], [W0, Hc, Z1]])} fill="#6a7078" />
-    {[-70, 70].map(x => <path key={x} d={q([[x - 14, Hc + 1, Z0], [x + 14, Hc + 1, Z0], [x + 14, Hc + 1, Z1], [x - 14, Hc + 1, Z1]])} fill="#e8f4ff" opacity={.3} />)}
+    {/* 2026-12-17 (правка автора «автобус всё ещё со светом»): плафоны погашены — тёмные полосы, свет только от телефонов и экрана валидатора */}
+    {[-70, 70].map(x => <path key={x} d={q([[x - 14, Hc + 1, Z0], [x + 14, Hc + 1, Z0], [x + 14, Hc + 1, Z1], [x - 14, Hc + 1, Z1]])} fill="#2a2e36" />)}
     {[W0, W1].map(x => <g key={x}><path d={q([[x, 0, Z0], [x, Hc, Z0], [x, Hc, Z1], [x, 0, Z1]])} fill="#a8aeb6" />
       {/* окна — ночной город без света, фонарики прохожих */}
       {Array.from({ length: 6 }, (_, i) => { const z0 = 120 + i * 175, z1 = z0 + 150; return <g key={i}><path d={q([[x, -100, z0], [x, -210, z0], [x, -210, z1], [x, -100, z1]])} fill="#0a1020" />
@@ -143,17 +145,24 @@ const BusInside: React.FC<{ t: number; tap: number }> = ({ t, tap }) => { const 
     {[-60, 60].map(x => <path key={x} d={`M${p(x, -200, Z0 + 30)[0]},${p(x, -200, Z0 + 30)[1]} L${p(x, -200, Z1)[0]},${p(x, -200, Z1)[1]}`} stroke="#e8b81e" strokeWidth={10} fill="none" />)}
     {[300, 520, 740, 960].map(z => [-42, 42].map(x => { const [a0, b0, k] = p(x, 0, z), [, b1] = p(x, Hc, z); return <line key={z + '' + x} x1={a0} y1={b0} x2={a0} y2={b1} stroke="#e8b81e" strokeWidth={Math.max(2, 3.6 * k)} />; }))}
     {/* петли-держатели */}{[200, 300, 400, 500, 600].map(z => [-60, 60].map(x => { const [a, b, k] = p(x, -200, z); return <g key={z + '' + x}><line x1={a} y1={b} x2={a} y2={b + 18 * k} stroke="#2a2a2a" strokeWidth={1.5 * k} /><circle cx={a} cy={b + 24 * k} r={6 * k} fill="none" stroke="#e8b81e" strokeWidth={2 * k} /></g>; }))}
+    <rect x={-200} y={-200} width={1480} height={2400} fill="#02040a" opacity={.62} />
     <defs><pattern id="busSeat" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0,9 l9,-9 l9,9 l-9,9z" fill="none" stroke="#e85a2a" strokeWidth="1.5" /><circle cx="9" cy="9" r="2" fill="#f4d040" /></pattern></defs>
   </g>; };
-// валидатор ONAY (жёлтый, на стойке у передней двери): «Приложите карту» → после тапа красное «НЕТ СВЯЗИ»
+// валидатор ONAY по фото 2025–2026 (Halyk/ONAY QR): оранжевый корпус, чёрная рамка экрана, сверху жёлтая полоска с номером
+// валидатора, на экране QR для оплаты через приложение банка; крепится к жёлтому поручню. Без связи: «НЕТ СВЯЗИ», QR перечёркнут.
+// Наличные в автобусах Алматы не принимают — никакого «автомата для денег».
 const Validator: React.FC<{ x: number; y: number; s: number; t: number; err: number }> = ({ x, y, s, t, err }) => <g transform={`translate(${x},${y}) scale(${s})`}>
-  <rect x={70} y={-600} width={28} height={1400} fill="#e8b81e" /><rect x={74} y={-600} width={6} height={1400} fill="#fff" opacity={.35} />
-  <rect x={-150} y={-120} width={240} height={330} rx={26} fill="#f2c41a" /><rect x={-150} y={-120} width={240} height={330} rx={26} fill="url(#c2Shade)" />
-  <rect x={-128} y={-96} width={196} height={130} rx={10} fill={err ? '#2a0a0a' : '#0a1a2a'} />
-  {err ? <g><text x={-30} y={-46} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={30} fill="#ff4a3a" opacity={.7 + .3 * Math.sin(t * 12)}>НЕТ</text><text x={-30} y={-10} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={30} fill="#ff4a3a" opacity={.7 + .3 * Math.sin(t * 12)}>СВЯЗИ</text></g>
-    : <g><text x={-30} y={-48} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={22} fill="#bfe6ff">Приложите</text><text x={-30} y={-18} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={22} fill="#bfe6ff">карту</text></g>}
-  <rect x={-118} y={60} width={176} height={110} rx={14} fill="#1a1a1a" opacity={.85} /><text x={-30} y={128} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={34} fill="#f2c41a">ONAY</text>
-  <circle cx={-30} cy={-140} r={60} fill={err ? 'url(#fRed)' : 'url(#fCold)'} opacity={.6} />
+  <rect x={70} y={-600} width={28} height={1400} fill="#9a7a14" /><rect x={74} y={-600} width={6} height={1400} fill="#fff" opacity={.12} />
+  <rect x={40} y={-40} width={40} height={60} rx={6} fill="#2a2a2a" />{/* хомут на поручне */}
+  <rect x={-150} y={-150} width={220} height={320} rx={30} fill="#e8741a" /><rect x={-150} y={-150} width={220} height={320} rx={30} fill="#000" opacity={.45} />
+  <rect x={-134} y={-134} width={188} height={288} rx={18} fill="#111214" />
+  <rect x={-122} y={-124} width={164} height={34} rx={6} fill="#f2d21a" /><text x={-40} y={-99} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={24} fill="#1a1a1a">184952</text>
+  <rect x={-122} y={-82} width={164} height={200} rx={8} fill={err ? '#1a0606' : '#eef4f8'} />
+  <g transform="translate(-40,10)" opacity={err ? .35 : 1}>{Array.from({ length: 49 }, (_, i) => hash(i + 300) > .5 || [0, 6, 42].includes(i) ? <rect key={i} x={-42 + (i % 7) * 12} y={-42 + Math.floor(i / 7) * 12} width={12} height={12} fill={err ? '#ff4a3a' : '#111'} /> : null)}</g>
+  {err ? <g opacity={.75 + .25 * Math.sin(t * 12)}><path d="M-100,-50 L20,70 M20,-50 L-100,70" stroke="#ff3a2a" strokeWidth={8} /><rect x={-118} y={76} width={156} height={38} rx={6} fill="#ff3a2a" /><text x={-40} y={102} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={22} fill="#fff">НЕТ СВЯЗИ</text></g>
+    : <text x={-40} y={102} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={17} fill="#1a1a1a">Оплата QR / картой</text>}
+  <rect x={-112} y={126} width={60} height={18} rx={9} fill="#2a8aff" opacity={.8} /><rect x={-28} y={126} width={60} height={18} rx={9} fill="#2ac86a" opacity={.8} />
+  <circle cx={-40} cy={10} r={130} fill={err ? 'url(#fRed)' : 'url(#fCold)'} opacity={.45} />
 </g>;
 export const BusIn: React.FC<ShotP> = ({ t, T }) => { const cd = vo('cd', T, t); const tap = Math.max(ease(t, .3, .55) - ease(t, .75, 1.0), ease(t, 1.5, 1.75) - ease(t, 1.95, 2.2), ease(t, 2.6, 2.85) - ease(t, 3.05, 3.3)); const err = t > .62 ? 1 : 0; const c = { ...BC, x: lerp(25, 0, t / 4) };
   return <Shot t={t} id="bsin" bg="#0a0c12"><BusInside t={t} tap={tap} />
@@ -166,7 +175,8 @@ export const BusIn: React.FC<ShotP> = ({ t, T }) => { const cd = vo('cd', T, t);
     <InWorld c={c} who="c3" X={60} Z={520} t={t} dark={.3} expr="worried" seed={8} look={[.4, .2]} rimId="rimCold" arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [150, 330], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#ffd0c8', hint: [1, .6] }]} />
     {/* мужчина прикладывает карту к валидатору — рука в кадре справа */}
     <Validator x={850} y={1020} s={1.15} t={t} err={err} />
-    <g transform={`translate(${lerp(1220, 900, tap)},${lerp(1300, 1060, tap)}) rotate(-20)`}><path d="M0,0 L260,40 L300,260 L40,300Z" fill="#2a3a5a" /><rect x={-90} y={-40} width={150} height={96} rx={12} fill="#e8eef4" /><rect x={-80} y={-30} width={60} height={20} fill="#1a7a4a" /><ellipse cx={30} cy={30} rx={70} ry={50} fill="#D8A27E" /></g>
+    {/* рука пассажира прикладывает транспортную карту — через риг CloseArm, карта как item */}
+    <g transform={`translate(${lerp(1194, 934, tap)},${lerp(1391, 1191, tap)})`}><CloseArm a={[400, 500]} w={[0, 0]} r={130} cuff={.42} sleeve="#3a4656" skin="#D8A27E" pose="pinch" view="back" flip={-1} lt={lightOf({ dark: .4 })} id="bsCard" item={<g transform="scale(-1,1)"><rect x={-70} y={-44} width={140} height={88} rx={10} fill="#2a6ae8" /><rect x={-56} y={-26} width={28} height={20} rx={3} fill="#d8b860" /><rect x={-56} y={18} width={90} height={8} rx={4} fill="#fff" opacity={.7} /></g>} /></g>
     {/* телефон крупно внизу: «Нет подключения к интернету» */}
     <g transform={`translate(230,${lerp(2050, 1640, ease(t, 1.0, 1.5))}) rotate(8)`}><rect x={-110} y={-200} width={220} height={400} rx={26} fill="#111" /><rect x={-98} y={-186} width={196} height={372} rx={18} fill="#f4f6f8" />
       <rect x={-60} y={-130} width={120} height={120} fill="#d8dce0" /><path d="M-40,-110 h30 v30 h-30z M10,-110 h30 v30 h-30z M-40,-60 h30 v30 h-30z M20,-50 h10 v10 h-10z" fill="#9aa0a8" />
@@ -174,6 +184,10 @@ export const BusIn: React.FC<ShotP> = ({ t, T }) => { const cd = vo('cd', T, t);
       <text x={0} y={30} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={17} fill="#1a1a1a">Нет подключения</text><text x={0} y={54} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={17} fill="#1a1a1a">к интернету</text>
       <rect x={-70} y={90} width={140} height={44} rx={22} fill="#2a8aff" /><text x={0} y={119} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={18} fill="#fff">Повторить</text>
       <ellipse cx={20} cy={220} rx={90} ry={60} fill="#C8926A" /></g>
+    {/* что происходит (правка автора «момент непонятный»): оплатить проезд нельзя — ни картой, ни QR */}
+    <g opacity={ease(t, .7, 1.0)} transform="translate(220,300)"><rect width={640} height={104} rx={12} fill="#080a10" opacity={.88} stroke="#e8741a" strokeWidth={3} />
+      <text x={22} y={44} fontFamily="Unb" fontWeight={800} fontSize={30} fill="#ffc890">ВАЛИДАТОРЫ БЕЗ СВЯЗИ</text>
+      <text x={22} y={82} fontFamily="Int" fontWeight={700} fontSize={25} fill="#ffffff">оплатить проезд нельзя — ни картой, ни QR</text></g>
     <rect width={1080} height={1920} fill="#0a1020" opacity={.12} />
   </Shot>; };
 

@@ -5,7 +5,7 @@ import * as Kz from './flat/kzcities';
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import '../fonts';
-import { SHOTS, CAPS, DUR, clockAt, mouth, VO_AT } from './timeline.mjs';
+import { SHOTS, CAPS, DUR, clockAt, mouth, VO_AT, VO } from './timeline.mjs';
 import { LIP } from '../s1/rig';
 import { Captions, Hud, Post, BottomShade } from '../s1/ui';
 import * as A from './ShotsA2';
@@ -100,7 +100,9 @@ const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVide
     {cur.id === 'taxi' && <Ex.FaceScan t={T - VO_AT('dt1') - .45} />}
     {cur.id === 'decide' && T > VO_AT('d4') + 1.75 && T < VO_AT('d4') + 1.75 + 1.65 && <Ex.PackIns t={T - VO_AT('d4') - 1.75} />}
     {cur.id === 'decide' && <Ex.ChoiceStamp t={T - VO_AT('d4') - .25} />}
-    {BATT_ON(T) && !KZ_ORDER.includes(cur.id) && cur.id !== 'wave' && <Ex.Battery p={(T - BATT_A()) / (BATT_B() - BATT_A())} T={T} />}{cur.info?.jump && (() => { const k = Math.min(1, (T - cur.a) / .25); return <div style={{ position: 'absolute', left: 44, top: 272, padding: '8px 18px', borderRadius: 10, background: 'rgba(255,198,90,.16)', border: '2px solid #ffc65a', color: '#ffc65a', fontFamily: 'JBM', fontWeight: 800, fontSize: 30, letterSpacing: 2, opacity: k, transform: `translateX(${(1 - k) * -40}px)` }}>{cur.info.jump}</div>; })()}
+    {BATT_ON(T) && !KZ_ORDER.includes(cur.id) && cur.id !== 'wave' && (() => { /* чья батарея: кто говорит сейчас (±.4 с), в кадре со звёздами — Бека */
+      const v = (VO as any[]).filter(x => x.who in Ex.BATT_WHO && T >= x.t - .4 && T < x.t + x.d + .4).pop(); const who = cur.id === 'stars' ? 'beka' : v?.who; if (!who) return null;
+      const o = v ? Math.min(1, (T - v.t + .4) / .2, (v.t + v.d + .4 - T) / .2) : 1; return <Ex.Battery p={(T - BATT_A()) / (BATT_B() - BATT_A())} T={T} who={who} o={cur.id === 'stars' ? 1 : o} />; })()}{cur.info?.jump && (() => { const k = Math.min(1, (T - cur.a) / .25); return <div style={{ position: 'absolute', left: 44, top: 272, padding: '8px 18px', borderRadius: 10, background: 'rgba(255,198,90,.16)', border: '2px solid #ffc65a', color: '#ffc65a', fontFamily: 'JBM', fontWeight: 800, fontSize: 30, letterSpacing: 2, opacity: k, transform: `translateX(${(1 - k) * -40}px)` }}>{cur.info.jump}</div>; })()}
     {cur.info?.street && <C.StreetSign k={cur.info.street} t={T - cur.a} />}
     {cur.info?.route && ROUTE_K[cur.id] && <RouteWidget k={ROUTE_K[cur.id][0] + (ROUTE_K[cur.id][1] - ROUTE_K[cur.id][0]) * Math.min(1, (T - cur.a) / (cur.b - cur.a))} t={T - cur.a} />}
     {TRANS[cur.id] && T - cur.a < .2 && <Trans kind={TRANS[cur.id]} k={(T - cur.a) / .2} />}

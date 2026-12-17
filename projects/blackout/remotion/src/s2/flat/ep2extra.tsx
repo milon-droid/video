@@ -154,8 +154,10 @@ export const PackIns: React.FC<{ t: number }> = ({ t }) => { const i = Math.min(
 
 // ── батарея у каждого (разбор §9.1): падает по ходу серии, у Беки умирает; у Нурсултана подозрительно 100% (пауэрбанк) ──
 export const BATT: [string, string, number, number][] = [['ДИАС', '#ffd84a', 31, 9], ['БЕКА', '#ffa05a', 12, 0], ['АЛИХАН', '#5ac8ff', 54, 38], ['НУРСУЛТАН', '#ff6a5a', 100, 100]];
-export const Battery: React.FC<{ p: number; T: number }> = ({ p, T }) => <div style={{ position: 'absolute', left: 30, top: 228, display: 'flex', gap: 8, flexWrap: 'wrap', width: 1000 }}>
-  {BATT.map(([n, c, a, b]) => { const v = Math.round(lerp(a, b, clamp(p))); const dead = v <= 0; const low = v < 15 && !dead;
+// 2026-12-17 (правка автора): заряд — только у героя, который сейчас в кадре крупно (говорит), в правом верхнем углу
+export const BATT_WHO: Record<string, number> = { dias: 0, beka: 1, alik: 2, alish: 3 };
+export const Battery: React.FC<{ p: number; T: number; who: string; o?: number }> = ({ p, T, who, o = 1 }) => <div style={{ position: 'absolute', right: 34, top: 66, display: 'flex', opacity: o }}>
+  {BATT.filter((_, i) => i === BATT_WHO[who]).map(([n, c, a, b]) => { const v = Math.round(lerp(a, b, clamp(p))); const dead = v <= 0; const low = v < 15 && !dead;
     return <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 8, background: 'rgba(8,10,18,.62)', border: `1.5px solid ${dead ? '#555' : c}`, opacity: dead && Math.floor(T * 4) % 2 ? .5 : 1 }}>
       <span style={{ fontFamily: 'Mont', fontWeight: 800, fontSize: 21, letterSpacing: 1, color: dead ? '#777' : c }}>{n}</span>
       <svg width={30} height={14}><rect x={1} y={1} width={24} height={12} rx={3} fill="none" stroke={dead ? '#777' : '#f4f1ea'} strokeWidth={1.6} /><rect x={26} y={4} width={3} height={6} rx={1} fill={dead ? '#777' : '#f4f1ea'} />
