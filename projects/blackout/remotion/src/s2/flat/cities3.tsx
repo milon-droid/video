@@ -296,3 +296,65 @@ export const KzToy2: React.FC<ShotP> = ({ t }) => { const c = TY;
       <ellipse cx={300} cy={1500} rx={300} ry={500} fill="#dfe8ff" opacity={.1} style={{ filter: 'blur(40px)', mixBlendMode: 'screen' } as any} /></g>}
   </KShot>; };
 type Who3 = 'g3' | 'g5' | 'groom' | 'bride' | 'c1';
+
+// ── БАЙКОНУР 19:49 (разбор §12.4): обратный отсчёт «Три… два… один… Пое—» — тьма (отсылка к «Поехали!»). «Союз» на стартовом
+// столе по фото: светлый корпус, четыре боковых блока с конусами, кабель-мачты и фермы обслуживания, газоотводный лоток, прожекторные мачты.
+export const BK = { B: 1.3, OFF: 2.45, C: 2.75, END: 3.9 };
+const Soyuz: React.FC<{ x: number; y: number; s: number; lit: number }> = ({ x, y, s, lit }) => { const c1 = lit ? '#e8ecf0' : '#2a2e38', c2 = lit ? '#b8c0c8' : '#1a1e28', c3 = lit ? '#8a929c' : '#12151c';
+  return <g transform={`translate(${x},${y}) scale(${s})`}>
+    {/* обтекатель */}<path d="M-34,-1000 Q-34,-1080 0,-1120 Q34,-1080 34,-1000Z" fill={c1} /><rect x={-36} y={-1000} width={72} height={140} fill={c1} /><rect x={-36} y={-880} width={72} height={10} fill={c3} />
+    {/* третья ступень и центральный блок */}<rect x={-30} y={-860} width={60} height={160} fill={c2} /><rect x={-26} y={-700} width={52} height={40} fill={c3} /><path d="M-26,-660 L-40,-600 L40,-600 L26,-660Z" fill={c2} />
+    <rect x={-40} y={-600} width={80} height={560} fill={c1} /><rect x={-40} y={-600} width={14} height={560} fill="#fff" opacity={lit * .4} />
+    {/* боковые блоки: конус сверху, расширение книзу */}{[-1, 1].map(k => <g key={k}><path d={`M${k * 40},-420 L${k * 70},-120 L${k * 110},-30 L${k * 40},-30Z`} fill={c2} /><path d={`M${k * 40},-420 L${k * 58},-300 L${k * 40},-300Z`} fill={c1} /></g>)}
+    <path d="M-30,-420 L-60,-30 L60,-30 L30,-420Z" fill={c2} opacity={.6} /><rect x={-110} y={-30} width={220} height={20} fill={c3} />
+    {Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${-80 + i * 40},-10 l-12,34 l24,0z`} fill="#1a1a20" />)}</g>; };
+const Pad: React.FC<{ t: number; lit: number; steam: number }> = ({ t, lit, steam }) => <g>
+  <rect x={-200} y={1380} width={1480} height={600} fill={lit ? '#6a6a70' : '#121318'} /><path d="M200,1380 L880,1380 L1000,1520 L80,1520Z" fill="#000" opacity={.55} />
+  {/* фермы обслуживания и кабель-мачты, отведённые от ракеты */}
+  {[-1, 1].map(k => <g key={k}><path d={`M${540 + k * 120},1380 L${540 + k * 240},560`} stroke={lit ? '#c84a2a' : '#2a1a18'} strokeWidth={24} />{Array.from({ length: 9 }, (_, i) => <line key={i} x1={540 + k * (120 + i * 13)} y1={1380 - i * 91} x2={540 + k * (134 + i * 13)} y2={1380 - (i + 1) * 91} stroke={lit ? '#e8e0d0' : '#1a1a20'} strokeWidth={6} />)}</g>)}
+  {/* пар у основания */}{Array.from({ length: 10 }, (_, i) => { const k = (t * .4 + hash(i)) % 1; return <ellipse key={i} cx={540 + (hash(i + 3) - .5) * 500 + (hash(i + 3) - .5) * k * 300} cy={1360 - k * 200} rx={80 + k * 140} ry={40 + k * 60} fill="#fff" opacity={steam * (1 - k) * .35} style={{ filter: 'blur(10px)' } as any} />; })}
+</g>;
+const Floods: React.FC<{ on: number }> = ({ on }) => <g>{[[90, 620], [990, 620]].map(([x, y], i) => <g key={i}><line x1={x} y1={y} x2={x} y2={1400} stroke="#2a2a30" strokeWidth={14} /><rect x={x - 50} y={y - 30} width={100} height={60} fill={on ? '#fff8e0' : '#1a1a20'} />
+  {on > 0 && <path d={`M${x},${y} L${540 + (i ? -1 : 1) * 40},400 L${540 + (i ? -1 : 1) * 40},1380Z`} fill="#fff6d8" opacity={.12 * on} style={{ mixBlendMode: 'screen' } as any} />}</g>)}</g>;
+export const KzBaik: React.FC<ShotP> = ({ t }) => { const c = BK; const lit = t < c.OFF ? 1 : 0; const sh = t < c.B ? 'A' : t < c.C ? 'B' : 'C';
+  const stars = <g>{Array.from({ length: 90 }, (_, i) => <circle key={i} cx={hash(i) * 1080} cy={hash(i + 99) * 1200} r={1 + hash(i + 5) * 2.4} fill="#fff" opacity={(lit ? .35 : .9) * (.5 + .5 * Math.sin(t * 3 + i))} />)}</g>;
+  const digits = t < c.B ? 3 : t < c.B + .45 ? 2 : t < c.OFF - .25 ? 1 : 0;
+  return <KShot t={t} id={'baik' + sh} hh={sh === 'B' ? 1.2 : .6}>
+    {(sh === 'A' || sh === 'C') && <g transform={`translate(540,1100) scale(${sh === 'A' ? 1 + t * .03 : 1.06 + (t - c.C) * .02}) translate(-540,-1100)`}>
+      <rect width={1080} height={1920} fill={lit ? '#0a1230' : '#03040a'} />{stars}<rect x={0} y={900} width={1080} height={500} fill={lit ? '#1a2a50' : '#05060c'} opacity={.6} />
+      <Floods on={lit} /><Pad t={t} lit={lit} steam={1} /><Soyuz x={540} y={1380} s={.82} lit={lit} />
+      {lit > 0 && <ellipse cx={540} cy={900} rx={260} ry={620} fill="#fff6d8" opacity={.1} style={{ filter: 'blur(40px)' } as any} />}
+      {sh === 'C' && <circle cx={180} cy={300} r={60} fill="#e8ecf4" opacity={.9} />}</g>}
+    {sh === 'B' && <g>{/* пультовая: оператор в гарнитуре, экраны и табло отсчёта */}
+      <rect width={1080} height={1920} fill={lit ? '#1a2230' : '#020306'} />
+      {[[60, 300], [400, 300], [740, 300]].map(([x, y], i) => <g key={i}><rect x={x} y={y} width={300} height={200} rx={8} fill="#0a0e14" /><g opacity={lit}><rect x={x + 8} y={y + 8} width={284} height={184} fill={['#0a3a2a', '#0a2a4a', '#0a3a2a'][i]} />
+        {Array.from({ length: 6 }, (_, k) => <rect key={k} x={x + 20} y={y + 24 + k * 26} width={120 + hash(i * 9 + k) * 140} height={10} fill="#5aff9a" opacity={.5} />)}</g></g>)}
+      <g transform="translate(540,620)"><rect x={-230} y={-80} width={460} height={140} rx={10} fill="#0a0a0c" /><text x={0} y={30} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={96} fill={lit ? '#ff3a2a' : '#1a0a0a'}>{`T−00:0${digits}`}</text></g>
+      <rect x={0} y={1500} width={1080} height={420} fill={lit ? '#2a3240' : '#05060a'} />{Array.from({ length: 18 }, (_, i) => <circle key={i} cx={100 + (i % 9) * 110} cy={1580 + Math.floor(i / 9) * 70} r={14} fill={lit ? ['#ff5a3a', '#5aff7a', '#ffd040'][i % 3] : '#151515'} />)}
+      <Fig who="oper" x={540} y={3000} s={2.0} t={t} yaw={0} seed={201} dark={lit ? .2 : .92} expr={lit ? 'focus' : 'shock'} look={lit ? [0, -.2] : [.3, -.4]} talk={lit > 0 && t > c.B + .05}
+        arms={[{ hand: [-170, 520], pose: 'relaxed', view: 'back', hint: [-1, .4] }, { hand: [170, 520], pose: 'fist', view: 'back', hint: [1, .4] }]} noTorch /></g>}
+  </KShot>; };
+
+// ── КАРТА-ВОЛНА (разбор §12.5, 12.4): тьма идёт по Казахстану с запада на восток, города гаснут; Өскемен — последний со светом (крючок на S3) ──
+export const KzWave: React.FC<ShotP & { kz: string }> = ({ t, kz }) => { const S = 1.32, X0 = 540 - 735 * S, Y0 = 880 - 350 * S;
+  const front = lerp(430, 965, ease(t, .15, 1.7)); const CT: [string, string, number, number, number, number][] = [['ЗАПАД', '19:00', 500, 320, 0, -16], ['БАЙКОНУР', '19:49', 677, 400, 0, 26], ['ТУРКЕСТАН', '19:51', 756, 457, -60, -10], ['ШЫМКЕНТ', '19:53', 778, 481, -40, 26], ['АСТАНА', '19:56', 807, 264, -50, -12],
+    ['КАРАГАНДА', '19:59', 834, 298, 0, 26], ['АЛМАТЫ', '20:03', 896, 458, 30, 26], ['ПАВЛОДАР', '20:03', 896, 237, 0, -16], ['ӨСКЕМЕН', '', 988, 294, 0, 0]];
+  const osk = ease(t, 1.75, 2.1);
+  return <div style={{ position: 'absolute', inset: 0, background: '#04060e' }}><svg viewBox="0 0 1080 1920" width="100%" height="100%">
+    <defs><linearGradient id="wvFront" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#04060e" stopOpacity=".92" /><stop offset=".85" stopColor="#04060e" stopOpacity=".92" /><stop offset="1" stopColor="#04060e" stopOpacity="0" /></linearGradient>
+      <clipPath id="wvKz"><path d={kz} /></clipPath><radialGradient id="wvGl"><stop offset="0" stopColor="#ffd77a" stopOpacity=".8" /><stop offset="1" stopColor="#ffd77a" stopOpacity="0" /></radialGradient></defs>
+    {Array.from({ length: 60 }, (_, i) => <circle key={i} cx={hash(i) * 1080} cy={hash(i + 31) * 1920} r={1 + hash(i + 2) * 2} fill="#fff" opacity={.3} />)}
+    <g transform={`translate(${X0},${Y0}) scale(${S})`}>
+      <path d={kz} fill="#2a2414" stroke="rgba(244,241,234,.8)" strokeWidth={1.6} />
+      <g clipPath="url(#wvKz)"><rect x={300} y={100} width={800} height={500} fill="#ffcf6a" opacity={.22} /><rect x={300} y={100} width={front - 300 + 40} height={500} fill="url(#wvFront)" /></g>
+      {CT.map(([n, tm, x, y, dx, dy], i) => { const lit = x > front; const just = !lit && front - x < 40;
+        return <g key={n}>{lit && <circle cx={x} cy={y} r={26} fill="url(#wvGl)" />}<circle cx={x} cy={y} r={n === 'ӨСКЕМЕН' ? 7 : 5} fill={lit ? '#ffe6a0' : '#2a2e38'} stroke={lit ? 'none' : '#ff5a4a'} strokeWidth={1.6} />
+          {just && <circle cx={x} cy={y} r={8 + (40 - (front - x)) * .5} fill="none" stroke="#ff5a4a" strokeWidth={2} opacity={(front - x) / 40} />}
+          {n !== 'ӨСКЕМЕН' && !lit && <text x={x + dx} y={y + dy} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={13} fill="#f4f1ea" opacity={.85}>{n} <tspan fill="#ff7a6a">{tm}</tspan></text>}</g>; })}
+    </g>
+    {/* крючок на S3 */}<g opacity={osk} transform={`translate(${X0 + 988 * S},${Y0 + 294 * S})`}><circle r={60 + 10 * Math.sin(t * 6)} fill="none" stroke="#ffd77a" strokeWidth={4} opacity={.7} />
+      <line x1={0} y1={-60} x2={-60} y2={-260} stroke="#ffd77a" strokeWidth={3} /></g>
+    <g opacity={osk}><text x={540} y={430} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={70} fill="#ffd77a">ӨСКЕМЕН</text>
+      <text x={540} y={500} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={40} letterSpacing={3} fill="#f4f1ea">СВЕТ ЕЩЁ ЕСТЬ… <tspan fill="#ff5a4a">ПОКА</tspan></text></g>
+    <text x={540} y={1450} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={38} letterSpacing={6} fill="#f4f1ea" opacity={1 - osk * .3}>ТЬМА ИДЁТ С ЗАПАДА</text>
+  </svg></div>; };

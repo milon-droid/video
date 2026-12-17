@@ -36,7 +36,7 @@ const MAP0: Record<string, React.FC<any>> = {
 };
 const MAP: Record<string, React.FC<any>> = { ...MAP0,
   // 2026-12-14: с.2 в 2D (как филлер) — улицы фронтально слоями
-  facade2: Fl.Exit2, kzA: Fl.KzCrowd, kzW: Fl.KzWest, kzAst: Kz.KzAstana, kzKar: Kz.KzLift, kzTur: C3.KzToy2, kzPav: C3.KzCandle, kzPay: C3.KzPay, term: C3.KzShop2, yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3,  shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
+  facade2: Fl.Exit2, kzA: Fl.KzCrowd, kzW: Fl.KzWest, kzAst: Kz.KzAstana, kzKar: Kz.KzLift, kzTur: C3.KzToy2, kzPav: C3.KzCandle, kzBaik: C3.KzBaik, wave: (p: any) => <C3.KzWave {...p} kz={KZ_D} />, kzPay: C3.KzPay, term: C3.KzShop2, yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3,  shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
   // 2026-12-15 v15: новое начало серии (нарезка → стук → дверь → Нурсултан), метро/тоннель, кухня-саспенс, подъезд
   cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Op.Gloves, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
   doubt: Kt.Doubt, think: Kt.Think, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs5, neigh: Sw.Neigh,
@@ -48,13 +48,13 @@ const MAP: Record<string, React.FC<any>> = { ...MAP0,
 // и каждый гаснет ровно в момент, когда в кадре выключается свет; пунктир ведёт от прошлого города к текущему
 import GEO from '../s1/geo.json';
 const KZ_D = (GEO as any).countries.find((c: any) => c.name === 'Kazakhstan').d as string;
-const KZC: Record<string, [number, number][]> = { kzA: [[896, 458]], kzAst: [[807, 264]], term: [[778, 481]], kzPav: [[896, 237]], kzPay: [[896, 237]], kzTur: [[756, 457]], kzKar: [[834, 298]], kzW: [[488, 363], [480, 263], [575, 286]] };
-const KZ_ORDER = ['kzW', 'kzTur', 'term', 'kzPay', 'kzAst', 'kzKar', 'kzPav']; // 2026-12-17: с запада на восток, как шла тьма
+const KZC: Record<string, [number, number][]> = { kzA: [[896, 458]], kzAst: [[807, 264]], term: [[778, 481]], kzPav: [[896, 237]], kzBaik: [[677, 400]], kzPay: [[896, 237]], kzTur: [[756, 457]], kzKar: [[834, 298]], kzW: [[488, 363], [480, 263], [575, 286]] };
+const KZ_ORDER = ['kzW', 'kzBaik', 'kzTur', 'term', 'kzPay', 'kzAst', 'kzKar', 'kzPav']; // 2026-12-17: с запада на восток, как шла тьма
 const KZ_LAST = KZ_ORDER[KZ_ORDER.length - 1];
-const KZ_OFF: Record<string, number> = { kzAst: .15, term: C3.SHOP2_OFF, kzPav: C3.PAV2_OFF, kzPay: 99, kzTur: C3.TY.OFF, kzKar: Kz.LIFT_CUTS[5] + Kz.LIFT_OFF, kzW: .05 };
+const KZ_OFF: Record<string, number> = { kzAst: .15, term: C3.SHOP2_OFF, kzPav: C3.PAV2_OFF, kzPay: 99, kzBaik: C3.BK.OFF, kzTur: C3.TY.OFF, kzKar: Kz.LIFT_CUTS[5] + Kz.LIFT_OFF, kzW: .05 };
 const MiniKz: React.FC<{ T: number }> = ({ T }) => { const sh = (SHOTS as any[]); const at = (id: string) => sh.find(s => s.id === id);
   const cur = sh.find(s => T >= s.a && T < s.b); if (!cur || !KZ_ORDER.includes(cur.id)) return null; const ci = KZ_ORDER.indexOf(cur.id); const lt = T - cur.a;
-  const zi = cur.id === KZ_LAST ? ease(lt, cur.b - cur.a - .7, cur.b - cur.a) : 0; const S0 = .36, ax = KZC.kzA[0][0], ay = KZC.kzA[0][1];
+  const zi = 0; /* 2026-12-17: после городов — отдельная карта-волна (C3.KzWave), зум в Алматы не нужен */ const S0 = .36, ax = KZC.kzA[0][0], ay = KZC.kzA[0][1];
   const S = S0 * Math.exp(Math.log(9) * zi); const X0 = lerp(1050 - 1067 * S0 + ax * S0, 540, zi) - ax * S, Y0 = lerp(400 - 161 * S0 + ay * S0, 760, zi) - ay * S; const fin = Math.min(1, (T - at(KZ_ORDER[0]).a) / .3) * (cur.id === KZ_LAST && lt > cur.b - cur.a - 1 ? 1 : Math.max(0, 1 - Math.max(0, lt - .9) / .3)); // 2026-12-17: карта не лежит на лицах — только в начале города
   const prev = ci > 0 ? KZC[KZ_ORDER[ci - 1]][0] : null; /* 2026-12-17: хронология — Алматы гаснет вместе с Павлодаром (20:03) */ const almLit = T < at(KZ_LAST).a + KZ_OFF[KZ_LAST]; const here = KZC[cur.id][0]; const draw = Math.min(1, lt / .35);
   return <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0, opacity: fin }}>
@@ -70,7 +70,7 @@ const MiniKz: React.FC<{ T: number }> = ({ T }) => { const sh = (SHOTS as any[])
 const CityCard: React.FC<{ name: string; t: number }> = ({ name, t }) => { const k = Math.min(1, t / .25); const west = name === 'ЗАПАД'; const j = west && Math.floor(t * 30) % 5 === 0 ? 10 : 0;
   return <div style={{ position: 'absolute', top: 250, left: 0, right: 0, textAlign: 'center', fontFamily: 'Mont', fontWeight: 900, fontSize: 120, letterSpacing: 14, color: west ? '#ff6a6a' : '#f4f1ea',
     textShadow: '0 6px 30px rgba(0,0,0,.8)', opacity: k, transform: `translate(${j}px,${(1 - k) * -30}px)` }}>{name}</div>; };
-const TRANS: Record<string, 'flash' | 'whip'> = { title: 'flash', door: 'flash', gloves: 'flash', metro: 'flash', tunnel: 'whip', doubt: 'flash', neigh: 'whip', stairs: 'whip', yard: 'whip', jet: 'flash', dogs: 'whip', shop: 'whip', ping: 'flash', traffic: 'whip', truck: 'whip', cab: 'flash', lie: 'flash', calm: 'flash', cross: 'whip', rob: 'whip', babu: 'flash', know: 'flash', kzAst: 'whip', term: 'whip', kzPav: 'whip', kzTur: 'whip', kzKar: 'whip', street: 'whip', map3: 'whip', runner: 'whip' };
+const TRANS: Record<string, 'flash' | 'whip'> = { title: 'flash', door: 'flash', gloves: 'flash', metro: 'flash', tunnel: 'whip', doubt: 'flash', neigh: 'whip', stairs: 'whip', yard: 'whip', jet: 'flash', dogs: 'whip', shop: 'whip', ping: 'flash', traffic: 'whip', truck: 'whip', cab: 'flash', lie: 'flash', calm: 'flash', cross: 'whip', rob: 'whip', babu: 'flash', know: 'flash', kzAst: 'whip', term: 'whip', kzPav: 'whip', kzTur: 'whip', kzKar: 'whip', kzBaik: 'whip', kzPay: 'whip', wave: 'flash', street: 'whip', map3: 'whip', runner: 'whip' };
 const DIP_OUT: Record<string, number> = {}; const DIP_IN: Record<string, number> = {}; // 2026-12-15: без чёрных провалов — связка городов идёт без пауз
 const Trans: React.FC<{ kind: 'flash' | 'whip'; k: number }> = ({ kind, k }) => kind === 'flash'
   ? <AbsoluteFill style={{ background: '#fff8ec', opacity: (1 - k) * .85, mixBlendMode: 'screen' }} />
