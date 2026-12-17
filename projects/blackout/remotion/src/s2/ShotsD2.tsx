@@ -101,7 +101,7 @@ export const TaxiIn: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld
       <path d="M0,880 Q540,820 1080,880 L1080,1920 L0,1920Z" fill="#14151a" /><rect x={420} y={900} width={240} height={70} rx={14} fill="#1c1e24" /><text x={540} y={948} fill="#ffcf3a" fontSize={34} fontWeight={900} textAnchor="middle" fontFamily="JBM">ТАКСИ · 00:00</text>
       {/* боковое окно водителя слева: снаружи — Диас стучит */}<rect x={0} y={330} width={150} height={560} fill="#0e1424" />
       <g style={{ filter: 'blur(1px)' }} opacity={.9}><Person who="dias" x={60} y={700} s={.95} t={t} expr="worried" talk={false} look={[.6, 0]} seed={1} L={{ dark: .6 }} rimId="rimCold"
-        arms={[{ hand: [150, 120 + (t < .5 ? Math.sin(t * 40) * 20 : 0)], pose: 'fist', hint: [1, -.2] }, { hand: [-90, 540], pose: 'relaxed' }]} /></g>
+        arms={[{ hand: [-90, 540], pose: 'relaxed' }, { hand: [150, 120 + (t < .5 ? Math.sin(t * 40) * 20 : 0)], pose: 'fist', hint: [1, -.2] }]} /></g>
     </svg></AbsoluteFill>
     {/* таксист повернулся к окну и орёт; пассажирка справа */}<svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>
       <Person who="drv" x={380} y={1260} s={1.45} t={t} expr="annoyed" talk={tk('drv', T)} look={[-.8, -.05]} hx={-.5} seed={3} L={{ dark: .55 }} rimId="rimCold"

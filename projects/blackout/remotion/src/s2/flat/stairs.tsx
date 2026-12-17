@@ -63,7 +63,7 @@ export const Neigh: React.FC<ShotP> = ({ t, T }) => { const g = vo('gen', T, t),
       {/* луч фонаря Алихана — на щиток */}{(() => { const q = p(30, -150, 260); return <path d={`M760,1900 L${q[0] - 120},${q[1]} L${q[0] + 120},${q[1]}Z`} fill="#fff4dc" opacity={.08} style={{ filter: 'blur(10px)' }} />; })()}
     </g></Frame2></AbsoluteFill>; }
   if (t < ws - .1) { const k = t - g + .1; return <AbsoluteFill><Close t={k} T={T} who="dad" expr="worried" look={[.4, -.2]} s={2.3} y={600} x={540} push={.12} key2="ngd" tw="gen" ots={null} bgEl={<SBG t={t} warm={1} x={-60} />}
-    arms={[{ hand: [180, 140 + Math.sin(k * 8) * 20], pose: 'point_side', hint: [1, .2] }, { hand: [-96, 545], pose: 'relaxed' }]} />
+    arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [180, 140 + Math.sin(k * 8) * 20], pose: 'point_side', hint: [1, .2] }]} />
     <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 30% 70%, rgba(255,200,120,.25) 0%, rgba(0,0,0,0) 55%)', mixBlendMode: 'screen' }} /></AbsoluteFill>; }
   const k = t - ws + .1; const end = vo('n5t', T, t) - .05; // v18: соседка договаривает, под «Они тоже ничего не понимали» — Нурс у щитка
   if (t < end) return <AbsoluteFill><Close t={k} T={T} who="mama" expr="worried" look={[.35, -.05]} s={2.3} y={600} x={540} push={.12} key2="ngw" tw="neib" ots={null} bgEl={<SBG t={t} warm={.7} x={60} />}

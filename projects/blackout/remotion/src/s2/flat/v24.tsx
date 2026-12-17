@@ -83,7 +83,7 @@ export const BsWoman: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: l
     <g transform={`translate(540,1300) scale(${lerp(1, 1.06, push)}) translate(-540,-1300)`}>
       <Pool x={660} y={2120} w={300} o={.3} />
       <Fig who="zhen" x={660} y={2180} s={1.02} t={t} expr={s1 ? 'annoyed' : 'worried'} talk={s1} look={[-.25, -.05]} seed={41} lean={s1 ? -3 : 0} dark={.55}
-        arms={[{ hand: [-105, 10], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#eaf2ff', hint: [-1, -.6] }, { hand: [lerp(120, 70, ease(t, .4, .8)), lerp(420, 60, ease(t, .4, .8)) + Math.sin(t * 5) * 8], pose: 'open_palm', hint: [1, .8] }]} />
+        arms={[{ hand: [-150, -10], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#eaf2ff', hint: [-1, -.8] }, { hand: [lerp(140, 190, ease(t, .4, .8)), lerp(420, 250, ease(t, .4, .8)) + Math.sin(t * 5) * 8], pose: 'open_palm', hint: [1, .6] }]} /* 2026-12-17: телефон у уха сбоку, лицо открыто */ />
       <circle cx={560} cy={1340} r={170} fill="url(#fCold)" opacity={.35} style={{ mixBlendMode: 'screen' } as any} />
     </g>
     <Blur b={6}><Fig who="dias" x={130} y={3180} s={1.75} t={t} back seed={2} dark={.5} rim="rimWarm" /></Blur>
@@ -163,7 +163,7 @@ export const BusIn: React.FC<ShotP> = ({ t, T }) => { const cd = vo('cd', T, t);
     <InWorld c={c} who="cond" X={-30} Z={235} t={t} dark={.3} expr="annoyed" talk={tk('cond', T)} seed={5} look={[.35, .05]} rimId="rimCold"
       arms={[{ hand: [-120, 260], pose: 'fist', hint: [-1, .4] }, { hand: [260, 60 + Math.sin(t * 5) * 30], pose: 'point_side', hint: [1, -.2] }]} />
     {/* женщина показывает QR в телефоне — «нет интернета» */}
-    <InWorld c={c} who="c3" X={60} Z={520} t={t} dark={.3} expr="worried" seed={8} look={[.4, .2]} rimId="rimCold" arms={[{ hand: [150, 330], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#ffd0c8', hint: [1, .6] }, { hand: [-96, 545], pose: 'relaxed' }]} />
+    <InWorld c={c} who="c3" X={60} Z={520} t={t} dark={.3} expr="worried" seed={8} look={[.4, .2]} rimId="rimCold" arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [150, 330], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#ffd0c8', hint: [1, .6] }]} />
     {/* мужчина прикладывает карту к валидатору — рука в кадре справа */}
     <Validator x={850} y={1020} s={1.15} t={t} err={err} />
     <g transform={`translate(${lerp(1220, 900, tap)},${lerp(1300, 1060, tap)}) rotate(-20)`}><path d="M0,0 L260,40 L300,260 L40,300Z" fill="#2a3a5a" /><rect x={-90} y={-40} width={150} height={96} rx={12} fill="#e8eef4" /><rect x={-80} y={-30} width={60} height={20} fill="#1a7a4a" /><ellipse cx={30} cy={30} rx={70} ry={50} fill="#D8A27E" /></g>

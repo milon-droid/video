@@ -31,7 +31,7 @@ export const BundleIns: React.FC<ShotP> = ({ t, T }) => { const hide = ease(t, .
 export const Prep: React.FC<ShotP> = ({ t, T }) => { const b8 = VO_AT('b8') - (T - t);
   const cuts = [0, .8, Math.max(2.1, b8 + 1.6), 0]; cuts[3] = cuts[2] + .6;
   if (t < cuts[1]) { const on = t > .18 ? 1 : 0; return <Close t={t} T={T} who="alik" expr="focus" look={[.3, -.2]} s={2.3} y={640} x={480} push={.2} key2="p1" ots={null}
-    arms={[{ hand: [170, 230], pose: 'fist', hint: [1, .5], item: <TorchItem on={on} />, itemUpright: true }, { hand: [-96, 545], pose: 'relaxed' }]} />; }
+    arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [170, 230], pose: 'fist', hint: [1, .5], item: <TorchItem on={on} />, itemUpright: true }]} />; } // 2026-12-17: фонарь в ближней (правой) руке — не через грудь
   if (t < cuts[2]) return <Close t={t - cuts[1]} T={T} who="beka" expr="worried" look={[-.3, .25]} s={2.35} y={620} x={540} push={.15} key2="p2" ots={null}
     arms={[{ hand: [-90, 540], pose: 'relaxed' }, { hand: [175, 60], pose: 'phone_grip', item: 'phone', itemOn: 1, hint: [1, .6] }]} />;
   if (t < cuts[3]) return <Close t={t - cuts[2]} T={T} who="dias" expr="sad" look={[.1, .5]} s={2.3} y={600} push={.2} key2="p3" ots={null}

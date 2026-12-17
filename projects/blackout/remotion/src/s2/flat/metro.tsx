@@ -126,7 +126,7 @@ export const MDark: React.FC<ShotP> = ({ t, T }) => { const off = t > .35 || (t 
       <path d="M0,0 L-200,-700 L200,-700Z" fill="url(#mPh)" style={{ mixBlendMode: 'screen' } as any} /><circle r={14} fill="#fff" /></g>)}
     {/* Нурсултан крупнее слева, свет снизу от своего телефона после 1.9 */}
     <Person who="alish" x={260} y={800} s={1.8} t={t} expr={t > 1.9 ? 'focus' : 'worried'} talk={false} look={[.4, -.1]} L={{ dark: t > 1.9 ? .45 : .9 }} seed={2} rimId="rimCold"
-      arms={[{ hand: [120, 520], pose: 'phone_grip', item: 'phone', hint: [1, .5] }, { hand: [-90, 545], pose: 'relaxed' }]} />
+      arms={[{ hand: [-90, 545], pose: 'relaxed' }, { hand: [120, 520], pose: 'phone_grip', item: 'phone', hint: [1, .5] }]} />
     {t > 1.9 && <ellipse cx={330} cy={1400} rx={300} ry={500} fill="#dfe8ff" opacity={.12} style={{ filter: 'blur(40px)', mixBlendMode: 'screen' } as any} />}
   </Box>; };
 

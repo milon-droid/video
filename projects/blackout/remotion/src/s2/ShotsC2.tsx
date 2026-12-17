@@ -30,7 +30,7 @@ export const Worry: React.FC<ShotP> = ({ t, T }) => { const c = PLATES.worry.cam
   const woman = { z: WZ, el: <g key="wm"><InWorld c={c} who="c1" X={-330} Z={WZ} t={t} seed={7} dark={.55} expr="worried" talk={tk('woman', T)} look={[.5, -.1]}
     arms={[{ hand: [-40, 170], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#cfe6ff' }, { hand: [-96, 545], pose: 'relaxed' }]} /><PhoneUp c={c} X={-350} Z={WZ} h={-160} /></g> };
   const searcher = { z: SZ, el: <g key="sr"><InWorld c={c} who="alish" X={40} Z={SZ} t={t} seed={8} dark={.5} expr="worried" talk={tk('alish', T)} hx={Math.sin(t * 1.3) * .6}
-    arms={[{ hand: [150, -30], pose: 'phone_grip', item: 'phoneScreen', itemOn: 1, glow: '#ffe0d0' }, { hand: [-90, 540], pose: 'relaxed' }]} /><PhoneUp c={c} X={65} Z={SZ} h={-215} /></g> };
+    arms={[{ hand: [-90, 540], pose: 'relaxed' }, { hand: [150, -30], pose: 'phone_grip', item: 'phoneScreen', itemOn: 1, glow: '#ffe0d0' }]} /><PhoneUp c={c} X={65} Z={SZ} h={-215} /></g> };
   const far = Array.from({ length: 14 }, (_, i) => { const other = i % 3 !== 0; const X = other ? 1900 + hash(i + 3) * 380 : -380 + hash(i + 5) * 300; const Z = 900 + hash(i + 7) * 5200;
     return { z: Z, el: <g key={'f' + i}><Walker c={c} X={X} Z={Z} t={t} seed={i + 20} phone={i % 2 === 0} dir={hash(i) > .5 ? 1 : -1} /></g> }; });
   // v5: машина с включёнными фарами у бордюра, вокруг — кучка людей слушает радио (живой тёплый свет)
@@ -61,7 +61,7 @@ export const Rob: React.FC<ShotP> = ({ t, T }) => { const c = PLATES.rob.cam(t);
       arms={[{ hand: [-60, 330], pose: 'fist' }, { hand: [60, 330], pose: 'fist' }]} /><Box c={c} X={X} Z={Z - 30} col={i % 2 ? '#3a6a9a' : '#8a6a3a'} /></g> }; }).filter(Boolean) as { z: number; el: React.ReactNode }[];
   const crowd = Array.from({ length: 7 }, (_, i) => { const a = L(60 + hash(i + 40) * 50, -210.5 - hash(i + 41) * 2.5); return { z: a[1], el: <Walker key={'cw' + i} c={c} X={a[0]} Z={a[1]} t={t} seed={i + 50} run={i % 3 === 0 ? 1 : 0} dir={hash(i) > .5 ? 1 : -1} /> }; });
   const copE = { z: cop[1], el: <InWorld key="cop" c={c} who="c2" X={cop[0]} Z={cop[1]} t={t} seed={9} dark={.5} expr="annoyed" talk={Math.sin(t * 5) > .3} look={[.6, 0]}
-    arms={[{ hand: [260, 200], pose: 'point_side', hint: [1, .1] }, { hand: [-60, 170], pose: 'fist' }]} /> };
+    arms={[{ hand: [-60, 170], pose: 'fist' }, { hand: [260, 200], pose: 'point_side', hint: [1, .1] }]} /> };
   const heroes = (['dias', 'beka'] as Who[]).map((w, i) => ({ z: c.z + 230 + i * 30, el: <InWorld key={w} c={c} who={w} X={i ? 150 : -120} Z={c.z + 230 + i * 30} t={t} seed={i + 1} dark={.8} back outfit={OUT(w)} talk={tk(w, T)} /> }));
   return (<AbsoluteFill><Frame2 bg="#05070e" id="rb"><g transform={`translate(${jx},${jy})`}><Street3D id="rob" t={t} bright={1.1}>
     <polygon points={pts(win)} fill="#07080c" stroke="#9aa6c0" strokeWidth={3} />
