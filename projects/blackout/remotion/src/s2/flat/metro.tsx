@@ -91,12 +91,12 @@ export const Metro4: React.FC<ShotP> = ({ t, T }) => { const BR = 2.2; const br 
     <Layer cam={cam} p={1.15}>
       {/* v20b («масштаб нарушен», «стойки убери — оставь ручки»): верхний поручень у камеры, ручки качаются вместе с рукой */}
       <rect x={-200} y={RY - 20} width={1500} height={34} rx={17} fill="#b8bec6" stroke="#3a4048" strokeWidth={3} /><rect x={-200} y={RY - 12} width={1500} height={8} fill="#f4f8fc" opacity={.8} />
-      {[[HX[0], 14, 120], [HX[1], 16, 92]].map(([x, r, dr], i) => <g key={'h' + i} transform={`rotate(${lurch * r} ${x} ${RY})`}><rect x={x - 11} y={RY} width={22} height={dr + 30} fill="#2f6fd0" /><Handle x={x} y={RY + dr} k={1.1} /></g>)}
+      {[[HX[0], 14, 120], [HX[1], 16, 150]].map(([x, r, dr], i) => <g key={'h' + i} transform={`rotate(${lurch * r} ${x} ${RY})`}><rect x={x - 11} y={RY} width={22} height={dr + 30} fill="#2f6fd0" /><Handle x={x} y={RY + dr} k={1.1} /></g>)}
       {[-60, 330, 520, 1000].map((x, i) => <g key={'hb' + i} transform={`rotate(${lurch * 18 + Math.sin(t * 3 + i) * 3} ${x} ${RY})`}><Handle x={x} y={RY} k={1.1} /></g>)}
       <g transform={`rotate(${lurch * 14} ${HX[0]} ${RY})`}><Fig who="c1" x={115} y={1950} s={1.2} t={t} lean={0} dark={.25} seed={41} expr={lurch > .3 ? 'shock' : 'neutral'} look={[.3, 0]} arms={[{ hand: [40, -270], pose: 'fist', hint: [1, .3] }, { hand: [-60, 470], pose: 'phone_grip', item: 'phone', hint: [-1, .6] }]} /></g>
       {/* Нурсултан: чёрный пуховик, сумка с перчатками, держится за поручень — после тренировки, в наушнике */}
       <g transform={`rotate(${lurch * 16} ${HX[1]} ${RY})`}><Fig who="alish" x={760} y={2020} s={1.28} t={t} lean={0} dark={.2} seed={2} expr={lurch > .3 ? 'shock' : 'neutral'} look={[lurch * .6 - .15, lurch > .3 ? -.1 : .1]}
-        arms={[{ hand: [-30, -300], pose: 'fist', hint: [-1, .3] }, { hand: [112, 500], pose: 'fist', view: 'side', hint: [1, .3] }]} /></g>
+        arms={[{ hand: [-30, -255], pose: 'fist', hint: [-1, .7] } /* P0: ручка ниже (ремень длиннее), локоть согнут — рука не тянется «резиной» */, { hand: [112, 500], pose: 'fist', view: 'side', hint: [1, .3] }]} /></g>
     </Layer>
     <rect width={1080} height={1920} fill="#fff" opacity={t > BR && t < BR + .06 ? .25 : 0} />
   </Box>; };
