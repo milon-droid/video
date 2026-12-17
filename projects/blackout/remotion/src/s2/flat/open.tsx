@@ -145,12 +145,12 @@ export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t
   </g></Frame2></AbsoluteFill>; };
 
 // ── 4. ЗНАКОМСТВО (выбран вариант D): Нурсултан в дверях, справа сверху прилетает наклейка с пластырем — как у героев с.1 ──
-export const Tag8: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: -10, y: -150, z: -150 + ease(t, 0, 3.4) * 40, f: 900, cy: 960 }; const [hx, hy] = handheld(t, 2.5, 'tg8');
+export const Tag8: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: -10, y: -150, z: -150 + ease(t, 0, 5.8) * 70, f: 900 /* 2026-12-17: медленный наезд весь план — videocheck «застывший кадр» */, cy: 960 }; const [hx, hy] = handheld(t, 2.5, 'tg8');
   const L: Light[] = [{ X: -20, Y: -80, Z: 30, r: 300, k: 1.2 }, { X: -40, Y: -130, Z: 200, r: 260, k: .45 }, { X: 0, Y: -90, Z: -140, r: 260, k: .25 }]; // v18: только фонарь Беки
   const k = ease(t, .3, .55);
   return <AbsoluteFill><Frame2 bg="#000" id="tg"><g transform={`translate(${hx},${hy})`}><LandingSet c={c} L={L} t={t} />
     <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr={tk('dias', T) ? 'worried' : 'focus'} talk={tk('alish', T)} look={tk('dias', T) ? [.25, .12] : [0, .05]} dark={.25} seed={3} rimId="rimCold"
-      arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [120, 330], pose: 'fist', hint: [1, .3] }]} /></g>
+      arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [104, 500 + Math.sin(t * 1.3) * 6], pose: 'relaxed' }]} /></g>
     {/* v19: глубина — мы смотрим из квартиры: косяк двери по краям и плечи ребят на переднем плане (в расфокусе) */}
     <g style={{ filter: 'blur(6px)' }}><rect x={-20} y={0} width={110} height={1920} fill="#2a1a12" /><rect x={84} y={0} width={14} height={1920} fill="#4a3020" />
       <rect x={1000} y={0} width={100} height={1920} fill="#24160e" /><rect x={988} y={0} width={14} height={1920} fill="#3e2818" />
