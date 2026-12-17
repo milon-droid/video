@@ -148,8 +148,12 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
   const P = LOOKS[who]; const ox = hx * 22; const bl = blink(t, seed); const [bY, bR] = bs?.brow != null ? [bs.brow, bs.browR ?? 0] : BROW[expr]; const ink = '#1a1020'; const d = lt.d;
   const moK = who === 'dias' ? .6 : 1; /* v17 (ТЗ): Диасу — меньше открывать рот, без карикатурности */
   const lm = LIP.fn && LIP.T != null ? LIP.fn(who, LIP.T) : null; const tOn = lm != null || !!talk;
+  /* 2026-12-17 (разбор с.2 §5, «лип-синк хотя бы по 4–5 формам рта»): форма рта меняется по слогам (~6.5 в секунду) —
+     А (широко), О (кругло), У (узко, мало открыт), Э (шире, плоско), полуоткрыт; М/Б/П — закрытые паузы огибающей голоса */
+  const syl = Math.floor((LIP.T ?? t) * 6.5 + seed * 3.1); const sh01 = (n: number) => { const v = Math.sin(n * 91.7 + 13.3) * 43758.5; return v - Math.floor(v); };
+  const VIS: [number, number][] = [[0, 1], [.45, .9], [.7, .55], [-.18, .7], [.15, .8]]; const vis = tOn && !bs?.round ? VIS[Math.floor(sh01(syl) * 5)] : [0, 1];
   const mo0 = (lm != null ? clamp(.04 + .96 * lm) : talk ? clamp(.22 + .55 * Math.abs(noise('m' + who, t, 9)) + .2 * Math.sin(t * 17)) : expr === 'shock' ? .8 : expr === 'grin' ? .4 : 0) * moK;
-  const mo = bs?.jaw != null ? clamp(bs.jaw + (tOn ? mo0 * .75 : 0)) : mo0;
+  const mo = bs?.jaw != null ? clamp(bs.jaw + (tOn ? mo0 * .75 * vis[1] : 0)) : mo0 * (tOn ? vis[1] : 1);
   const smile = bs?.smile != null ? bs.smile : expr === 'smile' || expr === 'grin' ? 1 : expr === 'hope' ? .35 : expr === 'sad' || expr === 'worried' ? -.6 : expr === 'annoyed' ? -.35 : 0;
   const open = bs?.open != null ? bs.open : expr === 'shock' ? 1.22 : expr === 'focus' || expr === 'annoyed' ? .8 : expr === 'smile' || expr === 'grin' ? .82 : 1;
   const eye = (sx: number) => { const far = hx && sx === -Math.sign(hx); const k = far ? 1 - Math.abs(hx) * .3 : 1; const ex = sx * 40 + ox * (far ? .8 : 1.15), ey = 0; const h = 24 * (P.glam ? Math.max(open, .98) * 1.12 : open) * bl * (P.adult ? (P.vline ? .74 : P.pretty ? .8 : .66) : 1);
@@ -177,7 +181,7 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
       {P.glam ? <path d={`M-30,${-34 + bY} Q2,${-54 + bY - bR * .3} 36,${-40 + bY + bR * .45} Q4,${-46 + bY - bR * .3} -30,${-30 + bY}Z`} fill="#4A2416" stroke="#4A2416" strokeWidth={2} strokeLinejoin="round" /> :
       <path d={`M-32,${-36 + bY - sx * 0} Q0,${-48 + bY - bR * .3} 34,${-38 + bY + bR * .45} Q2,${-40 + bY - bR * .3} -32,${-30 + bY}Z`} fill={P.fem ? '#3a2226' : P.hair} stroke={P.fem ? '#3a2226' : P.hair} strokeWidth={P.fem || P.glasses ? 3 : P.adult ? 2.5 : 6} strokeLinejoin="round" transform={P.vline ? 'translate(0,-3) scale(1.04,1.08)' : undefined} />}
     </g>); };
-  const mw = (24 + smile * 5) * (1 - .35 * (bs?.round ?? 0)); const grim = bs?.grim ?? 0;
+  const mw = (24 + smile * 5) * (1 - .35 * (bs?.round ?? vis[0])); const grim = bs?.grim ?? 0;
   return (<g>
     {eye(-1)}{eye(1)}
     <path d={`M${ox * 1.15 + 4},10 Q${ox * 1.25 + 12},32 ${ox * 1.15 + 4},38 L${ox * 1.15 - 8},38`} fill="none" stroke={lt.sh(P.skin)} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
