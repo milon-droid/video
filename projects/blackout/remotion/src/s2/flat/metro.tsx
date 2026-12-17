@@ -135,8 +135,17 @@ const TC = (t: number): Cam => ({ x: 20 + Math.sin(t * 1.3) * 6, y: -150, z: -20
 const TunnelSet: React.FC<{ c: Cam; t: number; pools: [number, number][] }> = ({ c, t, pools }) => { const p = P(c); const R = 280; const out: React.ReactNode[] = [];
   const lit = (X: number, Z: number) => clamp(pools.reduce((a, [px, pz]) => a + Math.max(0, 1 - Math.hypot(X - px, Z - pz) / 160), 0.04));
   const sh = (v: number, a: number[]) => `rgb(${a.map(x => Math.round(6 + x * v)).join(',')})`;
+  // 2026-12-17 (правка автора «тоннель плохо нарисован»): стены — бетонные тюбинги (заполненные сегменты с болтами), путевой бетон,
+  // свет только от телефонов — стены светлеют рядом с людьми
+  for (let Z = 1800; Z > c.z + 40; Z -= 120) { const Z2 = Math.max(c.z + 40, Z - 120); for (let i = 0; i < 24; i++) { const a0 = Math.PI * i / 24, a1 = Math.PI * (i + 1) / 24;
+      const pt = (a: number, z: number) => p(Math.cos(a) * R, -Math.sin(a) * R * 1.05 + 40, z); const q = [pt(a0, Z), pt(a1, Z), pt(a1, Z2), pt(a0, Z2)];
+      const v = lit(Math.cos((a0 + a1) / 2) * R * .7, (Z + Z2) / 2) * .9 + .05 + ((Z / 120 + Math.floor(i / 4)) % 2) * .015;
+      out.push(<path key={'w' + Z + '_' + i} d={poly(q)} fill={sh(v, [70, 70, 72])} stroke={sh(v * .6, [40, 40, 42])} strokeWidth={Math.max(.5, 2 * q[2][2])} />);
+      if (i % 4 === 2) { const b = pt((a0 + a1) / 2, Z - 6); out.push(<circle key={'bt' + Z + i} cx={b[0]} cy={b[1]} r={Math.max(.8, 4 * b[2])} fill={sh(v * 1.4, [90, 90, 92])} />); } } }
+  { const z0 = Math.max(c.z + 60, -400); out.push(<path key="bed" d={poly([p(-R, 40, z0), p(R, 40, z0), p(R, 40, 1800), p(-R, 40, 1800)])} fill="#0d0d0f" />, <path key="bed2" d={poly([p(-150, 1, z0), p(150, 1, z0), p(150, 1, 1800), p(-150, 1, 1800)])} fill="#141416" />);
+    out.push(<path key="r3" d={poly([p(170, -20, z0), p(182, -20, z0), p(182, -20, 1800), p(170, -20, 1800)])} fill="#4a4c52" />); /* контактный рельс */ }
   // тюбинги (кольца) от дальних к ближним
-  for (let Z = 1800; Z >= c.z + 40; Z -= 120) { const ring = Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (i / 12); return p(Math.cos(a) * R, -Math.sin(a) * R * 1.05 + 40, Z); });
+  for (let Z = 1800; Z >= c.z + 40; Z -= 120) { const ring = Array.from({ length: 25 }, (_, i) => { const a = Math.PI * (i / 24); return p(Math.cos(a) * R, -Math.sin(a) * R * 1.05 + 40, Z); });
     out.push(<path key={'r' + Z} d={'M' + ring.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' L')} fill="none" stroke={sh(lit(0, Z) * .6 + .04, [60, 62, 66])} strokeWidth={Math.max(1, 5 * ring[0][2])} />); }
   // кабели на правой стене
   [0, 1, 2].forEach(k => { const a = p(250, -120 - k * 16, c.z + 40), b = p(250, -120 - k * 16, 1800); out.push(<line key={'k' + k} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#16171a" strokeWidth={Math.max(1, 4 * a[2])} />); });
@@ -158,7 +167,7 @@ const TunnelSet: React.FC<{ c: Cam; t: number; pools: [number, number][] }> = ({
   // пятна света на шпалах — впереди идущих
   pools.forEach(([X, Z], i) => { const q = p(X, 0, Z); out.push(<ellipse key={'pl' + i} cx={q[0]} cy={q[1]} rx={180 * q[2]} ry={60 * q[2]} fill="url(#mPool)" opacity={.6} style={{ mixBlendMode: 'screen' } as any} />); });
   return <g>{out}</g>; };
-const WALK: [Who, number, number, number][] = [['alish', 10, 260, 0], ['g2', -60, 420, .3], ['c1', 50, 560, .6], ['babu', -40, 700, .9], ['dad', 40, 860, .2], ['g4', -20, 1020, .5]];
+const WALK: [Who, number, number, number][] = [['alish', -20, 260, 0], ['g2', 95, 470, .3], ['c1', -95, 620, .6], ['babu', 80, 800, .9], ['dad', -70, 980, .2], ['g4', 60, 1160, .5]]; // вразбивку, не друг за другом
 export const Tunnel4: React.FC<ShotP> = ({ t, T }) => { const c = TC(t);
   const ppl = WALK.map(([w, X, Z0, ph]) => ({ w, X: X + Math.sin(t * 1.5 + ph * 6) * 8, Z: Z0 - t * 85, ph }));
   const pools = ppl.map(q => [q.X * .8, q.Z - 140] as [number, number]); const p = P(c);
@@ -167,7 +176,7 @@ export const Tunnel4: React.FC<ShotP> = ({ t, T }) => { const c = TC(t);
       return <g key={q.w}>
         {/* луч: из руки вперёд-вниз, на шпалы перед собой */}<path d={`M${hand[0]},${hand[1]} L${pool[0] - 170 * pool[2]},${pool[1]} L${pool[0] + 170 * pool[2]},${pool[1]}Z`} fill="#e8f0ff" opacity={.1} style={{ filter: 'blur(6px)' }} />
         <InWorld c={c} who={q.w} X={q.X} Z={q.Z} t={t} walk={1} sp={1.5} ph={q.ph} seed={i + 2} dark={.55} expr={q.w === 'alish' ? 'focus' : 'worried'} talk={false} look={[0, .35]} phone={1} rimId="rimCold" />
-        <circle cx={hand[0]} cy={hand[1]} r={10 * hand[2]} fill="#fff" /></g>; })}
+        <circle cx={hand[0]} cy={hand[1]} r={Math.max(2, 3 * hand[2])} fill="#fff" /><circle cx={hand[0]} cy={hand[1]} r={14 * hand[2]} fill="#dfe8ff" opacity={.35} style={{ filter: 'blur(4px)' }} /></g>; })}
     <rect width={1080} height={1920} fill="#000" opacity={.15} />
   </Box>; };
 

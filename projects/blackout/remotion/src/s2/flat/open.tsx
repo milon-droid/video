@@ -21,14 +21,25 @@ const vo = (id: string, T: number, t: number) => VO_AT(id) - (T - t);
 
 // ── 1. РЕКАП С.1 живыми кадрами: новости → самолёт → тряска → грозы → город гаснет → письмо Аружан → стук → глазок (лампа искрит, тень) ──
 // v18 (2026-12-15, «хук с заставкой сократить до 10 секунд»): рекап 6.1 с, без отдельного клипа стука (стук — следующим кадром)
-const REC = [.8, .5, .6, .7, .7, 1.2, 2.15]; // истребитель · город · КБТУ · нет сети · город гаснет · мама не отвечает · глазок
-const CLIP = [1, 2, 3, 4, 5, 6, 8], CL0 = [0, 0, 0, 0, 0, 0, .5]; // номер клипа c*.mp4 и сдвиг начала, с
+// 2026-12-17 (правка автора «рекап непонятный и очень быстрый»): 6 шагов по 1.4–2.5 с, у каждого подпись «время · что случилось»,
+// клипы замедлены под длину шага; голос рассказчика ложится на шаги 1, 3, 5, 6
+export const REC = [1.9, 1.9, 1.4, 1.7, 2.0, 2.5];
+const CLIP = [1, 4, 3, 5, 6, 8], CL0 = [0, 0, 0, 0, 0, .5], CLD = [1.5, 1.1, 1.3, 1.1, 1.4, 2.7]; // время — как на часах в самих клипах
+const RLAB: [string, string][] = [['20:01', 'ИСТРЕБИТЕЛЬ НАД АЛМАТЫ'], ['20:01', 'ПРОПАЛА СЕТЬ'], ['20:03', 'НАД КБТУ'], ['20:03', 'ГОРОД ПОГАС'], ['20:03', 'МАМА НЕ НА СВЯЗИ'], ['20:05', 'СТУК В ДВЕРЬ']];
 export const Cold: React.FC<ShotP> = ({ t }) => { let a = 0; let i = 0; for (; i < REC.length - 1; i++) { if (t < a + REC[i]) break; a += REC[i]; } const k = t - a;
-  const last = i === REC.length - 1; const fl = last ? 0 : 1 - ease(k, 0, .1);
+  const fl = i === 0 ? 0 : 1 - ease(k, 0, .12); const lab = ease(k, .08, .3);
   return <AbsoluteFill style={{ background: '#000' }}>
-    {REC.map((d, j) => { const f0 = Math.round(REC.slice(0, j).reduce((x, y) => x + y, 0) * 30); return <Sequence key={j} from={f0} durationInFrames={Math.round(d * 30)}>
-      <AbsoluteFill style={{ transform: `scale(${j === i ? 1.02 + .025 * k : 1})`, filter: j < REC.length - 1 ? 'saturate(.8) contrast(1.05)' : undefined }}><OffthreadVideo src={staticFile(`s2/recap/c${CLIP[j]}.mp4`)} startFrom={Math.round(CL0[j] * 30)} muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill></Sequence>; })}
-    <AbsoluteFill style={{ background: '#fff6e4', opacity: fl * .45, mixBlendMode: 'screen' }} />
+    {REC.map((d, j) => { const f0 = Math.round(REC.slice(0, j).reduce((x, y) => x + y, 0) * 30); const rate = Math.min(1, (CLD[j] - CL0[j]) / d);
+      return <Sequence key={j} from={f0} durationInFrames={Math.round(d * 30)}>
+      <AbsoluteFill style={{ transform: `scale(${j === i ? 1.02 + .02 * k : 1})`, filter: 'saturate(.75) contrast(1.05) sepia(.12)' }}><OffthreadVideo src={staticFile(`s2/recap/c${CLIP[j]}.mp4`)} startFrom={Math.round(CL0[j] * 30)} playbackRate={rate} muted /></AbsoluteFill></Sequence>; })}
+    {/* рамка «плёнки» и зерно — рекап отличается от новых сцен */}
+    <AbsoluteFill style={{ boxShadow: 'inset 0 0 0 18px #0b0b0d, inset 0 0 120px rgba(0,0,0,.7)' }} />
+    <AbsoluteFill style={{ background: '#fff6e4', opacity: fl * .4, mixBlendMode: 'screen' }} />
+    {/* подпись шага: время и событие, шаги-точки */}
+    <div style={{ position: 'absolute', left: 0, right: 0, top: 360, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: lab, transform: `translateY(${(1 - lab) * 16}px)` }}>
+      <div style={{ padding: '10px 26px', borderRadius: 12, background: 'rgba(8,10,16,.86)', border: '2px solid #e5383b', display: 'flex', gap: 18, alignItems: 'baseline' }}>
+        <span style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 40, color: '#e5383b' }}>{RLAB[i][0]}</span><span style={{ fontFamily: 'Unb', fontWeight: 800, fontSize: 34, color: '#f4f1ea' }}>{RLAB[i][1]}</span></div>
+      <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>{REC.map((_, j) => <div key={j} style={{ width: j === i ? 30 : 12, height: 12, borderRadius: 6, background: j <= i ? '#e5383b' : '#ffffff44' }} />)}</div></div>
   </AbsoluteFill>; };
 
 // ── 2. СТУК: на каждый удар — лицо (Бека, Диас, Алихан) в свете фонаря; потом закрытая дверь, голос из-за неё ──
