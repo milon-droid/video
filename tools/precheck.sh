@@ -36,6 +36,7 @@ if [ -d "$P/remotion/scripts" ]; then ( cd "$P/remotion"
   # 2026-12-15: «в метро ГЗК — он дома стоит, но двигаются губы»: рассказ-воспоминание — губы рассказчика в кадрах прошлого не двигаются
   [ -f src/s2/flat/metro.tsx ] && run "ГЗК: губы Нурса в метро не двигаются" bash -c "! grep -n \"tk('alish'\" src/s2/flat/metro.tsx"
   [ -f scripts/textcheck.mjs ] && [ -d src/s2/flat ] && run "textcheck с.2 (метро, подъезд, кухня, начало)" node scripts/textcheck.mjs src/s2/flat/open.tsx src/s2/flat/metro.tsx src/s2/flat/kitchen.tsx src/s2/flat/stairs.tsx src/s2/flat/stairwell.tsx
+  [ -f scripts/hudcheck.mjs ] && [ -f src/s2/timeline.mjs ] && run "hudcheck (часы не назад, города по-русски)" node scripts/hudcheck.mjs
   # 2026-12-15: «Музык твоих новых нихуя нет» — buildCues() очищал CUES после music(); в миксе должна быть музыка
   [ -f src/s2/timeline.mjs ] && run "музыка в cue-листе с.2" bash -c "node scripts/export-s2.mjs >/dev/null && grep -q 'assets/music/' ../sfx-s2.json"
   [ -f scripts/castcheck.mjs ] && run "castcheck (в филлере — только свой состав, без людей из других серий)" node scripts/castcheck.mjs
