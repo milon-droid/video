@@ -74,15 +74,27 @@ const Ticket: React.FC = () => <g><rect x={-210} y={-120} width={420} height={24
   <text x={-196} y={108} fontFamily="Int" fontWeight={600} fontSize={11} fill="#5a6472">ОБРАТНЫЙ: НЕТ</text>
   <g transform="translate(96,-74) scale(4.4)"><rect x={-1} y={-1} width={27} height={27} fill="#fff" /><path d={QR_D} stroke="#111" strokeWidth={1} fill="none" /></g></g>;
 
-// новые вещи (правка автора: «обувь, пару-тройку одежды и полотенца») — вид сверху, сложены как в спортивной сумке
-const Hoodie: React.FC = () => <g><rect x={-150} y={-105} width={300} height={210} rx={18} fill="#2c2f38" /><path d="M-150,-40 L150,-40" stroke="#22242c" strokeWidth={5} />
-  <path d="M-70,-105 Q0,-60 70,-105" stroke="#1c1e24" strokeWidth={10} fill="none" />{[-26, 26].map(x => <path key={x} d={`M${x},-80 L${x * .8},-20`} stroke="#d8d8d8" strokeWidth={4} />)}
-  <rect x={-90} y={20} width={180} height={60} rx={8} fill="#26292f" /><text x={0} y={-58} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={18} fill="#e8c44a" opacity={.85}>BOXING</text></g>;
-const Tee: React.FC = () => <g><rect x={-120} y={-90} width={240} height={180} rx={10} fill="#e8e6e0" /><path d="M-120,-30 L120,-30 M-120,30 L120,30" stroke="#cfccc4" strokeWidth={3} />
-  <path d="M-40,-90 Q0,-66 40,-90" stroke="#bdb9b0" strokeWidth={6} fill="none" /></g>;
-const Shorts: React.FC = () => <g><path d="M-100,-70 L100,-70 L110,60 L12,70 L0,10 L-12,70 L-110,60Z" fill="#b8202a" /><rect x={-100} y={-70} width={200} height={24} fill="#f4f4f4" /><path d="M-104,40 L-14,48 M104,40 L14,48" stroke="#f4f4f4" strokeWidth={5} /></g>;
-const Towel: React.FC = () => <g><rect x={-70} y={-150} width={140} height={300} rx={60} fill="#f2f2ee" />{Array.from({ length: 7 }, (_, i) => <path key={i} d={`M-66,${-110 + i * 36} Q0,${-100 + i * 36} 66,${-110 + i * 36}`} stroke="#d8d8d0" strokeWidth={4} fill="none" />)}
-  <rect x={-70} y={100} width={140} height={16} fill="#3a7ac8" opacity={.7} /><ellipse cx={0} cy={-150} rx={56} ry={18} fill="#e4e4dc" stroke="#cfcfc6" strokeWidth={3} /><path d="M-30,-150 Q0,-140 26,-152 Q4,-160 -14,-148" stroke="#c4c4bb" strokeWidth={3} fill="none" /></g>;
+// одежда повседневная (правка автора 2026-12-17: «не боксёрскую, а повседневную»), вид сверху, сложена.
+// Рисуется сразу в масштабе нолинга: 1 см = KN_K px (размеры в комментариях — реальные).
+const Hoodie: React.FC = () => <g>{/* серое худи, сложено 33×25 см */}
+  <rect x={-165} y={-125} width={330} height={250} rx={22} fill="#8b8e95" /><rect x={-165} y={-125} width={330} height={250} rx={22} fill="url(#knKnit)" opacity={.5} />
+  <path d="M-165,-30 Q0,-14 165,-30" stroke="#74777e" strokeWidth={4} fill="none" /><path d="M-165,60 Q0,74 165,60" stroke="#74777e" strokeWidth={3} fill="none" opacity={.7} />
+  <path d="M-80,-125 Q-86,-40 0,-36 Q86,-40 80,-125" fill="#7c7f86" /><path d="M-56,-125 Q-60,-62 0,-58 Q60,-62 56,-125" fill="#5c5f66" />{/* капюшон */}
+  {[-22, 22].map(x => <g key={x}><path d={`M${x},-60 Q${x * 1.2},-10 ${x * .9},20`} stroke="#e8e8e6" strokeWidth={4} fill="none" /><rect x={x * .9 - 3} y={18} width={6} height={12} rx={2} fill="#c8c8c4" /></g>)}
+  <path d="M-110,40 L110,40 L96,110 L-96,110Z" fill="#82858c" stroke="#6e7178" strokeWidth={3} />{/* карман-кенгуру */}
+  <rect x={-165} y={108} width={330} height={17} rx={6} fill="#7a7d84" /></g>;
+const Tee: React.FC = () => <g>{/* тёмно-синяя футболка, сложена 25×30 см */}
+  <rect x={-125} y={-150} width={250} height={300} rx={10} fill="#2a3550" /><path d="M-125,-60 L125,-60 M-125,60 L125,60" stroke="#222b42" strokeWidth={4} />
+  <path d="M-46,-150 Q0,-104 46,-150" stroke="#1c2438" strokeWidth={10} fill="#1f2840" /><path d="M-125,-150 L-125,-40 M125,-150 L125,-40" stroke="#344062" strokeWidth={6} /></g>;
+const Jeans: React.FC = () => <g>{/* джинсы, сложены в четыре 25×38 см */}
+  <rect x={-125} y={-190} width={250} height={380} rx={8} fill="#3d5f8e" /><rect x={-125} y={-190} width={250} height={380} rx={8} fill="url(#knDenim)" opacity={.55} />
+  <rect x={-125} y={-190} width={250} height={34} fill="#355483" />{[-90, -10, 70].map(x => <rect key={x} x={x} y={-194} width={14} height={40} rx={2} fill="#3a5a8a" stroke="#c89a4a" strokeWidth={1.5} />)}
+  <circle cx={100} cy={-173} r={8} fill="#b8a070" stroke="#7a6a4a" strokeWidth={2} />
+  <path d="M-95,-120 L-15,-120 L-18,-20 L-55,4 L-92,-20Z" fill="none" stroke="#e0a64a" strokeWidth={2.5} strokeDasharray="6 4" />{/* задний карман */}
+  <path d="M-125,40 L125,40" stroke="#2e4a74" strokeWidth={6} /><path d="M0,-156 L0,190" stroke="#e0a64a" strokeWidth={2} strokeDasharray="6 5" opacity={.7} /></g>;
+const Towel: React.FC = () => <g>{/* полотенце, свёрнуто валиком 25 см × Ø10 см */}
+  <rect x={-125} y={-50} width={250} height={100} rx={18} fill="#d8c8a4" />{Array.from({ length: 9 }, (_, i) => <path key={i} d={`M${-110 + i * 27},-48 Q${-104 + i * 27},0 ${-110 + i * 27},48`} stroke="#c4b48e" strokeWidth={3} fill="none" />)}
+  <rect x={-125} y={18} width={250} height={10} fill="#b88a5a" opacity={.6} /><ellipse cx={125} cy={0} rx={22} ry={50} fill="#cbb994" /><path d="M125,0 m-4,-30 a16,30 0 1,1 -2,58 a10,20 0 1,1 2,-40" stroke="#a8986e" strokeWidth={3} fill="none" /></g>;
 const Sneaker: React.FC<{ m?: number }> = ({ m = 1 }) => <g transform={`scale(${m},1)`}>
   <path d="M-48,120 Q-60,40 -50,-40 Q-44,-120 0,-132 Q46,-124 50,-50 Q58,40 46,120 Q0,140 -48,120Z" fill="#f4f4f2" stroke="#c8c8c4" strokeWidth={3} />
   <path d="M-36,-70 Q0,-90 36,-70 L34,40 Q0,52 -34,40Z" fill="#1c1e24" />{[-50, -26, -2, 22].map(y => <path key={y} d={`M-26,${y} L26,${y + 8} M26,${y} L-26,${y + 8}`} stroke="#f4f4f2" strokeWidth={4} />)}
@@ -90,21 +102,34 @@ const Sneaker: React.FC<{ m?: number }> = ({ m = 1 }) => <g transform={`scale(${
 
 // ── 4б. СУМКА — нолинг: вид сверху, вещи по одной ложатся на чёрную куртку, каждая со звуком (тайминг — KNOLL) ──
 export const KNOLL: [number, string][] = [[.1, 'gl'], [.34, 'wr'], [.58, 'md'], [.82, 'hd'], [1.06, 'te'], [1.3, 'so'], [1.54, 'tw'], [1.78, 'sn'], [2.02, 'pp'], [2.26, 'id'], [2.5, 'cs'], [2.74, 'pb'], [2.98, 'ky'], [3.3, 'tk']];
-export const Knoll: React.FC<ShotP> = ({ t }) => { const z = 1 + .05 * ease(t, 0, 4);
+// правило размера вещей (автор 2026-12-17): всё в одном масштабе, 1 см = KN_K px. KN_SZ: [ширина рисунка в px, реальная ширина в см];
+// масштаб вещи = см × KN_K / px. Проверка реальных размеров — scripts/factcheck.mjs. Мелкий текст билета читается за счёт наезда камеры.
+export const KN_K = 10;
+export const KN_SZ: Record<string, [number, number]> = {
+  gl: [240, 22], wr: [104, 5.5], md: [112, 6.5], hd: [330, 33], te: [250, 25], so: [250, 25], tw: [250, 25], sn: [100, 11],
+  pp: [250, 8.8], id: [340, 8.56], cs: [320, 14.4], pb: [140, 7], ky: [68, 2.8], tk: [420, 15] };
+const ksc = (id: string) => KN_SZ[id][1] * KN_K / KN_SZ[id][0];
+export const Knoll: React.FC<ShotP> = ({ t }) => {
   const it = (id: string, x: number, y: number, r: number, node: React.ReactNode) => { const a = KNOLL.find(k => k[1] === id)![0]; const k = ease(t, a, a + .18); if (t < a) return null;
-    const drop = 1 + (1 - k) * .35; return <g key={id} transform={`translate(${x},${y}) rotate(${r + (1 - k) * 12}) scale(${drop})`} opacity={Math.min(1, k * 3)}>{node}</g>; };
-  const last = ease(t, 3.3, 3.6);
+    const drop = 1 + (1 - k) * .35; return <g key={id} transform={`translate(${x},${y}) rotate(${r + (1 - k) * 12}) scale(${drop * ksc(id)})`} opacity={Math.min(1, k * 3)}>{node}</g>; };
+  const last = ease(t, 3.4, 4.0); const TK: [number, number] = [520, 1460];
+  const Z = lerp(1 + .05 * ease(t, 0, 3.4), 3.3, last), cx = lerp(540, TK[0], last), cy = lerp(960, TK[1], last);
   return <AbsoluteFill style={{ background: '#0a0a0c' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
-    <g transform={`translate(540,960) scale(${z}) translate(-540,-960)`}>
+    <defs><pattern id="knKnit" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#fff" opacity=".12" /></pattern>
+      <pattern id="knDenim" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="8" height="3" fill="#1a2a48" opacity=".5" /></pattern></defs>
+    <g transform={`translate(540,960) scale(${Z}) translate(${-cx},${-cy})`}>
       {/* чёрный пуховик, расстеленный на полу прихожей (вид сверху): стёганые полосы */}
-      <rect width={1080} height={1920} fill="#2a241e" /><path d="M60,260 L1020,260 L1060,1700 L20,1700Z" fill="#14161c" />{Array.from({ length: 14 }, (_, i) => <path key={i} d={`M${50 - i * 3},${330 + i * 100} Q540,${350 + i * 100} ${1030 + i * 3},${330 + i * 100}`} stroke="#22252e" strokeWidth={10} fill="none" />)}
+      <rect x={-400} y={-400} width={1880} height={2720} fill="#2a241e" /><path d="M60,260 L1020,260 L1060,1700 L20,1700Z" fill="#14161c" />{Array.from({ length: 14 }, (_, i) => <path key={i} d={`M${50 - i * 3},${330 + i * 100} Q540,${350 + i * 100} ${1030 + i * 3},${330 + i * 100}`} stroke="#22252e" strokeWidth={10} fill="none" />)}
       <rect x={530} y={260} width={20} height={1440} fill="#3a3c44" />{Array.from({ length: 40 }, (_, i) => <rect key={i} x={533} y={270 + i * 36} width={14} height={14} fill="#8a8c94" />)}
-      {it('gl', 270, 440, -8, <g transform="scale(.78)"><Gloves2 /></g>)}{it('wr', 640, 420, 0, <g transform="scale(.75)"><Wraps /></g>)}{it('md', 920, 440, 14, <g transform="scale(.8)"><Medal /></g>)}
-      {it('hd', 250, 730, -4, <g transform="scale(.85)"><Hoodie /></g>)}{it('te', 560, 720, 6, <g transform="scale(.85)"><Tee /></g>)}{it('so', 560, 735, -10, <g transform="scale(.7)"><Shorts /></g>)}{it('tw', 900, 760, 8, <g transform="scale(.8)"><Towel /></g>)}
-      {it('sn', 860, 1190, 6, <g transform="scale(.7)"><g transform="translate(-62,0) rotate(-6)"><Sneaker /></g><g transform="translate(62,10) rotate(8)"><Sneaker m={-1} /></g></g>)}
-      {it('pp', 230, 1030, -6, <Passport s={.8} />)}{it('id', 560, 1010, 8, <IdCard s={.85} />)}{it('cs', 290, 1290, 6, <g transform="scale(.85)"><Cash /></g>)}
-      {it('pb', 910, 975, -10, <g transform="scale(.68)"><PowerBank k={ease(t, 2.78, 3.0)} /></g>)}{it('ky', 880, 1470, 0, <g transform="scale(.95)"><Keys /></g>)}{it('tk', 410, 1490, -4 + last * 4, <g transform={`scale(${.9 + last * .2})`}><Ticket /></g>)}
-      <ellipse cx={540} cy={1000} rx={700} ry={900} fill="url(#knSpot)" /><defs><radialGradient id="knSpot"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".6" /></radialGradient></defs>
+      {/* ряд 1 — одежда */}
+      {it('hd', 240, 580, -3, <Hoodie />)}{it('te', 565, 600, 4, <Tee />)}{it('so', 860, 620, -2, <Jeans />)}
+      {/* ряд 2 — перчатки, бинты, медаль, полотенце, кроссовки */}
+      {it('gl', 290, 990, -6, <Gloves2 />)}{it('tw', 620, 860, 3, <Towel />)}{it('wr', 570, 1010, 0, <Wraps />)}{it('md', 690, 1060, 12, <Medal />)}
+      {it('sn', 870, 1040, 4, <><g transform="translate(-62,0) rotate(-4)"><Sneaker /></g><g transform="translate(62,10) rotate(6)"><Sneaker m={-1} /></g></>)}
+      {/* ряд 3 — документы, деньги, мелочи */}
+      {it('pp', 170, 1300, -6, <Passport />)}{it('id', 310, 1290, 8, <IdCard />)}{it('cs', 490, 1300, 4, <Cash />)}{it('pb', 670, 1305, -8, <PowerBank k={ease(t, 2.78, 3.0)} />)}{it('ky', 820, 1300, 0, <Keys />)}
+      {it('tk', TK[0], TK[1], -4 + last * 4, <Ticket />)}
+      <ellipse cx={540} cy={1000} rx={700} ry={900} fill="url(#knSpot)" opacity={1 - last} /><defs><radialGradient id="knSpot"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".6" /></radialGradient></defs>
     </g></svg></AbsoluteFill>; };
 
 // ── флешбэк «по словам Нурсултана»: VHS — строки, шум, дрожь цвета, бирка и REC-таймкод (разбор §3.2, §9.2) ──
