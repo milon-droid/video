@@ -126,6 +126,7 @@ export const SPEC = [
   ['kzKar', 13.3, [['sm1', 3.35], ['tm1', 5.1], ['sm2', 6.15]], [] /* звук сцены — свой микс scripts/lift500-audio.py */, { clock: '19:59', net: 0, city: 'КАРАГАНДА' }],
   ['kzPav', 2.8, [['pv1', 1.45]], [[0, 'whoosh-fast-soft', .25], [0, 'hum50', .3, { dur: .35 }], [.33, 'click-latch-firm', .7], [.35, 'powerdown', .45], [1.0, 'flash', .25], [1.0, 'foley-paper-touch', .3]], { clock: '20:03', net: 0, city: 'ПАВЛОДАР', capTop: 1640 }],
   ['wave', 2.6, [], [[0, 'whoosh-slow-soft', .3], [.3, 'faller-2s-soft', .35], [1.75, 'notification-alert-clear', .25]], { clock: '20:05', net: 0 }],
+  ['stars', 2.2, [], [[0, 'wind', .3, { dur: 2.4 }], [.2, 'night', .35, { dur: 2.2 }], [1.25, 'click-rocker-soft', .6], [1.26, 'powerdown', .3]], { clock: '20:08', net: 0 }], // P2: Млечный Путь над тёмным городом
   ['map1', 2.8, [], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:12', net: 0 }],
   // v25: установочный — Толе би у Назарбаева по фото 2026: раскоп LRT пустой (ночью не работают), сетка звенит на ветру, автобусы стоят
   ['tolebi', 2.0, [], [[0, 'night', .5, { dur: 2.4 }], [0, 'busIdle', .45, { dur: 2.2 }], [.2, 'fence', .4, { dur: 2.0 }], [.9, 'horn', .18, { dur: .5 }], [0, 'whoosh-fast-soft', .2]], { clock: '20:13', net: 0 }],
@@ -221,7 +222,7 @@ export const REAL = (shot, snd, g, ex) => {
   if (snd === 'leaves') return F(RW + 'silencyo-cc-wind-mistral-strong-gusts-dry-branches-1a3e9f.mp3', g, 20, d || 2.4, .3, .8);
   if (snd === 'tinkle') return { type: 'lib', id: 'foley-glass-slide', gain: g * 1.2 };
   if (S2[snd]) { const [file, from, len, k] = S2[snd]; return F(R2 + file, g * (k || 1), from + (ex.off || 0), d || len, ex.fin ?? .04, ex.fout ?? .25); }
-  const FB = { breath: 'bsb-breathing-man-slow', glass: 'foley-glass-touch', gulp: 'props-splash', train: 'oc-TRNSbwy_SubwayPassbyExit_OS_01', drip: 'props-drip', steps: 'oc-FEETHmn_ShoeConcreteWalk_OS_01',
+  const FB = { night: 'oc-AMBForst_Night_LOOP_01', breath: 'bsb-breathing-man-slow', glass: 'foley-glass-touch', gulp: 'props-splash', train: 'oc-TRNSbwy_SubwayPassbyExit_OS_01', drip: 'props-drip', steps: 'oc-FEETHmn_ShoeConcreteWalk_OS_01',
     zip: 'foley-fabric-slide', crowd: 'celebration-applause-small', run: 'oc-FEETHmn_ShoeConcreteWalk_OS_02', knockGlass: 'foley-glass-touch', 'watchTap': 'click-tap-firm', carPass: 'whoosh-medium-soft', crowd2: 'celebration-applause-small', crowd3: 'celebration-applause-big', crash2: 'cinematic-metal-big', chain: 'money-coin-drop',
     scrape: 'cinematic-metal-big', crash: 'cinematic-metal-massive', truck: 'oc-VEHCar_CarEngineHigh_LOOP_01', hornLong: 'bsb-car-door-alarm', screech: 'whoosh-fast-medium', crowdScream: 'celebration-applause-big', pedal: 'click-latch-firm', beep: 'bsb-car-door-alarm', brake: 'cinematic-metal-big', hornCut: 'impact-deep-soft', dogBark: 'oc-ANMLDog_DogBark_OS_01', kettle: 'bsb-kettle-electric', terminal: 'money-card-tap' };
   if (FB[snd]) return { type: 'lib', id: FB[snd], gain: g, ...(d ? { dur: d } : {}) };

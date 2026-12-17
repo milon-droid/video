@@ -5,6 +5,7 @@ import { AbsoluteFill, staticFile } from 'remotion';
 import { ShotP } from '../common2';
 import { ease, lerp, clamp, hash } from '../kit';
 import { Person, Who } from '../../s1/rig';
+import { Fig } from './street';
 
 // ── документы РК: паспорт — обложка цвета флага, золотой герб тиснением (gov.kz: «обложка цвета Государственного Флага… герб
 // золотистого цвета»), герб — настоящий SVG (public/kz/emblem.svg, Wikimedia, PD). Данные — выдуманные. ──
@@ -140,4 +141,46 @@ export const FaceScan: React.FC<{ t: number }> = ({ t }) => {
       <div style={{ display: 'inline-block', padding: '12px 30px', borderRadius: 12, background: res > 0 ? '#e5383b' : '#1b2230', fontFamily: 'Unb', fontWeight: 900, fontSize: 58, color: '#fff' }}>СОВПАДЕНИЕ {pct}%</div>
       <div style={{ marginTop: 14, fontFamily: 'JBM', fontWeight: 700, fontSize: 28, color: '#f4f1ea', opacity: res }}>ОБЩЕЕ: ДВА ГЛАЗА, ОДИН НОС</div></div>
   </AbsoluteFill>);
+};
+
+// ── P2 (разбор §9, Караганда): плеер Тома — «There Is a Light That Never Goes Out» (ирония: свет, который не гаснет);
+// на блэкауте трек обрывается: полоска встаёт, экран гаснет ──
+export const NowPlaying: React.FC<{ t: number; off: number }> = ({ t, off }) => {
+  const k = t - off; if (k > .9) return null;
+  const fl = k > 0 && k < .25 && Math.sin(k * 90) > 0 ? .3 : 1, pos = 71 + Math.min(t, off); const mm = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  return <div style={{ position: 'absolute', left: 34, top: 228, width: 560, padding: '14px 18px', borderRadius: 16, background: 'rgba(10,12,18,.82)', border: '2px solid #ffffff22', display: 'flex', gap: 16, alignItems: 'center', opacity: ease(t, 0, .25) * (k > .25 ? 0 : fl) }}>
+    <div style={{ width: 70, height: 70, borderRadius: 8, background: 'linear-gradient(135deg,#3a5f8a,#9ab8d0)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Unb', fontWeight: 900, fontSize: 30, color: '#fff' }}>♪</div>
+    <div style={{ flex: 1 }}>
+      <div style={{ fontFamily: 'Int', fontWeight: 800, fontSize: 24, color: '#fff', whiteSpace: 'nowrap' }}>There Is a Light That Never Goes Out</div>
+      <div style={{ fontFamily: 'Int', fontWeight: 600, fontSize: 20, color: '#c8d0dc', marginTop: 2 }}>The Smiths</div>
+      <div style={{ marginTop: 8, height: 5, borderRadius: 3, background: '#ffffff33' }}><div style={{ width: `${pos / 244 * 100}%`, height: 5, borderRadius: 3, background: k > 0 ? '#e5383b' : '#fff' }} /></div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'JBM', fontSize: 16, color: '#aab3c0', marginTop: 4 }}><span>{mm(pos)}</span><span>4:04</span></div></div></div>;
+};
+
+// ── P2 (разбор §9, «между городами 1–2 с героев»): над Алматы без света впервые видно Млечный Путь. Камера опускается с неба
+// на четвёрку, идущую по тёмной улице; у Беки гаснет телефон (батарея 0), Алихан смотрит вверх ──
+export const Stars: React.FC<ShotP> = ({ t }) => {
+  const tilt = ease(t, 0, 2.0), oy = lerp(0, -760, tilt * tilt * (3 - 2 * tilt)), bk = t < 1.25 ? 1 : (t < 1.4 && Math.sin(t * 120) > 0 ? .5 : 0);
+  const hero: [any, number, number][] = [['alish', 330, 3], ['beka', 470, 2], ['dias', 610, 1], ['alik', 750, 0]];
+  return (<AbsoluteFill style={{ background: '#02030a' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
+    <defs><linearGradient id="stSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#02030a" /><stop offset=".6" stopColor="#0a1430" /><stop offset="1" stopColor="#142246" /></linearGradient>
+      <radialGradient id="stTorch" cx="0" cy=".5" r="1"><stop offset="0" stopColor="#fff3d0" stopOpacity=".5" /><stop offset="1" stopColor="#fff3d0" stopOpacity="0" /></radialGradient></defs>
+    <g transform={`translate(0,${oy})`}>
+      <rect y={-200} width={1080} height={2300} fill="url(#stSky)" />
+      {/* Млечный Путь: диагональная полоса из размытого света и плотных звёзд */}
+      <g transform="rotate(-28 540 900)"><ellipse cx={540} cy={900} rx={900} ry={120} fill="#8fa6d8" opacity={.16} style={{ filter: 'blur(40px)' }} /><ellipse cx={540} cy={900} rx={700} ry={40} fill="#c8d4f0" opacity={.14} style={{ filter: 'blur(18px)' }} />
+        {Array.from({ length: 260 }, (_, i) => <circle key={i} cx={-200 + hash(i + 3 * 1000) * 1480} cy={900 + (hash(i + 4 * 1000) - .5) * 260 * (hash(i + 5 * 1000) + .3)} r={.8 + hash(i + 6 * 1000) * 1.6} fill="#eef2ff" opacity={.4 + .5 * hash(i + 7 * 1000)} />)}</g>
+      {Array.from({ length: 320 }, (_, i) => <circle key={'s' + i} cx={hash(i + 1 * 1000) * 1080} cy={-200 + hash(i + 2 * 1000) * 1900} r={.7 + hash(i + 8 * 1000) * 2.2} fill="#f4f6ff" opacity={(.35 + .55 * hash(i + 9 * 1000)) * (.75 + .25 * Math.sin(t * 3 + i))} />)}
+      {/* горы и тёмный город — ни одного окна */}
+      <path d="M0,1900 L120,1720 L260,1800 L420,1600 L560,1760 L700,1640 L860,1790 L1080,1660 L1080,2100 L0,2100Z" fill="#0b1226" />
+      <path d="M420,1600 L470,1650 L440,1660Z M700,1640 L740,1680 L715,1690Z" fill="#3a4766" opacity={.6} />
+      {Array.from({ length: 14 }, (_, i) => { const w = 60 + hash(i + 11 * 1000) * 70, h = 120 + hash(i + 12 * 1000) * 260; return <rect key={'b' + i} x={i * 80 - 20} y={2060 - h} width={w} height={h + 200} fill="#05070f" />; })}
+      <rect y={2240} width={1080} height={500} fill="#04050b" />
+    </g>
+    {/* четвёрка идёт по улице: силуэты, фонарь Алихана, у Беки гаснет экран */}
+    <g opacity={ease(t, .6, 1.1)}>
+      {hero.map(([w, x, i]) => <Fig key={w} who={w} x={540 + (x - 540) * lerp(1, 1.2, t / 2.2)} y={lerp(1660, 1790, t / 2.2)} s={lerp(.28, .34, t / 2.2)} t={t} walk={1} seed={i} dark={.92} torch={w === 'alik' ? 1 : 0} look={w === 'alik' ? [.1, -.6] : [.2, 0]} phone={w === 'beka' && bk > 0 ? 1 : 0} />)}
+      {bk > 0 && <circle cx={540 + (470 - 540) * lerp(1, 1.2, t / 2.2) + 22} cy={lerp(1660, 1790, t / 2.2) - 230} r={26} fill="#9ec6ff" opacity={.35 * bk} style={{ filter: 'blur(10px)' }} />}
+    </g>
+  </svg></AbsoluteFill>);
 };
