@@ -178,3 +178,55 @@ export const KzShop2: React.FC<ShotP> = ({ t }) => { const c = SH;
         {purple}{spots}<rect width={1080} height={1920} fill="#000" opacity={(1 - L) * .55} /></g>; })()}
     {(sh === 'A' || sh === 'C') && <>{purple}{spots}</>}
   </KShot>; };
+
+// ── ПАВЛОДАР 19:53: апа платит ладонью за хлеб → 14 000 000-я оплата → «+1 000 000 бонусов» (разбор §12.3, вариант А) ──
+export const PV = { A: 0, B: 1.6, C: 2.5, END: 4.0 };
+const Snow: React.FC<{ t: number; x: number; y: number; w: number; h: number; n?: number }> = ({ t, x, y, w, h, n = 40 }) => <g>{Array.from({ length: n }, (_, i) => { const sx = x + hash(i) * w + Math.sin(t * 1.3 + i) * 10; const sy = y + ((hash(i + 7) * h + t * (40 + hash(i + 3) * 60)) % h); return <circle key={i} cx={sx} cy={sy} r={2 + hash(i + 9) * 3} fill="#fff" opacity={.8} />; })}</g>;
+const Loaf: React.FC<{ x: number; y: number; s?: number; c?: string }> = ({ x, y, s = 1, c = '#c8843a' }) => <g transform={`translate(${x},${y}) scale(${s})`}><path d="M-60,0 Q-64,-44 -20,-50 L20,-50 Q64,-44 60,0Z" fill={c} /><path d="M-60,0 Q-64,-44 -20,-50 L20,-50 Q64,-44 60,0Z" fill="url(#ppShade)" />{[-30, -6, 18].map(k => <path key={k} d={`M${k},-46 q10,8 14,30`} stroke="#8a5a2a" strokeWidth={4} fill="none" />)}<rect x={-58} y={-4} width={116} height={6} fill="#000" opacity={.2} /></g>;
+const PavShop: React.FC<{ t: number }> = ({ t }) => <g>
+  <defs><linearGradient id="pvWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7a8a88" /><stop offset="1" stopColor="#5a6a68" /></linearGradient><linearGradient id="ppShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".08" /><stop offset="1" stopColor="#000" stopOpacity=".25" /></linearGradient></defs>
+  <rect width={1080} height={1920} fill="url(#pvWall)" />
+  {/* окно в морозных узорах: снаружи ночь, снег, фонарь */}
+  <rect x={40} y={250} width={420} height={640} fill="#e8eef2" /><rect x={56} y={266} width={388} height={608} fill="#1a2a4a" /><circle cx={330} cy={420} r={120} fill="#ffd890" opacity={.25} style={{ filter: 'blur(20px)' } as any} />
+  <Snow t={t} x={56} y={266} w={388} h={608} /><rect x={56} y={266} width={388} height={608} fill="url(#pvFrost)" />
+  <defs><radialGradient id="pvFrost" cx=".5" cy=".5" r=".7"><stop offset=".55" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#f4f8ff" stopOpacity=".8" /></radialGradient></defs>
+  <rect x={246} y={266} width={8} height={608} fill="#e8eef2" /><rect x={56} y={560} width={388} height={8} fill="#e8eef2" />
+  {/* хлебные полки за кассой */}
+  {[520, 720, 920].map((y, r) => <g key={r}><rect x={540} y={y} width={540} height={14} fill="#a87a4a" />{Array.from({ length: 5 }, (_, i) => <Loaf key={i} x={600 + i * 100} y={y} s={.8} c={['#c8843a', '#a8642a', '#d8a050'][(i + r) % 3]} />)}</g>)}
+  <g transform="translate(810,330)"><rect x={-120} y={-40} width={240} height={70} rx={8} fill="#2a5a3a" /><text x={0} y={10} textAnchor="middle" fontFamily="Int" fontWeight={900} fontSize={38} fill="#f4f0e0">ХЛЕБ</text></g>
+  <Tag x={700} y={560} p="140 ₸" /><Tag x={900} y={760} p="160 ₸" />
+</g>;
+const PavCounter: React.FC<{ t: number; st: PayState; scan: number }> = ({ t, st, scan }) => <g>
+  <rect x={520} y={1240} width={560} height={680} fill="#4a3424" /><rect x={520} y={1240} width={560} height={30} fill="#c8b8a0" /><rect x={520} y={1240} width={560} height={6} fill="#fff" opacity={.4} />
+  <rect x={540} y={1300} width={520} height={400} fill="#3a281c" /><rect x={560} y={1320} width={480} height={360} fill="#2a1c14" opacity={.6} />
+  <PalmPay x={720} y={1150} s={.62} st={st} t={t} scan={scan} sum="140 ₸" item="Хлеб пшеничный" />
+</g>;
+export const KzPay: React.FC<ShotP> = ({ t }) => { const c = PV; const sh = t < c.B ? 'A' : t < c.C ? 'B' : 'C';
+  const k = t - .5; const st: PayState = k < 0 ? 'sum' : k < .45 ? 'scan' : 'ok'; const reach = ease(t, .15, .55);
+  // апа: x 430, s 1.25 → экран = (430 + x·1.25, 650 + y·1.25); камера аппарата (765,1150) = локально (268, 400)
+  const apaArms = [{ hand: [-110, 470], pose: 'fist', hint: [-1, .4], item: <Loaf x={0} y={30} s={.55} /> }, { hand: [lerp(120, 262, reach), lerp(470, 395, reach)], pose: reach > .5 ? 'open_palm' : 'relaxed', view: reach > .5 ? 'back' : undefined, hint: [1, .6] }];
+  return <KShot t={t} id={'pay' + sh} hh={1.2}>
+    {sh === 'A' && <g transform={`translate(540,1100) scale(${1 + t * .03}) translate(-540,-1100)`}><PavShop t={t} />
+      <Fig who="c2" x={900} y={1916} s={1.3} t={t} yaw={-15} seed={171} dark={.15} expr="neutral" look={[-.5, .4]} arms={[{ hand: [-150, 470], pose: 'relaxed', view: 'back', hint: [-1, .4] }, { hand: [120, 470], pose: 'relaxed', view: 'back', hint: [1, .4] }]} noTorch />
+      <PavCounter t={t} st={st} scan={clamp(k / .45)} />
+      <Fig who="apa" x={430} y={1900} s={1.25} t={t} yaw={-25} seed={172} dark={.12} expr="neutral" look={[.6, .4]} arms={apaArms} noTorch />
+      {/* пар изо рта — холодно */}<ellipse cx={520 + (t % 1) * 40} cy={520 - (t % 1) * 30} rx={30 + (t % 1) * 30} ry={18} fill="#fff" opacity={.25 * (1 - (t % 1))} style={{ filter: 'blur(6px)' } as any} /></g>}
+    {sh === 'B' && <g><rect width={1080} height={1920} fill="#3a3430" /><CounterPhone x={540} y={980} s={2.6} n={14000000} rot={3} bonus="+1 000 000" pulse={Math.max(0, 1 - (t - c.B) * 3)} />
+      {/* конфетти-искры */}{Array.from({ length: 24 }, (_, i) => { const a = hash(i) * 6.28, r = (t - c.B) * (300 + hash(i + 5) * 500); return <rect key={i} x={540 + Math.cos(a) * r} y={700 + Math.sin(a) * r + (t - c.B) * (t - c.B) * 400} width={14} height={8} fill={['#f4c020', '#2bb24c', RED, '#fff'][i % 4]} transform={`rotate(${i * 40} ${540 + Math.cos(a) * r} ${700 + Math.sin(a) * r})`} />; })}</g>}
+    {sh === 'C' && <g><PavShop t={t} /><rect width={1080} height={1920} fill="#000" opacity={.2} />
+      <Fig who="apa" x={540} y={3300} s={2.5} t={t} yaw={-8} seed={172} dark={.1} expr={t < c.C + .4 ? 'shock' : 'smile'} look={[-.1, .5]} talk={t > c.C + .1 && t < c.END - .3}
+        arms={[undefined, { hand: [80, 300], pose: 'phone_grip', item: 'phone', hint: [.4, 1] }]} noTorch /></g>}
+  </KShot>; };
+
+// ── ПАВЛОДАР 20:03: та же апа дома — щелчок, темно; свеча: «Бонусы есть… света нет» ──
+export const PAV2_OFF = .35;
+export const KzCandle: React.FC<ShotP> = ({ t }) => { const off = PAV2_OFF; const L = t < off ? 1 : 0; const cn = ease(t, 1.0, 1.5); const fl = 1 + Math.sin(t * 23) * .06 + Math.sin(t * 9) * .05;
+  return <KShot t={t} id="candle" hh={1}>
+    <rect width={1080} height={1920} fill={L ? '#b8a890' : '#0a0a10'} />
+    {L ? <g><rect x={640} y={300} width={360} height={560} fill="#1a2a4a" /><Snow t={t} x={640} y={300} w={360} h={560} n={20} /><rect x={0} y={1500} width={1080} height={420} fill="#6a5040" /></g>
+      : <g><rect x={640} y={300} width={360} height={560} fill="#0e1424" /><Snow t={t} x={640} y={300} w={360} h={560} n={20} /></g>}
+    {/* часы на стене — встали */}<g transform="translate(240,420)" opacity={L ? 1 : .35 + cn * .4}><circle r={90} fill="#f4f0e6" stroke="#5a4a3a" strokeWidth={10} /><line x1={0} y1={0} x2={0} y2={-60} stroke="#222" strokeWidth={8} /><line x1={0} y1={0} x2={18} y2={-4} stroke="#222" strokeWidth={10} /></g>
+    <Fig who="apa" x={540} y={3150} s={2.4} t={t} yaw={-5} seed={172} dark={L ? .1 : lerp(.95, .45, cn)} expr={t < off + .3 ? 'shock' : 'sad'} look={[0, .1]} talk={t > 1.5 && t < 2.8}
+      arms={[{ hand: [-110, 250], pose: 'fist', hint: [-.4, 1], itemUpright: true, item: <g><rect x={-14} y={-110} width={28} height={110} rx={4} fill="#f4ecd8" /><line x1={0} y1={-110} x2={0} y2={-122} stroke="#222" strokeWidth={3} />{cn > 0 && <ellipse cx={0} cy={-140} rx={10 * fl} ry={22 * fl} fill="#ffd060" opacity={cn} />}</g> }, { hand: [110, 380], pose: 'phone_grip', item: 'phone', hint: [.4, 1] }]} noTorch />
+    {cn > 0 && <circle cx={300} cy={900} r={520 * fl} fill="#ffb860" opacity={.22 * cn} style={{ mixBlendMode: 'screen', filter: 'blur(30px)' } as any} />}
+  </KShot>; };

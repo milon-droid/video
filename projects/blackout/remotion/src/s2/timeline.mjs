@@ -40,7 +40,7 @@ export const CAP = { // v7 (2026-12-11): строго по сценарию по
   tm1: ['tom', '{Простите?}'],
   sm2: ['sum', 'Говорю, обожаю The Smiths. {У тебя хороший вкус.}'],
   n6: ['nar', 'Тьма шла {с запада}. Город за городом.'], // 2026-12-17: города по времени — с запада на восток
-  pv1: ['walker', 'Тихо, тихо… {я рядом}.'], // 2026-12-15: Павлодар, парк — хозяин успокаивает пса
+  pv1: ['apa', 'Бонусы есть… {света нет}.'], pv0: ['apa', 'Ой… это что, {балансом ошиблись}?'], // 2026-12-17 Павлодар v2 (§12.3 А): апа — 14 000 000-я оплата // 2026-12-15: Павлодар, парк — хозяин успокаивает пса
   ty1: ['singer', '♪Ты моя {звезда}…♪'], // 2026-12-15: Туркестан, той — певец под фонограмму
   ty2: ['singer', '{♪Звезда-а-а-а!♪}'], // живой голос после отключения
   sh0: ['shopk', 'Так…'], sh2: ['shopk', 'Раз…'], sh3: ['shopk', 'Два…'], sh4: ['shopk', '…и три. {Моя.}'], // 2026-12-17 Шымкент v2 (разбор §12.2): продавец накручивает счётчик
@@ -117,9 +117,10 @@ export const SPEC = [
   ['kzTur', 4.5, [['ty1', .05], ['ty2', 1.6]], [[0, 'whoosh-fast-soft', .2], [0, 'toyPlay', .8, { dur: 1.27, fout: .02 }], [0, 'crowd3', .25, { dur: 1.27, fout: .02 }], [1.23, 'click-latch-firm', .7], [1.25, 'powerdown', .5], [1.35, 'toyReal', 1.0, { dur: 3.1 }], [1.8, 'flash', .25], [3.3, 'murmur', .45, { dur: 1.2 }]], { clock: '19:51', net: 0, city: 'ТУРКЕСТАН', capTop: 1560 }],
   // 2026-12-17 Шымкент v2 (§12.2): 10 с, раскадровка flat/cities3.tsx SH; звук — кассовые «пик-динь», сердце, вентилятор замедляется
   ['term', 10.0, [['sh0', 1.4], ['sh2', 2.15], ['sh3', 3.15], ['sh4', 3.95], ['sh5', 7.0], ['sh6', 8.35], ['sh1', 9.2]], [[0, 'whoosh-fast-soft', .25], [0, 'hum50', .18, { dur: 6.3 }], [1.3, 'swipe-fast-soft', .3], [2.45, 'money-card-tap', .6], [2.8, 'notification-success-chime', .45], [3.25, 'money-card-tap', .6], [3.6, 'notification-success-chime', .45], [4.5, 'bsb-heartbeat-slow', .55, { dur: 1.7 }], [4.5, 'reverse-whoosh-long-soft', .35], [6.1, 'faller-2s-soft', .5], [6.4, 'click-latch-firm', .6], [6.45, 'powerdown', .45], [8.3, 'flash', .4], [8.3, 'props-doorbell', .3]], { clock: '19:53', net: 0, city: 'ШЫМКЕНТ', capTop: 1780 }],
+  ['kzPay', 4.0, [['pv0', 2.6]], [[0, 'whoosh-fast-soft', .25], [0, 'wind', .2, { dur: 1.6 }], [.5, 'money-card-tap', .6], [.95, 'notification-success-chime', .5], [1.6, 'phone-vibrate-table', .5], [1.65, 'celebration-fireworks', .25, { dur: .9 }]], { clock: '19:53', net: 0, city: 'ПАВЛОДАР', capTop: 1640 }],
   ['kzAst', 4.4, [['wsh', .3]], [[0, 'wind', .35, { dur: 3.6 }], [.2, 'creak', .3], [.1, 'chain', .45, { dur: 2.4 }], [2.3, 'whoosh-fast-soft', .3]], { clock: '19:56', net: 0, city: 'АСТАНА' }],
   ['kzKar', 13.3, [['sm1', 3.35], ['tm1', 5.1], ['sm2', 6.15]], [] /* звук сцены — свой микс scripts/lift500-audio.py */, { clock: '19:59', net: 0, city: 'КАРАГАНДА' }],
-  ['kzPav', 3.6, [['pv1', 1.6]], [[0, 'whoosh-fast-soft', .25], [0, 'wind', .2, { dur: 3.8 }], [.8, 'hum50', .35, { dur: .25 }], [.98, 'click-latch-firm', .7], [1.0, 'powerdown', .45], [1.3, 'dogBark', .6, { dur: .6 }], [1.8, 'flash', .4]], { clock: '20:03', net: 0, city: 'ПАВЛОДАР', capTop: 560 }],
+  ['kzPav', 2.8, [['pv1', 1.45]], [[0, 'whoosh-fast-soft', .25], [0, 'hum50', .3, { dur: .35 }], [.33, 'click-latch-firm', .7], [.35, 'powerdown', .45], [1.0, 'flash', .25], [1.0, 'foley-paper-touch', .3]], { clock: '20:03', net: 0, city: 'ПАВЛОДАР', capTop: 1640 }],
   ['map1', 2.8, [], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:12', net: 0 }],
   // v25: установочный — Толе би у Назарбаева по фото 2026: раскоп LRT пустой (ночью не работают), сетка звенит на ветру, автобусы стоят
   ['tolebi', 2.0, [], [[0, 'night', .5, { dur: 2.4 }], [0, 'busIdle', .45, { dur: 2.2 }], [.2, 'fence', .4, { dur: 2.0 }], [.9, 'horn', .18, { dur: .5 }], [0, 'whoosh-fast-soft', .2]], { clock: '20:13', net: 0 }],
