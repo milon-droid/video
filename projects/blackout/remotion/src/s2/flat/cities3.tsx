@@ -127,7 +127,7 @@ const Counter: React.FC<{ t: number; L: number; n: number; st: PayState; scan: n
 </g>;
 
 // ── ШЫМКЕНТ: 10 с — общий → счётчик → раз → два → «Моя» → студия миллионера, ладонь в слоу-мо → затухание → «на ладони» → «Только наличные!» ──
-export const SH = { A: 0, B: 1.3, C: 2.0, D: 3.1, E: 3.9, F: 4.5, G: 6.1, H: 6.9, I: 8.3, END: 10.0 };
+export const SH = { A: 0, B: 1.0, C: 1.6, D: 2.6, E: 3.3, F: 3.9, G: 5.1, H: 5.7, I: 6.9, END: 8.4 }; // ужато (резать блок городов)
 export const SHOP2_OFF = SH.G + .3; // когда свет гаснет (для мини-карты)
 export const KzShop2: React.FC<ShotP> = ({ t }) => { const c = SH;
   const n = t < c.C + .75 ? 13999997 : t < c.D + .45 ? 13999998 : 13999999; const pulse = Math.max(0, 1 - Math.abs(t - (c.C + .8)) * 6, 1 - Math.abs(t - (c.D + .5)) * 6);
