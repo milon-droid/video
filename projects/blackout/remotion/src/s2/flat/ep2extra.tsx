@@ -14,8 +14,8 @@ export const Passport: React.FC<{ s?: number }> = ({ s = 1 }) => <g transform={`
   <rect x={-125} y={-176} width={250} height={352} rx={14} fill="#000" opacity={.35} transform="translate(8,10)" />
   <defs><linearGradient id="ppCov" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#1fb0cf" /><stop offset="1" stopColor="#0d86a6" /></linearGradient><Gold /></defs>
   <rect x={-125} y={-176} width={250} height={352} rx={14} fill="url(#ppCov)" /><rect x={-125} y={-176} width={14} height={352} rx={6} fill="#0a6f8a" />
-  <text x={6} y={-128} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={17} letterSpacing={1} fill="#efd27a">ҚАЗАҚСТАН РЕСПУБЛИКАСЫ</text>
-  <text x={6} y={-106} textAnchor="middle" fontFamily="Mont" fontWeight={700} fontSize={12} letterSpacing={2} fill="#efd27a">REPUBLIC OF KAZAKHSTAN</text>
+  <text x={6} y={-128} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={16} textLength={200} lengthAdjust="spacingAndGlyphs" fill="#efd27a">ҚАЗАҚСТАН РЕСПУБЛИКАСЫ</text>
+  <text x={6} y={-106} textAnchor="middle" fontFamily="Mont" fontWeight={700} fontSize={12} textLength={180} lengthAdjust="spacingAndGlyphs" fill="#efd27a">REPUBLIC OF KAZAKHSTAN</text>
   <image href={staticFile('kz/emblem.svg')} x={-64} y={-84} width={140} height={140} filter="url(#kzGold)" />
   <text x={6} y={96} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={24} letterSpacing={4} fill="#efd27a">ПАСПОРТ</text>
   <text x={6} y={122} textAnchor="middle" fontFamily="Mont" fontWeight={700} fontSize={15} letterSpacing={4} fill="#efd27a">PASSPORT</text>
@@ -26,8 +26,9 @@ export const IdCard: React.FC<{ s?: number }> = ({ s = 1 }) => <g transform={`sc
   <rect x={-170} y={-108} width={340} height={216} rx={16} fill="#000" opacity={.35} transform="translate(6,8)" />
   <defs><linearGradient id="idBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e4f4f6" /><stop offset=".6" stopColor="#bfe6ee" /><stop offset="1" stopColor="#f4ecd4" /></linearGradient></defs>
   <rect x={-170} y={-108} width={340} height={216} rx={16} fill="url(#idBg)" />{Array.from({ length: 8 }, (_, i) => <path key={i} d={`M-170,${-80 + i * 26} Q0,${-110 + i * 26} 170,${-80 + i * 26}`} stroke="#7ac8d8" strokeWidth={1.5} fill="none" opacity={.5} />)}
-  <rect x={-170} y={-108} width={340} height={34} rx={14} fill="#1aa6c4" /><text x={0} y={-85} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={13} fill="#fff">ҚАЗАҚСТАН РЕСПУБЛИКАСЫ · ЖЕКЕ КУӘЛІК</text>
-  <rect x={-155} y={-62} width={100} height={128} rx={6} fill="#d8c8b4" /><circle cx={-105} cy={-20} r={26} fill="#8a6a50" /><path d="M-145,62 Q-105,10 -65,62Z" fill="#2a2a30" /><path d="M-130,-40 Q-105,-66 -80,-40 L-80,-30 Q-105,-50 -130,-30Z" fill="#1a1412" />
+  <rect x={-170} y={-108} width={340} height={34} rx={14} fill="#1aa6c4" /><text x={0} y={-85} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={13} textLength={300} lengthAdjust="spacingAndGlyphs" fill="#fff">ҚАЗАҚСТАН РЕСПУБЛИКАСЫ · ЖЕКЕ КУӘЛІК</text>
+  <clipPath id="idPh"><rect x={-155} y={-62} width={100} height={128} rx={6} /></clipPath><rect x={-155} y={-62} width={100} height={128} rx={6} fill="#dfe8ee" />
+  <g clipPath="url(#idPh)">{/* фото на документ: сам Нурсултан, анфас, нейтрально */}<Person who="alish" x={-105} y={-30} s={.24} t={0} expr="neutral" look={[0, 0]} L={{ dark: 0 }} seed={1} /></g>
   {[['ТЕГІ / ФАМИЛИЯ', '█████████'], ['АТЫ / ИМЯ', 'НҰРСҰЛТАН'], ['ТУҒАН КҮНІ', '14.03.1996'], ['ЖСН / ИИН', '960314 3•••••']].map(([a, b], i) => <g key={i}><text x={-40} y={-54 + i * 32} fontFamily="Int" fontWeight={600} fontSize={9} fill="#4a6a72">{a}</text><text x={-40} y={-40 + i * 32} fontFamily="Int" fontWeight={800} fontSize={14} fill="#1a2a30">{b}</text></g>)}
   <image href={staticFile('kz/emblem.svg')} x={110} y={30} width={50} height={50} opacity={.85} />
 </g>;
@@ -35,12 +36,26 @@ export const IdCard: React.FC<{ s?: number }> = ({ s = 1 }) => <g transform={`sc
 // ── мелкие улики ──
 const Wraps: React.FC = () => <g>{[0, 1].map(k => <g key={k} transform={`translate(${k * 120},${k * 20}) rotate(${k * 30})`}><circle r={52} fill="#c8242a" /><circle r={52} fill="none" stroke="#8a1a1e" strokeWidth={6} /><circle r={18} fill="#6a1216" /><path d="M40,30 Q120,60 160,20" stroke="#c8242a" strokeWidth={34} fill="none" strokeLinecap="round" /></g>)}</g>;
 const Medal: React.FC = () => <g><path d="M-40,-150 L-10,-40 M40,-150 L10,-40" stroke="#1a5ab0" strokeWidth={26} /><path d="M-40,-150 L-10,-40" stroke="#e8e0d0" strokeWidth={6} /><circle r={56} fill="#c89a3a" /><circle r={44} fill="none" stroke="#f4d880" strokeWidth={5} />
-  <text x={0} y={10} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={30} fill="#7a5a1a">КМС</text><path d="M-30,30 Q0,44 30,30" stroke="#7a5a1a" strokeWidth={4} fill="none" /><circle cx={-18} cy={-22} r={10} fill="#fff" opacity={.35} /></g>;
+  {/* без надписи (правка автора): лавровая ветвь по кругу тиснением */}{Array.from({ length: 10 }, (_, i) => { const an = (-200 + i * 22) * Math.PI / 180, an2 = (20 - i * 22) * Math.PI / 180; return <g key={i}><ellipse cx={Math.cos(an) * 30} cy={Math.sin(an) * 30} rx={7} ry={3.5} transform={`rotate(${an * 57.3 + 60} ${Math.cos(an) * 30} ${Math.sin(an) * 30})`} fill="#a87a2a" /><ellipse cx={Math.cos(an2) * 30} cy={Math.sin(an2) * 30} rx={7} ry={3.5} transform={`rotate(${an2 * 57.3 - 60} ${Math.cos(an2) * 30} ${Math.sin(an2) * 30})`} fill="#a87a2a" /></g>; })}<circle r={14} fill="#d8aa4a" stroke="#a87a2a" strokeWidth={3} /><circle cx={-18} cy={-22} r={10} fill="#fff" opacity={.35} /></g>;
 const Gloves2: React.FC = () => <g>{[-1, 1].map(k => <g key={k} transform={`translate(${k * 120},0) scale(${k},1) rotate(-12)`}>
   <path d="M-80,-40 Q-90,-150 20,-160 Q110,-160 110,-60 Q115,40 60,70 L-60,70 Q-110,40 -110,-10 Q-140,-20 -130,-60 Q-120,-90 -80,-70Z" fill="#c8242a" /><path d="M-60,70 L60,70 L60,130 L-60,130Z" fill="#f1ede4" />
   <path d="M-40,-130 Q30,-150 80,-90" stroke="#ff8a7a" strokeWidth={12} fill="none" opacity={.5} strokeLinecap="round" /><path d="M-100,-20 Q-60,-50 -40,-10" stroke="#8a1a1e" strokeWidth={5} fill="none" />{[0, 1, 2].map(i => <line key={i} x1={-40 + i * 40} y1={80} x2={-30 + i * 40} y2={122} stroke="#a8a090" strokeWidth={4} />)}</g>)}</g>;
-const Cash: React.FC = () => <g>{Array.from({ length: 6 }, (_, i) => <g key={i} transform={`translate(${i * 4 - 10},${-i * 5}) rotate(${(hash(i) - .5) * 10})`}><rect x={-150} y={-70} width={300} height={140} rx={6} fill="#2a8a9a" /><rect x={-140} y={-60} width={280} height={120} rx={4} fill="none" stroke="#9ad8d0" strokeWidth={3} />
-  <text x={80} y={30} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={44} fill="#e8f8f0">10 000</text><circle cx={-80} cy={0} r={38} fill="#9ad8d0" opacity={.5} /></g>)}<rect x={-20} y={-80} width={40} height={140} fill="#e8d8a0" opacity={.9} transform="translate(-10,-25)" /></g>;
+// 10 000 ₸ образца 2024 («Сакский стиль», оборот — по фото Нацбанка/Astana Times): светло-сиреневая, горы и снежный барс в круге
+// орнамента, крупное «10000» и «ОН МЫҢ ТЕҢГЕ» внизу, золотой патч слева. Пачка лицом вверх, сверху — бумажная банковская лента.
+const Note: React.FC = () => <g>
+  <defs><linearGradient id="tgBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e4e4f6" /><stop offset=".55" stopColor="#d2c4ec" /><stop offset="1" stopColor="#e8c6e4" /></linearGradient></defs>
+  <rect x={-160} y={-76} width={320} height={152} rx={5} fill="url(#tgBg)" stroke="#b9a6d8" strokeWidth={1.5} />
+  {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M-160,${-60 + i * 18} Q-60,${-74 + i * 18} 40,${-58 + i * 18}`} stroke="#b8b0e0" strokeWidth={1} fill="none" opacity={.6} />)}
+  <path d="M-110,30 L-70,-14 L-48,6 L-20,-30 L20,22 L20,40 L-110,40Z" fill="#9db4e2" /><path d="M-20,-30 L-6,-12 L-16,-10 L-26,-20Z" fill="#f4f6ff" />
+  <circle cx={88} cy={-4} r={58} fill="#e2a6d6" opacity={.75} /><circle cx={88} cy={-4} r={58} fill="none" stroke="#a87ac8" strokeWidth={3} strokeDasharray="6 4" /><circle cx={88} cy={-4} r={42} fill="none" stroke="#c48ad4" strokeWidth={2} />
+  <path d="M50,20 Q62,-14 96,-10 Q118,-8 124,10 Q132,26 112,30 L64,30Z" fill="#eef0f6" /><path d="M124,10 Q146,20 140,40" stroke="#eef0f6" strokeWidth={7} fill="none" strokeLinecap="round" />{[[70, 6], [88, 0], [104, 12], [80, 18]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={3} fill="#8a8ca8" />)}
+  <rect x={-128} y={-24} width={30} height={40} rx={8} fill="#d8b050" /><rect x={-122} y={-18} width={18} height={28} rx={5} fill="#f0d488" />
+  <text x={-150} y={-56} fontFamily="Mont" fontWeight={800} fontSize={10} fill="#3a2a6a">ҚАЗАҚСТАН ҰЛТТЫҚ БАНКІ</text><text x={150} y={-48} textAnchor="end" fontFamily="Mont" fontWeight={600} fontSize={18} fill="#3a2a6a">10000</text>
+  <text x={-150} y={66} fontFamily="Mont" fontWeight={500} fontSize={40} fill="#c8b4ec" stroke="#6a4aa8" strokeWidth={1.5}>10000</text>
+  <rect x={-8} y={44} width={158} height={22} fill="#b498d8" /><text x={71} y={61} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={14} fill="#f4eefc">ОН МЫҢ ТЕҢГЕ</text>
+</g>;
+const Cash: React.FC = () => <g>{Array.from({ length: 6 }, (_, i) => <g key={i} transform={`translate(${i * 3 - 8},${-i * 4}) rotate(${(hash(i) - .5) * 8})`}><Note /></g>)}
+  <rect x={-34} y={-90} width={40} height={180} fill="#f2ead2" stroke="#c8b890" strokeWidth={1.5} /><text x={-14} y={0} textAnchor="middle" fontFamily="JBM" fontWeight={700} fontSize={11} fill="#6a5a3a" transform="rotate(-90 -14 0)">100 × 10 000 ₸</text></g>;
 const PowerBank: React.FC<{ k: number }> = ({ k }) => <g><rect x={-70} y={-130} width={140} height={260} rx={22} fill="#1e2026" /><rect x={-70} y={-130} width={22} height={260} rx={10} fill="#fff" opacity={.08} />
   {[0, 1, 2, 3].map(i => <rect key={i} x={-34 + i * 20} y={90} width={14} height={14} rx={3} fill={k > .2 ? '#5aff7a' : '#2a2a2a'} />)}<text x={0} y={20} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={44} fill="#5aff7a" opacity={k}>100%</text></g>;
 const Keys: React.FC = () => <g><circle r={30} fill="none" stroke="#c8ccd4" strokeWidth={8} />{[[-30, 60, 20], [30, 70, -20]].map(([x, y, r], i) => <g key={i} transform={`translate(${x},${y}) rotate(${r})`}><rect x={-12} y={-10} width={24} height={110} rx={6} fill="#c8ccd4" /><path d="M12,60 l14,0 l0,10 l-8,0 l0,10 l8,0 l0,10 l-14,0" fill="#c8ccd4" /><circle cy={-10} r={22} fill="#b8bcc4" /></g>)}
@@ -49,7 +64,7 @@ const Ticket: React.FC = () => <g><rect x={-200} y={-100} width={400} height={20
   <text x={-180} y={-70} fontFamily="Mont" fontWeight={800} fontSize={20} fill="#fff">ЖОЛАУШЫ БИЛЕТІ · ПОЕЗД 002Х</text>
   <text x={-180} y={-14} fontFamily="Mont" fontWeight={900} fontSize={30} fill="#1a2a3a">АЛМАТЫ-2 → АСТАНА</text>
   <text x={-180} y={26} fontFamily="JBM" fontWeight={800} fontSize={26} fill="#c8302a">17.12 · 21:40</text><text x={-180} y={62} fontFamily="Int" fontWeight={600} fontSize={16} fill="#4a5a6a">ВАГОН 07 · МЕСТО 12 · ОДИН</text>
-  <g transform="translate(130,30)">{Array.from({ length: 36 }, (_, i) => hash(i + 70) > .45 ? <rect key={i} x={-48 + (i % 6) * 16} y={-48 + Math.floor(i / 6) * 16} width={16} height={16} fill="#111" /> : null)}</g>
+  <g transform="translate(152,52)">{Array.from({ length: 36 }, (_, i) => hash(i + 70) > .45 ? <rect key={i} x={-39 + (i % 6) * 13} y={-39 + Math.floor(i / 6) * 13} width={13} height={13} fill="#111" /> : null)}</g>
   {Array.from({ length: 10 }, (_, i) => <circle key={i} cx={-200} cy={-80 + i * 18} r={5} fill="#1a1a1e" />)}</g>;
 
 // ── 4б. СУМКА — нолинг: вид сверху, вещи по одной ложатся на чёрную куртку, каждая со звуком (тайминг — KNOLL) ──
@@ -63,9 +78,9 @@ export const Knoll: React.FC<ShotP> = ({ t }) => { const z = 1 + .05 * ease(t, 0
       {/* чёрный пуховик, расстеленный на полу прихожей (вид сверху): стёганые полосы */}
       <rect width={1080} height={1920} fill="#2a241e" /><path d="M60,260 L1020,260 L1060,1700 L20,1700Z" fill="#14161c" />{Array.from({ length: 14 }, (_, i) => <path key={i} d={`M${50 - i * 3},${330 + i * 100} Q540,${350 + i * 100} ${1030 + i * 3},${330 + i * 100}`} stroke="#22252e" strokeWidth={10} fill="none" />)}
       <rect x={530} y={260} width={20} height={1440} fill="#3a3c44" />{Array.from({ length: 40 }, (_, i) => <rect key={i} x={533} y={270 + i * 36} width={14} height={14} fill="#8a8c94" />)}
-      {it('gl', 300, 470, -8, <Gloves2 />)}{it('wr', 800, 430, 0, <Wraps />)}{it('md', 830, 700, 14, <Medal />)}
-      {it('pp', 290, 860, -6, <Passport />)}{it('id', 760, 960, 8, <IdCard />)}{it('cs', 300, 1250, 10, <Cash />)}
-      {it('pb', 860, 1380, -10, <PowerBank k={ease(t, 2.25, 2.5)} />)}{it('ky', 560, 1500, 0, <Keys />)}{it('tk', 560, 1240, -4 + last * 4, <g transform={`scale(${1 + last * .25})`}><Ticket /></g>)}
+      {it('gl', 300, 470, -8, <Gloves2 />)}{it('wr', 800, 430, 0, <Wraps />)}{it('md', 860, 690, 14, <Medal />)}
+      {it('pp', 280, 820, -6, <Passport />)}{it('id', 760, 960, 8, <IdCard />)}{it('cs', 300, 1140, 6, <Cash />)}
+      {it('pb', 880, 1200, -10, <PowerBank k={ease(t, 2.25, 2.5)} />)}{it('ky', 860, 1520, 0, <Keys />)}{it('tk', 480, 1420, -4 + last * 4, <g transform={`scale(${1 + last * .25})`}><Ticket /></g>)}
       <ellipse cx={540} cy={1000} rx={700} ry={900} fill="url(#knSpot)" /><defs><radialGradient id="knSpot"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".6" /></radialGradient></defs>
     </g></svg></AbsoluteFill>; };
 
