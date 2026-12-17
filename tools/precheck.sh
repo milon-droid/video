@@ -39,6 +39,7 @@ if [ -d "$P/remotion/scripts" ]; then ( cd "$P/remotion"
   [ -f scripts/hudcheck.mjs ] && [ -f src/s2/timeline.mjs ] && run "hudcheck (часы не назад, города по-русски)" node scripts/hudcheck.mjs
   [ -f scripts/armside.mjs ] && [ -d src/s2 ] && run "armside (руки не крест-накрест через тело)" node scripts/armside.mjs
   [ -f scripts/rigcheck.mjs ] && [ -d src/s2 ] && run "rigcheck (рука-резина, чужой торс поверх кисти)" node scripts/rigcheck.mjs
+  [ -f scripts/factcheck.mjs ] && [ -d src/s2 ] && run "factcheck (год рождения, автобус без света и наличных, хук без Нурса)" node scripts/factcheck.mjs
   # 2026-12-15: «Музык твоих новых нихуя нет» — buildCues() очищал CUES после music(); в миксе должна быть музыка
   [ -f src/s2/timeline.mjs ] && run "музыка в cue-листе с.2" bash -c "node scripts/export-s2.mjs >/dev/null && grep -q 'assets/music/' ../sfx-s2.json"
   [ -f scripts/castcheck.mjs ] && run "castcheck (в филлере — только свой состав, без людей из других серий)" node scripts/castcheck.mjs
