@@ -3,7 +3,7 @@
 #   python3 projects/blackout/scripts/vo-p4.py vo/s2-p4-raw vo/s2-p4-vc
 import json, os, re, subprocess, sys, tempfile
 R = '/home/user/video/projects/blackout'; raw, vc = [R + '/' + p for p in sys.argv[1:3]]
-cfg = json.load(open(R + '/vo/s2-p4.json')); HERO = {'beka', 'dias', 'alik', 'alish'}
+cfg = json.load(open(R + '/' + os.environ.get('CFG', 'vo/s2-p4.json'))); HERO = {'beka', 'dias', 'alik', 'alish'}
 tmp = tempfile.mkdtemp(); dur = {}
 for ln in cfg['lines']:
     k = ln['id']; src = (vc if ln['role'] in HERO else raw) + f'/{k}.wav'
