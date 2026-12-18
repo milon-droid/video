@@ -74,6 +74,8 @@ export const KzToy3: React.FC<ShotP> = ({ t }) => { const c = TY3; const lit = t
     <rect width={1080} height={1920} fill="#060508" />
     {/* зал тойханы в темноте (18.12, «фон дополни»): драпировки по стенам, люстры без света, дальние столы с силуэтами гостей,
         у многих в руках фонарики телефонов — от них блики на скатертях и лицах; на заднем плане тёмная сцена */}
+    <defs><filter id="tyBg" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5" /></filter></defs>
+    <g filter="url(#tyBg)">{/* задний план в расфокусе */}
     {Array.from({ length: 14 }, (_, i) => <path key={'dr' + i} d={`M${i * 80 - 20},0 Q${i * 80 + 20},420 ${i * 80 - 10},860 L${i * 80 + 70},860 Q${i * 80 + 50},420 ${i * 80 + 60},0Z`} fill={i % 2 ? '#141018' : '#1a141e'} />)}
     <rect x={0} y={860} width={1080} height={1060} fill="#0a080c" />
     <g opacity={.8}><rect x={300} y={560} width={480} height={240} rx={6} fill="#0c0a10" stroke="#2a2030" strokeWidth={3} /><text x={540} y={700} textAnchor="middle" fontFamily="Int" fontWeight={900} fontSize={54} fill="#1e1624">Әсел & Дәурен</text></g>
@@ -84,12 +86,13 @@ export const KzToy3: React.FC<ShotP> = ({ t }) => { const c = TY3; const lit = t
     {[[0, 1000, .42, [['g1', -150, 'focus'], ['g4', 0, 'annoyed'], ['g6', 150, 'shock']], [180, 900]], [1, 1080, .5, [['g2', -170, 'annoyed'], ['groom', 0, 'shock'], ['g3', 170, 'focus']], [540]]].map(([r, ty, k, ppl, xs]: any) =>
       <g key={'row' + r}>{xs.map((tx: number, j: number) => <g key={j}>
         {ppl.map(([w, dx, ex]: any, i: number) => <Fig key={w + j} who={w} x={tx + dx * k * 1.6} y={ty + 40} s={k * .5} t={t + i + j} yaw={(dx > 0 ? -20 : dx < 0 ? 20 : 0) + Math.sin(t * 1.5 + i + j * 3) * 6} seed={330 + i + j * 5 + r * 20} dark={.3} expr={ex}
-          look={[Math.sin(t * .9 + i + j) * .4, -.2]} talk={Math.sin(t * 3 + i * 2 + j) > .3} arms={[{ hand: [-110, 330], pose: 'relaxed', hint: [-1, .3] }, { hand: [110, 330], pose: 'relaxed', hint: [1, .3] }]} noTorch />)}
+          look={[Math.sin(t * .9 + i + j) * .4, -.2]} talk={Math.sin(t * 3 + i * 2 + j) > .3} arms={[{ hand: [-70, 470], pose: 'relaxed', view: 'back', hint: [-1, .15] }, { hand: [70, 470], pose: 'relaxed', view: 'back', hint: [1, .15] }]} noTorch />)}
         <ToyTable x={tx} y={ty} s={k * .95} d={.3} noChairs />
         </g>)}</g>)}
-    {([['g3', 250, 1540, -25, 'annoyed', [{ hand: [-150, 300 + Math.sin(t * 7) * 30], pose: 'open_palm', view: 'palm', hint: [-1, .3] }, { hand: [120, 330], pose: 'relaxed', hint: [1, .3] }]],
-      ['g7', 540, 1500, 0, 'shock', [{ hand: [-118, 330], pose: 'relaxed', hint: [-1, .3] }, { hand: [118, 330], pose: 'relaxed', hint: [1, .3] }]],
-      ['g5', 830, 1540, 25, 'annoyed', [{ hand: [-120, 340], pose: 'relaxed', hint: [-1, .3] }, { hand: [40, -10], pose: 'open_palm', view: 'back', hint: [1, .9] }]]] as any[]).map(([w, x, y, yaw, ex, arms], i) =>
+    </g>
+    {([['g3', 250, 1540, -25, 'annoyed', [{ hand: [-102, 540], pose: 'relaxed', view: 'back', hint: [-1, .1] }, { hand: [102, 540], pose: 'relaxed', view: 'back', hint: [1, .1] }]],
+      ['g7', 540, 1500, 0, 'shock', [{ hand: [-102, 540], pose: 'relaxed', view: 'back', hint: [-1, .1] }, { hand: [102, 540], pose: 'relaxed', view: 'back', hint: [1, .1] }]],
+      ['g5', 830, 1540, 25, 'annoyed', [{ hand: [-102, 540], pose: 'relaxed', view: 'back', hint: [-1, .1] }, { hand: [40, -10], pose: 'open_palm', view: 'back', hint: [1, .9] }]]] as any[]).map(([w, x, y, yaw, ex, arms], i) =>
       <Fig key={w} who={w} x={x} y={y} s={.62} t={t + i * .3} yaw={yaw + Math.sin(t * 2 + i) * 4} seed={300 + i} dark={.3} expr={ex} look={[(540 - x) / 900, -.25]} arms={arms} talk={i !== 1 && Math.sin(t * 3 + i * 2) > 0} noTorch />)}
     <ToyTable x={540} y={1400} s={1.4} d={.55} noChairs />
     {/* в зале темно: всё приглушено одинаково, ничего не «светится» */}<rect width={1080} height={1920} fill="#05040a" opacity={.5} />
