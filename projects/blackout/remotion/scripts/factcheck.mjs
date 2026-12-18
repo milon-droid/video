@@ -59,7 +59,7 @@ if (!/по фото набережной Урала 2024/.test(R('src/s2/flat/Sh
   if (!/sher: \{ skin:[^\n]*style: 'crop'/.test(rg)) err.push('rig.tsx: у Шерхана своя причёска crop'); }
 { const tl2 = R('src/s2/timeline.mjs'), s2 = R('src/s2/S2.tsx'), ex = R('src/s2/flat/ep2extra.tsx'), c3b = R('src/s2/flat/cities3.tsx'); // 2026-12-18 правки автора, часть 3 v31
   if (/'КАРАГАНДА'|'БАЙКОНУР'|>БАЙКОНУР</.test(tl2 + s2 + c3b)) err.push('Города: по-казахски — Қарағанды, Байқоңыр');
-  if (!/NowPlaying[^]*?right: 34, top: 228/.test(ex)) err.push('Плашка песни — справа сверху, не перекрывать');
+  if (!/NowPlaying[^]*?left: 34, top: 228/.test(ex)) err.push('Плашка песни — слева, где была (автор 2026-12-18: «песню оставь где было»)');
   if ((tl2.match(/'lightsOff'/g) || []).length < 3) err.push('Отключение света: фирменный звук lightsOff в каждом городе');
   if (/sh5:|bsb-heartbeat-slow/.test(tl2)) err.push('Павлодар: после «Моя» текста нет, пульса нет');
   if (!/<CityCard /.test(s2) || !/<MiniKz /.test(s2)) err.push('Города: крупное название + мини-карта Казахстана на весь блок');
