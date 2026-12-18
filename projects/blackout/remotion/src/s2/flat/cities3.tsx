@@ -167,14 +167,14 @@ export const KzShop2: React.FC<ShotP> = ({ t }) => { const c = SH;
   // берёт резинку с карточки (справа, x≈880) → ладонь к сканеру (x≈760)
   const grabPay = (a: number) => { const k = t - a; const g = ease(k, 0, .28), p = ease(k, .32, .55), back = ease(k, .8, 1.0);
     return [REST, { hand: [lerp(lerp(lerp(150, 250, g), 178, p), 150, back), lerp(lerp(lerp(395, 300, g), 290, p), 395, back)] /* 2026-12-18 автор «рука проваливается»: покой — ладонь на прилавке (y 395), не ниже края */, pose: p > .5 && back < .5 ? 'open_palm' : 'pinch', view: p > .5 ? 'back' : undefined, hint: [1, .6] }]; };
-  const arms = sh === 'A' ? [{ hand: [-40, 330], pose: 'phone_grip', item: 'phone', hint: [-1, .6] }, { hand: [150, 395], pose: 'relaxed', view: 'back', hint: [1, .4] }]
+  const arms = sh === 'A' ? [{ hand: [-150, 395], pose: 'relaxed', view: 'back', hint: [-1, .4] }, { hand: [270, 395], pose: 'relaxed', view: 'back', hint: [1, .4] }] /* 2026-12-18 автор «почему два телефона?» — в руке телефона нет, счётчик только на телефоне на прилавке */
     : t < c.D ? grabPay(c.C) : t < c.F ? grabPay(c.D - .1) : (() => { const k = ease(t, c.F, c.F + .4); return [REST, { hand: [lerp(150, 178, k), lerp(395, 290, k)], pose: 'open_palm', view: 'back', hint: [1, .6] }]; })();
   const expr = sh === 'A' ? 'focus' : t < c.F ? 'grin' : t < c.G + .1 ? 'focus' : 'shock'; const look: [number, number] = sh === 'A' ? [-.2, .7] : [.5, .5];
   return <KShot t={t} id={'shop2' + sh} hh={1.2}>
     {(sh === 'A' || sh === 'C') && (() => { const z = sh === 'A' ? lerp(1, 1.05, t / c.B) : 1.1 + (t - c.C) * .015; const fx = 540, fy = 1000;
       return <g transform={`translate(${fx},${fy}) scale(${z}) translate(${-fx},${-fy})`}>
         <ShopSet t={t} L={L} pu={0} fanA={fanA} />{seller(arms, expr, look)}<Counter t={t} L={L} n={n} st={st} scan={scan} on={on} ties={ties} pulse={pulse} bought={bought} plus={plus} />
-        {sh === 'C' && <g><defs><clipPath id="shHand"><rect x={700} y={760} width={380} height={500} /></clipPath></defs><g clipPath="url(#shHand)">{seller(arms, expr, look)}</g></g>}
+        {(sh === 'A' || sh === 'C') && <g><defs><clipPath id="shHand"><rect x={700} y={760} width={380} height={500} /></clipPath></defs><g clipPath="url(#shHand)">{seller(arms, expr, look)}</g></g>}
         {L < 1 && <rect x={-200} y={-200} width={1480} height={2400} fill="#04050a" opacity={.78 * (1 - L)} />}
         {L < 1 && <g><circle cx={200} cy={1090} r={190} fill="#cfe0ff" opacity={.16} style={{ filter: 'blur(30px)', mixBlendMode: 'screen' } as any} /><CounterPhone x={200} y={1090} s={.5} n={n} rot={-10} glow={1} pulse={pulse} /></g>}
       </g>; })()}
