@@ -29,6 +29,7 @@ import * as Ex from './flat/ep2extra';
 import * as Kt from './flat/kitchen';
 import * as Sw from './flat/stairs';
 import * as Cs from './flat/case';
+import * as Tb2 from './flat/tolebi2';
 const ROUTE_K: Record<string, [number, number]> = { worry: [.03, .07], avenue: [.12, .2], cross: [.21, .25], cars: [.3, .4], rob: [.95, .97] };
 const MAP0: Record<string, React.FC<any>> = {
   hook: D.HookR, lie: A.Watch2, bundle: G.BundleIns, prep: G.Prep, calm: G.Calm, grab: G.Grab, know: G.Know, hint: E.Hint, ping: A.Ping, duck: F.AbayDuck, dogs: F.AbayDogs, cats: E.Cats, runner: E.Runner, shop: E.Shop, cradle: E.Cradle, tour: E.Tour, trolley: E.Trolley, term: E.Term, tea: E.Tea, melon: E.Melon, traffic: F.AbayTraffic, kok: D.Kok, facade2: D.Facade2, signal: D.Signal, taxiIn: D.TaxiIn, lights: D.Lights, title: A.Title2, tag: E.Tag7, gulp: A.Gulp, metro: A.Metro, tunnel: A.Tunnel, escal: A.Escal, alikK: A.AlikK, sad: A.Sad, phone: A.PhoneShot, decide: A.Decide, watch: A.Watch2,
@@ -42,7 +43,7 @@ const MAP: Record<string, React.FC<any>> = { ...MAP0,
   // 2026-12-15 v15: новое начало серии (нарезка → стук → дверь → Нурсултан), метро/тоннель, кухня-саспенс, подъезд
   cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Ex.BagFull, stars: V.StarsV2, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
   prep: G.CallLog, doubt: Kt.Doubt, think: Kt.Think, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs5, neigh: Sw.Neigh,
-  street: V.BsWide, probA: V.BsWoman, bkA: V.BsHeroB, probB: V.BsGirl, dsB: V.BsHeroD, bus: V.BsBus, alA: V.BsHeroA, busin: V.BusIn, rise: V.BsRise, taxi: Pp.Taxi24, runner: Pp.Runner24, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: Pp.Cross24, rob: Fl.Rob3, babu: Fl.Babu3, run: L25.Run25, tolebi: L25.Tolebi25, truck: Pp.Truck24, cab: Fl.Cab3, white: Cs.WhiteHL, cta: Cs.Case02, hook: Cs.Hook,
+  street: V.BsWide, probA: V.BsWoman, bkA: V.BsHeroB, probB: V.BsGirl, dsB: V.BsHeroD, bus: V.BsBus, alA: V.BsHeroA, busin: V.BusIn, rise: V.BsRise, taxi: Pp.Taxi24, runner: Pp.Runner24, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: Pp.Cross24, rob: Fl.Rob3, babu: Fl.Babu3, run: L25.Run25, tolebi: Tb2.Tolebi2, truck: Pp.Truck24, cab: Fl.Cab3, white: Cs.WhiteHL, cta: Cs.Case02, hook: Cs.Hook,
 };
 // v8 (разбор п.27): переходы-фишки на смене места — вспышка (удар/свет) и смаз (рывок камеры), 0,2 с
 // v20b: крупная плашка города сверху (кадры «по всему Казахстану»); ЗАПАД — с рябью

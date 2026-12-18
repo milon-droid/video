@@ -298,3 +298,103 @@ export const StarsV2: React.FC<ShotP> = ({ t }) => { const k = ease(t, 0, 1.5); 
             torch={w === 'alik' ? 1 : 0} beam="down" beamDx={50} phone={w === 'beka' && bk > 0 ? 1 : 0} /></g>; })}
     </Layer></g>
   </Shot>; };
+
+
+// седан-такси крупно (вместо Car2 ×3 — «как одноместное»): пропорции Camry — длинный капот, наклонное лобовое, крыша на 4 места,
+// две двери с каждой стороны, B- и C-стойки, форточка, ручки, зеркало, арки, диски, шашечки по дверям, фонарь «такси» на крыше
+const SED_B = 'M-500,-62 L-506,-168 Q-502,-198 -470,-204 L-330,-214 Q-280,-224 -246,-236 L-150,-334 Q-40,-352 70,-346 L182,-330 L300,-242 Q420,-230 480,-212 Q506,-202 506,-168 L500,-62 L420,-62 A88,88 0 0 0 244,-62 L-244,-62 A88,88 0 0 0 -420,-62Z';
+export const SED_RW = 'M-232,-240 L-148,-322 Q-80,-334 -8,-336 L-8,-240Z';
+export const TaxiSedan: React.FC<{ x: number; y: number; s: number; t: number; brake?: number; children?: React.ReactNode }> = ({ x, y, s, t, brake = 1, children }) =>
+  <g transform={`translate(${x},${y}) scale(${s})`}>
+    <defs><linearGradient id="sdBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f4f5f8" /><stop offset=".45" stopColor="#dfe2e8" /><stop offset=".8" stopColor="#b4b8c2" /><stop offset="1" stopColor="#7a7e88" /></linearGradient>
+      <linearGradient id="sdGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3a4a6a" /><stop offset=".5" stopColor="#141a2a" /><stop offset="1" stopColor="#202a40" /></linearGradient></defs>
+    <ellipse cx={0} cy={4} rx={520} ry={26} fill="#000" opacity={.6} />
+    <path d={SED_B} fill="url(#sdBody)" />
+    {/* стекло: форточка + задняя дверь + передняя дверь */}
+    <path d="M-232,-240 L-148,-322 Q-40,-340 66,-334 L170,-322 L276,-244Z" fill="url(#sdGlass)" />
+    <g>{children}</g>
+    <path d="M-232,-240 L-148,-322 Q-40,-340 66,-334 L170,-322 L276,-244Z" fill="none" stroke="#14161c" strokeWidth={10} strokeLinejoin="round" />
+    <rect x={-8} y={-338} width={22} height={100} fill="#14161c" /><path d="M-176,-240 L-176,-292" stroke="#14161c" strokeWidth={8} />
+    {/* швы дверей, порог, линия плеча, ручки, зеркало */}
+    <path d="M-262,-236 L-262,-70 M4,-238 L4,-66 M296,-240 L296,-150 Q300,-90 290,-66" stroke="#6a6e78" strokeWidth={3} fill="none" />
+    <path d="M-470,-196 Q0,-232 480,-204" stroke="#fff" strokeWidth={3} opacity={.5} fill="none" /><path d="M-440,-80 L420,-80" stroke="#5a5e68" strokeWidth={6} />
+    {[-110, 170].map(hx => <rect key={hx} x={hx} y={-212} width={46} height={10} rx={5} fill="#9aa0aa" stroke="#5a5e68" strokeWidth={2} />)}
+    <path d="M262,-252 L318,-262 L322,-232 L270,-228Z" fill="#1c1e24" /><path d="M276,-256 L312,-262 L314,-250 L280,-246Z" fill="#3a4460" />
+    {/* шашечки по дверям */}
+    <g>{Array.from({ length: 26 }, (_, i) => <rect key={i} x={-256 + i * 21} y={-150 + (i % 2) * 11} width={21} height={11} fill="#14161c" />)}
+      {Array.from({ length: 26 }, (_, i) => <rect key={'y' + i} x={-256 + i * 21} y={-150 + ((i + 1) % 2) * 11} width={21} height={11} fill="#f0c020" />)}</g>
+    {/* фары и фонари */}
+    <path d="M478,-206 Q502,-198 504,-176 L470,-174 Q462,-196 478,-206Z" fill="#fff6dc" /><circle cx={490} cy={-188} r={60} fill="url(#fCold)" opacity={.7} />
+    <path d="M-504,-172 Q-500,-196 -472,-202 L-458,-176Z" fill={brake ? '#ff2a1a' : '#7a1a1a'} /><circle cx={-488} cy={-184} r={80} fill="url(#fRed)" opacity={.35 + brake * .5} />
+    {/* фонарь «такси» на крыше */}
+    <rect x={-70} y={-386} width={140} height={40} rx={8} fill="#f0c020" /><rect x={-70} y={-352} width={140} height={6} fill="#a8800c" />
+    {Array.from({ length: 6 }, (_, i) => <rect key={i} x={-60 + i * 20} y={-380 + (i % 2) * 12} width={20} height={12} fill="#14161c" />)}
+    {/* колёса */}
+    {[-332, 332].map(wx => <g key={wx}><circle cx={wx} cy={-56} r={74} fill="#0a0a0e" /><circle cx={wx} cy={-56} r={44} fill="#a8acb4" /><circle cx={wx} cy={-56} r={36} fill="#5a5e68" />
+      {Array.from({ length: 5 }, (_, k) => <line key={k} x1={wx} y1={-56} x2={wx + Math.cos(k * 1.256 + .3) * 40} y2={-56 + Math.sin(k * 1.256 + .3) * 40} stroke="#c8ccd4" strokeWidth={8} />)}<circle cx={wx} cy={-56} r={9} fill="#2a2c34" /></g>)}
+    <path d={SED_B} fill="#050814" opacity={.12} />
+  </g>;
+
+// ── ч.4 «taxi» v2 (2026-12-18, автор: «как тут вообще такси стоит, нелогично», «голова прикреплённая без тела»).
+// Камера на проезжей части, смотрит на тротуар: такси стоит в пробке вдоль улицы, бампер к бамперу с соседями (все боком,
+// стоп-сигналы горят); за машинами — бордюр и тротуар, на нём Диас: наклонился к заднему окну, ладонь на крыше. Ноги закрывает кузов.
+// В салоне на заднем сиденье — девушка целиком (плечи, руки, куртка), окно её обрезает; на «Аружан?!» поворачивается к стеклу.
+import { tk as tkx } from '../common2';
+export const TaxiV2: React.FC<ShotP & { k?: number }> = ({ t, T, k = 0 }) => { const dt1 = vo('dt1', T, t); const cam: Cam2 = { x: lerp(-20, 20, k), z: lerp(1.0, 1.05, k), y: 0 };
+  const CX = 790, CY = 1950, CS = 2.0; const turn = t > dt1 + .3;
+  return <Shot t={t} id="txv2" hh={2}>
+    <Layer cam={cam} p={.05}><NightSky t={t} id="txSky" moon={[860, 260]} /></Layer>
+    <Layer cam={cam} p={.22}>
+      {[[-380, 150, 420], [-160, 120, 520], [140, 170, 380], [420, 130, 560], [660, 120, 440], [900, 160, 500], [1150, 140, 400]].map(([x, w, h], i) => <g key={i}>
+        <rect x={x} y={1000 - h} width={w} height={h} fill="#141c36" /><rect x={x} y={1000 - h} width={w * .12} height={h} fill="#2a3458" opacity={.5} /></g>)}
+      <Haze y0={520} y1={1000} o={.6} /></Layer>
+    <Layer cam={cam} p={.5}>
+      <Bld x={-620} base={1250} w={640} fl={5} col="#c9b79a" seed={41} t={t} fh={86} lit={0} stalin shop={{ l1: 'КНИГИ', bg: '#2a3a5a' }} />
+      <Bld x={60} base={1250} w={620} fl={5} col="#b8a084" seed={43} t={t} fh={86} lit={0} stalin />
+      <Bld x={720} base={1250} w={560} fl={5} col="#c9b79a" seed={45} t={t} fh={86} lit={0} stalin shop={{ l1: 'КАФЕ', bg: '#5a2a2a' }} />
+      {[-380, 40, 420, 860, 1160].map((x, i) => <Tree2 key={i} x={x} base={1262} s={.62 + (i % 2) * .06} t={t} seed={i * 5 + 11} leaves={.3} dark={.12} />)}
+      {[-160, 640].map((x, i) => <Lamp key={i} x={x} base={1258} s={.8} />)}
+      <Crowd y0={1250} y1={1270} n={9} t={t} s0={.13} s1={.15} seed={83} dark={.6} mix phones={false} />
+      <Haze y0={1000} y1={1262} o={.25} /></Layer>
+    <Layer cam={cam} p={.8}>
+      <Pave y0={1262} y1={1560} /><Curb y={1552} />
+      {/* Диас на тротуаре за такси: наклон к окну, рука на крыше */}
+      <Person who="dias" x={470} y={1120} s={.78} t={t} expr={t < dt1 + 1 ? 'worried' : 'sad'} talk={tkx('dias', T)} look={[-.2, .45]} L={{ dark: .4 }} seed={3} lean={9}
+        arms={[{ hand: [-120, 330], pose: 'open_palm', view: 'palm', hint: [-1, -.2] }, { hand: [150, 300], pose: 'open_palm', view: 'back', hint: [1, -.3] }]} />
+    </Layer>
+    <Layer cam={cam} p={1}>
+      <rect x={-200} y={1572} width={1480} height={600} fill="url(#fAsph)" /><rect x={-200} y={1572} width={1480} height={600} filter="url(#fNoise)" opacity={.8} />
+      <rect x={-200} y={1572} width={1480} height={10} fill="#000" opacity={.4} />
+      <Car2 x={-900} y={CY + 10} s={2.6} col="#2a3450" kind="camry" t={t} brake={1} beam={0} hazard dark={.15} />
+      <Car2 x={1700} y={CY + 10} s={1.75} col="#8a1e24" kind="cross" t={t} brake={1} beam={0} dark={.15} />
+      <TaxiSedan x={CX} y={CY} s={CS} t={t}>
+        {/* салон через стёкла (координаты машины): окна дальнего борта, двери изнутри, сиденья, водитель за рулём, пассажирка сзади */}
+        <defs><clipPath id="txv2Gl"><path d="M-232,-240 L-148,-322 Q-40,-340 66,-334 L170,-322 L276,-244Z" /></clipPath>
+          <linearGradient id="txFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2c3a5c" /><stop offset=".6" stopColor="#1a2238" /><stop offset="1" stopColor="#0c0f18" /></linearGradient></defs>
+        <g clipPath="url(#txv2Gl)">
+          <rect x={-260} y={-350} width={560} height={120} fill="url(#txFar)" />
+          {/* дальний борт: стойки и рамки окон той стороны, огни улицы за ними */}
+          <path d="M-20,-330 L-20,-262 M150,-322 L230,-262" stroke="#0a0c12" strokeWidth={12} /><rect x={-260} y={-268} width={560} height={40} fill="#0e1018" />
+          {[-150, -60, 90, 200].map((lx, i) => <circle key={i} cx={lx} cy={-300 + (i % 2) * 8} r={6} fill={i % 2 ? '#ff4a3a' : '#ffd890'} opacity={.5} />)}
+          {/* заднее сиденье: спинка и подголовники */}
+          <path d="M-230,-262 Q-200,-300 -150,-298 L-20,-296 L-20,-236 L-230,-236Z" fill="#20222a" /><rect x={-196} y={-324} width={52} height={34} rx={12} fill="#26282f" />
+          <Person who="c3" x={-112} y={-292} s={.47} t={t} expr={t > dt1 + .5 ? 'shock' : 'neutral'} look={turn ? [-.3, -.35] : [.4, .1]} L={{ dark: .5 }} seed={9}
+            arms={[{ hand: [-80, 420], pose: 'relaxed' }, { hand: [90, 330], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#dfe8ff' }]} />
+          <circle cx={-92} cy={-250} r={70} fill="url(#fCold)" opacity={.4} />
+          {/* переднее сиденье водителя: спинка, подголовник; таксист за рулём, ремень */}
+          <path d="M40,-300 Q60,-312 90,-306 L112,-236 L30,-236Z" fill="#20222a" />
+          <Person who="drv" x={128} y={-296} s={.45} t={t} expr="worried" look={[-.55, .05]} L={{ dark: .5 }} seed={14}
+            arms={[{ hand: [150, 300], pose: 'fist', hint: [1, .3] }, { hand: [-60, 430], pose: 'relaxed' }]} />
+          <path d="M96,-312 L150,-240" stroke="#2a2c34" strokeWidth={6} opacity={.9} />
+          <rect x={72} y={-344} width={46} height={30} rx={11} fill="#26282f" opacity={.0} />
+          {/* торпедо, руль на колонке (видно с ребра), зеркало заднего вида, пиксели навигатора погасли */}
+          <path d="M170,-262 Q220,-276 280,-250 L280,-232 L170,-232Z" fill="#121318" /><path d="M176,-262 Q222,-274 274,-252" stroke="#2c2f38" strokeWidth={3} fill="none" />
+          <ellipse cx={204} cy={-272} rx={12} ry={40} transform="rotate(-18 204 -272)" fill="none" stroke="#0a0b0e" strokeWidth={9} />
+          <path d="M210,-262 L238,-252" stroke="#0a0b0e" strokeWidth={9} /><rect x={226} y={-288} width={30} height={20} rx={3} fill="#0a0c12" stroke="#2a2c34" strokeWidth={2} />
+          <path d="M120,-330 L120,-318" stroke="#1a1c22" strokeWidth={4} /><rect x={104} y={-318} width={34} height={10} rx={4} fill="#1a1c22" />
+        </g>
+        {/* стекло сверху: блики */}
+        <path d="M-220,-244 L-150,-316 L-110,-318 L-176,-244Z" fill="#fff" opacity={.12} /><path d="M60,-334 L110,-330 L40,-244 L0,-244Z" fill="#fff" opacity={.07} />
+      </TaxiSedan>
+    </Layer>
+  </Shot>; };

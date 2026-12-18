@@ -239,42 +239,57 @@ export const Cross24: React.FC<ShotP> = ({ t, T }) => { const m1 = vo('m1', T, t
 
 // водитель через лобовое — крупно на его реплику (зритель видит, кто орёт); за стеклом в отражении — наши на зебре
 const DriverCU: React.FC<{ t: number; T: number; c: Cam; ex: (Item | null)[]; cross: [number, number] }> = ({ t, T, c, ex, cross }) => { const honk = Math.sin(t * 14) > .3;
-  const WS = 'M150,620 L930,620 L1010,1240 L70,1240Z';
+  // 2026-12-18 автор (ч.4: «некачественная недетальная рисовка, слои»): было — пол-кадра пустой серый капот, стекло-трапеция без стоек,
+  // рука водителя через стойку. Стало: лобовое во весь верх, стойки с уплотнителем, зеркало на ножке, торпедо и руль со спицами,
+  // одна рука на руле, вторая машет внутри стекла; капот с объёмом, рёбрами и отражением улицы и луны; фары и решётка снизу.
+  const WS = 'M140,430 Q540,395 940,430 L1030,1130 Q540,1160 50,1130Z';
   return <Shot t={t} id="cxdrv" hh={4}>
     <g style={{ filter: 'blur(6px)' }}><World2 c={{ ...c, x: -500, z: 1400, cy: 760 }} t={t} extra={ex} cross={cross} zebra={[2500, 2950]} /></g>
-    <defs><clipPath id="dWS"><path d={WS} /></clipPath><linearGradient id="dHood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e8eaee" /><stop offset="1" stopColor="#9a9ea8" /></linearGradient></defs>
-    {/* кузов: крыша, стойки, капот */}
-    <path d="M60,560 L1020,560 L1080,1300 L0,1300Z" fill="#d8dce2" /><path d={WS} fill="#0c1220" />
-    <g clipPath="url(#dWS)"><rect x={0} y={600} width={1080} height={700} fill="#161c2c" />
-      <Person who="drv" x={600} y={700} s={1.25} t={t} expr="annoyed" talk={tk('drv', T)} look={[-.35, .05]} L={{ dark: .45 }} seed={7} lean={-4}
-        arms={[{ hand: [-160, 330 + (honk ? 30 : 0)], pose: 'fist', hint: [-1, .3] }, { hand: [250, 120 + Math.sin(t * 9) * 30], pose: 'open_palm', hint: [1, -.2] }]} />
-      <ellipse cx={560} cy={1230} rx={250} ry={60} fill="none" stroke="#14161c" strokeWidth={30} />
-      <circle cx={620} cy={980} r={260} fill="url(#fCold)" opacity={.25} />
-      <path d="M150,620 L420,620 L170,1240 L70,1240Z" fill="#fff" opacity={.1} /><path d="M700,620 L760,620 L600,1240 L560,1240Z" fill="#fff" opacity={.07} /></g>
-    <path d="M0,1240 L1080,1240 L1080,1920 L0,1920Z" fill="url(#dHood)" /><path d="M0,1240 L1080,1240 L1080,1270 L0,1270Z" fill="#5a5e68" />
-    <path d="M540,1270 L540,1920" stroke="#b8bcc4" strokeWidth={4} opacity={.6} />
-    {/* дворники и зеркало */}<path d="M220,1225 L520,1150 M600,1225 L900,1150" stroke="#14161c" strokeWidth={9} strokeLinecap="round" />
-    <rect x={500} y={600} width={90} height={40} rx={8} fill="#1a1c22" />
-    {/* фары бьют в камеру снизу */}<circle cx={150} cy={1700} r={330} fill="url(#fCold)" opacity={.55} /><circle cx={930} cy={1700} r={330} fill="url(#fCold)" opacity={.55} />
-    <rect width={1080} height={1920} fill="#050814" opacity={.18} />
+    <defs><clipPath id="dWS"><path d={WS} /></clipPath>
+      <linearGradient id="dHood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c8ccd4" /><stop offset=".35" stopColor="#e6e8ee" /><stop offset="1" stopColor="#8a8e98" /></linearGradient>
+      <linearGradient id="dHoodS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#000" stopOpacity=".35" /><stop offset=".25" stopColor="#000" stopOpacity="0" /><stop offset=".75" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".4" /></linearGradient>
+      <linearGradient id="dRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b8bcc4" /><stop offset="1" stopColor="#e2e4ea" /></linearGradient>
+      <radialGradient id="dLamp" cx=".4" cy=".4" r=".7"><stop offset="0" stopColor="#fff" /><stop offset=".5" stopColor="#dfe8ff" /><stop offset="1" stopColor="#7a8ab0" /></radialGradient></defs>
+    {/* крыша и стойки */}
+    <path d="M60,330 Q540,290 1020,330 L1080,1180 L0,1180Z" fill="url(#dRoof)" />
+    <path d={WS} fill="#0c1220" />
+    <g clipPath="url(#dWS)"><rect x={0} y={380} width={1080} height={800} fill="#141a2a" />
+      {/* салон: подголовник пассажира, задняя полка */}
+      <rect x={180} y={640} width={170} height={150} rx={40} fill="#1e2434" /><rect x={0} y={560} width={1080} height={50} fill="#0a0e18" />
+      <Person who="drv" x={640} y={640} s={1.15} t={t} expr="annoyed" talk={tk('drv', T)} look={[-.35, .05]} L={{ dark: .4 }} seed={7} lean={-3}
+        arms={[{ hand: [-150, 360 + (honk ? 20 : 0)], pose: 'fist', hint: [-1, .3] }, { hand: [175, 230 + Math.sin(t * 9) * 30], pose: 'open_palm', view: 'palm', hint: [1, .2] }]} />
+      {/* торпедо и руль со спицами */}
+      <path d="M0,1010 Q540,960 1080,1010 L1080,1180 L0,1180Z" fill="#14161c" /><path d="M0,1010 Q540,960 1080,1010" stroke="#2e323c" strokeWidth={6} fill="none" />
+      <g transform="translate(560,1060)"><ellipse rx={230} ry={70} fill="none" stroke="#0c0d10" strokeWidth={28} /><ellipse rx={230} ry={70} fill="none" stroke="#2a2d36" strokeWidth={4} transform="translate(0,-10)" />
+        <path d="M-60,0 L-220,10 M60,0 L220,10 M0,20 L0,70" stroke="#0c0d10" strokeWidth={22} /><ellipse rx={62} ry={30} fill="#1a1c22" /></g>
+      <circle cx={620} cy={800} r={300} fill="url(#fCold)" opacity={.2} />
+      {/* отражения в стекле: луна, ветки, фонарь */}
+      <path d="M140,430 L440,415 L170,1130 L50,1130Z" fill="#fff" opacity={.08} /><path d="M700,410 L770,410 L600,1150 L540,1150Z" fill="#fff" opacity={.05} />
+      <circle cx={830} cy={520} r={26} fill="#e8eeff" opacity={.25} />{[0, 1, 2].map(i => <path key={i} d={`M${880 - i * 40},430 q-30,60 -80,${90 + i * 30}`} stroke="#c8d0e0" strokeWidth={3} fill="none" opacity={.12} />)}</g>
+    {/* уплотнитель и зеркало на ножке */}
+    <path d={WS} fill="none" stroke="#0a0b0e" strokeWidth={16} strokeLinejoin="round" />
+    <path d="M540,402 L540,452" stroke="#1a1c22" strokeWidth={12} /><rect x={470} y={450} width={140} height={46} rx={14} fill="#1a1c22" /><rect x={480} y={458} width={120} height={30} rx={9} fill="#3a4460" opacity={.8} />
+    {/* дворники */}<path d="M210,1120 L520,1050 M610,1125 L910,1052" stroke="#0e0f12" strokeWidth={10} strokeLinecap="round" /><path d="M230,1112 L520,1046 M630,1117 L910,1048" stroke="#2a2c34" strokeWidth={3} />
+    {/* капот: объём, рёбра, отражение улицы */}
+    <path d="M0,1170 Q540,1140 1080,1170 L1080,1920 L0,1920Z" fill="url(#dHood)" /><path d="M0,1170 Q540,1140 1080,1170 L1080,1920 L0,1920Z" fill="url(#dHoodS)" />
+    <path d="M0,1170 Q540,1140 1080,1170 L1080,1196 Q540,1166 0,1196Z" fill="#4a4e58" />
+    <path d="M330,1200 Q300,1500 220,1920 M750,1200 Q780,1500 860,1920" stroke="#a4a8b2" strokeWidth={5} fill="none" /><path d="M336,1200 Q306,1500 228,1920 M744,1200 Q774,1500 852,1920" stroke="#fff" strokeWidth={2} fill="none" opacity={.5} />
+    {/* отражение улицы в лаке капота: дома, деревья, луна — перевёрнуто и размыто */}
+    <defs><clipPath id="dHoodC"><path d="M0,1196 Q540,1166 1080,1196 L1080,1920 L0,1920Z" /></clipPath></defs>
+    <g clipPath="url(#dHoodC)" opacity={.32} style={{ mixBlendMode: 'multiply' } as any}><g transform="translate(0,2390) scale(1,-1)" style={{ filter: 'blur(9px)' }}><World2 c={{ ...c, x: -300, z: 1600, cy: 1000 }} t={t} extra={[]} cross={cross} zebra={[2500, 2950]} /></g></g>
+    <ellipse cx={720} cy={1300} rx={60} ry={14} fill="#e8eeff" opacity={.5} style={{ filter: 'blur(4px)' }} />
+    {/* жиклёры омывателя, эмблема, капли и пыль */}
+    {[400, 680].map(x => <ellipse key={x} cx={x} cy={1222} rx={14} ry={6} fill="#2a2c34" />)}
+    <ellipse cx={540} cy={1700} rx={46} ry={30} fill="none" stroke="#c8ccd4" strokeWidth={6} /><ellipse cx={540} cy={1700} rx={30} ry={18} fill="none" stroke="#c8ccd4" strokeWidth={4} /><ellipse cx={640} cy={1260} rx={40} ry={10} fill="#e8eeff" opacity={.35} />
+    {/* фары, решётка, номер — нижний край */}
+    {[[150, 1760, 1], [930, 1760, -1]].map(([x, y, d], i) => <g key={i}><path d={`M${x - 150 * d},${y - 40} Q${x},${y - 90} ${x + 150 * d},${y - 50} L${x + 140 * d},${y + 40} Q${x},${y + 60} ${x - 150 * d},${y + 30}Z`} fill="#1a1c22" />
+      <ellipse cx={x} cy={y - 10} rx={110} ry={46} fill="url(#dLamp)" /><ellipse cx={x - 30 * d} cy={y - 24} rx={30} ry={12} fill="#fff" opacity={.9} /><circle cx={x} cy={y} r={320} fill="url(#fCold)" opacity={.45} /></g>)}
+    <path d="M330,1760 Q540,1730 750,1760 L740,1860 Q540,1880 340,1860Z" fill="#14161c" />{Array.from({ length: 4 }, (_, i) => <path key={i} d={`M350,${1775 + i * 22} Q540,${1750 + i * 22} 730,${1775 + i * 22}`} stroke="#3a3e48" strokeWidth={5} fill="none" />)}
+    <rect width={1080} height={1920} fill="#050814" opacity={.16} />
   </Shot>; };
 // ── «taxi»: крупно — Диас заглядывает в окно такси (в салоне девушка — не Аружан); отъезд-подъём над перекрёстком: мёртвая пробка до горизонта
 export const Taxi24: React.FC<ShotP> = ({ t, T }) => { const dt1 = vo('dt1', T, t); const a4 = vo('a4', T, t); const cut = a4 - .35;
-  if (t < cut) { const k = t / cut;
-    return <Shot t={t} id="tx24">
-      <g style={{ filter: 'blur(5px)' }}><World2 c={{ x: 900, y: -160, z: 1200, f: 900, cx: 540, cy: 860 }} t={t} extra={jam({ x: 900, y: -160, z: 1200, f: 900 } as Cam, t, 2000)} /></g>
-      {/* 2026-12-17 (разбор: «герой стоит на кузове»): Диас ЗА такси — по ту сторону, заглядывает в салон через крышу; машина перекрывает ему ноги */}
-      <Person who="dias" x={800} y={1090} s={1.0} t={t} expr={t < dt1 + 1 ? 'worried' : 'sad'} talk={tk('dias', T)} look={[-.75, .15]} L={{ dark: .55 }} seed={3} lean={-6}
-        arms={[{ hand: [-170, 250], pose: 'open_palm', hint: [-1, .2] }, { hand: [96, 545], pose: 'relaxed' }]} />
-      <g transform={`translate(540,1500) scale(${lerp(1, 1.05, k)}) translate(-540,-1500)`}>
-        <Car2 x={700} y={2050} s={3} kind="taxi" col="#e8e8ec" t={t} brake={1} beam={0} dark={.1} />
-        {/* пассажирка на заднем сиденье — крупно, поворачивается к стеклу: не Аружан */}
-        <defs><clipPath id="txWin"><path transform="translate(700,2050) scale(3)" d="M-158,-106 L-102,-154 L-8,-154 L-8,-106Z" /></clipPath></defs>
-        <g clipPath="url(#txWin)"><rect x={0} y={1550} width={700} height={300} fill="#141a2a" />
-          <Person who="c3" x={470} y={1650} s={.5} t={t} expr={t > dt1 + .5 ? 'shock' : 'neutral'} look={t > dt1 + .3 ? [.75, -.05] : [0, .3]} L={{ dark: .55 }} seed={9} noBody />
-          <circle cx={480} cy={1680} r={120} fill="url(#fCold)" opacity={.4} /><path d="M200,1590 L330,1590 L180,1850 L60,1850Z" fill="#fff" opacity={.1} /></g>
-      </g>
-    </Shot>; }
+  if (t < cut) return <TaxiV2 t={t} T={T} dur={cut} k={t / cut} />; // 2026-12-18 автор: «такси стоит нелогично», «голова без тела», «как одноместное» → v24 TaxiV2
   const k = ease(t, cut, cut + 2.4); const c: Cam = { x: lerp(200, 0, k), y: lerp(-400, -1900, k), z: lerp(600, -2600, k), f: 1000, cx: 540, cy: lerp(820, 620, k) };
   const ex = [...jam(c, t, 1400), ...people(c, t, 7, 11, -1), ...people(c, t, 6, 13, 1), ...heroesW(c, t, [[1150, 1700], [1300, 1850], [1420, 1760], [1560, 1900]], { look: [-.4, -.3] })];
   return <Shot t={t} id="tx24b"><World2 c={c} t={t} extra={ex} />
@@ -316,6 +331,7 @@ export const Truck24: React.FC<ShotP> = ({ t }) => { const [sx, sy] = shake(t, .
 
 // фон для крупных планов в локации 3 (Нурсултан «Это же… он…»): та же улица, размыта, фары КамАЗа
 import { FDefs, massWho } from './street';
+import { TaxiV2 } from './v24';
 import { C2Defs } from './street2';
 export const Loc3Bg: React.FC<{ t: number }> = ({ t }) => { const c: Cam = { x: -1300, y: -160, z: 2600, f: 1100, cx: 540, cy: 900 };
   return <g><FDefs /><C2Defs /><g style={{ filter: 'blur(10px)' }}><W3 c={c} t={t} extra={[]} /></g>
