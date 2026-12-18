@@ -26,13 +26,13 @@ const vo = (id: string, T: number, t: number) => VO_AT(id) - (T - t);
 // 2026-12-18 автор: шаги — под голос без пауз (REC_B из timeline), шаг «над КБТУ» убран — картинка «как успеем»
 export const REC = REC_B.slice(1).map((x, i) => +(x - REC_B[i]).toFixed(3));
 const CLIP = [1, 4, 5, 6, 8], CL0 = [0, 0, 0, 0, .5], CLD = [1.5, 1.1, 1.1, 1.4, 2.7]; // время — как на часах в самих клипах
-const RLAB: [string, string][] = [['20:01', 'ИСТРЕБИТЕЛЬ НАД АЛМАТЫ'], ['20:01', 'ПРОПАЛА СЕТЬ'], ['20:03', 'ГОРОД ПОГАС'], ['20:03', 'МАМА НЕ НА СВЯЗИ'], ['20:05', 'СТУК В ДВЕРЬ']];
+export const RLAB: [string, string][] = [['20:01', 'ИСТРЕБИТЕЛЬ НАД АЛМАТЫ'], ['20:01', 'ПРОПАЛА СЕТЬ'], ['20:03', 'ГОРОД ПОГАС'], ['20:03', 'МАМА НЕ НА СВЯЗИ'], ['20:05', 'СТУК В ДВЕРЬ']];
 export const Cold: React.FC<ShotP> = ({ t }) => { let a = 0; let i = 0; for (; i < REC.length - 1; i++) { if (t < a + REC[i]) break; a += REC[i]; } const k = t - a;
   const fl = i === 0 ? 0 : 1 - ease(k, 0, .12); const lab = ease(k, .08, .3);
   return <AbsoluteFill style={{ background: '#000' }}>
     {REC.map((d, j) => { const f0 = Math.round(REC.slice(0, j).reduce((x, y) => x + y, 0) * 30); const rate = Math.min(1, (CLD[j] - CL0[j]) / d);
       return <Sequence key={j} from={f0} durationInFrames={Math.round(d * 30)}>
-      <AbsoluteFill style={{ transform: `scale(${j === i ? 1.02 + .02 * k : 1})`, filter: 'saturate(.75) contrast(1.05) sepia(.12)' }}><OffthreadVideo src={staticFile(`s2/recap/c${CLIP[j]}.mp4`)} startFrom={Math.round(CL0[j] * 30)} playbackRate={rate} muted /></AbsoluteFill></Sequence>; })}
+      <AbsoluteFill style={{ transform: `scale(${(j === i ? 1.02 + .02 * k : 1) * 1.16})`, transformOrigin: '50% 58%', filter: 'saturate(.75) contrast(1.05) sepia(.12)' }}><OffthreadVideo src={staticFile(`s2/recap/c${CLIP[j]}.mp4`)} startFrom={Math.round(CL0[j] * 30)} playbackRate={rate} muted /></AbsoluteFill></Sequence>; })}
     {/* рамка «плёнки» и зерно — рекап отличается от новых сцен */}
     <AbsoluteFill style={{ boxShadow: 'inset 0 0 0 18px #0b0b0d, inset 0 0 120px rgba(0,0,0,.7)' }} />
     <AbsoluteFill style={{ background: '#fff6e4', opacity: fl * .4, mixBlendMode: 'screen' }} />
@@ -85,10 +85,7 @@ export const LandingDetails: React.FC<{ c: Cam; L: Light[] }> = ({ c, L }) => { 
   const quad = (pts: number[][]) => pts.map(q => p(q[0], q[1], q[2])).map(q => q[0] + ',' + q[1]).join(' ');
   return <g>
     {/* 2026-12-18 автор: «убрать круглые чашечки тени» — пятна облупленной краски и закорючки маркером убраны */}
-    {/* объявления на скотче */}{[[28, -105, -4, 40, 52], [72, -98, 5, 34, 44], [-200, -125, 2, 50, 30]].map(([x, y, r, w, h], i) => { const a = p(x, y, 260), b = p(x + w, y + h, 260); const lv = v(x + w / 2, y, 260);
-      return <g key={'ad' + i} transform={`rotate(${r} ${a[0]} ${a[1]})`}><rect x={a[0]} y={a[1]} width={b[0] - a[0]} height={b[1] - a[1]} fill={shade(i === 2 ? '#e8d27a' : '#e8e4da', lv + .1)} />
-        {[.25, .45, .65, .8].map((f, j) => <rect key={j} x={a[0] + (b[0] - a[0]) * .12} y={a[1] + (b[1] - a[1]) * f} width={(b[0] - a[0]) * (j === 0 ? .76 : .6)} height={Math.max(1, 2.5 * a[2])} fill={shade('#3a3a3a', lv + .1)} />)}
-        <rect x={a[0] + (b[0] - a[0]) * .35} y={a[1] - 4 * a[2]} width={(b[0] - a[0]) * .3} height={9 * a[2]} fill="#d8d0a8" opacity={.55} /></g>; })}
+    {/* 2026-12-18 автор: «записки убрать» — объявления на скотче убраны */}
     {/* кабель от щитка под потолком */}{(() => { const a = p(150, -200, 260), b = p(150, -272, 260), d = p(-236, -272, 260), e = p(-236, -272, 40); return <path d={`M${a[0]},${a[1]} L${b[0]},${b[1]} L${d[0]},${d[1]} L${e[0]},${e[1]}`} stroke="#101012" strokeWidth={Math.max(2, 4 * a[2])} fill="none" />; })()}
     {(() => { const a = p(60, -272, 260), b = p(-120, -272, 260); return [0, 1, 2, 3].map(i => { const x = a[0] + (b[0] - a[0]) * i / 3; return <rect key={'cl' + i} x={x - 3 * a[2]} y={a[1] - 3 * a[2]} width={6 * a[2]} height={8 * a[2]} fill="#c8c0ae" opacity={.4} />; }); })()}
     {/* коврик у 47-й */}<polygon points={quad([[-236, 0, 95], [-170, 0, 95], [-170, 0, 175], [-236, 0, 175]])} fill={shade('#5a2a22', v(-200, 0, 135) + .05)} />
