@@ -24,7 +24,7 @@ export const PalmPay: React.FC<{ x: number; y: number; s: number; st: PayState; 
     {/* экран слева (вертикальный) */}
     <rect x={-W / 2 + 14} y={-H / 2 + 12} width={104} height={H - 24} rx={12} fill="#0c0c10" />
     <g opacity={lit}><rect x={-W / 2 + 19} y={-H / 2 + 17} width={94} height={H - 34} rx={8} fill={st === 'ok' ? '#effaf0' : '#fafafa'} />
-      {st === 'idle' && <g><path d="M-82,-30 q0,-22 10,-22 q8,0 8,16 l0,-24 q0,-10 8,-10 q8,0 8,10 l0,20 l0,-26 q0,-10 8,-10 q8,0 8,10 l0,28 l0,-18 q0,-9 8,-9 q8,0 8,9 l0,40 q0,26 -26,26 l-12,0 q-16,0 -26,-18Z" transform="translate(16,10) scale(.8)" fill="none" stroke={RED} strokeWidth={4} />
+      {st === 'idle' && <g><path d="M-82,-30 q0,-22 10,-22 q8,0 8,16 l0,-24 q0,-10 8,-10 q8,0 8,10 l0,20 l0,-26 q0,-10 8,-10 q8,0 8,10 l0,28 l0,-18 q0,-9 8,-9 q8,0 8,9 l0,40 q0,26 -26,26 l-12,0 q-16,0 -26,-18Z" transform="translate(-84,-14) scale(.6) translate(54,20)" fill="none" stroke={RED} strokeWidth={5} />
         <text x={-W / 2 + 66} y={52} textAnchor="middle" fontFamily="Int" fontWeight={700} fontSize={13} fill="#222">Поднесите</text><text x={-W / 2 + 66} y={68} textAnchor="middle" fontFamily="Int" fontWeight={700} fontSize={13} fill="#222">ладонь</text></g>}
       {(st === 'sum' || st === 'scan') && <g><text x={-W / 2 + 66} y={-40} textAnchor="middle" fontFamily="Int" fontWeight={600} fontSize={11} fill="#666">{item}</text>
         <text x={-W / 2 + 66} y={0} textAnchor="middle" fontFamily="Int" fontWeight={900} fontSize={34} fill="#111">{sum}</text>
@@ -164,17 +164,17 @@ export const KzShop2: React.FC<ShotP> = ({ t }) => { const c = SH;
   const REST = { hand: [-170, 470], pose: 'relaxed', view: 'back', hint: [-1, .4] };
   // берёт резинку с карточки (справа, x≈880) → ладонь к сканеру (x≈760)
   const grabPay = (a: number) => { const k = t - a; const g = ease(k, 0, .28), p = ease(k, .32, .55), back = ease(k, .8, 1.0);
-    return [REST, { hand: [lerp(lerp(lerp(120, 250, g), 165, p), 120, back), lerp(lerp(lerp(470, 300, g), 400, p), 470, back)], pose: p > .5 && back < .5 ? 'open_palm' : 'pinch', view: p > .5 ? 'back' : undefined, hint: [1, .6] }]; };
+    return [REST, { hand: [lerp(lerp(lerp(120, 250, g), 178, p), 120, back), lerp(lerp(lerp(470, 300, g), 290, p), 470, back)], pose: p > .5 && back < .5 ? 'open_palm' : 'pinch', view: p > .5 ? 'back' : undefined, hint: [1, .6] }]; };
   const arms = sh === 'A' ? [{ hand: [-40, 330], pose: 'phone_grip', item: 'phone', hint: [-1, .6] }, { hand: [150, 470], pose: 'relaxed', view: 'back', hint: [1, .4] }]
-    : t < c.D ? grabPay(c.C) : t < c.F ? grabPay(c.D - .1) : (() => { const k = ease(t, c.F, c.F + .4); return [REST, { hand: [lerp(120, 165, k), lerp(470, 400, k)], pose: 'open_palm', view: 'back', hint: [1, .6] }]; })();
+    : t < c.D ? grabPay(c.C) : t < c.F ? grabPay(c.D - .1) : (() => { const k = ease(t, c.F, c.F + .4); return [REST, { hand: [lerp(120, 178, k), lerp(470, 290, k)], pose: 'open_palm', view: 'back', hint: [1, .6] }]; })();
   const expr = sh === 'A' ? 'focus' : t < c.F ? 'grin' : t < c.G + .1 ? 'focus' : 'shock'; const look: [number, number] = sh === 'A' ? [-.2, .7] : [.5, .5];
   return <KShot t={t} id={'shop2' + sh} hh={1.2}>
     {(sh === 'A' || sh === 'C') && (() => { const z = sh === 'A' ? lerp(1, 1.05, t / c.B) : 1.1 + (t - c.C) * .015; const fx = 540, fy = 1000;
       return <g transform={`translate(${fx},${fy}) scale(${z}) translate(${-fx},${-fy})`}>
         <ShopSet t={t} L={L} pu={0} fanA={fanA} />{seller(arms, expr, look)}<Counter t={t} L={L} n={n} st={st} scan={scan} on={on} ties={ties} pulse={pulse} bought={bought} plus={plus} />
-        {sh === 'C' && <g><defs><clipPath id="shHand"><rect x={640} y={860} width={440} height={380} /></clipPath></defs><g clipPath="url(#shHand)">{seller(arms, expr, look)}</g></g>}
+        {sh === 'C' && <g><defs><clipPath id="shHand"><rect x={745} y={820} width={335} height={262} /></clipPath></defs><g clipPath="url(#shHand)">{seller(arms, expr, look)}</g></g>}
         {L < 1 && <rect x={-200} y={-200} width={1480} height={2400} fill="#04050a" opacity={.78 * (1 - L)} />}
-        {L < 1 && <circle cx={200} cy={1090} r={170} fill="#cfe0ff" opacity={.12} style={{ filter: 'blur(26px)', mixBlendMode: 'screen' } as any} />}
+        {L < 1 && <g><circle cx={200} cy={1090} r={190} fill="#cfe0ff" opacity={.16} style={{ filter: 'blur(30px)', mixBlendMode: 'screen' } as any} /><CounterPhone x={200} y={1090} s={.5} n={n} rot={-10} glow={1} pulse={pulse} /></g>}
       </g>; })()}
     {sh === 'B' && <g><rect width={1080} height={1920} fill="#2a2218" /><rect width={1080} height={1920} fill="url(#shLamp)" opacity={.4} />
       <CounterPhone x={540} y={980} s={2.6} n={n} rot={-4 + (t - c.B) * 2} /></g>}

@@ -72,7 +72,21 @@ export const KzToy3: React.FC<ShotP> = ({ t }) => { const c = TY3; const lit = t
     </g>; };
   const table = <g>{/* ответ зала: один столик, гости негодуют; свет — только телефоны */}
     <rect width={1080} height={1920} fill="#060508" />
-    <ellipse cx={540} cy={900} rx={600} ry={700} fill="url(#tyPh)" opacity={.35} />
+    {/* зал тойханы в темноте (18.12, «фон дополни»): драпировки по стенам, люстры без света, дальние столы с силуэтами гостей,
+        у многих в руках фонарики телефонов — от них блики на скатертях и лицах; на заднем плане тёмная сцена */}
+    {Array.from({ length: 14 }, (_, i) => <path key={'dr' + i} d={`M${i * 80 - 20},0 Q${i * 80 + 20},420 ${i * 80 - 10},860 L${i * 80 + 70},860 Q${i * 80 + 50},420 ${i * 80 + 60},0Z`} fill={i % 2 ? '#141018' : '#1a141e'} />)}
+    <rect x={0} y={860} width={1080} height={1060} fill="#0a080c" />
+    <g opacity={.8}><rect x={300} y={560} width={480} height={240} rx={6} fill="#0c0a10" stroke="#2a2030" strokeWidth={3} /><text x={540} y={700} textAnchor="middle" fontFamily="Int" fontWeight={900} fontSize={54} fill="#1e1624">Әсел & Дәурен</text></g>
+    {[[170, 330, .9], [540, 290, 1.1], [910, 330, .9]].map(([x, y, k], i) => <g key={'ch' + i} transform={`translate(${x},${y}) scale(${k})`}><line x1={0} y1={-200} x2={0} y2={0} stroke="#2a2430" strokeWidth={3} />
+      <path d="M-90,10 Q0,70 90,10 L70,40 Q0,90 -70,40Z" fill="#2a2430" />{Array.from({ length: 9 }, (_, j) => <path key={j} d={`M${-80 + j * 20},40 l-4,46 l8,0Z`} fill="#4a4250" opacity={.7} />)}
+      <ellipse cx={30} cy={30} rx={18} ry={6} fill="#cfe0ff" opacity={.2} /></g>)}
+    {[[0, 930, .75, 6], [1, 1040, 1.0, 5]].map(([r, y, k, n]) => <g key={'row' + r}>{Array.from({ length: n }, (_, i) => { const x = (i + .5) * 1080 / n + (r ? 40 : 0); const ph = hash(i * 7 + r * 31) > .45; const fl = .7 + .3 * Math.sin(t * 7 + i * 2);
+      return <g key={i} transform={`translate(${x},${y}) scale(${k})`}>
+        <ellipse cx={0} cy={-70} rx={22} ry={26} fill="#2a2230" /><path d="M-40,40 Q-42,-34 0,-40 Q42,-34 40,40Z" fill="#241c2a" />
+        {ph && <g><circle cx={30} cy={-30} r={60} fill="url(#tyPh)" opacity={.9 * fl} /><circle cx={30} cy={-30} r={5} fill="#fff" opacity={fl} />
+          <ellipse cx={8} cy={-70} rx={16} ry={22} fill="#cfe0ff" opacity={.3} /></g>}
+        <ellipse cx={0} cy={56} rx={110} ry={22} fill="#1e1a22" /><ellipse cx={0} cy={52} rx={110} ry={20} fill={ph ? "#6a6478" : "#2e2a34"} /></g>; })}</g>)}
+        <ellipse cx={540} cy={900} rx={600} ry={700} fill="url(#tyPh)" opacity={.35} />
     {([['g3', 250, 1540, -25, 'annoyed', [{ hand: [-150, 300 + Math.sin(t * 7) * 30], pose: 'open_palm', view: 'palm', hint: [-1, .3] }, { hand: [120, 330], pose: 'relaxed', hint: [1, .3] }]],
       ['g7', 540, 1500, 0, 'shock', [{ hand: [-118, 330], pose: 'relaxed', hint: [-1, .3] }, { hand: [118, 330], pose: 'relaxed', hint: [1, .3] }]],
       ['g5', 830, 1540, 25, 'annoyed', [{ hand: [-120, 340], pose: 'relaxed', hint: [-1, .3] }, { hand: [40, -10], pose: 'open_palm', view: 'back', hint: [1, .9] }]]] as any[]).map(([w, x, y, yaw, ex, arms], i) =>

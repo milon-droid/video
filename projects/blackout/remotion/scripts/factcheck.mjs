@@ -40,5 +40,9 @@ if (/ЖЕЛТОҚСАН/.test(c3)) err.push('Павлодар: календар�
 if (!/<ControlRoom /.test(c3)) err.push('Байконур: пультовая с глубиной и информативными экранами (ControlRoom), не плоский фон с полосками');
 const ty3 = R('src/s2/flat/toy3.tsx'); if (/'bride'/.test(ty3)) err.push('Шымкент: за столиком мужчина в костюме вместо невесты, без рук у лица');
 const kzc = R('src/s2/flat/kzcities.tsx'); if (!/<Sky2 t=\{t\} h=\{1500\} clouds=\{false\}/.test(kzc) || !/asCl0/.test(kzc)) err.push('Астана: облака объёмные (feTurbulence asCl), плоские облака Sky2 выключены');
+if (!/clipPath id="shHand"><rect x=\{7[4-9]\d\}/.test(c3)) err.push('Павлодар: поверх прилавка дорисовывается только рука (правее тела), иначе тело перекрывает аппарат — «слои провалились»');
+if (!/translate\(-84,-14\) scale\(\.6\) translate\(54,20\)/.test(c3)) err.push('Павлодар: значок ладони на экране «Алақан» внутри экрана, не вылезает за край');
+if (!/L < 1 && <g><circle cx=\{200\}[^\n]*<CounterPhone/.test(c3)) err.push('Павлодар: телефон на батарее — после отключения света экран продолжает светить (рисуется поверх затемнения)');
+if (!/зал тойханы в темноте/.test(ty3)) err.push('Шымкент: за столиком фон зала (драпировки, люстры, дальние столы с фонариками), не пустая чернота');
 if (err.length) { console.log('factcheck: ОШИБКА\n' + err.join('\n')); process.exit(1); }
 console.log('factcheck: ок');
