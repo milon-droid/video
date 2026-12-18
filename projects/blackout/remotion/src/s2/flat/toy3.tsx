@@ -140,7 +140,7 @@ export const KzToy3: React.FC<ShotP> = ({ t }) => { const c = TY3; const lit = t
         <rect x={-24} y={-166} width={48} height={18} fill="#1a1a20" />{Array.from({ length: 8 }, (_, i) => <rect key={i} x={-20 + (i % 4) * 11} y={-163 + Math.floor(i / 4) * 8} width={6} height={5} fill={L ? ['#ff5a3a', '#5aff7a', '#6ab0ff', '#ffd040'][i % 4] : '#2a2a30'} />)}
         <path d="M-118,-110 L118,-110" stroke="#24242c" strokeWidth={3} /><text x={0} y={-50} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={30} fill="#2a2a32">DJ</text></g>
       {/* певец у стойки — поёт; после тьмы — живьём, шатается */}
-      <Fig who="tamada" x={540 + wob * .3} y={1085} s={.3} t={t} yaw={0} seed={180} dark={.12} talk={singing} expr={bad ? 'focus' : 'grin'} look={bad ? [0, -.35] : [0, -.1]}
+      <Fig who="sher" x={540 + wob * .3} y={1085} s={.3} t={t} yaw={0} seed={180} dark={.12} talk={singing} expr={bad ? 'focus' : 'grin'} look={bad ? [0, -.35] : [0, -.1]}
         arms={[{ hand: [22, 240], pose: 'fist', view: 'back', hint: [-1, .6] }, { hand: [118, 330], pose: 'relaxed', hint: [1, .3] }]} noTorch />
       <MicStand x={548} y={1088} h={402} s={.45} lit={1} />
       {/* ближе певца: край сцены — цветы (мониторы-«уши» убраны: непонятная «чёрная штучка») (18.12: были под певцом — слои перепутаны) */}

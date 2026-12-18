@@ -4,10 +4,10 @@ import { AbsoluteFill } from 'remotion';
 import { Fig } from './flat/street';
 
 export const FACES: [string, string][] = [
-  ['dias', 'Диас'], ['beka', 'Бека'], ['alik', 'Алик'], ['alish', 'Нурсултан'], ['aru', 'Аружан'], ['sum', 'Сумая'], ['tom', 'Том'], ['mama', 'мама Беки'],
-  ['anchor', 'ведущая'], ['teach', 'учитель'], ['timur', 'Тимур'], ['diasK', 'Диас реб.'], ['aruK', 'Аружан реб.'], ['nurK', 'Нурс реб.'], ['k1', 'k1'], ['k2', 'k2'], ['k3', 'k3'], ['k4', 'k4'], ['k5', 'k5'], ['k6', 'k6'],
+  ['dias', 'Диас'], ['beka', 'Бека'], ['alik', 'Алихан'], ['alish', 'Нурсултан'], ['aru', 'Аружан'], ['sum', 'Жазира'], ['tom', 'Тимур'], ['mama', 'мама Беки'],
+  ['anchor', 'ведущая'], ['teach', 'учитель'], ['timur', 'Тимур реб.'], ['diasK', 'Диас реб.'], ['aruK', 'Аружан реб.'], ['nurK', 'Нурс реб.'], ['k1', 'k1'], ['k2', 'k2'], ['k3', 'k3'], ['k4', 'k4'], ['k5', 'k5'], ['k6', 'k6'],
   ['s1', 's1'], ['s2', 's2'], ['s3', 's3'], ['s4', 's4'],
-  ['tamada', 'певец (той)'], ['groom', 'жених'], ['bride', 'невеста'], ['asaba', 'асаба'], ['g1', 'гость 1'], ['g2', 'гость 2'], ['g3', 'гость 3'], ['g4', 'гость 4'], ['g5', 'гость 5'], ['g6', 'гость 6'], ['g7', 'гость 7'], ['waiter', 'официант'],
+  ['sher', 'певец (Шерхан)'], ['tamada', 'тамада'], ['groom', 'жених'], ['bride', 'невеста'], ['asaba', 'асаба'], ['g1', 'гость 1'], ['g2', 'гость 2'], ['g3', 'гость 3'], ['g4', 'гость 4'], ['g5', 'гость 5'], ['g6', 'гость 6'], ['g7', 'гость 7'], ['waiter', 'официант'],
   ['shopw', 'продавщица'], ['shopk', 'продавец'], ['babu', 'бабушка'], ['apa', 'апа'], ['oper', 'оператор'], ['dad', 'отец'], ['drv', 'водитель'], ['c1', 'c1'], ['c2', 'c2'], ['c3', 'c3'], ['c4', 'c4'],
   ['thief', 'вор'], ['tour1', 'турист'], ['tour2', 'туристка'], ['cond', 'кондуктор'], ['zhen', 'женщина'], ['kid', 'ребёнок'], ['clerk', 'кассир'], ['wash', 'мойщик'], ['melon', 'бахча'],
 ];
@@ -19,3 +19,6 @@ export const FaceSheet: React.FC<{ hy?: number; fs?: number }> = ({ hy = 0, fs =
         <Fig who={w as any} x={(W - 12) / 2} y={(kid ? 700 : 695) + hy} s={fs} t={1.2} seed={7 + i} dark={0} expr="neutral" noTorch /></svg>
       <text x={W / 2} y={H - 14} textAnchor="middle" fontFamily="Int" fontWeight={700} fontSize={19} fill="#222">{n}</text></g>; })}
 </svg></AbsoluteFill>);
+export const SherTest: React.FC = () => (<AbsoluteFill style={{ background: '#d8d6d2' }}><svg width={1080} height={1920}>
+  <Fig who="sher" x={300} y={3000} s={2.4} t={1.2} seed={3} dark={0} expr="smile" look={[0, 0]} noTorch />
+  <Fig who="sher" x={820} y={1850} s={.95} t={1.2} seed={3} dark={0} expr="neutral" noTorch /></svg></AbsoluteFill>);
