@@ -318,7 +318,7 @@ export const Run24: React.FC<ShotP> = ({ t, T }) => { const k = t / 1.9;
   return <Shot t={t} id="ru24"><W3 c={c} t={t} extra={ex} /></Shot>; };
 // «truck»: КамАЗ летит по Назарбаева, не может остановиться — проскакивает зебру, его ведёт на тротуар, к девочке и нашим
 export const Truck24: React.FC<ShotP> = ({ t }) => { const [sx, sy] = shake(t, .2, 3, 6 + 14 * ease(t, 1.6, 3));
-  const c: Cam = { x: -1300, y: -155, z: 2450, f: 1200, cx: 540, cy: 960 };
+  const c: Cam = { x: -1300, y: -155, z: 2450, f: 1750, cx: 700, cy: 1000 }; // 2026-12-18: ближе — грузовик и люди крупно
   const k = clamp(t / 2.6); const Z = lerp(9500, 3150, Math.pow(k, .9)); const X = lerp(-525, -ROAD - 100, ease(t, 1.0, 2.3)); const yaw = ease(t, 1.1, 2.0) * -1;
   const [x, y, kk] = P(c)(X, 0, Z); const s = kk * 250 / 660;
   const skid = [0, 1].map(i => { const pts = Array.from({ length: 14 }, (_, j) => { const kz = j / 13; const zz = lerp(Math.max(Z + 400, 3300), 7000, kz); const xx = lerp(X, -525, clamp((zz - Z) / 5000)) + (i - .5) * 180; return P(c)(xx, 0, zz); });
