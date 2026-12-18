@@ -494,26 +494,27 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
   const torso = `M${-sw},${200 + br} Q${-sw - 4},${160 + br} ${-sw * .6},${150 + br} L${sw * .6},${150 + br} Q${sw + 4},${160 + br} ${sw},${200 + br} Q${sw * .9},360 ${sw * .8},480 ${sit ? `Q${sw * (.88 + .22 * FL)},${(480 + HEM) / 2} ${sw * (.88 + .14 * FL)},${HEM} Q${sw * .6},${HEM + 20 * FL} ${sw * .3},${HEM + 10 * FL} Q0,${HEM + 28 * FL} ${-sw * .3},${HEM + 10 * FL} Q${-sw * .6},${HEM + 20 * FL} ${-sw * (.88 + .14 * FL)},${HEM} Q${-sw * (.88 + .22 * FL)},${(480 + HEM) / 2} ${-sw * .8},480` : `L${sw * .88},580 L${-sw * .88},580 L${-sw * .8},480`} Q${-sw * .9},360 ${-sw},${200 + br}Z`;
   const ov = (i: number, kind: 'legs' | 'arms') => !only || !!rig?.over?.[kind]?.[i];
   // наушники Тома: на голове — в слое головы; на шее — ПОВЕРХ рук и кофты (2026-12-18: «проваливаются под героя»)
-  const phonesEl = (): React.ReactNode => { const n = Math.max(0, Math.min(1, (bs as any)?.phonesNeck || 0)); const lift = (bs as any)?.phonesLift || 0; const sty = (bs as any)?.phonesStyle || 'A';
-        /* 2026-12-18 (правка автора «проваливаются под героя»): наушники на шее ЛЕЖАТ на ключицах поверх воротника — у каждой чашки
-           своя тень на одежде, дужка спрятана за шеей (видны только серебристые ползунки). Снимает: рука тянет чашку вниз-вперёд,
-           чашки идут от ушей по линии челюсти, наружу от шеи, и ложатся на ворот. Варианты (выбор автора): A — как в фильме, лицом
-           к камере; B — боком, «обнимают» шею; D — снял и держит в руке (тогда на шее ничего). */
-        const Cup = ({ x, y, rx, ry, rot = 0, sx = 1, shade = 0 }: any) => <g transform={`rotate(${rot} ${x} ${y})`}>
-          {shade > 0 && <ellipse cx={x + sx * 4} cy={y + ry * .78} rx={rx * 1.05} ry={ry * .32} fill="#000" opacity={.28 * shade} />}
-          <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="#0e0e12" /><ellipse cx={x} cy={y} rx={rx} ry={ry} fill="none" stroke="#b8bcc6" strokeWidth={4} />
-          <ellipse cx={x} cy={y} rx={rx * .64} ry={ry * .7} fill="#1c1c22" /><ellipse cx={x - sx * rx * .3} cy={y - ry * .35} rx={rx * .2} ry={ry * .14} fill="#fff" opacity={.16} /></g>;
-        if (sty === 'D' && n > .2) return null; // держит в руке — рисует кисть (item)
-        // путь чашки: ухо (110,12) → наружу по челюсти (128,110) → ключица (A: 104,214 / B: 82,196)
-        const end = sty === 'B' ? [64, 184] : [70, 204]; const mid = [124, 110];
-        const q = n, cx = q < .5 ? lerp(110, mid[0], q * 2) : lerp(mid[0], end[0], q * 2 - 1), cy = q < .5 ? lerp(12, mid[1], q * 2) : lerp(mid[1], end[1], q * 2 - 1);
-        const rx = sty === 'B' ? lerp(30, 15, n) : lerp(30, 34, n), ry = sty === 'B' ? lerp(42, 40, n) : lerp(42, 36, n), band = 1 - Math.min(1, n * 2.2);
-        return <g transform={`translate(${hx * (10 - n * 6)},0)`}>
-          {band > 0 && <g opacity={band}><path d="M-104,0 Q-112,-150 0,-158 Q112,-150 104,0" fill="none" stroke="#1A1A1E" strokeWidth={14} /><path d="M-100,-10 Q-106,-140 0,-148 Q106,-140 100,-10" fill="none" stroke="#5A5A62" strokeWidth={3} opacity={.6} /></g>}
-          {n > .6 && [-1, 1].map(sx => <path key={'sl' + sx} d={`M${sx * (cx - rx * .4)},${cy - ry * .8} Q${sx * (cx - 18)},${cy - ry - 20} ${sx * 56},${cy - ry - 30}`} stroke="#9a9ea8" strokeWidth={6} fill="none" strokeLinecap="round" opacity={(n - .6) * 2.5} />)}
-          {[-1, 1].map(sx => <g key={sx} transform={sx > 0 && lift && !n ? `translate(${lift * 66},${-lift * 44}) rotate(${lift * 18} ${sx * 108} 10)` : undefined}>
-            <Cup x={sx * cx} y={cy} rx={rx} ry={ry} sx={sx} rot={sx * (sty === 'B' ? -8 : 12) * n} shade={n > .85 ? (n - .85) / .15 : 0} /></g>)}
-          <path d={`M-${cx},${cy + ry} Q-${cx + 10},${cy + ry + 90} -${cx - 12},${cy + ry + 170}`} stroke="#111" strokeWidth={4} fill="none" /></g>; };
+  // наушники (Том, оператор Байконура). 2026-12-18, правки автора по варианту Б:
+  // • на голове мы смотрим прямо на лицо — чашки видны с ребра (узкие овалы), а не круглыми «блинами»;
+  // • дужка есть ВСЕГДА: на голове — над макушкой; пока снимает — уходит за затылок (рисуется за головой, видна по бокам);
+  //   на шее — чёрная, от каждой чашки к шее и за неё (не висит в воздухе);
+  // • на шее чашки боком «обнимают» шею, лежат на воротнике поверх рук и кофты (иначе «проваливаются»).
+  const PH = () => { const n = Math.max(0, Math.min(1, (bs as any)?.phonesNeck || 0)); const end = [62, 186], mid = [122, 104];
+    const cx = n < .5 ? lerp(108, mid[0], n * 2) : lerp(mid[0], end[0], n * 2 - 1), cy = n < .5 ? lerp(12, mid[1], n * 2) : lerp(mid[1], end[1], n * 2 - 1);
+    return { n, cx, cy, rx: lerp(11, 12, n), ry: lerp(32, 29, n) }; };
+  const phonesBack = (): React.ReactNode => { const { n, cx, cy, ry } = PH(); if (n < .12 || n > .75) return null; const ay = lerp(-160, 150, (n - .12) / .63);
+    return <path d={`M${-cx},${cy - ry * .8} Q${-cx - 4},${ay} 0,${ay - 6} Q${cx + 4},${ay} ${cx},${cy - ry * .8}`} fill="none" stroke="#1A1A1E" strokeWidth={14} />; };
+  const phonesEl = (): React.ReactNode => { const { n, cx, cy, rx, ry } = PH(); const lift = (bs as any)?.phonesLift || 0;
+    const Cup = ({ x, sx }: any) => <g transform={`rotate(${sx * -8 * n} ${x} ${cy})`}>
+      {n > .85 && <ellipse cx={x + sx * 3} cy={cy + ry * .8} rx={rx * 1.3} ry={ry * .22} fill="#000" opacity={.3 * (n - .85) / .15} />}
+      {/* подушка к голове/шее и сама чашка с ребра */}<ellipse cx={x - sx * rx * .55} cy={cy} rx={rx * .55} ry={ry * .9} fill="#2a2a30" />
+      <ellipse cx={x} cy={cy} rx={rx} ry={ry} fill="#0e0e12" /><ellipse cx={x} cy={cy} rx={rx} ry={ry} fill="none" stroke="#b8bcc6" strokeWidth={3.5} />
+      <ellipse cx={x + sx * rx * .2} cy={cy - ry * .3} rx={rx * .25} ry={ry * .2} fill="#fff" opacity={.15} /></g>;
+    return <g transform={`translate(${hx * (10 - n * 6)},0)`}>
+      {n < .12 && <g><path d={`M${-cx},${cy - ry * .8} Q-112,-150 0,-158 Q112,-150 ${cx},${cy - ry * .8}`} fill="none" stroke="#1A1A1E" strokeWidth={14} /><path d="M-98,-20 Q-106,-140 0,-148 Q106,-140 98,-20" fill="none" stroke="#5A5A62" strokeWidth={3} opacity={.6} /></g>}
+      {n > .6 && [-1, 1].map(sx => <path key={'nb' + sx} d={`M${sx * cx},${cy - ry * .85} Q${sx * (cx - 2)},${cy - ry - 14} ${sx * 40},${cy - ry - 6}`} stroke="#1A1A1E" strokeWidth={13} fill="none" strokeLinecap="round" opacity={Math.min(1, (n - .6) * 4)} />)}
+      {[-1, 1].map(sx => <g key={sx} transform={sx > 0 && lift && !n ? `translate(${lift * 66},${-lift * 44}) rotate(${lift * 18} ${sx * 108} 10)` : undefined}><Cup x={sx * cx} sx={sx} /></g>)}
+      <path d={`M${-cx},${cy + ry} Q${-cx - 10},${cy + ry + 90} ${-cx + 12},${cy + ry + 170}`} stroke="#111" strokeWidth={4} fill="none" /></g>; };
   return (<g ref={pref} data-person={who} transform={`translate(${x},${y}) scale(${s}) rotate(${rig ? 0 : lean + (pose === "stand" ? sway * .9 : 0)})`}>
     {!noBody && !rig && <ellipse cx={0} cy={sit ? 875 : crouch ? 905 : 1022} rx={sw * 1.5} ry={30} fill="url(#footSh)" />}
     {!noBody && rig?.shadow && rig.part !== 'over' && <ellipse cx={rig.shadow[0]} cy={rig.shadow[1]} rx={rig.shadow[2]} ry={30} fill="url(#footSh)" />}
@@ -608,7 +609,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
       {!sit && P.uni !== 'girl' && <path d={`M${-sw * .86},565 L${sw * .86},565`} stroke={lt.sh(P.pants)} strokeWidth={14} />}</g>}
     </>}
     {/* голова */}
-    {!only && <g transform={hT}>
+    {!only && <g transform={hT}>{P.hat === 'phones' && phonesBack()}
       <ellipse cx={-90 + hx * 12} cy={12} rx={16} ry={24} fill={lt.sh(P.skin)} opacity={hx > .6 ? 0 : 1} /><ellipse cx={90 + hx * 12} cy={12} rx={16} ry={24} fill={lt.lit(P.skin)} opacity={hx < -.6 ? 0 : 1} />
       {who === 'anchor' && <><circle cx={-90 + hx * 12} cy={38} r={7} fill="#f2d27a" /><circle cx={90 + hx * 12} cy={38} r={7} fill="#f2d27a" /></>}
       {P.glam && !backView && <><circle cx={-92 + hx * 12} cy={52} r={13} fill="none" stroke="#E8C060" strokeWidth={4} /><circle cx={92 + hx * 12} cy={52} r={13} fill="none" stroke="#E8C060" strokeWidth={4} />
