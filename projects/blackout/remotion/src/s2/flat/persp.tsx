@@ -219,7 +219,7 @@ export const World2: React.FC<{ c: Cam; t: number; extra: (Item | null)[]; pit?:
 
 // пробка: машины рядами во всех полосах; справа — от нас (видим стопы), слева — к нам (фары); троллейбус встал во второй полосе
 export const jam = (c: Cam, t: number, z0: number, gapAt?: [number, number]): (Item | null)[] => { const out: (Item | null)[] = [];
-  [[350 + 175, 0], [700 + 175, 0], [1050 + 175, 0], [-350 - 175, 1], [-700 - 175, 1], [-1050 - 175, 1]].forEach(([X, fr], li) => {
+  [[350 + 175, 0], [700 + 175, 0], [1050 + 175, 0], [-350 - 175, 1], [-700 - 175, 1], [-1050 - 175, 1], [175, 0], [-175, 1]].forEach(([X, fr], li) => { // v38: и центральные полосы (автор: «центр дороги пустой»)
     for (let j = 0; j < 26; j++) { const Z = z0 + j * 620 + r(li * 40 + j) * 180; if (gapAt && Z > gapAt[0] && Z < gapAt[1]) continue; if (li === 1 && j === 3) { const [x, y, k] = P(c)(X, 0, Z); out.push({ z: Z, el: <TrolleyRear key="tr" x={x} y={y} k={k} t={t} /> }); continue; }
       if ((li === 0 && j % 7 === 5) || (li === 4 && j % 8 === 2)) { const [x, y, k] = P(c)(X, 0, Z); out.push({ z: Z, el: <TrolleyRear key={'bs' + li + j} x={x} y={y} k={k} t={t} front={!!fr} bus={['99', '32', '2', '86'][j % 4]} /> }); continue; }
       out.push(car(c, X + (r(j + li) - .5) * 40, Z, li * 100 + j, t, !!fr)); } });

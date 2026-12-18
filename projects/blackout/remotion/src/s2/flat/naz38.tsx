@@ -36,7 +36,7 @@ export const React3: React.FC<ShotP> = ({ t, T }) => { const b6 = vo('b6', T, t)
   const R: Record<string, { x: number; y: number; e: any; lk: [number, number]; a: any }> = {
     alik: { x: 200, y: 820, e: 'worried', lk: [.55, -.05], a: relax },
     dias: { x: 430, y: 760, e: 'tense', lk: [.5, -.1], a: relax },
-    beka: { x: 680, y: 790, e: 'worried', lk: [lerp(.6, -.3, turn), -.05], a: [{ hand: [-110, 380], pose: 'relaxed' }, { hand: [lerp(110, 260, turn), lerp(380, 150, turn)], pose: turn > .5 ? 'point' : 'relaxed', hint: [1, -.3] }] },
+    beka: { x: 680, y: 790, e: 'worried', lk: [lerp(.6, -.3, turn), -.05], a: [{ hand: [-110, 380], pose: 'relaxed' }, { hand: [lerp(110, 260, turn), lerp(380, 150, turn)], pose: turn > .5 ? 'point_side' : 'relaxed', hint: [1, -.3] }] },
     alish: { x: 920, y: 840, e: 'focus', lk: [.45, 0], a: [{ hand: [-30, 300], pose: 'fist', hint: [-1, .5] }, { hand: [110, 380], pose: 'relaxed' }] } };
   return <Shot t={t} id="r3" hh={3}>
     <Blur b={9}><NazBack t={t} T={T} cam={cam} kidTalk={false} noKid /></Blur>
@@ -52,7 +52,7 @@ export const KidTalk: React.FC<ShotP & { horn?: boolean }> = ({ t, T, dur, horn 
   const kid2 = vo('kid2', T, t), b7 = vo('b7', T, t); const hand = horn ? 1 : ease(t, b7 - .3, b7 + .2);
   return <Shot t={t} id={horn ? 'hrn' : 'ktk'} hh={2}>
     <Blur b={3}><NazBack t={t} T={T} cam={cam} kidTalk={false} noKid /></Blur>
-    <Pave y0={1430} y1={1920} /><rect x={0} y={1430} width={1080} height={10} fill="#000" opacity={.35} />
+    {/* они на дальнем тротуаре, у домов: дорога — за камерой, за спинами только тротуар, деревья и фасад */}<Pave y0={985} y1={1920} /><rect x={0} y={985} width={1080} height={8} fill="#000" opacity={.3} />
     {/* дальние: Нурсултан и Диас (в «сигнале» Диас выходит вперёд и оборачивается налево) */}
     <Person who="alish" x={960} y={830} s={.62} t={t} expr="focus" seed={4} look={horn ? [-.8, 0] : [.3, .05]} L={{ dark: .5 }} arms={relax} />
     <Person who="dias" x={horn ? lerp(170, 140, look) : 170} y={horn ? 760 : 800} s={horn ? .76 : .64} t={t} expr={horn ? 'tense' : 'worried'} talk={tk('dias', T)} seed={3}
@@ -61,11 +61,11 @@ export const KidTalk: React.FC<ShotP & { horn?: boolean }> = ({ t, T, dur, horn 
     <Person who="beka" x={760} y={700} s={.8} t={t} expr={horn ? 'tense' : 'worried'} talk={tk('beka', T)} seed={2} look={horn ? [-.8, .05] : [-.35, .45]} L={{ dark: .4 }}
       arms={[{ hand: [-110, 380], pose: 'relaxed' }, { hand: [lerp(110, -150, hand), lerp(380, 520, hand)], pose: 'open_palm', view: 'back', hint: [-1, .2] }]} />
     {/* девочка */}
-    <Person who="kid" x={600} y={1060} s={.62} t={t} expr="sad" talk={tk('kid', T)} seed={9} look={horn ? [-.7, 0] : [-.4, .05]} L={{ dark: .35 }} bs={{ tear: 1, brow: .8 }}
+    <Person who="kid" x={660} y={1040} s={.62} t={t} expr="sad" talk={tk('kid', T)} seed={9} look={horn ? [-.7, 0] : [-.4, .05]} L={{ dark: .35 }} bs={{ tear: 1, brow: .8 }}
       arms={[{ hand: [-30, 220], pose: 'fist', hint: [-1, .6] }, { hand: [40, 230], pose: 'fist', hint: [1, .6] }]} />
     {/* Алихан присел перед ней (видно по пояс, ниже кадра — колени) */}
-    <Person who="alik" x={330} y={1130} s={.86} t={t} expr="worried" talk={tk('alik', T)} seed={1} look={horn ? [-.7, 0] : [.45, .1]} L={{ dark: .4 }}
-      arms={[{ hand: [-120, 420], pose: 'relaxed' }, { hand: [200, 330], pose: 'open_palm', view: 'palm', hint: [1, .1] }]} />
+    <Person who="alik" x={300} y={1340} s={.9} t={t} expr="worried" talk={tk('alik', T)} seed={1} look={horn ? [-.7, 0] : [.45, .1]} L={{ dark: .4 }}
+      arms={[{ hand: [-120, 420], pose: 'relaxed' }, { hand: [240, 120], pose: 'open_palm', view: 'palm', hint: [1, -.2] }]} />
     {horn && <g style={{ mixBlendMode: 'screen' } as any}><ellipse cx={-60} cy={1000} rx={lerp(60, 380, glow)} ry={lerp(30, 160, glow)} fill="url(#fWarm)" opacity={.35 + .45 * glow} />
       <path d={`M-80,980 L${lerp(200, 900, glow)},${lerp(1000, 1150, glow)} L${lerp(200, 900, glow)},${lerp(1080, 1500, glow)} L-80,1060Z`} fill="#fff4d0" opacity={.06 + .14 * glow} style={{ filter: 'blur(24px)' }} /></g>}
     {/* лица подсвечены телефоном-фонариком Алихана */}<circle cx={480} cy={1000} r={420} fill="url(#fCold)" opacity={.18} />
