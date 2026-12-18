@@ -1,21 +1,78 @@
 {
  "roles": {
-  "beka": {"ref_wav": "projects/blackout/assets/vo/s1/b0.wav", "ref": "Ваш ужин готов. Как всегда — шедевр. Не благодарите."},
-  "dias": {"ref_wav": "projects/blackout/assets/vo/s1/d5.wav", "ref": "Я её уже два раза подвёл. Третьего не будет."},
-  "alik": {"ref_wav": "projects/blackout/assets/vo/s1/a1.wav", "ref": "Не мешайте. У меня завтра рубежка."},
-  "alish": {"ref_wav": "projects/blackout/vo/probe-nur/ref-2-egor.wav", "ref": "Не мешайте. У меня завтра рубежка. Военный. Без огней. На флайтрадаре его нет. А курс — с запада. Тихо. Слушайте."},
-  "drv": {"instruct": "Man, about 50, Almaty car driver, rough loud baritone, furious, shouting through an open car window at pedestrians, natural colloquial Russian.", "ref": "Ты куда лезешь, глаза разуй, тут машины едут!"},
-  "kid": {"instruct": "Little girl, 6 years old, high thin child voice, lost in the dark street, crying loudly and calling for her mother, sobbing, natural Russian.", "ref": "Мама, мамочка, ты где? Мне страшно!"}
+  "beka": {
+   "ref_wav": "projects/blackout/assets/vo/s1/b0.wav",
+   "ref": "Ваш ужин готов. Как всегда — шедевр. Не благодарите."
+  },
+  "dias": {
+   "ref_wav": "projects/blackout/assets/vo/s1/d5.wav",
+   "ref": "Я её уже два раза подвёл. Третьего не будет."
+  },
+  "alik": {
+   "ref_wav": "projects/blackout/assets/vo/s1/a1.wav",
+   "ref": "Не мешайте. У меня завтра рубежка."
+  },
+  "alish": {
+   "ref_wav": "projects/blackout/vo/probe-nur/ref-2-egor.wav",
+   "ref": "Не мешайте. У меня завтра рубежка. Военный. Без огней. На флайтрадаре его нет. А курс — с запада. Тихо. Слушайте."
+  },
+  "drv": {
+   "instruct": "Man, about 50, Almaty car driver, rough loud baritone, furious, shouting through an open car window at pedestrians, natural colloquial Russian.",
+   "ref": "Ты куда лезешь, глаза разуй, тут машины едут!"
+  },
+  "kid": {
+   "instruct": "Little girl, 6 years old, high thin child voice, lost in the dark street, crying loudly and calling for her mother, sobbing, natural Russian.",
+   "ref": "Мама, мамочка, ты где? Мне страшно!"
+  }
  },
  "lines": [
-  {"id": "m1", "role": "drv", "text": "Куда прёшь?! Светофор не видишь?!"},
-  {"id": "b3", "role": "beka", "text": "Какой светофор?!"},
-  {"id": "dt1", "role": "dias", "text": "Аружан?!… Нет. Не она.", "say": "Аруж+ан?! … Нет. Не она."},
-  {"id": "a4", "role": "alik", "text": "Светофоры мёртвые. Перебегаем, пока стоят!"},
-  {"id": "kid", "role": "kid", "text": "Мама-а-а! Где ты?!", "say": "Мам+а-а-а! Где ты?!"},
-  {"id": "b6", "role": "beka", "text": "Слышите? Ребёнок плачет!"},
-  {"id": "a11", "role": "alik", "text": "Через дорогу — бегом!"},
-  {"id": "al11", "role": "alish", "text": "Это же… он…"},
-  {"id": "b5", "role": "beka", "text": "Он что... не тормозит?!", "say": "Он чт+о… не тормоз+ит?!"}
+  {
+   "id": "m1",
+   "role": "drv",
+   "text": "Куда прёшь?! Светофор не видишь?!"
+  },
+  {
+   "id": "b3",
+   "role": "beka",
+   "text": "Какой светофор?!"
+  },
+  {
+   "id": "dt1",
+   "role": "dias",
+   "text": "Аружан?!… Нет. Не она.",
+   "say": "А-руж+ан?! … Нет. Не она."
+  },
+  {
+   "id": "a4",
+   "role": "alik",
+   "text": "Светофоры мёртвые. Перебегаем, пока стоят!"
+  },
+  {
+   "id": "kid",
+   "role": "kid",
+   "text": "Мама-а-а! Где ты?!",
+   "say": "М+ама-а! Где ты?!"
+  },
+  {
+   "id": "b6",
+   "role": "beka",
+   "text": "Слышите? Ребёнок плачет!"
+  },
+  {
+   "id": "a11",
+   "role": "alik",
+   "text": "Через дорогу — бегом!"
+  },
+  {
+   "id": "al11",
+   "role": "alish",
+   "text": "Это же… он…"
+  },
+  {
+   "id": "b5",
+   "role": "beka",
+   "text": "Он что... не тормозит?!",
+   "say": "Он чт+о… не тормоз+ит?!"
+  }
  ]
 }
