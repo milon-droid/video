@@ -111,7 +111,7 @@ export const MReact: React.FC<ShotP> = ({ t }) => { const i = Math.min(3, Math.f
       {/* v20: в общем плане бабушка, мужчина и усатый СИДЯТ — и в крупном сидят: за спиной синяя спинка сиденья, руками не за поручень */}
       {i < 3 && <g><rect x={0} y={1180} width={1080} height={300} rx={30} fill="#2a5ab0" /><rect x={0} y={1180} width={1080} height={26} fill="#4a7ad0" /><rect x={0} y={1480} width={1080} height={440} fill="#d8dce2" /></g>}
       <Person who={w} x={540} y={last ? 560 : 640} s={last ? 2.6 : 2.3} t={t} expr={e} look={lk} L={{ dark: .3 }} seed={i + 4} rimId="rimCold" lean={i === 0 ? -8 : i === 2 ? 6 : 0}
-        arms={i === 0 ? [{ hand: [-40, 330], pose: 'open_palm', hint: [-1, .4] }, { hand: [96, 545], pose: 'relaxed' }] : i === 1 ? [{ hand: [-90, 540], pose: 'open_palm', hint: [-1, .5] }, { hand: [150, 560], pose: 'fist', hint: [1, .3] }] : undefined} /></g>
+        arms={i === 0 ? [{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }] : i === 1 ? [{ hand: [-90, 540], pose: 'open_palm', hint: [-1, .5] }, { hand: [150, 560], pose: 'fist', hint: [1, .3] }] : undefined} /></g>
     {i === 1 && (() => { const f = ease(k, .05, .45); return <g transform={`translate(${300 - f * 60},${1500 + f * 380}) rotate(${-20 + f * 200})`}><rect x={-45} y={-90} width={90} height={180} rx={16} fill="#121318" /><rect x={-38} y={-80} width={76} height={150} rx={10} fill="#7fb2ff" opacity={.7} /></g>; })()}
     {last && <FT mw={400} x={540} y={1560} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={30} letterSpacing={5} fill="#ffc65a" opacity={ease(kk, .1, .3)}>20:03</FT>}
   </Box>; };
@@ -121,9 +121,7 @@ export const MDark: React.FC<ShotP> = ({ t, T }) => { const off = t > .35 || (t 
   return <Box t={t} id="md" hh={4} bg="#000">
     <Layer cam={{ z: lerp(1.05, 1.12, t / 2.8), y: 40 }} p={1}><Car t={t} L={L} sp={0} lurch={0} /><Passengers t={t} L={L} lurch={0} phones={on / 3} /></Layer>
     {off && <rect width={1080} height={1920} fill="#000" opacity={.55} />}
-    {/* лучи телефонов — светят туда, куда смотрят люди */}
-    {[[270, 1300, 200], [940, 1220, 150], [480, 1350, 175]].slice(0, on).map(([x, y, a], i) => <g key={i} transform={`translate(${x},${y}) rotate(${a + Math.sin(t * 2 + i) * 4})`}>
-      <path d="M0,0 L-200,-700 L200,-700Z" fill="url(#mPh)" style={{ mixBlendMode: 'screen' } as any} /><circle r={14} fill="#fff" /></g>)}
+    {/* 2026-12-18 автор: лучи фонариков вверх и белые точки убраны */}
     {/* Нурсултан крупнее слева, свет снизу от своего телефона после 1.9 */}
     <Person who="alish" x={260} y={800} s={1.8} t={t} expr="tense" talk={false} look={[.4, -.1]} L={{ dark: t > 1.9 ? .45 : .9 }} seed={2} rimId="rimCold"
       arms={[{ hand: [-90, 545], pose: 'relaxed' }, { hand: [120, 520], pose: 'phone_grip', item: 'phone', hint: [1, .5] }]} />

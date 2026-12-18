@@ -292,15 +292,15 @@ export const PhoneShot: React.FC<ShotP> = ({ t, T }) => { const d3 = VO_AT('d3')
 // ── 11. РЕШЕНИЕ: пинг-понг крупных планов на смене реплики (Алихан → Диас в куртке → Бека → Алишер) ──
 export const Decide: React.FC<ShotP> = ({ t, T }) => { const at = (id: string) => VO_AT(id) - (T - t) - .12;
   if (t < at('d4')) return <Close t={t} T={T} who="alik" expr="worried" look={[.4, 0]} bg={[1800, 900]} s={1.3} y={980} x={400} push={.14} key2="a2" ots={null}
-    arms={[{ hand: [-170, 330], pose: 'open_palm', hint: [-1, .2] }, { hand: [96, 545], pose: 'relaxed' }]} />; // v8: общий план — видно комнату
+    arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />; // v8: общий план — видно комнату
   if (t < at('b1')) { const j = ease(t, at('d4'), at('d4') + .5); return <Close t={t} T={T} who="dias" expr="focus" look={[-.2, 0]} bg={[1200, 900]} s={2.55} y={600} lt={at('d4')} key2="d4"
-    arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [lerp(190, 160, j), lerp(420, 320, j)], pose: 'fist', hint: [1, .3] }]} />; } // 2026-12-17: не сводить кисти к животу (руки сквозь торс)
+    arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />; } // 2026-12-17: не сводить кисти к животу (руки сквозь торс)
   if (t >= at('d7') && t < at('al6')) return <Close t={t} T={T} who="dias" expr="annoyed" look={[.35, 0]} bg={[1200, 900]} s={2.2} y={640} x={560} lt={at('d7')} key2="d7" push={.2}
-    arms={[{ hand: [-120, 470], pose: 'fist', hint: [-1, .3] }, { hand: [150, 330], pose: 'point_side', hint: [1, .1] }]} />; // v11: «Поэтому и иду» — жёстко, на Беку
+    arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />; // v11: «Поэтому и иду» — жёстко, на Беку
   if (t < at('al6')) return <Close t={t} T={T} who="beka" expr="annoyed" look={[-.3, 0]} bg={[1500, 900]} s={1.75} x={660} hx={.3} lt={at('b1')} key2="b1"
-    arms={[{ hand: [-160, 330], pose: 'open_palm', hint: [-1, .3] }, { hand: [100, 540], pose: 'relaxed' }]} />;
-  return <Close t={t} T={T} who="alish" expr="focus" look={[0, 0]} bg={[1700, 860]} s={2.1} push={.22} lt={at('al6')} key2="a6"
-    arms={[{ hand: [-165, 340], pose: 'fist', hint: [-1, .3] }, { hand: [100, 540], pose: 'relaxed' }]} />; };
+    arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />;
+  return <Close t={t} T={T} who="alish" expr="tense" look={[0, 0]} bg={[1700, 860]} s={2.1} push={.22} lt={at('al6')} key2="a6"
+    arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />; };
 
 // ── 12. Часы деда «Победа»: 20:05, идут ──
 export const Watch2: React.FC<ShotP> = (p) => <GrandpaShot {...p} t={p.t + 1.85} hm={[242.5, 30]} />;

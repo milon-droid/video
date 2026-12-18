@@ -119,7 +119,7 @@ export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t
   return <AbsoluteFill><Frame2 bg="#000" id="dr"><g transform={`translate(${hx},${hy})`}>
     <LandingSet c={c} L={L} t={t} />
     <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr="tense" talk={tk('alish', T)} look={[0, .05]} dark={.35} seed={3} rimId="rimCold" lean={br * 1.2}
-      arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [120, 330], pose: 'fist', hint: [1, .3] }]} />
+      arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [104, 520], pose: 'relaxed' }]} /* 2026-12-18 автор: руки в обычном положении */ />
     {(() => { const s = nurs[2] * 175 / 1130; return <g>
       {/* сумка — во вставке Gloves */}
       {/* грязь на коленях и пар изо рта */}{[-1, 1].map(d => <ellipse key={d} cx={nurs[0] + d * 34 * s} cy={nurs[1] - 230 * s} rx={30 * s} ry={22 * s} fill="#4a3a26" opacity={.7} />)}

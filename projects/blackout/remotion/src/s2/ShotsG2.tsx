@@ -63,10 +63,10 @@ export const Know: React.FC<ShotP> = ({ t, T }) => { const w = ease(t, 0, 1.6); 
 //    после отключения. Покажи просто интерфейсом» — журнал звонков Беки во весь кадр ──
 const CALLS: [string, string, string, string, boolean][] = [ // имя, подпись, время, иконка, красным
   ['Мама (5)', 'исходящие · не удалось', '20:07', 'out', false], ['Мама (9)', 'пропущенные · мобильный', '20:02', 'in', true], // 2026-12-18 автор: исходящие — сверху
-  ['Диас', 'входящий', '19:41', 'in', false], ['Гүлзат КБТУ', 'исходящий', '18:12', 'out', false], ['Гүлапа', 'входящий', 'вчера', 'in', false], ['Доставка', 'пропущенный', 'вчера', 'in', false]];
+  ['Диас', 'входящий', '19:41', 'in', false], ['Гүлзат КБТУ', 'исходящий', '18:12', 'out', false], ['Гүлапа', 'входящий', 'вчера', 'in', false]];
 export const CallLog: React.FC<ShotP> = ({ t }) => { const push = 1 + .05 * ease(t, 0, 2.6); const n5 = t < .95 ? 4 : 5; const toast = ease(t, 1.25, 1.45) * (1 - ease(t, 2.3, 2.6));
   return <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 40%, #1a1c24 0%, #07080c 75%)' }}>
-    <div style={{ position: 'absolute', left: 90, top: 250, width: 900, height: 1560, borderRadius: 80, background: '#0b0c10', border: '10px solid #2a2c34', boxShadow: '0 30px 80px rgba(0,0,0,.7), inset 0 0 0 3px #44464e', overflow: 'hidden', transform: `scale(${push})`, transformOrigin: '50% 40%', fontFamily: 'Int' }}>
+    <div style={{ position: 'absolute', left: 110, top: 240, width: 860, height: 1380, borderRadius: 80, background: '#0b0c10', border: '10px solid #2a2c34', boxShadow: '0 30px 80px rgba(0,0,0,.7), inset 0 0 0 3px #44464e', overflow: 'hidden', transform: `scale(${push})`, transformOrigin: '50% 40%', fontFamily: 'Int' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', padding: '34px 60px 0', color: '#f4f1ea', fontSize: 34, fontWeight: 700 }}><span>20:07</span><span style={{ color: '#ff6a6a' }}>Нет сети</span></div>
       <div style={{ padding: '40px 56px 10px', color: '#f4f1ea', fontSize: 76, fontWeight: 900 }}>Недавние</div>
       <div style={{ margin: '0 56px 20px', display: 'flex', background: '#1c1e24', borderRadius: 16, padding: 6, fontSize: 30, fontWeight: 700 }}>
@@ -79,6 +79,6 @@ export const CallLog: React.FC<ShotP> = ({ t }) => { const push = 1 + .05 * ease
           <div style={{ flex: 1 }}><div style={{ fontSize: 50, fontWeight: 800, color: red ? '#ff4a4a' : '#f4f1ea', transform: i === 0 && t > .95 && t < 1.15 ? 'scale(1.06)' : undefined, transformOrigin: '0 50%' }}>{name}</div>
             <div style={{ fontSize: 30, color: i === 0 ? '#ff8a6a' : '#8a8c94', marginTop: 4 }}>{sub}</div></div>
           <div style={{ fontSize: 32, color: '#8a8c94' }}>{tm}</div></div>; })}
-      <div style={{ position: 'absolute', left: 120, right: 120, bottom: 170, padding: '26px 30px', borderRadius: 26, background: 'rgba(40,12,14,.94)', border: '3px solid #ff4a4a', color: '#fff', fontSize: 40, fontWeight: 800, textAlign: 'center', opacity: toast, transform: `translateY(${(1 - toast) * 30}px)` }}>Вызов не удался · нет сети</div>
+      <div style={{ position: 'absolute', left: 120, right: 120, bottom: 70, padding: '26px 30px', borderRadius: 26, background: 'rgba(40,12,14,.94)', border: '3px solid #ff4a4a', color: '#fff', fontSize: 32, fontWeight: 800, textAlign: 'center', whiteSpace: 'nowrap', opacity: toast, transform: `translateY(${(1 - toast) * 30}px)` }}>Вызов не удался · нет сети</div>
     </div>
   </AbsoluteFill>; };
