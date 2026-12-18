@@ -79,18 +79,20 @@ export const KzToy3: React.FC<ShotP> = ({ t }) => { const c = TY3; const lit = t
     <g opacity={.8}><rect x={300} y={560} width={480} height={240} rx={6} fill="#0c0a10" stroke="#2a2030" strokeWidth={3} /><text x={540} y={700} textAnchor="middle" fontFamily="Int" fontWeight={900} fontSize={54} fill="#1e1624">Әсел & Дәурен</text></g>
     {[[170, 330, .9], [540, 290, 1.1], [910, 330, .9]].map(([x, y, k], i) => <g key={'ch' + i} transform={`translate(${x},${y}) scale(${k})`}><line x1={0} y1={-200} x2={0} y2={0} stroke="#2a2430" strokeWidth={3} />
       <path d="M-90,10 Q0,70 90,10 L70,40 Q0,90 -70,40Z" fill="#2a2430" />{Array.from({ length: 9 }, (_, j) => <path key={j} d={`M${-80 + j * 20},40 l-4,46 l8,0Z`} fill="#4a4250" opacity={.7} />)}
-      <ellipse cx={30} cy={30} rx={18} ry={6} fill="#cfe0ff" opacity={.2} /></g>)}
-    {[[0, 930, .75, 6], [1, 1040, 1.0, 5]].map(([r, y, k, n]) => <g key={'row' + r}>{Array.from({ length: n }, (_, i) => { const x = (i + .5) * 1080 / n + (r ? 40 : 0); const ph = hash(i * 7 + r * 31) > .45; const fl = .7 + .3 * Math.sin(t * 7 + i * 2);
-      return <g key={i} transform={`translate(${x},${y}) scale(${k})`}>
-        <ellipse cx={0} cy={-70} rx={22} ry={26} fill="#2a2230" /><path d="M-40,40 Q-42,-34 0,-40 Q42,-34 40,40Z" fill="#241c2a" />
-        {ph && <g><circle cx={30} cy={-30} r={60} fill="url(#tyPh)" opacity={.9 * fl} /><circle cx={30} cy={-30} r={5} fill="#fff" opacity={fl} />
-          <ellipse cx={8} cy={-70} rx={16} ry={22} fill="#cfe0ff" opacity={.3} /></g>}
-        <ellipse cx={0} cy={56} rx={110} ry={22} fill="#1e1a22" /><ellipse cx={0} cy={52} rx={110} ry={20} fill={ph ? "#6a6478" : "#2e2a34"} /></g>; })}</g>)}
-        <ellipse cx={540} cy={900} rx={600} ry={700} fill="url(#tyPh)" opacity={.35} />
+      </g>)}
+    {/* дальние столы (18.12: «людей нормально, без фонарей»): обычные гости за столами в полутьме — оглядываются, переговариваются */}
+    {[[0, 1000, .42, [['g1', -150, 'focus'], ['g4', 0, 'annoyed'], ['g6', 150, 'shock']], [180, 900]], [1, 1080, .5, [['g2', -170, 'annoyed'], ['groom', 0, 'shock'], ['g3', 170, 'focus']], [540]]].map(([r, ty, k, ppl, xs]: any) =>
+      <g key={'row' + r}>{xs.map((tx: number, j: number) => <g key={j}>
+        {ppl.map(([w, dx, ex]: any, i: number) => <Fig key={w + j} who={w} x={tx + dx * k * 1.6} y={ty + 40} s={k * .5} t={t + i + j} yaw={(dx > 0 ? -20 : dx < 0 ? 20 : 0) + Math.sin(t * 1.5 + i + j * 3) * 6} seed={330 + i + j * 5 + r * 20} dark={.3} expr={ex}
+          look={[Math.sin(t * .9 + i + j) * .4, -.2]} talk={Math.sin(t * 3 + i * 2 + j) > .3} arms={[{ hand: [-110, 330], pose: 'relaxed', hint: [-1, .3] }, { hand: [110, 330], pose: 'relaxed', hint: [1, .3] }]} noTorch />)}
+        <ToyTable x={tx} y={ty} s={k * .95} d={.3} noChairs />
+        </g>)}</g>)}
     {([['g3', 250, 1540, -25, 'annoyed', [{ hand: [-150, 300 + Math.sin(t * 7) * 30], pose: 'open_palm', view: 'palm', hint: [-1, .3] }, { hand: [120, 330], pose: 'relaxed', hint: [1, .3] }]],
       ['g7', 540, 1500, 0, 'shock', [{ hand: [-118, 330], pose: 'relaxed', hint: [-1, .3] }, { hand: [118, 330], pose: 'relaxed', hint: [1, .3] }]],
       ['g5', 830, 1540, 25, 'annoyed', [{ hand: [-120, 340], pose: 'relaxed', hint: [-1, .3] }, { hand: [40, -10], pose: 'open_palm', view: 'back', hint: [1, .9] }]]] as any[]).map(([w, x, y, yaw, ex, arms], i) =>
-      <Fig key={w} who={w} x={x} y={y} s={.62} t={t + i * .3} yaw={yaw + Math.sin(t * 2 + i) * 4} seed={300 + i} dark={.4} expr={ex} look={[(540 - x) / 900, -.25]} arms={arms} talk={i !== 1 && Math.sin(t * 3 + i * 2) > 0} noTorch />)}
+      <Fig key={w} who={w} x={x} y={y} s={.62} t={t + i * .3} yaw={yaw + Math.sin(t * 2 + i) * 4} seed={300 + i} dark={.3} expr={ex} look={[(540 - x) / 900, -.25]} arms={arms} talk={i !== 1 && Math.sin(t * 3 + i * 2) > 0} noTorch />)}
     <ToyTable x={540} y={1400} s={1.4} d={.55} noChairs />
+    {/* в зале темно: всё приглушено одинаково, ничего не «светится» */}<rect width={1080} height={1920} fill="#05040a" opacity={.5} />
+    <rect x={0} y={1000} width={1080} height={920} fill="#05040a" opacity={.12} />
   </g>;
   return <KShot t={t} id={'toy3' + sh} hh={sh === 'D' ? 1.6 : bad ? 1.8 : .8}>{defs}{sh === 'D' ? table : stage(0)}</KShot>; };
