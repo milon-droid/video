@@ -8,7 +8,7 @@ import { ShotP } from '../common2';
 import { ease, lerp, hash } from '../kit';
 import { Fig } from './street';
 
-export const TY3 = { B: 2.2, OFF: 4.05, D: 6.55, END: 9.35 };
+export const TY3 = { B: 2.2, OFF: 4.05, D: 6.4, END: 8.6 }; // 2026-12-18: «подсократи, не ускоряя» — живой голос 4,55 с
 // микрофон на стойке: тренога, штанга, держатель, капсюль (по фото сценических стоек Shure/K&M — без логотипов)
 const MicStand: React.FC<{ x: number; y: number; h: number; s: number; lit: number }> = ({ x, y, h, s, lit }) => { const m = lit ? '#2a2a30' : '#0a0a0c', c = lit ? '#b8bcc4' : '#1a1a1e';
   return <g transform={`translate(${x},${y}) scale(${s})`}>

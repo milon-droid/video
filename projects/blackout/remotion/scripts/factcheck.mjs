@@ -25,7 +25,8 @@ if (!/hideAlish/.test(cs)) err.push('case.tsx Hook: в хуке не показ�
 // 6) города (автор 2026-12-18): запад без сети не раньше 19:40 (мама Беки звонила в 19:58); в лифте свет не включается снова
 //    (аварийная лампа emg = 0); у тоя нет асабы, звук — запись автора; наушники на шее рисуются поверх рук (phonesEl после front-arms)
 const tl = R('src/s2/timeline.mjs');
-const w = tl.match(/\['kzW'[^\n]*clock: '(\d\d):(\d\d)'/); if (w && +w[1] * 60 + +w[2] < 19 * 60 + 40) err.push(`kzW: запад без сети в ${w[1]}:${w[2]} — мама Беки звонила в 19:58, ставить ≥ 19:40`);
+const w = tl.match(/\['kzW'[^\n]*clock: '(\d\d):(\d\d)'/); if (/'ЗАПАД', '1[0-8]:|'ЗАПАД', '19:[0-3]/.test(R('src/s2/flat/cities3.tsx'))) err.push('карта-волна: у запада время раньше 19:40');
+if (w && +w[1] * 60 + +w[2] < 19 * 60 + 40) err.push(`kzW: запад без сети в ${w[1]}:${w[2]} — мама Беки звонила в 19:58, ставить ≥ 19:40`);
 const kc = R('src/s2/flat/kzcities.tsx'); const lift = kc.slice(kc.indexOf('export const KzLift'), kc.indexOf('// ── ТҮРКІСТАН: кухня'));
 if (/const emg = ease/.test(lift)) err.push('KzLift: аварийная лампа загорается после отключения — читается как «свет снова дали»');
 if (/'kzTur'[^\n]*asaba|'kzTur'[^\n]*'ty4'/.test(tl)) err.push('kzTur: асаба не нужен (правка автора)');
