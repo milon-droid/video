@@ -5,7 +5,7 @@ import * as Kz from './flat/kzcities';
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import '../fonts';
-import { SHOTS, CAPS, DUR, clockAt, mouth, VO_AT, VO, REC_B } from './timeline.mjs';
+import { SHOTS, CAPS, DUR, clockAt, mouth, VO_AT, VO, REC_B, D as VD } from './timeline.mjs';
 import { LIP } from '../s1/rig';
 import { Captions, Hud, Post, BottomShade, glass, Corners } from '../s1/ui';
 import * as A from './ShotsA2';
@@ -71,7 +71,7 @@ const MiniKz: React.FC<{ T: number }> = ({ T }) => { const sh = (SHOTS as any[])
         {KZC.kzW.map(([x, y], j) => <g key={j}><circle cx={x} cy={y} r={30 * (1 + .25 * Math.sin(T * 9))} fill="#ffd77a" opacity={.3} /><circle cx={x} cy={y} r={11} fill="#ffe6a0" /></g>)}
         {KZ_ORDER.slice(1).map(id => KZC[id].map(([x, y], j) => <circle key={id + j} cx={x} cy={y} r={9} fill="#ffe6a0" opacity={.8} />))}
       </g></svg>; };
-  if (cur && cur.id === 'rise') { const lt = T - cur.a, dur = cur.b - cur.a; const k = Math.min(1, Math.max(0, (lt - (dur - .8)) / .8)); return entry(k * k * (3 - 2 * k), Math.min(1, Math.max(0, (lt - .3) / .4)), T); }
+  if (cur && cur.id === 'rise') { const lt = T - cur.a, dur = cur.b - cur.a; const k = Math.min(1, Math.max(0, (lt - (dur - .8)) / .8)); const m0 = VO_AT('n6') - cur.a + VD.n6 * .42; /* карта — на «Но не только здесь» */ return entry(k * k * (3 - 2 * k), Math.min(1, Math.max(0, (lt - m0) / .35)), T); }
   if (cur && cur.id === KZ_ORDER[0] && T - cur.a < .35) return <>{entry(1, 1 - (T - cur.a) / .35, T)}</>;
   if (!cur || !KZ_ORDER.includes(cur.id)) return null; const ci = KZ_ORDER.indexOf(cur.id); const lt = T - cur.a;
   /* 2026-12-18 автор: «карту Казахстана вообще не убирай; через зум-ин на неё переходи в последнее» — карта весь блок городов,
