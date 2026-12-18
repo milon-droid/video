@@ -393,7 +393,7 @@ const ControlRoom: React.FC<{ t: number; lit: number; digits: number }> = ({ t, 
       <path d="M330,250 Q360,215 420,225 Q470,215 520,232 Q600,215 680,240 Q740,250 760,280 Q720,300 690,330 Q640,320 600,345 Q560,330 530,300 Q480,310 440,290 Q380,300 350,285Z" fill="#163a54" stroke="#3a7aa8" strokeWidth={1.5} />
       <path d="M370,330 Q400,320 420,345 Q430,400 400,440 Q380,400 370,330Z M640,380 Q690,370 720,400 Q700,430 660,425Z" fill="#163a54" stroke="#3a7aa8" strokeWidth={1.5} />
       <path d={Array.from({ length: 49 }, (_, i) => `${i ? 'L' : 'M'}${300 + i * 10},${322 - Math.sin(i / 48 * Math.PI * 2 + .9) * 95}`).join(' ')} stroke="#ffd04a" strokeWidth={2} fill="none" strokeDasharray="6 5" />
-      <circle cx={560} cy={262} r={7} fill="#ff4a3a" opacity={.6 + .4 * Math.sin(t * 8)} /><text x={572} y={258} fontFamily="JBM" fontSize={13} fill="#ffb0a0">БАЙКОНУР</text>
+      <circle cx={560} cy={262} r={7} fill="#ff4a3a" opacity={.6 + .4 * Math.sin(t * 8)} /><text x={572} y={258} fontFamily="JBM" fontSize={13} fill="#ffb0a0">БАЙҚОҢЫР</text>
       <text x={772} y={452} textAnchor="end" fontFamily="JBM" fontSize={13} fill="#7ab8e0">ТРАССА ВЫВЕДЕНИЯ · ВИТОК 1</text></g>, 'НАЗЕМНЫЙ КОМПЛЕКС УПРАВЛЕНИЯ')}
     {scr(806, 170, 250, 330, <g>
       <rect x={806} y={194} width={250} height={306} fill="#0a1018" /><ellipse cx={931} cy={300} rx={60} ry={130} fill="#cfe0ff" opacity={.18} />
@@ -437,8 +437,8 @@ export const KzBaik: React.FC<ShotP> = ({ t }) => { const c = BK; const lit = t 
 
 // ── КАРТА-ВОЛНА (разбор §12.5, 12.4): тьма идёт по Казахстану с запада на восток, города гаснут; Өскемен — последний со светом (крючок на S3) ──
 export const KzWave: React.FC<ShotP & { kz: string }> = ({ t, kz }) => { const S = 1.32, X0 = 540 - 735 * S, Y0 = 880 - 350 * S;
-  const front = lerp(430, 965, ease(t, .15, 1.7)); const CT: [string, string, number, number, number, number][] = [['ЗАПАД', '19:46', 500, 320, 0, -16], ['БАЙКОНУР', '19:49', 677, 400, 0, 26], ['ШЫМКЕНТ', '19:51', 778, 481, -40, 26], ['АСТАНА', '19:56', 807, 264, -50, -12],
-    ['КАРАГАНДА', '19:59', 834, 298, 0, 26], ['АЛМАТЫ', '20:03', 896, 458, 30, 26], ['ПАВЛОДАР', '20:03', 896, 237, 0, -16], ['ӨСКЕМЕН', '', 988, 294, 0, 0]];
+  const front = lerp(430, 965, ease(t, .15, 1.7)); const CT: [string, string, number, number, number, number][] = [['ЗАПАД', '19:46', 500, 320, 0, -16], ['БАЙҚОҢЫР', '19:49', 677, 400, 0, 26], ['ШЫМКЕНТ', '19:51', 778, 481, -40, 26], ['АСТАНА', '19:56', 807, 264, -50, -12],
+    ['ҚАРАҒАНДЫ', '19:59', 834, 298, 0, 26], ['АЛМАТЫ', '20:03', 896, 458, 30, 26], ['ПАВЛОДАР', '20:03', 896, 237, 0, -16], ['ӨСКЕМЕН', '', 988, 294, 0, 0]];
   const osk = ease(t, 1.75, 2.1);
   return <div style={{ position: 'absolute', inset: 0, background: '#04060e' }}><svg viewBox="0 0 1080 1920" width="100%" height="100%">
     <defs><linearGradient id="wvFront" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#04060e" stopOpacity=".92" /><stop offset=".85" stopColor="#04060e" stopOpacity=".92" /><stop offset="1" stopColor="#04060e" stopOpacity="0" /></linearGradient>

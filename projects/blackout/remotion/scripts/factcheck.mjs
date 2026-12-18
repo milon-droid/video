@@ -50,13 +50,20 @@ if (!/<FeastTable x=\{540\}[^\n]*dim=\{\.[4-9]/.test(ty3) || /<ToyTable/.test(ty
 if (/\[400, 680\]\.map/.test(ty3) || !/\[\[205, 1\], \[875, -1\]\]/.test(ty3) || ty3.indexOf('цветочные композиции') < ty3.indexOf('<MicStand x={548}')) err.push('Шымкент сцена: колонки по краям не закрывают надпись, цветы перед певцом (слой), «чёрных» мониторов на полу нет');
 if (!/по росту певца/.test(ty3)) err.push('Шымкент сцена: клавишные и диджейский стол в масштабе роста певца');
 if (!/ночной Атырау/.test(R('src/s2/flat/Shots.tsx'))) err.push('Запад: под помехами ночной город (Урал, мост, мечеть, факел), не пустой шум');
-if (/<Fig who="shopk"/.test(c3) || !/sh5: \['shopw'/.test(tl)) err.push('Павлодар: за прилавком продавщица (shopw, уроженка Павлодара), не мужчина');
+if (/<Fig who="shopk"/.test(c3) || !/sh0: \['shopw'/.test(tl)) err.push('Павлодар: за прилавком продавщица (shopw, уроженка Павлодара), не мужчина');
 if (!/по фото набережной Урала 2024/.test(R('src/s2/flat/Shots.tsx')) || /мечеть: купол/.test(R('src/s2/flat/Shots.tsx'))) err.push('Запад: фон по свежим фото (набережная Урала 2024, мосты), без придуманных мечети и завода');
 // 2026-12-18 автор: «это уже не наш стиль» — голова певца слепком с фото; «прям похожим сделай» — певец на тое = Шерхан (рисованный вариант 2)
 { const rg = fs.readFileSync(new URL('../src/s1/rig.tsx', import.meta.url), 'utf8'), ty = fs.readFileSync(new URL('../src/s2/flat/toy3.tsx', import.meta.url), 'utf8');
   if (/sherHead|SHER_HEAD/.test(rg)) err.push('rig.tsx: голова-слепок с фото (автор: «не наш стиль»)');
   if (!/<Fig who="sher" x=\{540 \+ wob/.test(ty)) err.push('toy3: певец на сцене должен быть who="sher" (Шерхан)');
   if (!/sher: \{ skin:[^\n]*style: 'crop'/.test(rg)) err.push('rig.tsx: у Шерхана своя причёска crop'); }
+{ const tl2 = R('src/s2/timeline.mjs'), s2 = R('src/s2/S2.tsx'), ex = R('src/s2/flat/ep2extra.tsx'), c3b = R('src/s2/flat/cities3.tsx'); // 2026-12-18 правки автора, часть 3 v31
+  if (/'КАРАГАНДА'|'БАЙКОНУР'|>БАЙКОНУР</.test(tl2 + s2 + c3b)) err.push('Города: по-казахски — Қарағанды, Байқоңыр');
+  if (!/NowPlaying[^]*?right: 34, top: 228/.test(ex)) err.push('Плашка песни — справа сверху, не перекрывать');
+  if ((tl2.match(/'lightsOff'/g) || []).length < 3) err.push('Отключение света: фирменный звук lightsOff в каждом городе');
+  if (/sh5:|bsb-heartbeat-slow/.test(tl2)) err.push('Павлодар: после «Моя» текста нет, пульса нет');
+  if (!/<CityCard /.test(s2) || !/<MiniKz /.test(s2)) err.push('Города: крупное название + мини-карта Казахстана на весь блок');
+  if (/police-siren/.test((tl2.match(/\['kzW'[^]*?\['wave'[^\n]*/) || [''])[0])) err.push('Под городами нет сирены/сигнализации'); }
 if (err.length) { console.log('factcheck: ОШИБКА\n' + err.join('\n')); process.exit(1); }
 
 console.log('factcheck: ок');

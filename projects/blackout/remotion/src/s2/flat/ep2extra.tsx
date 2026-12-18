@@ -216,7 +216,7 @@ export const FaceScan: React.FC<{ t: number }> = ({ t }) => {
 export const NowPlaying: React.FC<{ t: number; off: number }> = ({ t, off }) => {
   const k = t - off; if (k > .9) return null;
   const fl = k > 0 && k < .25 && Math.sin(k * 90) > 0 ? .3 : 1, pos = 71 + Math.min(t, off); const mm = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  return <div style={{ position: 'absolute', left: 34, top: 228, width: 560, padding: '14px 18px', borderRadius: 16, background: 'rgba(10,12,18,.82)', border: '2px solid #ffffff22', display: 'flex', gap: 16, alignItems: 'center', opacity: ease(t, 0, .25) * (k > .25 ? 0 : fl) }}>
+  return <div style={{ position: 'absolute', right: 34, top: 228, width: 520, padding: '14px 18px', borderRadius: 16, background: 'rgba(10,12,18,.82)', border: '2px solid #ffffff22', display: 'flex', gap: 16, alignItems: 'center', opacity: ease(t, 0, .25) * (k > .25 ? 0 : fl) }}>
     <div style={{ width: 70, height: 70, borderRadius: 8, background: 'linear-gradient(135deg,#3a5f8a,#9ab8d0)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Unb', fontWeight: 900, fontSize: 30, color: '#fff' }}>♪</div>
     <div style={{ flex: 1 }}>
       <div style={{ fontFamily: 'Int', fontWeight: 800, fontSize: 24, color: '#fff', whiteSpace: 'nowrap' }}>There Is a Light That Never Goes Out</div>
