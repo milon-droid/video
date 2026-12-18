@@ -166,9 +166,9 @@ export const KzShop2: React.FC<ShotP> = ({ t }) => { const c = SH;
   const REST = { hand: [-170, 470], pose: 'relaxed', view: 'back', hint: [-1, .4] };
   // берёт резинку с карточки (справа, x≈880) → ладонь к сканеру (x≈760)
   const grabPay = (a: number) => { const k = t - a; const g = ease(k, 0, .28), p = ease(k, .32, .55), back = ease(k, .8, 1.0);
-    return [REST, { hand: [lerp(lerp(lerp(120, 250, g), 178, p), 120, back), lerp(lerp(lerp(470, 300, g), 290, p), 470, back)], pose: p > .5 && back < .5 ? 'open_palm' : 'pinch', view: p > .5 ? 'back' : undefined, hint: [1, .6] }]; };
-  const arms = sh === 'A' ? [{ hand: [-40, 330], pose: 'phone_grip', item: 'phone', hint: [-1, .6] }, { hand: [150, 470], pose: 'relaxed', view: 'back', hint: [1, .4] }]
-    : t < c.D ? grabPay(c.C) : t < c.F ? grabPay(c.D - .1) : (() => { const k = ease(t, c.F, c.F + .4); return [REST, { hand: [lerp(120, 178, k), lerp(470, 290, k)], pose: 'open_palm', view: 'back', hint: [1, .6] }]; })();
+    return [REST, { hand: [lerp(lerp(lerp(150, 250, g), 178, p), 150, back), lerp(lerp(lerp(395, 300, g), 290, p), 395, back)] /* 2026-12-18 автор «рука проваливается»: покой — ладонь на прилавке (y 395), не ниже края */, pose: p > .5 && back < .5 ? 'open_palm' : 'pinch', view: p > .5 ? 'back' : undefined, hint: [1, .6] }]; };
+  const arms = sh === 'A' ? [{ hand: [-40, 330], pose: 'phone_grip', item: 'phone', hint: [-1, .6] }, { hand: [150, 395], pose: 'relaxed', view: 'back', hint: [1, .4] }]
+    : t < c.D ? grabPay(c.C) : t < c.F ? grabPay(c.D - .1) : (() => { const k = ease(t, c.F, c.F + .4); return [REST, { hand: [lerp(150, 178, k), lerp(395, 290, k)], pose: 'open_palm', view: 'back', hint: [1, .6] }]; })();
   const expr = sh === 'A' ? 'focus' : t < c.F ? 'grin' : t < c.G + .1 ? 'focus' : 'shock'; const look: [number, number] = sh === 'A' ? [-.2, .7] : [.5, .5];
   return <KShot t={t} id={'shop2' + sh} hh={1.2}>
     {(sh === 'A' || sh === 'C') && (() => { const z = sh === 'A' ? lerp(1, 1.05, t / c.B) : 1.1 + (t - c.C) * .015; const fx = 540, fy = 1000;
@@ -309,7 +309,7 @@ type Who3 = 'g3' | 'g5' | 'groom' | 'bride' | 'c1';
 
 // ── БАЙКОНУР 19:49 (разбор §12.4): обратный отсчёт «Три… два… один… Пое—» — тьма (отсылка к «Поехали!»). «Союз» на стартовом
 // столе по фото: светлый корпус, четыре боковых блока с конусами, кабель-мачты и фермы обслуживания, газоотводный лоток, прожекторные мачты.
-export const BK = { B: 1.3, OFF: 2.45, C: 2.75, END: 3.9 };
+export const BK = { B: 1.3, OFF: 2.45, C: 2.45, D: 3.15, END: 3.9 }; // 2026-12-18 автор: «реакция до осознания, что свет выключился; как фото» — сначала гаснут прожекторы на ракете (C), потом реакция оператора в темноте (D); камера всё время движется
 // 2026-12-18 правка автора «плосковато, бери реальные запуски»: по ночным фото стартов «Союза» с Гагаринского старта —
 // объём градиентами (цилиндр), ферма между 2-й и 3-й ступенью, САС-игла, конусные боковые блоки с рулями, иней на баках,
 // белые струи дренажа кислорода, опорные фермы «тюльпан», газоотводный лоток, прожекторные мачты вдали, степь с горизонтом.
@@ -450,18 +450,25 @@ const ControlRoom: React.FC<{ t: number; lit: number; digits: number }> = ({ t, 
 
 // 2026-12-18 автор: «луны не было до отключения и появилась после; луну получше, а не просто как свет» — одна луна во всех планах,
 // с морями, кратерами и терминатором; при прожекторах тусклее (засветка), в темноте ярче, с ореолом.
-export const KzBaik: React.FC<ShotP> = ({ t }) => { const c = BK; const lit = t < c.OFF ? 1 : 0; const sh = t < c.B ? 'A' : t < c.C ? 'B' : 'C';
+export const KzBaik: React.FC<ShotP> = ({ t }) => { const c = BK;
+  // свет гаснет не мгновенно: два мигания прожекторов, потом тьма
+  const lit = t < c.OFF ? 1 : t < c.OFF + .25 ? (Math.floor((t - c.OFF) * 24) % 2 ? .6 : 0) : 0;
+  const sh = t < c.B ? 'A' : t < c.C ? 'B' : t < c.D ? 'C' : 'D';
   const digits = t < c.B ? 3 : t < c.B + .45 ? 2 : t < c.OFF - .25 ? 1 : 0;
-  return <KShot t={t} id={'baik' + sh} hh={sh === 'B' ? 1.2 : .6}>
-    {(sh === 'A' || sh === 'C') && <g transform={`translate(540,1100) scale(${sh === 'A' ? 1 + t * .03 : 1.06 + (t - c.C) * .02}) translate(-540,-1100)`}>
+  const shake = sh === 'C' && t < c.OFF + .35 ? Math.sin(t * 90) * 6 * (1 - (t - c.OFF) / .35) : 0;
+  // камера: A — медленный подъём и наезд; C — толчок при отключении и медленный отъезд
+  const cam = sh === 'A' ? `translate(540,1100) scale(${1 + t * .05}) translate(-540,${-1100 + t * 40})` : `translate(${540 + shake},1100) scale(${1.1 - (t - c.C) * .04}) translate(-540,-1100)`;
+  const react = clamp((t - c.D - .25) / .3); // в темноте оператор сначала замирает (не понял), потом реагирует
+  return <KShot t={t} id={'baik' + sh} hh={sh === 'B' || sh === 'D' ? 1.2 : .6}>
+    {(sh === 'A' || sh === 'C') && <g transform={cam}>
       <BkDefs lit={lit} /><BkSky t={t} lit={lit} />
       <Floods on={lit} /><Pad t={t} lit={lit} steam={1} /><Soyuz x={540} y={1420} s={1.02} lit={lit} t={t} />
       {lit > 0 && <ellipse cx={540} cy={900} rx={300} ry={640} fill="url(#bkGlow)" />}
       <Moon x={180} y={300} r={50} dim={lit} /></g>}
-    {sh === 'B' && <g>{/* пультовая: оператор в гарнитуре, экраны и табло отсчёта */}
-      <ControlRoom t={t} lit={lit} digits={digits} />
-      <Fig who="oper" x={540} y={3000} s={2.0} t={t} yaw={0} seed={201} dark={lit ? .2 : .92} expr={lit ? 'focus' : 'shock'} look={lit ? [0, -.2] : [.3, -.4]} talk={lit > 0 && t > c.B + .05}
-        arms={[{ hand: [-170, 520], pose: 'relaxed', view: 'back', hint: [-1, .4] }, { hand: [170, 520], pose: 'fist', view: 'back', hint: [1, .4] }]} noTorch /></g>}
+    {(sh === 'B' || sh === 'D') && <g transform={sh === 'B' ? `translate(540,1300) scale(${1 + (t - c.B) * .06}) translate(-540,-1300)` : `translate(540,1300) scale(${1.07 + (t - c.D) * .03}) translate(-540,-1300)`}>{/* пультовая: оператор в гарнитуре, экраны и табло отсчёта */}
+      <ControlRoom t={t} lit={sh === 'B' ? 1 : 0} digits={digits} />
+      <Fig who="oper" x={540} y={3000} s={2.0} t={t} yaw={0} seed={201} dark={sh === 'B' ? .2 : .92} expr={sh === 'B' ? 'focus' : react > .5 ? 'shock' : 'focus'} look={sh === 'B' ? [0, -.2] : [lerp(0, .35, react), lerp(-.2, -.45, react)]} talk={sh === 'B' && t > c.B + .05}
+        arms={[{ hand: [-170, 520], pose: 'relaxed', view: 'back', hint: [-1, .4] }, { hand: [170, lerp(520, 420, react)], pose: react > .5 ? 'open_palm' : 'fist', view: 'back', hint: [1, .4] }]} noTorch /></g>}
   </KShot>; };
 
 // ── КАРТА-ВОЛНА (разбор §12.5, 12.4): тьма идёт по Казахстану с запада на восток, города гаснут; Өскемен — последний со светом (крючок на S3) ──
@@ -485,5 +492,5 @@ export const KzWave: React.FC<ShotP & { kz: string }> = ({ t, kz }) => { const S
       <line x1={0} y1={-60} x2={-60} y2={-260} stroke="#ffd77a" strokeWidth={3} /></g>
     <g opacity={osk}><text x={540} y={430} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={70} fill="#ffd77a">ӨСКЕМЕН</text>
       <text x={540} y={500} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={40} letterSpacing={3} fill="#f4f1ea">СВЕТ ЕЩЁ ЕСТЬ… <tspan fill="#ff5a4a">ПОКА</tspan></text></g>
-    <text x={540} y={1450} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={38} letterSpacing={6} fill="#f4f1ea" opacity={1 - osk * .3}>ТЬМА ИДЁТ С ЗАПАДА</text>
+    {/* «ТЬМА ИДЁТ С ЗАПАДА» убрано: это теперь говорит рассказчик (n6), не дублировать */}
   </svg></div>; };

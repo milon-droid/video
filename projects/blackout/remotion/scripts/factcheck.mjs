@@ -70,6 +70,9 @@ if (!/по фото набережной Урала 2024/.test(R('src/s2/flat/Sh
   { const kz = R('src/s2/flat/kzcities.tsx'); if (!/<Fig who="wash" x=\{110\}[^\n]*talk=/.test(kz)) err.push('Астана: кричит партнёр в кепке (wash), не дед (автор 2026-12-18)'); if (!/#fbfcff/.test(R('src/s2/flat/moon.tsx'))) err.push('Луна — эталон Астаны (полная, холодная, ореол)'); }
   { const kz = R('src/s2/flat/kzcities.tsx'); if (!/<Sky2 t=\{t\} h=\{1500\} clouds=\{false\} dark \/>/.test(kz) || /torch=\{1\}|фонарик мойщика|<Phones y0=\{1775\}/.test(kz)) err.push('Астана: темнота как в Байқоңыре, без фонаря наверху (автор 2026-12-18)'); }
   { const kz = R('src/s2/flat/kzcities.tsx'); const m = kz.match(/const TORCH = [^]*?L-70,(\d+) /); if (!m || +m[1] > 300 || !/item: TORCH, itemRot: -90/.test(kz)) err.push('Астана: фонарь в кулаке деда (item рига), светит вниз, луч короткий (автор: «в ладонях сжимать», «не наверх», «не так далеко»)'); }
+  if (!/\['wave', 2\.6, \[\['n6'/.test(tl2)) err.push('Финал городов: рассказчик озвучивает карту (n6), автор 2026-12-18');
+  if (!/BK = \{ B: 1\.3, OFF: 2\.45, C: 2\.45, D: 3\.15/.test(c3b)) err.push('Байқоңыр: сначала гаснут прожекторы на ракете, потом реакция оператора (не до отключения)');
+  if (/lerp\(470, 300, g\)|, 470, back\)/.test(c3b)) err.push('Павлодар: рука в покое на прилавке, не проваливается ниже края');
   if (/police-siren/.test((tl2.match(/\['kzW'[^]*?\['wave'[^\n]*/) || [''])[0])) err.push('Под городами нет сирены/сигнализации'); }
 if (err.length) { console.log('factcheck: ОШИБКА\n' + err.join('\n')); process.exit(1); }
 
