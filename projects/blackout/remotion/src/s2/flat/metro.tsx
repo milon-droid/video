@@ -93,9 +93,9 @@ export const Metro4: React.FC<ShotP> = ({ t, T }) => { const BR = 2.2; const br 
       <rect x={-200} y={RY - 20} width={1500} height={34} rx={17} fill="#b8bec6" stroke="#3a4048" strokeWidth={3} /><rect x={-200} y={RY - 12} width={1500} height={8} fill="#f4f8fc" opacity={.8} />
       {[[HX[0], 14, 120], [HX[1], 16, 150]].map(([x, r, dr], i) => <g key={'h' + i} transform={`rotate(${lurch * r} ${x} ${RY})`}><rect x={x - 11} y={RY} width={22} height={dr + 30} fill="#2f6fd0" /><Handle x={x} y={RY + dr} k={1.1} /></g>)}
       {[-60, 330, 520, 1000].map((x, i) => <g key={'hb' + i} transform={`rotate(${lurch * 18 + Math.sin(t * 3 + i) * 3} ${x} ${RY})`}><Handle x={x} y={RY} k={1.1} /></g>)}
-      <g transform={`rotate(${lurch * 14} ${HX[0]} ${RY})`}><Fig who="c1" x={115} y={1950} s={1.2} t={t} lean={0} dark={.25} seed={41} expr={lurch > .3 ? 'shock' : 'neutral'} look={[.3, 0]} arms={[{ hand: [40, -270] /* rigcheck-ok: кадр 25 с — кисть на ручке */, pose: 'fist', hint: [1, .3] }, { hand: [-60, 470], pose: 'phone_grip', item: 'phone', hint: [-1, .6] }]} /></g>
+      <g transform={`rotate(${lurch * 14} ${HX[0]} ${RY})`}><Fig who="c1" x={115} y={1950} s={1.2} t={t} lean={0} dark={.25} seed={41} expr={lurch > .3 ? 'shock' : 'tense'} look={[.3, 0]} arms={[{ hand: [40, -270] /* rigcheck-ok: кадр 25 с — кисть на ручке */, pose: 'fist', hint: [1, .3] }, { hand: [-60, 470], pose: 'phone_grip', item: 'phone', hint: [-1, .6] }]} /></g>
       {/* Нурсултан: чёрный пуховик, сумка с перчатками, держится за поручень — после тренировки, в наушнике */}
-      <g transform={`rotate(${lurch * 16} ${HX[1]} ${RY})`}><Fig who="alish" x={760} y={2020} s={1.28} t={t} lean={0} dark={.2} seed={2} expr={lurch > .3 ? 'shock' : 'neutral'} look={[lurch * .6 - .15, lurch > .3 ? -.1 : .1]}
+      <g transform={`rotate(${lurch * 16} ${HX[1]} ${RY})`}><Fig who="alish" x={760} y={2020} s={1.28} t={t} lean={0} dark={.2} seed={2} expr={lurch > .3 ? 'shock' : 'tense'} look={[lurch * .6 - .15, lurch > .3 ? -.1 : .1]}
         arms={[{ hand: [-30, -255] /* rigcheck-ok */, pose: 'fist', hint: [-1, .7] } /* P0: ручка ниже (ремень длиннее), локоть согнут — рука не тянется «резиной» */, { hand: [112, 500], pose: 'fist', view: 'side', hint: [1, .3] }]} /></g>
     </Layer>
     <rect width={1080} height={1920} fill="#fff" opacity={t > BR && t < BR + .06 ? .25 : 0} />
@@ -103,7 +103,7 @@ export const Metro4: React.FC<ShotP> = ({ t, T }) => { const BR = 2.2; const br 
 
 // ── 2. РЕАКЦИИ КРУПНО (по 0,5 с): бабушка хватается за стойку, у девушки падает телефон, мужик проснулся, Нурсултан ──
 const CarBG: React.FC<{ t: number; L?: number; pan: number }> = ({ t, L = 1, pan }) => <g style={{ filter: 'blur(10px)' }} transform={`translate(${-pan},${-300}) scale(1.6)`}><Car t={t} L={L} sp={.1} lurch={.6} /><Passengers t={t} L={L} lurch={.6} /></g>;
-const R: [Who, any, [number, number], number][] = [['babu', 'shock', [.5, -.1], 300], ['g2', 'shock', [-.3, .4], 600], ['dad', 'worried', [.4, -.2], 200], ['alish', 'focus', [-.25, -.15], 450]];
+const R: [Who, any, [number, number], number][] = [['babu', 'shock', [.5, -.1], 300], ['g2', 'shock', [-.3, .4], 600], ['dad', 'worried', [.4, -.2], 200], ['alish', 'tense', [-.25, -.15], 450]];
 export const MReact: React.FC<ShotP> = ({ t }) => { const i = Math.min(3, Math.floor(t / .5)); const k = t - i * .5; const [w, e, lk, pan] = R[i]; const [sx, sy] = shake(k, 0, .4, 12 - i * 2);
   const last = i === 3; const kk = last ? t - 1.5 : k;
   return <Box t={t} id={'mr' + i} sh={[sx, sy]} hh={5}><CarBG t={t} pan={pan} />
@@ -125,7 +125,7 @@ export const MDark: React.FC<ShotP> = ({ t, T }) => { const off = t > .35 || (t 
     {[[270, 1300, 200], [940, 1220, 150], [480, 1350, 175]].slice(0, on).map(([x, y, a], i) => <g key={i} transform={`translate(${x},${y}) rotate(${a + Math.sin(t * 2 + i) * 4})`}>
       <path d="M0,0 L-200,-700 L200,-700Z" fill="url(#mPh)" style={{ mixBlendMode: 'screen' } as any} /><circle r={14} fill="#fff" /></g>)}
     {/* Нурсултан крупнее слева, свет снизу от своего телефона после 1.9 */}
-    <Person who="alish" x={260} y={800} s={1.8} t={t} expr={t > 1.9 ? 'focus' : 'worried'} talk={false} look={[.4, -.1]} L={{ dark: t > 1.9 ? .45 : .9 }} seed={2} rimId="rimCold"
+    <Person who="alish" x={260} y={800} s={1.8} t={t} expr="tense" talk={false} look={[.4, -.1]} L={{ dark: t > 1.9 ? .45 : .9 }} seed={2} rimId="rimCold"
       arms={[{ hand: [-90, 545], pose: 'relaxed' }, { hand: [120, 520], pose: 'phone_grip', item: 'phone', hint: [1, .5] }]} />
     {t > 1.9 && <ellipse cx={330} cy={1400} rx={300} ry={500} fill="#dfe8ff" opacity={.12} style={{ filter: 'blur(40px)', mixBlendMode: 'screen' } as any} />}
   </Box>; };
@@ -175,7 +175,7 @@ export const Tunnel4: React.FC<ShotP> = ({ t, T }) => { const c = TC(t);
     {[...ppl].reverse().map((q, i) => { const hand = p(q.X + 25, -95, q.Z - 30), pool = p(q.X * .8, 0, q.Z - 140);
       return <g key={q.w}>
         {/* луч: из руки вперёд-вниз, на шпалы перед собой */}<path d={`M${hand[0]},${hand[1]} L${pool[0] - 170 * pool[2]},${pool[1]} L${pool[0] + 170 * pool[2]},${pool[1]}Z`} fill="#e8f0ff" opacity={.1} style={{ filter: 'blur(6px)' }} />
-        <InWorld c={c} who={q.w} X={q.X} Z={q.Z} t={t} walk={1} sp={1.5} ph={q.ph} seed={i + 2} dark={.55} expr={q.w === 'alish' ? 'focus' : 'worried'} talk={false} look={[0, .35]} phone={1} rimId="rimCold" />
+        <InWorld c={c} who={q.w} X={q.X} Z={q.Z} t={t} walk={1} sp={1.5} ph={q.ph} seed={i + 2} dark={.55} expr={q.w === 'alish' ? 'tense' : 'worried'} talk={false} look={[0, .35]} phone={1} rimId="rimCold" />
         <circle cx={hand[0]} cy={hand[1]} r={Math.max(2, 3 * hand[2])} fill="#fff" /><circle cx={hand[0]} cy={hand[1]} r={14 * hand[2]} fill="#dfe8ff" opacity={.35} style={{ filter: 'blur(4px)' }} /></g>; })}
     <rect width={1080} height={1920} fill="#000" opacity={.15} />
   </Box>; };
@@ -183,6 +183,6 @@ export const Tunnel4: React.FC<ShotP> = ({ t, T }) => { const c = TC(t);
 // ── 5. НОГИ НА ШПАЛАХ: низкая камера, кроссовки переступают шпалы, пятно света скользит впереди ──
 export const TFeet: React.FC<ShotP> = ({ t }) => { const c: Cam = { x: 0, y: -22, z: -120, f: 900, cy: 1100 }; const Zp = 130 - t * 110;
   return <Box t={t} id="tf" bg="#000" hh={5}><TunnelSet c={c} t={t} pools={[]} /><ellipse cx={540} cy={1500} rx={420} ry={140} fill="#e8f0ff" opacity={.12} style={{ filter: 'blur(30px)' }} />
-    <InWorld c={c} who="alish" X={-10} Z={Zp} t={t} walk={1} sp={1.6} seed={2} dark={.5} phone={1} rimId="rimCold" />
+    <InWorld c={c} who="alish" X={-10} Z={Zp} t={t} walk={1} sp={1.6} seed={2} dark={.5} expr="tense" phone={1} rimId="rimCold" />
     <InWorld c={c} who="g2" X={80} Z={Zp + 300} t={t} walk={1} sp={1.6} ph={.4} seed={4} dark={.6} phone={1} rimId="rimCold" />
   </Box>; };

@@ -7,7 +7,7 @@ import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoCon
 import '../fonts';
 import { SHOTS, CAPS, DUR, clockAt, mouth, VO_AT, VO } from './timeline.mjs';
 import { LIP } from '../s1/rig';
-import { Captions, Hud, Post, BottomShade } from '../s1/ui';
+import { Captions, Hud, Post, BottomShade, glass, Corners } from '../s1/ui';
 import * as A from './ShotsA2';
 import * as B from './ShotsB2';
 import * as C from './ShotsC2';
@@ -40,8 +40,8 @@ const MAP: Record<string, React.FC<any>> = { ...MAP0,
   // 2026-12-14: с.2 в 2D (как филлер) — улицы фронтально слоями
   facade2: Fl.Exit2, kzA: Fl.KzCrowd, kzW: Fl.KzWest, kzAst: Kz.KzAstana, kzKar: Kz.KzLift, kzTur: T3.KzToy3, kzPav: C3.KzCandle, kzBaik: C3.KzBaik, wave: (p: any) => <C3.KzWave {...p} kz={KZ_D} />, kzPay: C3.KzPay, term: C3.KzShop2, yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3,  shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
   // 2026-12-15 v15: новое начало серии (нарезка → стук → дверь → Нурсултан), метро/тоннель, кухня-саспенс, подъезд
-  cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Ex.Knoll, stars: Ex.Stars, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
-  doubt: Kt.Doubt, think: Kt.Think, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs5, neigh: Sw.Neigh,
+  cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Ex.BagFull, stars: Ex.Stars, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
+  prep: G.CallLog, doubt: Kt.Doubt, think: Kt.Think, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs5, neigh: Sw.Neigh,
   street: V.BsWide, probA: V.BsWoman, probB: V.BsGirl, bus: V.BsBus, busin: V.BusIn, rise: V.BsRise, taxi: Pp.Taxi24, runner: Pp.Runner24, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: Pp.Cross24, rob: Fl.Rob3, babu: Fl.Babu3, run: L25.Run25, tolebi: L25.Tolebi25, truck: Pp.Truck24, cab: Fl.Cab3, white: Cs.WhiteHL, cta: Cs.Case02, hook: Cs.Hook,
 };
 // v8 (разбор п.27): переходы-фишки на смене места — вспышка (удар/свет) и смаз (рывок камеры), 0,2 с
@@ -103,11 +103,11 @@ const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVide
     {cur.id === 'lie' && <Ex.Clue2Min t={T - cur.a} />}
     {cur.id === 'kzKar' && <Ex.NowPlaying t={T - cur.a} off={Kz.LIFT_CUTS[5] + Kz.LIFT_OFF} />}
     {cur.id === 'taxi' && <Ex.FaceScan t={T - VO_AT('dt1') - .45} />}
-    {cur.id === 'decide' && T > VO_AT('d4') + 1.75 && T < VO_AT('d4') + 1.75 + 1.65 && <Ex.PackIns t={T - VO_AT('d4') - 1.75} />}
-    {cur.id === 'decide' && <Ex.ChoiceStamp t={T - VO_AT('d4') - .25} />}
+    {/* 2026-12-18 автор: «Вы выбрали: идти» и вставки сборов (молния, фонарь, ключ) убраны */}
     {BATT_ON(T) && !KZ_ORDER.includes(cur.id) && cur.id !== 'wave' && (() => { /* чья батарея: кто говорит сейчас (±.4 с), в кадре со звёздами — Бека */
       const v = (VO as any[]).filter(x => x.who in Ex.BATT_WHO && T >= x.t - .4 && T < x.t + x.d + .4).pop(); const who = cur.id === 'stars' ? 'beka' : v?.who; if (!who) return null;
-      const o = v ? Math.min(1, (T - v.t + .4) / .2, (v.t + v.d + .4 - T) / .2) : 1; return <Ex.Battery p={(T - BATT_A()) / (BATT_B() - BATT_A())} T={T} who={who} o={cur.id === 'stars' ? 1 : o} />; })()}{cur.info?.jump && (() => { const k = Math.min(1, (T - cur.a) / .25); return <div style={{ position: 'absolute', left: 44, top: 272, padding: '8px 18px', borderRadius: 10, background: 'rgba(255,198,90,.16)', border: '2px solid #ffc65a', color: '#ffc65a', fontFamily: 'JBM', fontWeight: 800, fontSize: 30, letterSpacing: 2, opacity: k, transform: `translateX(${(1 - k) * -40}px)` }}>{cur.info.jump}</div>; })()}
+      const o = v ? Math.min(1, (T - v.t + .4) / .2, (v.t + v.d + .4 - T) / .2) : 1; return <Ex.Battery p={(T - BATT_A()) / (BATT_B() - BATT_A())} T={T} who={who} o={cur.id === 'stars' ? 1 : o} />; })()}{cur.info?.jump && (() => { const k = Math.min(1, (T - cur.a) / .25); /* 2026-12-18 автор: «Ранее в блэкауте» — в одну линию с плашкой времени, справа сверху, тем же размером */
+      return <div style={{ ...glass('#ffc65a'), position: 'absolute', right: 44, top: cur.id === 'cold' ? 90 : 120, borderRadius: 14, padding: '11px 18px', display: 'flex', alignItems: 'center', gap: 12, fontFamily: 'Unb', fontWeight: 700, fontSize: 24, letterSpacing: 1, color: '#ffc65a', opacity: k }}><Corners col="#ffc65a" sz={10} />{cur.info.jump}</div>; })()}
     {cur.info?.street && <C.StreetSign k={cur.info.street} t={T - cur.a} />}
     {cur.info?.route && ROUTE_K[cur.id] && <RouteWidget k={ROUTE_K[cur.id][0] + (ROUTE_K[cur.id][1] - ROUTE_K[cur.id][0]) * Math.min(1, (T - cur.a) / (cur.b - cur.a))} t={T - cur.a} />}
     {TRANS[cur.id] && T - cur.a < .2 && <Trans kind={TRANS[cur.id]} k={(T - cur.a) / .2} />}

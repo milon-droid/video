@@ -37,7 +37,7 @@ export const Stairs4: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handhel
     {/* герои: дальние раньше */}
     {[...ppl].sort((a, b) => b.Z - a.Z).map(q => { const hand = p(q.X + 30, q.Y - 100, q.Z - 25), pool = p(q.X, stepY(q.Z - 110) - 2, q.Z - 110);
       return <g key={q.w}>
-        <InWorld c={c} who={q.w} X={q.X} Z={q.Z} Y={q.Y} t={t} walk={q.Z > 150 ? 1 : 0} sp={1.5} ph={q.i * .3} seed={q.i + 1} dark={.3} expr={q.w === 'alish' ? 'focus' : 'worried'} look={[0, .4]} talk={tk(q.w, T)}
+        <InWorld c={c} who={q.w} X={q.X} Z={q.Z} Y={q.Y} t={t} walk={q.Z > 150 ? 1 : 0} sp={1.5} ph={q.i * .3} seed={q.i + 1} dark={.3} expr={q.w === 'alish' ? 'tense' : 'worried'} look={[0, .4]} talk={tk(q.w, T)}
           phone={q.torch ? 0 : 1} rimId="rimCold" arms={q.torch ? [{ hand: [140, 380], pose: 'fist', hint: [1, .6] }, undefined] : undefined} />
         {/* луч вперёд-вниз: из руки на ступени перед собой */}
         <path d={`M${hand[0]},${hand[1]} L${pool[0] - (q.torch ? 200 : 120) * pool[2]},${pool[1]} L${pool[0] + (q.torch ? 200 : 120) * pool[2]},${pool[1]}Z`} fill="#fff4dc" opacity={q.torch ? .16 : .09} style={{ filter: 'blur(5px)' }} />
@@ -48,28 +48,21 @@ export const Stairs4: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handhel
   </g></Frame2></AbsoluteFill>; };
 
 // ── СОСЕДИ: тот же 4-й этаж; щиток, искривший в глазке с.1, ещё дымится. Из 47-й выходит сосед со свечой, соседка сверху — с телефоном ──
-export const Neigh: React.FC<ShotP> = ({ t, T }) => { const g = vo('gen', T, t), ws = vo('ws', T, t);
-  // 2026-12-17 (разбор: «источник опасности не занимает место в кадре»): одна камера — сначала деталь щитка (искра, дым), потом отъезд на площадку
-  if (t < g - .1) { const [hx, hy] = handheld(t, 3, 'ng'); const zk = ease(t, 1.15, 2.3); const c: Cam = { x: lerp(150, -30, zk), y: lerp(-150, -150, zk), z: lerp(150, -90 + t * 20, zk), f: 650, cy: lerp(980, 900, zk) };
-    const L: Light[] = [{ X: 60, Y: -120, Z: 120, r: 380, k: 1.3, warm: true }, { X: -200, Y: -130, Z: 140, r: 260 * ease(t, 1.9, 2.3), k: .9 * ease(t, 1.9, 2.3), warm: true }, { X: 150, Y: -150, Z: 230, r: 200, k: .9 * (t > .5 && t < .9 ? 2 - (t - .5) * 3 : .35) }];
-    const p = P(c); const cd = p(-170, -110, 150);
-    return <AbsoluteFill><Frame2 bg="#000" id="ng"><g transform={`translate(${hx},${hy})`}><LandingSet c={c} L={L} t={t} neighbor={ease(t, 1.5, 2.0)} />
-      {/* удар-кадр: искра в щитке — вспышка, разлёт, смещённые контуры (2–3 таких кадра на серию, не больше) */}{(() => { const q = p(158, -160, 261); const sk = t > .5 && t < .9 ? 1 - (t - .5) / .4 : 0; if (!sk) return null;
-        return <g>{Array.from({ length: 12 }, (_, i) => { const an = i * 2.4 + hash(i) * .8, r = (1 - sk) * 260 * q[2] / 5 + 20; return <line key={i} x1={q[0]} y1={q[1]} x2={q[0] + Math.cos(an) * r} y2={q[1] + Math.sin(an) * r} stroke="#fff1b0" strokeWidth={5} opacity={sk} />; })}
-          <circle cx={q[0]} cy={q[1]} r={90 * sk + 20} fill="#fff6d0" opacity={.8 * sk} style={{ filter: 'blur(18px)' }} /></g>; })()}
-      {t > 1.9 && <InWorld c={c} who="dad" X={-170} Z={150} t={t} dark={.35} seed={7} expr="worried" look={[.4, -.15]} talk={tk('gen', T)} rimId="rimCold"
-        arms={[{ hand: [90, 300], pose: 'fist', hint: [1, .5], item: <g><rect x={-10} y={-90} width={20} height={80} fill="#f4ecd8" /><path d="M0,-90 q-8,-14 0,-30 q8,16 0,30" fill="#ffd27a" /></g>, itemUpright: true }, { hand: [-90, 540], pose: 'relaxed' }]} />}
-      {t > 1.9 && <circle cx={cd[0] + 60} cy={cd[1]} r={260} fill="#ffcf7a" opacity={.12 * ease(t, 1.9, 2.3)} style={{ filter: 'blur(40px)', mixBlendMode: 'screen' } as any} />}
-      {/* луч фонаря Алихана — на щиток */}{(() => { const q = p(30, -150, 260); return <path d={`M760,1900 L${q[0] - 120},${q[1]} L${q[0] + 120},${q[1]}Z`} fill="#fff4dc" opacity={.08} style={{ filter: 'blur(10px)' }} />; })()}
-    </g></Frame2></AbsoluteFill>; }
-  if (t < ws - .1) { const k = t - g + .1; return <AbsoluteFill><Close t={k} T={T} who="dad" expr="worried" look={[.4, -.2]} s={2.3} y={600} x={540} push={.12} key2="ngd" tw="gen" ots={null} bgEl={<SBG t={t} warm={1} x={-60} />}
-    arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [180, 140 + Math.sin(k * 8) * 20], pose: 'point_side', hint: [1, .2] }]} />
-    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 30% 70%, rgba(255,200,120,.25) 0%, rgba(0,0,0,0) 55%)', mixBlendMode: 'screen' }} /></AbsoluteFill>; }
-  const k = t - ws + .1; const end = vo('n5t', T, t) - .05; // v18: соседка договаривает, под «Они тоже ничего не понимали» — Нурс у щитка
-  if (t < end) return <AbsoluteFill><Close t={k} T={T} who="mama" expr="worried" look={[.35, -.05]} s={2.3} y={600} x={540} push={.12} key2="ngw" tw="neib" ots={null} bgEl={<SBG t={t} warm={.7} x={60} />}
-    arms={[{ hand: [-150, 140], pose: 'phone_grip', item: 'phone', hint: [-1, .4] }, { hand: [96, 545], pose: 'relaxed' }]} /></AbsoluteFill>;
-  // Нурсултан смотрит на дымящийся щиток — и отводит глаза
-  const kk = t - end; return <AbsoluteFill><Close t={kk} T={T} who="alish" expr="worried" look={kk < .5 ? [.45, -.25] : [-.55, .25]} s={2.3} y={620} x={520} push={.15} key2="ngn" ots={null} bgEl={<SBG t={t} warm={.6} x={80} />} /></AbsoluteFill>; };
+// 2026-12-18 автор: «соседа и соседку убери… показать, как щиток искрит в то время как они спускаются» — щиток крупно, искры дважды,
+// по стене проходят лучи фонарей и тени уходящих вниз ребят
+export const Neigh: React.FC<ShotP> = ({ t }) => { const [hx, hy] = handheld(t, 3, 'ng'); const zk = .35 * ease(t, .9, 2.6);
+  const c: Cam = { x: lerp(150, 60, zk), y: -150, z: lerp(150, 40, zk) + t * 8, f: 650, cy: 980 };
+  const SP = [.5, 1.7]; const sk = Math.max(...SP.map(a => t > a && t < a + .4 ? 1 - (t - a) / .4 : 0));
+  const L: Light[] = [{ X: 60, Y: -120, Z: 120, r: 380, k: 1.1, warm: true }, { X: 150, Y: -150, Z: 230, r: 200, k: .9 * (sk ? 1 + sk : .35) }];
+  const p = P(c); const q = p(158, -160, 261);
+  return <AbsoluteFill><Frame2 bg="#000" id="ng"><g transform={`translate(${hx},${hy})`}><LandingSet c={c} L={L} t={t} neighbor={0} />
+    {sk > 0 && <g>{Array.from({ length: 12 }, (_, i) => { const an = i * 2.4 + hash(i + (t > 1.7 ? 7 : 0)) * .8, r = (1 - sk) * 260 * q[2] / 5 + 20; return <line key={i} x1={q[0]} y1={q[1]} x2={q[0] + Math.cos(an) * r} y2={q[1] + Math.sin(an) * r} stroke="#fff1b0" strokeWidth={5} opacity={sk} />; })}
+      <circle cx={q[0]} cy={q[1]} r={90 * sk + 20} fill="#fff6d0" opacity={.8 * sk} style={{ filter: 'blur(18px)' }} /></g>}
+    {/* ребята проходят мимо и уходят вниз: лучи фонарей скользят по стене, тени плеч проплывают слева направо и опускаются */}
+    {[0, .55, 1.1, 1.6].map((d, i) => { const k = clamp((t - d) / 1.3); if (k <= 0 || k >= 1) return null; const x = lerp(-150, 1250, k), y = 1300 + k * 260;
+      return <g key={i}><ellipse cx={x} cy={y} rx={230} ry={420} fill="#000" opacity={.55 * Math.sin(k * Math.PI)} style={{ filter: 'blur(30px)' }} />
+        <path d={`M${x + 140},${y - 250} L${x + 760},${y - 650} L${x + 820},${y - 360}Z`} fill="#fff4dc" opacity={.09 * Math.sin(k * Math.PI)} style={{ filter: 'blur(12px)' }} /></g>; })}
+  </g></Frame2></AbsoluteFill>; };
 
 // ── v18 СПУСК (2026-12-15: «бери кадр по-другому: видны деревянные ноги и что они не спускаются»; «тёмная часть дома непонятна»):
 // камера сверху-сзади на площадке 4-го этажа (дверь 47 слева, как в глазке с.1), четверо спиной уходят вниз по маршу —
