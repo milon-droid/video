@@ -53,6 +53,11 @@ export const SmartPos: React.FC<{ x: number; y: number; s: number; on?: number; 
 </g>;
 
 // ── телефон со счётчиком оплат ладонью (раздел акции, без лого) ──
+// 2026-12-18 автор: «поставь телефон на подставку» — настольная подставка: основание на прилавке, стойка, полочка под телефоном
+const PhoneStand: React.FC<{ x: number; y: number; front?: boolean }> = ({ x, y, front }) => front
+  ? <g transform={`translate(${x},${y}) rotate(-10)`}><rect x={-66} y={104} width={132} height={16} rx={6} fill="#2a2c32" /><rect x={-66} y={104} width={132} height={4} rx={2} fill="#5a5e68" /></g>
+  : <g><path d={`M${x - 20},${y + 40} L${x + 34},${y + 40} L${x + 26},${y + 166} L${x - 4},${y + 166}Z`} fill="#24262c" />
+    <ellipse cx={x + 10} cy={y + 170} rx={78} ry={12} fill="#1a1b20" /><rect x={x - 68} y={y + 156} width={156} height={14} rx={7} fill="#2e3038" /><rect x={x - 68} y={y + 156} width={156} height={3} rx={1.5} fill="#5a5e68" /></g>;
 export const CounterPhone: React.FC<{ x: number; y: number; s: number; n: number; rot?: number; glow?: number; bonus?: string; pulse?: number }> = ({ x, y, s, n, rot = 0, glow = 1, bonus, pulse = 0 }) => <g transform={`translate(${x},${y}) rotate(${rot}) scale(${s})`}>
   <rect x={-110} y={-220} width={220} height={440} rx={32} fill="#111216" /><rect x={-102} y={-212} width={204} height={424} rx={26} fill="#f4f4f6" opacity={glow} />
   <g opacity={glow}><rect x={-102} y={-212} width={204} height={70} rx={26} fill={RED} /><rect x={-102} y={-170} width={204} height={28} fill={RED} />
@@ -134,7 +139,7 @@ const Counter: React.FC<{ t: number; L: number; n: number; st: PayState; scan: n
   <rect x={30} y={1300} width={1020} height={420} fill="url(#shGlass)" /><path d="M60,1300 L200,1720" stroke="#fff" strokeWidth={14} opacity={.18} />
   <rect x={0} y={1240} width={1080} height={40} fill="#c8b8a0" /><rect x={0} y={1240} width={1080} height={8} fill="#fff" opacity={.4} />
   <g transform="translate(170,1240)"><rect x={-110} y={-40} width={220} height={40} rx={8} fill="#d8dce0" /><rect x={-90} y={-58} width={180} height={18} rx={6} fill="#b8bcc0" /><rect x={-60} y={-30} width={70} height={20} fill="#1a2a1a" /><text x={-25} y={-15} textAnchor="middle" fontFamily="JBM" fontSize={16} fill="#5aff7a" opacity={L}>0.000</text></g>
-  <CounterPhone x={200} y={1090} s={.5} n={n} rot={-10} glow={1} pulse={pulse} />
+  <PhoneStand x={200} y={1090} />  <CounterPhone x={200} y={1090} s={.5} n={n} rot={-10} glow={1} pulse={pulse} /><PhoneStand x={200} y={1090} front />
   {/* купленные резинки — кучка у аппарата */}{Array.from({ length: 9 + bought }, (_, i) => <Tie key={'b' + i} x={540 + (hash(i + 5) - .5) * 120} y={1232 - hash(i + 9) * 14 - (i > 8 ? 6 : 0)} c={TIE_C[i % 8]} r={13} rot={hash(i) * 180} />)}
   {/* карточка на стойке: «Резинки для волос 30 ₸», резинки рядами */}
   <g transform="translate(880,860)"><rect x={-4} y={0} width={8} height={380} fill="#8a8a8a" /><rect x={-26} y={-6} width={52} height={10} rx={4} fill="#aaa" />
@@ -176,7 +181,7 @@ export const KzShop2: React.FC<ShotP> = ({ t }) => { const c = SH;
         <ShopSet t={t} L={L} pu={0} fanA={fanA} />{seller(arms, expr, look)}<Counter t={t} L={L} n={n} st={st} scan={scan} on={on} ties={ties} pulse={pulse} bought={bought} plus={plus} />
         {(sh === 'A' || sh === 'C') && <g><defs><clipPath id="shHand"><rect x={700} y={760} width={380} height={500} /></clipPath></defs><g clipPath="url(#shHand)">{seller(arms, expr, look)}</g></g>}
         {L < 1 && <rect x={-200} y={-200} width={1480} height={2400} fill="#04050a" opacity={.78 * (1 - L)} />}
-        {L < 1 && <g><circle cx={200} cy={1090} r={190} fill="#cfe0ff" opacity={.16} style={{ filter: 'blur(30px)', mixBlendMode: 'screen' } as any} /><CounterPhone x={200} y={1090} s={.5} n={n} rot={-10} glow={1} pulse={pulse} /></g>}
+        {L < 1 && <g><circle cx={200} cy={1090} r={190} fill="#cfe0ff" opacity={.16} style={{ filter: 'blur(30px)', mixBlendMode: 'screen' } as any} /><PhoneStand x={200} y={1090} /><CounterPhone x={200} y={1090} s={.5} n={n} rot={-10} glow={1} pulse={pulse} /><PhoneStand x={200} y={1090} front /></g>}
       </g>; })()}
     {sh === 'B' && <g>{/* 18.12 «заполнение»: телефон на прилавке, за ним — полки магазина в расфокусе */}
       <g style={{ filter: 'blur(12px) brightness(.8)' } as any} transform="translate(540,700) scale(1.5) translate(-540,-700)"><ShopSet t={t} L={1} pu={0} fanA={t * 900} /></g>
