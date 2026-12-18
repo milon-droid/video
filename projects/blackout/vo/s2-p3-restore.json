@@ -1,0 +1,37 @@
+{
+ "roles": {
+  "oper": {
+   "instruct": "Man, about 50, Kazakh, mission control operator at Baikonur, deep calm confident voice, speaking into a headset microphone, firm and solemn, natural Russian.",
+   "ref": "Ключ на старт. Протяжка один. Есть контакт подъёма.",
+   "low": true
+  },
+  "shopw": {
+   "instruct": "Woman, about 45, shop saleswoman in Pavlodar, warm alto, counting slowly and with growing surprise, natural colloquial Russian.",
+   "ref": "Так, сейчас посчитаю, подождите минутку."
+  }
+ },
+ "lines": [
+  {
+   "id": "bk2",
+   "role": "oper",
+   "text": "Поехали!",
+   "fx": "radio"
+  },
+  {
+   "id": "sh2",
+   "role": "shopw",
+   "text": "Раз…",
+   "say": "Р+аз."
+  },
+  {
+   "id": "sh3",
+   "role": "shopw",
+   "text": "Два…"
+  },
+  {
+   "id": "sh4",
+   "role": "shopw",
+   "text": "…и три."
+  }
+ ]
+}
