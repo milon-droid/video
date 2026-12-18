@@ -35,9 +35,9 @@ const TOP = 150, BASE = 1760, TX0 = 470, TX1 = 640; // главная башня
 const CR = { x: 600, y: 232 }; // люлька
 // 2026-12-18 автор: «дед держит фонарь в кулаке», «не наверх», «не так далеко» — фонарик как предмет рига (точка хвата = кулак),
 // луч короткий, вниз от линзы
-const TORCH = <g><rect x={-9} y={-30} width={18} height={44} rx={6} fill="#2a2c32" /><rect x={-12} y={12} width={24} height={12} rx={4} fill="#3a3c44" />
+const TORCH = <g transform="scale(1.6)"><rect x={-9} y={-34} width={18} height={48} rx={6} fill="#e0a82a" stroke="#5a3a08" strokeWidth={2} /><rect x={-9} y={-20} width={18} height={6} fill="#1a1a1e" /><rect x={-13} y={12} width={26} height={13} rx={4} fill="#1a1a1e" stroke="#c8ccd4" strokeWidth={1.5} />{/* «будто и фонаря нет, только свет» — жёлтый рабочий фонарь, крупнее */}
   <ellipse cx={0} cy={25} rx={10} ry={4} fill="#f4f8ff" />
-  <path d="M-10,26 L-70,260 L70,260 L10,26Z" fill="url(#asBeam)" style={{ mixBlendMode: 'screen' } as any} /><circle cx={0} cy={26} r={22} fill="#e8f0ff" opacity={.35} style={{ mixBlendMode: 'screen' } as any} /></g>;
+  <path d="M-10,26 L-70,200 L70,200 L10,26Z" fill="url(#asBeam)" style={{ mixBlendMode: 'screen' } as any} /><circle cx={0} cy={26} r={14} fill="#e8f0ff" opacity={.3} style={{ mixBlendMode: 'screen' } as any} /></g>;
 export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6); /* 2026-12-15: сначала крик крупно, после него отъезд, потом ~2 с общий план «это Астана» */ const S = Math.pow(10, 1 - k) * lerp(1, .82, k); const px = lerp(CR.x, 540, k), py = lerp(CR.y + 4, 860, k); /* 2026-12-18: общий план шире — видно город, снег и реку */ // в конце башня ниже плашки города — верх с люлькой виден
   const sw = Math.sin(t * 2.1) * 3;
   const faces = (x0: number, x1: number, top: number, cut: number, seed: number, main = false) => { const mid = x0 + (x1 - x0) * .62;
