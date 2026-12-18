@@ -3,7 +3,7 @@
 // baja-post.wav: с 19:24, только голос певца — разделение demucs). Свет гаснет сразу после «сенің»; певец продолжает петь
 // живьём, уже плохо; ответ — один столик гостей, которые негодуют, песня идёт дальше.
 import React from 'react';
-import { KShot, ToyTable } from './kzcities';
+import { KShot } from './kzcities';
 import { ShotP } from '../common2';
 import { ease, lerp, hash } from '../kit';
 import { Fig } from './street';
@@ -25,6 +25,73 @@ const Speaker: React.FC<{ x: number; y: number; w: number; h: number; lit: numbe
   {Array.from({ length: woof }, (_, i) => { const cy = -h + h * (i + .5) / woof, r = Math.min(w, h / woof) * .36, p = lit ? 1 + .03 * Math.sin(t * 40 + i) : 1;
     return <g key={i}><circle cx={0} cy={cy} r={r * 1.08} fill="#0a0a0c" /><circle cx={0} cy={cy} r={r * p} fill="url(#tyCone)" /><circle cx={0} cy={cy} r={r * .26} fill="#26262a" /></g>; })}
   <circle cx={-w / 2 + 16} cy={-14} r={4} fill={lit ? '#3aff6a' : '#103010'} /></g>;
+// ── ПРАЗДНИЧНЫЙ СТОЛ (18.12: «больше еды, неплоские, детальные»; в темноте ничего не горит — затемняется ВСЁ, включая бутылки) ──
+const FeastDefs = () => <defs>
+  <radialGradient id="fsRice" cx=".45" cy=".3" r=".75"><stop offset="0" stopColor="#f4d890" /><stop offset=".6" stopColor="#d8a050" /><stop offset="1" stopColor="#9a6a2a" /></radialGradient>
+  <radialGradient id="fsMeat" cx=".4" cy=".3" r=".8"><stop offset="0" stopColor="#a86a40" /><stop offset="1" stopColor="#4a2a14" /></radialGradient>
+  <radialGradient id="fsBaur" cx=".4" cy=".3" r=".8"><stop offset="0" stopColor="#f0c070" /><stop offset=".7" stopColor="#c88a38" /><stop offset="1" stopColor="#8a5420" /></radialGradient>
+  <radialGradient id="fsPlate" cx=".5" cy=".4" r=".6"><stop offset="0" stopColor="#ffffff" /><stop offset=".8" stopColor="#e8e4dc" /><stop offset="1" stopColor="#b8b0a4" /></radialGradient>
+  <radialGradient id="fsDough" cx=".45" cy=".35" r=".7"><stop offset="0" stopColor="#f8f0dc" /><stop offset="1" stopColor="#d8c8a0" /></radialGradient>
+  <radialGradient id="fsFruit" cx=".35" cy=".3" r=".75"><stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset=".35" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".35" /></radialGradient>
+  <linearGradient id="fsCloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f4f0ea" /><stop offset="1" stopColor="#d8d0c4" /></linearGradient>
+  <linearGradient id="fsSkirt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#c8c0b4" /><stop offset=".45" stopColor="#eeeae4" /><stop offset="1" stopColor="#b0a89c" /></linearGradient>
+  <linearGradient id="fsGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#0e2a16" /><stop offset=".35" stopColor="#2a5a34" /><stop offset="1" stopColor="#0a1e10" /></linearGradient></defs>;
+const Plate: React.FC<{ x: number; y: number; r: number; rim?: string }> = ({ x, y, r, rim = '#2a5aa8' }) => <g>
+  <ellipse cx={x} cy={y + r * .12} rx={r * 1.02} ry={r * .36} fill="#000" opacity={.25} /><ellipse cx={x} cy={y} rx={r} ry={r * .34} fill="url(#fsPlate)" />
+  <ellipse cx={x} cy={y} rx={r * .86} ry={r * .28} fill="none" stroke={rim} strokeWidth={r * .05} strokeDasharray={`${r * .08} ${r * .06}`} opacity={.8} /><ellipse cx={x} cy={y + r * .02} rx={r * .66} ry={r * .2} fill="#e0dad0" /></g>;
+const Plov: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => <g transform={`translate(${x},${y}) scale(${s})`}><Plate x={0} y={0} r={110} />
+  <path d="M-80,4 Q-70,-58 0,-66 Q70,-58 80,4 Q0,26 -80,4Z" fill="url(#fsRice)" />
+  {Array.from({ length: 70 }, (_, i) => { const a = hash(i) * Math.PI, rr = hash(i + 40) * .95; const gx = Math.cos(a) * 76 * rr, gy = -Math.sin(a) * 60 * rr * (1 - rr * .2) + 2;
+    return <ellipse key={i} cx={gx} cy={gy} rx={3.4} ry={1.6} transform={`rotate(${hash(i + 9) * 180} ${gx} ${gy})`} fill={hash(i + 3) > .7 ? '#e87a2a' : '#fbe8b0'} opacity={.9} />; })}
+  {[[-30, -38], [6, -50], [34, -30], [-6, -22]].map(([a, b], i) => <g key={i}><ellipse cx={a} cy={b} rx={15} ry={10} fill="url(#fsMeat)" /><ellipse cx={a - 4} cy={b - 4} rx={5} ry={3} fill="#c89060" opacity={.7} /></g>)}
+  <g transform="translate(0,-60)"><ellipse cx={0} cy={0} rx={14} ry={12} fill="#efe6d4" /><path d="M-10,-4 Q0,-16 10,-4 M0,-12 L0,6" stroke="#c8b898" strokeWidth={2} fill="none" /></g>
+  {[[46, -8], [56, 0], [-50, -4]].map(([a, b], i) => <ellipse key={i} cx={a} cy={b} rx={7} ry={5.5} fill="#f4ecdc" stroke="#c8b8a0" strokeWidth={1} />)}</g>;
+const Besh: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => <g transform={`translate(${x},${y}) scale(${s})`}><Plate x={0} y={0} r={120} rim="#a8742a" />
+  {Array.from({ length: 12 }, (_, i) => { const gx = -70 + (i % 4) * 46 + (Math.floor(i / 4) % 2) * 20, gy = -24 + Math.floor(i / 4) * 18; return <path key={i} d={`M${gx - 22},${gy} q8,-10 22,-8 q16,2 22,8 q-10,8 -22,8 q-14,0 -22,-8Z`} fill="url(#fsDough)" stroke="#c8b488" strokeWidth={1} />; })}
+  {Array.from({ length: 8 }, (_, i) => { const gx = -54 + i * 16, gy = -46 + Math.sin(i * 1.7) * 8; return <g key={i}><ellipse cx={gx} cy={gy} rx={13} ry={9} fill="url(#fsMeat)" /><ellipse cx={gx - 3} cy={gy - 3} rx={4} ry={2.4} fill="#d09868" opacity={.6} /></g>; })}
+  {/* казы кружками: жир по краю, мясо внутри */}{[[-58, 10], [-36, 16], [44, 12], [66, 6], [22, 18]].map(([a, b], i) => <g key={i}><ellipse cx={a} cy={b} rx={11} ry={7} fill="#f4ead8" /><ellipse cx={a} cy={b} rx={7} ry={4.5} fill="#7a2a20" /></g>)}
+  {Array.from({ length: 7 }, (_, i) => <ellipse key={i} cx={-30 + i * 11} cy={-58 + (i % 2) * 4} rx={7} ry={3} fill="none" stroke="#f0ecd8" strokeWidth={2} />)}</g>;
+const Baursak: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => <g transform={`translate(${x},${y}) scale(${s})`}><Plate x={0} y={0} r={74} rim="#b03a2a" />
+  {Array.from({ length: 16 }, (_, i) => { const row = i < 7 ? 0 : i < 12 ? 1 : i < 15 ? 2 : 3; const n = [7, 5, 3, 1][row]; const k = i - [0, 7, 12, 15][row]; const gx = (k - (n - 1) / 2) * 17, gy = -4 - row * 13;
+    return <g key={i}><rect x={gx - 10} y={gy - 9} width={20} height={17} rx={7} fill="url(#fsBaur)" /><ellipse cx={gx - 3} cy={gy - 4} rx={4} ry={2} fill="#fff4d0" opacity={.5} /></g>; })}</g>;
+const Salad: React.FC<{ x: number; y: number; s: number; kind: 'tom' | 'oliv' | 'kor' }> = ({ x, y, s, kind }) => <g transform={`translate(${x},${y}) scale(${s})`}>
+  <ellipse cx={0} cy={10} rx={58} ry={18} fill="#000" opacity={.25} /><path d="M-54,0 Q-48,34 0,36 Q48,34 54,0Z" fill="#e8f0f4" /><path d="M-54,0 Q-48,34 0,36 Q48,34 54,0Z" fill="url(#fsFruit)" />
+  <ellipse cx={0} cy={0} rx={54} ry={16} fill="#d8e4ea" /><ellipse cx={0} cy={-2} rx={46} ry={12} fill={kind === 'tom' ? '#c8302a' : kind === 'oliv' ? '#e8dcb0' : '#e8882a'} />
+  {Array.from({ length: 22 }, (_, i) => { const gx = (hash(i + 7) - .5) * 80, gy = (hash(i + 17) - .5) * 18 - 2; return kind === 'tom' ? (i % 3 ? <circle key={i} cx={gx} cy={gy} r={6} fill="#e84a3a" stroke="#f4a090" strokeWidth={1.2} /> : <path key={i} d={`M${gx - 6},${gy} q6,-5 12,0`} stroke="#f4f0e4" strokeWidth={2} fill="none" />)
+    : kind === 'oliv' ? <rect key={i} x={gx - 3} y={gy - 3} width={6} height={5} fill={i % 4 ? '#f4ecc8' : '#6aa83a'} /> : <path key={i} d={`M${gx - 8},${gy} l16,-2`} stroke="#f49a3a" strokeWidth={2.4} />; })}</g>;
+const Fruits: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => <g transform={`translate(${x},${y}) scale(${s})`}>
+  <ellipse cx={0} cy={44} rx={40} ry={10} fill="#000" opacity={.25} /><rect x={-6} y={14} width={12} height={28} fill="#c8d4dc" /><ellipse cx={0} cy={42} rx={26} ry={7} fill="#b8c4cc" />
+  <path d="M-78,-6 Q-70,22 0,24 Q70,22 78,-6Z" fill="#d8e4ec" /><ellipse cx={0} cy={-6} rx={78} ry={16} fill="#c8d4dc" />
+  {[[-44, -20, 22, '#e8a020'], [40, -22, 22, '#c8302a'], [-14, -40, 21, '#a8c83a'], [22, -48, 20, '#e86a2a'], [-34, -54, 18, '#c8302a'], [0, -70, 19, '#e8c020']].map(([a, b, r, c], i) =>
+    <g key={i}><circle cx={a as number} cy={b as number} r={r as number} fill={c as string} /><circle cx={a as number} cy={b as number} r={r as number} fill="url(#fsFruit)" /></g>)}
+  {/* виноград гроздью */}{Array.from({ length: 16 }, (_, i) => { const row = Math.floor(i / 4); const gx = 50 + (i % 4) * 9 - row * 3, gy = -40 + row * 10; return <g key={i}><circle cx={gx} cy={gy} r={6} fill="#5a2a6a" /><circle cx={gx - 2} cy={gy - 2} r={1.8} fill="#fff" opacity={.35} /></g>; })}</g>;
+const Nan: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => <g transform={`translate(${x},${y}) scale(${s})`}><ellipse cx={0} cy={6} rx={50} ry={16} fill="#000" opacity={.25} />
+  <ellipse cx={0} cy={0} rx={48} ry={15} fill="#b8743a" /><ellipse cx={0} cy={-3} rx={46} ry={13} fill="url(#fsBaur)" /><ellipse cx={0} cy={-3} rx={24} ry={6.5} fill="#e8c890" />
+  {Array.from({ length: 10 }, (_, i) => <circle key={i} cx={-18 + (i % 5) * 9} cy={-6 + Math.floor(i / 5) * 5} r={1.3} fill="#7a4a1a" />)}</g>;
+const Tea: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => <g transform={`translate(${x},${y}) scale(${s})`}>
+  <ellipse cx={0} cy={30} rx={40} ry={9} fill="#000" opacity={.25} /><path d="M-30,30 Q-38,-6 0,-10 Q38,-6 30,30Z" fill="#f4f0ea" /><path d="M-30,30 Q-38,-6 0,-10 Q38,-6 30,30Z" fill="url(#fsFruit)" />
+  <path d="M30,8 Q52,0 56,-16" stroke="#e8e2d8" strokeWidth={7} fill="none" /><path d="M-30,6 Q-48,6 -44,22" stroke="#e8e2d8" strokeWidth={6} fill="none" /><ellipse cx={0} cy={-12} rx={14} ry={4} fill="#d8d0c4" /><circle cx={0} cy={-18} r={5} fill="#2a5aa8" />
+  {Array.from({ length: 6 }, (_, i) => <circle key={i} cx={-20 + i * 8} cy={12} r={2.4} fill="#2a5aa8" />)}</g>;
+const Kese: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => <g transform={`translate(${x},${y}) scale(${s})`}><path d="M-14,0 Q-12,14 0,15 Q12,14 14,0Z" fill="#f4f0ea" /><ellipse cx={0} cy={0} rx={14} ry={4} fill="#8a4a1a" /><path d="M-13,5 L13,5" stroke="#2a5aa8" strokeWidth={2} /></g>;
+const Bottle: React.FC<{ x: number; y: number; s: number; c?: string }> = ({ x, y, s, c = 'url(#fsGlass)' }) => <g transform={`translate(${x},${y}) scale(${s})`}>
+  <path d="M-13,0 L-13,-80 Q-13,-96 -5,-104 L-5,-128 L5,-128 L5,-104 Q13,-96 13,-80 L13,0Z" fill={c} /><rect x={-6} y={-134} width={12} height={8} fill="#c8a040" />
+  <rect x={-13} y={-62} width={26} height={30} fill="#d8ccb0" /><rect x={-13} y={-62} width={26} height={6} fill="#8a2a2a" /><rect x={-9} y={-96} width={3} height={60} fill="#fff" opacity={.12} /></g>;
+const Jug: React.FC<{ x: number; y: number; s: number; c: string }> = ({ x, y, s, c }) => <g transform={`translate(${x},${y}) scale(${s})`}>
+  <path d="M-20,0 L-24,-70 Q-24,-80 -14,-84 L14,-84 Q24,-80 24,-70 L20,0Z" fill="#dfe8ee" opacity={.5} /><path d="M-20,0 L-23,-50 L23,-50 L20,0Z" fill={c} opacity={.85} />
+  <path d="M24,-70 Q40,-62 36,-30 Q34,-18 22,-16" stroke="#dfe8ee" strokeWidth={5} fill="none" opacity={.6} /><path d="M-18,-80 L-14,-8" stroke="#fff" strokeWidth={3} opacity={.2} /></g>;
+export const FeastTable: React.FC<{ x: number; y: number; s: number; dim?: number }> = ({ x, y, s, dim = .55 }) => <g transform={`translate(${x},${y}) scale(${s})`} style={{ filter: `brightness(${1 - dim}) saturate(${1 - dim * .5})` } as any}>
+  <ellipse cx={0} cy={0} rx={360} ry={92} fill="url(#fsCloth)" /><path d="M-360,0 L-372,172 Q0,236 372,172 L360,0 Q0,92 -360,0Z" fill="url(#fsSkirt)" />
+  {Array.from({ length: 13 }, (_, i) => <path key={i} d={`M${-330 + i * 55},${70 + Math.sin(i) * 4} Q${-334 + i * 56},130 ${-340 + i * 57},${195 + Math.sin(i * 1.3) * 6}`} stroke="#a89e90" strokeWidth={2.5} fill="none" opacity={.5} />)}
+  <path d="M-372,172 Q0,236 372,172" stroke="#9a9084" strokeWidth={4} fill="none" />
+  <ellipse cx={0} cy={0} rx={300} ry={70} fill="none" stroke="#c8a040" strokeWidth={3} opacity={.5} />
+  {/* дальний ряд — повыше, ближний — пониже (перспектива) */}
+  <Jug x={-250} y={-14} s={.9} c="#e8a020" /><Bottle x={-170} y={-26} s={.9} /><Tea x={210} y={-30} s={.85} /><Bottle x={268} y={-10} s={.85} c="#3a1a1a" />
+  <Besh x={-110} y={-28} s={.8} /><Fruits x={60} y={-44} s={.85} /><Baursak x={175} y={8} s={.8} />
+  <Plov x={-10} y={30} s={.95} /><Salad x={-230} y={30} s={.8} kind="tom" /><Salad x={-150} y={56} s={.72} kind="kor" /><Salad x={150} y={58} s={.75} kind="oliv" />
+  <Nan x={265} y={44} s={.8} /><Nan x={-290} y={52} s={.7} />
+  {[[-320, 14], [-60, 72], [90, 74], [320, 20], [230, 70]].map(([a, b], i) => <Kese key={i} x={a} y={b} s={1.1} />)}
+</g>;
+
 export const KzToy3: React.FC<ShotP> = ({ t }) => { const c = TY3; const lit = t < c.OFF ? 1 : 0;
   const flick = t >= c.OFF && t < c.OFF + .25 ? (Math.sin(t * 140) > .2 ? .5 : 0) : 0; const L = Math.max(lit, flick);
   const sh = t < c.B ? 'A' : t < c.D ? 'B' : 'D';
@@ -87,14 +154,14 @@ export const KzToy3: React.FC<ShotP> = ({ t }) => { const c = TY3; const lit = t
       <g key={'row' + r}>{xs.map((tx: number, j: number) => <g key={j}>
         {ppl.map(([w, dx, ex]: any, i: number) => <Fig key={w + j} who={w} x={tx + dx * k * 1.6} y={ty + 40} s={k * .5} t={t + i + j} yaw={(dx > 0 ? -20 : dx < 0 ? 20 : 0) + Math.sin(t * 1.5 + i + j * 3) * 6} seed={330 + i + j * 5 + r * 20} dark={.3} expr={ex}
           look={[Math.sin(t * .9 + i + j) * .4, -.2]} talk={Math.sin(t * 3 + i * 2 + j) > .3} arms={[{ hand: [-70, 470], pose: 'relaxed', view: 'back', hint: [-1, .15] }, { hand: [70, 470], pose: 'relaxed', view: 'back', hint: [1, .15] }]} noTorch />)}
-        <ToyTable x={tx} y={ty} s={k * .95} d={.3} noChairs />
+        <FeastTable x={tx} y={ty} s={k * .95} dim={.72} />
         </g>)}</g>)}
     </g>
     {([['g3', 250, 1540, -25, 'annoyed', [{ hand: [-102, 540], pose: 'relaxed', view: 'back', hint: [-1, .1] }, { hand: [102, 540], pose: 'relaxed', view: 'back', hint: [1, .1] }]],
       ['g7', 540, 1500, 0, 'shock', [{ hand: [-102, 540], pose: 'relaxed', view: 'back', hint: [-1, .1] }, { hand: [102, 540], pose: 'relaxed', view: 'back', hint: [1, .1] }]],
       ['g5', 830, 1540, 25, 'annoyed', [{ hand: [-102, 540], pose: 'relaxed', view: 'back', hint: [-1, .1] }, { hand: [40, -10], pose: 'open_palm', view: 'back', hint: [1, .9] }]]] as any[]).map(([w, x, y, yaw, ex, arms], i) =>
       <Fig key={w} who={w} x={x} y={y} s={.62} t={t + i * .3} yaw={yaw + Math.sin(t * 2 + i) * 4} seed={300 + i} dark={.3} expr={ex} look={[(540 - x) / 900, -.25]} arms={arms} talk={i !== 1 && Math.sin(t * 3 + i * 2) > 0} noTorch />)}
-    <ToyTable x={540} y={1400} s={1.4} d={.55} noChairs />
+    <FeastDefs /><FeastTable x={540} y={1400} s={1.4} dim={.5} />
     {/* в зале темно: всё приглушено одинаково, ничего не «светится» */}<rect width={1080} height={1920} fill="#05040a" opacity={.5} />
     <rect x={0} y={1000} width={1080} height={920} fill="#05040a" opacity={.12} />
   </g>;
