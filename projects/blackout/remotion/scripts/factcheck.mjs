@@ -22,5 +22,15 @@ if (!/НЕТ СВЯЗИ/.test(vd)) err.push('Validator: нет надписи «
 if (/налич|купюр|cash/i.test(vd)) err.push('Validator: в автобусах Алматы наличные не принимают');
 const cs = R('src/s2/flat/case.tsx');
 if (!/hideAlish/.test(cs)) err.push('case.tsx Hook: в хуке не показывать Нурсултана (hideAlish)');
+// 6) города (автор 2026-12-18): запад без сети не раньше 19:40 (мама Беки звонила в 19:58); в лифте свет не включается снова
+//    (аварийная лампа emg = 0); у тоя нет асабы, звук — запись автора; наушники на шее рисуются поверх рук (phonesEl после front-arms)
+const tl = R('src/s2/timeline.mjs');
+const w = tl.match(/\['kzW'[^\n]*clock: '(\d\d):(\d\d)'/); if (w && +w[1] * 60 + +w[2] < 19 * 60 + 40) err.push(`kzW: запад без сети в ${w[1]}:${w[2]} — мама Беки звонила в 19:58, ставить ≥ 19:40`);
+const kc = R('src/s2/flat/kzcities.tsx'); const lift = kc.slice(kc.indexOf('export const KzLift'), kc.indexOf('// ── ТҮРКІСТАН: кухня'));
+if (/const emg = ease/.test(lift)) err.push('KzLift: аварийная лампа загорается после отключения — читается как «свет снова дали»');
+if (/'kzTur'[^\n]*asaba|'kzTur'[^\n]*'ty4'/.test(tl)) err.push('kzTur: асаба не нужен (правка автора)');
+if (!/'kzTur'[^\n]*bajaPre/.test(tl)) err.push('kzTur: звук тоя — запись автора «БАЖА — Айыптама мені» (bajaPre/bajaPost)');
+if (/'kzBaik'[^\n]*time-countdown/.test(tl)) err.push('kzBaik: звук «сигнализации» (time-countdown) убран по просьбе автора');
+const rg = R('src/s1/rig.tsx'); if (!/phonesNeck \|\| 0\) > 0 && <g transform=\{hT\}>\{phonesEl\(\)\}/.test(rg)) err.push('rig: наушники на шее должны рисоваться ПОВЕРХ рук (иначе «проваливаются»)');
 if (err.length) { console.log('factcheck: ОШИБКА\n' + err.join('\n')); process.exit(1); }
 console.log('factcheck: ок');

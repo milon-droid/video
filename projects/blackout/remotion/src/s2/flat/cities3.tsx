@@ -55,12 +55,12 @@ export const SmartPos: React.FC<{ x: number; y: number; s: number; on?: number; 
 export const CounterPhone: React.FC<{ x: number; y: number; s: number; n: number; rot?: number; glow?: number; bonus?: string; pulse?: number }> = ({ x, y, s, n, rot = 0, glow = 1, bonus, pulse = 0 }) => <g transform={`translate(${x},${y}) rotate(${rot}) scale(${s})`}>
   <rect x={-110} y={-220} width={220} height={440} rx={32} fill="#111216" /><rect x={-102} y={-212} width={204} height={424} rx={26} fill="#f4f4f6" opacity={glow} />
   <g opacity={glow}><rect x={-102} y={-212} width={204} height={70} rx={26} fill={RED} /><rect x={-102} y={-170} width={204} height={28} fill={RED} />
-    <text x={0} y={-168} textAnchor="middle" fontFamily="Int" fontWeight={800} fontSize={15} fill="#fff">Бонусы за оплату ладонью</text>
-    <text x={0} y={-104} textAnchor="middle" fontFamily="Int" fontWeight={600} fontSize={13} fill="#777">Оплат ладонью по стране</text>
-    <text x={0} y={-58} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={33} fill="#111" transform={`translate(0,-70) scale(${1 + pulse * .12}) translate(0,70)`}>{fmt(n)}</text>
-    <text x={0} y={-20} textAnchor="middle" fontFamily="Int" fontWeight={600} fontSize={12} fill="#777">каждая 1 000 000-я —</text><text x={0} y={2} textAnchor="middle" fontFamily="Int" fontWeight={800} fontSize={15} fill={RED}>1 000 000 бонусов</text>
-    {bonus ? <g><rect x={-86} y={34} width={172} height={64} rx={14} fill="#2bb24c" /><text x={0} y={62} textAnchor="middle" fontFamily="Int" fontWeight={900} fontSize={20} fill="#fff">{bonus}</text><text x={0} y={84} textAnchor="middle" fontFamily="Int" fontWeight={600} fontSize={12} fill="#eaffea">зачислено на бонусы</text></g>
-      : <g><rect x={-86} y={38} width={172} height={10} rx={5} fill="#e2e2e6" /><rect x={-86} y={38} width={172 * (((n % 1e6) || 1e6) / 1e6)} height={10} rx={5} fill={RED} /><text x={0} y={72} textAnchor="middle" fontFamily="Int" fontWeight={700} fontSize={12} fill="#444">до приза: {fmt(1e6 - (n % 1e6))}</text></g>}
+    <text x={0} y={-168} textAnchor="middle" fontFamily="Int" fontWeight={800} fontSize={12} fill="#fff">Бонусы за оплату ладонью</text>
+    <text x={0} y={-104} textAnchor="middle" fontFamily="Int" fontWeight={600} fontSize={11} fill="#777">Оплат ладонью по стране</text>
+    <text x={0} y={-58} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={27} fill="#111" transform={`translate(0,-70) scale(${1 + pulse * .12}) translate(0,70)`}>{fmt(n)}</text>
+    <text x={0} y={-20} textAnchor="middle" fontFamily="Int" fontWeight={600} fontSize={11} fill="#777">каждая 1 000 000-я —</text><text x={0} y={2} textAnchor="middle" fontFamily="Int" fontWeight={800} fontSize={13} fill={RED}>1 000 000 бонусов</text>
+    {bonus ? <g><rect x={-86} y={34} width={172} height={64} rx={14} fill="#2bb24c" /><text x={0} y={62} textAnchor="middle" fontFamily="Int" fontWeight={900} fontSize={16} fill="#fff">{bonus}</text><text x={0} y={84} textAnchor="middle" fontFamily="Int" fontWeight={600} fontSize={12} fill="#eaffea">зачислено на бонусы</text></g>
+      : <g><rect x={-86} y={38} width={172} height={10} rx={5} fill="#e2e2e6" /><rect x={-86} y={38} width={172 * (((n % 1e6) || 1e6) / 1e6)} height={10} rx={5} fill={RED} /><text x={0} y={72} textAnchor="middle" fontFamily="Int" fontWeight={700} fontSize={11} fill="#444">до приза: {fmt(1e6 - (n % 1e6))}</text></g>}
   </g><rect x={-30} y={-204} width={60} height={12} rx={6} fill="#111216" /></g>;
 
 // ── мелочи магазина ──
@@ -71,21 +71,36 @@ const Jar: React.FC<{ x: number; y: number; c: string; lid: string }> = ({ x, y,
 const Sack: React.FC<{ x: number; y: number; c: string; lab: string; w?: number }> = ({ x, y, c, lab, w = 64 }) => <g><path d={`M${x - w / 2},${y} Q${x - w / 2 - 6},${y - 50} ${x - w / 2 + 4},${y - 84} L${x + w / 2 - 4},${y - 84} Q${x + w / 2 + 6},${y - 50} ${x + w / 2},${y}Z`} fill={c} /><rect x={x - w / 2 + 8} y={y - 64} width={w - 16} height={30} rx={4} fill={lab} /><path d={`M${x - w / 2 + 4},${y - 84} L${x + w / 2 - 4},${y - 84}`} stroke="#000" strokeWidth={3} opacity={.25} /></g>;
 const Box: React.FC<{ x: number; y: number; w: number; h: number; c: string; c2: string }> = ({ x, y, w, h, c, c2 }) => <g><rect x={x} y={y - h} width={w} height={h} fill={c} /><rect x={x + 4} y={y - h * .65} width={w - 8} height={h * .3} fill={c2} /><rect x={x + w} y={y - h + 4} width={6} height={h - 4} fill="#000" opacity={.3} /></g>;
 const Tag: React.FC<{ x: number; y: number; p: string }> = ({ x, y, p }) => <g transform={`translate(${x},${y}) rotate(${(hash(x + y) - .5) * 8})`}><rect x={-30} y={-16} width={60} height={30} fill="#fffbe8" /><text x={0} y={6} textAnchor="middle" fontFamily="HandC" fontWeight={600} fontSize={22} fill="#1a3a8a">{p}</text></g>;
-// полки: каждая своя (бутылки, банки, крупы, коробки, пакеты) — v26 было «одинаковые коробочки рядами»
+// полки (2026-12-18 правка автора «нет разнообразия, плоско»): по фото павлодарских «магазинов у дома» — на каждой полке вперемешку
+// чай, макароны, консервы, крупы, чипсы, шоколад, бытовая химия, лотки яиц; у товаров блики и тени, ценники под каждой группой,
+// полка — с кромкой и тенью, задняя стенка темнеет к углам (объём).
+const Can: React.FC<{ x: number; y: number; c: string; c2: string }> = ({ x, y, c, c2 }) => <g><rect x={x - 17} y={y - 52} width={34} height={52} rx={4} fill={c} /><rect x={x - 17} y={y - 36} width={34} height={18} fill={c2} /><ellipse cx={x} cy={y - 52} rx={17} ry={4} fill="#c8ccd4" /><rect x={x - 13} y={y - 50} width={5} height={46} fill="#fff" opacity={.3} /><rect x={x + 9} y={y - 50} width={6} height={46} fill="#000" opacity={.2} /></g>;
+const Chips: React.FC<{ x: number; y: number; c: string; c2: string }> = ({ x, y, c, c2 }) => <g><path d={`M${x - 26},${y} L${x - 30},${y - 96} L${x - 22},${y - 104} L${x + 22},${y - 104} L${x + 30},${y - 96} L${x + 26},${y}Z`} fill={c} /><ellipse cx={x} cy={y - 56} rx={18} ry={14} fill={c2} /><rect x={x - 26} y={y - 100} width={52} height={8} fill="#000" opacity={.15} /><path d={`M${x - 20},${y - 90} L${x - 18},${y - 8}`} stroke="#fff" strokeWidth={4} opacity={.3} /></g>;
+const Tea: React.FC<{ x: number; y: number; c: string; c2: string }> = ({ x, y, c, c2 }) => <g><rect x={x - 28} y={y - 74} width={56} height={74} fill={c} /><rect x={x + 28} y={y - 70} width={10} height={70} fill={c} /><rect x={x + 28} y={y - 70} width={10} height={70} fill="#000" opacity={.3} /><circle cx={x} cy={y - 42} r={14} fill={c2} /><rect x={x - 22} y={y - 66} width={44} height={6} fill="#fff" opacity={.5} /></g>;
+const Pasta: React.FC<{ x: number; y: number }> = ({ x, y }) => <g><path d={`M${x - 22},${y} L${x - 24},${y - 110} Q${x},${y - 122} ${x + 24},${y - 110} L${x + 22},${y}Z`} fill="#f4f0e4" opacity={.9} />{Array.from({ length: 6 }, (_, i) => <line key={i} x1={x - 14 + i * 6} y1={y - 100} x2={x - 14 + i * 6} y2={y - 6} stroke="#e8c070" strokeWidth={3} />)}<rect x={x - 24} y={y - 60} width={48} height={22} fill="#2a5ab0" /></g>;
+const Eggs: React.FC<{ x: number; y: number }> = ({ x, y }) => <g><rect x={x - 50} y={y - 22} width={100} height={22} fill="#b8a888" />{Array.from({ length: 5 }, (_, i) => <ellipse key={i} cx={x - 40 + i * 20} cy={y - 26} rx={9} ry={11} fill="#f4e8d0" />)}<rect x={x - 50} y={y - 46} width={100} height={22} fill="#b8a888" opacity={.9} />{Array.from({ length: 5 }, (_, i) => <ellipse key={'b' + i} cx={x - 40 + i * 20} cy={y - 50} rx={9} ry={11} fill="#f0e0c4" />)}</g>;
+const Choc: React.FC<{ x: number; y: number; c: string }> = ({ x, y, c }) => <g>{Array.from({ length: 4 }, (_, i) => <g key={i}><rect x={x - 26} y={y - 18 - i * 18} width={52} height={16} rx={2} fill={c} /><rect x={x - 26} y={y - 14 - i * 18} width={20} height={8} fill="#f4e8c8" opacity={.8} /></g>)}</g>;
 const SHELF_Y = [330, 520, 710, 900, 1090];
 const ShopWall: React.FC<{ t: number }> = ({ t }) => { const out: React.ReactNode[] = [];
-  SHELF_Y.forEach((y, r) => { let x = 30; let i = 0;
-    while (x < 760) { const h = hash(r * 50 + i); const kind = (r + i) % 5; i++;
-      if (r === 0) { out.push(<Bot key={`${r}${i}`} x={x + 18} y={y} h={120 + h * 40} c={['#2a6a3a', '#8a2a2a', '#d8a020', '#2a4a8a', '#e8e8e0'][i % 5]} lab={['#f0e0a0', '#fff', '#1a1a1a', '#e85a2a', '#3a8a5a'][i % 5]} />); x += 46; }
-      else if (r === 1) { out.push(kind < 3 ? <Jar key={`${r}${i}`} x={x + 24} y={y} c={['#c84a2a', '#e8b040', '#6a8a2a'][kind]} lid={['#d8d8d0', '#c83a2a', '#2a5a2a'][kind]} /> : <Box key={`${r}${i}`} x={x} y={y} w={60} h={110} c={['#f0d8a0', '#2a6ab0'][kind - 3]} c2={['#c83a2a', '#f4f0e0'][kind - 3]} />); x += kind < 3 ? 54 : 70; }
-      else if (r === 2) { out.push(<Sack key={`${r}${i}`} x={x + 34} y={y} c={['#f0ece0', '#e8d8b0', '#d8e0f0'][i % 3]} lab={['#c8302a', '#2a7a3a', '#2a4aa0'][i % 3]} />); x += 72; }
-      else if (r === 3) { out.push(<Box key={`${r}${i}`} x={x} y={y} w={48 + h * 30} h={80 + h * 60} c={['#3a2a6a', '#e86a2a', '#f4e8c8', '#2a8a8a', '#a82a4a'][i % 5]} c2={['#f4d040', '#fff', '#c8302a', '#f4f0e0', '#f4c8a0'][i % 5]} />); x += 60 + h * 30; }
-      else { out.push(<Bot key={`${r}${i}`} x={x + 30} y={y} h={170} w={56} c={['#d8e8f0', '#e8f0e0', '#f0e0d0'][i % 3]} lab={['#2a6ab0', '#2a8a3a', '#d84a2a'][i % 3]} cap="#2a5aa0" />); x += 66; }
-    }
-    out.push(<rect key={'s' + r} x={0} y={y} width={790} height={16} fill="#8a6a4a" />, <rect key={'sl' + r} x={0} y={y + 16} width={790} height={8} fill="#000" opacity={.3} />);
-    out.push(<Tag key={'t' + r} x={90 + r * 130} y={y + 30} p={['450 ₸', '1 200', '690 ₸', '320 ₸', '280 ₸'][r]} />);
+  out.push(<defs key="d"><radialGradient id="shBack" cx=".45" cy=".4" r=".75"><stop offset="0" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".35" /></radialGradient>
+    <linearGradient id="shEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b08a5a" /><stop offset="1" stopColor="#6a4a2a" /></linearGradient></defs>);
+  out.push(<rect key="bk" x={0} y={200} width={800} height={920} fill="#d8c8a4" />);
+  const P = ['#c8302a', '#2a6ab0', '#e8b020', '#2a8a4a', '#7a2a7a', '#e86a2a', '#1a1a1a', '#f4f0e4'];
+  SHELF_Y.forEach((y, r) => { let x = 24, i = 0;
+    while (x < 760) { const h = hash(r * 50 + i), k = Math.floor(hash(r * 17 + i * 3) * 8), c = P[(r * 3 + i) % 8], c2 = P[(r * 5 + i * 3 + 2) % 8]; i++; let w = 56;
+      if (k === 0) { out.push(<Bot key={`${r}-${i}`} x={x + 18} y={y} h={110 + h * 60} c={c} lab={c2} />); w = 42; }
+      else if (k === 1) { out.push(<Jar key={`${r}-${i}`} x={x + 24} y={y} c={c} lid={c2} />); w = 52; }
+      else if (k === 2) { out.push(<Can key={`${r}-${i}a`} x={x + 18} y={y} c={c} c2={c2} />, <Can key={`${r}-${i}b`} x={x + 54} y={y} c={c} c2={c2} />); w = 76; }
+      else if (k === 3) { out.push(<Chips key={`${r}-${i}`} x={x + 32} y={y} c={c} c2={c2} />); w = 66; }
+      else if (k === 4) { out.push(<Tea key={`${r}-${i}`} x={x + 30} y={y} c={c} c2={c2} />); w = 72; }
+      else if (k === 5) { out.push(<Pasta key={`${r}-${i}`} x={x + 26} y={y} />); w = 54; }
+      else if (k === 6) { out.push(r % 2 ? <Eggs key={`${r}-${i}`} x={x + 52} y={y} /> : <Sack key={`${r}-${i}`} x={x + 34} y={y} c="#f0ece0" lab={c} />); w = r % 2 ? 106 : 72; }
+      else { out.push(<Choc key={`${r}-${i}`} x={x + 28} y={y} c={c} />); w = 60; }
+      if (i % 3 === 1) out.push(<Tag key={`t${r}-${i}`} x={x + 28} y={y + 30} p={['450', '1 200', '690', '320', '280', '540', '890', '160'][(r + i) % 8] + ' ₸'} />);
+      x += w + 6; }
+    out.push(<rect key={'s' + r} x={0} y={y} width={790} height={16} fill="url(#shEdge)" />, <rect key={'sh' + r} x={0} y={y} width={790} height={3} fill="#fff" opacity={.3} />, <rect key={'sl' + r} x={0} y={y + 16} width={790} height={14} fill="#000" opacity={.28} />);
   });
-  // подвешенные пакетики (семечки, сухарики) на ленте
+  out.push(<rect key="vig" x={0} y={200} width={800} height={920} fill="url(#shBack)" />);
   for (let i = 0; i < 6; i++) out.push(<g key={'hp' + i} transform={`translate(${70 + i * 42},${130}) rotate(${Math.sin(t * 2 + i) * 2})`}><rect x={-16} y={0} width={32} height={58} rx={4} fill={['#f4c020', '#d8302a', '#2a8a3a'][i % 3]} /><rect x={-12} y={14} width={24} height={16} fill="#fff" opacity={.6} /></g>);
   out.push(<rect key="hl" x={60} y={122} width={260} height={8} fill="#c8c0b0" />);
   return <g>{out}</g>; };
@@ -108,75 +123,66 @@ const ShopSet: React.FC<{ t: number; L: number; pu: number; fanA: number }> = ({
   <g transform="translate(470,160)"><rect x={-50} y={0} width={100} height={130} fill="#fff" /><rect x={-50} y={0} width={100} height={36} fill="#c8302a" /><text x={0} y={26} textAnchor="middle" fontFamily="Int" fontWeight={800} fontSize={18} fill="#fff">ЖЕЛТОҚСАН</text><text x={0} y={100} textAnchor="middle" fontFamily="Int" fontWeight={900} fontSize={52} fill="#222">17</text></g>
   <rect x={300} y={0} width={480} height={22} fill={L > .3 ? '#fff8e0' : '#3a3428'} /><rect x={300} y={0} width={480} height={700} fill="url(#shLamp)" opacity={L} />
 </g>;
-// прилавок: стеклянная витрина со сладостями, сверху весы с телефоном, стойка с резинками, аппараты
-const Counter: React.FC<{ t: number; L: number; n: number; st: PayState; scan: number; on: number; ties: number; pulse: number }> = ({ t, L, n, st, scan, on, ties, pulse }) => <g>
+// прилавок: стеклянная витрина, весы, телефон со счётчиком, аппараты; карточка «Резинки для волос» на крючке — много резинок,
+// купленные продавцом лежат кучкой у аппарата (он так уже давно); plus — «+1» летит от аппарата к телефону
+const Tie: React.FC<{ x: number; y: number; c: string; r?: number; rot?: number }> = ({ x, y, c, r = 14, rot = 0 }) => <g transform={`translate(${x},${y}) rotate(${rot}) scale(1,.8)`}><circle r={r} fill="none" stroke={c} strokeWidth={r * .5} /><circle r={r} fill="none" stroke="#fff" strokeWidth={r * .12} opacity={.35} strokeDasharray="3 5" /></g>;
+const TIE_C = ['#e85a9a', '#2a2a2a', '#5a8ae8', '#e8b040', '#9a5ae8', '#2aa87a', '#e84a3a', '#f4f0e4'];
+const Counter: React.FC<{ t: number; L: number; n: number; st: PayState; scan: number; on: number; ties: number; pulse: number; bought?: number; plus?: number }> = ({ t, L, n, st, scan, on, ties, pulse, bought = 0, plus = -1 }) => <g>
   <rect x={0} y={1270} width={1080} height={650} fill="#6a4a30" /><rect x={30} y={1300} width={1020} height={420} fill="#2a2220" />
-  {/* сладости в витрине */}{Array.from({ length: 22 }, (_, i) => <rect key={i} x={50 + (i % 11) * 92} y={1360 + Math.floor(i / 11) * 170} width={78} height={120} rx={6} fill={['#e8b040', '#c8302a', '#7a3a1a', '#f4e8d0', '#2a7a5a', '#d86aa0'][(i * 7) % 6]} />)}
+  {Array.from({ length: 22 }, (_, i) => <rect key={i} x={50 + (i % 11) * 92} y={1360 + Math.floor(i / 11) * 170} width={78} height={120} rx={6} fill={['#e8b040', '#c8302a', '#7a3a1a', '#f4e8d0', '#2a7a5a', '#d86aa0'][(i * 7) % 6]} />)}
   {Array.from({ length: 22 }, (_, i) => <rect key={'w' + i} x={58 + (i % 11) * 92} y={1380 + Math.floor(i / 11) * 170} width={62} height={30} fill="#fff" opacity={.5} />)}
   <rect x={30} y={1300} width={1020} height={420} fill="url(#shGlass)" /><path d="M60,1300 L200,1720" stroke="#fff" strokeWidth={14} opacity={.18} />
   <rect x={0} y={1240} width={1080} height={40} fill="#c8b8a0" /><rect x={0} y={1240} width={1080} height={8} fill="#fff" opacity={.4} />
-  {/* весы, к ним прислонён телефон со счётчиком */}
   <g transform="translate(170,1240)"><rect x={-110} y={-40} width={220} height={40} rx={8} fill="#d8dce0" /><rect x={-90} y={-58} width={180} height={18} rx={6} fill="#b8bcc0" /><rect x={-60} y={-30} width={70} height={20} fill="#1a2a1a" /><text x={-25} y={-15} textAnchor="middle" fontFamily="JBM" fontSize={16} fill="#5aff7a" opacity={L}>0.000</text></g>
-  <CounterPhone x={190} y={1110} s={.42} n={n} rot={-12} glow={1} pulse={pulse} />
-  {/* тетрадь «долгов» */}<g transform="translate(330,1236) skewX(-20)"><rect x={-60} y={-14} width={120} height={14} fill="#2a5ab0" /><rect x={-56} y={-18} width={112} height={6} fill="#f4f0e6" /></g>
-  <PalmPay x={762} y={1150} s={.62} st={st} t={t} on={on} scan={scan} />
+  <CounterPhone x={200} y={1090} s={.5} n={n} rot={-10} glow={1} pulse={pulse} />
+  <PalmPay x={720} y={1150} s={.62} st={st} t={t} on={on} scan={scan} />
   <SmartPos x={1010} y={1095} s={.62} on={on * (st === 'off' ? 0 : 1)} />
-  {/* стойка с резинками на картонке: ties — сколько осталось */}
-  <g transform="translate(905,1010)"><rect x={-6} y={0} width={12} height={230} fill="#8a8a8a" /><rect x={-62} y={-10} width={124} height={170} rx={6} fill="#f4ecd8" /><text x={0} y={14} textAnchor="middle" fontFamily="Int" fontWeight={800} fontSize={16} fill="#c8302a">30 ₸</text>
-    {Array.from({ length: 6 }, (_, i) => i < ties ? <circle key={i} cx={-30 + (i % 3) * 30} cy={50 + Math.floor(i / 3) * 50} r={14} fill="none" stroke={['#e85a9a', '#2a2a2a', '#5a8ae8', '#e8b040', '#9a5ae8', '#2aa87a'][i]} strokeWidth={7} /> : null)}</g>
+  {/* купленные резинки — кучка у аппарата */}{Array.from({ length: 9 + bought }, (_, i) => <Tie key={'b' + i} x={540 + (hash(i + 5) - .5) * 120} y={1232 - hash(i + 9) * 14 - (i > 8 ? 6 : 0)} c={TIE_C[i % 8]} r={13} rot={hash(i) * 180} />)}
+  {/* карточка на стойке: «Резинки для волос 30 ₸», резинки рядами */}
+  <g transform="translate(880,860)"><rect x={-4} y={0} width={8} height={380} fill="#8a8a8a" /><rect x={-26} y={-6} width={52} height={10} rx={4} fill="#aaa" />
+    <rect x={-84} y={0} width={168} height={260} rx={8} fill="#f4ecd8" /><rect x={-84} y={0} width={168} height={44} rx={8} fill="#e85a9a" />
+    <text x={0} y={20} textAnchor="middle" fontFamily="Int" fontWeight={800} fontSize={13} fill="#fff">РЕЗИНКИ ДЛЯ ВОЛОС</text><text x={0} y={38} textAnchor="middle" fontFamily="Int" fontWeight={900} fontSize={15} fill="#fff">30 ₸</text>
+    {Array.from({ length: 20 }, (_, i) => i < ties ? <Tie key={i} x={-60 + (i % 5) * 30} y={72 + Math.floor(i / 5) * 46} c={TIE_C[i % 8]} r={12} /> : <circle key={i} cx={-60 + (i % 5) * 30} cy={72 + Math.floor(i / 5) * 46} r={3} fill="#bbb" />)}</g>
+  {/* «+1» от аппарата к телефону */}{plus >= 0 && plus <= 1 && (() => { const x = lerp(700, 220, plus), y = lerp(1040, 960, plus) - Math.sin(plus * Math.PI) * 160;
+    return <g transform={`translate(${x},${y}) scale(${1 + Math.sin(plus * Math.PI) * .3})`} opacity={plus < .85 ? 1 : (1 - plus) / .15}><circle r={46} fill="#2bb24c" /><text y={15} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={42} fill="#fff">+1</text></g>; })()}
 </g>;
 
-// ── ШЫМКЕНТ: 10 с — общий → счётчик → раз → два → «Моя» → студия миллионера, ладонь в слоу-мо → затухание → «на ладони» → «Только наличные!» ──
-export const SH = { A: 0, B: 1.0, C: 1.6, D: 2.6, E: 3.3, F: 3.9, G: 5.1, H: 5.7, I: 6.9, END: 8.4 }; // ужато (резать блок городов)
-export const SHOP2_OFF = SH.G + .3; // когда свет гаснет (для мини-карты)
+// ── ПАВЛОДАР (2026-12-18 по правкам автора): без бумаги и без покупателя; продавец сам платит ладонью за резинки и «накручивает»
+// счётчик: каждый раз видно «+1» на телефоне. Третья оплата — на общем плане, свет гаснет под ладонью; потом его лицо крупно.
+export const SH = { A: 0, B: 1.0, C: 1.6, D: 2.6, F: 3.6, G: 4.35, H: 4.9, END: 6.9 };
+export const SHOP2_OFF = SH.G; // когда свет гаснет (для мини-карты)
 export const KzShop2: React.FC<ShotP> = ({ t }) => { const c = SH;
-  const n = t < c.C + .75 ? 13999997 : t < c.D + .45 ? 13999998 : 13999999; const pulse = Math.max(0, 1 - Math.abs(t - (c.C + .8)) * 6, 1 - Math.abs(t - (c.D + .5)) * 6);
-  const L = t < c.G ? 1 : 1 - ease(t, c.G, c.G + .7); const pu = ease(t, c.F, c.F + .5) * (1 - ease(t, c.G, c.G + .6)); const fanA = t < c.G ? t * 900 : c.G * 900 + (1 - Math.exp(-(t - c.G) * 2)) * 260;
-  const ties = t < c.C + .3 ? 3 : t < c.D + .2 ? 2 : 1;
-  // что на экране аппарата
+  const P1 = c.C + .65, P2 = c.D + .55; // моменты оплаты (ладонь у сканера)
+  const n = t < P1 + .45 ? 13999997 : t < P2 + .45 ? 13999998 : 13999999; const pulse = Math.max(0, 1 - Math.abs(t - (P1 + .5)) * 6, 1 - Math.abs(t - (P2 + .5)) * 6);
+  const plus = t > P1 && t < P1 + .55 ? (t - P1) / .5 : t > P2 && t < P2 + .55 ? (t - P2) / .5 : -1;
+  const L = t < c.G ? 1 : t < c.G + .2 ? (Math.floor(t * 30) % 2 ? .5 : 0) : 0; const fanA = t < c.G ? t * 900 : c.G * 900 + (1 - Math.exp(-(t - c.G) * 2)) * 260;
+  const ties = t < c.C + .3 ? 14 : t < c.D + .3 ? 13 : t < c.F + .2 ? 12 : 11, bought = t < c.C + .6 ? 0 : t < c.D + .6 ? 1 : 2;
   const pay = (a: number): [PayState, number] => { const k = t - a; return k < .2 ? ['sum', 0] : k < .55 ? ['scan', (k - .2) / .35] : ['ok', 1]; };
-  let st: PayState = 'idle', scan = 0; if (t >= c.C && t < c.D) [st, scan] = pay(c.C + .2); else if (t >= c.D && t < c.E) [st, scan] = pay(c.D + .1); else if (t >= c.F) { st = 'scan'; scan = .9; }
-  const on = t < c.G + .5 ? 1 : t < c.G + .75 ? (Math.floor(t * 30) % 2 ? .4 : 0) : 0; if (t >= c.G + .75) st = 'off';
-  const sh = t < c.B ? 'A' : t < c.C ? 'B' : t < c.E ? 'C' : t < c.F ? 'E' : t < c.H ? 'F' : t < c.I ? 'H' : 'I';
+  let st: PayState = 'idle', scan = 0; if (t >= c.C && t < c.D) [st, scan] = pay(c.C + .1); else if (t >= c.D && t < c.F) [st, scan] = pay(c.D + .0); else if (t >= c.F) { st = 'scan'; scan = clamp((t - c.F - .3) / .6) * .95; }
+  const on = t < c.G ? 1 : t < c.G + .2 ? (Math.floor(t * 30) % 2 ? .4 : 0) : 0; if (t >= c.G + .2) st = 'off';
+  const sh = t < c.B ? 'A' : t < c.C ? 'B' : t < c.H ? 'C' : 'H';
   const dark = lerp(.1, .85, 1 - L);
-  // продавец: Fig за прилавком (ноги за витриной)
-  const seller = (arms: any, expr: string, look: [number, number], hx = 0) => <Fig who="shopk" x={540} y={1942} s={1.35} /* локально: экран = (540 + x·1.35, 592 + y·1.35); прилавок 1240 = y 480 (пояс) */ t={t} yaw={0} seed={161} dark={dark} expr={expr} look={look} hx={hx} arms={arms} noTorch />;
-  const REST = { hand: [-170, 470], pose: 'relaxed', view: 'back', hint: [-1, .4] }; // левая (дальняя от аппаратов) лежит на прилавке
-  const fan = [REST, { hand: [150, -40 + Math.sin(t * 14) * 22], pose: 'fist', item: 'paper', hint: [1, .7] }];
-  const grabPay = (a: number) => { const k = t - a; /* к стойке за резинкой → к сканеру ладонью */ const g = ease(k, 0, .3), p = ease(k, .35, .6);
-    return [REST, { hand: [lerp(lerp(150, 268, g), 200, p), lerp(lerp(440, 345, g), 398, p)], pose: p > .5 ? 'open_palm' : 'pinch', view: p > .5 ? 'back' : undefined, hint: [1, .6] }]; };
-  const purple = <rect width={1080} height={1920} fill="#3a1a7a" opacity={pu * .55} style={{ mixBlendMode: 'multiply' } as any} />;
-  const spots = pu > 0 && <g opacity={pu}>{[-1, 1].map(k => <path key={k} d={`M${540 + k * 420},0 L${540 + k * 120},1920 L${540 + k * 330},1920Z`} fill="#b48aff" opacity={.18} style={{ mixBlendMode: 'screen' } as any} />)}</g>;
-  return <KShot t={t} id={'shop2' + sh} hh={1.3}>
-    {(sh === 'A' || sh === 'C' || sh === 'H' || sh === 'I') && (() => {
-      const z = sh === 'A' ? lerp(1, 1.06, t / c.B) : sh === 'C' ? 1.35 + (t - c.C) * .04 : sh === 'H' ? 1.3 : 1.15; const fx = sh === 'C' ? 700 : 540, fy = sh === 'C' ? 1000 : 960;
-      const arms = sh === 'A' ? fan : sh === 'C' ? (t < c.D ? grabPay(c.C) : grabPay(c.D - .1)) : sh === 'H' ? [REST, { hand: [110, 250], pose: 'pinch', hint: [1, .7] }] : [REST, { hand: [180, 470], pose: 'fist', view: 'back', hint: [1, .4] }];
-      const expr = sh === 'A' ? 'neutral' : sh === 'C' ? 'focus' : sh === 'H' ? 'sad' : 'annoyed'; const look: [number, number] = sh === 'A' ? [-.5, .5] : sh === 'C' ? [.4, .6] : sh === 'H' ? [-.2, -.1] : [.6, -.1];
+  const seller = (arms: any, expr: string, look: [number, number]) => <Fig who="shopk" x={540} y={1942} s={1.35} t={t} yaw={0} seed={161} dark={dark} expr={expr} look={look} arms={arms} noTorch />;
+  const REST = { hand: [-170, 470], pose: 'relaxed', view: 'back', hint: [-1, .4] };
+  // берёт резинку с карточки (справа, x≈880) → ладонь к сканеру (x≈760)
+  const grabPay = (a: number) => { const k = t - a; const g = ease(k, 0, .28), p = ease(k, .32, .55), back = ease(k, .8, 1.0);
+    return [REST, { hand: [lerp(lerp(lerp(120, 250, g), 165, p), 120, back), lerp(lerp(lerp(470, 300, g), 400, p), 470, back)], pose: p > .5 && back < .5 ? 'open_palm' : 'pinch', view: p > .5 ? 'back' : undefined, hint: [1, .6] }]; };
+  const arms = sh === 'A' ? [{ hand: [-40, 330], pose: 'phone_grip', item: 'phone', hint: [-1, .6] }, { hand: [150, 470], pose: 'relaxed', view: 'back', hint: [1, .4] }]
+    : t < c.D ? grabPay(c.C) : t < c.F ? grabPay(c.D - .1) : (() => { const k = ease(t, c.F, c.F + .4); return [REST, { hand: [lerp(120, 165, k), lerp(470, 400, k)], pose: 'open_palm', view: 'back', hint: [1, .6] }]; })();
+  const expr = sh === 'A' ? 'focus' : t < c.F ? 'grin' : t < c.G + .1 ? 'focus' : 'shock'; const look: [number, number] = sh === 'A' ? [-.2, .7] : [.5, .5];
+  return <KShot t={t} id={'shop2' + sh} hh={1.2}>
+    {(sh === 'A' || sh === 'C') && (() => { const z = sh === 'A' ? lerp(1, 1.05, t / c.B) : 1.1 + (t - c.C) * .015; const fx = 540, fy = 1000;
       return <g transform={`translate(${fx},${fy}) scale(${z}) translate(${-fx},${-fy})`}>
-        <ShopSet t={t} L={L} pu={pu} fanA={fanA} />{seller(arms, expr, look)}<Counter t={t} L={L} n={n} st={st} scan={scan} on={on} ties={ties} pulse={pulse} />
-        {/* рука, которая платит/берёт резинку, — ПЕРЕД аппаратом и стойкой (вторая отрисовка того же продавца, только над прилавком справа) */}
-        {sh === 'C' && <g><defs><clipPath id="shHand"><rect x={706} y={880} width={374} height={360} /></clipPath></defs><g clipPath="url(#shHand)">{seller(arms, expr, look)}</g></g>}
-        {sh === 'H' && <circle cx={190} cy={1110} r={260} fill="url(#kGl)" opacity={.35} style={{ mixBlendMode: 'screen' } as any} />}
-        {/* дверь с покупателем: фонарик бьёт в камеру */}
-        {sh === 'I' && <g><rect x={0} y={1270} width={1080} height={650} fill="#000" opacity={.3} /></g>}
+        <ShopSet t={t} L={L} pu={0} fanA={fanA} />{seller(arms, expr, look)}<Counter t={t} L={L} n={n} st={st} scan={scan} on={on} ties={ties} pulse={pulse} bought={bought} plus={plus} />
+        {sh === 'C' && <g><defs><clipPath id="shHand"><rect x={640} y={860} width={440} height={380} /></clipPath></defs><g clipPath="url(#shHand)">{seller(arms, expr, look)}</g></g>}
+        {L < 1 && <rect x={-200} y={-200} width={1480} height={2400} fill="#04050a" opacity={.78 * (1 - L)} />}
+        {L < 1 && <circle cx={200} cy={1090} r={170} fill="#cfe0ff" opacity={.12} style={{ filter: 'blur(26px)', mixBlendMode: 'screen' } as any} />}
       </g>; })()}
-    {(sh === 'H' || sh === 'I') && <rect width={1080} height={1920} fill="#05060c" opacity={sh === 'H' ? .62 : .66} />}
-    {sh === 'H' && <circle cx={260} cy={1030} r={300} fill="#cfe0ff" opacity={.14} style={{ filter: 'blur(30px)', mixBlendMode: 'screen' } as any} />}
-    {sh === 'I' && <g>{/* покупатель в дверях — силуэт с фонарём, луч в лицо продавцу */}
-      <path d="M140,820 L540,760 L560,1100 L160,1180Z" fill="#fff6dc" opacity={.12} style={{ filter: 'blur(14px)' } as any} />
-      <Fig who="c3" x={90} y={1950} s={.95} t={t} yaw={30} seed={163} dark={.85} look={[.6, 0]} expr="neutral" arms={[{ hand: [-90, 545], pose: 'relaxed' }, { hand: [190, 150], pose: 'phone_grip', item: 'phone', hint: [1, .5] }]} noTorch />
-      <circle cx={260} cy={960} r={60} fill="#fffbe8" opacity={.85} style={{ filter: 'blur(12px)' } as any} /></g>}
-    {sh === 'B' && <g>{/* вставка: экран телефона со счётчиком */}<rect width={1080} height={1920} fill="#2a2218" /><rect width={1080} height={1920} fill="url(#shLamp)" opacity={.4} />
+    {sh === 'B' && <g><rect width={1080} height={1920} fill="#2a2218" /><rect width={1080} height={1920} fill="url(#shLamp)" opacity={.4} />
       <CounterPhone x={540} y={980} s={2.6} n={n} rot={-4 + (t - c.B) * 2} /></g>}
-    {sh === 'E' && <g>{/* крупно: глаза продавца в свете экрана */}<ShopSet t={t} L={L} pu={0} fanA={fanA} /><rect width={1080} height={1920} fill="#000" opacity={.4} />
-      <Fig who="shopk" x={540} y={3500} s={2.7} t={t} yaw={0} seed={161} dark={.35} expr="focus" look={[.15, .55]} hx={.05} noTorch talk={t > c.E + .1 && t < c.E + .5} />
-      <rect x={0} y={1350} width={1080} height={570} fill="#fff" opacity={.08} style={{ mixBlendMode: 'screen' } as any} /></g>}
-    {sh === 'F' && (() => { /* «студия миллионера»: слоу-мо, ладонь плывёт к сканеру, на ладони сетка; потом всё гаснет */ const k = ease(t, c.F, c.G + .1); const Ls = LOOKS.shopk;
-      return <g><rect width={1080} height={1920} fill="#1a1028" /><g transform={`translate(540,1180) scale(${2.3 + (t - c.F) * .06}) translate(-752,-1150)`}><Counter t={t} L={L} n={n} st={st} scan={scan} on={on} ties={1} pulse={0} /></g>
-        <g transform={`translate(${lerp(900, 820, k)},${lerp(420, 1060, k)})`}><CloseArm a={[620, -900]} w={[0, 0]} r={150} cuff={.42} sleeve={Ls.top} skin={Ls.skin} pose="open_palm" view="palm" flip={-1} lt={lightOf({ dark: .35 })} id="sh2p" /></g>
-        {t < c.G + .5 && <g transform={`translate(${lerp(900, 820, k) - 154},${lerp(420, 1060, k) + 120})`} opacity={.55 + .3 * Math.sin(t * 20)}>{Array.from({ length: 7 }, (_, i) => <line key={'h' + i} x1={-120} y1={-110 + i * 34} x2={110} y2={-110 + i * 34} stroke="#7ac8ff" strokeWidth={3} />)}{Array.from({ length: 7 }, (_, i) => <line key={'v' + i} x1={-110 + i * 34} y1={-120} x2={-110 + i * 34} y2={110} stroke="#7ac8ff" strokeWidth={3} />)}</g>}
-        {purple}{spots}<rect width={1080} height={1920} fill="#000" opacity={(1 - L) * .55} /></g>; })()}
-    {(sh === 'A' || sh === 'C') && <>{purple}{spots}</>}
+    {sh === 'H' && <g>{/* его реакция крупно: в темноте, снизу свет экрана телефона */}<rect width={1080} height={1920} fill="#05060c" />
+      <ellipse cx={540} cy={1500} rx={520} ry={700} fill="#cfe0ff" opacity={.12} style={{ filter: 'blur(40px)' } as any} />
+      <Fig who="shopk" x={540} y={3650} s={3.0} t={t} yaw={0} seed={161} dark={.5} expr={t < c.H + .9 ? 'shock' : 'sad'} look={[.05, t < c.H + .9 ? -.1 : .5]} noTorch talk={false} /></g>}
   </KShot>; };
 
 // ── ПАВЛОДАР 19:53: апа платит ладонью за хлеб → 14 000 000-я оплата → «+1 000 000 бонусов» (разбор §12.3, вариант А) ──

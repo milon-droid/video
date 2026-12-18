@@ -1,6 +1,7 @@
 import { TagVar, TagVar2 } from './s2/flat/open';
 import React from "react";
 import { Composition, Still } from "remotion";
+import { PhA, PhB, PhD } from "./s2/PhonesTest";
 import { Ep1Native } from "./ep1/Ep1";
 import { CharTest } from "./CharTest";
 import { EmoTest, EMO_FRAMES } from "./s1/EmoTest";
@@ -61,6 +62,9 @@ export const RemotionRoot: React.FC = () => (<>
   <Composition id="HandsB" component={HandsB} durationInFrames={30} fps={30} width={1080} height={1920} />
   <Composition id="EmoTest" component={EmoTest} durationInFrames={EMO_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="EmoTest-720" component={EmoTest} durationInFrames={EMO_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="PhA" component={PhA} durationInFrames={40} fps={30} width={1080} height={1920} />
+  <Composition id="PhB" component={PhB} durationInFrames={40} fps={30} width={1080} height={1920} />
+  <Composition id="PhD" component={PhD} durationInFrames={40} fps={30} width={1080} height={1920} />
   <Composition id="S2" component={S2} durationInFrames={S2_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="S2-720" component={S2} durationInFrames={S2_FRAMES} fps={30} width={720} height={1280} />
   <Composition id="S2Reel" component={Reel} durationInFrames={REEL_FRAMES} fps={30} width={720} height={1280} />
