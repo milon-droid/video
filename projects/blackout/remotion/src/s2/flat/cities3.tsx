@@ -160,7 +160,7 @@ export const KzShop2: React.FC<ShotP> = ({ t }) => { const c = SH;
   const on = t < c.G ? 1 : t < c.G + .2 ? (Math.floor(t * 30) % 2 ? .4 : 0) : 0; if (t >= c.G + .2) st = 'off';
   const sh = t < c.B ? 'A' : t < c.C ? 'B' : t < c.H ? 'C' : 'H';
   const dark = lerp(.1, .85, 1 - L);
-  const seller = (arms: any, expr: string, look: [number, number]) => <Fig who="shopk" x={540} y={1942} s={1.35} t={t} yaw={0} seed={161} dark={dark} expr={expr} look={look} arms={arms} noTorch />;
+  const seller = (arms: any, expr: string, look: [number, number]) => <Fig who="shopw" x={540} y={1942} s={1.35} t={t} yaw={0} seed={161} dark={dark} expr={expr} look={look} arms={arms} noTorch />;
   const REST = { hand: [-170, 470], pose: 'relaxed', view: 'back', hint: [-1, .4] };
   // берёт резинку с карточки (справа, x≈880) → ладонь к сканеру (x≈760)
   const grabPay = (a: number) => { const k = t - a; const g = ease(k, 0, .28), p = ease(k, .32, .55), back = ease(k, .8, 1.0);
@@ -184,7 +184,7 @@ export const KzShop2: React.FC<ShotP> = ({ t }) => { const c = SH;
     {sh === 'H' && <g>{/* его реакция крупно: в темноте, снизу свет экрана телефона; за ним — тёмные полки в расфокусе */}<rect width={1080} height={1920} fill="#05060c" />
       <g style={{ filter: 'blur(10px) brightness(.32) saturate(.6)' } as any} transform="translate(540,600) scale(1.7) translate(-540,-600)"><ShopSet t={t} L={1} pu={0} fanA={SH.G * 900} /></g>
       <ellipse cx={540} cy={1500} rx={520} ry={700} fill="#cfe0ff" opacity={.12} style={{ filter: 'blur(40px)' } as any} />
-      <Fig who="shopk" x={540} y={3650} s={3.0} t={t} yaw={0} seed={161} dark={.5} expr={t < c.H + .9 ? 'shock' : 'sad'} look={[.05, t < c.H + .9 ? -.1 : .5]} noTorch talk={false} /></g>}
+      <Fig who="shopw" x={540} y={3650} s={3.0} t={t} yaw={0} seed={161} dark={.5} expr={t < c.H + .9 ? 'shock' : 'sad'} look={[.05, t < c.H + .9 ? -.1 : .5]} noTorch talk={false} /></g>}
   </KShot>; };
 
 // ── ПАВЛОДАР 19:53: апа платит ладонью за хлеб → 14 000 000-я оплата → «+1 000 000 бонусов» (разбор §12.3, вариант А) ──

@@ -429,37 +429,43 @@ export const KzWest: React.FC<ShotP> = ({ t }) => { const fr = Math.floor(t * 30
   return <AbsoluteFill style={{ background: '#0c0c0e' }}><svg viewBox="0 0 1080 1920" width="100%" height="100%">
     <defs><filter id="kzn" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves={2} seed={fr % 97} /><feColorMatrix type="saturate" values="0" /><feComponentTransfer><feFuncA type="linear" slope="1" /></feComponentTransfer></filter>
       <linearGradient id="kzv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#000" stopOpacity={.6} /><stop offset=".5" stopColor="#000" stopOpacity={0} /><stop offset="1" stopColor="#000" stopOpacity={.7} /></linearGradient></defs>
-    {/* 18.12 «заполнение»: ночной Атырау без света под помехами — река Урал, пешеходный мост, мечеть, дома с тёмными окнами,
-        нефтезавод: факел горит (газ, не электричество) */}
-    <g>
-      <rect width={1080} height={1920} fill="#0e1220" /><rect x={0} y={0} width={1080} height={1150} fill="#141a2c" />
-      {Array.from({ length: 70 }, (_, i) => <circle key={i} cx={hash(i) * 1080} cy={hash(i + 50) * 900} r={1 + hash(i + 9) * 1.6} fill="#dfe6ff" opacity={.5} />)}
-      {/* нефтезавод справа: колонны, трубы, факел */}
-      {[[820, 760, 40], [880, 700, 30], [930, 800, 48], [1000, 740, 26]].map(([x, y, w], i) => <g key={'rf' + i}><rect x={x} y={y} width={w} height={1150 - y} fill="#0a0d16" />{Array.from({ length: 6 }, (_, k) => <rect key={k} x={x - 4} y={y + 40 + k * 60} width={w + 8} height={5} fill="#141a28" />)}</g>)}
-      <rect x={1040} y={520} width={14} height={630} fill="#0a0d16" />
-      <g transform="translate(1047,520)"><ellipse cx={0} cy={-30} rx={60} ry={80} fill="#ff8a2a" opacity={.12} />
-        <path d={`M-12,0 Q-22,${-40 - Math.sin(t * 13) * 8} 0,${-78 - Math.sin(t * 9) * 12} Q22,${-40 - Math.cos(t * 11) * 8} 12,0Z`} fill="#ff9a3a" /><path d={`M-6,0 Q-10,-24 0,${-44 - Math.sin(t * 15) * 6} Q10,-24 6,0Z`} fill="#ffe08a" /></g>
-      {/* мечеть: купол и два минарета */}
-      <g transform="translate(560,1150)"><rect x={-110} y={-120} width={220} height={120} fill="#0c1020" /><path d="M-80,-120 Q0,-250 80,-120Z" fill="#0c1020" /><line x1={0} y1={-246} x2={0} y2={-280} stroke="#0c1020" strokeWidth={5} /><path d="M-6,-286 a7,7 0 1 0 8,-2" stroke="#3a4462" strokeWidth={3} fill="none" />
-        {[-150, 150].map(x => <g key={x}><rect x={x - 12} y={-330} width={24} height={330} fill="#0c1020" /><path d={`M${x - 14},-330 L${x},-372 L${x + 14},-330Z`} fill="#0c1020" /><rect x={x - 18} y={-250} width={36} height={8} fill="#0c1020" /></g>)}
-        <path d="M-70,-130 Q0,-238 70,-130" stroke="#3a4462" strokeWidth={2} fill="none" opacity={.6} /></g>
-      {/* дома слева: тёмные окна */}
-      {[[0, 880, 120], [130, 960, 100], [240, 900, 130], [700, 980, 100]].map(([x, y, w], i) => <g key={'hs' + i}><rect x={x} y={y} width={w} height={1150 - y} fill="#0b0f1c" />
-        {Array.from({ length: Math.floor((1150 - y) / 34) * 4 }, (_, k) => <rect key={k} x={x + 10 + (k % 4) * (w - 20) / 4} y={y + 14 + Math.floor(k / 4) * 34} width={(w - 20) / 4 - 8} height={18} fill="#05070e" />)}</g>)}
-      {/* река Урал и пешеходный мост через неё */}
-      <rect x={0} y={1150} width={1080} height={300} fill="#0a0e1a" />{Array.from({ length: 14 }, (_, i) => <line key={'rv' + i} x1={hash(i) * 1000} y1={1180 + i * 18} x2={hash(i) * 1000 + 60 + hash(i + 4) * 80} y2={1180 + i * 18} stroke="#2a3456" strokeWidth={2} opacity={.6} />)}
-      <path d="M1047,1190 L1047,1430" stroke="#ff9a3a" strokeWidth={10} opacity={.12} />
-      <g><path d="M-20,1250 Q540,1060 1100,1250" stroke="#1a2036" strokeWidth={10} fill="none" /><path d="M-20,1260 L1100,1260" stroke="#1a2036" strokeWidth={12} />
-        {Array.from({ length: 22 }, (_, i) => { const x = -20 + i * 53; const yy = 1250 - Math.sin(((x + 20) / 1120) * Math.PI) * 140; return <line key={i} x1={x} y1={yy} x2={x} y2={1260} stroke="#1a2036" strokeWidth={3} />; })}
-        {[200, 540, 880].map(x => <rect key={x} x={x - 10} y={1260} width={20} height={170} fill="#121828" />)}</g>
-      <rect x={0} y={1430} width={1080} height={490} fill="#080a12" />
+    {/* 18.12: ночной Атырау без света — по фото набережной Урала 2024 г. (zakon.kz, после паводка) и 2019 г. (weproject.media):
+        вид вдоль набережной — плитка, белый парапет, кованые перила, чёрные фонари (не горят), тополя с побелёнными стволами;
+        через Урал — Центральный мост на парных опорах, дальше — висячий пешеходный мост с П-образными пилонами */}
+    <g style={{ filter: 'brightness(2.1) contrast(1.15)' } as any}>
+      <rect width={1080} height={1920} fill="#0e1322" /><rect x={0} y={0} width={1080} height={1000} fill="#151b2e" />
+      <circle cx={820} cy={300} r={120} fill="#9ab0e8" opacity={.08} /><circle cx={820} cy={300} r={38} fill="#c8d0e4" />{Array.from({ length: 60 }, (_, i) => <circle key={i} cx={hash(i) * 1080} cy={hash(i + 50) * 760} r={1 + hash(i + 9) * 1.5} fill="#dfe6ff" opacity={.45} />)}
+      {/* дальний берег: дома с тёмными окнами */}
+      {[[0, 930, 110], [120, 950, 90], [220, 920, 70], [600, 945, 80], [700, 925, 60]].map(([x, y, w], i) => <g key={'hb' + i}><rect x={x} y={y} width={w} height={1000 - y} fill="#0c1120" />
+        {Array.from({ length: Math.floor((1000 - y) / 20) * 4 }, (_, k) => <rect key={k} x={x + 6 + (k % 4) * (w - 12) / 4} y={y + 8 + Math.floor(k / 4) * 20} width={(w - 12) / 4 - 5} height={10} fill="#060912" />)}</g>)}
+      {/* висячий пешеходный мост — вдали */}
+      <g transform="translate(60,0)">{[[120, 860], [520, 860]].map(([x, y], i) => <g key={i}><rect x={x - 12} y={y} width={6} height={140} fill="#1e4a52" /><rect x={x + 6} y={y} width={6} height={140} fill="#173c44" /><rect x={x - 14} y={y - 3} width={28} height={7} fill="#1e4a52" /></g>)}
+        <path d="M-80,990 Q20,975 117,860 Q320,1010 523,860 Q620,975 720,990" stroke="#2a4a52" strokeWidth={2.4} fill="none" />
+        {Array.from({ length: 18 }, (_, i) => { const x = 130 + i * 22; const k = (x - 120) / 400; return <line key={i} x1={x} y1={860 + 4 * 75 * k * (1 - k) * 1.6} x2={x} y2={990} stroke="#24404a" strokeWidth={1} />; })}
+        <rect x={-80} y={988} width={800} height={5} fill="#1c3038" /></g>
+      {/* Центральный мост — ближе: балочный, на парных опорах, с перилами и фонарями */}
+      <g><path d="M-40,960 L1120,900 L1120,940 L-40,1000Z" fill="#1a2030" /><path d="M-40,1000 L1120,940 L1120,952 L-40,1012Z" fill="#0e121c" />
+        {Array.from({ length: 30 }, (_, i) => <line key={i} x1={-40 + i * 40} y1={960 - i * 2.07} x2={-40 + i * 40} y2={946 - i * 2.07} stroke="#2a3244" strokeWidth={2} />)}<path d="M-40,946 L1120,884" stroke="#2a3244" strokeWidth={2} />
+        {[80, 330, 580, 830].map((x, i) => { const y = 1004 - x * .052; return <g key={i}><rect x={x - 22} y={y} width={14} height={1080 - y} fill="#141a26" /><rect x={x + 8} y={y} width={14} height={1080 - y} fill="#10151f" /><rect x={x - 26} y={y} width={52} height={10} fill="#1a2030" /></g>; })}
+        {[200, 520, 840].map((x, i) => { const y = 950 - x * .052; return <g key={'bl' + i}><line x1={x} y1={y} x2={x} y2={y - 46} stroke="#2a3244" strokeWidth={3} /><circle cx={x} cy={y - 48} r={4} fill="#2a3244" /></g>; })}</g>
+      {/* Урал */}
+      <path d="M0,1000 L1080,940 L1080,1120 L560,1920 L0,1920Z" fill="#0a0f1c" />
+      {Array.from({ length: 22 }, (_, i) => { const y = 1030 + i * 38, w = 40 + hash(i + 4) * 90; return <line key={'rv' + i} x1={hash(i) * (560 - i * 20)} y1={y} x2={hash(i) * (560 - i * 20) + w} y2={y} stroke="#2a3456" strokeWidth={2} opacity={.5} />; })}
+      {/* набережная в перспективу: плитка, парапет, кованые перила, фонари, тополя */}
+      <path d="M1080,1060 L1080,1920 L520,1920 L860,1060Z" fill="#1a1c22" />
+      {Array.from({ length: 14 }, (_, i) => { const k = i / 13; const y = 1060 + Math.pow(k, 1.6) * 860; const xl = 860 - (860 - 520) * Math.pow(k, 1.6); return <line key={'pt' + i} x1={xl} y1={y} x2={1080} y2={y} stroke="#24262e" strokeWidth={2} />; })}
+      <path d="M860,1060 L520,1920 L470,1920 L850,1060Z" fill="#c8c4b8" opacity={.32} />{/* белый парапет */}
+      <path d="M850,1040 L470,1820" stroke="#1a1e2a" strokeWidth={5} />{Array.from({ length: 26 }, (_, i) => { const k = Math.pow(i / 25, 1.5); const x = 850 - 380 * k, y = 1040 + 780 * k; const h = 22 + 90 * k; return <g key={'rl' + i}><line x1={x} y1={y} x2={x} y2={y + h} stroke="#1a1e2a" strokeWidth={1.5 + 3 * k} />{i % 2 === 0 && <circle cx={x - 6 * k} cy={y + h * .5} r={2 + 6 * k} fill="none" stroke="#1a1e2a" strokeWidth={1 + 2 * k} />}</g>; })}
+      {[0, .22, .5, .9].map((k, i) => { const x = 880 - 320 * k, y = 1080 + 760 * k, h = 90 + 520 * k; return <g key={'lp' + i}><rect x={x - 2 - 4 * k} y={y - h} width={4 + 8 * k} height={h} fill="#101218" /><path d={`M${x},${y - h} q${-14 - 30 * k},0 ${-16 - 34 * k},${10 + 30 * k}`} stroke="#101218" strokeWidth={3 + 5 * k} fill="none" /><path d={`M${x - 26 - 46 * k},${y - h + 8 + 26 * k} l${12 + 20 * k},0 l-3,${12 + 24 * k} l${-6 - 14 * k},0Z`} fill="#1e222c" /></g>; })}
+      {[[1000, 1090, .4], [1060, 1200, .6], [1010, 1400, .9]].map(([x, y, k], i) => <g key={'tr' + i}><rect x={x - 8 * k} y={y - 40 * k} width={16 * k} height={160 * k + 60} fill="#2a2e36" /><rect x={x - 8 * k} y={y + 40 * k} width={16 * k} height={120 * k + 40} fill="#8a8a8a" opacity={.35} />
+        <ellipse cx={x} cy={y - 140 * k - 60} rx={90 * k + 30} ry={200 * k + 60} fill="#0e1410" /></g>)}
     </g>
     <rect width={1080} height={1920} filter="url(#kzn)" opacity={.3} />
     {Array.from({ length: 6 }, (_, i) => { const y = (hash(fr + i * 11) * 1920) | 0; return <rect key={i} x={0} y={y} width={1080} height={4 + hash(i + fr) * 30} fill="#fff" opacity={.08 + hash(i * 5 + fr) * .12} />; })}
     <rect width={1080} height={1920} fill="url(#kzv)" />
     <g opacity={glitch ? .25 : .7} transform={`translate(${glitch ? 14 : 0},0)`} fontFamily="Mont" fontWeight={900} textAnchor="middle">
-      <text x={540} y={860} fontSize={66} fill="#f4f1ea" letterSpacing={6}>АТЫРАУ · ОРАЛ</text><text x={540} y={950} fontSize={66} fill="#f4f1ea" letterSpacing={6}>АКТОБЕ · АКТАУ</text>
-      <text x={540} y={1060} fontSize={44} fill="#ff6a6a" letterSpacing={10} opacity={.6 + .4 * Math.sin(t * 9)}>НЕТ СИГНАЛА</text></g>
+      <text x={540} y={560} fontSize={66} fill="#f4f1ea" letterSpacing={6}>АТЫРАУ · ОРАЛ</text><text x={540} y={650} fontSize={66} fill="#f4f1ea" letterSpacing={6}>АКТОБЕ · АКТАУ</text>
+      <text x={540} y={760} fontSize={44} fill="#ff6a6a" letterSpacing={10} opacity={.6 + .4 * Math.sin(t * 9)}>НЕТ СИГНАЛА</text></g>
   </svg></AbsoluteFill>; };
 
 // ── 2026-12-15 v23 (пользователь: «выходит из дома — толпа негодует, кто-то не может связаться с родителями, кто-то не может найти парня;
