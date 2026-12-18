@@ -457,7 +457,7 @@ export const KzBaik: React.FC<ShotP> = ({ t }) => { const c = BK; const lit = t 
       <BkDefs lit={lit} /><BkSky t={t} lit={lit} />
       <Floods on={lit} /><Pad t={t} lit={lit} steam={1} /><Soyuz x={540} y={1420} s={1.02} lit={lit} t={t} />
       {lit > 0 && <ellipse cx={540} cy={900} rx={300} ry={640} fill="url(#bkGlow)" />}
-      <Moon x={180} y={300} r={58} dim={lit} /></g>}
+      <Moon x={180} y={300} r={50} dim={lit} /></g>}
     {sh === 'B' && <g>{/* пультовая: оператор в гарнитуре, экраны и табло отсчёта */}
       <ControlRoom t={t} lit={lit} digits={digits} />
       <Fig who="oper" x={540} y={3000} s={2.0} t={t} yaw={0} seed={201} dark={lit ? .2 : .92} expr={lit ? 'focus' : 'shock'} look={lit ? [0, -.2] : [.3, -.4]} talk={lit > 0 && t > c.B + .05}
