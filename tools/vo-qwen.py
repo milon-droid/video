@@ -143,9 +143,9 @@ for ln in lines:
     if fx == "whisper": af += ",highpass=f=250,acompressor=threshold=-28dB:ratio=3,aecho=0.8:0.7:60|120:0.2|0.12"
     if fx == "dead": af += ",highpass=f=60,lowpass=f=6000,acrusher=bits=12:mix=0.12,aecho=0.8:0.85:70|150|260:0.35|0.25|0.15"
     if fx == "radio": af += ",highpass=f=300,lowpass=f=3600,acrusher=bits=10:mix=0.25"
-    # тишина: в начале и конце — убрать, паузы внутри длиннее 0,4 с — сжать до 0,3 с
-    af += (f",silenceremove=start_periods=1:start_threshold=-42dB:stop_periods=-1:stop_duration={a.pause + .1}:stop_threshold=-42dB:stop_silence={a.pause}"
-           ",areverse,silenceremove=start_periods=1:start_threshold=-42dB,areverse,apad=pad_dur=0.06,aresample=48000")
+    # тишина: в начале и конце — убрать (−55 дБ с запасом 50 мс: при −42 дБ съедались «Всё», «Ты» — 2026-12-18), паузы внутри длиннее 0,4 с — сжать до 0,3 с
+    af += (f",silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.05:stop_periods=-1:stop_duration={a.pause + .1}:stop_threshold=-42dB:stop_silence={a.pause}"
+           ",areverse,silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.05,areverse,apad=pad_dur=0.06,aresample=48000")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", af, str(wav)], check=True); raw.unlink()
     d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(wav)], capture_output=True, text=True).stdout)
     durs[ln["id"]] = round(d, 3); dfile.write_text(json.dumps(durs, ensure_ascii=False, indent=1)); print(f"{ln['id']}: {d:.2f} с — {ln['text']}  {info}", flush=True)

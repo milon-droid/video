@@ -6,6 +6,7 @@
 import React from 'react';
 import { P, Cam, poly, mix, clamp, hash } from '../kit';
 import { FT } from '../../fd/ftext';
+import { Sky2 } from './street2';
 
 export type Light = { X: number; Y: number; Z: number; r: number; k?: number; warm?: boolean };
 // освещённость точки мира: фонари телефонов/свеча/лампа генератора; без света — почти чёрное
@@ -79,7 +80,7 @@ export const NightView: React.FC<{ x: number; y: number; W: number; H: number; p
   const u = (f: number) => x + W * f, v = (f: number) => y + H * f; const sh = (k: number) => px * k * W;
   const bld = (bx: number, by: number, bw: number, bh: number, cols: number, rows: number, col: string, k: number, seed: number) => {
     const X = u(bx) + sh(k), Y = v(by), BW = W * bw, BH = H * bh; const out: React.ReactNode[] = [<rect key="b" x={X} y={Y} width={BW} height={BH} fill={col} />];
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const lit = hs(seed + r * 13 + c * 7) > .94; const wx = X + BW * (c + .25) / cols, wy = Y + BH * (r + .3) / rows;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const lit = false; /* блэкаут: окна домов тёмные, как на улице */ const wx = X + BW * (c + .25) / cols, wy = Y + BH * (r + .3) / rows;
       out.push(<rect key={r + '-' + c} x={wx} y={wy} width={BW * .5 / cols} height={BH * .42 / rows} fill={lit ? '#e8a850' : '#0a0e18'} opacity={lit ? .85 : .9} />);
       if (r % 1 === 0 && c % 2 === 0) out.push(<rect key={'bl' + r + '-' + c} x={wx - BW * .08 / cols} y={wy + BH * .42 / rows} width={BW * .66 / cols} height={Math.max(1, BH * .06 / rows)} fill="#1c2232" />); }
     return <g key={'bd' + seed}>{out}</g>; };
@@ -88,16 +89,13 @@ export const NightView: React.FC<{ x: number; y: number; W: number; H: number; p
     <radialGradient id={id + 'm'}><stop offset="0" stopColor="#e8eef8" stopOpacity={.5} /><stop offset="1" stopColor="#e8eef8" stopOpacity={0} /></radialGradient></defs>
     <g clipPath={`url(#${id}c)`}>
       <rect x={x} y={y} width={W} height={H} fill={`url(#${id}s)`} />
-      {Array.from({ length: 26 }, (_, i) => <circle key={'st' + i} cx={u(hs(i + 3)) + sh(.02)} cy={v(hs(i + 50) * .45)} r={Math.max(.6, W * .004 * (hs(i + 9) > .8 ? 1.6 : 1))} fill="#dfe6f2" opacity={.4 + hs(i) * .5} />)}
-      <circle cx={u(.74) + sh(.02)} cy={v(.16)} r={W * .16} fill={`url(#${id}m)`} />
-      <circle cx={u(.74) + sh(.02)} cy={v(.16)} r={W * .045} fill="#eef2f8" /><circle cx={u(.755) + sh(.02)} cy={v(.15)} r={W * .042} fill="#16244a" />
-      {/* горы: дальний хребет со снегом */}
-      <path d={`M${u(-.1) + sh(.05)},${v(.62)} L${u(.08) + sh(.05)},${v(.5)} L${u(.2) + sh(.05)},${v(.55)} L${u(.36) + sh(.05)},${v(.41)} L${u(.5) + sh(.05)},${v(.5)} L${u(.66) + sh(.05)},${v(.38)} L${u(.82) + sh(.05)},${v(.48)} L${u(1.1) + sh(.05)},${v(.44)} L${u(1.1) + sh(.05)},${v(.7)} L${u(-.1) + sh(.05)},${v(.7)}Z`} fill="#2a3456" />
-      <path d={`M${u(.3) + sh(.05)},${v(.46)} L${u(.36) + sh(.05)},${v(.41)} L${u(.42) + sh(.05)},${v(.455)} L${u(.38) + sh(.05)},${v(.445)} L${u(.35) + sh(.05)},${v(.46)}Z M${u(.6) + sh(.05)},${v(.43)} L${u(.66) + sh(.05)},${v(.38)} L${u(.73) + sh(.05)},${v(.43)} L${u(.68) + sh(.05)},${v(.42)} L${u(.64) + sh(.05)},${v(.44)}Z`} fill="#b8c4dc" opacity={.75} />
+      {/* 2026-12-18 автор: «небо через окно — как на улице»: то же небо Sky2 (звёзды, полная луна с ореолом, тёмные облака), силуэты высоток вместо гор */}
+      <g transform={`translate(${x + sh(.02)},${y}) scale(${W / 760})`}><Sky2 t={0} h={1000} moon={[330, 250]} /></g>
+      {[[-.04, .46, .16, .5], [.2, .52, .12, .4], [.42, .44, .14, .5], [.62, .55, .1, .4], [.88, .48, .16, .5]].map(([a2, b2, c2, d2], i) => <rect key={'tw' + i} x={u(a2) + sh(.05)} y={v(b2)} width={W * c2} height={H * d2} fill="#141c36" />)}
       {/* дальние дома (силуэты), ближние панельки с окнами и балконами */}
       {[[-.05, .56, .14, .2], [.12, .6, .1, .16], [.5, .58, .12, .2], [.7, .55, .1, .22], [.86, .6, .16, .16]].map(([a, b, c2, d], i) => <rect key={'f' + i} x={u(a) + sh(.1)} y={v(b)} width={W * c2} height={H * d} fill="#151c30" />)}
-      {bld(-.08, .36, .42, .7, 5, 9, '#1e2436', .22, 11)}
-      {bld(.58, .5, .5, .6, 6, 7, '#1a2032', .2, 29)}
+      {bld(-.08, .58, .4, .5, 5, 6, '#1e2436', .22, 11)}
+      {bld(.6, .64, .5, .45, 6, 5, '#1a2032', .2, 29)}
       {/* голые деревья перед домами */}
       {[[.4, .98, .34], [.55, .98, .26], [.95, .98, .3]].map(([a, b, hh], i) => { const X = u(a) + sh(.35), Y = v(b), T = H * hh;
         return <g key={'tr' + i} stroke="#070a12" strokeLinecap="round" fill="none"><path d={`M${X},${Y} L${X},${Y - T}`} strokeWidth={Math.max(1.5, W * .012)} />
