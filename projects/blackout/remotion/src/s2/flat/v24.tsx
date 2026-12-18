@@ -262,3 +262,39 @@ export const BsRise: React.FC<ShotP> = ({ t }) => { const k = ease(t, 0, 2.6); c
     <Layer cam={cam} p={1}><Crowd y0={1360} y1={1440} n={14} t={t} s0={.19} s1={.22} seed={7} mix phones={false} /><Crowd y0={1470} y1={1560} n={12} t={t} s0={.24} s1={.27} seed={8} mix phones={false} />
       {(['alik', 'dias', 'beka', 'alish'] as const).map((w, i) => <Fig key={w} who={w} x={400 + i * 95} y={1660 + (i % 2) * 16} s={.42} t={t} torch={w === 'alik' ? 1 : 0} beam="down" beamDx={60} seed={i + 20} look={[Math.sin(t + i) * .5, -.2]} expr="worried" dark={.75} />)}</Layer>
   </Shot>; };
+
+// ── ч.4 «stars» v2 (2026-12-18, автор: «четвёртая часть под первые три не клеится — фон, окружение, детали»): тот же мир, что у дворца
+// в ч.2 — эталонное небо (Млечный путь, объёмные облака, луна), дома Абая без окон, стоящие машины с аварийками. Камера опускается
+// с неба на улицу (кран, параллакс), четвёрка идёт к нам крупно, лица видны; у Беки гаснет телефон (батарея 0), Алихан смотрит вверх.
+const STAR_CARS = mkFlow(8, 11, [1, 2, 4, 5], [-300, 1400], 6);
+export const StarsV2: React.FC<ShotP> = ({ t }) => { const k = ease(t, 0, 1.5); const cam: Cam2 = { x: lerp(-20, 20, t / 2.2), z: lerp(1.0, 1.1, ease(t, .8, 2.2)), y: 120 };
+  const dy = 1500 * (1 - k); // кран с неба: весь город уходит вниз единым куском (без щелей между слоями), небо — медленнее
+  const bk = t < 1.25 ? 1 : (t < 1.4 && Math.sin(t * 120) > 0 ? .5 : 0); const wk = ease(t, .4, 2.2);
+  return <Shot t={t} id="st2v" hh={2}>
+    <g transform={`translate(0,${dy * .25})`}><Layer cam={cam} p={.05}><NightSky t={t} id="st2Sky" moon={[300, 380]} h={1300} /></Layer></g>
+    <g transform={`translate(0,${dy})`}>
+    <Layer cam={cam} p={.22}>
+      {[[-380, 150, 480], [-170, 110, 560], [120, 170, 420], [380, 130, 600], [620, 120, 470], [880, 160, 540], [1150, 140, 430]].map(([x, w, h], i) => <g key={i}>
+        <rect x={x} y={1000 - h} width={w} height={h} fill="#141c36" /><rect x={x} y={1000 - h} width={w * .12} height={h} fill="#2a3458" opacity={.5} />
+        {i % 2 === 0 && <rect x={x + w / 2 - 2} y={1000 - h - 40} width={4} height={40} fill="#141c36" />}</g>)}
+      <Haze y0={520} y1={1000} o={.65} /></Layer>
+    <Layer cam={cam} p={.42}>
+      <Bld x={-640} base={1000} w={520} fl={9} col="#c8b8a0" seed={13} t={t} fh={60} lit={0} shop={{ l1: 'ПРОДУКТЫ', bg: '#2a4a6a' }} />
+      <Bld x={-90} base={1000} w={560} fl={12} col="#a89a8a" seed={15} t={t} fh={56} lit={0} />
+      <Bld x={500} base={1000} w={480} fl={7} col="#b8866a" brick seed={17} t={t} fh={62} lit={0} shop={{ l1: 'АПТЕКА', bg: '#1e6a4a' }} />
+      <Bld x={1010} base={1000} w={420} fl={9} col="#c0b4a2" seed={19} t={t} fh={60} lit={0} />
+      {[-470, -260, 140, 420, 860, 1040, 1220].map((x, i) => <Tree2 key={i} x={x} base={1008} s={.44 + (i % 2) * .05} t={t} seed={i * 3 + 5} poplar={i === 3} leaves={.35} dark={.15} />)}
+      {[-340, 300, 1120].map((x, i) => <Lamp key={i} x={x} base={1004} s={.6} />)}
+      <Crowd y0={996} y1={1010} n={10} t={t} s0={.08} s1={.092} seed={44} dark={.8} mix phones={false} />
+      <Haze y0={700} y1={1012} o={.35} /></Layer>
+    <RoadLayer2 t={t} cam={cam} cars={STAR_CARS} />
+    <NearWalk2 t={t} cam={cam} trees={[-120, 1060]} />
+    <Layer cam={cam} p={1}>
+      <Crowd y0={1360} y1={1420} n={6} t={t} s0={.18} s1={.2} seed={52} mix phones={false} skip={x => x > 250 && x < 830} />
+      {(['alish', 'beka', 'dias', 'alik'] as const).map((w, i) => { const x = lerp(330 + i * 140, 300 + i * 160, wk), y = lerp(1560, 1700, wk) + (i % 2) * 14, s = lerp(.38, .48, wk);
+        const look: [number, number] = w === 'alik' ? [.1, -.6 * ease(t, 1.2, 1.6)] : w === 'beka' ? [.15, .35] : [Math.sin(t * 1.1 + i) * .3, 0];
+        return <g key={w}>{w === 'alik' && <Pool x={x + 40} y={y - 6} w={170} o={.45} />}
+          <Fig who={w} x={x} y={y} s={s} t={t} walk={1} seed={i + 30} look={look} expr={w === 'beka' && t > 1.3 ? 'sad' : 'worried'} dark={.45}
+            torch={w === 'alik' ? 1 : 0} beam="down" beamDx={50} phone={w === 'beka' && bk > 0 ? 1 : 0} /></g>; })}
+    </Layer></g>
+  </Shot>; };

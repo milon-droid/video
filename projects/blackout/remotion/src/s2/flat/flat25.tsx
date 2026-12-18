@@ -5,7 +5,8 @@ import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { Person, Who } from '../../s1/rig';
 import { hash, lerp } from '../kit';
-import { Sky2, Tree2 } from './street2';
+import { Tree2 } from './street2';
+import { NightSky } from './moon';
 import { Shot } from './v24';
 import { CarRF } from './persp';
 
@@ -27,7 +28,7 @@ const BusFront: React.FC<{ x: number; y: number; s: number; no: string; t: numbe
   <path d="M-136,-130 L-140,-360 L140,-360 L136,-130Z" fill="#0c1422" />
   <path d="M-130,-140 L-132,-350 L132,-350 L130,-140Z" fill="#cfe0ff" opacity={.16} />
   <g opacity={.75}><Person who="drv" x={-60} y={-330} s={.16} t={t} L={{ dark: .55 }} noBody seed={5} /></g>
-  {[[-90, -250], [10, -265], [80, -245]].map(([px, py], i) => <ellipse key={i} cx={px} cy={py} rx={18} ry={24} fill="#0a0e18" opacity={.7} />)}
+  {/* 2026-12-18: без «точек-пассажиров» в стекле (как в ч.2: силуэты в окнах — некачественно) */}
   <path d="M-136,-130 L-60,-360 L-20,-360 L-96,-130Z" fill="#fff" opacity={.06} />
   {/* табло маршрута */}
   <rect x={-136} y={-428} width={272} height={58} rx={6} fill="#07080c" />
@@ -70,10 +71,13 @@ export const TolebiFlat: React.FC<{ t: number }> = ({ t }) => {
   const stones = Array.from({ length: 140 }, (_, i) => { const u = Math.pow(r(i), 1.6) * .92; const [xa] = ln(310, u); const [xb, y] = ln(1500, u); const x = lerp(xa, xb, r(i + 50)); const k = 1 - u;
     return <ellipse key={i} cx={x} cy={y} rx={(6 + r(i + 7) * 14) * k} ry={(4 + r(i + 8) * 8) * k} fill={['#5a5048', '#4a4038', '#6a5e54', '#3e3630'][i % 4]} opacity={.85} />; });
   return <g>
-    <Sky2 t={t} h={VY + 40} moon={[860, 250]} />
+    <NightSky t={t} id="tbSky" h={VY + 40} moon={[860, 250]} />
     {/* дальний конец улицы: кроны, силуэты домов, редкие фары */}
     {Array.from({ length: 12 }, (_, i) => <rect key={'b' + i} x={430 + i * 30 - (i > 5 ? -60 : 0)} y={VY - 60 - r(i) * 70} width={28} height={70 + r(i) * 70} fill="#141c36" />)}
-    {[[380, 760, 220, 150], [800, 740, 260, 170], [250, 700, 230, 190], [960, 690, 250, 220]].map(([x, y, rx, ry], i) => <ellipse key={'c' + i} cx={x} cy={y} rx={rx} ry={ry} fill="#0d1424" opacity={.9} />)}
+    {/* 2026-12-18 (ч.4 как ч.2): вместо тёмных «пузырей» — дальние дома без окон и карагачи в дымке */}
+    {[[150, 170, 300], [330, 120, 380], [700, 150, 340], [860, 130, 420], [1000, 160, 300]].map(([x, w, h], i) => <g key={'fb' + i}><rect x={x} y={VY - h} width={w} height={h} fill="#141c36" /><rect x={x} y={VY - h} width={w * .12} height={h} fill="#2a3458" opacity={.5} /></g>)}
+    {[200, 330, 470, 760, 880, 1010].map((x, i) => <Tree2 key={'ft' + i} x={x} base={VY + 4} s={.3 + (i % 3) * .05} t={t} seed={i * 5 + 2} poplar={i === 2} leaves={.3} dark={.35} />)}
+    <rect x={0} y={VY - 260} width={1080} height={262} fill="#2a3460" opacity={.25} />
     {/* земля: левая проезжая часть, тротуар, полоса бетона, раскоп */}
     <path d={`M-200,1920 L${VX - 40},${VY} L${VX + 60},${VY} L1280,${VY + 40} L1280,1920Z`} fill="#20222a" />
     <path d={`M-200,1920 L-200,${VY + 120} L${VX - 50},${VY} L-120,1920Z`} fill="#2c2c34" />
