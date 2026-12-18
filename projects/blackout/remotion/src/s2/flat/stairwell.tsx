@@ -6,7 +6,7 @@
 import React from 'react';
 import { P, Cam, poly, mix, clamp, hash } from '../kit';
 import { FT } from '../../fd/ftext';
-import { Sky2 } from './street2';
+import { NightSky } from './moon';
 
 export type Light = { X: number; Y: number; Z: number; r: number; k?: number; warm?: boolean };
 // освещённость точки мира: фонари телефонов/свеча/лампа генератора; без света — почти чёрное
@@ -89,8 +89,8 @@ export const NightView: React.FC<{ x: number; y: number; W: number; H: number; p
     <radialGradient id={id + 'm'}><stop offset="0" stopColor="#e8eef8" stopOpacity={.5} /><stop offset="1" stopColor="#e8eef8" stopOpacity={0} /></radialGradient></defs>
     <g clipPath={`url(#${id}c)`}>
       <rect x={x} y={y} width={W} height={H} fill={`url(#${id}s)`} />
-      {/* 2026-12-18 автор: «небо через окно — как на улице»: то же небо Sky2 (звёзды, полная луна с ореолом, тёмные облака), силуэты высоток вместо гор */}
-      <g transform={`translate(${x + sh(.02)},${y}) scale(${W / 760})`}><Sky2 t={0} h={1000} moon={[330, 250]} /></g>
+      {/* 2026-12-18 автор: «небо через окно — как на улице»: то же небо NightSky, что на улице и в других городах (общая луна moon.tsx), силуэты высоток вместо гор */}
+      <g transform={`translate(${x + sh(.02)},${y}) scale(${W / 760})`}><NightSky t={0} id={id + 'ns'} h={1000} moon={[330, 250]} /></g>
       {[[-.04, .46, .16, .5], [.2, .52, .12, .4], [.42, .44, .14, .5], [.62, .55, .1, .4], [.88, .48, .16, .5]].map(([a2, b2, c2, d2], i) => <rect key={'tw' + i} x={u(a2) + sh(.05)} y={v(b2)} width={W * c2} height={H * d2} fill="#141c36" />)}
       {/* дальние дома (силуэты), ближние панельки с окнами и балконами */}
       {[[-.05, .56, .14, .2], [.12, .6, .1, .16], [.5, .58, .12, .2], [.7, .55, .1, .22], [.86, .6, .16, .16]].map(([a, b, c2, d], i) => <rect key={'f' + i} x={u(a) + sh(.1)} y={v(b)} width={W * c2} height={H * d} fill="#151c30" />)}
