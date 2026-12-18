@@ -29,6 +29,7 @@ export const FDefs: React.FC = () => <defs>
   <radialGradient id="fBlue"><stop offset="0" stopColor="#5a8aff" stopOpacity=".95" /><stop offset="1" stopColor="#2a5aff" stopOpacity="0" /></radialGradient>
   <linearGradient id="fBeamR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff6dc" stopOpacity=".55" /><stop offset="1" stopColor="#fff0c8" stopOpacity="0" /></linearGradient>
   <linearGradient id="fBeamL" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stopColor="#fff6dc" stopOpacity=".55" /><stop offset="1" stopColor="#fff0c8" stopOpacity="0" /></linearGradient>
+  <linearGradient id="fBeamD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f4f8ff" stopOpacity=".55" /><stop offset="1" stopColor="#dfeaff" stopOpacity=".05" /></linearGradient>
   <linearGradient id="fTorch" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#f4f8ff" stopOpacity=".5" /><stop offset="1" stopColor="#dfeaff" stopOpacity="0" /></linearGradient>
   <linearGradient id="fGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3a4a6a" stopOpacity=".55" /><stop offset=".5" stopColor="#1a2238" stopOpacity=".35" /><stop offset="1" stopColor="#6a7a9a" stopOpacity=".5" /></linearGradient>
   <filter id="fNoise" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="5" /><feColorMatrix values="0 0 0 0 .08  0 0 0 0 .06  0 0 0 0 .05  0 0 0 .5 -.15" /></filter>
@@ -238,8 +239,8 @@ export const Wires: React.FC<{ y: number }> = ({ y }) => <g stroke="#0c0e14" str
 
 // ── люди: фигура по стопам (x, y — точка пола), риг сериала. m — клип из записей (char/motion), walk — ходьба на месте,
 //    phone: луч телефона-фонарика вверх-вперёд
-export const Fig: React.FC<{ who: Who; x: number; y: number; s: number; t: number; m?: MotionName; yaw?: number; walk?: number; run?: boolean; phone?: 0 | 1 | -1; back?: boolean; expr?: any; look?: [number, number]; arms?: any; dark?: number; seed?: number; talk?: boolean; hx?: number; lean?: number; pose?: any; rim?: string; torch?: number; outfit?: any; folds?: number; flare?: number; bs?: any; noTorch?: boolean }> =
-  ({ who, x, y, s, t, m, yaw = 20, walk = 0, run, phone = 0, back, expr, look, arms, dark = .7, seed = 1, talk, hx, lean, pose, rim = 'rimCold', torch = 0, outfit, folds, flare, bs, noTorch }) => {
+export const Fig: React.FC<{ who: Who; x: number; y: number; s: number; t: number; m?: MotionName; yaw?: number; walk?: number; run?: boolean; phone?: 0 | 1 | -1; back?: boolean; expr?: any; look?: [number, number]; arms?: any; dark?: number; seed?: number; talk?: boolean; hx?: number; lean?: number; pose?: any; rim?: string; torch?: number; outfit?: any; folds?: number; flare?: number; bs?: any; noTorch?: boolean; beam?: 'up' | 'down'; beamDx?: number }> =
+  ({ who, x, y, s, t, m, yaw = 20, walk = 0, run, phone = 0, back, expr, look, arms, dark = .7, seed = 1, talk, hx, lean, pose, rim = 'rimCold', torch = 0, outfit, folds, flare, bs, noTorch, beam = 'up', beamDx = 160 }) => {
   const sw = LOOKS[who].sw; const tt = t + seed * .37;
   let P: any = {};
   if (m) { const o = motion(m, tt, { yaw, sw, inPlace: true, loop: true }); P = { ...o.person }; if (o.expr && !expr) expr = o.expr; }
@@ -249,20 +250,40 @@ export const Fig: React.FC<{ who: Who; x: number; y: number; s: number; t: numbe
   const tx = phone ? x + phone * 70 * s : x; const ty = y - 1000 * s + 300 * s;
   return <g>
     <ellipse data-shadow="1" cx={x} cy={y} rx={150 * s} ry={24 * s} fill="#000" opacity={.5} />
-    {(phone || torch) && !noTorch ? <path d={`M${tx},${ty} L${tx - 260 * s},${ty - 1400 * s} L${tx + 260 * s},${ty - 1400 * s}Z`} fill="url(#fTorch)" opacity={.55} style={{ mixBlendMode: 'screen' } as any} /> : null}
+    {(phone || torch) && !noTorch && beam !== 'down' ? <path d={`M${tx},${ty} L${tx - 260 * s},${ty - 1400 * s} L${tx + 260 * s},${ty - 1400 * s}Z`} fill="url(#fTorch)" opacity={.55} style={{ mixBlendMode: 'screen' } as any} /> : null}
+    {/* 2026-12-18 автор: «фонари наверх — не так»: луч фонарика вниз-вперёд, пятно света на земле */}
+    {(phone || torch) && beam === 'down' ? <g style={{ mixBlendMode: 'screen' } as any}><path d={`M${tx - 14 * s},${ty} L${tx + 14 * s},${ty} L${tx + (beamDx + 300) * s},${y + 60 * s} L${tx + (beamDx - 300) * s},${y + 60 * s}Z`} fill="url(#fBeamD)" opacity={.5} />
+      <ellipse cx={tx + beamDx * s} cy={y + 50 * s} rx={300 * s} ry={70 * s} fill="url(#fCold)" opacity={.55} /></g> : null}
     <Person who={who} x={x} y={y - 1000 * s} s={s} t={tt} expr={expr} look={look} L={{ dark }} seed={seed} talk={talk} hx={hx ?? P.hx} lean={lean} pose={pose} rimId={rim} outfit={outfit} folds={folds} flare={flare} bs={bs} {...P} />
     {(phone || torch) ? <circle cx={tx} cy={ty} r={110 * s} fill="url(#fCold)" opacity={.7} style={{ mixBlendMode: 'screen' } as any} /> : null}
   </g>; };
 
+// 2026-12-18 автор (ч.2): «люди в массовке повторяются» — массовка из сгенерированных образов: лицо (кожа, челюсть, глаза), причёска, цвет волос,
+// головной убор, очки, усы/борода, возраст, верх/низ/обувь — комбинация по номеру; номер = свой человек (в одном кадре номера не повторяются).
+const SK = ['#F2D0B0', '#E6B892', '#D8A47C', '#C8926A', '#B8805A', '#E0AE88', '#CF9A72'];
+const HR = ['#120E0C', '#1E1410', '#2A1A12', '#3A2418', '#4A2A16', '#5A3A24', '#8A8A84', '#B8B4AC'];
+const TOP = ['#b83a3a', '#d8a83a', '#e8e4dc', '#3a7a5a', '#6a8ab8', '#8a3a6a', '#c87a3a', '#7a7a80', '#24242a', '#5a3a2a', '#c8b89a', '#2a4a8a', '#9a2a4a', '#4a8a8a', '#e0c070', '#6a5a8a', '#a0a8b0', '#3a5a2a'];  // 2026-12-18 автор: «массовка вся в одной будто одежде» → яркие и светлые тона, не только тёмные
+const PANTS = ['#22242C', '#3a5a8a', '#1E2A3A', '#6a6a70', '#2A2A2A', '#5a4a34', '#8a7a60', '#2a3a5a'];
+const FST = ['bob', 'braid', 'bun', 'scarf', 'wavy', 'slick'] as const, MST = ['crop', 'buzz', 'bald', 'slick', 'spiky', 'wavy'] as const;
+const MASS = new Map<string, Who>();
+export const massWho = (k: number): Who => { const key = 'mx' + k; if (MASS.has(key)) return MASS.get(key)!; const q = (j: number) => hash(k * 7.13 + j * 3.7);
+  const fem = q(1) > .5, old = q(2) > .78, i = (j: number, n: number) => Math.floor(q(j) * n) % n; const hair = old ? HR[6 + i(3, 2)] : HR[i(3, 6)];
+  const L: any = { skin: SK[i(4, SK.length)], hair, hair2: old ? '#E8E4DC' : HR[Math.min(7, i(3, 6) + 2)], iris: '#2A1A10', sw: fem ? 92 + q(5) * 16 : 112 + q(5) * 26, jaw: fem ? .74 + q(6) * .1 : .88 + q(6) * .16,
+    fem, adult: q(7) > .2, old, glasses: q(8) > .78, style: fem ? FST[i(9, FST.length)] : MST[i(9, MST.length)], top: TOP[i(10, TOP.length)], top2: TOP[i(11, TOP.length)], sleeve: 'long',
+    pants: PANTS[i(12, PANTS.length)], shoe: q(13) > .6 ? '#E8E8E4' : '#222', sole: '#111', puffer: q(14) > .55, scarf: q(15) > .7 ? TOP[i(16, TOP.length)] : undefined,
+    hat: !fem && q(17) > .72 ? (q(18) > .5 ? 'beanie' : 'cap') : fem && q(17) > .85 ? 'beanie' : undefined,
+    stache: !fem && q(19) > .7 ? hair : undefined, beard: !fem && old && q(20) > .5 ? hair : undefined, pretty: fem };
+  (LOOKS as any)[key] = L; MASS.set(key, key as Who); return key as Who; };
+
 // толпа на тротуаре: разные люди (свой образ, рост, шаг, дело), идут в обе стороны; surge — выплёскиваются вниз (на дорогу)
 const CROWD: Who[] = ['c1', 'g2', 'c3', 'dad', 'g4', 'clerk', 'c2', 'g5', 'wash', 'c4', 'g1', 'melon', 'tour1', 'waiter', 'tour2', 'babu', 'thief', 'drv']; // v24: без «фиолетовых/жёлтых клонов» (g6, g3 — сплошной цвет с головы до ног)
-export const Crowd: React.FC<{ y0: number; y1: number; n: number; t: number; s0: number; s1: number; seed?: number; surge?: number; speed?: number; x0?: number; x1?: number; dark?: number; skip?: (x: number) => boolean; keepY?: (y: number) => boolean }> =
-  ({ y0, y1, n, t, s0, s1, seed = 0, surge = 0, speed = 1, x0 = -150, x1 = 1230, dark = .78, skip, keepY }) => {
+export const Crowd: React.FC<{ y0: number; y1: number; n: number; t: number; s0: number; s1: number; seed?: number; surge?: number; speed?: number; x0?: number; x1?: number; dark?: number; skip?: (x: number) => boolean; keepY?: (y: number) => boolean; mix?: boolean; phones?: boolean }> =
+  ({ y0, y1, n, t, s0, s1, seed = 0, surge = 0, speed = 1, x0 = -150, x1 = 1230, dark = .78, skip, keepY, mix, phones = true }) => {
   const L = Array.from({ length: n }, (_, i) => { const k = (i + .5) / n; const row = r(i * 3 + seed); const y = lerp(y0, y1, row); const dir = r(i + seed * 7) > .5 ? 1 : -1; const v = (40 + r(i + 11) * 50) * speed * dir;
     const span = x1 - x0; let x = x0 + ((k * span + r(i + seed) * 120 + t * v) % span + span) % span; const sg = surge * (60 + r(i + 21) * 260) * (r(i + 4) > .25 ? 1 : 0);
-    return { i, x, y: y + sg, s: lerp(s0, s1, row) * (.92 + r(i + 8) * .14), who: CROWD[(i + seed) % CROWD.length], dir, ph: r(i + 30) > .45 ? (dir as 1 | -1) : 0 }; })
+    return { i, x, y: y + sg, s: lerp(s0, s1, row) * (.92 + r(i + 8) * .14), who: mix ? massWho(i + seed * 37) : CROWD[(i + seed) % CROWD.length], dir, ph: phones && r(i + 30) > .45 ? (dir as 1 | -1) : 0 }; })
     .filter(p => (!skip || !skip(p.x)) && (!keepY || keepY(p.y))).sort((a, b) => a.y - b.y); // keepY — делить толпу по земле на «за предметом / перед ним»
-  return <g>{L.map(p => <Fig key={p.i} who={p.who} x={p.x} y={p.y} s={p.s} t={t} walk={surge > .2 ? 1 : .8} run={surge > .2} phone={p.ph as any} back={p.dir < 0 && r(p.i + 50) > .6} seed={p.i + seed} dark={dark} lean={p.dir * 3}
+  return <g>{L.map(p => <Fig key={p.i} who={p.who} x={p.x} y={p.y} s={p.s} t={t} walk={surge > .2 ? 1 : .8} run={surge > .2} phone={p.ph as any} back={p.dir < 0 && r(p.i + 50) > .6} seed={p.i + seed} dark={mix ? Math.min(dark, .58) : dark} lean={p.dir * 3}
     /* 2026-12-17 (разбор: «толпа смотрит в одну сторону»): взгляды разные — к машинам, на тёмные окна, друг на друга */ look={([[0, 0], [.6, -.1], [-.5, -.35], [-.6, .05], [.3, .3]] as [number, number][])[Math.floor(r(p.i + seed + 77) * 5)]} />)}</g>; };
 
 // ── звери ──
