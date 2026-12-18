@@ -5,6 +5,7 @@
 // Референсы (2026): автобусы Yutong зелёные и новые красные (zakon.kz 30.10.2026), салон — синие сиденья, жёлтые поручни, жёлтый валидатор;
 // Толе би — посреди дороги раскоп под LRT, оранжевые сетки, карагачи (zakon.kz 14.08.2026); дворец Балуана Шолака — серебристый фасад,
 // золотые буквы «БАЛУАН ШОЛАҚ АТЫНДАҒЫ СПОРТ САРАЙЫ», большой экран слева, зелёный стеклянный козырёк, гранитная площадь со ступенями.
+import { Moon } from './moon';
 import React from 'react';
 import { Foot } from '../../probe';
 import { Person, Who } from '../../s1/rig';
@@ -25,8 +26,7 @@ export const Sky2: React.FC<{ t: number; h?: number; moon?: [number, number]; cl
     {Array.from({ length: 160 }, (_, i) => { const x = -400 + r(i) * 1900, y = -400 + r(i + 300) * (h * .85 + 400); const big = r(i + 11) > .93;
       return <circle key={i} cx={x} cy={y} r={big ? 2.2 : .7 + r(i + 9) * 1.1} fill={r(i + 4) > .8 ? '#ffe8d0' : '#e8eeff'} opacity={(big ? .8 : .3) + .3 * Math.sin(t * (1 + r(i) * 2) + i)} />; })}
     <circle cx={mx} cy={my} r={340} fill="url(#s2Halo)" />
-    <circle cx={mx} cy={my} r={44} fill="url(#s2Moon)" />
-    {[[-12, -8, 9], [14, 6, 7], [-4, 16, 6], [18, -14, 4], [-20, 10, 4]].map(([dx, dy, rr], i) => <circle key={i} cx={mx + dx} cy={my + dy} r={rr} fill="#aab4c8" opacity={.35} />)}
+    <Moon x={mx} y={my} r={44} halo={false} />
     {/* облака: тёмные тела, светлая кромка со стороны луны */}
     {clouds && [[0, 330, 420, 60, 9], [1, 470, 560, 70, 6], [2, 150, 300, 40, 12], [3, 620, 700, 80, 4]].map(([k, y, w, hh, v]) => { const x = ((k * 610 + t * v) % 2000) - 500;
       return <g key={k} opacity={.92}>

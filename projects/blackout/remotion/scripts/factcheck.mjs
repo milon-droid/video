@@ -66,7 +66,7 @@ if (!/по фото набережной Урала 2024/.test(R('src/s2/flat/Sh
   if (/bk1:|Два… Один…/.test(tl2) || !/bk2: \['oper', '\{Поехали!\}'\]/.test(tl2)) err.push('Байқоңыр: без отсчёта, только «Поехали!» (автор 2026-12-18)');
   if (/sh0: \['shopw'|Моя/.test(tl2.replace(/\/\*[^]*?\*\//g, ''))) err.push('Павлодар: только «Раз… Два… …и три.», без «Так…» и «Моя»');
   { const m = c3b.match(/id="shHand"><rect x=\{(\d+)\} y=\{(\d+)\} width=\{(\d+)\} height=\{(\d+)\}/); if (!m || +m[1] > 700 || +m[2] + +m[4] < 1250) err.push('Павлодар: рука продавщицы всегда поверх аппарата (маска руки x≤700, до края прилавка ≥1250)'); }
-  if (!/const BkMoon/.test(c3b) || /sh === 'C' && <circle cx=\{180\} cy=\{300\}/.test(c3b)) err.push('Байқоңыр: одна луна во всех планах (до и после отключения), с кратерами — не просто круг');
+  { const sh = R('src/s2/flat/Shots.tsx'), s2k = R('src/s2/flat/street2.tsx'); if (!/<Moon x=\{180\}/.test(c3b) || !/<Moon /.test(sh) || !/<Moon /.test(s2k) || /fill="url\(#(wMoon|s2Moon)\)"/.test(sh + s2k)) err.push('Луна одна для всех городов (компонент Moon из flat/moon.tsx), во всех планах Байқоңыра'); }
   if (/police-siren/.test((tl2.match(/\['kzW'[^]*?\['wave'[^\n]*/) || [''])[0])) err.push('Под городами нет сирены/сигнализации'); }
 if (err.length) { console.log('factcheck: ОШИБКА\n' + err.join('\n')); process.exit(1); }
 
