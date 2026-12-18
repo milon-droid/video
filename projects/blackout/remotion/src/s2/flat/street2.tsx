@@ -102,7 +102,10 @@ export const Car2: React.FC<{ x: number; y: number; s?: number; dir?: 1 | -1; co
       <circle cx={wx} cy={-30} r={wr} fill="#0a0a0e" /><circle cx={wx} cy={-30} r={wr * .55} fill="#8a8e98" /><circle cx={wx} cy={-30} r={wr * .45} fill="#4a4e58" />
       {Array.from({ length: 5 }, (_, k) => <line key={k} x1={wx} y1={-30} x2={wx + Math.cos(k * 1.256) * wr * .5} y2={-30 + Math.sin(k * 1.256) * wr * .5} stroke="#9aa0aa" strokeWidth={4} />)}<circle cx={wx} cy={-30} r={6} fill="#2a2c34" /></g>)}
     {/* фары и стопы */}
-    <path d={`M${front - 14},-98 l14,4 v16 l-18,-2z`} fill={lights > 0 ? '#fff6dc' : '#6a6a70'} />{lights > 0 && <circle cx={front - 4} cy={-88} r={50} fill="url(#fCold)" opacity={lights * .8} />}
+    <path d={`M${front - 16},-100 l16,4 v20 l-20,-3z`} fill="#2a2e38" /><path d={`M${front - 13},-97 l12,3 v14 l-15,-2z`} fill={lights > 0 ? '#eaf0ff' : '#6a6a70'} />
+    {lights > 0 && <><circle cx={front - 4} cy={-88} r={90} fill="url(#fCold)" opacity={lights * .3} /><circle cx={front - 4} cy={-88} r={34} fill="url(#fCold)" opacity={lights * .9} />
+      <ellipse cx={front - 6} cy={-88} rx={7} ry={5} fill="#fff" opacity={lights} /><ellipse cx={front - 4} cy={-88} rx={120} ry={3} fill="#eef3ff" opacity={lights * .4} />
+      <ellipse cx={front + 120} cy={6} rx={170} ry={16} fill="url(#fCold)" opacity={lights * beam * .4} /></>}
     <rect x={-252} y={-100} width={12} height={22} rx={3} fill={brake > 0 ? '#ff2a1a' : '#7a1a1a'} />{(brake > 0 || lights > 0) && <circle cx={-246} cy={-88} r={40 + brake * 34} fill="url(#fRed)" opacity={.3 + brake * .6} />}
     {hz && <><circle cx={-246} cy={-70} r={36} fill="#ffa030" opacity={.6} /><circle cx={front - 6} cy={-70} r={30} fill="#ffa030" opacity={.6} /></>}
     {/* номер KZ: белый, флаг слева */}<g transform={`translate(${-250},-70)`}><rect x={-2} y={-8} width={10} height={20} fill="#e8eaee" /></g>

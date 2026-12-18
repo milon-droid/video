@@ -20,7 +20,7 @@ const Glow: React.FC<{ x: number; y: number; r: number; col: string; o: number }
 const PhoneUp: React.FC<{ c: Cam; X: number; Z: number; h?: number }> = ({ c, X, Z, h = -175 }) => { const [x, y, k] = P(c)(X, h, Z); if (k <= 0) return null;
   return <g><rect x={x - 9 * k} y={y - 16 * k} width={18 * k} height={32 * k} rx={3 * k} fill="#cfe6ff" /><Glow x={x} y={y} r={60 * k} col="#9fd0ff" o={.35} /></g>; };
 
-export const MapS: React.FC<ShotP & { id: string }> = ({ t, dur, id }) => <MapShot2 id={id} t={t} dur={dur} />;
+export const MapS: React.FC<ShotP & { id: string; clean?: boolean }> = ({ t, dur, id, clean }) => <MapShot2 id={id} t={t} dur={dur} clean={clean} />;
 
 // ── УЛИЦА 1. Байтурсынова: четверо идут вниз по тротуару (камера пятится), вокруг — тревога: не дозвониться, ищут ребёнка ──
 export const Worry: React.FC<ShotP> = ({ t, T }) => { const c = PLATES.worry.cam(t);

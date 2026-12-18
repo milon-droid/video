@@ -35,13 +35,19 @@ export const CarRF: React.FC<{ x: number; y: number; k: number; kind?: Kind; col
     {kind === 'taxi' && <rect x={-30} y={-h - 18} width={60} height={18} rx={4} fill="#f0c020" />}
     {front ? <g>
       <rect x={-w * .22} y={b + 18} width={w * .44} height={22} rx={6} fill="#14161c" />
-      {[-1, 1].map(d => <g key={d}><path d={`M${d * w * .3 - 22},${b + 14} h44 v18 h-44z`} fill="#fff6dc" /><circle cx={d * w * .3} cy={b + 22} r={60} fill="url(#fCold)" opacity={.75} /></g>)}
+      {/* v38 фары (автор: «светят плоско, просто круг»): корпус-линза с отражателем, горячее ядро, ореол, горизонтальный блик, пятно света на асфальте */}
+      {[-1, 1].map(d => { const hx = d * w * .3; return <g key={d}>
+        <ellipse cx={hx} cy={b + 150} rx={150} ry={34} fill="url(#fCold)" opacity={.35} />
+        <circle cx={hx} cy={b + 22} r={110} fill="url(#fCold)" opacity={.32} />
+        <path d={`M${hx - 30},${b + 10} q30,-8 60,0 l-4,26 q-26,6 -52,0z`} fill="#3a4050" /><path d={`M${hx - 25},${b + 13} q25,-6 50,0 l-3,19 q-22,5 -44,0z`} fill="#dfe8ff" />
+        <ellipse cx={hx + d * 6} cy={b + 22} rx={11} ry={7} fill="#fff" /><circle cx={hx} cy={b + 22} r={46} fill="url(#fCold)" opacity={.85} />
+        <ellipse cx={hx} cy={b + 22} rx={170} ry={4} fill="#eef3ff" opacity={.45} /><ellipse cx={hx} cy={b + 22} rx={60} ry={2} fill="#fff" opacity={.8} /></g>; })}
       <rect x={-24} y={-40} width={48} height={14} fill="#e8eaee" />
     </g> : <g>
       {[-1, 1].map(d => <g key={d}><rect x={d * w * .38 - 18} y={b + 12} width={36} height={18} rx={4} fill={brake ? '#ff2a1a' : '#8a1a1a'} /><circle cx={d * w * .38} cy={b + 20} r={44 + brake * 20} fill="url(#fRed)" opacity={.35 + brake * .45} /></g>)}
       <rect x={-24} y={b + 30} width={48} height={14} fill="#e8eaee" />
     </g>}
-    {blink && [-1, 1].map(d => <circle key={d} cx={d * w * .44} cy={b + 26} r={30} fill="#ffa030" opacity={.7} />)}
+    {blink && [-1, 1].map(d => <g key={d}><rect x={d * w * .44 - 12} y={b + 18} width={24} height={14} rx={4} fill="#ffc060" /><circle cx={d * w * .44} cy={b + 26} r={40} fill="#ffa030" opacity={.35} /><ellipse cx={d * w * .44} cy={b + 26} rx={70} ry={3} fill="#ffd090" opacity={.5} /></g>)}
     <rect x={-w / 2} y={-h} width={w} height={h} fill="#050814" opacity={.15} />
   </g>; };
 // троллейбус сзади: зелёный, штанги сорваны (висят), аварийка

@@ -29,12 +29,13 @@ import * as Ex from './flat/ep2extra';
 import * as Kt from './flat/kitchen';
 import * as Sw from './flat/stairs';
 import * as Cs from './flat/case';
-import * as Tb2 from './flat/tolebi2';
+import * as Tb2 from './flat/tolebi2'
+import { MapZoom } from './flat/mapzoom';
 const ROUTE_K: Record<string, [number, number]> = { worry: [.03, .07], avenue: [.12, .2], cross: [.21, .25], cars: [.3, .4], rob: [.95, .97] };
 const MAP0: Record<string, React.FC<any>> = {
   hook: D.HookR, lie: A.Watch2, bundle: G.BundleIns, prep: G.Prep, calm: G.Calm, grab: G.Grab, know: G.Know, hint: E.Hint, ping: A.Ping, duck: F.AbayDuck, dogs: F.AbayDogs, cats: E.Cats, runner: E.Runner, shop: E.Shop, cradle: E.Cradle, tour: E.Tour, trolley: E.Trolley, term: E.Term, tea: E.Tea, melon: E.Melon, traffic: F.AbayTraffic, kok: D.Kok, facade2: D.Facade2, signal: D.Signal, taxiIn: D.TaxiIn, lights: D.Lights, title: A.Title2, tag: E.Tag7, gulp: A.Gulp, metro: A.Metro, tunnel: A.Tunnel, escal: A.Escal, alikK: A.AlikK, sad: A.Sad, phone: A.PhoneShot, decide: A.Decide, watch: A.Watch2,
   stairs: B.Stairs, yard: B.Yard, jet: F.AbayJet, avenue: B.Avenue, cross: B.Cross, taxi: B.Taxi, bwatch: B.BWatch, turn: B.Turn,
-  map1: (p: any) => <C.MapS {...p} id="map1" />, map2: (p: any) => <C.MapS {...p} id="map2" />, map3: (p: any) => <C.MapS {...p} id="map3" />,
+  map1: (p: any) => <MapZoom {...p} kz={KZ_D} />, map2: (p: any) => <C.MapS {...p} id="map2" />, map3: (p: any) => <C.MapS {...p} id="map3" clean />,
   ff: C.FF, dcall: C.DCall, worry: C.Worry, cars: C.Cars, rob: C.Rob, babu: C.Babu, run: C.Run, truck: B.Truck, cab: B.Cab, freeze: B.Freeze, white: B.White, end: B.End2, cta: B.Cta2,
 };
 const MAP: Record<string, React.FC<any>> = { ...MAP0,
@@ -118,7 +119,7 @@ const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVide
     {VHS_IDS.includes(cur.id) && <Ex.Vhs t={T - (SHOTS as any[]).find(s => s.id === 'metro').a} T={T} />}
     {cur.id === 'lie' && <Ex.Clue2Min t={T - cur.a} />}
     {cur.id === 'kzKar' && <Ex.NowPlaying t={T - cur.a} off={Kz.LIFT_CUTS[5] + Kz.LIFT_OFF} />}
-    {cur.id === 'taxi' && <Ex.FaceScan t={T - VO_AT('dt1') - .45} />}
+    {/* v38: сканер лиц убран (автор 2026-12-18) */}
     {/* 2026-12-18 автор: «Вы выбрали: идти» и вставки сборов (молния, фонарь, ключ) убраны */}
     {BATT_ON(T) && !KZ_ORDER.includes(cur.id) && cur.id !== 'wave' && (() => { /* чья батарея: кто говорит сейчас (±.4 с), в кадре со звёздами — Бека */
       const v = (VO as any[]).filter(x => x.who in Ex.BATT_WHO && T >= x.t - .4 && T < x.t + x.d + .4).pop(); const who = cur.id === 'stars' ? 'beka' : v?.who; if (!who) return null;
