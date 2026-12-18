@@ -112,7 +112,7 @@ export const KzToy3: React.FC<ShotP> = ({ t }) => { const c = TY3; const lit = t
       <rect x={-300} y={-300} width={1680} height={2400} fill="#050407" />
       {/* задник LED с орнаментом и именами */}<g opacity={L}><rect x={170} y={520} width={740} height={420} fill="url(#tyLed)" />
         {Array.from({ length: 10 }, (_, i) => { const a = i / 10 * 6.283 + t * .5; return <path key={i} transform={`translate(${540 + Math.cos(a) * 280},${730 + Math.sin(a) * 150}) rotate(${a * 57.3})`} d="M0,0 C-20,-30 -50,-10 -36,10 C-26,24 -10,14 -14,4 M0,0 C20,-30 50,-10 36,10 C26,24 10,14 14,4" stroke="#f4d070" strokeWidth={5} fill="none" opacity={.5} />; })}
-        <text x={540} y={700} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={64} fill="#fff" style={{ filter: 'drop-shadow(0 0 14px #ff9ad8)' } as any}>Әсел & Дәурен</text>
+        <text x={540} y={700} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={64} fill="#fff" style={{ filter: 'drop-shadow(0 0 14px #ff9ad8)' } as any}>Әсел & Дәурен</text>
         <text x={540} y={756} textAnchor="middle" fontFamily="Mont" fontWeight={700} fontSize={30} letterSpacing={6} fill="#f4d070">ҮЙЛЕНУ ТОЙЫ</text></g>
       {L < 1 && <g>{Array.from({ length: 70 }, (_, i) => <rect key={i} x={170 + (i % 10) * 74} y={520 + Math.floor(i / 10) * 60} width={72} height={58} fill={hash(i) > .5 ? '#101016' : '#0c0c12'} stroke="#22222a" strokeWidth={2} />)}
         <path d="M170,520 L520,520 L240,940 L170,940Z" fill="#fff" opacity={.05} /></g>}

@@ -267,7 +267,7 @@ const LedWall: React.FC<{ t: number; on: number; dead: number }> = ({ t, on, dea
       <clipPath id="ledClip"><rect x={60} y={230} width={960} height={520} /></clipPath></defs>
       <g clipPath="url(#ledClip)"><rect x={60} y={230} width={960} height={520} fill="url(#ledBg)" />
         {/* орнамент «қошқар мүйіз» — бегущий по кругу */}{Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.283 + t * .5; return <path key={i} transform={`translate(${540 + Math.cos(a) * 380},${490 + Math.sin(a) * 200}) rotate(${a * 57.3}) scale(1.4)`} d="M0,0 C-20,-30 -50,-10 -36,10 C-26,24 -10,14 -14,4 M0,0 C20,-30 50,-10 36,10 C26,24 10,14 14,4" stroke="#f4d070" strokeWidth={5} fill="none" opacity={.55} />; })}
-        <text x={540} y={380} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={84} fill="#fff" style={{ filter: 'drop-shadow(0 0 18px #ff9ad8)' } as any}>Әсел & Дәурен</text>
+        <text x={540} y={380} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={84} fill="#fff" style={{ filter: 'drop-shadow(0 0 18px #ff9ad8)' } as any}>Әсел & Дәурен</text>
         <text x={540} y={450} textAnchor="middle" fontFamily="Mont" fontWeight={700} fontSize={40} letterSpacing={8} fill="#f4d070">ҮЙЛЕНУ ТОЙЫ · 17.12.2026</text>
         {/* помехи и полосы при отключении */}{dead > 0 && Array.from({ length: bands }, (_, i) => <rect key={i} x={60} y={230 + i * 520 / bands} width={960} height={520 / bands} fill={hash(i + Math.floor(t * 20)) > .5 ? '#000' : '#fff'} opacity={hash(i * 3 + Math.floor(t * 30)) * dead * .8} />)}</g></g>
     <rect x={60} y={230} width={960} height={520} fill="none" stroke="#222" strokeWidth={6} /></g>; };
@@ -426,7 +426,7 @@ const ControlRoom: React.FC<{ t: number; lit: number; digits: number }> = ({ t, 
       <path d="M330,250 Q360,215 420,225 Q470,215 520,232 Q600,215 680,240 Q740,250 760,280 Q720,300 690,330 Q640,320 600,345 Q560,330 530,300 Q480,310 440,290 Q380,300 350,285Z" fill="#163a54" stroke="#3a7aa8" strokeWidth={1.5} />
       <path d="M370,330 Q400,320 420,345 Q430,400 400,440 Q380,400 370,330Z M640,380 Q690,370 720,400 Q700,430 660,425Z" fill="#163a54" stroke="#3a7aa8" strokeWidth={1.5} />
       <path d={Array.from({ length: 49 }, (_, i) => `${i ? 'L' : 'M'}${300 + i * 10},${322 - Math.sin(i / 48 * Math.PI * 2 + .9) * 95}`).join(' ')} stroke="#ffd04a" strokeWidth={2} fill="none" strokeDasharray="6 5" />
-      <circle cx={560} cy={262} r={7} fill="#ff4a3a" opacity={.6 + .4 * Math.sin(t * 8)} /><text x={572} y={258} fontFamily="JBM" fontSize={13} fill="#ffb0a0">БАЙҚОҢЫР</text>
+      <circle cx={560} cy={262} r={7} fill="#ff4a3a" opacity={.6 + .4 * Math.sin(t * 8)} /><text x={572} y={258} fontFamily="Mont" fontWeight={700} fontSize={13} fill="#ffb0a0">БАЙҚОҢЫР</text>
       <text x={772} y={452} textAnchor="end" fontFamily="JBM" fontSize={13} fill="#7ab8e0">ТРАССА ВЫВЕДЕНИЯ · ВИТОК 1</text></g>, 'НАЗЕМНЫЙ КОМПЛЕКС УПРАВЛЕНИЯ')}
     {scr(806, 170, 250, 330, <g>
       <rect x={806} y={194} width={250} height={306} fill="#0a1018" /><ellipse cx={931} cy={300} rx={60} ry={130} fill="#cfe0ff" opacity={.18} />
@@ -495,7 +495,7 @@ export const KzWave: React.FC<ShotP & { kz: string }> = ({ t, kz }) => { const S
     </g>
     {/* крючок на S3 */}<g opacity={osk} transform={`translate(${X0 + 988 * S},${Y0 + 294 * S})`}><circle r={60 + 10 * Math.sin(t * 6)} fill="none" stroke="#ffd77a" strokeWidth={4} opacity={.7} />
       <line x1={0} y1={-60} x2={-60} y2={-260} stroke="#ffd77a" strokeWidth={3} /></g>
-    <g opacity={osk}><text x={540} y={430} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={70} fill="#ffd77a">ӨСКЕМЕН</text>
+    <g opacity={osk}><text x={540} y={430} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={70} fill="#ffd77a">ӨСКЕМЕН</text>
       <text x={540} y={500} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={40} letterSpacing={3} fill="#f4f1ea">СВЕТ ЕЩЁ ЕСТЬ… <tspan fill="#ff5a4a">ПОКА</tspan></text></g>
     {/* «ТЬМА ИДЁТ С ЗАПАДА» убрано: это теперь говорит рассказчик (n6), не дублировать */}
   </svg></div>; };

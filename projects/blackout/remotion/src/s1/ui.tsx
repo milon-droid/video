@@ -30,7 +30,7 @@ export const Hud: React.FC<{ t: number; clock: string; net: number; flash: boole
   return (<div style={{ ...glass(col), position: 'absolute', left: 44, top, borderRadius: 14, padding: '10px 20px', display: 'flex', alignItems: 'center', gap: 14, fontFamily: DISP, fontWeight: 700, color: '#f4f1ea', fontSize: 28, letterSpacing: 2, opacity: .98 }}>
     <Corners col={col} sz={10} />
     <span style={{ width: 12, height: 12, borderRadius: 6, background: col, boxShadow: `0 0 12px ${col}`, opacity: blinkC ? 1 : .4 }} />
-    <span>{city ?? 'АЛМАТЫ'}</span>
+    <span style={{ fontFamily: 'Mont', fontWeight: 800, fontSize: 30 }}>{city ?? 'АЛМАТЫ'}</span>{/* 2026-12-18 автор: в Unbounded нет Қ/Ң — название города целиком в Montserrat */}
     <span style={{ fontFamily: 'JBM', fontWeight: 800, color: late ? '#ff7070' : '#ffe2a6', fontSize: 30 }}>{clock.slice(0, 2)}<span style={{ opacity: blinkC ? 1 : .25 }}>:</span>{clock.slice(3)}</span>
     <span style={{ width: 2, height: 30, background: 'rgba(255,255,255,.2)' }} />
     <span style={{ display: 'flex', gap: 4, alignItems: 'flex-end', height: 28 }}>{[0, 1, 2, 3].map(i => <span key={i} style={{ width: 7, height: 8 + i * 6, borderRadius: 2, background: i < bars ? (flash ? '#7dffb0' : '#f4f1ea') : 'rgba(255,255,255,.18)', boxShadow: flash && i < bars ? '0 0 12px #7dffb0' : 'none' }} />)}</span>

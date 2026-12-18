@@ -110,6 +110,20 @@ export const LandingSet: React.FC<{ c: Cam; L: Light[]; t: number; neighbor?: nu
     {Array.from({ length: 5 }, (_, i) => { const x = a[0] + (b[0] - a[0]) * (i + .5) / 5; return <line key={i} x1={x} y1={a[1]} x2={x} y2={b[1]} stroke="#111" strokeWidth={Math.max(1, 1.5 * a[2])} />; })}</g>; })()}
 </g>; };
 
+// 2026-12-18 автор: «Нурс у двери, но у него в руках или возле него внизу нет сумки» — та же сумка, что во вставке BagFull
+// (тёмно-синяя спортивная, красная нашивка, набита — бока раздуты), стоит на полу у его правой ноги; размеры в см мира
+export const FloorBag: React.FC<{ c: Cam; X: number; Z: number; lit?: number }> = ({ c, X, Z, lit = .8 }) => { const [x, y, k] = P(c)(X, 0, Z); const s = k; if (s <= 0) return null;
+  const W = 62 * s, H = 32 * s;
+  return <g transform={`translate(${x},${y})`} opacity={lit}>
+    <ellipse cx={0} cy={2 * s} rx={W * .58} ry={7 * s} fill="#000" opacity={.55} />
+    <path d={`M${-W / 2},${-3 * s} Q${-W / 2 - 5 * s},${-H * .55} ${-W * .42},${-H} Q0,${-H - 7 * s} ${W * .42},${-H} Q${W / 2 + 5 * s},${-H * .55} ${W / 2},${-3 * s} Q0,${3 * s} ${-W / 2},${-3 * s}Z`} fill="#1c2230" />
+    <path d={`M${-W * .44},${-H * .95} Q0,${-H - 5 * s} ${W * .44},${-H * .95}`} stroke="#c8c8d0" strokeWidth={Math.max(1, 1.4 * s)} strokeDasharray={`${2 * s} ${2 * s}`} fill="none" opacity={.6} />
+    <path d={`M${-W * .2},${-H} Q0,${-H - 22 * s} ${W * .2},${-H}`} stroke="#11151e" strokeWidth={Math.max(2, 3.2 * s)} fill="none" />
+    <rect x={-W * .16} y={-H * .48} width={W * .32} height={H * .2} rx={1.5 * s} fill="#d0442a" opacity={.85} />
+    <path d={`M${-W * .45},${-H * .2} Q0,${-H * .05} ${W * .45},${-H * .2}`} stroke="#2a3244" strokeWidth={Math.max(1, 2 * s)} fill="none" />
+    <path d={`M${W * .12},${-H - 2 * s} q${4 * s},${-6 * s} ${12 * s},${-3 * s} q${4 * s},${4 * s} ${-2 * s},${6 * s}Z`} fill="#6a2a2a" opacity={.9} />{/* рукав свитера торчит из молнии */}
+    <path d={`M${-W / 2},${-H * .6} Q${-W * .35},${-H * .75} ${-W * .1},${-H * .7}`} stroke="#fff1d0" strokeWidth={Math.max(1, 1.5 * s)} opacity={.18} fill="none" />{/* блик фонаря */}
+  </g>; };
 export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t, 4, 'dr'); const br = Math.sin(t * 7.5);
   const c: Cam = { ...DOORCAM, z: DOORCAM.z + ease(t, .2, 3) * 40 };
   const beam = { X: lerp(-10, -25, ease(t, 0, 1)), Y: -120, Z: 40 };
@@ -121,7 +135,7 @@ export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t
     <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr="tense" talk={tk('alish', T)} look={[0, .05]} dark={.35} seed={3} rimId="rimCold" lean={br * 1.2}
       arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [104, 520], pose: 'relaxed' }]} /* 2026-12-18 автор: руки в обычном положении */ />
     {(() => { const s = nurs[2] * 175 / 1130; return <g>
-      {/* сумка — во вставке Gloves */}
+      <FloorBag c={c} X={12} Z={36} lit={.85} />
       {/* 2026-12-18 автор: «тени всё ещё тут» — тёмные круги на коленях убраны; пар изо рта */}
       {[0, 1].map(i => { const a = ((t * .9 + i * .5) % 1); return <ellipse key={i} cx={nurs[0] + 20 * s + a * 40 * s} cy={nurs[1] - 870 * s - a * 50 * s} rx={(30 + a * 60) * s} ry={(18 + a * 30) * s} fill="#dfe8f5" opacity={(1 - a) * .3} style={{ filter: 'blur(6px)' }} />; })}</g>; })()}
     {/* луч Беки: пятно на Нурсултане */}<ellipse cx={nurs[0]} cy={nurs[1] - 280} rx={260} ry={420} fill="#fff1d0" opacity={.1} style={{ filter: 'blur(40px)', mixBlendMode: 'screen' } as any} />
@@ -143,7 +157,7 @@ export const Tag8: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: -10, y:
   const k = ease(t, .3, .55);
   return <AbsoluteFill><Frame2 bg="#000" id="tg"><g transform={`translate(${hx},${hy})`}><LandingSet c={c} L={L} t={t} />
     <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr="tense" talk={tk('alish', T)} look={tk('dias', T) ? [.25, .12] : [0, .05]} dark={.25} seed={3} rimId="rimCold"
-      arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [104, 500 + Math.sin(t * 1.3) * 6], pose: 'relaxed' }]} /></g>
+      arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [104, 500 + Math.sin(t * 1.3) * 6], pose: 'relaxed' }]} /><FloorBag c={c} X={12} Z={36} lit={.85} /></g>
     {/* v19: глубина — мы смотрим из квартиры: косяк двери по краям и плечи ребят на переднем плане (в расфокусе) */}
     <g style={{ filter: 'blur(6px)' }}><rect x={-20} y={0} width={110} height={1920} fill="#2a1a12" /><rect x={84} y={0} width={14} height={1920} fill="#4a3020" />
       <rect x={1000} y={0} width={100} height={1920} fill="#24160e" /><rect x={988} y={0} width={14} height={1920} fill="#3e2818" />
