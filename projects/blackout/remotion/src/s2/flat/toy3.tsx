@@ -108,17 +108,19 @@ export const KzToy3: React.FC<ShotP> = ({ t }) => { const c = TY3; const lit = t
     <filter id="tyHaze"><feGaussianBlur stdDeviation="18" /></filter></defs>;
   // сцена: задник LED, боковые фермы, потолочная ферма с «головами», пол сцены в перспективе, колонки по краям
   const stage = (k: number) => { const z = sh === 'A' ? 1.56 + .05 * t : 2.7 + .04 * (t - c.B); const cy = sh === 'A' ? 520 : 760;
-    return <g transform={`translate(540,${sh === 'A' ? 480 : 820}) scale(${z}) translate(-540,-${cy})`}>
+    return <g transform={`translate(540,${sh === 'A' ? 480 : 820}) scale(${z}) translate(-540,-${cy})`} style={{ filter: L ? undefined : 'brightness(.42) saturate(.6)' } as any}>
       <rect x={-300} y={-300} width={1680} height={2400} fill="#050407" />
       {/* задник LED с орнаментом и именами */}<g opacity={L}><rect x={170} y={520} width={740} height={420} fill="url(#tyLed)" />
         {Array.from({ length: 10 }, (_, i) => { const a = i / 10 * 6.283 + t * .5; return <path key={i} transform={`translate(${540 + Math.cos(a) * 280},${730 + Math.sin(a) * 150}) rotate(${a * 57.3})`} d="M0,0 C-20,-30 -50,-10 -36,10 C-26,24 -10,14 -14,4 M0,0 C20,-30 50,-10 36,10 C26,24 10,14 14,4" stroke="#f4d070" strokeWidth={5} fill="none" opacity={.5} />; })}
         <text x={540} y={700} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={64} fill="#fff" style={{ filter: 'drop-shadow(0 0 14px #ff9ad8)' } as any}>Әсел & Дәурен</text>
         <text x={540} y={756} textAnchor="middle" fontFamily="Mont" fontWeight={700} fontSize={30} letterSpacing={6} fill="#f4d070">ҮЙЛЕНУ ТОЙЫ</text></g>
+      {L < 1 && <g>{Array.from({ length: 70 }, (_, i) => <rect key={i} x={170 + (i % 10) * 74} y={520 + Math.floor(i / 10) * 60} width={72} height={58} fill={hash(i) > .5 ? '#101016' : '#0c0c12'} stroke="#22222a" strokeWidth={2} />)}
+        <path d="M170,520 L520,520 L240,940 L170,940Z" fill="#fff" opacity={.05} /></g>}
       <rect x={170} y={520} width={740} height={420} fill="none" stroke="#1a1a1e" strokeWidth={8} />
       {flick > 0 && Array.from({ length: 10 }, (_, i) => <rect key={i} x={170} y={520 + i * 42} width={740} height={42} fill={hash(i + Math.floor(t * 30)) > .5 ? '#000' : '#fff'} opacity={.5} />)}
-      {/* фермы: боковые башни и верхняя, решётка */}{[[120, 1], [960, -1]].map(([x], i) => <g key={i}><rect x={x - 24} y={380} width={48} height={720} fill="none" stroke={L ? '#8a8e96' : '#141418'} strokeWidth={5} />
-        {Array.from({ length: 14 }, (_, j) => <path key={j} d={`M${x - 24},${380 + j * 51} L${x + 24},${431 + j * 51}`} stroke={L ? '#6a6e76' : '#101014'} strokeWidth={3} />)}</g>)}
-      <rect x={96} y={380} width={888} height={40} fill="none" stroke={L ? '#8a8e96' : '#141418'} strokeWidth={5} />{Array.from({ length: 18 }, (_, j) => <path key={j} d={`M${96 + j * 49},380 L${145 + j * 49},420`} stroke={L ? '#6a6e76' : '#101014'} strokeWidth={3} />)}
+      {/* фермы: боковые башни и верхняя, решётка */}{[[120, 1], [960, -1]].map(([x], i) => <g key={i}><rect x={x - 24} y={380} width={48} height={720} fill="none" stroke="#8a8e96" strokeWidth={5} />
+        {Array.from({ length: 14 }, (_, j) => <path key={j} d={`M${x - 24},${380 + j * 51} L${x + 24},${431 + j * 51}`} stroke="#6a6e76" strokeWidth={3} />)}</g>)}
+      <rect x={96} y={380} width={888} height={40} fill="none" stroke="#8a8e96" strokeWidth={5} />{Array.from({ length: 18 }, (_, j) => <path key={j} d={`M${96 + j * 49},380 L${145 + j * 49},420`} stroke="#6a6e76" strokeWidth={3} />)}
       {/* лучи «голов» в дыму */}{L > 0 && [200, 380, 700, 880].map((x, i) => { const a = Math.sin(t * 1.3 + i * 1.7) * 18; return <g key={i}><rect x={x - 16} y={420} width={32} height={34} rx={6} fill="#222" />
         <path transform={`rotate(${a},${x},454)`} d={`M${x - 10},454 L${x - 120},1150 L${x + 120},1150 L${x + 10},454Z`} fill={['#c08aff', '#ff8ad8', '#8ad8ff', '#ffd08a'][i]} opacity={.14 * L} style={{ mixBlendMode: 'screen' } as any} /></g>; })}
       {/* пол сцены в перспективе, край с подсветкой, дым */}<path d="M150,940 L930,940 L1120,1130 L-40,1130Z" fill="url(#tyFloor)" />
@@ -127,15 +129,28 @@ export const KzToy3: React.FC<ShotP> = ({ t }) => { const c = TY3; const lit = t
       {L > 0 && [300, 540, 780].map((x, i) => <ellipse key={i} cx={x} cy={1240 + i % 2 * 30} rx={90} ry={18} fill={['#c08aff', '#ff8ad8', '#8ad8ff'][i]} opacity={.22} filter="url(#tyHaze)" />)}
       <rect x={-40} y={1130} width={1160} height={40} fill="#1a1218" /><rect x={-40} y={1130} width={1160} height={5} fill="#f4c070" opacity={.8 * L} />
       <ellipse cx={540} cy={1110} rx={620} ry={60} fill="#fff" opacity={.14 * L + .03} filter="url(#tyHaze)" />
-      {/* мониторы на полу сцены */}{[400, 680].map((x, i) => <path key={i} d={`M${x - 50},1100 L${x + 50},1100 L${x + 40},1060 L${x - 40},1072Z`} fill="#121214" />)}
+      {/* клавишные на стойке (слева) и пульт диджея (справа) */}
+      {/* по росту певца (~1,75 м ≈ 325 ед.): клавишные на стойке ~0,9 м, длина 1,3 м; диджейский стол ~1 м, ширина 1,4 м */}
+      <g transform="translate(370,1010)"><path d="M-80,-150 L-50,0 M80,-150 L50,0 M-80,0 L80,-150 M80,0 L-80,-150" stroke="#2a2a30" strokeWidth={6} />
+        <rect x={-120} y={-172} width={240} height={26} rx={4} fill="#18181c" /><rect x={-112} y={-160} width={224} height={11} fill="#f4f0ea" />
+        {Array.from({ length: 21 }, (_, i) => [1, 2, 4, 5, 6].includes(i % 7) ? <rect key={i} x={-110 + i * 10.6} y={-160} width={6} height={7} fill="#111" /> : null)}
+        {[-96, -82, -68, 70, 84].map((x, i) => <circle key={i} cx={x} cy={-166} r={3} fill="#666" />)}<rect x={-30} y={-170} width={50} height={7} fill={L ? '#3a8aff' : '#1a1a20'} /></g>
+      <g transform="translate(730,1000)"><path d="M-130,-150 L130,-150 L118,0 L-118,0Z" fill="#141418" /><rect x={-134} y={-166} width={268} height={20} rx={3} fill="#22222a" />
+        {[-80, 80].map((x, i) => <g key={i}><ellipse cx={x} cy={-158} rx={40} ry={9} fill="#0a0a0c" stroke="#3a3a44" strokeWidth={2} /><circle cx={x} cy={-158} r={4} fill="#888" /></g>)}
+        <rect x={-24} y={-166} width={48} height={18} fill="#1a1a20" />{Array.from({ length: 8 }, (_, i) => <rect key={i} x={-20 + (i % 4) * 11} y={-163 + Math.floor(i / 4) * 8} width={6} height={5} fill={L ? ['#ff5a3a', '#5aff7a', '#6ab0ff', '#ffd040'][i % 4] : '#2a2a30'} />)}
+        <path d="M-118,-110 L118,-110" stroke="#24242c" strokeWidth={3} /><text x={0} y={-50} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={30} fill="#2a2a32">DJ</text></g>
       {/* певец у стойки — поёт; после тьмы — живьём, шатается */}
-      <Fig who="tamada" x={540 + wob * .3} y={1085} s={.3} t={t} yaw={0} seed={180} dark={L ? .12 : lerp(.85, .45, phone)} talk={singing} expr={bad ? 'focus' : 'grin'} look={bad ? [0, -.35] : [0, -.1]}
+      <Fig who="tamada" x={540 + wob * .3} y={1085} s={.3} t={t} yaw={0} seed={180} dark={.12} talk={singing} expr={bad ? 'focus' : 'grin'} look={bad ? [0, -.35] : [0, -.1]}
         arms={[{ hand: [22, 240], pose: 'fist', view: 'back', hint: [-1, .6] }, { hand: [118, 330], pose: 'relaxed', hint: [1, .3] }]} noTorch />
-      <MicStand x={548} y={1088} h={402} s={.45} lit={L || phone > .5 ? 1 : 0} />
-      {/* колонки: линейные массивы на треногах и сабы */}{[[250, 1], [830, -1]].map(([x], i) => <g key={i}><line x1={x} y1={1060} x2={x} y2={860} stroke="#1a1a1e" strokeWidth={8} /><Speaker x={x} y={868} w={84} h={190} lit={L} t={t} woof={2} />
+      <MicStand x={548} y={1088} h={402} s={.45} lit={1} />
+      {/* ближе певца: край сцены — цветы (мониторы-«уши» убраны: непонятная «чёрная штучка») (18.12: были под певцом — слои перепутаны) */}
+      {/* цветочные композиции: белые и розовые розы в вазонах по краю сцены */}{[[205, 1118, 1], [875, 1118, -1], [450, 1126, .7], [630, 1126, .7]].map(([x, y, k], i) => <g key={'fl' + i} transform={`translate(${x},${y}) scale(${Math.abs(k)})`}>
+        <path d="M-26,0 L-20,-40 L20,-40 L26,0Z" fill="#d8c8a8" /><rect x={-24} y={-46} width={48} height={8} rx={3} fill="#e8dcc0" />
+        {Array.from({ length: 11 }, (_, j) => { const a = (j / 10 - .5) * 2.6, rr = 34 + hash(j + i * 13) * 12; const fx = Math.sin(a) * rr, fy = -60 - Math.cos(a) * rr * .8;
+          return <g key={j}><path d={`M0,-44 Q${fx * .4},${fy + 20} ${fx},${fy}`} stroke="#3a6a3a" strokeWidth={2} fill="none" /><circle cx={fx} cy={fy} r={10} fill={j % 3 ? '#f4eef0' : '#f0a8c0'} /><circle cx={fx} cy={fy} r={5} fill={j % 3 ? '#e0d4d8' : '#d87898'} />
+            <path d={`M${fx - 12},${fy + 6} q-8,4 -10,12 M${fx + 12},${fy + 6} q8,4 10,12`} stroke="#4a8a4a" strokeWidth={3} fill="none" /></g>; })}</g>)}
+      {/* колонки: линейные массивы на треногах и сабы */}{[[205, 1], [875, -1]].map(([x], i) => <g key={i}>{/* 18.12: ниже и по краям — не закрывают надпись на экране */}<path d={`M${x},1012 L${x},1070 M${x - 34},1090 L${x},1060 L${x + 34},1090`} stroke="#1a1a1e" strokeWidth={7} fill="none" /><Speaker x={x} y={1016} w={84} h={180} lit={L} t={t} woof={2} />
         <Speaker x={x + (i ? 40 : -40)} y={1250} w={150} h={110} lit={L} t={t} woof={1} /></g>)}
-      {/* свет телефонов из зала после тьмы */}{phone > 0 && <ellipse cx={540} cy={860} rx={260} ry={380} fill="url(#tyPh)" opacity={.7 * phone} />}
-      <rect x={-300} y={-300} width={1680} height={2400} fill="#000" opacity={1 - Math.max(L, .1 + .5 * phone) * 1} />
     </g>; };
   const table = <g>{/* ответ зала: один столик, гости негодуют; свет — только телефоны */}
     <rect width={1080} height={1920} fill="#060508" />

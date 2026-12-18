@@ -176,9 +176,13 @@ export const KzShop2: React.FC<ShotP> = ({ t }) => { const c = SH;
         {L < 1 && <rect x={-200} y={-200} width={1480} height={2400} fill="#04050a" opacity={.78 * (1 - L)} />}
         {L < 1 && <g><circle cx={200} cy={1090} r={190} fill="#cfe0ff" opacity={.16} style={{ filter: 'blur(30px)', mixBlendMode: 'screen' } as any} /><CounterPhone x={200} y={1090} s={.5} n={n} rot={-10} glow={1} pulse={pulse} /></g>}
       </g>; })()}
-    {sh === 'B' && <g><rect width={1080} height={1920} fill="#2a2218" /><rect width={1080} height={1920} fill="url(#shLamp)" opacity={.4} />
+    {sh === 'B' && <g>{/* 18.12 «заполнение»: телефон на прилавке, за ним — полки магазина в расфокусе */}
+      <g style={{ filter: 'blur(12px) brightness(.8)' } as any} transform="translate(540,700) scale(1.5) translate(-540,-700)"><ShopSet t={t} L={1} pu={0} fanA={t * 900} /></g>
+      <path d="M-40,1240 L1120,1240 L1120,1920 L-40,1920Z" fill="#c8b8a0" /><rect x={-40} y={1240} width={1160} height={10} fill="#fff" opacity={.4} /><rect x={-40} y={1240} width={1160} height={680} fill="url(#shLamp)" opacity={.3} />
+      <ellipse cx={560} cy={1555} rx={260} ry={34} fill="#000" opacity={.3} />
       <CounterPhone x={540} y={980} s={2.6} n={n} rot={-4 + (t - c.B) * 2} /></g>}
-    {sh === 'H' && <g>{/* его реакция крупно: в темноте, снизу свет экрана телефона */}<rect width={1080} height={1920} fill="#05060c" />
+    {sh === 'H' && <g>{/* его реакция крупно: в темноте, снизу свет экрана телефона; за ним — тёмные полки в расфокусе */}<rect width={1080} height={1920} fill="#05060c" />
+      <g style={{ filter: 'blur(10px) brightness(.32) saturate(.6)' } as any} transform="translate(540,600) scale(1.7) translate(-540,-600)"><ShopSet t={t} L={1} pu={0} fanA={SH.G * 900} /></g>
       <ellipse cx={540} cy={1500} rx={520} ry={700} fill="#cfe0ff" opacity={.12} style={{ filter: 'blur(40px)' } as any} />
       <Fig who="shopk" x={540} y={3650} s={3.0} t={t} yaw={0} seed={161} dark={.5} expr={t < c.H + .9 ? 'shock' : 'sad'} look={[.05, t < c.H + .9 ? -.1 : .5]} noTorch talk={false} /></g>}
   </KShot>; };
