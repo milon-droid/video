@@ -122,7 +122,7 @@ export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t
       arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [104, 520], pose: 'relaxed' }]} /* 2026-12-18 автор: руки в обычном положении */ />
     {(() => { const s = nurs[2] * 175 / 1130; return <g>
       {/* сумка — во вставке Gloves */}
-      {/* грязь на коленях и пар изо рта */}{[-1, 1].map(d => <ellipse key={d} cx={nurs[0] + d * 34 * s} cy={nurs[1] - 230 * s} rx={30 * s} ry={22 * s} fill="#4a3a26" opacity={.7} />)}
+      {/* 2026-12-18 автор: «тени всё ещё тут» — тёмные круги на коленях убраны; пар изо рта */}
       {[0, 1].map(i => { const a = ((t * .9 + i * .5) % 1); return <ellipse key={i} cx={nurs[0] + 20 * s + a * 40 * s} cy={nurs[1] - 870 * s - a * 50 * s} rx={(30 + a * 60) * s} ry={(18 + a * 30) * s} fill="#dfe8f5" opacity={(1 - a) * .3} style={{ filter: 'blur(6px)' }} />; })}</g>; })()}
     {/* луч Беки: пятно на Нурсултане */}<ellipse cx={nurs[0]} cy={nurs[1] - 280} rx={260} ry={420} fill="#fff1d0" opacity={.1} style={{ filter: 'blur(40px)', mixBlendMode: 'screen' } as any} />
     {/* проём квартиры: косяки, полотно двери открыто внутрь (слева), стены прихожей */}
