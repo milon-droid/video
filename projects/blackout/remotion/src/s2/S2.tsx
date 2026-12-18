@@ -68,11 +68,11 @@ const MiniKz: React.FC<{ T: number }> = ({ T }) => { const sh = (SHOTS as any[])
       {zi > 0 && <rect width={1080} height={1920} fill="#04060e" opacity={Math.min(1, zi * 1.4)} />}<g transform={`translate(${X},${Y}) scale(${S})`}>
         <path d={KZ_D} fill="rgba(10,14,24,.55)" stroke="rgba(244,241,234,.75)" strokeWidth={1.2 / S} />
         <circle cx={KZC.kzA[0][0]} cy={KZC.kzA[0][1]} r={11} fill="#2a2e38" stroke="#ff5a4a" strokeWidth={4} opacity={.6 + .4 * Math.sin(T * 9)} />
-        {KZC.kzW.map(([x, y], j) => <g key={j}><circle cx={x} cy={y} r={30 * (1 + .25 * Math.sin(T * 9))} fill="#ffd77a" opacity={.3} /><circle cx={x} cy={y} r={11} fill="#ffe6a0" /></g>)}
+        {KZC.kzW.map(([x, y], j) => <g key={j}><circle cx={x} cy={y} r={30 * (1 + .25 * Math.sin(T * 9))} fill="#ffd77a" opacity={.3 * Math.max(0, 1 - zi * 1.3)} /><circle cx={x} cy={y} r={11} fill="#ffe6a0" opacity={Math.max(0, 1 - Math.max(0, zi - 1) * 3)} /></g>)}
         {KZ_ORDER.slice(1).map(id => KZC[id].map(([x, y], j) => <circle key={id + j} cx={x} cy={y} r={9} fill="#ffe6a0" opacity={.8} />))}
       </g></svg>; };
   if (cur && cur.id === 'rise') { const lt = T - cur.a, dur = cur.b - cur.a; const k = Math.min(1, Math.max(0, (lt - (dur - .8)) / .8)); const m0 = VO_AT('n6') - cur.a + VD.n6 * .42; /* карта — на «Но не только здесь» */ return entry(k * k * (3 - 2 * k), Math.min(1, Math.max(0, (lt - m0) / .35)), T); }
-  if (cur && cur.id === KZ_ORDER[0] && T - cur.a < .35) return <>{entry(1, 1 - (T - cur.a) / .35, T)}</>;
+  if (cur && cur.id === KZ_ORDER[0] && T - cur.a < .35) return <>{entry(1 + (T - cur.a) / .35 * .5, 1 - (T - cur.a) / .35, T)}</>; /* 2026-12-18 сборка ч.1–3: наезд продолжается сквозь растворение — пролёт в Запад, без огромных пятен-огней */
   if (!cur || !KZ_ORDER.includes(cur.id)) return null; const ci = KZ_ORDER.indexOf(cur.id); const lt = T - cur.a;
   /* 2026-12-18 автор: «карту Казахстана вообще не убирай; через зум-ин на неё переходи в последнее» — карта весь блок городов,
      в конце Павлодара наезд на неё до раскладки карты-волны (C3.KzWave: S 1.32, центр 735,350 → 540,880) */

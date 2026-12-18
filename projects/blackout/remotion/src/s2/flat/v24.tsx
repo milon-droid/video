@@ -14,6 +14,8 @@ import { Layer, Cam2, FDefs, Pave, Aryk, Curb, Road, laneY, Haze, Lamp, Crowd, F
 import { Sky2, Tree2, Car2, C2Defs, Palace2, Bld, BusYutong, CARCOL, CARKIND, Kind } from './street2';
 import { ABAY } from './sets';
 import { NightSky } from './moon';
+import { Skyline3, mkRow, Mist, Box3 } from './depth';
+const ROW_FAR = mkRow(11, -700, 1800, 110, 200, 480, 900, .3, .1, .22, .25), ROW_MID = mkRow(23, -560, 1700, 140, 240, 300, 600, .45, .12, .26, .2);
 import { Close } from '../ShotsA2';
 import { tk as tkr } from '../common2';
 
@@ -39,14 +41,13 @@ export const RoadLayer2: React.FC<{ t: number; cam: Cam2; cars: Car2Spec[]; bus?
 export const BsBack: React.FC<{ t: number; cam: Cam2; blur?: number; crowd?: number }> = ({ t, cam, blur = 0, crowd = 14 }) => <Blur b={blur}>
   {/* 2026-12-18 автор: «фон получше, небо, луну — как мы определили» → эталонное небо Запада */}
   <Layer cam={cam} p={.05}><NightSky t={t} id="bsSky" moon={[860, 300]} /></Layer>
-  <Layer cam={cam} p={.22}>
-    {[[-380, 150, 480], [-170, 110, 560], [120, 170, 420], [380, 130, 600], [620, 120, 470], [880, 160, 540], [1150, 140, 430]].map(([x, w, h], i) => <g key={i}>
-      <rect x={x} y={1000 - h} width={w} height={h} fill="#141c36" /><rect x={x} y={1000 - h} width={w * .12} height={h} fill="#2a3458" opacity={.5} />
-      {Array.from({ length: Math.floor(h / 40) * 3 }, (_, k) => hash(k + i * 50) < .05 ? <rect key={k} x={x + 12 + (k % 3) * (w - 24) / 3} y={1000 - h + 20 + Math.floor(k / 3) * 40} width={10} height={14} fill="#ffcf80" opacity={.6} /> : null)}
-      {i % 2 === 0 && <rect x={x + w / 2 - 2} y={1000 - h - 40} width={4} height={40} fill="#141c36" />}</g>)}
-    <Haze y0={520} y1={1000} o={.65} />
-  </Layer>
+  {/* 2026-12-18 автор: «город плоско очень» → объёмные дома в перспективе (depth.tsx): два ряда, боковые грани к точке схода, надстройки, дымка */}
+  <Layer cam={cam} p={.12}><Skyline3 row={ROW_FAR} base={1000} V={[540, 900]} col="#101830" seed={70} lit={.012} t={t} /><Mist y0={560} y1={1000} o={.55} id="bsM1" /></Layer>
+  <Layer cam={cam} p={.22}><Skyline3 row={ROW_MID} base={1000} V={[540, 900]} col="#151d38" seed={40} lit={.02} t={t} /><Haze y0={620} y1={1000} o={.55} /></Layer>
   <Layer cam={cam} p={.42}>
+    {/* боковые грани ближних домов (в перспективе к точке схода) — фасады Bld поверх */}
+    <Box3 X={-600} Y={436} W={500} H={564} z1={.16} V={[540, 900]} col="#3a3440" win={[7, 9]} lit={.03} seed={5} />
+    <Box3 X={1060} Y={656} W={460} H={344} z1={.16} V={[540, 900]} col="#4a3430" win={[6, 5]} lit={.03} seed={9} />
     <Bld x={-600} base={1000} w={500} fl={9} col="#c8b8a0" seed={3} t={t} fh={60} shop={{ l1: 'ДӘРІХАНА', bg: '#1e6a4a' }} />
     <Palace2 x={-150} base={1000} s={1.18} t={t} />
     <Bld x={1060} base={1000} w={460} fl={5} col="#b8866a" brick seed={7} t={t} fh={64} shop={{ l1: 'КАФЕ', bg: '#6a2a2a' }} />

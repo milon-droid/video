@@ -7,6 +7,8 @@ import React from 'react';
 import { P, Cam, poly, mix, clamp, hash } from '../kit';
 import { FT } from '../../fd/ftext';
 import { NightSky } from './moon';
+import { Skyline3, mkRow, Mist, Box3 } from './depth';
+const NV_FAR = mkRow(5, -200, 1000, 70, 130, 200, 460, .12, .12, .24), NV_MID = mkRow(17, -150, 950, 110, 190, 120, 240, .45, .14, .26);
 
 export type Light = { X: number; Y: number; Z: number; r: number; k?: number; warm?: boolean };
 // освещённость точки мира: фонари телефонов/свеча/лампа генератора; без света — почти чёрное
@@ -91,11 +93,13 @@ export const NightView: React.FC<{ x: number; y: number; W: number; H: number; p
       <rect x={x} y={y} width={W} height={H} fill={`url(#${id}s)`} />
       {/* 2026-12-18 автор: «небо через окно — как на улице»: то же небо NightSky, что на улице и в других городах (общая луна moon.tsx), силуэты высоток вместо гор */}
       <g transform={`translate(${x + sh(.02)},${y}) scale(${W / 760})`}><NightSky t={0} id={id + 'ns'} h={1000} moon={[330, 250]} /></g>
-      {[[-.04, .46, .16, .5], [.2, .52, .12, .4], [.42, .44, .14, .5], [.62, .55, .1, .4], [.88, .48, .16, .5]].map(([a2, b2, c2, d2], i) => <rect key={'tw' + i} x={u(a2) + sh(.05)} y={v(b2)} width={W * c2} height={H * d2} fill="#141c36" />)}
-      {/* дальние дома (силуэты), ближние панельки с окнами и балконами */}
-      {[[-.05, .56, .14, .2], [.12, .6, .1, .16], [.5, .58, .12, .2], [.7, .55, .1, .22], [.86, .6, .16, .16]].map(([a, b, c2, d], i) => <rect key={'f' + i} x={u(a) + sh(.1)} y={v(b)} width={W * c2} height={H * d} fill="#151c30" />)}
-      {bld(-.08, .58, .4, .5, 5, 6, '#1e2436', .22, 11)}
-      {bld(.6, .64, .5, .45, 6, 5, '#1a2032', .2, 29)}
+      {/* 2026-12-18 автор: «в окне здания — плоско очень» → объёмный город (depth.tsx): вид с 4-го этажа, линия глаз на середине окна —
+          крыши низких домов видны сверху, у высоток — боковые грани к точке схода; три плана с дымкой и параллаксом */}
+      <g transform={`translate(${x + sh(.06)},${y}) scale(${W / 760})`}><Skyline3 row={NV_FAR} base={640} V={[380 - px * 300, 500]} col="#121a34" seed={81} lit={.01} /><Mist y0={380} y1={660} o={.6} id={id + 'm1'} x0={-200} x1={1000} /></g>
+      <g transform={`translate(${x + sh(.14)},${y}) scale(${W / 760})`}><Skyline3 row={NV_MID} base={760} V={[380 - px * 300, 500]} col="#172040" seed={52} lit={.015} /><Mist y0={560} y1={780} o={.5} id={id + 'm2'} x0={-200} x1={1000} /></g>
+      <g transform={`translate(${x + sh(.26)},${y}) scale(${W / 760})`}>
+        <Box3 X={-120} Y={520} W={330} H={560} z1={.26} V={[380 - px * 300, 500]} col="#1e2640" win={[4, 8]} lit={.02} seed={11} balc />
+        <Box3 X={540} Y={600} W={360} H={500} z1={.26} V={[380 - px * 300, 500]} col="#1a2238" win={[4, 7]} lit={.02} seed={29} balc /></g>
       {/* голые деревья перед домами */}
       {[[.4, .98, .34], [.55, .98, .26], [.95, .98, .3]].map(([a, b, hh], i) => { const X = u(a) + sh(.35), Y = v(b), T = H * hh;
         return <g key={'tr' + i} stroke="#070a12" strokeLinecap="round" fill="none"><path d={`M${X},${Y} L${X},${Y - T}`} strokeWidth={Math.max(1.5, W * .012)} />
@@ -107,6 +111,12 @@ export const Window: React.FC<{ c: Cam; L: Light[]; x0: number; Z: number; y0: n
   const ty = a[1] + H * .3; // импост: форточка сверху, две створки снизу
   return <g>
     {/* откос и подоконник */}<rect x={a[0] - W * .06} y={a[1] - H * .04} width={W * 1.12} height={H * 1.08} fill={shade('#9a948a', v)} />
+    {/* 2026-12-18 (автор: «плоско»): окно утоплено в стену — откосы и верх проёма в перспективе (камера ниже окна и сбоку), рама и вид — в глубине */}
+    {(() => { const k = .86, gx = a[0] + W * (1 - k) / 2 + px * W * .55, gy = a[1] + H * (1 - k) * .75; const G = [[gx, gy], [gx + W * k, gy], [gx + W * k, gy + H * k], [gx, gy + H * k]], O = [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]];
+      const q = (i: number[]) => i.map(j => (j < 4 ? O[j] : G[j - 4]).join(',')).join(' ');
+      return <g><polygon points={q([0, 1, 5, 4])} fill={shade('#7a746a', v * .8)} /><polygon points={q([0, 4, 7, 3])} fill={shade('#8a8478', v * (px > 0 ? 1.05 : .7))} />
+        <polygon points={q([1, 2, 6, 5])} fill={shade('#8a8478', v * (px > 0 ? .7 : 1.05))} /><polygon points={q([3, 7, 6, 2])} fill={shade('#a8a296', v)} />
+        <g transform={`translate(${gx},${gy}) scale(${k}) translate(${-a[0]},${-a[1]})`}>
     <NightView x={a[0]} y={a[1]} W={W} H={H} px={px} id={'nv' + Math.round(x0) + Math.round(Z)} />
     {/* блик и пыль на стекле */}<path d={`M${a[0] + W * .08},${a[1] + H * .95} L${a[0] + W * .32},${a[1] + H * .35} L${a[0] + W * .4},${a[1] + H * .35} L${a[0] + W * .16},${a[1] + H * .95}Z`} fill="#c8d4f0" opacity={.06} />
     {/* рама: наружная, импост, средник, форточка */}
@@ -127,6 +137,7 @@ export const Window: React.FC<{ c: Cam; L: Light[]; x0: number; Z: number; y0: n
     {[.2, .5, .62].map((fx, i) => <line key={'cr' + i} x1={a[0] + W * fx} y1={ty - tw * .3} x2={a[0] + W * fx + tw * .6} y2={ty + tw * .4} stroke={frD} strokeWidth={Math.max(1, tw * .12)} />)}
     <rect x={a[0] + W * .66} y={ty + (b[1] - ty) * .45 + tw * .7} width={tw * .35} height={tw * .4} fill="#7a4a24" />
     {[.1, .45, .85].map((fx, i) => <ellipse key={'sp' + i} cx={a[0] + W * fx} cy={b[1] + H * .025} rx={W * .05} ry={H * .01} fill="#6a6252" opacity={.5} />)}
+    </g></g>; })()}
     <path d={`M${a[0] + W * .5},${a[1] + H} L${a[0] - W * .6},${a[1] + H * 3.2} L${a[0] + W * 1.3},${a[1] + H * 3.2}Z`} fill="#9ab0e0" opacity={.06} /></g>; };
 // электрощиток в стене
 export const Panel: React.FC<{ c: Cam; L: Light[]; x0: number; Z: number }> = ({ c, L, x0, Z }) => <g>
