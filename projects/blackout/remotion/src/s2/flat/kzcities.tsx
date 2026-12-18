@@ -135,9 +135,9 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6
       {Array.from({ length: 18 }, (_, i) => { const x = -160 + i * 82 + hash(i) * 30, y = 1610 + hash(i + 3) * 12, h = 50 + hash(i + 5) * 30;
         return <g key={i} stroke="#0a0e1c" fill="none" strokeLinecap="round"><path d={`M${x},${y} L${x},${y - h}`} strokeWidth={3} />{[0, 1, 2, 3].map(k => <path key={k} d={`M${x},${y - h * (.4 + k * .15)} l${(k % 2 ? 1 : -1) * (14 - k * 2)},${-12 + k}`} strokeWidth={1.6} />)}</g>; })}
       </g>
-      {/* подиум и площадь: толпа крошечная, телефоны */}
+      {/* подиум и площадь */}
       <rect x={200} y={1700} width={700} height={70} fill="#141a2c" /><rect x={-200} y={1770} width={1500} height={300} fill="#0c1020" />
-      <Phones y0={1775} y1={1830} n={60} t={t} seed={4} s={.6} />
+      {/* 2026-12-18 автор «это че?» — огни телефонов толпы на площади не читались (размытые точки без людей), убраны */}
     </g>
     {/* снегопад (17 декабря, Астана) — поверх, мелкий, наискосок по ветру */}
     {Array.from({ length: 70 }, (_, i) => { const x = (hash(i) * 1200 + t * (60 + hash(i + 2) * 40)) % 1200 - 60, y = (hash(i + 7) * 2000 + t * (120 + hash(i + 4) * 90)) % 2000 - 40;
