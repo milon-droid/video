@@ -447,6 +447,20 @@ const ControlRoom: React.FC<{ t: number; lit: number; digits: number }> = ({ t, 
     <text x={540} y={1760} textAnchor="middle" fontFamily="JBM" fontWeight={700} fontSize={18} fill={lit ? '#9aa4b2' : '#1a1c20'}>ПУСК · ПРОТЯЖКА · ЗАЖИГАНИЕ · ПРЕДВ. · ГЛАВНАЯ</text>
   </g>; };
 
+// 2026-12-18 автор: «луны не было до отключения и появилась после; луну получше, а не просто как свет» — одна луна во всех планах,
+// с морями, кратерами и терминатором; при прожекторах тусклее (засветка), в темноте ярче, с ореолом.
+const BkMoon: React.FC<{ lit: number }> = ({ lit }) => <g transform="translate(180,300)" opacity={lit ? .7 : 1}>
+  <defs><radialGradient id="bkMoonG" cx=".4" cy=".38" r=".7"><stop offset="0" stopColor="#fbfaf2" /><stop offset=".7" stopColor="#d8d6cc" /><stop offset="1" stopColor="#a8a69e" /></radialGradient>
+    <radialGradient id="bkMoonHalo"><stop offset=".3" stopColor="#dfe6ff" stopOpacity=".35" /><stop offset="1" stopColor="#dfe6ff" stopOpacity="0" /></radialGradient>
+    <clipPath id="bkMoonC"><circle r={58} /></clipPath></defs>
+  <circle r={lit ? 120 : 190} fill="url(#bkMoonHalo)" />
+  <circle r={58} fill="url(#bkMoonG)" />
+  <g clipPath="url(#bkMoonC)">
+    {[[-18, -14, 20, 15, -20], [10, -26, 14, 10, 15], [16, 6, 18, 13, 30], [-24, 18, 12, 9, 0], [-4, 4, 9, 7, 10]].map(([x, y, rx, ry, r], i) => <ellipse key={i} cx={x} cy={y} rx={rx} ry={ry} transform={`rotate(${r} ${x} ${y})`} fill="#8e8c86" opacity={.45} />)}
+    {[[30, 30, 5], [-34, -30, 4], [2, 36, 6], [38, -8, 3], [-10, -40, 3], [-40, 4, 4]].map(([x, y, r], i) => <g key={i}><circle cx={x} cy={y} r={r} fill="#9a988f" opacity={.6} /><circle cx={x - r * .3} cy={y - r * .3} r={r * .7} fill="#e8e6dc" opacity={.5} /></g>)}
+    <path d="M24,-36 L40,-60 M24,-36 L52,-20" stroke="#f4f2ea" strokeWidth={1.5} opacity={.5} />
+    <circle cx={34} cy={6} r={66} fill="#0a0c18" opacity={.5} />{/* терминатор: правый край в тени */}
+  </g></g>;
 export const KzBaik: React.FC<ShotP> = ({ t }) => { const c = BK; const lit = t < c.OFF ? 1 : 0; const sh = t < c.B ? 'A' : t < c.C ? 'B' : 'C';
   const digits = t < c.B ? 3 : t < c.B + .45 ? 2 : t < c.OFF - .25 ? 1 : 0;
   return <KShot t={t} id={'baik' + sh} hh={sh === 'B' ? 1.2 : .6}>
@@ -454,7 +468,7 @@ export const KzBaik: React.FC<ShotP> = ({ t }) => { const c = BK; const lit = t 
       <BkDefs lit={lit} /><BkSky t={t} lit={lit} />
       <Floods on={lit} /><Pad t={t} lit={lit} steam={1} /><Soyuz x={540} y={1420} s={1.02} lit={lit} t={t} />
       {lit > 0 && <ellipse cx={540} cy={900} rx={300} ry={640} fill="url(#bkGlow)" />}
-      {sh === 'C' && <circle cx={180} cy={300} r={60} fill="#e8ecf4" opacity={.9} />}</g>}
+      <BkMoon lit={lit} /></g>}
     {sh === 'B' && <g>{/* пультовая: оператор в гарнитуре, экраны и табло отсчёта */}
       <ControlRoom t={t} lit={lit} digits={digits} />
       <Fig who="oper" x={540} y={3000} s={2.0} t={t} yaw={0} seed={201} dark={lit ? .2 : .92} expr={lit ? 'focus' : 'shock'} look={lit ? [0, -.2] : [.3, -.4]} talk={lit > 0 && t > c.B + .05}
