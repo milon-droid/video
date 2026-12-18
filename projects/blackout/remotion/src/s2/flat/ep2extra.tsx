@@ -7,7 +7,6 @@ import { ease, lerp, clamp, hash } from '../kit';
 import { Person, Who } from '../../s1/rig';
 import { Fig } from './street';
 import { glass, Corners } from '../../s1/ui';
-import { BagStuff } from './bag';
 
 // ── документы РК: паспорт — обложка цвета флага, золотой герб тиснением (gov.kz: «обложка цвета Государственного Флага… герб
 // золотистого цвета»), герб — настоящий SVG (public/kz/emblem.svg, Wikimedia, PD). Данные — выдуманные. ──
@@ -140,12 +139,12 @@ export const Knoll: React.FC<ShotP> = ({ t }) => {
 // ── 2026-12-18 автор: «у Нурса не показана сумка, непонятно, что это сумка; надо больше заполненности — полна одежды и бытовых вещей» —
 //    вид сверху на открытую спортивную сумку: корпус, ручки, ремень, молния; внутри битком одежда, полотенце, щётка с пастой, зарядка,
 //    сверху перчатки; рукав худи и полотенце лезут через край; из бокового кармана торчит посадочный купон — к нему наезд в конце ──
-export const BagFull: React.FC<ShotP> = ({ t, dur }) => { const end = ease(t, dur - 1.0, dur - .15); const z = lerp(1 + .08 * ease(t, 0, dur - 1), 2.1, end);
+export const BagFull: React.FC<ShotP> = ({ t, dur }) => { const end = ease(t, dur - 1.0, dur - .15); const z = lerp(1.12 + .08 * ease(t, 0, dur - 1), 2.1, end);
   const TK: [number, number] = [860, 1420]; const cx = lerp(540, TK[0] - 60, end), cy = lerp(1000, TK[1] - 20, end);
   return <AbsoluteFill style={{ background: '#050505' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
     <defs><radialGradient id="bfL" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#fff1d0" stopOpacity=".28" /><stop offset="1" stopColor="#fff1d0" stopOpacity="0" /></radialGradient>
       <linearGradient id="bfBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2e3850" /><stop offset=".6" stopColor="#1c2232" /><stop offset="1" stopColor="#10141e" /></linearGradient>
-      <clipPath id="bfIn"><path d="M150,1000 Q540,420 930,1000 Q540,1580 150,1000Z" /></clipPath></defs>
+      <filter id="bfSh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="8" floodColor="#000" floodOpacity=".6" /></filter><clipPath id="bfIn"><path d="M110,1000 Q540,300 970,1000 Q540,1700 110,1000Z" /></clipPath></defs>
     <g transform={`translate(540,1000) scale(${z}) translate(${-cx},${-cy})`}>
       {/* пол прихожей: ламинат */}<rect x={-300} y={-300} width={1700} height={2600} fill="#2e261e" />{Array.from({ length: 12 }, (_, i) => <line key={i} x1={-300} y1={i * 190} x2={1400} y2={i * 190 - 40} stroke="#221c16" strokeWidth={5} />)}
       {/* плечевой ремень уходит из кадра */}<path d="M80,820 Q-60,620 -120,300" stroke="#0e1118" strokeWidth={44} fill="none" /><rect x={50} y={780} width={70} height={56} rx={8} fill="#8a8e98" transform="rotate(-30 85 808)" />
@@ -157,14 +156,15 @@ export const BagFull: React.FC<ShotP> = ({ t, dur }) => { const end = ease(t, du
       <path d="M720,1360 Q880,1320 1000,1390 Q990,1470 850,1490 Q740,1480 720,1360Z" fill="#232a3c" />
       <rect x={300} y={1400} width={170} height={48} rx={10} fill="#d0442a" /><text x={385} y={1434} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={26} fill="#2a0e08">BOX</text>
       {/* ручки */}<path d="M310,620 Q540,330 770,620" stroke="#0d1017" strokeWidth={40} fill="none" strokeLinecap="round" /><path d="M310,620 Q540,350 770,620" stroke="#2a3248" strokeWidth={8} fill="none" opacity={.6} />
-      {/* нутро, набитое до отказа */}<g clipPath="url(#bfIn)"><rect x={100} y={400} width={900} height={1200} fill="#07080c" /><g transform="translate(0,20)"><BagStuff /></g>
-        <g transform="translate(560,1010) rotate(8) scale(.75)"><Gloves2 /></g></g>
-      {/* губы молнии, раскрытые */}{[-1, 1].map(d => <path key={d} d={`M150,1000 Q540,${1000 + d * 580} 930,1000`} stroke="#c8c8d0" strokeWidth={14} strokeDasharray="8 8" fill="none" />)}
-      <g transform="translate(930,1000) rotate(-20)"><rect x={-12} y={-20} width={70} height={40} rx={10} fill="#b8bcc4" /><rect x={50} y={-10} width={40} height={20} rx={6} fill="#d0442a" /></g>
-      {/* через край лезут вещи: рукав худи, край полотенца, носок */}
-      <path d="M250,860 Q300,780 380,800 Q330,900 300,1060 Q280,1160 230,1180 Q190,1170 200,1120 Q240,1000 250,860Z" fill="#7e848e" /><path d="M200,1110 Q215,1140 232,1180" stroke="#5e646e" strokeWidth={22} fill="none" />
-      <path d="M600,640 Q680,560 790,600 Q860,640 830,720 Q720,690 620,720Z" fill="#e0b880" />{[650, 715, 780].map(x => <path key={x} d={`M${x},${590 + (x - 650) * .1} L${x - 18},${700}`} stroke="#c86a3a" strokeWidth={12} />)}
-      <ellipse cx={620} cy={1520} rx={60} ry={40} fill="#f0f0f2" transform="rotate(-20 620 1520)" /><path d="M570,1515 Q620,1495 670,1515" stroke="#a8a8b0" strokeWidth={8} fill="none" />
+      {/* нутро, набитое до отказа — 2026-12-18 автор: вещи из прошлой версии (детальные паспорт, удостоверение, деньги…), в одном масштабе KN_K */}
+      <g clipPath="url(#bfIn)"><rect x={100} y={400} width={900} height={1200} fill="#07080c" />
+        {([['hd', 380, 800, -15, <Hoodie />], ['te', 730, 810, 12, <Tee />], ['so', 300, 1190, 78, <Jeans />], ['tw', 790, 1190, -72, <Towel />],
+          ['sn', 600, 1430, 3, <><g transform="translate(-62,0) rotate(-4)"><Sneaker /></g><g transform="translate(62,10) rotate(6)"><Sneaker m={-1} /></g></>],
+          ['wr', 240, 1000, 20, <Wraps />], ['gl', 640, 1150, -10, <Gloves2 />], ['md', 840, 1060, 14, <Medal />],
+          ['pp', 370, 1080, -12, <Passport />], ['id', 735, 990, 9, <IdCard />], ['cs', 520, 1010, 5, <Cash />], ['pb', 380, 1330, -10, <PowerBank k={1} />], ['ky', 250, 1180, 18, <Keys />]] as [string, number, number, number, React.ReactNode][])
+          .map(([id, x, y, r, node]) => <g key={id} transform={`translate(${x},${y}) rotate(${r}) scale(${ksc(id)})`} filter="url(#bfSh)">{node}</g>)}</g>
+      {/* губы молнии, раскрытые */}{[-1, 1].map(d => <path key={d} d={`M110,1000 Q540,${1000 + d * 700} 970,1000`} stroke="#c8c8d0" strokeWidth={14} strokeDasharray="8 8" fill="none" />)}
+      <g transform="translate(970,1000) rotate(-20)"><rect x={-12} y={-20} width={70} height={40} rx={10} fill="#b8bcc4" /><rect x={50} y={-10} width={40} height={20} rx={6} fill="#d0442a" /></g>
       <ellipse cx={540} cy={1000} rx={600} ry={560} fill="url(#bfL)" />
     </g></svg></AbsoluteFill>; };
 
