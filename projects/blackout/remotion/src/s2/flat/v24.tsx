@@ -408,7 +408,7 @@ export const RunnerV2: React.FC<ShotP> = ({ t, T }) => { const b6 = vo('b6', T, 
   return <Shot t={t} id="rnv2" hh={2}><NazBack t={t} T={T} cam={cam} kidTalk={t < kidEnd} />
     <NearWalk2 t={t} cam={cam} trees={[-60, 1120]} />
     <Layer cam={cam} p={1}>
-      {(['alik', 'dias', 'beka', 'alish'] as const).map((w, i) => { const x = 240 + i * 205 + go * (i - 1.5) * 30, y = lerp(1720, 1600, go) + (i % 2) * 40;
+      {(['alik', 'dias', 'beka', 'alish'] as const).map((w, i) => { const x = 240 + i * 205 + go * (i - 1.5) * 30, y = lerp(1720, 1600, go) + (i % 2) * 40 + (1 - zo) * 420;
         return <Fig key={w} who={w} x={x} y={y} s={.42 + (i % 2) * .03} t={t} back walk={go > .02 && go < .98 ? 1.4 : 0} seed={i + 40} look={[0, 0]} dark={.5} torch={w === 'alik' ? 1 : 0} beam="down" beamDx={40} />; }).reverse()}
     </Layer>
   </Shot>; };

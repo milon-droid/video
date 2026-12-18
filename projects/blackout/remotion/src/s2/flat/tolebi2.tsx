@@ -89,7 +89,7 @@ export const Tolebi2: React.FC<ShotP> = ({ t }) => { const k = ease(t, 0, 2.2); 
       <Excavator x={680} base={MED - 6} s={.36} />
       <FenceRow base={MED + 8} h={118} x0={-520} x1={1640} w={150} t={t} />
       {NEAR.slice(0, 1).map((c, i) => <Car2 key={'n' + i} x={c.x} y={ly((c.lane + .85) / 6)} s={.4 + c.lane * .05} dir={1} col={c.col} kind={c.kind} t={t} brake={1} beam={.5} hazard={c.hz} dark={.2} />)}
-      <BusYutong x={250} y={ly(4.85 / 6) + 6} s={.6} t={t} no="99" doors={0} ppl={0} dark={.15} />
+      <BusYutong x={600} y={ly(4.85 / 6) + 6} s={.6} t={t} no="99" doors={0} ppl={0} dark={.15} />
       {NEAR.slice(1).map((c, i) => <Car2 key={'m' + i} x={c.x} y={ly((c.lane + .85) / 6)} s={.4 + c.lane * .05} dir={1} col={c.col} kind={c.kind} t={t} brake={1} beam={.5} hazard={c.hz} dark={.2} />)}
     </Layer>
     <NearWalk2 t={t} cam={cam} trees={[-140, 1080]} />
