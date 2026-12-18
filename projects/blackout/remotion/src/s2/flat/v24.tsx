@@ -11,9 +11,10 @@ import { ShotP, tk } from '../common2';
 import { VO_AT, D } from '../timeline.mjs';
 import { ease, lerp, clamp, handheld, hash, P, Cam, poly, InWorld } from '../kit';
 import { Layer, Cam2, FDefs, Pave, Aryk, Curb, Road, laneY, Haze, Lamp, Crowd, Fig, massWho } from './street';
-import { Sky2, Tree2, Car2, C2Defs, Palace2, Bld, BusYutong, CARCOL, CARKIND, Kind } from './street2';
+import { Sky2, Tree2, Car2, C2Defs, Palace2, Bld, BusYutong, CARCOL, CARKIND, Kind, DeadLightBadge } from './street2';
 import { ABAY } from './sets';
 import { NightSky } from './moon';
+import { DriverCU } from './persp';
 import { Close } from '../ShotsA2';
 import { tk as tkr } from '../common2';
 
@@ -340,22 +341,26 @@ export const TaxiSedan: React.FC<{ x: number; y: number; s: number; t: number; b
 // стоп-сигналы горят); за машинами — бордюр и тротуар, на нём Диас: наклонился к заднему окну, ладонь на крыше. Ноги закрывает кузов.
 // В салоне на заднем сиденье — девушка целиком (плечи, руки, куртка), окно её обрезает; на «Аружан?!» поворачивается к стеклу.
 import { tk as tkx } from '../common2';
+// v38: общий фон перехода и такси (одно место: сталинки КНИГИ/КАФЕ, карагачи, мёртвые фонари) — автор: «фон уже другой, а не тот что в кадре прежде»
+export const TxBack: React.FC<{ t: number; cam: Cam2 }> = ({ t, cam }) => <>
+    <Layer cam={cam} p={.05}><NightSky t={t} id="txSky" moon={[860, 260]} /></Layer>
+  <Layer cam={cam} p={.22}>
+    {[[-380, 150, 420], [-160, 120, 520], [140, 170, 380], [420, 130, 560], [660, 120, 440], [900, 160, 500], [1150, 140, 400]].map(([x, w, h], i) => <g key={i}>
+      <rect x={x} y={1000 - h} width={w} height={h} fill="#141c36" /><rect x={x} y={1000 - h} width={w * .12} height={h} fill="#2a3458" opacity={.5} /></g>)}
+    <Haze y0={520} y1={1000} o={.6} /></Layer>
+  <Layer cam={cam} p={.5}>
+    <Bld x={-620} base={1250} w={640} fl={5} col="#c9b79a" seed={41} t={t} fh={86} lit={0} stalin shop={{ l1: 'КНИГИ', bg: '#2a3a5a' }} />
+    <Bld x={60} base={1250} w={620} fl={5} col="#b8a084" seed={43} t={t} fh={86} lit={0} stalin />
+    <Bld x={720} base={1250} w={560} fl={5} col="#c9b79a" seed={45} t={t} fh={86} lit={0} stalin shop={{ l1: 'КАФЕ', bg: '#5a2a2a' }} />
+    {[-380, 40, 420, 860, 1160].map((x, i) => <Tree2 key={i} x={x} base={1262} s={.62 + (i % 2) * .06} t={t} seed={i * 5 + 11} leaves={.3} dark={.12} />)}
+    {[-160, 640].map((x, i) => <Lamp key={i} x={x} base={1258} s={.8} />)}
+    <Crowd y0={1250} y1={1270} n={9} t={t} s0={.13} s1={.15} seed={83} dark={.6} mix phones={false} />
+    <Haze y0={1000} y1={1262} o={.25} /></Layer>
+</>;
 export const TaxiV2: React.FC<ShotP & { k?: number }> = ({ t, T, k = 0 }) => { const dt1 = vo('dt1', T, t); const cam: Cam2 = { x: lerp(-20, 20, k), z: lerp(1.0, 1.05, k), y: 0 };
   const CX = 820, CY = 2010, CS = 2.25; const turn = t > dt1 + .3;
   return <Shot t={t} id="txv2" hh={2}>
-    <Layer cam={cam} p={.05}><NightSky t={t} id="txSky" moon={[860, 260]} /></Layer>
-    <Layer cam={cam} p={.22}>
-      {[[-380, 150, 420], [-160, 120, 520], [140, 170, 380], [420, 130, 560], [660, 120, 440], [900, 160, 500], [1150, 140, 400]].map(([x, w, h], i) => <g key={i}>
-        <rect x={x} y={1000 - h} width={w} height={h} fill="#141c36" /><rect x={x} y={1000 - h} width={w * .12} height={h} fill="#2a3458" opacity={.5} /></g>)}
-      <Haze y0={520} y1={1000} o={.6} /></Layer>
-    <Layer cam={cam} p={.5}>
-      <Bld x={-620} base={1250} w={640} fl={5} col="#c9b79a" seed={41} t={t} fh={86} lit={0} stalin shop={{ l1: 'КНИГИ', bg: '#2a3a5a' }} />
-      <Bld x={60} base={1250} w={620} fl={5} col="#b8a084" seed={43} t={t} fh={86} lit={0} stalin />
-      <Bld x={720} base={1250} w={560} fl={5} col="#c9b79a" seed={45} t={t} fh={86} lit={0} stalin shop={{ l1: 'КАФЕ', bg: '#5a2a2a' }} />
-      {[-380, 40, 420, 860, 1160].map((x, i) => <Tree2 key={i} x={x} base={1262} s={.62 + (i % 2) * .06} t={t} seed={i * 5 + 11} leaves={.3} dark={.12} />)}
-      {[-160, 640].map((x, i) => <Lamp key={i} x={x} base={1258} s={.8} />)}
-      <Crowd y0={1250} y1={1270} n={9} t={t} s0={.13} s1={.15} seed={83} dark={.6} mix phones={false} />
-      <Haze y0={1000} y1={1262} o={.25} /></Layer>
+    <TxBack t={t} cam={cam} />
     <Layer cam={cam} p={.8}>
       <Pave y0={1262} y1={1560} /><Curb y={1552} />
       {/* Диас на тротуаре за такси: наклон к окну, рука на крыше */}
@@ -365,8 +370,11 @@ export const TaxiV2: React.FC<ShotP & { k?: number }> = ({ t, T, k = 0 }) => { c
     <Layer cam={cam} p={1}>
       <rect x={-200} y={1572} width={1480} height={600} fill="url(#fAsph)" /><rect x={-200} y={1572} width={1480} height={600} filter="url(#fNoise)" opacity={.8} />
       <rect x={-200} y={1572} width={1480} height={10} fill="#000" opacity={.4} />
-      <Car2 x={-900} y={CY + 10} s={2.6} col="#2a3450" kind="camry" t={t} brake={1} beam={0} hazard dark={.15} />
-      <Car2 x={1700} y={CY + 10} s={1.75} col="#8a1e24" kind="cross" t={t} brake={1} beam={0} dark={.15} />
+      {/* v38 (автор: «другие водители должны его оскорблять, сигналы давать»): соседи моргают дальним и орут из окон (hk1, hk2) */}
+      {(() => { const h1 = vo('hk1', T, t), h2 = vo('hk2', T, t); const on1 = t > h1 - .2 && t < h1 + D.hk1, on2 = t > h2 - .2 && t < h2 + D.hk2;
+        const fl = (on: boolean) => on && Math.sin(t * 22) > 0 ? 1 : .15;
+        return <><Car2 x={-900} y={CY + 10} s={2.6} col="#2a3450" kind="camry" t={t} brake={1} beam={fl(on1)} lights={fl(on1)} hazard dark={.15} driver={massWho(301)} talk={on1 && t > h1} dlook={[.6, 0]} />
+          <Car2 x={1700} y={CY + 10} s={1.75} col="#8a1e24" kind="cross" t={t} brake={1} beam={fl(on2)} lights={fl(on2)} dark={.15} driver={massWho(305)} talk={on2 && t > h2} dlook={[-.6, 0]} /></>; })()}
       <TaxiSedan x={CX} y={CY} s={CS} t={t}>
         {/* салон через стёкла (координаты машины): окна дальнего борта, двери изнутри, сиденья, водитель за рулём, пассажирка сзади */}
         <defs><clipPath id="txv2Gl"><path d="M-232,-240 L-148,-322 Q-40,-340 66,-334 L170,-322 L276,-244Z" /></clipPath>
@@ -397,6 +405,64 @@ export const TaxiV2: React.FC<ShotP & { k?: number }> = ({ t, T, k = 0 }) => { c
         <path d="M-220,-244 L-150,-316 L-110,-318 L-176,-244Z" fill="#fff" opacity={.12} /><path d="M60,-334 L110,-330 L40,-244 L0,-244Z" fill="#fff" opacity={.07} />
       </TaxiSedan>
     </Layer>
+  </Shot>; };
+
+
+// ── ч.4 «cross» v38 (автор: «переход непонятный, близко нет машин, непонятно откуда такси»): то же место, что и такси (TxBack).
+// Наши сходят с бордюра на зебру; в дальней полосе стоят машины с аварийками; такси въезжает слева в ближнюю полосу и тормозит
+// у зебры перед Беке → таксист крупно через лобовое (m1) → Беке ему в ответ (b3).
+const ZEB = (y0: number, y1: number, x0: number, x1: number) => Array.from({ length: 7 }, (_, i) => { const a = i / 7, b = (i + .55) / 7;
+  const ya = lerp(y0, y1, a ** 1.3), yb = lerp(y0, y1, b ** 1.3), w0 = lerp(.62, 1, a), w1 = lerp(.62, 1, b), cx = (x0 + x1) / 2, hw = (x1 - x0) / 2;
+  return <path key={i} d={`M${cx - hw * w0},${ya} L${cx + hw * w0},${ya} L${cx + hw * w1},${yb} L${cx - hw * w1},${yb}Z`} fill="#d8dae0" opacity={.78} />; });
+export const CrossV2: React.FC<ShotP & { honk?: boolean }> = ({ t, T, honk = false }) => { const m1 = honk ? -9 : vo('m1', T, t), b3 = honk ? -9 : vo('b3', T, t);
+  const h1 = vo('hk1', T, t), h2 = vo('hk2', T, t); const on1 = honk && t > h1 - .25 && t < h1 + D.hk1, on2 = honk && t > h2 - .25 && t < h2 + D.hk2;
+  const fl = (on: boolean) => on && Math.sin(t * 22) > 0 ? 1 : .2;
+  // v38 масштаб по глубине, замер с кадра: рост ≈ 770·s; седан по высоте .83 роста → TaxiSedan s = 2.7·s_чел, Car2 s = 4.4·s_чел
+  const cam: Cam2 = honk ? { x: -40, z: lerp(.72, .75, ease(t, h1 - .3, h2 + 1)), y: 330 } : { x: lerp(-60, 10, ease(t, 0, m1)), z: lerp(.7, .74, ease(t, 0, 5)), y: 330 };
+  if (!honk && t > m1 - .05 && t < b3 - .05) return <DriverCU t={t} T={T} c={{ x: 0, y: 0, z: 0, f: 1000, cx: 540, cy: 960 }} ex={[]} cross={[0, 0]}
+    bg={<svg width={1080} height={1920}><TxBack t={t} cam={{ x: 200, z: 1.5, y: 380 }} /></svg>} hoodBg={<svg width={1080} height={1920}><TxBack t={t} cam={{ x: 100, z: 1.2, y: 200 }} /></svg>} />;
+  const arr = honk ? 1 : ease(t, 0, m1 - .15); const tx = lerp(-2300, -434, 1 - (1 - arr) ** 2.4); const stop = honk || t > m1 - .3;
+  const jolt = stop && t < m1 + .1 ? Math.sin((t - m1) * 70) * 5 : 0; const step = ease(t, 0, .9);
+  const flinch = honk ? 0 : ease(t, m1 - .35, m1 - .1), angry = honk || t > b3 - .05;
+  return <Shot t={t} id="crv2" hh={2}>
+    <TxBack t={t} cam={cam} />
+    <Layer cam={cam} p={.8}><Pave y0={1262} y1={1560} /><Curb y={1552} />
+      {(['alish', 'alik'] as const).map((w, i) => <Person key={w} who={w} x={[500, 1020][i]} y={1222 + i * 8} s={.42} t={t} expr="worried" look={[-.6, .1]} L={{ dark: .45 }} seed={20 + i}
+        arms={[{ hand: [-110, 380], pose: 'relaxed' }, { hand: [110, 380], pose: 'relaxed' }]} />)}
+    </Layer>
+    <Layer cam={cam} p={1}>
+      <rect x={-700} y={1572} width={2500} height={1500} fill="url(#fAsph)" /><rect x={-700} y={1572} width={2500} height={1500} filter="url(#fNoise)" opacity={.8} />
+      <rect x={-300} y={1572} width={1680} height={10} fill="#000" opacity={.4} />
+      {ZEB(1590, 2150, 470, 900)}
+      {[-300, 1680].map((x, i) => <rect key={i} x={x === -300 ? -300 : 0} y={1862} width={x === -300 ? 760 : 0} height={6} fill="#d8dae0" opacity={.5} />)}
+      {[[-140, 1270], [980, 1580]].map(([a, b], i) => Array.from({ length: 5 }, (_, j) => <rect key={i + '-' + j} x={a + j * ((b - a) / 5)} y={1858} width={(b - a) / 9} height={7} fill="#d8dae0" opacity={.55} />))}
+      {/* дальняя полоса: стоят с аварийками, между ними — зебра */}
+      <Car2 x={-560} y={1810} s={2.2} col="#2a3450" kind="camry" t={t} brake={1} hazard dark={.18} lights={fl(on1)} beam={fl(on1)} driver={massWho(301)} talk={on1 && t > h1} dlook={[.5, .1]} />
+      <Car2 x={1440} y={1810} s={2.2} col="#7a7c84" kind="cross" t={t} brake={1} hazard dark={.18} lights={fl(on2)} beam={fl(on2)} driver={massWho(305)} talk={on2 && t > h2} dlook={[-.5, .1]} />
+      
+      {/* Диас на зебре, дальше от камеры (в «сигналах» — у заднего окна такси) */}
+      <Person who="dias" x={honk ? -150 : 720} y={honk ? 1643 : 1445} s={honk ? .62 : .5} lean={honk ? 10 : 0} t={t} expr="worried" look={[-.6, .1]} L={{ dark: .4 }} seed={3}
+        arms={[{ hand: [-110, 380], pose: 'relaxed' }, { hand: [110, 380], pose: 'relaxed' }]} />
+      {/* очередь за такси в ближней полосе: моргает дальним, водитель орёт из окна (hk1) */}
+      {/* такси: въезжает слева, клюёт носом у зебры */}
+      <g transform={`translate(0,${jolt})`}><TaxiSedan x={tx} y={2170} s={1.68} t={t} brake={stop ? 1 : .3}>
+        <defs><clipPath id="crv2Gl"><path d="M-232,-240 L-148,-322 Q-40,-340 66,-334 L170,-322 L276,-244Z" /></clipPath></defs>
+        <g clipPath="url(#crv2Gl)"><rect x={-260} y={-350} width={560} height={120} fill="#1a2238" />
+          <path d="M-230,-262 Q-200,-300 -150,-298 L-20,-296 L-20,-236 L-230,-236Z" fill="#20222a" />
+          <Person who="c3" x={-108} y={-278} s={.33} t={t} expr={stop ? 'shock' : 'neutral'} look={[.5, .1]} L={{ dark: .5 }} seed={9}
+            arms={[{ hand: [-80, 420], pose: 'relaxed' }, { hand: [90, 330], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#dfe8ff' }]} />
+          <path d="M40,-300 Q60,-312 90,-306 L112,-236 L30,-236Z" fill="#20222a" />
+          <Person who="drv" x={126} y={-280} s={.32} t={t} expr={stop ? 'annoyed' : 'neutral'} look={[.6, .05]} L={{ dark: .5 }} seed={14}
+            arms={[{ hand: [150, 300], pose: 'fist', hint: [1, .3] }, { hand: [-60, 430], pose: 'relaxed' }]} />
+          <ellipse cx={204} cy={-272} rx={12} ry={40} transform="rotate(-18 204 -272)" fill="none" stroke="#0a0b0e" strokeWidth={9} /></g>
+      </TaxiSedan></g>
+      {/* Беке сошёл с бордюра первым — такси встало в метре; отшатнулся, потом орёт в ответ */}
+      <Person who="beka" x={lerp(700, 650, step) + flinch * 30} y={1610 - step * 50} s={.58} t={t} expr={angry ? 'annoyed' : flinch > .5 ? 'shock' : 'tense'} talk={tkx('beka', T)}
+        look={[-.7, .05]} L={{ dark: .35 }} seed={2} lean={flinch * 6}
+        arms={angry ? [{ hand: [-190, 250], pose: 'open_palm', view: 'palm', hint: [-1, -.2] }, { hand: [150, 330], pose: 'open_palm', view: 'palm', hint: [1, .2] }]
+          : flinch > .3 ? [{ hand: [-140, 230], pose: 'open_palm', view: 'palm', hint: [-1, -.3] }, { hand: [120, 360], pose: 'relaxed' }] : [{ hand: [-110, 380], pose: 'relaxed' }, { hand: [110, 380], pose: 'relaxed' }]} />
+    </Layer>
+    <DeadLightBadge t={t} k={ease(t, b3 + .2, b3 + .5)} />
   </Shot>; };
 
 // ── ч.4 «runner» v2 (2026-12-18, детализация как в городах ч.3): Назарбаева выше Толе би — сталинки с карнизами, карагачи с побелкой,
