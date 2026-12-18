@@ -106,7 +106,7 @@ export const SPEC = [
   // 2026-12-18 автор: «после "погас свет" сразу "оборвалась связь с родными", пауза не нужна; озвучку не останавливай, картинка как успеем» —
   // реплики рекапа встык, шаги картинки (flat/open.tsx) подстраиваются под голос (REC_B)
   ['cold', 1, [['rc1', .1], ['rc2', AF('rc1', .12)], ['rc4', AF('rc2', .12)], ['rc5', AF('rc4', .15)]],
-    [[0, 'jet', .6, { dur: REC_B[1] + .4, peak: .35 }], [REC_B[1], 'digital-static', .25], [REC_B[2], 'powerdown', .35], [REC_B[3], 'phone-vibrate-table', .3], [REC_B[4], 'zap', .25], [REC_B[4] + .35, 'knock', .5], [REC_B[4] + .7, 'knock', .5]], { clock: null, jump: 'РАНЕЕ В «БЛЭКАУТЕ»' }],
+    [[0, 'jet', .32, { dur: REC_B[1] + .4, peak: .35 }], [REC_B[1], 'digital-static', .15], [REC_B[2], 'powerdown', .2], [REC_B[3], 'phone-vibrate-table', .2] /* 2026-12-18 v39: фон рекапа тише — голос рассказчика тонул (+6 дБ) */, [REC_B[4], 'zap', .25], [REC_B[4] + .35, 'knock', .5], [REC_B[4] + .7, 'knock', .5]], { clock: null, jump: 'РАНЕЕ В «БЛЭКАУТЕ»' }],
   ['knock', 1.25, [], [[.05, 'knock', .9], [.45, 'knock', .9], [.85, 'knock', .9]], { clock: '20:05', net: 0 }],
   // 2026-12-18 автор: «заставку как прежде дай полный» — 4 с, как в с.1 (волна гасит «БЛЭКАУТ» до конца, компас З→В), звуки с.1 + дверь
   ['title', 4.0, [], [[0, 'unlock', .55], [.35, 'creak', .65], [0, 'hum50', .25, { dur: 1.7 }], [.2, 'hum50', .3, { dur: 1.4, attack: 1.2 }], [1.6, 'powerdown', .55, { dur: 1.1 }], [2.5, 'impact-deep-hard', .5], [2.55, 'cinematic-thunder-big', .25]], { clock: null }],
@@ -259,7 +259,7 @@ export const REAL = (shot, snd, g, ex) => {
 };
 // 2026-12-15 («музык твоих новых нихуя нет»): music() раньше вызывался до buildCues, который чистит CUES — музыка стиралась. Теперь внутри.
 const musicPlan = () => {
-  music('m-km-Long_Note_Four.wav', S('cold'), E('knock'), .45, 8, .05, .4); // v19: Kevin MacLeod (CC BY 4.0) — в титры
+  music('m-km-Long_Note_Four.wav', S('cold'), E('knock'), .3, 8, .05, .4); // v19: Kevin MacLeod (CC BY 4.0) — в титры
   music('m-badthing.wav', S('title'), S('door') + .4, 2.2, 0);
   music('m-km-Darkness_Speaks.wav', S('door'), S('metro') + .6, .4, 0, .8, .3);   // незнакомец у двери — тайна (Kevin MacLeod, CC BY 4.0)
   music('m-km-Gathering_Darkness.wav', S('metro'), S('lie') + .5, .42, 10, .8, .5); // метро и тоннель (Kevin MacLeod, CC BY 4.0)
