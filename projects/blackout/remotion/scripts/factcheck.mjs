@@ -69,7 +69,7 @@ if (!/по фото набережной Урала 2024/.test(R('src/s2/flat/Sh
   { const sh = R('src/s2/flat/Shots.tsx'), s2k = R('src/s2/flat/street2.tsx'); if (!/<Moon x=\{180\}/.test(c3b) || !/<Moon /.test(sh) || !/<Moon /.test(s2k) || /fill="url\(#(wMoon|s2Moon)\)"/.test(sh + s2k)) err.push('Луна одна для всех городов (компонент Moon из flat/moon.tsx), во всех планах Байқоңыра'); }
   { const kz = R('src/s2/flat/kzcities.tsx'); if (!/<Fig who="wash" x=\{110\}[^\n]*talk=/.test(kz)) err.push('Астана: кричит партнёр в кепке (wash), не дед (автор 2026-12-18)'); if (!/#fbfcff/.test(R('src/s2/flat/moon.tsx'))) err.push('Луна — эталон Астаны (полная, холодная, ореол)'); }
   { const kz = R('src/s2/flat/kzcities.tsx'); if (!/<Sky2 t=\{t\} h=\{1500\} clouds=\{false\} dark \/>/.test(kz) || /torch=\{1\}|фонарик мойщика|<Phones y0=\{1775\}/.test(kz)) err.push('Астана: темнота как в Байқоңыре, без фонаря наверху (автор 2026-12-18)'); }
-  { const kz = R('src/s2/flat/kzcities.tsx'); const m = kz.match(/M-40,-200 L[^`]*?,(\d+)Z`\}/); if (!m || +m[1] > 200) err.push('Астана: дед светит фонарём вниз, луч короткий (автор: «не наверх», «не так далеко»)'); }
+  { const kz = R('src/s2/flat/kzcities.tsx'); const m = kz.match(/const TORCH = [^]*?L-70,(\d+) /); if (!m || +m[1] > 300 || !/item: TORCH, itemRot: -90/.test(kz)) err.push('Астана: фонарь в кулаке деда (item рига), светит вниз, луч короткий (автор: «в ладонях сжимать», «не наверх», «не так далеко»)'); }
   if (/police-siren/.test((tl2.match(/\['kzW'[^]*?\['wave'[^\n]*/) || [''])[0])) err.push('Под городами нет сирены/сигнализации'); }
 if (err.length) { console.log('factcheck: ОШИБКА\n' + err.join('\n')); process.exit(1); }
 

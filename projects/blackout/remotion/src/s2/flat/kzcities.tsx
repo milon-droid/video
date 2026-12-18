@@ -33,6 +33,11 @@ const Wins: React.FC<{ x: number; y: number; w: number; h: number; cols: number;
 // Начало — крупно люлька мойщиков у самой крыши; потом отъезд до общего плана: они на самом верху, город внизу без света.
 const TOP = 150, BASE = 1760, TX0 = 470, TX1 = 640; // главная башня в мировых координатах общего плана
 const CR = { x: 600, y: 232 }; // люлька
+// 2026-12-18 автор: «дед держит фонарь в кулаке», «не наверх», «не так далеко» — фонарик как предмет рига (точка хвата = кулак),
+// луч короткий, вниз от линзы
+const TORCH = <g><rect x={-9} y={-30} width={18} height={44} rx={6} fill="#2a2c32" /><rect x={-12} y={12} width={24} height={12} rx={4} fill="#3a3c44" />
+  <ellipse cx={0} cy={25} rx={10} ry={4} fill="#f4f8ff" />
+  <path d="M-10,26 L-70,260 L70,260 L10,26Z" fill="url(#asBeam)" style={{ mixBlendMode: 'screen' } as any} /><circle cx={0} cy={26} r={22} fill="#e8f0ff" opacity={.35} style={{ mixBlendMode: 'screen' } as any} /></g>;
 export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6); /* 2026-12-15: сначала крик крупно, после него отъезд, потом ~2 с общий план «это Астана» */ const S = Math.pow(10, 1 - k) * lerp(1, .82, k); const px = lerp(CR.x, 540, k), py = lerp(CR.y + 4, 860, k); /* 2026-12-18: общий план шире — видно город, снег и реку */ // в конце башня ниже плашки города — верх с люлькой виден
   const sw = Math.sin(t * 2.1) * 3;
   const faces = (x0: number, x1: number, top: number, cut: number, seed: number, main = false) => { const mid = x0 + (x1 - x0) * .62;
@@ -117,11 +122,10 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6
       </g>
       {/* люлька: перила, сетка, пол, двое машут — мир 1:10 от крупного плана */}
       <g transform={`translate(${CR.x},${CR.y}) rotate(${sw}) scale(.1)`}>
-        <Fig who="g2" x={-110} y={-6} s={.3} t={t} seed={3} look={[0, .4]} dark={.45} arms={[undefined, { hand: [120, 330], pose: 'fist', hint: [1, .4] }]} />
+        <Fig who="g2" x={-110} y={-6} s={.3} t={t} seed={3} look={[0, .4]} dark={.45} arms={[undefined, { hand: [120, 330], pose: 'fist', hint: [1, .4], item: TORCH, itemRot: -90 }]} />
         {/* 2026-12-18 автор: «пускай светят фонарём, но не наверх» — дед светит фонариком вниз-наружу, на фасад под люлькой */}
         <defs><linearGradient id="asBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e8f0ff" stopOpacity=".45" /><stop offset=".7" stopColor="#e8f0ff" stopOpacity=".08" /><stop offset="1" stopColor="#e8f0ff" stopOpacity="0" /></linearGradient></defs>
-        <path d={`M-40,-200 L${-140 + Math.sin(t * 1.3) * 15},150 L${40 + Math.sin(t * 1.3) * 15},150Z`} fill="url(#asBeam)" style={{ mixBlendMode: 'screen' } as any} />
-        <rect x={-50} y={-232} width={20} height={34} rx={5} fill="#2a2c32" /><circle cx={-40} cy={-200} r={9} fill="#f4f8ff" />{/* короткий луч: «чтобы фонарь так далеко не светил» */}<circle cx={-40} cy={-200} r={24} fill="#e8f0ff" opacity={.35} style={{ mixBlendMode: 'screen' } as any} />{/* голова прямо; машет только говорящий, пока кричит. 2026-12-18 автор: «не дед говорит, а партнёр его» — кричит мойщик в кепке (wash), дед молчит */}
+        {/* голова прямо; машет только говорящий, пока кричит. 2026-12-18 автор: «не дед говорит, а партнёр его» — кричит мойщик в кепке (wash), дед молчит */}
         {(() => { const on = ease(t, .1, .4) * (1 - ease(t, 2.9, 3.4)); const wv = Math.sin(t * 9) * 32 * on;
           return <Fig who="wash" x={110} y={-6} s={.3} t={t} seed={2} dark={.45} talk={t > .3 && t < 2.8} look={[0, 0]}
             arms={[undefined, { hand: [lerp(150, 230, on) + wv, lerp(330, -60, on)], pose: 'open_palm', hint: [1, .4] }]} />; })()}
