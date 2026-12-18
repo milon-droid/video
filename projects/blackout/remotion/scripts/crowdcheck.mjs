@@ -18,6 +18,10 @@ for (const f of fs.readdirSync('src/s2').filter(f => /^Shots.*\.tsx$/.test(f))) 
     if (dj.length) { console.log(`ОШИБКА crowdcheck: ${f} ${name}: два одинаковых человека в кадре (${[...new Set(dj)].join(', ')})`); bad++; }
   }
 }
+// 2026-12-18 автор: «тут люди висят, со слоями ошибка опять» — сидящий через InWorld ставился стопами на пол, а у рига сидя стопы на 0,15 роста выше
+// точки опоры → тело висит над сиденьем. Сидящий InWorld обязан иметь смещение Y (≈ +23 при росте 155).
+for (const f of ['src/s2/flat/v24.tsx', ...fs.readdirSync('src/s2').filter(f => /^Shots.*\.tsx$/.test(f)).map(f => 'src/s2/' + f)]) {
+  for (const m of fs.readFileSync(f, 'utf8').matchAll(/<InWorld[^>]*?pose=(?:"sit"|\{'sit'\})[^>]*>/g)) if (!/\bY=\{/.test(m[0])) { const own = f.endsWith('v24.tsx'); console.log(`${own ? 'ОШИБКА' : 'ПРЕДУПРЕЖДЕНИЕ'} crowdcheck: ${f}: сидящий InWorld без Y — висит над сиденьем (Y={23})`); if (own) bad++; } }
 const kit = fs.readFileSync('src/s2/kit.tsx', 'utf8');
 if (!/side \? 1 : \.18/.test(kit)) { console.log('ОШИБКА crowdcheck: Walker в kit.tsx снова машет руками/ногами вбок анфас — вернуть демпфер ws = side ? 1 : .18'); bad++; }
 console.log(bad ? `crowdcheck: ${bad} ошибок` : 'crowdcheck: ok'); process.exit(bad ? 1 : 0);
