@@ -5,6 +5,7 @@
 // Референсы (2026): автобусы Yutong зелёные и новые красные (zakon.kz 30.10.2026), салон — синие сиденья, жёлтые поручни, жёлтый валидатор;
 // Толе би — посреди дороги раскоп под LRT, оранжевые сетки, карагачи (zakon.kz 14.08.2026); дворец Балуана Шолака — серебристый фасад,
 // золотые буквы «БАЛУАН ШОЛАҚ АТЫНДАҒЫ СПОРТ САРАЙЫ», большой экран слева, зелёный стеклянный козырёк, гранитная площадь со ступенями.
+import { Moon } from './moon';
 import React from 'react';
 import { Foot } from '../../probe';
 import { Person, Who } from '../../s1/rig';
@@ -13,20 +14,19 @@ import { hash, lerp, clamp } from '../kit';
 const r = (i: number) => hash(i);
 
 // ── НЕБО: ночь без города — звёзд много, луна с ореолом, слоистые облака, подсвеченные луной снизу-сбоку ──
-export const Sky2: React.FC<{ t: number; h?: number; moon?: [number, number]; clouds?: boolean }> = ({ t, h = 1100, moon = [820, 210], clouds = true }) => { const [mx, my] = moon;
+export const Sky2: React.FC<{ t: number; h?: number; moon?: [number, number]; clouds?: boolean; dark?: boolean }> = ({ t, h = 1100, moon = [820, 210], clouds = true, dark = false }) => { const [mx, my] = moon;
   return <g>
-    <defs><linearGradient id="s2Sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#03060f" /><stop offset=".35" stopColor="#0b1430" /><stop offset=".7" stopColor="#18234a" /><stop offset="1" stopColor="#2a3158" /></linearGradient>
+    <defs><linearGradient id="s2Sky" x1="0" y1="0" x2="0" y2="1">{(dark ? ['#010208', '#03050c', '#05070e', '#07080e'] : ['#03060f', '#0b1430', '#18234a', '#2a3158']).map((c, i) => <stop key={i} offset={[0, .35, .7, 1][i]} stopColor={c} />)}{/* dark — эталон тьмы Байқоңыра (автор 2026-12-18) */}</linearGradient>
       <radialGradient id="s2Halo"><stop offset="0" stopColor="#dfe8ff" stopOpacity=".55" /><stop offset=".25" stopColor="#9ab0e8" stopOpacity=".22" /><stop offset="1" stopColor="#5a70b0" stopOpacity="0" /></radialGradient>
       <radialGradient id="s2Moon" cx=".4" cy=".38" r=".7"><stop offset="0" stopColor="#fbfcff" /><stop offset=".7" stopColor="#dfe4ee" /><stop offset="1" stopColor="#b8c0d0" /></radialGradient>
       <linearGradient id="s2Cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4a5684" /><stop offset=".35" stopColor="#252e54" /><stop offset="1" stopColor="#141a34" /></linearGradient></defs>
     <rect x={-500} y={-500} width={2080} height={h + 500} fill="url(#s2Sky)" />
     {/* Млечный путь — едва заметная полоса (город без света) */}
-    <path d="M-300,620 Q300,260 1400,-120 L1400,40 Q340,400 -300,760Z" fill="#8a9ad8" opacity={.06} />
+    <path d="M-300,620 Q300,260 1400,-120 L1400,40 Q340,400 -300,760Z" fill="#8a9ad8" opacity={dark ? .16 : .06} />
     {Array.from({ length: 160 }, (_, i) => { const x = -400 + r(i) * 1900, y = -400 + r(i + 300) * (h * .85 + 400); const big = r(i + 11) > .93;
-      return <circle key={i} cx={x} cy={y} r={big ? 2.2 : .7 + r(i + 9) * 1.1} fill={r(i + 4) > .8 ? '#ffe8d0' : '#e8eeff'} opacity={(big ? .8 : .3) + .3 * Math.sin(t * (1 + r(i) * 2) + i)} />; })}
-    <circle cx={mx} cy={my} r={340} fill="url(#s2Halo)" />
-    <circle cx={mx} cy={my} r={44} fill="url(#s2Moon)" />
-    {[[-12, -8, 9], [14, 6, 7], [-4, 16, 6], [18, -14, 4], [-20, 10, 4]].map(([dx, dy, rr], i) => <circle key={i} cx={mx + dx} cy={my + dy} r={rr} fill="#aab4c8" opacity={.35} />)}
+      return <circle key={i} cx={x} cy={y} r={big ? 2.2 : .7 + r(i + 9) * 1.1} fill={r(i + 4) > .8 ? '#ffe8d0' : '#e8eeff'} opacity={Math.min(1, ((big ? .8 : .3) + .3 * Math.sin(t * (1 + r(i) * 2) + i)) * (dark ? 1.6 : 1))} />; })}
+    <circle cx={mx} cy={my} r={dark ? 200 : 340} fill="url(#s2Halo)" opacity={dark ? .6 : 1} />
+    <Moon x={mx} y={my} r={44} halo={false} />
     {/* облака: тёмные тела, светлая кромка со стороны луны */}
     {clouds && [[0, 330, 420, 60, 9], [1, 470, 560, 70, 6], [2, 150, 300, 40, 12], [3, 620, 700, 80, 4]].map(([k, y, w, hh, v]) => { const x = ((k * 610 + t * v) % 2000) - 500;
       return <g key={k} opacity={.92}>

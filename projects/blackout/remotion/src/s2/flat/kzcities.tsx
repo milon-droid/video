@@ -33,6 +33,11 @@ const Wins: React.FC<{ x: number; y: number; w: number; h: number; cols: number;
 // Начало — крупно люлька мойщиков у самой крыши; потом отъезд до общего плана: они на самом верху, город внизу без света.
 const TOP = 150, BASE = 1760, TX0 = 470, TX1 = 640; // главная башня в мировых координатах общего плана
 const CR = { x: 600, y: 232 }; // люлька
+// 2026-12-18 автор: «дед держит фонарь в кулаке», «не наверх», «не так далеко» — фонарик как предмет рига (точка хвата = кулак),
+// луч короткий, вниз от линзы
+const TORCH = <g transform="scale(1.6)"><rect x={-9} y={-34} width={18} height={48} rx={6} fill="#e0a82a" stroke="#5a3a08" strokeWidth={2} /><rect x={-9} y={-20} width={18} height={6} fill="#1a1a1e" /><rect x={-13} y={12} width={26} height={13} rx={4} fill="#1a1a1e" stroke="#c8ccd4" strokeWidth={1.5} />{/* «будто и фонаря нет, только свет» — жёлтый рабочий фонарь, крупнее */}
+  <ellipse cx={0} cy={25} rx={10} ry={4} fill="#f4f8ff" />
+  <path d="M-10,26 L-70,200 L70,200 L10,26Z" fill="url(#asBeam)" style={{ mixBlendMode: 'screen' } as any} /><circle cx={0} cy={26} r={14} fill="#e8f0ff" opacity={.3} style={{ mixBlendMode: 'screen' } as any} /></g>;
 export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6); /* 2026-12-15: сначала крик крупно, после него отъезд, потом ~2 с общий план «это Астана» */ const S = Math.pow(10, 1 - k) * lerp(1, .82, k); const px = lerp(CR.x, 540, k), py = lerp(CR.y + 4, 860, k); /* 2026-12-18: общий план шире — видно город, снег и реку */ // в конце башня ниже плашки города — верх с люлькой виден
   const sw = Math.sin(t * 2.1) * 3;
   const faces = (x0: number, x1: number, top: number, cut: number, seed: number, main = false) => { const mid = x0 + (x1 - x0) * .62;
@@ -49,7 +54,7 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6
     <defs><linearGradient id="kGlassL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2a3c64" /><stop offset=".5" stopColor="#16213e" /><stop offset="1" stopColor="#0c1428" /></linearGradient>
       <linearGradient id="kGlassR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3c5288" /><stop offset="1" stopColor="#1c2848" /></linearGradient></defs>
     <g transform={`translate(540,960) scale(${S}) translate(${-px},${-py})`}>
-      <Sky2 t={t} h={1500} clouds={false} />
+      <Sky2 t={t} h={1500} clouds={false} dark />
       {/* 2026-12-18 правка автора «плоско»: по ночным фото Астаны — объёмные облака с кромкой от луны, два слоя города в дымке,
           узнаваемые силуэты (Хан Шатыр, «Северное сияние», «Изумрудный квартал», купол Акорды), снег на крышах и бульваре,
           голые деревья, замёрзший Есиль с дорожкой луны. Света нет: окна тёмные, Байтерек НЕ светится — шар только ловит луну. */}
@@ -60,6 +65,7 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6
         <linearGradient id="btTrunk" x1="0" x2="1"><stop offset="0" stopColor="#0e1222" /><stop offset=".5" stopColor="#141a2e" /><stop offset=".85" stopColor="#1e2640" /><stop offset="1" stopColor="#2e3858" /></linearGradient>
         <radialGradient id="btDark" cx=".62" cy=".3" r=".8"><stop offset="0" stopColor="#4a4436" /><stop offset=".35" stopColor="#262118" /><stop offset="1" stopColor="#1a160e" /></radialGradient>
         <filter id="asBlur"><feGaussianBlur stdDeviation="10" /></filter></defs>
+<g style={{ filter: 'brightness(.4) saturate(.55)' } as any}>{/* 2026-12-18 автор: «темнота эталонная в Байқоңыре, сделай таким же Астану» */}
       {/* облака (18.12, «плоские»): объёмные кучевые из фрактального шума — рельеф освещён луной справа сверху (feDiffuseLighting),
           два слоя с разной скоростью и масштабом для глубины, книзу тают в дымке у горизонта */}
       <defs>{[[0, '.0028 .0095', 11, 1.0], [1, '.0045 .016', 23, .8]].map(([k, bf, sd, o]: any) => <filter key={k} id={'asCl' + k} x="0" y="0" width="1" height="1">
@@ -113,27 +119,33 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6
         {Array.from({ length: 7 }, (_, i) => <line key={i} x1={TX0 + 38 + i * (TX1 - TX0 - 42) / 6} y1={TOP - 56} x2={TX0 + 38 + i * (TX1 - TX0 - 42) / 6} y2={TOP} />)}</g>
       <g stroke="#6a7488" strokeWidth={2.2} fill="none"><path d={`M${CR.x - 30},${TOP + 2} L${CR.x - 30},${TOP - 14} L${CR.x + 46},${TOP - 14} L${CR.x + 46},${TOP + 20}`} /></g>
       {[CR.x - 18, CR.x + 22].map((x, i) => <line key={i} x1={x + (i ? 24 : -12)} y1={TOP - 12} x2={x + sw * .3} y2={CR.y - 10} stroke="#2a2e38" strokeWidth={.7} />)}
+      </g>
       {/* люлька: перила, сетка, пол, двое машут — мир 1:10 от крупного плана */}
       <g transform={`translate(${CR.x},${CR.y}) rotate(${sw}) scale(.1)`}>
-        <Fig who="wash" x={-110} y={-6} s={.3} t={t} seed={2} look={[0, 0]} />{/* голова прямо; машет только говорящий, пока кричит */}
+        <Fig who="g2" x={-110} y={-6} s={.3} t={t} seed={3} look={[0, .4]} dark={.45} arms={[undefined, { hand: [120, 330], pose: 'fist', hint: [1, .4], item: TORCH, itemRot: -90 }]} />
+        {/* 2026-12-18 автор: «пускай светят фонарём, но не наверх» — дед светит фонариком вниз-наружу, на фасад под люлькой */}
+        <defs><linearGradient id="asBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e8f0ff" stopOpacity=".45" /><stop offset=".7" stopColor="#e8f0ff" stopOpacity=".08" /><stop offset="1" stopColor="#e8f0ff" stopOpacity="0" /></linearGradient></defs>
+        {/* голова прямо; машет только говорящий, пока кричит. 2026-12-18 автор: «не дед говорит, а партнёр его» — кричит мойщик в кепке (wash), дед молчит */}
         {(() => { const on = ease(t, .1, .4) * (1 - ease(t, 2.9, 3.4)); const wv = Math.sin(t * 9) * 32 * on;
-          return <Fig who="g2" x={110} y={-6} s={.3} t={t} seed={3} talk={t > .3 && t < 2.8} torch={1} look={[0, 0]}
+          return <Fig who="wash" x={110} y={-6} s={.3} t={t} seed={2} dark={.45} talk={t > .3 && t < 2.8} look={[0, 0]}
             arms={[undefined, { hand: [lerp(150, 230, on) + wv, lerp(330, -60, on)], pose: 'open_palm', hint: [1, .4] }]} />; })()}
         <rect x={-290} y={-150} width={580} height={10} fill="#9aa0aa" /><rect x={-290} y={-90} width={580} height={8} fill="#8a909a" />
         {[-290, -145, 0, 145, 282].map(x => <rect key={x} x={x} y={-150} width={8} height={160} fill="#8a909a" />)}
         {Array.from({ length: 24 }, (_, i) => <line key={i} x1={-290 + i * 25} y1={-90} x2={-290 + i * 25} y2={-40} stroke="#6a707a" strokeWidth={2} />)}
         <rect x={-296} y={-40} width={592} height={56} fill="#6a707a" /><rect x={-296} y={-40} width={592} height={10} fill="#b8bec8" /><rect x={-296} y={16} width={592} height={12} fill="#2a2e36" />
         {[-250, 250].map(x => <rect key={x} x={x - 20} y={-70} width={40} height={40} rx={6} fill="#c84a20" />)}
-        <circle cx={110} cy={-210} r={200} fill="url(#fCold)" opacity={.45} style={{ mixBlendMode: 'screen' } as any} /></g>
-      {/* на общем плане люлька — светящаяся точка у самой крыши (фонарик мойщика) */}<circle cx={CR.x + 11} cy={CR.y - 18} r={18 * k} fill="url(#kGl)" opacity={k} /><circle cx={CR.x + 11} cy={CR.y - 18} r={2.2 * k} fill="#fff8e8" opacity={k} />
+        </g>
+
+<g style={{ filter: 'brightness(.4) saturate(.55)' } as any}>{/* 2026-12-18 автор: «темнота эталонная в Байқоңыре, сделай таким же Астану» */}
       {/* бульвар в снегу, голые деревья, замёрзший Есиль с лунной дорожкой */}
       <rect x={-200} y={1600} width={1500} height={170} fill="url(#asSnow)" /><path d="M-200,1640 L1300,1610 L1300,1660 L-200,1700Z" fill="url(#asIce)" />
       <path d="M800,1622 L860,1620 L840,1690 L780,1692Z" fill="#c8d4f0" opacity={.25} />
       {Array.from({ length: 18 }, (_, i) => { const x = -160 + i * 82 + hash(i) * 30, y = 1610 + hash(i + 3) * 12, h = 50 + hash(i + 5) * 30;
         return <g key={i} stroke="#0a0e1c" fill="none" strokeLinecap="round"><path d={`M${x},${y} L${x},${y - h}`} strokeWidth={3} />{[0, 1, 2, 3].map(k => <path key={k} d={`M${x},${y - h * (.4 + k * .15)} l${(k % 2 ? 1 : -1) * (14 - k * 2)},${-12 + k}`} strokeWidth={1.6} />)}</g>; })}
-      {/* подиум и площадь: толпа крошечная, телефоны */}
+      </g>
+      {/* подиум и площадь */}
       <rect x={200} y={1700} width={700} height={70} fill="#141a2c" /><rect x={-200} y={1770} width={1500} height={300} fill="#0c1020" />
-      <Phones y0={1775} y1={1830} n={60} t={t} seed={4} s={.6} />
+      {/* 2026-12-18 автор «это че?» — огни телефонов толпы на площади не читались (размытые точки без людей), убраны */}
     </g>
     {/* снегопад (17 декабря, Астана) — поверх, мелкий, наискосок по ветру */}
     {Array.from({ length: 70 }, (_, i) => { const x = (hash(i) * 1200 + t * (60 + hash(i + 2) * 40)) % 1200 - 60, y = (hash(i + 7) * 2000 + t * (120 + hash(i + 4) * 90)) % 2000 - 40;

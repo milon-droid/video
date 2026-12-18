@@ -1,4 +1,5 @@
 // с.2 в 2D: уличные планы (сценарий ep2-scenario-v10.md, сцены 3–8). Камера Cam2 — наезды/панорамы/ручная тряска; герои всегда при деле.
+import { Moon } from './moon';
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import '../../fonts';
@@ -479,10 +480,7 @@ export const KzWest: React.FC<ShotP> = ({ t }) => { const fr = Math.floor(t * 30
       return <g key={'st' + i}><circle cx={x} cy={y} r={big ? 2.2 : .6 + hash(i + 9) * 1.1} fill={hash(i + 4) > .82 ? '#ffe8d0' : '#e8eeff'} opacity={(big ? .9 : .35 + hash(i + 2) * .35) * tw} />
         {big && <path d={`M${x - 7},${y} L${x + 7},${y} M${x},${y - 7} L${x},${y + 7}`} stroke="#e8eeff" strokeWidth={.8} opacity={.5 * tw} />}</g>; })}
     <circle cx={810} cy={330} r={420} fill="url(#wHalo)" />
-    <g transform="translate(810,330)"><circle r={50} fill="url(#wMoon)" />
-      <g filter="url(#wMare)" fill="#9aa2b4" opacity={.55}><ellipse cx={-14} cy={-14} rx={15} ry={11} /><ellipse cx={8} cy={-20} rx={11} ry={8} /><ellipse cx={14} cy={2} rx={13} ry={10} /><ellipse cx={-6} cy={12} rx={9} ry={7} /><ellipse cx={-24} cy={6} rx={7} ry={9} /></g>
-      {[[-2, 30, 4.5], [22, -28, 3], [-30, -20, 2.6], [30, 18, 2.4], [-18, 30, 2], [4, -36, 2.2]].map(([x, y, r], i) => <g key={i}><circle cx={x} cy={y} r={r} fill="#aab0be" /><circle cx={x - r * .25} cy={y - r * .25} r={r * .7} fill="#f4f4f0" opacity={.5} /></g>)}
-      <circle r={50} fill="none" stroke="#fff" strokeWidth={1.5} opacity={.35} /></g>
+    <Moon x={810} y={330} r={50} halo={false} />
     <g mask="url(#wClMask)"><g transform={`translate(${-t * 6},0)`}><rect x={-300} y={0} width={1800} height={1000} filter="url(#wCl)" /></g></g>
     {/* 18.12: ночной Атырау без света — по фото набережной Урала 2024 г. (zakon.kz, после паводка) и 2019 г. (weproject.media):
         вид вдоль набережной — плитка, белый парапет, кованые перила, чёрные фонари (не горят), тополя с побелёнными стволами;
