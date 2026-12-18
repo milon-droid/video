@@ -6,6 +6,7 @@ import { ShotP } from '../common2';
 import { ease, lerp, clamp, hash } from '../kit';
 import { Person, Who } from '../../s1/rig';
 import { Fig } from './street';
+import { glass, Corners } from '../../s1/ui';
 
 // ── документы РК: паспорт — обложка цвета флага, золотой герб тиснением (gov.kz: «обложка цвета Государственного Флага… герб
 // золотистого цвета»), герб — настоящий SVG (public/kz/emblem.svg, Wikimedia, PD). Данные — выдуманные. ──
@@ -135,6 +136,38 @@ export const Knoll: React.FC<ShotP> = ({ t }) => {
       <ellipse cx={540} cy={1000} rx={700} ry={900} fill="url(#knSpot)" opacity={1 - last} /><defs><radialGradient id="knSpot"><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".6" /></radialGradient></defs>
     </g></svg></AbsoluteFill>; };
 
+// ── 2026-12-18 автор: «у Нурса не показана сумка, непонятно, что это сумка; надо больше заполненности — полна одежды и бытовых вещей» —
+//    вид сверху на открытую спортивную сумку: корпус, ручки, ремень, молния; внутри битком одежда, полотенце, щётка с пастой, зарядка,
+//    сверху перчатки; рукав худи и полотенце лезут через край; из бокового кармана торчит посадочный купон — к нему наезд в конце ──
+export const BagFull: React.FC<ShotP> = ({ t, dur }) => { const end = ease(t, dur - 1.0, dur - .15); const z = lerp(1.12 + .08 * ease(t, 0, dur - 1), 2.1, end);
+  const TK: [number, number] = [860, 1420]; const cx = lerp(540, TK[0] - 60, end), cy = lerp(1000, TK[1] - 20, end);
+  return <AbsoluteFill style={{ background: '#050505' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
+    <defs><radialGradient id="bfL" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#fff1d0" stopOpacity=".28" /><stop offset="1" stopColor="#fff1d0" stopOpacity="0" /></radialGradient>
+      <linearGradient id="bfBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2e3850" /><stop offset=".6" stopColor="#1c2232" /><stop offset="1" stopColor="#10141e" /></linearGradient>
+      <filter id="bfSh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="8" floodColor="#000" floodOpacity=".6" /></filter><clipPath id="bfIn"><path d="M110,1000 Q540,300 970,1000 Q540,1700 110,1000Z" /></clipPath></defs>
+    <g transform={`translate(540,1000) scale(${z}) translate(${-cx},${-cy})`}>
+      {/* пол прихожей: ламинат */}<rect x={-300} y={-300} width={1700} height={2600} fill="#2e261e" />{Array.from({ length: 12 }, (_, i) => <line key={i} x1={-300} y1={i * 190} x2={1400} y2={i * 190 - 40} stroke="#221c16" strokeWidth={5} />)}
+      {/* плечевой ремень уходит из кадра */}<path d="M80,820 Q-60,620 -120,300" stroke="#0e1118" strokeWidth={44} fill="none" /><rect x={50} y={780} width={70} height={56} rx={8} fill="#8a8e98" transform="rotate(-30 85 808)" />
+      {/* тень и корпус сумки: раздутые бока */}<ellipse cx={560} cy={1040} rx={560} ry={560} fill="#000" opacity={.45} style={{ filter: 'blur(30px)' }} />
+      <path d="M40,1000 Q20,560 540,510 Q1060,560 1040,1000 Q1060,1450 540,1500 Q20,1450 40,1000Z" fill="url(#bfBody)" />
+      <path d="M90,760 Q300,640 520,690 M580,1360 Q800,1400 990,1260 M70,1100 Q120,1300 300,1400" stroke="#3a4560" strokeWidth={10} fill="none" opacity={.8} />
+      {/* боковой карман с купоном */}<path d="M720,1300 Q900,1250 1000,1330 Q990,1470 850,1490 Q740,1480 720,1300Z" fill="#232a3c" stroke="#0e1118" strokeWidth={5} /><path d="M728,1320 Q880,1270 990,1345" stroke="#c8c8d0" strokeWidth={8} strokeDasharray="6 6" fill="none" />
+      <g transform={`translate(${TK[0]},${TK[1] - 60}) rotate(-8) scale(.45)`}><Ticket /></g>
+      <path d="M720,1360 Q880,1320 1000,1390 Q990,1470 850,1490 Q740,1480 720,1360Z" fill="#232a3c" />
+      <rect x={300} y={1400} width={170} height={48} rx={10} fill="#d0442a" /><text x={385} y={1434} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={26} fill="#2a0e08">BOX</text>
+      {/* ручки */}<path d="M310,620 Q540,330 770,620" stroke="#0d1017" strokeWidth={40} fill="none" strokeLinecap="round" /><path d="M310,620 Q540,350 770,620" stroke="#2a3248" strokeWidth={8} fill="none" opacity={.6} />
+      {/* нутро, набитое до отказа — 2026-12-18 автор: вещи из прошлой версии (детальные паспорт, удостоверение, деньги…), в одном масштабе KN_K */}
+      <g clipPath="url(#bfIn)"><rect x={100} y={400} width={900} height={1200} fill="#07080c" />
+        {([['hd', 380, 800, -15, <Hoodie />], ['te', 730, 810, 12, <Tee />], ['so', 300, 1190, 78, <Jeans />], ['tw', 790, 1190, -72, <Towel />],
+          ['sn', 600, 1430, 3, <><g transform="translate(-62,0) rotate(-4)"><Sneaker /></g><g transform="translate(62,10) rotate(6)"><Sneaker m={-1} /></g></>],
+          ['wr', 240, 1000, 20, <Wraps />], ['gl', 640, 1150, -10, <Gloves2 />], ['md', 840, 1060, 14, <Medal />],
+          ['pp', 370, 1080, -12, <Passport />], ['id', 735, 990, 9, <IdCard />], ['cs', 520, 1010, 5, <Cash />], ['pb', 380, 1330, -10, <PowerBank k={1} />], ['ky', 250, 1180, 18, <Keys />]] as [string, number, number, number, React.ReactNode][])
+          .map(([id, x, y, r, node]) => <g key={id} transform={`translate(${x},${y}) rotate(${r}) scale(${ksc(id)})`} filter="url(#bfSh)">{node}</g>)}</g>
+      {/* губы молнии, раскрытые */}{[-1, 1].map(d => <path key={d} d={`M110,1000 Q540,${1000 + d * 700} 970,1000`} stroke="#c8c8d0" strokeWidth={14} strokeDasharray="8 8" fill="none" />)}
+      <g transform="translate(970,1000) rotate(-20)"><rect x={-12} y={-20} width={70} height={40} rx={10} fill="#b8bcc4" /><rect x={50} y={-10} width={40} height={20} rx={6} fill="#d0442a" /></g>
+      <ellipse cx={540} cy={1000} rx={600} ry={560} fill="url(#bfL)" />
+    </g></svg></AbsoluteFill>; };
+
 // ── флешбэк «по словам Нурсултана»: VHS — строки, шум, дрожь цвета, бирка и REC-таймкод (разбор §3.2, §9.2) ──
 export const Vhs: React.FC<{ t: number; T: number }> = ({ t, T }) => { const fr = Math.floor(T * 30); const jit = hash(fr) > .93 ? (hash(fr + 1) - .5) * 30 : 0; const k = Math.min(1, t / .2);
   return <AbsoluteFill style={{ pointerEvents: 'none' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
@@ -142,9 +175,7 @@ export const Vhs: React.FC<{ t: number; T: number }> = ({ t, T }) => { const fr 
     <rect width={1080} height={1920} fill="url(#vhsL)" /><rect width={1080} height={1920} fill="#2a1a40" opacity={.12} style={{ mixBlendMode: 'screen' } as any} />
     {Array.from({ length: 3 }, (_, i) => { const y = (hash(fr * 3 + i) * 1920); return <rect key={i} x={0} y={y} width={1080} height={3 + hash(i + fr) * 8} fill="#fff" opacity={.12} transform={`translate(${jit},0)`} />; })}
     <rect x={0} y={(T * 220) % 2100 - 100} width={1080} height={60} fill="#fff" opacity={.05} />
-    <g opacity={k} transform="translate(60,1560)"><rect x={0} y={0} width={560} height={70} rx={8} fill="#000" opacity={.55} /><circle cx={34} cy={35} r={12} fill="#ff4a3a" opacity={fr % 30 < 18 ? 1 : .2} />
-      <text x={60} y={47} fontFamily="JBM" fontWeight={800} fontSize={32} letterSpacing={2} fill="#ff6a5a">ПО СЛОВАМ НУРСУЛТАНА</text></g>
-    <text x={1010} y={1630} textAnchor="end" fontFamily="JBM" fontWeight={800} fontSize={30} fill="#f4f1ea" opacity={.8 * k}>▶ PLAY  20:0{Math.min(3, Math.floor(t / 2.5) + 1)}</text>
+    {/* 2026-12-18 автор: плашки «по словам Нурсултана» и «PLAY» убраны */}{void k}
   </svg></AbsoluteFill>; };
 
 // ── детективный бит Алихана: время не сходится ──
@@ -181,16 +212,17 @@ export const PackIns: React.FC<{ t: number }> = ({ t }) => { const i = Math.min(
   </g></svg></AbsoluteFill>; };
 
 // ── батарея у каждого (разбор §9.1): падает по ходу серии, у Беки умирает; у Нурсултана подозрительно 100% (пауэрбанк) ──
-export const BATT: [string, string, number, number][] = [['ДИАС', '#ffd84a', 31, 9], ['БЕКА', '#ffa05a', 12, 0], ['АЛИХАН', '#5ac8ff', 54, 38], ['НУРСУЛТАН', '#ff6a5a', 100, 100]];
+export const BATT: [string, string, number, number][] = [['ДИАС', '#ffd84a', 31, 9], ['БЕКА', '#ffa05a', 12, 0], ['АЛИХАН', '#5ac8ff', 54, 38], ['НУРС', '#ff6a5a', 100, 100]];
 // 2026-12-17 (правка автора): заряд — только у героя, который сейчас в кадре крупно (говорит), в правом верхнем углу
 export const BATT_WHO: Record<string, number> = { dias: 0, beka: 1, alik: 2, alish: 3 };
-export const Battery: React.FC<{ p: number; T: number; who: string; o?: number }> = ({ p, T, who, o = 1 }) => <div style={{ position: 'absolute', right: 34, top: 66, display: 'flex', opacity: o }}>
-  {BATT.filter((_, i) => i === BATT_WHO[who]).map(([n, c, a, b]) => { const v = Math.round(lerp(a, b, clamp(p))); const dead = v <= 0; const low = v < 15 && !dead;
-    return <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 8, background: 'rgba(8,10,18,.62)', border: `1.5px solid ${dead ? '#555' : c}`, opacity: dead && Math.floor(T * 4) % 2 ? .5 : 1 }}>
-      <span style={{ fontFamily: 'Mont', fontWeight: 800, fontSize: 21, letterSpacing: 1, color: dead ? '#777' : c }}>{n}</span>
-      <svg width={30} height={14}><rect x={1} y={1} width={24} height={12} rx={3} fill="none" stroke={dead ? '#777' : '#f4f1ea'} strokeWidth={1.6} /><rect x={26} y={4} width={3} height={6} rx={1} fill={dead ? '#777' : '#f4f1ea'} />
-        <rect x={3} y={3} width={20 * v / 100} height={8} rx={1.5} fill={low ? '#ff4a3a' : v > 90 ? '#5aff7a' : '#f4f1ea'} /></svg>
-      <span style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 21, color: dead ? '#777' : low ? '#ff6a5a' : '#f4f1ea' }}>{dead ? '✕' : `${v}%`}</span></div>; })}</div>;
+// 2026-12-18 автор: заряд — того же размера и в одном ряду с плашкой времени, просто справа
+export const Battery: React.FC<{ p: number; T: number; who: string; o?: number }> = ({ p, T, who, o = 1 }) => <>
+  {BATT.filter((_, i) => i === BATT_WHO[who]).map(([n, c, a, b]) => { const v = Math.round(lerp(a, b, clamp(p))); const dead = v <= 0; const low = v < 15 && !dead; const col = dead ? '#777' : c;
+    return <div key={n} style={{ ...glass(col), position: 'absolute', right: 44, top: 120, borderRadius: 14, padding: '10px 20px', display: 'flex', alignItems: 'center', gap: 14, fontFamily: 'Unb', fontWeight: 700, fontSize: 28, letterSpacing: 2, color: col, opacity: o * (dead && Math.floor(T * 4) % 2 ? .5 : 1) }}><Corners col={col} sz={10} />
+      <span>{n}</span>
+      <svg width={44} height={22}><rect x={1.5} y={1.5} width={36} height={19} rx={4} fill="none" stroke={dead ? '#777' : '#f4f1ea'} strokeWidth={2.4} /><rect x={39} y={7} width={4} height={8} rx={1.5} fill={dead ? '#777' : '#f4f1ea'} />
+        <rect x={4.5} y={4.5} width={30 * v / 100} height={13} rx={2} fill={low ? '#ff4a3a' : v > 90 ? '#5aff7a' : '#f4f1ea'} /></svg>
+      <span style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 30, color: dead ? '#777' : low ? '#ff6a5a' : '#f4f1ea' }}>{dead ? '✕' : `${v}%`}</span></div>; })}</>;
 
 // ── P2 (разбор §4.10): «Аружан?!… Нет. Не она.» — стоп-кадр и сканер лиц: фото из чата против девушки в такси, СОВПАДЕНИЕ 23% ──
 export const FaceScan: React.FC<{ t: number }> = ({ t }) => {

@@ -10,7 +10,7 @@ import { Hud, WHO_COL } from '../../s1/ui';
 import { Who } from '../../s1/rig';
 import { Back } from '../../s1/ShotsB';
 import { ShotP, Frame2, tk } from '../common2';
-import { SHOT, VO_AT } from '../timeline.mjs';
+import { SHOT, VO_AT, REC_B } from '../timeline.mjs';
 import { Close, Hook2 } from '../ShotsA2';
 import * as G from '../ShotsG2';
 import * as Fl from './Shots';
@@ -23,23 +23,20 @@ const vo = (id: string, T: number, t: number) => VO_AT(id) - (T - t);
 // v18 (2026-12-15, «хук с заставкой сократить до 10 секунд»): рекап 6.1 с, без отдельного клипа стука (стук — следующим кадром)
 // 2026-12-17 (правка автора «рекап непонятный и очень быстрый»): 6 шагов по 1.4–2.5 с, у каждого подпись «время · что случилось»,
 // клипы замедлены под длину шага; голос рассказчика ложится на шаги 1, 3, 5, 6
-export const REC = [1.9, 1.9, 1.4, 1.7, 2.0, 2.5];
-const CLIP = [1, 4, 3, 5, 6, 8], CL0 = [0, 0, 0, 0, 0, .5], CLD = [1.5, 1.1, 1.3, 1.1, 1.4, 2.7]; // время — как на часах в самих клипах
-const RLAB: [string, string][] = [['20:01', 'ИСТРЕБИТЕЛЬ НАД АЛМАТЫ'], ['20:01', 'ПРОПАЛА СЕТЬ'], ['20:03', 'НАД КБТУ'], ['20:03', 'ГОРОД ПОГАС'], ['20:03', 'МАМА НЕ НА СВЯЗИ'], ['20:05', 'СТУК В ДВЕРЬ']];
+// 2026-12-18 автор: шаги — под голос без пауз (REC_B из timeline), шаг «над КБТУ» убран — картинка «как успеем»
+export const REC = REC_B.slice(1).map((x, i) => +(x - REC_B[i]).toFixed(3));
+const CLIP = [1, 4, 5, 6, 8], CL0 = [0, 0, 0, 0, .5], CLD = [1.5, 1.1, 1.1, 1.4, 2.7]; // время — как на часах в самих клипах
+export const RLAB: [string, string][] = [['20:01', 'ИСТРЕБИТЕЛЬ НАД АЛМАТЫ'], ['20:01', 'ПРОПАЛА СЕТЬ'], ['20:03', 'ГОРОД ПОГАС'], ['20:03', 'МАМА НЕ НА СВЯЗИ'], ['20:05', 'СТУК В ДВЕРЬ']];
 export const Cold: React.FC<ShotP> = ({ t }) => { let a = 0; let i = 0; for (; i < REC.length - 1; i++) { if (t < a + REC[i]) break; a += REC[i]; } const k = t - a;
   const fl = i === 0 ? 0 : 1 - ease(k, 0, .12); const lab = ease(k, .08, .3);
   return <AbsoluteFill style={{ background: '#000' }}>
     {REC.map((d, j) => { const f0 = Math.round(REC.slice(0, j).reduce((x, y) => x + y, 0) * 30); const rate = Math.min(1, (CLD[j] - CL0[j]) / d);
       return <Sequence key={j} from={f0} durationInFrames={Math.round(d * 30)}>
-      <AbsoluteFill style={{ transform: `scale(${j === i ? 1.02 + .02 * k : 1})`, filter: 'saturate(.75) contrast(1.05) sepia(.12)' }}><OffthreadVideo src={staticFile(`s2/recap/c${CLIP[j]}.mp4`)} startFrom={Math.round(CL0[j] * 30)} playbackRate={rate} muted /></AbsoluteFill></Sequence>; })}
+      <AbsoluteFill style={{ transform: `scale(${(j === i ? 1.02 + .02 * k : 1) * 1.16})`, transformOrigin: '50% 58%', filter: 'saturate(.75) contrast(1.05) sepia(.12)' }}><OffthreadVideo src={staticFile(`s2/recap/c${CLIP[j]}.mp4`)} startFrom={Math.round(CL0[j] * 30)} playbackRate={rate} muted /></AbsoluteFill></Sequence>; })}
     {/* рамка «плёнки» и зерно — рекап отличается от новых сцен */}
     <AbsoluteFill style={{ boxShadow: 'inset 0 0 0 18px #0b0b0d, inset 0 0 120px rgba(0,0,0,.7)' }} />
     <AbsoluteFill style={{ background: '#fff6e4', opacity: fl * .4, mixBlendMode: 'screen' }} />
-    {/* подпись шага: время и событие, шаги-точки */}
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 360, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: lab, transform: `translateY(${(1 - lab) * 16}px)` }}>
-      <div style={{ padding: '10px 26px', borderRadius: 12, background: 'rgba(8,10,16,.86)', border: '2px solid #e5383b', display: 'flex', gap: 18, alignItems: 'baseline' }}>
-        <span style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 40, color: '#e5383b' }}>{RLAB[i][0]}</span><span style={{ fontFamily: 'Unb', fontWeight: 800, fontSize: 34, color: '#f4f1ea' }}>{RLAB[i][1]}</span></div>
-      <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>{REC.map((_, j) => <div key={j} style={{ width: j === i ? 30 : 12, height: 12, borderRadius: 6, background: j <= i ? '#e5383b' : '#ffffff44' }} />)}</div></div>
+    {/* 2026-12-18 автор: подписи шагов («20:01 ПРОПАЛА СЕТЬ») убраны — «без этого»; время — в плашке сверху */}{void lab}
   </AbsoluteFill>; };
 
 // ── 2. СТУК: на каждый удар — лицо (Бека, Диас, Алихан) в свете фонаря; потом закрытая дверь, голос из-за неё ──
@@ -83,12 +80,8 @@ export const BurntPanel: React.FC<{ c: Cam; L: Light[]; x0: number; Z: number; t
 export const LandingDetails: React.FC<{ c: Cam; L: Light[] }> = ({ c, L }) => { const p = P(c); const v = (X: number, Y: number, Z: number) => lum(L, X, Y, Z);
   const quad = (pts: number[][]) => pts.map(q => p(q[0], q[1], q[2])).map(q => q[0] + ',' + q[1]).join(' ');
   return <g>
-    {/* облупленная краска на зелёной панели дальней стены */}{[[-200, -60, 30], [-70, -30, 22], [30, -90, 18]].map(([x, y, r], i) => { const a = p(x, y, 261); return <path key={'pl' + i} d={`M${a[0] - r * a[2]},${a[1]} q${r * .6 * a[2]},${-r * .9 * a[2]} ${r * 1.4 * a[2]},${-r * .2 * a[2]} q${r * .7 * a[2]},${r * .5 * a[2]} ${r * .2 * a[2]},${r * .9 * a[2]} q${-r * .9 * a[2]},${r * .5 * a[2]} ${-r * 1.6 * a[2]},${-r * .7 * a[2]}Z`} fill={shade('#a8a092', v(x, y, 261) * .8)} opacity={.75} />; })}
-    {/* объявления на скотче */}{[[28, -105, -4, 40, 52], [72, -98, 5, 34, 44], [-200, -125, 2, 50, 30]].map(([x, y, r, w, h], i) => { const a = p(x, y, 260), b = p(x + w, y + h, 260); const lv = v(x + w / 2, y, 260);
-      return <g key={'ad' + i} transform={`rotate(${r} ${a[0]} ${a[1]})`}><rect x={a[0]} y={a[1]} width={b[0] - a[0]} height={b[1] - a[1]} fill={shade(i === 2 ? '#e8d27a' : '#e8e4da', lv + .1)} />
-        {[.25, .45, .65, .8].map((f, j) => <rect key={j} x={a[0] + (b[0] - a[0]) * .12} y={a[1] + (b[1] - a[1]) * f} width={(b[0] - a[0]) * (j === 0 ? .76 : .6)} height={Math.max(1, 2.5 * a[2])} fill={shade('#3a3a3a', lv + .1)} />)}
-        <rect x={a[0] + (b[0] - a[0]) * .35} y={a[1] - 4 * a[2]} width={(b[0] - a[0]) * .3} height={9 * a[2]} fill="#d8d0a8" opacity={.55} /></g>; })}
-    {/* надписи маркером */}{(() => { const a = p(-215, -60, 261); return <path d={`M${a[0]},${a[1]} l${14 * a[2]},${-18 * a[2]} l${10 * a[2]},${16 * a[2]} l${12 * a[2]},${-20 * a[2]} m${10 * a[2]},${4 * a[2]} q${12 * a[2]},${-14 * a[2]} ${20 * a[2]},${2 * a[2]} q${-8 * a[2]},${14 * a[2]} ${-18 * a[2]},${6 * a[2]}`} stroke="#141414" strokeWidth={Math.max(1, 2.5 * a[2])} fill="none" opacity={.7} />; })()}
+    {/* 2026-12-18 автор: «убрать круглые чашечки тени» — пятна облупленной краски и закорючки маркером убраны */}
+    {/* 2026-12-18 автор: «записки убрать» — объявления на скотче убраны */}
     {/* кабель от щитка под потолком */}{(() => { const a = p(150, -200, 260), b = p(150, -272, 260), d = p(-236, -272, 260), e = p(-236, -272, 40); return <path d={`M${a[0]},${a[1]} L${b[0]},${b[1]} L${d[0]},${d[1]} L${e[0]},${e[1]}`} stroke="#101012" strokeWidth={Math.max(2, 4 * a[2])} fill="none" />; })()}
     {(() => { const a = p(60, -272, 260), b = p(-120, -272, 260); return [0, 1, 2, 3].map(i => { const x = a[0] + (b[0] - a[0]) * i / 3; return <rect key={'cl' + i} x={x - 3 * a[2]} y={a[1] - 3 * a[2]} width={6 * a[2]} height={8 * a[2]} fill="#c8c0ae" opacity={.4} />; }); })()}
     {/* коврик у 47-й */}<polygon points={quad([[-236, 0, 95], [-170, 0, 95], [-170, 0, 175], [-236, 0, 175]])} fill={shade('#5a2a22', v(-200, 0, 135) + .05)} />
@@ -125,8 +118,8 @@ export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t
   const p = P(c); const nurs = p(-20, 0, 35);
   return <AbsoluteFill><Frame2 bg="#000" id="dr"><g transform={`translate(${hx},${hy})`}>
     <LandingSet c={c} L={L} t={t} />
-    <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr={t > 1.6 ? 'worried' : 'shock'} talk={tk('alish', T)} look={[0, .05]} dark={.35} seed={3} rimId="rimCold" lean={br * 1.2}
-      arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [120, 330], pose: 'fist', hint: [1, .3] }]} />
+    <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr="tense" talk={tk('alish', T)} look={[0, .05]} dark={.35} seed={3} rimId="rimCold" lean={br * 1.2}
+      arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [104, 520], pose: 'relaxed' }]} /* 2026-12-18 автор: руки в обычном положении */ />
     {(() => { const s = nurs[2] * 175 / 1130; return <g>
       {/* сумка — во вставке Gloves */}
       {/* грязь на коленях и пар изо рта */}{[-1, 1].map(d => <ellipse key={d} cx={nurs[0] + d * 34 * s} cy={nurs[1] - 230 * s} rx={30 * s} ry={22 * s} fill="#4a3a26" opacity={.7} />)}
@@ -149,7 +142,7 @@ export const Tag8: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: -10, y:
   const L: Light[] = [{ X: -20, Y: -80, Z: 30, r: 300, k: 1.2 }, { X: -40, Y: -130, Z: 200, r: 260, k: .45 }, { X: 0, Y: -90, Z: -140, r: 260, k: .25 }]; // v18: только фонарь Беки
   const k = ease(t, .3, .55);
   return <AbsoluteFill><Frame2 bg="#000" id="tg"><g transform={`translate(${hx},${hy})`}><LandingSet c={c} L={L} t={t} />
-    <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr={tk('dias', T) ? 'worried' : 'focus'} talk={tk('alish', T)} look={tk('dias', T) ? [.25, .12] : [0, .05]} dark={.25} seed={3} rimId="rimCold"
+    <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr="tense" talk={tk('alish', T)} look={tk('dias', T) ? [.25, .12] : [0, .05]} dark={.25} seed={3} rimId="rimCold"
       arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [104, 500 + Math.sin(t * 1.3) * 6], pose: 'relaxed' }]} /></g>
     {/* v19: глубина — мы смотрим из квартиры: косяк двери по краям и плечи ребят на переднем плане (в расфокусе) */}
     <g style={{ filter: 'blur(6px)' }}><rect x={-20} y={0} width={110} height={1920} fill="#2a1a12" /><rect x={84} y={0} width={14} height={1920} fill="#4a3020" />
@@ -235,8 +228,8 @@ export const TagFig2: React.FC<{ v: 'D' | 'E' | 'F' | 'G'; k?: number }> = ({ v,
     {/* загнутый уголок */}<path d="M240,55 L200,95 L208,62Z" fill="url(#tgC)" /><path d="M240,55 L208,62 L200,95" fill="none" stroke="#a89e88" strokeWidth={1.5} />
     <GloveDoodle x={180} y={20} s={1.1} col={WHO_COL.alish} /><Tape x={-150} y={-95} r={-12} />
     <FT mw={300} x={-205} y={-22} fontFamily="Unb" fontWeight={900} fontSize={44} fill={WHO_COL.alish} stroke="#7a1a12" strokeWidth={1.5}>НУРСУЛТАН</FT><rect x={-205} y={-8} width={110} height={6} fill="#1a1c22" />
-    <FT mw={300} x={-205} y={34} fontFamily="Int" fontWeight={700} fontSize={24} fill="#3a3a40">одноклассник Диаса · қандас</FT>
-    <FT mw={300} x={-205} y={70} fontFamily="Int" fontWeight={900} fontSize={26} fill="#1a1c22">молчун.</FT></g>}
+    <FT mw={300} x={-205} y={34} fontFamily="Int" fontWeight={700} fontSize={24} fill="#3a3a40">одноклассник Диаса · КБТУ</FT>
+    <FT mw={300} x={-205} y={70} fontFamily="Int" fontWeight={900} fontSize={26} fill="#1a1c22">живёт в Калкамане.</FT></g>}
   {v === 'E' && <g>{/* E — боксёрский бинт: имя маркером на белой ленте, лента скручивается в рулончик */}
     <path d="M-230,-40 L190,-52 L196,40 L-224,52Z" fill="#000" opacity={.35} transform="translate(8,10)" />
     <path d="M-230,-40 L190,-52 L196,40 L-224,52Z" fill="#f4f1ea" />{Array.from({ length: 9 }, (_, i) => <line key={i} x1={-210 + i * 46} y1={-44} x2={-206 + i * 46} y2={46} stroke="#d8d2c4" strokeWidth={3} />)}

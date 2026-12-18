@@ -5,9 +5,9 @@ import * as Kz from './flat/kzcities';
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import '../fonts';
-import { SHOTS, CAPS, DUR, clockAt, mouth, VO_AT, VO } from './timeline.mjs';
+import { SHOTS, CAPS, DUR, clockAt, mouth, VO_AT, VO, REC_B } from './timeline.mjs';
 import { LIP } from '../s1/rig';
-import { Captions, Hud, Post, BottomShade } from '../s1/ui';
+import { Captions, Hud, Post, BottomShade, glass, Corners } from '../s1/ui';
 import * as A from './ShotsA2';
 import * as B from './ShotsB2';
 import * as C from './ShotsC2';
@@ -40,8 +40,8 @@ const MAP: Record<string, React.FC<any>> = { ...MAP0,
   // 2026-12-14: с.2 в 2D (как филлер) — улицы фронтально слоями
   facade2: Fl.Exit2, kzA: Fl.KzCrowd, kzW: Fl.KzWest, kzAst: Kz.KzAstana, kzKar: Kz.KzLift, kzTur: T3.KzToy3, kzPav: C3.KzCandle, kzBaik: C3.KzBaik, wave: (p: any) => <C3.KzWave {...p} kz={KZ_D} />, kzPay: C3.KzPay, term: C3.KzShop2, yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3,  shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
   // 2026-12-15 v15: новое начало серии (нарезка → стук → дверь → Нурсултан), метро/тоннель, кухня-саспенс, подъезд
-  cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Ex.Knoll, stars: Ex.Stars, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
-  doubt: Kt.Doubt, think: Kt.Think, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs5, neigh: Sw.Neigh,
+  cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Ex.BagFull, stars: Ex.Stars, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
+  prep: G.CallLog, doubt: Kt.Doubt, think: Kt.Think, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs5, neigh: Sw.Neigh,
   street: V.BsWide, probA: V.BsWoman, probB: V.BsGirl, bus: V.BsBus, busin: V.BusIn, rise: V.BsRise, taxi: Pp.Taxi24, runner: Pp.Runner24, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: Pp.Cross24, rob: Fl.Rob3, babu: Fl.Babu3, run: L25.Run25, tolebi: L25.Tolebi25, truck: Pp.Truck24, cab: Fl.Cab3, white: Cs.WhiteHL, cta: Cs.Case02, hook: Cs.Hook,
 };
 // v8 (разбор п.27): переходы-фишки на смене места — вспышка (удар/свет) и смаз (рывок камеры), 0,2 с
@@ -84,7 +84,7 @@ const DIP_OUT: Record<string, number> = {}; const DIP_IN: Record<string, number>
 const Trans: React.FC<{ kind: 'flash' | 'whip'; k: number }> = ({ kind, k }) => kind === 'flash'
   ? <AbsoluteFill style={{ background: '#fff8ec', opacity: (1 - k) * .85, mixBlendMode: 'screen' }} />
   : <AbsoluteFill style={{ opacity: 1 - k }}>{Array.from({ length: 14 }, (_, i) => <div key={i} style={{ position: 'absolute', left: -200, right: -200, top: i * 140 + ((i * 37) % 60), height: 40 + (i * 53) % 90, background: 'rgba(200,215,240,.22)', filter: 'blur(18px)', transform: `translateX(${(1 - k) * (i % 2 ? 300 : -300)}px)` }} />)}<AbsoluteFill style={{ background: '#05070e', opacity: .35 * (1 - k) }} /></AbsoluteFill>;
-const NO_HUD = ['cold', 'title', 'white', 'end', 'cta', 'phone'];
+const NO_HUD = ['title', 'white', 'end', 'cta', 'phone'];
 // 2026-12-17 (разбор, приём «ударный кадр»): 2 точки на серию — искра в щитке и КамАЗ на зебре. Кадр замирает на 0,17 с,
 // поверх — два смещённых контура (красный/голубой) и жёсткий контраст; остальная серия — без этого приёма
 const HITS: Record<string, number> = { neigh: .52, truck: 2.1 };
@@ -98,16 +98,16 @@ const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVide
   return (<AbsoluteFill>{!['title', 'end', 'cta', 'white', 'phone', 'tour'].includes(cur.id) && <BottomShade />}{/* 2026-12-17 (разбор §7): после 20:03 светят только телефоны, фонари, луна, аварийки — края кадра в темноте, свет в центре от источника */}
     {cur.info?.dark && <AbsoluteFill style={{ background: `radial-gradient(ellipse 62% 46% at 50% 42%, rgba(0,0,0,0) 0%, rgba(2,3,8,${cur.info.dark * .55}) 55%, rgba(2,3,8,${cur.info.dark}) 100%)` }} />}
     {cur.id === 'busin' && <AbsoluteFill style={{ background: 'rgba(255,170,80,.10)', mixBlendMode: 'multiply', opacity: .9 }}><AbsoluteFill style={{ background: '#05060c', opacity: (Math.sin(T * 23) > .82 || Math.sin(T * 7.3) > .96) ? .35 : .12 }} /></AbsoluteFill>}
-    {hud && <Hud t={T} clock={ck.clock} net={ck.net} flash={false} city={cur.info?.city} />}{/* 2026-12-17 (разбор): название города — один раз, в плашке времени; крупный титр убран (читался как студийная заставка) */}{cur.info?.city && KZ_ORDER.includes(cur.id) && T - cur.a < 1.35 && <CityCard name={cur.info.city} t={T - cur.a} />}{/* 2026-12-18 автор: «раньше большой надписью было название города, щас непонятно» — крупное название в начале каждого города */}<MiniKz T={T} />{/* 2026-12-17 P1: флешбэк, детективный бит, штамп выбора, вставки сборов, батарея */}
+    {cur.id === 'cold' && <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 300, background: 'linear-gradient(#05060a 0%, #05060a 72%, rgba(5,6,10,0))' }} />}{cur.id === 'cold' && (() => { /* 2026-12-18 автор: в рекапе своя плашка времени по шагу (старая зашита в клипах и уехала за кадр) */ const lt = T - cur.a; let i = 0; while (i < REC_B.length - 2 && lt >= REC_B[i + 1]) i++; return <Hud t={T} clock={Op.RLAB[i][0]} net={i === 0 ? 1 : 0} flash={false} />; })()}{hud && <Hud t={T} clock={ck.clock} net={ck.net} flash={false} city={cur.info?.city} />}{/* 2026-12-17 (разбор): название города — один раз, в плашке времени; крупный титр убран (читался как студийная заставка) */}{cur.info?.city && KZ_ORDER.includes(cur.id) && T - cur.a < 1.35 && <CityCard name={cur.info.city} t={T - cur.a} />}{/* 2026-12-18 автор: «раньше большой надписью было название города, щас непонятно» — крупное название в начале каждого города */}<MiniKz T={T} />{/* 2026-12-17 P1: флешбэк, детективный бит, штамп выбора, вставки сборов, батарея */}
     {VHS_IDS.includes(cur.id) && <Ex.Vhs t={T - (SHOTS as any[]).find(s => s.id === 'metro').a} T={T} />}
     {cur.id === 'lie' && <Ex.Clue2Min t={T - cur.a} />}
     {cur.id === 'kzKar' && <Ex.NowPlaying t={T - cur.a} off={Kz.LIFT_CUTS[5] + Kz.LIFT_OFF} />}
     {cur.id === 'taxi' && <Ex.FaceScan t={T - VO_AT('dt1') - .45} />}
-    {cur.id === 'decide' && T > VO_AT('d4') + 1.75 && T < VO_AT('d4') + 1.75 + 1.65 && <Ex.PackIns t={T - VO_AT('d4') - 1.75} />}
-    {cur.id === 'decide' && <Ex.ChoiceStamp t={T - VO_AT('d4') - .25} />}
+    {/* 2026-12-18 автор: «Вы выбрали: идти» и вставки сборов (молния, фонарь, ключ) убраны */}
     {BATT_ON(T) && !KZ_ORDER.includes(cur.id) && cur.id !== 'wave' && (() => { /* чья батарея: кто говорит сейчас (±.4 с), в кадре со звёздами — Бека */
       const v = (VO as any[]).filter(x => x.who in Ex.BATT_WHO && T >= x.t - .4 && T < x.t + x.d + .4).pop(); const who = cur.id === 'stars' ? 'beka' : v?.who; if (!who) return null;
-      const o = v ? Math.min(1, (T - v.t + .4) / .2, (v.t + v.d + .4 - T) / .2) : 1; return <Ex.Battery p={(T - BATT_A()) / (BATT_B() - BATT_A())} T={T} who={who} o={cur.id === 'stars' ? 1 : o} />; })()}{cur.info?.jump && (() => { const k = Math.min(1, (T - cur.a) / .25); return <div style={{ position: 'absolute', left: 44, top: 272, padding: '8px 18px', borderRadius: 10, background: 'rgba(255,198,90,.16)', border: '2px solid #ffc65a', color: '#ffc65a', fontFamily: 'JBM', fontWeight: 800, fontSize: 30, letterSpacing: 2, opacity: k, transform: `translateX(${(1 - k) * -40}px)` }}>{cur.info.jump}</div>; })()}
+      const o = v ? Math.min(1, (T - v.t + .4) / .2, (v.t + v.d + .4 - T) / .2) : 1; return <Ex.Battery p={(T - BATT_A()) / (BATT_B() - BATT_A())} T={T} who={who} o={cur.id === 'stars' ? 1 : o} />; })()}{cur.info?.jump && (() => { const k = Math.min(1, (T - cur.a) / .25); /* 2026-12-18 автор: «Ранее в блэкауте» — прежний фон (жёлтая рамка), но справа в одном ряду и одной высоты с плашкой времени */
+      return <div style={{ position: 'absolute', right: 44, top: 120, height: 62, boxSizing: 'border-box', padding: '0 18px', borderRadius: 10, background: 'rgba(255,198,90,.16)', border: '2px solid #ffc65a', display: 'flex', alignItems: 'center', color: '#ffc65a', fontFamily: 'JBM', fontWeight: 800, fontSize: 26, letterSpacing: 1, opacity: k }}>{cur.info.jump}</div>; })()}
     {cur.info?.street && <C.StreetSign k={cur.info.street} t={T - cur.a} />}
     {cur.info?.route && ROUTE_K[cur.id] && <RouteWidget k={ROUTE_K[cur.id][0] + (ROUTE_K[cur.id][1] - ROUTE_K[cur.id][0]) * Math.min(1, (T - cur.a) / (cur.b - cur.a))} t={T - cur.a} />}
     {TRANS[cur.id] && T - cur.a < .2 && <Trans kind={TRANS[cur.id]} k={(T - cur.a) / .2} />}

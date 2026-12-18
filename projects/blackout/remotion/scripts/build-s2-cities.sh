@@ -7,6 +7,9 @@ python3 - <<'PY'
 import json,os; p='projects/blackout/sfx-s2.json'; s=open(p).read(); M='projects/blackout/assets/music/'
 for u,f in [('u-sonogram.mp3','m-darkest.wav'),('u-wasteland.mp3','m-blackout.wav')]:
     if not os.path.exists(M+u): s=s.replace(u,f)
+d=json.loads(s); keep=[c for c in d if c.get('type')!='file' or os.path.exists(c['path'])]  # 2026-12-18: нет файла (запись автора не в git) — звук пропускается
+if len(keep)<len(d): print('нет файлов, пропущено звуков:', len(d)-len(keep))
+s=json.dumps(keep,ensure_ascii=False)
 open('projects/blackout/sfx-s2-tmp.json','w').write(s)
 PY
 DUR=$(cd projects/blackout/remotion && node scripts/export-s2.mjs | grep -o "DUR [0-9.]*" | cut -d' ' -f2)

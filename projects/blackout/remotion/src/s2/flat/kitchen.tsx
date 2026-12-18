@@ -12,19 +12,19 @@ const Svg: React.FC<{ children: React.ReactNode }> = ({ children }) => <svg view
 
 // ── СОМНЕНИЕ: Нурсултан крупно, глаза бегают, большим пальцем трёт костяшки (рука боксёра) ──
 export const Doubt: React.FC<ShotP> = ({ t, T }) => { const L: [number, number][] = [[-.1, .3], [.45, .05], [-.4, .1], [.1, .4]]; const i = Math.min(3, Math.floor(t / .6));
-  return <Close t={t} T={T} who="alish" expr="worried" look={L[i]} s={2.45} y={520} x={540} push={.14} key2="db" ots={null}
+  return <Close t={t} T={T} who="alish" expr="tense" look={L[i]} s={2.45} y={520} x={540} push={.14} key2="db" ots={null}
     arms={[{ hand: [-30 + Math.sin(t * 6) * 10, 470], pose: 'fist', hint: [-1, .4] }, { hand: [40, 480], pose: 'relaxed', hint: [1, .4] }]} />; };
 
 // ── ДУМАЕТ: Алихан — взгляд в стол, рука у подбородка… щелчок — поднимает глаза на Нурсултана; встречный план — тот отводит глаза ──
 export const Think: React.FC<ShotP> = ({ t, T }) => { const up = ease(t, .9, 1.15);
   if (t < 1.55) return <Close t={t} T={T} who="alik" expr="focus" look={[lerp(.05, .55, up), lerp(.4, -.05, up)]} s={2.5} y={540} x={540} push={.18} key2="th" ots={null}
     arms={[{ hand: [-90, 540], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} />;
-  const k = t - 1.55; return <Close t={k} T={T} who="alish" expr="worried" look={[lerp(-.2, -.65, ease(k, .1, .35)), lerp(0, .3, ease(k, .1, .35))]} s={2.3} y={600} x={520} push={.1} key2="th2" ots="alik" />; };
+  const k = t - 1.55; return <Close t={k} T={T} who="alish" expr="tense" look={[lerp(-.2, -.65, ease(k, .1, .35)), lerp(0, .3, ease(k, .1, .35))]} s={2.3} y={600} x={520} push={.1} key2="th2" ots="alik" />; };
 
 // ── ПОТ: капля скатывается с виска; рука рывком тянет молнию пуховика до подбородка ──
 export const Sweat: React.FC<ShotP> = ({ t, T }) => { const z = ease(t, .6, .9); const d = ease(t, 0, 1.4);
   const cx = 540, top = 520; // голова: центр x, макушка y (s 2.7)
-  return <AbsoluteFill><Close t={t} T={T} who="alish" expr="worried" look={[-.35, .2]} s={2.7} y={top} x={cx} push={.08} key2="sw" ots={null}
+  return <AbsoluteFill><Close t={t} T={T} who="alish" expr="tense" look={[-.35, .2]} s={2.7} y={top} x={cx} push={.08} key2="sw" ots={null}
     arms={[{ hand: [10, lerp(560, 300, z)], pose: 'pinch', hint: [-1, .3] }, { hand: [96, 545], pose: 'relaxed' }]} />
     <Svg>{/* молния: собачка идёт вверх вместе с рукой */}<line x1={cx + 10} y1={1300} x2={cx + 10} y2={1920} stroke="#9aa0a8" strokeWidth={6} strokeDasharray="6 6" opacity={.6} />
       {/* v20 («пот капающий нереалистичный»): не мультяшная капля с полосой, а мелкие бисеринки — блестят на лбу и виске,
