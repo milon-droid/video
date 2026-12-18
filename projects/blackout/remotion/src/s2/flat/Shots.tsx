@@ -9,7 +9,6 @@ import { tk } from '../common2';
 import { ease, lerp, clamp, handheld, shake, hash } from '../kit';
 import { Foot } from '../../probe';
 import { FgTrunk, Haze, Layer, Cam2, FDefs, Sky, Alatau, Block, Palace, Tree, Pave, Aryk, Curb, Road, Lamp, TLight, Stop, AddrSign, Car, Crowd, Fig, Dog, Cat, Pigeons, Flashers, Trolleybus, Wires, Plaque } from './street';
-import { Tree2 } from './street2';
 import { AbayBack, RoadLayer, NearWalk, YardSet, ABAY, CarSpec } from './sets';
 
 const vo = (id: string, T: number, t: number) => VO_AT(id) - (T - t); // время реплики внутри плана
@@ -426,16 +425,69 @@ export const KzCrowd: React.FC<ShotP> = ({ t }) => { const cam: Cam2 = { x: lerp
       <FgTrunk x={1150} kind="branch" w={70} blur={6} /></Fore>
   </Shot>; };
 // ЗАПАД: связи нет — экран-шипение, на нём едва проступают названия городов
+// ── ТОПОЛЬ (Запад, 18.12 «плоские», «веник»): пирамидальный, зимой. Настоящее ветвление (6 уровней: сук → ветка → прут),
+//    ветви тянутся вверх колонной; дальние (за стволом) — в дымке, ближние — тёмные с лунным бликом справа; ствол-цилиндр, кора, побелка ──
+type PB = { x: number; y: number; a: number; L: number; w: number; d: number; k: number; back: boolean };
+const poplarBranches = (x: number, base: number, H: number, s: number, seed: number) => { const out: PB[] = [];
+  // скелетные сучья вдоль ствола
+  for (let i = 0; i < 14; i++) { const side = i % 2 ? 1 : -1; const y = base - H * (.2 + i * .052); const a = -Math.PI / 2 + side * (.3 + hash(i + seed) * .25);
+    const st: PB[] = [{ x: x + side * 4 * s, y, a, L: H * (.16 + .1 * Math.sin((i / 13) * Math.PI)), w: (6.5 - i * .3) * s, d: 0, k: seed * 31 + i * 17, back: hash(i * 5 + seed) > .62 }];
+    while (st.length) { const b = st.pop()!; out.push(b); if (b.d >= 4) continue; const n = b.d < 2 ? 3 : 2;
+      for (let j = 0; j < n; j++) { const t0 = .35 + hash(b.k + j * 3) * .6; const na = b.a + (j - (n - 1) / 2) * .5 + (hash(b.k * 7 + j) - .5) * .4;
+        st.push({ x: b.x + Math.cos(b.a) * b.L * t0, y: b.y + Math.sin(b.a) * b.L * t0, a: na * .55 + (-Math.PI / 2) * .45, L: b.L * (.5 + hash(b.k + j) * .22), w: b.w * .58, d: b.d + 1, k: b.k * 13 + j * 7 + 1, back: b.back }); } } }
+  return out; };
+const Poplar3: React.FC<{ x: number; base: number; s: number; t: number; seed: number }> = ({ x, base, s, t, seed }) => {
+  const H = 560 * s; const id = 'pp' + seed; const B = poplarBranches(x, base, H, s, seed);
+  const sway = (b: PB) => Math.sin(t * 1.1 + seed + b.d) * b.d * .8 * s;
+  const seg = (b: PB) => { const ex = b.x + Math.cos(b.a) * b.L + sway(b), ey = b.y + Math.sin(b.a) * b.L; const cx = (b.x + ex) / 2 + Math.cos(b.a + 1.5) * b.L * .1 * (hash(b.k) - .5), cy = (b.y + ey) / 2; return `M${b.x},${b.y} Q${cx},${cy} ${ex},${ey}`; };
+  const draw = (back: boolean) => B.filter(b => b.back === back).map((b, i) => { const w = Math.max(.9 * s, b.w); return <g key={(back ? 'b' : 'f') + i}>
+    <path d={seg(b)} stroke={back ? '#3a3a4c' : b.d < 2 ? '#1e1814' : '#2a221e'} strokeWidth={w} strokeLinecap="round" fill="none" opacity={back ? .7 : 1} />
+    {!back && b.d < 3 && Math.cos(b.a) > -.2 && <path d={seg({ ...b, x: b.x + w * .3 })} stroke="#9aa0b8" strokeWidth={Math.max(.6, w * .28)} strokeLinecap="round" fill="none" opacity={.55} />}</g>; });
+  return <g><defs><linearGradient id={id} x1="0" x2="1"><stop offset="0" stopColor="#0e0a08" /><stop offset=".55" stopColor="#2a2018" /><stop offset=".8" stopColor="#5a5060" /><stop offset="1" stopColor="#1a1410" /></linearGradient>
+      <linearGradient id={id + 'w'} x1="0" x2="1"><stop offset="0" stopColor="#7a7a78" /><stop offset=".6" stopColor="#d8d8d0" /><stop offset=".85" stopColor="#f0f0ea" /><stop offset="1" stopColor="#9a9a96" /></linearGradient>
+      <filter id={id + 'h'}><feGaussianBlur stdDeviation={.8 * s} /></filter></defs>
+    <ellipse cx={x} cy={base + 3 * s} rx={60 * s} ry={9 * s} fill="#000" opacity={.4} />
+    <g filter={`url(#${id}h)`}>{draw(true)}</g>
+    {/* ствол-цилиндр: тень слева, лунный блик справа, трещины коры */}
+    <path d={`M${x - 16 * s},${base} Q${x - 13 * s},${base - H * .5} ${x - 3 * s},${base - H * .97} L${x + 3 * s},${base - H * .97} Q${x + 13 * s},${base - H * .5} ${x + 16 * s},${base}Z`} fill={`url(#${id})`} />
+    {Array.from({ length: 10 }, (_, i) => { const y = base - (80 + i * 34) * s; const w = 15 - i * 1.1; return <path key={i} d={`M${x + (hash(i + seed) - .5) * w * s},${y} q${2 * s},${-12 * s} ${-1 * s},${-24 * s}`} stroke="#0a0705" strokeWidth={1.5 * s} fill="none" opacity={.7} />; })}
+    {draw(false)}
+    {/* побелка ~1 м: цилиндр с тенью, неровный верхний край */}
+    <path d={`M${x - 16.5 * s},${base} L${x - 15.5 * s},${base - 74 * s} Q${x - 8 * s},${base - 79 * s} ${x},${base - 75 * s} Q${x + 8 * s},${base - 71 * s} ${x + 15.5 * s},${base - 76 * s} L${x + 16.5 * s},${base}Z`} fill={`url(#${id}w)`} />
+    {Array.from({ length: 4 }, (_, i) => <path key={'wc' + i} d={`M${x - 10 * s + i * 6 * s},${base - (20 + i * 12) * s} l${3 * s},${-8 * s}`} stroke="#8a8a84" strokeWidth={1.2 * s} />)}
+  </g>; };
+
 export const KzWest: React.FC<ShotP> = ({ t }) => { const fr = Math.floor(t * 30); const glitch = hash(fr * 1.7) > .82;
   return <AbsoluteFill style={{ background: '#0c0c0e' }}><svg viewBox="0 0 1080 1920" width="100%" height="100%">
     <defs><filter id="kzn" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves={2} seed={fr % 97} /><feColorMatrix type="saturate" values="0" /><feComponentTransfer><feFuncA type="linear" slope="1" /></feComponentTransfer></filter>
       <linearGradient id="kzv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#000" stopOpacity={.6} /><stop offset=".5" stopColor="#000" stopOpacity={0} /><stop offset="1" stopColor="#000" stopOpacity={.7} /></linearGradient></defs>
+    {/* небо (18.12 «недетальное, луна плохо»): градиент к дымке у горизонта, Млечный путь, звёзды разной яркости с мерцанием,
+        объёмные облака из шума с подсветкой луной, луна с морями и кратерами, мягкий ореол без жёсткого края */}
+    <defs><linearGradient id="wSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#050913" /><stop offset=".45" stopColor="#101a36" /><stop offset=".85" stopColor="#24305a" /><stop offset="1" stopColor="#3a4470" /></linearGradient>
+      <radialGradient id="wHalo"><stop offset="0" stopColor="#e8eeff" stopOpacity=".5" /><stop offset=".18" stopColor="#b0c0f0" stopOpacity=".22" /><stop offset=".5" stopColor="#6a80c0" stopOpacity=".07" /><stop offset="1" stopColor="#6a80c0" stopOpacity="0" /></radialGradient>
+      <radialGradient id="wMoon" cx=".42" cy=".38" r=".62"><stop offset="0" stopColor="#fdfdf8" /><stop offset=".75" stopColor="#e6e8ec" /><stop offset="1" stopColor="#b4bac8" /></radialGradient>
+      <filter id="wMare"><feGaussianBlur stdDeviation="3" /></filter><filter id="wMilk"><feGaussianBlur stdDeviation="22" /></filter>
+      <filter id="wCl" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".0032 .011" numOctaves={5} seed={31} result="n" />
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4.4 0 0 0 -2.25" result="a" /><feGaussianBlur in="a" stdDeviation={1.1} result="ab" />
+        <feDiffuseLighting in="ab" surfaceScale={9} diffuseConstant={1.05} lightingColor="#9aa8d8" result="lit"><feDistantLight azimuth={-35} elevation={30} /></feDiffuseLighting>
+        <feComposite in="lit" in2="ab" operator="in" result="c" /><feColorMatrix in="c" type="matrix" values=".55 0 0 0 .02  0 .58 0 0 .03  0 0 .7 0 .07  0 0 0 .85 0" /></filter>
+      <linearGradient id="wClM" x1="0" y1="0" x2="0" y2="1"><stop offset=".05" stopColor="#fff" stopOpacity="0" /><stop offset=".25" stopColor="#fff" stopOpacity=".9" /><stop offset=".6" stopColor="#fff" stopOpacity=".55" /><stop offset=".85" stopColor="#fff" stopOpacity="0" /></linearGradient>
+      <mask id="wClMask" maskUnits="userSpaceOnUse" x="-300" y="0" width="1700" height="1000"><rect x={-300} y={0} width={1700} height={1000} fill="url(#wClM)" /></mask></defs>
+    <rect width={1080} height={1920} fill="url(#wSky)" />
+    <path d="M-200,900 Q300,520 1300,-80 L1300,140 Q380,600 -200,1060Z" fill="#8a9ad8" opacity={.1} filter="url(#wMilk)" />
+    {Array.from({ length: 220 }, (_, i) => { const x = hash(i) * 1080, y = hash(i + 50) * 950; const big = hash(i + 11) > .94; const tw = .55 + .45 * Math.sin(t * (1.5 + hash(i) * 3) + i);
+      return <g key={'st' + i}><circle cx={x} cy={y} r={big ? 2.2 : .6 + hash(i + 9) * 1.1} fill={hash(i + 4) > .82 ? '#ffe8d0' : '#e8eeff'} opacity={(big ? .9 : .35 + hash(i + 2) * .35) * tw} />
+        {big && <path d={`M${x - 7},${y} L${x + 7},${y} M${x},${y - 7} L${x},${y + 7}`} stroke="#e8eeff" strokeWidth={.8} opacity={.5 * tw} />}</g>; })}
+    <circle cx={810} cy={330} r={420} fill="url(#wHalo)" />
+    <g transform="translate(810,330)"><circle r={50} fill="url(#wMoon)" />
+      <g filter="url(#wMare)" fill="#9aa2b4" opacity={.55}><ellipse cx={-14} cy={-14} rx={15} ry={11} /><ellipse cx={8} cy={-20} rx={11} ry={8} /><ellipse cx={14} cy={2} rx={13} ry={10} /><ellipse cx={-6} cy={12} rx={9} ry={7} /><ellipse cx={-24} cy={6} rx={7} ry={9} /></g>
+      {[[-2, 30, 4.5], [22, -28, 3], [-30, -20, 2.6], [30, 18, 2.4], [-18, 30, 2], [4, -36, 2.2]].map(([x, y, r], i) => <g key={i}><circle cx={x} cy={y} r={r} fill="#aab0be" /><circle cx={x - r * .25} cy={y - r * .25} r={r * .7} fill="#f4f4f0" opacity={.5} /></g>)}
+      <circle r={50} fill="none" stroke="#fff" strokeWidth={1.5} opacity={.35} /></g>
+    <g mask="url(#wClMask)"><g transform={`translate(${-t * 6},0)`}><rect x={-300} y={0} width={1800} height={1000} filter="url(#wCl)" /></g></g>
     {/* 18.12: ночной Атырау без света — по фото набережной Урала 2024 г. (zakon.kz, после паводка) и 2019 г. (weproject.media):
         вид вдоль набережной — плитка, белый парапет, кованые перила, чёрные фонари (не горят), тополя с побелёнными стволами;
         через Урал — Центральный мост на парных опорах, дальше — висячий пешеходный мост с П-образными пилонами */}
     <g style={{ filter: 'brightness(2.1) contrast(1.15)' } as any}>
-      <rect width={1080} height={1920} fill="#0e1322" /><rect x={0} y={0} width={1080} height={1000} fill="#151b2e" />
-      <circle cx={820} cy={300} r={120} fill="#9ab0e8" opacity={.08} /><circle cx={820} cy={300} r={38} fill="#c8d0e4" />{Array.from({ length: 60 }, (_, i) => <circle key={i} cx={hash(i) * 1080} cy={hash(i + 50) * 760} r={1 + hash(i + 9) * 1.5} fill="#dfe6ff" opacity={.45} />)}
       {/* дальний берег: дома с тёмными окнами */}
       {[[0, 930, 110], [120, 950, 90], [220, 920, 70], [600, 945, 80], [700, 925, 60]].map(([x, y, w], i) => <g key={'hb' + i}><rect x={x} y={y} width={w} height={1000 - y} fill="#0c1120" />
         {Array.from({ length: Math.floor((1000 - y) / 20) * 4 }, (_, k) => <rect key={k} x={x + 6 + (k % 4) * (w - 12) / 4} y={y + 8 + Math.floor(k / 4) * 20} width={(w - 12) / 4 - 5} height={10} fill="#060912" />)}</g>)}
@@ -458,7 +510,7 @@ export const KzWest: React.FC<ShotP> = ({ t }) => { const fr = Math.floor(t * 30
       <path d="M860,1060 L520,1920 L470,1920 L850,1060Z" fill="#c8c4b8" opacity={.32} />{/* белый парапет */}
       <path d="M850,1040 L470,1820" stroke="#1a1e2a" strokeWidth={5} />{Array.from({ length: 26 }, (_, i) => { const k = Math.pow(i / 25, 1.5); const x = 850 - 380 * k, y = 1040 + 780 * k; const h = 22 + 90 * k; return <g key={'rl' + i}><line x1={x} y1={y} x2={x} y2={y + h} stroke="#1a1e2a" strokeWidth={1.5 + 3 * k} />{i % 2 === 0 && <circle cx={x - 6 * k} cy={y + h * .5} r={2 + 6 * k} fill="none" stroke="#1a1e2a" strokeWidth={1 + 2 * k} />}</g>; })}
       {[0, .22, .5, .9].map((k, i) => { const x = 880 - 320 * k, y = 1080 + 760 * k, h = 90 + 520 * k; return <g key={'lp' + i}><rect x={x - 2 - 4 * k} y={y - h} width={4 + 8 * k} height={h} fill="#101218" /><path d={`M${x},${y - h} q${-14 - 30 * k},0 ${-16 - 34 * k},${10 + 30 * k}`} stroke="#101218" strokeWidth={3 + 5 * k} fill="none" /><path d={`M${x - 26 - 46 * k},${y - h + 8 + 26 * k} l${12 + 20 * k},0 l-3,${12 + 24 * k} l${-6 - 14 * k},0Z`} fill="#1e222c" /></g>; })}
-      {/* тополя вдоль набережной (по фото — побелённые стволы); в декабре почти без листьев */}{[[930, 1120, .45, 3], [975, 1290, .8, 7], [950, 1640, 1.45, 11]].map(([x, y, k, sd], i) => <Tree2 key={'tr' + i} x={x} base={y} s={k} t={t} seed={sd} poplar leaves={.12} dark={.25} />)}
+      {/* тополя вдоль набережной (по фото — побелённые стволы); декабрь, без листьев; объём: ствол-цилиндр, луна справа */}{[[930, 1120, .42, 3], [975, 1290, .75, 7], [945, 1650, 1.35, 11]].map(([x, y, k, sd], i) => <Poplar3 key={'tr' + i} x={x} base={y} s={k} t={t} seed={sd} />)}
     </g>
     <rect width={1080} height={1920} filter="url(#kzn)" opacity={.3} />
     {Array.from({ length: 6 }, (_, i) => { const y = (hash(fr + i * 11) * 1920) | 0; return <rect key={i} x={0} y={y} width={1080} height={4 + hash(i + fr) * 30} fill="#fff" opacity={.08 + hash(i * 5 + fr) * .12} />; })}
