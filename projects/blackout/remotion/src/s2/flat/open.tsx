@@ -36,11 +36,7 @@ export const Cold: React.FC<ShotP> = ({ t }) => { let a = 0; let i = 0; for (; i
     {/* рамка «плёнки» и зерно — рекап отличается от новых сцен */}
     <AbsoluteFill style={{ boxShadow: 'inset 0 0 0 18px #0b0b0d, inset 0 0 120px rgba(0,0,0,.7)' }} />
     <AbsoluteFill style={{ background: '#fff6e4', opacity: fl * .4, mixBlendMode: 'screen' }} />
-    {/* подпись шага: время и событие, шаги-точки */}
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 360, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: lab, transform: `translateY(${(1 - lab) * 16}px)` }}>
-      <div style={{ padding: '10px 26px', borderRadius: 12, background: 'rgba(8,10,16,.86)', border: '2px solid #e5383b', display: 'flex', gap: 18, alignItems: 'baseline' }}>
-        <span style={{ fontFamily: 'JBM', fontWeight: 800, fontSize: 40, color: '#e5383b' }}>{RLAB[i][0]}</span><span style={{ fontFamily: 'Unb', fontWeight: 800, fontSize: 34, color: '#f4f1ea' }}>{RLAB[i][1]}</span></div>
-      {/* 2026-12-18 автор: точки шагов убраны — «мешают» */}</div>
+    {/* 2026-12-18 автор: подписи шагов («20:01 ПРОПАЛА СЕТЬ») убраны — «без этого»; время — в плашке сверху */}{void lab}
   </AbsoluteFill>; };
 
 // ── 2. СТУК: на каждый удар — лицо (Бека, Диас, Алихан) в свете фонаря; потом закрытая дверь, голос из-за неё ──
