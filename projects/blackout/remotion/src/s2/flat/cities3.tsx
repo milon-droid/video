@@ -120,7 +120,6 @@ const ShopSet: React.FC<{ t: number; L: number; pu: number; fanA: number }> = ({
   <g transform="translate(640,250)"><rect x={-8} y={-60} width={16} height={60} fill="#d8d8d8" /><circle r={78} fill="none" stroke="#e8e8e8" strokeWidth={5} />{[0, 120, 240].map(a => <ellipse key={a} rx={60} ry={20} cx={34} fill="#f4f4f4" opacity={.85} transform={`rotate(${a + fanA})`} />)}<circle r={14} fill="#bcbcbc" />
     {[...Array(8)].map((_, i) => <line key={i} x1={0} y1={0} x2={Math.cos(i * .785) * 78} y2={Math.sin(i * .785) * 78} stroke="#e8e8e8" strokeWidth={2} />)}</g>
   {/* календарь и лампа под потолком */}
-  <g transform="translate(470,160)"><rect x={-50} y={0} width={100} height={130} fill="#fff" /><rect x={-50} y={0} width={100} height={36} fill="#c8302a" /><text x={0} y={26} textAnchor="middle" fontFamily="Int" fontWeight={800} fontSize={18} fill="#fff">ЖЕЛТОҚСАН</text><text x={0} y={100} textAnchor="middle" fontFamily="Int" fontWeight={900} fontSize={52} fill="#222">17</text></g>
   <rect x={300} y={0} width={480} height={22} fill={L > .3 ? '#fff8e0' : '#3a3428'} /><rect x={300} y={0} width={480} height={700} fill="url(#shLamp)" opacity={L} />
 </g>;
 // прилавок: стеклянная витрина, весы, телефон со счётчиком, аппараты; карточка «Резинки для волос» на крючке — много резинок,
@@ -136,7 +135,6 @@ const Counter: React.FC<{ t: number; L: number; n: number; st: PayState; scan: n
   <g transform="translate(170,1240)"><rect x={-110} y={-40} width={220} height={40} rx={8} fill="#d8dce0" /><rect x={-90} y={-58} width={180} height={18} rx={6} fill="#b8bcc0" /><rect x={-60} y={-30} width={70} height={20} fill="#1a2a1a" /><text x={-25} y={-15} textAnchor="middle" fontFamily="JBM" fontSize={16} fill="#5aff7a" opacity={L}>0.000</text></g>
   <CounterPhone x={200} y={1090} s={.5} n={n} rot={-10} glow={1} pulse={pulse} />
   <PalmPay x={720} y={1150} s={.62} st={st} t={t} on={on} scan={scan} />
-  <SmartPos x={1010} y={1095} s={.62} on={on * (st === 'off' ? 0 : 1)} />
   {/* купленные резинки — кучка у аппарата */}{Array.from({ length: 9 + bought }, (_, i) => <Tie key={'b' + i} x={540 + (hash(i + 5) - .5) * 120} y={1232 - hash(i + 9) * 14 - (i > 8 ? 6 : 0)} c={TIE_C[i % 8]} r={13} rot={hash(i) * 180} />)}
   {/* карточка на стойке: «Резинки для волос 30 ₸», резинки рядами */}
   <g transform="translate(880,860)"><rect x={-4} y={0} width={8} height={380} fill="#8a8a8a" /><rect x={-26} y={-6} width={52} height={10} rx={4} fill="#aaa" />
@@ -358,6 +356,67 @@ const Floods: React.FC<{ on: number }> = ({ on }) => <g>{[[70, 560, 1], [1010, 5
   <line x1={x} y1={y} x2={x} y2={i > 1 ? 1100 : 1400} stroke={on ? '#3a3a40' : '#121216'} strokeWidth={i > 1 ? 6 : 14} />
   {Array.from({ length: 3 }, (_, j) => <circle key={j} cx={x - 30 + j * 30} cy={y - 10} r={i > 1 ? 8 : 16} fill={on ? '#fffbe8' : '#18181c'} />)}
   {on > 0 && <path d={`M${x},${y} L${540 - d * 60},420 L${540 - d * 60},1380Z`} fill="#fff6d8" opacity={(i > 1 ? .06 : .1) * on} style={{ mixBlendMode: 'screen' } as any} />}</g>)}</g>;
+// ── ПУЛЬТОВАЯ Байконура (18.12, «плоский фон, полоски»): по фото пультовых космодрома/ЦУП — зал в глубину, ряды пультов с людьми,
+//    на стене большой экран с картой и трассой выведения, слева телеметрия (таблица по-русски), справа видео со стартового стола.
+const TEL: [string, string][] = [['ДАВЛ. БАК О', '2.41 атм'], ['ДАВЛ. БАК Г', '2.38 атм'], ['ТЕМП. О2', '−182.6 °C'], ['ЗАПРАВКА', '100 %'], ['ПИТАНИЕ', 'БОРТ'], ['КАБ.-МАЧТА', 'ОТВЕДЕНА'], ['ГОТОВН. СУ', 'ДА']];
+const ControlRoom: React.FC<{ t: number; lit: number; digits: number }> = ({ t, lit, digits }) => { const VY = 760; /* линия горизонта зала */
+  const scr = (x: number, y: number, w: number, h: number, body: React.ReactNode, title: string) => <g>
+    <rect x={x - 6} y={y - 6} width={w + 12} height={h + 12} rx={6} fill="#07090c" stroke="#2a3038" strokeWidth={2} />
+    <g opacity={lit}><rect x={x} y={y} width={w} height={h} fill="#06121c" /><rect x={x} y={y} width={w} height={24} fill="#0e2a40" />
+      <text x={x + 10} y={y + 17} fontFamily="JBM" fontWeight={700} fontSize={14} fill="#9fd4ff">{title}</text>{body}
+      <rect x={x} y={y} width={w} height={h} fill="url(#crGlass)" /></g></g>;
+  return <g>
+    <defs><linearGradient id="crWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1c232e" /><stop offset="1" stopColor="#262f3c" /></linearGradient>
+      <linearGradient id="crFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1a1f28" /><stop offset="1" stopColor="#0c0f14" /></linearGradient>
+      <linearGradient id="crGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".08" /><stop offset=".4" stopColor="#fff" stopOpacity="0" /></linearGradient>
+      <linearGradient id="crDesk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4a5260" /><stop offset=".15" stopColor="#2c323c" /><stop offset="1" stopColor="#14181e" /></linearGradient>
+      <radialGradient id="crSpill" cx=".5" cy=".3" r=".7"><stop offset="0" stopColor="#4a8ac8" stopOpacity=".28" /><stop offset="1" stopColor="#4a8ac8" stopOpacity="0" /></radialGradient></defs>
+    {/* потолок в перспективе с панелями света, стена, пол */}
+    <rect width={1080} height={1920} fill="url(#crWall)" />
+    <path d={`M0,0 L1080,0 L900,140 L180,140Z`} fill="#141920" />
+    {Array.from({ length: 4 }, (_, i) => <path key={i} d={`M${120 + i * 250},10 L${300 + i * 250},10 L${290 + i * 190 - 30},120 L${190 + i * 190},120Z`} fill={lit ? '#cfe0f0' : '#0c0e12'} opacity={lit ? .55 : 1} />)}
+    <rect x={0} y={VY} width={1080} height={1920 - VY} fill="url(#crFloor)" />
+    {Array.from({ length: 9 }, (_, i) => <line key={i} x1={540} y1={VY} x2={-1400 + i * 480} y2={1920} stroke="#000" strokeWidth={2} opacity={.25} />)}
+    {/* стена-экран: телеметрия | карта с трассой | видео со старта */}
+    {scr(24, 170, 250, 330, <g>{TEL.map(([k, v], i) => <g key={i}><text x={34} y={226 + i * 38} fontFamily="JBM" fontSize={14} fill="#7ab8e0">{k}</text>
+      <text x={264} y={226 + i * 38} textAnchor="end" fontFamily="JBM" fontWeight={700} fontSize={15} fill={v === 'ДА' || v === 'ОТВЕДЕНА' ? '#6aff9a' : '#e8f4ff'}>{v}</text>
+      <line x1={34} y1={234 + i * 38} x2={264} y2={234 + i * 38} stroke="#1e3a52" strokeWidth={1} /></g>)}</g>, 'ТЕЛЕМЕТРИЯ  РН')}
+    {scr(300, 160, 480, 300, <g>
+      {/* материки контуром + сетка + синусоида трассы, точка Байконура */}
+      {Array.from({ length: 7 }, (_, i) => <line key={'v' + i} x1={300 + i * 80} y1={184} x2={300 + i * 80} y2={460} stroke="#12324a" strokeWidth={1} />)}
+      {Array.from({ length: 4 }, (_, i) => <line key={'h' + i} x1={300} y1={220 + i * 60} x2={780} y2={220 + i * 60} stroke="#12324a" strokeWidth={1} />)}
+      <path d="M330,250 Q360,215 420,225 Q470,215 520,232 Q600,215 680,240 Q740,250 760,280 Q720,300 690,330 Q640,320 600,345 Q560,330 530,300 Q480,310 440,290 Q380,300 350,285Z" fill="#163a54" stroke="#3a7aa8" strokeWidth={1.5} />
+      <path d="M370,330 Q400,320 420,345 Q430,400 400,440 Q380,400 370,330Z M640,380 Q690,370 720,400 Q700,430 660,425Z" fill="#163a54" stroke="#3a7aa8" strokeWidth={1.5} />
+      <path d={Array.from({ length: 49 }, (_, i) => `${i ? 'L' : 'M'}${300 + i * 10},${322 - Math.sin(i / 48 * Math.PI * 2 + .9) * 95}`).join(' ')} stroke="#ffd04a" strokeWidth={2} fill="none" strokeDasharray="6 5" />
+      <circle cx={560} cy={262} r={7} fill="#ff4a3a" opacity={.6 + .4 * Math.sin(t * 8)} /><text x={572} y={258} fontFamily="JBM" fontSize={13} fill="#ffb0a0">БАЙКОНУР</text>
+      <text x={772} y={452} textAnchor="end" fontFamily="JBM" fontSize={13} fill="#7ab8e0">ТРАССА ВЫВЕДЕНИЯ · ВИТОК 1</text></g>, 'НАЗЕМНЫЙ КОМПЛЕКС УПРАВЛЕНИЯ')}
+    {scr(806, 170, 250, 330, <g>
+      <rect x={806} y={194} width={250} height={306} fill="#0a1018" /><ellipse cx={931} cy={300} rx={60} ry={130} fill="#cfe0ff" opacity={.18} />
+      <path d="M922,460 L922,260 L931,230 L940,260 L940,460Z" fill="#d8dde6" /><path d="M912,460 L922,360 L922,460Z M950,460 L940,360 L940,460Z" fill="#b8c0cc" />
+      <line x1={880} y1={470} x2={870} y2={250} stroke="#c8502a" strokeWidth={4} /><line x1={982} y1={470} x2={992} y2={250} stroke="#c8502a" strokeWidth={4} />
+      <rect x={806} y={460} width={250} height={40} fill="#1a1e24" />
+      <circle cx={822} cy={214} r={5} fill="#ff3a2a" opacity={Math.sin(t * 6) > 0 ? 1 : .2} /><text x={832} y={219} fontFamily="JBM" fontSize={12} fill="#ffb0a0">ТВ-1  ПУ №31</text></g>, 'ВИДЕО  СТАРТ')}
+    {/* табло отсчёта под большим экраном */}
+    <g transform="translate(540,540)"><rect x={-200} y={-58} width={400} height={104} rx={8} fill="#060607" stroke="#2a3038" strokeWidth={2} />
+      <text x={0} y={-30} textAnchor="middle" fontFamily="JBM" fontWeight={700} fontSize={14} fill={lit ? '#ff9a8a' : '#140808'}>ОТСЧЁТ ДО КОНТАКТА ПОДЪЁМА</text>
+      <text x={0} y={34} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={66} fill={lit ? '#ff3a2a' : '#1a0a0a'}>{`T−00:0${digits}`}</text></g>
+    {/* ряды пультов в глубине с людьми (силуэты, свет мониторов на лицах) */}
+    {[[VY + 40, .55, 7], [VY + 150, .78, 5]].map(([y, sc, n], r) => <g key={r}>{Array.from({ length: n }, (_, i) => { const x = 540 + (i - (n - 1) / 2) * 300 * sc;
+      return <g key={i} transform={`translate(${x},${y}) scale(${sc})`}>
+        <ellipse cx={0} cy={-120} rx={34} ry={40} fill="#0e1218" /><path d="M-70,-20 Q-70,-80 0,-84 Q70,-80 70,-20Z" fill="#141a22" />
+        {lit > 0 && <ellipse cx={0} cy={-120} rx={34} ry={40} fill="#4a8ac8" opacity={.18} />}
+        <rect x={-130} y={-60} width={110} height={70} rx={4} fill="#0a0c10" /><rect x={20} y={-60} width={110} height={70} rx={4} fill="#0a0c10" />
+        <g opacity={lit}><rect x={-124} y={-54} width={98} height={58} fill={i % 2 ? '#0a2a44' : '#0a3a2a'} /><rect x={26} y={-54} width={98} height={58} fill={i % 2 ? '#0a3a2a' : '#0a2a44'} />
+          {[0, 1, 2].map(k => <g key={k}><text x={-118} y={-38 + k * 17} fontFamily="JBM" fontSize={11} fill="#9fe8c0">{['ДАВЛ 2.4', 'Т −182', 'НОРМА'][k]}</text><text x={32} y={-38 + k * 17} fontFamily="JBM" fontSize={11} fill="#9fd4ff">{['КАН 3', 'ОК', 'СВЯЗЬ'][k]}</text></g>)}</g>
+        <path d="M-160,10 L160,10 L180,60 L-180,60Z" fill="url(#crDesk)" /><rect x={-180} y={60} width={360} height={90} fill="#10141a" /></g>; })}</g>)}
+    {lit > 0 && <rect width={1080} height={1920} fill="url(#crSpill)" />}
+    {/* свой пульт на переднем плане: наклонная панель с кнопками и тумблерами */}
+    <path d="M-40,1520 L1120,1520 L1160,1920 L-80,1920Z" fill="url(#crDesk)" />
+    {Array.from({ length: 22 }, (_, i) => { const x = 60 + (i % 11) * 92, y = 1580 + Math.floor(i / 11) * 80; return <g key={i}><rect x={x - 26} y={y - 18} width={52} height={36} rx={5} fill="#0c0e12" />
+      <rect x={x - 20} y={y - 12} width={40} height={24} rx={3} fill={lit ? ['#ff5a3a', '#5aff7a', '#ffd040', '#6ab0ff'][i % 4] : '#16181c'} opacity={lit ? (i === 7 ? .5 + .5 * Math.sin(t * 9) : .85) : 1} /></g>; })}
+    <text x={540} y={1760} textAnchor="middle" fontFamily="JBM" fontWeight={700} fontSize={18} fill={lit ? '#9aa4b2' : '#1a1c20'}>ПУСК · ПРОТЯЖКА · ЗАЖИГАНИЕ · ПРЕДВ. · ГЛАВНАЯ</text>
+  </g>; };
+
 export const KzBaik: React.FC<ShotP> = ({ t }) => { const c = BK; const lit = t < c.OFF ? 1 : 0; const sh = t < c.B ? 'A' : t < c.C ? 'B' : 'C';
   const stars = <g>{Array.from({ length: 90 }, (_, i) => <circle key={i} cx={hash(i) * 1080} cy={hash(i + 99) * 1200} r={1 + hash(i + 5) * 2.4} fill="#fff" opacity={(lit ? .35 : .9) * (.5 + .5 * Math.sin(t * 3 + i))} />)}</g>;
   const digits = t < c.B ? 3 : t < c.B + .45 ? 2 : t < c.OFF - .25 ? 1 : 0;
@@ -368,11 +427,7 @@ export const KzBaik: React.FC<ShotP> = ({ t }) => { const c = BK; const lit = t 
       {lit > 0 && <ellipse cx={540} cy={900} rx={300} ry={640} fill="url(#bkGlow)" />}
       {sh === 'C' && <circle cx={180} cy={300} r={60} fill="#e8ecf4" opacity={.9} />}</g>}
     {sh === 'B' && <g>{/* пультовая: оператор в гарнитуре, экраны и табло отсчёта */}
-      <rect width={1080} height={1920} fill={lit ? '#1a2230' : '#020306'} />
-      {[[60, 300], [400, 300], [740, 300]].map(([x, y], i) => <g key={i}><rect x={x} y={y} width={300} height={200} rx={8} fill="#0a0e14" /><g opacity={lit}><rect x={x + 8} y={y + 8} width={284} height={184} fill={['#0a3a2a', '#0a2a4a', '#0a3a2a'][i]} />
-        {Array.from({ length: 6 }, (_, k) => <rect key={k} x={x + 20} y={y + 24 + k * 26} width={120 + hash(i * 9 + k) * 140} height={10} fill="#5aff9a" opacity={.5} />)}</g></g>)}
-      <g transform="translate(540,620)"><rect x={-230} y={-80} width={460} height={140} rx={10} fill="#0a0a0c" /><text x={0} y={30} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={96} fill={lit ? '#ff3a2a' : '#1a0a0a'}>{`T−00:0${digits}`}</text></g>
-      <rect x={0} y={1500} width={1080} height={420} fill={lit ? '#2a3240' : '#05060a'} />{Array.from({ length: 18 }, (_, i) => <circle key={i} cx={100 + (i % 9) * 110} cy={1580 + Math.floor(i / 9) * 70} r={14} fill={lit ? ['#ff5a3a', '#5aff7a', '#ffd040'][i % 3] : '#151515'} />)}
+      <ControlRoom t={t} lit={lit} digits={digits} />
       <Fig who="oper" x={540} y={3000} s={2.0} t={t} yaw={0} seed={201} dark={lit ? .2 : .92} expr={lit ? 'focus' : 'shock'} look={lit ? [0, -.2] : [.3, -.4]} talk={lit > 0 && t > c.B + .05}
         arms={[{ hand: [-170, 520], pose: 'relaxed', view: 'back', hint: [-1, .4] }, { hand: [170, 520], pose: 'fist', view: 'back', hint: [1, .4] }]} noTorch /></g>}
   </KShot>; };

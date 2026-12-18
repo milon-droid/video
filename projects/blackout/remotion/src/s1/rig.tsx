@@ -9,7 +9,7 @@ import { PROBE, probeLog, effOpacity, rectOf, TextProbe, scanTexts } from '../pr
 import { blink, clamp, lerp, mix, noise } from '../anim';
 import { ArmRig, ArmSpec } from './arm';
 
-export type Who = 'tom' | 'sum' | 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'mama' | 'alish' | 'drv' | 'c1' | 'c2' | 'c3' | 'c4' | 'babu' | 'thief' | 'tour1' | 'tour2' | 'cond' | 'zhen' | 'kid' | 'clerk' | 'waiter' | 'dad' | 'wash' | 'melon' | 'diasK' | 'aruK' | 'nurK' | 'timur' | 'teach' | 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'k6' | 'diasP' | 'aruP' | 'nurP' | 'nurKb' | 'nurPb' | 'timurP' | 'k1P' | 'k2P' | 'k3P' | 'k4P' | 'k5P' | 'k6P' | 's1' | 's2' | 's3' | 's4' | 'shopk' | 'apa' | 'oper' | 'asaba';
+export type Who = 'tom' | 'sum' | 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'g7' | 'mama' | 'alish' | 'drv' | 'c1' | 'c2' | 'c3' | 'c4' | 'babu' | 'thief' | 'tour1' | 'tour2' | 'cond' | 'zhen' | 'kid' | 'clerk' | 'waiter' | 'dad' | 'wash' | 'melon' | 'diasK' | 'aruK' | 'nurK' | 'timur' | 'teach' | 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'k6' | 'diasP' | 'aruP' | 'nurP' | 'nurKb' | 'nurPb' | 'timurP' | 'k1P' | 'k2P' | 'k3P' | 'k4P' | 'k5P' | 'k6P' | 's1' | 's2' | 's3' | 's4' | 'shopk' | 'apa' | 'oper' | 'asaba';
 export type Expr = 'neutral' | 'smile' | 'grin' | 'worried' | 'shock' | 'focus' | 'sad' | 'hope' | 'annoyed';
 export type Light = { dark?: number; tv?: number; rim?: string; dir?: [number, number] };
 type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean; adult?: boolean;
@@ -34,6 +34,7 @@ export const LOOKS: Record<Who, LookT> = {
   g4: { skin: '#DCA880', hair: '#241A14', hair2: '#5A4A3A', iris: '#2A1A10', sw: 136, jaw: 1.0, adult: true, glasses: true, top: '#F2F0EA', top2: '#2A3A6A', sleeve: 'long', pants: '#2A2C34', shoe: '#222', sole: '#111', style: 'buzz', stache: '#241A14' },
   g5: { skin: '#EAC09A', hair: '#2A1610', hair2: '#7A4A2A', iris: '#3A2414', sw: 92, jaw: .76, fem: true, top: '#1A8A8A', top2: '#E0FFF8', sleeve: 'long', pants: '#1A8A8A', shoe: '#222', sole: '#222', style: 'braid' },
   g6: { skin: '#D8A27E', hair: '#5A1420', hair2: '#B0405A', iris: '#2A1A10', sw: 100, jaw: .84, fem: true, adult: true, top: '#6A2AA0', top2: '#F0E0FF', sleeve: 'long', pants: '#6A2AA0', shoe: '#222', sole: '#222', style: 'bob' },
+  g7: { skin: '#DCA880', hair: '#241A14', hair2: '#5A4A3A', iris: '#2A1A10', sw: 134, jaw: 1.0, adult: true, glasses: true, top: '#2C3446', top2: '#F2F2F2', sleeve: 'long', pants: '#2C3446', shoe: '#111', sole: '#000', style: 'buzz' }, // гость в костюме (Шымкент)
   // v13: мама Беки — свой персонаж (будет в следующих сериях): кожа и глаза как у Беки, очки, пучок с проседью, зелёная кофта — не похожа на гостей тоя
   mama: { skin: '#CF9568', hair: '#241A15', hair2: '#8A7A70', iris: '#3A2414', sw: 108, jaw: .9, fem: true, adult: true, glasses: true, top: '#4A6A3A', top2: '#EDE4D0', sleeve: 'long', pants: '#3A3A40', shoe: '#222', sole: '#222', style: 'bun' },
   // с.2 (2026-12-05): Алишер — худой, длинная шея, шапка-бини, оливковый пуховик нараспашку, шарф, лямка рюкзака (ТЗ: «пуховик, рюкзак, шарф»)

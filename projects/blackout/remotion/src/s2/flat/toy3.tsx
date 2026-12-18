@@ -63,7 +63,7 @@ export const KzToy3: React.FC<ShotP> = ({ t }) => { const c = TY3; const lit = t
       {/* мониторы на полу сцены */}{[400, 680].map((x, i) => <path key={i} d={`M${x - 50},1100 L${x + 50},1100 L${x + 40},1060 L${x - 40},1072Z`} fill="#121214" />)}
       {/* певец у стойки — поёт; после тьмы — живьём, шатается */}
       <Fig who="tamada" x={540 + wob * .3} y={1085} s={.3} t={t} yaw={0} seed={180} dark={L ? .12 : lerp(.85, .45, phone)} talk={singing} expr={bad ? 'focus' : 'grin'} look={bad ? [0, -.35] : [0, -.1]}
-        arms={[{ hand: [22, 240], pose: 'fist', view: 'back', hint: [-1, .6] }, { hand: [160, bad ? 150 + Math.sin(t * 5) * 40 : 260 + Math.sin(t * 4) * 50], pose: 'open_palm', view: 'palm', hint: [1, .3] }]} noTorch />
+        arms={[{ hand: [22, 240], pose: 'fist', view: 'back', hint: [-1, .6] }, { hand: [118, 330], pose: 'relaxed', hint: [1, .3] }]} noTorch />
       <MicStand x={548} y={1088} h={402} s={.45} lit={L || phone > .5 ? 1 : 0} />
       {/* колонки: линейные массивы на треногах и сабы */}{[[250, 1], [830, -1]].map(([x], i) => <g key={i}><line x1={x} y1={1060} x2={x} y2={860} stroke="#1a1a1e" strokeWidth={8} /><Speaker x={x} y={868} w={84} h={190} lit={L} t={t} woof={2} />
         <Speaker x={x + (i ? 40 : -40)} y={1250} w={150} h={110} lit={L} t={t} woof={1} /></g>)}
@@ -74,7 +74,7 @@ export const KzToy3: React.FC<ShotP> = ({ t }) => { const c = TY3; const lit = t
     <rect width={1080} height={1920} fill="#060508" />
     <ellipse cx={540} cy={900} rx={600} ry={700} fill="url(#tyPh)" opacity={.35} />
     {([['g3', 250, 1540, -25, 'annoyed', [{ hand: [-150, 300 + Math.sin(t * 7) * 30], pose: 'open_palm', view: 'palm', hint: [-1, .3] }, { hand: [120, 330], pose: 'relaxed', hint: [1, .3] }]],
-      ['bride', 540, 1500, 0, 'shock', [{ hand: [-90, 70], pose: 'open_palm', view: 'palm', hint: [-1, .9] }, { hand: [90, 70], pose: 'open_palm', view: 'palm', hint: [1, .9] }]],
+      ['g7', 540, 1500, 0, 'shock', [{ hand: [-118, 330], pose: 'relaxed', hint: [-1, .3] }, { hand: [118, 330], pose: 'relaxed', hint: [1, .3] }]],
       ['g5', 830, 1540, 25, 'annoyed', [{ hand: [-120, 340], pose: 'relaxed', hint: [-1, .3] }, { hand: [40, -10], pose: 'open_palm', view: 'back', hint: [1, .9] }]]] as any[]).map(([w, x, y, yaw, ex, arms], i) =>
       <Fig key={w} who={w} x={x} y={y} s={.62} t={t + i * .3} yaw={yaw + Math.sin(t * 2 + i) * 4} seed={300 + i} dark={.4} expr={ex} look={[(540 - x) / 900, -.25]} arms={arms} talk={i !== 1 && Math.sin(t * 3 + i * 2) > 0} noTorch />)}
     <ToyTable x={540} y={1400} s={1.4} d={.55} noChairs />

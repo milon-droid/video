@@ -33,5 +33,12 @@ if (/'kzTur'[^\n]*asaba|'kzTur'[^\n]*'ty4'/.test(tl)) err.push('kzTur: асаб�
 if (!/'kzTur'[^\n]*bajaPre/.test(tl)) err.push('kzTur: звук тоя — запись автора «БАЖА — Айыптама мені» (bajaPre/bajaPost)');
 if (/'kzBaik'[^\n]*time-countdown/.test(tl)) err.push('kzBaik: звук «сигнализации» (time-countdown) убран по просьбе автора');
 const rg = R('src/s1/rig.tsx'); if (!/phonesNeck \|\| 0\) > 0 && <g transform=\{hT\}>\{phonesEl\(\)\}/.test(rg)) err.push('rig: наушники на шее должны рисоваться ПОВЕРХ рук (иначе «проваливаются»)');
+// 18.12, правки автора по части 3
+if (!/phonesBack\(\)/.test(rg) || !/rx: lerp\(1\d, 1\d, n\)/.test(rg)) err.push('rig: наушники — дужка всегда видна (phonesBack за головой) и чашки узкие, с ребра (не круглые)');
+const c3 = R('src/s2/flat/cities3.tsx'); if (/<SmartPos x/.test(c3)) err.push('Павлодар: на прилавке только один аппарат (Алақан), SmartPos убран');
+if (/ЖЕЛТОҚСАН/.test(c3)) err.push('Павлодар: календарь убран по просьбе автора');
+if (!/<ControlRoom /.test(c3)) err.push('Байконур: пультовая с глубиной и информативными экранами (ControlRoom), не плоский фон с полосками');
+const ty3 = R('src/s2/flat/toy3.tsx'); if (/'bride'/.test(ty3)) err.push('Шымкент: за столиком мужчина в костюме вместо невесты, без рук у лица');
+const kzc = R('src/s2/flat/kzcities.tsx'); if (!/<Sky2 t=\{t\} h=\{1500\} clouds=\{false\}/.test(kzc) || !/asCl0/.test(kzc)) err.push('Астана: облака объёмные (feTurbulence asCl), плоские облака Sky2 выключены');
 if (err.length) { console.log('factcheck: ОШИБКА\n' + err.join('\n')); process.exit(1); }
 console.log('factcheck: ок');

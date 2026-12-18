@@ -49,7 +49,7 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6
     <defs><linearGradient id="kGlassL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2a3c64" /><stop offset=".5" stopColor="#16213e" /><stop offset="1" stopColor="#0c1428" /></linearGradient>
       <linearGradient id="kGlassR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3c5288" /><stop offset="1" stopColor="#1c2848" /></linearGradient></defs>
     <g transform={`translate(540,960) scale(${S}) translate(${-px},${-py})`}>
-      <Sky2 t={t} h={1500} />
+      <Sky2 t={t} h={1500} clouds={false} />
       {/* 2026-12-18 правка автора «плоско»: по ночным фото Астаны — объёмные облака с кромкой от луны, два слоя города в дымке,
           узнаваемые силуэты (Хан Шатыр, «Северное сияние», «Изумрудный квартал», купол Акорды), снег на крышах и бульваре,
           голые деревья, замёрзший Есиль с дорожкой луны. Света нет: окна тёмные, Байтерек НЕ светится — шар только ловит луну. */}
@@ -57,14 +57,23 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6
         <linearGradient id="asNear" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#0c1124" /><stop offset=".55" stopColor="#141c38" /><stop offset="1" stopColor="#1e2a4e" /></linearGradient>
         <linearGradient id="asSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5a6890" /><stop offset="1" stopColor="#2a3458" /></linearGradient>
         <linearGradient id="asIce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a4878" /><stop offset="1" stopColor="#1e2848" /></linearGradient>
-        <linearGradient id="btTrunk" x1="0" x2="1"><stop offset="0" stopColor="#5a6278" /><stop offset=".35" stopColor="#9aa2b8" /><stop offset=".6" stopColor="#6a7288" /><stop offset="1" stopColor="#3a4058" /></linearGradient>
-        <radialGradient id="btDark" cx=".62" cy=".3" r=".8"><stop offset="0" stopColor="#8a7a5a" /><stop offset=".35" stopColor="#4a3e2a" /><stop offset="1" stopColor="#1a160e" /></radialGradient>
+        <linearGradient id="btTrunk" x1="0" x2="1"><stop offset="0" stopColor="#0e1222" /><stop offset=".5" stopColor="#141a2e" /><stop offset=".85" stopColor="#1e2640" /><stop offset="1" stopColor="#2e3858" /></linearGradient>
+        <radialGradient id="btDark" cx=".62" cy=".3" r=".8"><stop offset="0" stopColor="#4a4436" /><stop offset=".35" stopColor="#262118" /><stop offset="1" stopColor="#1a160e" /></radialGradient>
         <filter id="asBlur"><feGaussianBlur stdDeviation="10" /></filter></defs>
-      {/* облака: несколько слоёв, тёмное тело + светлая кромка сверху справа (луна справа) */}
-      {[[120, 420, 300, 60, .5], [380, 360, 220, 44, .4], [860, 520, 340, 70, .55], [-80, 640, 260, 50, .45], [620, 700, 420, 80, .5]].map(([x, y, w, h, o], i) => <g key={i} transform={`translate(${Math.sin(t * .2 + i) * 6},0)`}>
-        <ellipse cx={x} cy={y} rx={w} ry={h} fill="#141a34" opacity={o} filter="url(#asBlur)" />
-        <ellipse cx={x + w * .15} cy={y - h * .4} rx={w * .7} ry={h * .45} fill="#3a4a7a" opacity={o * .7} filter="url(#asBlur)" />
-        <ellipse cx={x + w * .3} cy={y - h * .6} rx={w * .4} ry={h * .22} fill="#8a9ad0" opacity={o * .35} filter="url(#asBlur)" /></g>)}
+      {/* облака (18.12, «плоские»): объёмные кучевые из фрактального шума — рельеф освещён луной справа сверху (feDiffuseLighting),
+          два слоя с разной скоростью и масштабом для глубины, книзу тают в дымке у горизонта */}
+      <defs>{[[0, '.0028 .0095', 11, 1.0], [1, '.0045 .016', 23, .8]].map(([k, bf, sd, o]: any) => <filter key={k} id={'asCl' + k} x="0" y="0" width="1" height="1">
+        <feTurbulence type="fractalNoise" baseFrequency={bf} numOctaves={5} seed={sd} result="n" />
+        <feColorMatrix in="n" type="matrix" values={`0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4.2 0 0 0 -2.05`} result="a" />
+        <feGaussianBlur in="a" stdDeviation={1.2} result="ab" />
+        <feDiffuseLighting in="ab" surfaceScale={9} diffuseConstant={1.05} lightingColor="#8e9ccc" result="lit"><feDistantLight azimuth={-40} elevation={28} /></feDiffuseLighting>
+        <feComposite in="lit" in2="ab" operator="in" result="c" />
+        <feColorMatrix in="c" type="matrix" values={`.62 0 0 0 .02  0 .64 0 0 .03  0 0 .72 0 .07  0 0 0 ${o} 0`} /></filter>)}
+        <linearGradient id="asClM" x1="0" y1="0" x2="0" y2="1"><stop offset=".1" stopColor="#fff" stopOpacity="0" /><stop offset=".3" stopColor="#fff" stopOpacity=".95" /><stop offset=".72" stopColor="#fff" stopOpacity=".5" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+        <mask id="asClMask" maskUnits="userSpaceOnUse" x="-300" y="0" width="1700" height="1300"><rect x={-300} y={0} width={1700} height={1300} fill="url(#asClM)" /></mask></defs>
+      <g mask="url(#asClMask)">
+        <g transform={`translate(${-t * 4},0)`}><rect x={-300} y={0} width={1800} height={1210} filter="url(#asCl0)" /></g>
+        <g transform={`translate(${-t * 9},0)`}><rect x={-300} y={420} width={1800} height={760} filter="url(#asCl1)" /></g></g>
       {/* дальний слой города в дымке */}
       <g fill="url(#asFar)">
         <path d="M-200,1330 L-200,1250 L-140,1250 L-140,1200 L-60,1200 L-60,1270 L20,1270 L20,1330Z" />
@@ -81,17 +90,17 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6
         <rect x={x} y={y} width={w} height={500} fill="url(#asNear)" /><rect x={x + w * .78} y={y} width={w * .22} height={500} fill="#2a3660" opacity={.6} />
         <Wins x={x} y={y + 14} w={w} h={240} cols={Math.round(w / 22)} rows={14} seed={90 + i} col="#0a0e1c" lit={.01} />
         <rect x={x - 3} y={y - 5} width={w + 6} height={7} rx={3} fill="#c8d4f0" opacity={.75} /></g>)}
+      <Haze y0={1100} y1={1500} o={.4} />
       {/* Байтерек по фото: белый ствол-пучок, «крона» из лучей, внутри стеклянный шар — без подсветки, тёмный, с бликом луны */}
       <g transform="translate(200,1400) scale(1.45)">
         <path d="M-26,0 L-9,-330 L9,-330 L26,0Z" fill="url(#btTrunk)" />
-        {Array.from({ length: 6 }, (_, i) => <line key={i} x1={-22 + i * 9} y1={0} x2={-8 + i * 3.2} y2={-330} stroke="#4a5268" strokeWidth={1.2} opacity={.7} />)}
-        {Array.from({ length: 13 }, (_, i) => { const a = -Math.PI / 2 + (i - 6) * .14; return <path key={i} d={`M0,-322 Q${Math.cos(a) * 30},${-350 + Math.sin(a) * 6} ${Math.cos(a) * 62},${-318 + Math.sin(a) * 110}`} stroke={i > 6 ? '#e8ecf4' : '#9aa2b8'} strokeWidth={4} fill="none" />; })}
+        {Array.from({ length: 6 }, (_, i) => <line key={i} x1={-22 + i * 9} y1={0} x2={-8 + i * 3.2} y2={-330} stroke="#262c42" strokeWidth={1.2} opacity={.7} />)}
+        {Array.from({ length: 13 }, (_, i) => { const a = -Math.PI / 2 + (i - 6) * .14; return <path key={i} d={`M0,-322 Q${Math.cos(a) * 30},${-350 + Math.sin(a) * 6} ${Math.cos(a) * 62},${-318 + Math.sin(a) * 110}`} stroke={i > 6 ? '#55607e' : '#2c3248'} strokeWidth={4} fill="none" />; })}
         <circle cx={0} cy={-392} r={38} fill="url(#btDark)" /><path d="M-38,-392 A38,12 0 0 0 38,-392" stroke="#2a2214" strokeWidth={1.4} fill="none" opacity={.8} />
         {Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${-38 + i * 19},-392 Q${-30 + i * 15},-412 ${-20 + i * 10},-428`} stroke="#2a2214" strokeWidth={.8} fill="none" opacity={.6} />)}
         <ellipse cx={14} cy={-408} rx={7} ry={4} fill="#dfe6f6" opacity={.55} />
-        <rect x={-60} y={-6} width={120} height={10} fill="#3a4058" /><rect x={-64} y={-8} width={128} height={4} fill="#c8d4f0" opacity={.7} />
+        <rect x={-60} y={-6} width={120} height={10} fill="#3a4058" /><rect x={-64} y={-8} width={128} height={4} fill="#c8d4f0" opacity={.35} />
       </g>
-      <Haze y0={1100} y1={1500} o={.4} />
       {/* комплекс: башни пониже на общем подиуме, главная по центру */}
       {/* по фото (Викисклад: AbuDhabiPlaza.jpg, Astana_-_190217): главная — тонкая синяя стеклянная, плоский верх с ажурной рамкой-короной,
           под верхом уступ; слева вплотную два стеклянных офисных корпуса ~40 % высоты; отель и жилой — низкие; вокруг 10–15-этажки, высоток нет */}

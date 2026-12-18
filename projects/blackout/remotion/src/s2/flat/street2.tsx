@@ -13,7 +13,7 @@ import { hash, lerp, clamp } from '../kit';
 const r = (i: number) => hash(i);
 
 // ── НЕБО: ночь без города — звёзд много, луна с ореолом, слоистые облака, подсвеченные луной снизу-сбоку ──
-export const Sky2: React.FC<{ t: number; h?: number; moon?: [number, number] }> = ({ t, h = 1100, moon = [820, 210] }) => { const [mx, my] = moon;
+export const Sky2: React.FC<{ t: number; h?: number; moon?: [number, number]; clouds?: boolean }> = ({ t, h = 1100, moon = [820, 210], clouds = true }) => { const [mx, my] = moon;
   return <g>
     <defs><linearGradient id="s2Sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#03060f" /><stop offset=".35" stopColor="#0b1430" /><stop offset=".7" stopColor="#18234a" /><stop offset="1" stopColor="#2a3158" /></linearGradient>
       <radialGradient id="s2Halo"><stop offset="0" stopColor="#dfe8ff" stopOpacity=".55" /><stop offset=".25" stopColor="#9ab0e8" stopOpacity=".22" /><stop offset="1" stopColor="#5a70b0" stopOpacity="0" /></radialGradient>
@@ -28,7 +28,7 @@ export const Sky2: React.FC<{ t: number; h?: number; moon?: [number, number] }> 
     <circle cx={mx} cy={my} r={44} fill="url(#s2Moon)" />
     {[[-12, -8, 9], [14, 6, 7], [-4, 16, 6], [18, -14, 4], [-20, 10, 4]].map(([dx, dy, rr], i) => <circle key={i} cx={mx + dx} cy={my + dy} r={rr} fill="#aab4c8" opacity={.35} />)}
     {/* облака: тёмные тела, светлая кромка со стороны луны */}
-    {[[0, 330, 420, 60, 9], [1, 470, 560, 70, 6], [2, 150, 300, 40, 12], [3, 620, 700, 80, 4]].map(([k, y, w, hh, v]) => { const x = ((k * 610 + t * v) % 2000) - 500;
+    {clouds && [[0, 330, 420, 60, 9], [1, 470, 560, 70, 6], [2, 150, 300, 40, 12], [3, 620, 700, 80, 4]].map(([k, y, w, hh, v]) => { const x = ((k * 610 + t * v) % 2000) - 500;
       return <g key={k} opacity={.92}>
         {Array.from({ length: 6 }, (_, j) => <ellipse key={j} cx={x + (j - 2.5) * w * .28} cy={y - Math.sin(j * 1.3 + k) * hh * .35} rx={w * .26} ry={hh * (.55 + r(j + k * 7) * .4)} fill="url(#s2Cl)" />)}
         <path d={`M${x - w * .7},${y - hh * .2} Q${x - w * .3},${y - hh * 1.1} ${x},${y - hh * .6} Q${x + w * .3},${y - hh * 1.2} ${x + w * .65},${y - hh * .25}`} stroke="#9aaad8" strokeWidth={3} fill="none" opacity={.35} />
