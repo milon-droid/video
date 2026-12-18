@@ -3,7 +3,7 @@
 // крупные выразительные глаза с бликами, современные причёски с бликом и одежда (футболка, бомбер, олимпийка, овершот, кроссовки).
 // Начало координат — центр головы; голова ≈ 230 по высоте при s=1; пояс ≈ y 480; стопы ≈ y 1095 (сидя — ≈ 900).
 import { DB_HAIR, DB_LOR } from './dbhair';
-import { SHER_HEAD } from './sherHead';
+import { SHER_HEAD, SHER_HAIR } from './sherHead';
 import React, { useEffect, useId, useRef } from 'react';
 import { getInputProps } from 'remotion';
 import { PROBE, probeLog, effOpacity, rectOf, TextProbe, scanTexts } from '../probe';
@@ -21,7 +21,7 @@ export const LOOKS: Record<Who, LookT> = {
   beka: { skin: '#CF9568', hair: '#120E0C', hair2: '#4A3424', iris: '#3A2414', sw: 134, jaw: 1.0, adult: true, pretty: true, stubble: '#1E1410', top: '#8E2436', top2: '#E8E0D8', sleeve: 'long', pants: '#1E1F25', shoe: '#F2F2F0', sole: '#C83A3A' },
   alik: { skin: '#F0C7A2', hair: '#4A2A16', hair2: '#8A5430', iris: '#2F6A4A', sw: 112, jaw: .88, top: '#B4532E', top2: '#5E2414', sleeve: 'long', pants: '#33507E', shoe: '#6A4026', sole: '#2A1A10', over: '#1C1C22' },
   // 2026-12-15 с.2, лифт в Караганде — отсылка к «500 дней лета» (реф assets/ref-s2/smiths/kadry.jpg): Том и Саммер
-  sher: { skin: '#C99472', hair: '#0C0A09', hair2: '#3A2E28', iris: '#24160E', sw: 114, jaw: .9, adult: true, vline: true, eyeK: .62, browFlat: true, style: 'crop', stubble: '#2A201A', top: '#6A6A50', top2: '#ECEAE2', sleeve: 'long', pants: '#ECEAE4', shoe: '#2A2018', sole: '#111' }, // 2026-12-18 певец на тое — по фото Шерхана Пирназара 2025–26 (от автора): коротко по бокам, объёмный верх с чёлкой вверх-вправо, прямые густые брови, узкие глаза, вытянутое лицо; оливковый пиджак, рубашка в полоску, белые брюки
+  sher: { skin: '#C99472', hair: '#0C0A09', hair2: '#3A2E28', iris: '#24160E', sw: 114, jaw: .9, adult: true, vline: true, eyeK: .56, browFlat: true, style: 'crop', stubble: '#2A201A', top: '#6A6A50', top2: '#ECEAE2', sleeve: 'long', pants: '#ECEAE4', shoe: '#2A2018', sole: '#111' }, // 2026-12-18 певец на тое — по фото Шерхана Пирназара 2025–26 (от автора): коротко по бокам, объёмный верх с чёлкой вверх-вправо, прямые густые брови, узкие глаза, вытянутое лицо; оливковый пиджак, рубашка в полоску, белые брюки
   tom: { skin: '#EDC6A6', hair: '#2A1A12', hair2: '#5A3A26', iris: '#5A3A24', sw: 112, jaw: .84, adult: true, top: '#8E8B86', top2: '#F4F2EC', over: '#F4F2EC', sleeve: 'long', pants: '#3A3632', shoe: '#2A2420', sole: '#111', hat: 'phones' },
   sum: { skin: '#F4D8C6', hair: '#24140E', hair2: '#5A3424', iris: '#3E78C0', sw: 92, jaw: .7, fem: true, adult: true, top: '#F7F5F0', top2: '#FFFFFF', sleeve: 'short', pants: '#7E7C78', shoe: '#5A4634', sole: '#222', hat: 'bangs' },
   aru: { skin: '#F2CBA8', hair: '#4A2416', hair2: '#C8844A', iris: '#3E7A4A', sw: 94, jaw: .72, fem: true, glam: true, top: '#D9829A', top2: '#FBE8EE', sleeve: 'long', pants: '#2A2A34', shoe: '#F2F2F0', sole: '#D8D8D8' },
@@ -183,7 +183,7 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
       {!P.glam && !P.vline && <path d={`M-20,${h * .7 + 2} Q4,${h * .9 + 4} 24,${h * .5}`} fill="none" stroke={ink} strokeWidth={1.6} opacity={.35} />}
       {/* бровь — форма */}
       {P.browFlat && <path d={`M-26,${-h * .9 - 3} Q0,${-h * 1.35 - 6} 30,${-h * .7 - 4}`} fill="none" stroke={lt.sh(P.skin)} strokeWidth={2.5} strokeLinecap="round" opacity={.45} />}
-      {P.browFlat ? <path d={`M-24,${-24 + bY} Q4,${-33 + bY - bR * .3} 40,${-30 + bY + bR * .45} L38,${-24 + bY + bR * .45} Q4,${-25 + bY - bR * .3} -22,${-14 + bY}Z`} fill={P.hair} stroke={P.hair} strokeWidth={3} strokeLinejoin="round" /> : P.glam ? <path d={`M-30,${-34 + bY} Q2,${-54 + bY - bR * .3} 36,${-40 + bY + bR * .45} Q4,${-46 + bY - bR * .3} -30,${-30 + bY}Z`} fill="#4A2416" stroke="#4A2416" strokeWidth={2} strokeLinejoin="round" /> :
+      {P.browFlat ? <path d={`M-24,${-26 + bY} Q4,${-33 + bY - bR * .3} 40,${-28 + bY + bR * .45} L38,${-25 + bY + bR * .45} Q4,${-28 + bY - bR * .3} -22,${-21 + bY}Z`} fill={P.hair} stroke={P.hair} strokeWidth={3} strokeLinejoin="round" /> : P.glam ? <path d={`M-30,${-34 + bY} Q2,${-54 + bY - bR * .3} 36,${-40 + bY + bR * .45} Q4,${-46 + bY - bR * .3} -30,${-30 + bY}Z`} fill="#4A2416" stroke="#4A2416" strokeWidth={2} strokeLinejoin="round" /> :
       <path d={`M-32,${-36 + bY - sx * 0} Q0,${-48 + bY - bR * .3} 34,${-38 + bY + bR * .45} Q2,${-40 + bY - bR * .3} -32,${-30 + bY}Z`} fill={P.fem ? '#3a2226' : P.hair} stroke={P.fem ? '#3a2226' : P.hair} strokeWidth={P.fem || P.glasses ? 3 : P.adult ? 2.5 : 6} strokeLinejoin="round" transform={P.vline ? 'translate(0,-3) scale(1.04,1.08)' : undefined} />}
     </g>); };
   const mw = (24 + smile * 5) * (1 - .35 * (bs?.round ?? vis[0])); const grim = bs?.grim ?? 0;
@@ -191,6 +191,7 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
     {eye(-1)}{eye(1)}
     <path d={`M${ox * 1.15 + 4},10 Q${ox * 1.25 + 12},32 ${ox * 1.15 + 4},38 L${ox * 1.15 - 8},38`} fill="none" stroke={lt.sh(P.skin)} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
     <ellipse cx={ox * 1.15 - 2} cy={28} rx={6} ry={4} fill="#fff" opacity={.25 * (1 - d)} />
+    {who === 'sher' && <g fill={mix(P.skin, '#2a0e0a', .55)}><ellipse cx={ox * 1.15 - 12} cy={40} rx={6} ry={3.5} /><ellipse cx={ox * 1.15 + 12} cy={40} rx={6} ry={3.5} /></g>}
     {who === 'sher' && <g fill="none" stroke={lt.sh(P.skin)} strokeLinecap="round"><path d={`M${ox - 70},34 Q${ox - 56},58 ${ox - 40},66`} strokeWidth={3} opacity={.3} /><path d={`M${ox + 70},34 Q${ox + 56},58 ${ox + 40},66`} strokeWidth={3} opacity={.3} /></g>}
     <g transform={`translate(${ox * 1.1},60)`}>
       {grim > .3 ? (() => { const gw = 30 + grim * 10, gh = 8 + (bs?.jaw ?? 0) * 18; /* страх/напряжение: растянутый рот, зубы сжаты, уголки вниз */
@@ -377,9 +378,10 @@ const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string
   if (P.style && !(dbh ?? DBH[who])) { const st = P.style;
     if (st === 'crop') { // 2026-12-18 v2 Шерхан по фото автора: виски коротко (фейд), верх объёмный, чёлка поднята и чуть падает вправо, линия роста высокая
       if (back) return null;
-      return <g><path d="M-94,-6 Q-100,-60 -90,-96 L-76,-80 Q-80,-40 -82,-6Z M94,-6 Q100,-60 90,-96 L76,-80 Q80,-40 82,-6Z" fill={lt.lit(mix(c, P.skin, .55))} />
-        <Cel id={uid + 'h'} lt={lt} c={c} off={9} d={`M-92,-36 Q-108,-110 -84,-150 Q-48,-182 6,-180 Q62,-180 92,-146 Q112,-104 98,-44 Q94,-66 90,-84 Q${78 + o},-92 ${66 + o},-80 L${58 + o},-94 Q${46 + o},-78 ${34 + o},-70 L${30 + o},-86 Q${16 + o},-66 ${2 + o},-60 L${-2 + o},-76 Q${-16 + o},-58 ${-30 + o},-62 L${-30 + o},-78 Q${-46 + o},-64 ${-60 + o},-70 L${-62 + o},-84 Q${-76 + o},-70 -86,-60 Q-90,-48 -92,-36Z`} />
-        {[[-64, -160, -60, -76], [-36, -172, -30, -66], [-6, -176, 0, -62], [24, -174, 30, -74], [52, -166, 60, -86], [76, -146, 80, -92]].map(([a, b, x2, y2], i) => <path key={i} d={`M${a + o * .3},${b} Q${(a + x2) / 2 + 8 + o * .5},${(b + y2) / 2} ${x2 + o},${y2}`} stroke={mix(c, '#6a5a50', .45)} strokeWidth={3.5} fill="none" strokeLinecap="round" />)}
+      return <g><path d="M-90,-10 Q-96,-44 -92,-62 L-80,-60 Q-82,-34 -80,-10Z M90,-10 Q96,-44 92,-62 L80,-60 Q82,-34 80,-10Z" fill={lt.lit(mix(c, P.skin, .62))} />
+        {/* v3: «грибок» как на фото — шапка волос шире висков, виски выбриты, чёлка почти ровной рваной линией на середине лба, слева чуть ниже */}
+        <Cel id={uid + 'h'} lt={lt} c={c} off={9} d={`M-96,-58 Q-112,-118 -82,-152 Q-42,-182 8,-178 Q62,-178 94,-150 Q116,-120 100,-62 Q94,-58 88,-66 L${78 + o},-70 L${70 + o},-80 L${60 + o},-68 L${48 + o},-78 L${36 + o},-66 L${22 + o},-76 L${8 + o},-62 L${-6 + o},-72 L${-20 + o},-58 L${-34 + o},-70 L${-48 + o},-56 L${-62 + o},-66 L${-76 + o},-52 L-86,-60 Q-92,-54 -96,-58Z`} />
+        {[[-66, -150, -70, -70], [-36, -168, -40, -70], [-6, -174, -8, -76], [26, -172, 28, -80], [56, -164, 62, -82], [84, -140, 90, -78]].map(([a, b, x2, y2], i) => <path key={i} d={`M${a + o * .3},${b} Q${(a + x2) / 2 + 8 + o * .5},${(b + y2) / 2} ${x2 + o},${y2}`} stroke={mix(c, '#6a5a50', .45)} strokeWidth={3.5} fill="none" strokeLinecap="round" />)}
         <path d={`M${-50 + o * .3},-168 Q${8 + o * .5},-184 ${64 + o * .5},-162`} stroke={hl} strokeWidth={5} fill="none" strokeLinecap="round" opacity={.6} /></g>; }
     if (st === 'buzz') return back ? null : <g><Cel id={uid + 'h'} lt={lt} c={mix(c, P.skin, .3)} off={6} d="M-94,-6 Q-100,-118 0,-128 Q100,-118 94,-6 Q88,-66 60,-84 Q0,-94 -60,-84 Q-88,-66 -94,-6Z" />
       <path d="M-92,-6 L-88,26 L-80,26 L-82,-20Z M92,-6 L88,26 L80,26 L82,-20Z" fill={c} opacity={.8} /></g>;
@@ -455,7 +457,7 @@ export type BodyRig = { hip: [number, number]; neck: [number, number]; lat: [num
   /** тень у ног [x, y, rx] — при движениях из записей (char/motion.ts), чтобы герой не «висел» */ shadow?: [number, number, number]; over?: { legs?: boolean[]; arms?: boolean[] } };
 export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: number; expr?: Expr; talk?: boolean; hx?: number; tilt?: number; look?: [number, number];
   L?: Light; arms?: [ArmT?, ArmT?]; seed?: number; glare?: string; lean?: number; outfit?: 'jacket' | 'base'; noBody?: boolean; rimId?: string; pose?: 'stand' | 'sit' | 'crouch'; hv?: number; dbh?: string; bs?: BS; rig?: BodyRig; backView?: boolean; folds?: number; flare?: number }> =
-  ({ who, x, y, s = 1, t, expr, talk, hx = 0, tilt = 0, look, L = {}, arms = [], seed = 1, glare, lean = 0, outfit = 'base', noBody, rimId = 'rimLit', pose = 'stand', hv = DIAS_HV, dbh, bs, rig, backView, folds: F = 1, flare }) => { const SH = who === 'sher' && !backView; const FL = flare ?? F; const HEM = 590 - 60 * (1 - Math.min(1, FL)); /* без flare сидя кофта кончается у пояса — колени и бёдра в брюках (с.2 «верхняя одежда на ноги лезет») */ /* flare — расширение низа кофты сидя (0 = как стоя), folds — складки */
+  ({ who, x, y, s = 1, t, expr, talk, hx = 0, tilt = 0, look, L = {}, arms = [], seed = 1, glare, lean = 0, outfit = 'base', noBody, rimId = 'rimLit', pose = 'stand', hv = DIAS_HV, dbh, bs, rig, backView, folds: F = 1, flare }) => { const SH = false; /* 2026-12-18: слепок с фото отклонён автором («не наш стиль») — голова снова рисуется ригом */ const FL = flare ?? F; const HEM = 590 - 60 * (1 - Math.min(1, FL)); /* без flare сидя кофта кончается у пояса — колени и бёдра в брюках (с.2 «верхняя одежда на ноги лезет») */ /* flare — расширение низа кофты сидя (0 = как стоя), folds — складки */
   const pref = useRef<SVGGElement>(null);
   useEffect(() => { if (!PROBE || !pref.current) return; const sw0 = LOOKS[who].sw; // framecheck: где человек, есть ли тень, какая поза рук
     const sig = [0, 1].map(i => { const A = arms[i]; const sx = i ? 1 : -1; if (!A) return 'default'; const hx0 = A.hand[0] - (rig ? rig.neck[0] : 0) - sx * sw0 * .84, hy0 = A.hand[1] - (rig ? rig.neck[1] + 18 : 178);
