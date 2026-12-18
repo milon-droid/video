@@ -9,6 +9,7 @@ import { tk } from '../common2';
 import { ease, lerp, clamp, handheld, shake, hash } from '../kit';
 import { Foot } from '../../probe';
 import { FgTrunk, Haze, Layer, Cam2, FDefs, Sky, Alatau, Block, Palace, Tree, Pave, Aryk, Curb, Road, Lamp, TLight, Stop, AddrSign, Car, Crowd, Fig, Dog, Cat, Pigeons, Flashers, Trolleybus, Wires, Plaque } from './street';
+import { Tree2 } from './street2';
 import { AbayBack, RoadLayer, NearWalk, YardSet, ABAY, CarSpec } from './sets';
 
 const vo = (id: string, T: number, t: number) => VO_AT(id) - (T - t); // время реплики внутри плана
@@ -457,8 +458,7 @@ export const KzWest: React.FC<ShotP> = ({ t }) => { const fr = Math.floor(t * 30
       <path d="M860,1060 L520,1920 L470,1920 L850,1060Z" fill="#c8c4b8" opacity={.32} />{/* белый парапет */}
       <path d="M850,1040 L470,1820" stroke="#1a1e2a" strokeWidth={5} />{Array.from({ length: 26 }, (_, i) => { const k = Math.pow(i / 25, 1.5); const x = 850 - 380 * k, y = 1040 + 780 * k; const h = 22 + 90 * k; return <g key={'rl' + i}><line x1={x} y1={y} x2={x} y2={y + h} stroke="#1a1e2a" strokeWidth={1.5 + 3 * k} />{i % 2 === 0 && <circle cx={x - 6 * k} cy={y + h * .5} r={2 + 6 * k} fill="none" stroke="#1a1e2a" strokeWidth={1 + 2 * k} />}</g>; })}
       {[0, .22, .5, .9].map((k, i) => { const x = 880 - 320 * k, y = 1080 + 760 * k, h = 90 + 520 * k; return <g key={'lp' + i}><rect x={x - 2 - 4 * k} y={y - h} width={4 + 8 * k} height={h} fill="#101218" /><path d={`M${x},${y - h} q${-14 - 30 * k},0 ${-16 - 34 * k},${10 + 30 * k}`} stroke="#101218" strokeWidth={3 + 5 * k} fill="none" /><path d={`M${x - 26 - 46 * k},${y - h + 8 + 26 * k} l${12 + 20 * k},0 l-3,${12 + 24 * k} l${-6 - 14 * k},0Z`} fill="#1e222c" /></g>; })}
-      {[[1000, 1090, .4], [1060, 1200, .6], [1010, 1400, .9]].map(([x, y, k], i) => <g key={'tr' + i}><rect x={x - 8 * k} y={y - 40 * k} width={16 * k} height={160 * k + 60} fill="#2a2e36" /><rect x={x - 8 * k} y={y + 40 * k} width={16 * k} height={120 * k + 40} fill="#8a8a8a" opacity={.35} />
-        <ellipse cx={x} cy={y - 140 * k - 60} rx={90 * k + 30} ry={200 * k + 60} fill="#0e1410" /></g>)}
+      {/* тополя вдоль набережной (по фото — побелённые стволы); в декабре почти без листьев */}{[[930, 1120, .45, 3], [975, 1290, .8, 7], [950, 1640, 1.45, 11]].map(([x, y, k, sd], i) => <Tree2 key={'tr' + i} x={x} base={y} s={k} t={t} seed={sd} poplar leaves={.12} dark={.25} />)}
     </g>
     <rect width={1080} height={1920} filter="url(#kzn)" opacity={.3} />
     {Array.from({ length: 6 }, (_, i) => { const y = (hash(fr + i * 11) * 1920) | 0; return <rect key={i} x={0} y={y} width={1080} height={4 + hash(i + fr) * 30} fill="#fff" opacity={.08 + hash(i * 5 + fr) * .12} />; })}
