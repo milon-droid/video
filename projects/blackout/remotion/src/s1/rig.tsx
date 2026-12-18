@@ -605,10 +605,17 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
         <path d="M-98,6 Q-104,-96 0,-104 Q104,-96 98,6Z" fill={lt.lit((who === 'alish' || who === 'nurK' || who === 'nurP') ? '#B8782A' : '#5A2A2A')} /><path d="M0,-104 Q104,-96 98,6 L44,6 Q52,-60 0,-104Z" fill={lt.sh((who === 'alish' || who === 'nurK' || who === 'nurP') ? '#B8782A' : '#5A2A2A')} opacity={.55} />
         {[-60, -30, 0, 30, 60].map(x => <path key={x} d={`M${x},-2 Q${x * 1.05},-50 ${x * .7},-92`} stroke="#000" strokeWidth={4} opacity={.18} fill="none" />)}
         <path d="M-104,4 Q0,-14 104,4 L102,44 Q0,28 -102,44Z" fill={lt.lit(who === 'alish' ? '#4A505C' : '#6A3434')} />{[-80, -48, -16, 16, 48, 80].map(x => <path key={x} d={`M${x},${-4 + Math.abs(x) * .05} L${x},${38 - Math.abs(x) * .02}`} stroke="#000" strokeWidth={3} opacity={.2} />)}</g>}
-      {P.hat === 'phones' && <g transform={`translate(${hx * 10},0)`}>{/* Том: большие чёрные наушники (дужка через макушку, чашки на ушах) */}
-        <path d="M-104,0 Q-112,-150 0,-158 Q112,-150 104,0" fill="none" stroke="#1A1A1E" strokeWidth={14} /><path d="M-100,-10 Q-106,-140 0,-148 Q106,-140 100,-10" fill="none" stroke="#5A5A62" strokeWidth={3} opacity={.6} />
-        {[-1, 1].map(sx => <g key={sx} transform={sx > 0 && (bs as any)?.phonesLift ? `translate(${(bs as any).phonesLift * 66},${-(bs as any).phonesLift * 44}) rotate(${(bs as any).phonesLift * 18} ${sx * 108} 10)` : undefined}><rect x={sx * 108 - 26} y={-24} width={52} height={74} rx={24} fill="#141418" /><rect x={sx * 108 - 18} y={-16} width={36} height={58} rx={18} fill="#2A2A30" /><ellipse cx={sx * 108 - sx * 6} cy={0} rx={8} ry={16} fill="#fff" opacity={.12} /></g>)}
-        <path d="M-108,50 Q-118,140 -96,220" stroke="#111" strokeWidth={4} fill="none" /></g>}
+      {P.hat === 'phones' && (() => { const n = Math.max(0, Math.min(1, (bs as any)?.phonesNeck || 0)); const lift = (bs as any)?.phonesLift || 0;
+        /* 2026-12-18 по кадрам «500 дней лета»: рука берёт чашку и стягивает наушники вниз — чашки едут от ушей вдоль скул на воротник
+           (лицом к камере, по бокам шеи), дужка уходит за затылок. Никакого «полёта» над лицом. */
+        const cx = 110 + n * 4, cy = 12 + n * 178, rx = 30 + n * 6, ry = 42 - n * 2, band = 1 - Math.min(1, n * 1.8);
+        return <g transform={`translate(${hx * (10 - n * 6)},0)`}>
+          {band > 0 && <g opacity={band}><path d={`M-104,${n * 60} Q-112,${-150 + n * 120} 0,${-158 + n * 120} Q112,${-150 + n * 120} 104,${n * 60}`} fill="none" stroke="#1A1A1E" strokeWidth={14} /><path d={`M-100,${-10 + n * 60} Q-106,${-140 + n * 120} 0,${-148 + n * 120} Q106,${-140 + n * 120} 100,${-10 + n * 60}`} fill="none" stroke="#5A5A62" strokeWidth={3} opacity={.6} /></g>}
+          {n > .5 && [-1, 1].map(sx => <path key={'sl' + sx} d={`M${sx * (cx - 14)},${cy - 36} Q${sx * (cx - 22)},${cy - 62} ${sx * (cx - 38)},${cy - 74}`} stroke="#9a9ea8" strokeWidth={6} fill="none" strokeLinecap="round" opacity={(n - .5) * 2} />)}
+          {[-1, 1].map(sx => <g key={sx} transform={sx > 0 && lift && !n ? `translate(${lift * 66},${-lift * 44}) rotate(${lift * 18} ${sx * 108} 10)` : `rotate(${sx * 8 * n} ${sx * cx} ${cy})`}>
+            <ellipse cx={sx * cx} cy={cy} rx={rx} ry={ry} fill="#0e0e12" /><ellipse cx={sx * cx} cy={cy} rx={rx} ry={ry} fill="none" stroke="#b8bcc6" strokeWidth={4} />
+            <ellipse cx={sx * cx - sx * 4 * (1 - n)} cy={cy} rx={rx * .64} ry={ry * .7} fill="#1c1c22" /><ellipse cx={sx * cx - sx * 8} cy={cy - 14} rx={6 + n * 3} ry={11 - n * 4} fill="#fff" opacity={.15} /></g>)}
+          <path d={`M-${cx - 2},${cy + 40} Q-${cx + 8},${cy + 130} -${cx - 14},${cy + 210}`} stroke="#111" strokeWidth={4} fill="none" /></g>; })()}
       {P.hat === 'bangs' && <g transform={`translate(${hx * 12},0)`}>{/* Саммер: прямая густая чёлка до бровей и тонкий голубой ободок */}
         <path d="M-98,-30 Q-100,-130 0,-138 Q100,-130 98,-30 L84,-26 L70,-34 L54,-26 L38,-33 L22,-26 L6,-33 L-10,-26 L-26,-33 L-42,-26 L-58,-33 L-74,-26 L-88,-32Z" fill={lt.lit(P.hair)} />
         <path d="M-60,-120 Q-20,-80 -30,-34 M0,-130 Q10,-90 2,-34 M50,-118 Q30,-80 40,-34" stroke={lt.sh(P.hair)} strokeWidth={5} fill="none" opacity={.6} />

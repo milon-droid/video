@@ -115,13 +115,13 @@ export const SPEC = [
   ['busin', 2.0, [['cd', .75]], [[0, 'murmur', .4, { dur: 3.4 }], [.45, 'terminal', .5], [.65, 'beep', .45, { dur: .35 }]], { clock: '20:11', net: 0 , dark: 0.5}],
   ['rise', 2.2, [['n6', .2]], [[0, 'crowd3', .4, { dur: 2.8 }], [0, 'whoosh-fast-soft', .25], [2.3, 'whoosh-fast-soft', .3]], { clock: '20:11', net: 0 }],
   // 2026-12-17 (разбор): города по времени — тьма идёт с запада на восток (с.1: «ровной линией с запада»); часы и порядок по долготе
-  ['kzW', 1.6, [], [[0, 'digital-static', .5], [.6, 'digital-static', .45], [1.1, 'digital-corrupt', .35]], { clock: '19:00', net: 0, city: 'ЗАПАД' }],
+  ['kzW', 1.6, [], [[0, 'digital-static', .5], [.6, 'digital-static', .45], [1.1, 'digital-corrupt', .35]], { clock: '19:46', net: 0, city: 'ЗАПАД' }],
   // 2026-12-17 Туркестан v2 (§12.1): тойхана по фото залов 2026; фонограмма тянется вниз на отключении — НАСТОЯЩИЙ звук даст автор (assets/music/u-toy.*), пока заглушка
-  ['kzBaik', 3.9, [['bk1', .25], ['bk2', 1.4]], [[0, 'whoosh-fast-soft', .2], [0, 'wind', .25, { dur: 2.4 }], [0, 'hiss', .12, { dur: 2.4 }], [.2, 'time-countdown', .35, { dur: 2.2 }], [2.45, 'click-latch-firm', .8], [2.46, 'powerdown', .55], [2.75, 'wind', .3, { dur: 1.2 }]], { clock: '19:49', net: 0, city: 'БАЙКОНУР' }],
-  ['kzTur', 5.2, [['ty1', .05], ['ty3', 2.8], ['ty4', 3.6]], [[0, 'whoosh-fast-soft', .2], [0, 'toyPlay', .8, { dur: 1.05, fout: .25 }], [0, 'crowd3', .25, { dur: 1.0, fout: .05 }], [1.0, 'click-latch-firm', .7], [1.0, 'faller-2s-soft', .45], [1.02, 'powerdown', .5], [1.6, 'digital-static', .3], [2.0, 'murmur', .3, { dur: .7 }], [3.6, 'flash', .25], [3.9, 'flash', .2], [4.3, 'murmur', .35, { dur: .9 }]], { clock: '19:51', net: 0, city: 'ШЫМКЕНТ', capTop: 1560 }],
+  ['kzBaik', 3.9, [['bk1', .25], ['bk2', 1.4]], [[0, 'whoosh-fast-soft', .2], [0, 'wind', .25, { dur: 2.4 }], [0, 'hiss', .12, { dur: 2.4 }], [2.45, 'click-latch-firm', .8], [2.46, 'powerdown', .55], [2.75, 'wind', .3, { dur: 1.2 }]], { clock: '19:49', net: 0, city: 'БАЙКОНУР' }],
+  ['kzTur', 9.35, [], [[0, 'whoosh-fast-soft', .2], [0, 'bajaPre', 1.0], [4.05, 'click-latch-firm', .7], [4.06, 'powerdown', .4], [4.05, 'bajaPost', 1.15], [6.6, 'murmur', .22, { dur: 2.6 }]], { clock: '19:51', net: 0, city: 'ШЫМКЕНТ', capTop: 1560 }], // 2026-12-18: сцена + стойка + колонки, звук «БАЖА — Айыптама мені» (запись автора), без асабы
   // 2026-12-17 Шымкент v2 (§12.2): 10 с, раскадровка flat/cities3.tsx SH; звук — кассовые «пик-динь», сердце, вентилятор замедляется
   ['kzAst', 4.4, [['wsh', .3]], [[0, 'wind', .35, { dur: 3.6 }], [.2, 'creak', .3], [.1, 'chain', .45, { dur: 2.4 }], [2.3, 'whoosh-fast-soft', .3]], { clock: '19:56', net: 0, city: 'АСТАНА' }],
-  ['kzKar', 13.3, [['sm1', 3.35], ['tm1', 5.1], ['sm2', 6.15]], [] /* звук сцены — свой микс scripts/lift500-audio.py */, { clock: '19:59', net: 0, city: 'КАРАГАНДА' }],
+  ['kzKar', 10.3, [['sm1', 2.6], ['tm1', 4.15], ['sm2', 4.95]], [] /* звук сцены — свой микс scripts/lift500-audio.py */, { clock: '19:59', net: 0, city: 'КАРАГАНДА' }],
   // 2026-12-17 (правка автора): магазин с оплатой ладонью — Павлодар 20:03, последний перед Алматы; апа и свеча убраны
   ['term', 8.4, [['sh0', 1.1], ['sh2', 1.75], ['sh3', 2.65], ['sh4', 3.35], ['sh5', 5.8], ['sh6', 6.95], ['sh1', 7.7]], [[0, 'whoosh-fast-soft', .25], [0, 'hum50', .18, { dur: 5.4 }], [1.0, 'swipe-fast-soft', .3], [2.0, 'money-card-tap', .6], [2.35, 'notification-success-chime', .45], [2.9, 'money-card-tap', .6], [3.25, 'notification-success-chime', .45], [3.9, 'bsb-heartbeat-slow', .55, { dur: 1.3 }], [3.9, 'reverse-whoosh-long-soft', .35], [5.1, 'faller-2s-soft', .5], [5.4, 'click-latch-firm', .6], [5.45, 'powerdown', .45], [6.9, 'flash', .4], [6.9, 'props-doorbell', .3]], { clock: '20:03', net: 0, city: 'ПАВЛОДАР', capTop: 1780 }],
   ['wave', 2.6, [], [[0, 'whoosh-slow-soft', .3], [.3, 'faller-2s-soft', .35], [1.75, 'notification-alert-clear', .25]], { clock: '20:05', net: 0, wave: 1 }],
@@ -198,7 +198,8 @@ export const S2 = { // [файл, с какой секунды, длина, ус
   catHiss: ['cathisses-6541f2.mp3', 0, 2.2, 1.6], catMeow: ['cat-meow-meowing-80bb1b.mp3', 0, 1.6, 2.2], kidCry: ['child-crying-904ab8.mp3', 11, 3, 1.2],
   dish: ['breaking-big-dish-22fef5.mp3', 0, 1.4, 1.2], spark: ['electric-sparks-3e4031.mp3', 8.8, 1.6, 1.4], murmur: ['indoor-adult-murmur-couple-0b7d39.mp3', 2, 3, 1.6],
   pigeons: ['pigeons-flying-836af9.mp3', 0, 2.4, 1.2],
-  toyPlay: ['toy-playback.wav', 0, 3, 1], toyReal: ['toy-real-voice.wav', 0, 3.3, 1], // 2026-12-15 той: фонограмма и живой голос (CC0, CREDITS.md)
+  toyPlay: ['toy-playback.wav', 0, 3, 1], bajaPre: ['baja-pre.wav', 0, 4.05, 1], bajaPost: ['baja-post.wav', 0, 5.3, 1], // 2026-12-18: запись автора (не в git, scripts/baja-audio.sh)
+  toyReal: ['toy-real-voice.wav', 0, 3.3, 1], // 2026-12-15 той: фонограмма и живой голос (CC0, CREDITS.md)
   // v8 (разбор п.28/29/32): разные толпы и аварии вместо одной записи 11 раз; машины на Абая; цепь люльки
   crowd2: ['140802-london-oxfordstside-r-b855dc.mp3', 20, 4, 1.5], crowd3: ['s30-05-crowd-in-a-speakeasy-during-a-raid-264984.mp3', 6, 4, 1.0],
   carPass: ['car-passing-by-32ddca.mp3', .8, 3.5, 1.3], crash2: ['s36-08-car-crash-metal-sweetener-47a669.mp3', 0, 2.2, 1.0], chain: ['chain-d13c2e.mp3', 1, 2.4, 1.1],

@@ -33,7 +33,7 @@ const Wins: React.FC<{ x: number; y: number; w: number; h: number; cols: number;
 // Начало — крупно люлька мойщиков у самой крыши; потом отъезд до общего плана: они на самом верху, город внизу без света.
 const TOP = 150, BASE = 1760, TX0 = 470, TX1 = 640; // главная башня в мировых координатах общего плана
 const CR = { x: 600, y: 232 }; // люлька
-export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6); /* 2026-12-15: сначала крик крупно, после него отъезд, потом ~2 с общий план «это Астана» */ const S = Math.pow(10, 1 - k); const px = lerp(CR.x, 540, k), py = lerp(CR.y + 4, 580, k); // в конце башня ниже плашки города — верх с люлькой виден
+export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6); /* 2026-12-15: сначала крик крупно, после него отъезд, потом ~2 с общий план «это Астана» */ const S = Math.pow(10, 1 - k) * lerp(1, .82, k); const px = lerp(CR.x, 540, k), py = lerp(CR.y + 4, 860, k); /* 2026-12-18: общий план шире — видно город, снег и реку */ // в конце башня ниже плашки города — верх с люлькой виден
   const sw = Math.sin(t * 2.1) * 3;
   const faces = (x0: number, x1: number, top: number, cut: number, seed: number, main = false) => { const mid = x0 + (x1 - x0) * .62;
     return <g key={seed}>
@@ -50,23 +50,47 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6
       <linearGradient id="kGlassR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3c5288" /><stop offset="1" stopColor="#1c2848" /></linearGradient></defs>
     <g transform={`translate(540,960) scale(${S}) translate(${-px},${-py})`}>
       <Sky2 t={t} h={1500} />
-      {/* дальний город: Байтерек, шатёр Хан-Шатыр, жилые свечки — без огней */}
-      <g fill="#111830"><rect x={-200} y={1380} width={1500} height={420} />
-        {[[-120, 1250, 90], [0, 1300, 70], [820, 1230, 80], [930, 1280, 110], [1060, 1200, 90]].map(([x, y, w], i) => <rect key={i} x={x} y={y} width={w} height={600} />)}
-</g>
-      {/* v24: Байтерек по фото — белый ствол из тонких стоек, вверху «крона»-чаша из расходящихся лучей, в ней золотой стеклянный шар;
-          света нет, но шар ловит луну. Стоит отдельно на бульваре, выше окружающих домов */}
-      <g transform="translate(200,1400) scale(1.45)">
-        <path d="M-26,0 L-9,-330 L9,-330 L26,0Z" fill="#d8dce4" /><path d="M0,0 L0,-330 L9,-330 L26,0Z" fill="#9aa2b4" />
-        {Array.from({ length: 6 }, (_, i) => <line key={i} x1={-22 + i * 9} y1={0} x2={-8 + i * 3.2} y2={-330} stroke="#7a8296" strokeWidth={1.2} />)}
-        {Array.from({ length: 11 }, (_, i) => { const a = -Math.PI / 2 + (i - 5) * .16; return <path key={i} d={`M0,-322 Q${Math.cos(a) * 30},${-350 + Math.sin(a) * 6} ${Math.cos(a) * 62},${-318 + Math.sin(a) * 110}`} stroke="#e4e8f0" strokeWidth={4} fill="none" />; })}
-        <circle cx={0} cy={-392} r={38} fill="url(#btGold)" /><circle cx={-12} cy={-404} r={12} fill="#fff4c8" opacity={.55} />
-        <path d="M-38,-392 A38,12 0 0 0 38,-392" stroke="#8a6a20" strokeWidth={1.4} fill="none" opacity={.7} />
-        <rect x={-60} y={-6} width={120} height={10} fill="#3a4058" />
+      {/* 2026-12-18 правка автора «плоско»: по ночным фото Астаны — объёмные облака с кромкой от луны, два слоя города в дымке,
+          узнаваемые силуэты (Хан Шатыр, «Северное сияние», «Изумрудный квартал», купол Акорды), снег на крышах и бульваре,
+          голые деревья, замёрзший Есиль с дорожкой луны. Света нет: окна тёмные, Байтерек НЕ светится — шар только ловит луну. */}
+      <defs><linearGradient id="asFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a3458" /><stop offset="1" stopColor="#1a2242" /></linearGradient>
+        <linearGradient id="asNear" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#0c1124" /><stop offset=".55" stopColor="#141c38" /><stop offset="1" stopColor="#1e2a4e" /></linearGradient>
+        <linearGradient id="asSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5a6890" /><stop offset="1" stopColor="#2a3458" /></linearGradient>
+        <linearGradient id="asIce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a4878" /><stop offset="1" stopColor="#1e2848" /></linearGradient>
+        <linearGradient id="btTrunk" x1="0" x2="1"><stop offset="0" stopColor="#5a6278" /><stop offset=".35" stopColor="#9aa2b8" /><stop offset=".6" stopColor="#6a7288" /><stop offset="1" stopColor="#3a4058" /></linearGradient>
+        <radialGradient id="btDark" cx=".62" cy=".3" r=".8"><stop offset="0" stopColor="#8a7a5a" /><stop offset=".35" stopColor="#4a3e2a" /><stop offset="1" stopColor="#1a160e" /></radialGradient>
+        <filter id="asBlur"><feGaussianBlur stdDeviation="10" /></filter></defs>
+      {/* облака: несколько слоёв, тёмное тело + светлая кромка сверху справа (луна справа) */}
+      {[[120, 420, 300, 60, .5], [380, 360, 220, 44, .4], [860, 520, 340, 70, .55], [-80, 640, 260, 50, .45], [620, 700, 420, 80, .5]].map(([x, y, w, h, o], i) => <g key={i} transform={`translate(${Math.sin(t * .2 + i) * 6},0)`}>
+        <ellipse cx={x} cy={y} rx={w} ry={h} fill="#141a34" opacity={o} filter="url(#asBlur)" />
+        <ellipse cx={x + w * .15} cy={y - h * .4} rx={w * .7} ry={h * .45} fill="#3a4a7a" opacity={o * .7} filter="url(#asBlur)" />
+        <ellipse cx={x + w * .3} cy={y - h * .6} rx={w * .4} ry={h * .22} fill="#8a9ad0" opacity={o * .35} filter="url(#asBlur)" /></g>)}
+      {/* дальний слой города в дымке */}
+      <g fill="url(#asFar)">
+        <path d="M-200,1330 L-200,1250 L-140,1250 L-140,1200 L-60,1200 L-60,1270 L20,1270 L20,1330Z" />
+        {/* «Северное сияние» — три волнистые башни */}{[0, 1, 2].map(i => <path key={i} d={`M${860 + i * 70},1330 L${860 + i * 70},${1060 + i * 40} Q${880 + i * 70},${1030 + i * 40} ${905 + i * 70},${1050 + i * 40} L${905 + i * 70},1330Z`} />)}
+        {/* «Изумрудный квартал» — тонкие стеклянные башни */}{[[1080, 980], [1130, 1040], [1180, 1010]].map(([x, y], i) => <rect key={i} x={x} y={y} width={40} height={1330 - y} />)}
+        {/* купол Акорды со шпилем */}<rect x={-40} y={1180} width={160} height={150} /><path d="M-10,1180 Q40,1100 90,1180Z" /><line x1={40} y1={1120} x2={40} y2={1060} stroke="#2a3458" strokeWidth={4} />
       </g>
-      <defs><radialGradient id="btGold" cx=".35" cy=".35" r=".8"><stop offset="0" stopColor="#ffe8a0" /><stop offset=".5" stopColor="#d8a040" /><stop offset="1" stopColor="#6a4a18" /></radialGradient></defs>
-      <g fill="#111830">
-        <path d="M720,1400 Q790,1240 830,1160 Q870,1240 950,1400Z" fill="#141c36" /><line x1={830} y1={1160} x2={834} y2={1100} stroke="#141c36" strokeWidth={5} /></g>
+      {/* Хан Шатыр — наклонный шатёр с сеткой тросов (справа, в дымке) */}
+      <g><path d="M700,1340 Q760,1200 812,1090 Q860,1210 960,1340Z" fill="#202a4e" /><path d="M812,1090 Q860,1210 960,1340 L900,1340 Q850,1220 812,1090Z" fill="#2c3862" />
+        {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M812,1090 Q${770 + i * 20},1220 ${715 + i * 38},1340`} stroke="#3a4878" strokeWidth={1.4} fill="none" opacity={.6} />)}
+        <line x1={812} y1={1090} x2={818} y2={1030} stroke="#2a3458" strokeWidth={4} /><path d="M790,1110 Q812,1095 834,1110" stroke="#8a9ad0" strokeWidth={2} fill="none" opacity={.5} /></g>
+      {/* ближний слой: жилые 10–15 этажей, грань к луне светлее, снег на крышах */}
+      {[[-200, 1300, 150], [-40, 1260, 120], [700, 1330, 120], [960, 1290, 160], [1130, 1250, 120]].map(([x, y, w], i) => <g key={i}>
+        <rect x={x} y={y} width={w} height={500} fill="url(#asNear)" /><rect x={x + w * .78} y={y} width={w * .22} height={500} fill="#2a3660" opacity={.6} />
+        <Wins x={x} y={y + 14} w={w} h={240} cols={Math.round(w / 22)} rows={14} seed={90 + i} col="#0a0e1c" lit={.01} />
+        <rect x={x - 3} y={y - 5} width={w + 6} height={7} rx={3} fill="#c8d4f0" opacity={.75} /></g>)}
+      {/* Байтерек по фото: белый ствол-пучок, «крона» из лучей, внутри стеклянный шар — без подсветки, тёмный, с бликом луны */}
+      <g transform="translate(200,1400) scale(1.45)">
+        <path d="M-26,0 L-9,-330 L9,-330 L26,0Z" fill="url(#btTrunk)" />
+        {Array.from({ length: 6 }, (_, i) => <line key={i} x1={-22 + i * 9} y1={0} x2={-8 + i * 3.2} y2={-330} stroke="#4a5268" strokeWidth={1.2} opacity={.7} />)}
+        {Array.from({ length: 13 }, (_, i) => { const a = -Math.PI / 2 + (i - 6) * .14; return <path key={i} d={`M0,-322 Q${Math.cos(a) * 30},${-350 + Math.sin(a) * 6} ${Math.cos(a) * 62},${-318 + Math.sin(a) * 110}`} stroke={i > 6 ? '#e8ecf4' : '#9aa2b8'} strokeWidth={4} fill="none" />; })}
+        <circle cx={0} cy={-392} r={38} fill="url(#btDark)" /><path d="M-38,-392 A38,12 0 0 0 38,-392" stroke="#2a2214" strokeWidth={1.4} fill="none" opacity={.8} />
+        {Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${-38 + i * 19},-392 Q${-30 + i * 15},-412 ${-20 + i * 10},-428`} stroke="#2a2214" strokeWidth={.8} fill="none" opacity={.6} />)}
+        <ellipse cx={14} cy={-408} rx={7} ry={4} fill="#dfe6f6" opacity={.55} />
+        <rect x={-60} y={-6} width={120} height={10} fill="#3a4058" /><rect x={-64} y={-8} width={128} height={4} fill="#c8d4f0" opacity={.7} />
+      </g>
       <Haze y0={1100} y1={1500} o={.4} />
       {/* комплекс: башни пониже на общем подиуме, главная по центру */}
       {/* по фото (Викисклад: AbuDhabiPlaza.jpg, Astana_-_190217): главная — тонкая синяя стеклянная, плоский верх с ажурной рамкой-короной,
@@ -74,6 +98,7 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6
       {faces(780, 880, 1450, 0, 41)}{faces(690, 790, 1420, 0, 37)}
       {faces(300, 410, 1120, 0, 11)}{faces(380, 470, 1090, 0, 23)}
       {faces(TX0, TX1, TOP + 300, 0, 5, true)}{faces(TX0 + 34, TX1, TOP, 0, 6, true)}
+      <rect x={TX1 - 40} y={TOP} width={22} height={BASE - TOP} fill="#9ab4e8" opacity={.12} /><rect x={TX1 - 30} y={TOP} width={6} height={BASE - TOP} fill="#dfe8ff" opacity={.12} />
       <rect x={TX0 + 34} y={TOP + 296} width={TX1 - TX0 - 34} height={6} fill="#8aa0c8" opacity={.5} /><rect x={TX0} y={TOP + 300} width={34} height={5} fill="#c8d4ec" opacity={.6} />
       {/* корона: ажурная рамка над плоской крышей */}<g stroke="#5a6478" strokeWidth={3} fill="none"><rect x={TX0 + 38} y={TOP - 56} width={TX1 - TX0 - 42} height={56} />
         {Array.from({ length: 7 }, (_, i) => <line key={i} x1={TX0 + 38 + i * (TX1 - TX0 - 42) / 6} y1={TOP - 56} x2={TX0 + 38 + i * (TX1 - TX0 - 42) / 6} y2={TOP} />)}</g>
@@ -92,10 +117,18 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6
         {[-250, 250].map(x => <rect key={x} x={x - 20} y={-70} width={40} height={40} rx={6} fill="#c84a20" />)}
         <circle cx={110} cy={-210} r={200} fill="url(#fCold)" opacity={.45} style={{ mixBlendMode: 'screen' } as any} /></g>
       {/* на общем плане люлька — светящаяся точка у самой крыши (фонарик мойщика) */}<circle cx={CR.x + 11} cy={CR.y - 18} r={18 * k} fill="url(#kGl)" opacity={k} /><circle cx={CR.x + 11} cy={CR.y - 18} r={2.2 * k} fill="#fff8e8" opacity={k} />
+      {/* бульвар в снегу, голые деревья, замёрзший Есиль с лунной дорожкой */}
+      <rect x={-200} y={1600} width={1500} height={170} fill="url(#asSnow)" /><path d="M-200,1640 L1300,1610 L1300,1660 L-200,1700Z" fill="url(#asIce)" />
+      <path d="M800,1622 L860,1620 L840,1690 L780,1692Z" fill="#c8d4f0" opacity={.25} />
+      {Array.from({ length: 18 }, (_, i) => { const x = -160 + i * 82 + hash(i) * 30, y = 1610 + hash(i + 3) * 12, h = 50 + hash(i + 5) * 30;
+        return <g key={i} stroke="#0a0e1c" fill="none" strokeLinecap="round"><path d={`M${x},${y} L${x},${y - h}`} strokeWidth={3} />{[0, 1, 2, 3].map(k => <path key={k} d={`M${x},${y - h * (.4 + k * .15)} l${(k % 2 ? 1 : -1) * (14 - k * 2)},${-12 + k}`} strokeWidth={1.6} />)}</g>; })}
       {/* подиум и площадь: толпа крошечная, телефоны */}
       <rect x={200} y={1700} width={700} height={70} fill="#141a2c" /><rect x={-200} y={1770} width={1500} height={300} fill="#0c1020" />
       <Phones y0={1775} y1={1830} n={60} t={t} seed={4} s={.6} />
     </g>
+    {/* снегопад (17 декабря, Астана) — поверх, мелкий, наискосок по ветру */}
+    {Array.from({ length: 70 }, (_, i) => { const x = (hash(i) * 1200 + t * (60 + hash(i + 2) * 40)) % 1200 - 60, y = (hash(i + 7) * 2000 + t * (120 + hash(i + 4) * 90)) % 2000 - 40;
+      return <circle key={i} cx={x} cy={y} r={1.5 + hash(i + 9) * 2.5} fill="#e8eeff" opacity={.35 + hash(i + 1) * .4} />; })}
   </KShot>; };
 
 // v20e (отзыв: «почему на здания перешёл — лучше бытовые примеры, как терминал в Шымкенте»): Астана — здание с мойщиками,
@@ -105,10 +138,10 @@ export const KzAstana: React.FC<ShotP> = ({ t }) => { const k = ease(t, 2.3, 3.6
 // «повторим сцену… в точь в точь персонажей, коротко, макс 10 с, но чтобы было понятно»). Света нет с 20:03 — кабина встала,
 // горит только аварийная лампа; Том слушает музыку с телефона (без сети играет), Саммер слышит её из наушников.
 // Монтаж как в фильме: общий → Саммер прислушивается → «Обожаю The Smiths» → Том снимает наушник «Простите?» → «Говорю…».
-export const LIFT_CUTS = [0, 2.0, 3.2, 4.8, 6.0, 9.6, 99];
+export const LIFT_CUTS = [0, 1.6, 2.5, 3.8, 4.9, 8.1, 99]; // 2026-12-18: без пауз (правка автора), не ускоряя реплик
 // 2026-12-15 v3 (отзыв): разговор — в едущем лифте при свете; после «…хороший вкус» общий план: Том смущается →
 // свет гаснет → лифт резко встаёт, героев по инерции качает → музыка и гул лифта обрываются, в глазах ужас.
-export const LIFT_OFF = 1.9; // от начала последнего плана
+export const LIFT_OFF = .45; // 2026-12-18: свет гаснет почти сразу на общем — без паузы // от начала последнего плана
 const VD = (id: string) => (VO_DUR as any)[id] ?? 1.2;
 const LiftBox: React.FC<{ close?: number; on?: number; emg?: number; floor?: string }> = ({ close = 0, on = 0, emg = 1, floor = '– –' }) => <g>
   <defs><linearGradient id="kWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3A2414" /><stop offset=".5" stopColor="#5A3820" /><stop offset="1" stopColor="#32200F" /></linearGradient>
@@ -132,28 +165,28 @@ export const KzLift: React.FC<ShotP> = ({ t }) => { const c = LIFT_CUTS; const s
   return <KShot t={t} id={'klift' + sh} hh={1.2}>
     {sh <= 0 && <g>{/* общий: едут при свете; Том в наушниках в телефоне, Саммер смотрит перед собой, потом на него */}
       <LiftBox on={1} emg={0} floor={t < 1.2 ? '4' : '5'} />
-      <Fig who="sum" x={330} y={1840} s={.92} t={t} yaw={10} seed={11} dark={.2} look={[ease(t, 1.2, 1.7) * .7, -.1]} arms={[{ hand: [-40, 560], pose: 'relaxed' }, { hand: [60, 600], pose: 'relaxed' }]} />
-      <Fig who="tom" x={770} y={1860} s={.96} t={t} yaw={-10} seed={12} dark={.2} look={[0, .5]} phone={1} noTorch hx={Math.sin(t * 6.7) * .05} />
+      <Fig who="sum" x={750} y={1840} s={.92} t={t} yaw={-10} seed={11} dark={.2} look={[-ease(t, 1.2, 1.7) * .7, -.1]} arms={[{ hand: [-40, 560], pose: 'relaxed' }, { hand: [60, 600], pose: 'relaxed' }]} />
+      <Fig who="tom" x={330} y={1860} s={.96} t={t} yaw={10} seed={12} dark={.2} look={[0, .5]} phone={1} noTorch hx={Math.sin(t * 6.7) * .05} />
     </g>}
     {sh === 1 && <g><LiftBox close={1} on={1} emg={0} />{/* музыка из наушников — ноты справа, откуда он стоит */}
-      {[0, 1, 2].map(i => { const k = ((lt * .7 + i / 3) % 1); return <text key={i} x={1060 - k * 260} y={700 + i * 120 - k * 80} fontSize={70} fill="#ffe6b0" opacity={Math.sin(k * Math.PI) * .7} fontFamily="Int">{i % 2 ? '♫' : '♪'}</text>; })}
-      {SUM({ expr: 'neutral', look: [lerp(0, .7, ease(lt, .4, .8)), -.05] })}</g>}
-    {sh === 2 && <g><LiftBox close={1} on={1} emg={0} />{SUM({ expr: 'smile', talk: lt > .15 && lt < .15 + VD('sm1'), look: [.7, 0], hx: .25 })}</g>}
+      {[0, 1, 2].map(i => { const k = ((lt * .7 + i / 3) % 1); return <text key={i} x={20 + k * 260} y={700 + i * 120 - k * 80} fontSize={70} fill="#ffe6b0" opacity={Math.sin(k * Math.PI) * .7} fontFamily="Int">{i % 2 ? '♫' : '♪'}</text>; })}
+      {SUM({ expr: 'neutral', look: [lerp(0, -.7, ease(lt, .4, .8)), -.05] })}</g>}
+    {sh === 2 && <g><LiftBox close={1} on={1} emg={0} />{SUM({ expr: 'smile', talk: lt > .15 && lt < .15 + VD('sm1'), look: [-.7, 0], hx: -.25 })}</g>}
     {sh === 3 && <g>{/* Том снимает наушник: «Простите?» */}
-      <LiftBox close={1} on={1} emg={0} /><Fig who="tom" x={410} y={3200} s={2.3} t={t} seed={12} dark={.15} expr="focus" talk={lt > .3 && lt < .3 + VD('tm1')} look={[-.7, 0]} hx={-.25}
-        bs={{ phonesLift: ease(lt, .1, .35) }} arms={[undefined, { hand: [lerp(150, 192, ease(lt, .1, .35)), lerp(420, -14, ease(lt, 0, .3))], pose: 'fist', view: 'back', hint: [.35, 1] }]} /* 2026-12-17 P0: кисть держит чашку наушника, локоть вниз — рука не уходит за кадр и не проходит сквозь наушник */ /></g>}
-    {sh === 4 && <g><LiftBox close={1} on={1} emg={0} />{SUM({ expr: 'smile', talk: lt > .15 && lt < .15 + VD('sm2'), look: [.7, 0], hx: .25 })}</g>}
+      <LiftBox close={1} on={1} emg={0} /><Fig who="tom" x={600} y={3200} s={2.3} t={t} seed={12} dark={.15} expr="focus" talk={lt > .3 && lt < .3 + VD('tm1')} look={[.7, 0]} hx={.25}
+        bs={{ phonesNeck: ease(lt, .3, .7) }} arms={[undefined, { hand: [lerp(lerp(150, 172, ease(lt, 0, .28)), 168, ease(lt, .3, .7)), lerp(lerp(420, 20, ease(lt, 0, .28)), 196, ease(lt, .3, .7)) + ease(lt, .8, 1.05) * 220], pose: 'fist', view: 'back', hint: [.35, 1] }]} /* 2026-12-18: кисть на правой чашке ведёт её вниз до воротника и отпускает */ /* 2026-12-17 P0: кисть держит чашку наушника, локоть вниз — рука не уходит за кадр и не проходит сквозь наушник */ /></g>}
+    {sh === 4 && <g><LiftBox close={1} on={1} emg={0} />{SUM({ expr: 'smile', talk: lt > .15 && lt < .15 + VD('sm2'), look: [-.7, 0], hx: -.25 })}</g>}
     {sh >= 5 && (() => { const off = LIFT_OFF; const fl = lt < off ? 1 : lt < off + .22 ? (Math.floor(lt * 30) % 3 ? 0 : 1) : 0;
       const j = lt - off - .22; const box = j > 0 && j < .6 ? Math.sin(j * 38) * 16 * (1 - j / .6) : 0; // кабину дёрнуло
       const iner = j > .04 ? -34 * Math.exp(-(j - .04) * 5) * Math.cos((j - .04) * 12) : 0; // тела по инерции: вверх и назад
-      const emg = ease(lt, off + .9, off + 1.3); const fear = j > .1;
+      const emg = 0; /* 2026-12-18: аварийная лампа не включается — читалось как «свет снова дали» */ const fear = j > .1;
       return <g transform={`translate(0,${box})`}>{/* общий: Том смущён (румянец, взгляд вниз, рука на затылке), Саммер улыбается ему */}
         <LiftBox on={fl} emg={emg} floor={fl ? '6' : '– –'} />
-        <g transform={`translate(0,${iner})`}><Fig who="sum" x={330} y={1840} s={.92} t={t} yaw={10} seed={11} dark={.2} lean={iner * .15}
-          expr={fear ? 'shock' : 'smile'} look={fear ? [lerp(.6, -.2, ease(j, .1, .5)), -.7] : [.7, 0]}
+        <g transform={`translate(0,${iner})`}><Fig who="sum" x={750} y={1840} s={.92} t={t} yaw={-10} seed={11} dark={.2} lean={iner * .15}
+          expr={fear ? 'shock' : 'smile'} look={fear ? [lerp(-.6, .2, ease(j, .1, .5)), -.7] : [-.7, 0]}
           arms={fear ? [{ hand: [-112, 300], pose: 'fist', hint: [-.3, 1] }, { hand: [60, 600], pose: 'relaxed' }] : [{ hand: [-40, 560], pose: 'relaxed' }, { hand: [60, 600], pose: 'relaxed' }]} /></g>
-        <g transform={`translate(0,${iner * 1.15})`}><Fig who="tom" x={770} y={1860} s={.96} t={t} yaw={-10} seed={12} dark={.2} lean={iner * .18} noTorch phone={fear ? 1 : 0}
-          expr={fear ? 'shock' : 'smile'} bs={fear ? undefined : { blush: ease(lt, 0, .5) }} look={fear ? [lerp(-.5, .1, ease(j, .1, .6)), -.7] : [-.3, .6]}
+        <g transform={`translate(0,${iner * 1.15})`}><Fig who="tom" x={330} y={1860} s={.96} t={t} yaw={10} seed={12} dark={.2} lean={iner * .18} noTorch phone={fear ? 1 : 0}
+          expr={fear ? 'shock' : 'smile'} bs={fear ? { phonesNeck: 1 } : { blush: ease(lt, 0, .5), phonesNeck: 1 }} look={fear ? [lerp(.5, -.1, ease(j, .1, .6)), -.7] : [.3, .6]}
           arms={fear ? [undefined, { hand: [122, 310], pose: 'fist', hint: [.3, 1] }] : [{ hand: [-70, 110], pose: 'open_palm', hint: [-1, -.3], behind: true } as any, { hand: [60, 600], pose: 'relaxed' }]} /></g>
       </g>; })()}
   </KShot>; };
@@ -348,8 +381,8 @@ export const TOY_OFF = 1.25; export const TOY_CRACK = 2.95; // срыв голо
 export const MIC = <g transform="rotate(180)"><rect x={-16} y={-40} width={32} height={130} rx={12} fill="#1e1e24" /><rect x={-17} y={-40} width={34} height={14} fill="#c8c8cc" /><circle cy={-66} r={36} fill="#8a8a92" /><circle cy={-66} r={36} fill="none" stroke="#5a5a62" strokeWidth={4} /><path d="M-30,-66 L30,-66 M-22,-88 L22,-88 M-22,-44 L22,-44" stroke="#5a5a62" strokeWidth={3} /><circle cx={-12} cy={-80} r={9} fill="#fff" opacity={.5} /></g>;
 // круглый стол в тойхане (по фото залов): белая скатерть до пола, салаты, фруктовая ваза, соки в пакетах, лимонад, нарезка, лепёшки;
 // стулья в белых чехлах с золотыми бантами
-export const ToyTable: React.FC<{ x: number; y: number; s: number; d: number }> = ({ x, y, s, d }) => <g transform={`translate(${x},${y}) scale(${s})`}>
-  {[-300, -150, 150, 300].map((cx, i) => <g key={i} transform={`translate(${cx},${-40 - Math.abs(cx) * .08})`}><rect x={-46} y={-170} width={92} height={190} rx={18} fill="#f4f0ea" /><path d="M-46,-40 Q0,-20 46,-40" stroke="#e0d8cc" strokeWidth={4} fill="none" />
+export const ToyTable: React.FC<{ x: number; y: number; s: number; d: number; noChairs?: boolean }> = ({ x, y, s, d, noChairs }) => <g transform={`translate(${x},${y}) scale(${s})`}>
+  {!noChairs && [-300, -150, 150, 300].map((cx, i) => <g key={i} transform={`translate(${cx},${-40 - Math.abs(cx) * .08})`}><rect x={-46} y={-170} width={92} height={190} rx={18} fill="#f4f0ea" /><path d="M-46,-40 Q0,-20 46,-40" stroke="#e0d8cc" strokeWidth={4} fill="none" />
     <path d="M-30,-70 Q0,-50 30,-70 L0,-60Z" fill="#e8c060" /><path d="M0,-64 l-22,-20 l0,34z M0,-64 l22,-20 l0,34z" fill="#e8c060" /><circle cx={0} cy={-64} r={7} fill="#c89a3a" /></g>)}
   <ellipse cx={0} cy={0} rx={360} ry={90} fill="#f8f6f2" /><path d="M-360,0 L-370,170 Q0,230 370,170 L360,0 Q0,90 -360,0Z" fill="#eeeae4" />
   {Array.from({ length: 9 }, (_, i) => <line key={i} x1={-300 + i * 75} y1={70} x2={-310 + i * 77} y2={190} stroke="#d8d2c8" strokeWidth={3} />)}

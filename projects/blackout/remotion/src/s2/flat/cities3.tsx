@@ -300,30 +300,66 @@ type Who3 = 'g3' | 'g5' | 'groom' | 'bride' | 'c1';
 // ── БАЙКОНУР 19:49 (разбор §12.4): обратный отсчёт «Три… два… один… Пое—» — тьма (отсылка к «Поехали!»). «Союз» на стартовом
 // столе по фото: светлый корпус, четыре боковых блока с конусами, кабель-мачты и фермы обслуживания, газоотводный лоток, прожекторные мачты.
 export const BK = { B: 1.3, OFF: 2.45, C: 2.75, END: 3.9 };
-const Soyuz: React.FC<{ x: number; y: number; s: number; lit: number }> = ({ x, y, s, lit }) => { const c1 = lit ? '#e8ecf0' : '#2a2e38', c2 = lit ? '#b8c0c8' : '#1a1e28', c3 = lit ? '#8a929c' : '#12151c';
+// 2026-12-18 правка автора «плосковато, бери реальные запуски»: по ночным фото стартов «Союза» с Гагаринского старта —
+// объём градиентами (цилиндр), ферма между 2-й и 3-й ступенью, САС-игла, конусные боковые блоки с рулями, иней на баках,
+// белые струи дренажа кислорода, опорные фермы «тюльпан», газоотводный лоток, прожекторные мачты вдали, степь с горизонтом.
+const BkDefs: React.FC<{ lit: number }> = ({ lit }) => <defs>
+  <linearGradient id="bkCyl" x1="0" x2="1">{(lit ? ['#7a8290', '#dfe4ea', '#ffffff', '#c8ced6', '#5a6270'] : ['#0a0c12', '#2a2e38', '#3a3e48', '#22262e', '#06080c']).map((c, i) => <stop key={i} offset={[0, .3, .45, .7, 1][i]} stopColor={c} />)}</linearGradient>
+  <linearGradient id="bkGrey" x1="0" x2="1">{(lit ? ['#3a3e46', '#8a929c', '#a8b0ba', '#6a727c', '#2a2e36'] : ['#05060a', '#14161c', '#1a1c22', '#101216', '#040508']).map((c, i) => <stop key={i} offset={[0, .3, .45, .7, 1][i]} stopColor={c} />)}</linearGradient>
+  <linearGradient id="bkSky" x1="0" y1="0" x2="0" y2="1">{(lit ? ['#02040e', '#0a1430', '#1a2a4a', '#3a3a50'] : ['#010208', '#03050c', '#05070e', '#07080e']).map((c, i) => <stop key={i} offset={[0, .45, .75, 1][i]} stopColor={c} />)}</linearGradient>
+  <linearGradient id="bkGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={lit ? '#2a2a2e' : '#06070a'} /><stop offset="1" stopColor={lit ? '#0e0e12' : '#020203'} /></linearGradient>
+  <radialGradient id="bkGlow"><stop offset="0" stopColor="#fff2d0" stopOpacity={.5 * lit} /><stop offset="1" stopColor="#fff2d0" stopOpacity={0} /></radialGradient>
+  <filter id="bkBlur"><feGaussianBlur stdDeviation="14" /></filter>
+</defs>;
+const Soyuz: React.FC<{ x: number; y: number; s: number; lit: number; t: number }> = ({ x, y, s, lit, t }) => { const W = 'url(#bkCyl)', G = 'url(#bkGrey)';
   return <g transform={`translate(${x},${y}) scale(${s})`}>
-    {/* обтекатель */}<path d="M-34,-1000 Q-34,-1080 0,-1120 Q34,-1080 34,-1000Z" fill={c1} /><rect x={-36} y={-1000} width={72} height={140} fill={c1} /><rect x={-36} y={-880} width={72} height={10} fill={c3} />
-    {/* третья ступень и центральный блок */}<rect x={-30} y={-860} width={60} height={160} fill={c2} /><rect x={-26} y={-700} width={52} height={40} fill={c3} /><path d="M-26,-660 L-40,-600 L40,-600 L26,-660Z" fill={c2} />
-    <rect x={-40} y={-600} width={80} height={560} fill={c1} /><rect x={-40} y={-600} width={14} height={560} fill="#fff" opacity={lit * .4} />
-    {/* боковые блоки: конус сверху, расширение книзу */}{[-1, 1].map(k => <g key={k}><path d={`M${k * 40},-420 L${k * 70},-120 L${k * 110},-30 L${k * 40},-30Z`} fill={c2} /><path d={`M${k * 40},-420 L${k * 58},-300 L${k * 40},-300Z`} fill={c1} /></g>)}
-    <path d="M-30,-420 L-60,-30 L60,-30 L30,-420Z" fill={c2} opacity={.6} /><rect x={-110} y={-30} width={220} height={20} fill={c3} />
-    {Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${-80 + i * 40},-10 l-12,34 l24,0z`} fill="#1a1a20" />)}</g>; };
+    {/* САС — игла системы спасения и обтекатель */}<rect x={-4} y={-1250} width={8} height={90} fill={G} /><path d="M-14,-1160 L14,-1160 L20,-1110 L-20,-1110Z" fill={G} />
+    <path d="M-20,-1110 L-38,-1010 L-38,-880 L38,-880 L38,-1010 L20,-1110Z" fill={W} /><rect x={-38} y={-960} width={76} height={8} fill={G} opacity={.7} />
+    {/* третья ступень (тёмная) и открытая ферма-переходник */}<rect x={-34} y={-880} width={68} height={150} fill={G} /><rect x={-34} y={-880} width={68} height={6} fill="#000" opacity={.4} />
+    <g>{Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${-34 + i * 13.6},-730 L${-34 + (i + 1) * 13.6},-690 M${-34 + (i + 1) * 13.6},-730 L${-34 + i * 13.6},-690`} stroke={lit ? '#6a7078' : '#16181e'} strokeWidth={3} />)}
+      {lit > 0 && <path d="M-26,-728 L26,-728 L30,-692 L-30,-692Z" fill="#ffcf80" opacity={.25 + .1 * Math.sin(t * 7)} />}</g>
+    {/* центральный блок: шире сверху, сужается к низу (как у «Семёрки»), иней на баке кислорода */}
+    <path d="M-42,-690 L42,-690 L42,-420 L30,-30 L-30,-30 L-42,-420Z" fill={W} />
+    {lit > 0 && <g opacity={.55}>{Array.from({ length: 14 }, (_, i) => <rect key={i} x={-40 + hash(i) * 70} y={-660 + hash(i + 3) * 200} width={4 + hash(i + 7) * 10} height={2} fill="#fff" />)}</g>}
+    {/* боковые блоки: конус сверху, расширяются книзу, тёмный пояс, решётчатые рули */}
+    {[-1, 1].map(k => <g key={k}>
+      <path d={`M${k * 40},-440 Q${k * 52},-410 ${k * 64},-330 L${k * 112},-40 L${k * 40},-40Z`} fill={W} />
+      <path d={`M${k * 44},-360 L${k * 72},-300 L${k * 78},-264 L${k * 42},-264Z`} fill={G} opacity={.85} />
+      <path d={`M${k * 104},-90 L${k * 132},-60 L${k * 132},-40 L${k * 104},-40Z`} fill={G} />
+      <path d={`M${k * 40},-40 L${k * 112},-40 L${k * 104},-12 L${k * 46},-12Z`} fill={G} /></g>)}
+    {/* ближний (фронтальный) блок — даёт объём «пакету» */}<path d="M-26,-430 Q0,-460 26,-430 L52,-40 L-52,-40Z" fill={W} /><path d="M-24,-350 L24,-350 L30,-270 L-30,-270Z" fill={G} opacity={.85} />
+    <path d="M-52,-40 L52,-40 L44,-10 L-44,-10Z" fill={G} />
+    {Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${-88 + i * 44},-10 l-14,30 l28,0z`} fill="#0e0f12" />)}
+    {/* дренаж кислорода: белые струи пара с боков */}
+    {lit > 0 && [[-1, -560], [1, -620], [-1, -300], [1, -250]].map(([k, yy], i) => <g key={i}>{Array.from({ length: 5 }, (_, j) => { const q = (t * .9 + j / 5 + hash(i) * .3) % 1;
+      return <ellipse key={j} cx={k * (50 + q * 170)} cy={yy + q * 260} rx={14 + q * 60} ry={10 + q * 34} fill="#fff" opacity={(1 - q) * .45} filter="url(#bkBlur)" />; })}</g>)}
+  </g>; };
 const Pad: React.FC<{ t: number; lit: number; steam: number }> = ({ t, lit, steam }) => <g>
-  <rect x={-200} y={1380} width={1480} height={600} fill={lit ? '#6a6a70' : '#121318'} /><path d="M200,1380 L880,1380 L1000,1520 L80,1520Z" fill="#000" opacity={.55} />
-  {/* фермы обслуживания и кабель-мачты, отведённые от ракеты */}
-  {[-1, 1].map(k => <g key={k}><path d={`M${540 + k * 120},1380 L${540 + k * 240},560`} stroke={lit ? '#c84a2a' : '#2a1a18'} strokeWidth={24} />{Array.from({ length: 9 }, (_, i) => <line key={i} x1={540 + k * (120 + i * 13)} y1={1380 - i * 91} x2={540 + k * (134 + i * 13)} y2={1380 - (i + 1) * 91} stroke={lit ? '#e8e0d0' : '#1a1a20'} strokeWidth={6} />)}</g>)}
-  {/* пар у основания */}{Array.from({ length: 10 }, (_, i) => { const k = (t * .4 + hash(i)) % 1; return <ellipse key={i} cx={540 + (hash(i + 3) - .5) * 500 + (hash(i + 3) - .5) * k * 300} cy={1360 - k * 200} rx={80 + k * 140} ry={40 + k * 60} fill="#fff" opacity={steam * (1 - k) * .35} style={{ filter: 'blur(10px)' } as any} />; })}
+  {/* степь до горизонта, огни дальних площадок, бетонный стол и газоотводный лоток */}
+  <rect x={-200} y={1090} width={1480} height={900} fill="url(#bkGround)" />
+  {Array.from({ length: 16 }, (_, i) => <circle key={i} cx={hash(i + 40) * 1080} cy={1096 + hash(i + 41) * 14} r={2 + hash(i + 42) * 2} fill={lit ? '#ffd890' : '#000'} opacity={lit ? .7 : 0} />)}
+  <path d="M-200,1380 L1280,1380 L1280,1990 L-200,1990Z" fill={lit ? '#4a4a50' : '#0c0d10'} /><path d="M80,1380 L1000,1380 L1180,1600 L-100,1600Z" fill={lit ? '#5a5a62' : '#0e0f12'} />
+  {Array.from({ length: 7 }, (_, i) => <line key={'sl' + i} x1={-200} y1={1480 + i * i * 12} x2={1280} y2={1480 + i * i * 12} stroke="#000" strokeWidth={3} opacity={.35} />)}{Array.from({ length: 11 }, (_, i) => <line key={'sv' + i} x1={540 + (i - 5) * 90} y1={1460} x2={540 + (i - 5) * 300} y2={1990} stroke="#000" strokeWidth={3} opacity={.3} />)}
+  <path d="M330,1380 L750,1380 L820,1460 L260,1460Z" fill="#000" opacity={.85} /><path d="M330,1380 L750,1380" stroke={lit ? '#8a8a90' : '#18181c'} strokeWidth={8} />
+  {/* кабель-заправочная мачта справа и отведённые фермы обслуживания */}
+  {[-1, 1].map(k => <g key={k}><path d={`M${540 + k * 150},1380 L${540 + k * 250},560`} stroke={lit ? '#a83a22' : '#2a1a18'} strokeWidth={22} />
+    {Array.from({ length: 9 }, (_, i) => <line key={i} x1={540 + k * (150 + i * 11)} y1={1380 - i * 91} x2={540 + k * (162 + i * 11)} y2={1380 - (i + 1) * 91} stroke={lit ? '#d8d0c0' : '#1a1a20'} strokeWidth={5} />)}</g>)}
+  <g><rect x={790} y={380} width={46} height={1000} fill={lit ? '#7a7e86' : '#14161a'} />{Array.from({ length: 20 }, (_, i) => <path key={i} d={`M790,${380 + i * 50} L836,${430 + i * 50} M836,${380 + i * 50} L790,${430 + i * 50}`} stroke={lit ? '#3a3e46' : '#0a0b0e'} strokeWidth={3} />)}
+    <path d="M790,700 Q700,720 640,780" stroke={lit ? '#2a2e36' : '#08090c'} strokeWidth={8} fill="none" />{lit > 0 && <circle cx={813} cy={372} r={8} fill="#ff3020" opacity={.6 + .4 * Math.sin(t * 6)} />}</g>
+  {/* пар у основания */}{Array.from({ length: 12 }, (_, i) => { const k = (t * .4 + hash(i)) % 1; return <ellipse key={i} cx={540 + (hash(i + 3) - .5) * 520 + (hash(i + 3) - .5) * k * 320} cy={1380 - k * 220} rx={80 + k * 150} ry={40 + k * 60} fill="#fff" opacity={steam * (1 - k) * (lit ? .38 : .12)} filter="url(#bkBlur)" />; })}
 </g>;
-const Floods: React.FC<{ on: number }> = ({ on }) => <g>{[[90, 620], [990, 620]].map(([x, y], i) => <g key={i}><line x1={x} y1={y} x2={x} y2={1400} stroke="#2a2a30" strokeWidth={14} /><rect x={x - 50} y={y - 30} width={100} height={60} fill={on ? '#fff8e0' : '#1a1a20'} />
-  {on > 0 && <path d={`M${x},${y} L${540 + (i ? -1 : 1) * 40},400 L${540 + (i ? -1 : 1) * 40},1380Z`} fill="#fff6d8" opacity={.12 * on} style={{ mixBlendMode: 'screen' } as any} />}</g>)}</g>;
+const Floods: React.FC<{ on: number }> = ({ on }) => <g>{[[70, 560, 1], [1010, 560, -1], [230, 980, 1], [900, 990, -1]].map(([x, y, d], i) => <g key={i} opacity={i > 1 ? .7 : 1}>
+  <line x1={x} y1={y} x2={x} y2={i > 1 ? 1100 : 1400} stroke={on ? '#3a3a40' : '#121216'} strokeWidth={i > 1 ? 6 : 14} />
+  {Array.from({ length: 3 }, (_, j) => <circle key={j} cx={x - 30 + j * 30} cy={y - 10} r={i > 1 ? 8 : 16} fill={on ? '#fffbe8' : '#18181c'} />)}
+  {on > 0 && <path d={`M${x},${y} L${540 - d * 60},420 L${540 - d * 60},1380Z`} fill="#fff6d8" opacity={(i > 1 ? .06 : .1) * on} style={{ mixBlendMode: 'screen' } as any} />}</g>)}</g>;
 export const KzBaik: React.FC<ShotP> = ({ t }) => { const c = BK; const lit = t < c.OFF ? 1 : 0; const sh = t < c.B ? 'A' : t < c.C ? 'B' : 'C';
   const stars = <g>{Array.from({ length: 90 }, (_, i) => <circle key={i} cx={hash(i) * 1080} cy={hash(i + 99) * 1200} r={1 + hash(i + 5) * 2.4} fill="#fff" opacity={(lit ? .35 : .9) * (.5 + .5 * Math.sin(t * 3 + i))} />)}</g>;
   const digits = t < c.B ? 3 : t < c.B + .45 ? 2 : t < c.OFF - .25 ? 1 : 0;
   return <KShot t={t} id={'baik' + sh} hh={sh === 'B' ? 1.2 : .6}>
     {(sh === 'A' || sh === 'C') && <g transform={`translate(540,1100) scale(${sh === 'A' ? 1 + t * .03 : 1.06 + (t - c.C) * .02}) translate(-540,-1100)`}>
-      <rect width={1080} height={1920} fill={lit ? '#0a1230' : '#03040a'} />{stars}<rect x={0} y={900} width={1080} height={500} fill={lit ? '#1a2a50' : '#05060c'} opacity={.6} />
-      <Floods on={lit} /><Pad t={t} lit={lit} steam={1} /><Soyuz x={540} y={1380} s={.82} lit={lit} />
-      {lit > 0 && <ellipse cx={540} cy={900} rx={260} ry={620} fill="#fff6d8" opacity={.1} style={{ filter: 'blur(40px)' } as any} />}
+      <BkDefs lit={lit} /><rect width={1080} height={1920} fill="url(#bkSky)" />{stars}
+      <Floods on={lit} /><Pad t={t} lit={lit} steam={1} /><Soyuz x={540} y={1420} s={1.02} lit={lit} t={t} />
+      {lit > 0 && <ellipse cx={540} cy={900} rx={300} ry={640} fill="url(#bkGlow)" />}
       {sh === 'C' && <circle cx={180} cy={300} r={60} fill="#e8ecf4" opacity={.9} />}</g>}
     {sh === 'B' && <g>{/* пультовая: оператор в гарнитуре, экраны и табло отсчёта */}
       <rect width={1080} height={1920} fill={lit ? '#1a2230' : '#020306'} />
