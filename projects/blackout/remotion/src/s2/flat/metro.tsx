@@ -104,7 +104,7 @@ export const Metro4: React.FC<ShotP> = ({ t, T }) => { const BR = 2.2; const br 
 // ── 2. РЕАКЦИИ КРУПНО (по 0,5 с): бабушка хватается за стойку, у девушки падает телефон, мужик проснулся, Нурсултан ──
 const CarBG: React.FC<{ t: number; L?: number; pan: number }> = ({ t, L = 1, pan }) => <g style={{ filter: 'blur(10px)' }} transform={`translate(${-pan},${-300}) scale(1.6)`}><Car t={t} L={L} sp={.1} lurch={.6} /><Passengers t={t} L={L} lurch={.6} /></g>;
 const R: [Who, any, [number, number], number][] = [['babu', 'shock', [.5, -.1], 300], ['g2', 'shock', [-.3, .4], 600], ['dad', 'worried', [.4, -.2], 200], ['alish', 'tense', [-.25, -.15], 450]];
-export const MReact: React.FC<ShotP> = ({ t }) => { const i = Math.min(3, Math.floor(t / .5)); const k = t - i * .5; const [w, e, lk, pan] = R[i]; const [sx, sy] = shake(k, 0, .4, 12 - i * 2);
+export const MReact: React.FC<ShotP> = ({ t }) => { const i = Math.min(3, Math.floor(t / .37)); const k = t - i * .37; /* 2026-12-18: план короче (1,1 с) */ const [w, e, lk, pan] = R[i]; const [sx, sy] = shake(k, 0, .4, 12 - i * 2);
   const last = i === 3; const kk = last ? t - 1.5 : k;
   return <Box t={t} id={'mr' + i} sh={[sx, sy]} hh={5}><CarBG t={t} pan={pan} />
     <g transform={`translate(540,900) scale(${1 + .08 * ease(kk, 0, last ? .5 : .5)}) translate(-540,-900)`}>

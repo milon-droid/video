@@ -50,18 +50,15 @@ export const Stairs4: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handhel
 // ── СОСЕДИ: тот же 4-й этаж; щиток, искривший в глазке с.1, ещё дымится. Из 47-й выходит сосед со свечой, соседка сверху — с телефоном ──
 // 2026-12-18 автор: «соседа и соседку убери… показать, как щиток искрит в то время как они спускаются» — щиток крупно, искры дважды,
 // по стене проходят лучи фонарей и тени уходящих вниз ребят
-export const Neigh: React.FC<ShotP> = ({ t }) => { const [hx, hy] = handheld(t, 3, 'ng'); const zk = .35 * ease(t, .9, 2.6);
+export const Neigh: React.FC<ShotP> = ({ t }) => { const [hx, hy] = handheld(t, 3, 'ng'); const zk = .35 * ease(t, .1, 1.3); // 2026-12-18 автор: щиток — короткая деталь без озвучки
   const c: Cam = { x: lerp(150, 60, zk), y: -150, z: lerp(150, 40, zk) + t * 8, f: 650, cy: 980 };
-  const SP = [.5, 1.7]; const sk = Math.max(...SP.map(a => t > a && t < a + .4 ? 1 - (t - a) / .4 : 0));
+  const SP = [.25, .85]; const sk = Math.max(...SP.map(a => t > a && t < a + .4 ? 1 - (t - a) / .4 : 0));
   const L: Light[] = [{ X: 60, Y: -120, Z: 120, r: 380, k: 1.1, warm: true }, { X: 150, Y: -150, Z: 230, r: 200, k: .9 * (sk ? 1 + sk : .35) }];
   const p = P(c); const q = p(158, -160, 261);
   return <AbsoluteFill><Frame2 bg="#000" id="ng"><g transform={`translate(${hx},${hy})`}><LandingSet c={c} L={L} t={t} neighbor={0} />
-    {sk > 0 && <g>{Array.from({ length: 12 }, (_, i) => { const an = i * 2.4 + hash(i + (t > 1.7 ? 7 : 0)) * .8, r = (1 - sk) * 260 * q[2] / 5 + 20; return <line key={i} x1={q[0]} y1={q[1]} x2={q[0] + Math.cos(an) * r} y2={q[1] + Math.sin(an) * r} stroke="#fff1b0" strokeWidth={5} opacity={sk} />; })}
+    {sk > 0 && <g>{Array.from({ length: 12 }, (_, i) => { const an = i * 2.4 + hash(i + (t > .85 ? 7 : 0)) * .8, r = (1 - sk) * 260 * q[2] / 5 + 20; return <line key={i} x1={q[0]} y1={q[1]} x2={q[0] + Math.cos(an) * r} y2={q[1] + Math.sin(an) * r} stroke="#fff1b0" strokeWidth={5} opacity={sk} />; })}
       <circle cx={q[0]} cy={q[1]} r={90 * sk + 20} fill="#fff6d0" opacity={.8 * sk} style={{ filter: 'blur(18px)' }} /></g>}
-    {/* ребята проходят мимо и уходят вниз: лучи фонарей скользят по стене, тени плеч проплывают слева направо и опускаются */}
-    {[0, .55, 1.1, 1.6].map((d, i) => { const k = clamp((t - d) / 1.3); if (k <= 0 || k >= 1) return null; const x = lerp(-150, 1250, k), y = 1300 + k * 260;
-      return <g key={i}><ellipse cx={x} cy={y} rx={230} ry={420} fill="#000" opacity={.55 * Math.sin(k * Math.PI)} style={{ filter: 'blur(30px)' }} />
-        <path d={`M${x + 140},${y - 250} L${x + 760},${y - 650} L${x + 820},${y - 360}Z`} fill="#fff4dc" opacity={.09 * Math.sin(k * Math.PI)} style={{ filter: 'blur(12px)' }} /></g>; })}
+    {/* тени ребят на стене убраны (2026-12-18: деталь щитка, ребята — в следующем кадре) */}
   </g></Frame2></AbsoluteFill>; };
 
 // ── v18 СПУСК (2026-12-15: «бери кадр по-другому: видны деревянные ноги и что они не спускаются»; «тёмная часть дома непонятна»):

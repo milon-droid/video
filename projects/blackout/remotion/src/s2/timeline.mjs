@@ -97,23 +97,23 @@ export const SPEC = [
     [[0, 'jet', .6, { dur: REC_B[1] + .4, peak: .35 }], [REC_B[1], 'digital-static', .25], [REC_B[2], 'powerdown', .35], [REC_B[3], 'phone-vibrate-table', .3], [REC_B[4], 'zap', .25], [REC_B[4] + .35, 'knock', .5], [REC_B[4] + .7, 'knock', .5]], { clock: null, jump: 'РАНЕЕ В «БЛЭКАУТЕ»' }],
   ['knock', 1.25, [], [[.05, 'knock', .9], [.45, 'knock', .9], [.85, 'knock', .9]], { clock: '20:05', net: 0 }],
   ['title', 2.1, [], [[0, 'unlock', .55], [.35, 'creak', .65], [0, 'hum50', .2, { dur: 1.5 }], [1.4, 'impact-deep-hard', .45], [1.45, 'cinematic-thunder-big', .2]], { clock: null }],
-  ['door', 2.2, [['h2', .35]], [[0, 'breath', .6, { dur: 2.8 }], [.05, 'creak', .25]], { clock: '20:05', net: 0 , dark: 0.55}],
-  ['tag', 3.4, [['n0', .25], ['d1', AF('n0', .15)]], [[.3, 'foley-paper-touch', .5], [.35, 'whoosh-fast-soft', .25]], { clock: '20:05', net: 0 , dark: 0.5}],
-  ['gloves', 3.8, [['n0b', .15]], [[0, 'zip', .5], [.15, 'foley-fabric-slide', .35], [.9, 'foley-fabric-touch', .3], [2.85, 'foley-paper-touch', .45]], { clock: '20:05', net: 0 , capTop: 1780, dark: 0.35}], // 2026-12-18: сумка битком (Ex.BagFull), в конце — купон в кармане
-  ['metro', 3.2, [['al1', .2]], [[0, 'train', .6, { dur: 3.6 }], [2.2, 'brake', .8], [2.5, 'impact-heavy-hard', .35]], { clock: '20:03', net: 0, flash: 1 }],
-  ['mreact', 1.6, [], [[0, 'brake', .6, { off: .6 }], [.05, 'foley-fabric-slide', .5], [.5, 'click-tap-firm', .4], [1.0, 'foley-fabric-touch', .4]], { clock: '20:03', net: 0, flash: 1 }],
-  ['mdark', 2.8, [['al2', .35]], [[.05, 'powerdown', .15], [.9, 'murmur', .15, { dur: 1.8 }]], { clock: '20:03', net: 0, flash: 1 , capTop: 1120}],
-  ['tunnel', 3.0, [['al3', .2], ['n1', AF('al3', .25)]], [[0, 'drip', .4, { dur: 3.2 }], [.1, 'steps', .5, { dur: 3.2 }], [.6, 'murmur', .2, { dur: 2.2 }]], { clock: '20:04', net: 0, flash: 1 , dark: 0.4}],
-  ['lie', 2.2, [['a5', .15]], [[0, 'time-clock', .55, { dur: 2.2 }], [.1, 'watchTap', .4]], { clock: '20:05', net: 0 , dark: 0.3}],
-  ['think', 1.5, [['n2', .1]], [[0, 'bsb-heartbeat-fast', .3, { dur: 1.8 }]], { clock: '20:05', net: 0 , dark: 0.45}],
+  ['door', 1.9, [['h2', .2]], [[0, 'breath', .6, { dur: 2.8 }], [.05, 'creak', .25]], { clock: '20:05', net: 0 , dark: 0.55}],
+  ['tag', 3.2, [['n0', .1], ['d1', AF('n0', .1)]], [[.3, 'foley-paper-touch', .5], [.35, 'whoosh-fast-soft', .25]], { clock: '20:05', net: 0 , dark: 0.5}],
+  ['gloves', 3.4, [['n0b', .1]], [[0, 'zip', .5], [.15, 'foley-fabric-slide', .35], [.9, 'foley-fabric-touch', .3], [2.85, 'foley-paper-touch', .45]], { clock: '20:05', net: 0 , capTop: 1780, dark: 0.35}], // 2026-12-18: сумка битком (Ex.BagFull), в конце — купон в кармане
+  ['metro', 3.1, [['al1', .1]], [[0, 'train', .6, { dur: 3.6 }], [2.2, 'brake', .8], [2.5, 'impact-heavy-hard', .35]], { clock: '20:03', net: 0, flash: 1 }],
+  ['mreact', 1.1, [], [[0, 'brake', .6, { off: .6 }], [.05, 'foley-fabric-slide', .5], [.37, 'click-tap-firm', .4], [.75, 'foley-fabric-touch', .4]], { clock: '20:03', net: 0, flash: 1 }],
+  ['mdark', 2.2, [['al2', .15]], [[.05, 'powerdown', .15], [.9, 'murmur', .15, { dur: 1.8 }]], { clock: '20:03', net: 0, flash: 1 , capTop: 1120}],
+  ['tunnel', 3.0, [['al3', .1], ['n1', AF('al3', .12)]], [[0, 'drip', .4, { dur: 3.2 }], [.1, 'steps', .5, { dur: 3.2 }], [.6, 'murmur', .2, { dur: 2.2 }]], { clock: '20:04', net: 0, flash: 1 , dark: 0.4}],
+  ['lie', 2.2, [['a5', .1]], [[0, 'time-clock', .55, { dur: 2.2 }], [.1, 'watchTap', .4]], { clock: '20:05', net: 0 , dark: 0.3}],
+  ['think', 1.5, [['n2', .5]], [[0, 'bsb-heartbeat-fast', .3, { dur: 1.8 }]], { clock: '20:05', net: 0 , dark: 0.45}],
   // 2026-12-18 автор: «слишком быстро застегнул куртку — убрать, глаза отвёл хватает»
   ['decide', 2.0, [['d4', .15], ['b1', AF('d4', .08)], ['d7', AF('b1', .08)], ['al6', AF('d7', .1)]], [[.1, 'foley-fabric-slide', .5], [2.3, 'foley-fabric-slide', .4]], { clock: '20:07', net: 0 , dark: 0.45}],
   // 2026-12-18 автор: вместо «Апа, ну возьми» — журнал звонков Беки интерфейсом: «Мама (9)» красным без ответа, его «Мама (5)» после отключения;
   // фонарик не показываем — только щелчок
-  ['prep', 2.6, [['nb1', .25]], [[.05, 'flash', .55], [.35, 'click-tap-firm', .35], [.9, 'click-tap-firm', .35], [1.25, 'beep', .4, { dur: .35 }], [1.75, 'beep', .4, { dur: .35 }]], { clock: '20:07', net: 0, capTop: 1735 }],
+  ['prep', 2.3, [['nb1', .15]], [[.05, 'flash', .55], [.35, 'click-tap-firm', .35], [.9, 'click-tap-firm', .35], [1.25, 'beep', .4, { dur: .35 }], [1.75, 'beep', .4, { dur: .35 }]], { clock: '20:07', net: 0, capTop: 1735 }],
   // соседи убраны (автор): щиток искрит, пока они спускаются
-  ['neigh', 2.6, [['n5s', .15]], [[0, 'steps', .55, { dur: 2.8 }], [0, 'crackle', .18, { dur: 2.6 }], [.1, 'hiss', .12, { dur: 2.4 }], [.5, 'spark', .55], [.52, 'zap', .3], [1.7, 'spark', .4], [1.72, 'zap', .2]], { clock: '20:08', net: 0 , dark: 0.35}],
-  ['stairs', 3.0, [['n4', .15]], [[0, 'steps', .7, { dur: 3.2 }], [.3, 'spark', .25]], { clock: '20:08', net: 0 , dark: 0.45}],
+  ['neigh', 1.3, [], [[0, 'crackle', .18, { dur: 1.3 }], [.1, 'hiss', .12, { dur: 1.2 }], [.25, 'spark', .55], [.27, 'zap', .3], [.85, 'spark', .4], [.87, 'zap', .2]], { clock: '20:08', net: 0 , dark: 0.35}], // 2026-12-18 автор: без озвучки, просто деталь
+  ['stairs', 3.0, [['n4', .1]], [[0, 'steps', .7, { dur: 3.2 }], [.3, 'spark', .25]], { clock: '20:08', net: 0 , dark: 0.45}],
   // v24 (2026-12-16, пользователь): сразу общий у Балуана Шолака — наши заходят и оглядываются → люди в беде крупно через спину героев →
   // автобус ближе → салон: заплатить нельзя (нет связи) → «по всему Казахстану»
   ['street', 3.0, [], [[0, 'crowd3', .5, { dur: 3.2 }], [.1, 'steps', .4, { dur: 2.2 }], [.2, 'murmur', .45, { dur: 3 }], [1.4, 'horn', .2, { dur: .5 }]], { clock: '20:10', net: 0 }],
