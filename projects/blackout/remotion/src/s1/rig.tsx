@@ -356,6 +356,7 @@ const DiasHair: React.FC<{ lt: LT; o: number; c: string; hl: string; back?: bool
     {strands([[-60, -104, -40, -166, 6], [-30, -108, -6, -170, 6], [0, -110, 26, -170, 6], [30, -108, 60, -160, 6], [60, -98, 86, -140, 6]], hl, 4)}<path d={`M${-40 + o * .4},-108 Q${-50 + o * .4},-140 ${-44 + o * .4},-160`} stroke={lt.sh(c)} strokeWidth={5} fill="none" /></g>;
 };
 
+const WHOLOG = !!(getInputProps() as any).wholog; const WHOSEEN = new Set<string>(); // учёт: кто реально в кадре (scripts, 2026-12-18)
 // ── волосы: задняя масса и передние пряди с бликом ──
 const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string; hv?: number; dbh?: string }> = ({ who, lt: lt0, hx, back, uid, hv = 0, dbh }) => {
   // v16: «будто выпали волосы» — в темноте свет не высветляет тёмные волосы до серого
@@ -449,7 +450,7 @@ export type BodyRig = { hip: [number, number]; neck: [number, number]; lat: [num
   /** тень у ног [x, y, rx] — при движениях из записей (char/motion.ts), чтобы герой не «висел» */ shadow?: [number, number, number]; over?: { legs?: boolean[]; arms?: boolean[] } };
 export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: number; expr?: Expr; talk?: boolean; hx?: number; tilt?: number; look?: [number, number];
   L?: Light; arms?: [ArmT?, ArmT?]; seed?: number; glare?: string; lean?: number; outfit?: 'jacket' | 'base'; noBody?: boolean; rimId?: string; pose?: 'stand' | 'sit' | 'crouch'; hv?: number; dbh?: string; bs?: BS; rig?: BodyRig; backView?: boolean; folds?: number; flare?: number }> =
-  ({ who, x, y, s = 1, t, expr, talk, hx = 0, tilt = 0, look, L = {}, arms = [], seed = 1, glare, lean = 0, outfit = 'base', noBody, rimId = 'rimLit', pose = 'stand', hv = DIAS_HV, dbh, bs, rig, backView, folds: F = 1, flare }) => { const SH = false; /* 2026-12-18: слепок с фото отклонён автором («не наш стиль»); выбран рисованный вариант 2 */ const FL = flare ?? F; const HEM = 590 - 60 * (1 - Math.min(1, FL)); /* без flare сидя кофта кончается у пояса — колени и бёдра в брюках (с.2 «верхняя одежда на ноги лезет») */ /* flare — расширение низа кофты сидя (0 = как стоя), folds — складки */
+  ({ who, x, y, s = 1, t, expr, talk, hx = 0, tilt = 0, look, L = {}, arms = [], seed = 1, glare, lean = 0, outfit = 'base', noBody, rimId = 'rimLit', pose = 'stand', hv = DIAS_HV, dbh, bs, rig, backView, folds: F = 1, flare }) => { if (WHOLOG && !WHOSEEN.has(who)) { WHOSEEN.add(who); console.log('WHO:' + who); } const SH = false; /* 2026-12-18: слепок с фото отклонён автором («не наш стиль»); выбран рисованный вариант 2 */ const FL = flare ?? F; const HEM = 590 - 60 * (1 - Math.min(1, FL)); /* без flare сидя кофта кончается у пояса — колени и бёдра в брюках (с.2 «верхняя одежда на ноги лезет») */ /* flare — расширение низа кофты сидя (0 = как стоя), folds — складки */
   const pref = useRef<SVGGElement>(null);
   useEffect(() => { if (!PROBE || !pref.current) return; const sw0 = LOOKS[who].sw; // framecheck: где человек, есть ли тень, какая поза рук
     const sig = [0, 1].map(i => { const A = arms[i]; const sx = i ? 1 : -1; if (!A) return 'default'; const hx0 = A.hand[0] - (rig ? rig.neck[0] : 0) - sx * sw0 * .84, hy0 = A.hand[1] - (rig ? rig.neck[1] + 18 : 178);
