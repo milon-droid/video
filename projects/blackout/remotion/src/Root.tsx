@@ -2,7 +2,7 @@ import { TagVar, TagVar2 } from './s2/flat/open';
 import React from "react";
 import { Composition, Still } from "remotion";
 import { PhA, PhB, PhD } from "./s2/PhonesTest";
-import { FaceSheet, SherTest } from "./s2/FaceSheet";
+import { FaceSheet, SherTest, FaceGroups } from "./s2/FaceSheet";
 import { Ep1Native } from "./ep1/Ep1";
 import { CharTest } from "./CharTest";
 import { EmoTest, EMO_FRAMES } from "./s1/EmoTest";
@@ -66,6 +66,7 @@ export const RemotionRoot: React.FC = () => (<>
   <Composition id="PhA" component={PhA} durationInFrames={40} fps={30} width={1080} height={1920} />
   <Composition id="PhB" component={PhB} durationInFrames={40} fps={30} width={1080} height={1920} />
   <Composition id="SherTest" component={SherTest} durationInFrames={1} fps={30} width={1080} height={1920} />
+  <Composition id="FaceGroups" component={FaceGroups} durationInFrames={1} fps={30} width={1080} height={1920} />
   <Composition id="FaceSheet" component={FaceSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
   <Composition id="PhD" component={PhD} durationInFrames={40} fps={30} width={1080} height={1920} />
   <Composition id="S2" component={S2} durationInFrames={S2_FRAMES} fps={30} width={1080} height={1920} />
