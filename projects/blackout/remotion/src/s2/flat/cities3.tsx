@@ -26,7 +26,7 @@ export const PalmPay: React.FC<{ x: number; y: number; s: number; st: PayState; 
     <g opacity={lit}><rect x={-W / 2 + 19} y={-H / 2 + 17} width={94} height={H - 34} rx={8} fill={st === 'ok' ? '#effaf0' : '#fafafa'} />
       {st === 'idle' && <g><path d="M-82,-30 q0,-22 10,-22 q8,0 8,16 l0,-24 q0,-10 8,-10 q8,0 8,10 l0,20 l0,-26 q0,-10 8,-10 q8,0 8,10 l0,28 l0,-18 q0,-9 8,-9 q8,0 8,9 l0,40 q0,26 -26,26 l-12,0 q-16,0 -26,-18Z" transform="translate(-84,-14) scale(.6) translate(54,20)" fill="none" stroke={RED} strokeWidth={5} />
         <text x={-W / 2 + 66} y={52} textAnchor="middle" fontFamily="Int" fontWeight={700} fontSize={13} fill="#222">Поднесите</text><text x={-W / 2 + 66} y={68} textAnchor="middle" fontFamily="Int" fontWeight={700} fontSize={13} fill="#222">ладонь</text></g>}
-      {(st === 'sum' || st === 'scan') && <g><text x={-W / 2 + 66} y={-40} textAnchor="middle" fontFamily="Int" fontWeight={600} fontSize={11} fill="#666">{item}</text>
+      {(st === 'sum' || st === 'scan') && <g>{/* 2026-12-18: название в две строки — не вылезает за экран */}{item.split(' ').reduce((L: string[], w) => { const l = L[L.length - 1]; if (l && (l + ' ' + w).length <= 9) L[L.length - 1] = l + ' ' + w; else L.push(w); return L; }, []).map((l, i) => <text key={i} x={-W / 2 + 66} y={-52 + i * 14} textAnchor="middle" fontFamily="Int" fontWeight={600} fontSize={12} fill="#666">{l}</text>)}
         <text x={-W / 2 + 66} y={0} textAnchor="middle" fontFamily="Int" fontWeight={900} fontSize={34} fill="#111">{sum}</text>
         <text x={-W / 2 + 66} y={44} textAnchor="middle" fontFamily="Int" fontWeight={700} fontSize={12} fill={st === 'scan' ? RED : '#444'}>{st === 'scan' ? 'Сканирование…' : 'Поднесите ладонь'}</text>
         {st === 'scan' && <rect x={-W / 2 + 30} y={56} width={72 * clamp(scan)} height={6} rx={3} fill={RED} />}</g>}
@@ -134,7 +134,6 @@ const Counter: React.FC<{ t: number; L: number; n: number; st: PayState; scan: n
   <rect x={0} y={1240} width={1080} height={40} fill="#c8b8a0" /><rect x={0} y={1240} width={1080} height={8} fill="#fff" opacity={.4} />
   <g transform="translate(170,1240)"><rect x={-110} y={-40} width={220} height={40} rx={8} fill="#d8dce0" /><rect x={-90} y={-58} width={180} height={18} rx={6} fill="#b8bcc0" /><rect x={-60} y={-30} width={70} height={20} fill="#1a2a1a" /><text x={-25} y={-15} textAnchor="middle" fontFamily="JBM" fontSize={16} fill="#5aff7a" opacity={L}>0.000</text></g>
   <CounterPhone x={200} y={1090} s={.5} n={n} rot={-10} glow={1} pulse={pulse} />
-  <PalmPay x={720} y={1150} s={.62} st={st} t={t} on={on} scan={scan} />
   {/* купленные резинки — кучка у аппарата */}{Array.from({ length: 9 + bought }, (_, i) => <Tie key={'b' + i} x={540 + (hash(i + 5) - .5) * 120} y={1232 - hash(i + 9) * 14 - (i > 8 ? 6 : 0)} c={TIE_C[i % 8]} r={13} rot={hash(i) * 180} />)}
   {/* карточка на стойке: «Резинки для волос 30 ₸», резинки рядами */}
   <g transform="translate(880,860)"><rect x={-4} y={0} width={8} height={380} fill="#8a8a8a" /><rect x={-26} y={-6} width={52} height={10} rx={4} fill="#aaa" />
@@ -143,11 +142,13 @@ const Counter: React.FC<{ t: number; L: number; n: number; st: PayState; scan: n
     {Array.from({ length: 20 }, (_, i) => i < ties ? <Tie key={i} x={-60 + (i % 5) * 30} y={72 + Math.floor(i / 5) * 46} c={TIE_C[i % 8]} r={12} /> : <circle key={i} cx={-60 + (i % 5) * 30} cy={72 + Math.floor(i / 5) * 46} r={3} fill="#bbb" />)}</g>
   {/* «+1» от аппарата к телефону */}{plus >= 0 && plus <= 1 && (() => { const x = lerp(700, 220, plus), y = lerp(1040, 960, plus) - Math.sin(plus * Math.PI) * 160;
     return <g transform={`translate(${x},${y}) scale(${1 + Math.sin(plus * Math.PI) * .3})`} opacity={plus < .85 ? 1 : (1 - plus) / .15}><circle r={46} fill="#2bb24c" /><text y={15} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={42} fill="#fff">+1</text></g>; })()}
+  {/* 2026-12-18 автор: «каспи алақан наперёд» — аппарат поверх карточки с резинками */}
+  <PalmPay x={720} y={1150} s={.62} st={st} t={t} on={on} scan={scan} />
 </g>;
 
 // ── ПАВЛОДАР (2026-12-18 по правкам автора): без бумаги и без покупателя; продавец сам платит ладонью за резинки и «накручивает»
 // счётчик: каждый раз видно «+1» на телефоне. Третья оплата — на общем плане, свет гаснет под ладонью; потом его лицо крупно.
-export const SH = { A: 0, B: 1.0, C: 1.6, D: 2.6, F: 3.6, G: 4.35, H: 4.9, END: 6.9 };
+export const SH = { A: 0, B: 1.0, C: 1.6, D: 2.6, F: 3.6, G: 4.35, H: 4.9, END: 6.2 }; // 2026-12-18: кат на 0:35 части (без «Миллион…»)
 export const SHOP2_OFF = SH.G; // когда свет гаснет (для мини-карты)
 export const KzShop2: React.FC<ShotP> = ({ t }) => { const c = SH;
   const P1 = c.C + .65, P2 = c.D + .55; // моменты оплаты (ладонь у сканера)
@@ -172,7 +173,7 @@ export const KzShop2: React.FC<ShotP> = ({ t }) => { const c = SH;
     {(sh === 'A' || sh === 'C') && (() => { const z = sh === 'A' ? lerp(1, 1.05, t / c.B) : 1.1 + (t - c.C) * .015; const fx = 540, fy = 1000;
       return <g transform={`translate(${fx},${fy}) scale(${z}) translate(${-fx},${-fy})`}>
         <ShopSet t={t} L={L} pu={0} fanA={fanA} />{seller(arms, expr, look)}<Counter t={t} L={L} n={n} st={st} scan={scan} on={on} ties={ties} pulse={pulse} bought={bought} plus={plus} />
-        {sh === 'C' && <g><defs><clipPath id="shHand"><rect x={745} y={820} width={335} height={262} /></clipPath></defs><g clipPath="url(#shHand)">{seller(arms, expr, look)}</g></g>}
+        {sh === 'C' && <g><defs><clipPath id="shHand"><rect x={745} y={820} width={335} height={350} /></clipPath></defs><g clipPath="url(#shHand)">{seller(arms, expr, look)}</g></g>}
         {L < 1 && <rect x={-200} y={-200} width={1480} height={2400} fill="#04050a" opacity={.78 * (1 - L)} />}
         {L < 1 && <g><circle cx={200} cy={1090} r={190} fill="#cfe0ff" opacity={.16} style={{ filter: 'blur(30px)', mixBlendMode: 'screen' } as any} /><CounterPhone x={200} y={1090} s={.5} n={n} rot={-10} glow={1} pulse={pulse} /></g>}
       </g>; })()}
@@ -404,11 +405,9 @@ const ControlRoom: React.FC<{ t: number; lit: number; digits: number }> = ({ t, 
     <g transform="translate(540,540)"><rect x={-200} y={-58} width={400} height={104} rx={8} fill="#060607" stroke="#2a3038" strokeWidth={2} />
       <text x={0} y={-30} textAnchor="middle" fontFamily="JBM" fontWeight={700} fontSize={14} fill={lit ? '#ff9a8a' : '#140808'}>ОТСЧЁТ ДО КОНТАКТА ПОДЪЁМА</text>
       <text x={0} y={34} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={66} fill={lit ? '#ff3a2a' : '#1a0a0a'}>{`T−00:0${digits}`}</text></g>
-    {/* ряды пультов в глубине с людьми (силуэты, свет мониторов на лицах) */}
+    {/* ряды пультов в глубине — без людей (автор 2026-12-18: «люди на заднем не нужны») */}
     {[[VY + 40, .55, 7], [VY + 150, .78, 5]].map(([y, sc, n], r) => <g key={r}>{Array.from({ length: n }, (_, i) => { const x = 540 + (i - (n - 1) / 2) * 300 * sc;
       return <g key={i} transform={`translate(${x},${y}) scale(${sc})`}>
-        <ellipse cx={0} cy={-120} rx={34} ry={40} fill="#0e1218" /><path d="M-70,-20 Q-70,-80 0,-84 Q70,-80 70,-20Z" fill="#141a22" />
-        {lit > 0 && <ellipse cx={0} cy={-120} rx={34} ry={40} fill="#4a8ac8" opacity={.18} />}
         <rect x={-130} y={-60} width={110} height={70} rx={4} fill="#0a0c10" /><rect x={20} y={-60} width={110} height={70} rx={4} fill="#0a0c10" />
         <g opacity={lit}><rect x={-124} y={-54} width={98} height={58} fill={i % 2 ? '#0a2a44' : '#0a3a2a'} /><rect x={26} y={-54} width={98} height={58} fill={i % 2 ? '#0a3a2a' : '#0a2a44'} />
           {[0, 1, 2].map(k => <g key={k}><text x={-118} y={-38 + k * 17} fontFamily="JBM" fontSize={11} fill="#9fe8c0">{['ДАВЛ 2.4', 'Т −182', 'НОРМА'][k]}</text><text x={32} y={-38 + k * 17} fontFamily="JBM" fontSize={11} fill="#9fd4ff">{['КАН 3', 'ОК', 'СВЯЗЬ'][k]}</text></g>)}</g>

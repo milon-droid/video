@@ -118,12 +118,12 @@ export const SPEC = [
   ['kzW', 1.6, [], [[0, 'digital-static', .5], [.6, 'digital-static', .45], [1.1, 'digital-corrupt', .35]], { clock: '19:46', net: 0, city: 'ЗАПАД' }],
   // 2026-12-17 Туркестан v2 (§12.1): тойхана по фото залов 2026; фонограмма тянется вниз на отключении — НАСТОЯЩИЙ звук даст автор (assets/music/u-toy.*), пока заглушка
   ['kzBaik', 3.9, [['bk1', .25], ['bk2', 1.4]], [[0, 'whoosh-fast-soft', .2], [0, 'wind', .25, { dur: 2.4 }], [0, 'hiss', .12, { dur: 2.4 }], [2.45, 'click-latch-firm', .8], [2.46, 'powerdown', .55], [2.75, 'wind', .3, { dur: 1.2 }]], { clock: '19:49', net: 0, city: 'БАЙКОНУР' }],
-  ['kzTur', 8.6, [], [[0, 'whoosh-fast-soft', .2], [0, 'bajaPre', 1.0], [4.05, 'click-latch-firm', .7], [4.06, 'powerdown', .4], [4.05, 'bajaPost', 1.15, { dur: 4.55, fout: .3 }], [6.45, 'murmur', .22, { dur: 2.1 }]], { clock: '19:51', net: 0, city: 'ШЫМКЕНТ', capTop: 1560 }], // 2026-12-18: сцена + стойка + колонки, звук «БАЖА — Айыптама мені» (запись автора), без асабы
+  ['kzTur', 7.9, [], [[0, 'whoosh-fast-soft', .2], [0, 'bajaPre', 1.0], [4.05, 'click-latch-firm', .7], [4.06, 'powerdown', .4], [4.05, 'bajaPost', 1.15, { dur: 3.85, fout: .3 }], [5.75, 'murmur', .22, { dur: 2.1 }]], { clock: '19:51', net: 0, city: 'ШЫМКЕНТ', capTop: 1560 }], // 2026-12-18: сцена + стойка + колонки, звук «БАЖА — Айыптама мені» (запись автора), без асабы
   // 2026-12-17 Шымкент v2 (§12.2): 10 с, раскадровка flat/cities3.tsx SH; звук — кассовые «пик-динь», сердце, вентилятор замедляется
   ['kzAst', 4.4, [['wsh', .3]], [[0, 'wind', .35, { dur: 3.6 }], [.2, 'creak', .3], [.1, 'chain', .45, { dur: 2.4 }], [2.3, 'whoosh-fast-soft', .3]], { clock: '19:56', net: 0, city: 'АСТАНА' }],
   ['kzKar', 10.3, [['sm1', 2.6], ['tm1', 4.15], ['sm2', 4.95]], [] /* звук сцены — свой микс scripts/lift500-audio.py */, { clock: '19:59', net: 0, city: 'КАРАГАНДА' }],
   // 2026-12-17 (правка автора): магазин с оплатой ладонью — Павлодар 20:03, последний перед Алматы; апа и свеча убраны
-  ['term', 6.9, [['sh0', .3], ['sh2', 1.95], ['sh3', 2.9], ['sh4', 3.7], ['sh5', 5.4]], [[0, 'whoosh-fast-soft', .25], [0, 'hum50', .18, { dur: 4.35 }], [2.25, 'money-card-tap', .6], [2.7, 'notification-success-chime', .45], [3.15, 'money-card-tap', .6], [3.6, 'notification-success-chime', .45], [3.6, 'bsb-heartbeat-slow', .5, { dur: 1.0 }], [4.3, 'faller-2s-soft', .5], [4.35, 'click-latch-firm', .6], [4.37, 'powerdown', .45]], { clock: '20:03', net: 0, city: 'ПАВЛОДАР', capTop: 1780 }], // 2026-12-18: без бумаги и покупателя, «+1» на счётчике, свет гаснет на общем, реакция крупно
+  ['term', 6.2, [['sh0', .3], ['sh2', 1.95], ['sh3', 2.9], ['sh4', 3.7]], [[0, 'whoosh-fast-soft', .25], [0, 'hum50', .18, { dur: 4.35 }], [2.25, 'money-card-tap', .6], [2.7, 'notification-success-chime', .45], [3.15, 'money-card-tap', .6], [3.6, 'notification-success-chime', .45], [4.3, 'faller-2s-soft', .5], [4.35, 'click-latch-firm', .6], [4.37, 'powerdown', .45]], { clock: '20:03', net: 0, city: 'ПАВЛОДАР', capTop: 1780 }], // 2026-12-18: без бумаги и покупателя, «+1» на счётчике, свет гаснет на общем, реакция крупно
   ['wave', 2.6, [], [[0, 'whoosh-slow-soft', .3], [.3, 'faller-2s-soft', .35], [1.75, 'notification-alert-clear', .25]], { clock: '20:05', net: 0, wave: 1 }],
   ['stars', 2.2, [], [[0, 'wind', .3, { dur: 2.4 }], [.2, 'night', .35, { dur: 2.2 }], [1.25, 'click-rocker-soft', .6], [1.26, 'powerdown', .3]], { clock: '20:12', net: 0 }], // P2: Млечный Путь над тёмным городом
   ['map1', 2.8, [], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:12', net: 0 }],
@@ -198,7 +198,7 @@ export const S2 = { // [файл, с какой секунды, длина, ус
   catHiss: ['cathisses-6541f2.mp3', 0, 2.2, 1.6], catMeow: ['cat-meow-meowing-80bb1b.mp3', 0, 1.6, 2.2], kidCry: ['child-crying-904ab8.mp3', 11, 3, 1.2],
   dish: ['breaking-big-dish-22fef5.mp3', 0, 1.4, 1.2], spark: ['electric-sparks-3e4031.mp3', 8.8, 1.6, 1.4], murmur: ['indoor-adult-murmur-couple-0b7d39.mp3', 2, 3, 1.6],
   pigeons: ['pigeons-flying-836af9.mp3', 0, 2.4, 1.2],
-  toyPlay: ['toy-playback.wav', 0, 3, 1], bajaPre: ['baja-pre.wav', 0, 4.05, 1], bajaPost: ['baja-post.wav', 0, 5.3, 1], // 2026-12-18: запись автора (не в git, scripts/baja-audio.sh)
+  toyPlay: ['toy-playback.wav', 0, 3, 1], bajaPre: ['baja-pre.wav', 0, 4.05, 1], bajaPost: ['baja-post.wav', .7, 4.6, 1] /* 2026-12-18 автор: начало после света (0,7 с) срезано */, // 2026-12-18: запись автора (не в git, scripts/baja-audio.sh)
   toyReal: ['toy-real-voice.wav', 0, 3.3, 1], // 2026-12-15 той: фонограмма и живой голос (CC0, CREDITS.md)
   // v8 (разбор п.28/29/32): разные толпы и аварии вместо одной записи 11 раз; машины на Абая; цепь люльки
   crowd2: ['140802-london-oxfordstside-r-b855dc.mp3', 20, 4, 1.5], crowd3: ['s30-05-crowd-in-a-speakeasy-during-a-raid-264984.mp3', 6, 4, 1.0],
@@ -251,7 +251,9 @@ export const buildCues = () => {
   // v19: тишина квартиры — только в квартире (у двери и на кухне), не под метро и тоннелем
   CUES.push({ t: +S('tag').toFixed(2), ...F(RW + 'room-tone-quiet-apartment-kitchen-night-nice-with-distant-ci-5e75e7.mp3', 1.0, 2, S('metro') - S('tag'), .8, .4) });
   CUES.push({ t: +S('lie').toFixed(2), ...F(RW + 'room-tone-quiet-apartment-kitchen-night-nice-with-distant-ci-5e75e7.mp3', 1.0, 20, S('neigh') - S('lie'), .8, .6) });
-  CUES.push({ t: +(S('street') + .3).toFixed(2), ...F(RW + '180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .35, 4, S('truck') - .8 - S('street'), 2, .1) });
+  // 2026-12-18 автор: «сигнализация всё ещё на фоне у всех» — сирена только на улице Алматы, под городами (kzW…wave) её нет
+  CUES.push({ t: +(S('street') + .3).toFixed(2), ...F(RW + '180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .35, 4, S('kzW') - .3 - S('street') - .3, 2, .6) });
+  CUES.push({ t: +(S('stars') + .2).toFixed(2), ...F(RW + '180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .35, 40, S('truck') - .8 - S('stars') - .2, 1.2, .1) });
   VO.forEach(v => VO_DUR[v.id] && CUES.push({ t: +v.t.toFixed(3), type: 'file', path: 'projects/blackout/assets/vo/s2/' + v.id + '-fit.wav', gain: 1.0, from: 0, dur: VO_DUR[v.id], fin: .01, fout: .05, voice: true }));
   return CUES; };
 buildCues();
