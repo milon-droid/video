@@ -225,7 +225,9 @@ export const Trolley2: React.FC<{ x: number; y: number; s?: number; t: number; d
 </g>;
 
 // ── иконка-индикатор «светофоры не работают» (интерфейсом, а не вторым светофором в кадре) ──
-export const DeadLightBadge: React.FC<{ t: number; x?: number; y?: number; k?: number; label?: string }> = ({ t, x = 60, y = 470, k = 1, label = 'СВЕТОФОРЫ НЕ РАБОТАЮТ' }) => <g opacity={k} transform={`translate(${x},${y + (1 - k) * -20})`}>
+// v38 (автор 2026-12-18: «вообще убери „светофоры не работают“ плашку») — плашка отключена везде
+export const DeadLightBadge: React.FC<{ t: number; x?: number; y?: number; k?: number; label?: string }> = () => null;
+const DeadLightBadgeOld: React.FC<{ t: number; x?: number; y?: number; k?: number; label?: string }> = ({ t, x = 60, y = 470, k = 1, label = 'СВЕТОФОРЫ НЕ РАБОТАЮТ' }) => <g opacity={k} transform={`translate(${x},${y + (1 - k) * -20})`}>
   <rect x={0} y={0} width={640} height={96} rx={18} fill="#0a0d18" opacity={.82} stroke="#ff5a4a" strokeWidth={3} />
   <rect x={22} y={12} width={36} height={72} rx={8} fill="#1a1c22" stroke="#3a3e46" strokeWidth={2} />{[0, 1, 2].map(i => <circle key={i} cx={40} cy={26 + i * 22} r={8} fill="#08090c" stroke="#2a2c34" strokeWidth={2} />)}
   <path d="M16,86 L64,10" stroke="#ff5a4a" strokeWidth={5} strokeLinecap="round" opacity={.6 + .4 * Math.sin(t * 6)} />

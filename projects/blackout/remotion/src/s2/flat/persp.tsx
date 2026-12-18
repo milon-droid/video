@@ -314,7 +314,7 @@ export const Taxi24: React.FC<ShotP> = ({ t, T }) => { const dt1 = vo('dt1', T, 
   if (t < cut) return <TaxiV2 t={t} T={T} dur={cut} k={t / cut} />; // 2026-12-18 автор: «такси стоит нелогично», «голова без тела», «как одноместное» → v24 TaxiV2
   const k = ease(t, cut, cut + 2.4); const c: Cam = { x: lerp(200, 0, k), y: lerp(-400, -1150, k), z: lerp(600, -2600, k), f: 1000, cx: 540, cy: lerp(820, 700, k) }; // v38: дрон ниже крыш (автор: «слой здания неправильный»), пробка и под камерой
   const ex = [...jam(c, t, -3400), ...jam(c, t, 1400), ...people(c, t, 7, 11, -1), ...people(c, t, 6, 13, 1), ...heroesW(c, t, [[1150, 1700], [1300, 1850], [1420, 1760], [1560, 1900]], { look: [-.4, -.3] })];
-  return <Shot t={t} id="tx24b"><World2 c={c} t={t} extra={ex} pit={false} stalin />{/* v38 (автор: «фон другой, в зумауте нет этого здания»): та же улица, что на переходе и у такси — сталинки, без раскопа */}
+  return <Shot t={t} id="tx24b"><World2 c={c} t={t} extra={ex} pit={false} stalin cross={[24000, 26000]} zebra={[2400, 2900]} />{/* v38: за героями нет пустого перекрёстка — тот же сплошной дом */}{/* v38 (автор: «фон другой, в зумауте нет этого здания»): та же улица, что на переходе и у такси — сталинки, без раскопа */}
     <DeadLightBadge t={t} k={1} />
     <rect width={1080} height={1920} fill="#fff" opacity={Math.max(0, 1 - (t - cut) * 6) * .5} />
   </Shot>; };
