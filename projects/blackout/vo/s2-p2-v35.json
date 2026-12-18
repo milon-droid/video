@@ -1,0 +1,24 @@
+{
+ "roles": {
+  "beka": {"ref_wav": "projects/blackout/assets/vo/s1/b0.wav", "ref": "Ваш ужин готов. Как всегда — шедевр. Не благодарите."},
+  "dias": {"ref_wav": "projects/blackout/assets/vo/s1/d5.wav", "ref": "Я её уже два раза подвёл. Третьего не будет."},
+  "alik": {"ref_wav": "projects/blackout/assets/vo/s1/a1.wav", "ref": "Не мешайте. У меня завтра рубежка."},
+  "zhen": {"instruct": "Woman, about 40, Kazakh, alto, phone pressed to ear, frightened and pleading, voice breaking, almost crying, natural conversational Russian.", "ref": "Мама, ты меня слышишь? Ответь, пожалуйста."},
+  "dev": {"instruct": "Young woman, 19, soft clear voice, scared and confused, holding back tears, quiet trembling, natural conversational Russian.", "ref": "Он не отвечает, я не знаю, где он."},
+  "cond": {"instruct": "Woman, about 55, bus conductor in Almaty, loud sharp nasal voice, bossy and indignant, shouting across a noisy bus, natural colloquial Russian.", "ref": "Так, граждане, оплачиваем проезд, не стоим в дверях!"},
+  "pasm": {"instruct": "Man, about 35, irritated tired commuter, rough low voice, arguing loudly, exasperated, natural colloquial Russian.", "ref": "Да я каждый день здесь езжу, вы чего?"}
+ },
+ "lines": [
+  {"id": "st1", "role": "zhen", "text": "Мама, ответь… ну ответь же!"},
+  {"id": "bm1", "role": "beka", "text": "Моя тоже молчит… А я ей — «потом, потом»."},
+  {"id": "st2", "role": "dev", "text": "Ерлан не отвечает… где он?!"},
+  {"id": "dm1", "role": "dias", "text": "Аружан сейчас тоже одна… и без связи.", "say": "Аруж+ан сейчас тоже одна… и без связи."},
+  {"id": "cd", "role": "cond", "text": "Эй! А за проезд кто платить будет?!"},
+  {"id": "p1", "role": "pasm", "text": "Да плачу я, плачу!", "say": "Да плач+у я, плач+у!"},
+  {"id": "p2", "role": "pasm", "text": "Видите же — нет связи!"},
+  {"id": "c2", "role": "cond", "text": "Нет связи — выходи!"},
+  {"id": "p3", "role": "pasm", "text": "Сама выходи!"},
+  {"id": "c3", "role": "cond", "text": "Ты как со мной разговариваешь?!"},
+  {"id": "a9", "role": "alik", "text": "Без связи наши деньги — просто цифры."}
+ ]
+}

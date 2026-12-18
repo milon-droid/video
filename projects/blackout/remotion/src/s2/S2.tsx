@@ -5,7 +5,7 @@ import * as Kz from './flat/kzcities';
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import '../fonts';
-import { SHOTS, CAPS, DUR, clockAt, mouth, VO_AT, VO, REC_B } from './timeline.mjs';
+import { SHOTS, CAPS, DUR, clockAt, mouth, VO_AT, VO, REC_B, D as VD } from './timeline.mjs';
 import { LIP } from '../s1/rig';
 import { Captions, Hud, Post, BottomShade, glass, Corners } from '../s1/ui';
 import * as A from './ShotsA2';
@@ -42,7 +42,7 @@ const MAP: Record<string, React.FC<any>> = { ...MAP0,
   // 2026-12-15 v15: новое начало серии (нарезка → стук → дверь → Нурсултан), метро/тоннель, кухня-саспенс, подъезд
   cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Ex.BagFull, stars: Ex.Stars, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
   prep: G.CallLog, doubt: Kt.Doubt, think: Kt.Think, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs5, neigh: Sw.Neigh,
-  street: V.BsWide, probA: V.BsWoman, probB: V.BsGirl, bus: V.BsBus, busin: V.BusIn, rise: V.BsRise, taxi: Pp.Taxi24, runner: Pp.Runner24, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: Pp.Cross24, rob: Fl.Rob3, babu: Fl.Babu3, run: L25.Run25, tolebi: L25.Tolebi25, truck: Pp.Truck24, cab: Fl.Cab3, white: Cs.WhiteHL, cta: Cs.Case02, hook: Cs.Hook,
+  street: V.BsWide, probA: V.BsWoman, bkA: V.BsHeroB, probB: V.BsGirl, dsB: V.BsHeroD, bus: V.BsBus, alA: V.BsHeroA, busin: V.BusIn, rise: V.BsRise, taxi: Pp.Taxi24, runner: Pp.Runner24, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: Pp.Cross24, rob: Fl.Rob3, babu: Fl.Babu3, run: L25.Run25, tolebi: L25.Tolebi25, truck: Pp.Truck24, cab: Fl.Cab3, white: Cs.WhiteHL, cta: Cs.Case02, hook: Cs.Hook,
 };
 // v8 (разбор п.27): переходы-фишки на смене места — вспышка (удар/свет) и смаз (рывок камеры), 0,2 с
 // v20b: крупная плашка города сверху (кадры «по всему Казахстану»); ЗАПАД — с рябью
@@ -58,13 +58,28 @@ const VHS_IDS = ['metro', 'mreact', 'mdark', 'tunnel', 'tfeet'];
 const shotAt = (id: string) => (SHOTS as any[]).find(s => s.id === id); const BATT_A = () => shotAt('decide').a, BATT_B = () => shotAt('freeze').b;
 const BATT_ON = (T: number) => T >= BATT_A() && T < BATT_B();
 const MiniKz: React.FC<{ T: number }> = ({ T }) => { const sh = (SHOTS as any[]); const at = (id: string) => sh.find(s => s.id === id);
-  const cur = sh.find(s => T >= s.a && T < s.b); if (!cur || !KZ_ORDER.includes(cur.id)) return null; const ci = KZ_ORDER.indexOf(cur.id); const lt = T - cur.a;
+  const cur = sh.find(s => T >= s.a && T < s.b);
+  /* 2026-12-18 автор (ч.2): «переход неочень, у нас там была карта — так переходи, и чтобы зумаута не было» → на последнем плане улицы (rise)
+     карта проявляется в углу, где она стоит весь блок городов, Алматы на ней мигает; в конце — наезд в карту на запад; первые .35 с Запада
+     полноэкранная карта растворяется в кадре (без отъезда). */
+  const W0 = KZC.kzW[0]; const SE = 3.4; const Sm = .36, Xm = 1050 - 1067 * Sm, Ym = 400 - 161 * Sm;
+  const entry = (zi: number, op: number, T: number) => { const S = Sm * Math.exp(Math.log(SE / Sm) * zi); const X = lerp(Xm, 540 - W0[0] * SE, zi), Y = lerp(Ym, 900 - W0[1] * SE, zi);
+    return <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0, opacity: op }}>
+      {zi > 0 && <rect width={1080} height={1920} fill="#04060e" opacity={Math.min(1, zi * 1.4)} />}<g transform={`translate(${X},${Y}) scale(${S})`}>
+        <path d={KZ_D} fill="rgba(10,14,24,.55)" stroke="rgba(244,241,234,.75)" strokeWidth={1.2 / S} />
+        <circle cx={KZC.kzA[0][0]} cy={KZC.kzA[0][1]} r={11} fill="#2a2e38" stroke="#ff5a4a" strokeWidth={4} opacity={.6 + .4 * Math.sin(T * 9)} />
+        {KZC.kzW.map(([x, y], j) => <g key={j}><circle cx={x} cy={y} r={30 * (1 + .25 * Math.sin(T * 9))} fill="#ffd77a" opacity={.3} /><circle cx={x} cy={y} r={11} fill="#ffe6a0" /></g>)}
+        {KZ_ORDER.slice(1).map(id => KZC[id].map(([x, y], j) => <circle key={id + j} cx={x} cy={y} r={9} fill="#ffe6a0" opacity={.8} />))}
+      </g></svg>; };
+  if (cur && cur.id === 'rise') { const lt = T - cur.a, dur = cur.b - cur.a; const k = Math.min(1, Math.max(0, (lt - (dur - .8)) / .8)); const m0 = VO_AT('n6') - cur.a + VD.n6 * .42; /* карта — на «Но не только здесь» */ return entry(k * k * (3 - 2 * k), Math.min(1, Math.max(0, (lt - m0) / .35)), T); }
+  if (cur && cur.id === KZ_ORDER[0] && T - cur.a < .35) return <>{entry(1, 1 - (T - cur.a) / .35, T)}</>;
+  if (!cur || !KZ_ORDER.includes(cur.id)) return null; const ci = KZ_ORDER.indexOf(cur.id); const lt = T - cur.a;
   /* 2026-12-18 автор: «карту Казахстана вообще не убирай; через зум-ин на неё переходи в последнее» — карта весь блок городов,
      в конце Павлодара наезд на неё до раскладки карты-волны (C3.KzWave: S 1.32, центр 735,350 → 540,880) */
   const dur = cur.b - cur.a; const zi = cur.id === KZ_LAST ? Math.min(1, Math.max(0, (lt - (dur - .5)) / .5)) ** 2 * (3 - 2 * Math.min(1, Math.max(0, (lt - (dur - .5)) / .5))) / 1 : 0;
   const S0 = .36, ax = KZC.kzA[0][0], ay = KZC.kzA[0][1]; const S1 = 1.32;
   const S = S0 * Math.exp(Math.log(S1 / S0) * zi); const X0 = lerp(1050 - 1067 * S0, 540 - 735 * S1, zi), Y0 = lerp(400 - 161 * S0, 880 - 350 * S1, zi); void ax; void ay;
-  const fin = Math.min(1, (T - at(KZ_ORDER[0]).a) / .3);
+  const fin = Math.min(1, Math.max(0, (T - at(KZ_ORDER[0]).a - .3) / .3)); // 2026-12-18: после растворения полноэкранной карты
   const prev = ci > 0 ? KZC[KZ_ORDER[ci - 1]][0] : null; /* 2026-12-17: хронология — Алматы гаснет вместе с Павлодаром (20:03) */ const almLit = T < at(KZ_LAST).a + KZ_OFF[KZ_LAST]; const here = KZC[cur.id][0]; const draw = Math.min(1, lt / .35);
   return <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0, opacity: fin }}>
     {zi > 0 && <rect width={1080} height={1920} fill="#04060e" opacity={Math.min(1, zi * 1.6)} />}<g transform={`translate(${X0},${Y0}) scale(${S})`}>

@@ -5,14 +5,17 @@
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import '../../fonts';
-import { RigDefs, Person, lightOf } from '../../s1/rig';
+import { RigDefs, Person, lightOf, Who } from '../../s1/rig';
 import { CloseArm } from '../../s1/arm';
 import { ShotP, tk } from '../common2';
-import { VO_AT } from '../timeline.mjs';
+import { VO_AT, D } from '../timeline.mjs';
 import { ease, lerp, clamp, handheld, hash, P, Cam, poly, InWorld } from '../kit';
-import { Layer, Cam2, FDefs, Pave, Aryk, Curb, Road, laneY, Haze, Lamp, Crowd, Fig } from './street';
+import { Layer, Cam2, FDefs, Pave, Aryk, Curb, Road, laneY, Haze, Lamp, Crowd, Fig, massWho } from './street';
 import { Sky2, Tree2, Car2, C2Defs, Palace2, Bld, BusYutong, CARCOL, CARKIND, Kind } from './street2';
 import { ABAY } from './sets';
+import { NightSky } from './moon';
+import { Close } from '../ShotsA2';
+import { tk as tkr } from '../common2';
 
 export const vo = (id: string, T: number, t: number) => VO_AT(id) - (T - t);
 export const Shot: React.FC<{ t: number; id: string; hh?: number; sh?: [number, number]; children: React.ReactNode; bg?: string }> = ({ t, id, hh = 3, sh = [0, 0], children, bg = '#05070d' }) => { const [hx, hy, hr] = handheld(t, hh, id);
@@ -34,7 +37,8 @@ export const RoadLayer2: React.FC<{ t: number; cam: Cam2; cars: Car2Spec[]; bus?
 
 // фон: небо, город за дворцом (тёмные башни вместо гор), дворец, дома по бокам, карагачи и тополя вдоль дальнего тротуара
 export const BsBack: React.FC<{ t: number; cam: Cam2; blur?: number; crowd?: number }> = ({ t, cam, blur = 0, crowd = 14 }) => <Blur b={blur}>
-  <Layer cam={cam} p={.05}><Sky2 t={t} moon={[870, 250]} /></Layer>
+  {/* 2026-12-18 автор: «фон получше, небо, луну — как мы определили» → эталонное небо Запада */}
+  <Layer cam={cam} p={.05}><NightSky t={t} id="bsSky" moon={[860, 300]} /></Layer>
   <Layer cam={cam} p={.22}>
     {[[-380, 150, 480], [-170, 110, 560], [120, 170, 420], [380, 130, 600], [620, 120, 470], [880, 160, 540], [1150, 140, 430]].map(([x, w, h], i) => <g key={i}>
       <rect x={x} y={1000 - h} width={w} height={h} fill="#141c36" /><rect x={x} y={1000 - h} width={w * .12} height={h} fill="#2a3458" opacity={.5} />
@@ -48,7 +52,7 @@ export const BsBack: React.FC<{ t: number; cam: Cam2; blur?: number; crowd?: num
     <Bld x={1060} base={1000} w={460} fl={5} col="#b8866a" brick seed={7} t={t} fh={64} shop={{ l1: 'КАФЕ', bg: '#6a2a2a' }} />
     {[-470, -260, -20, 900, 1040, 1220].map((x, i) => <Tree2 key={i} x={x} base={1008} s={.44 + (i % 2) * .05} t={t} seed={i * 3 + 1} poplar={i === 4} leaves={.35} dark={.15} />)}
     {[-340, 1120].map((x, i) => <Lamp key={i} x={x} base={1004} s={.6} />)}
-    {crowd > 0 && <Crowd y0={996} y1={1010} n={crowd} t={t} s0={.08} s1={.092} seed={30} dark={.85} />}
+    {crowd > 0 && <Crowd y0={996} y1={1010} n={crowd} t={t} s0={.08} s1={.092} seed={30} dark={.85} mix phones={false} />}
     <Haze y0={700} y1={1012} o={.35} />
   </Layer>
 </Blur>;
@@ -57,7 +61,8 @@ export const NearWalk2: React.FC<{ t: number; cam: Cam2; trees?: number[]; blur?
   <Aryk y={ABAY.aryk} /><Pave y0={ABAY.near} y1={2600} />
   {trees.map((x, i) => <Tree2 key={i} x={x} base={1336} s={1.15} t={t} seed={20 + i * 5} leaves={.3} />)}
 </Layer></Blur>;
-const BUS1 = (t: number, x = 1180, doors = 1) => <BusYutong x={x} y={1232} s={.6} t={t} no="45" doors={doors} dark={.15} />;
+// 2026-12-18 автор: «силуэты людей в окнах — некачественный рисунок» → окна тонированные, без силуэтов (ppl=0)
+const BUS1 = (t: number, x = 1180, doors = 1) => <BusYutong x={x} y={1232} s={.6} t={t} no="45" doors={doors} dark={.15} ppl={0} />;
 
 // 1. ОБЩИЙ: наши заходят в кадр (спиной к нам) и останавливаются, оглядываются; толпа большая, у остановки — зелёный автобус
 export const BsWide: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: lerp(-30, 30, t / 3.4), z: lerp(1.08, 1.16, ease(t, 0, 3.4)), y: 100 };
@@ -65,14 +70,17 @@ export const BsWide: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: le
     {/* 2026-12-17 (разбор: «автобус обрезан и выглядит вклеенным»): автобус въезжает к остановке справа и тормозит — обрез краем кадра читается как движение */}
     <RoadLayer2 t={t} cam={cam} cars={FLOW1} bus={BUS1(t, lerp(1650, 1180, 1 - Math.pow(1 - ease(t, 0, 2.4), 2)))} />
     <NearWalk2 t={t} cam={cam} />
-    <Layer cam={cam} p={1}><Crowd y0={1330} y1={1400} n={8} t={t} s0={.15} s1={.18} seed={5} /><Crowd y0={1400} y1={1450} n={9} t={t} s0={.19} s1={.22} seed={7} />
+    {/* 2026-12-18 автор: «фонари наверх — не так, пусть их вообще не будет, только парочку»; «люди в массовке повторяются» →
+        у толпы телефонов-фонарей нет, все разные (mix); фонари — только у двоих, луч вниз на тротуар */}
+    <Layer cam={cam} p={1}><Crowd y0={1330} y1={1400} n={8} t={t} s0={.15} s1={.18} seed={5} mix phones={false} /><Crowd y0={1400} y1={1450} n={9} t={t} s0={.19} s1={.22} seed={7} mix phones={false} />
+      <Fig who={massWho(901)} x={120} y={1446} s={.22} t={t} phone={1} beam="down" beamDx={120} seed={61} dark={.7} />
       {/* будущие крупные планы — уже здесь, в толпе: женщина звонит маме (справа), девушка у остановки смотрит в телефон (слева) */}
       <Fig who="zhen" x={840} y={1462} s={.235} t={t} expr="worried" seed={41} arms={[{ hand: [-105, 10], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#eaf2ff', hint: [-1, -.6] }, { hand: [200, 260 + Math.sin(t * 7) * 40], pose: 'open_palm', hint: [1, .2] }]} />
-      <Fig who="c1" x={230} y={1476} s={.24} t={t} expr="sad" seed={42} phone={1} />
-      <Crowd y0={1470} y1={1530} n={9} t={t} s0={.24} s1={.27} seed={8} skip={x => Math.abs(x - 840) < 70 || Math.abs(x - 230) < 70} />
+      <Fig who="c1" x={230} y={1476} s={.24} t={t} expr="sad" seed={42} phone={1} noTorch />
+      <Crowd y0={1470} y1={1530} n={9} t={t} s0={.24} s1={.27} seed={8} mix phones={false} skip={x => Math.abs(x - 840) < 70 || Math.abs(x - 230) < 70} />
       {(['alik', 'dias', 'beka', 'alish'] as const).map((w, i) => { const k = ease(t, i * .12, 2.0 + i * .12); const x = lerp(360 + i * 150, 400 + i * 95, k), y = lerp(2350, 1610 + (i % 2) * 16, k), s = lerp(.7, .36, k);
         const look: [number, number] = k < .95 ? [0, 0] : [Math.sin(t * 1.3 + i * 1.7) * .7, -.05];
-        return <g key={w}>{w === 'alik' && <Pool x={x + 60} y={y - 10} w={200} o={.5} />}<Fig who={w} x={x} y={y} s={s} t={t} walk={k < .97 ? 1 : 0} back={k < .9} torch={w === 'alik' ? 1 : 0} seed={i + 20} look={look} expr="worried" dark={.45} /* 2026-12-17: не «полупрозрачные в тумане» */ /></g>; }).reverse()}
+        return <g key={w}>{w === 'alik' && <Pool x={x + 60} y={y - 10} w={200} o={.5} />}<Fig who={w} x={x} y={y} s={s} t={t} walk={k < .97 ? 1 : 0} back={k < .9} torch={w === 'alik' ? 1 : 0} beam="down" beamDx={60} seed={i + 20} look={look} expr="worried" dark={.45} /* 2026-12-17: не «полупрозрачные в тумане» */ /></g>; }).reverse()}
     </Layer>
   </Shot>; };
 
@@ -80,72 +88,116 @@ export const BsWide: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: le
 export const BsWoman: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: lerp(260, 300, t / 2.6), z: 1.7, y: 260 }; const s1 = tk('zhen', T); const push = ease(t, 0, 2.6);
   return <Shot t={t} id="bsa"><BsBack t={t} cam={cam} blur={5} crowd={10} />
     <Blur b={4}><RoadLayer2 t={t} cam={cam} cars={FLOW1} bus={BUS1(t)} /></Blur>
-    <Blur b={4}><Layer cam={cam} p={1}><Crowd y0={1360} y1={1470} n={9} t={t} s0={.2} s1={.24} seed={11} /></Layer></Blur>
+    <Blur b={4}><Layer cam={cam} p={1}><Crowd y0={1360} y1={1470} n={9} t={t} s0={.2} s1={.24} seed={11} mix phones={false} /></Layer></Blur>
     <g transform={`translate(540,1300) scale(${lerp(1, 1.06, push)}) translate(-540,-1300)`}>
       <Pool x={660} y={2120} w={300} o={.3} />
       <Fig who="zhen" x={660} y={2180} s={1.02} t={t} expr={s1 ? 'annoyed' : 'worried'} talk={s1} look={[-.25, -.05]} seed={41} lean={s1 ? -3 : 0} dark={.55}
         arms={[{ hand: [-150, -10], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#eaf2ff', hint: [-1, -.8] }, { hand: [lerp(140, 190, ease(t, .4, .8)), lerp(420, 250, ease(t, .4, .8)) + Math.sin(t * 5) * 8], pose: 'open_palm', hint: [1, .6] }]} /* 2026-12-17: телефон у уха сбоку, лицо открыто */ />
       <circle cx={560} cy={1340} r={170} fill="url(#fCold)" opacity={.35} style={{ mixBlendMode: 'screen' } as any} />
     </g>
-    <Blur b={6}><Fig who="dias" x={130} y={3180} s={1.75} t={t} back seed={2} dark={.5} rim="rimWarm" /></Blur>
+    <Blur b={6}><Fig who="beka" x={130} y={3180} s={1.75} t={t} back seed={6} dark={.5} rim="rimWarm" /></Blur>{/* 2026-12-18: через спину Беки — дальше его «оценка» */}
   </Shot>; };
 
 // 3. ЧЕРЕЗ ПЛЕЧО БЕКИ (с другой стороны): девушка у остановки — «Ерлан не отвечает», телефон светит в лицо, слёзы
 export const BsGirl: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: lerp(-260, -300, t / 2.6), z: 1.65, y: 240 }; const s2 = tk('dev', T); const up = ease(t, .1, .9);
   return <Shot t={t} id="bsb"><BsBack t={t} cam={cam} blur={5} crowd={10} />
     <Blur b={4}><RoadLayer2 t={t} cam={cam} cars={FLOW1} /></Blur>
-    <Blur b={4}><Layer cam={cam} p={1}><Crowd y0={1350} y1={1460} n={8} t={t} s0={.2} s1={.24} seed={13} /></Layer></Blur>
+    <Blur b={4}><Layer cam={cam} p={1}><Crowd y0={1350} y1={1460} n={8} t={t} s0={.2} s1={.24} seed={13} mix phones={false} /></Layer></Blur>
     <Pool x={430} y={2150} w={260} o={.3} />
     <Fig who="c1" x={430} y={2200} s={1.0} t={t} expr="sad" talk={s2} look={[.15, lerp(.1, .55, up)]} seed={42} dark={.55} bs={{ brow: .7, tear: ease(t, 1, 2.2) }}
       arms={[{ hand: [-60, lerp(420, 300, up)], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#cfe4ff', hint: [-1, .6] }, { hand: [90, 545], pose: 'relaxed' }]} />
     <circle cx={400} cy={1380} r={190} fill="url(#fCold)" opacity={.45} style={{ mixBlendMode: 'screen' } as any} />
-    <Blur b={6}><Fig who="beka" x={980} y={3200} s={1.8} t={t} back seed={6} dark={.5} rim="rimWarm" /></Blur>
+    <Blur b={6}><Fig who="dias" x={980} y={3200} s={1.8} t={t} back seed={2} dark={.5} rim="rimWarm" /></Blur>{/* 2026-12-18: через плечо Диаса — дальше его «оценка» */}
   </Shot>; };
 
-// 4. АВТОБУС БЛИЖЕ: зелёный Yutong №45 у остановки, люди лезут в двери, кто-то выпрыгивает; аварийка; герои спиной на переднем плане
-export const BsBus: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: lerp(880, 940, t / 2.6), z: lerp(1.42, 1.5, t / 2.6), y: 220 };
-  const door = (bx: number) => 1180 + bx * .6;
+// 4. АВТОБУС БЛИЖЕ (2026-12-18 автор: «толпа тут не нужна, лучше покажи, что оттуда слышен голос, ругань»): Yutong №45 стоит у остановки,
+// передняя дверь открыта, внутри темно — только красный экран валидатора «НЕТ СВЯЗИ» и телефоны; из двери — крик контролёра.
+// Герои спиной на переднем плане, повернули головы на крик.
+export const BsBus: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: lerp(900, 930, t / 2.4), z: lerp(1.46, 1.56, ease(t, 0, 2.4)), y: 220 };
+  const door = (bx: number) => 1180 + bx * .6; const shout = tkr('cond', T) ? 1 : 0;
   return <Shot t={t} id="bsbus"><BsBack t={t} cam={cam} blur={3} crowd={8} />
     <RoadLayer2 t={t} cam={cam} cars={FLOW1.filter(c => c.lane < 3)} bus={<g>{BUS1(t)}
-      {[-380, 70].map((dx, d) => Array.from({ length: 5 }, (_, i) => { const x = door(dx) + (i - 2) * 22 + Math.sin(t * 3 + i) * 6; const inn = (d + i) % 3 === 0;
-        return <Fig key={d + '-' + i} who={(['c2', 'g3', 'c4', 'g1', 'wash', 'g5'] as const)[(i + d * 2) % 6]} x={x} y={1338 + (i % 2) * 10} s={.18} /* 2026-12-17: на тротуаре перед автобусом, не на колёсах */ t={t} back={inn} walk={.4} seed={i + d * 9} lean={inn ? -4 : 4} dark={.7} />; }))}
-      <Fig who="thief" x={lerp(door(70) + 40, door(70) + 330, ease(t, .4, 2.2))} y={1346} s={.185} t={t} walk={1} run seed={4} look={[.6, 0]} dark={.65} /></g>} />
+      {/* в проёме двери: поручень, свет экрана валидатора и телефонов — внутри люди, их не видно, только слышно */}
+      {[[-440, '#ff4a3a', .55], [10, '#cfe0ff', .35]].map(([dx, c, o], i) => { const x = door(dx as number) + 36; return <g key={i}><circle cx={x} cy={1232 - 160} r={46} fill={c as string} opacity={(o as number) * (.75 + .25 * Math.sin(t * 9 + i))} style={{ filter: 'blur(14px)' }} />
+        <rect x={x - 8} y={1232 - 176} width={16} height={22} rx={3} fill={c as string} opacity={.9} /></g>; })}
+      {shout > 0 && <g transform={`translate(${door(-440) + 36},${1232 - 250})`} opacity={.85}>{[0, 1, 2].map(k => { const ph = ((t * 2.2 + k / 3) % 1); return <path key={k} d={`M${30 + ph * 90},${-40 - ph * 30} q20,30 0,60`} stroke="#ffd0a0" strokeWidth={5} fill="none" opacity={1 - ph} />; })}</g>}
+    </g>} />
     <NearWalk2 t={t} cam={cam} trees={[-90]} />
     <Blur b={5}><Fig who="alish" x={980} y={2760} s={1.25} t={t} back seed={1} dark={.5} rim="rimWarm" /><Fig who="alik" x={100} y={2800} s={1.3} t={t} back seed={3} dark={.5} rim="rimWarm" /></Blur>
   </Shot>; };
 
+// 4б. ОЦЕНКА ГЕРОЯ (2026-12-18 автор: «оценки не как тут, а просто крупняком покажи их, как в первой серии, не надо изображать что-то»;
+// «субтитр закрывает лицо») → крупный план героя (Close из серии, лицо в верхней половине, субтитр ниже), фон — размытая улица у дворца.
+const heroBg = (side: number) => (t: number) => <g style={{ filter: 'blur(9px)' }}><BsBack t={t} cam={{ x: side * 220, z: 1.5, y: 200 }} crowd={10} /><RoadLayer2 t={t} cam={{ x: side * 220, z: 1.5, y: 200 }} cars={FLOW1} /></g>;
+export const BsHeroB: React.FC<ShotP> = ({ t, T }) => <Close t={t} T={T} who="beka" expr="sad" look={[-.3, .05]} s={1.9} out ots={null} key2="bkA" bgEl={heroBg(1)(t)} />;
+export const BsHeroD: React.FC<ShotP> = ({ t, T }) => <Close t={t} T={T} who="dias" expr="worried" look={[.3, 0]} s={1.9} out ots={null} key2="dsB" bgEl={heroBg(-1)(t)} />;
+export const BsHeroA: React.FC<ShotP> = ({ t, T }) => <Close t={t} T={T} who="alik" expr="focus" look={[-.35, 0]} s={1.9} out ots={null} key2="alA" bgEl={heroBg(2)(t)} />;
+
 // 5. В САЛОНЕ: Yutong изнутри (по фото салонов 2026: синие сиденья с узором, жёлтые поручни, жёлтый валидатор).
 // Свет в автобусе есть (дизель/газ), а связи нет: валидатор «НЕТ СВЯЗИ», QR в приложении не грузится; контролёр в жилете кричит.
-const BC: Cam = { x: 25, y: -165, z: 0, f: 860, cx: 540, cy: 860 };
-const BusInside: React.FC<{ t: number; tap: number }> = ({ t, tap }) => { const p = P(BC); const W0 = -125, W1 = 125, Hc = -235, Z0 = 40, Z1 = 1150;
+const BC: Cam = { x: 10, y: -150, z: 40, f: 680, cx: 540, cy: 780 };
+// 2026-12-18 автор: «тут люди висят, со слоями ошибка опять; сиденья плохо нарисованы, детализации мало» → салон заново:
+// сиденья объёмные (подушка с торцом, спинка с толщиной, пластиковый бок, ножка-кронштейн, жёлтая ручка сверху, синяя ткань с узором),
+// ряды рисуются от дальнего к ближнему, сидящий — сразу после своего сиденья (седалищем на подушке), стоящие — в проходе на полу со своей тенью.
+// Детали: рёбра пола, колёсная арка, окна в рамах с ночным городом и луной, кнопки «стоп» на поручнях, рекламные панели, люк, табло маршрута.
+type Seat = { side: -1 | 1; z: number; who?: Who; expr?: string; look?: [number, number]; phone?: boolean };
+const SEAT_Y = -46;
+const BusInside: React.FC<{ t: number; c: Cam; seats: Seat[]; stand: { z: number; el: React.ReactNode }[] }> = ({ t, c, seats, stand }) => { const p = P(c); const W0 = -125, W1 = 125, Hc = -240, Z0 = 70, Z1 = 1150; // Z0 — перед камерой (за камерой проекция разлетается)
   const q = (pts: [number, number, number][]) => poly(pts.map(v => p(...v)));
-  const seatZ = [260, 360, 460, 560, 660, 760, 860, 960];
+  const ln = (a: [number, number, number], b: [number, number, number], col: string, w: number) => { const [x1, y1, k1] = p(...a), [x2, y2, k2] = p(...b); return <path d={`M${x1},${y1} L${x2},${y2}`} stroke={col} strokeWidth={Math.max(1.2, w * (k1 + k2) / 2)} strokeLinecap="round" fill="none" />; };
+  const seat = (st: Seat, i: number) => { const [a, b] = st.side < 0 ? [-120, -36] : [36, 120]; const z = st.z, zf = z - 42, Y = SEAT_Y; const inner = st.side < 0 ? b : a;
+    return <g key={'s' + i}>
+      {/* ножка-кронштейн от стены и тень под сиденьем */}
+      <path d={q([[a + 6, 0, zf + 4], [b - 6, 0, zf + 4], [b - 6, 0, z + 10], [a + 6, 0, z + 10]])} fill="#000" opacity={.35} />
+      {ln([inner, Y + 4, zf + 14], [inner, -2, zf + 18], '#5a5e66', 4)}{ln([inner, -2, zf + 18], [inner + st.side * 14, 0, zf + 18], '#5a5e66', 3)}
+      {/* спинка: задняя толщина, лицевая сторона с тканью, кант, ручка */}
+      <path d={q([[a, Y, z + 6], [b, Y, z + 6], [b, Y - 78, z + 14], [a, Y - 78, z + 14]])} fill="#5a6270" />
+      <path d={q([[a + 2, Y, z], [b - 2, Y, z], [b - 2, Y - 76, z + 8], [a + 2, Y - 76, z + 8]])} fill="#203f96" />
+      <path d={q([[a + 2, Y, z], [b - 2, Y, z], [b - 2, Y - 76, z + 8], [a + 2, Y - 76, z + 8]])} fill="url(#busSeat)" opacity={.6} />
+      <path d={q([[a + 6, Y - 70, z + 7], [b - 6, Y - 70, z + 7], [b - 6, Y - 76, z + 8], [a + 6, Y - 76, z + 8]])} fill="#3a4a8a" />
+      <path d={q([[inner - st.side * 3, Y, z], [inner, Y, z + 6], [inner, Y - 78, z + 14], [inner - st.side * 3, Y - 76, z + 8]])} fill="#8a909a" />
+      {ln([a + 10, Y - 84, z + 12], [b - 10, Y - 84, z + 12], '#e8b81e', 6)}{ln([a + 10, Y - 84, z + 12], [a + 10, Y - 76, z + 10], '#e8b81e', 5)}{ln([b - 10, Y - 84, z + 12], [b - 10, Y - 76, z + 10], '#e8b81e', 5)}
+      {/* подушка: верх, торец, пластиковый бок */}
+      <path d={q([[a, Y, zf], [b, Y, zf], [b, Y, z], [a, Y, z]])} fill="#2a4ab0" /><path d={q([[a, Y, zf], [b, Y, zf], [b, Y, z], [a, Y, z]])} fill="url(#busSeat)" opacity={.5} />
+      <path d={q([[a, Y, zf], [b, Y, zf], [b, Y + 9, zf + 2], [a, Y + 9, zf + 2]])} fill="#16286a" />
+      <path d={q([[inner, Y + 9, zf + 2], [inner, Y, zf], [inner, Y, z], [inner, Y + 9, z]])} fill="#6a707a" />
+      {/* сидя у рига стопы на 0,15 роста выше точки опоры → опускаем на 23 ед. (рост 155): стопы на полу, таз на подушке — не «висят» */}
+      {st.who && <InWorld c={c} who={st.who} X={(a + b) / 2} Z={z - 22} Y={23} t={t} pose="sit" seed={i + 3} dark={.42} expr={(st.expr as any) || 'worried'} look={st.look || [st.side < 0 ? .3 : -.3, .05]} rimId="rimCold"
+        arms={st.phone ? [{ hand: [-90, 470], pose: 'relaxed' }, { hand: [40, 330], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#cfe0ff', hint: [1, .6] }] as any : undefined} />}
+    </g>; };
+  // всё, что стоит в салоне, по глубине: сиденья и стоящие — от дальнего к ближнему
+  const pole = (z: number, x: number) => ({ z: z - 1, el: <g key={z + 'v' + x}>{ln([x, 0, z], [x, Hc, z], '#e8b81e', 3.6)}{(() => { const [bx, by, k] = p(x, -120, z); return <rect x={bx - 4 * k} y={by - 6 * k} width={8 * k} height={12 * k} rx={2 * k} fill="#d83a2a" />; })()}</g> });
+  const items = [...seats.map((st, i) => ({ z: st.z, el: seat(st, i) })), ...stand, ...[300, 520, 740, 960].flatMap(z => [pole(z, -34), pole(z, 34)])].sort((u, v) => v.z - u.z);
+  const winZ = Array.from({ length: 6 }, (_, i) => 120 + i * 175);
   return <g>
-    {/* стены, пол, потолок */}
-    <path d={q([[W0, 0, Z0], [W1, 0, Z0], [W1, 0, Z1], [W0, 0, Z1]])} fill="#3a3a42" />
-    {Array.from({ length: 14 }, (_, i) => <path key={i} d={q([[W0, 0, 80 + i * 80], [W1, 0, 80 + i * 80], [W1, 0, 84 + i * 80], [W0, 0, 84 + i * 80]])} fill="#26262c" />)}
-    <path d={q([[W0, Hc, Z0], [W1, Hc, Z0], [W1, Hc, Z1], [W0, Hc, Z1]])} fill="#6a7078" />
-    {/* 2026-12-17 (правка автора «автобус всё ещё со светом»): плафоны погашены — тёмные полосы, свет только от телефонов и экрана валидатора */}
-    {[-70, 70].map(x => <path key={x} d={q([[x - 14, Hc + 1, Z0], [x + 14, Hc + 1, Z0], [x + 14, Hc + 1, Z1], [x - 14, Hc + 1, Z1]])} fill="#2a2e36" />)}
-    {[W0, W1].map(x => <g key={x}><path d={q([[x, 0, Z0], [x, Hc, Z0], [x, Hc, Z1], [x, 0, Z1]])} fill="#a8aeb6" />
-      {/* окна — ночной город без света, фонарики прохожих */}
-      {Array.from({ length: 6 }, (_, i) => { const z0 = 120 + i * 175, z1 = z0 + 150; return <g key={i}><path d={q([[x, -100, z0], [x, -210, z0], [x, -210, z1], [x, -100, z1]])} fill="#0a1020" />
-        {Array.from({ length: 2 }, (_, k) => { const [sx, sy] = p(x, -128 - k * 18, z0 + 40 + k * 60); return <circle key={k} cx={sx} cy={sy} r={5} fill="#dfeaff" opacity={.5 + .4 * Math.sin(t * 3 + i + k)} />; })}
-        <path d={q([[x, -100, z0], [x, -210, z0], [x, -210, z1], [x, -100, z1]])} fill="url(#c2Win)" opacity={.35} /></g>; })}
-      <path d={q([[x, -95, Z0], [x, -100, Z0], [x, -100, Z1], [x, -95, Z1]])} fill="#6a7078" /></g>)}
-    {/* задняя стенка */}
-    <path d={q([[W0, 0, Z1], [W1, 0, Z1], [W1, Hc, Z1], [W0, Hc, Z1]])} fill="#8a9098" /><path d={q([[W0 + 20, -100, Z1], [W1 - 20, -100, Z1], [W1 - 20, -200, Z1], [W0 + 20, -200, Z1]])} fill="#0a1020" />
-    {/* сиденья (синие, узор), спинками к задней стенке — лицом к нам */}
-    {[...seatZ].reverse().map((z, i) => [[-118, -40], [40, 118]].map(([a, b], s) => <g key={i + '-' + s}>
-      <path d={q([[a, -45, z], [b, -45, z], [b, -45, z - 40], [a, -45, z - 40]])} fill="#1e3a8a" />
-      <path d={q([[a, -45, z], [b, -45, z], [b, -112, z + 6], [a, -112, z + 6]])} fill="#2a4aa8" />
-      <path d={q([[a, -45, z], [b, -45, z], [b, -112, z + 6], [a, -112, z + 6]])} fill="url(#busSeat)" opacity={.55} />
-      <path d={q([[a, -110, z + 6], [b, -110, z + 6], [b, -116, z + 6], [a, -116, z + 6]])} fill="#e8b81e" /></g>))}
-    {/* жёлтые поручни: вертикальные у сидений, горизонтальные под потолком */}
-    {[-60, 60].map(x => <path key={x} d={`M${p(x, -200, Z0 + 30)[0]},${p(x, -200, Z0 + 30)[1]} L${p(x, -200, Z1)[0]},${p(x, -200, Z1)[1]}`} stroke="#e8b81e" strokeWidth={10} fill="none" />)}
-    {[300, 520, 740, 960].map(z => [-42, 42].map(x => { const [a0, b0, k] = p(x, 0, z), [, b1] = p(x, Hc, z); return <line key={z + '' + x} x1={a0} y1={b0} x2={a0} y2={b1} stroke="#e8b81e" strokeWidth={Math.max(2, 3.6 * k)} />; }))}
-    {/* петли-держатели */}{[200, 300, 400, 500, 600].map(z => [-60, 60].map(x => { const [a, b, k] = p(x, -200, z); return <g key={z + '' + x}><line x1={a} y1={b} x2={a} y2={b + 18 * k} stroke="#2a2a2a" strokeWidth={1.5 * k} /><circle cx={a} cy={b + 24 * k} r={6 * k} fill="none" stroke="#e8b81e" strokeWidth={2 * k} /></g>; }))}
-    <rect x={-200} y={-200} width={1480} height={2400} fill="#02040a" opacity={.62} />
+    {/* пол: серый линолеум с рёбрами, центральная полоса, колёсная арка */}
+    <path d={q([[W0, 0, Z0], [W1, 0, Z0], [W1, 0, Z1], [W0, 0, Z1]])} fill="#3a3c44" />
+    {Array.from({ length: 30 }, (_, i) => <path key={i} d={q([[W0 + 4, 0, 40 + i * 37], [W1 - 4, 0, 40 + i * 37], [W1 - 4, 0, 42 + i * 37], [W0 + 4, 0, 42 + i * 37]])} fill="#2a2c32" />)}
+    <path d={q([[-24, 0, Z0], [24, 0, Z0], [24, 0, Z1], [-24, 0, Z1]])} fill="#4a4c54" opacity={.5} />
+    {/* потолок: панели, плафоны погашены, люк, рекламные короба */}
+    <path d={q([[W0, Hc, Z0], [W1, Hc, Z0], [W1, Hc, Z1], [W0, Hc, Z1]])} fill="#5a6068" />
+    {[-70, 70].map(x => <path key={x} d={q([[x - 16, Hc + 1, Z0], [x + 16, Hc + 1, Z0], [x + 16, Hc + 1, Z1], [x - 16, Hc + 1, Z1]])} fill="#2a2e36" />)}
+    <path d={q([[-34, Hc + 1, 560], [34, Hc + 1, 560], [34, Hc + 1, 660], [-34, Hc + 1, 660]])} fill="#3a3e46" stroke="#22252c" strokeWidth={2} />
+    {[W0, W1].map(x => <g key={'w' + x}>
+      <path d={q([[x, 0, Z0], [x, Hc, Z0], [x, Hc, Z1], [x, 0, Z1]])} fill="#9aa0a8" />
+      <path d={q([[x, -94, Z0], [x, 0, Z0], [x, 0, Z1], [x, -94, Z1]])} fill="#6a7078" />
+      {/* окна в рамах: ночь, тёмные дома, луна в одном окне, отражение салона */}
+      {winZ.map((z0, i) => { const z1 = z0 + 155; return <g key={i}><path d={q([[x, -104, z0], [x, -214, z0], [x, -214, z1], [x, -104, z1]])} fill="#2a2e36" />
+        <path d={q([[x, -108, z0 + 5], [x, -210, z0 + 5], [x, -210, z1 - 5], [x, -108, z1 - 5]])} fill="#0b1226" />
+        <path d={q([[x, -108, z0 + 5], [x, -140 - (i % 3) * 14, z0 + 5], [x, -132 - (i % 2) * 18, z1 - 5], [x, -108, z1 - 5]])} fill="#05080f" />
+        {x === W1 && i === 2 && (() => { const [mx, my, mk] = p(x, -186, z0 + 60); return <><circle cx={mx} cy={my} r={30 * mk} fill="#dfe8ff" opacity={.12} /><circle cx={mx} cy={my} r={7 * mk} fill="#eef2fa" opacity={.8} /></>; })()}
+        <path d={q([[x, -108, z0 + 5], [x, -210, z0 + 5], [x, -210, z1 - 5], [x, -108, z1 - 5]])} fill="url(#c2Win)" opacity={.3} />
+        <path d={q([[x, -160, z0 + 2], [x, -164, z0 + 2], [x, -164, z1 - 2], [x, -160, z1 - 2]])} fill="#2a2e36" /></g>; })}
+      {/* рекламные короба над окнами */}
+      {[200, 520, 840].map(z0 => <path key={z0} d={q([[x, -222, z0], [x, -236, z0], [x, -236, z0 + 220], [x, -222, z0 + 220]])} fill={z0 === 520 ? '#c85a2a' : '#2a6ab0'} opacity={.45} />)}
+    </g>)}
+    {/* задняя стенка: окно, тёмное табло маршрута */}
+    <path d={q([[W0, 0, Z1], [W1, 0, Z1], [W1, Hc, Z1], [W0, Hc, Z1]])} fill="#7a8088" /><path d={q([[W0 + 20, -100, Z1], [W1 - 20, -100, Z1], [W1 - 20, -200, Z1], [W0 + 20, -200, Z1]])} fill="#0b1226" />
+    <path d={q([[-50, -212, Z1], [50, -212, Z1], [50, -230, Z1], [-50, -230, Z1]])} fill="#111" />
+    {/* горизонтальные поручни под потолком, петли */}
+    {[-62, 62].map(x => <g key={'r' + x}>{ln([x, -205, Z0 + 30], [x, -205, Z1], '#e8b81e', 3.4)}</g>)}
+    {[180, 280, 380, 480, 580, 680].map(z => [-62, 62].map(x => { const [a0, b0, k] = p(x, -205, z); return <g key={z + '' + x}><line x1={a0} y1={b0} x2={a0} y2={b0 + 16 * k} stroke="#2a2a2a" strokeWidth={1.6 * k} /><circle cx={a0} cy={b0 + 22 * k} r={6 * k} fill="none" stroke="#e8b81e" strokeWidth={2.2 * k} /></g>; }))}
+    {items.map((it, i) => <React.Fragment key={i}>{it.el}</React.Fragment>)}
     <defs><pattern id="busSeat" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0,9 l9,-9 l9,9 l-9,9z" fill="none" stroke="#e85a2a" strokeWidth="1.5" /><circle cx="9" cy="9" r="2" fill="#f4d040" /></pattern></defs>
   </g>; };
 // валидатор ONAY по фото 2025–2026 (Halyk/ONAY QR): оранжевый корпус, чёрная рамка экрана, сверху жёлтая полоска с номером
@@ -160,42 +212,53 @@ const Validator: React.FC<{ x: number; y: number; s: number; t: number; err: num
   <rect x={-122} y={-82} width={164} height={200} rx={8} fill={err ? '#1a0606' : '#eef4f8'} />
   <g transform="translate(-40,10)" opacity={err ? .35 : 1}>{Array.from({ length: 49 }, (_, i) => hash(i + 300) > .5 || [0, 6, 42].includes(i) ? <rect key={i} x={-42 + (i % 7) * 12} y={-42 + Math.floor(i / 7) * 12} width={12} height={12} fill={err ? '#ff4a3a' : '#111'} /> : null)}</g>
   {err ? <g opacity={.75 + .25 * Math.sin(t * 12)}><path d="M-100,-50 L20,70 M20,-50 L-100,70" stroke="#ff3a2a" strokeWidth={8} /><rect x={-118} y={76} width={156} height={38} rx={6} fill="#ff3a2a" /><text x={-40} y={102} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={22} fill="#fff">НЕТ СВЯЗИ</text></g>
-    : <text x={-40} y={102} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={17} fill="#1a1a1a">Оплата QR / картой</text>}
+    : <text x={-40} y={92} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={16} fill="#1a1a1a">{/* 2026-12-18 автор: «оплата QR — текст вылезает» → две строки, влезает в экран 164 px */}<tspan x={-40}>Оплата</tspan><tspan x={-40} dy={18}>QR · картой</tspan></text>}
   <rect x={-112} y={126} width={60} height={18} rx={9} fill="#2a8aff" opacity={.8} /><rect x={-28} y={126} width={60} height={18} rx={9} fill="#2ac86a" opacity={.8} />
   <circle cx={-40} cy={10} r={130} fill={err ? 'url(#fRed)' : 'url(#fCold)'} opacity={.45} />
 </g>;
-export const BusIn: React.FC<ShotP> = ({ t, T }) => { const cd = vo('cd', T, t); const tap = Math.max(ease(t, .3, .55) - ease(t, .75, 1.0), ease(t, 1.5, 1.75) - ease(t, 1.95, 2.2), ease(t, 2.6, 2.85) - ease(t, 3.05, 3.3)); const err = t > .62 ? 1 : 0; const c = { ...BC, x: lerp(25, 0, t / 4) };
-  return <Shot t={t} id="bsin" bg="#0a0c12"><BusInside t={t} tap={tap} />
-    {/* пассажиры: сидят у окон, стоят в проходе; у всех телефоны «без сети» */}
-    {([['g2', -80, 860, 'sit'], ['c3', 80, 760, 'sit'], ['g4', 80, 960, 'sit'], ['babu', -80, 560, 'sit'], ['g5', 80, 460, 'sit']] as const).map(([w, X, Z, ps], i) =>
-      <InWorld key={i} c={c} who={w as any} X={X} Z={Z - 30} t={t} pose={ps as any} seed={i + 3} dark={.35} expr={i % 2 ? 'worried' : 'annoyed'} look={[X < 0 ? .3 : -.3, 0]} rimId="rimCold" />)}
-    <InWorld c={c} who="cond" X={-30} Z={235} t={t} dark={.3} expr="annoyed" talk={tk('cond', T)} seed={5} look={[.35, .05]} rimId="rimCold"
-      arms={[{ hand: [-120, 260], pose: 'fist', hint: [-1, .4] }, { hand: [260, 60 + Math.sin(t * 5) * 30], pose: 'point_side', hint: [1, -.2] }]} />
-    {/* женщина показывает QR в телефоне — «нет интернета» */}
-    <InWorld c={c} who="c3" X={60} Z={520} t={t} dark={.3} expr="worried" seed={8} look={[.4, .2]} rimId="rimCold" arms={[{ hand: [-96, 545], pose: 'relaxed' }, { hand: [150, 330], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#ffd0c8', hint: [1, .6] }]} />
-    {/* мужчина прикладывает карту к валидатору — рука в кадре справа */}
+// 2026-12-18 автор: «до того как оплатил, контролёр просит заплатить»; «внутри должны ругаться: видите же, нет связи, слово за слово».
+// Порядок: (крик контролёра слышен ещё с улицы) → «Да плачу я, плачу!» → карта к валидатору → «НЕТ СВЯЗИ» → «Видите же — нет связи!» →
+// «Нет связи — выходи!» → «Сама выходи!» → «Ты как со мной разговариваешь?!». Камера — глазами пассажира (его рука с картой в кадре).
+const SEATS: Seat[] = [
+  { side: -1, z: 990, who: massWho(511) }, { side: 1, z: 990, who: massWho(512), phone: true }, { side: -1, z: 880, who: massWho(513), phone: true }, { side: 1, z: 880 },
+  { side: -1, z: 770, who: massWho(514), expr: 'annoyed' }, { side: 1, z: 770, who: massWho(515), phone: true }, { side: -1, z: 660 }, { side: 1, z: 660, who: massWho(516), expr: 'annoyed' },
+  { side: -1, z: 550, who: 'babu', expr: 'worried' }, { side: 1, z: 550, who: massWho(517) }, { side: -1, z: 440, who: massWho(519), phone: true }, { side: 1, z: 440, who: massWho(518), expr: 'annoyed', look: [-.5, 0] },
+  { side: -1, z: 330, who: massWho(520), expr: 'worried', look: [.5, 0] }, { side: 1, z: 330 },
+  // 2026-12-18 автор: «передний план пустоват» → ближний ряд: женщина с сумкой на коленях смотрит на спор
+  { side: -1, z: 215, who: massWho(523), expr: 'worried', look: [.55, -.1] }, { side: 1, z: 215, who: massWho(524), phone: true }];
+export const BusIn: React.FC<ShotP> = ({ t, T }) => { const p1 = vo('p1', T, t), tapT = p1 + D.p1 - .25; const p2 = vo('p2', T, t);
+  const tap = Math.max(ease(t, tapT - .45, tapT) - ease(t, tapT + .7, tapT + 1.0), ease(t, p2 + .1, p2 + .4) - ease(t, p2 + .9, p2 + 1.2)); const err = t > tapT + .15 ? 1 : 0;
+  const c = { ...BC, x: lerp(14, 2, t / 8) }; const ct = tk('cond', T); const pt = tk('pasm', T);
+  // стоящие в проходе: держатся за петли, телефоны «без сети»; контролёр впереди, лицом к нам
+  const stand = [
+    { z: 700, el: <InWorld key="st1" c={c} who={massWho(521)} X={-6} Z={700} t={t} dark={.4} expr="annoyed" seed={11} look={[.2, .1]} rimId="rimCold" arms={[{ hand: [-60, -260], pose: 'fist', hint: [-1, -.4] }, { hand: [90, 470], pose: 'relaxed' }] as any} /> },
+    { z: 560, el: <InWorld key="st2" c={c} who={massWho(522)} X={14} Z={560} t={t} dark={.4} expr="worried" seed={12} look={[-.3, .15]} rimId="rimCold" arms={[{ hand: [-90, 470], pose: 'relaxed' }, { hand: [70, -250], pose: 'fist', hint: [1, -.4] }] as any} /> },
+    { z: 260, el: <InWorld key="cond" c={c} who="cond" X={-4} Z={260} t={t} dark={.3} expr="annoyed" talk={ct} seed={5} look={[.3, .05]} rimId="rimCold"
+      arms={err && ct ? [{ hand: [-120, 300], pose: 'fist', hint: [-1, .4] }, { hand: [250, 40 + Math.sin(t * 6) * 26], pose: 'point_side', hint: [1, -.2] }] as any
+        : [{ hand: [-120, 300], pose: 'fist', hint: [-1, .4] }, { hand: [230, 210], pose: 'open_palm', hint: [1, .3] }] as any} /> }];
+  return <Shot t={t} id="bsin" bg="#0a0c12" hh={ct || pt ? 5 : 3}>
+    <BusInside t={t} c={c} seats={SEATS} stand={stand} />
+    <rect x={-200} y={-200} width={1480} height={2400} fill="#02040a" opacity={.3} />
+    {/* передний план: размытое плечо и затылок стоящего рядом пассажира (слева внизу) — глубина и теснота салона */}
+    <g style={{ filter: 'blur(10px)' }}><Person who={massWho(531)} x={150} y={1500} s={1.5} t={t} seed={9} backView L={{ dark: .7 }} rimId="rimCold" /></g>
     <Validator x={850} y={1020} s={1.15} t={t} err={err} />
     {/* рука пассажира прикладывает транспортную карту — через риг CloseArm, карта как item */}
     <g transform={`translate(${lerp(1194, 934, tap)},${lerp(1391, 1191, tap)})`}><CloseArm a={[400, 500]} w={[0, 0]} r={130} cuff={.42} sleeve="#3a4656" skin="#D8A27E" pose="pinch" view="back" flip={-1} lt={lightOf({ dark: .4 })} id="bsCard" item={<g transform="scale(-1,1)"><rect x={-70} y={-44} width={140} height={88} rx={10} fill="#2a6ae8" /><rect x={-56} y={-26} width={28} height={20} rx={3} fill="#d8b860" /><rect x={-56} y={18} width={90} height={8} rx={4} fill="#fff" opacity={.7} /></g>} /></g>
-    {/* телефон крупно внизу: «Нет подключения к интернету» */}
-    <g transform={`translate(230,${lerp(2050, 1640, ease(t, 1.0, 1.5))}) rotate(8)`}><rect x={-110} y={-200} width={220} height={400} rx={26} fill="#111" /><rect x={-98} y={-186} width={196} height={372} rx={18} fill="#f4f6f8" />
-      <rect x={-60} y={-130} width={120} height={120} fill="#d8dce0" /><path d="M-40,-110 h30 v30 h-30z M10,-110 h30 v30 h-30z M-40,-60 h30 v30 h-30z M20,-50 h10 v10 h-10z" fill="#9aa0a8" />
-      <path d="M-58,-128 L58,-12 M58,-128 L-58,-12" stroke="#e8402a" strokeWidth={8} />
-      <text x={0} y={30} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={17} fill="#1a1a1a">Нет подключения</text><text x={0} y={54} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={17} fill="#1a1a1a">к интернету</text>
-      <rect x={-70} y={90} width={140} height={44} rx={22} fill="#2a8aff" /><text x={0} y={119} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={18} fill="#fff">Повторить</text>
-      <ellipse cx={20} cy={220} rx={90} ry={60} fill="#C8926A" /></g>
-    {/* что происходит (правка автора «момент непонятный»): оплатить проезд нельзя — ни картой, ни QR */}
-    <g opacity={ease(t, .7, 1.0)} transform="translate(220,300)"><rect width={640} height={104} rx={12} fill="#080a10" opacity={.88} stroke="#e8741a" strokeWidth={3} />
+    {/* что происходит: оплатить проезд нельзя — ни картой, ни QR (после ошибки) */}
+    <g opacity={ease(t, tapT + .3, tapT + .6)} transform="translate(220,300)"><rect width={640} height={104} rx={12} fill="#080a10" opacity={.88} stroke="#e8741a" strokeWidth={3} />
       <text x={22} y={44} fontFamily="Unb" fontWeight={800} fontSize={30} fill="#ffc890">ВАЛИДАТОРЫ БЕЗ СВЯЗИ</text>
-      <text x={22} y={82} fontFamily="Int" fontWeight={700} fontSize={25} fill="#ffffff">оплатить проезд нельзя — ни картой, ни QR</text></g>
-    <rect width={1080} height={1920} fill="#0a1020" opacity={.12} />
+      <text x={22} y={82} fontFamily="Int" fontWeight={700} fontSize={24} fill="#ffffff">оплатить проезд нельзя — ни картой, ни QR</text></g>
+    <rect width={1080} height={1920} fill="url(#bsVig)" />
+    <defs><radialGradient id="bsVig" cx=".5" cy=".45" r=".75"><stop offset=".55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".6" /></radialGradient></defs>
   </Shot>; };
 
 // 6. ПОДЪЁМ: камера взлетает над площадью у дворца — толпа, фонарики, мёртвый город до горизонта («И так было по всему Казахстану»)
-export const BsRise: React.FC<ShotP> = ({ t }) => { const k = ease(t, 0, 2.6); const cam: Cam2 = { x: lerp(0, 40, k), z: lerp(1.2, .82, k), y: lerp(160, 520, k) };
+// 2026-12-18 автор: «тут переход неочень, у нас там была карта — так переходи, и чтобы зумаута не было» → камера стоит (лёгкий наезд),
+// поверх проявляется карта Казахстана и камера въезжает в неё — на запад (S2.tsx, MiniKz: режим входа на плане rise)
+export const BsRise: React.FC<ShotP> = ({ t }) => { const k = ease(t, 0, 2.6); const cam: Cam2 = { x: lerp(0, 20, k), z: lerp(1.2, 1.28, k), y: 160 };
   return <Shot t={t} id="bsr"><BsBack t={t} cam={cam} crowd={18} />
     <RoadLayer2 t={t} cam={cam} cars={FLOW1} bus={BUS1(t, 1180, 0)} />
     <NearWalk2 t={t} cam={cam} />
-    <Layer cam={cam} p={1}><Crowd y0={1360} y1={1440} n={14} t={t} s0={.19} s1={.22} seed={7} /><Crowd y0={1470} y1={1560} n={12} t={t} s0={.24} s1={.27} seed={8} />
-      {(['alik', 'dias', 'beka', 'alish'] as const).map((w, i) => <Fig key={w} who={w} x={400 + i * 95} y={1660 + (i % 2) * 16} s={.42} t={t} torch={w === 'alik' ? 1 : 0} seed={i + 20} look={[Math.sin(t + i) * .5, -.2]} expr="worried" dark={.75} />)}</Layer>
+    <Layer cam={cam} p={1}><Crowd y0={1360} y1={1440} n={14} t={t} s0={.19} s1={.22} seed={7} mix phones={false} /><Crowd y0={1470} y1={1560} n={12} t={t} s0={.24} s1={.27} seed={8} mix phones={false} />
+      {(['alik', 'dias', 'beka', 'alish'] as const).map((w, i) => <Fig key={w} who={w} x={400 + i * 95} y={1660 + (i % 2) * 16} s={.42} t={t} torch={w === 'alik' ? 1 : 0} beam="down" beamDx={60} seed={i + 20} look={[Math.sin(t + i) * .5, -.2]} expr="worried" dark={.75} />)}</Layer>
   </Shot>; };
