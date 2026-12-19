@@ -111,58 +111,77 @@ const Rug: React.FC<{ cx: number; cy: number; rx: number; ry: number; c: [string
 const Shadow: React.FC<{ cx: number; cy: number; rx: number; ry: number; o?: number }> = ({ cx, cy, rx, ry, o = .25 }) => <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="#3a1a2a" opacity={o} filter="url(#r2Blur)" />;
 const Vig: React.FC = () => <rect width={1080} height={1920} fill="url(#r2Vig)" />;
 
-// ═════ КОМНАТА МИТЫ (розовая): обои в ромб, кровать с балдахином, полки с коробками, туалетный столик, дверь, кондиционер ═════
-export const MsPink: React.FC<{ t: number; night?: number }> = ({ t, night = 0 }) => (<g>
-  <Fx /><Shell wall={['#ffd6e4', '#f8bcd0']} side={['#ffcadc', '#f0a8c0']} ceil="#fff0f4" pat="r2Dia" />
-  <SideWindow u0={.28} u1={.62} cur={['#ffd0de', '#ffbcd0']} night={night > .5} t={t} />
-  {/* кондиционер */}
-  <g transform="translate(640,610)"><rect x={0} y={0} width={170} height={52} rx={12} fill="#fff" /><rect x={10} y={36} width={150} height={6} rx={3} fill="#e0e4ea" /><circle cx={150} cy={14} r={3} fill="#7ae0a0" /><rect x={0} y={52} width={170} height={10} fill="#000" opacity={.06} /></g>
-  {/* полки с книгами, коробками, мишкой */}
-  <g><rect x={292} y={660} width={230} height={250} fill="#fff" /><rect x={292} y={660} width={230} height={250} fill="none" stroke="#f0dce4" strokeWidth={6} />
-    <path d="M292,745 L522,745 M292,828 L522,828 M407,660 L407,910" stroke="#f0dce4" strokeWidth={7} />
-    <Books x={300} y={742} n={6} seed={2} /><rect x={418} y={700} width={90} height={42} rx={5} fill="#ff8ab0" /><rect x={448} y={712} width={30} height={8} rx={3} fill="#fff" />
-    <rect x={302} y={784} width={92} height={42} rx={5} fill="#8ac8f0" /><rect x={334} y={796} width={30} height={8} rx={3} fill="#fff" />
-    <g transform="translate(460,826)"><circle cx={0} cy={-22} r={20} fill="#d8a070" /><circle cx={-14} cy={-38} r={8} fill="#d8a070" /><circle cx={14} cy={-38} r={8} fill="#d8a070" /><ellipse cx={0} cy={-16} rx={8} ry={6} fill="#f0d0b0" /><circle cx={-6} cy={-26} r={2.5} fill="#333" /><circle cx={6} cy={-26} r={2.5} fill="#333" /></g>
-    <path d="M335,872 c-12,-14 -32,0 -16,14 l16,14 l16,-14 c16,-14 -4,-28 -16,-14 Z" fill="#ff6a90" /><Plant x={470} y={908} s={.38} t={t} /></g>
-  <Frame x={560} y={700} w={110} h={86} art="#ffc0d4" rot={-2} /><Frame x={690} y={690} w={84} h={104} art="#b0d8ff" rot={3} />
-  <Clock x={735} y={860} r={34} t={t} />
-  {/* дверь на правой стене (перспектива) */}
+// ═════ СПАЛЬНЯ МИТЫ (v5, по 3D-уровню игры): скатный потолок из досок, 2 красные лампы-конуса и месяц, окно с прозрачными шторами,
+// белая деревянная кровать с банкеткой, стол с монитором и розовым игровым креслом, белый шкаф с синей одеждой, обои в ромб с облаками ═════
+export const MsPink: React.FC<{ t: number; night?: number }> = ({ t, night = 0 }) => {
+  const RX = 540, RY = 330, eave = (k: number, s: number): [number, number] => s ? [L(1200, X1, k), L(100, Y0, k)] : [L(-120, X0, k), L(100, Y0, k)];
+  return (<g>
+  <Fx /><DFx /><Shell wall={['#ffd6e4', '#f8bcd0']} side={['#ffcadc', '#f0a8c0']} ceil="#fff0f4" pat="r2Dia" lamp={false} />
+  {/* фронтон задней стены + скатный потолок из досок */}
+  <path d={q([X0, Y0], [RX, RY], [X1, Y0])} fill="#ffd6e4" /><path d={q([X0, Y0], [RX, RY], [X1, Y0])} fill="url(#r2Dia)" />
+  {[0, 1].map(s => <g key={s}><path d={q(eave(0, s), eave(1, s), [RX, RY], [RX, -400])} fill={s ? '#fbf3ee' : '#f2e6e0'} />
+    {Array.from({ length: 13 }, (_, i) => { const k = (i + 1) / 14, [ex, ey] = eave(k, s); return <path key={i} d={`M${ex},${ey} L${RX},${L(-400, RY, k)}`} stroke="#d8c4bc" strokeWidth={2.5} opacity={.7} />; })}
+    <path d={`M${eave(0, s).join(',')} L${eave(1, s).join(',')}`} stroke="#e8c49a" strokeWidth={14} /></g>)}
+  <path d={`M${RX},-400 L${RX},${RY}`} stroke="#e0ccc0" strokeWidth={10} /><path d={`M${X0},${Y0} L${RX},${RY} L${X1},${Y0}`} stroke="#fff" strokeWidth={8} fill="none" />
+  {/* облачка на обоях */}
+  {[[230, 600], [790, 590], [180, 960], [470, 560], [660, 980]].map(([x, y], i) => <path key={i} d={`M${x - 30},${y} a16,16 0 0,1 20,-18 a20,20 0 0,1 36,0 a14,14 0 0,1 14,18 Z`} fill="#fff" opacity={.75} />)}
+  {/* окно на задней стене: пересвет, прозрачные розовые шторы */}
+  <g><rect x={505} y={615} width={190} height={270} fill="#fffaf0" /><Glow x={600} y={750} r={330} c="#fff4d8" o={.75 - night * .5} id="pkWin" />
+    <rect x={505} y={615} width={190} height={270} fill="none" stroke="#fff" strokeWidth={14} /><path d="M600,615 L600,885 M505,750 L695,750" stroke="#fff" strokeWidth={8} />
+    <rect x={492} y={885} width={216} height={12} fill="#fff" />{night > .5 && <><rect x={505} y={615} width={190} height={270} fill="#1a2050" /><circle cx={650} cy={680} r={16} fill="#fff6d8" /></>}
+    {[[455, 545], [655, 745]].map(([a, b], k) => <g key={k}>{Array.from({ length: 5 }, (_, i) => { const x0 = L(a, b, i / 5), x1 = L(a, b, (i + 1) / 5), sw = Math.sin(t * .8 + i + k) * 4;
+      return <path key={i} d={`M${x0},600 L${x1},600 L${x1 + sw},930 L${x0 + sw},930 Z`} fill={i % 2 ? '#ffc0d4' : '#ffd8e4'} opacity={.72} />; })}</g>)}
+    <rect x={440} y={592} width={320} height={10} rx={5} fill="#e0b8c8" /></g>
+  {/* две красные лампы-конуса и месяц на нитке */}
+  {[[360, 250, 560], [770, 260, 610]].map(([x, y0, y1], i) => <g key={i}><path d={`M${x},${y0} L${x},${y1 - 50}`} stroke="#6a4a4a" strokeWidth={3} />
+    <path d={`M${x - 46},${y1} L${x + 46},${y1} L${x + 10},${y1 - 56} L${x - 10},${y1 - 56} Z`} fill="#e8503a" /><path d={`M${x - 46},${y1} L${x + 46},${y1}`} stroke="#c83a2a" strokeWidth={5} />
+    <ellipse cx={x} cy={y1 + 2} rx={30} ry={8} fill="#fff6d0" /><Glow x={x} y={y1 + 20} r={150} c="#ffd8a0" o={.45 + night * .3} id={`pkL${i}`} /></g>)}
+  <path d="M600,300 L600,410" stroke="#8a7a6a" strokeWidth={2} /><path d="M588,410 a30,30 0 1,0 34,40 a24,24 0 1,1 -34,-40 Z" fill="#ffd84a" />
+  {/* стол, монитор, клавиатура, полка над столом, кресло */}
+  <Poster x={150} y={615} w={110} h={140} kind="cat" rot={-3} /><Stickies x={372} y={890} n={4} seed={2} />
+  <rect x={145} y={860} width={260} height={12} fill="#fff" /><rect x={145} y={872} width={260} height={6} fill="#000" opacity={.08} />
+  <Books x={152} y={860} n={6} seed={3} /><Plant x={360} y={858} s={.3} t={t} /><Plush x={290} y={858} s={.3} kind="bunny" c="#fff" />
+  <Shadow cx={280} cy={1210} rx={170} ry={20} />
+  <g><rect x={125} y={1046} width={320} height={16} rx={4} fill="#fff" /><rect x={135} y={1062} width={14} height={150} fill="#f4ece8" /><rect x={340} y={1062} width={95} height={150} fill="#ffd6e2" />
+    {[0, 1, 2].map(i => <g key={i}><rect x={346} y={1070 + i * 46} width={83} height={40} rx={3} fill="#ffe4ec" /><rect x={378} y={1086 + i * 46} width={20} height={5} rx={2} fill="#e8a0b8" /></g>)}
+    <rect x={262} y={1006} width={12} height={40} fill="#ddd" /><rect x={238} y={1040} width={60} height={8} rx={3} fill="#ddd" />
+    <rect x={180} y={915} width={176} height={100} rx={6} fill="#2a2a34" /><rect x={186} y={921} width={164} height={88} fill="#3a3050" /><path d="M190,925 L250,925 L200,1005 L190,1005 Z" fill="#fff" opacity={.07} />
+    {night > 0 && <Glow x={268} y={965} r={140} c="#8a7aff" o={night * .5} id="pkMon" />}
+    <rect x={200} y={1036} width={110} height={10} rx={3} fill="#f8f4f6" /><ellipse cx={330} cy={1040} rx={9} ry={6} fill="#ffb8cc" /></g>
+  <g transform="translate(300,1120)"><path d="M-60,-120 Q-62,-150 0,-152 Q62,-150 60,-120 L56,40 L-56,40 Z" fill="#ff9ab8" /><path d="M-30,-130 L30,-130 L24,30 L-24,30 Z" fill="#fff" opacity={.85} />
+    <ellipse cx={0} cy={60} rx={76} ry={24} fill="#ff8aa8" /><rect x={-6} y={80} width={12} height={70} fill="#555" />{[-1, -.4, .4, 1].map((k, i) => <g key={i}><path d={`M0,150 L${k * 60},${170 + Math.abs(k) * -6}`} stroke="#555" strokeWidth={8} /><circle cx={k * 60} cy={174} r={8} fill="#333" /></g>)}
+    <path d="M-76,40 L-84,0 M76,40 L84,0" stroke="#ff8aa8" strokeWidth={12} strokeLinecap="round" /></g>
+  {/* кровать: белая деревянная, у окна, подушки, плед, банкетка в ногах */}
+  <Shadow cx={630} cy={1300} rx={230} ry={30} />
+  <g><path d="M450,1130 L450,990 Q620,940 790,990 L790,1130 Z" fill="#fff" /><path d="M470,1120 L470,1004 Q620,962 770,1004 L770,1120 Z" fill="none" stroke="#efe4e0" strokeWidth={5} />
+    <path d="M450,1110 L790,1110 L840,1225 L400,1225 Z" fill="#fff" /><path d="M430,1160 L810,1160 L840,1225 L400,1225 Z" fill="#ffd0de" />
+    {Array.from({ length: 8 }, (_, i) => <circle key={i} cx={440 + i * 52} cy={1195} r={5} fill="#fff" opacity={.8} />)}
+    <ellipse cx={555} cy={1118} rx={64} ry={20} fill="#fff" stroke="#f2e4e8" strokeWidth={3} /><ellipse cx={690} cy={1118} rx={64} ry={20} fill="#fff" stroke="#f2e4e8" strokeWidth={3} />
+    <path d="M400,1225 L840,1225 L840,1280 L400,1280 Z" fill="#f4e8e0" /><rect x={404} y={1280} width={16} height={30} fill="#e0d0c4" /><rect x={820} y={1280} width={16} height={30} fill="#e0d0c4" />
+    <rect x={470} y={1300} width={300} height={34} rx={8} fill="#f0d8b8" /><rect x={480} y={1334} width={14} height={34} fill="#c8a080" /><rect x={746} y={1334} width={14} height={34} fill="#c8a080" />
+    <Plush x={760} y={1160} s={.4} kind="cat" c="#ffe0ea" rot={8} /><ellipse cx={600} cy={1140} rx={26} ry={10} fill="#ffcf4a" /></g>
+  {/* белый шкаф с синей одеждой на дверце */}
+  <Shadow cx={890} cy={1255} rx={100} ry={14} />
+  <g><rect x={812} y={700} width={156} height={555} fill="#fbf8f6" /><rect x={804} y={690} width={172} height={16} fill="#fff" /><path d="M890,710 L890,1245" stroke="#e8dcd8" strokeWidth={4} />
+    <rect x={878} y={930} width={5} height={60} rx={2} fill="#c8b8a8" /><rect x={897} y={930} width={5} height={60} rx={2} fill="#c8b8a8" /><rect x={812} y={1200} width={156} height={10} fill="#000" opacity={.05} />
+    <g transform="translate(850,760)"><path d="M0,-12 q0,-10 8,-10" stroke="#aaa" strokeWidth={3} fill="none" /><path d="M-24,12 L0,-4 L24,12" stroke="#aaa" strokeWidth={3} fill="none" />
+      <path d="M-26,12 L26,12 L34,170 L-34,170 Z" fill="#3a4ab8" /><path d="M-26,12 L-46,90 L-36,94 L-22,40 Z M26,12 L46,90 L36,94 L22,40 Z" fill="#3a4ab8" /><path d="M-10,12 L0,30 L10,12" fill="#fff" /><path d="M-30,150 L30,150" stroke="#fff" strokeWidth={4} opacity={.8} /></g></g>
+  <Calendar x={720} y={640} s={.7} />
+  {/* дверь на правой стене */}
   <path d={q(RW(.55, .32), RW(.82, .32), RW(.82, 1), RW(.55, 1))} fill="url(#r2Wood)" />
   <path d={q(RW(.58, .37), RW(.79, .37), RW(.79, .62), RW(.58, .62))} fill="#f0c090" opacity={.7} /><path d={q(RW(.58, .67), RW(.79, .67), RW(.79, .96), RW(.58, .96))} fill="#f0c090" opacity={.7} />
-  <circle cx={RW(.77, .66)[0]} cy={RW(.77, .66)[1]} r={9} fill="#d8d0c0" stroke="#a89880" strokeWidth={2} />
-  <Outlet x={540} y={1100} /><Outlet x={RW(.3, .9)[0]} y={RW(.3, .9)[1] - 20} />
-  {/* кровать с балдахином у задней стены справа */}
-  <Shadow cx={700} cy={1250} rx={200} ry={40} />
-  <g transform="translate(560,900)">
-    <path d="M10,-160 Q140,-200 270,-160 L270,-140 Q140,-176 10,-140 Z" fill="#fff" /><path d="M10,-150 Q-10,60 20,250 L0,250 Q-24,60 0,-150 Z" fill="#fff" opacity={.9} /><path d="M270,-150 Q290,60 260,250 L280,250 Q304,60 280,-150 Z" fill="#fff" opacity={.9} />
-    {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${30 + i * 44},-150 Q${40 + i * 44},-120 ${52 + i * 44},-150`} stroke="#ffd0e0" strokeWidth={4} fill="none" />)}
-    <rect x={20} y={130} width={250} height={60} rx={12} fill="#f8f0f4" /><rect x={10} y={170} width={270} height={150} rx={30} fill="#ffb8cc" />
-    <path d="M10,200 Q140,180 280,200" stroke="#ff9ab8" strokeWidth={6} fill="none" />{Array.from({ length: 5 }, (_, i) => <circle key={i} cx={50 + i * 50} cy={250} r={8} fill="#fff" opacity={.7} />)}
-    <ellipse cx={80} cy={150} rx={56} ry={26} fill="#fff" /><ellipse cx={200} cy={150} rx={56} ry={26} fill="#fff" /><path d="M40,150 Q80,140 120,150" stroke="#f0d8e0" strokeWidth={3} fill="none" />
-    <rect x={10} y={300} width={20} height={40} fill="#e8c4cc" /><rect x={260} y={300} width={20} height={40} fill="#e8c4cc" /></g>
-  {/* туалетный столик с зеркалом и лампой слева */}
-  <Shadow cx={330} cy={1300} rx={120} ry={24} />
-  <g transform="translate(250,1080)"><rect x={0} y={0} width={170} height={18} rx={5} fill="#fff" /><rect x={8} y={18} width={154} height={70} fill="#fff6f8" /><rect x={20} y={30} width={130} height={10} rx={4} fill="#f0dce4" />
-    <rect x={8} y={88} width={14} height={130} fill="#fff" /><rect x={148} y={88} width={14} height={130} fill="#fff" />
-    <ellipse cx={85} cy={-80} rx={56} ry={74} fill="#d8eef8" stroke="#fff" strokeWidth={10} /><path d="M60,-120 L100,-60" stroke="#fff" strokeWidth={8} opacity={.7} />
-    <path d="M128,0 L156,0 L150,-24 L134,-24 Z" fill="#fff" /><path d="M124,-24 L160,-24 L152,-58 L132,-58 Z" fill="#ffc8d8" /><rect x={20} y={-14} width={18} height={14} rx={3} fill="#ff8ab0" /><rect x={44} y={-20} width={10} height={20} rx={3} fill="#b0d0ff" /></g>
-  <Glow x={392} y={1040} r={160} c="#ffe0b0" o={.45 + night * .4} id="r2pL" />
-  {/* ковёр, пуф, тапочки */}
-  <Rug cx={540} cy={1540} rx={380} ry={120} c={['#ff9ab8', '#fff', '#ffc0d4']} />
-  <Shadow cx={860} cy={1460} rx={90} ry={22} o={.3} /><g transform="translate(860,1420)"><ellipse cx={0} cy={0} rx={80} ry={36} fill="#ffb8cc" /><rect x={-80} y={-50} width={160} height={50} fill="#ffb8cc" /><ellipse cx={0} cy={-50} rx={80} ry={32} fill="#ffd0de" /><path d="M-60,-50 Q0,-36 60,-50" stroke="#ff9ab8" strokeWidth={3} fill="none" /></g>
-  <g transform="translate(220,1700) rotate(-12)"><ellipse cx={0} cy={0} rx={34} ry={16} fill="#fff" /><ellipse cx={0} cy={-4} rx={26} ry={9} fill="#ffb8cc" /></g><g transform="translate(270,1718) rotate(6)"><ellipse cx={0} cy={0} rx={34} ry={16} fill="#fff" /><ellipse cx={0} cy={-4} rx={26} ry={9} fill="#ffb8cc" /></g>
-    {/* v4 детали: гирлянда, постеры, стикеры, календарь, игрушки на кровати, геймпад и картриджи на ковре */}
-  <DFx /><Garland x0={130} y0={540} x1={950} y1={540} sag={34} n={18} t={t} />
-  <Poster x={135} y={640} w={120} h={150} kind="cat" rot={-4} /><Poster x={150} y={810} w={100} h={120} kind="idol" bg="#e8e4ff" rot={3} />
-  <Stickies x={430} y={930} n={4} seed={2} /><Calendar x={850} y={700} s={.9} />
-  <Plush x={680} y={1090} s={.55} kind="cat" c="#ffe0ea" rot={-8} /><Plush x={800} y={1080} s={.5} kind="bunny" c="#fff" rot={6} />
-  <Plush x={950} y={1380} s={.62} kind="bear" c="#d8a070" rot={-4} />
-  <Pad x={430} y={1590} s={1} rot={-14} c="#ff9ab8" cable={[540, 1130]} /><Cart x={650} y={1600} rot={22} /><Cart x={700} y={1625} rot={-12} c="#5a4a6a" /><Cart x={600} y={1650} rot={70} c="#3a4a5a" face={false} />
-  <Shaft from={[[60, 650], [200, 620]]} to={[[760, 1700], [420, 1760]]} id="pkSh" />
-  <Mood id="pkM" wx={300} wy={1000} />
-  {night > 0 && <><rect width={1080} height={1920} fill="#1a1450" opacity={night * .6} style={{ mixBlendMode: 'multiply' }} /><Glow x={160} y={900} r={420} c="#6a7aff" o={night * .25} id="r2pN" /><Glow x={392} y={1040} r={140} c="#ffd0a0" o={night * .5} id="r2pN2" /></>}
+  <Outlet x={460} y={1150} />
+  {/* круглый розовый ковёр с белым кольцом, геймпад и картриджи */}
+  <Rug cx={560} cy={1560} rx={380} ry={120} c={['#ff8aa8', '#fff', '#ff8aa8']} />
+  <g transform="translate(520,1360)"><ellipse cx={-16} cy={0} rx={22} ry={10} fill="#ff6a8a" /><ellipse cx={16} cy={2} rx={22} ry={10} fill="#ff6a8a" /></g>
+  <Pad x={430} y={1590} s={1} rot={-14} c="#ff9ab8" cable={[460, 1170]} /><Cart x={650} y={1600} rot={22} /><Cart x={700} y={1625} rot={-12} c="#5a4a6a" /><Cart x={600} y={1650} rot={70} c="#3a4a5a" face={false} />
+  <Plush x={960} y={1390} s={.62} kind="bear" c="#d8a070" rot={-4} />
+  {night < .5 && <Shaft from={[[505, 640], [695, 640]]} to={[[860, 1720], [360, 1720]]} id="pkSh" />}
+  {night < .5 && <Motes n={24} t={t} c="#fff6d8" seed={11} area={[380, 650, 440, 900]} />}
+  <Mood id="pkM" wx={600} wy={800} />
+  {night > 0 && <><rect width={1080} height={1920} fill="#1a1450" opacity={night * .6} style={{ mixBlendMode: 'multiply' }} /><Glow x={600} y={750} r={360} c="#6a7aff" o={night * .25} id="r2pN" />{[[360, 580], [770, 630]].map(([x, y], i) => <Glow key={i} x={x} y={y} r={160} c="#ffd0a0" o={night * .5} id={`r2pN${i}`} />)}</>}
   <Vig />
-</g>);
+</g>); };
 
 // ═════ ГОСТИНАЯ: кремовые стены в полоску, окно с салатовыми шторами, ТВ на тумбе, белый диван, вентилятор, лампа-торшер ═════
 export const MsLiving: React.FC<{ t: number; night?: number }> = ({ t, night = 0 }) => (<g>
@@ -171,10 +190,16 @@ export const MsLiving: React.FC<{ t: number; night?: number }> = ({ t, night = 0
   {/* потолочный вентилятор */}
   <g transform="translate(540,330)"><rect x={-5} y={-200} width={10} height={170} fill="#c89a6a" /><ellipse cx={0} cy={-20} rx={34} ry={20} fill="#f0dcc0" /><ellipse cx={0} cy={-6} rx={22} ry={10} fill="#fff8e8" />
     {[0, 1, 2, 3].map(i => <ellipse key={i} cx={0} cy={-20} rx={210} ry={16} fill="#d8b890" transform={`scale(1,.35) rotate(${i * 90 + t * 160}) translate(110,0)`} opacity={.9} />)}</g>
-  {/* картины, полка с книгами и фигурками, часы */}
-  <Frame x={290} y={660} w={150} h={100} art="#a8d0f0" /><Frame x={460} y={672} w={84} h={84} art="#ffd0a0" rot={2} />
-  <rect x={590} y={760} width={220} height={14} fill="url(#r2Wood)" /><Books x={598} y={760} n={7} seed={4} /><Plant x={770} y={760} s={.36} t={t} />
-  <Clock x={700} y={680} r={34} t={t} />
+  {/* v5 по игре: потолок с нишей, два высоких окна с салатовыми шторами по бокам от ТВ, полка с колонками над ТВ, часы */}
+  <path d="M260,190 L820,190 L760,330 L320,330 Z" fill="#fff8ec" /><path d="M260,190 L820,190 L760,330 L320,330 Z" fill="none" stroke="#e8c49a" strokeWidth={10} />
+  {[[150, 330], [750, 930]].map(([a, b], k) => <g key={k}><rect x={a} y={640} width={b - a} height={370} fill="#fffaf0" /><Glow x={(a + b) / 2} y={820} r={240} c="#fff4d8" o={.6 - night * .45} id={`lvW${k}`} />
+    {night > .5 && <rect x={a} y={640} width={b - a} height={370} fill="#1a2050" />}
+    <rect x={a} y={640} width={b - a} height={370} fill="none" stroke="#fff" strokeWidth={12} /><path d={`M${a},825 L${b},825 M${(a + b) / 2},640 L${(a + b) / 2},1010`} stroke="#fff" strokeWidth={7} /><rect x={a - 10} y={1010} width={b - a + 20} height={12} fill="#fff" />
+    {[[a - 40, a + 14], [b - 14, b + 40]].map(([c0, c1], j) => <g key={j}>{Array.from({ length: 4 }, (_, i) => <path key={i} d={`M${L(c0, c1, i / 4)},622 L${L(c0, c1, (i + 1) / 4)},622 L${L(c0, c1, (i + 1) / 4) + Math.sin(t + i) * 3},1040 L${L(c0, c1, i / 4)},1040 Z`} fill={i % 2 ? '#d4e884' : '#c0d870'} />)}</g>)}
+    <rect x={a - 50} y={614} width={b - a + 100} height={9} rx={4} fill="#c89a6a" /></g>)}
+  <rect x={400} y={770} width={280} height={14} fill="url(#r2Wood)" /><rect x={412} y={714} width={40} height={56} rx={5} fill="#3a3a44" /><circle cx={432} cy={734} r={9} fill="#555" /><circle cx={432} cy={756} r={5} fill="#555" />
+  <rect x={628} y={714} width={40} height={56} rx={5} fill="#3a3a44" /><circle cx={648} cy={734} r={9} fill="#555" /><circle cx={648} cy={756} r={5} fill="#555" /><Books x={470} y={770} n={6} seed={4} /><Plant x={590} y={770} s={.28} t={t} />
+  <Clock x={540} y={660} r={32} t={t} />
   {/* ТВ-тумба и телевизор с консолью */}
   <Shadow cx={540} cy={1185} rx={240} ry={22} />
   <g transform="translate(370,1050)"><rect x={0} y={0} width={340} height={130} rx={8} fill="url(#r2Wood)" /><rect x={10} y={14} width={150} height={100} rx={5} fill="#f0c890" /><rect x={180} y={14} width={150} height={100} rx={5} fill="#f0c890" />
@@ -195,7 +220,7 @@ export const MsLiving: React.FC<{ t: number; night?: number }> = ({ t, night = 0
     <path d="M30,150 Q180,130 340,150" stroke="#e0d6c6" strokeWidth={6} fill="none" /><rect x={40} y={30} width={110} height={96} rx={24} fill="#a8d070" transform="rotate(-8 95 78)" /><rect x={170} y={40} width={100} height={86} rx={22} fill="#fff" transform="rotate(6 220 83)" stroke="#f0e0d0" strokeWidth={3} />
     <rect x={-10} y={270} width={24} height={40} fill="#c89a6a" /><rect x={340} y={270} width={24} height={40} fill="#c89a6a" /></g>
     {/* v4 детали: консоль с огоньками, стопка картриджей, геймпад с проводом, игрушка на диване, календарь, постер, луч из окна */}
-  <DFx /><Poster x={850} y={600} w={100} h={130} kind="game" bg="#fff6e0" rot={3} /><Calendar x={300} y={790} s={.8} />
+  <DFx /><Calendar x={345} y={1030} s={.45} />
   <g>{[0, 1, 2, 3].map(i => <Cart key={i} x={640 + (i % 2) * 6} y={1020 - i * 26} s={.7} rot={i % 2 ? 4 : -3} c={['#4a4a5a', '#6a3a4a', '#3a4a6a', '#4a5a4a'][i]} face={i === 3} />)}</g>
   <circle cx={490} cy={1037} r={4} fill="#4aff8a" /><circle cx={500} cy={1037} r={4} fill="#ff5a5a" />
   <Pad x={600} y={1328} s={.9} rot={10} c="#2a2c34" cable={[440, 1030]} />
@@ -244,10 +269,10 @@ export const MsKitchen: React.FC<{ t: number; fridgeOpen?: number; children?: Re
   <DFx /><rect x={600} y={846} width={230} height={8} fill="#c89a6a" />
   {['СОЛЬ', 'САХАР', 'ЧАЙ', 'КОФЕ'].map((n, i) => <g key={i}><rect x={606 + i * 56} y={800} width={44} height={46} rx={6} fill="#fff" opacity={.9} /><rect x={606 + i * 56} y={794} width={44} height={10} rx={3} fill={['#ff8ab0', '#8ad0ff', '#7ac080', '#c89a6a'][i]} /><text x={628 + i * 56} y={830} textAnchor="middle" fontSize={11} fontFamily="Inter" fontWeight={700} fill="#5a3a3a">{n}</text></g>)}
   <rect x={470} y={900} width={130} height={6} rx={3} fill="#9aa0a8" />{[0, 1, 2, 3].map(i => <g key={i}><path d={`M${484 + i * 32},906 l0,${40 + (i % 2) * 20}`} stroke="#9aa0a8" strokeWidth={4} /><ellipse cx={484 + i * 32} cy={950 + (i % 2) * 20} rx={9} ry={6} fill={i % 2 ? '#c89a6a' : '#b8bec8'} /></g>)}
-  <Calendar x={860} y={620} s={.8} />
+  <Calendar x={860} y={620} s={.8} /><Poster x={118} y={600} w={96} h={210} kind="summer" bg="#ffe8c8" />
   {[320, 350, 380].map((x, i) => <g key={i}><rect x={x - 12} y={804} width={24} height={20} rx={4} fill="#e8906a" /><path d={`M${x},806 q-14,-22 -4,-36 M${x},806 q12,-20 6,-34 M${x},806 l0,-30`} stroke="#4a9a4a" strokeWidth={5} fill="none" /></g>)}
   {/* лампа над столом */}
-  <path d="M560,140 L560,420" stroke="#555" strokeWidth={4} /><path d="M470,420 L650,420 L610,350 L510,350 Z" fill="#7a7f88" /><path d="M470,420 L650,420" stroke="#5a5f68" strokeWidth={5} />
+  <path d="M560,140 L560,420" stroke="#555" strokeWidth={4} /><path d="M480,420 Q560,330 640,420 Z" fill="#c8a050" /><path d="M480,420 L640,420" stroke="#a88030" strokeWidth={5} /><ellipse cx={560} cy={424} rx={40} ry={8} fill="#fff6d0" />
   <Glow x={560} y={450} r={200} c="#fff0c8" o={.55} id="r2kL" /><path d="M480,420 L640,420 L840,1500 L280,1500 Z" fill="#fff6d8" opacity={.07} />
   {children}
   {/* стол в розовой скатерти на переднем плане */}
