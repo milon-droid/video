@@ -19,7 +19,7 @@ type View = { cx: number; cz: number; s: number }; // центр (м) и мас�
 export type MapShot = { v0: View; v1: View; s0: number; s1: number; title: string; sub: string; pin?: { s: number; l1: string; l2: string }; done?: number };
 export const MAPS: Record<string, MapShot> = {
   // v23: из мини-карты Казахстана — наезд на Алматы; виден весь путь, первый отрезок пройден, второй (по Абая до Назарбаева — переход, такси, пробка) рисуется
-  map1: { v0: { cx: 800, cz: 900, s: .16 }, v1: { cx: 1300, cz: 560, s: .4 }, s0: AT_ABAY, s1: AT_TOLE, done: AT_ABAY, title: 'ДАЛЬШЕ — К ТОЛЕ БИ', sub: `до перекрёстка ${km(AT_TOLE - AT_ABAY)} км · до Арбата ${km(ROUTE_LEN - AT_ABAY)} км`, pin: { s: AT_TOLE, l1: 'НАЗАРБАЕВА × ТОЛЕ БИ', l2: 'светофоры не работают' } },
+  map1: { v0: { cx: 900, cz: 900, s: .09 }, v1: { cx: 860, cz: 1000, s: .4 }, s0: AT_ABAY, s1: AT_TOLE, done: AT_ABAY, title: 'ДАЛЬШЕ — К ТОЛЕ БИ', sub: `до перекрёстка ${km(AT_TOLE - AT_ABAY)} км · до Арбата ${km(ROUTE_LEN - AT_ABAY)} км`, pin: { s: AT_TOLE, l1: 'НАЗАРБАЕВА × ТОЛЕ БИ', l2: 'светофоры не работают' } },
   map2: { v0: { cx: 60, cz: -150, s: 1.6 }, v1: { cx: 300, cz: -40, s: 1.25 }, s0: 160, s1: AT_ABAY, title: 'ПРОСПЕКТ АБАЯ', sub: `пройдено ${km(AT_ABAY)} км · осталось ${km(ROUTE_LEN - AT_ABAY)} км` },
   map3: { v0: { cx: 760, cz: 900, s: .52 }, v1: { cx: 1430, cz: 2150, s: .85 }, s0: AT_TOLE, s1: AT_GOGOL, title: 'ПРОСПЕКТ НАЗАРБАЕВА', sub: `до Арбата ${Math.round(ROUTE_LEN - AT_GOGOL)} м` },
 };
@@ -32,12 +32,12 @@ const W = (k: string) => (k === 'primary' || k === 'trunk' ? 7 : k === 'secondar
 const C = (k: string) => (k === 'primary' || k === 'trunk' ? '#8a98c4' : k === 'secondary' ? '#6e7aa8' : k === 'pedestrian' ? '#b09a62' : '#56608c');
 const ON_ROUTE: [string, string, XZ][] = [['Байтұрсын', 'ул. Байтурсынова', [70, -170]], ['Абай', 'пр. Абая', [900, 60]], ['Назарбаев', 'пр. Назарбаева', [1620, 1250]]];
 
-export const MapShot2: React.FC<{ id: string; t: number; dur: number }> = ({ id, t, dur }) => {
-  const S = MAPS[id]; const k = ease(t, .15, dur - .5); const v: View = { cx: lerp(S.v0.cx, S.v1.cx, k), cz: lerp(S.v0.cz, S.v1.cz, k), s: Math.exp(lerp(Math.log(S.v0.s), Math.log(S.v1.s), k)) };
+export const MapShot2: React.FC<{ id: string; t: number; dur: number; clean?: boolean; k0?: number }> = ({ id, t, dur, clean = false, k0 }) => {
+  const S = MAPS[id]; const k = k0 ?? ease(t, .15, dur - .5); const v: View = { cx: lerp(S.v0.cx, S.v1.cx, k), cz: lerp(S.v0.cz, S.v1.cz, k), s: Math.exp(lerp(Math.log(S.v0.s), Math.log(S.v1.s), k)) };
   const X = (p: XZ) => 540 + (p[0] - v.cx) * v.s, Y = (p: XZ) => 760 - (p[1] - v.cz) * v.s; // север — вверх
   const d = (ps: number[][]) => 'M' + ps.map(p => X(p as XZ).toFixed(1) + ',' + Y(p as XZ).toFixed(1)).join('L');
   const prog = lerp(S.s0, S.s1, ease(t, .5, dur - .3)); const me = at(prog); const pulse = .5 + .5 * Math.sin(t * 6);
-  const intro = ease(t, 0, .35);
+  const intro = clean ? 1 : ease(t, 0, .35);
   return (<AbsoluteFill style={{ background: '#070b18', fontFamily: 'Inter', opacity: intro }}>
     <svg width={1080} height={1920}>
       <defs><radialGradient id="mpV" cx=".5" cy=".45" r=".75"><stop offset=".55" stopColor="#000" stopOpacity={0} /><stop offset="1" stopColor="#000" stopOpacity={.7} /></radialGradient>
@@ -46,14 +46,21 @@ export const MapShot2: React.FC<{ id: string; t: number; dur: number }> = ({ id,
       {M.parks.map((p, i) => <path key={'p' + i} d={d(p.p) + 'Z'} fill="#13261e" stroke="#1c3a2c" strokeWidth={1} />)}
       {M.rivers.map((r, i) => <path key={'r' + i} d={d(r.p)} fill="none" stroke="#24507a" strokeWidth={Math.max(2, 9 * v.s)} strokeLinecap="round" opacity={.9} />)}
       {M.roads.map((r, i) => <path key={'d' + i} d={d(r.p)} fill="none" stroke={C(r.k)} strokeWidth={W(r.k) * Math.min(1.6, Math.max(.6, v.s * 1.2))} strokeLinecap="round" strokeLinejoin="round" />)}
-      {/* горы — на юге (внизу карты) */}<g transform={`translate(0,${Y([0, -1400])})`}><rect x={0} y={-260} width={1080} height={2400} fill="url(#mpMt)" />
-        <path d="M0,-40 L120,-150 L210,-90 L330,-230 L450,-120 L560,-260 L700,-110 L820,-210 L940,-100 L1080,-180 L1080,40 L0,40Z" fill="#2a3452" />
-        <path d="M300,-210 L330,-230 L362,-200 L342,-206Z M530,-236 L560,-260 L592,-228 L566,-234Z M790,-192 L820,-210 L850,-186Z" fill="#dfe6f6" opacity={.85} /></g>
-      {DIST.map(([n, p], i) => <text key={'ds' + i} x={X(p)} y={Y(p)} fill="#5a6a9e" fontSize={Math.min(60, Math.max(30, 90 * v.s))} fontWeight={900} letterSpacing={8} textAnchor="middle" opacity={.9}>{n}</text>)}
-      {LM.map(([n, p], i) => <g key={'lm' + i}><circle cx={X(p)} cy={Y(p)} r={9} fill="#c8d2f0" stroke="#070b18" strokeWidth={3} />
+      {!clean && <>{/* горы — на юге (внизу карты): v38 — три гряды с объёмом (свет с севера), снег по гребням, туман у подножия */}<g transform={`translate(0,${Y([0, -1400])})`}>
+        <defs><linearGradient id="mpR1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a4566" /><stop offset="1" stopColor="#1a2036" /></linearGradient>
+          <linearGradient id="mpR2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2c3654" /><stop offset="1" stopColor="#121829" /></linearGradient>
+          <linearGradient id="mpFog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#070b18" stopOpacity={0} /><stop offset="1" stopColor="#0c1224" stopOpacity={.9} /></linearGradient></defs>
+        <path d="M0,-150 C60,-190 90,-250 150,-280 C200,-300 230,-250 270,-270 C330,-310 360,-380 420,-360 C470,-345 490,-300 540,-320 C600,-350 640,-410 700,-385 C760,-360 780,-300 840,-310 C900,-320 940,-370 1000,-340 C1040,-320 1060,-280 1080,-290 L1080,60 L0,60Z" fill="url(#mpR1)" opacity={.85} />
+        <path d="M420,-360 C440,-352 450,-336 446,-322 C432,-330 420,-316 404,-328 C410,-344 414,-356 420,-360Z M700,-385 C722,-377 736,-356 730,-342 C714,-352 702,-336 686,-350 C690,-368 694,-380 700,-385Z M150,-280 C166,-272 174,-262 170,-252 C158,-258 148,-250 136,-258Z M1000,-340 C1016,-332 1026,-318 1022,-306 C1010,-314 998,-304 986,-314Z" fill="#dfe6f6" opacity={.8} />
+        {[[420, -360], [700, -385], [150, -280], [1000, -340]].map(([x, y], i) => <path key={i} d={`M${x},${y} L${x + 70},${y + 200} L${x + 120},${y + 260}`} stroke="#0e1426" strokeWidth={10} fill="none" opacity={.5} />)}
+        <path d="M0,-60 C80,-120 140,-150 210,-140 C280,-130 300,-190 380,-200 C450,-210 480,-150 560,-170 C640,-190 680,-230 760,-210 C840,-190 870,-140 950,-160 C1010,-175 1050,-150 1080,-160 L1080,80 L0,80Z" fill="url(#mpR2)" />
+        <path d="M380,-200 L330,-110 M760,-210 L800,-120 M210,-140 L250,-70 M950,-160 L910,-80" stroke="#3e4a6e" strokeWidth={3} opacity={.6} />
+        <rect x={0} y={-120} width={1080} height={200} fill="url(#mpFog)" /><rect x={0} y={60} width={1080} height={2400} fill="#0c1224" /></g></>}
+      {!clean && DIST.map(([n, p], i) => <text key={'ds' + i} x={X(p)} y={Y(p)} fill="#5a6a9e" fontSize={Math.min(60, Math.max(30, 90 * v.s))} fontWeight={900} letterSpacing={8} textAnchor="middle" opacity={.9}>{n}</text>)}
+      {!clean && LM.map(([n, p], i) => <g key={'lm' + i}><circle cx={X(p)} cy={Y(p)} r={9} fill="#c8d2f0" stroke="#070b18" strokeWidth={3} />
         <text x={X(p) + 16} y={Y(p) + 9} fill="#aab6dc" fontSize={25} fontWeight={700} stroke="#070b18" strokeWidth={7} paintOrder="stroke">{n}</text></g>)}
       {/* где может быть Аружан: такси ехало к кафе на Арбате */}
-      <circle cx={X(M.cafe as XZ)} cy={Y(M.cafe as XZ)} r={Math.min(200, Math.max(60, 300 * v.s)) * (1 + .06 * pulse)} fill="#ff4d8a" opacity={.1 + .05 * pulse} stroke="#ff4d8a" strokeWidth={3} strokeDasharray="14 10" />
+      {!clean && <circle cx={X(M.cafe as XZ)} cy={Y(M.cafe as XZ)} r={Math.min(200, Math.max(60, 300 * v.s)) * (1 + .06 * pulse)} fill="#ff4d8a" opacity={.1 + .05 * pulse} stroke="#ff4d8a" strokeWidth={3} strokeDasharray="14 10" />}
       {/* маршрут: пройдено — сплошная, впереди — пунктир */}
       <path d={d(route)} fill="none" stroke="#ffb43a" strokeWidth={6} strokeDasharray="4 16" strokeLinecap="round" opacity={.75} />
       <path d={d(part(prog))} fill="none" stroke="#ffb43a" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />
@@ -62,10 +69,10 @@ export const MapShot2: React.FC<{ id: string; t: number; dur: number }> = ({ id,
       {/* дом */}{(() => { const x = X(M.home as XZ), y = Y(M.home as XZ); return <g><path d={`M${x - 26},${y + 4} L${x},${y - 24} L${x + 26},${y + 4} L${x + 18},${y + 4} L${x + 18},${y + 26} L${x - 18},${y + 26} L${x - 18},${y + 4}Z`} fill="#e8ecf6" />
         <text x={x + 40} y={y + 12} fill="#e8ecf6" fontSize={30} fontWeight={800} stroke="#070b18" strokeWidth={8} paintOrder="stroke">ДОМ</text></g>; })()}
       {/* Арбат / кафе */}{(() => { const x = X(M.cafe as XZ), y = Y(M.cafe as XZ); return <g><circle cx={x} cy={y} r={16} fill="#ff4d8a" stroke="#fff" strokeWidth={4} />
-        <text x={x} y={y - 34} fill="#fff" fontSize={32} fontWeight={900} textAnchor="middle" stroke="#070b18" strokeWidth={8} paintOrder="stroke">АРБАТ · КАФЕ</text>
-        <text x={x} y={y + 58} fill="#ff8ab0" fontSize={27} fontWeight={800} textAnchor="middle" stroke="#070b18" strokeWidth={8} paintOrder="stroke">Аружан — где-то здесь?</text></g>; })()}
+        <text x={x} y={y - 34} fill="#fff" fontSize={32} fontWeight={900} textAnchor="middle" stroke="#070b18" strokeWidth={8} paintOrder="stroke">{clean ? 'АРБАТ' : 'АРБАТ · КАФЕ'}</text>
+        {!clean && <text x={x} y={y + 58} fill="#ff8ab0" fontSize={27} fontWeight={800} textAnchor="middle" stroke="#070b18" strokeWidth={8} paintOrder="stroke">Аружан — где-то здесь?</text>}</g>; })()}
       {S.done != null && <path d={d(part(S.done))} fill="none" stroke="#8a6a3a" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />}
-      {S.pin && (() => { const p = at(S.pin.s); const x = X(p), y = Y(p); const k = ease(t, .9, 1.3); return <g opacity={k} transform={`translate(${x},${y}) scale(${.6 + .4 * k})`}>
+      {!clean && S.pin && (() => { const p = at(S.pin.s); const x = X(p), y = Y(p); const k = ease(t, .9, 1.3); return <g opacity={k} transform={`translate(${x},${y}) scale(${.6 + .4 * k})`}>
         <circle r={28 + 10 * pulse} fill="#ff5a4a" opacity={.25} /><circle r={16} fill="#ff5a4a" stroke="#fff" strokeWidth={4} />
         <g transform="translate(-22,-110)"><rect x={-8} y={-6} width={60} height={92} rx={10} fill="#1a1c22" stroke="#fff" strokeWidth={3} />{[0, 1, 2].map(i => <circle key={i} cx={22} cy={14 + i * 28} r={10} fill="#3a3c44" />)}</g>
         <text x={0} y={-140} fill="#fff" fontSize={32} fontWeight={900} textAnchor="middle" stroke="#070b18" strokeWidth={8} paintOrder="stroke">{S.pin.l1}</text>
@@ -75,10 +82,10 @@ export const MapShot2: React.FC<{ id: string; t: number; dur: number }> = ({ id,
       <rect width={1080} height={1920} fill="url(#mpV)" />
     </svg>
     {/* плашка: улица и сколько осталось */}
-    <div style={{ position: 'absolute', left: 60, right: 60, top: 1430, padding: '26px 34px', borderRadius: 18, background: 'rgba(8,12,26,.82)', border: '2px solid rgba(255,180,58,.55)', transform: `translateY(${(1 - ease(t, .2, .6)) * 40}px)`, opacity: ease(t, .2, .6) }}>
+    {!clean && <div style={{ position: 'absolute', left: 60, right: 60, top: 1430, padding: '26px 34px', borderRadius: 18, background: 'rgba(8,12,26,.82)', border: '2px solid rgba(255,180,58,.55)', transform: `translateY(${(1 - ease(t, .2, .6)) * 40}px)`, opacity: ease(t, .2, .6) }}>
       <div style={{ color: '#ffb43a', fontSize: 50, fontWeight: 900, letterSpacing: 2 }}>{S.title}</div>
       <div style={{ color: '#c8d2f0', fontSize: 34, fontWeight: 700, marginTop: 8 }}>{S.sub}</div>
-    </div>
+    </div>}
     <div style={{ position: 'absolute', right: 40, bottom: 40, color: '#5a6690', fontSize: 18 }}>Карта: © OpenStreetMap contributors</div>
   </AbsoluteFill>); };
 

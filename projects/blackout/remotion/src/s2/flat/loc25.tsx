@@ -58,7 +58,7 @@ export const L3Pov: React.FC<ShotP> = ({ t }) => { const c: Cam = { x: -1700, y:
 
 // v25 «run»: кран над Назарбаева — наши бегут поперёк к девочке, вдали растут фары КамАЗа (предвестие), камера опускается
 export const Run25: React.FC<ShotP> = ({ t }) => { const k = Math.min(1, t / 1.9); const c: Cam = { x: lerp(-450, -750, k), y: lerp(-1150, -1000, k), z: lerp(1800, 1950, k), f: 1100, cx: 540, cy: lerp(420, 480, k) };
-  const ex: (Item | null)[] = [kidW(c, -ROAD - 280, 3300, t, true), glowKamaz(c, lerp(14000, 10500, k)), ...cars3(c, t, 15000),
+  const ex: (Item | null)[] = [kidW(c, -ROAD - 280, 3300, t, true), glowKamaz(c, lerp(14000, 10500, k)), ...cars3(c, t, 15000), ...people(c, t, 4, 77, 1), ...people(c, t, 3, 79, -1),
     ...heroesW(c, t, [[lerp(500, -800, k), 3100], [lerp(700, -600, k), 3250], [lerp(350, -950, k), 3350], [lerp(850, -450, k), 3200]], { walk: 1.8, look: [-.6, 0] })];
   return <Shot t={t} id="ru25"><W3 c={c} t={t} extra={ex} /></Shot>; };
 // v25 «tolebi»: плоский установочный по фото 2026 — медленный наезд

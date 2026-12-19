@@ -49,7 +49,7 @@ export const CAP = { // v7 (2026-12-11): строго по сценарию по
   /* sh0 «Так…» убран (автор 2026-12-18) */ sh2: ['shopw', 'Раз…'], sh3: ['shopw', 'Два…'], sh4: ['shopw', '…и три.'] /* «Моя» убрать (автор) */, // 2026-12-17 Шымкент v2 (разбор §12.2): продавец накручивает счётчик
   sh6: ['c3', 'Картой можно?'],
   sh1: ['shopk', 'Только {наличные}!'], // 2026-12-15: Шымкент, магазин — терминал без связи // v20b: связка «города»
-  kid: ['kid', 'Мама-а-а! {Где ты?!}'],
+  kid: ['kid', 'Мама! {Мама, где ты?!}'], // v38: новый голос девочки, без визга
   tr: ['tour1', 'Excuse me… what is happening? No lights, no Wi-Fi… {is it normal?}'],
   cd: ['cond', 'Эй! {А за проезд кто платить будет?!}'],
   st1: ['zhen', 'Мама, ответь… {ну ответь же!}'],
@@ -88,6 +88,11 @@ export const CAP = { // v7 (2026-12-11): строго по сценарию по
   bb1: ['babu', '{Помогите!}'],
   d6: ['dias', '{Держи его!}'],
   a11: ['alik', 'Через дорогу — {бегом!}'],
+  // v38 (2026-12-18, автор: «Остальное гоу»): нарратор на карте, водители Диасу, разговор с девочкой, сигнал
+  n8: ['nar', 'Двадцать двенадцать. {Ни одного светофора} — а им через весь центр.'],
+  hk1: ['drv', 'Э, {уйди с дороги!}'], hk2: ['drv', 'Ты чё {встал?!}'],
+  a12: ['alik', 'Эй, ты чего одна? {Где мама?}'], kid2: ['kid', 'Мы в аптеку шли… свет погас… {и её нет…}'],
+  b7: ['beka', 'Не плачь. {Найдём.}'], d9: ['dias', 'Это что {за сигнал?}'],
   al11: ['alish', 'Это же… {он}…'],
   b5: ['beka', 'Он что... {не тормозит}?!'],
 };
@@ -154,15 +159,20 @@ export const SPEC = [
   // 2026-12-17 (правка автора): магазин с оплатой ладонью — Павлодар 20:03, последний перед Алматы; апа и свеча убраны
   ['term', 6.2, [['sh2', 1.95], ['sh3', 2.9], ['sh4', 3.45]], [[0, 'whoosh-fast-soft', .25], [0, 'hum50', .18, { dur: 4.35 }], [2.25, 'money-card-tap', .6], [2.7, 'notification-success-chime', .45], [3.15, 'money-card-tap', .6], [3.6, 'notification-success-chime', .45], [4.3, 'faller-2s-soft', .5], [4.33, 'lightsOff', .95], [4.37, 'powerdown', .25]], { clock: '20:03', net: 0, city: 'ПАВЛОДАР', capTop: 1780 }], // 2026-12-18: без бумаги и покупателя, «+1» на счётчике, свет гаснет на общем, реакция крупно
   ['wave', 2.6, [['n7', .15]], [[0, 'whoosh-slow-soft', .3], [0, 'boom-drop-soft', .3], [.3, 'faller-2s-soft', .35], [1.75, 'notification-alert-clear', .25]], { clock: '20:05', net: 0, wave: 1 }],
+  ['map1', 4.2, [['n8', .9]], [[0, 'whoosh-slow-soft', .35], [.55, 'boom-drop-soft', .25], [1.0, 'powerdown', .2], [1.2, 'night', .2, { dur: 2.7 }], [2.2, 'click-tap-firm', .2]], { clock: '20:12', net: 0 }], // v38: зум с карты городов в Алматы, нарратор
   ['stars', 2.2, [], [[0, 'wind', .3, { dur: 2.4 }], [.2, 'night', .35, { dur: 2.2 }], [1.25, 'click-rocker-soft', .6], [1.26, 'powerdown', .3]], { clock: '20:12', net: 0 }], // P2: Млечный Путь над тёмным городом
-  ['map1', 2.8, [], [[0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:12', net: 0 }],
   // v25: установочный — Толе би у Назарбаева по фото 2026: раскоп LRT пустой (ночью не работают), сетка звенит на ветру, автобусы стоят
-  ['tolebi', 2.0, [], [[0, 'night', .5, { dur: 2.4 }], [0, 'busIdle', .45, { dur: 2.2 }], [.2, 'fence', .4, { dur: 2.0 }], [.9, 'horn', .18, { dur: .5 }], [0, 'whoosh-fast-soft', .2]], { clock: '20:13', net: 0 }],
-  ['cross', 2.0, [['m1', .7], ['b3', AF('m1', .15)]], [[0, 'crowd', .45, { dur: 4.5 }], [.1, 'screech', .5], [.3, 'hornLong', .55, { dur: 1.0 }]], { clock: '20:14', net: 0 }],
-  ['taxi', 4.2, [['dt1', .25], ['a4', AF('dt1', 1.0)]], [[0, 'crowd', .3, { dur: 6.0 }], [3.6, 'wind', .3, { dur: 2.4 }], [4.3, 'horn', .3, { dur: .5 }], [5.0, 'hornLong', .25, { dur: .7 }], [.1, 'horn', .3, { dur: .5 }], [1.6, 'whoosh-fast-soft', .3], [1.8, 'hornLong', .4, { dur: 1.0 }], [2.4, 'horn', .35, { dur: .5 }], [2.9, 'horn', .3, { dur: .4 }], [3.4, 'hornLong', .3, { dur: .8 }]], { clock: '20:16', net: 0 }],
+  // v38: Толе би убран (кадр без героев — автор). ['tolebi', 2.0, [], [[0, 'night', .5, { dur: 2.4 }], [0, 'busIdle', .45, { dur: 2.2 }], [.2, 'fence', .4, { dur: 2.0 }], [.9, 'horn', .18, { dur: .5 }], [0, 'whoosh-fast-soft', .2]], { clock: '20:13', net: 0 }],
+  ['cross', 2.0, [['m1', .7], ['b3', AF('m1', .15)]], [[0, 'crowd', .45, { dur: 4.5 }], [.1, 'screech', .5], [.3, 'hornLong', .55, { dur: 1.0 }]], { clock: '20:14', net: 0, capTop: 1660 }],
+  ['taxi', 4.2, [['dt1', .25], ['hk1', AF('dt1', .1)], ['hk2', AF('hk1', .05)], ['a4', AF('hk2', .5)]], [[0, 'crowd', .3, { dur: 7.2 }], [.1, 'horn', .25, { dur: .4 }], [2.1, 'hornLong', .4, { dur: .45 }], [3.1, 'horn', .35, { dur: .35 }], [3.95, 'hornLong', .3, { dur: .4 }], [4.25, 'whoosh-fast-soft', .3], [4.3, 'wind', .3, { dur: 2.6 }], [5.6, 'horn', .2, { dur: .4 }], [6.3, 'hornLong', .18, { dur: .6 }]] /* v38: сигналы — перед руганью hk1/hk2, потом пролёт */, { clock: '20:16', net: 0, capTop: 1700 }],
   ['map3', 2.6, [], [[0, 'crowd', .22, { dur: 2.8 }], [0, 'wind', .3, { dur: 2.8 }], [.3, 'horn', .15, { dur: .4 }], [1.6, 'kidCry', .25, { dur: 1.0 }], [0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:40', net: 0, jump: '+24 МИН · ОБХОД ПРОБКИ' }],
-  ['runner', 3.0, [['kid', .2], ['b6', AF('kid', .2)]], [[0, 'night', .4, { dur: 3.2 }], [0, 'crowd', .12, { dur: 3.2 }], [.1, 'kidCry', .8, { dur: 2.6 }]], { clock: '20:42', net: 0 }],
-  ['run', 1.6, [['a11', .1]], [[0, 'run', .8, { dur: 1.15, fout: .08 }], [0, 'truck', .35, { dur: 1.15, off: -2.6, fout: .08 }], [.2, 'horn', .2, { dur: .15 }]], { clock: '20:42', net: 0 }],
+  // v38 (автор 2026-12-18): обстановка → девочка крупно → лица наших → зебра → разговор с девочкой → далёкий сигнал → КамАЗ уже рядом
+  ['runner', 2.0, [], [[0, 'night', .4, { dur: 2.2 }], [0, 'crowd', .1, { dur: 2.2 }], [.3, 'kidSob', .25, { dur: 1.9 }]], { clock: '20:42', net: 0 }],
+  ['kidcu', 1.8, [['kid', .25]], [[0, 'night', .3, { dur: 2.4 }], [0, 'kidSob', .55, { dur: 2.4, off: 2 }]], { clock: '20:42', net: 0 }],
+  ['react', 1.6, [['b6', .2]], [[0, 'night', .3, { dur: 1.8 }], [0, 'kidSob', .3, { dur: 1.8, off: 4.5 }]], { clock: '20:42', net: 0 }],
+  ['run', 1.6, [['a11', .1]], [[0, 'run', .8, { dur: 1.15, fout: .08 }], [.6, 'kidSob', .25, { dur: 1.0, off: 6.5 }]], { clock: '20:42', net: 0 }],
+  ['kidtalk', 2.0, [['a12', .2], ['kid2', AF('a12', .15)], ['b7', AF('kid2', .15)]], [[0, 'night', .3, { dur: 9 }], [0, 'kidSob', .18, { dur: 3, off: 1 }]], { clock: '20:42', net: 0, capTop: 1720 }],
+  ['horn', 1.4, [['d9', .55]], [[0, 'truckHorn', .22, { dur: .9 }], [0, 'truck', .25, { dur: 2.0, off: -1 }], [1.0, 'truckHorn', .4, { dur: .6 }]], { clock: '20:42', net: 0, capTop: 1720 }],
   ['truck', 3.0, [], [[0, 'truck', .9, { dur: 3.4, fin: .01 }], [0, 'truckHorn', .6, { dur: 1.6, fin: .005 }], [.8, 'airHiss', .7], [1.1, 'skid', .7, { dur: 2.0 }], [1.6, 'truckBrake', .5, { dur: 1.4 }], [2.2, 'crash2', .45], [1.8, 'crowdScream', .45, { dur: 1.4 }]], { clock: '20:42', net: 0 }],
   ['cab', 2.8, [], [[0, 'truck', .6, { dur: 3, off: 1.2 }], [0, 'bsb-heartbeat-fast', .55, { dur: 3 }], [.4, 'pedal', .6], [.45, 'airHiss', .6], [1.0, 'pedal', .6], [1.05, 'airHiss', .5], [1.5, 'skid', .4, { dur: 1.3 }]], { clock: '20:42', net: 0 }],
   ['know', 1.6, [['al11', .3]], [[0, 'truck', .6, { dur: 1.8 }], [0, 'bsb-heartbeat-fast', .5, { dur: 1.8 }]], { clock: '20:42', net: 0 }],
@@ -224,7 +234,7 @@ export const S2 = { // [файл, с какой секунды, длина, ус
   crowd: ['traffic-and-waiting-crowd-street-corner-on-boulevard-nice-ac-740922.mp3', 40, 4, 1.3], crowdScream: ['crowd-screaming-a222b1.mp3', 2, 2.5, .6],
   train: ['md9trk2-d7685f.mp3', 24, 3.4, 1], brake: ['md9trk2-d7685f.mp3', 46, 1.6, 1], breath: ['heavy-breathing-4dec51.mp3', 0, 4.2, 2.4], steps: ['footsteps-stairs-2-e0bc2b.mp3', 0, 4, 1.2],
   gulp: ['gulping-liquid-8f886c.mp3', 1, 1.2, 2.5], unlock: ['door-unlocking-opening-ed3f1d.mp3', 1.5, 2, .8],
-  catHiss: ['cathisses-6541f2.mp3', 0, 2.2, 1.6], catMeow: ['cat-meow-meowing-80bb1b.mp3', 0, 1.6, 2.2], kidCry: ['child-crying-904ab8.mp3', 11, 3, 1.2],
+  catHiss: ['cathisses-6541f2.mp3', 0, 2.2, 1.6], catMeow: ['cat-meow-meowing-80bb1b.mp3', 0, 1.6, 2.2], kidCry: ['child-crying-904ab8.mp3', 11, 3, 1.2], kidSob: ['girl-sob.wav', 0, 8.5, 1], // v38: тихий плач (CC0, freesound MadamVicious 218184) — автор: «плач ребёнка не нрав»
   dish: ['breaking-big-dish-22fef5.mp3', 0, 1.4, 1.2], spark: ['electric-sparks-3e4031.mp3', 8.8, 1.6, 1.4], murmur: ['indoor-adult-murmur-couple-0b7d39.mp3', 2, 3, 1.6],
   pigeons: ['pigeons-flying-836af9.mp3', 0, 2.4, 1.2],
   toyPlay: ['toy-playback.wav', 0, 3, 1], bajaPre: ['baja-pre.wav', 0, 4.05, 1], bajaPost: ['baja-post.wav', .7, 4.6, 1], lightsOff: ['lights-off.wav', 0, 2.2, 1] /* 2026-12-18 автор: «характерного звука отключения света» — рубильник+искра+удар+гул 50 Гц вниз */ /* 2026-12-18 автор: начало после света (0,7 с) срезано */, // 2026-12-18: запись автора (не в git, scripts/baja-audio.sh)

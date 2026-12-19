@@ -1,0 +1,23 @@
+{
+ "roles": {
+  "nar": {"ref_wav": "projects/blackout/assets/vo/s1/n1.wav", "ref": "Девятнадцать пятьдесят восемь. Через пять минут весь Алматы погаснет."},
+  "beka": {"ref_wav": "projects/blackout/assets/vo/s1/b0.wav", "ref": "Ваш ужин готов. Как всегда — шедевр. Не благодарите."},
+  "dias": {"ref_wav": "projects/blackout/assets/vo/s1/d5.wav", "ref": "Я её уже два раза подвёл. Третьего не будет."},
+  "alik": {"ref_wav": "projects/blackout/assets/vo/s1/a1.wav", "ref": "Не мешайте. У меня завтра рубежка."},
+  "drvb": {"instruct": "Man, about 40, Almaty taxi driver, clear firm tenor, annoyed and impatient, leaning out of the car window, short sharp shout, natural colloquial Russian, clean studio voice.", "ref": "Ну давай, давай, проходи уже, мне ехать надо!"},
+  "hnk1": {"instruct": "Young man, about 25, irritated driver stuck in a traffic jam, loud clear voice shouting from a car, natural colloquial Russian, clean studio voice.", "ref": "Слышь, ну ты чего встал посреди дороги?"},
+  "hnk2": {"instruct": "Man, about 55, heavy husky voice, angry driver honking in a jam, shouting through the window, natural colloquial Russian, clean studio voice.", "ref": "Давай быстрее, весь город стоит из-за тебя!"},
+  "kidb": {"instruct": "Little girl, 6 years old, sweet high child voice, scared and tearful, sniffling between words, speaking quietly and broken, not screaming, natural Russian.", "ref": "Я маму потеряла… она тут была… а теперь нету…"}
+ },
+ "lines": [
+  {"id": "n8", "role": "nar", "text": "Двадцать двенадцать. Ни одного светофора — а им через весь центр.", "say": "Двадцать двен+адцать. Ни одног+о светоф+ора — а им через весь центр."},
+  {"id": "m1", "role": "drvb", "text": "Куда прёшь?! Светофор не видишь?!"},
+  {"id": "hk1", "role": "hnk1", "text": "Э, уйди с дороги!"},
+  {"id": "hk2", "role": "hnk2", "text": "Ты чё встал?!", "say": "Ты чё вст+ал?!"},
+  {"id": "kid", "role": "kidb", "text": "Мама! Мама, где ты?!", "say": "М+ама! М+ама, где ты?!"},
+  {"id": "a12", "role": "alik", "text": "Эй, ты чего одна? Где мама?"},
+  {"id": "kid2", "role": "kidb", "text": "Мы в аптеку шли… свет погас… и её нет…", "say": "Мы в апт+еку шли… свет погас… и её нет…"},
+  {"id": "b7", "role": "beka", "text": "Не плачь. Найдём.", "say": "Не пл+ачь. Найд+ём."},
+  {"id": "d9", "role": "dias", "text": "Это что за сигнал?", "say": "Это чт+о за сигн+ал?"}
+ ]
+}

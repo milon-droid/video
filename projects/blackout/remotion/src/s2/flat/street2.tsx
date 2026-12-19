@@ -102,9 +102,13 @@ export const Car2: React.FC<{ x: number; y: number; s?: number; dir?: 1 | -1; co
       <circle cx={wx} cy={-30} r={wr} fill="#0a0a0e" /><circle cx={wx} cy={-30} r={wr * .55} fill="#8a8e98" /><circle cx={wx} cy={-30} r={wr * .45} fill="#4a4e58" />
       {Array.from({ length: 5 }, (_, k) => <line key={k} x1={wx} y1={-30} x2={wx + Math.cos(k * 1.256) * wr * .5} y2={-30 + Math.sin(k * 1.256) * wr * .5} stroke="#9aa0aa" strokeWidth={4} />)}<circle cx={wx} cy={-30} r={6} fill="#2a2c34" /></g>)}
     {/* фары и стопы */}
-    <path d={`M${front - 14},-98 l14,4 v16 l-18,-2z`} fill={lights > 0 ? '#fff6dc' : '#6a6a70'} />{lights > 0 && <circle cx={front - 4} cy={-88} r={50} fill="url(#fCold)" opacity={lights * .8} />}
+    <path d={`M${front - 16},-100 l16,4 v20 l-20,-3z`} fill="#2a2e38" /><path d={`M${front - 13},-97 l12,3 v14 l-15,-2z`} fill={lights > 0 ? '#eaf0ff' : '#6a6a70'} />
+    {lights > 0 && <><circle cx={front - 4} cy={-88} r={90} fill="url(#fCold)" opacity={lights * .3} /><circle cx={front - 4} cy={-88} r={34} fill="url(#fCold)" opacity={lights * .9} />
+      <ellipse cx={front - 6} cy={-88} rx={7} ry={5} fill="#fff" opacity={lights} /><ellipse cx={front - 4} cy={-88} rx={120} ry={3} fill="#eef3ff" opacity={lights * .4} />
+      <ellipse cx={front + 120} cy={6} rx={170} ry={16} fill="url(#fCold)" opacity={lights * beam * .4} /></>}
     <rect x={-252} y={-100} width={12} height={22} rx={3} fill={brake > 0 ? '#ff2a1a' : '#7a1a1a'} />{(brake > 0 || lights > 0) && <circle cx={-246} cy={-88} r={40 + brake * 34} fill="url(#fRed)" opacity={.3 + brake * .6} />}
-    {hz && <><circle cx={-246} cy={-70} r={36} fill="#ffa030" opacity={.6} /><circle cx={front - 6} cy={-70} r={30} fill="#ffa030" opacity={.6} /></>}
+    {hz && <>{/* v38 аварийка: линза поворотника, ореол, блик (не плоский круг) */}{[[-246, 12], [front - 8, 10]].map(([hx, w]) => <g key={hx}><rect x={hx - w / 2} y={-78} width={w} height={14} rx={3} fill="#ffc46a" />
+      <circle cx={hx} cy={-71} r={46} fill="url(#fWarm)" opacity={.55} /><ellipse cx={hx} cy={-71} rx={70} ry={3} fill="#ffd8a0" opacity={.5} /><circle cx={hx} cy={-71} r={5} fill="#fff4dc" /></g>)}</>}
     {/* номер KZ: белый, флаг слева */}<g transform={`translate(${-250},-70)`}><rect x={-2} y={-8} width={10} height={20} fill="#e8eaee" /></g>
     <path d={B.b} fill="#050814" opacity={dark} />
   </g>; };
@@ -221,8 +225,10 @@ export const Trolley2: React.FC<{ x: number; y: number; s?: number; t: number; d
 </g>;
 
 // ── иконка-индикатор «светофоры не работают» (интерфейсом, а не вторым светофором в кадре) ──
-export const DeadLightBadge: React.FC<{ t: number; x?: number; y?: number; k?: number; label?: string }> = ({ t, x = 60, y = 470, k = 1, label = 'СВЕТОФОРЫ НЕ РАБОТАЮТ' }) => <g opacity={k} transform={`translate(${x},${y + (1 - k) * -20})`}>
-  <rect x={0} y={0} width={560} height={96} rx={18} fill="#0a0d18" opacity={.82} stroke="#ff5a4a" strokeWidth={3} />
+// v38 (автор 2026-12-18: «вообще убери „светофоры не работают“ плашку») — плашка отключена везде
+export const DeadLightBadge: React.FC<{ t: number; x?: number; y?: number; k?: number; label?: string }> = () => null;
+const DeadLightBadgeOld: React.FC<{ t: number; x?: number; y?: number; k?: number; label?: string }> = ({ t, x = 60, y = 470, k = 1, label = 'СВЕТОФОРЫ НЕ РАБОТАЮТ' }) => <g opacity={k} transform={`translate(${x},${y + (1 - k) * -20})`}>
+  <rect x={0} y={0} width={640} height={96} rx={18} fill="#0a0d18" opacity={.82} stroke="#ff5a4a" strokeWidth={3} />
   <rect x={22} y={12} width={36} height={72} rx={8} fill="#1a1c22" stroke="#3a3e46" strokeWidth={2} />{[0, 1, 2].map(i => <circle key={i} cx={40} cy={26 + i * 22} r={8} fill="#08090c" stroke="#2a2c34" strokeWidth={2} />)}
   <path d="M16,86 L64,10" stroke="#ff5a4a" strokeWidth={5} strokeLinecap="round" opacity={.6 + .4 * Math.sin(t * 6)} />
   <text x={84} y={58} fontFamily="Mont" fontWeight={900} fontSize={30} fill="#f4f1ea" letterSpacing={1}>{label}</text>

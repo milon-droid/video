@@ -382,6 +382,49 @@ export const Truck3: React.FC<ShotP> = ({ t }) => { const cam: Cam2 = { z: 1.15,
     <rect width={1080} height={1920} fill="#fff4dc" opacity={Math.max(0, k - .75) * 1.6} style={{ mixBlendMode: 'screen' } as any} /></Shot>; };
 // v14: кабина через лобовое снаружи: оранжевая рама, лобовое из двух половин, водитель справа (руль слева по ходу), большой почти лежачий руль,
 // приборка мигает (отсвет на лице), в заднем окошке — мигалки, на зеркале качается подвеска; без марки
+const CabSkin: React.FC<{ t: number }> = ({ t }) => { const hl = .85 + .15 * Math.sin(t * 40);
+  const rib = (x: number) => <g key={x}><rect x={x} y={0} width={18} height={150} fill="#8e8f8a" /><rect x={x + 18} y={0} width={10} height={150} fill="#4a4b46" /></g>;
+  const rivets = (x0: number, x1: number, y: number) => Array.from({ length: Math.floor((x1 - x0) / 60) + 1 }, (_, i) => <g key={i}><circle cx={x0 + i * 60} cy={y} r={6} fill="#c25c14" /><circle cx={x0 + i * 60 - 1.5} cy={y - 1.5} r={2.5} fill="#ffb070" opacity={.6} /></g>);
+  return <g>
+    <defs><linearGradient id="cbV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f2862c" /><stop offset=".55" stopColor="#d8681a" /><stop offset="1" stopColor="#8a3a0a" /></linearGradient>
+      <linearGradient id="cbH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff" stopOpacity=".16" /><stop offset=".35" stopColor="#fff" stopOpacity="0" /><stop offset=".8" stopColor="#000" stopOpacity=".18" /><stop offset="1" stopColor="#000" stopOpacity=".45" /></linearGradient>
+      <linearGradient id="cbM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6a6c74" /><stop offset=".2" stopColor="#3c3e46" /><stop offset="1" stopColor="#18191e" /></linearGradient>
+      <radialGradient id="cbL" cx=".45" cy=".45" r=".6"><stop offset="0" stopColor="#fffdf0" /><stop offset=".45" stopColor="#ffe8b0" /><stop offset="1" stopColor="#b08040" /></radialGradient>
+      <radialGradient id="cbG"><stop offset="0" stopColor="#fff2c8" stopOpacity=".7" /><stop offset="1" stopColor="#fff2c8" stopOpacity="0" /></radialGradient>
+      <filter id="cbDirt"><feTurbulence type="fractalNoise" baseFrequency=".035 .09" numOctaves={3} seed={7} /><feColorMatrix type="matrix" values="0 0 0 0 .22  0 0 0 0 .15  0 0 0 0 .08  0 0 0 2.2 -1.15" /></filter></defs>
+    {/* оболочка кабины вокруг стекла */}
+    <path d="M0,0 L1080,0 L1080,430 L0,430Z M0,430 L-40,430 L-40,1920 L0,1920Z M110,430 L150,430 L150,1150 L110,1150Z M1000,430 L1080,430 L1080,1150 L1016,1150Z M0,1150 L1080,1150 L1080,1920 L0,1920Z" fill="url(#cbV)" fillRule="evenodd" />
+    {/* козырёк кузова-самосвала с рёбрами и плафонами на крыше */}
+    <rect x={0} y={0} width={1080} height={150} fill={BODY} />{Array.from({ length: 12 }, (_, i) => rib(20 + i * 92))}
+    <rect x={0} y={130} width={1080} height={26} fill={BODY_D} /><rect x={0} y={156} width={1080} height={40} fill="#22232a" /><rect x={0} y={156} width={1080} height={5} fill="#5a5b60" />
+    {[300, 470, 640].map(x => <g key={x}><rect x={x - 32} y={222} width={64} height={34} rx={9} fill="#2a1c0c" /><rect x={x - 28} y={225} width={56} height={26} rx={7} fill="#ffb040" opacity={.75} /><rect x={x - 22} y={228} width={30} height={7} rx={3} fill="#fff0c0" opacity={.7} /></g>)}
+    <rect x={0} y={300} width={1080} height={8} fill="#8a3a0a" opacity={.6} />{rivets(40, 1060, 330)}
+    {/* уплотнитель и стойки */}
+    <path d="M150,430 L1000,430 L1016,1150 L150,1150Z" fill="none" stroke="#0c0c0e" strokeWidth={22} strokeLinejoin="round" />
+    <path d="M150,430 L1000,430" stroke="#3a3a40" strokeWidth={4} opacity={.8} transform="translate(0,-12)" />
+    <rect x={110} y={430} width={40} height={720} fill="#c45e16" /><rect x={112} y={430} width={8} height={720} fill="#ffa860" opacity={.55} />
+    {/* дворник с щёткой */}
+    <path d="M300,1140 L770,1040" stroke="#0c0c0e" strokeWidth={14} strokeLinecap="round" /><path d="M330,1128 L770,1036" stroke="#26262c" strokeWidth={6} strokeLinecap="round" />
+    <circle cx={300} cy={1140} r={18} fill="#0c0c0e" /><circle cx={300} cy={1140} r={7} fill="#4a4a52" />
+    {/* панель под стеклом: шов, заклёпки, ступенька и поручень слева */}
+    <rect x={0} y={1172} width={1080} height={6} fill="#8a3a0a" />{rivets(60, 1040, 1200)}
+    <rect x={-10} y={1400} width={70} height={24} rx={6} fill="#2a2a30" /><path d="M20,1180 L20,1380" stroke="#c8ccd4" strokeWidth={10} strokeLinecap="round" />
+    {/* решётка радиатора с глубиной */}
+    <rect x={60} y={1236} width={900} height={262} rx={18} fill="#0c0b0a" /><rect x={60} y={1236} width={900} height={262} rx={18} fill="none" stroke="#f08a34" strokeWidth={10} />
+    {Array.from({ length: 5 }, (_, i) => <g key={i}><rect x={84} y={1258 + i * 48} width={852} height={30} rx={10} fill="#c25c14" /><rect x={84} y={1258 + i * 48} width={852} height={7} rx={4} fill="#ffa860" opacity={.6} /><rect x={84} y={1282 + i * 48} width={852} height={6} rx={3} fill="#5a2406" /></g>)}
+    <rect x={500} y={1240} width={22} height={256} fill="#0c0b0a" />
+    {/* бампер: металл с царапинами, буксирные крюки, фары */}
+    <rect x={-20} y={1590} width={1120} height={250} rx={18} fill="url(#cbM)" /><rect x={-20} y={1590} width={1120} height={10} fill="#9a9ca4" />
+    {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M${80 + i * 110},${1640 + (i % 3) * 40} l${40 + (i % 4) * 15},${(i % 2 ? -1 : 1) * 6}`} stroke="#8a8c94" strokeWidth={2} opacity={.5} />)}
+    {[250, 560].map(x => <g key={x}><rect x={x - 26} y={1770} width={52} height={40} rx={8} fill="#0c0c0e" /><path d={`M${x - 14},${1810} q14,30 28,0`} stroke="#3a3a40" strokeWidth={10} fill="none" /></g>)}
+    {/* объём: свет слева, тень справа; грязь снизу */}
+    <path d="M0,0 L1080,0 L1080,430 L0,430Z M0,1150 L1080,1150 L1080,1920 L0,1920Z" fill="url(#cbH)" />
+    <rect x={-40} y={1380} width={1160} height={540} filter="url(#cbDirt)" opacity={.7} />
+    <rect x={-40} y={1150} width={1160} height={80} fill="#000" opacity={.18} />
+    {[[810, 1690], [130, 1690]].map(([x, y], i) => <g key={i}><circle cx={x} cy={y} r={92} fill="#18191e" /><circle cx={x} cy={y} r={80} fill="none" stroke="#c8ccd4" strokeWidth={8} />
+      <circle cx={x} cy={y} r={70} fill="url(#cbL)" opacity={hl} />{Array.from({ length: 6 }, (_, k) => <path key={k} d={`M${x - 70},${y - 50 + k * 20} L${x + 70},${y - 50 + k * 20}`} stroke="#c09050" strokeWidth={1.5} opacity={.4} />)}
+      <ellipse cx={x - 24} cy={y - 26} rx={22} ry={12} fill="#fff" opacity={.85} /><circle cx={x} cy={y} r={46} fill="#fffef4" opacity={.9 * hl} style={{ filter: 'blur(6px)' }} /><circle cx={x} cy={y} r={170} fill="#fff0c8" opacity={.45 * hl} style={{ filter: 'blur(45px)' }} /><circle cx={x} cy={y} r={78} fill="#fffaf0" opacity={.75 * hl} style={{ filter: 'blur(14px)' }} /></g>)}
+  </g>; };
 export const Cab3: React.FC<ShotP> = ({ t }) => { const yank = Math.sin(t * 7) * ease(t, .3, .8); const [sx, sy] = shake(t, 0, 2.8, 9);
   const blink = (Math.sin(t * 19) > .2 ? 1 : .25) * ease(t, .2, .5); const wa = yank * .9;
   const sp = (k: number) => { const an = wa + k * Math.PI * 2 / 3; return [Math.cos(an) * 290, Math.sin(an) * 70]; };
@@ -394,24 +437,16 @@ export const Cab3: React.FC<ShotP> = ({ t }) => { const yank = Math.sin(t * 7) *
       <g transform="translate(117,2562) scale(3.3)"><CabInside t={t} yank={yank} blink={blink} /></g>
       {/* 2026-12-17 (разбор 2 §4.12): водитель — силуэт в контровом (лица не видно); улика — боксёрская перчатка на зеркале заднего вида */}
       <rect width={1080} height={1920} fill="#04050a" opacity={.62} /><path d="M150,1150 L150,700 Q560,560 1000,700 L1016,1150Z" fill="url(#fWarm)" opacity={.12} />
-      <rect x={470} y={440} width={190} height={56} rx={14} fill="#121318" stroke="#2c2e36" strokeWidth={5} /><rect x={480} y={450} width={170} height={36} rx={10} fill="#3a4258" opacity={.7} />
-      <g transform={`translate(565,496) rotate(${Math.sin(t * 6) * 18 * ease(t, .3, .8) + 6})`}><line x1={0} y1={0} x2={0} y2={70} stroke="#ddd" strokeWidth={3} />
+      <rect x={680} y={440} width={190} height={56} rx={14} fill="#121318" stroke="#2c2e36" strokeWidth={5} /><rect x={690} y={450} width={170} height={36} rx={10} fill="#3a4258" opacity={.7} />
+      <g transform={`translate(775,496) rotate(${Math.sin(t * 6) * 18 * ease(t, .3, .8) + 6})`}><line x1={0} y1={0} x2={0} y2={70} stroke="#ddd" strokeWidth={3} />
         <path d="M-30,70 Q-36,140 -6,152 L22,152 Q40,128 34,96 Q30,70 6,70Z" fill="#c82020" /><path d="M-30,96 Q-46,104 -34,124 Q-24,120 -20,108Z" fill="#a81818" />
         <rect x={-14} y={150} width={36} height={20} rx={4} fill="#f2f2f2" /><path d="M-8,84 Q6,78 22,90" stroke="#ff6a5a" strokeWidth={4} fill="none" opacity={.7} /></g>
       <path d={PANE} fill="#9ab0e0" opacity={.06} /><path d="M150,430 L420,430 L150,900Z" fill="#fff" opacity={.07} />
       <circle cx={300} cy={560} r={220} fill={Math.sin(t * 9) > 0 ? '#3a6aff' : '#ff3a4a'} opacity={.14} style={{ mixBlendMode: 'screen' } as any} />
       {Array.from({ length: 4 }, (_, i) => <path key={i} d={`M${260 + i * 190},${500 + (i % 2) * 50} l${40 + i * 7},${70} l${-20},${30}`} stroke="#dfe8ff" strokeWidth={3} fill="none" opacity={.3} />)}</g>
-    {/* кабина вокруг: козырёк кузова и огни на крыше, стойки, дворник, решётка, бампер с фарой */}
-    <path d={`M0,0 L1080,0 L1080,430 L0,430Z M0,430 L-40,430 L-40,1920 L0,1920Z M110,430 L150,430 L150,1150 L110,1150Z M1000,430 L1080,430 L1080,1150 L1016,1150Z M0,1150 L1080,1150 L1080,1920 L0,1920Z`} fill={CAB} fillRule="evenodd" />
-    <path d="M0,0 L1080,0 L1080,430 L0,430Z M0,1150 L1080,1150 L1080,1920 L0,1920Z" fill="url(#fNoise)" opacity={.35} />
-    <rect x={0} y={0} width={1080} height={150} fill={BODY} /><rect x={0} y={130} width={1080} height={26} fill={BODY_D} /><rect x={0} y={156} width={1080} height={40} fill="#2a2a2a" />
-    {[300, 470].map(x => <rect key={x} x={x - 30} y={226} width={60} height={30} rx={8} fill="#ffb040" />)}
-    <path d="M150,430 L1000,430" stroke={CAB_D} strokeWidth={12} />
-    <path d="M300,1140 L760,1050" stroke="#0c0c0e" strokeWidth={14} strokeLinecap="round" /><circle cx={300} cy={1140} r={14} fill="#0c0c0e" />
-    <rect x={-20} y={1240} width={1000} height={250} rx={14} fill={CAB_D} />{Array.from({ length: 4 }, (_, i) => <rect key={i} x={20} y={1262 + i * 56} width={920} height={28} rx={12} fill="#1a1410" />)}
-    <rect x={-20} y={1600} width={1120} height={230} rx={16} fill="#2c2c32" /><rect x={-20} y={1600} width={1120} height={16} fill="#4a4a52" />
-    <rect x={680} y={1630} width={260} height={120} rx={18} fill="#fff6dc" /><circle cx={810} cy={1690} r={460} fill="url(#fWarm)" />
-    <circle cx={420} cy={1700} r={44} fill="#ffe6b0" />
+    {/* 2026-12-18 автор (ч.4 «детали, окружение — как в первых трёх»): кабина с объёмом — свет слева от фонаря-луны, тень вправо и вниз,
+        уплотнитель стекла, рёбра кузова, решётка с глубиной, хромированные фары с отражателем, бампер в царапинах, грязь, отражение неба в стекле */}
+    <CabSkin t={t} />
     {/* зеркало на кронштейне справа */}
     <path d="M1040,560 L1100,520" stroke="#1a1a20" strokeWidth={12} />
     <rect x={0} y={0} width={1080} height={1920} fill="#0a0c18" opacity={.22} /></Shot>; };
