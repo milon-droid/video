@@ -36,7 +36,7 @@ export const Close: React.FC<{ t: number; T: number; who: Who; expr: Expr; look?
   const px = x + side * -40;
   return (<AbsoluteFill><Frame2 bg="#03050b"><g transform={`translate(${-jx * 1.5},${-jy})`}>{bgEl ? bgEl : out ? <StreetBG t={t} pan={bg[0]} /> : <KBG t={t} cx={bg[0]} cy={bg[1]} blur={9} />}</g>
     <g transform={`translate(${540 + jx},${760 + jy}) scale(${1 + push * ease(t - lt, 0, 3)}) translate(-540,-760)`}>
-      <Person who={who} x={px} y={y} s={s} t={t} hx={hx} expr={expr} talk={tk(tw ?? who, T)} seed={2} look={look} L={{ dark: out ? .62 : .78 }} rimId="rimCold" outfit={outfit}
+      <Person who={who} x={px} y={y} s={s} t={t} hx={hx} expr={expr} talk={tk(tw ?? who, T)} seed={2} look={look} L={{ dark: out ? .62 : .78 }} rimId={s >= 1.4 ? 'rimCU' : 'rimCold'} /* 2026-12-19 правки v2: на крупном обводка тонкая */ outfit={outfit}
         arms={arms || [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [96, 545], pose: 'relaxed' }]} /></g>
     {!out && <PhoneGlow x={540} y={1700} r={900} o={.6} />}
     {out && <><PhoneGlow x={px - 120} y={y + 700} r={760} c="#ffb46a" o={.9} /><rect width={1080} height={1920} fill="#ff9a4a" opacity={.06} style={{ mixBlendMode: 'soft-light' } as any} /></>}

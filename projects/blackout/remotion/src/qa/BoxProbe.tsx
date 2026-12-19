@@ -12,6 +12,11 @@ export const BoxProbe: React.FC<{ root: React.RefObject<HTMLDivElement | null> }
       el.querySelectorAll('[data-box]').forEach(n => { const r = (n as Element).getBoundingClientRect(); if (r.width < 2 || r.height < 2) return;
         let o = 1, p: Element | null = n as Element; while (p && p !== el) { const s = getComputedStyle(p); o *= +s.opacity; if (s.display === 'none' || s.visibility === 'hidden') o = 0; p = p.parentElement; }
         if (o < .15 && n.getAttribute('data-box') !== 'cap') return;
+        if (n.getAttribute('data-box') === 'face' || n.getAttribute('data-box') === 'body') { /* закрыто ли лицо/тело другим предметом сцены: 9 точек, верхний элемент сцены (не оверлей) должен быть этим человеком */
+          const own = (n as Element).closest('[data-person]'); let vis = 0, tot = 0;
+          for (const fx of [.2, .5, .8]) for (const fy of [.25, .5, .75]) { const px = r.left + r.width * fx, py = r.top + r.height * fy; if (px < R.left || px > R.right || py < R.top || py > R.bottom) continue; tot++;
+            const top = document.elementsFromPoint(px, py).find(e => !e.closest('[data-overlay]')); if (top && own && own.contains(top)) vis++; }
+          if (!tot || vis / tot < .34) return; }
         out.push({ k: n.getAttribute('data-box'), w: n.getAttribute('data-who') || n.getAttribute('data-name') || '', x: Math.round((r.left - R.left) * k), y: Math.round((r.top - R.top) * k), W: Math.round(r.width * k), H: Math.round(r.height * k) }); });
       console.log('BOXES ' + JSON.stringify({ f, b: out })); continueRender(h); });
   }, [f, on]);

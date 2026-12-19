@@ -2,7 +2,7 @@
 // Кадры каждые STEP с (по умолчанию .25) в куске FROM..TO (id планов из src/s2/timeline.mjs); рамки — из браузера (src/qa/BoxProbe.tsx).
 //   node scripts/overlapcheck.mjs <FROM> <TO> [STEP]   → печатает ошибки, код 1 если есть; кадры с ошибками — out/overlap/*.jpg с рамками
 // Правила: субтитр ∩ лицо = 0 (допуск 3 % площади лица на касание рамкой); плашка/мини-карта/HUD ∩ лицо = 0 (допуск 3 %);
-// слово субтитра на торсе (> 25 % площади слова) — ошибка (правки v2 §2.2: «субтитры лежат на торсе»);
+// слово субтитра на торсе (> 25 % площади слова) без подложки — ошибка (правки v2 §2.2: «субтитры лежат на торсе»);
 // субтитр не в нижних 20 % (y > 1536) и не в правых 12 % (x > 950) — зона интерфейса Shorts.
 import { bundle } from '@remotion/bundler'; import { renderStill, selectComposition } from '@remotion/renderer'; import path from 'node:path'; import fs from 'node:fs';
 const [FROM, TO, STEP = '.25'] = process.argv.slice(2);
@@ -24,7 +24,8 @@ for (const f of frames) {
   const my = [];
   for (const c of boxes.filter(x => x.k === 'cap' || x.k === 'ui')) {
     for (const fc of faces) { const s = inter(c, fc); if (s > .03 * fc.W * fc.H) my.push(`${c.k === 'cap' ? 'ТЕКСТ' : 'ПЛАШКА ' + c.w} на лице ${fc.w} (${Math.round(100 * s / (fc.W * fc.H))}% лица)`); }
-    if (c.k === 'cap') for (const bd of boxes.filter(x => x.k === 'body')) { const s = inter(c, bd); if (s > .25 * c.W * c.H) { my.push(`ТЕКСТ на фигуре ${bd.w}`); break; } }
+    const plate = (boxes.find(x => x.k === 'capwrap')?.w || '').endsWith('p');
+    if (c.k === 'cap' && !plate) for (const bd of boxes.filter(x => x.k === 'body')) { const s = inter(c, bd); if (s > .25 * c.W * c.H) { my.push(`ТЕКСТ на фигуре ${bd.w}`); break; } }
     if (c.k === 'cap' && (c.y + c.H > 1536 || c.x + c.W > 950 + 70)) my.push(`ТЕКСТ в зоне интерфейса (низ ${c.y + c.H}, право ${c.x + c.W})`);
   }
   if (my.length) errs.push({ f, t: (f / 30).toFixed(2), shot: shotAt(f), my, boxes: boxes.filter(x => x.k !== 'nape') }); else fs.rmSync(out);

@@ -21,24 +21,26 @@ const probe = async f => { if (cache[f]) return cache[f]; let bx = null;
   cache[f] = bx; return bx; };
 // одна высота на всю реплику (куски одной реплики не прыгают); полки — низ (≥1250) и верх (≤520), середина кадра — штраф (там действие)
 const lines = {}; for (const c of caps) (lines[c.vo] = lines[c.vo] || []).push(c);
-for (const [vo, cs] of Object.entries(lines)) {
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null; // только эти реплики (после правки их сцен)
+for (const [vo, cs] of Object.entries(lines)) { if (ONLY && !ONLY.includes(vo)) continue;
   const frames = [];
   for (const c of cs) { const n = Math.max(3, Math.ceil((c.b - c.a) / .3));
     for (let i = 0; i < n; i++) { const bx = await probe(Math.round((c.a + .12 + i * (c.b - c.a - .2) / (n - 1)) * 30)); if (bx && bx.find(x => x.k === 'capwrap')) frames.push(bx); } }
   fs.writeFileSync(CF, JSON.stringify(cache));
   if (!frames.length) { console.log('нет кадров', vo); continue; }
-  const def = +frames[0].find(x => x.k === 'capwrap').w; let best = null;
+  const def = parseFloat(frames[0].find(x => x.k === 'capwrap').w); let best = null;
   for (let T = 260; T <= 1500; T += 20) {
-    let cost = 0, area = 0, ok = true;
-    for (const bx of frames) { const cur = +bx.find(x => x.k === 'capwrap').w; const dy = T - cur;
+    let cost = 0, area = 0, ok = true, onBody = 0;
+    for (const bx of frames) { const cur = parseFloat(bx.find(x => x.k === 'capwrap').w); const dy = T - cur;
       for (const cb of bx.filter(x => x.k === 'cap')) { const q = { ...cb, y: cb.y + dy }; area += q.W * q.H;
         if (q.y + q.H > 1536 || q.y < 200) ok = false;
-        for (const o of bx) if (W[o.k]) cost += W[o.k] * inter(q, o); } }
+        for (const o of bx) { if (W[o.k]) cost += W[o.k] * inter(q, o); if (o.k === 'body') onBody = Math.max(onBody, inter(q, o) / (q.W * q.H)); } } }
     if (!ok) continue; const mid = T > 520 && T < 1250 ? .06 : 0;
     const sc = cost / Math.max(1, area) + mid + .04 * Math.abs(T - def) / 1000;
-    if (!best || sc < best.sc) best = { T, sc, raw: cost / Math.max(1, area) };
+    if (!best || sc < best.sc) best = { T, sc, raw: cost / Math.max(1, area), onBody };
   }
   if (!best) { console.log('нет места', vo); continue; }
-  for (const c of cs) place[c.key] = best.T; console.log(vo, def, '→', best.T, 'перекрытие', best.raw.toFixed(3));
+  const pl = new Set(place._plate || []); for (const c of cs) { place[c.key] = best.T; if (best.onBody > .2) pl.add(c.key); else pl.delete(c.key); } place._plate = [...pl];
+  console.log(vo, def, '→', best.T, 'перекрытие', best.raw.toFixed(3), best.onBody > .2 ? 'с подложкой' : '');
   fs.writeFileSync(PF, JSON.stringify(place, null, 0));
 }

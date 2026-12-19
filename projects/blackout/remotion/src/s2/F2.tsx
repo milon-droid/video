@@ -12,7 +12,7 @@ import { PImg, Cam as PCam } from '../s1/plates';
 import { Back } from '../s1/ShotsB';
 import { Frame2, ShotP } from './common2';
 import { RigDefs } from '../s1/rig';
-const Frame2Defs: React.FC = () => <><RigDefs rim="#8fc8ff" /><RigDefs id="rimCold" rim="#8fc8ff" /><RigDefs id="rimWarm" rim="#ffd9a0" /></>;
+const Frame2Defs: React.FC = () => <><RigDefs rim="#8fc8ff" /><RigDefs id="rimCold" rim="#8fc8ff" /><RigDefs id="rimWarm" rim="#ffd9a0" /><RigDefs id="rimCU" rim="#a8c8e8" thin /></>;
 import { Cam, ease, clamp, lerp, hash, handheld, InWorld, Torch, shake } from './kit';
 import { Close, Metro } from './ShotsA2';
 

@@ -127,16 +127,16 @@ export const limb = (ax: number, ay: number, bx: number, by: number, cx: number,
 const cap = (ax: number, ay: number, bx: number, by: number, ra: number, rb: number) => { const a = Math.atan2(by - ay, bx - ax), nx = -Math.sin(a), ny = Math.cos(a);
   return `M${ax + nx * ra},${ay + ny * ra} L${bx + nx * rb},${by + ny * rb} A${rb},${rb} 0 0 0 ${bx - nx * rb},${by - ny * rb} L${ax - nx * ra},${ay - ny * ra} A${ra},${ra} 0 0 0 ${ax + nx * ra},${ay + ny * ra}Z`; };
 
-export const RigDefs: React.FC<{ rim?: string; id?: string }> = ({ rim = '#ffe2b0', id = 'rimLit' }) => (<defs>
+export const RigDefs: React.FC<{ rim?: string; id?: string; thin?: boolean }> = ({ rim = '#ffe2b0', id = 'rimLit', thin }) => (<defs>{/* thin — для крупных планов (фигура ×2–3): обводка и контровой свет в 2,5 раза тоньше (правки v2 §2.2 «наклейка») */}
   {PROBE && <TextProbe />}
   {id === 'rimLit' && <><linearGradient id="formL" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset=".35" stopColor="#fff" stopOpacity=".12" /><stop offset=".7" stopColor="#000" stopOpacity=".1" /><stop offset="1" stopColor="#000" stopOpacity=".6" /></linearGradient>
     <linearGradient id="formD" x1="0" y1="1" x2=".2" y2="0"><stop offset="0" stopColor="#fff" stopOpacity=".45" /><stop offset=".45" stopColor="#fff" stopOpacity=".05" /><stop offset="1" stopColor="#000" stopOpacity=".55" /></linearGradient>
  <radialGradient id="footSh"><stop offset="0" stopColor="#000" stopOpacity=".55" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
     <radialGradient id="formAO" cx=".5" cy=".45" r=".62"><stop offset=".6" stopColor="#1a0a20" stopOpacity="0" /><stop offset="1" stopColor="#1a0a20" stopOpacity=".32" /></radialGradient></>}
   <filter id={id} x="-15%" y="-10%" width="130%" height="120%" colorInterpolationFilters="sRGB">
-    <feMorphology in="SourceAlpha" operator="dilate" radius={2.2} result="dil" /><feFlood floodColor="#0c0a14" floodOpacity={.9} result="ink" /><feComposite in="ink" in2="dil" operator="in" result="outline" />
-    <feOffset in="SourceAlpha" dx={-6} dy={5} result="o1" /><feComposite in="SourceAlpha" in2="o1" operator="out" result="rimA" /><feGaussianBlur in="rimA" stdDeviation={1.4} result="rimB" />
-    <feFlood floodColor={rim} floodOpacity={.9} /><feComposite in2="rimB" operator="in" result="rimC" /><feComposite in="rimC" in2="SourceAlpha" operator="in" result="rim" />
+    <feMorphology in="SourceAlpha" operator="dilate" radius={thin ? 1 : 2.2} result="dil" /><feFlood floodColor="#0c0a14" floodOpacity={thin ? .75 : .9} result="ink" /><feComposite in="ink" in2="dil" operator="in" result="outline" />
+    <feOffset in="SourceAlpha" dx={thin ? -2.4 : -6} dy={thin ? 2 : 5} result="o1" /><feComposite in="SourceAlpha" in2="o1" operator="out" result="rimA" /><feGaussianBlur in="rimA" stdDeviation={thin ? .8 : 1.4} result="rimB" />
+    <feFlood floodColor={rim} floodOpacity={thin ? .7 : .9} /><feComposite in2="rimB" operator="in" result="rimC" /><feComposite in="rimC" in2="SourceAlpha" operator="in" result="rim" />
     <feMerge><feMergeNode in="outline" /><feMergeNode in="SourceGraphic" /><feMergeNode in="rim" /></feMerge></filter></defs>);
 
 // ── лицо: крупные глаза, брови-формы, нос тенью, рот по реплике ──
