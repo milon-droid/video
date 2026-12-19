@@ -7,5 +7,5 @@ let bad = 0; const last = {};
 for (const s of m.SHOTS) { const i = s.info || {}; if (!i.clock) continue; const key = i.ff ? 'ff' + s.id : i.city || i.wave ? 'city' : i.flash ? 'fb' : 'alm'; // ff — флешфорвард (хук) // flash — рассказ Нурса (метро), своя хронология
   if (last[key] && i.clock < last[key].c) { console.log(`ОШИБКА часы назад: ${last[key].id} ${last[key].c} → ${s.id} ${i.clock}`); bad++; }
   last[key] = { c: i.clock, id: s.id };
-  if (i.city && /[ӘҒҚҢӨҰҮҺІәғқңөұүһі]/.test(i.city)) { console.log(`ОШИБКА город по-казахски: ${s.id} «${i.city}»`); bad++; } }
+  if (i.city && /[ӘҒҚҢӨҰҮҺІәғқңөұүһі]/.test(i.city) && !/^(БАЙҚОҢЫР|ҚАРАҒАНДЫ)$/.test(i.city)) /* автор 2026-12-18: эти два — по-казахски */ { console.log(`ОШИБКА город по-казахски: ${s.id} «${i.city}»`); bad++; } }
 console.log(bad ? `hudcheck: ${bad} ошибок` : 'hudcheck: ок'); process.exit(bad ? 1 : 0);

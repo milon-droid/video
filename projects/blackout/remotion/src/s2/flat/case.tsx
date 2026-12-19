@@ -56,7 +56,7 @@ export const Case02: React.FC<ShotP> = ({ t, dur }) => {
   const head = ease(t, .5, 1.0), cta = [ease(t, 2.3, 2.55), ease(t, 2.6, 2.85), ease(t, 2.9, 3.15)];
   const fr = Math.floor(t * 12); const flash = 1 - ease(t, 0, .3);
   const drv: [number, number] = [520, 560]; const SX = [30, 340, 650]; const loop = ease(t, dur - .55, dur); // правый край ≤ 950 — справа кнопки Shorts
-  return <AbsoluteFill style={{ background: '#16140f' }}>
+  return <AbsoluteFill style={{ background: '#16140f', transform: `scale(${1 + .06 * ease(t, 2.6, dur)})`, transformOrigin: '50% 60%' }} /* медленный наезд: доска не стоит 2,5 с */>
     <svg width={1080} height={1920}><g transform={`translate(${shk},${shk * .4})`}>
       <defs><filter id="cxg"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves={2} seed={fr % 7} /><feColorMatrix type="saturate" values="0" /><feComponentTransfer><feFuncA type="table" tableValues="0 .22" /></feComponentTransfer></filter>
         <pattern id="cxd" width={7} height={7} patternUnits="userSpaceOnUse"><circle cx={3.5} cy={3.5} r={1.4} fill={INK} opacity={.35} /></pattern>

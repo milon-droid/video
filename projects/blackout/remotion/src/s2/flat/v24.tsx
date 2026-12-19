@@ -233,8 +233,8 @@ export const BusIn: React.FC<ShotP> = ({ t, T }) => { const p1 = vo('p1', T, t),
   const c = { ...BC, x: lerp(14, 2, t / 8) }; const ct = tk('cond', T); const pt = tk('pasm', T);
   // стоящие в проходе: держатся за петли, телефоны «без сети»; контролёр впереди, лицом к нам
   const stand = [
-    { z: 700, el: <InWorld key="st1" c={c} who={massWho(521)} X={-6} Z={700} t={t} dark={.4} expr="annoyed" seed={11} look={[.2, .1]} rimId="rimCold" arms={[{ hand: [-60, -260], pose: 'fist', hint: [-1, -.4] }, { hand: [90, 470], pose: 'relaxed' }] as any} /> },
-    { z: 560, el: <InWorld key="st2" c={c} who={massWho(522)} X={14} Z={560} t={t} dark={.4} expr="worried" seed={12} look={[-.3, .15]} rimId="rimCold" arms={[{ hand: [-90, 470], pose: 'relaxed' }, { hand: [70, -250], pose: 'fist', hint: [1, -.4] }] as any} /> },
+    { z: 700, el: <InWorld key="st1" c={c} who={massWho(521)} X={-6} Z={700} t={t} dark={.4} expr="annoyed" seed={11} look={[.2, .1]} rimId="rimCold" arms={[{ hand: [-60, -240], pose: 'fist', hint: [-1, -.4] }, { hand: [90, 470], pose: 'relaxed' }] as any} /> },
+    { z: 560, el: <InWorld key="st2" c={c} who={massWho(522)} X={14} Z={560} t={t} dark={.4} expr="worried" seed={12} look={[-.3, .15]} rimId="rimCold" arms={[{ hand: [-90, 470], pose: 'relaxed' }, { hand: [70, -235], pose: 'fist', hint: [1, -.4] }] as any} /> },
     { z: 260, el: <InWorld key="cond" c={c} who="cond" X={-4} Z={260} t={t} dark={.3} expr="annoyed" talk={ct} seed={5} look={[.3, .05]} rimId="rimCold"
       arms={err && ct ? [{ hand: [-120, 300], pose: 'fist', hint: [-1, .4] }, { hand: [250, 40 + Math.sin(t * 6) * 26], pose: 'point_side', hint: [1, -.2] }] as any
         : [{ hand: [-120, 300], pose: 'fist', hint: [-1, .4] }, { hand: [230, 210], pose: 'open_palm', hint: [1, .3] }] as any} /> }];
@@ -392,7 +392,7 @@ export const TaxiV2: React.FC<ShotP & { k?: number }> = ({ t, T, k = 0 }) => { c
           {/* переднее сиденье водителя: спинка, подголовник; таксист за рулём, ремень */}
           <path d="M40,-300 Q60,-312 90,-306 L112,-236 L30,-236Z" fill="#20222a" />
           <Person who="drv" x={126} y={-280} s={.32} t={t} expr="worried" look={[-.55, .05]} L={{ dark: .5 }} seed={14}
-            arms={[{ hand: [150, 300], pose: 'fist', hint: [1, .3] }, { hand: [-60, 430], pose: 'relaxed' }]} />
+            arms={[{ hand: [-60, 430], pose: 'relaxed' }, { hand: [150, 300], pose: 'fist', hint: [1, .3] }]} />
           <path d="M96,-312 L150,-240" stroke="#2a2c34" strokeWidth={6} opacity={.9} />
           <rect x={72} y={-344} width={46} height={30} rx={11} fill="#26282f" opacity={.0} />
           {/* торпедо, руль на колонке (видно с ребра), зеркало заднего вида, пиксели навигатора погасли */}
@@ -453,7 +453,7 @@ export const CrossV2: React.FC<ShotP & { honk?: boolean }> = ({ t, T, honk = fal
             arms={[{ hand: [-80, 420], pose: 'relaxed' }, { hand: [90, 330], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#dfe8ff' }]} />
           <path d="M40,-300 Q60,-312 90,-306 L112,-236 L30,-236Z" fill="#20222a" />
           <Person who="drv" x={126} y={-280} s={.32} t={t} expr={stop ? 'annoyed' : 'neutral'} look={[.6, .05]} L={{ dark: .5 }} seed={14}
-            arms={[{ hand: [150, 300], pose: 'fist', hint: [1, .3] }, { hand: [-60, 430], pose: 'relaxed' }]} />
+            arms={[{ hand: [-60, 430], pose: 'relaxed' }, { hand: [150, 300], pose: 'fist', hint: [1, .3] }]} />
           <ellipse cx={204} cy={-272} rx={12} ry={40} transform="rotate(-18 204 -272)" fill="none" stroke="#0a0b0e" strokeWidth={9} /></g>
       </TaxiSedan></g>
       {/* Беке сошёл с бордюра первым — такси встало в метре; отшатнулся, потом орёт в ответ */}
