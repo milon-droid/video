@@ -1,6 +1,8 @@
 import React from 'react';
 import { Composition, Still } from 'remotion';
 import { BoardBobik } from './BoardBobik';
+import { MitaTest } from './s2/MitaTest';
+import { S2Board1 } from './s2/Board1';
 import './fonts';
 import { Test } from './Test';
 import { Ep1, EP1_FRAMES } from './ep1/Ep1';
@@ -36,6 +38,8 @@ export const RemotionRoot: React.FC = () => (<>
   <Composition id="Ne-tv" component={NeTv} durationInFrames={170} fps={30} width={720} height={1280} />
   <Still id="Banner" component={Banner} width={2560} height={1440} />
   <Still id="BoardBobik" component={BoardBobik} width={4800} height={1200} />
+  <Still id="MitaTest" component={MitaTest} width={1080} height={1920} />
+  <Composition id="S2Board1" component={S2Board1} durationInFrames={19} fps={1} width={1080} height={1920} />
   <Still id="Avatar" component={Avatar} width={1080} height={1080} />
   <Still id="NeSheet" component={NeSheet} width={1440} height={1280} />
   <Still id="NeEyeTest" component={NeEyeTest} width={1600} height={1200} />

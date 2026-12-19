@@ -37,8 +37,11 @@ def own(text):
     for ln in wrap(d, text, f, PW - 50): d.text((25, y), ln, font=f, fill=(230, 220, 255)); y += 34
     return im
 
+import os
+RENDERED = os.environ.get('RENDERED') == '1'  # кадры из Remotion (S2Board1): element-NN.jpeg — свой рисунок
+
 def main(js, fr, bob, out):
-    sb = json.load(open(js)); B = Image.open(bob).convert('RGBA')
+    sb = json.load(open(js)); B = Image.open(bob).convert('RGBA') if not RENDERED else Image.new('RGBA', (4800, 1200))
     cells = [B.crop((i * 800, 0, i * 800 + 800, 1200)) for i in range(6)]
     P = sb['panels']; rows = (len(P) + COLS - 1) // COLS
     W = COLS * (PW + GAP) + GAP; H = 110 + rows * (PH + TH + GAP)
@@ -46,7 +49,7 @@ def main(js, fr, bob, out):
     d.text((GAP, 30), sb['title'], font=font('ExtraBold', 40), fill='white')
     for i, p in enumerate(P):
         x0 = GAP + (i % COLS) * (PW + GAP); y0 = 110 + (i // COLS) * (PH + TH + GAP)
-        if p['src'] == 'split':
+        if p['src'] == 'split' and not RENDERED:
             im = Image.new('RGB', (PW, PH)); dd = ImageDraw.Draw(im)
             for k, (src, cx, lab) in enumerate([p['a'], p['b']]):
                 half = crop916(Image.open(f"{fr}/{src}.jpg").convert('RGB'), cx).crop((PW // 4, 0, PW // 4 + PW // 2, PH))
@@ -55,14 +58,15 @@ def main(js, fr, bob, out):
                 dd.rounded_rectangle((bx - 8, PH - 120, bx + tw + 8, PH - 78), 10, fill=(255, 60, 120) if k == 0 else (60, 60, 90))
                 dd.text((bx, PH - 118), lab, font=f, fill='white')
             dd.line((PW // 2, 0, PW // 2, PH), fill='white', width=4)
+        elif RENDERED: im = Image.open(f'{fr}/element-{i:02d}.jpeg').convert('RGB').resize((PW, PH))
         elif p['src'] is None: im = own(p['own'])
         else:
             im = crop916(Image.open(f"{fr}/{p['src']}.jpg").convert('RGB'), p['cx'])
             if p.get('dark'): im = ImageEnhance.Brightness(im).enhance(1 - p['dark'])
-        if p.get('bob'):
+        if p.get('bob') and not RENDERED:
             c, bx, sc = p['bob']; h = int(PH * sc * 1.25); w = int(h * 800 / 1200)
             ci = cells[c].resize((w, h)); im = im.convert('RGBA'); im.alpha_composite(ci, (int(bx * PW - w / 2), PH - h - 10)); im = im.convert('RGB')
-        if p.get('tag'):
+        if p.get('tag') and not RENDERED:
             dd = ImageDraw.Draw(im); f = fit(dd, p['tag'], PW - 30, 22); tw = dd.textlength(p['tag'], font=f)
             dd.rounded_rectangle((PW / 2 - tw / 2 - 10, 18, PW / 2 + tw / 2 + 10, 54), 8, fill=(0, 0, 0))
             dd.text((PW / 2 - tw / 2, 22), p['tag'], font=f, fill=(255, 220, 80))
