@@ -243,6 +243,12 @@
 },
 {
 "type": "lib",
+"id": "impact-heavy-firm",
+"t": 0.05,
+"gain": 0.6
+},
+{
+"type": "lib",
 "id": "oc-WEAPKnif_KnifeScrape_OS_01",
 "t": 0.3,
 "gain": 0.6
@@ -253,12 +259,6 @@
 "t": 6.043,
 "gain": 0.35,
 "dur": 8.978
-},
-{
-"type": "lib",
-"id": "whoosh-fast-hard",
-"t": 14.971,
-"gain": 0.8
 },
 {
 "type": "lib",
@@ -298,18 +298,6 @@
 },
 {
 "type": "lib",
-"id": "oc-DOORGlas_GlassDoorOpen_OS_01",
-"t": 52.217,
-"gain": 0.55
-},
-{
-"type": "lib",
-"id": "bsb-door-creak-close",
-"t": 63.766,
-"gain": 0.55
-},
-{
-"type": "lib",
 "id": "digital-corrupt",
 "t": 72.927,
 "gain": 0.6
@@ -325,6 +313,12 @@
 "id": "cinematic-slam-big",
 "t": 80.497,
 "gain": 0.8
+},
+{
+"type": "lib",
+"id": "impact-heavy-firm",
+"t": 80.497,
+"gain": 0.7
 },
 {
 "type": "lib",
