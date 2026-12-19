@@ -204,7 +204,7 @@ export const Truck: React.FC<ShotP & { dark?: boolean; z0?: number }> = ({ t, da
   return (<AbsoluteFill><Frame2 bg="#05070e" id="tr"><g transform={`translate(${sx + sx2},${sy + sy2})`}><Street3D id="truck" t={t}>
     {parked.map(([X, PZ, col], i) => { const hit = Z < PZ + 300; return <g key={i} transform={hit ? (() => { const [x, y] = P(c)(X, 0, PZ); return `rotate(${8} ${x} ${y}) translate(${30},0)`; })() : undefined}>
       <Car c={c} X={X + (hit ? 80 : 0)} Z={PZ} col={col} front={false} on={0} t={t} id="tr" /></g>; })}
-    <Depth items={crowd(c, t, 24, 3, 600, 5000, 1).map(q => ({ ...q, el: <g key={q.z} transform={`translate(${(q.z % 2 ? 1 : -1) * t * 90},0)`}>{q.el}</g> }))} />
+    {/* 2026-12-19 правки v2 §3.3: толпа в тумане читалась полупрозрачными «призраками» — убрана, улица пустая, только КамАЗ и наши */}
     {!dark && <HeadBeam c={c} X={TX} Z={Z} id="tr" len={2600} o={1.6} />}
     <g transform={`translate(0,${curb})`}><TruckFront c={c} X={TX} Z={Z} t={t} id="tr" sway={sway + veer * 4} lights={dark ? 0 : 1} /></g>
     {/* герои и бабушка на тротуаре справа — ближе к нам; оборачиваются на свет */}{([['dias', 1450, 420], ['beka', 1680, 520], ['alik', 1310, 600], ['alish', 1850, 400], ['babu', 1580, 330]] as [Who, number, number][]).map(([w, X, Zh], i) =>

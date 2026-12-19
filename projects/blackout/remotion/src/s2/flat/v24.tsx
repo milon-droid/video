@@ -351,7 +351,7 @@ export const TxBack: React.FC<{ t: number; cam: Cam2 }> = ({ t, cam }) => <>
     <Haze y0={520} y1={1000} o={.6} /></Layer>
   <Layer cam={cam} p={.5}>
       {/* v38: один сплошной дом (как в пролёте над улицей), этаж ≈ 1,8 роста прохожего — автор: «из-за кол-ва окон и размера казалось другое здание», «и цельная» */}
-      <Bld x={-900} base={1250} w={2900} fl={5} col="#c9b79a" seed={41} t={t} fh={86} s={2.2} lit={0} stalin shop={{ l1: 'КАФЕ', bg: '#5a2a2a' }} />
+      <Bld x={-900} base={1250} w={2900} fl={5} col="#c9b79a" seed={41} t={t} fh={86} s={2.2} lit={0} stalin night={.74} shop={{ l1: 'КАФЕ', bg: '#5a2a2a' }} />
     {[-380, 40, 420, 860, 1160].map((x, i) => <Tree2 key={i} x={x} base={1262} s={.62 + (i % 2) * .06} t={t} seed={i * 5 + 11} leaves={.3} dark={.12} />)}
     {[-160, 640].map((x, i) => <Lamp key={i} x={x} base={1258} s={.8} />)}
     <Crowd y0={1250} y1={1270} n={9} t={t} s0={.13} s1={.15} seed={83} dark={.6} mix phones={false} />
@@ -386,7 +386,7 @@ export const TaxiV2: React.FC<ShotP & { k?: number }> = ({ t, T, k = 0 }) => { c
           {[-150, -60, 90, 200].map((lx, i) => <circle key={i} cx={lx} cy={-300 + (i % 2) * 8} r={6} fill={i % 2 ? '#ff4a3a' : '#ffd890'} opacity={.5} />)}
           {/* заднее сиденье: спинка и подголовники */}
           <path d="M-230,-262 Q-200,-300 -150,-298 L-20,-296 L-20,-236 L-230,-236Z" fill="#20222a" /><rect x={-196} y={-324} width={52} height={34} rx={12} fill="#26282f" />
-          <Person who="c3" x={-108} y={-278} s={.33} t={t} expr={t > dt1 + .5 ? 'shock' : 'neutral'} look={turn ? [-.3, -.35] : [.4, .1]} L={{ dark: .5 }} seed={9}
+          <Person who="taxp" x={-108} y={-278} s={.33} t={t} expr={t > dt1 + .5 ? 'shock' : 'neutral'} look={turn ? [-.3, -.35] : [.4, .1]} L={{ dark: .5 }} seed={9}
             arms={[{ hand: [-80, 420], pose: 'relaxed' }, { hand: [90, 330], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#dfe8ff' }]} />
           <circle cx={-92} cy={-250} r={70} fill="url(#fCold)" opacity={.4} />
           {/* переднее сиденье водителя: спинка, подголовник; таксист за рулём, ремень */}
@@ -449,7 +449,7 @@ export const CrossV2: React.FC<ShotP & { honk?: boolean }> = ({ t, T, honk = fal
         <defs><clipPath id="crv2Gl"><path d="M-232,-240 L-148,-322 Q-40,-340 66,-334 L170,-322 L276,-244Z" /></clipPath></defs>
         <g clipPath="url(#crv2Gl)"><rect x={-260} y={-350} width={560} height={120} fill="#1a2238" />
           <path d="M-230,-262 Q-200,-300 -150,-298 L-20,-296 L-20,-236 L-230,-236Z" fill="#20222a" />
-          <Person who="c3" x={-108} y={-278} s={.33} t={t} expr={stop ? 'shock' : 'neutral'} look={[.5, .1]} L={{ dark: .5 }} seed={9}
+          <Person who="taxp" x={-108} y={-278} s={.33} t={t} expr={stop ? 'shock' : 'neutral'} look={[.5, .1]} L={{ dark: .5 }} seed={9}
             arms={[{ hand: [-80, 420], pose: 'relaxed' }, { hand: [90, 330], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#dfe8ff' }]} />
           <path d="M40,-300 Q60,-312 90,-306 L112,-236 L30,-236Z" fill="#20222a" />
           <Person who="drv" x={126} y={-280} s={.32} t={t} expr={stop ? 'annoyed' : 'neutral'} look={[.6, .05]} L={{ dark: .5 }} seed={14}
@@ -486,9 +486,9 @@ export const NazBack: React.FC<{ t: number; T: number; cam: Cam2; kidTalk: boole
     <Layer cam={cam} p={.05}><NightSky t={t} id="rnSky" moon={[260, 300]} /></Layer>
     <Layer cam={cam} p={.22}>{[[-380, 150, 440], [-140, 120, 520], [160, 170, 400], [430, 130, 560], [680, 120, 430], [920, 160, 500]].map(([x, w, h], i) => <rect key={i} x={x} y={1000 - h} width={w} height={h} fill="#141c36" />)}<Haze y0={520} y1={1000} o={.6} /></Layer>
     <Layer cam={cam} p={.42}>
-      <Bld x={-700} base={1000} w={620} fl={5} col="#d2c0a0" seed={51} t={t} fh={80} lit={0} stalin />
-      <Bld x={-60} base={1000} w={640} fl={5} col="#c4ae8e" seed={53} t={t} fh={80} lit={0} stalin shop={{ l1: 'ЦВЕТЫ', bg: '#2a4a2a' }} />
-      <Bld x={600} base={1000} w={620} fl={5} col="#d2c0a0" seed={55} t={t} fh={80} lit={0} stalin />
+      <Bld x={-700} base={1000} w={620} fl={5} col="#d2c0a0" seed={51} t={t} fh={80} lit={0} stalin night={.74} />
+      <Bld x={-60} base={1000} w={640} fl={6} col="#a8705a" brick seed={53} t={t} fh={66} lit={0} night={.74} shop={{ l1: 'ЦВЕТЫ', bg: '#2a4a2a' }} />
+      <Bld x={600} base={1000} w={620} fl={5} col="#d2c0a0" seed={55} t={t} fh={80} lit={0} stalin night={.74} />
       <Haze y0={760} y1={1012} o={.25} /></Layer>
     <Layer cam={cam} p={.7}>
       <Curb y={ABAY.road0 - 20} /><Road y0={ABAY.road0} y1={ABAY.road1} lanes={2} median />

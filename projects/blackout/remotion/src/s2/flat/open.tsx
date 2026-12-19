@@ -230,7 +230,7 @@ const Tape: React.FC<{ x: number; y: number; r: number; w?: number }> = ({ x, y,
 const GloveDoodle: React.FC<{ x: number; y: number; s?: number; col?: string }> = ({ x, y, s = 1, col = '#c8242a' }) => <g transform={`translate(${x},${y}) scale(${s})`}>
   <path d="M-34,-6 Q-38,-46 0,-50 Q38,-48 36,-8 Q34,24 12,30 L-14,30 Q-34,24 -34,-6Z" fill={col} /><path d="M-34,6 Q-54,2 -52,-16 Q-48,-30 -34,-24" fill={col} stroke="#00000033" strokeWidth={2} />
   <rect x={-18} y={28} width={32} height={14} rx={3} fill="#f1ede4" stroke="#8a8478" strokeWidth={2} /><path d="M-14,-30 Q4,-38 20,-30" stroke="#fff" strokeWidth={4} fill="none" opacity={.5} /></g>;
-export const TagFig2: React.FC<{ v: 'D' | 'E' | 'F' | 'G'; k?: number }> = ({ v, k = 1 }) => <g opacity={k} transform={`translate(790,${v === 'G' ? 400 : 380}) rotate(${v === 'E' ? -3 : 5}) scale(${.85 + .15 * k})`}>
+export const TagFig2: React.FC<{ v: 'D' | 'E' | 'F' | 'G'; k?: number }> = ({ v, k = 1 }) => <g data-box="ui" data-name="tag" opacity={k} transform={`translate(790,${v === 'G' ? 400 : 380}) rotate(${v === 'E' ? -3 : 5}) scale(${.85 + .15 * k})`}>
   {v === 'D' && <g>{/* D — наклейка как у Алихана + перчатка; имя — цветом его субтитров; пластырь */}
     <defs><linearGradient id="tgP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fbf8f1" /><stop offset=".55" stopColor="#efe9dc" /><stop offset="1" stopColor="#d9d1c0" /></linearGradient>
       <linearGradient id="tgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#c9c0ae" /><stop offset="1" stopColor="#f6f1e6" /></linearGradient></defs>

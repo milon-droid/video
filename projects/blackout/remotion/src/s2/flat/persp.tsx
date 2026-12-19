@@ -270,7 +270,7 @@ export const DriverCU: React.FC<{ t: number; T: number; c: Cam; ex: (Item | null
       {/* v38 (автор: «будто одноместная, не видно кто сзади — должна быть девушка»): задний диван и пассажирка между передними креслами,
           пустое пассажирское кресло слева, водитель справа (левый руль — от зрителя справа), руль перед ним */}
       <path d="M60,700 Q540,650 1020,700 L1020,860 L60,860Z" fill="#171b26" /><path d="M60,700 Q540,650 1020,700" stroke="#232838" strokeWidth={6} fill="none" />
-      <Person who="c3" x={455} y={735} s={.6} t={t} expr="shock" look={[.35, .15]} L={{ dark: .55 }} seed={9}
+      <Person who="taxp" x={455} y={735} s={.6} t={t} expr="shock" look={[.35, .15]} L={{ dark: .55 }} seed={9}
         arms={[{ hand: [-60, 330], pose: 'relaxed' }, { hand: [70, 260], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#dfe8ff' }]} />
       <circle cx={470} cy={800} r={120} fill="url(#fCold)" opacity={.35} />
       <path d="M150,760 Q160,700 250,690 Q340,700 350,760 L370,1010 L130,1010Z" fill="#1c202c" /><path d="M170,770 Q250,740 330,770" stroke="#2a3042" strokeWidth={4} fill="none" />
@@ -339,13 +339,13 @@ export const Run24: React.FC<ShotP> = ({ t, T }) => { const k = t / 1.9;
     ...heroesW(c, t, [[lerp(1350, -350, k), 2300], [lerp(1550, -160, k), 2420], [lerp(1200, -520, k), 2520], [lerp(1700, 0, k), 2380]], { walk: 1.6, look: [-.6, 0] })];
   return <Shot t={t} id="ru24"><W3 c={c} t={t} extra={ex} /></Shot>; };
 // «truck»: КамАЗ летит по Назарбаева, не может остановиться — проскакивает зебру, его ведёт на тротуар, к девочке и нашим
-export const Truck24: React.FC<ShotP> = ({ t }) => { const [sx, sy] = shake(t, .2, 3, 6 + 14 * ease(t, 1.6, 3));
+export const Truck24: React.FC<ShotP> = ({ t: tr }) => { const t = Math.max(0, tr - .5); /* 2026-12-19 правки v2 §3.2.10: первые 0,5 с — только фары в темноте и тишина, потом гудок и движение */ const [sx, sy] = shake(t, .2, 3, 6 + 14 * ease(t, 1.6, 3));
   const c: Cam = { x: -1300, y: -155, z: 2450, f: 1750, cx: 700, cy: 1000 }; // 2026-12-18: ближе — грузовик и люди крупно
   const k = clamp(t / 2.6); const Z = lerp(9500, 3150, Math.pow(k, .9)); const X = lerp(-525, -ROAD - 100, ease(t, 1.0, 2.3)); const yaw = ease(t, 1.1, 2.0) * -1;
   const [x, y, kk] = P(c)(X, 0, Z); const s = kk * 250 / 660;
   const skid = [0, 1].map(i => { const pts = Array.from({ length: 14 }, (_, j) => { const kz = j / 13; const zz = lerp(Math.max(Z + 400, 3300), 7000, kz); const xx = lerp(X, -525, clamp((zz - Z) / 5000)) + (i - .5) * 180; return P(c)(xx, 0, zz); });
     return <path key={i} d={'M' + pts.map(q => q[0].toFixed(0) + ',' + q[1].toFixed(0)).join(' L')} stroke="#050506" strokeWidth={10} fill="none" opacity={t > .8 ? .7 : 0} />; });
-  const ex: (Item | null)[] = [kidW(c, -1480, 3560, t, false), ...cars3(c, t, 9000).filter((_, i) => i % 2), ...people(c, t, 5, 71, 1), ...people(c, t, 3, 73, -1), /* крик толпы в звуке — люди в кадре */
+  const ex: (Item | null)[] = [kidW(c, -1480, 3560, t, false), ...cars3(c, t, 9000).filter((_, i) => i % 2), /* 2026-12-19 правки v2: люди в дымке читались «призраками» — убраны (и крик толпы в звуке) */
     ...heroesW(c, t, [[-1150, 3300], [-1450, 3420], [-1000, 3500], [-1680, 3360]], { back: true, look: [.4, 0] }),
     { z: Z, el: <g key="kamaz">{skid}<circle cx={x} cy={y - 140 * kk} r={260 * kk + 90} fill="url(#fWarm)" opacity={.85} /><g transform={`translate(${x},${y}) rotate(${yaw * 8}) scale(${s})`}><ellipse cx={0} cy={50} rx={380} ry={36} fill="#000" opacity={.6} /><TruckFront t={t} sx={1 - Math.abs(yaw) * .2} /></g></g> }];
   return <Shot t={t} id="tk24" sh={[sx, sy]}><W3 c={c} t={t} extra={ex} />

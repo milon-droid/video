@@ -154,8 +154,8 @@ export const Palace2: React.FC<{ x: number; base: number; s?: number; t: number 
 
 // ── ЗДАНИЕ (детальнее Block): панельная/кирпичная «хрущёвка»/девятиэтажка с застеклёнными балконами, кондиционерами, водостоками, антеннами ──
 const BALC = ['#c8d2c0', '#e8dcc0', '#9ab0c0', '#d8c8a8', '#b8b8b0', '#a8c0a0', '#e0e0d8', '#c0a890', '#d0b8a0'];
-export const Bld: React.FC<{ x: number; base: number; w: number; fl: number; col: string; seed: number; t: number; s?: number; brick?: boolean; fh?: number; shop?: { l1: string; bg: string; c?: string }; lit?: number; stalin?: boolean }> =
-  ({ x, base, w, fl, col, seed, t, s = 1, brick, fh = 64, shop, lit = .06, stalin }) => { const fhs = fh * s, hgt = fl * fhs + 24 * s, top = base - hgt; const n = Math.max(2, Math.round(w / (70 * s))); const cw = w / n;
+export const Bld: React.FC<{ x: number; base: number; w: number; fl: number; col: string; seed: number; t: number; s?: number; brick?: boolean; fh?: number; shop?: { l1: string; bg: string; c?: string }; lit?: number; stalin?: boolean; night?: number }> =
+  ({ x, base, w, fl, col, seed, t, s = 1, brick, fh = 64, shop, lit = .06, stalin, night = .38 }) => { const fhs = fh * s, hgt = fl * fhs + 24 * s, top = base - hgt; const n = Math.max(2, Math.round(w / (70 * s))); const cw = w / n;
   return <g><Foot n="block" x={x + w / 2} y={base} />
     <rect x={x} y={top} width={w} height={hgt} fill={col} />
     <rect x={x} y={top} width={w} height={hgt} fill={brick ? 'url(#fBrick)' : 'url(#fPanel)'} />
@@ -183,7 +183,7 @@ export const Bld: React.FC<{ x: number; base: number; w: number; fl: number; col
     {shop && <g><rect x={x + 8 * s} y={base - fhs * .72} width={w - 16 * s} height={fhs * .72} fill="#0a0c14" /><rect x={x + 8 * s} y={base - fhs * .72} width={w - 16 * s} height={fhs * .72} fill="url(#fGlass)" opacity={.7} />
       <rect x={x + 8 * s} y={base - fhs * 1.02} width={w - 16 * s} height={fhs * .28} fill={shop.bg} /><text x={x + w / 2} y={base - fhs * .82} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={fhs * .18} fill={shop.c ?? '#f4f0e4'} letterSpacing={2 * s}>{shop.l1}</text>
       <rect x={x + 8 * s} y={base - fhs * 1.02} width={w - 16 * s} height={fhs * .28} fill="#000" opacity={.35} /></g>}
-    <rect x={x} y={top - 50 * s} width={w} height={hgt + 50 * s} fill="#070b1c" opacity={.38} />
+    <rect x={x} y={top - 50 * s} width={w} height={hgt + 50 * s} fill="#070b1c" opacity={night} />{/* 2026-12-19 правки v2 §3.3: в блэкауте фасад тёмный (night), светят только луна и фары */}
   </g>; };
 
 // ── АВТОБУС Алматы: Yutong 12 м, зелёный (классика) или красный (новый, 2026); электронное табло (погасло), 3 двери; профиль ──

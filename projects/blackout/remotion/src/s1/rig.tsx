@@ -9,7 +9,7 @@ import { PROBE, probeLog, effOpacity, rectOf, TextProbe, scanTexts } from '../pr
 import { blink, clamp, lerp, mix, noise } from '../anim';
 import { ArmRig, ArmSpec } from './arm';
 
-export type Who = 'sher' | 'tom' | 'sum' | 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'g7' | 'shopw' | 'mama' | 'alish' | 'drv' | 'c1' | 'c2' | 'c3' | 'c4' | 'babu' | 'thief' | 'tour1' | 'tour2' | 'cond' | 'zhen' | 'kid' | 'clerk' | 'waiter' | 'dad' | 'wash' | 'melon' | 'diasK' | 'aruK' | 'nurK' | 'timur' | 'teach' | 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'k6' | 'diasP' | 'aruP' | 'nurP' | 'nurKb' | 'nurPb' | 'timurP' | 'k1P' | 'k2P' | 'k3P' | 'k4P' | 'k5P' | 'k6P' | 's1' | 's2' | 's3' | 's4' | 'shopk' | 'apa' | 'oper' | 'asaba';
+export type Who = 'taxp' | 'sher' | 'tom' | 'sum' | 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'g7' | 'shopw' | 'mama' | 'alish' | 'drv' | 'c1' | 'c2' | 'c3' | 'c4' | 'babu' | 'thief' | 'tour1' | 'tour2' | 'cond' | 'zhen' | 'kid' | 'clerk' | 'waiter' | 'dad' | 'wash' | 'melon' | 'diasK' | 'aruK' | 'nurK' | 'timur' | 'teach' | 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'k6' | 'diasP' | 'aruP' | 'nurP' | 'nurKb' | 'nurPb' | 'timurP' | 'k1P' | 'k2P' | 'k3P' | 'k4P' | 'k5P' | 'k6P' | 's1' | 's2' | 's3' | 's4' | 'shopk' | 'apa' | 'oper' | 'asaba';
 export type Expr = 'neutral' | 'smile' | 'grin' | 'worried' | 'shock' | 'focus' | 'sad' | 'hope' | 'annoyed' | 'tense'; // tense — 2026-12-18: просто взволнован (не улыбка, не злость)
 export type Light = { dark?: number; tv?: number; rim?: string; dir?: [number, number] };
 type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean; adult?: boolean;
@@ -45,6 +45,7 @@ export const LOOKS: Record<Who, LookT> = {
   // прохожие на проспекте (не похожи на героев)
   c1: { skin: '#E6B892', hair: '#2A1A12', hair2: '#6A4A30', iris: '#3A2414', sw: 96, jaw: .76, fem: true, adult: true, style: 'bob', top: '#7A2A3A', top2: '#E8D0C0', sleeve: 'long', pants: '#22242C', shoe: '#222', sole: '#111' },
   c2: { skin: '#C8926A', hair: '#1A1412', hair2: '#8A8A8A', iris: '#2A1A10', sw: 126, jaw: 1.0, adult: true, old: true, style: 'bald', top: '#4A4A3A', top2: '#C8B890', sleeve: 'long', pants: '#22242C', shoe: '#222', sole: '#111', hat: 'cap' },
+  taxp: { skin: '#C8946E', hair: '#120E0C', hair2: '#4A3022', iris: '#2A1A10', sw: 100, jaw: .84, fem: true, adult: true, style: 'bun', glasses: true, top: '#8A6A2A', top2: '#E8DCC0', sleeve: 'long', pants: '#22242C', shoe: '#222', sole: '#111' }, // 2026-12-19 правки v2 §3.3: пассажирка такси — своё лицо (была похожа на девушку из лифта)
   c3: { skin: '#F0C8A4', hair: '#3A2418', hair2: '#8A5A38', iris: '#3A2414', sw: 98, jaw: .78, fem: true, style: 'braid', top: '#2A5A7A', top2: '#E0F0FF', sleeve: 'long', pants: '#22242C', shoe: '#222', sole: '#111' },
   c4: { skin: '#D8A47C', hair: '#120E0C', hair2: '#4A3424', iris: '#2A1A10', sw: 120, jaw: .95, adult: true, style: 'buzz', top: '#1E2A22', top2: '#8A9A80', sleeve: 'long', pants: '#22242C', shoe: '#222', sole: '#111', hat: 'beanie' },
   // с.2 (2026-12-06): бабушка, которую грабят (седой пучок, очки, тёмное пальто, сумка) и молодой грабитель (капюшон-кепка, тёмная куртка)
@@ -56,7 +57,7 @@ export const LOOKS: Record<Who, LookT> = {
   cond: { skin: '#D8A27E', hair: '#3A2418', hair2: '#8A6A50', iris: '#2A1A10', sw: 116, jaw: .9, fem: true, adult: true, old: true, style: 'bun', hat: 'cap', top: '#C8E038', top2: '#1E2A44', sleeve: 'long', pants: '#2A2A30', shoe: '#222', sole: '#111' },
   // с.2 v24: женщина у дворца, звонит маме — тёмно-синее пальто, горчичный шарф, пучок (не фиолетовая, не как массовка)
   zhen: { skin: '#DCA882', hair: '#1E1410', hair2: '#5A3A28', iris: '#2A1A10', sw: 100, jaw: .82, fem: true, adult: true, style: 'bun', top: '#2E4A6A', top2: '#D8C8B0', sleeve: 'long', pants: '#24262E', shoe: '#222', sole: '#111', scarf: '#C8A040' },
-  kid: { skin: '#F0C8A4', hair: '#2A1A12', hair2: '#5A3A24', iris: '#2A1A10', sw: 92, jaw: .7, style: 'bob', top: '#E8C83A', top2: '#F8F0D0', sleeve: 'long', pants: '#3A5A8A', shoe: '#C83A3A', sole: '#fff' },
+  kid: { kid: true, skin: '#F0C8A4', hair: '#2A1A12', hair2: '#5A3A24', iris: '#2A1A10', sw: 92, jaw: .7, style: 'bob', top: '#E8C83A', top2: '#F8F0D0', sleeve: 'long', pants: '#3A5A8A', shoe: '#C83A3A', sole: '#fff' },
   clerk: { skin: '#E0AE88', hair: '#1A1210', hair2: '#4A3424', iris: '#2A1A10', sw: 110, jaw: .86, adult: true, style: 'buzz', top: '#2E7A3A', top2: '#F0F0E8', sleeve: 'short', pants: '#22242C', shoe: '#222', sole: '#111' },
   waiter: { skin: '#E6B892', hair: '#16100E', hair2: '#4A3424', iris: '#2A1A10', sw: 104, jaw: .82, adult: true, style: 'slick', top: '#F2F0EA', top2: '#16161A', sleeve: 'long', pants: '#16161A', shoe: '#111', sole: '#000' },
   // 2026-12-17 города: продавец (Шымкент, жара — короткий рукав, тюбетейка), апа (Павлодар, платок), оператор Байконура
@@ -64,7 +65,7 @@ export const LOOKS: Record<Who, LookT> = {
   shopw: { skin: '#D8A27C', hair: '#1E1410', hair2: '#5A3A28', iris: '#2A1A10', sw: 108, jaw: .86, fem: true, adult: true, style: 'bun', top: '#7A3A4A', top2: '#F0E6DA', sleeve: 'long', pants: '#2A2C34', shoe: '#2A2018', sole: '#111' }, // продавщица, уроженка Павлодара (18.12)
   apa: { skin: '#D4A07C', hair: '#2E4A7A', hair2: '#E8D8B0', iris: '#3A2414', sw: 108, jaw: .9, fem: true, adult: true, old: true, style: 'scarf', scarf: '#8A2A3A', top: '#5A4A6A', top2: '#D8C8A8', sleeve: 'long', pants: '#2A2228', shoe: '#2A2020', sole: '#111' },
   asaba: { skin: '#D0A07A', hair: '#120E0C', hair2: '#4A4A4A', iris: '#2A1A10', sw: 128, jaw: 1.0, adult: true, style: 'slick', stubble: '#3A2E28', top: '#1E2A4A', top2: '#F4F0E8', sleeve: 'long', pants: '#1E2A4A', shoe: '#111', sole: '#000' },
-  oper: { skin: '#C89470', hair: '#1A1410', hair2: '#3A3430', iris: '#2A1A10', sw: 124, jaw: 1, adult: true, glasses: true, style: 'slick', top: '#E8ECF0', top2: '#9AA4B0', sleeve: 'long', pants: '#2A3040', shoe: '#222', sole: '#111', hat: 'phones' },
+  oper: { skin: '#B98462', hair: '#9A9894', hair2: '#D4D2CC', iris: '#2A1A10', sw: 142, jaw: 1.14, adult: true, old: true, stache: '#8A8682', browFlat: true, eyeK: .85, style: 'crop', /* 2026-12-19 правки v2 §2.2: был копией Беке → 50 лет, седой, шире лицо, усы, без очков, гарнитура */ top: '#E8ECF0', top2: '#9AA4B0', sleeve: 'long', pants: '#2A3040', shoe: '#222', sole: '#111', hat: 'phones' },
   dad: { skin: '#C89068', hair: '#1A1410', hair2: '#6A6A6A', iris: '#2A1A10', sw: 134, jaw: 1.05, adult: true, old: true, style: 'buzz', stache: '#3A3430', top: '#5A4A3A', top2: '#8A7A60', sleeve: 'long', pants: '#2A2620', shoe: '#2A2018', sole: '#111' },
   wash: { skin: '#D0986C', hair: '#1A1410', hair2: '#4A3424', iris: '#2A1A10', sw: 118, jaw: .95, adult: true, style: 'buzz', hat: 'cap', top: '#2A4A8A', top2: '#E8C83A', sleeve: 'long', pants: '#2A4A8A', shoe: '#222', sole: '#111' },
   melon: { skin: '#D8A47C', hair: '#2A1A12', hair2: '#6A4A30', iris: '#3A2414', sw: 112, jaw: .86, fem: true, adult: true, style: 'scarf', top: '#6A2A5A', top2: '#E8C8A0', sleeve: 'long', pants: '#3A2A3A', shoe: '#222', sole: '#111' },
@@ -465,7 +466,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
   const M = (px: number, py: number): [number, number] => RM ? [RM.a * px + RM.c * py + RM.e, RM.b * px + RM.d * py + RM.f] : [px, py];
   const only = rig?.part === 'over';
   // голова: над шеей по оси корпуса; при наклоне к камере шея короче, но не меньше 0.7
-  const kS = P.kid ? ' scale(1.14)' : '';
+  const kS = P.kid ? (who === 'kid' ? ' scale(1.36)' : ' scale(1.14)') : ''; /* 2026-12-19 правки v2 §4.5.4: девочке 6 лет — голова крупнее (≈5 голов в рост), иначе «уменьшенный взрослый» */
   const hT0 = rig ? (() => { const [nx, ny] = rig.neck, [hx2, hy2] = rig.hip; const L0 = Math.hypot(nx - hx2, ny - hy2) || 1; const k0 = 160 * Math.max(.7, L0 / 400) / L0;
     return `translate(${nx + (nx - hx2) * k0 + hx * 6},${ny + (ny - hy2) * k0 + br * .5}) rotate(${(rig.tilt || 0) + tilt})`; })() : `translate(${hx * 6},${br * .5}) rotate(${tilt})`; const hT = hT0 + kS;
   const sh = (sx: number): [number, number] => M(sx * sw * .84, 178 + br * .3);
@@ -540,6 +541,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
       <Cel id={k()} lt={lt} c={P.skin} off={10} d={`M-34,70 L-38,${160 + br} Q0,${176 + br} 38,${160 + br} L34,70Z`} />
       <path d={`M-36,96 Q0,128 36,96 L36,74 L-36,74Z`} fill="#2a0e14" opacity={.22} />
       {/* корпус и одежда */}
+      <path data-box="body" data-who={who} d={torso} fill="none" stroke="none" />{/* 2026-12-19: рамка торса для overlapcheck */}
       <Cel id={k()} lt={lt} c={top} d={torso}>
         {who === 'dias' && !jacket && !backView && <>{/* белая футболка в распахнутой джинсовой рубашке */}
           <path d={`M-50,${150 + br} L-40,600 L40,600 L50,${150 + br} Q0,${192 + br} -50,${150 + br}Z`} fill={lt.lit(P.over!)} /><path d={`M-50,${150 + br} Q0,${192 + br} 50,${150 + br}`} fill="none" stroke={lt.sh(P.over!)} strokeWidth={8} />
@@ -637,6 +639,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
       {!SH && <Cel id={uid + 'face'} lt={lt} c={P.skin} off={12} d={P.vline ? `M-88,-30 Q-92,-118 0,-122 Q92,-118 88,-30 Q88,28 70,74 Q${40 + hx * 10},116 ${hx * 12},124 Q${-40 + hx * 10},116 -70,74 Q-88,28 -88,-30Z` : P.adult ? `M-90,-30 Q-94,-118 0,-122 Q94,-118 90,-30 Q90,34 72,80 Q${44 + hx * 10},120 ${hx * 12},128 Q${-44 + hx * 10},120 -72,80 Q-90,34 -90,-30Z` : `M-92,-30 Q-96,-118 0,-122 Q96,-118 92,-30 Q94,40 ${64 * P.jaw},${84 * P.jaw + 14} Q${30 + hx * 10},${112} ${hx * 12},114 Q${-30 + hx * 10},112 ${-64 * P.jaw},${84 * P.jaw + 14} Q-94,40 -92,-30Z`}>
         <ellipse cx={-30 + hx * 16} cy={-70} rx={40} ry={20} fill="#fff8ee" opacity={.14 * (1 - lt.d)} />
       </Cel>}
+      {!SH && <rect data-box={backView ? 'nape' : 'face'} data-who={who} x={-96} y={-132} width={192} height={262} fill="none" stroke="none" />}{/* 2026-12-19 правки v2 §4.2: рамка лица для автопроверки scripts/overlapcheck.mjs (невидимая) */}
       {!backView && !SH && <Face who={who} t={t} expr={expr} talk={talk} hx={hx} look={look} seed={seed} lt={lt} glare={glare} uid={uid} bs={bs} />}
       {backView ? <g>{/* V7g вид сзади: затылок волосами, поверх — та же причёска героя, отражённая (контур, пряди, блики как спереди) */}
         <Cel id={uid + 'nape'} lt={{ ...lt, lit: (q: string) => mix(lt.lit(q), lt.sh(q), .6 * lt.d) }} c={P.hair} off={8} d={(P.hairAs || who) === 'beka' ? 'M-90,14 Q-100,-118 0,-132 Q100,-118 90,14 Q84,58 50,74 Q0,84 -50,74 Q-84,58 -90,14Z' : 'M-96,10 Q-106,-124 0,-140 Q106,-124 96,10 Q90,62 52,82 Q0,94 -52,82 Q-90,62 -96,10Z'} />

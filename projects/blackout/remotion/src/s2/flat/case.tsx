@@ -38,7 +38,7 @@ const Kamaz: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => <g
 // 2026-12-17 (разбор 2, §13): CTA — доска улик, механика как в S1 (лайк / коммент / подписка привязаны к сюжету).
 // Полароид КамАЗа проявляется из вспышки → красные нити от водителя к трём подозреваемым А/Б/В → штамп «ДЕЛО № 02» целиком в кадре.
 // Текст не мельче 44 px (≈ 29 px на 720), правые 12 % и нижние 20 % — под интерфейс Shorts.
-const Sus: React.FC<{ x: number; y: number; k: number; L: string; a: string; b: string; r: number }> = ({ x, y, k, L, a, b, r }) => <g opacity={k} transform={`translate(${x},${y + (1 - k) * 30}) rotate(${r}) scale(.93)`}>
+const Sus: React.FC<{ x: number; y: number; k: number; L: string; a: string; b: string; r: number }> = ({ x, y, k, L, a, b, r }) => <g opacity={k} transform={`translate(${x},${y + (1 - k) * 30}) rotate(${r})`}>
   <rect x={0} y={0} width={290} height={330} fill="#f1ead8" /><rect x={18} y={18} width={254} height={210} fill="#2a2620" />
   <circle cx={145} cy={95} r={42} fill="#0e0d0b" /><path d="M65,228 Q145,130 225,228Z" fill="#0e0d0b" />
   <g fontFamily="HandC" fontWeight={600} fill="#f1ead8" textAnchor="middle"><text x={145} y={118} fontSize={70} opacity={.85}>?</text></g>
@@ -48,12 +48,14 @@ const Sus: React.FC<{ x: number; y: number; k: number; L: string; a: string; b: 
 const Bell = () => <path d="M0,-20 Q-16,-20 -16,0 L-16,10 L-22,18 L22,18 L16,10 L16,0 Q16,-20 0,-20Z M-6,22 Q0,30 6,22Z" fill="#ffc65a" />;
 const Heart = () => <path d="M0,18 C-30,-4 -20,-26 0,-12 C20,-26 30,-4 0,18Z" fill="#ff5a5a" />;
 const Bubble = () => <path d="M-22,-16 L22,-16 Q28,-16 28,-10 L28,8 Q28,14 22,14 L-4,14 L-14,24 L-12,14 L-22,14 Q-28,14 -28,8 L-28,-10 Q-28,-16 -22,-16Z" fill="#9ad0ff" />;
-export const Case02: React.FC<ShotP> = ({ t }) => {
+/* 2026-12-19 правки v2 §3.4: CTA на весь экран — заголовок в верхних 12 %, фото крупнее по центру, полароиды по ~27 % ширины, строки CTA ниже
+   (y 1440–1600), в конце петля — фары КамАЗа, как первый кадр хука ч.1 */
+export const Case02: React.FC<ShotP> = ({ t, dur }) => {
   const dev = ease(t, .25, 1.0); const sus = [ease(t, 1.0, 1.3), ease(t, 1.25, 1.55), ease(t, 1.5, 1.8)]; const thr = [ease(t, 1.0, 1.4), ease(t, 1.25, 1.65), ease(t, 1.5, 1.9)];
   const st = t < 1.95 ? 0 : clamp((t - 1.95) / .12); const shk = t > 1.95 && t < 2.25 ? Math.sin(t * 90) * 10 * (1 - (t - 1.95) / .3) : 0;
   const head = ease(t, .5, 1.0), cta = [ease(t, 2.3, 2.55), ease(t, 2.6, 2.85), ease(t, 2.9, 3.15)];
   const fr = Math.floor(t * 12); const flash = 1 - ease(t, 0, .3);
-  const drv: [number, number] = [520, 540]; const SX = [35, 355, 675]; // правый край ≤ 950 — справа кнопки Shorts
+  const drv: [number, number] = [520, 560]; const SX = [30, 340, 650]; const loop = ease(t, dur - .55, dur); // правый край ≤ 950 — справа кнопки Shorts
   return <AbsoluteFill style={{ background: '#16140f' }}>
     <svg width={1080} height={1920}><g transform={`translate(${shk},${shk * .4})`}>
       <defs><filter id="cxg"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves={2} seed={fr % 7} /><feColorMatrix type="saturate" values="0" /><feComponentTransfer><feFuncA type="table" tableValues="0 .22" /></feComponentTransfer></filter>
@@ -61,9 +63,9 @@ export const Case02: React.FC<ShotP> = ({ t }) => {
         <radialGradient id="cxv" cx=".5" cy=".45" r=".8"><stop offset=".6" stopColor="#000" stopOpacity={0} /><stop offset="1" stopColor="#000" stopOpacity={.7} /></radialGradient></defs>
       <rect x={-20} y={-20} width={1120} height={1960} fill="#231f18" /><rect width={1080} height={1920} filter="url(#cxg)" />
       {/* заголовок маркером */}
-      <g opacity={head} fontFamily="HandC" fontWeight={600} fill={RED}><FT mw={880} x={500} y={250} textAnchor="middle" fontSize={140}>Кто за рулём?</FT></g>
+      <g opacity={head} fontFamily="HandC" fontWeight={600} fill={RED}><FT mw={880} x={490} y={190} textAnchor="middle" fontSize={132}>Кто за рулём?</FT></g>
       {/* полароид КамАЗа: проявляется из белого */}
-      <g transform="translate(500,600) rotate(-3) translate(-500,-600)">
+      <g transform="translate(490,590) rotate(-3) scale(1.1) translate(-500,-600)">
         <rect x={250} y={300} width={500} height={590} fill="#f6f1e4" /><rect x={275} y={325} width={450} height={430} fill={lerp(0, 1, dev) > .5 ? PAPER : '#fffdf4'} />
         <g opacity={dev}><svg x={275} y={325} width={450} height={430} viewBox="90 560 900 860">
           <path d="M110,1210 L470,700 M970,1210 L610,700" stroke={INK} strokeWidth={6} opacity={.6} /><Kamaz x={540} y={980} s={1.25} />
@@ -77,17 +79,19 @@ export const Case02: React.FC<ShotP> = ({ t }) => {
           <g fontFamily="Unb" fontWeight={900} fill={RED} opacity={.9}><FT mw={270} x={0} y={18} textAnchor="middle" fontSize={50} letterSpacing={2}>ДЕЛО № 02</FT></g></g>
       </g>
       {/* нити от водителя к подозреваемым */}
-      {SX.map((x, i) => <path key={i} d={`M${drv[0]},${drv[1]} Q${(drv[0] + x + 145) / 2},${(drv[1] + 980) / 2 + 60} ${x + 135},${985}`} stroke={RED} strokeWidth={5} fill="none" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - thr[i]} />)}
+      {SX.map((x, i) => <path key={i} d={`M${drv[0]},${drv[1]} Q${(drv[0] + x + 145) / 2},${(drv[1] + 1040) / 2 + 60} ${x + 145},${1045}`} stroke={RED} strokeWidth={5} fill="none" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - thr[i]} />)}
       <circle cx={drv[0]} cy={drv[1]} r={14} fill={RED} opacity={thr[0]} />
-      <Sus x={SX[0]} y={980} k={sus[0]} L="А" a="Тренер?" b="перчатка на зеркале" r={-3} />
-      <Sus x={SX[1]} y={995} k={sus[1]} L="Б" a="Из метро?" b="20:03 → 20:05" r={2} />
-      <Sus x={SX[2]} y={980} k={sus[2]} L="В" a="Родственник?" b="«недоговаривал»" r={-2} />
+      <Sus x={SX[0]} y={1040} k={sus[0]} L="А" a="Тренер?" b="перчатка на зеркале" r={-3} />
+      <Sus x={SX[1]} y={1055} k={sus[1]} L="Б" a="Из метро?" b="20:03 → 20:05" r={2} />
+      <Sus x={SX[2]} y={1040} k={sus[2]} L="В" a="Родственник?" b="«недоговаривал»" r={-2} />
       {/* механика S1 */}
       {[[<Bubble />, 'Коммент — твоя буква: А, Б или В'], [<Heart />, 'Лайк — если Нурсултан врал'], [<Bell />, 'Подписка — ответ в деле № 03']].map(([ic, tx], i) =>
-        <g key={i} opacity={cta[i]} transform={`translate(${70 + (1 - cta[i]) * -30},${1385 + i * 66})`}><g transform="translate(24,-14)">{ic}</g>
-          <g fontFamily="Mont" fontWeight={800} fill="#f4ecd8"><FT mw={780} x={70} y={0} fontSize={44}>{tx as string}</FT></g></g>)}
+        <g key={i} opacity={cta[i]} transform={`translate(${60 + (1 - cta[i]) * -30},${1465 + i * 72})`}><g transform="translate(24,-14)">{ic}</g>
+          <g fontFamily="Mont" fontWeight={800} fill="#f4ecd8"><FT mw={800} x={70} y={0} fontSize={46}>{tx as string}</FT></g></g>)}
       <rect width={1080} height={1920} fill="url(#cxv)" />
-    </g></svg>
+    </g>
+      {loop > 0 && <g>{/* петля → хук: доска темнеет, из темноты — две фары */}<rect width={1080} height={1920} fill="#000" opacity={loop * .92} />
+        {[310, 770].map(x => <circle key={x} cx={x} cy={1300} r={40 + loop * 260} fill="#fff4d0" opacity={loop * .9} style={{ filter: 'blur(30px)' }} />)}</g>}</svg>
   </AbsoluteFill>; };
 
 // 2026-12-17 (разбор 2, §3.2): ХУК-флешфорвард 0–1,8 с — четверо и девочка в фарах КамАЗа (взгляд из кабины), 20:42,

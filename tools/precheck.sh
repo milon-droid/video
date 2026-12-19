@@ -43,6 +43,10 @@ if [ -d "$P/remotion/scripts" ]; then ( cd "$P/remotion"
   # 2026-12-15: «Музык твоих новых нихуя нет» — buildCues() очищал CUES после music(); в миксе должна быть музыка
   [ -f src/s2/timeline.mjs ] && run "музыка в cue-листе с.2" bash -c "node scripts/export-s2.mjs >/dev/null && grep -q 'assets/music/' ../sfx-s2.json"
   [ -f scripts/castcheck.mjs ] && run "castcheck (в филлере — только свой состав, без людей из других серий)" node scripts/castcheck.mjs
+  # 2026-12-19 правки v2 §4.2: текст/плашки на лицах и фигурах, текст в зоне интерфейса Shorts — по рамкам из браузера (OVL="FROM TO" — id планов с.2)
+  [ -n "${OVL:-}" ] && [ -f scripts/overlapcheck.mjs ] && REMOTION_TELEMETRY=0 run "overlapcheck $OVL (текст не на лицах/фигурах, не в зоне Shorts)" node scripts/overlapcheck.mjs $OVL
+  # 2026-12-19 правки v2 (1:28 «сел & Дәурсел & Дәур»): CSS drop-shadow на SVG-тексте при наезде Chromium рисует плитками — только SVG-фильтр
+  run "нет CSS drop-shadow на <text> (тайлится при наезде)" bash -c "! grep -rnE \"<text[^>]*filter: 'drop-shadow\" src/s2 --include=*.tsx | grep -v cities3.tsx"
   if [ -n "$C" ] && [ -f scripts/layercheck.mjs ]; then REMOTION_TELEMETRY=0 run "layercheck $C (ближний под дальним, TEXT-FIT по кадрам)" node scripts/layercheck.mjs "$C" 1; fi
   if [ -n "$C" ] && [ -f scripts/framecheck.mjs ]; then REMOTION_TELEMETRY=0 run "framecheck $C (позы, тени, хват, титры)" node scripts/framecheck.mjs "$C" 1.5
   elif [ -f scripts/framecheck.mjs ]; then echo "– framecheck: не запущен — укажите композицию третьим аргументом"; fi

@@ -180,7 +180,7 @@ export const Vhs: React.FC<{ t: number; T: number }> = ({ t, T }) => { const fr 
 
 // ── детективный бит Алихана: время не сходится ──
 export const Clue2Min: React.FC<{ t: number }> = ({ t }) => { const a = ease(t, .3, .6), b = ease(t, .8, 1.1), c = ease(t, 1.3, 1.55);
-  const chip = (x: number, top: string, tm: string, k: number) => <g transform={`translate(${x},300)`} opacity={k}><rect x={-150} y={-60} width={300} height={130} rx={14} fill="#0a0e18" stroke="#5ac8ff" strokeWidth={3} opacity={.92} />
+  const chip = (x: number, top: string, tm: string, k: number) => <g data-box="ui" data-name="clock" transform={`translate(${x},300)`} opacity={k}><rect x={-150} y={-60} width={300} height={130} rx={14} fill="#0a0e18" stroke="#5ac8ff" strokeWidth={3} opacity={.92} />
     <text x={0} y={-18} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={26} letterSpacing={3} fill="#5ac8ff">{top}</text><text x={0} y={46} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={58} fill="#f4f1ea">{tm}</text></g>;
   return <AbsoluteFill style={{ pointerEvents: 'none' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
     {chip(250, 'ТОННЕЛЬ', '20:03', a)}{chip(830, 'У ДВЕРИ', '20:05', b)}
@@ -218,7 +218,7 @@ export const BATT_WHO: Record<string, number> = { dias: 0, beka: 1, alik: 2, ali
 // 2026-12-18 автор: заряд — того же размера и в одном ряду с плашкой времени, просто справа
 export const Battery: React.FC<{ p: number; T: number; who: string; o?: number }> = ({ p, T, who, o = 1 }) => <>
   {BATT.filter((_, i) => i === BATT_WHO[who]).map(([n, c, a, b]) => { const v = Math.round(lerp(a, b, clamp(p))); const dead = v <= 0; const low = v < 15 && !dead; const col = dead ? '#777' : c;
-    return <div key={n} style={{ ...glass(col), position: 'absolute', right: 44, top: 120, borderRadius: 14, padding: '10px 20px', display: 'flex', alignItems: 'center', gap: 14, fontFamily: 'Unb', fontWeight: 700, fontSize: 28, letterSpacing: 2, color: col, opacity: o * (dead && Math.floor(T * 4) % 2 ? .5 : 1) }}><Corners col={col} sz={10} />
+    return <div key={n} data-box="ui" data-name="battery" style={{ ...glass(col), position: 'absolute', right: 44, top: 120, borderRadius: 14, padding: '10px 20px', display: 'flex', alignItems: 'center', gap: 14, fontFamily: 'Unb', fontWeight: 700, fontSize: 28, letterSpacing: 2, color: col, opacity: o * (dead && Math.floor(T * 4) % 2 ? .5 : 1) }}><Corners col={col} sz={10} />
       <span>{n}</span>
       <svg width={44} height={22}><rect x={1.5} y={1.5} width={36} height={19} rx={4} fill="none" stroke={dead ? '#777' : '#f4f1ea'} strokeWidth={2.4} /><rect x={39} y={7} width={4} height={8} rx={1.5} fill={dead ? '#777' : '#f4f1ea'} />
         <rect x={4.5} y={4.5} width={30 * v / 100} height={13} rx={2} fill={low ? '#ff4a3a' : v > 90 ? '#5aff7a' : '#f4f1ea'} /></svg>
@@ -248,7 +248,7 @@ export const FaceScan: React.FC<{ t: number }> = ({ t }) => {
 export const NowPlaying: React.FC<{ t: number; off: number }> = ({ t, off }) => {
   const k = t - off; if (k > .9) return null;
   const fl = k > 0 && k < .25 && Math.sin(k * 90) > 0 ? .3 : 1, pos = 71 + Math.min(t, off); const mm = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  return <div style={{ position: 'absolute', left: 34, top: 228, width: 560, padding: '14px 18px', borderRadius: 16, background: 'rgba(10,12,18,.82)', border: '2px solid #ffffff22', display: 'flex', gap: 16, alignItems: 'center', opacity: ease(t, 0, .25) * (k > .25 ? 0 : fl) }}>
+  return <div data-box="ui" data-name="nowplaying" style={{ position: 'absolute', left: 34, top: 228, width: 560, padding: '14px 18px', borderRadius: 16, background: 'rgba(10,12,18,.82)', border: '2px solid #ffffff22', display: 'flex', gap: 16, alignItems: 'center', opacity: ease(t, 0, .25) * (k > .25 ? 0 : fl) }}>
     <div style={{ width: 70, height: 70, borderRadius: 8, background: 'linear-gradient(135deg,#3a5f8a,#9ab8d0)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Unb', fontWeight: 900, fontSize: 30, color: '#fff' }}>♪</div>
     <div style={{ flex: 1 }}>
       <div style={{ fontFamily: 'Int', fontWeight: 800, fontSize: 24, color: '#fff', whiteSpace: 'nowrap' }}>There Is a Light That Never Goes Out</div>

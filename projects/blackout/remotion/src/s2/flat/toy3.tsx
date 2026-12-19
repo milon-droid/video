@@ -105,14 +105,19 @@ export const KzToy3: React.FC<ShotP> = ({ t }) => { const c = TY3; const lit = t
     <linearGradient id="tyBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
     <linearGradient id="tyLed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2a0a4a" /><stop offset=".5" stopColor="#8a1a5a" /><stop offset="1" stopColor="#1a2a7a" /></linearGradient>
     <radialGradient id="tyPh"><stop offset="0" stopColor="#eaf2ff" stopOpacity=".7" /><stop offset="1" stopColor="#eaf2ff" stopOpacity="0" /></radialGradient>
-    <filter id="tyHaze"><feGaussianBlur stdDeviation="18" /></filter></defs>;
+    <filter id="tyHaze"><feGaussianBlur stdDeviation="18" /></filter>
+    <filter id="tyLedGlow" filterUnits="userSpaceOnUse" x={170} y={520} width={740} height={420}><feGaussianBlur stdDeviation="9" /></filter>
+    <clipPath id="tyLedClip"><rect x={170} y={520} width={740} height={420} /></clipPath></defs>;
   // сцена: задник LED, боковые фермы, потолочная ферма с «головами», пол сцены в перспективе, колонки по краям
   const stage = (k: number) => { const z = sh === 'A' ? 1.56 + .05 * t : 2.7 + .04 * (t - c.B); const cy = sh === 'A' ? 520 : 760;
     return <g transform={`translate(540,${sh === 'A' ? 480 : 820}) scale(${z}) translate(-540,-${cy})`} style={{ filter: L ? undefined : 'brightness(.42) saturate(.6)' } as any}>
       <rect x={-300} y={-300} width={1680} height={2400} fill="#050407" />
-      {/* задник LED с орнаментом и именами */}<g opacity={L}><rect x={170} y={520} width={740} height={420} fill="url(#tyLed)" />
+      {/* задник LED с орнаментом и именами */}<g opacity={L} clipPath="url(#tyLedClip)"><rect x={170} y={520} width={740} height={420} fill="url(#tyLed)" />
         {Array.from({ length: 10 }, (_, i) => { const a = i / 10 * 6.283 + t * .5; return <path key={i} transform={`translate(${540 + Math.cos(a) * 280},${730 + Math.sin(a) * 150}) rotate(${a * 57.3})`} d="M0,0 C-20,-30 -50,-10 -36,10 C-26,24 -10,14 -14,4 M0,0 C20,-30 50,-10 36,10 C26,24 10,14 14,4" stroke="#f4d070" strokeWidth={5} fill="none" opacity={.5} />; })}
-        <text x={540} y={700} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={64} fill="#fff" style={{ filter: 'drop-shadow(0 0 14px #ff9ad8)' } as any}>Әсел & Дәурен</text>
+        {/* 2026-12-19 правки v2 §2.2 (1:28): CSS drop-shadow на тексте при наезде Chromium рисовал плитками («сел & Дәурсел & Дәур») →
+            свечение — размытая SVG-копия под текстом, всё внутри маски экрана */}
+        <text x={540} y={700} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={64} fill="#ff9ad8" opacity={.8} filter="url(#tyLedGlow)">Әсел & Дәурен</text>
+        <text x={540} y={700} textAnchor="middle" fontFamily="Mont" fontWeight={900} fontSize={64} fill="#fff">Әсел & Дәурен</text>
         <text x={540} y={756} textAnchor="middle" fontFamily="Mont" fontWeight={700} fontSize={30} letterSpacing={6} fill="#f4d070">ҮЙЛЕНУ ТОЙЫ</text></g>
       {L < 1 && <g>{Array.from({ length: 70 }, (_, i) => <rect key={i} x={170 + (i % 10) * 74} y={520 + Math.floor(i / 10) * 60} width={72} height={58} fill={hash(i) > .5 ? '#101016' : '#0c0c12'} stroke="#22222a" strokeWidth={2} />)}
         <path d="M170,520 L520,520 L240,940 L170,940Z" fill="#fff" opacity={.05} /></g>}

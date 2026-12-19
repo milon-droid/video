@@ -27,7 +27,7 @@ export const Shine: React.FC<{ t: number; period?: number; ph?: number }> = ({ t
 export const Hud: React.FC<{ t: number; clock: string; net: number; flash: boolean; top?: number; city?: string }> = ({ t, clock, net, flash, top = 120, city }) => {
   const blinkC = Math.floor(t * 2) % 2 === 0; const late = clock >= '20:03'; const bars = flash ? 1 : net ? 4 : 0;
   const col = late ? '#ff4d4f' : !bars ? '#ff8a5a' : '#ffc65a'; const alarm = !bars ? .55 + .45 * Math.sin(t * 6) : 1;
-  return (<div style={{ ...glass(col), position: 'absolute', left: 44, top, borderRadius: 14, padding: '10px 20px', display: 'flex', alignItems: 'center', gap: 14, fontFamily: DISP, fontWeight: 700, color: '#f4f1ea', fontSize: 28, letterSpacing: 2, opacity: .98 }}>
+  return (<div data-box="ui" data-name="hud" style={{ ...glass(col), position: 'absolute', left: 44, top, borderRadius: 14, padding: '10px 20px', display: 'flex', alignItems: 'center', gap: 14, fontFamily: DISP, fontWeight: 700, color: '#f4f1ea', fontSize: 28, letterSpacing: 2, opacity: .98 }}>
     <Corners col={col} sz={10} />
     <span style={{ width: 12, height: 12, borderRadius: 6, background: col, boxShadow: `0 0 12px ${col}`, opacity: blinkC ? 1 : .4 }} />
     <span style={{ fontFamily: 'Mont', fontWeight: 800, fontSize: 30 }}>{city ?? 'АЛМАТЫ'}</span>{/* 2026-12-18 автор: в Unbounded нет Қ/Ң — название города целиком в Montserrat */}
@@ -41,14 +41,14 @@ export const Hud: React.FC<{ t: number; clock: string; net: number; flash: boole
 
 // ── субтитры: слова загораются, акцент — тёплый янтарь, бирка имени ──
 type Word = { text: string; t: number; accent: boolean };
-export const Captions: React.FC<{ t: number; caps: any[]; top?: number; topBy?: Record<string, number>; small?: boolean; names?: (who: string) => boolean }> = ({ t, caps, top: top0 = 1300, topBy, small, names }) => {
-  const p = caps.find(q => t >= q.a && t < q.b); if (!p) return null; const top = topBy?.[p.who] ?? top0; /* V5: в сплите — субтитр внутри панели говорящего */ const fa = out(win(t, p.a - .02, p.a + .14)); const col = WHO_COL[p.who] || '#fff';
-  return (<div style={{ position: 'absolute', left: 70, width: 940, top, transform: `translate(0,-50%) translateY(${(1 - fa) * 18}px)`, opacity: fa, textAlign: 'center' }}>
-    {(!names || names(p.who)) && <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: small ? 8 : 14, padding: '6px 20px 6px 14px', borderRadius: 10, ...glass(col), color: col, fontFamily: DISP, fontWeight: 800, fontSize: small ? 20 : 24, letterSpacing: 2 }}><Corners col={col} sz={7} w={2} />
+export const Captions: React.FC<{ t: number; caps: any[]; top?: number; topBy?: Record<string, number>; small?: boolean; names?: (who: string) => boolean; place?: Record<string, number> }> = ({ t, caps, top: top0 = 1300, topBy, small, names, place }) => {
+  const p = caps.find(q => t >= q.a && t < q.b); if (!p) return null; const top = place?.[p.key] ?? topBy?.[p.who] ?? top0; /* 2026-12-19 правки v2 §4.2: place — высота, выбранная по замеру кадров (scripts/capplace.mjs) */ /* V5: в сплите — субтитр внутри панели говорящего */ const fa = out(win(t, p.a - .02, p.a + .14)); const col = WHO_COL[p.who] || '#fff';
+  return (<div data-box="capwrap" data-name={String(top)} style={{ position: 'absolute', left: 70, width: 940, top, transform: `translate(0,-50%) translateY(${(1 - fa) * 18}px)`, opacity: fa, textAlign: 'center' }}>
+    {(!names || names(p.who)) && <div data-box="cap" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: small ? 8 : 14, padding: '6px 20px 6px 14px', borderRadius: 10, ...glass(col), color: col, fontFamily: DISP, fontWeight: 800, fontSize: small ? 20 : 24, letterSpacing: 2 }}><Corners col={col} sz={7} w={2} />
       <span style={{ width: 12, height: 12, borderRadius: 6, background: col, boxShadow: `0 0 10px ${col}` }} />{NAME[p.who]}</div>}
     <div style={{ fontFamily: SUBF, fontWeight: 800, fontSize: small ? 44 : 58, lineHeight: 1.12, fontStyle: p.who === 'alikT' ? 'italic' : undefined, opacity: p.who === 'alikT' ? .92 : 1, color: '#fff', textShadow: '0 4px 0 rgba(0,0,0,.55), 0 0 18px rgba(0,0,0,.8)', WebkitTextStroke: '2px rgba(0,0,0,.65)', paintOrder: 'stroke fill' as any }}>
-      {(p.words as Word[]).map((w, i) => { const k = spr(t, w.t - .04, { damping: 14, stiffness: 220 }); const on = t >= w.t - .04;
-        return <span key={i} style={{ display: 'inline-block', marginRight: 14, opacity: on ? 1 : .28, /* 2026-12-17: будущие слова бледные, а не пустые — строка не «прыгает» к краю */ transform: `translateY(${(1 - k) * 14}px) scale(${.9 + .1 * k})`, color: w.accent ? ACC(p.who) : '#fff', textShadow: w.accent ? `0 0 22px ${ACC(p.who)}99, 0 4px 0 rgba(0,0,0,.55)` : undefined }}>{w.text}</span>; })}
+      {(p.words as Word[]).map((w, i) => { const k = out(win(t, w.t - .04, w.t + .08));
+        return <span key={i} data-box="cap" style={{ display: 'inline-block', marginRight: 14, opacity: .28 + .72 * k, /* 2026-12-19 правки v2 §4.2.4: строка раскладывается один раз, слово только проявляется на своём месте — без подъёма и масштаба (было «прыгают») */ color: w.accent ? ACC(p.who) : '#fff', textShadow: w.accent ? `0 0 22px ${ACC(p.who)}99, 0 4px 0 rgba(0,0,0,.55)` : undefined }}>{w.text}</span>; })}
     </div>
     {p.tr && <div style={{ marginTop: 10, fontFamily: SUBF, fontWeight: 600, fontSize: 32, color: 'rgba(255,255,255,.7)', textShadow: '0 2px 6px #000' }}>({p.tr})</div>}
   </div>);

@@ -159,26 +159,27 @@ export const SPEC = [
   // 2026-12-17 (правка автора): магазин с оплатой ладонью — Павлодар 20:03, последний перед Алматы; апа и свеча убраны
   ['term', 6.2, [['sh2', 1.95], ['sh3', 2.9], ['sh4', 3.45]], [[0, 'whoosh-fast-soft', .25], [0, 'hum50', .18, { dur: 4.35 }], [2.25, 'money-card-tap', .6], [2.7, 'notification-success-chime', .45], [3.15, 'money-card-tap', .6], [3.6, 'notification-success-chime', .45], [4.3, 'faller-2s-soft', .5], [4.33, 'lightsOff', .95], [4.37, 'powerdown', .25]], { clock: '20:03', net: 0, city: 'ПАВЛОДАР', capTop: 1780 }], // 2026-12-18: без бумаги и покупателя, «+1» на счётчике, свет гаснет на общем, реакция крупно
   ['wave', 2.6, [['n7', .15]], [[0, 'whoosh-slow-soft', .3], [0, 'boom-drop-soft', .3], [.3, 'faller-2s-soft', .35], [1.75, 'notification-alert-clear', .25]], { clock: '20:05', net: 0, wave: 1 }],
-  ['map1', 4.2, [['n8', .9]], [[0, 'whoosh-slow-soft', .35], [.55, 'boom-drop-soft', .25], [1.0, 'powerdown', .2], [1.2, 'night', .2, { dur: 2.7 }], [2.2, 'click-tap-firm', .2]], { clock: '20:12', net: 0 }], // v38: зум с карты городов в Алматы, нарратор
+  ['map1', 2.4, [['n8', .35, { l: 1 }]], /* 2026-12-19 правки v2 §3.2.1: карта 2,4 с, не 4,2 — рассказчик договаривает на улице (stars) */ [[0, 'whoosh-slow-soft', .35], [.55, 'boom-drop-soft', .25], [1.0, 'powerdown', .2], [1.2, 'night', .2, { dur: 2.7 }], [2.2, 'click-tap-firm', .2]], { clock: '20:12', net: 0 }], // v38: зум с карты городов в Алматы, нарратор
   ['stars', 2.2, [], [[0, 'wind', .3, { dur: 2.4 }], [.2, 'night', .35, { dur: 2.2 }], [1.25, 'click-rocker-soft', .6], [1.26, 'powerdown', .3]], { clock: '20:12', net: 0 }], // P2: Млечный Путь над тёмным городом
   // v25: установочный — Толе би у Назарбаева по фото 2026: раскоп LRT пустой (ночью не работают), сетка звенит на ветру, автобусы стоят
   // v38: Толе би убран (кадр без героев — автор). ['tolebi', 2.0, [], [[0, 'night', .5, { dur: 2.4 }], [0, 'busIdle', .45, { dur: 2.2 }], [.2, 'fence', .4, { dur: 2.0 }], [.9, 'horn', .18, { dur: .5 }], [0, 'whoosh-fast-soft', .2]], { clock: '20:13', net: 0 }],
   ['cross', 2.0, [['m1', .7], ['b3', AF('m1', .15)]], [[0, 'crowd', .45, { dur: 4.5 }], [.1, 'screech', .5], [.3, 'hornLong', .55, { dur: 1.0 }]], { clock: '20:14', net: 0, capTop: 1660 }],
   ['taxi', 4.2, [['dt1', .25], ['hk1', AF('dt1', .1)], ['hk2', AF('hk1', .05)], ['a4', AF('hk2', .5)]], [[0, 'crowd', .3, { dur: 7.2 }], [.1, 'horn', .25, { dur: .4 }], [2.1, 'hornLong', .4, { dur: .45 }], [3.1, 'horn', .35, { dur: .35 }], [3.95, 'hornLong', .3, { dur: .4 }], [4.25, 'whoosh-fast-soft', .3], [4.3, 'wind', .3, { dur: 2.6 }], [5.6, 'horn', .2, { dur: .4 }], [6.3, 'hornLong', .18, { dur: .6 }]] /* v38: сигналы — перед руганью hk1/hk2, потом пролёт */, { clock: '20:16', net: 0, capTop: 1700 }],
-  ['map3', 2.6, [], [[0, 'crowd', .22, { dur: 2.8 }], [0, 'wind', .3, { dur: 2.8 }], [.3, 'horn', .15, { dur: .4 }], [1.6, 'kidCry', .25, { dur: 1.0 }], [0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:40', net: 0, jump: '+24 МИН · ОБХОД ПРОБКИ' }],
+  // 2026-12-19 правки v2 §3.2.6: вторая карта (map3) убрана — вместо неё плашка «+24 МИН · ОБХОД ПРОБКИ» на runner и затемнение
+  // ['map3', 2.6, [], [[0, 'crowd', .22, { dur: 2.8 }], [0, 'wind', .3, { dur: 2.8 }], [.3, 'horn', .15, { dur: .4 }], [1.6, 'kidCry', .25, { dur: 1.0 }], [0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:40', net: 0, jump: '+24 МИН · ОБХОД ПРОБКИ' }],
   // v38 (автор 2026-12-18): обстановка → девочка крупно → лица наших → зебра → разговор с девочкой → далёкий сигнал → КамАЗ уже рядом
-  ['runner', 2.0, [], [[0, 'night', .4, { dur: 2.2 }], [0, 'crowd', .1, { dur: 2.2 }], [.3, 'kidSob', .25, { dur: 1.9 }]], { clock: '20:42', net: 0 }],
+  ['runner', 2.2, [], [[0, 'night', .4, { dur: 2.4 }], [0, 'crowd', .1, { dur: 2.4 }], [.3, 'kidSob', .25, { dur: 1.9 }], [0, 'click-tap-firm', .25]], { clock: '20:42', net: 0, jump: '+24 МИН · ОБХОД ПРОБКИ' }],
   ['kidcu', 1.8, [['kid', .25]], [[0, 'night', .3, { dur: 2.4 }], [0, 'kidSob', .55, { dur: 2.4, off: 2 }]], { clock: '20:42', net: 0 }],
   ['react', 1.6, [['b6', .2]], [[0, 'night', .3, { dur: 1.8 }], [0, 'kidSob', .3, { dur: 1.8, off: 4.5 }]], { clock: '20:42', net: 0 }],
   ['run', 1.6, [['a11', .1]], [[0, 'run', .8, { dur: 1.15, fout: .08 }], [.6, 'kidSob', .25, { dur: 1.0, off: 6.5 }]], { clock: '20:42', net: 0 }],
   ['kidtalk', 2.0, [['a12', .2], ['kid2', AF('a12', .15)], ['b7', AF('kid2', .15)]], [[0, 'night', .3, { dur: 9 }], [0, 'kidSob', .18, { dur: 3, off: 1 }]], { clock: '20:42', net: 0, capTop: 1720 }],
   ['horn', 1.4, [['d9', .55]], [[0, 'truckHorn', .22, { dur: .9 }], [0, 'truck', .25, { dur: 2.0, off: -1 }], [1.0, 'truckHorn', .4, { dur: .6 }]], { clock: '20:42', net: 0, capTop: 1720 }],
-  ['truck', 3.0, [], [[0, 'truck', .9, { dur: 3.4, fin: .01 }], [0, 'truckHorn', .6, { dur: 1.6, fin: .005 }], [.8, 'airHiss', .7], [1.1, 'skid', .7, { dur: 2.0 }], [1.6, 'truckBrake', .5, { dur: 1.4 }], [2.2, 'crash2', .45], [1.8, 'crowdScream', .45, { dur: 1.4 }]], { clock: '20:42', net: 0 }],
+  ['truck', 3.5, [], [[0.5, 'truck', .9, { dur: 3.4, fin: .01 }], [0.5, 'truckHorn', .6, { dur: 1.6, fin: .005 }], [1.3, 'airHiss', .7], [1.6, 'skid', .7, { dur: 2.0 }], [2.1, 'truckBrake', .5, { dur: 1.4 }], [2.7, 'crash2', .45]], { clock: '20:42', net: 0 }], // 2026-12-19 правки v2 §3.2.10: фары из темноты, 0,5 с тишины, потом гудок
   ['cab', 2.8, [], [[0, 'truck', .6, { dur: 3, off: 1.2 }], [0, 'bsb-heartbeat-fast', .55, { dur: 3 }], [.4, 'pedal', .6], [.45, 'airHiss', .6], [1.0, 'pedal', .6], [1.05, 'airHiss', .5], [1.5, 'skid', .4, { dur: 1.3 }]], { clock: '20:42', net: 0 }],
   ['know', 1.6, [['al11', .3]], [[0, 'truck', .6, { dur: 1.8 }], [0, 'bsb-heartbeat-fast', .5, { dur: 1.8 }]], { clock: '20:42', net: 0 }],
   ['freeze', 2.0, [['b5', .4]], [[0, 'truckHorn', .8, { dur: 2.4 }], [0, 'truck', .8, { dur: 2.4 }]], { clock: '20:42', net: 0 , capTop: 330}],
   // 2026-12-17 (разбор): засветка фар без чистого белого → CTA «Дело № 02» (отдельная рисовка; лайк/коммент/подписка убраны)
-  ['white', 1.3, [], [[0, 'impact-deep-hard', .5], [0, 'hornCut', .5], [.9, 'whoosh-slow-soft', .3]], { clock: null }],
+  ['white', 1.0, [], [[0, 'hornCut', .5], [.75, 'whoosh-slow-soft', .3]], { clock: null }], // 2026-12-19 правки v2 §3.2.14: белое — гудок обрывается, 0,7 с полной тишины
   ['cta', 6.2, [], [[.05, 'mechanical-shutter-heavy', .6], [.3, 'foley-paper-touch', .5], [1.2, 'writing-marker-write', .55], [1.95, 'writing-marker-write', .45, { dur: .45 }], [2.35, 'impact-light-soft', .7], [2.37, 'foley-paper-touch', .5], [2.6, 'writing-marker-write', .45], [3.0, 'props-tape', .45], [3.3, 'props-tape', .4], [3.8, 'foley-paper-touch', .35]], { clock: null }],
 ];
 export const SPEED = {};
@@ -210,7 +211,7 @@ for (const v of VO) {
   const WEAK = /^(в|во|на|и|а|с|со|к|ко|по|за|не|ни|из|у|о|об|от|до|для|что|как|но|the|a|is|to|of)$/i;
   for (let i = 0; i < chunks.length - 1; i++) while (chunks[i].length > 1 && WEAK.test(chunks[i][chunks[i].length - 1].text)) chunks[i + 1].unshift(chunks[i].pop());
   const merged = []; for (const c of chunks) { const l = merged[merged.length - 1]; if (l && (c.length === 1 || l.length === 1) && l.length + c.length <= 5) l.push(...c); else merged.push([...c]); }
-  merged.forEach((c, i) => CAPS.push({ who: v.who, vo: v.id, a: c[0].t - .05, b: i < merged.length - 1 ? merged[i + 1][0].t - .06 : v.t + v.d + .2, words: c })); }
+  merged.forEach((c, i) => CAPS.push({ key: v.id + '#' + i, who: v.who, vo: v.id, a: c[0].t - .05, b: i < merged.length - 1 ? merged[i + 1][0].t - .06 : v.t + v.d + .2, words: c })); }
 for (const c of CAPS) { if (VO.find(v => v.id === c.vo).l) continue; const sh = SHOTS.find(q => c.a + .06 >= q.a && c.a + .06 < q.b); if (sh) c.b = Math.min(c.b, sh.b - .02); }
 for (let i = 0; i < CAPS.length - 1; i++) CAPS[i].b = Math.min(CAPS[i].b, CAPS[i + 1].a - .02);
 export const CLUES = []; export const CLUE_TOTAL = 0;

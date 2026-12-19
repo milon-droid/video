@@ -49,24 +49,34 @@ export const React3: React.FC<ShotP> = ({ t, T }) => { const b6 = vo('b6', T, t)
 export const KidTalk: React.FC<ShotP & { horn?: boolean }> = ({ t, T, dur, horn = false }) => { const k = Math.min(1, t / dur);
   const d9 = horn ? vo('d9', T, t) : 99; const look = horn ? ease(t, .15, .55) : 0; const glow = horn ? ease(t, 0, dur) : 0;
   const cam: Cam2 = { x: (KX - 540) * .9 - 140, z: lerp(2.0, 2.06, k), y: (KY - 900) * .75 - 20 };
-  const kid2 = vo('kid2', T, t), b7 = vo('b7', T, t); const hand = horn ? 1 : ease(t, b7 - .3, b7 + .2);
+  const kid2 = vo('kid2', T, t), b7 = vo('b7', T, t); const hand = horn ? 1 : ease(t, b7 + .05, b7 + .45);
+  /* 2026-12-19 правки v2 §3.2.8 («9 с одного кадра — главная яма»): ракурс на каждую реплику. a12 — общий, лёгкий наезд на Алихана и девочку;
+     kid2 — наезд на лицо девочки; b7 — склейка: Беке присел рядом на уровне её глаз, камера на высоте ребёнка, рука на плечо. */
+  const ph = horn ? 2 : t < kid2 - .15 ? 0 : t < b7 - .1 ? 1 : 2; const crouchB = ph === 2;
+  const pk = ph === 1 ? ease(t, kid2 - .15, kid2 + .45) : 0;
+  const [fx, fy, zz] = ph === 0 ? [lerp(540, 480, k * 2), lerp(960, 1020, k * 2), lerp(1, 1.1, Math.min(1, k * 2))]
+    : ph === 1 ? [lerp(480, 650, pk), lerp(1020, 1080, pk), lerp(1.1, 1.75, pk) + .04 * (t - kid2)] : [horn ? 600 : 740, horn ? 1000 : 1080, horn ? 1.1 : 1.42 + .03 * (t - b7)];
+  const camG = `translate(540,960) scale(${zz}) translate(${-fx},${-fy})`; const cam2: Cam2 = { ...cam, z: cam.z * (1 + (zz - 1) * .5), x: cam.x + (fx - 540) * .3 };
   return <Shot t={t} id={horn ? 'hrn' : 'ktk'} hh={2}>
-    <Blur b={3}><NazBack t={t} T={T} cam={cam} kidTalk={false} noKid /></Blur>
+    <Blur b={3 + (zz - 1) * 6}><NazBack t={t} T={T} cam={cam2} kidTalk={false} noKid /></Blur><g transform={camG}>
     {/* они на дальнем тротуаре, у домов: дорога — за камерой, за спинами только тротуар, деревья и фасад */}<Pave y0={985} y1={1920} /><rect x={0} y={985} width={1080} height={8} fill="#000" opacity={.3} />
     {/* дальние: Нурсултан и Диас (в «сигнале» Диас выходит вперёд и оборачивается налево) */}
     <Person who="alish" x={960} y={830} s={.62} t={t} expr="focus" seed={4} look={horn ? [-.8, 0] : [.3, .05]} L={{ dark: .5 }} arms={relax} />
     <Person who="dias" x={horn ? lerp(170, 140, look) : 170} y={horn ? 760 : 800} s={horn ? .76 : .64} t={t} expr={horn ? 'tense' : 'worried'} talk={tk('dias', T)} seed={3}
       look={horn ? [lerp(.2, -.9, look), 0] : [-.5, .05]} L={{ dark: .45 }} arms={relax} />
     {/* Беке стоит над девочкой, на «Найдём» кладёт руку ей на плечо */}
-    <Person who="beka" x={760} y={700} s={.8} t={t} expr={horn ? 'tense' : 'worried'} talk={tk('beka', T)} seed={2} look={horn ? [-.8, .05] : [-.35, .45]} L={{ dark: .4 }}
-      arms={[{ hand: [-110, 380], pose: 'relaxed' }, { hand: [lerp(110, -150, hand), lerp(380, 520, hand)], pose: 'open_palm', view: 'back', hint: [-1, .2] }]} />
+    {!crouchB && <Person who="beka" x={760} y={700} s={.8} t={t} expr="worried" talk={tk('beka', T)} seed={2} look={[-.35, .45]} L={{ dark: .4 }}
+      arms={[{ hand: [-110, 380], pose: 'relaxed' }, { hand: [110, 380], pose: 'relaxed' }]} />}
     {/* девочка */}
     <Person who="kid" x={660} y={1040} s={.62} t={t} expr="sad" talk={tk('kid', T)} seed={9} look={horn ? [-.7, 0] : [-.4, .05]} L={{ dark: .35 }} bs={{ tear: 1, brow: .8 }}
       arms={[{ hand: [-30, 220], pose: 'fist', hint: [-1, .6] }, { hand: [40, 230], pose: 'fist', hint: [1, .6] }]} />
+    {/* Беке присел к девочке (её рост), на «Найдём» — ладонь ей на плечо; в «сигнале» так и сидит и оборачивается */}
+    {crouchB && <Person who="beka" pose="crouch" x={830} y={1000} s={.8} t={t} expr={horn ? 'tense' : 'worried'} talk={tk('beka', T)} seed={2} look={horn ? [-.8, .05] : [-.55, .1]} L={{ dark: .4 }}
+      arms={[{ hand: [lerp(-60, -165, hand), lerp(330, 190, hand)], pose: 'open_palm', view: 'back', hint: [-1, .3] }, { hand: [110, 330], pose: 'relaxed' }]} />}
     {/* Алихан присел перед ней (видно по пояс, ниже кадра — колени) */}
     <Person who="alik" x={300} y={1340} s={.9} t={t} expr="worried" talk={tk('alik', T)} seed={1} look={horn ? [-.7, 0] : [.45, .1]} L={{ dark: .4 }}
       arms={[{ hand: [-120, 420], pose: 'relaxed' }, { hand: [240, 120], pose: 'open_palm', view: 'palm', hint: [1, -.2] }]} />
     {horn && <g style={{ mixBlendMode: 'screen' } as any}><ellipse cx={-60} cy={1000} rx={lerp(60, 380, glow)} ry={lerp(30, 160, glow)} fill="url(#fWarm)" opacity={.35 + .45 * glow} />
       <path d={`M-80,980 L${lerp(200, 900, glow)},${lerp(1000, 1150, glow)} L${lerp(200, 900, glow)},${lerp(1080, 1500, glow)} L-80,1060Z`} fill="#fff4d0" opacity={.06 + .14 * glow} style={{ filter: 'blur(24px)' }} /></g>}
-    {/* лица подсвечены телефоном-фонариком Алихана */}<circle cx={480} cy={1000} r={420} fill="url(#fCold)" opacity={.18} />
+    {/* лица подсвечены телефоном-фонариком Алихана */}<circle cx={480} cy={1000} r={420} fill="url(#fCold)" opacity={.18} /></g>
   </Shot>; };
