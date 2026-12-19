@@ -55,7 +55,8 @@ export const BsBack: React.FC<{ t: number; cam: Cam2; blur?: number; crowd?: num
     <Bld x={1060} base={1000} w={460} fl={5} col="#b8866a" brick seed={7} t={t} fh={64} night={.62} lit={0} shop={{ l1: 'КАФЕ', bg: '#6a2a2a' }} />
     {[-470, -260, -20, 900, 1040, 1220].map((x, i) => <Tree2 key={i} x={x} base={1008} s={.44 + (i % 2) * .05} t={t} seed={i * 3 + 1} poplar={i === 4} leaves={.35} dark={.15} />)}
     {[-340, 1120].map((x, i) => <Lamp key={i} x={x} base={1004} s={.6} />)}
-    {crowd > 0 && <Crowd y0={996} y1={1010} n={crowd} t={t} s0={.08} s1={.092} seed={30} dark={.85} mix phones={false} />}
+    {/* правки v2 (19.12): масштаб — дворец ≈ 25 м, человек 1,7 м → люди у дворца в 2 раза мельче, чем было (было: дворец = 3–4 человека) */}
+    {crowd > 0 && <Crowd y0={996} y1={1006} n={Math.round(crowd * 1.5)} t={t} s0={.038} s1={.044} seed={30} dark={.85} mix phones={false} />}
     <Haze y0={700} y1={1012} o={.35} />
   </Layer>
 </Blur>;
