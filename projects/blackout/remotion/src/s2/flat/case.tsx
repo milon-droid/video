@@ -11,13 +11,13 @@ import { ease, lerp, clamp, hash } from '../kit';
 import { FT } from '../../fd/ftext';
 import { Freeze } from '../ShotsB2';
 
-export const WhiteHL: React.FC<ShotP> = ({ t, T, dur }) => { const k = ease(t, 0, .35), out = ease(t, dur - .35, dur);
+export const WhiteHL: React.FC<ShotP> = ({ t, T, dur }) => { const k = ease(t, 0, .25), out = ease(t, dur - .35, dur);
   return <AbsoluteFill style={{ background: '#000' }}>
-    <AbsoluteFill style={{ filter: `brightness(${1 + .7 * k}) contrast(${1 + .25 * k}) saturate(${1 - .6 * k})` }}><Freeze t={2.2} T={T} dur={2.5} /></AbsoluteFill>
+    <AbsoluteFill style={{ filter: `brightness(${1 - k}) saturate(${1 - .7 * k})` /* правки v2 §10: герои — тёмные силуэты в контровом свете, без «призраков» */ }}><Freeze t={2.2} T={T} dur={2.5} /></AbsoluteFill>
     {/* две фары — центр засветки; края кадра остаются, силуэты не съедаются */}
     {[-1, 1].map(s => <div key={s} style={{ position: 'absolute', left: 540 + s * 200 - 260, top: 900 - 260, width: 520, height: 520, borderRadius: 260,
       background: 'radial-gradient(circle, #fffef6 0%, rgba(255,250,225,.85) 35%, rgba(255,240,200,0) 70%)', transform: `scale(${1 + k * 1.4})`, opacity: .25 + .25 * k }} />)}
-    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 47%, rgba(255,252,236,.55) 0%, rgba(255,248,225,.3) 35%, rgba(0,0,0,0) 65%)', opacity: k * (1 - .4 * out) + out * .9 }} />
+    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 47%, rgba(255,252,236,.55) 0%, rgba(255,248,225,.3) 35%, rgba(0,0,0,0) 65%)', opacity: .45 * k * (1 - .4 * out) + out * .9, mixBlendMode: 'screen' }} />
     {/* к концу свет сжимается в горизонтальную полосу — она станет фотобумагой карточки */}
     <AbsoluteFill style={{ background: '#05060a', clipPath: `polygon(0 0,100% 0,100% ${lerp(0, 27, out)}%,0 ${lerp(0, 27, out)}%)` }} />
     <AbsoluteFill style={{ background: '#05060a', clipPath: `polygon(0 ${lerp(100, 58, out)}%,100% ${lerp(100, 58, out)}%,100% 100%,0 100%)` }} />
