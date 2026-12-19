@@ -1,0 +1,11 @@
+{"roles": {
+  "mita": {"instruct": "Young Russian woman about 20, sweet soft high-pitched anime-style girl voice, cheerful and playful, flirty, slightly breathy and warm, smiling while speaking, cute with a hidden sly edge.", "ref": "Привет-привет! Я так рада, что ты наконец пришёл. Будем играть вместе?"},
+  "bobik": {"instruct": "", "ref": ""},
+  "slime": {"instruct": "", "ref": ""}},
+ "lines": [
+  {"id": "m1", "role": "mita", "text": "Привет! Ты мой новый игрок? Я так долго тебя ждала!"},
+  {"id": "m2", "role": "mita", "text": "Пойдём ко мне в комнату? Покажу кое-что..."},
+  {"id": "m3", "role": "mita", "text": "Ты ведь никуда не уйдёшь, правда?"},
+  {"id": "b1", "role": "bobik", "text": "Я готов. Я всю жизнь готов."},
+  {"id": "s1", "role": "slime", "text": "Брат, у неё глаз дёргается."}
+ ]}
