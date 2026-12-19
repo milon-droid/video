@@ -277,12 +277,14 @@ export const massWho = (k: number): Who => { const key = 'mx' + k; if (MASS.has(
 
 // толпа на тротуаре: разные люди (свой образ, рост, шаг, дело), идут в обе стороны; surge — выплёскиваются вниз (на дорогу)
 const CROWD: Who[] = ['c1', 'g2', 'c3', 'dad', 'g4', 'clerk', 'c2', 'g5', 'wash', 'c4', 'g1', 'melon', 'tour1', 'waiter', 'tour2', 'babu', 'thief', 'drv']; // v24: без «фиолетовых/жёлтых клонов» (g6, g3 — сплошной цвет с головы до ног)
-export const Crowd: React.FC<{ y0: number; y1: number; n: number; t: number; s0: number; s1: number; seed?: number; surge?: number; speed?: number; x0?: number; x1?: number; dark?: number; skip?: (x: number) => boolean; keepY?: (y: number) => boolean; mix?: boolean; phones?: boolean }> =
-  ({ y0, y1, n, t, s0, s1, seed = 0, surge = 0, speed = 1, x0 = -150, x1 = 1230, dark = .78, skip, keepY, mix, phones = true }) => {
-  const L = Array.from({ length: n }, (_, i) => { const k = (i + .5) / n; const row = r(i * 3 + seed); const y = lerp(y0, y1, row); const dir = r(i + seed * 7) > .5 ? 1 : -1; const v = (40 + r(i + 11) * 50) * speed * dir;
-    const span = x1 - x0; let x = x0 + ((k * span + r(i + seed) * 120 + t * v) % span + span) % span; const sg = surge * (60 + r(i + 21) * 260) * (r(i + 4) > .25 ? 1 : 0);
-    return { i, x, y: y + sg, s: lerp(s0, s1, row) * (.92 + r(i + 8) * .14), who: mix ? massWho(i + seed * 37) : CROWD[(i + seed) % CROWD.length], dir, ph: phones && r(i + 30) > .45 ? (dir as 1 | -1) : 0 }; })
-    .filter(p => (!skip || !skip(p.x)) && (!keepY || keepY(p.y))).sort((a, b) => a.y - b.y); // keepY — делить толпу по земле на «за предметом / перед ним»
+export const Crowd: React.FC<{ y0: number; y1: number; n: number; t: number; s0: number; s1: number; seed?: number; surge?: number; speed?: number; x0?: number; x1?: number; dark?: number; skip?: (x: number) => boolean; keepY?: (y: number) => boolean; mix?: boolean; phones?: boolean; even?: boolean }> =
+  ({ y0, y1, n, t, s0, s1, seed = 0, surge = 0, speed = 1, x0 = -150, x1 = 1230, dark = .78, skip, keepY, mix, phones = true, even }) => {
+  const L = Array.from({ length: n }, (_, i) => { const k = (i + .5) / n; const row = r(i * 3 + seed); const y = lerp(y0, y1, even ? (i % 2) * .6 + row * .4 : row); const dir = even ? (seed % 2 ? 1 : -1) : r(i + seed * 7) > .5 ? 1 : -1; const v = even ? 22 * speed * dir : (40 + r(i + 11) * 50) * speed * dir;
+    // even (правки v2, 19.12: «наложение сильное, распредели»): люди ряда — равными слотами, одна скорость на ряд → не налезают и не проходят сквозь друг друга
+    const span = x1 - x0; let x = even ? x0 + ((k * span + (r(i + seed) - .5) * .3 * span / n + t * v) % span + span) % span : x0 + ((k * span + r(i + seed) * 120 + t * v) % span + span) % span; const sg = surge * (60 + r(i + 21) * 260) * (r(i + 4) > .25 ? 1 : 0);
+    const xb = even ? x - t * v : x; // в even пропуск (skip) — по месту на старте, чтобы люди не исчезали на ходу
+    return { i, x, xb, y: y + sg, s: lerp(s0, s1, row) * (.92 + r(i + 8) * .14), who: mix ? massWho(i + seed * 37) : CROWD[(i + seed) % CROWD.length], dir, ph: phones && r(i + 30) > .45 ? (dir as 1 | -1) : 0 }; })
+    .filter(p => (!skip || !skip(p.xb)) && (!keepY || keepY(p.y))).sort((a, b) => a.y - b.y); // keepY — делить толпу по земле на «за предметом / перед ним»
   return <g>{L.map(p => <Fig key={p.i} who={p.who} x={p.x} y={p.y} s={p.s} t={t} walk={surge > .2 ? 1 : .8} run={surge > .2} phone={p.ph as any} back={p.dir < 0 && r(p.i + 50) > .6} seed={p.i + seed} dark={mix ? Math.min(dark, .58) : dark} lean={p.dir * 3}
     /* 2026-12-17 (разбор: «толпа смотрит в одну сторону»): взгляды разные — к машинам, на тёмные окна, друг на друга */ look={([[0, 0], [.6, -.1], [-.5, -.35], [-.6, .05], [.3, .3]] as [number, number][])[Math.floor(r(p.i + seed + 77) * 5)]} />)}</g>; };
 

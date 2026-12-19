@@ -76,12 +76,12 @@ export const BsWide: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: le
     <NearWalk2 t={t} cam={cam} />
     {/* 2026-12-18 автор: «фонари наверх — не так, пусть их вообще не будет, только парочку»; «люди в массовке повторяются» →
         у толпы телефонов-фонарей нет, все разные (mix); фонари — только у двоих, луч вниз на тротуар */}
-    <Layer cam={cam} p={1}><Crowd y0={1330} y1={1400} n={8} t={t} s0={.15} s1={.18} seed={5} mix phones={false} /><Crowd y0={1400} y1={1450} n={9} t={t} s0={.19} s1={.22} seed={7} mix phones={false} />
+    <Layer cam={cam} p={1}><Crowd y0={1330} y1={1400} n={7} t={t} s0={.15} s1={.18} seed={5} mix phones={false} even /><Crowd y0={1400} y1={1450} n={6} t={t} s0={.19} s1={.22} seed={7} mix phones={false} even skip={x => Math.abs(x - 120) < 90} />
       <Fig who={massWho(901)} x={120} y={1446} s={.22} t={t} phone={1} beam="down" beamDx={120} seed={61} dark={.7} />
       {/* будущие крупные планы — уже здесь, в толпе: женщина звонит маме (справа), девушка у остановки смотрит в телефон (слева) */}
       <Fig who="zhen" x={840} y={1462} s={.235} t={t} expr="worried" seed={41} arms={[{ hand: [-105, 10], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#eaf2ff', hint: [-1, -.6] }, { hand: [200, 260 + Math.sin(t * 7) * 40], pose: 'open_palm', hint: [1, .2] }]} />
       <Fig who="c1" x={230} y={1476} s={.24} t={t} expr="sad" seed={42} phone={1} noTorch />
-      <Crowd y0={1470} y1={1530} n={9} t={t} s0={.24} s1={.27} seed={8} mix phones={false} skip={x => Math.abs(x - 840) < 70 || Math.abs(x - 230) < 70} />
+      <Crowd y0={1470} y1={1530} n={6} t={t} s0={.24} s1={.27} seed={9} mix phones={false} even skip={x => Math.abs(x - 840) < 110 || Math.abs(x - 230) < 110} />
       {(['alik', 'dias', 'beka', 'alish'] as const).map((w, i) => { const k = ease(t, i * .12, 2.0 + i * .12); const x = lerp(360 + i * 150, 400 + i * 95, k), y = lerp(2350, 1610 + (i % 2) * 16, k), s = lerp(.7, .36, k);
         const look: [number, number] = k < .95 ? [0, 0] : [Math.sin(t * 1.3 + i * 1.7) * .7, -.05];
         return <g key={w}>{w === 'alik' && <Pool x={x + 60} y={y - 10} w={200} o={.5} />}<Fig who={w} x={x} y={y} s={s} t={t} walk={k < .97 ? 1 : 0} back={k < .9} torch={w === 'alik' ? 1 : 0} beam="down" beamDx={60} seed={i + 20} look={look} expr="worried" dark={.45} /* 2026-12-17: не «полупрозрачные в тумане» */ /></g>; }).reverse()}
@@ -263,7 +263,7 @@ export const BsRise: React.FC<ShotP> = ({ t }) => { const k = ease(t, 0, 2.6); c
   return <Shot t={t} id="bsr"><BsBack t={t} cam={cam} crowd={18} />
     <RoadLayer2 t={t} cam={cam} cars={FLOW1} bus={BUS1(t, 1180, 0)} />
     <NearWalk2 t={t} cam={cam} />
-    <Layer cam={cam} p={1}><Crowd y0={1360} y1={1440} n={14} t={t} s0={.19} s1={.22} seed={7} mix phones={false} /><Crowd y0={1470} y1={1560} n={12} t={t} s0={.24} s1={.27} seed={8} mix phones={false} />
+    <Layer cam={cam} p={1}><Crowd y0={1360} y1={1440} n={8} t={t} s0={.19} s1={.22} seed={7} speed={.4} mix phones={false} even /><Crowd y0={1470} y1={1560} n={6} t={t} s0={.24} s1={.27} seed={9} speed={.4} mix phones={false} even skip={x => x > 320 && x < 780} />
       {(['alik', 'dias', 'beka', 'alish'] as const).map((w, i) => <Fig key={w} who={w} x={400 + i * 95} y={1660 + (i % 2) * 16} s={.42} t={t} torch={w === 'alik' ? 1 : 0} beam="down" beamDx={60} seed={i + 20} look={[Math.sin(t + i) * .5, -.2]} expr="worried" dark={.75} />)}</Layer>
   </Shot>; };
 
