@@ -66,7 +66,8 @@ export const Neigh: React.FC<ShotP> = ({ t }) => { const [hx, hy] = handheld(t, 
 // головы опускаются ступенька за ступенькой, фонари бьют вперёд на ступени. Пустой черноты нет: обе стены, потолок,
 // пролёт между маршами с нижним маршем и окно на межэтажной площадке.
 const stepY5 = (Z: number) => clamp((Z - 250) / 28, 0, 9) * 16 + clamp((Z - 502) / 1e3, 0, 1) * 0;
-const HER5: [Who, number, number, boolean][] = [['alik', 60, 0, true], ['beka', 140, .4, false], ['dias', 50, .8, false], ['alish', 130, 1.2, false]];
+// правки v2 (19.12): герои не налезают — шахматкой по ширине марша, шаг по времени .55 с (≈ 80 см по глубине)
+const HER5: [Who, number, number, boolean][] = [['alik', 20, 0, true], ['beka', 150, .55, false], ['dias', 60, 1.1, false], ['alish', 150, 1.65, false]];
 export const Stairs5: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t, 3, 'st5');
   const c: Cam = { x: 70, y: -270, z: -70 + ease(t, 0, 3.4) * 150, f: 900, cy: 470 };
   const ppl = HER5.map(([w, X, d, torch], i) => { const Z = lerp(120, 560, clamp((t - d) / 3.0)); return { w, X, Z, Y: stepY5(Z), torch, i }; });

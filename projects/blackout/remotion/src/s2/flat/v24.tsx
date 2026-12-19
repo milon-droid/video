@@ -42,16 +42,17 @@ export const RoadLayer2: React.FC<{ t: number; cam: Cam2; cars: Car2Spec[]; bus?
 export const BsBack: React.FC<{ t: number; cam: Cam2; blur?: number; crowd?: number }> = ({ t, cam, blur = 0, crowd = 14 }) => <Blur b={blur}>
   {/* 2026-12-18 автор: «фон получше, небо, луну — как мы определили» → эталонное небо Запада */}
   <Layer cam={cam} p={.05}><NightSky t={t} id="bsSky" moon={[860, 300]} /></Layer>
+  {/* 19.12 автор: «почему горит свет, слишком светло» → окна не горят (света нет), дымка слабее, ближние дома темнее (night .62), без прозрачности */}
   {/* 2026-12-18 автор: «город плоско очень» → объёмные дома в перспективе (depth.tsx): два ряда, боковые грани к точке схода, надстройки, дымка */}
-  <Layer cam={cam} p={.12}><Skyline3 row={ROW_FAR} base={1000} V={[540, 900]} col="#101830" seed={70} lit={.012} t={t} /><Mist y0={560} y1={1000} o={.55} id="bsM1" /></Layer>
-  <Layer cam={cam} p={.22}><Skyline3 row={ROW_MID} base={1000} V={[540, 900]} col="#151d38" seed={40} lit={.02} t={t} /><Haze y0={620} y1={1000} o={.55} /></Layer>
+  <Layer cam={cam} p={.12}><Skyline3 row={ROW_FAR} base={1000} V={[540, 900]} col="#101830" seed={70} lit={0} t={t} /><Mist y0={560} y1={1000} o={.35} id="bsM1" /></Layer>
+  <Layer cam={cam} p={.22}><Skyline3 row={ROW_MID} base={1000} V={[540, 900]} col="#151d38" seed={40} lit={0} t={t} /><Haze y0={620} y1={1000} o={.35} /></Layer>
   <Layer cam={cam} p={.42}>
     {/* боковые грани ближних домов (в перспективе к точке схода) — фасады Bld поверх */}
-    <Box3 X={-600} Y={436} W={500} H={564} z1={.16} V={[540, 900]} col="#3a3440" win={[7, 9]} lit={.03} seed={5} />
-    <Box3 X={1060} Y={656} W={460} H={344} z1={.16} V={[540, 900]} col="#4a3430" win={[6, 5]} lit={.03} seed={9} />
-    <Bld x={-600} base={1000} w={500} fl={9} col="#c8b8a0" seed={3} t={t} fh={60} shop={{ l1: 'ДӘРІХАНА', bg: '#1e6a4a' }} />
-    <Palace2 x={-150} base={1000} s={1.18} t={t} />
-    <Bld x={1060} base={1000} w={460} fl={5} col="#b8866a" brick seed={7} t={t} fh={64} shop={{ l1: 'КАФЕ', bg: '#6a2a2a' }} />
+    <Box3 X={-600} Y={436} W={500} H={564} z1={.16} V={[540, 900]} col="#3a3440" win={[7, 9]} lit={0} seed={5} />
+    <Box3 X={1060} Y={656} W={460} H={344} z1={.16} V={[540, 900]} col="#4a3430" win={[6, 5]} lit={0} seed={9} />
+    <Bld x={-600} base={1000} w={500} fl={9} col="#c8b8a0" seed={3} t={t} fh={60} night={.62} lit={0} shop={{ l1: 'ДӘРІХАНА', bg: '#1e6a4a' }} />
+    <Palace2 x={-150} base={1000} s={1.18} t={t} night={.5} />
+    <Bld x={1060} base={1000} w={460} fl={5} col="#b8866a" brick seed={7} t={t} fh={64} night={.62} lit={0} shop={{ l1: 'КАФЕ', bg: '#6a2a2a' }} />
     {[-470, -260, -20, 900, 1040, 1220].map((x, i) => <Tree2 key={i} x={x} base={1008} s={.44 + (i % 2) * .05} t={t} seed={i * 3 + 1} poplar={i === 4} leaves={.35} dark={.15} />)}
     {[-340, 1120].map((x, i) => <Lamp key={i} x={x} base={1004} s={.6} />)}
     {crowd > 0 && <Crowd y0={996} y1={1010} n={crowd} t={t} s0={.08} s1={.092} seed={30} dark={.85} mix phones={false} />}

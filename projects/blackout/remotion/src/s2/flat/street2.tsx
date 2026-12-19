@@ -123,7 +123,7 @@ export const C2Defs: React.FC = () => <defs>
 
 // ── ДВОРЕЦ БАЛУАНА ШОЛАКА (с фото): серебристые панели, тёмная стеклянная лента, золотые буквы на фасаде, экран-«куб» слева (погас),
 // зелёный стеклянный козырёк на колоннах у входа, гранитная терраса и ступени, кафе-зонтики (сложены) ──
-export const Palace2: React.FC<{ x: number; base: number; s?: number; t: number }> = ({ x, base, s = 1, t }) => { const w = 1000 * s, h = 250 * s, top = base - h - 60 * s;
+export const Palace2: React.FC<{ x: number; base: number; s?: number; t: number; night?: number }> = ({ x, base, s = 1, t, night = 0 }) => { const w = 1000 * s, h = 250 * s, top = base - h - 60 * s;
   const X = (u: number) => x + u * w;
   return <g><Foot n="palace" x={x + w / 2} y={base} />
     {/* основной объём: верх — металл, середина — тёмное стекло */}
@@ -150,6 +150,7 @@ export const Palace2: React.FC<{ x: number; base: number; s?: number; t: number 
     {Array.from({ length: 5 }, (_, i) => <rect key={i} x={X(.3)} y={base - 60 * s + i * 12 * s} width={w * .25} height={4 * s} fill="#4a4448" />)}
     {/* сложенные зонтики кафе */}{[.05, .12, .19].map((u, i) => <g key={i}><rect x={X(u)} y={base - 150 * s} width={3 * s} height={80 * s} fill="#3a3030" /><path d={`M${X(u) - 8 * s},${base - 150 * s} l${9.5 * s},${-26 * s} l${9.5 * s},${26 * s}Z`} fill="#8a6a4a" /></g>)}
     <rect x={x - 40 * s} y={top - 60 * s} width={w + 80 * s} height={h + 120 * s} fill="#06091a" opacity={.26} />
+    {night > 0 && <rect x={x - 20 * s} y={top - 80 * s} width={w + 40 * s} height={base - top + 90 * s} fill="#070b1c" opacity={night} />}{/* 19.12 автор: «слишком светло» — дворец в блэкауте темнее, без прозрачности самого здания */}
   </g>; };
 
 // ── ЗДАНИЕ (детальнее Block): панельная/кирпичная «хрущёвка»/девятиэтажка с застеклёнными балконами, кондиционерами, водостоками, антеннами ──
