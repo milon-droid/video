@@ -29,6 +29,7 @@ if [ -d "$P/remotion/scripts" ]; then ( cd "$P/remotion"
   [ -f scripts/handcheck.mjs ] && run "handcheck (риг рук)" node scripts/handcheck.mjs
   [ -f scripts/crowdcheck.mjs ] && run "crowdcheck (массовка разная, руки фона)" node scripts/crowdcheck.mjs
   [ -f scripts/lookcheck.mjs ] && run "lookcheck (герои не похожи друг на друга)" node scripts/lookcheck.mjs
+  [ -f scripts/propcheck.mjs ] && run "propcheck (героини не крупнее Бобика, без сковороды в МиСайд)" node scripts/propcheck.mjs
   [ -f scripts/westcheck.mjs ] && run "westcheck («запад» = Атырау/Орал/ЗКО, не сторона Алматы)" node scripts/westcheck.mjs
   [ -f scripts/samecheck.sh ] && run "samecheck (одно место — одна картинка)" bash scripts/samecheck.sh
   # 2026-12-13: «текст вылезает за фигуру» и «элементы не по слою впереди» — повторы, теперь автоматом

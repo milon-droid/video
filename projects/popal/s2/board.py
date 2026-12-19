@@ -46,7 +46,7 @@ def main(js, fr, bob, out):
     P = sb['panels']; rows = (len(P) + COLS - 1) // COLS
     W = COLS * (PW + GAP) + GAP; H = 110 + rows * (PH + TH + GAP)
     S = Image.new('RGB', (W, H), (10, 8, 16)); d = ImageDraw.Draw(S)
-    d.text((GAP, 30), sb['title'], font=font('ExtraBold', 40), fill='white')
+    d.text((GAP, 30), sb['title'], font=fit(d, sb['title'], W - 2 * GAP, 40, 'ExtraBold'), fill='white')
     for i, p in enumerate(P):
         x0 = GAP + (i % COLS) * (PW + GAP); y0 = 110 + (i // COLS) * (PH + TH + GAP)
         if p['src'] == 'split' and not RENDERED:

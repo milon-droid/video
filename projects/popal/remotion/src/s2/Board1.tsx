@@ -32,7 +32,7 @@ const P: React.FC<{ n: number }> = ({ n }) => {
       <Person x={560} y={1500} s={.62} t={T} rot={-24} expr="shock" pose={POSES.armsUp} sweat={1} /></Frame><Lbl text="ЗАКАЗ №2: МИСАЙД" col="#e0b0ff" /></>;
     case 4: return <><Frame><MsTopDown t={T}><Mita x={760} y={930} s={.3} t={T} pose="wave" expr="happy" /><Person x={330} y={940} s={.27} t={T} expr="shock" pose={POSES.armsUp} /></MsTopDown></Frame>
       <SysWindow t={9} t0={0} title="НОВАЯ ИГРА" sub="Сила 1 · Здоровье 1 · Аура 0" y={1420} col="#ff8ad0" /></>;
-    case 5: return <Frame><Hearts /><Mita x={430} y={2380} s={2.3} t={T} pose="wave" expr="cute" mouth={.6} />
+    case 5: return <Frame><Hearts /><Mita x={400} y={2640} s={2.85} t={T} pose="wave" expr="cute" mouth={.6} />
       <Person x={900} y={2230} s={1.55} t={T} expr="smug" blush={1} eye={[-.9, -.2]} /></Frame>;
     case 6: return <Frame><MsLiving t={T} /><Mita x={280} y={1380} s={.72} t={T} pose="down" expr="cute" look={[.8, 0]} />
       <Person x={640} y={1800} s={1.12} t={T} expr="happy" blush={.7} pose={POSES.shrug} hat={<Slime x={0} y={0} s={.5} t={T} look={[-1, 0]} mouth={.6} />} /></Frame>;
@@ -48,20 +48,20 @@ const P: React.FC<{ n: number }> = ({ n }) => {
       <g transform="translate(540,1560)"><ellipse cx={0} cy={0} rx={110} ry={34} fill="#fff" /><ellipse cx={0} cy={-6} rx={92} ry={24} fill="#e8803a" /><path d="M-20,-40 q10,-30 0,-60 M20,-40 q10,-30 0,-60" stroke="#fff" strokeWidth={6} fill="none" opacity={.6} /></g></Frame>;
     case 10: return <><Frame><MsKitchen t={T} fridgeOpen={1}><Mita x={880} y={1500} s={.8} t={T} pose="behind" expr="creepy" />
       <Person x={600} y={1760} s={1.12} t={T} expr="shock" sweat={1} pose={POSES.armsUp} eye={[-.9, -.3]} /></MsKitchen></Frame><Lbl text="КАРТРИДЖИ: ИГРОК 1, 2, 3…" col="#8ae0ff" /></>;
-    case 11: return <Frame><MsPink t={T} /><Mita x={540} y={2420} s={2.35} t={T} pose="beckon" expr="happy" mouth={.7} /></Frame>;
+    case 11: return <Frame><MsPink t={T} /><Mita x={540} y={3020} s={3.4} t={T} pose="beckon" expr="happy" mouth={.7} /></Frame>;
     case 12: return <><Frame><MsCloset t={T} /><Person x={360} y={1780} s={1.15} t={T} expr="smug" blush={1} eye={[.9, 0]} /></Frame><Lbl text="40 МИНУТ СПУСТЯ" /></>;
     case 13: return <Frame><MsPink t={T} night={1} /><Person x={640} y={1120} s={.46} t={T} rot={-90} expr="happy" lid={1} noBlink shadow={false} />
       <Mita x={440} y={1660} s={1.02} t={T} pose="pray" expr="cute" mouth={.3} look={[.9, .5]} /></Frame>;
     case 14: return <Frame><MsCorridor t={T} red={1} /><Mita x={600} y={2280} s={1.75} t={T} pose="reach" expr="crazy" />
       <Person x={230} y={1880} s={1.05} t={T} expr="scared" sweat={1} pose={POSES.cover} eye={[.9, -.2]} /></Frame>;
     case 15: return <AbsoluteFill style={{ background: '#000' }}><SysWindow t={9} t0={0} title="СМЕРТИ: 1" sub="Сохранение загружено…" y={760} col="#ff5a7a" /></AbsoluteFill>;
-    case 16: return <Frame><Hearts /><Mita x={430} y={2380} s={2.3} t={T} pose="wave" expr="cute" mouth={.6} />
+    case 16: return <Frame><Hearts /><Mita x={400} y={2640} s={2.85} t={T} pose="wave" expr="cute" mouth={.6} />
       <Person x={900} y={2230} s={1.55} t={T} expr="shock" sweat={1} pose={POSES.armsUp} eye={[-.9, -.2]} /></Frame>;
     case 17: return <><Frame><MsPink t={T} /><Mita x={730} y={1640} s={1.0} t={T} pose="pray" expr="cute" mouth={.4} look={[-.8, .3]} />
       <Person x={300} y={1790} s={1.1} t={T} expr="pain" sweat={1} pose={POSES.cover} /><Stool x={300} y={1520} r={20} /></Frame>
       <SysWindow t={9} t0={0} title="ЧИТЫ ЗАПРЕЩЕНЫ" sub="Табурет вернулся. Туда же. Аура −20" y={170} col="#ff5a7a" /></>;
     case 18: return <><Frame><MsCorridor t={T} /></Frame><Lbl text="СМЕРТИ: 2… 3… 7" col="#ff5a7a" y={260} /></>;
-    case 19: return <Choice t={3} left={{ title: 'ДОВЕРИТЬСЯ', sub: 'МИТА ЖЕ МИЛАЯ', col: '#ff8ad0', size: 50, art: <g><Hearts /><Mita x={270} y={1900} s={1.9} t={T} pose="pray" expr="happy" /></g> }}
+    case 19: return <Choice t={3} left={{ title: 'ДОВЕРИТЬСЯ', sub: 'МИТА ЖЕ МИЛАЯ', col: '#ff8ad0', size: 50, art: <g><Hearts /><Mita x={270} y={2560} s={2.75} t={T} pose="pray" expr="happy" /></g> }}
       right={{ title: 'СБЕЖАТЬ', sub: 'ПО КОРИДОРУ', col: '#8ae0ff', art: <g transform="translate(-270,0)"><MsCorridor t={T} /></g> }}
       center={<svg viewBox="0 0 1080 1920" width="1080" height="1920" style={{ position: 'absolute', inset: 0 }}><ChibiSlime x={540} y={1800} s={.85} t={T} mouth={.6} point={1} /></svg>} />;
   }

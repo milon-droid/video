@@ -6,7 +6,7 @@ import { Glow, Motes } from '../bg/Bg';
 
 const L = (a: number, b: number, k: number) => a + (b - a) * k;
 // задняя стена
-const X0 = 190, X1 = 890, Y0 = 520, Y1 = 1210;
+const X0 = 110, X1 = 970, Y0 = 500, Y1 = 1250;
 // точка на левой/правой стене: u — глубина (0 у камеры, 1 у задней стены), v — высота (0 потолок, 1 пол)
 const LW = (u: number, v: number): [number, number] => { const x = L(-120, X0, u); return [x, L(L(100, Y0, u), L(2000, Y1, u), v)]; };
 const RW = (u: number, v: number): [number, number] => { const x = L(1200, X1, u); return [x, L(L(100, Y0, u), L(2000, Y1, u), v)]; };
