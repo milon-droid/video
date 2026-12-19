@@ -132,10 +132,28 @@ const ShopSet: React.FC<{ t: number; L: number; pu: number; fanA: number }> = ({
 // купленные продавцом лежат кучкой у аппарата (он так уже давно); plus — «+1» летит от аппарата к телефону
 const Tie: React.FC<{ x: number; y: number; c: string; r?: number; rot?: number }> = ({ x, y, c, r = 14, rot = 0 }) => <g transform={`translate(${x},${y}) rotate(${rot}) scale(1,.8)`}><circle r={r} fill="none" stroke={c} strokeWidth={r * .5} /><circle r={r} fill="none" stroke="#fff" strokeWidth={r * .12} opacity={.35} strokeDasharray="3 5" /></g>;
 const TIE_C = ['#e85a9a', '#2a2a2a', '#5a8ae8', '#e8b040', '#9a5ae8', '#2aa87a', '#e84a3a', '#f4f0e4'];
+// витрина у кассы: на каждой полке — свой ряд разных товаров (шоколад, соки, печенье, жвачка, банки с конфетами, спички, батарейки)
+const GOODS: [string, number][][] = [
+  [['choc', 110], ['juice', 70], ['juice2', 70], ['jar', 120], ['gum', 60], ['cookie', 140], ['match', 60], ['choc2', 110], ['juice', 70], ['batt', 90]],
+  [['cookie2', 150], ['jar2', 120], ['choc', 100], ['wafer', 130], ['gum2', 60], ['juice2', 70], ['candy', 150], ['match', 60], ['choc2', 110]]];
+const Good: React.FC<{ k: string; x: number; y: number; w: number }> = ({ k, x, y, w }) => { const b = y; // y — полка (низ товара)
+  switch (k.replace(/\d$/, '')) {
+    case 'choc': { const c = k === 'choc' ? '#5a2a8a' : '#c8302a'; return <g>{[0, 1, 2].map(j => <g key={j}><rect x={x} y={b - 44 - j * 22} width={w} height={20} rx={3} fill={c} /><rect x={x + w * .32} y={b - 44 - j * 22} width={w * .36} height={20} fill="#f4e8d0" opacity={.85} /></g>)}</g>; }
+    case 'juice': { const c = k === 'juice' ? '#f08a1a' : '#3aa84a'; return <g><rect x={x + 6} y={b - 120} width={w - 12} height={120} rx={4} fill={c} /><path d={`M${x + 6},${b - 120} L${x + w / 2},${b - 136} L${x + w - 6},${b - 120}Z`} fill={c} /><circle cx={x + w / 2} cy={b - 70} r={16} fill="#fff" opacity={.8} /><rect x={x + 10} y={b - 30} width={w - 20} height={10} fill="#fff" opacity={.5} /></g>; }
+    case 'jar': { const c = k === 'jar' ? ['#e85a9a', '#e8b040', '#5a8ae8'] : ['#c8302a', '#f4f0e4', '#2aa87a']; return <g><rect x={x + 8} y={b - 110} width={w - 16} height={110} rx={14} fill="#cfe4ea" opacity={.35} />{Array.from({ length: 14 }, (_, j) => <circle key={j} cx={x + 22 + (j % 5) * (w - 44) / 4} cy={b - 14 - Math.floor(j / 5) * 22} r={9} fill={c[j % 3]} />)}<rect x={x + 14} y={b - 126} width={w - 28} height={18} rx={4} fill="#8a6a4a" /></g>; }
+    case 'gum': return <g>{[0, 1, 2, 3].map(j => <rect key={j} x={x + 4} y={b - 18 - j * 18} width={w - 8} height={16} rx={3} fill={k === 'gum' ? '#3ab8e8' : '#e8e04a'} stroke="#fff" strokeOpacity={.4} />)}</g>;
+    case 'cookie': return <g><path d={`M${x},${b} Q${x - 6},${b - 45} ${x},${b - 90} L${x + w},${b - 90} Q${x + w + 6},${b - 45} ${x + w},${b}Z`} fill={k === 'cookie' ? '#d8a040' : '#2a5aa8'} /><ellipse cx={x + w / 2} cy={b - 45} rx={w * .26} ry={22} fill="#7a4a1a" /><rect x={x + 8} y={b - 88} width={w - 16} height={12} fill="#fff" opacity={.4} /></g>;
+    case 'wafer': return <g>{[0, 1].map(j => <g key={j}><rect x={x} y={b - 34 - j * 36} width={w} height={32} rx={4} fill="#e8d4a0" /><rect x={x + 10} y={b - 30 - j * 36} width={w * .5} height={24} fill="#c8302a" /></g>)}</g>;
+    case 'match': return <g>{[0, 1, 2].map(j => <g key={j}><rect x={x + 4} y={b - 26 - j * 28} width={w - 8} height={26} fill="#f4e8d0" /><rect x={x + 10} y={b - 22 - j * 28} width={w - 20} height={18} fill="#2a5aa8" /></g>)}</g>;
+    case 'batt': return <g><rect x={x} y={b - 130} width={w} height={130} rx={6} fill="#1a1a1e" /><rect x={x + 6} y={b - 124} width={w - 12} height={30} fill="#e8b040" />{[0, 1, 2, 3].map(j => <rect key={j} x={x + 10 + j * (w - 20) / 4} y={b - 80} width={(w - 20) / 4 - 4} height={60} rx={4} fill="#c8c8cc" />)}</g>;
+    default: return <g>{Array.from({ length: 9 }, (_, j) => <path key={j} d={`M${x + 12 + (j % 5) * 28},${b - 12 - Math.floor(j / 5) * 22} l-10,-6 l0,12z M${x + 12 + (j % 5) * 28},${b - 12 - Math.floor(j / 5) * 22} l10,-6 l0,12z`} fill={TIE_C[j % 8]} />)}<rect x={x} y={b - 4} width={w} height={4} fill="#8a6a4a" /></g>;
+  } };
+const ShowcaseGoods: React.FC = () => <g>{GOODS.map((row, r) => { let x = 50; const y = 1510 + r * 190;
+  return <g key={r}><rect x={30} y={y} width={1020} height={8} fill="#cfe4ea" opacity={.35} />{row.map(([k, w], i) => { const el = <Good key={i} k={k} x={x} y={y} w={w} />; x += w + 14; return el; })}</g>; })}</g>;
 const Counter: React.FC<{ t: number; L: number; n: number; st: PayState; scan: number; on: number; ties: number; pulse: number; bought?: number; plus?: number }> = ({ t, L, n, st, scan, on, ties, pulse, bought = 0, plus = -1 }) => <g>
   <rect x={0} y={1270} width={1080} height={650} fill="#6a4a30" /><rect x={30} y={1300} width={1020} height={420} fill="#2a2220" />
-  {Array.from({ length: 22 }, (_, i) => <rect key={i} x={50 + (i % 11) * 92} y={1360 + Math.floor(i / 11) * 170} width={78} height={120} rx={6} fill={['#e8b040', '#c8302a', '#7a3a1a', '#f4e8d0', '#2a7a5a', '#d86aa0'][(i * 7) % 6]} />)}
-  {Array.from({ length: 22 }, (_, i) => <rect key={'w' + i} x={58 + (i % 11) * 92} y={1380 + Math.floor(i / 11) * 170} width={62} height={30} fill="#fff" opacity={.5} />)}
+  {/* правки v2 (19.12): вместо сетки одинаковых коробок — разные товары витрины у кассы, две полки */}
+  <ShowcaseGoods />
   <rect x={30} y={1300} width={1020} height={420} fill="url(#shGlass)" /><path d="M60,1300 L200,1720" stroke="#fff" strokeWidth={14} opacity={.18} />
   <rect x={0} y={1240} width={1080} height={40} fill="#c8b8a0" /><rect x={0} y={1240} width={1080} height={8} fill="#fff" opacity={.4} />
   <g transform="translate(170,1240)"><rect x={-110} y={-40} width={220} height={40} rx={8} fill="#d8dce0" /><rect x={-90} y={-58} width={180} height={18} rx={6} fill="#b8bcc0" /><rect x={-60} y={-30} width={70} height={20} fill="#1a2a1a" /><text x={-25} y={-15} textAnchor="middle" fontFamily="JBM" fontSize={16} fill="#5aff7a" opacity={L}>0.000</text></g>
