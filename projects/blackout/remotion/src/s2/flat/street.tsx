@@ -273,18 +273,32 @@ export const massWho = (k: number): Who => { const key = 'mx' + k; if (MASS.has(
     pants: PANTS[i(12, PANTS.length)], shoe: q(13) > .6 ? '#E8E8E4' : '#222', sole: '#111', puffer: q(14) > .55, scarf: q(15) > .7 ? TOP[i(16, TOP.length)] : undefined,
     hat: !fem && q(17) > .72 ? (q(18) > .5 ? 'beanie' : 'cap') : fem && q(17) > .85 ? 'beanie' : undefined,
     stache: !fem && q(19) > .7 ? hair : undefined, beard: !fem && old && q(20) > .5 ? hair : undefined, pretty: fem };
+  // 19.12 автор: «одежда одинаковая у всех, добавь уникальности; контингент разный — старики, дети, молодёжь» →
+  // возраст: ребёнок 14% / старик 20% / остальные; верх: пальто (длинное, поверх) / пуховик / куртка нараспашку / просто кофта; рюкзак у молодёжи
+  const age = q(21); if (age < .14) { L.kid = true; L.adult = false; L.old = false; L.sw = fem ? 84 : 92; L.jaw = .7; L.stache = undefined; L.beard = undefined; L.glasses = false; L.hat = q(22) > .6 ? 'beanie' : undefined; }
+  else if (age > .8) { L.old = true; L.adult = true; L.hair = HR[6 + i(3, 2)]; L.hair2 = '#E8E4DC'; }
+  const COAT = ['#2a2a30', '#4a3a2e', '#5a5048', '#1e2a3a', '#6a3a2a', '#3a4a3a', '#8a7a64', '#2e2438'];
+  const wear = q(23); if (L.old && wear < .55) { L.over = COAT[i(24, COAT.length)]; L.puffer = false; }   // старики — чаще в пальто
+  else if (wear < .28) { L.over = COAT[i(24, COAT.length)]; L.puffer = false; } else if (wear < .55) L.puffer = true; else if (wear < .72) { L.over = TOP[i(25, TOP.length)]; L.puffer = false; } else L.puffer = false;
+  L.pack = !L.old && q(26) > .7 ? COAT[i(27, COAT.length)] : undefined;
   (LOOKS as any)[key] = L; MASS.set(key, key as Who); return key as Who; };
 
 // толпа на тротуаре: разные люди (свой образ, рост, шаг, дело), идут в обе стороны; surge — выплёскиваются вниз (на дорогу)
 const CROWD: Who[] = ['c1', 'g2', 'c3', 'dad', 'g4', 'clerk', 'c2', 'g5', 'wash', 'c4', 'g1', 'melon', 'tour1', 'waiter', 'tour2', 'babu', 'thief', 'drv']; // v24: без «фиолетовых/жёлтых клонов» (g6, g3 — сплошной цвет с головы до ног)
 export const Crowd: React.FC<{ y0: number; y1: number; n: number; t: number; s0: number; s1: number; seed?: number; surge?: number; speed?: number; x0?: number; x1?: number; dark?: number; skip?: (x: number) => boolean; keepY?: (y: number) => boolean; mix?: boolean; phones?: boolean; even?: boolean }> =
   ({ y0, y1, n, t, s0, s1, seed = 0, surge = 0, speed = 1, x0 = -150, x1 = 1230, dark = .78, skip, keepY, mix, phones = true, even }) => {
-  const L = Array.from({ length: n }, (_, i) => { const k = (i + .5) / n; const row = r(i * 3 + seed); const y = lerp(y0, y1, even ? (i % 2) * .6 + row * .4 : row); const dir = even ? (seed % 2 ? 1 : -1) : r(i + seed * 7) > .5 ? 1 : -1; const v = even ? 22 * speed * dir : (40 + r(i + 11) * 50) * speed * dir;
+  const L = Array.from({ length: n }, (_, i) => { const k = (i + .5) / n; const row = r(i * 3 + seed); const y = lerp(y0, y1, even ? (i % 2) * .6 + row * .4 : row); const dir = even ? (seed % 2 ? 1 : -1) : r(i + seed * 7) > .5 ? 1 : -1; const v = even ? 0 * speed * dir : (40 + r(i + 11) * 50) * speed * dir;
     // even (правки v2, 19.12: «наложение сильное, распредели»): люди ряда — равными слотами, одна скорость на ряд → не налезают и не проходят сквозь друг друга
     const span = x1 - x0; let x = even ? x0 + ((k * span + (r(i + seed) - .5) * .3 * span / n + t * v) % span + span) % span : x0 + ((k * span + r(i + seed) * 120 + t * v) % span + span) % span; const sg = surge * (60 + r(i + 21) * 260) * (r(i + 4) > .25 ? 1 : 0);
     const xb = even ? x - t * v : x; // в even пропуск (skip) — по месту на старте, чтобы люди не исчезали на ходу
     return { i, x, xb, y: y + sg, s: lerp(s0, s1, row) * (.92 + r(i + 8) * .14), who: mix ? massWho(i + seed * 37) : CROWD[(i + seed) % CROWD.length], dir, ph: phones && r(i + 30) > .45 ? (dir as 1 | -1) : 0 }; })
     .filter(p => (!skip || !skip(p.xb)) && (!keepY || keepY(p.y))).sort((a, b) => a.y - b.y); // keepY — делить толпу по земле на «за предметом / перед ним»
+  if (even) return <g>{L.map(p => { const L2 = (LOOKS as any)[p.who] || {}; const ss = p.s * (L2.kid ? .72 : L2.old ? .96 : 1);
+    const act = r(p.i + seed + 90); // 19.12 автор: «кто-то двигается, кто-то смотрит в телефон, разные действия — но руками не играть»
+    const walker = act < .3, phoner = !walker && act < .6; const dx = walker ? (r(p.i + 91) > .5 ? 1 : -1) * 38 * t : 0;
+    const lk: [number, number] = phoner ? [0, .45] : [Math.sin(t * .9 + p.i * 1.7) * .6, -.1 + Math.sin(t * .5 + p.i) * .15]; // в телефон — вниз; остальные оглядываются
+    return <Fig key={p.i} who={p.who} x={p.x + dx} y={p.y} s={ss} t={t} walk={walker ? .8 : 0} phone={phoner ? ((r(p.i + 92) > .5 ? 1 : -1) as 1 | -1) : 0} noTorch
+      back={walker && r(p.i + 50) > .5} seed={p.i + seed} dark={mix ? Math.min(dark, .58) : dark} lean={walker ? 3 : 0} look={lk} />; })}</g>;
   return <g>{L.map(p => <Fig key={p.i} who={p.who} x={p.x} y={p.y} s={p.s} t={t} walk={surge > .2 ? 1 : .8} run={surge > .2} phone={p.ph as any} back={p.dir < 0 && r(p.i + 50) > .6} seed={p.i + seed} dark={mix ? Math.min(dark, .58) : dark} lean={p.dir * 3}
     /* 2026-12-17 (разбор: «толпа смотрит в одну сторону»): взгляды разные — к машинам, на тёмные окна, друг на друга */ look={([[0, 0], [.6, -.1], [-.5, -.35], [-.6, .05], [.3, .3]] as [number, number][])[Math.floor(r(p.i + seed + 77) * 5)]} />)}</g>; };
 
