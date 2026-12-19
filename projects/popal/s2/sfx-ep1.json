@@ -1,0 +1,396 @@
+[
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p1a.wav",
+"t": 0.15,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p2a.wav",
+"t": 6.243,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p2b.wav",
+"t": 12.39,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p3a.wav",
+"t": 15.221,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p4a.wav",
+"t": 18.68,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p5a.wav",
+"t": 22.122,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p6a.wav",
+"t": 25.957,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p6b.wav",
+"t": 30.137,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p7a.wav",
+"t": 33.284,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p7b.wav",
+"t": 36.395,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p8a.wav",
+"t": 39.425,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p9a.wav",
+"t": 45.092,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p9b.wav",
+"t": 47.942,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p10a.wav",
+"t": 52.417,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p10b.wav",
+"t": 54.652,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p11a.wav",
+"t": 58.198,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p11b.wav",
+"t": 62.035,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p12a.wav",
+"t": 64.016,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p13a.wav",
+"t": 68.306,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p13b.wav",
+"t": 70.721,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p14a.wav",
+"t": 73.777,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p14b.wav",
+"t": 76.663,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p15a.wav",
+"t": 80.777,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p16a.wav",
+"t": 83.377,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p16b.wav",
+"t": 85.324,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p16c.wav",
+"t": 87.375,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p17a.wav",
+"t": 90.749,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p17b.wav",
+"t": 92.835,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p17c.wav",
+"t": 96.852,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p18a.wav",
+"t": 99.823,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/s2/vo/ep1t/p19a.wav",
+"t": 103.023,
+"gain": 1.0
+},
+{
+"type": "file",
+"path": "projects/popal/assets/miside-ost/14-awakening.mp3",
+"t": 0,
+"from": 20,
+"dur": 14.921,
+"gain": 0.3,
+"fin": 0.6,
+"fout": 0.8
+},
+{
+"type": "file",
+"path": "projects/popal/assets/miside-ost/03-ambient-first-day.mp3",
+"t": 14.921,
+"from": 8,
+"dur": 57.955999999999996,
+"gain": 0.3,
+"fin": 0.6,
+"fout": 0.8
+},
+{
+"type": "file",
+"path": "projects/popal/assets/miside-ost/05-ambient-loop-room.mp3",
+"t": 72.877,
+"from": 0,
+"dur": 10.200000000000003,
+"gain": 0.34,
+"fin": 0.2,
+"fout": 0.4
+},
+{
+"type": "file",
+"path": "projects/popal/assets/miside-ost/10-life-evening.mp3",
+"t": 83.077,
+"from": 5,
+"dur": 19.646,
+"gain": 0.3,
+"fin": 0.6,
+"fout": 0.8
+},
+{
+"type": "file",
+"path": "projects/popal/assets/miside-ost/01-menu.mp3",
+"t": 102.723,
+"from": 3,
+"dur": 5.344999999999999,
+"gain": 0.32,
+"fin": 0.6,
+"fout": 0.8
+},
+{
+"type": "lib",
+"id": "cinematic-slam-big",
+"t": 0.05,
+"gain": 0.55
+},
+{
+"type": "lib",
+"id": "oc-WEAPKnif_KnifeScrape_OS_01",
+"t": 0.3,
+"gain": 0.6
+},
+{
+"type": "lib",
+"id": "bsb-ecg-60bpm",
+"t": 6.043,
+"gain": 0.35,
+"dur": 8.978
+},
+{
+"type": "lib",
+"id": "whoosh-fast-hard",
+"t": 14.971,
+"gain": 0.8
+},
+{
+"type": "lib",
+"id": "shimmer-long-bright",
+"t": 15.421,
+"gain": 0.5
+},
+{
+"type": "lib",
+"id": "notification-success-sparkle",
+"t": 18.4,
+"gain": 0.45
+},
+{
+"type": "lib",
+"id": "shimmer-long-soft",
+"t": 21.872,
+"gain": 0.55
+},
+{
+"type": "lib",
+"id": "shimmer-long-soft",
+"t": 83.127,
+"gain": 0.55
+},
+{
+"type": "lib",
+"id": "pop-large-bubble",
+"t": 25.757,
+"gain": 0.6
+},
+{
+"type": "lib",
+"id": "notification-alert-clear",
+"t": 39.325,
+"gain": 0.55
+},
+{
+"type": "lib",
+"id": "oc-DOORGlas_GlassDoorOpen_OS_01",
+"t": 52.217,
+"gain": 0.55
+},
+{
+"type": "lib",
+"id": "bsb-door-creak-close",
+"t": 63.766,
+"gain": 0.55
+},
+{
+"type": "lib",
+"id": "digital-corrupt",
+"t": 72.927,
+"gain": 0.6
+},
+{
+"type": "lib",
+"id": "oc-WEAPKnif_KnifeScrape_OS_01",
+"t": 76.543,
+"gain": 0.8
+},
+{
+"type": "lib",
+"id": "cinematic-slam-big",
+"t": 80.497,
+"gain": 0.8
+},
+{
+"type": "lib",
+"id": "bsb-ecg-flatline",
+"t": 80.977,
+"gain": 0.3,
+"dur": 1.6
+},
+{
+"type": "lib",
+"id": "digital-breach",
+"t": 83.027,
+"gain": 0.55
+},
+{
+"type": "lib",
+"id": "whoosh-fast-medium",
+"t": 92.534,
+"gain": 0.8
+},
+{
+"type": "lib",
+"id": "whoosh-fast-soft",
+"t": 94.435,
+"gain": 0.7
+},
+{
+"type": "lib",
+"id": "impact-heavy-firm",
+"t": 94.835,
+"gain": 0.8
+},
+{
+"type": "lib",
+"id": "notification-error-clear",
+"t": 90.749,
+"gain": 0.55
+},
+{
+"type": "lib",
+"id": "faller-1s-soft",
+"t": 99.823,
+"gain": 0.5
+},
+{
+"type": "lib",
+"id": "faller-1s-soft",
+"t": 100.623,
+"gain": 0.5
+},
+{
+"type": "lib",
+"id": "faller-1s-soft",
+"t": 101.423,
+"gain": 0.5
+},
+{
+"type": "lib",
+"id": "sting-playful-long",
+"t": 102.823,
+"gain": 0.6
+},
+{
+"type": "lib",
+"id": "pop-medium-bubble",
+"t": 103.323,
+"gain": 0.6
+}
+]

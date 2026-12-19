@@ -120,3 +120,10 @@ Steam Workshop «Mita's Apartment 【MiSide】» id 3746167196 (6 скриншо
   Бобик wbE4t8VFSrBo7A3bdL4W, Желе 3DP0tobnB9Bdh4IS9v70 (stability 0). Мита — проба 4 вариантов: Qwen как есть / Elena Tymanova / Lulu / Aerisita
   (`s2/vo/probe/`). Голос актрисы игры не клонируем — делаем похожий (милая, игривая, с хитринкой).
   Замечания распознавания: Elena и Aerisita смазывают «игрок» (слышно «друг»), Lulu глотает «Ты» в m3.
+
+## С2-1 сборка v1 (2026-12-19)
+Пользователь: «пока с А озвучь и дай первую серию». Голос Миты А = ElevenLabs lPkXnOVLAntdL9rlwtDt («Mita-like», Voice Design по описанию, не клон).
+Конвейер: `s2/vo/ep1-lines.json` (текст, ударения +, теги v3) → `s2/vo/ep1.py` (нар/курьер/Мита — TTS v3; Бобик/Желе — Qwen `qwen-ep1/` → STS) →
+`~/.venvs/qwentts/bin/python projects/popal/s2/build-ep1.py` (обрезка, тайминг, слова, рот, звук: OST + эффекты → public/s2ep1-mix.wav) →
+`npx remotion render S2Ep1-720 ../render/s2-ep1-v1-720.mp4`. Сцены — `Board1.tsx` P(n, T, mo, k), обёртка `S2Ep1.tsx` (камера, вспышки, субтитры).
+Маты в репликах Бобика (бл*, с*ка) — в духе с.1, в субтитрах со звёздочкой. Длина 1:48.
