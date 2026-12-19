@@ -6,7 +6,8 @@ import { Person, POSES } from '../chars/Person';
 import { Slime, ChibiSlime } from '../chars/Cast';
 import { Glow } from '../bg/Bg';
 import { Mita } from './Mita';
-import { MsCloset, MsCorridor, MsTopDown, Hospital } from './Rooms';
+import { MsTopDown } from './Rooms';
+import { Corridor2 as MsCorridor, Hospital2 as Hospital, Closet2 as MsCloset, DFx, Fg } from './Detail';
 import { MsLiving, MsKitchen, MsPink } from './Rooms2';
 
 const T = 2.2; // момент анимации для статичного кадра
@@ -35,23 +36,23 @@ const P: React.FC<{ n: number }> = ({ n }) => {
     case 5: return <Frame><Hearts /><Mita x={400} y={2640} s={2.85} t={T} pose="wave" expr="cute" mouth={.6} />
       <Person x={900} y={2230} s={1.55} t={T} expr="smug" blush={1} eye={[-.9, -.2]} /></Frame>;
     case 6: return <Frame><MsLiving t={T} /><Mita x={280} y={1380} s={.72} t={T} pose="down" expr="cute" look={[.8, 0]} />
-      <Person x={640} y={1800} s={1.12} t={T} expr="happy" blush={.7} pose={POSES.shrug} hat={<Slime x={0} y={0} s={.5} t={T} look={[-1, 0]} mouth={.6} />} /></Frame>;
+      <Person x={640} y={1800} s={1.12} t={T} expr="happy" blush={.7} pose={POSES.shrug} hat={<Slime x={0} y={0} s={.5} t={T} look={[-1, 0]} mouth={.6} />} /><DFx /><Fg kind="leafR" t={T} /></Frame>;
     case 7: return <Frame><MsPink t={T} /><Mita x={690} y={1640} s={1.0} t={T} pose="beckon" expr="cute" mouth={.5} look={[-.8, 0]} />
-      <Person x={290} y={1780} s={1.1} t={T} expr="smug" blush={1} eye={[.9, -.1]} /></Frame>;
+      <Person x={290} y={1780} s={1.1} t={T} expr="smug" blush={1} eye={[.9, -.1]} /><DFx /><Fg kind="curtainR" t={T} c="#ffc0d4" /></Frame>;
     case 8: return <><Frame><Hearts />
       <rect x={140} y={300} width={800} height={1000} rx={40} fill="#fff" opacity={.92} />
       {Array.from({ length: 12 }, (_, i) => <g key={i}><rect x={190 + (i % 3) * 240} y={420 + Math.floor(i / 3) * 210} width={200} height={170} rx={24} fill={['#ff9ac0', '#9ad0ff', '#ffd27a', '#a8e0a0'][i % 4]} />
         <text x={290 + (i % 3) * 240} y={520 + Math.floor(i / 3) * 210} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={56} fill="#fff">{['▦', '♠', '◆', '★'][i % 4]}</text></g>)}
       <Person x={300} y={2150} s={1.6} t={T} expr="deadpan" eye={[.6, -.4]} /></Frame><Lbl text="МИНИ-ИГРЫ: 48 УРОВНЕЙ" col="#ff5a9a" /></>;
     case 9: return <Frame><MsKitchen t={T}><Mita x={330} y={1640} s={1.0} t={T} pose="pray" expr="happy" mouth={.5} />
-      <Person x={760} y={1740} s={1.08} t={T} expr="smug" blush={.8} eye={[-.9, 0]} /></MsKitchen>
+      <Person x={760} y={1740} s={1.08} t={T} expr="smug" blush={.8} eye={[-.9, 0]} /></MsKitchen><DFx /><Fg kind="lampTR" t={T} c="#7a7f88" />
       <g transform="translate(540,1560)"><ellipse cx={0} cy={0} rx={110} ry={34} fill="#fff" /><ellipse cx={0} cy={-6} rx={92} ry={24} fill="#e8803a" /><path d="M-20,-40 q10,-30 0,-60 M20,-40 q10,-30 0,-60" stroke="#fff" strokeWidth={6} fill="none" opacity={.6} /></g></Frame>;
     case 10: return <><Frame><MsKitchen t={T} fridgeOpen={1}><Mita x={880} y={1500} s={.8} t={T} pose="behind" expr="creepy" />
       <Person x={600} y={1760} s={1.12} t={T} expr="shock" sweat={1} pose={POSES.armsUp} eye={[-.9, -.3]} /></MsKitchen></Frame><Lbl text="КАРТРИДЖИ: ИГРОК 1, 2, 3…" col="#8ae0ff" /></>;
-    case 11: return <Frame><MsPink t={T} /><Mita x={540} y={3020} s={3.4} t={T} pose="beckon" expr="happy" mouth={.7} /></Frame>;
+    case 11: return <Frame><MsPink t={T} /><Mita x={540} y={3020} s={3.4} t={T} pose="beckon" expr="happy" mouth={.7} /><DFx /><Fg kind="plushBR" t={T} c="#ffe0ea" o={.8} /></Frame>;
     case 12: return <><Frame><MsCloset t={T} /><Person x={360} y={1780} s={1.15} t={T} expr="smug" blush={1} eye={[.9, 0]} /></Frame><Lbl text="40 МИНУТ СПУСТЯ" /></>;
     case 13: return <Frame><MsPink t={T} night={1} /><Person x={640} y={1120} s={.46} t={T} rot={-90} expr="happy" lid={1} noBlink shadow={false} />
-      <Mita x={440} y={1660} s={1.02} t={T} pose="pray" expr="cute" mouth={.3} look={[.9, .5]} /></Frame>;
+      <Mita x={440} y={1660} s={1.02} t={T} pose="pray" expr="cute" mouth={.3} look={[.9, .5]} /><DFx /><Fg kind="curtainL" t={T} c="#1a1a3a" o={.45} /></Frame>;
     case 14: return <Frame><MsCorridor t={T} red={1} /><Mita x={600} y={2280} s={1.75} t={T} pose="reach" expr="crazy" />
       <Person x={230} y={1880} s={1.05} t={T} expr="scared" sweat={1} pose={POSES.cover} eye={[.9, -.2]} /></Frame>;
     case 15: return <AbsoluteFill style={{ background: '#000' }}><SysWindow t={9} t0={0} title="СМЕРТИ: 1" sub="Сохранение загружено…" y={760} col="#ff5a7a" /></AbsoluteFill>;

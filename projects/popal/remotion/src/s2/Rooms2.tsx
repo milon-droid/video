@@ -3,6 +3,7 @@
 // солнечные лучи из окна с пылинками, мягкие тени под мебелью, затемнение углов (AO), мелкий реквизит, виньетка.
 import React from 'react';
 import { Glow, Motes } from '../bg/Bg';
+import { DFx, Mood, Garland, Poster, Stickies, Calendar, Plush, Pad, Cart, Shaft } from './Detail';
 
 const L = (a: number, b: number, k: number) => a + (b - a) * k;
 // задняя стена
@@ -150,6 +151,15 @@ export const MsPink: React.FC<{ t: number; night?: number }> = ({ t, night = 0 }
   <Rug cx={540} cy={1540} rx={380} ry={120} c={['#ff9ab8', '#fff', '#ffc0d4']} />
   <Shadow cx={860} cy={1460} rx={90} ry={22} o={.3} /><g transform="translate(860,1420)"><ellipse cx={0} cy={0} rx={80} ry={36} fill="#ffb8cc" /><rect x={-80} y={-50} width={160} height={50} fill="#ffb8cc" /><ellipse cx={0} cy={-50} rx={80} ry={32} fill="#ffd0de" /><path d="M-60,-50 Q0,-36 60,-50" stroke="#ff9ab8" strokeWidth={3} fill="none" /></g>
   <g transform="translate(220,1700) rotate(-12)"><ellipse cx={0} cy={0} rx={34} ry={16} fill="#fff" /><ellipse cx={0} cy={-4} rx={26} ry={9} fill="#ffb8cc" /></g><g transform="translate(270,1718) rotate(6)"><ellipse cx={0} cy={0} rx={34} ry={16} fill="#fff" /><ellipse cx={0} cy={-4} rx={26} ry={9} fill="#ffb8cc" /></g>
+    {/* v4 детали: гирлянда, постеры, стикеры, календарь, игрушки на кровати, геймпад и картриджи на ковре */}
+  <DFx /><Garland x0={130} y0={540} x1={950} y1={540} sag={34} n={18} t={t} />
+  <Poster x={135} y={640} w={120} h={150} kind="cat" rot={-4} /><Poster x={150} y={810} w={100} h={120} kind="idol" bg="#e8e4ff" rot={3} />
+  <Stickies x={430} y={930} n={4} seed={2} /><Calendar x={850} y={700} s={.9} />
+  <Plush x={680} y={1090} s={.55} kind="cat" c="#ffe0ea" rot={-8} /><Plush x={800} y={1080} s={.5} kind="bunny" c="#fff" rot={6} />
+  <Plush x={950} y={1380} s={.62} kind="bear" c="#d8a070" rot={-4} />
+  <Pad x={430} y={1590} s={1} rot={-14} c="#ff9ab8" cable={[540, 1130]} /><Cart x={650} y={1600} rot={22} /><Cart x={700} y={1625} rot={-12} c="#5a4a6a" /><Cart x={600} y={1650} rot={70} c="#3a4a5a" face={false} />
+  <Shaft from={[[60, 650], [200, 620]]} to={[[760, 1700], [420, 1760]]} id="pkSh" />
+  <Mood id="pkM" wx={300} wy={1000} />
   {night > 0 && <><rect width={1080} height={1920} fill="#1a1450" opacity={night * .6} style={{ mixBlendMode: 'multiply' }} /><Glow x={160} y={900} r={420} c="#6a7aff" o={night * .25} id="r2pN" /><Glow x={392} y={1040} r={140} c="#ffd0a0" o={night * .5} id="r2pN2" /></>}
   <Vig />
 </g>);
@@ -184,6 +194,14 @@ export const MsLiving: React.FC<{ t: number; night?: number }> = ({ t, night = 0
   <g transform="translate(-60,1340)"><rect x={0} y={0} width={360} height={150} rx={46} fill="#f8f4ee" /><rect x={-20} y={110} width={400} height={170} rx={46} fill="#efe8dc" />
     <path d="M30,150 Q180,130 340,150" stroke="#e0d6c6" strokeWidth={6} fill="none" /><rect x={40} y={30} width={110} height={96} rx={24} fill="#a8d070" transform="rotate(-8 95 78)" /><rect x={170} y={40} width={100} height={86} rx={22} fill="#fff" transform="rotate(6 220 83)" stroke="#f0e0d0" strokeWidth={3} />
     <rect x={-10} y={270} width={24} height={40} fill="#c89a6a" /><rect x={340} y={270} width={24} height={40} fill="#c89a6a" /></g>
+    {/* v4 детали: консоль с огоньками, стопка картриджей, геймпад с проводом, игрушка на диване, календарь, постер, луч из окна */}
+  <DFx /><Poster x={850} y={600} w={100} h={130} kind="game" bg="#fff6e0" rot={3} /><Calendar x={300} y={790} s={.8} />
+  <g>{[0, 1, 2, 3].map(i => <Cart key={i} x={640 + (i % 2) * 6} y={1020 - i * 26} s={.7} rot={i % 2 ? 4 : -3} c={['#4a4a5a', '#6a3a4a', '#3a4a6a', '#4a5a4a'][i]} face={i === 3} />)}</g>
+  <circle cx={490} cy={1037} r={4} fill="#4aff8a" /><circle cx={500} cy={1037} r={4} fill="#ff5a5a" />
+  <Pad x={600} y={1328} s={.9} rot={10} c="#2a2c34" cable={[440, 1030]} />
+  <Plush x={160} y={1460} s={.6} kind="cat" c="#ffd0a0" rot={-10} />
+  <Shaft from={[[40, 700], [180, 660]]} to={[[820, 1640], [420, 1720]]} id="lvSh" />
+  <Mood id="lvM" top="#3a2010" wx={300} wy={1000} />
   {night > 0 && <><rect width={1080} height={1920} fill="#141a48" opacity={night * .62} style={{ mixBlendMode: 'multiply' }} /><Glow x={540} y={930} r={260} c="#6a8aff" o={night * .35} id="r2lTv" /></>}
   <Vig />
 </g>);
@@ -222,6 +240,12 @@ export const MsKitchen: React.FC<{ t: number; fridgeOpen?: number; children?: Re
       <Glow x={115} y={380} r={220} c="#cfe8ff" o={.65} id="r2fr" />
       <path d={`M222,206 L${222 + 170 * fridgeOpen},180 L${222 + 170 * fridgeOpen},590 L222,552 Z`} fill="#4ab8a8" /></g>}
   </g>
+    {/* v4: полка со специями с подписями, рейлинг с поварёшками, календарь-рецепт, травы на подоконнике */}
+  <DFx /><rect x={600} y={846} width={230} height={8} fill="#c89a6a" />
+  {['СОЛЬ', 'САХАР', 'ЧАЙ', 'КОФЕ'].map((n, i) => <g key={i}><rect x={606 + i * 56} y={800} width={44} height={46} rx={6} fill="#fff" opacity={.9} /><rect x={606 + i * 56} y={794} width={44} height={10} rx={3} fill={['#ff8ab0', '#8ad0ff', '#7ac080', '#c89a6a'][i]} /><text x={628 + i * 56} y={830} textAnchor="middle" fontSize={11} fontFamily="Inter" fontWeight={700} fill="#5a3a3a">{n}</text></g>)}
+  <rect x={470} y={900} width={130} height={6} rx={3} fill="#9aa0a8" />{[0, 1, 2, 3].map(i => <g key={i}><path d={`M${484 + i * 32},906 l0,${40 + (i % 2) * 20}`} stroke="#9aa0a8" strokeWidth={4} /><ellipse cx={484 + i * 32} cy={950 + (i % 2) * 20} rx={9} ry={6} fill={i % 2 ? '#c89a6a' : '#b8bec8'} /></g>)}
+  <Calendar x={860} y={620} s={.8} />
+  {[320, 350, 380].map((x, i) => <g key={i}><rect x={x - 12} y={804} width={24} height={20} rx={4} fill="#e8906a" /><path d={`M${x},806 q-14,-22 -4,-36 M${x},806 q12,-20 6,-34 M${x},806 l0,-30`} stroke="#4a9a4a" strokeWidth={5} fill="none" /></g>)}
   {/* лампа над столом */}
   <path d="M560,140 L560,420" stroke="#555" strokeWidth={4} /><path d="M470,420 L650,420 L610,350 L510,350 Z" fill="#7a7f88" /><path d="M470,420 L650,420" stroke="#5a5f68" strokeWidth={5} />
   <Glow x={560} y={450} r={200} c="#fff0c8" o={.55} id="r2kL" /><path d="M480,420 L640,420 L840,1500 L280,1500 Z" fill="#fff6d8" opacity={.07} />
@@ -231,5 +255,14 @@ export const MsKitchen: React.FC<{ t: number; fridgeOpen?: number; children?: Re
   <path d="M-40,1470 L1120,1470 L1120,1920 L-40,1920 Z" fill="#f6b8c8" /><path d="M-40,1470 L1120,1470" stroke="#ffd8e2" strokeWidth={12} />
   {Array.from({ length: 24 }, (_, i) => <circle key={i} cx={(i * 97) % 1100} cy={1520 + ((i * 53) % 360)} r={7} fill="#fff" opacity={.55} />)}
   <path d="M-40,1478 Q60,1500 160,1478 Q260,1500 360,1478 Q460,1500 560,1478 Q660,1500 760,1478 Q860,1500 960,1478 Q1060,1500 1120,1478" stroke="#ff9ab8" strokeWidth={6} fill="none" />
+    {/* v4: стол «ломится»: хлеб, салат, чайник, чашки, варенье с подписью, свечи, салфетки */}
+  <g transform="translate(170,1540)"><ellipse cx={0} cy={14} rx={110} ry={26} fill="#000" opacity={.12} /><path d="M-90,0 Q-90,-50 0,-56 Q90,-50 90,0 Q0,24 -90,0 Z" fill="#d8904a" />{[-50, -10, 30, 70].map((x, i) => <path key={i} d={`M${x},-46 l-14,30`} stroke="#a8602a" strokeWidth={5} />)}</g>
+  <g transform="translate(330,1600)"><ellipse cx={0} cy={0} rx={80} ry={24} fill="#fff" /><ellipse cx={0} cy={-8} rx={66} ry={16} fill="#7ac060" /><circle cx={-20} cy={-14} r={9} fill="#ff5a4a" /><circle cx={16} cy={-12} r={8} fill="#ff5a4a" /><circle cx={0} cy={-20} r={7} fill="#ffd84a" /></g>
+  <g transform="translate(830,1540)"><ellipse cx={0} cy={10} rx={80} ry={18} fill="#000" opacity={.12} /><path d="M-60,0 Q-70,-90 0,-96 Q70,-90 60,0 Z" fill="#fff" /><path d="M-60,-40 Q0,-56 60,-40" stroke="#ff9ab8" strokeWidth={8} fill="none" /><path d="M58,-56 Q100,-70 96,-20" stroke="#fff" strokeWidth={12} fill="none" /><ellipse cx={0} cy={-100} rx={18} ry={8} fill="#ff9ab8" /><circle cx={0} cy={-110} r={8} fill="#ff9ab8" /></g>
+  {[[700, 1640], [960, 1620]].map(([x, y], i) => <g key={i} transform={`translate(${x},${y})`}><ellipse cx={0} cy={6} rx={44} ry={12} fill="#fff" /><path d="M-26,0 L26,0 L22,-46 L-22,-46 Z" fill="#fff" /><ellipse cx={0} cy={-46} rx={22} ry={7} fill="#a85a2a" /><path d="M24,-36 q20,0 16,20" stroke="#fff" strokeWidth={6} fill="none" /><path d="M-6,-60 q8,-16 0,-32" stroke="#fff" strokeWidth={4} fill="none" opacity={.5} /></g>)}
+  <g transform="translate(990,1500)"><rect x={-30} y={-60} width={60} height={64} rx={10} fill="#c8283a" opacity={.85} /><rect x={-34} y={-72} width={68} height={16} rx={4} fill="#fff" /><path d="M-34,-64 l10,8 l10,-8 l10,8 l10,-8 l10,8 l10,-8" stroke="#ff5a7a" strokeWidth={3} fill="none" /><rect x={-24} y={-40} width={48} height={24} fill="#fff" /><text x={0} y={-23} textAnchor="middle" fontSize={11} fontFamily="Inter" fontWeight={700} fill="#c8283a">ВАРЕНЬЕ</text></g>
+  {[60, 1020].map((x, i) => <g key={i}><rect x={x - 10} y={1420} width={20} height={70} fill="#fff8e8" /><path d={`M${x},1420 q-8,-16 0,-30 q8,14 0,30`} fill="#ffcf4a" /><Glow x={x} y={1400} r={80} c="#ffcf8a" o={.5} id={`kc${i}`} /></g>)}
+  <path d="M440,1700 L540,1680 L600,1740 L500,1760 Z" fill="#fff" opacity={.9} /><path d="M450,1702 L590,1736" stroke="#ff9ab8" strokeWidth={3} />
+  <Mood id="ktM" top="#3a1a10" wx={560} wy={600} wr={600} />
   <Vig />
 </g>);
