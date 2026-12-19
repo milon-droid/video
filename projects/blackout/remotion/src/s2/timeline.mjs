@@ -117,7 +117,7 @@ export const SPEC = [
   ['title', 4.0, [], [[0, 'unlock', .55], [.35, 'creak', .65], [0, 'hum50', .25, { dur: 1.7 }], [.2, 'hum50', .3, { dur: 1.4, attack: 1.2 }], [1.6, 'powerdown', .55, { dur: 1.1 }], [2.5, 'impact-deep-hard', .5], [2.55, 'cinematic-thunder-big', .25]], { clock: null }],
   ['door', 1.9, [['h2', .2]], [[0, 'breath', .6, { dur: 2.8 }], [.05, 'creak', .25]], { clock: '20:05', net: 0 , dark: 0.55}],
   ['tag', 3.2, [['n0', .1], ['d1', AF('n0', .1)]], [[.3, 'foley-paper-touch', .5], [.35, 'whoosh-fast-soft', .25]], { clock: '20:05', net: 0 , dark: 0.5}],
-  ['gloves', 3.4, [['n0b', .1]], [[0, 'zip', .5], [.15, 'foley-fabric-slide', .35], [.9, 'foley-fabric-touch', .3], [2.85, 'foley-paper-touch', .45]], { clock: '20:05', net: 0 , capTop: 1780, dark: 0.35}], // 2026-12-18: сумка битком (Ex.BagFull), в конце — купон в кармане
+  ['gloves', 3.4, [['n0b', .1]], [[0, 'zip', .5], [.15, 'foley-fabric-slide', .35], [.9, 'foley-fabric-touch', .3], [2.85, 'foley-paper-touch', .45]], { clock: '20:05', net: 0 , capTop: 1780, dark: 0.35}], // 2026-12-18: сумка битком (Ex.BagFull), в конце — купон внутри сумки (2026-12-19: без бокового кармана)
   ['metro', 3.1, [['al1', .1]], [[0, 'train', .6, { dur: 3.6 }], [2.2, 'brake', .8], [2.5, 'impact-heavy-hard', .35]], { clock: '20:03', net: 0, flash: 1 }],
   ['mreact', 1.1, [], [[0, 'brake', .6, { off: .6 }], [.05, 'foley-fabric-slide', .5], [.37, 'click-tap-firm', .4], [.75, 'foley-fabric-touch', .4]], { clock: '20:03', net: 0, flash: 1 }],
   ['mdark', 2.2, [['al2', .15]], [[.05, 'powerdown', .15], [.9, 'murmur', .15, { dur: 1.8 }]], { clock: '20:03', net: 0, flash: 1 , capTop: 1120}],

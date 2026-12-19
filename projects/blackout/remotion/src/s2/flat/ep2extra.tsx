@@ -138,9 +138,9 @@ export const Knoll: React.FC<ShotP> = ({ t }) => {
 
 // ── 2026-12-18 автор: «у Нурса не показана сумка, непонятно, что это сумка; надо больше заполненности — полна одежды и бытовых вещей» —
 //    вид сверху на открытую спортивную сумку: корпус, ручки, ремень, молния; внутри битком одежда, полотенце, щётка с пастой, зарядка,
-//    сверху перчатки; рукав худи и полотенце лезут через край; из бокового кармана торчит посадочный купон — к нему наезд в конце ──
+//    сверху перчатки; рукав худи и полотенце лезут через край; посадочный купон лежит сверху вещей внутри сумки (2026-12-19) — к нему наезд в конце ──
 export const BagFull: React.FC<ShotP> = ({ t, dur }) => { const end = ease(t, dur - 1.0, dur - .15); const z = lerp(1.12 + .08 * ease(t, 0, dur - 1), 2.1, end);
-  const TK: [number, number] = [860, 1420]; const cx = lerp(540, TK[0] - 60, end), cy = lerp(1000, TK[1] - 20, end);
+  const TK: [number, number] = [690, 900]; const cx = lerp(540, TK[0], end), cy = lerp(1000, TK[1], end); // автор 2026-12-19: билет — в общей сумке, без бокового кармана
   return <AbsoluteFill style={{ background: '#050505' }}><svg viewBox="0 0 1080 1920" width={1080} height={1920}>
     <defs><radialGradient id="bfL" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#fff1d0" stopOpacity=".28" /><stop offset="1" stopColor="#fff1d0" stopOpacity="0" /></radialGradient>
       <linearGradient id="bfBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2e3850" /><stop offset=".6" stopColor="#1c2232" /><stop offset="1" stopColor="#10141e" /></linearGradient>
@@ -151,9 +151,6 @@ export const BagFull: React.FC<ShotP> = ({ t, dur }) => { const end = ease(t, du
       {/* тень и корпус сумки: раздутые бока */}<ellipse cx={560} cy={1040} rx={560} ry={560} fill="#000" opacity={.45} style={{ filter: 'blur(30px)' }} />
       <path d="M40,1000 Q20,560 540,510 Q1060,560 1040,1000 Q1060,1450 540,1500 Q20,1450 40,1000Z" fill="url(#bfBody)" />
       <path d="M90,760 Q300,640 520,690 M580,1360 Q800,1400 990,1260 M70,1100 Q120,1300 300,1400" stroke="#3a4560" strokeWidth={10} fill="none" opacity={.8} />
-      {/* боковой карман с купоном */}<path d="M720,1300 Q900,1250 1000,1330 Q990,1470 850,1490 Q740,1480 720,1300Z" fill="#232a3c" stroke="#0e1118" strokeWidth={5} /><path d="M728,1320 Q880,1270 990,1345" stroke="#c8c8d0" strokeWidth={8} strokeDasharray="6 6" fill="none" />
-      <g transform={`translate(${TK[0]},${TK[1] - 60}) rotate(-8) scale(.45)`}><Ticket /></g>
-      <path d="M720,1360 Q880,1320 1000,1390 Q990,1470 850,1490 Q740,1480 720,1360Z" fill="#232a3c" />
       <rect x={300} y={1400} width={170} height={48} rx={10} fill="#d0442a" /><text x={385} y={1434} textAnchor="middle" fontFamily="Unb" fontWeight={900} fontSize={26} fill="#2a0e08">BOX</text>
       {/* ручки */}<path d="M310,620 Q540,330 770,620" stroke="#0d1017" strokeWidth={40} fill="none" strokeLinecap="round" /><path d="M310,620 Q540,350 770,620" stroke="#2a3248" strokeWidth={8} fill="none" opacity={.6} />
       {/* нутро, набитое до отказа — 2026-12-18 автор: вещи из прошлой версии (детальные паспорт, удостоверение, деньги…), в одном масштабе KN_K */}
@@ -162,7 +159,8 @@ export const BagFull: React.FC<ShotP> = ({ t, dur }) => { const end = ease(t, du
           ['sn', 600, 1430, 3, <><g transform="translate(-62,0) rotate(-4)"><Sneaker /></g><g transform="translate(62,10) rotate(6)"><Sneaker m={-1} /></g></>],
           ['wr', 240, 1000, 20, <Wraps />], ['gl', 640, 1150, -10, <Gloves2 />], ['md', 840, 1060, 14, <Medal />],
           ['pp', 370, 1080, -12, <Passport />], ['id', 735, 990, 9, <IdCard />], ['cs', 520, 1010, 5, <Cash />], ['pb', 380, 1330, -10, <PowerBank k={1} />], ['ky', 250, 1180, 18, <Keys />]] as [string, number, number, number, React.ReactNode][])
-          .map(([id, x, y, r, node]) => <g key={id} transform={`translate(${x},${y}) rotate(${r}) scale(${ksc(id)})`} filter="url(#bfSh)">{node}</g>)}</g>
+          .map(([id, x, y, r, node]) => <g key={id} transform={`translate(${x},${y}) rotate(${r}) scale(${ksc(id)})`} filter="url(#bfSh)">{node}</g>)}
+        <g transform={`translate(${TK[0]},${TK[1]}) rotate(-8) scale(${ksc('tk')})`} filter="url(#bfSh)"><Ticket /></g></g>
       {/* губы молнии, раскрытые */}{[-1, 1].map(d => <path key={d} d={`M110,1000 Q540,${1000 + d * 700} 970,1000`} stroke="#c8c8d0" strokeWidth={14} strokeDasharray="8 8" fill="none" />)}
       <g transform="translate(970,1000) rotate(-20)"><rect x={-12} y={-20} width={70} height={40} rx={10} fill="#b8bcc4" /><rect x={50} y={-10} width={40} height={20} rx={6} fill="#d0442a" /></g>
       <ellipse cx={540} cy={1000} rx={600} ry={560} fill="url(#bfL)" />
