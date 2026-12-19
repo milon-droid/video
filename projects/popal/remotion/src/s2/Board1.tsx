@@ -6,7 +6,8 @@ import { Person, POSES } from '../chars/Person';
 import { Slime, ChibiSlime } from '../chars/Cast';
 import { Glow } from '../bg/Bg';
 import { Mita } from './Mita';
-import { MsLiving, MsKitchen, MsPink, MsCloset, MsCorridor, MsTopDown, Hospital } from './Rooms';
+import { MsCloset, MsCorridor, MsTopDown, Hospital } from './Rooms';
+import { MsLiving, MsKitchen, MsPink } from './Rooms2';
 
 const T = 2.2; // момент анимации для статичного кадра
 const Lbl: React.FC<{ text: string; col?: string; y?: number }> = ({ text, col = '#ffd23f', y = 150 }) =>
@@ -42,14 +43,14 @@ const P: React.FC<{ n: number }> = ({ n }) => {
       {Array.from({ length: 12 }, (_, i) => <g key={i}><rect x={190 + (i % 3) * 240} y={420 + Math.floor(i / 3) * 210} width={200} height={170} rx={24} fill={['#ff9ac0', '#9ad0ff', '#ffd27a', '#a8e0a0'][i % 4]} />
         <text x={290 + (i % 3) * 240} y={520 + Math.floor(i / 3) * 210} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={56} fill="#fff">{['▦', '♠', '◆', '★'][i % 4]}</text></g>)}
       <Person x={300} y={2150} s={1.6} t={T} expr="deadpan" eye={[.6, -.4]} /></Frame><Lbl text="МИНИ-ИГРЫ: 48 УРОВНЕЙ" col="#ff5a9a" /></>;
-    case 9: return <Frame><MsKitchen t={T} /><Mita x={330} y={1560} s={.98} t={T} pose="pray" expr="happy" mouth={.5} />
-      <Person x={760} y={1720} s={1.08} t={T} expr="smug" blush={.8} eye={[-.9, 0]} />
-      <g transform="translate(540,1600)"><ellipse cx={0} cy={0} rx={110} ry={34} fill="#fff" /><ellipse cx={0} cy={-6} rx={92} ry={24} fill="#e8803a" /><path d="M-20,-40 q10,-30 0,-60 M20,-40 q10,-30 0,-60" stroke="#fff" strokeWidth={6} fill="none" opacity={.6} /></g></Frame>;
-    case 10: return <><Frame><MsKitchen t={T} fridgeOpen={1} /><Mita x={880} y={1420} s={.66} t={T} pose="behind" expr="creepy" />
-      <Person x={560} y={1800} s={1.12} t={T} expr="shock" sweat={1} pose={POSES.armsUp} eye={[-.9, -.3]} /></Frame><Lbl text="КАРТРИДЖИ: ИГРОК 1, 2, 3…" col="#8ae0ff" /></>;
+    case 9: return <Frame><MsKitchen t={T}><Mita x={330} y={1640} s={1.0} t={T} pose="pray" expr="happy" mouth={.5} />
+      <Person x={760} y={1740} s={1.08} t={T} expr="smug" blush={.8} eye={[-.9, 0]} /></MsKitchen>
+      <g transform="translate(540,1560)"><ellipse cx={0} cy={0} rx={110} ry={34} fill="#fff" /><ellipse cx={0} cy={-6} rx={92} ry={24} fill="#e8803a" /><path d="M-20,-40 q10,-30 0,-60 M20,-40 q10,-30 0,-60" stroke="#fff" strokeWidth={6} fill="none" opacity={.6} /></g></Frame>;
+    case 10: return <><Frame><MsKitchen t={T} fridgeOpen={1}><Mita x={880} y={1500} s={.8} t={T} pose="behind" expr="creepy" />
+      <Person x={600} y={1760} s={1.12} t={T} expr="shock" sweat={1} pose={POSES.armsUp} eye={[-.9, -.3]} /></MsKitchen></Frame><Lbl text="КАРТРИДЖИ: ИГРОК 1, 2, 3…" col="#8ae0ff" /></>;
     case 11: return <Frame><MsPink t={T} /><Mita x={540} y={2420} s={2.35} t={T} pose="beckon" expr="happy" mouth={.7} /></Frame>;
     case 12: return <><Frame><MsCloset t={T} /><Person x={360} y={1780} s={1.15} t={T} expr="smug" blush={1} eye={[.9, 0]} /></Frame><Lbl text="40 МИНУТ СПУСТЯ" /></>;
-    case 13: return <Frame><MsPink t={T} night={1} /><Person x={830} y={1250} s={.5} t={T} rot={-90} expr="happy" lid={1} noBlink shadow={false} />
+    case 13: return <Frame><MsPink t={T} night={1} /><Person x={640} y={1120} s={.46} t={T} rot={-90} expr="happy" lid={1} noBlink shadow={false} />
       <Mita x={440} y={1660} s={1.02} t={T} pose="pray" expr="cute" mouth={.3} look={[.9, .5]} /></Frame>;
     case 14: return <Frame><MsCorridor t={T} red={1} /><Mita x={600} y={2280} s={1.75} t={T} pose="reach" expr="crazy" />
       <Person x={230} y={1880} s={1.05} t={T} expr="scared" sweat={1} pose={POSES.cover} eye={[.9, -.2]} /></Frame>;
