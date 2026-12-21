@@ -26,6 +26,7 @@ for j in "$P"/sfx*.json "$P"/audio/sfx*.json; do [ -f "$j" ] || continue
 for c in "$P"/src/ep*.html; do [ -f "$c" ] && run "scene-audit $(basename "$c")" node "$R/tools/scene-audit.cjs" "$c"; done
 if [ -d "$P/remotion/scripts" ]; then ( cd "$P/remotion"
   [ -f scripts/commentcheck.mjs ] && run "commentcheck (код после //)" node scripts/commentcheck.mjs
+  [ -f scripts/posecheck.mjs ] && run "posecheck (руки в боки, злая грусть)" node scripts/posecheck.mjs
   [ -f scripts/handcheck.mjs ] && run "handcheck (риг рук)" node scripts/handcheck.mjs
   [ -f scripts/crowdcheck.mjs ] && run "crowdcheck (массовка разная, руки фона)" node scripts/crowdcheck.mjs
   [ -f scripts/lookcheck.mjs ] && run "lookcheck (герои не похожи друг на друга)" node scripts/lookcheck.mjs

@@ -1,0 +1,25 @@
+# Карта «Блэкаута» (читать вместо кода; актуально на 2026-12-21)
+Правила — `pravila.md`, канон — `canon.md`, статус серии 2 — конец `ep2.md`. Код — `remotion/src/`.
+
+| Что | Где |
+|---|---|
+| Планы, реплики, звуки, часы с.2 | `s2/timeline.mjs` (SPEC → SHOTS, VO, CAPS, CUES) |
+| Какой план каким компонентом | `s2/S2.tsx`, объект `MAP` |
+| Высота субтитров | `s2/cap-place.json` (реплика#строка → top) |
+| Герои: облик, лицо, тело | `s1/rig.tsx` — `LOOKS`, `Face`, `Person`; грусть: `bs={{brow:-4, browR:36}}` |
+| Руки | `s1/arm.tsx`; рука вниз — не задавать `arms` или кисть [±118, 505] |
+| Перспектива: улица, машины, герои в мире | `s2/kit.tsx` (`P`, `InWorld`), `s2/flat/persp.tsx` (`World2`, `W3`, `Q`, `car`) |
+| Свет: контур с нужной стороны, ореол, ночь вокруг пятна, тень от источника | `s2/flat/p4v42.tsx` — `Rim`, `Glow`, `Night`, `Shade`, `Far` |
+| Ч.1 дом, сумка, подъезд | `s2/flat/open, kitchen, stairs, stairwell, bag` |
+| Ч.2 улица, автобус | `s2/flat/v24.tsx`, `street2.tsx` |
+| Ч.3 города (эталон детализации) | `s2/flat/cities3.tsx`, `kzcities.tsx`, `toy3.tsx` |
+| Ч.4 карта, переход, такси, пробка | `s2/flat/mapzoom.tsx`, `v24.tsx` (`CrossV2`, `TaxiV2`), `persp.tsx` (`DriverCU`, `Taxi24`) |
+| Ч.4 финал на Назарбаева | `s2/flat/p4v42.tsx`; кабина `Shots.tsx` `Cab3`; CTA `case.tsx` `Case02` |
+
+Старт в новом контейнере: `cd remotion && npm ci && bash scripts/sync-engine.sh` (без него нет шрифтов → рендер падает);
+`bash tools/get-sfx.sh`, `bash projects/blackout/get-music.sh`.
+Лист кадров: `SCALE=.3 node scripts/sheet.mjs S2-mute out.jpg 134.9 136.5` (секунды серии; параллельно — разные `SHEET_DIR`).
+Часть с.2: `FROM=<план> TO=<план> NAME=p4 V=42 bash projects/blackout/remotion/scripts/build-s2-cities.sh`.
+
+Вклейка перерисованного плана (кадры A–B ролика, `fz.mp4` — рендер куска через `--frames`; `overlay` не использовать, он молча не срабатывал):
+`ffmpeg -i mute.mp4 -i fz.mp4 -i ролик.mp4 -filter_complex "[0:v]split[a][b];[a]trim=end_frame=A,setpts=PTS-STARTPTS,format=yuv420p,setsar=1[x];[1:v]setpts=PTS-STARTPTS,format=yuv420p,setsar=1[y];[b]trim=start_frame=B+1,setpts=PTS-STARTPTS,format=yuv420p,setsar=1[z];[x][y][z]concat=n=3:v=1,fps=30,eq=gamma=1.34:contrast=1.07:saturation=1.05,format=yuv420p[v]" -map "[v]" -map 2:a -c:a copy out.mp4`

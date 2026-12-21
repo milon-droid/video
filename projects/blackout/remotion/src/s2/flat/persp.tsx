@@ -321,7 +321,7 @@ export const Taxi24: React.FC<ShotP> = ({ t, T }) => { const dt1 = vo('dt1', T, 
 
 // ── ЛОКАЦИЯ 3: Назарбаева выше Толе би — сталинки, старые карагачи, 2+2 полосы без раскопа, редкие машины.
 // «runner»: наши на ближнем тротуаре слышат плач; девочка 6–7 лет — маленькая, на ДАЛЬНЕЙ стороне, у ствола, светит луной/телефонами
-export const W3: React.FC<{ c: Cam; t: number; extra: (Item | null)[] }> = ({ c, t, extra }) => <World2 c={c} t={t} extra={extra} pit={false} stalin tlight={false} wires={false} cross={[9000, 10600]} zebra={[3600, 4000]} />;
+export const W3: React.FC<{ c: Cam; t: number; extra: (Item | null)[]; zebra?: [number, number] }> = ({ c, t, extra, zebra = [3600, 4000] }) => <World2 c={c} t={t} extra={extra} pit={false} stalin tlight={false} wires={false} cross={[9000, 10600]} zebra={zebra} />;
 export const cars3 = (c: Cam, t: number, z0: number): (Item | null)[] => [[-875, 1], [875, 0], [-525, 1], [525, 0]].flatMap(([X, fr], li) => Array.from({ length: 4 }, (_, j) => { const Z = z0 + li * 1300 + j * 3800 + r(li + j * 9) * 800; return car(c, X, Z, 50 + li * 10 + j, t, !!fr); }));
 export const Runner24: React.FC<ShotP> = ({ t, T }) => { const b6 = vo('b6', T, t); const go = ease(t, b6 + .5, b6 + 1.6); const kidEnd = b6 - .15;
   // v24b: сначала длинным фокусом — девочка одна на той стороне (маленькая, но в центре и в свете), отъезд — спины наших на переднем плане

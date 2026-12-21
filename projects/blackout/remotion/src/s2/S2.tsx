@@ -33,7 +33,7 @@ import * as Tb2 from './flat/tolebi2'
 import { MapZoom } from './flat/mapzoom';
 import { BoxProbe } from '../qa/BoxProbe';
 import CAP_PLACE from './cap-place.json'; // высоты субтитров по замеру кадров (scripts/capplace.mjs)
-import * as Nz from './flat/naz38';
+import * as N4 from './flat/p4v42';
 const ROUTE_K: Record<string, [number, number]> = { worry: [.03, .07], avenue: [.12, .2], cross: [.21, .25], cars: [.3, .4], rob: [.95, .97] };
 const MAP0: Record<string, React.FC<any>> = {
   hook: D.HookR, lie: A.Watch2, bundle: G.BundleIns, prep: G.Prep, calm: G.Calm, grab: G.Grab, know: G.Know, hint: E.Hint, ping: A.Ping, duck: F.AbayDuck, dogs: F.AbayDogs, cats: E.Cats, runner: E.Runner, shop: E.Shop, cradle: E.Cradle, tour: E.Tour, trolley: E.Trolley, term: E.Term, tea: E.Tea, melon: E.Melon, traffic: F.AbayTraffic, kok: D.Kok, facade2: D.Facade2, signal: D.Signal, taxiIn: D.TaxiIn, lights: D.Lights, title: A.Title2, tag: E.Tag7, gulp: A.Gulp, metro: A.Metro, tunnel: A.Tunnel, escal: A.Escal, alikK: A.AlikK, sad: A.Sad, phone: A.PhoneShot, decide: A.Decide, watch: A.Watch2,
@@ -47,7 +47,7 @@ const MAP: Record<string, React.FC<any>> = { ...MAP0,
   // 2026-12-15 v15: новое начало серии (нарезка → стук → дверь → Нурсултан), метро/тоннель, кухня-саспенс, подъезд
   cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Ex.BagFull, stars: V.StarsV2, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
   prep: G.CallLog, doubt: Kt.Doubt, think: Kt.Think, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs5, neigh: Sw.Neigh,
-  street: V.BsWide, probA: V.BsWoman, bkA: V.BsHeroB, probB: V.BsGirl, dsB: V.BsHeroD, bus: V.BsBus, alA: V.BsHeroA, busin: V.BusIn, rise: V.BsRise, taxi: Pp.Taxi24, runner: Nz.NazWide, kidcu: Nz.KidCU, react: Nz.React3, kidtalk: Nz.KidTalk, horn: (p: any) => <Nz.KidTalk {...p} horn />, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: V.CrossV2, rob: Fl.Rob3, babu: Fl.Babu3, run: V.RunV2, tolebi: Tb2.Tolebi2, truck: Pp.Truck24, cab: Fl.Cab3, white: Cs.WhiteHL, cta: Cs.Case02, hook: Cs.Hook,
+  street: V.BsWide, probA: V.BsWoman, bkA: V.BsHeroB, probB: V.BsGirl, dsB: V.BsHeroD, bus: V.BsBus, alA: V.BsHeroA, busin: V.BusIn, rise: V.BsRise, taxi: Pp.Taxi24, runner: N4.Wide, kidcu: N4.Kid2, react: N4.React4, kidtalk: N4.Talk4, horn: N4.Horn4, know: N4.Know4, freeze: N4.Freeze4, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: V.CrossV2, rob: Fl.Rob3, babu: Fl.Babu3, run: N4.Run4, tolebi: Tb2.Tolebi2, truck: N4.Truck4, cab: N4.Cab4, white: N4.White4, cta: Cs.Case02, hook: Cs.Hook,
 };
 // v8 (разбор п.27): переходы-фишки на смене места — вспышка (удар/свет) и смаз (рывок камеры), 0,2 с
 // v20b: крупная плашка города сверху (кадры «по всему Казахстану»); ЗАПАД — с рябью

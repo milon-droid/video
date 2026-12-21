@@ -394,13 +394,13 @@ const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string
       <path d="M-98,10 Q-102,-36 -86,-62 L-80,-20 Z M98,10 Q102,-36 86,-62 L80,-20Z" fill={P.hair2} opacity={.8} /></g>;
     if (st === 'bun') return back ? null : <g><g transform={`translate(${o * .6},-150)`}><Cel id={uid + 'bn'} lt={lt} c={c} off={6} d="M-46,0 A46,40 0 1,1 46,0 A46,40 0 1,1 -46,0Z" /><path d="M-24,-20 Q0,-34 24,-20" stroke={hl} strokeWidth={5} fill="none" opacity={.7} /><rect x={-40} y={26} width={80} height={10} rx={5} fill="#E8C060" /></g>
       <Cel id={uid + 'h'} lt={lt} c={c} off={8} d="M-96,30 Q-112,-124 0,-134 Q112,-124 96,30 Q94,-50 62,-82 Q0,-98 -62,-82 Q-94,-50 -96,30Z" />
-      <path d={`M${-60 + o},-104 Q${o},-128 ${60 + o},-104`} stroke={hl} strokeWidth={6} fill="none" opacity={.7} strokeLinecap="round" /><circle cx={-90} cy={44} r={7} fill="#E8C060" /><circle cx={90} cy={44} r={7} fill="#E8C060" /></g>;
+      <path d={`M${-60 + o},-104 Q${o},-128 ${60 + o},-104`} stroke={hl} strokeWidth={6} fill="none" opacity={.7} strokeLinecap="round" />{who !== 'kid' && <><circle cx={-90} cy={44} r={7} fill="#E8C060" /><circle cx={90} cy={44} r={7} fill="#E8C060" /></>}</g>;
     if (st === 'braid') { if (back) return null; return <g><Cel id={uid + 'h'} lt={lt} c={c} off={8} d={`M-98,40 Q-112,-124 0,-136 Q112,-124 98,30 Q90,-50 60,-80 Q${-10 + o},-100 ${-40 + o},-70 Q-90,-40 -98,40Z`} />
       {Array.from({ length: 7 }, (_, i) => <ellipse key={i} cx={96 + i * 3 + (i % 2 ? 6 : -6)} cy={20 + i * 34} rx={22 - i * 1.2} ry={20} fill={i % 2 ? lt.sh(c) : lt.lit(c)} stroke={lt.sh(c)} strokeWidth={2} />)}
       <path d={`M${30 + o},-120 Q${-20 + o},-110 ${-60 + o},-70`} stroke={hl} strokeWidth={5} fill="none" opacity={.7} strokeLinecap="round" /></g>; }
     if (st === 'bob') return back ? <path d="M-114,-30 Q-126,-146 0,-146 Q126,-146 114,-30 L120,104 Q60,116 0,112 Q-60,116 -120,104Z" fill={lt.sh(c)} />
       : <g><Cel id={uid + 'h'} lt={lt} c={c} off={8} d={`M-118,104 Q-124,-128 0,-140 Q124,-128 118,104 Q100,110 92,60 Q100,-10 86,-50 L${-86 + o},-56 Q-100,-10 -92,60 Q-100,110 -118,104Z`} />
-        <path d={`M${-80 + o},-112 Q${o},-134 ${80 + o},-112`} stroke={hl} strokeWidth={8} fill="none" opacity={.7} strokeLinecap="round" /><circle cx={-92} cy={40} r={6} fill="#E8C060" /><circle cx={92} cy={40} r={6} fill="#E8C060" /></g>;
+        <path d={`M${-80 + o},-112 Q${o},-134 ${80 + o},-112`} stroke={hl} strokeWidth={8} fill="none" opacity={.7} strokeLinecap="round" />{who !== 'kid' && <><circle cx={-92} cy={40} r={6} fill="#E8C060" /><circle cx={92} cy={40} r={6} fill="#E8C060" /></>}</g>;
     if (st === 'scarf') return back ? <path d="M-120,-20 Q-132,-156 0,-162 Q132,-156 120,-20 L156,250 Q0,290 -156,250Z" fill={lt.sh(c)} />
       : <g><Cel id={uid + 'h'} lt={lt} c={c} off={8} d="M-120,96 Q-140,-156 0,-166 Q140,-156 120,96 Q106,108 96,64 Q102,-44 70,-78 Q0,-104 -70,-78 Q-102,-44 -96,64 Q-106,108 -120,96Z" />
         <path d="M-96,64 Q-102,-44 -70,-78 Q0,-104 70,-78 Q102,-44 96,64" stroke={P.hair2} strokeWidth={8} fill="none" />

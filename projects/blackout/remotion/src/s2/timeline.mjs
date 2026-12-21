@@ -167,16 +167,16 @@ export const SPEC = [
   // 2026-12-19 правки v2 §3.2.6: вторая карта (map3) убрана — вместо неё плашка «+24 МИН · ОБХОД ПРОБКИ» на runner и затемнение
   // ['map3', 2.6, [], [[0, 'crowd', .22, { dur: 2.8 }], [0, 'wind', .3, { dur: 2.8 }], [.3, 'horn', .15, { dur: .4 }], [1.6, 'kidCry', .25, { dur: 1.0 }], [0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:40', net: 0, jump: '+24 МИН · ОБХОД ПРОБКИ' }],
   // v38 (автор 2026-12-18): обстановка → девочка крупно → лица наших → зебра → разговор с девочкой → далёкий сигнал → КамАЗ уже рядом
-  ['runner', 2.2, [], [[0, 'night', .4, { dur: 2.4 }], [0, 'crowd', .1, { dur: 2.4 }], [.3, 'kidSob', .25, { dur: 1.9 }], [0, 'click-tap-firm', .25]], { clock: '20:42', net: 0, jump: '+24 МИН · ОБХОД ПРОБКИ' }],
-  ['kidcu', 1.8, [['kid', .25]], [[0, 'night', .3, { dur: 2.4 }], [0, 'kidSob', .55, { dur: 2.4, off: 2 }]], { clock: '20:42', net: 0 }],
+  ['runner', 2.2, [], [[0, 'night', .4, { dur: 2.4 }], [0, 'crowd', .1, { dur: 2.4 }], [.3, 'kidSob', .25, { dur: 1.9 }], [.5, 'click-rocker-soft', .12], [1.19, 'click-rocker-soft', .12], [1.88, 'click-rocker-soft', .12], [0, 'click-tap-firm', .25]], { clock: '20:42', net: 0, jump: '+24 МИН · ОБХОД ПРОБКИ' }],
+  ['kidcu', 1.8, [['kid', .25]], [[0, 'night', .3, { dur: 2.4 }], [0, 'kidSob', .55, { dur: 2.4, off: 2 }], [.35, 'click-rocker-soft', .16], [1.04, 'click-rocker-soft', .16], [1.73, 'click-rocker-soft', .16]], { clock: '20:42', net: 0 }],
   ['react', 1.6, [['b6', .2]], [[0, 'night', .3, { dur: 1.8 }], [0, 'kidSob', .3, { dur: 1.8, off: 4.5 }]], { clock: '20:42', net: 0 }],
   ['run', 1.6, [['a11', .1]], [[0, 'run', .8, { dur: 1.15, fout: .08 }], [.6, 'kidSob', .25, { dur: 1.0, off: 6.5 }]], { clock: '20:42', net: 0 }],
   ['kidtalk', 2.0, [['a12', .2], ['kid2', AF('a12', .15)], ['b7', AF('kid2', .15)]], [[0, 'night', .3, { dur: 9 }], [0, 'kidSob', .18, { dur: 3, off: 1 }]], { clock: '20:42', net: 0, capTop: 1720 }],
   ['horn', 1.4, [['d9', .55]], [[0, 'truckHorn', .22, { dur: .9 }], [0, 'truck', .25, { dur: 2.0, off: -1 }], [1.0, 'truckHorn', .4, { dur: .6 }]], { clock: '20:42', net: 0, capTop: 1720 }],
   ['truck', 3.5, [], [[0.5, 'truck', .9, { dur: 3.4, fin: .01 }], [0.5, 'truckHorn', .6, { dur: 1.6, fin: .005 }], [1.3, 'airHiss', .7], [1.6, 'skid', .7, { dur: 2.0 }], [2.1, 'truckBrake', .5, { dur: 1.4 }], [2.7, 'crash2', .45]], { clock: '20:42', net: 0 }], // 2026-12-19 правки v2 §3.2.10: фары из темноты, 0,5 с тишины, потом гудок
-  ['cab', 2.8, [], [[0, 'truck', .6, { dur: 3, off: 1.2 }], [0, 'bsb-heartbeat-fast', .55, { dur: 3 }], [.4, 'pedal', .6], [.45, 'airHiss', .6], [1.0, 'pedal', .6], [1.05, 'airHiss', .5], [1.5, 'skid', .4, { dur: 1.3 }]], { clock: '20:42', net: 0 }],
+  ['cab', 2.5, [], [[0, 'truck', .6, { dur: 3, off: 1.2 }], [0, 'bsb-heartbeat-fast', .55, { dur: 3 }], [.4, 'pedal', .6], [.45, 'airHiss', .6], [1.0, 'pedal', .6], [1.05, 'airHiss', .5], [1.5, 'skid', .4, { dur: 1.3 }]], { clock: '20:42', net: 0 }],
   ['know', 1.6, [['al11', .3]], [[0, 'truck', .6, { dur: 1.8 }], [0, 'bsb-heartbeat-fast', .5, { dur: 1.8 }]], { clock: '20:42', net: 0 }],
-  ['freeze', 2.0, [['b5', .4]], [[0, 'truckHorn', .8, { dur: 2.4 }], [0, 'truck', .8, { dur: 2.4 }]], { clock: '20:42', net: 0 , capTop: 330}],
+  ['freeze', 2.0, [['b5', .4]], [[0, 'truckHorn', .8, { dur: 2.4 }], [0, 'truck', .8, { dur: 2.4 }]], { clock: '20:42', net: 0 }],
   // 2026-12-17 (разбор): засветка фар без чистого белого → CTA «Дело № 02» (отдельная рисовка; лайк/коммент/подписка убраны)
   ['white', 1.0, [], [[0, 'hornCut', .5], [.75, 'whoosh-slow-soft', .3]], { clock: null }], // 2026-12-19 правки v2 §3.2.14: белое — гудок обрывается, 0,7 с полной тишины
   ['cta', 6.2, [], [[.05, 'mechanical-shutter-heavy', .6], [.3, 'foley-paper-touch', .5], [1.2, 'writing-marker-write', .55], [1.95, 'writing-marker-write', .45, { dur: .45 }], [2.35, 'impact-light-soft', .7], [2.37, 'foley-paper-touch', .5], [2.6, 'writing-marker-write', .45], [3.0, 'props-tape', .45], [3.3, 'props-tape', .4], [3.8, 'foley-paper-touch', .35]], { clock: null }],

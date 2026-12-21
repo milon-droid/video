@@ -41,7 +41,7 @@ export const InWorld: React.FC<{ c: Cam; who: Who; X: number; Z: number; Y?: num
   const rig = walk ? walkRig(t, 110, sp, ph, walk) : undefined;
   return (<g>
     <ellipse data-shadow="1" cx={x} cy={y} rx={150 * s} ry={22 * s} fill="#000" opacity={.45} />
-    <Person who={who} x={x} y={y - 1000 * s} s={s} t={t + seed} rig={rig} arms={arms || (walk || phone ? walkArms(t, 110, sp, ph, phone, walk || .2) : undefined)}
+    <Person who={who} x={x} y={y - (pose === 'crouch' ? 885 : 1000) * s} s={s} t={t + seed} rig={rig} arms={arms || (walk || phone ? walkArms(t, 110, sp, ph, phone, walk || .2) : undefined)}
       expr={expr} look={look} hx={hx} backView={back} L={{ dark }} talk={talk} seed={seed} outfit={outfit} rimId={rimId} lean={lean} pose={pose} /></g>); };
 
 // ── небо Алматы ночью: градиент, звёзды, горы Заилийского Алатау со снегом под луной (одна рисовка во всех планах)

@@ -1,6 +1,6 @@
 // Лист превью: node scripts/sheet.mjs <comp> <out.jpg> t1 t2 ...  (SCALE=.3) — один bundle, кадры в сетку
 import { bundle } from '@remotion/bundler'; import { renderStill, selectComposition } from '@remotion/renderer'; import path from 'node:path'; import fs from 'node:fs'; import { execSync } from 'node:child_process';
-const [id, out, ...times] = process.argv.slice(2); const dir = '/tmp/claude-0/sheet'; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+const [id, out, ...times] = process.argv.slice(2); const dir = process.env.SHEET_DIR || '/tmp/claude-0/sheet'; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
 const BX = '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
 const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts') });
 const comp = await selectComposition({ serveUrl, id, browserExecutable: BX, inputProps: { audio: false, ...JSON.parse(process.env.PROPS || '{}') } });

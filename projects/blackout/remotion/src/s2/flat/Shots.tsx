@@ -567,7 +567,7 @@ export const Street3: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: l
       <Fig who="g6" x={900} y={2060} s={.78} t={t} expr={s1 ? 'annoyed' : 'worried'} talk={s1} look={[-.3, -.1]} seed={41} lean={s1 ? -4 : 0}
         arms={[{ hand: [-105, 10], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#eaf2ff', hint: [-1, -.6] }, { hand: [200, 260 + Math.sin(t * 7) * 40], pose: 'open_palm', hint: [1, .2] }]} />
       {/* девушка: смотрит в телефон, «не в сети», вот-вот заплачет */}
-      <Fig who="c1" x={170} y={2080} s={.8} t={t} expr="sad" talk={s2} look={[.1, .5]} seed={42} phone={1} bs={{ brow: .6 }} />
+      <Fig who="c1" x={170} y={2080} s={.8} t={t} expr="sad" talk={s2} look={[.1, .5]} seed={42} phone={1} bs={{ brow: .6 /* posecheck-ok: старый кадр, не в монтаже */ }} />
       <Pool x={300} y={1820} w={180} o={.35} />
     </Fore></Shot>; };
 

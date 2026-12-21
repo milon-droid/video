@@ -2,6 +2,7 @@
 // Пользователь: «начнём сразу с общего — наши заходят и смотрят вокруг; тех двоих на переднем не показывай; людей в беде — другими кадрами,
 // крупно, через спину героев; потом ближе автобус (алматинский, контролёр в форме) и кадр из автобуса — люди не могут заплатить».
 // Гор за дворцом нет (на фото с Абая их не видно — за ним город). Машины разные, такси в этих кадрах нет.
+import { BekaAns } from './p4v42';
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import '../../fonts';
@@ -108,7 +109,7 @@ export const BsGirl: React.FC<ShotP> = ({ t, T }) => { const cam: Cam2 = { x: le
     <Blur b={4}><RoadLayer2 t={t} cam={cam} cars={FLOW1} /></Blur>
     <Blur b={4}><Layer cam={cam} p={1}><Crowd y0={1350} y1={1460} n={8} t={t} s0={.2} s1={.24} seed={13} mix phones={false} /></Layer></Blur>
     <Pool x={430} y={2150} w={260} o={.3} />
-    <Fig who="c1" x={430} y={2200} s={1.0} t={t} expr="sad" talk={s2} look={[.15, lerp(.1, .55, up)]} seed={42} dark={.55} bs={{ brow: .7, tear: ease(t, 1, 2.2) }}
+    <Fig who="c1" x={430} y={2200} s={1.0} t={t} expr="sad" talk={s2} look={[.15, lerp(.1, .55, up)]} seed={42} dark={.55} bs={{ brow: .7, tear: ease(t, 1, 2.2) }} /* posecheck-ok: ч.2 принята */
       arms={[{ hand: [-60, lerp(420, 300, up)], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#cfe4ff', hint: [-1, .6] }, { hand: [90, 545], pose: 'relaxed' }]} />
     <circle cx={400} cy={1380} r={190} fill="url(#fCold)" opacity={.45} style={{ mixBlendMode: 'screen' } as any} />
     <Blur b={6}><Fig who="dias" x={980} y={3200} s={1.8} t={t} back seed={2} dark={.5} rim="rimWarm" /></Blur>{/* 2026-12-18: через плечо Диаса — дальше его «оценка» */}
@@ -420,17 +421,18 @@ export const CrossV2: React.FC<ShotP & { honk?: boolean }> = ({ t, T, honk = fal
   const h1 = vo('hk1', T, t), h2 = vo('hk2', T, t); const on1 = honk && t > h1 - .25 && t < h1 + D.hk1, on2 = honk && t > h2 - .25 && t < h2 + D.hk2;
   const fl = (on: boolean) => on && Math.sin(t * 22) > 0 ? 1 : .2;
   // v38 масштаб по глубине, замер с кадра: рост ≈ 770·s; седан по высоте .83 роста → TaxiSedan s = 2.7·s_чел, Car2 s = 4.4·s_чел
-  const cam: Cam2 = honk ? { x: -40, z: lerp(.72, .75, ease(t, h1 - .3, h2 + 1)), y: 330 } : { x: lerp(-60, 10, ease(t, 0, m1)), z: lerp(.7, .74, ease(t, 0, 5)), y: 330 };
-  if (!honk && t > m1 - .05 && t < b3 - .05) return <DriverCU t={t} T={T} c={{ x: 0, y: 0, z: 0, f: 1000, cx: 540, cy: 960 }} ex={[]} cross={[0, 0]}
-    bg={<svg width={1080} height={1920}><TxBack t={t} cam={{ x: 200, z: 1.5, y: 380 }} /></svg>} hoodBg={<svg width={1080} height={1920}><TxBack t={t} cam={{ x: 100, z: 1.2, y: 200 }} /></svg>} />;
+  const cam: Cam2 = honk ? { x: -40, z: t > h2 - .25 ? lerp(1.0, 1.06, ease(t, h2 - .25, h2 + 1)) : lerp(.72, .75, ease(t, h1 - .3, h2 + 1)), y: t > h2 - .25 ? 640 : 330 } /* v42: второй водитель — склейка ближе */ : { x: lerp(-60, 10, ease(t, 0, m1)), z: lerp(.7, .74, ease(t, 0, 5)), y: 330 };
+  if (!honk && t > m1 - .05 && t < b3 - .05) return <AbsoluteFill style={{ background: '#05070d', overflow: 'hidden' }}><AbsoluteFill style={{ transformOrigin: '56% 38%', transform: `translateY(9%) scale(${1.18 + .05 * ease(t, m1, b3)}) rotate(-2deg)` }}><DriverCU t={t} T={T} c={{ x: 0, y: 0, z: 0, f: 1000, cx: 540, cy: 960 }} ex={[]} cross={[0, 0]}
+    bg={<svg width={1080} height={1920}><TxBack t={t} cam={{ x: 200, z: 1.5, y: 380 }} /></svg>} hoodBg={<svg width={1080} height={1920}><TxBack t={t} cam={{ x: 100, z: 1.2, y: 200 }} /></svg>} /></AbsoluteFill></AbsoluteFill>; /* v42: было пол-кадра капота */
+  if (!honk && t >= b3 - .05) return <BekaAns t={t} T={T} t0={b3} bg={<TxBack t={t} cam={{ x: 120, z: 1.5, y: 380 }} />} />; // v42
   const arr = honk ? 1 : ease(t, 0, m1 - .15); const tx = lerp(-2300, -434, 1 - (1 - arr) ** 2.4); const stop = honk || t > m1 - .3;
   const jolt = stop && t < m1 + .1 ? Math.sin((t - m1) * 70) * 5 : 0; const step = ease(t, 0, .9);
   const flinch = honk ? 0 : ease(t, m1 - .35, m1 - .1), angry = honk || t > b3 - .05;
   return <Shot t={t} id="crv2" hh={2}>
-    <TxBack t={t} cam={cam} />
+    <TxBack t={t} cam={cam} /><defs><linearGradient id="crDk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#03050c" stopOpacity=".8" /><stop offset=".55" stopColor="#03050c" stopOpacity=".55" /><stop offset="1" stopColor="#03050c" stopOpacity=".1" /></linearGradient></defs><rect x={-60} y={-60} width={1200} height={1180} fill="url(#crDk)" />{/* v42: стена окон не спорит с героями */}
     <Layer cam={cam} p={.8}><Pave y0={1262} y1={1560} /><Curb y={1552} />
       {(['alish', 'alik'] as const).map((w, i) => <Person key={w} who={w} x={[500, 1020][i]} y={1222 + i * 8} s={.42} t={t} expr="worried" look={[-.6, .1]} L={{ dark: .45 }} seed={20 + i}
-        arms={[{ hand: [-110, 380], pose: 'relaxed' }, { hand: [110, 380], pose: 'relaxed' }]} />)}
+        arms={[{ hand: [-118, 505], pose: 'relaxed' }, { hand: [118, 505], pose: 'relaxed' }]} />)}
     </Layer>
     <Layer cam={cam} p={1}>
       <rect x={-700} y={1572} width={2500} height={1500} fill="url(#fAsph)" /><rect x={-700} y={1572} width={2500} height={1500} filter="url(#fNoise)" opacity={.8} />
@@ -444,7 +446,7 @@ export const CrossV2: React.FC<ShotP & { honk?: boolean }> = ({ t, T, honk = fal
       
       {/* Диас на зебре, дальше от камеры (в «сигналах» — у заднего окна такси) */}
       <Person who="dias" x={honk ? -150 : 720} y={honk ? 1643 : 1445} s={honk ? .62 : .5} lean={honk ? 10 : 0} t={t} expr="worried" look={[-.6, .1]} L={{ dark: .4 }} seed={3}
-        arms={[{ hand: [-110, 380], pose: 'relaxed' }, { hand: [110, 380], pose: 'relaxed' }]} />
+        arms={[{ hand: [-118, 505], pose: 'relaxed' }, { hand: [118, 505], pose: 'relaxed' }]} />
       {/* очередь за такси в ближней полосе: моргает дальним, водитель орёт из окна (hk1) */}
       {/* такси: въезжает слева, клюёт носом у зебры */}
       <g transform={`translate(0,${jolt})`}><TaxiSedan x={tx} y={2170} s={1.68} t={t} brake={stop ? 1 : .3}>
@@ -461,8 +463,8 @@ export const CrossV2: React.FC<ShotP & { honk?: boolean }> = ({ t, T, honk = fal
       {/* Беке сошёл с бордюра первым — такси встало в метре; отшатнулся, потом орёт в ответ */}
       <Person who="beka" x={lerp(700, 650, step) + flinch * 30} y={1610 - step * 50} s={.58} t={t} expr={angry ? 'annoyed' : flinch > .5 ? 'shock' : 'tense'} talk={tkx('beka', T)}
         look={[-.7, .05]} L={{ dark: .35 }} seed={2} lean={flinch * 6}
-        arms={angry ? [{ hand: [-190, 250], pose: 'open_palm', view: 'palm', hint: [-1, -.2] }, { hand: [150, 330], pose: 'open_palm', view: 'palm', hint: [1, .2] }]
-          : flinch > .3 ? [{ hand: [-140, 230], pose: 'open_palm', view: 'palm', hint: [-1, -.3] }, { hand: [120, 360], pose: 'relaxed' }] : [{ hand: [-110, 380], pose: 'relaxed' }, { hand: [110, 380], pose: 'relaxed' }]} />
+        arms={angry ? [{ hand: [-205, 235], pose: 'open_palm', view: 'palm', hint: [-1, .5] }, { hand: [118, 505], pose: 'relaxed' }]
+          : flinch > .3 ? [{ hand: [-140, 230], pose: 'open_palm', view: 'palm', hint: [-1, -.3] }, { hand: [118, 505], pose: 'relaxed' }] : [{ hand: [-118, 505], pose: 'relaxed' }, { hand: [118, 505], pose: 'relaxed' }]} />
     </Layer>
     <DeadLightBadge t={t} k={ease(t, b3 + .2, b3 + .5)} />
   </Shot>; };
