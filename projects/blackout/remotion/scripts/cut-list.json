@@ -1,0 +1,1103 @@
+{
+ "kid_sad": {
+  "who": "kid",
+  "expr": "sad",
+  "look": [
+   0.1,
+   -0.1
+  ],
+  "bs": {
+   "brow": -4,
+   "browR": 36,
+   "tear": 1
+  },
+  "arms": [
+   {
+    "hand": [
+     -50,
+     250
+    ],
+    "pose": "fist",
+    "hint": [
+     -0.2,
+     1
+    ]
+   },
+   {
+    "hand": [
+     50,
+     262
+    ],
+    "pose": "fist",
+    "hint": [
+     0.2,
+     1
+    ]
+   }
+  ]
+ },
+ "kid_side": {
+  "who": "kid",
+  "expr": "sad",
+  "look": [
+   0.7,
+   -0.1
+  ],
+  "hx": 0.3,
+  "bs": {
+   "brow": -4,
+   "browR": 36,
+   "tear": 1
+  },
+  "arms": [
+   {
+    "hand": [
+     -50,
+     250
+    ],
+    "pose": "fist",
+    "hint": [
+     -0.2,
+     1
+    ]
+   },
+   {
+    "hand": [
+     50,
+     262
+    ],
+    "pose": "fist",
+    "hint": [
+     0.2,
+     1
+    ]
+   }
+  ]
+ },
+ "kid_back": {
+  "who": "kid",
+  "backView": true,
+  "arms": [
+   {
+    "hand": [
+     -95,
+     500
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     95,
+     500
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "kid_shock": {
+  "who": "kid",
+  "expr": "shock",
+  "talk": true,
+  "arms": [
+   {
+    "hand": [
+     -50,
+     250
+    ],
+    "pose": "fist",
+    "hint": [
+     -0.2,
+     1
+    ]
+   },
+   {
+    "hand": [
+     50,
+     262
+    ],
+    "pose": "fist",
+    "hint": [
+     0.2,
+     1
+    ]
+   }
+  ]
+ },
+ "beka_stop": {
+  "who": "beka",
+  "expr": "shock",
+  "talk": true,
+  "look": [
+   0.1,
+   0
+  ],
+  "arms": [
+   {
+    "hand": [
+     -190,
+     250
+    ],
+    "pose": "open_palm",
+    "view": "palm",
+    "hint": [
+     -1,
+     0.5
+    ]
+   },
+   {
+    "hand": [
+     190,
+     190
+    ],
+    "pose": "stop",
+    "hint": [
+     1,
+     0.6
+    ]
+   }
+  ]
+ },
+ "beka_worry": {
+  "who": "beka",
+  "expr": "worried",
+  "talk": true,
+  "look": [
+   0.7,
+   0
+  ],
+  "hx": 0.3,
+  "arms": [
+   {
+    "hand": [
+     -122,
+     500
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     122,
+     500
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "beka_crouch": {
+  "who": "beka",
+  "pose": "crouch",
+  "expr": "worried",
+  "look": [
+   -0.6,
+   0.05
+  ],
+  "hx": -0.3,
+  "arms": [
+   {
+    "hand": [
+     -215,
+     300
+    ],
+    "pose": "open_palm",
+    "view": "back",
+    "hint": [
+     -1,
+     0.6
+    ]
+   },
+   {
+    "hand": [
+     120,
+     470
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "beka_shield": {
+  "who": "beka",
+  "pose": "crouch",
+  "expr": "shock",
+  "talk": true,
+  "look": [
+   0.1,
+   -0.2
+  ],
+  "arms": [
+   {
+    "hand": [
+     -190,
+     300
+    ],
+    "pose": "open_palm",
+    "view": "palm",
+    "hint": [
+     -1,
+     0.5
+    ]
+   },
+   {
+    "hand": [
+     205,
+     330
+    ],
+    "pose": "open_palm",
+    "view": "back",
+    "hint": [
+     1,
+     0.5
+    ]
+   }
+  ]
+ },
+ "beka_crback": {
+  "who": "beka",
+  "pose": "crouch",
+  "backView": true,
+  "arms": [
+   {
+    "hand": [
+     -100,
+     420
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     215,
+     300
+    ],
+    "pose": "open_palm",
+    "view": "back",
+    "hint": [
+     1,
+     0.5
+    ]
+   }
+  ]
+ },
+ "beka_back": {
+  "who": "beka",
+  "backView": true,
+  "arms": [
+   {
+    "hand": [
+     -122,
+     500
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     122,
+     500
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "alik_worry": {
+  "who": "alik",
+  "expr": "worried",
+  "look": [
+   0.7,
+   0
+  ],
+  "hx": 0.3,
+  "arms": [
+   {
+    "hand": [
+     -122,
+     500
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     122,
+     500
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "alik_shock": {
+  "who": "alik",
+  "expr": "shock",
+  "lean": -5,
+  "look": [
+   0.2,
+   -0.1
+  ],
+  "arms": [
+   {
+    "hand": [
+     -215,
+     300
+    ],
+    "pose": "open_palm",
+    "hint": [
+     -1,
+     0.4
+    ]
+   },
+   {
+    "hand": [
+     150,
+     250
+    ],
+    "pose": "open_palm",
+    "view": "palm",
+    "hint": [
+     1,
+     0.4
+    ]
+   }
+  ]
+ },
+ "alik_back": {
+  "who": "alik",
+  "backView": true,
+  "arms": [
+   {
+    "hand": [
+     -122,
+     500
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     122,
+     500
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "alik_backs": {
+  "who": "alik",
+  "backView": true,
+  "lean": -4,
+  "arms": [
+   {
+    "hand": [
+     -190,
+     330
+    ],
+    "pose": "open_palm",
+    "hint": [
+     -1,
+     0.4
+    ]
+   },
+   {
+    "hand": [
+     150,
+     440
+    ],
+    "pose": "open_palm",
+    "hint": [
+     1,
+     0.4
+    ]
+   }
+  ]
+ },
+ "dias_worry": {
+  "who": "dias",
+  "expr": "worried",
+  "look": [
+   0.8,
+   0
+  ],
+  "hx": 0.3,
+  "arms": [
+   {
+    "hand": [
+     -122,
+     500
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     122,
+     500
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "dias_cover": {
+  "who": "dias",
+  "expr": "shock",
+  "lean": 4,
+  "look": [
+   -0.2,
+   -0.1
+  ],
+  "arms": [
+   {
+    "hand": [
+     -30,
+     60
+    ],
+    "pose": "open_palm",
+    "view": "palm",
+    "hint": [
+     -1,
+     0.5
+    ]
+   },
+   {
+    "hand": [
+     120,
+     480
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "dias_back": {
+  "who": "dias",
+  "backView": true,
+  "arms": [
+   {
+    "hand": [
+     -122,
+     500
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     122,
+     500
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "dias_taxi": {
+  "who": "dias",
+  "expr": "tense",
+  "look": [
+   0.7,
+   0.25
+  ],
+  "hx": 0.35,
+  "lean": 6
+ },
+ "alish_focus": {
+  "who": "alish",
+  "expr": "focus",
+  "look": [
+   0.8,
+   0
+  ],
+  "hx": 0.35,
+  "arms": [
+   {
+    "hand": [
+     -122,
+     500
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     122,
+     500
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "alish_know": {
+  "who": "alish",
+  "expr": "shock",
+  "look": [
+   0,
+   0.02
+  ],
+  "bs": {
+   "pupil": 0.62
+  },
+  "arms": [
+   {
+    "hand": [
+     -122,
+     500
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     122,
+     500
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "alish_front": {
+  "who": "alish",
+  "expr": "focus",
+  "arms": [
+   {
+    "hand": [
+     -122,
+     500
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     122,
+     500
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "alish_back": {
+  "who": "alish",
+  "backView": true,
+  "arms": [
+   {
+    "hand": [
+     -122,
+     500
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     122,
+     500
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "drv": {
+  "who": "drv",
+  "expr": "tense",
+  "arms": [
+   {
+    "hand": [
+     -122,
+     500
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     122,
+     500
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "taxp": {
+  "who": "taxp",
+  "expr": "annoyed",
+  "talk": true,
+  "arms": [
+   {
+    "hand": [
+     -122,
+     500
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     122,
+     500
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "cond": {
+  "who": "cond",
+  "expr": "worried",
+  "arms": [
+   {
+    "hand": [
+     -122,
+     500
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     122,
+     500
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "c2": {
+  "who": "c2",
+  "expr": "shock",
+  "arms": [
+   {
+    "hand": [
+     -122,
+     500
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     122,
+     500
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "beka_wb": {
+  "who": "beka",
+  "backView": true,
+  "walk": 0.3
+ },
+ "beka_run": {
+  "who": "beka",
+  "expr": "worried",
+  "walk": 0.5,
+  "amp": 2.2
+ },
+ "alik_wb": {
+  "who": "alik",
+  "backView": true,
+  "walk": 0.75,
+  "phone": 1
+ },
+ "alik_run": {
+  "who": "alik",
+  "expr": "worried",
+  "walk": 0.95,
+  "amp": 2.2
+ },
+ "dias_wb": {
+  "who": "dias",
+  "backView": true,
+  "walk": 0.5
+ },
+ "dias_run": {
+  "who": "dias",
+  "expr": "worried",
+  "walk": 0.7,
+  "amp": 2.2
+ },
+ "alish_wb": {
+  "who": "alish",
+  "backView": true,
+  "walk": 0.95
+ },
+ "alish_run": {
+  "who": "alish",
+  "expr": "worried",
+  "walk": 1.15,
+  "amp": 2.2
+ },
+ "drv_wheel": {
+  "who": "drv",
+  "expr": "tense",
+  "arms": [
+   {
+    "hand": [
+     -95,
+     330
+    ],
+    "pose": "fist",
+    "hint": [
+     -1,
+     0.5
+    ]
+   },
+   {
+    "hand": [
+     95,
+     330
+    ],
+    "pose": "fist",
+    "hint": [
+     1,
+     0.5
+    ]
+   }
+  ]
+ },
+ "taxi_drv": {
+  "who": "c4",
+  "expr": "annoyed",
+  "talk": true,
+  "arms": [
+   {
+    "hand": [
+     -80,
+     330
+    ],
+    "pose": "fist",
+    "hint": [
+     -1,
+     0.5
+    ]
+   },
+   {
+    "hand": [
+     190,
+     190
+    ],
+    "pose": "presenting",
+    "hint": [
+     1,
+     0.6
+    ]
+   }
+  ]
+ },
+ "beka_guard": {
+  "who": "beka",
+  "expr": "shock",
+  "talk": true,
+  "look": [
+   0,
+   -0.1
+  ],
+  "lean": -4,
+  "arms": [
+   {
+    "hand": [
+     -160,
+     400
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     178,
+     150
+    ],
+    "pose": "stop",
+    "hint": [
+     1,
+     0.7
+    ]
+   }
+  ]
+ },
+ "beka_guardb": {
+  "who": "beka",
+  "backView": true,
+  "lean": 4,
+  "arms": [
+   {
+    "hand": [
+     -185,
+     250
+    ],
+    "pose": "open_palm",
+    "hint": [
+     -1,
+     0.7
+    ]
+   },
+   {
+    "hand": [
+     165,
+     400
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "beka_care": {
+  "who": "beka",
+  "pose": "crouch",
+  "expr": "worried",
+  "talk": true,
+  "look": [
+   -0.7,
+   0.12
+  ],
+  "hx": -0.35,
+  "lean": -5,
+  "arms": [
+   {
+    "hand": [
+     -235,
+     285
+    ],
+    "pose": "relaxed",
+    "hint": [
+     -0.3,
+     1
+    ]
+   },
+   {
+    "hand": [
+     110,
+     440
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "alik_guard": {
+  "who": "alik",
+  "expr": "shock",
+  "talk": true,
+  "look": [
+   0,
+   -0.1
+  ],
+  "lean": -6,
+  "arms": [
+   {
+    "hand": [
+     -150,
+     430
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     120,
+     75
+    ],
+    "pose": "open_palm",
+    "view": "palm",
+    "hint": [
+     1,
+     0.8
+    ]
+   }
+  ]
+ },
+ "alik_step": {
+  "who": "alik",
+  "backView": true,
+  "lean": -5,
+  "arms": [
+   {
+    "hand": [
+     -150,
+     450
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     140,
+     455
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "dias_blind": {
+  "who": "dias",
+  "backView": true,
+  "lean": 4,
+  "arms": [
+   {
+    "hand": [
+     -125,
+     490
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     70,
+     30
+    ],
+    "pose": "open_palm",
+    "view": "back",
+    "hint": [
+     1,
+     0.6
+    ]
+   }
+  ]
+ },
+ "drv_back": {
+  "who": "drv",
+  "backView": true,
+  "arms": [
+   {
+    "hand": [
+     -150,
+     300
+    ],
+    "pose": "fist",
+    "hint": [
+     -1,
+     0.8
+    ]
+   },
+   {
+    "hand": [
+     150,
+     300
+    ],
+    "pose": "fist",
+    "hint": [
+     1,
+     0.8
+    ]
+   }
+  ]
+ },
+ "beka_halt": {
+  "who": "beka",
+  "expr": "shock",
+  "talk": true,
+  "look": [
+   0.1,
+   0
+  ],
+  "lean": -3,
+  "arms": [
+   {
+    "hand": [
+     -130,
+     480
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     165,
+     170
+    ],
+    "pose": "stop",
+    "hint": [
+     1,
+     0.7
+    ]
+   }
+  ]
+ },
+ "beka_say": {
+  "who": "beka",
+  "expr": "worried",
+  "talk": true,
+  "look": [
+   0.75,
+   0
+  ],
+  "hx": 0.3,
+  "arms": [
+   {
+    "hand": [
+     -122,
+     500
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     185,
+     235
+    ],
+    "pose": "open_palm",
+    "view": "back",
+    "hint": [
+     1,
+     0.8
+    ]
+   }
+  ]
+ },
+ "drv_out": {
+  "who": "drv",
+  "expr": "annoyed",
+  "talk": true,
+  "look": [
+   -0.5,
+   0
+  ],
+  "hx": -0.2,
+  "arms": [
+   {
+    "hand": [
+     -185,
+     215
+    ],
+    "pose": "point_side",
+    "hint": [
+     -1,
+     0.8
+    ]
+   },
+   {
+    "hand": [
+     110,
+     470
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "dias_look": {
+  "who": "dias",
+  "expr": "tense",
+  "look": [
+   -0.35,
+   0.25
+  ],
+  "hx": -0.1,
+  "lean": -4,
+  "arms": [
+   {
+    "hand": [
+     -105,
+     215
+    ],
+    "pose": "phone_grip",
+    "item": "phone",
+    "itemOn": 1,
+    "hint": [
+     -1,
+     0.9
+    ]
+   },
+   {
+    "hand": [
+     122,
+     500
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ },
+ "taxp_back": {
+  "who": "taxp",
+  "backView": true,
+  "arms": [
+   {
+    "hand": [
+     -122,
+     500
+    ],
+    "pose": "relaxed"
+   },
+   {
+    "hand": [
+     122,
+     500
+    ],
+    "pose": "relaxed"
+   }
+  ]
+ }
+}

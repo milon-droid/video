@@ -23,3 +23,9 @@
 
 Вклейка перерисованного плана (кадры A–B ролика, `fz.mp4` — рендер куска через `--frames`; `overlay` не использовать, он молча не срабатывал):
 `ffmpeg -i mute.mp4 -i fz.mp4 -i ролик.mp4 -filter_complex "[0:v]split[a][b];[a]trim=end_frame=A,setpts=PTS-STARTPTS,format=yuv420p,setsar=1[x];[1:v]setpts=PTS-STARTPTS,format=yuv420p,setsar=1[y];[b]trim=start_frame=B+1,setpts=PTS-STARTPTS,format=yuv420p,setsar=1[z];[x][y][z]concat=n=3:v=1,fps=30,eq=gamma=1.34:contrast=1.07:saturation=1.05,format=yuv420p[v]" -map "[v]" -map 2:a -c:a copy out.mp4`
+
+## Объёмная рисовка (раскадровка p4v43, Blender Cycles)
+`storyboard/p4v43/src`: `world.py` (улица, машины, герои, свет, камера), `shots.py` (13 кадров), `prep.py` (вырезка → объём), `post.py` + `shaders.mjs` (обработка).
+Порядок: 1) `ph.py`, `dl.py` — материалы Poly Haven в `/opt/ph`, модели в `/opt/obj` (список путей `/opt/obj/p.json.gz` — object-paths из набора Objaverse); Blender 5.3 в `/opt/bl`.
+2) `node remotion/scripts/cut.mjs <cut>` (список поз `cut-list.json`), `python3 prep.py <cut> <cut3d>` — папка прописана в `world.py`, `CUT`. 3) черновик `bash batch.sh <r> 24 28 4 <кадры>` (весь набор ≈4 мин), чистовик `100 64 2`.
+4) `node shaders.mjs <sh>`, `python3 post.py <r> <sh> <куда>`. Модели CC BY 4.0: Brout (Kamaz 5330), sMoKi (Nexia), quizzes (Khrushchevka), Colin.Greenall (дом), maxsbond.work (перчатки) — авторов писать в подписи к посту.
