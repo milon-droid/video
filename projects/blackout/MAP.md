@@ -46,3 +46,4 @@
 - `remotion/src/s2/flat/kino2.tsx` — 40 рисунков Z01…Z40 по кадрам фильмов (`KINO2A`), снимать через `ENTRY=src/cut/kino.tsx`; список и ссылки — `storyboard/film49/`.
 - `remotion/src/s2/flat/kino3.tsx` — 36 рисунков серии 1 (A01…A36, `KINO3`): вороны `Crow`, самолёт `Jet`, люстра `Chand`, часы `Watch`, облака `Clouds`; список — `storyboard/film-s1/`.
 - `remotion/src/s2/flat/kino4.tsx` — варианты на планы серии 1 (B01…B24, C01…C12, `KINO4`) с настоящими `Kitchen`/`Hallway`/`ChatScreen`/`WatchFace`; номера 41–76 — в `storyboard/film-s1b/data.py`.
+- `remotion/src/s2/flat/kino5.tsx` — свои кадры под реплики серии 2 (D01…D32, `KINO5`; `Lenses` — сцена в очках Беки, `Phone`, `Eyes`, `Glove`, `Dial`, `Sil`); номера 81–112 — в `storyboard/svoi-s2/data.py`.
