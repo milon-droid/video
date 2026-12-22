@@ -18,20 +18,20 @@ const blinkHz = (T: number) => { const p = (T * 1.45) % 1; return p < .5 ? 1 - p
 const WARM = '#ffd28a', AMBER = '#ff9a3c', COLD = '#a9cdf5';
 
 // контровой/боковой свет с нужной стороны (в RigDefs сторона зашита): dx>0 — свет слева, dx<0 — справа
-const Rim: React.FC<{ id: string; dx: number; dy: number; c: string; o?: number; soft?: number; dim?: number }> = ({ id, dx, dy, c, o = 1, soft = 2, dim }) =>
+export const Rim: React.FC<{ id: string; dx: number; dy: number; c: string; o?: number; soft?: number; dim?: number }> = ({ id, dx, dy, c, o = 1, soft = 2, dim }) =>
   <filter id={id} x="-15%" y="-10%" width="130%" height="120%" colorInterpolationFilters="sRGB">
     <feMorphology in="SourceAlpha" operator="dilate" radius={1.6} result="dil" /><feFlood floodColor="#07070d" floodOpacity={.9} result="ink" /><feComposite in="ink" in2="dil" operator="in" result="outline" />
     <feOffset in="SourceAlpha" dx={dx} dy={dy} result="o1" /><feComposite in="SourceAlpha" in2="o1" operator="out" result="ra" /><feGaussianBlur in="ra" stdDeviation={soft} result="rb" />
     <feFlood floodColor={c} floodOpacity={o} /><feComposite in2="rb" operator="in" result="rc" /><feComposite in="rc" in2="SourceAlpha" operator="in" result="rim" />
     {dim != null && <feColorMatrix in="SourceGraphic" type="matrix" values={`${dim} 0 0 0 0 0 ${dim} 0 0 0 0 0 ${dim * 1.15} 0 0 0 0 0 1 0`} result="dm" />}
     <feMerge><feMergeNode in="outline" /><feMergeNode in={dim != null ? 'dm' : 'SourceGraphic'} /><feMergeNode in="rim" /></feMerge></filter>;
-const Glow: React.FC<{ x: number; y: number; r: number; c: string; o?: number; id: string }> = ({ x, y, r, c, o = 1, id }) => <g style={{ mixBlendMode: 'screen' } as any}>
+export const Glow: React.FC<{ x: number; y: number; r: number; c: string; o?: number; id: string }> = ({ x, y, r, c, o = 1, id }) => <g style={{ mixBlendMode: 'screen' } as any}>
   <defs><radialGradient id={id}><stop offset="0" stopColor={c} stopOpacity="1" /><stop offset=".25" stopColor={c} stopOpacity=".45" /><stop offset="1" stopColor={c} stopOpacity="0" /></radialGradient></defs><circle cx={x} cy={y} r={r} fill={`url(#${id})`} opacity={o} /></g>;
 // ночь: всё темнее, кроме пятна света (cx,cy,r) — глаз идёт туда, где действие
-const Night: React.FC<{ id: string; x: number; y: number; r: number; o?: number }> = ({ id, x, y, r, o = .8 }) => <g><defs><radialGradient id={id} gradientUnits="userSpaceOnUse" cx={x} cy={y} r={r}>
+export const Night: React.FC<{ id: string; x: number; y: number; r: number; o?: number }> = ({ id, x, y, r, o = .8 }) => <g><defs><radialGradient id={id} gradientUnits="userSpaceOnUse" cx={x} cy={y} r={r}>
   <stop offset="0" stopColor="#03050c" stopOpacity="0" /><stop offset=".45" stopColor="#03050c" stopOpacity={o * .3} /><stop offset="1" stopColor="#03050c" stopOpacity={o} /></radialGradient></defs><rect x={-60} y={-60} width={1200} height={2040} fill={`url(#${id})`} /></g>;
 // настоящая тень: от источника L через ноги героя, дальше len
-const Shade: React.FC<{ c: Cam; L: [number, number]; at: [number, number]; len: number; w?: number; o?: number }> = ({ c, L, at, len, w = 34, o = .75 }) => { const dx = at[0] - L[0], dz = at[1] - L[1], d = Math.hypot(dx, dz) || 1; const ux = dx / d, uz = dz / d;
+export const Shade: React.FC<{ c: Cam; L: [number, number]; at: [number, number]; len: number; w?: number; o?: number }> = ({ c, L, at, len, w = 34, o = .75 }) => { const dx = at[0] - L[0], dz = at[1] - L[1], d = Math.hypot(dx, dz) || 1; const ux = dx / d, uz = dz / d;
   const e: [number, number] = [at[0] + ux * len, at[1] + uz * len]; const w2 = w * (1 + len / d * .9);
   return <path d={Q(c, [[at[0] - uz * w, 0, at[1] + ux * w], [at[0] + uz * w, 0, at[1] - ux * w], [e[0] + uz * w2, 0, e[1] - ux * w2], [e[0] - uz * w2, 0, e[1] + ux * w2]])} fill="#020308" opacity={o} style={{ filter: 'blur(5px)' }} />; };
 const wreck = (c: Cam, t: number, T: number): Item | null => { const it = car(c, WRECK[0], WRECK[1], 7, t, true, { kind: 'camry', col: '#6a7488' }); if (!it) return null; const [x, y, k] = P(c)(WRECK[0], -70, WRECK[1]); const b = blinkHz(T);
@@ -42,7 +42,7 @@ const kidEl = (c: Cam, t: number, T: number, o: { back?: boolean; rim?: string; 
     <Person who="kid" x={x} y={y - 1000 * s} s={s} t={t} expr={o.expr ?? 'sad'} talk={tk('kid', T)} look={[Math.sin(t * 1.7) * .7, .05]} L={{ dark: o.dark ?? .3 }} seed={4} rimId={o.rim ?? 'rkR'} backView={o.back}
       arms={[{ hand: [-46, 215], pose: 'fist', hint: [-.2, 1] }, { hand: [46, 225], pose: 'fist', hint: [.2, 1] }]} bs={sad} /></g> }; };
 const her = (c: Cam, w: Who, X: number, Z: number, t: number, o: any = {}): Item => ({ z: Z, el: <InWorld key={w} c={c} who={w} X={X} Z={Z} t={t} dark={.6} seed={w.length + X} rimId="rkR" {...o} /> });
-const Defs: React.FC = () => <defs><Rim id="rkR" dx={-7} dy={3} c={AMBER} /><Rim id="rkL" dx={7} dy={3} c={COLD} o={.85} /><Rim id="rkB" dx={-5} dy={6} c={WARM} soft={1.6} dim={.3} />
+export const Defs: React.FC = () => <defs><Rim id="rkR" dx={-7} dy={3} c={AMBER} /><Rim id="rkL" dx={7} dy={3} c={COLD} o={.85} /><Rim id="rkB" dx={-5} dy={6} c={WARM} soft={1.6} dim={.3} />
   <Rim id="cuR" dx={-13} dy={4} c={AMBER} soft={5} /><Rim id="cuL" dx={12} dy={4} c={COLD} soft={5} o={.8} /><Rim id="cuW" dx={-12} dy={8} c={WARM} soft={4} /><Rim id="cuWL" dx={13} dy={7} c={WARM} soft={4} /></defs>;
 const headlights = (c: Cam, Z: number, X = -175) => { const [x, y, k] = P(c)(X, -80, Z); return { x, y, k }; };
 // далёкие фары: две точки с ореолом — зритель видит их раньше героев

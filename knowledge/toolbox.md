@@ -125,3 +125,7 @@ IndexTTS-2 — нет русского; Chatterbox — на CPU в 20 раз м�
 | silvabyte/skills@edit-video | ? | отклонено: расшифровка через внешний сервис audetic |
 | Agensi «Viral Short-Form Editing Blueprint» (правила хука, SFX, субтитров) | платно $5, аккаунт | отклонено (платно); правила те же, что в нашем digest/lessons |
 | CutClaw (arXiv 2603.29664, мультиагентный монтаж под музыку) | CC BY-NC-SA, GPU | отклонено |
+
+## Сайты и программы: оставлено / убрано (решение автора 2026-12-22: только бесплатное)
+Оставлено без регистрации: SHOT.CAFE, FILMGRAB, Blender, Poly Haven, Krita, Posemaniacs, Sakugabooru, Paper Shaders, p5.brush, G'MIC, GSAP. С бесплатным аккаунтом: Flim, Mixamo (Adobe), Cavalry (Canva), сохранение палитр Adobe Color.
+Убрано, не предлагать: Kling, Luma, ShotDeck (платно), Rive (бесплатный экспорт с заставкой), Cascadeur (бесплатный не для заработка), EbSynth (автору не нужен), OpenToonz (рисовать руками).

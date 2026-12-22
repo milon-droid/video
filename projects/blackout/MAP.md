@@ -24,6 +24,9 @@
 Вклейка перерисованного плана (кадры A–B ролика, `fz.mp4` — рендер куска через `--frames`; `overlay` не использовать, он молча не срабатывал):
 `ffmpeg -i mute.mp4 -i fz.mp4 -i ролик.mp4 -filter_complex "[0:v]split[a][b];[a]trim=end_frame=A,setpts=PTS-STARTPTS,format=yuv420p,setsar=1[x];[1:v]setpts=PTS-STARTPTS,format=yuv420p,setsar=1[y];[b]trim=start_frame=B+1,setpts=PTS-STARTPTS,format=yuv420p,setsar=1[z];[x][y][z]concat=n=3:v=1,fps=30,eq=gamma=1.34:contrast=1.07:saturation=1.05,format=yuv420p[v]" -map "[v]" -map 2:a -c:a copy out.mp4`
 
+## Раскадровка p4v45 (наш стиль)
+`s2/flat/p4v45.tsx` (F01–F10, `lit=0` — без света). `cd remotion && SCALE=.4 node scripts/board.mjs <папка> F01 F04:0` (10 кадров ≈30 с; чистовик `SCALE=1.334`), страница `storyboard/p4v45/src/page.py`.
+
 ## Объёмная рисовка (раскадровка p4v43, Blender Cycles)
 `storyboard/p4v43/src`: `world.py` (улица, машины, герои, свет, камера), `shots.py` (13 кадров), `prep.py` (вырезка → объём), `post.py` + `shaders.mjs` (обработка).
 Порядок: 1) `ph.py`, `dl.py` — материалы Poly Haven в `/opt/ph`, модели в `/opt/obj` (список путей `/opt/obj/p.json.gz` — object-paths из набора Objaverse); Blender 5.3 в `/opt/bl`.

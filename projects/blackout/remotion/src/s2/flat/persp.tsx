@@ -164,8 +164,8 @@ export const fir = (c: Cam, X: number, Z: number, seed: number, H = 620): Item |
     <path d={`M${x},${y - (70 + tiers * 100) * u} L${x},${y - 60 * u}`} stroke="#0a1610" strokeWidth={3 * u} /></g> }; };
 
 // общий набор улицы: земля, раскоп LRT, фасады, деревья, фонари, провода; extra — машины/люди этой сцены
-export const World2: React.FC<{ c: Cam; t: number; extra: (Item | null)[]; pit?: boolean; cross?: [number, number]; zebra?: [number, number]; badge?: number; tlight?: boolean; stalin?: boolean; wires?: boolean; kps?: number; aryk?: boolean }> =
-  ({ c, t, extra, pit = true, cross = [3000, 5000], zebra = [2400, 2900], tlight = true, stalin, wires = true, kps = pit ? -1 : 0, aryk = !!stalin }) => { const p = P(c); const ZF = 60000; const KZ = cross[1] + 100;
+export const World2: React.FC<{ c: Cam; t: number; extra: (Item | null)[]; pit?: boolean; cross?: [number, number]; zebra?: [number, number]; badge?: number; tlight?: boolean; stalin?: boolean; wires?: boolean; kps?: number; aryk?: boolean; back?: React.ReactNode; clouds?: number; moon?: [number, number] }> =
+  ({ c, t, extra, back, clouds, moon = [880, 330], pit = true, cross = [3000, 5000], zebra = [2400, 2900], tlight = true, stalin, wires = true, kps = pit ? -1 : 0, aryk = !!stalin }) => { const p = P(c); const ZF = 60000; const KZ = cross[1] + 100;
   const items: (Item | null)[] = [...extra];
   for (let z = 300; z < 30000; z += 1100) { if (z > cross[0] - 300 && z < cross[1] + 300) continue; items.push(tree(c, -ROAD - 350, z + 200, t, 200 + z / 100, stalin ? 1300 : 950, !stalin && (z / 1100) % 4 === 2)); items.push(tree(c, ROAD + 350, z + 700, t, 300 + z / 100, stalin ? 1250 : 900)); if (stalin && (z / 1100) % 2 === 1) { items.push(fir(c, -ROAD - 700, z + 750, z / 100)); if ((z / 1100) % 4 === 3) items.push(fir(c, ROAD + 700, z + 250, z / 100 + 7, 560)); } }
   for (let z = 800; z < 30000; z += 3300) { if (z > cross[0] - 300 && z < cross[1] + 300) continue; items.push(lamp(c, -ROAD - 120, z)); items.push(lamp(c, ROAD + 120, z + 1600)); }
@@ -180,9 +180,10 @@ export const World2: React.FC<{ c: Cam; t: number; extra: (Item | null)[]; pit?:
   if (kps) { fac.push(<KBTU key="kbtu" c={c} sd={kps} z0={KZ + 15500} />); fac.push(<Facade key="kps" c={c} x={kps * (WALK + 50)} z0={KZ} z1={KZ + 11850} h={1700} col={PINK} seed={77} t={t} stalin trim={WHITE} shop="x" />); }
   const horizon = c.cy ?? 960;
   return <g>
-    <g transform={`translate(0,${horizon - 1100})`}><NightSky t={t} id="w2Sky" h={1100} moon={[880, 330]} />{/* 2026-12-18 автор (ч.4 «не клеится»): эталонное небо ч.2–3 */}</g>
+    <g transform={`translate(0,${horizon - 1100})`}><NightSky t={t} id="w2Sky" h={1100} moon={moon} clouds={clouds} />{/* 2026-12-18 автор (ч.4 «не клеится»): эталонное небо ч.2–3 */}</g>
     {/* дальний город у горизонта */}
     {Array.from({ length: 14 }, (_, i) => <rect key={i} x={-100 + i * 95} y={horizon - 40 - r(i) * 120} width={90} height={60 + r(i) * 120} fill="#121a30" />)}
+    {back}
     <rect x={-200} y={horizon - 4} width={1480} height={1500} fill="#1a1c24" />
     <path d={Q(c, [[-WALK - 3000, 0, c.z + 20], [WALK + 3000, 0, c.z + 20], [WALK + 3000, 0, ZF], [-WALK - 3000, 0, ZF]])} fill="#2a2830" />
     <path d={Q(c, [[-ROAD, 0, c.z + 20], [ROAD, 0, c.z + 20], [ROAD, 0, ZF], [-ROAD, 0, ZF]])} fill="#1c1e26" />
@@ -321,7 +322,7 @@ export const Taxi24: React.FC<ShotP> = ({ t, T }) => { const dt1 = vo('dt1', T, 
 
 // ── ЛОКАЦИЯ 3: Назарбаева выше Толе би — сталинки, старые карагачи, 2+2 полосы без раскопа, редкие машины.
 // «runner»: наши на ближнем тротуаре слышат плач; девочка 6–7 лет — маленькая, на ДАЛЬНЕЙ стороне, у ствола, светит луной/телефонами
-export const W3: React.FC<{ c: Cam; t: number; extra: (Item | null)[]; zebra?: [number, number] }> = ({ c, t, extra, zebra = [3600, 4000] }) => <World2 c={c} t={t} extra={extra} pit={false} stalin tlight={false} wires={false} cross={[9000, 10600]} zebra={zebra} />;
+export const W3: React.FC<{ c: Cam; t: number; extra: (Item | null)[]; zebra?: [number, number]; back?: React.ReactNode; clouds?: number; moon?: [number, number] }> = ({ c, t, extra, zebra = [3600, 4000], back, clouds, moon }) => <World2 c={c} t={t} extra={extra} back={back} clouds={clouds} moon={moon} pit={false} stalin tlight={false} wires={false} cross={[9000, 10600]} zebra={zebra} />;
 export const cars3 = (c: Cam, t: number, z0: number): (Item | null)[] => [[-875, 1], [875, 0], [-525, 1], [525, 0]].flatMap(([X, fr], li) => Array.from({ length: 4 }, (_, j) => { const Z = z0 + li * 1300 + j * 3800 + r(li + j * 9) * 800; return car(c, X, Z, 50 + li * 10 + j, t, !!fr); }));
 export const Runner24: React.FC<ShotP> = ({ t, T }) => { const b6 = vo('b6', T, t); const go = ease(t, b6 + .5, b6 + 1.6); const kidEnd = b6 - .15;
   // v24b: сначала длинным фокусом — девочка одна на той стороне (маленькая, но в центре и в свете), отъезд — спины наших на переднем плане
