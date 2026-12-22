@@ -309,7 +309,7 @@ export const StarsV2: React.FC<ShotP> = ({ t }) => { const k = ease(t, 0, 1.5); 
 // две двери с каждой стороны, B- и C-стойки, форточка, ручки, зеркало, арки, диски, шашечки по дверям, фонарь «такси» на крыше
 const SED_B = 'M-500,-62 L-506,-168 Q-502,-198 -470,-204 L-330,-214 Q-280,-224 -246,-236 L-150,-334 Q-40,-352 70,-346 L182,-330 L300,-242 Q420,-230 480,-212 Q506,-202 506,-168 L500,-62 L420,-62 A88,88 0 0 0 244,-62 L-244,-62 A88,88 0 0 0 -420,-62Z';
 export const SED_RW = 'M-232,-240 L-148,-322 Q-80,-334 -8,-336 L-8,-240Z';
-export const TaxiSedan: React.FC<{ x: number; y: number; s: number; t: number; brake?: number; children?: React.ReactNode }> = ({ x, y, s, t, brake = 1, children }) =>
+export const TaxiSedan: React.FC<{ x: number; y: number; s: number; t: number; brake?: number; sign?: boolean; children?: React.ReactNode }> = ({ x, y, s, t, brake = 1, sign = true, children }) =>
   <g transform={`translate(${x},${y}) scale(${s})`}>
     <defs><linearGradient id="sdBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f4f5f8" /><stop offset=".45" stopColor="#dfe2e8" /><stop offset=".8" stopColor="#b4b8c2" /><stop offset="1" stopColor="#7a7e88" /></linearGradient>
       <linearGradient id="sdGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3a4a6a" /><stop offset=".5" stopColor="#141a2a" /><stop offset="1" stopColor="#202a40" /></linearGradient></defs>
@@ -332,8 +332,8 @@ export const TaxiSedan: React.FC<{ x: number; y: number; s: number; t: number; b
     <path d="M478,-206 Q502,-198 504,-176 L470,-174 Q462,-196 478,-206Z" fill="#fff6dc" /><circle cx={490} cy={-188} r={60} fill="url(#fCold)" opacity={.7} />
     <path d="M-504,-172 Q-500,-196 -472,-202 L-458,-176Z" fill={brake ? '#ff2a1a' : '#7a1a1a'} /><circle cx={-488} cy={-184} r={80} fill="url(#fRed)" opacity={.35 + brake * .5} />
     {/* фонарь «такси» на крыше */}
-    <rect x={-70} y={-386} width={140} height={40} rx={8} fill="#f0c020" /><rect x={-70} y={-352} width={140} height={6} fill="#a8800c" />
-    {Array.from({ length: 6 }, (_, i) => <rect key={i} x={-60 + i * 20} y={-380 + (i % 2) * 12} width={20} height={12} fill="#14161c" />)}
+    {sign && <g><rect x={-70} y={-386} width={140} height={40} rx={8} fill="#f0c020" /><rect x={-70} y={-352} width={140} height={6} fill="#a8800c" />
+    {Array.from({ length: 6 }, (_, i) => <rect key={i} x={-60 + i * 20} y={-380 + (i % 2) * 12} width={20} height={12} fill="#14161c" />)}</g>}
     {/* колёса */}
     {[-332, 332].map(wx => <g key={wx}><circle cx={wx} cy={-56} r={74} fill="#0a0a0e" /><circle cx={wx} cy={-56} r={44} fill="#a8acb4" /><circle cx={wx} cy={-56} r={36} fill="#5a5e68" />
       {Array.from({ length: 5 }, (_, k) => <line key={k} x1={wx} y1={-56} x2={wx + Math.cos(k * 1.256 + .3) * 40} y2={-56 + Math.sin(k * 1.256 + .3) * 40} stroke="#c8ccd4" strokeWidth={8} />)}<circle cx={wx} cy={-56} r={9} fill="#2a2c34" /></g>)}

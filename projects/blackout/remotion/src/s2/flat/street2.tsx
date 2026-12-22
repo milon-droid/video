@@ -9,7 +9,7 @@ import { Moon } from './moon';
 import React from 'react';
 import { Foot } from '../../probe';
 import { Person, Who } from '../../s1/rig';
-import { hash, lerp, clamp } from '../kit';
+import { hash, lerp, clamp, mix } from '../kit';
 
 const r = (i: number) => hash(i);
 
@@ -44,24 +44,24 @@ const branches = (x: number, y: number, L: number, w: number, seed: number, popl
   return out; };
 export const Tree2: React.FC<{ x: number; base: number; s?: number; t: number; seed?: number; poplar?: boolean; leaves?: number; dark?: number }> = ({ x, base, s = 1, t, seed = 0, poplar, leaves = .4, dark = 0 }) => {
   const H0 = (poplar ? 240 : 200) * s; const B = branches(x, base, H0, 26 * s, seed + 1, !!poplar); const sw = Math.sin(t * 1.1 + seed) * 3 * s;
-  const tips = B.filter(b => b.d >= 3);
+  const K = (h: string) => mix(h, '#050814', dark); const tips = B.filter(b => b.d >= 3);
   return <g><Foot n="tree" x={x} y={base} />
     <ellipse cx={x} cy={base + 4 * s} rx={70 * s} ry={10 * s} fill="#000" opacity={.35} />
     {B.map((b, i) => { const ex = b.x + Math.cos(b.a) * b.L + (b.d > 2 ? sw * b.d * .4 : 0), ey = b.y + Math.sin(b.a) * b.L; const cx = (b.x + ex) / 2 + Math.cos(b.a + 1.4) * b.L * .12 * (r(b.k) - .5), cy = (b.y + ey) / 2;
       // 2026-12-17 (разбор: «ветки — плоская тёмная графика»): дальние ветви светлее и в дымке, ближние темнее; отсвет города с одной стороны (справа)
       const far = b.d >= 3 && r(b.k + 9) > .5; const w = Math.max(1.6, b.w * 1.15);
-      return <g key={i} opacity={far ? .55 : 1}><path d={`M${b.x},${b.y} Q${cx},${cy} ${ex},${ey}`} stroke={far ? '#4a4250' : b.d < 2 ? '#2e221c' : '#241a16'} strokeWidth={w} strokeLinecap="round" fill="none" />
-        {b.d < 3 && <path d={`M${b.x + w * .35},${b.y} Q${cx + w * .35},${cy} ${ex + w * .3},${ey}`} stroke="#8a7a8a" strokeWidth={Math.max(1, w * .22)} strokeLinecap="round" fill="none" opacity={.45} />}</g>; })}
+      return <g key={i} opacity={far ? .55 : 1}><path d={`M${b.x},${b.y} Q${cx},${cy} ${ex},${ey}`} stroke={K(far ? '#4a4250' : b.d < 2 ? '#2e221c' : '#241a16')} strokeWidth={w} strokeLinecap="round" fill="none" />
+        {b.d < 3 && <path d={`M${b.x + w * .35},${b.y} Q${cx + w * .35},${cy} ${ex + w * .3},${ey}`} stroke={K('#8a7a8a')} strokeWidth={Math.max(1, w * .22)} strokeLinecap="round" fill="none" opacity={.45} />}</g>; })}
     {/* кора: светлая грань ствола, трещины, побелка до 70 см */}
-    <path d={`M${x - 8 * s},${base} Q${x - 6 * s},${base - H0 * .4} ${x - 4 * s},${base - H0 * .7}`} stroke="#5a4a40" strokeWidth={4 * s} fill="none" opacity={.6} />
-    {Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${x + (i - 2) * 4 * s},${base - (30 + i * 22) * s} q${2 * s},${-14 * s} ${-1 * s},${-26 * s}`} stroke="#140e0a" strokeWidth={1.6 * s} fill="none" opacity={.7} />)}
-    <path d={`M${x - 14 * s},${base} L${x - 12.5 * s},${base - 62 * s} L${x + 12.5 * s},${base - 62 * s} L${x + 14 * s},${base}Z`} fill="#d8d6cc" opacity={.88} />
+    <path d={`M${x - 8 * s},${base} Q${x - 6 * s},${base - H0 * .4} ${x - 4 * s},${base - H0 * .7}`} stroke={K('#5a4a40')} strokeWidth={4 * s} fill="none" opacity={.6} />
+    {Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${x + (i - 2) * 4 * s},${base - (30 + i * 22) * s} q${2 * s},${-14 * s} ${-1 * s},${-26 * s}`} stroke={K('#140e0a')} strokeWidth={1.6 * s} fill="none" opacity={.7} />)}
+    <path d={`M${x - 14 * s},${base} L${x - 12.5 * s},${base - 62 * s} L${x + 12.5 * s},${base - 62 * s} L${x + 14 * s},${base}Z`} fill={K('#d8d6cc')} opacity={.88} />
     <path d={`M${x + 4 * s},${base} L${x + 4 * s},${base - 62 * s} L${x + 12.5 * s},${base - 62 * s} L${x + 14 * s},${base}Z`} fill="#000" opacity={.18} />
     {/* мелкие прутья на концах и остатки листвы */}
     {tips.slice(0, 26).map((b, i) => { const ex = b.x + Math.cos(b.a) * b.L + sw * 2, ey = b.y + Math.sin(b.a) * b.L; return <g key={'t' + i}>
-      <path d={`M${ex},${ey} l${(r(i) - .5) * 26 * s},${-(10 + r(i + 1) * 16) * s} M${ex},${ey} l${(r(i + 2) - .5) * 30 * s},${-(6 + r(i + 3) * 12) * s}`} stroke="#2a1e18" strokeWidth={1.2 * s} fill="none" />
-      {r(i + seed * 3) < leaves && <ellipse cx={ex} cy={ey - 4 * s} rx={(5 + r(i) * 5) * s} ry={(3 + r(i + 1) * 3) * s} transform={`rotate(${r(i) * 180} ${ex} ${ey})`} fill={['#b8902e', '#9a7426', '#c8a040', '#7a5a22'][i % 4]} opacity={.9} />}</g>; })}
-    {dark > 0 && <rect x={x - H0 * 1.6} y={base - H0 * 3.2} width={H0 * 3.2} height={H0 * 3.3} fill="#050814" opacity={dark} />}
+      <path d={`M${ex},${ey} l${(r(i) - .5) * 26 * s},${-(10 + r(i + 1) * 16) * s} M${ex},${ey} l${(r(i + 2) - .5) * 30 * s},${-(6 + r(i + 3) * 12) * s}`} stroke={K('#2a1e18')} strokeWidth={1.2 * s} fill="none" />
+      {r(i + seed * 3) < leaves && <ellipse cx={ex} cy={ey - 4 * s} rx={(5 + r(i) * 5) * s} ry={(3 + r(i + 1) * 3) * s} transform={`rotate(${r(i) * 180} ${ex} ${ey})`} fill={K(['#b8902e', '#9a7426', '#c8a040', '#7a5a22'][i % 4])} opacity={.9} />}</g>; })}
+    {/* 2026-12-22 автор: «квадратные тени от домов» — затемнение было прямоугольником поверх неба; теперь темнеют сами краски дерева */}
   </g>; };
 
 // ── МАШИНЫ: разные кузова (как реальный поток Алматы: много белых/серебристых «тойот», кроссоверы, «лексус»-внедорожники, старые «жигули», «газель») ──

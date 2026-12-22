@@ -44,6 +44,7 @@ if [ -d "$P/remotion/scripts" ]; then ( cd "$P/remotion"
   [ -f scripts/factcheck.mjs ] && [ -d src/s2 ] && run "factcheck (год рождения, автобус без света и наличных, хук без Нурса)" node scripts/factcheck.mjs
   # 2026-12-15: «Музык твоих новых нихуя нет» — buildCues() очищал CUES после music(); в миксе должна быть музыка
   [ -f src/s2/timeline.mjs ] && run "музыка в cue-листе с.2" bash -c "node scripts/export-s2.mjs >/dev/null && grep -q 'assets/music/' ../sfx-s2.json"
+  [ -f scripts/shadowcheck.mjs ] && run "shadowcheck (квадратные тени, таксист ≠ водитель)" node scripts/shadowcheck.mjs
   [ -f scripts/castcheck.mjs ] && run "castcheck (в филлере — только свой состав, без людей из других серий)" node scripts/castcheck.mjs
   # 2026-12-19 правки v2 §4.2: текст/плашки на лицах и фигурах, текст в зоне интерфейса Shorts — по рамкам из браузера (OVL="FROM TO" — id планов с.2)
   [ -n "${OVL:-}" ] && [ -f scripts/overlapcheck.mjs ] && REMOTION_TELEMETRY=0 run "overlapcheck $OVL (текст не на лицах/фигурах, не в зоне Shorts)" node scripts/overlapcheck.mjs $OVL
