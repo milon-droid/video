@@ -129,3 +129,5 @@ IndexTTS-2 — нет русского; Chatterbox — на CPU в 20 раз м�
 ## Сайты и программы: оставлено / убрано (решение автора 2026-12-22: только бесплатное)
 Оставлено без регистрации: SHOT.CAFE, FILMGRAB, Blender, Poly Haven, Krita, Posemaniacs, Sakugabooru, Paper Shaders, p5.brush, G'MIC, GSAP. С бесплатным аккаунтом: Flim, Mixamo (Adobe), Cavalry (Canva), сохранение палитр Adobe Color.
 Убрано, не предлагать: Kling, Luma, ShotDeck (платно), Rive (бесплатный экспорт с заставкой), Cascadeur (бесплатный не для заработка), EbSynth (автору не нужен), OpenToonz (рисовать руками).
+
+- FILMGRAB (2026-12-22): `tools/filmgrab.py` достаёт всю галерею фильма (45–65 кадров). Раньше отдавался один кадр: в именах файлов пробелы, старый поиск их терял.
