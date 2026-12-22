@@ -15,7 +15,7 @@ import * as D from './ShotsD2';
 import * as E from './ShotsE2';
 import * as F from './ShotsF2';
 import * as G from './ShotsG2';
-import { RouteWidget } from './Map2';
+import { RouteWidget, LensMap, LENS_ID } from './Map2';
 import * as Fl from './flat/Shots';
 import * as V from './flat/v24';
 import * as Pp from './flat/persp';
@@ -45,15 +45,16 @@ const MAP: Record<string, React.FC<any>> = { ...MAP0,
   // 2026-12-14: с.2 в 2D (как филлер) — улицы фронтально слоями
   facade2: Fl.Exit2, kzA: Fl.KzCrowd, kzW: Fl.KzWest, kzAst: Kz.KzAstana, kzKar: Kz.KzLift, kzTur: T3.KzToy3, kzPav: C3.KzCandle, kzBaik: C3.KzBaik, wave: (p: any) => <C3.KzWave {...p} kz={KZ_D} />, kzPay: C3.KzPay, term: C3.KzShop2, yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3,  shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
   // 2026-12-15 v15: новое начало серии (нарезка → стук → дверь → Нурсултан), метро/тоннель, кухня-саспенс, подъезд
-  cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Ex.BagFull, stars: P6.City46, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
+  cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Ex.BagFull, stars: P7.City47, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
   prep: G.CallLog, doubt: Kt.Doubt, think: Kt.Think, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs5, neigh: Sw.Neigh,
-  street: V.BsWide, probA: V.BsWoman, bkA: V.BsHeroB, probB: V.BsGirl, dsB: V.BsHeroD, bus: V.BsBus, alA: V.BsHeroA, busin: V.BusIn, rise: V.BsRise, taxi: P6.Taxi46, runner: N4.Wide, kidcu: N4.Kid2, react: N4.React4, kidtalk: N4.Talk4, horn: N4.Horn4, freeze: P6.Pov46, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: P6.Cross46, rob: Fl.Rob3, babu: Fl.Babu3, run: N4.Run4, tolebi: Tb2.Tolebi2, truck: P6.Truck46, cab: P6.Cab46, white: N4.White4, cta: Cs.Case02, hook: Cs.Hook,
+  street: V.BsWide, probA: V.BsWoman, bkA: V.BsHeroB, probB: V.BsGirl, dsB: V.BsHeroD, bus: V.BsBus, alA: V.BsHeroA, busin: V.BusIn, rise: V.BsRise, taxi: P7.Taxi47, runner: N4.Wide, kidcu: N4.Kid2, react: N4.React4, kidtalk: N4.Talk4, horn: N4.Horn4, freeze: P6.Pov46, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: P6.Cross46, rob: Fl.Rob3, babu: Fl.Babu3, run: N4.Run4, tolebi: Tb2.Tolebi2, truck: P7.Truck47, cab: P7.Cab47, white: N4.White4, cta: Cs.Case02, hook: Cs.Hook,
 };
 // v8 (разбор п.27): переходы-фишки на смене места — вспышка (удар/свет) и смаз (рывок камеры), 0,2 с
 // v20b: крупная плашка города сверху (кадры «по всему Казахстану»); ЗАПАД — с рябью
 // 2026-12-15 «чтобы было продолжением»: мини-карта Казахстана в углу для всей связки городов — все города горят,
 // и каждый гаснет ровно в момент, когда в кадре выключается свет; пунктир ведёт от прошлого города к текущему
 import * as P6 from './flat/p4v46';
+import * as P7 from './flat/p4v47';
 import GEO from '../s1/geo.json';
 const KZ_D = (GEO as any).countries.find((c: any) => c.name === 'Kazakhstan').d as string;
 const KZC: Record<string, [number, number][]> = { kzA: [[896, 458]], kzAst: [[807, 264]], term: [[896, 237]], kzBaik: [[677, 400]], kzTur: [[778, 481]], kzKar: [[834, 298]], kzW: [[488, 363], [480, 263], [575, 286]] };
@@ -108,7 +109,7 @@ const Trans: React.FC<{ kind: 'flash' | 'whip'; k: number }> = ({ kind, k }) => 
 const NO_HUD = ['title', 'white', 'end', 'cta', 'phone'];
 // 2026-12-17 (разбор, приём «ударный кадр»): 2 точки на серию — искра в щитке и КамАЗ на зебре. Кадр замирает на 0,17 с,
 // поверх — два смещённых контура (красный/голубой) и жёсткий контраст; остальная серия — без этого приёма
-const HITS: Record<string, number> = { neigh: .52, truck: 2.6 }; // 2026-12-19: КамАЗ на .5 позже (тишина перед гудком)
+const HITS: Record<string, number> = { neigh: .52, truck: 2.05 }; // 2026-12-19: КамАЗ на .5 позже (тишина перед гудком)
 const ShotAt: React.FC<{ id: string; a: number; dur: number }> = ({ id, a, dur }) => { const f = useCurrentFrame(), { fps } = useVideoConfig(); const Comp = MAP[id]; LIP.T = a + f / fps;
   const h = HITS[id], lt = f / fps; if (Comp && h != null && lt >= h && lt < h + .17) { const k = 1 - (lt - h) / .17;
     return <AbsoluteFill style={{ filter: 'contrast(1.35) saturate(1.2)' }}><Comp t={h} T={a + h} dur={dur} />
@@ -131,6 +132,7 @@ const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVide
       return <div data-box="ui" data-name="jump" style={{ position: 'absolute', right: 44, top: 120, height: 62, boxSizing: 'border-box', padding: '0 18px', borderRadius: 10, background: 'rgba(255,198,90,.16)', border: '2px solid #ffc65a', display: 'flex', alignItems: 'center', color: '#ffc65a', fontFamily: 'JBM', fontWeight: 800, fontSize: 26, letterSpacing: 1, opacity: k }}>{cur.info.jump}</div>; })()}
     {cur.info?.street && <C.StreetSign k={cur.info.street} t={T - cur.a} />}
     {cur.info?.route && ROUTE_K[cur.id] && <RouteWidget k={ROUTE_K[cur.id][0] + (ROUTE_K[cur.id][1] - ROUTE_K[cur.id][0]) * Math.min(1, (T - cur.a) / (cur.b - cur.a))} t={T - cur.a} />}
+    {LENS_ID[cur.id] && !['kidcu', 'react', 'kidtalk'].includes(cur.id) && <LensMap id={cur.id} t={T - cur.a} dur={cur.b - cur.a} T={T} />}
     {TRANS[cur.id] && T - cur.a < .2 && <Trans kind={TRANS[cur.id]} k={(T - cur.a) / .2} />}
     {/* 2026-12-15 «плавный переход на некст сцену»: лифт уходит в темноту, следующий кадр проявляется из неё */}
     {DIP_OUT[cur.id] && cur.b - T < DIP_OUT[cur.id] && <AbsoluteFill style={{ background: '#000', opacity: 1 - (cur.b - T) / DIP_OUT[cur.id] }} />}

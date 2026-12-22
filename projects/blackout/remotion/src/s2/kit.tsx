@@ -26,6 +26,13 @@ export const walkRig = (t: number, sw: number, sp = 1.9, ph = 0, amp = 1): BodyR
     const hx = sx * sw * .5; return { h: [hx, 580 + bob] as [number, number], k: [hx - sx * 8 * lift, 792 - 46 * lift + bob * .5] as [number, number],
       a: [hx + sx * 2, 1000 - 62 * lift + 10 * plant] as [number, number], fr: sx * (3 + 3 * lift) }; };
   return { neck: [Math.sin(p) * 4 * amp, 160 + bob], hip: [0, 560 + bob], lat: [1, 0], legs: [leg(-1), leg(1)] }; };
+// v47: БЕГ БОКОМ к зрителю (поперёк кадра): бедро → колено → голень по фазам, опорная стопа всегда на земле (y=1000), корпус вполоборота. dir 1 — вправо
+export const runRig = (t: number, sp = 3.0, ph = 0, dir: 1 | -1 = 1): { rig: BodyRig; arms: [ArmT, ArmT] } => { const p = (t * sp + ph) * Math.PI;
+  const L = (q: number) => { const th = .12 + Math.sin(q) * .72, fl = .18 + 1.25 * Math.max(0, Math.cos(q)); const k = [Math.sin(th) * 212, Math.cos(th) * 212], sh = th - fl; return { k, a: [k[0] + Math.sin(sh) * 208, k[1] + Math.cos(sh) * 208], sh }; };
+  const l = [L(p), L(p + Math.PI)]; const hy = 1000 - Math.max(l[0].a[1], l[1].a[1]) - 14 * Math.abs(Math.sin(p)); // толчок: в шпагате чуть над землёй
+  const hx = [-26, 26]; const legs = l.map((q, i) => ({ h: [hx[i], hy] as [number, number], k: [hx[i] + dir * q.k[0], hy + q.k[1]] as [number, number], a: [hx[i] + dir * q.a[0], hy + q.a[1]] as [number, number], fr: dir * -q.sh * 57 * .6, mir: dir > 0 ? i === 0 : i === 1 }));
+  const dy = hy - 560; const arm = (i: number): ArmT => { const w = Math.sin(p + (i ? 0 : Math.PI)); return { hand: [(i ? 120 : -120) + dir * (34 + w * 118), 372 + dy - Math.abs(w) * 58 - Math.max(0, w) * 40], pose: 'fist', hint: [-dir, .55] }; };
+  return { rig: { neck: [dir * 52, 162 + dy], hip: [0, hy], lat: [.8, 0], tilt: dir * 7, legs }, arms: [arm(0), arm(1)] }; };
 // руки при ходьбе: махи противофазно ногам; телефон-фонарик — в одной руке перед грудью
 export const walkArms = (t: number, sw: number, sp = 1.9, ph = 0, phone: 0 | 1 | -1 = 0, amp = 1): [ArmT, ArmT] => {
   const p = (t * sp + ph) * Math.PI; const a = (sx: number): ArmT => phone === sx

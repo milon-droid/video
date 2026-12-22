@@ -37,4 +37,5 @@
 `storyboard/p4v44/src`: `frames.py` (39 кадров), `passes.py` (слои: свет, краски, нормали, глубина, маски), `look.py` (слои → `ink`/`paint`), `tune.py` (правки кадра), `hatch.mjs` (штриховка p5.brush), `pack.py`, `page.py`.
 Порядок: `node hatch.mjs <штрихи>` → `bash run.sh <слои> 54 24 <кадры>` (≈25 мин на 42) → `bash finish.sh <слои> <штрихи> <rays.png> <куда>` (≈8 мин) → `pack.py` → `page.py`. Композицию смотреть заранее: `run.sh <папка> 18 6`, `sheet0.py` (≈1 мин на 9 кадров).
 Нужны: gmic (apt), opencv-contrib-python-headless, npm `p5 p5.brush` в `/opt/bl/ink`, бумага ambientCG Paper005 в `/opt/ph/paper`.
-- `flat/p4v46.tsx` — финал ч.4 в движении (планы по таймлайну), кадры берёт из `p4v45.tsx`; `p4v42.tsx` — плач, бег, разговор, гудок, тишина.
+- `flat/naz.tsx` — улица Назарбаева 2+2 по фото 2026 (`W3`, `Ridge`, `Head26`, `TLight`); `flat/p4v47.tsx` — v47: stars, taxi (бег поперёк), truck, cab (сплит); `Map2.tsx` `LensMap` — мини-карта-линза.
+- `flat/p4v46.tsx` — (cross, freeze) финал ч.4 в движении (планы по таймлайну), кадры берёт из `p4v45.tsx`; `p4v42.tsx` — плач, бег, разговор, гудок, тишина.

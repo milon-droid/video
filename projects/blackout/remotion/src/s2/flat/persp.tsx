@@ -71,7 +71,7 @@ export const ROAD = 1400, WALK = 2150;
 const STALIN_COLS = ['#a8906a', '#9a8a78', '#b09a74', '#8e8478', '#a48a6c', '#98806e'];
 const SIGNS = ['ДӘРІХАНА', 'КОФЕ', 'БАНК', 'ӨНІМДЕР', 'ОПТИКА', 'ГҮЛДЕР', 'НОТАРИУС'];
 const STREET_COLS = ['#8e7e6a', '#7e7062', '#968670', '#706862', '#887662', '#7c7468'];
-const Facade: React.FC<{ c: Cam; x: number; z0: number; z1: number; h: number; col: string; seed: number; t: number; shop?: string; stalin?: boolean; trim?: string }> = ({ c, x, z0, z1, h, col, seed, t, shop, stalin, trim = '#e4d8c0' }) => {
+export const Facade: React.FC<{ c: Cam; x: number; z0: number; z1: number; h: number; col: string; seed: number; t: number; shop?: string; stalin?: boolean; trim?: string }> = ({ c, x, z0, z1, h, col, seed, t, shop, stalin, trim = '#e4d8c0' }) => {
   const p = P(c); const sd = Math.sign(x); const fl = Math.floor(h / 320); const n = Math.max(1, Math.round((z1 - z0) / (stalin ? 420 : 340)));
   if (z1 < c.z + 50) return null; const za = Math.max(z0, c.z + 60); const far = z0 > 25000;
   const win: React.ReactNode[] = [];
@@ -95,6 +95,7 @@ const Facade: React.FC<{ c: Cam; x: number; z0: number; z1: number; h: number; c
     {/* торец к нам (угол квартала) */}
     {z0 > c.z + 60 && <path d={Q(c, [[x, 0, z0], [x, -h, z0], [x + sd * 1800, -h, z0], [x + sd * 1800, 0, z0]])} fill={col} />}
     {z0 > c.z + 60 && <path d={Q(c, [[x, 0, z0], [x, -h, z0], [x + sd * 1800, -h, z0], [x + sd * 1800, 0, z0]])} fill="#000" opacity={.25} />}
+    {z0 > c.z + 60 && z0 < c.z + 9000 && Array.from({ length: fl * 5 }, (_, i) => { const f = Math.floor(i / 5), a0 = x + sd * (110 + (i % 5) * 340), a1 = a0 + sd * 170, y0 = -(f * 320 + 110), y1 = y0 - 190; return <g key={'te' + i}><path d={Q(c, [[a0 - sd * 26, y0 + 24, z0 - 2], [a0 - sd * 26, y1 - 30, z0 - 2], [a1 + sd * 26, y1 - 30, z0 - 2], [a1 + sd * 26, y0 + 24, z0 - 2]])} fill={trim} opacity={.3} /><path d={Q(c, [[a0, y0, z0 - 3], [a0, y1, z0 - 3], [a1, y1, z0 - 3], [a1, y0, z0 - 3]])} fill="#0f1626" /></g>; })}
     <path d={Q(c, [[x, 0, za], [x, -h - 80, za], [x, -h - 80, z1], [x, 0, z1]])} fill="#070b1c" opacity={.3 + Math.min(.4, z0 / 40000)} />
   </g>; };
 export const tree = (c: Cam, X: number, Z: number, t: number, seed: number, H = 900, poplar = false): Item | null => { const [x, y, k] = P(c)(X, 0, Z); if (Z < c.z + 500) return null;

@@ -8,7 +8,8 @@ import { Person, Who } from '../../s1/rig';
 import { ShotP, tk } from '../common2';
 import { D } from '../timeline.mjs';
 import { ease, lerp, clamp, P, Cam, InWorld, shake } from '../kit';
-import { W3, Q, Item, car } from './persp';
+import { Q, Item, car } from './persp';
+import { W3 } from './naz';
 import { TruckFront, Cab3 } from './Shots';
 import { Shot, vo, Blur } from './v24';
 
@@ -49,7 +50,7 @@ const Far: React.FC<{ c: Cam; Z: number; o?: number; id: string; X?: number }> =
 export const Wide: React.FC<ShotP> = ({ t, T, dur }) => { const k = ease(t, 0, dur); const b = blinkHz(T);
   const c: Cam = { x: lerp(560, 470, k), y: -112, z: lerp(2700, 2820, k), f: lerp(1900, 2250, k), cx: 500, cy: 900, yaw: -.56 };
   const wk = { back: true, walk: .8, rimId: 'rkR', dark: .85 };
-  const ex: (Item | null)[] = [wreck(c, t, T), kidEl(c, t, T), her(c, 'dias', lerp(330, 300, k), lerp(3230, 3330, k), t, { ...wk, ph: .4 }), her(c, 'alik', lerp(470, 440, k), lerp(3190, 3280, k), t, { ...wk, ph: .9, phone: 1 })];
+  const ex: (Item | null)[] = [wreck(c, t, T), car(c, -560, 4330, 71, t, true), car(c, -1020, 4560, 74, t, false), car(c, -190, 4900, 77, t, true), kidEl(c, t, T), her(c, 'dias', lerp(330, 300, k), lerp(3230, 3330, k), t, { ...wk, ph: .4 }), her(c, 'alik', lerp(470, 440, k), lerp(3190, 3280, k), t, { ...wk, ph: .9, phone: 1 })];
   const [kx, ky, kk] = P(c)(KID[0], -60, KID[1]);
   return <Shot t={t} id="w42" hh={3}><Defs /><W3 c={c} t={t} extra={ex} />
     <Night id="w42n" x={kx} y={ky} r={1150} o={.82} /><Glow id="w42g" x={kx + 60} y={ky} r={330 * kk + 120} c={AMBER} o={.12 + .3 * b} />
@@ -82,7 +83,7 @@ export const Run4: React.FC<ShotP> = ({ t, T, dur }) => { const k = t / dur, b =
   const ex: (Item | null)[] = [r('alik', 330, 3860, 0, { phone: -1 }), r('beka', 430, 4000, .5, { expr: 'tense' }), r('dias', 520, 3730, .8), r('alish', 640, 3620, .3, { expr: 'focus' })];
   ex.forEach(e => { if (e) e.z = -Number(e.z); }); // ракурс вдоль X: ближе к камере — тот, кто бежит первым
   const order = ['alish', 'dias', 'beka', 'alik']; const ex2 = order.map((w, i) => ({ ...ex.find(e => (e!.el as any).key === w)!, z: 100 - i }));
-  return <Shot t={t} id="u42" hh={2} sh={[sx, sy]}><Defs /><W3 c={c} t={t} extra={[]} /><Night id="u42n" x={600} y={900} r={1150} o={.72} />{ex2.map(e => e.el)}
+  return <Shot t={t} id="u42" hh={2} sh={[sx, sy]}><Defs /><W3 c={c} t={t} extra={[car(c, 900, 4420, 71, t, true), car(c, 1500, 4300, 74, t, true)]} /><Night id="u42n" x={600} y={900} r={1150} o={.72} />{ex2.map(e => e.el)}
     <Glow id="u42f" x={620} y={960} r={520 + 260 * k} c={COLD} o={.34} /><Glow id="u42g" x={0} y={1050} r={760} c={AMBER} o={b * .4} />
     {/* девочка спиной — край кадра */}<g style={{ filter: 'blur(4px)' }}><Person who="kid" x={105} y={820} s={1.0} t={t} backView L={{ dark: .92 }} rimId="cuL" seed={9} /></g></Shot>; };
 

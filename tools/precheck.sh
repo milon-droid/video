@@ -46,6 +46,7 @@ if [ -d "$P/remotion/scripts" ]; then ( cd "$P/remotion"
   [ -f src/s2/timeline.mjs ] && run "музыка в cue-листе с.2" bash -c "node scripts/export-s2.mjs >/dev/null && grep -q 'assets/music/' ../sfx-s2.json"
   [ -f scripts/shadowcheck.mjs ] && run "shadowcheck (квадратные тени, таксист ≠ водитель)" node scripts/shadowcheck.mjs
   [ -f scripts/castcheck.mjs ] && run "castcheck (в филлере — только свой состав, без людей из других серий)" node scripts/castcheck.mjs
+  [ -f scripts/roadcheck.mjs ] && run "roadcheck (Назарбаева 2+2, мёртвые светофоры, знаки, остановка, бег поперёк)" node scripts/roadcheck.mjs
   # 2026-12-19 правки v2 §4.2: текст/плашки на лицах и фигурах, текст в зоне интерфейса Shorts — по рамкам из браузера (OVL="FROM TO" — id планов с.2)
   [ -n "${OVL:-}" ] && [ -f scripts/overlapcheck.mjs ] && REMOTION_TELEMETRY=0 run "overlapcheck $OVL (текст не на лицах/фигурах, не в зоне Shorts)" node scripts/overlapcheck.mjs $OVL
   # 2026-12-19 правки v2 (1:28 «сел & Дәурсел & Дәур»): CSS drop-shadow на SVG-тексте при наезде Chromium рисует плитками — только SVG-фильтр
