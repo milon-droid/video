@@ -20,7 +20,7 @@ const side = (c: Cam, w: Who, X: number, Z: number, t: number, T: number, ph: nu
 const HERO: [Who, number, number, number, any][] = [['alish', 330, 40, .2, { expr: 'focus' }], ['alik', 110, -50, 0, {}], ['dias', -110, 50, .8, {}], ['beka', -330, -20, .45, { expr: 'tense' }]];
 
 // 1а. Мёртвый светофор во весь кадр: табло не считает, качается на ветру; 1б. перекрёсток сверху — затор, никто никому не уступает
-export const ST_CUT = 1.3;
+export const ST_CUT = 1.9; // крупно — ровно под слова «ни одного светофора»
 const Dead: React.FC<{ t: number }> = ({ t }) => { const p = clamp(t / ST_CUT), sw = Math.sin(t * 3.1) * 1.6; const c: Cam = { x: 0, y: -300, z: 0, f: 1500, cx: 470, cy: 1560 };
   return <Shot t={t} id="s47a" hh={5}><Defs /><Lights /><g transform={`translate(540,900) scale(${lerp(1.16, 1, ease(p, 0, 1))}) translate(-540,-900)`}><NightSky t={t} id="s47s" h={1600} moon={[850, 300]} clouds={.8} /><Ridge c={c} /><rect x={-200} y={1550} width={1500} height={600} fill="#161a28" />
     <Blur b={7}>{Array.from({ length: 16 }, (_, i) => <g key={i}>{[0, 46].map(d => <circle key={d} cx={-20 + (i % 8) * 152 + d + (i > 7 ? 60 : 0)} cy={i > 7 ? 1660 : 1590} r={i > 7 ? 17 : 10} fill={i % 3 ? '#ffe2ae' : RED} opacity={.85} />)}</g>)}</Blur>
