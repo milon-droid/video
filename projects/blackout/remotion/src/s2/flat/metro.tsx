@@ -131,8 +131,8 @@ export const MDark: React.FC<ShotP> = ({ t, T }) => { const off = t > .35 || (t 
 // ── 4. ТОННЕЛЬ: камера на путях, люди цепочкой идут К КАМЕРЕ; фонари телефонов направлены вперёд, на шпалы; позади — стоящий поезд ──
 const TC = (t: number): Cam => ({ x: 20 + Math.sin(t * 1.3) * 6, y: -150, z: -200 - t * 40, f: 900, cy: 860 });
 const TunnelSet: React.FC<{ c: Cam; t: number; pools: [number, number][] }> = ({ c, t, pools }) => { const p = P(c); const R = 280; const out: React.ReactNode[] = [];
-  const lit = (X: number, Z: number) => clamp(pools.reduce((a, [px, pz]) => a + Math.max(0, 1 - Math.hypot(X - px, Z - pz) / 160), 0.04));
-  const sh = (v: number, a: number[]) => `rgb(${a.map(x => Math.round(6 + x * v)).join(',')})`;
+  const lit = (X: number, Z: number) => clamp(pools.reduce((a, [px, pz]) => a + Math.max(0, 1 - Math.hypot(X - px, Z - pz) / 250), 0.1));
+  const sh = (v: number, a: number[]) => `rgb(${a.map((x, i) => Math.round(9 + i * 3 + x * v * (1.45 + i * .12))).join(',')})`;
   // 2026-12-17 (правка автора «тоннель плохо нарисован»): стены — бетонные тюбинги (заполненные сегменты с болтами), путевой бетон,
   // свет только от телефонов — стены светлеют рядом с людьми
   for (let Z = 1800; Z > c.z + 40; Z -= 120) { const Z2 = Math.max(c.z + 40, Z - 120); for (let i = 0; i < 24; i++) { const a0 = Math.PI * i / 24, a1 = Math.PI * (i + 1) / 24;
@@ -173,9 +173,9 @@ export const Tunnel4: React.FC<ShotP> = ({ t, T }) => { const c = TC(t);
     {[...ppl].reverse().map((q, i) => { const hand = p(q.X + 25, -95, q.Z - 30), pool = p(q.X * .8, 0, q.Z - 140);
       return <g key={q.w}>
         {/* луч: из руки вперёд-вниз, на шпалы перед собой */}<path d={`M${hand[0]},${hand[1]} L${pool[0] - 170 * pool[2]},${pool[1]} L${pool[0] + 170 * pool[2]},${pool[1]}Z`} fill="#e8f0ff" opacity={.1} style={{ filter: 'blur(6px)' }} />
-        <InWorld c={c} who={q.w} X={q.X} Z={q.Z} t={t} walk={1} sp={1.5} ph={q.ph} seed={i + 2} dark={.55} expr={q.w === 'alish' ? 'tense' : 'worried'} talk={false} look={[0, .35]} phone={1} rimId="rimCold" />
-        <circle cx={hand[0]} cy={hand[1]} r={Math.max(2, 3 * hand[2])} fill="#fff" /><circle cx={hand[0]} cy={hand[1]} r={14 * hand[2]} fill="#dfe8ff" opacity={.35} style={{ filter: 'blur(4px)' }} /></g>; })}
-    <rect width={1080} height={1920} fill="#000" opacity={.15} />
+        <InWorld c={c} who={q.w} X={q.X} Z={q.Z} t={t} walk={1} sp={1.5} ph={q.ph} seed={i + 2} dark={.32} expr={q.w === 'alish' ? 'tense' : 'worried'} talk={false} look={[0, .35]} phone={1} rimId="rimCold" />
+        <circle cx={hand[0]} cy={hand[1]} r={Math.max(2, 3 * hand[2])} fill="#fff" /><circle cx={hand[0]} cy={hand[1]} r={22 * hand[2]} fill="#dfe8ff" opacity={.45} style={{ filter: 'blur(5px)' }} /><circle cx={hand[0]} cy={hand[1]} r={95 * hand[2]} fill="url(#mPool)" opacity={.55} style={{ mixBlendMode: 'screen' } as any} /></g>; })}
+    {/* v49: контровая дымка за людьми — силуэты отделяются от черноты */}<ellipse cx={P(c)(0, -110, 1500)[0]} cy={P(c)(0, -110, 1500)[1]} rx={330} ry={300} fill="url(#mPool)" opacity={.5} style={{ mixBlendMode: 'screen' } as any} />
   </Box>; };
 
 // ── 5. НОГИ НА ШПАЛАХ: низкая камера, кроссовки переступают шпалы, пятно света скользит впереди ──

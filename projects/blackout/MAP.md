@@ -39,3 +39,5 @@
 Нужны: gmic (apt), opencv-contrib-python-headless, npm `p5 p5.brush` в `/opt/bl/ink`, бумага ambientCG Paper005 в `/opt/ph/paper`.
 - `flat/naz.tsx` — улица Назарбаева 2+2 по фото 2026 (`W3`, `Ridge`, `Head26`, `TLight`); `flat/p4v47.tsx` — v47: stars, taxi (бег поперёк), truck, cab (сплит); `Map2.tsx` `LensMap` — мини-карта-линза.
 - `flat/p4v46.tsx` — (cross, freeze) финал ч.4 в движении (планы по таймлайну), кадры берёт из `p4v45.tsx`; `p4v42.tsx` — плач, бег, разговор, гудок, тишина.
+
+- `src/s2/flat/v49.tsx` — ранние планы на уровне финала: `Lit` (герой со своим источником света и объёмной тенью), `Wall` (тень на стене), `Long` (длинная тень на земле), `grade` (свет для городов).

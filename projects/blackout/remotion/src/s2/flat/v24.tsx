@@ -243,7 +243,7 @@ export const BusIn: React.FC<ShotP> = ({ t, T }) => { const p1 = vo('p1', T, t),
         : [{ hand: [-120, 300], pose: 'fist', hint: [-1, .4] }, { hand: [230, 210], pose: 'open_palm', hint: [1, .3] }] as any} /> }];
   return <Shot t={t} id="bsin" bg="#0a0c12" hh={ct || pt ? 5 : 3}>
     <BusInside t={t} c={c} seats={SEATS} stand={stand} />
-    <rect x={-200} y={-200} width={1480} height={2400} fill="#02040a" opacity={.3} />
+    <rect x={-200} y={-200} width={1480} height={2400} fill="#02040a" opacity={.1} />{/* v49: красный экран валидатора — главный свет салона */}<circle cx={800} cy={1040} r={900} fill="url(#fRed)" opacity={.4 + err * .45} style={{ mixBlendMode: 'screen' } as any} />
     {/* передний план: размытое плечо и затылок стоящего рядом пассажира (слева внизу) — глубина и теснота салона */}
     <g style={{ filter: 'blur(10px)' }}><Person who={massWho(531)} x={150} y={1500} s={1.5} t={t} seed={9} backView L={{ dark: .7 }} rimId="rimCold" /></g>
     <Validator x={850} y={1020} s={1.15} t={t} err={err} />

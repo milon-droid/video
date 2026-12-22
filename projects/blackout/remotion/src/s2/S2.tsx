@@ -43,11 +43,11 @@ const MAP0: Record<string, React.FC<any>> = {
 };
 const MAP: Record<string, React.FC<any>> = { ...MAP0,
   // 2026-12-14: с.2 в 2D (как филлер) — улицы фронтально слоями
-  facade2: Fl.Exit2, kzA: Fl.KzCrowd, kzW: Fl.KzWest, kzAst: Kz.KzAstana, kzKar: Kz.KzLift, kzTur: T3.KzToy3, kzPav: C3.KzCandle, kzBaik: C3.KzBaik, wave: (p: any) => <C3.KzWave {...p} kz={KZ_D} />, kzPay: C3.KzPay, term: C3.KzShop2, yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3,  shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
+  facade2: Fl.Exit2, kzA: Fl.KzCrowd, kzW: V9.grade(Fl.KzWest, () => 1.35, undefined, .15), kzAst: V9.grade(Kz.KzAstana, () => 1.75, undefined, .15), kzKar: V9.grade(Kz.KzLift, () => 1.08), kzTur: V9.grade(T3.KzToy3, t => t > 4.05 ? 1.65 : 1.05, undefined, .2), kzPav: C3.KzCandle, kzBaik: V9.grade(C3.KzBaik, () => 1.1), wave: (p: any) => <C3.KzWave {...p} kz={KZ_D} />, kzPay: C3.KzPay, term: V9.grade(C3.KzShop2, () => .98), yard: Fl.Yard2, jet: Fl.Jet3, duck: Fl.Duck3, dogs: Fl.Dogs3, cats: Fl.Cats3,  shop: Fl.Shop3, cradle: Fl.Cradle3, tour: Fl.Tour3,
   // 2026-12-15 v15: новое начало серии (нарезка → стук → дверь → Нурсултан), метро/тоннель, кухня-саспенс, подъезд
-  cold: Op.Cold, knock: Op.Knock, door: Op.Door, tag: Op.Tag8, gloves: Ex.BagFull, stars: P7.City47, metro: Mt.Metro4, mreact: Mt.MReact, mdark: Mt.MDark, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
-  prep: G.CallLog, doubt: Kt.Doubt, think: Kt.Think, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs5, neigh: Sw.Neigh,
-  street: V.BsWide, probA: V.BsWoman, bkA: V.BsHeroB, probB: V.BsGirl, dsB: V.BsHeroD, bus: V.BsBus, alA: V.BsHeroA, busin: V.BusIn, rise: V.BsRise, taxi: P7.Taxi47, runner: N4.Wide, kidcu: N4.Kid2, react: N4.React4, kidtalk: N4.Talk4, horn: N4.Horn4, freeze: P6.Pov46, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: P6.Cross46, rob: Fl.Rob3, babu: Fl.Babu3, run: N4.Run4, tolebi: Tb2.Tolebi2, truck: P7.Truck47, cab: P7.Cab47, white: N4.White4, cta: Cs.Case02, hook: Cs.Hook,
+  cold: Op.Cold, knock: V9.Knock49, door: Op.Door, tag: Op.Tag8, gloves: Ex.BagFull, stars: P7.City47, metro: Mt.Metro4, mreact: V9.MReact49, mdark: V9.MDark49, tunnel: Mt.Tunnel4, tfeet: Mt.TFeet,
+  prep: G.CallLog, doubt: Kt.Doubt, think: V9.Think49, decide: V9.Decide49, sweat: Kt.Sweat, bundle: Kt.Bundle2, stairs: Sw.Stairs5, neigh: Sw.Neigh,
+  street: V9.Street49, probA: V9.Woman49, bkA: V9.Beka49, probB: V9.Girl49, dsB: V9.Dias49, bus: V.BsBus, alA: V9.Alik49, busin: V.BusIn, rise: V9.Rise49, taxi: P7.Taxi47, runner: N4.Wide, kidcu: N4.Kid2, react: N4.React4, kidtalk: N4.Talk4, horn: N4.Horn4, freeze: P6.Pov46, tea: Fl.Tea3, melon: Fl.Melon3, traffic: Fl.Traffic3, cross: P6.Cross46, rob: Fl.Rob3, babu: Fl.Babu3, run: N4.Run4, tolebi: Tb2.Tolebi2, truck: P7.Truck47, cab: P7.Cab47, white: N4.White4, cta: Cs.Case02, hook: Cs.Hook,
 };
 // v8 (разбор п.27): переходы-фишки на смене места — вспышка (удар/свет) и смаз (рывок камеры), 0,2 с
 // v20b: крупная плашка города сверху (кадры «по всему Казахстану»); ЗАПАД — с рябью
@@ -55,6 +55,7 @@ const MAP: Record<string, React.FC<any>> = { ...MAP0,
 // и каждый гаснет ровно в момент, когда в кадре выключается свет; пунктир ведёт от прошлого города к текущему
 import * as P6 from './flat/p4v46';
 import * as P7 from './flat/p4v47';
+import * as V9 from './flat/v49';
 import GEO from '../s1/geo.json';
 const KZ_D = (GEO as any).countries.find((c: any) => c.name === 'Kazakhstan').d as string;
 const KZC: Record<string, [number, number][]> = { kzA: [[896, 458]], kzAst: [[807, 264]], term: [[896, 237]], kzBaik: [[677, 400]], kzTur: [[778, 481]], kzKar: [[834, 298]], kzW: [[488, 363], [480, 263], [575, 286]] };

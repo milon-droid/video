@@ -16,7 +16,7 @@ import { FDefs, Layer, Crowd } from './flat/street';
 import { P, Cam, ease, win, clamp, lerp, mix, noise, hash, handheld, InWorld, Walker, Torch, poly, shake } from './kit';
 
 // размытая тёмная кухня за героями (как в с.1 «go»/«confess»), v2: кухня различима, огоньки свечей, лунный луч из окна, пыль в луче
-const KBG: React.FC<{ t: number; cx?: number; cy?: number; z?: number; blur?: number }> = ({ t, cx = 1500, cy = 900, z = 1.15, blur = 8 }) =>
+export const KBG: React.FC<{ t: number; cx?: number; cy?: number; z?: number; blur?: number }> = ({ t, cx = 1500, cy = 900, z = 1.15, blur = 8 }) =>
   <g><g style={{ filter: `blur(${blur}px) brightness(1.35)` }}><Kitchen t={t} v={{ cx, cy, z }} dark={.8} routerRed ironOn={0} /></g>
     <path d="M760,0 L1080,0 L1080,520 L380,1400 L120,1400Z" fill="#9fb8e8" opacity={.07} style={{ filter: 'blur(30px)', mixBlendMode: 'screen' } as any} />
     {Array.from({ length: 14 }, (_, i) => { const y = (hash(i) * 1300 + t * (12 + hash(i + 2) * 20)) % 1300; return <circle key={i} cx={420 + hash(i + 5) * 620 - y * .3} cy={y} r={2 + hash(i + 7) * 2} fill="#cfe0ff" opacity={.35} />; })}

@@ -128,10 +128,11 @@ export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t
   const c: Cam = { ...DOORCAM, z: DOORCAM.z + ease(t, .2, 3) * 40 };
   const beam = { X: lerp(-10, -25, ease(t, 0, 1)), Y: -120, Z: 40 };
   // v18 («свет горит, когда открыл дверь»): света в подъезде нет — только фонарь Беки из-за камеры, пятно на Нурсе; потолок и дальняя стена почти в темноте
-  const L: Light[] = [{ X: beam.X, Y: -80, Z: beam.Z - 10, r: 300, k: 1.2 }, { X: -40, Y: -130, Z: 200, r: 260, k: .45 }, { X: 0, Y: -90, Z: -140, r: 260, k: .25 }]; // фонарь на Нурсе + его отсвет на стене за ним
+  const up = ease(t, .05, .6); /* v49: фонарь поднимается от сумки к лицу */ const L: Light[] = [{ X: beam.X, Y: lerp(-10, -110, up), Z: beam.Z - 10, r: 340, k: 1.5 }, { X: -40, Y: lerp(-30, -130, up), Z: 220, r: 330, k: .95 }, { X: 0, Y: -90, Z: -140, r: 280, k: .3 }]; // фонарь на Нурсе + его отсвет на стене за ним
   const p = P(c); const nurs = p(-20, 0, 35);
   return <AbsoluteFill><Frame2 bg="#000" id="dr"><g transform={`translate(${hx},${hy})`}>
     <LandingSet c={c} L={L} t={t} />
+    <g opacity={.55} style={{ filter: 'brightness(0) blur(7px)' }}><InWorld c={c} who="alish" X={-62} Z={250} Y={10} t={t} dark={.9} seed={3} /></g>
     <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr="tense" talk={tk('alish', T)} look={[0, .05]} dark={.35} seed={3} rimId="rimCold" lean={br * 1.2}
       arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [104, 520], pose: 'relaxed' }]} /* 2026-12-18 автор: руки в обычном положении */ />
     {(() => { const s = nurs[2] * 175 / 1130; return <g>
@@ -153,9 +154,10 @@ export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t
 
 // ── 4. ЗНАКОМСТВО (выбран вариант D): Нурсултан в дверях, справа сверху прилетает наклейка с пластырем — как у героев с.1 ──
 export const Tag8: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: -10, y: -150, z: -150 + ease(t, 0, 5.8) * 70, f: 900 /* 2026-12-17: медленный наезд весь план — videocheck «застывший кадр» */, cy: 960 }; const [hx, hy] = handheld(t, 2.5, 'tg8');
-  const L: Light[] = [{ X: -20, Y: -80, Z: 30, r: 300, k: 1.2 }, { X: -40, Y: -130, Z: 200, r: 260, k: .45 }, { X: 0, Y: -90, Z: -140, r: 260, k: .25 }]; // v18: только фонарь Беки
+  const L: Light[] = [{ X: -20, Y: -100, Z: 30, r: 340, k: 1.5 }, { X: -40, Y: -130, Z: 220, r: 330, k: .95 }, { X: 0, Y: -90, Z: -140, r: 280, k: .3 }]; // v18: только фонарь Беки
   const k = ease(t, .3, .55);
   return <AbsoluteFill><Frame2 bg="#000" id="tg"><g transform={`translate(${hx},${hy})`}><LandingSet c={c} L={L} t={t} />
+    <g opacity={.55} style={{ filter: 'brightness(0) blur(7px)' }}><InWorld c={c} who="alish" X={-62} Z={250} Y={10} t={t} dark={.9} seed={3} /></g>
     <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr="tense" talk={tk('alish', T)} look={tk('dias', T) ? [.25, .12] : [0, .05]} dark={.25} seed={3} rimId="rimCold"
       arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [104, 500 + Math.sin(t * 1.3) * 6], pose: 'relaxed' }]} /><FloorBag c={c} X={12} Z={36} lit={.85} /></g>
     {/* v19: глубина — мы смотрим из квартиры: косяк двери по краям и плечи ребят на переднем плане (в расфокусе) */}
