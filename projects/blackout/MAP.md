@@ -29,3 +29,8 @@
 Порядок: 1) `ph.py`, `dl.py` — материалы Poly Haven в `/opt/ph`, модели в `/opt/obj` (список путей `/opt/obj/p.json.gz` — object-paths из набора Objaverse); Blender 5.3 в `/opt/bl`.
 2) `node remotion/scripts/cut.mjs <cut>` (список поз `cut-list.json`), `python3 prep.py <cut> <cut3d>` — папка прописана в `world.py`, `CUT`. 3) черновик `bash batch.sh <r> 24 28 4 <кадры>` (весь набор ≈4 мин), чистовик `100 64 2`.
 4) `node shaders.mjs <sh>`, `python3 post.py <r> <sh> <куда>`. Модели CC BY 4.0: Brout (Kamaz 5330), sMoKi (Nexia), quizzes (Khrushchevka), Colin.Greenall (дом), maxsbond.work (перчатки) — авторов писать в подписи к посту.
+
+## Рисованная раскадровка p4v44 (2D тушь / 2.5D живопись)
+`storyboard/p4v44/src`: `frames.py` (39 кадров), `passes.py` (слои: свет, краски, нормали, глубина, маски), `look.py` (слои → `ink`/`paint`), `tune.py` (правки кадра), `hatch.mjs` (штриховка p5.brush), `pack.py`, `page.py`.
+Порядок: `node hatch.mjs <штрихи>` → `bash run.sh <слои> 54 24 <кадры>` (≈25 мин на 42) → `bash finish.sh <слои> <штрихи> <rays.png> <куда>` (≈8 мин) → `pack.py` → `page.py`. Композицию смотреть заранее: `run.sh <папка> 18 6`, `sheet0.py` (≈1 мин на 9 кадров).
+Нужны: gmic (apt), opencv-contrib-python-headless, npm `p5 p5.brush` в `/opt/bl/ink`, бумага ambientCG Paper005 в `/opt/ph/paper`.
