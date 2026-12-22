@@ -30,10 +30,6 @@ export const Glow: React.FC<{ x: number; y: number; r: number; c: string; o?: nu
 // ночь: всё темнее, кроме пятна света (cx,cy,r) — глаз идёт туда, где действие
 export const Night: React.FC<{ id: string; x: number; y: number; r: number; o?: number }> = ({ id, x, y, r, o = .8 }) => <g><defs><radialGradient id={id} gradientUnits="userSpaceOnUse" cx={x} cy={y} r={r}>
   <stop offset="0" stopColor="#03050c" stopOpacity="0" /><stop offset=".45" stopColor="#03050c" stopOpacity={o * .3} /><stop offset="1" stopColor="#03050c" stopOpacity={o} /></radialGradient></defs><rect x={-60} y={-60} width={1200} height={2040} fill={`url(#${id})`} /></g>;
-// настоящая тень: от источника L через ноги героя, дальше len
-export const Shade: React.FC<{ c: Cam; L: [number, number]; at: [number, number]; len: number; w?: number; o?: number }> = ({ c, L, at, len, w = 34, o = .75 }) => { const dx = at[0] - L[0], dz = at[1] - L[1], d = Math.hypot(dx, dz) || 1; const ux = dx / d, uz = dz / d;
-  const e: [number, number] = [at[0] + ux * len, at[1] + uz * len]; const w2 = w * (1 + len / d * .9);
-  return <path d={Q(c, [[at[0] - uz * w, 0, at[1] + ux * w], [at[0] + uz * w, 0, at[1] - ux * w], [e[0] + uz * w2, 0, e[1] - ux * w2], [e[0] - uz * w2, 0, e[1] + ux * w2]])} fill="#020308" opacity={o} style={{ filter: 'blur(5px)' }} />; };
 const wreck = (c: Cam, t: number, T: number): Item | null => { const it = car(c, WRECK[0], WRECK[1], 7, t, true, { kind: 'camry', col: '#6a7488' }); if (!it) return null; const [x, y, k] = P(c)(WRECK[0], -70, WRECK[1]); const b = blinkHz(T);
   return { z: it.z, el: <g key="wreck">{it.el}<Glow id="wrg" x={x} y={y} r={620 * k} c={AMBER} o={b * .75} />{[-1, 1].map(s => <circle key={s} cx={x + s * 78 * k} cy={y} r={15 * k} fill="#ffc070" opacity={b} />)}</g> }; };
 const sad: any = { tear: 1, brow: -4, browR: 36, eyeK: 1.12 }; // v42: brow .8 затирал «грусть» — девочка выглядела злой
@@ -123,52 +119,6 @@ export const Horn4: React.FC<ShotP> = ({ t, T, dur }) => { const k = ease(t, 0, 
     <g transform={`translate(${lerp(170, 215, k)},-210)`}><Far c={c} Z={Z} id="h42far" /><Glow id="h42w" x={h.x} y={h.y} r={lerp(300, 820, k)} c={WARM} o={lerp(.3, .8, k)} /></g>
     <g transform={`translate(480,760) scale(${lerp(1, 1.09, k)}) rotate(${lerp(0, 2.5, k)}) translate(-480,-760)`}>
       <Person who="dias" x={430} y={800} s={1.72} t={t} expr={turn > .5 ? 'tense' : 'worried'} talk={tk('dias', T)} seed={3} look={[lerp(-.5, .95, turn), lerp(.3, -.1, turn)]} hx={lerp(-.3, .45, turn)} L={{ dark: .55, dir: [.9, -.2] }} rimId="cuW" /></g></Shot>; };
-
-// 7. КАМАЗ: камера у асфальта за спинами; фары слепят, настоящие тени бегут на нас. Девочка с Бекой — прямо на его пути
-export const Truck4: React.FC<ShotP> = ({ t: tr }) => { const t = Math.max(0, tr - .5); const k = clamp(t / 2.7); const near = Math.pow(k, 1.5); const [sx, sy] = shake(t, .2, 3.2, 4 + 26 * near);
-  const c: Cam = { x: -80, y: lerp(-64, -46, k), z: lerp(3395, 3440, k), f: 1080, cx: 540, cy: 1000, roll: 0 }; const X = lerp(-150, -20, k); const Z = 4090 + (12500 - 4090) * Math.pow(1 - k, 2.3);
-  const swerve = Math.sin(t * 5) * 2.2 * ease(t, .9, 1.6); const [x, y, kk] = P(c)(X, 0, Z); const s = kk * 250 / 660; const L: [number, number] = [X, Math.max(Z - 100, 4010)]; const lit = .25 + .75 * Math.pow(k, .7);
-  const G: [Who, number, number, any][] = [['alik', -262, 3930, { lean: -4 * near, arms: [{ hand: [-190, 330], pose: 'open_palm', hint: [-1, .4] }, { hand: [150, 440], pose: 'open_palm', hint: [1, .4] }] }], ['dias', 118, 3850, { lean: 3 * near, arms: [{ hand: [-120, 480], pose: 'relaxed' }, { hand: [40, lerp(480, -10, ease(t, 1.1, 1.5))], pose: 'open_palm', view: 'back', hint: [1, -.1] }] }], ['alish', 48, 3950, { arms: [{ hand: [-110, 485], pose: 'fist' }, { hand: [112, 485], pose: 'fist' }] }]];
-  const ex: (Item | null)[] = [wreck(c, t, tr), { z: Z, el: <g key="kamaz"><g transform={`translate(${x},${y}) rotate(${swerve}) scale(${s})`}><ellipse cx={0} cy={50} rx={380} ry={36} fill="#000" opacity={.7} /><TruckFront t={t} /></g></g> }];
-  const h = headlights(c, Z, X);
-  return <Shot t={t} id="q42" hh={3} sh={[sx, sy]}><Defs /><W3 c={c} t={t} extra={ex} /><Night id="q42n" x={h.x} y={h.y + 60} r={lerp(560, 1250, k)} o={.86} />
-    {/* свет по асфальту к нам */}<path d={Q(c, [[X - 110, 0, Z - 60], [X + 110, 0, Z - 60], [X + 900, 0, 3420], [X - 900, 0, 3420]])} fill="#ffe2a8" opacity={.34 * lit} style={{ filter: 'blur(26px)', mixBlendMode: 'screen' } as any} />
-    {[...G.map(g => [g[1], g[2]] as [number, number]), KID, [-222, 3780] as [number, number]].map((p, i) => <Shade key={i} c={c} L={L} at={p} len={900} o={.8 * lit} w={i === 3 ? 18 : 30} />)}
-    <Glow id="q42w" x={h.x} y={h.y} r={230 + 520 * h.k} c={WARM} o={.85} />{[-1, 1].map(d => <g key={d}><Glow id={'q42' + d} x={h.x + d * 90 * h.k} y={h.y + 10 * h.k} r={50 + 170 * h.k} c="#fff4d6" /><ellipse cx={h.x + d * 90 * h.k} cy={h.y + 10 * h.k} rx={120 + 560 * h.k} ry={3 + 5 * h.k} fill="#fff4d6" opacity={.35} style={{ filter: 'blur(3px)' }} /></g>)}
-    {/* герои поверх света — силуэты с горячим контуром */}
-    {G.map(([w, gx, gz, o]) => ({ z: gz, el: <InWorld key={w} c={c} who={w} X={gx} Z={gz} t={t} back dark={.97} rimId="rkB" seed={gx} {...o} /> })).concat(([{ z: 3800, el: <InWorld key="beka" c={c} who="beka" X={-222} Z={3785} t={t} back dark={.97} rimId="rkB" seed={2} pose="crouch" arms={[{ hand: [-100, 420], pose: 'relaxed' }, { hand: [215, 300], pose: 'open_palm', view: 'back', hint: [1, .5] }]} /> }, kidEl(c, t, 0, { back: true, rim: 'rkB', dark: .97 })]) as any).sort((a, b) => b.z - a.z).map(e => e.el)}
-    <rect width={1080} height={1920} x={0} fill="#fff1cf" opacity={.42 * Math.pow(clamp((t - 2.3) / .7), 2)} style={{ mixBlendMode: 'screen' } as any} /></Shot>; };
-
-// 8. КАБИНА: сначала крупно улика — перчатка на зеркале, рывок назад — водитель-силуэт (тот же рисунок Cab3, другая крупность)
-export const Cab4: React.FC<ShotP> = p => { const { t } = p; const a = t < .85; const k = ease(t, .85, p.dur); const z = a ? lerp(2.5, 2.7, t / .85) : lerp(1.16, 1.34, k);
-  const ox = a ? 775 : 560, oy = a ? 590 : 800; const cy = a ? 860 : lerp(800, 860, k);
-  return <AbsoluteFill style={{ background: '#05060a', overflow: 'hidden' }}><AbsoluteFill style={{ transformOrigin: '0 0', transform: `translate(50%,${cy / 19.2}%) rotate(${a ? 5 : lerp(-3, -5, k)}deg) scale(${z}) translate(${-ox / 10.8}%,${-oy / 19.2}%)` }}><Cab3 {...p} /></AbsoluteFill>
-    <svg viewBox="0 0 1080 1920" width="100%" height="100%" style={{ position: 'absolute', inset: 0 }}>
-      {/* улица несётся в стекле */}{Array.from({ length: 5 }, (_, i) => { const u = ((t * 2.6 + i / 5) % 1); return <path key={i} d={`M${lerp(620, -200, u * u)},${lerp(560, 300, u)} l${-60 - 240 * u},${-30 - 60 * u} l${20 + 40 * u},${90 + 160 * u}Z`} fill="#8fb0e8" opacity={.1 * (1 - u) + .03} />; })}
-      <Night id="c42n" x={560} y={a ? 820 : 860} r={1150} o={a ? .35 : .5} />
-      {!a && <Glow id="c42g" x={560} y={1290} r={620} c="#ff9a4a" o={.34 + .06 * Math.sin(t * 40)} />}</svg></AbsoluteFill>; };
-
-// 9. НУРСУЛТАН УЗНАЛ: свет фар ползёт по лицу снизу-сбоку, зрачки сужаются; он единственный не закрывается рукой
-export const Know4: React.FC<ShotP> = ({ t, T, dur }) => { const k = ease(t, 0, dur); const c: Cam = { x: 300, y: -120, z: 1500, f: 1000, cx: 540, cy: 860, yaw: -.35 }; const fl = .92 + .08 * Math.sin(t * 37); const [sx, sy] = shake(t, 0, 2, 5);
-  return <Shot t={t} id="n42" hh={3} sh={[sx, sy]}><Defs /><Blur b={13}><W3 c={c} t={t} extra={[]} /></Blur><Night id="n42n" x={560} y={760} r={lerp(1000, 1300, k)} o={.88} />
-    <g transform={`translate(540,760) scale(${lerp(1, 1.2, k)}) translate(-540,-760)`}><Person who="alish" x={540} y={820} s={2.25} t={t} expr={k > .4 ? 'shock' : 'focus'} talk={tk('alish', T)} seed={4} look={[0, .02]} L={{ dark: lerp(.72, .12, k), dir: [-.95, .25] }} rimId="cuWL" bs={{ pupil: lerp(1, .62, k) }} /></g>
-    <Glow id="n42g" x={lerp(-260, 60, k)} y={1050} r={lerp(700, 1250, k)} c={WARM} o={lerp(.15, .72, k) * fl} /></Shot>; };
-
-// 10. ГЛАЗАМИ КАМАЗА: группа в пятне фар, вокруг чернота, тени уходят в улицу. Бека закрыл девочку собой
-export const Freeze4: React.FC<ShotP> = ({ t, T }) => { const w = ease(t, 0, 2.2); const c: Cam = { x: -150, y: -150, z: lerp(3440, 3530, w * w), f: 1120, cx: 540, cy: 760 }; const [sx, sy] = shake(t, 0, 2.6, 5 + w * 14); const L: [number, number] = [-150, 3000];
-  const G: [Who, number, number, any][] = [
-    ['alik', -262, 3900, { expr: 'shock', lean: -5, look: [.2, -.1], arms: [{ hand: [-215, 300], pose: 'open_palm', hint: [-1, .4] }, { hand: [150, 250], pose: 'open_palm', view: 'palm', hint: [1, .4] }] }],
-    ['dias', -38, 3890, { expr: 'shock', lean: 4, look: [-.2, -.1], arms: [{ hand: [-30, 60], pose: 'open_palm', view: 'palm', hint: [-1, .5] }, { hand: [120, 480], pose: 'relaxed' }] }],
-    ['alish', -112, 3985, { expr: 'focus', look: [0, 0] }]];
-  const ex = [...G.map(([w2, X, Z, o]) => her(c, w2, X, Z, t, { dark: .12, rimId: 'rimLit', talk: tk(w2, T), ...o })),
-    her(c, 'beka', -196, 3800, t, { dark: .1, rimId: 'rimLit', pose: 'crouch', expr: 'shock', talk: tk('beka', T), look: [.1, -.2], arms: [{ hand: [-190, 300], pose: 'open_palm', view: 'palm', hint: [-1, .5] }, { hand: [205, 330], pose: 'open_palm', view: 'back', hint: [1, .5] }] }), kidEl(c, t, T, { dark: .1, rim: 'rimLit', expr: 'shock' })] as Item[];
-  const [gx, gy] = P(c)(-150, 0, 3830);
-  return <Shot t={t} id="f42" hh={3} sh={[sx, sy]}><Defs /><W3 c={c} t={t} extra={[]} zebra={[c.z + 60, 4000]} /><Night id="f42n" x={gx} y={gy - 180} r={1000} o={.93} />
-    <ellipse cx={gx} cy={gy} rx={760} ry={210} fill="#ffe9bc" opacity={.4 + .2 * w} style={{ filter: 'blur(50px)', mixBlendMode: 'screen' } as any} />
-    <defs><linearGradient id="f42b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#04050a" stopOpacity="0" /><stop offset=".55" stopColor="#04050a" stopOpacity=".88" /><stop offset="1" stopColor="#04050a" stopOpacity=".96" /></linearGradient></defs><rect x={-80} y={1300} width={1240} height={700} fill="url(#f42b)" />{/* низ уходит в темноту; зебра тянется под камеру (zebra от c.z), иначе её край режет кадр квадратом */}
-    {ex.map((e, i) => { const p = i < 3 ? [G[i][1], G[i][2]] : i === 3 ? [-205, 3800] : KID; return <Shade key={i} c={c} L={L} at={p as [number, number]} len={420} w={i === 4 ? 14 : 22} o={.55} />; })}
-    {ex.sort((a, b) => b.z - a.z).map(e => e.el)}
-    {[-1, 1].map(d => <Glow key={d} id={'f42' + d} x={540 + d * 430} y={1900} r={lerp(620, 1250, w)} c="#fff0cc" o={lerp(.35, .85, w)} />)}</Shot>; };
 
 // 11. ТИШИНА: кадр выгорает в чёрное, остаются две фары и гаснут по одной
 export const White4: React.FC<ShotP> = ({ t, dur }) => { const o = (a: number) => 1 - ease(t, a, a + .22); return <AbsoluteFill style={{ background: '#030408' }}><svg viewBox="0 0 1080 1920" width="100%" height="100%">

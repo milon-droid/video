@@ -40,8 +40,9 @@ const Kamaz: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => <g
 // Текст не мельче 44 px (≈ 29 px на 720), правые 12 % и нижние 20 % — под интерфейс Shorts.
 const Sus: React.FC<{ x: number; y: number; k: number; L: string; a: string; b: string; r: number }> = ({ x, y, k, L, a, b, r }) => <g opacity={k} transform={`translate(${x},${y + (1 - k) * 30}) rotate(${r})`}>
   <rect x={0} y={0} width={290} height={330} fill="#f1ead8" /><rect x={18} y={18} width={254} height={210} fill="#2a2620" />
-  <circle cx={145} cy={95} r={42} fill="#0e0d0b" /><path d="M65,228 Q145,130 225,228Z" fill="#0e0d0b" />
-  <g fontFamily="HandC" fontWeight={600} fill="#f1ead8" textAnchor="middle"><text x={145} y={118} fontSize={70} opacity={.85}>?</text></g>
+  {/* v46: версии импульса — самолёт без огней, ракета, Солнце */}<g fill="#f1ead8" stroke="none" transform="translate(145,122)" opacity={.9}>{L === 'А' ? <path d="M0,-78 Q12,-62 12,-34 L86,18 L86,34 L12,14 L9,48 L32,66 L32,78 L0,70 L-32,78 L-32,66 L-9,48 L-12,14 L-86,34 L-86,18 L-12,-34 Q-12,-62 0,-78Z" transform="rotate(32)" />
+    : L === 'Б' ? <g><path d="M0,-88 Q28,-54 26,24 L-26,24 Q-28,-54 0,-88Z M-26,-4 L-52,44 L-26,34Z M26,-4 L52,44 L26,34Z" /><circle cy={-34} r={11} fill="#2a2620" /><path d="M-16,30 L0,82 L16,30Z" fill={RED} /></g>
+    : <g><circle r={34} />{Array.from({ length: 12 }, (_, i) => <path key={i} d={`M-6,-44 L0,${i % 2 ? -66 : -82} L6,-44Z`} transform={`rotate(${i * 30})`} />)}</g>}</g>
   <circle cx={250} cy={36} r={34} fill={RED} /><g fontFamily="Unb" fontWeight={900} fill="#fff" textAnchor="middle"><text x={250} y={52} fontSize={44}>{L}</text></g>
   <g fontFamily="HandC" fontWeight={600} fill={INK} textAnchor="middle"><FT mw={260} x={145} y={272} fontSize={44}>{a}</FT><FT mw={260} x={145} y={316} fontSize={34} fill="#5a4030">{b}</FT></g>
   <rect x={110} y={-14} width={70} height={30} fill="#e8e0c4" opacity={.8} transform="rotate(-5,145,0)" /></g>;
@@ -63,7 +64,7 @@ export const Case02: React.FC<ShotP> = ({ t, dur }) => {
         <radialGradient id="cxv" cx=".5" cy=".45" r=".8"><stop offset=".6" stopColor="#000" stopOpacity={0} /><stop offset="1" stopColor="#000" stopOpacity={.7} /></radialGradient></defs>
       <rect x={-20} y={-20} width={1120} height={1960} fill="#231f18" /><rect width={1080} height={1920} filter="url(#cxg)" />
       {/* заголовок маркером */}
-      <g opacity={head} fontFamily="HandC" fontWeight={600} fill={RED}><FT mw={880} x={490} y={190} textAnchor="middle" fontSize={132}>Кто за рулём?</FT></g>
+      <g opacity={head} fontFamily="HandC" fontWeight={600} fill={RED}><FT mw={880} x={490} y={190} textAnchor="middle" fontSize={132}>Что это был за импульс?</FT></g>
       {/* полароид КамАЗа: проявляется из белого */}
       <g transform="translate(490,590) rotate(-3) scale(1.1) translate(-500,-600)">
         <rect x={250} y={300} width={500} height={590} fill="#f6f1e4" /><rect x={275} y={325} width={450} height={430} fill={lerp(0, 1, dev) > .5 ? PAPER : '#fffdf4'} />
@@ -81,9 +82,9 @@ export const Case02: React.FC<ShotP> = ({ t, dur }) => {
       {/* нити от водителя к подозреваемым */}
       {SX.map((x, i) => <path key={i} d={`M${drv[0]},${drv[1]} Q${(drv[0] + x + 145) / 2},${(drv[1] + 1040) / 2 + 60} ${x + 145},${1045}`} stroke={RED} strokeWidth={5} fill="none" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - thr[i]} />)}
       <circle cx={drv[0]} cy={drv[1]} r={14} fill={RED} opacity={thr[0]} />
-      <Sus x={SX[0]} y={1040} k={sus[0]} L="А" a="Тренер?" b="перчатка на зеркале" r={-3} />
-      <Sus x={SX[1]} y={1055} k={sus[1]} L="Б" a="Из метро?" b="20:03 → 20:05" r={2} />
-      <Sus x={SX[2]} y={1040} k={sus[2]} L="В" a="Родственник?" b="«недоговаривал»" r={-2} />
+      <Sus x={SX[0]} y={1040} k={sus[0]} L="А" a="Самолёт?" b="без огней, 19:58" r={-3} />
+      <Sus x={SX[1]} y={1055} k={sus[1]} L="Б" a="Космодром?" b="Байконур, 19:49" r={2} />
+      <Sus x={SX[2]} y={1040} k={sus[2]} L="В" a="Солнце?" b="вспышка" r={-2} />
       {/* механика S1 */}
       {[[<Bubble />, 'Коммент — твоя буква: А, Б или В'], [<Heart />, 'Лайк — если Нурсултан врал'], [<Bell />, 'Подписка — ответ в деле № 03']].map(([ic, tx], i) =>
         <g key={i} opacity={cta[i]} transform={`translate(${60 + (1 - cta[i]) * -30},${1465 + i * 72})`}><g transform="translate(24,-14)">{ic}</g>
