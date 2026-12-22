@@ -109,7 +109,7 @@ const Trans: React.FC<{ kind: 'flash' | 'whip'; k: number }> = ({ kind, k }) => 
 const NO_HUD = ['title', 'white', 'end', 'cta', 'phone'];
 // 2026-12-17 (разбор, приём «ударный кадр»): 2 точки на серию — искра в щитке и КамАЗ на зебре. Кадр замирает на 0,17 с,
 // поверх — два смещённых контура (красный/голубой) и жёсткий контраст; остальная серия — без этого приёма
-const HITS: Record<string, number> = { neigh: .52, truck: 2.05 }; // 2026-12-19: КамАЗ на .5 позже (тишина перед гудком)
+const HITS: Record<string, number> = { neigh: .52, truck: 1.62 }; // 2026-12-19: КамАЗ на .5 позже (тишина перед гудком)
 const ShotAt: React.FC<{ id: string; a: number; dur: number }> = ({ id, a, dur }) => { const f = useCurrentFrame(), { fps } = useVideoConfig(); const Comp = MAP[id]; LIP.T = a + f / fps;
   const h = HITS[id], lt = f / fps; if (Comp && h != null && lt >= h && lt < h + .17) { const k = 1 - (lt - h) / .17;
     return <AbsoluteFill style={{ filter: 'contrast(1.35) saturate(1.2)' }}><Comp t={h} T={a + h} dur={dur} />
@@ -132,6 +132,7 @@ const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVide
       return <div data-box="ui" data-name="jump" style={{ position: 'absolute', right: 44, top: 120, height: 62, boxSizing: 'border-box', padding: '0 18px', borderRadius: 10, background: 'rgba(255,198,90,.16)', border: '2px solid #ffc65a', display: 'flex', alignItems: 'center', color: '#ffc65a', fontFamily: 'JBM', fontWeight: 800, fontSize: 26, letterSpacing: 1, opacity: k }}>{cur.info.jump}</div>; })()}
     {cur.info?.street && <C.StreetSign k={cur.info.street} t={T - cur.a} />}
     {cur.info?.route && ROUTE_K[cur.id] && <RouteWidget k={ROUTE_K[cur.id][0] + (ROUTE_K[cur.id][1] - ROUTE_K[cur.id][0]) * Math.min(1, (T - cur.a) / (cur.b - cur.a))} t={T - cur.a} />}
+    {cur.id === 'cab' && (() => { const q = (T - cur.a) / (cur.b - cur.a), v = 7.31 + q * .6; return <div data-box="ui" data-name="slow" style={{ position: 'absolute', left: 44, top: 206, padding: '6px 18px', background: 'rgba(8,9,14,.82)', borderLeft: '7px solid #ff4a3a', borderRadius: 4, fontFamily: 'JBM', fontWeight: 800, fontSize: 44, color: '#ff6a5a', letterSpacing: 2 }}>20:42:0{v.toFixed(2).replace('.', ',')}</div>; })()}
     {LENS_ID[cur.id] && !['kidcu', 'react', 'kidtalk'].includes(cur.id) && <LensMap id={cur.id} t={T - cur.a} dur={cur.b - cur.a} T={T} />}
     {TRANS[cur.id] && T - cur.a < .2 && <Trans kind={TRANS[cur.id]} k={(T - cur.a) / .2} />}
     {/* 2026-12-15 «плавный переход на некст сцену»: лифт уходит в темноту, следующий кадр проявляется из неё */}

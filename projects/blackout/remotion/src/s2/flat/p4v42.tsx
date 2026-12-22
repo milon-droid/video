@@ -12,6 +12,7 @@ import { Q, Item, car } from './persp';
 import { W3 } from './naz';
 import { TruckFront, Cab3 } from './Shots';
 import { Shot, vo, Blur } from './v24';
+import { VO } from '../timeline.mjs';
 
 // ── место: зебра Z 3600–4000, девочка на середине дороги; брошенная машина с аварийкой — у зебры справа
 export const KID: [number, number] = [-150, 3800]; const WRECK: [number, number] = [620, 4350];
@@ -33,12 +34,18 @@ export const Night: React.FC<{ id: string; x: number; y: number; r: number; o?: 
   <stop offset="0" stopColor="#03050c" stopOpacity="0" /><stop offset=".45" stopColor="#03050c" stopOpacity={o * .3} /><stop offset="1" stopColor="#03050c" stopOpacity={o} /></radialGradient></defs><rect x={-60} y={-60} width={1200} height={2040} fill={`url(#${id})`} /></g>;
 const wreck = (c: Cam, t: number, T: number): Item | null => { const it = car(c, WRECK[0], WRECK[1], 7, t, true, { kind: 'camry', col: '#6a7488' }); if (!it) return null; const [x, y, k] = P(c)(WRECK[0], -70, WRECK[1]); const b = blinkHz(T);
   return { z: it.z, el: <g key="wreck">{it.el}<Glow id="wrg" x={x} y={y} r={620 * k} c={AMBER} o={b * .75} />{[-1, 1].map(s => <circle key={s} cx={x + s * 78 * k} cy={y} r={15 * k} fill="#ffc070" opacity={b} />)}</g> }; };
-const sad: any = { tear: 1, brow: -4, browR: 36, eyeK: 1.12 }; // v42: brow .8 затирал «грусть» — девочка выглядела злой
-const kidEl = (c: Cam, t: number, T: number, o: { back?: boolean; rim?: string; dark?: number; expr?: any } = {}): Item => { const [x, y, k] = P(c)(KID[0], 0, KID[1]); const s = k * 118 / 1130;
+const kidEl = (c: Cam, t: number, T: number, o: { back?: boolean; rim?: string; dark?: number; expr?: any } = {}): Item => { const [x, y, k] = P(c)(KID[0], 0, KID[1]); const s = k * 106 / 1130;
   return { z: KID[1], el: <g key="kid"><ellipse cx={x} cy={y} rx={150 * s} ry={24 * s} fill="#000" opacity={.6} />
-    <Person who="kid" x={x} y={y - 1000 * s} s={s} t={t} expr={o.expr ?? 'sad'} talk={tk('kid', T)} look={[Math.sin(t * 1.7) * .7, .05]} L={{ dark: o.dark ?? .3 }} seed={4} rimId={o.rim ?? 'rkR'} backView={o.back}
-      arms={[{ hand: [-46, 215], pose: 'fist', hint: [-.2, 1] }, { hand: [46, 225], pose: 'fist', hint: [.2, 1] }]} bs={sad} /></g> }; };
+    {o.back ? <Person who="kid" x={x} y={y - 1000 * s} s={s} t={t} L={{ dark: o.dark ?? .3 }} seed={4} rimId={o.rim ?? 'rkR'} backView /> : <KidCry x={x} y={y - 1000 * s} s={s} t={t} T={T} look={[Math.sin(t * 1.7) * .7, -.1]} hx={Math.sin(t * 1.7) * .4} L={{ dark: o.dark ?? .3 }} rimId={o.rim ?? 'rkR'} />}</g> }; };
 const her = (c: Cam, w: Who, X: number, Z: number, t: number, o: any = {}): Item => ({ z: Z, el: <InWorld key={w} c={c} who={w} X={X} Z={Z} t={t} dark={.6} seed={w.length + X} rimId="rkR" {...o} /> });
+// v48 (автор: «плачет нелогично»): всхлип — плечи вверх рывком дважды подряд и пауза; молчит — трёт глаз кулаком и рукавом; зовёт — кулачки сжаты внизу, лицо вверх, рот открыт
+const sob = (t: number) => { const q = (t * .85) % 1; const b = (a: number) => Math.max(0, 1 - Math.abs(q - a) / .07); return b(.12) + .75 * b(.3); };
+export const KidCry: React.FC<{ x: number; y: number; s: number; t: number; T: number; L?: any; rimId?: string; hx?: number; look?: [number, number]; calm?: number }> = ({ x, y, s, t, T, L, rimId = 'cuL', hx = 0, look = [0, 0], calm = 0 }) => { const v = (VO as any[]).filter(q => q.who === 'kid' && T > q.t - .28 && T < q.t + q.d + .3).map(q => Math.min(1, (T - q.t + .28) / .22, (q.t + q.d + .3 - T) / .22)).pop() ?? 0; const j = sob(t) * (1 - v * .6), w = 1 - Math.max(v, calm); const rub = Math.sin(t * 15) * 7;
+  const H = (dn: [number, number], up: [number, number]): [number, number] => [lerp(dn[0], up[0], w), lerp(dn[1], up[1], w)]; const talk = tk('kid', T);
+  return <g><Person who="kid" x={x} y={y - j * 11 * s} s={s} t={t} tilt={hx * 5 + (v ? Math.sin(t * 5) * 1.5 : w * 7)} expr="sad" talk={talk} hx={hx * (1 - w * .6)} look={[look[0] * (1 - w), lerp(look[1], .7, w)]} L={L} seed={9} rimId={rimId}
+    bs={{ brow: -7, browR: 34, open: lerp(.95, .12, w), pupil: 1.12, stream: t, blush: .9, grim: 0 } as any}
+    arms={[{ hand: H([-104, 566], [-84 + rub * .6, 44 - j * 8]), pose: 'fist', hint: [-1, .5] }, { hand: H([104, 566], [86 + rub, 36 - j * 8]), pose: 'fist', hint: [1, .7] }]} />
+    {/* зайчик на кофте — детская вещь, читается издалека */}<g transform={`translate(${x},${y - j * 11 * s}) scale(${s}) translate(0,318)`} opacity={.86}><path d="M-22,-18 Q-34,-66 -20,-70 Q-6,-66 -8,-24 M22,-18 Q34,-66 20,-70 Q6,-66 8,-24" fill="#f6efe2" stroke="#b9a988" strokeWidth={3} /><ellipse rx={36} ry={31} fill="#f6efe2" stroke="#b9a988" strokeWidth={3} /><circle cx={-13} cy={-4} r={4} fill="#3a2a2a" /><circle cx={13} cy={-4} r={4} fill="#3a2a2a" /><path d="M-4,7 L4,7 L0,12Z" fill="#e0708a" /><path d="M0,12 Q-6,20 -11,15 M0,12 Q6,20 11,15" stroke="#8a7a6a" strokeWidth={2.4} fill="none" /></g></g>; };
 export const Defs: React.FC = () => <defs><Rim id="rkR" dx={-7} dy={3} c={AMBER} /><Rim id="rkL" dx={7} dy={3} c={COLD} o={.85} /><Rim id="rkB" dx={-5} dy={6} c={WARM} soft={1.6} dim={.3} />
   <Rim id="cuR" dx={-13} dy={4} c={AMBER} soft={5} /><Rim id="cuL" dx={12} dy={4} c={COLD} soft={5} o={.8} /><Rim id="cuW" dx={-12} dy={8} c={WARM} soft={4} /><Rim id="cuWL" dx={13} dy={7} c={WARM} soft={4} /></defs>;
 const headlights = (c: Cam, Z: number, X = -175) => { const [x, y, k] = P(c)(X, -80, Z); return { x, y, k }; };
@@ -61,8 +68,7 @@ export const Wide: React.FC<ShotP> = ({ t, T, dur }) => { const k = ease(t, 0, d
 export const Kid2: React.FC<ShotP> = ({ t, T, dur }) => { const k = t / dur, b = blinkHz(T); const c: Cam = { x: -160, y: -80, z: 3300, f: 1300, cx: 540, cy: 1000, yaw: .25 };
   return <Shot t={t} id="k42" hh={5}><Defs /><Blur b={10}><W3 c={c} t={t} extra={[wreck(c, t, T)]} /></Blur><Night id="k42n" x={600} y={860} r={1100} o={.8} />
     <g transform={`translate(540,800) scale(${lerp(1, 1.1, k)}) rotate(-2.5) translate(-540,-800)`}>
-      <Person who="kid" x={530} y={820} s={1.55} t={t} expr="sad" talk={tk('kid', T)} look={[lerp(-.7, .7, ease(t, .3, 1.5)), -.05]} hx={lerp(-.25, .3, ease(t, .3, 1.5))} L={{ dark: lerp(.6, .25, b), dir: [.9, .1] }} seed={9} rimId="cuR" bs={sad}
-        arms={[{ hand: [-50, 250], pose: 'fist', hint: [-.2, 1] }, { hand: [50, 262], pose: 'fist', hint: [.2, 1] }]} /></g>
+      <KidCry x={530} y={880} s={2.0} t={t} T={T} look={[lerp(-.7, .7, ease(t, .3, 1.5)), -.25]} hx={lerp(-.35, .4, ease(t, .3, 1.5))} L={{ dark: lerp(.5, .2, b), dir: [.9, .1] }} rimId="cuR" /></g>
     <Glow id="k42g" x={1080} y={900} r={900} c={AMBER} o={b * .42} /><Glow id="k42l" x={0} y={500} r={700} c="#4a6fb8" o={.22} /></Shot>; };
 
 // 3. ЛИЦА: лесенкой в глубину, а не строем; Бека ближе всех и говорит, за ним остальные поворачиваются на плач
@@ -85,7 +91,7 @@ export const Run4: React.FC<ShotP> = ({ t, T, dur }) => { const k = t / dur, b =
   const order = ['alish', 'dias', 'beka', 'alik']; const ex2 = order.map((w, i) => ({ ...ex.find(e => (e!.el as any).key === w)!, z: 100 - i }));
   return <Shot t={t} id="u42" hh={2} sh={[sx, sy]}><Defs /><W3 c={c} t={t} extra={[car(c, 900, 4420, 71, t, true), car(c, 1500, 4300, 74, t, true)]} /><Night id="u42n" x={600} y={900} r={1150} o={.72} />{ex2.map(e => e.el)}
     <Glow id="u42f" x={620} y={960} r={520 + 260 * k} c={COLD} o={.34} /><Glow id="u42g" x={0} y={1050} r={760} c={AMBER} o={b * .4} />
-    {/* девочка спиной — край кадра */}<g style={{ filter: 'blur(4px)' }}><Person who="kid" x={105} y={820} s={1.0} t={t} backView L={{ dark: .92 }} rimId="cuL" seed={9} /></g></Shot>; };
+    {/* девочка спиной — край кадра */}<g style={{ filter: 'blur(4px)' }}><Person who="kid" x={105} y={980} s={.86} t={t} backView L={{ dark: .92 }} rimId="cuL" seed={9} /></g></Shot>; };
 
 // 5. РАЗГОВОР на зебре: через её плечо на Алихана → её лицо (за ней вдали зажглись две точки) → Бека присел рядом (точки ближе, никто не видит)
 const deep = (t: number): Cam => ({ x: -160, y: -96, z: 3380 + t * 4, f: 1150, cx: 540, cy: 900 });
@@ -97,22 +103,21 @@ export const Talk4: React.FC<ShotP> = ({ t, T, dur }) => { const kid2 = vo('kid2
         <Person who="alik" pose="crouch" x={600} y={850} s={1.36} t={t} expr="worried" talk={tk('alik', T)} seed={1} look={[-.3, .2]} L={{ dark: .28, dir: [-.5, .9] }} rimId="cuR"
           arms={[{ hand: [-70, 330], pose: 'phone_grip', item: 'phone', itemOn: 1, glow: '#dff0ff', hint: [-1, .8] }, undefined]} /></g>
       <Glow id="t42f" x={510} y={1330} r={640} c={COLD} o={.5} /><Glow id="t42g" x={1100} y={900} r={760} c={AMBER} o={b * .3} />
-      <g style={{ filter: 'blur(7px)' }}><Person who="kid" x={70} y={960} s={1.35} t={t} backView L={{ dark: .97 }} rimId="cuL" seed={9} /></g></Shot>; }
+      <g style={{ filter: 'blur(7px)' }}><Person who="kid" x={70} y={1060} s={1.18} t={t} backView L={{ dark: .97 }} rimId="cuL" seed={9} /></g></Shot>; }
   const c = deep(t); const Z = lerp(26000, 13000, ease(t, kid2 + 1.0, dur)); const vis = ease(t, kid2 + 1.0, kid2 + 1.5);
   if (ph === 1) { const k = (t - kid2) / Math.max(.1, b7 - kid2);
     return <Shot t={t} id="t42b" hh={4}><Defs /><Blur b={7}><W3 c={c} t={t} extra={[]} /></Blur><Night id="t42bn" x={540} y={900} r={1050} o={.72} /><g transform="translate(250,-120)"><Far c={c} Z={Z} o={vis} id="t42far" /></g>
       <g transform={`translate(520,820) scale(${lerp(1, 1.16, k)}) translate(-520,-820)`}>
-        <Person who="kid" x={490} y={850} s={1.5} t={t} expr="sad" talk={tk('kid', T)} seed={9} look={[lerp(-.25, .15, k), -.12]} hx={-.1} L={{ dark: .22, dir: [-.6, .8] }} rimId="cuL" bs={sad}
-          arms={[{ hand: [-48, 250], pose: 'fist', hint: [-.2, 1] }, { hand: [48, 262], pose: 'fist', hint: [.2, 1] }]} /></g>
+        <KidCry x={490} y={890} s={1.86} t={t} T={T} look={[lerp(-.25, .15, k), -.35]} hx={-.12} L={{ dark: .2, dir: [-.6, .8] }} /></g>
       <Glow id="t42c" x={260} y={1250} r={760} c={COLD} o={.42} /><Glow id="t42d" x={1100} y={1000} r={640} c={AMBER} o={b * .26} /></Shot>; }
   const hand = ease(t, b7 + .05, b7 + .4);
   return <Shot t={t} id="t42e" hh={3}><Defs /><Blur b={5}><W3 c={c} t={t} extra={[]} /></Blur><Night id="t42en" x={540} y={950} r={1100} o={.7} /><g transform="translate(-60,-90)"><Far c={c} Z={Z} id="t42far2" /></g>
     <Two t={t} T={T} hand={hand} /><Glow id="t42h" x={200} y={1350} r={760} c={COLD} o={.36} /><Glow id="t42i" x={1100} y={1000} r={640} c={AMBER} o={b * .24} /></Shot>; };
 const Two: React.FC<{ t: number; T: number; hand: number; look?: number; w?: number }> = ({ t, T, hand, look = 0, w = 0 }) => <g>
-  <Person who="kid" x={330} y={870} s={1.08} t={t} expr={look > .5 ? 'shock' : 'sad'} talk={false} seed={9} look={[lerp(.6, .1, look), lerp(-.1, -.3, look)]} hx={lerp(.25, 0, look)} L={{ dark: .3, dir: [-.6, .7] }} rimId={w ? 'cuW' : 'cuL'} bs={look > .5 ? undefined : sad}
-    arms={[{ hand: [-46, 240], pose: 'fist', hint: [-.2, 1] }, { hand: [46, 250], pose: 'fist', hint: [.2, 1] }]} />
+  {look > .5 ? <Person who="kid" x={300} y={1100} s={.88} t={t} expr="shock" seed={9} look={[.1, -.3]} L={{ dark: .3, dir: [-.6, .7] }} rimId={w ? 'cuW' : 'cuL'} arms={[{ hand: [-104, 566], pose: 'fist', hint: [-1, .5] }, { hand: [104, 566], pose: 'fist', hint: [1, .5] }]} />
+    : <KidCry x={300} y={1100} s={.88} t={t} T={T} calm={hand} look={[.6, -.45]} hx={.3} L={{ dark: .3, dir: [-.6, .7] }} rimId={w ? 'cuW' : 'cuL'} />}
   <Person who="beka" pose="crouch" x={735} y={760} s={1.32} t={t} expr="worried" talk={tk('beka', T)} seed={2} look={[lerp(-.6, .1, look), .1]} hx={lerp(-.3, 0, look)} L={{ dark: .42, dir: [-.7, .6] }} rimId={w ? 'cuW' : 'cuR'}
-    arms={[{ hand: [lerp(-120, -232, hand), lerp(400, 262, hand)], pose: 'open_palm', view: 'back', hint: [-1, .6] }, { hand: [120, 470], pose: 'relaxed' }]} /></g>;
+    arms={[{ hand: [lerp(-120, -272, hand), lerp(400, 384, hand)], pose: 'open_palm', view: 'back', hint: [-1, .6] }, { hand: [120, 470], pose: 'relaxed' }]} /></g>;
 
 // 6. ГУДОК: Диас крупно, за спиной растут фары — контровой свет ложится на плечи раньше, чем он понял
 export const Horn4: React.FC<ShotP> = ({ t, T, dur }) => { const k = ease(t, 0, dur), turn = ease(t, .25, .5); const c = deep(0); const Z = lerp(12500, 8800, k); const h = headlights(c, Z);

@@ -51,25 +51,22 @@ const JamLow: React.FC<{ t: number; T: number; p: number }> = ({ t, T, p }) => {
 export const Taxi47: React.FC<ShotP> = ({ t, T, dur }) => { const h1 = vo('hk1', T, t) - .15, m = h1 + (dur - h1) * .48; if (t < h1) return <F04 t={t} T={T} p={t / h1} />;
   return t < m ? <JamWide t={t} T={T} p={(t - h1) / (m - h1)} /> : <JamLow t={t} T={T} p={(t - m) / (dur - m)} />; };
 
-// 3. КамАЗ: темнота .4 с → фары вспыхивают и растут → рывками ближе → нависает
-export const TR = [0, 1.55, 1.95];
-export const Truck47: React.FC<ShotP> = ({ t, T, dur }) => { const punch = (a: number) => 1 + .1 * Math.max(0, 1 - (t - a) / .16);
-  if (t < TR[1]) return <F06 t={t} T={T} p={clamp((t - .4) / (TR[1] - .4))} lit={t < .4 ? 0 : 1} />;
-  if (t < TR[2]) return <AbsoluteFill style={{ transform: `scale(${2.5 * punch(TR[1])}) translate(6%, -20%)`, filter: 'contrast(1.12)' }}><F07 t={t} T={T} p={.25 + (t - TR[1]) * .5} /></AbsoluteFill>;
-  return <AbsoluteFill style={{ transform: `scale(${punch(TR[2])})` }}><F07 t={t} T={T} p={.2 + .8 * (t - TR[2]) / (dur - TR[2])} /></AbsoluteFill>; };
+// 3. КамАЗ (v48, автор: «сначала близко, потом будто отходит», «успеют среагировать»): размер только растёт — 53 → 22 м (F06) → 14 → 5 м (F07); 1,9 с, Бека не успевает договорить
+export const TR = [0, 1.2];
+export const Truck47: React.FC<ShotP> = ({ t, T, dur }) => t < TR[1] ? <F06 t={t} T={T} p={t / TR[1]} lit={1} /> : <F07 t={t} T={T} p={(t - TR[1]) / (dur - TR[1])} />;
 
 // 4. Кабина: видит людей → СПЛИТ: приборы гаснут / педаль в пол, ещё раз / глаза → глаза во весь кадр
-export const CAB = { split: .7, b: 1.1, c: 1.75, eyes: 2.55 };
+export const CAB = { split: .42, b: .78, c: 1.22, eyes: 1.72 };
 const Panel: React.FC<{ clip: string; k: number; dx: number; tf: string; children: React.ReactNode }> = ({ clip, k, dx, tf, children }) => k <= 0 ? null : <AbsoluteFill style={{ clipPath: clip, transform: `translateX(${(1 - k) * dx}px)` }}><AbsoluteFill style={{ transform: tf, transformOrigin: '0 0' }}>{children}</AbsoluteFill></AbsoluteFill>;
 const inn = (t: number, a: number) => 1 - Math.pow(1 - clamp((t - a) / .13), 3);
 export const Cab47: React.FC<ShotP> = ({ t, T, dur }) => { const { split: s, b, c, eyes } = CAB;
   if (t < s) return <AbsoluteFill style={{ transform: `scale(${1 + .12 * t / s})` }}><F09 t={Math.min(t, IMP - .02)} T={T} p={t / s * .5} /></AbsoluteFill>;
-  if (t >= eyes) { const k = (t - eyes) / (dur - eyes); return <AbsoluteFill style={{ transform: `scale(${1.18 + .22 * k})`, transformOrigin: '50% 33%' }}><F10 t={t} T={T} p={.4 + .6 * k} /></AbsoluteFill>; }
+  if (t >= eyes) { const k = (t - eyes) / (dur - eyes); return <AbsoluteFill style={{ transform: `scale(${1.18 + .22 * k})`, transformOrigin: '50% 33%' }}><F10 t={t} T={T} p={.55 + .3 * k} /></AbsoluteFill>; }
   const q = Math.sin(t * 60) * 5, lt = t - s; const G = inn(t, s), B = inn(t, b), E = inn(t, c);
   const y1 = lerp(1920, 640, B), y2 = lerp(1920, 1270, E); // первая полоса сжимается, уступая место второй и третьей
   const line = (y: number, k: number) => k > .02 && <path d={`M-20,${y + 60} L1100,${y - 60}`} stroke="#07080c" strokeWidth={26} />;
   return <AbsoluteFill style={{ background: '#07080c', transform: `translate(${q}px,${-q}px)` }}>
     <Panel clip={`polygon(0 0, 100% 0, 100% ${y1 - 60}px, 0 ${y1 + 60}px)`} k={G} dx={-1100} tf={`translate(-1120px, ${lerp(-1777, -2416, B)}px) scale(2.05)`}><F09 t={IMP - .12 + lt} T={T} p={.5} /></Panel>
     <Panel clip={`polygon(0 ${y1 + 60}px, 100% ${y1 - 60}px, 100% ${y2 - 60}px, 0 ${y2 + 60}px)`} k={B} dx={1100} tf={`translate(-60px, -190px) scale(1.12)`}><F11 t={t - b} T={T} /></Panel>
-    <Panel clip={`polygon(0 ${y2 + 60}px, 100% ${y2 - 60}px, 100% 1920px, 0 1920px)`} k={E} dx={-1100} tf={`translate(-135px, 795px) scale(1.25)`}><F10 t={t} T={T} p={.2} /></Panel>
+    <Panel clip={`polygon(0 ${y2 + 60}px, 100% ${y2 - 60}px, 100% 1920px, 0 1920px)`} k={E} dx={-1100} tf={`translate(-135px, 795px) scale(1.25)`}><F10 t={t} T={T} p={.5} /></Panel>
     <svg viewBox="0 0 1080 1920" style={{ position: 'absolute', inset: 0 }}>{line(y1, B)}{line(y2, E)}</svg></AbsoluteFill>; };

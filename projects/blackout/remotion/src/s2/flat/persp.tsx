@@ -98,6 +98,7 @@ export const Facade: React.FC<{ c: Cam; x: number; z0: number; z1: number; h: nu
     {z0 > c.z + 60 && z0 < c.z + 9000 && Array.from({ length: fl * 5 }, (_, i) => { const f = Math.floor(i / 5), a0 = x + sd * (110 + (i % 5) * 340), a1 = a0 + sd * 170, y0 = -(f * 320 + 110), y1 = y0 - 190; return <g key={'te' + i}><path d={Q(c, [[a0 - sd * 26, y0 + 24, z0 - 2], [a0 - sd * 26, y1 - 30, z0 - 2], [a1 + sd * 26, y1 - 30, z0 - 2], [a1 + sd * 26, y0 + 24, z0 - 2]])} fill={trim} opacity={.3} /><path d={Q(c, [[a0, y0, z0 - 3], [a0, y1, z0 - 3], [a1, y1, z0 - 3], [a1, y0, z0 - 3]])} fill="#0f1626" /></g>; })}
     <path d={Q(c, [[x, 0, za], [x, -h - 80, za], [x, -h - 80, z1], [x, 0, z1]])} fill="#070b1c" opacity={.3 + Math.min(.4, z0 / 40000)} />
   </g>; };
+export const Shop: React.FC<{ z0: number; el: React.ReactNode }> = ({ el }) => <>{el}</>; // витрина: z0 — для сортировки с домами
 export const tree = (c: Cam, X: number, Z: number, t: number, seed: number, H = 900, poplar = false): Item | null => { const [x, y, k] = P(c)(X, 0, Z); if (Z < c.z + 500) return null;
   return { z: Z, el: <Tree2 key={'t' + seed} x={x} base={y} s={k * H / 520} t={t} seed={seed} poplar={poplar} leaves={.3} dark={Math.min(.5, Z / 30000)} /> }; };
 const lamp = (c: Cam, X: number, Z: number): Item | null => { const p = P(c); if (Z < c.z + 80) return null; const [x, y, k] = p(X, 0, Z); const [, yt] = p(X, -900, Z); const d = -Math.sign(X);

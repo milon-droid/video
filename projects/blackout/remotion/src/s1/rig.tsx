@@ -14,7 +14,7 @@ export type Expr = 'neutral' | 'smile' | 'grin' | 'worried' | 'shock' | 'focus' 
 export type Light = { dark?: number; tv?: number; rim?: string; dir?: [number, number] };
 type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean; adult?: boolean;
   top: string; top2: string; sleeve: 'short' | 'long'; pants: string; shoe: string; sole: string; over?: string; hairAs?: Who; hat?: 'saukele' | 'kalpak' | 'takiya' | 'beanie' | 'cap' | 'lamp' | 'phones' | 'bangs'; /** с.2 */ puffer?: boolean; scarf?: string; pack?: string;
-  /** v11: свои причёски для массовки, усы/борода, возраст */ glam?: boolean; /** 2026-12-18 */ eyeK?: number; browFlat?: boolean; style?: 'crop' | 'buzz' | 'bald' | 'bun' | 'scarf' | 'braid' | 'slick' | 'bob' | 'spiky' | 'wavy'; stache?: string; beard?: string; old?: boolean; /** v16 */ stubble?: string; chain?: boolean; pretty?: boolean; vline?: boolean; /** веснушки и родинка */ freckles?: boolean; /** FD 2026-12-12: школьники — детские пропорции и форма */ kid?: boolean; uni?: 'boy' | 'girl' };
+  /** v11: свои причёски для массовки, усы/борода, возраст */ glam?: boolean; /** 2026-12-18 */ eyeK?: number; browFlat?: boolean; style?: 'crop' | 'buzz' | 'bald' | 'bun' | 'scarf' | 'braid' | 'slick' | 'bob' | 'spiky' | 'wavy' | 'tails'; stache?: string; beard?: string; old?: boolean; /** v16 */ stubble?: string; chain?: boolean; pretty?: boolean; vline?: boolean; /** веснушки и родинка */ freckles?: boolean; /** FD 2026-12-12: школьники — детские пропорции и форма */ kid?: boolean; uni?: 'boy' | 'girl' };
 export const LOOKS: Record<Who, LookT> = {
   dias: { skin: '#F3D2B6', hair: '#1A1512', hair2: '#6E5240', iris: '#3A2414', sw: 116, jaw: .84, glasses: false, adult: true, pretty: true, vline: true, chain: true, top: '#22384A', top2: '#E9E2D2', sleeve: 'long', pants: '#23252E', shoe: '#F4F4F2', sole: '#D8D8D8', over: '#F5F2EC' },
   beka: { skin: '#CF9568', hair: '#120E0C', hair2: '#4A3424', iris: '#3A2414', sw: 134, jaw: 1.0, adult: true, pretty: true, stubble: '#1E1410', top: '#8E2436', top2: '#E8E0D8', sleeve: 'long', pants: '#1E1F25', shoe: '#F2F2F0', sole: '#C83A3A' },
@@ -59,7 +59,7 @@ export const LOOKS: Record<Who, LookT> = {
   cond: { skin: '#D8A27E', hair: '#3A2418', hair2: '#8A6A50', iris: '#2A1A10', sw: 116, jaw: .9, fem: true, adult: true, old: true, style: 'bun', hat: 'cap', top: '#C8E038', top2: '#1E2A44', sleeve: 'long', pants: '#2A2A30', shoe: '#222', sole: '#111' },
   // с.2 v24: женщина у дворца, звонит маме — тёмно-синее пальто, горчичный шарф, пучок (не фиолетовая, не как массовка)
   zhen: { skin: '#DCA882', hair: '#1E1410', hair2: '#5A3A28', iris: '#2A1A10', sw: 100, jaw: .82, fem: true, adult: true, style: 'bun', top: '#2E4A6A', top2: '#D8C8B0', sleeve: 'long', pants: '#24262E', shoe: '#222', sole: '#111', scarf: '#C8A040' },
-  kid: { kid: true, skin: '#F0C8A4', hair: '#2A1A12', hair2: '#5A3A24', iris: '#2A1A10', sw: 92, jaw: .7, style: 'bob', top: '#E8C83A', top2: '#F8F0D0', sleeve: 'long', pants: '#3A5A8A', shoe: '#C83A3A', sole: '#fff' },
+  kid: { kid: true, skin: '#F0C8A4', hair: '#2A1A12', hair2: '#5A3A24', iris: '#2A1A10', sw: 84, jaw: .74, style: 'tails', top: '#E8C83A', top2: '#F8F0D0', sleeve: 'long', pants: '#3A5A8A', shoe: '#C83A3A', sole: '#fff' },
   clerk: { skin: '#E0AE88', hair: '#1A1210', hair2: '#4A3424', iris: '#2A1A10', sw: 110, jaw: .86, adult: true, style: 'buzz', top: '#2E7A3A', top2: '#F0F0E8', sleeve: 'short', pants: '#22242C', shoe: '#222', sole: '#111' },
   waiter: { skin: '#E6B892', hair: '#16100E', hair2: '#4A3424', iris: '#2A1A10', sw: 104, jaw: .82, adult: true, style: 'slick', top: '#F2F0EA', top2: '#16161A', sleeve: 'long', pants: '#16161A', shoe: '#111', sole: '#000' },
   // 2026-12-17 города: продавец (Шымкент, жара — короткий рукав, тюбетейка), апа (Павлодар, платок), оператор Байконура
@@ -146,7 +146,7 @@ const BROW: Record<Expr, [number, number]> = { neutral: [0, 0], smile: [-3, 4], 
 // 2026-12-04: плавные «ползунки» лица (как blendshapes MediaPipe/ARKit). Без bs — прежние выражения.
 // smile −1..1, jaw 0..1 (рот), brow/browR — высота/наклон бровей (как BROW), open — раскрытие век, squint 0..1 — нижнее веко вверх (смех),
 // pupil — размер радужки, blush/sweat/tear 0..1
-export type BS = { smile?: number; jaw?: number; brow?: number; browR?: number; open?: number; squint?: number; pupil?: number; blush?: number; sweat?: number; tear?: number; round?: number; grim?: number };
+export type BS = { smile?: number; jaw?: number; brow?: number; browR?: number; open?: number; squint?: number; pupil?: number; blush?: number; sweat?: number; tear?: number; /** слёзы ручьём: секунды плача */ stream?: number; round?: number; grim?: number };
 /* V7f-2 липсинк: «Диас говорит „Землетрясение“, а рот закрыт» — если голос героя звучит (LIP.fn: огибающая реплики, 30 к/с),
    рот открывается по слогам сам, даже если кадр не передал talk; в паузах внутри реплики — закрыт. LIP.T ставит S1 (время серии). */
 export const LIP: { T: number | null; fn: ((who: string, T: number) => number | null) | null } = { T: null, fn: null };
@@ -164,6 +164,12 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
   const open = bs?.open != null ? bs.open : expr === 'shock' ? 1.22 : expr === 'focus' || expr === 'annoyed' ? .8 : expr === 'smile' || expr === 'grin' ? .82 : 1;
   const eye = (sx: number) => { const far = hx && sx === -Math.sign(hx); const k = far ? 1 - Math.abs(hx) * .3 : 1; const ex = sx * 40 + ox * (far ? .8 : 1.15), ey = 0; const h = (P.eyeK ?? 1) * 24 * (P.glam ? Math.max(open, .98) * 1.12 : open) * bl * (P.adult ? (P.vline ? .74 : P.pretty ? .8 : .66) : 1);
     const ix = look[0] * 9, iy = look[1] * 6 + 2;
+    /* v48: детские глаза — круглые, без ресниц-стрелок; внутренние концы бровей вверх (грусть), зажмурилась — дуги вниз */
+    if (who === 'kid') { const w = clamp(open * bl), shut = w < .34, u = expr === 'sad' ? 1 : 0; const br = `M-24,${-46 - u * 13} Q2,${-52 - u * 6} 24,${-42 + u * 7}`;
+      return <g key={sx} transform={`translate(${sx * 43 + ox * (far ? .8 : 1.15)},4) scale(${k * sx},1)`}><path d={br} stroke={P.hair} strokeWidth={7} fill="none" strokeLinecap="round" />
+        {shut ? <><path d="M-26,-2 Q0,18 26,2" stroke={ink} strokeWidth={6.5} fill="none" strokeLinecap="round" /><path d="M-22,-14 Q0,-6 20,-12 M-18,18 Q0,26 18,18" stroke={lt.sh(P.skin)} strokeWidth={3.5} fill="none" strokeLinecap="round" /></>
+          : <><clipPath id={`${uid}k${sx}`}><ellipse cy={2} rx={27} ry={29 * Math.min(1, w * 1.15)} /></clipPath><ellipse cy={2} rx={27} ry={29 * Math.min(1, w * 1.15)} fill={mix('#fbf8f4', '#1d2a44', d * .6)} /><g clipPath={`url(#${uid}k${sx})`}><circle cx={ix * sx} cy={iy + 3} r={20} fill="#4a2c18" /><circle cx={ix * sx} cy={iy + 8} r={13} fill="#7a4c2a" opacity={.7} /><circle cx={ix * sx} cy={iy + 3} r={10.5} fill="#0a0608" /><circle cx={ix * sx - 7 * sx} cy={iy - 5} r={7} fill="#fff" /><circle cx={ix * sx + 7 * sx} cy={iy + 11} r={3.4} fill="#fff" opacity={.9} />{u > 0 && <path d="M-26,24 Q0,12 26,24 L26,34 L-26,34Z" fill="#d8efff" opacity={.75} />}</g>
+            <path d={`M-28,${-6 * w} Q0,${-38 * w} 28,${2 + u * 3}`} stroke={ink} strokeWidth={5.5} fill="none" strokeLinecap="round" /></>}</g>; }
     return (<g key={sx} transform={`translate(${ex},${ey}) scale(${k * sx * (P.vline ? 1.12 : 1)},1)`}>
       {P.glam && <path d={`M-34,2 Q-8,${-h - 22} 36,-6 Q8,${-h - 2} -34,2Z`} fill="#C8708A" opacity={.35} />}
       <clipPath id={`${uid}e${sx}`}><path d={`M-28,2 Q-6,${-h - 4} 28,-2 Q8,${h * .8} -28,2Z`} /></clipPath>
@@ -227,6 +233,8 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
       <path d={`M${-14 + ox},92 Q${ox},98 ${14 + ox},92 Q${ox},104 ${-14 + ox},92Z`} /></g>}
     {(bs?.blush ?? 0) > .02 && [-1, 1].map(sx => <ellipse key={'bl' + sx} cx={sx * 50 + ox} cy={30} rx={20} ry={9} fill="#ff6f6f" opacity={.35 * bs!.blush!} />)}
     {(bs?.tear ?? 0) > .02 && [-1, 1].map(sx => <path key={'te' + sx} d={`M${sx * 46 + ox},${14} q${sx * 6},${22 * bs!.tear!} 0,${30 * bs!.tear!} q${-sx * 7},-4 0,${-30 * bs!.tear!}Z`} fill="#bfe4ff" stroke="#6fa8d8" strokeWidth={2} opacity={.9} />)}
+    {bs?.stream != null && [-1, 1].map(sx => <g key={'st' + sx}><path d={`M${sx * 44 + ox},16 Q${sx * 56 + ox},44 ${sx * 50 + ox * .8},84`} stroke="#bfe4ff" strokeWidth={9} fill="none" opacity={.55} strokeLinecap="round" /><path d={`M${sx * 42 + ox},18 Q${sx * 53 + ox},44 ${sx * 47 + ox * .8},80`} stroke="#fff" strokeWidth={2.5} fill="none" opacity={.6} strokeLinecap="round" />{[0, .5].map(q => { const u = (bs!.stream! * 1.1 + q + (sx > 0 ? .25 : 0)) % 1; return <path key={q} d="M0,-10 Q8,2 0,8 Q-8,2 0,-10Z" transform={`translate(${sx * (45 + 9 * Math.sin(u * 2.4)) + ox},${18 + u * 74}) scale(${.9 + u * .4})`} fill="#e6f6ff" stroke="#6fa8d8" strokeWidth={1.6} opacity={u > .9 ? (1 - u) * 10 : 1} />; })}</g>)}
+    {bs?.stream != null && <ellipse cx={ox * 1.2} cy={34} rx={13} ry={8} fill="#ff6a6a" opacity={.4 * (1 - d * .6)} />}
     {(bs?.sweat ?? 0) > .02 && <g opacity={bs!.sweat}><path d={`M${92 + ox * .6},-70 q12,22 0,30 q-12,-8 0,-30Z`} fill="#cfeaff" stroke="#6fa8d8" strokeWidth={2.5} /><ellipse cx={88 + ox * .6} cy={-50} rx={2.5} ry={4} fill="#fff" /></g>}
     {P.glasses && <g transform={`translate(${ox * 1.12},0)`}>
       <rect x={-70} y={-24} width={60} height={46} rx={17} fill={glare || 'rgba(210,235,255,.07)'} stroke="#26222c" strokeWidth={4} /><rect x={10} y={-24} width={60} height={46} rx={17} fill={glare || 'rgba(210,235,255,.07)'} stroke="#26222c" strokeWidth={4} />
@@ -401,6 +409,12 @@ const Hair: React.FC<{ who: Who; lt: LT; hx: number; back?: boolean; uid: string
     if (st === 'braid') { if (back) return null; return <g><Cel id={uid + 'h'} lt={lt} c={c} off={8} d={`M-98,40 Q-112,-124 0,-136 Q112,-124 98,30 Q90,-50 60,-80 Q${-10 + o},-100 ${-40 + o},-70 Q-90,-40 -98,40Z`} />
       {Array.from({ length: 7 }, (_, i) => <ellipse key={i} cx={96 + i * 3 + (i % 2 ? 6 : -6)} cy={20 + i * 34} rx={22 - i * 1.2} ry={20} fill={i % 2 ? lt.sh(c) : lt.lit(c)} stroke={lt.sh(c)} strokeWidth={2} />)}
       <path d={`M${30 + o},-120 Q${-20 + o},-110 ${-60 + o},-70`} stroke={hl} strokeWidth={5} fill="none" opacity={.7} strokeLinecap="round" /></g>; }
+    // v48 (автор 2026-12-22: «ребёнку причёску поменяй, чтобы было понятно, что это ребёнок»): два хвостика с резинками, прямая чёлка, пробор
+    if (st === 'tails') { const tail = (q: number) => <g key={q} transform={`translate(${q * 100},-52)`}><path d={`M${q * -6},-20 Q${q * 66},-54 ${q * 82},16 Q${q * 90},96 ${q * 44},146 Q${q * 40},104 ${q * 20},116 Q${q * 22},58 ${q * -8},22Z`} fill={back ? lt.sh(c) : c} stroke={lt.sh(c)} strokeWidth={3} /><path d={`M${q * 26},-14 Q${q * 62},14 ${q * 56},92 M${q * 12},4 Q${q * 40},40 ${q * 34},96`} stroke={hl} strokeWidth={4} fill="none" opacity={.6} strokeLinecap="round" /></g>;
+      const tie = (q: number) => <g key={'r' + q} transform={`translate(${q * 100},-54)`}><circle r={17} fill="#E8486A" stroke="#7a1a34" strokeWidth={3} /><circle cx={-5} cy={-6} r={5} fill="#ffb8c8" /></g>;
+      return back ? <g>{[-1, 1].map(tail)}<path d="M-100,-20 Q-114,-140 0,-142 Q114,-140 100,-20 Q100,60 62,92 Q0,112 -62,92 Q-100,60 -100,-20Z" fill={lt.sh(c)} /><path d="M0,-140 Q4,-20 0,96" stroke={P.skin} strokeWidth={4} opacity={.35} fill="none" />{[-1, 1].map(tie)}</g>
+        : <g><Cel id={uid + 'h'} lt={lt} c={c} off={8} d={`M-100,14 Q-116,-130 0,-140 Q116,-130 100,14 Q92,-24 82,-58 Q${62 + o},-78 ${40 + o},-70 L${30 + o},-62 L${14 + o},-74 L${o},-62 L${-16 + o},-74 L${-32 + o},-62 Q${-62 + o},-78 -82,-58 Q-92,-24 -100,14Z`} />
+          <path d={`M${o * .5},-138 Q${o * .8},-100 ${o},-62`} stroke={lt.sh(c)} strokeWidth={4} fill="none" /><path d={`M${-74 + o},-92 Q${-46 + o},-120 ${-14 + o},-122 M${20 + o},-122 Q${50 + o},-116 ${76 + o},-88`} stroke={hl} strokeWidth={6} fill="none" opacity={.6} strokeLinecap="round" />{[-1, 1].map(tie)}</g>; }
     if (st === 'bob') return back ? <path d="M-114,-30 Q-126,-146 0,-146 Q126,-146 114,-30 L120,104 Q60,116 0,112 Q-60,116 -120,104Z" fill={lt.sh(c)} />
       : <g><Cel id={uid + 'h'} lt={lt} c={c} off={8} d={`M-118,104 Q-124,-128 0,-140 Q124,-128 118,104 Q100,110 92,60 Q100,-10 86,-50 L${-86 + o},-56 Q-100,-10 -92,60 Q-100,110 -118,104Z`} />
         <path d={`M${-80 + o},-112 Q${o},-134 ${80 + o},-112`} stroke={hl} strokeWidth={8} fill="none" opacity={.7} strokeLinecap="round" />{who !== 'kid' && <><circle cx={-92} cy={40} r={6} fill="#E8C060" /><circle cx={92} cy={40} r={6} fill="#E8C060" /></>}</g>;
@@ -469,7 +483,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
   const M = (px: number, py: number): [number, number] => RM ? [RM.a * px + RM.c * py + RM.e, RM.b * px + RM.d * py + RM.f] : [px, py];
   const only = rig?.part === 'over';
   // голова: над шеей по оси корпуса; при наклоне к камере шея короче, но не меньше 0.7
-  const kS = P.kid ? (who === 'kid' ? ' scale(1.36)' : ' scale(1.14)') : ''; /* 2026-12-19 правки v2 §4.5.4: девочке 6 лет — голова крупнее (≈5 голов в рост), иначе «уменьшенный взрослый» */
+  const kS = P.kid ? (who === 'kid' ? ' translate(0,14) scale(1.06)' : ' scale(1.14)') : ''; /* 2026-12-19 правки v2 §4.5.4: девочке 6 лет — голова крупнее (≈5 голов в рост), иначе «уменьшенный взрослый» */
   const hT0 = rig ? (() => { const [nx, ny] = rig.neck, [hx2, hy2] = rig.hip; const L0 = Math.hypot(nx - hx2, ny - hy2) || 1; const k0 = 160 * Math.max(.7, L0 / 400) / L0;
     return `translate(${nx + (nx - hx2) * k0 + hx * 6},${ny + (ny - hy2) * k0 + br * .5}) rotate(${(rig.tilt || 0) + tilt})`; })() : `translate(${hx * 6},${br * .5}) rotate(${tilt})`; const hT = hT0 + kS;
   const sh = (sx: number): [number, number] => M(sx * sw * .84, 178 + br * .3);
