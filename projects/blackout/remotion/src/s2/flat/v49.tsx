@@ -27,14 +27,14 @@ const Vol: React.FC<{ id: string; lx: number; ly: number; c: string; r?: number;
     <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="shade" /><feMergeNode in="rim" /></feMerge></filter>;
 let N = 0; const nid = (s: string) => s + '_' + (N++ % 9999);
 /** герой со своим светом: li — направление на источник, c — цвет света */
-const Lit: React.FC<PP & { li: [number, number]; c: string; r?: number; sh?: number; k?: number; blur?: number }> = ({ li, c, r, sh, k, blur = 0, ...p }) => { const id = React.useMemo(() => nid('vol'), []);
+export const Lit: React.FC<PP & { li: [number, number]; c: string; r?: number; sh?: number; k?: number; blur?: number }> = ({ li, c, r, sh, k, blur = 0, ...p }) => { const id = React.useMemo(() => nid('vol'), []);
   return <g style={blur > .3 ? { filter: `blur(${blur}px)` } : undefined}><Vol id={id} lx={li[0]} ly={li[1]} c={c} r={r} o={sh} k={k} /><g filter={`url(#${id})`}><Person rimId="rimCU" {...p} L={{ dark: .25, dir: li, ...(p.L || {}) }} /></g></g>; };
 /** тень на стене — тот же человек силуэтом */
-const Wall: React.FC<PP & { o?: number; b?: number }> = ({ o = .5, b = 14, ...p }) => <g opacity={o} style={{ filter: `brightness(0) blur(${b}px)` }}><Person {...p} /></g>;
+export const Wall: React.FC<PP & { o?: number; b?: number }> = ({ o = .5, b = 14, ...p }) => <g opacity={o} style={{ filter: `brightness(0) blur(${b}px)` }}><Person {...p} /></g>;
 /** длинная тень на земле к зрителю: силуэт, перевёрнутый у ступней */
-const Long: React.FC<PP & { o?: number; len?: number; skew?: number }> = ({ o = .55, len = .7, skew = 0, x, y, s = 1, ...p }) => <g opacity={o} transform={`translate(${x},${y + 985 * s}) skewX(${skew}) scale(1,${-len})`} style={{ filter: 'brightness(0) blur(5px)' }}><Person {...p} x={0} y={-985 * s} s={s} /></g>;
+export const Long: React.FC<PP & { o?: number; len?: number; skew?: number }> = ({ o = .55, len = .7, skew = 0, x, y, s = 1, ...p }) => <g opacity={o} transform={`translate(${x},${y + 985 * s}) skewX(${skew}) scale(1,${-len})`} style={{ filter: 'brightness(0) blur(5px)' }}><Person {...p} x={0} y={-985 * s} s={s} /></g>;
 const zoom = (x: number, y: number, k: number, r = 0) => `translate(${x},${y}) rotate(${r}) scale(${k}) translate(${-x},${-y})`;
-const Kit: React.FC<{ t: number; x: number; b?: number; o?: number }> = ({ t, x, b = 9, o = .55 }) => <g><KBG t={t} cx={x} cy={900} blur={b} /><rect x={-60} y={-60} width={1200} height={2040} fill="#050814" opacity={o} /></g>;
+export const Kit: React.FC<{ t: number; x: number; b?: number; o?: number }> = ({ t, x, b = 9, o = .55 }) => <g><KBG t={t} cx={x} cy={900} blur={b} /><rect x={-60} y={-60} width={1200} height={2040} fill="#050814" opacity={o} /></g>;
 
 // ── СТУК: трое в глубину, смотрят на дверь; на каждый удар фокус перескакивает на следующее лицо ──
 export const Knock49: React.FC<ShotP> = ({ t, T }) => { const H = [.05, .45, .85]; const i = Math.max(0, H.filter(h => h <= t).length - 1), k = t - H[i], j = Math.max(0, 1 - k * 7); const f = (n: number) => n === i ? 0 : 9;
@@ -93,7 +93,7 @@ export const MReact49: React.FC<ShotP> = ({ t }) => { const i = Math.min(3, Math
 
 // ── УЛИЦА АБАЯ ──
 const FLOW = mkFlow(14, 3, [1, 2, 4, 5], [-500, 1500], 26); const bus = (t: number, x = 1180, d = 1) => <BusYutong x={x} y={1232} s={.6} t={t} no="45" doors={d} dark={.15} ppl={0} />;
-const Abay: React.FC<{ t: number; x: number; z?: number; y?: number; b?: number; crowd?: boolean; withBus?: boolean }> = ({ t, x, z = 1.7, y = 260, b = 8, crowd = true, withBus }) => { const cam: Cam2 = { x, z, y }; return <Blur b={b}><BsBack t={t} cam={cam} crowd={10} /><RoadLayer2 t={t} cam={cam} cars={FLOW} bus={withBus ? bus(t) : undefined} /><NearWalk2 t={t} cam={cam} trees={[]} />{crowd && <Layer cam={cam} p={1}><Crowd y0={1360} y1={1470} n={8} t={t} s0={.2} s1={.24} seed={11} mix phones={false} /></Layer>}</Blur>; };
+export const Abay: React.FC<{ t: number; x: number; z?: number; y?: number; b?: number; crowd?: boolean; withBus?: boolean }> = ({ t, x, z = 1.7, y = 260, b = 8, crowd = true, withBus }) => { const cam: Cam2 = { x, z, y }; return <Blur b={b}><BsBack t={t} cam={cam} crowd={10} /><RoadLayer2 t={t} cam={cam} cars={FLOW} bus={withBus ? bus(t) : undefined} /><NearWalk2 t={t} cam={cam} trees={[]} />{crowd && <Layer cam={cam} p={1}><Crowd y0={1360} y1={1470} n={8} t={t} s0={.2} s1={.24} seed={11} mix phones={false} /></Layer>}</Blur>; };
 const HERO: [Who, number, number, number][] = [['alish', 835, 1010, .5], ['dias', 420, 1050, .56], ['beka', 645, 1130, .66], ['alik', 215, 1190, .76]];
 // 1. наши выходят силуэтами против света фар; тени тянутся к нам
 export const Street49: React.FC<ShotP> = ({ t, dur }) => { const k = ease(t, 0, dur); const cam: Cam2 = { x: lerp(-50, 40, k), z: lerp(1.12, 1.24, k), y: 140 };
