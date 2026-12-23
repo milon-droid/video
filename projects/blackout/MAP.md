@@ -35,6 +35,8 @@
 
 **Пролёт с руганью в этом стиле:** `storyboard/polet3d/src/polet.py` (8 кадров, `-- <1–8> <out.png> 75 40`, ≈6 мин на кадр в 1 поток). Водители — вырезки `drvA/B/W` из `cut-list.json` (`driver2`); `FIG=glad` — гладкие фигуры из `figs3d.mjs` (автор просил НЕ их).
 
+**3D-пролёт видео** (`storyboard/polet3d/src/`, `$W` — рабочая папка вне git): 1) `python3 campath.py` → `cam.json` (путь камеры = `P1` из `rugan.tsx`). 2) водители по кадрам: `node remotion/scripts/cutseq.mjs <куда> [A|B|W]`, `prepseq.py` → `$SEQ`. 3) `blender -b --python polet_video.py -- $W/exr <кадры> 66.667 12` — 2 процесса по 2 потока, чёт/нечет, ≈45 с кадр; готовые пропускает, после обрыва удалить `*.lock`. 4) `post3d.py $W/exr $W/png` — дымка, проявка, зерно. 5) надписи отдельно: `S2-mute` кадры 3871–4159 с `--props '{"audio":false,"rugBg":"#000000"}'` и `#ffffff`. 6) `splav.py` — сплав, 7) `sborka.sh <сплав> <mp4>` — звук и файл.
+
 ## Рисованная раскадровка p4v44 (2D тушь / 2.5D живопись)
 `storyboard/p4v44/src`: `frames.py` (39 кадров), `passes.py` (слои: свет, краски, нормали, глубина, маски), `look.py` (слои → `ink`/`paint`), `tune.py` (правки кадра), `hatch.mjs` (штриховка p5.brush), `pack.py`, `page.py`.
 Порядок: `node hatch.mjs <штрихи>` → `bash run.sh <слои> 54 24 <кадры>` (≈25 мин на 42) → `bash finish.sh <слои> <штрихи> <rays.png> <куда>` (≈8 мин) → `pack.py` → `page.py`. Композицию смотреть заранее: `run.sh <папка> 18 6`, `sheet0.py` (≈1 мин на 9 кадров).
