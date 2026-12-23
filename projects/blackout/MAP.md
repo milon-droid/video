@@ -49,6 +49,7 @@
 - `remotion/src/s2/flat/kino5.tsx` — свои кадры под реплики серии 2 (D01…D32, `KINO5`; `Lenses` — сцена в очках Беки, `Phone`, `Eyes`, `Glove`, `Dial`, `Sil`); номера 81–112 — в `storyboard/svoi-s2/data.py`.
 - `remotion/src/s2/flat/kino6.tsx` — кадры-выдумки серии 2 (E01…E24, `KINO6`); номера 113–136 — `storyboard/svoi-s2b/data.py`.
 - `remotion/src/s2/flat/zdania.tsx` — движок зданий в метрах (`mk`, `wall`) и модели: КБТУ, башня Казпотребсоюза, дом Шахворостова, «Арасан», собор.
+- `remotion/src/s2/flat/mashiny.tsx` — 12 машин с улиц Алматы (`MODELS`, `avto3`, `<Avto m yaw taxi/>`), в серии ВЫКЛЮЧЕНЫ (`AV.on` в ulica.tsx). Лист: `ENTRY=src/cut/mash.tsx node scripts/board.mjs <папка> c-camry NN`. Вклейка кусков серии 2 — `scripts/patch-s2.sh`.
 - `remotion/src/s2/flat/ulica.tsx` — **весь квартал** `<City g={mk(камера)} extra={[…]}/>`: дома и дороги из `geo.json` (`scripts/geo-ulicy.py`, OSM), фасады `ST`, зебры, пробка, таблички, горы, машина `car3`. (0,0) — угол Толе би, (2,567) — угол Гоголя, Z на север.
 - `kino8.tsx` (H01…H14) и `kino7.tsx` (G01…G12) — кадры настоящих улиц; номера 137–156 — `storyboard/ulicy-s2/data.py`, источники фото — `foto.md`.
 - `storyboard/vybor/` — все выбранные автором кадры обеих серий (список, данные, сборка страницы).

@@ -21,9 +21,15 @@ const vd = v.slice(v.indexOf('const Validator'), v.indexOf('export const BusIn')
 if (!/НЕТ СВЯЗИ/.test(vd)) err.push('Validator: нет надписи «НЕТ СВЯЗИ»');
 if (/налич|купюр|cash/i.test(vd)) err.push('Validator: в автобусах Алматы наличные не принимают');
 const cs = R('src/s2/flat/case.tsx');
-const v52 = fs.readFileSync('src/s2/flat/v52.tsx', 'utf8'), h52 = v52.slice(v52.indexOf('const CUT'), v52.indexOf('export const Rev52'));
+const v52 = fs.readFileSync('src/s2/flat/v52.tsx', 'utf8'), h52 = v52.slice(v52.indexOf('export const Hook52'), v52.indexOf('export const Rev52'));
 if (!/<Hook52/.test(cs) || !/Road45[^>]*hide="alish"/.test(h52)) err.push('case.tsx Hook: в хуке не показывать Нурсултана');
 if (!/<F07/.test(h52)) err.push('хук: КамАЗ должен быть виден в кадре (автор 2026-12-23)');
+// v55 (девятый отзыв): рассказ за кадром — губы закрыты; радар стоит, пока стоят герои; табличка вмещает текст; машины на улице — один угловатый движок; баня круглая со всех сторон
+{ const tl = await import('../src/s2/timeline.mjs'); for (const i of ['metro', 'mreact', 'mdark', 'tunnel']) { const q = tl.SHOT[i]; for (let T = q.a; T < q.b; T += .05) if (tl.mouth('alish', T) !== null) { err.push(i + ': Нурсултан рассказывает дома — в метро губы закрыты'); break; } }
+  const mp = fs.readFileSync('src/s2/Map2.tsx', 'utf8'); for (const i of ['stars', 'cross']) if (!new RegExp(i + ': \\[AT_TOLE, AT_TOLE,').test(mp)) err.push('радар: в плане ' + i + ' герои стоят — метры не меняются');
+  const ul = fs.readFileSync('src/s2/flat/ulica.tsx', 'utf8'); if (!/fontSize=\{plateFs\(t\[0\]\)\}/.test(ul)) err.push('табличка улицы: кегль — через plateFs (текст вылезал за край)');
+  const s2 = fs.readFileSync('src/s2/flat/street2.tsx', 'utf8'); if (!/car3\(/.test(s2)) err.push('street2 Car2: машины — через car3 (один дизайн на всю улицу)');
+  const zd = fs.readFileSync('src/s2/flat/zdania.tsx', 'utf8'), ar = zd.slice(zd.indexOf('export const ArasanRound')); if (!/\/ N\) \* 2 \* Math\.PI/.test(ar.slice(0, 1500))) err.push('«Арасан»: корпус рисуется полным кругом, а не половиной'); }
 // v54 (восьмой отзыв): КамАЗ не заезжает на зебру раньше времени; порядок на лестнице = порядок теней; у двери впереди те же двое, что спиной
 { const p5 = fs.readFileSync('src/s2/flat/p4v45.tsx', 'utf8'), stop = +(p5.match(/F07_STOP = (\d+)/) || [])[1]; if (!(stop > 630)) err.push('F07: КамАЗ стоит на зебре (дальний край 630 см от камеры)');
   const row = (f, re) => [...((fs.readFileSync(f, 'utf8').match(re) || [''])[0]).matchAll(/\['(\w+)', (-?[\d.]+)/g)].map(m => [m[1], +m[2]]); /* лестница — слева направо по дорожкам, тени — отзеркалены, слева направо по убыванию */ const a = row('src/s2/flat/stairs.tsx', /const HER5[^\n]*/).sort((x, y) => x[1] - y[1]).map(q => q[0]).join(), b = row('src/s2/flat/kino12.tsx', /const F: \[Who, number, number\]\[\][^\n]*/).sort((x, y) => y[1] - x[1]).map(q => q[0]).join(); if (!a || a !== b) err.push(`лестница ${a} ≠ тени ${b}`);

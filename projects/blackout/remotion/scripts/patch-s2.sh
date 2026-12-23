@@ -1,9 +1,9 @@
 #!/bin/bash
-# с.2: перерисовать только отрезок кадров (a-b) в готовом немом ролике и пересобрать финал со звуком.
-# bash scripts/patch-s2.sh <композиция> <V> <кадр-a> <кадр-b>   (пример: S2-mute-25 3-25 2439 2585)
-set -e; cd "$(dirname "$0")/.."; C=$1; V=$2; A=$3; B=$4; R=../render; T=/tmp/claude-0/s/925055109337/scratchpad
-REMOTION_TELEMETRY=0 npx remotion render $C $T/seg.mp4 --frames=$A-$B --browser-executable=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell --concurrency=4 2>&1 | tail -1
-ffmpeg -v error -y -i $R/s2-v$V-720-mute.mp4 -i $T/seg.mp4 -filter_complex "[0:v]trim=start_frame=0:end_frame=$A,setpts=PTS-STARTPTS[a];[1:v]setpts=PTS-STARTPTS[b];[0:v]trim=start_frame=$((B+1)),setpts=PTS-STARTPTS[c];[a][b][c]concat=n=3:v=1:a=0[v]" -map "[v]" -c:v libx264 -crf 16 -preset medium -pix_fmt yuv420p $T/mute2.mp4
-mv $T/mute2.mp4 $R/s2-v$V-720-mute.mp4
-ffmpeg -v error -y -i $R/s2-v$V-720-mute.mp4 -i ../out/s2-mix-m.wav -map 0:v -map 1:a -vf "eq=gamma=1.14:contrast=1.04:saturation=1.05,format=yuv420p" -c:v libx264 -crf 18 -preset medium -color_range tv -c:a aac -b:a 192k -shortest $R/s2-v$V-720.mp4
-ffprobe -v error -show_entries format=duration -of csv=p=0 $R/s2-v$V-720.mp4; echo PATCH-DONE
+# Вклейка переснятых кусков в готовую серию 2: patch-s2.sh <старый.mp4> <новый.mp4> <a-b=кусок.mp4> …  (кадры по порядку, включительно; звук — out/s2-mix-m.wav)
+set -e; OLD=$1; NEW=$2; shift 2; G="eq=gamma=1.34:contrast=1.07:saturation=1.05"; IN=(-i "$OLD"); F=""; L=""; p=0; n=0; i=1
+for r in "$@"; do k=${r%%=*}; a=${k%-*}; b=${k#*-}; IN+=(-i "${r#*=}")
+  [ $a -gt $p ] && { F+="[0:v]trim=start_frame=$p:end_frame=$a,setpts=PTS-STARTPTS,format=yuv420p,setsar=1[o$n];"; L+="[o$n]"; n=$((n+1)); }
+  F+="[$i:v]setpts=PTS-STARTPTS,$G,format=yuv420p,setsar=1[o$n];"; L+="[o$n]"; n=$((n+1)); p=$((b+1)); i=$((i+1)); done
+F+="[0:v]trim=start_frame=$p,setpts=PTS-STARTPTS,format=yuv420p,setsar=1[o$n];"; L+="[o$n]"; n=$((n+1))
+A=$(cd "$(dirname "$0")/../../out" && pwd)/s2-mix-m.wav
+ffmpeg -v error -y "${IN[@]}" -i "$A" -filter_complex "$F${L}concat=n=$n:v=1,fps=30[v]" -map "[v]" -map $i:a -c:v libx264 -crf ${CRF:-19} -preset medium -color_range tv -c:a aac -b:a 192k -movflags +faststart -shortest "$NEW"
