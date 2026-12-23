@@ -470,6 +470,8 @@ const ik = (sx: number, sy: number, hx: number, hy: number, L1: number, L2: numb
 export type BodyRig = { hip: [number, number]; neck: [number, number]; lat: [number, number]; tilt?: number; sit?: number;
   legs: { h: [number, number]; k: [number, number]; a: [number, number]; fr: number; mir?: boolean }[]; part?: 'all' | 'over';
   /** тень у ног [x, y, rx] — при движениях из записей (char/motion.ts), чтобы герой не «висел» */ shadow?: [number, number, number]; over?: { legs?: boolean[]; arms?: boolean[] } };
+/** v8 (2026-12-23): объёмный свет сцены для ВСЕХ героев внутри (как Lit в серии 2): li — направление на источник, c — цвет канта, r — ширина тени, o — сила тени, k — сила канта */
+export type VolT = { li: [number, number]; c: string; r: number; o: number; k: number; dk?: string }; export const VolCtx = React.createContext<VolT | null>(null);
 export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: number; expr?: Expr; talk?: boolean; hx?: number; tilt?: number; look?: [number, number];
   L?: Light; arms?: [ArmT?, ArmT?]; seed?: number; glare?: string; lean?: number; outfit?: 'jacket' | 'base'; noBody?: boolean; rimId?: string; pose?: 'stand' | 'sit' | 'crouch'; hv?: number; dbh?: string; bs?: BS; rig?: BodyRig; backView?: boolean; folds?: number; flare?: number }> =
   ({ who, x, y, s = 1, t, expr, talk, hx = 0, tilt = 0, look, L = {}, arms = [], seed = 1, glare, lean = 0, outfit = 'base', noBody, rimId = 'rimLit', pose = 'stand', hv = DIAS_HV, dbh, bs, rig, backView, folds: F = 1, flare }) => { if (WHOLOG && !WHOSEEN.has(who)) { WHOSEEN.add(who); console.log('WHO:' + who); } const SH = false; /* 2026-12-18: слепок с фото отклонён автором («не наш стиль»); выбран рисованный вариант 2 */ const FL = flare ?? F; const HEM = 590 - 60 * (1 - Math.min(1, FL)); /* без flare сидя кофта кончается у пояса — колени и бёдра в брюках (с.2 «верхняя одежда на ноги лезет») */ /* flare — расширение низа кофты сидя (0 = как стоя), folds — складки */
@@ -478,6 +480,7 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
     const sig = [0, 1].map(i => { const A = arms[i]; const sx = i ? 1 : -1; if (!A) return 'default'; const hx0 = A.hand[0] - (rig ? rig.neck[0] : 0) - sx * sw0 * .84, hy0 = A.hand[1] - (rig ? rig.neck[1] + 18 : 178);
       return `${A.pose || A.grip || 'relaxed'}:${Math.round(Math.atan2(hy0, hx0) * 57.3 / 45)}:${Math.hypot(hx0, hy0) > 160 ? 1 : 0}${A.item ? ':item' : ''}${!A.item && hy0 > 170 && hy0 < 330 && Math.abs(hx0) < 70 && ['relaxed', 'fist', 'open_palm', undefined].includes(A.pose as any) ? ':waist' : ''}`; });
     scanTexts(); const el = pref.current; setTimeout(() => probeLog('person', { who, ord: Array.from(document.querySelectorAll('[data-person]')).indexOf(el), bg: (() => { for (let e: Element | null = el.parentElement; e; e = e.parentElement) { const f = getComputedStyle(e).filter; if (f && f.includes('blur')) return true; } return false; })(), r: rectOf(el), op: +effOpacity(el).toFixed(2), shadow: noBody ? null : rig ? (!!rig.shadow || !!el.parentElement?.querySelector(':scope > [data-shadow]')) : true, sit: rig ? (rig.sit ?? 0) > .5 : pose !== 'stand', body: rig ? 'rig' : pose, sig }), 0); });
+  const vol0 = React.useContext(VolCtx); const vol = SH || rig ? null : vol0;
   const uid = useId().replace(/:/g, ''); const lt = lightOf(L); const P = LOOKS[who]; const br = Math.sin(t * 2.1 + seed) * 3; const sw = P.sw;
   const jacket = outfit === 'jacket'; const top = jacket ? '#24324F' : P.top; const sleeveC = jacket ? '#24324F' : who === 'alik' ? P.top : P.top;
   const shortSl = P.sleeve === 'short' && !jacket;
@@ -552,7 +555,11 @@ export const Person: React.FC<{ who: Who; x: number; y: number; s?: number; t: n
   return (<g ref={pref} data-person={who} transform={`translate(${x},${y}) scale(${s}) rotate(${rig ? 0 : lean + (pose === "stand" ? sway * .9 : 0)})`}>
     {!noBody && !rig && <ellipse cx={0} cy={sit ? 875 : crouch ? 905 : 1022} rx={sw * 1.5} ry={30} fill="url(#footSh)" />}
     {!noBody && rig?.shadow && rig.part !== 'over' && <ellipse cx={rig.shadow[0]} cy={rig.shadow[1]} rx={rig.shadow[2]} ry={30} fill="url(#footSh)" />}
-    <g filter={`url(#${rimId})`}>
+    {vol && <filter id={uid + 'vol'} x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
+      <feOffset in="SourceAlpha" dx={vol.li[0] * vol.r * 1.5} dy={vol.li[1] * vol.r * 1.5} result="a" /><feGaussianBlur in="a" stdDeviation={vol.r * .62} result="ab" /><feComposite in="SourceAlpha" in2="ab" operator="out" result="sh" />
+      <feFlood floodColor={vol.dk || '#04050f'} floodOpacity={vol.o} /><feComposite in2="sh" operator="in" result="shade" /><feOffset in="SourceAlpha" dx={-vol.li[0] * 13} dy={-vol.li[1] * 13} result="b" /><feGaussianBlur in="b" stdDeviation={5} result="bb" /><feComposite in="SourceAlpha" in2="bb" operator="out" result="ri" />
+      <feFlood floodColor={vol.c} floodOpacity={vol.k} /><feComposite in2="ri" operator="in" result="rim" /><feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="shade" /><feMergeNode in="rim" /></feMerge></filter>}
+    <g style={{ filter: vol ? `url(#${rimId}) url(#${uid}vol)` : `url(#${rimId})` }}>
     {!only && <g transform={rig || P.kid ? hT : undefined}><Hair who={who} lt={lt} hx={hx} back uid={uid + 'b'} hv={hv} dbh={dbh} /></g>}
     {!noBody && <>
       {ov(0, 'legs') && leg(-1)}{ov(1, 'legs') && leg(1)}
