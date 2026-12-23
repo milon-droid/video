@@ -21,7 +21,8 @@ const vd = v.slice(v.indexOf('const Validator'), v.indexOf('export const BusIn')
 if (!/НЕТ СВЯЗИ/.test(vd)) err.push('Validator: нет надписи «НЕТ СВЯЗИ»');
 if (/налич|купюр|cash/i.test(vd)) err.push('Validator: в автобусах Алматы наличные не принимают');
 const cs = R('src/s2/flat/case.tsx');
-if (!/hideAlish/.test(cs)) err.push('case.tsx Hook: в хуке не показывать Нурсултана (hideAlish)');
+const h50 = (R('src/s2/flat/fin50.tsx').match(/const G5[\s\S]*?\];\n/) || [''])[0]; // v50: хук — Hook50, состав в G5
+if (!/hideAlish/.test(cs) && !(/<Hook50/.test(cs) && h50 && !/'alish'/.test(h50))) err.push('case.tsx Hook: в хуке не показывать Нурсултана (hideAlish)');
 // 6) города (автор 2026-12-18): запад без сети не раньше 19:40 (мама Беки звонила в 19:58); в лифте свет не включается снова
 //    (аварийная лампа emg = 0); у тоя нет асабы, звук — запись автора; наушники на шее рисуются поверх рук (phonesEl после front-arms)
 const tl = R('src/s2/timeline.mjs');
