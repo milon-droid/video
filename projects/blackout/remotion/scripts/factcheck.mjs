@@ -21,10 +21,10 @@ const vd = v.slice(v.indexOf('const Validator'), v.indexOf('export const BusIn')
 if (!/НЕТ СВЯЗИ/.test(vd)) err.push('Validator: нет надписи «НЕТ СВЯЗИ»');
 if (/налич|купюр|cash/i.test(vd)) err.push('Validator: в автобусах Алматы наличные не принимают');
 const cs = R('src/s2/flat/case.tsx');
-const v52 = fs.readFileSync('src/s2/flat/v52.tsx', 'utf8'), h52 = v52.slice(v52.indexOf('const HookA'), v52.indexOf('export const Rev52'));
-if (!/<Hook52/.test(cs) || /'alish'|"alish"/.test(h52)) err.push('case.tsx Hook: в хуке не показывать Нурсултана');
-if (!/TruckFront/.test(h52)) err.push('хук: КамАЗ должен быть виден в кадре (автор 2026-12-23)');
-{ const op = fs.readFileSync('src/s2/flat/open.tsx', 'utf8'); for (const n of ['Door', 'Tag8']) { const b = op.slice(op.indexOf('export const ' + n + ':')).split('\nexport ')[0]; if (!/zoomNurs\(T\)/.test(b) || /handheld\(/.test(b)) err.push(n + ': наезд на Нурсултана — одна камера zoomNurs без тряски (автор: «дёрганный»)'); } }
+const v52 = fs.readFileSync('src/s2/flat/v52.tsx', 'utf8'), h52 = v52.slice(v52.indexOf('const CUT'), v52.indexOf('export const Rev52'));
+if (!/<Hook52/.test(cs) || !/Road45[^>]*hide="alish"/.test(h52)) err.push('case.tsx Hook: в хуке не показывать Нурсултана');
+if (!/<F07/.test(h52)) err.push('хук: КамАЗ должен быть виден в кадре (автор 2026-12-23)');
+{ const op = fs.readFileSync('src/s2/flat/open.tsx', 'utf8'); if (!/export const Tag8[^\n]*<DoorScene/.test(op)) err.push('Tag8: проём двери — тот же рисунок DoorScene, что в Door (автор: «дёргается, другая рисовка»)'); for (const n of ['DoorScene']) { const b = op.slice(op.indexOf('const ' + n + ':')).split('\nexport ')[0]; if (!/zoomNurs\(T\)/.test(b) || /handheld\(/.test(b)) err.push(n + ': наезд на Нурсултана — одна камера zoomNurs без тряски (автор: «дёрганный»)'); } }
 { const tl = fs.readFileSync('src/s2/timeline.mjs', 'utf8'); for (const [k, w] of [['bm1', 'bekaT'], ['dm1', 'diasT'], ['a9', 'alikT']]) if (!tl.includes(`${k}: ['${w}'`)) err.push(k + ': на улице герои говорят про себя (' + w + ')'); }
 // 6) города (автор 2026-12-18): запад без сети не раньше 19:40 (мама Беки звонила в 19:58); в лифте свет не включается снова
 //    (аварийная лампа emg = 0); у тоя нет асабы, звук — запись автора; наушники на шее рисуются поверх рук (phonesEl после front-arms)

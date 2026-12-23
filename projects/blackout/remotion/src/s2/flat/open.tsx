@@ -126,7 +126,9 @@ export const FloorBag: React.FC<{ c: Cam; X: number; Z: number; lit?: number }> 
     <path d={`M${W * .12},${-H - 2 * s} q${4 * s},${-6 * s} ${12 * s},${-3 * s} q${4 * s},${4 * s} ${-2 * s},${6 * s}Z`} fill="#6a2a2a" opacity={.9} />{/* рукав свитера торчит из молнии */}
     <path d={`M${-W / 2},${-H * .6} Q${-W * .35},${-H * .75} ${-W * .1},${-H * .7}`} stroke="#fff1d0" strokeWidth={Math.max(1, 1.5 * s)} opacity={.18} fill="none" />{/* блик фонаря */}
   </g>; };
-export const Door: React.FC<ShotP> = ({ t, T, dur }) => { if (T >= VO_AT('fa1') - .08 && T < VO_AT('fn1') - .1) return <Rev52 t={t} T={T} dur={dur} />; const hx = 0, hy = 0; const br = Math.sin(t * 2.6) * .5;
+export const Door: React.FC<ShotP> = ({ t, T, dur }) => { if (T >= VO_AT('fa1') - .08 && T < VO_AT('fn1') - .1) return <Rev52 t={t} T={T} dur={dur} />; return <DoorScene t={t} T={T} />; };
+/** v53 (автор: «дёргается, проём двери сперва одна рисовка, потом другая»): door и tag — ОДИН рисунок; tag только добавляет наклейку */
+const DoorScene: React.FC<{ t: number; T: number; tag?: number }> = ({ t, T, tag = 0 }) => { const hx = 0, hy = 0; const br = Math.sin(t * 2.6) * .5;
   const c: Cam = zoomNurs(T);
   const beam = { X: lerp(-10, -25, ease(t, 0, 1)), Y: -120, Z: 40 };
   // v18 («свет горит, когда открыл дверь»): света в подъезде нет — только фонарь Беки из-за камеры, пятно на Нурсе; потолок и дальняя стена почти в темноте
@@ -135,7 +137,7 @@ export const Door: React.FC<ShotP> = ({ t, T, dur }) => { if (T >= VO_AT('fa1') 
   return <AbsoluteFill><Frame2 bg="#000" id="dr"><g transform={`translate(${hx},${hy})`}>
     <LandingSet c={c} L={L} t={t} />
     <g opacity={.55} style={{ filter: 'brightness(0) blur(7px)' }}><InWorld c={c} who="alish" X={-62} Z={250} Y={10} t={t} dark={.9} seed={3} /></g>
-    <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr="tense" talk={tk('alish', T)} look={[0, .05]} dark={.35} seed={3} rimId="rimCold" lean={br * 1.2}
+    <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr="tense" talk={tk('alish', T)} look={tk('dias', T) ? [.25, .12] : [0, .05]} dark={.35} seed={3} rimId="rimCold" lean={br * 1.2}
       arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [104, 520], pose: 'relaxed' }]} /* 2026-12-18 автор: руки в обычном положении */ />
     {(() => { const s = nurs[2] * 175 / 1130; return <g>
       <FloorBag c={c} X={12} Z={36} lit={.85} />
@@ -152,22 +154,10 @@ export const Door: React.FC<ShotP> = ({ t, T, dur }) => { if (T >= VO_AT('fa1') 
     {/* пацаны спиной на переднем плане; Бека светит */}
     <g opacity={.95}><Back who="dias" x={120} y={1640} s={1.3} t={t} turn={.15} /><Back who="beka" x={900} y={1700} s={1.45} t={t} turn={tk('beka', T) ? -.5 : -.25} /></g>
     <path d="M980,1560 L620,1080 L470,1100Z" fill="#fff1d0" opacity={.07} style={{ filter: 'blur(20px)' }} />
-  </g></Frame2></AbsoluteFill>; };
+  </g>{tag > 0 && <g transform={`translate(${(1 - tag) * 120},${(1 - tag) * -60})`}><TagFig2 v="D" k={tag} /></g>}</Frame2></AbsoluteFill>; };
 
 // ── 4. ЗНАКОМСТВО (выбран вариант D): Нурсултан в дверях, справа сверху прилетает наклейка с пластырем — как у героев с.1 ──
-export const Tag8: React.FC<ShotP> = ({ t, T }) => { const c: Cam = zoomNurs(T); const hx = 0, hy = 0;
-  const L: Light[] = [{ X: -20, Y: -100, Z: 30, r: 340, k: 1.5 }, { X: -40, Y: -130, Z: 220, r: 330, k: .95 }, { X: 0, Y: -90, Z: -140, r: 280, k: .3 }]; // v18: только фонарь Беки
-  const k = ease(t, .3, .55);
-  return <AbsoluteFill><Frame2 bg="#000" id="tg"><g transform={`translate(${hx},${hy})`}><LandingSet c={c} L={L} t={t} />
-    <g opacity={.55} style={{ filter: 'brightness(0) blur(7px)' }}><InWorld c={c} who="alish" X={-62} Z={250} Y={10} t={t} dark={.9} seed={3} /></g>
-    <InWorld c={c} who="alish" X={-20} Z={35} t={t} expr="tense" talk={tk('alish', T)} look={tk('dias', T) ? [.25, .12] : [0, .05]} dark={.25} seed={3} rimId="rimCold"
-      arms={[{ hand: [-110, 520], pose: 'relaxed' }, { hand: [104, 500 + Math.sin(t * 1.3) * 6], pose: 'relaxed' }]} /><FloorBag c={c} X={12} Z={36} lit={.85} /></g>
-    {/* v19: глубина — мы смотрим из квартиры: косяк двери по краям и плечи ребят на переднем плане (в расфокусе) */}
-    <g style={{ filter: 'blur(6px)' }}><rect x={-20} y={0} width={110} height={1920} fill="#2a1a12" /><rect x={84} y={0} width={14} height={1920} fill="#4a3020" />
-      <rect x={1000} y={0} width={100} height={1920} fill="#24160e" /><rect x={988} y={0} width={14} height={1920} fill="#3e2818" />
-      <g opacity={.97}><Back who="dias" x={90} y={1760} s={1.45} t={t} turn={.2} /><Back who="beka" x={1010} y={1800} s={1.55} t={t} turn={-.3} /></g></g>
-    <g transform={`translate(${(1 - k) * 120},${(1 - k) * -60})`}><TagFig2 v="D" k={k} /></g>
-  </Frame2></AbsoluteFill>; };
+export const Tag8: React.FC<ShotP> = ({ t, T }) => <DoorScene t={t + (SHOT as any).tag.a - (SHOT as any).door.a} T={T} tag={ease(t, .3, .55)} />;
 
 // ── 4б. СУМКА: вставка — расстёгнутая спортивная сумка в луче фонаря: красные потёртые перчатки, бинты, медаль «КМС» ──
 export const Gloves: React.FC<ShotP> = ({ t }) => { const z = 1 + .07 * ease(t, 0, 2.4); const bx = lerp(-200, 260, ease(t, 0, 1.6)); const zip = ease(t, 1.5, 2.2);
