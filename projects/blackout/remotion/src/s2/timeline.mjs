@@ -302,6 +302,6 @@ export const buildCues = () => {
   CUES.push({ t: +(S('street') + .3).toFixed(2), ...F(RW + '180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .35, 4, S('kzW') - .3 - S('street') - .3, 2, .6) });
   CUES.push({ t: +(S('stars') + .2).toFixed(2), ...F(RW + '180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .35, 40, S('truck') - .8 - S('stars') - .2, 1.2, .1) });
   CUES.push({ noduck: true, t: +WALLA.a.toFixed(2), ...F(R2 + 'walla-naz.wav', .8, 0, WALLA.b - WALLA.a, .02, .05) }); // улица + интершум: от светофора до конца перехода (scripts/walla-naz.py)
-  VO.forEach(v => VO_DUR[v.id] && CUES.push({ t: +v.t.toFixed(3), type: 'file', path: 'projects/blackout/assets/vo/s2/' + v.id + '-fit.wav', gain: 1.0, from: 0, dur: VO_DUR[v.id], fin: .01, fout: .05, voice: true }));
+  const VOG = { rc5: 1.24, rg5: 1.24, hk1: 1.14 }; /* тонули в фоне, vo-balance 23.12 */ VO.forEach(v => VO_DUR[v.id] && CUES.push({ t: +v.t.toFixed(3), type: 'file', path: 'projects/blackout/assets/vo/s2/' + v.id + '-fit.wav', gain: VOG[v.id] ?? 1, from: 0, dur: VO_DUR[v.id], fin: .01, fout: .05, voice: true }));
   return CUES; };
 buildCues();

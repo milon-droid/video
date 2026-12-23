@@ -28,6 +28,10 @@ def driver(f,car,mouth='3'):
         a=me.attributes.new('lp','FLOAT_VECTOR','POINT'); a.data.foreach_set('vector',l.astype(np.float32).ravel())
         if p['kind']==3: a=me.attributes.new('lim','FLOAT','POINT'); a.data.foreach_set('value',lims(l,p['cut']).astype(np.float32)); m=o.modifiers.new('s','SOLIDIFY'); m.thickness=.004
         o.parent=car
+SEAT={'fA':('drvA',.03,-.335,-.22),'fB':('drvB',.03,-.365,-.22),'fW':('drvW',.03,-.345,-.18)} # фигура, y, z, доворот к капоту
+def driver2(f,car):
+    """водитель как герои 13 кадров: рисунок серии, надутый в объём; сидит за дверью, рука у проёма"""
+    n,y,z,r=SEAT[f]; o=hero(n,.43,y,1.57,rot=math.pi/2+r,z=z,zcut=.86,depth=.12,flip=True); o.parent=car; return o
 def openwin(o):
     """опустить стекло водителя: убрать грани переднего левого окна"""
     import bmesh
@@ -57,7 +61,7 @@ def world_(leaves=500):
 def cars(drv=True,skip=()):
     A=sedan(-3.6,9,math.pi/2,front=1,beam=240,col=WHITE); B=sedan(-.6,14.5,.06,front=1,beam=240,col=CRIM); C=sedan(3.4,10.4,math.pi-.10,tail=1,col=BLUE)
     if drv: 
-        for c,f in((A,'fA'),(B,'fB'),(C,'fW')): openwin(c); driver(f,c)
+        for c,f in((A,'fA'),(B,'fB'),(C,'fW')): openwin(c); (driver if os.environ.get('FIG')=='glad' else driver2)(f,c)
     G=[(.33,.33,.35),(.04,.05,.07),(.55,.55,.53),(.09,.15,.10),(.2,.2,.22)]; r=random.Random(3)
     for x,y,t,fr in((-8.6,6.3,1.5,1),(-9.5,9.4,1.6,1),(8.6,17.6,-1.55,1),(9.4,13.9,-1.6,1),(5.6,17.4,-1.2,1),(-5.2,16.6,1.9,0)): sedan(x,y,t,front=fr,tail=1-fr,beam=150,col=r.choice(G))
     for li,(x,fr) in enumerate(((-5.4,1),(-2.1,1),(2.0,0),(5.3,0))):
@@ -70,17 +74,17 @@ def signal():
     for z in(6.42,6.1,5.78): curve([(-1.42+.15*math.cos(a),-3.56,z+.15*math.sin(a)) for a in np.linspace(0,math.pi,12)],.018,bk,'hood')
 CO=dict(exposure=.15)
 def key(p,face,e=70,rim=150,side=1): # свет встречных фар на лицо + холодный кант сзади — как в кадре с таксистом
-    p=Vector(p); f=Vector(face).normalized(); s=Vector((-f.y,f.x,0))*side; lamp('SPOT',p+f*2.6+s*1.6+Vector((0,0,-.25)),p,e*1.9,WARM,.14,34,.8); lamp('AREA',p+f*1.6-s*1.8+Vector((0,0,.9)),p,9,COLD,1.); lamp('SPOT',p-f*2.2-s*1.6+Vector((0,0,1.5)),p+Vector((0,0,.05)),rim,COLD,.1,30,.8)
+    p=Vector(p); f=Vector(face).normalized(); s=Vector((-f.y,f.x,0))*side; lamp('SPOT',p+f*2.6+s*1.6+Vector((0,0,.15)),p+Vector((0,0,.10)),e*2.6,WARM,.10,17,.9); lamp('AREA',p+f*1.6-s*1.8+Vector((0,0,.9)),p,9,COLD,1.); lamp('SPOT',p-f*2.2-s*1.6+Vector((0,0,1.5)),p+Vector((0,0,.05)),rim,COLD,.1,30,.8)
 def p1(): world_(); cars(); signal(); cam((.7,-10.2,5.0),(-.35,12,3.9),27,(-1.4,-3.3,6),7); return dict(exposure=.7)
-def p2(): world_(); cars(); lamp('AREA',(3,11.5,4),(-3,9,1),70,COLD,3); key((-3.45,9.75,1.12),(.5,1,0),40,90); cam((-.6,12.4,1.75),(-3.9,8.9,.98),33,(-3.3,9.6,1.1),3.2,.05); return dict(exposure=.35)
-def p3(): world_(); cars(); key((-3.45,9.75,1.12),(.45,1,0),46,120); cam((-2.62,11.72,1.22),(-3.44,9.7,1.10),44,(-3.4,9.85,1.12),2.8,.03); return CO
-def p4(): world_(); cars(); lamp('AREA',(1.2,9.6,3.2),(0,14,1),60,COLD,2.5); key((.12,14.4,1.12),(1,-.45,0),40,90); key((2.65,10.5,1.12),(-1,.4,0),36,60); cam((1.05,8.0,1.55),(.95,14.6,1.12),29,(.1,14.2,1.1),4.,-.03); return dict(exposure=.3)
-def p5(): world_(); cars(); key((.14,14.36,1.12),(1,-.45,0),46,120,-1); cam((2.0,13.42,1.22),(.10,14.24,1.10),44,(.2,14.3,1.12),2.8,-.03); return CO
-def p6(): world_(); cars(); key((2.66,10.55,1.12),(-1,.3,0),50,120); cam((.78,11.55,1.20),(2.72,10.62,1.10),44,(2.6,10.55,1.12),2.8,.03); return CO
-def p7(): world_(); cars(); key((2.66,10.55,1.12),(-1,.3,0),30,60); lamp('AREA',(-2,2,6),(1,11,1),260,COLD,4); cam((.9,3.6,3.5),(1.0,13.5,.95),30,(2.4,10,1),5.6,.02); return dict(exposure=.45)
+def p2(): world_(); cars(); lamp('AREA',(1,12.5,4),(-3,9,1),60,COLD,3); key((-3.45,9.75,1.12),(.2,1,0),40,90); cam((-2.2,13.6,1.6),(-3.42,9.2,1.02),46,(-3.3,9.6,1.1),3.2,.05); return dict(exposure=.35)
+def p3(): world_(); cars(); key((-3.45,9.75,1.12),(.3,1,0),80,120); cam((-2.62,11.72,1.22),(-3.47,9.62,1.06),54,(-3.4,9.85,1.12),2.8,.03); return CO
+def p4(): world_(); cars(); lamp('AREA',(1.6,8.2,3.2),(1.6,12,1),45,COLD,2.5); key((.12,14.4,1.12),(1,-.45,0),60,90); key((2.65,10.5,1.12),(-1,-.25,0),40,60); cam((1.62,8.35,1.38),(1.42,14.2,1.10),25,(.1,14.2,1.1),4.,-.03); return dict(exposure=.35)
+def p5(): world_(); cars(); key((.14,14.36,1.12),(1,-.25,0),70,120,-1); cam((2.0,13.42,1.22),(.06,14.34,1.06),54,(.2,14.3,1.12),2.8,-.03); return CO
+def p6(): world_(); cars(); key((2.66,10.55,1.12),(-1,.2,0),75,120); cam((.78,11.55,1.20),(2.75,10.56,1.06),54,(2.6,10.55,1.12),2.8,.03); return CO
+def p7(): world_(); cars(); key((2.66,10.55,1.12),(-1,.3,0),30,60); lamp('AREA',(-2,2,6),(1,11,1),260,COLD,4); cam((.7,3.9,3.3),(1.7,13.5,.95),30,(2.4,10,1),5.6,.02); return dict(exposure=.45)
 def p8():
     world_(300); cars(drv=False)
     for n,x,y in(('alik_sw',-2.9,.9),('beka_sw',-1.35,-.6),('dias_sw',.15,.1),('alish_sw',1.6,1.0)): hero(n,x,y,rot=0.)
-    t=sedan(1.9,-7.4,math.pi,front=1.3,tail=1.3,taxi=True,beam=460); lamp('AREA',(-3,-7,5),(-.5,.5,1),150,(.8,.88,1.),2.5); cam((-.2,-15.4,5.7),(.0,4,1.75),30,(0,0,1),5.6); return dict(exposure=.4)
+    t=sedan(1.45,-6.2,math.pi,front=1.3,tail=1.3,taxi=True,beam=700); lamp('AREA',(-3,-6,4.5),(-.6,.5,1),420,(.8,.88,1.),2.); lamp('SPOT',(2.2,-4.4,.9),(-.8,.5,1.),520,WARM,.1,46,.8); cam((-.1,-12.4,4.3),(-.1,4,1.45),34,(0,0,1),5.6); return dict(exposure=.4)
 if __name__=='__main__':
     a=sys.argv[sys.argv.index('--')+1:]; reset(); kw=globals()['p'+a[0]](); render(a[1],int(a[2]) if len(a)>2 else 30,int(a[3]) if len(a)>3 else 24,**kw)
