@@ -95,7 +95,7 @@ export const Metro4: React.FC<ShotP> = ({ t, T }) => { const BR = 2.2; const br 
       {[-60, 330, 520, 1000].map((x, i) => <g key={'hb' + i} transform={`rotate(${lurch * 18 + Math.sin(t * 3 + i) * 3} ${x} ${RY})`}><Handle x={x} y={RY} k={1.1} /></g>)}
       <g transform={`rotate(${lurch * 14} ${HX[0]} ${RY})`}><Fig who="c1" x={-200} y={1950} s={1.2} t={t} lean={0} dark={.25} seed={41} /* 2026-12-19 правки v2: была обрезана краем по глазам → убрана из кадра (лицо целиком за краем) */ expr={lurch > .3 ? 'shock' : 'tense'} look={[.3, 0]} arms={[{ hand: [40, -270] /* rigcheck-ok: кадр 25 с — кисть на ручке */, pose: 'fist', hint: [1, .3] }, { hand: [-60, 470], pose: 'phone_grip', item: 'phone', hint: [-1, .6] }]} /></g>
       {/* Нурсултан: чёрный пуховик, сумка с перчатками, держится за поручень — после тренировки, в наушнике */}
-      <g transform={`rotate(${lurch * 16} ${HX[1]} ${RY})`}><Fig who="alish" x={760} y={2020} s={1.28} t={t} lean={0} dark={.2} seed={2} expr={lurch > .3 ? 'shock' : 'tense'} look={[lurch * .6 - .15, lurch > .3 ? -.1 : .1]}
+      <g transform={`rotate(${lurch * 16} ${HX[1]} ${RY})`}><Fig who="alish" x={760} y={2020} s={1.28} t={t} lean={0} dark={.2} seed={2} expr="tense" /* v55: рот закрыт, рассказ за кадром */ look={[lurch * .6 - .15, lurch > .3 ? -.1 : .1]}
         arms={[{ hand: [-30, -255] /* rigcheck-ok */, pose: 'fist', hint: [-1, .7] } /* P0: ручка ниже (ремень длиннее), локоть согнут — рука не тянется «резиной» */, { hand: [112, 500], pose: 'fist', view: 'side', hint: [1, .3] }]} /></g>
     </Layer>
     <rect width={1080} height={1920} fill="#fff" opacity={t > BR && t < BR + .06 ? .25 : 0} />

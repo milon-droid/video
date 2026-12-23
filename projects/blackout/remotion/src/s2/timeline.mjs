@@ -107,7 +107,7 @@ export const SPEC = [
   // v16 (2026-12-15): рекап с.1 живыми кадрами (новости, самолёт, тряска, грозы, город гаснет, письмо Аружан, стук, глазок — лампа искрит) →
   // стук и лица пацанов (кто за дверью — тайна) → заставка на звук двери → от двери: Нурсултан → рассказчик его представляет
   // 2026-12-17 (разбор 2): хук-флешфорвард — КамАЗ в 20:42, потом «37 минут назад» и рекап с плашкой «Ранее»
-  ['hook', 2.8, [], [[0, 'truckHorn', .7, { dur: 1.1, fin: .005 }], [0, 'truck', .7, { dur: 1.1 }], [.95, 'airHiss', .6], [1.15, 'impact-deep-hard', .6], [1.35, 'bsb-cassette-rewind', .5, { dur: 1.0 }], [2.38, 'click-latch-firm', .8], [2.4, 'boom-drop-soft', .35]], { clock: '20:42', net: 0, ff: 1 }],
+  ['hook', 2.8, [], [[0, 'truck', .95, { dur: 1.2, fin: .005 }], [0, 'boom-drop-soft', .6], [.13, 'spark', .3], [.4, 'truckHorn', .95, { dur: .82, fin: .004 }], [.4, 'impact-heavy-hard', .6], [.72, 'brake', .5] /* v55: рык из темноты → удар и гудок на морде → тормоза на людях */, [.95, 'airHiss', .6], [1.15, 'impact-deep-hard', .6], [1.35, 'bsb-cassette-rewind', .5, { dur: 1.0 }], [2.38, 'click-latch-firm', .8], [2.4, 'boom-drop-soft', .35]], { clock: '20:42', net: 0, ff: 1 }],
   // 2026-12-18 автор: «после "погас свет" сразу "оборвалась связь с родными", пауза не нужна; озвучку не останавливай, картинка как успеем» —
   // реплики рекапа встык, шаги картинки (flat/open.tsx) подстраиваются под голос (REC_B)
   ['cold', 1, [['rc1', .1], ['rc2', AF('rc1', .12)], ['rc4', AF('rc2', .12)], ['rc5', AF('rc4', .15)]],
@@ -194,7 +194,9 @@ for (const [id, min, vo, cues, info] of SPEC) {
 export const DUR = at;
 export const SHOT = Object.fromEntries(SHOTS.map(s => [s.id, s]));
 export const VO_AT = id => (VO.find(v => v.id === id) || { t: 0 }).t;
-export const mouth = (who, T) => { const v = VO.find(v => v.who === who && T >= v.t && T < v.t + (VO_DUR[v.id] || v.d)); if (!v || !VO_ENV[v.id]) return null; return VO_ENV[v.id][Math.floor((T - v.t) * 30)] ?? 0; };
+/** v55 (автор: «в метро Нурс не должен говорить — он рассказывает дома»): в этих планах голос за кадром, губы закрыты */
+export const OFFSCREEN = { alish: ['metro', 'mreact', 'mdark', 'tunnel'] };
+export const mouth = (who, T) => { if (OFFSCREEN[who]?.some(i => SHOT[i] && T >= SHOT[i].a && T < SHOT[i].b)) return null; const v = VO.find(v => v.who === who && T >= v.t && T < v.t + (VO_DUR[v.id] || v.d)); if (!v || !VO_ENV[v.id]) return null; return VO_ENV[v.id][Math.floor((T - v.t) * 30)] ?? 0; };
 export const talking = (who, T) => VO.some(v => v.who === who && T >= v.t && T < v.t + v.d - .25);
 export function clockAt(T) {
   const s = SHOTS.find(q => T >= q.a && T < q.b) || SHOTS[SHOTS.length - 1]; const i = s.info || {};

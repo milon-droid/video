@@ -5,6 +5,7 @@
 // Референсы (2026): автобусы Yutong зелёные и новые красные (zakon.kz 30.10.2026), салон — синие сиденья, жёлтые поручни, жёлтый валидатор;
 // Толе би — посреди дороги раскоп под LRT, оранжевые сетки, карагачи (zakon.kz 14.08.2026); дворец Балуана Шолака — серебристый фасад,
 // золотые буквы «БАЛУАН ШОЛАҚ АТЫНДАҒЫ СПОРТ САРАЙЫ», большой экран слева, зелёный стеклянный козырёк, гранитная площадь со ступенями.
+import { mk } from './zdania'; import { car3 } from './ulica';
 import { Moon } from './moon';
 import React from 'react';
 import { Foot } from '../../probe';
@@ -80,9 +81,13 @@ BODY.taxi = BODY.camry; BODY.police = BODY.camry;
 // цвета потока: белый, серебро, чёрный, серый, тёмно-синий, вишнёвый, бежевый
 export const CARCOL = ['#e8e8ec', '#c4c8d0', '#1c1e24', '#7a7e88', '#e8e8ec', '#2a3450', '#6a1e24', '#c8bca4', '#e8e8ec', '#a8acb4', '#3a3e46', '#d8d8dc'];
 export const CARKIND: Kind[] = ['camry', 'cross', 'camry', 'suv', 'hatch', 'cross', 'camry', 'lada', 'minivan', 'cross', 'suv', 'van', 'camry', 'pickup', 'hatch'];
+/** v55 (автор: «у машин один дизайн, то круглый, то квадратный»): боковые машины рисует тот же движок `car3`, что на перекрёстке. Камера сбоку в 16 м, 109 ед. в метре — как у прежних силуэтов */
+const SIDE_G = mk({ x: 0, y: 1.35, z: -16, f: 109 * 16, cx: 0, cy: -147 });
+export const CarS: React.FC<{ kind?: string; col: string; lights?: number; brake?: number }> = ({ kind, col, lights = 1, brake = 0 }) => <g>{car3(SIDE_G, 0, .9, 90, col, { on: lights > 0, suv: kind !== 'camry' && kind !== 'sedan' && kind !== 'taxi', taxi: kind === 'taxi', l: .74 }).el}{lights > 0 && <><circle cx={244} cy={-72} r={9} fill="#fff4d0" /><circle cx={-246} cy={-82} r={brake ? 11 : 7} fill="#ff3a26" />{brake > 0 && <circle cx={-250} cy={-82} r={34} fill="#ff3a26" opacity={.3} style={{ filter: 'blur(9px)' }} />}</>}</g>;
 export const Car2: React.FC<{ x: number; y: number; s?: number; dir?: 1 | -1; col?: string; kind?: Kind; lights?: number; brake?: number; t: number; driver?: Who; beam?: number; talk?: boolean; dlook?: [number, number]; hazard?: boolean; dark?: number }> =
   ({ x, y, s = 1, dir = 1, col = '#e8e8ec', kind = 'camry', lights = 1, brake = 0, t, driver, beam = 1, talk, dlook, hazard, dark = .25 }) => { const B = BODY[kind] || BODY.camry; const wr = B.r ?? 42;
   const front = kind === 'van' ? 254 : 246; const hz = hazard && Math.sin(t * 9) > 0;
+  if (!driver && !['van', 'police', 'pickup', 'marsh'].includes(kind)) return <g transform={`translate(${x},${y}) scale(${s * dir},${s})`}><Foot n="car" x={0} y={0} />{lights > 0 && beam > 0 && <path d={`M${front},-84 L1150,-230 L1150,90 L${front},-54Z`} fill="url(#fBeamR)" opacity={lights * beam * .9} />}<CarS kind={kind} col={col} lights={hazard && !hz ? .5 : lights} brake={brake} /></g>;
   return <g transform={`translate(${x},${y}) scale(${s * dir},${s})`}><Foot n="car" x={0} y={0} />
     {lights > 0 && beam > 0 && <path d={`M${front},-84 L1150,-230 L1150,90 L${front},-54Z`} fill="url(#fBeamR)" opacity={lights * beam * .9} />}
     <ellipse cx={0} cy={6} rx={262} ry={16} fill="#000" opacity={.6} />
