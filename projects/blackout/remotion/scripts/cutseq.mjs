@@ -1,0 +1,12 @@
+// Живые водители для 3D-пролёта (storyboard/polet3d/src/polet_video.py): на каждый кадр своя вырезка — рот по громкости голоса, руки в движении.
+// node scripts/cutseq.mjs <куда> [A|B|W] [шаг]
+import { bundle } from '@remotion/bundler'; import { renderFrames, selectComposition, openBrowser } from '@remotion/renderer'; import path from 'node:path'; import fs from 'node:fs';
+import { SHOT, VO_AT } from '../src/s2/timeline.mjs'; import { VO_ENV } from '../src/s2/vo-env.mjs';
+const [dir, only] = process.argv.slice(2); fs.mkdirSync(dir, { recursive: true }); const L = JSON.parse(fs.readFileSync(new URL('./cut-list.json', import.meta.url))); const BX = '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
+const F = { A: ['drvA', 'rg1', 38, 132, 13, 26], B: ['drvB', 'rg2', 112, 208, 9, 24], W: ['drvW', 'rg5', 184, 282, 10, 28] }; const T0 = SHOT.rug.a;
+const serveUrl = await bundle({ entryPoint: path.resolve('src/cut/index.tsx') }); process.on('exit', () => fs.rmSync(serveUrl, { recursive: true, force: true })); const br = await openBrowser('chrome', { browserExecutable: BX });
+for (const [k, [n, vo, a, b, hz, amp]] of Object.entries(F)) { if (only && only !== k) continue; const e = VO_ENV[vo], t0 = VO_AT(vo) - T0, seq = []; for (let f = a; f <= b; f++) { const t = f / 30, i = Math.floor((t - t0) * 30), v = i >= 0 && i < e.length ? e[i] : 0, p = structuredClone(L[n]); const live = Math.min(1, Math.max(.25, 1 - Math.max(0, t0 - .35 - t, t - t0 - e.length / 30 - .25) * 2)); p.t = t; p.talk = v > .06; p.bs.jaw = .12 + .88 * Math.min(1, v * 1.15); p.arms[1].hand = [p.arms[1].hand[0] + Math.sin(t * hz + 1) * 14 * live, p.arms[1].hand[1] + Math.sin(t * hz) * amp * live]; p.tilt = Math.sin(t * hz * .5) * 2.5 * live; seq.push(p); }
+  const inputProps = { seq }; const composition = { ...(await selectComposition({ serveUrl, id: 'CutSeq', browserExecutable: BX, puppeteerInstance: br, inputProps })), durationInFrames: seq.length };
+  const od = path.join(dir, 'raw' + k); fs.rmSync(od, { recursive: true, force: true }); await renderFrames({ composition, serveUrl, inputProps, outputDir: od, imageFormat: 'png', scale: 1.5, concurrency: 3, puppeteerInstance: br, browserExecutable: BX, onStart() {}, onFrameUpdate() {} });
+  fs.readdirSync(od).filter(q => q.endsWith('.png')).sort().forEach((q, i) => fs.renameSync(path.join(od, q), path.join(dir, `raw_${k}${String(a + i).padStart(4, '0')}.png`))); fs.rmSync(od, { recursive: true }); console.log(k, seq.length); }
+await br.close({ silent: true });
