@@ -15,8 +15,7 @@ const MicStand: React.FC<{ x: number; y: number; h: number; s: number; lit: numb
     {[-1, 0, 1].map(k => <line key={k} x1={0} y1={-40} x2={k * 90} y2={k ? 0 : 6} stroke={m} strokeWidth={8} strokeLinecap="round" />)}
     <rect x={-6} y={-h} width={12} height={h - 30} fill={m} /><rect x={-9} y={-h * .55} width={18} height={26} rx={4} fill={c} opacity={.6} />
     <rect x={-7} y={-h - 70} width={14} height={78} rx={6} fill="#111" /><path d="M-9,-h" fill="none" />
-    <rect x={-13} y={-h - 160} width={26} height={96} rx={10} fill="#16161a" /><ellipse cx={0} cy={-h - 176} rx={22} ry={30} fill={c} /><ellipse cx={-6} cy={-h - 186} rx={7} ry={11} fill="#fff" opacity={lit ? .5 : .05} />
-    {Array.from({ length: 4 }, (_, i) => <line key={i} x1={-20} y1={-h - 194 + i * 12} x2={20} y2={-h - 194 + i * 12} stroke="#5a5a62" strokeWidth={2} opacity={.7} />)}
+    {/* 2026-12-23 автор: микрофон — как в кадре-открывашке: ретро, с решёткой; певец его не держит */}<g transform={`translate(0,${-h - 128}) rotate(-8) scale(.2)`}><path d="M-90,330 H90 L60,460 H-60Z" fill={lit ? '#4a4e56' : '#141618'} stroke="#050706" strokeWidth={14} /><rect x={-190} y={-380} width={380} height={730} rx={170} fill={lit ? '#5a5f68' : '#111315'} stroke="#050706" strokeWidth={20} />{Array.from({ length: 9 }, (_, i) => <path key={i} d={`M-172,${-250 + i * 60} H172`} stroke={lit ? '#c8ced8' : '#24282a'} strokeWidth={24} />)}{[-90, 0, 90].map(x => <path key={x} d={`M${x},-350 V320`} stroke="#101214" strokeWidth={24} />)}<rect x={-190} y={-66} width={380} height={84} fill={lit ? '#8a909c' : '#1a1d20'} stroke="#050706" strokeWidth={12} /><path d="M-160,-180 Q-150,-330 -20,-340" stroke="#fff" strokeWidth={26} fill="none" opacity={lit ? .8 : .08} strokeLinecap="round" /></g>
   </g>; };
 // колонка (линейный массив на стойке-треноге или сабвуфер): чёрный корпус с фаской, решётка, динамики, светодиод
 const Speaker: React.FC<{ x: number; y: number; w: number; h: number; lit: number; t: number; woof?: number }> = ({ x, y, w, h, lit, t, woof = 2 }) => <g transform={`translate(${x},${y})`}>
@@ -146,7 +145,7 @@ export const KzToy3: React.FC<ShotP> = ({ t }) => { const c = TY3; const lit = t
         <path d="M-118,-110 L118,-110" stroke="#24242c" strokeWidth={3} /><text x={0} y={-50} textAnchor="middle" fontFamily="Mont" fontWeight={800} fontSize={30} fill="#2a2a32">DJ</text></g>
       {/* певец у стойки — поёт; после тьмы — живьём, шатается */}
       <Fig who="sher" x={540 + wob * .3} y={1085} s={.3} t={t} yaw={0} seed={180} dark={.12} talk={singing} expr={bad ? 'focus' : 'grin'} look={bad ? [0, -.35] : [0, -.1]}
-        arms={[{ hand: [22, 240], pose: 'fist', view: 'back', hint: [-1, .6] }, { hand: [118, 330], pose: 'relaxed', hint: [1, .3] }]} noTorch />
+        arms={[{ hand: [-150, 400], pose: 'open_palm', hint: [-1, .4] }, { hand: [172, 250], pose: 'open_palm', hint: [1, .4] }]} noTorch />
       <MicStand x={548} y={1088} h={402} s={.45} lit={1} />
       {/* ближе певца: край сцены — цветы (мониторы-«уши» убраны: непонятная «чёрная штучка») (18.12: были под певцом — слои перепутаны) */}
       {/* цветочные композиции: белые и розовые розы в вазонах по краю сцены */}{[[205, 1118, 1], [875, 1118, -1], [450, 1126, .7], [630, 1126, .7]].map(([x, y, k], i) => <g key={'fl' + i} transform={`translate(${x},${y}) scale(${Math.abs(k)})`}>

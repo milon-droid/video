@@ -139,8 +139,8 @@ const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVide
     {/* 2026-12-15 «плавный переход на некст сцену»: лифт уходит в темноту, следующий кадр проявляется из неё */}
     {DIP_OUT[cur.id] && cur.b - T < DIP_OUT[cur.id] && <AbsoluteFill style={{ background: '#000', opacity: 1 - (cur.b - T) / DIP_OUT[cur.id] }} />}
     {DIP_IN[cur.id] && T - cur.a < DIP_IN[cur.id] && <AbsoluteFill style={{ background: '#000', opacity: 1 - (T - cur.a) / DIP_IN[cur.id] }} />}<Captions t={T} caps={CAPS as any} top={cur.info?.capTop ?? (cur.id === 'phone' ? 1700 : 1330)} place={CAP_PLACE} /><Post t={T} /></AbsoluteFill>); };
-export const S2: React.FC<{ audio?: boolean; look?: '3d' | '25' }> = ({ audio = true, look = '3d' }) => { const { fps, width } = useVideoConfig(); LIP.fn = mouth; MODE.v = look; const root = React.useRef<HTMLDivElement>(null);
+export const S2: React.FC<{ audio?: boolean; look?: '3d' | '25'; ins?: React.ReactNode }> = ({ audio = true, look = '3d', ins }) => { const { fps, width } = useVideoConfig(); LIP.fn = mouth; MODE.v = look; const root = React.useRef<HTMLDivElement>(null);
   return (<AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}><div ref={root} style={{ position: 'absolute', width: 1080, height: 1920, transform: `scale(${width / 1080})`, transformOrigin: '0 0', overflow: 'hidden' }}>
     {(SHOTS as any[]).map(s => <Sequence key={s.id} name={s.id} from={Math.round(s.a * fps)} durationInFrames={Math.max(1, Math.round((s.b - s.a) * fps))}><ShotAt id={s.id} a={Math.round(s.a * fps) / fps} dur={s.b - s.a} /></Sequence>)}
-    <Overlay /></div><BoxProbe root={root} />{audio && <Audio src={staticFile('s2-mix.wav')} />}</AbsoluteFill>); };
+    {ins}<Overlay /></div><BoxProbe root={root} />{audio && <Audio src={staticFile('s2-mix.wav')} />}</AbsoluteFill>); };
 export const S2_FRAMES = Math.round(DUR * 30);

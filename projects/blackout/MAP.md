@@ -54,3 +54,4 @@
 - `storyboard/vybor/` — все выбранные автором кадры обеих серий (список, данные, сборка страницы).
 
 - **Переделка по разбору 23.12**: `remotion/src/s2/flat/kino9.tsx`, `kino9b.tsx` (J48A…J112, `KINO9`), раскладка по секундам — `storyboard/peredelka/data.py` и `peredelka.md`. `FO` вкладывает готовый план серии в рисунок.
+- **Второй разбор**: `kino10.tsx` (N46…N103), живая вставка рисунка в серию — `src/cut/plan.tsx` (`Vst`), проба — `scripts/proba.mjs` + `../scripts/proba-clips.sh`; у `S1`/`S2` есть `ins` (слой под часами и субтитрами).

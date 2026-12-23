@@ -12,7 +12,8 @@ import { NightSky } from './moon';
 import { S, Vig } from './kino';
 import { mk, GG, GCam, V, Kbtu, Shpil, Ugol, Shah, Arasan, ArasanRound, Sobor, Karagach, Sosna } from './zdania';
 
-const t = 1.3, WARM = '#ffd28a', RED = '#ff3a30';
+let t = 1.3, p = 1; /* живые часы вставки: в рисунке 1.3 и конец хода */ export const setT7 = (v: number, q: number) => { t = v; p = q; };
+const WARM = '#ffd28a', RED = '#ff3a30';
 export const Sky: React.FC<{ id: string; h: number; moon?: [number, number] }> = ({ id, h, moon = [860, 260] }) => <g><rect x={-80} y={-80} width={1240} height={2080} fill="#0c1734" /><NightSky t={t} id={id} h={h} moon={moon} clouds={.6} /></g>;
 const q = (g: GG, x0: number, x1: number, z0: number, z1: number, f: string, o = 1, k = '') => { const d = g.path([[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]] as V[]); return d ? <path key={k || `${x0}_${z0}_${x1}`} d={d} fill={f} opacity={o} /> : null; };
 const Ground: React.FC<{ g: GG; c?: string }> = ({ g, c = '#1f222d' }) => <g><rect x={-80} y={(g.c.cy ?? 960) - 2} width={1240} height={2100} fill={c} />{Array.from({ length: 60 }, (_, i) => { const x = g.c.x + (hash(i) - .5) * 60, z = g.c.z + hash(i + 70) * 45, w = .8 + hash(i + 9) * 2.4; return q(g, x, x + w, z, z + w * 1.4, i % 2 ? '#181a24' : '#282b38', .5, 'p' + i); })}</g>;

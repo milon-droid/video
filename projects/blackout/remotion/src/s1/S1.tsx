@@ -37,8 +37,8 @@ const Overlay: React.FC<{ clean?: boolean }> = ({ clean }) => { const f = useCur
   return (<AbsoluteFill>{!['title', 'end', 'cta', 'black', ...PHONE].includes(cur.id) && <BottomShade />}{hud && <Hud t={T} clock={ck.clock} net={ck.net} flash={ck.flash} />}
     {!clean && <><Clues t={T} showCount={!NO_HUD.includes(cur.id) && !PHONE.includes(cur.id)} />
     <Captions t={T} caps={CAPS as any} top={['chat', 'feed', 'confess', 'dchat'].includes(cur.id) ? 1700 : cur.id === 'trio' ? 1240 : cur.id === 'split' ? 1130 : 1330} topBy={cur.id === 'trio' ? { dias: 580, nar: 1185, beka: 1830 } : undefined} small={cur.id === 'trio'} /><Post t={T} /></>}</AbsoluteFill>); };
-export const S1: React.FC<{ audio?: boolean; clean?: boolean }> = ({ audio = true, clean }) => { const { fps, width } = useVideoConfig();
+export const S1: React.FC<{ audio?: boolean; clean?: boolean; ins?: React.ReactNode }> = ({ audio = true, clean, ins }) => { const { fps, width } = useVideoConfig();
   return (<AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}><div style={{ position: 'absolute', width: 1080, height: 1920, transform: `scale(${width / 1080})`, transformOrigin: '0 0', overflow: 'hidden' }}>
     {(SHOTS as any[]).map(s => <Sequence key={s.id} name={s.id} from={Math.round(s.a * fps)} durationInFrames={Math.max(1, Math.round((s.b - s.a) * fps))}><ShotAt id={s.id} a={Math.round(s.a * fps) / fps} dur={s.b - s.a} /></Sequence>)}
-    <Overlay clean={clean} /></div>{audio && <Audio src={staticFile('s1-mix.wav')} />}</AbsoluteFill>); };
+    {ins}<Overlay clean={clean} /></div>{audio && <Audio src={staticFile('s1-mix.wav')} />}</AbsoluteFill>); };
 export const S1_FRAMES = Math.round(DUR * 30);

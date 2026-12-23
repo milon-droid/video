@@ -17,7 +17,8 @@ import { Glow } from './p4v42';
 import { Bg, S, Vig, Eye } from './kino';
 import { KINO9B } from './kino9b';
 
-const t = 1.3, WARM = '#ffd28a', COLD = '#a9cdf5', INK = '#07080d';
+let t = 1.3, p = 1; /* живые часы вставки: в рисунке 1.3 и конец хода */ export const setT9 = (v: number, q: number) => { t = v; p = q; };
+const WARM = '#ffd28a', COLD = '#a9cdf5', INK = '#07080d';
 /** готовый план серии внутри рисунка */
 export const FO: React.FC<{ children: React.ReactNode }> = ({ children }) => <foreignObject x={0} y={0} width={1080} height={1920}><div style={{ position: 'relative', width: 1080, height: 1920 }}>{children}</div></foreignObject>;
 export const T = (p: any) => <text textAnchor="middle" fontFamily="Mont" fontWeight={900} {...p} />;

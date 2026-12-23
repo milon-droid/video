@@ -114,7 +114,7 @@ export const LandingSet: React.FC<{ c: Cam; L: Light[]; t: number; neighbor?: nu
 // (тёмно-синяя спортивная, красная нашивка, набита — бока раздуты), стоит на полу у его правой ноги; размеры в см мира
 export const FloorBag: React.FC<{ c: Cam; X: number; Z: number; lit?: number }> = ({ c, X, Z, lit = .8 }) => { const [x, y, k] = P(c)(X, 0, Z); const s = k; if (s <= 0) return null;
   const W = 62 * s, H = 32 * s;
-  return <g transform={`translate(${x},${y})`} opacity={lit}>
+  return <g transform={`translate(${x},${y})`} style={{ filter: `brightness(${lit})` }}>{/* 2026-12-23 автор: «через сумку ногу просвечивает» — темнее, а не прозрачнее */}
     <ellipse cx={0} cy={2 * s} rx={W * .58} ry={7 * s} fill="#000" opacity={.55} />
     <path d={`M${-W / 2},${-3 * s} Q${-W / 2 - 5 * s},${-H * .55} ${-W * .42},${-H} Q0,${-H - 7 * s} ${W * .42},${-H} Q${W / 2 + 5 * s},${-H * .55} ${W / 2},${-3 * s} Q0,${3 * s} ${-W / 2},${-3 * s}Z`} fill="#1c2230" />
     <path d={`M${-W * .44},${-H * .95} Q0,${-H - 5 * s} ${W * .44},${-H * .95}`} stroke="#c8c8d0" strokeWidth={Math.max(1, 1.4 * s)} strokeDasharray={`${2 * s} ${2 * s}`} fill="none" opacity={.6} />

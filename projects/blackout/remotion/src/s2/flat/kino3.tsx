@@ -13,7 +13,8 @@ import { Blur } from './v24';
 import { Glow } from './p4v42';
 import { Bg, S, Vig, R, Eye } from './kino';
 
-const t = 1.3, WARM = '#ffd28a', COLD = '#a9cdf5', RED = '#ff4a36', INK = '#07080d', scr = { mixBlendMode: 'screen' } as any;
+let t = 1.3, p = 1; /* живые часы вставки: в рисунке 1.3 и конец хода */ export const setT3 = (v: number, q: number) => { t = v; p = q; };
+const WARM = '#ffd28a', COLD = '#a9cdf5', RED = '#ff4a36', INK = '#07080d', scr = { mixBlendMode: 'screen' } as any;
 const T = (p: any) => <text textAnchor="middle" fontFamily="Mont" fontWeight={900} {...p} />;
 const Dim: React.FC<{ b: number; children: React.ReactNode; x?: string }> = ({ b, children, x = '' }) => <g style={{ filter: `brightness(${b}) ${x}` }}>{children}</g>;
 const Shade: React.FC<{ o: number; c?: string }> = ({ o, c = '#050814' }) => <rect x={-80} y={-80} width={1240} height={2080} fill={c} opacity={o} />;

@@ -9,7 +9,8 @@ import { Glow, KidCry } from './p4v42';
 import { TruckFront } from './Shots';
 import { Bg, S, Vig, Eye } from './kino';
 
-const t = 1.3, WARM = '#ffd28a', COLD = '#a9cdf5', INK = '#07080d', RED = '#ff3a30';
+let t = 1.3, p = 1; /* живые часы вставки: в рисунке 1.3 и конец хода */ export const setT5 = (v: number, q: number) => { t = v; p = q; };
+const WARM = '#ffd28a', COLD = '#a9cdf5', INK = '#07080d', RED = '#ff3a30';
 const T = (p: any) => <text textAnchor="middle" fontFamily="Mont" fontWeight={900} {...p} />;
 const Dim: React.FC<{ b: number; children: React.ReactNode; x?: string }> = ({ b, children, x = '' }) => <g style={{ filter: `brightness(${b}) ${x}` }}>{children}</g>;
 const Scan: React.FC<{ o?: number }> = ({ o = .22 }) => <g>{Array.from({ length: 128 }, (_, i) => <rect key={i} x={-80} y={i * 15} width={1240} height={5} fill="#02040a" opacity={o} />)}</g>;
@@ -42,7 +43,7 @@ const D09 = () => <S id="d09"><g transform="translate(540,960) scale(1.12) trans
 // 90 «Тот отвёл глаза» — весь экран чёрный, полоска с глазами
 const D10 = () => <S id="d10"><g transform="translate(540,900) scale(1.35) translate(-540,-900)"><Lit who="alish" x={540} y={920} s={4.6} t={t} expr="tense" look={[.95, .35]} li={[-.8, 0]} c="#ffd8a8" r={260} sh={.9} L={{ dark: .3 }} /></g><path d="M-80,-80 H1160 V740 H-80Z M-80,1120 H1160 V2000 H-80Z" fill="#020203" /><Vig id="d10v" x={420} y={930} r={760} o={.6} /></S>;
 // 91 «Я иду за Аружан» — в темноте один её портрет на экране
-const D11 = () => <S id="d11"><Bg c="#020308" /><Phone x={540} y={940} k={1.75} a={-4}><g transform="translate(0,-90)"><AruAvatar r={104} ring="#ff6a8a" /></g><T y={70} fontSize={42} fill="#fff">Аружан</T><T y={108} fontSize={19} fontWeight={600} fill="#8a96b0">была в сети в 20:02</T><rect x={-104} y={170} width={208} height={64} rx={32} fill="#3a1418" stroke="#e5383b" strokeWidth={4} /><T y={212} fontSize={25} fill="#ff8a86">Нет сети</T></Phone><Glow id="d11g" x={540} y={800} r={760} c="#ff9ab4" o={.35} /><Vig id="d11v" x={540} y={920} r={860} o={.8} /></S>;
+const D11 = () => <S id="d11"><Bg c="#020308" /><Phone x={540} y={760} k={1.75} a={-4}><g transform="translate(0,-90)"><AruAvatar r={104} ring="#ff6a8a" /></g><T y={70} fontSize={42} fill="#fff">Аружан</T><T y={108} fontSize={19} fontWeight={600} fill="#8a96b0">была в сети в 20:02</T><rect x={-104} y={170} width={208} height={64} rx={32} fill="#3a1418" stroke="#e5383b" strokeWidth={4} /><T y={212} fontSize={25} fill="#ff8a86">Нет сети</T></Phone><Glow id="d11g" x={540} y={800} r={760} c="#ff9ab4" o={.35} /><Vig id="d11v" x={540} y={920} r={860} o={.8} /></S>;
 // 92 «Она же написала: не выходи!» — слова во всю стену, Диас уже спиной
 const D12 = () => <S id="d12"><Bg c="#04060e" /><g opacity={.95}><T x={540} y={520} fontSize={250} fill="#dfe9ff">НЕ</T><T x={540} y={740} fontSize={186} fill="#dfe9ff">ВЫХОДИ</T></g><Scan /><Glow id="d12g" x={540} y={680} r={860} c="#6a9cff" o={.5} /><Long who="dias" x={540} y={1830 - 985 * .9} s={.9} t={t} len={.3} o={.8} /><Sil who="dias" x={540} y={1820 - 985 * .9} s={.9} b={.12} /><Vig id="d12v" x={540} y={850} r={1050} o={.55} /></S>;
 // 93 «А Бека всё думал о маме» — пропущенные от мамы в стёклах

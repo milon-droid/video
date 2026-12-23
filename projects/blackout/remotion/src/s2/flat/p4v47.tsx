@@ -59,14 +59,14 @@ export const Truck47: React.FC<ShotP> = ({ t, T, dur }) => t < TR[1] ? <F06 t={t
 export const CAB = { split: .42, b: .78, c: 1.22, eyes: 1.72 };
 const Panel: React.FC<{ clip: string; k: number; dx: number; tf: string; children: React.ReactNode }> = ({ clip, k, dx, tf, children }) => k <= 0 ? null : <AbsoluteFill style={{ clipPath: clip, transform: `translateX(${(1 - k) * dx}px)` }}><AbsoluteFill style={{ transform: tf, transformOrigin: '0 0' }}>{children}</AbsoluteFill></AbsoluteFill>;
 const inn = (t: number, a: number) => 1 - Math.pow(1 - clamp((t - a) / .13), 3);
-export const Cab47: React.FC<ShotP> = ({ t, T, dur }) => { const { split: s, b, c, eyes } = CAB;
+export const Cab47: React.FC<ShotP & { dials?: (q: number) => React.ReactNode }> = ({ t, T, dur, dials }) => { const { split: s, b, c, eyes } = CAB;
   if (t < s) return <AbsoluteFill style={{ transform: `scale(${1 + .12 * t / s})` }}><F09 t={Math.min(t, IMP - .02)} T={T} p={t / s * .5} /></AbsoluteFill>;
   if (t >= eyes) { const k = (t - eyes) / (dur - eyes); return <AbsoluteFill style={{ transform: `scale(${1.18 + .22 * k})`, transformOrigin: '50% 33%' }}><F10 t={t} T={T} p={.55 + .3 * k} /></AbsoluteFill>; }
   const q = Math.sin(t * 60) * 5, lt = t - s; const G = inn(t, s), B = inn(t, b), E = inn(t, c);
   const y1 = lerp(1920, 640, B), y2 = lerp(1920, 1270, E); // первая полоса сжимается, уступая место второй и третьей
   const line = (y: number, k: number) => k > .02 && <path d={`M-20,${y + 60} L1100,${y - 60}`} stroke="#07080c" strokeWidth={26} />;
   return <AbsoluteFill style={{ background: '#07080c', transform: `translate(${q}px,${-q}px)` }}>
-    <Panel clip={`polygon(0 0, 100% 0, 100% ${y1 - 60}px, 0 ${y1 + 60}px)`} k={G} dx={-1100} tf={`translate(-1120px, ${lerp(-1777, -2416, B)}px) scale(2.05)`}><F09 t={IMP - .12 + lt} T={T} p={.5} /></Panel>
+    <Panel clip={`polygon(0 0, 100% 0, 100% ${y1 - 60}px, 0 ${y1 + 60}px)`} k={G} dx={-1100} tf={dials ? `translate(0px, ${lerp(0, -430, B)}px)` : `translate(-1120px, ${lerp(-1777, -2416, B)}px) scale(2.05)`}>{dials ? dials(lt) : <F09 t={IMP - .12 + lt} T={T} p={.5} />}</Panel>
     <Panel clip={`polygon(0 ${y1 + 60}px, 100% ${y1 - 60}px, 100% ${y2 - 60}px, 0 ${y2 + 60}px)`} k={B} dx={1100} tf={`translate(-60px, -190px) scale(1.12)`}><F11 t={t - b} T={T} /></Panel>
     <Panel clip={`polygon(0 ${y2 + 60}px, 100% ${y2 - 60}px, 100% 1920px, 0 1920px)`} k={E} dx={-1100} tf={`translate(-135px, 795px) scale(1.25)`}><F10 t={t} T={T} p={.5} /></Panel>
     <svg viewBox="0 0 1080 1920" style={{ position: 'absolute', inset: 0 }}>{line(y1, B)}{line(y2, E)}</svg></AbsoluteFill>; };
