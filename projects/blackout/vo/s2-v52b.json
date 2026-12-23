@@ -1,0 +1,43 @@
+{
+ "roles": {
+  "nar": {
+   "ref_wav": "projects/blackout/assets/vo/s1/n1.wav",
+   "ref": "Девятнадцать пятьдесят восемь. Через пять минут весь Алматы погаснет."
+  },
+  "oper3": {
+   "instruct": "Man, about 50, Kazakh, mission control operator at a cosmodrome, deep low baritone, speaking into a headset microphone, excited and proud, raised energetic voice announcing the launch, natural Russian.",
+   "ref": "Ключ на старт! Есть зажигание! Есть подъём!",
+   "low": true
+  },
+  "drvm": {
+   "ref_wav": "projects/blackout/assets/vo/s2/m1.wav",
+   "ref": "Куда прёшь?! Светофор не видишь?!"
+  }
+ },
+ "lines": [
+  {
+   "id": "n6",
+   "role": "nar",
+   "text": "Хаос в Алматы нарастал. Но не только здесь — тьма шла с запада.",
+   "say": "Ха+ос в Алмат+ы… нараст+ал. Но не т+олько здесь: тьма шл+а с з+апада."
+  },
+  {
+   "id": "bk2",
+   "role": "oper3",
+   "text": "Поехали!",
+   "say": "По+ехали!"
+  },
+  {
+   "id": "hk1a",
+   "role": "drvm",
+   "text": "Э!",
+   "say": "Э!"
+  },
+  {
+   "id": "hk1b",
+   "role": "drvm",
+   "text": "Уйди с дороги!",
+   "say": "Уйд+и с дор+оги!"
+  }
+ ]
+}

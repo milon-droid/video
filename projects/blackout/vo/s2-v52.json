@@ -1,38 +1,200 @@
-{"roles":{
-"nar":{"ref_wav":"projects/blackout/assets/vo/s1/n1.wav","ref":"Девятнадцать пятьдесят восемь. Через пять минут весь Алматы погаснет."},
-"beka":{"ref_wav":"projects/blackout/assets/vo/s1/b0.wav","ref":"Ваш ужин готов. Как всегда — шедевр. Не благодарите."},
-"dias":{"ref_wav":"projects/blackout/assets/vo/s1/d5.wav","ref":"Я её уже два раза подвёл. Третьего не будет."},
-"alish":{"ref_wav":"projects/blackout/vo/probe-nur/ref-2-egor.wav","ref":"Не мешайте. У меня завтра рубежка. Военный. Без огней. На флайтрадаре его нет. А курс — с запада. Тихо. Слушайте."},
-"cond":{"ref_wav":"projects/blackout/assets/vo/s2/cd.wav","ref":"Эй! А за проезд кто платить будет?!"},
-"drvm":{"ref_wav":"projects/blackout/assets/vo/s2/m1.wav","ref":"Куда прёшь?! Светофор не видишь?!"},
-"dev2":{"ref_wav":"projects/blackout/assets/vo/s2/st2.wav","ref":"Ерлан не отвечает… где он?!"},
-"zhen60":{"instruct":"Woman, about 60 years old, mature aged low female voice, slightly hoarse, tired, phone pressed to ear, anxious and pleading, voice about to break, natural conversational Russian.","ref":"Мама, ты меня слышишь? Возьми трубку, пожалуйста, я очень волнуюсь."},
-"dev3":{"instruct":"Young woman, 20, soft clear voice, very sad and worried, close to tears, slow quiet speech with long pauses, trembling, natural conversational Russian.","ref":"Он не берёт трубку… Я не знаю, где он… Мне так страшно за него."},
-"kidc":{"instruct":"Little girl, 5 years old, small clear natural child voice, frightened, tearful, quiet, real child speaking, not a cartoon, natural Russian.","ref":"Я потерялась… Мама была тут… Я хочу к маме."},
-"oper2":{"instruct":"Man, about 50, mission control operator at a cosmodrome, deep confident voice over a headset, proud and excited, energetic but controlled, natural Russian.","ref":"Есть зажигание! Всё идёт по плану, поехали!","low":true}},
-"lines":[
-{"id":"n1s1","role":"nar","text":"Девятнадцать пятьдесят восемь. Через пять минут весь Алматы погаснет.","say":"Девятн+адцать пятьдес+ят в+осемь. Через пять мин+ут весь Алмат+ы пог+аснет."},
-{"id":"h2-1","role":"beka","text":"Нұрсұлтан?!","say":"Нурсулт+ан?!"},
-{"id":"h2-2","role":"beka","text":"Нұрсұлтан?!","say":"Нұрсұлт+ан?!"},
-{"id":"h2-3","role":"beka","text":"Нұрсұлтан?!","say":"Нырсылт+ан?!"},
-{"id":"n0-1","role":"nar","text":"Нұрсұлтан. Одноклассник Диаса, сокурсник по КБТУ.","say":"Нұрсұлт+ан. Однокл+ассник Ди+аса, сок+урсник по кабэтэ+у."},
-{"id":"n0-2","role":"nar","text":"Нұрсұлтан. Одноклассник Диаса, сокурсник по КБТУ.","say":"Нурсылт+ан. Однокл+ассник Ди+аса, сок+урсник по кабэтэ+у."},
-{"id":"n1-1","role":"nar","text":"Кажется, Нұрсұлтан что-то недоговаривал.","say":"Кажется, Нұрсұлт+ан что-то недогов+аривал."},
-{"id":"n1-2","role":"nar","text":"Кажется, Нұрсұлтан что-то недоговаривал.","say":"Кажется, Нурсылт+ан что-то недогов+аривал."},
-{"id":"al1-1","role":"alish","text":"Ехал с тренировки. У Байқоңыр поезд резко затормозил.","say":"Ехал с тренир+овки. У Байқоң+ыр поезд резко затормоз+ил."},
-{"id":"al1-2","role":"alish","text":"Ехал с тренировки. У Байқоңыр поезд резко затормозил.","say":"Ехал с тренир+овки. У Байкон+ыр поезд резко затормоз+ил."},
-{"id":"al1-3","role":"alish","text":"Ехал с тренировки. У Байқоңыр поезд резко затормозил.","say":"Ехал с тренир+овки. У Байконг+ыр поезд резко затормоз+ил."},
-{"id":"st1","role":"zhen60","text":"Мама, ну ответь же!","say":"М+ама, ну отв+еть же!"},
-{"id":"st2-1","role":"dev2","text":"Ерлан не отвечает… где он?!","say":"Ерл+ан не отвеч+ает… … где он?!"},
-{"id":"st2-2","role":"dev3","text":"Ерлан не отвечает… где он?!","say":"Ерл+ан не отвеч+ает… … где он?!"},
-{"id":"c2","role":"cond","text":"Тогда выходи!","say":"Тогд+а выход+и!"},
-{"id":"c3","role":"cond","text":"Ты как со мной разговариваешь?!","say":"Ты как со мной разгов+ариваешь?!"},
-{"id":"n6","role":"nar","text":"Хаос в Алматы нарастал. Но не только здесь — тьма шла с запада.","say":"Ха+ос в Алмат+ы нараст+ал. Но не т+олько здесь — тьма шла с з+апада."},
-{"id":"bk2","role":"oper2","text":"Поехали!","say":"По+ехали!"},
-{"id":"hk1","role":"drvm","text":"Э, уйди с дороги!","say":"Э! … Уйд+и с дор+оги!"},
-{"id":"hk2","role":"drvm","text":"Ты чё встал?!","say":"Ты чё вст+ал?!"},
-{"id":"kid","role":"kidc","text":"Мама! Мама, где ты?!","say":"М+ама! М+ама, где ты?!"},
-{"id":"kid2","role":"kidc","text":"Мы в аптеку шли… свет погас… и её нет…","say":"Мы в апт+еку шли… … свет пог+ас… … и её нет…"},
-{"id":"fd1-1","role":"dias","text":"До Арбата минут сорок. Не расходимся.","say":"До Арб+ата минут с+орок. Не расх+одимся."},
-{"id":"fd1-2","role":"dias","text":"До Арбата минут сорок. Не расходимся.","say":"До Арб+ата… минут с+орок. Держ+имся вместе. Не расх+одимся!"}
-]}
+{
+ "roles": {
+  "nar": {
+   "ref_wav": "projects/blackout/assets/vo/s1/n1.wav",
+   "ref": "Девятнадцать пятьдесят восемь. Через пять минут весь Алматы погаснет."
+  },
+  "beka": {
+   "ref_wav": "projects/blackout/assets/vo/s1/b0.wav",
+   "ref": "Ваш ужин готов. Как всегда — шедевр. Не благодарите."
+  },
+  "dias": {
+   "ref_wav": "projects/blackout/assets/vo/s1/d5.wav",
+   "ref": "Я её уже два раза подвёл. Третьего не будет."
+  },
+  "alish": {
+   "ref_wav": "projects/blackout/vo/probe-nur/ref-2-egor.wav",
+   "ref": "Не мешайте. У меня завтра рубежка. Военный. Без огней. На флайтрадаре его нет. А курс — с запада. Тихо. Слушайте."
+  },
+  "cond": {
+   "ref_wav": "projects/blackout/assets/vo/s2/cd.wav",
+   "ref": "Эй! А за проезд кто платить будет?!"
+  },
+  "drvm": {
+   "ref_wav": "projects/blackout/assets/vo/s2/m1.wav",
+   "ref": "Куда прёшь?! Светофор не видишь?!"
+  },
+  "dev2": {
+   "ref_wav": "projects/blackout/assets/vo/s2/st2.wav",
+   "ref": "Ерлан не отвечает… где он?!"
+  },
+  "zhen60": {
+   "instruct": "Woman, about 60 years old, mature aged low female voice, slightly hoarse, tired, phone pressed to ear, anxious and pleading, voice about to break, natural conversational Russian.",
+   "ref": "Мама, ты меня слышишь? Возьми трубку, пожалуйста, я очень волнуюсь."
+  },
+  "dev3": {
+   "instruct": "Young woman, 20, soft clear voice, very sad and worried, close to tears, slow quiet speech with long pauses, trembling, natural conversational Russian.",
+   "ref": "Он не берёт трубку… Я не знаю, где он… Мне так страшно за него."
+  },
+  "kidc": {
+   "instruct": "Little girl, 5 years old, small clear natural child voice, frightened, tearful, quiet, real child speaking, not a cartoon, natural Russian.",
+   "ref": "Я потерялась… Мама была тут… Я хочу к маме."
+  },
+  "oper2": {
+   "instruct": "Man, about 50, mission control operator at a cosmodrome, deep confident voice over a headset, proud and excited, energetic but controlled, natural Russian.",
+   "ref": "Есть зажигание! Всё идёт по плану, поехали!",
+   "low": true
+  },
+  "oper3": {
+   "instruct": "Man, about 50, Kazakh, mission control operator at a cosmodrome, deep low baritone, speaking into a headset microphone, excited and proud, raised energetic voice announcing the launch, natural Russian.",
+   "ref": "Ключ на старт! Есть зажигание! Есть подъём!",
+   "low": true
+  }
+ },
+ "lines": [
+  {
+   "id": "n1s1",
+   "role": "nar",
+   "text": "Девятнадцать пятьдесят восемь. Через пять минут весь Алматы погаснет.",
+   "say": "Девятн+адцать пятьдес+ят в+осемь. Через пять мин+ут весь Алмат+ы пог+аснет."
+  },
+  {
+   "id": "h2-1",
+   "role": "beka",
+   "text": "Нұрсұлтан?!",
+   "say": "Нурсулт+ан?!"
+  },
+  {
+   "id": "h2-2",
+   "role": "beka",
+   "text": "Нұрсұлтан?!",
+   "say": "Нұрсұлт+ан?!"
+  },
+  {
+   "id": "h2-3",
+   "role": "beka",
+   "text": "Нұрсұлтан?!",
+   "say": "Нырсылт+ан?!"
+  },
+  {
+   "id": "n0-1",
+   "role": "nar",
+   "text": "Нұрсұлтан. Одноклассник Диаса, сокурсник по КБТУ.",
+   "say": "Нұрсұлт+ан. Однокл+ассник Ди+аса, сок+урсник по кабэтэ+у."
+  },
+  {
+   "id": "n0-2",
+   "role": "nar",
+   "text": "Нұрсұлтан. Одноклассник Диаса, сокурсник по КБТУ.",
+   "say": "Нурсылт+ан. Однокл+ассник Ди+аса, сок+урсник по кабэтэ+у."
+  },
+  {
+   "id": "n1-1",
+   "role": "nar",
+   "text": "Кажется, Нұрсұлтан что-то недоговаривал.",
+   "say": "Кажется, Нұрсұлт+ан что-то недогов+аривал."
+  },
+  {
+   "id": "n1-2",
+   "role": "nar",
+   "text": "Кажется, Нұрсұлтан что-то недоговаривал.",
+   "say": "Кажется, Нурсылт+ан что-то недогов+аривал."
+  },
+  {
+   "id": "al1-1",
+   "role": "alish",
+   "text": "Ехал с тренировки. У Байқоңыр поезд резко затормозил.",
+   "say": "Ехал с тренир+овки. У Байқоң+ыр поезд резко затормоз+ил."
+  },
+  {
+   "id": "al1-2",
+   "role": "alish",
+   "text": "Ехал с тренировки. У Байқоңыр поезд резко затормозил.",
+   "say": "Ехал с тренир+овки. У Байкон+ыр поезд резко затормоз+ил."
+  },
+  {
+   "id": "al1-3",
+   "role": "alish",
+   "text": "Ехал с тренировки. У Байқоңыр поезд резко затормозил.",
+   "say": "Ехал с тренир+овки. У Байконг+ыр поезд резко затормоз+ил."
+  },
+  {
+   "id": "st1",
+   "role": "zhen60",
+   "text": "Мама, ну ответь же!",
+   "say": "М+ама, ну отв+еть же!"
+  },
+  {
+   "id": "st2-1",
+   "role": "dev2",
+   "text": "Ерлан не отвечает… где он?!",
+   "say": "Ерл+ан не отвеч+ает… … где он?!"
+  },
+  {
+   "id": "st2-2",
+   "role": "dev3",
+   "text": "Ерлан не отвечает… где он?!",
+   "say": "Ерл+ан не отвеч+ает… … где он?!"
+  },
+  {
+   "id": "c2",
+   "role": "cond",
+   "text": "Тогда выходи!",
+   "say": "Тогд+а выход+и!"
+  },
+  {
+   "id": "c3",
+   "role": "cond",
+   "text": "Ты как со мной разговариваешь?!",
+   "say": "Ты как со мной разгов+ариваешь?!"
+  },
+  {
+   "id": "n6",
+   "role": "nar",
+   "text": "Хаос в Алматы нарастал. Но не только здесь — тьма шла с запада.",
+   "say": "Ха+ос в Алмат+ы нараст+ал. Но не т+олько здесь — тьма шла с з+апада."
+  },
+  {
+   "id": "bk2",
+   "role": "oper2",
+   "text": "Поехали!",
+   "say": "По+ехали!"
+  },
+  {
+   "id": "hk1",
+   "role": "drvm",
+   "text": "Э, уйди с дороги!",
+   "say": "Э! … Уйд+и с дор+оги!"
+  },
+  {
+   "id": "hk2",
+   "role": "drvm",
+   "text": "Ты чё встал?!",
+   "say": "Ты чё вст+ал?!"
+  },
+  {
+   "id": "kid",
+   "role": "kidc",
+   "text": "Мама! Мама, где ты?!",
+   "say": "М+ама! М+ама, где ты?!"
+  },
+  {
+   "id": "kid2",
+   "role": "kidc",
+   "text": "Мы в аптеку шли… свет погас… и её нет…",
+   "say": "Мы в апт+еку шли… … свет пог+ас… … и её нет…"
+  },
+  {
+   "id": "fd1-1",
+   "role": "dias",
+   "text": "До Арбата минут сорок. Не расходимся.",
+   "say": "До Арб+ата минут с+орок. Не расх+одимся."
+  },
+  {
+   "id": "fd1-2",
+   "role": "dias",
+   "text": "До Арбата минут сорок. Не расходимся.",
+   "say": "До Арб+ата… минут с+орок. Держ+имся вместе. Не расх+одимся!"
+  }
+ ]
+}
