@@ -12,10 +12,10 @@ for lane in range(4):
 F=np.fft.rfft(w,axis=0); fr=np.fft.rfftfreq(n,1/SR); F*=(1/np.sqrt(1+(fr/2600)**4)*(1-np.exp(-(fr/260)**2)))[:,None]; w=np.fft.irfft(F,n,axis=0); e=w.copy()
 for dl,g in ((.055,.35),(.11,.28),(.19,.2),(.31,.12)): k=int(dl*SR); e[k:]+=w[:-k,::-1]*g
 R=lambda s: s-A
-env=np.interp(T,[0,R(rug['a']),R(rug['a'])+1,R(rug['a'])+8.2,R(rug['b']),R(cross['b']),R(taxi['b'])-1,D],[0,.55,1,1,.8,.68,.6,0]) # камера отлетела — ругань дальше, но не пропадает
+env=np.interp(T,[0,R(rug['a']),R(rug['a'])+1,R(rug['a'])+8.2,R(rug['b']),R(cross['b']),R(taxi['b'])-1,D],[0,.9,1,1,.8,.68,.6,0]) # камера отлетела — ругань дальше, но не пропадает
 lv=np.zeros(n)
 for v in vo:
-    a=R(v['t']); lv=np.maximum(lv,np.interp(T,[a-.15,a,a+v['d'],a+v['d']+.25],[0,1,1,0]))
-m=e*(.052/rms(e)*env*(1-.4*lv))[:,None]
+    a=R(v['t']); lv=np.maximum(lv,np.interp(T,[a-.25,a,a+v['d']-.1,a+v['d']+.45],[0,1,1,0]))
+m=e*(.052/rms(e)*env*(1-.38*lv))[:,None]
 am=dec(P+'assets/sfx/s2/traffic-and-waiting-crowd-street-corner-on-boulevard-nice-ac-740922.mp3',30,D+.1)[:n]; am=np.pad(am,((0,n-len(am)),(0,0))); m+=am*(.034/rms(am)*np.interp(T,[0,1.2,D-.8,D],[0,1,1,0])*(1-.25*lv))[:,None]
 subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-',P+'assets/sfx/s2/walla-naz.wav'],input=m.astype(np.float32).tobytes(),check=True); print('walla-naz',round(D,2),'с, пик',round(float(abs(m).max()),2))
