@@ -90,6 +90,12 @@ if (!/по фото набережной Урала 2024/.test(R('src/s2/flat/Sh
   if (/sh === 'A' \? \[\{ hand: \[-40, 330\], pose: 'phone_grip', item: 'phone'/.test(c3b)) err.push('Павлодар: один телефон — на прилавке, в руке продавщицы телефона нет');
   if ((c3b.match(/<PhoneStand x=\{200\} y=\{1090\} \/>/g) || []).length < 2) err.push('Павлодар: телефон на подставке, стоит на прилавке, не висит в воздухе');
   if (/police-siren/.test((tl2.match(/\['kzW'[^]*?\['wave'[^\n]*/) || [''])[0])) err.push('Под городами нет сирены/сигнализации'); }
+{ // v56 (десятый отзыв): «машины одни и те же, а не меняются» — перекрёсток Назарбаева берёт машины только из NAZ_CARS; у улицы Абая общее время
+  const R = f => fs.readFileSync('src/s2/flat/' + f, 'utf8'); const p47 = R('p4v47.tsx'), k12 = R('kino12.tsx'), rl = R('real.tsx'), rg = R('rugan.tsx');
+  if (!/jam9 = nazCars/.test(p47) || !/nazCars\(/.test(k12) || !/nazCars\(/.test(rl) || !/nazCars\(/.test(rg)) err.push('Перекрёсток: во всех планах машины из общего списка NAZ_CARS');
+  if (/<TxBack/.test(R('p4v45.tsx') + R('p4v46.tsx'))) err.push('Перекрёсток: фон — NazBg, а не старый TxBack с другими машинами');
+  if (!/ROADT\.v = SHOT\.street/.test(fs.readFileSync('src/s2/S2.tsx', 'utf8'))) err.push('Абая: общее время потока (ROADT), иначе машины прыгают на склейке');
+  if (/\bMaw\b/.test(R('v52.tsx'))) err.push('Хук: один непрерывный наезд, без рубленых кусков'); }
 if (err.length) { console.log('factcheck: ОШИБКА\n' + err.join('\n')); process.exit(1); }
 
 console.log('factcheck: ок');

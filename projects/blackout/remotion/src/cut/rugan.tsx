@@ -1,0 +1,3 @@
+import React from 'react'; import { AbsoluteFill, Composition, registerRoot, useCurrentFrame } from 'remotion'; import '../fonts'; import { RugA, RugB, RugC, RugD, Cap } from '../s2/flat/rugan'; import { SAY, DUR } from './rugan-t.mjs';
+const C: React.FC<{ f: string }> = ({ f }) => { const t = useCurrentFrame() / 30, S = (SAY as any)[f], dur = (DUR as any)[f]; const K: any = { A: RugA, B: RugB, C: RugC, D: RugD }, V = K[f]; return <AbsoluteFill style={{ background: '#000' }}><V t={t} S={S} dur={dur} /><Cap t={t} S={S} /></AbsoluteFill>; };
+registerRoot(() => <>{['A', 'B', 'C', 'D'].map(f => <Composition key={f} id={'Rug' + f} component={C} durationInFrames={Math.round((DUR as any)[f] * 30)} fps={30} width={1080} height={1920} defaultProps={{ f }} />)}</>);
