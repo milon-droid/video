@@ -1,0 +1,6 @@
+// Лица водителей для объёмных голов (drv3d.tsx): рисуем НАШИМ же Face, прозрачный фон, поле −130…130. id = F<облик>-<рот 0–3 | b>
+import React from 'react'; import { Composition, registerRoot } from 'remotion'; import { Face, lightOf, LOOKS } from '../s1/rig'; import { massWho } from '../s2/flat/street';
+const C: React.FC<{ n: number; m: string }> = ({ n, m }) => { const w = massWho(n), P: any = LOOKS[w]; const J: any = { 0: 0, 1: .3, 2: .62, 3: 1, b: 0 };
+  return <svg viewBox="-130 -130 260 260" width={1024} height={1024}>{m === 'b' ? <g><g clipPath="url(#lo)"><Face who={w} t={1.2} expr="annoyed" lt={lightOf({ dark: 0 })} uid="f" bs={{ jaw: 0, brow: 9, browR: -34 } as any} /></g><clipPath id="lo"><path d="M-130,-130H130V-18H-130Z M-130,24H130V130H-130Z M-16,-20H16V26H-16Z" /></clipPath>{[-1, 1].map(s => <path key={s} d={`M${s * 40 - 28},4 Q${s * 40},18 ${s * 40 + 28},4`} stroke="#1a1020" strokeWidth={6} fill="none" strokeLinecap="round" />)}</g>
+    : <Face who={w} t={1.2} expr="annoyed" lt={lightOf({ dark: 0 })} uid="f" bs={{ jaw: J[m], brow: 9, browR: -34, round: m === '1' ? .6 : undefined } as any} />}</svg>; };
+registerRoot(() => <>{[731, 734, 738].flatMap(n => ['0', '1', '2', '3', 'b'].map(m => <Composition key={n + m} id={`F${n}-${m}`} component={C} durationInFrames={1} fps={30} width={1024} height={1024} defaultProps={{ n, m }} />))}</>);
