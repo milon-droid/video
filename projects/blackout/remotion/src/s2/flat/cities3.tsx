@@ -112,7 +112,7 @@ const ShopWall: React.FC<{ t: number }> = ({ t }) => { const out: React.ReactNod
   return <g>{out}</g>; };
 
 // весь магазин (общий план). L — свет ламп 0..1, pu — «студия миллионера» (фиолетовый), fan — скорость вентилятора
-const ShopSet: React.FC<{ t: number; L: number; pu: number; fanA: number }> = ({ t, L, pu, fanA }) => <g>
+export const ShopSet: React.FC<{ t: number; L: number; pu: number; fanA: number }> = ({ t, L, pu, fanA }) => <g>
   <defs><linearGradient id="shWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e8d8b8" /><stop offset="1" stopColor="#c8b08a" /></linearGradient>
     <linearGradient id="shGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#dfeef4" stopOpacity=".5" /><stop offset="1" stopColor="#9ab8c4" stopOpacity=".25" /></linearGradient>
     <radialGradient id="shLamp" cx=".5" cy="0" r="1"><stop offset="0" stopColor="#fff2c8" stopOpacity=".55" /><stop offset="1" stopColor="#fff2c8" stopOpacity="0" /></radialGradient></defs>

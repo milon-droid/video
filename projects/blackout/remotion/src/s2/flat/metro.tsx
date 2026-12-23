@@ -130,7 +130,7 @@ export const MDark: React.FC<ShotP> = ({ t, T }) => { const off = t > .35 || (t 
 
 // ── 4. ТОННЕЛЬ: камера на путях, люди цепочкой идут К КАМЕРЕ; фонари телефонов направлены вперёд, на шпалы; позади — стоящий поезд ──
 const TC = (t: number): Cam => ({ x: 20 + Math.sin(t * 1.3) * 6, y: -150, z: -200 - t * 40, f: 900, cy: 860 });
-const TunnelSet: React.FC<{ c: Cam; t: number; pools: [number, number][] }> = ({ c, t, pools }) => { const p = P(c); const R = 280; const out: React.ReactNode[] = [];
+export const TunnelSet: React.FC<{ c: Cam; t: number; pools: [number, number][] }> = ({ c, t, pools }) => { const p = P(c); const R = 280; const out: React.ReactNode[] = [];
   const lit = (X: number, Z: number) => clamp(pools.reduce((a, [px, pz]) => a + Math.max(0, 1 - Math.hypot(X - px, Z - pz) / 250), 0.1));
   const sh = (v: number, a: number[]) => `rgb(${a.map((x, i) => Math.round(9 + i * 3 + x * v * (1.45 + i * .12))).join(',')})`;
   // 2026-12-17 (правка автора «тоннель плохо нарисован»): стены — бетонные тюбинги (заполненные сегменты с болтами), путевой бетон,

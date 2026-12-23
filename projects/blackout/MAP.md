@@ -52,3 +52,5 @@
 - `remotion/src/s2/flat/ulica.tsx` — **весь квартал** `<City g={mk(камера)} extra={[…]}/>`: дома и дороги из `geo.json` (`scripts/geo-ulicy.py`, OSM), фасады `ST`, зебры, пробка, таблички, горы, машина `car3`. (0,0) — угол Толе би, (2,567) — угол Гоголя, Z на север.
 - `kino8.tsx` (H01…H14) и `kino7.tsx` (G01…G12) — кадры настоящих улиц; номера 137–156 — `storyboard/ulicy-s2/data.py`, источники фото — `foto.md`.
 - `storyboard/vybor/` — все выбранные автором кадры обеих серий (список, данные, сборка страницы).
+
+- **Переделка по разбору 23.12**: `remotion/src/s2/flat/kino9.tsx`, `kino9b.tsx` (J48A…J112, `KINO9`), раскладка по секундам — `storyboard/peredelka/data.py` и `peredelka.md`. `FO` вкладывает готовый план серии в рисунок.
