@@ -4,7 +4,7 @@
 //    фотобумаги → проявляется отпечаток КамАЗа → красный маркер ведёт маршрут и обводит кабину → штамп → вопрос зрителю.
 //    Без иконок лайка/коммента/подписки; подписка — одной строкой внизу.
 import { Pov46 } from './p4v46';
-import React from 'react'; import { Hook50 } from './fin50'; import { Q01 } from './kino11'; import { Fin51 } from './kino12';
+import React from 'react'; import { Hook52 } from './v52'; import { Q01 } from './kino11'; import { Fin51 } from './kino12';
 import { AbsoluteFill } from 'remotion';
 import '../../fonts';
 import { ShotP } from '../common2';
@@ -100,7 +100,7 @@ export const Case02: React.FC<ShotP> = ({ t, dur }) => {
 // свет нарастает → вспышка → «37 МИНУТ НАЗАД» штампом на чёрном → рекап
 export const Hook: React.FC<ShotP> = ({ t, T }) => { const w = ease(t, .7, 1.15); const txt = t > 1.2;
   return <AbsoluteFill style={{ background: '#000' }}>
-    {!txt && <Hook50 t={t} T={T} dur={1.2} />}
+    {!txt && <Hook52 t={t} T={T} dur={1.2} />}
     {!txt && <AbsoluteFill style={{ background: '#fffdf4', opacity: ease(t, 1.0, 1.2) }} />}
     {txt && <Q01 k={clamp((t - 1.2) / 1.6)} />}
   </AbsoluteFill>; };

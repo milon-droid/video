@@ -9,7 +9,7 @@ import { PROBE, probeLog, effOpacity, rectOf, TextProbe, scanTexts } from '../pr
 import { blink, clamp, lerp, mix, noise } from '../anim';
 import { ArmRig, ArmSpec } from './arm';
 
-export type Who = 'nurM' | 'taxp' | 'sher' | 'tom' | 'sum' | 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'g7' | 'shopw' | 'mama' | 'alish' | 'drv' | 'taxd' | 'c1' | 'c2' | 'c3' | 'c4' | 'babu' | 'thief' | 'tour1' | 'tour2' | 'cond' | 'zhen' | 'kid' | 'clerk' | 'waiter' | 'dad' | 'wash' | 'melon' | 'diasK' | 'aruK' | 'nurK' | 'timur' | 'teach' | 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'k6' | 'diasP' | 'aruP' | 'nurP' | 'nurKb' | 'nurPb' | 'timurP' | 'k1P' | 'k2P' | 'k3P' | 'k4P' | 'k5P' | 'k6P' | 's1' | 's2' | 's3' | 's4' | 'shopk' | 'apa' | 'oper' | 'asaba';
+export type Who = 'alishK' | 'erlan' | 'nurM' | 'taxp' | 'sher' | 'tom' | 'sum' | 'dias' | 'beka' | 'alik' | 'anchor' | 'aru' | 'bride' | 'groom' | 'tamada' | 'g1' | 'g2' | 'g3' | 'g4' | 'g5' | 'g6' | 'g7' | 'shopw' | 'mama' | 'alish' | 'drv' | 'taxd' | 'c1' | 'c2' | 'c3' | 'c4' | 'babu' | 'thief' | 'tour1' | 'tour2' | 'cond' | 'zhen' | 'kid' | 'clerk' | 'waiter' | 'dad' | 'wash' | 'melon' | 'diasK' | 'aruK' | 'nurK' | 'timur' | 'teach' | 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'k6' | 'diasP' | 'aruP' | 'nurP' | 'nurKb' | 'nurPb' | 'timurP' | 'k1P' | 'k2P' | 'k3P' | 'k4P' | 'k5P' | 'k6P' | 's1' | 's2' | 's3' | 's4' | 'shopk' | 'apa' | 'oper' | 'asaba';
 export type Expr = 'neutral' | 'smile' | 'grin' | 'worried' | 'shock' | 'focus' | 'sad' | 'hope' | 'annoyed' | 'tense'; // tense — 2026-12-18: просто взволнован (не улыбка, не злость)
 export type Light = { dark?: number; tv?: number; rim?: string; dir?: [number, number] };
 type LookT = { skin: string; hair: string; hair2: string; iris: string; sw: number; jaw: number; glasses?: boolean; fem?: boolean; adult?: boolean;
@@ -58,7 +58,7 @@ export const LOOKS: Record<Who, LookT> = {
   tour2: { skin: '#F4D8C4', hair: '#C8A060', hair2: '#E8C890', iris: '#3A6A5A', sw: 96, jaw: .76, fem: true, adult: true, style: 'braid', top: '#B8402A', top2: '#F0E6D8', sleeve: 'long', pants: '#2A3A5A', shoe: '#E8E4DA', sole: '#888', pack: '#3A5A3A' },
   cond: { skin: '#D8A27E', hair: '#3A2418', hair2: '#8A6A50', iris: '#2A1A10', sw: 116, jaw: .9, fem: true, adult: true, old: true, style: 'bun', hat: 'cap', top: '#C8E038', top2: '#1E2A44', sleeve: 'long', pants: '#2A2A30', shoe: '#222', sole: '#111' },
   // с.2 v24: женщина у дворца, звонит маме — тёмно-синее пальто, горчичный шарф, пучок (не фиолетовая, не как массовка)
-  zhen: { skin: '#DCA882', hair: '#1E1410', hair2: '#5A3A28', iris: '#2A1A10', sw: 100, jaw: .82, fem: true, adult: true, style: 'bun', top: '#2E4A6A', top2: '#D8C8B0', sleeve: 'long', pants: '#24262E', shoe: '#222', sole: '#111', scarf: '#C8A040' },
+  zhen: { old: true, skin: '#DCA882', hair: '#4A423E', hair2: '#A89C92', iris: '#2A1A10', sw: 100, jaw: .82, fem: true, adult: true, style: 'bun', top: '#2E4A6A', top2: '#D8C8B0', sleeve: 'long', pants: '#24262E', shoe: '#222', sole: '#111', scarf: '#C8A040' },
   kid: { kid: true, skin: '#F0C8A4', hair: '#2A1A12', hair2: '#5A3A24', iris: '#2A1A10', sw: 84, jaw: .74, style: 'tails', top: '#E8C83A', top2: '#F8F0D0', sleeve: 'long', pants: '#3A5A8A', shoe: '#C83A3A', sole: '#fff' },
   clerk: { skin: '#E0AE88', hair: '#1A1210', hair2: '#4A3424', iris: '#2A1A10', sw: 110, jaw: .86, adult: true, style: 'buzz', top: '#2E7A3A', top2: '#F0F0E8', sleeve: 'short', pants: '#22242C', shoe: '#222', sole: '#111' },
   waiter: { skin: '#E6B892', hair: '#16100E', hair2: '#4A3424', iris: '#2A1A10', sw: 104, jaw: .82, adult: true, style: 'slick', top: '#F2F0EA', top2: '#16161A', sleeve: 'long', pants: '#16161A', shoe: '#111', sole: '#000' },
@@ -79,6 +79,8 @@ export const LOOKS: Record<Who, LookT> = {
   nurM: { kid: true, uni: 'boy', skin: '#DDB08A', hair: '#1C120C', hair2: '#6A4630', iris: '#2A1A10', sw: 108, jaw: .74, style: 'spiky', top: '#1E2E52', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#222', sole: '#111' }, // 2026-12-23 Нурсултан на школьном фото
   timur: { kid: true, uni: 'boy', skin: '#E8BC94', hair: '#2A1A10', hair2: '#7A5030', iris: '#3A2414', sw: 106, jaw: .78, style: 'spiky', top: '#1E2E52', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#E8E8E8', sole: '#888' },
   teach: { skin: '#E6B48E', hair: '#3A2620', hair2: '#9A8A80', iris: '#3A2414', sw: 104, jaw: .86, fem: true, adult: true, glasses: true, style: 'bun', top: '#7A4A5A', top2: '#EDE4D8', sleeve: 'long', pants: '#2E2A30', shoe: '#2A2020', sole: '#111' },
+  alishK: { uni: 'boy', kid: true, skin: '#C38E64', hair: '#1C120C', hair2: '#6A4630', iris: '#2A1A10', sw: 100, jaw: .92, style: 'wavy', top: '#1E2E52', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#1A1A1E', sole: '#111' }, // v52: Нурсултан школьником — его лицо, школьная форма
+  erlan: { skin: '#D9A47C', hair: '#16100E', hair2: '#4A3424', iris: '#2A1A10', sw: 122, jaw: .93, adult: true, style: 'wavy', top: '#2F5D50', top2: '#E8E0CC', sleeve: 'long', pants: '#16141A', shoe: '#16141A', sole: '#000' }, // v52: Ерлан, парень девушки с остановки
   k1: { kid: true, uni: 'girl', skin: '#F0C8A4', hair: '#1A1210', hair2: '#5A3A24', iris: '#2A1A10', sw: 90, jaw: .68, fem: true, style: 'braid', top: '#F6F2EE', top2: '#1E2E52', sleeve: 'long', pants: '#2A2E3E', shoe: '#222', sole: '#111' },
   k2: { kid: true, uni: 'boy', skin: '#D8A47C', hair: '#120E0C', hair2: '#4A3424', iris: '#2A1A10', sw: 110, jaw: .8, style: 'buzz', glasses: true, top: '#1E2E52', top2: '#F4F2EC', sleeve: 'long', pants: '#1E2E52', shoe: '#222', sole: '#111' },
   k3: { kid: true, uni: 'girl', skin: '#EAC09A', hair: '#6A3A1A', hair2: '#B07A40', iris: '#3A5A3A', sw: 88, jaw: .66, fem: true, style: 'bob', top: '#F6F2EE', top2: '#1E2E52', sleeve: 'long', pants: '#2A2E3E', shoe: '#222', sole: '#111' },
@@ -256,6 +258,7 @@ export const DBH: Partial<Record<string, string>> = { tom: 'a:short06', alish: '
 const FACE = ['skin', 'hair', 'hair2', 'iris', 'sw', 'jaw', 'glasses', 'vline', 'pretty', 'stubble', 'style', 'hairAs'] as const;
 export const swapNB = () => { const b: any = LOOKS.beka, n: any = LOOKS.alish; const fb: any = {}, fn: any = {}; FACE.forEach((k) => { fb[k] = b[k]; fn[k] = n[k]; });
   for (const w of ['alish', 'nurP', 'nurPb'] as Who[]) { const o: any = LOOKS[w]; FACE.forEach((k) => { o[k] = fb[k]; }); o.hairAs = 'beka'; delete (DBH as any)[w]; }
+  { const o: any = LOOKS.alishK; FACE.filter(k => k !== 'sw').forEach((k) => { o[k] = fb[k]; }); o.hairAs = 'beka'; }
   FACE.forEach((k) => { b[k] = fn[k]; }); b.hairAs = undefined; DBH.beka = 'a:nshort09'; };
 // 2026-12-15: пользователь выбрал обмен («давай поменяем всё-таки») — включён во всём сериале; старый вид — inputProps.noSwap
 try { if (!(getInputProps() as any)?.noSwap) swapNB(); } catch { swapNB(); }

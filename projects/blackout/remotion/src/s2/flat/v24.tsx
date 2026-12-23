@@ -231,7 +231,7 @@ const SEATS: Seat[] = [
   { side: -1, z: 330, who: massWho(520), expr: 'worried', look: [.5, 0] }, { side: 1, z: 330 },
   // 2026-12-18 автор: «передний план пустоват» → ближний ряд: женщина с сумкой на коленях смотрит на спор
   { side: -1, z: 215, who: massWho(523), expr: 'worried', look: [.55, -.1] }, { side: 1, z: 215, who: massWho(524), phone: true }];
-export const BusIn: React.FC<ShotP> = ({ t, T }) => { const p1 = vo('p1', T, t), tapT = p1 + D.p1 - .25; const p2 = vo('p2', T, t);
+export const BusIn: React.FC<ShotP> = ({ t, T }) => { const tapT = .4; /* v52: «Да плачу я» убрано — карту прикладывает молча */ const p2 = vo('p2', T, t);
   const tap = Math.max(ease(t, tapT - .45, tapT) - ease(t, tapT + .7, tapT + 1.0), ease(t, p2 + .1, p2 + .4) - ease(t, p2 + .9, p2 + 1.2)); const err = t > tapT + .15 ? 1 : 0;
   const c = { ...BC, x: lerp(14, 2, t / 8) }; const ct = tk('cond', T); const pt = tk('pasm', T);
   // стоящие в проходе: держатся за петли, телефоны «без сети»; контролёр впереди, лицом к нам

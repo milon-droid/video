@@ -10,7 +10,7 @@ import { Hud, WHO_COL } from '../../s1/ui';
 import { Who } from '../../s1/rig';
 import { Back } from '../../s1/ShotsB';
 import { ShotP, Frame2, tk } from '../common2';
-import { SHOT, VO_AT, REC_B } from '../timeline.mjs';
+import { SHOT, VO_AT, REC_B } from '../timeline.mjs'; import { Rev52 } from './v52';
 import { Close, Hook2 } from '../ShotsA2';
 import * as G from '../ShotsG2';
 import * as Fl from './Shots';
@@ -61,6 +61,8 @@ export const GymBag: React.FC<{ x: number; y: number; s: number; dark?: number }
     <path d="M-34,60 Q-40,150 0,160 Q44,156 40,86 Q36,52 0,56 Q-30,56 -34,60Z" fill={shade('#a8201c', 1 - dark * .9)} /><path d="M-34,110 Q-58,104 -54,80 Q-48,64 -32,72" fill={shade('#8a1a18', 1 - dark * .9)} />
     <rect x={-30} y={128} width={64} height={22} rx={6} fill={shade('#e8e0d0', 1 - dark)} /></g>)}</g>;
 
+/** v52 (автор: «дёрганный кадр при зум ин»): одна камера на door и tag — ровный ход без тряски и без скачка на склейке */
+export const zoomNurs = (T: number): Cam => { const a = (SHOT as any).door.a, b = (SHOT as any).tag.b, q = Math.max(0, Math.min(1, (T - a) / (b - a))); return { x: -10, y: -150, z: -150 + 74 * q, f: 900, cy: 900 + 40 * q }; };
 export const DOORCAM: Cam = { x: -10, y: -150, z: -150, f: 900, cy: 900 };
 // площадка 4-го этажа — та же, что в глазке с.1: дальняя стена со щитком (дверца открыта, провода, копоть) и трафаретом «ЭТАЖ 4»,
 // аварийная лампа под потолком (сгорела), слева дверь 47 (дерматин), справа — лестница вниз с деревянными перилами
@@ -124,8 +126,8 @@ export const FloorBag: React.FC<{ c: Cam; X: number; Z: number; lit?: number }> 
     <path d={`M${W * .12},${-H - 2 * s} q${4 * s},${-6 * s} ${12 * s},${-3 * s} q${4 * s},${4 * s} ${-2 * s},${6 * s}Z`} fill="#6a2a2a" opacity={.9} />{/* рукав свитера торчит из молнии */}
     <path d={`M${-W / 2},${-H * .6} Q${-W * .35},${-H * .75} ${-W * .1},${-H * .7}`} stroke="#fff1d0" strokeWidth={Math.max(1, 1.5 * s)} opacity={.18} fill="none" />{/* блик фонаря */}
   </g>; };
-export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t, 4, 'dr'); const br = Math.sin(t * 7.5);
-  const c: Cam = { ...DOORCAM, z: DOORCAM.z + ease(t, .2, 4.4) * 64 /* v51: план длиннее — две реплики у двери */ };
+export const Door: React.FC<ShotP> = ({ t, T, dur }) => { if (T >= VO_AT('fa1') - .08 && T < VO_AT('fn1') - .1) return <Rev52 t={t} T={T} dur={dur} />; const hx = 0, hy = 0; const br = Math.sin(t * 2.6) * .5;
+  const c: Cam = zoomNurs(T);
   const beam = { X: lerp(-10, -25, ease(t, 0, 1)), Y: -120, Z: 40 };
   // v18 («свет горит, когда открыл дверь»): света в подъезде нет — только фонарь Беки из-за камеры, пятно на Нурсе; потолок и дальняя стена почти в темноте
   const up = ease(t, .05, .6); /* v49: фонарь поднимается от сумки к лицу */ const L: Light[] = [{ X: beam.X, Y: lerp(-10, -110, up), Z: beam.Z - 10, r: 340, k: 1.5 }, { X: -40, Y: lerp(-30, -130, up), Z: 220, r: 330, k: .95 }, { X: 0, Y: -90, Z: -140, r: 280, k: .3 }]; // фонарь на Нурсе + его отсвет на стене за ним
@@ -153,7 +155,7 @@ export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t
   </g></Frame2></AbsoluteFill>; };
 
 // ── 4. ЗНАКОМСТВО (выбран вариант D): Нурсултан в дверях, справа сверху прилетает наклейка с пластырем — как у героев с.1 ──
-export const Tag8: React.FC<ShotP> = ({ t, T }) => { const c: Cam = { x: -10, y: -150, z: -150 + ease(t, 0, 5.8) * 70, f: 900 /* 2026-12-17: медленный наезд весь план — videocheck «застывший кадр» */, cy: 960 }; const [hx, hy] = handheld(t, 2.5, 'tg8');
+export const Tag8: React.FC<ShotP> = ({ t, T }) => { const c: Cam = zoomNurs(T); const hx = 0, hy = 0;
   const L: Light[] = [{ X: -20, Y: -100, Z: 30, r: 340, k: 1.5 }, { X: -40, Y: -130, Z: 220, r: 330, k: .95 }, { X: 0, Y: -90, Z: -140, r: 280, k: .3 }]; // v18: только фонарь Беки
   const k = ease(t, .3, .55);
   return <AbsoluteFill><Frame2 bg="#000" id="tg"><g transform={`translate(${hx},${hy})`}><LandingSet c={c} L={L} t={t} />
@@ -243,7 +245,7 @@ export const TagFig2: React.FC<{ v: 'D' | 'E' | 'F' | 'G'; k?: number }> = ({ v,
     <path d="M-60,-95 L-80,95" stroke="#fff" strokeWidth={2} opacity={.5} /><path d="M-58,-95 L-78,95" stroke="#b8ae98" strokeWidth={1} opacity={.5} />
     {/* загнутый уголок */}<path d="M240,55 L200,95 L208,62Z" fill="url(#tgC)" /><path d="M240,55 L208,62 L200,95" fill="none" stroke="#a89e88" strokeWidth={1.5} />
     <GloveDoodle x={180} y={20} s={1.1} col={WHO_COL.alish} /><Tape x={-150} y={-95} r={-12} />
-    <FT mw={300} x={-205} y={-22} fontFamily="Unb" fontWeight={900} fontSize={44} fill={WHO_COL.alish} stroke="#7a1a12" strokeWidth={1.5}>НУРСУЛТАН</FT><rect x={-205} y={-8} width={110} height={6} fill="#1a1c22" />
+    <FT mw={300} x={-205} y={-22} fontFamily="Unb" fontWeight={900} fontSize={44} fill={WHO_COL.alish} stroke="#7a1a12" strokeWidth={1.5}>НҰРСҰЛТАН</FT><rect x={-205} y={-8} width={110} height={6} fill="#1a1c22" />
     <FT mw={300} x={-205} y={34} fontFamily="Int" fontWeight={700} fontSize={24} fill="#3a3a40">одноклассник Диаса · КБТУ</FT>
     <FT mw={300} x={-205} y={70} fontFamily="Int" fontWeight={900} fontSize={26} fill="#1a1c22">живёт в Калкамане.</FT></g>}
   {v === 'E' && <g>{/* E — боксёрский бинт: имя маркером на белой ленте, лента скручивается в рулончик */}

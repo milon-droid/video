@@ -9,7 +9,7 @@ import { AruAvatar } from './rig';
 
 // цвета по характеру (2026-12-15): Бека — оранжевый (шутник, огонь), Алихан — холодный голубой (ум, план), Диас — золото (звезда потока),
 // Нурсултан — красный (красный угол, боксёр), Аружан — розовый; рассказчик — янтарь. Акцент в субтитре — цветом говорящего.
-export const WHO_COL: Record<string, string> = { sum: '#f7b2d0', tom: '#f0e6d6', alikT: '#5ac8ff', gen: '#d8c8a8', neib: '#c8d8b0', dias: '#ffd84a', beka: '#ffa05a', alik: '#5ac8ff', anchor: '#d9e2ff', nar: '#e8d9b8', alish: '#ff6a5a', nurK: '#ff6a5a', nurP: '#ff6a5a', aru: '#f4a8c8', aruK: '#f4a8c8', diasK: '#ffd84a', timur: '#f0a8d8', teach: '#c8d8f0', man: '#c8c8c8' };
+export const WHO_COL: Record<string, string> = { sum: '#f7b2d0', tom: '#f0e6d6', alikT: '#5ac8ff', bekaT: '#ffa05a', diasT: '#ffd84a', gen: '#d8c8a8', neib: '#c8d8b0', dias: '#ffd84a', beka: '#ffa05a', alik: '#5ac8ff', anchor: '#d9e2ff', nar: '#e8d9b8', alish: '#ff6a5a', nurK: '#ff6a5a', nurP: '#ff6a5a', aru: '#f4a8c8', aruK: '#f4a8c8', diasK: '#ffd84a', timur: '#f0a8d8', teach: '#c8d8f0', man: '#c8c8c8' };
 const ACC = (who: string) => who === 'nar' ? '#ffc65a' : WHO_COL[who] || '#ffc65a';
 const SUBF = 'Rub', DISP = 'Unb', APP = 'Int';
 
@@ -46,7 +46,7 @@ export const Captions: React.FC<{ t: number; caps: any[]; top?: number; topBy?: 
   return (<div data-box="capwrap" data-name={String(top) + (plate ? 'p' : '')} style={{ position: 'absolute', left: 70, width: 940, top, transform: `translate(0,-50%) translateY(${(1 - fa) * 18}px)`, opacity: fa, textAlign: 'center' }}>
     {(!names || names(p.who)) && <div data-box="cap" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: small ? 8 : 14, padding: '6px 20px 6px 14px', borderRadius: 10, ...glass(col), color: col, fontFamily: DISP, fontWeight: 800, fontSize: small ? 20 : 24, letterSpacing: 2 }}><Corners col={col} sz={7} w={2} />
       <span style={{ width: 12, height: 12, borderRadius: 6, background: col, boxShadow: `0 0 10px ${col}` }} />{NAME[p.who]}</div>}
-    <div style={{ ...(plate ? { display: 'inline-block', background: 'rgba(6,8,14,.66)', borderRadius: 16, padding: '8px 22px 10px', boxShadow: '0 6px 24px rgba(0,0,0,.45)' } : {}), fontFamily: SUBF, fontWeight: 800, fontSize: small ? 44 : 58, lineHeight: 1.12, fontStyle: p.who === 'alikT' ? 'italic' : undefined, opacity: p.who === 'alikT' ? .92 : 1, color: '#fff', textShadow: '0 4px 0 rgba(0,0,0,.55), 0 0 18px rgba(0,0,0,.8)', WebkitTextStroke: '2px rgba(0,0,0,.65)', paintOrder: 'stroke fill' as any }}>
+    <div style={{ ...(plate ? { display: 'inline-block', background: 'rgba(6,8,14,.66)', borderRadius: 16, padding: '8px 22px 10px', boxShadow: '0 6px 24px rgba(0,0,0,.45)' } : {}), fontFamily: SUBF, fontWeight: 800, fontSize: small ? 44 : 58, lineHeight: 1.12, fontStyle: /T$/.test(p.who) ? 'italic' : undefined, opacity: /T$/.test(p.who) ? .92 : 1, color: '#fff', textShadow: '0 4px 0 rgba(0,0,0,.55), 0 0 18px rgba(0,0,0,.8)', WebkitTextStroke: '2px rgba(0,0,0,.65)', paintOrder: 'stroke fill' as any }}>
       {(p.words as Word[]).map((w, i) => { const k = out(win(t, w.t - .04, w.t + .08));
         return <span key={i} data-box="cap" style={{ display: 'inline-block', marginRight: 14, opacity: .28 + .72 * k, /* 2026-12-19 правки v2 §4.2.4: строка раскладывается один раз, слово только проявляется на своём месте — без подъёма и масштаба (было «прыгают») */ color: w.accent ? ACC(p.who) : '#fff', textShadow: w.accent ? `0 0 22px ${ACC(p.who)}99, 0 4px 0 rgba(0,0,0,.55)` : undefined }}>{w.text}</span>; })}
     </div>
