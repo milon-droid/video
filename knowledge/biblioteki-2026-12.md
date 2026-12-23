@@ -1,0 +1,54 @@
+# Библиотеки, сайты, инструменты (рисерч 2026-12-23, просьба автора)
+Только бесплатное. Версии, лицензии и даты npm-пакетов сняты из реестра npm 2026-12-23, сайты проверены: открываются (кроме помеченных).
+**Не установлено и не опробовано, если не сказано иное.** Лицензию ассета смотреть на странице самого ассета.
+Уже есть и не дублируем: Remotion, three, noise, motion-blur, transitions, GSAP, p5.brush, G'MIC, Blender, Qwen3-TTS, sfx-kit.
+
+## Сначала попробовать (по слабым местам сериала)
+| Что болит | Чем лечить | Лицензия | Где применим |
+|---|---|---|---|
+| Губы открываются только по громкости | **Rhubarb Lip Sync** — формы рта по звуку речи (есть режим без словаря, для русского) | MIT | все реплики |
+| Огонь и дым собраны из фигур | **webgl-fluid-enhanced 0.8.0** или Mantaflow внутри Blender → кадры с прозрачностью | MIT / GPL | взрыв и пожар с.3 |
+| Осколки, монеты, листья летят по формуле | **@dimforge/rapier2d-compat 0.21.0**, **matter-js 0.20.0** — физика; заранее посчитать и записать | Apache-2.0 / MIT | «золото», витрина, дерево |
+| Стыки сцен | **gl-transitions 3.9.0** — открытая коллекция переходов | MIT | склейки между городами |
+| Фигуры меняются рывком | **flubber 0.4.2** — плавно превращает одну форму в другую | MIT | кадры-рифмы (луна → циферблат) |
+| Контур везде одной толщины | **perfect-freehand 1.2.3** — линия с нажимом | MIT | лица, руки крупно |
+| Луна стоит где красиво | **astronomy-engine 2.1.19** — место Луны и звёзд над Алматы по дате | MIT | небо в серии одной ночи |
+| Цвета темнеют в грязь | **culori 4.0.2** — ровная темнота без потери цвета | MIT | ночная палитра |
+
+## Рисовка и линия
+roughjs 4.6.6 (MIT, эскизная линия) · rough-notation 0.5.1 и @remotion/rough-notation (MIT, обводки и подчёркивания) · paper 0.17.0 (MIT, работа с контурами) · svg-path-commander 2.4.4 (MIT) · svgo 4.1.0 (MIT, облегчить рисунки) · bezier-js 6.1.4 (MIT, рука и ткань по кривой) · zdog 1.1.3 (MIT, плоский рисунок с объёмом — близко к нашему) · polygon-clipping 0.15.7, polybooljs 1.2.2, martinez 0.9.1 (MIT, вырезать тень или свет по форме) · clipper-lib 6.4.2 (BSL, обводка наружу) · opentype.js 2.0.2 (MIT, буквы как рисунок).
+
+## Свет, картинка, эффекты
+postprocessing 6.39.6 (Zlib) и @react-three/postprocessing 3.2.2 (MIT) — свечение, глубина резкости в 3D · pixi.js 8.24.0 + pixi-filters 6.1.5 (MIT) — фильтры для рисунков · three-custom-shader-material 6.4.0 (MIT) — рисованный свет на 3D · meshline 3.3.1 (MIT) — толстый контур в 3D · @react-three/drei 10.7.9 (MIT) — готовые части сцен · simplex-noise 4.0.3 (MIT) — туман, дрожь камеры.
+С лицензией Remotion (частным лицам бесплатно): @remotion/effects, @remotion/light-leaks, @remotion/starburst, @remotion/lottie. Версия пакета должна совпадать с нашей 4.0.541.
+
+## Частицы и физика
+three.quarks 0.18.0 (MIT, 3D-искры и пепел) · @pixi/particle-emitter 5.0.10 (MIT) · tsparticles 4.6.0 (MIT) · proton-engine 7.1.5 (MIT) · planck 1.5.1 (MIT) · @dimforge/rapier3d-compat 0.21.0 (Apache-2.0) · poisson-disk-sampling 2.3.1 (MIT, разбросать деревья и осколки без кучек) · d3-delaunay 6.0.6 (ISC, рисунок разбитого стекла).
+
+## Движение
+animejs 5.1.0 (MIT) · motion 15.0.3 (MIT) · popmotion 11.0.5 (MIT, пружины) · @theatre/core 0.7.2 (Apache-2.0, ключи на шкале) · maath 0.10.8 (MIT) · @remotion/paths, @remotion/shapes, @remotion/animation-utils, @remotion/layout-utils (MIT).
+
+## Карта и реальные места
+maplibre-gl 6.23.1 (BSD) · @turf/turf 7.5.1 (MIT, расстояния: 3 км до стадиона) · osmtogeojson 3.0.0-beta.5 (MIT) · suncalc 2.1.4 (лицензия в реестре не указана — проверить). Сайты: overpass-turbo.eu (дома и дороги с карты), openstreetmap.org, mapillary.com (фото улиц), osmbuildings.org, opentopography.org (рельеф гор), 2gis.kz (вход, вывески, этажность; только смотреть), stellarium-web.org (небо по месту и часу), timeanddate.com.
+
+## Звук
+tone 15.1.22 (MIT) · @remotion/sfx, @remotion/media-utils (MIT). Записи: bigsoundbank.com (CC0; сайт не пускает автоматические запросы), kenney.nl (CC0), opengameart.org (у каждого файла своя), nasa.gov/historical-sounds (переговоры и старты — для Байқоңыр), archive.org (своя у каждого файла), freesound.org (руками: поиск для программ закрыт; нам — с пометкой CC0), sonniss.com GDC (руками: крупные наборы, оплату и указание автора не просят, обучать на них ИИ нельзя), tabletopaudio.com (условия проверить), mixkit.co (своя лицензия).
+Музыка: incompetech.com (Kevin MacLeod, CC BY 4.0, уже берём), freemusicarchive.org (своя у трека), scottbuckley.com.au (CC BY — проверить у трека). **BBC Sound Effects не брать:** бесплатно только для личного и учебного.
+
+## Кадры из фильмов (смотреть, не вставлять)
+film-grab.com и shot.cafe (уже в работе) · evanerichards.com (подборки по операторам) · screenmusings.org · moviestillsdb.com · caps.pictures · animationscreencaps.com (мультфильмы: как решают ночь) · artofthetitle.com (заставки) · sakugabooru.com (движение) · stillslab.com (поиск похожего кадра по своей картинке; бесплатная часть) · flim.ai (аккаунт) · eyecannndy.com (приёмы камеры; только руками) · frameset.app (условия проверить).
+Учёба: everyframeapainting.tumblr.com, studiobinder.com/blog, nofilmschool.com. Сценарии: scriptslug.com, imsdb.com.
+
+## Позы и руки
+setpose.com и justsketch.me (поставить куклу в позу), line-of-action.com, quickposes.com, posemaniacs.com.
+
+## 3D, материалы, шрифты, цвет
+polyhaven.com и ambientcg.com (CC0), quaternius.com (CC0, модели), kenney.nl (CC0), poly.pizza (своя у модели), 3dtextures.me, cgbookcase.com, blenderkit.com (бесплатная часть), sketchfab.com (своя у модели).
+fonts.google.com (OFL; проверять Ә Ғ Қ Ң Ө Ұ Ү І), fontshare.com, velvetyne.fr. oklch.com, colorhunt.co, colorpalettes.net. easings.net, cubic-bezier.com.
+Шейдеры: thebookofshaders.com, iquilezles.org, godotshaders.com, gl-transitions.com, shadertoy.com (код без пометки — нельзя брать в заработок).
+
+## Программы
+Tahoma2D (покадровая и перекладка, есть губы под звук), Synfig (кости), Pencil2D, Grease Pencil в Blender (рисунок в 3D-пространстве — кандидат для пролёта камерой), Rigby2D и Stretchy Studio (кости и сетка из PSD; новые, проверить). OpenToonz автор уже отклонил.
+
+## Не брать
+lygia (лицензия Prosperity: заработок ограничен) · soundtouchjs (LGPL, выгоды нет) · старые theatre и turf (заменены на @theatre/core и @turf/turf) · всё из списка отклонённого в `toolbox.md`.

@@ -67,7 +67,7 @@ export const SPEC = [
   ['truth', 7.4, [['e1', .5], ['e2', AF('e1', .35)], ['e3', AF('e2', .3)]], [[0, 'wind', .15, { dur: 8 }]], { ...DEAD, capTop: 1560 }],
   ['flee', 2.4, [['cr3', .75]], [[0, 'coins', .5], [.25, 'run', .9, { dur: 2.1 }]], DEAD],
   ['left', 3.6, [['n5', .7]], [[0, 'wind', .3, { dur: 3.8 }], [.3, 'coinSoft', .6]], { ...DEAD, capTop: 1590 }],
-  ['part', 6.4, [['p1', .3], ['p2', AF('p1', .3)]], [[0, 'fireFar', .25, { dur: 7 }], [0, 'wind', .2, { dur: 7 }], [5.2, 'steps1', .5, { dur: 1.4 }]], DEAD],
+  ['part', 6.4, [['p1', .3], ['p2', AF('p1', .3)]], [[0, 'fireFar', .25, { dur: 7 }], [0, 'wind', .2, { dur: 7 }], [5.2, 'steps1', .5, { dur: 1.4 }]], { ...DEAD, capTop: 1600 }],
   ['aerial', 5.0, [['n6', .5]], [[0, 'wind', .5, { dur: 5.4 }], [0, 'fireFar', .5, { dur: 5.4 }]], { ...DEAD, capTop: 1590 }],
   ['osk', 4.4, [['n7', .5]], [[3.2, 'lightsOff', .7]], { ...DEAD, capTop: 1590 }],
   ['cta', 6.0, [], [[0, 'wind', .3, { dur: 6 }], ...[1.0, 1.7, 2.4].flatMap(a => [[a, 'impact-light-soft', .5], [a, 'foley-fabric-slide', .4]]), [3.2, 'pop-large-in', .3]], DEAD],
