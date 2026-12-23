@@ -3,6 +3,7 @@ import sys,os,glob,numpy as np,cv2
 R,S,O=sys.argv[1:4]; F=sys.argv[4:] or [os.path.basename(x)[:-4] for x in sorted(glob.glob(R+'/s*.png'))]; os.makedirs(O,exist_ok=True)
 G=dict(gain=1.12,con=1.12,sat=1.10,bloom=.30,haze=.05,vig=.42); P={ # центр лучей (доли кадра), радиус, сила
  's10_truck':dict(rays=[(.445,.545,.42,.13),(.755,.545,.42,.13)],haze=.04,gain=1.1,con=1.2),'s09_promise':dict(rays=[(.55,.56,.35,.20)],haze=.08,gain=1.05,con=1.2),'s01_city':dict(bloom=.2,gain=1.3,haze=.03),'s06_wide':dict(gain=1.3,haze=.07),
+ 's01':dict(gain=1.35,haze=.06),'s02':dict(gain=1.35),'s03':dict(gain=1.15),'s04':dict(gain=1.35,haze=.06),'s05':dict(gain=1.02,con=1.2),'s06':dict(gain=1.02,con=1.2),'s07':dict(gain=1.35,haze=.06),'s08':dict(gain=1.4,haze=.05), # пролёт 3D (polet3d)
  's11_cab':dict(gain=1.35),'s04_dias':dict(gain=1.25,haze=0),'s05_jam':dict(gain=1.15,haze=.07,bloom=.4),'s02_brake':dict(gain=1.3),'s03_driver':dict(gain=1.15),'s13_pov':dict(gain=1.15),'s12_knows':dict(con=1.18,haze=.04),'s08_faces':dict(con=1.18),'s07_girl':dict(con=1.15,haze=.03)}
 ray=cv2.imread(S+'/rays.png').astype(np.float32)/255; hz=cv2.imread(S+'/haze.png',0).astype(np.float32)/255
 for n in F:

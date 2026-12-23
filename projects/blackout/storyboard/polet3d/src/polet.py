@@ -78,7 +78,7 @@ def key(p,face,e=70,rim=150,side=1): # свет встречных фар на �
 def p1(): world_(); cars(); signal(); cam((.7,-10.2,5.0),(-.35,12,3.9),27,(-1.4,-3.3,6),7); return dict(exposure=.7)
 def p2(): world_(); cars(); lamp('AREA',(1,12.5,4),(-3,9,1),60,COLD,3); key((-3.45,9.75,1.12),(.2,1,0),40,90); cam((-2.2,13.6,1.6),(-3.42,9.2,1.02),46,(-3.3,9.6,1.1),3.2,.05); return dict(exposure=.35)
 def p3(): world_(); cars(); key((-3.45,9.75,1.12),(.3,1,0),80,120); cam((-2.62,11.72,1.22),(-3.47,9.62,1.06),54,(-3.4,9.85,1.12),2.8,.03); return CO
-def p4(): world_(); cars(); lamp('AREA',(1.6,8.2,3.2),(1.6,12,1),45,COLD,2.5); key((.12,14.4,1.12),(1,-.45,0),60,90); key((2.65,10.5,1.12),(-1,-.25,0),40,60); cam((1.62,8.35,1.38),(1.42,14.2,1.10),25,(.1,14.2,1.1),4.,-.03); return dict(exposure=.35)
+def p4(): world_(); cars(); lamp('AREA',(1.6,8.2,3.2),(1.6,12,1),45,COLD,2.5); key((.12,14.4,1.12),(1,-.45,0),60,90); key((2.65,10.5,1.12),(-1,-.25,0),40,60); cam((1.75,10.7,1.34),(.55,14.6,1.06),29,(.1,14.2,1.1),4.,-.03); return dict(exposure=.35)
 def p5(): world_(); cars(); key((.14,14.36,1.12),(1,-.25,0),70,120,-1); cam((2.0,13.42,1.22),(.06,14.34,1.06),54,(.2,14.3,1.12),2.8,-.03); return CO
 def p6(): world_(); cars(); key((2.66,10.55,1.12),(-1,.2,0),75,120); cam((.78,11.55,1.20),(2.75,10.56,1.06),54,(2.6,10.55,1.12),2.8,.03); return CO
 def p7(): world_(); cars(); key((2.66,10.55,1.12),(-1,.3,0),30,60); lamp('AREA',(-2,2,6),(1,11,1),260,COLD,4); cam((.7,3.9,3.3),(1.7,13.5,.95),30,(2.4,10,1),5.6,.02); return dict(exposure=.45)
@@ -87,4 +87,7 @@ def p8():
     for n,x,y in(('alik_sw',-2.9,.9),('beka_sw',-1.35,-.6),('dias_sw',.15,.1),('alish_sw',1.6,1.0)): hero(n,x,y,rot=0.)
     t=sedan(1.45,-6.2,math.pi,front=1.3,tail=1.3,taxi=True,beam=700); lamp('AREA',(-3,-6,4.5),(-.6,.5,1),420,(.8,.88,1.),2.); lamp('SPOT',(2.2,-4.4,.9),(-.8,.5,1.),520,WARM,.1,46,.8); cam((-.1,-12.4,4.3),(-.1,4,1.45),34,(0,0,1),5.6); return dict(exposure=.4)
 if __name__=='__main__':
-    a=sys.argv[sys.argv.index('--')+1:]; reset(); kw=globals()['p'+a[0]](); render(a[1],int(a[2]) if len(a)>2 else 30,int(a[3]) if len(a)>3 else 24,**kw)
+    a=sys.argv[sys.argv.index('--')+1:]; reset(); kw=globals()['p'+a[0]]()
+    for o in bpy.context.scene.objects: # лампы-панели не отражаются в лужах белым ромбом
+        if o.type=='LIGHT' and o.data.type=='AREA': o.visible_glossy=False
+    render(a[1],int(a[2]) if len(a)>2 else 30,int(a[3]) if len(a)>3 else 24,**kw)
