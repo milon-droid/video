@@ -8,7 +8,7 @@ import { ease, lerp, clamp, hash, Cam, P, runRig } from '../kit';
 import { Shot, Blur, vo } from './v24';
 import { Defs, Glow, Night } from './p4v42';
 import { F04, F06, F07, F09, F10, F11, Lights, IMP } from './p4v45';
-import { Item } from './persp'; import { car3 } from './ulica';
+import { Item } from './persp'; import { nazCars, nazTaxi } from './ulica';
 import { Ridge, Head26 } from './naz'; import { RW } from './real';
 import { NightSky } from './moon';
 
@@ -17,7 +17,7 @@ const paint = (ex: (Item | null)[]) => (ex.filter(Boolean) as Item[]).sort((a, b
 // бег поперёк улицы: корпус в наклоне по ходу, взгляд вперёд по ходу
 const side = (c: Cam, w: Who, X: number, Z: number, t: number, T: number, ph: number, o: any = {}): Item => { const [x, y, k] = P(c)(X, 0, Z), s = k * 175 / 1130, { sp = 2.9, ...q } = o; const R = runRig(t, sp, ph, 1);
   return { z: Z, el: <g key={w}><ellipse data-shadow="1" cx={x} cy={y} rx={190 * s} ry={22 * s} fill="#000" opacity={.5} /><Person who={w} x={x} y={y - 1000 * s} s={s} t={t + w.length} rig={R.rig} arms={R.arms} hx={.85} look={[.8, .05]} L={{ dark: .2 }} rimId="lW" seed={w.length} expr="worried" talk={tk(w, T)} {...q} /></g> }; };
-const HERO: [Who, number, number, number, any][] = [['alish', 330, 40, .2, { expr: 'focus' }], ['alik', 110, -50, 0, {}], ['dias', -110, 50, .8, {}], ['beka', -330, -20, .45, { expr: 'tense' }]];
+const HERO: [Who, number, number, number, any][] = [['alish', 330, 40, .2, { expr: 'focus' }], ['dias', 110, -50, 0, {}], ['beka', -110, 50, .8, { expr: 'tense' }], ['alik', -330, -20, .45, {}]] /* порядок — как в кадрах с такси (kino12 ORD) */;
 
 // 1а. Мёртвый светофор во весь кадр: табло не считает, качается на ветру; 1б. перекрёсток сверху — затор, никто никому не уступает
 export const ST_CUT = 1.9; // крупно — ровно под слова «ни одного светофора»
@@ -27,22 +27,22 @@ const Dead: React.FC<{ t: number }> = ({ t }) => { const p = clamp(t / ST_CUT), 
     <g transform={`translate(390,478) rotate(${8.6 + sw}) scale(2.75)`}><Head26 id="s47h" gl={.75} /></g></g>
     <Glow id="s47m" x={850} y={300} r={760} c={MOON} o={.28} /><Glow id="s47w" x={420} y={1650} r={760} c={WARM} o={.4} /></g></Shot>; };
 // настоящий угол Назарбаева × Толе би: машины встали поперёк прямо на перекрёстке (метры, север вверх)
-const jam9 = (g: any) => ([[-6.6, -2.6, 88, '#d8dce4', 0], [-1.6, 2.6, 176, '#8a2028', 0], [2.6, -1.8, 12, '#3a5a8a', 1], [6.8, 3.4, 262, '#e4e4e8', 0], [-7.6, 6.6, 118, '#2a3444', 1], [4.2, 9, 200, '#b8bcc4', 0], [-3.6, 10.4, 160, '#54606e', 0]] as [number, number, number, string, number][]).map(([x, z, y, k, q]) => car3(g, x, z, y, k, { on: true, suv: !!q }));
-const Jam: React.FC<{ t: number; T: number; p: number }> = ({ t, T, p }) => { const c: Cam = { x: lerp(-70, 30, p), y: lerp(-560, -470, p), z: lerp(1620, 1860, p), f: 1150, cx: 540, cy: 780 }; const ex: (Item | null)[] = []; const r = hash;
+const jam9 = nazCars, jamT = (g: any) => [...nazCars(g), nazTaxi(g)]; // одни и те же машины во всех кадрах перехода
+const Jam: React.FC<{ t: number; T: number; p: number }> = ({ t, T, p }) => { const c: Cam = { x: lerp(-240, -170, p), y: lerp(-560, -470, p), z: lerp(1620, 1860, p), f: 1150, cx: 540, cy: 780 }; const ex: (Item | null)[] = []; const r = hash;
   // затор в самом перекрёстке: машины встали под углами, поперечный поток упёрся в продольный
-  HERO.forEach(([w, X, dz, ph, o]) => ex.push(side(c, w, X * .72 + lerp(-420, 60, p), 2740 + dz, t, T, ph, { sp: 2.3, ...o })));
+  HERO.forEach(([w, X, dz, ph, o]) => ex.push(side(c, w, X * .72 + lerp(-620, -300, p), 2740 + dz, t, T, ph, { sp: 2.3, ...o })));
   return <Shot t={t} id="s47b" hh={5}><Defs /><Lights /><RW loc="naz" c={c} t={t} extra={ex} zebra={[2560, 2960]} moon={[860, 230]} it={jam9} />
     <Night id="s47n" x={540} y={1000} r={1350} o={.42} />{[[330, 900, WARM], [700, 960, RED], [540, 800, WARM]].map(([x, y, k], i) => <Glow key={i} id={'s47g' + i} x={x as number} y={y as number} r={420} c={k as string} o={.38} />)}</Shot>; };
 export const City47: React.FC<ShotP> = ({ t, T, dur }) => t < ST_CUT ? <Dead t={t} /> : <Jam t={t} T={T} p={(t - ST_CUT) / (dur - ST_CUT)} />;
 
 // 2. ПРОБКА: 2+2 до самых гор; наши перебегают на другую сторону между бамперами (кинореф: «Ла-Ла Ленд» — ряды до горизонта; «Война миров» — силуэты в свете фар, камера у земли)
-const JamWide: React.FC<{ t: number; T: number; p: number }> = ({ t, T, p }) => { const c: Cam = { x: lerp(-120, 60, p), y: lerp(-520, -330, p), z: lerp(760, 900, p), f: 1200, cx: 540, cy: 800 }; const ex: (Item | null)[] = []; const r = hash;
-  HERO.forEach(([w, X, dz, ph, o]) => ex.push(side(c, w, X + lerp(-620, 260, p), 1700 + dz, t, T, ph, o)));
-  return <Shot t={t} id="j47a" hh={6}><Defs /><Lights /><RW loc="naz" c={c} t={t} extra={ex} zebra={[1500, 1900]} moon={[860, 220]} it={jam9} /><Night id="j47n" x={540} y={1000} r={1350} o={.5} /><Glow id="j47h" x={400} y={700} r={430} c={WARM} o={.6} /><Glow id="j47g" x={690} y={710} r={380} c={RED} o={.5} /></Shot>; };
-const JamLow: React.FC<{ t: number; T: number; p: number }> = ({ t, T, p }) => { const c: Cam = { x: lerp(-190, 150, p), y: -86, z: 1010, f: 1420, cx: 540, cy: 1130 }; const ex: (Item | null)[] = []; const r = hash;
-  HERO.forEach(([w, X, dz, ph, o]) => ex.push(side(c, w, X * .58 + lerp(-290, 300, p), 1640 + dz, t, T, ph, o)));
+const JamWide: React.FC<{ t: number; T: number; p: number }> = ({ t, T, p }) => { const c: Cam = { x: lerp(0, 190, p), y: lerp(-520, -330, p), z: lerp(760, 900, p), f: 1200, cx: 540, cy: 800 }; const ex: (Item | null)[] = []; const r = hash;
+  HERO.forEach(([w, X, dz, ph, o]) => ex.push(side(c, w, X * .8 + lerp(-60, 330, p), 1700 + dz, t, T, ph, o)));
+  return <Shot t={t} id="j47a" hh={6}><Defs /><Lights /><RW loc="naz" c={c} t={t} extra={ex} zebra={[1500, 1900]} moon={[860, 220]} it={jamT} /><Night id="j47n" x={540} y={1000} r={1350} o={.5} /><Glow id="j47h" x={400} y={700} r={430} c={WARM} o={.6} /><Glow id="j47g" x={690} y={710} r={380} c={RED} o={.5} /></Shot>; };
+const JamLow: React.FC<{ t: number; T: number; p: number }> = ({ t, T, p }) => { const c: Cam = { x: lerp(250, 430, p), y: -86, z: 1262, f: 860, /* у самого бампера такси, чтобы не стоять внутри него */ cx: 540, cy: 1130 }; const ex: (Item | null)[] = []; const r = hash;
+  HERO.forEach(([w, X, dz, ph, o]) => ex.push(side(c, w, X * .58 + lerp(280, 520, p), 1640 + dz, t, T, ph, o)));
   // v55: размытый бампер у объектива убран — читался как недогруженное здание
-  return <Shot t={t} id="j47b" hh={9} sh={[Math.sin(t * 23) * 5, Math.cos(t * 19) * 7]}><Defs /><Lights /><RW loc="naz" c={c} t={t} extra={ex} zebra={[1500, 1900]} moon={[840, 260]} it={jam9} /><Night id="j47m" x={520} y={1080} r={1250} o={.55} />
+  return <Shot t={t} id="j47b" hh={9} sh={[Math.sin(t * 23) * 5, Math.cos(t * 19) * 7]}><Defs /><Lights /><RW loc="naz" c={c} t={t} extra={ex} zebra={[1500, 1900]} moon={[840, 260]} it={jamT} /><Night id="j47m" x={520} y={1080} r={1250} o={.55} />
 </Shot>; };
 export const Taxi47: React.FC<ShotP> = ({ t, T, dur }) => { const h1 = vo('hk1', T, t) - .15, m = h1 + (dur - h1) * .48; if (t < h1) return <F04 t={t} T={T} p={t / h1} />;
   return t < m ? <JamWide t={t} T={T} p={(t - h1) / (m - h1)} /> : <JamLow t={t} T={T} p={(t - m) / (dur - m)} />; };

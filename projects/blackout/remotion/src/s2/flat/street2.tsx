@@ -87,7 +87,7 @@ export const CarS: React.FC<{ kind?: string; col: string; lights?: number; brake
 export const Car2: React.FC<{ x: number; y: number; s?: number; dir?: 1 | -1; col?: string; kind?: Kind; lights?: number; brake?: number; t: number; driver?: Who; beam?: number; talk?: boolean; dlook?: [number, number]; hazard?: boolean; dark?: number }> =
   ({ x, y, s = 1, dir = 1, col = '#e8e8ec', kind = 'camry', lights = 1, brake = 0, t, driver, beam = 1, talk, dlook, hazard, dark = .25 }) => { const B = BODY[kind] || BODY.camry; const wr = B.r ?? 42;
   const front = kind === 'van' ? 254 : 246; const hz = hazard && Math.sin(t * 9) > 0;
-  if (!driver && !['van', 'police', 'pickup', 'marsh'].includes(kind)) return <g transform={`translate(${x},${y}) scale(${s * dir},${s})`}><Foot n="car" x={0} y={0} />{lights > 0 && beam > 0 && <path d={`M${front},-84 L1150,-230 L1150,90 L${front},-54Z`} fill="url(#fBeamR)" opacity={lights * beam * .9} />}<CarS kind={kind} col={col} lights={hazard && !hz ? .5 : lights} brake={brake} /></g>;
+  if (!driver && !['police', 'marsh'].includes(kind)) return <g transform={`translate(${x},${y}) scale(${s * dir},${s})`}><Foot n="car" x={0} y={0} />{lights > 0 && beam > 0 && <path d={`M${front},-84 L1150,-230 L1150,90 L${front},-54Z`} fill="url(#fBeamR)" opacity={lights * beam * .9} />}<CarS kind={kind} col={col} lights={hazard && !hz ? .5 : lights} brake={brake} /></g>;
   return <g transform={`translate(${x},${y}) scale(${s * dir},${s})`}><Foot n="car" x={0} y={0} />
     {lights > 0 && beam > 0 && <path d={`M${front},-84 L1150,-230 L1150,90 L${front},-54Z`} fill="url(#fBeamR)" opacity={lights * beam * .9} />}
     <ellipse cx={0} cy={6} rx={262} ry={16} fill="#000" opacity={.6} />

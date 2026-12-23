@@ -33,9 +33,11 @@ export type Car2Spec = { x0: number; v: number; lane: number; kind?: Kind; col?:
 export const mkFlow = (n: number, seed: number, lanes: number[], span: [number, number], vmax = 20): Car2Spec[] => Array.from({ length: n }, (_, i) => { const lane = lanes[i % lanes.length]; const j = Math.floor(i / lanes.length);
   return { x0: span[0] + j * (span[1] - span[0]) / Math.ceil(n / lanes.length) + hash(i + seed) * 90, v: (hash(i * 3 + seed) - .3) * vmax, lane, kind: CARKIND[(i * 7 + seed) % CARKIND.length], col: CARCOL[(i * 5 + seed) % CARCOL.length], hz: hash(i + seed * 2) > .7 }; });
 const FLOW1 = mkFlow(14, 3, [1, 2, 4, 5], [-500, 1500], 26);
+/** v56: время улицы Абая — общее для всех её кадров (ставит S2.tsx), машины не прыгают на склейках; скорость одна на ряд */
+export const ROADT: { v: number | null } = { v: null };
 export const RoadLayer2: React.FC<{ t: number; cam: Cam2; cars: Car2Spec[]; bus?: React.ReactNode; zebra?: [number, number] }> = ({ t, cam, cars, bus, zebra }) => { const ly = (u: number) => ABAY.road0 + laneY(u) * (ABAY.road1 - ABAY.road0);
   const L = [...cars].sort((a, b) => a.lane - b.lane); const far = L.filter(c => c.lane < 4), near = L.filter(c => c.lane >= 4);
-  const draw = (c: Car2Spec, i: number) => { const dir = c.lane < 3 ? -1 : 1; return <Car2 key={i + '-' + c.lane} x={c.x0 + c.v * t * dir} y={ly((c.lane + .85) / 6)} s={.4 + c.lane * .05} dir={dir as any} col={c.col} kind={c.kind} t={t} brake={1} beam={.5} hazard={c.hz} dark={.2} />; };
+  const draw = (c: Car2Spec, i: number) => { const dir = c.lane < 3 ? -1 : 1; return <Car2 key={i + '-' + c.lane} x={c.x0 + (ROADT.v === null ? c.v * t : [6, 9, 7, 8, 5, 7][c.lane] * ROADT.v) * dir} y={ly((c.lane + .85) / 6)} s={.4 + c.lane * .05} dir={dir as any} col={c.col} kind={c.kind} t={t} brake={1} beam={.5} hazard={c.hz} dark={.2} />; };
   return <Layer cam={cam} p={.7}><Curb y={ABAY.road0 - 20} /><Road y0={ABAY.road0} y1={ABAY.road1} lanes={3} median zebra={zebra} />
     {far.map(draw)}{bus}{near.map(draw)}</Layer>; };
 

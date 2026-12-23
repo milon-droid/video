@@ -98,11 +98,11 @@ export const Case02: React.FC<ShotP> = ({ t, dur }) => {
 
 // 2026-12-17 (разбор 2, §3.2): ХУК-флешфорвард 0–1,8 с — четверо и девочка в фарах КамАЗа (взгляд из кабины), 20:42,
 // свет нарастает → вспышка → «37 МИНУТ НАЗАД» штампом на чёрном → рекап
-export const Hook: React.FC<ShotP> = ({ t, T }) => { const w = ease(t, .7, 1.15); const txt = t > 1.2;
+export const Hook: React.FC<ShotP> = ({ t, T }) => { const w = ease(t, .7, 1.15); const txt = t > 1.5;
   return <AbsoluteFill style={{ background: '#000' }}>
-    {!txt && <Hook52 t={t} T={T} dur={1.2} />}
-    {!txt && <AbsoluteFill style={{ background: '#fffdf4', opacity: ease(t, 1.0, 1.2) }} />}
-    {txt && <Q01 k={clamp((t - 1.2) / 1.6)} />}
+    {!txt && <Hook52 t={t} T={T} dur={1.5} />}
+    {!txt && <AbsoluteFill style={{ background: '#fffdf4', opacity: ease(t, 1.32, 1.5) }} />}
+    {txt && <Q01 k={clamp((t - 1.5) / 1.3)} />}
   </AbsoluteFill>; };
 
 // v50 (2026-12-23, автор: «СТА бумажно, шаблонно, нет идеи»): погасший город, ответы зрителей зажигают окна — А, Б, В. В конце — темнота и две фары (петля в хук)

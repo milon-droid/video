@@ -1,7 +1,7 @@
 // с.2 ч.4 v45 (2026-12-22) — раскадровка: кадры, отмеченные автором в 3D/тушевой версиях, в НАШЕМ стиле (тот же риг, та же улица W3).
 // Меняются камера, расстановка и свет, рисовка прежняя. lit=0 — тот же кадр без источников света (для сравнения «было/стало»).
 import React from 'react';
-import { RW } from './real';
+import { RW, NazBg } from './real';
 import { Person, Who } from '../../s1/rig';
 import { lerp, clamp, hash, P, Cam, InWorld, ease } from '../kit';
 import { tk } from '../common2';
@@ -80,7 +80,7 @@ export const F02: React.FC<FP> = ({ lit = 1, t = T0, T = -1, p = 1 }) => { const
 // 3. ВОДИТЕЛЬ: машина в масштабе человека (S=3.7: кузов 145 см к плечам водителя), стекло опущено, он высунулся по грудь
 export const F03: React.FC<FP> = ({ lit = 1, t = T0, T = -1, p = .5 }) => { const S = 3.75, X = -40, Y = 1990; const sill = Y - 243 * S;
   const OPEN = 'M22,-332 L66,-333 L168,-321 L262,-246 L22,-243Z';
-  return <Shot t={t} id="b3" hh={T < 0 ? 0 : 3}><Defs /><Lights /><g transform="translate(540,960) rotate(2.5) scale(1.06) translate(-540,-960)"><Blur b={6}><g transform="translate(0,-120)"><TxBack t={t} cam={{ x: 60, z: 1.35, y: 60 } as any} /></g></Blur>
+  return <Shot t={t} id="b3" hh={T < 0 ? 0 : 3}><Defs /><Lights /><g transform="translate(540,960) rotate(2.5) scale(1.06) translate(-540,-960)"><Blur b={6}><g transform="translate(0,-120)"><NazBg t={t} id="b3bg" v={{ x: -1.6, y: 1.5, z: -17, yaw: 42, f: 1050, cx: 540, cy: 960 }} /></g></Blur>
     <Night id="b3n" x={620} y={760} r={1150} o={lit ? .66 : .3} />
     <TaxiSedan x={X} y={Y} s={S} t={t} sign={false} /><Sign x={X + 250} y={Y - 341 * S} s={2.1} />
     <g transform={`translate(${X},${Y}) scale(${S})`}><rect x={-76} y={-392} width={0} height={0} />
@@ -113,7 +113,7 @@ export const F04: React.FC<FP> = ({ lit = 1, t = T0, T = -1, p = .5 }) => { cons
     {/* потолок и его швы — сходятся туда же, куда дверь */}<path d={`M-60,-60 L1140,-60 L1140,${at(70, -122, 190).y} L${at(-66, -122, 190).x},${at(-66, -122, 190).y} L-60,${at(-70, -120, 60).y}Z`} fill="url(#b4c)" />{[-40, 0].map(X => <g key={X}>{ln([X, -122, 78], [X, -122, 190], 4, '#3a4054', .7)}</g>)}
     {(() => { const m = at(-46, -121, 128); return <g transform={`translate(${m.x},${m.y - 26})`}><path d="M-86,-20 L92,-26 L104,14 L-92,20Z" fill="#1a1d28" stroke="#3a4054" strokeWidth={4} strokeLinejoin="round" /><path d="M-62,-9 L68,-13 L76,6 L-66,10Z" fill="#4a5064" /></g>; })()}
     {/* заднее стекло: пробка позади */}<path d={q([-66, -76, 196], [70, -76, 196], [70, -122, 190], [-66, -122, 190])} fill="#1a1d28" /><g clipPath="url(#b4r)"><rect x={400} y={300} width={800} height={700} fill="#0f1730" />{Array.from({ length: 10 }, (_, i) => { const m = at(-60 + (i % 5) * 38 + (i > 4 ? 16 : 0), i > 4 ? -94 : -86, 260 + (i > 4 ? 120 : 0)); return <g key={i} style={{ filter: 'blur(4px)' }}><rect x={m.x - 60 * m.s} y={m.y - 40 * m.s} width={120 * m.s} height={74 * m.s} rx={12} fill={['#4a5270', '#6a7084', '#39405a'][i % 3]} />{!!lit && [-1, 1].map(d => <Glow key={d} id={'b4h' + i + (d + 1)} x={m.x + d * 42 * m.s} y={m.y} r={56 * m.s} c="#ffe6b4" o={.85} />)}</g>; })}</g><path d={RWN} fill="none" stroke="#07080d" strokeWidth={16} strokeLinejoin="round" />
-    {/* улица и Диас за окном */}<g clipPath="url(#b4w)"><rect x={-60} y={300} width={700} height={900} fill="#0c1224" /><Blur b={8}><g transform="translate(-200,-300)"><TxBack t={t} cam={{ x: 160, z: 1.2, y: 80 } as any} /></g></Blur><rect x={-100} y={300} width={760} height={900} fill="#04060d" opacity={lit ? .5 : .2} />
+    {/* улица и Диас за окном */}<g clipPath="url(#b4w)"><rect x={-60} y={300} width={700} height={900} fill="#0c1224" /><Blur b={8}><g transform="translate(-200,-300)"><NazBg t={t} id="b4bg" v={{ x: 1, y: 1.2, z: -17, yaw: -42, f: 900, cx: 500, cy: 1040 }} /></g></Blur><rect x={-100} y={300} width={760} height={900} fill="#04060d" opacity={lit ? .5 : .2} />
       <g transform={`rotate(${lerp(2, 7, go)} ${di.x} ${di.y + 500})`}>{duo('dias', { x: di.x + lerp(-90, 0, go), y: di.y, s: di.s, expr: T >= 0 && t > 1.15 ? 'sad' : 'worried', talk: T < 0 || tk('dias', T), look: [.75, .1], hx: .4, seed: 3, dir: [.8, .5] }, 'b')}</g></g>
     {/* дверь: рамка, стойка, обшивка — одна плоскость x=−70 */}<path d={q([-70, -73, 163], [-70, -73, 184], [-70, -124, 180], [-70, -117, 154])} fill="#1c202d" stroke="#0b0d14" strokeWidth={5} strokeLinejoin="round" /><path d={q([-70, -118, 44], [-70, -117, 154], [-70, -124, 180], [-70, -124, 44])} fill="#191d29" />
     <path d={q([-70, -77, 44], [-70, -76, 162], [-70, -73, 163], [-70, -73, 44])} fill="#a9c4e6" opacity={.4} /><path d={WIN} fill="none" stroke="#07080d" strokeWidth={24} strokeLinejoin="round" />{ln([-70, -77, 44], [-70, -76, 161], 4, '#dbe8fa', .8)}

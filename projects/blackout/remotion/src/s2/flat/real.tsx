@@ -6,7 +6,7 @@
 import React from 'react';
 import { Cam } from '../kit';
 import { mk, wall, nite, GG, V, ArasanRound, Arasan, Karagach } from './zdania';
-import { City, It, car3, sub, plate } from './ulica';
+import { City, It, car3, sub, plate, nazCars, nazTaxi } from './ulica';
 import { NightSky } from './moon';
 import { Item } from './persp';
 
@@ -34,3 +34,6 @@ export const RW: React.FC<RP> = ({ loc, c, t, extra = [], it, zebra = [3600, 400
     ...([[134.6, 397, 180, '#3a5a8a', 0], [134.5, 404, 180, '#d8dce4', 1], [134.7, 418, 180, '#8a2028', 0], [134.6, 432, 180, '#54606e', 1], [140.3, 414, 180, '#b8bcc4', 0], [140.2, 428, 180, '#2a3444', 1], [134.7, 366, 180, '#8a2028', 0], [140.2, 356, 180, '#d8dce4', 1], [134.6, 351, 180, '#2a3444', 0], [118, 375.2, 90, '#b8bcc4', 0], [111, 379, 270, '#3a5a8a', 1]] as [number, number, number, string, number][]).filter(([x, z]) => !hide?.(x, z)).map(([x, z, y, k, s]) => car3(g, x, z, y, k, { on: false, suv: !!s }))].filter(e => e.d > 1.2);
   return <g><rect x={-120} y={-120} width={1320} height={2160} fill="#0c1734" /><NightSky t={t} id={id} h={Math.max(300, Math.min(1900, H))} moon={moon} clouds={clouds} /><rect x={-120} y={H - 2} width={1320} height={2200} fill="#262833" />
     <City g={g} l={l} skip={loc === 'naz' ? [] : ['Мұқан 78']} jam={loc === 'naz' ? jam : 0} trees={loc === 'naz' ? .8 : .4} signs={loc === 'naz'} max={loc === 'naz' ? 420 : 330} hide={hide} ground={loc === 'naz' ? undefined : <TulRoad g={g} />} extra={[...tul, ...(it?.(g) ?? [])]} />{(extra.filter(Boolean) as Item[]).sort((a, b) => b.z - a.z).map((e, i) => <React.Fragment key={i}>{e.el}</React.Fragment>)}</g>; };
+
+/** v56: перекрёсток Назарбаева × Толе би из любой точки (метры, градусы) с теми же машинами — фон крупных планов */
+export const NazBg: React.FC<{ t: number; v: any; taxi?: boolean; moon?: [number, number]; skip?: number[]; id?: string; children?: (g: GG) => It[] }> = ({ t, v, taxi, moon = [860, 260], skip, id = 'nzbg', children }) => { const g = mk({ cx: 540, cy: 900, f: 1000, yaw: 0, pitch: 0, ...v }), H = (v.cy ?? 900) + (v.f ?? 1000) * Math.tan((v.pitch ?? 0) * D); return <g><rect x={-200} y={-200} width={1500} height={2400} fill="#0c1734" /><NightSky t={t} id={id} h={Math.max(120, Math.min(1900, H))} moon={moon} clouds={.7} /><rect x={-200} y={H - 2} width={1500} height={2400} fill="#262833" /><City g={g} trees={.8} max={300} extra={[...nazCars(g, skip), ...(taxi ? [nazTaxi(g)] : []), ...(children?.(g) ?? [])]} /></g>; };

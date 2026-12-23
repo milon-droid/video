@@ -1,11 +1,12 @@
 // «Блэкаут» с.2 «Хаос на улицах»: планы по Sequence, поверх — HUD, субтитры, зерно (как S1); звук — готовый микс s2-mix.wav
+import { ROADT } from './flat/v24';
 import { MODE } from './plates';
 import { ease, lerp } from './kit';
 import * as Kz from './flat/kzcities';
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import '../fonts'; import { Ins, INS2 } from '../cut/plan';
-import { SHOTS, CAPS, DUR, clockAt, mouth, VO_AT, VO, REC_B, D as VD } from './timeline.mjs';
+import { SHOTS, SHOT, CAPS, DUR, clockAt, mouth, VO_AT, VO, REC_B, D as VD } from './timeline.mjs';
 import { LIP } from '../s1/rig';
 import { Captions, Hud, Post, BottomShade, glass, Corners } from '../s1/ui';
 import * as A from './ShotsA2';
@@ -111,13 +112,13 @@ const NO_HUD = ['title', 'white', 'end', 'cta', 'phone'];
 // 2026-12-17 (разбор, приём «ударный кадр»): 2 точки на серию — искра в щитке и КамАЗ на зебре. Кадр замирает на 0,17 с,
 // поверх — два смещённых контура (красный/голубой) и жёсткий контраст; остальная серия — без этого приёма
 const HITS: Record<string, number> = { neigh: .52, truck: 1.62 }; // 2026-12-19: КамАЗ на .5 позже (тишина перед гудком)
-const ShotAt: React.FC<{ id: string; a: number; dur: number }> = ({ id, a, dur }) => { const f = useCurrentFrame(), { fps } = useVideoConfig(); const Comp = MAP[id]; LIP.T = a + f / fps;
+const ShotAt: React.FC<{ id: string; a: number; dur: number }> = ({ id, a, dur }) => { const f = useCurrentFrame(), { fps } = useVideoConfig(); const Comp = MAP[id]; LIP.T = a + f / fps; ROADT.v = SHOT.street && a >= SHOT.street.a - .01 && a <= SHOT.rise.a + .01 ? LIP.T - SHOT.street.a : null;
   const h = HITS[id], lt = f / fps; if (Comp && h != null && lt >= h && lt < h + .17) { const k = 1 - (lt - h) / .17;
     return <AbsoluteFill style={{ filter: 'contrast(1.35) saturate(1.2)' }}><Comp t={h} T={a + h} dur={dur} />
       {[[-14, 'hue-rotate(-40deg) saturate(3)'], [14, 'hue-rotate(160deg) saturate(3)']].map(([dx, fl], i) => <AbsoluteFill key={i} style={{ transform: `translate(${(dx as number) * k}px,${i ? -6 : 6}px) scale(${1 + .02 * k})`, opacity: .35 * k, mixBlendMode: 'screen', filter: fl as string }}><Comp t={h} T={a + h} dur={dur} /></AbsoluteFill>)}</AbsoluteFill>; }
   return Comp ? <Comp t={f / fps} T={a + f / fps} dur={dur} /> : <AbsoluteFill style={{ background: '#222', color: '#fff', fontSize: 80, alignItems: 'center', justifyContent: 'center', display: 'flex' }}>{id}</AbsoluteFill>; };
 const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVideoConfig(), T = f / fps;
-  const cur = (SHOTS as any[]).find(s => T >= s.a && T < s.b) || SHOTS[SHOTS.length - 1]; const ck = clockAt(T); const hud = !NO_HUD.includes(cur.id) && ck.clock && !(cur.id === 'hook' && T > 1.2);
+  const cur = (SHOTS as any[]).find(s => T >= s.a && T < s.b) || SHOTS[SHOTS.length - 1]; const ck = clockAt(T); const hud = !NO_HUD.includes(cur.id) && ck.clock && !(cur.id === 'hook' && T > 1.5);
   return (<AbsoluteFill data-overlay="1">{!['hook', 'title', 'end', 'cta', 'white', 'phone', 'tour'].includes(cur.id) && <BottomShade />}{/* 2026-12-17 (разбор §7): после 20:03 светят только телефоны, фонари, луна, аварийки — края кадра в темноте, свет в центре от источника */}
     {cur.info?.dark && <AbsoluteFill style={{ background: `radial-gradient(ellipse 62% 46% at 50% 42%, rgba(0,0,0,0) 0%, rgba(2,3,8,${cur.info.dark * .55}) 55%, rgba(2,3,8,${cur.info.dark}) 100%)` }} />}
     {cur.id === 'busin' && <AbsoluteFill style={{ background: 'rgba(255,170,80,.10)', mixBlendMode: 'multiply', opacity: .9 }}><AbsoluteFill style={{ background: '#05060c', opacity: (Math.sin(T * 23) > .82 || Math.sin(T * 7.3) > .96) ? .35 : .12 }} /></AbsoluteFill>}
