@@ -13,6 +13,8 @@ export const ROUTE_LEN = segL.reduce((a, b) => a + b, 0);
 const at = (s: number): XZ => { let r = clamp(s, 0, ROUTE_LEN); for (let i = 0; i < segL.length; i++) { if (r <= segL[i]) { const k = r / segL[i]; return [lerp(route[i][0], route[i + 1][0], k), lerp(route[i][1], route[i + 1][1], k)]; } r -= segL[i]; } return route[route.length - 1]; };
 const part = (s: number) => { const o: XZ[] = [route[0]]; let r = s; for (let i = 0; i < segL.length; i++) { if (r <= segL[i]) { o.push(at(s)); break; } o.push(route[i + 1]); r -= segL[i]; } return o; };
 const LEG = M.legs as number[]; export const AT_ABAY = LEG[0], AT_NAZ = LEG[0] + LEG[1], AT_GOGOL = LEG[0] + LEG[1] + LEG[2]; export const AT_TOLE = AT_NAZ + Math.hypot(1712 - 1569, 1542 - 37); // v25: Толе би пересекает Назарбаева в точке маршрута [1569,1542] (OSM), а не +850 м
+// v50 (2026-12-23): Назарбаева стоит → по Айтеке би на параллельную Тулебаева, мимо «Арасана», и по ней прямо к Арбату
+const upTo = (x: number, z: number) => { let s = 0; for (let i = 1; i < route.length; i++) { s += segL[i - 1]; if (route[i][0] === x && route[i][1] === z) return s; } return s; }; export const AT_AIT = upTo(1533, 1910), AT_TUL = upTo(1669, 1926);
 const km = (m: number) => (m / 1000).toFixed(1).replace('.', ',');
 
 type View = { cx: number; cz: number; s: number }; // центр (м) и масштаб (px/м)
@@ -21,7 +23,7 @@ export const MAPS: Record<string, MapShot> = {
   // v23: из мини-карты Казахстана — наезд на Алматы; виден весь путь, первый отрезок пройден, второй (по Абая до Назарбаева — переход, такси, пробка) рисуется
   map1: { v0: { cx: 900, cz: 900, s: .09 }, v1: { cx: 860, cz: 1000, s: .4 }, s0: AT_ABAY, s1: AT_TOLE, done: AT_ABAY, title: 'ДАЛЬШЕ — К ТОЛЕ БИ', sub: `до перекрёстка ${km(AT_TOLE - AT_ABAY)} км · до Арбата ${km(ROUTE_LEN - AT_ABAY)} км`, pin: { s: AT_TOLE, l1: 'НАЗАРБАЕВА × ТОЛЕ БИ', l2: 'светофоры не работают' } },
   map2: { v0: { cx: 60, cz: -150, s: 1.6 }, v1: { cx: 300, cz: -40, s: 1.25 }, s0: 160, s1: AT_ABAY, title: 'ПРОСПЕКТ АБАЯ', sub: `пройдено ${km(AT_ABAY)} км · осталось ${km(ROUTE_LEN - AT_ABAY)} км` },
-  map3: { v0: { cx: 760, cz: 900, s: .52 }, v1: { cx: 1430, cz: 2150, s: .85 }, s0: AT_TOLE, s1: AT_GOGOL, title: 'ПРОСПЕКТ НАЗАРБАЕВА', sub: `до Арбата ${Math.round(ROUTE_LEN - AT_GOGOL)} м` },
+  map3: { v0: { cx: 760, cz: 900, s: .52 }, v1: { cx: 1430, cz: 2150, s: .85 }, s0: AT_TOLE, s1: AT_TUL, title: 'УЛИЦА ТУЛЕБАЕВА', sub: `до Арбата ${Math.round(ROUTE_LEN - AT_TUL)} м` },
 };
 // v5: карта плотнее — ориентиры и районы (те же координаты, что в scripts/citymap.py: O = 43.24104, 76.92737)
 const ll = (lat: number, lon: number): XZ => [(lon - 76.92737) * 111320 * Math.cos(43.24104 * Math.PI / 180), (lat - 43.24104) * 110540];
@@ -107,7 +109,7 @@ export const RouteWidget: React.FC<{ k: number; t: number }> = ({ k, t }) => { c
 // v47 (2026-12-22, автор: «интерфейс поверх, немного пространства, красиво и креативно, чтобы видно было, что они передвигаются по Алматы»):
 // линза-компас 190 px: улицы OSM вращаются так, что ход всегда вверх; янтарный след, точка-четвёрка, вокруг — кольцо пройденного пути, засечка — Арбат
 export const LENS_ID: Record<string, [number, number, string]> = { stars: [AT_TOLE - 260, AT_TOLE - 90, 'НАЗАРБАЕВА'], cross: [AT_TOLE - 90, AT_TOLE, 'ТОЛЕ БИ'], taxi: [AT_TOLE, AT_TOLE + 130, 'НАЗАРБАЕВА'],
-  runner: [AT_TOLE + 130, AT_GOGOL - 60, 'НАЗАРБАЕВА'], kidcu: [AT_GOGOL - 60, AT_GOGOL - 56, 'ГОГОЛЯ'], react: [AT_GOGOL - 56, AT_GOGOL - 50, 'ГОГОЛЯ'], run: [AT_GOGOL - 50, AT_GOGOL - 24, 'ГОГОЛЯ'], kidtalk: [AT_GOGOL - 24, AT_GOGOL - 22, 'ГОГОЛЯ'], horn: [AT_GOGOL - 22, AT_GOGOL - 22, 'ГОГОЛЯ'] };
+runner: [AT_AIT - 70, AT_TUL - 8, 'АЙТЕКЕ БИ'], kidcu: [AT_TUL - 8, AT_TUL - 8, 'ТУЛЕБАЕВА'], react: [AT_TUL - 8, AT_TUL - 8, 'ТУЛЕБАЕВА'], run: [AT_TUL - 8, AT_TUL + 6, 'ТУЛЕБАЕВА'], kidtalk: [AT_TUL + 6, AT_TUL + 6, 'ТУЛЕБАЕВА'], horn: [AT_TUL + 6, AT_TUL + 6, 'ТУЛЕБАЕВА'] };
 export const LensMap: React.FC<{ id: string; t: number; dur: number; T: number }> = ({ id, t, dur, T }) => { const [a, b, name] = LENS_ID[id]; const s = lerp(a, b, id === 'runner' ? ease(t, .3, 1.7) : clamp(t / dur)); const me = at(s), nx = at(s + 60), pv = at(s - 60); const ang = Math.atan2(nx[0] - pv[0], nx[1] - pv[1]);
   const R = 95, k = .16, co = Math.cos(ang), si = Math.sin(ang); const pt = (p: number[]) => { const x = p[0] - me[0], z = p[1] - me[1]; return [(x * co - z * si) * k, -(x * si + z * co) * k + 22]; }; const d = (ps: number[][]) => 'M' + ps.map(p => pt(p).map(v => v.toFixed(1)).join(',')).join('L');
   const near = (ps: number[][]) => ps.some(p => Math.hypot(p[0] - me[0], p[1] - me[1]) < 850); const q = s / ROUTE_LEN, C2 = 2 * Math.PI * 103; const cafe = pt(M.cafe), cr = Math.hypot(cafe[0], cafe[1]), ck = Math.min(1, 80 / cr); const pulse = (T * 1.3) % 1; const o = id === 'stars' ? ease(t, .15, .45) : 1;

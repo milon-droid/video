@@ -4,7 +4,7 @@
 //    фотобумаги → проявляется отпечаток КамАЗа → красный маркер ведёт маршрут и обводит кабину → штамп → вопрос зрителю.
 //    Без иконок лайка/коммента/подписки; подписка — одной строкой внизу.
 import { Pov46 } from './p4v46';
-import React from 'react';
+import React from 'react'; import { Hook50 } from './fin50'; import { Q01, W1 } from './kino11';
 import { AbsoluteFill } from 'remotion';
 import '../../fonts';
 import { ShotP } from '../common2';
@@ -98,12 +98,12 @@ export const Case02: React.FC<ShotP> = ({ t, dur }) => {
 
 // 2026-12-17 (разбор 2, §3.2): ХУК-флешфорвард 0–1,8 с — четверо и девочка в фарах КамАЗа (взгляд из кабины), 20:42,
 // свет нарастает → вспышка → «37 МИНУТ НАЗАД» штампом на чёрном → рекап
-export const Hook: React.FC<ShotP> = ({ t, T }) => { const w = ease(t, .7, 1.15); const txt = t > 1.2; const st = clamp((t - 1.2) / .12);
+export const Hook: React.FC<ShotP> = ({ t, T }) => { const w = ease(t, .7, 1.15); const txt = t > 1.2;
   return <AbsoluteFill style={{ background: '#000' }}>
-    {!txt && <AbsoluteFill style={{ filter: `brightness(${1 + w * 1.2}) contrast(${1 + w * .3})` }}><Pov46 t={t} T={T} dur={1.3} hide="alish" /* v48: хук в рисовке финала; hideAlish */ /* хук не палит Нурсултана (правка автора) */ /></AbsoluteFill>}
-    {!txt && [-1, 1].map(s => <div key={s} style={{ position: 'absolute', left: 540 + s * 230 - 220, top: 1500 - 220, width: 440, height: 440, borderRadius: 220, background: 'radial-gradient(circle, #fffef4 0%, rgba(255,246,214,.7) 35%, rgba(255,240,200,0) 70%)', transform: `scale(${1 + w * 2.5})`, opacity: .5 + .5 * w }} />)}
+    {!txt && <Hook50 t={t} T={T} dur={1.2} />}
     {!txt && <AbsoluteFill style={{ background: '#fffdf4', opacity: ease(t, 1.0, 1.2) }} />}
-    {txt && <svg width={1080} height={1920}><g transform={`translate(540,930) scale(${lerp(1.5, 1, st)}) rotate(-3)`} opacity={st}>
-      <rect x={-400} y={-95} width={800} height={190} rx={14} fill="none" stroke="#e5383b" strokeWidth={10} />
-      <g fontFamily="Unb" fontWeight={900} fill="#e5383b" textAnchor="middle"><FT mw={740} x={0} y={-8} fontSize={84}>37 МИНУТ</FT><FT mw={740} x={0} y={72} fontSize={60} letterSpacing={8}>НАЗАД</FT></g></g></svg>}
+    {txt && <Q01 k={clamp((t - 1.2) / 1.6)} />}
   </AbsoluteFill>; };
+
+// v50 (2026-12-23, автор: «СТА бумажно, шаблонно, нет идеи»): погасший город, ответы зрителей зажигают окна — А, Б, В. В конце — темнота и две фары (петля в хук)
+export const Case50: React.FC<ShotP> = ({ t, T, dur }) => { const o = ease(t, dur - .5, dur); return <AbsoluteFill style={{ background: '#05070f' }}><W1 k={t / dur} T0={T} />{o > 0 && <svg width={1080} height={1920} style={{ position: 'absolute' }}><rect width={1080} height={1920} fill="#000" opacity={o * .92} />{[310, 770].map(x => <circle key={x} cx={x} cy={1100} r={40 + o * 260} fill="#fff4d0" opacity={o * .9} style={{ filter: 'blur(30px)' }} />)}</svg>}</AbsoluteFill>; };
