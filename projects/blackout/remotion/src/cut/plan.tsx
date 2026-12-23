@@ -7,3 +7,7 @@ const SHAKE = new Set(['K3A', 'Z08']);
 export const In: React.FC<{ f: string; dur: number }> = ({ f, dur }) => { const q = useCurrentFrame() / useVideoConfig().fps, k = Math.min(1, q / dur); setAll(1.3001 + q, Math.min(.9999, k)); const C = ALL[f] as any;
   const s = SHAKE.has(f) ? 1 : 0; return <AbsoluteFill style={{ background: '#000', transform: `translate(${s * Math.sin(q * 47) * 5}px,${s * Math.sin(q * 61) * 7}px) scale(${1.02 + .06 * k})` }}>{C({ key: q })}</AbsoluteFill>; };
 export const Vst: React.FC<{ f: string; a: number; b: number }> = ({ f, a, b }) => { const { fps } = useVideoConfig(); const n = Math.round(a * fps), m = Math.round(b * fps); return <Sequence from={n} durationInFrames={m - n}><In f={f} dur={(m - n) / fps} /></Sequence>; };
+/** Одобрено автором 2026-12-23: стоят в сериях всегда (под часами и субтитрами). [рисунок, с, по] */
+export const INS1: [string, number, number][] = [['C03', 80.97, 81.97]];
+export const INS2: [string, number, number][] = [['E04', 29.5, 30.4], ['D11', 41, 41.7]];
+export const Ins: React.FC<{ L: [string, number, number][] }> = ({ L }) => <>{L.map(([f, a, b]) => <Vst key={f} f={f} a={a} b={b} />)}</>;

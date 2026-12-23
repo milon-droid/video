@@ -117,7 +117,7 @@ export const SPEC = [
   ['tag', 3.2, [['n0', .1], ['d1', AF('n0', .1)]], [[.3, 'foley-paper-touch', .5], [.35, 'whoosh-fast-soft', .25]], { clock: '20:05', net: 0 , dark: 0.22}],
   ['gloves', 3.4, [['n0b', .1]], [[0, 'zip', .5], [.15, 'foley-fabric-slide', .35], [.9, 'foley-fabric-touch', .3], [2.85, 'foley-paper-touch', .45]], { clock: '20:05', net: 0 , capTop: 1780, dark: 0.2}], // 2026-12-18: сумка битком (Ex.BagFull), в конце — купон внутри сумки (2026-12-19: без бокового кармана)
   ['metro', 3.1, [['al1', .1]], [[0, 'train', .6, { dur: 3.6 }], [2.2, 'brake', .8], [2.5, 'impact-heavy-hard', .35]], { clock: '20:03', net: 0, flash: 1 }],
-  ['mreact', 1.1, [], [[0, 'brake', .6, { off: .6 }], [.05, 'foley-fabric-slide', .5], [.37, 'click-tap-firm', .4], [.75, 'foley-fabric-touch', .4]], { clock: '20:03', net: 0, flash: 1 }],
+  ['mreact', 1.1, [], [[0, 'brake', .6, { off: .6 }], [.05, 'foley-fabric-slide', .5], [.75, 'foley-fabric-touch', .4]], { clock: '20:03', net: 0, flash: 1 }],
   ['mdark', 2.2, [['al2', .15]], [[.05, 'powerdown', .15], [.9, 'murmur', .15, { dur: 1.8 }]], { clock: '20:03', net: 0, flash: 1 , capTop: 1120}],
   ['tunnel', 3.0, [['al3', .1], ['n1', AF('al3', .12)]], [[0, 'drip', .4, { dur: 3.2 }], [.1, 'steps', .5, { dur: 3.2 }], [.6, 'murmur', .2, { dur: 2.2 }]], { clock: '20:04', net: 0, flash: 1 , dark: 0.12}],
   ['lie', 2.2, [['a5', .1]], [[0, 'time-clock', .55, { dur: 2.2 }], [.1, 'watchTap', .4]], { clock: '20:05', net: 0 , dark: 0.3}],

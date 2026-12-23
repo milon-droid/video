@@ -4,7 +4,7 @@ import { ease, lerp } from './kit';
 import * as Kz from './flat/kzcities';
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
-import '../fonts';
+import '../fonts'; import { Ins, INS2 } from '../cut/plan';
 import { SHOTS, CAPS, DUR, clockAt, mouth, VO_AT, VO, REC_B, D as VD } from './timeline.mjs';
 import { LIP } from '../s1/rig';
 import { Captions, Hud, Post, BottomShade, glass, Corners } from '../s1/ui';
@@ -142,5 +142,5 @@ const Overlay: React.FC = () => { const f = useCurrentFrame(), { fps } = useVide
 export const S2: React.FC<{ audio?: boolean; look?: '3d' | '25'; ins?: React.ReactNode }> = ({ audio = true, look = '3d', ins }) => { const { fps, width } = useVideoConfig(); LIP.fn = mouth; MODE.v = look; const root = React.useRef<HTMLDivElement>(null);
   return (<AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}><div ref={root} style={{ position: 'absolute', width: 1080, height: 1920, transform: `scale(${width / 1080})`, transformOrigin: '0 0', overflow: 'hidden' }}>
     {(SHOTS as any[]).map(s => <Sequence key={s.id} name={s.id} from={Math.round(s.a * fps)} durationInFrames={Math.max(1, Math.round((s.b - s.a) * fps))}><ShotAt id={s.id} a={Math.round(s.a * fps) / fps} dur={s.b - s.a} /></Sequence>)}
-    {ins}<Overlay /></div><BoxProbe root={root} />{audio && <Audio src={staticFile('s2-mix.wav')} />}</AbsoluteFill>); };
+    <Ins L={INS2} />{ins}<Overlay /></div><BoxProbe root={root} />{audio && <Audio src={staticFile('s2-mix.wav')} />}</AbsoluteFill>); };
 export const S2_FRAMES = Math.round(DUR * 30);

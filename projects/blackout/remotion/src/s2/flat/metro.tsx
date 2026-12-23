@@ -70,11 +70,11 @@ export const Car: React.FC<{ t: number; L: number; sp: number; lurch: number; sp
 
 // сидящие и стоящие пассажиры (одни и те же во всех планах вагона)
 // v20b: «сидят впритык — в метро так не бывает»: трое с пустыми местами между ними (они же в крупных планах)
-const SEATED: [Who, number, number, 0 | 1 | -1][] = [['babu', 270, 0, 0], ['g2', 480, 1, 1], ['dad', 960, 0, 0]];
+const SEATED: [Who, number, number, 0 | 1 | -1][] = [['babu', 270, 0, 0], ['g2', 480, 0, 0], ['dad', 960, 0, 0]];
 // v20b: «у рук постоянно одно положение» — у каждого своя поза, на коленях кисть тыльной стороной (сидя низ кофты y≈530)
 const SEAT_ARMS: Record<string, any> = {
   babu: [{ hand: [-10, 585], pose: 'fist', view: 'back', hint: [-1, .5] }, { hand: [22, 572], pose: 'relaxed', view: 'back', hint: [1, .5] }],   // сложила руки на коленях
-  g2: [{ hand: [-52, 600], pose: 'relaxed', view: 'back', hint: [-1, .4] }, { hand: [40, 470], pose: 'phone_grip', item: 'phone', hint: [1, .6] }], // телефон, другая на колене
+  g2: [{ hand: [-52, 600], pose: 'relaxed', view: 'back', hint: [-1, .4] }, { hand: [54, 588], pose: 'relaxed', view: 'back', hint: [1, .5] }], // 2026-12-23 автор: у деда телефона нет вообще — обе ладони на коленях
   dad: [{ hand: [-78, 560], pose: 'fist', view: 'side', hint: [-1, .3] }, { hand: [62, 600], pose: 'relaxed', view: 'back', hint: [1, .4] }],    // кулак на бедре, ладонь на колене
 };
 export const Passengers: React.FC<{ t: number; L: number; lurch: number; phones?: number; scale?: number }> = ({ t, L, lurch, phones = 0 }) => <g>

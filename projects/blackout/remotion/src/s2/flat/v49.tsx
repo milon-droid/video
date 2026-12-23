@@ -80,15 +80,17 @@ export const MDark49: React.FC<ShotP> = ({ t, T }) => { const off = t > .35 || (
 
 // ── РЕАКЦИИ НА ТОРМОЗ: камера завалена, людей бросает вперёд, хватаются; четыре лица с разной крупностью ──
 const RX: [Who, any, [number, number], number, number, number, number, any][] = [
-  ['babu', 'shock', [.7, -.1], 430, 800, 1.6, 9, [{ hand: [-150, 330], pose: 'open_palm', hint: [-1, .5] }, { hand: [180, 210], pose: 'open_palm', view: 'palm', hint: [1, .4] }]],
-  ['g2', 'shock', [-.6, .6], 670, 760, 1.95, -8, [{ hand: [-190, 300], pose: 'open_palm', view: 'palm', hint: [-1, .5] }, { hand: [150, 440], pose: 'fist', hint: [1, .4] }]],
-  ['dad', 'worried', [.8, -.2], 380, 830, 1.75, 11, [{ hand: [-120, 440], pose: 'fist', hint: [-1, .4] }, { hand: [215, 120], pose: 'fist', hint: [1, .5] }]],
+  // 2026-12-23 автор: они сидели, стояли только двое — трое сидят на том же диване, руками держатся за край сиденья и колени; телефона у деда нет
+  ['babu', 'shock', [.7, -.1], 500, 640, 1.42, 8, [{ hand: [-128, 590], pose: 'fist', view: 'back', hint: [-1, .4] }, { hand: [40, 560], pose: 'relaxed', view: 'back', hint: [1, .5] }]],
+  ['g2', 'shock', [-.6, .1], 590, 600, 1.5, -8, [{ hand: [-62, 575], pose: 'relaxed', view: 'back', hint: [-1, .5] }, { hand: [132, 595], pose: 'fist', view: 'back', hint: [1, .4] }]],
+  ['dad', 'worried', [.8, -.2], 470, 620, 1.45, 10, [{ hand: [-134, 595], pose: 'fist', view: 'back', hint: [-1, .4] }, { hand: [70, 570], pose: 'relaxed', view: 'back', hint: [1, .5] }]],
   ['alish', 'tense', [-.5, -.1], 590, 720, 2.35, -5, undefined]];
 export const MReact49: React.FC<ShotP> = ({ t }) => { const i = Math.min(3, Math.floor(t / .28)), k = t - i * .28; const [w, e, lk, x, y, s, r, arms] = RX[i]; const [sx, sy] = shake(k, 0, .35, 13);
   return <Shot t={t} id={'mr49' + i} hh={5} sh={[sx, sy]}><g transform={zoom(540, 960, 1.18, r * .7)}><g style={{ filter: 'blur(9px) brightness(.62)' }} transform={`translate(${-200 - i * 90},-300) scale(1.6)`}><Car t={t} L={1} sp={.12} lurch={.6} sparks={.8} /><Passengers t={t} L={1} lurch={.6} /></g>
     {Array.from({ length: 9 }, (_, q) => <rect key={q} x={((hash(q + i) * 1500 - k * 2400) % 1500 + 1500) % 1500 - 200} y={hash(q + 7) * 1800} width={260} height={5} fill="#fff" opacity={.16} />)}
-    <Lit who={w} x={x} y={y} s={s} t={t} expr={e} look={lk} hx={lk[0] * .5} lean={r * (1 - .5 * ease(k, .05, .28))} seed={i + 4} arms={arms} li={[-.5, -.8]} c="#fff6dc" r={75} sh={.6} />
-    {i === 1 && <g transform={`translate(${380 - k * 420},${1260 + k * k * 4200}) rotate(${-25 + k * 700})`}><rect x={-48} y={-95} width={96} height={190} rx={18} fill="#101116" /><rect x={-40} y={-84} width={80} height={168} rx={11} fill="#8fbcff" /></g>}</g>
+    {i < 3 && <g>{/* диван вагона: спинка, стык, сиденье */}<rect x={-300} y={930} width={1700} height={520} rx={40} fill="#2456a8" stroke="#0c1a34" strokeWidth={8} /><path d="M-300,962 H1400" stroke="#5c8ee0" strokeWidth={14} />{[-60, 540, 1140].map(q => <path key={q} d={`M${q},940 V1440`} stroke="#153a78" strokeWidth={10} />)}<rect x={-300} y={1440} width={1700} height={120} rx={30} fill="#2f68c4" stroke="#0c1a34" strokeWidth={8} /><rect x={-300} y={1560} width={1700} height={600} fill="#59606c" /></g>}
+    <Lit who={w} {...(i < 3 ? { pose: 'sit', folds: .6, flare: 0 } : {})} x={x} y={y} s={s} t={t} expr={e} look={lk} hx={lk[0] * .5} lean={r * (1 - .5 * ease(k, .05, .28))} seed={i + 4} arms={arms} li={[-.5, -.8]} c="#fff6dc" r={75} sh={.6} />
+    </g>
     <Night id="mr49n" x={560} y={800} r={1200} o={.55} /></Shot>; };
 
 // ── УЛИЦА АБАЯ ──

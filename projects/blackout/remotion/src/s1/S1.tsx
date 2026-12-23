@@ -1,7 +1,7 @@
 // «Блэкаут» с.1 v6: планы по Sequence, поверх — HUD, улики, субтитры, зерно; звук — готовый микс (без озвучки).
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
-import '../fonts';
+import '../fonts'; import { Ins, INS1 } from '../cut/plan';
 import { SHOTS, SHOT, CAPS, DUR, clockAt, SPEED, TVON_LEAD, mouth } from './timeline.mjs';
 LIP.fn = mouth; // V7f-2: липсинк по голосу
 import { setKtv } from './sets';
@@ -40,5 +40,5 @@ const Overlay: React.FC<{ clean?: boolean }> = ({ clean }) => { const f = useCur
 export const S1: React.FC<{ audio?: boolean; clean?: boolean; ins?: React.ReactNode }> = ({ audio = true, clean, ins }) => { const { fps, width } = useVideoConfig();
   return (<AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}><div style={{ position: 'absolute', width: 1080, height: 1920, transform: `scale(${width / 1080})`, transformOrigin: '0 0', overflow: 'hidden' }}>
     {(SHOTS as any[]).map(s => <Sequence key={s.id} name={s.id} from={Math.round(s.a * fps)} durationInFrames={Math.max(1, Math.round((s.b - s.a) * fps))}><ShotAt id={s.id} a={Math.round(s.a * fps) / fps} dur={s.b - s.a} /></Sequence>)}
-    {ins}<Overlay clean={clean} /></div>{audio && <Audio src={staticFile('s1-mix.wav')} />}</AbsoluteFill>); };
+    <Ins L={INS1} />{ins}<Overlay clean={clean} /></div>{audio && <Audio src={staticFile('s1-mix.wav')} />}</AbsoluteFill>); };
 export const S1_FRAMES = Math.round(DUR * 30);
