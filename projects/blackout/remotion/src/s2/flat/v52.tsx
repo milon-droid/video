@@ -2,7 +2,7 @@
 import React from 'react'; import { AbsoluteFill } from 'remotion';
 import { Person, Who } from '../../s1/rig'; import { ShotP, tk } from '../common2'; import { VO_AT, SHOT } from '../timeline.mjs';
 import { ease, lerp, clamp, hash, Cam } from '../kit'; import { Shot, Blur } from './v24'; import { Glow, Night, Defs } from './p4v42'; import { Lights, F07, Road45 } from './p4v45';
- import { Lit, Wall, Abay } from './v49'; import { S, Bg, Vig } from './kino'; import { massWho } from './street'; import { NightSky } from './moon';
+ import { Lit, Wall, Abay, Kit } from './v49'; import { S, Bg, Vig } from './kino'; import { massWho } from './street'; import { NightSky } from './moon';
 const WARM = '#ffd28a', COLD = '#a9cdf5', RED = '#ff4a36', INK = '#07080d';
 const Tx = (q: any) => <text textAnchor="middle" fontFamily="Mont" fontWeight={900} {...q} />;
 const zoom = (x: number, y: number, k: number, r = 0) => `translate(${x},${y}) rotate(${r}) scale(${k}) translate(${-x},${-y})`;
@@ -13,9 +13,11 @@ export const Hook52: React.FC<{ t: number; T: number; dur?: number }> = ({ t, T,
   return <Shot t={t} id="hk53" hh={0} sh={[Math.sin(t * 57) * a, Math.cos(t * 49) * a]}><Defs /><Lights /><Road45 c={c} t={t} T={T} lit={1} id="hk" kidX={-458} hide="alish" />{[-1, 1].map(d => <Glow key={d} id={'hk53' + (d + 1)} x={540 + d * 430} y={1960} r={lerp(500, 1150, w)} c="#fff0cc" o={lerp(.3, .85, w)} />)}<rect x={-80} y={-80} width={1240} height={2080} fill="#fff1cf" opacity={.8 * ease(t, dur - .17, dur)} /></Shot>; };
 
 // ── У двери: на «Ты как нас нашёл?» — обратный ракурс, наши глазами Нурсултана ──
-export const Rev52: React.FC<ShotP> = ({ t, T }) => { const q = T - VO_AT('fa1'); return <Shot t={t} id="rev52" hh={0} bg="#0d0908"><rect x={-80} y={-80} width={1240} height={2080} fill="#1a110d" /><Blur b={7}><rect x={150} y={330} width={780} height={1600} fill="#33211a" /><rect x={600} y={520} width={230} height={420} fill="#22345c" /><path d="M715,520 V940 M600,720 H830" stroke="#4a3a34" strokeWidth={14} /><path d="M150,2000 V330 H930 V2000" fill="none" stroke="#5a3c28" strokeWidth={46} /></Blur><Glow id="rv52a" x={420} y={1500} r={980} c={WARM} o={.5} />
-  <g transform={zoom(520, 860, 1 + .04 * q)}><Lit who="dias" x={800} y={800} s={1.28} t={t} expr="tense" hx={-.3} look={[-.1, -.05]} seed={3} li={[-.7, .5]} c={WARM} r={80} sh={.6} blur={3} /><Lit who="alik" x={400} y={890} s={1.75} t={t} expr="focus" talk={tk('alik', T)} hx={.12} look={[.1, -.1]} seed={1} li={[.5, .75]} c={WARM} r={100} sh={.6} /></g>
-  <Blur b={14}><Person who="alish" x={1010} y={1240} s={1.7} t={t} backView L={{ dark: .92 }} rimId="rimCU" seed={3} /></Blur><Vig id="rv52v" x={480} y={920} r={1150} o={.5} /></Shot>; };
+export const Rev52: React.FC<ShotP> = ({ t, T }) => { const q = T - VO_AT('fa1'); return <Shot t={t} id="rev52" hh={0} bg="#0d0908">{/* v54 (автор: «фон не подходит с тем, что есть у нас»): наша квартира — тот же Kit, что в Decide49 (0:45) */}<Kit t={t} x={1300} /><Glow id="rv52a" x={420} y={1500} r={980} c={WARM} o={.5} />
+  {/* v54 (автор: «видим его через двоих, но потом Алихан впереди»): зеркало кадра Door — впереди те же двое (Бека слева, Диас справа), Алихан между ними позади */}
+  <g transform={zoom(540, 800, 1 + .04 * q)}><Lit who="alik" x={530} y={760} s={1.3} t={t} expr="focus" talk={tk('alik', T)} hx={.06} look={[.05, -.1]} seed={1} li={[.5, .75]} c={WARM} r={90} sh={.55} />
+    <Lit who="beka" x={175} y={950} s={1.62} t={t} expr="tense" hx={.25} look={[.2, -.05]} seed={2} li={[.7, .6]} c={WARM} r={100} sh={.6} blur={2.5} /><Lit who="dias" x={915} y={930} s={1.62} t={t} expr="tense" hx={-.25} look={[-.2, -.05]} seed={3} li={[-.7, .6]} c={WARM} r={100} sh={.6} blur={2.5} /></g>
+  <Night id="rv52n" x={540} y={820} r={1250} o={.45} /><Vig id="rv52v" x={480} y={920} r={1150} o={.5} /></Shot>; };
 
 // ── СПЛИТ ГЛАЗ (как в v50): сверху Нурсултан, снизу Алихан смотрит на него; Нурсултан отводит глаза ──
 export const Eyes52: React.FC<ShotP> = ({ t, T }) => { const av = ease(T, VO_AT('n2') + .22, VO_AT('n2') + .5), i0 = 1 - Math.pow(1 - clamp(t / .28), 3), i1 = 1 - Math.pow(1 - clamp((t - .1) / .28), 3); const L: [Who, number, [number, number], any, [number, number], number, number][] = [['alish', 455, [lerp(-.15, .98, av), lerp(.7, .4, av)], av > .6 ? 'worried' : 'tense', [-.7, .1], i0, lerp(-.1, .22, av)], ['alik', 1085, [lerp(.05, .4, av), -.75], 'neutral', [.6, -.2], i1, 0]];

@@ -13,6 +13,6 @@ export const INS1: [string, number, number][] = [['C03', 80.97, 81.97], ['C02', 
 // 2026-12-23, пятый отзыв: «убери кадры, что я не утверждал» — сняты J81, J3B, J90, J124; лампа L103 и светофор J104 — «убрать»; N46 (с.1) — «нет»
 // v52: «И сразу сюда?» — вдвоём (V119); «Из тоннеля за две минуты?» — Алихан отдельно, как в v50 (N119V); дальше сплит глаз (v52.tsx Eyes52)
 const LIE5 = VO_AT('a5') - .06 - (SHOT as any).lie.a;
-export const I2: [string, string, number, number][] = [['V115', 'tag', 1.9, 3.9], ['E04', 'mdark', .97, 1.87], ['V119', 'lie', 0, LIE5], ['N119V', 'lie', LIE5, 99], ['D11', 'decide', .97, 1.67], ['V6B', 'stairs', -.5, 99], ['Z31', 'kzTur', 0, .63], ['V7B', 'cross', 0, .55], ['V7A', 'cross', .55, 1.6], ['K10A', 'kidtalk', 0, .73]];
+export const I2: [string, string, number, number][] = [['V115', 'tag', 1.9, 3.9], ['E04', 'mdark', .97, 1.87], ['V119', 'lie', 0, LIE5], ['N119V', 'lie', LIE5, 99], ['D11', 'decide', .97, 1.67], ['V6B', 'stairs', 4.47, 99], ['Z31', 'kzTur', 0, .63], ['V7B', 'cross', 0, .55], ['V7A', 'cross', .55, 1.6], ['K10A', 'kidtalk', 0, .73]];
 export const INS2: [string, number, number][] = I2.map(([f, s, a, b]) => { const q = (SHOT as any)[s]; return [f, a < 0 ? q.b + a : q.a + a, Math.min(q.b, q.a + b)]; });
 export const Ins: React.FC<{ L: [string, number, number][] }> = ({ L }) => <>{L.filter(([f]) => ALL[f]).map(([f, a, b]) => <Vst key={f} f={f} a={a} b={b} />)}</>;

@@ -67,10 +67,10 @@ export const Neigh: React.FC<ShotP> = ({ t }) => { const [hx, hy] = handheld(t, 
 // пролёт между маршами с нижним маршем и окно на межэтажной площадке.
 const stepY5 = (Z: number) => clamp((Z - 250) / 28, 0, 9) * 16 + clamp((Z - 502) / 1e3, 0, 1) * 0;
 // правки v2 (19.12): герои не налезают — шахматкой по ширине марша, шаг по времени .55 с (≈ 80 см по глубине)
-const HER5: [Who, number, number, boolean][] = [['alik', 20, 0, true], ['beka', 150, .84, false], ['dias', 60, 1.68, false], ['alish', 150, 2.5, false]];
+const HER5: [Who, number, number, boolean][] = [['alik', 8, 250, true], ['beka', 128, 215, false], ['dias', 68, 160, false], ['alish', 172, 118, false]] /* v54: [кто, дорожка, старт по глубине]; идут все сразу, четверо видны с первого кадра, никто никого не закрывает */;
 export const Stairs5: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t, 3, 'st5');
-  const c: Cam = { x: 70, y: -270, z: -70 + ease(t, 0, 3.4) * 150, f: 900, cy: 470 };
-  const ppl = HER5.map(([w, X, d, torch], i) => { const Z = lerp(120, 560, clamp((t - d) / 4.6) /* v51: план 5 с */); return { w, X, Z, Y: stepY5(Z), torch, i }; });
+  const c: Cam = { x: 92, y: -270, z: -90 + 40 * t, f: 900, cy: 470 };
+  const ppl = HER5.map(([w, X, d, torch], i) => { const Z = d + 80 * t; return { w, X, Z, Y: stepY5(Z), torch, i }; });
   const L: Light[] = ppl.map(q => ({ X: q.X, Y: q.Y - 20, Z: q.Z + 120, r: q.torch ? 420 : 260, k: q.torch ? 1.6 : .9 }));
   L.push({ X: 0, Y: 40, Z: 690, r: 380, k: .55 }, { X: 60, Y: -150, Z: 0, r: 300, k: .3 }, { X: 40, Y: -230, Z: 150 + t * 60, r: 380, k: .45 }); // луна из окна; отсвет на площадке; отсвет фонарей на потолке
   const p = P(c);
