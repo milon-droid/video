@@ -11,7 +11,7 @@ import path from 'node:path'; import fs from 'node:fs'; import { execFileSync } 
 const [id, step0, from0, to0] = process.argv.slice(2); if (!id) { console.log('node scripts/framecheck.mjs <композиция> [шаг] [с] [по]'); process.exit(2); }
 const BX = '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
 const dir = path.resolve('node_modules/.cache/framecheck', id); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts') });
+const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts') }); process.on('exit', () => fs.rmSync(serveUrl, { recursive: true, force: true }));
 const inputProps = { framecheck: 1 };
 const comp = await selectComposition({ serveUrl, id, browserExecutable: BX, inputProps });
 const step = +(step0 || 1.5), t0 = +(from0 || 0), t1 = Math.min(+(to0 || 1e9), comp.durationInFrames / comp.fps);

@@ -2,7 +2,7 @@
 import { bundle } from '@remotion/bundler'; import { renderStill, selectComposition } from '@remotion/renderer'; import path from 'node:path'; import fs from 'node:fs'; import { execSync } from 'node:child_process';
 const [id, out, ...times] = process.argv.slice(2); const dir = process.env.SHEET_DIR || '/tmp/claude-0/sheet'; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
 const BX = '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
-const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts') });
+const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts') }); process.on('exit', () => fs.rmSync(serveUrl, { recursive: true, force: true }));
 const comp = await selectComposition({ serveUrl, id, browserExecutable: BX, inputProps: { audio: false, ...JSON.parse(process.env.PROPS || '{}') } });
 const files = []; for (const [i, s] of times.entries()) { const f = path.join(dir, `${String(i).padStart(3, '0')}.jpg`); await renderStill({ composition: comp, serveUrl, frame: Math.min(comp.durationInFrames - 1, Math.round(+s * 30)), output: f, imageFormat: 'jpeg', jpegQuality: 80, browserExecutable: BX, chromiumOptions: { gl: 'angle' }, scale: +(process.env.SCALE || .3), inputProps: { audio: false, ...JSON.parse(process.env.PROPS || '{}') }, onBrowserLog: (l) => { if (/TEXT-FIT|OVERFLOW/.test(l.text)) console.log('[' + s + 's] ' + l.text); } }); files.push([f, s]); }
 execSync(`python3 -c "

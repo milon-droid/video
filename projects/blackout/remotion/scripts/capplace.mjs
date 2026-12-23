@@ -8,7 +8,7 @@ const [FROM, TO] = process.argv.slice(2);
 const BX = '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
 const { SHOT, CAPS } = await import('../src/s2/timeline.mjs');
 const A = SHOT[FROM].a, B = SHOT[TO].b; const caps = CAPS.filter(c => c.a >= A - .01 && c.a < B);
-const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts') });
+const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts') }); process.on('exit', () => fs.rmSync(serveUrl, { recursive: true, force: true }));
 const comp = await selectComposition({ serveUrl, id: 'S2-mute', inputProps: { probe: 1 }, browserExecutable: BX });
 const inter = (p, q) => Math.max(0, Math.min(p.x + p.W, q.x + q.W) - Math.max(p.x, q.x)) * Math.max(0, Math.min(p.y + p.H, q.y + q.H) - Math.max(p.y, q.y));
 const W = { face: 10, ui: 4, nape: 3, body: 1 };

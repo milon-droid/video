@@ -116,11 +116,11 @@ export const SPEC = [
   // 2026-12-18 автор: «заставку как прежде дай полный» — 4 с, как в с.1 (волна гасит «БЛЭКАУТ» до конца, компас З→В), звуки с.1 + дверь
   ['title', 4.0, [], [[0, 'unlock', .55], [.35, 'creak', .65], [0, 'hum50', .25, { dur: 1.7 }], [.2, 'hum50', .3, { dur: 1.4, attack: 1.2 }], [1.6, 'powerdown', .55, { dur: 1.1 }], [2.5, 'impact-deep-hard', .5], [2.55, 'cinematic-thunder-big', .25]], { clock: null }],
   ['door', 1.9, [['h2', .2], ['fa1', AF('h2', .18)], ['fn1', AF('fa1', .22)]], [[0, 'breath', .6, { dur: 2.8 }], [.05, 'creak', .25]], { clock: '20:05', net: 0 , dark: 0.2}],
-  ['tag', 3.2, [['n0', .1], ['d1', AF('n0', .1)]], [[.3, 'foley-paper-touch', .5], [.35, 'whoosh-fast-soft', .25]], { clock: '20:05', net: 0 , dark: 0.22}],
+  ['tag', 3.2, [['n0', .1], ['d1', AF('n0', .1)]], [[.3, 'foley-paper-touch', .5], [.35, 'whoosh-fast-soft', .25], /* v51: школьное фото влетает, обводка маркером, улетает */ [1.95, 'whoosh-fast-soft', .3], [2.3, 'foley-paper-touch', .5], [2.68, 'foley-fabric-touch', .3], [3.62, 'whoosh-fast-soft', .22]], { clock: '20:05', net: 0 , dark: 0.22}],
   ['gloves', 3.4, [['n0b', .1]], [[0, 'zip', .5], [.15, 'foley-fabric-slide', .35], [.9, 'foley-fabric-touch', .3], [2.85, 'foley-paper-touch', .45]], { clock: '20:05', net: 0 , capTop: 1780, dark: 0.2}], // 2026-12-18: сумка битком (Ex.BagFull), в конце — купон внутри сумки (2026-12-19: без бокового кармана)
   ['metro', 3.1, [['al1', .1]], [[0, 'train', .6, { dur: 3.6 }], [2.2, 'brake', .8], [2.5, 'impact-heavy-hard', .35]], { clock: '20:03', net: 0, flash: 1 }],
   ['mreact', 1.1, [], [[0, 'brake', .6, { off: .6 }], [.05, 'foley-fabric-slide', .5], [.75, 'foley-fabric-touch', .4]], { clock: '20:03', net: 0, flash: 1 }],
-  ['mdark', 2.2, [['al2', .15]], [[.05, 'powerdown', .15], [.9, 'murmur', .15, { dur: 1.8 }]], { clock: '20:03', net: 0, flash: 1 , capTop: 1120}],
+  ['mdark', 2.2, [['al2', .15]], [[.05, 'powerdown', .15], [.9, 'murmur', .15, { dur: 1.8 }], [1.19, 'spark', .4] /* v51: линию метро рвёт */], { clock: '20:03', net: 0, flash: 1 , capTop: 1120}],
   ['tunnel', 3.0, [['al3', .1], ['n1', AF('al3', .12)]], [[0, 'drip', .4, { dur: 3.2 }], [.1, 'steps', .5, { dur: 3.2 }], [.6, 'murmur', .2, { dur: 2.2 }]], { clock: '20:04', net: 0, flash: 1 , dark: 0.12}],
   ['lie', 2.2, [['fa2', .1], ['fn2', AF('fa2', .2)], ['a5', AF('fn2', .4)]], [[0, 'time-clock', .55, { dur: 2.2 }], [.1, 'watchTap', .4]], { clock: '20:05', net: 0 , dark: 0.3}],
   ['think', 1.5, [['n2', .5]], [[0, 'bsb-heartbeat-fast', .3, { dur: 1.8 }]], { clock: '20:05', net: 0 , dark: 0}],
@@ -131,7 +131,7 @@ export const SPEC = [
   ['prep', 2.3, [['nb1', .15]], [[.05, 'flash', .55], [.35, 'click-tap-firm', .35], [.9, 'click-tap-firm', .35], [1.25, 'beep', .4, { dur: .35 }], [1.75, 'beep', .4, { dur: .35 }]], { clock: '20:07', net: 0, capTop: 1735 }],
   // соседи убраны (автор): щиток искрит, пока они спускаются
   ['neigh', 1.3, [], [[0, 'crackle', .18, { dur: 1.3 }], [.1, 'hiss', .12, { dur: 1.2 }], [.25, 'spark', .55], [.27, 'zap', .3], [.85, 'spark', .4], [.87, 'zap', .2]], { clock: '20:08', net: 0 , dark: 0.2}], // 2026-12-18 автор: без озвучки, просто деталь
-  ['stairs', 3.0, [['n4', .1], ['fd1', AF('n4', .2)]], [[0, 'steps', .7, { dur: 3.2 }], [.3, 'spark', .25]], { clock: '20:08', net: 0 , dark: 0.25}],
+  ['stairs', 3.0, [['n4', .1], ['fd1', AF('n4', .2)]], [[0, 'steps', .7, { dur: 5.8 }], [.3, 'spark', .25]], { clock: '20:08', net: 0 , dark: 0.25}],
   // v24 (2026-12-16, пользователь): сразу общий у Балуана Шолака — наши заходят и оглядываются → люди в беде крупно через спину героев →
   // автобус ближе → салон: заплатить нельзя (нет связи) → «по всему Казахстану»
   // 2026-12-18 автор (ч.2): «исправить с паузами и мелкими моментами» — между репликами на улице ~0,2 с вместо 0,45–0,65
@@ -181,7 +181,7 @@ export const SPEC = [
   ['freeze', .8, [], [[0, 'truckHorn', .8, { dur: 2.4 }], [0, 'truck', .8, { dur: 2.4 }]], { clock: '20:42', net: 0 }],
   // 2026-12-17 (разбор): засветка фар без чистого белого → CTA «Дело № 02» (отдельная рисовка; лайк/коммент/подписка убраны)
   ['white', 1.0, [], [[0, 'hornCut', .5], [.75, 'whoosh-slow-soft', .3]], { clock: null }], // 2026-12-19 правки v2 §3.2.14: белое — гудок обрывается, 0,7 с полной тишины
-  ['cta', 6.2, [], [[0, 'powerdown', .3], [0, 'night', .25, { dur: 6 }], ...[1.0, 1.75, 2.5].flatMap(a => [[a, 'spark', .3], [a + .1, 'click-latch-firm', .8], [a + .15, 'impact-light-soft', .5]]), [3.1, 'pop-large-in', .4], [3.85, 'pop-large-in', .3], [5.7, 'truck', .35, { dur: .5 }]], { clock: null }], // v50: окна зажигаются буквами А, Б, В
+  ['cta', 6.2, [], [[0, 'powerdown', .3], [0, 'night', .25, { dur: 6 }], ...[1.0, 1.75, 2.5].flatMap(a => [[a, 'spark', .3], [a + .1, 'click-latch-firm', .8], [a + .15, 'impact-light-soft', .5]]), [3.47, 'pop-large-in', .4], [3.97, 'pop-large-in', .3], [5.7, 'truck', .35, { dur: .5 }]], { clock: null }], // v50: окна зажигаются буквами А, Б, В
 ];
 export const SPEED = {};
 export const SHOTS = []; export const VO = []; let at = 0;
