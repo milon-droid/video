@@ -91,6 +91,7 @@ export const CAP = { // v7 (2026-12-11): строго по сценарию по
   a11: ['alik', 'Через дорогу — {бегом!}'],
   // v38 (2026-12-18, автор: «Остальное гоу»): нарратор на карте, водители Диасу, разговор с девочкой, сигнал
   n8: ['nar', 'Двадцать двенадцать. {Ни одного светофора} — а им через весь центр.'],
+  rg1: ['drv', 'Сдай назад, {бл***!}'], rg2: ['drv', 'Сам сдай! {Глаза разуй!}'], rg5: ['drv', 'Вы чё встали, {бараны?!}'],
   hk1: ['drv', 'Э, {уйди с дороги!}'], hk2: ['drv', 'Ты чё {встал?!}'],
   a12: ['alik', 'Эй, ты чего одна? {Где мама?}'], kid2: ['kid', 'Мы в аптеку шли… свет погас… {и её нет…}'],
   b7: ['beka', 'Не плачь. {Найдём.}'], d9: ['dias', 'Это что {за сигнал?}'],
@@ -160,11 +161,13 @@ export const SPEC = [
   ['term', 6.2, [['sh2', 1.95], ['sh3', 2.9], ['sh4', 3.45]], [[0, 'whoosh-fast-soft', .25], [0, 'hum50', .18, { dur: 4.35 }], [2.25, 'money-card-tap', .6], [2.7, 'notification-success-chime', .45], [3.15, 'money-card-tap', .6], [3.6, 'notification-success-chime', .45], [4.3, 'faller-2s-soft', .5], [4.33, 'lightsOff', .95], [4.37, 'powerdown', .25]], { clock: '20:03', net: 0, city: 'ПАВЛОДАР', capTop: 1780 }], // 2026-12-18: без бумаги и покупателя, «+1» на счётчике, свет гаснет на общем, реакция крупно
   ['wave', 2.6, [['n7', .15]], [[0, 'whoosh-slow-soft', .3], [0, 'boom-drop-soft', .3], [.3, 'faller-2s-soft', .35], [1.75, 'notification-alert-clear', .25]], { clock: '20:05', net: 0, wave: 1 }],
   ['map1', 1.3, [['n8', .35, { l: 1 }]], /* 2026-12-19 правки v2 §3.2.1: карта 2,4 с, не 4,2 — рассказчик договаривает на улице (stars) */ [[0, 'whoosh-slow-soft', .35], [.55, 'boom-drop-soft', .25], [1.0, 'powerdown', .2], [1.2, 'night', .2, { dur: 2.7 }]], { clock: '20:12', net: 0 }], // v38: зум с карты городов в Алматы, нарратор
-  ['stars', 4.1, [], [[0, 'wind', .3, { dur: 2.4 }], [.2, 'night', .35, { dur: 2.2 }], [.3, 'creak', .3], [1.9, 'whoosh-fast-soft', .3], [1.9, 'crowd', .5, { dur: 2.2 }], [2.05, 'horn', .35, { dur: .5 }], [2.9, 'hornLong', .3, { dur: .7 }]], { clock: '20:12', net: 0 }], // P2: Млечный Путь над тёмным городом
+  ['stars', 2.45, [], [[0, 'wind', .3, { dur: 2.4 }], [.2, 'night', .35, { dur: 2.2 }], [.3, 'creak', .3]], { clock: '20:12', net: 0 }], // мёртвый светофор — ровно под конец n8
+  // v58 (двенадцатый отзыв): перебранка водителей одним полётом камеры, который сам приходит на зебру с нашими; улица и интершум — один общий слой walla-naz.wav (musicPlan), не по кадрам
+  ['rug', 11.2, [['rg1', 2.35], ['rg2', 4.2], ['rg5', 6.6]], [[.5, 'hornLong', .3, { dur: .7 }], [.1, 'whoosh-fast-soft', .25], [1.75, 'whoosh-fast-soft', .25], [3.8, 'whoosh-fast-soft', .25], [3.75, 'hornLong', .25, { dur: .7 }], [6.15, 'whoosh-fast-soft', .25], [6.3, 'horn', .3, { dur: .5 }], [8.0, 'whoosh-slow-soft', .3], [8.9, 'hornLong', .2, { dur: .7 }], [9.9, 'carPass', .13, { dur: 2.2 }]], { clock: '20:13', net: 0, capTop: 1500 }],
   // v25: установочный — Толе би у Назарбаева по фото 2026: раскоп LRT пустой (ночью не работают), сетка звенит на ветру, автобусы стоят
   // v38: Толе би убран (кадр без героев — автор). ['tolebi', 2.0, [], [[0, 'night', .5, { dur: 2.4 }], [0, 'busIdle', .45, { dur: 2.2 }], [.2, 'fence', .4, { dur: 2.0 }], [.9, 'horn', .18, { dur: .5 }], [0, 'whoosh-fast-soft', .2]], { clock: '20:13', net: 0 }],
-  ['cross', 2.0, [['m1', .7], ['b3', AF('m1', .15)]], [[0, 'crowd', .45, { dur: 4.5 }], [.1, 'screech', .5], [.3, 'hornLong', .55, { dur: 1.0 }]], { clock: '20:14', net: 0, capTop: 1660 }],
-  ['taxi', 4.2, [['dt1', .25], ['hk1', AF('dt1', .1)], ['hk2', AF('hk1', .05)], ['a4', AF('hk2', .5)]], [[0, 'crowd', .3, { dur: 7.2 }], [.1, 'horn', .25, { dur: .4 }], [2.1, 'hornLong', .4, { dur: .45 }], [3.1, 'horn', .35, { dur: .35 }], [3.95, 'hornLong', .3, { dur: .4 }], [4.25, 'whoosh-fast-soft', .3], [4.3, 'wind', .3, { dur: 2.6 }], [5.6, 'horn', .2, { dur: .4 }], [6.3, 'hornLong', .18, { dur: .6 }]] /* v38: сигналы — перед руганью hk1/hk2, потом пролёт */, { clock: '20:16', net: 0, capTop: 1700 }],
+  ['cross', 2.0, [['m1', .7], ['b3', AF('m1', .15)]], [[.1, 'screech', .5], [.3, 'hornLong', .55, { dur: 1.0 }]], { clock: '20:14', net: 0, capTop: 1660 }],
+  ['taxi', 4.2, [['dt1', .25], ['hk1', AF('dt1', .1)], ['hk2', AF('hk1', .05)], ['a4', AF('hk2', .5)]], [[.1, 'horn', .25, { dur: .4 }], [2.1, 'hornLong', .4, { dur: .45 }], [3.1, 'horn', .35, { dur: .35 }], [3.95, 'hornLong', .3, { dur: .4 }], [4.25, 'whoosh-fast-soft', .3], [4.3, 'wind', .3, { dur: 2.6 }], [5.6, 'horn', .2, { dur: .4 }], [6.3, 'hornLong', .18, { dur: .6 }]] /* v38: сигналы — перед руганью hk1/hk2, потом пролёт */, { clock: '20:16', net: 0, capTop: 1700 }],
   // 2026-12-19 правки v2 §3.2.6: вторая карта (map3) убрана — вместо неё плашка «+24 МИН · ОБХОД ПРОБКИ» на runner и затемнение
   // ['map3', 2.6, [], [[0, 'crowd', .22, { dur: 2.8 }], [0, 'wind', .3, { dur: 2.8 }], [.3, 'horn', .15, { dur: .4 }], [1.6, 'kidCry', .25, { dur: 1.0 }], [0, 'whoosh-fast-soft', .3], [.6, 'click-tap-firm', .3], [1.4, 'swipe-medium-soft', .3], [2.4, 'click-tap-firm', .25]], { clock: '20:40', net: 0, jump: '+24 МИН · ОБХОД ПРОБКИ' }],
   // v38 (автор 2026-12-18): обстановка → девочка крупно → лица наших → зебра → разговор с девочкой → далёкий сигнал → КамАЗ уже рядом
@@ -222,6 +225,7 @@ export const CLUES = []; export const CLUE_TOTAL = 0;
 // ── звук ──
 export const CUES = [];
 const S = id => SHOT[id].a, E = id => SHOT[id].b;
+export const WALLA = { a: S('stars') + .3, b: E('taxi') };
 const M = 'projects/blackout/assets/music/';
 const MUS = .5; // как с.1: музыка −6 дБ, голос громче фона ≈10 дБ
 const music = (file, t0, t1, gain, from = 0, fade = .6, fin = .3) => CUES.push({ t: +t0.toFixed(2), type: 'file', path: M + file, gain: +(gain * MUS).toFixed(3), from, dur: +(t1 - t0).toFixed(2), fin, fout: fade, voice: false });
@@ -297,6 +301,7 @@ export const buildCues = () => {
   // 2026-12-18 автор: «сигнализация всё ещё на фоне у всех» — сирена только на улице Алматы, под городами (kzW…wave) её нет
   CUES.push({ t: +(S('street') + .3).toFixed(2), ...F(RW + '180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .35, 4, S('kzW') - .3 - S('street') - .3, 2, .6) });
   CUES.push({ t: +(S('stars') + .2).toFixed(2), ...F(RW + '180521-police-siren-distant-good-reflections-roof-fireworks--bcab33.mp3', .35, 40, S('truck') - .8 - S('stars') - .2, 1.2, .1) });
+  CUES.push({ t: +WALLA.a.toFixed(2), ...F(R2 + 'walla-naz.wav', 1.75, 0, WALLA.b - WALLA.a, .02, .05) }); // улица + интершум: от светофора до конца перехода (scripts/walla-naz.py)
   VO.forEach(v => VO_DUR[v.id] && CUES.push({ t: +v.t.toFixed(3), type: 'file', path: 'projects/blackout/assets/vo/s2/' + v.id + '-fit.wav', gain: 1.0, from: 0, dur: VO_DUR[v.id], fin: .01, fout: .05, voice: true }));
   return CUES; };
 buildCues();

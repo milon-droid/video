@@ -90,8 +90,12 @@ if (!/по фото набережной Урала 2024/.test(R('src/s2/flat/Sh
   if (/sh === 'A' \? \[\{ hand: \[-40, 330\], pose: 'phone_grip', item: 'phone'/.test(c3b)) err.push('Павлодар: один телефон — на прилавке, в руке продавщицы телефона нет');
   if ((c3b.match(/<PhoneStand x=\{200\} y=\{1090\} \/>/g) || []).length < 2) err.push('Павлодар: телефон на подставке, стоит на прилавке, не висит в воздухе');
   if (/police-siren/.test((tl2.match(/\['kzW'[^]*?\['wave'[^\n]*/) || [''])[0])) err.push('Под городами нет сирены/сигнализации'); }
-{ // v57 (одиннадцатый отзыв): «люди висят на окне, плоские, окна не открыты» — водитель в пролёте рисуется только через driver(): проём, салон, руль, объёмный свет
-  const q = fs.readFileSync('src/s2/flat/rugan.tsx', 'utf8'), A = q.slice(q.indexOf('export const RugA'), q.indexOf('// ── 2.')); if (/leaner\(/.test(A) || (A.match(/driver\(/g) || []).length < 3 || !/VolCtx\.Provider/.test(q) || !/const wheel/.test(q)) err.push('Пролёт: водители — через driver() (открытое окно, салон, объём), не наклейка поверх стекла'); }
+{ // v57–v58 (11-й и 13-й отзывы): водитель в пролёте — объёмный (driver3), СИДИТ в машине: голова целиком в проёме (между дверью и крышей), лицом к рулю, наружу только рука
+  const q = fs.readFileSync('src/s2/flat/rugan.tsx', 'utf8'), A = q.slice(q.indexOf('export const RugA'), q.indexOf('// ── 2.')), d3 = fs.readFileSync('src/s2/flat/drv3d.tsx', 'utf8'), tl = fs.readFileSync('src/s2/timeline.mjs', 'utf8');
+  if (/leaner\(|[^3]driver\(/.test(A) || (A.match(/driver3\(/g) || []).length < 3 || !/const wheel/.test(q)) err.push('Пролёт: водители — только объёмные, driver3()');
+  if (!/h\.roof\(f1\) - h\.sill\(f1\)/.test(d3) || !/rf - \.02 - 128 \* U/.test(d3) || (A.match(/on: 'wheel'/g) || []).length < 3) err.push('Пролёт: водитель сидит — голова в проёме ниже крыши, дальняя рука на руле');
+  const p1 = q.match(/const P1 = \[(.*?)\];/s)[1]; if (!/\[RUG_END, \.1, 7\.4, -33\.5/.test(p1) || !/V7B = \(\) => <RugA/.test(fs.readFileSync('src/s2/flat/kino12.tsx', 'utf8'))) err.push('Ругань → зебра: один полёт, V7B — продолжение RugA');
+  if (/\['(?:rug|cross|taxi)'[^\n]*'crowd'/.test(tl) || !/walla-naz\.wav/.test(tl)) err.push('Звук перекрёстка: один слой walla-naz.wav, без покадрового crowd'); if (/ cross: '(whip|flash)'/.test(fs.readFileSync('src/s2/S2.tsx', 'utf8').match(/const TRANS[^\n]*/)[0])) err.push('cross: эффект перехода рвёт полёт'); }
 { // v56 (десятый отзыв): «машины одни и те же, а не меняются» — перекрёсток Назарбаева берёт машины только из NAZ_CARS; у улицы Абая общее время
   const R = f => fs.readFileSync('src/s2/flat/' + f, 'utf8'); const p47 = R('p4v47.tsx'), k12 = R('kino12.tsx'), rl = R('real.tsx'), rg = R('rugan.tsx');
   if (!/jam9 = nazCars/.test(p47) || !/nazCars\(/.test(k12) || !/nazCars\(/.test(rl) || !/nazCars\(/.test(rg)) err.push('Перекрёсток: во всех планах машины из общего списка NAZ_CARS');

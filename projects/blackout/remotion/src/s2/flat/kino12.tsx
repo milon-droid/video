@@ -1,5 +1,5 @@
 // v51 (2026-12-23, пятый отзыв): кадры, которые автор оставил, но просил оживить. Всё движение — от τ (секунды вставки): τ = t − 1.3.
-import React from 'react'; import { Person, Who } from '../../s1/rig'; import { SHOT, VO_AT } from '../timeline.mjs'; import { tk } from '../common2';
+import { RugA, RUG_END } from './rugan'; import React from 'react'; import { Person, Who } from '../../s1/rig'; import { SHOT, VO_AT } from '../timeline.mjs'; import { tk } from '../common2';
 import { ease, lerp, clamp, hash } from '../kit'; import { S, Bg, Vig } from './kino'; import { Wall, Lit } from './v49'; import { Blur } from './v24'; import { Glow } from './p4v42'; import { Tag8 } from './open'; import { Sky } from './kino7'; import { City, nazCars, nazTaxi, It } from './ulica'; import { mk, GG } from './zdania'; import { NightSky } from './moon'; import { TaxiWheel } from './kino9b';
 let t = 1.3, p = 1; export const setT12 = (v: number, q: number) => { t = v; p = q; }; const tau = () => p >= .9999 ? .55 : t - 1.3;
 const INK = '#07080d', WARM = '#ffd28a', RED = '#ff4a36', TAU = Math.PI * 2;
@@ -19,10 +19,8 @@ const V = 1.55, ORD: [Who, number, number, number, string][] = [['alik', -1.95, 
 const TC = 1.75; /* пройденный путь: одна шкала на оба кадра */ const px = (x: number, s: number) => x - V * (TC - s);
 export const four = (g: GG, s: number, o: any = {}): It[] => ORD.map(([w, X, Z, ph, e]) => { const x = px(X, s), [sx, sy, k] = g.at(x, 0, Z), q = H4 * k / 1130, u = V * s / (STEP * H4 / 1130) + ph, R = sideWalk(u); return { d: g.dep([x, 0, Z]), el: <g key={w}><ellipse cx={sx} cy={sy} rx={200 * q} ry={26 * q} fill="#000" opacity={.6} style={{ filter: `blur(${Math.max(1, 8 * q)}px)` }} /><Person who={w} x={sx} y={sy - 985 * q} s={q} t={t + ph} {...R} hx={.75} look={[.7, .05]} expr={e as any} L={{ dark: .1, dir: [0, 1] }} rimId="lW" seed={ph * 7} {...o} /></g> }; });
 export const taxiZ = (s: number) => s < 0 ? -24.5 + s * 8.35 : lerp(-24.5, -17.4, 1 - Math.pow(1 - clamp(s / 1.7), 2)); const TXX = 1.7;
-const V7B = () => { const s = tau(), tz = taxiZ(s), g = mk({ x: .1 + s * .3, y: 7.4, z: -33.5, yaw: 0, pitch: -19, f: 2000, cx: 560, cy: 960 }); const b = ORD.map(([, X, Z]) => [px(X, s), Z]);
-  return <S id="v7b"><Sky id="v7bs" h={270} moon={[300, 120]} /><rect x={-80} y={268} width={1240} height={1750} fill="#23252f" /><City g={g} l={.78} trees={.8} extra={[...nazCars(g), nazTaxi(g, tz), ...four(g, s)]} />
-    {/* свет фар такси лежит на зебре, от людей — тени вперёд */}<path d={g.path([[TXX - .9, .02, tz + 2.4], [TXX + .9, .02, tz + 2.4], [TXX + 4, .02, tz + 13], [TXX - 4.4, .02, tz + 13]])} fill="#ffe8b8" opacity={.3} style={{ filter: 'blur(18px)', mixBlendMode: 'screen' } as any} />{b.map(([x, z], i) => <path key={i} d={g.path([[x, .02, z], [x + (x - TXX) * .5, .02, z + 6]], true)} stroke="#03040a" strokeWidth={24} strokeLinecap="round" opacity={.42} style={{ filter: 'blur(5px)' }} />)}
-    {[-.68, .68].map(q => { const [x, y] = g.at(TXX + q, .7, tz - 2.3); return <Glow key={q} id={'v7br' + (q > 0 ? 1 : 0)} x={x} y={y} r={150} c={RED} o={.35 + .55 * ease(s, .25, .4)} />; })}<Vig id="v7bv" x={560} y={980} r={1250} o={.42} /></S>; };
+// v58: тот же полёт, что и ругань (rugan.tsx): склейки между планами rug и cross нет
+const V7B = () => <RugA t={RUG_END + tau()} S={[]} />;
 const V7A = () => { const s = tau() + .55, g = mk({ x: TXX - .4, y: 1.38, z: taxiZ(s) + .2, yaw: -3, f: 1010, cx: 600, cy: 850 }); return <TaxiWheel id="v7a" t={t} bob={Math.sin(s * 23) * 3 * (1 - ease(s, 1.2, 1.7))} turn={0}><Sky id="v7as" h={850} moon={[250, 640]} /><rect x={-80} y={848} width={1240} height={500} fill="#23252f" /><City g={g} trees={.8} extra={[...nazCars(g), ...four(g, s, { L: { dark: .04, dir: [0, 1] } })]} /></TaxiWheel>; };
 
 // ── 115. Фото классом: влетает из-под косяка, ложится, покачивается; за ним живой план (Tag8 идёт дальше с того же места). Нурсултан — маленький, со своей внешностью, в заднем ряду ──

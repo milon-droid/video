@@ -20,7 +20,7 @@ const side = (c: Cam, w: Who, X: number, Z: number, t: number, T: number, ph: nu
 const HERO: [Who, number, number, number, any][] = [['alish', 330, 40, .2, { expr: 'focus' }], ['dias', 110, -50, 0, {}], ['beka', -110, 50, .8, { expr: 'tense' }], ['alik', -330, -20, .45, {}]] /* порядок — как в кадрах с такси (kino12 ORD) */;
 
 // 1а. Мёртвый светофор во весь кадр: табло не считает, качается на ветру; 1б. перекрёсток сверху — затор, никто никому не уступает
-export const ST_CUT = 1.9; // крупно — ровно под слова «ни одного светофора»
+export const ST_CUT = 2.45; // крупно — ровно под слова «ни одного светофора»
 const Dead: React.FC<{ t: number }> = ({ t }) => { const p = clamp(t / ST_CUT), sw = Math.sin(t * 3.1) * 1.6; const c: Cam = { x: 0, y: -300, z: 0, f: 1500, cx: 470, cy: 1560 };
   return <Shot t={t} id="s47a" hh={5}><Defs /><Lights /><g transform={`translate(540,900) scale(${lerp(1.16, 1, ease(p, 0, 1))}) translate(-540,-900)`}>{/* v55 (автор: «фон у него плоский, а у нас город детальный»): тот же угол Назарбаева × Толе би, что в следующем плане, чуть не в фокусе */}<Blur b={3.2}><RW loc="naz" c={{ x: -40, y: -520, z: 1500, f: 1350, cx: 540, cy: 1360 }} t={t} zebra={[2560, 2960]} moon={[850, 300]} it={jam9} /></Blur><Night id="s47nn" x={560} y={1500} r={1300} o={.3} />
     <g transform="translate(70,190)"><path d="M1130,560 L-260,350" stroke="#0d1018" strokeWidth={58} /><path d="M1130,560 L-260,350" stroke="#667189" strokeWidth={44} /><path d="M1130,546 L-260,336" stroke="#c3cde6" strokeWidth={9} opacity={.85} /><path d="M1130,576 L-260,366" stroke="#343b50" strokeWidth={12} />
@@ -33,7 +33,7 @@ const Jam: React.FC<{ t: number; T: number; p: number }> = ({ t, T, p }) => { co
   HERO.forEach(([w, X, dz, ph, o]) => ex.push(side(c, w, X * .72 + lerp(-620, -300, p), 2740 + dz, t, T, ph, { sp: 2.3, ...o })));
   return <Shot t={t} id="s47b" hh={5}><Defs /><Lights /><RW loc="naz" c={c} t={t} extra={ex} zebra={[2560, 2960]} moon={[860, 230]} it={jam9} />
     <Night id="s47n" x={540} y={1000} r={1350} o={.42} />{[[330, 900, WARM], [700, 960, RED], [540, 800, WARM]].map(([x, y, k], i) => <Glow key={i} id={'s47g' + i} x={x as number} y={y as number} r={420} c={k as string} o={.38} />)}</Shot>; };
-export const City47: React.FC<ShotP> = ({ t, T, dur }) => t < ST_CUT ? <Dead t={t} /> : <Jam t={t} T={T} p={(t - ST_CUT) / (dur - ST_CUT)} />;
+export const City47: React.FC<ShotP> = ({ t, T, dur }) => t < ST_CUT || dur < ST_CUT + .1 ? <Dead t={t} /> : <Jam t={t} T={T} p={(t - ST_CUT) / (dur - ST_CUT)} />;
 
 // 2. ПРОБКА: 2+2 до самых гор; наши перебегают на другую сторону между бамперами (кинореф: «Ла-Ла Ленд» — ряды до горизонта; «Война миров» — силуэты в свете фар, камера у земли)
 const JamWide: React.FC<{ t: number; T: number; p: number }> = ({ t, T, p }) => { const c: Cam = { x: lerp(0, 190, p), y: lerp(-520, -330, p), z: lerp(760, 900, p), f: 1200, cx: 540, cy: 800 }; const ex: (Item | null)[] = []; const r = hash;
