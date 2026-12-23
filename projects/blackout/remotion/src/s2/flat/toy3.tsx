@@ -184,4 +184,4 @@ export const KzToy3: React.FC<ShotP> = ({ t }) => { const c = TY3; const lit = t
     {/* в зале темно: всё приглушено одинаково, ничего не «светится» */}<rect width={1080} height={1920} fill="#05040a" opacity={.5} />
     <rect x={0} y={1000} width={1080} height={920} fill="#05040a" opacity={.12} />
   </g>;
-  return <KShot t={t} id={'toy3' + sh} hh={sh === 'D' ? 1.6 : bad ? 1.8 : .8}>{defs}{sh === 'D' ? table : stage(0)}</KShot>; };
+  return <KShot t={t} id={'toy3' + sh} hh={sh === 'D' ? 1.6 : bad ? 1.8 : .8}>{defs}{sh === 'D' ? <g transform={`translate(540,900) scale(${1.02 + .055 * (t - c.D)}) translate(-540,-900)`}>{table}</g> /* наезд: план стоял 2 с */ : stage(0)}</KShot>; };
