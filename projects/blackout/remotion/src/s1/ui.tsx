@@ -9,7 +9,7 @@ import { AruAvatar } from './rig';
 
 // цвета по характеру (2026-12-15): Бека — оранжевый (шутник, огонь), Алихан — холодный голубой (ум, план), Диас — золото (звезда потока),
 // Нурсултан — красный (красный угол, боксёр), Аружан — розовый; рассказчик — янтарь. Акцент в субтитре — цветом говорящего.
-export const WHO_COL: Record<string, string> = { sum: '#f7b2d0', tom: '#f0e6d6', alikT: '#5ac8ff', bekaT: '#ffa05a', diasT: '#ffd84a', gen: '#d8c8a8', neib: '#c8d8b0', dias: '#ffd84a', beka: '#ffa05a', alik: '#5ac8ff', anchor: '#d9e2ff', nar: '#e8d9b8', alish: '#ff6a5a', nurK: '#ff6a5a', nurP: '#ff6a5a', aru: '#f4a8c8', aruK: '#f4a8c8', diasK: '#ffd84a', timur: '#f0a8d8', teach: '#c8d8f0', man: '#c8c8c8' };
+export const WHO_COL: Record<string, string> = { sum: '#f7b2d0', tom: '#f0e6d6', alikT: '#5ac8ff', bekaT: '#ffa05a', diasT: '#ffd84a', gen: '#d8c8a8', neib: '#c8d8b0', dias: '#ffd84a', beka: '#ffa05a', alik: '#5ac8ff', anchor: '#d9e2ff', nar: '#e8d9b8', alish: '#ff6a5a', nurK: '#ff6a5a', nurP: '#ff6a5a', aru: '#f4a8c8', aruK: '#f4a8c8', diasK: '#ffd84a', timur: '#f0a8d8', teach: '#c8d8f0', man: '#c8c8c8', cred1: '#d8a070', cred2: '#d8a070', kid: '#f6e08a' };
 const ACC = (who: string) => who === 'nar' ? '#ffc65a' : WHO_COL[who] || '#ffc65a';
 const SUBF = 'Rub', DISP = 'Unb', APP = 'Int';
 
