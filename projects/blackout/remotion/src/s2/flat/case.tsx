@@ -4,7 +4,7 @@
 //    фотобумаги → проявляется отпечаток КамАЗа → красный маркер ведёт маршрут и обводит кабину → штамп → вопрос зрителю.
 //    Без иконок лайка/коммента/подписки; подписка — одной строкой внизу.
 import { Pov46 } from './p4v46';
-import React from 'react'; import { Hook50 } from './fin50'; import { Q01, W1 } from './kino11';
+import React from 'react'; import { Hook50 } from './fin50'; import { Q01 } from './kino11'; import { Fin51 } from './kino12';
 import { AbsoluteFill } from 'remotion';
 import '../../fonts';
 import { ShotP } from '../common2';
@@ -106,4 +106,4 @@ export const Hook: React.FC<ShotP> = ({ t, T }) => { const w = ease(t, .7, 1.15)
   </AbsoluteFill>; };
 
 // v50 (2026-12-23, автор: «СТА бумажно, шаблонно, нет идеи»): погасший город, ответы зрителей зажигают окна — А, Б, В. В конце — темнота и две фары (петля в хук)
-export const Case50: React.FC<ShotP> = ({ t, T, dur }) => { const o = ease(t, dur - .5, dur); return <AbsoluteFill style={{ background: '#05070f' }}><W1 k={t / dur} T0={T} />{o > 0 && <svg width={1080} height={1920} style={{ position: 'absolute' }}><rect width={1080} height={1920} fill="#000" opacity={o * .92} />{[310, 770].map(x => <circle key={x} cx={x} cy={1100} r={40 + o * 260} fill="#fff4d0" opacity={o * .9} style={{ filter: 'blur(30px)' }} />)}</svg>}</AbsoluteFill>; };
+export const Case50: React.FC<ShotP> = ({ t, T, dur }) => { const o = ease(t, dur - .5, dur); return <AbsoluteFill style={{ background: '#05070f' }}><Fin51 k={t / dur} T0={T} />{o > 0 && <svg width={1080} height={1920} style={{ position: 'absolute' }}><rect width={1080} height={1920} fill="#000" opacity={o * .92} />{[310, 770].map(x => <circle key={x} cx={x} cy={1100} r={40 + o * 260} fill="#fff4d0" opacity={o * .9} style={{ filter: 'blur(30px)' }} />)}</svg>}</AbsoluteFill>; };

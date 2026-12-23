@@ -125,7 +125,7 @@ export const FloorBag: React.FC<{ c: Cam; X: number; Z: number; lit?: number }> 
     <path d={`M${-W / 2},${-H * .6} Q${-W * .35},${-H * .75} ${-W * .1},${-H * .7}`} stroke="#fff1d0" strokeWidth={Math.max(1, 1.5 * s)} opacity={.18} fill="none" />{/* блик фонаря */}
   </g>; };
 export const Door: React.FC<ShotP> = ({ t, T }) => { const [hx, hy] = handheld(t, 4, 'dr'); const br = Math.sin(t * 7.5);
-  const c: Cam = { ...DOORCAM, z: DOORCAM.z + ease(t, .2, 3) * 40 };
+  const c: Cam = { ...DOORCAM, z: DOORCAM.z + ease(t, .2, 4.4) * 64 /* v51: план длиннее — две реплики у двери */ };
   const beam = { X: lerp(-10, -25, ease(t, 0, 1)), Y: -120, Z: 40 };
   // v18 («свет горит, когда открыл дверь»): света в подъезде нет — только фонарь Беки из-за камеры, пятно на Нурсе; потолок и дальняя стена почти в темноте
   const up = ease(t, .05, .6); /* v49: фонарь поднимается от сумки к лицу */ const L: Light[] = [{ X: beam.X, Y: lerp(-10, -110, up), Z: beam.Z - 10, r: 340, k: 1.5 }, { X: -40, Y: lerp(-30, -130, up), Z: 220, r: 330, k: .95 }, { X: 0, Y: -90, Z: -140, r: 280, k: .3 }]; // фонарь на Нурсе + его отсвет на стене за ним
