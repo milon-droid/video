@@ -90,6 +90,8 @@ if (!/по фото набережной Урала 2024/.test(R('src/s2/flat/Sh
   if (/sh === 'A' \? \[\{ hand: \[-40, 330\], pose: 'phone_grip', item: 'phone'/.test(c3b)) err.push('Павлодар: один телефон — на прилавке, в руке продавщицы телефона нет');
   if ((c3b.match(/<PhoneStand x=\{200\} y=\{1090\} \/>/g) || []).length < 2) err.push('Павлодар: телефон на подставке, стоит на прилавке, не висит в воздухе');
   if (/police-siren/.test((tl2.match(/\['kzW'[^]*?\['wave'[^\n]*/) || [''])[0])) err.push('Под городами нет сирены/сигнализации'); }
+{ // v57 (одиннадцатый отзыв): «люди висят на окне, плоские, окна не открыты» — водитель в пролёте рисуется только через driver(): проём, салон, руль, объёмный свет
+  const q = fs.readFileSync('src/s2/flat/rugan.tsx', 'utf8'), A = q.slice(q.indexOf('export const RugA'), q.indexOf('// ── 2.')); if (/leaner\(/.test(A) || (A.match(/driver\(/g) || []).length < 3 || !/VolCtx\.Provider/.test(q) || !/const wheel/.test(q)) err.push('Пролёт: водители — через driver() (открытое окно, салон, объём), не наклейка поверх стекла'); }
 { // v56 (десятый отзыв): «машины одни и те же, а не меняются» — перекрёсток Назарбаева берёт машины только из NAZ_CARS; у улицы Абая общее время
   const R = f => fs.readFileSync('src/s2/flat/' + f, 'utf8'); const p47 = R('p4v47.tsx'), k12 = R('kino12.tsx'), rl = R('real.tsx'), rg = R('rugan.tsx');
   if (!/jam9 = nazCars/.test(p47) || !/nazCars\(/.test(k12) || !/nazCars\(/.test(rl) || !/nazCars\(/.test(rg)) err.push('Перекрёсток: во всех планах машины из общего списка NAZ_CARS');
