@@ -1,0 +1,56 @@
+{
+ "roles": {
+  "dA": {
+   "instruct": "Young man, about 25, irritated driver stuck in a traffic jam, loud clear voice shouting from a car, natural colloquial Russian, clean studio voice.",
+   "ref": "Слышь, ну ты чего встал посреди дороги?"
+  },
+  "dB": {
+   "instruct": "Man, about 55, heavy husky voice, angry driver honking in a jam, shouting through the window, natural colloquial Russian, clean studio voice.",
+   "ref": "Давай быстрее, весь город стоит из-за тебя!"
+  },
+  "dW": {
+   "instruct": "Angry loud woman about forty, sharp fast voice, shouting out of a car window in a traffic jam.",
+   "ref": "Вы чего тут встали, дайте проехать!"
+  },
+  "dC": {
+   "instruct": "Man about 60, rough smoky voice, furious driver yelling across the street in a traffic jam, natural colloquial Russian.",
+   "ref": "Ну куда ты лезешь, а, куда?!"
+  },
+  "dE": {
+   "instruct": "Young woman about 28, irritated, yelling from a car in a traffic jam, natural colloquial Russian.",
+   "ref": "Да дайте уже проехать, я опаздываю!"
+  }
+ },
+ "lines": [
+  {
+   "id": "w1",
+   "role": "dC",
+   "text": "Ну чего ты стоишь? Проезжай давай! Весь перекрёсток перекрыл!"
+  },
+  {
+   "id": "w2",
+   "role": "dE",
+   "text": "Да куда я поеду?! Не видишь, всё стоит!"
+  },
+  {
+   "id": "w3",
+   "role": "dA",
+   "text": "Машину убери! Убери машину, я тебе говорю!"
+  },
+  {
+   "id": "w4",
+   "role": "dB",
+   "text": "Ты на кого орёшь вообще? Выйди, поговорим!"
+  },
+  {
+   "id": "w5",
+   "role": "dC",
+   "text": "Права купил, что ли?! Кто так ездит?!"
+  },
+  {
+   "id": "w6",
+   "role": "dW",
+   "text": "Хватит сигналить! У меня ребёнок спит!"
+  }
+ ]
+}
