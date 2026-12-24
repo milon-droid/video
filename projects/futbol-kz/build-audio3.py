@@ -77,6 +77,7 @@ def go(v):
     put(mu,x,max(0,key-m))
     w=SR*2;env=np.array([rms(mu[max(0,i-w):i+w]) for i in range(0,N,SR//2)]);env=np.interp(np.arange(N),np.arange(len(env))*(SR//2),env)[:,None];mu*=np.clip(.1/np.maximum(env,1e-3),.4,3)*.6+.4*.1/rms(mu)
     for x in V['shots']:
+        if x['k']=='hush': i,j=int(x['s']*SR),int(x['e']*SR);q=np.ones(j-i);n=min(2400,(j-i)//3);q[:n]=np.linspace(1,x['p'].get('g',.08),n);q[n:-n]=x['p'].get('g',.08);q[-n:]=np.linspace(x['p'].get('g',.08),1,n);mu[i:j]*=q[:,None]
         if x['k']=='rew': i,j=int(x['s']*SR),int(x['e']*SR);mu[i:j]=mu[i:j][::-1]
     mu*=(1-.8*d);mu[-int(.8*SR):]*=np.linspace(1,0,int(.8*SR))[:,None];am*=(1-.65*d)
     cu=[dict(q,t=max(0,round(q['t'],2))) for q in cu if q['t']<D-.05];json.dump(cu,open(f'{P}/sfx/{v}.json','w'),ensure_ascii=False);run('python3','tools/sfx.py',f'{P}/sfx/{v}.json','-o',f'{P}/sfx/{v}.wav','--duration',str(N/SR));fx=dec(f'{P}/sfx/{v}.wav');os.remove(f'{P}/sfx/{v}.wav');z=np.zeros_like(vo);put(z,fx,0);z*=min(1,.5/(np.abs(z).max()+1e-6))*(1-.55*d);r=[]
