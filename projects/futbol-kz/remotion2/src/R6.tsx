@@ -9,7 +9,7 @@ const KF = 'saturate(1.12) contrast(1.06)', SF = 'grayscale(1) sepia(.28) contra
 type V = {n: string; a: number; b: number; s0?: number; box?: [number, number, number, number]; r?: number; x?: number; y?: number; z?: [number, number]; sam?: boolean; rate?: number; from?: [number, number]; frame?: boolean};
 /** видео: без box — на весь экран (x,y — центр обрезки), с box [x,y,w,h] — кадр с белым полем на газете */
 const Vd: React.FC<V> = ({n, a, b, s0 = 0, box, r = 0, x = 0.5, y = 0.5, z = [1.02, 1.1], sam, rate = 1, from = [0, 900], frame = true}) => {
-  const t = useT(); if (t < a - 0.01 || t >= b) return null; const A = Math.round(a * 30), B = Math.round(b * 30), s = z[0] + (z[1] - z[0]) * (t - a) / (b - a) + 0.1 * (1 - ramp(t, a, a + 0.2, 0, 1, 'out'));
+  const t = useT(); if (t < a - 0.01 || t >= b) return null; const A = Math.round(a * 30), B = Math.ceil(b * 30) + 2, s = z[0] + (z[1] - z[0]) * (t - a) / (b - a) + 0.1 * (1 - ramp(t, a, a + 0.2, 0, 1, 'out'));
   const vid = <div style={{position: 'absolute', inset: 0, overflow: 'hidden'}}><div style={{position: 'absolute', inset: 0, transform: `scale(${s})`, transformOrigin: `${x * 100}% ${y * 100}%`, filter: sam ? SF : KF}}><Sequence from={A} durationInFrames={B - A} layout="none"><OffthreadVideo muted src={staticFile(`rv/b-${n}.mp4`)} trimBefore={Math.round(s0 * 30)} playbackRate={rate} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: `${x * 100}% ${y * 100}%`}} /></Sequence></div>{sam && <Scr t={t} />}</div>;
   if (!box) return <AbsoluteFill>{vid}</AbsoluteFill>; const p = spring(t, a, 11, 8);
   return <UI><div style={{position: 'absolute', left: box[0], top: box[1], width: box[2], height: box[3], transform: `translate(${from[0] * (1 - p)}px,${from[1] * (1 - p)}px) rotate(${r + (1 - p) * 7}deg)`, border: frame ? '16px solid #fbf7ec' : 0, boxShadow: '0 26px 50px rgba(0,0,0,.45)', background: '#fbf7ec'}}>{vid}</div></UI>; };
@@ -35,23 +35,23 @@ const Ph: React.FC<{n: string; a: number; b: number; x?: number; y?: number; z?:
 const Big: React.FC<{a: number; b: number; t1: string; y: number; s: number; c?: string}> = ({a, b, t1, y, s, c = '#fff'}) => { const t = useT(); if (t < a || t >= b) return null; const p = spring(t, a, 10, 8); return <div style={{position: 'absolute', left: 0, width: 1080, top: y, textAlign: 'center', fontFamily: FONT.os, fontWeight: 700, fontSize: s, lineHeight: 1, color: c, textShadow: '0 8px 30px rgba(0,0,0,.6)', transform: `scale(${1.5 - 0.5 * p})`, opacity: clamp(p * 2)}}>{t1}</div>; };
 export const B1: React.FC = () => <Stage bg={INK}><Bx /></Stage>;
 const Bx: React.FC = () => { const t = useT();
-  const s1 = w(1), sam1 = w(1, 'сэм'), both = w(1, 'екеуінде'), s2 = w(2), ba = w(2, 'балаларды'), mt = w(2, 'сэмнің'), s3 = w(3), rf = w(3, 'төреші'), al = w(3, 'бәрі'), sm3 = w(3, 'сэмге'), s4 = w(4), sm4 = w(4, 'сэм'), s5 = w(5), bz = w(5, 'біздікілер'), s6 = w(6), po = w(6, 'полицей'), sen = w(6, 'сен'), ala = w(6, 'алаңда'), s7 = w(7), es = w(7, 'есіне'), d7 = w(7, 'ал', 1), ki = w(7, 'киініп'), s8 = w(8), zh = w(8, 'жиырма'), al8 = w(8, 'алты'), s9 = w(9);
+  const s1 = w(1), sam1 = w(1, 'сэм'), both = w(1, 'екеуінде'), s2 = w(2), ba = w(2, 'балаларды'), mt = w(2, 'сэмнің'), s3 = w(3), rf = w(3, 'төреші'), al = w(3, 'бәрі'), sm3 = w(3, 'сэмге'), s4 = w(4), sm4 = w(4, 'сэм'), nob = w(4, 'ешкімнен') - 0.12, s5 = w(5), bz = w(5, 'біздікілер'), s6 = w(6), po = w(6, 'полицей'), sen = w(6, 'сен'), ala = w(6, 'алаңда'), s7 = w(7), es = w(7, 'есіне'), d7 = w(7, 'ал', 1), ki = w(7, 'киініп'), s8 = w(8), zh = w(8, 'жиырма'), al8 = w(8, 'алты'), s9 = w(9);
   const cuts = [w(0, 'ал'), s1 - 0.12, sam1 - 0.1, both - 0.1, s2 - 0.15, ba - 0.1, mt - 0.1, s3 - 0.15, rf - 0.12, al - 0.12, sm3 - 0.12, s4 - 0.15, sm4 - 0.12, s5 - 0.15, bz - 0.1, s6 - 0.15, po - 0.1, ala - 0.12, s7 - 0.15, es - 0.1, d7 - 0.08, ki - 0.05, s8 - 0.15, s9 - 0.15], [q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18, q19, q20, q21, q22, q23] = cuts, E = 55.2;
-  const fl = Math.max(...cuts.map((x) => kick(t, x, 0.16)));
-  const fog = t < q6 ? 0 : t < q7 ? (t > 14.9 ? 0 : ramp(t, mt, mt + 1, 0.1, 1)) : t < q8 ? 0.35 : t < q10 ? ramp(t, q8, al + 1, 0.3, 1) : t < q12 ? 0 : t < q13 ? 0 : t < q14 ? 0.8 : t < q15 ? 0.45 : t < q16 ? 0.6 : t < q17 ? ramp(t, q16, q16 + 1, 1, 0.4) : 0;
-  const film = (t < q0 || (t >= q1 && t < q2) || (t >= q4 && t < q6) || (t >= q11 && t < q12) || (t >= q18 && t < q20)), ep = (t >= q0 && t < q1) || (t >= q6 && t < q10 && !(t >= 14.9 && t < q7)) || (t >= q13 && t < q17) || (t >= q20 && t < q22);
+  const fl = Math.max(...[...cuts, nob].map((x) => kick(t, x, 0.16)));
+  const fog = t < q6 ? 0 : t < q7 ? (t > 14.9 ? 0 : ramp(t, mt, mt + 1, 0.1, 1)) : t < q8 ? 0.35 : t < q10 ? ramp(t, q8, al + 1, 0.3, 1) : t < q12 ? 0 : t < nob ? 0.3 : t < q13 ? 0.25 : t < q14 ? 0.8 : t < q15 ? 0.45 : t < q16 ? 0.6 : t < q17 ? ramp(t, q16, q16 + 1, 1, 0.4) : 0;
+  const film = (t < q0 || (t >= q1 && t < q2) || (t >= q4 && t < q6) || (t >= q11 && t < q12) || (t >= q18 && t < q20)), ep = (t >= q0 && t < q1) || (t >= q12 && t < nob) || (t >= q6 && t < q10 && !(t >= 14.9 && t < q7)) || (t >= q13 && t < q17) || (t >= q20 && t < q22);
   const news = (t >= 14.9 && t < q7) || (t >= q10 && t < q11) || (t >= q17 && t < q18);
   return <><Desk />
     {/* 0 хук */}<Vd n="run" a={0} b={q0} y={0.45} z={[1.05, 1.16]} /><Vd n="keeper" a={q0} b={q1} sam x={0.5} y={0.4} z={[1.02, 1.2]} />
     {/* 1 кто есть кто */}<Vd n="title" a={q1} b={q2} box={[60, 330, 960, 720]} r={-2} />{t >= q2 && t < q3 && <Ph n="bartram.jpg" a={q2} b={q3} y={0.2} z={[1.04, 1.16]} f={SF} />}
     <Vd n="stairs" a={q3} b={q4} box={[60, 220, 900, 580]} r={-2.5} from={[-1000, 0]} y={0.35} /><Vd n="behind" s0={0} a={q3} b={q4} box={[130, 840, 900, 580]} r={2} sam from={[1000, 0]} />
-    {/* 2 спешка → туман → газета */}<Vd n="airport" a={q4} b={11.8} y={0.5} /><Vd n="fam" a={11.8} b={12.95} s0={1} /><Vd n="van" a={12.95} b={q6} box={[60, 420, 960, 760]} r={2} from={[1100, 0]} />
+    {/* 2 спешка → туман → газета */}<Vd n="airport" a={q4} b={11.8} x={0.88} /><Vd n="fam" a={11.8} b={12.95} s0={1} /><Vd n="van" a={12.95} b={q6} box={[60, 420, 960, 760]} r={2} from={[1100, 0]} />
     <Vd n="city1" a={q6} b={14.9} sam x={0.4} /><News a={14.9} b={q7} cy={1330} z={0.62} h={[['fog', 14.95, 0.6]]} at={700} />
     {/* 3 матч */}<Vd n="city2" a={q7} b={17.45} sam x={0.45} s0={6} /><Vd n="stadium" a={17.45} b={q8} sam s0={3.9} />
     <Vd n="ref" a={q8} b={q9} sam x={0.55} s0={0.2} z={[1.15, 1.3]} /><Vd n="alone" a={q9} b={q10} sam s0={5.2} z={[1.2, 1.05]} />
     <News a={q10} b={q11} cy={2650} z={0.62} h={[['know', 22.15, 1.1]]} full={0.9} at={700} />
     {/* 4 */}<Vd n="gun" a={q11} b={25.05} /><Vd n="burn" a={25.05} b={25.95} /><Vd n="slip" a={25.95} b={q12} />
-    {t >= q12 && t < q13 && <UI><div style={{position: 'absolute', left: 30, top: 440, width: 1020, height: 680, boxSizing: 'border-box', border: '18px solid #fbf7ec', overflow: 'hidden', boxShadow: '0 26px 50px rgba(0,0,0,.5)', transform: `rotate(-1.5deg) scale(${0.9 + 0.1 * spring(t, q12, 11, 8) + (t - q12) * 0.012})`}}><RImg src={img('kel.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover'}} /></div></UI>}
+    <Vd n="behind" a={q12} b={nob} sam s0={1.6} rate={0.8} box={[40, 420, 1000, 750]} r={-1.5} z={[1.04, 1.14]} />{t >= nob && t < q13 && <UI><div style={{position: 'absolute', left: 40, top: 420, width: 1000, height: 750, boxSizing: 'border-box', border: '16px solid #fbf7ec', overflow: 'hidden', boxShadow: '0 26px 50px rgba(0,0,0,.5)', transform: 'rotate(1.5deg)'}}><RImg src={img('fogpitch.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.05 + (t - nob) * 0.09})`, transformOrigin: '65% 70%', filter: 'grayscale(1) sepia(.28) contrast(1.25)'}} /></div></UI>}
     {/* 5 */}<Vd n="keeper" a={q13} b={q14} sam y={0.4} z={[1.2, 1.3]} s0={1} /><Vd n="attack" a={q14} b={q15} box={[50, 420, 980, 760]} r={1.5} sam />
     {/* 6 */}<Vd n="clock" a={q15} b={q16} sam z={[1, 1.1]} /><Vd n="cop" a={q16} b={q17} sam s0={0.9} x={0.4} y={0.3} z={[1.05, 1.22]} />
     <News a={q17} b={q18} cy={3090} z={0.6} h={[['sear', 38.25, 0.8]]} at={620} />
@@ -70,7 +70,7 @@ const Bx: React.FC = () => { const t = useT();
       <Big a={s3 + 0.2} b={17.45} t1="1937" y={1080} s={330} c={YEL} /><Card a={17.6} b={q8} y={1130} big="Челси 1:1 Чарльтон" sm="Стэмфорд Бридж · 41 484 көрермен" />
       <Big a={rf + 0.35} b={q9} t1="61'" y={1080} s={330} c={YEL} />
       <Card a={22.6} b={q11} y={1200} w={960} big="«Матч тоқтағанын білмеді»" />
-      <Stamp a={27.35} b={q13} x={540} y={1200} t1="БҰЛ СЭМ ЕМЕС!" t2="Атақты фото. Джек Келси, 1954" r={-4} /><Srcless t={t} a={q12} b={27.35} />
+      {t >= nob && t < q13 && <Srcs s="Фото: S. Craven, CC BY-SA" />}
       <Card a={35.45} b={q17} y={1150} w={960} big="Сэм кітабында: полицей тапты" />
       <Card a={38.35} b={q18} y={1080} w={960} big="Газетте: «Іздеу тобы тапты»" /><Stamp a={39.0} b={q18} x={760} y={330} t1="ЕКІ НҰСҚА" s={0.8} r={6} />
       <Big a={zh + 0.1} b={al8 - 0.05} t1="22 ЖЫЛ" y={1100} s={260} c={YEL} /><Big a={al8} b={q23} t1="623 МАТЧ" y={1110} s={240} c={YEL} />
@@ -78,4 +78,3 @@ const Bx: React.FC = () => { const t = useT();
       <Cap v="B1" y={1500} size={66} max={24} color="#fff" hot={YEL} />
     </UI>
     <AbsoluteFill style={{background: '#fff6dc', opacity: 0.55 * fl}} /></>; };
-const Srcless: React.FC<{t: number; a: number; b: number}> = ({t, a, b}) => t < a || t >= b ? null : <Srcs s="Интернеттегі атақты фото" />;

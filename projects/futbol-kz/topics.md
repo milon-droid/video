@@ -31,5 +31,5 @@
 ## B1 v2 «Кевин мен Сэм» — источники и факт-чек
 - Chicago Daily Tribune, 27.12.1937, стр. 1 (заметка AP «Anyhow, This Proves London Is Still There!», «A Soccer Tragedy!»): https://archive.org/details/per_chicago-daily-tribune_1937-12-27_96_309 — худший рождественский туман с 1904; Бартрам не знал, что матч остановлен; нашла «searching party».
 - Полицейский и смех друзей — из книги самого Бартрама (цитата: Snopes, ESPN). Две версии → штамп «ЕКІ НҰСҚА».
-- Вирусное фото — Джек Келси, 1954 (Snopes). 41 484 зрителя, 1:1, 61-я минута: votvonline.com, Snopes/ESPN.
+- Разоблачение вирусного фото (не Сэм) пользователь убрал: «никто об этом не знает, неинтересно». 41 484 зрителя, 1:1, 61-я минута: votvonline.com, Snopes/ESPN.
 - Кадры: трейлер Home Alone (1990); The Arsenal Stadium Mystery (1939); A Day in London (1930-е) — всё archive.org. Поиск газет: advancedsearch по дате + `_djvu.txt`, одна страница — `<id>_jp2.zip/<id>_jp2%2F<id>_0000.jp2?ext=jpg&reduce=1`.
