@@ -2,3 +2,5 @@ site/v/
 remotion/public/mix/
 __pycache__/
 remotion2/public/balls.bin
+remotion2/render/
+remotion2/public/mix/
