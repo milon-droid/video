@@ -30,7 +30,7 @@
 - **B1 переделан (v2): `R6.tsx`** — расследование на кадрах фильмов и газете 1937 года (`Vd` видео/окно, `News` наезд на заметку с маркером, `Stamp`, `Card`, `Fog`); нарезка `cut-b1.py`; старая рисованная версия — `R4.tsx`.
 - Звук `build-audio6.py` (подложка −19 дБ к голосу, вырезки в `music/*-bed.m4a`), видео `build-video.sh`, страница `build-site3.py` → `site3/`.
 
-## B1 «Кевин мен Сэм» v3 (24.12)
-- `remotion2/src/R7.tsx` — сам ролик; `R6.tsx` — детали (Vd, News, Stamp, Card…); `R4.tsx` — старая рисованная версия, из неё берётся `Sam`.
-- `gaps-b1.py` раздвигает озвучку паузами под реплики фильма (`timeline6.json` → B1.gaps, исходник в `orig`); реплики — `sfx/film-*.wav` (не в git), расстановка — `FILM` в `build-audio6.py`.
-- `up-model.py` + `up-b1.py` — улучшение кадров (Real-ESRGAN general x4v3, torch CPU, ≈1,3 с на кадр) → `public/rv/b-u_*.mp4`. Источник — тяжёлый файл трейлера `Home Alone.mp4` (245 МБ), не `.ia.mp4`.
+## B1 «Кевин мен Сэм» v4 (24.12)
+- `remotion2/src/R8.tsx` — сам ролик (Shot, Cut, Huge, Say, Sub, Mini, Chat, Heads); `R7.tsx` — отклонённая v3; `R6.tsx` — News, Fog; `R4.tsx` — старая рисованная.
+- `gaps-b1.py` — паузы в озвучке под реплики фильма; `sfx/film-*.wav` (не в git), расстановка — `FILM` в `build-audio6.py`.
+- `tools-b1/`: `up.py` + `upall*.py` — улучшение кадров (Real-ESRGAN, для фильма 1939 г. обязательно `bwdif`), `phup.py` — фото, `matte.py` — вырезка героя покадрово → `public/mt/`. Источник трейлера — `Home Alone.mp4` (245 МБ), не `.ia.mp4`.
