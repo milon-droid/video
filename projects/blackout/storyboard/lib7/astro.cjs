@@ -1,0 +1,25 @@
+// Небо над городом по дате: astronomy-engine + каталог звёзд d3-celestial (BSD). node astro.cjs <node_modules> <out.json>
+const [,, NM, OUT] = process.argv, A = require(NM + '/astronomy-engine'), fs = require('fs');
+const rd = f => JSON.parse(fs.readFileSync(NM + '/d3-celestial/data/' + f)).features;
+const C = { 'Алматы': [43.262, 76.948, 800], 'Астана': [51.128, 71.43, 350], 'Атырау': [47.107, 51.914, -20], 'Өскемен': [49.95, 82.615, 285], 'Байқоңыр': [45.62, 63.315, 100] };
+const T = s => new Date(s + '+05:00'), D = Math.PI / 180, r2 = x => +x.toFixed(2);
+const hor = (t, o, ra, dec) => { const h = A.Horizon(t, o, ra, dec, 'normal'); return [r2(h.azimuth), r2(h.altitude)]; };
+const body = (b, t, o) => { const e = A.Equator(b, t, o, true, true); return hor(t, o, e.ra, e.dec); };
+const ob = n => new A.Observer(...C[n]); const al = ob('Алматы'), t0 = T('2026-12-17T20:43:00');
+const J = (lon, lat) => [((lon + 360) % 360) / 15, lat];
+const out = {};
+out.moon = { t: body('Moon', t0, al), phase: r2(A.MoonPhase(t0)), frac: r2(A.Illumination('Moon', t0).phase_fraction) };
+out.track = [...Array(15)].map((_, i) => { const t = new Date(T('2026-12-17T12:00:00').getTime() + i * 36e5); return [12 + i, ...body('Moon', t, al), ...body('Sun', t, al)]; });
+out.planets = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'].map(b => [b, ...body(b, t0, al), r2(A.Illumination(b, t0).mag)]);
+out.planetsLate = ['Venus', 'Mars', 'Jupiter', 'Saturn'].map(b => [b, ...body(b, T('2026-12-18T06:30:00'), al)]);
+const sky = (t, o) => rd('stars.6.json').map(f => [...hor(t, o, ...J(...f.geometry.coordinates)), f.properties.mag, +f.properties.bv || 0]).filter(s => s[1] > 0);
+out.stars = sky(t0, al);
+out.lines = rd('constellations.lines.json').map(f => ({ id: f.id, l: f.geometry.coordinates.map(l => l.map(p => hor(t0, al, ...J(...p)))) })).filter(c => c.l.some(l => l.some(p => p[1] > 0)));
+const nm = JSON.parse(fs.readFileSync(NM + '/d3-celestial/data/constellations.json')).features; out.names = Object.fromEntries(nm.map(f => [f.id, f.properties.ru || f.properties.name]));
+out.cities = Object.keys(C).map(n => [n, ...body('Moon', t0, ob(n)), ...body('Sun', t0, ob(n))]);
+const ev = (b, d, from) => { const t = A.SearchRiseSet(b, al, d, T(from), 1); return t && t.date.toISOString(); }; const tw = (h, d, from) => A.SearchAltitude('Sun', al, d, T(from), 1, h).date.toISOString();
+out.sun = { set: ev('Sun', -1, '2026-12-17T12:00:00'), civil: tw(-6, -1, '2026-12-17T12:00:00'), astro: tw(-18, -1, '2026-12-17T12:00:00'), dawnA: tw(-18, 1, '2026-12-18T00:00:00'), dawn: tw(-6, 1, '2026-12-18T00:00:00'), rise: ev('Sun', 1, '2026-12-18T00:00:00'), moonset: ev('Moon', -1, '2026-12-17T20:00:00') };
+const fm = A.SearchMoonPhase(180, T('2026-12-17T00:00:00'), 30), nm2 = A.SearchMoonPhase(0, T('2026-12-01T00:00:00'), 30); out.full = fm.date.toISOString(); out.newm = nm2.date.toISOString();
+const le = A.SearchLunarEclipse(T('2026-12-17T00:00:00')); out.ecl = [le.kind, le.peak.date.toISOString()];
+let q = A.SearchLocalSolarEclipse(T('2026-12-17T00:00:00'), al); out.solar = [q.kind, q.peak.time.date.toISOString(), r2(q.obscuration), r2(q.peak.altitude)];
+fs.writeFileSync(OUT, JSON.stringify(out)); const { stars, lines, names, ...x } = out; console.log(JSON.stringify(x), stars.length, lines.length);

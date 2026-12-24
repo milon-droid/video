@@ -1,0 +1,12 @@
+// perfect-freehand на нашем рисунке: каждый контур внутри <Ink> заменяется линией с нажимом (толще в середине, тоньше к концам).
+import React, { useLayoutEffect, useRef } from 'react';
+import getStroke from 'perfect-freehand';
+export const toD = (p: number[][]) => p.length < 3 ? '' : 'M' + p.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join('L') + 'Z';
+export const Line: React.FC<{ p: number[][]; w: number; c: string; thin?: number; o?: number; taper?: number; real?: boolean; last?: boolean }> = ({ p, w, c, thin = .7, o = 1, taper = 0, real, last = true }) => <path d={toD(getStroke(p, { size: w, thinning: thin, smoothing: .6, streamline: .4, simulatePressure: !real, last, start: { taper, cap: true }, end: { taper, cap: true } }))} fill={c} opacity={o} />;
+export const Ink: React.FC<{ on?: boolean; k?: number; wob?: number; children?: React.ReactNode }> = ({ on = true, k = 1.5, wob = 0, children }) => { const r = useRef<SVGGElement>(null);
+  useLayoutEffect(() => { const g = r.current; if (!g || !on) return; let n = 0;
+    g.querySelectorAll('path,ellipse,circle').forEach((e0) => { const e = e0 as SVGPathElement; if (e.closest('clipPath,defs,mask') || e.dataset.ink) return; const cs = getComputedStyle(e), sw = parseFloat(cs.strokeWidth); if (cs.stroke === 'none' || sw < 1.6 || cs.strokeDasharray !== 'none') return;
+      let L = 0; try { L = e.getTotalLength(); } catch { return; } if (L < 12) return; const m = Math.max(8, Math.min(260, Math.round(L / 5))); const subs = (e.getAttribute('d') || '').match(/[Mm]/g)?.length ?? 1; if (subs > 1) return; const cl = /z\s*$/i.test(e.getAttribute('d') || 'z'); const seed = n++ * 1.7, p: number[][] = [];
+      for (let i = 0; i <= m; i++) { const u = i / m, q = e.getPointAtLength(L * u); const a = cl ? .5 + .5 * Math.sin(u * 6.283 * 2 + seed) : Math.sin(Math.PI * u); p.push([q.x + wob * Math.sin(i * .5 + seed), q.y + wob * Math.cos(i * .43 + seed), .12 + .8 * a]); }
+      const o = document.createElementNS('http://www.w3.org/2000/svg', 'path'); o.setAttribute('d', toD(getStroke(p, { size: sw * (L < 150 ? 1.1 : k) / 1.7, thinning: .85, smoothing: .5, streamline: .2, simulatePressure: false, last: true }))); o.setAttribute('fill', cs.stroke); o.setAttribute('opacity', cs.strokeOpacity); if (e.getAttribute('opacity')) o.style.opacity = e.getAttribute('opacity')!; o.dataset.ink = '1'; const tr = e.getAttribute('transform'); if (tr) o.setAttribute('transform', tr); e.style.stroke = 'none'; e.after(o); }); }, [on, k, wob]);
+  return <g ref={r}>{children}</g>; };

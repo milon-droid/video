@@ -153,9 +153,20 @@ const BROW: Record<Expr, [number, number]> = { neutral: [0, 0], smile: [-3, 4], 
 // 2026-12-04: плавные «ползунки» лица (как blendshapes MediaPipe/ARKit). Без bs — прежние выражения.
 // smile −1..1, jaw 0..1 (рот), brow/browR — высота/наклон бровей (как BROW), open — раскрытие век, squint 0..1 — нижнее веко вверх (смех),
 // pupil — размер радужки, blush/sweat/tear 0..1
-export type BS = { smile?: number; jaw?: number; brow?: number; browR?: number; open?: number; squint?: number; pupil?: number; blush?: number; sweat?: number; tear?: number; /** слёзы ручьём: секунды плача */ stream?: number; round?: number; grim?: number };
+export type BS = { smile?: number; jaw?: number; brow?: number; browR?: number; open?: number; squint?: number; pupil?: number; blush?: number; sweat?: number; tear?: number; /** слёзы ручьём: секунды плача */ stream?: number; round?: number; grim?: number; /** рот по звуку речи (Rhubarb): A B C D E F G H X */ vis?: string };
 /* V7f-2 липсинк: «Диас говорит „Землетрясение“, а рот закрыт» — если голос героя звучит (LIP.fn: огибающая реплики, 30 к/с),
    рот открывается по слогам сам, даже если кадр не передал talk; в паузах внутри реплики — закрыт. LIP.T ставит S1 (время серии). */
+/** рты по звукам речи, буквы — как у Rhubarb Lip Sync: A м/б/п, B и/с/к, C э, D а, E о, F у, G ф/в, H л, X покой */
+export const VisMouth: React.FC<{ k: string; ink: string }> = ({ k, ink }) => { const st = { stroke: ink, strokeWidth: 3.4, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }, dk = '#4a1420', tg = '#d9606c', th = '#fbf4ee';
+  if (k === 'X') return <path d="M-20,3 Q0,7 20,3" fill="none" {...st} />;
+  if (k === 'A') return <g><path d="M-23,2 Q-10,-3 0,0 Q10,-3 23,2" fill="none" {...st} strokeWidth={5} /><path d="M-10,13 Q0,17 10,13" fill="none" {...st} strokeWidth={2.4} opacity={.5} /></g>;
+  if (k === 'B') return <g><path d="M-27,-3 Q0,-9 27,-3 Q22,13 0,14 Q-22,13 -27,-3Z" fill={th} {...st} /><path d="M-24,4 Q0,7 24,4" stroke="#a08c84" strokeWidth={2} fill="none" /></g>;
+  if (k === 'C') return <g><path d="M-26,-4 Q0,-11 26,-4 Q24,24 0,26 Q-24,24 -26,-4Z" fill={dk} {...st} /><path d="M-20,-4 Q0,-9 20,-4 L17,3 Q0,6 -17,3Z" fill={th} /><ellipse cy={19} rx={13} ry={5} fill={tg} /></g>;
+  if (k === 'D') return <g><path d="M-28,-6 Q0,-15 28,-6 Q32,38 0,44 Q-32,38 -28,-6Z" fill={dk} {...st} /><path d="M-22,-6 Q0,-12 22,-6 L19,4 Q0,7 -19,4Z" fill={th} /><ellipse cy={33} rx={17} ry={8} fill={tg} /></g>;
+  if (k === 'E') return <g><ellipse cy={9} rx={18} ry={17} fill={dk} {...st} /><path d="M-11,-3 Q0,-8 11,-3 L9,1 Q0,3 -9,1Z" fill={th} /><ellipse cy={20} rx={9} ry={4} fill={tg} /></g>;
+  if (k === 'F') return <g><ellipse cy={6} rx={14} ry={12} fill={mix('#c0505a', '#8a3040', .4)} opacity={.55} /><ellipse cy={6} rx={8} ry={7.5} fill={dk} {...st} /></g>;
+  if (k === 'G') return <g><path d="M-22,-2 Q0,-8 22,-2 Q18,12 0,13 Q-18,12 -22,-2Z" fill={dk} {...st} /><path d="M-17,-3 Q0,-8 17,-3 L15,8 Q0,11 -15,8Z" fill={th} /><path d="M-18,9 Q0,15 18,9" fill="none" stroke="#c0505a" strokeWidth={5} strokeLinecap="round" /></g>;
+  return <g><path d="M-25,-4 Q0,-12 25,-4 Q23,24 0,26 Q-23,24 -25,-4Z" fill={dk} {...st} /><path d="M-19,-4 Q0,-9 19,-4 L16,2 Q0,4 -16,2Z" fill={th} /><path d="M-9,22 Q-8,0 0,-1 Q8,0 9,22Z" fill={tg} /></g>; };
 export const LIP: { T: number | null; fn: ((who: string, T: number) => number | null) | null } = { T: null, fn: null };
 export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; hx?: number; look?: [number, number]; seed?: number; lt: LT; glare?: string; uid: string; bs?: BS }> = ({ who, t, expr = 'neutral', talk, hx = 0, look = [0, 0], seed = 1, lt, glare, uid, bs }) => {
   const P = LOOKS[who]; const ox = hx * 22; const bl = blink(t, seed); const [bY, bR] = bs?.brow != null ? [bs.brow, bs.browR ?? 0] : BROW[expr]; const ink = '#1a1020'; const d = lt.d;
@@ -208,7 +219,7 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
     <ellipse cx={ox * 1.15 - 2} cy={28} rx={6} ry={4} fill="#fff" opacity={.25 * (1 - d)} />
     {who === 'sher' && <g fill="none" stroke={lt.sh(P.skin)} strokeLinecap="round"><path d={`M${ox - 70},34 Q${ox - 56},58 ${ox - 40},66`} strokeWidth={3} opacity={.3} /><path d={`M${ox + 70},34 Q${ox + 56},58 ${ox + 40},66`} strokeWidth={3} opacity={.3} /></g>}
     <g transform={`translate(${ox * 1.1},60)`}>
-      {grim > .3 ? (() => { const gw = 30 + grim * 10, gh = 8 + (bs?.jaw ?? 0) * 18; /* страх/напряжение: растянутый рот, зубы сжаты, уголки вниз */
+      {bs?.vis ? <VisMouth k={bs.vis} ink={ink} /> : grim > .3 ? (() => { const gw = 30 + grim * 10, gh = 8 + (bs?.jaw ?? 0) * 18; /* страх/напряжение: растянутый рот, зубы сжаты, уголки вниз */
         return <g><path d={`M${-gw},${4} Q${-gw * .5},${-gh * .55} 0,${-gh * .5} Q${gw * .5},${-gh * .55} ${gw},${4} Q${gw * .55},${gh + 2} 0,${gh + 3} Q${-gw * .55},${gh + 2} ${-gw},${4}Z`} fill="#3a1018" stroke={ink} strokeWidth={3} strokeLinejoin="round" />
           <path d={`M${-gw * .82},${2} Q0,${-gh * .35} ${gw * .82},${2} L${gw * .8},${2 + gh * .42} Q0,${gh * .2} ${-gw * .8},${2 + gh * .42}Z`} fill="#fbf4ee" />
           <path d={`M${-gw * .78},${2 + gh * .42} Q0,${gh * .2} ${gw * .78},${2 + gh * .42} L${gw * .7},${gh * .95} Q0,${gh * 1.05} ${-gw * .7},${gh * .95}Z`} fill="#f1e6dc" />

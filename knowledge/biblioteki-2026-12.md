@@ -52,3 +52,13 @@ Tahoma2D (покадровая и перекладка, есть губы под
 
 ## Не брать
 lygia (лицензия Prosperity: заработок ограничен) · soundtouchjs (LGPL, выгоды нет) · старые theatre и turf (заменены на @theatre/core и @turf/turf) · всё из списка отклонённого в `toolbox.md`.
+
+## Проба семи библиотек (2026-12-24, 48 картинок, ждёт выбора автора)
+Код и картинки: `projects/blackout/storyboard/lib7/` (страница `index.html`), сцены `remotion/src/lib7/` (свой вход `index.tsx`, в серии не входит).
+- **Rhubarb 1.14:** `-r phonetic --extendedShapes GHX -f json`, по-русски работает. Рты готовы: `bs={{ vis: 'A'…'H'|'X' }}` в `rig.tsx`.
+- **Mantaflow:** `fx.py`. Огонь снимать на чёрном фоне (Standard, emission ≈14) и красить ступенями в `svod.py`; дым и взрыв — с прозрачностью. 1–2 минуты на кадр.
+- **Rapier + Matter:** `fiz.cjs` считает всё за 2 с в JSON, рисуем сами.
+- **gl-transitions 3.9:** 501 переход, `perehody.cjs` (WebGL в Chromium), лист из 50.
+- **perfect-freehand:** `ink.tsx`, `<Ink>` меняет контуры на линию с нажимом; на лицах эффект слабый, хорош для надписей, трещин, планов.
+- **astronomy-engine:** `astro.cjs`. 17.12.2026, 20:43, Алматы: луна освещена на 54 %, азимут 233°, высота 36°, рядом Сатурн; заход 0:25; закат 16:17, восход 7:19. **В серии луна полная — расхождение.**
+- **Overpass:** основной сервер из облака закрыт, работает `maps.mail.ru/osm/tools/overpass/api/interpreter` (на 504 повторить). Картинки — `karta.py`. **Mapillary** требует ключ (аккаунт автора) — не пробовали.
