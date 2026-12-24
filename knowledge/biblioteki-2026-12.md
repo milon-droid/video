@@ -90,3 +90,7 @@ lygia (лицензия Prosperity: заработок ограничен) · so
 - `t4.js`/`t4.cjs` (esbuild; рядом нужны doma/dem/rayon.json): Three.js, Rapier 3D, Theatre, postprocessing; Алматы из домов OSM и настоящих гор за 15 с.
 - `px4.js` (Pixi покадрово через `run4.cjs`): фильтры вешать на stage, картинку сначала привести к размеру холста, иначе обрезает.
 - `ogon.py`: огонь Mantaflow 40 кадров за 4 мин, ступени цвета SVG-фильтром. `emi2.py`: Manim-ролик. `mpmkadry.py`: Taichi покадрово.
+
+## Сводка: что в сериях и кто кого дублирует (2026-12-24, страница `projects/blackout/storyboard/lib11/`)
+- В готовых сериях работают Remotion, FFmpeg, Three.js (водители, с.2), Qwen3-TTS (с.2); плюс данные OpenStreetMap и записи движений CMU. Губы — по громкости.
+- Советую взять: Rhubarb, Pedalboard (можно сразу в с.2), Blender + «кисть», Mantaflow, MediaPipe, Depth Anything, Pixi. Можно убрать: Theatre.js, Zdog, Freestyle, Matter.js. Ждёт выбора автора.
