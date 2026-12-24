@@ -12,4 +12,9 @@
 - Отрывки: `public/clips/<id>.mp4` (жёсткие ссылки на `render/<id>.mp4`, не в git; сначала отрендерить короткие).
 - Звук `python3 projects/futbol-kz/build-audio3.py [L1 …]` (эффекты по виду кадра, на перемотке музыка задом наперёд). Рендер тем же `build-video.sh`.
 - Сайт: версии без музыки собираются в браузере из `v/<id>.mp4` + `p/<id>.bin` (`python3 build-patch.py` после рендера) — потолок артефакта 256 МБ. Порядок: build-video → build-patch → build-site → publish_files партиями ≤ 64 МБ.
+**Новые темы M1–M7 (≈ 60 с, каждая — свой мир)** — факты и источники `topics.md`
+- `scripts4.py` → `voice/v4.json` → голос → `timeline4.py` → `src/timeline4.json` (SKIP — снятые реплики, PAUSE — паузы).
+- `src/m.tsx`: `W(v, реплика, 'начало слова')` — время слова, `keys` (камера по точкам), `On`, `Tx`, `Bar`. Сцены: `M1` стадион 3D, `M2` кардиограмма, `M3` газета + физика 66 мячей, `M4` туман (`Man` — складной человек, экспортируется), `M5` коробки 3D, `M6` пиксельная игра (canvas 180×320), `M7` дом с лифтом (SVG).
+- Звук из корня `python3 projects/futbol-kz/build-audio4.py [M1 …]` (эффекты по словам, `hush` — тишина в музыке). Рендер тем же `build-video.sh`, потом `build-patch.py`.
+- Сайт отдельный (у первого потолок 256 МБ): `python3 build-site2.py` → `site2/` (не в git).
 **Старое (v1, хуки 7–13 с)** — `remotion/`, `scripts.py`, `build-sfx.py`, `build-hooks.sh`.
