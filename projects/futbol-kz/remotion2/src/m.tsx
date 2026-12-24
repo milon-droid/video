@@ -4,7 +4,8 @@ import {AbsoluteFill} from 'remotion';
 import {clamp, Fit, FONT, kick, lines, ramp, spring, useT, type Vid} from './k';
 import TL4 from './timeline4.json';
 import TL5 from './timeline5.json';
-const TLs = {...TL4, ...TL5};
+import TL6 from './timeline6.json';
+const TLs = {...TL4, ...TL5, ...TL6};
 export type Mv = keyof typeof TLs;
 export const dur = (v: Mv) => TLs[v].dur;
 /** начало слова (по началу строки, k — какое по счёту) в реплике i; нет реплики — ошибка сразу */

@@ -13,7 +13,10 @@ Object.entries({M1, M2, M3, M4, M5, M6, M7}).forEach(([id, X]) => { (C as any)[i
 import TL5 from './timeline5.json';
 import * as NA from './N1'; import * as NB from './N2';
 Object.assign(C, NA, NB);
-const DUR = {...TL, ...TL3, ...TL4, ...TL5} as Record<string, {dur: number}>;
+import TL6 from './timeline6.json';
+import {Q1, Q2, Q3} from './R1'; import {K1, S1} from './R2'; import {C1} from './R3'; import {B1} from './R4'; import {D1} from './R5';
+Object.assign(C, {Q1, Q2, Q3, K1, S1, C1, B1, D1});
+const DUR = {...TL, ...TL3, ...TL4, ...TL5, ...TL6} as Record<string, {dur: number}>;
 Object.keys(TL3).forEach((id) => { (C as any)[id] = () => <Long id={id} />; });
 const W = Object.entries(C).map(([id, X]) => ({id, F: () => <><X /><Audio src={staticFile(`mix/${id}.wav`)} /></>}));
 export const Root: React.FC = () => <>{W.map(({id, F}) => <Composition key={id} id={id} component={F} durationInFrames={Math.round(DUR[id].dur * 30)} fps={30} width={720} height={1280} />)}</>;

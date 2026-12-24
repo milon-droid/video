@@ -1,3 +1,4 @@
+const filterErr = process.stderr.write.bind(process.stderr); process.stderr.write = (x, ...a) => /memory|docker/i.test(String(x)) ? true : filterErr(x, ...a); const lg = console.log; for (const k of ['log', 'warn', 'info']) console[k] = (...a) => /memory|docker/i.test(a.join(' ')) || lg(...a);
 // Лист кадров: node scripts/sheet.mjs out.jpg f1:0,1.2,3 f2:0.1,2 ...
 import {bundle} from '@remotion/bundler'; import {renderStill, selectComposition} from '@remotion/renderer';
 import path from 'node:path'; import fs from 'node:fs'; import {execFileSync} from 'node:child_process';

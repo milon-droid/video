@@ -11,7 +11,8 @@ import TL1 from './timeline.json';
 import TL3 from './timeline3.json';
 import TL4 from './timeline4.json';
 import TL5 from './timeline5.json';
-const TL = {...TL1, ...TL3, ...TL4, ...TL5};
+import TL6 from './timeline6.json';
+const TL = {...TL1, ...TL3, ...TL4, ...TL5, ...TL6};
 
 export const FONT = {os: 'Oswald', mono: 'RubikMono', on: 'Onest', cl: 'Climate', fx: 'FiraX', led: 'Handjet', sh: 'Shantell', rc: 'RobotoC', ru: 'Rubik', px: 'Press', ye: 'Yeseva', ns: 'NotoSerif', bt: 'Bitter', nu: 'Nunito'};
 const fontsReady = Promise.all(Object.values(FONT).map((f) => loadFont({family: f, url: staticFile(`fonts/${f}.ttf`), weight: '100 1000'})));
