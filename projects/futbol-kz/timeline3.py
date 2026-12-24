@@ -8,7 +8,7 @@ def build(k,v,SP,GAP,log=0):
     for i,s in enumerate(v['seg']):
         if s[0]=='x':
             _,src,a,b=s;q=T[src]['lines'];x=[l for l in q if int(l['id'].split('-')[1])>=a and int(l['id'].split('-')[1])<=b]
-            f=fr(max(0,x[0]['at']-.1));e=x[-1]['words'][-1]['e'];nx=[l['at'] for l in q if l['at']>e]
+            f=fr(max(0,x[0]['words'][0]['s']-.03));e=x[-1]['words'][-1]['e'];nx=[l['at'] for l in q if l['at']>e]
             d=fr(min((T[src]['dur'] if i==n-1 else e+.14),nx[0]-.02 if nx else T[src]['dur'])-f)
             clips.append(dict(src=src,f=f,at=t,dur=d,lines=[l['id'] for l in x],speed=T[src]['speed']));t=fr(t+d);continue
         w=W[f'{k}-{i}'];a0=t+(.02 if i==0 else GAP*.5);ws=[dict(w=x['w'],s=round(a0+x['s']/SP,3),e=round(a0+x['e']/SP,3)) for x in w['words']];d=min(w['dur'],w['words'][-1]['e']+.15)/SP
