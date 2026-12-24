@@ -1,6 +1,6 @@
 // «Блэкаут» с.1 v6 — интерфейс: HUD (город · время · сеть), субтитры с биркой, улики, экран телефона (чат, лента, звонок),
 // смарт-часы, пост (зерно, виньетка, хроматика).
-import React from 'react';
+import React from 'react'; import { SKYW } from '../s2/flat/moon';
 import { AbsoluteFill, staticFile } from 'remotion';
 import { clamp, lerp, out, spr, win, noise } from '../anim';
 import { NAME, CLUES, CLUE_TOTAL } from './timeline.mjs';
@@ -66,7 +66,7 @@ export const Clues: React.FC<{ t: number; showCount: boolean }> = ({ t, showCoun
       <span style={{ color: '#ffc65a' }}>{got}/{CLUE_TOTAL}</span><Shine t={t} ph={2.1} /></div>; })()}
     {cur && (() => { const a = t - cur.t; const drop = spr(t, cur.t, { damping: 9, stiffness: 120 }); const sw = Math.sin(a * 5.5) * 7 * Math.exp(-a * 1.6);
       const fly = out(win(a, 1.9, 2.5)); const typed = cur.text.slice(0, Math.round(cur.text.length * win(a, .35, 1.15))); const st = spr(t, cur.t + .3, { damping: 10, stiffness: 260 });
-      return (<div style={{ position: 'absolute', left: lerp(80, 860, fly), top: lerp(300, 120, fly), transform: `scale(${lerp(1, .15, fly)})`, transformOrigin: '0 0', opacity: 1 - fly }}>
+      return (<div style={{ position: 'absolute', left: lerp(80, SKYW.on ? 1700 : 860, fly), top: lerp(300, 120, fly), transform: `scale(${lerp(1, .15, fly)})`, transformOrigin: '0 0', opacity: 1 - fly }}>
         <div style={{ position: 'absolute', left: 52, top: -400, width: 3, height: 400 + 0, background: '#e9e2d2', opacity: .8, transform: `translateY(${(drop - 1) * 300}px)` }} />
         <div style={{ position: 'relative', width: 600, transform: `translateY(${(drop - 1) * 300}px) rotate(${sw - 2}deg)`, transformOrigin: '52px 0' }}>
           <div style={{ background: `linear-gradient(170deg, #e6d3aa, ${kraft} 60%, #c8ae7c)`, clipPath: 'polygon(36px 0,100% 0,100% 100%,36px 100%,0 calc(100% - 36px),0 36px)', padding: '22px 28px 22px 86px', boxShadow: '0 12px 30px rgba(0,0,0,.6)', minHeight: 120 }}>

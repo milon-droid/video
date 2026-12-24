@@ -8,9 +8,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 what="${1:-all}"
 TORCH=(pip install -q "torch==2.11.0+cpu" "torchaudio==2.11.0+cpu" --index-url https://download.pytorch.org/whl/cpu)
-# Скачано, только если есть веса и нет недокачанных кусков (обрыв сети оставлял «непустую» папку — 2026-12-01)
-dl() { [ -n "$(find "$2" -name '*.safetensors' -size +1M 2>/dev/null | head -1)" ] && [ -z "$(find "$2" -name '*.incomplete' 2>/dev/null | head -1)" ] && return 0
-       "$HF" download "$1" --local-dir "$2" "${@:3}" >/dev/null; }
+# Скачано, только если есть веса и нет недокачанных кусков (обрыв сети оставлял «непустую» папку — 2026-12-01; смотрим только корень: вложенный speech_tokenizer — не сама модель, 2026-12-24)
+ok() { for f in model.safetensors vocab.json tokenizer_config.json speech_tokenizer/model.safetensors speech_tokenizer/config.json speech_tokenizer/preprocessor_config.json; do [ -s "$1/$f" ] || return 1; done; }
+dl() { ok "$2" && return 0; "$HF" download "$1" --local-dir "$2" "${@:3}" >/dev/null; ok "$2" || { echo "модель $2 скачана не полностью — повторить позже (лимит сайта 429)"; return 1; }; }  # hf при 429 молча выходит с успехом — проверяем состав (2026-12-24)
 
 # Словарь ударений Vosk (нужен Qwen-русской)
 if [ ! -d assets/voices/vosk-model-tts-ru-0.10-multi ]; then
