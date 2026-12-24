@@ -43,9 +43,20 @@ G=json.load(open(H+'/../geo.json')); CITY=[[76.9,43.24,5],[71.43,51.13,4],[73.1,
 def ll(lo,la,r=10):   # Казахстан сверху шара
     a=radians(lo-67.5)*cos(radians(48)); b=radians(la-45); return (r*sin(a)*cos(b),r*sin(b),r*cos(a)*cos(b))
 def earth(night=1):
-    m=bpy.data.materials.new('e'); m.use_nodes=True; N=m.node_tree; b=N.nodes['Principled BSDF']; t=N.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=.42; t.inputs['Detail'].default_value=12; T=N.nodes.new('ShaderNodeTexCoord'); N.links.new(T.outputs['Object'],t.inputs[0]); r=N.nodes.new('ShaderNodeValToRGB'); N.links.new(t.outputs[0],r.inputs[0]); e=r.color_ramp; e.elements[0].position=.36; e.elements[0].color=(.012,.05,.14,1); e.elements[1].position=.72; e.elements[1].color=(.20,.19,.12,1); k=e.elements.new(.43); k.color=(.05,.11,.09,1); N.links.new(r.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.75; u=N.nodes.new('ShaderNodeBump'); u.inputs['Strength'].default_value=.5; N.links.new(t.outputs[0],u.inputs['Height']); N.links.new(u.outputs[0],b.inputs['Normal'])
+    m=bpy.data.materials.new('e'); m.use_nodes=True; N=m.node_tree; b=N.nodes['Principled BSDF']; t=N.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=.42; t.inputs['Detail'].default_value=12; T=N.nodes.new('ShaderNodeTexCoord'); N.links.new(T.outputs['Object'],t.inputs[0]); r=N.nodes.new('ShaderNodeValToRGB'); N.links.new(t.outputs[0],r.inputs[0]); e=r.color_ramp; e.elements[0].position=.36; e.elements[0].position=.3; e.elements[0].color=(.045,.085,.05,1); e.elements[1].position=.72; e.elements[1].color=(.27,.20,.11,1); k=e.elements.new(.46); k.color=(.12,.13,.06,1); k=e.elements.new(.58); k.color=(.20,.17,.09,1); t.inputs['Scale'].default_value=1.1; t.inputs['Roughness'].default_value=.68; N.links.new(r.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.75; u=N.nodes.new('ShaderNodeBump'); u.inputs['Strength'].default_value=.5 if n!='mimo' else .18; N.links.new(t.outputs[0],u.inputs['Height']); N.links.new(u.outputs[0],b.inputs['Normal'])
     ball((0,0,0),10,m,160); cl=glow((.55,.68,.9),.5,1); N=cl.node_tree; t=N.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=.9; t.inputs['Detail'].default_value=10; t.inputs['Distortion'].default_value=1.1; T=N.nodes.new('ShaderNodeTexCoord'); N.links.new(T.outputs['Object'],t.inputs[0]); w=N.nodes.new('ShaderNodeMapRange'); w.inputs[1].default_value=.52; w.inputs[2].default_value=.78; w.inputs[4].default_value=.55; N.links.new(t.outputs[0],w.inputs[0]); N.links.new(w.outputs[0],[q for q in N.nodes if q.type=='MIX_SHADER'][0].inputs[0]); em=[q for q in N.nodes if q.type=='EMISSION'][0]; di=N.nodes.new('ShaderNodeBsdfDiffuse'); di.inputs[0].default_value=(.7,.78,.9,1); N.links.new(di.outputs[0],[q for q in N.nodes if q.type=='MIX_SHADER'][0].inputs[2]); ball((0,0,0),10.07,cl,128)
+    sea=mat('#0d3a66',.18,0,0,.1); LK=[[(47.2,45.4),(49.2,46.4),(51.4,46.9),(53.0,46.6),(53.1,45.3),(51.2,45.2),(50.9,44.5),(50.3,44.4),(51.5,43.2),(52.6,42.3),(52.8,41.2),(53.9,40.6),(53.8,38.6),(53.8,37.1),(51.0,36.7),(49.0,37.6),(49.3,39.5),(49.5,40.4),(48.6,41.8),(47.4,43.2),(47.0,44.6)],[(73.6,45.4),(73.9,46.1),(74.8,46.7),(76.2,46.7),(77.6,46.6),(79.0,46.6),(79.1,46.3),(77.5,46.3),(76.0,46.4),(75.0,46.2),(74.4,45.5),(74.0,45.0)],[(60.0,46.7),(61.0,46.9),(61.8,46.5),(61.3,46.1),(60.3,46.2)],[(58.3,45.3),(58.8,45.7),(58.9,44.6),(58.4,43.9)],[(83.2,48.1),(84.4,48.1),(84.2,47.8),(83.4,47.8)]]
+    for q in LK: P=[]; [P.extend([(a[0]+(b[0]-a[0])*t/4+.13*NZ.noise(Vector((a[0]+t,a[1],2))),a[1]+(b[1]-a[1])*t/4+.13*NZ.noise(Vector((a[0],a[1]+t,7)))) for t in range(4)]) for a,b in zip(q,q[1:]+q[:1])]; mesh([ll(a,b,10.035) for a,b in P],[tuple(range(len(P)))],sea)
+    sn=bpy.data.materials.new('sn'); sn.use_nodes=True; N=sn.node_tree; b=N.nodes['Principled BSDF']; g=N.nodes.new('ShaderNodeNewGeometry'); l=N.nodes.new('ShaderNodeVectorMath'); l.operation='LENGTH'; N.links.new(g.outputs['Position'],l.inputs[0]); w=N.nodes.new('ShaderNodeValToRGB'); mr=N.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value=10.0; mr.inputs[2].default_value=10.062; N.links.new(l.outputs['Value'],mr.inputs[0]); N.links.new(mr.outputs[0],w.inputs[0]); e=w.color_ramp; e.elements[0].color=(.06,.08,.045,1); e.elements[1].color=(.85,.9,1,1); k=e.elements.new(.45); k.color=(.13,.10,.075,1); k=e.elements.new(.7); k.color=(.6,.66,.78,1); N.links.new(w.outputs[0],b.inputs['Base Color'])
+    def rel(A,B,wd,nn,amp):   # горная цепь вдоль ломаной
+        v=[];W=46
+        for i in range(nn+1):
+            t=i/nn*(len(A)-1); k=min(int(t),len(A)-2); u=t-k; lo,la=A[k][0]+(A[k+1][0]-A[k][0])*u,A[k][1]+(A[k+1][1]-A[k][1])*u
+            for j in range(W+1): d=(j/W*2-1); a,c=lo+d*wd*.35,la+d*wd; v.append(ll(a,c,9.996+amp*max(0,1-d*d)**1.2*(.35+.75*ridge(a*3,c*3,.5,7,2))*min(1,min(i,nn-i)/34)*(.7+.5*NZ.noise(Vector((i*.05,j*.09,1))))))
+        mesh(v,[(i*(W+1)+j,i*(W+1)+j+1,(i+1)*(W+1)+j+1,(i+1)*(W+1)+j) for i in range(nn) for j in range(W)],sn)
+    rel([(66,41.2),(70.5,42.4),(74,42.6),(77,42.9),(80.2,42.3),(84,42.6)],0,1.7,260,.062); rel([(79.4,44.9),(82.6,45.4)],0,.8,70,.045); rel([(82.6,48.6),(85.5,49.3),(88.5,49.0)],0,1.5,110,.052)
     for q in range(5): ball((0,0,0),10.12+q*.09,glow((.12,.42,1),1.5,.33-.05*q,3+q*.4),160)
+exec(open(H+'/nature.py').read())
 if n in('orbit','orbit2'):    # космос над Казахстаном: огни городов, край Земли, вспышка
     earth(); P=[]
     for lo,la,k in CITY:
@@ -56,7 +67,7 @@ if n in('orbit','orbit2'):    # космос над Казахстаном: ог
     e=ll(65.3,47.8,11.55); ball(e,.17,mat('#fff6e0',.5,60))
     lamp('POINT',*e,900,(1,.72,.4),.2); lamp('AREA',-9,16,16,1500,(.4,.6,1),6,(0,0,9)); sky((.001,.002,.006),(.001,.003,.01),(.002,.005,.02),1,3); cam((.1,-5.0,15.0),(.05,2.75,9.75),31)
 if n in('step','step2'):    # степь, столбы, вспышка в небе
-    gr,wd,ir,ws=mat('#8a6a3a',.95,0,3),mat('#3d2a1e',.9,0,9),mat('#d8d4c8',.25),mat('#1c1a20',.5); hf=lambda x,y: ns(x,y,.09)*.5+ns(x,y,.7)*.05-.25*exp(-((x-1.4)/1.6)**2); land(-40,40,-3,90,170,hf,gr)
+    gr,wd,ir,ws=mat('#8a6a3a',.95,0,3),mat('#3d2a1e',.9,0,9),mat('#d8d4c8',.25),mat('#1c1a20',.5); hf=lambda x,y: ns(x,y,.09)*.5+ns(x,y,.7)*.05-.25*exp(-((x-1.4)/1.6)**2); land(-60,60,-3,96,260,hf,ground('#5a4426','#94743c','#b89a5e'))
     tops=[]
     for i in range(12):
         y=2.4+i*5.2; x=1.75; h=5.6; cyl(x,y,h/2-.3,.11,h+.4,wd); box(x,y,h-.35,1.7,.11,.13,wd); box(x,y,h-.95,1.25,.10,.12,wd); T=[]
@@ -64,17 +75,29 @@ if n in('step','step2'):    # степь, столбы, вспышка в неб
         tops.append(T)
     for a,b in zip(tops,tops[1:]):
         for j,(p,q) in enumerate(zip(a,b)): wire([tuple(p[k]+(q[k]-p[k])*t/14-(.42*4*(t/14)*(1-t/14) if k==2 else 0) for k in range(3)) for t in range(15)],mat('#ffd27a',.4,26) if j==0 else ws,.022 if j==0 else .013)
-    v=[];f=[]
-    for i in range(5200):
-        y=R()**2*26-1.6; x=U(-1,1)*(3+y*.6); 
-        if abs(x-1.4)<.5 and R()<.6: continue
-        z=hf(x,y); s=.12+R()*.33; a=R()*6.28; k=len(v); v+=[(x-cos(a)*.012,y-sin(a)*.012,z),(x+cos(a)*.012,y+sin(a)*.012,z),(x+U(-.12,.12),y+U(-.06,.06),z+s)]; f.append((k,k+1,k+2))
-    mesh(v,f,mat('#b8934e',.9)); land(-70,70,60,120,90,lambda x,y:max(0,ns(x,y,.05)+.45)*9*exp(-((y-95)/18)**2),mat('#4a3550',.95),False)
+    g1,g2,g3=vary('#3e2c16','#c9a052'),vary('#33301a','#8f9048'),mat('#f0dcb8',.95); TU=[tuft(g1),tuft(g1,26,.55,.12,.006,.26),tuft(g2,40,.26,.2),tuft(g1,30,.62,.10,.004,.3,g3),tuft(g1,34,.7,.12,.004,.34,g3)]; FL=[flower(mat('#e0402a',.6),mat('#3e4a22')),flower(mat('#f2c23a',.6),mat('#3e4a22'))]; RK=[rock(mat('#6e6058',.9,0,2.5),i) for i in range(4)]; TK=lambda x:abs(x+1.35)<.36 or abs(x+3.0)<.36
+    for i in range(9000):
+        y=R()**2.1*58-1.9; x=U(-1,1)*(3.2+(y+2)*.62); q=R()
+        if TK(x) and R()<.93: continue
+        if y<.6 and abs(x+.35)<.75: continue
+        d=NZ.noise(Vector((x*.35,y*.35,3))); k=4 if q>.90 and d>-.1 else 3 if q>.78 and d>-.2 else 2 if d<-.12 else (0 if q<.4 else 1); put(TU[k],x,y,hf(x,y)-.02,U(.75,1.35)*(1+y*.012))
+    [put(FL[R()<.35],*(lambda x,y:(x,y,hf(x,y)))(U(-1,1)*4+.5,R()**1.6*13+.2),U(.8,1.5)) for i in range(190)]
+    [put(RK[i%4],*(lambda x,y:(x,y,hf(x,y)+.01))(U(-1,1)*(2.5+i*.03),R()**1.5*26),U(.03,.10)*(1+3.5*(i%19==0 and i>60))) for i in range(210)]; [put(RK[i],x,y,hf(x,y),q) for i,(x,y,q) in enumerate(((-3.9,7.5,.42),(3.6,6.2,.36),(-3.2,8.1,.24),(4.3,11,.5)))]
+    [tree(random.choice(('bush0','bush1','bush2')),x,y,hf(x,y)-.05,U(.7,1.5),(1.15,.85,.45)) for x,y in [(U(-1,1)*(5+i*.42),7+i*.85) for i in range(56)] if not TK(x) and abs(x-1.75)>.8]
+    land(-95,95,58,150,230,lambda x,y:max(-1,(ridge(x,y,.021)*11-3)*exp(-((y-108)/24)**2)*(.72+.35*sin(x*.05+2.6))),slope((.15,.085,.12),(.15,.09,.08),(.85,.62,.60),13,1))
     e=(-5.5,64,33); ball(e,2.1,mat('#fff4dc',.5,40))
-    lamp('SUN',0,0,9,2.6,(1,.66,.36),.03,(3,-11,3)); lamp('AREA',0,-4,5,120,(.4,.45,1),4,(0,4,0)); fog(.0065,(0,45,9),(150,100,22)); sky((.018,.02,.10),(.16,.06,.19),(.95,.30,.12),.95,1.6); cam(*(((-.35,-2.6,1.15),(.35,10,4.6),17) if n=='step' else ((.1,.35,4.55),(1.25,2.9,5.25),24)))
+    lamp('SUN',0,0,9,2.6,(1,.66,.36),.03,(3,-11,3)); lamp('AREA',0,-4,5,120,(.4,.45,1),4,(0,4,0)); fog(.0045,(0,45,9),(150,100,22)); sky((.018,.02,.10),(.16,.06,.19),(.95,.30,.12),.95,1.6); clouds((1.0,.36,.20),(.12,.05,.16),.465,.7); cam(*(((-.35,-2.6,1.15),(.35,10,4.6),17) if n=='step' else ((.1,.35,4.55),(1.25,2.9,5.25),24)))
 if n=='lager':   # лагерь золотоискателей, красно-зелёное сияние
-    gr,tn,tn2,wd,rk,irn=mat('#4c5038',.95,0,2.2),mat('#d9c39a',.9),mat('#c9a878',.9),mat('#4a2f1e',.85,0,7),mat('#5d5a5e',.9,0,3),mat('#2a2a2e',.4,0,0,.7); hf=lambda x,y: ns(x,y,.16)*.35; land(-40,40,-3,60,150,hf,gr)
-    land(-70,70,42,130,150,lambda x,y: max(0,(ns(x,y,.045,7)+.62))*26*exp(-((y-86)/26)**2),mount((.05,.055,.09),(.62,.68,.85),13)); land(-60,60,30,60,120,lambda x,y: max(0,(ns(x+30,y,.09,6)+.5))*7*exp(-((y-46)/8)**2),mat('#1c2433',.95),False)
+    gr,tn,tn2,wd,rk,irn=mat('#4c5038',.95,0,2.2),mat('#d9c39a',.9),mat('#c9a878',.9),mat('#4a2f1e',.85,0,7),mat('#5d5a5e',.9,0,3),mat('#2a2a2e',.4,0,0,.7); hf=lambda x,y: ns(x,y,.16)*.35; land(-40,40,-3,60,200,hf,ground('#2a2e1a','#4c5030','#6a5a3c'))
+    land(-85,85,44,150,250,lambda x,y: max(-1,(ridge(x,y,.026,8,3)*23-3)*exp(-((y-92)/25)**2)),slope((.10,.09,.12),(.03,.045,.035),(.72,.74,.88),15,3)); h2=lambda x,y: max(0,(ns(x+30,y,.09,6)+.5))*6*exp(-((y-46)/9)**2); land(-60,60,30,60,120,h2,mat('#141c18',.95),False)
+    TU=[tuft(vary('#1a2010','#7a8446'),40,.22,.2),tuft(vary('#2a2614','#a08a4a'),30,.36,.14,.006,.2)]; RK=[rock(mat('#5d5a5e',.9,0,2.5),i) for i in range(4)]; FL=[flower(mat('#e8e2f0',.6),mat('#3e4a22')),flower(mat('#8a6ae0',.6),mat('#3e4a22'))]
+    for i in range(5200):
+        y=R()**1.8*30-1.2; x=U(-1,1)*(2.4+(y+2)*.62)
+        if (x-.15)**2+(y-3.6)**2<.9 or (y>5 and any(abs(x-a)<1.5 and abs(y-b)<1.9 for a,b in((-2.5,7.2),(2.9,9.5),(.3,14)))): continue
+        put(TU[R()<.35],x,y,hf(x,y)-.02,U(.7,1.4))
+    [put(FL[R()<.4],*(lambda x,y:(x,y,hf(x,y)))(U(-1,1)*3.4,R()**1.4*8+.3),U(.6,1.1)) for i in range(120)]; [put(RK[i%4],*(lambda x,y:(x,y,hf(x,y)+.01))(U(-1,1)*(2.2+i*.06),.6+R()**1.4*18),U(.04,.11)*(1+2.6*(i%13==0 and i>50))) for i in range(130)]
+    for i in range(120): y=17+R()**1.2*30; x=U(-1,1)*(6+y*.62); (abs(x)>2.6+(34-y)*.12 or y>34) and tree(random.choice(('pine0','pine1','pine2')),x,y,max(hf(x,y),h2(x,y))-.1,U(3.2,6.2),(.55,.75,.6))
+    [tree('pine%d'%(i%3),x,y,hf(x,y)-.1,h,(.5,.7,.55)) for i,(x,y,h) in enumerate(((-6.4,9.5,8.5),(-8.2,13,9.5),(6.6,11.5,9),(8.6,15,10),(-4.9,12.5,6.5),(5.4,18,8)))]; [tree('bush%d'%(i%3),*p,(.6,.8,.5)) for i,p in enumerate(((-3.4,5.0,0,.7),(3.5,6.2,0,.8),(-4.6,8,0,1),(4.8,8.2,0,.9)))]
     for x,y,s,l,rz in((-2.5,7.2,1.25,1,.35),(2.9,9.5,1.3,1,-.3),(.3,14,1.35,1,.05),(-5.8,15,1.3,0,.5),(6.4,17,1.3,1,-.5)):
         c,q=cos(rz),sin(rz); W=lambda a,b,z:(x+(a*c-b*q)*s,y+(a*q+b*c)*s,z*s); m=tn if l else tn2
         mm=bpy.data.materials.new('t'); mm.use_nodes=True; b=mm.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(.62,.44,.24,1); b.inputs['Roughness'].default_value=.9; b.inputs['Emission Color'].default_value=(1,.42,.12,1); b.inputs['Emission Strength'].default_value=.55 if l else .02
@@ -86,12 +109,8 @@ if n=='lager':   # лагерь золотоискателей, красно-з�
     cyl(F[0]+.1,F[1]-.18,.62,.3,.06,irn); wire([(F[0]+.35,F[1]-.25,.65),(F[0]+.95,F[1]-.62,.78)],irn,.025); [(ball((F[0]+.1+dx,F[1]-.18+dy,.655),.1,mat('#f6f1e4',.5),16,(1,1,.2)),ball((F[0]+.1+dx,F[1]-.18+dy,.675),.042,mat('#ffab1e',.4),12,(1,1,.6))) for dx,dy in((-.1,-.05),(.11,.05))]
     dots([(F[0]+random.gauss(0,.35),F[1]+random.gauss(0,.3),.7+R()*2.6,.4+R()) for i in range(70)],mat('#ff9a3a',.5,22),.012)
     [cyl(x,y,.35,.33,.7,wd) for x,y in((-1.7,3.2),(2.1,4.4))]; box(1.9,2.6,.18,.9,.5,.36,wd,.4); 
-    for i in range(46):   # ели
-        x=U(-1,1)*26; y=U(17,34); 
-        if abs(x)<3 and y<24: continue
-        s=1.6+R()*2.4; [mesh([(x+cos(a*pi/4+k)*s*(.42-.1*k),y+sin(a*pi/4+k)*s*(.42-.1*k),s*(.25+k*.42)) for a in range(8)]+[(x,y,s*(1.0+k*.42))],[(a,(a+1)%8,8) for a in range(8)],mat('#16241f',.95)) for k in range(3)]
     curtain([(-95+i*2.4,95+sin(i*.33)*9,20+sin(i*.21)*3) for i in range(80)],95,(.08,.9,.28),(.85,.015,.09),2.0,.95,1); curtain([(-110+i*2.6,110+sin(i*.27+2)*12,24) for i in range(86)],130,(.9,.10,.10),(.7,.01,.12),1.7,.9,2); curtain([(-20+i*1.7,70+sin(i*.4+1)*6,22) for i in range(30)],60,(.08,.9,.35),(.9,.03,.12),1.7,.8,3)
-    lamp('SUN',0,0,20,.75,(1,.28,.30),.4,(2,-6,4)); lamp('AREA',-3,20,18,900,(.4,1,.55),12,(0,6,0)); fog(.006,(0,30,6),(90,60,12)); sky((.03,.008,.035),(.10,.015,.05),(.12,.07,.06),1,2.2); cam((.1,-1.9,1.35),(.15,10,3.9),20)
+    lamp('AREA',-1.5,-3.5,4.5,150,(1,.45,.5),4,(.3,3,0)); lamp('SUN',0,0,20,.75,(1,.28,.30),.4,(2,-6,4)); lamp('AREA',-3,20,18,900,(.4,1,.55),12,(0,6,0)); fog(.006,(0,30,6),(90,60,12)); sky((.03,.008,.035),(.10,.015,.05),(.12,.07,.06),1,2.2); cam((.1,-1.9,1.35),(.15,10,3.9),20)
 if n=='aero':    # полоса на рассвете: бомбардировщики, огромное Солнце
     asf,al,dk,yl=mat('#3a3a42',.32,0,1.3),mat('#a9b0bb',.35,0,0,.55),mat('#23252c',.6),mat('#d8b23a',.6); box(0,60,-.05,170,150,.1,mat('#4a4238',.95,0,1)); box(0,60,0,30,150,.04,asf); [box(0,2+i*7,.03,.42,3.6,.02,mat('#e8e4d8',.6),bev=0) for i in range(18)]
     [(ball((s*14.2,1+i*5,.22),.13,mat('#8fd0ff',.5,24),12),cyl(s*14.2,1+i*5,.1,.05,.2,dk)) for i in range(24) for s in(-1,1)]
@@ -106,9 +125,14 @@ if n=='aero':    # полоса на рассвете: бомбардировщ�
         Q(mesh([(-.62,-11.95,3.55),(.62,-11.95,3.55),(.72,-11.0,4.12),(-.72,-11.0,4.12)],[(0,1,2,3)],mat('#ffcf7a',.2,1.6)))
         for o in O: o.matrix_world=T@o.matrix_world
     plane(-1.0,22,.13,.8); [plane(a,b,c,.62) for a,b,c in((-17,37,.5),(17,41,-.45),(-20,62,.5),(21,67,-.45),(0,58,.02))]
+    TU=[tuft(vary('#2e2412','#b88a42'),36,.45,.2),tuft(vary('#262a14','#8a8a44'),28,.6,.14,.006,.24)]
+    for i in range(5200): q=random.choice((-1,1)); y=-1+R()**1.5*75; put(TU[R()<.4],q*(15.4+R()**1.4*(9+y*.5)),y,0,U(.8,1.7))
+    for i in range(420): y=R()**1.3*22; put(TU[0],round(U(-3,3))*2.2+U(-.06,.06),y,.02,U(.15,.42))
+    cr=mat('#15151a',.9); [wire([(x+k*.35+NZ.noise(Vector((k*.7,i,0)))*.5,y+NZ.noise(Vector((k*.6,i,5)))*.9,.024) for k in range(9)],cr,.011) for i,(x,y) in enumerate([(U(-7,6),1.5+R()*22) for _ in range(46)])]
+    [tree('pine%d'%(i%3),x,y,-.2,U(7,12),(.5,.5,.45)) for i,(x,y) in enumerate([(U(-1,1)*95,U(102,128)) for _ in range(210)]) if abs(x-4)>15 or i%3==0]; land(-140,140,128,215,230,lambda x,y:max(-1,(ridge(x,y,.016,8,2)*17-6)*exp(-((y-172)/24)**2)*(.35+.65*min(1,abs(x-4)/60))),slope((.10,.05,.09),(.10,.05,.07),(.7,.42,.42),22,4))
     s=(4,150,21); ball(s,26,mat('#ff6a18',.6,3.2),64)
     for x,y,h in((-24,84,12),(25,92,9)): box(x,y,h/2,3,3,h,dk); box(x,y,h+1.2,4.6,4.6,2.2,mat('#ffb45a',.3,1.4)); box(x,y,h+2.5,5,5,.4,dk)
-    lamp('SUN',0,0,9,3.4,(1,.45,.18),.05,(-.35,-12,6)); lamp('AREA',-6,-6,14,1500,(.42,.5,1),9,(0,20,2)); fog(.0042,(0,70,10),(150,150,26)); sky((.05,.02,.10),(.42,.10,.10),(1,.32,.08),.8); lamp('AREA',2,4,5,900,(.55,.6,1),7,(-1,20,3)); cam((2.9,2.5,1.25),(-.3,30,7.2),24)
+    lamp('SUN',0,0,9,3.4,(1,.45,.18),.05,(-.35,-12,6)); lamp('AREA',-6,-6,14,1500,(.42,.5,1),9,(0,20,2)); fog(.0042,(0,70,10),(150,150,26)); sky((.05,.02,.10),(.42,.10,.10),(1,.32,.08),.8); clouds((1.0,.30,.10),(.16,.04,.10),.47,.7); lamp('AREA',2,4,5,900,(.55,.6,1),7,(-1,20,3)); cam((2.9,2.5,1.25),(-.3,30,7.2),24)
 if n=='lift':    # разрез дома: лифт застрял между этажами
     co,wl,wl2,st,dk,cab,rl=mat('#6f7480',.9,0,2),mat('#7a8f8c',.9,0,3),mat('#9a8468',.9,0,3),mat('#8a9098',.35,0,0,.8),mat('#1b2029',.8),mat('#8a5a34',.55,0,5),mat('#c9a04a',.35,0,0,.9)
     box(0,2.6,0,14,.2,30,wl)
@@ -141,14 +165,20 @@ if n=='kuhnya':  # кухня, третий день без света
 if n=='krysha':  # крыша, Алматы без света, Млечный путь
     ro,br,mt,co=mat('#4a4c56',.8,0,3),mat('#7a4a3a',.9,0,5),mat('#7d858f',.35,0,0,.8),mat('#5a606c',.9,0,1.5); box(0,1.6,-.1,12,7,.2,ro); box(0,5.1,.28,12,.25,.75,co); box(0,5.1,.68,12.2,.36,.07,mt); [box(-5+i*.95,1.6,.01,.03,7,.02,co) for i in range(12)]
     box(-2.35,3.7,.85,.8,.7,1.7,br); box(-2.35,3.7,1.75,.95,.85,.12,co); [cyl(-2.5+i*.32,3.7,2.0,.09,.45,mt) for i in range(2)]; cyl(2.3,3.9,1.7,.03,3.4,mt); [box(2.3,3.9,3.3-i*.3,1.3-i*.2,.03,.03,mt) for i in range(4)]; wire([(2.3,3.9,2.4),(-.5,4.6,1.2),(-2.3,3.8,1.75)],mat('#15171c'),.012)
+    dots([(U(-5.5,5.5),-1.6+R()**1.3*6.4,.003,.4+R()**5*2.2) for i in range(16000)],mat('#454955',.95),.0042); wt=mat('#0c1220',.03,0,0,.0)
+    for x,y,a in((-1.1,1.0,.62),(1.9,2.3,.8),(-3.1,2.2,.5),(.5,3.7,.45)): P=[(x+cos(t*.1745)*a*(1+.35*NZ.noise(Vector((cos(t*.1745)*1.3+x,sin(t*.1745)*1.3,y)))),y+sin(t*.1745)*a*.62*(1+.35*NZ.noise(Vector((cos(t*.1745)*1.3,sin(t*.1745)*1.3+x,y)))),.006) for t in range(36)]; mesh(P,[tuple(range(36))],wt)
+    for x,y,h in((3.6,3.2,.7),(3.95,3.3,.5),(-3.7,1.9,.6)): cyl(x,y,h/2,.12,h,mt); cyl(x,y,h+.06,.2,.05,mt); cyl(x,y,.03,.2,.06,co)
+    box(3.75,4.55,.6,1.5,.9,1.2,co); box(3.75,4.06,.6,.8,.05,.95,mat('#3a4a42',.5)); [box(3.75+k*.3,4.03,.6,.02,.02,.9,mt) for k in(-1,1)]; box(3.75,4.55,1.24,1.7,1.1,.08,mt)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=.5,location=(-1.15,4.7,1.55),segments=28,ring_count=14); o=bpy.context.object; o.scale=(1,.28,1); o.rotation_euler=(.5,0,.3); o.data.materials.append(mat('#b8bcc6',.5)); cyl(-1.15,4.85,1.1,.03,.9,mt); wire([(-1.15,4.6,1.5),(-1.3,4.2,1.75)],mt,.014)
+    [wire([(x,1.2+k*.5,.03+.012*sin(k*1.7)) for k in range(8)]+[(x+.3,5,.7)],mat('#15171c',.6),.014) for x in(-.55,2.7)]; [box(-5+i*.6,5.1,.735,.02,.4,.02,co) for i in range(18)]; g1=tuft(vary('#22281a','#7a7a48'),22,.3,.08); [put(g1,U(-5,5),4.9-R()*.12,.0,U(.5,1.1)) for i in range(46)]
     WN=[]
     for i in range(330):
-        y=11+R()**1.3*95; x=U(-1,1)*(7+y*.62); w=U(2.2,4.6); h=U(1.5,5.5)*(1+(R()>.88)*1.6)-7+y*.028; bx=box(x,y,(h-9)/2,w,U(2,4),h+9,mat(random.choice(('#3a4358','#465069','#50566a','#3a4a5e')),.9)); 
+        y=11+R()**1.3*95; x=U(-1,1)*(7+y*.62); w=U(2.2,4.6); h=U(1.5,5.5)*(1+(R()>.88)*1.6)-7+y*.028; h=min(h,2.2+y*.004) if abs(x)<4+y*.22 else h; bx=box(x,y,(h-9)/2,w,U(2,4),h+9,mat(random.choice(('#3a4358','#465069','#50566a','#3a4a5e')),.9)); 
         if y<48: [WN.append((x-w/2+.35+k*.6,y-2.06,h-.6-j*.75)) for k in range(int(w/.6)) for j in range(9) if R()>.1]
     v=[];f=[]
     for X,Y,Z in WN: k=len(v); v+=[(X-.15,Y,Z-.2),(X+.15,Y,Z-.2),(X+.15,Y,Z+.2),(X-.15,Y,Z+.2)]; f.append((k,k+1,k+2,k+3))
     mesh(v,f,mat('#1c2a48',.12))
-    land(-95,95,96,190,170,lambda x,y: (24+ns(x,y,.022,7)*17+abs(sin(x*.045+1))*7)*exp(-((y-142)/26)**2)-5,mount((.05,.06,.10),(.6,.7,.95),13))
+    land(-110,110,92,200,330,lambda x,y: (13+ridge(x,y,.019,9,5)*15+7*abs(sin(x*.045+1)))*exp(-((y-148)/27)**2)-5+1.2*ridge(x,y,.09,6,2),slope((.07,.08,.13),(.02,.035,.05),(.66,.76,1),17,5)); [tree(random.choice(('ash0','oak0','pine0','aspen0')),x,y,-7+y*.028-3,U(5,9),(.5,.65,.6)) for x,y in [(U(-1,1)*(8+i*.5),13+i*.55) for i in range(90)]]
     lamp('SUN',0,0,9,2.4,(.45,.6,1),.05,(-5,7,-4)); lamp('AREA',2,-2,6,260,(.4,.55,1),4,(0,3,0)); lamp('POINT',.9,2.35,.5,34,(1,.6,.25),.08); fog(.0036,(0,70,5),(200,120,24)); sky((.008,.014,.05),(.02,.04,.12),(.06,.09,.2),1,2.4); cam((.1,-2.1,1.7),(.1,10,3.0),16)
 if n=='mimo':    # 2012: облако с Солнца проходит мимо Земли
     earth(); P=[];Q=[]
@@ -156,7 +186,7 @@ if n=='mimo':    # 2012: облако с Солнца проходит мимо 
     dots(P[:11000],mat('#ff7a1c',.5,2.6),.05); dots(P[11000:],mat('#ffb85a',.5,5),.05)
     s=(-37,-6,14); ball(s,9,mat('#ff8a20',.5,2.6),48)
     lamp('SUN',0,0,0,3.2,(1,.75,.5),.02,(3,.6,-.9)); lamp('AREA',14,-20,14,900,(.35,.55,1),10,(0,0,0)); sky((.001,.002,.006),(.001,.003,.01),(.002,.005,.02),1,3); cam((3,-42,13),(-1.5,0,3.6),17)
-K=float(os.environ.get('K','1')); sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=int(os.environ.get('SM','40')); sc.cycles.use_denoising=True; sc.cycles.max_bounces=5; sc.cycles.transparent_max_bounces=28; sc.cycles.volume_bounces=0; sc.render.threads_mode='FIXED'; sc.render.threads=int(os.environ.get('TH','2')); sc.render.resolution_x=int(1080*K); sc.render.resolution_y=int(1920*K); sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=float(os.environ.get('EX','0'))
+import time; print('ПОСТРОЕНО',round(time.process_time()),'c, объектов',len(bpy.data.objects),flush=True); K=float(os.environ.get('K','1')); sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=int(os.environ.get('SM','40')); sc.cycles.use_denoising=True; sc.cycles.max_bounces=5; sc.cycles.transparent_max_bounces=28; sc.cycles.volume_bounces=0; sc.render.threads_mode='FIXED'; sc.render.threads=int(os.environ.get('TH','2')); sc.render.resolution_x=int(1080*K); sc.render.resolution_y=int(1920*K); sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=float(os.environ.get('EX','0'))
 sc.render.image_settings.file_format='PNG'; sc.render.filepath=out; bpy.ops.render.render(write_still=True)
 if os.environ.get('Z'):   # глубина: 1/z в 16 бит — для облёта 2,5D
     m=bpy.data.materials.new('z'); m.use_nodes=True; N=m.node_tree; N.nodes.clear(); o=N.nodes.new('ShaderNodeOutputMaterial'); e=N.nodes.new('ShaderNodeEmission'); c=N.nodes.new('ShaderNodeCameraData'); d=N.nodes.new('ShaderNodeMath'); d.operation='DIVIDE'; d.inputs[0].default_value=1; N.links.new(c.outputs['View Z Depth'],d.inputs[1]); N.links.new(d.outputs[0],e.inputs[0]); N.links.new(e.outputs[0],o.inputs[0]); [setattr(q,'hide_render',True) for q in bpy.data.objects if q.type=='MESH' and any(x and x.name[0] in 'gf' for x in q.data.materials)]

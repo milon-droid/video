@@ -1,0 +1,2 @@
+import React from 'react'; import { AbsoluteFill, Composition, registerRoot } from 'remotion'; import { Main3 } from './Main3'; import { FRAMES } from './t3';
+registerRoot(() => <><Composition id="M3" component={Main3} width={1080} height={1920} fps={30} durationInFrames={FRAMES} /><Composition id="M3-720" component={() => <AbsoluteFill><div style={{ width: 1080, height: 1920, transform: 'scale(.66666667)', transformOrigin: '0 0', position: 'absolute' }}><Main3 /></div></AbsoluteFill>} width={720} height={1280} fps={30} durationInFrames={FRAMES} /></>);
