@@ -49,7 +49,7 @@ header,section,footer{padding:clamp(30px,5vw,60px) max(16px,5vw,calc((100vw - 11
 header p{margin:14px 0 24px}.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.strip img{width:100%;display:block;border-radius:10px}.strip a:focus-visible,button:focus-visible,summary:focus-visible,video:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 section{background:var(--c);color:var(--i);display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
 .k3{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px);border-top:2px solid;padding-top:24px}.k3>h3{grid-column:1/-1;margin:0;font:600 22px "Golos Text",Arial,sans-serif}.k h4{margin:14px 0 2px;font:600 20px/1.25 "Golos Text",Arial,sans-serif}.k p{font-size:16px;margin:0 0 6px}.k .b{margin:10px 0 4px;gap:8px}.k button{font-size:15px;padding:8px 13px}.paid{font-size:15px}
-section video{width:100%;aspect-ratio:9/16;border-radius:18px;display:block;background:#000;cursor:pointer}
+.k video{max-width:270px}section video{width:100%;aspect-ratio:9/16;border-radius:18px;display:block;background:#000;cursor:pointer}
 .ru{font-size:19px;margin:10px 0 16px}.b{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
 button{font:600 16px "Golos Text",Arial,sans-serif;min-height:46px;padding:8px 18px;border-radius:12px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}.main,button[aria-pressed=true]{background:var(--i);color:var(--c);border-color:var(--i)}
 .st{min-height:24px;font-size:15px}.post{white-space:pre-line;overflow-wrap:anywhere;border-top:2px solid;padding-top:14px;margin-top:6px}

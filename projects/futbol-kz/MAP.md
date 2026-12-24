@@ -18,3 +18,9 @@
 - Звук из корня `python3 projects/futbol-kz/build-audio4.py [M1 …]` (эффекты по словам, `hush` — тишина в музыке). Рендер тем же `build-video.sh`, потом `build-patch.py`.
 - Сайт отдельный (у первого потолок 256 МБ): `python3 build-site2.py` → `site2/` (не в git).
 **Старое (v1, хуки 7–13 с)** — `remotion/`, `scripts.py`, `build-sfx.py`, `build-hooks.sh`.
+
+## Партия 5: короткие N1a–N7c + живые врезки (24.12.2026)
+- `scripts5.py` тексты → `timeline5.py` → `remotion2/src/timeline5.json`; сцены `N1.tsx` (темы 1–4), `N2.tsx` (5–7); звук `build-audio5.py`.
+- `n.tsx`: `Clip` (видео Mixkit `public/rv/*.mp4`, не в git; список и обрезка — `clips.txt`: id имя старт длина x; URL `https://assets.mixkit.co/videos/<id>/<id>-720.mp4`), `Still` (фото; `band` — горизонтальное фото окном), `Cut` (вырезка `img/*-cut.png`), `Src` (подпись источника).
+- `Live.tsx` + `live4.json` — живые врезки поверх M1–M7; `patch-live.sh M1` вклеивает только их, без полного рендера.
+- Страница: `build-patch.py` → `build-site2.py` → `site2/` (артефакт 2: 7 минутных + 21 короткий).
