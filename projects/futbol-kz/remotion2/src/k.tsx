@@ -79,7 +79,10 @@ const YR: Record<string, string> = {c16: '2007', c18: '2008', c28: '2018', c29: 
 /** честная подпись: год снимка */
 export const Cr: React.FC<{n: string; hide?: boolean; c?: string}> = ({n, hide, c = '#ffffffa0'}) => hide ? null : <UI><div style={{position: 'absolute', left: 64, top: 1850, fontFamily: FONT.on, fontWeight: 600, fontSize: 26, color: c}}>Фото: {YR[n] ?? '2025'}</div></UI>;
 /** Фото оживает: параллакс по карте глубины, скользящий свет по нормалям, дальний план темнее; cx, cy — сдвиг камеры */
-export const Photo: React.FC<{n: string; cx?: number; cy?: number; zoom?: number; fx?: number; fy?: number; gray?: number; tint?: string; tintK?: number; light?: number; bg?: number; pix?: number; split?: number}> = ({n, cx = 0, cy = 0, zoom = 1, fx = 0.5, fy = 0.5, gray = 0, tint = '#ffffff', tintK = 0, light = -1, bg = 1, pix = 0, split = 0}) => {
+type PhotoP = {n: string; cx?: number; cy?: number; zoom?: number; fx?: number; fy?: number; gray?: number; tint?: string; tintK?: number; light?: number; bg?: number; pix?: number; split?: number};
+/** key обязателен: иначе при смене фото в видео остаётся старая текстура */
+export const Photo: React.FC<PhotoP> = (p) => <PhotoIn key={p.n} {...p} />;
+const PhotoIn: React.FC<PhotoP> = ({n, cx = 0, cy = 0, zoom = 1, fx = 0.5, fy = 0.5, gray = 0, tint = '#ffffff', tintK = 0, light = -1, bg = 1, pix = 0, split = 0}) => {
   const tx = useTex([staticFile(`img/${n}.jpg`), staticFile(`img/${n}-d.png`)]);
   const mat = React.useMemo(() => tx && new THREE.ShaderMaterial({uniforms: {m: {value: tx[0]}, d: {value: tx[1]}, c: {value: new THREE.Vector2()}, z: {value: 1}, f: {value: new THREE.Vector2()}, g: {value: 0}, tc: {value: new THREE.Color()}, tk: {value: 0}, l: {value: 0}, b: {value: 1}, px: {value: 0}, sp: {value: 0}},
     vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
