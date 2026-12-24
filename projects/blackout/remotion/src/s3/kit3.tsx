@@ -18,10 +18,13 @@ export const STAD_YAW = -146;
 export const out3 = (k: number) => 1 - Math.pow(1 - clamp(k), 3);
 /** дрожь удара: старт t0, сила a, затухание d */
 export const jolt = (t: number, t0: number, a = 40, d = 5): [number, number] => t < t0 ? [0, 0] : [Math.sin((t - t0) * 67) * a * Math.exp(-(t - t0) * d), Math.cos((t - t0) * 53) * a * Math.exp(-(t - t0) * d)];
-type MO = { h?: number; run?: number; walk?: number; dir?: 1 | -1; ph?: number; dark?: number; seed?: number; long?: [number, number]; [k: string]: any };
+/** идёт от камеры (или на неё): стопы по очереди поднимаются назад, корпус покачивается; u — шаги */
+export const awayWalk = (u: number): any => { const up = [Math.max(0, Math.sin(u * Math.PI)), Math.max(0, -Math.sin(u * Math.PI))], hy = 580 + 9 * Math.abs(Math.cos(u * Math.PI)), sw = Math.sin(u * Math.PI);
+  return { rig: { neck: [3 * sw, 172 + (hy - 580)], hip: [7 * sw, hy - 6], lat: [1, 0], tilt: 0, legs: up.map((q, i) => { const d = i ? 1 : -1; return { h: [d * 34 + 7 * sw, hy], k: [d * 38, 785 - 26 * q], a: [d * 30, 985 - 92 * q], fr: 0, mir: i === 0 }; }) }, arms: [-1, 1].map((d, i) => ({ hand: [d * 132, 500 - 16 * up[i]], pose: 'relaxed', hint: [d, .4] })) }; };
+type MO = { h?: number; run?: number; walk?: number; away?: boolean; dir?: 1 | -1; ph?: number; dark?: number; seed?: number; long?: [number, number]; [k: string]: any };
 /** человек стоит на земле в точке X,Z (метры), рост h; long — длинная тень от огня [наклон, длина] */
-export const man3 = (g: GG, t: number, who: Who, X: number, Z: number, o: MO = {}): It => { const { h = who === 'kid' ? 1.16 : 1.76, run, walk, dir = 1, ph = 0, dark = .28, long, L, ...p } = o; const [x, y, k] = g.at(X, 0, Z), s = h * k / 1130;
-  const R: any = run ? runRig(t, run, ph, dir) : walk ? sideWalk(t * walk + ph) : {};
+export const man3 = (g: GG, t: number, who: Who, X: number, Z: number, o: MO = {}): It => { const { away, h = who === 'kid' ? 1.16 : 1.76, run, walk, dir = 1, ph = 0, dark = .28, long, L, ...p } = o; const [x, y, k] = g.at(X, 0, Z), s = h * k / 1130;
+  const R: any = run ? runRig(t, run, ph, dir) : walk ? (away ? awayWalk : sideWalk)(t * walk + ph) : {};
   return { d: g.dep([X, 0, Z]), el: <g key={who}>{long && <path d={`M${x - 70 * s},${y} L${x + 70 * s},${y} L${x + (long[0] * 1000 + 190) * s},${y + long[1] * 1000 * s} L${x + (long[0] * 1000 - 190) * s},${y + long[1] * 1000 * s}Z`} fill="#02030a" opacity={.55} style={{ filter: `blur(${Math.max(2, 14 * s)}px)` }} />}<ellipse cx={x} cy={y} rx={210 * s} ry={26 * s} fill="#000" opacity={.55} style={{ filter: `blur(${Math.max(1, 9 * s)}px)` }} />
     <Person who={who} x={x} y={y - 985 * s} s={s} t={t + (p.seed ?? who.length)} {...R} L={{ dark, ...L }} {...p} /></g> }; };
 /** кадр города: небо, улица из карты, предметы, виньетка */
