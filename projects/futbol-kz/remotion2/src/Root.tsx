@@ -14,7 +14,7 @@ import TL5 from './timeline5.json';
 import * as NA from './N1'; import * as NB from './N2';
 Object.assign(C, NA, NB);
 import TL6 from './timeline6.json';
-import {Q1, Q2, Q3} from './R1'; import {K1, S1} from './R2'; import {C1} from './R3'; import {B1} from './R4'; import {D1} from './R5';
+import {Q1, Q2, Q3} from './R1'; import {K1, S1} from './R2'; import {C1} from './R3'; import {B1} from './R6'; import {D1} from './R5';
 Object.assign(C, {Q1, Q2, Q3, K1, S1, C1, B1, D1});
 const DUR = {...TL, ...TL3, ...TL4, ...TL5, ...TL6} as Record<string, {dur: number}>;
 Object.keys(TL3).forEach((id) => { (C as any)[id] = () => <Long id={id} />; });
