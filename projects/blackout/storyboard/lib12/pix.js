@@ -1,0 +1,6 @@
+import { Application, Sprite, Texture, Rectangle } from 'pixi.js'; import * as F from 'pixi-filters'; const W=720,H=1280;
+window.run=async src=>{const a=new Application();await a.init({width:W,height:H,preference:'webgl',antialias:true,preserveDrawingBuffer:true,background:0});const o={};const S={
+ 'px-1b':['a',()=>[new F.ShockwaveFilter({center:{x:360,y:380},speed:500,amplitude:60,wavelength:240,brightness:1.4,radius:-1,time:.55}),new F.AdvancedBloomFilter({threshold:.45,bloomScale:.9,blur:8,quality:6}),new F.RGBSplitFilter({red:{x:-5,y:0},green:{x:0,y:0},blue:{x:5,y:0}})]],
+ 'px-2b':['b',()=>[new F.GodrayFilter({angle:-28,gain:.42,lacunarity:2.3,alpha:.55,time:.4,parallel:true}),new F.AdvancedBloomFilter({threshold:.85,bloomScale:.22,blur:9,quality:6})]],
+ 'px-3b':['c',()=>[new F.TiltShiftFilter({blur:26,gradientBlur:700,start:{x:0,y:640},end:{x:720,y:640}}),new F.AdvancedBloomFilter({threshold:.8,bloomScale:.3,blur:8,quality:6})]]};
+ for(const k in S){const[f,mk]=S[k],im=new Image();im.src=src[f];await im.decode();const s=new Sprite(Texture.from(im));a.stage.removeChildren();a.stage.addChild(s);a.stage.filters=mk();a.stage.filterArea=new Rectangle(0,0,W,H);a.renderer.render(a.stage);o[k]=a.canvas.toDataURL('image/jpeg',.92)}return o};

@@ -82,5 +82,15 @@ if n=='vitrina':  # витрина кафе снаружи («Париж, Тех
     for x,y in ((-1.32,1.86),(1.2,3.2)): cyl(x,y,.8,.04,.08,mat('#e8e4da',.3)); cyl(x,y,.77,.08,.01,mat('#e8e4da',.3))
     box(0,6.0,.55,4.4,.6,1.1,wo); [box(-1.8+i*.3,6.45,1.7+.42*(i%2),.1,.1,.26,mat(random.choice(['#3a6a5a','#a86a2a','#b8b0a0']),.2)) for i in range(13)]; box(0,6.5,1.5,4.2,.25,.04,wo); box(0,6.5,1.95,4.2,.25,.04,wo)
     lamp('POINT',-1.02,1.9,1.02,150,(1,.58,.24),.05); lamp('AREA',1.6,-3.4,4.2,120,(.42,.58,1),2,(0,1,.6)); fog(.01,(0,3.3,1.8),(7,6.4,3.5)); box(0,-2,-.06,14,4,.1,mat('#40434a',.4,0,5)); cam((.3,-3.9,1.5),(-.05,2.4,1.42),36); world((.03,.05,.1),.5)
+if n=='tonnel':   # тоннель метро: тюбинги, рельсы, кабели; вдалеке идут с фонарями
+    co,ri,st,sl,ba,ca=mat('#7c868c',.9,0,8),mat('#4c565e',.8,0,6),mat('#aeb8c4',.25,0,0,.95),mat('#4a4038',.9,0,8),mat('#5a5a5c',1,0,10),mat('#16181c',.6); R=2.7
+    for i in range(34):
+        y=i*1.1
+        for k in range(15):
+            a=math.radians(-24+k*(228/14)); x,z=math.cos(a)*R,1.75+math.sin(a)*R; box(x,y+.5,z,.16,1.02,.80,co,0,0,-a,bev=.03); box(math.cos(a)*(R-.1),y,1.75+math.sin(a)*(R-.1),.2,.13,.80,ri,0,0,-a,bev=.02)
+    box(0,18,-.02,5,38,.3,ba); [box(0,.3+i*.62,.15,2.5,.24,.12,sl) for i in range(60)]
+    for s in (-1,1): box(s*.76,18,.31,.07,38,.15,st); box(s*.76,18,.225,.14,38,.03,st); [cyl(s*2.42,18,1.35+j*.13,.035,38,ca,rx=1.5708) for j in range(5)]; [box(s*2.47,1+i*2.2,1.6,.05,.07,.75,ri) for i in range(16)]
+    for i in range(170): box(random.uniform(-2,2),random.random()*20,.14,.06+random.random()*.09,.06,.05,ba,random.random()*3)
+    lamp('SPOT',.25,19,1.5,5200,(.86,.93,1),.05,(-.1,0,.7),44); lamp('SPOT',-.5,21,1.45,2600,(1,.92,.78),.05,(.9,3,1.2),36); lamp('POINT',0,20.5,1.6,60,(.8,.9,1),.2); lamp('AREA',0,-2,3.4,46,(.45,.6,1),2.4,(0,6,.6)); fog(.028,(0,17,1.8),(5.2,38,5)); cam((.0,-1.6,1.25),(0,12,1.55),20); world((.02,.03,.06),.35)
 sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=int(__import__("os").environ.get("SM","16")); sc.cycles.use_denoising=True; sc.cycles.max_bounces=5; sc.cycles.volume_bounces=0; sc.render.threads_mode='FIXED'; sc.render.threads=2; sc.render.resolution_x=int(720*float(__import__("os").environ.get("K","1"))); sc.render.resolution_y=int(1280*float(__import__("os").environ.get("K","1"))); sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.6
 sc.render.image_settings.file_format='PNG'; sc.render.filepath=out; bpy.ops.render.render(write_still=True)
