@@ -34,3 +34,7 @@
 - `remotion2/src/R8.tsx` — сам ролик (Shot, Cut, Huge, Say, Sub, Mini, Chat, Heads); `R7.tsx` — отклонённая v3; `R6.tsx` — News, Fog; `R4.tsx` — старая рисованная.
 - `gaps-b1.py` — паузы в озвучке под реплики фильма; `sfx/film-*.wav` (не в git), расстановка — `FILM` в `build-audio6.py`.
 - `tools-b1/`: `up.py` + `upall*.py` — улучшение кадров (Real-ESRGAN, для фильма 1939 г. обязательно `bwdif`), `phup.py` — фото, `matte.py` — вырезка героя покадрово → `public/mt/`. Источник трейлера — `Home Alone.mp4` (245 МБ), не `.ia.mp4`.
+
+## Партия 7 — квиз `QZ` (68 с), заменил Q1–Q3 на странице
+- `scripts7.py` → `voice/v7.json` → `timeline7.py` → `remotion2/src/QZ.tsx` (V — кадр, Count — отсчёт по размытому ответу, Name — ответ, Bars/Clue — прогресс) → `build-audio6.py QZ`. Нарезка кадров `tools-qz/cut.py` → `public/rv/q-*.mp4` (не в git).
+- Новый выпуск квиза: поменять тексты, список PH и кадры V.
