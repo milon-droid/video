@@ -7,7 +7,9 @@ import {useThree} from '@react-three/fiber';
 import {AbsoluteFill, cancelRender, continueRender, delayRender, Img as RImg, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {fitText} from '@remotion/layout-utils';
 import {loadFont} from '@remotion/fonts';
-import TL from './timeline.json';
+import TL1 from './timeline.json';
+import TL3 from './timeline3.json';
+const TL = {...TL1, ...TL3};
 
 export const FONT = {os: 'Oswald', mono: 'RubikMono', on: 'Onest', cl: 'Climate', fx: 'FiraX', led: 'Handjet', sh: 'Shantell', rc: 'RobotoC', ru: 'Rubik'};
 const fontsReady = Promise.all(Object.values(FONT).map((f) => loadFont({family: f, url: staticFile(`fonts/${f}.ttf`), weight: '100 1000'})));
@@ -75,7 +77,7 @@ export const Gl: React.FC<{children: React.ReactNode; fov?: number; style?: Reac
 export const Cam: React.FC<{p: number[]; look: number[]; fov?: number; roll?: number}> = ({p, look, fov = 40, roll = 0}) => {
   const c = useThree((s) => s.camera) as THREE.PerspectiveCamera; c.position.set(p[0], p[1], p[2]); c.up.set(Math.sin(roll), Math.cos(roll), 0); c.lookAt(look[0], look[1], look[2]); c.fov = fov; c.updateProjectionMatrix(); return null;
 };
-const YR: Record<string, string> = {c16: '2007', c18: '2008', c28: '2018', c29: '2018'};
+const YR: Record<string, string> = {c16: '2007', c18: '2008', c20: '2006', c28: '2018', c29: '2018'};
 /** честная подпись: год снимка */
 export const Cr: React.FC<{n: string; hide?: boolean; c?: string}> = ({n, hide, c = '#ffffffa0'}) => hide ? null : <UI><div style={{position: 'absolute', left: 64, top: 1850, fontFamily: FONT.on, fontWeight: 600, fontSize: 26, color: c}}>Фото: {YR[n] ?? '2025'}</div></UI>;
 /** Фото оживает: параллакс по карте глубины, скользящий свет по нормалям, дальний план темнее; cx, cy — сдвиг камеры */
@@ -118,13 +120,13 @@ const grass = () => canvasTex(1360, 1200, (x) => { const m = 20; for (let i = 0;
 const crowdT = () => canvasTex(1024, 256, (x) => { x.fillStyle = '#0a0f1c'; x.fillRect(0, 0, 1024, 256); const C = ['#ffd21f', '#e9eefc', '#2b4fd0', '#3a4058', '#8d2334', '#c9a27e', '#1b2438']; for (let r = 0; r < 26; r++) for (let i = 0; i < 128; i++) { const k = Math.abs(Math.sin(r * 91.7 + i * 47.3) * 9999); if (k % 1 < 0.12) continue; x.fillStyle = C[Math.floor(k) % C.length]; x.globalAlpha = 0.35 + (k % 1) * 0.65; x.fillRect(i * 8 + (r % 2) * 4, r * 10 + 4, 4.5, 6); x.fillStyle = '#d9b08c'; x.fillRect(i * 8 + 1 + (r % 2) * 4, r * 10, 2.6, 4); } });
 const glowT = () => canvasTex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(0.18, 'rgba(255,255,255,.75)'); g.addColorStop(0.45, 'rgba(190,215,255,.16)'); g.addColorStop(1, 'rgba(180,210,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
 let ST: {g: THREE.Texture; c: THREE.Texture; l: THREE.Texture} | null = null;
-export const Stadium: React.FC<{fog?: number; flashes?: number; power?: number}> = ({fog = 150, flashes = 1, power = 1}) => {
+export const Stadium: React.FC<{fog?: number; flashes?: number; power?: number; dim?: number}> = ({fog = 150, flashes = 1, power = 1, dim = 1}) => {
   const f = useCurrentFrame(); if (!ST) { ST = {g: grass(), c: crowdT(), l: glowT()}; ST.c.wrapS = ST.c.wrapT = THREE.RepeatWrapping; ST.c.repeat.set(3, 1.6); } const s = ST;
   const tiers: [number[], number[], number][] = [[[0, 14, -25], [-0.75, 0, 0], 110], [[0, 14, 87], [0.75, Math.PI, 0], 110], [[-52, 14, 30], [0, Math.PI / 2, 0], 120], [[52, 14, 30], [0, -Math.PI / 2, 0], 120]];
   return <><color attach="background" args={['#050913']} /><fog attach="fog" args={['#0a1426', 18, fog]} /><hemisphereLight args={['#cfe0ff', '#1c4a2a', 0.85 * power]} /><directionalLight position={[-14, 22, 12]} intensity={2.4 * power} /><directionalLight position={[16, 18, -14]} intensity={1.3 * power} color="#bcd2ff" />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 27]}><planeGeometry args={[68, 60]} /><meshStandardMaterial map={s.g} roughness={1} /></mesh>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 30]}><planeGeometry args={[130, 130]} /><meshStandardMaterial color="#12401f" /></mesh>
-    {tiers.map(([p, r, w], i) => <group key={i} position={p as [number, number, number]} rotation={[0, r[1], 0]}><mesh rotation={[-0.72, 0, 0]}><planeGeometry args={[w, 38]} /><meshBasicMaterial map={s.c} color={new THREE.Color(0.75 * power, 0.78 * power, 0.9 * power)} /></mesh><mesh position={[0, 17.5, -13]}><boxGeometry args={[w, 0.7, 5]} /><meshStandardMaterial color="#26324a" /></mesh><mesh position={[0, -13.4, 14.5]}><boxGeometry args={[w, 1.1, 0.2]} /><meshBasicMaterial color={i % 2 ? '#1636b8' : '#ffd21f'} fog /></mesh></group>)}
+    {tiers.map(([p, r, w], i) => <group key={i} position={p as [number, number, number]} rotation={[0, r[1], 0]}><mesh rotation={[-0.72, 0, 0]}><planeGeometry args={[w, 38]} /><meshBasicMaterial map={s.c} color={new THREE.Color(0.75 * power * dim, 0.78 * power * dim, 0.9 * power * dim)} /></mesh><mesh position={[0, 17.5, -13]}><boxGeometry args={[w, 0.7, 5]} /><meshStandardMaterial color="#26324a" /></mesh><mesh position={[0, -13.4, 14.5]}><boxGeometry args={[w, 1.1, 0.2]} /><meshBasicMaterial color={i % 2 ? '#1636b8' : '#ffd21f'} fog /></mesh></group>)}
     {[[-34, 27, -26], [34, 27, -26], [-40, 27, 82], [40, 27, 82], [-17, 40, 90], [17, 40, 90], [-14, 38, -32], [14, 38, -32]].map((p, i) => <sprite key={i} position={p as [number, number, number]} scale={[26, 26, 1]}><spriteMaterial map={s.l} color={new THREE.Color(1.3 * power, 1.4 * power, 1.6 * power)} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} /></sprite>)}
     {Array.from({length: Math.round(16 * flashes)}, (_, i) => { const k = Math.abs(Math.sin(i * 77.7 + Math.floor((f + i * 5) / 4) * 31.3) * 999); return k % 1 > 0.35 ? null : <sprite key={i} position={[((k * 7) % 1 - 0.5) * 80, 4 + ((k * 13) % 1) * 13, i % 2 ? 78 : -21 - ((k * 13) % 1) * 5]} scale={[2.2, 2.2, 1]}><spriteMaterial map={s.l} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} /></sprite>; })}</>;
 };
