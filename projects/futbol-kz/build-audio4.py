@@ -38,9 +38,9 @@ def m6(w,D):
 def m7(w,D):
     st=[w(3)+1.1,w(4)+.9,w(4,'екінші')+.4,w(6,'жиырма',1)+1.3,w(7,'чемпиондар')+.4,w(0,'чемпиондар')+.5];up=[(.5,w(0,'чемпиондар')+.5),(w(3),w(3)+1.1),(w(4),w(4)+.9),(w(4,'көтерілді')+.1,w(4,'екінші')+.4),(w(6,'жиырма',1),w(6,'жиырма',1)+1.3),(w(7,'төртінші')-.2,w(7,'чемпиондар')+.4)];no=w(8,'жоқ')
     return [*[L(t,'notification-success-ding-ding',.6) for t in st],*[SL(t,.4) for t in st],*[SY(a,'hum',.3,dur=round(b-a,2)) for a,b in up],*[q for a,b in up for q in CL(a,int((b-a)/.13),.13,.25,.8,.03)],SL(w(0,'тоғыз')),SW(w(1)-.1),SL(w(1,'стадионы')),BOOM(w(2),.6),SL(w(2,'екі')),L(w(3,'бар'),'money-coin-drop',.9),*[POP(w(4)+.9+i*.5,.35) for i in range(3)],SW(w(5,'сеск')),*[L(w(5,'сеск')+i*.2,'impact-deep-soft',.3,1.4) for i in range(6)],WH(w(5,'сосын')),CH(w(6,'жиырма',1)+1.3,.6),DR(w(7,'чемпиондар')+.4,.8),L(w(8),'mechanical-shutter-heavy',.5,.6),BOOM(no,.7),L(no+.32,'impact-heavy-hard',1,.7),dict(t=round(no+.33,2),type='debris',gain=.5,dur=1.4),dict(t=round(no,2),type='roar',gain=.3,dur=round(w(12)-no+.4,2),dist=.6),*[q for t in(w(9,'төрт'),w(10,'тоғыз')) for q in(DR(t,.9),CH(t+.2,.5))],*[POP(w(10,'дувикас')+i*.25,.6,.9+i*.15) for i in range(3)],SW(w(12)),POP(w(12,'чемпиондық'),.7),POP(w(12,'әлде'),.7,.8),*[L(w(12,'батырманы')+i*.5,'click-latch-firm',.6,1+.1*i) for i in range(3)]],[('photo','cup',w(7,'чемпиондар')+.4,w(8)),('photo','cup',w(9,'төрт'),w(12)),('hush','',w(8),no)]
-SH={};CU={}
+LV=json.load(open(f'{P}/remotion2/src/live4.json'));SH={};CU={}
 for v,f in zip(M,(m1,m2,m3,m4,m5,m6,m7)):
-    cu,sh=f(wf(v),T[v]['dur']);CU[v]=cu
+    cu,sh=f(wf(v),T[v]['dur']);CU[v]=cu+[q for x in LV[v] for q in(L(x['a']-.05,'whoosh-fast-hard',.35),L(x['a'],'mechanical-shutter-heavy',.35,1.3))]
     V=T[v];V['clips']=[];V['shots']=[dict(k='all',s=0,e=V['dur'],p=dict(v=v))]+[dict(k=k,s=s,e=e,p=dict(cam='x') if k=='stad' else dict(cup=1) if k=='photo' else dict(g=q) if isinstance(q,float) else {}) for k,q,s,e in sh]
 A.T3=T;A.SC=M;A.cues=lambda x,i:CU[x['p']['v']] if x['k']=='all' else []
 def go(v): return A.go(v)

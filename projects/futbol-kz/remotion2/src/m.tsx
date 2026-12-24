@@ -3,8 +3,10 @@ import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {clamp, Fit, FONT, kick, lines, ramp, spring, useT, type Vid} from './k';
 import TL4 from './timeline4.json';
-export type Mv = keyof typeof TL4;
-export const dur = (v: Mv) => TL4[v].dur;
+import TL5 from './timeline5.json';
+const TLs = {...TL4, ...TL5};
+export type Mv = keyof typeof TLs;
+export const dur = (v: Mv) => TLs[v].dur;
 /** начало слова (по началу строки, k — какое по счёту) в реплике i; нет реплики — ошибка сразу */
 export const W = (v: Mv, i: number, w?: string, k = 0) => {
   const l = lines(v as Vid).find((x) => x.id === `${v}-${i}`); if (!l) throw new Error(`нет реплики ${v}-${i}`); if (!w) return l.words[0].s;

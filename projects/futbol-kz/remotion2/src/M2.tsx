@@ -41,6 +41,6 @@ export const M2: React.FC = () => {
       <On a={T.flat} b={w(10) - 0.02} from="cut"><Tx text="БІТТІ МЕ?" y={240} max={250} font={FONT.os} color="#111" /></On><On a={w(10)} b={w(11) - 0.05}><Tx text="ЖОҚ!" y={130} max={360} font={FONT.os} /></On>
       <On a={w(11)} b={T.sc - 0.03}><Tx text="16 МАТЧ" y={120} max={270} font={FONT.os} /><Tx text="0 ЖЕҢІЛІС" y={430} max={150} font={FONT.os} bg="#111" color="#FFD400" /></On><On a={T.sc} b={T.all - 0.05}><Tx text="СУПЕРКУБОК" y={150} max={240} font={FONT.os} bg="#FFD400" color="#111" /></On>
       <On a={T.all} b={w(13) - 0.05}><Tx text={t > w(12, 'желтоқсанда') ? 'ЖЕЛТОҚСАН: 1-ОРЫН' : 'СӘУІР: ЖҰМЫССЫЗ'} y={190} max={170} font={FONT.os} bg="#111" color={t > w(12, 'желтоқсанда') ? '#FFD400' : '#fff'} /></On>
-      <On a={w(13)} from="up"><Tx text="ҚҰЛАҒАН ЖЕҢІЛМЕЙДІ" y={190} max={200} font={FONT.os} /></On><On a={w(13, 'тұрмаған')} from="up"><Tx text="ТҰРМАҒАН ЖЕҢІЛЕДІ" y={390} max={200} font={FONT.os} color="#FFD400" /></On>
+      <On a={w(13)} from="up"><Tx text="ҚҰЛАҒАН ЖЕҢІЛМЕЙДІ" y={190} max={200} font={FONT.os} /></On><On a={w(13, 'тұрмаған')} from="up"><Tx text="ТҰРМАҒАН ЖЕҢІЛЕДІ" y={390} max={200} font={FONT.os} color="#111" bg="#FFD400" /></On>
       <Subs v={v} hot="#FFD400" font={FONT.os} size={96} y={1440} /><Bar v={v} c="#fff" /></UI></Stage>;
 };
