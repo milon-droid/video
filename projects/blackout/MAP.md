@@ -82,3 +82,8 @@
 `svet/ep1.md` (сценарий, факты, статус), кадры `remotion/src/svet/kadry.tsx` (вход `src/svet/index.tsx`), карта РК `src/svet/geo.json`, скан отчёта `public/svet/sandia.jpg`.
 - Видео рубрики, выпуск 1: `remotion/src/svet/v1/` — `kit.tsx` (Fr камера, Al Алихан, Pop, Sheet, Mk, Burst), `A.tsx` S01–S13, `B.tsx` S14–S28, `time.ts` (планы от слов), `Main.tsx` (переходы, субтитры, батарея); голос `scripts/vo-svet.py`, звук `scripts/svet-sound.mjs`, сборка `scripts/build-svet1.sh`.
 - Рубрика, выпуск 1, v2: сценарий `svet/ep1-v2.md`; места `remotion/src/svet/v2/sets.py` (Blender) → `post.py` (тушь, свет) → `public/svet/v2/`; кадры K1–K8 `kadry.tsx` (вход `board.tsx`, `scripts/kadr.mjs`); облёты `oblet.py` → `o_*/` (не в git); живой отрывок `Proba.tsx`, звук `svet/proba-zvuk.py`, сборка `scripts/build-proba.sh`; страница `svet/stranica2.py`.
+
+## Горизонтальная версия 1920×1080 (`remotion/src/wide/`, 2026-12-24)
+- Те же сцены, без перерисовки: `Stage.tsx` снимает обрезку кадра и растягивает фоны на всю ширину, `Wide.tsx` — камера, субтитры, табло, `cam.ts` — камера каждого плана `[zoom, x, y]` (C1 — с.1, C2 — с.2, CI — рисованные вставки). Флаг `SKYW.on` (moon.tsx) включает широкие варианты; вертикаль его не видит.
+- Лист кадров: `npx remotion bundle src/wide/index.ts --out-dir /tmp/wb`, затем `BUNDLE=/tmp/wb SCALE=.17 COLS=6 node scripts/wsheet.mjs W1 out.jpg <секунды>`.
+- Сборка: `bash remotion/scripts/build-wide.sh video` → `join` (сначала звук обеих серий). Рендер — двумя процессами: один браузер упирается в одно ядро.

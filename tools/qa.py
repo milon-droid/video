@@ -108,7 +108,7 @@ def main():
     print(f"Видео:       {w}×{h}, {fps:.2f} fps, {v['codec_name']}, {v.get('pix_fmt')}")
     print(f"Длительность:{dur:.2f} с")
 
-    if (w, h) != (1080, 1920):
+    if (w, h) != (1080, 1920) and abs(w / h - 16 / 9) > .01:  # горизонталь по просьбе — норма (2026-12-24)
         (warns if abs(w / h - 9 / 16) < 0.01 else problems).append(f"разрешение {w}×{h}, ожидается 1080×1920 (9:16)")
     if v["codec_name"] != "h264":
         problems.append(f"кодек {v['codec_name']}, нужен h264")
