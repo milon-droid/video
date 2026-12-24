@@ -6,4 +6,9 @@
 - Звук из корня: `python3 projects/futbol-kz/build-audio.py [f1 …]` → `public/mix/<id>.wav` и `-nomusic.wav`; отрывки музыки и трибун в `music/`.
 - Рендер из `remotion2`: `bash ../build-video.sh f1 g2`; только звук поменять — `MUX=1 bash ../build-video.sh f1`. Итог `site/v/` (не в git).
 - Сайт `python3 build-site.py` → `site/index.html`; артефакт slug `e5c7ef19-4f56-4f1c-be78-76d2fecbe871`, capability `downloads`.
+**Минутные L1–L10 (53–60 с)**
+- План `scripts3.py` (реплики каз/рус, виды кадров по словам, `('x', ролик, с, по)` — отрывок готового короткого) → `voice/v3.json`; `timeline3.py` → `src/timeline3.json` (lines, clips, shots; темп подбирается сам).
+- `src/L.tsx`: темы TH, 2D-кадры (rew, photo, num, score, pile, six, parts, vs, lie, rank, bars, split), переходы Cut; `src/L3d.tsx`: Stad, Tower (мячи, Байтерек), Jump (манекен), Road, Court.
+- Отрывки: `public/clips/<id>.mp4` (жёсткие ссылки на `render/<id>.mp4`, не в git; сначала отрендерить короткие).
+- Звук `python3 projects/futbol-kz/build-audio3.py [L1 …]` (эффекты по виду кадра, на перемотке музыка задом наперёд). Рендер тем же `build-video.sh`.
 **Старое (v1, хуки 7–13 с)** — `remotion/`, `scripts.py`, `build-sfx.py`, `build-hooks.sh`.
