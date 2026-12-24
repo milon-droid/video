@@ -70,3 +70,8 @@ lygia (лицензия Prosperity: заработок ограничен) · so
 - **yuka, d3-contour, wavefunctioncollapse, satellite.js, OSRM** — `lib8/raschet.cjs` → `arka/dan.json` (копировать в папку с node_modules и запускать как .mjs). **zdog, ez-tree, p5.brush** — `lib8/brauzer.cjs`.
 - **NASA Black Marble** (GIBS WMS, общественное достояние) и **Terrain Tiles** (AWS) — без ключей.
 - **Фоны** `lib8/fony.py`: рисованные небеса и земля за 1 с каждый; главный прирост качества.
+
+## Счёт на 2026-12-24: 26 опробовано + 5 рабочих (Remotion, Blender, Three.js, FFmpeg, Qwen3-TTS) = 31
+Автор ждал «около 30» и описание каждой: в отчётах сразу давать общий счёт и что умеет каждая.
+**Кандидаты, НЕ опробованы (лицензия пакета проверена):** Depth Anything 3 (Apache), rembg (MIT), MediaPipe (Apache), Rapier 3D (Apache), Taichi (Apache), three.quarks (MIT), postprocessing (Zlib), Theatre.js core (Apache), Manim (MIT), Tone.js (MIT), Pedalboard (GPL, как программа), Demucs (MIT). Лицензию весов моделей проверить перед установкой.
+Не брать: lygia (платна для коммерции), essentia.js и hydra (AGPL).
