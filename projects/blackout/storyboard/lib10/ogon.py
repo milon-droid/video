@@ -95,6 +95,6 @@ dom=bpy.data.objects['dom']
 import time; t0=time.time()
 for f in range(1,FR+1):
     S.frame_set(f)
-    if f>34: S.render.filepath=out+'/%03d.png'%(f-35); bpy.ops.render.render(write_still=True)
+    if (f==FR if os.environ.get('LAST') else f>34): S.render.filepath=out+'/%03d.png'%(f-35); bpy.ops.render.render(write_still=True)
 print('СИМ',round(time.time()-t0),flush=True)
 pass

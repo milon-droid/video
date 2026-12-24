@@ -1,0 +1,4 @@
+// Губы Rhubarb на репликах серии 2: node guby.mjs <куда> (из папки remotion)
+import { createRequire } from 'module'; import path from 'path'; const rq=createRequire(process.cwd()+'/x.js'),{bundle}=rq('@remotion/bundler'),{selectComposition,renderMedia}=rq('@remotion/renderer');
+const B='/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell',O=process.argv[2],serveUrl=await bundle({entryPoint:path.resolve('src/arka/index6.tsx')}),composition=await selectComposition({serveUrl,id:'S2rh',browserExecutable:B});
+for(const [k,a,d] of [['b3',142.6,2],['d4',44.85,2.3],['kid',155.4,1.5],['b6',157.3,1.45]]){await renderMedia({serveUrl,composition,codec:'h264',crf:24,muted:true,concurrency:2,browserExecutable:B,frameRange:[Math.round(a*30),Math.round((a+d)*30)],outputLocation:`${O}/rh-${k}.mp4`,logLevel:'error'});console.log(k)}
