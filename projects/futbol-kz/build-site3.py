@@ -101,6 +101,6 @@ for d in 'vpi': os.makedirs('site3/'+d,exist_ok=True)
 for i in P6:
     for f in(f'v/{i}.mp4',f'p/{i}.bin'):
         if os.path.exists('site/'+f): shutil.copy('site/'+f,'site3/'+f)
-for f,q in(('DS',1.0),('KM',55.7),('QZ',7.2),('BD',3.8)): os.system(f'ffmpeg -v error -y -ss {q} -i site/v/{f}.mp4 -frames:v 1 -vf scale=480:-2 -q:v 3 site3/i/{f}.jpg')
+for f,q in(('DS',1.0),('KM',2.3),('QZ',7.2),('BD',3.8)): os.system(f'ffmpeg -v error -y -ss {q} -i site/v/{f}.mp4 -frames:v 1 -vf scale=480:-2 -q:v 3 site3/i/{f}.jpg')
 strip=''.join(f'<a href="#{d["id"]}"><img src="i/{d["id"]}.jpg" alt="{d["name"]}"></a>' for d in NEW)
 open('site3/index.html','w').write(H.replace('__STRIP__',strip).replace('__D__',json.dumps(D,ensure_ascii=False).replace('</','<\\/')))
