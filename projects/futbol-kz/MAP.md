@@ -11,4 +11,5 @@
 - `src/L.tsx`: темы TH, 2D-кадры (rew, photo, num, score, pile, six, parts, vs, lie, rank, bars, split), переходы Cut; `src/L3d.tsx`: Stad, Tower (мячи, Байтерек), Jump (манекен), Road, Court.
 - Отрывки: `public/clips/<id>.mp4` (жёсткие ссылки на `render/<id>.mp4`, не в git; сначала отрендерить короткие).
 - Звук `python3 projects/futbol-kz/build-audio3.py [L1 …]` (эффекты по виду кадра, на перемотке музыка задом наперёд). Рендер тем же `build-video.sh`.
+- Сайт: версии без музыки собираются в браузере из `v/<id>.mp4` + `p/<id>.bin` (`python3 build-patch.py` после рендера) — потолок артефакта 256 МБ. Порядок: build-video → build-patch → build-site → publish_files партиями ≤ 64 МБ.
 **Старое (v1, хуки 7–13 с)** — `remotion/`, `scripts.py`, `build-sfx.py`, `build-hooks.sh`.
