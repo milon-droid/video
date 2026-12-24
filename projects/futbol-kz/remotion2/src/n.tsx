@@ -1,0 +1,25 @@
+// Помощники коротких N1a–N7c: живое видео, фото с наездом, вырезка, подпись источника
+import React from 'react';
+import {AbsoluteFill, Img as RImg, OffthreadVideo, Sequence, staticFile} from 'remotion';
+import {FONT, ramp, spring, UI, useT} from './k';
+/** клип Mixkit public/rv/<n>.mp4 на отрезке a–b (сек); s0 — откуда в клипе, z — медленный наезд */
+export const Clip: React.FC<{n: string; a: number; b: number; s0?: number; z?: number; rate?: number; f?: string; style?: React.CSSProperties; children?: React.ReactNode}> = ({n, a, b, s0 = 0, z = 0.06, rate = 1, f, style, children}) => {
+  const t = useT(); if (t < a - 0.02 || t >= b) return null; const A = Math.round(a * 30), B = Math.round(b * 30);
+  return <AbsoluteFill style={{overflow: 'hidden', ...style}}><AbsoluteFill style={{transform: `scale(${1.01 + z * (t - a) / (b - a) + 0.12 * (1 - ramp(t, a, a + 0.25, 0, 1, 'out'))})`, filter: f}}><Sequence from={A} durationInFrames={B - A} layout="none"><OffthreadVideo muted src={staticFile(`rv/${n}.mp4`)} trimBefore={Math.round(s0 * 30)} playbackRate={rate} style={{width: '100%', height: '100%', objectFit: 'cover'}} /></Sequence></AbsoluteFill>{children}</AbsoluteFill>;
+};
+const SRC: Record<string, string> = {gat: 'France 24', gat2: 'Al Jazeera / Reuters', como: 'beIN Sports', ces: 'Goal / Getty', kane: 'theScore / Getty', box: 'Goal / Getty', kel: 'Snopes', laz: 'Goal', laz2: 'Wanted in Rome', bartram: 'David Hatch, 2005 · CC BY-SA', valley: 'Steve Daniels, 2022 · CC BY-SA', goodison: 'J Scott, 2024 · CC BY-SA', goodison2: 'J Scott, 2024 · CC BY-SA', tunnel: 'Steve Daniels, 2018 · CC BY-SA', chelsea: 'Steve Daniels, 2018 · CC BY-SA', prenton: 'Anthony Parkes, 2019 · CC BY-SA', prenton2: 'Arthur C Harris, 2024 · CC BY-SA', portman: 'N Chadwick, 2014 · CC BY-SA', fogpitch: 'Stephen Craven, 2020 · CC BY-SA', craven: 'Kenneth Yarham, 2007 · CC BY-SA', comocity: 'italia.it', satfull: '2026 · CC0', sat3: '2026 · CC0'};
+export const Src: React.FC<{n: string}> = ({n}) => <UI style={{zIndex: 5}}><div style={{position: 'absolute', left: 64, top: 1846, fontFamily: FONT.on, fontWeight: 600, fontSize: 25, color: '#ffffffb8', textShadow: '0 2px 6px #000'}}>Фото: {SRC[n]}</div></UI>;
+/** фото во весь кадр: x,y — центр обрезки 0–1, z0→z1 — наезд */
+export const Still: React.FC<{n: string; a: number; b: number; x?: number; y?: number; z0?: number; z1?: number; f?: string; src?: boolean; band?: [number, number]; style?: React.CSSProperties; children?: React.ReactNode}> = ({n, a, b, x = 0.5, y = 0.5, z0 = 1.02, z1 = 1.16, f, src = true, band, style, children}) => {
+  const t = useT(); if (t < a || t >= b) return null; const k = (t - a) / (b - a);
+  /* band=[верх, высота] в координатах 1080×1920: горизонтальное фото окном, вокруг — оно же в размытии */
+  if (band) return <AbsoluteFill style={{overflow: 'hidden', ...style}}><RImg src={staticFile(`img/${n}.jpg`)} style={{position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', objectPosition: `${x * 100}% 50%`, transform: 'scale(1.25)', filter: 'blur(22px) brightness(.5)'}} /><UI><div style={{position: 'absolute', left: 0, top: band[0], width: 1080, height: band[1], overflow: 'hidden', borderTop: '10px solid #fff', borderBottom: '10px solid #fff', boxSizing: 'border-box'}}><RImg src={staticFile(`img/${n}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: `${x * 100}% ${y * 100}%`, transform: `scale(${z0 + (z1 - z0) * k + 0.14 * (1 - ramp(t, a, a + 0.22, 0, 1, 'out'))})`, transformOrigin: `${x * 100}% ${y * 100}%`, filter: f}} /></div></UI>{children}{src && <Src n={n} />}</AbsoluteFill>;
+  return <AbsoluteFill style={{overflow: 'hidden', ...style}}><RImg src={staticFile(`img/${n}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: `${x * 100}% ${y * 100}%`, transform: `scale(${z0 + (z1 - z0) * k + 0.14 * (1 - ramp(t, a, a + 0.22, 0, 1, 'out'))})`, transformOrigin: `${x * 100}% ${y * 100}%`, filter: f}} />{children}{src && <Src n={n} />}</AbsoluteFill>;
+};
+/** вырезанный человек: ноги/низ в точке x,y; h — высота */
+export const Cut: React.FC<{n: string; a: number; b?: number; x: number; y: number; h: number; from?: number[]; out?: string; r?: number; f?: string}> = ({n, a, b = 99, x, y, h, from = [0, 500], out = '#fff', r = 0, f = ''}) => {
+  const t = useT(); if (t < a || t >= b) return null; const s = spring(t, a, 9, 7);
+  return <div style={{position: 'absolute', left: x, top: y - h, height: h, transform: `translate(-50%,0) translate(${from[0] * (1 - s)}px,${from[1] * (1 - s)}px) rotate(${r}deg) scale(${1 + (t - a) * 0.012})`, transformOrigin: '50% 100%'}}><RImg src={staticFile(`img/${n}-cut.png`)} style={{height: h, display: 'block', filter: `${out ? `drop-shadow(5px 0 0 ${out}) drop-shadow(-5px 0 0 ${out}) drop-shadow(0 -5px 0 ${out})` : ''} drop-shadow(0 20px 30px rgba(0,0,0,.45)) ${f}`}} /></div>;
+};
+/** затемнение снизу/сверху под текст */
+export const Sh: React.FC<{o?: number; top?: number}> = ({o = 0.75, top = 0.45}) => <AbsoluteFill style={{background: `linear-gradient(rgba(0,0,0,${top}),rgba(0,0,0,0) 32%,rgba(0,0,0,0) 55%,rgba(0,0,0,${o}))`}} />;

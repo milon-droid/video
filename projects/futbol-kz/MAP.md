@@ -1,0 +1,36 @@
+# Карта
+**Сейчас (v2, 12 роликов ≤ 20 с)** — `remotion2/` (`npm i --legacy-peer-deps`):
+- Тексты `scripts2.py` → `voice/v2.json`; голос `cd projects/futbol-kz && ELEVEN_USER_ASKED=1 python3 ../../tools/vo-eleven-kz.py voice/v2.json remotion2/public/vo`; `timeline.py` → `src/timeline.json` (паузы G, ускорение ≤ 1,24, потолок 19,9 с).
+- `src/k.tsx` комплект: `at(v, реплика, слово)`, Kin (текст GSAP), Subs, Photo (параллакс по глубине), Gl/Cam, Ball, Stadium, Goal (сетка), Keeper, Cup, Label, Confetti, Fit, Box, spring. Сцены: `V1…V6.tsx` = f1–f6 (3D/фото), `G.tsx` = g1–g6 (пересобранные первые шесть).
+- Физика `node bake.mjs` → `public/balls.bin` (не в git). Лист кадров: `node scripts/sheet.mjs out.jpg f1:0,3 g2:5`.
+- Звук из корня: `python3 projects/futbol-kz/build-audio.py [f1 …]` → `public/mix/<id>.wav` и `-nomusic.wav`; отрывки музыки и трибун в `music/`.
+- Рендер из `remotion2`: `bash ../build-video.sh f1 g2`; только звук поменять — `MUX=1 bash ../build-video.sh f1`. Итог `site/v/` (не в git).
+- Сайт `python3 build-site.py` → `site/index.html`; артефакт slug `e5c7ef19-4f56-4f1c-be78-76d2fecbe871`, capability `downloads`.
+**Минутные L1–L10 (53–60 с)**
+- План `scripts3.py` (реплики каз/рус, виды кадров по словам, `('x', ролик, с, по)` — отрывок готового короткого) → `voice/v3.json`; `timeline3.py` → `src/timeline3.json` (lines, clips, shots; темп подбирается сам).
+- `src/L.tsx`: темы TH, 2D-кадры (rew, photo, num, score, pile, six, parts, vs, lie, rank, bars, split), переходы Cut; `src/L3d.tsx`: Stad, Tower (мячи, Байтерек), Jump (манекен), Road, Court.
+- Отрывки: `public/clips/<id>.mp4` (жёсткие ссылки на `render/<id>.mp4`, не в git; сначала отрендерить короткие).
+- Звук `python3 projects/futbol-kz/build-audio3.py [L1 …]` (эффекты по виду кадра, на перемотке музыка задом наперёд). Рендер тем же `build-video.sh`.
+- Сайт: версии без музыки собираются в браузере из `v/<id>.mp4` + `p/<id>.bin` (`python3 build-patch.py` после рендера) — потолок артефакта 256 МБ. Порядок: build-video → build-patch → build-site → publish_files партиями ≤ 64 МБ.
+**Новые темы M1–M7 (≈ 60 с, каждая — свой мир)** — факты и источники `topics.md`
+- `scripts4.py` → `voice/v4.json` → голос → `timeline4.py` → `src/timeline4.json` (SKIP — снятые реплики, PAUSE — паузы).
+- `src/m.tsx`: `W(v, реплика, 'начало слова')` — время слова, `keys` (камера по точкам), `On`, `Tx`, `Bar`. Сцены: `M1` стадион 3D, `M2` кардиограмма, `M3` газета + физика 66 мячей, `M4` туман (`Man` — складной человек, экспортируется), `M5` коробки 3D, `M6` пиксельная игра (canvas 180×320), `M7` дом с лифтом (SVG).
+- Звук из корня `python3 projects/futbol-kz/build-audio4.py [M1 …]` (эффекты по словам, `hush` — тишина в музыке). Рендер тем же `build-video.sh`, потом `build-patch.py`.
+- Сайт отдельный (у первого потолок 256 МБ): `python3 build-site2.py` → `site2/` (не в git).
+**Старое (v1, хуки 7–13 с)** — `remotion/`, `scripts.py`, `build-sfx.py`, `build-hooks.sh`.
+
+## Партия 5: короткие N1a–N7c + живые врезки (24.12.2026)
+- `scripts5.py` тексты → `timeline5.py` → `remotion2/src/timeline5.json`; сцены `N1.tsx` (темы 1–4), `N2.tsx` (5–7); звук `build-audio5.py`.
+- `n.tsx`: `Clip` (видео Mixkit `public/rv/*.mp4`, не в git; список и обрезка — `clips.txt`: id имя старт длина x; URL `https://assets.mixkit.co/videos/<id>/<id>-720.mp4`), `Still` (фото; `band` — горизонтальное фото окном), `Cut` (вырезка `img/*-cut.png`), `Src` (подпись источника).
+- `Live.tsx` + `live4.json` — живые врезки поверх M1–M7; `patch-live.sh M1` вклеивает только их, без полного рендера.
+- Страница: `build-patch.py` → `build-site2.py` → `site2/` (артефакт 2: 7 минутных + 21 короткий).
+
+## Партия 6 (24.12.2026)
+- Тексты `scripts6.py` → `timeline6.py` → сцены `remotion2/src/R1.tsx` (Q), `R2` (K1, S1), `R3` (C1), `R4` (B1), `R5` (D1), общее `r.tsx`. Картинки `prep6.py`, лист кадров `remotion2/scripts/sheet.mjs`.
+- **B1 переделан (v2): `R6.tsx`** — расследование на кадрах фильмов и газете 1937 года (`Vd` видео/окно, `News` наезд на заметку с маркером, `Stamp`, `Card`, `Fog`); нарезка `cut-b1.py`; старая рисованная версия — `R4.tsx`.
+- Звук `build-audio6.py` (подложка −19 дБ к голосу, вырезки в `music/*-bed.m4a`), видео `build-video.sh`, страница `build-site3.py` → `site3/`.
+
+## B1 «Кевин мен Сэм» v3 (24.12)
+- `remotion2/src/R7.tsx` — сам ролик; `R6.tsx` — детали (Vd, News, Stamp, Card…); `R4.tsx` — старая рисованная версия, из неё берётся `Sam`.
+- `gaps-b1.py` раздвигает озвучку паузами под реплики фильма (`timeline6.json` → B1.gaps, исходник в `orig`); реплики — `sfx/film-*.wav` (не в git), расстановка — `FILM` в `build-audio6.py`.
+- `up-model.py` + `up-b1.py` — улучшение кадров (Real-ESRGAN general x4v3, torch CPU, ≈1,3 с на кадр) → `public/rv/b-u_*.mp4`. Источник — тяжёлый файл трейлера `Home Alone.mp4` (245 МБ), не `.ia.mp4`.
