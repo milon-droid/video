@@ -1,0 +1,27 @@
+// «Пока нет света», выпуск 1: общий набор движения. t — секунды плана, T — секунды ролика, d — длина плана
+import React from 'react'; import { AbsoluteFill, continueRender, delayRender, staticFile } from 'remotion';
+import { Person, RigDefs, LIP } from '../../s1/rig'; import { hash, lerp } from '../../s2/kit'; import { Defs, Glow } from '../../s2/flat/p4v42'; import { Lights } from '../../s2/flat/p4v45'; import G from '../geo.json'; import { say } from './time';
+export { React, hash, lerp, Glow, G }; export type P = { t: number; T: number; d: number };
+export const INK = '#07080d', cl = (x: number) => Math.max(0, Math.min(1, x)), k = (t: number, a: number, b: number) => cl((t - a) / (b - a));
+export const out = (x: number) => x >= 1 ? 1 : 1 - Math.pow(2, -10 * cl(x)), io = (x: number) => { x = cl(x); return x * x * (3 - 2 * x); }, bk = (x: number) => { x = cl(x); const c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+export const rng = (f: number, t: number, a: number) => Math.sin(t * f) * a + Math.sin(t * f * 1.73 + 2) * a * .5;
+export const num = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ' ');
+export const Txt: React.FC<any> = ({ x, y, z, c = '#fff', w = 800, a = 'middle', f = 'Rub', children, ...p }) => <text x={x} y={y} fontSize={z} fontWeight={w} fill={c} textAnchor={a} fontFamily={f} {...p}>{children}</text>;
+/** крупное слово: вылетает снизу с перелётом */
+export const Pop: React.FC<any> = ({ t, at = 0, x, y, z, rot = 0, children, ...p }) => { const q = bk(k(t, at, at + .26)); return t < at ? null : <g transform={`translate(${x},${y}) rotate(${rot * q}) scale(${.4 + .6 * q})`} opacity={k(t, at, at + .07)}><Txt x={0} y={0} z={z} {...p}>{children}</Txt></g>; };
+export const Img: React.FC<any> = ({ n, x, y, w, h, style }) => { const u = staticFile('svet/' + n); const [q] = React.useState(() => delayRender(n)); React.useEffect(() => { const i = new Image(); i.onload = () => i.decode().then(() => continueRender(q)); i.onerror = () => continueRender(q); i.src = u; }, []); return <image href={u} x={x} y={y} width={w} height={h} preserveAspectRatio="xMidYMin slice" style={style} />; };
+/** кадр: камера z — наезд, sh — тряска */
+export const Fr: React.FC<any> = ({ t, bg = '#000', z = 1, cx = 540, cy = 900, sx = 0, sy = 0, r = 0, sh = 0, children }) => <AbsoluteFill style={{ background: bg }}><svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}><RigDefs /><Defs /><Lights /><g transform={`translate(${540 + sx + rng(71, t, sh)},${960 + sy + rng(83, t, sh)}) rotate(${r}) scale(${z}) translate(${-cx},${-cy - 60 + (960 - 960)})`}>{children}</g></svg></AbsoluteFill>;
+/** Алихан: дышит, моргает, кивает на словах; свет c — от интерфейса */
+export const Al: React.FC<any> = ({ t, T, x = 540, y = 900, s = 1.5, b = .85, c = '#ffd9a0', hx = 0, expr = 'focus', ...p }) => { const v = LIP.fn?.('alik', T) || 0; return <g style={{ filter: `brightness(${b})` }}><Person who={'alik' as any} t={T + 3} x={x + rng(1.1, T, 3 * s)} y={y + rng(1.7, T, 3 * s) - v * 5 * s} s={s} seed={2} expr={expr} talk={say(T)} hx={hx + rng(1.3, T, .05)} tilt={rng(1.9, T, 1.6) + v * 1.5} L={{ rim: c } as any} {...p} /></g>; };
+export const pr = (x0: number, y0: number, q: number, lo0 = 67, la0 = 48, c = .67) => ([lo, la]: number[]) => [x0 + (lo - lo0) * q * c, y0 - (la - la0) * q] as [number, number];
+export const dOf = (R: number[][][], p: (q: number[]) => [number, number]) => R.map(a => 'M' + a.map(q => p(q).map(v => v.toFixed(1)).join(',')).join('L') + 'Z').join('');
+export const ZH = [67.71, 47.78], KA = [73.1, 49.8], AS = [71.43, 51.13], KY = [45.8, 48.6], EP = [65.3, 47.8];
+export const CITY = [[76.9, 43.24], [71.43, 51.13], [73.1, 49.8], [69.6, 42.3], [57.2, 50.28], [51.9, 47.1], [51.37, 51.23], [82.6, 49.97], [80.2, 50.4], [76.95, 52.3], [63.6, 53.2], [69.15, 54.87], [65.5, 44.85], [71.37, 42.9], [67.71, 47.78], [78.4, 45], [51.2, 43.65], [69.4, 53.28], [74.98, 46.85], [61.2, 50.2]];
+/** вспышка со слоями, q — фаза 0…1 */
+export const Burst: React.FC<any> = ({ x, y, q, r = 420, id, a = '#ffb14a' }) => q <= 0 ? null : <g><defs><radialGradient id={id}><stop offset="0" stopColor="#fff" /><stop offset=".2" stopColor="#fff3cf" /><stop offset=".48" stopColor={a} stopOpacity={.55} /><stop offset="1" stopColor={a} stopOpacity={0} /></radialGradient></defs><circle cx={x} cy={y} r={r * out(q * 2)} fill={`url(#${id})`} /><circle cx={x} cy={y} r={r * .17 * out(q * 3)} fill="#fffdf4" />{[0, .12, .26].map((o, i) => { const w = k(q, o, o + .8); return <circle key={i} cx={x} cy={y} r={r * (.2 + 1.9 * out(w * .5))} fill="none" stroke="#ffe7b8" strokeWidth={9 * (1 - w) + 1} opacity={1 - w} />; })}</g>;
+export const Stars: React.FC<any> = ({ n = 150, h = 1920, o = 1 }) => <g opacity={o}>{Array.from({ length: n }, (_, i) => <circle key={i} cx={hash(i) * 1200 - 60} cy={hash(i + 300) * h} r={1 + hash(i + 9) * 2.6} fill="#dfe9ff" opacity={.25 + hash(i + 5) * .6} />)}</g>;
+/** лист бумаги с тенью */
+export const Sheet: React.FC<any> = ({ w, h, c = '#f4f0e5', children }) => <g><rect x={14} y={20} width={w} height={h} fill="#000" opacity={.42} style={{ filter: 'blur(16px)' }} /><rect width={w} height={h} fill={c} />{children}</g>;
+/** маркер ведёт строку */
+export const Mk: React.FC<any> = ({ x, y, w, h = 48, q, c = '#ffd54a' }) => <rect x={x} y={y} width={w * io(q)} height={h} rx={5} fill={c} style={{ mixBlendMode: 'multiply' }} />;

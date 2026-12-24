@@ -14,7 +14,7 @@ get deep.mp3 https://opengameart.org/sites/default/files/deepasitgets.mp3       
 m="$(dirname "$0")/assets/music"
 for f in "$d"/*; do b=$(basename "${f%.*}"); [ -s "$m/m-$b.wav" ] || ffmpeg -v error -i "$f" -af "loudnorm=I=-20:TP=-2:LRA=11" -ar 48000 -ac 2 "$m/m-$b.wav"; done
 # с.2 v19 (2026-12-15, «на фон другие песни, потом укажем в титрах»): Kevin MacLeod, incompetech.com — CC BY 4.0, указать в титрах
-mkdir -p "$m/cc"; for n in "Lightless Dawn" "Gathering Darkness" "Darkness Speaks" "Ossuary 6 - Air" "Long Note Four" "Echoes of Time v2" "Hitman" "Volatile Reaction"; do f="$m/cc/$(echo "$n" | tr ' ' '_').mp3"
+mkdir -p "$m/cc"; for n in "Lightless Dawn" "Gathering Darkness" "Darkness Speaks" "Ossuary 6 - Air" "Long Note Four" "Echoes of Time v2" "Hitman" "Volatile Reaction" "Cipher"; do f="$m/cc/$(echo "$n" | tr ' ' '_').mp3"
   [ -s "$f" ] || curl -sSL -o "$f" "https://incompetech.com/music/royalty-free/mp3-royaltyfree/$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$n").mp3"
   w="$m/m-km-$(basename "${f%.mp3}").wav"; [ -s "$w" ] || ffmpeg -v error -i "$f" -af "loudnorm=I=-20:TP=-2:LRA=11" -ar 48000 -ac 2 "$w"; done
 # с.2 лифт: песня пользователя The Smiths (Google Drive «Ассеты», файл открыт по ссылке; в git не кладём)
