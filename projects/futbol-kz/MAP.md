@@ -52,5 +52,6 @@
 
 ## Партия 10: DS, KM
 - `scripts10.py` → `voice/v10.json` (id `DSw-0`, `KMw-0`) → `timeline10.py` → `remotion2/src/DS.tsx`, `KM.tsx` (на `K9.tsx`) → `build-audio6.py DS KM` → `build-video.sh DS KM` → `build-site3.py`.
+- Партия 11: `scripts11.py` → `voice/v11.json` (`ENw-`, `KMx-` + старые `KMw-`) → `timeline11.py` (пишет `timeline10.json`) → `remotion2/src/EN.tsx`, `KM.tsx` → `build-audio6.py EN KM` → `build-video.sh` → `build-patch.py` → `build-site3.py`. `DS.tsx` удалён (есть в истории git). Запреты: `banned.txt` + `oldcheck.sh`.
 - DS: `Chat` (семейный чат), `Top` (список с «???»), звонок, дневник. KM: `Till` (касса), `Rec` (чек, строки печатаются), `Tv` (телевизор с видео внутри), `Min` (29 матчей и одна минута), `Goal` (счёт голов, шаг 0,5 с).
 - `tools-n/`: `gcut.py` — вертикальная нарезка матча с ведением, `rg.py`/`prep.py`/`gi.py` — кадры и фото. Качать с archive.org — curl кусками по 32 МБ в 4 потока: одно соединение ползёт, urllib зависает.

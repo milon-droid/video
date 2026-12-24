@@ -62,6 +62,8 @@ if [ -f "$P/tools/dupcheck.py" ]; then pushd "$P" >/dev/null; run "dupcheck (т�
 # 2026-12-06: mix() из anim.ts понимает только #rrggbb — короткий #000/#fff даёт NaN → чёрная заливка
 m=$(grep -rnoE "mix\([^)]*'#[0-9a-fA-F]{3}'" "$P"/remotion/src/s[2-9] --include=*.tsx 2>/dev/null | head -3); [ -n "$m" ] && { echo "✗ mix() с коротким цветом (#rgb → NaN):"; echo "$m"; bad=1; }
 for l in "$P"/render/*.log "$P"/remotion/render/*.log; do [ -f "$l" ] && grep -q OVERFLOW "$l" && { echo "✗ OVERFLOW в $l:"; grep OVERFLOW "$l" | sort -u | head -5; bad=1; }; done
+# 2026-12-25 futbol-kz: надоевшие предметы (старый телевизор) — список banned.txt, проверяется файл сцены по имени ролика
+if [ -f "$P/oldcheck.sh" ]; then n=$(basename "${V:-}" .mp4); run "oldcheck (надоевшие предметы)" bash "$P/oldcheck.sh" ${n%%-*}; fi
 cat <<'EOF'
 — Глазами по листу кадров (повторы, которые пользователь называл 3+ раз):
   1 текст внутри плашки с полями, не за краем  2 субтитр не на табличке/лице/глазах  3 руки: один силуэт, предмет в кулаке
