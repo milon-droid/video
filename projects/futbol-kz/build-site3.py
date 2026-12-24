@@ -39,7 +39,7 @@ for d in D:
     d['post']=d['post'].replace('\nФото: Ryllyld / Wikimedia Commons (CC0)','').replace('\nМузыка',cred(d['id'])+'\nМузыка',1);d['paid']=paid(d['id']);d['k']=shorts(d['id'],' '.join(re.findall(r'#\S+',d['post'].split('\n')[0])))
 # партия 6 — новые ролики сверху
 from scripts6 import R as S6
-T6=json.load(open('remotion2/src/timeline6.json'));BD=dict(Q1='Comfortable Mystery 4',Q2='Dreamy Flashback',Q3='Thinking Music',C1='Clean Soul',K1='Lobby Time',S1='Bittersweet',B1='Frost Waltz',D1='Mining by Moonlight')
+T6=json.load(open('remotion2/src/timeline6.json'));BD=dict(Q1='Comfortable Mystery 4',Q2='Dreamy Flashback',Q3='Thinking Music',C1='Clean Soul',K1='Lobby Time',S1='Bittersweet',B1='Sneaky Snitch',D1='Mining by Moonlight')
 W=lambda n,u:a(n,'https://en.wikipedia.org/wiki/'+u)
 P6=dict(
 Q1=('#6E2743','#FFE6B0','Төрт белгі, бір клуб 🤫 Қайсысы? 👇 #футбол #викторина','Лучше до 2 января, пока цифры не изменились','',[]),
