@@ -30,7 +30,22 @@
 - **B1 переделан (v2): `R6.tsx`** — расследование на кадрах фильмов и газете 1937 года (`Vd` видео/окно, `News` наезд на заметку с маркером, `Stamp`, `Card`, `Fog`); нарезка `cut-b1.py`; старая рисованная версия — `R4.tsx`.
 - Звук `build-audio6.py` (подложка −19 дБ к голосу, вырезки в `music/*-bed.m4a`), видео `build-video.sh`, страница `build-site3.py` → `site3/`.
 
-## B1 «Кевин мен Сэм» v3 (24.12)
-- `remotion2/src/R7.tsx` — сам ролик; `R6.tsx` — детали (Vd, News, Stamp, Card…); `R4.tsx` — старая рисованная версия, из неё берётся `Sam`.
-- `gaps-b1.py` раздвигает озвучку паузами под реплики фильма (`timeline6.json` → B1.gaps, исходник в `orig`); реплики — `sfx/film-*.wav` (не в git), расстановка — `FILM` в `build-audio6.py`.
-- `up-model.py` + `up-b1.py` — улучшение кадров (Real-ESRGAN general x4v3, torch CPU, ≈1,3 с на кадр) → `public/rv/b-u_*.mp4`. Источник — тяжёлый файл трейлера `Home Alone.mp4` (245 МБ), не `.ia.mp4`.
+## B1 «Кевин мен Сэм» v4 (24.12)
+- `remotion2/src/R8.tsx` — сам ролик (Shot, Cut, Huge, Say, Sub, Mini, Chat, Heads); `R7.tsx` — отклонённая v3; `R6.tsx` — News, Fog; `R4.tsx` — старая рисованная.
+- `gaps-b1.py` — паузы в озвучке под реплики фильма; `sfx/film-*.wav` (не в git), расстановка — `FILM` в `build-audio6.py`.
+- `tools-b1/`: `up.py` + `upall*.py` — улучшение кадров (Real-ESRGAN, для фильма 1939 г. обязательно `bwdif`), `phup.py` — фото, `matte.py` — вырезка героя покадрово → `public/mt/`. Источник трейлера — `Home Alone.mp4` (245 МБ), не `.ia.mp4`.
+
+## Партия 7 — квиз `QZ` (68 с), заменил Q1–Q3 на странице
+- `scripts7.py` → `voice/v7.json` → `timeline7.py` → `remotion2/src/QZ.tsx` (V — кадр, Count — отсчёт по размытому ответу, Name — ответ, Bars/Clue — прогресс) → `build-audio6.py QZ`. Нарезка кадров `tools-qz/cut.py` → `public/rv/q-*.mp4` (не в git).
+- Новый выпуск квиза: поменять тексты, список PH и кадры V.
+
+## Партия 8 — `QZ` v2 (76 с) и `BD` (56 с), заменили QZ v1 и D1
+- `scripts8.py` → `voice/v8.json` (id вида `QZv-3`) → `timeline8.py` (темп и паузы `P`) → `remotion2/src/QZ.tsx`, `BD.tsx` → `build-audio6.py QZ BD` → `build-video.sh`.
+- `K8.tsx` — общий набор: V (кадр), Coin (3D-жетон, `ph` = полуобороты), Flap (перекидное табло), Card (архивная карточка), Say/chunks (подписи; проверяют, что слова совпали с озвучкой), Logo, Huge.
+- `tools-qz/cut8.py` нарезка клипов, `ups.py` улучшение архива, `mt.py` вырезка героев. Вставки со звуком: `film-elsie` (BBC), `film-sky`.
+- Сборка Remotion: `symlinkPublicDir` + удаление временной папки (копии `public/` по 1,5 ГБ забили диск).
+
+## Партия 9 — `QZ` v3 (76 с) и `BD` v3 (84 с), стиль «плакат + архив»
+- `scripts9.py` → `voice/v9.json` (id `QZw-3`) → `timeline9.py` → `remotion2/src/QZ.tsx`, `BD.tsx` → `build-audio6.py` → `build-video.sh`.
+- `K9.tsx` — набор: Reel (план за планом, вход l/r/u/d/zoom/in с размытием движения), Vd (видео + рывки `hit`), Ph (ход камеры по фото), Cut (вырезка с газетным растром), X/Stk (крупные строки FiraX 900 во всю ширину), Print (снимок с полем), Cap (подписи; hide/dark/low), Grit (зерно).
+- `tools-n/`: `cut9.py` нарезка, `prep*.py` улучшение + вырезка + растр, `box.*` — 3D-коробка (three → png), мозаика `n-mz_*` = ffmpeg scale=7/11/18 area → neighbor.
