@@ -77,3 +77,6 @@
 - **Кадры от фото и кино (К1–К8):** `remotion/src/arka/kadry3.tsx` (вход `index3.tsx`, комп. `K3`), фоны `public/arka/k-*.jpg` из `storyboard/lib9/fony3.py`, позы `<M m={[клип, t, {yaw}]}>`.
 
 - **Пробы инструментов в движении:** `remotion/src/arka/proby.tsx` (вход `index4.tsx`), страница `storyboard/lib10/`.
+
+## Рубрика Алихана «Пока нет света»
+`svet/ep1.md` (сценарий, факты, статус), кадры `remotion/src/svet/kadry.tsx` (вход `src/svet/index.tsx`), карта РК `src/svet/geo.json`, скан отчёта `public/svet/sandia.jpg`.
