@@ -62,3 +62,11 @@ lygia (лицензия Prosperity: заработок ограничен) · so
 - **perfect-freehand:** `ink.tsx`, `<Ink>` меняет контуры на линию с нажимом; на лицах эффект слабый, хорош для надписей, трещин, планов.
 - **astronomy-engine:** `astro.cjs`. 17.12.2026, 20:43, Алматы: луна освещена на 54 %, азимут 233°, высота 36°, рядом Сатурн; заход 0:25; закат 16:17, восход 7:19. **В серии луна полная — расхождение.**
 - **Overpass:** основной сервер из облака закрыт, работает `maps.mail.ru/osm/tools/overpass/api/interpreter` (на 504 повторить). Картинки — `karta.py`. **Mapillary** требует ключ (аккаунт автора) — не пробовали.
+
+## Ещё 18 инструментов (2026-12-24, картинки `projects/blackout/storyboard/lib8/k/`, ждёт выбора автора)
+- **pixi-filters** (`lib8/pixi.js`): 21 эффект поверх готового кадра; волна, лучи, сияние, экран, плёнка. Секунды на всё.
+- **Blender Freestyle** (`lib8/liniya.py`): 3D с обводкой тушью и ступенчатым светом, ~1:50 на кадр 645×1152. Кандидат, чтобы пролёт камеры выглядел рисунком.
+- **visibility-polygon, d3-delaunay, simplex-noise, flubber, culori, roughjs, opentype.js** — прямо в Remotion (`remotion/src/arka/tuly.tsx`).
+- **yuka, d3-contour, wavefunctioncollapse, satellite.js, OSRM** — `lib8/raschet.cjs` → `arka/dan.json` (копировать в папку с node_modules и запускать как .mjs). **zdog, ez-tree, p5.brush** — `lib8/brauzer.cjs`.
+- **NASA Black Marble** (GIBS WMS, общественное достояние) и **Terrain Tiles** (AWS) — без ключей.
+- **Фоны** `lib8/fony.py`: рисованные небеса и земля за 1 с каждый; главный прирост качества.

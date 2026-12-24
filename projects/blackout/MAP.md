@@ -70,3 +70,6 @@
 
 ## Пробы библиотек
 `storyboard/lib7/` + `remotion/src/lib7/` — губы, огонь, физика, переходы, линия, небо, карта. Описание — `knowledge/biblioteki-2026-12.md`, последний раздел.
+
+## Новая арка после серии 2
+Суть и факты — `arka-s3.md`. Раскадровка: `remotion/src/arka/` (`kit.tsx` общий набор, `doroga.tsx` R01–R15, `gorod.tsx` G01–G19, `tuly.tsx` показ инструментов), фоны `public/arka` из `storyboard/lib8/fony.py`, страница `storyboard/lib8/stranica.py`.
