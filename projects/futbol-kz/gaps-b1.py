@@ -7,4 +7,4 @@ B=copy.deepcopy(T['B1']);B['lines']=copy.deepcopy(O['lines']);B['orig']=O;B['gap
 for l in B['lines']:
     l['at']=sh(l['at'])
     for w in l['words']: d=w['e']-w['s'];w['s']=sh(w['s']);w['e']=round(w['s']+d,3)
-B['dur']=65.8;T['B1']=B;json.dump(T,open(P,'w'),ensure_ascii=False);print([l['at'] for l in B['lines']])
+B['dur']=67.8;T['B1']=B;json.dump(T,open(P,'w'),ensure_ascii=False);print([l['at'] for l in B['lines']])
