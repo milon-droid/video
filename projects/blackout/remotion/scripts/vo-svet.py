@@ -56,4 +56,4 @@ for k,Q in INS.items():
         c=(best[1]+best[0]/2)/100; print(k,'пауза',round(c,2),'тишина была',best[0]/100); x=np.concatenate([x[:int(c*s)],np.zeros(int(g*s)),x[int(c*s):]]); h=int(c*30); e[h:h]=[0.0]*round(g*30); w[n:]=[q+g for q in w[n:]]; w[n]=max(w[n],c+g); v=np.concatenate([v[:int(c*100)],np.zeros(int(g*100),bool),v[int(c*100):]])
     sf.write(OUT+k+'.wav',x,s); D[k]['dur']=round(len(x)/s,3)
 for k in D: D[k]['words']=[round(float(x),3) for x in W[k]]; n=len([x for x in D[k]['text'].split() if x!='—']); print(k,D[k]['dur'],n,len(W[k]))
-json.dump(D,open(R+'/remotion/src/svet/'+('v1' if NM=='svet1' else 'v2')+'/vo.json','w'),ensure_ascii=False); print('сумма',round(sum(d['dur'] for d in D.values()),1))
+json.dump(D,open(R+'/remotion/src/svet/'+('v1' if NM=='svet1' else 'v2')+('/vo3.json' if NM=='svet1v3' else '/vo.json'),'w'),ensure_ascii=False); print('сумма',round(sum(d['dur'] for d in D.values()),1))
