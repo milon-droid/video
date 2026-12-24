@@ -1,0 +1,246 @@
+[
+{
+"t": 0,
+"type": "file",
+"path": "projects/futbol-kz/remotion/public/vo/f2.mp3",
+"gain": 1
+},
+{
+"t": 0,
+"type": "file",
+"path": "projects/futbol-kz/render/m-f2.wav",
+"gain": 0.4
+},
+{
+"t": 0,
+"type": "lib",
+"id": "digital-scan-subtle",
+"gain": 0.5,
+"rate": 1,
+"align": "start"
+},
+{
+"t": 1.92,
+"type": "lib",
+"id": "whoosh-medium-soft",
+"gain": 0.5,
+"rate": 1.0,
+"align": "sync"
+},
+{
+"t": 2.12,
+"type": "lib",
+"id": "pop-large-in",
+"gain": 0.6,
+"rate": 1.0,
+"align": "sync"
+},
+{
+"t": 3.76,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 0.8,
+"align": "sync"
+},
+{
+"t": 3.84,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 0.8300000000000001,
+"align": "sync"
+},
+{
+"t": 3.93,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 0.8600000000000001,
+"align": "sync"
+},
+{
+"t": 4.01,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 0.89,
+"align": "sync"
+},
+{
+"t": 4.1,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 0.92,
+"align": "sync"
+},
+{
+"t": 4.18,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 0.9500000000000001,
+"align": "sync"
+},
+{
+"t": 4.27,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 0.98,
+"align": "sync"
+},
+{
+"t": 4.35,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 1.01,
+"align": "sync"
+},
+{
+"t": 4.44,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 1.04,
+"align": "sync"
+},
+{
+"t": 4.52,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 1.07,
+"align": "sync"
+},
+{
+"t": 4.61,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 1.1,
+"align": "sync"
+},
+{
+"t": 4.7,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 1.13,
+"align": "sync"
+},
+{
+"t": 4.78,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 1.1600000000000001,
+"align": "sync"
+},
+{
+"t": 4.87,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 1.19,
+"align": "sync"
+},
+{
+"t": 4.95,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 1.22,
+"align": "sync"
+},
+{
+"t": 5.04,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 1.25,
+"align": "sync"
+},
+{
+"t": 5.12,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 1.28,
+"align": "sync"
+},
+{
+"t": 5.21,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 1.31,
+"align": "sync"
+},
+{
+"t": 5.29,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 1.34,
+"align": "sync"
+},
+{
+"t": 5.38,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 1.37,
+"align": "sync"
+},
+{
+"t": 5.46,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 1.4,
+"align": "sync"
+},
+{
+"t": 5.54,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 1.4300000000000002,
+"align": "sync"
+},
+{
+"t": 5.63,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 1.46,
+"align": "sync"
+},
+{
+"t": 5.71,
+"type": "lib",
+"id": "click-hover-firm",
+"gain": 0.5,
+"rate": 1.49,
+"align": "sync"
+},
+{
+"t": 6.06,
+"type": "lib",
+"id": "whoosh-medium-medium",
+"gain": 0.5,
+"rate": 1.0,
+"align": "sync"
+},
+{
+"t": 6.56,
+"type": "lib",
+"id": "impact-deep-hard",
+"gain": 0.7,
+"rate": 1.0,
+"align": "sync"
+}
+]

@@ -1,0 +1,62 @@
+[
+{
+"t": 0,
+"type": "file",
+"path": "projects/futbol-kz/remotion/public/vo/f4.mp3",
+"gain": 1
+},
+{
+"t": 0,
+"type": "file",
+"path": "projects/futbol-kz/render/m-f4.wav",
+"gain": 0.28
+},
+{
+"t": 0,
+"type": "lib",
+"id": "impact-heavy-firm",
+"gain": 0.6,
+"rate": 1.0,
+"align": "sync"
+},
+{
+"t": 1.68,
+"type": "lib",
+"id": "impact-heavy-firm",
+"gain": 0.6,
+"rate": 1.15,
+"align": "sync"
+},
+{
+"t": 3.68,
+"type": "lib",
+"id": "whoosh-fast-hard",
+"gain": 0.6,
+"rate": 1.0,
+"align": "sync"
+},
+{
+"t": 3.88,
+"type": "lib",
+"id": "digital-scan-clear",
+"gain": 0.45,
+"rate": 1,
+"align": "start"
+},
+{
+"t": 5.46,
+"type": "lib",
+"id": "digital-corrupt",
+"gain": 0.5,
+"rate": 1,
+"align": "start"
+},
+{
+"t": 5.56,
+"type": "lib",
+"id": "cinematic-drum-big",
+"gain": 0.7,
+"rate": 1.0,
+"align": "sync"
+}
+]

@@ -1,0 +1,126 @@
+[
+{
+"t": 0,
+"type": "file",
+"path": "projects/futbol-kz/remotion/public/vo/f3.mp3",
+"gain": 1
+},
+{
+"t": 0,
+"type": "file",
+"path": "projects/futbol-kz/render/m-f3.wav",
+"gain": 0.4
+},
+{
+"t": 0,
+"type": "lib",
+"id": "writing-chalk-write",
+"gain": 0.6,
+"rate": 1,
+"align": "start"
+},
+{
+"t": 0.92,
+"type": "lib",
+"id": "writing-chalk-draw",
+"gain": 0.6,
+"rate": 1.2,
+"align": "start"
+},
+{
+"t": 2.42,
+"type": "lib",
+"id": "whoosh-medium-soft",
+"gain": 0.5,
+"rate": 1.0,
+"align": "sync"
+},
+{
+"t": 2.87,
+"type": "lib",
+"id": "writing-chalk-tick",
+"gain": 0.6,
+"rate": 0.9,
+"align": "sync"
+},
+{
+"t": 3.06,
+"type": "lib",
+"id": "writing-chalk-tick",
+"gain": 0.6,
+"rate": 1.0,
+"align": "sync"
+},
+{
+"t": 3.25,
+"type": "lib",
+"id": "writing-chalk-tick",
+"gain": 0.6,
+"rate": 1.1,
+"align": "sync"
+},
+{
+"t": 3.44,
+"type": "lib",
+"id": "writing-chalk-tick",
+"gain": 0.6,
+"rate": 1.2000000000000002,
+"align": "sync"
+},
+{
+"t": 3.63,
+"type": "lib",
+"id": "writing-chalk-tick",
+"gain": 0.6,
+"rate": 0.9,
+"align": "sync"
+},
+{
+"t": 3.82,
+"type": "lib",
+"id": "writing-chalk-tick",
+"gain": 0.6,
+"rate": 1.0,
+"align": "sync"
+},
+{
+"t": 4.01,
+"type": "lib",
+"id": "writing-chalk-tick",
+"gain": 0.6,
+"rate": 1.1,
+"align": "sync"
+},
+{
+"t": 4.2,
+"type": "lib",
+"id": "writing-chalk-tick",
+"gain": 0.6,
+"rate": 1.2000000000000002,
+"align": "sync"
+},
+{
+"t": 4.39,
+"type": "lib",
+"id": "writing-chalk-tick",
+"gain": 0.6,
+"rate": 0.9,
+"align": "sync"
+},
+{
+"t": 4.58,
+"type": "lib",
+"id": "writing-chalk-tick",
+"gain": 0.6,
+"rate": 1.0,
+"align": "sync"
+},
+{
+"t": 5.07,
+"type": "lib",
+"id": "notification-success-ding-ding",
+"gain": 0.5,
+"rate": 1.0,
+"align": "sync"
+}
+]
