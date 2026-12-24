@@ -24,3 +24,7 @@
 - `n.tsx`: `Clip` (видео Mixkit `public/rv/*.mp4`, не в git; список и обрезка — `clips.txt`: id имя старт длина x; URL `https://assets.mixkit.co/videos/<id>/<id>-720.mp4`), `Still` (фото; `band` — горизонтальное фото окном), `Cut` (вырезка `img/*-cut.png`), `Src` (подпись источника).
 - `Live.tsx` + `live4.json` — живые врезки поверх M1–M7; `patch-live.sh M1` вклеивает только их, без полного рендера.
 - Страница: `build-patch.py` → `build-site2.py` → `site2/` (артефакт 2: 7 минутных + 21 короткий).
+
+## Партия 6 (24.12.2026)
+- Тексты `scripts6.py` → `timeline6.py` → сцены `remotion2/src/R1.tsx` (Q), `R2` (K1, S1), `R3` (C1), `R4` (B1), `R5` (D1), общее `r.tsx`. Картинки `prep6.py`, лист кадров `remotion2/scripts/sheet.mjs`.
+- Звук `build-audio6.py` (подложка −19 дБ к голосу, вырезки в `music/*-bed.m4a`), видео `build-video.sh`, страница `build-site3.py` → `site3/`.
