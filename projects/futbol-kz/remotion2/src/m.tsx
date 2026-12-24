@@ -10,7 +10,7 @@ export type Mv = keyof typeof TLs;
 export const dur = (v: Mv) => TLs[v].dur;
 /** начало слова (по началу строки, k — какое по счёту) в реплике i; нет реплики — ошибка сразу */
 export const W = (v: Mv, i: number, w?: string, k = 0) => {
-  const l = lines(v as Vid).find((x) => x.id === `${v}-${i}` || x.id === `${v}v-${i}`); if (!l) throw new Error(`нет реплики ${v}-${i}`); if (!w) return l.words[0].s;
+  const l = lines(v as Vid).find((x) => x.id === `${v}-${i}` || x.id === `${v}w-${i}`); if (!l) throw new Error(`нет реплики ${v}-${i}`); if (!w) return l.words[0].s;
   const h = l.words.filter((x) => x.w.toLowerCase().replace(/[«»"—\s]/g, '').startsWith(w.toLowerCase()))[k]; if (!h) throw new Error(`нет слова ${v}-${i} ${w}: ${l.words.map((x) => x.w).join(' ')}`); return h.s;
 };
 /** ключи [время, значения…] с плавным ходом */

@@ -44,3 +44,8 @@
 - `K8.tsx` — общий набор: V (кадр), Coin (3D-жетон, `ph` = полуобороты), Flap (перекидное табло), Card (архивная карточка), Say/chunks (подписи; проверяют, что слова совпали с озвучкой), Logo, Huge.
 - `tools-qz/cut8.py` нарезка клипов, `ups.py` улучшение архива, `mt.py` вырезка героев. Вставки со звуком: `film-elsie` (BBC), `film-sky`.
 - Сборка Remotion: `symlinkPublicDir` + удаление временной папки (копии `public/` по 1,5 ГБ забили диск).
+
+## Партия 9 — `QZ` v3 (76 с) и `BD` v3 (84 с), стиль «плакат + архив»
+- `scripts9.py` → `voice/v9.json` (id `QZw-3`) → `timeline9.py` → `remotion2/src/QZ.tsx`, `BD.tsx` → `build-audio6.py` → `build-video.sh`.
+- `K9.tsx` — набор: Reel (план за планом, вход l/r/u/d/zoom/in с размытием движения), Vd (видео + рывки `hit`), Ph (ход камеры по фото), Cut (вырезка с газетным растром), X/Stk (крупные строки FiraX 900 во всю ширину), Print (снимок с полем), Cap (подписи; hide/dark/low), Grit (зерно).
+- `tools-n/`: `cut9.py` нарезка, `prep*.py` улучшение + вырезка + растр, `box.*` — 3D-коробка (three → png), мозаика `n-mz_*` = ffmpeg scale=7/11/18 area → neighbor.
