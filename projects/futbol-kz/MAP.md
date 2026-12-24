@@ -38,3 +38,9 @@
 ## Партия 7 — квиз `QZ` (68 с), заменил Q1–Q3 на странице
 - `scripts7.py` → `voice/v7.json` → `timeline7.py` → `remotion2/src/QZ.tsx` (V — кадр, Count — отсчёт по размытому ответу, Name — ответ, Bars/Clue — прогресс) → `build-audio6.py QZ`. Нарезка кадров `tools-qz/cut.py` → `public/rv/q-*.mp4` (не в git).
 - Новый выпуск квиза: поменять тексты, список PH и кадры V.
+
+## Партия 8 — `QZ` v2 (76 с) и `BD` (56 с), заменили QZ v1 и D1
+- `scripts8.py` → `voice/v8.json` (id вида `QZv-3`) → `timeline8.py` (темп и паузы `P`) → `remotion2/src/QZ.tsx`, `BD.tsx` → `build-audio6.py QZ BD` → `build-video.sh`.
+- `K8.tsx` — общий набор: V (кадр), Coin (3D-жетон, `ph` = полуобороты), Flap (перекидное табло), Card (архивная карточка), Say/chunks (подписи; проверяют, что слова совпали с озвучкой), Logo, Huge.
+- `tools-qz/cut8.py` нарезка клипов, `ups.py` улучшение архива, `mt.py` вырезка героев. Вставки со звуком: `film-elsie` (BBC), `film-sky`.
+- Сборка Remotion: `symlinkPublicDir` + удаление временной папки (копии `public/` по 1,5 ГБ забили диск).
