@@ -71,7 +71,15 @@ lygia (лицензия Prosperity: заработок ограничен) · so
 - **NASA Black Marble** (GIBS WMS, общественное достояние) и **Terrain Tiles** (AWS) — без ключей.
 - **Фоны** `lib8/fony.py`: рисованные небеса и земля за 1 с каждый; главный прирост качества.
 
-## Счёт на 2026-12-24: 26 опробовано + 5 рабочих (Remotion, Blender, Three.js, FFmpeg, Qwen3-TTS) = 31
+## Счёт на 2026-12-24: 26 опробовано + 5 рабочих (Remotion, Blender, Three.js, FFmpeg, Qwen3-TTS) = 31  (обновлено ниже: 43)
 Автор ждал «около 30» и описание каждой: в отчётах сразу давать общий счёт и что умеет каждая.
 **Кандидаты, НЕ опробованы (лицензия пакета проверена):** Depth Anything 3 (Apache), rembg (MIT), MediaPipe (Apache), Rapier 3D (Apache), Taichi (Apache), three.quarks (MIT), postprocessing (Zlib), Theatre.js core (Apache), Manim (MIT), Tone.js (MIT), Pedalboard (GPL, как программа), Demucs (MIT). Лицензию весов моделей проверить перед установкой.
 Не брать: lygia (платна для коммерции), essentia.js и hydra (AGPL).
+
+## 12 проверены (2026-12-24, `projects/blackout/storyboard/lib9/`, страница «Блэкаут: 12 новых инструментов»), ждут выбора автора. Опробовано всего 38 + 5 рабочих = 43
+- **Рисовка из фото (главное):** `kist.py` превращает фото или рендер в рисованный фон (пятна, ступени света, тушь). Днём и на закате — `kist()`, тёмные помещения — `myag()` в `fony3.py` (mean-shift съедает тени). Фото: NASA Images API (`images-api.nasa.gov`, общественное достояние, много Казахстана), полный размер — `asset/<id>` → `orig`.
+- **Декорации:** `sets.py` (Blender: подъезд, магазин, переход, кафе), 720×1280, 44 сэмпла, 4 штуки за 6 мин по две параллельно; проба `K=.5 SM=14` ≈20 с.
+- **MediaPipe:** `pose.py видео t0 t1 out.json [x0 x1]` → клип для `char/motion.ts` (`arka/klipy.json`). `.mov` сначала перегнать в mp4 15 к/с. Нужен libgles2.
+- **Depth Anything V2 small** (Apache; v3 не ставили): `depth.py`, секунды на кадр; облёт до 3–5 % ширины, дальше рвутся края. **rembg** (isnet), **Taichi** `mpm.py` (≈40 с), **Manim** `emi.py` (нужны libpango/cairo), **Demucs** 20 с звука < 1 мин.
+- **Rapier 3D, three.quarks, postprocessing, Theatre.js:** `t3.js` (esbuild → `t3.cjs`, SwiftShader). **Tone.js:** `tone.html` только через http://127.0.0.1 (worklet не грузится с file://). **Pedalboard:** `zvuk.py`.
+- Commons и Openverse из облака отвечают 429.

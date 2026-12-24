@@ -73,3 +73,5 @@
 
 ## Новая арка после серии 2
 Суть и факты — `arka-s3.md`. Раскадровка: `remotion/src/arka/` (`kit.tsx` общий набор, `doroga.tsx` R01–R15, `gorod.tsx` G01–G19, `tuly.tsx` показ инструментов), фоны `public/arka` из `storyboard/lib8/fony.py`, страница `storyboard/lib8/stranica.py`.
+
+- **Кадры от фото и кино (К1–К8):** `remotion/src/arka/kadry3.tsx` (вход `index3.tsx`, комп. `K3`), фоны `public/arka/k-*.jpg` из `storyboard/lib9/fony3.py`, позы `<M m={[клип, t, {yaw}]}>`.
