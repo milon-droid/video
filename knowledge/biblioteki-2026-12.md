@@ -83,3 +83,10 @@ lygia (лицензия Prosperity: заработок ограничен) · so
 - **Depth Anything V2 small** (Apache; v3 не ставили): `depth.py`, секунды на кадр; облёт до 3–5 % ширины, дальше рвутся края. **rembg** (isnet), **Taichi** `mpm.py` (≈40 с), **Manim** `emi.py` (нужны libpango/cairo), **Demucs** 20 с звука < 1 мин.
 - **Rapier 3D, three.quarks, postprocessing, Theatre.js:** `t3.js` (esbuild → `t3.cjs`, SwiftShader). **Tone.js:** `tone.html` только через http://127.0.0.1 (worklet не грузится с file://). **Pedalboard:** `zvuk.py`.
 - Commons и Openverse из облака отвечают 429.
+
+## Общая страница на 43 инструмента (2026-12-24): `projects/blackout/storyboard/lib10/`
+`stranica.py` собирает страницу (у каждого инструмента «Проба» и «В сериале»; сама печатает, у кого нет применения). Ролики 540×960:
+- `remotion/src/arka/proby.tsx` + `index4.tsx`, рендер из папки remotion: `node ../storyboard/lib10/render.mjs <куда> still|video <имена|все>` (4–14 с на ролик): губы, стекло и ткань, золото, затор, луч, лёд, толпа, морф, план, окна, трава, дорога, луна, фонарь, бочка, рисунок, тушь, занос.
+- `t4.js`/`t4.cjs` (esbuild; рядом нужны doma/dem/rayon.json): Three.js, Rapier 3D, Theatre, postprocessing; Алматы из домов OSM и настоящих гор за 15 с.
+- `px4.js` (Pixi покадрово через `run4.cjs`): фильтры вешать на stage, картинку сначала привести к размеру холста, иначе обрезает.
+- `ogon.py`: огонь Mantaflow 40 кадров за 4 мин, ступени цвета SVG-фильтром. `emi2.py`: Manim-ролик. `mpmkadry.py`: Taichi покадрово.
