@@ -81,3 +81,4 @@
 ## Рубрика Алихана «Пока нет света»
 `svet/ep1.md` (сценарий, факты, статус), кадры `remotion/src/svet/kadry.tsx` (вход `src/svet/index.tsx`), карта РК `src/svet/geo.json`, скан отчёта `public/svet/sandia.jpg`.
 - Видео рубрики, выпуск 1: `remotion/src/svet/v1/` — `kit.tsx` (Fr камера, Al Алихан, Pop, Sheet, Mk, Burst), `A.tsx` S01–S13, `B.tsx` S14–S28, `time.ts` (планы от слов), `Main.tsx` (переходы, субтитры, батарея); голос `scripts/vo-svet.py`, звук `scripts/svet-sound.mjs`, сборка `scripts/build-svet1.sh`.
+- Рубрика, выпуск 1, v2: сценарий `svet/ep1-v2.md`; места `remotion/src/svet/v2/sets.py` (Blender) → `post.py` (тушь, свет) → `public/svet/v2/`; кадры K1–K8 `kadry.tsx` (вход `board.tsx`, `scripts/kadr.mjs`); облёты `oblet.py` → `o_*/` (не в git); живой отрывок `Proba.tsx`, звук `svet/proba-zvuk.py`, сборка `scripts/build-proba.sh`; страница `svet/stranica2.py`.

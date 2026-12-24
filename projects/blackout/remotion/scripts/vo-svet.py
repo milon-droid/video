@@ -1,7 +1,7 @@
 # голос выпуска: vo/svet1-raw → assets/vo/svet1/<id>.wav + src/svet/v1/vo.json (длина, губы, слова). python3 scripts/vo-svet.py [темп]
 import json,os,re,subprocess,sys,tempfile,numpy as np,soundfile as sf
-R=os.path.abspath(os.path.dirname(os.path.abspath(__file__))+'/../..'); RAW,OUT=R+'/vo/svet1-raw/',R+'/assets/vo/svet1/'; os.makedirs(OUT,exist_ok=True); SP=float(sys.argv[1]) if len(sys.argv)>1 else 1.14
-L=json.load(open(R+'/vo/svet1.json'))['lines']; D={}
+R=os.path.abspath(os.path.dirname(os.path.abspath(__file__))+'/../..'); NM=os.environ.get('NM','svet1'); RAW,OUT=R+f'/vo/{NM}-raw/',R+f'/assets/vo/{NM}/'; os.makedirs(OUT,exist_ok=True); SP=float(sys.argv[1]) if len(sys.argv)>1 else 1.14
+L=json.load(open(R+f'/vo/{NM}.json'))['lines']; D={}
 def vad(a,sr): fr=int(sr*.01); db=np.array([20*np.log10(np.sqrt(np.mean(a[k:k+fr]**2))+1e-9) for k in range(0,len(a),fr)]); return fr,db>db.max()-40
 for l in L:
     k=l['id']; a,sr=sf.read(RAW+k+'.wav'); a=a if a.ndim==1 else a.mean(1); fr,v=vad(a,sr); ix=np.where(v)[0]; keep=[]; run=0
@@ -32,7 +32,7 @@ def align(x,s,text):
         best=(1e9,())
         for m in range(n,N+1):
             d=seg[k][1]-seg[k][0]; e=(C[m]-C[n])*R; c=(d-e)**2/(d+.1)*6; end=m<N and m>n
-            if end: c+=0 if T[m-1][-1] in '.?!,' else .35
+            if end: c+=0 if T[m-1][-1] in '.?!,' else 1.1
             if m==n: c+=.8
             r=go(k+1,m); 
             if c+r[0]<best[0]: best=(c+r[0],((n,m),)+r[1])
@@ -44,7 +44,7 @@ def align(x,s,text):
 W={}
 for k in D: x,s=sf.read(OUT+k+'.wav'); W[k]=align(x,s,D[k]['text'])
 # паузы под картинку: перед словом n вставить тишину (телеграф, секундомер — успеть прочесть)
-INS={'e4':[(1,.35)],'e6':[(4,.3),(11,.6),(19,1.1)],'e7':[(11,.75)]}
+INS={} if NM!='svet1' else {'e4':[(1,.35)],'e6':[(4,.3),(11,.6),(19,1.1)],'e7':[(11,.75)]}
 for k,Q in INS.items():
     x,s=sf.read(OUT+k+'.wav'); f,v=vad(x,s); add=0; e=D[k]['env']; w=W[k]=[float(q) for q in W[k]]
     for n,g in Q:
@@ -56,4 +56,4 @@ for k,Q in INS.items():
         c=(best[1]+best[0]/2)/100; print(k,'пауза',round(c,2),'тишина была',best[0]/100); x=np.concatenate([x[:int(c*s)],np.zeros(int(g*s)),x[int(c*s):]]); h=int(c*30); e[h:h]=[0.0]*round(g*30); w[n:]=[q+g for q in w[n:]]; w[n]=max(w[n],c+g); v=np.concatenate([v[:int(c*100)],np.zeros(int(g*100),bool),v[int(c*100):]])
     sf.write(OUT+k+'.wav',x,s); D[k]['dur']=round(len(x)/s,3)
 for k in D: D[k]['words']=[round(float(x),3) for x in W[k]]; n=len([x for x in D[k]['text'].split() if x!='—']); print(k,D[k]['dur'],n,len(W[k]))
-json.dump(D,open(R+'/remotion/src/svet/v1/vo.json','w'),ensure_ascii=False); print('сумма',round(sum(d['dur'] for d in D.values()),1))
+json.dump(D,open(R+'/remotion/src/svet/'+('v1' if NM=='svet1' else 'v2')+'/vo.json','w'),ensure_ascii=False); print('сумма',round(sum(d['dur'] for d in D.values()),1))
