@@ -5,5 +5,5 @@ for ID in sys.argv[1:]:
     D=json.load(open(f'{P}/remotion2/src/z/{ID}.json'));T=[]
     for s in D['shots']:
         T.append(s['a']+s['d']*.62)
-        if s['d']>3: T+= [s['a']+s['d']*.25,s['a']+s['d']*.93]
+        if s["d"]>9: T+= [s['a']+s['d']*.25,s['a']+s['d']*.93]
     T=sorted(round(t,2) for t in T);r=subprocess.run(['node','scripts/sheet.mjs',f'{S}/{ID}.jpg',f'{ID}:'+','.join(map(str,T))],cwd=P+'/remotion2',capture_output=True,text=True);print(ID,len(T),r.stdout[-300:],r.stderr[-300:] if r.returncode else '')

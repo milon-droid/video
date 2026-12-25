@@ -46,7 +46,7 @@ def mk(ID):
     f=int(.7*SR);m[-f:]*=np.linspace(1,0,f)[:,None]**1.5;Mu+=m
     os.makedirs(PUB+'mix',exist_ok=True)
     for sfx,X in(('',V+E+Mu),('-nomusic',V+E)):
-        subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af',('loudnorm=I=-15:TP=-1.5:LRA=11,' if not sfx or voc else '')+'alimiter=limit=.84',"-ar",str(SR),PUB+f'mix/{ID}{sfx}.wav'],input=X.astype('f4').tobytes())
+        subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af',('loudnorm=I=-15:TP=-1.5:LRA=11,' if not sfx or voc else '')+'alimiter=limit=.74:level=0',"-ar",str(SR),PUB+f'mix/{ID}{sfx}.wav'],input=X.astype('f4').tobytes())
     return ID
 if __name__=='__main__':
     with TP(3) as p: print('звук:',*p.map(mk,sys.argv[1:]))

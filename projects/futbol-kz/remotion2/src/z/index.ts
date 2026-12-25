@@ -1,3 +1,15 @@
+import AD from './AD.json';
+import BL from './BL.json';
 import CI from './CI.json';
+import CK from './CK.json';
+import KZ from './KZ.json';
+import LE from './LE.json';
+import NY from './NY.json';
+import PK from './PK.json';
+import RB from './RB.json';
+import RC from './RC.json';
 import RN from './RN.json';
-export const ZD: Record<string, any> = {CI, RN};
+import ST from './ST.json';
+import TR from './TR.json';
+import YM from './YM.json';
+export const ZD: Record<string, any> = {AD, BL, CI, CK, KZ, LE, NY, PK, RB, RC, RN, ST, TR, YM};
