@@ -187,3 +187,4 @@
 - 2026-12-25 futbol-kz: «старинный телевизор пихаешь даже когда не надо» → `projects/futbol-kz/oldcheck.sh` + `banned.txt` (список надоевших предметов), подключено в `precheck.sh`. Исключение: BD (третья колонка banned.txt).
 - 2026-12-25 futbol-kz GP v1: «кадры очень низкого качества», «монтаж 2010» → `projects/futbol-kz/hdcheck.sh` (клипы ≥ 720 px) и новые запреты в `banned.txt` (плашки-штампы, искры, молнии, печати); оба в `precheck.sh`.
 - 2026-12-25 futbol-kz GP v2: «из-за вставок видео пропадают фишечки» → `projects/futbol-kz/ideacheck.sh` (≥5 разных интерфейсов-идей), подключено в precheck.
+- 2026-12-25 futbol-kz: «карточки — старый стиль» → `<Cards`, `<Cv` в `banned.txt` (ловит `oldcheck.sh`).
