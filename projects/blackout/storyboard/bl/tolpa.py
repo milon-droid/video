@@ -13,7 +13,7 @@ s.frame_set(f); bpy.context.view_layer.update()
 if v=='ryad': R.cam((0,-K*.60*1.18-1.2,1.35),(0,0,.90),40)
 else:
     r=next(o for o in s.objects if o.type=='ARMATURE'); h=r.matrix_world@r.pose.bones['head'].head
-    if v=='portret': R.cam(h+Vector((.30,-1.55,.10)),h+Vector((0,0,.055)),62)
+    if v=='portret': R.cam(h+Vector((.30,-1.55,.06)),h+Vector((0,0,-.035)),78)
     else: R.cam((h.x+.7,h.y-4.4,1.25),(h.x,h.y,.90),58)
 c=s.camera.data; c.sensor_width=c.sensor_height=36; c.sensor_fit='VERTICAL' if H>W else 'HORIZONTAL'
 R.shot(out,W,H,sm,.15,b=4); print('СНЯТО',out)

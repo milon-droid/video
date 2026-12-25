@@ -138,7 +138,7 @@ def kontur(o,w=.0021,c=(.012,.010,.014)): # чернильный контур: �
     for sl in k.material_slots: sl.link='OBJECT'; sl.material=m
     d=k.modifiers.new('kontur','DISPLACE'); d.strength=w; d.mid_level=0
     k.visible_shadow=k.visible_diffuse=k.visible_glossy=k.visible_transmission=k.visible_volume_scatter=False; return k
-STAR={'eyes/l-eye-scale-incr':2.0,'eyes/l-eye-height2-incr':.7,'nose/nose-scale-horiz-decr':.7,'nose/nose-scale-depth-decr':.35,'mouth/mouth-scale-horiz-decr':.45,'neck/neck-scale-horiz-decr':1.,'neck/neck-scale-depth-decr':.8,'neck/neck-scale-vert-incr':.8,'head/head-fat-incr':.35,'chin/chin-width-decr':.3,'eyes/l-eye-corner2-up':.5}
+STAR={'eyes/l-eye-scale-incr':3.0,'eyes/l-eye-height2-incr':1.1,'eyes/l-eye-height1-incr':.5,'nose/nose-scale-horiz-decr':.7,'nose/nose-scale-depth-decr':.35,'mouth/mouth-scale-horiz-decr':.45,'neck/neck-scale-horiz-decr':1.,'neck/neck-scale-depth-decr':.8,'neck/neck-scale-vert-incr':.8,'head/head-fat-incr':.35,'chin/chin-width-decr':.3,'eyes/l-eye-corner2-up':.5}
 def stilizuy(rig,koja,brow,golova=1.38,plecho=.9):
     """настоящий → наш стиль: те же кости и одежда, крупная голова, чистые краски, стрелки, контур"""
     body=bpy.data.objects[rig['telo']]; sk=krm('koja'+koja,koja,.22,.5); t=sk.node_tree; b=next(n for n in t.nodes if n.type=='BSDF_PRINCIPLED')
@@ -150,7 +150,7 @@ def stilizuy(rig,koja,brow,golova=1.38,plecho=.9):
         o=bpy.data.objects.get(n)
         if not o: continue
         v=o.get('vid','')
-        if v.startswith(('eyebrow','mindfront_eyebrows')): tint_(o,brow)
+        if v.startswith(('eyebrow','mindfront_eyebrows')): tint_(o,brow); jirno(o)
         elif v.startswith('eyelash'): tint_(o,'#0a0708'); d=o.modifiers.new('v','DISPLACE'); d.strength=.0006; d.mid_level=0
         elif v in('high-poly','teeth_base','tongue01') or o.type!='MESH' : pass
         else: kontur(o,.0024 if n!='volosy' else .0020)
@@ -161,6 +161,13 @@ def walk(t):
     for n in t.nodes:
         yield n
         if n.type=='GROUP' and n.node_tree: yield from walk(n.node_tree)
+def jirno(o,k=1.55): # бровь толще вверх-вниз, как плоская бровь серии
+    V=np.array([v.co for v in o.data.vertices])
+    for s_ in(-1,1):
+        m=np.nonzero(V[:,0]*s_>0)[0]
+        if not len(m): continue
+        a=np.polyfit(V[m,0],V[m,2],2); z=np.polyval(a,V[m,0])
+        for i,zz in zip(m,z): c=o.data.vertices[i].co; c.z=zz+(c.z-zz)*k; c.y-=.0012
 def tint_(o,c): # альфа текстуры, цвет — свой
     for m in o.data.materials:
         t=m.node_tree; b=next(n for n in t.nodes if n.type=='BSDF_PRINCIPLED'); i=b.inputs['Base Color']; [t.links.remove(l) for l in list(i.links)]; i.default_value=col(c); a=b.inputs['Alpha']
