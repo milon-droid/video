@@ -49,3 +49,18 @@
 - `scripts9.py` → `voice/v9.json` (id `QZw-3`) → `timeline9.py` → `remotion2/src/QZ.tsx`, `BD.tsx` → `build-audio6.py` → `build-video.sh`.
 - `K9.tsx` — набор: Reel (план за планом, вход l/r/u/d/zoom/in с размытием движения), Vd (видео + рывки `hit`), Ph (ход камеры по фото), Cut (вырезка с газетным растром), X/Stk (крупные строки FiraX 900 во всю ширину), Print (снимок с полем), Cap (подписи; hide/dark/low), Grit (зерно).
 - `tools-n/`: `cut9.py` нарезка, `prep*.py` улучшение + вырезка + растр, `box.*` — 3D-коробка (three → png), мозаика `n-mz_*` = ffmpeg scale=7/11/18 area → neighbor.
+
+## Партия 10: DS, KM
+- `scripts10.py` → `voice/v10.json` (id `DSw-0`, `KMw-0`) → `timeline10.py` → `remotion2/src/DS.tsx`, `KM.tsx` (на `K9.tsx`) → `build-audio6.py DS KM` → `build-video.sh DS KM` → `build-site3.py`.
+- Партия 11 (EN v2: `ENx-` новые + `ENw-` старые реплики, карта OLDE): `scripts11.py` → `voice/v11.json` (`ENw-`, `KMx-` + старые `KMw-`) → `timeline11.py` (пишет `timeline10.json`) → `remotion2/src/EN.tsx`, `KM.tsx` → `build-audio6.py EN KM` → `build-video.sh` → `build-patch.py` → `build-site3.py`. `DS.tsx` удалён (есть в истории git). Запреты: `banned.txt` + `oldcheck.sh`.
+- DS: `Chat` (семейный чат), `Top` (список с «???»), звонок, дневник. KM: `Till` (касса), `Rec` (чек, строки печатаются), `Tv` (телевизор с видео внутри), `Min` (29 матчей и одна минута), `Goal` (счёт голов, шаг 0,5 с).
+- `tools-n/`: `gcut.py` — вертикальная нарезка матча с ведением, `rg.py`/`prep.py`/`gi.py` — кадры и фото. Качать с archive.org — curl кусками по 32 МБ в 4 потока: одно соединение ползёт, urllib зависает.
+
+## GP «Гарри Поттер және футбол» (v2, 25.12.2026)
+- `scripts13.py` → `voice/v13.json` (`GPx-`) → `timeline13.py` → `remotion2/src/GP.tsx` → `build-audio6.py GP` → `OCRF=21 MR=4500k BS=9000k bash ../build-video.sh GP` (720p для просмотра; финал 1080×1920 по просьбе — добавить `SCALE=1.5`) → `build-patch.py` → `build-site3.py`.
+- Клипы `rv/p-*.mp4`: `tools-n/cut13.sh` (исходники — официальные ролики HBO/WB, матчи с archive.org; не в git). Вырезка героя по кадрам: `tools-n/matte13.py`.
+- В `GP.tsx`: `V` (HD-план, `mt` — герой поверх слова), `P` (фото с камерой по ключам), `C` (вырезка), `Ring`, `Say` (фразы по таблице `PH`), `Sub` (перевод реплики), `Club`, `Poster` (плакат оживает), `Two` (выбор клуба), `Cuts`.
+- **GL v8 (82 с, одна версия; голос прежний v6 + новые `GPu-*` в scripts15.py; `GPt-*` отменены; GP = старая минутная, не собирается):** новые `Versus`, `Alive`, `Final`, `Page` (фраза + маркер + перевод). Основа v5: `scripts15.py` (куски реплик: ключ, исходник, слова с–по) → `timeline15.py` (режет `vo/`, проверяет начало фраз) → `GP.tsx` `Bx v` (сцены по ключам `at(ключ,слово)`; чего в версии нет — NaN и выпадает) → звук в `build-audio6.py` тоже по ключам. Новое в `GPu.tsx`: `Slam`, `Bars`, `Tear` (глаз и слеза), `Shoot` (серия пенальти), `Who` (силуэт «?»), `Tunnel` (туннель эмблем).
+- GP v3: `scripts14.py` (id реплик явные, старые mp3 переиспользуются) → `timeline14.py`; интерфейсы в `GPu.tsx`: `Marauder` (карта-поле), `Duo` (2007/2026, экран делится), `Table` (АПЛ на 21.12.2026), `Board` (табло), `Slot` (рулетка клубов), `Page` (страница книги с маркером), `Portraits` (стена живых портретов), `Inside` (взгляд изнутри плаката), `Rule` (шкала золотого гола), `Bus` (все в обороне).
+- Звук: подложка «Hedwig's Theme», молчит в реплике Месси и на «ойын бітті»; живой звук `film-vam`, `film-tak`.
+- v1 (плашки, снитч-полёт) отвергнут — в истории git.
