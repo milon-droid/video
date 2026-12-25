@@ -8,7 +8,7 @@ import {Huge} from './R8';
 const w = (i: number, x?: string, k = 0) => W('GP' as never, i, x, k), e = (i: number) => end('GP' as never, i);
 const INK = '#0b0a09', PAP = '#efe9dd', GO = '#ffc83a', GT = 'ITight,Onest', SE = 'SSerif,Bitter';
 const out = (t: number, a: number, d = 0.45) => { const p = clamp((t - a) / d); return p >= 1 ? 1 : 1 - 2 ** (-10 * p); }, io = (t: number, a: number, d: number) => { const p = clamp((t - a) / d); return p < 0.5 ? 8 * p ** 4 : 1 - (-2 * p + 2) ** 4 / 2; }, mx = (a: number, b: number, k: number) => a + (b - a) * k;
-type R4 = [number, number, number, number]; const FULL: R4 = [0, 0, 1080, 1920], TOP: R4 = [0, 0, 1080, 1420], abs: React.CSSProperties = {position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, overflow: 'hidden'};
+type R4 = [number, number, number, number]; const FULL: R4 = [0, 0, 1080, 1920], TOP: R4 = [0, 0, 1080, 1419], abs: React.CSSProperties = {position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, overflow: 'hidden'};
 const FADE = 'linear-gradient(rgba(11,10,9,.3),rgba(11,10,9,0) 14%,rgba(11,10,9,0) 62%,rgba(11,10,9,.75) 84%,#0b0a09 95%)', GRAD = 'linear-gradient(rgba(0,0,0,.34),rgba(0,0,0,0) 16%,rgba(0,0,0,0) 46%,rgba(0,0,0,.7) 70%,rgba(0,0,0,.72))';
 /** ключи скорости: [сек плана, сек клипа] — скоростная рампа */
 type Vp = {n: string; a: number; s0?: number; r?: number; x?: number; y?: number; z?: [number, number]; d?: number; rect?: R4; g?: boolean; f?: string; push?: number[]; mt?: boolean; ho?: number};
@@ -59,7 +59,8 @@ const Bx: React.FC = () => {
     {a: pl, el: <V n="plate" a={pl} s0={0.45} x={0.47} y={0.62} z={[1.25, 1.5]} d={1.2} f="brightness(1.5)" />},
     {a: me, el: <V n="yard" a={me} s0={2.1} r={0.7} x={0.54} rect={[0, 330, 1080, 1230]} z={[1, 1.03]} mt f="brightness(1.1)"><Huge a={me} t1="МЕССИ" y={215} s={300} c={GO} ls={-0.06} /></V>},
     {a: hg, el: <V n="hall" a={hg} s0={0.65} r={1.15} rect={FULL} z={[1.05, 1.2]} d={2} f="brightness(1.35)" />},
-    {a: sn, el: <V n="foot" a={sn} s0={0.72} x={0.36} rect={TOP} f="brightness(1.15)" z={[1.05, 1.12]} />},
+    {a: sn, el: <V n="sfl" a={sn} s0={1.05} x={0.56} y={0.75} f="brightness(1.35)" z={[1.35, 1.6]} d={0.7} />},
+    {a: at(3, 'доп'), el: <V n="foot" a={at(3, 'доп')} s0={1.2} x={0.6} f="brightness(1.15)" z={[1.02, 1.08]} />},
     {a: kick, el: <V n="mface" a={kick} s0={0.35} x={0.5} y={0.3} z={[1.15, 1.22]} f="brightness(1.45)" />},
     {a: inA, el: <V n="vam" a={inA} s0={0} x={t < inA + 1.48 ? 0.52 : 0.56} y={0.35} z={[1.03, 1.1]} f="brightness(1.12)"><Sub a={inA + 0.15} b={inA + 1.35} who="Гарри" s="Дайынсың ба?" /><Sub a={inA + 2.2} b={inA + 9} who="Месси" s="Vamos!" /></V>},
     {a: li, m: 'push', el: <V n="let" a={li} s0={1.4} x={0.55} y={0.3} f="brightness(1.08)" />},
@@ -76,7 +77,7 @@ const Bx: React.FC = () => {
     {a: kg, el: <V n="tak" a={kg} s0={2.9} r={1.25} rect={FULL} y={0.55} z={[1.06, 1.12]} />},
     {a: ks, el: <V n="tak" a={ks} s0={7.25} r={1} rect={FULL} y={0.55} z={[1.25, 1.55]} d={1.6} />},
     {a: po, m: 'push', el: <P src="g-pot.jpg" iw={800} ih={533} low={13} k={[[po, 545, 318, 2.05], [pw, 545, 312, 2.12], [pw + 0.45, 270, 306, 2.2], [bk, 262, 300, 2.35]]} f="contrast(1.06)" />},
-    {a: bk, el: <div style={{...abs, background: PAP}}><div style={{position: 'absolute', left: 84, top: 330, width: 900, fontFamily: SE, color: '#1d1a16', transform: `scale(${1 + 0.02 * (t - bk)})`, transformOrigin: '0 40%'}}><div style={{fontSize: 40, fontStyle: 'italic', opacity: 0.6, marginBottom: 44}}>«Гарри Поттер және философия тасы»</div><div style={{fontSize: 92, lineHeight: 1.22, letterSpacing: '-0.02em', fontWeight: 500}}>Рон <span style={{backgroundImage: `linear-gradient(${GO},${GO})`, backgroundRepeat: 'no-repeat', backgroundSize: `${100 * io(t, w(9, 'футбол') - 0.05, 0.5)}% 100%`}}>Вест Хэмнің</span> плакатын түртіп, ойыншыларды қозғалтпақ болды.</div></div></div>},
+    {a: bk, el: <div style={{...abs, background: PAP}}><div style={{position: 'absolute', left: 72, top: 270, width: 940, fontFamily: SE, color: '#1d1a16', transform: `scale(${1 + 0.02 * (t - bk)})`, transformOrigin: '0 40%'}}><div style={{fontSize: 48, fontStyle: 'italic', opacity: 0.65, marginBottom: 48}}>«Гарри Поттер және философия тасы»</div><div style={{fontSize: 118, lineHeight: 1.2, letterSpacing: '-0.02em', fontWeight: 500}}>Рон <span style={{backgroundImage: `linear-gradient(${GO},${GO})`, backgroundRepeat: 'no-repeat', backgroundSize: `${100 * io(t, w(9, 'футбол') - 0.05, 0.5)}% 100%`}}>Вест Хэмнің</span> плакатын түртіп, ойыншыларды қозғалтпақ болды.</div></div></div>},
     {a: rn, el: <V n="fron" a={rn} s0={0.05} r={0.9} x={0.62} y={0.3} z={[1.04, 1.12]} f="brightness(1.12)" />},
     {a: wh, el: <Poster a={wh} h={[pr - 0.02, pr + 0.32, pr + 0.66]} al={al} />},
     {a: ht, m: 'push', el: <V n="hat" a={ht} s0={2.02} r={0.4} x={0.5} y={0.3} z={[1.06, 1.18]} d={2} f="brightness(1.4)" />},
@@ -85,13 +86,13 @@ const Bx: React.FC = () => {
     {a: a3, el: <V n="ron" a={a3} s0={1.62} r={0.7} x={0.56} y={0.3} f="brightness(1.25)"><T s="жаңа Рон" y={1130} z={54} c="#fff" /></V>},
     {a: a3b, el: <V n="ron" a={a3b} s0={0.3} r={0.8} x={0.5} y={0.3} f="brightness(1.35)"><T s="жаңа Гермиона" y={1130} z={54} c="#fff" /></V>},
     {a: a3c, el: <V n="snape" a={a3c} s0={1.02} r={0.6} x={0.78} y={0.3} f="brightness(1.12)"><T s="жаңа Снейп" y={1130} z={54} c="#fff" /></V>},
-    {a: a4, el: <div style={{...abs, background: INK}}>{([['ron', 1.7, 0.56], ['ron', 0.5, 0.5], ['snape', 1.04, 0.79]] as [string, number, number][]).map(([n, s0, x], k) => <V key={k} n={n} a={a4} s0={s0} r={0.3} x={x} y={0.3} rect={[k * 362, 0, 356, 1290]} z={[1.05, 1.1]} f="brightness(1.25)" />)}<div style={{position: 'absolute', left: 390, top: 900}}><Logo n="mu" s={300} /></div><Huge a={a4} t1="МАНЧЕСТЕР ЮНАЙТЕД" y={1250} s={90} c={GO} ls={-0.05} /></div>},
+    {a: a4, el: <div style={{...abs, background: INK}}>{([['ron', 1.7, 0.56], ['ron', 0.5, 0.5], ['snape', 1.04, 0.69]] as [string, number, number][]).map(([n, s0, x], k) => <V key={k} n={n} a={a4} s0={s0} r={0.3} x={x} y={0.3} rect={[k * 362, 0, 356, 1290]} z={[1.05, 1.1]} f="brightness(1.25)" />)}<div style={{position: 'absolute', left: 390, top: 900}}><Logo n="mu" s={300} /></div><Huge a={a4} t1="МАНЧЕСТЕР ЮНАЙТЕД" y={1250} s={90} c={GO} ls={-0.05} /></div>},
     {a: bm, el: <V n="snape" a={bm} s0={1.15} r={0.35} x={0.74} y={0.25} rect={FULL} z={[1.25, 1.6]} d={1.5} f="contrast(1.2) brightness(.9)"><Huge a={bm} t1="Қара" y={1010} s={210} c="#fff" se /><Huge a={at(10, 'магия')} t1="магия!" y={1210} s={250} c={GO} se /></V>},
     {a: qd, m: 'push', el: <V n="qh" a={qd} s0={0.12} r={0.62} x={0.5} y={0.4} z={[1, 1.06]} f="brightness(1.08)" />},
     {a: qs, el: <V n="palm" a={qs} s0={0} r={1} x={0.5} z={[1.1, 1.24]} d={1.2} f="brightness(1.25)" />},
     {a: qe, el: <div style={{...abs, background: INK}}><Huge a={qe} t1="ОЙЫН" y={470} s={340} c="#fff" ls={-0.06} /><Huge a={at(11, 'бітті')} t1="бітті" y={790} s={330} c={GO} se /></div>},
     {a: qf, el: <P src="g-tz2.jpg" iw={1920} ih={1080} k={[[qf, 1130, 640, 1.2], [go, 860, 620, 1.3]]} f="contrast(1.05)" />},
-    {a: go, el: <P src="g-tz2.jpg" iw={1920} ih={1080} k={[[go, 1340, 960, 1.9], [y2, 1340, 1000, 2.6]]}><div /></P>},
+    {a: go, el: <P src="g-tz2.jpg" iw={1920} ih={1080} k={[[go, 1340, 870, 2.2], [y2, 1340, 900, 2.75]]} low={14}><div /></P>},
     {a: y2, el: <div style={{...abs, background: '#10224f'}}><Huge a={y2} t1="2000" y={130} s={440} c={GO} ls={-0.07} /><C src="g-tzp.png" x={-60} y={330} w={1230} a={y2} dx={-200} dy={0} s={0.04} /><div style={{position: 'absolute', left: 0, top: 1080, width: 1080, height: 840, background: 'linear-gradient(rgba(11,10,9,0),#0b0a09 24%)'}} /></div>},
     {a: tz, el: <P src="g-tz2.jpg" iw={1920} ih={1080} k={[[tz, 1000, 520, 1.25], [bt, 1200, 700, 1.75]]} />},
     {a: bt, el: <P src="g-tz1.jpg" iw={1920} ih={810} k={[[bt, 820, 330, 1.75], [fr, 800, 340, 1.9]]} />},
@@ -100,5 +101,5 @@ const Bx: React.FC = () => {
     {a: qa, el: <Two a={qa} b={as} />},
   ];
   const pt = t >= po && t < bk;
-  return <UI><Cuts s={S} />{pt && t < pw && <div style={{position: 'absolute', left: 0, top: 1120, width: 1080, textAlign: 'center', fontFamily: GT, fontWeight: 900, fontSize: 232, letterSpacing: '-0.06em', lineHeight: 1, color: '#fff', whiteSpace: 'pre', opacity: out(t, w(8, 'поттер') - 0.06, 0.3)}}>ПОТТ<span style={{display: 'inline-block', width: `${0.62 * out(t, w(8, 'потткер') - 0.06, 0.3)}em`, color: GO, opacity: out(t, w(8, 'потткер') - 0.06, 0.2), overflow: 'visible'}}>К</span>ЕР</div>}{t >= go && t < y2 && <Huge a={go} t1="алтын гол" y={1130} s={236} c={GO} se />}{t >= bt && t < fr && <Huge a={bt} t1="бітті!" y={1080} s={330} c={GO} se />}<Say /></UI>; void pk; };
+  return <UI><Cuts s={S} />{pt && t < pw && <div style={{position: 'absolute', left: 0, top: 1120, width: 1080, textAlign: 'center', fontFamily: GT, fontWeight: 900, fontSize: 232, letterSpacing: '-0.06em', lineHeight: 1, color: '#fff', whiteSpace: 'pre', opacity: out(t, w(8, 'поттер') - 0.06, 0.3)}}>ПОТТ<span style={{display: 'inline-block', width: `${0.62 * out(t, w(8, 'потткер') - 0.06, 0.3)}em`, color: GO, opacity: out(t, w(8, 'потткер') - 0.06, 0.2), overflow: 'visible'}}>К</span>ЕР</div>}{t >= go && t < y2 && <Huge a={go} t1="алтын гол" y={1130} s={196} c={GO} se />}{t >= bt && t < fr && <Huge a={bt} t1="бітті!" y={1080} s={330} c={GO} se />}<Say /></UI>; void pk; };
 export const GP: React.FC = () => <Stage bg={INK}><Bx /><Grain o={0.05} /></Stage>;
