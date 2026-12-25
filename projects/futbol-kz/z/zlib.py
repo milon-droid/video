@@ -89,6 +89,13 @@ def build(ID):
         if L.get('snd'): SN.append(dict(t=round(at(L['snd'][2]) if len(L['snd'])>2 else A,3),f=L['snd'][0],db=L['snd'][1]))
         ru.append((A,L['t'].replace('*',''),L.get('ru','')))
     SH.sort(key=lambda q:q['a']);SH[0]['a']=0
+    for i,q in enumerate(SH): # короткий клип: сдвиг начала назад, затем замедление (не ниже 0.5) — чтобы кадр не застывал
+        need=(SH[i+1]['a'] if i+1<len(SH) else end)-q['a']+.06
+        for z in[q]+(q.get('s') or []):
+            if z['k']=='v':
+                du=_dur(z['n']);r=z.get('r',1)
+                if du<z.get('s0',0)+need*r: z['s0']=round(max(0,du-need*r),3)
+                if du<z['s0']+need*r: z['r']=round(max(.38,(du-.02)/need),3);z['s0']=0
     for i,q in enumerate(SH): # точка камеры без конца → до конца плана
         e=SH[i+1]['a'] if i+1<len(SH) else end;q['d']=round(e-q['a'],3)
         for z in[q]+(q.get('s') or []):
