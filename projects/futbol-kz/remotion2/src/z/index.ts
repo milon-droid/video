@@ -1,3 +1,4 @@
+import A6 from './A6.json';
 import AD from './AD.json';
 import B12 from './B12.json';
 import BD2 from './BD2.json';
@@ -13,8 +14,10 @@ import PK from './PK.json';
 import QZ2 from './QZ2.json';
 import RB from './RB.json';
 import RC from './RC.json';
+import RH from './RH.json';
 import RN from './RN.json';
 import ST from './ST.json';
 import TR from './TR.json';
 import YM from './YM.json';
-export const ZD: Record<string, any> = {AD, B12, BD2, BL, CI, CK, EN2, KM2, KZ, LE, NY, PK, QZ2, RB, RC, RN, ST, TR, YM};
+import ZN from './ZN.json';
+export const ZD: Record<string, any> = {A6, AD, B12, BD2, BL, CI, CK, EN2, KM2, KZ, LE, NY, PK, QZ2, RB, RC, RH, RN, ST, TR, YM, ZN};
