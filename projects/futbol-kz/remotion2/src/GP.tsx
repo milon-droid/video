@@ -56,7 +56,7 @@ const Bx: React.FC<{v: Vv}> = ({v}) => {
     {a: kz + 0.42, el: <P src="k-kp.jpg" iw={1200} ih={678} k={[[kz + 0.42, 440, 300, 2.5], [kz + 1.3, 455, 290, 2.3]]} f="brightness(1.05)"><></></P>},
     {a: kz + 1.24, el: <P src="k-pile.jpg" iw={1200} ih={678} k={[[kz + 1.24, 480, 380, 2.1], [kz + 1.9, 480, 380, 2.4]]} />},
     {a: kz + 1.82, el: <P src="k-joy.jpg" iw={1280} ih={966} k={[[kz + 1.82, 640, 470, 1.5], [kz + 2.7, 625, 430, 1.72]]} f="contrast(1.04)" />},
-    {a: mr, m: 'up', el: LG ? <Marauder a={mr} b={g3} /> : <Tunnel a={mr} />},
+    {a: mr, m: 'up', el: LG ? <Marauder a={mr} b={pm} /> : <Tunnel a={mr} />},
     {a: g3, el: <V n="read" a={g3} s0={1.22} r={0.55} x={0.56} y={0.4} z={[1.04, 1.12]} />},
     {a: pl, el: <V n="plate" a={pl} s0={0.45} x={0.47} y={0.62} z={[1.25, 1.5]} d={1.2} f="brightness(1.5)" />},
     {a: me, el: <V n="yard" a={me} s0={2.1} r={0.7} x={0.54} rect={[0, 330, 1080, 1230]} z={[1, 1.03]} mt f="brightness(1.1)"><Huge a={me} t1="МЕССИ" y={215} s={300} c={GO} ls={-0.06} /></V>},
