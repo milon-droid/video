@@ -9,7 +9,7 @@ GD,VR='music/m-km-Gathering_Darkness.wav','music/m-km-Volatile_Reaction.wav'; of
 F(0,GD,.36,50,off,.05,.12); a,b=SH['blast'],SH['kak']; F(a,VR,.13,0,b-a+.6,.4,.9); a,b=SH['strana'],SH['emi']; F(a,VR,.15,30,b-a+.4,.6,.8); a,b=SH['lager'],SH['dom']; F(a,VR,.12,115,b-a+.5,1.2,1.2); a,b=SH['mimo'],SH['krysha']; F(a,VR,.13,130,b-a+.2,.8,.5)
 # подводка
 L(0,'bsb-tv-zapping',.34,dur=.16); L(.1,'mechanical-switch-heavy',.8); L(.14,'faller-1s-soft',.34); L(SH['ogni'],'impact-deep-soft',.5); [L(SH['ogni']+.15+i*.15,'mechanical-switch-light',.4-.03*i) for i in range(6)]
-p=w('p1',7)+.45; F(p,'sfx/s2/lights-off.wav',.6,0,1.4); L(p,'mechanical-switch-heavy',.7); F(p+.2,'sfx/s2/indoor-adult-murmur-couple-0b7d39.mp3',.3,0,1.4); N(SH['astana'],'veter',.3,SE['astana']-SH['astana']); L(SH['astana']+.5,'bsb-metal-gate-creak',.2,dur=1.2)
+p=w('p1',7)+.05; F(p,'sfx/s2/lights-off.wav',.6,0,1.4); L(p,'mechanical-switch-heavy',.7); F(p+.2,'sfx/s2/indoor-adult-murmur-couple-0b7d39.mp3',.3,0,1.4); N(SH['astana'],'veter',.3,SE['astana']-SH['astana']); L(SH['astana']+.5,'bsb-metal-gate-creak',.2,dur=1.2)
 F(SH['doroga'],'sfx/real/traffic-95e41e.mp3',.5,2,2.3); F(SH['doroga']+.35,'sfx/s2/car-horn-ad0fe4.mp3',.14,0,1.2); L(SH['mama']+.12,'notification-error-soft',.45); L(SH['mama']+.7,'notification-error-soft',.34); F(SH['fary'],'sfx/s2/truck-trailer-pass-583300.mp3',1.1,0,1.9); F(SH['fary']+.5,'sfx/s2/truck-horn-medium-length-97e79a.mp3',.26,0,1.3); L(SE['fary']-.5,'reverse-whoosh-long-soft',.26,dur=.5)
 # версия, орбита
 L(SH['vers']+.05,'click-latch-firm',.45); p=w('p3',7); L(p-.12,'click-toggle-on-soft',.6); L(p,'mechanical-switch-heavy',.85); L(p+.03,'impact-deep-soft',.6)

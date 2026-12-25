@@ -26,12 +26,12 @@ const Bomb: React.FC<any> = ({ r = 38 }) => <g><circle cx={452} cy={898} r={r * 
 const S: Record<string, React.FC<P>> = {}; const LK = { key: '#ffdcb8', k: 2, rim: '#ffb45e', r: 1.6 };
 // ── подводка: кадры серий
 S.tv = ({ T, u }) => { const off = k(T, .1, .42); return <Fr><g style={{ filter: 'blur(9px)' }}><Cam T={T} z={1.35} y={900}><Bg n="stol" /></Cam></g><Dark o={.42 + .3 * off} /><Glow id="tg" x={470} y={800} r={900} c="#6fa0ff" o={.55 * (1 - off)} /><Tri s="tv" L={{ key: '#ffdcb8', k: 1.5 - off * .7, rim: '#7fa8ff', r: 2.4 }} p={{ T, off, x: 565, y: 930, k: .76 + .05 * u }} />{off > .3 && off < .9 && <Dark c="#dfeaff" o={.3 * (1 - off)} />}</Fr>; };
-S.ogni = ({ T, t, u }) => <Serial T={T} n="ogni" i={4 + t * 30} u={u} z={1.0} />;
-S.svad = ({ T, t, d, u }) => { const c = w('p1', 7); return <Serial T={T} n="svad" i={T < c ? 26 + (T - h0('svad')) * 30 : 66 + (T - c) * 30} u={u}><Noise q={1 - Math.abs(T - c) / .16} T={T} /></Serial>; };
+S.ogni = ({ T, t, u }) => <Serial T={T} n="ogni" i={25 + Math.min(35, t * 27.5)} u={u} z={1.0} />;
+S.svad = ({ T, t, d, u }) => { const c = w('p1', 7); return <Serial T={T} n="svad" i={T < c ? 26 + (T - h0('svad')) * 30 : 77 + Math.min(33, (T - c) * 30)} u={u}><Noise q={1 - Math.abs(T - c) / .16} T={T} /></Serial>; };
 S.astana = ({ T, t, u }) => <Serial T={T} n="astana" i={6 + t * 29} u={u} />;
 S.doroga = ({ T, t, u }) => <Serial T={T} n="doroga" i={2 + t * 30} u={u} />;
 S.mama = ({ T, t, u }) => <Serial T={T} n="mama" i={4 + t * 28} u={u} />;
-S.fary = ({ T, t, d, u }) => { const q = io(k(t, d - .55, d)); return <Serial T={T} n="fary" i={4 + t * 30} u={u + q * 2}><Glow id="fa" x={560} y={1000} r={500 + 1500 * q} c="#fff0d0" o={q} /></Serial>; };
+S.fary = ({ T, t, d, u }) => { const q = io(k(t, d - .2, d)); return <Serial T={T} n="fary" i={20 + Math.min(56, t * 29.5)} u={u}><Glow id="fa" x={560} y={1000} r={500 + 1500 * q} c="#fff0d0" o={q} /></Serial>; };
 const h0 = (id: string) => SH.find(q => q.id === id)!.a;
 // ── версия Алихана
 S.vers = ({ T, t }) => { const f = .8 + .2 * Math.sin(T * 13) * Math.sin(T * 5); return <Fr><g style={{ filter: 'blur(10px)' }}><Cam T={T} z={1.25 + .05 * t}><Bg n="krysha" /></Cam></g><Dark o={.55} /><Glow id="vg" x={560} y={1650} r={1000} c="#ffb45e" o={.55 * f} /><Al T={T} x={550} y={lerp(890, 860, cl(t / 2))} s={lerp(1.9, 2.02, cl(t / 2))} b={.66} tint="#3a4478" to={undefined} rim="#6a90e0" lx={560} ly={1760} lr={420} lc="#ffb060" lo={1.1 * f} expr="focus" look={[0, .05]} /><Bokeh t={T} n={16} o={.4} /></Fr>; };
