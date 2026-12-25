@@ -8,7 +8,7 @@ export const CAP = {
   n10: ['nar', 'Смену он взял, чтобы платить за учёбу. {Сказать ей — постеснялся.}'], n8: ['nar', 'Сегодня она ждёт его {в том же кафе}.'], d2: ['dias', 'В этот раз — {дойду}.'],
 };
 export const SPEC = [
-  ['h1', 1.9, [], [[0, 'room', .3, { dur: 5 }], [.9, 'heartbeat', .3, { dur: 3 }]]],
+  ['h1', 1.9, [], [[0, 'room', .3, { dur: 5 }]]],
   ['h2', 2.9, [['n1', .75]], [[.45, 'foley-fabric-slide', .4], [.75, 'foley-paper', .55]]],
   ['b1', 2.4, [], [[0, 'classroom', .3, { dur: 9 }], [.1, 'writing-chalk-write', .6], [1.5, 'crowdLaugh', .5, { dur: 4.2 }]]],
   ['b2', 1.5, [], [[0, 'writing-chalk-draw', .6], [.75, 'writing-chalk-tick', 1]]],
@@ -29,12 +29,12 @@ export const SPEC = [
   ['c2', 2.5, [], [[.1, 'foley-pen', .5], [1.3, 'erase', .7]]],
   ['r1', 2.9, [['m2', .1]], [[0, 'classroom', .3, { dur: 4 }], [1.8, 'crowdLaugh', .6, { dur: 3.4 }]]],
   ['r2', 1.6, [], [[.3, 'whistle', .35]]],
-  ['r3', 2.4, [['d1', 1.1]], [[0, 'heartbeat', .4, { dur: 2.3 }]]],
+  ['r3', 2.4, [['d1', 1.1]], [[0, 'room', .35, { dur: 2.4 }]]],
   ['m1', 2.1, [['u1', .75]], [[.1, 'foley-wood-scrape', .6], [1.3, 'crowdLaugh', .45, { dur: 2.2 }]]],
   ['m2', 1.7, [], []],
   ['t1', 2.0, [], [[0, 'wind', .3, { dur: 5 }], [.4, 'splash', .8], [.7, 'crowdLaugh', .3, { dur: 1.6 }]]],
   ['t2', 3.0, [['u3', .9]], [[.5, 'foley-fabric-slide', .4], [.2, 'props-splash', .25]]],
-  ['e1', 2.9, [['n5', .2]], [[0, 'heartbeat', .4, { dur: 5 }], [0, 'crowdLaugh', .16, { dur: 5 }]]],
+  ['e1', 2.9, [['n5', .2]], [[0, 'room', .3, { dur: 5 }], [0, 'crowdLaugh', .16, { dur: 5 }]]],
   ['e2', 2.2, [], [[.5, 'crowdLaugh', .3, { dur: 1.6 }]]],
   ['p1', 1.5, [], [[.2, 'typing', .4, { dur: 1.2 }]]],
   ['p2', 3.7, [], [[.25, 'typing', .45, { dur: 1.4 }], [2.1, 'typing', .4, { dur: .5 }], [3.1, 'send', .5]]],
