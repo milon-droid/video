@@ -68,6 +68,7 @@ if [ -f "$P/hdcheck.sh" ] && [[ "$(basename "${V:-}" .mp4)" =~ ^G[PL]$ ]]; then 
 if [ -f "$P/ideacheck.sh" ] && [[ "$(basename "${V:-}" .mp4)" =~ ^G[PL]$ ]]; then run "ideacheck (интерфейсы-идеи ≥5)" bash "$P/ideacheck.sh" GP; fi
 if [ -f "$P/fitcheck.mjs" ] && [[ "$(basename "${V:-}" .mp4)" =~ ^G[PL]$ ]]; then run "fitcheck (огромные слова в кадре)" node "$P/fitcheck.mjs" GP; fi
 if [ -n "${V:-}" ] && [[ "$P" == *futbol-kz* ]]; then run "hangcheck (висячие планы)" python3 "$(dirname "$0")/hangcheck.py" "$V"; fi
+if [ -f "$P/logocheck.py" ]; then run "logocheck (гербы видны на фоне)" python3 "$P/logocheck.py"; fi
 cat <<'EOF'
 — Глазами по листу кадров (повторы, которые пользователь называл 3+ раз):
   1 текст внутри плашки с полями, не за краем  2 субтитр не на табличке/лице/глазах  3 руки: один силуэт, предмет в кулаке
