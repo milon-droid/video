@@ -1,0 +1,20 @@
+import json,os
+B='/home/user/video/projects/blackout/storyboard/fd8/'; K=json.load(open(B+'kadry.json')); D=json.load(open(B+'dop.json')); TM=json.load(open('times.json'))
+f=lambda t:f'{int(t//60)}:{int(t%60):02d}'; esc=lambda s:s.replace('&','&amp;').replace('<','&lt;')
+sec=''.join(f'<section class="band"><h2>{esc(g["h"])}</h2><div class="grid">'+''.join(f'<figure><img loading="lazy" src="k/{i}.jpg" width="540" height="960" alt="{esc(n)}"><figcaption><b>{esc(n)}</b><span>{f(TM[i])}</span><p>{esc(m)}</p></figcaption></figure>' for i,n,m in g['k'])+'</div></section>' for g in K)
+dop=''.join(f'<figure><img loading="lazy" src="k/{i}.jpg" width="540" height="960" alt="{esc(n)}"><figcaption><b>Д{j+1}. {esc(n)}</b><p>{esc(m)}</p><p class="w">{esc(w)}</p></figcaption></figure>' for j,(i,n,m,w) in enumerate(D))
+nk=sum(len(g['k']) for g in K)
+open('index.html','w').write(f'''<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Кадры «Одной галочки»</title>
+<meta name="claude:search" content="Раскадровка рисованного филлера «Одна галочка» про Диаса и Аружан: кадры готового ролика с временем и фильмом, у которого взята композиция, плюс восемь дополнительных кадров, которых в ролике нет. Страница в цветах школьной доски, картинки вертикальные.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Golos+Text:wght@400;600;700&display=swap" rel="stylesheet">
+<style>:root{{color-scheme:dark;--bg:#17352a;--deep:#10261e;--ink:#f3f1e4;--soft:#bcd0c2;--y:#ffe04f}}
+*{{box-sizing:border-box;min-width:0}}html{{scroll-behavior:smooth;background:var(--bg)}}body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}}
+.band{{padding:clamp(24px,4vw,52px) max(16px,calc(50vw - 620px))}}header{{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:center;background:var(--deep)}}
+h1{{font:700 clamp(46px,8vw,84px)/.95 Caveat,cursive;margin:0 0 18px;text-wrap:balance}}h2{{font:700 clamp(34px,5vw,46px)/1 Caveat,cursive;margin:0 0 20px}}header p{{max-width:44ch;margin:0 0 14px;color:var(--soft)}}
+.hero{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}img{{display:block;width:100%;height:auto;border-radius:4px}}a{{color:var(--deep);background:var(--y);display:inline-block;padding:11px 20px;border-radius:3px;font-weight:700;text-decoration:none;transform:rotate(-1deg)}}a:focus-visible{{outline:3px solid #fff;outline-offset:3px}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:28px 18px}}figure{{margin:0}}figcaption{{padding-top:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline}}figcaption b{{font-weight:700}}figcaption span{{font-size:14px;color:var(--y);font-variant-numeric:tabular-nums}}figcaption p{{grid-column:1/-1;margin:3px 0 0;font-size:14px;color:var(--soft)}}
+#dop{{background:var(--y);color:#1c2118}}#dop p{{color:#4a4620}}#dop .w{{color:#1c2118;font-size:15px}}#dop>p{{max-width:62ch;margin:-8px 0 24px;font-size:16px}}
+@media(max-width:640px){{header{{grid-template-columns:1fr}}.grid{{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}}}}</style></head><body>
+<header class="band"><div><h1>Кадры «Одной галочки»</h1><p>{nk} кадров уже стоят в ролике. Под каждым — время и фильм, у которого взята композиция. Рисунок свой, из фильмов только расстановка, ракурс и свет.</p><p>Внизу восемь новых кадров, которых в ролике нет: выберите номера, если нужны.</p><a href="#dop">Дополнительные кадры</a></div><div class="hero"><img src="k/y1.jpg" width="540" height="960" alt="Школа под дождём"><img src="k/b4.jpg" width="540" height="960" alt="Двое у доски"><img src="k/k1.jpg" width="540" height="960" alt="С цветами у кофейни"></div></header>
+{sec}<section class="band" id="dop"><h2>Чего в ролике нет</h2><p>Те же места и та же рисовка. Сюжет не меняют, встают между готовыми планами.</p><div class="grid">{dop}</div></section></body></html>''')
+print(nk)
