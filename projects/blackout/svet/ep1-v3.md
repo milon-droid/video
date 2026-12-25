@@ -37,4 +37,4 @@ Music: «Gathering Darkness», «Volatile Reaction» — Kevin MacLeod (incompet
 - Места: `sets3d.py` (`stol` — кухня слоями bg/fg, `doma` — посёлок), модели Poly Haven (CC0) `scripts/phget.py`; модели для кадра — `public/svet/r3d/m/`.
 - Подводка: телевизор гаснет за 0,4 с → огни страны → Шымкент → Астана → Алматы → Бека → фары. Голос p1 новый (`vo/svet1v4.json`, темп 1,14), остальные реплики из v3.
 - Лист: `SCALE=.45 bash scripts/list3.sh M4-720 out.jpg .6 id…`; рендер `scripts/rv4.sh "a-b …"`, заплатки `PRE=sv4p`, звук `svet/zvuk4.sh`, склейка `skleyka.py M4`.
-- Статус: собирается первый черновик.
+- Статус: первый черновик (`render/kto-vyklyuchil-vse-3d.mp4`, 95,5 с) отправлен автору 2026-12-25, ждёт отзыва. Отрывки серий в подводке остались рисованными.

@@ -83,3 +83,5 @@
 - Видео рубрики, выпуск 1: `remotion/src/svet/v1/` — `kit.tsx` (Fr камера, Al Алихан, Pop, Sheet, Mk, Burst), `A.tsx` S01–S13, `B.tsx` S14–S28, `time.ts` (планы от слов), `Main.tsx` (переходы, субтитры, батарея); голос `scripts/vo-svet.py`, звук `scripts/svet-sound.mjs`, сборка `scripts/build-svet1.sh`.
 - Рубрика, выпуск 1, v2: сценарий `svet/ep1-v2.md`; места `remotion/src/svet/v2/sets.py` (Blender) → `post.py` (тушь, свет) → `public/svet/v2/`; кадры K1–K8 `kadry.tsx` (вход `board.tsx`, `scripts/kadr.mjs`); облёты `oblet.py` → `o_*/` (не в git); живой отрывок `Proba.tsx`, звук `svet/proba-zvuk.py`, сборка `scripts/build-proba.sh`; страница `svet/stranica2.py`.
 - Рубрика, выпуск 1, v3: `svet/ep1-v3.md`; `remotion/src/svet/v2/Main3.tsx` (планы S.*), `t3.ts` (тайминг), `ui3.tsx` (интерфейсы), рисованные места `src/svet/r2/`; звук `svet/zvuk3.py` + свои шумы `svet/shumy.py`.
+
+- Рубрика, выпуск 1 v4 (всё в 3D): `remotion/src/svet/v2/Main4.tsx`, `t4.ts`, объём — `remotion/src/svet/r3d/` (`chel.ts` люди, `veshi.ts` вещи, `Tri.tsx` слой); подробно `svet/ep1-v3.md`, раздел v4.
