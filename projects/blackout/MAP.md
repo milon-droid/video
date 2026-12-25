@@ -97,3 +97,9 @@
 - **Кадры на Назарбаева:** `kadry.py -- zebra|sverhu|taksi out.png` (`PERS` — папка людей).
 - **Пролёт с руганью:** `vse.sh` → `polet_run.sh` (≈25 с на кадр, сам продолжает после обрыва) → `polet_sborka.py <exr> <mp4>`. Кто где сидит и идёт — `polet_dan.py`.
 - Проба — `dproba.sh`, чистовые по очереди — `ochered.sh`.
+
+## Люди three.js + сцены Blender (2026-12-25)
+- `remotion/src/chel3/chel.tsx` — люди серии в объёме (`chel(Fig, svet)`: поза, руки, мимика, рот); `stend.tsx` — кадр и тела для теней; `sceny.mjs` — игра и камеры планов (eat, ripple, under, bus1, bus2).
+- `remotion/scripts/chel-list.mjs <папка> кто,кто 0,40,85 0|1` — лист лиц / ростовой; `scripts/sceny.mjs dan|kadry` — данные для Blender и слои людей; рот открывается по громкости голоса.
+- `storyboard/bl/sc3.py` — фоны: кухня с.1, салон автобуса, истребитель над Алматы, старт «Союза»; `glb` вместо кадров — заслоны. Очередь `sc3_ochered.sh`, проявка и наложение `sc3_sborka.py`, ролик `sc3_film.py kuhnya|avtobus|raketa`, звук старта `raketa_zvuk.py`.
+- Порядок: `sceny.mjs dan $S/kin …` → `sc3.py -- eat glb x` → `sceny.mjs kadry $S/kin9 576 1024 eat` + `sc3_ochered.sh` → `sc3_film.py`. Модели — `modeli_skachat.py` (в `/opt/obj`, CC BY).
