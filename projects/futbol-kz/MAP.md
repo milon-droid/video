@@ -57,7 +57,7 @@
 - `tools-n/`: `gcut.py` — вертикальная нарезка матча с ведением, `rg.py`/`prep.py`/`gi.py` — кадры и фото. Качать с archive.org — curl кусками по 32 МБ в 4 потока: одно соединение ползёт, urllib зависает.
 
 ## GP «Гарри Поттер және футбол» (v2, 25.12.2026)
-- `scripts13.py` → `voice/v13.json` (`GPx-`) → `timeline13.py` → `remotion2/src/GP.tsx` → `build-audio6.py GP` → `SCALE=1.5 CRF=16 OCRF=20 MR=7500k BS=15000k bash ../build-video.sh GP` (1080×1920) → `build-patch.py` → `build-site3.py`.
+- `scripts13.py` → `voice/v13.json` (`GPx-`) → `timeline13.py` → `remotion2/src/GP.tsx` → `build-audio6.py GP` → `OCRF=21 MR=4500k BS=9000k bash ../build-video.sh GP` (720p для просмотра; финал 1080×1920 по просьбе — добавить `SCALE=1.5`) → `build-patch.py` → `build-site3.py`.
 - Клипы `rv/p-*.mp4`: `tools-n/cut13.sh` (исходники — официальные ролики HBO/WB, матчи с archive.org; не в git). Вырезка героя по кадрам: `tools-n/matte13.py`.
 - В `GP.tsx`: `V` (HD-план, `mt` — герой поверх слова), `P` (фото с камерой по ключам), `C` (вырезка), `Ring`, `Say` (фразы по таблице `PH`), `Sub` (перевод реплики), `Club`, `Poster` (плакат оживает), `Two` (выбор клуба), `Cuts`.
 - Звук: подложка «Hedwig's Theme», молчит в реплике Месси и на «ойын бітті»; живой звук `film-vam`, `film-tak`.
