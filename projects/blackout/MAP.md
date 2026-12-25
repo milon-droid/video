@@ -85,3 +85,5 @@
 - Рубрика, выпуск 1, v3: `svet/ep1-v3.md`; `remotion/src/svet/v2/Main3.tsx` (планы S.*), `t3.ts` (тайминг), `ui3.tsx` (интерфейсы), рисованные места `src/svet/r2/`; звук `svet/zvuk3.py` + свои шумы `svet/shumy.py`.
 
 - Рубрика, выпуск 1 v4 (всё в 3D): `remotion/src/svet/v2/Main4.tsx`, `t4.ts`, объём — `remotion/src/svet/r3d/` (`chel.ts` люди, `veshi.ts` вещи, `Tri.tsx` слой); подробно `svet/ep1-v3.md`, раздел v4.
+
+**Филлер «Одна галочка» v8** — `remotion/src/fd8/` + `storyboard/fd8/`. Кадры: `ENTRY=src/fd8/entry.tsx SCALE=.4 node scripts/kadr.mjs <папка> FD8:<кадр> x1:30`. Новый фон: функция в `storyboard/fd8/src/shots.py` → `blender -b -t 2 --python rend.py -- <слои> 12 56 <кадр>` (≈1 мин) → `python3 paint.py <слои> <куда> <кадр>` (16 с; яркость — `tune.json`) → webp+json в `public/fd8`, `python3 data.py ../../../remotion/public/fd8`. Сборка `scripts/build-fd8.sh video|sound|join`.

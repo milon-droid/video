@@ -19,7 +19,7 @@ const BACK: LightT = { li: [.35, -.8], c: '#ffe0a8', r: 60, o: .45, k: .45, dk: 
 const WETL: LightT = { li: [.2, -.7], c: '#ffc878', r: 70, o: .5, k: .9, dk: '#101a34', dark: .25, tint: [.9, .94, 1.0] };
 const SUN: LightT = { li: [.75, -.4], c: '#ffb45a', r: 70, o: .5, k: 1, dk: '#2c1636', dark: .15, tint: [1.04, .93, .8] };
 const LAMP: LightT = { li: [-.5, .75], c: '#ffb860', r: 90, o: .72, k: 1, dk: '#060a1c', dark: .32, tint: [1.02, .9, .76] };
-const PHONE: LightT = { li: [.1, .85], c: '#9fd0ff', r: 95, o: .8, k: 1, dk: '#030614', dark: .5, tint: [.8, .9, 1.1] };
+const PHONE: LightT = { li: [.1, .85], c: '#9fd0ff', r: 95, o: .58, k: 1, dk: '#060c24', dark: .34, tint: [.94, .99, 1.12] };
 const PROM: LightT = { li: [.4, -.7], c: '#ffd08a', r: 62, o: .55, k: .95, dk: '#2a0614', dark: .2, tint: [1.04, .86, .8] };
 const DAWN: LightT = { li: [.5, -.6], c: '#ffc48a', r: 60, o: .55, k: 1, dk: '#141a3a', dark: .3, tint: [.9, .88, 1.0] };
 const UNI: LightT = { li: [-.5, -.75], c: '#fff0cc', r: 60, o: .36, k: .8, dk: '#3a2430', dark: .06, tint: [1.02, .97, .9] };
@@ -40,7 +40,7 @@ const vig = (o = .55, y = 900, c = '4,5,12') => <AbsoluteFill style={{ backgroun
 
 // ── СЕЙЧАС: хук ──
 const h1: React.FC<P> = ({ t }) => <HookChat t={t} />;
-const h2: React.FC<P> = ({ t, T, dur }) => <Shot nm="l1" t={t} dur={dur} mv={st(.05)} light={PHONE} bgBlur={9} bgDim={.62} hide={[1, 2, 3]} men={[{ at: [548, 800, 1.72], who: 'dias', k: 99, d: 1.1, expr: 'sad', look: [-.35, .55], hx: -.12, tilt: -3,
+const h2: React.FC<P> = ({ t, T, dur }) => <Shot nm="l1" t={t} dur={dur} mv={st(.05)} light={PHONE} bgBlur={9} bgDim={.62} hide={[1, 2, 3]} men={[{ at: [548, 700, 1.62], who: 'dias', k: 99, d: 1.1, expr: 'sad', look: [-.35, .55], hx: -.12, tilt: -3,
   arms: [{ hand: [lerp(-150, -92, ease(t, .5, 1.2)), lerp(560, 205, ease(t, .5, 1.2))], pose: 'pinch', item: t > .55 ? <Note s={.6} old /> : undefined, itemUpright: true }, { hand: [96, 400], pose: 'phone_grip', item: 'phone', wrist: -16 }] }]}
   over={<GlowUp x={640} y={1560} r={900} c="#7ab8ff" o={.34} />} css={vig(.75, 860)} />;
 const GlowUp: React.FC<{ x: number; y: number; r: number; c: string; o: number }> = ({ x, y, r, c, o }) => { const id = `gu${Math.round(x)}${Math.round(r)}${c.slice(1)}`; return <g style={{ mixBlendMode: 'screen' }}><defs><radialGradient id={id}><stop offset="0" stopColor={c} /><stop offset=".4" stopColor={c} stopOpacity=".35" /><stop offset="1" stopColor={c} stopOpacity="0" /></radialGradient></defs><circle cx={x} cy={y} r={r} fill={`url(#${id})`} opacity={o} /></g>; };
@@ -79,7 +79,7 @@ const y2: React.FC<P> = ({ t, dur }) => { const g = ease(t, .7, 1.4); return <Sh
   { m: 'aru', who: 'aruK', dx: -56, expr: g > .5 ? 'hope' : 'shock', hx: -.4, look: [-.55, lerp(-.1, .3, g)], arms: [{ hand: [lerp(-60, -72, g), lerp(420, 216, g)], pose: g > .4 ? 'fist' : 'open_palm', hint: [-1, .8] }, { hand: [70, 330], pose: 'relaxed' }] },
   { m: 'dias', who: 'diasK', dx: 50, expr: 'worried', hx: .4, look: [.6, .1], arms: [{ hand: [-90, 540], pose: 'relaxed' }, { hand: [122, 262], pose: 'fist', item: <Umb big />, itemUpright: true, hint: [1, .8] }] }]} over={rain(t, .5, 120, 1840)} css={vig(.5)} />; };
 const y3: React.FC<P> = ({ t, dur }) => { const r = runRig(t, 3.0, 0, 1); return <Shot nm="y3" t={t} dur={dur} mv={[[0, 0, 0], [.05, .03, .1]]} light={WETL} men={[
-  { m: 'dias', who: 'diasK', backView: true, dx: lerp(-120, 60, t / dur), dy: lerp(80, -40, t / dur), ds: lerp(1.35, .82, t / dur), ...walk('diasK', t, 3.2, 0, [{ hand: [-90, 330 + Math.sin(t * 10) * 60], pose: 'fist' }, { hand: [90, 330 - Math.sin(t * 10) * 60], pose: 'fist' }]) },
+  { m: 'dias', who: 'diasK', backView: true, dx: lerp(-120, 60, t / dur), dy: lerp(80, -40, t / dur), ds: lerp(1.35, .82, t / dur), ...walk('diasK', t, 3.2, 0, [{ hand: [-146, 430 + Math.sin(t * 10) * 60], pose: 'fist' }, { hand: [146, 430 - Math.sin(t * 10) * 60], pose: 'fist' }]) },
   { m: 'aru', who: 'aruK', backView: true, dx: -30, dy: 40, blur: 1.6, arms: [{ hand: [-110, 560], pose: 'relaxed' }, { hand: [104, 250], pose: 'fist', item: <Umb big />, itemUpright: true }] }]} over={<g>{rain(t, .65, 180)}<Leaves t={t} n={7} /></g>} css={vig(.55)} />; };
 // ── ЗАПИСКА ──
 const n1: React.FC<P> = ({ t, dur }) => { const p = pt('n1', 'note', 'nx', .1); const h = ease(t, 1.0, 1.6); const lt = lightOf({ dark: .08 }); const X = p.x - 20, Y = p.y - 10, S = p.ppm * .076 / 120 * 1.35; return <Shot nm="n1" t={t} dur={dur} mv={[[-.015, 0, 0], [.02, 0, .12]]} light={CLS} under={<g><g transform="translate(362,934) rotate(-19)" fontFamily="Rub" textAnchor="middle"><text x={0} y={6} fontSize={40} fontWeight={900} fill="#f8e6b4">ШОКОЛАД</text><text x={0} y={42} fontSize={22} fontWeight={600} fill="#e0c8f0">молочный с орехом</text><path d="M-112,-40 H112 M-112,62 H112" stroke="#e8b84a" strokeWidth={5} /><path d="M-190,-86 L-172,-70 L-190,-54 L-172,-38 L-190,-22 L-172,-6 L-190,10 L-172,26 L-190,42 L-172,58 L-190,74 L-172,90" stroke="#fff0c0" strokeWidth={4} fill="none" opacity={.6} /></g>
@@ -92,11 +92,11 @@ const n2: React.FC<P> = ({ t, T, dur }) => <Shot nm="n2" t={t} dur={dur} mv={[[0
 // ── НОВЕНЬКИЙ ──
 const w1: React.FC<P> = ({ t, T, dur }) => <Shot nm="w1" t={t} dur={dur} mv={[[.05, 0, 0], [-.02, .02, .22]]} light={BACK} men={[
   { m: 'teach', who: 'teach', expr: 'smile', talk: tk('teach', T), hx: .35, look: [.4, 0], arms: [{ hand: [-96, 540], pose: 'relaxed' }, { hand: [168, 300], pose: 'presenting' }] },
-  { m: 'nur', who: 'nurK', expr: t > 1.6 ? 'worried' : 'neutral', hx: -.15, look: [-.1, .35], arms: [{ hand: [-62, 236], pose: 'fist' }, { hand: [62, 240], pose: 'fist' }], back: undefined },
+  { m: 'nur', who: 'nurK', expr: t > 1.6 ? 'worried' : 'neutral', hx: -.15, look: [-.1, .35], arms: [{ hand: [-24, 455], pose: 'relaxed' }, { hand: [24, 460], pose: 'relaxed' }], back: undefined },
   backKid('s1', 'k6', 0, t, { dx: -40, blur: 2 }), backKid('s3', 'k5', 2, t, { blur: 2 })]} css={vig(.5)} />;
 const w2: React.FC<P> = ({ t, dur }) => { const g = ease(t, .3, 1.1), s = ease(t, 1.2, 1.9); return <Shot nm="w2" t={t} dur={dur} mv={[[.02, 0, 0], [-.02, 0, .16]]} light={CLS} men={[
-  { m: 's1', who: 'k5', expr: 'smile', hx: -.4, look: [-.5, 0], arms: DESKA }, { m: 's2', who: 'k2', expr: 'focus', look: [0, .6], arms: PENA }, { m: 's3', who: 'k1', ...laugh(2, t) },
-  { m: 'nur', who: 'nurK', sit: s > .5, dx: lerp(-70, 0, s), expr: s > .5 ? 'smile' : 'worried', hx: .5, look: [.6, .2], arms: s > .5 ? DESKA : [{ hand: [-62, 236], pose: 'fist' }, { hand: [62, 240], pose: 'fist' }] },
+  { m: 's1', who: 'k3', expr: 'smile', hx: -.4, look: [-.5, 0], arms: DESKA }, { m: 's2', who: 'k2', expr: 'focus', look: [0, .6], arms: PENA }, { m: 's3', who: 'k1', ...laugh(2, t) },
+  { m: 'nur', who: 'nurK', sit: s > .5, dx: lerp(-70, 0, s), expr: s > .5 ? 'smile' : 'worried', hx: .5, look: [.6, .2], arms: s > .5 ? DESKA : [{ hand: [-24, 455], pose: 'relaxed' }, { hand: [24, 460], pose: 'relaxed' }] },
   { m: 'dias', who: 'diasK', expr: 'smile', hx: lerp(0, -.5, g), look: [-.6, 0], arms: [{ hand: [lerp(-190, 40, g), lerp(330, 380, g)], pose: 'fist', item: g < .98 ? <g transform="translate(0,20) scale(.9)"><Bag8 /></g> : undefined, itemUpright: true, hint: [-1, .6] }, { hand: [90, 420], pose: 'relaxed' }] }]} css={vig(.5)} />; };
 const Bag8 = () => <Backpack c="#C8323A" />;
 // ── ВМЕСТЕ ──

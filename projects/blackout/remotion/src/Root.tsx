@@ -27,6 +27,7 @@ import { SB25, SB25_FRAMES } from "./s2/flat/loc25";
 import { TolebiFlatShot } from "./s2/flat/flat25";
 import { F2, F2_FRAMES } from "./s2/F2";
 import { FD, FD_FRAMES } from "./fd/FD";
+import { FD8, FD8_FRAMES } from "./fd8/FD8";
 import { Reel, REEL_FRAMES } from "./s2/Reel";
 import { FlatTest } from "./s2/flat/Test";
 import { Heads } from "./s2/flat/Heads";
@@ -86,6 +87,8 @@ export const RemotionRoot: React.FC = () => (<>
   <Composition id="S3Plate" component={S3Plate} durationInFrames={1} fps={30} width={720} height={1280} defaultProps={{ id: "avenue" }} calculateMetadata={({ props }) => ({ durationInFrames: plateFrames(props.id) })} />
   <Composition id="S3Layers" component={S3Layers} durationInFrames={LAYERS_FRAMES} fps={30} width={1008} height={1792} />
   <Composition id="F2-mute" component={F2} durationInFrames={F2_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="FD8-720" component={FD8} durationInFrames={FD8_FRAMES} fps={30} width={720} height={1280} />
+  <Composition id="FD8" component={FD8} durationInFrames={FD8_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="FD-720" component={FD} durationInFrames={FD_FRAMES} fps={30} width={720} height={1280} />
   <Composition id="FD" component={FD} durationInFrames={FD_FRAMES} fps={30} width={1080} height={1920} />
   <Composition id="TBF" component={TolebiFlatShot} durationInFrames={90} fps={30} width={1080} height={1920} />

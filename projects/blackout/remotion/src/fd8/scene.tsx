@@ -1,7 +1,7 @@
 // филлер «Одна галочка» v8: рисованный фон в слоях (storyboard/fd8, Blender → живопись) + герои сериала между слоями, 2,5D-параллакс.
 import React from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
-import { Person, RigDefs, VolCtx, Who, BodyRig } from '../s1/rig';
+import { Person, RigDefs, VolCtx, Who, LOOKS } from '../s1/rig';
 import { Backpack } from '../fd/bag';
 import { DATA } from './data.mjs';
 export const ease = (t: number, a: number, b: number) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
@@ -11,6 +11,8 @@ const CX = 540, CY = 960;
 export type Mv = [number, number, number];
 export type ManT = { m?: string; at?: [number, number, number]; who: Who; dx?: number; dy?: number; ds?: number; sit?: boolean; blur?: number; dark?: number; op?: number; over?: boolean; front?: React.ReactNode; back?: React.ReactNode; d?: number; [k: string]: any };
 export type LightT = { li: [number, number]; c: string; r?: number; o?: number; k?: number; dk?: string; dark?: number; tint?: [number, number, number]; lift?: [number, number, number] };
+/** «руки в боки» (posecheck): пустая расслабленная кисть слишком близко к плечу → локоть торчит; отводим кисть дальше по той же линии, рука почти прямая */
+const calm = (arms: any, who: Who) => arms && arms.map((a: any, i: number) => { if (!a || a.item || a.hint || !['relaxed', 'fist'].includes(a.pose) || a.hand[1] < 290) return a; const sx = (i ? 1 : -1) * LOOKS[who].sw * .84, dx = a.hand[0] - sx, dy = a.hand[1] - 178, d = Math.hypot(dx, dy), k = Math.max(1, 292 / d); return { ...a, hand: [sx + dx * k, 178 + dy * k] }; });
 const f1 = (n: number) => +n.toFixed(4);
 export const Shot: React.FC<{ nm: string; t: number; dur?: number; mv?: [Mv, Mv]; men?: ManT[]; light: LightT; zoom?: [number, number, number, number?]; bgBlur?: number; bgDim?: number; fgBlur?: number; under?: React.ReactNode; /** приклеено к месту на глубине gd (м): едет вместе с декорацией */ glue?: React.ReactNode; gd?: number; over?: React.ReactNode; css?: React.ReactNode; hand?: number; hide?: number[] }> =
   ({ nm, t, dur = 3, mv = [[0, 0, 0], [0, 0, 0]], men = [], light, zoom, bgBlur = 0, bgDim = 1, fgBlur = 0, under, over, glue, gd = 1.5, css, hand = 1, hide = [] }) => {
@@ -28,7 +30,7 @@ export const Shot: React.FC<{ nm: string; t: number; dur?: number; mv?: [Mv, Mv]
     return <svg key={'m' + i} viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', opacity: op, transform: `translate(${f1(pp.x + hx + CX)}px,${f1(pp.y + hy + CY)}px) scale(${f1(pp.s)}) translate(${-CX}px,${-CY}px)`, transformOrigin: '0 0', filter: blur > .3 ? `blur(${blur}px)` : undefined }}>
       <defs><filter id={id} x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={`${tn[0]} 0 0 0 ${lf[0]} 0 ${tn[1]} 0 0 ${lf[1]} 0 0 ${tn[2]} 0 ${lf[2]} 0 0 0 1 0`} /></filter></defs>
       <VolCtx.Provider value={{ li: light.li, c: light.c, r: light.r ?? 60, o: light.o ?? .5, k: light.k ?? .8, dk: light.dk }}><g filter={`url(#${id})`}>{back}
-        <Person who={who} x={X} y={Y} s={s} t={t + i * 1.7} seed={i + 1} pose={isSit ? 'sit' : 'stand'} rimId="rimCU" L={{ dark: dark ?? light.dark ?? .15, dir: light.li, ...(L || {}) }} {...(P as any)} />{pack && <g transform={`translate(${X},${Y + 520 * s}) scale(${1.28 * s})`}><Backpack c={pack} /></g>}{front}</g></VolCtx.Provider></svg>; };
+        <Person who={who} x={X} y={Y} s={s} t={t + i * 1.7} seed={i + 1} pose={isSit ? 'sit' : 'stand'} rimId="rimCU" L={{ dark: dark ?? light.dark ?? .15, dir: light.li, ...(L || {}) }} {...(P as any)} arms={calm(P.arms, who)} />{pack && <g transform={`translate(${X},${Y + 520 * s}) scale(${1.28 * s})`}><Backpack c={pack} /></g>}{front}</g></VolCtx.Provider></svg>; };
   const byK = (i: number) => men.filter(q => !q.over && (q.m ? J.p[q.m].k : q.k ?? 99) === i); const els: React.ReactNode[] = []; let c = 0;
   for (let i = 0; i < J.n; i++) { byK(i).forEach(q => els.push(man(q, c++))); const li = J.L.indexOf(i + 1); if (li >= 0 && J.D[li + 1] > 0 && !hide.includes(i + 1)) els.push(<Pl key={'p' + (i + 1)} i={i + 1} d={J.D[li + 1] || 3} blur={fgBlur} />); }
   if (J.n === 0 && J.L.length) J.L.forEach((i: number, li: number) => els.push(<Pl key={'p' + i} i={i} d={J.D[li + 1] || 2} blur={fgBlur} />));
