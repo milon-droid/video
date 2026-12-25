@@ -1,7 +1,7 @@
 // филлер «Одна галочка»: планы. Класс — одна комната (classroom.tsx), ракурсы — камеры.
 import React from 'react';
 import { FT } from './ftext';
-import { AbsoluteFill } from 'remotion';
+import { AbsoluteFill, staticFile } from 'remotion';
 import { RigDefs, Expr, Person, PhoneGlow, Who, lightOf } from '../s1/rig';
 import { CloseArm } from '../s1/arm';
 import { Kitchen } from '../s1/sets';
@@ -148,7 +148,7 @@ export const Chat: React.FC<{ t: number; msgs: Msg[]; clock: string; net: number
   return (<Svg bg="#03050b"><g transform={`translate(${pan[0]},${pan[1]}) translate(${zp[0]},${zp[1]}) scale(${z}) translate(${-zp[0]},${-zp[1]})`}><g transform={`translate(${125 + hx},${-30 + hy}) scale(1.12)`}>
     <ChatScreen t={t} clock={clock} net={net} msgs={msgs} title={title} /></g></g>{children}</Svg>); };
 // v3 (разбор №11): хук — наезд на «Ты мне очень нравишься», пульс серой одной галочки
-const HookChat: React.FC<{ t: number }> = ({ t }) => { const k = ease(t, .15, 1.0), z = lerp(1, 1.7, k), pan: [number, number] = [lerp(0, -25, k), lerp(0, -330, k)];
+export const HookChat: React.FC<{ t: number }> = ({ t }) => { const k = ease(t, .15, 1.0), z = lerp(1, 1.7, k), pan: [number, number] = [lerp(0, -25, k), lerp(0, -330, k)];
   const cx = 600 + (850 - 600) * z + pan[0], cy = 1330 + (1393 - 1330) * z + pan[1]; const pu = t > .9 ? (t - .9) / .3 % 1 : -1;
   return <Chat t={t} msgs={CONF} clock="20:03" net={0} z={z} zp={[600, 1330]} pan={pan}>
     {pu >= 0 && <g><circle cx={cx} cy={cy} r={22 + pu * 60} fill="none" stroke="#E4E7F0" strokeWidth={9 * (1 - pu)} opacity={1 - pu} />
@@ -169,8 +169,8 @@ export const DCard: React.FC<ShotP> = ({ t, T }) => { const cam: CamT = cam2(-.0
   return <AbsoluteFill><Svg bg="#0a0a14"><Scene3 cam={cam} els={[...Bedroom(t), dias]} /></Svg><Title t={t} a={.1} b={3.4} top={200}>14 ФЕВРАЛЯ 2020</Title></AbsoluteFill>; };
 
 // ── 9. Чат по годам: на всё — «ок», «не знаю», «спс» ──
-const YEARS: Msg[] = [{ side: 'in', text: ['Идёшь на линейку? 🎒'], at: -1, time: '01.09.2021', old: true }, { side: 'out', text: ['ок'], at: -1, time: '01.09.2021', st: 'read', old: true },
-  { side: 'in', text: ['С днём рождения! 🎂', 'Ты лучше всех 🙂'], at: .2, time: '12.03.2022', hl2: true }, { side: 'out', text: ['спс'], at: 4.75, time: '12.03.2022', st: 'read', hl: true }];
+const YEARS: Msg[] = [{ side: 'in', text: ['Идёшь на линейку? 🎒'], at: -1, time: '1 сентября', old: true }, { side: 'out', text: ['ок'], at: -1, time: '1 сентября', st: 'read', old: true },
+  { side: 'in', text: ['С днём рождения! 🎂', 'Ты лучше всех 🙂'], at: .2, time: '12 марта', hl2: true }, { side: 'out', text: ['спс'], at: 4.75, time: '12 марта', st: 'read', hl: true }];
 export const DChatY: React.FC<ShotP> = ({ t }) => { const [hx, hy] = handheld(t, 3, 'cy');
   return (<Svg bg="#03050b"><g transform={`translate(540,1000) scale(${lerp(1, 1.1, t / 6)}) translate(-540,-1000)`}><g transform={`translate(${125 + hx},${-30 + hy}) scale(1.12)`}>
     <ChatScreen t={t} clock="" net={3} msgs={YEARS} title="Аружан" hl2={ease(t, .4, .9)} typing={{ text: 'Аружан, та валентинка в 7 «Б» была моя. Я тогда…', a: .4, b: 2.5, del: [3.2, 3.9], text2: 'спс', a2: 4.05, b2: 4.4, clear: 4.7 }} /></g></g></Svg>); };
@@ -210,11 +210,11 @@ const DPorch: React.FC<{ t: number }> = ({ t }) => { const cam: CamT = cam2(lerp
 // ── 11. Утро, кухня: список зачисленных — «Сейтова Аружан — КБТУ»; Диас меняет вуз в заявлении ──
 export const DList: React.FC<ShotP> = ({ t }) => { const [hx, hy] = handheld(t, 2, 'ls'); const sw = t > 2.0; const k = ease(t, 2.2, 2.9);
   const rows = ['Абдиев Ерлан', 'Ахметова Дана', 'Жумабаев Нурлан', 'Касымова Алия', 'Сейтова Аружан', 'Тлеуов Санжар', 'Омарова Мадина'];
-  return (<Svg bg="#E8E0D0"><g style={{ filter: 'blur(10px)' }}><Kitchen t={t} v={{ cx: 1500, cy: 900, z: 1.3 }} dark={0} /></g>
+  return (<Svg bg="#E8E0D0"><g style={{ filter: 'blur(9px) brightness(.8)' }}><image href={staticFile('fd8/l1_0.webp')} x={-54} y={-96} width={1188} height={2112} /></g>
     <g transform={`translate(${hx},${hy}) translate(540,980) scale(${lerp(1, 1.12, t / 4.2)}) translate(-540,-980)`}>
       <rect x={60} y={560} width={960} height={720} rx={30} fill="#1A1C22" /><rect x={90} y={590} width={900} height={640} rx={8} fill="#F6F7FA" />
       <path d="M0,1300 L1080,1300 L1000,1270 L80,1270Z" fill="#2A2C34" />
-      {!sw ? <g><rect x={90} y={590} width={900} height={90} fill="#1E3A6E" /><FT mw={820} x={130} y={648} fontFamily="Int" fontWeight={800} fontSize={36} fill="#fff">Список зачисленных · КБТУ · 2024</FT>
+      {!sw ? <g><rect x={90} y={590} width={900} height={90} fill="#1E3A6E" /><FT mw={820} x={130} y={648} fontFamily="Int" fontWeight={800} fontSize={36} fill="#fff">Список зачисленных · КБТУ</FT>
         {rows.map((r, i) => { const hl = i === 4 && t > .8; return <g key={i}><rect x={110} y={700 + i * 74} width={860} height={62} rx={8} fill={hl ? '#FFE9A8' : i % 2 ? '#fff' : '#EEF1F6'} />
           <FT mw={620} x={140} y={742 + i * 74} fontFamily="Int" fontWeight={hl ? 800 : 500} fontSize={32} fill="#1A1C22">{i + 101}.  {r}</FT><FT mw={200} x={940} y={742 + i * 74} textAnchor="end" fontFamily="Int" fontWeight={700} fontSize={28} fill="#2A7A3A">зачислен(а)</FT></g>; })}</g>
         : <g><rect x={90} y={590} width={900} height={90} fill="#2A2C34" /><FT mw={820} x={130} y={648} fontFamily="Int" fontWeight={800} fontSize={36} fill="#fff">Заявление · выбор вуза</FT>
@@ -256,7 +256,7 @@ export const DAtrium: React.FC<ShotP> = ({ t: t0, T }) => { if (t0 < 1.5) { cons
     walker('s4', [-1.9, lerp(0, 1.2, (t % 3) / 3), lerp(16, 18, (t % 3) / 3)], t, 0, 1.6, { h: 1.62, seed: 8 }), walker('s2', [2.0, lerp(1.4, .2, (t % 3) / 3), lerp(18.3, 16.3, (t % 3) / 3)], t, 180, 1.6, { h: 1.7, seed: 9 }),
     person('aru', [.75, .68, 17.0], { t, h: 1.66, face: 180, seed: 2, props: () => ({ expr: 'smile', talk: talking('aru', T), L: DL, hx: -.1, arms: [{ hand: [-180, Math.sin(t * 9) * 40 - 120], pose: 'open_palm' }, { hand: [100, 560], pose: 'relaxed' }] }) })];
   return <Svg bg="#E8E0D0"><Scene3 cam={cam} els={[...els, ...(B ? [plane([-2.1, 5.2, 21.97], [2.1, 5.2, 21.97], [-2.1, 4.2, 21.97], 840, 200, <g>
-    <FT mw={800} x={420} y={80} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={56} fill="#FFC850">ДОБРО ПОЖАЛОВАТЬ</FT><FT mw={800} x={420} y={160} textAnchor="middle" fontFamily="JBM" fontWeight={700} fontSize={48} fill="#8FD0FF">1 КУРС · 2024</FT></g>)] : [])]} /></Svg>; };
+    <FT mw={800} x={420} y={80} textAnchor="middle" fontFamily="JBM" fontWeight={800} fontSize={56} fill="#FFC850">ДОБРО ПОЖАЛОВАТЬ</FT><FT mw={800} x={420} y={160} textAnchor="middle" fontFamily="JBM" fontWeight={700} fontSize={48} fill="#8FD0FF">1 КУРС</FT></g>)] : [])]} /></Svg>; };
 
 // ── 13. Кафе, 15 ноября: Аружан ждёт; за стеклом Диас с цветами, в стекле — он же в 7 классе; уходит; у неё загорается телефон ──
 export const Flowers: React.FC = () => <g><path d="M-10,0 L-30,-110 M0,0 L0,-120 M10,0 L30,-110" stroke="#3A7A3A" strokeWidth={6} />{[[-30, -120], [0, -132], [30, -120], [-15, -105], [15, -108]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={20} fill={i % 2 ? '#E84A6A' : '#F07A9A'} stroke="#A82A4A" strokeWidth={3} />)}

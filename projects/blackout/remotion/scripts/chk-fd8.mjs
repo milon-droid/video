@@ -1,0 +1,2 @@
+// наезды реплик и длины планов филлера v8
+import { VO, SHOTS, DUR } from '../src/fd8/timeline.mjs'; let p = 0, id = ''; for (const v of [...VO].sort((a, b) => a.t - b.t)) { if (v.t < p + .12) console.log('НАЕЗД', id, '→', v.id, 'на', (p + .12 - v.t).toFixed(2)); p = v.t + v.d; id = v.id; } for (const s of SHOTS) if (s.b - s.a > 3.6 && !['p2', 'z3'].includes(s.id)) console.log('длинный план', s.id, (s.b - s.a).toFixed(1)); console.log('DUR', DUR);

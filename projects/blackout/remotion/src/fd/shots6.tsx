@@ -75,9 +75,9 @@ const CoffeeShot: React.FC<{ t: number }> = ({ t }) => { const pc: CamT = cam2(0
 export const DFriends: React.FC<ShotP> = ({ t, T }) => t < 1.9 ? <LibShot t={t} T={T} /> : <CoffeeShot t={t - 1.9} />;
 
 // ── 12в. Ноябрь: зовёт он; первая отмена — смена в кофейне (учится платно), объяснить ей стесняется ──
-const INV: Msg[] = [{ side: 'out', text: ['Аружан, в пятницу кино? 🎬'], at: .1, time: '5 нояб.', st: 'read' }, { side: 'in', text: ['Давай! 🙂'], at: .7, time: '5 нояб.' }];
-const INV2: Msg[] = [...INV.map(m => ({ ...m, at: -1 })), { side: 'out', text: ['Давай в другой раз 🙏'], at: .2, time: '8 нояб.', st: 'read', hl: true }];
-const INV3: Msg[] = [...INV2.map(m => ({ ...m, at: -1, hl: false })), { side: 'out', text: ['Тогда 15-го? Кафе на Арбате ☕'], at: .1, time: '12 нояб.', st: 'read' }, { side: 'in', text: ['Ок 🙂'], at: .6, time: '12 нояб.' }];
+export const INV: Msg[] = [{ side: 'out', text: ['Аружан, в пятницу кино? 🎬'], at: .1, time: '5 нояб.', st: 'read' }, { side: 'in', text: ['Давай! 🙂'], at: .7, time: '5 нояб.' }];
+export const INV2: Msg[] = [...INV.map(m => ({ ...m, at: -1 })), { side: 'out', text: ['Давай в другой раз 🙏'], at: .2, time: '8 нояб.', st: 'read', hl: true }];
+export const INV3: Msg[] = [...INV2.map(m => ({ ...m, at: -1, hl: false })), { side: 'out', text: ['Тогда 15-го? Кафе на Арбате ☕'], at: .1, time: '12 нояб.', st: 'read' }, { side: 'in', text: ['Ок 🙂'], at: .6, time: '12 нояб.' }];
 const ShiftShot: React.FC<{ t: number; T: number }> = ({ t, T }) => { const L = { dark: .35, rim: '#ffb860' };
   // v7: он за барной стойкой — стойка с панелью, кофемашина, стопка стаканов, меню мелом на стене, лампы над стойкой
   const els: El[] = [...CafeIn(t),
