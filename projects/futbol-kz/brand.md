@@ -28,3 +28,4 @@ YouTube описание:
 Закреплённый комментарий: Келіссең — 🟩, келіспесең — 🟥. Кімге қызыл қағаз көрсетер едің?
 
 Лого: brand/logo.mjs, лист brand/logo-v1.png (4 идеи; рекомендую 1 — ствол «Қ» = красная карточка). Ждёт выбора.
+Отзыв 25.12: «шрифт на казахский не ложится» → свои буквы `brand/letters.mjs` (Қ с хвостиком из ножки, Ғ). Лист v2: `brand/logo2.mjs` → `logo-v2.png`. Шрифты без Қ/Ғ: Unbounded, Manrope, Wix Madefor, Jost, Sofia Sans, Alumni, Dela Gothic. С казахскими: Golos, Exo 2, Montserrat, Rubik, Fira, Oswald, Commissioner, Tektur.
