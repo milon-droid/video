@@ -85,7 +85,7 @@ def volosy(body,rig,c,stil='korotkie',n=9000,seed=1,**k):
     if k.get('shapka'): ok&=(fc[:,2]-hz.z)/H<.60
     id=np.nonzero(ok)[0]; pr=ar[id]*(1+3*(abs(fc[id][:,0])<.03)*(stil=='dlinnye')); pr=pr/pr.sum()
     def pick(m): q=r.choice(id,m,p=pr); a=r.random((m,2)); s=a.sum(1)>1; a[s]=1-a[s]; T=v[f[q]]; return T[:,0]+(T[:,1]-T[:,0])*a[:,:1]+(T[:,2]-T[:,0])*a[:,1:],fn[q],front[q]
-    G,GN,GF=pick(k.get('klokov',340)); R,RN,RF=pick(n); d=((R[:,None]-G[None])**2).sum(2); gi=d.argmin(1); S=10; pts=np.zeros((n,S,3))
+    G,GN,GF=pick(k.get('klokov',340)); R,RN,RF=pick(n); d=((R[:,None]-G[None])**2).sum(2); gi=d.argmin(1); S=16 if P['kudr'] and not k.get('kloch') else 10; pts=np.zeros((n,S,3))
     kr=np.array([.012,cy+.045,top]); lobz=(hz.z+H*.72) # макушка
     def flow(p): # от макушки во все стороны по голове; у лба — вперёд или назад; у длинных пробор
         q=p-kr; 
@@ -93,7 +93,7 @@ def volosy(body,rig,c,stil='korotkie',n=9000,seed=1,**k):
         q=q+np.array([0,-1,0])*(.06*P['lob'])*np.clip((kr[1]-p[:,1])/.06,0,1)[:,None]; m=(p-ctr)/el**2; m/=np.linalg.norm(m,axis=1)[:,None]; q=q-m*(q*m).sum(1)[:,None]; return q/(np.linalg.norm(q,axis=1)[:,None]+1e-9)
     gu=r.normal(0,1,(len(G),3))*k.get('razbros',.30 if stil!='dlinnye' else .12); ln=P['L']*(.70+.45*r.random(n))*np.where(RF>.62,P['chel']/P['L'],1)*np.where((R[:,2]-hz.z)/H<.5,k.get('visok',.6 if stil not in('dlinnye',) else 1),1)
     pod_=r.random(n)<.35; ln=np.where(pod_&(P['L']>.02),.016,ln)
-    ph=gi*2.399+r.normal(0,.25,n); gl=np.sin(gi*7.77)*.5+.5; p=R.copy(); pts[:,0]=p-RN*.002; d=flow(p)*(1-P['lift']*.7)+RN*P['lift']+gu[gi]*.5; d/=np.linalg.norm(d,axis=1)[:,None]; lay=1.0+.09*r.random(n)*(.4+P['lift'])
+    ph=gi*2.399+r.normal(0,.25,n); gl=np.sin(gi*7.77)*.5+.5; p=R.copy(); pts[:,0]=p-RN*.002; d=flow(p)*(1-P['lift']*.7)+RN*P['lift']+gu[gi]*.5; d/=np.linalg.norm(d,axis=1)[:,None]; lay=1.0+(.30 if P['kudr'] and not k.get('kloch') else .09)*r.random(n)*(.4+P['lift'])
     for s in range(1,S):
         x=s/(S-1); t=flow(p)*(.55+.25*x)*(np.clip((p[:,2]-hz.z-H*.45)/(H*.3),0,1)[:,None] if stil=='dlinnye' else 1)+np.array([0,0,-1.])*P['gr']*(.4+x)+gu[gi]*.35; d=d*.62+t*.5+r.normal(0,.035,(n,3)); d/=np.linalg.norm(d,axis=1)[:,None]; p=p+d*(ln/(S-1))[:,None]
         q=p-ctr; rr=np.linalg.norm(q/el,axis=1); m=(rr<lay)&(p[:,2]>hz.z-.01)&(P['L']>.02); p[m]=ctr+q[m]*(lay/rr)[m][:,None]
@@ -103,7 +103,9 @@ def volosy(body,rig,c,stil='korotkie',n=9000,seed=1,**k):
         pts[:,s]=p
     for s in range(1,S): # сбить в пряди
         x=s/(S-1); c0=np.zeros((len(G),3)); cn=np.bincount(gi,minlength=len(G))[:,None].clip(1); [np.add.at(c0[:,a],gi,pts[:,s,a]) for a in range(3)]; c0/=cn; pts[:,s]+=(c0[gi]-pts[:,s])*(P['klok']*x**.8)
-        if P['kudr']: a=ph+x*(8.5+3*gl); rd=.0095*min(1,x*2.2)*(.8+.5*gl); e1=np.cross(RN,[0,0,1.]); e1/=np.linalg.norm(e1,axis=1)[:,None]+1e-6; e2=np.cross(RN,e1); pts[:,s]+=(e1*np.cos(a)[:,None]+e2*np.sin(a)[:,None])*rd[:,None]
+        if P['kudr']: a=ph+x*((8.5 if k.get('kloch') else 11.)+3*gl); rd=(.0095 if k.get('kloch') else .0165)*min(1,x*2.2)*(.8+.5*gl); e1=np.cross(RN,[0,0,1.]); e1/=np.linalg.norm(e1,axis=1)[:,None]+1e-6; e2=np.cross(RN,e1); pts[:,s]+=(e1*np.cos(a)[:,None]+e2*np.sin(a)[:,None])*rd[:,None]
+    if stil!='ezhik': # подложка цвета корней: кожа не просвечивает на проборе
+        q=f[ok]; un,iv=np.unique(q,return_inverse=True); cap=bpy.data.meshes.new('podlozhka'); cap.from_pydata((v[un]+nn[un]*.0013).tolist(),[],iv.reshape(q.shape).tolist()); cap.polygons.foreach_set('use_smooth',[True]*len(cap.polygons)); cm=bpy.data.materials.new('podl'); cm.use_nodes=True; cb=next(n_ for n_ in cm.node_tree.nodes if n_.type=='BSDF_PRINCIPLED'); cb.inputs['Base Color'].default_value=(*[x*.55 for x in col(c)[:3]],1); cb.inputs['Roughness'].default_value=.7; cap.materials.append(cm); co=bpy.data.objects.new('podlozhka',cap); bpy.context.scene.collection.objects.link(co); co.parent=rig; co.parent_type='BONE'; co.parent_bone='head'; bpy.context.view_layer.update(); co.matrix_world=Matrix()
     if k.get('kloch'): return lokony(pts,k['kloch'],k.get('rk',.010),c,rig,P['kudr'],RN)
     cv=bpy.data.hair_curves.new('volosy'); cv.add_curves([S]*n); cv.position_data.foreach_set('vector',pts.reshape(-1).astype(np.float32)); at=cv.attributes.new('radius','FLOAT','POINT') if 'radius' not in cv.attributes else cv.attributes['radius']; ra=np.tile(np.linspace(1,.35,S),n)*k.get('tol',.00022); at.data.foreach_set('value',ra.astype(np.float32)); cv.materials.append(volos_mat(c))
     o=bpy.data.objects.new('volosy',cv); bpy.context.scene.collection.objects.link(o); o.parent=rig; o.parent_type='BONE'; o.parent_bone='head'; bpy.context.view_layer.update(); o.matrix_world=Matrix(); return o

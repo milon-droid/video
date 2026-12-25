@@ -20,11 +20,11 @@ _c={}; _f={}
 def _legk(d,n=110000):
     if len(d.polygons)<n: return d
     o=w.link(bpy.data.objects.new('t',d)); m=o.modifiers.new('d','DECIMATE'); m.ratio=n/len(d.polygons); q=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); return q
-def kuzov(k,c=None,okno=0):
+def kuzov(k,c=None,okno=0,ng=110000):
     """меш машины с краской; okno=(y0,y1,z0) — убрать стекло водителя"""
-    key=(k,c,okno); fk=(k,okno); f,L,r,pn,gn=K[k]
+    key=(k,c,okno,ng); fk=(k,okno,ng); f,L,r,pn,gn=K[k]
     if key in _c: return _c[key]
-    if fk not in _f: d,dm=w.model(f,length=L,rot=r); d=_legk(d).copy(); _f[fk]=(d,float(dm[0]),float(dm[2]),list(d.materials))
+    if fk not in _f: d,dm=w.model(f,length=L,rot=r); d=_legk(d,ng).copy(); _f[fk]=(d,float(dm[0]),float(dm[2]),list(d.materials))
     d,W,H,mt=_f[fk]; mt=list(mt)
     for i,m in enumerate(mt):
         if not m: continue
@@ -36,15 +36,16 @@ def kuzov(k,c=None,okno=0):
             else: mt[i]=kraska(c)
     if okno and not d.get('okno'):
         d['okno']=1; y0,y1,z0=okno; gi=[i for i,m in enumerate(mt) if m and m.name.startswith('steklo')]; bm=bmesh.new(); bm.from_mesh(d); D=[f for f in bm.faces if f.material_index in gi and f.calc_center_median().x>W*.24 and y0<f.calc_center_median().y<y1 and f.calc_center_median().z>z0]; print('окно',k,len(D)); bmesh.ops.delete(bm,geom=D,context='FACES'); bm.to_mesh(d); bm.free()
+    d=d.copy()
+    for i,m in enumerate(mt): d.materials[i]=m
     _c[key]=(d,W,L,H,mt); return _c[key]
 K.update(sentra=('c_sentra',4.62,math.pi/2,('wire_087224198_1','wire_143224087_2'),()),accord=('c_accord',4.94,0,('Body_Color',),('Translucent_Glas',)),logan=('c_logan',4.25,0,('Kuzov1',),('glass',)),sportage=('c_sportage',4.44,0,('Body_1',),('window_glass','Translucent_Glas')),b3=('c_b3',4.57,0,('.010',),()),avtobus=('c_isuzu',9.0,-math.pi/2,(),()))
 AVTORY+='; Sentra — Davidson741; Accord — David_Holiday; Logan — goooddenis; Sportage — farhad.Guli; Passat B3 — kuwalol93; автобус — own.guest'
 def _fara(e): return bpy.data.materials.get('fara%g'%e) or w.flat('fara%g'%e,(1,.93,.80),.3,0,e)
 def _fon(e): return bpy.data.materials.get('fon%g'%e) or w.flat('fon%g'%e,(1.,.035,.02),.3,0,e)
-def avto(k,x,y,rot=0,c=None,front=0,tail=0,okno=0,beam=230,lampy=True,taxi=False):
+def avto(k,x,y,rot=0,c=None,front=0,tail=0,okno=0,beam=230,lampy=True,taxi=False,ng=110000):
     """машина на месте; front/tail — яркость фар и фонарей; lampy=False — светятся только стёкла"""
-    d,W,L,H,mt=kuzov(k,CV.get(c,c) if c else None,okno); o=w.put(d,x,y,0,rot,1,'car');
-    for sl,m in zip(o.material_slots,mt): sl.link='OBJECT'; sl.material=m
+    d,W,L,H,mt=kuzov(k,CV.get(c,c) if c else None,okno,ng); o=w.put(d,x,y,0,rot,1,'car');
     o['HW']=(H,W,L); bpy.context.view_layer.update(); R=Matrix.Rotation(rot,3,'Z'); P=lambda a,b,q:Vector((x,y,0))+R@Vector((a,b,q))
     zf=min(.72,.44*H); zt=min(.95,.58*H)
     for on,sg,z,sx in((front,-1,zf,.35),(tail,1,zt,.37)):

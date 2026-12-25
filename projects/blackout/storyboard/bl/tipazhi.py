@@ -8,7 +8,7 @@ def T(n): # материалы создаются при вызове, а не �
     t=lambda c,k='хлопок',c2=None,sc=1.: tkan('t'+n+c[1:],c,c2,'хлопок' if GLADKO and k=='вязка' else k,sc) # в стиле сериала вязка не рябит
     return {
  # ── наши трое
- 'alik':dict(mac=dict(height=.56,muscle=.5,weight=.42,race=dict(asian=.45,caucasian=.55,african=0.)),kozha='toigo_light_skin_male_bronze',glaza='green',vol=('#3a2316','kudri',{'n':15000}),brovi='eyebrow008',vc='#2c1a10',tar={'nose/nose-hump-incr':.2,'head/head-oval':.5,'chin/chin-triangle':.4},
+ 'alik':dict(mac=dict(height=.56,muscle=.5,weight=.42,race=dict(asian=.45,caucasian=.55,african=0.)),kozha='toigo_light_skin_male_bronze',glaza='green',vol=('#3a2316','kudri',{'n':17000,'klokov':120,'L':.085,'chel':.085,'klok':.93,'lin':.05}),brovi='eyebrow008',vc='#2c1a10',tar={'nose/nose-hump-incr':.2,'head/head-oval':.5,'chin/chin-triangle':.4},
    odezhda=[(TS,t('#33506b')),(SHIRT,t('#a84a24','клетка'),{'vyn':.008,'raskr':.075,'tol':.0025}),(J,t('#3d5674','деним')),(SN,None)]),
  'beka':dict(mac=dict(height=.40,muscle=.42,weight=.50,race=dict(asian=.95,caucasian=.05,african=0.)),kozha='young_asian_male',vol=('#120d0b','korotkie',{'n':15000,'L':.05,'chel':.062}),brovi='eyebrow010',tar={'head/head-round':.4,'cheek/l-cheek-volume-incr':.3},
    odezhda=[(TS,t('#26262b')),(HOOD,t('#6d1f30','флис'),{'vyn':.012,'tol':.003,'nizh':.05}),(J,t('#23262c','деним')),(SN,None),('spamrakuen_tbm_glasses_frames_01',ochki())]),
@@ -38,6 +38,6 @@ TOLPA=['puhovik','palto','babushka','ded','student','devushka','kostyum','tetya'
 KOJA=dict(alish='#e3b28d',alik='#e2ad8c',beka='#c98d63',dias='#edc4a6',vodA='#c98a5c',vodB='#dba880',vodW='#dba27c',kid='#f0c3a2')
 def nash(n,poza=STOIT,**k): # тот же человек в стиле сериала
     global GLADKO; GLADKO=1; d=T(n); GLADKO=0; d.update(k); d['tar']={**d.get('tar',{}),**STAR}; d['mac']={**d['mac'],'muscle':.4,'weight':min(d['mac'].get('weight',.5),.5)}; v=d['vol']; kud=v[1]=='kudri'; q=v[2] if len(v)>2 else {}
-    d['vol']=(v[0],v[1],{**q,'n':9000,'kloch':170 if kud else 150,'rk':.0195 if kud else .0095,'klokov':150,'klok':.25,'lin':.10 if kud else .02,**({'chel':.115,'L':.09} if v[1]=='chelka' else {}),**({'L':.17,'chel':.15,'rs':.35} if v[1]=='dlinnye' else {}),**({'chel':.06,'L':.055} if v[1]=='korotkie' else {})}) if v[1]!='ezhik' else v
+    d['vol']=(v[0],v[1],{**q,'n':9000,'kloch':170 if kud else 150,'rk':.0195 if kud else .0095,'klokov':150,'klok':.25,'lin':.10 if kud else .02,**({'chel':.115,'L':.09} if v[1]=='chelka' else {}),**({'L':.17,'chel':.15,'rs':.35} if v[1]=='dlinnye' else {}),**({'chel':.06,'L':.055} if v[1]=='korotkie' else {'chel':.062,'L':.060} if kud else {})}) if v[1]!='ezhik' else v
     d['resn']='eyelashes01'; r=chelovek(n+'N',poza=poza,**d); return stilizuy(r,KOJA.get(n,'#e0aa86'),d.get('vc') or v[0])
 def sozdat(n,poza=STOIT,**k): d=T(n); d.update(k); return chelovek(n,poza=poza,**d)

@@ -4,7 +4,7 @@ from concurrent.futures import ProcessPoolExecutor
 _cpu=None
 def agx(im): # та же проявка, что у 13 кадров: AgX, повышенный контраст
     global _cpu
-    if _cpu is None: c=oc.Config.CreateFromFile(glob.glob('/opt/bl/*/*/datafiles/colormanagement/config.ocio')[0]); L=oc.LegacyViewingPipeline(); L.setLinearCC(oc.ExposureContrastTransform(exposure=.3)); L.setDisplayViewTransform(oc.DisplayViewTransform(src='Linear Rec.709',display='sRGB',view='AgX')); L.setLooksOverrideEnabled(True); L.setLooksOverride('AgX - Medium High Contrast'); _cpu=L.getProcessor(c).getDefaultCPUProcessor()
+    if _cpu is None: c=oc.Config.CreateFromFile((glob.glob('/opt/bl/*/datafiles/colormanagement/config.ocio')+glob.glob('/opt/bl/*/*/datafiles/colormanagement/config.ocio'))[0]); L=oc.LegacyViewingPipeline(); L.setLinearCC(oc.ExposureContrastTransform(exposure=.3)); L.setDisplayViewTransform(oc.DisplayViewTransform(src='Linear Rec.709',display='sRGB',view='AgX')); L.setLooksOverrideEnabled(True); L.setLooksOverride('AgX - Medium High Contrast'); _cpu=L.getProcessor(c).getDefaultCPUProcessor()
     r=np.ascontiguousarray(im[...,::-1],np.float32).copy(); _cpu.applyRGB(r); return r[...,::-1].copy()
 def one(a):
     f,o,W,H=a; n=os.path.basename(f)[:-4]

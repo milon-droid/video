@@ -16,7 +16,7 @@ def machiny():
     for i,((x,z,yw,_),(k,c)) in enumerate(zip(NAZ,N)): C.append(avto(k,x,z+YO,(180-yw)*DG,c,1,1,ok.get(i,0)))
     G=['nexia','vaz07','golf2','sportage','w124','logan','tucson','pajero','b3','golf4','priora','sentra']; CC=['belyi','chern','serebro','grafit','vishnya','siniy','zelen','bezh','belyi','serebro']; r=random.Random(11); n=0; pr=[None]*2
     def one(x,y,rot,f,t):
-        k=r.choice([g for g in G if g not in pr]); pr[:]=[pr[1],k]; far=y>44 or abs(x)>17; avto(k,x,y,rot,r.choice(CC),f,t,beam=60,lampy=not far)
+        k=r.choice([g for g in G if g not in pr]); pr[:]=[pr[1],k]; far=y>44 or abs(x)>17; avto(k,x,y,rot,CC[G.index(k)%len(CC)] if far else r.choice(CC),f,t,beam=60,lampy=not far,ng=26000 if far else 60000)
     for li,x in enumerate((-5.6,-1.9,1.9,5.6)):
         y=34+li*1.3
         while y<128: up=x>0; one(x+r.uniform(-.15,.15),y,(math.pi if up else 0)+r.uniform(-.03,.03),0 if up else 1,1 if up else 0); y+=r.uniform(5.6,7.2)

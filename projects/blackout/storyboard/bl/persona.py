@@ -1,7 +1,7 @@
 # Один человек пролёта → свой .blend с готовым движением (лёгкие текстуры). blender -b --python persona.py -- <папка> имя,имя…   REAL=1 — реалистичный
 import sys,os,math,time,numpy as np; HD=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HD,HD+'/../p4v43/src']
 import bpy; from mathutils import Vector,Matrix; import world as w; import tipazhi as TP; from lyudi import *; from polet_dan import *; HD=os.path.dirname(os.path.abspath(__file__))
-REAL=int(os.environ.get('REAL','0')); chel=TP.sozdat if REAL else TP.nash; DG=math.pi/180; KON=342
+REAL=int(os.environ.get('REAL','0')); chel=TP.sozdat if REAL else TP.nash; DG=math.pi/180; KON=int(os.environ.get('KON','342')); IDUT=int(os.environ.get('IDUT','0'))
 def golos(n):
     import subprocess; p=f'{HD}/../../assets/vo/s2/{n}-fit.wav'; a=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar','12000','-f','f32le','-'],capture_output=True).stdout,np.float32); e=np.array([np.sqrt((a[i:i+400]**2).mean()+1e-9) for i in range(0,len(a)-400,400)]); e=np.convolve(e,[.25,.5,.25],'same'); return np.clip(e/np.percentile(e,92),0,1.1)
 class Vod:
@@ -41,8 +41,9 @@ def legche(px):
 if __name__=='__main__':
     a=sys.argv[sys.argv.index('--')+1:]; os.makedirs(a[0],exist_ok=True)
     for n in a[1].split(','):
-        T0=time.time(); w.reset(); car=w.link(bpy.data.objects.new('CAR',None)); vo=n in VOD; prim=vo or n in [q[0] for q in NASHI]
+        T0=time.time(); w.reset(); car=w.link(bpy.data.objects.new('CAR',None)); vo=n in VOD and not IDUT; prim=vo or n in [q[0] for q in NASHI]
         if vo: P=Vod(n,{i:car for i in range(3)}); r=P.r; r.parent=None
+        elif IDUT: P=Hod(n,0,0,0,1.05); r=P.r
         else: q=next(q for q in LYUDI+[(m,x,y,90,.95,10.2) for m,x,y in NASHI] if q[0]==n); P=Hod(*q); r=P.r
         ms=[o for o in bpy.data.objects if o.type!='ARMATURE' and o is not car and o.name!='CAR']; T1=time.time()
         for o in ms: o.hide_viewport=True
@@ -56,7 +57,7 @@ if __name__=='__main__':
                 for q in P.keys: q.value=.06+a_*.62; q.keyframe_insert('value',frame=f)
             r.parent=None
         for o in ms: o.hide_viewport=False
-        if not prim: # прохожие видны мельком: без сглаживания и зубов
+        if not vo: # пешеходы видны мельком: без сглаживания (оно съедало гигабайты) и зубов
             for o in list(ms):
                 if o.get('vid') in('teeth_base','tongue01'): ms.remove(o); bpy.data.objects.remove(o); continue
                 for m in list(o.modifiers):
