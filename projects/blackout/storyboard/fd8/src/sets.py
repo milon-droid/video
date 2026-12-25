@@ -121,6 +121,9 @@ def klass(sunaz=-62,sunel=27,suncol='#ffd9a0',se=5.5,day=1,stuff=True,brd='board
     for a in((bx0-.07,bx1+.07,bz1,bz1+.07),(bx0-.07,bx1+.07,bz0-.07,bz0),(bx0-.07,bx0,bz0,bz1),(bx1,bx1+.07,bz0,bz1)): box(a[0],a[1],Y-.08,Y,a[2],a[3],wd,'bram',.006)
     box(bx0,bx1,Y-.17,Y-.05,bz0-.09,bz0-.065,wd,'bram'); [box(-1.2+k*.12,-1.13+k*.12,Y-.13,Y-.115,bz0-.065,bz0-.05,F(c,.9),'mel') for k,c in enumerate(['#ffffff','#f4e08a','#f0a0a0','#ffffff'])]; box(.9,1.08,Y-.15,Y-.08,bz0-.065,bz0-.02,F('#6a4a3a',.9),'mel',.01)
     pic('rasp.jpg',(-2.75,Y-.02,1.95),.8,1.07,'-y',frame=wd); pic('form.jpg',(2.7,Y-.02,1.95),.78,1.08,'-y',frame=wd)
+    # над доской: часы и ряд рамок (emptycheck: пустая стена над доской)
+    for k,(f,x) in enumerate((('p3.jpg',-1.5),('p1.jpg',-.95),('p4.jpg',.95),('p2.jpg',1.5))): pic(f,(x,Y-.02,2.74),.34,.44,'-y',frame=wd)
+    G('wall_clock',0,Y-.04,2.62,0,.32)
     # свет: лампы на потолке
     for x in(-2,.2,2.4):
         for y in(-1.8,.9): box(x-.6,x+.6,y-.09,y+.09,Z-.14,Z-.06,F('#fff4e0',.4,0,.8 if day else 0),'lamp',.02)
