@@ -29,9 +29,9 @@ def cues(v,D):
         LL={l['key']:l['words'] for l in T[v]['lines']};nw=lambda s:re.sub(r'[«»"—\s]','',s.lower());X=9e9
         def a(k,x=None,n=0):
             z=[q['s'] for q in LL.get(k,[]) if not x or nw(q['w']).startswith(x)];return z[n] if len(z)>n else X
-        MK=lambda t:L(t,'writing-marker-write',.3,1,'start');kn=a('b2','түрткілейді');ex=a('b2','әй');t0=a('tb');c0,c1=a('ct','қай')-.07,a('ct','комментке')-.07
-        o=[TH(a('kc','кім')+.1,.5),TH(a('kc','қайрат'),.5),L(a('kc','қайрат')+.1,'celebration-applause-big',.4),PG(a('b1')-.1,.35),MK(a('b1')+.25),MK(a('rj','доп')-.05),MK(a('rj','ешкім')-.05),PG(a('li')-.05,.35),
-           TK(kn,.4,.7),TK(kn+.34,.4,.7),TK(ex+.05,.4,.7),TH(t0+.9,.45),CH(a('qd','ұстадың'),.2),TH(a('tr','соқты'),.5),L(a('tr','чемпион')-.05,'celebration-applause-big',.4),MK(a('ab','алып')),PO(c1,.3)]+[TK(c0+.15+k*(c1-c0)/7,.2) for k in range(6)]
+        MK=lambda t:L(t,'writing-marker-write',.3,1,'start');t0=a('tb');c0,c1=a('ct','қай')-.07,a('ct','комментке')-.07
+        o=[TH(a('kc','кім')+.1,.5),TH(a('kc','қайрат'),.5),PG(a('b1')-.1,.35),MK(a('b1')+.25),MK(a('rj','доп')-.05),MK(a('rj','ешкім')-.05),
+           TH(t0+.9,.45),CH(a('qd','ұстадың'),.2),TH(a('tr','соқты'),.5),MK(a('ab','алып')),PO(c1,.3)]+[TK(c0+.15+k*(c1-c0)/7,.2) for k in range(6)]
         return [x for x in o if x and x['t']<1e6]
     if v=='KM':  # касса, чек, штампы, кадры сериала, рост клуба
         RL=lambda t,n=4:[TK(t+j*.055,.3,1.3) for j in range(n)];MR=lambda t,g=.6:L(t,'money-register',g)
@@ -114,7 +114,7 @@ def go(v):
     G=min(1,rms(vo[on])/rms(z[on])/10**(14/20));z*=1-(1-G)*d
     ez=lambda:np.array([rms(z[i:i+2400]) for i in range(0,N,2400)])/rms(vo[on]);loud=20*np.log10(ez().max()+1e-9)
     if v=='GL':  # громкость: ни один эффект (и в паузах тоже) не громче голоса −8 дБ; частота: не больше 25 в минуту
-        g=np.minimum(1,10**(-8.5/20)/np.maximum(ez(),1e-9));g=np.minimum(g,np.minimum(np.r_[g[1:],1],np.r_[1,g[:-1]]));z*=np.interp(np.arange(N),np.arange(len(g))*2400+1200,g)[:,None].astype(np.float32);loud=20*np.log10(ez().max());assert loud<-7.5 and len(cu)/D*60<=25,(loud,len(cu))
+        g=np.minimum(1,10**(-8.5/20)/np.maximum(ez(),1e-9));g=np.minimum(g,np.minimum(np.r_[g[1:],1],np.r_[1,g[:-1]]));z*=np.interp(np.arange(N),np.arange(len(g))*2400+1200,g)[:,None].astype(np.float32);loud=20*np.log10(ez().max());assert loud<-7.5 and len(cu)/D*60<=25,(loud,len(cu));assert not [q for q in cu if re.search('applause|crowd|cheer',str(q.get('id','')))],'аплодисменты запрещены'
     r=[]
     for name,mm in((v,1),(v+'-nomusic',0)):
         o=f'{R}/mix/{name}.wav';B.wav(o+'.t.wav',(vo+mu*mm+z)*.7);I=float(re.findall(r'I:\s+(-?[\d.]+) LUFS',subprocess.run(['ffmpeg','-i',o+'.t.wav','-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr)[-1])
