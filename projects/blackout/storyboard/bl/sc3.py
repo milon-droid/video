@@ -191,15 +191,15 @@ def dym(n,mat): # клуб: шар со «цветной капустой»
     return [link(bpy.data.objects.new('dym',R_[i%4])) for i in range(n)]
 def start(n):
     global K; baikonur(); e,F,l=soyuz(); m=M('dymm'); gp=m.n('ShaderNodeNewGeometry').outputs['Position']; val=m.n('ShaderNodeCombineXYZ',{2:4.}); ds=m.n('ShaderNodeVectorMath',{0:gp,1:val.outputs[0]},operation='DISTANCE').outputs[1]; gl=m.n('ShaderNodeMath',{0:2.718,1:m.n('ShaderNodeMath',{0:ds,1:-1/10},operation='MULTIPLY').outputs[0]},operation='POWER').outputs[0]; sila=m.n('ShaderNodeMath',{0:gl,1:0.},operation='MULTIPLY'); m.set(Base_Color=(.74,.70,.67,1),Roughness=1.,Emission_Color=(1.,.40,.11,1)); m.l(sila.outputs[0],m.m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']); rr=random.Random(9); z0=2.0
-    T0=.55; hz=lambda t: z0+(0 if t<1.05 else 5.4*(t-1.05)**2.15) if n==1 else 210+58*t+9*t*t
+    T0=.55; hz=lambda t: z0+(0 if t<1.05 else 6.4*(t-1.05)**2.1) if n==1 else 210+58*t+9*t*t
     if n==1:
         P=dym(230,m.m); pr=[(rr.uniform(0,2*pi),rr.uniform(.4,3.6),rr.uniform(.6,1.),rr.uniform(0,6.28),rr.uniform(.7,1.35)) for _ in P]
         def f(t):
             for o,(a,b,v,q,k) in zip(P,pr):
                 d=t-b*.95+.2
                 if d<=0: o.hide_render=True; continue
-                o.hide_render=False; r=6+34*v*(1-math.exp(-d*.62)); a2=a if abs(math.sin(a))>.25 else a+.5; o.location=(r*math.cos(a2)*1.35,r*math.sin(a2),1.5+k*1.2+d*2.1*k+3.*(1-math.exp(-d))); g=(2.2+5.4*(1-math.exp(-d*.75)))*k; o.scale=(g*1.12,g,g*.92); o.rotation_euler=(q+d*.32,q*2,q+d*.2)
-        anim.append(f); K=lambda t:((-31,-92,3.6),(L(0,-2,ss(1,4,t)),0,L(31,max(31,hz(t)+24),ss(1.2,2.6,t))),L(26,24,ss(0,3.6,t)))
+                o.hide_render=False; r=6+34*v*(1-math.exp(-d*.62)); a2=(0 if a<pi else pi)+(a%pi-pi/2)*.62; r*=1.15; o.location=(r*math.cos(a2)*1.35,r*math.sin(a2),1.2+k*1.+d*1.15*k*(1+r/26)+1.5*(1-math.exp(-d))); g=(1.5+3.5*(1-math.exp(-d*.7))+r*.035)*k; o.scale=(g*1.12,g,g*.92); o.rotation_euler=(q+d*.32,q*2,q+d*.2)
+        anim.append(f); K=lambda t:((-22,-80,2.6),(L(0,-2,ss(1,4,t)),0,L(27,max(27,hz(t)+19),ss(1.3,2.8,t))),L(25,24,ss(0,3.6,t)))
     else: # уже высоко: догоняем, внизу огни степи и столб дыма
         P=dym(120,m.m); pr=[(rr.uniform(0,2*pi),i/len(P),rr.uniform(.7,1.3),rr.uniform(0,6.28)) for i in range(len(P))]
         def f(t):
