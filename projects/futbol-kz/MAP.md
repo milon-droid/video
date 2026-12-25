@@ -56,7 +56,9 @@
 - DS: `Chat` (семейный чат), `Top` (список с «???»), звонок, дневник. KM: `Till` (касса), `Rec` (чек, строки печатаются), `Tv` (телевизор с видео внутри), `Min` (29 матчей и одна минута), `Goal` (счёт голов, шаг 0,5 с).
 - `tools-n/`: `gcut.py` — вертикальная нарезка матча с ведением, `rg.py`/`prep.py`/`gi.py` — кадры и фото. Качать с archive.org — curl кусками по 32 МБ в 4 потока: одно соединение ползёт, urllib зависает.
 
-## Партия 12: GP «Гарри Поттер және футбол»
-- `scripts12.py` → `voice/v12.json` (`GPw-`) → `timeline12.py` → `remotion2/src/GP.tsx` → `build-audio6.py GP` → `build-video.sh GP` → `build-patch.py` → `build-site3.py`.
-- В `GP.tsx`: `Snitch`/`Fly` (снитч из кадра фильма, летит между блоками), `Prog` (номер блока), `Page` (страница с маркером), `Poster`, `Crest` (герб-печать), `Beam`/`Sp` (заклинание, искры), `Half` (экран на части).
-- Клипы: `tools-n/cut12.py`, `cut12b.py` (трейлеры HBO/WB, ITV), вырезки `prep12.py`; `rv/` не в git. Рендер запускать фоновой задачей, не `nohup &` внутри команды: он падает с EPIPE.
+## GP «Гарри Поттер және футбол» (v2, 25.12.2026)
+- `scripts13.py` → `voice/v13.json` (`GPx-`) → `timeline13.py` → `remotion2/src/GP.tsx` → `build-audio6.py GP` → `SCALE=1.5 CRF=16 OCRF=20 MR=7500k BS=15000k bash ../build-video.sh GP` (1080×1920) → `build-patch.py` → `build-site3.py`.
+- Клипы `rv/p-*.mp4`: `tools-n/cut13.sh` (исходники — официальные ролики HBO/WB, матчи с archive.org; не в git). Вырезка героя по кадрам: `tools-n/matte13.py`.
+- В `GP.tsx`: `V` (HD-план, `mt` — герой поверх слова), `P` (фото с камерой по ключам), `C` (вырезка), `Ring`, `Say` (фразы по таблице `PH`), `Sub` (перевод реплики), `Club`, `Poster` (плакат оживает), `Two` (выбор клуба), `Cuts`.
+- Звук: подложка «Hedwig's Theme», молчит в реплике Месси и на «ойын бітті»; живой звук `film-vam`, `film-tak`.
+- v1 (плашки, снитч-полёт) отвергнут — в истории git.

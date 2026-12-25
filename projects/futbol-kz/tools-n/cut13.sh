@@ -1,0 +1,39 @@
+#!/bin/bash
+# GP v2: HD-планы. Режем в родном размере (без вертикальной обрезки — кроп делает Remotion), полосы срезаны. Запуск из папки с исходниками: bash cut13.sh ВЫХОД
+O=$1; mkdir -p $O; H="crop=1920:868:0:106,"; T="zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,scale=1920:-2:flags=lanczos,eq=brightness=.02:saturation=1.12,"
+cat <<L | xargs -P 6 -d '\n' -I{} bash -c 'IFS="|" read n s a d f <<<"{}"; ffmpeg -nostdin -v error -y -ss $a -i "$s" -t $d -an -vf "${f}fps=30,setsar=1,format=yuv420p" -c:v libx264 -preset medium -crf 14 -g 15 '$O'/p-$n.mp4 2>&1 | grep -v "Could not find ref\|PPS" | tail -2'
+cry|../yt/final.mp4|141.55|.72|$H
+eye|../yt/ts1.mp4|49|2.6|$H
+har|mes2.mp4|51.85|2.5|$H
+vam|mes2.mp4|53.0|3.2|$H
+yard|mes2.mp4|13.0|3.2|$H
+let|mes2.mp4|0.3|4|$H
+foot|mes2.mp4|29.6|2|$H
+mface|mes2.mp4|31.7|2.8|$H
+plate|mes2.mp4|35.8|2.4|$H
+num|mes2.mp4|56.5|6|$H
+robe|mes2.mp4|45.8|1.35|$H
+ron|../yt/final.mp4|116|2.4|$H
+herm|../yt/final.mp4|113.6|2.2|$H
+snape|../yt/final.mp4|80.2|2.4|$H
+read|../yt/final.mp4|43.2|2.6|$H
+scream|../yt/final.mp4|144.15|1.1|$H
+hat|../yt/ts2.mp4|38.6|3|$H
+qh|../yt/ts2.mp4|94.6|1.0|$H
+qs|../yt/ts2.mp4|95.55|1.05|$H
+pals|../yt/ts2.mp4|100.6|2.4|$H
+hall|../yt/ts2.mp4|4.4|3.5|$H
+wand|f1.mp4|11.5|3|crop=1920:800:0:12,
+scar|f1.mp4|65.2|2|crop=1920:800:0:12,
+fhar|f1.mp4|107.0|3.4|crop=1920:800:0:12,
+fron|f1.mp4|63.95|1.15|crop=1920:800:0:12,
+palm|f1.mp4|78.25|1.2|crop=1920:800:0:12,
+snit|f1.mp4|79.6|4|crop=1920:800:0:12,
+up|f1.mp4|51.6|2.2|crop=1920:800:0:12,
+kp|k33.ts|15.8|4|$T
+kf|k73.ts|11.9|1.8|$T
+kkz|k73.ts|19.6|2.1|$T
+sad|k66.ts|8.8|4.8|$T
+tak|tak.mp4|2.4|12|crop=405:720:437:0,scale=810:1440:flags=lanczos,unsharp=5:5:.5,
+fan|eur.mp4|186|12.5|
+L
