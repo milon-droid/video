@@ -2,7 +2,7 @@
 import json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 R = '/home/user/video/projects/blackout'; O = R + '/assets/vo/fd8/'; os.makedirs(O, exist_ok=True)
-PITCH = {'d1': 1.17, 'a0': 1.12, 'u1': 1.15, 'u3': 1.15, 'm2': 1.14}; TEMPO = {'n10': 1.06, 's1': 1.05, 'n5': 1.05}
+PITCH = {'d1': 1.17, 'a0': 1.12, 'u1': 1.08, 'u3': 1.15, 'm2': 1.14}; TEMPO = {'n10': 1.06, 's1': 1.05, 'n5': 1.05}
 def go(k):
     f = f'{R}/vo/fd-v8-raw/{k}.wav'; w = O + k + '.wav'
     rb = f'rubberband=pitch={PITCH[k]}:formant=shifted,' if k in PITCH else (f'atempo={TEMPO[k]},' if k in TEMPO else '')
