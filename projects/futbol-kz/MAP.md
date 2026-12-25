@@ -55,3 +55,8 @@
 - Партия 11 (EN v2: `ENx-` новые + `ENw-` старые реплики, карта OLDE): `scripts11.py` → `voice/v11.json` (`ENw-`, `KMx-` + старые `KMw-`) → `timeline11.py` (пишет `timeline10.json`) → `remotion2/src/EN.tsx`, `KM.tsx` → `build-audio6.py EN KM` → `build-video.sh` → `build-patch.py` → `build-site3.py`. `DS.tsx` удалён (есть в истории git). Запреты: `banned.txt` + `oldcheck.sh`.
 - DS: `Chat` (семейный чат), `Top` (список с «???»), звонок, дневник. KM: `Till` (касса), `Rec` (чек, строки печатаются), `Tv` (телевизор с видео внутри), `Min` (29 матчей и одна минута), `Goal` (счёт голов, шаг 0,5 с).
 - `tools-n/`: `gcut.py` — вертикальная нарезка матча с ведением, `rg.py`/`prep.py`/`gi.py` — кадры и фото. Качать с archive.org — curl кусками по 32 МБ в 4 потока: одно соединение ползёт, urllib зависает.
+
+## Партия 12: GP «Гарри Поттер және футбол»
+- `scripts12.py` → `voice/v12.json` (`GPw-`) → `timeline12.py` → `remotion2/src/GP.tsx` → `build-audio6.py GP` → `build-video.sh GP` → `build-patch.py` → `build-site3.py`.
+- В `GP.tsx`: `Snitch`/`Fly` (снитч из кадра фильма, летит между блоками), `Prog` (номер блока), `Page` (страница с маркером), `Poster`, `Crest` (герб-печать), `Beam`/`Sp` (заклинание, искры), `Half` (экран на части).
+- Клипы: `tools-n/cut12.py`, `cut12b.py` (трейлеры HBO/WB, ITV), вырезки `prep12.py`; `rv/` не в git. Рендер запускать фоновой задачей, не `nohup &` внутри команды: он падает с EPIPE.
