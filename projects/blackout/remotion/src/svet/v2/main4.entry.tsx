@@ -1,0 +1,4 @@
+// M4 — выпуск 1 целиком в 3D: герои, предметы и интерфейсы three.js, места Blender
+import React from 'react'; import { AbsoluteFill, Composition, registerRoot } from 'remotion'; import { Main4 } from './Main4'; import { FRAMES } from './t4'; import { RES } from '../r3d/Tri';
+const M7: React.FC = () => { RES.k = 2 / 3; return <AbsoluteFill><div style={{ width: 1080, height: 1920, transform: 'scale(.66666667)', transformOrigin: '0 0', position: 'absolute' }}><Main4 /></div></AbsoluteFill>; }, MF: React.FC = () => { RES.k = 1; return <Main4 />; }, M8: React.FC = () => { RES.k = 2; return <Main4 />; };
+registerRoot(() => <>{([['M4', MF, 1080, 1920], ['M4-4k', M8, 1080, 1920], ['M4-720', M7, 720, 1280]] as any).map(([id, C, w, h]: any) => <Composition key={id} id={id} component={C} width={w} height={h} fps={30} durationInFrames={FRAMES} />)}</>);
