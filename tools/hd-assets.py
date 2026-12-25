@@ -2,7 +2,7 @@
 python3 hd-assets.py video ЛОГ remotion2 MODEL [k/n]  — ЛОГ: строки «SR имя_x-y_ш-в кадр» (рендер с REMOTION_HDLOG=1)
 python3 hd-assets.py img MODEL вход выход масштаб  — фото; альфа увеличивается отдельно."""
 import sys, os, re, math, json, subprocess, numpy as np, torch, torch.nn as nn
-from PIL import Image
+from PIL import Image, ImageFilter
 class Net(nn.Module):
     def __init__(s, nf=64, nc=32):
         super().__init__(); b = [nn.Conv2d(3, nf, 3, 1, 1), nn.PReLU(nf)]
@@ -26,6 +26,8 @@ def sr(im, size, pre=1., mix=.82):
     r = Image.fromarray(o).resize(size, Image.LANCZOS); r = Image.blend(a.resize(size, Image.BICUBIC), r, mix)
     if im.mode == 'RGBA': r.putalpha(im.getchannel('A').resize(size, Image.LANCZOS))
     return r
+SOFT = {'fgr', 'fgl', 'wh'}  # матч: мелкие лица сеть «выдумывает» — без сети, только чистое увеличение и лёгкая резкость
+def soft(c, size): return c.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(2.5, 70, 2))
 def video(log, root, part):
     need = {}
     for m in re.finditer(r'SR (\S+_\d+-\d+_\d+-\d+) ([\d.]+)', open(log, errors='ignore').read()): need.setdefault(m[1], set()).update(range(max(0, math.floor(float(m[2])) - 1), math.ceil(float(m[2])) + 2))
@@ -46,7 +48,7 @@ def video(log, root, part):
             b = d.stdout.read(W * H * 3)
             if len(b) < W * H * 3: break
             if i in S or last is None:
-                c = Image.frombuffer('RGB', (W, H), b).resize((round(cw), round(ch)), Image.LANCZOS, box=box); last = sr(c, size, pre).tobytes()
+                c = Image.frombuffer('RGB', (W, H), b).resize((round(cw), round(ch)), Image.LANCZOS, box=box); last = (soft(c, size) if nm in SOFT else sr(c, size, pre)).tobytes()
             e.stdin.write(last); f = f'{mt}/{i:04d}.webp'
             if i in S and os.path.exists(f):
                 os.makedirs(mt + '-hd', exist_ok=True); m = Image.open(f).convert('RGBA'); m = m.resize((round(cw), round(ch)), Image.LANCZOS, box=box); sr(m, size, pre).save(f'{mt}-hd/{i:04d}.webp', quality=90)
@@ -55,4 +57,4 @@ def video(log, root, part):
 if __name__ == '__main__':
     if sys.argv[1] == 'video': torch.set_num_threads(2); load(sys.argv[4]); video(sys.argv[2], sys.argv[3], sys.argv[5] if len(sys.argv) > 5 else '0/1')
     else:
-        load(sys.argv[2]); a = Image.open(sys.argv[3]); a = a.convert('RGBA' if a.mode in ('RGBA', 'LA', 'P') else 'RGB'); k = float(sys.argv[5]); sr(a, (round(a.width * k), round(a.height * k))).save(sys.argv[4], quality=92); print(sys.argv[4])
+        load(sys.argv[2]); a = Image.open(sys.argv[3]); a = a.convert('RGBA' if a.mode in ('RGBA', 'LA', 'P') else 'RGB'); k = float(sys.argv[5]); sr(a, (round(a.width * k), round(a.height * k)), 1, float(sys.argv[6]) if len(sys.argv) > 6 else .82).save(sys.argv[4], quality=92); print(sys.argv[4])
