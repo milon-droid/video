@@ -21,4 +21,6 @@ def one(a):
     cv2.imwrite(f'{fin}/{i:04d}.png',im)
 with ThreadPoolExecutor(4) as e: list(e.map(one,enumerate(L)))
 T=len(L)/30; z=F_['zv']; inp=['-ss',str(z[1]),'-t',str(T),'-i',A+z[0]] if z else ['-i',S+'/raketa.wav']
-subprocess.run(['ffmpeg','-v','error','-y','-framerate','30','-i',fin+'/%04d.png',*inp,'-t',str(T),'-vf',f'fade=t=out:st={T-.35}:d=0.35,format=yuv420p','-af',f'afade=t=in:d=0.08,afade=t=out:st={T-.5}:d=0.5,loudnorm=I=-14:TP=-1.5:LRA=11','-ar','48000','-c:v','libx264','-crf','17','-preset','slow','-color_range','tv','-c:a','aac','-b:a','192k','-movflags','+faststart',O],check=True); print('ГОТОВО',O,T)
+subprocess.run(['ffmpeg','-v','error','-y','-framerate','30','-i',fin+'/%04d.png',*inp,'-t',str(T),'-vf',f'fade=t=out:st={T-.35}:d=0.35,format=yuv420p','-af',f'afade=t=in:d=0.08,afade=t=out:st={T-.5}:d=0.5,loudnorm=I=-14:TP=-1.5:LRA=11','-ar','48000','-c:v','libx264','-crf','17','-preset','slow','-color_range','tv','-c:a','aac','-b:a','192k','-movflags','+faststart',O],check=True)
+import re; lu=lambda:float(re.findall(r'I:\s+(-[\d.]+) LUFS',subprocess.run(['ffmpeg','-i',O,'-af','ebur128','-vn','-f','null','-'],capture_output=True,text=True).stderr)[-1]) # короткий ролик loudnorm промахивает — довести до −14
+g=-14-lu(); subprocess.run(['ffmpeg','-v','error','-y','-i',O,'-c:v','copy','-af',f'volume={g:.2f}dB,alimiter=limit=0.84:level=0','-ar','48000','-c:a','aac','-b:a','192k','-movflags','+faststart',O+'.t.mp4'],check=True); os.replace(O+'.t.mp4',O); print('ГОТОВО',O,T,lu(),'LUFS')

@@ -124,8 +124,8 @@ def almaty():
         for y in np.arange(15,420,28): 
             if rr.random()<.55: w.orb(Vector((ix*78+37,y,8.5)),.28,(1,.62,.28),60) if len([1])and y<230 else None
 def jet1():
-    global K; almaty(); e=istrebitel(); K=lambda t:((0,-46+t*1.2,33),(L(20,-30,ss(.35,2.4,t)),120,L(70,80,ss(.35,2.4,t))),27)
-    def f(t): u=(t-.45)/1.55; e.location=(105-u*210,62-u*14,58+u*7); e.rotation_euler=(math.radians(-4),math.radians(-28),-pi/2+math.radians(8)); 
+    global K; almaty(); e=istrebitel(); K=lambda t:((0,-46+t*1.2,33),(L(16,-24,ss(.2,2.5,t)),120,L(84,92,ss(.2,2.5,t))),27)
+    def f(t): u=(t-.02)/2.15; e.location=(66-u*132,30-u*10,52+u*8); e.rotation_euler=(math.radians(-4),math.radians(-28),-pi/2+math.radians(8)); 
     anim.append(f)
 def jet2(): # вдогонку: самолёт уходит на восток, под ним гаснущий город
     global K; almaty(); e=istrebitel()
