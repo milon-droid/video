@@ -1,0 +1,11 @@
+// node brand/sheet3.mjs brand/logo-v3.png — лист кандидатов v3 (картинки brand/v3 + шаңырақ-мяч линиями) со своим названием
+import {createRequire} from 'node:module'; import fs from 'node:fs'; import {stack} from './letters.mjs'; const {chromium} = createRequire('/')('playwright');
+const s = stack(252), im = (n) => `<img src="data:image/png;base64,${fs.readFileSync(`brand/v3/${n}.png`).toString('base64')}">`;
+const bars = [-1, 0, 1].map((k) => `<path d="M${-190} ${k * 62} Q0 ${k * 62 - 46} 190 ${k * 62}"/><path d="M${k * 62} -190 Q${k * 62 + 46} 0 ${k * 62} 190"/>`).join('');
+const rays = Array.from({length: 24}, (_, i) => `<path d="M0 -226V-262" transform="rotate(${i * 15})"/>`).join('');
+const sh = `<svg viewBox="-400 -400 800 800"><rect x="-400" y="-400" width="800" height="800" fill="#000"/><rect x="-232" y="-318" width="464" height="636" rx="44" fill="#E8112D"/><g transform="scale(.74)" stroke="#fff" fill="none" stroke-width="22" stroke-linecap="round"><clipPath id="c"><circle r="190"/></clipPath><circle r="200"/><g clip-path="url(#c)">${bars}</g>${rays}</g></svg>`;
+const L = [[im('zhok-gravura'), '1. «Жоқ» — гравюра'], [im('zhok-znak'), '2. «Жоқ» — знак'], [im('zhok-dvoe'), '3. Игрок и судья'], [im('gravura'), '4. Рука судьи, гравюра'], [im('statuya'), '5. Мраморный судья'], [im('gerb'), '6. Герб'], [im('berkut'), '7. Беркут'], [im('bars'), '8. Барс'], [sh, '9. Шаңырақ']];
+const wm = `<svg class="w" viewBox="0 0 ${s.w} ${s.h}" style="color:#fff">${s.g}</svg>`;
+const b = await chromium.launch(), p = await b.newPage({viewport: {width: 1260, height: 900}, deviceScaleFactor: 1.3});
+await p.setContent(`<style>body{margin:0;background:#1d1b18;color:#cfc9bf;font:600 24px Arial;display:grid;grid-template-columns:repeat(3,1fr);gap:44px 24px;padding:28px;width:1204px}div{text-align:center}.a>*{width:340px;height:340px;border-radius:50%;display:block;margin:0 auto 16px}.r{display:flex;justify-content:center;align-items:center;gap:16px;margin-bottom:12px}.r img,.r svg:not(.w){width:58px;height:58px;border-radius:50%}.w{width:150px}</style>` + L.map(([i, n]) => `<div><span class="a">${i}</span><span class="r">${i}${wm}</span>${n}</div>`).join(''));
+await p.waitForTimeout(400); await p.screenshot({path: process.argv[2], fullPage: true}); await b.close();
