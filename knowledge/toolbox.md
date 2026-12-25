@@ -144,4 +144,4 @@ IndexTTS-2 — нет русского; Chatterbox — на CPU в 20 раз м�
 - `python3 -I tools/cover-study.py папка лист.png "@канал" "запрос"` — лист настоящих обложек с просмотрами (только смотреть, в ролик не брать).
 - Сцена: `tools/logo-gen.py список.txt 576x1024` (FLUX.2 klein, ~65 с на картинку) → `tools/hd-assets.py photo` ×3,8 → `futbol-kz/brand/scena.mjs` (надпись, 9:16 и 3:4). Реальных людей и актёров нейросетью не рисовать: герой со спины или предмет.
 - Шрифт Montserrat (OFL), казахские буквы есть все.
-- Минимализм (курс по последнему отзыву, ещё не принят): промпт «Minimalist studio still life photograph, one … , seamless solid … background, huge empty space above, soft shadow, premium editorial» → `futbol-kz/brand/minimal.mjs`. Мяч писать «round soccer ball», иначе рисует американский.
+- Минимализм (принят 25.12: «Гарри неге жылады»): промпт «Minimalist studio still life photograph, one … , seamless solid … background, huge empty space above, soft shadow, premium editorial» → `futbol-kz/brand/minimal.mjs`. Мяч писать «round soccer ball», иначе рисует американский.
