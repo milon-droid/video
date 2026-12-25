@@ -17,7 +17,7 @@ if [ "$1" = join ]; then
   # серия 2 светлее, как в принятой вертикальной сборке (build-s2.sh)
   ffmpeg -v error -y -i $R/w1.mp4 -i $R/w2.mp4 -i ../out/s1-mix-m.wav -i ../out/s2-mix-m.wav -filter_complex \
    "[0:v]setsar=1,format=yuv420p[a];[1:v]eq=gamma=1.34:contrast=1.07:saturation=1.05,setsar=1,format=yuv420p[b];[a][b]concat=n=2:v=1,fps=30[v];\
-    [2:a]atrim=0:$T1,asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,afade=t=out:st=$(python3 -c "print($T1-.25)"):d=.25[x];[3:a]atrim=$T0:$(python3 -c "print($T0+$T2)"),asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,afade=t=in:d=.03[y];[x][y]concat=n=2:v=0:a=1[s]" \
+    [2:a]atrim=0:$T1,asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,afade=t=out:st=$(python3 -c "print($T1-.25)"):d=0.25,volume=0.4dB[x];[3:a]atrim=$T0:$(python3 -c "print($T0+$T2)"),asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,afade=t=in:d=0.03,volume=1dB[y];[x][y]concat=n=2:v=0:a=1[s]" \
    -map "[v]" -map "[s]" -c:v libx264 -crf ${CRF:-19} -preset medium -c:a aac -b:a 192k -movflags +faststart ../render/blackout-1-2-wide.mp4
   ffprobe -v error -show_entries stream=width,height,nb_frames,duration -of csv=p=0 ../render/blackout-1-2-wide.mp4
 fi
