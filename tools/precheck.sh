@@ -66,6 +66,7 @@ for l in "$P"/render/*.log "$P"/remotion/render/*.log; do [ -f "$l" ] && grep -q
 if [ -f "$P/oldcheck.sh" ]; then n=$(basename "${V:-}" .mp4); run "oldcheck (надоевшие предметы)" bash "$P/oldcheck.sh" ${n%%-*}; fi
 if [ -f "$P/hdcheck.sh" ] && [[ "$(basename "${V:-}" .mp4)" =~ ^G[PL]$ ]]; then run "hdcheck (клипы от 720 px)" bash "$P/hdcheck.sh" GP; fi
 if [ -f "$P/ideacheck.sh" ] && [[ "$(basename "${V:-}" .mp4)" =~ ^G[PL]$ ]]; then run "ideacheck (интерфейсы-идеи ≥5)" bash "$P/ideacheck.sh" GP; fi
+if [ -f "$P/fitcheck.mjs" ] && [[ "$(basename "${V:-}" .mp4)" =~ ^G[PL]$ ]]; then run "fitcheck (огромные слова в кадре)" node "$P/fitcheck.mjs" GP; fi
 if [ -n "${V:-}" ] && [[ "$P" == *futbol-kz* ]]; then run "hangcheck (висячие планы)" python3 "$(dirname "$0")/hangcheck.py" "$V"; fi
 cat <<'EOF'
 — Глазами по листу кадров (повторы, которые пользователь называл 3+ раз):

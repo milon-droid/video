@@ -189,3 +189,4 @@
 - 2026-12-25 futbol-kz GP v2: «из-за вставок видео пропадают фишечки» → `projects/futbol-kz/ideacheck.sh` (≥5 разных интерфейсов-идей), подключено в precheck.
 - 2026-12-25 futbol-kz: «карточки — старый стиль» → `<Cards`, `<Cv` в `banned.txt` (ловит `oldcheck.sh`).
 - 2026-12-25 futbol-kz GP v4: «много че висит» → `tools/hangcheck.py` (застывший кадр ≥1 с — ошибка, план ≥2,6 с — список на просмотр), подключено в precheck для futbol-kz.
+- 2026-12-25 futbol-kz GP: слово «МЭДДИСОН» резалось краем кадра → `projects/futbol-kz/fitcheck.mjs` (ширина каждого `Huge` настоящим шрифтом), в precheck.
