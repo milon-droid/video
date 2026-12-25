@@ -116,6 +116,7 @@ def stress_bad(y, sr, ln):
         if e is None or rr["best"] is None or len(rr["vowel_scores"] or []) < 2: continue
         if rr["best"] != e: bad += rr["margin"]; info.append(w)
     return bad, info
+CAP = lambda ln: int(len(ln['text']) * 1.9) + 50  # предел длины: без него модель иногда не останавливается (10 минут и 9 ГБ на одну реплику)
 out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
 dfile = out / "durations.json"; durs = json.loads(dfile.read_text()) if dfile.exists() else {}
 for ln in lines:
@@ -124,8 +125,9 @@ for ln in lines:
     best, best_s, info = None, -1e9, ""
     for k in range(max(1, a.cands)):
         if a.direct: w, sr = tts.generate_voice_design(text=ln.get("say", ln["text"]).replace("+", ""), language=a.lang, instruct=(roles[r]["instruct"] + " " + ln.get("emo", "")).strip(), do_sample=True, temperature=.9)
-        else: w, sr = tts.generate_voice_clone(text=mark(ln.get("say", ln["text"])), language="Russian", voice_clone_prompt=prompts[r]) if a.lang == "Russian" else tts.generate_voice_clone(text=ln.get("say", ln["text"]), language=a.lang, voice_clone_prompt=prompts[r])
+        else: w, sr = tts.generate_voice_clone(text=mark(ln.get("say", ln["text"])), language="Russian", voice_clone_prompt=prompts[r], max_new_tokens=CAP(ln)) if a.lang == "Russian" else tts.generate_voice_clone(text=ln.get("say", ln["text"]), language=a.lang, voice_clone_prompt=prompts[r])
         sc, inf = score(w[0], sr, ln, roles[r])
+        if len(w[0]) / sr > CAP(ln) / 12.5 - .4: sc -= 50; inf += 'упёрлась в предел '
         if judge:
             sb, sw = stress_bad(w[0], sr, ln); sc -= 10 * sb
             if sw: inf += "ударения: " + ",".join(sw) + " "

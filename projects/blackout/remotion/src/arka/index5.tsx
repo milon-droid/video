@@ -1,0 +1,8 @@
+// Герои на прозрачном фоне для проб инструментов (storyboard/lib12): 7 в ряд, клетка 300×520
+import React from 'react'; import { Composition, registerRoot } from 'remotion'; import '../fonts'; import { RigDefs } from '../s1/rig'; import { Defs } from '../s2/flat/p4v42'; import { Lights } from '../s2/flat/p4v45'; import { M } from './kadry3';
+const L: [string, string, any][] = [['dias', 'idle_look', [1, { yaw: 0 }]], ['alik', 'idle_look', [2, { yaw: 0 }]], ['beka', 'idle_look', [1.5, { yaw: 0 }]], ['alish', 'idle_look', [1, { yaw: 0 }]], ['kid', 'idle_look', [1, { yaw: 0 }]], ['aru', 'idle_look', [1, { yaw: 0 }]], ['babu', 'idle_look', [1, { yaw: 0 }]],
+  ['dias', 'walk', [.3, { yaw: 180 }]], ['alik', 'walk', [.6, { yaw: 180 }]], ['beka', 'walk', [.2, { yaw: 180 }]], ['kid', 'walk', [.4, { yaw: 180 }]], ['alish', 'walk', [.1, { yaw: 180 }]], ['drv', 'idle_look', [1, { yaw: 0 }]], ['taxp', 'idle_look', [1, { yaw: 0 }]],
+  ...[0, 1, 2, 3, 4, 5].map(i => ['dias', 'walk', [i * .19, { yaw: 80 }]] as any), ['beka', 'walk', [.3, { yaw: 80 }]],
+  ['alik', 'walk', [.35, { yaw: 80 }]], ['kid', 'walk', [.3, { yaw: 80 }]], ['alish', 'walk', [.3, { yaw: 80 }]], ['mama', 'walk', [.3, { yaw: 80 }]], ['c1', 'walk', [.5, { yaw: 80 }]], ['c2', 'walk', [.2, { yaw: 80 }]], ['c3', 'walk', [.4, { yaw: 80 }]]];
+const Sp = () => <svg viewBox="0 0 2100 2080" width="100%" height="100%"><RigDefs /><Defs /><Lights />{L.map(([w, m, a], i) => <M key={i} who={w} m={[m, ...a]} x={i % 7 * 300 + 150} y={Math.floor(i / 7) * 520 + 500} s={.42} li={[.3, -.8]} c="#ffe0b0" sh={.3} k={1.1} r={16} />)}</svg>;
+registerRoot(() => <Composition id="sp" component={Sp} durationInFrames={1} fps={25} width={2100} height={2080} />);

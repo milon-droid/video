@@ -1,0 +1,4 @@
+// M3 — места из 3D; R3 — рисованные места (2,5D). Один сценарий, голос и монтаж
+import React from 'react'; import { AbsoluteFill, Composition, registerRoot } from 'remotion'; import { Main3 } from './Main3'; import { ST } from '../r2/Sloi'; import { FRAMES } from './t3';
+const V = (ris: boolean) => () => { ST.ris = ris; return <Main3 />; }, M = V(false), R = V(true); const Sm = (C: React.FC) => () => <AbsoluteFill><div style={{ width: 1080, height: 1920, transform: 'scale(.66666667)', transformOrigin: '0 0', position: 'absolute' }}><C /></div></AbsoluteFill>; const M7 = Sm(M), R7 = Sm(R);
+registerRoot(() => <>{([['M3', M, 1080, 1920], ['R3', R, 1080, 1920], ['M3-720', M7, 720, 1280], ['R3-720', R7, 720, 1280]] as any).map(([id, C, w, h]: any) => <Composition key={id} id={id} component={C} width={w} height={h} fps={30} durationInFrames={FRAMES} />)}</>);

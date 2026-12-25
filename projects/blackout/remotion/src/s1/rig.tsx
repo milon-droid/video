@@ -167,7 +167,7 @@ export const VisMouth: React.FC<{ k: string; ink: string }> = ({ k, ink }) => { 
   if (k === 'F') return <g><ellipse cy={6} rx={14} ry={12} fill={mix('#c0505a', '#8a3040', .4)} opacity={.55} /><ellipse cy={6} rx={8} ry={7.5} fill={dk} {...st} /></g>;
   if (k === 'G') return <g><path d="M-22,-2 Q0,-8 22,-2 Q18,12 0,13 Q-18,12 -22,-2Z" fill={dk} {...st} /><path d="M-17,-3 Q0,-8 17,-3 L15,8 Q0,11 -15,8Z" fill={th} /><path d="M-18,9 Q0,15 18,9" fill="none" stroke="#c0505a" strokeWidth={5} strokeLinecap="round" /></g>;
   return <g><path d="M-25,-4 Q0,-12 25,-4 Q23,24 0,26 Q-23,24 -25,-4Z" fill={dk} {...st} /><path d="M-19,-4 Q0,-9 19,-4 L16,2 Q0,4 -16,2Z" fill={th} /><path d="M-9,22 Q-8,0 0,-1 Q8,0 9,22Z" fill={tg} /></g>; };
-export const LIP: { T: number | null; fn: ((who: string, T: number) => number | null) | null } = { T: null, fn: null };
+export const LIP: { vis?: (who: string, T: number) => string | null; T: number | null; fn: ((who: string, T: number) => number | null) | null } = { T: null, fn: null };
 export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; hx?: number; look?: [number, number]; seed?: number; lt: LT; glare?: string; uid: string; bs?: BS }> = ({ who, t, expr = 'neutral', talk, hx = 0, look = [0, 0], seed = 1, lt, glare, uid, bs }) => {
   const P = LOOKS[who]; const ox = hx * 22; const bl = blink(t, seed); const [bY, bR] = bs?.brow != null ? [bs.brow, bs.browR ?? 0] : BROW[expr]; const ink = '#1a1020'; const d = lt.d;
   const moK = who === 'dias' ? .6 : 1; /* v17 (ТЗ): Диасу — меньше открывать рот, без карикатурности */
@@ -219,7 +219,7 @@ export const Face: React.FC<{ who: Who; t: number; expr?: Expr; talk?: boolean; 
     <ellipse cx={ox * 1.15 - 2} cy={28} rx={6} ry={4} fill="#fff" opacity={.25 * (1 - d)} />
     {who === 'sher' && <g fill="none" stroke={lt.sh(P.skin)} strokeLinecap="round"><path d={`M${ox - 70},34 Q${ox - 56},58 ${ox - 40},66`} strokeWidth={3} opacity={.3} /><path d={`M${ox + 70},34 Q${ox + 56},58 ${ox + 40},66`} strokeWidth={3} opacity={.3} /></g>}
     <g transform={`translate(${ox * 1.1},60)`}>
-      {bs?.vis ? <VisMouth k={bs.vis} ink={ink} /> : grim > .3 ? (() => { const gw = 30 + grim * 10, gh = 8 + (bs?.jaw ?? 0) * 18; /* страх/напряжение: растянутый рот, зубы сжаты, уголки вниз */
+      {(bs?.vis ?? LIP.vis?.(who, LIP.T ?? 0)) ? <VisMouth k={(bs?.vis ?? LIP.vis?.(who, LIP.T ?? 0))!} ink={ink} /> : grim > .3 ? (() => { const gw = 30 + grim * 10, gh = 8 + (bs?.jaw ?? 0) * 18; /* страх/напряжение: растянутый рот, зубы сжаты, уголки вниз */
         return <g><path d={`M${-gw},${4} Q${-gw * .5},${-gh * .55} 0,${-gh * .5} Q${gw * .5},${-gh * .55} ${gw},${4} Q${gw * .55},${gh + 2} 0,${gh + 3} Q${-gw * .55},${gh + 2} ${-gw},${4}Z`} fill="#3a1018" stroke={ink} strokeWidth={3} strokeLinejoin="round" />
           <path d={`M${-gw * .82},${2} Q0,${-gh * .35} ${gw * .82},${2} L${gw * .8},${2 + gh * .42} Q0,${gh * .2} ${-gw * .8},${2 + gh * .42}Z`} fill="#fbf4ee" />
           <path d={`M${-gw * .78},${2 + gh * .42} Q0,${gh * .2} ${gw * .78},${2 + gh * .42} L${gw * .7},${gh * .95} Q0,${gh * 1.05} ${-gw * .7},${gh * .95}Z`} fill="#f1e6dc" />

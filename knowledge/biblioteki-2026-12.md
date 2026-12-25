@@ -1,4 +1,5 @@
 # Библиотеки, сайты, инструменты (рисерч 2026-12-23, просьба автора)
+**ВЫБОР СДЕЛАН 2026-12-24: действует `knowledge/instrumenty.md`. Этот файл только архив рисерча.**
 Только бесплатное. Версии, лицензии и даты npm-пакетов сняты из реестра npm 2026-12-23, сайты проверены: открываются (кроме помеченных).
 **Не установлено и не опробовано, если не сказано иное.** Лицензию ассета смотреть на странице самого ассета.
 Уже есть и не дублируем: Remotion, three, noise, motion-blur, transitions, GSAP, p5.brush, G'MIC, Blender, Qwen3-TTS, sfx-kit.
@@ -71,7 +72,33 @@ lygia (лицензия Prosperity: заработок ограничен) · so
 - **NASA Black Marble** (GIBS WMS, общественное достояние) и **Terrain Tiles** (AWS) — без ключей.
 - **Фоны** `lib8/fony.py`: рисованные небеса и земля за 1 с каждый; главный прирост качества.
 
-## Счёт на 2026-12-24: 26 опробовано + 5 рабочих (Remotion, Blender, Three.js, FFmpeg, Qwen3-TTS) = 31
+## Счёт на 2026-12-24: 26 опробовано + 5 рабочих (Remotion, Blender, Three.js, FFmpeg, Qwen3-TTS) = 31  (обновлено ниже: 43)
 Автор ждал «около 30» и описание каждой: в отчётах сразу давать общий счёт и что умеет каждая.
 **Кандидаты, НЕ опробованы (лицензия пакета проверена):** Depth Anything 3 (Apache), rembg (MIT), MediaPipe (Apache), Rapier 3D (Apache), Taichi (Apache), three.quarks (MIT), postprocessing (Zlib), Theatre.js core (Apache), Manim (MIT), Tone.js (MIT), Pedalboard (GPL, как программа), Demucs (MIT). Лицензию весов моделей проверить перед установкой.
 Не брать: lygia (платна для коммерции), essentia.js и hydra (AGPL).
+
+## 12 проверены (2026-12-24, `projects/blackout/storyboard/lib9/`, страница «Блэкаут: 12 новых инструментов»), ждут выбора автора. Опробовано всего 38 + 5 рабочих = 43
+- **Рисовка из фото (главное):** `kist.py` превращает фото или рендер в рисованный фон (пятна, ступени света, тушь). Днём и на закате — `kist()`, тёмные помещения — `myag()` в `fony3.py` (mean-shift съедает тени). Фото: NASA Images API (`images-api.nasa.gov`, общественное достояние, много Казахстана), полный размер — `asset/<id>` → `orig`.
+- **Декорации:** `sets.py` (Blender: подъезд, магазин, переход, кафе), 720×1280, 44 сэмпла, 4 штуки за 6 мин по две параллельно; проба `K=.5 SM=14` ≈20 с.
+- **MediaPipe:** `pose.py видео t0 t1 out.json [x0 x1]` → клип для `char/motion.ts` (`arka/klipy.json`). `.mov` сначала перегнать в mp4 15 к/с. Нужен libgles2.
+- **Depth Anything V2 small** (Apache; v3 не ставили): `depth.py`, секунды на кадр; облёт до 3–5 % ширины, дальше рвутся края. **rembg** (isnet), **Taichi** `mpm.py` (≈40 с), **Manim** `emi.py` (нужны libpango/cairo), **Demucs** 20 с звука < 1 мин.
+- **Rapier 3D, three.quarks, postprocessing, Theatre.js:** `t3.js` (esbuild → `t3.cjs`, SwiftShader). **Tone.js:** `tone.html` только через http://127.0.0.1 (worklet не грузится с file://). **Pedalboard:** `zvuk.py`.
+- Commons и Openverse из облака отвечают 429.
+
+## Общая страница на 43 инструмента (2026-12-24): `projects/blackout/storyboard/lib10/`
+`stranica.py` собирает страницу (у каждого инструмента «Проба» и «В сериале»; сама печатает, у кого нет применения). Ролики 540×960:
+- `remotion/src/arka/proby.tsx` + `index4.tsx`, рендер из папки remotion: `node ../storyboard/lib10/render.mjs <куда> still|video <имена|все>` (4–14 с на ролик): губы, стекло и ткань, золото, затор, луч, лёд, толпа, морф, план, окна, трава, дорога, луна, фонарь, бочка, рисунок, тушь, занос.
+- `t4.js`/`t4.cjs` (esbuild; рядом нужны doma/dem/rayon.json): Three.js, Rapier 3D, Theatre, postprocessing; Алматы из домов OSM и настоящих гор за 15 с.
+- `px4.js` (Pixi покадрово через `run4.cjs`): фильтры вешать на stage, картинку сначала привести к размеру холста, иначе обрезает.
+- `ogon.py`: огонь Mantaflow 40 кадров за 4 мин, ступени цвета SVG-фильтром. `emi2.py`: Manim-ролик. `mpmkadry.py`: Taichi покадрово.
+
+## Сводка: что в сериях и кто кого дублирует (2026-12-24, страница `projects/blackout/storyboard/lib11/`)
+- В готовых сериях работают Remotion, FFmpeg, Three.js (водители, с.2), Qwen3-TTS (с.2); плюс данные OpenStreetMap и записи движений CMU. Губы — по громкости.
+- Советую взять: Rhubarb, Pedalboard (можно сразу в с.2), Blender + «кисть», Mantaflow, MediaPipe, Depth Anything, Pixi. Можно убрать: Theatre.js, Zdog, Freestyle, Matter.js. Ждёт выбора автора.
+
+## Примеры и замены (2026-12-24, `projects/blackout/storyboard/lib12/`)
+- 28 инструментов × 8 примеров + 11 пар «сейчас / если заменить» на серии 2. Тексты `dan.py`, сборка `stranica.py`, пары `zam.py`, `pix.js`, `pary.py`, `m2.py`. Ждёт выбора автора.
+- Губы: `LIP.vis` в `rig.tsx` (по умолчанию пуст, серия не меняется), проба `remotion/src/arka/index6.tsx`. Зубы на «и» широкие, смягчить.
+- Уроки: `scaleBrushes` в p5.brush накапливается, звать один раз; эффекты Pixi класть ДО плашек и субтитров; рисованные лица rembg режет с браком; Blender-туннель 720p, 16 проб: 2,5 мин; медиа страницы паковать по JSON на инструмент (в одном вызове публикации до 256 файлов).
+- «Байқоңы́р» у оператора уже с эффектом рации, остальные места (туннель, машина, автобус) чистые.
+- **Сравнение «наше / новое» (вечер 24.12, `lib12/stranica2.py`, наше в `c1.js`, `c2.js`):** Pixi, postprocessing, quarks, Simplex, Manim, Kokoro не нужны, соберём сами (шум уже есть в `@remotion/noise`). Нужны: Rhubarb, Blender, MediaPipe. Depth Anything только для фото, в наших кадрах слои и так отдельно. Mantaflow выигрывает лишь в дыме и воде. У Rhubarb на «и/ш» рот похож на улыбку, для плача править.

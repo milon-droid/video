@@ -73,3 +73,13 @@
 
 ## Новая арка после серии 2
 Суть и факты — `arka-s3.md`. Раскадровка: `remotion/src/arka/` (`kit.tsx` общий набор, `doroga.tsx` R01–R15, `gorod.tsx` G01–G19, `tuly.tsx` показ инструментов), фоны `public/arka` из `storyboard/lib8/fony.py`, страница `storyboard/lib8/stranica.py`.
+
+- **Кадры от фото и кино (К1–К8):** `remotion/src/arka/kadry3.tsx` (вход `index3.tsx`, комп. `K3`), фоны `public/arka/k-*.jpg` из `storyboard/lib9/fony3.py`, позы `<M m={[клип, t, {yaw}]}>`.
+
+- **Пробы инструментов в движении:** `remotion/src/arka/proby.tsx` (вход `index4.tsx`), страница `storyboard/lib10/`.
+
+## Рубрика Алихана «Пока нет света»
+`svet/ep1.md` (сценарий, факты, статус), кадры `remotion/src/svet/kadry.tsx` (вход `src/svet/index.tsx`), карта РК `src/svet/geo.json`, скан отчёта `public/svet/sandia.jpg`.
+- Видео рубрики, выпуск 1: `remotion/src/svet/v1/` — `kit.tsx` (Fr камера, Al Алихан, Pop, Sheet, Mk, Burst), `A.tsx` S01–S13, `B.tsx` S14–S28, `time.ts` (планы от слов), `Main.tsx` (переходы, субтитры, батарея); голос `scripts/vo-svet.py`, звук `scripts/svet-sound.mjs`, сборка `scripts/build-svet1.sh`.
+- Рубрика, выпуск 1, v2: сценарий `svet/ep1-v2.md`; места `remotion/src/svet/v2/sets.py` (Blender) → `post.py` (тушь, свет) → `public/svet/v2/`; кадры K1–K8 `kadry.tsx` (вход `board.tsx`, `scripts/kadr.mjs`); облёты `oblet.py` → `o_*/` (не в git); живой отрывок `Proba.tsx`, звук `svet/proba-zvuk.py`, сборка `scripts/build-proba.sh`; страница `svet/stranica2.py`.
+- Рубрика, выпуск 1, v3: `svet/ep1-v3.md`; `remotion/src/svet/v2/Main3.tsx` (планы S.*), `t3.ts` (тайминг), `ui3.tsx` (интерфейсы), рисованные места `src/svet/r2/`; звук `svet/zvuk3.py` + свои шумы `svet/shumy.py`.
