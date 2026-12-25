@@ -65,6 +65,7 @@ for l in "$P"/render/*.log "$P"/remotion/render/*.log; do [ -f "$l" ] && grep -q
 # 2026-12-25 futbol-kz: надоевшие предметы (старый телевизор) — список banned.txt, проверяется файл сцены по имени ролика
 if [ -f "$P/oldcheck.sh" ]; then n=$(basename "${V:-}" .mp4); run "oldcheck (надоевшие предметы)" bash "$P/oldcheck.sh" ${n%%-*}; fi
 if [ -f "$P/hdcheck.sh" ] && [ "$(basename "${V:-}" .mp4)" = GP ]; then run "hdcheck (клипы от 720 px)" bash "$P/hdcheck.sh" GP; fi
+if [ -f "$P/ideacheck.sh" ] && [ "$(basename "${V:-}" .mp4)" = GP ]; then run "ideacheck (интерфейсы-идеи ≥5)" bash "$P/ideacheck.sh" GP; fi
 cat <<'EOF'
 — Глазами по листу кадров (повторы, которые пользователь называл 3+ раз):
   1 текст внутри плашки с полями, не за краем  2 субтитр не на табличке/лице/глазах  3 руки: один силуэт, предмет в кулаке
