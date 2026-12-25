@@ -1,7 +1,7 @@
 # Сборка пролёта: EXR → проявка → недостающие нечётные кадры (движение между соседями) → субтитры → звук серии. python3 polet_sborka.py <папка exr> <итог.mp4> [W H]
-import sys,os,glob,subprocess,cv2,numpy as np; from PIL import Image,ImageDraw,ImageFont
+import sys,os,glob,subprocess,cv2,numpy as np; from PIL import Image,ImageDraw,ImageFont; from smaz import smaz
 HD=os.path.dirname(os.path.abspath(__file__)); D,O=sys.argv[1:3]; W,H=(int(sys.argv[3]),int(sys.argv[4])) if len(sys.argv)>4 else (720,1280); N=336; F=HD+'/../../../../fonts/'
-P=f'{D}/png{W}'; subprocess.run([sys.executable,HD+'/../polet3d/src/post3d.py',D,P,str(W),str(H)],check=True)
+P=f'{D}/png{W}'; os.environ.get('BEZ_PROYAVKI') or subprocess.run([sys.executable,HD+'/../polet3d/src/post3d.py',D,P,str(W),str(H)],check=True)
 R=lambda i: cv2.imread(f'{P}/{i:04d}.png'); have={int(os.path.basename(f)[:4]) for f in glob.glob(P+'/*.png')}
 def mezhdu(a,b): # промежуточный кадр по движению точек
     g=[cv2.cvtColor(x,cv2.COLOR_BGR2GRAY) for x in(a,b)]; d=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); f1,f2=d.calc(g[0],g[1],None),d.calc(g[1],g[0],None); yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
@@ -21,7 +21,7 @@ for i in range(N):
     elif i-1 in have and i+1 in have: im=mezhdu(R(i-1),R(i+1)); net.append(i)
     elif i-1 in have: im=R(i-1); net.append(i)
     else: sys.exit(f'нет кадра {i}')
-    im=podsvet(im,i/30)
+    im=smaz(podsvet(im,i/30),i/30)
     for a,b,(c,al) in S:
         if a<=i/30<b: u=min(1,(i/30-a)/.1); im=(im*(1-al*u)+c*al*u).astype(np.uint8)
     cv2.imwrite(f'{D}/fin/{i:04d}.png',im)
