@@ -64,6 +64,7 @@ m=$(grep -rnoE "mix\([^)]*'#[0-9a-fA-F]{3}'" "$P"/remotion/src/s[2-9] --include=
 for l in "$P"/render/*.log "$P"/remotion/render/*.log; do [ -f "$l" ] && grep -q OVERFLOW "$l" && { echo "✗ OVERFLOW в $l:"; grep OVERFLOW "$l" | sort -u | head -5; bad=1; }; done
 # 2026-12-25 futbol-kz: надоевшие предметы (старый телевизор) — список banned.txt, проверяется файл сцены по имени ролика
 if [ -f "$P/oldcheck.sh" ]; then n=$(basename "${V:-}" .mp4); run "oldcheck (надоевшие предметы)" bash "$P/oldcheck.sh" ${n%%-*}; fi
+if [ -f "$P/stockcheck.sh" ]; then n=$(basename "${V:-}" .mp4); n=${n%%-*}; for f in "$P/remotion2/src/$n.tsx" "$P/z/$n.py"; do [ -f "$f" ] && run "stockcheck (стоковые видео)" bash "$P/stockcheck.sh" "$f"; done; fi
 if [ -f "$P/hdcheck.sh" ] && [[ "$(basename "${V:-}" .mp4)" =~ ^G[PL]$ ]]; then run "hdcheck (клипы от 720 px)" bash "$P/hdcheck.sh" GP; fi
 if [ -f "$P/ideacheck.sh" ] && [[ "$(basename "${V:-}" .mp4)" =~ ^G[PL]$ ]]; then run "ideacheck (интерфейсы-идеи ≥5)" bash "$P/ideacheck.sh" GP; fi
 if [ -f "$P/fitcheck.mjs" ] && [[ "$(basename "${V:-}" .mp4)" =~ ^G[PL]$ ]]; then run "fitcheck (огромные слова в кадре)" node "$P/fitcheck.mjs" GP; fi
