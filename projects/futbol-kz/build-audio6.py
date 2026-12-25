@@ -6,7 +6,7 @@ from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0,'projects/futbol-kz');sp=importlib.util.spec_from_file_location('ba','projects/futbol-kz/build-audio.py');B=importlib.util.module_from_spec(sp);sp.loader.exec_module(B)
 P,R,SR=B.P,B.R,B.SR;L,rms,put,dec,run=B.L,B.rms,B.put,B.dec,B.run
 T=json.load(open(f'{P}/remotion2/src/timeline6.json'));T.update(json.load(open(f'{P}/remotion2/src/timeline9.json')));T.update(json.load(open(f'{P}/remotion2/src/timeline10.json')));SRC=os.environ.get('BED','/tmp/claude-0/s/593694171505/scratchpad/bed')
-BED=dict(GP=('hedwig',0),EN=('Dream_Culture',2),KM=('Lobby_Time',8),QZ=('Hidden_Agenda',0),BD=('Mining_by_Moonlight',10),Q1=('Comfortable_Mystery_4',0),Q2=('Dreamy_Flashback',2),Q3=('Thinking_Music',4),C1=('Clean_Soul',20),K1=('Lobby_Time',8),S1=('Bittersweet',10),B1=(os.environ.get('B1M','Sneaky_Snitch'),0),D1=('Mining_by_Moonlight',10))
+BED=dict(GP=('hedwig',0),GL=('hedwig',0),EN=('Dream_Culture',2),KM=('Lobby_Time',8),QZ=('Hidden_Agenda',0),BD=('Mining_by_Moonlight',10),Q1=('Comfortable_Mystery_4',0),Q2=('Dreamy_Flashback',2),Q3=('Thinking_Music',4),C1=('Clean_Soul',20),K1=('Lobby_Time',8),S1=('Bittersweet',10),B1=(os.environ.get('B1M','Sneaky_Snitch'),0),D1=('Mining_by_Moonlight',10))
 def W(v):
     def w(i,x=None,k=0):
         ws=T[v]['lines'][i]['words']
@@ -15,7 +15,7 @@ def W(v):
 PAP=lambda t,g=.5:L(t,'foley-paper-slide',g);PG=lambda t,g=.5:L(t,'props-page-turn',g);TH=lambda t,g=.4:L(t,'impact-deep-soft',g);PO=lambda t,g=.35,r=1:L(t,'pop-large-in',g,r);TK=lambda t,g=.3,r=1:L(t,'click-latch-firm',g,r);SW=lambda t,g=.35:L(t,'swipe-medium-soft',g);CH=lambda t,g=.28:L(t,'notification-success-chime',g);BA=lambda t,g=.5:L(t,'impact-heavy-firm',g,.85);BO=lambda t,g=.3,r=1:L(t,'move-bounce',g,r);WR=lambda t,g=.5,r=1:L(t,'writing-pencil-write',g,r,'start');CO=lambda t,g=.35:L(t,'money-coin-drop',g)
 def cues(v,D):
     w=W(v);n=len(T[v]['lines'])
-    if v in('QZ','BD','EN','KM','GP'):
+    if v in('QZ','BD','EN','KM'):
         en=lambda i:T[v]['lines'][i]['words'][-1]['e'];DR=lambda t,g=.5:L(t,'cinematic-drum-big',g);MT=lambda t,g=.4:L(t,'cinematic-metal-big',g);RP=lambda t,g=.6:L(t,'oc-PAPRRip_PaperTear_OS_01',g)
     if v=='EN':  # удар на крупное слово, щелчки передач и дней, свисток, табло
         d0,d1=w(12,'екі')-.12,w(13)-.27;a,b=w(8,'он')-.02,w(8,'дәл')-.05
@@ -25,23 +25,33 @@ def cues(v,D):
         o+=[PO(w(9)-.1,.6),PO(w(9,'сен')-.08,.6),PAP(w(11)-.12,.5),BA(w(11,'жарақат')-.06,.8),PAP(w(11,'чарлтонға')-.12,.5),TH(w(11,'шығарғысы')-.06,.6),DR(w(11,'челси')-.12,.7),BA(w(11,'рұқсат')-.06,.9),MT(w(11,'рұқсат')-.04,.5),L(w(11,'рұқсат'),'notification-failure-fall',.45),PAP(w(12)-.12,.5),BA(w(12,'тағы')-.06,.7),TH(w(12,'екі')-.12,.6)]+[TK(d0+(d1-d0)*q/28,.4,.7+.01*q) for q in range(28)]
         o+=[DR(w(13,'оралды')-.08,.7),PAP(w(13,'команда')-.1,.6),dict(t=round(w(13,'дастан')-.1,2),type='refwhistle',gain=.3),TH(w(13,'дастан')-.1,.5),TK(w(13,'сегіз')-.05,.7),DR(w(13,'үш-үш')-.08,.9),L(w(13,'үш-үш'),'celebration-applause-small',.4),PAP(w(14)-.12,.5),DR(w(14)-.1,.6),TH(w(14,'қорытындысы')-.08,.5),DR(w(14,'сегіз')-.06,.7),TH(w(14,'матч')-.06,.5),DR(w(14,'гол')-.1,.8),TH(w(14,'әзірге')-.06,.5)]+[PAP(w(14,'ал')-.1+q*.08,.5) for q in range(3)]
         return o+[DR(w(15,'асықпа')-.1,.7),PAP(w(15,'челси')-.12,.5),TH(w(15,'брюйнені')-.25,.6),BA(w(15,'жалға')-.06,.6),DR(w(15,'кейін')-.1,.7),CH(w(15,'кейін'),.4),PAP(w(16)-.12,.5),DR(w(16,'англиядағы')-.08,.7),DR(w(16,'қай')-.08,.7),PO(w(16,'қай')+.02,.5),PO(w(16,'комментке')-.05,.5)]
-    if v=='GP':  # v3: живые звуки + щелчки интерфейсов (карта, резюме, карточки, таблица, табло, рулетка, набор комментария)
-        gl=lambda t,g=.22:L(t,'notification-success-chime',g);RG=lambda t:L(t,'writing-pencil-write',.4,1,'start');U=lambda t,g=.45:TH(t-.06,g);a=w;K=lambda t,g=.55:[PAP(t-.08,g),TK(t+.1,.4,1.1)]
-        o=[U(.08,.6),U(a(0,'жылатты'),.6),U(a(1,'қайрат'),.7),PG(a(2)-.08,.8)]+[RG(a(2)+.2+k*.9) for k in range(4)]+[TK(a(3,'адам'),.6,.7),U(a(3,'месси'),.7),PG(a(3,'тәжірибесі')-.08,.6),TK(a(3,'бір')-.05,.6),L(a(3,'ямальды')-.05,'click-latch-firm',.6,1.2),PO(a(3,'өзі')-.05,.5),BO(a(4,'снитчті')+.33,.45),BO(a(4,'снитчті')+.8,.45,1.1),gl(a(4,'тебеді'))]
-        for x in [a(5),a(5,'хаместе'),a(5,'мэддисонда'),a(6),a(6,'ал')]: o+=K(x)
-        o+=[RG(a(5,'снитч')),gl(a(6,'сиқыр')),TK(a(6,'потткер')-.02,.9,.8),U(a(6,'потткер'),.6),gl(a(6,'таяқшасы'))]
-        MK=lambda t:L(t,'writing-marker-write',.5,1,'start');p=a(10,'түрткілей');ex=a(10,'әй')
-        o+=[PG(a(7)-.1,.7),U(a(7,'дин'),.4),PAP(a(7,'вест')-.1,.6),U(a(7,'вест'),.5),PG(a(8,'бір')-.1,.6),MK(a(8,'бір')+.1),MK(a(8,'ешкім')+.03)]+[TK(a(9)+k*.045,.4,.8+.05*k) for k in range(9)]+[U(a(9,'ал'),.7)]+[BA(x,.6) for x in(p,p+.34,p+.68,ex+.05,ex+.45)]
-        o+=[PG(a(11)-.1,.5)]+[TK(a(11,x)-.05,.5) for x in('рэдклифф','гринт','роулинг','ал','гермиона','снейп')]+[U(a(11,x),.45) for x in('фулхэм','тоттенхэм','манчестер')]
-        t0,t1=a(12)+.2,a(12,'соңғы')-.1;E_=lambda x:(x/8)**.25 if x<.5 else 1-((1-x)/8)**.25
-        o+=[PAP(a(12)-.1,.5)]+[TK(t0+(t1-t0)*E_((k+.5)/19),.38,.9+.02*k) for k in range(19)]+[BA(t1+.04,.6),U(a(12,'қара',1),.7),PAP(a(13)-.1,.4),gl(a(13,'снитчті'),.3),TK(a(13,'ұстадың'),.8),dict(t=round(a(13,'ойын')-.06,2),type='refwhistle',gain=.3),U(a(13,'алтын'),.6)]
-        n0,x0,g0=a(14,'тең'),a(14,'қосымша'),a(14,'гол')+.15
-        o+=[PAP(a(14)-.1,.5)]+[TK(a(14)+.2+(n0-a(14)-.2)*k/8,.35,.8+.04*k) for k in range(8)]+[PO(x0,.5)]+[TK(x0+.5+(g0-x0-.5)*k/6,.35,1.2+.04*k) for k in range(5)]+[BA(g0,.8),gl(g0+.05),PG(a(14,'қалған'),.6),BO(a(14,'қалған')+.7,.5,.8)]
-        o+=[U(a(15),.6),PAP(a(15,'пенальтиді')-.1,.4),U(a(15,'шабуылдасын'),.5),U(a(16),.5),PO(a(16,'италия'),.5),U(a(16,'бірақ'),.6),BA(a(16,'франция'),.8),TK(a(16,'франция')+.05,.8),PAP(a(17)-.1,.4),BA(a(17,'соқты'),.8),TK(a(17,'соқты')+.05,.8),U(a(17,'бітті'),.6),L(a(17,'бітті')+.05,'celebration-applause-small',.4)]
-        o+=[L(E9('GP',10),'celebration-applause-big',.6)];d0=a(18,'қорғанысқа')-.2
-        o+=[PAP(a(18)-.1,.5)]+[PO(d0+k*.07,.35) for k in range(8)]+[U(a(18,'екі'),.7),TK(a(18,'алтын'),.6),MK(a(18,'алып')),gl(a(19),.3)]
-        c0,c1=a(20,'қай')-.07,a(20,'комментке')-.07
-        return o+[PAP(a(20)-.1,.5)]+[TK(c0+k/7.5+.1,.42,.8+.05*(k%4)) for k in range(int((c1-c0)*7.5))]+[PO(c1,.5)]+[L(c1+.3+k*.055,'click-hover-firm',.35,.9+.1*(k%3)) for k in range(10)]
+    if v in('GP','GL'):  # звук по ключам сцен: чего в версии нет, то пропускается
+        LL={l['key']:l['words'] for l in T[v]['lines']};nw=lambda s:re.sub(r'[«»"—\s]','',s.lower());X=9e9
+        def a(k,x=None,n=0):
+            z=[q['s'] for q in LL.get(k,[]) if not x or nw(q['w']).startswith(x)];return z[n] if len(z)>n else X
+        en=lambda k:LL[k][-1]['e'] if k in LL else X
+        gl=lambda t,g=.22:L(t,'notification-success-chime',g);RG=lambda t:L(t,'writing-pencil-write',.4,1,'start');U=lambda t,g=.45:TH(t-.06,g);MK=lambda t:L(t,'writing-marker-write',.5,1,'start');K=lambda t:[PAP(t-.08,.5),TK(t+.1,.4,1.1)];LK=v=='GL'
+        def shoot(t,b): return [PAP(t-.1,.5)]+[(BA(t+.2+(b-t-.35)*(k+1)/9-.02,.55) if g else TK(t+.2+(b-t-.35)*(k+1)/9-.02,.7,.7)) for k,g in enumerate((0,0,0,1,1,1,1,1,0))]
+        kz=a('kc','қайрат');wo=a('kc','кім')-.07
+        o=[U(.1,.8),PO(.1,.5),U(a('h','жылатты'),.6),gl(a('h','жылатты')+.3,.25),U(a('kc','селтиктің'),.7),PO(a('kc','селтиктің'),.5)]+shoot(a('kc','ал')-.07,wo)+[BA(wo+.17,1),PO(wo+.2,.5)]+[TK(wo+.35+k*.2,.35,1+.1*k) for k in range(int((kz-wo-.4)/.2))]+[U(kz,.9),gl(kz),PAP(kz+.45,.4)]
+        o+=[PG(a('br')-.08,.8)]+([RG(a('br')+.2+k*.9) for k in range(3)] if LK else [PO(a('br')+k*.14,.3,.8+.06*k) for k in range(9)])
+        o+=[TK(a('me','адам'),.6,.7),U(a('me','месси'),.7),PG(a('ya')-.08,.6),TK(a('ya','бір')-.05,.6),L(a('ya','ямальды')-.05,'click-latch-firm',.6,1.2),PO(a('ya','өзі')-.05,.5)]
+        for x in [a('pm'),a('pm','хаместе'),a('pm','мэддисонда'),a('mk'),a('pk')]: o+=K(x)
+        o+=[RG(a('pm','снитч')),gl(a('mk','сиқыр')),TK(a('pk','потткер')-.02,.9,.8),U(a('pk','потткер'),.6),gl(a('pk','таяқшасы'))]
+        p=a('b2','түрткілейді');ex=a('b2','әй')
+        o+=[PG(a('b1')-.1,.7),MK(a('b1')+.1),U(a('b1','дин'),.4),PAP(a('b1','вест')-.1,.6),U(a('b1','вест'),.5),PG(a('rj','бір')-.1,.6),MK(a('rj','бір')+.1),MK(a('rj','ешкім')+.03)]+[BA(x,.6) for x in(p,p+.34,p+.68,ex+.05,ex+.45)]+[TK(a('b3')+k*.045,.4,.8+.05*k) for k in range(9)]+[L(en('b3'),'celebration-applause-big',.6)]
+        o+=[PG(a('ac')-.1,.5)]+[TK(a('ac',x)-.05,.5) for x in('рэдклифф','гринт','роулинг')]+[U(a('ac',x),.45) for x in('фулхэм','тоттенхэм')]+[TK(a('mu',x)-.05,.5) for x in('ал','гермиона','снейп')]+[U(a('mu','манчестер'),.5)]
+        t0=a('tb')-.07;E_=lambda x:(x/8)**.25 if x<.5 else 1-((1-x)/8)**.25
+        o+=[PAP(t0-.03,.5)]+[TK(t0+.25+.7*E_((k+.5)/19),.38,.9+.02*k) for k in range(19)]+[BA(t0+.98,.6),U(a('tb','қара'),.7),PAP(a('qd')-.1,.4),gl(a('qd','снитчті'),.3),TK(a('qd','ұстадың'),.8),dict(t=round(a('qd','ойын')-.06,2),type='refwhistle',gain=.3),U(a('qd','алтын'),.6)]
+        r0,g0=a('ru'),a('ru','гол')+.15
+        o+=[PAP(r0-.1,.5)]+[TK(r0+.1+(g0-r0-.1)*k/6,.35,1+.05*k) for k in range(6)]+[BA(g0,.8),gl(g0+.05),PG(a('ru','жеңді'),.6)]
+        if LK: o+=[U(a('wy'),.6)]+shoot(a('wy','командалар')-.27,a('wy','шабуылдасын')-.07)+[U(a('wy','шабуылдасын'),.5)]
+        o+=[U(a('eu'),.5),PO(a('eu','италия'),.5),U(a('eu','бірақ'),.6),BA(a('eu','франция'),.8),TK(a('eu','франция')+.05,.8),PAP(a('tr')-.1,.4),BA(a('tr','соқты'),.8),TK(a('tr','соқты')+.05,.8),U(a('tr','бітті'),.6),L(a('tr','бітті')+.05,'celebration-applause-small',.4)]
+        if LK: d0=a('ab','қорғанысқа')-.2;o+=[PAP(a('ab')-.1,.5)]+[PO(d0+k*.07,.35) for k in range(8)]
+        o+=[U(a('ab','екі'),.7),TK(a('ab','алтын'),.6),MK(a('ab','алып')),gl(a('sn'),.3)]
+        c0,c1=a('ct','қай')-.07,a('ct','комментке')-.07
+        o+=[PAP(a('ct')-.1,.5)]+[TK(c0+k/7.5+.1,.42,.8+.05*(k%4)) for k in range(int((c1-c0)*7.5))]+[PO(c1,.5)]+[L(c1+.3+k*.055,'click-hover-firm',.35,.9+.1*(k%3)) for k in range(10)]
+        return [x for x in o if x and x['t']<1e6]
     if v=='KM':  # касса, чек, штампы, кадры сериала, рост клуба
         RL=lambda t,n=4:[TK(t+j*.055,.3,1.3) for j in range(n)];MR=lambda t,g=.6:L(t,'money-register',g)
         o=[TK(max(.02,(w(0,'не')-.17)/7*j),.6,.8+.07*j) for j in range(7)]+[MR(w(0,'не')-.12,.8),DR(w(0,'не')-.06,.6),DR(w(1)-.1,.8),TH(w(1,'клубын')-.06,.6),PAP(w(1,'тіпті')-.1,.6)]+RL(w(1,'тіпті')+.02)+RL(w(1,'қайтарымы')-.08)+RL(w(1,'қалады')-.1)+[MR(w(1,'қалады')-.05,.6)]
@@ -89,7 +99,7 @@ def cues(v,D):
         return [DR(.04),SL(w(0,'ұмытып')-.15,.35,1.3),DR(w(0,'алаңда')-.2,.4),PAP(s1,.6),SL(sa-.35,.45,1.4),PAP(sa+.1,.4),PAP(both,.6),TH(both+.1,.6),SL(w(2)-.12,.25)]+[TK(ba+k*.07,.3,.85+k*.03) for k in range(11)]+[MK(ba+.85),SL(w(2,'сэмнің'),.4,.7),PG(nf,.7),MK(nf+.1),SL(s3,.35,1.2)]+[TK(s3+.15+k*.06,.22,1-.02*k) for k in range(13)]+[TH(s3+1.05,.6),dict(t=round(w(3,'төреші')+.05,2),type='refwhistle',gain=.24),SL(bk+.05,.5,1.2),TH(bk+.6,.4),MS(ch+.02),MS(ch+.55,1.1),MS(ch+1.05,.9),MS(ch+1.55,1.2),BA(w(4)+.9,.35),PAP(w(4,'сэм')-.1,.5),MK(w(4,'ешкімнен')+.23),SL(w(5,'біздікілер')-.12,.4)]+[TK(s6+k*.085,.35,.9+.1*(k%2)) for k in range(12)]+[TH(w(6,'тұманнан')-.05,.5),SL(w(6,'тұманнан'),.3,.7),PG(al,.7),MK(al+.2),DR(49.98,.4),DR(50.34,.5),L(50.66,'cinematic-drum-massive',.55),PAP(d7-.2,.6),SH(w(7,'киініп')-.05),SH(w(7,'күліп')-.08),SL(w(8)-.14,.25)]+[TK(zh+k*.04,.25,.9+k*.02) for k in range(14)]+[TH(zh+.5,.6)]+[TK(a8+k*.045,.22,.8+k*.02) for k in range(24)]+[DR(a8+1.05,.45),PAP(w(9)-.14,.6)]
     if v=='D1': return [TH(.1),SW(w(0,'англия')-.4),PO(w(0,'англия'))]+[q for i in range(1,n) for q in(L(w(i)-.55,'whoosh-slow-medium',.3,1.2,'start'),BO(w(i)-.1,.4),BO(w(i)+.12,.22,1.2))]+[PAP(w(1,'байлар')),PO(w(1,'бокс',1)),TK(w(2,'теледидар')+.25,.5),PG(w(3,'екі')-.1),PG(w(3,'екі')+.35),PG(w(3,'тағы')-.1),TH(w(3,'ойнады'),.5),PO(w(4,'елу')-.1),L(w(4,'жауып')+.1,'cinematic-metal-big',.4),TK(w(4,'жауып')+.25,.7,.7),TH(w(5,'он'))]+[BA(w(5,'тоғыз',1)-.2+k*.1,.3) for k in range(9)]+[BA(w(5,'мүлт')-.35,.6),L(w(5,'мүлт')-.2,'whoosh-fast-hard',.35),PO(w(6,'алпыс',1),.4)]+[BO(w(6,'алпыс',1)+.35+k*.055,.2,.7+(k*7%5)*.1) for k in range(30)]+[TH(w(6,'бернли')-.1),SW(w(6,'екі')+.1),TH(w(6,'екі')+.5),TH(w(7,'жүз')),PAP(w(8)-.2,.6),PO(w(8,'қай')-.3),CH(w(8,'қай')-.1)]
 E9=lambda v,i:T[v]['lines'][i]['words'][-1]['e']
-FILM=dict(GP=[('vam',E9('GP',4)+.08,.12)],EN=[('dgoal',E9('EN',2)+.1,.12),('dclap',E9('EN',8)+.1,.1)],KM=[('comomu',E9('KM',11)+.1,.12)],QZ=[('elsie',E9('QZ',4)+.22,.14)],BD=[('sky',E9('BD',0)+.25,.14),('bullard',E9('BD',10)+.18,.14),('brown',E9('BD',11)+.14,.15)],B1=[('kevin',0,.17),('count',14.4,.13),('house',29.27,.13),('forget',48.35,.13),('kevin',49.95,.18),('outro',64.67,.13)])  # реплики фильма со звуком
+FILM=dict(GL=[('vam',E9('GL',3)+.08,.12)],EN=[('dgoal',E9('EN',2)+.1,.12),('dclap',E9('EN',8)+.1,.1)],KM=[('comomu',E9('KM',11)+.1,.12)],QZ=[('elsie',E9('QZ',4)+.22,.14)],BD=[('sky',E9('BD',0)+.25,.14),('bullard',E9('BD',10)+.18,.14),('brown',E9('BD',11)+.14,.15)],B1=[('kevin',0,.17),('count',14.4,.13),('house',29.27,.13),('forget',48.35,.13),('kevin',49.95,.18),('outro',64.67,.13)])  # реплики фильма со звуком
 WD=json.load(open(f'{R}/vo/words.json'))
 def pieces(l,sp):  # пауза внутри фразы (вставка фильма) → голос режется между словами, а не говорит поверх вставки
     q=WD[l['id']]['words'];o=[];s=0;sh=0
@@ -112,14 +122,13 @@ def go(v):
     d=np.interp(np.arange(N),np.arange(len(d))*480,d)[:,None];on=d[:,0]>.8
     f,ss=BED[v];cut=f'{P}/music/{v}-bed.m4a'
     if not os.path.exists(cut): run('ffmpeg','-v','error','-y','-ss',str(ss),'-i',f'{SRC}/{f}.mp3','-vn','-t','90','-c:a','aac','-b:a','160k',cut)
-    if v=='GP':  # «Hedwig» 95 с короче ролика: на немом «ойын бітті» тема начинается заново, стыка не слышно
-        c2=f'{P}/music/GP-bed2.m4a';sw=round(W(v)(13,'ойын')+.45,3)
-        run('ffmpeg','-v','error','-y','-i',f'{SRC}/{f}.mp3','-filter_complex',f'[0:a]atrim=0:{sw},asetpts=N/SR/TB[a];[0:a]atrim=0:60,asetpts=N/SR/TB[b];[a][b]concat=n=2:v=0:a=1','-c:a','aac','-b:a','160k',c2);cut=c2
     x=dec(cut,0,None,'highpass=f=55,equalizer=f=1800:t=q:w=0.7:g=-8,lowpass=f=6500')[:N];assert len(x)>=N,(v,len(x)/SR)
     w=SR*2;e=np.array([rms(x[max(0,i-w):i+w]) for i in range(0,N,SR//2)]);x=x*np.clip(.1/np.maximum(np.interp(np.arange(N),np.arange(len(e))*(SR//2),e),1e-3),.3,3)[:,None]
     F=int(1.2*SR);x[:F//2]*=np.linspace(0,1,F//2)[:,None];x[-F:]*=np.linspace(1,0,F)[:,None];mu=x*(rms(vo[on])*10**(-19/20)/rms(x[on]))*(1+.45*(1-d))
-    if v=='GP':  # в живой реплике и на «ойын бітті» музыка молчит
-        W_=W(v);m=np.ones(N,np.float32);I_=lambda t:int(t*SR);m[I_(E9('GP',4)+.05):I_(E9('GP',4)+3.1)]=0;m[I_(W_(13,'ойын')-.1):I_(W_(13,'футболда')-.05)]=0;k_=int(.12*SR);m=np.convolve(m,np.ones(k_)/k_,'same');mu=mu*1.5*m[:,None]
+    if v in('GP','GL'):  # в живой реплике и на «ойын бітті» музыка молчит
+        qd=next(i for i,l in enumerate(T[v]['lines']) if l['key']=='qd');W_=W(v);m=np.ones(N,np.float32);I_=lambda t:int(t*SR);m[I_(W_(qd,'ойын')-.1):I_(W_(qd,'футболда')-.05)]=0
+        if v=='GL': m[I_(E9(v,3)+.05):I_(E9(v,3)+3.0)]=0
+        k_=int(.12*SR);m=np.convolve(m,np.ones(k_)/k_,'same');mu=mu*1.5*m[:,None]
     cu=[dict(q,t=max(0,round(q['t'],2))) for q in cues(v,D) if q and q['t']<D-.05];json.dump(cu,open(f'{P}/sfx/{v}.json','w'),ensure_ascii=False);run('python3','tools/sfx.py',f'{P}/sfx/{v}.json','-o',f'{P}/sfx/{v}.wav','--duration',str(D));fx=dec(f'{P}/sfx/{v}.wav');os.remove(f'{P}/sfx/{v}.wav');z=np.zeros_like(vo);put(z,fx,0);z*=min(1,.3/(np.abs(z).max()+1e-6))*(1-.45*d)
     G=min(1,rms(vo[on])/rms(z[on])/10**(14/20));z*=1-(1-G)*d;r=[]
     for name,mm in((v,1),(v+'-nomusic',0)):

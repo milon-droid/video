@@ -188,3 +188,4 @@
 - 2026-12-25 futbol-kz GP v1: «кадры очень низкого качества», «монтаж 2010» → `projects/futbol-kz/hdcheck.sh` (клипы ≥ 720 px) и новые запреты в `banned.txt` (плашки-штампы, искры, молнии, печати); оба в `precheck.sh`.
 - 2026-12-25 futbol-kz GP v2: «из-за вставок видео пропадают фишечки» → `projects/futbol-kz/ideacheck.sh` (≥5 разных интерфейсов-идей), подключено в precheck.
 - 2026-12-25 futbol-kz: «карточки — старый стиль» → `<Cards`, `<Cv` в `banned.txt` (ловит `oldcheck.sh`).
+- 2026-12-25 futbol-kz GP v4: «много че висит» → `tools/hangcheck.py` (застывший кадр ≥1 с — ошибка, план ≥2,6 с — список на просмотр), подключено в precheck для futbol-kz.
