@@ -139,3 +139,8 @@ IndexTTS-2 — нет русского; Chatterbox — на CPU в 20 раз м�
 - **vtracer** (ISC, 1.1: `Config` + `convert_file`) — картинка → SVG. Буквы всегда рисовать самим: `projects/futbol-kz/brand/letters.mjs`.
 - Рядом: paper.js (сложение/вырезание форм), opentype.js, flubber (перетекание форм для заставки), roughjs (рисованный контур), @iconify-json/game-icons (4134 знака, CC BY 3.0 — нужна подпись).
 - Закрыты/не взяты: Z-Image-Turbo (Apache; лучше для фото), FLUX.2 9B и Ideogram 4 (некоммерческая лицензия), StarVector/OmniSVG (вектор из картинки, тяжелее vtracer).
+
+## Обложки Shorts (2026-12-25)
+- `python3 -I tools/cover-study.py папка лист.png "@канал" "запрос"` — лист настоящих обложек с просмотрами (только смотреть, в ролик не брать).
+- Сцена: `tools/logo-gen.py список.txt 576x1024` (FLUX.2 klein, ~65 с на картинку) → `tools/hd-assets.py photo` ×3,8 → `futbol-kz/brand/scena.mjs` (надпись, 9:16 и 3:4). Реальных людей и актёров нейросетью не рисовать: герой со спины или предмет.
+- Шрифт Montserrat (OFL), казахские буквы есть все.
