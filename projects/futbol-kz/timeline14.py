@@ -2,7 +2,7 @@
 import json
 from scripts14 import R
 G=.12;SP=dict(GP=1.33)
-P=dict(GP={0:.1,1:.3,2:.2,3:.35,4:3.05,5:.05,6:.4,7:.5,8:.15,9:.3,10:.1,11:.45})
+P=dict(GP={0:.1,1:.3,2:.2,3:.35,4:3.05,5:.05,6:.4,7:.15,8:.2,9:.15,10:.9,11:.15,12:.3,13:.12,14:.3,15:.3,16:.12,17:.5,18:.1,19:.35})
 END=dict(GP=1.6)
 W=json.load(open('remotion2/public/vo/words.json'));O=json.load(open('remotion2/src/timeline10.json'))
 for k,v in R.items():
