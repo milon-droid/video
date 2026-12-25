@@ -42,4 +42,18 @@ def kleenka():
     for x in range(96,1024,256):
         for y in range(96,1024,256): [d.ellipse([x+18*math.cos(a)-11,y+18*math.sin(a)-11,x+18*math.cos(a)+11,y+18*math.sin(a)+11],fill=(200,40,30,230)) for a in np.arange(0,6.28,1.257)]; d.ellipse([x-9,y-9,x+9,y+9],fill=(250,200,60,255))
     m.save(p); return p
-for f in(kovyor,kalendar,etiketka,kleenka): print(f())
+def ekran():
+    p=TX+'/ekran.png'; m=Image.new('RGB',(960,600),(244,247,252)); d=ImageDraw.Draw(m); d.rectangle([0,0,960,54],fill=(34,58,110)); d.text((24,27),'КБТУ · Рубежный контроль №1',font=fnt('Bold',28),fill=(240,244,255),anchor='lm')
+    for i,q in enumerate((620,380,700,540,300,660,480)): d.rounded_rectangle([44,96+i*66,44+q,122+i*66],10,fill=(96,116,152) if i%3 else (52,72,112))
+    d.rectangle([780,100,910,190],fill=(214,60,50)); d.text((845,145),'23:59',font=fnt('Black',38),fill=(255,255,255),anchor='mm'); m.save(p); return p
+def plany():
+    p=TX+'/plany.png'; r=np.random.default_rng(2); a=np.clip(np.array([176,124,74])+r.normal(0,13,(620,920,1)),0,255).astype('uint8'); m=Image.fromarray(np.broadcast_to(a,(620,920,3)).copy()); d=ImageDraw.Draw(m)
+    for (x,y,c,t) in((60,60,(250,220,90),'СДАТЬ\nФИЗИКУ'),(330,40,(120,200,240),'КУПИТЬ\nБИЛЕТ'),(620,80,(140,225,150),'ПОЗВОНИТЬ\nПАПЕ'),(150,340,(250,170,120),'НЕ\nСПАТЬ'),(460,330,(250,150,190),'ЗАЛ\n3 РАЗА'),(700,370,(250,220,90),'ПЛАН Б')): d.rectangle([x+8,y+8,x+208,y+208],fill=(90,60,34)); d.rectangle([x,y,x+200,y+200],fill=c); d.multiline_text((x+100,y+104),t,font=fnt('ExtraBold',30),fill=(40,36,50),anchor='mm',align='center'); d.ellipse([x+88,y+6,x+112,y+30],fill=(200,40,40))
+    m.save(p); return p
+def validator():
+    p=TX+'/valid.png'; m=Image.new('RGB',(400,640),(14,14,18)); d=ImageDraw.Draw(m); d.rectangle([20,20,380,110],fill=(240,190,30)); d.text((200,65),'384952',font=fnt('Black',56),fill=(20,20,24),anchor='mm'); [d.line(q,fill=(240,40,36),width=34) for q in((90,190,310,410),(310,190,90,410))]; d.rectangle([20,480,380,560],fill=(200,24,24)); d.text((200,520),'НЕТ СВЯЗИ',font=fnt('Black',50),fill=(255,255,255),anchor='mm'); m.save(p); return p
+def marshrut():
+    p=TX+'/marsh.png'; m=Image.new('RGB',(900,220),(238,238,234)); d=ImageDraw.Draw(m); d.text((40,46),'Маршрут 99',font=fnt('Black',44),fill=(20,110,60),anchor='lm'); d.line([(50,130),(850,130)],fill=(20,140,70),width=12)
+    for i,q in enumerate(('Арбат','Абай','Сейфуллин','Толе би','Сайран')): x=70+i*190; d.ellipse([x-16,114,x+16,146],fill=(255,255,255),outline=(20,110,60),width=7); d.text((x,182),q,font=fnt('Bold',27),fill=(40,44,50),anchor='mm')
+    m.save(p); return p
+for f in(ekran,plany,validator,marshrut,kovyor,kalendar,etiketka,kleenka): print(f())

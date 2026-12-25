@@ -18,7 +18,7 @@ def shtora(x0,x1,y,z0,z1,m,sk=7,amp=.045,seed=1,sbor=0): # ткань склад
             u=i/n; ph=u*sk*2*math.pi; V.append((x0+(x1-x0)*u*g,y+amp*(.35+.65*v)*(math.sin(ph+.5*math.sin(ph*.37+seed))+.3*math.sin(ph*2.1+v*2)),z+.012*math.sin(ph)*(v>.97)))
     o=w.mesh('shtora',V,[(j*(n+1)+i,j*(n+1)+i+1,(j+1)*(n+1)+i+1,(j+1)*(n+1)+i) for j in range(k) for i in range(n)],m,None,True); return o
 def skrugl(o,r=.01,s=3): b=o.modifiers.new('b','BEVEL'); b.width=r; b.segments=s; b.limit_method='ANGLE'; return o
-def komnata(sv):
+def komnata(sv,s1=0): # s1=1 — обстановка первой серии: гладильная доска, стол с компьютером, люди — из three.js
     X0,X1,Y0,Y1,H=-2.1,2.1,-2.9,2.3,2.62
     # пол, стены, потолок
     w.rect(X0,X1,Y0,Y1,0,pbr('pol','herringbone_parquet',.9,(.95,.80,.66),0,.5),'pol')
@@ -66,7 +66,7 @@ def komnata(sv):
         for i in range(n+1):
             a,b=(i/n-.5)*1.46,(j/n-.5)*1.14; ox,oy=max(0,abs(a)-.57),max(0,abs(b)-.41); z=tz-(ox+oy)*.95; V.append((tx+max(-.575,min(.575,a))+math.copysign(ox*.12+.01*math.sin(b*28)*min(1,ox*12),a),ty_+max(-.415,min(.415,b))+math.copysign(oy*.12+.01*math.sin(a*28)*min(1,oy*12),b),z)); U.append((i/n*1.46/.6,j/n*1.14/.6))
     w.mesh('kleenka',V,[(j*(n+1)+i,j*(n+1)+i+1,(j+1)*(n+1)+i+1,(j+1)*(n+1)+i) for j in range(n) for i in range(n)],kl,U,True)
-    CH=((tx-.86,ty_-.02,math.pi/2),(tx+.03,ty_+.74,0),(tx+.86,ty_-.02,-math.pi/2)); [w.putph('dining_chair_02',x,y,0,a) for x,y,a in CH]
+    CH=((tx-.86,ty_-.02,math.pi/2),(tx+.03,ty_+.74,0),(tx+.86,ty_-.02,-math.pi/2)); [w.putph('dining_chair_02',x,y,0,a) for x,y,a in (CH[1:2] if s1 else CH)]
     # на столе: доширак, вилки, чай, хлеб, телефон
     et=kart('etik',etiketka(),.32); bel=flat('plast',(.86,.84,.80),.3); lap=flat('lapsha',(.80,.52,.17),.4); bul=flat('bulyon',(.45,.16,.03),.12)
     for x,y,a in((tx-.36,ty_-.05,.4),(tx+.02,ty_+.22,2.2),(tx+.36,ty_-.06,4.0)):
@@ -92,6 +92,7 @@ def komnata(sv):
     w.putph('wall_clock',1.18,Y1-.002,2.10,0,1.05); w.putph('potted_plant_04',-.75,Y1-.03,wz0+.002,0,.9); w.putph('potted_plant_04',.48,Y1-.03,wz0+.002,2.,.8); w.putph('potted_plant_01',-1.72,1.86,0,1.,.72)
     # люстра
     w.putph('modern_ceiling_lamp_01',tx,ty_+.05,H-1.17*.62,0,.62)
+    if s1: return pervaya(X0,Y1,wd,bl,hr,tx,ty_,tz)
     P=((CH[0][0]+.05,CH[0][1],'alik'),(CH[1][0],CH[1][1]-.05,'beka'),(CH[2][0]-.05,CH[2][1],'dias'))
     for (x,y,n),(_,_,a) in zip(P,CH):
         f=f'{S}/kuh/{n}-{sv}{"r" if REAL else ""}.blend'
@@ -100,6 +101,17 @@ def komnata(sv):
         e=link(bpy.data.objects.new('mesto',None)); e.location=(x,y,.575); e.rotation_euler[2]=a
         for o in b.objects: link(o); o.type=='ARMATURE' and setattr(o,'parent',e)
     return tx,ty_,tz
+def pervaya(X0,Y1,wd,bl,hr,tx,ty_,tz):
+    # гладильная доска с рубашкой и утюгом; стол Алихана: монитор, клавиатура, лампа; доска с планами
+    gd=pbr('chehol','rough_linen',3.,(.42,.62,.92),0,.3) if os.path.exists(w.PH+'/tex/rough_linen') else flat('chehol',(.25,.42,.7),.8); D=Dom(); P=[(-.62,-.16),(.30,-.17),(.52,-.12),(.62,0),(.52,.12),(.30,.17),(-.62,.16)]; D.T=Matrix.Rotation(-math.pi/2,4,'X'); D.extr(gd,[(a,b) for a,b in P],.0,.03); D.T=Matrix(); o=skrugl(D.dom('doska'),.012); o.location=(.93,.36,.92); o.rotation_euler[2]=math.radians(-22); T=Matrix.Translation((.93,.36,0))@Matrix.Rotation(math.radians(-22),4,'Z'); w.curve([[tuple(T@Vector(p)) for p in q] for q in(((-.45,.12,0),(.35,.12,.89)),((-.45,-.12,0),(.35,-.12,.89)),((.45,.12,0),(-.35,.12,.89)),((.45,-.12,0),(-.35,-.12,.89)),((-.45,-.14,.01),(-.45,.14,.01)),((.45,-.14,.01),(.45,.14,.01)))],.011,hr)
+    si=flat('utyug',(.03,.16,.55),.2); q=Dom(); q.box(flat('podoshva',(.7,.7,.72),.15,1.),-.115,.10,-.05,.05,0,.012); q.box(si,-.115,.075,-.046,.046,.012,.07); q.dom('ut'); u=skrugl(bpy.context.scene.objects['ut'],.02,3); u.location=T@Vector((-.02,-.02,.952)); u.rotation_euler[2]=math.radians(-40); rr=Matrix.Translation(u.location)@Matrix.Rotation(u.rotation_euler[2],4,'Z'); w.curve([tuple(rr@Vector(p)) for p in((-.10,0,.065),(-.09,0,.125),(-.02,0,.14),(.05,0,.125),(.065,0,.07))],.013,si); w.curve([tuple(rr@Vector((-.11,0,.09))),tuple(T@Vector((-.40,.05,1.0))),tuple(T@Vector((-.62,.12,.6))),(1.42,.9,.35)],.005,flat('prov',(.02,.02,.022),.5))
+    ru=M('rub'); ru.set(Base_Color=(.80,.82,.86,1),Roughness=.85); n=26; V=[]; 
+    for j in range(n+1):
+        for i in range(n+1):
+            a=(i/n-.5)*.62-.12; b=(j/n-.5)*.62; ox=max(0,abs(b)-.165); z=.955-ox*.98+.004*math.sin(a*60+b*9)+.003*math.sin(b*70); V.append(tuple(T@Vector((a+.01*math.sin(b*20),math.copysign(min(abs(b),.168)+ox*.10+.012*math.sin(a*32)*min(1,ox*9),b),z))))
+    w.mesh('rubashka',V,[(j*(n+1)+i,j*(n+1)+i+1,(j+1)*(n+1)+i+1,(j+1)*(n+1)+i) for j in range(n) for i in range(n)],ru.m,None,True)
+    D=Dom(); D.box(wd,X0+.02,X0+.62,.95,2.0,.72,.75); [D.box(wd,X0+a,X0+a+.04,b,b+.04,0,.72) for a in(.05,.55) for b in(.98,1.93)]; D.box(wd,X0+.05,X0+.60,1.62,1.97,.35,.72); skrugl(D.dom('pism'),.005); ch=flat('mon',(.012,.012,.014),.25); q=Dom(); q.box(ch,-.31,.31,-.02,.02,.10,.50); q.box(ch,-.03,.03,.0,.03,0,.2); q.box(ch,-.12,.12,-.07,.09,0,.012); m_=skrugl(q.dom('monitor'),.008); Tm=Matrix.Translation((X0+.36,1.52,.752))@Matrix.Rotation(math.radians(48),4,'Z'); m_.matrix_world=Tm; list_(kart('ekran',TX+'/ekran.png',.3,2.2),(0,-.0215,.30),(.295,0,0),(0,0,.185)).matrix_world=Tm; kb=skrugl(w.box(-.2,.2,-.06,.06,0,.018,flat('kl',(.05,.05,.055),.5),'kl'),.006); kb.matrix_world=Tm@Matrix.Translation((0,-.24,0)); w.lamp('AREA',tuple(Tm@Vector((0,-.05,.3))),tuple(Tm@Vector((0,-1,.3))),2.2,(.62,.78,1.),.4)
+    list_(kart('plany',TX+'/plany.png',.8),(X0+.03,1.45,1.55),(0,-.34,0),(0,0,.23)); D=Dom(); [D.box(wd,X0+.005,X0+.04,*q) for q in((1.09,1.12,1.30,1.80),(1.78,1.81,1.30,1.80),(1.09,1.81,1.29,1.32),(1.09,1.81,1.78,1.81))]; D.dom('ramka'); return tx,ty_,tz
 VID=dict(obsh=((.40,-2.30,1.52),(-.17,1.0,1.03),30.),bok=((-1.75,-1.75,1.72),(.62,1.25,1.02),25.),stol=((.62,-.95,1.42),(-.2,.9,.98),30.),okno=((-.15,-.9,1.35),(-.15,2.,1.36),26.))
 if __name__=='__main__':
     a=sys.argv[sys.argv.index('--')+1:]; sv=int(a[2]); W=int(a[3]) if len(a)>3 else 540; smp=int(a[4]) if len(a)>4 else 24
