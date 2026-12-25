@@ -42,7 +42,7 @@ export const CLM: M[] = [
   {t: 56.4, w: 'b', x: 'Айырма бір-ақ жеңіс пе?! 😱'},
   {t: 58.0, w: 'r', x: 'Бәрібір біріншіміз 😏'},
 ];
-const POLL = 59.8; export const CLD = 64.5;
+const POLL = 59.8; export const CLD = 63.4;
 const wrap = (s: string, w: number, z: number, fw = '500') => { const L: string[] = []; let c = ''; for (const q of s.split(' ')) { const n = c ? c + ' ' + q : q; if (c && measureText({text: n, fontFamily: FF, fontSize: z, fontWeight: fw}).width > w) { L.push(c); c = q; } else c = n; } if (c) L.push(c); return L; };
 const Z = 62, LH = 76;
 const useLay = () => React.useMemo(() => { let y = 0; return CLM.map((m, i) => { const p = CLM[i - 1], z = m.big ? (m.x!.length < 4 ? 190 : 104) : Z, L = m.x ? wrap(m.x, m.w === 's' || m.w === 'd' ? 900 : 740, m.w === 's' || m.w === 'd' ? 42 : z, m.big ? '800' : '500') : []; const gap = p && p.w === m.w ? 14 : 30;

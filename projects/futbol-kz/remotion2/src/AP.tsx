@@ -4,7 +4,7 @@ import {OffthreadVideo, Sequence, staticFile} from 'remotion';
 import {measureText} from '@remotion/layout-utils';
 import {clamp, Stage, UI, useT} from './k';
 import {io, mx, out} from './K9';
-const YL = '#ffc814', K = '#141414', WH = '#fbfaf5', SKY = '#00a7c4', RD = '#e63327', GN = '#138a4c', FX = 'FiraX', OS = 'Oswald'; export const APD = 58;
+const YL = '#ffc814', K = '#141414', WH = '#fbfaf5', SKY = '#00a7c4', RD = '#e63327', GN = '#138a4c', FX = 'FiraX', OS = 'Oswald'; export const APD = 55.6;
 const V: React.FC<{n: string; a: number; b: number; s0?: number; r?: number; st?: React.CSSProperties}> = ({n, a, b, s0 = 0, r = 1, st}) => <Sequence from={Math.round(a * 30)} durationInFrames={Math.round((b - a) * 30)} layout="none"><OffthreadVideo muted src={staticFile(`z/${n}.mp4`)} startFrom={Math.round(s0 * 30)} playbackRate={r} style={{position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', ...st}} /></Sequence>;
 const AB = 'АӘБВГҒДЕЖЗИЙКҚЛМНҢОӨПРСТУҰҮФХҺШЫІЭЮЯ0123456789';
 /** перекидная ячейка: крутит буквы, потом встаёт на нужную */

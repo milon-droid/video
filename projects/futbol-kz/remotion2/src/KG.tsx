@@ -1,7 +1,7 @@
 // KG «Допсыз карьера»: история Кайзера как 8-битная игра. Поле 180×320 точек, всё рисуется пикселями; уровни = его уловки.
 import React from 'react';
 import {clamp, Stage, UI, useT} from './k';
-const F = 'Press', NAVY = '#12103a', PK = '#ff4f9a', YE = '#ffd93b', CY = '#4fe0ff', GN = '#3bbf5a', DG = '#268a45', W = '#fff', RD = '#ff3048'; export const KGD = 61;
+const F = 'Press', NAVY = '#12103a', PK = '#ff4f9a', YE = '#ffd93b', CY = '#4fe0ff', GN = '#3bbf5a', DG = '#268a45', W = '#fff', RD = '#ff3048'; export const KGD = 58.6;
 const fl = Math.floor;
 const PAL: Record<string, string> = {h: '#2a1712', s: '#d9975f', d: '#b8743f', w: '#fff', k: '#17142e', y: YE, g: '#2fae55', b: '#3568e0', r: RD, p: PK, q: '#8c8fb3', n: '#5b3423', t: '#e8e3d2'};
 type Sp = string[];

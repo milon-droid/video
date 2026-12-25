@@ -4,7 +4,7 @@ import {OffthreadVideo, Sequence, staticFile} from 'remotion';
 import {measureText} from '@remotion/layout-utils';
 import {clamp, Stage, UI, useT} from './k';
 import {io, mx, out} from './K9';
-const DG = '#0f3a2e', G2 = '#174c3c', BR = '#d8a748', CR = '#f6ead0', INK = '#0a1f19', LB = '#1f57c8', FX = '#f0772b', YE = 'Yeseva', LED = 'Handjet', NU = 'Nunito'; export const LFD = 58;
+const DG = '#0f3a2e', G2 = '#174c3c', BR = '#d8a748', CR = '#f6ead0', INK = '#0a1f19', LB = '#1f57c8', FX = '#f0772b', YE = 'Yeseva', LED = 'Handjet', NU = 'Nunito'; export const LFD = 55.4;
 const H = 1500, CY = 885; // высота этажа; линия кабины на экране
 /** [время старта, длительность, этаж] */
 const MV: [number, number, number][] = [[6.6, 1.1, 1], [11.6, 1.1, 2], [24.2, 1.5, 3], [33.6, 0.8, 1], [36.6, 0.9, 2], [38.9, 0.75, 1], [41.6, 0.85, 0]];
