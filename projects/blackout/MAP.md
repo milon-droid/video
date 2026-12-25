@@ -87,3 +87,13 @@
 - Те же сцены, без перерисовки: `Stage.tsx` снимает обрезку кадра и растягивает фоны на всю ширину, `Wide.tsx` — камера, субтитры, табло, `cam.ts` — камера каждого плана `[zoom, x, y]` (C1 — с.1, C2 — с.2, CI — рисованные вставки). Флаг `SKYW.on` (moon.tsx) включает широкие варианты; вертикаль его не видит.
 - Лист кадров: `npx remotion bundle src/wide/index.ts --out-dir /tmp/wb`, затем `BUNDLE=/tmp/wb SCALE=.17 COLS=6 node scripts/wsheet.mjs W1 out.jpg <секунды>`.
 - Сборка: `bash remotion/scripts/build-wide.sh video` → `join` (сначала звук обеих серий). Рендер — двумя процессами: один браузер упирается в одно ядро.
+
+## Всё в 3D (папка `storyboard/bl/`, Blender 5.3 + MPFB), 2026-12-25
+Новый контейнер: `ustanovka.sh`. `$S` — рабочая папка вне git. Цвет: EXR → `../polet3d/src/post3d.py`.
+- **Люди:** `lyudi.py` (тело, волосы, ткань, обводка), `tipazhi.py` (16 типов: `sozdat` — настоящий, `nash` — в стиле серии), `persona.py` (человек с движением → `.blend`; `REAL=1`, `IDUT=1` — просто шагает), `lyudi_vse.sh` (все сразу), `tolpa.py` (ряд, портрет).
+- **Машины:** `avto.py` — 15 моделей, `AVTORY` — строка авторов для подписи (CC BY). Загрузка — `mashiny_skachat.py`.
+- **Кухня:** `tekstury.py` → `kuh_lyudi.py` (трое за столом) → `komnata.py -- obsh|bok|stol|okno out.png 1|0` (свет есть / блэкаут).
+- **Алматы:** `dostop.py -- sobor|gost|kok|nurly out.png 1|0`; детали зданий — `stroi.py`.
+- **Кадры на Назарбаева:** `kadry.py -- zebra|sverhu|taksi out.png` (`PERS` — папка людей).
+- **Пролёт с руганью:** `vse.sh` → `polet_run.sh` (≈25 с на кадр, сам продолжает после обрыва) → `polet_sborka.py <exr> <mp4>`. Кто где сидит и идёт — `polet_dan.py`.
+- Проба — `dproba.sh`, чистовые по очереди — `ochered.sh`.

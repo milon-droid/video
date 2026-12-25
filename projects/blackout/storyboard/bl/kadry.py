@@ -19,7 +19,7 @@ elif k=='sverhu': # зебра сверху: люди и фары
     w.lamp('AREA',(0,-2,8),(0,0,0),240,COLD,3); cam=((.6,-8.2,5.0),(.1,1.6,.2),22); ex=.7
 elif k=='taksi': # таксист тормозит перед нашими: взгляд от бампера
     potok(25,90); t=avto('sentra',.4,-5.2,pi,'belyi',1.4,1,taxi=True,beam=380); tolpa([('dias',-1.0,.1,.35),('alik',.15,.5,.1),('beka',1.25,.1,-.25),('student',-3.6,1.2,pi/2),('palto',3.9,1.0,-pi/2),('tetya',5.0,.2,-pi/2)])
-    w.lamp('AREA',(-4.6,-8,3.2),(.4,-5.2,.8),200,WARM,1.6); w.lamp('SPOT',(-.3,-2.9,.7),(0,.4,1.1),900,WARM,.08,70,.8); [w.lamp('AREA',(x,4,3.4),(0,0,1.2),140,COLD,1.4) for x in(-3.5,3.5)]; cam=((-2.6,-10.2,1.45),(.25,-1.2,.98),37); ex=.8
+    w.lamp('AREA',(-4.6,-8,3.2),(.4,-5.2,.8),200,WARM,1.6); w.lamp('SPOT',(-.3,-2.9,.7),(0,.4,1.1),900,WARM,.08,70,.8); [w.lamp('AREA',(x,4,3.4),(0,0,1.2),140,COLD,1.4) for x in(-3.5,3.5)]; cam=((-2.5,-11.0,1.45),(.75,-1.2,1.0),37); ex=.8
 c=R.cam(*cam).data; c.sensor_height=36; c.sensor_fit='VERTICAL'; c.clip_end=20000
 for o in s.objects:
     if o.type=='LIGHT' and o.data.type=='AREA': o.visible_glossy=False
