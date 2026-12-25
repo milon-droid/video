@@ -148,7 +148,7 @@ export const Chat: React.FC<{ t: number; msgs: Msg[]; clock: string; net: number
   return (<Svg bg="#03050b"><g transform={`translate(${pan[0]},${pan[1]}) translate(${zp[0]},${zp[1]}) scale(${z}) translate(${-zp[0]},${-zp[1]})`}><g transform={`translate(${125 + hx},${-30 + hy}) scale(1.12)`}>
     <ChatScreen t={t} clock={clock} net={net} msgs={msgs} title={title} /></g></g>{children}</Svg>); };
 // v3 (разбор №11): хук — наезд на «Ты мне очень нравишься», пульс серой одной галочки
-export const HookChat: React.FC<{ t: number }> = ({ t }) => { const k = ease(t, .15, 1.0), z = lerp(1, 1.7, k), pan: [number, number] = [lerp(0, -25, k), lerp(0, -330, k)];
+export const HookChat: React.FC<{ t: number; zm?: number; py?: number }> = ({ t, zm = 1.7, py = -330 }) => { const k = ease(t, .15, 1.0), z = lerp(1, zm, k), pan: [number, number] = [lerp(0, -25, k), lerp(0, py, k)];
   const cx = 600 + (850 - 600) * z + pan[0], cy = 1330 + (1393 - 1330) * z + pan[1]; const pu = t > .9 ? (t - .9) / .3 % 1 : -1;
   return <Chat t={t} msgs={CONF} clock="20:03" net={0} z={z} zp={[600, 1330]} pan={pan}>
     {pu >= 0 && <g><circle cx={cx} cy={cy} r={22 + pu * 60} fill="none" stroke="#E4E7F0" strokeWidth={9 * (1 - pu)} opacity={1 - pu} />

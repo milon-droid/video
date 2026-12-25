@@ -39,7 +39,7 @@ const laugh = (i: number, t: number): any => { const q = Math.sin(t * 9 + i * 2)
 const vig = (o = .55, y = 900, c = '4,5,12') => <AbsoluteFill style={{ background: `radial-gradient(ellipse 760px 1150px at 540px ${y}px, rgba(${c},0) 45%, rgba(${c},${(o * .72).toFixed(3)}) 100%)` }} />;
 
 // ── СЕЙЧАС: хук ──
-const h1: React.FC<P> = ({ t }) => <HookChat t={t} />;
+const h1: React.FC<P> = ({ t }) => <HookChat t={t} zm={1.28} py={-60} />;
 const h2: React.FC<P> = ({ t, T, dur }) => <Shot nm="l1" t={t} dur={dur} mv={st(.05)} light={PHONE} bgBlur={9} bgDim={.62} hide={[1, 2, 3]} men={[{ at: [548, 700, 1.62], who: 'dias', k: 99, d: 1.1, expr: 'sad', look: [-.35, .55], hx: -.12, tilt: -3,
   arms: [{ hand: [lerp(-150, -92, ease(t, .5, 1.2)), lerp(560, 205, ease(t, .5, 1.2))], pose: 'pinch', item: t > .55 ? <Note s={.6} old /> : undefined, itemUpright: true }, { hand: [96, 400], pose: 'phone_grip', item: 'phone', wrist: -16 }] }]}
   over={<GlowUp x={640} y={1560} r={900} c="#7ab8ff" o={.34} />} css={vig(.75, 860)} />;
