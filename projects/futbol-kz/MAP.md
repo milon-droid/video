@@ -85,3 +85,8 @@
 
 Звук без голоса: `z/mixcl.py ID музыка старт дБ длина < cues.json`. Рендер: `cd remotion2; bash ../build-video.sh ID`.
 Правка готового: нож `rez/rez.py`; запрет стоков `stockcheck.sh`. Новый ролик = новая конструкция, занятые выше не повторять.
+
+## Формат GP (26.12.2026) — основной
+- Движок `remotion2/src/gp.tsx` (`make(beats)`, `Board`, `v()`, `col/two`, `Tunnel`, `slot`), серии `g19.tsx`…`g26.tsx`. Последние: g24 LR RF ML CA, g25 YM RE BP, g26 RU.
+- Сборка: `gN.tsx` → `Root.tsx` (компонент + `DUR`) → `gpcue.sh gN ID музыка` → `norm.sh ID` → `scripts/sheet.mjs` → `build-video.sh ID` → лента готового mp4.
+- Чёткие кадры: полные матчи 1080p на archive.org. `export S=<папка>`; `tools-n/arc-search.py 'title:(…)'` → адрес в `u3.txt` (образец `tools-n/matchi-1080.txt`) → `fr.sh K 1500 5400` (кадры, понять сдвиг часов) → `seg.sh K имя старт длит` (кусок до 100 с + лист) → `c1080.sh имя клип старт длит центр0 центр1`.
