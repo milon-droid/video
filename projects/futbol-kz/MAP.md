@@ -1,4 +1,11 @@
 # Карта
+## СЕЙЧАС: все ролики в формате «Гарри Поттер» (указание 26.12.2026)
+- Движок `remotion2/src/gp.tsx` (Beat[] → `make()`), ролики `g1…g11.tsx`: RB Реал–Барса, RK красная карточка + лого, RQ Роналду, KN Пеле и Сталлоне, ZQ Зидан,
+  KQ Казахстан, LQ Лестер, ZM Замбия, YQ Месси–Ямаль, HQ причёска Роналдо, MQ Марадона, NQ итоги 2026, PQ Пиклз, CQ Кайзер, BQ месяц рождения,
+  AQ 149:0, SQ 53 секунды, EQ салфетка, JQ Роналдиньо и поросёнок, BF Бартрам, TQ чёрно-белый мяч, XQ Месси–Роналду, KB Кайрат, UQ Узбекистан.
+- Из `remotion2`: звук `bash ../gpcue.sh g11 KB The_Builder` → `bash ../norm.sh KB` (−14,5 LUFS) → лист `node scripts/sheet.mjs` → `bash ../build-video.sh KB`.
+- Новый ролик зарегистрировать в `src/Root.tsx` в двух местах (`Object.assign` и `DUR` — в конце, после `...ZD`: иначе старый одноимённый тайминг перебивает).
+
 **Сейчас (v2, 12 роликов ≤ 20 с)** — `remotion2/` (`npm i --legacy-peer-deps`):
 - Тексты `scripts2.py` → `voice/v2.json`; голос `cd projects/futbol-kz && ELEVEN_USER_ASKED=1 python3 ../../tools/vo-eleven-kz.py voice/v2.json remotion2/public/vo`; `timeline.py` → `src/timeline.json` (паузы G, ускорение ≤ 1,24, потолок 19,9 с).
 - `src/k.tsx` комплект: `at(v, реплика, слово)`, Kin (текст GSAP), Subs, Photo (параллакс по глубине), Gl/Cam, Ball, Stadium, Goal (сетка), Keeper, Cup, Label, Confetti, Fit, Box, spring. Сцены: `V1…V6.tsx` = f1–f6 (3D/фото), `G.tsx` = g1–g6 (пересобранные первые шесть).
