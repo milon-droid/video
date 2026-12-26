@@ -8,3 +8,7 @@ K https://archive.org/download/Copa-Del-Rey-Final-2024-25/Barcelona%20vs%20Real%
 P https://archive.org/download/portugal-vs-paises-bajos-octavos-de-final-copa-mundial-alemania-2006-partido-completofull-match/2006-06-25%20Multi-Language%20720p%20HD%20Portugal%20vs.%20Neatherlands%20Second%20Half.mkv
 T https://archive.org/download/benfica-4-2-real-madrid-28.01.2026-audio-ser/Benfica%204%20-%202%20Real%20Madrid%2028.01.2026%20audio%20SER.mp4
 N2 https://archive.org/download/football-one-archive-91-brazil-vs-norway-round-of-16-ali-83b96d98ba/91%20-%20Brazil%20vs.%20Norway%20-%20Round%20of%2016%20-%20Ali%20Saeed%20Al-Kaabi.mp4
+H https://archive.org/download/football-one-archive-58-netherlands-vs-argentina-world-c-9861b980e1/58%20-%20Netherlands%20Vs%20Argentina%20-%20World%20Cup%202022%20-%20Quarter%20Final%20-%20Hassan%20Alaidarous.mp4
+M https://archive.org/download/football-one-archive-argentina-vs-benin-friendly-match-m-5cf7655b23/Argentina%20vs%20Benin%20-%20Friendly%20Match%20-%20Messi%20Farewell%20Match%20-%20Faris%20Awad.mp4
+MP https://archive.org/download/football-one-archive-argentina-vs-benin-postmatch-7269368895/Argentina%20vs%20Benin%20Postmatch.mp4
+PS https://archive.org/download/football-one-archive-93-portugal-vs-spain-round-of-16-is-003e4312c3/93%20-%20Portugal%20vs.%20Spain%20-%20Round%20of%2016%20-%20Issam%20Chaouali.mp4
