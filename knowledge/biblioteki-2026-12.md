@@ -37,7 +37,7 @@ tone 15.1.22 (MIT) · @remotion/sfx, @remotion/media-utils (MIT). Записи: 
 Музыка: incompetech.com (Kevin MacLeod, CC BY 4.0, уже берём), freemusicarchive.org (своя у трека), scottbuckley.com.au (CC BY — проверить у трека). **BBC Sound Effects не брать:** бесплатно только для личного и учебного.
 
 ## Кадры из фильмов (смотреть, не вставлять)
-film-grab.com и shot.cafe (уже в работе) · evanerichards.com (подборки по операторам) · screenmusings.org · moviestillsdb.com · caps.pictures · animationscreencaps.com (мультфильмы: как решают ночь) · artofthetitle.com (заставки) · sakugabooru.com (движение) · stillslab.com (поиск похожего кадра по своей картинке; бесплатная часть) · flim.ai (аккаунт) · eyecannndy.com (приёмы камеры; только руками) · frameset.app (условия проверить).
+film-grab.com (в работе, `tools/filmgrab.py`) · shot.cafe (открывается, поиск по тегам вида /tag/control-room; кадров оттуда ещё не брали, в ЭМИ не использовался) · evanerichards.com (подборки по операторам) · screenmusings.org · moviestillsdb.com · caps.pictures · animationscreencaps.com (мультфильмы: как решают ночь) · artofthetitle.com (заставки) · sakugabooru.com (движение) · stillslab.com (поиск похожего кадра по своей картинке; бесплатная часть) · flim.ai (аккаунт) · eyecannndy.com (приёмы камеры; только руками) · frameset.app (условия проверить).
 Учёба: everyframeapainting.tumblr.com, studiobinder.com/blog, nofilmschool.com. Сценарии: scriptslug.com, imsdb.com.
 
 ## Позы и руки
