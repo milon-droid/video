@@ -1,3 +1,0 @@
-import React from 'react'; import { Composition, registerRoot, useCurrentFrame, AbsoluteFill } from 'remotion'; import { Fr, M } from './nabor'; import { Vsadnik } from './kon';
-const C: React.FC = () => { const t = useCurrentFrame() / 30; return <AbsoluteFill><Fr><M l="atl_0:.04 atl_1:.14 atl_2:.36" /><Vsadnik id="a" who="krl" x={330} y={700} s={1.25} t={t} run={0} /><Vsadnik id="b" who="arb" m="ser" x={330} y={1300} s={1.25} t={t} run={1} weapon="sablya" /><Vsadnik id="c" who="tan" m="voron" dir={-1} x={820} y={1650} s={1} t={t} run={1} flag ph={2} /></Fr></AbsoluteFill>; };
-registerRoot(() => <Composition id="PR" component={C} width={1080} height={1920} fps={30} durationInFrames={60} />);
