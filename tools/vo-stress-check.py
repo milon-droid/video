@@ -10,6 +10,9 @@ import sys, json, re, argparse, importlib.util, os
 from pathlib import Path
 ap = argparse.ArgumentParser(); ap.add_argument("lines"); ap.add_argument("dir"); ap.add_argument("--only"); a = ap.parse_args()
 sys.path.insert(0, os.path.expanduser("~/models/rus/meter"))
+import os
+_h = Path(os.environ.setdefault('METER2_HEAD', str(Path.home() / 'models/rus/meter/head.pt')))
+if not _h.exists(): sys.exit(f'ОШИБКА: нет модели ударений {_h} — проверка не проведена')
 from meter2 import judge_file, marked_index
 spec = importlib.util.spec_from_file_location("vq", Path(__file__).with_name("vo-qwen.py"))
 src = Path(__file__).with_name("vo-qwen.py").read_text(encoding="utf-8")

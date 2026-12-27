@@ -45,3 +45,8 @@
 - Биткоин: −12% мощности, доля Казахстана 18,1% (авг. 2021, Кембридж) — [Fortune](https://fortune.com/2022/01/05/kazakhstan-internet-bitcoin-mining-mystery-crypto/), [NBC/Reuters](https://www.nbcnews.com/tech/tech-news/bitcoin-network-power-slumps-kazakhstan-crackdown-hits-crypto-miners-rcna11221).
 - 98,3% операций безналичные, 2025, Нацбанк — [zakon.kz](https://www.zakon.kz/finansy/6516025-v-kazakhstane-izmenilas-logika-deneg-nal-i-beznal-pomenyalis-rolyami.html).
 - Две недели без мобильного интернета: внимание как на 10 лет моложе — [PNAS Nexus, 2025](https://academic.oup.com/pnasnexus/article/4/2/pgaf017/8016017).
+
+## Статус v2 (27.12.2026)
+Собран `render/sutki-v2.mp4`, 89,8 с. Тайминг `QS`, голос `vo/svet10.json` (+ s01–s04, s60, s61 из svet9, n00 из svet7). «Банкоматы» в v43 взяты из s32 (ударение).
+Не вошло из-за лимита 1:30: «место, где встретитесь» (сцена `mes` в SI.tsx осталась). Кабели: «четыре раза в неделю» = около 200 в год (ITU). Ждём правок автора.
+Отдано 27.12 на общей странице art14 (slug f0baebe4-…): sutki-v2, ent-2-v2, ent-1-v4, svet-v4.

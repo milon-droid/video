@@ -96,3 +96,7 @@
 - «Сутки без интернета»: `SI.tsx` (сцены, `MainS`, обложка `CovS`), тайминг `QS` в `t5.ts`; переносные детали: `Te` телефон, `Wf` нет сети, `Vsad` всадник, `Term` терминал, `Stl/Bl/Chai` стол, `Kart` карточка совета.
 - Голос: `svet/vo5.py` → `vo/svet5.json` → `NM=svet5 python3 remotion/scripts/vo-svet.py`. Звук `svet/zvuk5.py AB|AE`. Сборка `scripts/build9.sh sound|video|mux AB|AE`, кусок — `scripts/vkleit9.py`. Кадры листом: `remotion/scripts/list9.sh`. Сценарии — `progrev-alihan.md`.
 - **v2 (27.12):** `T.tsx` — «Конец света по расписанию» (`AT`), `kon.tsx` — `Vsadnik` (конь+всадник, масть, оружие, бег `run`), `m5.js` — кладовка, гостиная, Алматы, метро, саванна, ГЭС, Окленд, Индия, шахта, стол; `m6.js` — класс; `Foto` (отпечаток с подписью), `Mart` (обезьяна), `Pont` (машина 70-х), `kart.json` (контуры стран). Музыка `assets/music/hz/`. Звук `svet/zvuk5.py AT|AE`, сборка `scripts/build9.sh`.
+
+## Фоны «Алихан шарит» с объёмом (27.12)
+`src/al/m0.js` — переопределяет `form/sky/cloud/ridge` (грани, тени, лепные облака, лучи, звёзды) + `zemlya, pol0, fikus, kartina, ugol`; `src/al/mz.js` — детали поверх каждого места (`dop('имя', fn)`). Перерисовать: `node scripts/risuy9.cjs <имя>`.
+`src/al/LH.tsx` — лайфхак: `mkLh(Al, n)` (кадр с лампочкой) и `Plash` (жёлтая плашка с правилом, список `Q.LH`).
