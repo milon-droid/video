@@ -29,7 +29,7 @@ export const FILMS = {
     ['b2', ['b03', 1, .4], [], [[0, 'crowd', .35, 4], [['b03', .62], 'power', .9]]],
     ['c1', ['b05', 1, .2], [['b04', .1], ['b05', .2]], [[0, 'room', .3, 14], [0, 'steps', .4, 5]]],
     ['c2', ['b06', 1, .5], [['b06', .75]], [[.1, 'phone', .7], [['b06', .1], 'foley-wood-slide', .8]]],
-    ['c3', ['b07', 1, .3], [['b07', .1]], [[.5, 'foley-wood-creak', .7], [['b07', .4], 'foley-wood-slide', .7], [['b07', .6], 'impact-heavy-soft', .9], [['b07', .78], 'crash', .7]]],
+    ['c3', ['b07', 1, .3], [['b07', .1]], [[.5, 'foley-wood-creak', .7], [['b07', .4], 'foley-wood-slide', .7], [['b07', .6], 'impact-heavy-firm', .9], [['b07', .78], 'crash', .7]]],
     ['d1', ['b08', .5, 0], [['b08', .15]], [[0, 'crowd', .3, 3.5], [.3, 'power', .7], [['b08', .4], 'foley-metal-touch', .6]]],
     ['d2', ['b08', 1, .35], [], [[.3, 'foley-metal-touch', .8], [.8, 'foley-metal-touch', .6], [1.6, 'props-lock', .5]]],
     ['e1', ['b09', 1, .5], [['b09', .15]], [[0, 'nightt', .3, 7], [['b09', .62], 'click-toggle-off-firm', 1], [.5, 'music-radio', .2]]],
