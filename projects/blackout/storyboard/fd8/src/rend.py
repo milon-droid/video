@@ -1,6 +1,6 @@
 # blender -b --python rend.py -- <папка> <сэмплы> <масштаб%> <кадр…> : кадр → слои (npz) + отметки героев (json). Кадр шире видимого на 10 % — запас на ход камеры
 import sys,os,json; H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H]
-import sets as S; from sets import *; import shots
+import sets as S; from sets import *; import importlib; shots=importlib.import_module(os.environ.get("SHOTS","shots"))
 from bpy_extras.object_utils import world_to_camera_view as wc
 OV=1.1
 def cam(loc,to,lens=35,roll=0):
