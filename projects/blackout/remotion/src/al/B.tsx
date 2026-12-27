@@ -81,4 +81,4 @@ const O: [string, string, number] = ['ОГАЙО, США', '14.08.2003', 0], Or:
 const CH: Record<string, any> = { pole: O, zhara: O, zal: O, signal: O, chasy: ['ОГАЙО, США', '14:14', 0], zavis: ['ОГАЙО, США', '14:14', 1], molch: ['ОГАЙО, США', '14:14', 1], prov: ['ОГАЙО, США', '15:05', 0], kron: ['ОГАЙО, США', '15:05', 1], set1: ['ОГАЙО, США', '15:05', 1], vt: ['ОГАЙО, США', '15:32', 1], tr: ['ОГАЙО, США', '15:41', 1], kask: ['США И КАНАДА', '16:05', 1], gor: ['США И КАНАДА', '16:05', 1], ny: ['НЬЮ-ЙОРК', '16:11', 1], min10: ['США И КАНАДА', '16:13', 1], met: NY, ton: NY, most: NY, kry: ['НЬЮ-ЙОРК', 'НОЧЬ', 0], mlech: ['НЬЮ-ЙОРК', 'НОЧЬ', 0] };
 const IST: Record<string, string> = { zavis: 'доклад комиссии США–Канада, 2004', kron: 'доклад комиссии США–Канада, 2004', kask: 'доклад комиссии США–Канада, 2004', most: 'CBS News', mlech: 'CBS News, History' };
 export const FlB = new Set(['pole', 'zal', 'chasy', 'prov', 'pak', 'zvon', 'kask', 'met', 'kry', 'svet', 'utro']);
-export const MainB = mkMain(B, S, CH, IST, FlB);
+export const MainB = mkMain(B, S, CH, IST, FlB, id => id === 'most' ? 1770 : 1620);
