@@ -30,7 +30,10 @@ export const V: React.FC<{ n: string; s?: number; px?: number; py?: number; f?: 
 /** рисунок в глубине f */
 export const A: React.FC<{ f?: number; st?: React.CSSProperties; children: React.ReactNode }> = ({ f = 1, st, children }) => { const c = React.useContext(Cx); return <div style={{ position: 'absolute', inset: 0, transform: TR(c, f), transformOrigin: '540px 960px', ...st }}><svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}><RigDefs />{children}</svg></div>; };
 /** приборы и надписи: без камеры */
-export const H: React.FC<{ children: React.ReactNode; st?: React.CSSProperties }> = ({ children, st }) => <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', ...st }}>{children}</svg>;
+/** смена крупности внутри плана: [масштаб, x, y]; приборы H остаются на месте */
+export const Kr = React.createContext<[number, number, number]>([1, 540, 960]);
+export const Krup: React.FC<{ v: [number, number, number]; children: React.ReactNode }> = ({ v, children }) => v[0] === 1 ? <>{children}</> : <Kr.Provider value={v}><AbsoluteFill style={{ transform: `scale(${v[0]})`, transformOrigin: `${v[1]}px ${v[2]}px` }}>{children}</AbsoluteFill></Kr.Provider>;
+export const H: React.FC<{ children: React.ReactNode; st?: React.CSSProperties }> = ({ children, st }) => { const [z, x, y] = React.useContext(Kr); return <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', ...(z !== 1 ? { transform: `scale(${1 / z})`, transformOrigin: `${x}px ${y}px` } : {}), ...st }}>{children}</svg>; };
 export const He: React.FC<any> = p => { const { t } = React.useContext(Cx); return <He0 t={t} {...p} />; };
 export const Li: React.FC<any> = p => { const { t } = React.useContext(Cx); return <Lit t={t} seed={1} {...p} />; };
 export const REL: any = [{ hand: [-128, 560], pose: 'relaxed' }, { hand: [128, 560], pose: 'relaxed' }];
