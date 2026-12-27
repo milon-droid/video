@@ -1,7 +1,7 @@
 # голос выпуска: vo/svet1-raw → assets/vo/svet1/<id>.wav + src/svet/v1/vo.json (длина, губы, слова). python3 scripts/vo-svet.py [темп]
 import json,os,re,subprocess,sys,tempfile,numpy as np,soundfile as sf
 R=os.path.abspath(os.path.dirname(os.path.abspath(__file__))+'/../..'); NM=os.environ.get('NM','svet1'); RAW,OUT=R+f'/vo/{NM}-raw/',R+f'/assets/vo/{NM}/'; os.makedirs(OUT,exist_ok=True); SP=float(sys.argv[1]) if len(sys.argv)>1 else 1.14
-L=json.load(open(R+f'/vo/{NM}.json'))['lines']; D={}; F=R+'/remotion/src/al/vo5.json'; OLD=json.load(open(F)) if NM in('svet5','svet6','svet7','svet8','svet9') and os.path.exists(F) else {}; L=[l for l in L if os.path.exists(RAW+l['id']+'.wav')]
+L=json.load(open(R+f'/vo/{NM}.json'))['lines']; D={}; F=R+'/remotion/src/al/vo5.json'; OLD=json.load(open(F)) if NM in('svet5','svet6','svet7','svet8','svet9','svet10') and os.path.exists(F) else {}; L=[l for l in L if os.path.exists(RAW+l['id']+'.wav')]
 def vad(a,sr): fr=int(sr*.01); db=np.array([20*np.log10(np.sqrt(np.mean(a[k:k+fr]**2))+1e-9) for k in range(0,len(a),fr)]); return fr,db>db.max()-40
 for l in L:
     k=l['id']; a,sr=sf.read(RAW+k+'.wav'); a=a if a.ndim==1 else a.mean(1); fr,v=vad(a,sr); ix=np.where(v)[0]; keep=[]; run=0
@@ -56,4 +56,4 @@ for k,Q in INS.items():
         c=(best[1]+best[0]/2)/100; print(k,'пауза',round(c,2),'тишина была',best[0]/100); x=np.concatenate([x[:int(c*s)],np.zeros(int(g*s)),x[int(c*s):]]); h=int(c*30); e[h:h]=[0.0]*round(g*30); w[n:]=[q+g for q in w[n:]]; w[n]=max(w[n],c+g); v=np.concatenate([v[:int(c*100)],np.zeros(int(g*100),bool),v[int(c*100):]])
     sf.write(OUT+k+'.wav',x,s); D[k]['dur']=round(len(x)/s,3)
 for k in D: D[k]['words']=[round(float(x),3) for x in W[k]]; n=len([x for x in D[k]['text'].split() if x!='—']); print(k,D[k]['dur'],n,len(W[k]))
-D={**OLD,**D}; json.dump(D,open(R+'/remotion/src/'+('al/vo5.json' if NM in('svet5','svet6','svet7','svet8','svet9') else 'svet/'+('v1' if NM=='svet1' else 'v2')+({'svet1v3':'/vo3.json','svet1v4':'/vo4.json'}[NM] if NM in('svet1v3','svet1v4') else '/vo.json')),'w'),ensure_ascii=False); print('сумма',round(sum(d['dur'] for d in D.values()),1))
+D={**OLD,**D}; json.dump(D,open(R+'/remotion/src/'+('al/vo5.json' if NM in('svet5','svet6','svet7','svet8','svet9','svet10') else 'svet/'+('v1' if NM=='svet1' else 'v2')+({'svet1v3':'/vo3.json','svet1v4':'/vo4.json'}[NM] if NM in('svet1v3','svet1v4') else '/vo.json')),'w'),ensure_ascii=False); print('сумма',round(sum(d['dur'] for d in D.values()),1))

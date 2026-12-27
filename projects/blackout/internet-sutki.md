@@ -37,3 +37,11 @@
 Картинки: гравюры из книги Дж. Кеннана, 1891 (поездка 1885 года, общественное достояние, archive.org/details/siberiaexilesyst01kenn); ночной Алматы — NASA iss072e792891. Музыка — «Loopster», Kevin MacLeod, CC BY 4.0.
 
 «Сутки» v1 ОТДАН 27.12: https://claude.ai/artifact/EAxYUHq3QatdzNuPAeonZL (slug 6aaab9d1-539f-44e2-b8d0-9923929a7247, версия 1798406080-12ce). Ждём правок автора.
+
+## v2: новые факты (27.12, отзыв «мало фактов, нет последствий и статистики»)
+- Кровати Eight Sleep, сбой AWS 20.10.2025: [PCWorld](https://www.pcworld.com/article/2948826/these-smart-beds-began-roasting-their-owners-during-aws-outage.html), [Dexerto](https://www.dexerto.com/entertainment/aws-crash-causes-2000-smart-beds-to-overheat-and-get-stuck-upright-3272251/) («sleeping in a sauna», застряла под наклоном).
+- Кабели: около 200 повреждений в год — [ITU](https://www.itu.int/en/mediacentre/backgrounders/Pages/submarine-cable-resilience.aspx).
+- Канада: концерт The Weeknd — [CBC](https://www.cbc.ca/lite/story/1.6515528); $142 млн (канадских, оценка аналитика) — [BNN Bloomberg](https://www.bnnbloomberg.ca/rogers-outage-could-cost-canada-s-economy-142m-analyst-1.1790982).
+- Биткоин: −12% мощности, доля Казахстана 18,1% (авг. 2021, Кембридж) — [Fortune](https://fortune.com/2022/01/05/kazakhstan-internet-bitcoin-mining-mystery-crypto/), [NBC/Reuters](https://www.nbcnews.com/tech/tech-news/bitcoin-network-power-slumps-kazakhstan-crackdown-hits-crypto-miners-rcna11221).
+- 98,3% операций безналичные, 2025, Нацбанк — [zakon.kz](https://www.zakon.kz/finansy/6516025-v-kazakhstane-izmenilas-logika-deneg-nal-i-beznal-pomenyalis-rolyami.html).
+- Две недели без мобильного интернета: внимание как на 10 лет моложе — [PNAS Nexus, 2025](https://academic.oup.com/pnasnexus/article/4/2/pgaf017/8016017).
