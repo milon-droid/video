@@ -1,0 +1,3 @@
+#!/bin/bash
+# Стоковые видео в сцене запрещены (отзывы 24 и 25.12.2026). bash stockcheck.sh файл-сцены…
+cd "$(dirname "$0")"; bad=0; for f in "$@"; do for s in $(cat stocks.txt); do grep -qE "['\"/]$s(\.mp4)?['\"]" "$f" && { echo "ОШИБКА $f: сток «$s»"; bad=1; }; done; done; [ $bad = 0 ] && echo "stockcheck: чисто"; exit $bad

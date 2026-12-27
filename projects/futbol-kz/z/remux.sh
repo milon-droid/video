@@ -1,0 +1,3 @@
+#!/bin/bash
+# только звук и вес (без рендера): bash z/remux.sh RN …
+cd "$(dirname "$0")/../remotion2"; for i in "$@"; do (cd ..; python3 z/zaudio.py $i); ffmpeg -v error -y -i render/$i.mp4 -c:v libx264 -preset medium -crf 21 -maxrate 3700k -bufsize 7400k -pix_fmt yuv420p -an render/$i-s.mp4; MUX=1 bash ../build-video.sh $i; done

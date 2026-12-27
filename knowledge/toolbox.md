@@ -133,3 +133,15 @@ IndexTTS-2 — нет русского; Chatterbox — на CPU в 20 раз м�
 - FILMGRAB (2026-12-22): `tools/filmgrab.py` достаёт всю галерею фильма (45–65 кадров). Раньше отдавался один кадр: в именах файлов пробелы, старый поиск их терял.
 
 - **2026-12-23: большой рисерч (просьба автора) — `knowledge/biblioteki-2026-12.md`**: пакеты с версиями и лицензиями, сайты по темам, что пробовать первым. Freesound: `/search/` закрыт в robots.txt для программ, искать только руками; Openverse и Commons режут частые запросы.
+
+## Логотипы (изучено 2026-12-25)
+- **FLUX.2 klein 4B** (Apache 2.0) — идеи и маскоты на процессоре: `tools/logo-gen.py`, bf16/AMX, 512 px ≈ 28 с. Через stable-diffusion.cpp (Q4) 384 px = 266 с — не брать. Хорош: маскоты, эмблемы, оригами. Плох: кириллица/Қ, орнаменты, «football» = американский мяч (писать soccer ball).
+- **vtracer** (ISC, 1.1: `Config` + `convert_file`) — картинка → SVG. Буквы всегда рисовать самим: `projects/futbol-kz/brand/letters.mjs`.
+- Рядом: paper.js (сложение/вырезание форм), opentype.js, flubber (перетекание форм для заставки), roughjs (рисованный контур), @iconify-json/game-icons (4134 знака, CC BY 3.0 — нужна подпись).
+- Закрыты/не взяты: Z-Image-Turbo (Apache; лучше для фото), FLUX.2 9B и Ideogram 4 (некоммерческая лицензия), StarVector/OmniSVG (вектор из картинки, тяжелее vtracer).
+
+## Обложки Shorts (2026-12-25)
+- `python3 -I tools/cover-study.py папка лист.png "@канал" "запрос"` — лист настоящих обложек с просмотрами (только смотреть, в ролик не брать).
+- Сцена: `tools/logo-gen.py список.txt 576x1024` (FLUX.2 klein, ~65 с на картинку) → `tools/hd-assets.py photo` ×3,8 → `futbol-kz/brand/scena.mjs` (надпись, 9:16 и 3:4). Реальных людей и актёров нейросетью не рисовать: герой со спины или предмет.
+- Шрифт Montserrat (OFL), казахские буквы есть все.
+- Минимализм (принят 25.12: «Гарри неге жылады»): промпт «Minimalist studio still life photograph, one … , seamless solid … background, huge empty space above, soft shadow, premium editorial» → `futbol-kz/brand/minimal.mjs`. Мяч писать «round soccer ball», иначе рисует американский.

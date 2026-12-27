@@ -2,7 +2,7 @@
 import json,os,subprocess
 from scripts15 import R
 SP=1.33;G=.07
-P=dict(pf=.02,li=.1,h=.05,kc=.9,br=.05,me=.08,ya=.12,pm=0,mk=.05,pk=.1,b1=.12,rj=.1,b2=.12,b3=.42,ac=.05,mu=.1,tb=.12,qd=.05,ru=.12,wy=.1,eu=.03,tr=.12,ab=.05,sn=.12);INS=3.02 # INS — живая реплика Гарри и Месси (только GL)
+P=dict(pf=.02,li=.1,h=.05,kc=.05,br=.05,me=.08,ya=.12,pm=0,mk=.05,pk=.1,b1=.12,rj=.1,b2=.12,b3=.42,ac=.05,mu=.1,tb=.12,qd=.05,ru=.12,wy=.1,eu=.03,tr=.12,ab=.05,sn=.12);INS=3.02 # INS — живая реплика Гарри и Месси (только GL)
 F='remotion2/public/vo/';W=json.load(open(F+'words.json'));O=json.load(open('remotion2/src/timeline10.json'))
 for v,r in R.items():
     t=.1;L=[]

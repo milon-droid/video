@@ -1,0 +1,4 @@
+#!/bin/bash
+# gpcue.sh <файл g*.tsx> <ID> <музыка> [начало музыки] — тайминг фраз из движка, тихие удары на крупных словах, звук → public/mix/ID.wav
+cd /home/user/video/projects/futbol-kz/remotion2; T=$(mktemp -d); npx esbuild src/$1.tsx --bundle --platform=node --format=cjs --loader:.json=json --log-level=error --outfile=$T/o.cjs >/dev/null && NODE_PATH=node_modules node -e "
+globalThis.window=undefined;const m=require('$T/o.cjs')['$2'];const L=m.T;let c=[],last=-9;L.forEach(([t,s],i)=>{const e=i===0||/[!]\$/.test(s);if(e&&t-last>4.2){c.push([+(t+.05).toFixed(2),'impact-deep-soft',i?-21:-17]);last=t}});const z=L[L.length-1][0];c=c.filter(x=>Math.abs(x[0]-z)>1.5);c.push([z,'pop-medium-bubble',-24]);console.error(L.map(x=>x.join(' ')).join(' | '),'ДЛИНА',m.D);console.log(m.D);console.log(JSON.stringify(c));process.exit(0)" > $T/r; D=$(head -1 $T/r); tail -1 $T/r | python3 ../z/mixcl.py $2 $3 ${4:-0} -20 $D && echo "звук $2 $D с"
