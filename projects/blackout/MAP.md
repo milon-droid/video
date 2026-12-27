@@ -93,5 +93,6 @@
 
 ## Прогрев: два ролика Алихана (декабрь 2026)
 - Код `remotion/src/al/`: `ljudi.tsx` (люди США/Китая/арабы/карлуки, `Lu` — герой со светом и объёмной тенью, `Idet` — идущий), `nabor.tsx` (камера, слои, Алихан `mkAl`, сборка `mkMain`), `B.tsx` (блэкаут 2003, 34 плана), `E.tsx` (ЕНТ-1: доска и мел, мышеловка `Lovu`, таймер `Taim`, вопрос `Vop`, машина по дороге `Tach`, всадники `Vsad`, схема боя), `t5.ts` (планы от слов), `al.entry.tsx` (AB, AE, -720).
+- «Сутки без интернета»: `SI.tsx` (сцены, `MainS`, обложка `CovS`), тайминг `QS` в `t5.ts`; переносные детали: `Te` телефон, `Wf` нет сети, `Vsad` всадник, `Term` терминал, `Stl/Bl/Chai` стол, `Kart` карточка совета.
 - Голос: `svet/vo5.py` → `vo/svet5.json` → `NM=svet5 python3 remotion/scripts/vo-svet.py`. Звук `svet/zvuk5.py AB|AE`. Сборка `scripts/build9.sh sound|video|mux AB|AE`, кусок — `scripts/vkleit9.py`. Кадры листом: `remotion/scripts/list9.sh`. Сценарии — `progrev-alihan.md`.
 - **v2 (27.12):** `T.tsx` — «Конец света по расписанию» (`AT`), `kon.tsx` — `Vsadnik` (конь+всадник, масть, оружие, бег `run`), `m5.js` — кладовка, гостиная, Алматы, метро, саванна, ГЭС, Окленд, Индия, шахта, стол; `m6.js` — класс; `Foto` (отпечаток с подписью), `Mart` (обезьяна), `Pont` (машина 70-х), `kart.json` (контуры стран). Музыка `assets/music/hz/`. Звук `svet/zvuk5.py AT|AE`, сборка `scripts/build9.sh`.
