@@ -1,0 +1,27 @@
+// пробные кадры: ENTRY=src/pg/proba9.tsx node scripts/kadr.mjs <папка> A1 A2
+import React from 'react'; import { AbsoluteFill, Composition, Img, registerRoot, staticFile } from 'remotion'; import '../fonts';
+import '../s2/S2'; import { RigDefs } from '../s1/rig'; import { Kitchen } from '../s1/sets'; import { Lit, Wall, Long } from '../s2/flat/v49'; import { useFonts } from './PG'; import { Troy } from './kit';
+const Im: React.FC<any> = ({ n, st }) => <Img src={staticFile(`pg8/${n}.webp`)} style={{ position: 'absolute', left: -160, top: -80, width: 1400, height: 2080, maxWidth: 'none', ...st }} />;
+const Svg: React.FC<any> = ({ children, st }) => <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: 'absolute', overflow: 'visible', ...st }}><RigDefs />{children}</svg>;
+const Sub: React.FC<any> = ({ who, a, b, c, y = 1500 }) => <Svg><g textAnchor="middle" fontFamily="Rub" fontWeight={900}><rect x={540 - who.length * 13 - 26} y={y - 112} width={who.length * 26 + 52} height={40} rx={6} fill="#0c0d14" /><rect x={540 - who.length * 13 - 26} y={y - 112} width={6} height={40} fill={c} /><text x={540} y={y - 83} fontSize={27} letterSpacing={3} fill={c}>{who}</text><text x={540} y={y} fontSize={62} fill="#fff" stroke="#07080d" strokeWidth={14} strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>{a}<tspan x={540} dy={70} fill={c}>{b}</tspan></text></g></Svg>;
+const DOWN = (o = 175) => [{ hand: [-o, 500], pose: 'open_palm', hint: [-.4, 1] }, { hand: [o, 500], pose: 'open_palm', hint: [.4, 1] }] as any;
+const F: Record<string, () => React.ReactElement> = {
+  A1: () => { const al = { who: 'alik', x: 190, y: 895, s: .96, t: 1, seed: 1, expr: 'focus', look: [.9, .1], hx: .55, arms: DOWN() } as any, be = { who: 'beka', x: 925, y: 915, s: .96, t: 1, seed: 2, expr: 'focus', look: [-.9, .1], hx: -.55, arms: DOWN() } as any; return <>
+    <Svg><Kitchen t={1.15} v={{ cx: 1215, cy: 575, z: .8 }} swing={3} noTable noBoard noIron noTv
+      mid={undefined} /><rect width={1080} height={1920} fill="#1a0c1c" opacity={.2} /></Svg>
+    <Svg st={{ mixBlendMode: 'multiply' }}><Wall {...al} x={90} y={870} s={1.08} o={.5} b={16} /><Wall {...be} x={1035} y={880} s={1.08} o={.5} b={16} /></Svg>
+    {/* розетка в пятне света */}<Svg><g transform="translate(688,1530) scale(.86)"><rect x={-46} y={-40} width={100} height={92} rx={14} fill="#1a0c10" opacity={.5} style={{ filter: 'blur(8px)' }} /><rect x={-46} y={-46} width={92} height={92} rx={13} fill="#f4ecdc" /><rect x={-46} y={-46} width={92} height={92} rx={13} fill="none" stroke="#b8a890" strokeWidth={3} /><circle r={33} fill="#ded3bf" /><circle r={33} fill="none" stroke="#a89a84" strokeWidth={3} /><circle cx={-12} r={6.5} fill="#1a1216" /><circle cx={12} r={6.5} fill="#1a1216" /><rect x={-5} y={-32} width={10} height={9} fill="#c8a060" /><rect x={-5} y={23} width={10} height={9} fill="#c8a060" /><path d="M-34,-34 L4,-40 L-38,2Z" fill="#fff" opacity={.5} /></g></Svg>
+    <Svg><Long {...al} o={.6} len={.34} skew={24} /><Long {...be} o={.6} len={.34} skew={-24} /></Svg>
+    <Svg><Lit {...al} li={[.62, -.78]} c="#ffd08a" r={64} sh={.7} /><Lit {...be} li={[-.62, -.78]} c="#ffd08a" r={64} sh={.7} /></Svg>
+    <Svg st={{ mixBlendMode: 'screen' }}><defs><linearGradient id="kon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffdca0" stopOpacity=".5" /><stop offset="1" stopColor="#ffb860" stopOpacity="0" /></linearGradient><radialGradient id="pol"><stop offset="0" stopColor="#ffc878" stopOpacity=".7" /><stop offset="1" stopColor="#ffb050" stopOpacity="0" /></radialGradient></defs>
+      <path d="M420,700 H600 L860,1900 H290Z" fill="url(#kon)" style={{ filter: 'blur(26px)' }} /><ellipse cx={688} cy={1530} rx={210} ry={160} fill="url(#pol)" /><ellipse cx={500} cy={690} rx={520} ry={300} fill="url(#pol)" opacity={.6} />
+      {Array.from({ length: 90 }, (_, i) => { const x = 250 + (i * 397.7) % 620, y = 720 + (i * 233.3) % 1100, r = 1.4 + (i * 37 % 10) * .28; return <circle key={i} cx={x} cy={y} r={i % 17 ? r : r * 3.4} fill="#ffe6b0" opacity={i % 17 ? .75 : .3} style={i % 17 ? undefined : { filter: 'blur(3px)' }} />; })}</Svg>
+    {/* передний план: телефоны на краю стола, не в фокусе */}<Svg st={{ filter: 'blur(5px)' }}><path d="M-40,1842 L1120,1842 L1200,1990 H-120Z" fill="#8a5a38" /><path d="M-40,1842 L1120,1842" stroke="#ffd090" strokeWidth={6} opacity={.7} /></Svg>
+    <AbsoluteFill style={{ background: 'radial-gradient(ellipse 720px 1150px at 51% 52%, transparent 42%, rgba(14,5,20,.72) 100%)' }} /><Sub who="АЛИХАН" a="В этой комнате" b="одна розетка" c="#5ac0ff" y={1745} /></>; },
+  V1: () => <Svg><Kitchen t={1} v={{ cx: 1150, cy: 560, z: .8 }} noTable noBoard noIron /></Svg>,
+  V2: () => <Svg><Kitchen t={1} v={{ cx: 1120, cy: 700, z: 1.05 }} noBoard noIron /></Svg>,
+  V3: () => <Svg><Kitchen t={1} v={{ cx: 1300, cy: 560, z: 1.25 }} noTable noBoard noIron dark={.35} /></Svg>,
+  A2: () => <><Im n="ug1" /><Im n="ug2" /><Im n="zg2" /><Im n="ugf" /><AbsoluteFill style={{ background: 'radial-gradient(ellipse 800px 1250px at 56% 40%, transparent 45%, rgba(4,10,30,.6) 100%)' }} /><Sub who="АЛИХАН" a="Обезьяна залезла" b="на подстанцию" c="#5ac0ff" y={1540} /></>,
+};
+const V: React.FC<{ k: string }> = ({ k }) => useFonts() ? <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>{F[k]()}</AbsoluteFill> : null;
+registerRoot(() => <>{Object.keys(F).map(k => <Composition key={k} id={k} component={V} defaultProps={{ k }} durationInFrames={1} fps={30} width={1080} height={1920} />)}</>);
