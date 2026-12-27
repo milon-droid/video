@@ -23,6 +23,7 @@ i=Image.new('RGB',(1400,1050),(26,20,24)); d=ImageDraw.Draw(i); d.rectangle((0,0
 for k in range(5): x=90+k*250; d.rectangle((x,700,x+190,860),fill=(70,56,44)); d.rectangle((x+16,716,x+130,844),fill=(20,24,30)) if k%2 else None
 c=(620,560); P=[(c[0]+math.cos(a)*(170 if k%2 else 390)*(1+.3*math.sin(k*3)),c[1]+math.sin(a)*(130 if k%2 else 300)) for k,a in enumerate([q*.3927 for q in range(16)])]; d.polygon(P,fill=(10,8,12)); [d.line((*p,p[0]+(p[0]-c[0])*.9,p[1]+(p[1]-c[1])*.9),fill=(190,210,230),width=4) for p in P[::2]]; d.line(P+[P[0]],fill=(220,232,244),width=6); i.save(O+'/vitr77.jpg')
 sign('s_pod','ПОДЪЕЗД 2',700,160,(40,60,90),(250,246,232))
+sign('s_ent','ҰБТ · ЕНТ',2200,400,(140,40,44),(255,240,200))
 # картонный город за столом ведущего: нарисован фломастером на коробках
 i=Image.new('RGB',(1800,900),(28,34,74)); d=ImageDraw.Draw(i)
 for k in range(90): x,y=r.uniform(0,1800),r.uniform(0,420); d.ellipse((x-3,y-3,x+3,y+3),fill=(250,236,190))

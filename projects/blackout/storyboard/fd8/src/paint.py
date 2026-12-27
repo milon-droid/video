@@ -40,7 +40,9 @@ for nm in sys.argv[3:]:
     if has:
         m=(L[has[0]-1][1]>.03).astype(np.uint8); m=cv2.dilate(m,np.ones((5,5),np.uint8)); s=4; sm=cv2.resize((np.clip(im,0,1)*255).astype(np.uint8),(W//s,H//s),interpolation=cv2.INTER_AREA); f=cv2.inpaint(sm,cv2.resize(m,(W//s,H//s),interpolation=cv2.INTER_NEAREST),3,cv2.INPAINT_TELEA); f=G(cv2.resize(f,(W,H)).astype(np.float32)/255,2); mm=G(m.astype(np.float32),1.5)[...,None]; bg=im*(1-mm)+f*mm
     else: bg=im
-    cv2.imwrite(f'{OUT}/{nm}_0.webp',(fin(1-(1-bg)*(1-bl))*255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,93])
+    o0=(fin(1-(1-bg)*(1-bl))*255).astype(np.uint8); NB=(d['Z']>2000).astype(np.float32)
+    if c.get('nebo',os.environ.get('NEBO') and NB.mean()>.02): o0=np.dstack([o0,((1-np.clip(G(warp(up(NB)),1.1),0,1))*255).astype(np.uint8)])
+    cv2.imwrite(f'{OUT}/{nm}_0.webp',o0,[cv2.IMWRITE_WEBP_QUALITY,93])
     for j,k in enumerate(has):
         a=L[k-1][1]; b=c['fg'][min(j,len(c['fg'])-1)] if c['fg'] else 0
         if j+1<len(has): a=np.clip(a-L[has[j+1]-1][1]*0,0,1)

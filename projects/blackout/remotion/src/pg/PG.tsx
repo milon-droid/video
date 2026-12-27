@@ -24,7 +24,7 @@ const One: React.FC<{ f: string; s: any; prev: any; tr?: string }> = ({ f, s, pr
   if (tr === 'b' && k < 1) return <AbsoluteFill style={{ background: '#000' }}>{k < .5 && prev ? <><Body f={f} s={prev} t={prev.b - prev.a + t} /><AbsoluteFill style={{ background: '#030409', opacity: Math.min(1, k * 2.2) }} /></> : <><Body f={f} s={s} t={t} /><AbsoluteFill style={{ background: '#030409', opacity: 1 - Math.max(0, k * 2 - 1) }} /></>}</AbsoluteFill>;
   return <AbsoluteFill><Body f={f} s={s} t={t} />{k < 1 && prev && <AbsoluteFill style={{ opacity: 1 - e }}><Body f={f} s={prev} t={prev.b - prev.a + t} /></AbsoluteFill>}</AbsoluteFill>; };
 /** ширина плашек меряется по шрифту — ждём загрузки ДО первого кадра */
-let READY = false; const useFonts = () => { const [ok, set] = React.useState(READY); const [h] = React.useState(() => READY ? null : delayRender('fonts'));
+let READY = false; export const useFonts = () => { const [ok, set] = React.useState(READY); const [h] = React.useState(() => READY ? null : delayRender('fonts'));
   React.useEffect(() => { if (h === null) return; Promise.all([...(document as any).fonts].map((q: FontFace) => q.load().catch(() => null))).then(() => { READY = true; set(true); continueRender(h); }); }, [h]); return ok; };
 export const PG: React.FC<{ f: string; clean?: boolean }> = ({ f, clean }) => { const { width, fps } = useVideoConfig(), fr = useCurrentFrame(), T = fr / fps, ok = useFonts(), F = film(f); LIP.fn = () => null;
   const cur = F.SHOTS.find((s: any) => T >= s.a && T < s.b); const top = TOPS[f + '/' + cur?.id] ?? 1450;
