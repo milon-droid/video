@@ -69,5 +69,5 @@ a01 Margin Call 16 (лицо в свете монитора) · a02 Interstellar
 ## ЕНТ выпуск 2 (композиция `A2`, статус 27.12)
 Вопросы настоящие: testcenter.kz obr_var_test_02 (физика №16), _15 (биология №25), _13 (матграмотность №5). Код `src/al/E2.tsx`, фоны `m7.js`, голос `svet/vo8.py` → `svet8`, звук ветка `A2`, выход `render/ent-2-v1.mp4`. **Отдан v1 27.12:** https://claude.ai/artifact/QbNBWaaZckVhDvUvFasLCv (slug bf0e87de-b6ce-451e-b2b9-c6cf48d219bf), 83,7 с. Ждём правки.
 
-## Следующий: «Если интернет пропадёт на сутки»
-План, факты, сценарий — `internet-sutki.md`. Голос `svet/vo9.py` → `svet9` (27.12 считается), фоны `m8.js` готовы (kuh, gru, gor, step, yur). Осталось: архивные фото, сцены, звук, рендер.
+## «Сутки без интернета» (композиция `AS`, статус 27.12)
+Подробно — `internet-sutki.md`. Код `src/al/SI.tsx`, фоны `m8.js`, голос `svet/vo9.py` → `svet9`, звук ветка `AS`, выход `render/sutki-v1.mp4`, страница `render/art13`.
