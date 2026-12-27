@@ -84,3 +84,5 @@ const CH: Record<string, any> = { pole: O, zhara: O, zal: O, signal: O, chasy: [
 const IST: Record<string, string> = { zavis: 'доклад комиссии США–Канада, 2004', kron: 'доклад комиссии США–Канада, 2004', kask: 'доклад комиссии США–Канада, 2004', most: 'CBS News', mlech: 'CBS News, History' };
 export const FlB = new Set(['pole', 'zal', 'chasy', 'prov', 'pak', 'zvon', 'kask', 'met', 'kry', 'svet', 'utro']);
 export const MainB = mkMain(B, S, CH, IST, FlB, id => id === 'most' || id === 'pak' ? 1770 : 1620);
+
+export { Gorod, Put };
