@@ -60,4 +60,5 @@ a01 Margin Call 16 (лицо в свете монитора) · a02 Interstellar
 ## Статус v3 (2026-12-27)
 Рубрика «Алихан шарит» (название придумал я по просьбе автора). Код: `src/al/E.tsx`, `T.tsx`, `N.tsx`, тайминг `t5.ts`; голос `vo/svet7.json`; звук `svet/zvuk5.py`; музыка `assets/music/km` (Kevin MacLeod, CC BY 4.0 — подпись обязательна).
 Сборка: `scripts/build9.sh sound|video|mux AE|AT` → `render/ent-1-v3.mp4`, `render/svet-v3.mp4`; страница `render/art11/`.
+Отдано: https://claude.ai/artifact/ST6DCm5rq3ZKMENG4QrY12
 Ждём: тиктоки автора (план `tt`, массив `TT` в T.tsx), выбор музыки, отзыв.
