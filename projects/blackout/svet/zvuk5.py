@@ -18,7 +18,7 @@ if K=='AB':
     L(SH['chasy'],'time-clock',.55,dur=dl('chasy')); z=w('a05',6)-.05; N(SH['zavis'],'trevoga',.2,max(.2,z-SH['zavis']),0,.02,.12); L(z+.02,'digital-denied',.4); L(z+.1,'notification-error-soft',.3); L(w('a05',7),'click-latch-firm',.4); L(SH['molch'],'oc-AMBInd_RoomToneMachineRoom_LOOP_01',.2,dur=dl('molch')); L(SH['molch']+.5,'impact-light-soft',.35); L(SH['molch']+1.0,'impact-light-soft',.3)
     L(SH['prov'],'oc-AMBForst_ForestBirds_OS_01',.2,dur=min(3,dl('prov'))); N(SH['prov']+.2,'razryad',.1,1.2)
     def hit(t,g=1): N(t,'razryad',.62*g); L(t,'impact-heavy-hard',.5*g); L(t+.02,'bsb-wind-strong-tree',.14*g,dur=1); L(t+.25,'oc-METLImpt_MetalHitSurface_OS_02',.2*g)
-    N(SH['kron'],'veter',.12,dl('kron')); hit(w('a06',9)+.15-.05); hit(w('a08',3)+.0,.85); hit(w('a08',6)+.0,.85); L(SH['vt'],'bsb-wind-foley',.18,dur=1.2)
+    N(SH['kron'],'veter',.12,dl('kron')); hit(w('a06',9)+.15-.05); hit(w('a08',3)+.0,.85); hit(w('a08',6)+.0,.85); L(SH['vt'],'bsb-wind-foley',.18,dur=1.2); [L(q+.05+i*.075,'foley-fabric-touch',.34-.03*i) for q in(w('a06',9)+.1,w('a08',3)) for i in range(7)]
     L(SH['set1'],'oc-AMBInd_RoomToneMachineRoom_LOOP_01',.2,dur=dl('set1')); L(SH['set1']+.1,'notification-error-soft',.3); L(w('a07',5),'mechanical-slider-heavy',.32)
     p=w('a07',14); L(SH['pak']+.1,'oc-PAPRHndl_PaperCrumple_OS_01',.35); L(p,'oc-PAPRRip_PaperTear_OS_01',.7); [L(p+.36+i*.09,'impact-light-soft',.42-.04*i) for i in range(6)]; L(p+.45,'oc-OBJBag_CanvasCaseDrop_OS_01',.4); L(w('a07',16),'pop-small-bubble',.4)
     L(SH['zvon']-.02,'phone-ring-classic',.42,dur=.85); L(w('a09',2)-.1,'oc-PLASImpt_PlasticObjDrop_OS_01',.3); L(SH['otv'],'oc-AMBInd_RoomToneMachineRoom_LOOP_01',.2,dur=dl('otv')); L(w('a09',13),'notification-success-sparkle',.25)

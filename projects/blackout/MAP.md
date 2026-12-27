@@ -90,3 +90,7 @@
 
 - **Прогрев, рисованные места:** `remotion/src/pg/mesta5–7.js` (слои, камера CM, Q/KM), кадры с героями `raskadr2.tsx`, рисование `scripts/risuy-show.cjs` (`STYLE=ser` — как сериал).
 - **Прогрев v2 (ролики целиком):** `remotion/src/pg2/` — `PG2.tsx` (сборка, субтитры `TOPS`, смена крупности `KR`), `k.tsx` (камера `Sc`, слои `L V A H`, герой `Li`, свет `Gl`, титул `Tit`), по файлу на ролик. Лист: `bash scripts/list-pg2.sh <новая папка> <ролик> [доли]` (`ONLY=a1,b2 TILE= SCALE=`).
+
+## Прогрев: два ролика Алихана (декабрь 2026)
+- Код `remotion/src/al/`: `ljudi.tsx` (люди США/Китая/арабы/карлуки, `Lu` — герой со светом и объёмной тенью, `Idet` — идущий), `nabor.tsx` (камера, слои, Алихан `mkAl`, сборка `mkMain`), `B.tsx` (блэкаут 2003, 34 плана), `E.tsx` (ЕНТ-1: доска и мел, мышеловка `Lovu`, таймер `Taim`, вопрос `Vop`, машина по дороге `Tach`, всадники `Vsad`, схема боя), `t5.ts` (планы от слов), `al.entry.tsx` (AB, AE, -720).
+- Голос: `svet/vo5.py` → `vo/svet5.json` → `NM=svet5 python3 remotion/scripts/vo-svet.py`. Звук `svet/zvuk5.py AB|AE`. Сборка `scripts/build9.sh sound|video|mux AB|AE`, кусок — `scripts/vkleit9.py`. Кадры листом: `remotion/scripts/list9.sh`. Сценарии — `progrev-alihan.md`.
