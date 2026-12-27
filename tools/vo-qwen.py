@@ -63,7 +63,7 @@ if a.check:
 
 import numpy as np, soundfile as sf, torch
 from qwen_tts import Qwen3TTSModel
-torch.set_num_threads(os.cpu_count() or 4)
+torch.set_num_threads(int(os.environ.get("VO_THREADS", os.cpu_count() or 4)))  # рядом с рендером ставить 2: иначе потоки дерутся за ядра и всё встаёт
 REF_DIR.mkdir(parents=True, exist_ok=True)
 # "ref_wav" у роли — готовая запись-образец (напр. удачная эмоциональная реплика героя): голос и манера клонируются с неё
 REF = lambda r: Path(roles[r]["ref_wav"]) if roles[r].get("ref_wav") else REF_DIR / f"{r}.wav"
