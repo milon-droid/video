@@ -16,9 +16,9 @@ def KR(*n): c=itertools.cycle(n); return lambda t,g=.4,**k: L(t,next(c),g,**k)
 vys=KR('whoosh-medium-soft','swipe-slow-soft','whoosh-slow-soft','swipe-medium-soft','whoosh-fast-soft'); list_=KR('foley-paper-slide','props-page-turn','foley-paper-touch','oc-PAPRHndl_PaperCrumple_OS_01'); vyk=KR('mechanical-switch-heavy','click-rocker-medium','click-toggle-off-medium','mechanical-switch-light','click-latch-soft'); ud=KR('impact-medium-soft','boom-hit-soft','impact-light-soft','impact-deep-soft')
 def KM(f,g,fr=0,a=0): F(a,f'music/km/{f}.mp3',g,fr,D-a,.02 if a else .3,1.6)
 def INT(on): L(SH['intr']+.05,'oc-CLOTHFlp_FlagFlapping_LOOP_01' if 0 else 'whoosh-slow-soft',.3); L(on-.02,'click-toggle-firm',.6); L(on,'cinematic-drum-big',.42); L(on+.08,'shimmer-long-soft',.26)
-def LH(k,d='sting-bold-short'): t=SH[k]; L(t,'whoosh-fast-soft',.3); L(t+.1,'click-rocker-firm',.5); L(t+.16,'shimmer-long-soft',.34); L(t+.24,'impact-medium-firm',.42); L(t+.34,'notification-success-pluck',.34); L(SE[k]+.02,'pop-medium-in',.28)
+def LH(k): t=SH[k]; q=int(k[2])-1; L(t,('swipe-medium-soft','swipe-slow-firm','swipe-fast-firm')[q],.3); L(t+.1,('click-rocker-firm','click-latch-firm','mechanical-switch-light')[q],.5); L(t+.18,('notification-success-pluck','notification-success-chime','notification-success-soft')[q],.34); L(t+.24,('impact-medium-hard','impact-light-hard','boom-hit-soft')[q],.42); L(SE[k]+.02,('pop-large-in','pop-small-out','pop-medium-bubble')[q],.28)
 if K in('AE','A2'): [LH(f'lh{i}') for i in(1,2,3)]
-if K=='A2': L(w('l24',0),'pop-small-in',.34); L(w('l24',2),'pop-medium-in',.34); L(w('l24',4)+.02,'writing-marker-draw',.42,dur=.3); L(w('l24',5)+.02,'writing-marker-write',.42,dur=.3); L(w('l24',5)+.4,'impact-medium-soft',.4)
+if K=='A2': L(w('l24',0),'pop-small-in',.34); L(w('l24',2),'pop-large-bubble',.34); L(w('l24',4)+.02,'writing-marker-draw',.42,dur=.3); L(w('l24',5)+.02,'writing-marker-write',.42,dur=.3); L(w('l24',5)+.4,'impact-medium-soft',.4)
 if K=='AT':
     on=A['n00']+.28; F(0,'music/km/deadly-roulette.mp3',.16,40,on-.05,.05,.12); KM('deadly-roulette',.32,0,on); INT(on)
     L(0,'bass-rumble-medium',.24); L(.14,'boom-hit-soft',.45); [vyk(.75+i*.4,.34-.03*i) for i in range(5)]; L(w('n01',6)+.1,'faller-2s-soft',.3)
