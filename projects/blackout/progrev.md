@@ -42,4 +42,4 @@
 Автор на пробные кадры: «Пока делай… дай лучше полные видео, потом посмотрим, в артефакт клади, и чтобы были разнообразия кадров». Кадр с обезьяной перерисован слоями (`mesta10.js`: og_*, mk_*).
 Движок v2 — `remotion/src/pg2/` (kino, show, noch, diy — манера сериала; ent, blk — манера ролика ЭМИ). Тайминг, реплики, звук — по-прежнему `src/pg/films.mjs`, `sfx.mjs`.
 Порядок: `scripts/list-pg2.sh` (лист) → `node scripts/pg-times.mjs` → `progrev/muz.py all` → `build-pg.sh sound|video|join <ролик>`. Страница — `storyboard/progrev3/sbor.py`.
-Ждём: отзыв автора на шесть роликов.
+Готово: шесть роликов 720p (`render/pg/*-720.mp4`), артефакт https://claude.ai/artifact/Xvp3mNyvVhs9TWs2Xa4aoA. Правка одного плана — `scripts/patch-pg.sh <ролик> <план>`, потом `join`. Ждём: отзыв автора.
