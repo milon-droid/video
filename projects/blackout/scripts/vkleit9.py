@@ -1,0 +1,5 @@
+# вклейка куска в готовую часть: python3 scripts/vkleit9.py AB 0-1059 a-b  (рендерит кадры a–b и заменяет их; старая часть остаётся как .old)
+import subprocess,sys,os; K,P,F=sys.argv[1:4]; os.chdir(os.path.dirname(os.path.abspath(__file__))+'/..'); p0,p1=map(int,P.split('-')); a,b=map(int,F.split('-')); T=f'render/al-{K}-{P}.mp4'; N=f'render/vk-{K}-{F}.mp4'
+subprocess.run(f'bash scripts/build9.sh video {K} {F} 4 && mv render/al-{K}-{F}.mp4 {N}',shell=True,check=True); x,y=a-p0,b-p0+1
+subprocess.run(['ffmpeg','-v','error','-y','-i',T,'-i',N,'-filter_complex',f"[0]split[u][v];[u]trim=end_frame={x},setpts=PTS-STARTPTS[p];[v]trim=start_frame={y},setpts=PTS-STARTPTS[q];[1]setpts=PTS-STARTPTS[n];[p][n][q]concat=n=3",'-r','30','-crf','13','-pix_fmt','yuv420p',T+'.new.mp4'],check=True)
+n=lambda f:int(subprocess.run(['ffprobe','-v','error','-count_packets','-select_streams','v','-show_entries','stream=nb_read_packets','-of','csv=p=0',f],capture_output=True,text=True).stdout); print(n(T),n(T+'.new.mp4')); assert n(T)==n(T+'.new.mp4'); os.replace(T,T+'.old'); os.replace(T+'.new.mp4',T)
