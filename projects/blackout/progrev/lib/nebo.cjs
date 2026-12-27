@@ -1,0 +1,3 @@
+const A=require('astronomy-engine'); const ob=new A.Observer(43.24,76.95,800), t=new Date(Date.UTC(2026,11,26,18,40)); const S={Bet:[5.919,7.407],Rig:[5.242,-8.202],Bel:[5.418,6.35],Sai:[5.796,-9.67],Mi:[5.533,-.299],Al:[5.604,-1.202],Ati:[5.679,-1.943],Me:[5.585,9.93],Sir:[6.752,-16.716],Ald:[4.599,16.51]};
+for(const k in S){const h=A.Horizon(t,ob,S[k][0],S[k][1],'normal'); console.log(k,h.azimuth.toFixed(1),h.altitude.toFixed(1));}
+const e=A.Equator('Moon',t,ob,true,true),h=A.Horizon(t,ob,e.ra,e.dec,'normal'); console.log('Луна',h.azimuth.toFixed(1),h.altitude.toFixed(1),A.Illumination('Moon',t).phase_fraction.toFixed(2),A.MoonPhase(t).toFixed(0));
