@@ -73,7 +73,7 @@ elif K=='A2':
     [L(SH['tri']+.05+i*.15,n,.42) for i,n in enumerate(('props-page-turn','foley-paper-touch','foley-paper-slide'))]
     for c,n in(('z1','impact-deep-soft'),('z2','cinematic-drum-big'),('z3','boom-hit-soft')): L(SH[c],'whoosh-slow-soft',.3); L(SH[c]+.34,'click-toggle-firm',.42); L(SH[c]+.35,n,.42)
     L(w('e11',3)-.05,'foley-wood-slide',.4); L(w('e11',5)-.1,'impact-deep-soft',.36); L(w('e11',6),'impact-light-firm',.5)
-    q=w('e11',9)+.1; L(q-.5,'swipe-slow-firm',.3); L(q,'whoosh-fast-firm',.42); L(q+.75,'props-splash',.55); L(w('e11',12),'pop-medium-soft-in' if 0 else 'pop-small-bubble',.34)
+    q=w('e11',9)+.1; L(q-.5,'swipe-slow-firm',.3); L(q,'whoosh-fast-hard',.42); L(q+.75,'props-splash',.55); L(w('e11',12),'pop-medium-soft-in' if 0 else 'pop-small-bubble',.34)
     for v,q in(('vop1','e11'),('vop2','e21'),('vop3','e31')): L(SH[v],'foley-paper-slide' if v!='vop2' else 'props-page-turn',.36); L(E[q]+.08,'time-clock',.42,dur=2.5); L(E[q]+1.5,'riser-1s-soft',.16)
     hl(w('e12',2)+.08); hl(w('e22',8)+.08); hl(w('e32',4)+.08)
     L(SH['tyaj']+.3,'swipe-fast-firm',.4); L(SH['tyaj']+1.05,'bsb-drops-water',.35,dur=.9); L(w('e12',6),'foley-wood-slide',.4)
