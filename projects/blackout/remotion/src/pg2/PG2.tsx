@@ -1,0 +1,22 @@
+// прогрев v2: сборка ролика — планы (src/pg2/*), субтитры с именем, переходы, зерно
+import React from 'react';
+import { AbsoluteFill, Composition, Sequence, registerRoot, useCurrentFrame, useVideoConfig } from 'remotion';
+import '../fonts';
+import '../s2/S2';
+import { LIP } from '../s1/rig';
+import { Post, WHO_COL } from '../s1/ui';
+import { film, useFonts } from '../pg/PG';
+import { SM } from './k';
+import { ent } from './ent'; import { blk } from './blk'; import { kino } from './kino'; import { show } from './show'; import { noch } from './noch'; import { diy } from './diy';
+const MAPS: Record<string, SM> = { ent, blk, kino, show, noch, diy };
+const IMYA: Record<string, string> = { alik: 'АЛИХАН', beka: 'БЕКА', dias: 'ДИАС' };
+const TOPS: Record<string, number> = { 'kino/a1': 1700, ...Object.fromEntries(['a1', 'a2', 'b2', 'c2', 'e1', 'f1', 'f3'].map(k => ['show/' + k, 1660])) };
+const Subs: React.FC<{ t: number; caps: any[]; top: number }> = ({ t, caps, top }) => { const p = caps.find(q => t >= q.a && t < q.b); if (!p) return null; const k = Math.min(1, (t - p.a + .02) / .12), col = WHO_COL[p.who]; const n = p.words.reduce((a: number, w: any) => a + (w.w ?? w.text ?? '').length + 1, 0);
+  return <div data-box="cap" style={{ position: 'absolute', left: 60, width: 960, top, transform: 'translate(0,-50%)', textAlign: 'center' }}><div style={{ display: 'inline-block', fontFamily: 'Rub', fontWeight: 900, fontSize: 27, letterSpacing: 3, color: col, background: 'rgba(12,13,20,.92)', borderLeft: `6px solid ${col}`, borderRadius: 6, padding: '4px 16px 4px 12px', marginBottom: 12 }}>{IMYA[p.who]}</div><div style={{ transform: `scale(${.92 + .08 * k})`, opacity: k, textWrap: 'balance' as any, fontFamily: 'Rub', fontWeight: 900, fontSize: n > 34 ? 62 : 72, lineHeight: 1.08, color: '#fff', WebkitTextStroke: '15px #0c0814', paintOrder: 'stroke fill' as any, strokeLinejoin: 'round' }}>{p.words.map((w: any, i: number) => { const on = t >= w.t - .04 && t < (p.words[i + 1]?.t ?? p.b) - .04; return <span key={i} style={{ color: on ? col : '#fff' }}>{(i ? ' ' : '') + (w.w ?? w.text)}</span>; })}</div></div>; };
+const Body: React.FC<{ f: string; s: any; t: number }> = ({ f, s, t }) => { const F = film(f), T = s.a + t; LIP.T = T; const S = MAPS[f][s.id]; if (!S) return <AbsoluteFill style={{ background: '#402' }} />;
+  return <AbsoluteFill><S t={t} T={T} dur={s.b - s.a} q={(id, fr = 0) => T - (F.V[id].t + F.V[id].d * fr)} say={w => F.VO.some((v: any) => v.who === w && T >= v.t + .04 && T < v.t + v.d - .08)} /></AbsoluteFill>; };
+const One: React.FC<{ f: string; s: any; prev: any; tr?: string }> = ({ f, s, prev, tr }) => { const t = useCurrentFrame() / 30, LL = .3, k = tr ? Math.min(1, t / LL) : 1; if (tr === 'b' && k < 1) return <AbsoluteFill style={{ background: '#000' }}><Body f={f} s={s} t={t} /><AbsoluteFill style={{ background: '#030409', opacity: 1 - k }} /></AbsoluteFill>;
+  return <AbsoluteFill><Body f={f} s={s} t={t} />{k < 1 && prev && <AbsoluteFill style={{ opacity: 1 - k * k * (3 - 2 * k) }}><Body f={f} s={prev} t={prev.b - prev.a + t} /></AbsoluteFill>}</AbsoluteFill>; };
+export const PG2: React.FC<{ f: string }> = ({ f }) => { const { width } = useVideoConfig(), T = useCurrentFrame() / 30, ok = useFonts(), F = film(f); LIP.fn = () => null; const cur = F.SHOTS.find((s: any) => T >= s.a && T < s.b); const top = TOPS[f + '/' + cur?.id] ?? 1530;
+  return <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}><div style={{ position: 'absolute', width: 1080, height: 1920, transform: `scale(${width / 1080})`, transformOrigin: '0 0', overflow: 'hidden' }}>{ok && <><AbsoluteFill>{F.SHOTS.map((s: any, i: number) => <Sequence key={s.id} name={s.id} from={Math.round(s.a * 30)} durationInFrames={Math.round((s.b - s.a) * 30)}><One f={f} s={s} prev={F.SHOTS[i - 1]} tr={F.TRANS[s.id]} /></Sequence>)}</AbsoluteFill><Post t={T} vig={.05} grain={.03} /><Subs t={T} caps={F.CAPS as any} top={top} /></>}</div></AbsoluteFill>; };
+registerRoot(() => <>{Object.keys(MAPS).map(f => { const n = Math.round(film(f).DUR * 30); return <React.Fragment key={f}><Composition id={f} component={PG2 as any} defaultProps={{ f }} durationInFrames={n} fps={30} width={1080} height={1920} /><Composition id={f + '-720'} component={PG2 as any} defaultProps={{ f }} durationInFrames={n} fps={30} width={720} height={1280} /></React.Fragment>; })}</>);
