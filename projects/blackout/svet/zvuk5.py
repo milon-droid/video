@@ -1,10 +1,10 @@
 # звук роликов Алихана: python3 svet/zvuk5.py AB|AE|AT → sfx-<ролик>.json. Время — scripts/plany9.mjs
 import json,os,subprocess,sys; H=os.path.dirname(os.path.abspath(__file__))+'/..'; K=sys.argv[1]; J=json.loads(subprocess.run(['node','scripts/plany9.mjs',K,'all'],cwd=H+'/remotion',capture_output=True,text=True).stdout); A,W,E,D=J['AT'],J['W'],J['E'],J['DUR']; SH={s['id']:s['a'] for s in J['SH']}; SE={s['id']:s['b'] for s in J['SH']}; w=lambda i,n:W[i][n]; dl=lambda s:SE[s]-SH[s]
 C=[]; P='projects/blackout/assets/'
-def L(t,i,g,**k): C.append(dict(t=round(max(0,t),3),type='lib',id=i,gain=round(g*{'AB':1.25,'AE':1.6,'AT':1.3,'A2':1.45}[K],3),**{a:(round(b,2) if a=='dur' else b) for a,b in k.items()}))
+def L(t,i,g,**k): C.append(dict(t=round(max(0,t),3),type='lib',id=i,gain=round(g*{'AB':1.25,'AE':1.6,'AT':1.3,'A2':1.45,'AS':1.4}[K],3),**{a:(round(b,2) if a=='dur' else b) for a,b in k.items()}))
 def F(t,p,g,fr=0,d=None,fi=.02,fo=.1,v=False): C.append(dict(t=round(max(0,t),3),type='file',path=P+p,gain=g if v else round(g*1.2,3),**({'from':fr} if fr else {}),**(dict(dur=round(d,2)) if d else {}),fin=fi,fout=fo,voice=v))
 N=lambda t,k,g,d=None,fr=0,fi=.05,fo=.2:F(t,f'svet-sfx/{k}.wav',g,fr,d,fi,fo)
-for i in A: F(A[i],f"vo/svet{6 if i[0] in 'th' else 7 if i[0] in 'gn' else 8 if i[0]=='e' else 5}/{i}.wav",1,v=True)
+for i in A: F(A[i],f"vo/svet{6 if i[0] in 'th' else 7 if i[0] in 'gn' else 8 if i[0]=='e' and K=='A2' else 9 if i[0]=='s' and K=='AS' else 5}/{i}.wav",1,v=True)
 # живая музыка CC0 (HoliznaCC0) на весь ролик; g — громкость, места без голоса чуть громче
 def MZ(f,g,fr=0,l=150):
     t=0
@@ -89,6 +89,26 @@ elif K=='A2':
     [L(w('e33',i),n,.34) for i,n in((13,'pop-small-in'),(16,'pop-medium-in'),(17,'boom-hit-soft'),(19,'whoosh-fast-soft'))]; L(w('e33',22)-.08,'cinematic-drum-big',.4); L(w('e33',22)+.05,'notification-success-fanfare',.26)
     [L(w('e40',1)+i*.2-.08,n,.3) for i,n in enumerate(('pop-small-in','pop-medium-in','pop-large-in'))]; L(w('e40',4)-.05,'pop-medium-bubble',.38); L(w('e40',4)+.15,'keyboard-typing-steady-medium',.28,dur=1.2)
     L(SH['plv'],'oc-AMBForst_Night_LOOP_01',.24,dur=D-SH['plv']); L(SH['plv']+.1,VO,.2,dur=D-SH['plv']-.1); L(E['e41']+.35,UT,.5)
+elif K=='AS':
+    on=A['n00']+.28; M='music/km/loopster.mp3'; k0=SH['alm']-.1; k1=SH['pre']+.1
+    F(0,M,.13,3,on-.05,.05,.1); F(on,M,.27,14,k0-on,.02,.9); INT(on); F(k0,'svet-sfx/veter.wav',.2,0,SH['pre']-k0,.6,.8); F(k1,M,.25,52,D-k1,.5,1.6)
+    L(w('s01',1)-.05,'digital-static',.4); L(w('s01',1)+.1,'notification-error-soft',.4); L(SH['st2'],'whoosh-slow-soft',.3); [L(SH['st2']+.25+i*.24,n,.34) for i,n in enumerate(('click-rocker-medium','click-toggle-firm','click-clip-firm','click-rocker-medium'))]; L(SH['st3']+.05,'sting-bold-short',.26)
+    L(SH['tt1']+.05,'impact-deep-soft',.42); L(SH['tt2'],'swipe-slow-firm',.32); L(w('s02',4),'swipe-medium-soft',.36); L(w('s02',8),'swipe-medium-firm',.36); L(w('s02',11),'oc-CLOTHFlp_FlagFlapping_LOOP_01' if 0 else 'swipe-fast-firm',.3); L(w('s02',11)+.22,'swipe-fast-soft',.3); L(w('s02',11)+.44,'swipe-slow-soft',.3); L(w('s02',12)+.1,'pop-large-in',.34)
+    L(SH['uz1']+.05,'foley-glass-touch',.42); L(w('s03',3),'time-clock',.36,dur=1.2); L(SH['uz2'],'whoosh-fast-soft',.34); L(w('s03',7),'cinematic-drum-big',.32); L(SH['pov']+.1,'boom-hit-soft',.36); L(w('s04',5),'riser-1s-soft',.18)
+    for c,n in(('z1','impact-medium-firm'),('z2','impact-heavy-soft')): L(SH[c],'whoosh-medium-medium',.28); L(SH[c]+.34,'click-toggle-firm',.42); L(SH[c]+.35,n,.42)
+    L(SH['bab1'],'oc-AMBForst_ForestBirds_OS_02',.28,dur=SE['bab2']-SH['bab1']); L(SH['bab1']+.6,'foley-wood-slide',.34); L(SH['bab1']+1.5,'impact-light-soft',.4); L(w('s11',5),'pop-medium-in',.32); L(SH['bab2']+.1,'foley-wood-touch',.42)
+    L(SH['kab'],'faller-1s-soft',.3); q=w('s11',11)-.08; L(q,'impact-medium-hard',.5); F(q+.02,'svet-sfx/razryad.wav',.28,0,.9); q=w('s11',16)-.15; [L(q+i*.15,n,.32) for i,n in enumerate(('pop-small-out','pop-medium-out','pop-large-out','digital-static'))]
+    L(SH['odn'],'impact-medium-soft',.4); L(w('s12',2)-.05,'impact-medium-firm',.4)
+    L(SH['kan'],'keyboard-typing-steady-long',.34,dur=2.2); L(SH['osh']+.05,'digital-decrypt',.3); L(SH['osh']+.85,'notification-error-clear',.42); [L(SH['mln']+.05+i*.2,n,.3) for i,n in enumerate(('pop-small-in','pop-medium-bubble','pop-small-bubble','pop-medium-in'))]; L(w('s21',13),'time-clock-fast',.32,dur=.9)
+    L(SH['kar']+.12,'swipe-fast-firm',.32); L(SH['kar']+.45,'notification-error-soft',.44); F(SH['spa'],'svet-sfx/gudki.wav',.2,0,w('s21',22)-SH['spa']-.1); L(w('s21',22)-.08,'digital-corrupt',.36)
+    L(SH['alm']+.05,'whoosh-slow-soft',.26); L(SH['yan']+.05,'foley-paper-slide',.36); [L(SH['pya']+.1+i*.22,n,.32) for i,n in enumerate(('foley-paper-touch','props-page-turn','appear-flip-slow','foley-paper-touch','foley-paper-slide','props-page-turn'))]
+    L(SH['ter']+.1,'digital-corrupt',.24); L(w('s32',2),'mechanical-slider-heavy',.3); L(w('s32',7),'foley-paper-touch',.4); L(SH['rod']+.3,'phone-vibrate-table',.26); L(w('s32',15)-.05,'boom-hit-soft',.3)
+    L(SH['pre']+.05,'props-page-turn',.42); F(SH['ste'],'svet-sfx/kopyta.wav',.4,0,SE['ste']-SH['ste']); L(SH['uho']+.05,'oc-ANMLHors_HorseNeighAmbient_OS_01',.26,dur=1.3); L(w('s41',12)-.1,'transform-fill',.34,dur=.8); L(w('s41',12)+.5,'pop-large-bubble',.34)
+    L(SH['kon']+.05,'foley-paper-slide',.4); L(SH['kon']+.3,'appear-flip-slow',.34); L(SH['cha']+.05,'foley-glass-touch',.4); L(w('s42',10),'pop-medium-bubble',.32); F(SH['fei'],'svet-sfx/kopyta.wav',.34,2,SE['fei']-SH['fei']); [L(w('s42',13)+i*.42,n,.32) for i,n in enumerate(('pop-small-in','pop-medium-in','pop-large-in'))]
+    L(SH['msk']+.03,'swipe-medium-firm',.32); L(w('s42',27),'writing-marker-draw',.34,dur=.7); L(E['s42']-.02,'impact-heavy-soft',.55)
+    L(w('s51',5)-.15,'swipe-slow-soft',.32); L(w('s51',5)+.1,'money-coin-drop',.36); L(SH['nom'],'props-page-turn',.34); L(SH['nom']+.32,'writing-marker-draw',.34,dur=.8); L(SH['mes'],'appear-flip-slow',.34); L(SH['mes']+.35,'impact-light-firm',.5)
+    L(w('s60',1),'time-clock',.34,dur=1.5); L(w('s60',7)-.05,'pop-large-bubble',.34); L(w('s60',7)+.1,'keyboard-typing-steady-medium',.28,dur=1.1)
+    L(SH['son']+.05,'foley-cloth-slide' if 0 else 'whoosh-slow-soft',.26); L(w('s61',2),'pop-medium-in',.3); L(E['s61']+.25,'notification-success-chime',.42); [L(E['s61']+.55+i*.24,'phone-vibrate-hand',.34) for i in range(3)]
 else:
     sch=KR('impact-heavy-soft','impact-medium-firm','impact-medium-hard')
     def hl(t,g=1): L(t-.05,'whoosh-fast-soft',.25*g); sch(t,.62*g); L(t+.01,'foley-wood-touch',.5*g)
