@@ -1,8 +1,8 @@
 # звук роликов Алихана: python3 svet/zvuk5.py AB|AE → sfx-AB.json / sfx-AE.json. Время — scripts/plany9.mjs
 import json,os,subprocess,sys; H=os.path.dirname(os.path.abspath(__file__))+'/..'; K=sys.argv[1]; J=json.loads(subprocess.run(['node','scripts/plany9.mjs',K,'all'],cwd=H+'/remotion',capture_output=True,text=True).stdout); A,W,E,D=J['AT'],J['W'],J['E'],J['DUR']; SH={s['id']:s['a'] for s in J['SH']}; SE={s['id']:s['b'] for s in J['SH']}; w=lambda i,n:W[i][n]; dl=lambda s:SE[s]-SH[s]
 C=[]; P='projects/blackout/assets/'
-def L(t,i,g,**k): C.append(dict(t=round(max(0,t),3),type='lib',id=i,gain=g,**{a:(round(b,2) if a=='dur' else b) for a,b in k.items()}))
-def F(t,p,g,fr=0,d=None,fi=.02,fo=.1,v=False): C.append(dict(t=round(max(0,t),3),type='file',path=P+p,gain=g,**({'from':fr} if fr else {}),**(dict(dur=round(d,2)) if d else {}),fin=fi,fout=fo,voice=v))
+def L(t,i,g,**k): C.append(dict(t=round(max(0,t),3),type='lib',id=i,gain=round(g*1.25,3),**{a:(round(b,2) if a=='dur' else b) for a,b in k.items()}))
+def F(t,p,g,fr=0,d=None,fi=.02,fo=.1,v=False): C.append(dict(t=round(max(0,t),3),type='file',path=P+p,gain=g if v else round(g*1.2,3),**({'from':fr} if fr else {}),**(dict(dur=round(d,2)) if d else {}),fin=fi,fout=fo,voice=v))
 N=lambda t,k,g,d=None,fr=0,fi=.05,fo=.2:F(t,f'svet-sfx/{k}.wav',g,fr,d,fi,fo)
 for i in A: F(A[i],f'vo/svet5/{i}.wav',1,v=True)
 S='oc-FEETHmn_ShoeWoodWalk_OS_0'
