@@ -89,3 +89,4 @@
 **Филлер «Одна галочка» v8** — `remotion/src/fd8/` + `storyboard/fd8/`. Кадры: `ENTRY=src/fd8/entry.tsx SCALE=.4 node scripts/kadr.mjs <папка> FD8:<кадр> x1:30`. Новый фон: функция в `storyboard/fd8/src/shots.py` → `blender -b -t 2 --python rend.py -- <слои> 12 56 <кадр>` (≈1 мин) → `python3 paint.py <слои> <куда> <кадр>` (16 с; яркость — `tune.json`) → webp+json в `public/fd8`, `python3 data.py ../../../remotion/public/fd8`. Сборка `scripts/build-fd8.sh video|sound|join`.
 
 - **Прогрев, рисованные места:** `remotion/src/pg/mesta5–7.js` (слои, камера CM, Q/KM), кадры с героями `raskadr2.tsx`, рисование `scripts/risuy-show.cjs` (`STYLE=ser` — как сериал).
+- **Прогрев v2 (ролики целиком):** `remotion/src/pg2/` — `PG2.tsx` (сборка, субтитры `TOPS`, смена крупности `KR`), `k.tsx` (камера `Sc`, слои `L V A H`, герой `Li`, свет `Gl`, титул `Tit`), по файлу на ролик. Лист: `bash scripts/list-pg2.sh <новая папка> <ролик> [доли]` (`ONLY=a1,b2 TILE= SCALE=`).
