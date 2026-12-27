@@ -24,6 +24,7 @@ fi
 for j in "$P"/sfx*.json "$P"/audio/sfx*.json; do [ -f "$j" ] || continue
   run "sfx-files $(basename "$j") (все файлы звука на диске)" python3 "$R/tools/sfx-files.py" "$j"
   run "vo-balance $(basename "$j")" python3 "$R/tools/vo-balance.py" "$j"
+  run "sfx-repeat $(basename "$j") (надоедливые повторы)" python3 "$R/tools/sfx-repeat.py" "$j"
   run "sfx-phone $(basename "$j")" python3 "$R/tools/sfx-phone.py" "$j"; done
 for c in "$P"/src/ep*.html; do [ -f "$c" ] && run "scene-audit $(basename "$c")" node "$R/tools/scene-audit.cjs" "$c"; done
 if [ -d "$P/remotion/scripts" ]; then ( cd "$P/remotion"
