@@ -58,7 +58,7 @@ R=[
 ]
 V=[('X1','Хоррор','Коридор, холодильник открыт. «Кто-то доел плов».'),('X2','Детектив','Допрос на кухне. «Сосиска была одна».'),('X3','Космос','Взгляд из стиралки. «Мы потеряли левый носок».')]
 e=html.escape
-def para(k,alt): return f'<div class="im"><img src="p/{k}.jpg" alt="{e(alt)} Слева как сериал, справа как ролик про ЭМИ" width="1080" height="960" loading="lazy"></div><span>А. Как сериал</span><span>Б. Как ролик про ЭМИ</span>'
+def para(k,alt): return f'<div class="im"><img src="p/{k}.jpg" alt="{e(alt)} Слева как сериал, справа как ролик про ЭМИ" width="1090" height="960" loading="lazy"></div><span>А. Как сериал</span><span>Б. Как ролик про ЭМИ</span>'
 o='''<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Прогрев: раскадровка</title>
 <meta name="claude:search" content="Раскадровка семи коротких мультроликов целиком, от первого до последнего плана. Каждый кадр показан в двух стилях рисовки, с репликами и звуком. Её смотрят, чтобы выбрать стиль и варианты.">
 <meta name="viewport" content="width=device-width"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;900&display=swap" rel="stylesheet"><style>
