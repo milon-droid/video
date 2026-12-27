@@ -5,7 +5,7 @@ cv2.setNumThreads(1); H0=os.path.dirname(os.path.abspath(__file__)); PS,OUT=sys.
 TN=j(H0+'/tune.json'); TU=j(H0+'/tush.json')
 # палитры мест: цвет тени, цвет полутона, цвет света (умножаются на предмет) и общий подкрас
 hx=lambda h:np.array([int(h[i:i+2],16) for i in(5,3,1)],np.float32)/255
-PAL=dict(klass=('#4a3a78','#e0b48c','#ffe2a6'),noch=('#2c2f6c','#7a78d8','#ffc27a'),kom=('#33306a','#a878b8','#ffbe6a'),den=('#5a58a8','#f0c8a8','#fff0c0'),zakat=('#5a2a78','#e8786a','#ffc878'),show=('#4a2a80','#e89aa0','#ffdf9a'),metro=('#2a3a78','#a8b8d8','#f4f6e0'),les=('#24345f','#6a8ad8','#c8e0ff'),ogon=('#3a1450','#d84a3a','#ffb04a'),vest=('#4a1a3a','#d8683a','#ffc45a'),teplo=('#6a3a68','#e8a878','#ffeab0'),stal=('#1c2858','#8a98c8','#fff0d8'))
+PAL=dict(klass=('#43407a','#d0b4a0','#fff0c8'),stol=('#2e4478','#b8aeb8','#fff2dc'),noch=('#2c2f6c','#7a78d8','#ffc27a'),kom=('#33306a','#a878b8','#ffbe6a'),den=('#5a58a8','#f0c8a8','#fff0c0'),zakat=('#5a2a78','#e8786a','#ffc878'),show=('#4a2a80','#e89aa0','#ffdf9a'),metro=('#2a3a78','#a8b8d8','#f4f6e0'),les=('#24345f','#6a8ad8','#c8e0ff'),ogon=('#3a1450','#d84a3a','#ffb04a'),vest=('#4a1a3a','#d8683a','#ffc45a'),teplo=('#6a3a68','#e8a878','#ffeab0'),stal=('#1c2858','#8a98c8','#fff0d8'))
 MEST=dict(en_='klass',na_='noch',dd_='kom',vs_='show',pr_='teplo',ks_='vest',bl_='les')
 up=lambda a,near=0: cv2.resize(a.astype(np.float32),(W,H),interpolation=cv2.INTER_NEAREST if near else cv2.INTER_CUBIC)
 G=lambda a,s: cv2.GaussianBlur(a,(0,0),s) if s>.2 else a
