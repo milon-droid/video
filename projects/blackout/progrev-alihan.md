@@ -73,3 +73,5 @@ a01 Margin Call 16 (лицо в свете монитора) · a02 Interstellar
 Подробно — `internet-sutki.md`. Код `src/al/SI.tsx`, фоны `m8.js`, голос `svet/vo9.py` → `svet9`, звук ветка `AS`, выход `render/sutki-v1.mp4`, страница `render/art13`.
 
 «Сутки» v1 ОТДАН 27.12: https://claude.ai/artifact/EAxYUHq3QatdzNuPAeonZL (slug 6aaab9d1-539f-44e2-b8d0-9923929a7247, версия 1798406080-12ce). Ждём правок автора.
+
+Все 4 ролика на одной странице (просьба автора 27.12): https://claude.ai/artifact/Wj8ZkxtHQF2J4UtbQTVPx5 (slug f0baebe4-14a5-4520-9e75-15a5d9f92ff2), исходник `render/art14`. Новые версии класть сюда же.
