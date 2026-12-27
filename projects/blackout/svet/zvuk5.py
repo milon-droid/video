@@ -38,15 +38,16 @@ else:
         for i in range(3): L(e+.08+i,'time-stopwatch',.5,dur=.9); L(e+.08+i,'click-latch-firm',.4)
         L(e+3.06,'notification-alert-clear',.35)
     L(.05,'writing-chalk-draw',.7); L(.55,'writing-chalk-write',.6,dur=.6); L(1.05,'writing-chalk-draw',.6,dur=.5)
-    [L(w('q00',7)+.08+i*.22,'foley-wood-touch',.7) for i in range(3)]; [L(w('q00',7)+.1+i*.22,'impact-light-firm',.4) for i in range(3)]
+    [L(w('q00',5)+.16+i*.34,'foley-wood-touch',.7) for i in range(3)]; [L(w('q00',5)+.18+i*.34,'impact-light-firm',.4) for i in range(3)]
     [L(SH['tri']+.15+i*.15,'pop-small-bubble',.3) for i in range(3)]; [L(w('q00',15)+i*.6,'click-latch-firm',.35) for i in range(3)]; hl(w('q00',23)+.05)
     for c in('kart1','kart2','kart3'): L(SH[c],'writing-wipe',.35); L(SH[c]+.1,'writing-chalk-draw',.75); L(SH[c]+.5,'writing-chalk-write',.55,dur=.7); L(SH[c]+.4,'foley-wood-slide',.4)
     L(SH['edem'],'oc-AMBForst_ForestBirds_OS_01',.2,dur=2.5); L(SH['edem'],'oc-VEHCar_CarEngineSlow_LOOP_01',.28,dur=dl('edem')); L(SH['tuda'],'oc-VEHCar_CarEngineHigh_LOOP_01',.26,dur=dl('tuda')); L(SH['obr'],'oc-VEHCar_CarEngineSlow_LOOP_01',.2,dur=dl('obr')); N(SH['obr']+.05,'gudki',.2,min(2.2,dl('obr'))); L(w('q11',3),'pop-small-bubble',.35)
     for v,q in(('vop1','q11'),('vop2','q21'),('vop3','q31')): [tk(SH[v]+.3+i*.1,.45) for i in range(4)]; tm(E[q])
     hl(w('q12',3)+.08); hl(w('q22',3)+.08); hl(w('q32',1)+.05,.85); hl(w('q32',4)+.05,.85)
-    for i in(2,4,6,7,10,16): L(w('q13',i)-.08,'writing-chalk-write' if i in(2,4) else 'writing-chalk-tick',.45,**(dict(dur=.6) if i in(2,4) else {}))
+    for i in(2,4,6,7,16): L(w('q13',i)-.08,'writing-chalk-write' if i in(2,4) else 'writing-chalk-tick',.45,**(dict(dur=.6) if i in(2,4) else {}))
     for i in(3,5): L(w('q13',i),'time-clock-fast',.25,dur=.4)
     L(w('q13',14),'writing-chalk-draw',.4,dur=.4); L(w('q13',17),'notification-success-sparkle',.45); L(w('q13',17)+.32,'writing-chalk-tick',.4)
+    L(SH['r1m'],'oc-VEHCar_CarEngineHigh_LOOP_01',.3,dur=dl('r1m')); L(SH['r1m']+.15,'pop-small-bubble',.35); L(SH['r1m']+.85,'pop-small-bubble',.35); L(w('q13',11),'impact-medium-soft',.5); L(w('q23',15)-.08,'foley-fabric-touch',.5); L(w('q23',15)+.37,'pop-small-bubble',.3)
     L(SH['kros'],'notification-message-in-soft',.3); L(w('q21',2)-.05,'foley-fabric-touch',.5); L(w('q21',2)+.1,'pop-small-bubble',.35); L(w('q21',7)-.1,'whoosh-medium-soft',.3); L(w('q21',7)+.02,'impact-medium-soft',.5); L(w('q21',13)-.1,'whoosh-medium-soft',.3); L(w('q21',13)+.02,'impact-medium-soft',.5)
     [L(w('q23',2)+i*.22,'oc-PAPRImpt_PaperBallDrop_OS_01',.7) for i in range(2)]; tk(w('q23',5)); tk(w('q23',7)); tk(w('q23',9)); tk(w('q23',11)); L(w('q23',13),'oc-PAPRHndl_PaperCrumple_OS_01',.5); L(w('q23',15),'notification-success-sparkle',.45)
     N(SH['atl'],'veter',.18,dl('atl')); L(SH['atl']+.7,'impact-heavy-soft',.4); L(SH['atl']+1.1,'oc-ANMLHors_HorseNeigh_OS_01',.3); L(SH['prot'],'oc-CLOTHFlp_FlagFlapping_LOOP_01',.2,dur=dl('prot')); L(SH['prot']+.1,'oc-WEAPSwrd_SwordScrape_OS_01',.4)
