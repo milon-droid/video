@@ -13,7 +13,7 @@ S='oc-FEETHmn_ShoeWoodWalk_OS_0'
 if K=='AT':
     MZ('never-sleeping',.46,0,182); F(E['t02'],'music/hz/never-sleeping.mp3',.3,E['t02'],A['t03']-E['t02'],.3,.4)
     ph=lambda t,g=1:(L(t+.02,'foley-paper-slide',.42*g),L(t+.2,'mechanical-shutter-heavy',.5*g))
-    L(0,'bass-rumble-medium',.22); [L(.75+i*.27,'mechanical-switch-heavy',.5) for i in range(7)]; L(.14,'impact-heavy-soft',.5)
+    L(0,'bass-rumble-medium',.22); [L(.75+i*.27,'mechanical-switch-heavy',.5) for i in range(7)]; L(.14,'impact-medium-soft',.5)
     [L(SH['dev']+.05+i*.1,'foley-paper-touch',.42) for i in range(8)]; L(SH['dev']+.9,'impact-medium-soft',.45); L(SH['govor']+.1,'notification-message-in-soft',.3)
     for i in range(3): q=SH['tt']+i*dl('tt')/3; L(q-(.18 if i else -.02),'swipe-medium-soft',.42); L(q+.12,'pop-small-bubble',.22)
     L(SH['klad']+.05,'oc-OBJBag_CanvasCaseDrop_OS_01',.35); L(SH['klad']+.5,'foley-glass-touch',.4); L(SH['klad']+1,'foley-glass-touch',.32); L(SH['kal']+.08,'oc-PAPRRip_PaperTear_OS_01',.55); L(SH['kal']+.55,'writing-chalk-draw',.4,dur=.4)
@@ -22,16 +22,16 @@ if K=='AT':
     L(SH['alm'],'oc-AMBUrbn_CityAmerican_LOOP_01',.26,dur=dl('alm')); L(SH['alm']+.95,'mechanical-switch-heavy',.8); L(SH['alm']+1,'faller-1s-soft',.2); N(SH['alm']+1.3,'gudki',.06,1.2)
     L(SH['metr'],'oc-TRNSbwy_SubwayPassbyEnter_OS_01',.4,dur=.75); L(SH['metr']+.35,'mechanical-switch-heavy',.8); L(SH['svtf']+.36,'mechanical-switch-heavy',.7); N(SH['svtf']+.5,'gudki',.07,1); [L(w('t07',16)-.55+i*.22,'impact-light-firm',.5) for i in range(4)]
     N(SH['svyaz'],'veter',.12,dl('svyaz')); q=w('t08',3)+.1; L(q,'oc-CLOTHFlp_FlagFlapping_LOOP_01',.2,dur=.7); L(q+.1,'impact-medium-soft',.5); [L(q+.2+i*.16,'foley-fabric-slide',.4) for i in range(3)]
-    L(SH['ken'],'oc-AMBForst_ForestBirds_OS_01',.24,dur=dl('ken')); L(w('t09',4),'impact-heavy-soft',.45); [L(SH['kek']+.35+i*.1,'click-rocker-firm',.5) for i in range(7)]; L(SH['kek']+1,'faller-1s-soft',.2); ph(SH['obez'])
+    L(SH['ken'],'oc-AMBForst_ForestBirds_OS_01',.24,dur=dl('ken')); L(w('t09',4),'impact-medium-soft',.45); [L(SH['kek']+.35+i*.1,'click-rocker-firm',.5) for i in range(7)]; L(SH['kek']+1,'faller-1s-soft',.2); ph(SH['obez'])
     a=w('t09',12); h=w('t09',16)+.25; L(a+.1,'faller-1s-soft',.45); N(h,'razryad',.62); L(h,'impact-heavy-hard',.55); L(h+.05,'oc-METLImpt_MetalHitSurface_OS_02',.3); L(SH['vyzh']+.1,'oc-AMBForst_ForestBirds_OS_02',.2,dur=dl('vyzh')); L(SH['vyzh']+.38,'notification-success-sparkle',.4)
-    ph(SH['ts73']); L(SH['ts73']+.25,'impact-heavy-soft',.45); N(SH['mol'],'veter',.1,dl('mol')); L(SH['mol']+.26,'cinematic-thunder-big',.55); N(SH['mol']+.28,'razryad',.4,.7); L(SH['vitr']+.29,'foley-glass-slide',.6); [L(SH['vitr']+.3+i*.06,'foley-glass-touch',.55-.05*i) for i in range(7)]
+    ph(SH['ts73']); L(SH['ts73']+.25,'impact-medium-soft',.45); N(SH['mol'],'veter',.1,dl('mol')); L(SH['mol']+.26,'cinematic-thunder-big',.55); N(SH['mol']+.28,'razryad',.4,.7); L(SH['vitr']+.29,'foley-glass-slide',.6); [L(SH['vitr']+.3+i*.06,'foley-glass-touch',.55-.05*i) for i in range(7)]
     [L(SH['vitr']+.7+i*.24,'foley-wood-slide',.26) for i in range(int((dl('vitr')-.9)/.24))]; L(SH['salon'],'oc-VEHCar_CarEngineHigh_LOOP_01',.32,dur=dl('salon')); L(SH['salon']+.2,'bsb-tires-screech',.16,dur=.6); L(w('t10',15)+.3,'impact-light-hard',.4)
-    N(SH['okl'],'veter',.12,dl('okl')); L(SH['okl']+.05,'mechanical-switch-heavy',.6); L(SH['okl']+.12,'impact-heavy-soft',.4)
+    N(SH['okl'],'veter',.12,dl('okl')); L(SH['okl']+.05,'mechanical-switch-heavy',.6); L(SH['okl']+.12,'impact-medium-soft',.4)
     for i in range(4): q=SH['kab']+.3+i*(dl('kab')-.75)/4; N(q,'razryad',.36,.5); L(q,'impact-medium-hard' if 0 else 'impact-heavy-hard',.36)
     ph(SH['gen']); L(SH['gen']+.2,'oc-VEHCar_CarEngineSlow_LOOP_01',.2,dur=dl('gen')-.2); [L(SH['ned']+.05+i*.1,'foley-paper-touch',.5) for i in range(5)]
-    ph(SH['am']); L(SH['am']+.5,'impact-heavy-soft',.45); L(SH['zav'],'oc-AMBInd_RoomToneMachineRoom_LOOP_01',.24,dur=dl('zav')); L(w('t12',4)-.3,'click-latch-firm',.4); L(w('t12',4)+.02,'digital-denied',.4); L(w('t12',7),'foley-glass-touch',.3)
-    [L(SH['mil']+.2+i*.2,'mechanical-switch-heavy',.65-.08*i) for i in range(4)]; L(SH['mil']+.9,'impact-heavy-soft',.4); L(SH['mlech'],'oc-AMBForst_Night_LOOP_01',.26,dur=dl('mlech')); L(SH['mlech']+.1,'shimmer-long-soft',.32)
-    L(SH['ind'],'oc-TRNSbwy_SubwayPassbyEnter_OS_01',.2,dur=1.6); L(w('t13',6)+.1,'impact-heavy-soft',.45); ph(SH['poe']); L(SH['sht']+.05,'bass-rumble-medium',.35); L(SH['sht']+.1,'mechanical-switch-heavy',.6); [L(SH['dost']+.1*i,'mechanical-slider-heavy' if i==0 else 'oc-METLImpt_MetalHitSurface_OS_03',.4 if i==0 else .22) for i in (0,8)]; L(SH['dost']+.45,'notification-success-sparkle',.38)
+    ph(SH['am']); L(SH['am']+.5,'impact-medium-soft',.45); L(SH['zav'],'oc-AMBInd_RoomToneMachineRoom_LOOP_01',.24,dur=dl('zav')); L(w('t12',4)-.3,'click-latch-firm',.4); L(w('t12',4)+.02,'digital-denied',.4); L(w('t12',7),'foley-glass-touch',.3)
+    [L(SH['mil']+.2+i*.2,'mechanical-switch-heavy',.65-.08*i) for i in range(4)]; L(SH['mil']+.9,'impact-medium-soft',.4); L(SH['mlech'],'oc-AMBForst_Night_LOOP_01',.26,dur=dl('mlech')); L(SH['mlech']+.1,'shimmer-long-soft',.32)
+    L(SH['ind'],'oc-TRNSbwy_SubwayPassbyEnter_OS_01',.2,dur=1.6); L(w('t13',6)+.1,'impact-medium-soft',.45); ph(SH['poe']); L(SH['sht']+.05,'bass-rumble-medium',.35); L(SH['sht']+.1,'mechanical-switch-heavy',.6); [L(SH['dost']+.1*i,'mechanical-slider-heavy' if i==0 else 'oc-METLImpt_MetalHitSurface_OS_03',.4 if i==0 else .22) for i in (0,8)]; L(SH['dost']+.45,'notification-success-sparkle',.38)
     N(w('t14',0),'razryad',.35,.5); [ph(w('t14',i)-.1,.8) for i in range(4)]; L(w('t14',2),'digital-denied',.25); L(SH['prich'],'foley-paper-slide',.35); L(w('t14',12)+.1,'impact-heavy-hard',.75); L(SH['fin'],'oc-AMBUrbn_CityAmerican_LOOP_01',.2,dur=D-SH['fin']); L(w('t15',9),'swipe-slow-firm',.5); L(E['t15']-.05,'mechanical-switch-heavy',.5); L(E['t15']+.05,'notification-success-sparkle',.4)
 elif K=='AB':
     GD='music/m-km-Gathering_Darkness.wav'; F(0,GD,.17,50,SH['pole']-.05,.05,.5); F(SH['zavis'],GD,.13,75,SE['molch']-SH['zavis'],.4,.6); F(SH['kask'],GD,.17,95,SE['ton']-SH['kask'],.3,1.2); F(SH['kry'],GD,.15,150,SE['mlech']-SH['kry']+.4,1,1)
