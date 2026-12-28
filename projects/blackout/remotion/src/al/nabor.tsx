@@ -2,7 +2,7 @@
 import React from 'react'; import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame } from 'remotion'; import { LIP } from '../s1/rig'; import { hash, lerp, Grain, handheld } from '../s2/kit'; import { Glow } from '../s2/flat/p4v42';
 import { bk, cl, io, k, out, rng } from '../svet/v1/kit'; import { Fr as Fr0 } from '../svet/v2/kadry'; import { AMB, BLU, Chip, GRN, RED, Tx, scr } from '../svet/v2/ui3'; import { Lu } from './ljudi';
 export { React, AbsoluteFill, Glow, hash, lerp, bk, cl, io, k, out, rng, AMB, BLU, GRN, RED, Tx, scr, Lu }; export const Fr = Fr0; export type P = { T: number; t: number; u: number; d: number };
-export const Sl: React.FC<{ n: string }> = ({ n }) => { const u = staticFile(`al/${n}.webp`); const [q] = React.useState(() => delayRender(u)); React.useEffect(() => { const i = new Image(); i.onload = () => i.decode().then(() => continueRender(q)); i.onerror = () => { console.log('НЕТ СЛОЯ', u); continueRender(q); }; i.src = u; }, []); return <image href={u} x={-160} y={-80} width={1400} height={2080} />; };
+export const Sl: React.FC<{ n: string }> = ({ n }) => { const u = staticFile(n[0] === '@' ? `svet/r2/${n.slice(1)}.webp` : `al/${n}.webp`); const [q] = React.useState(() => delayRender(u)); React.useEffect(() => { const i = new Image(); i.onload = () => i.decode().then(() => continueRender(q)); i.onerror = () => { console.log('НЕТ СЛОЯ', u); continueRender(q); }; i.src = u; }, []); return <image href={u} x={-160} y={-80} width={1400} height={2080} />; };
 /** место: 'имя:глубина[:дрейф]' через пробел; u 0…1 — ход камеры */
 /** жизнь в пейзаже: птицы, трава, блики на воде, мигающие окна, пузыри. Имя слоя → что шевелится */
 const Zhiv: React.FC<{ n: string; T: number }> = ({ n, T }) => {
