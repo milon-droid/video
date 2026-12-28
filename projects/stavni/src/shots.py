@@ -13,7 +13,7 @@ def gmat(name, img, a, b_, k):                                                  
     mr = N.new('ShaderNodeMapRange'); mr.inputs[2].default_value = .35; mr.inputs[3].default_value = .45; mr.inputs[4].default_value = 1.35; L.new(bw.outputs[0], mr.inputs[0]); s = N.new('ShaderNodeVectorMath'); s.operation = 'SCALE'; L.new(r.outputs[0], s.inputs[0]); L.new(mr.outputs[0], s.inputs['Scale']); L.new(s.outputs[0], b.inputs['Base Color']); return m
 WAT = [None]; ROT = float(os.environ.get('ROT', 128))
 def land(green=1., n=9000, c=(0, -20, 1.6), clear=0., trees=True, face=0., bush=True):
-    mats(); LB.H = globals()['H'] = Hz; a, b_ = ((.050, .075, .018), (.105, .130, .036)) if green else ((.16, .12, .05), (.26, .19, .08))
+    mats(); LB.H = globals()['H'] = Hz; a, b_ = ((.040, .062, .015), (.080, .105, .028)) if green else ((.16, .12, .05), (.26, .19, .08))
     xs = np.concatenate([np.linspace(-220, -32, 40), np.linspace(-30, 30, 90), np.linspace(32, 220, 40)]); ys = np.concatenate([np.linspace(-60, -31, 14), np.linspace(-30, 32, 100), np.linspace(35, 140, 12), np.linspace(145, 190, 24), np.linspace(200, 420, 5)]); grid(xs, ys, gmat('lawn', 'leafy_grass', a, b_, .45), 'lawn')
     m, T, b = _mat('river', .06, (.022, .042, .045)); N, L = T.nodes, T.links; g = N.new('ShaderNodeNewGeometry'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (.35, 1.1, 1); L.new(g.outputs['Position'], mp.inputs[0]); w = N.new('ShaderNodeTexNoise'); w.noise_dimensions = '4D'; w.inputs['Scale'].default_value = 1.5; w.inputs['Detail'].default_value = 5; L.new(mp.outputs[0], w.inputs['Vector']); WAT[0] = w; bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .35; bp.inputs['Distance'].default_value = .10; L.new(w.outputs[0], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
     mesh('river', [(-400, 8, -.75), (400, 8, -.75), (400, 175, -.75), (-400, 175, -.75)], [(0, 1, 2, 3)], m, False); R = random.Random(11)
@@ -41,8 +41,8 @@ def big():
             for b in [n for n in T.nodes if n.type == 'BSDF_PRINCIPLED' and n.inputs['Base Color'].links]: q = b.inputs['Base Color'].links[0].from_socket; g = T.nodes.new('ShaderNodeVectorMath'); g.operation = 'MULTIPLY'; g.inputs[1].default_value = (.62, .72, .40); T.links.new(q, g.inputs[0]); T.links.new(g.outputs[0], b.inputs['Base Color'])
 def tree(x, y, h, r, k='near'): me, h0 = TR[k]; o = link(bpy.data.objects.new('t', me)); s = h / h0; o.location = (x, y, Hz(x, y) - .15); o.rotation_euler = (0, 0, r); o.scale = (s, s, s); return o
 from mathutils import Matrix
-def light(k):
-    if k == 'day': sky('kloofendal_48d_partly_cloudy_puresky', .95, 75, 5); sun(-122, 34, 4.6, (1, .90, .74))
+def light(k, az=-122, el=34):
+    if k == 'day': sky('kloofendal_48d_partly_cloudy_puresky', .95, 75, 5); sun(az, el, 4.6, (1, .90, .74))
     if k == 'gold': sky('belfast_sunset_puresky', .8, ROT, 12, (1, .84, .74)); sun(-150, 9, 2.6, (1, .56, .30), .03)
     if k == 'storm': sky('scythian_tombs_2', .26, 150, 2, (.62, .78, 1)); sun(-140, 40, .5, (.7, .82, 1), .4)
 ALL = ('pier', 'beam', 'floor', 'frame', 'raft', 'sheath', 'siding', 'trim', 'roof', 'porch', 'shut')
@@ -76,18 +76,18 @@ def spray(n, box_, r, L_, m, vel):                                             #
 @shot
 def p1():                                                                        # шаг 1: опоры встают в траву, балки, пол
     light('day'); land(c=(-6, -9.5, 0), face=-.45, n=7000, bush=False); house(('pier', 'beam', 'floor'))
-    def st(t): stage(pier=ss(t, 0, .34), beam=cont(0, .30, .55)(t), floor=cont(0, .58, .92)(t)); cam(mix((-7.6, -7.2, .55), (-5.2, -8.4, 1.5), ss(t)), (-1.6, .6, .75), 24, None); water(t)
+    def st(t): stage(pier=ss(t, 0, .5), beam=cont(0, .42, .95)(t), floor=0); cam(mix((-7.6, -7.2, .55), (-5.2, -8.4, 1.5), ss(t)), (-1.6, .6, .75), 24, None); water(t)
     return st, .2
 @shot
-def p2():                                                                        # под домом: сквозняк и вода уходят, вид между опор
-    light('day'); land(c=(-3, -7, 0), face=-.1, n=5000, bush=False); house(('pier', 'beam', 'floor')); [grow(g, 1) for g in GR_]
-    w = _mat('wind', .3, (.8, .93, 1)); w[2].inputs['Emission Color'].default_value = (.55, .85, 1, 1); w[2].inputs['Emission Strength'].default_value = 1.6; G = Re()
+def p2():                                                                        # сквозняк между опорами, сверху ложится пол
+    light('day'); land(c=(-7, -9, 0), face=-.35, n=5000, bush=False); house(('pier', 'beam', 'floor')); [grow(g, 1) for g in ('pier', 'beam')]
+    w = _mat('wind', .3, (.8, .95, 1)); w[2].inputs['Emission Color'].default_value = (.45, .85, 1, 1); w[2].inputs['Emission Strength'].default_value = 1.4; G = Re()
     def st(t):
         def f():
-            for i in range(9):
-                x = -6.3 + i * 1.5 + .3 * math.sin(i * 5); h = (t * 2.2 + i * .37) % 1.35; P_ = [(x + .10 * math.sin(k * .5 + i), -5.4 + 12 * (h - k * .016), .30 + .10 * math.sin(k * .35 + i * 2)) for k in range(26)]; tube(P_, .017, w[0], 1)
-        G(f); cam(mix((-3.4, -7.0, .42), (-2.2, -6.2, .48), t), (-.6, 3, .55), 22, None); water(t)
-    return st, .3
+            for i in range(16):
+                y = -3.1 + (i * 7 % 16) * .5; h = (t * 1.7 + i * .37) % 1.35; x0 = -13 + 22 * h; P_ = [(x0 - k * .11, y + .10 * math.sin((x0 - k * .11) * .9 + i), .40 + .10 * math.sin((x0 - k * .11) * .7 + i * 2)) for k in range(30)]; tube(P_, .030, w[0], 1)
+        G(f); grow('floor', cont(0, .50, .98)(t)); cam(mix((-9.2, -6.6, 1.35), (-8.0, -7.8, 2.0), ss(t)), (-3.2, 0, .15), 24, None); water(t)
+    return st, .2
 @shot
 def f1():                                                                        # шаг 2: стойки растут
     light('day'); land(c=(-10, -15, 0), face=-.5, bush=False); house(('pier', 'beam', 'floor', 'frame')); [grow(g, 1) for g in ('pier', 'beam', 'floor')]
@@ -100,14 +100,14 @@ def f2():                                                                       
     return st, .3
 @shot
 def c1():                                                                        # шаг 3: доски внахлёст крупно + дождь стекает
-    light('day'); land(c=(-3, -6, 0), n=2500, bush=False); house(('pier', 'beam', 'floor', 'frame', 'sheath', 'siding')); [grow(g, 1) for g in ('pier', 'beam', 'floor', 'frame', 'sheath')]; m = _mat('drop', .02, (.7, .85, .95)); m[2].inputs['Transmission Weight'].default_value = .9; R = random.Random(2)
+    light('day', -170, 48); land(c=(-3, -6, 0), n=2500, bush=False); house(('pier', 'beam', 'floor', 'frame', 'sheath', 'siding')); [grow(g, 1) for g in ('pier', 'beam', 'floor', 'frame', 'sheath')]; m = _mat('drop', .02, (.7, .85, .95)); m[2].inputs['Transmission Weight'].default_value = .9; R = random.Random(2)
     bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=1, location=(0, 0, -9)); d = bpy.context.object.data; d.materials.append(m[0]); D = []
     for i in range(90): o = link(bpy.data.objects.new('d', d)); z = R.uniform(.007, .014); o.scale = (z, z, z * 1.7); D.append((o, R.uniform(-5.2, -1.6), R.random(), R.uniform(.7, 1.3)))
     def st(t):
         grow('siding', .02 + .62 * ss(t, 0, .62)); u = max(0, t - .60) / .40
-        for o, x, q, v in D: z = 4.0 - ((q + u * v * 1.6) % 1) * 2.9; k = ((z - 1.0) % .17) / .17; o.location = (x, -.062 - .018 * (1 - k), z); o.hide_render = u <= 0
+        for o, x, q, v in D: z = 4.0 - ((q + u * v * 1.6) % 1) * 2.9; k = ((z - 1.0) % .17) / .17; o.location = (x, -.062 - .018 * (1 - k), z); o.hide_render = u <= 0 or any(abs(x - h[0]) < h[2] / 2 + .05 and abs(z - h[1]) < h[3] / 2 + .05 for h in holes('f'))
         cam(mix((-6.4, -2.3, 1.5), (-5.3, -2.0, 2.0), ss(t)), (-3.0, 0, 2.15), 26, 5.6); water(t)
-    return st, .15
+    return st, -.25
 @shot
 def r1():                                                                        # шаг 4: кровля и веранда
     light('day'); land(c=(-11, -18, 0), face=-.42); ready(); [grow(g, 0) for g in ('roof', 'porch', 'shut')]
@@ -117,7 +117,7 @@ def r1():                                                                       
 def v1():                                                                        # на веранде: кресло качается, голубой потолок, река
     light('day'); land(c=(7, -6, 0), n=3000, face=1.2); ready(); ch = group(lambda: prop('Rockingchair_01', 0, 0, 1.12, 0, z=0)); ch.location = (7.15, 2.6, 1.02); ch.rotation_euler = (0, 0, -.55); prop('WoodenTable_01', 7.75, 3.9, .52, .3, z=1.02)
     def st(t): ch.rotation_euler = (.10 * math.sin(t * 11), 0, -.55); cam(mix((6.75, -1.9, 2.25), (6.95, -1.3, 2.2), t), (7.3, 6, 2.05), 22, 5.6); water(t)
-    return st, .55
+    return st, 1.0
 def gale(n=1500): m = _mat('rain', .2, (.75, .85, .95)); m[2].inputs['Emission Color'].default_value = (.6, .75, .9, 1); m[2].inputs['Emission Strength'].default_value = .35; return spray(n, ((-14, 14), (-19, -3.4), (0, 13)), .0045, .55, m[0], (9., 2., -21.))
 @shot
 def w1():                                                                        # шторм идёт на дом, ставни хлопают

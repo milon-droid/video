@@ -1,5 +1,5 @@
 """Дом из «Дневника памяти»: каждая деталь отдельно, чтобы собирать по шагам. Подключается из yurta/src/film.py (SHOTS=.../shots.py). Метры, фасад смотрит на -y, пол z=1."""
-BR = dict(pine=(.80, .58, .34), white=(.83, .83, .79), turq=(.018, .34, .36), navy=(.02, .045, .16)); Z1, Z2, ZE, ZR = 1.0, 4.1, 7.0, 10.3; PX, PY = 8.4, 2.6
+BR = dict(pine=(.80, .58, .34), white=(.74, .74, .70), turq=(.018, .34, .36), navy=(.02, .045, .16)); Z1, Z2, ZE, ZR = 1.0, 4.1, 7.0, 10.3; PX, PY = 8.4, 2.6
 def pm(name, img, tint, sc_=.5, bump=.4, rnd=.12, rough=None, gain=1.25):       # снимок дерева/кирпича по мировым координатам + разброс от доски к доске
     m, T, b = _mat(name, rough or .7); N, L = T.nodes, T.links; g = N.new('ShaderNodeNewGeometry'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (sc_,) * 3; L.new(g.outputs['Position'], mp.inputs[0]); oi = N.new('ShaderNodeObjectInfo')
     if not img[0].startswith('red'): cb = N.new('ShaderNodeCombineXYZ'); mu = N.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = 7; L.new(oi.outputs['Random'], mu.inputs[0]); [L.new(mu.outputs[0], cb.inputs[i]) for i in range(3)]; L.new(cb.outputs[0], mp.inputs[1])
@@ -100,7 +100,7 @@ def house(parts=None):
             N_ = int((ZE - Z1) / .17) if w in 'fb' else int((ZR - .3 - Z1) / .17)
             for i in range(N_):
                 z = Z1 + .10 + i * .17; hb = hw(w, z + .08) if w in 'rl' else half
-                for a, b in spans(w, z, .10, hb): P(loc(w, (a + b) / 2, -.045, z), (b - a, .018, .195), 'white', 'siding', min(.97, i / N_ + .015 * R1()), th, .10, dr=(0, 0, 1.0))
+                for a, b in spans(w, z, .10, hb): P(loc(w, (a + b) / 2, -.045, z), (b - a, .024, .195), 'white', 'siding', min(.97, i / N_ + .015 * R1()), th, .15, dr=(0, 0, 1.0))
         if on('trim') and w != 'b':
             for h in holes(w):
                 W_, H2, u = h[2], h[3], R1() * .5
