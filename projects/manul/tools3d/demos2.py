@@ -324,18 +324,73 @@ def beats():
         for q in b: x = q / (N / 20) * 768; d.rectangle((x - 2, 670, x + 2, 930), fill=(226, 220, 60))
         return im
     return raw(f)
-ALL = {k: globals()[k] for k in 'shakify drone vertigo mblur colmap scenedetect inat gbif colormatch rigify face herd springs turing lineart sky erosion tracks rife esrgan beats'.split()}
+# ---------- смешанный формат: фото -> 3D -> интерфейс
+def _frame(reveal=1.):                          # каркас юрты по настоящему порядку: кереге, шанырақ, уық
+    wd = noisy(mat(rough=.6), (.30, .10, .05), (.46, .17, .08), 9, .2); R, Hk, Rs, Hs = 1.55, 1.05, .36, 2.05; O = dict(kerege=[], shanyrak=[], uyk=[])
+    unit = prim('cylinder', wd, True, vertices=8, radius=1, depth=1, location=(0, 0, -99))
+    def rod(k, a, b, r=.014):
+        a, b = Vector(a), Vector(b); o = link(bpy.data.objects.new('rod', unit.data)); o.scale = (r, r, (b - a).length); o.location = (a + b) / 2; o.rotation_euler = (b - a).to_track_quat('Z', 'Y').to_euler(); O[k].append(o); return o
+    n = 44; door = lambda a: abs((a + pi / 2 + pi) % (2 * pi) - pi) < .26
+    for j in range(n):
+        for s in (-1, 1):
+            t = [j / n * 2 * pi + s * q * .50 for q in np.linspace(0, 1, 5)]
+            if any(door(a) for a in t): continue
+            for q in range(4): r = R + s * .012; rod('kerege', (r * math.cos(t[q]), r * math.sin(t[q]), Hk * q / 4), (r * math.cos(t[q + 1]), r * math.sin(t[q + 1]), Hk * (q + 1) / 4))
+    for j in range(56): a = j / 56 * 2 * pi; rod('uyk', (R * math.cos(a), R * math.sin(a), Hk if not door(a) else 1.12), (Rs * math.cos(a), Rs * math.sin(a), Hs), .015)
+    red = mat((.42, .07, .04), .5); prim('torus', red, True, location=(0, 0, Hs + .02), major_radius=Rs, minor_radius=.045); O['shanyrak'].append(bpy.context.object)
+    for k in range(3):
+        for ax in (0, 1):
+            pt = [((-Rs + 2 * Rs * u) if ax == 0 else (k - 1) * .09, (-Rs + 2 * Rs * u) if ax else (k - 1) * .09, Hs + .02 + .17 * math.sin(pi * u)) for u in np.linspace(0, 1, 9)]
+            for a, b in zip(pt[:-1], pt[1:]): rod('shanyrak', a, b, .013)
+    dr = prim('cube', red, size=1, location=(0, -R, .56)); dr.scale = (.80, .06, 1.12); O['door'] = [dr]; return O
+def mix():
+    reset(**STEP); ground(grass=2200, clear=0, R=16); O = _frame(); ph = cv2.imread(L2 + '/arch/2018683808.jpg'); ph = ph[50:-50, 60:-50]; from bpy_extras.object_utils import world_to_camera_view as wc; PH = 30
+    felt = prim('cylinder', noisy(mat(rough=.95), (.66, .60, .50), (.80, .75, .66), 7, .5), True, vertices=64, radius=1.60, depth=1.06, location=(0, 0, .53)); fr = prim('cone', felt.data.materials[0], True, vertices=64, radius1=1.68, radius2=.42, depth=.98, location=(0, 0, 1.55)); base = {o.name: o.location.copy() for k in O for o in O[k]}
+    IN = dict(door=(0, 5), kerege=(2, 16), shanyrak=(14, 22), uyk=(20, 34)); LB = [('шаңырақ', 'круг в центре купола', (0, 0, 2.2), 20, (470, 84)), ('уық', 'жерди купола', (.75, -.65, 1.60), 32, (40, 196)), ('кереге', 'складные решётки', (1.1, -1.12, .55), 12, (452, 760))]
+    def f(i):
+        k = max(i - PH, 0)
+        for n, L in O.items():
+            a, b = IN[n]
+            for j, o in enumerate(L): t = sm(0, 1, (k - a - (b - a - 5) * j / max(len(L), 1)) / 5); o.hide_render = t <= 0; o.location = base[o.name] + Vector((0, 0, (1 - t) * 1.2))
+        felt.hide_render = fr.hide_render = True; a = -1.15 + k / 50 * .75; cam((5.4 * math.cos(a), 5.4 * math.sin(a), 1.75), (0, 0, 1.12), 40)
+    def post(fn, i):
+        W, H = 576, 720; F2 = lambda s, b=600: F_(s, b)
+        if i < PH:
+            z = 1.0 + .16 * i / PH; s = 720 / ph.shape[0] * z; a = cv2.resize(ph, None, fx=s, fy=s, interpolation=cv2.INTER_CUBIC); x = int((a.shape[1] - W) * (.42 + .16 * i / PH)); y = (a.shape[0] - H) // 2; A = a[y:y + H, x:x + W]
+        if i >= PH - 7: B = cv2.resize(cv2.imread(fn), (W, H), interpolation=cv2.INTER_CUBIC)
+        if i < PH - 7: C = A
+        elif i >= PH: C = B
+        else: r = (i - PH + 8) / 8 * 480; yy, xx = np.mgrid[0:H, 0:W]; m = np.clip((r - np.hypot(xx - 300, yy - 380)) / 5, 0, 1)[..., None]; C = (A * (1 - m) + B * m); e = np.exp(-((np.hypot(xx - 300, yy - 380) - r) / 4) ** 2)[..., None]; C = C * (1 - e) + np.array((60, 220, 226)) * e
+        im = Image.fromarray(C.clip(0, 255).astype('u1')[..., ::-1]).convert('RGB').resize((768, 960), Image.LANCZOS); d = ImageDraw.Draw(im, 'RGBA'); Y = (226, 220, 60)
+        if i < PH - 7: t = min(i / 6, 1); d.rectangle((36, 806, 36 + 420 * t, 912), fill=(14, 30, 48, 225)); t > .9 and (d.text((58, 812), 'Казахи у юрты', font=F2(40), fill='white'), d.text((58, 864), 'фото Сергея Борисова, 1911', font=F2(24, 400), fill=(190, 208, 226)))
+        k = i - PH
+        for n, s, P3, t0, (x, y) in LB:
+            t = min(max((k - t0) / 5, 0), 1)
+            if t <= 0: continue
+            q = wc(D.sc, D.sc.camera, Vector(P3)); u, v = q.x * 768, (1 - q.y) * 960; ex, ey = x + 130, y + 88 if y < v else y; d.line((u, v, u + (ex - u) * t, v + (ey - v) * t), fill=Y, width=4); d.ellipse((u - 9, v - 9, u + 9, v + 9), fill=Y)
+            if t > .8: d.rectangle((x, y, x + 268, y + 88), fill=(14, 30, 48, 232)); d.rectangle((x, y, x + 6, y + 88), fill=Y); d.text((x + 22, y + 4), n, font=F2(38), fill='white'); d.text((x + 22, y + 52), s, font=F2(23, 400), fill=(190, 208, 226))
+        return np.array(im.resize((W, H), Image.LANCZOS))[..., ::-1]
+    f.post = post; f.png = 1; f.n = 92; f.skip = PH - 7; return f
+def archive():
+    I = [(cv2.imread(f'{L2}/arch/{n}.jpg')[50:-50, 60:-60], t, c) for n, t, c in (('2018683807', 'Охотник с беркутом', .45), ('2018683809', 'В казахской юрте', .55), ('2018683810', 'Невеста в свадебном наряде', .30), ('2018683806', 'Казах на верблюде', .58))]
+    def f(i):
+        u = i / 72 * len(I); k = min(int(u), len(I) - 1); a, t, c = I[k]; z = 1.02 + .12 * (u - k); s = 960 / a.shape[0] * z; a = cv2.resize(a, None, fx=s, fy=s, interpolation=cv2.INTER_CUBIC); x = int(np.clip(a.shape[1] * c - 384, 0, a.shape[1] - 768)); y = (a.shape[0] - 960) // 2; im = Image.fromarray(a[y:y + 960, x:x + 768, ::-1]); d = ImageDraw.Draw(im, 'RGBA'); w_ = F_(40).getlength(t) + 50; d.rectangle((36, 806, 36 + w_ * min((u - k) * 6, 1), 912), fill=(14, 30, 48, 225))
+        if (u - k) * 6 > .95: d.text((58, 812), t, font=F_(40), fill='white'); d.text((58, 864), '1911 год', font=F_(24, 400), fill=(190, 208, 226))
+        return im
+    f.n = 72; return raw(f)
+ALL = {k: globals()[k] for k in 'shakify drone vertigo mblur colmap scenedetect inat gbif colormatch rigify face herd springs turing lineart sky erosion tracks rife esrgan beats mix archive'.split()}
 if __name__ == '__main__':
     names = list(ALL) if sys.argv[1] == 'all' else sys.argv[1].split(','); T = int(sys.argv[sys.argv.index('--test') + 1]) if '--test' in sys.argv else None
     for n in names:
         try:
             t0 = time.time(); D.rng = globals()['rng']; s = ALL[n](); sc = getattr(D, 'sc', None); d = f'{OUT}/{n}'; os.makedirs(d, exist_ok=True); seq = getattr(s, 'seq', 0)
-            for i in range(N if T is None else T + 1):
+            for i in range(getattr(s, 'n', N) if T is None else T + 1):
                 if T is not None and i != T and not seq: continue
                 fn = f'{d}/{i:03d}.png' if T is None else f'{OUT}/t_{n}.png'; r = s(i)
                 if (T is not None and i != T) or (T is None and os.path.exists(fn)): continue
+                if hasattr(s, 'post') and i < getattr(s, 'skip', 0): cv2.imwrite(fn, s.post(None, i)); continue
                 if hasattr(s, 'raw'): r.resize((384, 480) if 0 else (576, 720), Image.LANCZOS).save(fn); continue
-                D.sc.render.filepath = fn if not hasattr(s, 'post') else f'{L2}/{n}_{i}.exr'; bpy.ops.render.render(write_still=True)
+                D.sc.render.filepath = fn if not hasattr(s, 'post') else f'{L2}/{n}_{i}.' + ('png' if hasattr(s, 'png') else 'exr'); bpy.ops.render.render(write_still=True)
                 if hasattr(s, 'post'): cv2.imwrite(fn, s.post(D.sc.render.filepath, i)); os.remove(D.sc.render.filepath)
             print('OK', n, round(time.time() - t0, 1), flush=True)
         except Exception as e:
