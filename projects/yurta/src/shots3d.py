@@ -142,8 +142,34 @@ def u3():                                         # вид сверху на с�
     def st(t): a = .35 * t; cam((.6 * math.sin(a), -.9 * math.cos(a), 10.4 - 2.6 * ss(t)), (0, 0, 1), 26, roll=a); wind(.1)
     return st, .3
 # --- войлок
+def _morda(O, e, lo, hi, r):                       # короткая шерсть на морде и ногах, живые глаза, тёмный нос
+    from mathutils import Vector as Ve
+    P0, P1, Cl = [], [], []; H_ = [m_ for o in O for m_ in (o.matrix_world @ v.co for v in o.data.vertices) if (m_.y - lo.y) / (hi.y - lo.y) < .16 and (m_.z - lo.z) / (hi.z - lo.z) > .5]
+    a, b = min(H_, key=lambda q: q.z).z, max(H_, key=lambda q: q.z).z; y0 = min(q.y for q in H_); nz = min(H_, key=lambda q: q.y).z
+    for o in O:
+        m = o.matrix_world; N3 = m.to_3x3().inverted().transposed(); me = o.data; F_ = [f for f in me.polygons]; ar = np.array([f.area for f in F_]); cand = []
+        for f, a_ in zip(F_, ar):
+            q = m @ f.center; u = (q.z - lo.z) / (hi.z - lo.z); v = (q.y - lo.y) / (hi.y - lo.y)
+            if u < .40 or (v < .34 and u > .45): cand.append((f, q, u, v, a_))
+        if not cand: continue
+        w = np.array([c[4] for c in cand]); R_ = np.random.RandomState(4); ix = R_.choice(len(cand), 90000, p=w / w.sum())
+        for i in ix:
+            f, q, u, v, _ = cand[i]; vs = [m @ me.vertices[j].co for j in f.vertices[:3]]; s1, s2 = R_.rand(2); k = math.sqrt(s1); q = vs[0] * (1 - k) + vs[1] * k * (1 - s2) + vs[2] * k * s2; n = (N3 @ f.normal).normalized(); dn = Ve((0, .55, -.75)) if u > .45 else Ve((0, 0, -1)); d = (n * .55 + (dn - n * dn.dot(n)) * .9 + Ve(R_.normal(0, .16, 3))).normalized(); no = min(1, math.hypot(q.x, (q.z - .572) * 1.15) / .06 if u > .45 else 1.); L_ = (.013 if u > .45 else .010) * (.35 + .65 * no) * R_.uniform(.7, 1.2); P0.append(q - n * .001); P1.append(q + d * L_); Cl.append((.35 + .65 * no) * R_.uniform(.65, 1.25))
+    h = bpy.data.hair_curves.new('mh'); K = 3; h.add_curves([K] * len(P0)); P0, P1 = np.array(P0), np.array(P1); h.attributes['position'].data.foreach_set('vector', np.stack([P0, (P0 + P1) / 2 + [0, 0, .0006], P1], 1).astype('f4').ravel()); ra = h.attributes.get('radius') or h.attributes.new('radius', 'FLOAT', 'POINT'); ra.data.foreach_set('value', np.tile(np.array([.00075, .0006, .0001], 'f4'), len(P0))); ca = h.attributes.new('tn', 'FLOAT', 'CURVE'); ca.data.foreach_set('value', np.array(Cl, 'f4'))
+    m, T, B_ = mat('mhair', .75); at = T.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'tn'; mx = T.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs[6].default_value = (.018, .010, .006, 1); mx.inputs[7].default_value = (.150, .080, .040, 1); T.links.new(at.outputs['Fac'], mx.inputs[0]); T.links.new(mx.outputs[2], B_.inputs['Base Color']); h.materials.append(m)
+    ho = link(bpy.data.objects.new('mh', h)); ho.parent = e; ho.matrix_parent_inverse = e.matrix_world.inverted(); print('морда', round(a, 3), round(b, 3), round(y0, 3), round(nz, 3), 'x', round(min(q.x for q in H_), 3), round(max(q.x for q in H_), 3))
+    ey, pu = _mat('ovglaz', .06, (.15, .065, .014))[0], _mat('ovzr', .08, (.004, .003, .002))[0]
+    for sx in (-1, 1):
+        for o in O:
+            iv = o.matrix_world.inverted(); q0 = Ve((sx * EYE[0], -3, EYE[1])); ok, l, nn, _ = o.ray_cast(iv @ q0, (iv.to_3x3() @ Ve((0, 1, 0))).normalized())
+            if ok:
+                q = o.matrix_world @ l; n = (o.matrix_world.to_3x3().inverted().transposed() @ nn).normalized(); d = (n * .5 + Ve((sx * .3, -.8, 0))).normalized()
+                for rr_, mm, off, sc in ((.0195, ey, -.005, (1, 1, 1)), (.0108, pu, .0104, (1.25, .55, .62))):
+                    bpy.ops.mesh.primitive_uv_sphere_add(radius=rr_, segments=32, ring_count=20, location=q + d * off); g = C.view_layer.objects.active if hasattr(C, 'view_layer') else bpy.context.object; g.scale = sc; g.rotation_euler = d.to_track_quat('-Y', 'Z').to_euler(); [setattr(f, 'use_smooth', True) for f in g.data.polygons]; g.data.materials.append(mm); g.parent = e; g.matrix_parent_inverse = e.matrix_world.inverted()
+                break
+EYE = (.084, .708)
 def sheep():                                      # овца: тело покрыто завитками шерсти, морда и ноги голые
-    e = glb('sheep', 0, .1, .95, 0); bpy.context.view_layer.update(); O = [o for o in e.children_recursive if o.type == 'MESH']; lo, hi = bb(O); fc = _mat('morda', .8, (.30, .20, .13))[0]; wl = mat('wl', .95, (.62, .52, .38)); w_ = wl[0]; r = random.Random(3); W_ = []
+    e = glb('sheep', 0, .1, .95, 0); bpy.context.view_layer.update(); O = [o for o in e.children_recursive if o.type == 'MESH']; lo, hi = bb(O); fc = _mat('morda', .7, (.060, .032, .018))[0]; wl = mat('wl', .95, (.62, .52, .38)); w_ = wl[0]; r = random.Random(3); W_ = []
     for _ in range(5):                            # завиток: спираль
         k = r.uniform(.8, 1.2); o = tube([((.013 * (1 - q * .10)) * k * math.cos(q * 1.5), (.013 * (1 - q * .10)) * k * math.sin(q * 1.5), .004 + .0042 * q) for q in np.linspace(0, 8, 26)], .0052, w_, 1); C.objects.unlink(o); W_.append(o.data)
     for o in O:
@@ -152,7 +178,7 @@ def sheep():                                      # овца: тело покр�
             f = me.polygons[j]; q = m @ f.center; u = (q.z - lo.z) / (hi.z - lo.z); v = (q.y - lo.y) / (hi.y - lo.y)
             if u < .36 or (v < .30 and u > .50 and not (u > .93 and v > .16)) or r.random() > .30: continue
             t = link(bpy.data.objects.new('zv', r.choice(W_))); t.location = q; t.rotation_euler = (N3 @ f.normal).to_track_quat('Z', 'Y').to_euler(); t.rotation_euler.rotate_axis('Z', r.uniform(0, 6.28)); t.scale = (r.uniform(1.1, 1.9),) * 3; t.parent = e; t.matrix_parent_inverse = e.matrix_world.inverted()
-    for s in (-1, 1): pass
+    _morda(O, e, lo, hi, r)
     print('овца', [tuple(round(x, 2) for x in v) for v in (lo, hi)], len(e.children)); return e
 @shot
 def w1():                                         # овца смотрит в камеру
