@@ -93,7 +93,7 @@ def env(kind, c=(0, -6, 1), look=(0, 0), n=7000, clear=3.3, mt=True, far=30):
 def full(cover=1., dd=True): w, d, g = woods(); dd and door(w, d, g); shanyrak(w); felt(cover)
 def yard():                                       # вещи у дома
     sandyk(-3.3, -1.3, .55, .5, None, 0); prop('wicker_basket_01', -2.75, -2.2, .34, .2); prop('wooden_bucket_01', 1.7, -3.1, .36, 1); prop('metal_jug', 2.05, -3.0, .30, .3); prop('wooden_stool_01', 1.25, -3.35, .36, .7); rocks([(3.9, -2.2, .55), (-4.6, -1.5, .7), (4.6, -.6, .35), (-1.9, -4.4, .2)])
-exec(open(os.path.dirname(os.path.abspath(__file__)) + '/shots3d.py').read())
+exec(open(os.environ.get('SHOTS') or os.path.dirname(os.path.abspath(__file__)) + '/shots3d.py').read())
 r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.samples = A.spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .05; c.use_denoising = True; c.max_bounces = 5; c.diffuse_bounces = 3; c.transparent_max_bounces = 26; c.sample_clamp_indirect = 5; c.caustics_reflective = c.caustics_refractive = False; r.use_persistent_data = True
 r.resolution_x, r.resolution_y, r.resolution_percentage = 720, 1280, A.pct; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; r.image_settings.file_format = 'PNG'; r.image_settings.compression = 15
 step, ex = SH[A.shot](); sc.view_settings.exposure = ex if A.exp is None else A.exp; os.makedirs(A.out, exist_ok=True)
