@@ -42,7 +42,7 @@ function tag(t, a, b, big, small, x, y, px, py) {
 function card(x, y, w, h, t, a, b, f, col = 'rgba(36,17,10,.90)') { const v = vis(t, a, b, .25); if (v <= 0) return; A(v, () => at(x + w / 2, y + h / 2 + 60 * (1 - out((t - a) / .4)), 1, () => { c.translate(-w / 2, -h / 2); rr(0, 0, w, h, 34, col, CR, 5); f(t - a) })) }
 const back_ = (g0, g1) => { const g = c.createLinearGradient(0, 0, 0, HH); g.addColorStop(0, g0); g.addColorStop(1, g1); c.fillStyle = g; c.fillRect(0, 0, W, HH) };
 function orn(y, t, col, s = 1) { for (let i = -1; i < 9; i++) at(i * 150 + (t * 26) % 150, y, s, () => { for (const m of [-1, 1]) { c.save(); c.scale(m, 1); const P = []; for (let q = 0; q <= 26; q++) { const u = q / 26 * 5.4; P.push([34 + (22 - 3.1 * u) * Math.cos(-1.7 + u), -12 + (22 - 3.1 * u) * Math.sin(-1.7 + u)]) } ln([[0, 34], [10, 2], ...P], col, 8); c.restore() } }) }
-const IMG = {}; for (const [k, s] of Object.entries({ f1: '../assets/loc-2018683808.jpg', f2: '../assets/loc-2018683809.jpg', f3: '../assets/loc-2018683807.jpg' })) { IMG[k] = new Image(); IMG[k].src = s }
+const IMG = {}; for (const [k, s] of Object.entries({ f1: '../assets/loc-2018683808.jpg', f2: '../assets/loc-2018683809.jpg', f3: '../assets/loc-2018683807.jpg', pp: 'passport.png' })) { IMG[k] = new Image(); IMG[k].src = s }
 function photo(im, x, y, w, h, cx, cy, z) { const s = Math.max(w / im.width, h / im.height) * z, sw = w / s, sh = h / s, X = cl(cx * im.width - sw / 2, 0, im.width - sw), Y = cl(cy * im.height - sh / 2, 0, im.height - sh); c.drawImage(im, X, Y, sw, sh, x, y, w, h) }
 const S = TL.shot, on = (t, k) => S[k] && t >= S[k][0] && t < S[k][1];
 // ---------- полноэкранные вставки
@@ -65,9 +65,11 @@ function full(t) {
       A(cl(pp), () => { rr(690, y + 28, 316, 150, 24, CR); tx(nm, 848, y + 66, 46, INK, 'center', 500, 280); tx(L('напор ', 'қысым ') + cd, 848, y + 130, 62, k === 's' ? RED : '#9a5b00', 'center', 600, 285) })
     }); tx(L('коэффициент сопротивления', 'кедергі коэффициенті'), 540, 1408, 34, '#d9a87c', 'center', 500)
   }
-  if (on(t, 'G')) {                                  // круг превращается в знак
-    const [a, b] = S.G, q = t - a; back_('#0a6f86', '#06475a'); const p = io(q / 1.1); at(540, 830, 1, () => { const sp = t * .12; for (let i = 0; i < 64; i++) { const g = i / 64 * 6.2832 + sp, r0 = 205, r1 = 205 + 215 * out((q - .5 - (i % 16) * .02) / .7); if (r1 > 206) ln([[r0 * Math.cos(g), r0 * Math.sin(g)], [r1 * Math.cos(g), r1 * Math.sin(g)]], GOLD, 11) } c.save(); c.rotate((1 - p) * 1.4); c.scale(.6 + .4 * p, .6 + .4 * p); IC.sha(GOLD, 4.5); c.restore(); A(cl((q - 1.1) / .3), () => circ(0, 0, 450, null, GOLD, 14, 6.2832 * io((q - 1.1) / .7))) });
-    A(cl((q - 1.3) / .3), () => { tx(L('Шаңырақ на гербе Казахстана', 'Қазақстан елтаңбасындағы шаңырақ'), 540, 1326, 58, CR, 'center', 600, 900); tx(L('упрощённый рисунок', 'жеңілдетілген сурет'), 540, 1392, 34, '#a9dbe6', 'center', 500) })
+  if (on(t, 'G')) {                                  // паспорт (tex/pasport.mjs) -> наезд на шаңырақ в гербе
+    const [a, b] = S.G, q = t - a, u = io((q - 1.15) / 1.1), p = back(q / .45); back_('#7a1f14', '#2b0c08'); orn(210, t, 'rgba(255,241,218,.16)'); orn(1790, -t, 'rgba(255,241,218,.16)');
+    const s = (.66 + .012 * q) * (1 - u) + (1.62 + .03 * q) * u, y = 800; c.save(); c.translate(540, y + (1 - p) * 900); c.rotate(-.06 * (1 - u)); c.scale(s, s); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 60; c.shadowOffsetY = 30; c.drawImage(IMG.pp, -506, -662 - 42 * (1 - u)); c.shadowColor = 'transparent';
+    const k = io((q - 1.9) / .6); if (k > 0) { c.beginPath(); c.arc(0, 15, 84, -1.57, -1.57 + 6.2832 * k); c.strokeStyle = RED; c.lineWidth = 9; c.stroke() } c.restore();
+    A(io((q - 1.5) / .5), () => { const g = c.createLinearGradient(0, 1130, 0, 1420); g.addColorStop(0, 'rgba(43,12,8,0)'); g.addColorStop(1, '#2b0c08'); c.fillStyle = g; c.fillRect(0, 1130, W, 800) }); A(cl((q - 2.0) / .3), () => { rr(110, 1262, 860, 176, 30, 'rgba(36,17,10,.92)', GOLD, 5); tx('ШАҢЫРАҚ', 540, 1318, 76, GOLD, 'center', 700); tx(L('в каждом казахстанском паспорте', 'әр қазақстандықтың паспортында'), 540, 1392, 46, CR, 'center', 500, 800) })
   }
 }
 // ---------- вставки поверх 3D
