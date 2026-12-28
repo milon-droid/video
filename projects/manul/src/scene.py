@@ -239,7 +239,7 @@ cam = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', cam); sc.col
 cam.sensor_fit = 'VERTICAL'; cam.sensor_height = 36; cam.dof.use_dof = True
 
 r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = 720, 1280; r.resolution_percentage = int(100 * A.scale)
-cy = sc.cycles; cy.samples = A.spp; cy.use_adaptive_sampling = False; cy.use_denoising = True; cy.max_bounces = 3; cy.diffuse_bounces = 2; cy.glossy_bounces = 1; cy.transparent_max_bounces = 4
+cy = sc.cycles; cy.samples = A.spp; cy.use_adaptive_sampling = False; cy.use_denoising = True; cy.denoising_prefilter = "FAST"; cy.use_light_tree = False; cy.max_bounces = 2; cy.diffuse_bounces = 1; cy.glossy_bounces = 1; cy.transparent_max_bounces = 4
 cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 3
 sc.cycles_curves.shape = 'RIBBONS'; sc.cycles_curves.subdivisions = 2; r.use_persistent_data = True
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = .25
