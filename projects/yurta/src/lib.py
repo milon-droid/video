@@ -69,7 +69,7 @@ P3 = lambda a, r, z: (r * math.cos(a), r * math.sin(a), z)
 def woods(): return mat('wood', .5, (.30, .055, .025))[0], mat('dark', .6, (.15, .03, .016))[0], mat('gold', .5, (.55, .30, .06))[0]
 _unit = {}
 def rod(a, b, r, m, par=None):
-    if m.name not in _unit: bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=1, depth=1, location=(0, 0, -99)); o = bpy.context.object; o.data.materials.append(m); o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); _unit[m.name] = o.data
+    if m.name not in _unit: bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=1, depth=1, location=(0, 0, -99)); o = bpy.context.object; o.data.materials.append(m); o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); _unit[m.name] = o.data; o.data.use_fake_user = True
     a, b = Vector(a), Vector(b); o = link(bpy.data.objects.new('rod', _unit[m.name])); o.location = (a + b) / 2; o.rotation_euler = (b - a).to_track_quat('Z', 'Y').to_euler(); o.scale = (r, r, (b - a).length); return o
 def adiff(a, c): return abs((a - c + pi) % (2 * pi) - pi)
 def kerege(m, tie, a0=0, a1=2 * pi, n=52):
@@ -78,13 +78,18 @@ def kerege(m, tie, a0=0, a1=2 * pi, n=52):
             t = [j / n * 2 * pi + s * q * .55 for q in np.linspace(0, 1, 6)]
             if any(adiff(a, DOOR) < DW + .02 for a in t) or not all(a0 <= (a - DOOR) % (2 * pi) <= a1 for a in t): continue
             for q in range(5): r = R - .05 + s * .014; rod(P3(t[q], r, Hw * q / 5), P3(t[q + 1], r, Hw * (q + 1) / 5), .017, m)
+def imat(k, rough=.6, bump=.25):                            # узор-картинка (tex/uzory.mjs) с лёгким рельефом
+    m, T, b = mat('uz_' + k, rough); q = T.nodes.new('ShaderNodeTexImage'); q.image = tex(f'{B}/uz_{k}.png', True); T.links.new(q.outputs[0], b.inputs['Base Color']); p = T.nodes.new('ShaderNodeBump'); p.inputs['Strength'].default_value = bump; p.inputs['Distance'].default_value = .004; T.links.new(q.outputs[0], p.inputs['Height']); T.links.new(p.outputs[0], b.inputs['Normal']); return m
+def plate(c, ax, w, h, m, u0=0, u1=1, v0=0, v1=1):           # прямоугольник с узором: центр, направление ширины, вверх — z
+    c, ax = Vector(c), Vector(ax); z = Vector((0, 0, h / 2)); q = ax * w / 2; return mesh('pl', [c - q - z, c + q - z, c + q + z, c - q + z], [(0, 1, 2, 3)], m, False, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
 def door(wood, dark, gold):
     rz = DOOR + pi / 2; u = Vector((math.cos(rz), math.sin(rz), 0)); f = Vector((math.cos(DOOR), math.sin(DOOR), 0)); D0 = f * (R + .02)
     for sx in (-1, 1): box(D0 + u * sx * .50 + Vector((0, 0, .80)), (.10, .20, 1.62), wood, rz)
     box(D0 + Vector((0, 0, 1.60)), (1.16, .24, .13), wood, rz); box(D0 + Vector((0, 0, .06)), (1.12, .24, .12), dark, rz)
     for sx in (-1, 1):
         c = D0 + u * sx * .225 + Vector((0, 0, .82)); box(c, (.44, .06, 1.40), dark, rz)
-        for zz, hh in ((-.40, .46), (.12, .46), (.52, .22)): box(c + f * .035 + Vector((0, 0, zz)), (.34, .03, hh), wood, rz, .02); hh > .3 and tube([c + f * .058 + Vector((0, 0, zz)) + u * (.11 * math.cos(t) * (1 - t / 14)) + Vector((0, 0, .15 * math.sin(t) * (1 - t / 14))) for t in np.linspace(0, 10, 60)], .008, gold)
+        for zz, hh in ((-.40, .46), (.12, .46), (.52, .22)): box(c + f * .035 + Vector((0, 0, zz)), (.34, .03, hh), wood, rz, .02); hh > .3 and plate(c + f * .0535 + Vector((0, 0, zz)), u, .318, .438, imat('door', .45, .5)); hh < .3 and plate(c + f * .0535 + Vector((0, 0, zz)), u, .318, .198, imat('baskur', .5, .5), .21, .79)
+    plate(D0 + f * .1215 + Vector((0, 0, 1.60)), u, 1.13, .11, imat('baskur', .5, .5), 0, 4)
 def shanyrak(m, dz=0, holes=None):
     tube([P3(a, Rt + .02, Ht + .08 + dz) for a in np.linspace(0, 2 * pi, 60)], .058, m)
     for ax in (0, 1):
@@ -101,7 +106,7 @@ def surf(name, prof, a0, a1, m, wob=.02, n=220, seed=0.):
         for j, (r, z) in enumerate(prof): q = noise.noise(Vector((math.cos(a) * 3.2 + seed, math.sin(a) * 3.2, z * 1.5))) + .5 * noise.noise(Vector((a * 11 + seed, z * .8, 5))); wb = wob * min(1, .12 + max(0, r - Rt) / .5); r2 = r + wb * q * 2; V.append((r2 * math.cos(a), r2 * math.sin(a), z + wob * .8 * noise.noise(Vector((a * 6, r * 2, seed))))); UV.append((a * r / 2.6, z / 2.6 + r / 2.6))
     k = len(prof); o = mesh(name, V, [(i * k + j, (i + 1) * k + j, (i + 1) * k + j + 1, i * k + j + 1) for i in range(n) for j in range(k - 1)], m, uv=UV); d = o.modifiers.new('t', 'SOLIDIFY'); d.thickness = .035; d.offset = 1; return o
 def ornmat():
-    m, T, b = mat('orn', .95); q = T.nodes.new('ShaderNodeTexImage'); q.image = tex(f'{B}/orn.png', True); T.links.new(q.outputs[0], b.inputs['Base Color']); return m
+    m, T, b = mat('orn', .95); q = T.nodes.new('ShaderNodeTexImage'); q.image = tex(f'{B}/uz_baskur.png', True); T.links.new(q.outputs[0], b.inputs['Base Color']); return m
 def felt(cover=1., band=True, rope=True):                    # cover — какая часть круга закрыта войлоком
     f1 = fabric('felt', 'wool_boucle', (.66, .56, .42), 9, .7, .5); f2 = fabric('felt2', 'wool_boucle', (.50, .41, .29), 9, .8, .4); rp = mat('rope', .9, (.23, .14, .075))[0]; L = lambda a, b, n: [tuple(np.array(a) + (np.array(b) - np.array(a)) * i / n) for i in range(n + 1)]
     s = DOOR + DW; e = s + (2 * pi - 2 * DW) * cover; surf('wall', L((R + .03, 0), (R, Hw), 26), s, e, f1, .03)
@@ -116,7 +121,7 @@ def felt(cover=1., band=True, rope=True):                    # cover — как�
         n = 260; V, UV = [], []
         for i in range(n + 1):
             a = s + .02 + (2 * pi - 2 * DW - .04) * i / n
-            for j in range(2): V.append(P3(a, R + .165, Hw - .40 + j * .30)); UV.append((i / n * 52, j))
+            for j in range(2): V.append(P3(a, R + .165, Hw - .40 + j * .30)); UV.append((i / n * 21, j))
         mesh('band', V, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n)], ornmat(), uv=UV)
 def bb(os_): P = [o.matrix_world @ Vector(c) for o in os_ if o.type == 'MESH' for c in o.bound_box]; return Vector([min(p[i] for p in P) for i in range(3)]), Vector([max(p[i] for p in P) for i in range(3)])
 def prop(a, x, y, h, rz=0, dz=0, z=None):                   # вещь Poly Haven по высоте h

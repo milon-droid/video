@@ -51,7 +51,7 @@ class Puffs:                                     # пыль от удара
         m = puffmat(col, k); r = random.Random(seed); s.p = []
         for i in range(n): o = mesh('p', [(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [(0, 1, 2, 3)], m, False); o.visible_shadow = False; s.p.append((o, r.uniform(0, 6.28), r.uniform(.5, 1.2), r.uniform(.6, 1.3)))
     def at(s, c, u, size=1., spread=1.):         # u 0..1 жизнь
-        for o, a, v, z in s.p: q = 1 - (1 - u) ** 2; o.hide_render = u <= 0 or u >= 1; o.location = (c[0] + math.cos(a) * v * spread * q, c[1] + math.sin(a) * v * spread * q * .6, c[2] + .10 * size + .35 * size * q * z); k = size * (.25 + .75 * q) * z; o.scale = (k, k, k); o.rotation_euler = CAM[0].rotation_euler; o.color = (1, 1, 1, (1 - u) ** 1.3)
+        for o, a, v, z in s.p: u = min(1, max(0, u)); q = 1 - (1 - u) ** 2; o.hide_render = u <= 0 or u >= 1; o.location = (c[0] + math.cos(a) * v * spread * q, c[1] + math.sin(a) * v * spread * q * .6, c[2] + .10 * size + .35 * size * q * z); k = size * (.25 + .75 * q) * z; o.scale = (k, k, k); o.rotation_euler = CAM[0].rotation_euler; o.color = (1, 1, 1, max(0, 1 - max(0, u)) ** 1.3)
 # ---- окружение
 def mountains(y=900, sc_=1.35, hz=.80, col=(.52, .62, .80), rot=0, zk=1., x0=0):
     a = np.load(f'{B}/khan.npy')[200:1100:5, 100:1200:5]; a = (a - a.min()) / 4500.; h, w = a.shape; V = [((i - w / 2) * 9 * sc_ + x0, y + j * 7 * sc_, -30 + a[j, i] * 330 * sc_ * zk * min(j / 25, 1)) for j in range(h) for i in range(w)]; m, T, b = mat('mt', .9); g = T.nodes.new('ShaderNodeNewGeometry'); s = T.nodes.new('ShaderNodeSeparateXYZ'); T.links.new(g.outputs['Position'], s.inputs[0]); s2 = T.nodes.new('ShaderNodeSeparateXYZ'); T.links.new(g.outputs['Normal'], s2.inputs[0]); n = T.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = .02; n.inputs['Detail'].default_value = 8; T.links.new(g.outputs['Position'], n.inputs['Vector'])
@@ -92,7 +92,7 @@ def env(kind, c=(0, -6, 1), look=(0, 0), n=7000, clear=3.3, mt=True, far=30):
     n and grass2(n, c, look, clear, far=far)
 def full(cover=1., dd=True): w, d, g = woods(); dd and door(w, d, g); shanyrak(w); felt(cover)
 def yard():                                       # вещи у дома
-    prop('treasure_chest', -3.3, -1.3, .55, .5); prop('wicker_basket_01', -2.75, -2.2, .34, .2); prop('wooden_bucket_01', 1.7, -3.1, .36, 1); prop('metal_jug', 2.05, -3.0, .30, .3); prop('wooden_stool_01', 1.25, -3.35, .36, .7); rocks([(3.9, -2.2, .55), (-4.6, -1.5, .7), (4.6, -.6, .35), (-1.9, -4.4, .2)])
+    sandyk(-3.3, -1.3, .55, .5, None, 0); prop('wicker_basket_01', -2.75, -2.2, .34, .2); prop('wooden_bucket_01', 1.7, -3.1, .36, 1); prop('metal_jug', 2.05, -3.0, .30, .3); prop('wooden_stool_01', 1.25, -3.35, .36, .7); rocks([(3.9, -2.2, .55), (-4.6, -1.5, .7), (4.6, -.6, .35), (-1.9, -4.4, .2)])
 exec(open(os.path.dirname(os.path.abspath(__file__)) + '/shots3d.py').read())
 r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.samples = A.spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .05; c.use_denoising = True; c.max_bounces = 5; c.diffuse_bounces = 3; c.transparent_max_bounces = 26; c.sample_clamp_indirect = 5; c.caustics_reflective = c.caustics_refractive = False; r.use_persistent_data = True
 r.resolution_x, r.resolution_y, r.resolution_percentage = 720, 1280, A.pct; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; r.image_settings.file_format = 'PNG'; r.image_settings.compression = 15
