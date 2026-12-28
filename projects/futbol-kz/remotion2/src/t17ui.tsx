@@ -32,3 +32,6 @@ const Awd: React.FC<{a: number; n: string}> = ({a, n}) => { const t = useT(), p 
 /** шкала десяти матчей сверху: сколько уже посмотрели */
 export const Dots: React.FC<{S: [number, string, string][]; end: number}> = ({S, end}) => { const t = useT(), i = S.findIndex(([x], j) => t >= x && t < (S[j + 1]?.[0] ?? end)); if (i < 0) return null; const e = S[i + 1]?.[0] ?? end; return <div style={{position: 'absolute', left: 48, top: 84, width: 984, display: 'flex', gap: 8}}>{S.map(([x], j) => <div key={j} style={{flex: 1, height: 12, borderRadius: 6, background: 'rgba(255,255,255,.32)', overflow: 'hidden', boxShadow: '0 0 6px rgba(0,0,0,.35)'}}><div style={{width: `${j < i ? 100 : j > i ? 0 : clamp((t - x) / (e - x)) * 100}%`, height: 12, background: GO}} /></div>)}</div>; };
 export {H};
+
+/** эмблема смотрит в зеркало */
+export const Mir: React.FC<{n: string; a: number}> = ({n, a}) => {const q = Math.min(1, Math.max(0, a / 0.45)), e = 1 - (1 - q) ** 3; return <><div style={{position: 'absolute', left: 60 - (1 - e) * 300, top: 470}}><Logo n={n} s={400} /></div><div style={{position: 'absolute', left: 536, top: 300, width: 8, height: 760, background: '#ffc83a'}} /><div style={{position: 'absolute', left: 620 + (1 - e) * 300, top: 470, transform: 'scaleX(-1)', opacity: 0.4, filter: 'blur(3px)'}}><Logo n={n} s={400} /></div></>; };

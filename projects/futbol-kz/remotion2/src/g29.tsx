@@ -2,7 +2,7 @@
 import React from 'react';
 import {Tunnel} from './GPu';
 import {Beat, Board, col, Duel, El, GO, H, make, Ring, Slot, grid, v} from './gp';
-import {Aw, Box, Dots, Fin, Fx, Gap, Mt, Row7, Tb} from './t17ui';
+import {Aw, Box, Dots, Fin, Fx, Gap, Mt, Row7, Tb, Mir} from './t17ui';
 import {clamp, UI, useT} from './k';
 type L = {live?: [string, number, number?]; mus?: string; mt?: number};
 type B = [string, El | null, (Beat[2] & L)?];
@@ -143,7 +143,7 @@ const X: B[] = [
   c('Райс *таблицаны* елестетті', 'cry2x', 0.6, 1.9, {y: 0.2}),
   ['Енді *Арсенал* туралы', col('#a90d18', two('НЕ', 200, 520, 'болды?', 760, 340)), {m: 'thru', d: 1.4}],
   ['*7 тур* қатарынан гол жіберіп жүр', (a) => <Row7 a={a} />, {m: 'push', d: 2.4}],
-  ['Артета: «Айнаға *қарауымыз* керек»', v('t-cry2h', 0.1, {y: 0.2}), {m: 'push', d: 1.9}],
+  ['Артета: «Айнаға *қарауымыз* керек»', col('#171a26', (a: number) => <Mir n="ars" a={a} />), {m: 'push', d: 1.9}],
   ['Ситимен арасы *6 ұпай* еді…', (a) => <Gap a={a} />, {m: 'push', d: 2.4}],
   fin('Чемпион *тығырықта*', 'cry', 'ars', [1, 1]),
   // таблица
