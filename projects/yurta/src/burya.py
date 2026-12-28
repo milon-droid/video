@@ -1,27 +1,38 @@
-"""Стена пыльной бури с прозрачностью: python3 burya.py <вывод.png>. Тысячи мягких клубов, свет сбоку сверху."""
-import sys
+"""Объёмная буря: сетка плотности (клубы из растянутого шума), свет считается сквозь пыль. python3 burya.py <папка> <кадр...>
+Каждый кадр — PNG с прозрачностью 1440x640; клубы вскипают вверх и вперёд (time)."""
+import sys, os
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter as gf, zoom
-W, Hh = 2400, 800; rs = np.random.RandomState(5); N = 192
-yy, xx = np.mgrid[-1:1:N * 1j, -1:1:N * 1j]; rr = np.sqrt(xx ** 2 + yy ** 2)
-def noise(seed, o=5): r = np.random.RandomState(seed); n = sum(zoom(r.rand(4 * 2 ** k, 4 * 2 ** k), N / (4 * 2 ** k), order=3)[:N, :N] * .55 ** k for k in range(o)); return (n - n.mean()) / n.std()
-def sprite(s):                                    # один клуб: шар с рваным мягким краем
-    n = noise(s); d = rr + .13 * n; a = np.clip((1 - d) / .55, 0, 1); a = a * a * (3 - 2 * a) * np.clip((1 - rr) / .12, 0, 1); h = np.sqrt(np.clip(1 - np.clip(d, 0, 1) ** 2, 0, 1)) + .055 * n; h = gf(h, 2.2)
-    gy, gx = np.gradient(h, 2 / N); L = (.62 * gx + .85 * gy + .62) / np.sqrt(1 + gx ** 2 + gy ** 2); return a.astype('float32'), np.clip(L * .42 + .40, 0, 1).astype('float32')
-S = [sprite(i) for i in range(14)]; L, A = np.zeros((Hh, W), 'float32'), np.zeros((Hh, W), 'float32')
-t = np.linspace(0, 1, W); prof = .70 + .13 * np.sin(t * 9 + 1) * np.sin(t * 4.1) + .07 * np.sin(t * 23) + .04 * np.sin(t * 51)
-P = []
-for i in range(3800):
-    x = rs.rand(); d = rs.rand(); top = prof[int(x * (W - 1))] * (1.0 - .38 * d); z = top * rs.rand() ** .62; edge = 1 - z / max(top, .01); P.append((d, x, z, (30 + 95 * rs.rand() ** 2.2) * (1.15 - .25 * d) * (.75 + .5 * min(edge * 2, 1)), edge))
-P.sort()
-for d, x, z, r, edge in P:
-    a, l = S[rs.randint(14)]; n = max(int(2 * r), 8)
-    if rs.rand() < .5: a, l = a, l
-    k = n / N; a, l = zoom(a, k, order=1), zoom(l, k, order=1); n = a.shape[0]; X, Y = int(x * W - n / 2), int((1 - z) * Hh - n / 2); x0, y0, x1, y1 = max(X, 0), max(Y, 0), min(X + n, W), min(Y + n, Hh)
-    if x1 <= x0 or y1 <= y0: continue
-    a, l = a[y0 - Y:y1 - Y, x0 - X:x1 - X] * (.50 + .2 * d), l[y0 - Y:y1 - Y, x0 - X:x1 - X]; v = l * (.42 + .62 * np.exp(-edge * 2.6)) + .10 * (1 - d)
-    q = (slice(y0, y1), slice(x0, x1)); L[q] = L[q] * (1 - a) + v * a; A[q] = A[q] + a * (1 - A[q])
-L = L / np.maximum(A, .02); y = np.linspace(1, 0, Hh)[:, None]; g = np.clip(1 - y / .22, 0, 1) ** 1.4 * .8; L = L * (1 - g) + .60 * g; A = np.maximum(A, np.clip(1 - y / .10, 0, 1))
-L = np.clip((L - .12) / .78, 0, 1)[..., None]; lo, mi, hi = np.array([.20, .115, .07]), np.array([.58, .37, .225]), np.array([.97, .77, .56]); C = np.where(L < .5, lo + (mi - lo) * L * 2, mi + (hi - mi) * (L * 2 - 1))
-Image.fromarray((np.dstack([C, np.clip(A, 0, 1)]) * 255).astype('uint8')).save(sys.argv[1])
+from scipy.ndimage import map_coordinates, zoom, gaussian_filter
+N = 128
+def worley(n, seed):                              # тайловый шум-ячейки 128^3: 1 - расстояние до ближайшей точки
+    r = np.random.RandomState(seed); p = r.rand(n, n, n, 3); g = (np.arange(N) + .5) / N * n; o = np.full((N, N, N), 9., 'f4'); I = np.floor(g).astype(int)
+    X, Y, Z = np.meshgrid(g, g, g, indexing='ij'); a, b, c = np.meshgrid(I, I, I, indexing='ij')
+    for i in (-1, 0, 1):
+        for j in (-1, 0, 1):
+            for k in (-1, 0, 1): q = p[(a + i) % n, (b + j) % n, (c + k) % n]; o = np.minimum(o, (a + i + q[..., 0] - X) ** 2 + (b + j + q[..., 1] - Y) ** 2 + (c + k + q[..., 2] - Z) ** 2)
+    return (1 - np.sqrt(o)).astype('f4')
+def noises(f='/tmp/burya_noise.npy'):
+    if not os.path.exists(f): a = worley(4, 1) * .62 + worley(8, 2) * .26 + worley(16, 3) * .12; b = worley(12, 4) * .6 + worley(24, 5) * .4; np.save(f, np.stack([a, b]))
+    return np.load(f)
+NX, NY, NZ = 900, 90, 400                         # ширина, глубина, высота
+def samp(v, x, y, z): return map_coordinates(v, [np.mod(x, 1) * N, np.mod(y, 1) * N, np.mod(z, 1) * N], order=1, mode='grid-wrap').astype('f4')
+def frame(t):
+    A, B = noises(); x = np.linspace(0, 2.25, NX, dtype='f4')[:, None, None]; y = np.linspace(0, .42, NY, dtype='f4')[None, :, None]; z = np.linspace(0, 1, NZ, dtype='f4')[None, None, :]; sh = (NX, NY, NZ)
+    zb, xb, yb = np.broadcast_to(z, sh), np.broadcast_to(x, sh), np.broadcast_to(y, sh)
+    big = samp(A, xb * .42 + .13, yb * .5 + t * .010, zb * .36 - t * .012); mid = samp(A, xb * 1.35, yb * 1.35 + t * .03, zb * 1.35 - t * .035); det = samp(B, xb * 2.6 + .4 * mid, yb * 2.6, zb * 2.6 - t * .07)
+    ed = .70 + .16 * np.sin(xb * 2.6 + .8) + .07 * np.sin(xb * 6.1 + 2) + .52 * (big - .42)          # высота фронта
+    front = .16 + .20 * zb + .30 * (.45 - big)                                                       # верх отстаёт
+    e = np.minimum((ed - zb) * 2.1, (yb - front) * 3.0); d = e + .62 * (mid - .52) + .20 * (det - .5); d = np.clip(d * 9, 0, 1)
+    k = 21. / NZ; s = d * k
+    up = np.cumsum(s[:, :, ::-1], 2)[:, :, ::-1] - s                                                  # свет сверху-слева-спереди: сдвиг и сумма
+    sd = np.zeros_like(s); acc = np.zeros((NX, NZ), 'f4')
+    for j in range(NY): sd[:, j] = acc; acc = np.roll(np.roll(acc + s[:, j], 2, 0), -1, 1)
+    lx = np.cumsum(s, 0) - s; L = np.exp(-(.55 * up + .75 * sd) * 1.0) * .85 + .30 * np.exp(-(.55 * up + .75 * sd) * .22); amb = np.exp(-up * .10) * .5 + .12
+    T = np.exp(-np.cumsum(s, 1) * 2.4); Tp = np.concatenate([np.ones((NX, 1, NZ), 'f4'), T[:, :-1]], 1); w = Tp - T; a = w.sum(1); LL, AA = (w * L).sum(1), (w * amb).sum(1)
+    h = np.linspace(0, 1, NZ)[None, :]; sun, sky = np.array([1.12, .78, .50]), np.array([.36, .26, .20]); c = LL[..., None] * sun * .95 + AA[..., None] * sky * 1.05; g = np.clip(1 - h / .16, 0, 1)[..., None] ** 1.5 * .7; c = c / np.maximum(a, .02)[..., None]; c = c * (1 - g) + np.array([.55, .36, .22]) * g; a = np.maximum(a, np.clip(1 - h / .07, 0, 1))
+    im = np.dstack([np.clip(c, 0, 1.4) / 1.4, a]).transpose(1, 0, 2)[::-1]; im[..., :3] = np.clip(im[..., :3] * 1.25, 0, 1) ** .8
+    return Image.fromarray((np.clip(im, 0, 1) * 255).astype('uint8')).resize((1440, 640), Image.BICUBIC)
+if __name__ == '__main__':
+    o = sys.argv[1]; os.makedirs(o, exist_ok=True)
+    for n in sys.argv[2:]: frame(float(n) * .4).save(f'{o}/{int(n):03d}.png')
