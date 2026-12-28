@@ -90,3 +90,9 @@
 - Движок `remotion2/src/gp.tsx` (`make(beats)`, `Board`, `v()`, `col/two`, `Tunnel`, `slot`), серии `g19.tsx`…`g26.tsx`. Последние: g24 LR RF ML CA, g25 YM RE BP, g26 RU, g27 TB NB, g28 MV CZ.
 - Сборка: `gN.tsx` → `Root.tsx` (компонент + `DUR`) → `gpcue.sh gN ID музыка` → `norm.sh ID` → `scripts/sheet.mjs` → `build-video.sh ID` → лента готового mp4.
 - Чёткие кадры: полные матчи 1080p на archive.org. `export S=<папка>`; `tools-n/arc-search.py 'title:(…)'` → адрес в `u3.txt` (образец `tools-n/matchi-1080.txt`) → `fr.sh K 1500 5400` (кадры, понять сдвиг часов) → `seg.sh K имя старт длит` (кусок до 100 с + лист) → `c1080.sh имя клип старт длит центр0 центр1`.
+
+## T17 «17-тур» (28.12.2026) — обзор всех 10 матчей, 4:31
+- `remotion2/src/g29.tsx` (сценарий, `CUE`), `t17ui.tsx` (карточка матча `Mt`, итог `Fin`, таблица `Tb` со сдвигом строк, расписание `Fx`, шкала `Dots`). Для следующего тура: скопировать g29, заменить `TBL`/`OLD`, расписание, клипы.
+- Звук: `t17cue.sh <папка wav>` → `z/mixt17.py` (музыка частями по полю `mus`, живой звук голов по полю `live`) → `norm.sh T17` и `norm.sh T17-nomusic`.
+- Клипы `public/z/t-*.mp4` не в git; рецепт — `t17tools/cuts*.txt` + `cut.py` (доля ширины по секундам), лист для ведения мяча — `w2.sh`, `pack2.py`.
+- Раскадровка 16 стилей: `styles17/T17-stil-1.jpg`, `-2.jpg` (исходник `gen.py`).

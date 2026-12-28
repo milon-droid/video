@@ -1,0 +1,9 @@
+cry2g cry2 33 4.5 w 0:.36,1:.45,2:.42
+cry2c cry2 42.3 3.4 c .52
+cry2r cry2 78 5.6 c 0:.5,2:.6,4:.58
+cry2x cry2 86 5 c .62
+cry2h cry2 51.8 2 c .4
+cry2f cry2 24 3.6 c .48
+cry2e cry2 46.3 3.6 c 0:.55,2:.45
+cry2d cry2 92 6 c 0:.5,4:.6
+cry2z cry2 0 3 c 0:.35,2:.5
