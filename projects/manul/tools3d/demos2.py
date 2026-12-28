@@ -251,7 +251,7 @@ def lineart():                                  # Freestyle/контур по к
         while s.seek_subimage(q, 0):
             sp_ = s.spec(); A = s.read_image(q, 0, 0, sp_.nchannels, 'float'); ch.update({f"{sp_.getattribute('name')}.{c}": A[..., k] for k, c in enumerate(sp_.channelnames)}); q += 1
         s.close(); i or print(list(ch), flush=True); k = lambda n: next(v for c, v in ch.items() if n in c); nm = np.stack([k('Normal.X'), k('Normal.Y'), k('Normal.Z')], -1); z = np.minimum(k('Depth'), 60); im = np.stack([k('Combined.R'), k('Combined.G'), k('Combined.B')], -1)
-        ed = sum(np.abs(nm - np.roll(nm, 1, a)).sum(-1) for a in (0, 1)) * .55 + sum(np.abs(np.log(z + 1e-3) - np.roll(np.log(z + 1e-3), 1, a)) for a in (0, 1)) * 5; ed = np.clip(ed - .30, 0, 1); q = (i // 2) % 2 * 2; warp = lambda a, m: cv2.remap(a.astype('f4'), X + wob[q] * m, Y + wob[q + 1] * m, 1); ed = np.maximum(warp(ed, 1), warp(ed, -.8) * .6); Lu = warp(im.mean(-1), 1.); ha = ((np.sin((X + Y) * 1.0 + wob[q]) > .1) & (Lu < .42)) * .55 + ((np.sin((X - Y) * 1.1) > .3) & (Lu < .20)) * .45
+        ed = sum(np.abs(nm - np.roll(nm, 1, a)).sum(-1) for a in (0, 1)) * .55 + sum(np.abs(np.log(z + 1e-3) - np.roll(np.log(z + 1e-3), 1, a)) for a in (0, 1)) * 5; ed = np.clip(ed - .30, 0, 1); ed[:3] = ed[-3:] = 0; ed[:, :3] = ed[:, -3:] = 0; q = (i // 2) % 2 * 2; warp = lambda a, m: cv2.remap(a.astype('f4'), X + wob[q] * m, Y + wob[q + 1] * m, 1, borderMode=cv2.BORDER_REPLICATE); ed = np.maximum(warp(ed, 1), warp(ed, -.8) * .6); Lu = warp(im.mean(-1), 1.); ha = ((np.sin((X + Y) * 1.0 + wob[q]) > .1) & (Lu < .42)) * .55 + ((np.sin((X - Y) * 1.1) > .3) & (Lu < .20)) * .45
         ink = np.clip(ed + ha, 0, 1) * np.clip(1 - .25 * pap, 0, 1); rv = np.clip((X + Y * .3 + 60 - (i / 15) * 620) / -60, 0, 1); k = ink * rv; base = np.array((232, 240, 244)) / 255. + pap[..., None] * .015; col = base * (1 - k[..., None]) + np.array((.20, .14, .12)) * k[..., None]; return (np.clip(col, 0, 1) * 255).astype('u1')
     f.post = post; return f
 # ---------- мир
@@ -298,7 +298,7 @@ def rife():
     for k in range(s0, s0 + N, 4):
         for a, b, c in ((k, k + 4, k + 2), (k, k + 2, k + 1), (k + 2, k + 4, k + 3)):
             p = lambda x: f'{P}/render/calm/{x:04d}.png' if (x - s0) % 4 == 0 else f'{t}/{x}.png'
-            if not os.path.exists(f'{t}/{c}.png'): subprocess.run(['./rife-ncnn-vulkan', '-0', p(a), '-1', p(b), '-o', f'{t}/{c}.png', '-g', '-1', '-m', 'rife-v4.6'], cwd=ex, capture_output=True)
+            if not os.path.exists(f'{t}/{c}.png'): subprocess.run(['./rife-ncnn-vulkan', '-0', p(a), '-1', p(b), '-o', f'{t}/{c}.png', '-g', '0', '-m', 'rife-v4.6'], cwd=ex, capture_output=True)
     def f(i):
         k = s0 + i; b = s0 + i // 4 * 4; A = F(b); B = F(k) if b == k else cv2.imread(f'{t}/{k}.png'); q = lambda a: cv2.resize(a[320:320 + 960, 168:168 + 384], (384, 960)); im = Image.fromarray(np.hstack([q(A), q(B)])[..., ::-1]); d = ImageDraw.Draw(im); d.rectangle((381, 0, 387, 960), fill='white')
         for x, s in ((20, 'каждый 4-й кадр'), (404, 'остальные дорисованы')): d.text((x, 20), s, font=F_(32), fill='white', stroke_width=3, stroke_fill='black')
