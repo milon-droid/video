@@ -5,3 +5,4 @@
 - Звук: `src/audio.py ru`. Сборка: `src/montaj.py ru <папка кадров>`, потом интерфейс поверх и `tools/master.py`.
 - Голос: образец `assets/vo/ref/n.wav` (не общий `assets/voices/qwen-ref`).
 - Музыка (`assets/mus`, не в git): incompetech.com, «Suonatore di Liuto» и «Drums of the Deep», Kevin MacLeod, CC BY 4.0 — в подпись.
+- ЖДЁТ ПРАВКИ АВТОРА: начальные интерфейсы (план a1) слабее 3D; до его правок не трогать (28.12).
