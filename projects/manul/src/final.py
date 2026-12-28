@@ -25,6 +25,6 @@ def put(im, t):
     return im
 if __name__ == '__main__':
     N = round(TOTAL * FPS); o = sys.argv[1]
-    p = subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r {FPS} -i - -i {P}/render/mix.wav -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:v libx264 -crf 15 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -shortest {o}'.split(), stdin=subprocess.PIPE)
-    for n in range(N): p.stdin.write(put(grade(cv2.imread(f'{P}/render/frames/{n:04d}.png'), n), n / FPS).tobytes())
+    p = subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r {FPS} -i - -i {P}/render/mix.wav -af loudnorm=I=-14:TP=-1.5:LRA=11,volume=1.3dB,alimiter=limit=0.84:level=false -ar 48000 -c:v libx264 -crf 19 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -shortest {o}'.split(), stdin=subprocess.PIPE)
+    for n in range(N): p.stdin.write(put(grade(cv2.imread(f'{P}/render/{'calm' if os.path.isdir(P + '/render/calm') else 'frames'}/{n:04d}.png'), n), n / FPS).tobytes())
     p.stdin.close(); p.wait()
