@@ -69,3 +69,4 @@
 - Замена: Starlink Mobile у Beeline (28.09.2026, Android, вне покрытия), Bitchat (BISI: ~100 м, заявлено 300).
 - Фото: `render/art15/f-*.jpg` (NASA iss066e117997; Rogers — SimonP CC BY-SA 3.0); Актобе 8.01 и акимат 10.01 (CC BY-SA 4.0), Тонга NZDF (CC BY 4.0) — сервер Commons 28.12 отвечал 429, докачать позже.
 - Предложено: два выпуска (№2 «Интернет пропал во всём мире»).
+- Страница предложений создана 28.12: https://claude.ai/artifact/UFJtjqvjKF9qLAb2rLFnAd (slug dca62ed6-caf0-4aa4-8764-96945ef6bdc2, версия 1798446192-a2e2). Ждём выбора кадров и ответа про два выпуска.
