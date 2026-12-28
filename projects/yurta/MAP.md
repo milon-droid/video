@@ -6,3 +6,4 @@
 - Голос: образец `assets/vo/ref/n.wav` (не общий `assets/voices/qwen-ref`).
 - Музыка (`assets/mus`, не в git): incompetech.com, «Suonatore di Liuto» и «Drums of the Deep», Kevin MacLeod, CC BY 4.0 — в подпись.
 - ЖДЁТ ПРАВКИ АВТОРА: начальные интерфейсы (план a1) слабее 3D; до его правок не трогать (28.12).
+- `src/chast.py` — показать готовые планы подряд с интерфейсом и звуком, не дожидаясь остальных.
