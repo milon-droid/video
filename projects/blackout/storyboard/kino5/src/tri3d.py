@@ -51,7 +51,7 @@ def kabel():
         a = R.random() * 6.28; q = .062 * math.sqrt(R.random()); s0 = K(cut - .006); d = Vector((1, R.gauss(0, .55) - .25, R.gauss(.1, .6))).normalized(); p = Vector(s0) + Vector((0, math.cos(a) * q, math.sin(a) * q)); P = [tuple(p)]
         for j in range(12): d = (d + Vector((R.gauss(0, .16), R.gauss(0, .16), R.gauss(-.03, .16)))).normalized(); p = p + d * R.uniform(.012, .021); P.append(tuple(p))
         c = COL[i % 5]; m = bpy.data.materials.get(f'fb{i % 5}') or flat(f'fb{i % 5}', c, .3, 0, 4.); tube(P, .0032, m, 6, 'fib'); FB.append(m); e = orb(P[-1], .0050, c, 34)
-    CEL = tube([K(cut - .05 + u / 30 * .12) for u in range(31)], .1055, jk.m, 40, 'cel', .05); FO += [o for o in bpy.data.objects if o.name.startswith('cop')]
+    CEL = tube([K(cut - .05 + u / 30 * .12) for u in range(31)], .1055, jk.m, 40, 'cel', .05); FO += [o for o in bpy.data.objects if o.name.startswith(('cop', 'fib', 'orb'))]
     glow_ = lamp('POINT', K(cut + .01), None, 1.6, (.35, .8, 1), .05)
     st = M('steel'); gg = st.n('ShaderNodeTexCoord').outputs['Object']; a1 = st.n('ShaderNodeTexNoise', {'Vector': gg, 'Scale': 9., 'Detail': 9., 'Roughness': .68}).outputs[0]; a2 = st.n('ShaderNodeTexNoise', {'Vector': gg, 'Scale': 70., 'Detail': 4.}).outputs[0]; st.set(Base_Color=st.mix(st.ramp(a1, .52, .64), (.42, .46, .52, 1), (.20, .085, .035, 1)), Metallic=.6, Roughness=.38, Normal=st.n('ShaderNodeBump', {'Height': st.mix(.5, a1, a2), 'Strength': .35, 'Distance': .004}).outputs[0]); st = st.m; e = bpy.data.objects.new('lop', None); link(e); n = 26; v = []; f = []
     for j in range(n):
