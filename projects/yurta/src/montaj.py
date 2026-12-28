@@ -13,7 +13,10 @@ for k, (a, b) in S.items():
         os.makedirs(d, exist_ok=True); os.makedirs(e, exist_ok=True)
         for i, x in enumerate(f): q = f'{d}/{i:05d}.png'; os.path.exists(q) or X('ffmpeg', '-y', '-i', f'{R}/{k}/{x}', '-pix_fmt', 'rgb24', q)   # RIFE падает на прозрачном слое
         X(f'{RF}/rife-ncnn-vulkan', '-g', 0, '-i', d, '-o', e, '-m', f'{RF}/rife-v4.6', '-n', len(f) * 3 * st, '-f', '%05d.png') if k in RIFE else X('python3', f'{H}/plavno.py', d, e, 3 * st)
-    rate = 30 * (m / N) if LG != 'ru' else 30; vf = 'scale=720:1280:flags=lanczos,unsharp=5:5:0.45:5:5:0,eq=contrast=1.04:saturation=1.08'
+    rate = 30
+    if LG != 'ru' and abs(m - N) > 2:                          # другой язык — другая длина: пересчитываем кадры, а не дублируем
+        z = f'{R}/v/{LG}_{k}'; subprocess.run(['rm', '-rf', z]); q = f'{R}/v/{LG}_{k}_in'; os.makedirs(q, exist_ok=True); [os.path.exists(f'{q}/{i:05d}.png') or os.symlink(f'{e}/{i:05d}.png', f'{q}/{i:05d}.png') for i in range(1, m + 1)]; X('python3', f'{H}/plavno.py', q, z, f'n={N}'); e = z
+    vf = 'scale=720:1280:flags=lanczos,unsharp=5:5:0.45:5:5:0,eq=contrast=1.04:saturation=1.08'
     if k == 'a3': vf += ',reverse,setpts=PTS-STARTPTS'
     X('ffmpeg', '-y', '-framerate', rate, '-i', f'{e}/%05d.png', '-vf', vf + ',fps=30,tpad=stop_mode=clone:stop_duration=2', '-frames:v', N, '-r', 30, '-c:v', 'libx264', '-crf', 13, '-preset', 'medium', '-pix_fmt', 'yuv420p', o)
 if not ONLY: open(f'{R}/v/{LG}.txt', 'w').write(''.join(f"file '{p}'\n" for p in parts)); X('ffmpeg', '-y', '-f', 'concat', '-safe', 0, '-i', f'{R}/v/{LG}.txt', '-c', 'copy', f'{R}/v/{LG}_base.mp4'); print('основа готова')
