@@ -8,7 +8,9 @@ def load(f, ss=0, d=None, sp=1.):
     f = f if os.path.exists(f) else (RT + '/' + f if os.path.exists(RT + '/' + f) else RT + '/assets/sfx-library/' + f); a = ['ffmpeg', '-v', 'error', '-ss', str(ss)] + (['-t', str(d)] if d else []) + ['-i', f, '-af', f'asetrate=48000*{sp},aresample=48000' if sp != 1 else 'anull', '-ar', str(SR), '-ac', '2', '-f', 'f32le', '-']
     if sp != 1: a[a.index('-af') + 1] = f'aresample=48000,asetrate={int(48000 * sp)},aresample=48000'
     return np.frombuffer(subprocess.run(a, capture_output=True, check=True).stdout, 'f4').reshape(-1, 2).copy()
-def lufs(x): e = np.sqrt((x ** 2).mean(1)); w = SR // 20; m = e[:len(e) // w * w].reshape(-1, w).max(1); return max(np.percentile(m, 90), 1e-5)
+def lufs(x):
+    if len(x) < SR // 10: return max(float(np.abs(x).max()) * .7, 1e-5)
+    e = np.sqrt((x ** 2).mean(1)); w = SR // 20; m = e[:len(e) // w * w].reshape(-1, w).max(1); return max(np.percentile(m, 90), 1e-5)
 fx, mu, vo = [np.zeros((N, 2), 'f4') for _ in range(3)]
 def put(bus, x, t, g=1.):
     i = int(t * SR); j = max(-i, 0); i = max(i, 0); n = min(len(x) - j, N - i)
