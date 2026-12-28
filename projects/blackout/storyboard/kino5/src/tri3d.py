@@ -51,7 +51,7 @@ def kabel():
         a = R.random() * 6.28; q = .062 * math.sqrt(R.random()); s0 = K(cut - .006); d = Vector((1, R.gauss(0, .55) - .25, R.gauss(.1, .6))).normalized(); p = Vector(s0) + Vector((0, math.cos(a) * q, math.sin(a) * q)); P = [tuple(p)]
         for j in range(12): d = (d + Vector((R.gauss(0, .16), R.gauss(0, .16), R.gauss(-.03, .16)))).normalized(); p = p + d * R.uniform(.012, .021); P.append(tuple(p))
         c = COL[i % 5]; m = bpy.data.materials.get(f'fb{i % 5}') or flat(f'fb{i % 5}', c, .3, 0, 4.); tube(P, .0032, m, 6, 'fib'); FB.append(m); e = orb(P[-1], .0050, c, 34)
-    CEL = tube([K(cut - .05 + u / 30 * .12) for u in range(31)], .1055, jk.m, 40, 'cel', .05); FO += [o for o in bpy.data.objects if o.name.startswith(('cop', 'fib', 'orb'))]
+    CEL = tube([K(cut - .05 + u / 30 * .12) for u in range(31)], .1055, jk.m, 40, 'cel', .05); FO += [o for o in bpy.data.objects if o.name.startswith(('cop', 'fib', 'orb', 'Sphere'))]
     glow_ = lamp('POINT', K(cut + .01), None, 1.6, (.35, .8, 1), .05)
     st = M('steel'); gg = st.n('ShaderNodeTexCoord').outputs['Object']; a1 = st.n('ShaderNodeTexNoise', {'Vector': gg, 'Scale': 9., 'Detail': 9., 'Roughness': .68}).outputs[0]; a2 = st.n('ShaderNodeTexNoise', {'Vector': gg, 'Scale': 70., 'Detail': 4.}).outputs[0]; st.set(Base_Color=st.mix(st.ramp(a1, .52, .64), (.42, .46, .52, 1), (.20, .085, .035, 1)), Metallic=.6, Roughness=.38, Normal=st.n('ShaderNodeBump', {'Height': st.mix(.5, a1, a2), 'Strength': .35, 'Distance': .004}).outputs[0]); st = st.m; e = bpy.data.objects.new('lop', None); link(e); n = 26; v = []; f = []
     for j in range(n):
@@ -63,12 +63,14 @@ def kabel():
     FLY = []
     for i in range(46): o = put(R.choice(CL), 0, 0, 0, 0, .010 + .03 * R.random() ** 2); FLY.append((o, R.uniform(-1, 1), R.uniform(-.9, .1), R.uniform(.5, 2.2), R.random() * 6, R.uniform(-.1, .1)))
     sky('the_sky_is_on_fire', .55, 1.9, (1, .92, .85)); lamp('SPOT', (.7, 3.2, 2.6), (.05, .3, -.5), 900, (1, .62, .32), .12, 40, .6); lamp('AREA', (-1.6, -1.8, .4), (0, .2, -.6), 16, (.40, .60, 1), 1.6); lamp('AREA', (1.4, -.9, -1.3), (.1, .2, -.5), 5, (.3, .75, 1), .8); lamp('SPOT', (-.9, -1.5, .75), (.13, .0, -.25), 95, (.75, .86, 1), .15, 34, .7); lamp('AREA', (.2, -1.6, -.2), (.1, .3, -.6), 9, (1, .72, .5), 1.2); fog(.045, (-1.7, 1.7, -.9, 1.7, -1.1, 1.9), .6, (1, .86, .72)); 
+    BC = {}
     def kadr(k):
         u = k / 35; hit = 9; s = k / hit; z = (.30 * (1 - sm(s)) - .505) if k <= hit else -.505 + .012 * math.exp(-(k - hit) / 2) * math.sin((k - hit) * 2.4); e.location = (.13, .0, z); e.rotation_euler = (-.16, .10 * (1 - sm(s)), .12); CEL.hide_render = k >= hit; [setattr(o, 'hide_render', k < hit) for o in FO]; t = max(0, (k - hit) / 15); fl = 1 if k < hit else max(.0, math.exp(-t * 2.6) * (.45 + .55 * (math.sin(k * 2.9) > -.1)))
         for m in FB + [bpy.data.materials[x.name] for x in bpy.data.materials if x.name.startswith('orb')]:
             for nd in m.node_tree.nodes:
-                if nd.type == 'BSDF_PRINCIPLED': nd.inputs['Emission Strength'].default_value = (4 if m.name.startswith('fb') else 14) * (.04 + .96 * fl)
-                if nd.type == 'EMISSION': nd.inputs[1].default_value = 14 * (.04 + .96 * fl)
+                if nd.type == 'BSDF_PRINCIPLED': q0 = BC.setdefault(m.name, tuple(nd.inputs['Base Color'].default_value)); nd.inputs['Base Color'].default_value = (*[v * (.10 + .9 * fl) for v in q0[:3]], 1)
+                if nd.type == 'BSDF_PRINCIPLED': nd.inputs['Emission Strength'].default_value = (4 if m.name.startswith('fb') else 14) * (.004 + .996 * fl)
+                if nd.type == 'EMISSION': nd.inputs[1].default_value = 14 * (.004 + .996 * fl)
         glow_.data.energy = (k >= hit) * 1.6 * (.05 + fl) + (26 if k in (hit, hit + 1) else 0)
         for o, vx, vy, vz, a, y0 in FLY: o.location = (.13 + vx * t * .8, y0 + vy * t * .6, -.50 + vz * t - 2.4 * t * t) if k >= hit else (0, 5, -5); o.rotation_euler = (a + t * 7, a * 2 + t * 5, 0)
         sh = .014 * math.exp(-max(0, k - hit) / 3) * (k >= hit); cam((-.30 + .26 * u + sh * math.sin(k * 5), -1.42 + .22 * u, -.80 + .05 * u + sh * math.cos(k * 7)), (.10, .15, -.34 - .06 * u), 40, (.08, -.02, -.56), 2.2, -.05 + .05 * u)
