@@ -208,7 +208,7 @@ def springs():
         if key not in st or not soft: st[key] = (rest.copy(), rest.copy()); return rest
         p, q = st[key]
         for _ in range(6):
-            k = np.linspace(.42, .055, n)[:, None]; nw = p + (p - q) * .90 + (rest - p) * k * .22 + np.array((0, 0, -.0006)); q = p; p = nw; p[0] = root
+            k = np.linspace(.42, .055, n)[:, None]; nw = p + (p - q) * .90 + (rest - p) * k * .11 + np.array((0, 0, -.0007)); q = p; p = nw; p[0] = root
             for _ in range(8):
                 d = p[1:] - p[:-1]; l = np.linalg.norm(d, axis=1)[:, None]; e = d * (1 - L / (n - 1) / l) * .5; p[1:] -= e; p[1:-1] += e[1:]; p[0] = root
         st[key] = (p, q); return p
