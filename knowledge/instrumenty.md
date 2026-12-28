@@ -27,3 +27,8 @@ Rhubarb, Mantaflow, Kokoro, Flubber, Culori, Simplex Noise, postprocessing, thre
 
 ## Не отмечено автором
 MediaPipe (движение с видео): без слова автора не ставить.
+
+## 3D-ролики (Blender): выбор автора 28.12, берём всё (19)
+Код примеров: `projects/manul/tools3d/demos.py` (имя функции в скобках).
+Geometry Nodes (geonodes), Manifold (manifold), Poly Haven (polyhaven), ambientCG (ambientcg), OpenStreetMap (osm), Human Base Meshes (human), объёмный свет (volume), физика твёрдых тел (rigid), океан (ocean), ткань (cloth), CMU Motion Capture (mocap), MuJoCo (mujoco), разлом Вороного (voronoi), BodyParts3D (bodyparts, CC BY-SA!), Protein Data Bank (pdb), Smithsonian 3D (mammoth), NASA 3D (nasa), Solar System Scope (planets, CC BY), Khronos glTF (fox, CC BY). Мягкие тела (soft) не советовал.
+Вторая партия (`demos2.py`), ждёт выбора: Camera Shakify, пролёт по кривой, Вертиго, смаз, COLMAP, PySceneDetect, iNaturalist, GBIF, Rigify, пружинки, стадо, ICT FaceKit, реакция-диффузия, карандаш, небо, Landlab, следы, RIFE, Real-ESRGAN, color-matcher, librosa.
