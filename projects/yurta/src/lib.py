@@ -98,14 +98,14 @@ def surf(name, prof, a0, a1, m, wob=.02, n=220, seed=0.):
     V, UV = [], []
     for i in range(n + 1):
         a = a0 + (a1 - a0) * i / n
-        for j, (r, z) in enumerate(prof): q = noise.noise(Vector((math.cos(a) * 3.2 + seed, math.sin(a) * 3.2, z * 1.5))) + .5 * noise.noise(Vector((a * 11 + seed, z * .8, 5))); r2 = r + wob * q * 2; V.append((r2 * math.cos(a), r2 * math.sin(a), z + wob * .8 * noise.noise(Vector((a * 6, r * 2, seed))))); UV.append((a * r / 2.6, z / 2.6 + r / 2.6))
+        for j, (r, z) in enumerate(prof): q = noise.noise(Vector((math.cos(a) * 3.2 + seed, math.sin(a) * 3.2, z * 1.5))) + .5 * noise.noise(Vector((a * 11 + seed, z * .8, 5))); wb = wob * min(1, .12 + max(0, r - Rt) / .5); r2 = r + wb * q * 2; V.append((r2 * math.cos(a), r2 * math.sin(a), z + wob * .8 * noise.noise(Vector((a * 6, r * 2, seed))))); UV.append((a * r / 2.6, z / 2.6 + r / 2.6))
     k = len(prof); o = mesh(name, V, [(i * k + j, (i + 1) * k + j, (i + 1) * k + j + 1, i * k + j + 1) for i in range(n) for j in range(k - 1)], m, uv=UV); d = o.modifiers.new('t', 'SOLIDIFY'); d.thickness = .035; d.offset = 1; return o
 def ornmat():
     m, T, b = mat('orn', .95); q = T.nodes.new('ShaderNodeTexImage'); q.image = tex(f'{B}/orn.png', True); T.links.new(q.outputs[0], b.inputs['Base Color']); return m
 def felt(cover=1., band=True, rope=True):                    # cover — какая часть круга закрыта войлоком
     f1 = fabric('felt', 'wool_boucle', (.66, .56, .42), 9, .7, .5); f2 = fabric('felt2', 'wool_boucle', (.50, .41, .29), 9, .8, .4); rp = mat('rope', .9, (.23, .14, .075))[0]; L = lambda a, b, n: [tuple(np.array(a) + (np.array(b) - np.array(a)) * i / n) for i in range(n + 1)]
     s = DOOR + DW; e = s + (2 * pi - 2 * DW) * cover; surf('wall', L((R + .03, 0), (R, Hw), 26), s, e, f1, .03)
-    p = [(R + .075, Hw - .30 + .30 * i / 8) for i in range(9)] + [roof(i / 24 * .96) for i in range(25)]
+    p = [(R + .075, Hw - .30 + .30 * i / 8) for i in range(9)] + [(lambda q: (q[0], q[1] + .05 * i / 24))(roof(i / 24 * .985)) for i in range(25)]
     if cover >= 1: surf('r1', p, DOOR + .30, DOOR + pi + .25, f2, .03, seed=3); surf('r2', [(r + .03, z + .035) for r, z in p], DOOR + pi - .1, DOOR + 2 * pi + .42, f1, .03, seed=7)
     elif cover > .5: surf('r1', p, s, s + (e - s) * .82, f2, .04, seed=3)
     if rope and cover >= 1:

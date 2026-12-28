@@ -35,11 +35,11 @@ add = lambda a, b: tuple(x + y for x, y in zip(a, b))
 # ---- буря: живая картинка (папка bur/000.png...)
 class Storm:
     def __init__(s, y, h, gain=1., shift=0., w=None, k=1., start=0, flip=False):
-        n = len([f for f in os.listdir(f'{B}/bur') if f.endswith('.png')]); s.n = n; s.start = start; m = bpy.data.materials.new('dust'); m.use_nodes = True; T = m.node_tree; N, L = T.nodes, T.links; out = next(x for x in N if x.type == 'OUTPUT_MATERIAL'); q = N.new('ShaderNodeTexImage'); s.im = bpy.data.images.load(f'{B}/bur/{start % n:03d}.png'); s.im.colorspace_settings.name = 'sRGB'; q.image = s.im; q.extension = 'MIRROR'
-        e = N.new('ShaderNodeEmission'); s.e = e; e.inputs[1].default_value = gain; tr = N.new('ShaderNodeBsdfTransparent'); x = N.new('ShaderNodeMixShader'); ka = N.new('ShaderNodeMath'); ka.operation = 'MULTIPLY'; ka.inputs[1].default_value = k; s.k = ka.inputs[1]; L.new(q.outputs[0], e.inputs[0]); L.new(q.outputs[1], ka.inputs[0]); L.new(ka.outputs[0], x.inputs[0]); L.new(tr.outputs[0], x.inputs[1]); L.new(e.outputs[0], x.inputs[2]); L.new(x.outputs[0], out.inputs[0])
-        w = w or 3.; X = np.linspace(-w, w, 41); V = [(a, .15 * a * a / w, z) for a in X for z in (-.04, 1)]; sg = -1 if flip else 1; s.o = mesh('dust', V, [(2 * j, 2 * j + 2, 2 * j + 3, 2 * j + 1) for j in range(40)], m, False, uv=[(sg * v[0] / 2.25 + .5 + shift, .01 if v[2] < 0 else .985) for v in V]); s.o.visible_shadow = False; s.set(y, h)
+        shift = ((shift + .5) % 1 - .5) * .3; flip = start % 2 == 1; n = len([f for f in os.listdir(f'{B}/bur') if f.endswith('.png')]); s.n = n; s.start = start; m = bpy.data.materials.new('dust'); m.use_nodes = True; T = m.node_tree; N, L = T.nodes, T.links; out = next(x for x in N if x.type == 'OUTPUT_MATERIAL'); q = N.new('ShaderNodeTexImage'); s.im = bpy.data.images.load(f'{B}/bur/{min(start, n - 1):03d}.png'); s.im.colorspace_settings.name = 'sRGB'; q.image = s.im; q.extension = 'MIRROR'
+        e = N.new('ShaderNodeEmission'); s.e = e; e.inputs[1].default_value = gain; tr = N.new('ShaderNodeBsdfTransparent'); x = N.new('ShaderNodeMixShader'); ka = N.new('ShaderNodeMath'); ka.operation = 'MULTIPLY'; ka.inputs[1].default_value = k; s.k = ka.inputs[1]; tn = N.new('ShaderNodeVectorMath'); tn.operation = 'MULTIPLY'; tn.inputs[1].default_value = (.80, .60, .41); L.new(q.outputs[0], tn.inputs[0]); L.new(tn.outputs[0], e.inputs[0]); L.new(q.outputs[1], ka.inputs[0]); L.new(ka.outputs[0], x.inputs[0]); L.new(tr.outputs[0], x.inputs[1]); L.new(e.outputs[0], x.inputs[2]); L.new(x.outputs[0], out.inputs[0])
+        w = w or 5.; X = np.linspace(-w, w, 41); V = [(a, .15 * a * a / w, z) for a in X for z in (-.04, 1)]; sg = -1 if flip else 1; s.o = mesh('dust', V, [(2 * j, 2 * j + 2, 2 * j + 3, 2 * j + 1) for j in range(40)], m, False, uv=[(sg * v[0] / 2.9 + .5 + shift, .01 if v[2] < 0 else .985) for v in V]); s.o.visible_shadow = False; s.set(y, h)
     def set(s, y, h, x=0): s.o.location = (x, y, -.3); s.o.scale = (h, h, h)
-    def tick(s): s.im.filepath = f'{B}/bur/{(s.start + FR[0]) % s.n:03d}.png'; s.im.reload()
+    def tick(s): s.im.filepath = f'{B}/bur/{(lambda z: min(z, 2 * s.n - 2 - z))((s.start + FR[0]) % (2 * s.n - 2)):03d}.png'; s.im.reload()
 STORMS = []
 def storm(*a, **k): s = Storm(*a, **k); STORMS.append(s); return s
 def puffmat(col=(.62, .44, .29), k=.8):
@@ -57,20 +57,21 @@ def mountains(y=900, sc_=1.35, hz=.80, col=(.52, .62, .80), rot=0, zk=1., x0=0):
     a = np.load(f'{B}/khan.npy')[200:1100:5, 100:1200:5]; a = (a - a.min()) / 4500.; h, w = a.shape; V = [((i - w / 2) * 9 * sc_ + x0, y + j * 7 * sc_, -30 + a[j, i] * 330 * sc_ * zk * min(j / 25, 1)) for j in range(h) for i in range(w)]; m, T, b = mat('mt', .9); g = T.nodes.new('ShaderNodeNewGeometry'); s = T.nodes.new('ShaderNodeSeparateXYZ'); T.links.new(g.outputs['Position'], s.inputs[0]); s2 = T.nodes.new('ShaderNodeSeparateXYZ'); T.links.new(g.outputs['Normal'], s2.inputs[0]); n = T.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = .02; n.inputs['Detail'].default_value = 8; T.links.new(g.outputs['Position'], n.inputs['Vector'])
     q = T.nodes.new('ShaderNodeMath'); q.operation = 'MULTIPLY_ADD'; q.inputs[1].default_value = 1 / (190 * sc_ * zk); T.links.new(s.outputs[2], q.inputs[0]); q2 = T.nodes.new('ShaderNodeMath'); q2.operation = 'MULTIPLY_ADD'; q2.inputs[1].default_value = .5; q2.inputs[2].default_value = -.55; T.links.new(s2.outputs[2], q2.inputs[0]); T.links.new(q2.outputs[0], q.inputs[2]); q3 = T.nodes.new('ShaderNodeMath'); T.links.new(q.outputs[0], q3.inputs[0]); T.links.new(n.outputs[0], q3.inputs[1]); r = T.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = .72; r.color_ramp.elements[0].color = (.12, .11, .085, 1); r.color_ramp.elements[1].position = .90; r.color_ramp.elements[1].color = (.88, .90, .95, 1); T.links.new(q3.outputs[0], r.inputs[0]); T.links.new(r.outputs[0], b.inputs['Base Color'])
     hazy(m, col, 60, 2200, hz); mesh('mt', V, [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(h - 1) for i in range(w - 1)], m)
-GR = []
+GR = []; CLR = []
 def grass2(n, c, look, clear=3.3, spread=.62, far=30, seed=5):       # трава двух видов + ковыль, цветы, камни
-    random.seed(seed); D = ((6.6, 4.6, 1.7), (4.2, 3.7, 1.3)); G = lib_('grass_medium_01', lambda n: n.endswith('LOD0') and 'tiny' not in n, D) + lib_('grass_medium_02', lambda n: n[-2:] in ('_a', '_b', '_c', '_d', '_e'), D); a = math.atan2(look[1] - c[1], look[0] - c[0]); wd = lib_('weed_plant_02', lambda n: 'LOD' not in n or n.endswith('LOD0')); fm = mat('kov', .7, (.86, .74, .50))[0]
+    random.seed(seed); D = ((6.6, 4.6, 1.7), (4.2, 3.7, 1.3)); G = lib_('grass_medium_01', lambda n: n.endswith('LOD0') and 'tiny' not in n, D) + lib_('grass_medium_02', lambda n: n[-2:] in ('_a', '_b', '_c', '_d', '_e'), D); a = math.atan2(look[1] - c[1], look[0] - c[0]); wd = lib_('weed_plant_02', lambda n: 'LOD' not in n or n.endswith('LOD0')); fm = mat('kov', .7, (.60, .47, .27))[0]
     def feather():                               # ковыль: пучок тонких дуг
         V, F = [], []
-        for _ in range(26):
-            p = random.uniform(0, 6.28); l = random.uniform(.4, .75); b = random.uniform(.1, .32)
-            for q in range(7): u = q / 6; w = .0035 * (1 + 3.2 * max(0, u - .55)) * (1 - max(0, u - .9) * 8); r = b * u * u; x, y, z = math.cos(p) * r, math.sin(p) * r, l * u * (1 - .18 * u); k = len(V); V += [(x - w * math.sin(p), y + w * math.cos(p), z), (x + w * math.sin(p), y - w * math.cos(p), z)]; q and F.append((k - 2, k - 1, k + 1, k))
+        for _ in range(46):
+            p = random.uniform(0, 6.28); l = random.uniform(.28, .56); b = random.uniform(.08, .30)
+            for q in range(7): u = q / 6; w = .0011 * (1 + 4.5 * max(0, u - .6)) * (1 - max(0, u - .9) * 8); r = b * u * u; x, y, z = math.cos(p) * r, math.sin(p) * r, l * u * (1 - .18 * u); k = len(V); V += [(x - w * math.sin(p), y + w * math.cos(p), z), (x + w * math.sin(p), y - w * math.cos(p), z)]; q and F.append((k - 2, k - 1, k + 1, k))
         o = mesh('kov', V, F, fm); C.objects.unlink(o); return o.data
     K = [feather() for _ in range(5)]
     for _ in range(n):
         d = 1.0 + far * random.random() ** 1.7; t = a + random.uniform(-spread, spread); x, y = c[0] + d * math.cos(t), c[1] + d * math.sin(t); r = math.hypot(x, y)
+        if any(math.hypot(x - p, y - q) < k for p, q, k in CLR): continue
         if r < clear or random.random() > min((r - clear) / 1.6, 1) * (.35 + .9 * (noise.noise(Vector((x / 2.4, y / 2.4, 8))) + .5)): continue
-        z = random.random(); o = put(random.choice(K), x, y, random.uniform(.7, 1.3)) if z < .13 else put(random.choice(wd), x, y, random.uniform(.5, .9)) if z < .15 and wd else put(random.choice(G), x, y, random.uniform(.6, 1.35) * (1 + d / 60)); GR.append((o, o.rotation_euler.copy(), x * .35 + y * .2, 1.5 if z < .13 else 1))
+        z = random.random(); o = put(random.choice(K), x, y, random.uniform(.7, 1.3)) if z < .07 else put(random.choice(wd), x, y, random.uniform(.5, .9)) if z < .09 and wd else put(random.choice(G), x, y, random.uniform(.6, 1.35) * (1 + d / 60)); GR.append((o, o.rotation_euler.copy(), x * .35 + y * .2, 1.5 if z < .07 else 1))
 _lib = {}
 def lib_(a, pick, tint=None):
     if a not in _lib: _lib[a] = lib(a, pick, tint)
@@ -93,7 +94,7 @@ def full(cover=1., dd=True): w, d, g = woods(); dd and door(w, d, g); shanyrak(w
 def yard():                                       # вещи у дома
     prop('treasure_chest', -3.3, -1.3, .55, .5); prop('wicker_basket_01', -2.75, -2.2, .34, .2); prop('wooden_bucket_01', 1.7, -3.1, .36, 1); prop('metal_jug', 2.05, -3.0, .30, .3); prop('wooden_stool_01', 1.25, -3.35, .36, .7); rocks([(3.9, -2.2, .55), (-4.6, -1.5, .7), (4.6, -.6, .35), (-1.9, -4.4, .2)])
 exec(open(os.path.dirname(os.path.abspath(__file__)) + '/shots3d.py').read())
-r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.samples = A.spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .05; c.use_denoising = True; c.max_bounces = 5; c.diffuse_bounces = 3; c.transparent_max_bounces = 10; c.sample_clamp_indirect = 5; c.caustics_reflective = c.caustics_refractive = False; r.use_persistent_data = True
+r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.samples = A.spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .05; c.use_denoising = True; c.max_bounces = 5; c.diffuse_bounces = 3; c.transparent_max_bounces = 26; c.sample_clamp_indirect = 5; c.caustics_reflective = c.caustics_refractive = False; r.use_persistent_data = True
 r.resolution_x, r.resolution_y, r.resolution_percentage = 720, 1280, A.pct; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; r.image_settings.file_format = 'PNG'; r.image_settings.compression = 15
 step, ex = SH[A.shot](); sc.view_settings.exposure = ex if A.exp is None else A.exp; os.makedirs(A.out, exist_ok=True)
 for i in ([int(x) for x in A.only.split(',')] if A.only else range(A.n)):

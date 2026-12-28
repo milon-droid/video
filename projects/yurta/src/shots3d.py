@@ -29,7 +29,7 @@ def a1():                                         # юрта, буря вста�
 @shot
 def a2():                                         # буря несётся на камеру
     c0 = (0, -7, .32); env('dark', c0, (0, 5), 6500, 0); s = storm(60, 30, 1.05, .32, start=14); tw = tumble(); s2 = storm(20, 7, .8, .7, k=.0, start=5); rocks([(-1.1, -4.6, .3), (1.3, -3.6, .45)])
-    def st(t): u = t * t; y = 60 - 53 * u; s.set(y, 30 - 8 * u); s2.k.default_value = .9 * ss(t, .6, 1); s2.set(4 - 7 * ss(t, .6, 1), 6); cam(add(c0, hand(t, 1 + 3 * t)), (0, 10, 4.2 + 1.2 * t), 20, None, roll=.03 * math.sin(t * 11) * t); wind(.3 + .9 * t, 8); x = -2.6 + 5 * t; tw.location = (x, -4.9 - t, .30 + .3 * abs(math.sin(t * 7))); tw.rotation_euler = (.6, x / .3, .3)
+    def st(t): u = t * t; y = 60 - 50 * u; s.set(y, 32 + 2 * u); s2.k.default_value = .9 * ss(t, .6, 1); s2.set(4 - 7 * ss(t, .6, 1), 6); cam(add(c0, hand(t, 1 + 3 * t)), (0, 10, 4.2 + 1.2 * t), 20, None, roll=.03 * math.sin(t * 11) * t); wind(.3 + .9 * t, 8); x = -2.6 + 5 * t; tw.location = (x, -4.9 - t, .30 + .3 * abs(math.sin(t * 7))); tw.rotation_euler = (.6, x / .3, .3)
     return st, .5
 def build(p, w, d, g, R_):                        # сборка целиком: p 0..1
     def f():
@@ -68,14 +68,14 @@ def door2(w, d, g, op):                           # дверь с открыва
     return L
 @shot
 def k1():                                         # одна дверь посреди степи
-    c0 = (-2.5, -7.4, 1.0); env('storm', c0, (0, 0), 7500, 1.6); s = storm(46, 24, 1., .4); w, d, g = woods(); L = door2(w, d, g, 0); rocks([(1.9, -1.6, .4), (-2.3, -1.2, .3)])
+    CLR[:] = [(-.42, -3.2, 1.5)]; c0 = (-2.5, -7.4, 1.0); env('storm', c0, (0, 0), 7500, 1.6); s = storm(46, 24, 1., .4); w, d, g = woods(); L = door2(w, d, g, 0); rocks([(1.9, -1.6, .4), (-2.3, -1.2, .3)])
     def st(t):
         u = ss(t); s.set(46 - 3 * t, 24); cam(mix(c0, (1.1, -6.6, .95), u), (-.4, -2.6, 1.0), 33, 3.2); wind(.12)
         for e, sx, rz in L: e.rotation_euler.z = rz + sx * -1.25 * ss(t, .35, .8)
     return st, .5
 @shot
 def k2():                                         # хлопок дверью
-    c0 = (-1.15, -4.65, 1.05); env('storm', c0, (0, 0), 4500, 1.6); s = storm(40, 24, 1., .4); w, d, g = woods(); L = door2(w, d, g, 0); P = Puffs(9)
+    CLR[:] = [(-.6, -3.4, 1.6)]; c0 = (-1.15, -4.65, 1.05); env('storm', c0, (0, 0), 4500, 1.6); s = storm(40, 24, 1., .4); w, d, g = woods(); L = door2(w, d, g, 0); P = Puffs(9)
     def st(t):
         q = ss(t, .1, .38) ** 2; sh = max(0, 1 - abs(t - .42) * 9) * .03; cam(add(c0, (sh * math.sin(t * 90), 0, sh * math.cos(t * 70))), (-.42, -2.6, .92), 27, 4); wind(.12)
         for e, sx, rz in L: e.rotation_euler.z = rz + sx * -1.25 * (1 - q) + (sx * -.10 * math.sin((t - .38) * 40) * math.exp(-(t - .38) * 14) if t > .38 else 0)
@@ -83,7 +83,7 @@ def k2():                                         # хлопок дверью
     return st, .5
 @shot
 def k3():                                         # кереге раскрывается
-    c0 = (-.5, -2.9, .8); env('storm', c0, (0, 6), 6500, .5); s = storm(44, 23, 1.); w, d, g = woods(); G = Re(); tm = tie(); bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=.027, location=(0, 0, -50)); bm_ = bpy.context.object; bm_.data.materials.append(tm); bm_ = bm_.data
+    CLR[:] = [(0, -1.6, 1.5), (1.4, -1.2, 1.3), (-1.4, -1.2, 1.3)]; c0 = (-.5, -2.9, .8); env('storm', c0, (0, 6), 6500, .5); s = storm(44, 23, 1.); w, d, g = woods(); G = Re(); tm = tie(); bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=.027, location=(0, 0, -50)); bm_ = bpy.context.object; bm_.data.materials.append(tm); bm_ = bm_.data
     def st(t):
         o = ss(t, .08, .85)
         def f():
@@ -114,7 +114,7 @@ def s1():
     return st, .4
 @shot
 def s2():                                         # чих: круг кренится и падает
-    c0 = (-1.3, -2.2, .9); env('storm', c0, (0, 6), 3500, 3.2); s = storm(46, 26, 1., .7); w, d, g = woods(); kerege(w, tie(), .6, 5.7); r_ = ringat(0); b = bakan(d); P = Puffs(11)
+    c0 = (-1.3, -2.2, .9); env('storm', c0, (0, 6), 3500, 3.2); s = storm(46, 26, 1., .7); w, d, g = woods(); kerege(w, tie(), .6, 5.7); r_ = ringat(0); b = bakan(d); P = Puffs(11); cam(c0, (0, 0, 2))
     def st(t):
         k = ss(t, .10, .34) * .35; f = min(max((t - .34) / .26, 0), 1) ** 2; an = k + f * 1.15; bo = .10 * math.sin(max(t - .60, 0) * 30) * math.exp(-max(t - .60, 0) * 12) if t > .60 else 0; b.rotation_euler = (0, an, 0); L_ = Ht + .08; tp = Vector((math.sin(an) * 2.96, 0, math.cos(an) * 2.96)); z = max(tp.z + .02, .60 - .52 * ss(t, .60, .80) + abs(bo)); ra = an * 1.05 if t < .60 else 1.5 - 1.45 * ss(t, .60, .80); M_ = __import__('mathutils').Euler((0, ra, 0)).to_matrix(); r_.rotation_euler = (0, ra, 0); r_.location = Vector((tp.x + (.35 * ss(t, .60, .80)), 0, z)) - M_ @ Vector((0, 0, L_))
         P.at((1.9, 0, .05), (t - .58) / .5, .9, 1.2); sh = .035 * math.exp(-abs(t - .62) * 12) if t > .58 else 0; cam(add(c0, (sh * math.sin(t * 100), 0, sh * math.cos(t * 83))), mix((.1, 0, 2.2), (1.3, 0, .75), ss(t, .25, .62)), 22, 6)
@@ -142,9 +142,21 @@ def u3():                                         # вид сверху на с�
     def st(t): a = .35 * t; cam((.6 * math.sin(a), -.9 * math.cos(a), 10.4 - 2.6 * ss(t)), (0, 0, 1), 26, roll=a); wind(.1)
     return st, .3
 # --- войлок
+def sheep():                                      # овца: тело покрыто завитками шерсти, морда и ноги голые
+    e = glb('sheep', 0, .1, .95, 0); bpy.context.view_layer.update(); O = [o for o in e.children_recursive if o.type == 'MESH']; lo, hi = bb(O); fc = _mat('morda', .8, (.30, .20, .13))[0]; wl = mat('wl', .95, (.62, .52, .38)); w_ = wl[0]; r = random.Random(3); W_ = []
+    for _ in range(5):                            # завиток: спираль
+        k = r.uniform(.8, 1.2); o = tube([((.013 * (1 - q * .10)) * k * math.cos(q * 1.5), (.013 * (1 - q * .10)) * k * math.sin(q * 1.5), .004 + .0042 * q) for q in np.linspace(0, 8, 26)], .0052, w_, 1); C.objects.unlink(o); W_.append(o.data)
+    for o in O:
+        o.data.materials.clear(); o.data.materials.append(fc); m = o.matrix_world; N3 = m.to_3x3(); me = o.data; n = len(me.polygons)
+        for j in r.sample(range(n), min(n, 30000)):
+            f = me.polygons[j]; q = m @ f.center; u = (q.z - lo.z) / (hi.z - lo.z); v = (q.y - lo.y) / (hi.y - lo.y)
+            if u < .36 or (v < .30 and u > .50 and not (u > .93 and v > .16)) or r.random() > .30: continue
+            t = link(bpy.data.objects.new('zv', r.choice(W_))); t.location = q; t.rotation_euler = (N3 @ f.normal).to_track_quat('Z', 'Y').to_euler(); t.rotation_euler.rotate_axis('Z', r.uniform(0, 6.28)); t.scale = (r.uniform(1.1, 1.9),) * 3; t.parent = e; t.matrix_parent_inverse = e.matrix_world.inverted()
+    for s in (-1, 1): pass
+    print('овца', [tuple(round(x, 2) for x in v) for v in (lo, hi)], len(e.children)); return e
 @shot
 def w1():                                         # овца смотрит в камеру
-    c0 = (-.75, -2.1, .75); env('day', c0, (0, 3), 5500, .5); e = glb('sheep', 0, .1, .95, 0); f = mat('wool', 1, (.80, .72, .60)); T = f[1]; n = T.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 16; n.inputs['Detail'].default_value = 8; tc = T.nodes.new('ShaderNodeTexCoord'); T.links.new(tc.outputs['Generated'], n.inputs['Vector']); bp = T.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .9; bp.inputs['Distance'].default_value = .5; T.links.new(n.outputs[0], bp.inputs['Height']); T.links.new(bp.outputs[0], f[2].inputs['Normal']); rocks([(1.2, 1.2, .5)])
+    c0 = (-.75, -2.1, .75); env('day', c0, (0, 3), 5500, .5); e = sheep(); rocks([(1.2, 1.2, .5)])
     def st(t): cam(mix(c0, (-.35, -1.75, .72), ss(t)), (0, 0, .62), 34, 2.8); e.rotation_euler.z = .12 * math.sin(t * 5); wind(.12)
     return st, .4
 @shot
@@ -172,7 +184,7 @@ def w3():                                         # порыв рвёт край
 @shot
 def z1():
     c0 = (-2.0, -9.6, .8); env('dark', c0, (0, 0), 7500, 3.5); full(); yard(); s = storm(24, 23, 1.05, .1, start=6); s2 = storm(6, 8, .8, .4, k=0, start=22); s3 = storm(-4, 5, .62, .8, k=0, start=3); P = Puffs(12, k=.6)
-    def st(t): u = t * t; s.set(24 - 18.5 * ss(t, 0, .45), 23 - 6 * ss(t, 0, .45)); s2.k.default_value = .75 * ss(t, .30, .5); s2.set(3.2 - .6 * t, 7, 3 * t); s3.k.default_value = .55 * ss(t, .42, .62) * (.7 + .3 * math.sin(t * 17)); s3.set(-3.6 - t, 4.4, 6 * t); sh = .06 * ss(t, .35, .5) * (1.2 - t); cam(add(c0, (sh * math.sin(t * 77), 0, sh * math.cos(t * 91))), (0, 0, 2.3), 27 + 4 * ss(t), 8, roll=.05 * math.sin(t * 6) * ss(t, .3, .6)); wind(.4 + 1.0 * ss(t, .2, .5), 10); P.at((0, 2.4, .3), (t - .34) / .6, 2.6, 3.2)
+    def st(t): u = t * t; s.set(24 - 18.5 * ss(t, 0, .45), 23 - 6 * ss(t, 0, .45)); s2.k.default_value = .85 * ss(t, .30, .5); s2.set(3.2 - .6 * t, 7, 3 * t); s3.k.default_value = .74 * ss(t, .42, .62) * (.7 + .3 * math.sin(t * 17)); s3.set(-3.6 - t, 5.6, 6 * t); sh = .06 * ss(t, .35, .5) * (1.2 - t); cam(add(c0, (sh * math.sin(t * 77), 0, sh * math.cos(t * 91))), (0, 0, 2.3), 27 + 4 * ss(t), 8, roll=.05 * math.sin(t * 6) * ss(t, .3, .6)); wind(.4 + 1.0 * ss(t, .2, .5), 10); P.at((0, 2.4, .3), (t - .34) / .6, 2.6, 3.2)
     return st, .6
 @shot
 def z2():                                         # бок юрты, пыль летит мимо
@@ -289,10 +301,10 @@ def m2():                                         # низ войлока при
     return st, .35
 @shot
 def o1():                                         # караван на закате
-    c0 = (0, -13, .8); env('eve', c0, (0, 6), 7000, 0, False, 26); w, d, g = woods(); wh = _mat('fb', .95, (.40, .33, .24))[0]; L = []; src = glb('z_camel', 0, 0, 2.4, 0); bpy.context.view_layer.update(); ob = [o for o in sc.objects if o.type == 'MESH' and o.data.vertices and len(o.data.vertices) > 15000][0]; M_ = ob.matrix_world.copy(); V0 = np.array([M_ @ v.co for v in ob.data.vertices]); ax = 1 if np.ptp(V0[:, 1]) > np.ptp(V0[:, 0]) else 0
+    c0 = (0, -9.5, .62); env('eve', c0, (0, 6), 9000, 1.6, True, 26); w, d, g = woods(); wh = _mat('fb', .95, (.40, .33, .24))[0]; L = []; src = glb('z_camel', 0, 0, 2.4, 0); bpy.context.view_layer.update(); KD = [o for o in src.children_recursive if o.type == 'MESH']; print('ВЕРБ', [(o.name, len(o.data.vertices), [round(x, 2) for x in o.dimensions]) for o in KD]); bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in KD]; bpy.context.view_layer.objects.active = KD[0]; (len(KD) > 1 and bpy.ops.object.join()); ob = KD[0]; M_ = ob.matrix_world.copy(); V0 = np.array([M_ @ v.co for v in ob.data.vertices]); ax = 1 if np.ptp(V0[:, 1]) > np.ptp(V0[:, 0]) else 0
     if ax: V0 = np.stack([V0[:, 1], -V0[:, 0], V0[:, 2]], 1)
     hd = V0[V0[:, 2] > 2.1][:, 0].mean(); V0[:, :2] *= (1 if hd > 0 else -1); V0[:, 0] -= (V0[:, 0].min() + V0[:, 0].max()) / 2; V0[:, 1] -= V0[:, 1].mean(); V0[:, 2] -= V0[:, 2].min(); ob.hide_render = True
-    lg = V0[:, 2] < 1.15; fr = V0[lg][:, 0].mean(); hz_ = 1.15
+    print('ВЕР', [round(float(x), 2) for x in np.percentile(V0[:, 0], [0, 2, 10, 50, 90, 98, 100])], [round(float(x), 2) for x in np.percentile(V0[V0[:, 2] > 1.2][:, 0], [2, 25, 50, 75, 98])], round(float(V0[:, 2].max()), 2), [o.name for o in sc.objects if o.type == 'MESH' and not o.hide_render][:12]); lg = V0[:, 2] < 1.15; fr = V0[lg][:, 0].mean(); hz_ = 1.15
     for k in range(3):
         me = ob.data.copy(); o = link(bpy.data.objects.new('cam', me)); ld = link(bpy.data.objects.new('ld', None)); b = set(sc.objects)
         for s in (-1, 1): [rod((-1.15 + .02 * i, s * (.50 + .03 * (i % 3)), 1.35 + .035 * (i // 3)), (1.0, s * (.48 + .03 * (i % 3)), 1.55 + .035 * (i // 3)), .02, w) for i in range(12)] if k != 1 else [tube([(-.55 + .02 * q, s * .55 + .16 * math.cos(q) * .5, 1.45 + .16 * math.sin(q)) for q in np.linspace(0, 50, 200)], .045, wh)]
@@ -303,8 +315,8 @@ def o1():                                         # караван на зака
     def st(t):
         T_ = FR[0] / 10
         for o, ld, me, k in L:
-            ph = T_ * 4.4 + k * 1.9; V = V0.copy(); z = V[:, 2]; q = np.clip((hz_ - z) / hz_, 0, 1); front = V[:, 0] > fr; side = V[:, 1] > 0; p = ph + np.where(front, 0, .9) + np.where(side, 0, pi); sw = np.sin(p); V[:, 0] += q * .34 * sw; V[:, 2] += (q ** 2) * .13 * np.clip(np.cos(p), 0, 1); V[:, 2] += (1 - q) * .025 * math.sin(2 * ph); V[:, 0] += np.clip(z - 1.8, 0, 1) * .05 * math.sin(2 * ph + 1); me.vertices.foreach_set('co', V.astype('f4').ravel()); me.update(); x = -4.6 + 3.5 * k * -1 + 1.15 * T_ + 5.0; o.location = (x, 3, H(x, 3) + .02); o.rotation_euler = (0, 0, 0); ld.location = o.location; ld.rotation_euler = (.02 * math.sin(2 * ph), .02 * math.sin(ph), 0)
-        cam(mix(c0, (.9, -12.4, .7), t), (.4 + .5 * t, 3, 2.7), 33, 8); wind(.15)
+            ph = T_ * 4.4 + k * 1.9; V = V0.copy(); z = V[:, 2]; q = np.clip((hz_ - z) / hz_, 0, 1); front = V[:, 0] > fr; side = V[:, 1] > 0; p = ph + np.where(front, 0, .9) + np.where(side, 0, pi); sw = np.sin(p); V[:, 0] += q * .34 * sw; V[:, 2] += (q ** 2) * .13 * np.clip(np.cos(p), 0, 1); V[:, 2] += (1 - q) * .025 * math.sin(2 * ph); V[:, 0] += np.clip(z - 1.8, 0, 1) * .05 * math.sin(2 * ph + 1); me.vertices.foreach_set('co', V.astype('f4').ravel()); me.update(); x = 1.9 - 3.0 * k + 1.05 * T_ - 2.2; o.location = (x, 3, H(x, 3) + .02); o.rotation_euler = (0, 0, 0); ld.location = o.location; ld.rotation_euler = (.02 * math.sin(2 * ph), .02 * math.sin(ph), 0)
+        cam(mix(c0, (.9, -9.1, .6), t), (.1 + .9 * t, 3, 2.2), 37, 8); wind(.15)
     return st, -.15
 def stars(k=1.):
     w_ = bpy.data.worlds.new('w'); sc.world = w_; w_.use_nodes = True; N, L = w_.node_tree.nodes, w_.node_tree.links; bg = next(n for n in N if n.type == 'BACKGROUND'); tc = N.new('ShaderNodeTexCoord'); out = None
@@ -316,7 +328,7 @@ def stars(k=1.):
 @shot
 def e1():
     stars(); inside(night=True); G = Re()
-    def st(t): fire((0, -.15, .17), G, t); u = ss(t); cam(mix((-.35, -1.1, .85), (.05, -.05, 1.55), u), mix((0, .55, 2.5), (0, 0, 3.2), u), 21, roll=.35 * u)
+    def st(t): fire((0, -.15, .17), G, t); u = ss(t); cam(mix((-.35, -1.1, .85), (.05, -.05, 1.35), u), mix((0, .55, 2.5), (0, 0, 3.2), u), 21, roll=.35 * u)
     return st, .65
 @shot
 def e3():                                         # юрта светится под звёздами
