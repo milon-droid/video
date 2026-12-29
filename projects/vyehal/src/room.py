@@ -6,6 +6,7 @@ from lib import me, mat, tex, bump, ph, area, tube, obj, link
 from mathutils import Vector, Matrix
 from math import sin, cos, pi, radians as D
 LIB = L.LIB; FN = os.path.dirname(os.path.abspath(__file__)) + '/../../../fonts/'; HIP = Vector((-.42, 0, .60)); REC = 36
+CTX = {}
 def empty(p=None, loc=(0, 0, 0), rot=(0, 0, 0), s=1): o = link(bpy.data.objects.new('e', None), p); o.location = loc; o.rotation_euler = rot; o.scale = (s,) * 3; return o
 def txt(s, size, m, p, loc, rot=(pi / 2, 0, 0), font='Inter-Bold.otf', ex=.0005):
     c = bpy.data.curves.new('t', 'FONT'); c.body = s; c.size = size; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.extrude = ex; c.font = bpy.data.fonts.load(FN + font, check_existing=True); c.materials.append(m); o = link(bpy.data.objects.new('t', c), p); o.location = loc; o.rotation_euler = rot; return o
@@ -25,42 +26,46 @@ def kozha():                                                     # кожа Ре
 def telefon(p, loc, rot, scr=None):
     e = empty(p, loc, rot); me('cube', mat('tel', (.02, .02, .025), .2, coat=.6), e, s=(.075, .009, .155), bev=.004); me('plane', pic(scr, .9) if scr else mat('scr', (.25, .5, .9), emit=.8), e, (0, -.0052, 0), (pi / 2, 0, 0), (.068, .146, 1)); return e
 def trubka(p, pt, sd, scr=None):                               # телефон в ладони, экраном к щеке
-    f, n = (Vector(v) for v in pt['kist' + sd]); z = f; y = -n; R = Matrix((y.cross(z), y, z)).transposed(); return telefon(p, Vector(pt['hand' + sd]) + f * .10 + n * .028, R.to_euler(), scr)
+    l, q = trub(pt, sd); return telefon(p, l, q, scr)
+def trub(pt, sd): f, n = (Vector(v) for v in pt['kist' + sd]); y = -n; R = Matrix((y.cross(f), y, f)).transposed(); return Vector(pt['hand' + sd]) + f * .10 + n * .028, R.to_euler()
 def odeyalo(p, x0=-.62, high=0):                        # ткань падает на ноги и матрас, складки настоящие
     f = f'{LIB}/act/_odeyalo{high}.npz'; import numpy as np; nx, ny = 90, 84
     if not os.path.exists(f):
         PR = [me('cube', None, None, (-.05, 0, .39), s=(2.2, 1.17, .27), bev=.05), me('cube', None, None, (-.05, 0, .25), s=(2.4, 1.27, .30), bev=.03), me('cube', None, None, (1.12, 0, .36), s=(.10, 1.28, .57), bev=.03)]
         for s in (-1, 1): a, b = Vector((-.40, s * .11, .62)), Vector((.42, s * .20, .60)); o = me('cylinder', None, None, (a + b) / 2, s=(1, 1, 1), radius=.10, depth=(b - a).length + .1); o.rotation_euler = (b - a).to_track_quat('Z', 'Y').to_euler(); PR.append(o); PR.append(me('uv_sphere', None, None, b + Vector((.06, 0, .06)), s=(.10, .08, .16)))
         PR.append(me('uv_sphere', None, None, (-.46, 0, .70), s=(.24, .31, .26)))
-        if high: PR.append(me('uv_sphere', None, None, (-.62, 0, 1.12), s=(.24, .24, .30)))
+        if high:                                                  # настоящая фигура из последней позы: выпуклая оболочка головы с руками и тела
+            z = np.load(f'{LIB}/kesh/povorot_phil.npz'); v = z['v'][-1]; R = np.array(Matrix.Rotation(pi / 2, 3, 'Z') @ Matrix.Rotation(-D(REC), 3, 'X')); w = (v - np.array([0, 0, .52])) @ R.T + np.array(HIP); print('ФИГУРА', w.min(0).round(2), w.max(0).round(2), flush=True); lo = v[:, 2] < 1.12
+            for M in (w[~lo], w[lo & (v[:, 2] > .5)]):
+                b = bmesh.new(); [b.verts.new(p) for p in M[::9]]; bmesh.ops.convex_hull(b, input=b.verts); [b.verts.remove(q) for q in [q for q in b.verts if not q.link_faces]]; bmesh.ops.recalc_face_normals(b, faces=b.faces); d = bpy.data.meshes.new('h'); b.to_mesh(d); PR.append(obj(d, None))
         for o in PR: m = o.modifiers.new('c', 'COLLISION'); o.collision.thickness_outer = .03; o.collision.cloth_friction = 25; o.hide_render = True
-        W = 2.0 if not high else 2.25; o = me('grid', None, None, (x0 + W / 2 - (.55 if high else 0), 0, 1.0 + .55 * high), s=(W, 1.9, 1), x_subdivisions=nx, y_subdivisions=ny, size=1); bpy.context.view_layer.update(); o.data.transform(o.matrix_world); o.matrix_world = Matrix(); r = random.Random(4)
+        W = 2.0 if not high else 2.55; o = me('grid', None, None, (x0 + W / 2 - (.92 if high else 0), 0, 1.0 + .85 * high), s=(W, 1.9, 1), x_subdivisions=nx, y_subdivisions=ny, size=1); bpy.context.view_layer.update(); o.data.transform(o.matrix_world); o.matrix_world = Matrix(); r = random.Random(4)
         for v in o.data.vertices: v.co.z += .03 * sin(v.co.x * 7 + 2 * sin(v.co.y * 5)) + r.uniform(-.004, .004); v.co.x += .05 * sin(v.co.y * 6)
         c = o.modifiers.new('cl', 'CLOTH'); s = c.settings; s.quality = 6; s.mass = .5; s.tension_stiffness = 12; s.compression_stiffness = 12; s.shear_stiffness = 6; s.bending_stiffness = 6; s.air_damping = 2; c.collision_settings.distance_min = .012; c.collision_settings.use_self_collision = True; c.collision_settings.self_distance_min = .010
-        sc = L.sc; sc.frame_start = 1; sc.frame_end = 60; c.point_cache.frame_end = 60
-        for i in range(1, 61): sc.frame_set(i)
+        sc = L.sc; sc.frame_start = 1; sc.frame_end = 75; c.point_cache.frame_end = 75
+        for i in range(1, 76): sc.frame_set(i)
         dg = bpy.context.evaluated_depsgraph_get(); e = o.evaluated_get(dg); v = np.empty(len(e.data.vertices) * 3, 'f'); e.data.vertices.foreach_get('co', v); np.savez(f, v=v, f=np.array([list(q.vertices) for q in o.data.polygons])); [bpy.data.objects.remove(q) for q in PR + [o]]; sc.frame_set(1)
-    z = np.load(f); d = bpy.data.meshes.new('od'); d.from_pydata(z['v'].reshape(-1, 3).tolist(), [], z['f'].tolist()); m = bump(mat('od', (.018, .11, .42), .85, sheen=.4), 260, .25, .003); d.materials.append(m); d.polygons.foreach_set('use_smooth', [True] * len(d.polygons)); o = obj(d, p); o.modifiers.new('s', 'SOLIDIFY'); o.modifiers['s'].thickness = .05; o.modifiers['s'].offset = 0; u = o.modifiers.new('u', 'SUBSURF'); u.levels = 0; u.render_levels = 1; return o
+    z = np.load(f); d = bpy.data.meshes.new('od'); d.from_pydata(z['v'].reshape(-1, 3).tolist(), [], z['f'].tolist()); m = bump(mat('od', (.018, .11, .42), .85, sheen=.4), 260, .25, .003); d.materials.append(m); d.polygons.foreach_set('use_smooth', [True] * len(d.polygons)); o = obj(d, p); CTX['od'] = o; o.modifiers.new('s', 'SOLIDIFY'); o.modifiers['s'].thickness = .05; o.modifiers['s'].offset = 0; u = o.modifiers.new('u', 'SUBSURF'); u.levels = 0; u.render_levels = 1; return o
 def podushka(p, loc, rot, s, m):
     o = me('cube', m, p, loc, rot, s); b = o.modifiers.new('s', 'SUBSURF'); b.levels = b.render_levels = 4
     x = bpy.data.textures.new('pd', 'CLOUDS'); x.noise_scale = .35; d = o.modifiers.new('d', 'DISPLACE'); d.texture = x; d.strength = .07; d.mid_level = .5
     for v in o.data.vertices: v.co.x *= 1.12; v.co.y *= 1.12
     return o
-def tapki():                                                    # тапки врозь и носок на полу
+def tapki():                                                    # тапки врозь
     m = bump(mat('tp', (.60, .10, .08), .9, sheen=.6), 220, .3, .003); w = mat('tpw', (.85, .80, .70), .9)
     for x, y, a in ((.15, -1.05, .5), (.55, -1.25, 2.1)): e = empty(None, (x, y, 0), (0, 0, a)); me('uv_sphere', w, e, (0, 0, .018), s=(.055, .135, .018)); me('uv_sphere', m, e, (0, -.05, .045), s=(.058, .080, .042))
-    o = tube([(-.50, -1.10, .03), (-.38, -1.12, .035), (-.30, -1.10, .04), (-.29, -1.00, .03), (-.29, -.90, .025)], .034, bump(mat('ns', (.55, .57, .62), .95), 200, .3, .003))
+GIR = []
 def girlyanda(on=1):                                             # огни «ночной трассы» — гирлянда на дальней стене
     r = random.Random(7); C = [(1, .45, .10), (1, .50, .14), (1, .30, .05), (1, .06, .03), (.15, .9, .35), (1, .62, .25), (.25, .45, 1)]; M = [L.mat(f'g{i}', c, .4, emit=22 * on) for i, c in enumerate(C)]
     for z, n, x0, x1 in ((2.04, 15, -2.6, -.08), (1.74, 15, -2.6, -.05), (1.38, 14, -2.6, -.08), (1.0, 13, -2.6, -.05)):
-        P = [(x0 + (x1 - x0) * i / (n * 3), 2.25, z - .10 * abs(sin(i / (n * 3) * pi * 3)) + r.uniform(-.01, .01)) for i in range(n * 3 + 1)]; tube(P, .0035, mat('pr', (.03, .06, .03), .6))
-        for i in range(0, len(P), 3): me('uv_sphere', M[r.randrange(len(M))], None, Vector(P[i]) + Vector((0, -.012, -.02)), s=(.013, .013, .019), segments=12, ring_count=8)
+        P = [(x0 + (x1 - x0) * i / (n * 3), 2.25, z - .10 * abs(sin(i / (n * 3) * pi * 3)) + r.uniform(-.01, .01)) for i in range(n * 3 + 1)]; GIR.append(tube(P, .0035, mat('pr', (.03, .06, .03), .6)))
+        for i in range(0, len(P), 3): GIR.append(me('uv_sphere', M[r.randrange(len(M))], None, Vector(P[i]) + Vector((0, -.012, -.02)), s=(.013, .013, .019), segments=12, ring_count=8))
 def dver_(a=0, hall=1.):                                          # дверь в дальней стене: x .42…1.22; a — угол открытия
     wall = tex('plastered_wall_04', .5, (.34, .62, .70), .8); y = 2.3
     for c, s in (((-1.76, y + .05, 1.3), (3.72, .1, 2.6)), ((2.0, y + .05, 1.3), (2.2, .1, 2.6)), ((.5, y + .05, 2.35), (.8, .1, .5))): me('cube', wall, None, c, s=s)
     w = mat('nal', (.78, .74, .66), .45, coat=.2)
     for c, s in (((.07, y - .01, 1.05), (.07, .05, 2.13)), ((.93, y - .01, 1.05), (.07, .05, 2.13)), ((.50, y - .01, 2.13), (.93, .05, .07))): me('cube', w, None, c, s=s, bev=.008)
-    h = empty(None, (.89, y + .02, 0), (0, 0, a)); leaf = tex('white_planks_clean', .7, (.95, .72, .45), .5); me('cube', leaf, h, (-.39, 0, 1.05), s=(.78, .045, 2.08), bev=.006); br = mat('ruch', (.75, .55, .22), .25, 1); [me('uv_sphere', br, h, (-.71, s * .055, 1.02), s=(.03, .03, .03)) for s in (-1, 1)]
+    h = CTX['dver'] = empty(None, (.89, y + .02, 0), (0, 0, a)); leaf = tex('white_planks_clean', .7, (.95, .72, .45), .5); me('cube', leaf, h, (-.39, 0, 1.05), s=(.78, .045, 2.08), bev=.006); br = mat('ruch', (.75, .55, .22), .25, 1); [me('uv_sphere', br, h, (-.71, s * .055, 1.02), s=(.03, .03, .03)) for s in (-1, 1)]
     hw = tex('yellow_plaster', .5, (1, .85, .62), .8); me('cube', hw, None, (.8, y + 1.9, 1.3), s=(3, .1, 2.6)); me('cube', hw, None, (-.4, y + 1.08, 1.3), s=(.1, 1.9, 2.6)); me('cube', hw, None, (2.1, y + 1.08, 1.3), s=(.1, 1.9, 2.6))
     if hall: area((.5, y + 1.5, 2.45), (.5, y, .6), 190 * hall, .5, (1, .72, .42)); area((.2, y + 1.75, 1.6), (.45, y - 2, .7), 60 * hall, .7, (1, .78, .52))
     return h
@@ -86,9 +91,9 @@ def komnata(a=0, hall=1., od=0, on=1, blinds=1.):
     return d
 def ryzhiy(poza, scr=os.path.dirname(os.path.abspath(__file__)) + '/../assets/ekran.png'):                                       # рыжий полулёжа в кровати; возвращает функцию «точка фигуры -> мир»
     e = empty(None, HIP, (0, 0, 0)); e.rotation_euler = (Matrix.Rotation(pi / 2, 3, 'Z') @ Matrix.Rotation(-D(REC), 3, 'X')).to_euler(); k = empty(e, (0, 0, -.52)); pt = akt(poza, k); bpy.context.view_layer.update(); W = lambda v: k.matrix_world @ Vector(v)
-    trubka(k, pt, 'L', scr); return k, W, pt
+    CTX['phil'] = (k, trubka(k, pt, 'L', scr), 'L'); return k, W, pt
 def rex(loc, rz=0, s=1.12):
-    e = empty(None, loc, (0, 0, rz), s); pt = akt('drug', e); trubka(e, pt, 'R'); return e, pt
+    e = empty(None, loc, (0, 0, rz), s); pt = akt('drug', e); CTX['rex'] = (e, trubka(e, pt, 'R'), 'R'); return e, pt
 def chasy(loc, rz=0, h=11, m=40, s=1.):                           # перекидные часы
     e = empty(None, loc, (0, 0, rz), s); me('cube', mat('chk', (.55, .10, .05), .3, coat=.6), e, (0, 0, .055), s=(.23, .11, .11), bev=.018); bk = mat('chb', (.02, .02, .02), .5); w = mat('chw', (.9, .87, .78), .5, emit=.5)
     for x, t in ((-.052, f'{h}'), (.052, f'{m:02d}')): me('cube', bk, e, (x, -.054, .056), s=(.092, .008, .080), bev=.004); txt(t, .080, w, e, (x, -.0585, .0555)); me('cube', bk, e, (x, -.0592, .056), s=(.092, .001, .0022))

@@ -30,8 +30,8 @@ class Akt:
         if k.get('open'): b = s.B['Jaw']; b.rotation_mode = 'XYZ'; b.rotation_euler.x = D(22) * k['open']
         if k.get('puff'): [ww('CTR-CheekPuff.' + sd, ((1 if sd == 'L' else -1) * .55 * W * k['puff'], -.12 * W * k['puff'], 0)) for sd in 'LR']
         s.ey = (D(k.get('gx', 0)), D(k.get('gz', 0))); s.up()
-    def save(s, name, skip=()):
-        s.up(); dg = bpy.context.evaluated_depsgraph_get(); hr = np.array(s.hd.matrix.to_3x3() @ s.H0.to_3x3().inverted()); col = bpy.data.collections.new('ACT'); O = []
+    def sbor(s, skip=()):                                           # меши актёра в текущей позе: {имя: (меш, вершины)} + точки рук
+        s.up(); dg = bpy.context.evaluated_depsgraph_get(); hr = np.array(s.hd.matrix.to_3x3() @ s.H0.to_3x3().inverted()); O = []
         for o in list(s.sc.objects):
             hm = any(c.name.endswith('hair.mesh') for c in o.users_collection)
             if o.type == 'MESH' and (o.name.startswith('GEO') and o.visible_get()) and (not o.hide_render or hm) and not any(x in o.name for x in skip): O.append(o)
@@ -46,7 +46,11 @@ class Akt:
             q = P[e][1] @ hr; c = (q.min(0) + q.max(0)) / 2; h = (q.max(0) - q.min(0)) / 2; R = np.array(Matrix.Rotation(s.ey[1], 3, 'Z') @ Matrix.Rotation(s.ey[0], 3, 'X'))
             for k in P:
                 if re.search(r'eye(dot)?\.' + sd + '$', k): v = P[k][1] @ hr; P[k] = (P[k][0], (((v - c) / h) @ R.T * h + c) @ hr.T)
+        T = {t: tuple(s.A.matrix_world @ s.B[b].matrix.translation) for t, b in (('head', s.hd.name), ('handL', 'IK-MSTR-Wrist.L'), ('handR', 'IK-MSTR-Wrist.R'))}; T.update(s.K); return P, T
+    def snyat(s, skip=()): P, T = s.sbor(skip); r = (np.concatenate([v for m, v in P.values()]).astype('f'), [(k, len(v)) for k, (m, v) in P.items()], T); [bpy.data.meshes.remove(m) for m, v in P.values()]; return r
+    def save(s, name, skip=()):
+        P, T = s.sbor(skip); col = bpy.data.collections.new('ACT')
         for k, (m, v) in P.items(): m.vertices.foreach_set('co', v.astype('f').ravel()); m.update(); col.objects.link(bpy.data.objects.new(s.n + '_' + k, m))
-        T = {t: tuple(s.A.matrix_world @ s.B[b].matrix.translation) for t, b in (('head', s.hd.name), ('handL', 'IK-MSTR-Wrist.L'), ('handR', 'IK-MSTR-Wrist.R'))}; T.update(s.K); col['pt'] = str(T); bpy.data.libraries.write(f'{LIB}/act/{name}.blend', {col}, fake_user=True, path_remap='ABSOLUTE'); print('АКТ', name, len(P), {k: tuple(round(x, 2) for x in v) for k, v in T.items() if k[0] == 'h'}, flush=True)
+        col['pt'] = str(T); bpy.data.libraries.write(f'{LIB}/act/{name}.blend', {col}, fake_user=True, path_remap='ABSOLUTE'); print('АКТ', name, len(P), {k: tuple(round(x, 2) for x in v) for k, v in T.items() if k[0] == 'h'}, flush=True)
 if __name__ == '__main__':
     for p in sys.argv[1:]: n, fn, sk = POZY[p]; a = Akt(n); fn(a); a.save(p, sk)
