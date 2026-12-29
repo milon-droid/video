@@ -41,20 +41,27 @@ def spalnya(blinds=.5, on=1, a=0, hall=0):
     try: komnata(a, hall, blinds=blinds, on=on)
     finally: room.podushka = P0
     bpy.context.view_layer.update()
-GOL = dict(loc=(.46, -.55, .87), rot=(0, -pi / 2, 0)); GB = Vector((.0376, -.0988))      # GB — зелёная кнопка на экране
+GOL = dict(loc=(.46, -.50, .795), rot=(0, -pi / 2, 0)); GB = Vector((.0376, -.0988))      # GB — зелёная кнопка на экране
 def spit(name='son', od=1):
-    pl = tex('cotton_jersey', 2.2, (1, .93, .84), .9); q = podushka(None, (-.86, -.36, .575), (0, .05, .06), (.52, .72, .13), pl); q.modifiers['d'].strength = .04; podushka(None, (-.98, .34, .66), (0, -.35, -.2), (.44, .62, .16), pl)
-    g = geroi(name, **GOL); e, pt, W, rt, O = g
-    if od: b = [o for o in L.sc.objects if o.type == 'MESH' and o.data and abs(o.location.z - .39) < .01]; tkan('son', [o for o in O if not re_(o.name)] + b, .42, .02, 1.55, 1.85, 1.75, BL())
+    pl = tex('cotton_jersey', 2.2, (1, .93, .84), .9); podushka(None, (-.98, .34, .66), (0, -.35, -.2), (.44, .62, .16), pl)
+    g = geroi(name, **GOL); e, pt, W, rt, O = g; vmyatina(podushka(None, (-.87, -.19, .635), (0, .04, .03), (.60, .78, .30), pl), [o for o in O if '_head' in o.name or 'hair' in o.name])
+    if od: b = [o for o in L.sc.objects if o.type == 'MESH' and o.data and abs(o.location.z - .39) < .01]; kasanie([o for o in O if 'body' in o.name], .52, 'тело на матрасе'); tkan('son', [o for o in O if not re_(o.name)] + b, .42, .02, 1.55, 1.85, 1.75, BL())
     return g
+def mir(o): m = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); v = np.empty(len(m.vertices) * 3, 'f'); m.vertices.foreach_get('co', v); M = np.array(o.matrix_world); return v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
+def vmyatina(q, G, gl=.055):                                         # голова утоплена в подушку: ткань проминается по форме головы; иначе «парит»
+    q.modifiers['d'].strength = .05; bpy.context.view_layer.update(); h = np.concatenate([mir(o) for o in G]); lo = h[:, 2].min(); top = mir(q)[:, 2].max(); q.location.z += lo + gl - top; bpy.context.view_layer.update(); d = bpy.data.meshes.new_from_object(q.evaluated_get(bpy.context.evaluated_depsgraph_get())); v = np.empty(len(d.vertices) * 3, 'f'); d.vertices.foreach_get('co', v); M = np.array(q.matrix_world); v = v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; c = (h.min(0) + h.max(0)) / 2; R = (h.max(0) - h.min(0)) / 2 * [1.0, 1.0, 1.0]
+    k = np.sqrt((((v - c) / R)[:, :2] ** 2).sum(1)); dz = c[2] - R[2] * np.sqrt(np.clip(1 - np.clip(k, 0, 1) ** 2, 0, 1)); w = np.exp(-np.clip(k - .85, 0, 9) ** 2 / .05); up = v[:, 2] > v[:, 2].mean() - .02; t = np.minimum(v[:, 2], np.maximum(dz, lo) + .004); v[:, 2] = np.where(up, v[:, 2] * (1 - w) + t * w, v[:, 2])
+    d.vertices.foreach_set('co', v.astype('f').ravel()); d.polygons.foreach_set('use_smooth', [True] * len(d.polygons)); bpy.data.objects.remove(q); print('ПОДУШКА', 'утоплено', round(gl, 3)); return obj(d)
+def kasanie(G, z, chto):                                             # проверка опоры: ничего не висит в воздухе
+    lo = min(mir(o)[:, 2].min() for o in G); print(('ВИСИТ ' if lo > z + .005 else 'лежит ') + chto, round(lo - z, 3))
 def re_(n): return any(k in n for k in ('eye', 'teeth', 'tongue', 'hair', 'head', 'brow'))
 def na_polu(M, scr='zvonok', k=1.6, tilt=.0):                       # телефон на полу: зелёная кнопка ровно под каплей M
     r = Matrix(((0, 0, -1), (1, 0, 0), (0, -1, 0))).to_euler(); p = Vector((M.x + GB.y, M.y - GB.x, .014)); CTX['tel'] = e = tel(None, p, r, scr, k); l = area(p + Vector((0, 0, .05)), p + Vector((0, 0, 1)), 5 * k, .2, (1, .62, .45)); return e
 def ogni():                                                         # гирлянда на боковой стене — мягкие круги за каплей
     r = random.Random(9); C = [(1, .45, .10), (1, .30, .05), (.15, .9, .35), (1, .62, .25), (.25, .45, 1)]; M = [mat('og', c, .4, emit=26) for c in C]
     for i in range(44): me('uv_sphere', M[i % 5], None, (-2.62, -2.6 + (i % 15) * .19 + r.uniform(-.05, .05), .35 + (i // 15) * .55 + r.uniform(-.08, .08)), s=(.016,) * 3, segments=12, ring_count=8)
-def slyuna(M, dl, r=.011): # нитка от губы и капля
-    v = voda(); P = [M + Vector((.004 * sin(i * .5), 0, -dl * i / 14)) for i in range(15)]; tube(P, .0058, v, taper=lambda t: 1.5 - 1.0 * sin(t * pi * .75)); return kaplya(M + Vector((0, 0, -dl - r * .6)), r, v, 2.0)
+def slyuna(M, dl, r=.011):    # нитка от губы и капля
+    v = voda(); P = [M + Vector((.004 * sin(i * .5), 0, -dl * i / 14)) for i in range(15)]; tube(P, .0066, v, taper=lambda t: 1.5 - 1.0 * sin(t * pi * .75)); return kaplya(M + Vector((0, 0, -dl - r * .6)), r, v, 2.0)
 def ugol(W, rt): return W(rt + Vector((-.068, -.100, .022)))                                        # нижний уголок губ (он лежит на правом боку)
 def s1():                                                           # спит: камера с пола, телефон светит снизу, нитка слюны
     spalnya(1.1); e, pt, W, rt, O = spit(); M = ugol(W, rt); print('РОТ', M[:]); na_polu(M); slyuna(M, .16, .013); area(M + Vector((-.5, -1.3, .9)), M, 14, .7, (.45, .62, 1)); area(M + Vector((.5, -.7, -.45)), M + Vector((0, .1, .1)), 7, .3, (1, .55, .38)); cam((M.x + .16, M.y - 1.62, .66), (M.x + .10, M.y, .47), 31, 2.8, M)
