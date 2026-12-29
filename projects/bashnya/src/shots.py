@@ -11,3 +11,4 @@ exec(open(HERE + '/bash.py').read()); exec(open(HERE + '/gorod.py').read()); exe
 
 _c0 = cam
 def cam(*a, **k): r = _c0(*a, **k); CAM[0].data.clip_end = 60000; return r
+if os.environ.get('IKON'): exec(open(HERE + '/ikon3d.py').read())

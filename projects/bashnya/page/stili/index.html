@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Башня: 5 вариантов интерфейса</title>
+<meta name="claude:search" content="Страница выбора интерфейса для ролика «Эйфелева башня в Алматы». Пять вариантов на одних и тех же кадрах: стеклянные окна со словом за предметом, объёмные буквы в кадре, чёрный островок, наклейки, чертёж. Каждый вариант идёт видео со звуком.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+body{color-scheme:dark;margin:0;background:#17324f;color:#fff;font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+*{box-sizing:border-box;min-width:0}
+header{padding:36px 20px 22px;max-width:1240px;margin:auto}
+h1{font:900 clamp(32px,6vw,52px)/1.05 Onest,system-ui,sans-serif;letter-spacing:-.03em;margin:0 0 12px;text-wrap:balance}
+header p{margin:0;max-width:62ch;color:#dbe7f3}
+.row{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px max(20px,calc((100vw - 1200px)/2)) 28px;scrollbar-color:#ffc24a transparent}
+article{flex:none;width:min(78vw,330px);scroll-snap-align:center}
+button.v{display:block;width:100%;padding:0;border:0;background:#0c1c2e;border-radius:26px;overflow:hidden;cursor:pointer;position:relative;box-shadow:0 22px 44px rgba(0,0,0,.35)}
+video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover}
+button.v span{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.6);color:#fff;font:600 14px Onest,sans-serif;padding:8px 14px;border-radius:99px}
+button:focus-visible{outline:4px solid #ffc24a;outline-offset:3px}
+h2{font:800 24px/1.15 Onest,sans-serif;letter-spacing:-.02em;margin:18px 0 6px}
+article p{margin:0 0 6px;color:#dbe7f3}
+article p b{color:#ffd98a}
+.nav{display:flex;gap:10px;padding:0 20px 20px;max-width:1240px;margin:auto}
+.nav button{min-width:52px;height:48px;border:0;border-radius:14px;background:#ffc24a;color:#17222f;font:800 22px Onest,sans-serif;cursor:pointer}
+footer{background:#b4552d;padding:28px 20px}footer p{max-width:1200px;margin:auto;font-size:18px}
+</style></head><body>
+<header><h1>Пять вариантов интерфейса</h1><p>Кадры и голос везде одни и те же, меняется только то, что поверх. Нажмите на видео, чтобы включить звук. Для выбора достаточно номера, части можно смешивать.</p></header>
+<div class="nav"><button id="prev" aria-label="Предыдущий">←</button><button id="next" aria-label="Следующий">→</button></div>
+<div class="row" id="row"></div>
+<footer><p>В ролик сейчас ставлю вариант 1: он ближе всего к вашему примеру и лучше держит числа и сравнения. Выберете другой, поменяю, съёмку переделывать не нужно.</p></footer>
+<script>{
+const V=[['Стекло и слово','Как в вашем примере про Шато-Гайар. Большое слово стоит за башней, поверх выскакивает стеклянное окно, из него торчит живой 3D-предмет.','Подходит ролику целиком: числа, сравнения, шутки.'],
+['Буквы в кадре','Надпись сделана в самой 3D-сцене: на неё падает солнце, её закрывают предметы. Окон почти нет.','Самый киношный, но на схемах текста мало.'],
+['Островок','Чёрная капсула сверху, как на телефоне. Она одна на весь ролик и сама растягивается под новое.','Спокойный, картинку почти не закрывает.'],
+['Наклейки','Предметы вырезаны с белой каймой, слова на цветных полосках, всё чуть дрожит.','Самый весёлый и громкий.'],
+['Чертёж','Тонкие линии цепляются за предмет, большие лёгкие цифры, приборные засечки.','Самый инженерный и строгий.']];
+row.innerHTML=V.map((v,i)=>`<article><button class="v" data-i="${i}" aria-label="Вариант ${i+1}: звук"><video src="v${i+1}.mp4" poster="p${i+1}.jpg" muted loop playsinline preload="metadata"></video><span>звук выкл</span></button><h2>${i+1}. ${v[0]}</h2><p>${v[1]}</p><p><b>${v[2]}</b></p></article>`).join('');
+const A=[...document.querySelectorAll('video')];
+const io=new IntersectionObserver(L=>L.forEach(e=>{const v=e.target;if(e.isIntersecting)v.play().catch(()=>{});else{v.pause()}}),{threshold:.5});A.forEach(v=>io.observe(v));
+row.addEventListener('click',e=>{const b=e.target.closest('button.v');if(!b)return;const me=b.querySelector('video'),on=me.muted;A.forEach(v=>{v.muted=true;v.parentNode.querySelector('span').textContent='звук выкл'});if(on){me.muted=false;me.currentTime=0;b.querySelector('span').textContent='звук вкл'}me.play().catch(()=>{})});
+const step=d=>{const C=[...row.children],x=row.scrollLeft+row.clientWidth/2;let i=C.findIndex(c=>c.offsetLeft+c.offsetWidth>x-10);i=Math.max(0,Math.min(C.length-1,(i<0?0:i)+d));C[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',inline:'center',block:'nearest'})};
+prev.onclick=()=>step(-1);next.onclick=()=>step(1);
+document.addEventListener('keydown',e=>{if(e.key=='ArrowRight')step(1);if(e.key=='ArrowLeft')step(-1)});
+}</script></body></html>

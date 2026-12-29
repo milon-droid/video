@@ -1,15 +1,18 @@
-"""Кадры 3D → плавные планы (RIFE) → <R>/m/base.mp4. python3 montaj.py <R> [планы | --skleit]"""
-import json, os, subprocess, sys
-H = os.path.dirname(os.path.abspath(__file__)); R = sys.argv[1]; ONLY = sys.argv[2:]; S = json.load(open(H + '/timeline.json'))['shot']; V = f'{R}/m'; os.makedirs(V, exist_ok=True)
-RF = '/tmp/claude-0/s/935394983640/scratchpad/l2/rife/rife-ncnn-vulkan-20221029-ubuntu'; X = lambda *a: subprocess.run([str(q) for q in a], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-ENC = ('-c:v', 'libx264', '-crf', 13, '-preset', 'medium', '-pix_fmt', 'yuv420p'); LOOK = 'scale=720:1280:flags=lanczos,unsharp=5:5:0.45:5:5:0,eq=contrast=1.05:saturation=1.10,setsar=1'; parts = []; pred = 0
-for k, (a, b) in S.items():
-    N = round(b * 30) - pred; pred = round(b * 30); o = f'{V}/{k}.mp4'; parts.append(o)
-    if '--skleit' in ONLY or (ONLY and k not in ONLY): continue
-    if k[0] == 'U': X('ffmpeg', '-y', '-f', 'lavfi', '-i', f'color=c=0x16202f:s=720x1280:r=30', '-frames:v', N, *ENC, o); continue
-    i, u = f'{V}/i_{k}', f'{V}/o_{k}'; [os.makedirs(q, exist_ok=True) for q in (i, u)]; [os.remove(f'{q}/{x}') for q in (i, u) for x in os.listdir(q)]; F = sorted(x for x in os.listdir(f'{R}/{k}') if x.endswith('.png'))
-    for j, x in enumerate(F): X('ffmpeg', '-y', '-i', f'{R}/{k}/{x}', '-pix_fmt', 'rgb24', f'{i}/{j:05d}.png')
-    X(f'{RF}/rife-ncnn-vulkan', '-g', -1, '-j', '1:4:1', '-i', i, '-o', u, '-m', f'{RF}/rife-v4.6', '-n', N, '-f', '%05d.png'); X('ffmpeg', '-y', '-framerate', 30, '-start_number', 1, '-i', f'{u}/%05d.png', '-vf', LOOK + ',tpad=stop_mode=clone:stop_duration=1', '-frames:v', N, *ENC, o); [os.remove(f'{q}/{x}') for q in (i, u) for x in os.listdir(q)]; print(k, len(F), '→', N, flush=True)
-if not ONLY or '--skleit' in ONLY:
-    open(f'{V}/l.txt', 'w').write(''.join(f"file '{p}'\n" for p in parts)); X('ffmpeg', '-y', '-f', 'concat', '-safe', 0, '-i', f'{V}/l.txt', '-c', 'copy', f'{V}/base.mp4')
-    n = int(subprocess.run(['ffprobe', '-v', 'error', '-count_packets', '-select_streams', 'v', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', f'{V}/base.mp4'], capture_output=True, text=True).stdout.strip(',\n')); print('основа', n, 'из', pred, '' if n == pred else 'НЕ СОШЛОСЬ')
+"""Съёмка → плавные 30 к/с и маски. python3 montaj.py <папка вывода> [планы…]: <out>/f/%05d.jpg и <out>/m/%05d.png по номеру кадра ролика (для kino.js: baza, mbaza)"""
+import json, os, subprocess, sys, glob, shutil
+from PIL import Image
+from concurrent.futures import ThreadPoolExecutor
+H = os.path.dirname(os.path.abspath(__file__)); B = '/tmp/claude-0/s/935394983640/scratchpad/big'; R = sys.argv[1]; ONLY = sys.argv[2:]; S = json.load(open(H + '/timeline.json'))['shot']
+RF = '/tmp/claude-0/s/935394983640/scratchpad/l2/rife/rife-ncnn-vulkan-20221029-ubuntu/rife-v4.6'; PY = os.path.expanduser('~/.venvs/qwentts/bin/python'); [os.makedirs(f'{R}/{q}', exist_ok=True) for q in 'fm']
+def rife(src, dst, N): shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst); subprocess.run([PY, H + '/../../../tools/rife_cpu.py', src, dst, str(N), RF], check=True, stdout=subprocess.DEVNULL); return sorted(glob.glob(dst + '/*.png'))
+def one(k):
+    a, b = S[k]; f0, N = round(a * 30), round(b * 30) - round(a * 30); d = next(q for q in (f'{B}/b2/{k}', f'{B}/ba/{k}') if glob.glob(q + '/*.png')); F = sorted(glob.glob(d + '/*.png')); i = f'{R}/i_{k}'; shutil.rmtree(i, ignore_errors=True); os.makedirs(i)
+    for j, x in enumerate(F): Image.open(x).convert('RGB').resize((720, 1280), Image.LANCZOS).save(f'{i}/{j:05d}.png')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-pattern_type', 'glob', '-i', f'{R}/o_{k}/*.png', '-vf', 'unsharp=5:5:0.45:5:5:0,eq=contrast=1.05:saturation=1.10', '-q:v', '2', '-start_number', str(f0 + 1), f'{R}/f/%05d.jpg'], check=True)
+    G = sorted(glob.glob(f'{B}/msk/{k}/*.png')); n = 0
+    if G:
+        shutil.rmtree(i); os.makedirs(i)
+        for j, x in enumerate(G): Image.open(x).convert('L').resize((720, 1280), Image.LANCZOS).convert('RGB').save(f'{i}/{j:05d}.png')
+        for j, x in enumerate(rife(i, f'{R}/o_{k}', N)): q = Image.open(x).convert('L'); z = Image.new('LA', q.size, 255); z.putalpha(q); z.save(f'{R}/m/{f0 + 1 + j:05d}.png', compress_level=1); n += 1
+    shutil.rmtree(i); shutil.rmtree(f'{R}/o_{k}'); print(k, N, len(F), 'маска', n, flush=True)
+with ThreadPoolExecutor(2) as p: list(p.map(one, ONLY or S))
