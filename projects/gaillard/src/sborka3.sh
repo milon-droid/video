@@ -1,7 +1,7 @@
 #!/bin/bash
 # v3: сборка после голоса и съёмки. bash sborka3.sh <рабочая папка> [golos] [rife] [film] [zvuk]   (без слов — всё)
 S=$1; shift; DO="${*:-golos rife film zvuk}"; P=$(cd "$(dirname "$0")/.." && pwd); PY=~/.venvs/qwentts/bin/python; cd $P/src
-if [[ $DO == *golos* ]]; then for f in ../assets/vo/v3/[a-z][0-9].wav; do i=$(basename $f .wav); python3 pauzy.py $f ../assets/vo/v3/z_$i.wav ${PAUZA:-.42}; done; OMP_NUM_THREADS=4 $PY words3.py v3; fi
+if [[ $DO == *golos* ]]; then for f in ../assets/vo/v3/[a-z][0-9].wav; do i=$(basename $f .wav); T=${PAUZA:-.38}; M=.13; python3 pauzy.py $f $S/pz.wav $T $M; [ $i = k1 ] && python3 rez.py $f $S/pz.wav .80:.10 1.19:.38 1.55:.36 1.87:.34; ffmpeg -v error -y -i $S/pz.wav -af atempo=${TEMPO:-1.04} ../assets/vo/v3/z_$i.wav || echo "ОШИБКА $i"; done; OMP_NUM_THREADS=4 $PY words3.py v3; fi
 python3 timeline3.py
 if [[ $DO == *rife* ]]; then mkdir -p $S/v3/m; python3 - $S <<'Q' > $S/rife3.txt
 import json,os,sys

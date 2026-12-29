@@ -7,7 +7,7 @@ from lines import L as LR
 def dur(f): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout) if os.path.exists(f) else None
 GAP = dict(h1=.05, h2=.38, m1=.50, m2=.38, m3=.38, g1=.42, b1=.45, b2=.42, b3=.42, d1=.45, d2=.38, k1=.45, k2=.42, w1=.60, w2=.42, w3=.45, w4=.45, w5=.42, q1=.60); t = 0; V = {}
 W = json.load(open(f'{VO}/words.json')) if os.path.exists(f'{VO}/words.json') else {}
-for i, s, _ in LR: t += GAP[i]; d = dur(f'{VO}/z_{i}.wav') or dur(f'{VO}/{i}.wav') or len(s) / 14.5; V[i] = [round(t, 3), round(t + d, 3)]; t += d
+for i, s, _ in LR: t += GAP[i] * .85; d = dur(f'{VO}/z_{i}.wav') or dur(f'{VO}/{i}.wav') or len(s) / 14.5; V[i] = [round(t, 3), round(t + d, 3)]; t += d
 def starts(i):
     s = next(s for j, s, _ in LR if j == i).split(); st = W.get(i); a, b = V[i]
     if st and len(st) == len(s): return s, [a + x for x in st]
