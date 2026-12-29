@@ -8,7 +8,7 @@ import {EX} from './g39';
 import {I4} from './g40';
 import {Cards} from './cards';
 import {Cd, Ct, End, Flag, Night, NV, Open, Tri, f} from './g34';
-import {Ask, Dk, GD, Hud, KZ, Leg, Nam, Pens, RE, Rub, Say, Sc, Sub, Tb, Tro, Way, YE} from './efir';
+import {Ask, Bal, Dk, GD, Hud, KZ, Leg, Nam, Pens, Place, RE, Rub, Say, Sc, Sub, Tb, Tro, Way, YE} from './efir';
 import TM from './y9time.json';
 const {seq, F, D} = kit; type Q = {id: string; cap?: string; a: number; d: number; ws?: number[]}; const TI = TM as Q[], el = (g: (a: number, b: number) => React.ReactNode): El => g, at = (s: string) => TI.find((x) => x.id === s || x.cap?.replace(/\*/g, '').includes(s))!;
 const Im: React.FC<{s: string; a: number; b: number; p: [number, number, number][]}> = ({s, a, b, p: [q0, q1]}) => { const t = useT(), k = clamp((t - a) / (b - a)), [x, y, z] = q0.map((m, i) => mx(m, q1[i], k)); return <div style={F}><Img src={staticFile(s)} style={{width: 1080, height: 1920, objectFit: 'cover', objectPosition: `${x * 100}% ${y * 100}%`, transformOrigin: `${x * 100}% ${y * 100}%`, transform: `scale(${z})`, filter: 'contrast(1.05) saturate(1.05)'}} /></div>; };
@@ -23,8 +23,6 @@ const wd = (s: string, n: number) => { const q = at(s); return q.a + q.ws![n]; }
 const City: React.FC<{a: number; k: React.ReactNode}> = ({a, k}) => { const t = useT(); return <div style={{...F, background: 'linear-gradient(160deg,#7cc0ea,#3f86bd 60%,#1c3d63)'}}><Img src={staticFile('logo/city.png')} style={{position: 'absolute', left: 190, top: 240, width: 700, transform: `scale(${1 + 0.04 * (t - a)})`}} />{k}</div>; };
 const Two: React.FC<{q: number; x: React.ReactNode; y: React.ReactNode}> = ({q, x, y}) => <>{useT() < q ? x : y}</>;
 const U: [string, string, string][] = [['2025', 'алды', '#0a2a6b'], ['2026', 'алды', '#0a2a6b'], ['2027', '?', RE]];
-/** финал: название канала и кнопка */
-const Sg: React.FC<{a: number}> = ({a}) => { const t = useT(); return <div style={{...F, background: RE}}><div style={{position: 'absolute', left: 0, width: 1080, top: 560, textAlign: 'center', ...f(300, 900), lineHeight: 0.95, transform: `scale(${1.12 - 0.12 * EX(t, a, 0.6)})`}}>ҚЫЗЫЛ<br />ҚАҒАЗ</div><Sub a={a + 0.35} /></div>; };
 const L: Record<string, El | null> = {
   'Бүкіл жыл': el((a, b) => <Hook a={a} b={b} />), sting: el((a) => <I4 a={a} />), t1: null, t2: null, t3: null, t4: null, t5: null,
   'Арсенал чемпиондықты': seq([['ar_d', 0.2, 1]], (a) => <Nam a={a + 0.25} n="Арсенал" s="" k={['8059 күн', 'титулсыз']} lg="ars" cnt={[22, 'жыл']} />),
@@ -39,7 +37,7 @@ const L: Record<string, El | null> = {
   'күліп көрсін': seq([['ky_hold', 0.2, 1], ['ky_lift', 0.7, 1.2]], (a) => <Tro a={a - 9} n={[a - 8, a - 8, a - 8]} />),
   'Ал Испания': seq([['f_cel', 0.2, 1], ['f_trophy', 0.4, 1]], (a) => <Nam a={a} n="Испания" s="" k={['Әлем чемпионы', '2026']} lg="fl/es" />),
   'Торрестің': seq([['f_goal', 0, 1.3], ['f_ferr', 0.6, 0.9], ['f_ferb', 0.3, 1]], (a) => <Sc a={a} g={a + 0.95} l={['ИСП', 'fl/es']} r={['АРГ', 'fl/ar']} s={['0', '0']} s2={['1', '0']} hit="Торрес 106′" tag="Мундиаль финалы" />),
-  'Комо тоғыз': v('rv/d-ces1', 0.3, {full: 1, g: 0, y: 0.25, k: (a) => <Way a={a} st={0.32} tag="КОМО ЖОЛЫ" L={[['2017', 'банкрот', '#4a4f5c'], ['2019', 'С сериясы', '#0a3a6e'], ['2024', 'А сериясы', '#0e5aa7'], ['2026', 'ЛЧ', YE]]} />}),
+  'Комо тоғыз': v('rv/d-ces1', 0.3, {full: 1, g: 0, y: 0.25, k: (a) => <Way a={a} st={0.32} tag="КОМО ЖОЛЫ" L={[['2017', 'банкрот', '#4a4f5c'], ['2019', 'С сериясы', '#0a3a6e'], ['2024', 'А сериясы', '#0e5aa7'], ['2026', 'ЧЛ', YE]]} />}),
   'быт-шытын': seq([['c2_joy', 0.1, 1], ['c2_hug', 0.4, 1.2]], (a) => <Sc a={a} g={a + 0.9} l={['ЛАН', 'lens']} r={['КОМ', 'como']} s={['0', '0']} s2={['1', '9']} tag="Чемпиондар лигасы" />),
   'Лацио': seq([['lz_hug', 0.4, 0.8], ['lz_arm', 5.4, 1.1]], (a) => <Tb a={a} tag="А СЕРИЯСЫ · 16 ТУР" rows={[['lazio', 'Лацио', 42, '1'], ['int', 'Интер', 37, '2'], ['mil', 'Милан', 35, '3']]} />),
   'үш «Б»': el((a) => <Tri a={a} q={a + B1.d} />), 'Бермуд': null,
@@ -56,20 +54,20 @@ const L: Record<string, El | null> = {
   'Неймар': el((a, b) => <Trio a={a} b={b} />),
   flag: el((a, b) => <Flag a={a} b={b} mv={(q) => <Nam a={q} n="Дастан Сәтбаев" s="" k={['Қайрат → Челси', '7 жыл']} lg="che" />} />), 'Дастан Қайраттан': null,
   'есебін': seq([['rv/e-b12', 0.3, 0.8], ['rv/e-bface', 0.8, 1.2]], (a) => <Sc a={a} l={['БЕР', 'bur']} r={['БОЛ', 'bol']} s={['2', '1']} g={a - 9} s2={['2', '1']} hit="Сәтбаев: голдық пас" tag="" />),
-  'Ал Қайрат': seq([['ka_run', 0.2, 1], ['ka_ref', 0.2, 1]], (a) => <Nam a={a} n="Қайрат · ЛЧ" s="" big="36" k={['36-дан соңғы', '1 ұпай']} lg="kai" />),
-  'сүрінді': seq([['ka_brd', 0.3, 0.9], ['ka_sad', 0.2, 1.2]], (a) => <Nam a={a} n="Қайрат · ЛК" s="" big="28" k={['плей-оффқа өтпеді']} lg="kai" />),
-  'Құрама Ұлттар': seq([['kz_fan', 0.2, 1], ['kz_17', 0, 1], ['kz_21', 0.4, 1]], (a) => <Nam a={a} n="Қазақстан" s="" big="0" k={['жеңіс', '3 жеңіліс']} lg="fl/kz" />),
+  'Ал Қайрат': seq([['ka_run', 0.2, 1], ['ka_ref', 0.2, 1]], (a) => <Place a={a} lg="kai" n="Қайрат" tag="ЧЛ · Чемпиондар лигасы" pos={36} r="1 ұпай" />),
+  'сүрінді': seq([['ka_brd', 0.3, 0.8], ['ka_sad', 0.2, 1.3]], (a) => <Place a={a} lg="kai" n="Қайрат" tag="КЛ · Конференциялар лигасы" pos={28} r="5 ұпай" />),
+  'Құрама Ұлттар': seq([['kz_17', 0, 0.8], ['kz_21', 1.3, 1.6]], (a) => <Bal a={a} lg="fl/kz" n="Қазақстан" tag="Ұлттар лигасы" on={0} v={[[0, 'жеңіс'], [3, 'тең'], [3, 'жеңіліс']]} />),
   'не күтеміз': el((a, b) => <End a={a - 0.55} b={b} />),
   'үшінші кубогын': seq([['ps_solo', 0, 1, {f: D}]], (a) => <Ask a={a} i={1} lg="psg" q="Үшінші кубок" l="2 кубок" r="3?" k={2 / 3} n={3} />),
   'мыңыншы': seq([['rn_smile', 1, 1]], (a) => <Ask a={a} i={2} lg="fl/pt" q="Мыңыншы гол" l="992" r="1000?" k={0.992 * 0.93} />),
   'Челси үшін': seq([['rv/e-cel', 0.9, 1]], (a) => <Ask a={a} i={3} lg="che" q="АПЛ-дегі 1-гол" l="0 гол" r="1?" k={0} />),
   'қандай жаза': el((a) => <City a={a} k={<Ask a={a} i={4} lg="city" q="Сити жазасы" l="114 айып" r="?" k={0.75} n={4} c={GD} />} />),
-  'Пікірге': el((a) => <Say a={a} />), 'Қызыл қағазға': el((a) => <Sg a={a} />),
+  'Пікірге': seq([['y_scr', 0.2, 1, {f: 'brightness(1.4)'}]], (a) => <Say a={a} />), 'Қызыл қағазға': seq([['wf_ref_s', 0, 1, {box: [0, 0, 1080, 1920]}]], (a) => <Sub a={a + 0.5} />),
 };
 const KEY = Object.keys(L), pick = (q: Q) => { const k = KEY.find((x) => x === q.id || q.cap?.replace(/\*/g, '').includes(x)); if (!k) throw new Error('нет сцены: ' + q.id + q.cap); return k; };
 /** смена темы внутри рубрики — сдвиг, а не резкая склейка */
 const MV = new Set(['Кейнді', 'Ал Испания', 'Лацио', 'үш «Б»', 'Возинья', 'МЮ үшіншіден', 'Ал Италия', 'Роналду да', 'Неймар', 'Ал Қайрат', 'Құрама Ұлттар', 'мыңыншы', 'Челси үшін', 'қандай жаза']);
-const M = make(TI.map((q) => { const k = pick(q), c = /^t\d/.test(q.id); return [q.cap && !c ? q.cap : '·', L[k], {d: q.d, ws: q.ws, y: /Арсенал чемп|быт-шытын|Гол соғып|екінші жыл|Үшінші мунд|Он бір|Ал Италия|үш «Б»/.test(k) ? (/Үшінші|екінші жыл/.test(k) ? 1720 : 1670) : 1625, ...(k === 'Возинья' ? {s: 0.78} : {}), ...(q.cap && !c ? {} : {h: 1}), ...(MV.has(k) ? {m: 'push'} : {})}]; }) as Beat[], 0, 0.42);
+const M = make(TI.map((q) => { const k = pick(q), c = /^t\d/.test(q.id); return [q.cap && !c && !/Пікірге|Қызыл қағазға/.test(k) ? q.cap : '·', L[k], {d: q.d, ws: q.ws, y: /Арсенал чемп|быт-шытын|Гол соғып|екінші жыл|Үшінші мунд|Он бір|Құрама|Ал Қайрат|Ал Италия|үш «Б»|Қызыл қағазға/.test(k) ? (/Үшінші|екінші жыл|Қызыл қағазға/.test(k) ? 1720 : 1670) : 1625, ...(k === 'Возинья' ? {s: 0.78} : {}), ...(q.cap && !c && !/Пікірге|Қызыл қағазға/.test(k) ? {} : {h: 1}), ...(MV.has(k) ? {m: 'push'} : {})}]; }) as Beat[], 0, 0.42);
 const CC = [0, 1, 2, 3, 4].map((i) => at(`t${i + 1}`)), SG = at('sting'), END = at('не күтеміз').a, STOP = at('Пікірге').a, K = 90 / (END - SG.d);
 const Over: React.FC = () => { const t = useT(); if (t < SG.a + SG.d) return null; const i = CC.reduce((s, c, j) => (t >= c.a - 0.16 ? j : s), -1), c = CC[Math.max(0, i)], e = c.a + c.d, on = i >= 0 && t < e + 0.3, h = on ? i - (t < c.a + 0.1 ? 1 : 0) : i; return <>{t < STOP && (t < END || t > END + at('не күтеміз').d) && (!on || t < c.a + 0.1) && <Hud m={Math.min(90, (t - SG.d) * K)} i={h} a={on ? -9 : e + 0.28} add={t >= END} />}{i >= 0 && <Rub i={i} a={c.a} b={e} fl={i === 4} />}</>; };
 const X: React.FC = () => <Cards flat><M.X /><UI><Over /></UI></Cards>;

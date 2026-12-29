@@ -17,7 +17,7 @@ if 1:
     for k in('Наурызда','Мамырда','Кейнді','Ал Испания','Лацио','Возинья','МЮ үш','Ал Италия','Месси құ','Роналду да','Неймар','Ал Қайрат','Құрама','үшінші кубогын','мыңыншы','Челси үшін','қандай жаза'):C+=[(at(k),'foley-paper-slide',-27)]
     for k,st,n in(('Үшінші мунд',.42,3),('Комо тоғыз',.32,4),('екінші жыл',.5,3)):C+=[(at(k)+.1+j*st,'impact-medium-soft',-28) for j in range(n)]
     for k in('үшінші кубогын','мыңыншы','Челси үшін','қандай жаза'):C+=[(at(k)+.7,'impact-medium-soft',-27)]
-    C+=[(at('flag'),'whoosh-medium-soft',-25),(at('flag')+.3,'impact-deep-soft',-24),(at('не күтеміз')+.95,'whoosh-medium-soft',-24),(at('Пікірге'),'whoosh-medium-soft',-24),(at('Қызыл қағазға'),'whoosh-slow-hard',-22),(at('Қызыл қағазға')+.5,'impact-deep-hard',-18),(at('Қызыл қағазға')+1.1,'impact-medium-soft',-24)]
+    C+=[(at('flag'),'whoosh-medium-soft',-25),(at('flag')+.3,'impact-deep-soft',-24),(at('не күтеміз')+.95,'whoosh-medium-soft',-24),(at('Пікірге'),'whoosh-medium-soft',-24),(at('Қызыл қағазға')+.45,'whoosh-medium-soft',-24),(at('Қызыл қағазға')+1.65,'impact-medium-soft',-20)]
     for t,i,q in C:put(E,fx(i,q),t,1)
     X=V+m+E;o='Y9';af='volume=5.5dB,alimiter=limit=.8:level=0'
     act=sp>.8;print('голос − музыка, дБ:',round(rms(V[act])-rms(m[act]),1))
