@@ -1,0 +1,14 @@
+{"roles":{
+"vphilA":{"instruct":"Young Russian man around 25, bright slightly high voice, comedic, panicking but pretending everything is fine, fast, breathless, nervous smile in the voice.","ref":"Да всё, всё, я уже еду! Честно, пять минут, ну десять максимум!"},
+"vphilB":{"instruct":"Chubby Russian guy around 30, husky sleepy warm voice, lazy charming liar, comedic, overly confident tone, expressive cartoon acting.","ref":"Да всё, всё, я уже еду! Честно, пять минут, ну десять максимум!"},
+"vrex":{"instruct":"Russian man around 30, low calm deadpan voice, dry humor, unhurried, slightly suspicious, close to the phone.","ref":"Ага. Ну хорошо. Я на месте, стою, жду тебя."}},
+"lines":[
+{"id":"r1","role":"vrex","text":"Ты где?"},
+{"id":"r2","role":"vrex","text":"Что это было?"},
+{"id":"r3","role":"vrex","text":"Долго паркуешься."},
+{"id":"a1","role":"vphilA","text":"Уже выехал!"},
+{"id":"a2","role":"vphilA","text":"Лежачий полицейский!"},
+{"id":"a3","role":"vphilA","text":"Ливень! Дворники не справляются!"},
+{"id":"b1","role":"vphilB","text":"Уже выехал!"},
+{"id":"b2","role":"vphilB","text":"Лежачий полицейский!"},
+{"id":"b3","role":"vphilB","text":"Ливень! Дворники не справляются!"}]}
