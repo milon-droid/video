@@ -88,7 +88,7 @@ def k_resh():                                                         # решё
 @shot
 def k_veter():
     studia(); m = zhelezo('zh', (.42, .28, .15)); b = Bsh(m, (0, 0, 0), 0)
-    def st(t): b.kach(1.6 * math.sin(t * 7)); cam((lin(-20, 20, t), -620, 40), (0, 0, 158), 25)
+    def st(t): b.kach(1.6 * math.sin(t * 7)); cam((lin(-20, 20, t), -430, 40), (0, 0, 150), 25)
     return st, .12
 # ---------- разборка
 @shot
@@ -115,7 +115,7 @@ def a_mesto():
 @shot
 def a_mon():                                                          # монумент под аркой
     P = almata((-30, 0), 300, (8, 22)); kontur(); b = Bsh(prizrak(k=.22, e=1.3), ck=False); b.vid(114, net=(2, 3, 'e2'))
-    def st(t): P.at(t * 3); cam((lin(-52, -36, t), -84, 2.4), (-13, 41, lin(21, 24, t)), 20)
+    def st(t): P.at(t * 3); cam((lin(-26, -12, t), -47, 2.0), (-13, 41, lin(26, 29, t)), 17)
     return st, .4
 @shot
 def a_prosp():                                                        # Сатпаева между ногами, пробка
@@ -126,7 +126,7 @@ def a_prosp():                                                        # Сатп
 @shot
 def p_nogi():
     P = almata(gap=(12, 34)); m = zhelezo(); b = Bsh(m); lesa(worn('brus', (.46, .31, .17), rnd=.3)); K = stroyka(m)
-    def st(t): P.at(t * 3); b.vid(lin(4, 58, ss(t, 0, .95)), 26, 11, up=46, net=('e1', 'a')); [setattr(k, 'rotation_euler', (0, 0, (.05, 2.7)[i] + .35 * math.sin(t * 3 + i))) for i, k in enumerate(K)]; cam((lin(-175, -140, t), lin(-215, -190, t), lin(44, 34, t)), (-13, 41, 32), 22)
+    def st(t): P.at(t * 3); b.vid(lin(4, 58, ss(t, 0, .95)), 26, 11, up=46, net=('e1', 'a')); [setattr(k, 'rotation_euler', (0, 0, (.05, 2.7)[i] + .35 * math.sin(t * 3 + i))) for i, k in enumerate(K)]; cam((lin(-125, -100, t), lin(-135, -125, t), lin(108, 98, t)), (-13, 41, lin(12, 20, t)), 26)
     return st, .4
 def _etazh_na(b, f, hv=0):                                            # первый этаж отдельной группой
     E1 = next(L for z, k, q, L in b.p if k == 'e1'); e = link(bpy.data.objects.new('E1', None)); e.location = (0, 0, 52)
@@ -139,7 +139,7 @@ def p_perekos():                                                      # этаж
     return st, .4
 @shot
 def p_pesok():                                                        # ящик с песком: поршень садится, куча растёт
-    P = almata(pered(-50, -50)[:2], 260); m = zhelezo(); b0 = set(sc.objects); O = pered(-49, -52); st_ = mt('kamen2', (.46, .41, .33), .85, 0, 0, .5, 3, .05); pe = mt('pes', (.70, .52, .28), .95, 0, 0, .5, 30, .01); sl = mt('stal', (.20, .22, .24), .35, 0, .8, .15, 12, .01); br = worn('brus', (.42, .29, .16), rnd=.3)
+    P = almata(pered(-50, -50)[:2], 260, el=56, az=-118); m = zhelezo(); b0 = set(sc.objects); O = pered(-49, -52); st_ = mt('kamen2', (.46, .41, .33), .85, 0, 0, .5, 3, .05); pe = mt('pes', (.70, .52, .28), .95, 0, 0, .5, 30, .01); sl = mt('stal', (.20, .22, .24), .35, 0, .8, .15, 12, .01); br = worn('brus', (.42, .29, .16), rnd=.3)
     b = Bars(); n = Vector((0, -1, 0)); p = lambda s, t, y=0: Vector((s * 1.5 + 6 * t, y + 3 * t, 3.55 + 12.45 * t)); [b.add(p(s, 0, y), p(s, 1, y), .55) for s in (-1, 1) for y in (0, 2.4)]
     for i in range(6): t0, t1 = i / 6, (i + 1) / 6; b.lat(p(-1, t0), p(1, t1), .42, n, .11); b.lat(p(1, t0), p(-1, t1), .42, n, .11); b.add(p(-1, t0), p(1, t0), .2)
     UP = [b.mesh('noga', m), cu((0, 1.2, 3.5), (4.4, 3.8, .35), m)]; bm = [tuple((s * 1.5 + 6 * t + dx, 3 * t - .29, 3.55 + 12.45 * t)) for s in (-1, 1) for t in np.linspace(.02, .98, 60) for dx in (-.16, .16)]; UP += [ball(q, .045, m) for q in bm]; cu((0, 1.2, .35), (6.4, 5.6, .7), st_); PL = []; ST = []
@@ -157,11 +157,11 @@ def p_pesok():                                                        # ящик
 def e_poyas():                                                        # этаж сел, ремень застёгнут
     P = almata(gap=(12, 34)); m = zhelezo(); b = Bsh(m); stroyka(m, False); lesa(worn('brus', (.46, .31, .17), rnd=.3)); e = _etazh_na(b, 0); A1 = [L for z, k, q, L in b.p if k == 'a']; PF = Puffs(12, (.70, .66, .60), .5, 5)
     def st(t):
-        P.at(t * 3); b.vid(57.6); T_ = .26; u = min(t / T_, 1) ** 2; e.location = (0, 0, 52 + lin(13, 0, u)); [setattr(o, 'hide_render', t < .45) for L in A1 for o in L]; q = max(0, t - T_); j = .9 * math.exp(-q * 14) * math.sin(q * 90) if q > 0 else 0; cam((lin(-215, -190, t), lin(-190, -205, t), 58 + j), (-13, 41, 40 + j), 23); PF.at(pered(-36, -36, 50), (t - T_) * 2.2, 13, 16)
+        P.at(t * 3); b.vid(57.6); T_ = .26; u = min(t / T_, 1) ** 2; e.location = (0, 0, 52 + lin(13, 0, u)); [setattr(o, 'hide_render', t < .45) for L in A1 for o in L]; q = max(0, t - T_); j = .9 * math.exp(-q * 14) * math.sin(q * 90) if q > 0 else 0; cam((lin(-150, -125, t), lin(-120, -140, t), 92 + j), (-13, 41, 34 + j), 26); PF.at(pered(-36, -36, 50), (t - T_) * 2.2, 13, 16)
     return st, .4
 # ---------- заклёпка и болт вблизи (в метрах, стенд перед городом)
 def _uzel():
-    svet_al(30, -150); city(); m = zhelezo('zhu', (.30, .19, .10)); z0 = 70.; b0 = set(sc.objects); O = Vector(pered(-40, -66, z0)); cu((0, .02, 0), (1.7, .04, .62), m); cu((.35, -.018, 0), (.95, .036, .60), m); [cu((0, .10, s * .27), (1.9, .16, .04), m) for s in (-1, 1)]; R_ = .030
+    svet_al(30, -150); city(); m = zhelezo('zhu', (.150, .088, .048)); z0 = 70.; b0 = set(sc.objects); O = Vector(pered(-40, -66, z0)); cu((0, .02, 0), (1.7, .04, .62), m); cu((.35, -.018, 0), (.95, .036, .60), m); [cu((0, .10, s * .27), (1.9, .16, .04), m) for s in (-1, 1)]; R_ = .030
     def zak(x, z, mm, s=1.): o = ball((x, -.036, z), (R_ * s, R_ * .72 * s, R_ * s), mm); return o
     return m, O, b0, zak
 def _posta(b0, O):
@@ -204,7 +204,7 @@ def v_kach():
     P = almata(gap=(12, 34), v=0.); m = zhelezo(); b = Bsh(m); hot = mt('krasn', (1, .05, .015), .4, 1.9); b.krasit(lambda z, k, q: k in ((2, 3), (3, 0)), hot); ok = [False]
     def st(t):
         if t > .80 and not ok[0]: ok[0] = True; b.krasit(lambda z, k, q: k in ((2, 3), (3, 0)), mt('zelen', (.05, .75, .30), .4, 1.2))
-        b.kach(9 * math.sin(t * 13) * (1 - .55 * t)); cam((-90, -520, 120), (-13, 41, 150), 24)
+        b.kach(9 * math.sin(t * 13) * (1 - .55 * t)); cam((-90, -520, 120), (-13, 41, 158), 33)
     return st, .36
 # ---------- готово
 @shot
@@ -215,7 +215,7 @@ def o_stoit():
 @shot
 def i_verh():                                                         # с третьего этажа: горы и город
     P = almata(CEN, 700, (14, 40)); m = zhelezo(); b = Bsh(m); zemlya = None
-    def st(t): P.at(t * 4); cam(pered(lin(-4.5, 3.5, ss(t)), 7.7, 278.0), pered(lin(-60, 70, ss(t)), 1000, lin(130, 196, ss(t))), 19)
+    def st(t): P.at(t * 4); cam(pered(lin(-4.5, 3.5, ss(t)), 7.7, 278.0), pered(lin(-60, 70, ss(t)), 1000, lin(175, 232, ss(t))), 20)
     return st, .4
 def vyveska(x, y, s, dz=0):
     w = mt('vyv', (.86, .80, .62), .6); t = mt('kr', (.45, .04, .03), .6); br = worn('brus', (.42, .29, .16), rnd=.3); b0 = set(sc.objects); cu((0, 0, 2.35), (2.3, .07, .82), w); nomer(s, (0, -.045, 2.33), .66, (pi / 2, 0, 0), t); [bar((k * .95, .05, 0), (k * .95, .05, 2.75), .09, .09, br) for k in (-1, 1)]; e = empt(set(sc.objects) - b0, 'V'); e.location = (x, y, dz); return e
@@ -232,7 +232,7 @@ def i_baur():                                                         # чаша
         for v in o.data.vertices: v.co *= 1 + .16 * noise.noise(v.co * 40 + Vector((i, 0, 0)))
         o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); o.data.materials.append(bk); o.scale = (1.15, .95, .8); o.location = (q * math.cos(a), q * math.sin(a), (.108, .148, .185)[lay]); o.rotation_euler = (R.uniform(-.4, .4), R.uniform(-.4, .4), R.uniform(0, 6))
     glb('kumgan', .34, .22, .34, .6, z=0); glb('bowl1', -.30, -.04, .075, z=0); w = _posta(b0, O)
-    def st(t): cam(w((lin(-.42, -.26, t), -.98, .36)), w((.03, .0, .135)), 34, 3.2)
+    def st(t): cam(w((lin(-.42, -.26, t), -.98, .36)), w((.03, .0, .165)), 38, 3.2)
     return st, .5
 # ---------- «а у нас такая уже есть»
 def _kop():
@@ -246,7 +246,7 @@ def c_mest():                                                         # каме
 @shot
 def c_kopia():                                                        # отъезд: сзади наша, настоящая
     P = _kop(); b = Bsh(zhelezo()); d = (Vector(CEN) - Vector(KOP)).normalized(); s = Vector((-d.y, d.x))
-    def st(t): P.at(t * 4); u = ss(t, 0, .7); p = Vector(KOP) - d * lin(24, 44, u) + s * lin(-3, 7, u); l = Vector(KOP) + d * 10 + s * lin(0, 2.5, u); cam((*p, lin(1.6, 2.0, u)), (*l, lin(10, 14.5, u)), lin(21, 19, u))
+    def st(t): P.at(t * 4); u = ss(t, .10, .92); p = Vector(KOP) - d * lin(25, 74, u) + s * lin(-3, 6, u); l = Vector(KOP) + d * lin(4, 60, u) + s * lin(0, 5, u); cam((*p, lin(1.6, 46, u)), (*l, lin(10.5, 66, u)), lin(21, 19, u))
     return st, .42
 @shot
 def c_fury():                                                         # фуры стоят. Все.
@@ -264,3 +264,6 @@ def o_vecher():                                                       # фина
     P = almata(el=15, az=-160); b = Bsh(zhelezo()); [setattr(o.data, 'color', (1, .62, .34)) for o in sc.objects if o.type == 'LIGHT']
     def st(t): P.at(t * 5); cam((lin(-40, -100, t), lin(-660, -620, t), lin(150, 120, t)), (-13, 41, 150), 24)
     return st, .5
+
+@shot
+def mash_sbor(): mash(); sys.stdout.flush(); os._exit(0)

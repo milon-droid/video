@@ -6,6 +6,11 @@ def slit(objs, mw=None, name='slit'):                                 # слит
 def _imp(n):
     b0 = set(sc.objects); bpy.ops.import_scene.gltf(filepath=f'{B}/glb/{n}.glb'); bpy.context.view_layer.update(); return [o for o in sc.objects if o not in b0]
 _CAR = []
+def mash():                                                           # машины и автобус из готового файла
+    f = f'{GD}/cars.blend'
+    if not os.path.exists(f): c = cars(); b = avtobus(); [setattr(m, 'name', f'M_{i}') for i, m in enumerate(c)]; b.name = 'M_bus'; bpy.data.libraries.write(f, set(c) | {b}, fake_user=True); return c, b
+    with bpy.data.libraries.load(f) as (a, t): t.meshes = a.meshes
+    L = {m.name.split('.')[0]: m for m in t.meshes}; return [L[k] for k in sorted(L) if k != 'M_bus'], L['M_bus']
 def cars():
     if _CAR: return _CAR
     N_ = _imp('cars'); M = [o for o in N_ if o.type == 'MESH']; cen = lambda o: sum((o.matrix_world @ Vector(c) for c in o.bound_box), Vector()) / 8; W_ = [o for o in M if 'heel' in o.name]
@@ -13,7 +18,7 @@ def cars():
         L = [o for o in M if o.parent.name == p]; c = cen(L[0]); L += [w for w in W_ if (cen(w) - c).length < 2.3]; me = slit(L); P = np.array([v.co for v in me.vertices]); P[:, :2] -= P[:, :2].mean(0); u, s, vt = np.linalg.svd(P[::7, :2], full_matrices=False); a = math.atan2(vt[0][1], vt[0][0]); R_ = np.array(Matrix.Rotation(pi / 2 - a, 3, 'Z')); P = P @ R_.T; P[:, :2] -= (P[:, :2].max(0) + P[:, :2].min(0)) / 2
         g = [i for i, m in enumerate(me.materials) if 'Glass' in m.name]; ii = np.array([q.material_index for q in me.polygons]); y = np.mean([P[me.polygons[k].vertices[0]][1] for k in np.where(np.isin(ii, g))[0]])
         if y > 0: P[:, :2] *= -1                                       # салон сдвинут назад: перёд машины смотрит в +y
-        me.vertices.foreach_set('co', P.astype('f4').ravel()); me.update(); _CAR.append(me)
+        me.vertices.foreach_set('co', P.astype('f4').ravel()); me.update(); np.ptp(P[:, 1]) > 3 and len(P) > 3000 and _CAR.append(me)
         for m in me.materials:
             if m.name.startswith('Body') and not m.get('pk'):
                 m['pk'] = 1; T = m.node_tree; b = next(q for q in T.nodes if q.type == 'BSDF_PRINCIPLED'); oi = T.nodes.new('ShaderNodeObjectInfo'); x = T.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MIX'; x.inputs[0].default_value = .72; k = b.inputs['Base Color']
@@ -28,7 +33,7 @@ def avtobus():
 CC = [(.75, .75, .74), (.75, .75, .74), (.04, .04, .045), (.04, .04, .045), (.30, .31, .32), (.45, .46, .48), (.22, .02, .025), (.03, .06, .16), (.34, .29, .20), (.10, .12, .10)]
 class Potok:                                                          # поток по настоящим полосам
     def __init__(s, c, r=430, gap=(9, 30), v=9., seed=3, bus=True):
-        R = random.Random(seed); s.c = []; Mc = cars(); mb = avtobus() if bus else None; s.v = v
+        R = random.Random(seed); s.c = []; Mc, mb = mash(); mb = mb if bus else None; s.v = v
         for L, w, one in json.load(open(f'{GD}/ways.json'))['ways']:
             P = [np.array(p) for p in L]; D = [0.]; [D.append(D[-1] + float(np.linalg.norm(b - a))) for a, b in zip(P[:-1], P[1:])]
             if D[-1] < 14 or min(math.dist(p, c) for p in L) > r: continue

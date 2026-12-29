@@ -86,7 +86,12 @@ def dom_steklo(K, q, h, m=5):
         d = tuple((b - a) / L_); o = tuple(a); K.add(o, d, 0, L_, -.35, 0, 0, h, 5); K.add(o, d, 0, L_, 0, .3, h - .8, h + .4, 0); c = max(1, round(L_ / 1.8)); [K.add(o, d, j * L_ / c - .05, j * L_ / c + .05, 0, .13, 0, h, 6 if j % 4 else 0) for j in range(c + 1)]; [K.add(o, d, 0, L_, 0, .08 if f % 1 else .1, f * 3.4 - .35, f * 3.4, 0) for f in range(1, int(h / 3.4) + 1)]
 SIDE = []                                                             # места деревьев и фонарей
 def gorod_blend():
-    R = random.Random(7); E = json.load(open(f'{GD}/osm.json'))['elements']; big(); K = Korob(); M_ = mat_doma(); KR = []; DV, DF, DU, DM = [], [], [], []; b0 = set(sc.objects)
+    R = random.Random(7); E = json.load(open(f'{GD}/osm.json'))['elements']; big()
+    for m in TR['far'][0].materials:
+        if 'leaves' in m.name:
+            T = m.node_tree
+            for b in [n for n in T.nodes if n.type == 'BSDF_PRINCIPLED' and n.inputs['Base Color'].links]: q = b.inputs['Base Color'].links[0].from_socket; g = T.nodes.new('ShaderNodeVectorMath'); g.operation = 'MULTIPLY'; g.inputs[1].default_value = (.95, 1.75, .95); T.links.new(q, g.inputs[0]); T.links.new(g.outputs[0], b.inputs['Base Color'])
+    K = Korob(); M_ = mat_doma(); KR = []; DV, DF, DU, DM = [], [], [], []; b0 = set(sc.objects)
     FF = [dal(fas_uv(f'du{i}', *p), a=300, b=9000, k=.8) for i, p in enumerate((((.62, .58, .50), (.05, .07, .09), 3.1, 3.0, (.26, .74), (.30, .80)), ((.60, .50, .36), (.05, .07, .09), 3.2, 3.0, (.24, .72), (.30, .78)), ((.40, .24, .17), (.05, .06, .08), 3.0, 3.1, (.28, .74), (.28, .80)), ((.50, .52, .53), (.05, .09, .13), 2.4, 3.4, (.06, .94), (.16, .92))))]
     def dom(q, t, big_=False):
         q = [tuple(p) for p in q]; q = q if q[0] == q[-1] else q + [q[0]]; q = q if _ar(q) > 0 else q[::-1]; q = [p for i, p in enumerate(q) if i == 0 or math.dist(p, q[i - 1]) > .4]
@@ -116,18 +121,19 @@ def gorod_blend():
         L = [geo(p) for p in g]; k = t.get('highway')
         if k in ROAD and t.get('area') != 'yes':
             w = ROAD[k]; w = max(w, float(t.get('lanes', 0) or 0) * 3.4) if k[0] in 'pst' and k != 'service' and k != 'pedestrian' else w
-            if k == 'pedestrian': lenta(L, w, .035, PV, PF); continue
+            if k == 'pedestrian': lenta(L, w, .031 + (len(PV) % 41) * .0003, PV, PF); continue
             zi = (len(WAYS) * 7 + len(RV)) % 37 * .0006; lenta(L, w, .06 + zi, RV, RF); lenta(L, w + .9, .036 + zi * .3, SV, SF)
-            if w >= 9: lenta(L, w + 8, .025, PV, PF); WAYS.append((L, w, t.get('oneway') == 'yes')); nl = max(2, round(w / 3.4)); [razm(L, (i - nl / 2) * w / nl, MV, MF, solid=(i in (0, nl))) for i in range(nl + 1)]
-        elif k in ('footway', 'path', 'cycleway', 'steps'): lenta(L, 2.4, .035, PV, PF)
+            if w >= 9: lenta(L, w + 8, .0292 + (len(PV) % 5) * .0002, PV, PF); WAYS.append((L, w, t.get('oneway') == 'yes')); nl = max(2, round(w / 3.4)); [razm(L, (i - nl / 2) * w / nl, MV, MF, solid=(i in (0, nl))) for i in range(nl + 1)]
+        elif k in ('footway', 'path', 'cycleway', 'steps'): lenta(L, 2.4, .031 + (len(PV) % 41) * .0003, PV, PF)
         elif t.get('place') == 'square' and 'спублик' in t.get('name', ''): PL = L
         elif ('landuse' in t or t.get('leisure') == 'park') and L[0] == L[-1]: GRS.append(L)
     asfalt = dal(mt('asfalt', (.060, .061, .065), .88, 0, 0, .35, 9, .02), a=300, b=9000, k=.8); bord = dal(mt('bordur', (.42, .40, .37), .9), a=300, b=9000, k=.8); plit = dal(plitka(), a=300, b=9000, k=.8); bel = dal(mt('razmetka', (.78, .78, .74), .7), a=300, b=9000, k=.8)
     meshnp('dor', RV, RF, [asfalt]); meshnp('bor', SV, SF, [bord]); meshnp('tro', PV, PF, [plit]); meshnp('raz', MV, MF, [bel]); gz = dal(gmat('gazon', 'leafy_grass', (.040, .072, .018), (.085, .115, .030), .25), a=300, b=9000, k=.8); ploskie(GRS, .03, gz, 'gaz'); ploskie([[(p[0], p[1]) for p in PL]], .028, plit, 'plosh')
-    zm = dal(gmat('dvor', 'leafy_grass', (.075, .088, .036), (.105, .115, .055), .12), a=300, b=9000, k=.8); mesh('zem', [(-3000, -2500, 0), (3000, -2500, 0), (3000, 5200, 0), (-3000, 5200, 0)], [(0, 1, 2, 3)], zm, False)
+    zm = dal(gmat('dvor', 'leafy_grass', (.045, .072, .020), (.085, .105, .040), .12), a=300, b=9000, k=.8); mesh('zem', [(-3000, -2500, 0), (3000, -2500, 0), (3000, 5200, 0), (-3000, 5200, 0)], [(0, 1, 2, 3)], zm, False)
     K.mesh('doma', M_); meshnp('dal', DV, DF, FF, DM, DU); by = {}
     for q, h in KR: by.setdefault(round(h, 2), []).append(q)
-    for h, qs in by.items(): ploskie(qs, h - .02, M_[7], 'kr')
+    KM = [dal(mt(f'kry{i}', c, .85, 0, 0, .3, .5, .03), a=300, b=9000, k=.8) for i, c in enumerate(((.15, .15, .15), (.26, .10, .06), (.20, .18, .16), (.09, .13, .12)))]
+    for h, qs in by.items(): [ploskie(qs[i::4], h - .02, KM[i], 'kr') for i in range(4) if qs[i::4]]
     # деревья: по карте, вдоль улиц и на газонах; не на дорогах и не под башней
     from mathutils.kdtree import KDTree as KD
     rd = [(x, y, w / 2) for L, w, _ in WAYS for a, b in zip(L[:-1], L[1:]) for u in np.linspace(0, 1, max(2, int(math.dist(a, b) / 4))) for x, y in [(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)]]; kd = KD(len(rd)); [kd.insert((x, y, 0), i) for i, (x, y, w) in enumerate(rd)]; kd.balance(); bx = [(*np.min(q, 0), *np.max(q, 0)) for q, h in KR]; bxa = np.array(bx)
@@ -140,16 +146,33 @@ def gorod_blend():
             for i in range(int(l / 8)):
                 for s in (-1, 1): u = (i + R.random() * .6) * 8; tr.append((a[0] + d[0] * u - d[1] * s * (w / 2 + 3.2), a[1] + d[1] * u + d[0] * s * (w / 2 + 3.2)))
     for L in GRS:
-        a = np.array(L); lo, hi = a.min(0), a.max(0); n = min(int(np.prod(hi - lo) / 170), 420); tr += [(R.uniform(lo[0], hi[0]), R.uniform(lo[1], hi[1])) for _ in range(n)]
+        a = np.array(L); lo, hi = a.min(0), a.max(0); n = min(int(np.prod(hi - lo) / 110), 700); tr += [(R.uniform(lo[0], hi[0]), R.uniform(lo[1], hi[1])) for _ in range(n)]
     for q, h in KR:                                                    # дворы
-        for _ in range(2): p = q[R.randrange(len(q) - 1)]; tr.append((p[0] + R.uniform(-13, 13), p[1] + R.uniform(-13, 13)))
-    T_ = [p for p in tr if ok(*p)]; R.shuffle(T_); sp = elka(); cell = set(); nT = 0
+        for _ in range(7): p = q[R.randrange(len(q) - 1)]; w_ = q[R.randrange(len(q) - 1)]; u = R.random(); tr.append((p[0] + (w_[0] - p[0]) * u + R.uniform(-15, 15), p[1] + (w_[1] - p[1]) * u + R.uniform(-15, 15)))
+    T_ = [p for p in tr if ok(*p)]; R.shuffle(T_); sp = elka(); cell = set(); nT = 0; KU = [[], []]
     for x, y in T_:
         c = (round(x / 5), round(y / 5))
         if c in cell: continue
         cell.add(c); r = math.hypot(x, y); nT += 1
-        if y > 95 and R.random() < .45: o = link(bpy.data.objects.new('t', sp)); s = R.uniform(.7, 1.25); o.location = (x, y, 0); o.scale = (s, s, s * R.uniform(.95, 1.15)); o.rotation_euler = (0, 0, R.uniform(0, 6))
-        else: tree(x, y, R.uniform(8, 15), R.uniform(0, 6), 'far')
+        if y > 95 and R.random() < .45: KU[1].append((x, y, R.uniform(.7, 1.25), R.uniform(0, 6.28)))
+        else: KU[0].append((x, y, R.uniform(8, 15) / TR['far'][1], R.uniform(0, 6.28)))
+    # южнее карты город продолжается до предгорий: простые дома и деревья
+    Q_ = R.uniform; FV, FF2, FU, FM = [], [], [], []
+    for _ in range(3400):
+        x, y = Q_(-5200, 5200), Q_(1380, 4100) if R.random() < .72 else Q_(-300, 1400)
+        if y < 1400 and -1290 < x < 1190: continue
+        w, d, h = Q_(12, 60), Q_(10, 16), R.choice((4, 6, 6, 9, 15, 15, 27, 30)); w, d = (w, d) if R.random() < .5 else (d, w); c_, s_ = math.cos(RZ), math.sin(RZ); q = [(x + u * w * c_ - v * d * s_, y + u * w * s_ + v * d * c_) for u, v in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5))]; m = R.randrange(4)
+        for i in range(4): p, z = q[i], q[(i + 1) % 4]; l = math.dist(p, z); k = len(FV); FV += [(*p, 0), (*z, 0), (*z, h), (*p, h)]; FU += [(0, 0), (l, 0), (l, h), (0, h)]; FF2.append((k, k + 1, k + 2, k + 3)); FM.append(m)
+        k = len(FV); FV += [(*p, h) for p in q]; FU += [(0, 0)] * 4; FF2.append((k, k + 1, k + 2, k + 3)); FM.append(4)
+    meshnp('yug', FV, FF2, FF + [M_[7]], FM, FU)
+    for _ in range(16000):
+        x, y = Q_(-5200, 5200), 1380 + 3000 * R.random() ** 1.3 if R.random() < .8 else Q_(-300, 1400)
+        if y < 1400 and -1290 < x < 1190: continue
+        KU[0].append((x, y, Q_(9, 17) / TR['far'][1], Q_(0, 6.28)))
+    for n_, me, L in (('t0', TR['far'][0], KU[0]), ('t1', sp, KU[1])):            # одно дерево на точку: размножение по граням
+        V = []
+        for x, y, s, r in L: c_, s_ = math.cos(r) * s / 2, math.sin(r) * s / 2; V += [(x + u * c_ - v * s_, y + u * s_ + v * c_, 0) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        o = meshnp(n_, V, np.arange(len(V)).reshape(-1, 4), [zm]); o.instance_type = 'FACES'; o.use_instance_faces_scale = True; o.show_instancer_for_render = False; q = link(bpy.data.objects.new(n_ + 'd', me)); q.parent = o
     json.dump(dict(ways=[(L, w, o) for L, w, o in WAYS]), open(f'{GD}/ways.json', 'w'))
     N_ = [o for o in sc.objects if o not in b0]; bpy.data.libraries.write(f'{GD}/gorod.blend', set(N_), fake_user=True); print('ГОРОД', len(N_), 'коробок', len(K.b), 'домов', len(KR), 'деревьев', nT, flush=True)
 def razm(L, off, V, F, solid=False):
@@ -180,7 +203,7 @@ def dem(hz=.62, zk=1.3):                                              # наст
     f = f'{GD}/dem.npy'
     if not os.path.exists(f):
         A_ = np.concatenate([np.concatenate([(lambda q: q[..., 0] * 256. + q[..., 1] + q[..., 2] / 256. - 32768)(np.asarray(_I.open(f'{GD}/t_{x}_{y}.png').convert('RGB'), float)) for y in range(1500, 1506)], 0) for x in range(2921, 2926)], 1); np.save(f, A_[::3, ::3].astype('f4'))
-    A_ = np.load(f); h, w = A_.shape; n = 4096 * 256 / 3; X = (np.arange(w) + 2921 * 256 / 3) / n; Y = (np.arange(h) + 1500 * 256 / 3) / n; lon = X * 360 - 180; lat = np.degrees(np.arctan(np.sinh(np.pi * (1 - 2 * Y)))); x = -(lon - LO) * KX; y = -(lat - LA) * KY; j0 = int(np.argmax(y > 1500)); y, A_ = y[j0:], A_[j0:]; h = len(y); gx, gy = np.meshgrid(x, y); k = np.clip((gy - 1500) / 3500, 0, 1); z = (A_ - 850) * zk * k - 6 * (1 - k) - 1; V = np.stack([gx, gy, z], -1).reshape(-1, 3); i, j = np.meshgrid(np.arange(w - 1), np.arange(h - 1)); q = (j * w + i).ravel()
+    A_ = np.load(f); h, w = A_.shape; n = 4096 * 256 / 3; X = (np.arange(w) + 2921 * 256 / 3) / n; Y = (np.arange(h) + 1500 * 256 / 3) / n; lon = X * 360 - 180; lat = np.degrees(np.arctan(np.sinh(np.pi * (1 - 2 * Y)))); x = -(lon - LO) * KX; y = -(lat - LA) * KY; j0 = int(np.argmax(y > 1500)); y, A_ = y[j0:], A_[j0:]; h = len(y); gx, gy = np.meshgrid(x, y); k = np.clip((gy - 3300) / 3200, 0, 1); z = (A_ - 850) * zk * k - 6 * (1 - k) - 1; V = np.stack([gx, gy, z], -1).reshape(-1, 3); i, j = np.meshgrid(np.arange(w - 1), np.arange(h - 1)); q = (j * w + i).ravel()
     m, T, b = _mat('gory', .95); N, L = T.nodes, T.links; g = N.new('ShaderNodeNewGeometry'); s = N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'], s.inputs[0]); s2 = N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Normal'], s2.inputs[0]); ns = N.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = .0022; ns.inputs['Detail'].default_value = 10; L.new(g.outputs['Position'], ns.inputs['Vector'])
     a = N.new('ShaderNodeMath'); a.operation = 'MULTIPLY_ADD'; a.inputs[1].default_value = 1 / (3700 * zk); L.new(s.outputs[2], a.inputs[0]); c = N.new('ShaderNodeMath'); c.operation = 'MULTIPLY_ADD'; c.inputs[1].default_value = .42; c.inputs[2].default_value = -.21; L.new(ns.outputs[0], c.inputs[0]); d = N.new('ShaderNodeMath'); d.operation = 'MULTIPLY_ADD'; d.inputs[1].default_value = .22; d.inputs[2].default_value = -.17; L.new(s2.outputs[2], d.inputs[0]); e = N.new('ShaderNodeMath'); L.new(c.outputs[0], e.inputs[0]); L.new(d.outputs[0], e.inputs[1]); L.new(e.outputs[0], a.inputs[2])
     r = N.new('ShaderNodeValToRGB'); el = r.color_ramp.elements; el[0].position, el[0].color = .03, (.10, .11, .04, 1); el[1].position, el[1].color = .66, (.90, .92, .96, 1)
