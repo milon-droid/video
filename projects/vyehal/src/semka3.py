@@ -1,0 +1,92 @@
+"""Съёмка v3: python3 semka3.py <план> --f 0-30[:шаг] [--w 576 --spp 6 --th 2] --out папка. Ключевые 12 к/с; сцены и герои из kadr3, движение из kesh3; одинаковые кадры копируются."""
+import sys, os, argparse, time, shutil; import kadr3 as K; from kadr3 import *; from vremya3 import *
+sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(max(0, min(1, (x - a) / (b - a)))); bell = lambda c, w, x: sm(c - w, c, x) * (1 - sm(c, c + w, x)); mix = lambda a, b, k: a + (b - a) * k
+KADR = dict(son='s1', kap='s2', pov='s7', shl='s3', glaz='s4', kom='s5', pol='s6', shch='v1', dush='v2', kart='k1', got='d1', dver='d2', lico='d3', zakr='d2', glazok='d4'); GEN = {}
+def lovi(n):                                                     # запоминаем, что создали помощники сцены, чтобы двигать это вместе с героем
+    f = getattr(K, n)
+    def g(*a, **k): b = set(L.sc.objects); r = f(*a, **k); GEN.setdefault(n, []).append((r, a, [o for o in L.sc.objects if o not in b])); return r
+    setattr(K, n, g)
+[lovi(n) for n in ('geroi', 'ruka_tel', 'tube', 'pena', 'kaplya', 'slyuna', 'na_polu', 'cam', 'shapka', 'spit')]
+class Kto:                                                       # герой из кэша вершин: поза, телефон у уха, волосы под телефоном
+    def __init__(s, p, who, g):
+        z = np.load(f'{LIB}/kesh3/{p}_{who}.npz'); s.v, s.ix = z['v'], z['ix']; s.pt = [eval(x) for x in z['pt']]; s.e = g[0][0]; s.pt0 = g[0][1]; O = {o.name.split('.0')[0]: o for o in g[0][4]}; s.o = []; i = 0; s.tel = None; s.E0 = s.e.matrix_world.copy()
+        for q in z['nm']:
+            n, k = q.split('|'); k = int(k); o = next(o for m, o in O.items() if m == f'{who}_{n}' or o.name == f'{who}_{n}'); assert len(o.data.vertices) == k, (n, k, len(o.data.vertices)); s.o.append((o, i, i + k)); i += k
+        for r, a, _ in GEN.get('ruka_tel', []):
+            if a[0] == s.e: s.tel, s.sd = r, a[2]
+    def HM(s, pt): return Matrix(pt['hm'])
+    def at(s, i, z0=None):
+        j = int(s.ix[min(i, len(s.ix) - 1)]); V = s.v[j]; s.p = p = s.pt[j]; T = None
+        if s.tel: f, n = (Vector(v) for v in p['kist' + s.sd]); y = -n; R = Matrix((y.cross(f), y, f)).transposed(); s.tel.location = Vector(p['hand' + s.sd]) + f * .115 + n * .052; s.tel.rotation_euler = R.to_euler(); T = Matrix.Translation(s.tel.location) @ R.to_4x4()
+        for o, a, b in s.o: v = V[a:b]; v = prizhat(v, T) if T and 'hair' in o.name else v; o.data.vertices.foreach_set('co', np.ascontiguousarray(v, 'f').ravel()); o.data.update()
+        if z0 is not None: L.sc.view_layers[0].update(); myatye([o for o, _, _ in s.o if '_head' in o.name or 'hair' in o.name], z0)
+        return j
+    def golova(s): E = s.e.matrix_world; return E @ s.HM(s.p) @ s.HM(s.pt0).inverted() @ s.E0.inverted()           # сдвиг всего, что держится на голове
+    def ruka(s, sd): E = s.e.matrix_world.to_3x3(); return Matrix.Translation(E @ (Vector(s.p['hand' + sd]) - Vector(s.pt0['hand' + sd])))
+def smotri(c, a, b, l=None, d=None, roll=0): c.location = a; q = (Vector(b) - Vector(a)).to_track_quat('-Z', 'Y'); c.rotation_euler = (q.to_matrix() @ Matrix.Rotation(roll, 3, 'Z')).to_euler(); l and setattr(c.data, 'lens', l); d and setattr(c.data.dof, 'focus_distance', (Vector(d) - Vector(a)).length)
+def ekran_smena(a, b):
+    for m in bpy.data.materials:
+        for n in (m.node_tree.nodes if m.node_tree else []):
+            if n.type == 'TEX_IMAGE' and n.image and f'ui_{a}' in n.image.filepath: n.image = bpy.data.images.load(A + f'ui_{b}.png', check_existing=True)
+class Plan:
+    def __init__(s, p):
+        s.p = p; os.environ['PLAN'] = p; getattr(K, KADR[p])(); L.sc.view_layers[0].update(); s.G = GEN; s.c = L.sc.camera; s.a = GEN['cam'][-1][1]; g = [x for x in GEN.get('geroi', [])]; s.H = {}
+        for x in g:
+            who = 'rex' if any(o.name.startswith('rex') for o in x[0][4]) else 'phil'
+            if os.path.exists(f'{LIB}/kesh3/{p}_{who}.npz'): s.H[who] = Kto(p, who, x)
+        s.g = g; s.z0 = None
+        if p in ('son', 'kap', 'pov', 'shl', 'glaz', 'kom'): s.z0 = K.CTX['z0']; s.M = K.CTX['M']
+        vd = [o for o in L.sc.objects if o.type in ('MESH', 'CURVE') and o.data.materials and o.data.materials[0] and o.data.materials[0].name.startswith('voda')]; s.vd = [(o, o.matrix_world.copy()) for o in vd]; s.lt = [(o, o.data.energy, o.location.copy()) for o in L.sc.objects if o.type == 'LIGHT']; s.T0 = GEN['na_polu'][0][0].location.copy() if 'na_polu' in GEN else None
+        if p == 'son': o = next(o for x in g for o in x[0][4] if 'shirt' in o.name); s.sh = o; v = np.empty(len(o.data.vertices) * 3, 'f'); o.data.vertices.foreach_get('co', v); s.sv = v.reshape(-1, 3)
+        if p == 'dush':
+            i = next(i for i in bpy.data.images if 'par.png' in i.filepath); s.im = i; w, h = i.size; q = np.empty(w * h * 4, 'f'); i.pixels.foreach_get(q); s.px = q.reshape(h, w, 4); s.xx = (np.linspace(0, 1, w)[None, :, None] - .5) * .625; s.yy = np.linspace(0, 1, h)[:, None, None]; i.colorspace_settings.name = 'Non-Color'; from dvizh3 import ruka_x; s.rx = ruka_x
+            s.dz = [o for r, a, q in GEN['tube'] for o in q if isinstance(a[1], float) and abs(a[1] - .0022) < 1e-6]
+        if p == 'shch': s.pn = [(o, o.matrix_world.copy()) for x in GEN['pena'] for o in x[2]]; s.br = [(o, o.matrix_world.copy()) for x in GEN['tube'][-2:] for o in x[2]]
+        if p == 'dush': s.shp = [(o, o.matrix_world.copy()) for x in GEN['shapka'] for o in x[2]]
+        if p == 'kart': s.P = [Vector(q) for q in GEN['tube'][-1][1][0]]; s.P = [Vector((q.x, q.y, 0)) for q in s.P]; s.ln = [x[0] for x in GEN['tube'][-2:]]; c = [0]; [c.append(c[-1] + (b - a).length) for a, b in zip(s.P, s.P[1:])]; s.cl = c
+    def put(s, O, M): [setattr(o, 'matrix_world', M @ m) for o, m in O]
+    def at(s, i):
+        t = i / KEY; p = s.p; T = DUR[p]; c = s.c; F = s.H.get('phil'); R = s.H.get('rex'); key = [i]; a0, a1 = Vector(s.a[0]), Vector(s.a[1]); l = s.a[2]; fo = s.a[4] if len(s.a) > 4 else None
+        if F and not (p in ('dver', 'zakr') and i): F.at(i, s.z0)
+        if R:
+            R.at(i)
+            if p in ('dver', 'zakr'): R.e.location.y = R.E0.translation.y + .30             # стаканы не должны доставать до закрытой двери
+        L.sc.view_layers[0].update()
+        zv = .75 + .45 * max(0, sin(t * 2 * pi * .9)); dr = .0016 * sin(t * 61) * (sin(t * 2 * pi * .9) > 0)      # телефон звонит: свет дышит, корпус дрожит
+        if p in ('son', 'kap', 'pov'):
+            if s.T0: GEN['na_polu'][0][0].location = s.T0 + Vector((dr, dr * .6, 0)); [setattr(o.data, 'energy', e * zv) for o, e, q in s.lt if q.z < .12]
+        if p == 'son':
+            k = .30 + .75 * sm(.2, T, t); (dp, a, _), (tb, _, _) = GEN['kaplya'][0], GEN['tube'][-1]; M = s.M; w = Matrix.Translation(M) @ Matrix.Diagonal((1, 1, k, 1)) @ Matrix.Translation(-M); tb.matrix_world = w; dp.location = (M.x + .002 * sin(t * 5), M.y, M.z - .16 * k - .008); dp.scale = (.7 + .3 * k,) * 3; b = 1 + .016 * sin(t * 2 * pi / 3.0); v = s.sv.copy(); m = np.median(v, 0); w8 = np.clip((v[:, 2] - .55) / .2, 0, 1) * np.clip((1.02 - v[:, 2]) / .2, 0, 1); v[:, :2] = m[:2] + (v[:, :2] - m[:2]) * (1 + (b - 1) * w8)[:, None]; s.sh.data.vertices.foreach_set('co', v.ravel()); s.sh.data.update()
+            k = sm(0, T, t); smotri(c, a0 + Vector((-.03, .34, .06)) * k, a1 + Vector((-.03, 0, .05)) * k, l + 4 * k, M)
+        if p == 'kap':
+            u = t / T; z = .34 - .12 * u - .43 * u * u * u; q = 1 + .10 * sin(t * 11) * (1 - .5 * u); D_ = Matrix.Translation((0, 0, z)); Kp = GEN['kaplya'][0][1][0]; Sq = Matrix.Translation(Kp) @ Matrix.Diagonal((1 / q ** .5, 1 / q ** .5, q, 1)) @ Matrix.Translation(-Kp); s.put(s.vd, D_ @ Sq); [setattr(o, 'location', q_ + Vector((0, 0, z))) for o, e, q_ in s.lt[-2:]]; an = -.95 + .70 * u; r_ = a0 - Kp; r_ = Matrix.Rotation(an, 3, 'Z') @ r_ * (1.05 - .15 * u); r_.z *= 1 - .35 * u; smotri(c, Kp + r_ + Vector((0, 0, z)), a1 + Vector((0, 0, z + .02)), l, Kp + Vector((0, 0, z)))
+        if p == 'pov':
+            u = (t / T); k = 1 - .97 * u ** 1.5; Kp = GEN['kaplya'][0][1][0]; e = a0; tr = s.M - Vector((0, 0, .05)); pos = e.lerp(tr, k) + Vector((.004 * sin(t * 12), 0, .012 * k)); s.put([x for x in s.vd if x[0] == GEN['kaplya'][0][0]], Matrix.Translation(pos - Kp) @ Matrix.Translation(Kp) @ Matrix.Rotation(.25 * sin(t * 6), 4, 'X') @ Matrix.Translation(-Kp)); smotri(c, a0, a1, l + 2 * u, pos if k > .15 else e.lerp(tr, .15))
+        if p == 'shl':
+            u = t / T; C = Vector((s.M.x, s.M.y, .0265)); r_ = .35 + 1.15 * u ** .45; h = max(.06, 1.25 * sin(pi * min(1, u * 1.02) ** .62)); s.put(s.vd, Matrix.Translation(C) @ Matrix.Diagonal((r_, r_, h, 1)) @ Matrix.Translation(-C)); (t > .30 and not getattr(s, 'sw', 0)) and (ekran_smena('zvonok', 'razgovor'), setattr(s, 'sw', 1)); k = sm(0, T, t); smotri(c, a0 + (C - a0) * .12 * k, a1, l, C)
+        if p == 'glaz': k = sm(.9, 1.15, t); smotri(c, a0 + (a1 - a0) * (.05 * t / T + .13 * k), a1, l, fo, .02 * k)
+        if p == 'kom':
+            j = sm(T - .42, T, t); E = F.E0; Pv = Vector((0, -.75, .45)); F.e.matrix_world = Matrix.Translation(Vector((0, -.42, -.30)) * j ** 1.6) @ Matrix.Translation(Pv) @ Matrix.Rotation(1.15 * j ** 1.4, 4, 'X') @ Matrix.Translation(-Pv) @ E; k = t / T; smotri(c, a0 + Vector((-.10 * k, .30 * k, -.06 * k)), a1, l + 1.5 * k, s.M, s.a[5])
+        if p == 'pol':
+            b = max(0, 1 - t / .55); F.e.matrix_world = Matrix.Translation((0, 0, .26 * abs(cos(t * 9)) * b ** 2.2 * (t < .6))) @ F.E0; sh = Vector((sin(t * 70), sin(t * 55 + 1), cos(t * 63))) * .018 * b ** 1.5; k = sm(.5, T, t); smotri(c, a0 + sh + (a1 - a0) * .16 * k, a1 + sh * .5, l, fo, .05 * b * sin(t * 40) + .03 * k)
+        if p == 'shch': G = F.golova(); s.put(s.pn, G); s.put(s.br, F.ruka('R')); k = t / T; smotri(c, a0 + Vector((.07 * k - .03, .16 * k, 0)), a1, l, fo)
+        if p == 'dush':
+            s.put(s.shp, F.golova()); x = s.rx(t) if t else s.rx(0); s.fr = max(getattr(s, 'fr', -.9), 0); W = max(s.rx(j / KEY) for j in range(i + 1)); m = np.clip((s.xx - W - .20 - .012 * np.sin(s.yy * 60)) / .02, 0, 1); fog = .22 * sm(a4 + 1.0, a5 + 1.2, t); q = s.px.copy(); q[..., :3] = np.maximum(q[..., :3], np.maximum(m * (s.xx < .27), fog)); s.im.pixels.foreach_set(q.ravel().astype('f')); s.im.update()
+            for j, o in enumerate(s.dz): z = o.data.splines[0].points[0].co[2]; o.location.z = (z - .75 - t * (2.3 + .02 * j) - j * .37) % 1.45 + .75 - z
+            k = sm(a5 - .1, a5 + 1.3, t); smotri(c, a0 + Vector((.03 * sin(t * .7), .10 * t / T + .14 * k, 0)), a1 + Vector((0, 0, .03 * k)), l, None)
+        if p == 'kart':
+            Ls = s.cl[-1]; u = min(.985, .03 + .955 * t / T); x = u * Ls; j = max(n for n, q in enumerate(s.cl) if q <= x); j = min(j, len(s.P) - 2); w = (x - s.cl[j]) / (s.cl[j + 1] - s.cl[j]); cr = lambda q: s.P[max(0, min(len(s.P) - 1, q))]; f = lambda w: .5 * (2 * cr(j) + (cr(j + 1) - cr(j - 1)) * w + (2 * cr(j - 1) - 5 * cr(j) + 4 * cr(j + 1) - cr(j + 2)) * w * w + (3 * cr(j) - cr(j - 1) - 3 * cr(j + 1) + cr(j + 2)) * w ** 3); q = f(w); g = f(min(1, w + .02)) - f(max(0, w - .02)); an = math.atan2(g.y, g.x) + pi / 2; F.e.location = (q.x, q.y, .10 * abs(sin(t * 2 * pi * 2.3)) * .5); F.e.rotation_euler = (0, 0, an)
+            for o in s.ln: o.data.bevel_factor_mapping_start = 'SPLINE'; o.data.bevel_factor_start = u
+            k = sm(.5, 2.4, t) * 1.0; A0, L0 = q + Vector((.35, -2.6, 5.2)), q + Vector((0, .15, .3)); smotri(c, A0.lerp(a0, k), L0.lerp(a1, k), mix(50, l, k), None, .10 * (1 - k)); s.c.data.dof.use_dof = False
+        if p == 'got': j = sm(T - .28, T, t); k = t / T; H = F.W((0, -.1, 1.2)) if hasattr(F, 'W') else None; smotri(c, a0 + Vector((.08 - .16 * k, -.03 * k, 0)) + Vector((-.06, 0, 0)) * j, a1 + Vector((0, .14 * j, 0)), l, fo, -.03 * j)
+        if p == 'dver': o = sm(.02, .42, t); K.CTX['dver'].rotation_euler[2] = 1.75 * o + .07 * bell(.52, .14, t); k = sm(.5, T, t); smotri(c, a0 + (a1 - a0) * .16 * k, a1, l, fo); key += []
+        if p == 'zakr': K.CTX['dver'].rotation_euler[2] = 1.75 * (1 - sm(.10, 1.22, t)); smotri(c, a0 + (a1 - a0) * .16, a1, l, fo)
+        if p == 'lico': k = sm(0, T, t); smotri(c, a0 + (a1 - a0) * .20 * k, a1, l, fo)
+        if p == 'glazok': k = sm(T - 1.7, T - .35, t); c.data.fisheye_lens = 7.2 + 7.5 * k; smotri(c, a0, a1 + Vector((0, 0, .10 * k)), None, None)
+        L.sc.view_layers[0].update(); return tuple(key)
+if __name__ == '__main__':
+    P = argparse.ArgumentParser(); P.add_argument('p'); P.add_argument('--f', default=''); P.add_argument('--w', type=int, default=576); P.add_argument('--spp', type=int, default=6); P.add_argument('--th', type=int, default=2); P.add_argument('--out', default=LIB + '/ka3'); q = P.parse_args(); os.makedirs(q.out, exist_ok=True); f, st = (q.f.split(':') + ['1'])[:2]; f = f or f'0-{N[q.p] - 1}'; g = f.split('-'); R_ = range(int(g[0]), min(int(g[-1]), N[q.p] - 1) + 1, int(st)); s = Plan(q.p); L.sc.render.use_persistent_data = True; L.sc.cycles.adaptive_threshold = .08; L.sc.cycles.adaptive_min_samples = 4
+    for i in R_:
+        o = f'{q.out}/{q.p}_{i:04d}.png'
+        if os.path.exists(o): continue
+        t0 = time.time(); s.at(i); L.render(o[:-4] + '_.png', q.w, q.w * 16 // 9, q.spp, exp=.35, th=q.th); os.rename(o[:-4] + '_.png', o); print(q.p, i, round(time.time() - t0, 1), 'с', flush=True)

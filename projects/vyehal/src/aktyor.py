@@ -16,13 +16,15 @@ class Akt:
         g = 1 if sd == 'L' else -1; f, p = Vector(fing).normalized(), Vector(palm); p = (p - f * p.dot(f)).normalized(); a = Matrix((Vector((g, 0, 0)), Vector((0, 0, -1)), Vector((g, 0, 0)).cross(Vector((0, 0, -1))))).transposed(); b = Matrix((f, p, f.cross(p))).transposed(); R = b @ a.inverted(); s.K['kist' + sd] = (tuple(f), tuple(p)); M = s.R0['IK-MSTR-Wrist.' + sd]; s.B['IK-MSTR-Wrist.' + sd].matrix = Matrix.Translation(Vector(to)) @ R.to_4x4() @ M.to_3x3().to_4x4(); s.up()
         if pole: b = s.B['IK-POLE-Arm.' + sd]; b.matrix = Matrix.Translation(Vector(pole)) @ b.matrix.to_3x3().to_4x4(); s.up()
     def uho(s, sd, naklon=.42, pole=None, zh=.004):                 # телефон лежит на ухе и щеке: считаем от сетки головы, а не на глаз; рука подстраивается
-        g = 1 if sd == 'L' else -1; s.up(); o = next(o for o in s.sc.objects if o.type == 'MESH' and re.match(r'GEO.*_head$', o.name)); m, v = s.pts(o); bpy.data.meshes.remove(m); H = np.array(s.hd.matrix @ s.H0.inverted()); R = H[:3, :3]; q = (v - H[:3, 3]) @ R; z0, z1 = {'phil': (1.32, 1.42), 'rex': (1.52, 1.60)}[s.n]; k = (q[:, 2] > z0) & (q[:, 2] < z1); e = q[k][(q[k][:, 0] * g).argmax()]
+        g = 1 if sd == 'L' else -1; s.up(); UH = getattr(s, 'UH', None); H = np.array(s.hd.matrix @ s.H0.inverted()); R = H[:3, :3]
+        if UH and sd in UH: u, n, C = UH[sd]; T = lambda w: Vector(R @ w); return s.hand(sd, Vector(R @ C + H[:3, 3]) - T(u) * .115 - T(n) * .052, T(u), T(n), pole)       # в движении посадка на ухо посчитана один раз и едет с головой
+        o = next(o for o in s.sc.objects if o.type == 'MESH' and re.match(r'GEO.*_head$', o.name)); m, v = s.pts(o); bpy.data.meshes.remove(m); q = (v - H[:3, 3]) @ R; z0, z1 = {'phil': (1.32, 1.42), 'rex': (1.52, 1.60)}[s.n]; k = (q[:, 2] > z0) & (q[:, 2] < z1); e = q[k][(q[k][:, 0] * g).argmax()]
         f = np.array((0, naklon, 1.)); best = None
         for yaw in range(-36, 41, 4):
             for rol in range(-14, 26, 3):
                 n = np.array((-g * np.cos(D(yaw)), np.sin(D(yaw)), 0)); u = f + np.array((-g * np.tan(D(rol)), 0, 0)); u /= np.linalg.norm(u); n -= u * n.dot(u); n /= np.linalg.norm(n); x = np.cross(n, u); C = e - u * .105; d = q - C; r = (abs(d @ x) < .072) & (abs(d @ u) < .152); h = d[r] @ n; h = h[h < .16]; lo = h.min(); up_ = h[(d[r] @ u)[d[r] @ n < .16] > .05].min(); dn = h[(d[r] @ u)[d[r] @ n < .16] < -.03].min(); c = max(up_, dn) - lo + .02 * abs(D(yaw)) + .01 * abs(D(rol))
                 if best is None or c < best[0]: best = (c, u, n, C + n * (lo - .0116 + zh), up_ - lo, dn - lo)
-        c, u, n, C, a, b = best; T = lambda w: Vector(R @ w); to = Vector(H[:3, :3] @ C + H[:3, 3]) - T(u) * .115 - T(n) * .052; print('УХО', s.n, sd, 'зазор у уха', round(a, 3), 'у щеки', round(b, 3)); s.hand(sd, to, T(u), T(n), pole); s.up(); w = s.B['IK-MSTR-Wrist.' + sd].matrix.translation; d = next((s.B[k] for k in ('DEF-Wrist.' + sd, 'DEF-Hand.' + sd) if k in s.B), None); print('РУКА НЕ ДОСТАЁТ', round((d.matrix.translation - w).length, 3)) if d and (d.matrix.translation - w).length > .03 else None
+        c, u, n, C, a, b = best; UH is not None and UH.__setitem__(sd, (u, n, C)); T = lambda w: Vector(R @ w); to = Vector(H[:3, :3] @ C + H[:3, 3]) - T(u) * .115 - T(n) * .052; print('УХО', s.n, sd, 'зазор у уха', round(a, 3), 'у щеки', round(b, 3)); s.hand(sd, to, T(u), T(n), pole); s.up(); w = s.B['IK-MSTR-Wrist.' + sd].matrix.translation; d = next((s.B[k] for k in ('DEF-Wrist.' + sd, 'DEF-Hand.' + sd) if k in s.B), None); print('РУКА НЕ ДОСТАЁТ', round((d.matrix.translation - w).length, 3)) if d and (d.matrix.translation - w).length > .03 else None
     def curl(s, sd, a, th=0, only=None):                            # согнуть пальцы, градусы; у большого — отдельно
         for f in only or ('Index', 'Middle', 'Ring', 'Pinky'):
             for i in (1, 2, 3): b = s.B.get(f'FK-Finger_{f}{i}.{sd}'); b.rotation_mode = 'XYZ'; b.rotation_euler.x = D(a)
@@ -54,11 +56,11 @@ class Akt:
             q = P[e][1] @ hr; c = (q.min(0) + q.max(0)) / 2; h = (q.max(0) - q.min(0)) / 2; R = np.array(Matrix.Rotation(s.ey[1], 3, 'Z') @ Matrix.Rotation(s.ey[0], 3, 'X'))
             for k in P:
                 if re.search(r'eye(dot)?\.' + sd + '$', k): v = P[k][1] @ hr; P[k] = (P[k][0], (((v - c) / h) @ R.T * h + c) @ hr.T)
-        T = {t: tuple(s.A.matrix_world @ s.B[b].matrix.translation) for t, b in (('head', s.hd.name), ('handL', 'IK-MSTR-Wrist.L'), ('handR', 'IK-MSTR-Wrist.R'))}; T.update(s.K); return P, T
+        T = {t: tuple(s.A.matrix_world @ s.B[b].matrix.translation) for t, b in (('head', s.hd.name), ('handL', 'IK-MSTR-Wrist.L'), ('handR', 'IK-MSTR-Wrist.R'))}; T.update(s.K); T['hm'] = tuple(map(tuple, s.hd.matrix @ s.H0.inverted())); return P, T
     def snyat(s, skip=()): P, T = s.sbor(skip); r = (np.concatenate([v for m, v in P.values()]).astype('f'), [(k, len(v)) for k, (m, v) in P.items()], T); [bpy.data.meshes.remove(m) for m, v in P.values()]; return r
     def save(s, name, skip=()):
         P, T = s.sbor(skip); col = bpy.data.collections.new('ACT')
         for k, (m, v) in P.items(): m.vertices.foreach_set('co', v.astype('f').ravel()); m.update(); col.objects.link(bpy.data.objects.new(s.n + '_' + k, m))
-        col['pt'] = str(T); bpy.data.libraries.write(f'{LIB}/act/{name}.blend', {col}, fake_user=True, path_remap='ABSOLUTE'); print('АКТ', name, len(P), {k: tuple(round(x, 2) for x in v) for k, v in T.items() if k[0] == 'h'}, flush=True)
+        col['pt'] = str(T); bpy.data.libraries.write(f'{LIB}/act/{name}.blend', {col}, fake_user=True, path_remap='ABSOLUTE'); print('АКТ', name, len(P), {k: tuple(round(x, 2) for x in v) for k, v in T.items() if k[:2] in ('he', 'ha')}, flush=True)
 if __name__ == '__main__':
     for p in sys.argv[1:]: n, fn, sk = POZY[p]; a = Akt(n); fn(a); a.save(p, sk)

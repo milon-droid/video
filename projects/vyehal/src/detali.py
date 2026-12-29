@@ -62,7 +62,22 @@ def banka(x, y, c, lay=0, a=0, z=0):                               # банка 
     e = empty(None, (x, y, z + (.033 if lay else 0)), (pi / 2 if lay else 0, 0, a)); me('cylinder', mat('bnk', c, .22, .7, coat=.6), e, (0, 0, .060), radius=.033, depth=.105, bev=.004); al = mat('al', (.8, .8, .82), .25, 1); me('cylinder', al, e, (0, 0, .1145), radius=.0285, depth=.008, bev=.002); me('cylinder', mat('bnw', (.95, .93, .9), .3, coat=.6), e, (0, 0, .062), radius=.0334, depth=.030)
 def lampa(x, y, k=1):                                            # торшер с тёплым абажуром
     br = mat('ltn', (.70, .48, .20), .3, 1); me('cylinder', br, None, (x, y, .012), radius=.14, depth=.024, bev=.006); me('cylinder', br, None, (x, y, .75), radius=.011, depth=1.5); ab = mat('abj', (1, .74, .42), .9, emit=1.5 * k); n = 48; V = [(x + R * cos(2 * pi * i / n), y + R * sin(2 * pi * i / n), z) for R, z in ((.20, 1.38), (.13, 1.68)) for i in range(n)]; setka(V, [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)], ab); q = area((x, y, 1.36), (x, y, 0), 9 * k, .25, (1, .66, .34)); q2 = area((x, y, 1.70), (x, y + .3, 2.6), 7 * k, .2, (1, .66, .34))
-def poster(x, z, w, h, k, rz=0): me('cube', mat('ram', (.06, .05, .05), .4, coat=.4), None, (x, 2.242, z), (0, rz, 0), s=(w + .04, .022, h + .04), bev=.004); me('plane', pic(A + f'post{k}.png', .04), None, (x, 2.2295, z), (pi / 2, rz, 0), (w / 2, h / 2, 1))
+def razm(k): i = bpy.data.images.load(A + f'kart_{k}.jpg', check_existing=True); return i.size[1] / i.size[0]
+def ramka(loc, rz, w, k, c=(.30, .15, .07), pp=.035, b=.028):      # настоящая картина (музейный архив, CC0) в объёмной раме: багет, паспарту с фаской, полотно в глубине
+    h = w * razm(k); e = empty(None, loc, (0, 0, rz)); m = mat('bag', c, .35, coat=.5); ma = mat('pasp', (.90, .87, .80), .9); W2, H2 = w / 2 + pp, h / 2 + pp
+    def kant(x, z, d, prof, mt):                                      # профиль багета вокруг прямоугольника
+        V = []; F = []; n = len(prof)
+        for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1)): V += [(sx * (x + o), y, sz * (z + o)) for o, y in prof]
+        for i in range(4):
+            for q in range(n - 1): F.append([i * n + q, i * n + q + 1, ((i + 1) % 4) * n + q + 1, ((i + 1) % 4) * n + q])
+        o = setka(V, F, mt, e); [setattr(p, 'use_smooth', False) for p in o.data.polygons]
+    kant(W2, H2, 0, [(0, -.006), (0, -.020), (.004, -.030), (b * .45, -.036), (b * .75, -.026), (b, -.022), (b, 0)], m); pp and kant(w / 2, h / 2, 0, [(-.001, -.004), (.004, -.010), (pp, -.010)], ma); me('plane', pic(A + f'kart_{k}.jpg', .02), e, (0, -.004, 0), (pi / 2, 0, 0), (w / 2, h / 2, 1)); return e
+def afisha(x, z, w, k, a=0):                                      # старая афиша на скотче: бумага чуть волной, нижний угол отогнут
+    h = w * razm(k); e = empty(None, (x, 2.246, z), (0, a, 0)); n = 24; V = []; F = []
+    for i in range(n + 1):
+        for j in range(n + 1): u, t = i / n, j / n; V.append(((u - .5) * w, -.003 - .004 * noise.noise(Vector((u * 4, t * 5, k % 7))) - .045 * max(0, u - t - .55) ** 1.5 - .004, (t - .5) * h))
+    F = [[i * (n + 1) + j, (i + 1) * (n + 1) + j, (i + 1) * (n + 1) + j + 1, i * (n + 1) + j + 1] for i in range(n) for j in range(n)]; o = setka(V, F, pic(A + f'kart_{k}.jpg', .02), e); uv = o.data.uv_layers.new(name='u'); [setattr(uv.data[l], 'uv', (o.data.vertices[o.data.loops[l].vertex_index].co.x / w + .5, o.data.vertices[o.data.loops[l].vertex_index].co.z / h + .5)) for l in range(len(o.data.loops))]
+    t = mat('skt', (.86, .80, .55), .5); [me('cube', t, e, (sx * w * .46, -.010, sz * h * .47), (0, sx * sz * .8, 0), (.075, .001, .022)) for sx, sz in ((-1, 1), (1, 1), (-1, -1))]
 def kabel(P): tube(P, .0045, mat('kab', (.02, .02, .025), .5))
 def veshi(k=1.):                                                 # обжитая комната холостяка: каждая вещь лежит на полу, стене или полке
     [bpy.data.objects.remove(o) for o in list(L.sc.objects) if o.type == 'MESH' and o.data.materials and o.data.materials[0] and o.data.materials[0].name.split('.')[0] in ('tp', 'tpw')]
@@ -70,6 +85,6 @@ def veshi(k=1.):                                                 # обжита�
     ph('gaming_console', .055, (-1.52, -1.10, 0), .5); ph('gamepad', .042, (-.92, -1.78, .012), .8); kabel([Vector((-1.50 + .56 * i / 40 + .06 * sin(i * .28), -1.22 - .50 * i / 40, .018)) for i in range(41)]); ph('boombox', .26, (1.02, -.88, 0), -.35); ph('football', .20, (-1.50, -1.02, 0)); ph('wicker_basket_01', .26, (1.62, .35, 0), .3)
     r = random.Random(5); CL = [(.75, .12, .10), (.90, .62, .12), (.16, .45, .30), (.85, .80, .72), (.12, .14, .30)]
     for i in range(5): q = podushka(None, (1.62 + r.uniform(-.10, .10), .35 + r.uniform(-.06, .06), .24 + i * .035), (r.uniform(-.5, .5), r.uniform(-.5, .5), r.uniform(0, 3)), (.34, .26, .09), tex('denim_fabric' if i == 2 else 'cotton_jersey', 2, CL[i], .9)); q.modifiers['d'].strength = .2
-    ph('Ukulele_01', .62, (-1.92, 2.12, .01), .15); lampa(-1.98, 1.45, k); ph('dartboard', .44, (1.42, 2.215, 1.42)); poster(1.95, 1.78, .46, .66, 0, .02); poster(-2.12, 1.58, .42, .60, 1, -.03); poster(1.42, 2.12, .36, .24, 2, .03)
+    ph('Ukulele_01', .62, (-1.92, 2.12, .01), .15); lampa(-1.98, 1.45, k); ph('dartboard', .44, (1.42, 2.215, 1.42)); ramka((-.52, 2.25, 1.60), 0, .56, 28560, (.55, .33, .10)); ramka((-1.30, 2.25, 1.66), 0, .50, 24645, (.05, .045, .045)); ramka((-.98, 2.25, 1.17), 0, .30, 10926, (.36, .18, .08), .025, .02); ramka((1.42, 2.25, 1.98), 0, .36, 14598, (.80, .74, .62)); afisha(-2.02, 1.52, .44, 218856, -.025); afisha(1.98, 1.66, .46, 218854, .03)
     ph('wall_clock', .26, (.50, 2.21, 2.20)); ph('alarm_clock_01', .13, (-1.08, .94, .55), -.2); banka(-1.16, .86, (.08, .38, .72), 0, 0, .55); ph('wooden_bookshelf_worn', 1.45, (2.62, .75, 0), -pi / 2); ph('modern_ceiling_lamp_01', .34, (.2, -.2, 2.26))
     me('cylinder', tex('wool_boucle', 2.5, (.20, .46, .52), .95), None, (-1.35, -1.55, .007), s=(1, .8, 1), radius=.62, depth=.012, vertices=80)

@@ -1,5 +1,5 @@
 """Кадры v3: python3 kadr3.py <кадр> [ширина spp потоки папка]. Наборы: спальня, ванная, прихожая, квартира сверху."""
-import sys, room; from room import *; import numpy as np; from detali import pena, veshi, tapok
+import sys, room; from room import *; import numpy as np; from detali import pena, veshi, tapok, ramka
 A = os.path.dirname(os.path.abspath(__file__)) + '/../assets/'
 def cam(p, t, l, f=2.8, d=None, roll=0): return L.camera(p, t, l, f, (Vector(d) - Vector(p)).length if d is not None else None, roll)
 def korob(w, h, d, r, m, p=None, n=8):                             # скруглённая плита (корпус телефона) в плоскости XZ, лицом к -Y
@@ -13,8 +13,13 @@ def tel(p, loc, rot, scr='zvonok', k=1.6, col=(.55, .30, .16)):     # телеф
     bl = korob(.062, .062, .007, .018, mat('blk', (.62, .27, .15), .25, coat=1), e); bl.location = (-.035, .0135, .112); o = mat('obj', (.01, .01, .02), .05, coat=1)
     for x, z in ((-.049, .126), (-.049, .098), (-.021, .112)): me('cylinder', o, e, (x, .0185, z), (pi / 2, 0, 0), radius=.0115, depth=.006, bev=.001)
     return e
+def prizhat(v, T, gx=.080, gz=.160, mg=.035):                          # волосы под телефоном: всё, что вылезает сквозь корпус или за него, прижато к голове
+    I = np.array(T.inverted()); q = v @ I[:3, :3].T + I[:3, 3]; w = np.clip(1 - np.maximum(abs(q[:, 0]) - gx, 0) / mg, 0, 1) * np.clip(1 - np.maximum(abs(q[:, 2]) - gz, 0) / mg, 0, 1); y = np.minimum(q[:, 1], -.0135 - .004 * np.sin(q[:, 0] * 90) ** 2); q[:, 1] = q[:, 1] * (1 - w) + y * w; M = np.array(T); return q @ M[:3, :3].T + M[:3, 3]
 def ruka_tel(p, pt, sd, **k):                                       # телефон прижат ладонью: корпус лежит НА ладони, не внутри неё
-    f, n = (Vector(v) for v in pt['kist' + sd]); y = -n; R = Matrix((y.cross(f), y, f)).transposed(); return tel(p, Vector(pt['hand' + sd]) + f * .115 + n * .052, R.to_euler(), **k)
+    f, n = (Vector(v) for v in pt['kist' + sd]); y = -n; R = Matrix((y.cross(f), y, f)).transposed(); t = tel(p, Vector(pt['hand' + sd]) + f * .115 + n * .052, R.to_euler(), **k); T = Matrix.Translation(t.location) @ R.to_4x4()
+    for o in p.children:
+        if o.type == 'MESH' and 'hair' in o.name: v = np.empty(len(o.data.vertices) * 3, 'f'); o.data.vertices.foreach_get('co', v); o.data.vertices.foreach_set('co', prizhat(v.reshape(-1, 3), T).astype('f').ravel()); o.data.update()
+    return t
 def geroi(name, loc, rot=(0, 0, 0), s=1, p=None):                   # фигура + точка рта в мире
     e = empty(p, loc, rot, s); a = set(L.sc.objects); pt = akt(name, e); bpy.context.view_layer.update(); O = [o for o in L.sc.objects if o not in a]; t = next(o for o in O if 'tongue' in o.name); v = np.empty(len(t.data.vertices) * 3, 'f'); t.data.vertices.foreach_get('co', v); rt = Vector(v.reshape(-1, 3).mean(0)); W = lambda q: e.matrix_world @ Vector(q); return e, pt, W, rt, O
 def tkan(name, O, x, y, z, w, h, m, n=54, fr=46, th=.03):            # ткань падает на фигуру; кэш $LIB/act/_t_<имя>.npz
@@ -37,16 +42,47 @@ def kaplya(p, r, m, dl=1.6): # капля: шар с вытянутым хвос
 # ---------------- спальня
 BL = lambda: bump(mat('od', (.018, .11, .42), .85, sheen=.4), 260, .25, .003)
 def spalnya(blinds=.5, on=1, a=0, hall=0):
-    room.odeyalo = lambda *q, **k: None; P0 = room.podushka; room.podushka = lambda p, loc, *q: None if loc[0] < -.9 else P0(p, loc, *q); 
+    room.odeyalo = lambda *q, **k: None; room.kartina = lambda o, i: [bpy.data.objects.remove(q) for q in list(o.children_recursive) + [o]]; P0 = room.podushka; room.podushka = lambda p, loc, *q: None if loc[0] < -.9 else P0(p, loc, *q); 
     try: komnata(a, hall, blinds=blinds, on=on)
     finally: room.podushka = P0
     veshi(on)
     bpy.context.view_layer.update()
 GOL = dict(loc=(.46, -.50, .795), rot=(0, -pi / 2, 0)); GB = Vector((.0376, -.0988))      # GB — зелёная кнопка на экране
+def lech(e, O, rt, W):                                               # уложить: чуть на живот, наискосок; тело на матрас, угол губ — на прежнее место над телефоном
+    e.rotation_euler = (Matrix.Rotation(D(13), 3, 'Z') @ Matrix.Rotation(D(15), 3, 'X') @ Matrix.Rotation(-pi / 2, 3, 'Y')).to_euler(); bpy.context.view_layer.update(); T = [o for o in O if 'body' in o.name or 'shirt' in o.name]; z = min(np.percentile(mir(o)[:, 2], 1) for o in T); e.location.z += .525 - z; bpy.context.view_layer.update(); M = ugol(W, rt); e.location.x += -.786 - M.x; e.location.y += -.674 - M.y; bpy.context.view_layer.update()
+def myatye(H, z0, k=.30):                                             # щека и волосы прижаты: всё ниже плоскости подушки сплющено и чуть раздалось в стороны
+    for o in H:
+        v = mir(o); d = np.clip(z0 - v[:, 2], 0, None); c = np.median(v, 0); n = v.copy(); n[:, 2] = np.where(d > 0, z0 - d * k, v[:, 2]); g = np.clip(d / .08, 0, 1)[:, None] * np.exp(-np.clip(d / .20, 0, 9))[:, None]; n[:, :2] += (v[:, :2] - c[:2]) * .10 * g; Mi = np.array(o.matrix_world.inverted()); o.data.vertices.foreach_set('co', (n @ Mi[:3, :3].T + Mi[:3, 3]).astype('f').ravel()); o.data.update()
+def podushka_f(name, G, x, y, rz, w, h, m, z=.52, tol=.26, fr=40):    # пуховая подушка: ткань с давлением внутри, голова опускается в неё; кэш
+    f = f'{LIB}/act/_p_{name}.npz'
+    if not os.path.exists(f):
+        nx, ny = 46, 60; V, F = [], []
+        for s in (1, -1):
+            for a in range(nx + 1):
+                for b in range(ny + 1): u, t = 2 * a / nx - 1, 2 * b / ny - 1; q = (max(0, 1 - abs(u) ** 3.5) * max(0, 1 - abs(t) ** 3.5)) ** .5; V.append((u * w / 2 * (1 - .05 * t * t), t * h / 2 * (1 - .05 * u * u), s * (tol / 2 * q + .001)))
+        k = (nx + 1) * (ny + 1); N = lambda s, a, b: s * k + a * (ny + 1) + b; F = [[N(0, a, b), N(0, a + 1, b), N(0, a + 1, b + 1), N(0, a, b + 1)] for a in range(nx) for b in range(ny)] + [[N(1, a, b), N(1, a, b + 1), N(1, a + 1, b + 1), N(1, a + 1, b)] for a in range(nx) for b in range(ny)]
+        d = bpy.data.meshes.new('p'); d.from_pydata(V, [], F); b = bmesh.new(); b.from_mesh(d); bmesh.ops.remove_doubles(b, verts=b.verts, dist=.0025); b.to_mesh(d); b.free(); o = obj(d); o.location = (x, y, z + tol / 2 + .004); o.rotation_euler = (0, 0, rz); PR = []
+        A_ = np.concatenate([mir(q) for q in G]); b = bmesh.new(); [b.verts.new(q) for q in A_[::max(1, len(A_) // 2500)]]; bmesh.ops.convex_hull(b, input=b.verts); [b.verts.remove(q) for q in [q for q in b.verts if not q.link_faces]]; bmesh.ops.recalc_face_normals(b, faces=b.faces); d = bpy.data.meshes.new('h'); b.to_mesh(d); g = obj(d); PR.append(g); pol = me('cube', None, None, (x, y, z - .10), s=(1.6, 1.6, .2)); PR.append(pol)
+        for q in PR: q.modifiers.new('c', 'COLLISION'); q.collision.thickness_outer = .006; q.collision.cloth_friction = 12
+        for t, dz in ((1, .30), (26, 0), (fr, 0)): g.location.z = dz; g.keyframe_insert('location', frame=t)
+        c = o.modifiers.new('cl', 'CLOTH'); s = c.settings; s.quality = 6; s.mass = .02; s.tension_stiffness = 18; s.compression_stiffness = 14; s.shear_stiffness = 8; s.bending_stiffness = .3; s.air_damping = 2; s.use_pressure = True; s.uniform_pressure_force = 5; c.collision_settings.distance_min = .005; c.collision_settings.use_self_collision = False; L.sc.frame_start = 1; L.sc.frame_end = fr; c.point_cache.frame_end = fr
+        for i in range(1, fr + 1): L.sc.frame_set(i)
+        q = mir(o); np.savez(f, v=q, f=np.array([list(p.vertices) for p in o.data.polygons if len(p.vertices) == 4])); [bpy.data.objects.remove(r) for r in PR + [o]]; L.sc.frame_set(1)
+    z = np.load(f); d = bpy.data.meshes.new('pd'); d.from_pydata(z['v'].tolist(), [], z['f'].tolist()); d.materials.append(m); d.polygons.foreach_set('use_smooth', [True] * len(d.polygons)); o = obj(d); u = o.modifiers.new('u', 'SUBSURF'); u.levels = u.render_levels = 1; return o
+def prilech(p, H, gx=.045):                                            # подушка поднимается вплотную к щеке и волосам: ни щели, ни тени между ними
+    from mathutils.kdtree import KDTree
+    q = np.concatenate([mir(o) for o in H]); lo = q[:, 2].min(); q = q[q[:, 2] < lo + .16]; c = .012; G = {}
+    for x, y, z in q: k = (int(x // c), int(y // c)); G[k] = min(G.get(k, 9), z)
+    T = KDTree(len(G)); K_ = list(G); [T.insert((k[0] * c + c / 2, k[1] * c + c / 2, 0), i) for i, k in enumerate(K_)]; T.balance(); v = np.array([x.co for x in p.data.vertices]); mid = np.median(v[:, 2])
+    for i, (x, y, z) in enumerate(v):
+        if z < mid: continue
+        _, j, d = T.find((x, y, 0)); w = max(0, 1 - max(0, d - c) / gx); w = w * w * (3 - 2 * w); t = G[K_[j]] + .004
+        if abs(t - z) < .09: p.data.vertices[i].co.z = z + (t - z) * w
+    p.data.update(); m = p.modifiers.new('sm', 'SMOOTH'); m.iterations = 2; m.factor = .4; p.modifiers.move(len(p.modifiers) - 1, 0)
 def spit(name='son', od=1):
-    pl = tex('cotton_jersey', 2.2, (1, .93, .84), .9); podushka(None, (-.98, .34, .66), (0, -.35, -.2), (.44, .62, .16), pl)
-    g = geroi(name, **GOL); e, pt, W, rt, O = g; vmyatina(podushka(None, (-.87, -.19, .635), (0, .04, .03), (.60, .78, .30), pl), [o for o in O if '_head' in o.name or 'hair' in o.name])
-    if od: b = [o for o in L.sc.objects if o.type == 'MESH' and o.data and abs(o.location.z - .39) < .01]; kasanie([o for o in O if 'body' in o.name], .52, 'тело на матрасе'); tkan('son', [o for o in O if not re_(o.name)] + b, .42, .02, 1.55, 1.85, 1.75, BL())
+    pl = tex('cotton_jersey', 2.2, (1, .93, .84), .9); g = geroi(name, **GOL); e, pt, W, rt, O = g; lech(e, O, rt, W); H = [o for o in O if '_head' in o.name or 'hair' in o.name]; h = np.concatenate([mir(o) for o in H if '_head' in o.name]); lo = h[:, 2].min(); print('ЩЕКА над матрасом', round(lo - .52, 3)); myatye(H, lo + .045); CTX['z0'] = lo + .045; CTX['M'] = ugol(W, rt); G = H; lw = min(mir(o)[:, 2].min() for o in H)
+    p = podushka_f(name, G, -.93, -.20, .10, .56, .92, pl); prilech(p, H); bpy.context.view_layer.update(); v = mir(p); q = np.concatenate([mir(o) for o in H]); near = [abs(v[(abs(v[:, 0] - a[0]) < .02) & (abs(v[:, 1] - a[1]) < .02), 2] - a[2]).min() if ((abs(v[:, 0] - a[0]) < .02) & (abs(v[:, 1] - a[1]) < .02)).any() else 9 for a in q[q[:, 2] < np.percentile(q[:, 2], 6)][::15]]; s = np.mean(np.array(near) < .02); print(('ВИСИТ ' if s < .35 else 'лежит ') + 'голова на подушке: касание', round(float(s), 2))
+    if od: b = [o for o in L.sc.objects if o.type == 'MESH' and o.data and abs(o.location.z - .39) < .01]; kasanie([o for o in O if 'body' in o.name or 'shirt' in o.name], .52, 'тело на матрасе'); tkan(name, [o for o in O if not re_(o.name)] + b, .42, .02, 1.55, 1.85, 1.75, BL())
     return g
 def mir(o): m = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); v = np.empty(len(m.vertices) * 3, 'f'); m.vertices.foreach_get('co', v); M = np.array(o.matrix_world); return v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
 def vmyatina(q, G, gl=.055):                                         # голова утоплена в подушку: ткань проминается по форме головы; иначе «парит»
@@ -122,7 +158,7 @@ def rexk(loc, rz): e, pt, W, rt, O = g = geroi('kofe', loc, (0, 0, rz), 1.12); s
 def pod_svet(k=1.): area((0, 2.6, 2.55), (0, 2.4, 0), 60 * k, .9, (.95, 1, .92)); area((-1.1, 2.1, 2.2), (0, 2.2, 1.3), 45 * k, .5, (1, .86, .62))
 def d1():                                                           # «паркуюсь»: гордый, рука на ручке двери
     prihozh(0); fon(); e, pt, W, rt, O = geroi('gotov', (-.48, .42, 0), (0, 0, pi)); ruka_tel(e, pt, 'R', scr='razgovor'); H = W((0, -.1, 1.2)); area(H + Vector((1.0, .5, .7)), H, 34, .5, (1, .78, .52)); area(H + Vector((.9, -.9, .7)), H, 26, .5, (.42, .62, 1)); cam((.62, 1.02, 1.05), (-.60, .52, 1.10), 24, 3.2, H)
-    for y, z, w, h, k in ((-.75, 1.62, .42, .52, 2), (-.20, 1.42, .34, .34, 1), (1.00, 1.60, .20, .28, 0)): me('cube', mat('rm', (.90, .84, .72), .5), None, (-1.69, y, z), s=(.03, w + .06, h + .06), bev=.006); q = me('plane', pic(A + f'foto{k}.png', .05), None, (-1.672, y, z), (pi / 2, 0, pi / 2), (w / 2, h / 2, 1))
+    for y, z, w, k, c in ((-.72, 1.60, .50, 28560, (.55, .33, .10)), (.02, 1.46, .30, 24645, (.05, .045, .045)), (1.00, 1.60, .28, 14598, (.80, .74, .62))): ramka((-1.69, y, z), pi / 2, w, k, c)
     P = [(-1.66, -1.4 + i * .1, 2.12 - .09 * abs(sin(i * .42))) for i in range(27)]; tube(P, .004, mat('pr', (.03, .06, .03), .6)); [me('uv_sphere', mat('og', ((1, .45, .10), (1, .30, .05), (.15, .9, .35), (.25, .45, 1))[i % 4], .4, emit=18), None, Vector(p) + Vector((.012, 0, -.02)), s=(.014, .014, .02), segments=12, ring_count=8) for i, p in enumerate(P) if i % 2 == 0]
 def fon():                                                          # задняя стена прихожей
     me('cube', tex('plastered_wall_04', .5, (.34, .62, .70), .8), None, (0, -3.2, 1.3), s=(6, .1, 2.8)); ph('mid_century_lounge_chair', .85, (-.9, -2.6, 0), .5); ph('desk_lamp_arm_01', .6, (.8, -2.7, .5)); area((0, -2.2, 2.4), (0, -3, 1), 40, .8, (1, .7, .4)); ph('wooden_bookshelf_worn', 1.5, (-1.5, -1.9, 0), pi / 2)
