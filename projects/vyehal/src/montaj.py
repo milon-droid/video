@@ -27,17 +27,17 @@ def oblako(who, txt, tail=0, eho=False):                          # пузырь
     for i, l in enumerate(L): d.text((x + w / 2, y + 22 * Q + hh * (i + .5)), l, font=f, fill=fg, anchor='mm')
     if who == 'R': d.rounded_rectangle((x + 18 * Q, y - 34 * Q, x + 18 * Q + 122 * Q, y + 10 * Q), 20 * Q, fill=(58, 120, 214, 255)); d.text((x + 79 * Q, y - 12 * Q), 'Рекс', font=ft(29 * Q), fill='white', anchor='mm')
     return im
-POS = {'edet': (360, 940), 'duma': (360, 930), 'fen': (360, 925), 'utka': (360, 935), 'dver': (360, 925), 'ten': (360, 925), 'drug': (360, 930), 'povorot': (330, 930)}
+POS = {'edet': (360, 940), 'duma': (360, 930), 'fen': (360, 925), 'utka': (262, 945), 'dver': (360, 925), 'ten': (360, 925), 'drug': (360, 930), 'povorot': (330, 930)}
 CAP = []
 for k in ORDER:
     for who, a, b, s in REP[k]: da = k == 'drug' and who == 'R'; CAP.append((ST[k] + a, ST[k] + b, oblako(who, s, 2 if da else (0 if who == 'F' else 1), 'эхо' in s), (490, 285) if da else POS[k], k))
-ZUM = {'krovat': (0, 2.6, .05, .30, .38), 'chasy': (0, 1.5, .04, .4, .6), 'duma': (0, 2, .06, .5, .4), 'utka': (2.5, 4.3, .16, .20, .52), 'dver': (0, 4.6, .09, .45, .40), 'povorot': (0, 3.6, .08, .68, .45)}      # с, до, сила, центр
+ZUM = {'krovat': (0, 2.6, .05, .30, .38), 'chasy': (0, 1.5, .04, .4, .6), 'duma': (0, 2, .06, .5, .4), 'utka': (2.5, 4.3, .12, .80, .52), 'dver': (0, 4.6, .09, .45, .40), 'povorot': (0, 3.6, .08, .68, .45)}      # с, до, сила, центр
 def kadr(i):
     t = i / FPS; k = max((q for q in ORDER if ST[q] <= t + 1e-6), key=lambda q: ST[q]); u = t - ST[k]; im = Image.open(K[i]).convert('RGB') if K[i] else Image.new('RGB', (576, 1024), (40, 40, 60)); a, b, z, cx, cy = ZUM.get(k, (0, 1, 0, .5, .5)); z = 1 + z * sm(a, b, u); w, h = im.size
     x0, y0 = (w - w / z) * cx, (h - h / z) * cy; v = np.asarray(im.resize((720, 1280), Image.LANCZOS, box=(x0, y0, x0 + w / z, y0 + h / z)), 'f') / 255
     dk = 1
     if k == 'povorot': dk = 1 - sm(5.05, 5.45, u)
-    if k == 'edet': dk = sm(-.1, .45, u)
+    if k == 'ten': v = v ** .74                                   # вид сверху темноват для телефона
     v = v * VI * dk; v = np.clip((v - .5) * 1.05 + .5 + .005, 0, 1); g = v.mean(2, keepdims=True); v = np.clip(g + (v - g) * 1.07, 0, 1); v = v + RG.normal(0, .010, (1280, 720, 1)); im = Image.fromarray((np.clip(v, 0, 1) * 255).astype('u1'))
     for a, b, p, (x, y), _ in CAP:
         if a <= t < b: q = (t - a) / .20; s = (.6 + .4 * sm(0, .7, q) + .07 * bell(.75, .35, q)) / Q; al = min(1, q * 2.5, (b - t) / .10); r = p.resize((int(p.width * s), int(p.height * s)), Image.LANCZOS); r.putalpha(r.getchannel('A').point(lambda c: int(c * al))) if al < 1 else 0; im.paste(r, (int(x - r.width / 2), int(y - r.height / 2)), r)

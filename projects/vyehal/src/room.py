@@ -23,8 +23,8 @@ def akt(name, p):                                                # актёр и
     return ast.literal_eval(c['pt'])
 def kozha():                                                     # кожа Рекса: снимок не переехал; розовый нос и щёки по высоте
     m = L.mat('rexsk', (.72, .33, .20), .42, sss=.2); n = m.node_tree; B = n.nodes['Principled BSDF']; tc = n.nodes.new('ShaderNodeTexCoord'); v = n.nodes.new('ShaderNodeVectorMath'); v.operation = 'DISTANCE'; v.inputs[1].default_value = (0, -.20, 1.56); n.links.new(tc.outputs['Object'], v.inputs[0]); r = n.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].color = (.74, .16, .09, 1); r.color_ramp.elements[0].position = .03; r.color_ramp.elements[1].color = (.74, .36, .22, 1); r.color_ramp.elements[1].position = .17; n.links.new(v.outputs['Value'], r.inputs[0]); n.links.new(r.outputs[0], B.inputs['Base Color']); return bump(m, 60, .06, .004)
-def telefon(p, loc, rot, scr=None):
-    e = empty(p, loc, rot); me('cube', mat('tel', (.02, .02, .025), .2, coat=.6), e, s=(.075, .009, .155), bev=.004); me('plane', pic(scr, .9) if scr else mat('scr', (.25, .5, .9), emit=.8), e, (0, -.0052, 0), (pi / 2, 0, 0), (.068, .146, 1)); return e
+def telefon(p, loc, rot, scr=None):                               # экран 136×292 (плоскость по умолчанию 2×2), корпус обязан быть больше: иначе сзади виден экран зеркально
+    e = empty(p, loc, rot); me('cube', mat('tel', (.02, .02, .025), .2, coat=.6), e, s=(.144, .0100, .300), bev=.004); me('plane', pic(scr, .9) if scr else mat('scr', (.25, .5, .9), emit=.8), e, (0, -.0052, 0), (pi / 2, 0, 0), (.068, .146, 1)); a, b = (max(v.co.x for v in o.data.vertices) * o.scale.x for o in e.children[:2]); print('ТЕЛЕФОН: экран больше корпуса — сзади будет зеркальный текст') if b > a else 0; return e
 def trubka(p, pt, sd, scr=None):                               # телефон в ладони, экраном к щеке
     l, q = trub(pt, sd); return telefon(p, l, q, scr)
 def trub(pt, sd): f, n = (Vector(v) for v in pt['kist' + sd]); y = -n; R = Matrix((y.cross(f), y, f)).transposed(); return Vector(pt['hand' + sd]) + f * .10 + n * .028, R.to_euler()
