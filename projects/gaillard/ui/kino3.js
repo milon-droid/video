@@ -24,7 +24,7 @@ const TR = { whip: .20, 'whip-': .20, zoom: .22, flash: .20, cut: 0 };
 const pokaz = (q, t) => { const L = TR[q.tr] || 0, u = L ? cl((t - q.a) / L) : 1; if (u >= 1) return c.drawImage(CV, 0, 0); const r = (1 - u) ** 2.2;
   if (q.tr.startsWith('whip')) { const s = q.tr == 'whip' ? 1 : -1, n = 12, L_ = 360 * r; for (let i = 0; i < n; i++) { c.globalAlpha = 1 / (i + 1); const x = s * (420 * r + L_ * (i / n - .5)); c.drawImage(CV, x, 0); if (x > 0) c.drawImage(CV, 0, 0, 2, HH, 0, 0, x + 1, HH); if (x < 0) c.drawImage(CV, W - 2, 0, 2, HH, W + x - 1, 0, -x + 1, HH) } c.globalAlpha = 1 }
   else if (q.tr == 'zoom') { const n = 10; for (let i = 0; i < n; i++) { c.globalAlpha = 1 / (i + 1); const s = 1 + .42 * r * (.55 + .45 * i / n); c.drawImage(CV, W / 2 * (1 - s), HH / 2 * (1 - s), W * s, HH * s) } c.globalAlpha = 1 }
-  else { const s = 1 + .10 * r; c.drawImage(CV, W / 2 * (1 - s), HH / 2 * (1 - s), W * s, HH * s); c.fillStyle = `rgba(255,246,230,${.92 * (1 - u) ** 1.6})`; c.fillRect(0, 0, W, HH) } };
+  else { const s = 1 + .10 * r; c.drawImage(CV, W / 2 * (1 - s), HH / 2 * (1 - s), W * s, HH * s); c.fillStyle = `rgba(255,246,230,${.66 * (1 - u) ** 1.8})`; c.fillRect(0, 0, W, HH) } };
 const uh = (t, a, k = 1) => { if (t < a) return; const p = (t - a) / .45; if (p < 1) c.translate(k * 18 * (1 - p) * Math.sin(t * 95), k * 15 * (1 - p) * Math.cos(t * 80)) };        // удар: кадр дрожит
 const E3 = i => TL.vo[i][1], A3 = i => TL.vo[i][0], CU = (i, n) => TL.cuts.filter(q => q.i == i)[n];
 TL.cuts.forEach((q, n) => q.n = n);
@@ -64,7 +64,7 @@ const OKNA = { h2(t) { vk(t, 'h2', 1, 1, 1080, 'vopros', 'Это реально�
   k2(t) { vk(t, 'k2', 0, 0, 1080, 'korona', 'Печать Ричарда', 'Хвастун', '', {}); vk(t, 'k2', 2, 2, 1080, 'maslo', '«Удержу её»', 'Даже из масла', '', {}); },
   w1(t) { vk(t, 'w1', 2, 2, 1080, 'strela', 'Осада', 'Полгода', '', { col: C_K }) },
   w2(t) { vk(t, 'w2', 3, 3, 1080, 'hleb', 'Между стеной и врагом', 'Еды нет', '', { col: C_S }); bolshe(t, CU('w2', 5).a + .1, CU('w2', 5).b) },
-  w3(t) { vk(t, 'w3', 3, 3, 1080, 'lopata', 'Вместо титана', 'Лопата', '', {}); vk(t, 'w3', 4, 4, 170, 'kirka', 'Под башней', 'Тоннель', '', { r: 1 }); schity(t, CU('w3', 5).a + .1, CU('w3', 5).b, 1080, 1, CU('w3', 5).a + .35) },
+  w3(t) { vk(t, 'w3', 4, 4, 170, 'kirka', 'Под башней', 'Тоннель', '', { r: 1 }); schity(t, CU('w3', 5).a + .1, CU('w3', 5).b, 1080, 1, CU('w3', 5).a + .35) },
   w4(t) { vk(t, 'w4', 3, 3, 1080, 'dvoe', 'Вместо тросов', 'Плечи друга', '', {}); schity(t, CU('w4', 4).a + .1, CU('w4', 4).b, 190, 2, CU('w4', 4).a + .4) },
   w5(t) { schity(t, CU('w5', 1).a + .1, CU('w5', 1).b, 1080, 3, CU('w5', 1).a + .3) } };
 const schit3 = (t, a, b) => pop(t, a, b, 540, 1230, u => { okno(60, 1080, 960, 300, { col: C_S }); ['Мария', 'Роза', 'Сина'].forEach((s, j) => { const x = 220 + j * 320, q = [X.mar, X.roz, X.sin][j] - .08; if (t > q) { const p = t - q; ic('shit' + (j + 1), x, 1115, 210, 0, p + .1); kr(s, x, 1330, 62, { a: 'center' }) } }) });
@@ -74,7 +74,7 @@ const sneg = t => { S.w2 = [t - 1, t + 1]; osadki(t); S.w2 = TL.shot.w2 };
 const UDAR = () => [CU('h1', 4).a, CU('w3', 2).a, CU('d1', 1).a, CU('d1', 3).a, CU('w3', 5).a, CU('w5', 1).a, CU('w3', 1).a];
 window.renderFrame = async t => {
   if (!window.OK_) { await Promise.all([...Object.values(IM), ...Object.values(I), ...Object.values(PIC)].map(i => i.decode())); PIC.zam3 = await grab(CFG3.kadr('m2', .8)); delete LC[Object.keys(LC)[0]]; await document.fonts.ready; window.OK_ = 1 } NOW = t; SNt = -1;
-  const q = TL.cuts.find(q => t >= q.a && t < q.b) || TL.cuts[TL.cuts.length - 1]; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.filter = 'none'; c.shadowBlur = 0; const m = await sloi(q, t);
+  const q = TL.cuts.find(q => t >= q.a && t < q.b) || (t < TL.cuts[0].b ? TL.cuts[0] : TL.cuts[TL.cuts.length - 1]); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.filter = 'none'; c.shadowBlur = 0; const m = await sloi(q, t);
   G(() => { for (const a of UDAR()) uh(t, a, 1.3); c.save(); c.translate(W / 2, HH / 2); c.scale(1.025, 1.025); c.translate(-W / 2, -HH / 2); pokaz(q, t); c.restore();
     if (SLOVA[q.i]) G(() => SLOVA[q.i](t)); if (m && t - q.a > (TR[q.tr] || 0)) { fgc.globalCompositeOperation = 'copy'; fgc.fillStyle = 'rgba(0,0,0,0)'; fgc.clearRect(0, 0, W, HH); fgc.globalCompositeOperation = 'source-over'; m(fgc); fgc.globalCompositeOperation = 'source-in'; fgc.drawImage(CV, 0, 0); c.save(); c.translate(W / 2, HH / 2); c.scale(1.025, 1.025); c.translate(-W / 2, -HH / 2); c.drawImage(FG, 0, 0); c.restore() } });
   if (q.src == '3d:w2') sneg(t); if (OKNA[q.i]) G(() => OKNA[q.i](t)); if (q.src != 'dva') titry(t) };

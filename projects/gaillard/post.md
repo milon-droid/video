@@ -9,3 +9,5 @@ Sounds: Oculus Audio Pack by Meta (CC BY 4.0)
 ## v3: новые авторы (в подпись)
 Рабочие: Chenuka Wijesundara (Medieval man), Fazlul Karim (Farmer Leder Old), Low-Poly Medieval Peasant Character, CC BY 4.0 (Sketchfab).
 Музыка: Kevin MacLeod (incompetech.com), CC BY 4.0: Strength of the Titans, Village Consort, The Pyre, Long Road Ahead.
+Портрет короля Ричарда: рукопись XIII века, общественное достояние (Wikimedia Commons).
+Кадры «Атаки титанов»: © Hajime Isayama, Kodansha / «ATTACK ON TITAN» Production Committee. **Свободной лицензии нет** — поставлены по решению автора, площадка может пожаловаться.

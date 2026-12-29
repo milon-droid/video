@@ -291,7 +291,7 @@ def w2():                                                                       
     for i in range(24):
         a = i * 2.4; r = 1.15 + .33 * i ** .72 * 1.15; x, y = FP[0] + r * math.cos(a) * 1.15, FP[1] + r * math.sin(a) * .85
         if y > 6.6 or (y < -1.2 and abs(x) < .8): continue
-        p = (sit, knl, sit, std)[i % 4]; E.append((Man('robe', x, y, .1, math.atan2(FP[0] - x, -(FP[1] - y)), (6, 0, 2, 5)[i % 4], (1., .97, .62, .95)[i % 4] if i % 8 == 2 else R.uniform(.92, 1.0), **p), p, R.uniform(0, 6)))
+        p = (sit, knl, sit, std)[i % 4]; E.append((Man('robe', x, y, .1, math.atan2(FP[0] - x, -(FP[1] - y)), (1, 0, 7, 4)[i % 4], (1., .97, .62, .95)[i % 4] if i % 8 == 2 else R.uniform(.92, 1.0), **p), p, R.uniform(0, 6)))
     [ball_((R.uniform(-9, 9), R.uniform(-3, 7.5), .06), (R.uniform(.4, 1.3), R.uniform(.3, .8), R.uniform(.08, .22)), 'snw') for _ in range(44) if MT.setdefault('snw', sn)]; prop('stone_fire_pit', *FP, .34, 0); G = Re(); FL = [(ball_((0, 0, -9), (.008 + .012 * R.random(),) * 3, 'snw'), R.uniform(-1, 1), -6.5 + 14 * R.random() ** 1.3, R.uniform(0, 6), R.uniform(.7, 1.3)) for _ in range(0)]
     for o, *_ in FL: o.visible_shadow = False
     def step(t):
@@ -366,9 +366,28 @@ def t1():                                                                       
     return step, .8
 
 @shot
-def t2():                                                                          # крупно: штык лопаты входит в землю, комья летят
-    st, ex = SH['t1']()
-    def step(t): st(.12 + t * .4); cam(add(mix((1.15, 1.75, .42), (.75, 1.55, .62), ss(t)), hand(t)), mix((-.30, 3.0, .55), (-.30, 3.1, .85), ss(t)), 26)
+def t2():                                                                          # крупно: штык лопаты входит в землю, поддевает, комья летят; сзади копают двое
+    st, ex = SH['t1'](); R = random.Random(9); X0, Y0 = .02, 1.05; L = link(bpy.data.objects.new('lb', None)); b0 = set(sc.objects); ir = _mat('ir3', .42, (.30, .30, .32), .85)[0]
+    P = [(-.13, -.60), (-.135, -.80), (-.115, -.90), (-.06, -.97), (0, -1.0), (.06, -.97), (.115, -.90), (.135, -.80), (.13, -.60), (.05, -.57), (-.05, -.57)]; bl = mesh('shtyk', [(x, y, -.05 * (x / .13) ** 2 * -1 + z) for z in (0, .012) for x, y in P], [tuple(range(11)), tuple(range(21, 10, -1))] + [(i, (i + 1) % 11, 11 + (i + 1) % 11, 11 + i) for i in range(11)], ir)
+    rod((0, 1.3, .02), (0, -.60, .02), .020, img('lopx', 'medieval_wood', 1.5, (.80, .58, .38), .1, obj=True)); rod((0, -.50, .02), (0, -.72, .015), .027, ir)
+    for o in set(sc.objects) - b0: o.parent = L
+    n = 46; V = []
+    for j in range(n):
+        for i in range(n): x, y = -1.1 + 2.2 * i / (n - 1), -.75 + 1.5 * j / (n - 1); h = math.exp(-(x * x / .30 + y * y / .16)); V.append((X0 + x, Y0 + y, -.02 + .30 * h + (.07 * noise.noise(Vector((x * 7, y * 7, 1))) + .03 * noise.noise(Vector((x * 19, y * 19, 4)))) * min(1, h * 3)))
+    mesh('kucha', V, [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(n - 1) for i in range(n - 1)], bpy.data.objects['tun'].data.materials[0], True)
+    for _ in range(46): x, y = R.gauss(0, .42), R.gauss(-.05, .26); q = R.uniform(.018, .055); stone_((X0 + x, Y0 + y, .30 * math.exp(-(x * x / .30 + y * y / .16))), (q, q * .9, q * .75), 0, 'rub')
+    C = [(stone_((0, 0, -90), (R.uniform(.018, .060),) * 3, i, 'rub'), R.uniform(-.09, .09), R.uniform(-1.1, .5), R.uniform(-.7, .5), R.uniform(1.5, 2.9), R.uniform(0, .05)) for i in range(46)]
+    lamp((-.75, .35, 1.15), 26, (1, .70, .40), .10)
+    def poza(u):                                                                   # u 0..1: занёс — воткнул — поддел — выбросил
+        k = ss(u / .20) ** 2; r = ss((u - .34) / .16); w = ss((u - .48) / .16)
+        th = .5 * 0 + 1.18 - .30 * r - .26 * w; z = mix((.62,), (.10,), k)[0] + .16 * r + .62 * w
+        return th, z, -.10 * r - .16 * w
+    def step(t):
+        st(.50 + t * .4); u = t * 1.55; v = u % 1; th, z, y = poza(v)
+        if u > 1: th, z, y = poza(v)
+        L.rotation_euler = (th, .05, .10 - .28 * ss((v - .50) / .2)); L.location = (X0, Y0 + y + .96 * math.cos(th), z + .96 * math.sin(th))
+        for o, a, b, c, d, dl in C: q = (v - .50 - dl) / 1.55 * 1.9 * 1.0; o.location = (X0 + a + b * q, Y0 - .15 + c * q, .55 + d * q - 4.9 * q * q) if q > 0 and .55 + d * q - 4.9 * q * q > 0 else ((X0 + a, Y0 - .02, z + .12 + .02 * (b + 1)) if .36 < v <= .50 + dl else (0, 0, -90)); o.rotation_euler = (q * 9 * b, q * 7, 0)
+        cam(add(mix((.40, -.42, .62), (.16, -.28, .70), ss(t)), hand(t)), mix((0, 1.05, .50), (0, 1.1, .58), ss(t)), 30)
     return step, ex
 @shot
 def b4v():                                                                         # только нужное начало b4: люди с корзинами на настиле
