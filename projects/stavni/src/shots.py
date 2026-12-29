@@ -123,7 +123,7 @@ def r1():                                                                       
 @shot
 def v1():                                                                        # на веранде: кресло качается, голубой потолок, река
     light('day'); land(c=(7, -6, 0), n=3000, face=1.2); ready(); ch = group(lambda: prop('Rockingchair_01', 0, 0, 1.12, 0, z=0)); ch.location = (7.15, 2.6, 1.02); ch.rotation_euler = (0, 0, -.55); prop('WoodenTable_01', 7.75, 3.9, .52, .3, z=1.02)
-    def st(t): ch.rotation_euler = (.10 * math.sin(t * 11), 0, -.55); cam(mix((6.75, -1.9, 2.25), (6.95, -1.3, 2.2), t), (7.3, 6, 2.05), 22, 5.6); water(t)
+    def st(t): ch.rotation_euler = (.10 * math.sin(t * 24), 0, -.55); cam(mix((6.75, -1.9, 2.25), (6.95, -1.3, 2.2), t), (7.3, 6, 2.05), 22, 5.6); water(t)
     return st, 1.0
 def gale(n=1500): m = _mat('rain', .2, (.75, .85, .95)); m[2].inputs['Emission Color'].default_value = (.6, .75, .9, 1); m[2].inputs['Emission Strength'].default_value = .35; return spray(n, ((-14, 14), (-19, -3.4), (0, 13)), .0045, .55, m[0], (9., 2., -21.))
 @shot
