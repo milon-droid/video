@@ -7,7 +7,7 @@ import {lines} from './k';
 import {rnd, W} from './m';
 import {img} from './r';
 import {Fog, News} from './R6';
-const RG = {latin: 'U+0000-00FF,U+2000-206F,U+2212', cyrillic: 'U+0400-045F,U+0490-0491,U+2116', 'cyrillic-ext': 'U+0460-048F,U+0492-052F'};
+export const RG = {latin: 'U+0000-00FF,U+2000-206F,U+2212', cyrillic: 'U+0400-045F,U+0490-0491,U+2116', 'cyrillic-ext': 'U+0460-048F,U+0492-052F'};
 if (typeof document !== 'undefined') for (const [f, n] of [['ITight', 'inter-tight'], ['SSerif', 'source-serif-4']]) for (const [s, u] of Object.entries(RG)) loadFont({family: f, url: staticFile(`fonts/${n}-${s}.woff2`), weight: '100 900', unicodeRange: u});
 const w = (i: number, x?: string, k = 0) => W('B1', i, x, k), INK = '#131210', PAP = '#efe9dd', AC = '#ff5a1f', GT = 'ITight,Onest', SE = 'SSerif,Bitter';
 const out = (t: number, a: number, d = 0.5) => { const p = clamp((t - a) / d); return p >= 1 ? 1 : 1 - 2 ** (-10 * p); }, io = (t: number, a: number, d: number) => { const p = clamp((t - a) / d); return p < 0.5 ? 8 * p ** 4 : 1 - (-2 * p + 2) ** 4 / 2; }, mx = (a: number, b: number, k: number) => a + (b - a) * k;
