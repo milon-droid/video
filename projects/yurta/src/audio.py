@@ -63,6 +63,10 @@ mus('Suonatore_di_Liuto', s0('i1') + .6, s1('i4'), .024, 60, .8, .5); mus('Suona
 # голос впереди: приглушаем музыку и эффекты под речью
 e = np.abs(vo).max(1); w = SR // 50; m = e[:N // w * w].reshape(-1, w).max(1) > .012; g = np.zeros(len(m)); k = 0.
 for i, on in enumerate(m): k += ((1. if on else 0.) - k) * (.35 if on else .055); g[i] = k
-G = np.interp(np.arange(N), np.arange(len(m)) * w + w / 2, g)[:, None].astype('f4'); mix = vo + mu * (1 - .45 * G) + fx * (1 - .50 * G); os.makedirs(P + '/render', exist_ok=True)
-for n, x in (('mix', mix), ('vo', vo), ('bg', mu * (1 - .45 * G) + fx * (1 - .50 * G))): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_s16le', f'{P}/render/{n}_{LG}.wav'], input=np.clip(x, -1, 1).astype('f4').tobytes())
-db = lambda x: 20 * np.log10(np.sqrt((x[G[:, 0] > .9] ** 2).mean()) + 1e-9); print('голос − фон под речью, дБ:', round(db(vo) - db(mu * .55 + fx * .5), 1))
+G = np.interp(np.arange(N), np.arange(len(m)) * w + w / 2, g)[:, None].astype('f4'); bg = mu * (1 - .45 * G) + fx * (1 - .50 * G)
+# громкие места (буря, удары): фон не ближе 9 дБ к голосу
+from scipy.ndimage import uniform_filter1d as uf
+q = 100; ln = N // q; en = lambda x, s_: np.sqrt(uf((x[:ln * q] ** 2).mean(1).reshape(-1, q).mean(1), int(s_ * SR / q)) + 1e-12); act = np.interp(np.arange(ln), np.arange(len(m)) * w / q, g) > .25
+nd = np.where(act, np.clip(en(vo, .5) * 10 ** (-9 / 20) / en(bg, .25), .18, 1), 1); nd = uf(nd, int(.12 * SR / q)); bg = bg * np.interp(np.arange(N), np.arange(ln) * q, nd)[:, None].astype('f4'); mix = vo + bg; os.makedirs(P + '/render', exist_ok=True)
+for n, x in (('mix', mix), ('vo', vo), ('bg', bg)): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_s16le', f'{P}/render/{n}_{LG}.wav'], input=np.clip(x, -1, 1).astype('f4').tobytes())
+db = lambda x: 20 * np.log10(np.sqrt((x[G[:, 0] > .9] ** 2).mean()) + 1e-9); print('голос − фон под речью, дБ:', round(db(vo) - db(bg), 1))

@@ -13,16 +13,17 @@ def gmat(name, img, a, b_, k):                                                  
     mr = N.new('ShaderNodeMapRange'); mr.inputs[2].default_value = .35; mr.inputs[3].default_value = .45; mr.inputs[4].default_value = 1.35; L.new(bw.outputs[0], mr.inputs[0]); s = N.new('ShaderNodeVectorMath'); s.operation = 'SCALE'; L.new(r.outputs[0], s.inputs[0]); L.new(mr.outputs[0], s.inputs['Scale']); L.new(s.outputs[0], b.inputs['Base Color']); return m
 WAT = [None]; ROT = float(os.environ.get('ROT', 128))
 def land(green=1., n=9000, c=(0, -20, 1.6), clear=0., trees=True, face=0., bush=True):
-    mats(); LB.H = globals()['H'] = Hz; a, b_ = ((.040, .062, .015), (.080, .105, .028)) if green else ((.16, .12, .05), (.26, .19, .08))
+    mats(); LB.H = globals()['H'] = Hz; a, b_ = ((.017, .032, .005), (.034, .056, .010)) if green else ((.16, .12, .05), (.26, .19, .08))
+    if GOLD: a, b_ = (.026, .030, .006), (.052, .054, .012)
     xs = np.concatenate([np.linspace(-220, -32, 40), np.linspace(-30, 30, 90), np.linspace(32, 220, 40)]); ys = np.concatenate([np.linspace(-60, -31, 14), np.linspace(-30, 32, 100), np.linspace(35, 140, 12), np.linspace(145, 190, 24), np.linspace(200, 420, 5)]); grid(xs, ys, gmat('lawn', 'leafy_grass', a, b_, .45), 'lawn')
     m, T, b = _mat('river', .06, (.022, .042, .045)); N, L = T.nodes, T.links; g = N.new('ShaderNodeNewGeometry'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (.35, 1.1, 1); L.new(g.outputs['Position'], mp.inputs[0]); w = N.new('ShaderNodeTexNoise'); w.noise_dimensions = '4D'; w.inputs['Scale'].default_value = 1.5; w.inputs['Detail'].default_value = 5; L.new(mp.outputs[0], w.inputs['Vector']); WAT[0] = w; bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .35; bp.inputs['Distance'].default_value = .10; L.new(w.outputs[0], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
     mesh('river', [(-400, 8, -.75), (400, 8, -.75), (400, 175, -.75), (-400, 175, -.75)], [(0, 1, 2, 3)], m, False); R = random.Random(11)
     if trees:
         big(); [tree(x, y, s, r) for x, y, s, r in ((-17.5, 6, 14, .4), (18, 8, 16, 2.2), (-22, -9, 13, 4), (24, -7, 14, 1))]
         for i in range(330): x = -210 + i * 1.3 + R.uniform(-2, 2); tree(x, 166 + R.uniform(-4, 20), R.uniform(8, 17), R.uniform(0, 6), 'far').location.z -= R.uniform(2, 4.5)
-    D = ((3.0, 3.6, 1.15), (1.9, 2.6, .85)) if green else ((3.2, 2.3, .9), (2.2, 1.7, .7)); G = lib_('grass_medium_01', lambda n: n.endswith('LOD0') and 'tiny' not in n, D) + lib_('grass_medium_02', lambda n: n[-2:] in ('_a', '_b', '_c', '_d', '_e'), D)
-    for _ in range(n):
-        d = 1.0 + 34 * R.random() ** 1.5; t = pi / 2 + face + R.uniform(-.62, .62); x, y = c[0] + d * math.cos(t), c[1] + d * math.sin(t); q = noise.noise(Vector((x / 3.1, y / 3.1, 4))); s = (R.uniform(.45, .95) * (1 + .7 * q)) if green else R.uniform(.5, 1.1)
+    D = ((10.5, 8.4, 2.0), (7.5, 6.6, 1.7)) if GOLD else ((6.4, 7.6, 2.3), (4.3, 5.8, 1.8)) if green else ((3.2, 2.3, .9), (2.2, 1.7, .7)); G = lib_('grass_medium_01', lambda n: n.endswith('LOD0') and 'tiny' not in n, D) + lib_('grass_medium_02', lambda n: n[-2:] in ('_a', '_b', '_c', '_d', '_e'), D)
+    for _ in range(int(n * (2.6 if green else 1))):
+        d = 1.0 + 34 * R.random() ** 1.5; t = pi / 2 + face + R.uniform(-.62, .62); x, y = c[0] + d * math.cos(t), c[1] + d * math.sin(t); q = noise.noise(Vector((x / 3.1, y / 3.1, 4))); s = (R.uniform(.40, .80) * (1 + .4 * q)) if green else R.uniform(.5, 1.1)
         if (abs(x) < PX + .2 and -PY - .1 < y < 7.7) or (abs(x) < 1.8 and -5 < y < 0) or y > RIV + 1 or (green and abs(x) < .62 + .25 * noise.noise(Vector((3, y * 1.3, 0))) and y < -4) or d < clear: continue
         o = link(bpy.data.objects.new('g', R.choice(G))); o.location = (x, y, Hz(x, y) - .01); o.rotation_euler = (0, 0, R.uniform(0, 6)); o.scale = (s * 1.4, s * 1.4, s)
     if green:                                                                   # тропинка из старого кирпича, кусты и цветы у веранды
@@ -43,12 +44,18 @@ def tree(x, y, h, r, k='near'): me, h0 = TR[k]; o = link(bpy.data.objects.new('t
 from mathutils import Matrix
 def light(k, az=-122, el=34):
     if k == 'day': sky('kloofendal_48d_partly_cloudy_puresky', .95, 75, 5); sun(az, el, 4.6, (1, .90, .74))
-    if k == 'gold': sky('belfast_sunset_puresky', .8, ROT, 12, (1, .84, .74)); sun(-150, 9, 2.6, (1, .56, .30), .03)
+    if k == 'gold':                                                              # закат: снимок неба + свой градиент (снимок сам по себе серый)
+        sky('belfast_sunset_puresky', .85, float(os.environ.get('ROT', 225)), 4); sun(-150, 15, 3.8, (1, .50, .22), .03); T = sc.world.node_tree; N, L = T.nodes, T.links; bg = next(n for n in N if n.type == 'BACKGROUND'); q = bg.inputs[0].links[0].from_socket
+        g = N.new('ShaderNodeTexCoord'); x = N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Generated'], x.inputs[0]); r = N.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position, e[0].color = 0, (1.0, .40, .13, 1); e[1].position, e[1].color = .62, (.10, .16, .42, 1)
+        for p, c in ((.10, (1.0, .46, .20, 1)), (.24, (.80, .36, .34, 1)), (.40, (.36, .27, .50, 1))): z = e.new(p); z.color = c
+        L.new(x.outputs[2], r.inputs[0]); gm = N.new('ShaderNodeGamma'); gm.inputs[1].default_value = 1.25; L.new(q, gm.inputs[0]); m = N.new('ShaderNodeVectorMath'); m.operation = 'MULTIPLY'; L.new(gm.outputs[0], m.inputs[0]); L.new(r.outputs[0], m.inputs[1]); L.new(m.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.7
+        global GOLD; GOLD = True
     if k == 'storm': sky('scythian_tombs_2', .26, 150, 2, (.62, .78, 1)); sun(-140, 40, .5, (.7, .82, 1), .4)
+GOLD = False
 ALL = ('pier', 'beam', 'floor', 'frame', 'raft', 'sheath', 'siding', 'trim', 'roof', 'porch', 'shut')
 def stage(**k): [grow(g, k.get(g, g == 'path')) for g in GR_]
 FULLP = ('pier', 'beam', 'floor', 'sheath', 'siding', 'trim', 'roof', 'porch')
-def ready(open_=1., glow=0): house(FULLP); shutters(); [grow(g, 1) for g in GR_]; swing(lambda *a: open_); M['glow'].inputs['Emission Strength'].default_value = glow
+def ready(open_=1., glow=0): house(FULLP); shutters(); [grow(g, 1) for g in GR_]; swing(lambda *a: open_); M['glow'].inputs['Emission Strength'].default_value = glow; GOLD and setattr(M['glow'].inputs['Emission Color'], 'default_value', (1, .42, .11, 1))
 def water(t, k=1.): WAT[0].inputs['W'].default_value = t * k
 T00 = time.time()
 @shot
@@ -58,14 +65,14 @@ def g0():                                                                       
     return st, .2
 @shot
 def h3():                                                                        # хук: весь дом собирается за 4 секунды
-    light('day'); land(); house(); shutters(); T_ = dict(pier=(0, .14), beam=(.06, .2), floor=(.14, .28), frame=(.2, .46), raft=(.38, .54), sheath=(.44, .60), siding=(.50, .74), trim=(.62, .80), roof=(.60, .84), porch=(.66, .92), shut=(.84, .96))
+    light('day'); land(c=(-5, -37, 0), n=9000); house(); shutters(); T_ = dict(pier=(0, .14), beam=(.06, .2), floor=(.14, .28), frame=(.2, .46), raft=(.38, .54), sheath=(.44, .60), siding=(.50, .74), trim=(.62, .80), roof=(.60, .84), porch=(.66, .92), shut=(.84, .96))
     def st(t): stage(**{g: ss(t, a, b) if 0 else min(max((t - a) / (b - a), 0), 1) for g, (a, b) in T_.items()}); swing(lambda s, a, z, w: ss(t, .90, 1)); cam(mix((-13, -25, 1.5), (3, -29, 2.6), ss(t)), (0, 0, 4.7), 33, None); water(t, 2)
     return st, .2
 @shot
 def g1():                                                                        # закат, окна горят
-    light('gold'); land(c=(9, -19, 0), face=.42); ready(1., 1.1); [lamp((x, -.5, 2.6), 25, (1, .62, .3), .08) for x in (-1.15, 1.15)]
+    light('gold'); land(c=(9, -19, 0), face=.42); ready(1., .85); [lamp((x, -.5, 2.6), 25, (1, .62, .3), .08) for x in (-1.15, 1.15)]
     def st(t): cam(mix((7.5, -18, 1.2), (10, -17, 1.5), t), (.4, 0, 4.3), 28, None); water(t)
-    return st, .25
+    return st, .02
 def cont(g, a, b): return lambda t: min(max((t - a) / (b - a), 0), 1)
 def spray(n, box_, r, L_, m, vel):                                             # брызги/дождь: короткие нити, летят по кругу
     R = random.Random(3); me = tube([(0, 0, 0), tuple(Vector(vel).normalized() * L_)], r, m, 1); d = me.data; me.hide_render = True; O = []
@@ -165,11 +172,11 @@ def m1():                                                                       
     return st, .5
 @shot
 def g2():                                                                        # закат: ставни распахиваются крупно, внутри свет
-    light('gold'); land(c=(4, -6, 0), n=1500); ready(1., 1.3)
+    light('gold'); land(c=(4, -6, 0), n=1500); ready(1., .95)
     def st(t): swing(lambda s, a, z, w: ss(t, .08 + .05 * abs(a - 2.3) / 2, .55 + .05 * abs(a - 2.3) / 2)); cam(mix((1.2, -4.6, 5.0), (3.3, -7.5, 4.8), ss(t)), (2.3, 0, 5.4), 26, None); water(t)
-    return st, .3
+    return st, .02
 @shot
 def g3():                                                                        # финал: отъезд, закат
-    light('gold'); land(c=(5, -24, 0), face=.2, n=11000); ready(1., 1.1); [lamp((x, -.5, 2.6), 25, (1, .62, .3), .08) for x in (-1.15, 1.15)]
+    light('gold'); land(c=(5, -29, 0), face=.12, n=11000); ready(1., .85); [lamp((x, -.5, 2.6), 25, (1, .62, .3), .08) for x in (-1.15, 1.15)]
     def st(t): cam(mix((3, -17, 1.4), (5.5, -25, 2.3), ss(t)), (.2, 0, 4.6), 30, None); water(t)
-    return st, .3
+    return st, .02

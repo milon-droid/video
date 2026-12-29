@@ -17,6 +17,8 @@ for k, (a, b) in S.items():
     if LG != 'ru' and abs(m - N) > 2:                          # другой язык — другая длина: пересчитываем кадры, а не дублируем
         z = f'{R}/v/{LG}_{k}'; subprocess.run(['rm', '-rf', z]); q = f'{R}/v/{LG}_{k}_in'; os.makedirs(q, exist_ok=True); [os.path.exists(f'{q}/{i:05d}.png') or os.symlink(f'{e}/{i:05d}.png', f'{q}/{i:05d}.png') for i in range(1, m + 1)]; X('python3', f'{H}/plavno.py', q, z, f'n={N}'); e = z
     vf = 'scale=720:1280:flags=lanczos,unsharp=5:5:0.45:5:5:0,eq=contrast=1.04:saturation=1.08'
+    g = {'e3': 1.30, 'e1': 1.10, 'i1': 1.12, 'i2': 1.08, 'i3': 1.12, 'i5': 1.08}.get(k)            # тёмные планы — светлее для телефона
+    if g: vf += f',eq=gamma={g}'
     if k == 'a3': vf += ',reverse,setpts=PTS-STARTPTS'
     X('ffmpeg', '-y', '-framerate', rate, '-i', f'{e}/%05d.png', '-vf', vf + ',fps=30,tpad=stop_mode=clone:stop_duration=2', '-frames:v', N, '-r', 30, '-c:v', 'libx264', '-crf', 13, '-preset', 'medium', '-pix_fmt', 'yuv420p', o)
 if not ONLY: open(f'{R}/v/{LG}.txt', 'w').write(''.join(f"file '{p}'\n" for p in parts)); X('ffmpeg', '-y', '-f', 'concat', '-safe', 0, '-i', f'{R}/v/{LG}.txt', '-c', 'copy', f'{R}/v/{LG}_base.mp4'); print('основа готова')
