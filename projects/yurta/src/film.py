@@ -97,6 +97,11 @@ exec(open(os.environ.get('SHOTS') or os.path.dirname(os.path.abspath(__file__)) 
 r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.samples = A.spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .05; c.use_denoising = True; c.max_bounces = 5; c.diffuse_bounces = 3; c.transparent_max_bounces = 26; c.sample_clamp_indirect = 5; (setattr(c, 'max_bounces', 4), setattr(c, 'diffuse_bounces', 2), setattr(c, 'transparent_max_bounces', 12)) if os.environ.get('LITE') else 0; c.caustics_reflective = c.caustics_refractive = False; r.use_persistent_data = True
 r.resolution_x, r.resolution_y, r.resolution_percentage = 720, 1280, A.pct; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; r.image_settings.file_format = 'PNG'; r.image_settings.compression = 15
 step, ex = SH[A.shot](); sc.view_settings.exposure = ex if A.exp is None else A.exp; os.makedirs(A.out, exist_ok=True)
+import os as _os
+if _os.environ.get('GLUB'):                                                        # карта глубины: яркость = расстояние / 400 м, небо прозрачное; для надписей ВНУТРИ сцены
+    m = bpy.data.materials.new('glub'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); d = t.nodes.new('ShaderNodeCameraData'); k = t.nodes.new('ShaderNodeMath'); k.operation = 'DIVIDE'; k.inputs[1].default_value = 400; e = t.nodes.new('ShaderNodeEmission'); o = t.nodes.new('ShaderNodeOutputMaterial')
+    t.links.new(d.outputs['View Distance'], k.inputs[0]); t.links.new(k.outputs[0], e.inputs[0]); t.links.new(e.outputs[0], o.inputs[0]); sc.view_layers[0].material_override = m
+    r.film_transparent = True; r.image_settings.color_mode = 'RGBA'; r.image_settings.color_depth = '16'; c.samples = 4; c.use_denoising = False; c.use_adaptive_sampling = False; c.max_bounces = 0; sc.view_settings.view_transform = 'Raw'; sc.view_settings.look = 'None'; r.use_motion_blur = False
 for i in ([int(x) for x in A.only.split(',')] if A.only else range(A.n)):
     f = f'{os.path.abspath(A.out)}/{i:04d}.png'
     if os.path.exists(f) and not A.only: continue

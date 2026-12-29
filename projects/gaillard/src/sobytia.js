@@ -1,0 +1,2 @@
+// Журнал появлений окон и слов → sobytia.json (для audio.py): node sobytia.js
+const K = require('./kino_list.js'); (async () => { const [b, p] = await K.open({}, 108); const r = await p.evaluate(async () => { for (let t = .02; t < TL.dur; t += .2) await window.renderFrame(t); return Object.values(EVT) }); require('fs').writeFileSync(__dirname + '/sobytia.json', JSON.stringify(r.sort((a, b) => a[1] - b[1]))); console.log(r.length, 'событий', JSON.stringify(r.slice(0, 14))); await b.close() })();

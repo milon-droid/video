@@ -1,0 +1,14 @@
+"""Монтаж: кадры съёмки → RIFE до 30 к/с → <R>/m/base.mp4. python3 montaj.py <съёмка> <папка RIFE> [планы | --skleit]"""
+import json, os, subprocess, sys
+H = os.path.dirname(os.path.abspath(__file__)); R, RF = sys.argv[1:3]; ONLY = sys.argv[3:]; S = json.load(open(H + '/timeline.json'))['shot']; V = f'{R}/m'; os.makedirs(V, exist_ok=True)
+X = lambda *a: subprocess.run([str(q) for q in a], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); parts = []; pred = 0
+LOOK = 'scale=720:1280:flags=lanczos,unsharp=5:5:0.45:5:5:0,eq=contrast=1.05:saturation=1.08,setsar=1'
+for k, (a, b) in S.items():
+    N = round(b * 30) - pred; pred = round(b * 30); o = f'{V}/{k}.mp4'; parts.append(o)
+    if '--skleit' in ONLY or (ONLY and k not in ONLY): continue
+    d = f'{V}/o_{k}'; os.makedirs(d, exist_ok=True)
+    if len(os.listdir(d)) != N: [os.remove(f'{d}/{x}') for x in os.listdir(d)]; X(f'{RF}/rife-ncnn-vulkan', '-g', 0, '-i', f'{R}/{k}', '-o', d, '-m', f'{RF}/rife-v4.6', '-n', N, '-f', '%05d.png')
+    X('ffmpeg', '-y', '-framerate', 30, '-start_number', 1, '-i', f'{d}/%05d.png', '-vf', f'{LOOK},tpad=stop_mode=clone:stop_duration=1', '-frames:v', N, '-c:v', 'libx264', '-crf', 13, '-preset', 'medium', '-pix_fmt', 'yuv420p', o); print(k, N, flush=True)
+if not ONLY or '--skleit' in ONLY:
+    open(f'{V}/l.txt', 'w').write(''.join(f"file '{p}'\n" for p in parts)); X('ffmpeg', '-y', '-f', 'concat', '-safe', 0, '-i', f'{V}/l.txt', '-c', 'copy', f'{V}/base.mp4')
+    n = int(subprocess.run(['ffprobe', '-v', 'error', '-count_packets', '-select_streams', 'v', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', f'{V}/base.mp4'], capture_output=True, text=True).stdout.strip(',\n')); print('основа', n, 'из', pred, '' if n == pred else 'НЕ СОШЛОСЬ')
