@@ -8,7 +8,7 @@ def pokoy(a): a.hand('R', (-.27, -.32, .80), (.5, -.5, .2), (.2, .2, -1), (-.7, 
 def rul(a, **f): leg(a, **f); a.hand('R', (-.20, -.42, 1.00), (.25, -.6, .7), (.3, -1, -.2), (-.7, .1, .6)); a.curl('R', 50, 25)
 def utka(a): leg(a, hz=-10, gx=6, gz=-8, brow=.6, smile=-.1); a.hand('R', (-.10, -.52, .98), (.7, -.1, .6), (.4, -.6, -.3), (-.7, .1, .7)); a.curl('R', 40, 25)
 def fen(a): leg(a, blink=.55, brow=.8, open=.55, smile=.5); a.hand('R', (-.46, -.36, 1.20), (.2, .2, 1), (1, .3, 0), (-.8, .2, .7)); a.curl('R', 60, 30)
-def dver(a): leg(a, hz=-52, hy=36, wide=.6, gz=26, sad=.5); pokoy(a)
+def dver(a): leg(a, hz=-52, hy=36, wide=.6, gz=11, sad=.5); pokoy(a)
 def eho(a): leg(a, hz=-12, hy=26, gx=-12, sad=.2, brow=.5); pokoy(a)
 def vidit(a): leg(a, hz=82, hy=30, wide=1, gz=6); pokoy(a)
 def drug(a):
