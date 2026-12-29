@@ -1,0 +1,2 @@
+S=/tmp/claude-0/s/593694171505/scratchpad; cd /home/user/video/projects/futbol-kz/site/v
+for k in RB CL KQ KZ AP RK TL NQ A6 TC PQ PK EQ BF B1 M4 PN GL L2 L3 L7 L8 L9 L10 KM KMr KM2 CO M7 N7a EN ENr BD BDr BD2 QZ QZr QZ2 B12; do echo $k; done | xargs -P4 -I{} sh -c "ffmpeg -nostdin -v error -y -i {}.mp4 -vf scale=540:960:flags=lanczos,fps=30 -c:v libx264 -crf 26 -maxrate 1300k -bufsize 2600k -preset veryfast -pix_fmt yuv420p -c:a aac -b:a 112k -ac 2 -movflags +faststart $S/arh/v/{}.mp4"; echo done > $S/arh.done
