@@ -5,3 +5,7 @@ Sounds: Oculus Audio Pack by Meta (CC BY 4.0)
 3D-модели (Sketchfab, CC BY 4.0): Peasant — jubabuba2512; LOW-Poly Peasant militia Archer — KIFIR; Castle Guard — pooiloui2; Colossal Titan — Sidaivan; Oak Tree, Old Oak Tree — BB ARTS. Остальное — Poly Haven (CC0)
 Карта: Natural Earth; рельеф Terrain Tiles (AWS, Mapzen)
 Модели титанов (CC BY, Sketchfab): HiGuys920 (Attack Titan Grisha, Jaw Titan, Eren Colossal), luizgu3d (War Hammer Titan), Sidaivan (Colossal Titan).
+
+## v3: новые авторы (в подпись)
+Рабочие: Chenuka Wijesundara (Medieval man), Fazlul Karim (Farmer Leder Old), Low-Poly Medieval Peasant Character, CC BY 4.0 (Sketchfab).
+Музыка: Kevin MacLeod (incompetech.com), CC BY 4.0: Strength of the Titans, Village Consort, The Pyre, Long Road Ahead.
