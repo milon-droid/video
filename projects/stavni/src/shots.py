@@ -180,57 +180,98 @@ def g3():                                                                       
     light('gold'); land(c=(5, -29, 0), face=.12, n=11000); ready(1., .85); [lamp((x, -.5, 2.6), 25, (1, .62, .3), .08) for x in (-1.15, 1.15)]
     def st(t): cam(mix((3, -17, 1.4), (5.5, -25, 2.3), ss(t)), (.2, 0, 4.6), 30, None); water(t)
     return st, .02
-# ---- внутри дома: гостиная с камином (труба в середине дома) и столовая. Одна коробка комнаты, мебель Poly Haven (CC0)
+# ---- внутри дома, по кадрам фильма (assets/ref/dom): обои, тёмные панели, камин из дерева, белая лестница. Мебель Poly Haven (CC0)
 _y = open(os.path.dirname(os.environ['SHOTS']) + '/../../yurta/src/shots3d.py').read(); exec(_y[_y.index('def fire('):_y.index('DL = []')])
 bx = lambda c, s, m, rz=0: (lambda o: (setattr(o, 'location', c), setattr(o, 'scale', s), setattr(o, 'rotation_euler', (0, 0, rz)), o)[-1])(link(bpy.data.objects.new('p', cube(m))))
 def rug(img, sx, sy, c, rz=0):
-    m, T, b = _mat('rug_' + img, .95); i = T.nodes.new('ShaderNodeTexImage'); i.image = tex(f'{B}/{img}.png', True); T.links.new(i.outputs[0], b.inputs['Base Color']); T.links.new(i.outputs[1], b.inputs['Alpha']); o = mesh('rug', [(-sx / 2, -sy / 2, 0), (sx / 2, -sy / 2, 0), (sx / 2, sy / 2, 0), (-sx / 2, sy / 2, 0)], [(0, 1, 2, 3)], m, False, [(0, 0), (1, 0), (1, 1), (0, 1)]); o.location = c; o.rotation_euler = (0, 0, rz)
+    m, T, b = _mat('rug_' + img, .95); i = T.nodes.new('ShaderNodeTexImage'); i.image = tex(f'{B}/{img}.png', True); T.links.new(i.outputs[0], b.inputs['Base Color']); T.links.new(i.outputs[1], b.inputs['Alpha']); o = mesh('rug', [(-sx / 2, -sy / 2, 0), (sx / 2, -sy / 2, 0), (sx / 2, sy / 2, 0), (-sx / 2, sy / 2, 0)], [(0, 1, 2, 3)], m, False, [(.05, .05), (.95, .05), (.95, .95), (.05, .95)]); o.location = c; o.rotation_euler = (0, 0, rz)
 RF = 1.02; RC = 4.0                                                             # пол и потолок
 def curtain(x, y0, s, m):                                                        # штора у окна в боковой стене x=const
     V = [(x + .05 * math.sin(i * 1.3), y0 + s * .42 * i / 40, RC - .22 - 2.62 * j / 8) for j in range(9) for i in range(41)]; mesh('cu', V, [(j * 41 + i, j * 41 + i + 1, (j + 1) * 41 + i + 1, (j + 1) * 41 + i) for j in range(8) for i in range(40)], m)
-def room(X0, X1, Y0, Y1, col, wins):                                             # окна только в левой стене: (центр y)
-    light('day', -200, 24); land(c=(X0 - 6, (Y0 + Y1) / 2, 0), n=1500, bush=False); mats(); W_ = _mat('wall2', .85, col)[0]; wh = M['white']; fm = pm('fl3', ('wood_floor_deck', .1, .6, .6), (.36, .18, .085), .55, .35, .05, .28); cx, cy, lx, ly, h = (X0 + X1) / 2, (Y0 + Y1) / 2, X1 - X0, Y1 - Y0, RC - RF
-    bx((cx, cy, RF - .05), (lx, ly, .1), fm); bx((cx, cy, RC + .05), (lx, ly, .1), wh); bx((X1 + .05, cy, (RF + RC) / 2), (.1, ly, h), W_); bx((cx, Y1 + .05, (RF + RC) / 2), (lx, .1, h), W_); bx((cx, Y0 - .05, (RF + RC) / 2), (lx, .1, h), W_)
-    for p, s in (((cx, Y1 - .012, RF + .09), (lx, .024, .18)), ((X1 - .012, cy, RF + .09), (.024, ly, .18)), ((cx, Y1 - .03, RC - .06), (lx, .06, .12)), ((X1 - .03, cy, RC - .06), (.06, ly, .12)), ((X0 + .03, cy, RC - .06), (.06, ly, .12)), ((X0 + .012, cy, RF + .09), (.024, ly, .18)), ((cx, Y1 - .015, RF + .95), (lx, .03, .05))): bx(p, s, wh)
-    w, e = 1.05, [Y0] + [v for y in sorted(wins) for v in (y - .525, y + .525)] + [Y1]; cl = _mat('curt2', .9, (.80, .74, .62)); cl[2].inputs['Transmission Weight'].default_value = .25
-    for a, b in zip(e[::2], e[1::2]): bx((X0 - .05, (a + b) / 2, (RF + RC) / 2), (.1, b - a, h), W_)
+def room(X0, X1, Y0, Y1, col, wins, oboi=True, rc=None):                          # окна только в левой стене: (центр y)
+    C_ = rc or RC; light('day', -200, 24); land(c=(X0 - 6, (Y0 + Y1) / 2, 0), n=1500, bush=False); mats(); W_, T, b = _mat('wall2', .85, col); wh = M['white']; dk = _m.setdefault('dkw', pm('dkw', ('oak_veneer_01', .15, .6, .5), (.17, .070, .030), .9, .3, .10, .32)); fm = pm('fl3', ('wood_floor_deck', .1, .6, .6), (.40, .19, .085), .55, .35, .05, .22); cx, cy, lx, ly, h = (X0 + X1) / 2, (Y0 + Y1) / 2, X1 - X0, Y1 - Y0, C_ - RF
+    if oboi: i = T.nodes.new('ShaderNodeTexImage'); i.image = tex(os.path.dirname(os.environ['SHOTS']) + '/../assets/oboi.png', True); i.projection = 'BOX'; g = T.nodes.new('ShaderNodeNewGeometry'); mp = T.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.7,) * 3; T.links.new(g.outputs['Position'], mp.inputs[0]); T.links.new(mp.outputs[0], i.inputs[0]); T.links.new(i.outputs[0], b.inputs['Base Color'])
+    bx((cx, cy, RF - .05), (lx, ly, .1), fm); bx((cx, cy, C_ + .05), (lx, ly, .1), wh); bx((X1 + .05, cy, (RF + C_) / 2), (.1, ly, h), W_); bx((cx, Y1 + .05, (RF + C_) / 2), (lx, .1, h), W_); bx((cx, Y0 - .05, (RF + C_) / 2), (lx, .1, h), W_)
+    tr = dk if oboi else wh
+    for a, s in (((cx, Y1), (lx, 1)), ((X1, cy), (ly, 0)), ((X0, cy), (ly, 0))):        # плинтус, панель, карниз
+        for z, t, d in ((RF + .09, .18, .03), (C_ - .06, .12, .06)) + (((RF + .50, 1.0, .02), (RF + 1.02, .06, .06)) if oboi else ()): sg = -1 if a[0] == X1 or s[1] else 1; bx((a[0] if s[1] else a[0] + sg * d / 2, a[1] - d / 2 if s[1] else a[1], z), (s[0], d, t) if s[1] else (d, s[0], t), tr)
+        if oboi: n = int(s[0] / .62); [bx((a[0] - s[0] / 2 + (k + .5) * s[0] / n, a[1] - .03, RF + .52) if s[1] else (a[0] + sg * .03, a[1] - s[0] / 2 + (k + .5) * s[0] / n, RF + .52), (.09, .025, .84) if s[1] else (.025, .09, .84), tr) for k in range(n + 1) if k < n]
+    w, e = 1.05, [Y0] + [v for y in sorted(wins) for v in (y - .525, y + .525)] + [Y1]; cl = _mat('curt2', .9, (.86, .82, .72)); cl[2].inputs['Transmission Weight'].default_value = .35
+    for a, b in zip(e[::2], e[1::2]): bx((X0 - .05, (a + b) / 2, (RF + C_) / 2), (.1, b - a, h), W_)
     for y in wins:
-        bx((X0 - .05, y, RF + .35), (.1, w, .7), W_); bx((X0 - .05, y, RC - .2), (.1, w, .4), W_); [bx((X0 - .02, y + s * .52, 2.66), (.12, .07, 1.95), wh) for s in (-1, 1)]; [bx((X0 - .02, y, z), (.12, 1.1, .06), wh) for z in (1.72, 2.66, 3.60)]; [bx((X0 - .03, y + s, 2.66), (.04, .025, 1.9), wh) for s in (-.17, .17)]; curtain(X0 + .12, y - .62, -.35, cl[0]) if 0 else [curtain(X0 + .12, y + s * .78, -s * .75, cl[0]) for s in (-1, 1)]
-        a = link(bpy.data.objects.new('ar', bpy.data.lights.new('ar', 'AREA'))); a.data.size = 1.6; a.data.energy = 70; a.data.color = (.90, .95, 1); a.location = (X0 - .35, y, 2.8); a.rotation_euler = (0, -pi / 2 + .2, 0); a.visible_camera = False
-def bowl(x, y, z):                                                               # белая миска с хлопьями и ложка
-    P_ = [(.03, 0), (.055, .004), (.085, .035), (.10, .06), (.104, .06), (.088, .032), (.05, .012), (.002, .010)]; n = 40; V = [(x + r * 1.15 * math.cos(b), y + r * 1.15 * math.sin(b), z + h) for r, h in P_ for b in np.linspace(0, 2 * pi, n, False)]; o = mesh('bowl', V, [(n * k + j, n * k + (j + 1) % n, n * k + n + (j + 1) % n, n * k + n + j) for k in range(len(P_) - 1) for j in range(n)], _mat('porc', .15, (.85, .85, .82))[0])
-    mk = _mat('milk', .3, (.86, .84, .78))[0]; mesh('milk', [(x + .098 * math.cos(b), y + .098 * math.sin(b), z + .040) for b in np.linspace(0, 2 * pi, n, False)], [tuple(range(n))], mk); fl = _mat('flk', .6, (.72, .36, .07))[0]; R = random.Random(1)
-    for i in range(46): a, r = R.uniform(0, 6.28), .085 * R.random() ** .5; o = bx((x + r * math.cos(a), y + r * math.sin(a), z + .045), (.024, .018, .005), fl, R.uniform(0, 6)); o.rotation_euler = (R.uniform(-.4, .4), R.uniform(-.4, .4), R.uniform(0, 6))
-def books(x, y, z, h, w=.80):                                                    # полки с книгами: разная высота и цвет, часть лежит
-    R = random.Random(8); cs = [_mat(f'bk{i}', .7, c)[0] for i, c in enumerate(((.22, .04, .03), (.04, .09, .16), (.06, .12, .06), (.30, .20, .08), (.12, .05, .10), (.42, .36, .26), (.09, .06, .04)))]
-    for k in range(5):
-        q = -w / 2; zz = z + h * (.10 + .185 * k)
-        while q < w / 2 - .12:
-            if R.random() < .12: q += R.uniform(.05, .14); continue
-            t, g = R.uniform(.022, .05), R.uniform(.19, .28); bx((x + q + t / 2, y, zz + g / 2), (t * .94, .17, g), R.choice(cs), R.uniform(-.03, .03)); q += t
+        bx((X0 - .05, y, RF + .35), (.1, w, .7), W_); bx((X0 - .05, y, RC - .2 + (C_ - RC) / 2), (.1, w, .4 + C_ - RC), W_); [bx((X0 - .02, y + s * .52, 2.66), (.12, .07, 1.95), wh) for s in (-1, 1)]; [bx((X0 - .02, y, z), (.12, 1.1, .06), wh) for z in (1.72, 2.66, 3.60)]; [bx((X0 - .03, y + s, 2.66), (.04, .025, 1.9), wh) for s in (-.17, .17)]; [curtain(X0 + .14, y + s * .82, -s * .72, cl[0]) for s in (-1, 1)]
+        a = link(bpy.data.objects.new('ar', bpy.data.lights.new('ar', 'AREA'))); a.data.size = 1.6; a.data.energy = 60; a.data.color = (1, .93, .80); a.location = (X0 - .35, y, 2.8); a.rotation_euler = (0, -pi / 2 + .2, 0); a.visible_camera = False
+def bra(x, y, z, k=9):                                                           # бра: латунь и матовый плафон
+    go = _mat('go', .3, (.55, .36, .12), 1)[0]; m, T, b = _mat('gls', .4, (1, .80, .50)); b.inputs['Emission Color'].default_value = (1, .62, .28, 1); b.inputs['Emission Strength'].default_value = 5; bx((x, y - .015, z), (.10, .03, .16), go); tube([(x, y - .02, z), (x, y - .12, z - .04), (x, y - .15, z + .03)], .011, go)
+    P_ = [(.022, .03), (.05, .06), (.066, .11), (.074, .17)]; n = 24; V = [(x + r * math.cos(q), y - .15 + r * math.sin(q), z + h) for r, h in P_ for q in np.linspace(0, 2 * pi, n, False)]; mesh('pl', V, [(n * i + j, n * i + (j + 1) % n, n * i + n + (j + 1) % n, n * i + n + j) for i in range(3) for j in range(n)], m); lamp((x, y - .20, z + .24), k, (1, .62, .30), .05)
+def bowl(x, y, z):                                                               # белая миска с хлопьями
+    P_ = [(.03, 0), (.055, .004), (.085, .035), (.10, .06), (.104, .06), (.088, .032), (.05, .012), (.002, .010)]; n = 40; V = [(x + r * 1.3 * math.cos(b), y + r * 1.3 * math.sin(b), z + h * 1.2) for r, h in P_ for b in np.linspace(0, 2 * pi, n, False)]; mesh('bowl', V, [(n * k + j, n * k + (j + 1) % n, n * k + n + (j + 1) % n, n * k + n + j) for k in range(len(P_) - 1) for j in range(n)], _mat('porc', .15, (.85, .85, .82))[0])
+    mesh('milk', [(x + .112 * math.cos(b), y + .112 * math.sin(b), z + .048) for b in np.linspace(0, 2 * pi, n, False)], [tuple(range(n))], _mat('milk', .3, (.86, .84, .78))[0]); fl = _mat('flk', .6, (.72, .36, .07))[0]; R = random.Random(1)
+    for i in range(60): a, r = R.uniform(0, 6.28), .10 * R.random() ** .5; o = bx((x + r * math.cos(a), y + r * math.sin(a), z + .053), (.026, .020, .005), fl); o.rotation_euler = (R.uniform(-.4, .4), R.uniform(-.4, .4), R.uniform(0, 6))
+def krug(x, y, z, rr, h, m, ry=0):                                                 # цилиндр; ry=1 — лицом к -y
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=rr, depth=h, location=(x, y, z), rotation=(pi / 2 * ry, 0, 0)); bpy.context.object.data.materials.append(m)
+def chasy(x, y, z):                                                              # каминные часы 10:10
+    dk = _m['dkw']; go = _mat('go', .3, (.55, .36, .12), 1)[0]; ir = M['iron']; bx((x, y, z + .03), (.36, .15, .06), dk); bx((x, y, z + .14), (.25, .12, .18), dk); krug(x, y, z + .20, .125, .12, dk, 1); krug(x, y - .062, z + .19, .100, .012, go, 1); krug(x, y - .070, z + .19, .088, .010, _mat('cif', .5, (.86, .82, .70))[0], 1)
+    for a, l in ((-1.05, .048), (1.05, .070)): rod((x, y - .078, z + .19), (x + l * math.sin(a), y - .078, z + .19 + l * math.cos(a)), .0035, ir)
+    [rod((x + .072 * math.sin(k * pi / 6), y - .077, z + .19 + .072 * math.cos(k * pi / 6)), (x + .082 * math.sin(k * pi / 6), y - .077, z + .19 + .082 * math.cos(k * pi / 6)), .0025, ir) for k in range(12)]
+def svecha(x, y, z, h):
+    go = _mat('go', .3, (.55, .36, .12), 1)[0]; krug(x, y, z + .008, .045, .016, go); krug(x, y, z + .05, .010, .08, go); krug(x, y, z + .09, .022, .02, go); krug(x, y, z + .10 + h / 2, .013, h, _mat('vosk', .5, (.88, .82, .66))[0]); m, T, b = _mat('ogon', .5, (1, .7, .3)); b.inputs['Emission Color'].default_value = (1, .55, .18, 1); b.inputs['Emission Strength'].default_value = 14; bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=.009, location=(x, y, z + .125 + h)); o = bpy.context.object; o.scale = (1, 1, 2.4); o.data.materials.append(m); lamp((x, y - .03, z + .15 + h), 1.6, (1, .55, .22), .02)
+def kamin(y, lit=True):                                                          # камин как в кино: тёмное дерево, зеленоватая плитка, часы и свечи
+    dk = _m['dkw']; br = M['brick']; ti = _mat('tile', .25, (.05, .085, .075))[0]; sot = _mat('soot', .95, (.03, .024, .02))[0]
+    for s in (-1, 1): bx((s * .90, y - .17, RF + .62), (.26, .34, 1.24), dk); bx((s * .90, y - .35, RF + .66), (.14, .03, .96), dk); bx((s * .90, y - .20, RF + .06), (.32, .42, .12), dk); [bx((s * .60, y - .13, RF + .10 + .165 * k), (.33, .26, .158), ti) for k in range(6)]; bx((s * .46, y + .10, RF + .42), (.04, .40, .84), br)
+    [bx((-.75 + .167 * k + .083, y - .13, RF + .98), (.16, .26, .22), ti) for k in range(9)]; bx((0, y - .17, RF + 1.20), (2.06, .34, .24), dk); bx((0, y - .20, RF + 1.36), (2.20, .42, .07), dk); bx((0, y - .24, RF + 1.42), (2.36, .52, .055), dk); bx((0, y - .36, RF + 1.20), (1.3, .03, .13), dk); bx((0, y + .30, RF + .45), (.95, .05, .95), sot); bx((0, y - .42, RF + .02), (2.0, .50, .04), ti); bx((0, y - .02, RF + 2.1), (1.9, .10, 1.30), dk)
+    lg = _mat('log', .95, (.10, .055, .03))[0]; [rod((-.27, y - .02 + .10 * i, RF + .13), (.27, y + .08 * i, RF + .15), .045, lg) for i in (0, 1)]; rod((-.22, y - .03, RF + .22), (.24, y + .09, RF + .24), .042, lg); ir = M['iron']; [rod((s * .24, y - .14, RF + .06), (s * .24, y - .14, RF + .36), .016, ir) for s in (-1, 1)]
+    chasy(0, y - .24, RF + 1.45); [svecha(s * .74 + d, y - .24, RF + 1.45, h) for s in (-1, 1) for d, h in ((-.07, .20), (.07, .28))]; [bra(s * 1.42, y, RF + 1.72) for s in (-1, 1)]
 @shot
-def n1():                                                                        # гостиная: огонь в камине, камера идёт от двери к огню и поднимается по трубе
-    X0, X1, Y0, Y1 = -2.9, 2.9, 0, 5.6; room(X0, X1, Y0, Y1, (.46, .56, .52), (1.6, 3.9)); wh, br = M['white'], M['brick']; sot = _mat('soot', .95, (.035, .028, .024))[0]; y = Y1
-    for s in (-1, 1): bx((s * .62, y - .30, RF + .55), (.42, .60, 1.1), br); bx((s * .86, y - .33, RF + .62), (.16, .70, 1.24), wh); bx((s * .86, y - .36, RF + 1.18), (.22, .76, .10), wh)
-    bx((0, y - .30, RF + 1.02), (.84, .60, .26), br); bx((0, y - .36, RF + 1.22), (1.88, .70, .16), wh); bx((0, y - .38, RF + 1.34), (2.12, .84, .07), wh); bx((0, y - .22, (RF + 1.37 + RC) / 2), (1.66, .44, RC - RF - 1.37), br); bx((0, y - .03, RF + .5), (.86, .06, 1), sot); bx((0, y - .62, RF + .03), (1.95, .62, .06), br)
-    lg = _mat('log', .95, (.10, .055, .03))[0]; [rod((-.27, y - .36 + .10 * i, RF + .13), (.27, y - .34 + .08 * i, RF + .15), .045, lg) for i in (0, 1)]; rod((-.22, y - .37, RF + .22), (.24, y - .25, RF + .24), .042, lg); ir = M['iron']; [rod((s * .24, y - .52, RF + .06), (s * .24, y - .16, RF + .09), .014, ir) for s in (-1, 1)]; [rod((s * .24, y - .52, RF + .06), (s * .24, y - .52, RF + .34), .016, ir) for s in (-1, 1)]
-    prop('mantel_clock_01', 0, y - .52, .30, 0, z=RF + 1.375); [prop('brass_candleholders', s * .72, y - .50, .26, .4 * s, z=RF + 1.375) for s in (-1, 1)]; e = prop('fancy_picture_frame_01', 0, y - .47, .95, 0, z=RF + 1.80)
-    cv, T, b = _mat('kart2', .7); i_ = T.nodes.new('ShaderNodeTexImage'); i_.image = tex(f'{B}/kart.png', True); T.links.new(i_.outputs[0], b.inputs['Base Color'])
-    prop('ArmChair_01', -1.45, y - 1.75, 1.0, .75, z=RF); prop('Sofa_01', 1.75, y - 2.0, .92, -pi / 2 + .15, z=RF); prop('wooden_bookshelf_worn', 2.05, y - .28, 2.1, 0, z=RF); books(2.05, y - .26, RF, 2.1); prop('vintage_grandfather_clock_01', -1.75, y - .30, 2.15, 0, z=RF); prop('WoodenTable_01', .1, y - 1.95, .42, .1, z=RF); prop('tea_set_01', .1, y - 1.95, .16, .3, z=RF + .42); prop('potted_plant_01', -2.45, y - .5, 1.1, 0, z=RF); rug('rug_mahal', 2.3, 3.0, (.1, y - 2.1, RF + .008), 0); prop('Chandelier_02', 0, y - 2.4, .75, 0, z=RC - .75)
-    for x in (-1.3, 1.3): lamp((x, y - 2.4, RC - .5), 14, (1, .72, .42), .1)
+def n1():                                                                        # гостиная: огонь в камине, взгляд идёт вверх по трубе
+    y = 5.6; room(-2.6, 2.6, 0, y, (.5, .45, .3), (1.6, 3.9)); W_ = _m['wall2'][0] if isinstance(_m.get('wall2'), tuple) else None; [o.__setattr__('hide_render', False) for o in ()]
+    for o in list(sc.objects):                                                       # проём под топку в задней стене
+        if o.name.startswith('p') and abs(o.location.y - (y + .05)) < .001 and o.scale.x > 5: m = o.data.materials[0]; bx((-1.53, y + .05, 2.5), (2.14, .1, 3), m); bx((1.53, y + .05, 2.5), (2.14, .1, 3), m); bx((0, y + .05, RF + 1.95), (1, .1, 2.2), m); o.hide_render = True
+        elif o.name.startswith('p') and y - .06 < o.location.y < y and abs(o.location.x) < .5 and o.location.z < RF + 1.2: o.hide_render = o.scale.x < 1
+    for o in list(sc.objects):
+        if o.name.startswith('p') and y - .06 < o.location.y < y and o.scale.x > 5 and o.location.z < RF + 1.1: [bx((s * 1.55, o.location.y, o.location.z), (2.1, o.scale.y, o.scale.z), o.data.materials[0]) for s in (-1, 1)]; o.hide_render = True
+    kamin(y); prop('fancy_picture_frame_01', 0, y - .10, .80, 0, z=RF + 1.92); prop('ArmChair_01', -1.35, y - 1.55, 1.0, .75, z=RF); prop('vintage_grandfather_clock_01', 2.15, y - .30, 2.15, 0, z=RF); prop('potted_plant_01', -2.2, y - .45, 1.1, 0, z=RF); rug('rug_mahal', 2.2, 2.7, (.1, y - 2.2, RF + .008), 0); prop('WoodenTable_01', 1.25, y - 1.55, .50, 1.4, z=RF); prop('tea_set_01', 1.25, y - 1.55, .16, .3, z=RF + .50)
     G = Re()
-    def st(t): fire((0, y - .32, RF + .20), G, t); cam(mix((-.55, .35, 2.25), (.10, 1.75, 2.05), ss(t)), mix((.05, y, 2.05), (0, y, 2.45), ss(t, .35, 1)), 21, None)
-    return st, .55
+    def st(t): fire((0, y - .02, RF + .20), G, t); cam(mix((-.45, 1.5, 1.85), (.05, 2.4, 1.95), ss(t)), mix((.05, y, 1.95), (0, y, 2.75), ss(t, .45, 1)), 23, None)
+    return st, .75
 @shot
-def n2():                                                                        # столовая: стол на шестерых, одна тарелка
-    X0, X1, Y0, Y1 = -2.5, 2.5, 0, 6.0; room(X0, X1, Y0, Y1, (.62, .47, .33), (2.0, 4.3)); C = (.15, 3.2); y = Y1; e = prop('dining_table', C[0], C[1], .77, pi / 2, z=RF); bpy.context.view_layer.update(); lo, hi = bb([o for o in e.children_recursive]); print('СТОЛ', [round(v, 2) for v in (*lo, *hi)]); hx, hy = (hi.x - lo.x) / 2, (hi.y - lo.y) / 2
-    for s in (-1, 1): [prop('WoodenChair_01', C[0] + s * (hx + .22), C[1] + q * hy * .55, .98, -s * pi / 2, z=RF) for q in (-1, 1)]
-    prop('WoodenChair_01', C[0], C[1] + hy + .25, .98, 0, z=RF); prop('WoodenChair_01', C[0] + .12, C[1] - hy - .42, .98, pi + .25, z=RF); tz = hi.z
-    bowl(C[0] - .02, C[1] - hy + .24, tz + .012); prop('ceramic_vase_01', C[0], C[1] + .12, .30, 0, z=tz); si = _mat('silv', .25, (.6, .6, .62), 1)[0]; [rod((C[0] + s * .20, C[1] - hy + .16, tz + .006), (C[0] + s * .20, C[1] - hy + .36, tz + .006), .006, si) for s in (-1, 1)]; [prop('brass_candleholders', C[0], C[1] + q, .26, q, z=tz) for q in (-.28, .52)]
-    prop('GothicCabinet_01', 0, y - .35, 2.2, 0, z=RF) if os.path.isdir(f'{B}/ph/GothicCabinet_01') else None; prop('ornate_mirror_01', 1.55, y - .06, 1.2, 0, z=RF + 1.15); prop('potted_plant_01', -2.05, y - .5, 1.15, 0, z=RF); rug('rug_kilim', 2.6, 3.6, (C[0], C[1], RF + .008)); prop('Chandelier_02', C[0], C[1], .75, 0, z=RC - .80); lamp((C[0], C[1], RC - .55), 32, (1, .72, .42), .12); prop('Rockingchair_01', 1.95, 1.2, 1.1, -2.2, z=RF)
-    def st(t): cam(mix((-.95, .25, 2.55), (-.35, .75, 2.25), ss(t)), (C[0], C[1] + .3, 1.95), 21, None)
-    return st, .55
-
+def n2():                                                                        # столовая: шесть стульев, одна миска
+    X0, X1, Y0, Y1 = -2.4, 2.4, 0, 6.0; room(X0, X1, Y0, Y1, (.5, .45, .3), (2.0, 4.3)); C = (.10, 3.3); y = Y1; dk = _m['dkw']; tz = RF + .77; wd = pm('tab', ('oak_veneer_01', .15, .6, .6), (.42, .20, .085), .9, .3, .05, .22); bx((C[0], C[1], tz - .02), (1.0, 2.1, .04), wd); bx((C[0], C[1], tz - .09), (.86, 1.96, .09), wd); [bx((C[0] + s * .42, C[1] + q * .95, RF + .37), (.075, .075, .74), wd) for s in (-1, 1) for q in (-1, 1)]
+    for s in (-1, 1): [prop('WoodenChair_01', C[0] + s * .72, C[1] + q * .50, 1.0, -s * pi / 2, z=RF) for q in (-1, 1)]
+    prop('WoodenChair_01', C[0], C[1] + 1.32, 1.0, 0, z=RF); prop('WoodenChair_01', C[0] + .10, C[1] - 1.42, 1.0, pi + .25, z=RF); bowl(C[0], C[1] - .72, tz); si = _mat('silv', .25, (.6, .6, .62), 1)[0]; rod((C[0] + .21, C[1] - .84, tz + .006), (C[0] + .21, C[1] - .64, tz + .006), .006, si); prop('ceramic_vase_01', C[0], C[1] + .55, .30, 0, z=tz); [svecha(C[0] + d, C[1] + q, tz, h) for q, d, h in ((.12, -.06, .16), (.20, .08, .24), (.88, .02, .20))]
+    prop('GothicCabinet_01', -.1, y - .35, 2.2, 0, z=RF); [bra(x, y, RF + 1.72) for x in (-1.4, 1.3)]; prop('potted_plant_01', -1.95, y - .5, 1.15, 0, z=RF); prop('Chandelier_02', C[0], C[1] + .2, .75, 0, z=RC - .78); lamp((C[0], C[1] + .2, RC - .55), 26, (1, .72, .42), .12)
+    def st(t): cam(mix((-.75, .35, 2.75), (-.30, .75, 2.45), ss(t)), (C[0], C[1] - .1, 1.75), 21, None)
+    return st, .75
+@shot
+def n3():                                                                        # холл: белая лестница расходится надвое, бра
+    X0, X1, Y0, Y1 = -2.8, 2.8, 0, 6.4; room(X0, X1, Y0, Y1, (.40, .27, .20), (1.8,), False, 6.6); wh = M['white']; dk = _m['dkw']; y0, n, r, g = 3.0, 11, .165, .20
+    for i in range(n): bx((0, y0 + i * g + g / 2, RF + (i + 1) * r / 2 - .01), (1.5, g, (i + 1) * r), wh); bx((0, y0 + i * g + g / 2 - .02, RF + (i + 1) * r + .005), (1.56, g + .04, .035), dk)
+    zt = RF + n * r; yt = y0 + n * g; bx((0, (yt + Y1) / 2, zt - .06), (1.6, Y1 - yt, .12), dk); bx((0, (yt + Y1) / 2, (RF + zt) / 2 - .06), (1.5, Y1 - yt, zt - RF), wh)
+    for s in (-1, 1):
+        for i in range(9): x = s * (.80 + i * .22 + .11); bx((x, (yt + Y1) / 2, zt + (i + 1) * r - .09), (.22, Y1 - yt, .18), wh); bx((x - s * .02, (yt + Y1) / 2, zt + (i + 1) * r + .015), (.26, Y1 - yt + .04, .035), dk); rod((x, yt + .06, zt + (i + 1) * r), (x, yt + .06, zt + (i + 1) * r + .85), .016, wh)
+        for i in range(n): yy = y0 + i * g + g / 2; rod((s * .70, yy, RF + (i + 1) * r), (s * .70, yy, RF + (i + 1) * r + .82), .016, wh)
+        rod((s * .70, y0 - .05, RF + r + .88), (s * .70, yt, zt + .92), .036, dk); rod((s * .74, yt + .06, zt + .92), (s * 2.78, yt + .06, zt + .92 + 9.3 * r), .036, dk); bx((s * .72, y0 - .06, RF + .58), (.17, .17, 1.16), wh); bx((s * .72, y0 - .06, RF + 1.18), (.22, .22, .05), wh); bx((s * .74, yt + .04, zt + .5), (.13, .13, 1.0), wh); bra(s * 1.75, yt - .02 + .0, RF + 1.55, 12); bx((s * 1.80, yt + .03, RF + .9), (2.0, .06, 1.8), wh if 0 else _mat('wall3', .85, (.34, .20, .15))[0])
+    rug('rug_run', 1.0, 2.4, (0, 1.6, RF + .008)); prop('potted_plant_01', -2.3, 3.6, 1.2, 0, z=RF); prop('side_table_01', 2.2, 4.6, .7, 0, z=RF) if os.path.isdir(f'{B}/ph/side_table_01') else None; prop('Chandelier_02', 0, 2.6, 1.0, 0, z=5.2); lamp((0, 2.6, 5.0), 60, (1, .75, .45), .15); lamp((0, .8, 4.4), 30, (1, .85, .65), .4)
+    def st(t): cam(mix((0, .15, 2.35), (0, .55, 2.45), t), (0, 6, 2.95), 21, None)
+    return st, .5
+@shot
+def pl():                                                                        # «дано»: материалы на траве, падают по одному под слова
+    light('day', -150, 40); land(c=(0, -9.6, 0), n=15000, bush=False, clear=.3); R = random.Random(5); y = -5.0; dk = M['pine']; gal = _mat('gal', .35, (.5, .5, .52), 1)[0]; X_ = {}
+    def pallet(x, y0, w, d): [bx((x, y0 + (i - 2) * d / 4.4, .16), (w, .12, .025), M['deck']) for i in range(5)]; [bx((x + s * w * .42, y0, .08), (.09, d, .13), M['deck']) for s in (-1, 0, 1)]
+    def kir(): pallet(0, 0, 1.15, .95); [bx((-.42 + i * .262 + R.uniform(-.006, .006), -.36 + j * .128 + R.uniform(-.004, .004), .21 + k * .072), (.25, .12, .065), M['brick'], R.uniform(-.02, .02)) for k in range(9) for i in range(4) for j in range(7) if not (k == 8 and R.random() < .35)]
+    def dos(): [bx((0, y0, .07), (.10, 1.0, .14), M['pine']) for y0 in ()]; [bx((x, 0, .06), (.12, .95, .12), M['pine']) for x in (-1.1, 0, 1.1)]; [bx((R.uniform(-.06, .06), -.38 + j * .195, .15 + k * .052), (3.1, .185, .045), M['pine']) for k in range(9) for j in range(5)]
+    def gvo():
+        n = 28; P_ = [(.20, 0), (.225, .15), (.23, .28), (.225, .41), (.20, .56), (.18, .56), (.18, .50), (.002, .50)]; V = [(r * math.cos(b), r * math.sin(b), h) for r, h in P_ for b in np.linspace(0, 2 * pi, n, False)]; mesh('boc', V, [(n * k + j, n * k + (j + 1) % n, n * k + n + (j + 1) % n, n * k + n + j) for k in range(len(P_) - 1) for j in range(n)], pm('bochka', ('wood_planks_grey', .1, .6, .6), (.34, .17, .07), 2.2, .5, .1)); [tube([(r * math.cos(a), r * math.sin(a), h) for a in np.linspace(0, 6.2832, 40)], .010, M['iron']) for r, h in ((.215, .08), (.232, .22), (.232, .34), (.212, .48))]
+        for i in range(260): a, q = R.uniform(0, 6.28), .17 * R.random() ** .5; p = Vector((q * math.cos(a), q * math.sin(a), .52 + R.uniform(0, .06) * (1 - q / .18))); v = Vector((R.uniform(-1, 1), R.uniform(-1, 1), R.uniform(-.2, .5))).normalized() * .045; rod(tuple(p - v), tuple(p + v), .0032, gal)
+        for i in range(24): a, q = R.uniform(0, 6.28), R.uniform(.26, .5); p = Vector((q * math.cos(a), q * math.sin(a), .03)); v = Vector((R.uniform(-1, 1), R.uniform(-1, 1), 0)).normalized() * .045; rod(tuple(p - v), tuple(p + v), .0032, gal)
+    def kra():
+        for x, y0, z, c in ((0, 0, 0, 'white'), (.34, .05, 0, 'white'), (.17, .02, .34, 'white'), (-.36, -.10, 0, 'navy')):
+            bpy.ops.mesh.primitive_cylinder_add(radius=.155, depth=.32, location=(x, y0, z + .16)); bpy.context.object.data.materials.append(gal); bpy.ops.mesh.primitive_cylinder_add(radius=.157, depth=.17, location=(x, y0, z + .15)); bpy.context.object.data.materials.append(_mat('lb' + c, .5, BR[c])[0]); bpy.ops.mesh.primitive_cylinder_add(radius=.140, depth=.012, location=(x, y0, z + .322)); bpy.context.object.data.materials.append(_mat('pt' + c, .08, BR[c])[0])
+    for k, f, p in (('kir', kir, (-1.05, y, 0)), ('dos', dos, (.55, y + 1.7, 0)), ('gvo', gvo, (.35, y - .55, 0)), ('kra', kra, (1.15, y + .15, 0))): e = group(f); X_[k] = (e, Vector(p), dict(kir=.10, dos=.29, gvo=.50, kra=.66)[k])
+    def st(t):
+        for e, p, u in X_.values(): k = min(max((t - u + .05) / .05, 0), 1); e.location = p + Vector((0, 0, 2.6 * (1 - k * k) if k < 1 else 0)); e.scale = (1, 1, 1) if t >= u + .05 or k < 1 else (1, 1, 1); [setattr(o, 'hide_render', k <= 0) for o in e.children_recursive]
+        cam(mix((.1, -9.4, 2.35), (.05, -8.8, 2.15), t), (.05, y + .2, .95), 24, None)
+    return st, .0
 # ---- покраска: кисть ведёт границу «дерево -> краска»; u = x + z*k + неровность < e
 def paint(m, raw, col, k=.9):
     T = m.node_tree; N, L = T.nodes, T.links; b = next(n for n in N if n.type == 'BSDF_PRINCIPLED'); g = N.new('ShaderNodeNewGeometry'); s = N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'], s.inputs[0]); a = N.new('ShaderNodeMath'); a.operation = 'MULTIPLY_ADD'; a.inputs[1].default_value = k; L.new(s.outputs[2], a.inputs[0]); L.new(s.outputs[0], a.inputs[2])
@@ -250,19 +291,19 @@ def brush(col):                                                                 
 def k1():                                                                        # красим стену: доски из дерева становятся белыми
     light('day', -170, 48); land(c=(-3, -6, 0), n=2500, bush=False); house(('pier', 'beam', 'floor', 'sheath', 'siding', 'trim')); [grow(g, 1) for g in ('pier', 'beam', 'floor', 'sheath', 'siding', 'trim')]; E_ = paint(M['white'], (.62, .40, .20), BR['white']); br = brush((.86, .86, .83)); bpy.ops.mesh.primitive_cylinder_add(radius=.12, depth=.24, location=(-4.35, -.75, 1.14)); bpy.context.object.data.materials.append(_mat('can', .3, (.5, .5, .5), 1)[0]); bpy.ops.mesh.primitive_cylinder_add(radius=.112, depth=.01, location=(-4.35, -.75, 1.262)); bpy.context.object.data.materials.append(_mat('pnt', .1, (.86, .86, .83))[0])
     def st(t):
-        e = -3.6 + 4.6 * t; E_(e); w = 1.5 + 1.0 * (.5 + .5 * math.sin(t * 34)); br.location = (e - .9 * w + .02, -.075, w); br.rotation_euler = (.95, .55 * math.cos(t * 34), 0); cam(mix((-5.6, -2.4, 1.75), (-4.7, -2.5, 2.05), ss(t)), (-3.35 + .9 * t, 0, 2.0), 27, 5.6); water(t)
+        e = -3.6 + 4.6 * t; E_(e); w = 1.5 + 1.0 * (.5 + .5 * math.sin(t * 34)); br.scale = (1.9,) * 3; br.location = (e - .9 * w + .06, -.085, w); br.rotation_euler = (.95, .55 * math.cos(t * 34), 0); cam(mix((-5.6, -2.4, 1.75), (-4.7, -2.5, 2.05), ss(t)), (-3.35 + .9 * t, 0, 2.0), 27, 5.6); water(t)
     return st, -.1
 @shot
 def k2():                                                                        # красим ставни в синий
     light('day'); land(c=(2.3, -22, 0), n=600, bush=False); ready(); E_ = paint(M['shut'], (.62, .40, .20), BR['navy'], .55); swing(lambda s, a, z, w: 0 if (abs(a - 2.3) < .1 and z > 4) else 1); br = brush(BR['navy'])
     def st(t):
-        e = 1.55 + 3.35 + (-.75 + 2.9 * t) - .35; E_(e); w = 5.45 + .55 * math.sin(t * 26); br.location = (min(max(e - .55 * w, 1.7), 2.9), -.17, w); br.rotation_euler = (.95, .5 * math.cos(t * 26), 0); cam(mix((1.75, -2.9, 5.35), (2.1, -3.2, 5.55), ss(t)), (2.3, 0, 5.5), 30, 8); water(t)
+        e = 1.55 + 3.35 + (-.75 + 2.9 * t) - .35; E_(e); w = 5.45 + .55 * math.sin(t * 26); br.scale = (1.5,) * 3; br.location = (min(max(e - .55 * w, 1.7), 2.9), -.18, w); br.rotation_euler = (.95, .5 * math.cos(t * 26), 0); cam(mix((1.75, -2.9, 5.35), (2.1, -3.2, 5.55), ss(t)), (2.3, 0, 5.5), 30, 8); water(t)
     return st, 0
 @shot
 def rv():                                                                        # река: причал, белая лодка, камыш, птицы
-    light('day', -60, 26); land(c=(-3, 9, 0), n=5000, bush=False, clear=.8); R = random.Random(3); dk = pm('dk2', ('wood_planks_grey', .1, .6, .55), (.40, .33, .25), .9, .5, .18); Z = -.25
-    for i in range(46): bx((-1.6 + R.uniform(-.02, .02), 15.2 + i * .20, Z + R.uniform(-.006, .006)), (1.5, .182, .045), dk, R.uniform(-.012, .012))
-    for y in (15.4, 18.4, 21.4, 24.2): [rod((-1.6 + s * .78, y, -2.6), (-1.6 + s * .78, y, Z + .55), .075, dk) for s in (-1, 1)]
+    light('day', -60, 26); land(c=(-2.6, 10.6, 0), n=16000, bush=False, clear=.5); R = random.Random(3); dk = pm('dk2', ('wood_planks_grey', .1, .6, .55), (.40, .33, .25), .9, .5, .18); Z = .06
+    for i in range(42): bx((-1.6 + R.uniform(-.02, .02), 16.4 + i * .20, Z + R.uniform(-.006, .006)), (1.5, .182, .045), dk, R.uniform(-.012, .012))
+    for y in (18.6, 21.4, 24.4): [rod((-1.6 + s * .78, y, -2.6), (-1.6 + s * .78, y, Z + .55), .075, dk) for s in (-1, 1)]
     n, V = 24, []; wh = _mat('boat', .3, (.80, .80, .76))[0]; ins = _mat('boati', .5, (.34, .19, .09))[0]
     for off, zz in ((0, 0), (.05, .06)):
         for i in range(n + 1):
@@ -277,9 +318,9 @@ def rv():                                                                       
     bi = _mat('bird', .8, (.85, .85, .85))[0]; Bd = []
     for i in range(9): o = mesh('bird', [(0, -.35, 0), (0, .35, 0), (-.95, .05, .1), (.95, .05, .1), (0, 0, .06)], [(0, 1, 2), (0, 3, 1)], bi); Bd.append((o, R.uniform(0, 6), (-(i // 2 + i % 2) * 1.5 * (1 if i % 2 else -1), -(i // 2 + i % 2) * 1.8)))
     def st(t):
-        bo.location = (.05, 20.6, -.80 + .03 * math.sin(t * 9)); bo.rotation_euler = (.02 * math.sin(t * 8), .05 * math.sin(t * 7), .12 + .05 * math.sin(t * 5))
+        bo.location = (.55, 19.6, -.72 + .03 * math.sin(t * 9)); bo.rotation_euler = (.02 * math.sin(t * 8), .05 * math.sin(t * 7), -.55 + .05 * math.sin(t * 5))
         for o, p, (dx, dy) in Bd: o.location = (-14 + 16 * t + dx * .8, 62 + dy, 17 + 1.2 * t + .3 * dx * .3); o.rotation_euler = (0, 0, -1.3); f = .75 * math.sin(t * 40 + p); o.data.vertices[2].co.z = f; o.data.vertices[3].co.z = f; o.data.update()
-        cam(mix((-3.0, 11.2, 1.55), (-2.3, 13.0, 1.15), ss(t)), (-.6, 24, .35), 23, None); water(t, 1.2)
+        cam(mix((-3.0, 11.4, 1.95), (-2.4, 12.8, 1.55), ss(t)), (-.7, 24, .30), 25, None); water(t, 1.2)
     return st, .1
 @shot
 def d1():                                                                        # деталь: дверь, фонарь, цветы у входа

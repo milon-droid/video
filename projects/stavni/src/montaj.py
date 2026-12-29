@@ -3,7 +3,7 @@ import json, os, subprocess, sys
 H = os.path.dirname(os.path.abspath(__file__)); R, R2, NB = sys.argv[1:4]; ONLY = sys.argv[4:]; S = json.load(open(H + '/timeline.json'))['shot']; V = f'{R}/v2'; os.makedirs(V, exist_ok=True)
 RF = '/tmp/claude-0/s/935394983640/scratchpad/l2/rife/rife-ncnn-vulkan-20221029-ubuntu'; X = lambda *a: subprocess.run([str(q) for q in a], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 ENC = ('-c:v', 'libx264', '-crf', 13, '-preset', 'medium', '-pix_fmt', 'yuv420p'); LOOK = 'scale=720:1280:flags=lanczos,unsharp=5:5:0.45:5:5:0,eq=contrast=1.04:saturation=1.06,setsar=1'
-BLUE = dict(h3=62, v1=125, w1=62, w2=62, q1=62, g1=62, g2=62, g3=62); parts = []; pred = 0
+BLUE = dict(h3=62, w1=62, w2=62, g1=62, g2=62, g3=62); parts = []; pred = 0
 def fr(k, n):                                                    # папка кадров плана и их число; если нужно длиннее снятого — досчитать RIFE
     d = f'{R}/v/out_{k}'; m = len(os.listdir(d)) if os.path.isdir(d) else 0; own = f'{R2}/{k}'
     if os.path.isdir(own) or n > m * 1.12:
@@ -22,6 +22,7 @@ for k, (a, b) in S.items():
         X('ffmpeg', '-y', '-i', f'{NB}/F6.mp4', '-framerate', 30 * f0 / N, '-i', f'{d}/%05d.png', '-filter_complex', f'[1:v]{LOOK},fps=30,crop=720:800:0:250[b];[0:v]setsar=1[a];[a][b]vstack,tpad=stop_mode=clone:stop_duration=1[v]', '-map', '[v]', '-frames:v', N, *ENC, o); continue
     if k[0] == 'F': X('ffmpeg', '-y', '-i', f'{NB}/{k}.mp4', '-vf', 'fps=30,setsar=1,tpad=stop_mode=clone:stop_duration=1', '-an', '-frames:v', N, *ENC, o); continue
     d, m = fr(k, N); st = 1
+    if k == 'v1': m = min(m, 11)
     if k == 'r1': st = int(m * .5); m -= st
     t = f'{V}/t_{k}.mp4' if k in BLUE else o
     X('ffmpeg', '-y', '-framerate', 30 * m / N, '-start_number', st, '-i', f'{d}/%05d.png', '-vf', f"{LOOK}{',reverse' if k == 'h3' else ''},fps=30,tpad=stop_mode=clone:stop_duration=1", '-frames:v', N, *ENC, t)
