@@ -2,11 +2,13 @@
  "roles": {
   "phil": {
    "ref_wav": "assets/voices/qwen-ref/max.wav",
-   "ref": "Слушай, ну я же просто хотел поесть. Почему всегда я?"
+   "ref": "Слушай, ну я же просто хотел поесть. Почему всегда я?",
+   "instruct": "Speak fast, lively and a little nervous."
   },
   "phil2": {
    "ref_wav": "assets/voices/qwen-ref/dE.wav",
-   "ref": "Да дайте уже проехать, я опаздываю!"
+   "ref": "Да дайте уже проехать, я опаздываю!",
+   "instruct": "Speak fast, lively and a little nervous."
   },
   "rex": {
    "ref_wav": "assets/voices/qwen-ref/courier.wav",
@@ -17,7 +19,7 @@
   {
    "id": "A_f1",
    "role": "phil",
-   "text": "Всё, всё, я уже выехал! Еду, говорю!"
+   "text": "Всё, я уже выехал!"
   },
   {
    "id": "A_f3",
@@ -27,7 +29,7 @@
   {
    "id": "B_f1",
    "role": "phil2",
-   "text": "Всё, всё, я уже выехал! Еду, говорю!"
+   "text": "Всё, я уже выехал!"
   },
   {
    "id": "B_f3",
