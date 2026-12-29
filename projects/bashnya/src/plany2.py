@@ -101,7 +101,7 @@ def n_instr():                                                                  
     light('day', az=-118, el=40); parizh(); b = Bsh(zhelezo(), (0, 0, 0), 0); b.vid(120, net=('e3',)); br = worn('brus', (.42, .29, .16), rnd=.25); x, y = -6, -262; [cu((x, y + (i - 3) * .165, .80), (1.30, .155, .035), br) for i in range(7)]; cu((x, y, .39), (1.15, 1.0, .77), br); bm = mt('bumi', (.88, .85, .78), .7); b0 = set(sc.objects)
     for s in (-1, 1): b1 = set(sc.objects); pechat(.30, .42, bm, f'{B}/instr{(s + 1) // 2}.png'); e = empt(set(sc.objects) - b1, 'I'); e.location = (s * .153, 0, .012); e.rotation_euler = (0, -s * .10, 0)
     e = empt([o for o in set(sc.objects) - b0 if o.parent is None], 'IN'); e.location = (x - .05, y - .10, .83); e.rotation_euler = (0, 0, .12); prop('cross_pein_hammer', x - .46, y - .20, .05, .5, z=.818); g = glb('golub', x + .36, y + .16, .27, -2.3, z=.818); g0 = g.rotation_euler.z; [prop('cross_pein_hammer', x - .48, y + .22, .05, 1.1, z=.818)]
-    def st(t): u = ss(t); g.rotation_euler = (.16 * ss(t, .35, .5) * (1 - ss(t, .62, .8)), 0, g0 + .2 * math.sin(t * 5)); cam((x + lin(.42, .02, u), y + lin(-1.35, -.78, u), lin(1.62, 1.66, u)), (x - .02, y + lin(.10, -.04, u), lin(.98, .86, u)), lin(30, 33, u), 7)
+    def st(t): u = ss(t); g.rotation_euler = (.16 * ss(t, .35, .5) * (1 - ss(t, .62, .8)), 0, g0 + .2 * math.sin(t * 5)); cam((x + lin(.50, .10, u), y + lin(-1.35, -.92, u), lin(1.24, 1.42, u)), (x + lin(-.05, .02, u), y + .30, lin(1.12, .93, u)), lin(22, 25, u), 11)
     return st, .32
 # ---------- степь: холмы, река, маки, табун, юрты, столбы
 def _hol(x, y):
@@ -111,7 +111,7 @@ def _polya(m):                                                                  
     for sc_, off, col, lo in ((.018, 0, (.30, .035, .012), .60), (.013, 40, (.36, .24, .02), .62), (.02, 90, (.05, .10, .02), .50)):
         mp = N.new('ShaderNodeMapping'); mp.inputs['Location'].default_value = (off, off, 0); mp.inputs['Scale'].default_value = (sc_, sc_ * .45, 0); L.new(g.outputs['Position'], mp.inputs[0]); ns = N.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 1; ns.inputs['Detail'].default_value = 4; L.new(mp.outputs[0], ns.inputs['Vector']); r = N.new('ShaderNodeMapRange'); r.inputs[1].default_value = lo; r.inputs[2].default_value = lo + .08; r.inputs[4].default_value = .8; L.new(ns.outputs[0], r.inputs[0]); x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; L.new(r.outputs[0], x.inputs[0]); L.new(q, x.inputs[6]); x.inputs[7].default_value = (*col, 1); q = x.outputs[2]
     L.new(q, b.inputs['Base Color'])
-def step2(car=74, gr=True, c=(9.6, -36), look=(2, 30), seed=1, zoom=False):
+def step2(car=74, gr=True, rect=False, c=(9.6, -36), look=(2, 30), seed=1, zoom=False):
     vecher(30, .85); m = zhelezo(); xs = np.unique(np.concatenate([np.linspace(-900, -150, 26), np.linspace(-150, 150, 150), np.linspace(150, 900, 26)])); ys = np.unique(np.concatenate([np.linspace(-160, 420, 170), np.linspace(420, 3200, 60)])); g = gmat('step2', 'leafy_grass', (.055, .085, .022), (.19, .165, .062), .045); _polya(g); dal(g, a=250, b=6500, k=.7); n = len(xs); V = [(x, y, _hol(x, y) if abs(x) > 9 else -.02) for y in ys for x in xs]; mesh('st', V, [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(len(ys) - 1) for i in range(n - 1)], g); dem(.5)
     a = asf(); cu((0, 1400, .06), (11, 3200, .12), a); w = mt('raz', (.8, .8, .75), .7); [cu((0, -60 + i * 9, .125), (.16, 3.4, .02), w) for i in range(190)]; [cu((s * 5.1, 1400, .125), (.16, 3200, .02), w) for s in (-1, 1)]
     vo, T, q = _mat('reka', .05, (.035, .10, .12)); ns = T.nodes.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = .6; ge = T.nodes.new('ShaderNodeNewGeometry'); T.links.new(ge.outputs['Position'], ns.inputs['Vector']); bu = T.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = .25; bu.inputs['Distance'].default_value = .2; T.links.new(ns.outputs[0], bu.inputs['Height']); T.links.new(bu.outputs[0], q.inputs['Normal']); mesh('reka', [(-190, -200, -.75), (-30, -200, -.75), (-30, 1500, -.75), (-190, 1500, -.75)], [(0, 1, 2, 3)], vo, False)
@@ -125,15 +125,18 @@ def step2(car=74, gr=True, c=(9.6, -36), look=(2, 30), seed=1, zoom=False):
     for i in range(130): x = R.choice((-1, 1)) * (7.5 + 40 * R.random() ** 1.4); vesh(R.choice(KA), x, R.uniform(-45, 160), R.uniform(.3, 1.5), -.12)
     G = lib_('grass_medium_01', lambda n: n.endswith('LOD0') and 'tiny' not in n, ((4.4, 4.2, 1.5), (3.2, 3.2, 1.2))) + lib_('grass_medium_02', lambda n: n[-2:] in ('_a', '_b', '_c', '_d', '_e'), ((6.6, 4.8, 1.9), (4.8, 3.6, 1.5)))
     a_ = math.atan2(look[1] - c[1], look[0] - c[0])
-    for i in range(30000 if gr else 14000):
-        d = 1.2 + 62 * R.random() ** 1.55; t_ = a_ + R.uniform(-.8, .8); x, y = c[0] + d * math.cos(t_), c[1] + d * math.sin(t_)
-        if abs(x) < 6.2 or noise.noise(Vector((x / 2.6, y / 2.6, 4))) < -.34: continue
-        o = link(bpy.data.objects.new('g', R.choice(G))); s = R.uniform(.55, 1.2) * (1 + d / 42); o.location = (x, y, _hol(x, y) - .02 if abs(x) > 9 else -.03); o.rotation_euler = (0, 0, R.uniform(0, 6)); o.scale = (s * 1.35, s * 1.35, s)
+    def tochka(near, far, p):                                                       # rect: ровно по площади (вид сверху), иначе веером от камеры
+        if rect: return R.choice((-1, 1)) * (6.3 + 75 * R.random() ** 1.3), c[1] - 20 + 260 * R.random() ** 1.35, 40
+        d = near + far * R.random() ** p; t_ = a_ + R.uniform(-.72, .72); return c[0] + d * math.cos(t_), c[1] + d * math.sin(t_), d
+    for i in range(32000 if rect else 46000):
+        x, y, d = tochka(1.3, 58, 1.7); q_ = noise.noise(Vector((x / 3.4, y / 3.4, 4)))
+        if abs(x) < 6.2 or q_ < -.42: continue
+        o = link(bpy.data.objects.new('g', R.choice(G))); s = R.uniform(1.0, 1.9) * (1 + .5 * q_) * (1 + d / 60); o.location = (x, y, _hol(x, y) - .02 if abs(x) > 9 else -.03); o.rotation_euler = (0, 0, R.uniform(0, 6)); o.scale = (s * 1.35, s * 1.35, s)
     mk = [_mak(c_) for c_ in ((.78, .03, .012), (.86, .07, .02), (.88, .50, .04))]
-    for i in range(5200):                                                           # маки полосами
-        d = 3.0 + 60 * R.random() ** 1.25; t_ = a_ + R.uniform(-.8, .8); x, y = c[0] + d * math.cos(t_), c[1] + d * math.sin(t_); q_ = noise.noise(Vector((x / 7, y / 11, 21)))
-        if abs(x) < 6.4 or q_ < .02: continue
-        o = link(bpy.data.objects.new('mak', mk[2 if q_ < .10 else R.randrange(2)])); s = R.uniform(.62, 1.0) * (1 + d / 34); o.location = (x, y, _hol(x, y) - .02 if abs(x) > 9 else -.03); o.rotation_euler = (R.uniform(-.2, .2), R.uniform(-.2, .2), R.uniform(0, 6)); o.scale = (s, s, s)
+    for i in range(15000 if rect else 9000):                                        # маки пятнами
+        x, y, d = tochka(3., 60, 1.25); q_ = noise.noise(Vector((x / 9, y / 14, 21)))
+        if abs(x) < 6.4 or q_ < .04 + .12 * R.random(): continue
+        o = link(bpy.data.objects.new('mak', mk[2 if q_ < .13 else R.randrange(2)])); s = R.uniform(.75, 1.2) * (1 + d / 34); o.location = (x, y, _hol(x, y) - .02 if abs(x) > 9 else -.03); o.rotation_euler = (R.uniform(-.2, .2), R.uniform(-.2, .2), R.uniform(0, 6)); o.scale = (s, s, s)
     st_ = mt('stolb2', (.20, .14, .09), .9); wr = mt('prov', (.03, .03, .03), .5); [(bar((8.6, y, 0), (8.6, y, 8.4), .24, .24, st_), bar((7.7, y, 7.8), (9.5, y, 7.8), .13, .13, st_)) for y in range(-60, 420, 38)]; [tube([(8.6 + dx, y + 38 * u, 7.95 - 1.1 * 4 * u * (1 - u)) for u in np.linspace(0, 1, 9)], .018, wr) for dx in (-.8, 0, .8) for y in range(-60, 380, 38)]
     F = [fura(2.7, -70 + i * 21.5, pi, .12, i, m) for i in range(car)]; return m, F, R
 def _mak(col):                                                                      # мак: стебель, четыре лепестка-чаши
@@ -145,17 +148,10 @@ def _mak(col):                                                                  
     for j in range(5):
         a = j * 2 * pi / 5; e = lambda r, z, d: (r * math.cos(a + d), r * math.sin(a + d), .46 + z); quad([e(.004, 0, 0), e(.045, .018, -.55), e(.075, .052, -.5), e(.084, .050, 0), e(.075, .052, .5), e(.045, .018, .55)], 0)
     me = bpy.data.meshes.new(k); me.from_pydata(V, [], F); [me.materials.append(q) for q in (p, s, c)]; me.polygons.foreach_set('material_index', M_); _F[k] = me; return me
-KON = []
-def tabun(R, P, n=9, h=1.72):                                                       # лошади в галопе: 12 поз из готовой анимации, у каждой своя фаза
-    b0 = set(sc.objects); bpy.ops.import_scene.gltf(filepath=f'{B}/glb/kon.glb'); N_ = [o for o in sc.objects if o not in b0]; M_ = [o for o in N_ if o.type == 'MESH' and len(o.data.vertices) > 300]; A_ = bpy.data.actions[-1].frame_range; f0 = sc.frame_current
-    for j in range(12):
-        sc.frame_set(int(A_[0] + (A_[1] - A_[0]) * j / 12)); dg = bpy.context.evaluated_depsgraph_get(); Q = []
-        for o in M_: me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.transform(o.matrix_world); Q.append(link(bpy.data.objects.new('q', me)))
-        bpy.ops.object.select_all(action='DESELECT'); [q.select_set(True) for q in Q]; bpy.context.view_layer.objects.active = Q[0]; len(Q) > 1 and bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; me = o.data; me.use_fake_user = True; bpy.data.objects.remove(o); KON.append(me)
-    sc.frame_set(f0); [bpy.data.objects.remove(o) for o in N_]; X = [np.array([v.co for v in me.vertices]) for me in KON]; k = h / np.ptp(X[0][:, 2]); turn = KRZ
-    for me, x in zip(KON, X): x = (x - [X[0][:, 0].mean(), X[0][:, 1].mean(), min(q[:, 2].min() for q in X)]) * k; x = x @ np.array(Matrix.Rotation(turn, 3, 'Z')).T; me.vertices.foreach_set('co', x.astype('f4').ravel()); me.update()
-    O_ = []
-    for i in range(n): o = link(bpy.data.objects.new('kon', KON[i % 12])); x, y = P(i, R); o.location = (x, y, _hol(x, y) if abs(x) > 9 else 0); q = R.uniform(.88, 1.06); o.scale = (q,) * 3; O_.append(o)
+def tabun(R, P, n=9, h=1.72):                                                       # лошади в галопе (одна модель, разные места, масти и фазы прыжка)
+    with bpy.data.libraries.load(f'{GD}/kon.blend') as (a, t): t.meshes = a.meshes
+    me = t.meshes[0]; O_ = []
+    for i in range(n): o = link(bpy.data.objects.new('kon', me)); x, y = P(i, R); o.location = (x, y, _hol(x, y) if abs(x) > 9 else 0); q = R.uniform(.88, 1.06); o.scale = (q,) * 3; o.rotation_euler = (0, 0, KRZ + R.uniform(-.07, .07)); O_.append(o)
     return O_
 KRZ = 0.
 def aul(L):                                                                         # юрты и дымок
@@ -164,24 +160,24 @@ def _ed2(F, x): [setattr(e, 'location', (2.7, -70 + i * 21.5 + x, .12)) for i, e
 @shot
 def n_kol():                                                                        # хук: фуры мимо камеры у самой земли, маки
     m, F, R = step2(40, c=(7.4, -34), look=(1, 20))
-    def st(t): _ed2(F, 30 * t); cam((7.3, -36 + 5 * t, lin(.95, 1.3, t)), (lin(1.6, 2.4, t), 10, 4.6), 21, roll=.03)
+    def st(t): _ed2(F, 30 * t); cam((6.9, -36 + 5 * t, lin(1.5, 1.9, t)), (lin(1.6, 2.4, t), 10, 6.2), 21, roll=.03)
     return st, .5
 @shot
 def n_365():                                                                        # «фур 365»: от кабины вверх, хвост до гор
-    m, F, R = step2(120, c=(7, -44), look=(2, 40))
+    m, F, R = step2(120, rect=True, c=(7, -50), look=(2, 40))
     def st(t): _ed2(F, 14 * t); u = ss(t, 0, .95); cam((lin(6.6, 15, u), lin(-39, -66, u), lin(2.2, 27, u)), (lin(2.4, -4, u), lin(0, 60, u), lin(3.2, 9, u)), 23)
     return st, .5
 @shot
 def n_tabun():                                                                      # дорога: табун бежит рядом с колонной, юрты, река
-    m, F, R = step2(40, c=(17, -24), look=(4, 20)); K = tabun(R, lambda i, R: (11.5 + 2.1 * (i % 3) + R.uniform(-.5, .5), -9 + 4.0 * i + R.uniform(-1, 1)), 9); K0 = [(o.location.copy(), R.uniform(0, 6)) for o in K]; aul([(-30, 74, 1.5, .3), (-41, 92, 1.5, .9), (34, 96, 1.4, 1.)])
+    m, F, R = step2(40, c=(17.5, -22), look=(5, 12)); K = tabun(R, lambda i, R: (10.6 + 1.9 * (i % 3) + R.uniform(-.4, .4), -14 + 3.1 * i + R.uniform(-1, 1)), 12); K0 = [(o.location.copy(), R.uniform(0, 6)) for o in K]; aul([(-30, 74, 1.5, .3), (-41, 92, 1.5, .9), (34, 96, 1.4, 1.)])
     def st(t):
         _ed2(F, 22 * t)
-        for i, (o, (p, f)) in enumerate(zip(K, K0)): y = p.y + 19 * t; o.location = (p.x, y, (_hol(p.x, y) if abs(p.x) > 9 else 0)); o.data = KON[int(t * 48 + f * 2) % 12]
-        cam((lin(20.5, 18.5, t), lin(-20, -4, t), lin(2.6, 3.8, t)), (lin(4, 2, t), lin(12, 34, t), 3.4), 21)
+        for i, (o, (p, f)) in enumerate(zip(K, K0)): y = p.y + 19 * t; o.location = (p.x, y, (_hol(p.x, y) if abs(p.x) > 9 else 0)); q = t * 24 + f; o.location.z += .22 * abs(math.sin(q)); o.rotation_euler.x = .12 * math.cos(q * 2)
+        cam((lin(17.6, 16.6, t), lin(-21, -5, t), lin(1.9, 2.9, t)), (lin(6.5, 4, t), lin(4, 26, t), 2.9), 21)
     return st, .5
 @shot
 def n_vozd():                                                                       # с воздуха: река, аул, колонна к горам
-    m, F, R = step2(110, c=(10, 0), look=(-6, 80)); aul([(-31, 40, 1.5, .3), (-40, 56, 1.5, .9), (-27, 66, 1.4, 1.6)]); tabun(R, lambda i, R: (20 + R.uniform(0, 16), 40 + R.uniform(0, 40)), 10)
+    m, F, R = step2(110, rect=True, c=(10, -30), look=(-6, 80)); aul([(-31, 40, 1.5, .3), (-40, 56, 1.5, .9), (-27, 66, 1.4, 1.6)]); tabun(R, lambda i, R: (20 + R.uniform(0, 16), 40 + R.uniform(0, 40)), 10)
     def st(t): _ed2(F, 26 * t); u = ss(t); cam((lin(26, 2, u), lin(-52, -24, u), lin(12, 40, u)), (lin(-4, -14, u), lin(40, 130, u), lin(6, 4, u)), 22, roll=lin(.05, -.03, u))
     return st, .5
 @shot

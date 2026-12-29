@@ -83,7 +83,7 @@ def k_arka():
 @shot
 def k_resh():                                                         # решётка вблизи
     studia(); m = zhelezo('zh', (.42, .28, .15)); b = Bsh(m, (0, 0, 0), 0)
-    def st(t): cam((lin(-104, -92, t), -104, lin(17, 26, t)), (-47, -47, lin(24, 31, t)), 24)
+    def st(t): u = ss(t); cam((lin(-116, -82, u), lin(-88, -108, u), lin(10, 34, u)), (-47, -47, lin(20, 36, u)), lin(23, 27, u))
     return st, .12
 @shot
 def k_veter():
@@ -135,7 +135,7 @@ def _etazh_na(b, f, hv=0):                                            # перв
 @shot
 def p_perekos():                                                      # этаж завис: одна нога выше
     P = almata(gap=(12, 34)); m = zhelezo(); b = Bsh(m); K = stroyka(m, False); e = _etazh_na(b, 0); b.vid(57.6, net=('a',)); hot = mt('krasn', (1, .05, .015), .4, 1.6); b.krasit(lambda z, k, q: k == (1, 4) and q == 0, hot)
-    def st(t): b.vid(57.6, net=('a',)); u = ss(t, 0, .38); e.location = (0, 0, 52 + lin(16, 1.1, u)); e.rotation_euler = (.010 * u, -.020 * u + .004 * math.sin(t * 26) * (1 - t) * (t > .38), 0); cam((lin(-104, -92, t), lin(-104, -92, t), 45), pered(-24, -24, 53), 23)
+    def st(t): b.vid(57.6, net=('a',)); u = ss(t, 0, .38); e.location = (0, 0, 52 + lin(16, 1.1, u)); e.rotation_euler = (.010 * u, -.020 * u + .004 * math.sin(t * 26) * (1 - t) * (t > .38), 0); u2 = ss(t); cam((lin(-140, -84, u2), lin(-92, -96, u2), lin(62, 47, u2)), pered(-24, -24, lin(46, 54, u2)), lin(21, 25, u2))
     return st, .4
 @shot
 def p_pesok():                                                        # ящик с песком: поршень садится, куча растёт
@@ -204,7 +204,7 @@ def v_kach():
     P = almata(gap=(12, 34), v=0.); m = zhelezo(); b = Bsh(m); hot = mt('krasn', (1, .05, .015), .4, 1.9); b.krasit(lambda z, k, q: k in ((2, 3), (3, 0)), hot); ok = [False]
     def st(t):
         if t > .80 and not ok[0]: ok[0] = True; b.krasit(lambda z, k, q: k in ((2, 3), (3, 0)), mt('zelen', (.05, .75, .30), .4, 1.2))
-        b.kach(9 * math.sin(t * 13) * (1 - .55 * t)); cam((-90, -520, 120), (-13, 41, 158), 33)
+        b.kach(9 * math.sin(t * 13) * (1 - .55 * t)); u = ss(t); cam((lin(-190, -40, u), lin(-500, -430, u), lin(70, 128, u)), (-13, 41, lin(140, 168, u)), lin(27, 33, u))
     return st, .36
 # ---------- готово
 @shot
@@ -262,7 +262,7 @@ def c_paris():                                                        # Пари
 @shot
 def o_vecher():                                                       # финал: низкое солнце
     P = almata(el=15, az=-160); b = Bsh(zhelezo()); [setattr(o.data, 'color', (1, .62, .34)) for o in sc.objects if o.type == 'LIGHT']
-    def st(t): P.at(t * 5); cam((lin(-40, -100, t), lin(-660, -620, t), lin(150, 120, t)), (-13, 41, 150), 24)
+    def st(t): P.at(t * 5); u = ss(t); cam((lin(-170, 120, u), lin(-600, -560, u), lin(70, 190, u)), (-13, 41, lin(150, 158, u)), 22)
     return st, .5
 
 @shot
