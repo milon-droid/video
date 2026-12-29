@@ -22,3 +22,6 @@
 
 ## Статус v2 (29.12)
 Выбран интерфейс 1 «Стекло и слово» (слова пользователя). Страница вариантов: https://claude.ai/artifact/ETSQ2NYEprxJjXu23yeCsE . Сборка: `src/ochered.sh` (съёмка) → `src/fin.sh v2`.
+
+## Подпись v2 (дополнение к авторам)
+Модели CC BY 4.0: David_Holiday, mk2design, denniswoo1993, Peter_D, Lexyc16, Max, fauziskecthfab (машины), Šimon Ustal (чашка), verena stabel (лошадь). Sounds: Oculus Audio Pack by Meta (CC BY 4.0).
