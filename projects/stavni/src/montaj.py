@@ -22,7 +22,6 @@ for k, (a, b) in S.items():
         X('ffmpeg', '-y', '-i', f'{NB}/F6.mp4', '-framerate', 30 * f0 / N, '-i', f'{d}/%05d.png', '-filter_complex', f'[1:v]{LOOK},fps=30,crop=720:800:0:250[b];[0:v]setsar=1[a];[a][b]vstack,tpad=stop_mode=clone:stop_duration=1[v]', '-map', '[v]', '-frames:v', N, *ENC, o); continue
     if k[0] == 'F': X('ffmpeg', '-y', '-i', f'{NB}/{k}.mp4', '-vf', 'fps=30,setsar=1,tpad=stop_mode=clone:stop_duration=1', '-an', '-frames:v', N, *ENC, o); continue
     d, m = fr(k, N); st = 1
-    if k == 'v1': m = min(m, 11)
     if k == 'r1': st = int(m * .5); m -= st
     t = f'{V}/t_{k}.mp4' if k in BLUE else o
     X('ffmpeg', '-y', '-framerate', 30 * m / N, '-start_number', st, '-i', f'{d}/%05d.png', '-vf', f"{LOOK}{',reverse' if k == 'h3' else ''},fps=30,tpad=stop_mode=clone:stop_duration=1", '-frames:v', N, *ENC, t)
