@@ -69,7 +69,7 @@ class Fused:                                                 # вертел ра
         q_ = people.lib_head
         L.camera((0, -5.2, 1.3), (0, 0, 1.6), 45, 6); s.c = L.sc.camera
         for j, (e, a, b) in enumerate(people.QQ): h = people.lib_head(e, Wrap.CAST[j % 9]); h.scale = [v * 1.05 for v in h.scale]
-        people.QQ.clear(); light(1.3); L.sc.view_layers[0].update(); s.F = faces(p); L.sc.render.use_motion_blur = True; L.sc.render.motion_blur_shutter = .38
+        people.QQ.clear(); light(1.3); L.sc.view_layers[0].update(); s.F = faces(p); L.sc.render.use_motion_blur = True; L.sc.render.motion_blur_shutter = .6
     def rot(s, t): return .2 + .6 * t + 2.6 * max(0, t - .35) ** 2.2
     def at(s, t):
         L.sc.render.use_persistent_data = False; mix = sm(.75, 1.7, t); s.p.animation_data_clear()

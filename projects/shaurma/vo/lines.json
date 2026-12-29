@@ -1,0 +1,2 @@
+{"roles": {"rex": {"voice": "dima", "lang": "ru", "speed": 1.0}, "prod": {"voice": "masha", "lang": "ru", "speed": 1.05}, "prod2": {"voice": "sveta", "lang": "ru", "speed": 1.05}},
+ "lines": [{"id": "duet", "role": "rex", "text": "Закройте. Дует."}, {"id": "duet2", "role": "rex", "text": "Закройте, дует!"}, {"id": "soboy", "role": "prod", "text": "С собой?"}, {"id": "soboy2", "role": "prod2", "text": "Вам с собой?"}]}
