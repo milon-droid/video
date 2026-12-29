@@ -142,6 +142,12 @@ def titan_(ks=('head', 'hl', 'hr')):                                            
         if n not in E: E[n] = bpy.data.objects.new('T' + n, None); bpy.context.collection.objects.link(E[n])
         bpy.context.collection.objects.link(o); o.parent = E[n]
     return E
+def obych_(n, h):                                                                  # обычный титан ростом h метров (MPFB, CC0; prep_obych.py)
+    e = bpy.data.objects.new('ob', None); bpy.context.collection.objects.link(e)
+    with bpy.data.libraries.load(f'{B}/glb/ob_{n}.blend') as (q, t): t.objects = list(q.objects)
+    top = max(c[2] for o in t.objects for c in o.bound_box); e.scale = (h / top,) * 3
+    for o in t.objects: bpy.context.collection.objects.link(o); o.parent = e
+    return e
 @shot
 def h1():                                                                          # хук: стена 50 м, из неё выбивает кусок (сюда встанет отрывок 1)
     day(.6, -120, 30); lug(4, 3000, 0, stuff=False); flat(); MT['wall50'] = img('wall50', 'medieval_blocks_05', 1 / 6., (1.0, 1.0, 1.0), .35, bump=1.); R = random.Random(8); k = MB(); Y0 = 34
@@ -199,8 +205,19 @@ def b0():                                                                       
 @shot
 def d1():                                                                          # три рубежа сверху, загораются по очереди
     day(az=-120, el=46); earth(1200); castle(); G = Re(); zt = lambda x, y: WH + 4.2; T0 = SH3.get('d1', (.3, .42, .54))
-    def step(t): G(lambda: scheme([ss(t, a, a + .10) * 1.001 for a in T0], zt, .8)); cam((-6 + 12 * t, -112 + 24 * t, 188), (0, 38, 0), 26)
+    def step(t):
+        G(lambda: scheme([ss(t, a, a + .10) * 1.001 for a in T0], zt, .8)); cam((-6 + 12 * t, -112 + 24 * t, 188), (0, 38, 0), 26)
     return step, .35
+@shot
+def d3():                                                                          # «пробили первый»: 15-метровые титаны смотрят поверх 11-метровой стены, люди бегут во второй двор
+    day(.7, 25, 40); earth(900); castle(); g0 = Hz(0, -55); R = random.Random(4)
+    TI = [(obych_(n, h), x, y, r, d) for n, h, x, y, r, d in (('ulyb', 24, -9.5, -75.5, -.25, 0), ('puz', 21, 10, -75, .3, .10), ('ded', 21, 19.6, -62, .75, .2), ('kosm', 21.5, -19.6, -61, -.75, .26), ('dlin', 36, 1.5, -93, 0, .16))]; lamp((0, -36, g0 + 9), 5200, (1, .95, .88), 3)
+    E = [Man('robe', x, y, g0, pi, i, 1., head=.1, sh=(2.2, 2.0), el=(.7, .6)) for i, (x, y) in enumerate(((-1.6, -50), (.4, -47.5), (2.2, -51), (-3.4, -54), (4.0, -55), (.9, -56), (-.9, -59)))]
+    def step(t):
+        for e, x, y, r, d in TI: q = ss(t, d, d + .34); e.location = (x, y, g0 - 1 - 14 * (1 - q)); e.rotation_euler = (-.16 * q, .05 * math.sin(t * 7 + x), pi + r + .08 * math.sin(t * 5 + x))
+        for i, m in enumerate(E): m.pose(**{**walkp(t * 3.2 + i * .3, .8), 'sh': (2.3, 2.1), 'el': (.7, .6), 'head': .1}); setattr(m.o.rotation_euler, 'z', (i % 3 - 1) * .3 + pi); m.at(m.o.location.x, (-50, -47.5, -51, -54, -55, -56, -59)[i] + 6.5 * t, g0)
+        cam(add((.6, -40 + 3 * t, g0 + 1.9), hand(t * 3)), (0, -80, g0 + 9.5), 24)
+    return step, .5
 _T = json.load(open(os.path.dirname(os.environ['SHOTS']) + '/timeline.json')); _q = lambda k, x: (_T['w'][x] - _T['shot'][k][0]) / (_T['shot'][k][1] - _T['shot'][k][0])
 SH3 = dict(d1=[_q('d1', x) - .01 for x in ('mar', 'roz', 'sin')], h1=_q('h1', 'prob'))
 

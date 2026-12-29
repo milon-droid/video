@@ -1,0 +1,3 @@
+// node stil_list.js <папка> A_m2 B_b4 ...
+const { chromium } = require('playwright'), path = require('path');
+(async () => { const [out, ...L] = process.argv.slice(2), b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1080, height: 1920 } }); p.on('pageerror', e => console.log('ОШИБКА', e.message)); await p.goto('file://' + path.resolve(__dirname, '../ui/stil.html')); await p.waitForTimeout(500); for (const n of L) { await p.evaluate(n => window.renderFrame(n), n).catch(e => console.log(n, e.message.split('\n')[0])); await p.screenshot({ path: `${out}/${n}.jpg`, type: 'jpeg', quality: 90 }) } await b.close() })();

@@ -8,11 +8,11 @@ def x1():                                                                       
     return step, .5
 @shot
 def x2():                                                                          # войско и титан над замком
-    sky('wasteland_clouds_puresky', .55, 60, 6, (.84, .94, 1.12)); sun(-150, 30, 3.0, (1, .92, .82), .06); earth(900); castle(); A_ = crowd(15, 7, 2.5, -104); lawn((8, -132), pi / 2 + .1, 3200); big(15, 40, 2, 3.4, 0)
+    sky('wasteland_clouds_puresky', .55, 60, 6, (.84, .94, 1.12)); sun(-150, 30, 3.0, (1, .92, .82), .06); earth(900); castle(); A_ = crowd(15, 7, 2.5, -104); lawn((8, -132), pi / 2 + .1, 3200); [(setattr(e, 'location', (x, y, Hz(0, -60) - 2)), setattr(e, 'rotation_euler', (-.1, 0, r))) for e, x, y, r in ((obych_('ulyb', 30), 11, -60, -.1), (obych_('kosm', 27), -13, -56, .1), (obych_('ded', 27), 24, -40, .1))]
     def step(t): A_.step(1); cam((7.2, -130, Hz(7.5, -131) + 2.4), (2, -84, 13), 25)
     return step, .75
 @shot
 def x3():                                                                          # закат, титаны идут по холму за Сеной
-    dusk(); LIT[0] = .6; earth(1300); castle(); big(-150, -40, -20, 3.0, pi / 2 + .3); big(-190, 30, -20, 3.0, pi / 2 - .1); big(-215, -95, -20, 3.0, pi / 2 + .5)
+    dusk(); LIT[0] = .6; earth(1300); castle(); T_ = [(obych_(n, 46), x, y, r) for n, x, y, r in (('ulyb', -150, -34, .2), ('puz', -165, 12, .1), ('kosm', -178, -78, .4), ('ded', -205, -20, .2), ('dlin', -200, 40, 0))]; [(setattr(e, 'location', (x, y, -52)), setattr(e, 'rotation_euler', (0, 0, pi / 2 + r))) for e, x, y, r in T_]
     def step(t): cam((118, 60, 50), (-30, -6, 6), 28)
     return step, .55
