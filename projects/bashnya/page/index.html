@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Башня в Алматы: кадры и раскадровка</title>
+<style>
+:root{--ink:#1d1a16;--iron:#6b4526;--sky:#2f5e9e;--line:#d9d3c8;--mut:#6a6258}
+*{box-sizing:border-box}body{margin:0;font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff}
+.w{max-width:1120px;margin:0 auto;padding:0 20px}h1,h2,h3{line-height:1.12;margin:0;text-wrap:balance}h1{font-size:clamp(34px,6vw,62px);letter-spacing:-.02em}h2{font-size:clamp(26px,4vw,38px);letter-spacing:-.01em;margin-bottom:14px}h3{font-size:20px}
+p{margin:0 0 12px;max-width:65ch}a{color:inherit;text-underline-offset:3px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);background:var(--sky);color:#fff}.hero img{width:100%;height:min(86vh,820px);object-fit:cover;object-position:50% 62%;display:block}.hero>div{padding:clamp(24px,5vw,64px);align-self:center}.hero p{font-size:19px;margin-top:18px}
+section{padding:56px 0 0}.sc{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;padding:26px 0;border-top:1px solid var(--line);align-items:start}.sc img{width:100%;display:block;border-radius:4px}.t{font-variant-numeric:tabular-nums;color:var(--iron);font-weight:700}
+.v{font-size:22px;line-height:1.35;margin:8px 0 12px}.m{color:var(--mut);font-size:16px}.m b{color:var(--ink)}
+table{border-collapse:collapse;width:100%}td{padding:12px 14px 12px 0;border-top:1px solid var(--line);vertical-align:top}td:first-child{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.o{display:block;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}.o input{accent-color:var(--iron);width:20px;height:20px;margin-right:12px;vertical-align:-3px}
+textarea{width:100%;min-height:90px;font:inherit;padding:12px;border:1px solid var(--mut);border-radius:4px}button{font:600 18px system-ui;background:var(--iron);color:#fff;border:0;padding:14px 22px;border-radius:4px;cursor:pointer;margin:12px 0}:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+footer{padding:48px 0 60px;color:var(--mut);font-size:15px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero img{height:70vh}.sc{grid-template-columns:116px minmax(0,1fr);gap:16px}.v{font-size:18px}td:first-child{white-space:normal}}
+</style></head><body>
+<header class="hero"><img src="img/g_kopia.jpg" alt="Маленькая бежевая копия башни у магазина, за ней настоящая Эйфелева башня"><div><h1>Везём Эйфелеву башню в Алматы. А она там уже есть</h1><p>Задача: разобрать, довезти и собрать за 60 дней. Весь ролик строим всерьёз, а в конце находим копию у «Французского дома».</p></div></header>
+<section><div class="w"><h2>Раскадровка, около 1:45</h2><p>Кадры сняты в 3D специально для ролика. Поверх них пойдут таймер и числа, их варианты сделаю после вашего «ок».</p><div id="s"></div></div></section>
+<section><div class="w"><h2>Числа и откуда они</h2><table>
+<tr><td>18 038 деталей</td><td>7 300 тонн железа, 2,5 млн заклёпок. <a href="https://www.toureiffel.paris/en/the-monument/key-figures">Сайт башни</a></td></tr>
+<tr><td>365 фур</td><td>7 300 тонн делим на 20 тонн в машине. На 60 дней это шесть фур в день.</td></tr>
+<tr><td>41 700 заклёпок</td><td>Столько надо ставить каждый день, чтобы успеть за 60 дней. Поэтому болты.</td></tr>
+<tr><td>Песок</td><td>Ногу опускали, выпуская песок из ящиков на лесах, а у основания работали домкраты. <a href="https://www.toureiffel.paris/en/news/130-years/eiffel-tower-mounted-cylinders">Сайт башни</a>. В кадре цилиндр стоит прямо под ногой: так понятнее, но это упрощение.</td></tr>
+<tr><td>20 метров, 1:16</td><td>Копия у «Французского дома», стоит с 2009 года. <a href="https://yandex.com/maps/org/the_eiffel_tower_in_almaty/229372001777/">Яндекс Карты</a>, <a href="https://visitalmaty.kz/activity/ejfeleva-bashnya/">Visit Almaty</a></td></tr>
+</table></div></section>
+<section><div class="w"><h2>Выберите хук и финал</h2><div id="q"></div><h3 style="margin:24px 0 10px">Что поправить</h3><textarea id="n" aria-label="Что поправить"></textarea><button id="b">Скопировать ответ</button><p id="ok" role="status"></p></div></section>
+<footer><div class="w"><p>Пока слабо: у зданий Алматы простые фасады, на площади у копии нет машин и людей, ветер и землетрясение ещё не посчитаны.</p><p>Модели: кран, Chamod1999; тягач, 3D; экскаватор, Lassi Kaukonen; голубь, tomkranis (Sketchfab, CC BY). Башня, копия и город собраны нами.</p></div></footer>
+<script>
+const S=[['0:00','g_huk','Мы взяли Эйфелеву башню. На время.','Кран снимает верхушку башни в Париже. Таймер: 60 дней.','лязг троса, крик чайки'],
+['0:05','g_ryad','Восемнадцать тысяч деталей. Инструкции нет, пакетика с винтиками тоже.','Заставка рубрики, задача, потом детали рядами, у каждой номер.','удар железа об асфальт на каждый номер'],
+['0:20','g_fury','По двадцать тонн в машину. Триста шестьдесят пять фур.','Колонна до гор, счётчик машин доходит до 365.','моторы, сигнал, ветер в степи'],
+['0:32','g_pesok','Ноги не сошлись. Эйфель решал это песком: выпустил немного, и нога села на место.','Крупно: песок сыплется, поршень опускается, стрелка доходит до нуля.','шорох песка, щелчок'],
+['0:46','g_stroy','Заклёпок надо сорок тысяч в день. Ставим болты. Эйфель, прости.','Башня растёт по этажам, на экране гонка: заклёпки против болтов.','гайковёрты в ритм музыки'],
+['1:02','g_tolchok','Город трясёт. Проверяем, прежде чем пускать людей.','Толчок. Слабый пояс загорается красным, усиливаем и трясём снова.','низкий гул, скрип железа, тишина'],
+['1:18','g_final','Шестьдесят дней. Успели. Открываем кассу.','Башня на фоне гор, внизу юрта-касса. Таймер останавливается.','домбра, открылась дверь юрты'],
+['1:27','g_kopia','Подождите. А это что?','Камера отъезжает: перед нашей башней стоит копия. Двадцать метров, с две тысячи девятого года. Пауза. «Триста шестьдесят пять фур…»','музыка обрывается, потом одна нота домбры'],
+['1:38','g_paris','Париж, мы вернём. Честно.','Пустые опоры, табличка и голубь, которому некуда сесть. Вопрос зрителю: что перевезти следующим?','голубь, шаги, далёкая гармонь']];
+document.getElementById('s').innerHTML=S.map(([t,i,v,k,z])=>`<div class="sc"><img src="img/${i}.jpg" alt="${k.replace(/"/g,'')}" width="720" height="1280" loading="lazy"><div><span class="t">${t}</span><p class="v">«${v}»</p><p class="m"><b>На экране.</b> ${k}</p><p class="m"><b>Звук.</b> ${z}.</p></div></div>`).join('');
+const Q=[['Хук',['«Мы взяли Эйфелеву башню. На время.»','«Париж проснулся, а башни нет. Она у нас.»','«365 фур, 60 дней, одна башня. И одна проблема.»']],['Где показать копию',['В конце, как сейчас: весь ролик ведёт к шутке','В начале на секунду, а в конце объяснить','И в хуке, и в финале']]];
+document.getElementById('q').innerHTML=Q.map(([h,o],i)=>`<h3 style="margin:18px 0 10px">${h}</h3>`+o.map((x,j)=>`<label class="o"><input type="radio" name="q${i}" value="${x}" ${j?'':'checked'}>${x}</label>`).join('')).join('');
+document.getElementById('b').onclick=async()=>{const n=document.getElementById('n'),a=Q.map(([h],i)=>h+': '+document.querySelector(`[name=q${i}]:checked`).value).join('\n')+(n.value.trim()?'\nПравки: '+n.value.trim():''),ok=document.getElementById('ok');try{await navigator.clipboard.writeText(a);ok.textContent='Скопировано, вставьте в чат.'}catch(e){n.value=a;n.select();ok.textContent='Ответ в поле выше, скопируйте его.'}};
+</script></body></html>
