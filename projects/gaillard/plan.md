@@ -33,3 +33,4 @@ en.wikipedia.org «Château Gaillard»: 1196–1198, три двора и сух
 ## Статус v2 (2026-12-29)
 Голос 20 реплик (темп ×1,045), всего 1:57,6. Планы `src/shots3.py`, люди `src/lyudi.py`, карта `src/prep_karta.py` → `ui/karta.js`. Съёмка: `SHOTS=shots3.py`, `shoot.sh <папка>` (8 к/с, 5 к/с плавные) → `montaj.py` → `ui` → `sborka.sh`.
 Отрывки аниме (ждём файл): h1 0:00–0:06 весь экран; d1 0:53 окно «карта стен»; w2 1:30 «за стену»; q1 1:55 финал.
+Титан: `src/prep_titan.py` (модель CC BY) → хук h1 (0:02–0:05), головы в `ui.js` (steny, hud, para). Доп. кадры: `src/dop.py`, `ui/dop.js`, страница `idei/index.html` (артефакт 9b3ab361-2bba-46fe-9d70-18c9c30c295d), ждём номера от автора.

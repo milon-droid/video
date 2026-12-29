@@ -134,8 +134,8 @@ def scheme(q, zf, w=.9, cols=((1., .74, .10), (1., .30, .12), (.25, .75, 1.)), k
             while e < n - 1 and d > Ls[e]: d -= Ls[e]; e += 1
             p = Q[e].lerp(Q[e + 1], min(d / Ls[e], 1)); pts.append((p.x, p.y, zf(p.x, p.y)))
         if len(pts) > 1: mt_ = MT.setdefault(('sch', i, k_), emi(f'sch{i}', c, k_)); [setattr(o, 'visible_shadow', False) for o in [tube(pts, w * .5, mt_, 2)]]
-def titan_():                                                                      # Colossal Titan — Sidaivan (Sketchfab, CC BY); куски из prep_titan.py film
-    with bpy.data.libraries.load(f'{B}/glb/ct1-film.blend') as (q, t): t.objects = [n for n in q.objects if n.startswith('tit_')]
+def titan_(ks=('head', 'hl', 'hr')):                                                                      # Colossal Titan — Sidaivan (Sketchfab, CC BY); куски из prep_titan.py film
+    with bpy.data.libraries.load(f'{B}/glb/ct1-film.blend') as (q, t): t.objects = [n for n in q.objects if n.startswith('tit_') and n.split('_')[1] in ks]
     E = {}
     for o in t.objects:
         n = o.name.split('_')[1]

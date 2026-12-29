@@ -38,9 +38,9 @@ for k in MODE:
     pose(k)
     if k == 'film':
         import bmesh                                      # голова с шеей и две кисти (поза peek) отдельными предметами, ноль в шее / запястье
-        for nm, pz, f in (('head', 'full', lambda v: abs(v.x) < 1.9 and v.z > 16.4), ('hl', 'peek', lambda v: v.x > 4.1 and v.z > 14.2 and v.y < -2.7), ('hr', 'peek', lambda v: v.x < -4.1 and v.z > 14.2 and v.y < -2.7)):
-            pose(pz); dg = bpy.context.evaluated_depsgraph_get(); O0 = Vector((0, 0, 17)) if nm == 'head' else a.matrix_world @ B('LeftHand_' if nm == 'hl' else 'RightHand_').head
-            TH = None if nm == 'head' else a.matrix_world @ B(('Left' if nm == 'hl' else 'Right') + 'HandThumb3').head
+        for nm, pz, f in (('body', 'full', lambda v: True), ('head', 'full', lambda v: abs(v.x) < 1.9 and v.z > 16.4), ('hl', 'peek', lambda v: v.x > 4.1 and v.z > 14.2 and v.y < -2.7), ('hr', 'peek', lambda v: v.x < -4.1 and v.z > 14.2 and v.y < -2.7)):
+            pose(pz); dg = bpy.context.evaluated_depsgraph_get(); O0 = Vector((0, 0, 0)) if nm == 'body' else Vector((0, 0, 17)) if nm == 'head' else a.matrix_world @ B('LeftHand_' if nm == 'hl' else 'RightHand_').head
+            TH = None if nm in ('head', 'body') else a.matrix_world @ B(('Left' if nm == 'hl' else 'Right') + 'HandThumb3').head
             for i, o in enumerate(ms):
                 m = bpy.data.meshes.new_from_object(o.evaluated_get(dg), depsgraph=dg); m.transform(o.evaluated_get(dg).matrix_world); b = bmesh.new(); b.from_mesh(m); bmesh.ops.delete(b, geom=[v for v in b.verts if not f(v.co) or TH and (v.co - TH).length < .42], context='VERTS'); b.to_mesh(m); m.transform(Matrix.Translation(-O0))
                 if len(m.vertices): q = bpy.data.objects.new(f'tit_{nm}_{i}', m); q.use_fake_user = True; sc.collection.objects.link(q)
