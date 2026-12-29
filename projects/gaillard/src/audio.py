@@ -23,8 +23,7 @@ def bed(id_, a, b, lev, fa=.4, fb=.5, sp=1.):       # фон с повтором
     y = fade(y[:L].copy(), fa, fb); put(fx, y * (lev / lufs(x)), a)
 for k, (a, b) in V.items() if False else [(k, v) for k, v in V.items() if isinstance(v, list)]: x = load(f'{P}/assets/vo/ru/{k}.wav'); put(vo, x * (.17 / lufs(x)), a)
 s0, s1 = (lambda k: S[k][0]), (lambda k: S[k][1]); at = lambda k, q: s0(k) + (s1(k) - s0(k)) * q; w = T['w']; R = np.random.RandomState(4)
-P1 = lambda t, g=.05: sfx('pop-medium-in', t, g)
-def stamp(t): sfx('impact-heavy-firm', t + .05, .10, sp=.9); sfx('mechanical-shutter-heavy', t + .05, .05)
+P1 = stamp = lambda *a: None                                     # окна и слова озвучивает журнал интерфейса (sobytia.json, конец файла)
 # места
 def steps(a, b, g, dt=.5):                                       # шаг колонны: много глухих шагов вразнобой
     t = a
@@ -36,19 +35,18 @@ bed('bsb-wind-strong-outside', 0, s1('h2'), .012, .05); bed('oc-WINDVege_LightWi
 hit = w['prob']; stamp(.35); sfx('bass-rumble-long', 1.5, .10, b=.8); sfx('boom-drop-strong', 1.9, .085, d=2.6, b=.8); sfx('bsb-steam-hiss', 2.1, .03, d=2.4, b=.9); [sfx('impact-heavy-firm', 1.62 + .1 * i, .10, sp=.55) for i in (0, 1)]; sfx('cinematic-thunder-massive', hit, .11); sfx('impact-heavy-firm', hit, .15, sp=.6); sfx('impact-deep-firm', hit + .04, .13, sp=.6); [sfx('impact-heavy-firm', hit + .12 + .10 * i, .06, sp=R.uniform(.6, 1.)) for i in range(7)]; [sfx(i, hit + .25 + .2 * j, .028) for j, i in enumerate(('oc-VOXScrm_FemaleScream_OS_01', 'oc-VOXScrm_MaleScream_OS_01'))]
 sfx('whoosh-slow-soft', s0('h2'), .06); stamp(s0('h2') + .15); sfx('writing-pencil-write', s0('h2') + .5, .045, 1.4)
 sfx('props-page-turn', s0('m1'), .06); sfx('whoosh-slow-hard', w['leti'], .055); P1(w['fr'] - .05, .07); sfx('whoosh-fast-soft', w['nor'] - .3, .05); P1(w['nor'] - .05, .07); sfx('whoosh-fast-soft', w['sen'] - .35, .05); sfx('whoosh-slow-soft', w['ska'] - .5, .05); sfx('impact-heavy-firm', w['ska'] + .2, .10); P1(w['ska'] + .22, .06)
-stamp(s0('m2') + .1); sfx('foley-paper-slide', w['zak'] - .1, .05); sfx('money-coins-pour', w['t48'] - .1, .06, 1.6); P1(w['dva'] - .1); sfx('props-page-turn', w['otk'] - .05, .06); sfx('writing-pencil-write', w['soh'], .045, .6)
+stamp(s0('m2') + .1); sfx('foley-paper-slide', w['zak'] - .1, .05); sfx('money-coins-pour', w['t48'] - .1, .06, 1.6); P1(w['dva'] - .1); None
 for u in (.17, .37, .55, .73): sfx('impact-heavy-firm', at('g1', u), .10, sp=.8); sfx('impact-deep-firm', at('g1', u), .07)
 def kassa(t): sfx('money-coin-drop', t, .06); sfx('mechanical-shutter-heavy', t + .04, .035)
-[kassa(w[k] + o) for k, o in (('n17', 0), ('kam', .1), ('sch', .1), ('sno', .1), ('kran', .1), ('des', -.1))]
 for i in range(3):                                                # кирки: удары совпадают с кадром (фаза .71 из 1.15 с)
     t = s0('b1') + ((.71 - i * .37) % 1) * 1.15
     while t < s1('b1'): sfx('oc-METLImpt_HammerAnvil_OS_01', t, .022, .25, sp=1.25 + .1 * i); sfx('impact-medium-firm', t, .050, .3, sp=1.2 + .1 * i); t += 1.15
-P1(s0('b1') + .9); sfx('props-page-turn', s0('b0'), .06); [sfx('writing-pencil-write', s0('b0') + .35 + .28 * i, .045, .3) for i in (0, 1)]; [sfx('impact-deep-firm', at('b0', .2 + .2 * i), .05, .5, sp=.8) for i in range(4)]
+P1(s0('b1') + .9); [sfx('impact-deep-firm', at('b0', .2 + .2 * i), .05, .5, sp=.8) for i in range(4)]
 for i in range(12): sfx('impact-medium-firm' if i % 3 else 'impact-heavy-firm', at('b2', .05 + .078 * i), .050, sp=R.uniform(.8, 1.05))
 [P1(w[k] - .08) for k in ('kam', 'sch', 'sno', 'sei')]
 for q in (.04, .36, .68): sfx('oc-WOODFric_CreaksCreepy_OS_01', at('b3', q), .032, 1.8)
-bed('bsb-heavy-chain', s0('b3'), s1('b3'), .012); P1(w['mot'] - .05); sfx('props-page-turn', w['ris'] - .1, .06); sfx('writing-pencil-write', w['ris'] + .3, .045, .5)
-steps(s0('b4'), s1('b4'), .030, .34); sfx('props-page-turn', w['lud'] - .1, .055); [sfx('writing-pencil-write', w['lud'] + .28 * i, .04, .3) for i in range(3)]; stamp(w['des'] - .15)
+bed('bsb-heavy-chain', s0('b3'), s1('b3'), .012); P1(w['mot'] - .05); sfx('props-page-turn', 45.35, .06)
+steps(s0('b4'), s1('b4'), .030, .34); stamp(w['des'] - .15)
 sfx('props-page-turn', w['ani'] - .3, .07); [(sfx('writing-pencil-write', w[k] - .1, .05, .45), sfx('impact-deep-firm', w[k], .06, sp=.8 + .15 * i)) for i, k in enumerate(('mar', 'roz', 'sin'))]; sfx('impact-heavy-firm', w['pro'], .11, sp=.7); stamp(w['pro'] - .05)
 hit = at('d2', .55); stamp(s0('d2') + .15); sfx('whoosh-fast-soft', hit - .45, .05); sfx('impact-heavy-firm', hit, .13); sfx('impact-deep-firm', hit, .10); P1(w['luch'] - .15); [sfx('whoosh-fast-soft', w['luch'] + i * .09, .030, .4, sp=1.5 + .06 * i) for i in range(4)]
 sfx('cinematic-thunder-big', s0('r1') - .05, .12); bed('oc-RAINVege_ForestRain_LOOP_01', s0('r1'), s1('r1'), .034, .08, .3); bed('oc-RAIN_CityRain_LOOP_01', s0('r1'), s1('r1'), .020, .08, .3); sfx('foley-paper-slide', w['let'] - .9, .055); sfx('writing-pencil-write', w['let'], .05, .5)
@@ -60,6 +58,15 @@ fall = at('w3', .50); sfx('cinematic-thunder-massive', fall, .085); sfx('impact-
 bed('bsb-wind-from-inside', s0('w4'), s1('w4'), .014); [sfx('oc-CLOTHMvmt_MovementWithGear_OS_0%d' % (1 + i % 4), at('w4', .06 + .16 * i), .034, .7) for i in range(6)]; P1(w['kur'] - .05); P1(w['tua'] - .35)
 ogon(s0('w5'), s1('w5'), .040, 26); [sfx('oc-VOXScrm_MaleScream_OS_02', s0('w5') + .5, .022), sfx('oc-WEAPSwrd_SwordClash_OS_01', at('w5', .45), .03), sfx('oc-WEAPSwrd_SwordClash_OS_01', at('w5', .75), .03, sp=1.1)]; stamp(at('w5', .5)); sfx('impact-heavy-firm', w['tre'], .13, sp=.65); stamp(w['tre'] + .05)
 bed('bsb-wind-strong-outside', s0('q1'), D, .010, .3, 1.); [P1(s0('q1') + q) for q in (.15, .9)]; stamp(w['okno'] - .15); P1(w['gde'] - .1); P1(w['tut2'] - .1, .07); P1(w['mar2'] - .4, .07)
+for z, t in sorted(json.load(open(f'{H}/sobytia.json')), key=lambda q: q[1]):     # каждое окно, слово, метка — свой звук
+    if t > D - .3: continue
+    if z == 'okno': sfx('whoosh-fast-soft', t - .06, .040, .4); sfx('pop-medium-in', t + .06, .060); sfx('pop-medium-in', t + .16, .030, sp=1.35)
+    elif z == 'slovo': sfx('whoosh-slow-soft', t - .10, .045, .6); sfx('impact-deep-firm', t + .10, .085, sp=.85)
+    elif z == 'metka': sfx('pop-medium-in', t, .050, sp=1.2)
+    elif z == 'list': sfx('props-page-turn', t, .060); sfx('pop-medium-in', t + .1, .03)
+    elif z == 'marker': sfx('writing-pencil-write', t, .045, .3)
+    elif z == 'kassa': kassa(t)
+    elif z == 'slom': sfx('impact-heavy-firm', t, .12, sp=1.25); sfx('impact-medium-firm', t + .05, .06, sp=.7)
 def mus(f, a, b, g, ss=0, fa=.3, fb=.8): x = load(f'{P}/assets/mus/{f}', ss, b - a); put(mu, fade(x, fa, fb) * (g / lufs(x)), a)
 mus('drums.mp3', 0, s0('m1') + .3, .052, 8, .03, .6); mus('lute.mp3', s0('m1') + .1, s0('r1') + .1, .034, 2, .5, .3); mus('drums.mp3', s0('r1'), s0('b5') + .2, .040, 60, .1, .4); mus('lute.mp3', s0('b5') + .1, s0('w1') + .1, .034, 40, .3, .5); mus('drums.mp3', s0('w1') - .1, D, .046, 30, .2, 1.4)
 e = np.abs(vo).max(1); k = int(.12 * SR); e = np.convolve(np.pad(e, k)[::48], np.ones(k // 24) / (k // 24), 'same'); e = np.interp(np.arange(N), (np.arange(len(e)) * 48) - k, e); duck = 1 - .74 * np.clip(e / .05, 0, 1); m = vo + (mu + fx * .8) * duck[:, None] * .9
