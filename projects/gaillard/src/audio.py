@@ -48,11 +48,11 @@ sfx('cinematic-thunder-big', s0('b6') - .05, .10); n = int((s1('b6') - s0('b6'))
 hit = at('d2', .55); sfx('whoosh-fast-soft', hit - .45, .05); sfx('impact-heavy-firm', hit, .13); sfx('impact-deep-firm', hit, .10); P1(w['vol'] - .1); [sfx('whoosh-fast-soft', w['luch'] + i * .07, .030, .4, sp=1.5 + .06 * i) for i in range(5)]
 P1(w['nav'] - .1); [sfx('impact-medium-firm', at('d3', .55 + .08 * i), .05, sp=.8 + .06 * i) for i in range(5)]; stamp(w['sv'])
 P1(w['tit'] - .15); P1(w['lop'] - .15); [sfx('impact-deep-firm', at('a1', .1 + .2 * i), .04, .4, sp=1.2) for i in range(4)]
-P1(s0('s1') + .1); fall = at('s1', .50); sfx('cinematic-thunder-massive', fall, .14); sfx('impact-heavy-firm', fall + .05, .13, sp=.7); [sfx('impact-heavy-firm', fall + .15 + .13 * i, .08, sp=R.uniform(.7, 1.)) for i in range(6)]; stamp(w['m1'])
+P1(s0('s1') + .1); fall = at('s1', .50); sfx('cinematic-thunder-massive', fall, .085); sfx('impact-heavy-firm', fall + .05, .11, sp=.7); [sfx('impact-heavy-firm', fall + .15 + .13 * i, .045, sp=R.uniform(.7, 1.)) for i in range(6)]; stamp(w['m1'])
 [sfx('impact-light-firm', at('s2', .1 + .16 * i), .030, .2, sp=1.1) for i in range(5)]; P1(w['cha'] - .1); P1(w['leg']); sfx('oc-WOODFric_CreaksCreepy_OS_01', w['most'] - .5, .035, 1.); sfx('impact-heavy-firm', w['most'] + .35, .10, sp=.8); stamp(w['most'])
 stamp(w['vor']); sfx('impact-deep-firm', w['vor'] - .05, .11, sp=.7); P1(w['dat'] - .1); P1(w['ost'] - .2)
 P1(s0('q1') + .15); stamp(w['dok']); [P1(w['sov'] - .1 + i * .2) for i in range(3)]
 def mus(f, a, b, g, ss=0, fa=.3, fb=.8): x = load(f'{P}/assets/mus/{f}', ss, b - a); put(mu, fade(x, fa, fb) * (g / lufs(x)), a)
 mus('drums.mp3', 0, s0('i1') + .3, .055, 8, .03, .5); mus('lute.mp3', s0('i1') + .1, s0('a1') + .2, .036, 2, .6, .7); mus('drums.mp3', s0('a1') - .1, D, .048, 30, .3, 1.4)
-e = np.abs(vo).max(1); k = int(.12 * SR); e = np.convolve(np.pad(e, k)[::48], np.ones(k // 24) / (k // 24), 'same'); e = np.interp(np.arange(N), (np.arange(len(e)) * 48) - k, e); duck = 1 - .45 * np.clip(e / .05, 0, 1); m = vo + (mu + fx * .8) * duck[:, None] * .9
+e = np.abs(vo).max(1); k = int(.12 * SR); e = np.convolve(np.pad(e, k)[::48], np.ones(k // 24) / (k // 24), 'same'); e = np.interp(np.arange(N), (np.arange(len(e)) * 48) - k, e); duck = 1 - .74 * np.clip(e / .05, 0, 1); m = vo + (mu + fx * .8) * duck[:, None] * .9
 import wave; m = np.clip(m / max(1, np.abs(m).max() / .97), -1, 1); os.makedirs(f'{P}/render', exist_ok=True); o = wave.open(f'{P}/render/mix.wav', 'wb'); o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR); o.writeframes((m * 32767).astype('<i2').tobytes()); o.close(); print('звук', round(D, 1), 'с')
