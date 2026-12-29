@@ -19,3 +19,6 @@
 ## Подпись к посту
 Перевезли Эйфелеву в Алматы за 60 дней. А потом подошёл местный… Что перевозим следующим: Пизанскую башню, Биг-Бен или Колизей?
 Авторы: карта © OpenStreetMap (ODbL). Модели CC BY 4.0: Comrade1280 (машины), PolyLabs и own.guest (автобусы), Chamod1999 (кран), 3D (тягач), tomkranis (голубь). Музыка: Kevin MacLeod, incompetech.com (CC BY 4.0). Sounds: Oculus Audio Pack by Meta (CC BY 4.0). Фото 1888 года — общественное достояние.
+
+## Статус v2 (29.12)
+Выбран интерфейс 1 «Стекло и слово» (слова пользователя). Страница вариантов: https://claude.ai/artifact/ETSQ2NYEprxJjXu23yeCsE . Сборка: `src/ochered.sh` (съёмка) → `src/fin.sh v2`.
