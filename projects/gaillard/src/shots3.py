@@ -142,7 +142,7 @@ def titan_(ks=('head', 'hl', 'hr')):                                            
         if n not in E: E[n] = bpy.data.objects.new('T' + n, None); bpy.context.collection.objects.link(E[n])
         bpy.context.collection.objects.link(o); o.parent = E[n]
     return E
-def obych_(n, h):                                                                  # обычный титан ростом h метров (MPFB, CC0; prep_obych.py)
+def obych_(n, h):                                                                  # обычный титан ростом h метров (MPFB; prep_obych.py) или готовая модель (Sketchfab CC BY; prep_glav.py)
     e = bpy.data.objects.new('ob', None); bpy.context.collection.objects.link(e)
     with bpy.data.libraries.load(f'{B}/glb/ob_{n}.blend') as (q, t): t.objects = list(q.objects)
     top = max(c[2] for o in t.objects for c in o.bound_box); e.scale = (h / top,) * 3
@@ -211,10 +211,10 @@ def d1():                                                                       
 @shot
 def d3():                                                                          # «пробили первый»: 15-метровые титаны смотрят поверх 11-метровой стены, люди бегут во второй двор
     day(.7, 25, 40); earth(900); castle(); g0 = Hz(0, -55); R = random.Random(4)
-    TI = [(obych_(n, h), x, y, r, d) for n, h, x, y, r, d in (('ulyb', 24, -9.5, -75.5, -.25, 0), ('puz', 21, 10, -75, .3, .10), ('ded', 21, 19.6, -62, .75, .2), ('kosm', 21.5, -19.6, -61, -.75, .26), ('dlin', 36, 1.5, -93, 0, .16))]; lamp((0, -36, g0 + 9), 5200, (1, .95, .88), 3)
+    TI = [(obych_(n, h), x, y, r, d, z) for n, h, x, y, r, d, z in (('gris', 27, -13, -77, -.25, 0, -5.6), ('molo', 28, 9, -79, -.5, .10, -1), ('eren', 44, 1.0, -99, 0, .16, -1))]; lamp((0, -36, g0 + 9), 5200, (1, .95, .88), 3)
     E = [Man('robe', x, y, g0, pi, i, 1., head=.1, sh=(2.2, 2.0), el=(.7, .6)) for i, (x, y) in enumerate(((-1.6, -50), (.4, -47.5), (2.2, -51), (-3.4, -54), (4.0, -55), (.9, -56), (-.9, -59)))]
     def step(t):
-        for e, x, y, r, d in TI: q = ss(t, d, d + .34); e.location = (x, y, g0 - 1 - 14 * (1 - q)); e.rotation_euler = (-.16 * q, .05 * math.sin(t * 7 + x), pi + r + .08 * math.sin(t * 5 + x))
+        for e, x, y, r, d, z in TI: q = ss(t, d, d + .34); e.location = (x, y, g0 + z - 14 * (1 - q)); e.rotation_euler = (.10 * q, .05 * math.sin(t * 7 + x), pi + r + .08 * math.sin(t * 5 + x))
         for i, m in enumerate(E): m.pose(**{**walkp(t * 3.2 + i * .3, .8), 'sh': (2.3, 2.1), 'el': (.7, .6), 'head': .1}); setattr(m.o.rotation_euler, 'z', (i % 3 - 1) * .3 + pi); m.at(m.o.location.x, (-50, -47.5, -51, -54, -55, -56, -59)[i] + 6.5 * t, g0)
         cam(add((.6, -40 + 3 * t, g0 + 1.9), hand(t * 3)), (0, -80, g0 + 9.5), 24)
     return step, .5
