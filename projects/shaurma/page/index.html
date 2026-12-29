@@ -89,7 +89,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.pick button');i
 if(e.target.matches('img.z')){const d=$('d');d.firstChild.src=e.target.src;d.firstChild.alt=e.target.alt;d.showModal()}else if(e.target.closest('dialog'))$('d').close()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('img.z'))e.target.click()});
 $('note').addEventListener('input',e=>{S.n=e.target.value;save()});
-$('copy').addEventListener('click',async()=>{const L=v=>[...document.querySelectorAll('.pick')].filter(p=>(S.p||{})[p.dataset.id]===v).map(p=>'- '+p.dataset.n).join('\n');const t=['Шаурма из пуховиков, мой выбор',L(1)&&'Берём:\n'+L(1),L(0)&&'Нет:\n'+L(0),S.n&&'Правки: '+S.n].filter(Boolean).join('\n\n');let ok=1;try{await navigator.clipboard.writeText(t)}catch(e){ok=0}$('out').textContent=(ok?'Скопировано, вставь в чат:':'Скопируй вручную:')+'\n\n'+t});
+$('copy').addEventListener('click',async()=>{const L=v=>[...document.querySelectorAll('.pick')].filter(p=>(S.p||{})[p.dataset.id]===v).map(p=>'- '+p.dataset.n).join('\n');const t=['Шаурма из пуховиков, мой выбор',L(1)&&'Берём:\n'+L(1),L(0)&&'Нет:\n'+L(0),S.n&&'Правки: '+S.n].filter(Boolean).join('\n\n');$('out').textContent=t;let ok=1;try{await navigator.clipboard.writeText(t)}catch(e){ok=0}$('out').textContent=(ok?'Скопировано, вставь в чат:':'Скопируй вручную:')+'\n\n'+t});
 const go=d=>{if(d&&d.p)S=d;paint()};h?.ready?h.ready(go):go(h?.data);paint();
 }
 </script></body></html>
