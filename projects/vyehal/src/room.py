@@ -54,10 +54,12 @@ def podushka(p, loc, rot, s, m):
 def tapki():                                                    # тапки врозь
     m = bump(mat('tp', (.60, .10, .08), .9, sheen=.6), 220, .3, .003); w = mat('tpw', (.85, .80, .70), .9)
     for x, y, a in ((.15, -1.05, .5), (.55, -1.25, 2.1)): e = empty(None, (x, y, 0), (0, 0, a)); me('uv_sphere', w, e, (0, 0, .018), s=(.055, .135, .018)); me('uv_sphere', m, e, (0, -.05, .045), s=(.058, .080, .042))
+def kartina(o, i):                                              # снимок в рамку: стекло рамы чёрное и отражает огни — закрываем
+    bpy.context.view_layer.update(); b = [o.matrix_world @ Vector(c) for c in o.bound_box]; x0, x1 = min(q.x for q in b), max(q.x for q in b); z0, z1 = min(q.z for q in b), max(q.z for q in b); f = os.path.dirname(os.path.abspath(__file__)) + f'/../assets/foto{i % 3}.png'; me('plane', pic(f, .05), None, ((x0 + x1) / 2, min(q.y for q in b) - .002, (z0 + z1) / 2), (pi / 2, 0, 0), ((x1 - x0) * .38, (z1 - z0) * .40, 1)); return o
 GIR = []
 def girlyanda(on=1):                                             # огни «ночной трассы» — гирлянда на дальней стене
     r = random.Random(7); C = [(1, .45, .10), (1, .50, .14), (1, .30, .05), (1, .06, .03), (.15, .9, .35), (1, .62, .25), (.25, .45, 1)]; M = [L.mat(f'g{i}', c, .4, emit=22 * on) for i, c in enumerate(C)]
-    for z, n, x0, x1 in ((2.04, 15, -2.6, -.08), (1.74, 15, -2.6, -.05), (1.38, 14, -2.6, -.08), (1.0, 13, -2.6, -.05)):
+    for z, n, x0, x1 in ((2.42, 15, -2.6, -.08), (2.14, 15, -2.6, -.05), (.92, 13, -2.6, -.05)):                  # выше и ниже картин: гирлянда их не пересекает
         P = [(x0 + (x1 - x0) * i / (n * 3), 2.25, z - .10 * abs(sin(i / (n * 3) * pi * 3)) + r.uniform(-.01, .01)) for i in range(n * 3 + 1)]; GIR.append(tube(P, .0035, mat('pr', (.03, .06, .03), .6)))
         for i in range(0, len(P), 3): GIR.append(me('uv_sphere', M[r.randrange(len(M))], None, Vector(P[i]) + Vector((0, -.012, -.02)), s=(.013, .013, .019), segments=12, ring_count=8))
 def dver_(a=0, hall=1.):                                          # дверь в дальней стене: x .42…1.22; a — угол открытия
@@ -81,7 +83,7 @@ def komnata(a=0, hall=1., od=0, on=1, blinds=1.):
     sh = tex('cotton_jersey', 2, (.95, .90, .82), .9); me('cube', sh, None, (-.05, 0, .39), s=(2.16, 1.14, .26), bev=.06); pl = tex('cotton_jersey', 2.2, (1, .93, .84), .9); podushka(None, (-1.00, -.04, .78), (0, -.62, .04), (.22, .82, .52), pl); podushka(None, (-.93, .06, .62), (0, -.25, -.08), (.40, .80, .20), pl); odeyalo(None, high=od)
     me('cylinder', tex('knitted_fleece', 1.2, (.85, .35, .18), .95), None, (.35, .2, .008), s=(1, .72, 1), radius=1.35, depth=.014, vertices=96)
     ph('painted_wooden_nightstand', .55, (-.95, 1.0, 0), 0); ph('potted_plant_04', .55, (-2.35, 1.9, 0)); ph('mid_century_lounge_chair', .85, (1.9, 1.55, 0), -.5); ph('cardboard_box_01', .32, (-.25, 1.95, 0), .4); tapki(); ph('book_encyclopedia_set_01', .20, (-.80, 1.0, .55), .3)
-    for i, (n, x, z, h) in enumerate((('hanging_picture_frame_01', -.62, 1.50, .42), ('hanging_picture_frame_02', -1.35, 1.15, .36), ('hanging_picture_frame_03', -1.65, 1.60, .34))): ph(n, h, (x, 2.24, z))
+    for i, (n, x, z, h) in enumerate((('hanging_picture_frame_01', -.62, 1.50, .42), ('hanging_picture_frame_02', -1.35, 1.15, .36), ('hanging_picture_frame_03', -1.65, 1.60, .34))): kartina(ph(n, h, (x, 2.24, z)), i)
     shtory(); girlyanda(on); r = random.Random(3); CL = [(.75, .12, .10), (.90, .62, .12), (.16, .45, .30), (.85, .80, .72), (.12, .14, .30)]
     for i in range(9): o = podushka(None, (1.88 + r.uniform(-.2, .2), 1.42 + r.uniform(-.15, .15), .47 + i * .055), (r.uniform(-.4, .4), r.uniform(-.4, .4), r.uniform(0, 3)), (.46, .34, .10), tex('denim_fabric' if i % 3 == 0 else 'cotton_jersey', 2, CL[i % 5], .9)); o.modifiers['d'].strength = .22
     if blinds:                                                    # солнце сквозь жалюзи: полосы по кровати и стене

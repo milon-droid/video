@@ -7,3 +7,6 @@
 - `vo/probe/` — проба голосов (kokoro.json, cosy.json).
 - `src/vremya.py` — планы, длительности, реплики. `src/dvizh.py <план…>` — движение → `$LIB/kesh`. `src/semka.py <план> --f a-b[:шаг]` — съёмка ключевых кадров 12 к/с → `$LIB/ka` (готовые пропускает: переснять = убрать старые).
 - `src/ochered.sh "план план:кадры …"` — вся съёмка по 2 процесса (444 кадра ≈ 1 ч 45 мин). `src/montaj.py [--sound|--list]` — RIFE, наезды, облачка, звук → `render/vyehal-720.mp4` (≈9 мин).
+- **v3 (сценарий со слюной):** `src/pozy3.py` — позы стоя/лёжа (`son glaz pol shchetka dush beg gotov shok kofe`); `src/kadr3.py <кадр> [ширина spp потоки папка]` — кадры s1–s7 (спальня), v1 v2 (ванная, душ), k1 (квартира сверху), d1–d4 (прихожая, глазок); там же `tel` (толстый телефон, скруглённый экран), `ruka_tel`, `tkan` (ткань на фигуре, кэш), `kaplya/slyuna/voda`.
+- `ui/ui.html` + `shot.cjs` — экраны телефона → `assets/ui_*.png`; `ui/karta.html` + `karta.cjs` — плашки навигатора поверх k1.
+- `vo/qwen/lines.json` — проба голосов Qwen (рыжий A/B, Рекс). Словарь путает «уже» → писать «уж+е».

@@ -1,0 +1,2 @@
+// интерфейс телефона → assets/ui_<экран>.png
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();for(const n of ['zvonok','razgovor','blok']){const p=await b.newPage({viewport:{width:590,height:1267},deviceScaleFactor:2});await p.goto('file://'+__dirname+'/ui.html#'+n);await p.waitForTimeout(400);await p.screenshot({path:__dirname+'/../assets/ui_'+n+'.png'});await p.close()}await b.close()})()

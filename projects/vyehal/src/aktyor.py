@@ -2,7 +2,7 @@
 import bpy, sys, os, re, numpy as np
 from math import radians as D
 from mathutils import Vector, Matrix
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pozy import POZY
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pozy3 import POZY
 LIB = os.environ.get('LIB', '/tmp/claude-0/s/470318469109/scratchpad'); os.makedirs(LIB + '/act', exist_ok=True)
 class Akt:
     def __init__(s, n):

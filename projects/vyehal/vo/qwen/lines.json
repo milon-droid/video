@@ -6,9 +6,9 @@
 {"id":"r1","role":"vrex","text":"Ты где?"},
 {"id":"r2","role":"vrex","text":"Что это было?"},
 {"id":"r3","role":"vrex","text":"Долго паркуешься."},
-{"id":"a1","role":"vphilA","text":"Уже выехал!"},
+{"id":"a1","role":"vphilA","text":"Уж+е выехал!"},
 {"id":"a2","role":"vphilA","text":"Лежачий полицейский!"},
 {"id":"a3","role":"vphilA","text":"Ливень! Дворники не справляются!"},
-{"id":"b1","role":"vphilB","text":"Уже выехал!"},
+{"id":"b1","role":"vphilB","text":"Уж+е выехал!"},
 {"id":"b2","role":"vphilB","text":"Лежачий полицейский!"},
 {"id":"b3","role":"vphilB","text":"Ливень! Дворники не справляются!"}]}
