@@ -13,7 +13,7 @@ for k, (a, b) in S.items():
     if not os.path.isdir(e) or len(os.listdir(e)) < m:       # 10 или 5 к/с → 30
         os.makedirs(d, exist_ok=True); os.makedirs(e, exist_ok=True)
         for i, x in enumerate(f): q = f'{d}/{i:05d}.png'; os.path.exists(q) or X('ffmpeg', '-y', '-i', f'{R}/{k}/{x}', '-pix_fmt', 'rgb24', q)   # RIFE падает на прозрачном слое
-        X(f'{RF}/rife-ncnn-vulkan', '-g', 0, '-i', d, '-o', e, '-m', f'{RF}/rife-v4.6', '-n', len(f) * 3 * st, '-f', '%05d.png') if k in RIFE else X('python3', f'{H}/plavno.py', d, e, 3 * st)
+        X(f'{RF}/rife-ncnn-vulkan', '-g', -1, '-j', '1:4:1', '-i', d, '-o', e, '-m', f'{RF}/rife-v4.6', '-n', len(f) * 3 * st, '-f', '%05d.png') if k in RIFE else X('python3', f'{H}/plavno.py', d, e, 3 * st)
     rate = 30
     if (LG != 'ru' and abs(m - N) > 2) or N > m + 2:                          # другой язык — другая длина: пересчитываем кадры, а не дублируем
         z = f'{R}/v/{LG}_{k}'; subprocess.run(['rm', '-rf', z]); q = f'{R}/v/{LG}_{k}_in'; os.makedirs(q, exist_ok=True); [os.path.exists(f'{q}/{i:05d}.png') or os.symlink(f'{e}/{i:05d}.png', f'{q}/{i:05d}.png') for i in range(1, m + 1)]; X('python3', f'{H}/plavno.py', q, z, f'n={N}'); e = z

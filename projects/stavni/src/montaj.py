@@ -11,7 +11,7 @@ def fr(k, n):                                                    # папка к
         if len(os.listdir(o)) != n:
             [os.remove(f'{o}/{x}') for x in os.listdir(o)]
             for j, x in enumerate(sorted(x for x in os.listdir(src) if x.endswith('.png'))): X('ffmpeg', '-y', '-i', f'{src}/{x}', '-pix_fmt', 'rgb24', f'{i}/{j:05d}.png')
-            X(f'{RF}/rife-ncnn-vulkan', '-g', 0, '-i', i, '-o', o, '-m', f'{RF}/rife-v4.6', '-n', n, '-f', '%05d.png')
+            X(f'{RF}/rife-ncnn-vulkan', '-g', -1, '-j', '1:4:1', '-i', i, '-o', o, '-m', f'{RF}/rife-v4.6', '-n', n, '-f', '%05d.png')
         return o, n
     return d, m
 for k, (a, b) in S.items():
