@@ -8,7 +8,10 @@
 - **Лица (29.12):** готовые головы `$LIB/heads/*.blend`. `src/cut_head.py` — Blender Studio, `src/mpfb_people.py` — MPFB/MakeHuman, `src/cut_avatar.py` — 100Avatars (VRM), `src/cut_glb.py` — любая GLB; `src/get_faces.sh` скачивает и режет всё.
 - `people.CAST` = список (имя, None), после `spit()` и камеры вызвать `people.heads_on()` (сажает головы без повторов рядом). Планы `src/shots3.py`: `f_*` вертел, `u_*` в упор × anim/zveri/clay/emoji/real; пластилин — `clay_all()`.
 - **Мимика (29.12):** `src/face_keys.py <имя> <blend> <доля>` запекает позы родного рига в ключи формы (blink, wide, smile, sad, open, up/down/left/right); бабушке мимику даёт `cut_avatar.py` из аватара. Лист поз — см. `anim.Face`.
-- **Движение:** `src/anim.py hook|nozh --f 0-65:2 --w 540 --spp 12 --out <папка>` (24 к/с), время и звуки `src/anim_time.py`, сборка `src/proba.py` (RIFE + звук).
+- **Статус (29.12.2026):** ролик целиком «Вечная шаурма» 21,5 с, 8 планов, черновик 720p сдан — ждёт отзыва.
+- **Движение:** `src/anim.py <план> --f 0-65:2 --w 540 --spp 12 --out <папка>` (24 к/с). Планы hook, nozh — в `anim.py`; core, wrap, sauce, fused, bite, reveal — в `anim2.py`. Конец reveal = первый кадр hook (петля).
+- **Съёмка:** `src/ochered.sh "план:0-65+2 ..."` — по два процесса, под замком (два запуска сразу съедали память), готовые кадры пропускает; 45–60 с на кадр.
+- **Сборка:** `src/montaj.py` (`--sound` — только звук): RIFE для планов из `HALF` (`anim_time.py`), музыка, звуки `SPEC`, голос `vo/*.wav` (Kokoro: dima, sveta), титры → `render/shaurma-720.mp4`.
 ## Модели CC BY — в подпись к посту
 - jk2 7d95660645834760a0a638775e5fe4a7 Puffer Jacket — oluwaphemi · doner cb7d6cae048c4ba4b3d6bae84ab0f723 Food Döner Kebap — Bob
 - hat2 fd831b815fcd4b6894d840adf460fb18 Junior's Winter Hat — 321Blender · hat3 a62a526d8de74359a975a80572510d37 Gophers Winter Hat — djeustice (клубный логотип: в ролике заменить) · hat7 8120ab4c7d214d77ac34220c10397fa8 Hat Winter 2 — Kiril..Pronichev
