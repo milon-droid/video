@@ -57,7 +57,7 @@ def run(k, P, h, th=2.6, closed=True, bat=1.4, cren=True, z=None, seg=3.):      
         for j in range(m):
             q0, q1 = l * j / m, l * (j + 1) / m; hh = h((s0 + (q0 + q1) / 2) / tot) if callable(h) else h
             if hh < .1: continue
-            zz = -3. if z is None else z; bt = min(hh, 4); wb = bat * (1 - bt / 4); f = lambda q, o, zq: (a[0] + dx * q + nx * o, a[1] + dy * q + ny * o, zq); pr = [(th / 2 + bat, zz, zz), (th / 2 + wb, bt, bt), (th / 2, hh, hh), (-th / 2, hh, hh + th), (-th / 2, zz, 2 * hh + th)]
+            zz = -9. if z is None else z; bt = min(hh, 4); wb = bat * (1 - bt / 4); f = lambda q, o, zq: (a[0] + dx * q + nx * o, a[1] + dy * q + ny * o, zq); pr = [(th / 2 + bat, zz, zz), (th / 2 + wb, bt, bt), (th / 2, hh, hh), (-th / 2, hh, hh + th), (-th / 2, zz, 2 * hh + th)]
             for (o0, z0, v0), (o1, z1, v1), mt_ in zip(pr, pr[1:], ('wall', 'wall', 'top', 'wall')): k.q(mt_, [f(q0, o0, z0), f(q1, o0, z0), f(q1, o1, z1), f(q0, o1, z1)], [(s0 + q0, v0), (s0 + q1, v0), (s0 + q1, v1), (s0 + q0, v1)])
             for q, s_ in ((q0, -1), (q1, 1)): k.q('wall', [f(q, o, zq) for o, zq, _ in pr], [(o, zq) for o, zq, _ in pr])
         if cren:
@@ -70,7 +70,19 @@ def run(k, P, h, th=2.6, closed=True, bat=1.4, cren=True, z=None, seg=3.):      
 CR = [WH - .4]
 f2 = lambda a, dx, dy, nx, ny, q, o: (a[0] + dx * q + nx * o, a[1] + dy * q + ny * o)
 def tower(x, y, r, h, roof=False, win=False, z0=0):
+    k = MB(); [k.q('wall', [(x + q * math.cos(2 * pi * j / 28), y + q * math.sin(2 * pi * j / 28), z0 + z) for j, q, z in ((i, r + 1.7, -9), (i + 1, r + 1.7, -9), (i + 1, r + 1.6, -.45), (i, r + 1.6, -.45))], [(i * r * .23, -9), ((i + 1) * r * .23, -9), ((i + 1) * r * .23, -.5), (i * r * .23, -.5)]) for i in range(28)]; k.done()
     drum(x, y, r, h, roof, z0, win); V = [(x + r * 1.05 * math.cos(2 * pi * i / 24), y + r * 1.05 * math.sin(2 * pi * i / 24), z0 + h - .3) for i in range(24)]; mesh('disc', V, [tuple(range(24))], M('top'), False, uv=[(v[0] / 3, v[1] / 3) for v in V])
+def ring(k, P, h, th=3.):                                                          # волнистая стена одним куском: общие вершины, без щелей
+    n = len(P); N_ = []; S0 = [0]
+    for i in range(n): a, b = Vector(P[i - 1]), Vector(P[(i + 1) % n]); d = (b - a).normalized(); N_.append((d.y, -d.x)); S0.append(S0[-1] + math.dist(P[i], P[(i + 1) % n]))
+    for i in range(n):
+        j = (i + 1) % n; hh = h(i / n); R_ = lambda q: 1 - (th / math.hypot(P[q][0] - IC[0], P[q][1] - IC[1])); inn = lambda q, z: (IC[0] + (IRX - th + .6) / 17. * 17 * math.cos(2 * pi * q / n), IC[1] + (IRY - th + .6) * math.sin(2 * pi * q / n), z); o = lambda q, e, z: (P[q][0] + N_[q][0] * e, P[q][1] + N_[q][1] * e, z)
+        if hh < .1: continue
+        u0, u1 = S0[i], S0[i + 1]
+        for (e0, z0), (e1, z1) in (((.7, -9), (0, 4)), ((0, 4), (0, hh))):
+            if hh > 4 or z0 < 0: z1_ = min(z1, hh); k.q('wall', [o(i, e0, z0), o(j, e0, z0), o(j, e1, z1_), o(i, e1, z1_)], [(u0, z0), (u1, z0), (u1, z1_), (u0, z1_)])
+        k.q('top', [o(i, 0, hh), o(j, 0, hh), inn(j, hh), inn(i, hh)], [(u0, 0), (u1, 0), (u1, 3), (u0, 3)]); k.q('wall', [inn(j, -1), inn(i, -1), inn(i, hh), inn(j, hh)], [(u1, 0), (u0, 0), (u0, hh), (u1, hh)])
+        if hh > WH + 2.5 and i % 7 in (1, 3, 5): m = [(P[i][q] + P[j][q]) / 2 - N_[i][q] * .3 for q in (0, 1)]; k.box('wall', (*m, hh + .95), (1.05, .55, 1.9), math.atan2(P[j][1] - P[i][1], P[j][0] - P[i][0]))
 def scallop(n=17, br=2.1, a0=0, a1=2 * pi):                                        # волнистая стена: полукруглые выступы вплотную
     P = []
     for i in range(n):
@@ -89,13 +101,13 @@ def bridge(k, a, b, z, w=3.4, rail=True):
     for i in range(n): p = a.lerp(b, (i + .5) / n); k.box('wood', (p.x, p.y, z), (.40, w, .18), rz)
     for s in (-1, 1): p = (a + b) / 2; o = Vector((-math.sin(rz), math.cos(rz))) * s * w * .42; k.box('wood', (p.x + o.x, p.y + o.y, z - .3), (l, .3, .4), rz)
 def castle(q=1., front=True, city_=True):                                          # q — доля готовности 0..1
-    k = MB(); g = lambda d: (lambda t: WH * min(max(q * 1.5 - d - .10 * math.sin(t * 40) - .05 * math.sin(t * 90), 0) / .5, 1) if q < 1 else WH); run(k, OUT, g(.0)); run(k, MID, g(.25)); run(k, scallop(), lambda t: (WH + 3) * (min(max(q * 1.5 - .45, 0) / .5, 1)), 3.0, seg=9, bat=.9)
+    k = MB(); g = lambda d: (lambda t: WH * min(max(q * 1.5 - d - .10 * math.sin(t * 40) - .05 * math.sin(t * 90), 0) / .5, 1) if q < 1 else WH); run(k, OUT, g(.0)); run(k, MID, g(.25)); ring(k, scallop(), lambda t: (WH + 3) * (min(max(q * 1.5 - .45, 0) / .5, 1)))
     if q > .95:
         bridge(k, (0, -34.5), (0, -18), .2); bridge(k, (18.2, 18), (26, 18), .1); chapel(k)
         [hs(k, x, y, 0, w, d, h, rz, random.Random(int(x))) for x, y, w, d, h, rz in ((-10, -10, 8, 5, 4.5, .1), (22, 0, 7, 5, 4, 1.4), (6, 45, 8, 5, 4, .1), (-9, -52, 7, 5, 4, .1), (7, -46, 6, 4.5, 4, 1.5))]
     k.done()
     for i, (x, y, r) in enumerate(TO + TM): h = (WH + 4.5) * min(max(q * 1.5 - (.0 if i < 5 else .25), 0) / .5, 1); (front or i) and h > 2.5 and (tower(x, y, r, h, i in (5, 6, 8, 10) and q > .95, LIT[0] > 0) if h > 7 else stub(x, y, r, h))
     h = 24 * min(max(q * 1.5 - .5, 0), 1); h > 6 and keep(h)
-def stub(x, y, r, h): k = MB(); n = 24; [k.q('wall', [(x + r * math.cos(2 * pi * j / n), y + r * math.sin(2 * pi * j / n), z) for j, z in ((i, -3), (i + 1, -3), (i + 1, h), (i, h))], [(i * r * .26, -3), ((i + 1) * r * .26, -3), ((i + 1) * r * .26, h), (i * r * .26, h)]) for i in range(n)]; k.q('top', [(x + r * math.cos(2 * pi * i / n), y + r * math.sin(2 * pi * i / n), h) for i in range(n)], [(0, 0)] * n); k.done()
+def stub(x, y, r, h): k = MB(); n = 24; [k.q('wall', [(x + r * math.cos(2 * pi * j / n), y + r * math.sin(2 * pi * j / n), z) for j, z in ((i, -9), (i + 1, -9), (i + 1, h), (i, h))], [(i * r * .26, -3), ((i + 1) * r * .26, -3), ((i + 1) * r * .26, h), (i * r * .26, h)]) for i in range(n)]; k.q('top', [(x + r * math.cos(2 * pi * i / n), y + r * math.sin(2 * pi * i / n), h) for i in range(n)], [(0, 0)] * n); k.done()
 CH = (-25.5, -4)                                                                   # часовня у западной стены среднего двора
 def chapel(k): x, y = CH; hs(k, x + 5.5, y, 0, 11, 6.5, 8, 0.0, random.Random(1)); k.box('wall', (x + 5.5, y, 4), (11.3, 6.7, 8)); k.box('win' if LIT[0] else 'dark', (x - .3, y, 6.3), (.3, 1.3, 2.6))

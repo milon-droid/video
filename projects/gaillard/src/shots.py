@@ -78,7 +78,7 @@ def d1():                                                                       
     return step, .05
 @shot
 def d2():                                                                          # волнистая стена, камень отскакивает
-    day(az=-60, el=36); earth(0); castle(); b = stone_((0, 0, 0), (.9, .85, .8)); hit = .55; p1 = Vector((IC[0] + 19.4 * math.cos(-1.02), IC[1] + 24.2 * math.sin(-1.02), 6.5)); p0 = p1 + Vector((10, -17, 5)); D_ = [stone_((0, 0, -90), (.2 + .05 * i,) * 3, i, 'rub') for i in range(7)]
+    day(az=-48, el=56); earth(0); castle(); b = stone_((0, 0, 0), (.9, .85, .8)); hit = .55; p1 = Vector((IC[0] + 19.4 * math.cos(-1.02), IC[1] + 24.2 * math.sin(-1.02), 6.5)); p0 = p1 + Vector((10, -17, 5)); D_ = [stone_((0, 0, -90), (.2 + .05 * i,) * 3, i, 'rub') for i in range(7)]
     def step(t):
         q = (t - hit) * 5; b.location = p0.lerp(p1, min(max((t - .3) / (hit - .3), 0), 1)) + Vector((0, 0, 3 * math.sin(pi * min(max((t - .3) / (hit - .3), 0), 1)))) if q < 0 else p1 + Vector((8 * q, 1.5 * q, 2 * q - 9 * q * q)); b.rotation_euler = (t * 20, t * 14, 0)
         for i, o in enumerate(D_): o.location = p1 + Vector(((2 + i % 3) * q, -(1 + i % 4) * q, (3 + i % 2 * 2) * q - 9 * q * q)) if q > 0 else (0, 0, -90)
@@ -103,7 +103,7 @@ def s1():                                                                       
     day(.6); earth(150); castle(front=False); pt = Vector((0, -80, 0)); R = random.Random(5); T_ = group(lambda: tower(0, 0, 5.4, WH + 4.5)); T_.location = pt; F_ = [ball_((R.uniform(-5, 5), -86 + R.uniform(-1, 2), -5), (.7, .7, 1.1), 'fire') for _ in range(14)]; lamp((0, -87, -3), 3500, (1, .4, .1), 1); DB = [(stone_((0, 0, -90), (R.uniform(.7, 1.7),) * 3, i), R.uniform(-9, 9), R.uniform(-14, 2), R.uniform(2, 13), R.uniform(0, .12)) for i in range(110)]; army_ = crowd(3, 8, -9, -101, torch=99); lawn((20, -119), 2.1, 1800); DU = [dust_(R.uniform(3, 6)) for _ in range(16)]; dp = [(R.uniform(-12, 12), R.uniform(-94, -74)) for _ in DU]
     def step(t):
         k = min(max((t - .34) / .40, 0), 1); T_.location = pt + Vector((0, -2.5 * k, -17 * k ** 2.0)); T_.rotation_euler = (.42 * k ** 1.5, .10 * k, 0)
-        for o, x, y, z, d in DB: q = min(max((t - .40 - d) / .34, 0), 1); gz = Hz(x, -84 + y) + .5; o.location = (x * (.4 + .6 * q), -80 + y * q - 4 * q, max(z * (1 - q * q * 1.3) + gz * q, gz)) if q > 0 else (0, 0, -90); o.rotation_euler = (q * 5 + x, q * 4, y)
+        for o, x, y, z, d in DB: q = min(max((t - .50 - d) / .34, 0), 1); gz = Hz(x, -84 + y) + .5; o.location = (x * (.4 + .6 * q), -80 + y * q - 4 * q, max(z * (1 - q * q * 1.3) + gz * q, gz)) if q > 0 else (0, 0, -90); o.rotation_euler = (q * 5 + x, q * 4, y)
         for o, (x, y) in zip(DU, dp): q = max(t - .46, 0) * 2.2; o.location = (x * (1 + q * .5), y - 3 * q, -4 + 6 * q) if q > 0 else (0, 0, -190); o.scale = (2 + 5 * q ** .6,) * 3
         for i, o in enumerate(F_): o.scale = (.6 + .2 * math.sin(t * 60 + i * 2), .6, 1.0 + .5 * math.sin(t * 47 + i))
         s = .25 * math.exp(-max(t - .5, 0) * 8) * math.sin(t * 190) if t > .42 else 0; cam(add(mix((20, -119, 12), (17, -113, 10.5), ss(t)), (s * .4, 0, s)), (0, -82, 4.5 - 2 * k), 27)
