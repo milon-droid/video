@@ -1,6 +1,7 @@
 """Декорации: вертел spit(), гриль grill(), ларёк kiosk(), нож, рука, перья."""
 from lib import *
 from people import *
+import people
 import lib as L, numpy as np, bmesh
 def spit(p=None, tiers=(6, 8, 9, 10), gap=.79, spin=0, seed=0, skip=(), look=None, r0=.080):
     R = empty(p, rot=(0, 0, spin)); rnd = random.Random(seed); i = seed; z = 0; st = mm('steel', (.55, .55, .56), .22, 1)
@@ -9,8 +10,8 @@ def spit(p=None, tiers=(6, 8, 9, 10), gap=.79, spin=0, seed=0, skip=(), look=Non
         for a in range(n):
             i += 1; th = 2 * pi * (a + .5 * (t % 2)) / n + rnd.uniform(-.06, .06)
             if (t, a) in skip: continue
-            e = empty(R, (r * sin(th), -r * cos(th), z + rnd.uniform(-.03, .03)), (0, 0, th)); q = person(e, i, 'toon', look=look or (rnd.uniform(-.5, .5), rnd.uniform(-.25, .1)), turn=rnd.uniform(-.25, .25), tilt=rnd.uniform(-.02, .12)); q.rotation_euler = (.15 + rnd.uniform(-.04, .08), rnd.uniform(-.2, .2), 0)
-            q.children[1].location.y = -.13
+            e = empty(R, (r * sin(th), -r * cos(th), z + rnd.uniform(-.03, .03)), (0, 0, th)); q = people.person(e, i, 'toon', look=look or (rnd.uniform(-.5, .5), rnd.uniform(-.25, .1)), turn=rnd.uniform(-.25, .25), tilt=rnd.uniform(-.02, .12)); q.rotation_euler = (.15 + rnd.uniform(-.04, .08), rnd.uniform(-.2, .2), 0)
+            next(c for c in q.children if c.name[:6] != "jacket").location.y -= .10
         for k in range(3):                                   # сжатые куртки между ярусами
             c = CO[(i + k * 5) % len(CO)]; m = mm(f'puff{c}', c, .36, coat=.25); m.node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value = .25; bump(m, 14, .35, .03) if not m.get('b') else 0; m['b'] = 1
             o = me('torus', m, R, (rnd.uniform(-.03, .03), rnd.uniform(-.03, .03), z + gap * .80 + k * .085), (rnd.uniform(-.06, .06), rnd.uniform(-.06, .06), 0), major_radius=r + .03 + k * .01, minor_radius=.088, major_segments=96, minor_segments=20)

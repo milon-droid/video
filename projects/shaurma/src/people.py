@@ -1,3 +1,4 @@
+from mathutils import Vector
 """Человек в пуховике: person(p, i, kind). kind: 'real' | 'toon'. Лицо к -Y, низ куртки z=0, рост куртки .72."""
 from lib import *
 import lib as L
@@ -48,3 +49,29 @@ def person(p, i, kind='real', look=(0, 0), lid=None, tilt=0, turn=0, hk=None, co
     if key not in CH: CH[key] = recolor(glb(f'{LIB}/m/jk2.glb'), c, rnd.uniform(.28, .45))
     o = obj(CH[key], q, (0, 0, 0), (0, 0, 0), (.80, .98, .74)); o.name = 'jacket'; b = o.modifiers.new('puff', 'DISPLACE'); b.strength = .035; b.mid_level = 0
     s = 1.12 if kind == 'real' else 1.0; H = head(q, i, kind, rnd, look, lid); H.scale = (s,) * 3; H.location = (0, -.01, .60 if kind == 'real' else .67); H.rotation_euler = (tilt, rnd.uniform(-.1, .1), turn); hat(H, i, kind, hk); return q
+# --- готовые головы из библиотек (heads/*.blend): CAST = список (имя, шапка|None); STYLE = None | 'clay' | 'knit'
+CAST = []; STYLE = None; LH = {}
+def load_head(n):
+    if n in LH: return LH[n]
+    with bpy.data.libraries.load(f'{LIB}/heads/{n}.blend') as (s, d): d.collections = list(s.collections)
+    O = [o for o in d.collections[0].objects if o.type == 'MESH' and len(o.data.polygons)]; V = [o.matrix_world @ v.co for o in O for v in o.data.vertices]; lo = [min(v[k] for v in V) for k in range(3)]; hi = [max(v[k] for v in V) for k in range(3)]; LH[n] = (O, lo, hi)
+    if n in ('rex', 'snow'):                                 # снимок кожи не переехал в отдельный файл — своя кожа
+        m = bump(L.mat('sk_' + n, {'rex': (.72, .30, .17), 'snow': (.20, .085, .045)}[n], .42, sss=.2), 60, .08, .004); [o.data.materials.__setitem__(j, m) for o in O if 'head' in o.name or 'body' in o.name for j in range(len(o.data.materials))]
+    return LH[n]
+SZ = {}
+def lib_head(p, n, h=.46, turn=0, tilt=0):
+    O, lo, hi = load_head(n); s = h * SZ.get(n, 1) / (hi[2] - lo[2]); r = empty(p, (0, 0, 0), (tilt, 0, turn), s); f = pi if n.startswith('av_') else 0; m = empty(r, (0, 0, 0), (0, 0, f)); cx, cy = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2
+    for o in O: q = obj(o.data, m, (-cx, -cy, -lo[2])); q.name = o.name; q.data.polygons.foreach_set('use_smooth', [True] * len(q.data.polygons));
+    return r
+_old = person
+def person(p, i, kind='toon', **k):
+    if not CAST: print('ЛЕПНАЯ ГОЛОВА: автору не нравится, задай people.CAST (готовые лица)'); return _old(p, i, kind, **k)
+    k.pop('hk', 0); q = _old(p, i, 'toon', hk=5, **k); H = next(c for c in q.children if c.name[:6] != 'jacket'); QQ.append((q, H.rotation_euler[2], H.rotation_euler[0]))
+    for c in list(H.children_recursive) + [H]: bpy.data.objects.remove(c)
+    e = empty(q, (0, 0, .60)); e.name = 'neck'; return q
+QQ = []
+def heads_on():                                              # рассадить головы: ближние к камере — без повторов подряд
+    L.sc.view_layers[0].update(); c = L.sc.camera.matrix_world.translation if L.sc.camera else Vector((0, -4, 1.6)); QQ.sort(key=lambda x: (x[0].matrix_world.translation - c).length)
+    for j, (q, t, tl) in enumerate(QQ):
+        h = lib_head(next(o for o in q.children if o.name[:4] == 'neck'), CAST[j % len(CAST)][0], turn=t, tilt=tl); h.location.z = -.07 if CAST[j % len(CAST)][0][:3] == 'mh_' else 0
+    QQ.clear()

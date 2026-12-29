@@ -5,12 +5,18 @@
 - Кадр: `python3 src/go.py knife,core --w 540 --spp 16 --out <папка>` (30–70 с на кадр, 2 потока); лист проб: `src/sheet.sh "knife core" 270 8`.
 - Материалы не в git, папка `$LIB`: `m/*.glb` (`projects/manul/tools3d/find3d.py get <uid>`), `ph/` — `src/get_ph.py`, `hbm/` — download.blender.org/demo/asset-bundles/human-base-meshes v1.4.1.
 - Страница: `page/index.html` + `page/k/*.jpg`.
+- **Лица (29.12):** готовые головы `$LIB/heads/*.blend`. `src/cut_head.py` — Blender Studio, `src/mpfb_people.py` — MPFB/MakeHuman, `src/cut_avatar.py` — 100Avatars (VRM), `src/cut_glb.py` — любая GLB; `src/get_faces.sh` скачивает и режет всё.
+- `people.CAST` = список (имя, None), после `spit()` и камеры вызвать `people.heads_on()` (сажает головы без повторов рядом). Планы `src/shots3.py`: `f_*` вертел, `u_*` в упор × anim/zveri/clay/emoji/real; пластилин — `clay_all()`.
 ## Модели CC BY — в подпись к посту
 - jk2 7d95660645834760a0a638775e5fe4a7 Puffer Jacket — oluwaphemi · doner cb7d6cae048c4ba4b3d6bae84ab0f723 Food Döner Kebap — Bob
 - hat2 fd831b815fcd4b6894d840adf460fb18 Junior's Winter Hat — 321Blender · hat3 a62a526d8de74359a975a80572510d37 Gophers Winter Hat — djeustice (клубный логотип: в ролике заменить) · hat7 8120ab4c7d214d77ac34220c10397fa8 Hat Winter 2 — Kiril..Pronichev
+- Лица: персонажи Blender Studio (studio.blender.org/characters: Phil, Rex, Victoria, Ellie, Jay, Rain, Snow; CC BY 4.0) · Emoji 016, 062, 064 — HQ3DMOD (CC BY) · 100Avatars и MakeHuman — CC0
 ## Уроки
+- **Автор 29.12: «Ты плохо делаешь лица людей»** → лица не лепить, только готовые персонажи из библиотек.
+- Волосы Blender Studio в рендере выключены (частицы без скриптов не работают) → брать коллекцию `*.hair.mesh`. У 100Avatars голову резать по весам костей, лицо к +Y.
+- Модификаторы на 60 копиях съели память → деформацию запекать один раз в общий меш.
 - `primitive_cube` = 2 м, плоскости с box-проекцией запекать поворот, иначе полосы. Рукав-варежка торцом к камере — «пончик», руки заводить сбоку.
 - Мультяшная голова смешнее реалистичной: спокойное лицо видно сразу.
 - YouTube 29.12 отвечает 403 → рефы с Dailymotion (`api.dailymotion.com/videos?search=`).
 ## Статус
-- Раскадровки (3) и 13 черновых кадров на странице; ждём выбор автора. Анимации, звука, голоса ещё нет.
+- 29.12: 5 вариантов лиц (10 кадров) на странице вместе с 3 раскадровками; ждём выбор лиц и раскадровки. Старые 13 кадров — со старыми лицами, переснять. Анимации, звука, голоса ещё нет.
