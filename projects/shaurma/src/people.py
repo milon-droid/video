@@ -84,5 +84,5 @@ QQ = []
 def heads_on():                                              # рассадить головы: ближние к камере — без повторов подряд
     L.sc.view_layers[0].update(); c = L.sc.camera.matrix_world.translation if L.sc.camera else Vector((0, -4, 1.6)); QQ.sort(key=lambda x: (x[0].matrix_world.translation - c).length)
     for j, (q, t, tl) in enumerate(QQ):
-        h = lib_head(next(o for o in q.children if o.name[:4] == 'neck'), CAST[j % len(CAST)][0], turn=t, tilt=tl); h.location.z = -.07 if CAST[j % len(CAST)][0][:3] == 'mh_' else -.10 if CAST[j % len(CAST)][0] == 'rex' and SZ else 0          # у рекса рваный край шеи: прячем в воротник
+        ea = q.name[:5] == 'eater'; h = lib_head(next(o for o in q.children if o.name[:4] == 'neck'), 'phil' if ea else CAST[j % len(CAST)][0], turn=0 if ea else t, tilt=0 if ea else tl); h.location.z = -.07 if CAST[j % len(CAST)][0][:3] == 'mh_' else -.10 if CAST[j % len(CAST)][0] == 'rex' and SZ else 0          # у рекса рваный край шеи: прячем в воротник
     QQ.clear()

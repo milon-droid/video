@@ -10,6 +10,7 @@ def light(k=1):                                              # как в Sprite 
     L.sc.world.node_tree.nodes['Background'].inputs[0].default_value = (.020, .026, .045, 1)
     area((-2.6, -2.2, 3.4), (.1, -.5, 1.45), 210 * k, .55, (1, .76, .48)); area((2.3, -.55, 2.9), (0, -.7, 1.4), 150 * k, .6, (.34, .55, 1)); area((1.2, -3.6, -.1), (0, -.6, 1.4), 9 * k, 1.8, (1, .55, .35)); area((-.6, -4.2, 2.2), (0, -.6, 1.4), 20 * k, 2.2, (.75, .82, 1))
     area((-1.9, .2, 1.2), (0, -.6, 1.3), 60 * k, .8, (1, .32, .08), 2.4)      # жар горелок лижет левый бок
+EXTRA = [None]
 class Face:
     """Мимика одной головы: key(имя, величина). Меши свои, чтобы лица жили порознь."""
     def __init__(s, neck, i):
@@ -24,8 +25,8 @@ class Face:
     def gaze(s, target, amp=1.):                             # взгляд на точку мира, глаза поворачиваются в своих осях
         d = s.n.matrix_world.inverted() @ Vector(target) - Vector((0, 0, .3)); y = max(-1, min(1, math.atan2(d.x, -d.y) / .75)) * amp; p = max(-1, min(1, math.atan2(d.z, math.hypot(d.x, d.y)) / .6)) * amp
         s.key('left', max(0, y)); s.key('right', max(0, -y)); s.key('up', max(0, p)); s.key('down', max(0, -p)); return y, p
-def setup(cam, cast=None):
-    people.CAST[:] = cast or AN; people.LH.clear(); world(); kiosk(); grill(); people.SZ.update({k: 1.30 for k in ('phil', 'victoria', 'ellie', 'av_Eugenia', 'snow', 'rain', 'jay')}); people.SZ['rex'] = 1.5; people.SZ['victoria'] = 1.45; R, _ = spit(spin=.1, gap=.68, tiers=(7, 9, 9, 10)); cam(); people.heads_on(); light(); L.sc.view_layers[0].update()
+def setup(cam, cast=None, hole=None):
+    people.CAST[:] = cast or AN; people.LH.clear(); world(); kiosk(); grill(); people.SZ.update({k: 1.30 for k in ('phil', 'victoria', 'ellie', 'av_Eugenia', 'snow', 'rain', 'jay')}); people.SZ['rex'] = 1.5; people.SZ['victoria'] = 1.45; R, _ = spit(spin=.1, gap=.68, tiers=(7, 9, 9, 10), skip=((2, 3), (2, 4), (2, 5), (3, 4)) if hole is not None else ()); EXTRA[0] = EXTRA[0](R) if hole is not None else None; cam(); people.heads_on(); light(); L.sc.view_layers[0].update()
     F = [Face(o, i) for i, o in enumerate([o for o in R.children_recursive if o.name[:4] == 'neck'])]; J = [(o, o.rotation_euler.copy(), o.scale.copy()) for e in R.children for o in e.children if e.name[:1] == 'e' and o.type == 'EMPTY']; return R, F, J
 def crowd(F, J, t, wob=1.):                                  # все дышат и трясутся вместе с вертелом
     for i, (o, r, s) in enumerate(J):
@@ -33,10 +34,14 @@ def crowd(F, J, t, wob=1.):                                  # все дышат
     for f in F:
         a = f.i * 2.1; f.clear(); f.n.rotation_euler = (f.r0[0] + math.sin(t * 9 + a - .9) * .045 * wob, f.r0[1] + math.sin(t * 7.3 + a - .8) * .06 * wob, f.r0[2]); f.key('blink', bell((a * .37) % 2.2 + .25, .11, t % 2.6))
 class Hook:
-    def __init__(s):
-        s.R, s.F, s.J = setup(lambda: L.camera((0, -3.75, 1.62), (0, 0, 1.52), 50, 4.5, 2.8), [(x, None) for x in ('phil', 'ellie', 'phil', 'victoria', 'av_Eugenia', 'rex', 'snow', 'jay', 'snow', 'ellie', 'victoria', 'phil', 'av_Eugenia', 'snow', 'ellie', 'victoria', 'phil', 'jay')]); people.SZ['rex'] = 1.5; s.c = L.sc.camera; s.c0 = s.c.location.copy()
-    def at(s, t):
-        s.R.rotation_euler[2] = .30 - t * .46 + .02 * math.sin(t * 9); s.c.location = s.c0 + Vector((math.sin(t * 1.1) * .03, .22 * sm(0, 2.75, t), .02 * math.sin(t * 1.7))); crowd(s.F, s.J, t); L.sc.view_layers[0].update()
+    def __init__(s, slot=False):
+        if slot:
+            from anim2 import phil_eater
+            def mk(R): a = 2 * pi * 4 / 9; e = empty(R, (.92 * sin(a), -.92 * cos(a), 1.22), (.05, 0, a), 1.28); s.eat = phil_eater(e)[0]; s.ang = -a; return e
+            EXTRA[0] = mk
+        s.R, s.F, s.J = setup(lambda: L.camera((0, -3.75, 1.62), (0, 0, 1.52), 50, 4.5, 2.8), [(x, None) for x in ('phil', 'ellie', 'phil', 'victoria', 'av_Eugenia', 'rex', 'snow', 'jay', 'snow', 'ellie', 'victoria', 'phil', 'av_Eugenia', 'snow', 'ellie', 'victoria', 'phil', 'jay')], 4 if slot else None); people.SZ['rex'] = 1.5; s.c = L.sc.camera; s.c0 = s.c.location.copy()
+    def at(s, t, t0=0):                                      # t0 < 0 — конец ролика: то же качание, чтобы стык был незаметен
+        s.R.rotation_euler[2] = .30 - t * .46 + .02 * math.sin(t * 9); s.c.location = s.c0 + Vector((math.sin(t * 1.1) * .03, .22 * sm(0, 2.75, t), .02 * math.sin(t * 1.7))); crowd(s.F, s.J, t + t0); L.sc.view_layers[0].update()
         for f in s.F:                                        # заметил зрителя -> посмотрел -> отвернулся; рот живёт у каждого по-своему
             on = bell((f.i * .61) % 1.9 + .55, .55, t); tg = s.c.location if on > .02 else s.c.location; f.gaze(tg, on); f.key('smile', on * (.9 if f.i % 3 == 0 else .15)); f.key('wide', on * (1 if f.i % 3 == 1 else .2)); f.key('sad', (1 - on) * (.5 if f.i % 4 == 2 else 0)); f.n.rotation_euler[2] = f.r0[2] * (1 - on * .6)
 class Nozh:                                                  # лезвие проходит у самого носа рыжего: косится, моргает, улыбается
@@ -65,7 +70,7 @@ class Nozh:                                                  # лезвие пр
             if q < 0: e.location = (0, 0, -9); continue
             d = (1 - math.exp(-2.6 * q)) / 2.6; e.location = Vector((p.x, p.y, s.kz(t0) - .05)) + v * d * 1.6 + Vector((.05 * math.sin(q * 5 + w), 0, -.22 * q * q / (1 + q))); e.rotation_euler = (r[0] + w * q, r[1] + w * .6 * q, r[2])
 if __name__ == '__main__':
-    a = argparse.ArgumentParser(); a.add_argument('n'); a.add_argument('--f', default='0-999'); a.add_argument('--w', type=int, default=540); a.add_argument('--spp', type=int, default=12); a.add_argument('--th', type=int, default=2); a.add_argument('--out', default=L.LIB + '/an'); a = a.parse_args(); os.makedirs(a.out, exist_ok=True); X = dict(hook=Hook, nozh=Nozh)[a.n](); N = int(DUR[a.n] * FPS)
+    a = argparse.ArgumentParser(); a.add_argument('n'); a.add_argument('--f', default='0-999'); a.add_argument('--w', type=int, default=540); a.add_argument('--spp', type=int, default=12); a.add_argument('--th', type=int, default=2); a.add_argument('--out', default=L.LIB + '/an'); a = a.parse_args(); os.makedirs(a.out, exist_ok=True); sys.modules['anim'] = sys.modules['__main__']; import anim2 as Z; X = dict(hook=Hook, nozh=Nozh, core=Z.Core, wrap=Z.Wrap, sauce=Z.Sauce, fused=Z.Fused, bite=Z.Bite, reveal=Z.Reveal)[a.n](); N = int(DUR[a.n] * FPS)
     L.sc.render.use_persistent_data = True
     if ',' in a.f: fr = [int(x) for x in a.f.split(',')]
     else: r, st = (a.f.split(':') + ['1'])[:2]; b = [int(x) for x in r.split('-')]; fr = range(b[0], min(b[-1] + 1, N), int(st))

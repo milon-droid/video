@@ -1,5 +1,5 @@
 """Время планов и звуки пробы (без Blender)."""
-FPS = 24; DUR = dict(hook=2.75, nozh=3.25)
+FPS = 24; DUR = dict(hook=2.75, nozh=3.25, core=2.75, wrap=2.0, sauce=2.5, fused=2.5, bite=2.25, reveal=3.5)
 def SPEC(put, N):
     for i in range(7): put('oc-CLOTHMvmt_ClothingMovement_OS_0%d' % (i % 4 + 1), i * .40, .20, .80 + .05 * (i % 3), (-.5, .4, 0)[i % 3])       # болонья трётся
     for i, t in enumerate((.30, 1.35, 2.2)): put('transform-stretch', t, .16, .62 + .1 * i, (.4, -.4, .1)[i])                    # скрип куртки на вертеле
