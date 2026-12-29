@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Қызыл қағаз: интро и интерфейс на выбор</title>
-<meta name="claude:search" content="Страница выбора для канала «Қызыл қағаз»: пять интро с названием и три стиля графики (счёт, таблица, цифра игрока), каждый отдельным клипом. Автор смотрит клипы, отмечает интро и стиль и копирует ответ. Белый фон, бирюзовая шапка, красные акценты.">
+<title>Қызыл қағаз: пять разных интерфейсов</title>
+<meta name="claude:search" content="Страница выбора для канала «Қызыл қағаз»: пять разных макетов графики (эфирная плашка, экран пополам, журнал, футболки, данные картинкой), в каждом счёт, таблица и цифра игрока отдельными клипами. Автор выбирает макет и копирует ответ.">
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@800;900&family=Fira+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#071a1e);--ink:light-dark(#0c1b22,#eaf6f8);--mut:light-dark(#44606a,#a5c3ca);--line:light-dark(#cfdfe3,#24444c);--kz:#00808f;--re:#d00027;--tint:light-dark(#e9f6f8,#0d2a30)}
@@ -40,36 +40,32 @@ li i{width:36px;height:52px;border-radius:4px;transform:rotate(-6deg);box-shadow
 .three{grid-template-columns:minmax(0,1fr)}}
 .pick{width:100%}dl{margin:18px 0 22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px}dt{font:900 22px/1.2 "Fira Sans Extra Condensed",Impact,sans-serif;font-variant-numeric:tabular-nums}dd{margin:0}
 </style></head><body>
-<header><h1>Қызыл қағаз: интро и интерфейс на выбор</h1><p>Каждый вариант отдельным роликом. Нажми на ролик, чтобы включить звук.</p></header>
+<header><h1>Қызыл қағаз: пять разных интерфейсов</h1><p>Каждый вариант отдельным роликом. Нажми на ролик, чтобы включить звук.</p></header>
 <main>
-<h2>Интро, 5 вариантов</h2><p>Каждое длится полторы секунды. Выбери одно.</p>
-<section class="cuts six" id="in"></section>
-<h2>Интерфейс, 3 стиля</h2><p>В каждом стиле три экрана: счёт с голом, таблица, цифра игрока. На телефоне листай вбок. Выбери один стиль.</p>
+<h2>Интерфейс, 5 разных макетов</h2><p>Теперь отличается не цвет, а устройство кадра. В каждом счёт с голом, таблица и цифра игрока. На телефоне листай вбок.</p>
 <div id="ui"></div>
+<h2>Интро: выбрано</h2><p>«Чистый шрифт» пойдёт в ролик.</p>
+<section class="cuts tri"><article><video src="v/in4.mp4" poster="p/in4.jpg" muted playsinline preload="metadata" data-c="1" aria-label="Интро «Чистый шрифт»"></video></article></section>
 <h2>Ролик «Итоги 2026», версия 4</h2><p>Для сравнения: сейчас в нём прежняя графика и прежняя заставка.</p>
 <section class="cuts tri"><article><video src="v/Y5.mp4" poster="p/Y5v4.jpg" controls playsinline preload="metadata" aria-label="Итоги 2026, версия 4"></video></article></section>
 </main>
 <div id="bar"><span id="cnt">Ничего не выбрано</span><button id="copy">Скопировать ответ</button><textarea id="out" rows="2" readonly aria-label="Текст ответа"></textarea></div>
 <script>{
-const I=[['in1','1. Наше лого','Рука достаёт карточку. «Қызыл» стоит за руками, «қағаз» перед ними.'],
-['in2','2. Судья','Судья финала ЧМ-2026 поднимает настоящую красную карточку перед названием.'],
-['in3','3. Карточка-окно','В карточке мелькают шесть кадров года, потом она краснеет и заполняет экран.'],
-['in4','4. Чистый шрифт','Ряды названия едут навстречу друг другу, две строки загораются.'],
-['in5','5. Стоп-кадр','Видео замирает, фон краснеет, название встаёт за игроком. Подойдёт любой кадр ролика.']];
-const U=[['1','Стиль 1. Цвет клуба','Весь экран в цвете команды, крупный герб уходит за край.'],
-['2','Стиль 2. Живой кадр','Видео остаётся и размывается, красная цифра встаёт за игроком.'],
-['3','Стиль 3. Тёмный','Чёрный фон и свет в цвете клуба, ближе всего к НХЛ.']];
-const $=i=>document.getElementById(i),A={in:'',ui:''};
+const U=[['v1','1. Эфир','Видео открыто полностью. Вся графика в одной компактной плашке, как на трансляции АПЛ. При голе она заливается цветом клуба.'],
+['v2','2. Экран пополам','Команды делят весь кадр. Гол сдвигает границу, а в таблице больше места у того, у кого больше очков.'],
+['v3','3. Журнал','Светлая страница, чёрно-белый герой, крупный набор и один красный цвет.'],
+['v4','4. Футболки','Счёт и очки живут на игровой форме, как номера игроков.'],
+['v5','5. Данные картинкой','Путь мяча до ворот, гонка столбиков, 73 мяча вместо цифры 73. Родственник сцены «115».']];
+const $=i=>document.getElementById(i),A={ui:''};
 const V=(v,h)=>`<video src="v/${v}.mp4" poster="p/${v}.jpg" muted playsinline preload="metadata" data-c="1" aria-label="${h}"></video>`;
 const B=(g,h)=>`<button class="pick" data-g="${g}" data-h="${h}" aria-pressed="false">Беру</button>`;
-$('in').innerHTML=I.map(([v,h,t])=>`<article>${V(v,h)}<h3>${h}</h3><p>${t}</p>${B('in',h)}</article>`).join('');
 $('ui').innerHTML=U.map(([n,h,t])=>`<h3 style="margin-top:30px;font-size:1.3rem">${h}</h3><p>${t}</p><section class="cuts tri" style="margin-top:12px">${[['s','Счёт'],['t','Таблица'],['n','Цифра']].map(([k,l])=>`<article>${V(k+n,h+': '+l)}<p style="margin-top:6px">${l}</p></article>`).join('')}</section><div style="max-width:320px;margin-top:12px">${B('ui',h)}</div>`).join('');
-const text=()=>'Интро: '+(A.in||'не выбрал')+'. Интерфейс: '+(A.ui||'не выбрал');
+const text=()=>'Интерфейс: '+(A.ui||'не выбрал');
 const L=[...document.querySelectorAll('video[data-c]')],on=new Set();
 L.forEach(v=>{v.style.cursor='pointer';v.addEventListener('ended',()=>setTimeout(()=>{if(on.has(v)){v.currentTime=0;v.play().catch(()=>{})}},900));
 v.addEventListener('click',()=>{const m=v.muted;L.forEach(x=>x.muted=true);v.muted=!m;v.currentTime=0;v.play().catch(()=>{})})});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-if(b.dataset.h){const g=b.dataset.g,h=b.dataset.h;A[g]=A[g]===h?'':h;document.querySelectorAll(`[data-g=${g}]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.h===A[g]));$('cnt').textContent=[A.in,A.ui].filter(Boolean).join(' + ')||'Ничего не выбрано';$('out').value=text()}
+if(b.dataset.h){const g=b.dataset.g,h=b.dataset.h;A[g]=A[g]===h?'':h;document.querySelectorAll(`[data-g=${g}]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.h===A[g]));$('cnt').textContent=A.ui||'Ничего не выбрано';$('out').value=text()}
 if(b.id==='copy')navigator.clipboard.writeText(text()).then(()=>b.textContent='Скопировано',()=>{$('out').value=text();$('out').style.display='block';$('out').select()})});
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const io=new IntersectionObserver(E=>E.forEach(x=>{const v=x.target;if(x.isIntersecting){on.add(v);v.play().catch(()=>{})}else{on.delete(v);v.pause()}}),{threshold:.4});L.forEach(v=>io.observe(v))}
 }</script></body></html>
