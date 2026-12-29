@@ -1,0 +1,89 @@
+{
+ "roles": {
+  "vphilA": {
+   "instruct": "Young Russian man around 25, bright slightly high voice, comedic, panicking but pretending everything is fine, fast, breathless, nervous smile in the voice.",
+   "ref": "Да всё, всё, я уже еду! Честно, пять минут, ну десять максимум!"
+  },
+  "vphilB": {
+   "instruct": "Chubby Russian guy around 30, husky sleepy warm voice, lazy charming liar, comedic, overly confident tone, expressive cartoon acting.",
+   "ref": "Да всё, всё, я уже еду! Честно, пять минут, ну десять максимум!"
+  }
+ },
+ "lines": [
+  {
+   "id": "01r",
+   "role": "vphilB",
+   "text": "Ты где?"
+  },
+  {
+   "id": "01p",
+   "role": "vphilA",
+   "text": "Уж+е выехал!"
+  },
+  {
+   "id": "02r",
+   "role": "vphilB",
+   "text": "Что это было?"
+  },
+  {
+   "id": "02p",
+   "role": "vphilA",
+   "text": "Лежачий полицейский!"
+  },
+  {
+   "id": "03r",
+   "role": "vphilB",
+   "text": "А что жужжит?"
+  },
+  {
+   "id": "03p",
+   "role": "vphilA",
+   "text": "Электромоб+иль!"
+  },
+  {
+   "id": "04r",
+   "role": "vphilB",
+   "text": "У тебя там дождь?"
+  },
+  {
+   "id": "04p",
+   "role": "vphilA",
+   "text": "Ливень! Дв+орники не справляются!"
+  },
+  {
+   "id": "05r",
+   "role": "vphilB",
+   "text": "Странно. А у меня солнце."
+  },
+  {
+   "id": "05p",
+   "role": "vphilA",
+   "text": "Местами."
+  },
+  {
+   "id": "06p",
+   "role": "vphilA",
+   "text": "Через двести метров развернитесь."
+  },
+  {
+   "id": "06r",
+   "role": "vphilB",
+   "text": "Я на месте. Жду."
+  },
+  {
+   "id": "07p",
+   "role": "vphilA",
+   "text": "Всё, паркуюсь!"
+  },
+  {
+   "id": "07r",
+   "role": "vphilB",
+   "text": "Долго паркуешься."
+  },
+  {
+   "id": "08p",
+   "role": "vphilA",
+   "text": "Абонент временно недоступен."
+  }
+ ]
+}

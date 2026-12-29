@@ -1,5 +1,5 @@
 """Кадры v3: python3 kadr3.py <кадр> [ширина spp потоки папка]. Наборы: спальня, ванная, прихожая, квартира сверху."""
-import sys, room; from room import *; import numpy as np
+import sys, room; from room import *; import numpy as np; from detali import pena, veshi, tapok
 A = os.path.dirname(os.path.abspath(__file__)) + '/../assets/'
 def cam(p, t, l, f=2.8, d=None, roll=0): return L.camera(p, t, l, f, (Vector(d) - Vector(p)).length if d is not None else None, roll)
 def korob(w, h, d, r, m, p=None, n=8):                             # скруглённая плита (корпус телефона) в плоскости XZ, лицом к -Y
@@ -40,6 +40,7 @@ def spalnya(blinds=.5, on=1, a=0, hall=0):
     room.odeyalo = lambda *q, **k: None; P0 = room.podushka; room.podushka = lambda p, loc, *q: None if loc[0] < -.9 else P0(p, loc, *q); 
     try: komnata(a, hall, blinds=blinds, on=on)
     finally: room.podushka = P0
+    veshi(on)
     bpy.context.view_layer.update()
 GOL = dict(loc=(.46, -.50, .795), rot=(0, -pi / 2, 0)); GB = Vector((.0376, -.0988))      # GB — зелёная кнопка на экране
 def spit(name='son', od=1):
@@ -86,12 +87,8 @@ def vanna():
     wd = tex('white_planks_clean', .9, (.62, .34, .18), .5); me('cube', wd, None, (-.75, 1.38, 1.42), s=(.95, .22, .035), bev=.006); r = random.Random(2); B = [(.85, .25, .15), (.95, .75, .2), (.2, .55, .5), (.9, .85, .8), (.35, .25, .6)]
     for i in range(6): h = r.uniform(.12, .24); x = -1.14 + i * .135; m = mat('fl', B[i % 5], .25, coat=.6); me('cylinder', m, None, (x, 1.36, 1.44 + h / 2), radius=.036, depth=h, bev=.012); me('cylinder', mat('kr', (.95, .93, .9), .4), None, (x, 1.36, 1.45 + h + .012), radius=.018, depth=.03, bev=.004)
     ph('rubber_duck_toy', .15, (-.36, 1.34, 1.44), -.5); ph('potted_plant_02', .42, (-1.15, 1.2, 0)); tw = tex('waffle_pique_cotton', 2.5, (.20, .50, .62), .9); me('cube', tw, None, (.12, 1.44, 1.12), s=(.42, .05, .62), bev=.02); me('cylinder', mat('hr', (.8, .8, .82), .15, 1), None, (.12, 1.42, 1.44), (0, pi / 2, 0), radius=.012, depth=.56)
-def pena(W, rt, O): # пена у рта: гроздь пузырей, только снаружи
-    m = mat('pena', (.96, .98, 1), .35, sss=.5); r = random.Random(8); C = rt + Vector((-.02, -.145, .012))
-    for i in range(70): a = r.uniform(0, 2 * pi); k = r.random() ** .6; q = C + Vector((.115 * k * cos(a), .035 * k * k + r.uniform(-.012, .01), .055 * k * sin(a) - .012)); me('uv_sphere', m, None, W(q), s=(r.uniform(.010, .024),) * 3, segments=20, ring_count=12)
-    for i in range(7): me('uv_sphere', m, None, W(C + Vector((-.03 + r.uniform(-.02, .02), .02, -.07 - i * .022))), s=(.018 - i * .0012,) * 3, segments=20, ring_count=12)
 def v1():                                                           # щётка: вид «из зеркала»
-    vanna(); g = geroi('shchetka', (0, 0, 0), (0, 0, .10)); e, pt, W, rt, O = g; ruka_tel(e, pt, 'L', scr='razgovor'); pena(W, rt, O); R = W(rt + Vector((-.03, -.15, .0))); h = W(Vector(pt['handR']) + Vector((.085, -.012, .055))); q = (R - h).normalized(); m = mat('shch', (.10, .55, .62), .3, coat=.6); tube([h - q * .13, h, h + (R - h) * .55], .021, m, taper=lambda t: 1.15 - .25 * t); tube([h + (R - h) * .5, R], .009, mat('shb', (.95, .95, .95), .3), taper=lambda t: 1)
+    vanna(); g = geroi('shchetka', (0, 0, 0), (0, 0, .10)); e, pt, W, rt, O = g; ruka_tel(e, pt, 'L', scr='razgovor'); pena(W, rt, next(o for o in O if '_head' in o.name)); R = W(rt + Vector((-.03, -.15, .0))); h = W(Vector(pt['handR']) + Vector((.085, -.012, .055))); q = (R - h).normalized(); m = mat('shch', (.10, .55, .62), .3, coat=.6); tube([h - q * .13, h, h + (R - h) * .55], .021, m, taper=lambda t: 1.15 - .25 * t); tube([h + (R - h) * .5, R], .009, mat('shb', (.95, .95, .95), .3), taper=lambda t: 1)
     H = W((0, -.1, 1.2)); area(H + Vector((-.9, -1.0, .7)), H, 34, .6, (1, .80, .60)); area(H + Vector((1.0, -.3, .4)), H, 20, .4, (.4, .75, 1)); area((0, 1.0, 2.4), (0, 1.4, 1), 26, .8, (1, .85, .65))
     cam(H + Vector((-.05, -1.55, .03)), H + Vector((.0, 0, -.06)), 50, 2.4, H + Vector((0, -.12, 0)))
 def shapka(W): # шапочка для душа
@@ -124,7 +121,7 @@ def stakany(e, pt): # картонная подставка с двумя ста
 def rexk(loc, rz): e, pt, W, rt, O = g = geroi('kofe', loc, (0, 0, rz), 1.12); sk = kozha; ruka_tel(e, pt, 'R', scr='razgovor', col=(.3, .32, .36)); stakany(e, pt); return g
 def pod_svet(k=1.): area((0, 2.6, 2.55), (0, 2.4, 0), 60 * k, .9, (.95, 1, .92)); area((-1.1, 2.1, 2.2), (0, 2.2, 1.3), 45 * k, .5, (1, .86, .62))
 def d1():                                                           # «паркуюсь»: гордый, рука на ручке двери
-    prihozh(0); fon(); e, pt, W, rt, O = geroi('gotov', (-.76, .42, 0), (0, 0, pi)); ruka_tel(e, pt, 'L', scr='razgovor'); H = W((0, -.1, 1.2)); area(H + Vector((1.0, .5, .7)), H, 34, .5, (1, .78, .52)); area(H + Vector((.9, -.9, .7)), H, 26, .5, (.42, .62, 1)); cam((.62, 1.02, 1.05), (-.60, .52, 1.10), 24, 3.2, H)
+    prihozh(0); fon(); e, pt, W, rt, O = geroi('gotov', (-.48, .42, 0), (0, 0, pi)); ruka_tel(e, pt, 'R', scr='razgovor'); H = W((0, -.1, 1.2)); area(H + Vector((1.0, .5, .7)), H, 34, .5, (1, .78, .52)); area(H + Vector((.9, -.9, .7)), H, 26, .5, (.42, .62, 1)); cam((.62, 1.02, 1.05), (-.60, .52, 1.10), 24, 3.2, H)
     for y, z, w, h, k in ((-.75, 1.62, .42, .52, 2), (-.20, 1.42, .34, .34, 1), (1.00, 1.60, .20, .28, 0)): me('cube', mat('rm', (.90, .84, .72), .5), None, (-1.69, y, z), s=(.03, w + .06, h + .06), bev=.006); q = me('plane', pic(A + f'foto{k}.png', .05), None, (-1.672, y, z), (pi / 2, 0, pi / 2), (w / 2, h / 2, 1))
     P = [(-1.66, -1.4 + i * .1, 2.12 - .09 * abs(sin(i * .42))) for i in range(27)]; tube(P, .004, mat('pr', (.03, .06, .03), .6)); [me('uv_sphere', mat('og', ((1, .45, .10), (1, .30, .05), (.15, .9, .35), (.25, .45, 1))[i % 4], .4, emit=18), None, Vector(p) + Vector((.012, 0, -.02)), s=(.014, .014, .02), segments=12, ring_count=8) for i, p in enumerate(P) if i % 2 == 0]
 def fon():                                                          # задняя стена прихожей
