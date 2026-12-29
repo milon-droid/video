@@ -97,7 +97,7 @@ def mouth(H, s=1., open_=1.):                                 # открытый
         for i in range(-3, 4): me('cube', mm('tooth', (.85, .80, .66), .2, coat=.5), H, c + Vector((i * .0135, .004 + abs(i) ** 2 * .0035, z * (1 - abs(i) * .09))), s=(.013, .010, .020), bev=.003)
     me('uv_sphere', mm('tongue', (.55, .10, .10), .3, coat=.4), H, c + Vector((0, .03, -.030)), s=(.034, .05, .014))
 def eater(p=None, open_=1.15, look=(0, -.5), seed=3):            # великан: синий пуховик, красная шапка, шаурма у рта
-    q = person(p, 7, 'toon', look=look, lid=.75, hk=1, col=(.02, .10, .42)); H = next(c for c in q.children if c.name != 'jacket'); mouth(H, 1.2, open_); H.rotation_euler = (-.16, 0, .06); r = empty(q, (.03, -.575, .475), (-.86, .0, .1), .135); lettuce(r, 2.2, .66); roll(r, seed=seed)
+    q = person(p, 7, 'toon', look=look, lid=.75, hk=1, col=(.02, .10, .42)); H = next(c for c in q.children if c.name[:6] != 'jacket'); mouth(H, 1.2, open_); H.rotation_euler = (-.16, 0, .06); r = empty(q, (.03, -.575, .475), (-.86, .0, .1), .135); lettuce(r, 2.2, .66); roll(r, seed=seed)
     for x in (-1, 1): h = empty(q, (.03 + x * .115, -.565, .52), (1.15, 0, x * .75), .40); mitt(h, (.02, .10, .42), .85)
     return q
 def shot_bite(): world(); kiosk(); grill(); eater(); feathers(26, (.03, -.46, .80), (.16, .06, .08), (.02, .045)); area((-1, -2, 1.6), (0, 0, .7), 40, .7, (.9, .95, 1)); L.camera((-.42, -1.75, .98), (.02, -.15, .70), 45, 5, 1.45)
