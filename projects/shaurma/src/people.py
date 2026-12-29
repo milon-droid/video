@@ -55,6 +55,17 @@ def load_head(n):
     if n in LH: return LH[n]
     with bpy.data.libraries.load(f'{LIB}/heads/{n}.blend') as (s, d): d.collections = list(s.collections)
     O = [o for o in d.collections[0].objects if o.type == 'MESH' and len(o.data.polygons)]; V = [o.matrix_world @ v.co for o in O for v in o.data.vertices]; lo = [min(v[k] for v in V) for k in range(3)]; hi = [max(v[k] for v in V) for k in range(3)]; LH[n] = (O, lo, hi)
+    if n == 'rex':                                           # широкий рваный раструб шеи -> узкая шея под воротник
+        import bmesh
+        for o in O:
+            if 'head' not in o.name and 'body' not in o.name: continue
+            b = bmesh.new(); b.from_mesh(o.data); V_ = [v for v in b.verts if v.co.z < .14]; yc = sum(v.co.y for v in V_) / max(1, len(V_)); 
+            for v in V_:
+                k = min(1, (.14 - v.co.z) / .05); r = math.hypot(v.co.x, v.co.y - yc); R = .10 - .035 * k
+                if r > R:
+                    f = R / r; d = Vector((v.co.x * (f - 1), (v.co.y - yc) * (f - 1), -.03 * k)); v.co += d
+                    for l in b.verts.layers.shape.values(): v[l] = v[l] + d
+            b.to_mesh(o.data); b.free()
     if n in ('rex', 'snow'):                                 # снимок кожи не переехал в отдельный файл — своя кожа
         m = bump(L.mat('sk_' + n, {'rex': (.72, .30, .17), 'snow': (.20, .085, .045)}[n], .42, sss=.2), 60, .08, .004); [o.data.materials.__setitem__(j, m) for o in O if 'head' in o.name or 'body' in o.name for j in range(len(o.data.materials))]
     return LH[n]
@@ -73,5 +84,5 @@ QQ = []
 def heads_on():                                              # рассадить головы: ближние к камере — без повторов подряд
     L.sc.view_layers[0].update(); c = L.sc.camera.matrix_world.translation if L.sc.camera else Vector((0, -4, 1.6)); QQ.sort(key=lambda x: (x[0].matrix_world.translation - c).length)
     for j, (q, t, tl) in enumerate(QQ):
-        h = lib_head(next(o for o in q.children if o.name[:4] == 'neck'), CAST[j % len(CAST)][0], turn=t, tilt=tl); h.location.z = -.07 if CAST[j % len(CAST)][0][:3] == 'mh_' else 0
+        h = lib_head(next(o for o in q.children if o.name[:4] == 'neck'), CAST[j % len(CAST)][0], turn=t, tilt=tl); h.location.z = -.07 if CAST[j % len(CAST)][0][:3] == 'mh_' else -.10 if CAST[j % len(CAST)][0] == 'rex' and SZ else 0          # у рекса рваный край шеи: прячем в воротник
     QQ.clear()

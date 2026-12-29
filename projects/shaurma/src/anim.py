@@ -34,7 +34,7 @@ def crowd(F, J, t, wob=1.):                                  # все дышат
         a = f.i * 2.1; f.clear(); f.n.rotation_euler = (f.r0[0] + math.sin(t * 9 + a - .9) * .045 * wob, f.r0[1] + math.sin(t * 7.3 + a - .8) * .06 * wob, f.r0[2]); f.key('blink', bell((a * .37) % 2.2 + .25, .11, t % 2.6))
 class Hook:
     def __init__(s):
-        s.R, s.F, s.J = setup(lambda: L.camera((0, -3.75, 1.62), (0, 0, 1.52), 50, 4.5, 2.8), [(x, None) for x in ('phil', 'ellie', 'rex', 'victoria', 'av_Eugenia', 'snow', 'phil', 'jay', 'rex', 'ellie', 'victoria')]); s.c = L.sc.camera; s.c0 = s.c.location.copy()
+        s.R, s.F, s.J = setup(lambda: L.camera((0, -3.75, 1.62), (0, 0, 1.52), 50, 4.5, 2.8), [(x, None) for x in ('phil', 'ellie', 'phil', 'victoria', 'av_Eugenia', 'rex', 'snow', 'jay', 'snow', 'ellie', 'victoria', 'phil', 'av_Eugenia', 'snow', 'ellie', 'victoria', 'phil', 'jay')]); people.SZ['rex'] = 1.5; s.c = L.sc.camera; s.c0 = s.c.location.copy()
     def at(s, t):
         s.R.rotation_euler[2] = .30 - t * .46 + .02 * math.sin(t * 9); s.c.location = s.c0 + Vector((math.sin(t * 1.1) * .03, .22 * sm(0, 2.75, t), .02 * math.sin(t * 1.7))); crowd(s.F, s.J, t); L.sc.view_layers[0].update()
         for f in s.F:                                        # заметил зрителя -> посмотрел -> отвернулся; рот живёт у каждого по-своему
