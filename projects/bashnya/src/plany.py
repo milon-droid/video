@@ -27,9 +27,9 @@ def h_net():                                                          # Пари
     light('day', az=-128, el=36); parizh(); b = Bsh(zhelezo(), (0, 0, 0), 0)
     def st(t): b.vid(lin(334, -14, ss(t, .12, .93)), 70, up=90); cam((-54 + 10 * t, -350 + 40 * t, 2.4), (6, 0, lin(142, 118, t)), 21)
     return st, .3
-def _kol():                                                           # колонна к горам
+def _kol(tr=True):                                                           # колонна к горам
     vecher(30, .85); m = zhelezo(); zem('step', 'leafy_grass', (.13, .13, .045), (.22, .19, .075), 9000); dem(.5); a = asf(); cu((0, 2200, .06), (11, 5600, .12), a); w = mt('raz', (.8, .8, .75), .7); [cu((0, -60 + i * 9, .125), (.16, 3.4, .02), w) for i in range(190)]; [cu((s * 5.1, 2200, .125), (.16, 5600, .02), w) for s in (-1, 1)]; big()
-    trava(26000, (10.5, -34, 5), (2, 30, 0), lambda x, y: abs(x) > 6.6, .92, (.25, .7)); [tree(-16 - RND(i).uniform(0, 14), 40 + i * 30, RND(i).uniform(9, 15), i, 'far') for i in range(30)]; return m, [fura(2.7, -70 + i * 21.5, pi, .12, i, m) for i in range(74)]
+    tr and trava(26000, (10.5, -34, 5), (2, 30, 0), lambda x, y: abs(x) > 6.6, .92, (.25, .7)); [tree(-16 - RND(i).uniform(0, 14), 40 + i * 30, RND(i).uniform(9, 15), i, 'far') for i in range(30)]; return m, [fura(2.7, -70 + i * 21.5, pi, .12, i, m) for i in range(74)]
 def _ed(F, x): [setattr(e, 'location', (e.location.x, -70 + i * 21.5 + x, .12)) for i, e in enumerate(F)]
 @shot
 def h_fury():
@@ -38,7 +38,7 @@ def h_fury():
     return st, .5
 @shot
 def s_fury():                                                         # дорога: с воздуха хвост до самых гор
-    m, F = _kol()
+    m, F = _kol(False)
     def st(t): _ed(F, 46 * t); cam((lin(11, 30, ss(t)), -46, lin(6, 44, ss(t))), (0, 60, lin(8, 12, t)), 24)
     return st, .5
 @shot
