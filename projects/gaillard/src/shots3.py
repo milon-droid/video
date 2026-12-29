@@ -134,6 +134,14 @@ def scheme(q, zf, w=.9, cols=((1., .74, .10), (1., .30, .12), (.25, .75, 1.)), k
             while e < n - 1 and d > Ls[e]: d -= Ls[e]; e += 1
             p = Q[e].lerp(Q[e + 1], min(d / Ls[e], 1)); pts.append((p.x, p.y, zf(p.x, p.y)))
         if len(pts) > 1: mt_ = MT.setdefault(('sch', i, k_), emi(f'sch{i}', c, k_)); [setattr(o, 'visible_shadow', False) for o in [tube(pts, w * .5, mt_, 2)]]
+def titan_():                                                                      # Colossal Titan — Sidaivan (Sketchfab, CC BY); куски из prep_titan.py film
+    with bpy.data.libraries.load(f'{B}/glb/ct1-film.blend') as (q, t): t.objects = [n for n in q.objects if n.startswith('tit_')]
+    E = {}
+    for o in t.objects:
+        n = o.name.split('_')[1]
+        if n not in E: E[n] = bpy.data.objects.new('T' + n, None); bpy.context.collection.objects.link(E[n])
+        bpy.context.collection.objects.link(o); o.parent = E[n]
+    return E
 @shot
 def h1():                                                                          # хук: стена 50 м, из неё выбивает кусок (сюда встанет отрывок 1)
     day(.6, -120, 30); lug(4, 3000, 0, stuff=False); flat(); MT['wall50'] = img('wall50', 'medieval_blocks_05', 1 / 6., (1.0, 1.0, 1.0), .35, bump=1.); R = random.Random(8); k = MB(); Y0 = 34
@@ -145,13 +153,17 @@ def h1():                                                                       
     k.done(); k = MB(); k.q('wall50', [(-5, Y0, 0), (5, Y0, 0), (5, Y0, 9), (-5, Y0, 9)], [(-5, 0), (5, 0), (5, 9), (-5, 9)]); FC = k.done(); FC = FC if isinstance(FC, (list, tuple)) else [FC]; BL = []; nx, nz = 7, 6
     for i in range(nx):
         for j in range(nz): p = Vector((-5 + 10 * (i + .5) / nx, Y0 + .6, 9 * (j + .5) / nz)); o = _stone(p, (10 / nx - .03, 1.6, 9 / nz - .03), 0, 'wall50', .02, R); BL.append((o, p, Vector((R.uniform(-9, 9) + p.x * .8, R.uniform(-46, -22), R.uniform(2, 20))), Vector((R.uniform(-9, 9), R.uniform(-9, 9), 0))))
-    E = [Man('robe', x, y, .1, pi + R.uniform(-.3, .3), i, 1., head=-.35, sh=(R.uniform(0, .2), R.choice((0, 0, 2.4)))) for i, (x, y) in enumerate(((-2.0, 3.2), (-.9, 2.3), (.9, 2.8), (2.1, 3.6), (-3.2, 5.6), (3.4, 6.4), (.2, 7.2), (-1.3, 9.0)))]; DU = [dust_(R.uniform(3, 5)) for _ in range(13)]; dp = [(R.uniform(-7, 7), R.uniform(-5, 1), R.uniform(0, 8)) for _ in DU]; hit = SH3['h1']; lamp((0, Y0 + 8, 5), 9000, (1, .75, .5), 2)
+    E = [Man('robe', x, y, .1, pi + R.uniform(-.3, .3), i, 1., head=-.35, sh=(R.uniform(0, .2), R.choice((0, 0, 2.4)))) for i, (x, y) in enumerate(((-2.0, 3.2), (-.9, 2.3), (.9, 2.8), (2.1, 3.6), (-3.2, 5.6), (3.4, 6.4), (.2, 7.2), (-1.3, 9.0)))]; DU = [dust_(R.uniform(3, 5)) for _ in range(13)]; dp = [(R.uniform(-7, 7), R.uniform(-5, 1), R.uniform(0, 8)) for _ in DU]; hit = SH3['h1']; lamp((0, Y0 + 8, 5), 9000, (1, .75, .5), 2); TT = titan_(); lamp((-14, Y0 - 16, 74), 60000, (1, .9, .8), 6)
+    ST = [dust_(R.uniform(3, 6)) for _ in range(9)]; sp = [(R.uniform(-15, 15), R.uniform(9, 14), R.uniform(-3, 5), R.random()) for _ in ST]
     def step(t):
+        g = ss(t, .30, .52); g2 = ss(t, .26, .36); w_ = math.sin(t * 9); TT['head'].location = (.6 * w_, Y0 + 14, 34 + 34 * g); TT['head'].scale = (12.5,) * 3; TT['head'].rotation_euler = (.50, 0, .10 * w_)
+        for n, z in (('hl', 1), ('hr', -1)): TT[n].location = (z * 17, Y0 + 1.8 + 6 * (1 - g2), 53.2 - 16 * (1 - g2) ** 2); TT[n].scale = (6.6,) * 3; TT[n].rotation_euler = (.15 - 1.2 * (1 - g2), 0, 0)
+        for o, (x, y, z, h) in zip(ST, sp): u = (t * 2.2 + h) % 1; o.location = (x, Y0 + y, 52 + z + 9 * u) if t > .30 else (0, 0, -190); o.scale = ((.5 + 1.1 * u) * 3.4 * min(1, 5 * (1 - u)) * g + .01,) * 3
         q = max(t - hit, 0) * 6.4; [setattr(o, 'hide_render', q > 0) for o in FC]; [setattr(o, 'hide_render', q <= 0) for o, *_ in BL]
         for o, p, v, w in BL: z = p.z + v.z * q - 9 * q * q; o.location = p + Vector((v.x * q, v.y * q, 0)); o.location.z = max(z, .5); o.rotation_euler = w * min(q, 1.3)
         for o, (x, y, z) in zip(DU, dp): o.location = (x * (1 + q * 1.2), Y0 + y * q * 2.2 - 1, z * (.6 + q * .7) + 1) if q > 0 else (0, 0, -190); o.scale = (2.5 + 5.5 * q ** .6,) * 3
         for i, m in enumerate(E): q > .12 and m.pose(**{**walkp(q * 1.6 + i * .3, .75), 'sh': (2.3, 2.1), 'el': (.7, .6), 'head': .1}); q > .12 and (setattr(m.o.rotation_euler, 'z', (i % 3 - 1) * .4), m.at(m.o.location.x, m.o.location.y - .10, .1))
-        s = .10 * math.exp(-q * 2.2) * math.sin(q * 70) if q else 0; u = ss(t, 0, .5) - ss(t, .5, .72); cam(add(mix((.6, -4.6, 1.5), (.2, -3.4, 1.7), ss(t)), (s, 0, s)), mix((0, Y0, 14), (0, Y0, 33), u) if not q else (0, Y0, 14 - 5 * min(q * 3, 1)), 22)
+        s = .10 * math.exp(-q * 2.2) * math.sin(q * 70) if q else 0; u = ss(t, .08, .36) - ss(t, .66, .84); cam(add(mix((.6, -4.6, 1.5), (.2, -3.4, 1.7), ss(t)), (s, 0, s)), mix((0, Y0, 14), (0, Y0, 39), u) if not q else (0, Y0, 14 - 5 * min(q * 3, 1)), 22 + 7 * (ss(t, .28, .52) - ss(t, .64, .82)))
     return step, .45
 @shot
 def h2():                                                                          # пустая скала, по ней бежит светящийся чертёж
