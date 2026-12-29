@@ -214,8 +214,8 @@ def o_stoit():
     return st, .4
 @shot
 def i_verh():                                                         # с третьего этажа: горы и город
-    P = almata(CEN, 700, (14, 40)); m = zhelezo(); b = Bsh(m); zemlya = None
-    def st(t): P.at(t * 4); cam(pered(lin(-4.5, 3.5, ss(t)), 7.7, 278.0), pered(lin(-60, 70, ss(t)), 1000, lin(175, 232, ss(t))), 20)
+    P = almata(CEN, 700, (14, 40)); m = zhelezo(); b = Bsh(m); k = 0
+    def st(t): P.at(t * 4); u = ss(t); a = lin(-.62, .10, u); cam(pered(46 * math.sin(a), -46 * math.cos(a), lin(284, 296, u)), pered(lin(5, 2, u), 0, lin(274, 278, u)), 21)
     return st, .4
 def vyveska(x, y, s, dz=0):
     w = mt('vyv', (.86, .80, .62), .6); t = mt('kr', (.45, .04, .03), .6); br = worn('brus', (.42, .29, .16), rnd=.3); b0 = set(sc.objects); cu((0, 0, 2.35), (2.3, .07, .82), w); nomer(s, (0, -.045, 2.33), .66, (pi / 2, 0, 0), t); [bar((k * .95, .05, 0), (k * .95, .05, 2.75), .09, .09, br) for k in (-1, 1)]; e = empt(set(sc.objects) - b0, 'V'); e.location = (x, y, dz); return e
