@@ -3,6 +3,7 @@ import sys, os, math, numpy as np; from math import sin, cos, pi, radians as D
 import aktyor; from aktyor import *; import pozy3 as Z; from vremya3 import *
 sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(max(0, min(1, (x - a) / (b - a)))); bell = lambda c, w, x: sm(c - w, c, x) * (1 - sm(c, c + w, x)); mix = lambda a, b, k: a + (b - a) * k; bl = lambda t, *c: max([bell(x, .11, t) for x in c] + [0])
 def uh(a, hx, hz, sd='L', hy=5): g = 1 if sd == 'L' else -1; a.turn('FK-Head', x=hx, y=hy * g, z=hz); a.uho(sd, pole=(.75 * g, .30, .75)); a.curl(sd, 9, 18)
+def hrap(a, t): b = sin((t - DUR['hrap']) * 2 * pi / 3.0); Z.son(a, open=.40 + .26 * b, puff=.55 * max(0, -b) ** 1.5, brow=-.15 + .22 * max(0, b))      # храп: на вдохе рот раскрывается, на выдохе щёки надуваются
 def glaz(a, t): k = sm(1.00, 1.12, t) if DUR['glaz'] > 1.3 else sm(.7, .82, t); Z.son(a, blink=1 - k, wide=1.0 * k, open=mix(.40, .16, k), brow=mix(-.15, .75, k), sad=.12 * (1 - k), gx=0, gz=8 * k + 10 * k * sin((t - 1.1) * 9) * (t > 1.15))
 def kom(a, t): o = rot('kom', 'F', t); Z.son(a, blink=bl(t, .05), wide=.9, open=.12 + .55 * o, brow=.7, sad=0, smile=.35 * o, gz=8 - 14 * sm(.2, .4, t))
 def pol(a, t):
@@ -21,7 +22,7 @@ def rexp(a, hx, hz, hy=0, **f): a.turn('FK-Head', x=hx, y=hy, z=hz); a.uho('R', 
 def rex_dver(a, t): o = rot('dver', 'R', t); rexp(a, 9 + 3 * o, 5, lid=.30, gx=11, brow=-.05 + .5 * sm(1.3, 1.6, t), open=.75 * o, blink=bl(t, .95, 1.55))
 def rex_zakr(a, t): rexp(a, 9, 5 + 8 * sm(.3, 1.2, t), lid=.36, gx=11, gz=-6 * sm(.3, 1., t), brow=.45, blink=bl(t, .25))
 def rex_glazok(a, t): e = DUR['glazok']; k = sm(e - 1.5, e - .7, t); rexp(a, 9 - 5 * k, 5, 9 * sm(.45 + d['08p'] * .55, .45 + d['08p'] * .8, t), lid=.30 - .3 * k, wide=.5 * k, gx=11 - 7 * k, brow=.2 + .5 * k, blink=bl(t, .35, 1.4, e - .55))
-KTO = {k: [('phil', globals()[k])] for k in 'glaz kom pol shch dush kart got lico'.split()}; KTO['dver'] = [('phil', dver), ('rex', rex_dver)]; KTO['zakr'] = [('phil', dver), ('rex', rex_zakr)]; KTO['glazok'] = [('rex', rex_glazok)]
+KTO = {k: [('phil', globals()[k])] for k in 'hrap glaz kom pol shch dush kart got lico'.split()}; KTO['dver'] = [('phil', dver), ('rex', rex_dver)]; KTO['zakr'] = [('phil', dver), ('rex', rex_zakr)]; KTO['glazok'] = [('rex', rex_glazok)]
 def kesh(p, who, fn):
     a = Akt(who); base = {b.name: b.matrix_basis.copy() for b in a.B}; sk = ('hair',) if p == 'dush' else (); V, P, IX = [], [], []; a.UH = {}
     for i in range(N[p]):

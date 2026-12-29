@@ -1,7 +1,7 @@
 """Съёмка v3: python3 semka3.py <план> --f 0-30[:шаг] [--w 576 --spp 6 --th 2] --out папка. Ключевые 12 к/с; сцены и герои из kadr3, движение из kesh3; одинаковые кадры копируются."""
 import sys, os, argparse, time, shutil; import kadr3 as K; from kadr3 import *; from vremya3 import *
 sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(max(0, min(1, (x - a) / (b - a)))); bell = lambda c, w, x: sm(c - w, c, x) * (1 - sm(c, c + w, x)); mix = lambda a, b, k: a + (b - a) * k
-KADR = dict(son='s1', kap='s2', pov='s7', shl='s3', glaz='s4', kom='s5', pol='s6', shch='v1', dush='v2', kart='k1', got='d1', dver='d2', lico='d3', zakr='d2', glazok='d4'); GEN = {}
+KADR = dict(hrap='s1', son='s1', kap='s2', pov='s7', shl='s3', glaz='s4', kom='s5', pol='s6', shch='v1', dush='v2', kart='k1', got='d1', dver='d2', lico='d3', zakr='d2', glazok='d4'); GEN = {}
 def lovi(n):                                                     # запоминаем, что создали помощники сцены, чтобы двигать это вместе с героем
     f = getattr(K, n)
     def g(*a, **k): b = set(L.sc.objects); r = f(*a, **k); GEN.setdefault(n, []).append((r, a, [o for o in L.sc.objects if o not in b])); return r
@@ -35,9 +35,9 @@ class Plan:
             who = 'rex' if any(o.name.startswith('rex') for o in x[0][4]) else 'phil'
             if os.path.exists(f'{LIB}/kesh3/{p}_{who}.npz'): s.H[who] = Kto(p, who, x)
         s.g = g; s.z0 = None
-        if p in ('son', 'kap', 'pov', 'shl', 'glaz', 'kom'): s.z0 = K.CTX['z0']; s.M = K.CTX['M']
+        if p in ('hrap', 'son', 'kap', 'pov', 'shl', 'glaz', 'kom'): s.z0 = K.CTX['z0']; s.M = K.CTX['M']
         vd = [o for o in L.sc.objects if o.type in ('MESH', 'CURVE') and o.data.materials and o.data.materials[0] and o.data.materials[0].name.startswith('voda')]; s.vd = [(o, o.matrix_world.copy()) for o in vd]; s.lt = [(o, o.data.energy, o.location.copy()) for o in L.sc.objects if o.type == 'LIGHT']; s.T0 = GEN['na_polu'][0][0].location.copy() if 'na_polu' in GEN else None
-        if p == 'son': o = next(o for x in g for o in x[0][4] if 'shirt' in o.name); s.sh = o; v = np.empty(len(o.data.vertices) * 3, 'f'); o.data.vertices.foreach_get('co', v); s.sv = v.reshape(-1, 3)
+        if p in ('hrap', 'son'): o = next(o for x in g for o in x[0][4] if 'shirt' in o.name); s.sh = o; v = np.empty(len(o.data.vertices) * 3, 'f'); o.data.vertices.foreach_get('co', v); s.sv = v.reshape(-1, 3)
         if p == 'dush':
             i = next(i for i in bpy.data.images if 'par.png' in i.filepath); s.im = i; w, h = i.size; q = np.empty(w * h * 4, 'f'); i.pixels.foreach_get(q); s.px = q.reshape(h, w, 4); s.xx = (np.linspace(0, 1, w)[None, :, None] - .5) * .625; s.yy = np.linspace(0, 1, h)[:, None, None]; i.colorspace_settings.name = 'Non-Color'; from dvizh3 import ruka_x; s.rx = ruka_x
             s.dz = [o for r, a, q in GEN['tube'] for o in q if isinstance(a[1], float) and abs(a[1] - .0022) < 1e-6]
@@ -53,8 +53,14 @@ class Plan:
             if p in ('dver', 'zakr'): R.e.location.y = R.E0.translation.y + .30             # стаканы не должны доставать до закрытой двери
         L.sc.view_layers[0].update()
         zv = .75 + .45 * max(0, sin(t * 2 * pi * .9)); dr = .0016 * sin(t * 61) * (sin(t * 2 * pi * .9) > 0)      # телефон звонит: свет дышит, корпус дрожит
-        if p in ('son', 'kap', 'pov'):
+        if p in ('son', 'kap', 'pov', 'hrap'):
+            if p == 'hrap': zv, dr = .75, 0
             if s.T0: GEN['na_polu'][0][0].location = s.T0 + Vector((dr, dr * .6, 0)); [setattr(o.data, 'energy', e * zv) for o, e, q in s.lt if q.z < .12]
+        if p == 'hrap':                                          # крупно лицо: храпит, слюна вытекает; плавный отъезд ровно в первый кадр плана son
+            if not hasattr(s, 'vi'): s.hd = h = next(o for o, _, _ in F.o if '_head' in o.name); F.at(N[p] - 1, s.z0); L.sc.view_layers[0].update(); q_ = K.mir(h); s.vi = int(((q_ - np.array(s.M)) ** 2).sum(1).argmin()); s.m0 = q_[s.vi]; F.at(i, s.z0); L.sc.view_layers[0].update()
+            M = s.M + Vector(K.mir(s.hd)[s.vi] - s.m0); k = .04 + .26 * sm(.2, 2.3, t); tl = 1 + 1.0 * (1 - sm(1.7, T - .4, t)); (dp, a, _), (tb, _, _) = GEN['kaplya'][0], GEN['tube'][-1]; tb.matrix_world = Matrix.Translation(M) @ Matrix.Diagonal((tl, tl, k, 1)) @ Matrix.Translation(-s.M); dp.location = (M.x + .002 * sin((t - T) * 5), M.y, M.z - .16 * k - .008 * tl ** .7); dp.scale = ((.7 + .3 * k) * tl ** .7,) * 3
+            b = 1 + .016 * sin((t - T) * 2 * pi / 3.0); v = s.sv.copy(); m = np.median(v, 0); w8 = np.clip((v[:, 2] - .55) / .2, 0, 1) * np.clip((1.02 - v[:, 2]) / .2, 0, 1); v[:, :2] = m[:2] + (v[:, :2] - m[:2]) * (1 + (b - 1) * w8)[:, None]; s.sh.data.vertices.foreach_set('co', v.ravel()); s.sh.data.update()
+            k = sm(1.7, T, t); C0 = s.M + Vector((-.105, -.70, .03)); A0 = s.M + Vector((-.105, 0, .02)); g = (a0 - a1).length / (C0 - A0).length; e = (g ** k - 1) / (g - 1); smotri(c, C0.lerp(a0, e), A0.lerp(a1, e), 40 + (l - 40) * k, s.M)
         if p == 'son':
             k = .30 + .75 * sm(.2, T, t); (dp, a, _), (tb, _, _) = GEN['kaplya'][0], GEN['tube'][-1]; M = s.M; w = Matrix.Translation(M) @ Matrix.Diagonal((1, 1, k, 1)) @ Matrix.Translation(-M); tb.matrix_world = w; dp.location = (M.x + .002 * sin(t * 5), M.y, M.z - .16 * k - .008); dp.scale = (.7 + .3 * k,) * 3; b = 1 + .016 * sin(t * 2 * pi / 3.0); v = s.sv.copy(); m = np.median(v, 0); w8 = np.clip((v[:, 2] - .55) / .2, 0, 1) * np.clip((1.02 - v[:, 2]) / .2, 0, 1); v[:, :2] = m[:2] + (v[:, :2] - m[:2]) * (1 + (b - 1) * w8)[:, None]; s.sh.data.vertices.foreach_set('co', v.ravel()); s.sh.data.update()
             k = sm(0, T, t); smotri(c, a0 + Vector((-.03, .34, .06)) * k, a1 + Vector((-.03, 0, .05)) * k, l + 4 * k, M)
