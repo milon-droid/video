@@ -45,7 +45,7 @@ class Plan:
         L.sc.view_layers[0].update(); return tuple(key)
 if __name__ == '__main__':
     A = argparse.ArgumentParser(); A.add_argument('p'); A.add_argument('--f', default=''); A.add_argument('--w', type=int, default=576); A.add_argument('--spp', type=int, default=16); A.add_argument('--th', type=int, default=2); A.add_argument('--out', default=LIB + '/ka'); a = A.parse_args(); os.makedirs(a.out, exist_ok=True)
-    f, st = (a.f.split(':') + ['1'])[:2]; f = f or f'0-{N[a.p] - 1}'; q = f.split('-'); R = range(int(q[0]), min(int(q[-1]), N[a.p] - 1) + 1, int(st)); s = Plan(a.p); L.sc.render.use_persistent_data = True; W = {}
+    f, st = (a.f.split(':') + ['1'])[:2]; f = f or f'0-{N[a.p] - 1}'; q = f.split('-'); R = range(int(q[0]), min(int(q[-1]), N[a.p] - 1) + 1, int(st)); s = Plan(a.p); L.sc.render.use_persistent_data = True; L.sc.cycles.adaptive_threshold = .08; L.sc.cycles.adaptive_min_samples = 4; W = {}
     for i in R:
         o = f'{a.out}/{a.p}_{i:04d}.png'; t0 = time.time(); k = s.at(i)
         if os.path.exists(o): W.setdefault(k, o); continue
