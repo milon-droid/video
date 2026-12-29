@@ -3,14 +3,14 @@ import json, os, re, subprocess
 H = os.path.dirname(os.path.abspath(__file__)); P = H + '/..'; VO = os.environ.get('VO', f'{P}/assets/vo/ru')
 from lines import L as LR
 dur = lambda f: float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout)
-GAP = dict(h1=.15, h2=.30, o1=.85, o2x=.30, fs1=.20, fs2=.10, fs3=.10, o3x=.30, m0=.40, s1=.40, s2=.35, s3=.35, k1=.40, s4=.40, s4b=.35, k2=.40, p1=.45, s5=.70, n1=.60, n2=.35, r1=1.6, e1=1.7, e2=.15, l1=2.2, c1=.40)
+GAP = dict(h1=.15, h2=.30, o1=.85, o2x=.30, fs1=.20, fs2=.10, fs3=.10, o3x=.30, m0=.30, s1=.25, s2=.20, s3=.20, k1=.25, s4=.25, s4b=.35, k2=.25, p1=.45, s5=.45, n1=.40, n2=.35, r1=1.6, e1=1.7, e2=.15, l1=2.2, c1=.40)
 t = 0; V = {}
 for i, s, _ in LR: t += GAP[i]; d = dur(f'{VO}/{i}.wav'); V[i] = [round(t, 3), round(t + d, 3)]; t += d
 W = json.load(open(f'{VO}/words.json')) if os.path.exists(f'{VO}/words.json') else {}
 def w(i, k):                                                                     # когда звучит слово (начало строки k в реплике i)
     ws = next(s for j, s, _ in LR if j == i).split(); st = W.get(i); a, b = V[i]; n = next(x for x, q in enumerate(ws) if q.lower().startswith(k.lower())); q = [len(z) + 2 for z in ws]
     return a + (st[n] if st and len(st) == len(ws) else sum(q[:n]) / sum(q) * (b - a))
-END = t + 1.2; v0 = lambda k, o=0: V[k][0] + o; v1 = lambda k, o=0: V[k][1] + o
+END = t + .6; v0 = lambda k, o=0: V[k][0] + o; v1 = lambda k, o=0: V[k][1] + o
 # F* — отрывок фильма или съёмка, U* — целиком интерфейс, остальное — 3D
 CUT = [('F1', w('h1', 'А') - .05), ('F2', v0('h2', -.10)), ('h3', v0('o1', -.12)), ('F3', v0('fs1', -.12)), ('FS', v1('fs3', .08)), ('F5', v0('m0', -.12)), ('pl', v0('s1', -.10)), ('p1', w('s1', 'чтобы') - .05), ('p2', v0('s2', -.12)), ('f1', w('s2', 'Тогда') - .05), ('f2', v0('s3', -.10)),
        ('c1', v0('k1', -.12)), ('k1', v0('s4', -.12)), ('F6', v0('s4b', -.12)), ('r1', w('s4b', 'Кресло') - .10), ('v1', v0('k2', -.12)), ('k2', v0('p1', -.20)), ('w1', v0('s5', -.10)), ('w2', v0('n1', -.12)), ('n3', w('n1', 'Камин') - .05), ('n1', v0('n2', -.12)), ('n2', v1('n2', .06)), ('F8', v0('r1', -.10)), ('rv', w('r1', 'Мольберт') - .08), ('m1', v1('r1', .10)), ('FB', v0('e1', -.10)), ('F7', v1('e1', .05)), ('F9', v0('l1', -.10)), ('g1', w('l1', 'Совет') - .05), ('g2', v0('c1', -.10)), ('g3', END)]
