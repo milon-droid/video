@@ -1,0 +1,295 @@
+"""Планы v2 «Строим крепость, которую не пробьют»: люди — lyudi.py, природа по фото 1856 г. и снимку с дрона (зелёный луг, белый мел, густой лес). SHOTS=shots3.py"""
+import json
+exec(open(os.path.dirname(os.environ['SHOTS']) + '/shots2.py').read())
+KEEP = (-8.5, 20); _sky = sky; _hazy = hazy
+def hazy(m, c, a, b_, k): _hazy(m, c, a * 1.6, b_ * 1.5, k * .72)
+MT['terra'] = None
+_z = open(os.path.dirname(os.environ['SHOTS']) + '/zamok.py').read(); exec(_z[_z.index('def terra()'):_z.index('HZ = (')].replace('(.10, .15, .035, 1), (.30, .27, .10, 1)', '(.045, .085, .018, 1), (.17, .21, .06, 1)')); del MT['terra']
+def sky(n, k, rot, clamp=6, tint=(1, 1, 1)): _sky(n + '_4k', k, rot, clamp, tint)
+def trees_():                                                                      # дубы вместо «саванны»: BB ARTS, CC BY (prep_trees.py → trees.blend, рост 1)
+    if 'TR' not in MT:
+        with bpy.data.libraries.load(f'{B}/glb/trees.blend') as (q, t): t.meshes = ['tr_oak2', 'tr_oak3']
+        for g, c in zip(t.meshes, ((2.6, 3.0, 1.5), (.55, .80, .34))):
+            for m in g.materials:
+                T = m.node_tree
+                for b in [n for n in T.nodes if n.type == 'BSDF_PRINCIPLED']:
+                    b.inputs['Roughness'].default_value = .8; s = b.inputs['Base Color']
+                    if s.is_linked and 'bark' not in m.name.lower(): u = T.nodes.new('ShaderNodeVectorMath'); u.operation = 'MULTIPLY'; u.inputs[1].default_value = c; f = s.links[0].from_socket; T.links.new(f, u.inputs[0]); T.links.new(u.outputs[0], s)
+        MT['TR'] = list(t.meshes)
+    return MT['TR']
+MT['stone'] = img('stone', 'sandstone_cracks', .5, (1.12, 1.52, 2.15), obj=True, bump=.45); MT['top'] = img('top', 'sandstone_cracks', .3, (1.0, 1.35, 1.9)); MT['rub'] = img('rub', 'sandstone_cracks', .8, (.95, 1.25, 1.7), obj=True, bump=.6)
+def day(k=.75, az=-150, el=38): sky('kloofendal_48d_partly_cloudy_puresky', k, 75, 5); sun(az, el, 4.4, (1, .92, .80))
+def dusk(): globals()['HZ'] = (.46, .34, .34); sky('qwantani_late_afternoon_puresky', .55, 128, 8); sun(-160, 13, 3.6, (1, .60, .32), .02)
+def night(k=.30): globals()['HZ'] = (.012, .018, .038); sky('qwantani_night_puresky', k, 128, 8, (.7, .85, 1.25)); sun(-150, 38, .75, (.55, .70, 1), .02)
+def grassy(snow=0):                                                                # луг: зелень пятнами, у стройки вытоптано до белого мела
+    m, T, b = _mat('grsy', .95); N, L = T.nodes, T.links; g = N.new('ShaderNodeNewGeometry'); L_ = lambda a, q: L.new(a, q)
+    def nz(s, d=8): n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = s; n.inputs['Detail'].default_value = d; L_(g.outputs['Position'], n.inputs['Vector']); return n.outputs[0]
+    def rp(f, a, b_, p, q): r = N.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position, e[1].position = p, q; e[0].color, e[1].color = (*a, 1), (*b_, 1); L_(f, r.inputs[0]); return r.outputs[0]
+    gr = rp(nz(.09), (.055, .11, .02), (.19, .23, .06), .35, .68) if not snow else rp(nz(.3), (.62, .67, .74), (.82, .85, .90), .3, .7); ch = rp(nz(1.7, 12), (.20, .17, .12), (.62, .58, .48), .28, .66) if not snow else rp(nz(1.7, 12), (.40, .40, .40), (.80, .83, .88), .34, .52)
+    sb = N.new('ShaderNodeVectorMath'); sb.operation = 'SUBTRACT'; sb.inputs[1].default_value = (0, 3, 0); L_(g.outputs['Position'], sb.inputs[0]); ln = N.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'; L_(sb.outputs[0], ln.inputs[0]); ad = N.new('ShaderNodeMath'); ad.operation = 'MULTIPLY_ADD'; ad.inputs[1].default_value = 13; L_(nz(.35), ad.inputs[0]); L_(ln.outputs['Value'], ad.inputs[2]); st = N.new('ShaderNodeMapRange'); st.inputs[1].default_value = 12.5; st.inputs[2].default_value = 16.5; L_(ad.outputs[0], st.inputs[0])
+    mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L_(st.outputs[0], mx.inputs['Factor']); q = [s for s in mx.inputs if s.type == 'RGBA']; L_(ch, q[0]); L_(gr, q[1]); d_ = f'{B}/ph/brown_mud_dry/textures/'; im = N.new('ShaderNodeTexImage'); im.image = tex(d_ + next(x for x in os.listdir(d_) if '_diff' in x), True); im.projection = 'BOX'; im.projection_blend = .3; mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (.42,) * 3; L_(g.outputs['Position'], mp.inputs[0]); L_(mp.outputs[0], im.inputs[0]); bw = N.new('ShaderNodeRGBToBW'); L_(im.outputs[0], bw.inputs[0]); kr = N.new('ShaderNodeMapRange'); kr.inputs[1].default_value = .04; kr.inputs[2].default_value = .36; kr.inputs[3].default_value = .45 if not snow else .85; kr.inputs[4].default_value = 1.45 if not snow else 1.1; L_(bw.outputs[0], kr.inputs[0]); sc_ = N.new('ShaderNodeVectorMath'); sc_.operation = 'SCALE'; L_([o for o in mx.outputs if o.type == 'RGBA'][0], sc_.inputs[0]); L_(kr.outputs[0], sc_.inputs['Scale']); L_(sc_.outputs[0], b.inputs['Base Color']); bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .8; bp.inputs['Distance'].default_value = .12; L_(nz(2.6, 12), bp.inputs['Height']); L_(bp.outputs[0], b.inputs['Normal']); hazy(m, HZ, 120, 1100, .8); return m
+def ZL(x, y): d = math.hypot(x, y - 3); return .1 + sm(30, 160, d) * (10 * noise.noise(Vector((x / 90, y / 90, 4))) - 3) + sm(160, 700, y) * (52 + 60 * noise.noise(Vector((x / 260, y / 260, 9)))) + sm(200, 700, abs(x)) * 45
+def lug(seed=2, gn=4200, tn=520, snow=0, hole=True, stuff=True, y1=60):            # луг у стройки: трава, рощи, холмы, белые скалы
+    LB.H = globals()['H'] = lambda x, y: .1; R = random.Random(seed); m = MT['ground'] = grassy(snow); xs = sorted({*np.linspace(-900, -60, 40), *np.linspace(-50, -9, 16), *np.linspace(9, 50, 16), *np.linspace(60, 900, 40)}); ys = sorted({*np.linspace(-300, -20, 8), *np.linspace(-15, 21, 8), *np.linspace(30, 900, 70)}); n = len(xs)
+    mesh('land', [(x, y, ZL(x, y)) for y in ys for x in xs], [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(len(ys) - 1) for i in range(n - 1) if not (xs[i] >= -9.01 and xs[i + 1] <= 9.01 and ys[j + 1] <= 21.01)], m, True, uv=[(x / 5, y / 5) for y in ys for x in xs])
+    G = lib_('grass_medium_01', lambda n: n.endswith('LOD0') and 'tiny' not in n, ((5.6, 7.6, 2.0), (4.4, 6.2, 1.6))) if not snow else []; T_ = trees_(); D = [max(max(abs(v) for v in me.vertices[j].co) for j in range(0, len(me.vertices), 40)) for me in T_]
+    for i in range(gn if G else 0):
+        r, a = 6.5 + 30 * R.random() ** 1.4, R.uniform(-.6, pi + .6); x, y = r * math.cos(a), 3 + r * math.sin(a); o = link(bpy.data.objects.new('g', R.choice(G))); q = R.uniform(.8, 1.8) * (1 + r / 60); o.location = (x, y, ZL(x, y) - .02); o.scale = (q,) * 3; o.rotation_euler = (0, 0, R.uniform(0, 6))
+    k = 0
+    while k < tn:
+        x, y = R.uniform(-230, 230), R.uniform(40, 420)
+        if noise.noise(Vector((x / 45, y / 45, 3))) < -.05 + .25 * (y < 70) or abs(x) < 10 + 40 * (y < y1): k += .02; continue
+        i = R.randrange(len(T_)); o = link(bpy.data.objects.new('g', T_[i])); q = R.uniform(7, 13) / D[i]; o.location = (x, y, ZL(x, y) - .3); o.scale = (q,) * 3; o.rotation_euler = (0, 0, R.uniform(0, 6)); k += 1
+    [stone_((r * math.cos(a), 3 + r * math.sin(a), .13), (q, q * .8, q * .6), a, 'rub') for r, a, q in ((3.2 + 8 * R.random(), R.uniform(0, 6.28), .05 + .16 * R.random() ** 3) for _ in range(260))]
+    if stuff:
+        for i in range(12): stone_((R.uniform(5.2, 8), R.uniform(0, 14), .32), (R.uniform(.7, 1.1), R.uniform(.5, .7), .45), R.uniform(0, 3))
+        for i in range(6): stone_((5.9 + .1 * i, 3 + i * .02, .34 + .46 * (i // 2)), (1, .6, .45), .1 * i)
+        for i in range(5): rod((-7.0 - .32 * i, 0, .26), (-6.8 - .32 * i, 7, .26), .15, M('wood'))
+_stone = stone_; RB = []
+def stone_(c, e, rz=0, m='stone', j=.02, R=random):                                # щебень — неровные куски, не кубики
+    if m not in ('rub', 'rock'): return _stone(c, e, rz, m, j, R)
+    if not RB:
+        Q = random.Random(1)
+        for i in range(9):
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=.62); o = bpy.context.object; ds = [(Vector((Q.gauss(0, 1), Q.gauss(0, 1), Q.gauss(0, 1))).normalized(), Q.uniform(.30, .46)) for _ in range(11)]
+            for v in o.data.vertices:
+                for d, h in ds: q = v.co.dot(d) - h; v.co -= d * max(q, 0)
+            RB.append(o.data); bpy.data.objects.remove(o)
+    k = (m, R.randrange(9)); 
+    if k not in MT: MT[k] = RB[k[1]].copy(); MT[k].materials.append(M(m))
+    o = link(bpy.data.objects.new('st', MT[k])); o.location = c; o.scale = [x * 1.15 for x in e]; o.rotation_euler = (R.uniform(0, 6), R.uniform(0, 6), rz); return o
+MT['soil'] = img('soil', 'sandstone_cracks', .35, (1.02, 1.36, 1.86), obj=True); MT['rock'] = img('rock', 'sandstone_cracks', .3, (1.2, 1.65, 2.35), obj=True)
+def tops(x, y, h, r=3.6): tower(x, y, r, h)                                          # башня вдали: стройка идёт
+def hood(x, y, z=0, s=1., rz=0, lean=0, tool=None): m = Man('robe', x, y, z, rz + pi / 2, int(abs(x * 7 + y * 3)) % 7, s, **(digp(.5 if int(x * 10) % 2 else .75) if tool else {})); return m.o
+def crown(m, z=1.735):                                                             # корона на капюшоне
+    g = _mat('gold', .3, (.95, .62, .14), 1)[0]; V = [(.118 * math.cos(2 * pi * i / 32), -.02 + .135 * math.sin(2 * pi * i / 32), z - .03 + (0 if j == 0 else (.05 + .05 * (i % 4 == 0) + .02 * (i % 4 in (1, 3))))) for j in (0, 1) for i in range(32)]; o = mesh('cr', V, [(i, (i + 1) % 32, 32 + (i + 1) % 32, 32 + i) for i in range(32)], g, False); q = o.modifiers.new('s', 'SOLIDIFY'); q.thickness = .012; o.parent = m.o; return o
+def king(x, y, z, rz, **p): m = Man('robe', x, y, z, rz, (1.5, .30, .26), 1.08, **p); crown(m); return m
+@shot
+def b1():                                                                          # ров: рубим мел кирками
+    day(); lug(2); T_ = Re(); E = [Man('robe', x, y, 0, a, i, 1., **digp(.1 * i)) for i, (x, y, a) in enumerate(((.9, 1.9, 2.5), (-1.0, 3.9, 3.6), (.6, 7.2, 2.9)))]; [m.hold(pick(), 1) for m in E]; W = [Man('robe', x, y, .1, a, 3 + i) for i, (x, y, a) in enumerate(((4.3, 6.5, 2.2), (-4.2, 9.5, .6)))]; [setattr(prop('wicker_basket_01', 0, 0, .42, 0, z=0), 'parent', m.o) for m in ()]; H0 = [heap(-4.9, y, 2.2) for y in (3.4, 7, 11)]; tops(26, 62, 12); tops(8, 74, 7); R = random.Random(3); C_ = [(stone_((0, 0, -90), (.05 + .06 * R.random(),) * 3, i, 'rock'), i % 3, R.uniform(-1, 1), R.uniform(-1.2, .3), R.uniform(1.4, 2.6)) for i in range(36)]
+    def step(t):
+        k = .15 + .85 * ss(t, .0, .85); T_(lambda: trench(k)); T = t * 6.5; z = -3.4 * k
+        for i, m in enumerate(E): m.at(m.o.location.x, m.o.location.y, z); m.pose(**digp(T / 1.15 + i * .37))
+        for i, m in enumerate(W): m.pose(**{**walkp(0, .0), 'sh': (.5 + .3 * math.sin(T * 3 + i), .4), 'el': (.8, .7)})
+        for o, i, a, b, c in C_: v = ((T / 1.15 + i * .37) - .71) % 1; q = v * 1.15; m = E[i]; f = m.o.rotation_euler.z; hx, hy = m.o.location.x + .95 * math.sin(f), m.o.location.y - .95 * math.cos(f); h = c * q - 4.9 * q * q; o.location = (hx + a * q, hy + b * q, z + .1 + h) if h > 0 else (0, 0, -90)
+        for h in H0: h.scale = (1, 1, .25 + .75 * k)
+        cam(add(mix((2.6, -6.4, 4.3), (1.3, -4.6, 2.6), ss(t)), hand(t)), mix((0, 3, .1), (0, 4.4, -2.2), ss(t)), 27)
+    return step, .55
+@shot
+def b2():                                                                          # растёт стена-бутерброд, каменщики кладут
+    day(); lug(3); flat(); S_ = sandwich(); E = [Man('robe', x, y, .1, a, i) for i, (x, y, a) in enumerate(((-2.5, 1.2, 1.6), (2.6, 2.4, -1.5), (-2.6, 5.0, 1.7), (3.4, 6.4, -1.2)))]; tops(-24, 60, 9); prop('wooden_bucket_01', 2.3, .6, .42, .3); prop('wooden_bucket_01', -2.2, .2, .42, 1); prop('wine_barrel_01', 4.6, 1.8, .95, 0)
+    def step(t):
+        lay(S_, .4 + 6.0 * ss(t, 0, .95)); T = t * 6.5
+        for i, m in enumerate(E): q = .5 + .5 * math.sin(T * 2.6 + i * 1.9); m.pose(lean=.12 + .22 * q, sh=(1.35 - .5 * q, 1.25 - .5 * q), ab=(-.1, -.1), el=(.5 + .5 * q, .6 + .5 * q), hip=(.15, -.1), knee=(.1, .1), head=.1)
+        cam(add(mix((3.4, -5.8, 3.2), (1.5, -5.4, 4.4), ss(t)), hand(t)), mix((0, 2, .9), (0, 1.6, 1.9), ss(t)), 27)
+    return step, .45
+exec(_p('@shot\ndef k1()', '    lamp((cx, y0 - 3.5, 2.0)').replace('def k1', 'def b3').replace('site(5)', 'lug(5)') + '''
+    lamp((cx, y0 - 3.5, 2.2), 160, (1, .88, .7), .8); A_ = [Man('robe', cx - .25, y0 - .30, cz - 2.02, pi / 2, 2), Man('robe', cx + .55, y0 + .32, cz - 1.98, pi / 2, 1)]; b = stone_((0, 0, 0), (1.0, .7, .62)); RP = Re(); W = Man('robe', 3.4, 6.2, .1 + .52 * 9, 0, 4); tops(-22, 70, 10); tops(20, 80, 6)
+    def step(t):
+        z = 1.0 + 5.2 * ss(t, .02, .98); wh.rotation_euler.y = -7 * t; b.location = (tip[0] + .05 * math.sin(t * 8), tip[1], z); b.rotation_euler.z = .5 * math.sin(t * 5)
+        RP(lambda: [rod((tip[0], tip[1], tip[2]), (b.location.x, tip[1], z + .3), .03, M('rope')), rod((cx, y0 + 1.7, 7.0), tip, .03, M('rope')), rod((cx, y0 + 1.55, cz), (cx, y0 + 1.6, 7.0), .03, M('rope'))])
+        for i, m in enumerate(A_): m.pose(**{**walkp(t * 6.5 * .85 + i * .4, .5), 'sh': (1.0 + .15 * math.sin(t * 34), .9), 'el': (.7, .8), 'lean': .16})
+        W.pose(sh=(2.2 + .3 * math.sin(t * 20), .6), el=(.4, .5)); cam(add(mix((-1.6, -6.4, 2.6), (-.2, -9.6, 3.2), ss(t, .25, 1)), hand(t)), mix((-1.5, 1.6, 3.4), (.3, 1.6, 4.6), ss(t, .25, 1)), 25)
+    return step, .45
+''')
+@shot
+def b4():                                                                          # цепочка людей с вёдрами и корзинами наверх по настилу
+    day(az=-60); lug(6); flat(); S_ = sandwich(10); lay(S_, 99); [setattr(o, 'location', (o.location.x + 4.2, o.location.y + 3, o.location.z)) for _, o in S_]; P = [(-7.0, -3.4, .1), (-1.6, -.8, .1), (1.7, 3.0, 1.5), (1.9, 15.5, 5.6)]; L_ = [math.dist(a, b) for a, b in zip(P, P[1:])]; ZW = sum(L_); wd = img('wd', 'medieval_wood', .5, (.95, .80, .62), .2, obj=True)
+    def at(d):
+        d = max(min(d, ZW - .01), 0)
+        for a, b, l in zip(P, P[1:], L_):
+            if d <= l: u = d / l; return mix(a, b, u), math.atan2(b[1] - a[1], b[0] - a[0]), (b[2] - a[2]) / l
+            d -= l
+    d = L_[0]
+    while d < ZW: (x, y, z), a, s = at(d); o = bxx((x, y, z - .04), (.34, 1.5, .07), wd, a); o.rotation_euler = Euler((0, -math.atan(s), a)); int(d * 3) % 6 == 0 and z > .8 and [rod((x + q * math.sin(a), y - q * math.cos(a), .05), (x + q * math.sin(a), y - q * math.cos(a), z - .05), .06, wd) for q in (-.7, .7)]; d += .37
+    N = 13; E = []
+    for i in range(N):
+        m = Man('robe', 0, 0, 0, 0, i); bk = i % 2; q = prop('wooden_bucket_01' if bk else 'wicker_basket_01', 0, 0, .34 if bk else .24, 0, z=0); q.location = (0, 0, 0)
+        if bk: m.hold(q, 1, (0, 0, -.42)); q2 = prop('wooden_bucket_01', 0, 0, .34, 0, z=0); m.hold(q2, 0, (0, 0, -.42))
+        else: q.parent = m.o; q.location = (-.24, .02, 1.50)
+        E.append((m, i * ZW / N, bk))
+    tops(-20, 62, 9); prop('wooden_bucket_01', -3.4, -2.6, .4, 0); heap(-7.6, -1.2, 1.7); W = Man('robe', -6.0, -1.9, .1, 2.6, 6)
+    def step(t):
+        for m, d0, bk in E: d = (d0 + t * 5.6) % ZW; p, a, s = at(d); m.at(*p); m.o.rotation_euler = (0, 0, a + pi / 2); m.pose(**{**walkp(d / 1.35, .5, .25), **({} if bk else dict(sh=(.1, 2.5), el=(.3, 1.5), ab=(0, .35)))})
+        W.pose(**digp(t * 4.5)); cam(add(mix((-5.2, -7.2, 1.7), (-3.4, -7.6, 3.6), ss(t)), hand(t)), mix((-.6, 1.4, 1.2), (.9, 4, 2.6), ss(t)), 26)
+    return step, .45
+
+def crowd(n, w, x0, y0, dy=-2.3, seed=3, torch=4):                                  # войско: рыцари строем
+    R = random.Random(seed); A_ = Army([(x0 + (j - (w - 1) / 2) * 1.5 + R.uniform(-.2, .2), y0 + i * dy + R.uniform(-.25, .25)) for i in range(n) for j in range(w)], pi)
+    ban = img('ban2', 'velour_velvet', 1.2, (.05, .42, 1.5), .1, obj=True); wd = M('wood')
+    for q, (o, *_) in enumerate(A_.E):
+        b = set(sc.objects)
+        if q % 7 == 3: rod((.42, -.2, .4), (.42, -.2, 4.4), .03, wd); mesh('fl', [(.42 + u * 1.25, -.2 + .10 * math.sin(u * 5), z) for u in (0, .25, .5, .75, 1) for z in (4.3, 3.2 + .25 * u)], [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(4)], ban, True)
+        elif q % 3 == 1: rod((.45, -.25, .1), (.45, -.25, 3.0), .018, wd); rod((.45, -.25, 3.0), (.45, -.25, 3.25), .03, _mat('ir', .45, (.4, .4, .42), 1)[0])
+        for x in set(sc.objects) - b: x.parent = o
+    A_.step(0); return A_
+def walk(E, k): E.step(k)
+PL = lambda: ([(OUT, 2.2), (MID, 2.2)], [(scallop(), 1.0)])
+def scheme(q, zf, w=.9, cols=((1., .74, .10), (1., .30, .12), (.25, .75, 1.)), k_=6.):       # светящийся чертёж трёх рубежей: q — доля каждого
+    for i, (P, c) in enumerate(((OUT, cols[0]), (MID, cols[1]), ([p for p in scallop()][::1], cols[2]))):
+        if q[i] <= 0: continue
+        n = len(P); Q = [Vector((*P[j % n], 0)) for j in range(n + 1)]; Ls = [(b - a).length for a, b in zip(Q, Q[1:])]; T = sum(Ls); pts = []; m = max(int(T / 1.6), 60)
+        for j in range(int(m * min(q[i], 1)) + 1):
+            d = T * j / m; e = 0
+            while e < n - 1 and d > Ls[e]: d -= Ls[e]; e += 1
+            p = Q[e].lerp(Q[e + 1], min(d / Ls[e], 1)); pts.append((p.x, p.y, zf(p.x, p.y)))
+        if len(pts) > 1: mt_ = MT.setdefault(('sch', i, k_), emi(f'sch{i}', c, k_)); [setattr(o, 'visible_shadow', False) for o in [tube(pts, w * .5, mt_, 2)]]
+@shot
+def h1():                                                                          # хук: стена 50 м, из неё выбивает кусок (сюда встанет отрывок 1)
+    day(.6, -120, 30); lug(4, 3000, 0, stuff=False); flat(); MT['wall50'] = img('wall50', 'medieval_blocks_05', 1 / 6., (1.0, 1.0, 1.0), .35, bump=1.); R = random.Random(8); k = MB(); Y0 = 34
+    for x0, x1, z0, z1 in ((-160, -5, 0, 50), (5, 160, 0, 50), (-5, 5, 9, 50)): k.q('wall50', [(x0, Y0, z0), (x1, Y0, z0), (x1, Y0, z1), (x0, Y0, z1)], [(x0, z0), (x1, z0), (x1, z1), (x0, z1)])
+    for x0, x1 in ((-5, -5), (5, 5)): k.q('wall50', [(x0, Y0, 0), (x0, Y0 + 9, 0), (x0, Y0 + 9, 9), (x0, Y0, 9)], [(0, 0), (9, 0), (9, 9), (0, 9)])
+    k.q('wall50', [(-160, Y0 - .8, 47), (160, Y0 - .8, 47), (160, Y0 - .8, 51.5), (-160, Y0 - .8, 51.5)], [(-160, 0), (160, 0), (160, 4.5), (-160, 4.5)]); k.q('wall50', [(-160, Y0 - .8, 47), (160, Y0 - .8, 47), (160, Y0, 46), (-160, Y0, 46)], [(-160, 0), (160, 0), (160, 1), (-160, 1)])
+    for x in range(-150, 151, 25): k.box('wall50', (x, Y0 - .6, 24), (3.2, 2.2, 48))
+    for i in range(26): x = (i - 12.5) * 8.5 + R.uniform(-1, 1); abs(x) > 6 and hs(k, x, R.uniform(17, 25), .1, R.uniform(6, 8), R.uniform(5, 6.5), R.uniform(4.5, 6.5), R.choice((0, pi / 2)) + R.uniform(-.1, .1), R)
+    k.done(); k = MB(); k.q('wall50', [(-5, Y0, 0), (5, Y0, 0), (5, Y0, 9), (-5, Y0, 9)], [(-5, 0), (5, 0), (5, 9), (-5, 9)]); FC = k.done(); FC = FC if isinstance(FC, (list, tuple)) else [FC]; BL = []; nx, nz = 7, 6
+    for i in range(nx):
+        for j in range(nz): p = Vector((-5 + 10 * (i + .5) / nx, Y0 + .6, 9 * (j + .5) / nz)); o = _stone(p, (10 / nx - .03, 1.6, 9 / nz - .03), 0, 'wall50', .02, R); BL.append((o, p, Vector((R.uniform(-9, 9) + p.x * .8, R.uniform(-46, -22), R.uniform(2, 20))), Vector((R.uniform(-9, 9), R.uniform(-9, 9), 0))))
+    E = [Man('robe', x, y, .1, pi + R.uniform(-.3, .3), i, 1., head=-.35, sh=(R.uniform(0, .2), R.choice((0, 0, 2.4)))) for i, (x, y) in enumerate(((-2.0, 3.2), (-.9, 2.3), (.9, 2.8), (2.1, 3.6), (-3.2, 5.6), (3.4, 6.4), (.2, 7.2), (-1.3, 9.0)))]; DU = [dust_(R.uniform(3, 5)) for _ in range(13)]; dp = [(R.uniform(-7, 7), R.uniform(-5, 1), R.uniform(0, 8)) for _ in DU]; hit = SH3['h1']; lamp((0, Y0 + 8, 5), 9000, (1, .75, .5), 2)
+    def step(t):
+        q = max(t - hit, 0) * 6.4; [setattr(o, 'hide_render', q > 0) for o in FC]; [setattr(o, 'hide_render', q <= 0) for o, *_ in BL]
+        for o, p, v, w in BL: z = p.z + v.z * q - 9 * q * q; o.location = p + Vector((v.x * q, v.y * q, 0)); o.location.z = max(z, .5); o.rotation_euler = w * min(q, 1.3)
+        for o, (x, y, z) in zip(DU, dp): o.location = (x * (1 + q * 1.2), Y0 + y * q * 2.2 - 1, z * (.6 + q * .7) + 1) if q > 0 else (0, 0, -190); o.scale = (2.5 + 5.5 * q ** .6,) * 3
+        for i, m in enumerate(E): q > .12 and m.pose(**{**walkp(q * 1.6 + i * .3, .75), 'sh': (2.3, 2.1), 'el': (.7, .6), 'head': .1}); q > .12 and (setattr(m.o.rotation_euler, 'z', (i % 3 - 1) * .4), m.at(m.o.location.x, m.o.location.y - .10, .1))
+        s = .10 * math.exp(-q * 2.2) * math.sin(q * 70) if q else 0; u = ss(t, 0, .5) - ss(t, .5, .72); cam(add(mix((.6, -4.6, 1.5), (.2, -3.4, 1.7), ss(t)), (s, 0, s)), mix((0, Y0, 14), (0, Y0, 33), u) if not q else (0, Y0, 14 - 5 * min(q * 3, 1)), 22)
+    return step, .45
+@shot
+def h2():                                                                          # пустая скала, по ней бежит светящийся чертёж
+    day(); DIG[0] = 0; earth(1100); G = Re(); [hood(x, y, Hz(x, y), 1, a) for x, y, a in ((-6, -96, 1.2), (-4.6, -96.6, 1.6), (3, -98, 1.8))]
+    def step(t): q = 1.25 * ss(t, .05, .95); G(lambda: scheme((q * 1.3, q * 1.3 - .25, q * 1.3 - .5), lambda x, y: Hz(x, y) + .9)); a = -2.2 + .55 * t; r = 172 - 20 * t; cam((r * math.cos(a), -14 + r * math.sin(a), 92 - 8 * t), (-2, -12, -4), 27)
+    return step, .4
+@shot
+def m2():                                                                          # Шато-Гайар целиком, река, остров, городок
+    day(.8, 8, 36); earth(1500); castle()
+    def step(t): a = .95 + .35 * t; r = 118 - 16 * t; cam((r * math.cos(a), 10 + r * math.sin(a), 66 - 8 * t), (-10, 4, 2), 25)
+    return step, .5
+@shot
+def g1():                                                                          # «дано»: король и материалы, падают по одному
+    day(); lug(9, stuff=False); flat(); wd = img('wd', 'medieval_wood', .5, (.95, .80, .62), .2, obj=True); K = king(-1.35, -1.6, .1, .55); mt = Man('robe', -2.35, -.2, .1, .75, 1); X_ = []; R = random.Random(5)
+    def pal(x, y, w=1.5, d=1.2): [bxx((x, y + (i - 2) * d / 4.4, .10), (w, .16, .04), wd) for i in range(5)]; [bxx((x + s * w * .4, y, .04), (.10, d, .10), wd) for s in (-1, 0, 1)]
+    def kam(): pal(0, 0); [_stone(((i - 1) * .47, (j - .5) * .52, .28 + k * .32), (.45, .50, .30), R.uniform(-.03, .03), j=.012, R=R) for k in range(3) for i in range(3) for j in range(2) if not (k == 2 and i == 2)]
+    def izv(): [prop('wine_barrel_01', x, y, .85, a, z=0) for x, y, a in ((-.42, 0, 0), (.42, .1, 1), (0, -.62, 2))]; [setattr(ball_((x, y, .82), (.30, .30, .13), 'lime'), 'name', 'lm') for x, y in ((-.42, 0), (.42, .1), (0, -.62))]
+    def les(): [rod((-1.3 + R.uniform(-.08, .08), (i - (4 - k) / 2) * .27, .15 + k * .235), (1.3 + R.uniform(-.08, .08), (i - (4 - k) / 2) * .27, .15 + k * .235), .13, M('wood')) for k in range(4) for i in range(5 - k)]
+    def ins(): prop('wicker_basket_01', -.35, .1, .30, 0, z=0); prop('wooden_bucket_01', .35, -.1, .42, 1, z=0); prop('wooden_bucket_01', .75, .2, .42, 2, z=0); e = pick(); e.location = (.0, .15, .5); e.rotation_euler = (.9, .2, .8)
+    for f, p, u in ((kam, (.55, -.5, .1), .10), (izv, (1.9, 1.3, .1), .30), (les, (-.6, 2.4, .1), .48), (ins, (1.25, -2.0, .1), .66)): X_.append((group(f), Vector(p), u))
+    def step(t):
+        for e, p, u in X_: k = min(max((t - u) / .07, 0), 1); e.location = p + Vector((0, 0, 5 * (1 - k * k))); [setattr(o, 'hide_render', t < u) for o in e.children_recursive]
+        T = t * 6; K.pose(sh=(.25, 1.25 + .15 * math.sin(T * 1.6)), el=(.9, .35), ab=(.05, .1), head=.05 * math.sin(T), turn=.12 * math.sin(T * .8)); mt.pose(sh=(.7, .8), el=(1.2, 1.1), head=.12 + .05 * math.sin(T * 1.3)); cam(add(mix((.5, -8.2, 2.5), (.1, -7.3, 2.2), ss(t)), hand(t)), (.1, .2, .95), 29)
+    return step, .45
+@shot
+def b0():                                                                          # с высоты: рвы проседают в мел
+    day(); DIG[0] = 0; o = earth(1100); [hood(x, y, 0, 1, a, tool=1) for x, y, a in ((-20, -88, 1), (24, -70, 2), (22, -28, 0), (-12, -27, 1), (6, -26, 2.5), (-36, 4, 0))]; V0 = [v.co.copy() for v in o.data.vertices]; DIG[0] = 1; V1 = [Hz(v.x, v.y) for v in V0]
+    def step(t):
+        q = ss(t, .0, .85)
+        for v, a, z in zip(o.data.vertices, V0, V1): v.co.z = a.z + (z - a.z) * q
+        o.data.update(); a = -1.9 + .30 * t; cam((112 * math.cos(a), -14 + 112 * math.sin(a), 82), (0, -14, -2), 27)
+    return step, .4
+@shot
+def d1():                                                                          # три рубежа сверху, загораются по очереди
+    day(az=-120, el=46); earth(1200); castle(); G = Re(); zt = lambda x, y: WH + 4.2; T0 = SH3.get('d1', (.3, .42, .54))
+    def step(t): G(lambda: scheme([ss(t, a, a + .10) * 1.001 for a in T0], zt, .8)); cam((-6 + 12 * t, -128 + 30 * t, 158), (0, 6, 0), 26)
+    return step, .35
+_T = json.load(open(os.path.dirname(os.environ['SHOTS']) + '/timeline.json')); _q = lambda k, x: (_T['w'][x] - _T['shot'][k][0]) / (_T['shot'][k][1] - _T['shot'][k][0])
+SH3 = dict(d1=[_q('d1', x) - .01 for x in ('mar', 'roz', 'sin')], h1=_q('h1', 'prob'))
+
+@shot
+def r1():                                                                          # кровавый дождь: косые струи, лужи, всплески, люди закрываются
+    sky('wasteland_clouds_puresky', .20, 40, 6, (1.0, .50, .46)); sun(-120, 26, 1.5, (1, .55, .46), .08); globals()['HZ'] = (.12, .045, .045); lug(7, 3200); flat(); S_ = sandwich(6); lay(S_, 99); [setattr(o.location, 'y', o.location.y + 4.6) for _, o in S_]; R = random.Random(2); bl, T_, b_ = _mat('blood', .12, (.11, .003, .003)); MT['blood'] = bl; b_.inputs['Emission Color'].default_value = (.45, .012, .01, 1); b_.inputs['Emission Strength'].default_value = .14
+    K = king(-.35, .2, .1, .25); E = [Man('robe', x, y, .1, a, i) for i, (x, y, a) in enumerate(((-2.1, 1.3, .7), (1.7, 1.0, -.6), (2.6, 2.6, -.9), (-3.1, 3.0, .5), (1.0, 3.2, .1)))]
+    st_ = mesh('dr', [(.0042 * c * math.cos(a), .0042 * c * math.sin(a), z) for z, c in ((0, 1), (.10, 1), (.55, .15)) for a in (0, 2.1, 4.2)], [(3 * j + i, 3 * j + (i + 1) % 3, 3 * j + 3 + (i + 1) % 3, 3 * j + 3 + i) for j in (0, 1) for i in range(3)], bl); me = st_.data; bpy.data.objects.remove(st_); D_ = []
+    for _ in range(2600): q = R.random(); y = -3.0 + 13 * q ** 1.4; w = .7 + (y + 6.4) * .34; o = link(bpy.data.objects.new('d', me)); o.rotation_euler = (0, .13, 0); o.visible_shadow = False; D_.append((o, R.uniform(-w, w), y, R.uniform(0, 8), R.uniform(.9, 1.15)))
+    for _ in range(30):                                                            # лужи
+        a, r = R.uniform(0, 6.28), 7.5 * R.random() ** .6; x, y, s = r * math.cos(a), -1.5 + r * .8 * math.sin(a), R.uniform(.10, .46); ph = R.uniform(0, 9); V = [(x + s * 1.5 * (1 + .35 * noise.noise(Vector((math.cos(b) * 1.4, math.sin(b) * 1.4, ph)))) * math.cos(b), y + s * (1 + .35 * noise.noise(Vector((math.cos(b) * 1.4, math.sin(b) * 1.4, ph)))) * math.sin(b), .112) for b in np.linspace(0, 6.2832, 40, False)]; mesh('pu', V, [tuple(range(40))], bl, False)
+    SP = [(ball_((0, 0, -9), (.012, .012, .02), 'blood'), i) for i in range(560)]
+    def step(t):
+        T = t * 5
+        for o, x, y, z, v in D_: h = (z - T * 13 * v) % 8; o.location = (x - .13 * h, y, h)
+        Q = random.Random(int(t * 1e4))
+        for i in range(0, 560, 5):
+            x, y, u = Q.uniform(-4, 4), -5.4 + 9 * Q.random() ** 1.4, Q.random()
+            for j in range(5): a = 1.256 * j + x; r = .11 * u; SP[i + j][0].location = (x + r * math.cos(a), y + r * math.sin(a), .12 + .5 * u - .42 * u * u)
+        for i, m in enumerate(E): q = math.sin(T * 3 + i); m.pose(lean=.22, sh=(2.5 + .1 * q, 2.35 - .1 * q), ab=(-.12, -.12), el=(1.5, 1.6), head=.3, hip=(.3, .1), knee=(.45, .3), dz=-.05)
+        p = ss(t, .55, .68); K.pose(sh=(.2, .25 + 1.3 * p), el=(.5, .5 - .2 * p), ab=(.05, .05), head=-.30 * (1 - p)); cam(add(mix((1.3, -5.9, 1.45), (.35, -3.9, 1.6), ss(t)), hand(t)), mix((-.1, 1.2, 1.9), (-.25, .5, 1.45), ss(t)), 26)
+    return step, .85
+_d2 = SH['d2']
+@shot
+def d2():                                                                          # волнистая стена, камень отскакивает
+    e0 = earth; globals()['earth'] = lambda n=0: e0(900); r = _d2(); globals()['earth'] = e0; [Man('archer', IC[0] + 15.6 * math.cos(a), IC[1] + 20.4 * math.sin(a), WH + 2.2, a + pi / 2, i, 1., sh=(1.5, 1.4), el=(.1, 1.3)) for i, a in enumerate((-1.25, -.85, -.5))]; return r
+@shot
+def b5():                                                                          # два года за две секунды: замок вырастает
+    day(); earth(1100); W_ = Re(); last = [-1]
+    def step(t):
+        q = round(.10 + .91 * ss(t, .0, .9), 3); q = 1. if q > .985 else q
+        if q != last[0]: W_(lambda: castle(q)); last[0] = q
+        a = -1.1 - .5 * t; r = 150; cam((r * math.cos(a), -12 + r * math.sin(a), 88), (0, -12, 0), 27)
+    return step, .4
+@shot
+def pv():                                                                          # король у окна: вид на Сену
+    fw = chamber(); [setattr(o.data, 'energy', o.data.energy * .22) for o in sc.objects if o.type == 'LIGHT' and o.data.type == 'POINT']; LP = [lamp((0, -1.5, 3.2), 90, (1, .90, .78), .8)]; G = Re(); LB.H = lambda x, y: 0.; P_ = lambda a, r: (r * math.cos(a), r * math.sin(a)); wa = .55
+    sx, sy = KEEP; LB.H = globals()['H'] = Hz; e = group(lambda: earth(700)); ra = wa - pi + .25; e.rotation_euler = (0, 0, ra); e.location = (-sx * math.cos(ra) + sy * math.sin(ra), -sx * math.sin(ra) - sy * math.cos(ra), -8); LB.H = globals()['H'] = lambda x, y: 0.; day(.9, 30, 40); K = king(*P_(wa + .17, 3.7), 0, wa + pi / 2 + .5); d = Vector((math.cos(wa), math.sin(wa), 0))
+    def step(t):
+        T = t * 6; K.pose(sh=(.3, 1.0 + .35 * math.sin(T * 1.7)), el=(.8, .9), ab=(.1, .15), head=.04 * math.sin(T * 2), turn=.25 * math.sin(T * .7)); p = d * mix((-.6,), (1.5,), ss(t))[0]; cam(add((p.x, p.y, 2.2 + .25 * t), hand(t, .4)), tuple(d * 9 + Vector((0, 0, 1.2))), 24)
+    return step, .75
+@shot
+def w1():                                                                          # войско идёт к замку
+    sky('wasteland_clouds_puresky', .55, 60, 6, (.84, .94, 1.12)); sun(-150, 30, 3.0, (1, .92, .82), .06); earth(900); castle(); A_ = crowd(15, 7, 2.5, -104); lawn((8, -132), pi / 2 + .1, 3200)
+    def step(t): A_.step(4.5 * t); z = Hz(7.5, -131); cam(add((7.8 - 1.2 * t, -132 + 5 * ss(t), z + 1.5 + 1.8 * t), hand(t)), (1, -84, 6.5 + 2 * t), 27)
+    return step, .75
+@shot
+def w2():                                                                          # зима: люди между стеной и врагом
+    globals()['HZ'] = (.62, .66, .74); sky('kloofendal_overcast_puresky', .75, 200, 6, (.86, .94, 1.12)); sun(-140, 22, .9, (.85, .92, 1), .12); lug(11, 0, 260, snow=1, stuff=False); flat(); R = random.Random(4); k = MB(); run(k, [(-60, 9), (60, 9)], WH, 3, False, z=0.); k.done(); [tower(x, 9.5, 3.8, WH + 4.5) for x in (-13, 8.5)]; E = []; sn = _mat('snw', .8, (.80, .84, .90))[0]
+    sit = dict(lean=.42, sh=(.75, .8), ab=(-.15, -.15), el=(1.3, 1.25), hip=(1.75, 1.65), knee=(2.05, 2.0), head=.35, dz=-.62); knl = dict(lean=.25, sh=(1.2, 1.2), ab=(-.1, -.1), el=(.6, .6), hip=(.25, .2), knee=(1.7, 1.7), head=.2, dz=-.42); std = dict(lean=.18, sh=(.6, .65), ab=(-.2, -.2), el=(1.7, 1.7), head=.3); FP = (0., 1.0)
+    for i in range(24):
+        a = i * 2.4; r = 1.15 + .33 * i ** .72 * 1.15; x, y = FP[0] + r * math.cos(a) * 1.15, FP[1] + r * math.sin(a) * .85
+        if y > 6.6 or (y < -1.2 and abs(x) < .8): continue
+        p = (sit, knl, sit, std)[i % 4]; E.append((Man('robe', x, y, .1, math.atan2(FP[0] - x, -(FP[1] - y)), (6, 0, 2, 5)[i % 4], (1., .97, .62, .95)[i % 4] if i % 8 == 2 else R.uniform(.92, 1.0), **p), p, R.uniform(0, 6)))
+    [ball_((R.uniform(-9, 9), R.uniform(-3, 7.5), .06), (R.uniform(.4, 1.3), R.uniform(.3, .8), R.uniform(.08, .22)), 'snw') for _ in range(44) if MT.setdefault('snw', sn)]; prop('stone_fire_pit', *FP, .34, 0); G = Re(); FL = [(ball_((0, 0, -9), (.008 + .012 * R.random(),) * 3, 'snw'), R.uniform(-1, 1), -6.5 + 14 * R.random() ** 1.3, R.uniform(0, 6), R.uniform(.7, 1.3)) for _ in range(1500)]
+    for o, *_ in FL: o.visible_shadow = False
+    def step(t):
+        T = t * 7; fire((*FP, .22), G, t)
+        for m, p, h in E: m.pose(**{**p, 'lean': p['lean'] + .03 * math.sin(T * 2 + h), 'head': p['head'] + .05 * math.sin(T * 1.3 + h), 'side': .02 * math.sin(T * 5 + h)})
+        for o, u, y, z, v in FL: h = (z - T * 1.1 * v) % 6; o.location = (u * (.6 + (y + 7.5) * .38) + .35 * math.sin(T * v + z * 3) - .1 * T, y, h)
+        cam(add(mix((-1.6, -6.2, 2.0), (.8, -5.0, 1.55), ss(t)), hand(t)), mix((0, 1.5, 1.5), (0, 1.2, 1.1), ss(t)), 25)
+    return step, .55
+@shot
+def w3():                                                                          # подкоп: передняя башня падает
+    return SH['s1']()
+def flames(P):                                                                     # языки огня: P — (x, y, z, размер); step(T)
+    if 'flm' not in MT:
+        m = bpy.data.materials.new('flm'); m.use_nodes = True; T = m.node_tree; N, L = T.nodes, T.links; o = next(n for n in N if n.type == 'OUTPUT_MATERIAL'); tc = N.new('ShaderNodeTexCoord'); s = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'], s.inputs[0]); r = N.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].color, e[1].color = (1, .55, .14, 1), (1, .07, .005, 1); L.new(s.outputs[2], r.inputs[0]); em = N.new('ShaderNodeEmission'); em.inputs[1].default_value = 9; L.new(r.outputs[0], em.inputs[0]); tr = N.new('ShaderNodeBsdfTransparent'); x = N.new('ShaderNodeMixShader'); mr = N.new('ShaderNodeMapRange'); mr.inputs[1].default_value = .25; mr.inputs[3].default_value = .85; mr.inputs[4].default_value = .0; L.new(s.outputs[2], mr.inputs[0]); L.new(mr.outputs[0], x.inputs[0]); L.new(tr.outputs[0], x.inputs[1]); L.new(em.outputs[0], x.inputs[2]); L.new(x.outputs[0], o.inputs[0]); MT['flm'] = m
+    F_ = []; R = random.Random(6)
+    for x, y, z, s in P:
+        for i in range(9):
+            V = [(.20 * math.sin(pi * (u * .75 + .25)) ** 1.2 * math.cos(b), .20 * math.sin(pi * (u * .75 + .25)) ** 1.2 * math.sin(b), u) for u in np.linspace(0, 1, 9) for b in np.linspace(0, 6.2832, 7, False)]; o = mesh('fm', V, [(7 * k + j, 7 * k + (j + 1) % 7, 7 * k + 7 + (j + 1) % 7, 7 * k + 7 + j) for k in range(8) for j in range(7)], MT['flm']); o.location = (x + s * R.uniform(-.55, .55), y + s * R.uniform(-.55, .55), z); o.visible_shadow = False; F_.append((o, s * R.uniform(.7, 1.3), R.uniform(0, 6), np.array(V)))
+    def st(T):
+        for o, s, h, V in F_:
+            W = V.copy(); u = W[:, 2]; W[:, 0] += .16 * np.sin(u * 5 - T * 11 + h) * u; W[:, 1] += .13 * np.cos(u * 4 - T * 9 + h) * u; o.data.vertices.foreach_set('co', W.ravel()); o.data.update(); o.scale = (s, s, s * (1.25 + .45 * math.sin(T * 9 + h)))
+    return st
+@shot
+def w4():                                                                          # Курносый: другу на плечи и в окно
+    night(.22); lug(13, 1500, 200, stuff=False); flat(); k = MB(); Y0 = 2.0; ox, w, z0, z1 = .1, .55, 3.05, 4.55
+    for x0, x1, a, b in ((-30, ox - w, 0, 11), (ox + w, 30, 0, 11), (ox - w, ox + w, 0, z0), (ox - w, ox + w, z1, 11)): k.q('wall', [(x0, Y0, a), (x1, Y0, a), (x1, Y0, b), (x0, Y0, b)], [(x0, a), (x1, a), (x1, b), (x0, b)])
+    for p in ([(ox - w, 0, z0), (ox + w, 0, z0), (ox + w, 1.1, z0), (ox - w, 1.1, z0)], [(ox - w, 0, z1), (ox - w, 1.1, z1), (ox + w, 1.1, z1), (ox + w, 0, z1)], [(ox - w, 0, z0), (ox - w, 1.1, z0), (ox - w, 1.1, z1), (ox - w, 0, z1)], [(ox + w, 0, z0), (ox + w, 0, z1), (ox + w, 1.1, z1), (ox + w, 1.1, z0)]): k.q('wall', [(x, Y0 + y, z) for x, y, z in p], [(0, 0), (1, 0), (1, 1), (0, 1)])
+    k.box('wall', (ox, Y0 - .06, z0 - .10), (1.5, .30, .20)); k.box('wall', (ox, Y0 - .04, z1 + .12), (1.5, .24, .26)); k.done(); wr = _mat('wrm', .9, (.55, .40, .26))[0]; mesh('bk', [(-4, Y0 + 4, 1.5), (4, Y0 + 4, 1.5), (4, Y0 + 4, 7), (-4, Y0 + 4, 7)], [(0, 1, 2, 3)], wr, False); lamp((ox + .5, Y0 + 2.4, 4.4), 170, (1, .58, .24), .15)
+    gx = 1.95; wd = M('wood'); [_stone((gx + s * .62, Y0 - .45, 5.1 + .42 * j), (.30, .9, .40), 0) for s in (-1, 1) for j in range(5)]; [_stone((gx + u, Y0 - .84, 5.1 + .42 * j), (.52, .26, .40), 0) for u in (-.26, .26) for j in range(5)]; _stone((gx, Y0 - .45, 7.3), (1.7, 1.15, .22), 0); [_stone((gx + s * .5, Y0 - .3, 4.75), (.3, .6, .34), 0) for s in (-1, 1)]; mesh('pt', [(gx - .22, Y0 - .02, 0), (gx + .22, Y0 - .02, 0), (gx + .30, Y0 - .02, 4.8), (gx - .30, Y0 - .02, 4.8)], [(0, 1, 2, 3)], _mat('gryz', .5, (.13, .10, .05))[0], False)
+    F = Man('archer', ox, Y0 - .55, .1, pi, 0); K = Man('archer', ox, Y0 - .55, 1.55, pi, 4); [Man('archer', x, y, .1, a, i, 1., **p) for i, (x, y, a, p) in enumerate(((-1.15, .55, 2.6, dict(head=-.4, sh=(.2, .3), el=(.4, .5))), (-1.9, -.1, 2.4, dict(lean=.2, head=-.35, sh=(.8, .5), el=(1.2, .9))), (1.35, .1, 3.7, dict(head=-.4, sh=(1.9, .2), el=(.3, .3)))))]; lamp((-2.6, -2.8, 3.4), 210, (.55, .70, 1), .8); lamp((ox, Y0 - 1.1, 3.9), 26, (1, .62, .3), .3)
+    def step(t):
+        a, b = ss(t, .0, .30), ss(t, .36, .92); T = t * 6; F.pose(sh=(2.75, 2.7), el=(.35, .4), ab=(.12, .12), hip=(.12, -.10), knee=(.18 * (1 - a) + .06, .14), dz=-.02 - .012 * math.sin(T * 9), head=.15)
+        K.at(ox, Y0 - .55 + 1.55 * ss(t, .50, .95), 1.52 + 1.62 * b); K.pose(lean=.12 + .95 * ss(t, .46, .85), sh=(2.7 - 1.0 * b, 2.6 - 1.1 * b), el=(.25 + .7 * b * (1 - b) * 4 * .5, .3), hip=(.9 * (1 - a) + .5 * math.sin(T * 5) * b * (1 - b) * 4 + .75 * ss(t, .6, .9), .8 * (1 - a) - .5 * math.sin(T * 5) * b * (1 - b) * 4 - .15 * b), knee=(1.4 * (1 - a) + .7 * b, 1.3 * (1 - a) + .5 * b), dz=-.28 * (1 - a), head=-.25)
+        cam(add(mix((-2.5, -4.6, 1.5), (-1.7, -4.1, 2.7), ss(t)), hand(t)), mix((.35, 2, 2.6), (.5, 2, 3.7), ss(t)), 25)
+    return step, 1.15
+@shot
+def w5():                                                                          # пожар во дворе: свои подожгли
+    night(.10); LIT[0] = .4; earth(500); castle(); P = [(x + dx, y + dy, z, s) for x, y, z, s0 in ((-10, -10, 3.6, 3.4), (22, 0, 3.2, 3.0), (-20, -4, 5.5, 3.4), (6, 45, 3, 2.6), (8, -13, .5, 2.4), (-22, 14, .5, 2.4)) for dx, dy, s in ((-2, 0, s0), (2.2, .6, s0 * .85), (0, -1.6, s0 * .7))]; fl_ = flames(P); LS = [lamp((x, y, z + 4), 5200, (1, .42, .12), 1.2) for x, y, z, s in P[::3]]; R = random.Random(3); E = [(Man('guard', 0, 0, 0, 0, 0), R.uniform(0, 1), R.uniform(-24, -4), R.choice((-1, 1))) for _ in range(7)]
+    sm_ = [dust_(3) for _ in range(15)]; ds = MT['dust'].copy(); next(n for n in ds.node_tree.nodes if n.type == 'BSDF_DIFFUSE').inputs[0].default_value = (.05, .045, .045, 1); [o.data.materials.clear() or o.data.materials.append(ds) for o in sm_]
+    def step(t):
+        T = t * 5.5; fl_(T); [setattr(l.data, 'energy', 5200 * (1 + .22 * math.sin(T * 13 + i * 2) + .12 * math.sin(T * 23 + i))) for i, l in enumerate(LS)]
+        for i, o in enumerate(sm_): x, y, z, s = P[i % len(P)]; u = (i * .37 + T * .16) % 1; o.location = (x + 9 * u, y + 5 * u, z + 5 + 26 * u); o.scale = (2.5 + 8 * u,) * 3
+        for i, (m, h, x0, s) in enumerate(E): m.at(x0 + s * T * 2.6, -15.5 + 1.1 * i % 4, .05); m.o.rotation_euler.z = s * pi / 2; m.pose(**{**walkp(T * 1.7 + h, .7), 'ab': (.2, .2)})
+        a = -1.75 + .22 * t; cam((62 * math.cos(a), -2 + 62 * math.sin(a), 60 - 9 * t), (-2, 2, 3), 27)
+    return step, 1.0
+@shot
+def q1():                                                                          # закат над Сеной
+    dusk(); LIT[0] = .6; earth(1300); castle()
+    def step(t): a = .75 + .32 * t; r = 128 + 16 * t; cam((r * math.cos(a), 8 + r * math.sin(a), 52 + 12 * t), (-8, 2, 1), 26)
+    return step, .55

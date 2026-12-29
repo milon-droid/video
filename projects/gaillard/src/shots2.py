@@ -69,3 +69,13 @@ def pk():                                                                       
     def step(t):
         fire(tuple(fw), G, t); p = [(.0, -8.6, 1.7), (0, -5.0, 1.75), (.25, -3.6, 3.0), (1.5, -2.9, 3.9)]; q = [(0, 0, 1.7), (0, 1, 1.7), (-.6, 1.5, 1.4), (-1.6, 1.2, .9)]; u = ss(t) * 3; i = min(int(u), 2); cam(add(mix(p[i], p[i + 1], u - i), hand(t, .3)), mix(q[i], q[i + 1], u - i), 21, None)
     return step, .75
+exec(open(os.path.dirname(os.environ['SHOTS']) + '/lyudi.py').read())
+@shot
+def tl():                                                                          # проба людей
+    day(.8, -140, 40); LB.H = globals()['H'] = lambda x, y: 0.; mesh('gr', [(-30, -30, 0), (30, -30, 0), (30, 30, 0), (-30, 30, 0)], [(0, 1, 2, 3)], M('stone'), False)
+    P = [digp(.0), digp(.5), digp(.72), walkp(.0), walkp(.25), walkp(.6)]
+    for i, p in enumerate(P): m = Man('robe', (i - 2.5) * 1.15, 0, 0, .5, i, **p); i < 3 and m.hold(pick(), 1)
+    for i, p in enumerate([dict(), walkp(.2), dict(sh=(2.6, 2.4), el=(.2, .3), hip=(.9, .1), knee=(1.2, .2)), dict(lean=.5, sh=(.5, .5), el=(1, 1), knee=(1.2, 1.2), hip=(1.1, 1.1), dz=-.35)]): Man('archer', (i - 2.5) * 1.15, 1.6, 0, .4, i, **p)
+    A = Army([(-2 + i * .9, 3.4 + j * 1.1) for i in range(5) for j in range(3)])
+    def step(t): A.step(t); cam((3.5, -5.5, 1.8), (-.6, 3, 1.0), 34)
+    return step, .5
