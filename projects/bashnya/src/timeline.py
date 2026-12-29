@@ -9,7 +9,7 @@ t = 0; V = {}
 for i, s, _ in LR: t += GAP[i]; d = dur(f'{VO}/{i}.wav') if os.path.exists(f'{VO}/{i}.wav') else len(s) / RATE; V[i] = [round(t, 3), round(t + d, 3)]; t += d
 W = json.load(open(f'{VO}/words.json')) if os.path.exists(f'{VO}/words.json') else {}
 def w(i, k):                                                                     # когда звучит слово (начало строки k в реплике i)
-    ws = next(s for j, s, _ in LR if j == i).split(); st = W.get(i); a, b = V[i]; n = next(x for x, q in enumerate(ws) if q.lower().startswith(k.lower())); q = [len(z) + 2 for z in ws]
+    ws = next(s for j, s, _ in LR if j == i).split(); st = W.get(i); a, b = V[i]; n = next((x for x, q in enumerate(ws) if q.startswith(k)), None); n = next(x for x, q in enumerate(ws) if q.lower().startswith(k.lower())) if n is None else n; q = [len(z) + 2 for z in ws]
     return a + (st[n] if st and len(st) == len(ws) else sum(q[:n]) / sum(q) * (b - a))
 END = t + .9; v0 = lambda k, o=0: V[k][0] + o; v1 = lambda k, o=0: V[k][1] + o
 # U* — целиком интерфейс, остальное — 3D (имена планов из plany.py)
