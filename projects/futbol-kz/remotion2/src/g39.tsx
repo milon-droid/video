@@ -4,18 +4,18 @@ import {Img, staticFile} from 'remotion';
 import {Beat, El, make} from './gp';
 import {clamp, useT} from './k';
 import {Hand, Sc, Shaka, Wd} from './g38';
-const NV = '#0a1020', RE = '#e4002b', GD = '#ffec2d', FU: React.CSSProperties = {position: 'absolute', left: 0, top: 0, width: 1080, height: 1920};
-const EX = (t: number, a: number, d = 0.6) => { const x = clamp((t - a) / d); return x >= 1 ? 1 : 1 - 2 ** (-10 * x); }, IO = (t: number, a: number, d: number) => { const p = clamp((t - a) / d); return p < 0.5 ? 8 * p ** 4 : 1 - (-2 * p + 2) ** 4 / 2; };
-const f = (s: number, c = '#fff'): React.CSSProperties => ({fontFamily: 'FiraX', fontWeight: 900, fontSize: s, color: c, lineHeight: 0.8, whiteSpace: 'pre', letterSpacing: '-0.015em', fontVariantNumeric: 'tabular-nums'});
-const se = (s: number, c = '#fff'): React.CSSProperties => ({fontFamily: 'SSerif,Bitter', fontStyle: 'italic', fontWeight: 600, fontSize: s, color: c, lineHeight: 1, whiteSpace: 'pre'});
+const NV = '#0a1020', RE = '#e4002b', GD = '#ffec2d'; export const FU: React.CSSProperties = {position: 'absolute', left: 0, top: 0, width: 1080, height: 1920};
+export const EX = (t: number, a: number, d = 0.6) => { const x = clamp((t - a) / d); return x >= 1 ? 1 : 1 - 2 ** (-10 * x); }; export const IO = (t: number, a: number, d: number) => { const p = clamp((t - a) / d); return p < 0.5 ? 8 * p ** 4 : 1 - (-2 * p + 2) ** 4 / 2; };
+export const f = (s: number, c = '#fff'): React.CSSProperties => ({fontFamily: 'FiraX', fontWeight: 900, fontSize: s, color: c, lineHeight: 0.8, whiteSpace: 'pre', letterSpacing: '-0.015em', fontVariantNumeric: 'tabular-nums'});
+export const se = (s: number, c = '#fff'): React.CSSProperties => ({fontFamily: 'SSerif,Bitter', fontStyle: 'italic', fontWeight: 600, fontSize: s, color: c, lineHeight: 1, whiteSpace: 'pre'});
 type Tm = {n: string; s: string; c: string; d: string; q?: string}; type St = 'club' | 'live' | 'dark';
 const COMO: Tm = {n: 'Комо', s: 'como', c: '#0b4fa3', d: '#04234f'}, MU: Tm = {n: 'МЮ', s: 'mu', c: '#c8102e', d: '#4d0410'}, LAZ: Tm = {n: 'Лацио', s: 'lazio', c: '#4fa9e6', d: '#0c4478'}, BAY: Tm = {n: 'Бавария', s: 'bay', c: '#d00a2d', d: '#4a0313'};
 const Lg: React.FC<{n: string; s: number; st?: React.CSSProperties}> = ({n, s, st}) => <Img src={staticFile(`logo/${n}.png`)} style={{width: s, height: s, objectFit: 'contain', ...st}} />;
 /** зерно: статичный шум, убирает пластиковую гладкость заливок */
-const Gr: React.FC<{o?: number}> = ({o = 0.16}) => <svg width={1080} height={1920} style={{...FU, mixBlendMode: 'overlay', opacity: o}}><filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves={2} seed={4} /><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 2.4 -.7" /></filter><rect width={1080} height={1920} filter="url(#gr)" /><rect width={1080} height={1920} fill="#fff" opacity={0} /></svg>;
+export const Gr: React.FC<{o?: number}> = ({o = 0.16}) => <svg width={1080} height={1920} style={{...FU, mixBlendMode: 'overlay', opacity: o}}><filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves={2} seed={4} /><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 2.4 -.7" /></filter><rect width={1080} height={1920} filter="url(#gr)" /><rect width={1080} height={1920} fill="#fff" opacity={0} /></svg>;
 /** полосы ткани футболки */
 const Wv = 'repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 3px,rgba(0,0,0,.05) 3px 6px)';
-const Sq: React.FC<{d: string; a: number; n: number; m?: boolean; st?: React.CSSProperties}> = ({d, a, n, m, st}) => { const t = useT(), i = Math.max(1, Math.min(n, 1 + Math.floor((t - a) * 30 + 0.01))); return <Img src={staticFile(`ui/${d}${m ? '_m' : ''}/${String(i).padStart(3, '0')}.${m ? 'webp' : 'jpg'}`)} style={{...FU, ...st}} />; };
+export const Sq: React.FC<{d: string; a: number; n: number; m?: boolean; st?: React.CSSProperties}> = ({d, a, n, m, st}) => { const t = useT(), i = Math.max(1, Math.min(n, 1 + Math.floor((t - a) * 30 + 0.01))); return <Img src={staticFile(`ui/${d}${m ? '_m' : ''}/${String(i).padStart(3, '0')}.${m ? 'webp' : 'jpg'}`)} style={{...FU, ...st}} />; };
 /** фон в трёх отделках */
 const Bg: React.FC<{k: St; a: number; T: Tm; d: string; n: number; z: number}> = ({k, a, T, d, n, z}) => { const t = useT(), p = EX(t, a, 0.7), br = t - a;
   if (k === 'live') return <><Sq d={d} a={a} n={n} st={{filter: `blur(${16 * p}px) saturate(${1 - 0.35 * p}) brightness(${1 - 0.42 * p})`, transformOrigin: '50% 70%', transform: `scale(${z * (1 + 0.1 * p)})`}} /><div style={{...FU, background: `linear-gradient(200deg,${T.c}66,transparent 45%,${NV}cc)`, opacity: p}} /></>;
