@@ -7,6 +7,8 @@
 - Страница: `page/index.html` + `page/k/*.jpg`.
 - **Лица (29.12):** готовые головы `$LIB/heads/*.blend`. `src/cut_head.py` — Blender Studio, `src/mpfb_people.py` — MPFB/MakeHuman, `src/cut_avatar.py` — 100Avatars (VRM), `src/cut_glb.py` — любая GLB; `src/get_faces.sh` скачивает и режет всё.
 - `people.CAST` = список (имя, None), после `spit()` и камеры вызвать `people.heads_on()` (сажает головы без повторов рядом). Планы `src/shots3.py`: `f_*` вертел, `u_*` в упор × anim/zveri/clay/emoji/real; пластилин — `clay_all()`.
+- **Мимика (29.12):** `src/face_keys.py <имя> <blend> <доля>` запекает позы родного рига в ключи формы (blink, wide, smile, sad, open, up/down/left/right); бабушке мимику даёт `cut_avatar.py` из аватара. Лист поз — см. `anim.Face`.
+- **Движение:** `src/anim.py hook|nozh --f 0-65:2 --w 540 --spp 12 --out <папка>` (24 к/с), время и звуки `src/anim_time.py`, сборка `src/proba.py` (RIFE + звук).
 ## Модели CC BY — в подпись к посту
 - jk2 7d95660645834760a0a638775e5fe4a7 Puffer Jacket — oluwaphemi · doner cb7d6cae048c4ba4b3d6bae84ab0f723 Food Döner Kebap — Bob
 - hat2 fd831b815fcd4b6894d840adf460fb18 Junior's Winter Hat — 321Blender · hat3 a62a526d8de74359a975a80572510d37 Gophers Winter Hat — djeustice (клубный логотип: в ролике заменить) · hat7 8120ab4c7d214d77ac34220c10397fa8 Hat Winter 2 — Kiril..Pronichev
@@ -18,5 +20,8 @@
 - `primitive_cube` = 2 м, плоскости с box-проекцией запекать поворот, иначе полосы. Рукав-варежка торцом к камере — «пончик», руки заводить сбоку.
 - Мультяшная голова смешнее реалистичной: спокойное лицо видно сразу.
 - YouTube 29.12 отвечает 403 → рефы с Dailymotion (`api.dailymotion.com/videos?search=`).
+- Планка качества — «Sprite Fright» (Blender Studio, те же герои): один тёплый ключ сбоку + холодный край + почти чёрный фон (`anim.light`), лица крупные (`people.SZ` 1.3–1.5), все смотрят на событие, у каждого своё моргание.
+- Глаза Blender Studio сплюснуты: крутить по эллипсоиду, иначе вылезают из век.
 ## Статус
+- 29.12: автор: «Бери мультгероев и смотри ролики, бери мои собранные как качество, ибо мы можем очень хорошо». Лица = мультгерои. Раскадровку не назвал → работаем по «Вечной шаурме». Снимаю пробу движения 6 с (лица в упор + нож у носа).
 - 29.12: 5 вариантов лиц (10 кадров) на странице вместе с 3 раскадровками; ждём выбор лиц и раскадровки. Старые 13 кадров — со старыми лицами, переснять. Анимации, звука, голоса ещё нет.
