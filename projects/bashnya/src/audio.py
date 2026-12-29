@@ -57,7 +57,7 @@ for i in range(3): q = at('z_zak', (i + .30) / 3); sfx('impact-heavy-firm', q, .
 for i in range(13): ham(at('g_yarus', .04 + .072 * i), .055, .85 + .04 * i)
 # толчок
 sfx('bass-rumble-long', s0('v_tryas') - .05, .13); sfx('cinematic-metal-massive', s0('v_tryas') + .3, .07, 2.4); shum(s0('v_tryas'), s1('v_tryas'), 30, 120, .07, .15, .4); sfx('notification-error-clear', v0_ + .55, .05); sfx('oc-METLFric_ScratchCreepy_OS_01', s0('v_kach') + .2, .030, 2.5); P1(w['dom']); P1(w['bas']); [sfx('data-tick', w['pbo'] + i * .15, .04) for i in range(6)]; sfx('notification-success-clear', w['pbo'] + .9, .06)
-stamp(V['o1'][0] + .35); sfx('notification-success-clear', V['o1'][0] + .5, .06); WH(s0('i_verh')); P1(w['m276']); P1(w['gor']); sfx('props-shop-bell', s0('i_kassa') + .15, .06); sfx('impact-light-firm', s0('i_baur') + .05, .06); P1(w['kru']); P1(w['bau'], .06)
+stamp(V['o1'][0] + .35); sfx('notification-success-clear', V['o1'][0] + .5, .06); WH(s0('i_verh')); P1(w['m276']); P1(w['gor']); sfx('props-shop-bell', s0('i_kassa') + .02, .022, .9); sfx('impact-light-firm', s0('i_baur') + .05, .06); P1(w['kru']); P1(w['bau'], .06)
 # копия: музыка обрывается, потом далёкая гармонь
 sfx('music-vinyl-stop' if 'music-vinyl-stop' in PATH else 'whoosh-slow-hard', w['uzh'] - .55, .05); P1(w['uzh'], .07); sfx('whoosh-slow-soft', s0('c_kopia') + .2, .05); [P1(w[k], .06) for k in ('m400', 'g09', 'm20')]; stamp(w['c365'] + .1); sfx('oc-VEHCar_CarEngineSlow_LOOP_01', s0('c_fury'), .03, 1.2); sfx('bsb-bird-wings-flight', s0('c_paris') + .1, .05, 1.2)
 P1(w['otp']); P1(w['kak']); P1(w['kak'] + .25); [P1(w['sled'] + .15 + i * .14) for i in range(3)]; [WH(s0(k), .035) for k in ('d_sklad', 's_nomer', 'p_pesok', 'z_zak', 'z_bolt', 'v_kach', 'c_mest', 'o_vecher')]
