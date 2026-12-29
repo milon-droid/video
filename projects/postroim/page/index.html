@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Построим и проверим: два дома</title>
+<meta name="claude:search" content="Раскадровка двух коротких вертикальных 3D-роликов рубрики «Построим и проверим»: кирпичный дом, который обороняют от вора, и зелёный дом, улетающий на шарах. Кадры, покадровые таблицы с голосом и звуком, расчёты, варианты хука и интерфейса, которые можно отметить и скопировать.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Golos+Text:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1a15);--ink:light-dark(#14211b,#eef3ef);--soft:light-dark(#55645c,#a9b8af);--line:light-dark(#d3dbd6,#2c3f36);--red:#c9281d;--green:#12382a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.n{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:clamp(30px,4.4vw,42px)}h3{font-size:22px}p{margin:.5em 0;max-width:68ch}
+a{color:inherit;text-underline-offset:3px}img{display:block;width:100%;height:auto}
+.w{max-width:1240px;margin:auto;padding:0 20px}
+header{background:var(--green);color:#fff}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:4px}.duo a{position:relative;overflow:hidden;display:block;height:min(62vh,640px)}.duo img{height:100%;object-fit:cover}
+.duo a:first-child img{object-position:50% 38%}.duo a:last-child img{object-position:50% 42%}
+.duo b{position:absolute;left:14px;bottom:14px;background:#fff;color:#14211b;padding:6px 12px;font:600 18px Oswald,sans-serif}
+header .w{padding-block:26px 30px}header p{color:#dfe9e3}
+section{padding:52px 0}.band{background:var(--green);color:#fff}.band p,.band small{color:#dfe9e3}
+.pics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}figure{margin:0}figcaption{font-size:14px;color:var(--soft);padding-top:6px;line-height:1.35}
+.shot{display:grid;grid-template-columns:74px 150px minmax(0,1.5fr) minmax(0,1fr);gap:20px;padding:18px 0;border-top:1px solid var(--line);align-items:start}
+.shot .n{font-size:20px;color:var(--red)}:root[data-theme=dark] .shot .n{color:#ff7466}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .shot .n{color:#ff7466}}
+.shot .v{font-size:19px;line-height:1.4;font-weight:500;margin:0 0 6px}.shot div p{margin:0 0 6px}.shot small{color:var(--soft);font-size:14.5px;display:block;line-height:1.45}.shot small b{color:var(--ink)}
+.ph{aspect-ratio:9/16;background:var(--green);color:#fff;display:grid;place-items:center;text-align:center;font-size:15px;padding:10px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin:26px 0}.nums .n{font-size:clamp(30px,4vw,46px)}.nums small{font-size:15px;line-height:1.4;display:block}
+.opt{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0 34px}
+.opt label{cursor:pointer;display:block;border:2px solid var(--line);padding:0 0 12px;position:relative}.opt label:has(:checked){border-color:var(--red);box-shadow:0 0 0 2px var(--red)}.opt label:focus-within{outline:3px solid #4c9a78;outline-offset:3px}
+.opt span{display:block;padding:10px 12px 0;font-size:16px;line-height:1.4}.opt span b{font:600 19px Oswald,sans-serif}.opt input{position:absolute;right:12px;bottom:12px;width:22px;height:22px;accent-color:var(--red);margin:0}.opt .t span{padding-right:44px}
+.f{position:relative;container-type:inline-size;aspect-ratio:9/16;overflow:hidden;color:#fff;font-family:Oswald,sans-serif;font-weight:500}.f>img{position:absolute;inset:0;height:100%;object-fit:cover}.f>div{position:absolute}
+textarea{width:100%;font:16px/1.5 "Golos Text",sans-serif;padding:12px;min-height:110px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+button{font:600 18px Oswald,sans-serif;min-height:48px;padding:0 24px;border:0;background:var(--red);color:#fff;cursor:pointer;margin-top:12px}button:focus-visible,a:focus-visible{outline:3px solid #4c9a78;outline-offset:3px}
+ul{padding-left:20px;margin:.6em 0}li{margin:.35em 0;max-width:75ch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+@media(max-width:820px){.pics{grid-template-columns:1fr 1fr}.nums{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr;gap:26px}.shot{grid-template-columns:104px minmax(0,1fr);gap:6px 14px}.shot>.n{grid-column:1/-1}.shot>:nth-child(4){grid-column:2}.opt{grid-template-columns:1fr}.opt .f{max-width:300px;margin:auto}.opt.x{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.duo a{height:46vh}.opt.x{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="duo"><a href="#dom-a"><img src="img/a_dom2.jpg" alt="Кирпичный дом зимним вечером"><b>Дом 1. Осада</b></a><a href="#dom-b"><img src="img/b_vesy.jpg" alt="Зелёный дом летит на шарах, из него падает мебель"><b>Дом 2. Полёт к сестре</b></a></div>
+<div class="w"><h1>Построим и проверим: два дома</h1><p>Один дом не пускает вора, второй сбегает от бульдозера. Дома придуманы и собраны нами: настроение знакомое, а форма, цвет, герои и сюжет свои. Ниже кадры, раскадровка по секундам и варианты, которые нужно выбрать.</p></div></header>
+
+<section id="dom-a"><div class="w"><h2>Дом 1. Осада: успеть до полуночи</h2><p>Вор придёт в полночь, взрослых дома ноль. Строим кирпичный дом слой за слоем, на каждом слое проверяем один вопрос: вор тут пройдёт?</p>
+<div class="pics" id="pa"></div><div class="nums" id="na"></div><h3>Раскадровка, 1:52</h3><div id="sa"></div></div></section>
+
+<section id="dom-b" style="border-top:1px solid var(--line)"><div class="w"><h2>Дом 2. Полёт: сбежать до утра</h2><p>Утром дом бабы Нюры снесут. Она тридцать лет в ссоре с сестрой Людой из-за пирога и решает прилететь мириться вместе с домом. Такса Шпала против, но её не спросили.</p>
+<div class="pics" id="pb"></div><div class="nums" id="nb"></div><h3>Раскадровка, 1:54</h3><div id="sb"></div></div></section>
+
+<section class="band"><div class="w"><h2>Какими были настоящие дома</h2><div class="two" style="margin-top:20px"><div><h3>«Один дома»</h3><ul>
+<li>Дом стоит в Уиннетке под Чикаго: 671 Lincoln Avenue, 1920-е, <a href="https://www.timeout.com/chicago/news/the-iconic-house-from-home-alone-is-now-on-sale-in-the-chicago-suburbs-052824">георгианский стиль</a>. Около 850 м², 5 спален, 6 ванных.</li>
+<li>Симметричный красный кирпич, белые рамы, вход по центру. Наш специально другой: кривой силуэт, высокий фронтон с балками, круглая дверь сбоку, эркер.</li>
+<li>Комнаты по большей части снимали в декорациях, их построили в школьном спортзале: в самом доме съёмочной группе было тесно.</li>
+<li>Внутри красно-зелёная рождественская гамма. Гамму настроения взяли, планировку и мебель сделали свои. Точного плана комнат я не нашёл.</li></ul></div>
+<div><h3>«Вверх»</h3><ul>
+<li>В Юте стоит <a href="https://www.ksl.com/article/16280329">точная копия дома</a>, около 260 м², её строили с разрешения Disney.</li>
+<li>Для Airbnb в 2024 году сделали <a href="https://abc7.com/post/the-house-from-up-airbnb-icons-air-bnb/14756787">летающую копию</a>: около 8 000 шаров, а поднимает её кран.</li>
+<li>Похожая история была в Сиэтле: Эдит Мейсфилд <a href="https://www.historylink.org/file/11092">отказалась от миллиона долларов</a> за домик, и торговый центр построили вокруг.</li>
+<li>В 2011 году National Geographic <a href="https://phys.org/news/2011-03-house-balloons-flies-world-video.html">подняла лёгкий дом</a> примерно на 300 метеошарах, около 3 км высоты.</li>
+<li>Наш дом: узкий, тёмно-зелёный, ржавая крыша, кривая пристройка, три отдельные грозди вместо одной разноцветной.</li></ul></div></div></div></section>
+
+<section id="vybor"><div class="w"><h2>Выберите варианты</h2><p>Отметьте по одному в каждом ряду, внизу кнопка соберёт ответ текстом.</p><div id="opts"></div>
+<label for="note"><h3>Правки своими словами</h3></label><p><textarea id="note" placeholder="Например: у дома 1 убрать снег с окон, баба Нюра пусть будет дед"></textarea></p><button id="copy" type="button">Скопировать ответ</button> <span id="ok" role="status"></span></div></section>
+
+<section style="border-top:1px solid var(--line)"><div class="w"><h3>Что ещё нужно и чьи модели</h3><p>Фрагменты фильма и мультфильма сам не скачиваю. Если пришлёте файл в чат или на Диск, подрежу и вставлю на отмеченные места. Без них ролики тоже складываются: вместо фрагмента идёт наш общий план.</p><p>Модели с обязательным указанием автора (CC BY): такса, spooneystone; бульдозер, bertanbaday; деревенский туалет, Kobyla. Мебель, трава, инструменты и часы: Poly Haven, CC0. Все числа на странице прикидочные, перед озвучкой пересчитаю.</p></div></section>
+<script>{
+const $=i=>document.getElementById(i),im=(s,a='')=>`<img src="img/${s}.jpg" alt="${a}" loading="lazy">`;
+const pics=(id,a)=>$(id).innerHTML=a.map(([s,t])=>`<figure>${im(s,t)}<figcaption>${t}</figcaption></figure>`).join('');
+pics('pa',[['a_dom','Общий план: снег на крыше, следы ведут к двери'],['a_stroy','Стена как торт: кирпич, мембрана, плита, утеплитель, каркас'],['a_vnutri','Гостиная: камин, ёлка, на часах 23:45'],['a_koshka','Прихожая: пять засовов и забытая дверца для кота']]);
+pics('pb',[['b_dom','Дом посреди стройки, бульдозер уже приехал'],['b_huk2','Взлёт: видно лаги, землю и корни'],['b_pirog','Кухня: пирог, тетрадь с рецептами, рация'],['b_fin','Посадка в капусту к сестре']]);
+const nums=(id,a)=>$(id).innerHTML=a.map(([n,t])=>`<div><div class="n">${n}</div><small>${t}</small></div>`).join('');
+nums('na',[['13 000','кирпичей на облицовку, около 180 м²'],['35 тонн','весит одна кирпичная рубашка дома'],['720','стальных связей держат кирпич за каркас'],['300 кг','снега сходит с крыши на вора, скорость почти 40 км/ч']]);
+nums('nb',[['20 тонн','весит дом на 60 м² вместе с мебелью'],['2 млн','обычных шариков, если каждый тянет 10 граммов'],['231 день','надувать их одному, по 10 секунд на шарик'],['3 300','шаров ростом 2,4 м хватит вместо двух миллионов']]);
+const shots=(id,a)=>$(id).innerHTML=a.map(([t,p,v,k,u,s])=>`<div class="shot"><div class="n">${t}</div>${p?im(p):'<div class="ph">Ваш фрагмент, 6–8 секунд</div>'}<div><p class="v">${v}</p><small>${k}</small></div><div><small><b>На экране:</b> ${u}</small><small><b>Звук:</b> ${s}</small></div></div>`).join('');
+shots('sa',[
+['0:00','a_huk','«Он пришёл за подарками. Получил триста килограммов снега».','Снег срывается с крыши, накрывает вора. Торчат сапоги, качается лом.','«300 кг»','глухой удар, тишина, один колокольчик'],
+['0:05','a_dom2','«Построим и проверим. Строим дом, потом пробуем в него залезть».','Камера облетает угол дома, окна загораются по одному. Заставка рубрики.','название рубрики, таймер до полуночи','щелчки света, короткая музыкальная отбивка'],
+['0:11','','«Все помнят дом, который отбился от двух взрослых. Проверим, что умеет наш».','Фрагмент фильма как цель. Если не пришлёте, ставим общий план с приближением.','рамка «было в кино»','звук фрагмента, потом стоп-плёнка'],
+['0:19','a_dom','«Понадобится: тринадцать тысяч кирпичей, доски, вата, семьсот двадцать железок. Взрослых: ноль».','Материалы падают на снег по одному и встают рядом с домом.','список с количеством, последняя строка «взрослых: 0»','на каждый предмет свой стук'],
+['0:29','a_stroy','«Сначала скелет из досок. Вор тут пройдёт? Пройдёт. Даже боком не надо».','Стойки каркаса встают через каждые 40 см, силуэт свободно проходит между ними.','защита 5%','удары молотка в ритм музыки'],
+['0:38','a_stroy','«Вата, плита, плёнка. Вата от мороза, плита от ветра, плёнка от воды. От вора пока только грустный вид».','Слои наезжают слева направо, у каждого подпись.','защита 20%, названия слоёв','шорох ваты, хлопок плиты, степлер'],
+['0:49','a_huk','«Теперь кирпич. Секрет: он дом не держит. Это дом держит кирпич».','Кирпичи ложатся рядами, крупно видна стальная связь. Почему: без связей стенка отойдёт от каркаса.','35 тонн, 720 связей, защита 55%','звонкий стук кирпича, скребок мастерка'],
+['1:01','a_dom2','«Крыша крутая, сланец гладкий. Снег лежит, пока его держит одна доска. Запомните доску».','Пролёт вдоль ската, крупно доска-снегозадержатель. Это подготовка к финалу.','стрелка «доска»','скрип дерева'],
+['1:11','a_vnutri','«Внутри уют. До полуночи пятнадцать минут».','Камера проходит мимо камина к часам, огонь отражается в маятнике.','таймер 00:15:00 краснеет','огонь, маятник всё громче'],
+['1:20','a_koshka','«Пять засовов. Дверь выдержит бегемота. А дверцу для кота… забыли».','Засовы щёлкают по одному, пауза. Снизу бьёт луч фонарика.','защита 95%, затем 40%','пять щелчков, тишина, скрип дверцы'],
+['1:32','a_koshka','«Он сунул руку. Нащупал верёвку. Потянул. Помните доску?»','Рука в перчатке тянет верёвку, она уходит вверх, к той самой доске на крыше.','схема: дверца, верёвка, доска, снег','натяжение верёвки, треск'],
+['1:41','a_huk','«Падение с шести метров, почти сорок километров в час. Приятного аппетита».','Повтор хука с другой точки, теперь понятно, почему снег упал.','защита 100%, «кот не пострадал»','большой мягкий удар, колокольчик'],
+['1:47','a_dom','«Какой дом строим следующим?»','Рассвет, из сугроба торчат сапоги, рядом сидит кот.','вопрос и место для ответа','тишина, мяу']]);
+shots('sb',[
+['0:00','b_huk','«Дом улетел. Туалет не предупредили».','Дом отрывается от земли, сыплется земля, туалет остаётся. Бульдозер глохнет.','высота: 5 м','треск брёвен, скрип шаров, мотор глохнет'],
+['0:05','b_dom2','«Построим и проверим. Утром этот дом снесут, значит, у нас одна ночь».','Облёт дома между недостроями, над забором горит окно. Заставка рубрики.','название рубрики, таймер «до сноса 10:00:00»','стройка вдалеке, отбивка'],
+['0:12','','«В мультфильме хватило одной ночи и пачки шариков. Посчитаем».','Фрагмент как цель. Если не пришлёте, показываем нашу связку шаров.','рамка «было в мультике»','звук фрагмента, стоп-плёнка'],
+['0:20','b_pirog','«Баба Нюра и её сестра Люда не разговаривают тридцать лет. Из-за пирога. Лететь к ней далеко, мириться ещё дальше».','Пирог на столе, рядом тетрадь рецептов: между страниц неотправленные письма.','страница тетради, рисунок оживает','часы, шелест бумаги'],
+['0:31','b_dom','«Понадобится: дом, двадцать тонн. Шарик поднимает десять граммов. То есть шариков нужно два миллиона».','Дом встаёт на весы, стрелка бьёт в край. На другую чашу падает один шарик.','20 т и 10 г','лязг весов, писк шарика'],
+['0:41','b_vnutri','«Надувать двести тридцать один день. За ночь успеем тридцать шесть кило. Это такса, чайник и немного надежды».','Ускоренная ночь: шарики заполняют кухню, такса медленно всплывает.','счётчик шаров, 36 кг','насос в ритм, один хлопок'],
+['0:52','b_huk2','«Берём метеозонды: два с половиной метра каждый. Таких хватит трёх тысяч трёхсот».','Большие шары встают гроздьями. Почему: шар вдвое шире поднимает в восемь раз больше.','маленький и большой шар рядом','гул газа, басовый скрип резины'],
+['1:02','b_krysha','«Привязали к крыше. И крыша улетела. Одна».','Крыша уходит вверх, доски летят, диван на чердаке смотрит в небо.','высота крыши 9 м, дома 0 м','хруст, пауза, чайка'],
+['1:11','b_huk2','«Шары поднимают то, к чему привязаны. Значит, тянем за балки под полом».','Тросы проходят сквозь дом к нижней раме, узлы затягиваются.','схема: где держать','щелчки карабинов, натяжение'],
+['1:20','b_vesy','«Всё равно тяжело. Печка, прощай. Диван, прощай. Рация… ладно, тоже».','Вещи летят из окна, после каждой дом подпрыгивает.','чек: что выкинули и сколько это шаров','свист, далёкий удар'],
+['1:32','b_vnutri','«В полёте пол наклонён, пирог цел. Приоритеты».','Кухня накренилась, лампа висит косо, за окном облака.','высотомер, крен 5°','ветер, звон посуды'],
+['1:41','b_fin','«Отвязываем шары по одному. Сели мягко. Прямо в капусту».','Дом опускается в огород, грозди тянутся вверх. Почему по одному: если сразу, упадём.','таймер остановился: 00:00:07','хруст капусты, выдох'],
+['1:49','b_fin','«Тридцать лет молчали. — Пирог принесла?»','Дверь открывается, на пороге пирог. Титр с вопросом зрителям: к кому полетели бы вы?','вопрос и место для ответа','птицы, тёплая музыка']]);
+// интерфейсы поверх кадров
+const plan=`<svg viewBox="0 0 100 70" style="display:block;width:100%"><g fill="none" stroke="#fff" stroke-width="1.6"><path d="M6 22h38v-10h50v50H44v-8H6z"/><path d="M44 22v14M44 46v8M66 12v20M66 44v18"/></g><g fill="#ffce3a"><circle cx="54" cy="62" r="4"/><circle cx="20" cy="54" r="4"/><circle cx="94" cy="30" r="4"/></g><circle cx="80" cy="62" r="5" fill="#ff3b2e"/></svg>`;
+const ui={a1:`<div style="inset:5cqw 5cqw auto;background:#0f3f66ee;padding:4cqw"><div style="display:flex;justify-content:space-between;font-size:6cqw;margin-bottom:2cqw"><span>План обороны</span><span>00:15:00</span></div>${plan}<div style="font-size:5cqw;color:#ffd9d5">Кошачья дверца: открыта</div></div>`,
+a2:`<div style="inset:0;background:#0c3a1f66"></div><div style="inset:5cqw;border:.8cqw solid #ffffffcc"></div><div style="left:9cqw;top:9cqw;font-size:6cqw"><span style="color:#ff5a4d">●</span> Камера у двери</div><div style="right:9cqw;top:9cqw;font-size:6cqw">23:59</div><div style="left:22cqw;top:86cqw;width:58cqw;height:50cqw;border:1cqw solid #ff5a4d"><span style="position:absolute;top:-9cqw;background:#ff5a4d;padding:0 2cqw;font-size:5.5cqw">Гость, вверх ногами</span></div>`,
+a3:`<div style="left:5cqw;right:5cqw;top:6cqw;background:#fff;color:#14211b;padding:3cqw 4cqw;border-radius:3cqw"><div style="display:flex;justify-content:space-between;font-size:6cqw"><span>Вор пройдёт?</span><b style="color:#c9281d">Да, снизу</b></div><div style="display:flex;gap:1.5cqw;margin-top:2cqw">${[1,1,1,1,1,0].map(x=>`<svg viewBox="0 0 20 24" style="flex:1"><path d="${x?'M5 11V7a5 5 0 0 1 10 0v4':'M5 11V7a5 5 0 0 1 9-3'}" fill="none" stroke="${x?'#12382a':'#c9281d'}" stroke-width="2.4"/><rect x="2" y="11" width="16" height="12" rx="2" fill="${x?'#12382a':'#c9281d'}"/></svg>`).join('')}</div></div>`,
+b1:`<div style="left:4cqw;right:4cqw;bottom:8cqw;background:#fffffff2;color:#14211b;padding:3cqw"><svg viewBox="0 0 100 44" style="display:block;width:100%"><path d="M50 8v30M38 40h24" stroke="#14211b" stroke-width="2"/><path d="M14 20L86 6" stroke="#14211b" stroke-width="2.4"/><path d="M4 32h20l-10-12z" fill="none" stroke="#14211b"/><path d="M8 31V25l6-5 6 5v6z" fill="#1f6a3d"/><path d="M76 18h20L86 6z" fill="none" stroke="#14211b"/><g fill="#c9281d"><circle cx="82" cy="14" r="3.4"/><circle cx="88" cy="13" r="3.4"/><circle cx="86" cy="9" r="3.4"/></g></svg><div style="display:flex;justify-content:space-between;font-size:6.4cqw"><span>дом 17,4 т</span><span>шары 16,9 т</span></div></div>`,
+b2:`<div style="right:4cqw;bottom:7cqw;width:58cqw;background:#fffdf6;color:#1a1a1a;padding:4cqw;font-size:5.4cqw;transform:rotate(-2deg)"><b style="font-size:6.4cqw">Чек за полёт</b>${[['Печка','−800 кг'],['Диван','−60 кг'],['Шкаф','−90 кг'],['Рация','−12 кг'],['Такса','не продаётся']].map(q=>`<div style="display:flex;justify-content:space-between;border-top:.3cqw dashed #999;padding:.8cqw 0"><span>${q[0]}</span><span>${q[1]}</span></div>`).join('')}</div>`,
+b3:`<div style="left:5cqw;top:6cqw;width:36cqw;height:36cqw;border-radius:50%;background:#14211b;border:1.6cqw solid #d9a441;display:grid;place-items:center;font-size:11cqw;line-height:1;text-align:center"><span>640<br><i style="font-size:5cqw;font-style:normal">метров</i></span></div><div style="right:5cqw;top:9cqw;background:#c9281d;padding:2cqw 4cqw;font-size:6.4cqw">до сноса 01:12:40</div>`};
+const fr=(k,i)=>`<div class="f">${im(i)}${ui[k]}</div>`;
+const O=[['Хук, дом 1',1,[['a_huk','Снег накрыл вора','«Он пришёл за подарками. Получил триста килограммов снега»'],['a_koshka','Забытая дверца','«Пять засовов. И одна дверца для кота»'],['a_dom','Следы к двери','«Следы ведут в дом. Обратно следов нет»']]],
+['Хук, дом 2',1,[['b_huk','Туалет не предупредили','«Дом улетел. Туалет не предупредили»'],['b_krysha','Улетела крыша','«План был поднять дом. Улетела крыша»'],['b_vesy','Диван в небе','«Если на вас упал диван, это баба Нюра худеет»']]],
+['Интерфейс, дом 1',0,[['a1:a_dom2','План обороны','чертёж с точками входа, дыра горит красным'],['a2:a_huk','Камера у двери','всё видим глазами дверной камеры'],['a3:a_koshka','Ряд замков','каждый шаг закрывает один замок']]],
+['Интерфейс, дом 2',0,[['b1:b_dom','Весы','дом против шаров, стрелка живая'],['b2:b_vesy','Чек за полёт','что выкинули и сколько полегчало'],['b3:b_huk2','Приборы','высотомер и таймер до сноса']]],
+['С какого начинаем',0,[['a_dom','Дом 1. Осада','зима и ёлка, лучше выпускать к праздникам'],['b_huk','Дом 2. Полёт','не зависит от сезона, сильнее первый кадр']]]];
+$('opts').innerHTML=O.map(([h,,a],i)=>`<h3 id="g${i}">${h}</h3><div class="opt x" role="radiogroup" aria-labelledby="g${i}">${a.map(([p,t,d],j)=>{const[k,q]=p.split(':');return`<label class="t">${q?fr(k,q):im(k)}<span><b>${t}</b><br>${d}</span><input type="radio" id="o${i}_${j}" name="o${i}" value="${t}"></label>`}).join('')}</div>`).join('');
+const st=()=>({r:O.map((_,i)=>document.querySelector(`[name=o${i}]:checked`)?.id||''),n:$('note').value}),put=s=>{if(!s)return;(s.r||[]).forEach(i=>{const e=i&&$(i);if(e)e.checked=true});$('note').value=s.n||''};
+try{put(JSON.parse(localStorage.getItem('postroim')||'null'))}catch(e){}
+const H=window.claude?.hot;H?.snapshot?.(st);H?.ready?.(d=>put(d&&d.r?d:null));
+addEventListener('input',()=>{try{localStorage.setItem('postroim',JSON.stringify(st()))}catch(e){}});
+$('copy').onclick=async()=>{const s=st(),t=O.map(([h],i)=>`${h}: ${s.r[i]?$(s.r[i]).value:'не выбрано'}`).join('\n')+(s.n?`\nПравки: ${s.n}`:'');try{await navigator.clipboard.writeText(t);$('ok').textContent='Скопировано, вставьте в чат'}catch(e){$('note').value=t;$('note').select();$('ok').textContent='Текст выделен в поле выше, скопируйте его'}};
+}</script></body></html>
