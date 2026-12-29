@@ -44,7 +44,7 @@ def b0():                                                                       
         for v, a, z in zip(o.data.vertices, V0, V1): v.co.z = a.z + (z - a.z) * q
         o.data.update(); a = -1.9 + .45 * t; cam((118 * math.cos(a), -14 + 118 * math.sin(a), 82), (0, -14, -2), 27)
     return step, .1
-exec(_p('@shot\ndef s1()', 'def heap(').replace('def s1', 'def b1')); MT['rock'] = img('rock', 'rock_wall_08', .2, (1.9, 1.85, 1.7), obj=True); MT['soil'] = img('soil', 'brown_mud_dry', .35, (2.1, 2.0, 1.75), obj=True)
+exec(_p('@shot\ndef s1()', 'def heap(').replace('def s1', 'def b1')); MT['rock'] = img('rock', 'sandstone_cracks', .3, (1.9, 1.9, 1.8), obj=True); MT['soil'] = img('soil', 'brown_mud_dry', .35, (2.1, 2.0, 1.75), obj=True)
 exec(_p('@shot\ndef s2()', 'def flat()').replace('def s2', 'def b3')); exec(_p('@shot\ndef k1()', '@shot\ndef v1()').replace('def k1', 'def b4'))
 @shot
 def b2():                                                                          # двор мастеров: каменотёсы, бочки, лестницы лесов
@@ -96,7 +96,7 @@ def a1():                                                                       
     dusk(); LIT[0] = .4; earth(100); castle(); lawn((8, -113), pi / 2, 1800); E = [hood(x, y, Hz(x, y), 1, a, tool=1) for x, y, a in ((-6, -92, .9), (-2, -93, 1.4), (3, -92.5, 1.9), (7, -91, 2.3), (0, -96, 1.5))]; lamp((0, -91, -3), 1500, (1, .45, .14), .5)
     def step(t):
         for i, e in enumerate(E): e.rotation_euler.y = .1 + .2 * abs(math.sin(t * 15 + i))
-        cam(add(mix((8, -112, 3.5), (5, -106, 1.5), ss(t)), hand(t)), (0, -84, 4), 25)
+        cam(add(mix((8, -112, Hz(8, -112) + 3), (5.5, -107, Hz(5.5, -107) + 2.6), ss(t)), hand(t)), (0, -84, 4), 25)
     return step, .3
 @shot
 def s1():                                                                          # подкоп: крепи горят, передняя башня падает
