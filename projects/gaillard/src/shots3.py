@@ -1,6 +1,24 @@
 """Планы v2 «Строим крепость, которую не пробьют»: люди — lyudi.py, природа по фото 1856 г. и снимку с дрона (зелёный луг, белый мел, густой лес). SHOTS=shots3.py"""
 import json
 exec(open(os.path.dirname(os.environ['SHOTS']) + '/shots2.py').read())
+_Man = Man
+def Man(kind='robe', x=0, y=0, z=0, rz=0, tint=0, *a, **k):                        # v3: у рабочих разные тела и одежда; tuple в tint — король, его не трогаем
+    if kind == 'robe' and isinstance(tint, int): kind, tint = LYU[tint % len(LYU)]
+    return _Man(kind, x, y, z, rz, tint, *a, **k)
+def lopata_():                                                                     # лопата в руках: черенок и железный штык
+    if 'lopw' not in MT: MT['lopw'] = img('lopw', 'medieval_wood', 1.5, (.95, .74, .5), .1, obj=True)
+    e = link(bpy.data.objects.new('lp', None)); b = set(sc.objects); rod((0, .62, .10), (0, -.62, -.10), .021, MT['lopw']); ir = _mat('ir2', .35, (.42, .42, .44), .9)[0]; o = bxx((0, -.80, -.13), (.25, .36, .022), ir); o.rotation_euler = (.16, 0, 0)
+    for o in set(sc.objects) - b: o.parent = e
+    return e
+def lopp(u):                                                                       # лопата: воткнул — поддел — бросил за спину
+    v = u % 1; a = ss(v / .35); b = ss((v - .35) / .30); c = ss((v - .75) / .25); k = b - c; return dict(lean=.55 + .25 * a * (1 - b) - .30 * k, sh=(.95 + .75 * k, 1.05 + .55 * k), ab=(-.12, -.12), el=(.35 + .6 * k, .55 + .3 * k), hip=(.55, -.30), knee=(.55, .30), turn=.9 * k, head=-.05, dz=-.07)
+def karp(u):                                                                       # каменщик: молоток — короткий замах
+    v = u % 1; k = ss(v / .6) if v < .6 else 1 - ss((v - .6) / .14) if v < .74 else 0; return dict(lean=.30 - .10 * k, sh=(1.0, .85 + 1.15 * k), ab=(0, -.05), el=(.75, .55 + .8 * k), hip=(.22, -.12), knee=(.25, .15), head=.22, turn=-.15 * k)
+def molot():
+    if 'lopw' not in MT: MT['lopw'] = img('lopw', 'medieval_wood', 1.5, (.95, .74, .5), .1, obj=True)
+    e = link(bpy.data.objects.new('ml', None)); b = set(sc.objects); rod((0, .10, 0), (0, -.32, .03), .018, MT['lopw']); bxx((0, -.32, .03), (.09, .11, .20), _mat('ir2', .35, (.42, .42, .44), .9)[0])
+    for o in set(sc.objects) - b: o.parent = e
+    return e
 KEEP = (-8.5, 20); _sky = sky; _hazy = hazy
 def hazy(m, c, a, b_, k): _hazy(m, c, a * 1.6, b_ * 1.5, k * .72)
 MT['terra'] = None
@@ -66,21 +84,23 @@ def crown(m, z=1.735):                                                          
 def king(x, y, z, rz, **p): m = Man('robe', x, y, z, rz, (1.5, .30, .26), 1.08, **p); crown(m); return m
 @shot
 def b1():                                                                          # ров: рубим мел кирками
-    day(); lug(2); T_ = Re(); E = [Man('robe', x, y, 0, a, i, 1., **digp(.1 * i)) for i, (x, y, a) in enumerate(((.9, 1.9, 2.5), (-1.0, 3.9, 3.6), (.6, 7.2, 2.9)))]; [m.hold(pick(), 1) for m in E]; W = [Man('robe', x, y, .1, a, 3 + i) for i, (x, y, a) in enumerate(((4.3, 6.5, 2.2), (-4.2, 9.5, .6)))]; [setattr(prop('wicker_basket_01', 0, 0, .42, 0, z=0), 'parent', m.o) for m in ()]; H0 = [heap(-4.9, y, 2.2) for y in (3.4, 7, 11)]; tops(26, 62, 12); tops(8, 74, 7); R = random.Random(3); C_ = [(stone_((0, 0, -90), (.05 + .06 * R.random(),) * 3, i, 'rock'), i % 3, R.uniform(-1, 1), R.uniform(-1.2, .3), R.uniform(1.4, 2.6)) for i in range(36)]
+    day(); lug(2); T_ = Re(); E = [Man('robe', x, y, 0, a, i, 1., **digp(.1 * i)) for i, (x, y, a) in enumerate(((.9, 1.9, 2.5), (-1.0, 3.9, 3.6), (.6, 7.2, 2.9)))]; [m.hold(pick() if i != 1 else lopata_(), 1) for i, m in enumerate(E)]; W = [Man('robe', x, y, .1, a, 3 + i) for i, (x, y, a) in enumerate(((4.3, 6.5, 2.2), (-4.2, 9.5, .6)))]; BK = [prop('wicker_basket_01', 0, 0, .30, 0, z=0) for _ in W]; [(setattr(q, 'location', (0, 0, 0)), m.hold(q, 1, (0, -.10, -.02))) for q, m in zip(BK, W)]; H0 = [heap(-4.9, y, 2.2) for y in (3.4, 7, 11)]; tops(26, 62, 12); tops(8, 74, 7); R = random.Random(3); C_ = [(stone_((0, 0, -90), (.05 + .06 * R.random(),) * 3, i, 'rock'), i % 3, R.uniform(-1, 1), R.uniform(-1.2, .3), R.uniform(1.4, 2.6)) for i in range(36)]
     def step(t):
         k = .15 + .85 * ss(t, .0, .85); T_(lambda: trench(k)); T = t * 6.5; z = -3.4 * k
-        for i, m in enumerate(E): m.at(m.o.location.x, m.o.location.y, z); m.pose(**digp(T / 1.15 + i * .37))
-        for i, m in enumerate(W): m.pose(**{**walkp(0, .0), 'sh': (.5 + .3 * math.sin(T * 3 + i), .4), 'el': (.8, .7)})
+        for i, m in enumerate(E): m.at(m.o.location.x, m.o.location.y, z); m.pose(**(digp if i != 1 else lopp)(T / 1.15 + i * .37))
+        for i, m in enumerate(W): u_ = (t * 1.0 + i * .5) % 1; m.at(*((4.6 - .4 * u_, 11 - 9 * u_, .1) if i == 0 else (-4.4, 14 - 9 * u_, .1))); m.o.rotation_euler = (0, 0, 0); m.pose(**{**walkp(T * .85 + i * .4, .5), 'sh': (1.15, 1.15), 'el': (.9, .9), 'ab': (-.1, -.1)})
         for o, i, a, b, c in C_: v = ((T / 1.15 + i * .37) - .71) % 1; q = v * 1.15; m = E[i]; f = m.o.rotation_euler.z; hx, hy = m.o.location.x + .95 * math.sin(f), m.o.location.y - .95 * math.cos(f); h = c * q - 4.9 * q * q; o.location = (hx + a * q, hy + b * q, z + .1 + h) if h > 0 else (0, 0, -90)
         for h in H0: h.scale = (1, 1, .25 + .75 * k)
         cam(add(mix((2.6, -6.4, 4.3), (1.3, -4.6, 2.6), ss(t)), hand(t)), mix((0, 3, .1), (0, 4.4, -2.2), ss(t)), 27)
     return step, .55
 @shot
 def b2():                                                                          # растёт стена-бутерброд, каменщики кладут
-    day(); lug(3); flat(); S_ = sandwich(); E = [Man('robe', x, y, .1, a, i) for i, (x, y, a) in enumerate(((-2.5, 1.2, 1.6), (2.6, 2.4, -1.5), (-2.6, 5.0, 1.7), (3.4, 6.4, -1.2)))]; tops(-24, 60, 9); prop('wooden_bucket_01', 2.3, .6, .42, .3); prop('wooden_bucket_01', -2.2, .2, .42, 1); prop('wine_barrel_01', 4.6, 1.8, .95, 0)
+    day(); lug(3); flat(); S_ = sandwich(); E = [Man('robe', x, y, .1, a, i) for i, (x, y, a) in enumerate(((-2.5, 1.2, 1.6), (2.6, 2.4, -1.5), (-2.6, 5.0, 1.7), (3.4, 6.4, -1.2)))]; tops(-24, 60, 9); prop('wooden_bucket_01', 2.3, .6, .42, .3); prop('wooden_bucket_01', -2.2, .2, .42, 1); prop('wine_barrel_01', 4.6, 1.8, .95, 0); [E[i].hold(molot(), 1) for i in (0, 1)]; SB = [_stone((0, 0, 0), (.46, .30, .26), 0, j=.01) for _ in (2, 3)]; [E[i].hold(o, 1, (.0, -.10, .02)) for i, o in zip((2, 3), SB)]; P0 = [tuple(m.o.location) for m in E]
     def step(t):
         lay(S_, .4 + 6.0 * ss(t, 0, .95)); T = t * 6.5
-        for i, m in enumerate(E): q = .5 + .5 * math.sin(T * 2.6 + i * 1.9); m.pose(lean=.12 + .22 * q, sh=(1.35 - .5 * q, 1.25 - .5 * q), ab=(-.1, -.1), el=(.5 + .5 * q, .6 + .5 * q), hip=(.15, -.1), knee=(.1, .1), head=.1)
+        for i, m in enumerate(E):
+            if i < 2: m.pose(**karp(T * 1.25 + i * .45))
+            else: u_ = (T / 3.2 + i * .5) % 1; k_ = ss(u_ / .5); s_ = -1 if i == 2 else 1; m.at(P0[i][0] + s_ * 2.6 * (1 - k_), P0[i][1], .1); m.pose(**({**walkp(u_ * 3, .5), 'sh': (1.15, 1.15), 'el': (.85, .85), 'ab': (-.12, -.12)} if u_ < .5 else dict(lean=.45 * math.sin(pi * (u_ - .5) * 2), sh=(1.25, 1.25), el=(.5, .5), ab=(-.12, -.12), hip=(.2, -.1), knee=(.2, .1))))
         cam(add(mix((3.4, -5.8, 3.2), (1.5, -5.4, 4.4), ss(t)), hand(t)), mix((0, 2, .9), (0, 1.6, 1.9), ss(t)), 27)
     return step, .45
 exec(_p('@shot\ndef k1()', '    lamp((cx, y0 - 3.5, 2.0)').replace('def k1', 'def b3').replace('site(5)', 'lug(5)') + '''
@@ -162,14 +182,14 @@ def h1():                                                                       
     E = [Man('robe', x, y, .1, pi + R.uniform(-.3, .3), i, 1., head=-.35, sh=(R.uniform(0, .2), R.choice((0, 0, 2.4)))) for i, (x, y) in enumerate(((-2.0, 3.2), (-.9, 2.3), (.9, 2.8), (2.1, 3.6), (-3.2, 5.6), (3.4, 6.4), (.2, 7.2), (-1.3, 9.0)))]; DU = [dust_(R.uniform(3, 5)) for _ in range(13)]; dp = [(R.uniform(-7, 7), R.uniform(-5, 1), R.uniform(0, 8)) for _ in DU]; hit = SH3['h1']; lamp((0, Y0 + 8, 5), 9000, (1, .75, .5), 2); TT = titan_(); lamp((-14, Y0 - 16, 74), 60000, (1, .9, .8), 6)
     ST = [dust_(R.uniform(3, 6)) for _ in range(9)]; sp = [(R.uniform(-15, 15), R.uniform(9, 14), R.uniform(-3, 5), R.random()) for _ in ST]
     def step(t):
-        g = ss(t, .30, .52); g2 = ss(t, .26, .36); w_ = math.sin(t * 9); TT['head'].location = (.6 * w_, Y0 + 14, 34 + 34 * g); TT['head'].scale = (12.5,) * 3; TT['head'].rotation_euler = (.50, 0, .10 * w_)
+        g = ss(t, .035, .24); g2 = ss(t, .0, .07); w_ = math.sin(t * 9); TT['head'].location = (.6 * w_, Y0 + 14, 24 + 44 * g); TT['head'].scale = (12.5,) * 3; TT['head'].rotation_euler = (.50, 0, .10 * w_)
         for n, z in (('hl', 1), ('hr', -1)): TT[n].location = (z * 17, Y0 + 1.8 + 6 * (1 - g2), 53.2 - 16 * (1 - g2) ** 2); TT[n].scale = (6.6,) * 3; TT[n].rotation_euler = (.15 - 1.2 * (1 - g2), 0, 0)
-        for o, (x, y, z, h) in zip(ST, sp): u = (t * 2.2 + h) % 1; o.location = (x, Y0 + y, 52 + z + 9 * u) if t > .30 else (0, 0, -190); o.scale = ((.5 + 1.1 * u) * 3.4 * min(1, 5 * (1 - u)) * g + .01,) * 3
+        for o, (x, y, z, h) in zip(ST, sp): u = (t * 2.2 + h) % 1; o.location = (x, Y0 + y, 52 + z + 9 * u) if t > .03 else (0, 0, -190); o.scale = ((.5 + 1.1 * u) * 3.4 * min(1, 5 * (1 - u)) * g + .01,) * 3
         q = max(t - hit, 0) * 6.4; [setattr(o, 'hide_render', q > 0) for o in FC]; [setattr(o, 'hide_render', q <= 0) for o, *_ in BL]
         for o, p, v, w in BL: z = p.z + v.z * q - 9 * q * q; o.location = p + Vector((v.x * q, v.y * q, 0)); o.location.z = max(z, .5); o.rotation_euler = w * min(q, 1.3)
         for o, (x, y, z) in zip(DU, dp): o.location = (x * (1 + q * 1.2), Y0 + y * q * 2.2 - 1, z * (.6 + q * .7) + 1) if q > 0 else (0, 0, -190); o.scale = (2.5 + 5.5 * q ** .6,) * 3
         for i, m in enumerate(E): q > .12 and m.pose(**{**walkp(q * 1.6 + i * .3, .75), 'sh': (2.3, 2.1), 'el': (.7, .6), 'head': .1}); q > .12 and (setattr(m.o.rotation_euler, 'z', (i % 3 - 1) * .4), m.at(m.o.location.x, m.o.location.y - .10, .1))
-        s = .10 * math.exp(-q * 2.2) * math.sin(q * 70) if q else 0; u = ss(t, .08, .36) - ss(t, .66, .84); cam(add(mix((.6, -4.6, 1.5), (.2, -3.4, 1.7), ss(t)), (s, 0, s)), mix((0, Y0, 14), (0, Y0, 39), u) if not q else (0, Y0, 14 - 5 * min(q * 3, 1)), 22 + 7 * (ss(t, .28, .52) - ss(t, .64, .82)))
+        s = .10 * math.exp(-q * 2.2) * math.sin(q * 70) if q else 0; u = ss(t, -.05, .16) - ss(t, .40, .50); [setattr(c_, 'hide_render', g <= .02) for c_ in TT['head'].children_recursive]; cam(add(mix((.6, -4.6, 1.5), (.2, -3.4, 1.7), ss(t)), (s, 0, s)), mix((0, Y0, 14), (0, Y0, 39), u) if not q else (0, Y0, 14 - 5 * min(q * 3, 1)), 22 + 7 * (ss(t, .0, .24) - ss(t, .40, .50)))
     return step, .45
 @shot
 def h2():                                                                          # пустая скала, по ней бежит светящийся чертёж
@@ -183,7 +203,7 @@ def m2():                                                                       
     return step, .5
 @shot
 def g1():                                                                          # «дано»: король и материалы, падают по одному
-    day(); lug(9, stuff=False); flat(); wd = img('wd', 'medieval_wood', .5, (.95, .80, .62), .2, obj=True); K = king(-1.35, -1.6, .1, .55); mt = Man('robe', -2.35, -.2, .1, .75, 1); X_ = []; R = random.Random(5)
+    day(); lug(9, stuff=False); flat(); wd = img('wd', 'medieval_wood', .5, (.95, .80, .62), .2, obj=True); K = Man('robe', -1.45, -1.5, .1, 1.9, 0); K.hold(molot(), 1); mt = Man('robe', -2.5, .2, .1, 1.2, 2); N_ = Man('robe', 4, 0, .1, -pi / 2, 3); bs = prop('wicker_basket_01', 0, 0, .34, 0, z=0); bs.location = (0, 0, 0); N_.hold(bs, 1, (0, -.12, 0)); mt.hold(lopata_(), 1); chs = _stone((-.95, -1.75, .42), (.7, .5, .6), .3); X_ = []; R = random.Random(5)
     def pal(x, y, w=1.5, d=1.2): [bxx((x, y + (i - 2) * d / 4.4, .10), (w, .16, .04), wd) for i in range(5)]; [bxx((x + s * w * .4, y, .04), (.10, d, .10), wd) for s in (-1, 0, 1)]
     def kam(): pal(0, 0); [_stone(((i - 1) * .47, (j - .5) * .52, .28 + k * .32), (.45, .50, .30), R.uniform(-.03, .03), j=.012, R=R) for k in range(3) for i in range(3) for j in range(2) if not (k == 2 and i == 2)]
     def izv(): [prop('wine_barrel_01', x, y, .85, a, z=0) for x, y, a in ((-.42, 0, 0), (.42, .1, 1), (0, -.62, 2))]; [setattr(ball_((x, y, .82), (.30, .30, .13), 'lime'), 'name', 'lm') for x, y in ((-.42, 0), (.42, .1), (0, -.62))]
@@ -192,7 +212,7 @@ def g1():                                                                       
     for f, p, u in ((kam, (.55, -.5, .1), .10), (izv, (1.9, 1.3, .1), .30), (les, (-.6, 2.4, .1), .48), (ins, (1.25, -2.0, .1), .66)): X_.append((group(f), Vector(p), u))
     def step(t):
         for e, p, u in X_: k = min(max((t - u) / .07, 0), 1); e.location = p + Vector((0, 0, 5 * (1 - k * k))); [setattr(o, 'hide_render', t < u) for o in e.children_recursive]
-        T = t * 6; K.pose(sh=(.25, 1.25 + .15 * math.sin(T * 1.6)), el=(.9, .35), ab=(.05, .1), head=.05 * math.sin(T), turn=.12 * math.sin(T * .8)); mt.pose(sh=(.7, .8), el=(1.2, 1.1), head=.12 + .05 * math.sin(T * 1.3)); cam(add(mix((.5, -8.2, 2.5), (.1, -7.3, 2.2), ss(t)), hand(t)), (.1, .2, .95), 29)
+        T = t * 6; K.pose(**karp(T * 1.1)); mt.pose(**lopp(T * .8)); u_ = min(t * 1.2, 1); N_.at(4.2 - 1.7 * u_, 3.4 - 5.2 * u_, .1); N_.o.rotation_euler = (0, 0, -.32); N_.pose(**{**walkp(T * .9 * (u_ < 1), .5 * (u_ < 1)), 'sh': (1.15, 1.15), 'el': (.9, .9), 'ab': (-.1, -.1)}); cam(add(mix((.5, -8.2, 2.5), (.1, -7.3, 2.2), ss(t)), hand(t)), (.1, .2, .95), 29)
     return step, .45
 @shot
 def b0():                                                                          # с высоты: рвы проседают в мел
@@ -219,7 +239,7 @@ def d3():                                                                       
         cam(add((.6, -40 + 3 * t, g0 + 1.9), hand(t * 3)), (0, -80, g0 + 9.5), 24)
     return step, .5
 _T = json.load(open(os.path.dirname(os.environ['SHOTS']) + '/timeline.json')); _q = lambda k, x: (_T['w'][x] - _T['shot'][k][0]) / (_T['shot'][k][1] - _T['shot'][k][0])
-SH3 = dict(d1=[_q('d1', x) - .01 for x in ('mar', 'roz', 'sin')], h1=_q('h1', 'prob'))
+SH3 = dict(d1=[_q('d1', x) - .01 for x in ('mar', 'roz', 'sin')], h1=.52)
 
 @shot
 def r1():                                                                          # кровавый дождь: косые струи, лужи, всплески, люди закрываются
@@ -322,3 +342,34 @@ def q1():                                                                       
     dusk(); LIT[0] = .6; earth(1300); castle()
     def step(t): a = .75 + .32 * t; r = 128 + 16 * t; cam((r * math.cos(a), 8 + r * math.sin(a), 52 + 12 * t), (-8, 2, 1), 26)
     return step, .55
+
+@shot
+def t1():                                                                          # подкоп: лопаты под башней, крепь, фонарь
+    globals()['HZ'] = (.01, .01, .012); sky('qwantani_night_puresky', .02, 0, 8); R = random.Random(4); V = []; Fc = []; nx, ny = 26, 60
+    for j in range(ny):
+        y = -7 + j * .28
+        for i in range(nx): a = -.35 + (pi + .7) * i / (nx - 1); r = 1.0 + .16 * noise.noise(Vector((math.cos(a) * 2.2, y * 1.3, math.sin(a) * 2.2))) + .05 * noise.noise(Vector((math.cos(a) * 9, y * 6, math.sin(a) * 9))); V.append((1.75 * r * math.cos(a), y, max(-.02, 2.25 * r * max(math.sin(a), 0) ** .8)))
+    Fc = [(j * nx + i, (j + 1) * nx + i, (j + 1) * nx + i + 1, j * nx + i + 1) for j in range(ny - 1) for i in range(nx - 1)]; ch = img('tunm', 'brown_mud_dry', .5, (1.5, 1.28, 1.0), obj=True, bump=.8) if os.path.isdir(f'{B}/ph/brown_mud_dry') else M('rock'); mesh('tun', V, Fc, ch, True)
+    mesh('pol', [(-2.2, -8, 0), (2.2, -8, 0), (2.2, 12, 0), (-2.2, 12, 0)], [(0, 1, 2, 3)], ch); wd = img('wd', 'medieval_wood', .5, (.95, .80, .62), .2, obj=True)
+    [stone_((x, 5.6 + .5 * R.random(), z), (R.uniform(.35, .6), .5, R.uniform(.3, .5)), R.uniform(0, 3), 'rub') for x in np.linspace(-1.7, 1.7, 9) for z in np.linspace(.1, 2.3, 7)]
+    for y in (-3.6, -1.2, 1.2, 3.4): [rod((s_ * 1.38, y, 0), (s_ * 1.30, y, 1.98), .085, wd) for s_ in (-1, 1)]; rod((-1.5, y, 2.02), (1.5, y, 2.05), .10, wd)
+    [stone_((R.uniform(-1.5, 1.5), R.uniform(-3, 5.4), .05), (q, q * .8, q * .7), 0, 'rub') for q in (R.uniform(.05, .16) for _ in range(90))]; [stone_((R.gauss(1.0, .25), 4.4 + R.gauss(0, .4), R.uniform(0, .35)), (.22, .2, .18), 0, 'rub') for _ in range(40)]
+    E = [Man('robe', -.35, 3.6, 0, pi - .25, 0), Man('robe', .75, 2.5, 0, pi + .35, 3), Man('robe', -.75, .1, 0, 0, 2)]; E[0].hold(lopata_(), 1); E[1].hold(lopata_(), 1); bs = prop('wicker_basket_01', 0, 0, .36, 0, z=0); bs.location = (0, 0, 0); E[2].hold(bs, 1, (0, -.12, 0))
+    l1 = lamp((1.0, 1.0, 1.62), 120, (1, .62, .28), .12); l2 = lamp((-1.0, 4.7, 1.55), 75, (1, .60, .26), .12); lamp((0, -4.4, 1.7), 22, (.55, .70, 1), .8)
+    CL = [(stone_((0, 0, -90), (.05 + .09 * R.random(),) * 3, i, 'rub'), i % 2, R.uniform(-.9, .9), R.uniform(-3.2, -1.4), R.uniform(1.6, 2.9)) for i in range(34)]
+    def step(t):
+        T = t * 4.2
+        for i, m in enumerate(E[:2]): m.pose(**lopp(T / 1.25 + i * .45))
+        E[2].at(-.75 + .1 * t, .8 - 3.4 * t, 0); E[2].pose(**{**walkp(T * .85, .5), 'sh': (1.15, 1.15), 'el': (.9, .9), 'ab': (-.1, -.1), 'lean': .22})
+        for o, i, a, b, c in CL: v = (T / 1.25 + i * .45 - .60) % 1; q = v * 1.25; m = E[i]; h = 1.0 + c * q - 4.9 * q * q; o.location = (m.o.location.x + a * q, m.o.location.y + b * q, h) if h > .03 else (0, 0, -90)
+        l1.data.energy = 120 * (1 + .12 * math.sin(T * 17)); l2.data.energy = 75 * (1 + .12 * math.sin(T * 13 + 1)); cam(add(mix((.35, -2.6, 1.25), (.1, .5, 1.05), ss(t)), hand(t)), mix((0, 3, 1.05), (0, 4.2, .95), ss(t)), 24)
+    return step, .8
+
+@shot
+def t2():                                                                          # крупно: штык лопаты входит в землю, комья летят
+    st, ex = SH['t1']()
+    def step(t): st(.12 + t * .4); cam(add(mix((1.15, 1.75, .42), (.75, 1.55, .62), ss(t)), hand(t)), mix((-.30, 3.0, .55), (-.30, 3.1, .85), ss(t)), 26)
+    return step, ex
+@shot
+def b4v():                                                                         # только нужное начало b4: люди с корзинами на настиле
+    st, ex = SH['b4'](); return (lambda t: st(t * .34)), ex
