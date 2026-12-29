@@ -9,6 +9,7 @@ def rife(src, dst, N): shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst);
 def one(k):
     a, b = S[k]; f0, N = round(a * 30), round(b * 30) - round(a * 30); d = next(q for q in ((f'{B}/b2/b_{k[2:]}',) if os.environ.get('BUK') else ()) + (f'{B}/b2/{k}', f'{B}/ba/{k}') if glob.glob(q + '/*.png')); F = sorted(glob.glob(d + '/*.png')); F = F[OBR.get(k, 0):]; i = f'{R}/i_{k}'; shutil.rmtree(i, ignore_errors=True); os.makedirs(i)
     for j, x in enumerate(F): Image.open(x).convert('RGB').resize((720, 1280), Image.LANCZOS).save(f'{i}/{j:05d}.png')
+    rife(i, f'{R}/o_{k}', N)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-pattern_type', 'glob', '-i', f'{R}/o_{k}/*.png', '-vf', 'unsharp=5:5:0.45:5:5:0,eq=contrast=1.05:saturation=1.10', '-q:v', '2', '-start_number', str(f0 + 1), f'{R}/f/%05d.jpg'], check=True)
     G = sorted(glob.glob(f'{B}/msk/{k}/*.png')); n = 0
     if G:
@@ -16,4 +17,4 @@ def one(k):
         for j, x in enumerate(G): Image.open(x).convert('L').resize((720, 1280), Image.LANCZOS).convert('RGB').save(f'{i}/{j:05d}.png')
         for j, x in enumerate(rife(i, f'{R}/o_{k}', N)): q = Image.open(x).convert('L'); z = Image.new('LA', q.size, 255); z.putalpha(q); z.save(f'{R}/m/{f0 + 1 + j:05d}.png', compress_level=1); n += 1
     shutil.rmtree(i); shutil.rmtree(f'{R}/o_{k}'); print(k, N, len(F), 'маска', n, flush=True)
-with ThreadPoolExecutor(2) as p: list(p.map(one, ONLY or S))
+with ThreadPoolExecutor(int(os.environ.get('J', 1))) as p: list(p.map(one, ONLY or S))
