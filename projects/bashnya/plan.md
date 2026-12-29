@@ -25,3 +25,4 @@
 
 ## Подпись v2 (дополнение к авторам)
 Модели CC BY 4.0: David_Holiday, mk2design, denniswoo1993, Peter_D, Lexyc16, Max, fauziskecthfab (машины), Šimon Ustal (чашка), verena stabel (лошадь). Sounds: Oculus Audio Pack by Meta (CC BY 4.0).
+- Готово 29.12: `render/bashnya-v2.mp4` (720p, 1:57, −14,2 LUFS), отправлено, ждёт отзыва.
