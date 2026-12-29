@@ -1,19 +1,27 @@
-"""Отрывки и съёмки → планы F* (720×1280, окно фильма y 240..880; F4 — 200..653). python3 clips.py [планы]. Папка NB (не в git)."""
-import json, os, subprocess, sys
-H = os.path.dirname(os.path.abspath(__file__)); NB = '/tmp/claude-0/s/935394983640/scratchpad/nb'; O = f'{NB}/v'; os.makedirs(O, exist_ok=True); S = json.load(open(f'{H}/timeline.json'))['shot']
-SRC = dict(T=('clip/x8yf718.mp4', 134, 812, 1920), E=('clip/expl.mp4', 0, 890, 1690), B=('clip/hd.mp4', 36, 610, 1280), M=('re/tf-5-1152-carpentry-part-i-1943.mp4', 6, 468, 610), R=('re/xadobwi.mp4', 0, 720, 1280), P=('re/xae1j8i.mp4', 0, 720, 1280), G=('re/xae1hna.mp4', 0, 720, 1280))   # файл, верх, высота, ширина чистой картинки
-# план: [(источник, начало, длина в источнике, доля экранного времени, центр по x 0..1, наезд)]
-L = dict(F1=[('T', 82.1, 1.3, .52, .42, .06), ('T', 84.0, .95, .48, .45, .10)], F2=[('T', 86.95, .95, .5, .56, .03), ('T', 85.1, 1.2, .5, .63, .05)], F3=[('T', 91.75, .95, .4, .5, .06), ('T', 93.0, 1.3, .6, .48, .05)], F4=[('B', 118.85, 3.35, .5, .62, .05), ('T', 7.2, 1.6, .22, .45, .05), ('T', 110.0, 1.2, .28, .55, .05)],
-         F5=[('R', 456.0, 1.6, .34, .5, 0), ('R', 460.2, 2.0, .33, .4, 0), ('R', 699.5, 2.0, .33, .5, 0)], F6=[('T', 88.86, .56, .15, .5, .05), ('T', 15.5, .55, .21, .5, .05), ('T', 17.45, .8, .16, .5, .05), ('M', 154.6, 2.2, .22, .5, .04), ('M', 263, 2.4, .26, .5, .04)], F7=[('T', 85.25, 1.2, .36, .63, .10), ('B', 107.3, 3.2, .64, .42, .05)], F8=[('B', 112.3, 2.4, .62, .45, .03), ('B', 116.0, 1.6, .38, .55, .04)],
-         F9=[('E', 275.05, 1.3, .20, .52, .05), ('B', 118.9, 2.8, .28, .62, .06), ('E', 273.35, 1.3, .24, .50, .04), ('T', 82.15, 1.35, .28, .52, .08)], F10=[('T', 106.1, 1.2, .26, .5, .04), ('T', 102.5, 1.2, .26, .36, .04), ('T', 75.7, 1.0, .18, .5, .04), ('T', 122.4, 1.3, .30, .55, .06)], F11=[('T', 4.2, 1.5, .5, .5, .08), ('T', 109.8, 1.4, .5, .55, .08)])
+"""Отрывки фильма → планы F* на весь экран 720×1280 (F6 — верхняя половина 720×480). python3 clips.py [планы]. Исходники в NB (не в git)."""
+import json, os, shutil, subprocess, sys
+H = os.path.dirname(os.path.abspath(__file__)); NB = '/tmp/claude-0/s/935394983640/scratchpad/nb'; O = f'{NB}/v2'; os.makedirs(O, exist_ok=True); J = json.load(open(f'{H}/timeline.json')); S, X = J['shot'], J['w']
+RF = '/tmp/claude-0/s/935394983640/scratchpad/l2/rife/rife-ncnn-vulkan-20221029-ubuntu'; X_ = lambda *a: subprocess.run([str(q) for q in a], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+SRC = dict(T=('clip/x8yf718.mp4', 138, 804, 1920), E=('clip/expl.mp4', 4, 880, 1700), B=('clip/hd.mp4', 40, 602, 1280), K=('clip/kor.mp4', 58, 268, 848))   # файл, верх, высота, ширина чистой картинки
+# (источник, начало, длина в источнике, конец на экране (с), центр по x 0..1, наезд, доп. фильтр)
+s1 = lambda k: S[k][1]; NIGHT = ',eq=gamma=1.75:saturation=1.2:contrast=1.08'
+L = dict(F1=[('T', 82.1, 1.22, s1('F1'), .42, .07, '')], F2=[('T', 91.95, .75, X['dr'] - .05, .55, .05, ''), ('T', 90.62, .55, s1('F2'), .42, .06, '')],
+         F3=[('B', 118.9, 3.3, s1('F3'), .57, .05, ',hue=s=0,curves=preset=increase_contrast')],
+         F4=[('E', 185.0, 1.45, X['o_w'] - .1, .64, .04, NIGHT), ('E', 187.25, 2.6, s1('F4'), .765, .10, NIGHT)],
+         F5=[('T', 109.75, 1.2, X['smeta'] - .05, .62, .05, ''), ('T', 111.1, .95, s1('F5'), .60, .05, '')],
+         F6=[('K', 128.1, 2.8, X['bez'] - .05, .45, .04, ''), ('K', 131.0, 2.6, s1('F6'), .5, .05, '')],
+         F7=[('E', 287.62, .42, S['F7'][0] + .75, .35, .02, ''), ('E', 288.25, 1.5, X['upa'] - .55, .56, .05, ''), ('E', 289.85, .30, X['upa'] + .35, .62, .0, ''), ('E', 290.47, .42, X['upa'] + 1.75, .72, .0, ''), ('T', 84.05, .85, s1('F7'), .5, .06, '')],
+         F9=[('T', 87.0, .85, S['F9'][0] + 2.1, .56, .04, ''), ('T', 85.25, .9, s1('F9'), .62, .05, '')])
 for k in sys.argv[1:] or L:
-    N = round((S[k][1] - S[k][0]) * 30); y, h = (200, 453) if k == 'F4' else (240, 640); done = 0; P = []
-    for i, (s, a, d, q, cx, z) in enumerate(L[k]):
-        f, top, hh, ww = SRC[s]; n = N - done if i == len(L[k]) - 1 else round(N * q); done += n; w = min(ww, hh * 720 / h); ch = w * h / 720; x = min(max(cx * ww - w / 2, 0), ww - w); o = f'{O}/{k}_{i}.mp4'; P.append(o); r = n / 30 / d
-        gr = {'B': ',hue=s=0,curves=preset=increase_contrast,noise=alls=9:allf=t', 'M': ',hue=s=0,noise=alls=7:allf=t'}.get(s, ',eq=contrast=1.05:saturation=1.12,noise=alls=3:allf=t')
-        vf = f"crop={w:.0f}:{ch:.0f}:{x:.0f}:{top + (hh - ch) / 2:.0f},setpts={r:.4f}*(PTS-STARTPTS),minterpolate=fps=30:mi_mode=blend,scale={720 * 2}:{h * 2}:flags=lanczos,zoompan=z='1+{z}*on/{n}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=1:s=720x{h}:fps=30,unsharp=5:5:0.5{gr}{',gblur=sigma=7' if k == 'F11' else ''},pad=720:1280:0:{y}:0xf7edd8,setsar=1,tpad=stop_mode=clone:stop_duration=1"
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(a), '-t', str(d), '-i', f'{NB}/{f}', '-an', '-vf', vf, '-frames:v', str(n), '-r', '30', '-c:v', 'libx264', '-crf', '13', '-pix_fmt', 'yuv420p', o], check=True)
-    open(f'{O}/{k}.txt', 'w').write(''.join(f"file '{p}'\n" for p in P)); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{O}/{k}.txt', '-c', 'copy', f'{O}/{k}.mp4'], check=True); print(k, N, flush=True)
-    g = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{O}/{k}.mp4', '-vf', f'crop=720:{h}:0:{y},fps=10,scale=16:16,format=gray', '-f', 'rawvideo', '-'], capture_output=True).stdout      # пустые кадры (вспышка, чёрный) внутри отрывка
+    h, a0 = (480, S[k][0]) if k == 'F6' else (1280, S[k][0]); N = round((S[k][1] - a0) * 30); done = 0; P = []
+    for i, (s, a, d, e, cx, z, gr) in enumerate(L[k]):
+        f, top, hh, ww = SRC[s]; n = N - done if i == len(L[k]) - 1 else round((e - a0) * 30) - done; done += n; assert n > 5, (k, i, n)
+        ch = min(hh, ww * h / 720); w = ch * 720 / h; x = min(max(cx * ww - w / 2, 0), ww - w); I, Q, o = f'{O}/{k}_{i}i', f'{O}/{k}_{i}q', f'{O}/{k}_{i}.mp4'; P.append(o)
+        for q in (I, Q): shutil.rmtree(q, True); os.makedirs(q)
+        X_('ffmpeg', '-y', '-ss', a, '-t', d, '-i', f'{NB}/{f}', '-an', '-vf', f'crop={w:.0f}:{ch:.0f}:{x:.0f}:{top + (hh - ch) / 2:.0f}{gr},scale=720:{h}:flags=lanczos,mpdecimate=hi=200:lo=100:frac=.1,setpts=N/24/TB', '-fps_mode', 'passthrough', '-pix_fmt', 'rgb24', f'{I}/%05d.png')
+        X_(f'{RF}/rife-ncnn-vulkan', '-g', 0, '-i', I, '-o', Q, '-m', f'{RF}/rife-v4.6', '-n', n, '-j', '1:2:1', '-f', '%05d.png')          # плавное замедление без двоения
+        X_('ffmpeg', '-y', '-framerate', 30, '-i', f'{Q}/%05d.png', '-vf', f"scale=1440:{h * 2}:flags=bicubic,zoompan=z='1+{z}*on/{n}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=1:s=720x{h}:fps=30,unsharp=5:5:0.4,noise=alls=3:allf=t,setsar=1", '-frames:v', n, '-c:v', 'libx264', '-crf', 13, '-pix_fmt', 'yuv420p', o); shutil.rmtree(I); shutil.rmtree(Q)
+    open(f'{O}/{k}.txt', 'w').write(''.join(f"file '{p}'\n" for p in P)); X_('ffmpeg', '-y', '-f', 'concat', '-safe', 0, '-i', f'{O}/{k}.txt', '-c', 'copy', f'{O}/{k}.mp4'); print(k, N, flush=True)
+    g = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{O}/{k}.mp4', '-vf', 'fps=10,scale=16:16,format=gray', '-f', 'rawvideo', '-'], capture_output=True).stdout      # пустые кадры (вспышка, чёрный)
     for j in range(len(g) // 256):
         q = g[j * 256:j * 256 + 256]; (max(q) - min(q) < 25) and print('  ПУСТОЙ КАДР', k, j / 10, flush=True)
