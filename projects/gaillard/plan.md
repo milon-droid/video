@@ -29,3 +29,7 @@ en.wikipedia.org «Château Gaillard»: 1196–1198, три двора и сух
 **Черновик v1 сдан 29.12** (`render/gaillard-720p.mp4`, 1:44), ждёт отзыва и отрывков автора (3 места в таблице). Сборка: `src/shoot.sh` → `src/montaj.py` (плавность `tools/rife_cpu.py`) → `ui.html` → `tools/sborka.sh`.
 Слабое: люди без лиц; планы b5, d1, h2 по 7–8 с одним пролётом; голос над фоном 5–6 дБ в h1, b6, s1, s3 (цель 10); настоящих фото замка нет.
 Подпись к посту: музыка Kevin MacLeod «Suonatore di Liuto», «Drums of the Deep» (incompetech.com, CC BY 4.0); Sounds: Oculus Audio Pack by Meta (CC BY 4.0).
+
+## Статус v2 (2026-12-29)
+Голос 20 реплик (темп ×1,045), всего 1:57,6. Планы `src/shots3.py`, люди `src/lyudi.py`, карта `src/prep_karta.py` → `ui/karta.js`. Съёмка: `SHOTS=shots3.py`, `shoot.sh <папка>` (8 к/с, 5 к/с плавные) → `montaj.py` → `ui` → `sborka.sh`.
+Отрывки аниме (ждём файл): h1 0:00–0:06 весь экран; d1 0:53 окно «карта стен»; w2 1:30 «за стену»; q1 1:55 финал.
