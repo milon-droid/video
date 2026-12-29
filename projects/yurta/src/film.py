@@ -99,7 +99,7 @@ r.resolution_x, r.resolution_y, r.resolution_percentage = 720, 1280, A.pct; sc.v
 step, ex = SH[A.shot](); sc.view_settings.exposure = ex if A.exp is None else A.exp; os.makedirs(A.out, exist_ok=True)
 import os as _os
 if _os.environ.get('GLUB'):                                                        # карта глубины: яркость = расстояние / 400 м, небо прозрачное; для надписей ВНУТРИ сцены
-    m = bpy.data.materials.new('glub'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); d = t.nodes.new('ShaderNodeCameraData'); k = t.nodes.new('ShaderNodeMath'); k.operation = 'DIVIDE'; k.inputs[1].default_value = 400; e = t.nodes.new('ShaderNodeEmission'); o = t.nodes.new('ShaderNodeOutputMaterial')
+    m = bpy.data.materials.new('glub'); m.cycles.emission_sampling = 'NONE'; m.use_nodes = True; t = m.node_tree; t.nodes.clear(); d = t.nodes.new('ShaderNodeCameraData'); k = t.nodes.new('ShaderNodeMath'); k.operation = 'DIVIDE'; k.inputs[1].default_value = 400; e = t.nodes.new('ShaderNodeEmission'); o = t.nodes.new('ShaderNodeOutputMaterial')
     t.links.new(d.outputs['View Distance'], k.inputs[0]); t.links.new(k.outputs[0], e.inputs[0]); t.links.new(e.outputs[0], o.inputs[0]); sc.view_layers[0].material_override = m
     r.film_transparent = True; r.image_settings.color_mode = 'RGBA'; r.image_settings.color_depth = '16'; c.samples = 4; c.use_denoising = False; c.use_adaptive_sampling = False; c.max_bounces = 0; sc.view_settings.view_transform = 'Raw'; sc.view_settings.look = 'None'; r.use_motion_blur = False
 for i in ([int(x) for x in A.only.split(',')] if A.only else range(A.n)):
