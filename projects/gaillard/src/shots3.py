@@ -19,7 +19,7 @@ def trees_():                                                                   
     return MT['TR']
 MT['stone'] = img('stone', 'sandstone_cracks', .5, (1.12, 1.52, 2.15), obj=True, bump=.45); MT['top'] = img('top', 'sandstone_cracks', .3, (1.0, 1.35, 1.9)); MT['rub'] = img('rub', 'sandstone_cracks', .8, (.95, 1.25, 1.7), obj=True, bump=.6)
 def day(k=.75, az=-150, el=38): sky('kloofendal_48d_partly_cloudy_puresky', k, 75, 5); sun(az, el, 4.4, (1, .92, .80))
-def dusk(): globals()['HZ'] = (.46, .34, .34); sky('qwantani_late_afternoon_puresky', .55, 128, 8); sun(-160, 13, 3.6, (1, .60, .32), .02)
+def dusk(): globals()['HZ'] = (.46, .34, .34); sky('qwantani_late_afternoon_puresky', .85, 128, 8); sun(-160, 13, 3.6, (1, .60, .32), .02)
 def night(k=.30): globals()['HZ'] = (.012, .018, .038); sky('qwantani_night_puresky', k, 128, 8, (.7, .85, 1.25)); sun(-150, 38, .75, (.55, .70, 1), .02)
 def grassy(snow=0):                                                                # луг: зелень пятнами, у стройки вытоптано до белого мела
     m, T, b = _mat('grsy', .95); N, L = T.nodes, T.links; g = N.new('ShaderNodeNewGeometry'); L_ = lambda a, q: L.new(a, q)
@@ -187,7 +187,7 @@ def b0():                                                                       
 @shot
 def d1():                                                                          # три рубежа сверху, загораются по очереди
     day(az=-120, el=46); earth(1200); castle(); G = Re(); zt = lambda x, y: WH + 4.2; T0 = SH3.get('d1', (.3, .42, .54))
-    def step(t): G(lambda: scheme([ss(t, a, a + .10) * 1.001 for a in T0], zt, .8)); cam((-6 + 12 * t, -128 + 30 * t, 158), (0, 6, 0), 26)
+    def step(t): G(lambda: scheme([ss(t, a, a + .10) * 1.001 for a in T0], zt, .8)); cam((-6 + 12 * t, -112 + 24 * t, 188), (0, 38, 0), 26)
     return step, .35
 _T = json.load(open(os.path.dirname(os.environ['SHOTS']) + '/timeline.json')); _q = lambda k, x: (_T['w'][x] - _T['shot'][k][0]) / (_T['shot'][k][1] - _T['shot'][k][0])
 SH3 = dict(d1=[_q('d1', x) - .01 for x in ('mar', 'roz', 'sin')], h1=_q('h1', 'prob'))
@@ -197,10 +197,10 @@ def r1():                                                                       
     sky('wasteland_clouds_puresky', .20, 40, 6, (1.0, .50, .46)); sun(-120, 26, 1.5, (1, .55, .46), .08); globals()['HZ'] = (.12, .045, .045); lug(7, 3200); flat(); S_ = sandwich(6); lay(S_, 99); [setattr(o.location, 'y', o.location.y + 4.6) for _, o in S_]; R = random.Random(2); bl, T_, b_ = _mat('blood', .12, (.11, .003, .003)); MT['blood'] = bl; b_.inputs['Emission Color'].default_value = (.45, .012, .01, 1); b_.inputs['Emission Strength'].default_value = .14
     K = king(-.35, .2, .1, .25); E = [Man('robe', x, y, .1, a, i) for i, (x, y, a) in enumerate(((-2.1, 1.3, .7), (1.7, 1.0, -.6), (2.6, 2.6, -.9), (-3.1, 3.0, .5), (1.0, 3.2, .1)))]
     st_ = mesh('dr', [(.0042 * c * math.cos(a), .0042 * c * math.sin(a), z) for z, c in ((0, 1), (.10, 1), (.55, .15)) for a in (0, 2.1, 4.2)], [(3 * j + i, 3 * j + (i + 1) % 3, 3 * j + 3 + (i + 1) % 3, 3 * j + 3 + i) for j in (0, 1) for i in range(3)], bl); me = st_.data; bpy.data.objects.remove(st_); D_ = []
-    for _ in range(2600): q = R.random(); y = -3.0 + 13 * q ** 1.4; w = .7 + (y + 6.4) * .34; o = link(bpy.data.objects.new('d', me)); o.rotation_euler = (0, .13, 0); o.visible_shadow = False; D_.append((o, R.uniform(-w, w), y, R.uniform(0, 8), R.uniform(.9, 1.15)))
+    for _ in range(0): q = R.random(); y = -3.0 + 13 * q ** 1.4; w = .7 + (y + 6.4) * .34; o = link(bpy.data.objects.new('d', me)); o.rotation_euler = (0, .13, 0); o.visible_shadow = False; D_.append((o, R.uniform(-w, w), y, R.uniform(0, 8), R.uniform(.9, 1.15)))
     for _ in range(30):                                                            # лужи
         a, r = R.uniform(0, 6.28), 7.5 * R.random() ** .6; x, y, s = r * math.cos(a), -1.5 + r * .8 * math.sin(a), R.uniform(.10, .46); ph = R.uniform(0, 9); V = [(x + s * 1.5 * (1 + .35 * noise.noise(Vector((math.cos(b) * 1.4, math.sin(b) * 1.4, ph)))) * math.cos(b), y + s * (1 + .35 * noise.noise(Vector((math.cos(b) * 1.4, math.sin(b) * 1.4, ph)))) * math.sin(b), .112) for b in np.linspace(0, 6.2832, 40, False)]; mesh('pu', V, [tuple(range(40))], bl, False)
-    SP = [(ball_((0, 0, -9), (.012, .012, .02), 'blood'), i) for i in range(560)]
+    SP = [(ball_((0, 0, -9), (.004, .004, .007), 'blood'), i) for i in range(560)]
     def step(t):
         T = t * 5
         for o, x, y, z, v in D_: h = (z - T * 13 * v) % 8; o.location = (x - .13 * h, y, h)
@@ -214,7 +214,7 @@ def r1():                                                                       
 _d2 = SH['d2']
 @shot
 def d2():                                                                          # волнистая стена, камень отскакивает
-    e0 = earth; globals()['earth'] = lambda n=0: e0(900); r = _d2(); globals()['earth'] = e0; [Man('archer', IC[0] + 15.6 * math.cos(a), IC[1] + 20.4 * math.sin(a), WH + 2.2, a + pi / 2, i, 1., sh=(1.5, 1.4), el=(.1, 1.3)) for i, a in enumerate((-1.25, -.85, -.5))]; return r
+    e0 = earth; globals()['earth'] = lambda n=0: e0(900); s0 = stone_; globals()['stone_'] = lambda c, e, *q, **w_: s0(c, tuple(x * (2.1 if e[0] == .9 else 1.9) for x in e), *q, **w_); r = _d2(); globals()['stone_'] = s0; globals()['earth'] = e0; [Man('archer', IC[0] + 15.6 * math.cos(a), IC[1] + 20.4 * math.sin(a), WH + 2.2, a + pi / 2, i, 1., sh=(1.5, 1.4), el=(.1, 1.3)) for i, a in enumerate((-1.25, -.85, -.5))]; return r
 @shot
 def b5():                                                                          # два года за две секунды: замок вырастает
     day(); earth(1100); W_ = Re(); last = [-1]
@@ -243,7 +243,7 @@ def w2():                                                                       
         a = i * 2.4; r = 1.15 + .33 * i ** .72 * 1.15; x, y = FP[0] + r * math.cos(a) * 1.15, FP[1] + r * math.sin(a) * .85
         if y > 6.6 or (y < -1.2 and abs(x) < .8): continue
         p = (sit, knl, sit, std)[i % 4]; E.append((Man('robe', x, y, .1, math.atan2(FP[0] - x, -(FP[1] - y)), (6, 0, 2, 5)[i % 4], (1., .97, .62, .95)[i % 4] if i % 8 == 2 else R.uniform(.92, 1.0), **p), p, R.uniform(0, 6)))
-    [ball_((R.uniform(-9, 9), R.uniform(-3, 7.5), .06), (R.uniform(.4, 1.3), R.uniform(.3, .8), R.uniform(.08, .22)), 'snw') for _ in range(44) if MT.setdefault('snw', sn)]; prop('stone_fire_pit', *FP, .34, 0); G = Re(); FL = [(ball_((0, 0, -9), (.008 + .012 * R.random(),) * 3, 'snw'), R.uniform(-1, 1), -6.5 + 14 * R.random() ** 1.3, R.uniform(0, 6), R.uniform(.7, 1.3)) for _ in range(1500)]
+    [ball_((R.uniform(-9, 9), R.uniform(-3, 7.5), .06), (R.uniform(.4, 1.3), R.uniform(.3, .8), R.uniform(.08, .22)), 'snw') for _ in range(44) if MT.setdefault('snw', sn)]; prop('stone_fire_pit', *FP, .34, 0); G = Re(); FL = [(ball_((0, 0, -9), (.008 + .012 * R.random(),) * 3, 'snw'), R.uniform(-1, 1), -6.5 + 14 * R.random() ** 1.3, R.uniform(0, 6), R.uniform(.7, 1.3)) for _ in range(0)]
     for o, *_ in FL: o.visible_shadow = False
     def step(t):
         T = t * 7; fire((*FP, .22), G, t)
