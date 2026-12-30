@@ -34,6 +34,15 @@ def lampy_(ch, F_, wx, h, x, z, par, t):                                        
         if all(math.dist(p, q) > .10 for q in C): C.append(p)      # тесные лампочки на узких местах выкинуть
     for p in C: ball_((p[0], -.215, p[1]), (.023,) * 3, 'lmk')
     for q in set(bpy.data.objects) - b0: q.parent = par
+def kamera_(pl):                                                                   # своя кинокамера: корпус, две катушки, объектив, штатив (чужая модель была «без заработка»)
+    ch = pl('kmk', (.045, .05, .065), .38, .3); st = pl('kms', (.62, .66, .72), .28, .9); zo = pl('kmz', (1, .56, .10), .3, 1); kr = pl('kmr', (.62, .05, .03), .45)
+    cyl_ = lambda r, d, p, rot, m: (bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=r, depth=d, location=p, rotation=rot), bpy.context.object.data.materials.append(m))
+    bxx((0, 0, 1.42), (1.15, .52, .80), ch); bxx((0, -.27, 1.42), (1.0, .03, .64), kr); bxx((0, -.29, 1.42), (.80, .03, .10), zo); bxx((-.10, 0, 1.87), (.9, .30, .12), st)
+    for x, z, r in ((-.42, 2.36, .50), (.52, 2.30, .44)): g = group(lambda: bobina(r, st, ch, zo)); g.location = (x, 0, z)
+    cyl_(.23, .34, (.72, 0, 1.46), (0, pi / 2, 0), st); cyl_(.17, .30, (.98, 0, 1.46), (0, pi / 2, 0), ch); cyl_(.20, .06, (1.12, 0, 1.46), (0, pi / 2, 0), zo); bxx((1.26, 0, 1.46), (.20, .62, .56), ch); cyl_(.09, .36, (-.70, -.05, 1.62), (0, pi / 2, 0), ch)
+    cyl_(.035, .30, (-.30, -.40, 1.20), (pi / 2, 0, 0), st); bxx((-.30, -.54, 1.10), (.05, .05, .26), st); cyl_(.045, .16, (-.30, -.62, .98), (pi / 2, 0, 0), kr); cyl_(.24, .14, (0, 0, .97), (0, 0, 0), st)
+    for a in (-pi / 2, pi / 6, pi * 5 / 6):
+        v = Vector((.72 * math.cos(a), .55 * math.sin(a), -.92)); bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=.05, depth=v.length, location=Vector((0, 0, .93)) + v / 2, rotation=v.to_track_quat('Z', 'Y').to_euler()); bpy.context.object.data.materials.append(zo)
 def kinomir(prm, pl, R, wd):                                                       # вместо чудес света — чудеса кино, всё крупное, за лесами
     def at(f, x, y, z, k=1., rz=0, ry=0): g = group(f); g.location = (x, y, z); g.scale = (k,) * 3; g.rotation_euler = (0, ry, rz); return g
     def ekran():                                                                   # экран под открытым небом, на нём обратный отсчёт
@@ -45,7 +54,7 @@ def kinomir(prm, pl, R, wd):                                                    
         for s in (-1, 1): bxx((s * 1.35, .2, -.5), (.12, .12, 2.6), wd); [bxx((s * (2.0 + .16 * i), -.02 - .05 * (i % 2), 1.45), (.17, .10, 2.7), kr) for i in range(3)]
         bxx((0, -.10, 2.86), (4.9, .22, .30), kr); [ball_((-2.3 + i * .23, -.24, 2.86), (.05,) * 3, 'lmk') for i in range(21)]
     at(ekran, .55, 8.2, 4.35, .98)
-    model('kamera', 2.9, -2.55, 5.6, 3.05, KAM); lamp((-4.2, 2.6, 6.2), 260, (1, .80, .55), .6); model('hlopushka', .62, .98, .66, 3.045, HLO); model('vedro', 1.75, 2.45, 4.6, 3.05, .3)
+    at(lambda: kamera_(pl), -2.55, 5.6, 3.05, 1., -.30); lamp((-4.2, 2.6, 6.2), 260, (1, .80, .55), .6); model('hlopushka', .62, .98, .66, 3.045, HLO); model('vedro', 1.75, 2.45, 4.6, 3.05, .3)
     kr = pl('ppk', (1, .90, .66), .8); MT['ppk'] = kr
     for _ in range(90): a = R.uniform(0, 6.3); q = .60 * R.random() ** .5; ball_((2.45 + q * math.cos(a), 4.6 + q * math.sin(a), 4.78 + .34 * (1 - (q / .6) ** 2) + R.uniform(-.05, .05)), (R.uniform(.07, .12),) * 3, 'ppk')
     for n, h, x, y, z, rz in (('tv6', .80, .55, 5.0, 2.05, .2), ('tv7', .85, 1.35, 5.1, 2.05, -.25), ('tv12', .70, .95, 5.1, 2.82, .1), ('telezhka', 1.15, -.35, 4.0, 1.75, -.5)):
