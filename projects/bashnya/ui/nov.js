@@ -45,7 +45,7 @@ function slova(t) {                                                             
   slovo(t, X.ukr - .12, s1('n_kafe'), 'УКРАЛИ', 540, 520, 300, { col: '#ffd27a' });
   slovo(t, X.shd - .25, s1('n_kol'), '60 ДНЕЙ', 540, 560, 280);
   slovo(t, s0('n_foto') + .12, s1('n_foto'), '1888', 540, 470, 420, { col: '#f0dcb4' });
-  slovo(t, X.f365 - .35, s1('n_365'), '365', 540, 600, 520, { col: '#ffb0a0' });
+  slovo(t, Math.max(X.f365 - .35, s0('n_365') + .02), s1('n_365'), '365', 540, 600, 520, { col: '#ffb0a0' });
   slovo(t, X.vet - .05, s1('k_veter'), 'ВЕТЕР', 540, 560, 340, { col: '#bfe0ff' });
   slovo(t, s0('n_tabun') + .02, s1('n_vozd'), '7 000 КМ', 540, 440, 260);
   slovo(t, X.odn, s1('p_perekos'), '+5 СМ', 540, 690, 330, { col: '#ff8a72' });
