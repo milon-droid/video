@@ -55,8 +55,16 @@ hrustal|Crystal_Palace_General_view_from_Water_Temple.jpg
 bridzh|Millennium_Bridge,_2018.jpg
 malham|Malham_Cove_Yorkshire_Dales.jpg
 goatland|Goathland_station.jpg
-sentpankras|St_Pancras_Railway_Station_2012-06-23.jpg'''.split('\n')]}
-AV={'alnwick-1':'Benjamin Smith, CC BY-SA 4.0','alnwick-2':'Benjamin Smith, CC BY-SA 4.0','kanaletto':'Каналетто','hotspur':'Benjamin Smith, CC BY-SA 4.0','shrusberi':'из книги Томаса Пеннанта','princ':'миниатюра XV века','volshebnik':'портрет графа','darem':'mattbuck, CC BY-SA 2.0','gloster':'Geni, CC BY-SA 4.0','lakok-2':'Diliff, CC BY-SA 3.0','zal':'chensiyuan, CC BY-SA 4.0','biblioteka':'Diliff, CC BY-SA 3.0','lazaret':'Diliff, CC BY-SA 3.0','most':'Matthieu Riegler, CC BY 3.0','hardvik':'Tony Hisgett, CC BY 2.0','lavenem':'SuffolkEditor73, CC BY-SA 4.0','flamel':'Thiebes, CC BY 3.0','kohem-2':'Steffen Schmitz, CC BY-SA 3.0','hrustal':'Филип Деламотт','bridzh':'Touarise, CC BY-SA 4.0','malham':'Tom Corser, CC BY-SA 3.0','goatland':'Subarite, CC BY-SA 2.0','sentpankras':'Colin, CC BY-SA 3.0'}
+sentpankras|St_Pancras_Railway_Station_2012-06-23.jpg
+klyuatr|Gloucester_Cathedral_Cloister,_Gloucestershire,_UK_-_Diliff.jpg
+uorkvort|Warkworth_Castle_interior,_2007.jpg
+genrih|King_Henry_V_from_NPG.jpg
+kutbert|The_Journey_Cuthbert_of_Lindisfarne.JPG
+lakok-zal|Lacock_Abbey_Chapter_House,_Wiltshire,_UK_-_Diliff.jpg
+lestnica|Christ_Church,_Oxford,_The_Grand_Staircase.jpg
+kings|Kings_Cross_-_London_Kings_Cross_railway_station_-_20240915121948.jpg
+olton|Hogwarts_Express_at_York.jpg'''.split('\n')]}
+AV={'alnwick-1':'Benjamin Smith, CC BY-SA 4.0','alnwick-2':'Benjamin Smith, CC BY-SA 4.0','kanaletto':'Каналетто','hotspur':'Benjamin Smith, CC BY-SA 4.0','shrusberi':'из книги Томаса Пеннанта','princ':'миниатюра XV века','volshebnik':'портрет графа','darem':'mattbuck, CC BY-SA 2.0','gloster':'Geni, CC BY-SA 4.0','lakok-2':'Diliff, CC BY-SA 3.0','zal':'chensiyuan, CC BY-SA 4.0','biblioteka':'Diliff, CC BY-SA 3.0','lazaret':'Diliff, CC BY-SA 3.0','most':'Matthieu Riegler, CC BY 3.0','hardvik':'Tony Hisgett, CC BY 2.0','lavenem':'SuffolkEditor73, CC BY-SA 4.0','flamel':'Thiebes, CC BY 3.0','kohem-2':'Steffen Schmitz, CC BY-SA 3.0','hrustal':'Филип Деламотт','bridzh':'Touarise, CC BY-SA 4.0','malham':'Tom Corser, CC BY-SA 3.0','goatland':'Subarite, CC BY-SA 2.0','sentpankras':'Colin, CC BY-SA 3.0','klyuatr':'Diliff, CC BY-SA 3.0','uorkvort':'Draco2008, CC BY 2.0','genrih':'портрет Генриха V','kutbert':'Kaihsu Tai','lakok-zal':'Diliff, CC BY-SA 3.0','lestnica':'Jonas Magnus Lystad','kings':'The wub, CC BY-SA 4.0','olton':'Dashwortley'}
 SC=[('Хук','Гарри садится на метлу во дворе замка. А если в этом замке правда вырос рыцарь по имени Гарри?'),
 ('Завязка','Граница с Шотландией, набеги каждый год. Нужна крепость. Около 1096 года её ставят из земли и дерева, к 1157-му она уже каменная.'),
 ('Стройка','Холм, ров, круглая башня из камня, ворота-ловушка. Внутри зал, кухня и колодец.'),
@@ -65,14 +73,53 @@ SC=[('Хук','Гарри садится на метлу во дворе зам�
 ('Поворот','21 июля 1403 года, Шрусбери. Против него выходит 16-летний принц Гарри. Стрела попадает принцу в лицо, но он остаётся в бою.'),
 ('Развязка','Хотспур убит. Принца спасает врач Джон Брэдмор: мёд в рану и специальный винт, чтобы достать наконечник. Мальчик, который выжил, станет королём Генрихом V.'),
 ('Финал','Замок стоит, Перси владеют им до сих пор. Во дворе учат «летать» на мётлах.')]
-ser=''.join(f'<li>{im(f,alt)}<div><h3>{t}</h3><p>{x}</p><p class="k">{k}</p><p class="s">Источники: {s}</p></div></li>' for f,t,alt,x,k,s in SER)
-zd=''.join(f'<li>{im(f,t)}<h3>{a(t,u)}</h3><p><b>В фильме.</b> {x}</p><p><b>На самом деле.</b> {y}</p></li>' for f,t,x,y,u in ZD)
-now=''.join(f'<li>{im(f,t)}<h3>{a(t,u)}</h3><p>{x}</p></li>' for f,t,x,u in NOW)
-hbo=''.join(f'<tr><th scope="row">{n}</th><td data-l="В сериале">{x}</td><td data-l="На самом деле">{y}</td><td data-l="Кто сообщил">{z}</td></tr>' for n,x,y,z in HBO)
+OB='https://www.atlasofwonders.com/2026/12/where-was-harry-potter-series.filmed.html'
+GL=[
+('zal','Большой зал','Зал колледжа Крайст-Чёрч в Оксфорде','В 1525 году кардинал Уолси, второй человек в стране после короля, закрывает монастырь и строит на его месте самый роскошный колледж Англии. Через четыре года король Генрих VIII отнимает у него всё. Уолси падает, а стройка замирает на 140 лет. Зал успели закончить, и в гражданскую войну в нём заседал парламент Карла I.','Взлёт и падение кардинала, балки потолка без единой колонны, король-беглец за столом',a('колледж',W+'Christ_Church,_Oxford')+', '+a('зал в студии','https://www.wbstudiotour.co.uk/the-great-hall/'),'В самом зале не снимали: для фильма построили похожий в студии. А вот лестница перед ним настоящая.'),
+('olton','Хогвартс-экспресс','Паровоз «Олтон-холл» номер 5972','Настоящий паровоз построили в 1937 году. В 1963-м его списали и продали на металлолом. На свалке он простоял до 1981 года, потом его выкупили, починили, и в 1998-м он снова поехал. А вскоре стал самым известным паровозом мира.','Паровоз со свалки. Строим его: котёл, огонь, пар, поршень, колёса',a('паровоз',W+'GWR_4900_Class_5972_Olton_Hall')+', '+a('виадук',W+'Glenfinnan_Viaduct'),'Паровозы этой дороги были зелёными, красным его перекрасили для кино.'),
+('lavenem','Годрикова впадина','Деревня Лавенхэм','В конце XV века эта деревня была одной из самых богатых в стране: она платила налогов больше, чем города Йорк и Линкольн. Всё благодаря синему сукну. Потом мода прошла, деньги кончились, и перестраивать дома стало не на что. Поэтому они стоят кривые до сих пор.','Деревянный каркас, почему дома кривые, богатство и крах за одну жизнь',a('Лавенхэм',W+'Lavenham')+', '+a('съёмки','https://www.nationaltrust.org.uk/discover/film-tv/explore-harry-potter-filming-locations'),'Дом Поттеров в первом фильме другой, он в деревне Лакок. В сериале тоже другая деревня, Ластли.'),
+]
+PUT=[('kings','Кингс-Кросс','Настоящий вокзал, 1852 год. Отсюда отходит поезд, перрон снимали здесь.'),('sentpankras','Сент-Панкрас','Соседний вокзал. В фильме его красивый фасад выдают за Кингс-Кросс.'),('most','Виадук Гленфиннан','Дорога в Хогвартс: 21 арка из бетона.'),('goatland','Готленд','Приехали: это станция Хогсмид.')]
+ODN=[
+('klyuatr','Коридоры Хогвартса','Глостерский собор. Самые старые сохранившиеся веерные своды, 14 век. Здесь похоронен свергнутый король Эдуард II.',W+'Gloucester_Cathedral'),
+('lazaret','Больничное крыло','Школа богословия в Оксфорде. Строили 56 лет, с 1427 по 1483 год. На потолке 455 резных камней.',W+'Divinity_School,_Oxford'),
+('hardvik','Поместье Малфоев','Хардвик-холл. Его построила Бесс, которая четырежды выходила замуж и стала одной из самых богатых женщин Англии.',W+'Hardwick_Hall'),
+('lakok-2','Подземелье Снегга','Монастырь Лакок. Коридор с фото, 300 лет монахинь и один из первых фотоснимков в мире.',W+'Lacock_Abbey'),
+('alnwick-2','Двор, где учат летать','Замок Алник. Здесь история двух Гарри: рыцаря и принца со стрелой в лице.',W+'Alnwick_Castle'),
+]
+HB=[
+('s-hogvarts','Хогвартс и замок Кохем','Сверху Хогвартс из сериала, снизу Кохем в Германии. Замок взорвали в 1689 году и построили заново к 1877-му.','Сходство заметил сайт'),
+('s-svody','Гринготтс и подземный переход','Переход к Хрустальному дворцу в Лондоне, 1865 год. Дворец сгорел в 1936-м, а переход остался.','Сходство заметил сайт'),
+('s-dveri','Двери Гринготтса','Внизу бронзовые двери собора Саграда Фамилия в Барселоне.','Сходство заметил сайт'),
+('s-lustleigh','Годрикова впадина: Ластли','Деревня в Девоне, соломенные крыши, меньше 600 жителей.','Пресса'),
+('s-mayak','Убежище Дурслей: маяк Тевеннек','Маяк в Бретани, работает с 1875 года. О нём ходит слава проклятого. В сериале его нарисовали по настоящему.','Пресса'),
+('s-kadzhvit','Рыбацкая деревня: Кэджвит','Корнуолл. Настоящая бухта с лодками.','Пресса'),
+('s-gostinica','Гостиница Дурслей: Уоррен-Хаус-Инн','Трактир 1845 года. По преданию, огонь в камине с тех пор не гас.','Обзор локаций'),
+('s-hogsmid','Станция Хогсмид','Декорация в Большом Виндзорском парке, с настоящими рельсами.','Пресса'),
+('s-vokzal','Кингс-Кросс','Настоящий вокзал, перрон между путями 4 и 5.','Пресса'),
+('s-kotel','Дорога к «Дырявому котлу»','Улица Боро-Хай-стрит, вдали церковь Святого Георгия.','Пресса'),
+('s-malem','Ночь праздника: Малем-Ков','Скала в Йоркшире. Была и в седьмом фильме.','Фанаты'),
+('s-most-ogni','Мост с огнями','Подвесной мостик в парке города Лутон.','Фанаты'),
+('s-zoo','Зоопарк','Лондонский зоопарк. Его же снимали в первом фильме.','Пресса'),
+]
+SP=[
+('s-viaduk','Виадук в сериале','В кадре явно виадук, похожий на Гленфиннан. Один сайт называет его прямо, другой пишет, что съёмок там не было. Возможно, это графика.'),
+('uorkvort','Где родился рыцарь Хотспур','Называют Алник и этот замок, Уоркворт. Оба принадлежали семье Перси.'),
+('genrih','Шрам принца Гарри','Врач описал, как доставал стрелу из лица. Но на портретах шрама нет, а на самом известном король повёрнут одной стороной.'),
+('kutbert','Гроб святого Кутберта','Легенда Дарема: гроб вдруг стал неподъёмным, и на этом месте построили церковь. На фото памятник монахам, которые его несли.'),
+('lakok-zal','Где был класс Снегга','Это комнаты монастыря, а не подвал. Источники называют разные залы. На фото один из них, зал капитула: пишут, что тут стояло зеркало Еиналеж.'),
+('hrustal','Кто строил подземный переход','Рассказывают, что мастера соборов из Италии. Подтверждения этому нет. На фото сам Хрустальный дворец.'),
+]
+ES=[('darem','Даремский собор','Башни собора вдохновили создателей Хогвартса. В 1650 году здесь заперли до трёх тысяч пленных, около 1700 умерли.',W+'Durham_Cathedral'),('biblioteka','Библиотека Хогвартса','Библиотека герцога Хамфри в Оксфорде. Он подарил больше 280 рукописей, осталось три.',W+"Duke_Humfrey%27s_Library"),('bridzh','Мост Миллениум','Его рушат в шестом фильме. Настоящий закрыли через два дня после открытия: он раскачивался.',W+'Millennium_Bridge,_London'),('flamel','Дом Николя Фламеля','Париж, 1407 год. Настоящий Фламель был писцом, а алхимиком его сделала легенда.',W+'House_of_Nicolas_Flamel')]
+gl=''.join(f'<li>{im(f,al)}<div><h3>{t}</h3><p class="s">{al}</p><p>{x}</p><p class="k">{k}</p><p>{o}</p><p class="s">Источники: {sr}</p></div></li>' for f,t,al,x,k,sr,o in GL)
+kar=lambda L:''.join(f'<li>{im(f,t)}<h3>{a(t,u)}</h3><p>{x}</p></li>' for f,t,x,u in L)
+put=''.join(f'<li>{im(f,t)}<h3>{t}</h3><p>{x}</p></li>' for n,(f,t,x) in enumerate(PUT,1))
+hb=''.join(f'<li>{im(f,t)}<h3>{n}. {t}</h3><p>{x}</p><p class="s">{z}</p></li>' for n,(f,t,x,z) in enumerate(HB,1))
+sp=''.join(f'<li>{im(f,t)}<h3>{n}. {t}</h3><p>{x}</p></li>' for n,(f,t,x) in enumerate(SP,len(HB)+1))
 sc=''.join(f'<li><b>{n}</b><p>{x}</p></li>' for n,x in SC)
-fo=', '.join(a(AV[k],C+v) for k,v in LAB.items() if k not in ('kanaletto','volshebnik'))
+fo=', '.join(a(AV[k],C+v) for k,v in LAB.items() if k not in ('kanaletto','volshebnik','alnwick-1','kohem-2','malham','gloster'))
 open(__file__.rsplit('/',1)[0]+'/stranica/index.html' if '/' in __file__ else 'stranica/index.html','w').write(f'''<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Гарри Поттер: настоящие здания</title>
-<meta name="claude:search" content="Исследование для рубрики «Строим заново»: настоящие замки, соборы и другие места из фильмов о Гарри Поттере и нового сериала HBO, и что там происходило на самом деле. Пять готовых идей для серий, план первой серии про замок Алник и рыцаря Гарри Хотспура, список спорных фактов и источники.">
+<meta name="claude:search" content="Исследование для рубрики «Строим заново»: настоящие замки, соборы и другие места из фильмов о Гарри Поттере и нового сериала HBO, и что там происходило на самом деле. Три главные серии (Большой зал, Хогвартс-экспресс, Годрикова впадина), ещё пять тем, места из сериала с фото и спорные места по номерам.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Golos+Text:wght@400;600&display=swap">
 <style>
 :root{{color-scheme:light dark;--bg:light-dark(#fff,#0f1513);--ink:light-dark(#16201c,#eaf0ed);--dim:light-dark(#55635d,#a2b3ab);--deep:#123a2f;--acc:light-dark(#7a1f3d,#f08fae);--line:light-dark(#d6dedA,#2a3833);--tile:light-dark(#e8efeb,#182420)}}
@@ -81,33 +128,27 @@ open(__file__.rsplit('/',1)[0]+'/stranica/index.html' if '/' in __file__ else 's
 h1,h2,h3{{font-family:Alegreya,Georgia,serif;line-height:1.12;margin:0;text-wrap:balance}}h1{{font-size:clamp(36px,6vw,56px)}}h2{{font-size:clamp(29px,4.2vw,40px)}}h3{{font-size:24px}}p{{margin:0;max-width:66ch}}ul,ol{{list-style:none;margin:0;padding:0}}img{{display:block;max-width:100%}}
 a{{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}}a:hover{{color:var(--acc)}}a:focus-visible{{outline:3px solid var(--acc);outline-offset:2px}}
 .w{{max-width:1200px;margin:auto;padding:clamp(36px,5vw,72px) clamp(16px,4vw,40px)}}.lead{{margin-top:12px;font-size:18px}}
-header{{background:var(--deep);color:#fff}}header img{{width:100%;height:min(46vh,480px);object-fit:cover;object-position:50% 40%}}header .w{{display:grid;gap:18px;padding-block:28px 40px}}header p{{font-size:19px}}header a:hover{{color:#fff}}
+header{{background:var(--deep);color:#fff}}header img{{width:100%;height:min(46vh,480px);object-fit:cover;object-position:50% 30%}}header .w{{display:grid;gap:18px;padding-block:28px 40px}}header p{{font-size:19px}}header a:hover{{color:#fff}}
 nav{{display:flex;flex-wrap:wrap;gap:4px 22px}}nav a{{display:flex;align-items:center;min-height:44px}}
 .ser{{margin-top:32px;display:grid;gap:40px;counter-reset:s}}.ser li{{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px 36px;align-items:center}}.ser img{{width:100%;aspect-ratio:3/2;object-fit:cover}}.ser div{{display:grid;gap:12px}}.ser h3{{font-size:clamp(25px,3vw,32px)}}.k{{font-weight:600}}.s{{color:var(--dim);font-size:15px}}
 .main{{background:var(--deep);color:#fff}}.main a:hover{{color:#fff}}.tri{{display:grid;grid-template-columns:3fr 3fr 4fr;gap:16px;margin:28px 0}}.tri img{{width:100%;height:340px;object-fit:cover;object-position:50% 20%}}figure{{margin:0}}figcaption{{font-size:15px;padding-top:8px;color:#cfe0d8}}
 .sc{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}}.sc li{{display:grid;grid-template-columns:104px 1fr;gap:14px;padding:14px 0;border-top:1px solid #ffffff38}}
-.zd{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:36px 24px;margin-top:28px}}.zd li{{display:grid;gap:10px;align-content:start}}.zd img{{width:100%;aspect-ratio:4/3;object-fit:cover}}.zd p{{font-size:16px}}.zd h3{{font-size:22px}}
+.zd{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:36px 24px;margin-top:28px}}.zd li{{display:grid;gap:10px;align-content:start}}.zd img{{width:100%;aspect-ratio:4/3;object-fit:cover}}.zd p{{font-size:16px}}.zd h3{{font-size:22px}}.big{{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}}.big img{{height:auto;aspect-ratio:auto}}.put{{margin-top:56px;font-size:28px}}
 .hb{{background:var(--tile)}}table{{border-collapse:collapse;width:100%;margin-top:22px}}th,td{{text-align:left;vertical-align:top;padding:13px 16px 13px 0;border-top:1px solid light-dark(#b9c7c0,#33443d)}}thead th{{border:0;font-size:15px;color:var(--dim);font-weight:400}}
 .no li{{padding:12px 0;border-top:1px solid var(--line);max-width:84ch}}.no ul{{margin-top:20px}}.src{{font-size:15px;color:var(--dim)}}.src p{{max-width:90ch;margin-top:12px}}
 @media(max-width:760px){{.ser li,.sc{{grid-template-columns:1fr}}.tri{{grid-template-columns:1fr 1fr}}.tri img{{height:220px}}.tri figure:last-child{{grid-column:1/-1}}.sc li{{grid-template-columns:92px 1fr}}thead{{display:none}}tr{{display:grid;padding:14px 0;border-top:1px solid light-dark(#b9c7c0,#33443d)}}th,td{{border:0;padding:3px 0}}td::before{{content:attr(data-l) ": ";color:var(--dim)}}}}
 @media(prefers-reduced-motion:reduce){{html{{scroll-behavior:auto}}}}
 </style></head><body>
-<header>{im('alnwick-1','Замок Алник на зелёном холме').replace(' loading="lazy"','')}<div class="w"><h1>Гарри Поттер: настоящие здания</h1><p>Материала хватает на цикл из пяти серий. Начать советую с замка Алник: во дворе, где Гарри учат летать, 700 лет живёт семья Перси, и в ней вырос настоящий рыцарь по имени Гарри.</p><nav aria-label="Разделы"><a href="#serii">Пять серий</a><a href="#pervaya">Первая серия</a><a href="#zdaniya">Старые здания</a><a href="#seychas">Современные места</a><a href="#serial">Новый сериал</a><a href="#spor">Что спорно</a></nav></div></header>
-<main><section class="w" id="serii"><h2>Пять серий</h2><p class="lead">В каждой одно здание и одна история с героями. Фильм только повод зайти. Порядок такой, в каком я бы снимал.</p><ol class="ser">{ser}</ol></section>
-<div class="main" id="pervaya"><section class="w"><h2>Первая серия: два Гарри</h2><p class="lead">В книге есть мальчик, который выжил, и у него шрам на лбу. В 1403 году это почти буквально случилось с принцем Гарри.</p>
+<header>{im('lestnica','Лестница колледжа Крайст-Чёрч').replace(' loading="lazy"','')}<div class="w"><h1>Гарри Поттер: настоящие здания</h1><p>Ваш выбор разложен по местам: три главные серии и ещё пять. Дальше фото из сериала и спорные места, они пронумерованы. Напишите номера, которые берём.</p><nav aria-label="Разделы"><a href="#glavnye">Главные</a><a href="#ostalnye">Ещё пять</a><a href="#serial">Из сериала</a><a href="#spor">Спорные</a><a href="#eshe">Запас</a></nav></div></header>
+<main><section class="w" id="glavnye"><h2>Главные серии</h2><p class="lead">Первой я бы ставил Большой зал: его узнают с одного кадра.</p><ol class="ser">{gl}</ol>
+<h3 class="put">Вокзал и станция едут в серию про экспресс</h3><p class="lead">Их лучше объединить с поездом: получается одна дорога от Лондона до Хогвартса. Только Готленд не внутренность вокзала. Это отдельная станция в Йоркшире, на неё поезд приезжает.</p><ul class="zd">{put}</ul></section>
+<div class="hb"><section class="w" id="ostalnye"><h2>Ещё пять серий</h2><ul class="zd">{kar(ODN)}</ul></section></div>
+<section class="w" id="serial"><h2>Места из сериала</h2><p class="lead">Где фото двойное, сверху кадр сериала, снизу настоящее место. HBO официальный список не публиковал, поэтому под каждым указано, откуда известно.</p><ul class="zd big">{hb}</ul><p class="s" style="margin-top:28px">Кадры сериала: HBO. Сравнения и часть фото: {a('Atlas of Wonders',OB)}. Места: {a('список с источниками','https://harrypottertvseries.com/locations/')}.</p></section>
+<div class="hb"><section class="w" id="spor"><h2>Спорные места</h2><p class="lead">Их можно брать, но говорить осторожно: «по легенде», «похоже». Номера продолжаются, чтобы не путаться.</p><ul class="zd big">{sp}</ul></section></div>
+<section class="w" id="eshe"><h2>В запасе</h2><ul class="zd">{kar(ES)}</ul></section>
+<div class="main" id="pervaya"><section class="w"><h2>Заготовка для Алника: два Гарри</h2><p class="lead">Когда дойдём до серии про двор с метлой, история уже собрана. В книге есть мальчик, который выжил, и у него шрам. В 1403 году это почти случилось с принцем Гарри.</p>
 <div class="tri"><figure>{im('hotspur','Памятник Гарри Хотспуру в Алнике')}<figcaption>Гарри Хотспур, памятник в Алнике</figcaption></figure><figure>{im('princ','Миниатюра: молодой Генрих Пятый в синем')}<figcaption>Принц Гарри, будущий Генрих V</figcaption></figure><figure>{im('shrusberi','Старинный рисунок битвы при Шрусбери')}<figcaption>Битва при Шрусбери, 21 июля 1403 года</figcaption></figure></div>
-<ol class="sc">{sc}</ol><p class="lead">Запасная линия: девятый граф Перси. Он ставил алхимические опыты, собрал огромную библиотеку, и его прозвали {a('Граф-волшебник',W+'Henry_Percy,_9th_Earl_of_Northumberland')}. Он много лет просидел в Тауэре по подозрению в Пороховом заговоре.</p></section></div>
-<section class="w" id="zdaniya"><h2>Старые здания из фильмов</h2><ul class="zd">{zd}</ul></section>
-<section class="w" id="seychas" style="padding-top:0"><h2>Современные места</h2><p class="lead">Подойдут для коротких вставок. На целую серию из них тянет, пожалуй, только мост Миллениум.</p><ul class="zd">{now}</ul></section>
-<div class="hb" id="serial"><section class="w"><h2>Новый сериал HBO</h2><p class="lead">Первые две серии вышли 25 декабря 2026 года. Хогвартс там построен в студии, а замок снаружи нарисован, поэтому «того самого» замка нет. HBO список мест не публиковал, всё ниже собрано прессой и фанатами. По мере выхода серий список будет расти.</p><table><thead><tr><th>Место</th><th>В сериале</th><th>На самом деле</th><th>Кто сообщил</th></tr></thead><tbody>{hbo}</tbody></table></section></div>
-<section class="w no" id="spor"><h2>Что спорно</h2><ul>
-<li><b>Кохем и Хогвартс.</b> Создатели сериала этого не говорили, о сходстве пишет сайт о локациях. В ролике: «очень похож», а не «прототип».</li>
-<li><b>Своды Гринготтса.</b> То же самое: сходство заметили авторы обзора. То, что переход строили мастера соборов из Италии, рассказывают часто, но подтверждения нет.</li>
-<li><b>Гленфиннан в сериале.</b> Один сайт пишет, что виадук там есть, другой, что съёмок там не было.</li>
-<li><b>Где родился Хотспур.</b> Называют Алник и Уоркворт. Лучше говорить «вырос в семье хозяев Алника».</li>
-<li><b>Шрам принца.</b> Стрела в лицо и лечение описаны врачом. Как выглядел шрам, не знает никто, и на портретах его нет.</li>
-<li><b>«Подземелья» Лакока.</b> На деле это комнаты монастыря, а не подвал. Источники путаются, где именно был класс Снегга.</li>
-<li><b>Гроб Кутберта.</b> Это легенда, так и надо сказать.</li></ul></section>
-<section class="w src" style="padding-top:0"><h2 style="font-size:26px;color:var(--ink)">Источники</h2>
+<ol class="sc">{sc}</ol></section></div>
+<section class="w src"><h2 style="font-size:26px;color:var(--ink)">Источники</h2>
 <p>Съёмки: {a('Алник','https://www.alnwickcastle.com/explore/on-screen/harry-potter')}, {a('Глостер','https://www.visitgloucester.co.uk/discover/blog/read/2021/11/20-years-of-movie-magic-harry-potter-and-the-philosophers-stone-scenes-filmed-in-gloucester-b119')}, {a('Большой зал','https://www.wbstudiotour.co.uk/the-great-hall/')}, {a('Лондон и другие места','https://ricksteves.com/watch-read-listen/read/articles/harry-potter-sites')}. История: {a('битва при Шрусбери',W+'Battle_of_Shrewsbury')}, {a('Генрих V',W+'Henry_V_of_England')}, {a('врач Брэдмор',W+'John_Bradmore')}, {a('виадук с лошадью',W+'Loch_nan_Uamh_Viaduct')}, {a('Николя Фламель',W+'Nicolas_Flamel')}. Сериал: {a('список мест','https://harrypottertvseries.com/locations/')}, {a('обзор с кадрами','https://www.atlasofwonders.com/2026/12/where-was-harry-potter-series.filmed.html')}, {a('маяк Тевеннек','https://fr.wikipedia.org/wiki/Phare_de_T%C3%A9vennec')}, {a('трактир',W+'Warren_House_Inn')}.</p>
 <p>Фото с Wikimedia Commons, нажмите на имя, чтобы открыть оригинал: {fo}.</p></section></main></body></html>''')
