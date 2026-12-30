@@ -48,7 +48,7 @@ const uh = (t, a, k = 1) => { if (t < a) return; const p = (t - a) / .45; if (p 
 const E3 = i => TL.vo[i][1], A3 = i => TL.vo[i][0], CU = (i, n) => TL.cuts.filter(q => q.i == i)[n];
 TL.cuts.forEach((q, n) => q.n = n);
 // ---------- слова в сцене: [номер куска в реплике …]. shade затемняет верх
-const sl = (t, i, n, m, s, y, sz, o = {}) => { const a = CU(i, n).a + (o.d ?? .08), b = CU(i, m).b; if (t > a - .1 && t < b) { shade(0, y + 260, o.sh ?? .4); slovo(t, a, b + .02, s, 540, y, sz, o) } else ev('slovo', a) };
+const sl = (t, i, n, m, s, y, sz, o = {}) => { const a = CU(i, n).a + (o.d ?? .08), b = CU(i, m).b; if (t > a - .1 && t < b) { shade(0, y + 260, (o.sh ?? .4) * io(cl(Math.min((t - a + .1) / .25, (b - t) / .25)))); slovo(t, a, b + .02, s, 540, y, sz, o) } else ev('slovo', a) };
 const SLOVA = { h1(t) { sl(t, 'h1', 0, 0, 'АТАКА', 1010, 330, { d: .02, sh: .12, col: '#ffd6c4', dy: 70 }); sl(t, 'h1', 0, 0, 'ТИТАНОВ', 1240, 250, { d: .28, sh: 0, col: '#ff8d70', dy: 70 }); sl(t, 'h1', 1, 1, '100 ЛЕТ', 460, 300, { d: .3 }); sl(t, 'h1', 2, 3, 'ПРОБИЛИ', 430, 250, { d: .5, col: '#ff6a4d', dy: 0 }) },
   h2(t) { sl(t, 'h2', 1, 2, 'ВЕРИШЬ?', 420, 270, { dy: 80 }) },
   m1(t) { sl(t, 'm1', 2, 2, 'НЕ ТИТАН', 430, 240, { col: KRA }); sl(t, 'm1', 5, 5, 'АРМИЯ', 420, 330) },
