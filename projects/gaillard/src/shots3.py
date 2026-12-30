@@ -500,7 +500,7 @@ def ch1():                                                                      
     for x, y, k in ((-1.75, -1.12, 9), (-1.48, -1.12, 6), (.05, -1.12, 8)): _stopka(x, y, zp + .04, k)
     for i in range(5): _stopka(-1.0 + i * .26, -3.0, .12, 11 - i % 3, .05 * i)
     bs = prop('wicker_basket_01', 1.7, -3.1, .36, 0, z=.1); _stopka(1.7, -3.1, .32, 4, .3)
-    def step(t): A_.pose(**karp(t * 5)); B_.pose(lean=.42, sh=(1.35, 1.2), el=(.45, .6), ab=(-.05, -.05), hip=(.2, -.1), knee=(.2, .1), head=.1); C_.pose(lean=.5, sh=(1.0, 1.0), el=(.5, .5), ab=(-.1, -.1), hip=(.5, -.2), knee=(.5, .3), head=.1); cam(add(mix((1.9, -9.6, 2.2), (1.2, -9.0, 2.7), ss(t)), hand(t)), (-.05, .4, 3.05), 29)
+    def step(t): A_.pose(**karp(t * 5)); B_.pose(lean=.42 + .06 * math.sin(t * 9), sh=(1.35 + .16 * math.sin(t * 9), 1.2 + .2 * math.sin(t * 9 + .5)), el=(.45, .6), ab=(-.05, -.05), hip=(.2, -.1), knee=(.2, .1), head=.1); C_.pose(lean=.5 + .10 * math.sin(t * 7), sh=(1.0 + .2 * math.sin(t * 7), 1.0 + .2 * math.sin(t * 7)), el=(.5, .5), ab=(-.1, -.1), hip=(.5, -.2), knee=(.5, .3), head=.1); cam(add(mix((1.9, -9.6, 2.2), (1.2, -9.0, 2.7), ss(t)), hand(t)), (-.05, .4, 3.05), 29)
     return step, .45
 @shot
 def ch2():                                                                         # двор черепичника: 80 штук сохнут, печь горит
@@ -512,8 +512,11 @@ def ch2():                                                                      
     bxx((x - .25, y - r - .02, .50), (.78, .30, .82), _mat('dir', .95, (.012, .008, .006))[0]); FL = flames([(x - .25 + d, y - r - .19, .12, s) for d, s in ((-.17, .24), (.02, .33), (.20, .22))]); [_stopka(.35 + i * .27, 2.0, .12, 12 - 2 * (i % 2), .04 * i) for i in range(2)]; [_stopka(-.2 + i * .27, 1.55, .12, 9 + i, .03 * i) for i in range(2)]
     [bxx((-1.55, 1.05 + j * .2, .92), (1.7, .19, .05), wd) for j in range(4)]; [rod((a, b, .1), (a, b, .9), .05, wd) for a in (-2.3, -.8) for b in (1.05, 1.62)]; _stopka(-1.95, 1.3, .96, 5, .1, mm=sy + sy[:1]); _plit([(Vector((-1.35, 1.25, .97)), Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1)), .25, .34)], sy[0]); prop('wooden_bucket_01', -.75, .8, .42, 1, z=.1)
     A_ = Man('robe', -1.35, 2.05, .1, .1, 1); B_ = Man('robe', 2.75, -.6, .1, -1.5, 4); C_ = Man('robe', 1.0, 1.25, .1, -2.5, 2)
-    def step(t): FL(t * 8); A_.pose(lean=.42, sh=(1.0, .9 + .2 * math.sin(t * 20)), el=(.6, .6), ab=(-.1, -.1), hip=(.1, -.1), knee=(.1, .1), head=.25); B_.pose(lean=.85, sh=(1.0, 1.1), el=(.25, .3), ab=(-.1, -.1), hip=(.6, .2), knee=(.7, .4), head=.1); C_.pose(lean=.4, sh=(1.0, .9), el=(.5, .4), ab=(-.1, -.1), hip=(.3, -.1), knee=(.3, .1), head=.1); cam(add(mix((.3, -8.2, 3.3), (.1, -7.4, 3.0), ss(t)), hand(t)), (.1, .3, .75), 27)
+    def step(t): FL(t * 8); A_.pose(lean=.42, sh=(1.0, .9 + .2 * math.sin(t * 20)), el=(.6, .6), ab=(-.1, -.1), hip=(.1, -.1), knee=(.1, .1), head=.25); B_.pose(lean=.85 + .07 * math.sin(t * 8), sh=(1.0 + .2 * math.sin(t * 8), 1.1 + .15 * math.sin(t * 8 + 1)), el=(.25, .3), ab=(-.1, -.1), hip=(.6, .2), knee=(.7, .4), head=.1); C_.pose(lean=.4 + .08 * math.sin(t * 7), sh=(1.0 + .2 * math.sin(t * 7), .9 + .2 * math.sin(t * 7)), el=(.5, .4), ab=(-.1, -.1), hip=(.3, -.1), knee=(.3, .1), head=.1); cam(add(mix((.3, -8.2, 3.3), (.1, -7.4, 3.0), ss(t)), hand(t)), (.1, .3, .75), 27)
     return step, .45
 @shot
 def ch3():                                                                         # крупно: кладут черепицу
     st, ex = SH['ch1'](); return (lambda t: (st(t), cam(add(mix((2.9, -4.6, 3.9), (2.5, -4.3, 4.1), ss(t)), hand(t)), (.0, .1, 3.75), 30))), ex
+@shot
+def d1n():                                                                         # те же три рубежа, но крыш ещё нет
+    t_ = tower; globals()['tower'] = lambda x, y, r, h, roof=False, *a: t_(x, y, r, h, False, *a); r = SH['d1'](); globals()['tower'] = t_; return r

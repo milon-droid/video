@@ -22,3 +22,6 @@ Sounds: Oculus Audio Pack by Meta (CC BY 4.0)
 Гобелен из Байё: рисунки Чарльза Стотарда (1819–1823), листы 9 и 12, Wikimedia Commons, общественное достояние (можно не указывать).
 
 - Гравюра «Ричарда смертельно ранят под Шалю, 1199» — Эмиль Байяр (1837–1891), Wikimedia Commons, общественное достояние.
+
+## v9: добавилось (фото вариантов, Wikimedia Commons — авторы обязательны)
+Пирамиды: Ricardo Liberato, CC BY-SA 2.0. Колизей: FeaturedPics, CC BY-SA 4.0. Эйфелева башня: Benh LIEU SONG, CC BY-SA 3.0. Китайская стена: Severin.stalder, CC BY-SA 3.0.
