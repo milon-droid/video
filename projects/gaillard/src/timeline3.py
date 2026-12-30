@@ -5,7 +5,7 @@ import json, os, re, subprocess
 H = os.path.dirname(os.path.abspath(__file__)); P = H + '/..'; VO = f'{P}/assets/vo/v7'
 from lines import L as LR
 def dur(f): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout) if os.path.exists(f) else None
-GAP = {i: .46 for i, _, _ in LR}; GAP.update(h1=.0, i1=1.35, m1=.60, m2=.62, m5=.95, g1=1.62, g2=1.55, q3=.55, q4=.42, k1=.58, w1=.70, q1=.62, q2=.62); t = 0; V = {}
+GAP = {i: .46 for i, _, _ in LR}; GAP.update(h1=.0, i1=1.08, m1=.95, m2=.62, m5=.95, g1=1.62, g2=1.55, q3=.55, q4=.42, k1=.58, w1=.70, q1=.62, q2=.62); t = 0; V = {}
 W = json.load(open(f'{VO}/words.json')) if os.path.exists(f'{VO}/words.json') else {}
 for i, s, _ in LR: t += GAP[i]; d = dur(f'{VO}/z_{i}.wav') or len(s) / 14.5; V[i] = [round(t, 3), round(t + d, 3)]; t += d
 def starts(i):
@@ -23,8 +23,8 @@ CUTS = [
  ('h2', -.15, A + 'eren.jpg', dict(z=(1.02, 1.12), p=((.36, .5), (.46, .5)), tr='fade')),
  ('h2', 'Веришь', R + 'foto-1856.jpg', dict(z=(1.0, 1.10), p=((.62, .4), (.70, .4)), tr='fade')),
  ('h2', 'крепость', R + 'gravyura-2.jpg', dict(z=(1.0, 1.10), p=((.46, .5), (.54, .5)), tr='fade')),
- ('i1', -1.15, '3d:it', dict(f=(.0, 1.), z=(1.0, 1.0), p=((.5, .5), (.5, .5)), tr='flash')),
- ('m1', -.2, R + 'richard.jpg', dict(z=(1.0, 2.0), p=((.5, .5), (.50, .27)), tr='fade')),
+ ('i1', -1.0, '3d:it', dict(f=(.0, 1.), z=(1.0, 1.0), p=((.5, .5), (.5, .5)), tr='cut')),
+ ('m1', V['i1'][0] - 1.0 + 2.8 - V['m1'][0], R + 'richard.jpg', dict(z=(1.0, 2.0), p=((.5, .5), (.50, .27)), tr='cut')),
  ('m1', 'страшный', '3d:w1', dict(f=(.0, .30), z=(1.8, 1.6), p=((.45, .62), (.55, .62)), tr='flash')),
  ('m1', 'Не@-0.15', A + 'zver.jpg', dict(z=(1.0, 1.14), p=((.46, .5), (.50, .42)), tr='zoom')),
  ('m1', 'а', 'karta', dict(tr='fade')),
@@ -98,9 +98,7 @@ CUTS = [
  ('w5', 'И', '3d:w5', dict(f=(.0, .85), z=(1.0, 1.12), p=((.5, .5), (.5, .45)), tr='flash')),
  ('q1', -.2, '3d:q1', dict(f=(.40, .75), z=(1.0, 1.05), p=((.5, .5), (.5, .5)), tr='fade')),
  ('q1', 'ни', R + 'foto-1900.jpg', dict(z=(1.0, 1.08), p=((.46, .5), (.50, .5)), tr='shtor')),
- ('q3', -.15, '3d:m2', dict(f=(.45, 1.), z=(1.1, 1.0), p=((.5, .5), (.5, .5)), tr='fade')),
- ('q3', 'а', '3d:w1', dict(f=(.05, .45), z=(1.25, 1.1), p=((.5, .6), (.5, .5)), tr='cut')),
- ('q3', 'Что', 'dva', dict(tr='fade')),
+ ('q3', -.15, 'dva', dict(tr='fade')),
  ('q3', 'любая', R + 'ruiny-foto.jpg', dict(z=(1.0, 1.10), p=((.42, .5), (.52, .5)), tr='fade')),
  ('q4', -.15, '3d:b4v', dict(f=(.0, .95), z=(1.0, 1.10), p=((.5, .5), (.5, .5)), tr='fade')),
  ('q4', 'Поэтому', '3d:g1', dict(f=(.30, .95), z=(1.15, 1.0), p=((.5, .5), (.5, .5)), tr='cut')),
@@ -137,4 +135,4 @@ if __name__ == '__main__':
     N = {}
     for q, x in zip(K, d):
         if q['src'][:3] == '3d:': N[q['src'][3:]] = max(N.get(q['src'][3:], 0), x * 30 / (q['f'][1] - q['f'][0]))
-    print('кадров после RIFE:', ' '.join(f'{k}:{int(v) + 1}' for k, v in N.items())); json.dump({k: int(v) + 1 for k, v in N.items()}, open(f'{H}/nuzhno.json', 'w'))
+    N.pop('it', 0); print('кадров после RIFE:', ' '.join(f'{k}:{int(v) + 1}' for k, v in N.items())); json.dump({k: int(v) + 1 for k, v in N.items()}, open(f'{H}/nuzhno.json', 'w'))

@@ -1,3 +1,0 @@
-// node chertezh.js <папка> <длина с> [t…]  → кадры 540×960
-const { chromium } = require('playwright'), fs = require('fs'); (async () => { const [o, d, ...L] = process.argv.slice(2), b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: .5 }); p.on('pageerror', e => console.log('ОШИБКА', e.message)); await p.goto('file://' + __dirname + '/chertezh.html'); fs.mkdirSync(o, { recursive: true });
-  const T = L.length ? L.map(Number) : Array.from({ length: Math.round(d * 30) + 1 }, (_, i) => i / 30); for (let i = 0; i < T.length; i++) { await p.evaluate(t => window.renderFrame(t), T[i]); await p.screenshot({ path: `${o}/${String(i).padStart(4, '0')}.png` }) } await b.close() })();
