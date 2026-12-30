@@ -1,0 +1,1 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:720,height:1280}});await p.goto('file://'+__dirname+'/karta.html');await p.waitForTimeout(300);await p.screenshot({path:__dirname+'/../assets/ui_karta.png',omitBackground:true});await b.close()})()

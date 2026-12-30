@@ -1,0 +1,55 @@
+{
+ "roles": {
+  "phil": {
+   "ref_wav": "assets/voices/qwen-ref/max.wav",
+   "ref": "Слушай, ну я же просто хотел поесть. Почему всегда я?",
+   "instruct": "Speak fast, lively and a little nervous."
+  },
+  "phil2": {
+   "ref_wav": "assets/voices/qwen-ref/dE.wav",
+   "ref": "Да дайте уже проехать, я опаздываю!",
+   "instruct": "Speak fast, lively and a little nervous."
+  },
+  "rex": {
+   "ref_wav": "assets/voices/qwen-ref/courier.wav",
+   "ref": "Добрый вечер. Ваш заказ доставлен. Приятного аппетита."
+  }
+ },
+ "lines": [
+  {
+   "id": "A_f1",
+   "role": "phil",
+   "text": "Всё, я уже выехал!"
+  },
+  {
+   "id": "A_f3",
+   "role": "phil",
+   "text": "Всё, в туннель заезжаю. Пропадаешь."
+  },
+  {
+   "id": "B_f1",
+   "role": "phil2",
+   "text": "Всё, я уже выехал!"
+  },
+  {
+   "id": "B_f3",
+   "role": "phil2",
+   "text": "Всё, в туннель заезжаю. Пропадаешь."
+  },
+  {
+   "id": "r1",
+   "role": "rex",
+   "text": "А чего так тихо?"
+  },
+  {
+   "id": "r2",
+   "role": "rex",
+   "text": "А дверь ты закрыл, когда уезжал?"
+  },
+  {
+   "id": "r3",
+   "role": "rex",
+   "text": "Ты где стоишь-то?"
+  }
+ ]
+}

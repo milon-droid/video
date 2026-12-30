@@ -13,7 +13,7 @@ dl() { [ -n "$(find "$2" -name '*.safetensors' -size +1M 2>/dev/null | head -1)"
        "$HF" download "$1" --local-dir "$2" "${@:3}" >/dev/null; }
 
 # Словарь ударений Vosk (нужен Qwen-русской)
-if [ ! -d assets/voices/vosk-model-tts-ru-0.10-multi ]; then
+if { [ "$what" = all ] || [ "$what" = qwen ]; } && [ ! -d assets/voices/vosk-model-tts-ru-0.10-multi ]; then
   curl -sSL -o /tmp/vosk.zip https://alphacephei.com/vosk/models/vosk-model-tts-ru-0.10-multi.zip
   python3 -c "import zipfile;zipfile.ZipFile('/tmp/vosk.zip').extractall('assets/voices')" && rm /tmp/vosk.zip
 fi

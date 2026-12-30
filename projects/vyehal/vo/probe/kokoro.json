@@ -1,0 +1,3 @@
+{"roles":{"phil":{"voice":"dima","lang":"ru","speed":1.12},"rex":{"voice":"dima","lang":"ru","speed":0.95}},
+"lines":[{"id":"f1","role":"phil","text":"Всё, я уже выехал!"},{"id":"f2","role":"phil","text":"Конечно закрыл!"},{"id":"f3","role":"phil","text":"Всё, в туннель заезжаю. Пропадаешь."},
+{"id":"r1","role":"rex","text":"А чего так тихо?"},{"id":"r2","role":"rex","text":"А дверь ты закрыл, когда уезжал?"},{"id":"r3","role":"rex","text":"Ты где стоишь-то?"}]}
