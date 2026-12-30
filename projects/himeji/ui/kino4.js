@@ -14,8 +14,8 @@ const MP = '../assets/karta/', tochka = (x, y, s, col, p, o = {}) => { if (p <= 
 const kart0 = (t, q, c0, z0, c1, z1, d, f) => { const p = io(cl((t - q.a) / ((q.b - q.a) * d))), z = Math.exp(Math.log(z0) + (Math.log(z1) - Math.log(z0)) * p) * (1 + .04 * cl((t - q.a) / (q.b - q.a))), mx = mixn(c0[0], c1[0], p), my = mixn(c0[1], c1[1], p), P = ([x, y]) => [540 + (x - mx) * z, 860 + (y - my) * z], B = KR.b1, K = KR.b2, im = (i, B) => { const [x, y] = P(B); c.drawImage(i, x, y, (B[2] - B[0]) * z, (B[3] - B[1]) * z) };
   c.fillStyle = '#1b3f5c'; c.fillRect(0, 0, W, HH); c.imageSmoothingQuality = 'high'; im(PIC[MP + 'yap.jpg'], B); const al = cl((z - 60000) / 40000); if (al > 0) A(al, () => im(PIC[MP + 'kansai.jpg'], K)); f(P, p, z, im); const g = c.createRadialGradient(540, 860, 500, 540, 900, 1300); g.addColorStop(0, 'rgba(6,14,28,0)'); g.addColorStop(1, 'rgba(6,14,28,.6)'); c.fillStyle = g; c.fillRect(0, 0, W, HH) };
 const KARTA = {
-  karta1(t, q) { const E = KR.t.edo, S_ = KR.t.sek; kart0(t, q, S_, 150000, [.8790, .3945], 44000, .6, (P, p, z, im) => { const u = io(cl((t - q.a - .35) / (q.b - q.a - .6))), [ex, ey] = P(E); A(.62, () => { c.beginPath(); c.arc(ex, ey, 1600 * u, 0, P2); c.clip(); im(PIC[MP + 'yap_susha.webp'], KR.b1) }); tochka(...P(S_), 'Сэкигахара', '#cf432c', 1, { sz: 62, dy: 92 }); tochka(ex, ey, 'Эдо', '#cf432c', (t - q.a - .3) / .3, { sz: 90, dy: -50 }) }) },
-  karta2(t, q) { const O = KR.t.osa; kart0(t, q, [.8790, .3945], 44000, [O[0] + .0006, O[1]], 190000, .8, (P, p) => { const [x, y] = P(O), r = (t - q.a) * 1.4 % 1; A(1 - r, () => circ(x, y, 24 + 130 * r, null, '#ffd98a', 9)); tochka(x, y, 'Осака', '#f0a020', (t - q.a - .15) / .3, { sz: 150, dy: -70 }) }) },
+  karta1(t, q) { const E = KR.t.edo, S_ = KR.t.sek; kart0(t, q, S_, 150000, [.8835, .3945], 75000, .6, (P, p, z, im) => { const u = io(cl((t - q.a - .35) / (q.b - q.a - .6))), [ex, ey] = P(E); A(.62, () => { c.beginPath(); c.arc(ex, ey, 1600 * u, 0, P2); c.clip(); im(PIC[MP + 'yap_susha.webp'], KR.b1) }); tochka(...P(S_), 'Сэкигахара', '#cf432c', 1, { sz: 62, dy: 92 }); tochka(ex, ey, 'Эдо', '#cf432c', (t - q.a - .3) / .3, { sz: 90, dy: -50 }) }) },
+  karta2(t, q) { const O = KR.t.osa; kart0(t, q, [.8835, .3945], 75000, [O[0] + .0006, O[1]], 190000, .8, (P, p) => { const [x, y] = P(O), r = (t - q.a) * 1.4 % 1; A(1 - r, () => circ(x, y, 24 + 130 * r, null, '#ffd98a', 9)); tochka(x, y, 'Осака', '#f0a020', (t - q.a - .15) / .3, { sz: 150, dy: -70 }) }) },
   karta3(t, q) { const O = KR.t.osa, H = KR.t.him; kart0(t, q, [O[0] - .0002, O[1]], 210000, [(O[0] + H[0]) / 2, H[1]], 215000, .5, (P) => { const a = P(O), b = P(H), u = io(cl((t - q.a - .3) / .9)), n = 26; tochka(...a, 'Осака', '#f0a020', 1, { sz: 90, dy: 110 }); for (let i = 1; i < n; i++) if (i / n < u) { const k = i / n, x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k - 120 * Math.sin(k * Math.PI); G(() => { ten(10, 3); circ(x, y, 9, '#fff') }) } tochka(...b, 'Химэдзи', '#cf432c', (t - q.a - .55) / .3, { sz: 132, dx: 60, dy: -70 }) }) } };
 const sloi = async (q, t) => { cv.setTransform(1, 0, 0, 1, 0, 0); cv.globalAlpha = 1;
   if (KARTA[q.src]) { G(() => KARTA[q.src](t, q)); cv.drawImage(c.canvas, 0, 0); return } const [z, px, py] = cam3(q, t); if (q.src.startsWith('img:')) return place(cv, need('../' + q.src.slice(4)), z, px, py, q.bw);
@@ -41,11 +41,11 @@ const SLOVA = { h1(t) { sl(t, 'h1', 1, 1, 'БЕСКОНЕЧНЫЙ', 400, 170, { 
   m4(t) { sl(t, 'm4', 2, 2, 'ЛОВУШКА', 330, 230, { d: na('m4', 'враг', 2), col: GR }) },
   m5(t) { sl(t, 'm5', 0, 0, 'ХИМЭДЗИ', 400, 240, { d: .02, col: GR }) },
   g1(t) { sl(t, 'g1', 0, 0, 'СНОСИМ!', 420, 260, { d: na('g1', 'сносим', 0), col: KR_ }) },
-  b1(t) { sl(t, 'b1', 0, 0, 'КАМЕНЬ', 540, 270, { d: na('b1', 'камень', 0) }); sl(t, 'b1', 2, 2, 'ЗАЛЕЗЕТ', 400, 250, { col: KR_ }); sl(t, 'b1', 3, 3, 'НЕТ', 560, 400, { d: na('b1', 'нет', 3) }) },
-  b2(t) { sl(t, 'b2', 0, 0, '2 СТОЛБА', 520, 230, { d: na('b2', 'два', 0) }) },
+  b1(t) { sl(t, 'b1', 0, 0, 'КАМЕНЬ', 580, 270, { d: na('b1', 'камень', 0) }); sl(t, 'b1', 2, 2, 'ЗАЛЕЗЕТ', 400, 250, { col: KR_ }); sl(t, 'b1', 3, 3, 'НЕТ', 700, 400, { d: na('b1', 'нет', 3) }) },
+  b2(t) { sl(t, 'b2', 0, 0, '2 СТОЛБА', 570, 230, { d: na('b2', 'два', 0) }) },
   b3(t) { sl(t, 'b3', 2, 2, 'ВРЁТ', 420, 380, { d: na('b3', 'врёт', 2), col: KR_ }) },
-  b4(t) { sl(t, 'b4', 1, 1, 'БЕЛЫЙ', 520, 300, { d: na('b4', 'белую', 1) }) },
-  c1(t) { sl(t, 'c1', 0, 0, 'РЫБЫ?', 520, 300, { d: na('c1', 'рыб', 0), col: GR }) },
+  b4(t) { sl(t, 'b4', 1, 1, 'БЕЛЫЙ', 600, 300, { d: na('b4', 'белую', 1) }) },
+  c1(t) { sl(t, 'c1', 0, 0, 'РЫБЫ?', 600, 300, { d: na('c1', 'рыб', 0), col: GR }) },
   e1(t) { sl(t, 'e1', 0, 0, 'ГОТОВО', 400, 270, { d: .02, col: GR }); sl(t, 'e1', 0, 0, '8 ЛЕТ', 640, 250, { d: na('e1', 'восемь', 0), sh: 0 }) },
   w1(t) { sl(t, 'w1', 0, 0, 'ТЫ ВРАГ', 330, 250, { d: na('w1', 'враг', 0), col: KR_ }) },
   w4(t) { sl(t, 'w4', 0, 0, '84 ВОРОТ', 380, 230, { d: na('w4', 'восемьдесят', 0) }); sl(t, 'w4', 1, 1, '1000 БОЙНИЦ', 380, 180, { d: na('w4', 'тысяча', 1), col: KR_ }) },
@@ -79,8 +79,8 @@ const OKNA = { h2(t) { vk(t, 'h2', 1, 1, 1080, 'foto', 'Это реальное 
   w3(t) { vk(t, 'w3', 0, 0, 1080, 'biwa', 'Демон с лютней', 'Накимэ', 'ударит по струнам, и всё едет', { col: C_K, d: .15 }) },
   w5(t) { vk(t, 'w5', 0, 0, 1130, 'kamen', 'Люк над стеной', 'Для камней', '', { d: .15 }) },
   o1(t) { vk(t, 'o1', 2, 2, 1080, 'flag', 'Ширма 17 века', 'Осада Осаки', '', { col: C_K, d: .15 }) },
-  o2(t) { vk(t, 'o2', 0, 0, 1080, 'cvetok', 'Внучка Иэясу', 'Принцесса Сэн', 'её настоящий портрет', { d: .15 }) },
-  k1(t) { vk(t, 'k1', 0, 0, 1080, 'zont', '1616 год', 'Новая свадьба', 'муж: Хонда Тададоки', { d: .3 }) },
+  o2(t) { vk(t, 'o2', 0, 0, 1080, 'cvetok', 'Внучка Иэясу', 'Принцесса Сэн', 'старинный портрет', { d: .15 }) },
+  k1(t) { vk(t, 'k1', 0, 0, 1080, 'zont', '1616 год', 'Новая свадьба', 'муж: Хонда Тадатоки', { d: .3 }) },
   k2(t) { vk(t, 'k2', 0, 0, 1080, 'fonar', 'Это реальное фото', 'Коридоры замка', '', { col: C_S, d: .1 }) },
   k3(t) { vk(t, 'k3', 1, 1, 1080, 'svecha', 'Гравюра 19 века', 'Сэн', 'вдова во второй раз, ей 29', { col: C_S, d: .1 }) },
   q2(t) { vk(t, 'q2', 1, 1, 1080, 'samolet', 'Фото военных лет', 'Замок спрятали', 'под маскировочной сетью', { col: C_S, d: .1 }) },

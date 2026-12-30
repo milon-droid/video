@@ -99,4 +99,5 @@ for n in (sys.argv[2].split(',') if len(sys.argv) > 2 else I):
         l = bpy.data.objects.new('l', bpy.data.lights.new('l', 'AREA')); l.data.energy = en; l.data.size = sz; l.data.color = c; l.location = p; l.rotation_euler = (-Vector(p)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(l)
     c = bpy.data.cameras.new('c'); K = bpy.data.objects.new('c', c); sc.collection.objects.link(K); sc.camera = K; c.lens = 70; K.location = (0, -6.2, 1.7); K.rotation_euler = (-Vector(K.location)).to_track_quat('-Z', 'Y').to_euler(); sc.view_settings.view_transform = 'Standard'
     r = sc.render; r.engine = 'CYCLES'; r.threads_mode = 'FIXED'; r.threads = 2; sc.cycles.samples = 24; sc.cycles.use_denoising = True; r.film_transparent = True; r.image_settings.color_mode = 'RGBA'; r.resolution_x = r.resolution_y = 420; r.filepath = f'{O}/{n}.png'; TURN or bpy.ops.render.render(write_still=True)
+    if n == 'tadzh': e.scale = (.88,) * 3
     for i in range(13 if TURN else 0): e.rotation_euler = (0, 0, -.75 + .10 * i); r.filepath = f'{O}/{n}/{i:02d}.png'; bpy.ops.render.render(write_still=True)
