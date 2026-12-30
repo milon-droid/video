@@ -14,3 +14,6 @@ Sounds: Oculus Audio Pack by Meta (CC BY 4.0)
 
 ## v4: добавилось
 Фото Гайара: Adrian Gibson (archive.org, CC BY 4.0). Фото около 1900 года: Riksantikvarieämbetet (Швеция). Печать Филиппа Второго: archive.org, CC BY-SA 4.0. Хомяк: archive.org, CC0. Гравюры и план 1829 года: А. Девиль, общественное достояние.
+
+## v5: добавилось (все CC BY, Sketchfab)
+Мастер в жилете: Leonardo Carvalho, «.Fuse Civilian 1». Горожанин в капюшоне: Lukas Hahn 3D, «Medieval Man». Хомяк: Doghost, «Hamster Remake». Арбалет: iedalton, «Medieval Crossbow». Сковородка: Poly Haven, CC0.

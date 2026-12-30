@@ -182,8 +182,8 @@ def h1():                                                                       
     E = [Man('robe', x, y, .1, pi + R.uniform(-.3, .3), i, 1., head=-.35, sh=(R.uniform(0, .2), R.choice((0, 0, 2.4)))) for i, (x, y) in enumerate(((-2.0, 3.2), (-.9, 2.3), (.9, 2.8), (2.1, 3.6), (-3.2, 5.6), (3.4, 6.4), (.2, 7.2), (-1.3, 9.0)))]; DU = [dust_(R.uniform(3, 5)) for _ in range(13)]; dp = [(R.uniform(-7, 7), R.uniform(-5, 1), R.uniform(0, 8)) for _ in DU]; hit = SH3['h1']; lamp((0, Y0 + 8, 5), 9000, (1, .75, .5), 2); TT = titan_(); lamp((-14, Y0 - 16, 74), 60000, (1, .9, .8), 6)
     ST = [dust_(R.uniform(3, 6)) for _ in range(9)]; sp = [(R.uniform(-15, 15), R.uniform(9, 14), R.uniform(-3, 5), R.random()) for _ in ST]
     def step(t):
-        g = ss(t, .035, .24); g2 = ss(t, .05, .14); w_ = math.sin(t * 9); TT['head'].location = (.6 * w_, Y0 + 14, 24 + 44 * g); TT['head'].scale = (12.5,) * 3; TT['head'].rotation_euler = (.50, 0, .10 * w_)
-        for n, z in (('hl', 1), ('hr', -1)): TT[n].location = (z * 17, Y0 + 1.8 + 16 * (1 - g2 ** 4), 53.2 - 44 * (1 - g2) ** 2); TT[n].scale = (6.6,) * 3; TT[n].rotation_euler = (.15 - 1.2 * (1 - g2), 0, 0)
+        g = ss(t, .035, .24); g2 = ss(t, .06, .23); h_, d_ = min(g2 / .6, 1), ss(g2, .6, 1); w_ = math.sin(t * 9); TT['head'].location = (.6 * w_, Y0 + 32, 30 + 60 * g); TT['head'].scale = (16.5,) * 3; TT['head'].rotation_euler = (.50, 0, .10 * w_)
+        for n, z in (('hl', 1), ('hr', -1)): TT[n].location = (z * 17, Y0 + 1.8 + 18 * (1 - d_), 53.2 + 26 * (1 - d_) - 70 * (1 - h_)); TT[n].scale = (6.6,) * 3; TT[n].rotation_euler = (.15 - .9 * (1 - d_), 0, 0)
         for o, (x, y, z, h) in zip(ST, sp): u = (t * 2.2 + h) % 1; o.location = (x, Y0 + y, 52 + z + 9 * u) if t > .03 else (0, 0, -190); o.scale = ((.5 + 1.1 * u) * 3.4 * min(1, 5 * (1 - u)) * g + .01,) * 3
         q = max(t - hit, 0) * 6.4; [setattr(o, 'hide_render', q > 0) for o in FC]; [setattr(o, 'hide_render', q <= 0) for o, *_ in BL]
         for o, p, v, w in BL: z = p.z + v.z * q - 9 * q * q; o.location = p + Vector((v.x * q, v.y * q, 0)); o.location.z = max(z, .5); o.rotation_euler = w * min(q, 1.3)
@@ -209,16 +209,17 @@ def m2():                                                                       
     return step, .5
 @shot
 def g1():                                                                          # «дано»: король и материалы, падают по одному
-    day(); lug(9, stuff=False); flat(); wd = img('wd', 'medieval_wood', .5, (.95, .80, .62), .2, obj=True); K = Man('robe', -1.45, -1.5, .1, 1.9, 0); K.hold(molot(), 1); mt = Man('robe', -2.5, .2, .1, 1.2, 2); N_ = Man('robe', 4, 0, .1, -pi / 2, 3); bs = prop('wicker_basket_01', 0, 0, .34, 0, z=0); bs.location = (0, 0, 0); N_.hold(bs, 1, (0, -.12, 0)); mt.hold(lopata_(), 1); chs = _stone((-.95, -1.75, .42), (.7, .5, .6), .3); X_ = []; R = random.Random(5)
+    day(); lug(9, stuff=False); flat(); wd = img('wd', 'medieval_wood', .5, (.95, .80, .62), .2, obj=True); K = Man('zhilet', -1.45, -1.5, .1, 1.9, (1.9, 1.7, 1.5)); K.hold(molot(), 1); KP = glb('kap', -.50, 1.0, 1.8, .15, z=.1); tusk(KP, (.50, .46, .38)); mt = Man('robe', -2.5, .2, .1, 1.2, 2); N_ = Man('robe', 4, 0, .1, -pi / 2, 3); bs = prop('wicker_basket_01', 0, 0, .34, 0, z=0); bs.location = (0, 0, 0); N_.hold(bs, 1, (0, -.12, 0)); mt.hold(lopata_(), 1); chs = _stone((-.95, -1.75, .42), (.7, .5, .6), .3); X_ = []; R = random.Random(5)
     def pal(x, y, w=1.5, d=1.2): [bxx((x, y + (i - 2) * d / 4.4, .10), (w, .16, .04), wd) for i in range(5)]; [bxx((x + s * w * .4, y, .04), (.10, d, .10), wd) for s in (-1, 0, 1)]
     def kam(): pal(0, 0); [_stone(((i - 1) * .47, (j - .5) * .52, .28 + k * .32), (.45, .50, .30), R.uniform(-.03, .03), j=.012, R=R) for k in range(3) for i in range(3) for j in range(2) if not (k == 2 and i == 2)]
     def izv(): [prop('wine_barrel_01', x, y, .85, a, z=0) for x, y, a in ((-.42, 0, 0), (.42, .1, 1), (0, -.62, 2))]; [setattr(ball_((x, y, .82), (.30, .30, .13), 'lime'), 'name', 'lm') for x, y in ((-.42, 0), (.42, .1), (0, -.62))]
     def les(): [rod((-1.3 + R.uniform(-.08, .08), (i - (4 - k) / 2) * .27, .15 + k * .235), (1.3 + R.uniform(-.08, .08), (i - (4 - k) / 2) * .27, .15 + k * .235), .13, M('wood')) for k in range(4) for i in range(5 - k)]
     def ins(): prop('wicker_basket_01', -.35, .1, .30, 0, z=0); prop('wooden_bucket_01', .35, -.1, .42, 1, z=0); prop('wooden_bucket_01', .75, .2, .42, 2, z=0); e = pick(); e.location = (.0, .15, .5); e.rotation_euler = (.9, .2, .8)
-    for f, p, u in ((kam, (.55, -.5, .1), .10), (izv, (1.9, 1.3, .1), .30), (les, (-.6, 2.4, .1), .48), (ins, (1.25, -2.0, .1), .66)): X_.append((group(f), Vector(p), u))
+    for f, p, u in ((kam, (.55, -.5, .1), -1), (izv, (1.9, 1.3, .1), -1), (les, (-.6, 2.4, .1), -1), (ins, (1.25, -2.0, .1), -1)):    # v5: всё уже лежит на земле, ничего не падает с неба
+        X_.append((group(f), Vector(p), u))
     def step(t):
         for e, p, u in X_: k = min(max((t - u) / .07, 0), 1); e.location = p + Vector((0, 0, 5 * (1 - k * k))); [setattr(o, 'hide_render', t < u) for o in e.children_recursive]
-        T = t * 6; K.pose(**karp(T * 1.1)); mt.pose(**lopp(T * .8)); u_ = min(t * 1.2, 1); N_.at(4.2 - 1.7 * u_, 3.4 - 5.2 * u_, .1); N_.o.rotation_euler = (0, 0, -.32); N_.pose(**{**walkp(T * .9 * (u_ < 1), .5 * (u_ < 1)), 'sh': (1.15, 1.15), 'el': (.9, .9), 'ab': (-.1, -.1)}); cam(add(mix((.5, -8.2, 2.5), (.1, -7.3, 2.2), ss(t)), hand(t)), (.1, .2, .95), 29)
+        T = t * 6; K.pose(**karp(T * 1.1)); mt.pose(**lopp(T * .8)); u_ = min(t * 1.2, 1); N_.at(2.5 - .5 * u_, 2.9 - 4.7 * u_, .1); N_.o.rotation_euler = (0, 0, -.32); N_.pose(**{**walkp(T * .9 * (u_ < 1), .5 * (u_ < 1)), 'sh': (1.15, 1.15), 'el': (.9, .9), 'ab': (-.1, -.1)}); cam(add(mix((.5, -8.2, 2.5), (.1, -7.3, 2.2), ss(t)), hand(t)), (.1, .2, .95), 29)
     return step, .45
 @shot
 def b0():                                                                          # с высоты: рвы проседают в мел
@@ -398,3 +399,42 @@ def t2():                                                                       
 @shot
 def b4v():                                                                         # только нужное начало b4: люди с корзинами на настиле
     st, ex = SH['b4'](); return (lambda t: st(t * .34)), ex
+
+# ---- v5
+def tusk(e, c):                                                                    # приглушить цвет готовой модели
+    for m in {m for o in e.children_recursive if o.type == 'MESH' for m in o.data.materials if m}:
+        T = m.node_tree; b = next((x for x in T.nodes if x.type == 'BSDF_PRINCIPLED'), None)
+        if not b: continue
+        q = b.inputs['Base Color']; mu = T.nodes.new('ShaderNodeVectorMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = c
+        if q.is_linked: T.links.new(q.links[0].from_socket, mu.inputs[0])
+        else: mu.inputs[0].default_value = tuple(q.default_value)[:3]
+        T.links.new(mu.outputs[0], q)
+_HM = {}
+def homyak_():                                                                     # хомяк (Doghost, CC BY): на четвереньках; poza(u) — фаза бега
+    with bpy.data.libraries.load(f'{B}/glb/hamr.blend') as (q, t): t.objects = ['hamr']
+    o = link(t.objects[0]); me = o.data; W = np.load(f'{B}/glb/hamr.npz')['W']; P = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', P); P = P.reshape(-1, 3); J = [(0, .04, .30), (.02, -.12, .74), (.13, .02, .22), (-.13, .02, .22), (.24, -.08, .62), (-.24, -.16, .66)]
+    def poza(u):
+        a = 2 * pi * u; f, g = math.sin(a), math.sin(a + 1.9); R = [_rot(.42 + .05 * math.sin(2 * a)), _rot(-.30 + .05 * f, 0, .06 * g), _rot(-.42 + .8 * f), _rot(-.42 - .8 * f), _rot(-.1 - .6 * f), _rot(.5 + .6 * f)]; G = []
+        for i in range(6): j = np.array(J[i]); A, t = (np.eye(3), np.zeros(3)) if i == 0 else G[0]; G.append((A @ R[i], t + A @ (j - R[i] @ j)))
+        V = sum(W[:, i:i + 1] * (P @ A.T + t) for i, (A, t) in enumerate(G)); V[:, 2] += .05 * abs(f); me.vertices.foreach_set('co', V.ravel()); me.update()
+    return o, poza
+exec(_p('@shot\ndef k1()', '    lamp((cx, y0 - 3.5, 2.0)').replace('def k1', 'def hm').replace('site(5)', 'lug(5)') + '''
+    lamp((cx, y0 - 3.5, 2.2), 160, (1, .88, .7), .8); lamp((cx + 1, y0 - 4, 1.6), 120, (1, .95, .88), 1.2); O, poza = homyak_(); O.scale = (1.6,) * 3; O.rotation_euler = (0, 0, .50); X_ = link(bpy.data.objects.new('x', None)); C_ = O.copy(); link(C_); C_.parent = X_; tusk(X_, (1.0, .80, .56)); bpy.data.objects.remove(C_); RP = Re()
+    def step(t):
+        T = t * 2.2; wh.rotation_euler.y = -4.2 * T; O.location = (cx - .32 + .10 * math.sin(T * 5), y0, cz - 2.02); poza(T * 3.0)
+        cam(add(mix((cx + 1.0, y0 - 3.9, cz - .7), (cx + .75, y0 - 3.4, cz - .85), ss(t)), hand(t)), (cx + .1, y0, cz - 1.0), 21)
+    return step, .45
+''')
+@shot
+def sk():                                                                          # арбалетчик со сковородкой на стене: болт звякнул о сковородку — выглянул — прицелился
+    day(.8, -60, 40); lug(7, 0, 400, stuff=False); tower(-7, 15, 3.4, 9); tower(9, 24, 4, 12); wd = M('wood'); Z = 6.0; R = random.Random(3)
+    for x in range(-8, 9): [_stone((x * .62 + (.31 if j % 2 else 0), -.62, Z + .12 + .30 * j), (.60, .55, .28), R.uniform(-.02, .02), 'stone', .015, R) for j in range(-6, 3)]
+    for c_ in (-2.35, 2.05): [_stone((c_ + (i - .5) * .6, -.62, Z + 1.02 + .30 * j), (.58, .55, .28), 0, 'stone', .015, R) for i in range(2) for j in range(3)]
+    K = Man('zhilet', 0, 0, Z, 0, (2.1, 1.8, 1.5)); pan = prop('brass_pan_01', 0, 0, .115, 0, z=0); ar = glb('arbal', 0, 0, .40, 0, z=0); PE = link(bpy.data.objects.new('pe', None)); AE = link(bpy.data.objects.new('ae', None))
+    for e, o in ((PE, pan), (AE, ar)): bpy.context.view_layer.update(); lo, hi = bb([c for c in o.children_recursive if c.type == 'MESH']); o.parent = e; print('##', o.name, [round(v, 2) for v in lo], [round(v, 2) for v in hi])
+    lamp((1.5, -4, Z + 2.6), 130, (1, .92, .8), 1.); K.hold(PE, 0, (-.05, -.10, .12)); K.hold(AE, 1, (.06, -.24, -.20))
+    def step(t):
+        a = ss(t, .30, .48); T = t * 4; d = math.exp(-max(t - .16, 0) * 16) * (t > .16); K.pose(sh=(1.45 - .25 * a, .7 + .75 * a), el=(1.0, .9 - .5 * a), ab=(-.25 + .30 * a, -.05 - .38 * a), head=.25 * (1 - a), lean=.12 * (1 - a) + .05, dz=-.30 * (1 - a), hip=(.4, -.2), knee=(.5, .3)); PE.rotation_euler = (SKP[0], SKP[1] + .25 * d * math.sin(t * 90), SKP[2]); AE.rotation_euler = SKA
+        cam(add(mix((.5, -3.8, Z + 1.15), (.25, -3.0, Z + 1.45), ss(t)), hand(t)), (0, 0, Z + 1.36), 33)
+    return step, .45
+SKP = (-pi / 2, 0, 0); SKA = (0, .35, 0)

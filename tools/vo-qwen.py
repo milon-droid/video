@@ -29,6 +29,7 @@ ap.add_argument("--cands", type=int, default=1, help="дублей на репл
 ap.add_argument("--lang", default="Russian", help="English и др.: без разметки ударений, клон — базовой моделью --base")
 ap.add_argument("--base", default=os.path.expanduser("~/models/base"))
 ap.add_argument("--stress", action="store_true", help="из дублей брать тот, где ударения по звуку совпали с разметкой (детектор meter2, ~/models/rus/meter)")
+ap.add_argument("--chisto", action="store_true", help="бережная чистка: край режется с запасом 150 мс, паузы внутри не трогаются, буквы дубля сверяются по слуху (съеденные «с», «в» — штраф)")
 ap.add_argument("--pause", type=float, default=0.3, help="паузы внутри реплики длиннее этого ужимаются до него (с); для живой речи 0.5–0.6")
 ap.add_argument("--direct", action="store_true", help="каждая реплика — сразу VoiceDesign по описанию роли + emo реплики (живее клона, для английского)")
 ap.add_argument("--vd", default=os.path.expanduser("~/models/vd")); ap.add_argument("--rus", default=os.path.expanduser("~/models/rus"))
@@ -116,6 +117,17 @@ def stress_bad(y, sr, ln):
         if e is None or rr["best"] is None or len(rr["vowel_scores"] or []) < 2: continue
         if rr["best"] != e: bad += rr["margin"]; info.append(w)
     return bad, info
+def bukvy(y, sr, ln):
+    """доля букв, которые слышно: побуквенный распознаватель без словаря (он не дописывает съеденное, как Whisper)"""
+    import difflib, meter2 as M2, torch
+    m = M2.load_ctc(); m = m[0] if isinstance(m, tuple) else m; proc = M2._Models.proc; w16 = M2.to16k(np.asarray(y, np.float32), sr)
+    global _VOC
+    if "_VOC" not in globals():
+        from huggingface_hub import hf_hub_download
+        _VOC = {v: k for k, v in json.load(open(hf_hub_download(M2.CTC_NAME, "vocab.json"))).items()}
+    with torch.inference_mode(): ids = m(torch.tensor(proc(np.asarray(w16), sampling_rate=16000).input_values[0])[None].float()).logits[0].argmax(-1).tolist()
+    s = "".join(_VOC[i] for n, i in enumerate(ids) if (n == 0 or ids[n - 1] != i) and len(_VOC[i]) == 1).replace("|", " ")
+    n = lambda x: re.sub(r"[^а-я]", "", x.lower().replace("ё", "е")); t = ln.get("say", ln["text"]).replace("+", ""); return difflib.SequenceMatcher(None, n(t), n(s), False).ratio(), s
 CAP = lambda ln: int(len(ln['text']) * 1.9) + 50  # предел длины: без него модель иногда не останавливается (10 минут и 9 ГБ на одну реплику)
 out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
 dfile = out / "durations.json"; durs = json.loads(dfile.read_text()) if dfile.exists() else {}
@@ -131,6 +143,7 @@ for ln in lines:
         if judge:
             sb, sw = stress_bad(w[0], sr, ln); sc -= 10 * sb
             if sw: inf += "ударения: " + ",".join(sw) + " "
+            if a.chisto: bk, sl = bukvy(w[0], sr, ln); sc -= 60 * (1 - bk); inf += f"буквы {bk:.3f} [{sl}] "
         if sc > best_s: best, best_s, info = w[0], sc, inf
     raw, wav = out / f"{ln['id']}.raw.wav", out / f"{ln['id']}.wav"; sf.write(raw, best, sr)
     af = "highpass=f=70,lowpass=f=12000,acompressor=threshold=-20dB:ratio=2:attack=8:release=120"
@@ -146,7 +159,8 @@ for ln in lines:
     if fx == "dead": af += ",highpass=f=60,lowpass=f=6000,acrusher=bits=12:mix=0.12,aecho=0.8:0.85:70|150|260:0.35|0.25|0.15"
     if fx == "radio": af += ",highpass=f=300,lowpass=f=3600,acrusher=bits=10:mix=0.25"
     # тишина: в начале и конце — убрать (−55 дБ с запасом 50 мс: при −42 дБ съедались «Всё», «Ты» — 2026-12-18), паузы внутри длиннее 0,4 с — сжать до 0,3 с
-    af += (f",silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.05:stop_periods=-1:stop_duration={a.pause + .1}:stop_threshold=-42dB:stop_silence={a.pause}"
+    if a.chisto: af = af.replace("lowpass=f=12000", "lowpass=f=15000") + ",silenceremove=start_periods=1:start_threshold=-60dB:start_silence=0.15,areverse,silenceremove=start_periods=1:start_threshold=-60dB:start_silence=0.15,areverse,apad=pad_dur=0.05,aresample=48000"
+    else: af += (f",silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.05:stop_periods=-1:stop_duration={a.pause + .1}:stop_threshold=-42dB:stop_silence={a.pause}"
            ",areverse,silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.05,areverse,apad=pad_dur=0.06,aresample=48000")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", af, str(wav)], check=True); raw.unlink()
     d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(wav)], capture_output=True, text=True).stdout)

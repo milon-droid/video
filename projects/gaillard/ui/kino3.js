@@ -27,63 +27,70 @@ const stenyF = (t, q) => { const im = PIC['../assets/anime/karta-sten.jpg'], p =
 const homyakF = async (t, q) => { const p = cl((t - q.a) / (q.b - q.a)), im = await grab(CFG3.kadr('b3', .36 + .2 * p)), h = PIC[`../assets/homyak/${String(1 + Math.min(79, Math.floor((t - q.a) * 30))).padStart(3, '0')}.jpg`], g = 7; cv.fillStyle = '#fff'; cv.fillRect(0, 0, W, HH);
   [[im, 1, .33, .70, 1.45], [h, 0, .54, .56, 1.12]].forEach(([im, s, px, py, z]) => { cv.save(); const y0 = s ? 960 + g : 0, H_ = 960 - g; cv.beginPath(); cv.rect(0, y0, W, H_); cv.clip(); if (im) { const k = Math.max(W / im.width, H_ / im.height) * z * (1 + .05 * p), w = im.width * k, hh = im.height * k; cv.drawImage(im, Math.min(0, Math.max(W - w, W / 2 - px * w)), y0 + Math.min(0, Math.max(H_ - hh, H_ / 2 - py * hh)), w, hh) } cv.restore() }) };
 // переходы: первые мгновения куска
-const TR = { whip: .20, 'whip-': .20, zoom: .22, flash: .20, shtor: .55, cut: 0 };
+const TR = { whip: .20, 'whip-': .20, zoom: .22, flash: .24, shtor: .8, fade: .30, cut: 0 };
 const PRED = document.createElement('canvas'); PRED.width = W; PRED.height = HH; const pred = PRED.getContext('2d');
 const pokaz = (q, t) => { const L = TR[q.tr] || 0, u = L ? cl((t - q.a) / L) : 1; if (u >= 1) return c.drawImage(CV, 0, 0); const r = (1 - u) ** 2.2;
   if (q.tr == 'shtor') { const x = W * io(u); c.drawImage(PRED, 0, 0); c.save(); c.beginPath(); c.rect(0, 0, x, HH); c.clip(); c.drawImage(CV, 0, 0); c.restore(); c.fillStyle = '#fff'; c.shadowColor = '#fff'; c.shadowBlur = 30; c.fillRect(x - 5, 0, 10, HH); c.shadowBlur = 0; return }
+  if (q.tr == 'fade') { c.drawImage(PRED, 0, 0); c.globalAlpha = io(u); c.drawImage(CV, 0, 0); c.globalAlpha = 1; return }          // мягкое растворение
   if (q.tr.startsWith('whip')) { const s = q.tr == 'whip' ? 1 : -1, n = 12, L_ = 360 * r; for (let i = 0; i < n; i++) { c.globalAlpha = 1 / (i + 1); const x = s * (420 * r + L_ * (i / n - .5)); c.drawImage(CV, x, 0); if (x > 0) c.drawImage(CV, 0, 0, 2, HH, 0, 0, x + 1, HH); if (x < 0) c.drawImage(CV, W - 2, 0, 2, HH, W + x - 1, 0, -x + 1, HH) } c.globalAlpha = 1 }
-  else if (q.tr == 'zoom') { const n = 10; for (let i = 0; i < n; i++) { c.globalAlpha = 1 / (i + 1); const s = 1 + .42 * r * (.55 + .45 * i / n); c.drawImage(CV, W / 2 * (1 - s), HH / 2 * (1 - s), W * s, HH * s) } c.globalAlpha = 1 }
+  else if (q.tr == 'zoom') { const n = 10; for (let i = 0; i < n; i++) { c.globalAlpha = 1 / (i + 1); const s = 1 + .22 * r * (.55 + .45 * i / n); c.drawImage(CV, W / 2 * (1 - s), HH / 2 * (1 - s), W * s, HH * s) } c.globalAlpha = 1 }
   else { const s = 1 + .10 * r; c.drawImage(CV, W / 2 * (1 - s), HH / 2 * (1 - s), W * s, HH * s); c.fillStyle = `rgba(255,246,230,${.66 * (1 - u) ** 1.8})`; c.fillRect(0, 0, W, HH) } };
 const uh = (t, a, k = 1) => { if (t < a) return; const p = (t - a) / .45; if (p < 1) c.translate(k * 18 * (1 - p) * Math.sin(t * 95), k * 15 * (1 - p) * Math.cos(t * 80)) };        // удар: кадр дрожит
 const E3 = i => TL.vo[i][1], A3 = i => TL.vo[i][0], CU = (i, n) => TL.cuts.filter(q => q.i == i)[n];
 TL.cuts.forEach((q, n) => q.n = n);
 // ---------- слова в сцене: [номер куска в реплике …]. shade затемняет верх
 const sl = (t, i, n, m, s, y, sz, o = {}) => { const a = CU(i, n).a + (o.d ?? .08), b = CU(i, m).b; if (t > a - .1 && t < b) { shade(0, y + 260, o.sh ?? .4); slovo(t, a, b + .02, s, 540, y, sz, o) } else ev('slovo', a) };
-const SLOVA = { h1(t) { sl(t, 'h1', 0, 0, 'АТАКА', 1010, 330, { d: .02, sh: .12, col: '#ffd6c4', dy: 70 }); sl(t, 'h1', 0, 0, 'ТИТАНОВ', 1240, 250, { d: .28, sh: 0, col: '#ff8d70', dy: 70 }); sl(t, 'h1', 1, 2, '100 ЛЕТ', 520, 300); sl(t, 'h1', 3, 3, '50 МЕТРОВ', 1240, 230); sl(t, 'h1', 4, 5, 'ПРОБИЛИ', 430, 250, { d: 0, col: '#ff6a4d', dy: 0 }) },
-  h2(t) { sl(t, 'h2', 1, 4, 'ВЕРИШЬ?', 420, 270, { dy: 80 }) },
-  m1(t) { sl(t, 'm1', 2, 2, 'НЕ ТИТАН', 430, 240, { col: KRA }); sl(t, 'm1', 5, 5, 'АРМИЯ', 420, 330) },
-  m2(t) { sl(t, 'm2', 2, 3, '3 СТЕНЫ', 420, 280, { col: GR }) },
-  m3(t) { sl(t, 'm3', 0, 0, 'ШАТО', 440, 320, { d: .05, col: '#e9dfc9' }); sl(t, 'm3', 0, 0, 'ГАЙАР', 725, 320, { d: .22, col: '#d9ccb0', sh: 0 }); sl(t, 'm3', 2, 2, 'СТРОИМ', 420, 270) },
-  g1(t) { sl(t, 'g1', 1, 1, 'СКАЛА', 430, 340); sl(t, 'g1', 2, 2, '2 ГОДА', 640, 320, { col: GR }) },
-  b1(t) { sl(t, 'b1', 0, 0, 'РОВ', 430, 420); sl(t, 'b1', 1, 1, 'ВЫСОТА', 430, 270, { col: '#cfe2ff' }); sl(t, 'b1', 2, 2, 'ЯМА', 330, 300, { col: GR }) },
-  b2(t) { sl(t, 'b2', 1, 2, 'ТИТАНЫ', 430, 280, { col: KRA }); sl(t, 'b2', 5, 5, 'БУТЕРБРОД', 380, 210, { col: GR }) },
-  b3(t) { sl(t, 'b3', 1, 1, 'МОТОРА НЕТ', 360, 200, { col: '#ffe9c2' }) },
-  d2(t) { const a = WW('d2', 'волной') - .05, b = CU('d2', 1).b; shade(0, 420, .3); [...'ВОЛНА'].forEach((s, i) => { const q = a + i * .07; if (t > q && t < b) A(cl((t - q) / .14), () => { ten(26, 8, 'rgba(60,40,10,.5)'); T(s, 180 + i * 180, 800 + 46 * Math.sin(t * 3.2 - i * .95) + 90 * (1 - out((t - q) / .35)), 260, 'rgba(255,252,242,.97)', { a: 'center' }) }) }) },
-  k2(t) { sl(t, 'k2', 2, 2, 'ИЗ МАСЛА?', 420, 230, { col: '#ffe06a' }); sl(t, 'k2', 3, 3, '1199', 1330, 380, { col: KRA }) },
-  w1(t) { sl(t, 'w1', 1, 1, '1203', 520, 380, { d: .15 }) },
-  w2(t) { sl(t, 'w2', 0, 0, 'ГОЛОД', 420, 320, { col: GR }); sl(t, 'w2', 4, 4, 'ЗИМА', 440, 360, { col: '#dff0ff' }) },
-  w3(t) { sl(t, 'w3', 1, 1, '1 ПИНОК', 440, 280, { col: KRA }); sl(t, 'w3', 3, 3, 'ЛОПАТА', 400, 290, { col: GR }); sl(t, 'w3', 5, 5, 'РУХНУЛА', 360, 240, { col: '#ffc9b8' }) },
-  w4(t) { sl(t, 'w4', 1, 1, 'ТРОСЫ', 440, 320, { col: '#cfe2ff' }) },
+const SLOVA = { h1(t) { sl(t, 'h1', 0, 0, 'АТАКА', 1010, 330, { d: .02, sh: .12, col: '#ffd6c4', dy: 70 }); sl(t, 'h1', 0, 0, 'ТИТАНОВ', 1240, 250, { d: .28, sh: 0, col: '#ff8d70', dy: 70 }); sl(t, 'h1', 1, 1, '100 ЛЕТ', 460, 300, { d: .3 }); sl(t, 'h1', 2, 2, 'ПРОБИЛИ', 430, 250, { d: .5, col: '#ff6a4d', dy: 0 }) },
+  h2(t) { sl(t, 'h2', 0, 1, 'ВЕРИШЬ?', 420, 270, { dy: 80 }) },
+  m1(t) { sl(t, 'm1', 1, 1, 'НЕ ТИТАН', 430, 240, { d: WW('m1', 'Не'.toLowerCase()) - CU('m1', 1).a, col: KRA }) },
+  m2(t) { sl(t, 'm2', 1, 1, '3 СТЕНЫ', 420, 280, { col: GR }) },
+  m3(t) { sl(t, 'm3', 0, 0, 'ШАТО', 440, 320, { d: .3, col: '#fff' }); sl(t, 'm3', 0, 0, 'ГАЙАР', 725, 320, { d: .5, col: GR, sh: 0 }) },
+  g1(t) { sl(t, 'g1', 1, 1, 'СКАЛА', 430, 340) },
+  b1(t) { sl(t, 'b1', 0, 0, 'РОВ', 720, 400) },
+  b2(t) { sl(t, 'b2', 1, 1, 'ТИТАНЫ', 430, 280, { d: .8, col: KRA }) },
+  d2(t) { const a = WW('d2', 'волной') - .05, b = CU('d2', 0).b; shade(0, 420, .3); [...'ВОЛНА'].forEach((s, i) => { const q = a + i * .07; if (t > q && t < b) A(cl((t - q) / .14), () => { ten(26, 8, 'rgba(60,40,10,.5)'); T(s, 180 + i * 180, 640 + 46 * Math.sin(t * 3.2 - i * .95) + 90 * (1 - out((t - q) / .35)), 260, 'rgba(255,252,242,.97)', { a: 'center' }) }) }) },
+  k3(t) { sl(t, 'k3', 1, 1, 'СКОВОРОДКА', 330, 190, { col: GR, d: .1 }) },
+  w1(t) { sl(t, 'w1', 0, 0, '1203', 440, 380, { d: .2 }); sl(t, 'w1', 1, 1, '4-Я СТЕНА', 330, 210, { d: .3, col: '#ffb8a6' }) },
+  w2(t) { sl(t, 'w2', 2, 2, 'ЗИМА', 440, 360, { d: WW('w2', 'Зимой'.toLowerCase()) - CU('w2', 2).a, col: '#dff0ff' }) },
+  w3(t) { sl(t, 'w3', 1, 1, '1 ПИНОК', 440, 280, { d: .7, col: KRA }) },
+  w4(t) { sl(t, 'w4', 1, 1, 'ТРОСЫ', 440, 320, { d: .5, col: '#cfe2ff' }) },
   w5(t) { sl(t, 'w5', 1, 1, 'ПАЛА', 440, 400, { col: KRA }) },
-  q1(t) { sl(t, 'q1', 0, 1, '3 СТЕНЫ', 420, 290, { col: GR }); if (t > CU('q1', 5).a) { ten(40, 10, 'rgba(0,0,0,.6)'); const u = back((t - CU('q1', 5).a - .1) / .3); if (u > 0) { T('ЗДЕСЬ', 540, 240, 150 * u, '#fff', { a: 'center' }); T('ЗА МАРИЕЙ', 540, 1200, 150 * u, GR, { a: 'center' }); at(540, 960, 1 + .06 * Math.sin(t * 7), () => { circ(0, 0, 118 * u, '#fff'); T('?', 0, 62, 180 * u, '#1b2436', { a: 'center' }) }) } } } };
-const SW = {}; TL.cuts.forEach((q, n) => { if (q.src.startsWith('3d:') && ['m3', 'w1', 'w3', 'w5', 'q1', 'm2'].includes(q.i)) SW[n] = 1 });       // где слово уходит за предмет
+  q2(t) { sl(t, 'q2', 0, 0, '1 ЛАЙК =', 330, 200, { d: .15 }); sl(t, 'q2', 0, 0, '1 КАМЕНЬ', 510, 200, { d: WW('q2', 'один', 1) - CU('q2', 0).a, sh: 0, col: GR }) } };
+const SW = {}; TL.cuts.forEach((q, n) => { if (q.src.startsWith('3d:') && ['w1', 'w3', 'w5', 'm2'].includes(q.i) && q.src != '3d:d1') SW[n] = 1 });       // где слово уходит за предмет
 // ---------- окна
 const vk = (t, i, n, m, y, icon, s0, s1, s2, o = {}) => vkl(t, CU(i, n).a + (o.d ?? .18), CU(i, m).b - .02, y, icon, s0, s1, s2 || '', o);
-const OKNA = { h2(t) { vk(t, 'h2', 1, 1, 1080, 'vopros', 'Это реальное фото', '1856 год', '', { d: .05 }); vk(t, 'h2', 2, 2, 1080, 'svitok', 'Старая гравюра', '1829 год', '', { d: .02 }); vk(t, 'h2', 3, 3, 1080, 'svitok', 'Чертёж крепости', '1829 год', '', { d: .02, col: C_S }) },
-  m1(t) { vk(t, 'm1', 0, 0, 1080, 'korona', 'Рисунок 13 века', 'Король Ричард', 'по прозвищу Львиное Сердце', {}); vk(t, 'm1', 4, 4, 1080, 'korona', 'Король Франции', 'Филипп Второй', 'на его личной печати', { col: C_S, d: .05 }) },
-  m2(t) { vk(t, 'm2', 1, 1, 1080, 'kirka', 'Стройка', '1196–1198', '', {}); const a = X.mar - .1, b = CU('m2', 4).b; if (t > a - .4) schit3(t, CU('m2', 4).a + .05, b) },
-  m3(t) { vk(t, 'm3', 0, 0, 1130, 'korona', 'Крепость Ричарда', 'Три стены', '', {}); vk(t, 'm3', 1, 1, 1080, 'okoshko', 'Север Франции', 'Нормандия', '', { col: C_S }) },
-  g1(t) { vk(t, 'g1', 0, 0, 1080, 'okoshko', 'То самое место', 'Нормандия', '', { d: .05 }); vk(t, 'g1', 1, 1, 1080, 'kirka', 'Крепости ещё нет', '1196 год', '', { d: .3 }); dengi(t, WW('g1', 'больше') - .1, E3('g1') + .3) },
-  b1(t) { vk(t, 'b1', 3, 4, 200, 'kirka', 'Никакой техники', 'Только кирки', '', { r: 1 }) },
-  b2(t) { vk(t, 'b2', 3, 3, 1080, 'kamen', 'Внутри стены', 'Битый камень', '', {}); vk(t, 'b2', 4, 4, 1080, 'vedro', 'Клей того времени', 'Известь', '', {}) },
-  b3(t) { vk(t, 'b3', 2, 2, 200, 'dvoe', 'Вместо мотора', 'Два человека', '', {}); vk(t, 'b3', 3, 3, 1080, 'svitok', 'Рисунок 13 века', 'То же колесо', '', { col: C_S }) },
-  d1(t) { schity(t, CU('d1', 1).a + .1, CU('d1', 2).b, 1000, 1, CU('d1', 1).a + .4); schity(t, CU('d1', 3).a + .05, CU('d1', 4).b, 1000, 2, CU('d1', 3).a + .35) },
-  d2(t) { vk(t, 'd2', 1, 1, 170, 'kamen', 'Камень', 'Соскользнёт', '', {}) },
-  k1(t) { vk(t, 'k1', 0, 0, 170, 'korona', 'Реконструкция', 'Покои короля', '', {}); vk(t, 'k1', 1, 1, 1080, 'ogon', 'Чтобы не мёрз', 'Камин', '', {}); vk(t, 'k1', 2, 2, 1080, 'krovat', 'Занавес от сквозняка', 'Кровать', '', { r: 1 }) },
-  k2(t) { vk(t, 'k2', 0, 0, 1080, 'korona', 'Печать Ричарда', 'Хвастун', '', {}); vk(t, 'k2', 2, 2, 1080, 'maslo', '«Удержу её»', 'Даже из масла', '', {}); },
-  w1(t) { vk(t, 'w1', 2, 2, 1080, 'strela', 'Осада', 'Полгода', '', { col: C_K }) },
-  w2(t) { vk(t, 'w2', 3, 3, 1080, 'hleb', 'Между стеной и врагом', 'Еды нет', '', { col: C_S }); bolshe(t, CU('w2', 5).a + .1, CU('w2', 5).b) },
-  w3(t) { vk(t, 'w3', 4, 4, 170, 'kirka', 'Под башней', 'Тоннель', '', { r: 1 }); schity(t, CU('w3', 5).a + .1, CU('w3', 5).b, 1080, 1, CU('w3', 5).a + .35) },
-  w4(t) { vk(t, 'w4', 3, 3, 1080, 'dvoe', 'Вместо тросов', 'Плечи друга', '', {}); schity(t, CU('w4', 4).a + .1, CU('w4', 4).b, 190, 2, CU('w4', 4).a + .4) },
-  w5(t) { schity(t, CU('w5', 1).a + .1, CU('w5', 1).b, 1080, 3, CU('w5', 1).a + .3) } };
+const OKNA = { h2(t) { vk(t, 'h2', 0, 0, 1080, 'vopros', 'Это реальное фото', '1856 год', '', { d: .25 }); vk(t, 'h2', 1, 1, 1080, 'svitok', 'Старая гравюра', '1829 год', '', { d: .3 }) },
+  m1(t) { vk(t, 'm1', 0, 0, 1080, 'korona', 'Рисунок 13 века', 'Король Ричард', 'по прозвищу Львиное Сердце', { d: .4 }); vk(t, 'm1', 2, 2, 1080, 'korona', 'Король Франции', 'Филипп Второй', 'на его личной печати', { col: C_S, d: .3 }) },
+  m2(t) { vk(t, 'm2', 0, 0, 1080, 'kirka', 'Чертёж крепости', '1829 год', '', { d: .3 }); if (t > CU('m2', 2).a) schit3(t, CU('m2', 2).a + .05, CU('m2', 2).b) },
+  g1(t) { vk(t, 'g1', 0, 0, 1080, 'okoshko', 'То самое место', 'Нормандия', '', { d: .15 }); srok3(t, CU('g1', 2).a + .15, CU('g1', 3).b) },
+  b1(t) { hud(t, 'b1', 5, 18) },
+  b2(t) { hud(t, 'b2', 18, 40, [0, 2]); vk(t, 'b2', 2, 2, 1080, 'kamen', 'Внутри стены', 'Битый камень', '', { d: .3 }) },
+  b3(t) { hud(t, 'b3', 40, 66, [0, 1]); vk(t, 'b3', 1, 1, 1080, 'dvoe', 'Вместо мотора', 'Два человека', '', { d: .25 }) },
+  d1(t) { schity(t, CU('d1', 1).a + .1, CU('d1', 2).b, 1000, 1, CU('d1', 1).a + .4); schity(t, CU('d1', 3).a + .15, CU('d1', 3).b, 1000, 2, CU('d1', 3).a + .5) },
+  d2(t) { hud(t, 'd2', 66, 100) },
+  k2(t) { vk(t, 'k2', 0, 0, 1080, 'korona', 'Печать Ричарда', 'Хвастун', '', { d: .2 }); pop(t, CU('k2', 1).a + .2, CU('k2', 2).b, 540, 1220, u => { okno(60, 1080, 960, 270, {}); ic('korona', 170, 1050, 170, -.15, u); kr('«Как хороша моя', 560, 1190, 62, { a: 'center' }); kr('годовалая дочь!»', 540, 1280, 62, { a: 'center' }) }) },
+  k3(t) { vk(t, 'k3', 0, 0, 1080, 'strela', 'Через год, 1199', 'Арбалетчик', '', { col: C_K, d: .3 }) },
+  w1(t) { kolco(t, 'w1', 1); vk(t, 'w1', 1, 1, 1090, 'strela', 'Её построил враг', '14 башен', '', { col: C_K, d: 1.6 }) },
+  w2(t) { vk(t, 'w2', 0, 0, 200, 'hleb', 'В крепости', 'Еды мало', '', { d: .1 }); vk(t, 'w2', 2, 2, 1080, 'hleb', 'Между стеной и врагом', 'Еды нет', '', { col: C_S, d: .4 }); bolshe(t, CU('w2', 3).a + .1, CU('w2', 3).b) },
+  w3(t) { vk(t, 'w3', 2, 2, 170, 'kirka', 'Под башней', 'Тоннель', '', { d: .4 }); schity(t, CU('w3', 3).a + .1, CU('w3', 3).b, 1080, 1, CU('w3', 3).a + .35) },
+  w4(t) { vk(t, 'w4', 2, 2, 1080, 'dvoe', 'Вместо тросов', 'Плечи друга', '', { d: .4 }); schity(t, CU('w4', 3).a + .1, CU('w4', 3).b, 190, 2, CU('w4', 3).a + .4) },
+  w5(t) { schity(t, CU('w5', 1).a + .1, CU('w5', 1).b, 1080, 3, CU('w5', 1).a + .3) },
+  q1(t) { const g = (s, y, a, b) => { if (t > a && t < b) A(cl((t - a) / .2), () => { ten(30, 8, 'rgba(0,0,0,.6)'); T(s, 540, y, 230, s == '1198' ? GR : '#fff', { a: 'center' }) }) }; g('1198', 360, CU('q1', 0).a + .15, CU('q1', 1).a + .2); g('1900', 360, CU('q1', 1).a + .3, CU('q1', 1).b) },
+  q2(t) { const a = CU('q2', 0).a + .5; pop(t, a, TL.dur, 540, 1200, u => { okno(60, 1090, 960, 220, {}); kr('До новой крепости', 120, 1175, 54); const n = Math.min(1, (t - a) / (TL.dur - a - .8)); kr(Math.floor(10000 * n * n) + ' / 10 000', 960, 1175, 48, { a: 'right', col: GR }); polosa3(120, 1215, 840, 46, n * n, GR) }) } };
+const polosa3 = (x, y, w, h, v, col) => { put(x, y, w, h, h / 2); c.fillStyle = 'rgba(0,0,0,.45)'; c.fill(); put(x, y, Math.max(h, w * v), h, h / 2); c.fillStyle = col; c.fill() };
+// счётчик стройки: один и тот же, растёт от реплики к реплике
+const hud = (t, i, v0, v1, k = null) => { const Q = TL.cuts.filter(q => q.i == i), n = Q.findIndex(q => t >= q.a && t < q.b); if (n < 0 || k && !k.includes(n)) return; const v = v0 + (v1 - v0) * cl((t - Q[0].a) / (Q[Q.length - 1].b - Q[0].a)), f = i == 'b1' ? cl((t - Q[0].a) / .3) : 1; A(f, () => { okno(60, 150, 960, 190, {}); ic('kirka', 165, 245, 140, -.1, 1); kr('Построено', 270, 235, 54); kr(Math.round(v) + '%', 960, 235, 54, { a: 'right', col: GR }); polosa3(270, 265, 690, 38, v / 100, GR) }) };
+const srok3 = (t, a, b) => pop(t, a, b, 540, 1200, u => { const y = 1010; okno(60, y, 960, 400, {}); kr('Обычный замок', 120, y + 95, 54); kr('10 лет', 960, y + 95, 54, { a: 'right' }); polosa3(120, y + 122, 840, 46, out((u - .3) / 1.1), 'rgba(255,255,255,.85)'); const z = CU('g1', 3).a; if (t > z) A(cl((t - z) / .2), () => { kr('Шато-Гайар', 120, y + 270, 54); kr('2 года', 960, y + 270, 54, { a: 'right', col: GR }); polosa3(120, y + 297, 840, 46, .2 * out((t - z) / .5), GR) }) });
+// четвёртая стена: кольцо врага, 14 башен
+const kolco = (t, i, n) => { const q = CU(i, n); if (t < q.a || t >= q.b) return; const p = io(cl((t - q.a - .2) / 1.6)), X0 = 540, Y0 = 940, RX = 490, RY = 560; G(() => { c.lineWidth = 20; c.strokeStyle = '#ff5a3c'; c.shadowColor = '#ff5a3c'; c.shadowBlur = 36; c.beginPath(); c.ellipse(X0, Y0, RX, RY, 0, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * p); c.stroke() }); for (let k = 0; k < 14; k++) if (p > k / 14) { const a = -Math.PI / 2 + k / 14 * 2 * Math.PI, x = X0 + RX * Math.cos(a), y = Y0 + RY * Math.sin(a); circ(x, y, 32, '#fff'); circ(x, y, 21, '#ff5a3c') } };
 const schit3 = (t, a, b) => pop(t, a, b, 540, 1230, u => { okno(60, 1080, 960, 300, { col: C_S }); ['Мария', 'Роза', 'Сина'].forEach((s, j) => { const x = 220 + j * 320, q = [X.mar, X.roz, X.sin][j] - .08; if (t > q) { const p = t - q; ic('shit' + (j + 1), x, 1115, 210, 0, p + .1); kr(s, x, 1330, 62, { a: 'center' }) } }) });
 const dengi = (t, a, b) => pop(t, a, b, 540, 1230, u => { okno(60, 1060, 960, 340, {}); ic('moneta', 900, 1070, 200, .1, u); mal('Сколько потратил Ричард', 112, 1130, { max: 640 }); [['Эта крепость', 12, GR], ['Все замки Англии', 7, 'rgba(255,255,255,.75)']].forEach(([s, v, col], i) => { const y = 1190 + i * 100, p = out((u - .25 - i * .2) / .5); T(s, 112, y + 6, 38, '#fff', { w: 700, ls: 0 }); put(112, y + 18, 780 * v / 12 * p + 1, 34, 17); c.fillStyle = col; c.fill() }) });
 const bolshe = (t, a, b) => pop(t, a, b, 540, 380, u => { okno(60, 190, 960, 380, { col: C_K }); mal('Не дожили до весны', 540, 270, { a: 'center' }); for (let i = 0; i < 10; i++) { const x = 140 + i * 89, off = i < 6 && u > .35 + i * .09, al = off ? .28 : 1; A(al, () => { circ(x, 350, 26, off ? '#9fb0c8' : GR); put(x - 24, 384, 48, 92, 22); c.fillStyle = off ? '#9fb0c8' : GR; c.fill() }) } kr('Больше половины', 540, 545, 62, { a: 'center' }) });
 const sneg = t => { S.w2 = [t - 1, t + 1]; osadki(t); S.w2 = TL.shot.w2 };
-const UDAR = () => [CU('h1', 4).a, CU('w3', 2).a, CU('d1', 1).a, CU('d1', 3).a, CU('w3', 5).a, CU('w5', 1).a, CU('w3', 1).a];
+const UDAR = () => [CU('h1', 2).a, CU('d1', 1).a, CU('w3', 3).a, CU('w5', 1).a];
 window.renderFrame = async t => {
   if (!window.OK_) { await Promise.all([...Object.values(IM), ...Object.values(I), ...Object.values(PIC)].map(i => i.decode())); PIC.zam3 = await grab(CFG3.kadr('m2', .8)); delete LC[Object.keys(LC)[0]]; await document.fonts.ready; window.OK_ = 1 } NOW = t; SNt = -1;
-  const q = TL.cuts.find(q => t >= q.a && t < q.b) || (t < TL.cuts[0].b ? TL.cuts[0] : TL.cuts[TL.cuts.length - 1]); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.filter = 'none'; c.shadowBlur = 0; if (q.tr == 'shtor' && t - q.a < TR.shtor) { await sloi(TL.cuts[q.n - 1], q.a - .01); pred.drawImage(CV, 0, 0) } const m = await sloi(q, t);
+  const q = TL.cuts.find(q => t >= q.a && t < q.b) || (t < TL.cuts[0].b ? TL.cuts[0] : TL.cuts[TL.cuts.length - 1]); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.filter = 'none'; c.shadowBlur = 0; if ((q.tr == 'shtor' || q.tr == 'fade') && q.n && t - q.a < TR[q.tr]) { await sloi(TL.cuts[q.n - 1], q.a - .01); pred.drawImage(CV, 0, 0) } const m = await sloi(q, t);
   G(() => { for (const a of UDAR()) uh(t, a, 1.3); c.save(); c.translate(W / 2, HH / 2); c.scale(1.025, 1.025); c.translate(-W / 2, -HH / 2); pokaz(q, t); c.restore();
     if (SLOVA[q.i]) G(() => SLOVA[q.i](t)); if (m && t - q.a > (TR[q.tr] || 0)) { fgc.globalCompositeOperation = 'copy'; fgc.fillStyle = 'rgba(0,0,0,0)'; fgc.clearRect(0, 0, W, HH); fgc.globalCompositeOperation = 'source-over'; m(fgc); fgc.globalCompositeOperation = 'source-in'; fgc.drawImage(CV, 0, 0); c.save(); c.translate(W / 2, HH / 2); c.scale(1.025, 1.025); c.translate(-W / 2, -HH / 2); c.drawImage(FG, 0, 0); c.restore() } });
   if (q.src == '3d:w2') sneg(t); if (OKNA[q.i]) G(() => OKNA[q.i](t)); if (q.src != 'dva') titry(t) };
