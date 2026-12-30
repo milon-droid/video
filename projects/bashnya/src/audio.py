@@ -34,6 +34,7 @@ def shum(a, b, f0, f1, g, fa=.1, fb=.2):                              # свой
     n = int((b - a) * SR); x = sosfilt(butter(2, (f0, f1), 'band', fs=SR, output='sos'), R.randn(n)); x = x / max(np.percentile(np.abs(x), 90), 1e-6); put(fx, fade((x * g)[:, None].repeat(2, 1).astype('f4'), fa, fb), a)
 # места: Париж — птицы и город, степь — ветер и моторы, Алматы — улица, верх — ветер
 PAR, ALM, TRK, WND = 'oc-AMBUrbn_CityEuroDaytime_LOOP_01', 'bsb-city-center', 'oc-VEHCar_CarEngineSlow_LOOP_01', 'bsb-wind-strong-outside'
+bed(ALM, 0, D, .020, .05, 1.2); shum(0, D, 160, 1100, .0085, .05, 1.2)                      # непрерывный воздух под всем роликом: в паузах нет дыр
 bed(PAR, 0, s1('n_vverh'), .016, .02, .1); bed(TRK, s0('n_kol') - .05, s1('n_kol') + .05, .045, .05, .1); bed(ALM, s0('n_almat'), s1('n_almat'), .014, .1, .1); bed(PAR, s0('n_zhel'), s1('n_vzryv'), .012, .1, .1); bed(TRK, s0('n_365'), s1('n_365'), .035, .05, .15); bed(PAR, s0('n_instr'), s1('n_instr'), .014, .1, .3); bed(PAR, s0('s_nomer'), s1('s_kran'), .011); bed(TRK, s0('n_tabun'), s1('n_vozd'), .035, .05, .2); bed(WND, s0('n_tabun'), s1('n_vozd'), .016, .05, .2)
 bed(ALM, s0('a_mesto'), s1('p_perekos'), .013, .2, .2); bed(TRK, s0('n_prosp'), s1('n_prosp'), .022, .1, .2); bed(ALM, s0('p_pesok'), s1('g_yarus'), .010); bed(ALM, s0('v_kach'), s1('o_stoit'), .012); bed(WND, s0('i_verh'), s1('n_dve'), .030, .2, .3); bed(ALM, s0('i_plosh'), s1('c_kopia'), .013); bed(TRK, s0('n_stoyat'), s1('n_stoyat'), .018, .1, .2); bed(PAR, s0('n_yurta'), s1('n_yurta'), .016); bed(ALM, s0('o_vecher'), s1('o_vecher'), .012, .2, .8)
 # окна и слова: журнал интерфейса. Окно — мягкий щелчок с воздухом, слово — низкий тёплый удар, метка — тик, сообщение — телефон
@@ -76,7 +77,7 @@ mus(PA, 0, s0('k_nogi'), .048, 1); mus(WO, s0('k_nogi'), s0('s_nomer'), .034, 30
 # голос впереди: приглушаем музыку и эффекты под речью
 e = np.abs(vo).max(1); w = SR // 50; m = e[:N // w * w].reshape(-1, w).max(1) > .012; g = np.zeros(len(m)); k = 0.
 for i, on in enumerate(m): k += ((1. if on else 0.) - k) * (.35 if on else .055); g[i] = k
-G = np.interp(np.arange(N), np.arange(len(m)) * w + w / 2, g)[:, None].astype('f4'); bg = mu * (1 - .45 * G) + fx * (1 - .50 * G)
+G = np.interp(np.arange(N), np.arange(len(m)) * w + w / 2, g)[:, None].astype('f4'); bg = mu * (1.25 - .60 * G) + fx * (1 - .45 * G)
 # громкие места (буря, удары): фон не ближе 9 дБ к голосу
 from scipy.ndimage import uniform_filter1d as uf
 q = 100; ln = N // q; en = lambda x, s_: np.sqrt(uf((x[:ln * q] ** 2).mean(1).reshape(-1, q).mean(1), int(s_ * SR / q)) + 1e-12); act = np.interp(np.arange(ln), np.arange(len(m)) * w / q, g) > .25
