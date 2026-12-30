@@ -459,3 +459,61 @@ def sk():                                                                       
         cam(add(mix((.5, -3.8, Z + 1.15), (.25, -3.0, Z + 1.45), ss(t)), hand(t)), (0, 0, Z + 1.36), 33)
     return step, .45
 SKP = (-pi / 2, 0, 0); SKA = (0, .35, 0)
+# ---- черепица (вариант для выбора)
+def _gl(): return [_mat(f'gl{i}', .82, c)[0] for i, c in enumerate(((.42, .125, .055), (.36, .10, .045), (.47, .16, .075), (.31, .085, .04)))]
+def _plit(L, m, name='pl'):                                                        # много черепиц одной сеткой: L — (центр, вправо, вверх по скату, наружу, ширина, длина)
+    V, F = [], []
+    for c, u, v, n, w, l in L:
+        b = len(V); K_ = 5
+        for top in (0, .016):
+            for j in (0, 1):
+                for i in range(K_ + 1):
+                    a = -1 + 2 * i / K_; V.append(tuple(c + u * (a * w / 2) + v * ((j - .5) * l) + n * (.022 * (1 - a * a) + top)))
+        q = lambda t, j, i: b + t * 2 * (K_ + 1) + j * (K_ + 1) + i
+        for i in range(K_): F += [(q(1, 0, i), q(1, 0, i + 1), q(1, 1, i + 1), q(1, 1, i)), (q(0, 0, i + 1), q(0, 0, i), q(1, 0, i), q(1, 0, i + 1)), (q(0, 1, i), q(0, 1, i + 1), q(1, 1, i + 1), q(1, 1, i))]
+        F += [(q(0, 0, 0), q(0, 1, 0), q(1, 1, 0), q(1, 0, 0)), (q(0, 1, K_), q(0, 0, K_), q(1, 0, K_), q(1, 1, K_))]
+    return mesh(name, V, F, m, False)
+def _stopka(x, y, z, n, rz=0, w=.20, l=.32, mm=None):                                # стопка черепицы
+    u, v = Vector((math.cos(rz), math.sin(rz), 0)), Vector((-math.sin(rz), math.cos(rz), 0)); _plit([(Vector((x, y, z + .03 * k)), u, v, Vector((0, 0, 1)), w, l) for k in range(n)], (mm or _gl())[n % 4], 'st')
+@shot
+def ch1():                                                                         # крыша башни: черепица ложится рядами
+    day(); lug(5, stuff=False); flat(); X, Y, r0, z0, z1, re, hc = 0, 1.7, 2.1, .1, 3.1, 2.45, 3.0; n = 64; R = random.Random(4); wd = img('wd', 'medieval_wood', .5, (.95, .80, .62), .2, obj=True)
+    mesh('bsh', [(X + r0 * math.cos(2 * pi * i / n), Y + r0 * math.sin(2 * pi * i / n), z) for z in (z0, z1) for i in range(n + 1)], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], MT['wall'], True, uv=[(2 * pi * r0 * i / n, z) for z in (z0, z1) for i in range(n + 1)])
+    P = lambda a, t, d=0: Vector((X + (re * (1 - t) + d) * math.cos(a), Y + (re * (1 - t) + d) * math.sin(a), z1 - .05 + hc * t + d * .8)); nr = 18
+    for i in range(nr): a = 2 * pi * i / nr; rod(P(a, -.03, -.09), P(a, .985, -.05), .05, wd)
+    for k in range(17):
+        t = k / 17; [rod(P(2 * pi * i / 28, t, -.02), P(2 * pi * (i + 1) / 28, t, -.02), .018, wd) for i in range(28)]
+    L = [[] for _ in range(4)]; rows = 17
+    for k in range(rows):
+        t = k / rows; rr = re * (1 - t); m_ = max(6, int(2 * pi * rr / .215))
+        for i in range(m_):
+            a = 2 * pi * (i + .5 * (k % 2)) / m_; g = (a + pi / 2 + pi) % (2 * pi) - pi                     # g — угол от камеры
+            if k > 9 - 2.2 * (g / pi) * 3 + R.uniform(-.3, .3) and abs(g) < 2.6: continue
+            c = P(a, t + .012, .025); up = (P(a, t + .1) - P(a, t)).normalized(); sd = Vector((-math.sin(a), math.cos(a), 0)); nn = sd.cross(up).normalized(); nn = nn if nn.dot(Vector((math.cos(a), math.sin(a), 0))) > 0 else -nn; up2 = (up * .985 - nn * .11).normalized(); L[R.randrange(4)].append((c, sd, up2, nn, 2 * pi * rr / m_ * .97, .33))
+    [_plit(q, m, 'cher') for q, m in zip(L, _gl())]
+    zp = 2.55; [bxx((-.1, -1.35 + j * .24, zp), (4.4, .22, .05), wd) for j in range(3)]                    # настил у ската
+    for x in (-2.1, -.1, 1.9): rod((x, -1.5, .1), (x, -1.5, 3.5), .055, wd); rod((x, -1.5, zp - .07), (x, -.35, zp - .07), .045, wd)
+    rod((-2.3, -1.52, 1.35), (2.1, -1.52, 1.35), .04, wd); rod((-2.1, -1.55, .2), (-.1, -1.55, 2.4), .035, wd)
+    for x in (1.15, 1.5): rod((x, -2.7, .1), (x, -1.55, 3.3), .035, wd)
+    for k in range(9): f = k / 9 + .06; rod((1.15, -2.7 + 1.15 * f, .1 + 3.2 * f), (1.5, -2.7 + 1.15 * f, .1 + 3.2 * f), .02, wd)
+    A_ = Man('robe', -.75, -1.05, zp + .03, 2.75, 1); B_ = Man('robe', .75, -1.05, zp + .03, 3.5, 4); C_ = Man('robe', -1.62, -3.05, .1, 1.5, 2); A_.hold(molot(), 1)
+    for x, y, k in ((-1.75, -1.12, 9), (-1.48, -1.12, 6), (.05, -1.12, 8)): _stopka(x, y, zp + .04, k)
+    for i in range(5): _stopka(-1.0 + i * .26, -3.0, .12, 11 - i % 3, .05 * i)
+    bs = prop('wicker_basket_01', 1.7, -3.1, .36, 0, z=.1); _stopka(1.7, -3.1, .32, 4, .3)
+    def step(t): A_.pose(**karp(t * 5)); B_.pose(lean=.42, sh=(1.35, 1.2), el=(.45, .6), ab=(-.05, -.05), hip=(.2, -.1), knee=(.2, .1), head=.1); C_.pose(lean=.5, sh=(1.0, 1.0), el=(.5, .5), ab=(-.1, -.1), hip=(.5, -.2), knee=(.5, .3), head=.1); cam(add(mix((1.9, -9.6, 2.2), (1.2, -9.0, 2.7), ss(t)), hand(t)), (-.05, .4, 3.05), 29)
+    return step, .45
+@shot
+def ch2():                                                                         # двор черепичника: 80 штук сохнут, печь горит
+    day(); lug(9, stuff=False); flat(); wd = img('wd', 'medieval_wood', .5, (.95, .80, .62), .2, obj=True); R = random.Random(2); sy = [_mat(f'syr{i}', .9, c)[0] for i, c in enumerate(((.50, .33, .22), (.46, .29, .19), (.54, .37, .25)))]; L = [[] for _ in range(3)]
+    for i in range(10):
+        for j in range(8): a = R.uniform(-.05, .05); L[R.randrange(3)].append((Vector((-1.85 + i * .41, -2.75 + j * .43, .135)), Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0)), Vector((0, 0, 1)), .25, .34))
+    [_plit(q, m, 'syr') for q, m in zip(L, sy)]
+    x, y, r, n = 1.9, 3.1, 1.15, 40; pr = [(r, .1), (r, 1.25), (r * .93, 1.65), (r * .72, 2.0), (r * .40, 2.22), (.26, 2.3), (.26, 2.75)]; mesh('pech', [(x + q * math.cos(2 * pi * i / n), y + q * math.sin(2 * pi * i / n), z) for q, z in pr for i in range(n + 1)], [(k * (n + 1) + i, k * (n + 1) + i + 1, (k + 1) * (n + 1) + i + 1, (k + 1) * (n + 1) + i) for k in range(len(pr) - 1) for i in range(n)], MT['wall'], True, uv=[(2 * pi * r * i / n, z) for q, z in pr for i in range(n + 1)])
+    bxx((x - .25, y - r - .02, .50), (.78, .30, .82), _mat('dir', .95, (.012, .008, .006))[0]); FL = flames([(x - .25 + d, y - r - .19, .12, s) for d, s in ((-.17, .24), (.02, .33), (.20, .22))]); [_stopka(.35 + i * .27, 2.0, .12, 12 - 2 * (i % 2), .04 * i) for i in range(2)]; [_stopka(-.2 + i * .27, 1.55, .12, 9 + i, .03 * i) for i in range(2)]
+    [bxx((-1.55, 1.05 + j * .2, .92), (1.7, .19, .05), wd) for j in range(4)]; [rod((a, b, .1), (a, b, .9), .05, wd) for a in (-2.3, -.8) for b in (1.05, 1.62)]; _stopka(-1.95, 1.3, .96, 5, .1, mm=sy + sy[:1]); _plit([(Vector((-1.35, 1.25, .97)), Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1)), .25, .34)], sy[0]); prop('wooden_bucket_01', -.75, .8, .42, 1, z=.1)
+    A_ = Man('robe', -1.35, 2.05, .1, .1, 1); B_ = Man('robe', 2.75, -.6, .1, -1.5, 4); C_ = Man('robe', 1.0, 1.25, .1, -2.5, 2)
+    def step(t): FL(t * 8); A_.pose(lean=.42, sh=(1.0, .9 + .2 * math.sin(t * 20)), el=(.6, .6), ab=(-.1, -.1), hip=(.1, -.1), knee=(.1, .1), head=.25); B_.pose(lean=.85, sh=(1.0, 1.1), el=(.25, .3), ab=(-.1, -.1), hip=(.6, .2), knee=(.7, .4), head=.1); C_.pose(lean=.4, sh=(1.0, .9), el=(.5, .4), ab=(-.1, -.1), hip=(.3, -.1), knee=(.3, .1), head=.1); cam(add(mix((.3, -8.2, 3.3), (.1, -7.4, 3.0), ss(t)), hand(t)), (.1, .3, .75), 27)
+    return step, .45
+@shot
+def ch3():                                                                         # крупно: кладут черепицу
+    st, ex = SH['ch1'](); return (lambda t: (st(t), cam(add(mix((2.9, -4.6, 3.9), (2.5, -4.3, 4.1), ss(t)), hand(t)), (.0, .1, 3.75), 30))), ex
