@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const o=process.argv[2];
+await Promise.all([[400,'light'],[1240,'light'],[1240,'dark']].map(async([w,c])=>{const p=await b.newPage({viewport:{width:w,height:900},colorScheme:c});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file://'+__dirname+'/index.html',{waitUntil:'domcontentloaded'});
+await p.evaluate(()=>document.querySelectorAll('img').forEach(i=>i.loading='eager'));await p.waitForTimeout(3500);
+console.log(w,c,await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth,document.body.scrollHeight,[...document.images].filter(i=>i.src&&!i.naturalWidth).length]));
+for(const id of ['','otsylki','dokumenty','arhiv','modeli','muzyka']){await p.evaluate(i=>i?document.getElementById(i).scrollIntoView():scrollTo(0,0),id);await p.waitForTimeout(150);await p.screenshot({path:`${o}/p_${w}_${c}_${id||'top'}.png`})}
+if(w==400){await p.click('.b[data-n="И1"]');await p.click('#fil [data-f=l]');console.log(await p.evaluate(()=>[cnt.textContent,[...document.querySelectorAll('.o')].filter(x=>!x.hidden).length]));await p.click('#opn');console.log(await p.evaluate(()=>lst.textContent))}}));await b.close()})()
