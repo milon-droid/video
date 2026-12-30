@@ -10,3 +10,6 @@
 - **v3 (сценарий со слюной):** `src/pozy3.py` — позы стоя/лёжа (`son glaz pol shchetka dush beg gotov shok kofe`); `src/kadr3.py <кадр> [ширина spp потоки папка]` — кадры s1–s7 (спальня), v1 v2 (ванная, душ), k1 (квартира сверху), d1–d4 (прихожая, глазок); там же `tel` (толстый телефон, скруглённый экран), `ruka_tel`, `tkan` (ткань на фигуре, кэш), `kaplya/slyuna/voda`.
 - `ui/ui.html` + `shot.cjs` — экраны телефона → `assets/ui_*.png`; `ui/karta.html` + `karta.cjs` — плашки навигатора поверх k1.
 - `vo/qwen/lines.json` — проба голосов Qwen (рыжий A/B, Рекс). Словарь путает «уже» → писать «уж+е».
+
+## v3 (30.12)
+`vremya3.py` время и реплики → `dvizh3.py <план>` кэш поз `$LIB/kesh3` → `semka3.py <план>` / `ochered3.sh` кадры 12 к/с `$LIB/ka3` → `montaj3.py [--sound|--list]` RIFE 24 к/с, субтитры, звук, музыка → `render/vyehal-v3-720.mp4`. Сцены — `kadr3.py`, предметы — `detali.py`, позы — `pozy3.py`, голос — `vo/v3.json`.

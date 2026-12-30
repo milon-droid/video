@@ -28,7 +28,7 @@ for k in ORDER:
     for i, a in REP[k]:
         z = kuski(i); who = KOGO[i[2]]
         for j, s in enumerate(TX[i]): b = a + (z[j + 1] if j + 1 < len(z) else d[i] + .22); CAP.append((S[k] + a + z[j], min(S[k] + b, S[k] + DUR[k]), titr(s, who), k, i))
-SY = {'kom': 1010, 'shch': 1000, 'dush': 1000, 'kart': 1010, 'dver': 1010, 'glazok': 1065, 'glaz': 1000, 'pol': 1010, 'got': 1010}
+SY = {'kom': 1010, 'shch': 1000, 'dush': 1000, 'kart': 835, 'dver': 1010, 'glazok': 1065, 'glaz': 1000, 'pol': 1010, 'got': 1010}
 UI = Image.open(H + '/../assets/ui_karta.png').convert('RGBA'); UI = UI.resize((720, int(720 * UI.height / UI.width)), Image.LANCZOS); UV, UN = UI.crop((0, 0, 720, 640)), UI.crop((0, 640, 720, UI.height))
 yy, xx = np.mgrid[0:1280, 0:720]; VI = (1 - .22 * np.clip((((xx - 360) / 360) ** 2 + ((yy - 640) / 640) ** 2) / 2, 0, 1) ** 1.4)[..., None].astype('f'); RG = np.random.default_rng(5); K = []
 def kadry(only=None):
@@ -43,6 +43,7 @@ def kadry(only=None):
 def kadr(i):
     t = i / FPS; k = max((q for q in ORDER if S[q] <= t + 1e-6), key=lambda q: S[q]); u = t - S[k]; im = Image.open(K[i]).convert('RGB') if K[i] else Image.new('RGB', (576, 1024), (40, 40, 60)); w, h = im.size
     z = 1 + (.05 * math.exp(-u * 14) if k in ('shch', 'dush', 'kart', 'got', 'lico', 'pol') else 0); z += .035 * bell(.30, .12, u) if k == 'shl' else 0; x0, y0 = (w - w / z) / 2, (h - h / z) / 2       # короткий «удар» камеры в склейку
+    if k == 'dush' and u > a5 - .06: z = 1.30 + .06 * sm(a5, DUR[k], u); x0, y0 = (w - w / z) * .52, (h - h / z) * .42              # «Странно…» — врезаемся ближе в лицо
     v = np.asarray(im.resize((720, 1280), Image.LANCZOS, box=(x0, y0, x0 + w / z, y0 + h / z)), 'f') / 255
     if k in ('pol', 'dver', 'zakr', 'got'): v = v ** .84
     if k != 'glazok': v = v * VI
@@ -102,15 +103,15 @@ put('props-splash', k2 + .02, .75, .92); put('bsb-drops-water', k2 + .22, .35, c
 q = S['kom']; put('oc-CLOTHMvmt_ClothingMovement_OS_03', S['glaz'] + (1.0 if DUR['glaz'] > 1.3 else .75), .35); put('notification-attention-soft', S['glaz'] + 1.02, .30, 1.2); put('oc-CLOTHMvmt_ClothingMovement_OS_01', q + DUR['kom'] - .45, .55)
 q = S['pol']; put('impact-heavy-firm', q, .85, .9); put('oc-WOODImpt_LargeWoodDrop_OS_01', q + .01, .55); put('foley-glass-touch', q + .10, .4, .8); put('oc-METLImpt_CanDrop_OS_01', q + .16, .42, 1.05, .4, cut=1.3, fo=.4); put('oc-FEETHmn_ShoeWoodLand_OS_01', q + .34, .4, .8)
 # щётка: мотор 180 Гц + щетина, плевок пены
-q, L_ = S['shch'], DUR['shch']; n = ns(L_); f0 = 178 + 14 * np.sin(2 * pi * 2.6 * n); ph = 2 * pi * np.cumsum(f0) / SR; bz = (np.sign(np.sin(ph)) * .30 + .6 * np.sin(ph) + .35 * np.sin(2 * ph) + .3 * np.sin(5 * ph)) * .5 + r.normal(size=len(n)) * .16 * (.5 + .5 * np.abs(np.sin(2 * pi * 2.6 * n / 2))); duck = np.interp(n, [0, .04, r3 - .05, r3 + .05, r3 + d['03p'], r3 + d['03p'] + .1, L_ - .02, L_], [0, 1, 1, .45, .45, 1, 1, 0]); syn(bz * duck, q, .15); put('click-toggle-on-medium', q + .01, .4)
+q, L_ = S['shch'], DUR['shch']; n = ns(L_); f0 = 178 + 14 * np.sin(2 * pi * 2.6 * n); ph = 2 * pi * np.cumsum(f0) / SR; bz = (np.sign(np.sin(ph)) * .30 + .6 * np.sin(ph) + .35 * np.sin(2 * ph) + .3 * np.sin(5 * ph)) * .5 + r.normal(size=len(n)) * .16 * (.5 + .5 * np.abs(np.sin(2 * pi * 2.6 * n / 2))); duck = np.interp(n, [0, .04, .22, .32, r3 + d['03p'], r3 + d['03p'] + .1, L_ - .02, L_], [0, 1, 1, .30, .30, 1, 1, 0]); syn(bz * duck, q, .15); put('click-toggle-on-medium', q + .01, .4)
 # душ: вода, скрип ладони по стеклу
-q, L_ = S['dush'], DUR['dush']; x = rd(IX['oc-WATRPlmb_FaucetWaterRun_LOOP_01']); x = np.tile(x, (int(L_ * SR / len(x)) + 2, 1))[:int(L_ * SR)]; x = x / np.abs(x).max(); e = np.interp(ns(L_)[:len(x)], [0, .05, a5, a5 + .5, L_ - .03, L_], [0, 1, 1, .55, .55, 0]); j = int(q * SR); A[j:j + len(x)] += x * e[:len(x), None] * .24; CUE.append(dict(type='lib', id='oc-WATRPlmb_FaucetWaterRun_LOOP_01', t=round(q, 3), gain=.24))
+q, L_ = S['dush'], DUR['dush']; x = rd(IX['oc-WATRPlmb_FaucetWaterRun_LOOP_01']); x = np.tile(x, (int(L_ * SR / len(x)) + 2, 1))[:int(L_ * SR)]; x = x / np.abs(x).max(); e = np.interp(ns(L_)[:len(x)], [0, .05, a5, a5 + .5, L_ - .03, L_], [0, 1, 1, .42, .42, 0]); j = int(q * SR); A[j:j + len(x)] += x * e[:len(x), None] * .24; CUE.append(dict(type='lib', id='oc-WATRPlmb_FaucetWaterRun_LOOP_01', t=round(q, 3), gain=.24))
 def skrip(q, up): n = ns(q); f = 620 + 260 * np.sin(pi * n / q) * up; ph = 2 * pi * np.cumsum(f * (1 + .02 * r.normal(size=len(n)).cumsum() / 60)) / SR; return np.tanh(1.8 * np.sin(ph) + .9 * np.sin(2.01 * ph)) * (.55 + .45 * np.sin(2 * pi * 47 * n)) * np.sin(pi * n / q) ** .6
 TW = .92; KW = int(math.ceil((a5 + .45) / TW))
 for j in range(KW * 2): syn(skrip(.30, 1 if j % 2 else .5), q + j * TW / 2 + .08, .055 if any(S['dush'] + a - .1 < q + j * TW / 2 < S['dush'] + a + d[i] for i, a in REP['dush']) else .10, .2 * (-1) ** j)
 # карта: сигнал навигатора, бег
 q, L_ = S['kart'], DUR['kart']; put('oc-UIAlert_Notification_OS_02', q + .40, .42); put('oc-UIClick_CasualPopsConfirm_OS_01', q + .62, .28)
-for j in range(int(L_ * 4.6) - 1): put(f'oc-FEETHmn_ShoeWoodRun_OS_0{1 + j % 5}', q + .10 + j / 4.6, .30, 1.1 + .04 * (j % 3), .25 * (-1) ** j)
+for j in range(int(L_ * 4.6) - 1): put(f"oc-FEETHmn_Shoe{('Wood', 'Dirt', 'Concrete')[j // 5 % 3]}Run_OS_0{1 + j % 5}", q + .10 + j / 4.6, .20, 1.1 + .04 * (j % 3), .25 * (-1) ** j)
 put('foley-fabric-slide', q + 1.55, .35); put('oc-OBJKey_KeyDrop_OS_01', q + 5.2, .34, cut=.9)
 q = S['got']; put('oc-CLOTHMvmt_ClothingMovement_OS_02', q + .05, .30); put('oc-DOORHdwr_FrontDoorKnob_OS_01', q + DUR['got'] - .42, .75, cut=.5)
 q = S['dver']; put('oc-DOORWood_FrontDoorOpen_OS_01', q, .85, 1.05); put('oc-DSGNImpt_ImpactCreepyReverb_OS_01', q + .40, .22, 1.1, cut=1.6, fo=.8); A += (.013 * band(100, 1500, .7) * env((0, 0), (q, 0), (q + .3, 1), (END, 1)))[:, None]
@@ -143,12 +144,12 @@ def hit(at, g=1.): bum(at, 1.4 * g); [setattr(piz, 't', at) or setattr(piz, 'p',
 hit(S['kom']); igra(S['kom'] + 0, S['pol'], 1); hit(S['pol'], 1.2); igra(S['pol'] + 2 * B_, S['shch'], 1, 0, 1); hit(S['shch']); igra(S['shch'], S['dush'], 2, 0, 2); hit(S['dush']); z = S['dush'] + a5 + d['05r'] * .52; igra(S['dush'], z, 2, 2); hit(S['kart'], 1.2); igra(S['kart'], S['got'], 3, 3); hit(S['got']); igra(S['got'], S['dver'] - .36, 3, 5)
 if 1: piz.p = 0; [setattr(piz, 't', S['dush'] + a5p + d['05p'] + .05 + j * .11) or piz(nt(s), .8) for j, s in enumerate((69, 68, 67, 66))]             # «местами» — сползает
 def ogv(x, w=.05): n = int(w * SR); e = np.convolve((x ** 2).mean(1), np.ones(n) / n, 'same') ** .5; return e
-e = ogv(VO_, .12); du = 1 / (1 + (e / .030) ** 1.4 * 1.6); n_ = int(.05 * SR); du = np.convolve(du, np.ones(n_) / n_, 'same')[:, None]; Z = VO_ * 1.0 + A * (.15 + .85 * du) * .85 + M * (.04 + .96 * du) * .55
+e = ogv(VO_, .12); du = 1 / (1 + (e / .030) ** 1.4 * 1.6); n_ = int(.05 * SR); du = np.convolve(du, np.ones(n_) / n_, 'same')[:, None]; Z = VO_ * 1.0 + A * (.15 + .85 * du) * .85 + M * (.03 + .97 * du) * .50
 Z = Z[:int(D * SR)]; fl = int(.01 * SR); Z[:fl] *= np.linspace(0, 1, fl)[:, None]; Z[-fl:] *= np.linspace(1, 0, fl)[:, None]; Z = np.tanh(Z * 1.5) / 1.5; Z /= max(1, np.abs(Z).max() / .95)
 def wr(f, x): o = wave.open(f, 'wb'); o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR); o.writeframes((np.clip(x, -1, 1) * 32767).astype('<i2').tobytes()); o.close()
 wr(T + '/a.wav', Z); wr(T + '/vo.wav', VO_[:len(Z)]); wr(T + '/fon.wav', (Z - VO_[:len(Z)])); json.dump(CUE, open(T + '/cues.json', 'w'))
 g = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
 for k in ORDER:
-    for i, a in REP[k]: j, q = int((S[k] + a) * SR), int(d[i] * SR); fo_ = (A * (.15 + .85 * du) * .85 + M * (.04 + .96 * du) * .55)[j:j + q]; print(i, 'голос громче фона на', round(g(VO_[j:j + q]) - g(fo_), 1), 'дБ')
-if os.path.exists(T + '/v.mp4'): X('ffmpeg', '-y', '-i', T + '/v.mp4', '-i', T + '/a.wav', '-c:v', 'copy', '-af', 'acompressor=threshold=-18dB:ratio=2.5:attack=5:release=140,loudnorm=I=-14:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '192k', '-ar', SR, '-t', D, '-movflags', '+faststart', OUT + '/vyehal-v3-720.mp4')
+    for i, a in REP[k]: j, q = int((S[k] + a) * SR), int(d[i] * SR); fo_ = (A * (.15 + .85 * du) * .85 + M * (.03 + .97 * du) * .50)[j:j + q]; print(i, 'голос громче фона на', round(g(VO_[j:j + q]) - g(fo_), 1), 'дБ')
+if os.path.exists(T + '/v.mp4'): X('ffmpeg', '-y', '-i', T + '/v.mp4', '-i', T + '/a.wav', '-c:v', 'copy', '-af', 'acompressor=threshold=-18dB:ratio=2.5:attack=5:release=140,loudnorm=I=-14:TP=-2.2:LRA=11', '-c:a', 'aac', '-b:a', '192k', '-ar', SR, '-t', D, '-movflags', '+faststart', OUT + '/vyehal-v3-720.mp4')
 print('готово', len(K), D)

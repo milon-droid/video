@@ -6,7 +6,7 @@ def lovi(n):                                                     # запоми�
     f = getattr(K, n)
     def g(*a, **k): b = set(L.sc.objects); r = f(*a, **k); GEN.setdefault(n, []).append((r, a, [o for o in L.sc.objects if o not in b])); return r
     setattr(K, n, g)
-[lovi(n) for n in ('geroi', 'ruka_tel', 'tube', 'pena', 'kaplya', 'slyuna', 'na_polu', 'cam', 'shapka', 'spit')]
+[lovi(n) for n in ('geroi', 'ruka_tel', 'tube', 'pena', 'kaplya', 'slyuna', 'na_polu', 'cam', 'shapka', 'spit', 'podushka_f')]
 class Kto:                                                       # герой из кэша вершин: поза, телефон у уха, волосы под телефоном
     def __init__(s, p, who, g):
         z = np.load(f'{LIB}/kesh3/{p}_{who}.npz'); s.v, s.ix = z['v'], z['ix']; s.pt = [eval(x) for x in z['pt']]; s.e = g[0][0]; s.pt0 = g[0][1]; O = {o.name.split('.0')[0]: o for o in g[0][4]}; s.o = []; i = 0; s.tel = None; s.E0 = s.e.matrix_world.copy()
@@ -28,6 +28,25 @@ def ekran_smena(a, b):
     for m in bpy.data.materials:
         for n in (m.node_tree.nodes if m.node_tree else []):
             if n.type == 'TEX_IMAGE' and n.image and f'ui_{a}' in n.image.filepath: n.image = bpy.data.images.load(A + f'ui_{b}.png', check_existing=True)
+class Struya:                                                    # слюна одним цельным телом: из уголка рта по щеке и подушке, на конце капля
+    def __init__(s, M, head, pod, mat):
+        from mathutils.bvhtree import BVHTree
+        s.B = BVHTree; s.M, s.h = M, head; s.hf = [tuple(q.vertices) for q in head.data.polygons]; s.n, s.m = 60, 18; g = lambda i, j: i * s.m + j % s.m; F = [(g(i, j), g(i, j + 1), g(i + 1, j + 1), g(i + 1, j)) for i in range(s.n - 1) for j in range(s.m)] + [tuple(range(s.m))[::-1], tuple(range((s.n - 1) * s.m, s.n * s.m))]
+        d = bpy.data.meshes.new('struya'); d.from_pydata([(0, 0, 0)] * (s.n * s.m), [], F); d.polygons.foreach_set('use_smooth', [True] * len(F)); d.materials.append(mat); s.o = bpy.data.objects.new('struya', d); L.sc.collection.objects.link(s.o); v = K.mir(pod); e = pod.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); s.pt = BVHTree.FromPolygons([tuple(q) for q in v], [tuple(q.vertices) for q in e.polygons])
+    def at(s, dl, t, tl=1.):
+        M = s.M; T = s.B.FromPolygons([tuple(q) for q in K.mir(s.h)], s.hf); Y = Vector((0, 1, 0)); hit = lambda B, x, z: (lambda q: q[0].y if q[0] else 9)(B.ray_cast(Vector((x, M.y - .5, z)), Y)); best = None
+        for x in np.arange(M.x - .014, M.x + .015, .004):       # нижний край открытого рта: взгляд проваливается вглубь
+            y0 = None
+            for z in np.arange(M.z - .012, M.z + .07, .002):
+                y = hit(T, x, z)
+                if y0 is not None and y0 < 8 and y > y0 + .008: best = min(best or (9, 0, 0), (z, x, y0)); break
+                y0 = y if y < 8 else y0
+        z0, x0, y0 = best or (M.z + .02, M.x, M.y); s.top = best is not None; z0 += .003; P = []; yp = y0
+        for i in range(s.n): u = i / (s.n - 1); z = z0 - dl * u; x = x0 + .0025 * sin(u * 5 + t * .8) * u; y = min(hit(T, x, z), hit(s.pt, x, z)); y = min(y, yp + .0015) if y < 8 else yp; yp = y; P.append((x, y, z))
+        P = np.array(P); k = np.ones(9) / 9; P[:, 1] = np.minimum(P[:, 1], np.convolve(np.pad(P[:, 1], 4, 'edge'), k, 'valid')); P[:, 1] = np.convolve(np.pad(P[:, 1], 4, 'edge'), k, 'valid'); V = np.empty((s.n, s.m, 3)); a = np.arange(s.m) / s.m * 2 * pi
+        for i in range(s.n):
+            l = dl * (1 - i / (s.n - 1)); R = .0078 * tl; q = .0026 * tl + .0032 * tl * math.exp(-(dl - l) / .008); c = R * math.sqrt(max(0, 1 - ((l - R) / R) ** 2)) if l < R else R * (.5 + .5 * cos(min(1, (l - R) / (2.2 * R)) * pi)); w = max(q * min(1, l / .002 + .02), c); V[i, :, 0] = P[i, 0] + np.cos(a) * w; V[i, :, 1] = P[i, 1] - w * .55 + np.sin(a) * w * .8; V[i, :, 2] = P[i, 2]
+        s.o.data.vertices.foreach_set('co', V.astype('f').ravel()); s.o.data.update()
 class Plan:
     def __init__(s, p):
         s.p = p; os.environ['PLAN'] = p; getattr(K, KADR[p])(); L.sc.view_layers[0].update(); s.G = GEN; s.c = L.sc.camera; s.a = GEN['cam'][-1][1]; g = [x for x in GEN.get('geroi', [])]; s.H = {}
@@ -37,7 +56,7 @@ class Plan:
         s.g = g; s.z0 = None
         if p in ('hrap', 'son', 'kap', 'pov', 'shl', 'glaz', 'kom'): s.z0 = K.CTX['z0']; s.M = K.CTX['M']
         vd = [o for o in L.sc.objects if o.type in ('MESH', 'CURVE') and o.data.materials and o.data.materials[0] and o.data.materials[0].name.startswith('voda')]; s.vd = [(o, o.matrix_world.copy()) for o in vd]; s.lt = [(o, o.data.energy, o.location.copy()) for o in L.sc.objects if o.type == 'LIGHT']; s.T0 = GEN['na_polu'][0][0].location.copy() if 'na_polu' in GEN else None
-        if p in ('hrap', 'son'): o = next(o for x in g for o in x[0][4] if 'shirt' in o.name); s.sh = o; v = np.empty(len(o.data.vertices) * 3, 'f'); o.data.vertices.foreach_get('co', v); s.sv = v.reshape(-1, 3)
+        if p in ('hrap', 'son'): o = next(o for x in g for o in x[0][4] if 'shirt' in o.name); s.sh = o; hd = next(o for x in g for o in x[0][4] if '_head' in o.name); [setattr(q, 'hide_render', True) for n in ('kaplya', 'tube') for q in GEN[n][-1][2]]; s.st = Struya(s.M, hd, GEN['podushka_f'][-1][0], K.voda()); v = np.empty(len(o.data.vertices) * 3, 'f'); o.data.vertices.foreach_get('co', v); s.sv = v.reshape(-1, 3)
         if p == 'dush':
             i = next(i for i in bpy.data.images if 'par.png' in i.filepath); s.im = i; w, h = i.size; q = np.empty(w * h * 4, 'f'); i.pixels.foreach_get(q); s.px = q.reshape(h, w, 4); s.xx = (np.linspace(0, 1, w)[None, :, None] - .5) * .625; s.yy = np.linspace(0, 1, h)[:, None, None]; i.colorspace_settings.name = 'Non-Color'; from dvizh3 import ruka_x; s.rx = ruka_x
             s.dz = [o for r, a, q in GEN['tube'] for o in q if isinstance(a[1], float) and abs(a[1] - .0022) < 1e-6]
@@ -57,12 +76,11 @@ class Plan:
             if p == 'hrap': zv, dr = .75, 0
             if s.T0: GEN['na_polu'][0][0].location = s.T0 + Vector((dr, dr * .6, 0)); [setattr(o.data, 'energy', e * zv) for o, e, q in s.lt if q.z < .12]
         if p == 'hrap':                                          # крупно лицо: храпит, слюна вытекает; плавный отъезд ровно в первый кадр плана son
-            if not hasattr(s, 'vi'): s.hd = h = next(o for o, _, _ in F.o if '_head' in o.name); F.at(N[p] - 1, s.z0); L.sc.view_layers[0].update(); q_ = K.mir(h); s.vi = int(((q_ - np.array(s.M)) ** 2).sum(1).argmin()); s.m0 = q_[s.vi]; F.at(i, s.z0); L.sc.view_layers[0].update()
-            M = s.M + Vector(K.mir(s.hd)[s.vi] - s.m0); k = .04 + .26 * sm(.2, 2.3, t); tl = 1 + 1.0 * (1 - sm(1.7, T - .4, t)); (dp, a, _), (tb, _, _) = GEN['kaplya'][0], GEN['tube'][-1]; tb.matrix_world = Matrix.Translation(M) @ Matrix.Diagonal((tl, tl, k, 1)) @ Matrix.Translation(-s.M); dp.location = (M.x + .002 * sin((t - T) * 5), M.y, M.z - .16 * k - .008 * tl ** .7); dp.scale = ((.7 + .3 * k) * tl ** .7,) * 3
+            s.st.at(.022 + .068 * sm(.1, 2.5, t), t - T, 1.9 - .55 * sm(1.7, T, t))
             b = 1 + .016 * sin((t - T) * 2 * pi / 3.0); v = s.sv.copy(); m = np.median(v, 0); w8 = np.clip((v[:, 2] - .55) / .2, 0, 1) * np.clip((1.02 - v[:, 2]) / .2, 0, 1); v[:, :2] = m[:2] + (v[:, :2] - m[:2]) * (1 + (b - 1) * w8)[:, None]; s.sh.data.vertices.foreach_set('co', v.ravel()); s.sh.data.update()
             k = sm(1.7, T, t); C0 = s.M + Vector((-.105, -.70, .03)); A0 = s.M + Vector((-.105, 0, .02)); g = (a0 - a1).length / (C0 - A0).length; e = (g ** k - 1) / (g - 1); smotri(c, C0.lerp(a0, e), A0.lerp(a1, e), 40 + (l - 40) * k, s.M)
         if p == 'son':
-            k = .30 + .75 * sm(.2, T, t); (dp, a, _), (tb, _, _) = GEN['kaplya'][0], GEN['tube'][-1]; M = s.M; w = Matrix.Translation(M) @ Matrix.Diagonal((1, 1, k, 1)) @ Matrix.Translation(-M); tb.matrix_world = w; dp.location = (M.x + .002 * sin(t * 5), M.y, M.z - .16 * k - .008); dp.scale = (.7 + .3 * k,) * 3; b = 1 + .016 * sin(t * 2 * pi / 3.0); v = s.sv.copy(); m = np.median(v, 0); w8 = np.clip((v[:, 2] - .55) / .2, 0, 1) * np.clip((1.02 - v[:, 2]) / .2, 0, 1); v[:, :2] = m[:2] + (v[:, :2] - m[:2]) * (1 + (b - 1) * w8)[:, None]; s.sh.data.vertices.foreach_set('co', v.ravel()); s.sh.data.update()
+            M = s.M; s.st.at(.090 + .100 * sm(.2, T, t), t, 1.35); b = 1 + .016 * sin(t * 2 * pi / 3.0); v = s.sv.copy(); m = np.median(v, 0); w8 = np.clip((v[:, 2] - .55) / .2, 0, 1) * np.clip((1.02 - v[:, 2]) / .2, 0, 1); v[:, :2] = m[:2] + (v[:, :2] - m[:2]) * (1 + (b - 1) * w8)[:, None]; s.sh.data.vertices.foreach_set('co', v.ravel()); s.sh.data.update()
             k = sm(0, T, t); smotri(c, a0 + Vector((-.03, .34, .06)) * k, a1 + Vector((-.03, 0, .05)) * k, l + 4 * k, M)
         if p == 'kap':
             u = t / T; z = .34 - .12 * u - .43 * u * u * u; q = 1 + .10 * sin(t * 11) * (1 - .5 * u); D_ = Matrix.Translation((0, 0, z)); Kp = GEN['kaplya'][0][1][0]; Sq = Matrix.Translation(Kp) @ Matrix.Diagonal((1 / q ** .5, 1 / q ** .5, q, 1)) @ Matrix.Translation(-Kp); s.put(s.vd, D_ @ Sq); [setattr(o, 'location', q_ + Vector((0, 0, z))) for o, e, q_ in s.lt[-2:]]; an = -.95 + .70 * u; r_ = a0 - Kp; r_ = Matrix.Rotation(an, 3, 'Z') @ r_ * (1.05 - .15 * u); r_.z *= 1 - .35 * u; smotri(c, Kp + r_ + Vector((0, 0, z)), a1 + Vector((0, 0, z + .02)), l, Kp + Vector((0, 0, z)))
