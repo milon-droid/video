@@ -7,7 +7,10 @@ RF = '/tmp/claude-0/s/935394983640/scratchpad/l2/rife/rife-ncnn-vulkan-20221029-
 OBR = dict(c_kopia=6)                                                             # начало плана срезать: дерево закрывает кадр
 def rife(src, dst, N): shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst); subprocess.run([PY, H + '/../../../tools/rife_cpu.py', src, dst, str(N), RF], check=True, stdout=subprocess.DEVNULL); return sorted(glob.glob(dst + '/*.png'))
 def one(k):
-    a, b = S[k]; f0, N = round(a * 30), round(b * 30) - round(a * 30); d = next(q for q in ((f'{B}/b2/b_{k[2:]}',) if os.environ.get('BUK') else ()) + (f'{B}/b2/{k}', f'{B}/ba/{k}') if glob.glob(q + '/*.png')); F = sorted(glob.glob(d + '/*.png')); F = F[OBR.get(k, 0):]; i = f'{R}/i_{k}'; shutil.rmtree(i, ignore_errors=True); os.makedirs(i)
+    a, b = S[k]; f0, N = round(a * 30), round(b * 30) - round(a * 30); d = next(q for q in ((f'{B}/b2/b_{k[2:]}',) if os.environ.get('BUK') else ()) + (f'{B}/b2/{k}', f'{B}/ba/{k}') if glob.glob(q + '/*.png')); F = sorted(glob.glob(d + '/*.png')); F = F[OBR.get(k, 0):]
+    K = [f'{R}/f/{f0 + 1 + j:05d}.jpg' for j in range(N)]                             # уже делает другой процесс или готово свежее съёмки → не повторять
+    if os.path.exists(f'{R}/o_{k}') or (not os.environ.get('FORCE') and all(map(os.path.exists, K)) and min(map(os.path.getmtime, K)) > max(map(os.path.getmtime, F))): print(k, 'уже есть', flush=True); return
+    i = f'{R}/i_{k}'; shutil.rmtree(i, ignore_errors=True); os.makedirs(i)
     for j, x in enumerate(F): Image.open(x).convert('RGB').resize((720, 1280), Image.LANCZOS).save(f'{i}/{j:05d}.png')
     rife(i, f'{R}/o_{k}', N)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-pattern_type', 'glob', '-i', f'{R}/o_{k}/*.png', '-vf', 'unsharp=5:5:0.45:5:5:0,eq=contrast=1.05:saturation=1.10', '-q:v', '2', '-start_number', str(f0 + 1), f'{R}/f/%05d.jpg'], check=True)

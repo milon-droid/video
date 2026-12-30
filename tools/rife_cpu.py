@@ -3,6 +3,8 @@
 import os, sys, math, numpy as np, torch, torch.nn.functional as F
 from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
+torch.set_num_threads(int(os.environ.get('RT', 1)))                             # больше потоков при занятом процессоре в 5–7 раз МЕДЛЕННЕЕ; параллелить процессами
+BF = 'amx_bf16' in open('/proc/cpuinfo').read()                              # свёртки в bf16: быстрее, разница с обычным 0.1 из 255
 class Net:
     def __init__(s, d):
         b = open(d + '/flownet.bin', 'rb').read(); o = 0; s.L = []
@@ -28,7 +30,7 @@ class Net:
             if t_ == 'Input': continue
             x = [v[i] for i in I]; y = x[0]
             if t_ == 'Convolution':
-                y = F.conv2d(y, *w, stride=int(p.get(3, 1)), padding=int(p.get(4, 0)))
+                y = F.conv2d(y.bfloat16(), w[0].bfloat16(), w[1].bfloat16(), stride=int(p.get(3, 1)), padding=int(p.get(4, 0))).float() if BF else F.conv2d(y, *w, stride=int(p.get(3, 1)), padding=int(p.get(4, 0)))
                 if p.get(9) == '2': y = F.leaky_relu_(y, float(p[-23310].split(',')[1]))
             elif t_ == 'Deconvolution': y = F.conv_transpose2d(y, *w, stride=int(p[3]), padding=int(p[4]))
             elif t_ == 'ReLU': y = F.leaky_relu(y, float(p.get(0, 0)))
