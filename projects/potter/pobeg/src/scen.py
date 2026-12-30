@@ -6,3 +6,4 @@ polar = lambda a, r, z, c=(0, 0): (c[0] + r * math.cos(a), c[1] + r * math.sin(a
 exec(open(_my + '/intro.py').read())
 exec(open(_my + '/more.py').read()); NEBO = 'overcast_soil_puresky'
 exec(open(_my + '/plany.py').read())
+exec(open(_my + '/plany2.py').read())

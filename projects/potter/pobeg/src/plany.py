@@ -134,7 +134,7 @@ def k3():                                                                       
     for j, (x, y) in enumerate(((0, 0), (9, 15), (-9, 24), (3, 38))):
         g = link(bpy.data.objects.new('l', None)); L = model('skif', 1.1, 0, 0, 0); L.parent = g; W = [sidit(.12 * (-1) ** i, -1.9 + 1.15 * i, .32, pi, .95, i + j * 5) for i in range(4)] + [sidit(0, 2.55, .45, 0, 1., j + 9)]
         for q in W: q.o.parent = g
-        fo = prop('Lantern_01', 0, -2.75, .42, 0, z=.75); fo.parent = g; lm = lamp((0, -2.75, 1.25), 110, (1, .58, .22), .12); lm.parent = g; E.append((g, x, y, W, j * .3))
+        fo = prop('Lantern_01', 0, -2.35, .42, 0, z=.55); fo.parent = g; lm = lamp((0, -2.35, 1.15), 110, (1, .58, .22), .12); lm.parent = g; E.append((g, x, y, W, j * .3))
     def step(t):
         tick(7 + 5 * t); cam((6.8 - t, -11.5 - 3 * t, 3.0), (.6, 3 - 3 * t, 1.5), 25, roll=.03 * math.sin(4 * t))
         for g, x, y, W, p in E:

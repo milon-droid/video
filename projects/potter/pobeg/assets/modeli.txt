@@ -4,3 +4,14 @@ parovoz 21d15cc8adde4fd6b138dfd46727c2ff
 pechat bd18fd7b6c1847bc8e7d9e779c122ed5
 radio 25c2997ba9da4607ae11a767d8122f9f
 sova 0e65de5934db4f0eae02835ba7227dcc
+stol 098e7a2e20044e298e0789da9477779b sotirissmix CC BY
+kreslo d664c3ed7e1d48f5a0c0ad7f6581477b creativejenna CC BY
+vedro 47a179610d32479082a368074d904b4c Mehdi Mirzaie CC BY
+mashina af108d4773df4722a62420f65dd5b8fe Henry VIII CC BY
+svyash c82a02fcc4494be5ba4aaec8a4e6d477 vertigo2604 CC BY
+man_muzh 9f51d396733b451bab550b406b067805 Chenuka Wijesundara CC BY
+man_star 93ca2c00ee9f44dd9154e73bb9a5255b Fazlul Karim CC BY
+man_peas 1c188c6fb8d74d7aad10a8c4c62e50d4 Keash CC BY
+man_robe cc029597c54e4b0ba8c4d0702f17629e jubabuba2512 CC BY
+oak2 caf081828df84d7cbb07b4107991facc BB ARTS CC BY
+oak3 810208743d0e4cffadb15e77211b3a60 BB ARTS CC BY
