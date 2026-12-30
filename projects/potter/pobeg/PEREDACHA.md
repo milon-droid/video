@@ -14,10 +14,15 @@
   модели `assets/glb/` → класть в `$BIG/himeji/`; фактуры и модели Poly Haven — `src/phm.py`, `../../himeji/src/ph.py`.
 - Проба кадров: `BIG=<папка> bash src/l.sh <лист.jpg> 45 "план кадр всего" …`.
 
+## Готово к 30.12 17:00
+- Монтажный лист `src/timeline.py`, интерфейс `ui/kino.js` (карты, слова, окна, «сериал / на самом деле»), иконки `assets/ikon`, `assets/ik`, музыка `assets/mus`.
+- Лист проверки: `bash src/list.sh <папка film> <лист.jpg> img|3d|все`. Звук `src/audio.py` (музыку расставить по месту `#МУЗЫКА`).
+- Кадры 3D и голос считаются в облаке и пропадут вместе с чатом: голос (wav) коммитится, 3D переснять `src/sem.sh` (около 2 часов).
+
 ## Осталось
-1. Планы 3D: см. раскадровку ниже; интро `INTRO="СТРОЙ/КИНО"` (в `shir` добавить «Й»), дыра в последней «О».
-2. Съёмка (`../../himeji/src/sem.sh`, `rife4.sh`) → голос `tempo6.py`, `uzhat.py`, `words3.py` → `timeline4.py` → интерфейс `ui/kino4.js` → `sborka4.sh`.
-3. Музыка (CC, живая, море/тревожное волшебство), иконки окон без повторов, звуки редкие, без «вжухов».
+1. Дождаться голоса (`assets/vo/v1`, 34 реплики + q8/q7 из Шато-Гайара) → `tempo6.py` → z_*.wav → `uzhat.py` → `words3.py v1` → `timeline.py`.
+2. Съёмка: `BIG=… bash src/sem.sh <pob>/film <планы>`, интро `bash src/sem_it.sh <pob>/mk`.
+3. `bash src/sborka.sh <pob>` (rife → it → film → zvuk) → `render/pobeg-v1-720p.mp4`.
 4. Проверки: `tools/precheck.sh`, `vspyshka.py`, паузы ≤ .5 с, `sfx-phone.py`, `vo-balance.py`. 720p автору + «что слабо и что сделал».
 
 ## Раскадровка (кадр серии = K, архив = A, 3D = 3)
