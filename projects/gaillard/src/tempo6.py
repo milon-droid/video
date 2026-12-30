@@ -4,4 +4,5 @@ from lines import L
 H = os.path.dirname(os.path.abspath(__file__)) + '/../assets/vo/v6/'; TS = float(os.environ.get('TS', 15.8))
 for i, s, _ in L:
     f = f'{H}{i}.wav'
-    if os.path.exists(f): d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout); r = len(s) / d; print(i, round(min(1.32, max(1.08, TS / r if len(s) > 45 else 1.164)), 3), round(r, 1))
+    CAP = {'k2': 1.14}.get(i, 1.32)                                             # на большей скорости «хвастался» → «хватался»
+    if os.path.exists(f): d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout); r = len(s) / d; print(i, round(min(CAP, max(1.08, TS / r if len(s) > 45 else 1.164)), 3), round(r, 1))
