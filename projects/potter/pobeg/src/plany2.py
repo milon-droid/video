@@ -32,7 +32,7 @@ def mash(fary=1.):                                                              
                 m['kr'] = 1; T = m.node_tree; b = next(n for n in T.nodes if n.type == 'BSDF_PRINCIPLED'); s = b.inputs['Base Color']; b.inputs['Roughness'].default_value = .28
                 for q in ('Roughness', 'Metallic'): [T.links.remove(l) for l in list(b.inputs[q].links)]
                 b.inputs['Metallic'].default_value = 0
-                if s.is_linked: u = T.nodes.new('ShaderNodeVectorMath'); u.operation = 'MULTIPLY'; u.inputs[1].default_value = (1.5, .55, .42); f = s.links[0].from_socket; T.links.new(f, u.inputs[0]); T.links.new(u.outputs[0], s)
+                if s.is_linked: u = T.nodes.new('ShaderNodeVectorMath'); u.operation = 'MULTIPLY'; u.inputs[1].default_value = (1.5, .55, .42); f = s.links[0].from_socket; T.links.new(f, u.inputs[0]); w = T.nodes.new('ShaderNodeRGBToBW'); T.links.new(f, w.inputs[0]); r = T.nodes.new('ShaderNodeMapRange'); T.links.new(w.outputs[0], r.inputs[0]); r.inputs[1].default_value, r.inputs[2].default_value, r.inputs[3].default_value, r.inputs[4].default_value = .05, .14, 1, 0; x = T.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; T.links.new(r.outputs[0], x.inputs[0]); T.links.new(f, x.inputs[6]); T.links.new(u.outputs[0], x.inputs[7]); T.links.new(x.outputs[2], s)   # красим только тёмный кузов, стёкла и колёса как есть
     fm, km = emi('fara', (1, .86, .60), 26 * fary), emi('kras', (1, .03, .01), 7)
     for s in (-1, 1):
         for y, m, z in ((-1.93, fm, .60), (1.90, km, .70)): o = ball_((s * .56, y, z), (.13, .04, .07), 'lmk') if False else bxx((s * .56, y, z), (.24, .05, .11), m); o.parent = g
