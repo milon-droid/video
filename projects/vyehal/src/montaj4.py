@@ -84,7 +84,7 @@ for k in ORDER:
         x = lev(x) * 1.0; j = int((S[k] + a) * SR); VO_[j:j + len(x)] += x[:m - j]
 # ---- звуки: только настоящие записи (BigSoundBank CC0, Oculus CC BY); музыка — «Scheming Weasel (faster)», Kevin MacLeod, CC BY 4.0
 def kus(i, at, a, b, g, sp=1., fi=.03, fo=.08, pan=0., F=None):    # кусок записи с a по b (секунды исходника), sp < 1 — замедление вместе с тоном
-    x = rd(IX[i])[int(a * SR):int(b * SR)]; n = int(len(x) / sp); q = np.linspace(0, len(x) - 1, n); x = np.stack([np.interp(q, np.arange(len(x)), x[:, c]) for c in (0, 1)], 1); x = F(x) if F else x; x = x / max(1e-6, np.abs(x).max()) * g; u, v = int(fi * SR), int(min(fo, n / SR / 2) * SR); x[:u] *= np.linspace(0, 1, u)[:, None]; x[-v:] *= np.linspace(1, 0, v)[:, None]; k = int(at * SR); x = x[:max(0, m - k)]; A[k:k + len(x)] += x * [1 - max(0, pan), 1 + min(0, pan)]; CUE.append(dict(type='lib', id=i, t=round(at, 3), gain=g))
+    x = rd(IX[i])[int(a * SR):int(b * SR)]; n = int(len(x) / sp); q = np.linspace(0, len(x) - 1, n); x = np.stack([np.interp(q, np.arange(len(x)), x[:, c]) for c in (0, 1)], 1); x = F(x) if F else x; x = x / max(1e-6, np.abs(x).max()) * g; u, v = int(fi * SR), int(min(fo, n / SR / 2) * SR); x[:u] *= np.linspace(0, 1, u)[:, None]; x[-v:] *= np.linspace(1, 0, v)[:, None]; k = int(at * SR); x = x[:max(0, m - k)]; A[k:k + len(x)] += x * [1 - max(0, pan), 1 + min(0, pan)]; CUE.append(dict(type='lib', id=i if i[4:].isdigit() is False else 'bsb-' + i, t=round(at, 3), gain=g))
 kp = S['kap']; ud = kp + KP
 kus('bsb-0170', .05, 8.65, 11.0, .62, fo=.2); kus('bsb-1034', 1.55, .28, 1.40, .55); kus('bsb-1034', 1.55 + 1.30, 2.28, 2.55, .5, fo=.02)                    # храп, телефон завибрировал
 kus('bsb-1034', kp, 2.45, 3.00, .55, .36, .01, .05); kus('bsb-0170', kp + .05, 4.75, 5.45, .42, .42, .05, .15); put('bass-sub-drop-long', kp, .34, 1.)           # слоу-мо: те же храп и вибрация, растянутые и низкие
@@ -95,7 +95,7 @@ q = S['kom']; kus('bsb-1104', q + DUR['kom'] - .55, 6.0, 6.75, .34)
 q = S['pol']; kus('bsb-2453', q - .30, 0, 1.2, .95, .95, .001, .2); kus('bsb-2454', q + .22, .05, .8, .42, .9, .001, .15); put('oc-WOODImpt_LargeWoodDrop_OS_01', q, .40); put('oc-METLImpt_CanDrop_OS_01', q + .16, .38, 1.05, .4, cut=1.3, fo=.4)
 q, L_ = S['shch'], DUR['shch']                                   # щётка: живая запись моторчика + щетина
 for j in range(int(L_ / .62) + 1):
-    a = q + j * .62; z = min(.72, q + L_ - a); g = .20 if j * .62 < .25 or a > q + r3 + d['03p'] else .085
+    a = q + j * .62; z = min(.72, q + L_ - a); g = .20 if j * .62 < .25 or a > q + r3 + d['03p'] else .06
     z > .1 and kus('bsb-1034', a, .62, .62 + z * 1.45, g, 1.45, .06, .06); z > .1 and kus('bsb-0718', a, 1 + j * .9, 1 + j * .9 + z, .22, 1., .05, .05)
 q, L_ = S['dush'], DUR['dush']; so = q + SOL[0]; se = so + SOL[1]
 def voda_(a, b, g): z = b - a; kus('oc-WATRPlmb_FaucetWaterRun_LOOP_01', a, .5, .5 + min(z, 8), g, 1., .02, .02) if z < 7.5 else [kus('oc-WATRPlmb_FaucetWaterRun_LOOP_01', a + i * 4, .5, .5 + min(4.1, z - i * 4), g, 1., .05, .05) for i in range(int(z / 4) + 1) if z - i * 4 > .15]
@@ -127,5 +127,5 @@ wr(T + '/a.wav', Z); wr(T + '/vo.wav', VO_[:len(Z)]); wr(T + '/fon.wav', (Z - VO
 g = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
 for k in ORDER:
     for i, a in REP[k]: j, q = int((S[k] + a) * SR), int(d[i] * SR); fo_ = (A * (.15 + .85 * du) * .85 + M * (.03 + .97 * du) * .50)[j:j + q]; print(i, 'голос громче фона на', round(g(VO_[j:j + q]) - g(fo_), 1), 'дБ')
-if os.path.exists(T + '/v.mp4'): X('ffmpeg', '-y', '-i', T + '/v.mp4', '-i', T + '/a.wav', '-c:v', 'copy', '-af', 'acompressor=threshold=-18dB:ratio=2.5:attack=5:release=140,loudnorm=I=-14:TP=-2.2:LRA=11', '-c:a', 'aac', '-b:a', '192k', '-ar', SR, '-t', D, '-movflags', '+faststart', OUT + '/vyehal-v4-720.mp4')
+if os.path.exists(T + '/v.mp4'): X('ffmpeg', '-y', '-i', T + '/v.mp4', '-i', T + '/a.wav', '-c:v', 'copy', '-af', 'acompressor=threshold=-18dB:ratio=2.5:attack=5:release=140,loudnorm=I=-13.6:TP=-2.5:LRA=9,alimiter=limit=0.80:level=false', '-c:a', 'aac', '-b:a', '192k', '-ar', SR, '-t', D, '-movflags', '+faststart', OUT + '/vyehal-v4-720.mp4')
 print('готово', len(K), D)

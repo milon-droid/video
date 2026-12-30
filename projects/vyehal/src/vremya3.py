@@ -6,7 +6,7 @@ KP = 1.55                                                        # капля к
 PLAN = [('hrap', 3.0, []), ('kap', 2.5, []), ('glaz', .15 + d['01r'] + .55, [('01r', .15)]), ('kom', .10 + d['01p'] + .55, [('01p', .10)]),
  ('pol', r2 + d['02p'] + .40, [('02r', .85), ('02p', r2)]), ('shch', r3 + d['03p'] + .35, [('03r', .30), ('03p', r3)]), ('dush', a5p + d['05p'] + .45, [('04r', .30), ('04p', a4), ('05r', a5), ('05p', a5p)]),
  ('kart', r6 + d['06r'] + .15, [('06p', .30), ('06r', r6)]), ('got', .20 + d['07p'] + .45, [('07p', .20)]), ('dver', 1.5, []), ('lico', .30 + d['09p'] + .45, [('09p', .30)]), ('rkom', 1.9 + d['09r'] + 1.0, [('09r', 1.9)])]
-SOL = (round((a5 + .95) * KEY) / KEY, 1.5)                        # вставка «солнце» внутри плана dush: когда и сколько
+SOL = (round((a5 + 1.2) * KEY) / KEY, 17 / 12)                        # вставка «солнце» внутри плана dush: когда и сколько
 PLAN = [(k, round(round(x * KEY) / KEY, 4), r) for k, x, r in PLAN]; DUR = {k: x for k, x, _ in PLAN}; REP = {k: r for k, _, r in PLAN}; ORDER = [k for k, _, _ in PLAN]; ST = {}; END = 0
 for k in ORDER: ST[k] = END; END = round(END + DUR[k], 4)
 N = {k: int(round(DUR[k] * KEY)) + 1 for k in ORDER}; KOGO = {'r': 'R', 'p': 'F'}; _E = {}
