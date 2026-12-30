@@ -43,7 +43,7 @@ def holm():                                                           # гора
 @shot
 def i_verh():                                                         # с третьего этажа Эйфелевой: телебашня на своей горе, 2,8 км
     P = almata(CEN, 500, (14, 40)); Bsh(zhelezo()); z = holm(); kok_tobe(TVX, TVY, z); ux, uy = TVX / math.hypot(TVX, TVY), TVY / math.hypot(TVX, TVY)
-    def st(t): P.at(t * 4); u = ss(t); q = lin(-30, 13, u); cam((CEN[0] + q * ux - 7 * uy, CEN[1] + q * uy + 7 * ux, lin(281, 283, u)), (TVX, TVY, z + lin(150, 185, u)), lin(30, 62, u))
+    def st(t): P.at(t * 4); u = ss(t); q = lin(-30, 13, u); cam((CEN[0] + q * ux - 13.5 * uy, CEN[1] + q * uy + 13.5 * ux, lin(281, 283, u)), (TVX, TVY, z + lin(150, 185, u)), lin(30, 62, u))
     return st, .4
 @shot
 def n_tv():                                                           # облёт телебашни на горе, внизу город

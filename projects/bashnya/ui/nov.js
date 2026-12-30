@@ -74,7 +74,7 @@ const BL = 'sepia(.45) brightness(.60) blur(6px)', AFON = {                     
 function arhiv(t, k) {                                                          // то, что стоит перед словом
   const u = dol(t, k);
   if (k == 'f_eif') { vyr(AF.eif_v, 540, 1925 + 60 * (1 - out((t - s0(k)) / .4)), 1380 + 60 * u); shade(HH, 1200, .75) }
-  if (k == 'f_lib') { vyr(AF.libc_v, 540, 1910 + 70 * (1 - out((t - s0(k)) / .4)), 1650 + 70 * u); shade(HH, 1150, .6) }
+  if (k == 'f_lib') { vyr(AF.libc_v, 540, 1910 + 70 * (1 - out((t - s0(k)) / .4)), 1370 + 60 * u); shade(HH, 1150, .6) }
   if (k == 'f_lus') { vyr(AF.lus_v, 540, 1760 + 60 * (1 - out((t - s0(k)) / .4)), 1130 + 60 * u); shade(HH, 1100, .95); shade(HH, 1300, .9) }
   if (AFON[k] && k != 'f_arka') zern(t);
 }
