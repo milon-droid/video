@@ -68,7 +68,14 @@ def strela():
     cyl(WOOD(), .06, 2.0, (0, 0, 0), (0, .8, 0)); d = Vector((S(.8), 0, C(.8))); a = d * -1.1; cyl(STEEL(), .20, .55, a, (0, .8 + pi, 0), .01, 4, .02); [pl(RED(), [(0, .0), (.24, -.16), (.24, -.62), (0, -.5)] if q > 0 else [(0, 0), (-.24, -.16), (-.24, -.62), (0, -.5)], .05, 0, .02, (d.x * 1.12, d.z * 1.12), -.8) for q in (-1, 1)]
 def vopros():
     for t_, m in (('?', mat((1, .62, .06), .2)),): c = bpy.data.curves.new('v', 'FONT'); c.body = t_; c.size = 2.6; c.extrude = .22; c.bevel_depth = .06; c.bevel_resolution = 4; c.align_x = 'CENTER'; o = bpy.data.objects.new('v', c); bpy.context.collection.objects.link(o); o.rotation_euler = (pi / 2, 0, 0); o.location = (0, 0, -.9); c.materials.append(m)
-I.update(ogon=ogon, krovat=krovat, okoshko=okoshko, maslo=maslo, hleb=hleb, lopata=lopata, strela=strela, vopros=vopros)
+def odin(c, kozha=(.93, .62, .42)): cyl(mat(c, .35), .62, 1.25, (0, 0, -.42), r2=.30); sph(mat(kozha, .4), .42, (0, 0, .52)); [cyl(mat(c, .35), .13, .85, (x * .50, -.02, -.28), (0, x * -.42, 0)) for x in (-1, 1)]
+def snezh():
+    m = mat((.45, .78, 1), .12, .1, 1)
+    for a in range(3): cyl(m, .085, 2.1, (0, 0, 0), (0, a * pi / 3, 0))
+    for a in range(6):
+        t = a * pi / 3; [cyl(m, .065, .46, (q * S(t) + .17 * S(t + s_), 0, q * C(t) + .17 * C(t + s_)), (0, t + s_, 0)) for q in (.48, .76) for s_ in (-.95, .95)]
+    sph(m, .17)
+I.update(odin=lambda: odin((.62, .20, .06)), odin0=lambda: odin((.30, .42, .62), (.55, .68, .86)), snezh=snezh, ogon=ogon, krovat=krovat, okoshko=okoshko, maslo=maslo, hleb=hleb, lopata=lopata, strela=strela, vopros=vopros)
 for n in (sys.argv[2].split(',') if len(sys.argv) > 2 else I):
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; I[n](); e = bpy.data.objects.new('e', None); sc.collection.objects.link(e)
     for o in list(sc.objects):

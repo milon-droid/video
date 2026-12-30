@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Окно про людей: пять вариантов</title>
+<meta name="claude:search" content="Пять компактных вариантов окна «больше половины не выжили» для ролика про Шато-Гайар: полоса, ряд фигурок, карточка, кольцо и сугроб. Рядом окно из текущего ролика для сравнения.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800;900&display=swap">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#14284a;color:#fff;font:17px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+section{padding:48px max(5vw,16px)}section>*{max-width:1100px;margin-inline:auto}
+h1{font-weight:900;line-height:1.05;letter-spacing:-.03em;margin:0 auto 14px;font-size:clamp(34px,6vw,52px)}
+h2{font-size:22px;line-height:1.15;font-weight:800;margin:14px 0 6px}p{margin:0 auto 14px}
+.sand{background:#e9d3a4;color:#1c2436}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 24px}article{display:flex;flex-direction:column}article p{margin:0 0 14px}
+video{display:block;width:100%;border-radius:20px;background:#0b1220;aspect-ratio:9/16;object-fit:cover}
+button{font:800 16px Onest,system-ui,sans-serif;min-height:46px;padding:8px 20px;border-radius:23px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer;margin-top:auto;align-self:flex-start}
+button[aria-pressed=true]{background:#ffd874;color:#1c2436;border-color:#ffd874}button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#itog{background:#ffd874;color:#1c2436}#itog h2{font-size:26px;margin-top:0}
+@media(max-width:700px){.g{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 14px}h2{font-size:19px}article p{font-size:15px}}
+</style></head><body>
+<section class="sand"><h1>Окно про людей</h1><p>Пять новых вариантов. Каждый заметно ниже прежнего окна, а рамка и иконки те же, что во всём ролике.</p></section>
+<section><div class="g" id="g"></div></section>
+<section id="itog"><h2 id="v">Пока ничего не выбрано</h2><button id="kop" type="button">Скопировать</button></section>
+<script>{
+const V=[['polosa','Полоса','Близнец счётчика «Построено». Тает и уходит за середину. Мой выбор.'],['ryad','Ряд фигурок','Те же человечки, что на иконке «Два человека». Шестеро бледнеют.'],['kolco','Кольцо','Красное закрывает больше половины круга.'],['sugrob','Сугроб','Снег заметает само окно.'],['kartochka','Карточка','Обычное окно, как у всех фактов, со снежинкой.'],['palochki','Как сейчас','Окно, которое стоит в ролике.']];
+const g=document.getElementById('g'),v=document.getElementById('v'),k=document.getElementById('kop');let cur='';
+g.innerHTML=V.map(([i,n,d])=>`<article><video src="${i}.mp4" poster="${i}.jpg" controls loop muted playsinline preload="none" aria-label="${n}"></video><h2>${n}</h2><p>${d}</p><button type="button" data-n="${n}" aria-pressed="false">Беру</button></article>`).join('');
+g.onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=cur===b.dataset.n?'':b.dataset.n;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.n===cur));v.textContent=cur?'Окно про людей: '+cur:'Пока ничего не выбрано';k.textContent='Скопировать'};
+k.onclick=()=>navigator.clipboard.writeText(v.textContent).then(()=>k.textContent='Скопировано',()=>k.textContent='Напиши мне название');
+}</script></body></html>
