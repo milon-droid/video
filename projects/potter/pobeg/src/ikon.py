@@ -1,6 +1,6 @@
 """Объёмные иконки «Побега» для окон: python3 ikon.py <папка png> [имена]"""
 import bpy, sys, math, os
-from mathutils import Vector
+from mathutils import Vector, Matrix
 O = sys.argv[1]; pi = math.pi; C, S = math.cos, math.sin
 def mat(col, r=.28, m=0, coat=.6):
     k = bpy.data.materials.new('m'); k.use_nodes = True; b = k.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*col, 1); b.inputs['Roughness'].default_value = r; b.inputs['Metallic'].default_value = m; b.inputs['Coat Weight'].default_value = coat; return k
@@ -99,9 +99,34 @@ def bank():                                                                     
     for i, (w, z, a) in enumerate(((1.75, -.72, .03), (1.5, -.02, -.06), (1.25, .66, .08))): box(b, (w * .8, .8, .60), (.05 * (-1) ** i, .1, z), (0, a, 0)); [cyl(b, .09, .60, (x * w * .42, -.42, z), (0, a, 0)) for x in (-1, -.5, .5, 1)]; box(b, (w + .15, 1.15, .11), (0, 0, z + .35), (0, a, 0)); [box(k, (.18, .04, .32), (x * w * .22, -.31, z), (0, a, 0)) for x in (-1, 0, 1)]
     pl(GOLD(), [(-.7, 1.05), (.7, 1.05), (.06, 1.45)], .9, 0, .03); [sph(GOLD(), .09, (0, 0, 1.52))]
 def _f(): pass
-I = {n: globals()[n] for n in 'konvert kruzhka olovo ugli koster yakor parohod vesla dinamit kompas pushka kolokol cherep cirkul budilnik botalo rakushka tortik vyveska lyustra poezd zal bank foto molot'.split()}
+def znak():                                                                       # дорожный указатель английского городка
+    w = BEL(); k = IR(); [cyl(k if i % 2 else w, .10, .30, (0, 0, -1.05 + .30 * i)) for i in range(7)]; sph(GOLD(), .15, (0, 0, 1.12)); [pl(w, [(-.95, -.17), (.72, -.17), (1.0, 0), (.72, .17), (-.95, .17)][::1], .10, y, .03, (s * .30, z), 0 if s > 0 else pi) for s, z, y in ((1, .72, -.12), (-1, .26, -.12))]; [box(k, (l, .03, .055), (x, -.19, z), bev=.01) for l, x, z in ((.9, .22, .72), (.75, -.25, .26))]
+def shlyapa():                                                                     # ведьминская шляпа
+    k = mat((.045, .02, .10), .5); cyl(k, 1.05, .10, (0, 0, -.72), n=80); n = 26
+    for i in range(n): u = i / n; sph(k, .62 * (1 - u) ** .9 + .05, (.42 * u ** 2.6, 0, -.60 + 1.55 * u), (1, 1, .55))
+    tor(mat((.40, .06, .55), .3), .60, .09, (0, 0, -.55)); g = GOLD(); [box(g, q, p, bev=.02) for q, p in (((.36, .07, .06), (0, -.70, -.43)), ((.36, .07, .06), (0, -.70, -.67)), ((.06, .07, .28), (-.16, -.70, -.55)), ((.06, .07, .28), (.16, -.70, -.55)))]
+def truba():                                                                       # фабричный город: корпус, труба, дым
+    b = mat((.42, .13, .07), .55); box(b, (1.5, .8, .75), (.25, 0, -.55), bev=.04); [pl(mat((.16, .17, .20), .5), [(-.26, 0), (.26, 0), (.26, .32)], .84, 0, .03, (-.25 + .5 * i, -.18)) for i in range(3)]; e = mat((1, .65, .2), .4); [box(e, (.18, .04, .22), (-.25 + .42 * i, -.41, -.55), bev=.02) for i in range(4)]
+    cyl(b, .24, 1.75, (-.80, 0, -.05), r2=.16); tor(IR(), .19, .05, (-.80, 0, .82)); f = mat((.72, .74, .78), .8, 0, 0); [sph(f, r, (x, 0, z)) for x, z, r in ((-.76, 1.02, .16), (-.58, 1.20, .22), (-.28, 1.34, .27), (.10, 1.42, .30), (.46, 1.42, .22))]
+def zont():                                                                        # розовый зонт Хагрида
+    m = mat((.95, .20, .42), .3); m2 = mat((1, .45, .62), .3); n = 8; V = []; a = .5
+    for i in range(n):
+        for j in range(9):
+            t = 2 * pi * (i + j / 9) / n; sph(m if i % 2 else m2, .05, (0, 0, -9)) if False else None
+    for i in range(n):
+        q = bpy.data.meshes.new('z'); P = []; F = []; J = 9; L = 8
+        for l in range(L + 1):
+            ph = pi / 2 * l / L * .92
+            for j in range(J): t = 2 * pi * (i + j / (J - 1)) / n; r = S(ph) * (1 - .10 * S(pi * j / (J - 1)) * (l / L)); P.append((r * C(t), r * S(t), C(ph) * .85))
+        F = [(l * J + j, l * J + j + 1, (l + 1) * J + j + 1, (l + 1) * J + j) for l in range(L) for j in range(J - 1)]; q.from_pydata(P, [], F); o = bpy.data.objects.new('z', q); bpy.context.collection.objects.link(o); add(o, m if i % 2 else m2, 0); x = o.modifiers.new('t', 'SOLIDIFY'); x.thickness = .05
+    cyl(WOOD(), .045, 1.9, (0, 0, -.05)); cyl(GOLD(), .05, .22, (0, 0, .95), r2=.01); [sph(WOOD(), .07, (.20 - .20 * C(u), 0, -1.0 - .20 * S(u))) for u in [pi * i / 16 for i in range(17)]]
+    for o in list(bpy.context.scene.objects): o.matrix_world = Matrix.Rotation(.45, 4, 'Y') @ Matrix.Rotation(.30, 4, 'X') @ o.matrix_world
+def hizhina():                                                                     # хижина фильма на камне
+    s = STONE((.46, .44, .42)); box(s, (.85, .8, 1.25), (0, 0, .02), bev=.05); d = mat((.10, .13, .20), .4); [pl(d, [(0, .0), (.72, -.50), (.72, -.64), (0, -.14)] if q > 0 else [(0, .0), (0, -.14), (-.72, -.64), (-.72, -.50)], 1.05, 0, .02, (0, 1.22)) for q in (-1, 1)]; pl(s, [(-.42, 0), (.42, 0), (0, .36)], .74, 0, .01, (0, .64)); box(WOOD(), (.30, .06, .52), (0, -.41, -.34), bev=.03); e = mat((1, .62, .15), .4); b = e.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (1, .5, .1, 1); b.inputs['Emission Strength'].default_value = 1.6; box(e, (.22, .05, .26), (0, -.41, .28), bev=.03)
+    k = STONE((.12, .12, .14)); [sph(k, r, p, (1.2, 1, .7)) for r, p in ((.50, (-.45, .05, -.82)), (.55, (.40, .1, -.84)), (.34, (.0, -.38, -.86)), (.30, (-.85, -.1, -.92)), (.32, (.88, -.05, -.94)))]; w = mat((.75, .88, 1), .3); [sph(w, .10, (1.12 * C(a), .55 * S(a), -1.08), (1.5, 1, .7)) for a in [2 * pi * i / 18 for i in range(18)]]
+I = {n: globals()[n] for n in 'konvert kruzhka olovo ugli koster yakor parohod vesla dinamit kompas pushka kolokol cherep cirkul budilnik botalo rakushka tortik vyveska lyustra poezd zal bank foto molot znak shlyapa truba zont hizhina'.split()}
 for n in (sys.argv[2].split(',') if len(sys.argv) > 2 else I):
-    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; I[n](); e = bpy.data.objects.new('e', None); sc.collection.objects.link(e); e.location.x = .35 if n == 'molot' else 0
+    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; I[n](); e = bpy.data.objects.new('e', None); sc.collection.objects.link(e); e.location = (.35 if n == 'molot' else 0, 0, -.30 if n == 'truba' else 0)
     for o in list(sc.objects):
         if o is not e and o.parent is None: o.parent = e
     e.rotation_euler = (0, 0, -.42)

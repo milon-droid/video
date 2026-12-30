@@ -32,6 +32,7 @@ def ww(i, k, n=0): return [t for s, t in W_[i] if s.startswith(k)][n]
 MORE, VETER, PTICY = 'oc-WATRWave_OceanWaves_LOOP_01', 'bsb-wind-strong-outside', 'oc-WINDVege_LightWindTreesBirds_LOOP_01'      # места: тихо, под голосом
 FON = {'3d:' + k: (MORE, .017) for k in 'h1 k3 t4 m3 t5'.split()}; FON.update({'3d:' + k: (MORE, .010) for k in 't6 m2 m1 m4 m6 m7 g1'.split()}); FON.update({'3d:' + k: (PTICY, .008) for k in 'w3 w4'.split()})
 FON.update({'img:assets/' + k + '.jpg': (MORE, .013) for k in 'kadry/ks-066 arhiv/shtorm2 arhiv/shtorm3 arhiv/shtorm4 kadry/dursli-krik kadry/m-mayak arhiv/dnebo kadry/ks-048 kadry/m-mayak-r kadry/ks-060'.split()}); FON['img:assets/arhiv/tuman.jpg'] = (VETER, .009)
+FON.update({'3d:' + k: (MORE, .015) for k in 'h1b hz k2a k3b t1m t2b t3a g2n g3b'.split()}); FON.update({'3d:' + k: (MORE, .008) for k in 'm3a m5a m6b'.split()}); FON.update({'3d:' + k: (PTICY, .008) for k in 'w5a'.split()}); FON.update({'3d:w2a': (VETER, .010), 'shir:assets/kadry/sr-doroga.jpg': (VETER, .010), 'para:f1-hizhina|m-mayak': (MORE, .013), 'img:assets/kadry/sr-bereg.jpg': (MORE, .009)})
 i = 0
 while i < len(K):
     j = i
@@ -52,12 +53,20 @@ z('impact-heavy-firm', C('t4', 0)['a'] + 1.0, .11, .9, sp=.55); z('oc-WOODFric_C
 z('oc-WOODFric_CreaksCreepyReverb_OS_01', C('t5', 1)['a'] + .5, .020, 1.6, b=.6)
 z('oc-METLImpt_HammerAnvil_OS_01', C('m1', 0)['a'] + .5, .013, .22, sp=1.2)
 q = C('m2', 1); [z('impact-medium-firm', q['a'] + .4 + .9 * u, .036, .35, sp=.9 + .05 * u) for u in range(3)]
-z('impact-heavy-firm', C('m3', 2)['a'], .070, .8, sp=.6)
+z('impact-heavy-firm', C('m3', 3)['a'], .070, .8, sp=.6)
 z('impact-soft-firm' if 'impact-soft-firm' in PATH else 'impact-light-firm', ww('m4', 'маяк') + .05, .030, .3)
 z('props-shop-bell', ww('m6', 'коровой') - .1, .016, .8, sp=.6)
-[(z('impact-heavy-firm', ww('g2', 'бум', n), .13, .8, sp=.62), z('impact-deep-firm', ww('g2', 'бум', n) + .01, .09, .7, sp=.7)) for n in (0, 1)]; grom(C('g2', 1)['a'] + .05, .8)
+[(z('impact-heavy-firm', ww('g2', 'бум', n), .13, .8, sp=.62), z('impact-deep-firm', ww('g2', 'бум', n) + .01, .09, .7, sp=.7)) for n in (0, 1)]; grom(C('g2', 2)['a'] + .05, .8)
 [z('impact-light-hard', T['vo']['q7'][0] + .16 + .34 * u, .020, .15, sp=1.2) for u in range(3)]
 p_ = ww('q7', 'пишите') + .24; [z(('keyboard-letter-soft', 'keyboard-letter-medium', 'keyboard-letter-firm')[n % 3], p_ + n * .058, .020, .12) for n in range(17)]
+# новые планы 30.12: дорога, отель, шахта, таверна, лайнер, шлюпки
+CAR = 'oc-VEHCar_CarEngineSlow_LOOP_01'; q = C('p2', 2); bed(CAR, q['a'], C('w1', 1)['a'], .020, .25, .6); z('foley-paper-touch', q['a'] + .5, .020, .3); z('props-page-turn', q['a'] + 1.2, .018, .5); q = C('w1', 2); bed(CAR, q['a'], q['b'] - .3, .016, .15, .5)
+q = C('p2', 0); [z('impact-medium-firm', q['a'] + .3 + .55 * u, .030, .3, sp=.8 + .06 * u) for u in range(3)]; grom(q['a'] + 2.0, .7)
+q = C('w2', 1); [z('oc-METLImpt_HammerAnvil_OS_01', q['a'] + .25 + .6 * u, .013, .22, sp=1.35 - .1 * u) for u in range(3)]
+q = C('w4', 0); ogon(q['a'], q['b'], .007, 8); [z('foley-glass-touch', q['a'] + .5 + 1.1 * u, .020, .4, sp=.9 + .1 * u) for u in range(3)]; z('oc-CREAHmn_GiantLaugh_OS_02', q['a'] + 1.6, .010, 1.4, sp=1.25, b=.5)
+q = C('w6', 1); [z(n, q['a'] + d, .020, .5) for n, d in (('bsb-bird-wings-flight', .25), ('props-page-turn', .7), ('foley-paper-slide', 1.2))]
+z('oc-METLImpt_HammerAnvil_OS_01', C('w5', 0)['a'] + 1.0, .012, .22, sp=1.1); z('oc-BOATRow_RowboatOarRowing_OS_02', C('k3', 0)['a'] + .6, .028, 1.5, b=.4); z('oc-BOATRow_RowboatOarRowing_OS_03', C('t1', 1)['a'] + .2, .028, 1.3, b=.4); z('oc-BOATRow_RowboatOarRowing_OS_04', C('g3', 0)['a'] + .3, .028, 1.4, b=.4)
+z('oc-WOODFric_CreaksCreepy_OS_01', C('t3', 0)['a'] + .8, .018, 1.4, b=.5); z('oc-METLImpt_HammerAnvil_OS_01', C('m5', 0)['a'] + .35, .012, .22, sp=.9)
 print('звуков', len(ZV), 'в минуту', round(len(ZV) / D * 60, 1))
 def mus(f, a, b, g, ss=0, fa=.4, fb=1.): x = load(f'{P}/assets/mus/{f}.mp3', ss, b - a); put(mu, fade(x, fa, fb) * (g * 1.5 / lufs(x)), a)
 A = lambda i: V[i][0]

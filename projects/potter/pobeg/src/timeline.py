@@ -36,7 +36,7 @@ CUTS = [
  ('p2', -0.15, '3d:hz', dict(f=(.0, 1.), z=(1.0, 1.05), p=E5, tr='flash')),
  ('p2', 'В', 'karta1', dict(tr='fade')),
  ('p2', 'И', '3d:dor', dict(f=(.0, 1.), z=(1.0, 1.05), p=E5, tr='whip')),
- ('w1', 'гостиница', K_ + 'sr-doroga.jpg', dict(z=(1.0, 1.10), p=((.50, .5), (.48, .55)), tr='fade')),
+ ('w1', 'гостиница', 'shir:assets/kadry/sr-doroga.jpg', dict(z=(1.0, 1.10), p=((.50, .5), (.5, .5)), tr='fade')),
  ('w1', 'пустоты', 'para:m-gostinica|m-gostinica-r', dict(tr='fade')),
  ('w1', 'трактир', '3d:w1b', dict(f=(.0, 1.), z=(1.0, 1.05), p=E5, tr='fade')),
  ('w2', -0.15, '3d:w2a', dict(f=(.0, 1.), z=(1.0, 1.05), p=E5, tr='shtor')),
