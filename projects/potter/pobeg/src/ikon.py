@@ -124,7 +124,17 @@ def zont():                                                                     
 def hizhina():                                                                     # хижина фильма на камне
     s = STONE((.46, .44, .42)); box(s, (.85, .8, 1.25), (0, 0, .02), bev=.05); d = mat((.10, .13, .20), .4); [pl(d, [(0, .0), (.72, -.50), (.72, -.64), (0, -.14)] if q > 0 else [(0, .0), (0, -.14), (-.72, -.64), (-.72, -.50)], 1.05, 0, .02, (0, 1.22)) for q in (-1, 1)]; pl(s, [(-.42, 0), (.42, 0), (0, .36)], .74, 0, .01, (0, .64)); box(WOOD(), (.30, .06, .52), (0, -.41, -.34), bev=.03); e = mat((1, .62, .15), .4); b = e.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (1, .5, .1, 1); b.inputs['Emission Strength'].default_value = 1.6; box(e, (.22, .05, .26), (0, -.41, .28), bev=.03)
     k = STONE((.12, .12, .14)); [sph(k, r, p, (1.2, 1, .7)) for r, p in ((.50, (-.45, .05, -.82)), (.55, (.40, .1, -.84)), (.34, (.0, -.38, -.86)), (.30, (-.85, -.1, -.92)), (.32, (.88, -.05, -.94)))]; w = mat((.75, .88, 1), .3); [sph(w, .10, (1.12 * C(a), .55 * S(a), -1.08), (1.5, 1, .7)) for a in [2 * pi * i / 18 for i in range(18)]]
-I = {n: globals()[n] for n in 'konvert kruzhka olovo ugli koster yakor parohod vesla dinamit kompas pushka kolokol cherep cirkul budilnik botalo rakushka tortik vyveska lyustra poezd zal bank foto molot znak shlyapa truba zont hizhina'.split()}
+def snich():                                                                       # золотой снитч
+    g = GOLD(); sph(g, .62); tor(mat((.62, .30, .04), .3, .9), .625, .035, rot=(pi / 2 + .25, 0, 0)); tor(mat((.62, .30, .04), .3, .9), .625, .03, rot=(0, .5, 0)); b = mat((.95, .90, .78), .3)
+    for q in (-1, 1): [pl(b, [(0, .02), (q * .45, .16), (q * (1.25 - .16 * i), .22), (q * (1.02 - .17 * i), .04), (q * .4, -.10)], .035, .05 * i, .01, (q * .50, .16 - .13 * i), q * (.42 - .26 * i)) for i in range(4)]
+def vint():                                                                        # гребной винт лайнера
+    m = MED(); cyl(m, .24, .55, (0, 0, 0), (pi / 2, 0, 0), .17); sph(m, .18, (0, -.28, 0))
+    for i in range(3): pl(m, [(-.10, .12), (-.44, .55), (-.40, .95), (-.05, 1.12), (.30, .92), (.34, .50), (.10, .12)], .10, 0, .04, (0, 0), 2 * pi * i / 3)
+def kalend():                                                                      # листок календаря: 31
+    p = BEL(); r = RED(); box(p, (1.55, .16, 1.6), (0, 0, -.08), bev=.05); box(r, (1.57, .20, .40), (0, -.01, .58), bev=.05); [cyl(STEEL(), .05, .34, (x, -.02, .82)) for x in (-.45, .45)]
+    k = mat((.06, .05, .06), .5)
+    bpy.ops.object.text_add(location=(0, -.10, -.30), rotation=(pi / 2, 0, 0)); o = bpy.context.object; o.data.body = '31'; o.data.align_x = 'CENTER'; o.data.align_y = 'CENTER'; o.data.size = 1.05; o.data.extrude = .03; o.data.offset = .025; o.data.materials.append(k)
+I = {n: globals()[n] for n in 'konvert kruzhka olovo ugli koster yakor parohod vesla dinamit kompas pushka kolokol cherep cirkul budilnik botalo rakushka tortik vyveska lyustra poezd zal bank foto molot znak shlyapa truba zont hizhina snich vint kalend'.split()}
 for n in (sys.argv[2].split(',') if len(sys.argv) > 2 else I):
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; I[n](); e = bpy.data.objects.new('e', None); sc.collection.objects.link(e); e.location = (.35 if n == 'molot' else 0, 0, -.30 if n == 'truba' else 0)
     for o in list(sc.objects):

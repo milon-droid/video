@@ -72,18 +72,19 @@ def mus(f, a, b, g, ss=0, fa=.4, fb=1.): x = load(f'{P}/assets/mus/{f}.mp3', ss,
 A = lambda i: V[i][0]
 mus('Crossing_the_Chasm', 0, C('i1', 0)['a'] + .5, .030, 64, .05, .8)          # хук: шторм
 mus('Folk_Round', C('i1', 0)['a'], A('p1') + .9, .030, 40, .1, 1.0)            # интро
-mus('Magic_Forest', C('p1', 0)['a'] - .2, A('w1') + .4, .024, 92, .5, 1.)      # письма, волшебство
+mus('Sugar_Plum_Fairy', C('p1', 0)['a'] - .2, A('p2') + .4, .025, 8, .3, .8)     # письма: челеста, как в теме Букли
+mus('Through_the_Woods', A('p2') - .1, A('w1') + .4, .024, 14, .4, 1.)         # дорога, крадёмся
 mus('Thatched_Villagers', A('w1') - .2, A('k1') + .3, .025, 44, .5, 1.)        # трактир
 mus('Skye_Cuillin', A('k1') - .3, A('t1') + .3, .025, 10, .7, 1.2)             # рыбаки, живые струны
 mus('Night_Vigil', A('t1') - .3, A('t5') + .3, .025, 70, .6, 1.)               # шторм, флот, крушение
-mus('Ossuary_6_-_Air', A('t5') - .3, A('t6') + .7, .024, 130, .6, 1.2)         # чёрная лодка
+mus('Aquarium', A('t5') - .3, A('t6') + .7, .024, 8, .6, 1.2)                  # чёрная лодка
 mus('Achaidh_Cheide', A('t6') - .1, A('m3') + .5, .026, 40, .8, .9)            # стройка маяка
 mus('Crossing_the_Chasm', A('m3') - .1, A('m4') + .2, .028, 64, .3, 1.)        # волны в крышу
 mus('The_Snow_Queen', A('m4') - .3, A('m6') + .2, .024, 0, .7, 1.)             # маяк, 23 смотрителя
 mus('Pippin_the_Hunchback', A('m6') - .2, A('m7') + .3, .024, 40, .5, 1.)      # корова
 mus('The_Snow_Queen', A('m7') - .3, A('g2') + .2, .023, 32, .7, .8)            # опустел, щель
-mus('Night_Vigil', A('g2') - .2, A('g3') + .3, .024, 128, .5, .8)              # полночь
-mus('Magic_Forest', A('g3') - .2, A('q8') + .4, .026, 92, .5, 1.)              # великан, Хогвартс
+mus('Danse_Macabre', A('g2') - .2, A('g3') + .3, .024, 0, .2, .8)              # полночь: в «Пляске смерти» арфа бьёт двенадцать
+mus('Fantasy_Overture', A('g3') - .2, A('q8') + .4, .026, 92, .5, 1.)          # великан, Хогвартс
 mus('Celtic_Impulse', A('q8') - .2, D, .026, 8, .4, 1.2)                       # призыв
 e = np.abs(vo).max(1); k = int(.12 * SR); e = np.convolve(np.pad(e, k)[::48], np.ones(k // 24) / (k // 24), 'same'); e = np.interp(np.arange(N), (np.arange(len(e)) * 48) - k, e); duck = 1 - .74 * np.clip(e / .05, 0, 1); bg = (mu + fx * .8) * duck[:, None] * .9
 h = SR // 100; rr = lambda x: np.sqrt(np.convolve((x[:N // h * h] ** 2).mean(1).reshape(-1, h).mean(1), np.ones(25) / 25, 'same')) + 1e-6; ev, eb = rr(vo), rr(bg)      # голос всегда громче фона хотя бы на 6 дБ

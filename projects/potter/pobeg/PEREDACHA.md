@@ -36,3 +36,6 @@ m5 A dkrest + счётчик · m6 3 корова · m7 K ks-060 · g1 3 раз�
 - Новые планы: `src/plany2.py`. Съёмка: `sem.sh` (2 потока, 80 % от 720, SHUM=BALANCED), ≈9 с на кадр; `--pct` считается от 720, меньше 80 не ставить.
 - Источники фактов: harrypotter.com (Cokeworth; Vernon and Petunia; episode-one-recap: «ведьмы не пересекают воду»), интервью WBUR 1999 (Hagrid), Burns «Tam o' Shanter», 1790.
 - Кадры сериала: scenelocations.com (Railview, Cadgwith, Lighthouse, .webp), harrypottertvseries.com/images.
+- **Страница-подборка для автора:** https://claude.ai/artifact/EMJADkPft8SWgDFTUt2jyQ (slug 6c1c40a8-28af-47b0-8161-01343d11f467), исходник `stranica/`. Номера: И — отсылки, Д — документы, А — архив, К — кадры, М — модели, Т — музыка, Г — музыка из ГП. Номера не менять.
+- Музыка заменена на «дух ГП»: письма — «Фея Драже», дорога — Through the Woods, чёрная лодка — «Аквариум», полночь — «Пляска смерти», финал — Fantasy Overture (Shane Ivers, silvermansound.com, CC BY 4.0). Остальное Kevin MacLeod, CC BY 4.0.
+- Новые отсылки в окнах: квиддич на Дартмуре (w1), «Титаник» (k5), 31 июля (g2).
