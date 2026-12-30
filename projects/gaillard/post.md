@@ -25,3 +25,6 @@ Sounds: Oculus Audio Pack by Meta (CC BY 4.0)
 
 ## v9: добавилось (фото вариантов, Wikimedia Commons — авторы обязательны)
 Пирамиды: Ricardo Liberato, CC BY-SA 2.0. Колизей: FeaturedPics, CC BY-SA 4.0. Эйфелева башня: Benh LIEU SONG, CC BY-SA 3.0. Китайская стена: Severin.stalder, CC BY-SA 3.0.
+
+## v10: 3D-иконки призыва (Sketchfab, CC BY 4.0)
+Биг-Бен: mysteriouspeter. Колизей: 09williamsad. Пирамида — своя. Фото вариантов из v9 (пирамиды, Колизей, стена, башня) больше не используются — их авторов указывать не нужно.

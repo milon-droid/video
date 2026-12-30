@@ -111,8 +111,7 @@ CUTS = [
  ('q2', -.12, '3d:b2', dict(f=(.10, .80), z=(1.0, 1.08), p=((.5, .5), (.5, .45)), tr='cut')),
  ('q2', 'Соберём', '3d:b5', dict(f=(.0, 1.), z=(1.0, 1.08), p=((.5, .5), (.5, .5)), tr='fade')),
 ]
-_a = V['q7'][0] - .15; _d = (V['q7'][1] + 1.0 - _a) / 4                             # варианты для новой стройки: кадр меняется на каждый
-CUTS += [('q7', -.15 + k * _d, f'img:assets/varianty/{n}.jpg', dict(z=(1.04, 1.14), p=p, tr='fade')) for k, (n, p) in enumerate((('piramida', ((.50, .5), (.55, .5))), ('kolizey', ((.42, .5), (.50, .5))), ('stena', ((.45, .5), (.52, .5))), ('eyfel', ((.5, .5), (.5, .42)))))]
+CUTS += [('q7', -.15, '3d:q7n', dict(f=(.0, 1.), z=(1.0, 1.0), p=((.5, .5), (.5, .5)), tr='myag'))]                # призыв: один план, поверх карточки
 K = []
 for i, a, src, o in CUTS:
     sh = 0
@@ -121,7 +120,7 @@ for i, a, src, o in CUTS:
     else: x = max(0, V[i][0] + a)
     K.append(dict(a=round(round(x * 30) / 30, 4), i=i, src=src, **{'tr': 'cut', **o}))
 _im = [q[2] for q in CUTS if q[2].startswith('img:')]; assert len(_im) == len(set(_im)), ('КАРТИНКА ДВАЖДЫ', [x for x in set(_im) if _im.count(x) > 1])      # просьба автора: одну картинку два раза не ставить
-DUR = round((V['q7'][1] + 1.0) * 30) / 30
+DUR = round((V['q7'][1] + 1.2) * 30) / 30
 for p, q in zip(K, K[1:] + [dict(a=DUR)]): p['b'] = q['a']
 SM = set('в и на не за с у а но под из для что её'.split()); caps = []; KEY = re.compile('xx')
 for i, s, _ in LR:
