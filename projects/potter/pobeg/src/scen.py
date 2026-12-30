@@ -4,3 +4,5 @@ os.environ['SHOTS'] = _ga + '/shots3.py'; exec(open(_ga + '/shots3.py').read());
 exec(open(_hi + '/tenshu.py').read()); exec(open(_hi + '/mesto.py').read()); exec(open(_hi + '/lyudi2.py').read()); SH.clear()
 polar = lambda a, r, z, c=(0, 0): (c[0] + r * math.cos(a), c[1] + r * math.sin(a), z)
 exec(open(_my + '/intro.py').read())
+exec(open(_my + '/more.py').read()); NEBO = 'overcast_soil_puresky'
+exec(open(_my + '/plany.py').read())
