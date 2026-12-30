@@ -681,7 +681,7 @@ def nahod(prm, pl, R, wd, MA):                                                  
     for x in (-2.72, -.95, .92, 2.72): [rod((x - .055, .55, z), (x + .055, .55, z), .056, vr) for z in (2.0, 3.0)]; prm([(.045, 3.42), (.06, 3.45), (.01, 3.52)], x, .55, 0, cf[0], 20)
     ls = [pl(f'pls{i}', c, .7) for i, c in enumerate(((.07, .30, .05), (.16, .42, .07), (.05, .22, .07)))]; cv = [pl(f'cv{i}', c, .6) for i, c in enumerate(((.95, .16, .10), (1, .80, .20), (.98, .92, .85), (.90, .36, .55)))]; [MT.__setitem__(m.name, m) for m in ls + cv]
     for _ in range(120):                                                           # цветы в траве перед буквами
-        x = R.uniform(-2.9, 2.9); h = R.uniform(.09, .20); y = R.uniform(-.36, -.24); m = cv[R.randrange(4)]; rod((x, y, 0), (x + .02, y, h), .004, ls[0]); r = R.uniform(.014, .024); [ball_((x + .02 + r * math.cos(a), y - .004, h + r * math.sin(a)), (r * .75, r * .4, r * .75), m.name) for a in np.linspace(0, 2 * pi, 6)[:-1]]; ball_((x + .02, y - .012, h), (r * .5,) * 3, cv[1].name)
+        x = R.uniform(-2.9, 2.9); h = R.uniform(.09, .20) * (.5 if x > 1.5 else 1); y = R.uniform(-.36, -.24); m = cv[R.randrange(4)]; rod((x, y, 0), (x + .02, y, h), .004, ls[0]); r = R.uniform(.014, .024); [ball_((x + .02 + r * math.cos(a), y - .004, h + r * math.sin(a)), (r * .75, r * .4, r * .75), m.name) for a in np.linspace(0, 2 * pi, 6)[:-1]]; ball_((x + .02, y - .012, h), (r * .5,) * 3, cv[1].name)
     for x, z in ((-2.5, .0), (-1.0, .0), (.82, .0), (2.55, .0)):                   # грибы и камешки
         for q in range(3): xx = x + q * .09; h = .07 + .03 * (q % 2); rod((xx, -.27, 0), (xx, -.27, h), .014, cv[2]); ball_((xx, -.27, h), (.038, .038, .028), cv[0].name)
     def plush(x0, z0, x1, z1, n):                                                  # плющ по стойке
@@ -784,8 +784,8 @@ def mk():                                                                       
     for x, y, h, n_ in ((-2.55, 2.6, 1.5, 'oak1'), (2.75, 2.8, 1.7, 'oak3'), (-.9, 3.0, 1.0, 'oak2')):
         try: glb(n_, x, y, h, x, z=0)
         except Exception as ex_: print('дерево', ex_)
-    kad = bpy.data.materials.new('kd'); kad.use_nodes = True; T = kad.node_tree; em = T.nodes.new('ShaderNodeEmission'); im = T.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(f'{B}/mk_next.png'); T.links.new(im.outputs[0], em.inputs[0]); T.links.new(em.outputs[0], next(x for x in T.nodes if x.type == 'OUTPUT_MATERIAL').inputs[0]); ox, oz, ot = KOL[1]; zc = oz + .425; sk_ = .36
-    KA = mesh('kd', [(ox - sk_ * .5625 * 1.0, .2, zc - sk_), (ox + sk_ * .5625, .2, zc - sk_), (ox + sk_ * .5625, .2, zc + sk_), (ox - sk_ * .5625, .2, zc + sk_)], [(0, 1, 2, 3)], kad, False, uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
+    kad = bpy.data.materials.new('kd'); kad.use_nodes = True; T = kad.node_tree; ho = T.nodes.new('ShaderNodeHoldout'); T.links.new(ho.outputs[0], next(x for x in T.nodes if x.type == 'OUTPUT_MATERIAL').inputs[0]); ox, oz, ot = KOL[-1]; zc = oz + .425      # дыра в последней «О» прозрачная: под неё подкладывается следующий кадр ролика в полный размер
+    KA = mesh('kd', [(ox + .30 * math.cos(a), .40, zc + .30 * math.sin(a)) for a in np.linspace(0, 2 * pi, 49)[:-1]], [tuple(range(48))], kad, False); KA.visible_shadow = False; sc.render.film_transparent = True; sc.render.image_settings.color_mode = 'RGBA'
     def step(t):
         T = t * T_; bb = lambda u: 1 + 2.2 * (min(max(u, 0), 1) - 1) ** 3 + 1.2 * (min(max(u, 0), 1) - 1) ** 2
         for o, x, z, a, vid, r in BU:
@@ -798,5 +798,6 @@ def mk():                                                                       
         LU[0].bey(T * 1.7); LU[1].mah(T * 9); LU[2].mah(T * 8 + 1.5); LU[3].mah(T * 7 + 3, .5); SH_.rotation_euler = (0, .8 * T, 0)
         [g(T) for g in ZIV]
         ZD.location.x = -.10 * T
-        f = ss(T, 1.82, 2.40) ** 1.7; KA.hide_render = T < 1.70; p = mix((.55 - .75 * min(T / 1.9, 1), -13.2 + .5 * min(T / 1.9, 1), .85), (ox, -.74, zc), f); g = mix((0, 0, .42), (ox, .2, zc), ss(T, 1.72, 2.1)); u = .03 * math.exp(-max(T - 1.05, 0) * 8) * (T > .62); ds = math.hypot(p[1], p[0] - g[0], p[2] - g[2]); cam(add(p, (0, 0, u * math.sin(T * 60))), g, 47, .34 * (13 / ds) ** 2, ds)
+        u = min(max((T - 1.42) / .98, 0), 1); f = .35 * u * u * (3 - 2 * u) + .65 * u ** 1.7; D0 = 13.8 - .35 * min(T / 1.42, 1) - .12 * u; D = math.exp(math.log(D0) * (1 - f) + math.log(.80) * f); k = (D - .80) / (D0 - .80); KA.hide_render = T < 1.42      # одно непрерывное движение: крупность растёт ровно, без растворения
+        p = (ox + (.55 - .5 * min(T / 1.42, 1) - ox) * k, .60 - D, zc + (.85 - zc) * k); g = mix((0, 0, .42), (ox, 1.2, zc), ss(f, 0, .45)); w_ = .03 * math.exp(-max(T - 1.05, 0) * 8) * (T > .62); ds = max(-p[1], .3); cam(add(p, (0, 0, w_ * math.sin(T * 60))), g, 47, .34 * (13 / ds) ** 2, ds)
     return step, -.1

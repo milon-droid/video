@@ -120,7 +120,7 @@ for i, a, src, o in CUTS:
     else: x = max(0, V[i][0] + a)
     K.append(dict(a=round(round(x * 30) / 30, 4), i=i, src=src, **{'tr': 'cut', **o}))
 _im = [q[2] for q in CUTS if q[2].startswith('img:')]; assert len(_im) == len(set(_im)), ('КАРТИНКА ДВАЖДЫ', [x for x in set(_im) if _im.count(x) > 1])      # просьба автора: одну картинку два раза не ставить
-DUR = round((V['q7'][1] + 1.2) * 30) / 30
+DUR = round((V['q7'][1] + 1.3) * 30) / 30
 for p, q in zip(K, K[1:] + [dict(a=DUR)]): p['b'] = q['a']
 SM = set('в и на не за с у а но под из для что её'.split()); caps = []; KEY = re.compile('xx')
 for i, s, _ in LR:

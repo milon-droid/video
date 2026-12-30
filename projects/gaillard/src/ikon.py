@@ -76,6 +76,23 @@ def snezh():
         t = a * pi / 3; [cyl(m, .065, .46, (q * S(t) + .17 * S(t + s_), 0, q * C(t) + .17 * C(t + s_)), (0, t + s_, 0)) for q in (.48, .76) for s_ in (-.95, .95)]
     sph(m, .17)
 I.update(odin=lambda: odin((.62, .20, .06)), odin0=lambda: odin((.30, .42, .62), (.55, .68, .86)), snezh=snezh, ogon=ogon, krovat=krovat, okoshko=okoshko, maslo=maslo, hleb=hleb, lopata=lopata, strela=strela, vopros=vopros)
+def lil(m, k, at, y, d=.10):                                                    # геральдическая лилия
+    P = [(0, 1.0), (.20, .62), (.13, .22), (.32, .30), (.42, .52), (.62, .50), (.66, .24), (.46, .02), (.16, -.02), (.16, -.14), (.30, -.42), (0, -.62)]; P = P + [(-x, z) for x, z in P[-2:0:-1]]; pl(m, [(x * k, z * k) for x, z in P], d, y, .02, at); pl(m, [(-.34 * k, .02 * k), (.34 * k, .02 * k), (.34 * k, -.12 * k), (-.34 * k, -.12 * k)], d * 1.5, y, .02, at)
+def korona2():                                                                  # французская: синий бархат, лилии, жемчуг
+    g = GOLD(); s_ = mat((.015, .06, .50), .55, 0, .2); cyl(g, .86, .36, (0, 0, -.52), bev=.02); tor(g, .86, .07, (0, 0, -.34)); tor(g, .86, .08, (0, 0, -.70)); sph(s_, .80, (0, 0, -.30), (1, 1, 1.12)); w = mat((.96, .95, .90), .12)
+    for a in (.62, -.62, 0): o = tor(g, .84, .055, (0, 0, -.28), (pi / 2, 0, a + pi / 2)); o.scale = (1, 1.10, 1)
+    for x, y, z, k in ((0, -.92, -.02, .50), (-.68, -.60, -.02, .42), (.68, -.60, -.02, .42)): lil(g, k, (x, z), y)
+    lil(g, .46, (0, .92), 0, .14); [sph(w, .075, (.90 * C(a), .90 * S(a), -.52)) for a in [i / 14 * 2 * pi for i in range(14)]]
+def luk():                                                                      # лук с натянутой стрелой
+    w = mat((.40, .15, .045), .35); r = 1.12; A = [i / 26 * 2.3 - 1.15 for i in range(27)]; q = .62; rt = lambda x, z: (x * C(q) + z * S(q), 0, -x * S(q) + z * C(q)); P = [rt(r * C(a) - .62 + .22 * (abs(a) > .95) * (abs(a) - .95) * 2, r * S(a) * 1.02) for a in A]
+    for i, (a, b) in enumerate(zip(P, P[1:])): v = Vector(b) - Vector(a); k = .105 - .055 * abs(A[i]) / 1.15; cyl(w, k, v.length * 1.25, (Vector(a) + Vector(b)) / 2, v.to_track_quat('Z', 'Y').to_euler(), bev=0)
+    [sph(w, .10, p) for p in (P[0], P[-1])]; n = Vector(rt(-.86, 0)); t = mat((.95, .90, .78), .5)
+    for e in (P[0], P[-1]): v = n - Vector(e); cyl(t, .022, v.length, (n + Vector(e)) / 2, v.to_track_quat('Z', 'Y').to_euler(), bev=0)
+    b = Vector(rt(1.05, 0)); v = b - n; cyl(mat((.70, .40, .16), .4), .045, v.length, (n + b) / 2 + Vector((0, -.06, 0)), v.to_track_quat('Z', 'Y').to_euler(), bev=0); cyl(STEEL(), .16, .42, b + Vector((0, -.06, 0)) + v.normalized() * .15, v.to_track_quat('Z', 'Y').to_euler(), .01, 4, .02); m = Vector(rt(.50, 0)); cyl(RED(), .125, .34, m, (0, q, 0))
+    d = v.normalized(); u = Vector(rt(0, 1)); [pl(RED(), [(c.x, c.z) for c in (n + d * .06, n + d * .06 + u * s_ * .20, n + d * .36 + u * s_ * .20, n + d * .50)], .05, -.06, .01) for s_ in (-1, 1)]
+def foto():                                                                     # старинный фотоаппарат: «это реальное фото»
+    d = mat((.30, .11, .035), .35); k = mat((.03, .03, .035), .4); g = GOLD(); box(d, (1.9, .8, 1.25), (0, 0, -.18), bev=.08); box(k, (1.96, .55, .62), (0, 0, -.18), bev=.05); box(d, (.72, .6, .28), (0, 0, .55), bev=.06); cyl(g, .56, .30, (0, -.48, -.18), (pi / 2, 0, 0)); cyl(k, .46, .40, (0, -.56, -.18), (pi / 2, 0, 0)); sph(mat((.05, .20, .55), .03, 0, 1), .37, (0, -.66, -.18), (1, .45, 1)); sph(mat((1, 1, 1), .1), .07, (-.13, -.84, -.02)); cyl(g, .13, .16, (.70, 0, .53)); cyl(mat((.95, .9, .75), .1), .12, .12, (-.68, -.42, .28), (pi / 2, 0, 0)); [sph(g, .06, (x, -.42, z)) for x in (-.84, .84) for z in (-.68, )]
+I.update(korona2=korona2, luk=luk, foto=foto)
 for n in (sys.argv[2].split(',') if len(sys.argv) > 2 else I):
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; I[n](); e = bpy.data.objects.new('e', None); sc.collection.objects.link(e)
     for o in list(sc.objects):

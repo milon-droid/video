@@ -27,14 +27,14 @@ for i, n in (('h2', 2), ('k2', 3), ('m1', 0), ('m2', 0), ('m4', 0), ('b3', 2)): 
 z('impact-medium-firm', C('b2', 0)['a'] + .35, .045, .4); z('impact-medium-firm', C('b2', 2)['a'] + .5, .040, .4, sp=.9)
 z('oc-WOODFric_CreaksCreepy_OS_01', C('b3', 3)['a'] + .05, .020, .9, b=.3)                                   # колесо скрипнуло один раз
 obval(C('d1', 1)['a'], .34); hit = C('d2', 1)['a'] + .35 * (C('d2', 1)['b'] - C('d2', 1)['a']); z('impact-heavy-firm', hit, .07, .6)
-q = C('i1', 0)['a']; z('props-page-turn', q + .02, .040, .5, sp=.8); [z('impact-light-hard', q + .30 + .075 * i, .020, .12, sp=.9 + .05 * (i % 4)) for i in range(9)]; z('impact-medium-firm', q + 1.12, .060, .4, sp=.9)       # интро: бумага, кирпичики, кран поставил букву
+q = C('i1', 0)['a']; k_ = 2.8 / 2.4; z('props-page-turn', q + .02, .030, .5, sp=.8); [z('impact-light-hard', q + (.22 + .085 * i) * k_, .014, .12, sp=.75 + .04 * (i % 3)) for i in range(6)]; [z('impact-light-hard', q + (.62 + .085 * i) * k_, .028, .14, sp=.95 + .06 * (i % 3)) for i in (0, 1, 2, 4, 5)]; z('impact-medium-firm', q + 1.10 * k_, .055, .4, sp=.9)       # интро: буквы растут из земли, падают сверху, кран ставит колесо
 ts, tw, _ = map(float, open('vm.txt').read().split()); q = C('q5', 0)['a']; [z('impact-light-hard', q + ts + .05 * i, .018, .12, sp=.9 + .05 * (i % 4)) for i in range(6)]; [z('impact-medium-firm', q + tw + .05 * i, .040 if i < 5 else .075, .3, sp=1.15 - .05 * i) for i in range(6)]   # «Строим вместе!»: буквы встают на землю
 z('impact-deep-firm', C('k2', 3)['a'] + .1, .050, .5)
 z('oc-METLImpt_HammerAnvil_OS_01', C('w3', 3)['a'] + .3, .013, .25, sp=.8)
 obval(C('w3', 5)['a'], .65); z('zip-out-hard', C('w4', 1)['a'] + .3, .035, .5); obval(C('w5', 1)['a'], .8)
 z('impact-medium-firm', C('q2', 0)['a'] + .25, .045, .4); z('impact-deep-firm', ww('q2', 'один', 1), .055, .4)
-[z('impact-light-hard', C('c1', 1)['a'] + .25 + .55 * u, .022, .15, sp=1.25) for u in range(3)]; [z('impact-light-hard', C('c2', 1)['a'] + .2 + .5 * u, .020, .15, sp=1.2) for u in range(2)]; [z('impact-light-hard', next(q[1] for q in TLJ['W']['q7'] if q[0].startswith(w_)) - .06, .026, .2, sp=1.1) for w_ in ('пирамиду', 'колизей', 'биг-бен')]
-TLJ_p = next(q[1] for q in TLJ['W']['q7'] if q[0].startswith('пишите')) + .24; [z(('keyboard-letter-soft', 'keyboard-letter-medium', 'keyboard-letter-firm')[n % 3], TLJ_p + n * .0625, .020, .12) for n in range(16)]
+[z('impact-light-hard', C('c1', 1)['a'] + .25 + .55 * u, .022, .15, sp=1.25) for u in range(3)]; [z('impact-light-hard', C('c2', 1)['a'] + .2 + .5 * u, .020, .15, sp=1.2) for u in range(2)]; [z('impact-light-hard', T['vo']['q7'][0] + .16 + .34 * n, .026, .2, sp=1.1) for n in range(3)]
+TLJ_p = next(q[1] for q in TLJ['W']['q7'] if q[0].startswith('пишите')) + .24; [z(('keyboard-letter-soft', 'keyboard-letter-medium', 'keyboard-letter-firm')[n % 3], TLJ_p + n * .058, .020, .12) for n in range(16)]
 print('звуков', len(ZV), 'в минуту', round(len(ZV) / D * 60, 1))
 def mus(f, a, b, g, ss=0, fa=.4, fb=1.): x = load(f'{P}/assets/mus/{f}.mp3', ss, b - a); put(mu, fade(x, fa, fb) * (g / lufs(x)), a)
 A = lambda i: V[i][0]
