@@ -50,13 +50,13 @@ def shur(t, g=.018): z('foley-paper-touch', t, g, .3); z('foley-paper-slide', t 
 for i, n, d in (('p1', 0, .62), ('w6', 1, .15), ('g1', 2, .12)): shur(C(i, n)['a'] + d, .022)
 z('bsb-bird-wings-flight', C('p2', 0)['a'] + .2, .020, .7); shur(C('p2', 1)['a'] + .2); z('impact-medium-firm', C('p1', 2)['a'] + .05, .030, .3)
 q = C('p3', 0); bed(CAR, q['a'], C('p3', 2)['b'], .022, .15, .5); shur(q['a'] + .8); q = C('w1', 0); bed(CAR, q['a'], q['b'], .012, .4, .3); q = C('r1', 0); bed(CAR, q['a'], C('r1', 2)['b'], .024, .1, .4); shur(q['a'] + .5)
-bum_(C('p4', 1)['a'] + .05, .06); mol('w3', 0); bum_(C('w3', 1)['b'] - .25, .045)
+bum_(C('p4', 1)['a'] + .05, .06); mol('w3', 0, (.45, 1.1)); bum_(C('w3', 1)['b'] - .25, .045)
 q = C('w4', 2); ogon(q['a'], q['b'], .007, 8); [z('foley-glass-touch', q['a'] + .4 + .9 * u, .020, .4, sp=.9 + .1 * u) for u in range(2)]; z('oc-CREAHmn_GiantLaugh_OS_02', q['a'] + 1., .010, 1.3, sp=1.25, b=.5)
 q = C('w5', 0); ogon(q['a'], C('w5', 2)['b'], .009, 9); [z(n, C('w6', 1)['a'] + d, .020, .5) for n, d in (('bsb-bird-wings-flight', .5), ('props-page-turn', 1.0))]
-z('oc-METLImpt_HammerAnvil_OS_01', C('k2', 2)['a'] + .2, .014, .4, sp=.6); mol('k3', 0, (.5, 1.15, 1.8, 2.5), .012, 1.05); bum_(C('k3', 1)['b'] - .2, .045)
+z('oc-METLImpt_HammerAnvil_OS_01', C('k2', 2)['a'] + .2, .014, .4, sp=.6); mol('k3', 0, (.5, 1.3), .012, 1.05); bum_(C('k3', 1)['b'] - .2, .045)
 bum_(C('k4', 2)['a'] + .03, .085); z('oc-BOATRow_RowboatOarRowing_OS_02', C('k4', 3)['a'] + .2, .028, 1.5, b=.4); z('oc-BOATRow_RowboatOarRowing_OS_03', C('t1', 4)['a'] + .1, .028, 1.3, b=.4); z('bsb-bird-wings-flight', C('k4', 0)['a'] + .15, .018, .7)
 z('oc-WOODFric_CreaksCreepy_OS_02', C('m2', 0)['a'] + .3, .028, 1.2, b=.5); z('oc-WOODFric_CreaksCreepyReverb_OS_01', C('m2', 1)['a'] + .5, .020, 1.6, b=.6)
-mol('m4', 1, (.3, .9, 1.4), .012, .95); bum_(C('m4', 3)['a'], .07); z(AN, C('m5', 1)['a'] + .2, .012, .22, sp=.9)
+mol('m4', 1, (.3, .9, 1.4), .012, .95); bum_(C('m4', 3)['a'], .07)
 grom(C('g1', 0)['a'] + .1, .8); [(z(BUM, ww('g2', 'бум', n), .13, .8, sp=.62), z('impact-deep-firm', ww('g2', 'бум', n) + .01, .09, .7, sp=.7)) for n in (0, 1)]; z('oc-BOATRow_RowboatOarRowing_OS_04', C('g3', 0)['a'] + .1, .026, .8, b=.3)
 [z('impact-medium-firm', C('e1', n)['a'] + .05, .034, .4, sp=.8) for n in (0, 1, 2)]; shur(C('e1', 4)['a'] + .1)
 [z('impact-light-hard', T['vo']['q7'][0] + .16 + .34 * u, .020, .15, sp=1.2) for u in range(3)]
