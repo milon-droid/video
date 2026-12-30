@@ -184,10 +184,10 @@ dubl('k3b', 'k3', lambda t: cam((4.6 - .4 * t, -7.4 - 4.5 * t, 2.2), (-.3, 2.2 -
 dubl('m6b', 'm6', lambda t: cam((-6.8 + .9 * t, -12.6, H0 + 4.6), (-2.1, -4.6, H0 + .9), 35))
 @shot
 def t1m():                                                                         # та же дорога, но по морю: лодка Дурслей сверху, впереди маяк
-    bl = grom(.15); tick, vys, lodka, S_ = ostrov(.72, 9, okna=5, ogon=.0, pena=.07); L = model('yalik', 2.6, 0, 0, 0); g = link(bpy.data.objects.new('l', None)); L.parent = g
+    bl = grom(.15); tick, vys, lodka, S_ = ostrov(.50, 9, okna=5, ogon=.0, pena=.07); L = model('yalik', 2.6, 0, 0, 0); g = link(bpy.data.objects.new('l', None)); L.parent = g
     for q in (sidit(0, .9, .55, 0, 1.02, 1, sh=(1.0, 1.0), el=(.3, .3)), sidit(-.35, -.5, .50, pi, .95, 3), sidit(.42, -.5, .45, pi, .74, 4), sidit(.05, -1.55, .55, pi, .74, 6)): q.o.parent = g
     fo = prop('Lantern_01', 0, -2.2, .55, 0, z=.95); fo.parent = g; lm = lamp((0, -1.6, 1.9), 520, (1, .58, .22), .12); lm.parent = g
-    def step(t): y = -62 + 9 * t; tick(4 + 5 * t); lodka(g, -2, y, pi, 5, 1., -.25); e = ss(t, .25, 1); cam((-2 + 1.5 * t, y - 4 - 6 * e, 10.5 - 1.5 * e), (-2.3, y + 1.0 + 26 * e, 5.5 * e), 25, roll=.07 * math.sin(4 * t)); bl(MOLN(t, ((.55, .9), (.62, .5))))
+    def step(t): y = -62 + 9 * t; tick(4 + 5 * t); lodka(g, -2, y, pi, 5, .8, .50); e = ss(t, .25, 1); cam((-2 + 1.5 * t, y - 4 - 6 * e, 10.5 - 1.5 * e), (-2.3, y + 1.0 + 26 * e, 5.5 * e), 25, roll=.07 * math.sin(4 * t)); bl(MOLN(t, ((.55, .9), (.62, .5))))
     return step, 1.6
 @shot
 def t3a():                                                                         # Брест, ночь 1796: флот уходит без огней

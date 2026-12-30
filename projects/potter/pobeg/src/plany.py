@@ -44,7 +44,7 @@ def m7():                                                                       
     return step, .3
 @shot
 def m3():                                                                          # шторм: волна бьёт в крышу
-    bl = grom(.075, e=.8); tick, vys, lodka, S_ = ostrov(1., okna=5, ogon=.8); b1 = Bryzgi((-8, -13, 1), 13, 21, 16000, 1, 60, vx=1, vy=5); b2 = Bryzgi((10, -12, 0), 9, 11, 8000, 2, 26, vy=3)
+    bl = grom(.075, e=.8); tick, vys, lodka, S_ = ostrov(1., okna=5, ogon=.8); b1 = Bryzgi((-8, -14, -3), 13, 25, 16000, 1, 60, vx=1, vy=5); b2 = Bryzgi((10, -12, 0), 9, 11, 8000, 2, 26, vy=3)
     def step(t): cam(polar(-1.75 + .10 * t, 50 - 4 * t, 5), (-4, 0, 12), 26); tick(10 + 4 * t); b1.at((t - .12) / .8); b2.at((t + .25) / .7); bl(MOLN(t, ((.30, 1), (.36, .6))))
     return step, .55
 @shot
