@@ -182,8 +182,8 @@ def h1():                                                                       
     E = [Man('robe', x, y, .1, pi + R.uniform(-.3, .3), i, 1., head=-.35, sh=(R.uniform(0, .2), R.choice((0, 0, 2.4)))) for i, (x, y) in enumerate(((-2.0, 3.2), (-.9, 2.3), (.9, 2.8), (2.1, 3.6), (-3.2, 5.6), (3.4, 6.4), (.2, 7.2), (-1.3, 9.0)))]; DU = [dust_(R.uniform(3, 5)) for _ in range(13)]; dp = [(R.uniform(-7, 7), R.uniform(-5, 1), R.uniform(0, 8)) for _ in DU]; hit = SH3['h1']; lamp((0, Y0 + 8, 5), 9000, (1, .75, .5), 2); TT = titan_(); lamp((-14, Y0 - 16, 74), 60000, (1, .9, .8), 6)
     ST = [dust_(R.uniform(3, 6)) for _ in range(9)]; sp = [(R.uniform(-15, 15), R.uniform(9, 14), R.uniform(-3, 5), R.random()) for _ in ST]
     def step(t):
-        g = ss(t, .035, .24); g2 = ss(t, .0, .07); w_ = math.sin(t * 9); TT['head'].location = (.6 * w_, Y0 + 14, 24 + 44 * g); TT['head'].scale = (12.5,) * 3; TT['head'].rotation_euler = (.50, 0, .10 * w_)
-        for n, z in (('hl', 1), ('hr', -1)): TT[n].location = (z * 17, Y0 + 1.8 + 6 * (1 - g2), 53.2 - 16 * (1 - g2) ** 2); TT[n].scale = (6.6,) * 3; TT[n].rotation_euler = (.15 - 1.2 * (1 - g2), 0, 0)
+        g = ss(t, .035, .24); g2 = ss(t, .05, .14); w_ = math.sin(t * 9); TT['head'].location = (.6 * w_, Y0 + 14, 24 + 44 * g); TT['head'].scale = (12.5,) * 3; TT['head'].rotation_euler = (.50, 0, .10 * w_)
+        for n, z in (('hl', 1), ('hr', -1)): TT[n].location = (z * 17, Y0 + 1.8 + 16 * (1 - g2 ** 4), 53.2 - 44 * (1 - g2) ** 2); TT[n].scale = (6.6,) * 3; TT[n].rotation_euler = (.15 - 1.2 * (1 - g2), 0, 0)
         for o, (x, y, z, h) in zip(ST, sp): u = (t * 2.2 + h) % 1; o.location = (x, Y0 + y, 52 + z + 9 * u) if t > .03 else (0, 0, -190); o.scale = ((.5 + 1.1 * u) * 3.4 * min(1, 5 * (1 - u)) * g + .01,) * 3
         q = max(t - hit, 0) * 6.4; [setattr(o, 'hide_render', q > 0) for o in FC]; [setattr(o, 'hide_render', q <= 0) for o, *_ in BL]
         for o, p, v, w in BL: z = p.z + v.z * q - 9 * q * q; o.location = p + Vector((v.x * q, v.y * q, 0)); o.location.z = max(z, .5); o.rotation_euler = w * min(q, 1.3)
@@ -196,6 +196,12 @@ def h2():                                                                       
     day(); DIG[0] = 0; earth(1100); G = Re(); [hood(x, y, Hz(x, y), 1, a) for x, y, a in ((-6, -96, 1.2), (-4.6, -96.6, 1.6), (3, -98, 1.8))]
     def step(t): q = 1.25 * ss(t, .05, .95); G(lambda: scheme((q * 1.3, q * 1.3 - .25, q * 1.3 - .5), lambda x, y: Hz(x, y) + .9)); a = -2.2 + .55 * t; r = 172 - 20 * t; cam((r * math.cos(a), -14 + r * math.sin(a), 92 - 8 * t), (-2, -12, -4), 27)
     return step, .4
+@shot
+def g0():                                                                          # голая скала с точки, откуда снято фото с дрона
+    day(.8, 8, 36); DIG[0] = 0; earth(1500)
+    def step(t):
+        a = .78 - .10 * t; r = 122 - 8 * t; cam((r * math.cos(a), 10 + r * math.sin(a), 74 - 3 * t), (-24, -4, -6), 36)
+    return step, .5
 @shot
 def m2():                                                                          # Шато-Гайар целиком, река, остров, городок
     day(.8, 8, 36); earth(1500); castle()

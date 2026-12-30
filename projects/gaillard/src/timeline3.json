@@ -1059,29 +1059,46 @@
 0.4
 ]
 ],
+"b": 8.7
+},
+{
+"a": 8.7,
+"i": "h2",
+"src": "img:assets/arhiv/gravyura-1.jpg",
+"tr": "whip",
+"z": [
+1.0,
+1.1
+],
+"p": [
+[
+0.42,
+0.5
+],
+[
+0.5,
+0.5
+]
+],
 "b": 9.2
 },
 {
 "a": 9.2,
 "i": "h2",
-"src": "3d:q1",
-"tr": "whip-",
-"f": [
-0.45,
-0.75
-],
+"src": "img:assets/arhiv/plan-1829.jpg",
+"tr": "zoom",
 "z": [
-1.25,
-1.1
+1.35,
+1.5
 ],
 "p": [
 [
-0.5,
+0.52,
 0.5
 ],
 [
-0.5,
-0.45
+0.52,
+0.5
 ]
 ],
 "b": 10.0
@@ -1118,33 +1135,12 @@
 "tr": "whip",
 "z": [
 1.0,
-1.1
+2.0
 ],
 "p": [
 [
 0.5,
 0.5
-],
-[
-0.5,
-0.42
-]
-],
-"b": 12.4667
-},
-{
-"a": 12.4667,
-"i": "m1",
-"src": "img:assets/arhiv/richard.jpg",
-"tr": "zoom",
-"z": [
-2.1,
-1.8
-],
-"p": [
-[
-0.5,
-0.24
 ],
 [
 0.5,
@@ -1181,7 +1177,7 @@
 {
 "a": 14.4667,
 "i": "m1",
-"src": "img:assets/anime/bron.jpg",
+"src": "img:assets/anime/zver.jpg",
 "tr": "zoom",
 "z": [
 1.0,
@@ -1189,11 +1185,11 @@
 ],
 "p": [
 [
-0.44,
+0.46,
 0.5
 ],
 [
-0.52,
+0.5,
 0.42
 ]
 ],
@@ -1204,6 +1200,27 @@
 "i": "m1",
 "src": "karta",
 "tr": "whip",
+"b": 16.3
+},
+{
+"a": 16.3,
+"i": "m1",
+"src": "img:assets/arhiv/pechat-filipp.jpg",
+"tr": "flash",
+"z": [
+1.0,
+1.14
+],
+"p": [
+[
+0.5,
+0.5
+],
+[
+0.5,
+0.42
+]
+],
 "b": 17.2
 },
 {
@@ -1330,13 +1347,8 @@
 {
 "a": 22.2667,
 "i": "m2",
-"src": "img:assets/anime/krepost.jpg",
+"src": "steny",
 "tr": "flash",
-"z": [
-1.0,
-1.14
-],
-"card": 1,
 "b": 24.6667
 },
 {
@@ -1399,15 +1411,36 @@
 {
 "a": 29.2,
 "i": "g1",
-"src": "3d:h2",
-"tr": "flash",
+"src": "img:assets/arhiv/mesto-sena.jpg",
+"tr": "whip",
+"z": [
+1.0,
+1.06
+],
+"p": [
+[
+0.42,
+0.5
+],
+[
+0.45,
+0.5
+]
+],
+"b": 29.9667
+},
+{
+"a": 29.9667,
+"i": "g1",
+"src": "3d:g0",
+"tr": "shtor",
 "f": [
 0.0,
-0.1
+1.0
 ],
 "z": [
-1.5,
-1.2
+1.0,
+1.05
 ],
 "p": [
 [
@@ -1524,20 +1557,20 @@
 {
 "a": 35.9,
 "i": "b1",
-"src": "img:assets/anime/garnizon.jpg",
+"src": "img:assets/anime/verh.jpg",
 "tr": "whip",
 "z": [
-1.35,
-1.2
+1.75,
+1.45
 ],
 "p": [
 [
-0.52,
-0.42
+0.18,
+0.24
 ],
 [
-0.6,
-0.5
+0.42,
+0.3
 ]
 ],
 "b": 37.9
@@ -1645,32 +1678,41 @@
 {
 "a": 43.1667,
 "i": "b2",
-"src": "img:assets/anime/ataka.jpg",
+"src": "img:assets/anime/v_stene.jpg",
 "tr": "zoom",
 "z": [
 1.0,
-1.14
+1.25
 ],
-"card": 1,
+"p": [
+[
+0.47,
+0.5
+],
+[
+0.47,
+0.5
+]
+],
 "b": 44.3333
 },
 {
 "a": 44.3333,
 "i": "b2",
-"src": "img:assets/anime/ataka.jpg",
+"src": "img:assets/anime/lica.jpg",
 "tr": "zoom",
 "z": [
-1.1,
-1.3
+1.0,
+1.12
 ],
 "p": [
 [
-0.7,
-0.45
+0.5,
+0.5
 ],
 [
-0.74,
-0.42
+0.64,
+0.5
 ]
 ],
 "b": 45.6
@@ -1823,10 +1865,10 @@
 0.72
 ]
 ],
-"b": 54.0
+"b": 53.3333
 },
 {
-"a": 54.0,
+"a": 53.3333,
 "i": "b3",
 "src": "img:assets/arhiv/kran-xiii.jpg",
 "tr": "flash",
@@ -1844,6 +1886,13 @@
 0.5
 ]
 ],
+"b": 54.0
+},
+{
+"a": 54.0,
+"i": "b3",
+"src": "homyak",
+"tr": "zoom",
 "b": 55.2
 },
 {
@@ -1899,19 +1948,19 @@
 {
 "a": 58.4333,
 "i": "d1",
-"src": "img:assets/anime/koloss.jpg",
+"src": "img:assets/anime/pinok.jpg",
 "tr": "flash",
 "z": [
 1.0,
-1.14
+1.12
 ],
 "p": [
 [
-0.2,
+0.7,
 0.5
 ],
 [
-0.42,
+0.78,
 0.5
 ]
 ],
@@ -2132,7 +2181,7 @@
 {
 "a": 71.4667,
 "i": "k2",
-"src": "img:assets/arhiv/pechat-richard.jpg",
+"src": "img:assets/arhiv/pechat-krug.jpg",
 "tr": "flash",
 "z": [
 1.0,
@@ -2203,23 +2252,22 @@
 {
 "a": 76.7,
 "i": "k2",
-"src": "img:assets/arhiv/richard.jpg",
+"src": "img:assets/anime/pole.jpg",
 "tr": "flash",
 "z": [
-1.25,
-1.05
+1.0,
+1.12
 ],
 "p": [
 [
-0.5,
-0.35
+0.3,
+0.5
 ],
 [
-0.5,
-0.45
+0.42,
+0.5
 ]
 ],
-"bw": 1,
 "b": 78.3
 },
 {
@@ -2308,32 +2356,41 @@
 {
 "a": 82.8667,
 "i": "w2",
-"src": "img:assets/anime/tolpa.jpg",
+"src": "img:assets/anime/lishnie.jpg",
 "tr": "flash",
 "z": [
 1.0,
-1.14
+1.12
 ],
-"card": 1,
+"p": [
+[
+0.44,
+0.5
+],
+[
+0.4,
+0.5
+]
+],
 "b": 84.2333
 },
 {
 "a": 84.2333,
 "i": "w2",
-"src": "img:assets/anime/lyudi.jpg",
-"tr": "cut",
+"src": "img:assets/anime/pohod.jpg",
+"tr": "whip",
 "z": [
-1.25,
+1.0,
 1.1
 ],
 "p": [
 [
-0.8,
-0.4
+0.4,
+0.5
 ],
 [
-0.74,
-0.45
+0.6,
+0.5
 ]
 ],
 "b": 85.6333
@@ -2733,7 +2790,7 @@
 {
 "a": 109.7667,
 "i": "q1",
-"src": "img:assets/arhiv/foto-1856.jpg",
+"src": "img:assets/arhiv/foto-1900.jpg",
 "tr": "zoom",
 "z": [
 1.0,
@@ -2741,12 +2798,12 @@
 ],
 "p": [
 [
-0.7,
-0.4
+0.46,
+0.5
 ],
 [
-0.62,
-0.4
+0.52,
+0.5
 ]
 ],
 "b": 110.6333
@@ -2754,19 +2811,19 @@
 {
 "a": 110.6333,
 "i": "q1",
-"src": "img:assets/arhiv/dron.jpg",
+"src": "img:assets/arhiv/ruiny-dvor.jpg",
 "tr": "whip",
 "z": [
 1.0,
-1.1
+1.12
 ],
 "p": [
 [
-0.42,
+0.36,
 0.5
 ],
 [
-0.56,
+0.48,
 0.5
 ]
 ],
@@ -2825,7 +2882,7 @@
 {
 "a": 114.9333,
 "i": "q1",
-"src": "img:assets/anime/garnizon.jpg",
+"src": "img:assets/anime/smotryat.jpg",
 "tr": "whip-",
 "z": [
 1.0,

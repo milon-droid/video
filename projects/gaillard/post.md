@@ -11,3 +11,6 @@ Sounds: Oculus Audio Pack by Meta (CC BY 4.0)
 Музыка: Kevin MacLeod (incompetech.com), CC BY 4.0: Strength of the Titans, Village Consort, The Pyre, Long Road Ahead.
 Портрет короля Ричарда: рукопись XIII века, общественное достояние (Wikimedia Commons).
 Кадры «Атаки титанов»: © Hajime Isayama, Kodansha / «ATTACK ON TITAN» Production Committee. **Свободной лицензии нет** — поставлены по решению автора, площадка может пожаловаться.
+
+## v4: добавилось
+Фото Гайара: Adrian Gibson (archive.org, CC BY 4.0). Фото около 1900 года: Riksantikvarieämbetet (Швеция). Печать Филиппа Второго: archive.org, CC BY-SA 4.0. Хомяк: archive.org, CC0. Гравюры и план 1829 года: А. Девиль, общественное достояние.

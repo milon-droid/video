@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Идеи для Шато-Гайар</title>
+<meta name="claude:search" content="Подборка идей для ролика про замок Шато-Гайар и «Атаку титанов»: шесть вариантов концовки, факты, графика, запасные кадры и модели людей. У каждой идеи играет короткое превью, под ним готовая фраза для озвучки. Кнопка отмечает понравившееся, внизу собирается список для копирования.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800;900&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#14284a;color:#fff;font:17px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+section{padding:56px max(5vw,16px)}section>*{max-width:1240px;margin-inline:auto}
+h1,h2{font-weight:900;line-height:1.05;letter-spacing:-.03em;margin:0 auto 14px}h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(30px,5vw,44px)}
+h3{font-size:22px;line-height:1.15;font-weight:800;margin:14px 0 6px}p{margin:0 0 10px;max-width:66ch}section>p{margin-bottom:28px}
+.top{background:#e9d3a4;color:#1c2436}.top>div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center}
+.top video{width:min(100%,330px);justify-self:center}
+.fakt{background:#7c2a22}.graf{background:#14284a}.kadr{background:#e9d3a4;color:#1c2436}.lyudi{background:#223a63}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:36px 24px}
+article{display:flex;flex-direction:column}article p{font-size:16px}
+video,img{display:block;width:100%;border-radius:20px;background:#0b1220}video{aspect-ratio:9/16}img{aspect-ratio:16/9;object-fit:cover}
+q{display:block;quotes:"«" "»";font-weight:600;font-size:17px;margin:2px 0 10px}
+small{display:block;font-size:14px;opacity:.82;margin-bottom:12px}
+button{font:800 16px Onest,system-ui,sans-serif;min-height:46px;padding:0 20px;border-radius:23px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer;margin-top:auto;align-self:flex-start}
+button[aria-pressed=true]{background:#ffd874;color:#1c2436;border-color:#ffd874}.kadr button[aria-pressed=true]{background:#7c2a22;border-color:#7c2a22;color:#fff}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}.kadr button:focus-visible{outline-color:#1c2436}
+#itog{background:#ffd874;color:#1c2436}#spisok{font-weight:600;font-size:19px}
+@media(max-width:700px){.top>div{grid-template-columns:1fr}.g{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px}h3{font-size:18px}article p,q{font-size:15px}button{padding:0 14px;font-size:15px}}
+</style></head><body>
+<section class="top"><div><div><h1>Чем усилить концовку и ролик</h1><p>Советую концовку «А или Б»: зритель выбирает сторону и пишет одну букву, это проще всего. Главный новый факт: короля Ричарда подстрелил человек, который прикрывался сковородкой.</p><p>Нажимай «Беру» под тем, что нравится. Внизу соберётся список, его можно скопировать и прислать мне.</p></div><video src="k_ab.mp4" muted loop playsinline autoplay></video></div></section>
+<section class="graf"><h2>Концовки</h2><p>Под каждой есть готовая фраза для голоса. Длина 3–4 секунды.</p><div class="g" data-l="k"></div></section>
+<section class="fakt"><h2>Факты, которых ещё нет в ролике</h2><p>Все пересказаны по статьям о замке и его осаде. Перед озвучкой сверю формулировки ещё раз.</p><div class="g" data-l="f"></div></section>
+<section class="graf"><h2>Фишки в графике</h2><p>Эти приёмы ложатся на уже готовые сцены, голос переписывать не нужно.</p><div class="g" data-l="g"></div></section>
+<section class="kadr"><h2>Кадры в запасе</h2><p>Уже скачаны и в ролике не использованы. Кадры аниме без свободной лицензии, архивные фото можно ставить с указанием автора.</p><div class="g" data-l="z"></div></section>
+<section class="lyudi"><h2>Модели людей получше</h2><p>Все можно брать бесплатно с указанием автора. Чтобы они работали руками, каждую нужно подготовить и проверить на пробном кадре.</p><div class="g" data-l="p"></div></section>
+<section id="itog"><h2>Твой выбор</h2><p id="spisok">Пока ничего не отмечено.</p><button id="kop" type="button">Скопировать список</button></section>
+<script>{
+const D={k:[
+['k_ab','А или Б','А ты бы где спрятался? А: в замке. Б: за стеной Мария. Пиши букву!','Совпадает с нынешним финалом, меняется одна фраза. Мой выбор.'],
+['k_tizer','Сковородка, часть вторая','А Ричарда убил человек со сковородкой вместо щита. Как? Подпишись, расскажу.','Лучше всего ведёт к подписке, но вторую часть придётся сделать.'],
+['k_vybor','Что строим следующим','Какую крепость построить следующей? Первый, второй, третий: пиши цифру.','Зрители сами выбирают тему нового ролика.'],
+['k_spor','Спор на минуты','Сколько минут этот замок продержится против Колоссального? Пиши своё число.','Каждый ответ разный, люди начинают спорить.'],
+['k_petlya','Петля','Три стены не спасли от людей. А если бы сюда пришла… Атака титанов!','Конец переходит в начало, ролик смотрят по второму кругу. '],
+['k_layk','Один лайк, один камень','Один лайк, один камень. Соберём десять тысяч и построим новую крепость.','Весело, но цифру потом надо будет сдержать.']],
+f:[
+['skovoroda','Сковородка вместо щита','Ричарда подстрелил арбалетчик. Вместо щита у него была сковородка!','Встаёт на слова «через год он погиб».'],
+['otryad','Отряд из пяти','В окно залезли пятеро. Прямо как отряд Леви!','Хроника сохранила имена: Богис, Эсташ, Манассе, Ори, Гравье.'],
+['blef','Шумели как армия','Их было пятеро, а шумели они как целая армия. И защитники отступили!','Объясняет, почему вторая стена пала так легко.'],
+['dochka','Годовалая дочь','Через год Ричард хвастался: какая красивая у меня годовалая дочь! Это он про крепость.','Живая замена или добавка к фразе про масло.'],
+['kolco','Четвёртая стена','А потом враг сам окружил замок: рвом и четырнадцатью башнями.','Поворот: теперь за стеной заперты сами защитники.'],
+['srok','В пять раз быстрее','Такой замок строят лет десять. Ричард управился за два года!','Встаёт на слова «голая скала и два года».']],
+g:[
+['rentgen','Рентген стены','','Лупа ездит по кладке: внутри то титан, то битый камень. Для сцены «такой бутерброд».'],
+['tseichas','Тогда и сейчас','','Шторка между фото 1900 года и нашей 3D-крепостью. Для начала или финала.'],
+['hud','Счётчик стройки','','Сверху растёт «Построено 44%», как в игре. Держит до конца стройки.'],
+['boss','Полоски жизни стен','','Вместо щитов: удар титана, и жизнь Марии падает до нуля.']],
+z:[['z1','Колоссальный над городом','','Аниме'],['z2','Титаны из стен','','Аниме'],['z3','Лицо Колоссального','','Аниме'],['z4','Шеренга титанов','','Аниме'],['z5','Отряд у стены','','Аниме'],['z6','Леви в полёте','','Аниме. Лицо видно лучше, чем на нынешнем кадре.'],['z7','Развалины Гайара','','Фото Адриана Гибсона, CC BY 4.0'],['z8','Пещеры под рвом','','Фото Адриана Гибсона, CC BY 4.0'],['z9','Замок с дрона','','Современное фото'],['z10','Гравюра 1829 года','','Вид на башню и Сену']],
+p:[['p1','Мастер в кожаном жилете','','Leonardo Carvalho. Лицо и одежда заметно лучше наших рабочих, есть скелет. Начал бы с него.'],['p2','Горожанин в капюшоне','','Lukas Hahn 3D. Красно-белая накидка, подойдёт для жителей и гонца.'],['p3','Король в мантии','','Serg.Morgun. Сказочный, под шутливую сцену.'],['p4','Хомяк','','Doghost. Можно посадить в наше колесо рядом с людьми, если живое видео не понравится.']]};
+const sel=new Map(),out=document.getElementById('spisok');
+let old=[];try{old=JSON.parse(localStorage.gaillardIdei||'[]')}catch(e){}
+const show=()=>{out.textContent=sel.size?[...sel.values()].join(', '):'Пока ничего не отмечено.';try{localStorage.gaillardIdei=JSON.stringify([...sel.keys()])}catch(e){}};
+const flip=(b,id,n)=>{const on=!sel.has(id);on?sel.set(id,n):sel.delete(id);b.setAttribute('aria-pressed',on);b.textContent=on?'Выбрано':'Беру';show()};
+document.querySelectorAll('[data-l]').forEach(g=>{const l=g.dataset.l;g.innerHTML=D[l].map(([id,n,say,why])=>`<article>${'zp'.includes(l)?`<img src="${id}.jpg" alt="${n}" loading="lazy">`:`<video src="${id}.mp4" muted loop playsinline preload="metadata" aria-label="${n}"></video>`}<h3>${n}</h3>${say?`<q>${say}</q>`:''}<${say?'small':'p'}>${why}</${say?'small':'p'}><button type="button" id="b-${id}" aria-pressed="false">Беру</button></article>`).join('');
+D[l].forEach(([id,n])=>{const b=document.getElementById('b-'+id);b.onclick=()=>flip(b,id,n);if(old.includes(id))flip(b,id,n)})});
+const io=new IntersectionObserver(E=>E.forEach(e=>e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.25});
+document.querySelectorAll('video').forEach(v=>{io.observe(v);v.addEventListener('click',()=>v.paused?v.play().catch(()=>{}):v.pause())});
+const kop=document.getElementById('kop');kop.onclick=()=>navigator.clipboard.writeText('Беру: '+out.textContent).then(()=>kop.textContent='Скопировано',()=>kop.textContent='Выдели текст выше вручную');
+}</script></body></html>

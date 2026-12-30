@@ -1,0 +1,9 @@
+// node idei.js <папки кадров> <выход> list | vid <имена…>
+const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), { spawn } = require('child_process');
+const ls = d => fs.existsSync(d) ? fs.readdirSync(d).filter(f => /\.(png|jpg)$/.test(f)).sort().map(f => 'file://' + path.join(d, f)) : [];
+(async () => { const [R, out, mode, ...N] = process.argv.slice(2), b = await chromium.launch({ args: ['--allow-file-access-from-files'] }), p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: .375 }); p.on('pageerror', e => console.log('ОШИБКА', e.message)); await p.goto('file://' + path.resolve(__dirname, '../ui/idei.html'));
+  const Q = {}; for (const k of ['w1', 'w4', 'q1', 'd1', 'b2', 'g1', 'b3', 'h1', 'm2']) for (const r of R.split(',')) for (const n of ['o_' + k, k]) if (!Q[k] || !Q[k].length) Q[k] = ls(path.join(r, n));
+  await p.evaluate(Q => { window.CFG3 = { kadr: (k, f) => Q[k][Math.min(Q[k].length - 1, Math.round(f * (Q[k].length - 1)))], maska: () => null } }, Q); const A = N.length ? N : await p.evaluate(() => Object.keys(MOCK));
+  for (const k of A) { if (mode == 'list') { await p.evaluate(([k, t]) => window.mock(k, t), [k, 2.4]).catch(e => console.log(k, e.message.slice(0, 200))); await p.screenshot({ path: `${out}/${k}.jpg`, type: 'jpeg', quality: 88 }); continue }
+    const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', '24', '-i', '-', '-vf', 'scale=404:720', '-c:v', 'libx264', '-crf', '27', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', `${out}/${k}.mp4`], { stdio: ['pipe', 'inherit', 'inherit'] }); for (let i = 0; i < 84; i++) { await p.evaluate(([k, t]) => window.mock(k, t), [k, i / 24]); ff.stdin.write(await p.screenshot({ type: 'jpeg', quality: 92 })) } ff.stdin.end(); await new Promise(r => ff.on('close', r)) }
+  await b.close() })();
