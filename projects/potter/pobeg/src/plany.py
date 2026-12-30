@@ -7,12 +7,12 @@ def korabl(ogni=True):                                                          
 def sidit(x, y, z, rz, k=1., tint=0, kind='robe', **p): return Man(kind, x, y, z, rz, tint, k, **{**dict(hip=(1.45, 1.45), knee=(1.4, 1.4), sh=(.5, .5), el=(.8, .8), dz=-.42), **p})
 @shot
 def h1():                                                                          # ночь, шторм, корабль летит на скалу
-    bl = grom(.13); tick, vys, lodka, S_ = ostrov(.95, 5, dom=False); g, e = korabl()
+    bl = grom(.085, e=1.0); tick, vys, lodka, S_ = ostrov(.95, 5, dom=False); g, e = korabl()
     def step(t): x = 64 - 22 * t; cam((94 - 14 * t, -66, 7 + 2 * t), (26, -8, 12), 24); tick(6 + 4 * t); lodka(g, x, -18, -pi / 2, 50, .7, -4.5); bl(MOLN(t, ((.18, 1), (.24, .6), (.72, .8))))
     return step, .55
 @shot
 def t4():                                                                          # удар о скалу
-    bl = grom(.13); tick, vys, lodka, S_ = ostrov(.95, 5, dom=False); g, e = korabl(); b1 = Bryzgi((27, -13, 0), 11, 17, 15000, 4, 44, vx=2, vy=-2)
+    bl = grom(.085, e=1.0); tick, vys, lodka, S_ = ostrov(.95, 5, dom=False); g, e = korabl(); b1 = Bryzgi((27, -13, 0), 11, 17, 15000, 4, 44, vx=2, vy=-2)
     def step(t): u = ss(t, 0, .30); x = 62 - 9 * u; cam((8 + 3 * t, -52, 8), (38, -12, 13), 24, roll=.03 * math.sin(40 * t) * math.exp(-max(t - .3, 0) * 9) * (t > .3)); tick(20 + 4 * t); lodka(g, x, -13, -pi / 2, 50, .5, -4.5); g.rotation_euler.y += .20 * ss(t, .30, .8); g.rotation_euler.x -= .07 * ss(t, .28, .42); b1.at((t - .28) / .8); bl(MOLN(t, ((.29, 1.1), (.36, .5))))
     return step, .6
 @shot
@@ -44,7 +44,7 @@ def m7():                                                                       
     return step, .3
 @shot
 def m3():                                                                          # шторм: волна бьёт в крышу
-    bl = grom(.13); tick, vys, lodka, S_ = ostrov(1., okna=5, ogon=.8); b1 = Bryzgi((-8, -13, 1), 13, 21, 16000, 1, 60, vx=1, vy=5); b2 = Bryzgi((10, -12, 0), 9, 11, 8000, 2, 26, vy=3)
+    bl = grom(.075, e=.8); tick, vys, lodka, S_ = ostrov(1., okna=5, ogon=.8); b1 = Bryzgi((-8, -13, 1), 13, 21, 16000, 1, 60, vx=1, vy=5); b2 = Bryzgi((10, -12, 0), 9, 11, 8000, 2, 26, vy=3)
     def step(t): cam(polar(-1.75 + .10 * t, 50 - 4 * t, 5), (-4, 0, 12), 26); tick(10 + 4 * t); b1.at((t - .12) / .8); b2.at((t + .25) / .7); bl(MOLN(t, ((.30, 1), (.36, .6))))
     return step, .55
 @shot
@@ -120,7 +120,7 @@ def w4():                                                                       
 def _kru(): m = mm('kru', lambda: _mat('kru', .35, (.45, .42, .38), .8)[0]); e = link(bpy.data.objects.new('kr', None)); rod((0, 0, -.02), (0, 0, .13), .05, m, e); return e
 @shot
 def w5():                                                                          # угли на лопате несут через дорогу ночью
-    globals()['HZ'] = (.02, .025, .04); sky('qwantani_night_puresky', .22, 90, 6, (.7, .85, 1.25)); sun(-150, 30, .35, (.55, .70, 1), .02); bolota(); traktir(3, 13); m = Man('robe', 0, 0, 0, 0, 3, sh=(1.0, .8), el=(.55, .8)); g = link(bpy.data.objects.new('g', None)); L = model('lopata', 1.35, 0, 0, 0, 0, -1.35); L.parent = g; R = random.Random(3); ug = emi('ugl0', (1, .22, .03), 9); uk = _mat('ugk', .9, (.03, .02, .02))[0]; MT['u0'], MT['u1'] = ug, uk
+    globals()['HZ'] = (.02, .025, .04); sky('qwantani_night_puresky', .22, 90, 6, (.7, .85, 1.25)); sun(-150, 30, .35, (.55, .70, 1), .02); bolota(); traktir(3, 13); m = Man('robe', 0, 0, 0, 0, 3, sh=(1.0, .8), el=(.55, .8)); g = link(bpy.data.objects.new('g', None)); L = model('lopata', 1.35, 0, 0, 0, 0, -1.40); L.parent = g; L.location = (0, -1.08, -.05); R = random.Random(3); ug = emi('ugl0', (1, .22, .03), 9); uk = _mat('ugk', .9, (.03, .02, .02))[0]; MT['u0'], MT['u1'] = ug, uk
     for i in range(120): a, q = R.uniform(0, 6.3), R.uniform(0, 1) ** .5; o = ball_((math.cos(a) * q * .13, -.95 + math.sin(a) * q * .15, .06 + .09 * (1 - q) + R.uniform(0, .02)), (R.uniform(.010, .021),) * 3, 'u0' if i % 3 else 'u1'); o.parent = g
     lm = lamp((0, -.95, .32), 26, (1, .36, .08), .08); lm.parent = g; IS = [ball_((0, 0, -50), (.006,) * 3, 'u0') for _ in range(40)]; Q = [(R.uniform(-.14, .14), R.uniform(-.15, .15), R.random(), R.uniform(.3, .8)) for _ in IS]
     def step(t):
@@ -143,11 +143,11 @@ def k3():                                                                       
     return step, .85
 @shot
 def m1():                                                                          # инструменты сами меняют место
-    globals()['HZ'] = (.05, .06, .08); sky('mud_road_puresky', .34, 40, 5, (.75, .92, 1.1)); sun(-60, 38, 1.8, (.65, .8, 1), .08); tick, vys, lodka, S_ = ostrov(.4, 6); [vid(q, False) for nm, q in S_ if nm != 'terr' and nm not in ('dom0', 'dom1', 'bash0', 'bash1', 'bash2')]; g = brig([('sto', -8.2, -5.0, H0 + .1, .9), ('sto', -1.6, -5.1, H0 + .1, -.9), ('sto', -.2, -4.5, H0 + .1, -1.2)], 3); A_ = [(pick(), -5.2, 0.), (model('lopata', 1.3, 0, 0, 0), -4.2, .9), (molot(), -6.2, 2.), (pick(), -3.3, 3.)]
-    lm = prop('Lantern_01', -7.1, -5.3, .45, 0, z=H0 + .1); lamp((-7.1, -5.4, H0 + .6), 60, (1, .6, .25), .1)
+    globals()['HZ'] = (.05, .06, .08); sky('mud_road_puresky', .34, 40, 5, (.75, .92, 1.1)); sun(-60, 38, 1.8, (.65, .8, 1), .08); tick, vys, lodka, S_ = ostrov(.4, 6); [vid(q, False) for nm, q in S_ if nm != 'terr' and nm not in ('dom0', 'dom1', 'bash0', 'bash1', 'bash2')]; g = brig([('sto', -2.6, -5.3, H0 + .1, -1.5), ('sto', -1.9, -4.3, H0 + .1, -1.7), ('sto', -.7, -4.9, H0 + .1, -1.5)], 3); A_ = [(pick(), -8.2, 0.), (model('lopata', 1.3, 0, 0, 0), -7.0, .9), (molot(), -9.2, 2.), (pick(), -5.6, 3.)]
+    lm = prop('Lantern_01', -6.3, -5.5, .45, 0, z=H0 + .1); lamp((-6.4, -5.4, H0 + .7), 90, (1, .6, .25), .1)
     def step(t):
-        tick(2 + 3 * t); g(t); cam((-7.0 + 1.6 * t, -14.2, H0 + 4.6), (-4.6, -4.9, H0 + 1.15), 34)
-        for i, (e, x, p) in enumerate(A_): u = ss(t, .08 + .06 * i, .5 + .06 * i); e.location = (x + 1.1 * ss(t, .5, .95) * (-1) ** i, -5.2 + .1 * i, H0 + .35 + u * (1.0 + .35 * math.sin(p + 5 * t))); e.rotation_euler = (.5 * math.sin(p + 3 * t) * u, 1.2 * (1 - u) + .4 * math.sin(p + 4 * t), p + 2.2 * t * u)
+        tick(2 + 3 * t); g(t); cam((-12.4 + .6 * t, -5.0, H0 + 1.75), (-3, -4.75, H0 + 1.3), 24)
+        for i, (e, x, p) in enumerate(A_): u = ss(t, .08 + .06 * i, .5 + .06 * i); e.location = (x + 1.1 * ss(t, .5, .95) * (-1) ** i, -5.15 + .3 * i, H0 + .35 + u * (1.0 + .35 * math.sin(p + 5 * t))); e.rotation_euler = (.5 * math.sin(p + 3 * t) * u, 1.2 * (1 - u) + .4 * math.sin(p + 4 * t), p + 2.2 * t * u)
     return step, .75
 @shot
 def m2():                                                                          # стройка маяка слой за слоем
@@ -164,24 +164,24 @@ def g1():                                                                       
     day(.75, -75, 40); ROVNO[0] = 1; mayak(); m = skmat(); MT['sk'] = m; zc = lambda x: -.6 + 1.1 * math.sin(x * .16 + 1) + .5 * math.sin(x * .5); hc = lambda x: 1.0 + .55 * math.sin(x * .33) + 1.0 * math.exp(-((x + 6) / 5) ** 2) * 1.6; X = np.arange(-34, 32.1, .3); top = [max(skh(x, 0), -7.5) for x in X]; V, F = [], []
     def lenta(P, Q, mt, nm):
         n = len(P); V = [p for p in P] + [q for q in Q]; return mesh(nm, V, [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)], mt, False)
-    kr = skmat(); kr.name = 'srez'; rp = next(n for n in kr.node_tree.nodes if n.type == 'VALTORGB'); [setattr(e, 'color', (1.25, 1.02, .82, 1)) for e in rp.color_ramp.elements]; rr = [n for n in kr.node_tree.nodes if n.type == 'MAP_RANGE']; [n.inputs[3].__setattr__('default_value', .9) for n in rr[-1:]]; K = 14
+    kr = skmat(); kr.name = 'srez'; rp = next(n for n in kr.node_tree.nodes if n.type == 'VALTORGB'); [setattr(e, 'color', (1.0, .92, .82, 1)) for e in rp.color_ramp.elements]; rr = [n for n in kr.node_tree.nodes if n.type == 'MAP_RANGE']; [n.inputs[3].__setattr__('default_value', .9) for n in rr[-1:]]; K = 14
     for a in range(K):
         f = lambda x, tp, q: (zc(x) + hc(x)) + (tp - zc(x) - hc(x)) * q
         lenta([(x, 0, f(x, tp, a / K)) for x, tp in zip(X, top) if tp > zc(x) + hc(x) + .1], [(x, 0, f(x, tp, (a + 1) / K)) for x, tp in zip(X, top) if tp > zc(x) + hc(x) + .1], kr, 'sr')
     lenta([(x, 0, -40) for x in X], [(x, 0, min(zc(x) - hc(x), max(skh(x, 0), -8.9))) for x in X], kr, 'sr'); lenta([(x, 0, zc(x) + hc(x)) for x in X[8:-8]], [(x, 6, zc(x) + hc(x) * .7) for x in X[8:-8]], kr, 'pt'); lenta([(x, 0, zc(x) - hc(x)) for x in X[8:-8]], [(x, 6, zc(x) - hc(x) * .7) for x in X[8:-8]], kr, 'pl'); tm = _mat('tmn', .9, (.006, .008, .01))[0]; lenta([(x, 6, zc(x) - 3) for x in X[8:-8]], [(x, 6, zc(x) + 3) for x in X[8:-8]], tm, 'zd')
     Y = np.arange(0, 19, .42); XX = np.arange(-38, 36, .42); n = len(XX); mesh('sk', [(x, y, skh(x, y)) for y in Y for x in XX], [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(len(Y) - 1) for i in range(n - 1)], m, True)
-    vd = _mat('vd', .12, (.02, .16, .22))[0]; pn = _mat('pn', .6, (.85, .92, .95))[0]; mesh('mor', [(-600, 1, 0), (600, 1, 0), (600, 900, 0), (-600, 900, 0)], [(0, 1, 2, 3)], vd, False); [mesh('mf', [(a, .5, -40), (b_, .5, -40), (b_, .5, 0), (a, .5, 0)], [(0, 1, 2, 3)], vd, False) for a, b_ in ((-90, -29), (27, 90))]; W = Re(); br = Bryzgi((-30, .2, 0), 6, 9, 5000, 6, 14, vx=5); br2 = Bryzgi((27, .2, 0), 5, 10, 5000, 7, 14, vx=3)
+    vd = _mat('vd', .12, (.008, .07, .11))[0]; pn = _mat('pn', .6, (.85, .92, .95))[0]; mesh('mor', [(-600, 1, 0), (600, 1, 0), (600, 900, 0), (-600, 900, 0)], [(0, 1, 2, 3)], vd, False); [mesh('mf', [(a, .5, -40), (b_, .5, -40), (b_, .5, 0), (a, .5, 0)], [(0, 1, 2, 3)], vd, False) for a, b_ in ((-90, -29), (27, 90))]; W = Re(); br = Bryzgi((-30, .2, 0), 6, 9, 5000, 6, 14, vx=5); br2 = Bryzgi((27, .2, 0), 5, 10, 5000, 7, 14, vx=3)
     def voln(t):
         fr = -30 + 62 * ss(t, .12, .62); P = [(x, .12, zc(x) - hc(x) + .02) for x in X[8:-8] if x < fr]
         if len(P) > 2: lenta(P, [(x, .12, zc(x) - hc(x) + 2 * hc(x) * min(.96, .55 + .5 * math.exp(-((x - fr) / 4) ** 2) + .08 * math.sin(x * 1.3 - t * 30))) for x, _, _ in P], vd, 'vv'); lenta([(x, .10, zc(x) - hc(x) + 2 * hc(x) * min(.99, .55 + .5 * math.exp(-((x - fr) / 4) ** 2) + .08 * math.sin(x * 1.3 - t * 30))) for x, _, _ in P], [(x, .10, zc(x) - hc(x) + 2 * hc(x) * min(.93, .47 + .4 * math.exp(-((x - fr) / 4) ** 2) + .08 * math.sin(x * 1.3 - t * 30))) for x, _, _ in P], pn, 'pp')
-    def step(t): W(lambda: voln(t)); br.at((t - .02) / .5); br2.at((t - .58) / .5); cam((-4 + 3 * t, -64, 7), (-2, 0, 5.5), 25)
+    def step(t): W(lambda: voln(t)); br.at((t - .02) / .5); br2.at((t - .58) / .5); x = -17 + 24 * ss(t, .05, .8); cam((x + 3, -40, 5), (x, 0, 3.6), 25)
     return step, .3
 @shot
 def g2():                                                                          # полночь, молния, стук в дверь
-    globals()['HZ'] = (.01, .012, .02); sky(NEBO, .05, 60, 6, (.6, .8, 1.1)); MT['stn'] = mm('stv', lambda: img('stv', 'white_plaster_rough_01', .5, (1.0, .95, .86), .12, bump=.6)); MT['pol'] = img('pol', 'dark_wooden_planks', .5, (.8, .65, .5), bump=.5); b = MB2(); [b.box('stn', p, s) for p, s in (((-2.0, .2, 1.6), (2.9, .5, 3.4)), ((2.0, .2, 1.6), (2.9, .5, 3.4)), ((0, .2, 2.75), (1.2, .5, 1.3)))]; b.box('pol', (0, -3, -.05), (8, 7, .1)); [b.box('brus', p, s) for p, s in (((-.62, -.1, 1.05), (.16, .2, 2.2)), ((.62, -.1, 1.05), (.16, .2, 2.2)), ((0, -.1, 2.18), (1.5, .22, .18)))]; b.done('st'); MT['dr'] = img('dr', 'dark_wood', .9, (.95, .70, .50), obj=True, bump=.6); MT['zh_'] = _mat('zh_', .5, (.05, .05, .055), .8)[0]; b = MB2(); [b.box('dr', (-.44 + .22 * i, 0, 1.04), (.212, .07, 2.06)) for i in range(5)]; [b.box('zh_', (0, -.045, h), (1.06, .02, .09)) for h in (.35, 1.05, 1.75)]; [b.box('zh_', (-.42 + .21 * i, -.06, h), (.03, .02, .03)) for h in (.35, 1.05, 1.75) for i in range(5)]; b.box('zh_', (.38, -.07, 1.22), (.05, .06, .22)); d = link(bpy.data.objects.new('d', None)); [setattr(o, 'parent', d) for o in b.done('dv')]; z = lamp((0, 2.2, 1.6), 0, (.6, .75, 1), .15); prop('wine_barrel_01', 1.45, -.7, .95, .3, z=0); prop('wooden_stool_01', -1.5, -.8, .5, .5, z=0); prop('Lantern_01', -1.5, -.8, .40, 0, z=.5); lm = lamp((-1.4, -1.25, .95), 80, (1, .55, .2), .1); s = sun(12, 25, 0, (.6, .75, 1), .03)
+    globals()['HZ'] = (.01, .012, .02); sky(NEBO, .05, 60, 6, (.6, .8, 1.1)); MT['stn'] = mm('stv', lambda: img('stv', 'white_plaster_rough_01', .5, (1.0, .95, .86), .12, bump=.6)); MT['pol'] = img('pol', 'dark_wooden_planks', .5, (.8, .65, .5), bump=.5); b = MB2(); [b.box('stn', p, s) for p, s in (((-2.0, .2, 2.6), (2.9, .5, 5.4)), ((2.0, .2, 2.6), (2.9, .5, 5.4)), ((0, .2, 3.7), (1.12, .5, 3.2)))]; b.box('pol', (0, -3, -.05), (8, 7, .1)); [b.box('brus', p, s) for p, s in (((-.62, -.1, 1.05), (.16, .2, 2.2)), ((.62, -.1, 1.05), (.16, .2, 2.2)), ((0, -.1, 2.18), (1.5, .22, .18)))]; b.done('st'); MT['dr'] = img('dr', 'dark_wood', .9, (.95, .70, .50), obj=True, bump=.6); MT['zh_'] = _mat('zh_', .5, (.05, .05, .055), .8)[0]; b = MB2(); [b.box('dr', (-.44 + .22 * i, 0, 1.04), (.212, .07, 2.06)) for i in range(5)]; [b.box('zh_', (0, -.045, h), (1.06, .02, .09)) for h in (.35, 1.05, 1.75)]; [b.box('zh_', (-.42 + .21 * i, -.06, h), (.03, .02, .03)) for h in (.35, 1.05, 1.75) for i in range(5)]; b.box('zh_', (.38, -.07, 1.22), (.05, .06, .22)); d = link(bpy.data.objects.new('d', None)); [setattr(o, 'parent', d) for o in b.done('dv')]; z = lamp((0, 2.2, 1.6), 0, (.6, .75, 1), .15); prop('wine_barrel_01', 1.45, -.7, .95, .3, z=0); prop('wooden_stool_01', -1.5, -.8, .5, .5, z=0); prop('Lantern_01', -1.5, -.8, .40, 0, z=.5); lm = lamp((-1.4, -1.25, .95), 80, (1, .55, .2), .1); s = sun(12, 25, 0, (.6, .75, 1), .03)
     U = (.22, .60); P = [voda_puff() for _ in range(10)]; R = random.Random(1); Q = [(R.uniform(-.6, .6), R.uniform(.1, 2.1), R.uniform(.12, .3)) for _ in P]
     def step(t):
         k = max([0] + [math.exp(-(t - u) * 16) * (t >= u) for u in U]); d.rotation_euler.z = d.rotation_euler.z * 0 + .035 * k * math.sin(t * 220); d.location.y = -.05 * k; z.data.energy = 900 * MOLN(t, ((.06, 1), (.10, .5), (.80, 1.))); lm.data.energy = 80 + 9 * math.sin(t * 45) - 30 * k
         for o, (x, h, r) in zip(P, Q): a = max([0] + [math.exp(-(t - u) * 5) * (t >= u) for u in U]); o.location = (x, -.25 - .5 * (1 - a), h - .3 * (1 - a)); o.scale = (r * (1.7 - a),) * 3; o.rotation_euler = CAM[0].rotation_euler if CAM[0] else (0, 0, 0); o.color = (1, 1, 1, .22 * a)
-        cam((.35, -4.8 + .9 * t, 1.45), (0, 0, 1.2), 26, roll=.012 * k * math.sin(t * 150))
+        cam((.35, -4.6 + .9 * t, 1.45), (0, 0, 1.35), 33, roll=.012 * k * math.sin(t * 150))
     return step, .9

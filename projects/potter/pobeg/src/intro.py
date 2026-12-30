@@ -58,7 +58,7 @@ def kinomir(prm, pl, R, wd):                                                    
 def _mk():
     t = open(_ga + '/shots3.py').read(); t = t[t.index('@shot\ndef mk():'):]; j = t.find('\n@shot', 10); t = t[:j] if j > 0 else t
     def z(a, b, n=1): nonlocal t; assert t.count(a) >= 1, a[:60]; t = t.replace(a, b, n)
-    z("shir = {'С': .74,", "MT['lmk'] = emi('lmk', (1, .74, .34), 4.2); shir = {'Э': .72, 'Е': .64, 'К': .74, ' ': .30, 'Ы': .92, 'Л': .82, 'Б': .72, 'С': .74,"); z("'О': .86,", "'О': .80,")
+    z("shir = {'С': .74,", "MT['lmk'] = emi('lmk', (1, .74, .34), 4.2); shir = {'Й': .80, 'Т': .70, 'Р': .70, 'И': .80, 'Э': .72, 'Е': .64, 'К': .74, ' ': .30, 'Ы': .92, 'Л': .82, 'Б': .72, 'С': .74,"); z("'О': .86,", "'О': .80,")
     z("(ch, m, x, z, wx, h, t0, vid):\n", "(ch, m, x, z, wx, h, t0, vid):\n        cc = {'r': (.55, .018, .012), 'n': (.012, .05, .20), 't': (.85, .22, .008)}[m[1]]\n")
     z("me.materials.append(MA[m])", "me.materials.append(pl('bk' + m[1], cc, .32)); [setattr(f, 'use_smooth', False) for f in me.polygons]"); z("BU.append((o, x, z, t0, vid, R.uniform(-1, 1))); return o", "BU.append((o, x, z, t0, vid, R.uniform(-1, 1))); lampy_(ch, F_, wx, h, x, z, o, t0); return o")
     z("def ryad(s, z, mats, t0, vid):\n        W_ = [shir[c] for c in s]", "def ryad(s, z, mats, t0, vid):\n        ZH = .82 if vid == 'v' else 1.0; W_ = [shir[c] * (.84 if c == 'О' and vid == 'z' else 1) for c in s]")
