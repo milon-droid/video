@@ -26,3 +26,4 @@
 ## Подпись v2 (дополнение к авторам)
 Модели CC BY 4.0: David_Holiday, mk2design, denniswoo1993, Peter_D, Lexyc16, Max, fauziskecthfab (машины), Šimon Ustal (чашка), verena stabel (лошадь). Sounds: Oculus Audio Pack by Meta (CC BY 4.0).
 - Готово 29.12: `render/bashnya-v2.mp4` (720p, 1:57, −14,2 LUFS), отправлено, ждёт отзыва.
+- v3 (30.12): концовка одной историей (апашка → копия → 365 фур зря → юрта взамен → «Что украсть следующим»), 1:59. Авторы ещё: mysteriouspeter (Биг-Бен), evelinavlc (Пиза), 09williamsad (Колизей), CC BY 4.0.
