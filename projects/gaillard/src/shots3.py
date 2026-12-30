@@ -113,6 +113,27 @@ exec(_p('@shot\ndef k1()', '    lamp((cx, y0 - 3.5, 2.0)').replace('def k1', 'de
     return step, .45
 ''')
 @shot
+def it():                                                                          # интро формата: каменные буквы «ПОСТРОИМ ЗАНОВО» падают на стройку (2,8 с)
+    from mathutils import Matrix
+    day(az=-118, el=40); lug(5, 3600, 420, stuff=False); flat(); R = random.Random(4); F_ = bpy.data.fonts.load('/usr/share/fonts/opentype/inter/InterDisplay-Black.otf'); T_ = 2.8
+    sv = img('bukv', 'large_sandstone_blocks_01', .45, (2.5, 2.3, 1.9), .12, obj=True); zl = img('bukz', 'large_sandstone_blocks_01', .45, (2.9, 1.55, .22), .12, obj=True); BU = []
+    def ryad(slovo, z, m, t0, dt, shir, h):
+        L = []; x = 0
+        for ch in slovo:
+            cu = bpy.data.curves.new('b', 'FONT'); cu.body = ch; cu.font = F_; cu.size = 1; cu.extrude = .24; cu.bevel_depth = .018; cu.bevel_resolution = 2; o = link(bpy.data.objects.new('b', cu)); bpy.context.view_layer.update(); bb_ = [Vector(c) for c in o.bound_box]; a, b = min(c.x for c in bb_), max(c.x for c in bb_); lo, hi = min(c.y for c in bb_), max(c.y for c in bb_)
+            me = bpy.data.meshes.new_from_object(o); bpy.data.objects.remove(o); me.transform(Matrix.Translation((-(a + b) / 2, -lo, 0))); me.transform(Matrix.Rotation(pi / 2, 4, 'X')); o = link(bpy.data.objects.new('b', me)); me.materials.clear(); me.materials.append(m); L.append((o, x + (b - a) / 2, hi - lo)); x += b - a + .11
+        k = shir / (x - .11)
+        for i, (o, c, hh) in enumerate(L): o.scale = (k, 1.25, h / hh); BU.append((o, (c - (x - .11) / 2) * k, z, t0 + i * dt, R.uniform(-.05, .05)))
+    ryad('ЗАНОВО', .1, zl, .22, .075, 6.9, 2.55); ryad('ПОСТРОИМ', 2.72, sv, .80, .07, 7.3, 2.25); CH = [(j, stone_((0, 0, -9), (.10 + .10 * R.random(),) * 3, R.random() * 6), R.uniform(-2.2, 2.2), R.uniform(-3.2, -.8), R.uniform(1.8, 4.2)) for j in range(len(BU)) for _ in range(5)]
+    E = [Man('robe', x, y, .1, a, i) for i, (x, y, a) in enumerate(((-2.55, -4.6, 1.1), (2.35, -4.2, 2.1)  , (4.6, 1.5, 2.6)))]; [m.hold(molot(), 1) for m in E]; tops(-15, 46, 10); tops(13, 58, 13); prop('wooden_bucket_01', -1.2, -5.0, .42, .3); prop('wine_barrel_01', 2.9, -5.4, .95, 0); [stone_((R.uniform(-3, 3), R.uniform(-8.6, -5.4), .2), (.3 + .35 * R.random(), .3 + .2 * R.random(), .3), R.random() * 6) for _ in range(16)]
+    def step(t):
+        T = t * T_
+        for j, (o, x, z, a, r) in enumerate(BU): u = min(max((T - a + .30) / .30, 0), 1); d = max(T - a, 0); o.location = (x, 0, z + 8.5 * (1 - u * u) + .10 * abs(math.sin(d * 16)) * math.exp(-d * 11) * (u >= 1)); o.rotation_euler = (0, r * (1 - u) * 5 + r * .9 * math.exp(-d * 9) * math.cos(d * 30) * (u >= 1), r * .5)
+        for j, o, vx, vy, vz in CH: d = T - BU[j][3]; o.location = (BU[j][1] + vx * d, -.3 + vy * d, max(BU[j][2] + .1 + vz * d - 4.9 * d * d, .16)) if d > 0 else (0, 0, -9)
+        for i, m in enumerate(E): m.pose(**karp(T * 1.25 + i * .37))
+        q = math.exp(-max(T - 1.30, 0) * 7) * .05 * (T > .2); cam(add(mix((.9, -13.4, 1.05), (-.35, -12.2, 1.35), ss(t)), (q * math.sin(T * 60), 0, q * math.cos(T * 71))), (0, 0, 2.55), 28)
+    return step, .45
+@shot
 def b4():                                                                          # цепочка людей с вёдрами и корзинами наверх по настилу
     day(az=-60); lug(6); flat(); S_ = sandwich(10); lay(S_, 99); [setattr(o, 'location', (o.location.x + 4.2, o.location.y + 3, o.location.z)) for _, o in S_]; P = [(-7.0, -3.4, .1), (-1.6, -.8, .1), (1.7, 3.0, 1.5), (1.9, 15.5, 5.6)]; L_ = [math.dist(a, b) for a, b in zip(P, P[1:])]; ZW = sum(L_); wd = img('wd', 'medieval_wood', .5, (.95, .80, .62), .2, obj=True)
     def at(d):

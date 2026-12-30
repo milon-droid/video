@@ -1,7 +1,7 @@
 """Темп каждой реплики: ровно TS знаков в секунду (≈ «быстрее в 1,2» от v5, выбор автора), atempo 1,0–1,32. python3 tempo6.py → «реплика темп»"""
 import os, subprocess, sys
 from lines import L
-H = os.path.dirname(os.path.abspath(__file__)) + '/../assets/vo/v6/'; TS = float(os.environ.get('TS', 15.8))
+H = os.path.dirname(os.path.abspath(__file__)) + '/../assets/vo/v7/'; TS = float(os.environ.get('TS', 15.8))
 for i, s, _ in L:
     f = f'{H}{i}.wav'
     CAP = {'k2': 1.24}.get(i, 1.32)                                             # на большей скорости «хвастался» → «хватался»

@@ -1,13 +1,14 @@
 """v5: голос + 4 темы (Kevin MacLeod, CC BY 4.0) + редкие звуки к месту. python3 audio5.py → render/mix.wav"""
 import os
 H = os.path.dirname(os.path.abspath(__file__)); s_ = open(H + '/audio.py').read(); a_ = s_.index("for k, (a, b) in V.items() if False"); exec(s_[:a_].replace('timeline.json', 'timeline3.json'))
-for k in V: x = load(f'{P}/assets/vo/v6/z_{k}.wav'); put(vo, x * (.17 / lufs(x)), V[k][0])
+for k in V: x = load(f'{P}/assets/vo/v7/z_{k}.wav'); put(vo, x * (.17 / lufs(x)), V[k][0])
 R = np.random.RandomState(4); K = T['cuts']; W_ = T['W']; b_ = s_.index('def steps('); exec(s_[b_:s_.index("bed('bsb-wind-strong-outside', 0,")])
 def C(i, n): return [q for q in K if q['i'] == i][n]
 def ww(i, k, n=0): return [t for s, t in W_[i] if s.startswith(k)][n]
 # ---- места: ветер и птицы, совсем тихо
 VETER, PTICY = 'bsb-wind-strong-outside', 'oc-WINDVege_LightWindTreesBirds_LOOP_01'
 FON = {'3d:h1': (VETER, .012), '3d:d1': (VETER, .007), '3d:h2': (PTICY, .008), '3d:g0': (PTICY, .008), '3d:g1': (PTICY, .008), '3d:b0': (PTICY, .008), '3d:b1': (PTICY, .008), '3d:b2': (PTICY, .008), '3d:b3': (PTICY, .008), '3d:hm': (PTICY, .008), '3d:w1': (VETER, .010), '3d:w2': ('bsb-wind-whistle-chimney', .014)}
+FON['3d:it'] = FON['3d:h2']
 i = 0
 while i < len(K):
     j = i
@@ -20,11 +21,12 @@ ZV = []
 def z(id_, t, lev, d=.6, **k): assert d <= 1.6, id_; ZV.append((round(t, 2), id_)); sfx(id_, t, lev, d=d, **k)
 def obval(t, g=1.): z('impact-heavy-firm', t, .12 * g, .9, sp=.65); z('cinematic-thunder-big', t, .07 * g, 1.5, b=.9)
 q = C('h1', 0); z('bass-rumble-long', q['a'] + .15, .075, 1.5, b=.8); obval(C('h1', 2)['a'], .6)
-for i, n in (('h2', 2), ('m1', 0), ('m2', 0), ('m4', 0), ('b3', 2)): z('props-page-turn', C(i, n)['a'], .030, .5)
+for i, n in (('h2', 2), ('k2', 3), ('m1', 0), ('m2', 0), ('m4', 0), ('b3', 2)): z('props-page-turn', C(i, n)['a'], .030, .5)
 [z('oc-METLImpt_HammerAnvil_OS_01', C('b1', 3)['a'] + .15 + .5 * u, .013, .22, sp=1.2) for u in range(3)]
 z('impact-medium-firm', C('b2', 0)['a'] + .35, .045, .4); z('impact-medium-firm', C('b2', 2)['a'] + .5, .040, .4, sp=.9)
 z('oc-WOODFric_CreaksCreepy_OS_01', C('b3', 3)['a'] + .05, .020, .9, b=.3)                                   # колесо скрипнуло один раз
 obval(C('d1', 1)['a'], .34); hit = C('d2', 1)['a'] + .35 * (C('d2', 1)['b'] - C('d2', 1)['a']); z('impact-heavy-firm', hit, .07, .6)
+q = C('i1', 0)['a']; [z('impact-medium-firm', q + a, g, .35, sp=sp) for a, g, sp in ((.24, .040, 1.), (.50, .045, .9), (.82, .035, 1.1), (1.06, .040, 1.))]; obval(q + 1.30, .42)       # интро: буквы падают
 z('impact-deep-firm', C('k2', 3)['a'] + .1, .050, .5)
 z('oc-METLImpt_HammerAnvil_OS_01', C('w3', 3)['a'] + .3, .013, .25, sp=.8)
 obval(C('w3', 5)['a'], .65); z('zip-out-hard', C('w4', 1)['a'] + .3, .035, .5); obval(C('w5', 1)['a'], .8)
