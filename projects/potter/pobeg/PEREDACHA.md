@@ -30,3 +30,9 @@ h1 3 корабль · h2 K ks-066, s1-09 · p1 K письма (s1-01, tr1-06, s
 w5 3 угли на лопате · w6 A dpech/dudar · k1 A dkadg · k2 A u-shel · k3 3 шлюпки · k4 A u-nos, u-polov · k5 A u-buks, u-remont · t1 K dursli-krik ·
 t2 карта + A dnebo · t3 A флот · t4 3 удар · t5 3 чёрная лодка · t6 3 голая скала · m1 3 рабочие · m2 3 стройка маяка + A dfas · m3 3 волна · m4 3 луч ·
 m5 A dkrest + счётчик · m6 3 корова · m7 K ks-060 · g1 3 разрез скалы · g2 3 дверь · g3 K s1-09, ks-033 · e1 монтаж · q8 3 стройка · q7 K замок tv-04
+
+## Статус 30.12 (новый чат)
+- Отзыв автора: 3D ≈67 %, как в «Гайаре» (было 42 %) → сделано 67/28/5 (`src/timeline.py`); road-movie (`dor`), лодка сверху (`t1m`), смена эпох одной камерой (`w1b`↔`w2a`, `m7`↔`g2n`, переход `shtor`); строим и здание фильма 2001 — хижину (`hz`), остальные три здания из сериала; важны и сериал (отель, Кэджвит, маяк — этой арки в фильме нет), и фильм; отсылки Роулинг к истории — только если касаются сюжета.
+- Новые планы: `src/plany2.py`. Съёмка: `sem.sh` (2 потока, 80 % от 720, SHUM=BALANCED), ≈9 с на кадр; `--pct` считается от 720, меньше 80 не ставить.
+- Источники фактов: harrypotter.com (Cokeworth; Vernon and Petunia; episode-one-recap: «ведьмы не пересекают воду»), интервью WBUR 1999 (Hagrid), Burns «Tam o' Shanter», 1790.
+- Кадры сериала: scenelocations.com (Railview, Cadgwith, Lighthouse, .webp), harrypottertvseries.com/images.

@@ -19,7 +19,7 @@ def razm(P, w=.12, dl=2.4, pr=3.2):                                             
     for a, b in zip(P, P[1:]):
         D += math.dist(a, b)
         if D % (dl + pr) < dl: Q.append((a, b))
-        elif Q: lenta_([q[0] for q in Q] + [Q[-1][1]], w, m, .09, 'rz'); Q = []
+        elif Q: lenta_([q[0] for q in Q] + [Q[-1][1]], w, m, .20, 'rz'); Q = []
 def mash(fary=1.):                                                                 # машина Дурслей: бордово-коричневый седан, нос по −y группы, фары
     g = link(bpy.data.objects.new('msh', None)); e = model('mashina', 1.42, 0, 0, 0); e.parent = g
     for o in e.children_recursive:
@@ -42,12 +42,12 @@ XR = lambda y: 5.5 * math.sin(y / 17 + .4) + 1.5 * math.sin(y / 7.3)
 @shot
 def dor():                                                                         # дорога сверху: машина Дурслей удирает, письма за ней
     globals()['HZ'] = (.05, .07, .10); sky('mud_road_puresky', .30, 40, 5, (.62, .80, 1.15)); sun(-60, 40, .7, (.6, .75, 1), .2); bolota(); P = [(XR(y), y) for y in np.arange(-58, 62, .6)]; ubrat(lambda x, y: abs(x - XR(y)) < 3.4); R = random.Random(5)
-    Q = [(R.uniform(-17, 17), R.uniform(-45, 48)) for _ in range(15000)]; trava([(x, y) for x, y in Q if abs(x - XR(y)) > 3.2 and (abs(x) < 10 and abs(y) < 8 or y > 20 or y < -28 or R.random() < .35)], 2, .3, .75); lenta_(P, 5.6, ASF()); razm(P); g = mash(1.); W_ = pisma(90, 3)
+    Q = [(R.uniform(-17, 17), R.uniform(-45, 48)) for _ in range(15000)]; trava([(x, y) for x, y in Q if abs(x - XR(y)) > 3.2 and (abs(x) < 10 and abs(y) < 8 or y > 20 or y < -28 or R.random() < .35)], 2, .3, .75); lenta_(P, 5.6, ASF(), .17); razm(P); g = mash(1.); W_ = pisma(90, 3)
     K = lib_('rock_moss_set_01', lambda s: 'LOD' not in s or s.endswith('LOD0'))
     for i in range(230):                                                            # низкие стенки из камней по краям дороги
         me = K[i % len(K)]; d = max(max(abs(c) for c in v.co) for v in list(me.vertices)[::9]); y = -56 + i * .5; s = R.uniform(.4, .75); o = link(bpy.data.objects.new('kst', me)); x = XR(y) + (4.3 if i % 2 else -4.3); o.location = (x, y, bolh(x, y) + .1); o.scale = (s / d,) * 3; o.rotation_euler = (R.uniform(0, 3), R.uniform(0, 3), R.uniform(0, 6))
     def step(t):
-        y = 26 - 46 * t; x = XR(y) - 1.25; a = math.atan2(XR(y - 1.5) - XR(y + 1.5), 3.0); g.location = (x, y, bolh(x, y) + .12); g.rotation_euler = (0, 0, a); cam((XR(y - 2) * .8 + 1.5 * math.sin(t * 3), y + 5.5 - 2 * t, 17 + 5 * t), (XR(y) * .85, y - 2.6, 0), 27, roll=.10 * math.sin(t * 4 + 1))
+        y = 26 - 46 * t; x = XR(y) - 1.25; a = math.atan2(XR(y - 1.5) - XR(y + 1.5), 3.0); g.location = (x, y, bolh(x, y) + .20); g.rotation_euler = (0, 0, a); cam((XR(y - 2) * .8 + 1.5 * math.sin(t * 3), y + 5.5 - 2 * t, 17 + 5 * t), (XR(y) * .85, y - 2.6, 0), 27, roll=.10 * math.sin(t * 4 + 1))
         for i, (o, p, u, v, q, s) in enumerate(W_): d = 2.5 + 15 * p - 2.5 * t; yy = y + d; o.location = (XR(yy) + u * (1.2 + .22 * d) + .5 * math.sin(t * 15 + q), yy, 1.2 + 2.4 * abs(v) + .6 * math.sin(t * 13 + q * 2)); o.scale = (.44 * s,) * 3; o.rotation_euler = (q + t * 17 * v, u * 2 + t * 11, q * 2 + t * 6)
     return step, 1.0
 def vyveska():                                                                     # щит отеля, как в сериале: «RAILVIEW HOTEL», лампа, красный неон
@@ -70,7 +70,7 @@ def traktir(x=0, y=0, svet=7, belyi=False):
     try: return _tr(x, y, svet)
     finally: globals()['mm'] = q
 def otel():
-    bolota(); traktir(0, 0, 5.5, True); ubrat(lambda x, y: -11.6 < y < -3.4); lenta_(DX, 5.6, ASF()); razm(DX)
+    bolota(); traktir(0, 0, 5.5, True); ubrat(lambda x, y: -11.6 < y < -3.4); lenta_(DX, 5.6, ASF(), .14); razm(DX)
     for x in (-4, 1.3, 6.4): lamp((x, -3.55, 2.5), 34, (1, .66, .34), .08)
     g = vyveska(); g.location = (-8.95, -12.1, .2); g.rotation_euler = (0, 0, -.60); g.scale = (.52,) * 3
 def sumerki(): globals()['HZ'] = (.03, .06, .11); sky('mud_road_puresky', .17, 40, 4, (.42, .78, 1.45)); sun(-120, 40, .5, (.45, .68, 1), .3)
