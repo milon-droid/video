@@ -6,8 +6,10 @@ from golos import load, SR
 from lines import L
 D, T = sys.argv[1], float(sys.argv[2]); O = os.path.dirname(os.path.abspath(__file__)) + '/../assets/vo/ru/'; KON = float(os.environ.get('KON', .26)); TX = {i: s for i, s, _ in L}; M = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=int(os.environ.get('TH', 4)))
 nz = lambda w: re.sub(r'\W', '', w.lower().replace('ё', 'е'))
-def slova(x, ws):                                                      # начало и конец каждого слова текста
-    q = [w for g in M.transcribe(x[::3].copy() if 0 else np.interp(np.arange(0, len(x), 3), np.arange(len(x)), np.convolve(x, np.ones(3) / 3, 'same')).astype('f4'), language='ru', word_timestamps=True, beam_size=2, initial_prompt=' '.join(ws))[0] for w in g.words]
+def slova(x, ws):
+    r = [slova_(x, ws, 1)]; r[0][2] > .93 or r.append(slova_(x, ws, 0)); return max(r, key=lambda q: q[2])
+def slova_(x, ws, pr):                                                      # начало и конец каждого слова текста
+    q = [w for g in M.transcribe(x[::3].copy() if 0 else np.interp(np.arange(0, len(x), 3), np.arange(len(x)), np.convolve(x, np.ones(3) / 3, 'same')).astype('f4'), language='ru', word_timestamps=True, beam_size=2, initial_prompt=' '.join(ws) if pr else None)[0] for w in g.words]
     A = [nz(w) for w in ws]; Bq = [nz(w.word) for w in q]; st = [None] * len(ws); en = [None] * len(ws)
     for tag, a, b, c, d in difflib.SequenceMatcher(None, A, Bq, False).get_opcodes():
         for k in range(a, b):
@@ -30,8 +32,8 @@ for z in sys.argv[3:]:
         c = (i + j) / 2 / SR; near = lambda Q: any(i / SR - .28 < e < j / SR + .28 for e in Q); need = KON if near(kon) and (j - i) / SR > .10 else .10 if near(zap) else .055; need *= T; g = int(need * SR)
         if j - i <= g: 
             if not (near(kon) and (j - i) / SR > .10): continue
-            h = (i + j) // 2; mp.append((pos, h, len(out))); dob(x[pos:h]); out = np.concatenate([out, np.zeros(g - (j - i), 'f4')]); pos = h; lst.append(('+', round((j - i) / SR, 2), round(need, 2))); continue
-        mp.append((pos, i + g // 2, len(out))); dob(x[pos:i + g // 2]); pos = j - (g - g // 2); lst.append(('-', round((j - i) / SR, 2), round(need, 2)))
+            h = (i + j) // 2; mp.append((pos, h, len(out))); dob(x[pos:h]); out = np.concatenate([out, np.zeros(g - (j - i), 'f4')]); pos = h; lst.append(('+', round(float(j - i) / SR, 2), round(need, 2))); continue
+        mp.append((pos, i + g // 2, len(out))); dob(x[pos:i + g // 2]); pos = j - (g - g // 2); lst.append(('-', round(float(j - i) / SR, 2), round(need, 2)))
     mp.append((pos, len(x), len(out))); dob(x[pos:min(len(x), b + int(.12 * SR))])
     n1, n2 = int(.012 * SR), int(.07 * SR); out[:n1] *= np.linspace(0, 1, n1); out[-n2:] *= np.linspace(1, 0, n2)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', f'atempo={T}', '-ac', '2', f'{O}{k}.wav'], input=out.astype('f4').tobytes(), check=True)

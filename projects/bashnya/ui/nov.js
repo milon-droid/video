@@ -68,7 +68,7 @@ const BL = 'sepia(.45) brightness(.60) blur(6px)', AFON = {                     
   f_lib: (u, t) => { cov(AF.libc, { k: 1.10 + .06 * u, f: 'brightness(.6) blur(7px)' }); shade(0, 700, .35) },
   f_arka: (u, t) => { u < .42 ? cov(AF.arc, { k: 1.02 + .10 * u, y: 0 }) : cov(AF.arc3, { k: 2.3 - .25 * u, y: .985 }) },
   f_lesa: (u, t) => cov(AF.k2, { k: 1.02 + .08 * u, x: .06 + .22 * u, f: 'sepia(.25) contrast(1.05)' }),
-  f_lus: (u, t) => { cov(AF.lus6, { k: 1.02 + .07 * u, y: .30 }); shade(0, 620, .55); shade(HH, 1250, .85) },
+  f_lus: (u, t) => { cov(AF.lus6, { k: 1.02 + .07 * u, y: .30 }); shade(0, 560, .80); shade(HH, 1250, .85) },
   f_most: (u, t) => cov(AF.k3, { k: 1.14 - .08 * u, x: .5, f: 'sepia(.25) contrast(1.05)' }),
   f_rab: (u, t) => cov(AF.rab, { k: 1.45 - .10 * u, x: .28, y: .93, f: 'contrast(1.08)' }),
 };

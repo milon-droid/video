@@ -56,8 +56,8 @@ def znak(x, y, rz):                                                   # фран
 def FR_(car, rect, c, look): a, F, R, m = franc(car, rect=rect, c=c, look=look); polya(c, blizko=70 if not rect else 90); derevnya(-100, 150, 1.0); derevnya(150, 420, 1.3, 5); return F, R
 @shot
 def n_kol():                                                          # хук: фуры мимо камеры у самой земли, лаванда
-    F, R = FR_(40, False, (7.4, -34), (1, 20))
-    def st(t): _ed2(F, 30 * t); cam((6.9, -36 + 5 * t, lin(1.5, 1.9, t)), (lin(1.6, 2.4, t), 10, 6.2), 21, roll=.03)
+    F, R = FR_(40, False, (11.5, -35), (3, 20))
+    def st(t): _ed2(F, 30 * t); cam((lin(11.6, 10.8, t), -36 + 6 * t, lin(1.75, 2.2, t)), (lin(2.2, 1.2, t), 2, 4.6), 21, roll=.03)
     return st, .5
 @shot
 def n_365():                                                          # «фур 365»: от кабины вверх, хвост до горизонта

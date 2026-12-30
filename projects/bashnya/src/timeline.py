@@ -5,7 +5,7 @@ from lines import L as LR
 dur = lambda f: float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout)
 RATE = 15.2                                                                      # символов в секунду: пока голос не дочитан, длина прикидывается
 GAP = {k: .10 for k, *_ in LR}                                                 # v6 (30.12): лишних пауз нет, слышимая пауза между репликами ≈0,2 с (края реплик .04 + .10)
-GAP.update(h1=.08, h2=.16, d1=.14, ef1=.16, k1=.18, s1=.14, a1=.40, p1=.14, z1=.12, v1=.22, i1=.14, c1=.18, e1x=.18)   # новая мысль — чуть больше; «Куда ставим?» — после пролёта сквозь облако
+GAP.update(h1=.08, h2=.16, d1=.14, ef1=.42, k1=.18, s1=.14, a1=.40, p1=.14, z1=.12, v1=.22, i1=.14, c1=.18, e1x=.18)   # новая мысль — чуть больше; «Куда ставим?» — после пролёта сквозь облако
 t = 0; V = {}
 for i, s, _ in LR: t += GAP[i]; d = dur(f'{VO}/{i}.wav') if os.path.exists(f'{VO}/{i}.wav') else len(s) / RATE; V[i] = [round(t, 3), round(t + d, 3)]; t += d
 W = json.load(open(f'{VO}/words.json')) if os.path.exists(f'{VO}/words.json') else {}
@@ -14,8 +14,8 @@ def w(i, k):                                                                    
     return a + (st[n] if st and len(st) == len(ws) else sum(q[:n]) / sum(q) * (b - a))
 END = t + .95; v0 = lambda k, o=0: V[k][0] + o; v1 = lambda k, o=0: V[k][1] + o
 # U* — целиком интерфейс, остальное — 3D (имена планов из plany.py)
-CUT = [('n_kafe', v1('h1', -.10)), ('n_vverh', w('hl', 'Аферист') - .10), ('f_lus', v0('h2', -.16)), ('n_kol', w('h2', 'соберём') - .05), ('n_almat', v0('d1', -.10)), ('n_zhel', w('d1', 'Деталей') - .10), ('n_vzryv', w('d1', 'Фур') - .10), ('n_365', w('d1', 'Инструкция') - .10), ('n_instr', v0('ef1', -.16)),
-       ('f_eif', v0('ef2', -.10)), ('f_lib', v0('k1', -.20)), ('k_nogi', v0('k2', -.12)), ('k_poyas', v0('k3', -.10)), ('k_arka', w('k3', 'нужна') - .05), ('f_arka', v0('k4', -.10)), ('k_resh', v0('k5', -.10)), ('k_veter', v0('s1', -.16)), ('s_nomer', w('s1', 'Лишних') - .10), ('s_kran', v0('s2', -.14)), ('n_tabun', w('s2', '7') + .55), ('n_vozd', v0('a1', -.15)),
+CUT = [('n_kafe', v1('h1', -.10)), ('n_vverh', w('hl', 'Аферист') - .10), ('f_lus', v0('h2', -.16)), ('n_kol', w('h2', 'соберём') - .05), ('n_almat', v0('d1', -.10)), ('n_zhel', w('d1', 'Деталей') - .10), ('n_vzryv', w('d1', 'Фур') - .10), ('n_365', w('d1', 'Инструкция') - .18), ('n_instr', v0('ef1', -.16)),
+       ('f_eif', v0('ef2', -.10)), ('f_lib', v0('k1', -.20)), ('k_nogi', v0('k2', -.12)), ('k_poyas', v0('k3', -.10)), ('k_arka', w('k3', 'нужна') - .05), ('f_arka', v0('k4', -.10)), ('k_resh', v0('k5', -.10)), ('k_veter', v0('s1', -.16)), ('s_nomer', w('s1', 'Лишних') - .10), ('s_kran', v0('s2', -.14)), ('n_tabun', w('s2', '7') + .32), ('n_vozd', v0('a1', -.15)),
        ('a_mesto', w('a1', 'Монумент') - .08), ('n_voin', w('a1', 'он') - .08), ('n_mon', v0('a2', -.12)), ('n_prosp', v0('p1', -.16)), ('p_nogi', w('p1', 'поэтому') - .06), ('f_lesa', v0('p2', -.12)), ('p_perekos', v0('p3', -.12)), ('p_pesok', v0('e1', -.42)), ('e_poyas', w('e1', 'Теперь') - .10), ('f_most', v0('z1', -.14)),
        ('z_zak', w('z1', 'На') - .08), ('f_rab', v0('z2', -.12)), ('z_bolt', v0('g1', -.18)), ('g_yarus', v0('v1', -.30)), ('n_tryas', w('v1', 'И') + .15), ('n_tryas2', v0('v2', -.20)), ('v_kach', v0('o1', -.25)), ('o_stoit', v0('i1', -.25)), ('i_verh', w('i1', 'Телебашня') - .10), ('n_tv', w('i1', 'выше') - .10), ('n_dve', v0('c1', -.22)),
        ('i_plosh', w('c1', 'а') - .10), ('c_mest', v0('c2', -.12)), ('c_kopia', v0('c3', -.18)), ('n_stoyat', v0('c4', -.20)), ('n_yurta', v0('e1x', -.25)), ('o_vecher', END)]
