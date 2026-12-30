@@ -218,10 +218,10 @@ def i_verh():                                                         # с тр�
     def st(t): P.at(t * 4); u = ss(t); a = lin(-.62, .10, u); cam(pered(46 * math.sin(a), -46 * math.cos(a), lin(284, 296, u)), pered(lin(5, 2, u), 0, lin(274, 278, u)), 21)
     return st, .4
 def vyveska(x, y, s, dz=0):
-    w = mt('vyv', (.86, .80, .62), .6); t = mt('kr', (.45, .04, .03), .6); br = worn('brus', (.42, .29, .16), rnd=.3); b0 = set(sc.objects); cu((0, 0, 2.35), (2.3, .07, .82), w); nomer(s, (0, -.045, 2.33), .66, (pi / 2, 0, 0), t); [bar((k * .95, .05, 0), (k * .95, .05, 2.75), .09, .09, br) for k in (-1, 1)]; e = empt(set(sc.objects) - b0, 'V'); e.location = (x, y, dz); return e
+    kg = .66 if len(s) < 6 else .43; w = mt('vyv', (.86, .80, .62), .6); t = mt('kr', (.45, .04, .03), .6); br = worn('brus', (.42, .29, .16), rnd=.3); b0 = set(sc.objects); cu((0, 0, 2.35), (2.3, .07, .82), w); nomer(s, (0, -.045, 2.33), kg, (pi / 2, 0, 0), t); [bar((k * .95, .05, 0), (k * .95, .05, 2.75), .09, .09, br) for k in (-1, 1)]; e = empt(set(sc.objects) - b0, 'V'); e.location = (x, y, dz); return e
 @shot
 def i_kassa():                                                        # юрта-касса у ноги, башня уходит вверх
-    P = almata((-13, 0), 300, (12, 34)); b = Bsh(zhelezo()); x, y, _ = pered(6, -78); yurta_kassa(x, y, RZ + .1); vyveska(x - 3.6, y - 2.2, 'КАССА', .05)
+    P = almata((-13, 0), 300, (12, 34)); b = Bsh(zhelezo()); x, y, _ = pered(6, -78); yurta_kassa(x, y, RZ + .1); vyveska(x - 3.6, y - 2.2, 'БАУРСАКИ', .05)
     def st(t): cam((x + lin(-7.4, -5.6, t), y - 11.5, 1.45), (x + lin(4.6, 5.4, t), y + 60, lin(28, 33, t)), 19)
     return st, .42
 @shot
