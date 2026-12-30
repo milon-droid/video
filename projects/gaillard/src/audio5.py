@@ -32,7 +32,7 @@ z('impact-deep-firm', C('k2', 3)['a'] + .1, .050, .5)
 z('oc-METLImpt_HammerAnvil_OS_01', C('w3', 3)['a'] + .3, .013, .25, sp=.8)
 obval(C('w3', 5)['a'], .65); z('zip-out-hard', C('w4', 1)['a'] + .3, .035, .5); obval(C('w5', 1)['a'], .8)
 z('impact-medium-firm', C('q2', 0)['a'] + .25, .045, .4); z('impact-deep-firm', ww('q2', 'один', 1), .055, .4)
-[z('impact-light-hard', C('c1', 0)['a'] + .35 + .55 * u, .022, .15, sp=1.25) for u in range(3)]; [z('impact-light-hard', C('c2', 1)['a'] + .2 + .5 * u, .020, .15, sp=1.2) for u in range(2)]; [z('props-page-turn', C('q7', n)['a'], .022, .4) for n in range(1, 4)]
+[z('impact-light-hard', C('c1', 1)['a'] + .25 + .55 * u, .022, .15, sp=1.25) for u in range(3)]; [z('impact-light-hard', C('c2', 1)['a'] + .2 + .5 * u, .020, .15, sp=1.2) for u in range(2)]; [z('props-page-turn', C('q7', n)['a'], .022, .4) for n in range(1, 4)]
 print('звуков', len(ZV), 'в минуту', round(len(ZV) / D * 60, 1))
 def mus(f, a, b, g, ss=0, fa=.4, fb=1.): x = load(f'{P}/assets/mus/{f}.mp3', ss, b - a); put(mu, fade(x, fa, fb) * (g / lufs(x)), a)
 A = lambda i: V[i][0]
