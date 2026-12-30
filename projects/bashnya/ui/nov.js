@@ -30,7 +30,7 @@ const dva = (t, a, a2, b, y, h, L, R) => [[60, a, L], [555, a2, R]].forEach(([x,
 const shade = (y0, y1, a) => { c.fillStyle = grad(y0, y1, `rgba(8,14,24,${a})`, 'rgba(8,14,24,0)'); c.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)) };
 const galka = (x, y, s, p, ok = true) => G(() => { ten(14, 6); circ(x, y, 40 * s * back(p * 1.2), ok ? '#2fbf71' : '#f0503c', '#fff', 6); if (p > .3) ok ? ln([[x - 17 * s, y + 1 * s], [x - 5 * s, y + 14 * s], [x + 19 * s, y - 14 * s]], '#fff', 9 * s, (p - .3) / .5) : (ln([[x - 14 * s, y - 14 * s], [x + 14 * s, y + 14 * s]], '#fff', 9 * s, (p - .3) / .3), ln([[x + 14 * s, y - 14 * s], [x - 14 * s, y + 14 * s]], '#fff', 9 * s, (p - .5) / .3)) });
 // ---------- подпись: слова загораются вместе с голосом
-const CY = { f_eif: 1580, f_lib: 1580, f_arka: 1510, f_lesa: 1560, f_rab: 1600, f_lus: 1580, n_kafe: 1330, n_yurta: 1250, n_instr: 1560, c_kopia: 1010 };
+const CY = { f_eif: 1580, f_lib: 1580, f_arka: 1510, f_lesa: 1560, f_rab: 1600, f_lus: 1655, n_kafe: 1330, n_yurta: 1250, n_instr: 1560, c_kopia: 1010 };
 const podpis = (t, y0) => { const q = TL.caps.find(p => t >= p.a && t < p.b); if (!q) return; const k = Object.keys(S).find(k => t < S[k][1]), y = y0 || CY[k] || 1470, sz = 80; c.font = `800 ${sz}px Onest`; c.letterSpacing = '-2px'; const Wd = q.w.map(w => c.measureText(w[0]).width), sp = 22, tot = Wd.reduce((a, b) => a + b, 0) + sp * (Wd.length - 1), z = Math.min(1, 980 / tot); c.letterSpacing = '0px'; let x = 540 - tot * z / 2; const e = out((t - q.a) / .14);
   q.w.forEach(([w, a], i) => { const on = t >= a - .04, p = out((t - a + .04) / .14); A(e, () => { ten(20, 5, 'rgba(0,0,0,.75)'); G(() => { c.translate(x + Wd[i] * z / 2, y - 8 * Math.sin(p * 3.14)); T(w, 0, 0, sz * z, on ? '#fff' : 'rgba(255,255,255,.55)', { w: 800, ls: -2 * z, a: 'center' }) }) }); x += (Wd[i] + sp) * z }) };
 // ---------- капсула «день N из 60»
@@ -49,17 +49,17 @@ function slova(t) {                                                             
   slovo(t, s0('f_lib') + .06, s1('f_lib'), 'СВОБОДА', 540, 480, 290, { col: '#ffe3a8' });
   slovo(t, s0('f_lesa') + .06, s1('f_lesa'), '1887', 540, 470, 400, { col: '#f0dcb4' });
   slovo(t, s0('f_most') + .06, s1('f_most'), '1888', 540, 470, 400, { col: '#f0dcb4' });
-  slovo(t, s0('n_tabun') + .02, s1('n_vozd'), '7 000 КМ', 540, 440, 260);
+  slovo(t, s0('n_tabun') + .02, s1('n_vozd') - .25, '7 000 КМ', 540, 440, 260);
   slovo(t, X.odn, s1('p_perekos'), '+5 СМ', 540, 690, 330, { col: '#ff8a72' });
   slovo(t, X.sto - .1, s1('o_stoit'), 'СТОИТ', 540, 560, 330, { col: '#a8f0c0' });
-  slovo(t, X.met - .1, s1('f_lus'), 'ПРОДАНО', 540, 540, 300, { col: '#ff9c86' });
+  slovo(t, X.dva - .05, s1('f_lus'), 'ПРОДАНО', 540, 360, 280, { col: '#ff9c86' });
   slovo(t, X.vys - .1, s1('n_dve'), 'НАША ВЫШЕ', 540, 420, 250, { col: '#a8f0c0' });
   slovo(t, X.m330 - .15, X.nes + .25, '330 М', 540, 330, 260, { col: '#cfe4ff' });
   slovo(t, X.vet - .05, s1('k_veter'), 'ВЕТЕР', 540, 560, 340, { col: '#bfe0ff' });
   slovo(t, X.c365 - .1, s1('n_stoyat'), '365 ФУР', 540, 480, 280, { col: '#ffb0a0' });
 }
 // ---------- архивные вставки: фон из фото, вырезанный человек перед словом, медленный наезд
-const AF = {}; for (const k of 'd1 d2 k2 k3 k5 k7 arc arc3 kva rab libc eif_v libc_v lus_v'.split(' ')) { const m = new Image(); m.src = `../assets/arh/${k}.webp`; AF[k] = m }
+const AF = {}; for (const k of 'd1 d2 k2 k3 k5 k7 arc arc3 kva rab libc eif_v libc_v lus6'.split(' ')) { const m = new Image(); m.src = `../assets/arh/${k}.webp`; AF[k] = m }
 const cov = (i, o = {}) => { const s = Math.max(W / i.width, HH / i.height) * (o.k || 1), w = i.width * s, h = i.height * s; G(() => { c.filter = o.f || 'none'; c.drawImage(i, (W - w) * (o.x ?? .5), (HH - h) * (o.y ?? .5), w, h) }) };
 const vyr = (i, x, y, h) => { const w = i.width / i.height * h; G(() => { ten(60, 20, 'rgba(0,0,0,.5)'); c.drawImage(i, x - w / 2, y - h, w, h) }) };
 const dol = (t, k) => cl((t - S[k][0]) / (S[k][1] - S[k][0])), zern = (t, a = .10) => G(() => { c.globalAlpha = a; for (let i = 0; i < 26; i++) { const r = Math.sin((Math.floor(t * 15) + 1) * (i + 3) * 12.9898) * 43758.5453, q = r - Math.floor(r); fon((q * 7919) % W, ((q * 104729) % HH), 2 + q * 3, 2 + q * 5, 2, '#fff') } });
@@ -68,7 +68,7 @@ const BL = 'sepia(.45) brightness(.60) blur(6px)', AFON = {                     
   f_lib: (u, t) => { cov(AF.libc, { k: 1.10 + .06 * u, f: 'brightness(.6) blur(7px)' }); shade(0, 700, .35) },
   f_arka: (u, t) => { u < .42 ? cov(AF.arc, { k: 1.02 + .10 * u, y: 0 }) : cov(AF.arc3, { k: 2.3 - .25 * u, y: .985 }) },
   f_lesa: (u, t) => cov(AF.k2, { k: 1.02 + .08 * u, x: .06 + .22 * u, f: 'sepia(.25) contrast(1.05)' }),
-  f_lus: (u, t) => { cov(AF.arc3, { k: 1.05 + .07 * u, f: 'grayscale(1) contrast(1.1) brightness(.60)' }); shade(0, 700, .35) },
+  f_lus: (u, t) => { cov(AF.lus6, { k: 1.02 + .07 * u, y: .30 }); shade(0, 620, .55); shade(HH, 1250, .85) },
   f_most: (u, t) => cov(AF.k3, { k: 1.14 - .08 * u, x: .5, f: 'sepia(.25) contrast(1.05)' }),
   f_rab: (u, t) => cov(AF.rab, { k: 1.45 - .10 * u, x: .28, y: .93, f: 'contrast(1.08)' }),
 };
@@ -76,7 +76,6 @@ function arhiv(t, k) {                                                          
   const u = dol(t, k);
   if (k == 'f_eif') { vyr(AF.eif_v, 540, 1925 + 60 * (1 - out((t - s0(k)) / .4)), 1380 + 60 * u); shade(HH, 1200, .75) }
   if (k == 'f_lib') { vyr(AF.libc_v, 540, 1910 + 70 * (1 - out((t - s0(k)) / .4)), 1370 + 60 * u); shade(HH, 1150, .6) }
-  if (k == 'f_lus') { vyr(AF.lus_v, 540, 1760 + 60 * (1 - out((t - s0(k)) / .4)), 1130 + 60 * u); shade(HH, 1100, .95); shade(HH, 1300, .9) }
   if (AFON[k] && k != 'f_arka') zern(t);
 }
 function okna(t) {
@@ -86,8 +85,7 @@ function okna(t) {
   okno(t, X.zhe - .1, s1('n_zhel'), 1010, 'ferma', 'Железо', u => num(7300 * out((u - .1) / .7)) + ' тонн', 'это 1 200 слонов', { sz: 460 });
   okno(t, X.det - .05, s1('n_vzryv'), 150, 'detal', 'Детали', u => num(18038 * out((u - .05) / .7)), 'двух одинаковых почти нет', { r: 1, al: C_S, max: 640 });
   okno(t, X.f365 + .15, s1('n_365'), 1130, 'fura', 'Груз на каждой', '20 тонн', 0, { sz: 400 });
-  okno(t, X.ins - .1, s1('n_instr'), 150, 'kniga', 'Инструкция', '1 штука', () => t > X.fra - .1 ? 'на французском' : ' ', { sz: 340, rot: -.1, al: C_S });
-  metka(t, X.fra + .55, s1('n_instr'), 0, 'Гу?', 0, 560, 640, 720, 860);
+  metka(t, X.fra - .05, s1('n_instr'), 0, 'Всё на французском', 0, 200, 190, 560, 620);
   okno(t, s0('k_nogi') + .12, s1('k_nogi'), 180, 'bashnya', 'Между ногами', '125 метров', () => t > X.avt - .1 ? '10 автобусов в длину' : ' ', { sz: 470, max: 600 });
   okno(t, s0('k_poyas') + .15, s1('k_poyas'), 170, 'remen', 'Первый этаж', 'Он же ремень', 'чтобы ноги не разъехались', { sz: 430 });
   okno(t, s0('f_arka') + .12, s1('f_arka'), 1120, 0, 'Настоящая арка', 'Просто украшение', 'башня держится без неё', {});
@@ -102,7 +100,7 @@ function okna(t) {
   okno(t, X.svo - .35, s1('f_lib'), 1190, 0, 'Каркас внутри', 'Тоже Эйфель', 'Париж, 1884', {});
   okno(t, X.les + .25, s1('f_lesa'), 1180, 'molot', 'Временно', 'Леса', 'как строил Эйфель', {});
   okno(t, s0('g_yarus') + .1, s1('g_yarus'), 230, 'ferma', 'Высота', () => num(57 + 219 * io((t - s0('g_yarus')) / 1.7)) + ' м', 0, { al: C_S });
-  okno(t, X.lus - .25, s1('f_lus'), 1190, 'lom', 'Виктор Люстиг, 1925', () => t > X.dva - .1 ? 'Продал дважды' : 'На металлолом', () => t > X.dva - .1 ? 'и оба раза чужую' : 'как будто от министерства', { al: C_K });
+  okno(t, X.lus - .25, s1('f_lus'), 1330, 'lom', 'Виктор Люстиг, 1925', () => t > X.met - .1 ? 'На металлолом' : 'Продал дважды', 0, { al: C_K, sz: 360 });
   metka(t, s0('n_tv') + .1, s1('n_tv'), 0, 'Телебашня', 'Кок-Тобе', 60, 250, 530, 800);
   metka(t, s0('n_dve') + .1, s1('n_dve'), 0, 'Эйфель', '330 м', 50, 600, 390, 790); metka(t, X.m371 - .15, s1('n_dve'), 0, 'Кок-Тобе', '371 м', 560, 1170, 712, 1000);
   okno(t, X.pya - .1, s1('p_perekos'), 220, 'znak', 'Нога № 3', 'Выше других', 0, { al: C_K, tint: 'rgba(70,14,10,.46)' });
@@ -124,7 +122,7 @@ function okna(t) {
 }
 let bz = new Image(), ms = null; const gruz = u => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => j(Error('нет ' + u)); i.src = u });
 // медленный наезд/отъезд поверх съёмки: ни один кадр не стоит на месте; на ударных словах короткий толчок
-const NZ = { n_instr: [1.10, 1.02], k_nogi: [1, 1.12], k_poyas: [1.12, 1], k_resh: [1, 1.10], k_veter: [1.10, 1], s_nomer: [1, 1.10], s_kran: [1.10, 1], p_nogi: [1, 1.10], p_perekos: [1.02, 1.16], p_pesok: [1.12, 1], e_poyas: [1, 1.12], z_zak: [1, 1.10], z_bolt: [1.10, 1], g_yarus: [1, 1.08], i_verh: [1.04, 1], i_plosh: [1, 1.08], n_voin: [1, 1.05], n_stoyat: [1, 1.06], c_mest: [1, 1.08], c_kopia: [1.08, 1] }, UD = ['odn', 'kra', 'tre', 'sto', 'uzh'];
+const NZ = { n_instr: [1, 1.03], k_nogi: [1, 1.12], k_poyas: [1.12, 1], k_resh: [1, 1.10], k_veter: [1.10, 1], s_nomer: [1, 1.10], s_kran: [1.10, 1], p_nogi: [1, 1.10], p_perekos: [1.02, 1.16], p_pesok: [1.12, 1], e_poyas: [1, 1.12], z_zak: [1, 1.10], z_bolt: [1.10, 1], g_yarus: [1, 1.08], i_verh: [1.04, 1], i_plosh: [1, 1.08], n_voin: [1, 1.05], n_stoyat: [1, 1.06], c_mest: [1, 1.08], c_kopia: [1.08, 1] }, UD = ['odn', 'kra', 'tre', 'sto', 'uzh'];
 // склейка внутри длинного плана: [доля плана, крупность, x, y]
 const PUN = { k_resh: [[.52, 1.22, 540, 900]], p_pesok: [[.40, 1.38, 560, 1210], [.80, 1.0, 540, 900]], z_bolt: [[.55, 1.2, 540, 900]], v_kach: [[.52, 1.25, 540, 900]] };
 const KZ = t => { const k = Object.keys(S).find(k => t < S[k][1] - 1e-6) || 'o_vecher', [a, b] = NZ[k] || [1, 1.03], u = cl((t - S[k][0]) / (S[k][1] - S[k][0])); let z = a + (b - a) * u; for (const q of UD) { const d = t - X[q]; if (d > 0 && d < .5) z *= 1 + .022 * (1 - out(d / .5)) } let fx = 540, fy = 900; for (const [q, m, x, y] of PUN[k] || []) if (u >= q) { z = (a + (b - a) * u) * m; fx = x; fy = y } return [z, 0, 0, z, fx * (1 - z), fy * (1 - z)] }, KAM = t => c.setTransform(...KZ(t));
