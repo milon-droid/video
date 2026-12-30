@@ -1,6 +1,6 @@
 #!/bin/bash
 # Только интерфейс и звук поверх готовых кадров $B/f2: fin2.sh <версия>
-cd "$(dirname "$0")"; V=${1:-v2}; B=/tmp/claude-0/s/935394983640/scratchpad/big; F=$B/f2; N=$(ls $F/f | wc -l); rm -f $B/p_*.mp4 $B/p.txt
+cd "$(dirname "$0")"; V=${1:-v2}; B=/tmp/claude-0/s/935394983640/scratchpad/big; F=${F:-$B/f4}; N=$(python3 -c "import json;print(round(json.load(open('timeline.json'))['dur']*30))"); rm -f $B/p_*.mp4 $B/p.txt
 for i in 0 1 2 3; do echo "file '$B/p_$i.mp4'" >> $B/p.txt; node kino.js film "{\"st\":1,\"baza\":\"$F/f\",\"mbaza\":\"$F/m\"}" $B/p_$i.mp4 $((N*i/4)) $((N*(i+1)/4)) & done; wait
 # собран ли каждый кусок целиком (30.12: кусок оборвался на пропавшей иконке, а ролик всё равно склеился)
 M=0; for i in 0 1 2 3; do M=$((M+$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of csv=p=0 $B/p_$i.mp4))); done; [ $M = $N ] || { echo "ОШИБКА: кадров $M из $N"; exit 1; }

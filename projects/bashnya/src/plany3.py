@@ -23,3 +23,8 @@ def x_plita():                                                        # идея
     for x, y, rz in ((-52, -57, .4), (-45, -54, .2)): o = link(bpy.data.objects.new('car', M_[int(x) % len(M_)])); o.location = (CEN[0] + x * c - y * s_, CEN[1] + x * s_ + y * c, .24); o.rotation_euler = (0, 0, RZ + rz); o.color = (.8, .05, .03, 1)
     def st(t): cam((28 - 8 * t, -98, 88), (-13, 44, 0), 21)
     return st, .5
+@shot
+def i_plosh():                                                        # площадь: готовая башня, под аркой монумент
+    P = almata((-13, 0), 300, (12, 34)); b = Bsh(zhelezo()); x, y, _ = pered(6, -78)
+    def st(t): P.at(t * 2); cam((x + lin(-9, -5.6, t), y - 14, 1.5), (x + lin(2.6, 4.4, t), y + 60, lin(27, 33, t)), 18)
+    return st, .42

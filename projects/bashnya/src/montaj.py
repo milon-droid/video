@@ -17,4 +17,4 @@ def one(k):
         for j, x in enumerate(G): Image.open(x).convert('L').resize((720, 1280), Image.LANCZOS).convert('RGB').save(f'{i}/{j:05d}.png')
         for j, x in enumerate(rife(i, f'{R}/o_{k}', N)): q = Image.open(x).convert('L'); z = Image.new('LA', q.size, 255); z.putalpha(q); z.save(f'{R}/m/{f0 + 1 + j:05d}.png', compress_level=1); n += 1
     shutil.rmtree(i); shutil.rmtree(f'{R}/o_{k}'); print(k, N, len(F), 'маска', n, flush=True)
-with ThreadPoolExecutor(int(os.environ.get('J', 1))) as p: list(p.map(one, ONLY or S))
+with ThreadPoolExecutor(int(os.environ.get('J', 1))) as p: list(p.map(one, ONLY or [k for k in S if k[:2] != 'f_']))
