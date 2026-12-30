@@ -106,9 +106,10 @@ def irimoya(b, cx, cy, W, D, z, h1, h2, up=.6, ax=0, fish=1.25):                
     return zt
 # ярусы большой башни: стена (ширина, глубина, низ, верх), карниз: (z, подъём, свес)
 BT = [(26, 20, 0, 4.5, 4.2, 1.7, 2.1), (24.4, 18.4, 5.7, 9.6, 9.2, 2.7, 2.2), (19.4, 14.2, 11.6, 15.2, 14.8, 2.1, 2.0), (16.2, 11.4, 16.6, 20.3, 19.9, 1.9, 1.9), (13.2, 9.4, 21.5, 25.9, 25.5, 0, 2.0)]
-def bashnya(x=0, y=0, z=0, yar=5, kr=None, okn=True, base=1.):                     # yar — сколько ярусов готово, kr — сколько крыш
-    mats(); kr = yar if kr is None else kr; b = MB2(); HB = 14.9; osnova(b, x, y, 26.2, 20.2, z, HB, upto=base); Z = z + HB
+def bashnya(x=0, y=0, z=0, yar=5, kr=None, okn=True, base=1., chasti=False):                     # yar — сколько ярусов готово, kr — сколько крыш
+    mats(); kr = yar if kr is None else kr; b = MB2(); HB = 14.9; osnova(b, x, y, 26.2, 20.2, z, HB, upto=base); Z = z + HB; CH = []
     for i, (w, d, a, c, e, rs, sv) in enumerate(BT[:yar]):
+        if chasti: CH.append(b.done('bt')); b = MB2(); b0_ = set(sc.objects)
         b.box('bel', (x, y, Z + (a - .6 + c) / 2), (w, d, c - a + .6 + (.6 if i == 4 else 0)))
         if okn:
             for k, n in ((0, (8, 7, 5, 4, 5)[i]), (2, (8, 7, 5, 4, 5)[i]), (1, (6, 5, 4, 3, 3)[i]), (3, (6, 5, 4, 3, 3)[i])): L, O = (w, d) if k % 2 == 0 else (d, w); okna(b, k, x, y, L, O, Z + a + (c - a) * .46, 1.45 if i < 4 else 1.7, n, 1.5)
@@ -119,6 +120,7 @@ def bashnya(x=0, y=0, z=0, yar=5, kr=None, okn=True, base=1.):                  
                 if i == 2: [hafu(b, k, x, y, a0, Z + e + .3, 7.4, 3.5, d / 2 + 1.2, d2 / 2 - .3, 'chi') for k in (0, 2) for a0 in (-5.1, 5.1)]
                 if i == 3: [hafu(b, k, x, y, 0, Z + e, 5.2, 1.4, w / 2 + 1.95, w2 / 2 - .3, 'kara') for k in (1, 3)]
             else: irimoya(b, x, y, w + 2 * sv, d + 2 * sv, Z + e, 1.3, 3.7); [hafu(b, k, x, y, 0, Z + e - .02, 5.6, 1.35, d / 2 + 2.05, 1.8, 'kara') for k in (0, 2)]
+    if chasti: CH.append([*b.done('bt'), *[o for o in set(sc.objects) - b0_ if o.name.startswith(('sh', 'hv', 'pl'))]]); return CH          # [основание, ярус 1 … ярус 5]
     return b.done('bt')
 def malaya(x, y, z, w=9.5, d=8.5, HB=9., ax=0, top=1):                             # малая башня: три крыши
     b = MB2(); osnova(b, x, y, w + .2, d + .2, z, HB, 2.4, 3); Z = z + HB; T_ = ((w, d, 0, 5.6, 1.1), (w - .8, d - .8, 6.2, 9.6, 1.5), (w - 3, d - 3, 10.6, 13.6, 0))

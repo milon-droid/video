@@ -1,6 +1,6 @@
 """Планы «Химэдзи». SHOTS=scen.py; берёт людей, небо и помощников из Гайара; замок — tenshu.py, остальное — mesto.py. Проба: t.sh"""
 _my = os.path.dirname(os.path.abspath(os.environ['SHOTS'])); _ga = _my + '/../../gaillard/src'; os.environ['SHOTS'] = _ga + '/shots3.py'; exec(open(_ga + '/shots3.py').read()); os.environ['SHOTS'] = _my + '/scen.py'
-exec(open(_my + '/tenshu.py').read()); exec(open(_my + '/mesto.py').read()); SH.clear()
+exec(open(_my + '/tenshu.py').read()); exec(open(_my + '/mesto.py').read()); exec(open(_my + '/lyudi2.py').read()); SH.clear()
 polar = lambda a, r, z, c=(0, 0): (c[0] + r * math.cos(a), c[1] + r * math.sin(a), z)
 @shot
 def h1():                                                                          # Бесконечный замок: летим сквозь комнаты за бегущим героем
@@ -80,3 +80,4 @@ def w6():                                                                       
         for o, x, p, a, q in K: v = (p + t * 1.2) % 1; o.location = (a + x, -11.3 - 3.0 * v, Z - 16 * v * v); o.rotation_euler = (q + 5 * v, q, 3 * v)
         cam((3.2 - t, -17.5, 1.4), (-.6, -11, 13), 20)
     return step, .3
+exec(open(_my + '/scen2.py').read())
