@@ -1,7 +1,7 @@
 #!/bin/bash
 # v3: сборка после голоса и съёмки. bash sborka3.sh <рабочая папка> [golos] [rife] [film] [zvuk]   (без слов — всё)
 S=$1; shift; DO="${*:-golos rife film zvuk}"; P=$(cd "$(dirname "$0")/.." && pwd); PY=~/.venvs/qwentts/bin/python; cd $P/src
-if [[ $DO == *golos* ]]; then T=${TEMPO:-1.164}; echo "темп $T"; for f in ../assets/vo/v6/[a-z][0-9].wav; do ffmpeg -v error -y -i $f -af atempo=$T ../assets/vo/v6/z_$(basename $f .wav).wav || echo "ОШИБКА $f"; done; OMP_NUM_THREADS=4 $PY words3.py v6; fi
+if [[ $DO == *golos* ]]; then python3 tempo6.py | tee $S/tempo.txt; while read i T _; do ffmpeg -v error -nostdin -y -i ../assets/vo/v6/$i.wav -af atempo=$T ../assets/vo/v6/z_$i.wav || echo "ОШИБКА $i"; done < $S/tempo.txt; OMP_NUM_THREADS=4 $PY words3.py v6; fi
 python3 timeline3.py
 if [[ $DO == *rife* ]]; then mkdir -p $S/v5/m; python3 - $S <<'Q' > $S/rife3.txt
 import json,os,sys

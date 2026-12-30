@@ -35,6 +35,9 @@ ap.add_argument("--direct", action="store_true", help="каждая реплик
 ap.add_argument("--vd", default=os.path.expanduser("~/models/vd")); ap.add_argument("--rus", default=os.path.expanduser("~/models/rus"))
 a = ap.parse_args()
 cfg = json.loads(Path(a.lines).read_text(encoding="utf-8")); roles, lines = cfg["roles"], cfg["lines"]
+_n = lambda x: re.sub(r"[^а-яёa-z]", "", x.lower())  # поле say от другой реплики: вся озвучка читала чужой текст (Шато-Гайар v6)
+_say = [_n(l["say"]) for l in lines if l.get("say")]
+if len(set(_say)) < len(_say): sys.exit("СТОП: у разных реплик одинаковое поле say, голос прочитает чужой текст")
 if a.only: lines = [l for l in lines if l["id"] in a.only.split(",")]
 
 dic, pr = {}, {}

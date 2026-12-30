@@ -17,3 +17,6 @@ Sounds: Oculus Audio Pack by Meta (CC BY 4.0)
 
 ## v5: добавилось (все CC BY, Sketchfab)
 Мастер в жилете: Leonardo Carvalho, «.Fuse Civilian 1». Горожанин в капюшоне: Lukas Hahn 3D, «Medieval Man». Хомяк: Doghost, «Hamster Remake». Арбалет: iedalton, «Medieval Crossbow». Сковородка: Poly Haven, CC0.
+
+## v6: добавилось
+Гобелен из Байё: рисунки Чарльза Стотарда (1819–1823), листы 9 и 12, Wikimedia Commons, общественное достояние (можно не указывать).

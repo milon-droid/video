@@ -1,0 +1,7 @@
+"""Темп каждой реплики: ровно TS знаков в секунду (≈ «быстрее в 1,2» от v5, выбор автора), atempo 1,0–1,32. python3 tempo6.py → «реплика темп»"""
+import os, subprocess, sys
+from lines import L
+H = os.path.dirname(os.path.abspath(__file__)) + '/../assets/vo/v6/'; TS = float(os.environ.get('TS', 15.8))
+for i, s, _ in L:
+    f = f'{H}{i}.wav'
+    if os.path.exists(f): d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout); r = len(s) / d; print(i, round(min(1.32, max(1.08, TS / r if len(s) > 45 else 1.164)), 3), round(r, 1))
