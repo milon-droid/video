@@ -1,7 +1,7 @@
 """v5: голос + 4 темы (Kevin MacLeod, CC BY 4.0) + редкие звуки к месту. python3 audio5.py → render/mix.wav"""
 import os
 H = os.path.dirname(os.path.abspath(__file__)); s_ = open(H + '/audio.py').read(); a_ = s_.index("for k, (a, b) in V.items() if False"); exec(s_[:a_].replace('timeline.json', 'timeline3.json'))
-for k in V: x = load(f'{P}/assets/vo/v7/z_{k}.wav'); put(vo, x * (.17 / lufs(x)), V[k][0])
+for k in V: x = load(f'{P}/assets/vo/v8/z_{k}.wav'); put(vo, x * (.17 / lufs(x)), V[k][0])
 R = np.random.RandomState(4); K = T['cuts']; W_ = T['W']; b_ = s_.index('def steps('); exec(s_[b_:s_.index("bed('bsb-wind-strong-outside', 0,")])
 def C(i, n): return [q for q in K if q['i'] == i][n]
 def ww(i, k, n=0): return [t for s, t in W_[i] if s.startswith(k)][n]
@@ -26,7 +26,8 @@ for i, n in (('h2', 2), ('k2', 3), ('m1', 0), ('m2', 0), ('m4', 0), ('b3', 2)): 
 z('impact-medium-firm', C('b2', 0)['a'] + .35, .045, .4); z('impact-medium-firm', C('b2', 2)['a'] + .5, .040, .4, sp=.9)
 z('oc-WOODFric_CreaksCreepy_OS_01', C('b3', 3)['a'] + .05, .020, .9, b=.3)                                   # колесо скрипнуло один раз
 obval(C('d1', 1)['a'], .34); hit = C('d2', 1)['a'] + .35 * (C('d2', 1)['b'] - C('d2', 1)['a']); z('impact-heavy-firm', hit, .07, .6)
-q = C('i1', 0)['a']; z('props-page-turn', q + .02, .040, .5, sp=.8); [z('impact-light-hard', q + .36 + .075 * i, .020, .12, sp=.9 + .05 * (i % 4)) for i in range(9)]; z('impact-medium-firm', q + 1.32, .060, .4, sp=.9)       # интро: бумага, кирпичики, кран поставил букву
+q = C('i1', 0)['a']; z('props-page-turn', q + .02, .040, .5, sp=.8); [z('impact-light-hard', q + .30 + .075 * i, .020, .12, sp=.9 + .05 * (i % 4)) for i in range(9)]; z('impact-medium-firm', q + 1.12, .060, .4, sp=.9)       # интро: бумага, кирпичики, кран поставил букву
+ts, tw, _ = map(float, open('vm.txt').read().split()); q = C('q5', 0)['a']; [z('impact-light-hard', q + ts + .05 * i, .018, .12, sp=.9 + .05 * (i % 4)) for i in range(6)]; [z('impact-medium-firm', q + tw + .05 * i, .040 if i < 5 else .075, .3, sp=1.15 - .05 * i) for i in range(6)]   # «Строим вместе!»: буквы встают на землю
 z('impact-deep-firm', C('k2', 3)['a'] + .1, .050, .5)
 z('oc-METLImpt_HammerAnvil_OS_01', C('w3', 3)['a'] + .3, .013, .25, sp=.8)
 obval(C('w3', 5)['a'], .65); z('zip-out-hard', C('w4', 1)['a'] + .3, .035, .5); obval(C('w5', 1)['a'], .8)

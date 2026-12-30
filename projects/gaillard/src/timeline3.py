@@ -1,11 +1,15 @@
 """v3: голос → монтажный лист из коротких кусков. python3 timeline3.py → ui/timeline.js, src/timeline3.json
 Кусок: (реплика, слово-якорь или сдвиг в секундах, источник, приметы). Источник: 3d:<план> | img:<файл в assets> | vid:<mp4 автора> | karta.
 Приметы: f — какая часть съёмки (0..1), z — наезд от/до, p — точка внимания от/до, tr — вход: cut, whip, whip-, zoom, flash; card — широкий кадр карточкой; bw — чёрно-белый."""
-import json, os, re, subprocess
-H = os.path.dirname(os.path.abspath(__file__)); P = H + '/..'; VO = f'{P}/assets/vo/v7'
+import json, os, re, subprocess, wave, numpy as np
+H = os.path.dirname(os.path.abspath(__file__)); P = H + '/..'; VO = f'{P}/assets/vo/v8'
 from lines import L as LR
 def dur(f): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout) if os.path.exists(f) else None
-GAP = {i: .46 for i, _, _ in LR}; GAP.update(h1=.0, i1=1.08, m1=.95, m2=.62, m5=.95, g1=1.62, g2=1.55, q3=.55, q4=.42, k1=.58, w1=.70, q1=.62, q2=.62); t = 0; V = {}
+def kraya(f):                                                      # тишина в начале и в конце записи
+    w_ = wave.open(f); x = np.frombuffer(w_.readframes(w_.getnframes()), '<i2').reshape(-1, w_.getnchannels()).astype(float).mean(1); h = w_.getframerate() // 100; e = np.sqrt((x[:len(x) // h * h].reshape(-1, h) ** 2).mean(1)); v = np.where(e > max(60, e.max() * .03))[0]; return v[0] / 100, (len(e) - v[-1]) / 100
+# слышимая пауза между репликами: .44, на поворотах .5 — больше полсекунды нельзя (отзыв на v7)
+PAUZA = {i: .44 for i, _, _ in LR}; PAUZA.update({i: .50 for i in 'i1 m1 g1 k1 w1 q1 q3 q5 q6 q2'.split()}); KR = {i: kraya(f'{VO}/z_{i}.wav') for i, _, _ in LR}; ID = [i for i, _, _ in LR]
+GAP = {i: PAUZA[i] - KR[i][0] - KR[p][1] for p, i in zip(ID, ID[1:])}; GAP[ID[0]] = 0; t = 0; V = {}
 W = json.load(open(f'{VO}/words.json')) if os.path.exists(f'{VO}/words.json') else {}
 for i, s, _ in LR: t += GAP[i]; d = dur(f'{VO}/z_{i}.wav') or len(s) / 14.5; V[i] = [round(t, 3), round(t + d, 3)]; t += d
 def starts(i):
@@ -23,8 +27,8 @@ CUTS = [
  ('h2', -.15, A + 'eren.jpg', dict(z=(1.02, 1.12), p=((.36, .5), (.46, .5)), tr='fade')),
  ('h2', 'Веришь', R + 'foto-1856.jpg', dict(z=(1.0, 1.10), p=((.62, .4), (.70, .4)), tr='fade')),
  ('h2', 'крепость', R + 'gravyura-2.jpg', dict(z=(1.0, 1.10), p=((.46, .5), (.54, .5)), tr='fade')),
- ('i1', -1.0, '3d:it', dict(f=(.0, 1.), z=(1.0, 1.0), p=((.5, .5), (.5, .5)), tr='cut')),
- ('m1', V['i1'][0] - 1.0 + 2.8 - V['m1'][0], R + 'richard.jpg', dict(z=(1.0, 2.0), p=((.5, .5), (.50, .27)), tr='cut')),
+ ('i1', -.40, '3d:it', dict(f=(.0, 1.), z=(1.0, 1.0), p=((.5, .5), (.5, .5)), tr='cut')),
+ ('m1', V['i1'][0] - .40 + 2.8 - V['m1'][0], R + 'richard.jpg', dict(z=(1.0, 2.0), p=((.5, .5), (.50, .27)), tr='cut')),
  ('m1', 'страшный', '3d:w1', dict(f=(.0, .30), z=(1.8, 1.6), p=((.45, .62), (.55, .62)), tr='flash')),
  ('m1', 'Не@-0.15', A + 'zver.jpg', dict(z=(1.0, 1.14), p=((.46, .5), (.50, .42)), tr='zoom')),
  ('m1', 'а', 'karta', dict(tr='fade')),
@@ -39,10 +43,10 @@ CUTS = [
  ('m3', 'Но', 'karta2', dict(tr='cut')),
  ('m4', -.15, R + 'flot-1066.jpg', dict(z=(1.0, 1.06), card=1, tr='fade')),
  ('m4', 'захватил', R + 'konnica-1066.jpg', dict(z=(1.0, 1.06), card=1, tr='fade')),
- ('m5', -.64, R + 'dron.jpg', dict(z=(1.0, 1.10), p=((.46, .5), (.54, .5)), tr='fade')),
+ ('m5', -.36, R + 'dron.jpg', dict(z=(1.0, 1.10), p=((.46, .5), (.54, .5)), tr='fade')),
  ('m5', 'замок', '3d:h2', dict(f=(.10, .95), z=(1.0, 1.10), p=((.5, .5), (.5, .5)), tr='fade')),
- ('g1', -1.12, R + 'mesto-sena.jpg', dict(z=(1.0, 1.06), p=((.42, .5), (.45, .5)), tr='fade')),
- ('g1', 'скала@0.2', '3d:g0', dict(f=(.0, 1.), z=(1.0, 1.05), p=((.5, .5), (.5, .5)), tr='shtor')),
+ ('g1', -.36, R + 'mesto-sena.jpg', dict(z=(1.0, 1.06), p=((.42, .5), (.45, .5)), tr='fade')),
+ ('g1', 'скала@0.05', '3d:g0', dict(f=(.0, 1.), z=(1.0, 1.05), p=((.5, .5), (.5, .5)), tr='shtor')),
  ('g2', 'А@-0.15', '3d:b4v', dict(f=(.0, .95), z=(1.35, 1.2), p=((.45, .55), (.5, .5)), tr='fade')),
  ('g2', 'больше,', '3d:g1', dict(f=(.30, .95), z=(1.0, 1.10), p=((.5, .5), (.5, .5)), tr='cut')),
  ('b1', -.15, '3d:b0', dict(f=(.10, .95), z=(1.0, 1.08), p=((.5, .5), (.5, .5)), tr='fade')),
@@ -101,8 +105,8 @@ CUTS = [
  ('q3', -.15, 'dva', dict(tr='fade')),
  ('q3', 'любая', R + 'ruiny-foto.jpg', dict(z=(1.0, 1.10), p=((.42, .5), (.52, .5)), tr='fade')),
  ('q4', -.15, '3d:b4v', dict(f=(.0, .95), z=(1.0, 1.10), p=((.5, .5), (.5, .5)), tr='fade')),
- ('q4', 'Поэтому', '3d:g1', dict(f=(.30, .95), z=(1.15, 1.0), p=((.5, .5), (.5, .5)), tr='cut')),
- ('q2', -.15, '3d:b2', dict(f=(.10, .80), z=(1.0, 1.08), p=((.5, .5), (.5, .45)), tr='cut')),
+ ('q5', -.12, '3d:g1', dict(f=(.30, .95), z=(1.15, 1.0), p=((.5, .5), (.5, .5)), tr='cut')),
+ ('q2', -.12, '3d:b2', dict(f=(.10, .80), z=(1.0, 1.08), p=((.5, .5), (.5, .45)), tr='cut')),
  ('q2', 'Соберём', '3d:b5', dict(f=(.0, 1.), z=(1.0, 1.08), p=((.5, .5), (.5, .5)), tr='fade')),
 ]
 K = []
@@ -135,4 +139,4 @@ if __name__ == '__main__':
     N = {}
     for q, x in zip(K, d):
         if q['src'][:3] == '3d:': N[q['src'][3:]] = max(N.get(q['src'][3:], 0), x * 30 / (q['f'][1] - q['f'][0]))
-    N.pop('it', 0); print('кадров после RIFE:', ' '.join(f'{k}:{int(v) + 1}' for k, v in N.items())); json.dump({k: int(v) + 1 for k, v in N.items()}, open(f'{H}/nuzhno.json', 'w'))
+    N.pop('it', 0); q5 = next(q for q in K if q['i'] == 'q5'); open(f'{H}/vm.txt', 'w').write(f"{V['q6'][0] + KR['q6'][0] - q5['a']:.2f} {w('q6', 'вместе') - q5['a']:.2f} {q5['b'] - q5['a']:.3f}"); print('вместе:', open(f'{H}/vm.txt').read()); print('кадров после RIFE:', ' '.join(f'{k}:{int(v) + 1}' for k, v in N.items())); json.dump({k: int(v) + 1 for k, v in N.items()}, open(f'{H}/nuzhno.json', 'w'))
