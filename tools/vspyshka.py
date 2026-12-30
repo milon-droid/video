@@ -1,7 +1,7 @@
 """Вспышка у края: верх или низ кадра резко светлеет/темнеет, а середина не меняется (затемнение под текстом включилось рывком).
-python3 tools/vspyshka.py ролик.mp4 [порог=7]"""
+python3 tools/vspyshka.py ролик.mp4 [порог=15]"""
 import sys, subprocess as sp, numpy as np
-V = sys.argv[1]; G = float(sys.argv[2]) if len(sys.argv) > 2 else 7
+V = sys.argv[1]; G = float(sys.argv[2]) if len(sys.argv) > 2 else 15
 fps = eval(sp.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', V], capture_output=True, text=True).stdout.strip())
 x = np.frombuffer(sp.run(['ffmpeg', '-v', 'error', '-i', V, '-vf', 'scale=36:64:flags=area', '-pix_fmt', 'gray', '-f', 'rawvideo', '-'], capture_output=True).stdout, 'u1').reshape(-1, 64, 36).astype(float)
 d = np.diff(x, axis=0); mid = np.abs(d[:, 24:38]).mean((1, 2)); bad = []
