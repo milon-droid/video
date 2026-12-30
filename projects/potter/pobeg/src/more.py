@@ -3,7 +3,7 @@ H0 = 10.6                                                                       
 GRM = lambda: mm('gran', lambda: img('gran', 'granite_wall', .35, (1.15, 1.10, 1.02), .10, bump=.7))
 BELm = lambda: mm('belm', lambda: img('belm', 'white_plaster_02', .22, (1.02, 1.0, .95), .06, bump=.2, rough=.9))
 SLAN = lambda: mm('slan', lambda: img('slan', 'roof_slates_03', .35, (.62, .74, .78), .08, bump=.8, rough=.6))
-KVA = lambda: mm('kva', lambda: img('kva', 'granite_wall', .9, (.80, .78, .74), .05, obj=True, bump=.3))
+KVA = lambda: mm('kva', lambda: img('kva', 'granite_wall', .9, (.74, .76, .78), .05, obj=True, bump=.3))
 def more(sila=1., seed=3, col=(.004, .016, .022), size=64, tiles=7, res=13, cx=0, cy=0, pena=.05, kamen=None):
     """sila: .15 штиль, .5 волна, 1 шторм. kamen=(x, y, rx, ry): вокруг него пена прибоя."""
     me = bpy.data.meshes.new('more'); me.from_pydata([(0, 0, 0), (1, 0, 0), (1, 1, 0)], [], [(0, 1, 2)]); o = link(bpy.data.objects.new('more', me)); q = o.modifiers.new('o', 'OCEAN'); q.geometry_mode = 'GENERATE'; q.repeat_x = q.repeat_y = tiles; q.resolution = q.viewport_resolution = res; q.spatial_size = size; q.size = 1; q.wave_scale = 4.6 * sila; q.choppiness = min(1.35, .7 + .7 * sila); q.wind_velocity = 9 + 13 * sila; q.wave_scale_min = .01; q.wave_alignment = .35; q.wave_direction = .5; q.random_seed = seed; q.use_foam = True; q.foam_layer_name = 'foam'; q.foam_coverage = pena
@@ -30,21 +30,22 @@ def more(sila=1., seed=3, col=(.004, .016, .022), size=64, tiles=7, res=13, cx=0
     def lodka(e, x, y, rz, L_=5., k=1., dz=0):                                       # предмет качается на волне
         dx, dy = math.sin(rz) * L_ / 2, -math.cos(rz) * L_ / 2; a, b_ = vys(x + dx, y + dy), vys(x - dx, y - dy); c1, c2 = vys(x - dy * .5, y + dx * .5), vys(x + dy * .5, y - dx * .5); e.location = (x, y, (a + b_ + c1 + c2) / 4 + dz); e.rotation_mode = 'XYZ'; e.rotation_euler = (math.atan2(b_ - a, L_) * k, math.atan2(c1 - c2, L_ * .5) * k * .8, rz)
     return tick, vys, lodka
+ROVNO = [1]
 def skh(x, y):                                                                    # высота скалы: гребень вдоль x, макушка слева, хвост вправо, площадка под дом
     a = max(0., 1 - ((x + 2) / 31) ** 2 - (y / (12.5 + 2.5 * math.sin(x * .2))) ** 2); top = 13.2 * math.exp(-((x + 5) / 13) ** 2) + 6.4 * math.exp(-((x - 14) / 10) ** 2) + 2.2; h = top * a ** .62 - 3.2 * (1 - a)
     v = Vector((x * .11, y * .11, 3.)); r = noise.hetero_terrain(v, .9, 2.1, 7, .6) ; c = abs(noise.noise(Vector((x * .30 + y * .16, y * .10, 7)))) * 2.6; h += (r - .9) * 2.4 * min(1, a * 3) - c * min(1, a * 4) + min(1, a * 4) * (1.5 * (noise.ridged_multi_fractal(Vector((x * .16, y * .22, 5)), .9, 2.2, 6, 1, 2) - 1.1) + .5 * noise.noise(Vector((x * .9, y * .9, 1))) + .35 * noise.noise(Vector((x * 2.1, y * 2.1, 4))))
-    d = max(abs(x + 6) / 8.2, abs(y) / 6.2); u = 1 - ss(d, .92, 1.25); return h * (1 - u) + H0 * u
+    d = max(abs(x + 6) / 8.2, abs(y) / 6.2); u = (1 - ss(d, .92, 1.25)) * ROVNO[0]; return h * (1 - u) + H0 * u
 def skala(x0=0, det=.42, tochka=False):
     m = mm('sk', lambda: None) or MT.__setitem__('sk', skmat()) or MT['sk']; X = np.arange(-38, 36, det); Y = np.arange(-19, 19, det); n = len(X); V = [(x + .5 * noise.noise(Vector((x * .4, y * .4, 11))), y + .7 * noise.noise(Vector((x * .4, y * .4, 21))), skh(x, y)) for y in Y for x in X]
     glyby(m); return mesh('sk', V, [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(len(Y) - 1) for i in range(n - 1)], m, True)
 def glyby(m, n=110, seed=5):                                                       # настоящие отсканированные глыбы, утопленные в скалу
-    R = random.Random(seed); K = [q for a in ('rock_face_01', 'coast_rocks_05', 'namaqualand_cliff_02') for q in lib_(a, lambda s: 'LOD' not in s or s.endswith('LOD0'))][:6]
+    R = random.Random(seed); K = [q for a in ('namaqualand_boulder_02', 'namaqualand_boulder_03', 'coast_rocks_01', 'coast_rocks_03') for q in lib_(a, lambda s: 'LOD' not in s or s.endswith('LOD0'))][:8]
     for me in K: me.materials.clear(); me.materials.append(m)
-    D = [max(max(abs(v.co[i]) for i in range(3)) for v in list(me.vertices)[::50]) for me in K]; k = 0
+    D = [max(max(abs(v.co[i]) for i in range(3)) for v in list(me.vertices)[::7]) for me in K]; k = 0
     while k < n:
         x, y = R.uniform(-31, 27), R.uniform(-13, 13); h = skh(x, y)
         if h < -.5 or abs(x + 6) < 9.4 and abs(y) < 6.5: continue
-        i = R.randrange(len(K)); s = R.uniform(2.2, 5.2); o = link(bpy.data.objects.new('gl', K[i])); o.scale = (s / D[i],) * 3; o.location = (x, y, h - s * .42); o.rotation_euler = (R.uniform(-.4, .4), R.uniform(-.4, .4), R.uniform(0, 6.3)); k += 1
+        i = R.randrange(len(K)); s = R.uniform(1.6, 4.6); o = link(bpy.data.objects.new('gl', K[i])); o.scale = (s / D[i],) * 3; o.location = (x, y, h - s * .42); o.rotation_euler = (R.uniform(-.4, .4), R.uniform(-.4, .4), R.uniform(0, 6.3)); k += 1
 def skmat():                                                                      # камень: снимок скалы, у воды чёрный и мокрый, выше светлее, лишайник
     m, T, b = _mat('sk', .85); N, L = T.nodes, T.links; g = N.new('ShaderNodeNewGeometry'); O = []
     for a, s in (('rock_face_03', .16), ('seaside_rock', .30)):
@@ -59,7 +60,7 @@ def rify():                                                                     
         n = 40; V = [(x + r * 1.7 * (i / n - .5) * 2, y + r * (j / n - .5) * 2, h * max(0, 1 - (2 * i / n - 1) ** 2 - (2 * j / n - 1) ** 2) ** .5 * (1 + 1.1 * noise.noise(Vector((i * .16 + x, j * .16, 2)))) - 1.0) for j in range(n + 1) for i in range(n + 1)]; mesh('rf', V, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(n) for i in range(n)], m, True)
 def mayak(etap=None, x=-6., y=0., z=H0, okna=0., ogon=0., belyi=True, krysha=True):
     """Дом 8,8×7,3 м, башня 2,9×2,9 м высотой 11 м у торца −x. Возвращает список слоёв стройки снизу вверх: [(имя, предметы)]. okna — свет в окнах, ogon — сила огня."""
-    MT['stn'] = BELm() if belyi else GRM(); MT['ugl_'] = KVA(); MT['gr_'] = GRM(); SLAN(); MT['tem'] = _mat('tem', .6, (.012, .012, .014))[0]; MT['okn'] = emi('okn', (1, .62, .25), okna) if okna else _mat('okn', .12, (.02, .03, .04))[0]; MT['zhel'] = _mat('zhel', .45, (.05, .10, .09), .6)[0]; S_ = []; L_, W_, ST, KN = 8.8, 7.3, 3.7, 6.35; xt = -L_ / 2 - 1.45; P = lambda px, py, pz: (x + px, y + py, z + pz)
+    MT['stn'] = BELm() if belyi else GRM(); MT['ugl_'] = KVA(); MT['gr_'] = mm('ter', lambda: img('ter', 'stacked_stone_wall', .30, (.86, .88, .90), .08, bump=.9)); SLAN(); MT['tem'] = _mat('tem', .6, (.012, .012, .014))[0]; MT['okn'] = emi('okn', (1, .62, .25), okna) if okna else _mat('okn', .12, (.02, .03, .04))[0]; MT['zhel'] = _mat('zhel', .45, (.05, .10, .09), .6)[0]; S_ = []; L_, W_, ST, KN = 8.8, 7.3, 3.7, 6.35; xt = -L_ / 2 - 1.45; P = lambda px, py, pz: (x + px, y + py, z + pz)
     def sl(nm, f): b = MB2(); f(b); S_.append((nm, b.done('mk')))
     def terr(b):
         b.box('gr_', P(-.6, 0, -.55), (L_ + 6.4, W_ + 4.6, 1.3)); hx, hy = (L_ + 6.4) / 2, (W_ + 4.6) / 2
@@ -127,10 +128,10 @@ class Bryzgi:                                                                   
     def at(s, t):                                                                  # подъём, замирание, падение
         u = np.clip((t - s.d) / (1 - s.d), 0, 1.2)[:, None]; g = 4 * u * (1 - u * .98); X = s.c + s.p0 + s.v * np.concatenate([u * 1.5, u * 1.5, np.zeros_like(u)], 1); X[:, 2] = s.c[2] + s.v[:, 2] * g[:, 0] / 1.0; k = s.s * .75 * (u[:, 0] > 0) * (u[:, 0] < 1.15); V = X[:, None, :] + s.T[None] * k[:, None, None]; s.o.data.vertices.foreach_set('co', V.astype('f').ravel()); s.o.data.update(); s.o.hide_render = not 0 < t < 1.2
         for a, b_, c_, z, o in s.P:
-            v = min(max((t - .08 * c_) / .92, 0), 1); o.hide_render = not 0 < v < 1; e = 1 - (1 - v) ** 2; o.location = (s.c[0] + a * s.r * (.30 + .5 * e), s.c[1] + b_ * s.r * .25, s.c[2] + s.h * c_ * .75 * 4 * e * (1 - .72 * e)); q = s.r * .36 * z * (.35 + .9 * e); o.scale = (q, q, q); o.rotation_euler = CAM[0].rotation_euler if CAM[0] else (0, 0, 0); o.color = (1, 1, 1, (1 - v) ** .8 * min(1, v * 9))
+            v = min(max((t - .08 * c_) / .92, 0), 1); o.hide_render = not 0 < v < 1; e = 1 - (1 - v) ** 2; o.location = (s.c[0] + a * s.r * (.30 + .5 * e), s.c[1] + b_ * s.r * .25, s.c[2] + s.h * c_ * .75 * 4 * e * (1 - .72 * e)); q = s.r * .20 * z * (.4 + .9 * e); o.scale = (q, q, q); o.rotation_euler = CAM[0].rotation_euler if CAM[0] else (0, 0, 0); o.color = (1, 1, 1, .30 * (1 - v) ** .8 * min(1, v * 9))
 _VP = []
 def voda_puff():
-    if not _VP: _VP.append(puffmat((.74, .82, .88), 2.6))
+    if not _VP: _VP.append(puffmat((.60, .69, .76), .75))
     o = mesh('vp', [(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [(0, 1, 2, 3)], _VP[0], False); o.visible_shadow = False; return o
 def grom(k=.10, az=-120, el=34, col=(.55, .68, .95), e=1.0):                       # штормовая ночь: тёмное небо, холодный верхний свет; возвращает вспышку молнии(сила)
     globals()['HZ'] = (.02, .03, .045); sky(NEBO, k, 60, 6, (.62, .80, 1.05)); s = sun(az, el, e, col, .25); z = sun(70, 28, 0, (.75, .85, 1), .05); b = next(n for n in sc.world.node_tree.nodes if n.type == 'BACKGROUND')
