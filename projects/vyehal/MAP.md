@@ -13,3 +13,7 @@
 
 ## v3 (30.12)
 `vremya3.py` время и реплики → `dvizh3.py <план>` кэш поз `$LIB/kesh3` → `semka3.py <план>` / `ochered3.sh` кадры 12 к/с `$LIB/ka3` → `montaj3.py [--sound|--list]` RIFE 24 к/с, субтитры, звук, музыка → `render/vyehal-v3-720.mp4`. Сцены — `kadr3.py`, предметы — `detali.py`, позы — `pozy3.py`, голос — `vo/v3.json`.
+
+## v4 (30.12)
+Новые сцены — `kadr4.py`: `ptica/tv` (птица Sprite Fright, поза и дыхание в `ptica.py`), `s23` (капля одним планом), `d2p` (пустая площадка), `rkom` (спальня Рекса с телевизором, поза `rson`). Монтаж и звук — `montaj4.py`: только настоящие записи, музыка тормозит вместе с каплей. Кадры телевизора — `$LIB/tv`.
+Подпись к посту: Characters: Sprite Fright, CC BY Blender Studio · Music: "Scheming Weasel" Kevin MacLeod (incompetech.com) CC BY 4.0 · Sounds: Oculus Audio Pack by Meta (CC BY 4.0).

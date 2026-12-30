@@ -1,12 +1,12 @@
 """Съёмка v3: python3 semka3.py <план> --f 0-30[:шаг] [--w 576 --spp 6 --th 2] --out папка. Ключевые 12 к/с; сцены и герои из kadr3, движение из kesh3; одинаковые кадры копируются."""
-import sys, os, argparse, time, shutil; import kadr3 as K; from kadr3 import *; from vremya3 import *
+import sys, os, argparse, time, shutil; import kadr3 as K, kadr4; from kadr3 import *; from vremya3 import *
 sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(max(0, min(1, (x - a) / (b - a)))); bell = lambda c, w, x: sm(c - w, c, x) * (1 - sm(c, c + w, x)); mix = lambda a, b, k: a + (b - a) * k
-KADR = dict(hrap='s1', son='s1', kap='s2', pov='s7', shl='s3', glaz='s4', kom='s5', pol='s6', shch='v1', dush='v2', kart='k1', got='d1', dver='d2', lico='d3', zakr='d2', glazok='d4'); GEN = {}
+KADR = dict(hrap='s1', kap='s23', glaz='s4', kom='s5', pol='s6', shch='v1', dush='v2', kart='k1', got='d1', dver='d2p', lico='d3', rkom='rkom', ptica='ptica', tv='tv'); DUR = DUR | dict(ptica=1.5, tv=2.); N = N | dict(ptica=18, tv=24); GEN = {}
 def lovi(n):                                                     # запоминаем, что создали помощники сцены, чтобы двигать это вместе с героем
     f = getattr(K, n)
     def g(*a, **k): b = set(L.sc.objects); r = f(*a, **k); GEN.setdefault(n, []).append((r, a, [o for o in L.sc.objects if o not in b])); return r
     setattr(K, n, g)
-[lovi(n) for n in ('geroi', 'ruka_tel', 'tube', 'pena', 'kaplya', 'slyuna', 'na_polu', 'cam', 'shapka', 'spit', 'podushka_f')]
+[lovi(n) for n in ('geroi', 'ruka_tel', 'tube', 'pena', 'kaplya', 'slyuna', 'na_polu', 'cam', 'shapka', 'spit', 'podushka_f')]; [setattr(kadr4, n, getattr(K, n)) for n in ('geroi', 'ruka_tel', 'tube', 'kaplya', 'na_polu', 'cam', 'spit', 'podushka_f')]
 class Kto:                                                       # герой из кэша вершин: поза, телефон у уха, волосы под телефоном
     def __init__(s, p, who, g):
         z = np.load(f'{LIB}/kesh3/{p}_{who}.npz'); s.v, s.ix = z['v'], z['ix']; s.pt = [eval(x) for x in z['pt']]; s.e = g[0][0]; s.pt0 = g[0][1]; O = {o.name.split('.0')[0]: o for o in g[0][4]}; s.o = []; i = 0; s.tel = None; s.E0 = s.e.matrix_world.copy()
@@ -54,7 +54,7 @@ class Plan:
             who = 'rex' if any(o.name.startswith('rex') for o in x[0][4]) else 'phil'
             if os.path.exists(f'{LIB}/kesh3/{p}_{who}.npz'): s.H[who] = Kto(p, who, x)
         s.g = g; s.z0 = None
-        if p in ('hrap', 'son', 'kap', 'pov', 'shl', 'glaz', 'kom'): s.z0 = K.CTX['z0']; s.M = K.CTX['M']
+        if p in ('hrap', 'glaz', 'kom', 'rkom'): s.z0 = K.CTX['z0']; s.M = K.CTX['M']
         vd = [o for o in L.sc.objects if o.type in ('MESH', 'CURVE') and o.data.materials and o.data.materials[0] and o.data.materials[0].name.startswith('voda')]; s.vd = [(o, o.matrix_world.copy()) for o in vd]; s.lt = [(o, o.data.energy, o.location.copy()) for o in L.sc.objects if o.type == 'LIGHT']; s.T0 = GEN['na_polu'][0][0].location.copy() if 'na_polu' in GEN else None
         if p in ('hrap', 'son'): o = next(o for x in g for o in x[0][4] if 'shirt' in o.name); s.sh = o; hd = next(o for x in g for o in x[0][4] if '_head' in o.name); [setattr(q, 'hide_render', True) for n in ('kaplya', 'tube') for q in GEN[n][-1][2]]; s.st = Struya(s.M, hd, GEN['podushka_f'][-1][0], K.voda()); v = np.empty(len(o.data.vertices) * 3, 'f'); o.data.vertices.foreach_get('co', v); s.sv = v.reshape(-1, 3)
         if p == 'dush':
@@ -72,22 +72,21 @@ class Plan:
             if p in ('dver', 'zakr'): R.e.location.y = R.E0.translation.y + .30             # стаканы не должны доставать до закрытой двери
         L.sc.view_layers[0].update()
         zv = .75 + .45 * max(0, sin(t * 2 * pi * .9)); dr = .0016 * sin(t * 61) * (sin(t * 2 * pi * .9) > 0)      # телефон звонит: свет дышит, корпус дрожит
-        if p in ('son', 'kap', 'pov', 'hrap'):
-            if p == 'hrap': zv, dr = .75, 0
+        if p in ('kap', 'hrap'):
+            if p == 'hrap' and t < 1.5: zv, dr = .75, 0
+            if p == 'kap': zv = .75 + .45 * max(0, sin(t * 2 * pi * .3)); dr = .0016 * sin(t * 15) if t < KP else 0      # слоу-мо: телефон дрожит медленно
             if s.T0: GEN['na_polu'][0][0].location = s.T0 + Vector((dr, dr * .6, 0)); [setattr(o.data, 'energy', e * zv) for o, e, q in s.lt if q.z < .12]
         if p == 'hrap':                                          # крупно лицо: храпит, слюна вытекает; плавный отъезд ровно в первый кадр плана son
-            s.st.at(.022 + .068 * sm(.1, 2.5, t), t - T, 1.9 - .55 * sm(1.7, T, t))
+            s.st.at(.022 + .150 * sm(.05, T, t) ** 1.1, t, 1.9 - .45 * sm(1., T, t))
             b = 1 + .016 * sin((t - T) * 2 * pi / 3.0); v = s.sv.copy(); m = np.median(v, 0); w8 = np.clip((v[:, 2] - .55) / .2, 0, 1) * np.clip((1.02 - v[:, 2]) / .2, 0, 1); v[:, :2] = m[:2] + (v[:, :2] - m[:2]) * (1 + (b - 1) * w8)[:, None]; s.sh.data.vertices.foreach_set('co', v.ravel()); s.sh.data.update()
-            k = sm(1.7, T, t); C0 = s.M + Vector((-.105, -.70, .03)); A0 = s.M + Vector((-.105, 0, .02)); g = (a0 - a1).length / (C0 - A0).length; e = (g ** k - 1) / (g - 1); smotri(c, C0.lerp(a0, e), A0.lerp(a1, e), 40 + (l - 40) * k, s.M)
+            k = sm(.75, T - .1, t); C0 = s.M + Vector((-.105, -.70, .03)); A0 = s.M + Vector((-.105, 0, .02)); g = (a0 - a1).length / (C0 - A0).length; e = (g ** k - 1) / (g - 1); smotri(c, C0.lerp(a0, e), A0.lerp(a1, e), 40 + (l - 40) * k, s.M)
         if p == 'son':
             M = s.M; s.st.at(.090 + .100 * sm(.2, T, t), t, 1.35); b = 1 + .016 * sin(t * 2 * pi / 3.0); v = s.sv.copy(); m = np.median(v, 0); w8 = np.clip((v[:, 2] - .55) / .2, 0, 1) * np.clip((1.02 - v[:, 2]) / .2, 0, 1); v[:, :2] = m[:2] + (v[:, :2] - m[:2]) * (1 + (b - 1) * w8)[:, None]; s.sh.data.vertices.foreach_set('co', v.ravel()); s.sh.data.update()
             k = sm(0, T, t); smotri(c, a0 + Vector((-.03, .34, .06)) * k, a1 + Vector((-.03, 0, .05)) * k, l + 4 * k, M)
-        if p == 'kap':
-            u = t / T; z = .34 - .12 * u - .43 * u * u * u; q = 1 + .10 * sin(t * 11) * (1 - .5 * u); D_ = Matrix.Translation((0, 0, z)); Kp = GEN['kaplya'][0][1][0]; Sq = Matrix.Translation(Kp) @ Matrix.Diagonal((1 / q ** .5, 1 / q ** .5, q, 1)) @ Matrix.Translation(-Kp); s.put(s.vd, D_ @ Sq); [setattr(o, 'location', q_ + Vector((0, 0, z))) for o, e, q_ in s.lt[-2:]]; an = -.95 + .70 * u; r_ = a0 - Kp; r_ = Matrix.Rotation(an, 3, 'Z') @ r_ * (1.05 - .15 * u); r_.z *= 1 - .35 * u; smotri(c, Kp + r_ + Vector((0, 0, z)), a1 + Vector((0, 0, z + .02)), l, Kp + Vector((0, 0, z)))
-        if p == 'pov':
-            u = (t / T); k = 1 - .97 * u ** 1.5; Kp = GEN['kaplya'][0][1][0]; e = a0; tr = s.M - Vector((0, 0, .05)); pos = e.lerp(tr, k) + Vector((.004 * sin(t * 12), 0, .012 * k)); s.put([x for x in s.vd if x[0] == GEN['kaplya'][0][0]], Matrix.Translation(pos - Kp) @ Matrix.Translation(Kp) @ Matrix.Rotation(.25 * sin(t * 6), 4, 'X') @ Matrix.Translation(-Kp)); smotri(c, a0, a1, l + 2 * u, pos if k > .15 else e.lerp(tr, .15))
-        if p == 'shl':
-            u = t / T; C = Vector((s.M.x, s.M.y, .0265)); r_ = .35 + 1.15 * u ** .45; h = max(.06, 1.25 * sin(pi * min(1, u * 1.02) ** .62)); s.put(s.vd, Matrix.Translation(C) @ Matrix.Diagonal((r_, r_, h, 1)) @ Matrix.Translation(-C)); (t > .30 and not getattr(s, 'sw', 0)) and (ekran_smena('zvonok', 'razgovor'), setattr(s, 'sw', 1)); k = sm(0, T, t); smotri(c, a0 + (C - a0) * .12 * k, a1, l, C)
+        if p == 'kap':                                           # один план: летим за каплей вниз, удар в кнопку, корона, звонок принят
+            g = K.CTX['g']; K0, C = g['K'], g['C']; u = min(1, t / KP); z = .34 - .10 * u - .2105 * u ** 2.6; q = 1 + .10 * sin(t * 11) * (1 - .5 * u); Z_ = Vector((0, 0, z)); Kp = Vector((K0.x, K0.y, .30)); D_ = Matrix.Translation(Z_ - Vector((0, 0, .30))) @ Matrix.Translation(Kp) @ Matrix.Diagonal((1 / q ** .5, 1 / q ** .5, q, 1)) @ Matrix.Translation(-Kp); s.put(g['kap'], D_); [setattr(o, 'hide_render', t >= KP) for o, _ in g['kap']]; [setattr(o, 'location', m + Z_ - Vector((0, 0, .30))) for o, m in g['sv']]
+            w = max(0, min(1, (t - KP) / (T - KP))); r_ = .35 + 1.15 * w ** .45; h = max(.06, 1.25 * sin(pi * min(1, w * 1.02 + .06) ** .62)); s.put(g['kor'], Matrix.Translation(C) @ Matrix.Diagonal((r_, r_, h, 1)) @ Matrix.Translation(-C)); [setattr(o, 'hide_render', t < KP) for o, _ in g['kor']]
+            (t > KP + .28 and not getattr(s, 'sw', 0)) and (ekran_smena('zvonok', 'razgovor'), setattr(s, 'sw', 1)); P = Vector((K0.x, K0.y, z)); r0 = Matrix.Rotation(-.95 + .55 * u, 3, 'Z') @ (a0 - K0) * (1.05 - .15 * u); r0.z *= 1 - .20 * u; k = sm(.70, KP + .15, t); A = (P + r0).lerp(C + Vector((.34, -.10, .30)), k); B = (P + Vector((0, 0, -.03))).lerp(C + Vector((-.055, -.018, 0)), k); A = A.lerp(C + (A - C) * .90, sm(KP, T, t)); smotri(c, A, B, mix(l, 47, k), P if t < KP else C)
         if p == 'glaz': k = sm(.9, 1.15, t); smotri(c, a0 + (a1 - a0) * (.05 * t / T + .13 * k), a1, l, fo, .02 * k)
         if p == 'kom':
             j = sm(T - .42, T, t); E = F.E0; Pv = Vector((0, -.75, .45)); F.e.matrix_world = Matrix.Translation(Vector((0, -.42, -.30)) * j ** 1.6) @ Matrix.Translation(Pv) @ Matrix.Rotation(1.15 * j ** 1.4, 4, 'X') @ Matrix.Translation(-Pv) @ E; k = t / T; smotri(c, a0 + Vector((-.10 * k, .30 * k, -.06 * k)), a1, l + 1.5 * k, s.M, s.a[5])
@@ -101,16 +100,17 @@ class Plan:
         if p == 'kart':
             Ls = s.cl[-1]; u = min(.985, .03 + .955 * t / T); x = u * Ls; j = max(n for n, q in enumerate(s.cl) if q <= x); j = min(j, len(s.P) - 2); w = (x - s.cl[j]) / (s.cl[j + 1] - s.cl[j]); cr = lambda q: s.P[max(0, min(len(s.P) - 1, q))]; f = lambda w: .5 * (2 * cr(j) + (cr(j + 1) - cr(j - 1)) * w + (2 * cr(j - 1) - 5 * cr(j) + 4 * cr(j + 1) - cr(j + 2)) * w * w + (3 * cr(j) - cr(j - 1) - 3 * cr(j + 1) + cr(j + 2)) * w ** 3); q = f(w); g = f(min(1, w + .02)) - f(max(0, w - .02)); an = math.atan2(g.y, g.x) + pi / 2; F.e.location = (q.x, q.y, .10 * abs(sin(t * 2 * pi * 2.3)) * .5); F.e.rotation_euler = (0, 0, an)
             for o in s.ln: o.data.bevel_factor_mapping_start = 'SPLINE'; o.data.bevel_factor_start = u
-            k = sm(.5, 2.4, t) * 1.0; A0, L0 = q + Vector((.35, -2.6, 5.2)), q + Vector((0, .15, .3)); smotri(c, A0.lerp(a0, k), L0.lerp(a1, k), mix(50, l, k), None, .10 * (1 - k)); s.c.data.dof.use_dof = False
+            k = sm(.25, 1.5, t); A0, L0 = q + Vector((.35, -2.6, 5.2)), q + Vector((0, .15, .3)); smotri(c, A0.lerp(a0, k), L0.lerp(a1, k), mix(50, l, k), None, .10 * (1 - k)); s.c.data.dof.use_dof = False
         if p == 'got': j = sm(T - .28, T, t); k = t / T; H = F.W((0, -.1, 1.2)) if hasattr(F, 'W') else None; smotri(c, a0 + Vector((.08 - .16 * k, -.03 * k, 0)) + Vector((-.06, 0, 0)) * j, a1 + Vector((0, .14 * j, 0)), l, fo, -.03 * j)
         if p == 'dver': o = sm(.02, .42, t); K.CTX['dver'].rotation_euler[2] = 1.75 * o + .07 * bell(.52, .14, t); k = sm(.5, T, t); smotri(c, a0 + (a1 - a0) * .16 * k, a1, l, fo); key += []
-        if p == 'zakr': K.CTX['dver'].rotation_euler[2] = 1.75 * (1 - sm(.10, 1.22, t)); smotri(c, a0 + (a1 - a0) * .16, a1, l, fo)
         if p == 'lico': k = sm(0, T, t); smotri(c, a0 + (a1 - a0) * .20 * k, a1, l, fo)
-        if p == 'glazok': k = sm(T - 1.7, T - .35, t); c.data.fisheye_lens = 7.2 + 7.5 * k; smotri(c, a0, a1 + Vector((0, 0, .10 * k)), None, None)
+        if p in ('ptica', 'tv'): kadr4.ptica_at(i); k = t / T; p == 'ptica' and smotri(c, a0 + Vector((-.10 * k, .38 * k, .06 * k)), a1 + Vector((0, 0, .06 * k)), l, fo)
+        if p == 'rkom':                                          # с экрана телевизора — назад, через кровать: Рекс лежит
+            K.CTX['tvn'].image.filepath = f'{LIB}/tv/tv_{i % 24:04d}.png'; K.CTX['tvn'].image.reload(); K.CTX['tvl'].data.energy = 26 * (1 + .10 * sin(t * 13)); k = sm(.10, 1.75, t); X_ = K.CTX['tvx']; A = Vector((X_, 2.233 - .72, 1.62)); g = 5.2; e = (g ** k - 1) / (g - 1); m = sm(1.7, T, t); P_ = A.lerp(a0, e); smotri(c, P_ + Vector((-.16, .70, -.12)) * m, Vector((X_, 2.2, 1.62)).lerp(a1, k) + Vector((-.16, 0, -.16)) * m, l, None); c.data.dof.focus_distance = mix(.72, (s.M - P_).length, sm(.5, 1.6, t)); c.data.dof.aperture_fstop = 5.6
         L.sc.view_layers[0].update(); return tuple(key)
 if __name__ == '__main__':
     P = argparse.ArgumentParser(); P.add_argument('p'); P.add_argument('--f', default=''); P.add_argument('--w', type=int, default=576); P.add_argument('--spp', type=int, default=6); P.add_argument('--th', type=int, default=2); P.add_argument('--out', default=LIB + '/ka3'); q = P.parse_args(); os.makedirs(q.out, exist_ok=True); f, st = (q.f.split(':') + ['1'])[:2]; f = f or f'0-{N[q.p] - 1}'; g = f.split('-'); R_ = range(int(g[0]), min(int(g[-1]), N[q.p] - 1) + 1, int(st)); s = Plan(q.p); L.sc.render.use_persistent_data = True; L.sc.cycles.adaptive_threshold = .08; L.sc.cycles.adaptive_min_samples = 4
     for i in R_:
         o = f'{q.out}/{q.p}_{i:04d}.png'
         if os.path.exists(o): continue
-        t0 = time.time(); s.at(i); L.render(o[:-4] + '_.png', q.w, q.w * 16 // 9, q.spp, exp=.35, th=q.th); os.rename(o[:-4] + '_.png', o); print(q.p, i, round(time.time() - t0, 1), 'с', flush=True)
+        t0 = time.time(); s.at(i); L.render(o[:-4] + '_.png', q.w, q.w * 9 // 16 if q.p == 'tv' else q.w * 16 // 9, q.spp, exp=.35, th=q.th); os.rename(o[:-4] + '_.png', o); print(q.p, i, round(time.time() - t0, 1), 'с', flush=True)

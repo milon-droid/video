@@ -39,6 +39,10 @@ Q = {"snow": "3363 0208 2890", "wind": "0595 0146 0154 0155 1714", "car engine":
      "kettle": "0660", "television": "1786 2134", "creaking door": "3211 3205", "knock": "0320 0015", "dripping": "1386", "metal": "0303 0359", "cough": "2183", "tape": "0566 2691", "coin": "0193", "metro": "3040 3039 3043 2153 2967 3032 0090 0093"}
 Q.update({"airplane":"3004 3006","traffic":"2388 2387","pouring":"1155","steam":"0227","city":"2762","wings":"2891 2892"})
 QUERY = {n: q for q, ns in Q.items() for n in ns.split()}
+# «Уже выехал», 30.12: настоящие записи вместо синтеза
+NEW = {"snoring": "0170", "toothbrush": "0718", "vibrate": "1034 0022 0023", "body fall": "2452 2453 2454", "wooden chair": "0516", "fast steps": "1318 1319", "water drop": "1384", "door opening": "1703 1702 1320", "apartment door": "1704", "door handle": "0224", "heat": "1779 1780 1781", "cicada": "3002",
+       "flies": "0822", "cathode": "1783", "busy": "1610 1611", "mouth": "0352 0353 0354", "coat": "1104", "sink": "1026 1027", "yawn": "1406", "wipers": "1509 3111 3112", "rain": "1295 1297", "phone ring": "0375"}
+Q.update({k: v for k, v in NEW.items() if v}); QUERY.update({n: q for q, ns in NEW.items() for n in ns.split()})
 _cache = {}
 def page_link(n):
     q = QUERY.get(n, n)
