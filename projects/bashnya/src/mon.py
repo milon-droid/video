@@ -27,17 +27,37 @@ def sost(L, m, vox=.03):                                              # фигу
 def ryad(b0, loc, rz=0, k=1): e = bpy.data.objects.new('g', None); S.collection.objects.link(e); [setattr(o, 'parent', e) for o in list(S.objects) if o not in b0 and o is not e and o.parent is None]; e.location = loc; e.rotation_euler = (0, 0, rz); e.scale = (k,) * 3; return e
 # ── основание и стела
 [disk((0, 0, .12 + i * .22), 8.6 - i * 1.15, .24, GS, 'Z', 96) for i in range(4)]; Z0 = .9
-prof([(Z0, 1.75), (Z0 + .55, 1.75), (Z0 + .56, 1.45), (Z0 + 2.9, 1.42), (Z0 + 3.0, 1.28), (20.2, 1.0)], GR)
-[prof([(z, w := 1.29 - (z - 3.9) * .0171), (z + .035, w)], GT, .002) for z in [3.9 + i * 1.35 for i in range(12)]]
-for a in range(4):                                                    # резьба на гранях: рамки и ромбы кошкар-муйиз
-    R = mu.Matrix.Rotation(a * pi / 2, 4, 'Z')
-    for i in range(11):
-        z = 4.6 + i * 1.35; w = 1.29 - (z - 3.9) * .0171; o = cube((0, -w, z), (.9, .09, 1.0), GR, 0, .03); o.matrix_world = R @ mu.Matrix.Translation((0, -w, z)); L = []
-        for s in (-1, 1): L.append(tube([(s * .035, 0, -.38), (s * .035, 0, .06)] + [(s * (.205 - (.17 - .022 * t) * cos(t)), 0, .10 + (.17 - .022 * t) * sin(t)) for t in [j * .4 for j in range(13)]], .032, GS)); L.append(tube([(s * .33, 0, -.38), (s * .20, 0, -.16), (s * .07, 0, -.38)], .026, GS))
-        for q in L: q.matrix_world = R @ mu.Matrix.Translation((0, -w - .05, z))
-    for q in (disk((0, 0, 0), .80, .16, GS), disk((0, 0, 0), .64, .22, GR), disk((0, 0, 0), .15, .30, GS), *[tube([(.2 * cos(t), -.12, .2 * sin(t)), (.58 * cos(t), -.12, .58 * sin(t))], .045, GS) for t in [j * pi / 6 for j in range(12)]]): q.matrix_world = R @ mu.Matrix.Translation((0, -1.05, 21.35)) @ q.matrix_basis
-prof([(20.2, 1.22), (20.55, 1.22), (20.56, .98), (22.15, .98), (22.16, 1.2), (22.7, 1.2), (22.71, .92), (23.15, .74), (23.5, .72), (23.8, .95), (23.81, 1.12), (24.1, 1.12)], GR)
-[tube([(x, y, 23.0), (x * 1.25, y * 1.25, 23.3), (x * 1.3, y * 1.3, 23.7)], .13, GS) for x, y in ((.78, 0), (-.78, 0), (0, .78), (0, -.78))]
+prof([(Z0, 1.75), (Z0 + .55, 1.75), (Z0 + .56, 1.45), (Z0 + 2.9, 1.42), (Z0 + 3.0, 1.28)], GR)
+def lat(P, m, p=(0, 0, 0), n=28): return ob('lat', [(p[0] + r * cos(2 * pi * i / n), p[1] + r * sin(2 * pi * i / n), p[2] + z) for z, r in P for i in range(n)], [tuple(range(n))] + [tuple((len(P) - 1) * n + i for i in range(n))] + [(k * n + i, k * n + (i + 1) % n, k * n + n + (i + 1) % n, k * n + n + i) for k in range(len(P) - 1) for i in range(n)], m, True)
+def zav(x, z, r, d, a0=0, k=11, w=.03): return tube([(x + d * (r * (1 - t / (k * .5))) * cos(a0 + t), 0, z + (r * (1 - t / (k * .5))) * sin(a0 + t)) for t in [j * .4 for j in range(k)]], w, GS)      # завиток
+def uzor(w, h, r=.03):                                                # казахский узор «кошкар-муйиз» в рамке w×h
+    L = [tube([(-w, 0, -h), (w, 0, -h), (w, 0, h), (-w, 0, h)], r * .7, GS, True), tube([(0, 0, -h * .85), (0, 0, h * .15)], r, GS)]
+    for d in (-1, 1): L += [tube([(0, 0, h * .15), (d * w * .25, 0, h * .55), (d * w * .62, 0, h * .62), (d * w * .78, 0, h * .30), (d * w * .55, 0, h * .08), (d * w * .36, 0, h * .24)], r, GS), tube([(0, 0, -h * .55), (d * w * .40, 0, -h * .18), (d * w * .78, 0, -h * .32), (d * w * .68, 0, -h * .66), (d * w * .38, 0, -h * .58)], r, GS), tube([(d * w * .1, 0, h * .85), (d * w * .5, 0, h * .80), (d * w * .85, 0, h * .85)], r, GS)]
+    return L
+ZA, ZB = 3.9, 17.1; sh = lambda z: 1.22 - (z - ZA) * .0125             # полуширина ствола
+prof([(ZA, sh(ZA) - .14), (ZB, sh(ZB) - .14)], GR, .01); prof([(ZA, sh(ZA) + .05), (ZA + .45, sh(ZA) + .05)], GR)
+def plita(z, h, w): prof([(z, w - .05), (z + .06, w), (z + h - .06, w), (z + h, w - .05)], GR, .03)
+plita(17.1, .5, 1.17); plita(18.9, .5, 1.17); plita(21.1, .5, 1.17); prof([(21.6, 1.02), (21.72, 1.02), (21.95, 1.15), (22.15, 1.15), (22.32, .85)], GR)
+prof([(17.6, .82), (18.9, .82)], GR); prof([(22.3, .60), (22.45, .66), (22.75, .78), (23.05, .72), (23.35, .58), (23.6, .62)], GR, .06)
+n = 14; ob('bochka', [(q * r, p_ * r, z) for z, r in [(19.4 + 1.7 * i / n, .86 + .32 * (1 - abs(2 * i / n - 1) ** 3) ** .5) for i in range(n + 1)] for q, p_ in [(math.copysign(abs(cos(t)) ** .42, cos(t)), math.copysign(abs(sin(t)) ** .42, sin(t))) for t in [2 * pi * j / 48 for j in range(48)]]], [tuple(range(48)), tuple(n * 48 + i for i in range(48))] + [(k * 48 + i, k * 48 + (i + 1) % 48, k * 48 + 48 + (i + 1) % 48, k * 48 + 48 + i) for k in range(n) for i in range(48)], GR, True)
+prof([(23.58, 1.02), (23.66, 1.16), (23.92, 1.20), (24.05, 1.10)], GR, .06)
+for a in range(4):
+    R = mu.Matrix.Rotation(a * pi / 2, 4, 'Z'); st = lambda L, y, z: [setattr(q, 'matrix_world', R @ mu.Matrix.Translation((0, y, z)) @ q.matrix_basis) for q in L]
+    c = lat([(0, .20), (.5, .20), (.55, .25), (.68, .25), (.73, .19), (.85, .27), (1.1, .27), (1.2, .19), (1.25, .235)] + [(1.3 + i * (ZB - ZA - 2.6) / 8, .225) for i in range(9)] + [(ZB - ZA - q, r) for q, r in ((1.25, .235), (1.2, .19), (1.1, .27), (.85, .27), (.73, .19), (.68, .25), (.55, .25), (.5, .20), (0, .20))], GR); st([c], 0, 0)
+    c.matrix_world = R @ mu.Matrix.Translation((sh(ZA) - .20, -sh(ZA) + .20, ZA)) @ mu.Matrix.Shear('XY', 4, (-.0125, .0125))          # угловая колонна с «луковицами», ствол сужается
+    for i in range(10): z = ZA + 1.05 + i * 1.24; w = sh(z) - .12; q = cube((0, 0, 0), (1.12, .10, 1.21), GR, 0, .02); st([q], -w, z); st(uzor(.42, .54), -w - .055, z)
+    st([cube((0, 0, 0), (.78, .12, 1.26), GR, 0, .02)], -.86, 18.25); st(uzor(.30, .54), -.925, 18.25)
+    for d in (-1, 1): st([disk((d * .72, 0, .36), .27, .34, GR), disk((d * .72, 0, -.30), .34, .30, GR)], -.90, 18.25); st([zav(d * .72, .36, .20, d), zav(d * .72, -.30, .14, d)], -1.08, 18.25)
+    M_ = [disk((0, 0, 0), .84, .12, GR, 'Y', 72), tube([(.80 * cos(t), -.06, .80 * sin(t)) for t in [j * pi / 32 for j in range(64)]], .045, GS, True), tube([(.17 * cos(t), -.06, .17 * sin(t)) for t in [j * pi / 12 for j in range(24)]], .035, GS, True), tube([(-.14, -.06, 0), (.14, -.06, 0)], .02, GS), tube([(0, -.06, -.14), (0, -.06, .14)], .02, GS)]
+    if a == 0:                                                        # герб: шанырак, лучи, крылья
+        M_ += [tube([(.23 * cos(t), -.06, .23 * sin(t)), ((.66 if .9 < t < 2.3 else .40) * cos(t), -.06, (.66 if .9 < t < 2.3 else .40) * sin(t))], .024, GS) for t in [j * pi / 16 for j in range(32)]]
+        for d in (-1, 1): M_ += [tube([(d * (.42 + .07 * k) * cos(t), -.06, .10 + (.36 + .07 * k) * sin(t) * 1.1) for t in [-.5 + j * .16 for j in range(10)]], .024, GS) for k in range(4)] + [tube([(d * .40, -.06, -.2), (d * .55, -.06, -.42), (d * .30, -.06, -.62)], .035, GS, rr=[1, 1.3, .5])]
+        M_ += [tube([(.62 * cos(t), -.06, .62 * sin(t)) for t in [4.1 + j * .125 for j in range(10)]], .05, GS)]
+    elif a == 2: M_ += [tube([(.80 * cos(k * pi / 2) + .52 * cos(t), -.06, .80 * sin(k * pi / 2) + .52 * sin(t)) for t in [k * pi / 2 + pi - 1.05 + j * .21 for j in range(11)]], .028, GS) for k in range(4)] + [zav(.30 * cos(t), .30 * sin(t), .11, 1) for t in (pi / 4, 3 * pi / 4, 5 * pi / 4, 7 * pi / 4)]
+    else: M_ += [tube([((.22 + .54 * u) * cos(t + .9 * u), -.06, (.22 + .54 * u) * sin(t + .9 * u)) for u in [j / 7 for j in range(8)]], .045, GS, rr=[.5, .8, 1, 1.2, 1.3, 1.2, .9, .4]) for t in [j * pi / 9 for j in range(18)]]
+    st(M_, -1.20, 20.25)
+    v = cube((0, 0, 0), (1.7, .02, .02), GR); v.data.transform(mu.Matrix.Scale(.01, 4)); r_ = disk((0, 0, 0), .20, 1.75, GR, 'X'); st([r_], -.84, 23.38); st([disk((0, 0, 0), .10, 1.80, GS, 'X')], -.84, 23.38)                     # валики капители
+    st([zav(d * .24, 0, .20, d, 0, 11, .026) for d in (-1, 1)] + [tube([(d * .08, 0, -.25), (d * .42, 0, .02), (d * .50, 0, .30)], .03, GS, rr=[1, 1, .4]) for d in (-1, 1)], -.80, 22.75)
 ob('skala', [(x, y, z) for z, r in ((24.05, .9), (24.5, .45), (24.75, .35)) for x, y in ((r, r * .5), (-r, r * .5), (-r, -r * .5), (r, -r * .5))], [(0, 1, 2, 3), (8, 9, 10, 11)] + [(k * 4 + i, k * 4 + (i + 1) % 4, k * 4 + 4 + (i + 1) % 4, k * 4 + 4 + i) for k in range(2) for i in range(4)], BR)
 # ── крылатый барс (бежит в −X), на нём воин
 b0 = set(S.objects); vs, fs = glb('m_leo'); vs = fit(vs, 3.5, pi, 0); ob('bars', vs, fs, BR, True); zt = max(v.z for v in vs if abs(v.x) < .3)

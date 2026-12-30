@@ -11,7 +11,7 @@ const ln = (P, col, w, p = 1) => { c.strokeStyle = col; c.lineWidth = w; c.lineC
 const T = (s, x, y, sz, col = '#fff', o = {}) => { let q = sz, ls = o.ls ?? -sz * .035; const set = () => { c.font = `${o.w || 900} ${q}px Onest`; c.letterSpacing = ls + 'px' }; set(); if (o.max) { const m = c.measureText(s).width; if (m > o.max) { ls *= o.max / m; q *= o.max / m; set() } } c.textAlign = o.a || 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = col; c.fillText(s, x, y); const w = c.measureText(s).width; c.letterSpacing = '0px'; return w };
 const mal = (s, x, y, o = {}) => T(s, x, y, o.sz || 42, o.col || SER, { w: 600, ls: 0, ...o }), kr = (s, x, y, sz, o = {}) => T(s, x, y, sz, o.col || '#fff', { w: 800, ...o });
 // ---------- живые предметы: 13 кадров поворота туда-обратно
-const I = {}; for (const k of 'ben piz kol ferma detal fura kniga bashnya zakl bolt kruas baur chash golub yurta mon pesok remen znak pin kal kvadr treug molot gelik'.split(' ')) I[k] = Array.from({ length: 13 }, (_, i) => { const m = new Image(); m.src = `../assets/ik/${k}/${String(i).padStart(2, '0')}.webp`; return m });
+const I = {}; for (const k of 'ben piz kol ferma detal fura kniga bashnya zakl bolt kruas baur chash golub yurta mon pesok remen znak pin kal kvadr treug molot gelik lom tvb'.split(' ')) I[k] = Array.from({ length: 13 }, (_, i) => { const m = new Image(); m.src = `../assets/ik/${k}/${String(i).padStart(2, '0')}.webp`; return m });
 let NOW = 0; const ik = (k, x, y, sz, o = {}) => { const u = o.u ?? 9, d = o.d ?? .08, p = (u - d) / .36; if (p <= 0) return; const f = 6 + 6 * Math.sin((NOW * (o.v || 1.5) + (o.f || 0)) + (1 - out((u - d) / 1.1)) * -2.4), im = I[k][Math.round(cl(f, 0, 12))], q = sz * back(p); G(() => { c.translate(x, y + 6 * Math.sin(NOW * 2.3 + x)); c.rotate((o.r || 0) + .4 * (1 - out(p))); ten(34, 24, o.ten || 'rgba(0,0,0,.42)'); c.drawImage(im, -q / 2, -q / 2, q, q); if (k == 'kal') { c.shadowColor = 'transparent'; T(NOW > S.c_mest[0] ? '09' : '27', 0, q * .24, q * .34, '#2a3140', { a: 'center' }) } }) };
 // ---------- стекло
 const SN = document.createElement('canvas'); SN.width = 180; SN.height = 320; const sn = SN.getContext('2d'); let SNt = -1;
@@ -30,7 +30,7 @@ const dva = (t, a, a2, b, y, h, L, R) => [[60, a, L], [555, a2, R]].forEach(([x,
 const shade = (y0, y1, a) => { c.fillStyle = grad(y0, y1, `rgba(8,14,24,${a})`, 'rgba(8,14,24,0)'); c.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)) };
 const galka = (x, y, s, p, ok = true) => G(() => { ten(14, 6); circ(x, y, 40 * s * back(p * 1.2), ok ? '#2fbf71' : '#f0503c', '#fff', 6); if (p > .3) ok ? ln([[x - 17 * s, y + 1 * s], [x - 5 * s, y + 14 * s], [x + 19 * s, y - 14 * s]], '#fff', 9 * s, (p - .3) / .5) : (ln([[x - 14 * s, y - 14 * s], [x + 14 * s, y + 14 * s]], '#fff', 9 * s, (p - .3) / .3), ln([[x + 14 * s, y - 14 * s], [x - 14 * s, y + 14 * s]], '#fff', 9 * s, (p - .5) / .3)) });
 // ---------- подпись: слова загораются вместе с голосом
-const CY = { f_eif: 1580, f_lib: 1580, f_arka: 1510, f_lesa: 1560, f_rab: 1600, f_mau: 1580, n_kafe: 1330, n_yurta: 1250, n_instr: 1560, c_kopia: 1010 };
+const CY = { f_eif: 1580, f_lib: 1580, f_arka: 1510, f_lesa: 1560, f_rab: 1600, f_lus: 1580, n_kafe: 1330, n_yurta: 1250, n_instr: 1560, c_kopia: 1010 };
 const podpis = (t, y0) => { const q = TL.caps.find(p => t >= p.a && t < p.b); if (!q) return; const k = Object.keys(S).find(k => t < S[k][1]), y = y0 || CY[k] || 1470, sz = 80; c.font = `800 ${sz}px Onest`; c.letterSpacing = '-2px'; const Wd = q.w.map(w => c.measureText(w[0]).width), sp = 22, tot = Wd.reduce((a, b) => a + b, 0) + sp * (Wd.length - 1), z = Math.min(1, 980 / tot); c.letterSpacing = '0px'; let x = 540 - tot * z / 2; const e = out((t - q.a) / .14);
   q.w.forEach(([w, a], i) => { const on = t >= a - .04, p = out((t - a + .04) / .14); A(e, () => { ten(20, 5, 'rgba(0,0,0,.75)'); G(() => { c.translate(x + Wd[i] * z / 2, y - 8 * Math.sin(p * 3.14)); T(w, 0, 0, sz * z, on ? '#fff' : 'rgba(255,255,255,.55)', { w: 800, ls: -2 * z, a: 'center' }) }) }); x += (Wd[i] + sp) * z }) };
 // ---------- капсула «день N из 60»
@@ -47,18 +47,18 @@ function slova(t) {                                                             
   slovo(t, Math.max(X.f365 - .35, s0('n_365') + .02), s1('n_365'), '365', 540, 600, 520, { col: '#ffb0a0' });
   slovo(t, s0('f_eif') + .06, s1('f_eif'), 'ЭЙФЕЛЬ', 540, 520, 330, { col: '#ffe3a8' });
   slovo(t, s0('f_lib') + .06, s1('f_lib'), 'СВОБОДА', 540, 480, 290, { col: '#ffe3a8' });
-  slovo(t, s0('f_mau') + .06, s1('f_mau'), 'МОПАССАН', 540, 500, 260, { col: '#ffe3a8' });
   slovo(t, s0('f_lesa') + .06, s1('f_lesa'), '1887', 540, 470, 400, { col: '#f0dcb4' });
   slovo(t, s0('f_most') + .06, s1('f_most'), '1888', 540, 470, 400, { col: '#f0dcb4' });
-  slovo(t, X.vet - .05, s1('k_veter'), 'ВЕТЕР', 540, 560, 340, { col: '#bfe0ff' });
   slovo(t, s0('n_tabun') + .02, s1('n_vozd'), '7 000 КМ', 540, 440, 260);
   slovo(t, X.odn, s1('p_perekos'), '+5 СМ', 540, 690, 330, { col: '#ff8a72' });
   slovo(t, X.sto - .1, s1('o_stoit'), 'СТОИТ', 540, 560, 330, { col: '#a8f0c0' });
+  slovo(t, X.met - .1, s1('f_lus'), 'ПРОДАНО', 540, 540, 300, { col: '#ff9c86' });
+  slovo(t, X.vys - .1, s1('n_dve'), 'НАША ВЫШЕ', 540, 420, 250, { col: '#a8f0c0' });
   slovo(t, X.m276 - .15, s1('i_verh'), '276 М', 540, 330, 230, { col: '#cfe4ff' });
   slovo(t, X.c365 - .1, s1('n_stoyat'), '365 ФУР', 540, 480, 280, { col: '#ffb0a0' });
 }
 // ---------- архивные вставки: фон из фото, вырезанный человек перед словом, медленный наезд
-const AF = {}; for (const k of 'd1 d2 k2 k3 k5 k7 arc arc3 kva rab libc eif_v libc_v mau_v'.split(' ')) { const m = new Image(); m.src = `../assets/arh/${k}.webp`; AF[k] = m }
+const AF = {}; for (const k of 'd1 d2 k2 k3 k5 k7 arc arc3 kva rab libc eif_v libc_v lus_v'.split(' ')) { const m = new Image(); m.src = `../assets/arh/${k}.webp`; AF[k] = m }
 const cov = (i, o = {}) => { const s = Math.max(W / i.width, HH / i.height) * (o.k || 1), w = i.width * s, h = i.height * s; G(() => { c.filter = o.f || 'none'; c.drawImage(i, (W - w) * (o.x ?? .5), (HH - h) * (o.y ?? .5), w, h) }) };
 const vyr = (i, x, y, h) => { const w = i.width / i.height * h; G(() => { ten(60, 20, 'rgba(0,0,0,.5)'); c.drawImage(i, x - w / 2, y - h, w, h) }) };
 const dol = (t, k) => cl((t - S[k][0]) / (S[k][1] - S[k][0])), zern = (t, a = .10) => G(() => { c.globalAlpha = a; for (let i = 0; i < 26; i++) { const r = Math.sin((Math.floor(t * 15) + 1) * (i + 3) * 12.9898) * 43758.5453, q = r - Math.floor(r); fon((q * 7919) % W, ((q * 104729) % HH), 2 + q * 3, 2 + q * 5, 2, '#fff') } });
@@ -67,17 +67,16 @@ const BL = 'sepia(.45) brightness(.60) blur(6px)', AFON = {                     
   f_lib: (u, t) => { cov(AF.libc, { k: 1.10 + .06 * u, f: 'brightness(.6) blur(7px)' }); shade(0, 700, .35) },
   f_arka: (u, t) => { u < .42 ? cov(AF.arc, { k: 1.02 + .10 * u, y: 0 }) : cov(AF.arc3, { k: 2.3 - .25 * u, y: .985 }) },
   f_lesa: (u, t) => cov(AF.k2, { k: 1.02 + .08 * u, x: .06 + .22 * u, f: 'sepia(.25) contrast(1.05)' }),
+  f_lus: (u, t) => { cov(AF.arc3, { k: 1.05 + .07 * u, f: 'grayscale(1) contrast(1.1) brightness(.60)' }); shade(0, 700, .35) },
   f_most: (u, t) => cov(AF.k3, { k: 1.14 - .08 * u, x: .5, f: 'sepia(.25) contrast(1.05)' }),
   f_rab: (u, t) => cov(AF.rab, { k: 1.45 - .10 * u, x: .28, y: .93, f: 'contrast(1.08)' }),
-  f_mau: (u, t) => { const q = t < X.tol - .1; cov(AF[q ? 'k7' : 'd1'], { k: 1.15 + .08 * u, y: q ? .5 : 1, f: 'sepia(.35) brightness(.62) blur(5px)' }); shade(0, 700, .35) },
-  f_kvar: (u, t) => cov(AF.kva, { k: 1.03 + .04 * u, x: .15 + .78 * io((u - .38) / .30) }),
 };
 function arhiv(t, k) {                                                          // то, что стоит перед словом
   const u = dol(t, k);
   if (k == 'f_eif') { vyr(AF.eif_v, 540, 1925 + 60 * (1 - out((t - s0(k)) / .4)), 1380 + 60 * u); shade(HH, 1200, .75) }
   if (k == 'f_lib') { vyr(AF.libc_v, 540, 1910 + 70 * (1 - out((t - s0(k)) / .4)), 1650 + 70 * u); shade(HH, 1150, .6) }
-  if (k == 'f_mau') { vyr(AF.mau_v, 540, 1925 + 60 * (1 - out((t - s0(k)) / .4)), 1330 + 90 * u); shade(HH, 1180, .75) }
-  if (AFON[k] && k != 'f_arka' && k != 'f_kvar') zern(t);
+  if (k == 'f_lus') { vyr(AF.lus_v, 540, 1760 + 60 * (1 - out((t - s0(k)) / .4)), 1130 + 60 * u); shade(HH, 1100, .95); shade(HH, 1300, .9) }
+  if (AFON[k] && k != 'f_arka') zern(t);
 }
 function okna(t) {
   { const j = 9 * Math.sin(t * 60); slovo(t, X.try_ - .05, s1('n_tryas2'), 'ТОЛЧОК', 540 + j, 480 + 7 * Math.sin(t * 71), 300, { col: '#ff5a42', c0: '#ffe0d8', dy: 0 }) }
@@ -91,7 +90,6 @@ function okna(t) {
   okno(t, s0('k_poyas') + .15, s1('k_poyas'), 170, 'remen', 'Первый этаж', 'Он же ремень', 'чтобы ноги не разъехались', { sz: 430 });
   okno(t, s0('f_arka') + .12, s1('f_arka'), 1120, 0, 'Настоящая арка', 'Просто украшение', 'башня держится без неё', {});
   dva(t, X.kva - .15, X.tre - .15, s1('k_resh'), 170, 440, { al: C_K, f: (u, x, y, w, h) => { const p = io((t - X.slo) / .4); G(() => { c.translate(x + w / 2, y + 300); c.transform(1, 0, -.55 * p, 1 - .42 * p, 0, 0); ik('kvadr', 0, -130, 400, { u }) }); kr('Квадрат', x + w / 2, y + h - 40, 62, { a: 'center' }); if (p > .5) galka(x + w - 62, y + 62, 1, (t - X.slo - .3) / .4, false) } }, { al: C_G, f: (u, x, y, w, h) => { const q = t - X.tre - .5, j = q > 0 && q < 1 ? 7 * Math.sin(q * 40) * (1 - q) : 0; ik('treug', x + w / 2 + j, y + 170, 400, { u }); kr('Треугольник', x + w / 2, y + h - 40, 62, { a: 'center' }); if (q > .3) galka(x + w - 62, y + 62, 1, (q - .3) / .4) } });
-  if (t > s0('k_veter') + .2 && t < s1('k_veter')) A(cl((t - s0('k_veter') - .2) / .3), () => { for (let i = 0; i < 16; i++) { const y = 720 + i * 48, x = ((t * (900 + 37 * i % 300) + i * 377) % 1700) - 350; ln([[x, y], [x + 120, y - 10], [x + 260, y + 8]], 'rgba(255,255,255,.55)', 5) } });
   okno(t, X.lis - .02, s1('s_kran'), 230, 'detal', 'Собрали, а в углу лежит', 'Лишняя деталь', 'ничего, постоит и так', { al: C_K, c2: KR });
   metka(t, X.nom - .1, X.lis - .12, 'detal', 'Деталь', '№ 1', 320, 300, 560, 900);
   metka(t, X.resp - .1, s1('a_mesto'), 'pin', 'Площадь Республики', 0, 170, 250, 540, 860);
@@ -101,15 +99,15 @@ function okna(t) {
   okno(t, X.geu - .1, s1('f_eif'), 1190, 0, 'Гюстав, инженер', 'Это человек', '1832–1923', {});
   okno(t, X.svo - .35, s1('f_lib'), 1190, 0, 'Каркас внутри', 'Тоже Эйфель', 'Париж, 1884', {});
   okno(t, X.les + .25, s1('f_lesa'), 1180, 'molot', 'Временно', 'Леса', 'как строил Эйфель', {});
-  okno(t, X.tol - .5, s1('f_mau'), 1190, 0, 'Обедает прямо в башне', 'Только тут', 'её не видно', {});
-  metka(t, s0('f_kvar') + .10, at('f_kvar', .40), 0, 'Эйфель', 'из воска', 90, 330, 540, 560); metka(t, at('f_kvar', .66), s1('f_kvar'), 0, 'Эдисон', 'в гостях', 330, 330, 560, 560);
+  okno(t, X.lus - .25, s1('f_lus'), 1190, 'lom', 'Виктор Люстиг, 1925', () => t > X.dva - .1 ? 'Продал дважды' : 'На металлолом', () => t > X.dva - .1 ? 'и оба раза чужую' : 'как будто от министерства', { al: C_K });
+  metka(t, s0('n_tv') + .25, s1('n_tv'), 'tvb', 'Телебашня', 'Кок-Тобе', 60, 250, 470, 760);
+  metka(t, s0('n_dve') + .1, s1('n_dve'), 0, 'Эйфель', '330 м', 60, 560, 420, 760); metka(t, X.m371 - .15, s1('n_dve'), 0, 'Кок-Тобе', '371,5 м', 520, 1090, 640, 900);
   okno(t, X.pya - .1, s1('p_perekos'), 220, 'znak', 'Нога № 3', 'Выше других', 0, { al: C_K, tint: 'rgba(70,14,10,.46)' });
   okno(t, X.pes - .1, s1('p_pesok'), 230, 'pesok', () => t > X.vyp - .1 ? 'Выпускаем песок' : 'Приём Эйфеля', () => t > X.vyp - .1 ? '+' + (5 * (1 - io((t - X.vyp) / 2))).toFixed(1).replace('.', ',') + ' см' : 'Ящик с песком', () => t > X.vyp + 1.9 ? 'ровно' : t > X.vyp - .1 ? 'нога садится' : 'под каждой ногой', { sz: 440, f: (u, y, h) => 0 });
   okno(t, V.e1[0] - .05, s1('e_poyas'), 230, 'remen', 'Ремень застёгнут', 'Стоит сама', 0, { al: C_G });
   pop(t, s0('f_rab') + .06, s1('f_rab'), 540, 1290, u => { const y = 1150; glass(60, y, 960, 330, 64); ik('zakl', 190, y + 130, 430, { u }); mal('Одна заклёпка', 392, y + 76); kr('4 человека', 389, y + 154, 80); ['греет', 'держит', 'бьют'].forEach((s, i) => { const p = back((u - .3 - i * .3) / .3), x = 392 + [0, 192, 406][i], w = [180, 202, 180][i]; if (u > .3 + i * .3) G(() => { c.translate(x + w / 2, y + 246); c.scale(p, p); fon(-w / 2, -36, w, 72, 36, '#ffc24a'); T(s, 0, 16, 46, '#1c2233', { w: 700, ls: -1, a: 'center' }) }) }) });
   okno(t, X.t41 - .15, X.bol - .1, 230, 'zakl', 'Заклёпок в день', u => num(41667 * out(u / .9)), 0, { al: C_K });
   dva(t, X.bol - .05, X.bol + .2, s1('z_bolt'), 240, 400, { al: C_K, f: (u, x, y, w, h) => { ik('zakl', x + w / 2, y + 150, 400, { u }); kr('Заклёпка', x + w / 2, y + h - 38, 60, { a: 'center' }); if (u > .3) galka(x + w - 62, y + 62, 1, (u - .3) / .4, false) } }, { al: C_G, f: (u, x, y, w, h) => { ik('bolt', x + w / 2, y + 150, 420, { u }); kr('Болт', x + w / 2, y + h - 38, 60, { a: 'center' }); if (u > .3) galka(x + w - 62, y + 62, 1, (u - .3) / .4) } });
-  uved(t, X.par - .15, s1('g_yarus'), 210, 'golub', 'Парижане', 'Уберите это!', '300 подписей против', '1887', C_K);
   uved(t, X.try_ + .55, s1('n_tryas2'), 1090, 'znak', 'Землетрясение', 'Алматы, 5 баллов', 'выходите на улицу', 'сейчас', C_K);
   { const f = (nm, am, w, dk, col) => (u, x, y, W_, h) => { G(() => { put(x + 24, y + 30, W_ - 48, 170, 30); c.fillStyle = 'rgba(0,0,0,.28)'; c.fill(); c.clip(); c.beginPath(); for (let i = 0; i <= 90; i++) { const q = t - (90 - i) * .018, e = q > dk ? 1 : 0, yy = y + 115 - e * am * Math.sin((q - dk) * w) * (w > 20 ? .6 + .4 * Math.sin(i * 1.7) : 1); i ? c.lineTo(x + 24 + i * (W_ - 48) / 90, yy) : c.moveTo(x + 24, yy) } c.strokeStyle = col; c.lineWidth = 8; c.lineJoin = 'round'; c.stroke() }); kr(nm[0], x + W_ / 2, y + 268, 58, { a: 'center' }); mal(nm[1], x + W_ / 2, y + 322, { a: 'center', sz: 40 }) }; dva(t, X.dom - .1, X.bas - .1, s1('v_kach'), 220, 356, { al: C_K, f: f(['Дом', 'дёргается'], 62, 46, X.dom, '#ff8f7a') }, { al: C_G, f: f(['Башня', 'качается плавно'], 58, 5.2, X.bas, '#8df0b4') }) }
   okno(t, X.sto + .3, s1('o_stoit'), 1080, 'bashnya', 'День 60', 'Успели', 0, { al: C_G, sz: 470 });
@@ -123,7 +121,7 @@ function okna(t) {
 }
 let bz = new Image(), ms = null; const gruz = u => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => j(Error('нет ' + u)); i.src = u });
 // медленный наезд/отъезд поверх съёмки: ни один кадр не стоит на месте; на ударных словах короткий толчок
-const NZ = { n_instr: [1.10, 1.02], k_nogi: [1, 1.12], k_poyas: [1.12, 1], k_resh: [1, 1.10], k_veter: [1.10, 1], s_nomer: [1, 1.10], s_kran: [1.10, 1], p_nogi: [1, 1.10], p_perekos: [1.02, 1.16], p_pesok: [1.12, 1], e_poyas: [1, 1.12], z_zak: [1, 1.10], z_bolt: [1.10, 1], g_yarus: [1, 1.08], i_verh: [1.08, 1], i_plosh: [1, 1.08], n_voin: [1, 1.05], n_stoyat: [1, 1.06], c_mest: [1, 1.08], c_kopia: [1.08, 1] }, UD = ['odn', 'kra', 'tre', 'sto', 'uzh'];
+const NZ = { n_instr: [1.10, 1.02], k_nogi: [1, 1.12], k_poyas: [1.12, 1], k_resh: [1, 1.10], s_nomer: [1, 1.10], s_kran: [1.10, 1], p_nogi: [1, 1.10], p_perekos: [1.02, 1.16], p_pesok: [1.12, 1], e_poyas: [1, 1.12], z_zak: [1, 1.10], z_bolt: [1.10, 1], g_yarus: [1, 1.08], i_verh: [1.08, 1], i_plosh: [1, 1.08], n_voin: [1, 1.05], n_stoyat: [1, 1.06], c_mest: [1, 1.08], c_kopia: [1.08, 1] }, UD = ['odn', 'kra', 'tre', 'sto', 'uzh'];
 // склейка внутри длинного плана: [доля плана, крупность, x, y]
 const PUN = { k_resh: [[.52, 1.22, 540, 900]], p_pesok: [[.40, 1.38, 560, 1210], [.80, 1.0, 540, 900]], z_bolt: [[.55, 1.2, 540, 900]], v_kach: [[.52, 1.25, 540, 900]] };
 const KZ = t => { const k = Object.keys(S).find(k => t < S[k][1] - 1e-6) || 'o_vecher', [a, b] = NZ[k] || [1, 1.03], u = cl((t - S[k][0]) / (S[k][1] - S[k][0])); let z = a + (b - a) * u; for (const q of UD) { const d = t - X[q]; if (d > 0 && d < .5) z *= 1 + .022 * (1 - out(d / .5)) } let fx = 540, fy = 900; for (const [q, m, x, y] of PUN[k] || []) if (u >= q) { z = (a + (b - a) * u) * m; fx = x; fy = y } return [z, 0, 0, z, fx * (1 - z), fy * (1 - z)] }, KAM = t => c.setTransform(...KZ(t));
