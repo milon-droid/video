@@ -72,6 +72,9 @@ if [ -f "$P/hdcheck.sh" ] && [[ "$(basename "${V:-}" .mp4)" =~ ^G[PL]$ ]]; then 
 if [ -f "$P/ideacheck.sh" ] && [[ "$(basename "${V:-}" .mp4)" =~ ^G[PL]$ ]]; then run "ideacheck (интерфейсы-идеи ≥5)" bash "$P/ideacheck.sh" GP; fi
 if [ -f "$P/fitcheck.mjs" ] && [[ "$(basename "${V:-}" .mp4)" =~ ^G[PL]$ ]]; then run "fitcheck (огромные слова в кадре)" node "$P/fitcheck.mjs" GP; fi
 if [ -n "${V:-}" ] && [[ "$P" == *futbol-kz* ]]; then run "hangcheck (висячие планы)" python3 "$(dirname "$0")/hangcheck.py" "$V"; fi
+for o in "$P"/src/okna*.json; do [ -f "$o" ] && run "okna (окно-подсказка висит меньше 1,5 с)" python3 "$(dirname "$0")/okna.py" "$o"; done
+if [ -n "${V:-}" ]; then run "zavis (кадр почти не движется дольше 2,2 с)" python3 "$(dirname "$0")/zavis.py" "$V"; fi
+if [ -n "${V:-}" ]; then run "vspyshka (затемнение под текстом мигает рывком)" python3 "$(dirname "$0")/vspyshka.py" "$V"; fi
 if [ -f "$P/logocheck.py" ]; then run "logocheck (гербы видны на фоне)" python3 "$P/logocheck.py"; fi
 cat <<'EOF'
 — Глазами по листу кадров (повторы, которые пользователь называл 3+ раз):

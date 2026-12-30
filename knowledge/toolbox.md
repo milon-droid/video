@@ -145,3 +145,7 @@ IndexTTS-2 — нет русского; Chatterbox — на CPU в 20 раз м�
 - Сцена: `tools/logo-gen.py список.txt 576x1024` (FLUX.2 klein, ~65 с на картинку) → `tools/hd-assets.py photo` ×3,8 → `futbol-kz/brand/scena.mjs` (надпись, 9:16 и 3:4). Реальных людей и актёров нейросетью не рисовать: герой со спины или предмет.
 - Шрифт Montserrat (OFL), казахские буквы есть все.
 - Минимализм (принят 25.12: «Гарри неге жылады»): промпт «Minimalist studio still life photograph, one … , seamless solid … background, huge empty space above, soft shadow, premium editorial» → `futbol-kz/brand/minimal.mjs`. Мяч писать «round soccer ball», иначе рисует американский.
+
+## Где брать картинки, когда Wikimedia отвечает 429 (2026-12-30)
+- archive.org: `advancedsearch.php?q=…&mediatype:image` + `/metadata/<id>` — старые фото, печати, видео (хомяк CC0).
+- Библиотека Конгресса: `loc.gov/photos/?q=…&fo=json`. Кадры аниме: `attackontitan.fandom.com/api.php` (1080p, без свободной лицензии).

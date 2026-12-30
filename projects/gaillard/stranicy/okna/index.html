@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Шато-Гайар: новое и спорное</title>
+<meta name="claude:search" content="Страница к ролику о замке: новый вариант интро «Строим заново», новый призыв с карточками, два коротких окна видео и список окон с одинаковыми иконками, с кадрами и временем.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@500;700;900&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}body{color-scheme:light;margin:0;background:#fff;color:#12302f;font:500 17px/1.5 Onest,Arial,sans-serif;overflow-x:clip}
+.in{max-width:1080px;margin:auto;padding:44px 18px}.t{background:#0e5753;color:#fff}.s{background:#ffe3cc}
+h1,h2,h3,p{margin:0;text-wrap:pretty}h1{font-weight:900;font-size:clamp(34px,6vw,52px);line-height:1.05}h2{font-weight:900;font-size:clamp(26px,4vw,34px);line-height:1.12}h3{font-weight:700;font-size:19px;line-height:1.25}p{margin-top:10px;max-width:60ch}
+.d{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:26px}video{display:block;width:100%;aspect-ratio:9/16;border-radius:18px;background:#0b2b2a;margin-bottom:12px}video:focus-visible{outline:3px solid #d8431c;outline-offset:3px}
+.r{padding-top:30px}.r h3 b{color:#c23a16;font-weight:900}.k{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:12px}figure{margin:0}figure img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;object-position:50% 72%;border-radius:12px}figure img.v{object-position:50% 7%}figcaption{font-size:15px;padding-top:6px}time{font-weight:700}
+@media(max-width:560px){.d{gap:14px}.k{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.d p{font-size:15px}figcaption{font-size:14px}}
+</style></head><body>
+<div class="t"><div class="in"><h1>Интро и призыв: новые варианты</h1><div class="d">
+<div><video src="img/intro.mp4" poster="img/intro.jpg" controls loop playsinline aria-label="Новый вариант интро"></video><h2>Интро</h2><p>Всё объёмное, небо и свет как в ролике. Строители и чудеса света свои, из ролика ничего не взято. Камера влетает в «О» и попадает на короля.</p></div>
+<div><video src="img/cta.mp4" poster="img/cta.jpg" controls playsinline aria-label="Новый призыв в конце ролика"></video><h2>Призыв</h2><p>«А что строим: пирамиду, Колизей или Биг-Бен? Пишите в комментариях!» Карточка выходит на своё слово, потом комментарий печатается сам.</p></div></div></div></div>
+<div class="s"><div class="in"><h2>Два окна висят меньше полутора секунд</h2><p>Куски из версии 9. Успеваете прочитать?</p><div class="d">
+<div><video src="img/polgoda.mp4" poster="img/str2.jpg" controls playsinline aria-label="Фрагмент с окном «Полгода»"></video><h3>«Полгода», <time>1:27</time></h3><p>На экране 1,25 секунды.</p></div>
+<div><video src="img/tonnel.mp4" poster="img/kir4.jpg" controls playsinline aria-label="Фрагмент с окном «Тоннель»"></video><h3>«Тоннель», <time>1:41</time></h3><p>На экране 1,48 секунды.</p></div></div></div></div>
+<div class="in"><h2>Одинаковые иконки: пять повторов</h2><p>Пока ничего не менял. Жду ваших правок, потом заменю разом.</p><div id="i"></div></div>
+<script>{
+const D=[['Корона',[['kor1','0:12','Король Ричард'],['kor2','0:16','Филипп Второй'],['kor3','0:23','Три стены'],['kor4','0:25','Один король'],['kor5','1:20','Хвастун']]],['Кирка',[['kir1','0:18','1196–1198'],['kir2','0:32','Крепости ещё нет'],['kir3','с 0:38','Построено',1],['kir4','1:41','Тоннель',1]]],['Свиток',[['svi1','0:08','1829 год'],['svi2','0:27','Вильгельм Завоеватель'],['svi3','0:52','То же колесо']]],['Окошко',[['oko1','0:24','Нормандия'],['oko2','1:56','Что осталось']]],['Стрела',[['str1','1:24','Ранен стрелой'],['str2','1:27','Полгода']]]];
+document.getElementById('i').innerHTML=D.map(([n,L])=>`<div class="r"><h3>${n}, <b>${L.length} ${L.length<5?'раза':'раз'}</b></h3><div class="k">${L.map(([f,t,s,v])=>`<figure><img ${v?'class="v"':''} src="img/${f}.jpg" alt="Окно «${s}»"><figcaption><time>${t}</time> ${s}</figcaption></figure>`).join('')}</div></div>`).join('')}
+</script></body></html>
