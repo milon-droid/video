@@ -11,6 +11,7 @@ run() { local name=$1; shift; local out; out=$("$@" 2>&1); local rc=$?
   else echo "✓ $name"; grep "^внимание" <<<"$out" | head -5 | sed 's/^/    /'; fi; }
 if [ -n "$V" ]; then
   run "qa.py (техпараметры, зоны интерфейса)" python3 "$R/tools/qa.py" "$V" --frames 9
+  run "cherni.py (чёрные дыры в 3D)" python3 "$R/tools/cherni.py" "$V"
   run "check-visibility (тёмные/мелкие планы)" python3 "$R/tools/check-visibility.py" "$V" --step 2
   run "videocheck (застывший кадр > 2 с, план > 6 с)" python3 "$R/tools/videocheck.py" "$V"
   run "edgecheck (чёрная полоса у края)" python3 "$R/tools/edgecheck.py" "$V"

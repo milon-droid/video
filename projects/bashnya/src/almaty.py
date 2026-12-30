@@ -214,3 +214,6 @@ def gorod_sbor(): gorod_blend(); sys.stdout.flush(); os._exit(0)
 def city(hz=.62, traffic=True):                                       # поставить готовый город
     with bpy.data.libraries.load(f'{GD}/gorod.blend') as (f, t): t.objects = f.objects
     [link(o) for o in t.objects if o]; dem(hz)
+    for o in t.objects:                                               # дорожки лежали точно друг на друге → чёрные пятна на пересечениях: развести по высоте на доли миллиметра
+        if o and o.type == 'MESH' and o.name.split('.')[0] in ('tro', 'dor', 'bor') and not o.data.get('razved'):
+            me = o.data; n = len(me.vertices); z = np.empty(n * 3, 'f4'); me.vertices.foreach_get('co', z); li = np.empty(len(me.loops), 'i4'); me.loops.foreach_get('vertex_index', li); lt = np.empty(len(me.polygons), 'i4'); me.polygons.foreach_get('loop_total', lt); q = np.repeat(np.arange(len(lt)), lt); d_ = np.zeros(n); d_[li] = (q * 7919 % 97) * .00006; z[2::3] += d_; me.vertices.foreach_set('co', z); me.update(); me['razved'] = 1
