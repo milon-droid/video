@@ -22,6 +22,7 @@ def bed(id_, a, b, lev, fa=.4, fb=.5, sp=1.):       # фон с повтором
     while len(y) < L: k = min(SR // 2, len(x) // 3); r = np.linspace(0, 1, k)[:, None]; y = np.concatenate([y[:-k], y[-k:] * (1 - r) + x[:k] * r, x[k:]])
     y = fade(y[:L].copy(), fa, fb); put(fx, y * (lev / lufs(x)), a)
 for k in V: x = load(f'{P}/assets/vo/v1/z_{k}.wav'); put(vo, x * (.17 / lufs(x)), V[k][0])
+R = np.random.RandomState(4); K = T['cuts']
 def chuh(a, b, g=.03, r0=3., r1=6.):                              # паровоз: пыхтение, чаще к концу
     t = a
     while t < b - .1:
