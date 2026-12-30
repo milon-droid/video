@@ -54,7 +54,8 @@ function slova(t) {                                                             
   slovo(t, X.sto - .1, s1('o_stoit'), 'СТОИТ', 540, 560, 330, { col: '#a8f0c0' });
   slovo(t, X.met - .1, s1('f_lus'), 'ПРОДАНО', 540, 540, 300, { col: '#ff9c86' });
   slovo(t, X.vys - .1, s1('n_dve'), 'НАША ВЫШЕ', 540, 420, 250, { col: '#a8f0c0' });
-  slovo(t, X.m276 - .15, s1('i_verh'), '276 М', 540, 330, 230, { col: '#cfe4ff' });
+  slovo(t, X.m330 - .15, X.nes + .25, '330 М', 540, 330, 260, { col: '#cfe4ff' });
+  slovo(t, X.vet - .05, s1('k_veter'), 'ВЕТЕР', 540, 560, 340, { col: '#bfe0ff' });
   slovo(t, X.c365 - .1, s1('n_stoyat'), '365 ФУР', 540, 480, 280, { col: '#ffb0a0' });
 }
 // ---------- архивные вставки: фон из фото, вырезанный человек перед словом, медленный наезд
@@ -79,6 +80,7 @@ function arhiv(t, k) {                                                          
   if (AFON[k] && k != 'f_arka') zern(t);
 }
 function okna(t) {
+  if (t > s0('k_veter') + .2 && t < s1('k_veter')) A(cl((t - s0('k_veter') - .2) / .3), () => { for (let i = 0; i < 16; i++) { const y = 720 + i * 48, x = ((t * (900 + 37 * i % 300) + i * 377) % 1700) - 350; ln([[x, y], [x + 120, y - 10], [x + 260, y + 8]], 'rgba(255,255,255,.55)', 5) } });
   { const j = 9 * Math.sin(t * 60); slovo(t, X.try_ - .05, s1('n_tryas2'), 'ТОЛЧОК', 540 + j, 480 + 7 * Math.sin(t * 71), 300, { col: '#ff5a42', c0: '#ffe0d8', dy: 0 }) }
   { const a = s0('n_almat') + .15, b = s1('n_almat'); pop(t, a, b, 540, 300, u => { const y = 150, e = t - X.eif + .1; glass(60, y, 960, 330, 64); ik('bashnya', 900, y + 60, 430, { u }); mal('Мы', 116, y + 84); kr('60 дней', 114, y + 150, 66); fon(400, y + 112, Math.max(30, 60 * out(u / .4)), 34, 17, '#ffc24a'); if (e > 0) A(cl(e / .15), () => { mal('Эйфель', 116, y + 222); kr(num(795 * out(e / 1.1)) + ' дней', 114, y + 288, 66); fon(400, y + 250, Math.max(34, 380 * out(e / 1.1)), 34, 17, 'rgba(255,255,255,.85)') }) }) }
   okno(t, X.zhe - .1, s1('n_zhel'), 1010, 'ferma', 'Железо', u => num(7300 * out((u - .1) / .7)) + ' тонн', 'это 1 200 слонов', { sz: 460 });
@@ -96,11 +98,12 @@ function okna(t) {
   metka(t, X.don - .02, s1('n_voin'), 0, 'Монумент', '28 м', 70, 1230, 540, 900); metka(t, X.don + .5, s1('n_mon'), 'bashnya', 'Первый этаж', '57 м', 330, 230, 560, 470); metka(t, s0('n_mon') + .1, s1('n_mon'), 'mon', 'Монумент', '28 м', 60, 1180, 510, 1000);
   okno(t, X.pro - .1, s1('n_prosp'), 230, 'gelik', 'Проспект под башней', () => t > X.sta - .05 ? 'Пробка с видом' : 'Пробка', () => t > X.sta - .05 ? 'вид бесплатно' : 'как обычно', { sz: 460, al: C_S });
   metka(t, X.nak - .1, s1('p_nogi'), 0, 'Наклон', 'внутрь', 300, 280, 420, 760);
-  okno(t, X.geu - .1, s1('f_eif'), 1190, 0, 'Гюстав, инженер', 'Это человек', '1832–1923', {});
+  okno(t, X.geu - .1, s1('f_eif'), 1190, 0, 'Инженер', 'Гюстав Эйфель', 'построил башню', {});
   okno(t, X.svo - .35, s1('f_lib'), 1190, 0, 'Каркас внутри', 'Тоже Эйфель', 'Париж, 1884', {});
   okno(t, X.les + .25, s1('f_lesa'), 1180, 'molot', 'Временно', 'Леса', 'как строил Эйфель', {});
+  okno(t, s0('g_yarus') + .1, s1('g_yarus'), 230, 'ferma', 'Высота', () => num(57 + 219 * io((t - s0('g_yarus')) / 1.7)) + ' м', 0, { al: C_S });
   okno(t, X.lus - .25, s1('f_lus'), 1190, 'lom', 'Виктор Люстиг, 1925', () => t > X.dva - .1 ? 'Продал дважды' : 'На металлолом', () => t > X.dva - .1 ? 'и оба раза чужую' : 'как будто от министерства', { al: C_K });
-  metka(t, s0('n_tv') + .25, s1('n_tv'), 0, 'Телебашня', 'Кок-Тобе', 60, 250, 530, 800);
+  metka(t, s0('n_tv') + .1, s1('n_tv'), 0, 'Телебашня', 'Кок-Тобе', 60, 250, 530, 800);
   metka(t, s0('n_dve') + .1, s1('n_dve'), 0, 'Эйфель', '330 м', 50, 600, 390, 790); metka(t, X.m371 - .15, s1('n_dve'), 0, 'Кок-Тобе', '371 м', 560, 1170, 712, 1000);
   okno(t, X.pya - .1, s1('p_perekos'), 220, 'znak', 'Нога № 3', 'Выше других', 0, { al: C_K, tint: 'rgba(70,14,10,.46)' });
   okno(t, X.pes - .1, s1('p_pesok'), 230, 'pesok', () => t > X.vyp - .1 ? 'Выпускаем песок' : 'Приём Эйфеля', () => t > X.vyp - .1 ? '+' + (5 * (1 - io((t - X.vyp) / 2))).toFixed(1).replace('.', ',') + ' см' : 'Ящик с песком', () => t > X.vyp + 1.9 ? 'ровно' : t > X.vyp - .1 ? 'нога садится' : 'под каждой ногой', { sz: 440, f: (u, y, h) => 0 });
@@ -121,7 +124,7 @@ function okna(t) {
 }
 let bz = new Image(), ms = null; const gruz = u => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => j(Error('нет ' + u)); i.src = u });
 // медленный наезд/отъезд поверх съёмки: ни один кадр не стоит на месте; на ударных словах короткий толчок
-const NZ = { n_instr: [1.10, 1.02], k_nogi: [1, 1.12], k_poyas: [1.12, 1], k_resh: [1, 1.10], s_nomer: [1, 1.10], s_kran: [1.10, 1], p_nogi: [1, 1.10], p_perekos: [1.02, 1.16], p_pesok: [1.12, 1], e_poyas: [1, 1.12], z_zak: [1, 1.10], z_bolt: [1.10, 1], g_yarus: [1, 1.08], i_verh: [1.08, 1], i_plosh: [1, 1.08], n_voin: [1, 1.05], n_stoyat: [1, 1.06], c_mest: [1, 1.08], c_kopia: [1.08, 1] }, UD = ['odn', 'kra', 'tre', 'sto', 'uzh'];
+const NZ = { n_instr: [1.10, 1.02], k_nogi: [1, 1.12], k_poyas: [1.12, 1], k_resh: [1, 1.10], k_veter: [1.10, 1], s_nomer: [1, 1.10], s_kran: [1.10, 1], p_nogi: [1, 1.10], p_perekos: [1.02, 1.16], p_pesok: [1.12, 1], e_poyas: [1, 1.12], z_zak: [1, 1.10], z_bolt: [1.10, 1], g_yarus: [1, 1.08], i_verh: [1.04, 1], i_plosh: [1, 1.08], n_voin: [1, 1.05], n_stoyat: [1, 1.06], c_mest: [1, 1.08], c_kopia: [1.08, 1] }, UD = ['odn', 'kra', 'tre', 'sto', 'uzh'];
 // склейка внутри длинного плана: [доля плана, крупность, x, y]
 const PUN = { k_resh: [[.52, 1.22, 540, 900]], p_pesok: [[.40, 1.38, 560, 1210], [.80, 1.0, 540, 900]], z_bolt: [[.55, 1.2, 540, 900]], v_kach: [[.52, 1.25, 540, 900]] };
 const KZ = t => { const k = Object.keys(S).find(k => t < S[k][1] - 1e-6) || 'o_vecher', [a, b] = NZ[k] || [1, 1.03], u = cl((t - S[k][0]) / (S[k][1] - S[k][0])); let z = a + (b - a) * u; for (const q of UD) { const d = t - X[q]; if (d > 0 && d < .5) z *= 1 + .022 * (1 - out(d / .5)) } let fx = 540, fy = 900; for (const [q, m, x, y] of PUN[k] || []) if (u >= q) { z = (a + (b - a) * u) * m; fx = x; fy = y } return [z, 0, 0, z, fx * (1 - z), fy * (1 - z)] }, KAM = t => c.setTransform(...KZ(t));

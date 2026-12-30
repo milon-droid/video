@@ -15,13 +15,14 @@ fx, mu, vo = [np.zeros((N, 2), 'f4') for _ in range(3)]
 def put(bus, x, t, g=1.):
     i = int(t * SR); j = max(-i, 0); i = max(i, 0); n = min(len(x) - j, N - i)
     if n > 0: bus[i:i + n] += x[j:j + n] * g
-def fade(x, a=.01, b=.08): n, m = int(a * SR), min(int(b * SR), len(x) // 2); x[:n] *= np.linspace(0, 1, n)[:, None]; x[-m:] *= np.linspace(1, 0, m)[:, None]; return x
-def sfx(id_, t, lev=.10, d=None, ss=0, sp=1., b=.12, a=.004): x = load(PATH[id_], ss, d, sp); x = fade(x, a, b); put(fx, x * (lev / lufs(x)), t)
+def fade(x, a=.01, b=.08): n, m = min(int(a * SR), len(x) // 2), min(int(b * SR), len(x) // 2); x[:n] *= np.sin(np.linspace(0, np.pi / 2, n))[:, None]; x[len(x) - m:] *= np.cos(np.linspace(0, np.pi / 2, m))[:, None]; return x
+def sfx(id_, t, lev=.10, d=None, ss=0, sp=1., b=.12, a=.004): x = load(PATH[id_], ss, d, sp); x = fade(x, a, max(b, min(.45, d * .4)) if d else b); put(fx, x * (lev / lufs(x)), t)
 def bed(id_, a, b, lev, fa=.4, fb=.5, sp=1.):       # фон с повтором
+    a, b = (a - .3 if a > .3 else a), b + .3; fa, fb = max(fa, .6) if a > 0 else fa, max(fb, .6)   # соседние места перетекают, а не обрываются на склейке
     x = load(PATH[id_], 0, None, sp); L = int((b - a) * SR); y = x
     while len(y) < L: k = min(SR // 2, len(x) // 3); r = np.linspace(0, 1, k)[:, None]; y = np.concatenate([y[:-k], y[-k:] * (1 - r) + x[:k] * r, x[k:]])
     y = fade(y[:L].copy(), fa, fb); put(fx, y * (lev / lufs(x)), a)
-for k, (a, b) in V.items() if False else [(k, v) for k, v in V.items() if isinstance(v, list)]: x = load(f'{P}/assets/vo/ru/{k}.wav'); put(vo, x * (.17 / lufs(x)), a)
+for k, (a, b) in V.items() if False else [(k, v) for k, v in V.items() if isinstance(v, list)]: x = load(f'{P}/assets/vo/ru/{k}.wav'); put(vo, fade(x, .012, .03) * (.17 / lufs(x)), a)
 s0, s1 = (lambda k: S[k][0]), (lambda k: S[k][1]); at = lambda k, q: s0(k) + (s1(k) - s0(k)) * q; w = T['w']; R = np.random.RandomState(4)
 v0_ = V['v1'][0]
 from scipy.signal import butter, sosfilt
@@ -67,11 +68,11 @@ for i in range(2): q = at('z_zak', (i + .30) / 2); sfx('impact-heavy-firm', q, .
 Q0, Q1 = s0('n_tryas'), s1('n_tryas2'); sfx('bass-rumble-long', Q0 - .05, .13); sfx('cinematic-metal-massive', Q0 + .3, .07, 2.4); shum(Q0, Q1, 30, 120, .07, .15, .4); [sfx('impact-medium-firm', Q0 + .45 + .145 * i, .055, sp=.7 + .1 * (i % 3)) for i in range(20)]; sfx('bsb-car-door-alarm', Q0 + .8, .030, max(.5, Q1 - Q0 - .8)); [sfx('impact-light-firm', Q0 + .5 + .19 * i, .035, sp=1.6) for i in range(14)]
 sfx('oc-METLFric_ScratchCreepy_OS_01', s0('v_kach') + .2, .030, 2.5); sfx('celebration-applause-small', V['o1'][0] + .55, .040, 1.6, b=.5); sfx('notification-success-clear', V['o1'][0] + .5, .06); WH(s0('i_verh')); WH(s0('n_dve')); stamp(w['met'] + .1); sfx('notification-success-clear', w['m371'], .045)
 # местный: музыка обрывается
-sfx('music-vinyl-stop' if 'music-vinyl-stop' in PATH else 'whoosh-slow-hard', w['uzh'] - .55, .05); sfx('whoosh-slow-soft', s0('c_kopia') + .2, .05); sfx('phone-vibrate-table', s0('n_yurta') + .1, .030, .5); P1(w['otp']); [WH(s0(k), .035) for k in ('s_nomer', 'p_pesok', 'z_zak', 'z_bolt', 'v_kach', 'c_mest', 'n_yurta', 'o_vecher')]
-def mus(f, a, b, lev, ss=0, fa=.3, fb=.6): x = load(f'{P}/assets/mus/{f}.mp3', ss, b - a); x = fade(x, fa, fb); put(mu, x * (lev / lufs(x)), a)
+sfx('whoosh-slow-soft', s0('c_kopia') + .2, .05); sfx('phone-vibrate-table', s0('n_yurta') + .1, .030, .5); P1(w['otp']); [WH(s0(k), .035) for k in ('s_nomer', 'p_pesok', 'z_zak', 'z_bolt', 'v_kach', 'c_mest', 'n_yurta', 'o_vecher')]
+def mus(f, a, b, lev, ss=0, fa=1., fb=1.): a_ = max(a - fa / 2, 0); x = load(f'{P}/assets/mus/{f}.mp3', ss, b + fb / 2 - a_); x = fade(x, fa if a > 0 else .05, fb); put(mu, x * (lev / lufs(x)), a_)   # соседние темы перекрываются на секунду
 PA, WO, DD, LI = 'Parisian', 'Wholesome', 'Drums_of_the_Deep', 'Suonatore_di_Liuto'
 # парижская гармонь — главная тема; степь — лютня; толчок — барабаны; юрта в Париже — снова гармонь
-mus(PA, 0, s0('k_nogi') + .1, .048, 1, .02, .4); mus(WO, s0('k_nogi'), s0('s_nomer') + .1, .034, 30, .3, .3); mus(PA, s0('s_nomer'), s0('n_tabun') + .05, .044, 34, .15, .1); mus(LI, s0('n_tabun'), s0('p_nogi') + .1, .046, 20, .02, .3); mus(PA, s0('p_nogi'), s0('n_tryas') + .05, .036, 58, .3, .05); mus(DD, s0('n_tryas'), s0('o_stoit') + .1, .042, 30, .05, .3); mus(PA, s0('o_stoit'), w['uzh'] - .5, .050, 1, .05, .05); mus(LI, w['uzh'] + .9, s0('n_stoyat') + .1, .036, 60, .3, .3); mus(PA, s0('n_stoyat'), D, .052, 88, .05, 1.2)
+mus(PA, 0, s0('k_nogi'), .048, 1); mus(WO, s0('k_nogi'), s0('s_nomer'), .034, 30); mus(PA, s0('s_nomer'), s0('n_tryas'), .040, 34, fb=.7); mus(DD, s0('n_tryas'), s0('o_stoit'), .042, 30, .5, 1.); mus(PA, s0('o_stoit'), D, .048, 1, fb=1.6)
 # голос впереди: приглушаем музыку и эффекты под речью
 e = np.abs(vo).max(1); w = SR // 50; m = e[:N // w * w].reshape(-1, w).max(1) > .012; g = np.zeros(len(m)); k = 0.
 for i, on in enumerate(m): k += ((1. if on else 0.) - k) * (.35 if on else .055); g[i] = k

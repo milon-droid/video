@@ -41,9 +41,12 @@ def holm():                                                           # гора
         a, rr = R.uniform(0, 2 * pi), 30 + 700 * R.random() ** .8; X_, Y_ = TVX + rr * math.cos(a), TVY + rr * math.sin(a); jx = int(np.argmin(abs(gx[0] - X_))); jy = int(np.argmin(abs(gy[:, 0] - Y_))); o = tree(X_, Y_, R.uniform(9, 16), R.uniform(0, 6), 'far'); o.location.z = Z[jy, jx] - .5
     return zt
 @shot
-def i_verh():                                                         # с третьего этажа Эйфелевой: телебашня на своей горе, 2,8 км
-    P = almata(CEN, 500, (14, 40)); Bsh(zhelezo()); z = holm(); kok_tobe(TVX, TVY, z); ux, uy = TVX / math.hypot(TVX, TVY), TVY / math.hypot(TVX, TVY)
-    def st(t): P.at(t * 4); u = ss(t); q = lin(-30, 13, u); cam((CEN[0] + q * ux - 13.5 * uy, CEN[1] + q * uy + 13.5 * ux, lin(281, 283, u)), (TVX, TVY, z + lin(150, 185, u)), lin(30, 62, u))
+def i_verh():                                                         # готовая башня целиком → камера медленно поворачивает к Кок-Тобе (настоящее место, 2,8 км)
+    P = almata(CEN, 500, (14, 40)); Bsh(zhelezo()); z = holm(); kok_tobe(TVX, TVY, z); d = math.hypot(TVX, TVY); ux, uy = TVX / d, TVY / d; px, py = -uy, ux
+    def st(t):
+        P.at(t * 4); u = ss(min(1, max(0, (t - .46) / .50))); x, y = CEN[0] - lin(520, 380, t) * ux + 450 * px, CEN[1] - lin(520, 380, t) * uy + 450 * py; zc = lin(190, 235, t)
+        a0 = math.atan2(CEN[1] - y, CEN[0] - x); a1 = math.atan2(TVY - y, TVX - x); da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi; a = a0 + da * u; r = lin(math.hypot(CEN[0] - x, CEN[1] - y), math.hypot(TVX - x, TVY - y), u); e = lin((165 - zc) / math.hypot(CEN[0] - x, CEN[1] - y), (z + 170 - zc) / math.hypot(TVX - x, TVY - y), u)
+        cam((x, y, zc), (x + r * math.cos(a), y + r * math.sin(a), zc + e * r), lin(27, 66, u))
     return st, .4
 @shot
 def n_tv():                                                           # облёт телебашни на горе, внизу город
