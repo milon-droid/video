@@ -1,0 +1,3 @@
+// Кадры-идеи → папка: node idei_shot.js <папка> [имена…]
+const { chromium } = require('playwright'); (async () => { const [o, ...N] = process.argv.slice(2), b = await chromium.launch({ args: ['--allow-file-access-from-files'] }), p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 2 / 3 }); p.on('pageerror', e => console.log('ОШИБКА', e.message)); await p.goto('file://' + require('path').resolve(__dirname, '../ui/idei.html'));
+  for (const k of N.length ? N : await p.evaluate(() => IDEI)) { await p.evaluate(k => kadr(k), k).catch(e => console.log(k, e.message.split('\n')[0])); await p.screenshot({ path: `${o}/${k}.jpg`, type: 'jpeg', quality: 88 }) } await b.close() })();
