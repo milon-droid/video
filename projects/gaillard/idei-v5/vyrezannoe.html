@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Вырезанное из Шато-Гайар</title>
+<meta name="claude:search" content="Всё, что вырезано из четвёртой версии ролика про замок Шато-Гайар: одиннадцать кусков со звуком, фраза каждого и его длина, семнадцать снятых с монтажа картинок. Кнопка «Вернуть» собирает список для копирования.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800;900&display=swap">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#14284a;color:#fff;font:17px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+section{padding:52px max(5vw,16px)}section>*{max-width:1240px;margin-inline:auto}
+h1,h2{font-weight:900;line-height:1.05;letter-spacing:-.03em;margin:0 auto 14px}h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,5vw,42px)}
+h3{font-size:21px;line-height:1.15;font-weight:800;margin:14px 0 6px}section>p{margin:0 auto 14px}
+.top,.kadr{background:#e9d3a4;color:#1c2436}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:36px 24px;margin-top:28px}
+article{display:flex;flex-direction:column}video,img{display:block;width:100%;border-radius:20px;background:#0b1220}video{aspect-ratio:9/16}img{aspect-ratio:16/10;object-fit:cover}
+q{display:block;quotes:"«" "»";font-weight:600;font-size:17px;margin:2px 0 8px}small{display:block;font-size:14px;opacity:.85;margin-bottom:12px}
+button{font:800 16px Onest,system-ui,sans-serif;min-height:46px;padding:0 20px;border-radius:23px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer;margin-top:auto;align-self:flex-start}
+button[aria-pressed=true]{background:#ffd874;color:#1c2436;border-color:#ffd874}.kadr button[aria-pressed=true]{background:#7c2a22;border-color:#7c2a22;color:#fff}
+button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#itog{background:#ffd874;color:#1c2436}#spisok{font-weight:600;font-size:19px}
+@media(max-width:700px){.g{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px}h3{font-size:18px}q{font-size:15px}button{padding:0 14px;font-size:15px}}
+</style></head><body>
+<section class="top"><h1>Что вырезано из ролика</h1><p>Здесь то, что было в четвёртой версии и не вошло в пятую. Не показал только вступление «А теперь вопрос»: его тоже нет. Куски можно включить со звуком, голос в них старый.</p><p>Ролик уже длится 1:59. Если возвращаем кусок, на его длину надо что-то убрать. Нажми «Вернуть», список соберётся внизу.</p></section>
+<section><h2>Куски с голосом</h2><div class="g" id="v"></div></section>
+<section class="kadr"><h2>Снятые картинки</h2><p>Их можно вернуть без новой озвучки, просто на место другого кадра.</p><div class="g" id="k"></div></section>
+<section id="itog"><h2>Вернуть</h2><p id="spisok">Пока ничего не отмечено.</p><button id="kop" type="button">Скопировать список</button></section>
+<script>{
+const V=[['dengi','Деньги','А денег уйдёт больше, чем на все замки Англии.','Заменил на «10 лет против 2 лет»'],
+['vysota','Высота и яма','Титанов держала высота. А этих остановит яма.','Убрал ради темпа'],
+['buterbrod','Бутерброд','А в этой битый камень с известью. Такой бутерброд.','Слова про камень остались, «бутерброд» снят'],
+['kran','Живой хомяк и кран','Поэтому внутри колеса идут люди, как хомяки. И кран поднимает груз.','Живого хомяка заменил на 3D'],
+['pokoi','Покои короля','А за ней живёт король. Камин, кровать, вид на реку.','Самая красивая потеря. Вернул бы первой.'],
+['maslo','Стены из масла','Я удержу её, даже если стены будут из масла! Но через год он погиб.','Заменил на «годовалую дочь» и сковородку'],
+['lopata','Лопата','А тут за дело взялась лопата. Под башней вырыли тоннель, и она рухнула.','Тоннель остался, лопата снята'],
+['sever','Север Франции','Это Шато-Гайар, север Франции. Давай построим его заново.','Снята карта и слова про север'],
+['sosed','Карта с соседом','Не титан, а сосед: король Франции…','Карту убрал, король остался'],
+['francuzy','Вместо титанов французы','И вот враг пришёл. Вместо титанов французы.','Заменил на четвёртую стену'],
+['final','Старая концовка','А ты бы где спрятался: здесь или за стеной Мария?','Заменил на «Один лайк, один камень»']];
+const K=[['kran-xiii','Кран, рисунок 13 века'],['gravyura-1','Гравюра с рекой, 1829'],['plan-viollet','План крепости'],['ruiny-dvor','Развалины, двор'],['eren','Эрен'],['garnizon','Гарнизон с пушкой'],['lyudi','Люди за стеной'],['proboina','Пролом в стене'],['lica','Титаны из стен'],['koloss','Колоссальный и Эрен'],['bron','Бронированный'],['zver','Звероподобный'],['osnova','Титан над стеной'],['verh','Город сверху'],['pohod','Поход за стену'],['pole','Поле после боя'],['smotryat','Город и дым']];
+const $=i=>document.getElementById(i),sel=new Map();
+const show=()=>$('spisok').textContent=sel.size?[...sel.values()].join(', '):'Пока ничего не отмечено.';
+const btn=(id)=>`<button type="button" data-id="${id}" aria-pressed="false">Вернуть</button>`;
+$('v').innerHTML=V.map(([i,n,s,w])=>`<article><video src="${i}.mp4" poster="${i}.jpg" controls playsinline preload="none" aria-label="${n}"></video><h3>${n}</h3><q>${s}</q><small>${w}</small>${btn(i)}</article>`).join('');
+$('k').innerHTML=K.map(([i,n])=>`<article><img src="i-${i}.jpg" alt="${n}" loading="lazy"><h3>${n}</h3>${btn(i)}</article>`).join('');
+const N=new Map([...V,...K].map(x=>[x[0],x[1]]));
+document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const i=b.dataset.id,on=!sel.has(i);on?sel.set(i,N.get(i)):sel.delete(i);b.setAttribute('aria-pressed',on);b.textContent=on?'Возвращаем':'Вернуть';show()});
+document.addEventListener('play',e=>document.querySelectorAll('video').forEach(v=>v!==e.target&&v.pause()),true);
+$('kop').onclick=()=>navigator.clipboard.writeText('Вернуть: '+$('spisok').textContent).then(()=>$('kop').textContent='Скопировано',()=>$('kop').textContent='Выдели текст выше вручную');
+}</script></body></html>

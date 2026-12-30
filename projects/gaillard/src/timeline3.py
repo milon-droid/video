@@ -5,7 +5,7 @@ import json, os, re, subprocess
 H = os.path.dirname(os.path.abspath(__file__)); P = H + '/..'; VO = f'{P}/assets/vo/v5'
 from lines import L as LR
 def dur(f): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout) if os.path.exists(f) else None
-GAP = {i: .30 for i, _, _ in LR}; GAP.update(h1=.0, m1=.38, g1=.34, w1=.45, q1=.40, q2=.42); t = 0; V = {}
+GAP = {i: .64 for i, _, _ in LR}; GAP.update(h1=.0, m1=.76, g1=.74, w1=.82, q1=.76, q2=.76); t = 0; V = {}
 W = json.load(open(f'{VO}/words.json')) if os.path.exists(f'{VO}/words.json') else {}
 for i, s, _ in LR: t += GAP[i]; d = dur(f'{VO}/z_{i}.wav') or len(s) / 14.5; V[i] = [round(t, 3), round(t + d, 3)]; t += d
 def starts(i):
@@ -17,12 +17,12 @@ def w(i, k, nth=0):
 A = 'img:assets/anime/'; R = 'img:assets/arhiv/'
 CUTS = [
  ('h1', 0., '3d:h1', dict(f=(.0, .40), z=(1.0, 1.06), p=((.5, .42), (.5, .30)))),
- ('h1', 'Люди', A + 'otryad.jpg', dict(z=(1.0, 1.10), p=((.42, .5), (.56, .5)), tr='fade')),
+ ('h1', 'Люди', A + 'otryad.jpg', dict(z=(1.0, 1.10), p=((.34, .5), (.62, .5)), tr='fade')),
  ('h1', 'И', '3d:h1', dict(f=(.49, .84), z=(1.0, 1.10), p=((.5, .6), (.5, .62)), tr='flash')),
  ('h2', -.15, R + 'foto-1856.jpg', dict(z=(1.0, 1.10), p=((.62, .4), (.70, .4)), tr='fade')),
  ('h2', 'крепость', R + 'gravyura-2.jpg', dict(z=(1.0, 1.10), p=((.46, .5), (.54, .5)), tr='fade')),
  ('m1', -.2, R + 'richard.jpg', dict(z=(1.0, 1.9), p=((.5, .5), (.50, .27)), tr='fade')),
- ('m1', 'страшный', A + 'lico-koloss.jpg', dict(z=(1.0, 1.14), p=((.42, .5), (.50, .5)), tr='zoom')),
+ ('m1', 'страшный', A + 'lico-koloss.jpg', dict(z=(1.0, 1.10), card=1, tr='zoom')),
  ('m1', 'а', R + 'pechat-filipp.jpg', dict(z=(1.0, 1.14), p=((.5, .5), (.5, .42)), tr='fade')),
  ('m1', 'с', '3d:w1', dict(f=(.30, .75), z=(1.0, 1.10), p=((.5, .5), (.5, .5)), tr='cut')),
  ('m2', -.15, R + 'plan-1829.jpg', dict(z=(1.15, 1.35), p=((.52, .5), (.52, .5)), tr='fade')),
@@ -41,7 +41,7 @@ CUTS = [
  ('b2', 'А', '3d:b2', dict(f=(.30, .95), z=(1.7, 1.25), p=((.45, .50), (.45, .48)), tr='fade')),
  ('b3', -.15, '3d:b3', dict(f=(.02, .40), z=(1.0, 1.10), p=((.5, .45), (.5, .5)), tr='cut')),
  ('b3', 'Поэтому', '3d:b3', dict(f=(.42, .75), z=(1.7, 1.9), p=((.30, .68), (.32, .68)), tr='zoom')),
- ('b3', 'как', '3d:hm', dict(f=(.0, 1.), z=(1.0, 1.05), p=((.5, .5), (.5, .5)), tr='cut')),
+ ('b3', 'люди,', '3d:hm', dict(f=(.0, 1.), z=(1.0, 1.05), p=((.5, .5), (.5, .5)), tr='cut')),
  ('d1', -.15, '3d:d1', dict(f=(.0, .30), z=(1.35, 1.15), p=((.5, .5), (.5, .5)), tr='fade')),
  ('d1', 'Пробили', A + 'pinok.jpg', dict(z=(1.0, 1.12), p=((.70, .5), (.78, .5)), tr='flash')),
  ('d1', 'бежим', '3d:d3', dict(f=(.10, .95), z=(1.0, 1.10), p=((.5, .5), (.5, .55)), tr='cut')),
@@ -63,7 +63,7 @@ CUTS = [
  ('w3', 'А', '3d:t1', dict(f=(.0, .72), z=(1.0, 1.06), p=((.5, .5), (.5, .5)), tr='fade')),
  ('w3', 'она', '3d:w3', dict(f=(.38, 1.), z=(1.0, 1.10), p=((.5, .5), (.5, .5)), tr='flash')),
  ('w4', -.15, '3d:w4', dict(f=(.0, .16), z=(1.0, 1.08), p=((.5, .4), (.5, .35)), tr='cut')),
- ('w4', 'Леви', A + 'levi.jpg', dict(z=(1.02, 1.14), p=((.30, .5), (.72, .5)), tr='zoom')),
+ ('w4', 'Леви', A + 'levi.jpg', dict(z=(1.02, 1.14), p=((.33, .5), (.42, .5)), tr='zoom')),
  ('w4', 'А', '3d:w4', dict(f=(.18, .72), z=(1.0, 1.15), p=((.5, .6), (.42, .52)), tr='fade')),
  ('w4', 'И', '3d:w4', dict(f=(.74, 1.), z=(1.25, 1.5), p=((.46, .52), (.46, .52)), tr='cut')),
  ('w5', -.15, '3d:t1', dict(f=(.66, 1.), z=(1.35, 1.5), p=((.5, .5), (.5, .45)), tr='fade')),

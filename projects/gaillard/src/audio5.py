@@ -19,7 +19,7 @@ while i < len(K):
 ZV = []
 def z(id_, t, lev, d=.6, **k): assert d <= 1.6, id_; ZV.append((round(t, 2), id_)); sfx(id_, t, lev, d=d, **k)
 def obval(t, g=1.): z('impact-heavy-firm', t, .12 * g, .9, sp=.65); z('cinematic-thunder-big', t, .07 * g, 1.5, b=.9)
-q = C('h1', 0); z('bass-rumble-long', q['a'] + .15, .075, 1.5, b=.8); obval(C('h1', 2)['a'], 1.15)
+q = C('h1', 0); z('bass-rumble-long', q['a'] + .15, .075, 1.5, b=.8); obval(C('h1', 2)['a'], .8)
 for i, n in (('h2', 1), ('m1', 0), ('m2', 0)): z('props-page-turn', C(i, n)['a'], .030, .5)
 [z('oc-METLImpt_HammerAnvil_OS_01', C('b1', 1)['a'] + .35 + .55 * u, .013, .22, sp=1.2) for u in range(3)]
 z('impact-medium-firm', C('b2', 0)['a'] + .35, .045, .4); z('impact-medium-firm', C('b2', 2)['a'] + .5, .040, .4, sp=.9)
