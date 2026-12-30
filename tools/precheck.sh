@@ -9,6 +9,8 @@ run() { local name=$1; shift; local out; out=$("$@" 2>&1); local rc=$?
   if grep -q "нет реплик" <<<"$out"; then echo "– $name: нет голоса, пропуск"; return; fi
   if [ $rc -ne 0 ] || grep -qiE "ОШИБКА|FAIL|\[!\]|OVERFLOW" <<<"$out"; then echo "✗ $name"; { grep -iE "ОШИБКА|FAIL|\[!\]|OVERFLOW|warn|^внимание" <<<"$out" || tail -3 <<<"$out"; } | head -8; bad=1
   else echo "✓ $name"; grep "^внимание" <<<"$out" | head -5 | sed 's/^/    /'; fi; }
+TL="$P/src/timeline.json"; if [ -f "$TL" ] && grep -q '"cuts"' "$TL"; then run "balans (провисание против «Титанов»)" python3 "$R/tools/balans.py" "$TL"; fi
+[ -f "$P/nit.txt" ] && [ -f "$P/src/lines.py" ] && run "scenarij (нить истории, повтор формы)" python3 "$R/tools/scenarij.py" "$P/src/lines.py" --nit "$(cat "$P/nit.txt")"
 if [ -n "$V" ]; then
   run "qa.py (техпараметры, зоны интерфейса)" python3 "$R/tools/qa.py" "$V" --frames 9
   run "cherni.py (чёрные дыры в 3D)" python3 "$R/tools/cherni.py" "$V"
