@@ -143,7 +143,24 @@ def kalend():                                                                   
     p = BEL(); r = RED(); box(p, (1.55, .16, 1.6), (0, 0, -.08), bev=.05); box(r, (1.57, .20, .40), (0, -.01, .58), bev=.05); [cyl(STEEL(), .05, .34, (x, -.02, .82)) for x in (-.45, .45)]
     k = mat((.06, .05, .06), .5)
     bpy.ops.object.text_add(location=(0, -.10, -.30), rotation=(pi / 2, 0, 0)); o = bpy.context.object; o.data.body = '31'; o.data.align_x = 'CENTER'; o.data.align_y = 'CENTER'; o.data.size = 1.05; o.data.extrude = .03; o.data.offset = .025; o.data.materials.append(k)
-I = {n: globals()[n] for n in 'konvert kruzhka olovo ugli koster yakor parohod vesla dinamit kompas pushka kolokol cherep cirkul budilnik botalo rakushka tortik vyveska lyustra poezd zal bank foto molot znak shlyapa truba zont hizhina snich vint kalend'.split()}
+def avto():                                                                        # машина Дурслей
+    glb_('mashina', 2.35); [setattr(o, 'rotation_euler', (0, 0, -.95)) for o in bpy.data.objects if o.name == 'g']
+def lodochka(): glb_('yalik', 2.3); [setattr(o, 'rotation_euler', (0, 0, -1.0)) for o in bpy.data.objects if o.name == 'g']
+def blender_():                                                                    # блендер с клочками письма
+    k = mat((.05, .05, .06), .3); st = mat((.70, .88, .95), .04, 0, 1); st.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = .92; r = RED()
+    cyl(r, .58, .62, (0, 0, -.72), r2=.48, bev=.08); cyl(k, .20, .12, (0, -.50, -.72), (pi / 2, 0, 0)); cyl(st, .42, 1.25, (0, 0, .24), r2=.60, bev=.03); cyl(k, .62, .16, (0, 0, .93), bev=.05); cyl(k, .22, .14, (0, 0, 1.06)); tor(k, .32, .075, (.66, 0, .28), (pi / 2, 0, 0)); p = PAP(); R = __import__('random').Random(3)
+    [box(p, (.34, .03, .24), (R.uniform(-.24, .24), R.uniform(-.24, .24), -.2 + i * .085), (R.uniform(0, 3), R.uniform(0, 3), R.uniform(0, 3)), .005) for i in range(11)]
+def cep():                                                                         # цепь
+    k = mat((.34, .36, .40), .22, .95, .3)
+    for i in range(4): bpy.ops.mesh.primitive_torus_add(major_radius=.40, minor_radius=.13, major_segments=48, minor_segments=20, location=(-.87 + .58 * i, 0, .42 - .28 * i), rotation=(pi / 2 * (i % 2) + .25, .45, 0)); o = bpy.context.object; o.scale = (1.25, .85, 1); add(o, k, 0)
+def metla():                                                                       # метла
+    w = WOOD(); g = GOLD(); cyl(w, .065, 1.9, (.42, 0, .32), (0, 1.0, 0)); d = mat((.62, .40, .14), .7); R = __import__('random').Random(1)
+    for i in range(90): a, r = R.uniform(0, 6.3), R.uniform(0, .26); cyl(d, .022, .95, (-.68 + .10 * r * S(a), r * C(a) * 1.0, -.38 + r * S(a)), (R.uniform(-.14, .14), 1.0 + R.uniform(-.16, .16), 0), n=6, bev=0)
+    [tor(g, .19, .04, (-.32 - .12 * j, 0, -.16 - .08 * j), (0, 1.0, 0)) for j in (0, 1)]
+def kubok():                                                                       # Кубок огня: дерево и синее пламя
+    w = mat((.22, .10, .04), .5); g = GOLD(); cyl(w, .52, .20, (0, 0, -1.0), r2=.34); cyl(w, .17, .5, (0, 0, -.68)); cyl(w, .26, .75, (0, 0, -.12), r2=.62, bev=.05); tor(g, .61, .05, (0, 0, .24)); tor(g, .24, .05, (0, 0, -.48)); b = mat((.10, .45, 1), .3); q = b.node_tree.nodes['Principled BSDF']; q.inputs['Emission Color'].default_value = (.08, .42, 1, 1); q.inputs['Emission Strength'].default_value = 2.2; l = mat((.7, .92, 1), .3); q = l.node_tree.nodes['Principled BSDF']; q.inputs['Emission Color'].default_value = (.55, .85, 1, 1); q.inputs['Emission Strength'].default_value = 2.5
+    for m, x, r, h in ((b, 0, .40, 1.1), (b, -.26, .26, .75), (b, .27, .25, .82), (l, .02, .22, .62)): cyl(m, r, h, (x, -.05 if m is b else -.3, .25 + h / 2), r2=0, bev=.03); sph(m, r, (x, -.05 if m is b else -.3, .28))
+I = {n: globals()[n] for n in 'konvert kruzhka olovo ugli koster yakor parohod vesla dinamit kompas pushka kolokol cherep cirkul budilnik botalo rakushka tortik vyveska lyustra poezd zal bank foto molot znak shlyapa truba zont hizhina snich vint kalend avto lodochka blender_ cep metla kubok'.split()}
 for n in (sys.argv[2].split(',') if len(sys.argv) > 2 else I):
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; I[n](); e = bpy.data.objects.new('e', None); sc.collection.objects.link(e); e.location = (.35 if n == 'molot' else 0, 0, -.30 if n == 'truba' else 0)
     for o in list(sc.objects):
