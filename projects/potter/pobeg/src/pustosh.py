@@ -1,6 +1,11 @@
 """Дартмур по настоящим фото (B3212, 31.12): серый асфальт с потёртой разметкой, зелёная обочина, бурый вереск, рыжая осока, жёлтый дрок, гранит, сухая стенка, туман.
 pust(XR) строит местность вдоль дороги x = XR(y); hp(x, y) — высота земли; doroga(XR) — полотно; vet(t) — ветер"""
 P_ = {}
+_rod = rod
+def rod(a, b, r, m, par=None):                                                      # у старого rod хозяин (par) не ставился
+    o = _rod(a, b, r, m)
+    if par: o.parent = par
+    return o
 def hp(x, y):                                                                      # холмы; у дороги земля подогнана под полотно
     f = P_.get('xr'); d = abs(x - f(y)) if f else 99
     def raw(a, b): return 1.9 * noise.noise(Vector((a * .03, b * .03, 4))) + .8 * noise.noise(Vector((a * .09, b * .09, 7))) + P_.get('gora', 26) * ss(math.hypot(a, b - 10), 70, 300) * (.55 + .6 * noise.noise(Vector((a * .007, b * .007, 2.5)))) + P_.get('val', 0) * ss(abs(a), 14, 60)
@@ -11,7 +16,7 @@ def hp(x, y):                                                                   
 def doz(y): f = P_['xr']; return P_.get('gora', 26) * ss(math.hypot(f(y), y - 10), 70, 300) * (.55 + .6 * noise.noise(Vector((f(y) * .007, y * .007, 2.5)))) + 1.9 * noise.noise(Vector((f(y) * .03, y * .03, 4))) * .8 + .35 * noise.noise(Vector((0, y * .05, 7)))
 def zmat():                                                                       # земля: пятна золотой травы, бурого вереска и зелени, вблизи — снимок травы
     m = img('pus', 'leafy_grass', .5, (1, 1, 1), .3, bump=.9); T = m.node_tree; N, L = T.nodes, T.links; b = next(n for n in N if n.type == 'BSDF_PRINCIPLED'); s = b.inputs['Base Color']; f = s.links[0].from_socket
-    bw = N.new('ShaderNodeRGBToBW'); L.new(f, bw.inputs[0]); mr = N.new('ShaderNodeMapRange'); L.new(bw.outputs[0], mr.inputs[0]); mr.inputs[1].default_value, mr.inputs[2].default_value, mr.inputs[3].default_value, mr.inputs[4].default_value = .02, .30, .45, 1.6
+    bw = N.new('ShaderNodeRGBToBW'); L.new(f, bw.inputs[0]); mr = N.new('ShaderNodeMapRange'); L.new(bw.outputs[0], mr.inputs[0]); mr.inputs[1].default_value, mr.inputs[2].default_value, mr.inputs[3].default_value, mr.inputs[4].default_value = .02, .26, .30, 1.8
     g = N.new('ShaderNodeNewGeometry')
     def nz(sc_, d, lo, hi):
         n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = sc_; n.inputs['Detail'].default_value = d; n.inputs['Roughness'].default_value = .62; L.new(g.outputs['Position'], n.inputs['Vector']); r = N.new('ShaderNodeMapRange'); r.interpolation_type = 'SMOOTHSTEP'; L.new(n.outputs[0], r.inputs[0]); r.inputs[1].default_value, r.inputs[2].default_value = lo, hi; return r.outputs[0]
