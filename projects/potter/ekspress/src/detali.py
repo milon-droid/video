@@ -3,6 +3,8 @@ def pol(m, r, y0, y1, z, a0, a1, th=.04, n=40):                                 
     A = np.linspace(a0, a1, n); V = [(q * math.cos(a), y, z + q * math.sin(a)) for y in (y0, y1) for q in (r, r - th) for a in A]; F = []
     for i in range(n - 1): F += [(i, i + 1, 2 * n + i + 1, 2 * n + i), (n + i, 3 * n + i, 3 * n + i + 1, n + i + 1), (i, n + i, n + i + 1, i + 1), (2 * n + i, 2 * n + i + 1, 3 * n + i + 1, 3 * n + i)]
     return mesh('pol', V, F + [(k, 2 * n + k, 3 * n + k, n + k) for k in (0, n - 1)], m, False)
+def shar(r, m):                                                                    # шарик/камень со своим материалом
+    q = r if isinstance(r, tuple) else (r,) * 3; bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=1); o = bpy.context.object; o.scale = q; o.data.materials.clear(); o.data.materials.append(m); return o
 def disk(m, r, y, z, h): return rod((0, y - h / 2, z), (0, y + h / 2, z), r, m)
 @shot
 def e7():                                                                          # котёл в разрезе: огонь бежит по трубам, вода вокруг кипит
@@ -11,8 +13,8 @@ def e7():                                                                       
     T_ = [(x, q) for x in np.arange(-.6, .45, .15) for q in np.arange(-.62, .36, .15) if x * x + q * q < .5]; [rod((x, -3.15, z + q), (x, 2.15, z + q), .042, st) for x, q in T_]
     for s in (-1,): bxx((s * .95, 3.0, 1.85), (.06, 1.6, 2.3), c)
     bxx((0, 3.8, 1.85), (1.95, .06, 2.3), c); bxx((0, 3.0, 3.0), (1.95, 1.6, .06), c); bxx((0, 3.0, .72), (1.95, 1.6, .08), st); [plamya(R.uniform(-.6, .7), R.uniform(2.4, 3.6), .75, .7, R.uniform(.9, 1.6), R.uniform(1.2, 1.9)) for _ in range(12)]; lamp((.5, 3.0, 1.6), 420, (1, .42, .10), .3)
-    front = [q for q in T_ if q[0] > .1 or q[1] > .2]; I = [(ball_((0, 0, 0), (.05, .17, .05), 'ogb'), *R.choice(front), R.random()) for _ in range(46)]; [o[0].data.materials.clear() or o[0].data.materials.append(og) for o in I]
-    B_ = [(ball_((0, 0, 0), (R.uniform(.014, .034),) * 3, 'pzb'), R.uniform(-.1, .75), R.uniform(-3, 2), R.random()) for _ in range(150)]; [o[0].data.materials.clear() or o[0].data.materials.append(pz) for o in B_]
+    front = [q for q in T_ if q[0] > .1 or q[1] > .2]; I = [(shar((.05, .17, .05), og), *R.choice(front), R.random()) for _ in range(46)]
+    B_ = [(shar(R.uniform(.014, .034), pz), R.uniform(-.1, .75), R.uniform(-3, 2), R.random()) for _ in range(150)]
     def step(t):
         T0 = t * 4; goret(T0, .8); cam((5.6 - 1.7 * t, 4.6 - 4.6 * t, 2.7 + .2 * t), (0, 1.9 - 2.2 * t, 2.0), 25)
         for o, x, q, u in I: v = (u + T0 * .42) % 1; o.location = (x + .012, 2.2 - 5.3 * v, z + q)
@@ -20,7 +22,7 @@ def e7():                                                                       
     return step, .4
 @shot
 def e8():                                                                          # цилиндр в разрезе: пар толкает поршень, рука крутит колесо
-    ceh(); c, st, m = CHER(), STAL(), KRAS(); k2 = next(o for n, o in _HG.items() if n.startswith('kol') and len(o.data.polygons) > 500).data.copy(); k2.materials[0] = m; W_ = link(bpy.data.objects.new('kl', k2)); W_.location = (-.12, 2.2, .95); Z = .95; cr, L_ = .34, 2.2
+    _zag(); ceh(); c, st, m = CHER(), STAL(), KRAS(); k2 = next(o for n, o in _HG.items() if n.startswith('kol') and len(o.data.polygons) > 500).data.copy(); k2.materials[0] = m; W_ = link(bpy.data.objects.new('kl', k2)); W_.location = (-.12, 2.2, .95); Z = .95; cr, L_ = .34, 2.2
     pol(m, .42, -2.0, -.62, Z, 1.15, 5.15, .07); disk(c, .42, -2.0, Z, .06); disk(c, .42, -.62, Z, .06); bxx((-.05, -1.3, Z + .62), (.42, 1.1, .34), m); [rod((0, y, Z + .3), (0, y, Z + .62), .07, ZOLO()) for y in (-1.85, -.77)]; [bxx((0, .05, Z + s * .19), (.12, 1.3, .05), st) for s in (-1, 1)]
     P_ = group(lambda: [disk(ZOLO(), .335, 0, 0, .14), rod((0, 0, 0), (0, 1.3, 0), .05, st), bxx((0, 1.3, 0), (.18, .24, .28), st)]); S_ = group(lambda: [bxx((.16, -L_ / 2, 0), (.07, L_, .14), st), rod((.05, 0, 0), (.24, 0, 0), .12, ZOLO()), rod((-.02, -L_, 0), (.22, -L_, 0), .09, ZOLO())])
     KR = group(lambda: [bxx((.08, cr / 2, 0), (.06, cr + .16, .16), c)]); KR.location = (0, 2.2, Z); D_ = Par(60, (1, .95, .88), .95, .15, .55); X_ = Par(20, (.95, .93, .9), .8, .5, 1.6, 5); lamp((1.2, -1.3, 1.7), 60, (1, .86, .7), .2)
@@ -33,7 +35,7 @@ def e8():                                                                       
 @shot
 def b2():                                                                          # свалка: режут вагон, паровозы стоят рядом
     SH['b1'](); g = vagon(.0)[0]; g.location = (6.2, -7.5, 0); g.rotation_euler = (0, 0, .16); M_ = brig([('sto', 3.7, -9.2, -.45, -pi / 2), ('mol', 3.6, -5.4, -.45, -pi / 2), ('idi', 2.0, -12.0, -.45, .3)], 5); og = emi('isr', (1, .62, .22), 26); R = random.Random(6); l = lamp((0, 0, 0), 260, (1, .7, .35), .06)
-    I = [(ball_((0, 0, 0), (.02,) * 3, 'is'), R.gauss(-1.6, .7), R.gauss(0, .8), R.uniform(.2, 2.2), R.random()) for _ in range(90)]; [o[0].data.materials.clear() or o[0].data.materials.append(og) for o in I]; sh_ = [bxx((0, 0, 0), (.03, .05, .12), og) for _ in range(12)]
+    I = [(shar(.02, og), R.gauss(-1.6, .7), R.gauss(0, .8), R.uniform(.2, 2.2), R.random()) for _ in range(90)]; sh_ = [bxx((0, 0, 0), (.03, .05, .12), og) for _ in range(12)]
     def step(t):
         T0 = t * 4; h = 1.1 + 1.5 * t; p = Vector((4.72, -8.6, h)); l.location = p + Vector((-.25, 0, 0)); l.data.energy = 220 + 90 * math.sin(T0 * 31); M_(t); [setattr(o, 'location', (4.76, -8.6, h - .1 * i)) for i, o in enumerate(sh_)]
         for o, vx, vy, vz, u in I: v = ((u + T0 * 1.5) % 1) * .62; o.location = p + Vector((vx * v, vy * v, vz * v - 4.9 * v * v))
@@ -52,7 +54,7 @@ def b6():                                                                       
 @shot
 def m12():                                                                         # опора в разрезе: внутри пусто, на дне лошадь с телегой
     day(.75, -60, 34); MT['bet'] = BET(); b = MB2(); [b.box('bet', q, d) for q, d in (((0, 2.3, 9), (7, .7, 20)), ((-3.2, 0, 9), (.7, 5.2, 20)), ((3.2, 0, 9), (.7, 5.2, 20)), ((0, 0, -.5), (60, 60, .3)))]; b.done('op'); R = random.Random(9); kam = mm('kam', lambda: img('kam', 'rock_face_03', .5, (.62, .60, .57), .3, obj=True, bump=.6))
-    for _ in range(150): r = R.uniform(.12, .42); o = ball_((R.uniform(-2.6, 2.6), R.uniform(-2.2, 1.8), -.3 + R.uniform(0, .35)), (r, r * R.uniform(.7, 1.2), r * .7), 'kmn'); o.data.materials.clear(); o.data.materials.append(kam); o.rotation_euler = (R.uniform(0, 3), R.uniform(0, 3), 0)
+    for _ in range(150): r = R.uniform(.12, .42); o = shar((r, r * R.uniform(.7, 1.2), r * .7), kam); o.location = (R.uniform(-2.6, 2.6), R.uniform(-2.2, 1.8), -.3 + R.uniform(0, .35)); o.rotation_euler = (R.uniform(0, 3), R.uniform(0, 3), 0)
     model('telega', 1.5, 1.2, .3, .15, 1.3); model('horse', 1.75, -1.2, 0, .1, 1.9); lamp((0, -1.5, 4.6), 420, (.75, .88, 1), .5); lamp((1.5, -2.2, 1.6), 130, (1, .78, .5), .3)
     def step(t): u = ss(t, 0, .85); cam((1.2 - 1.6 * u, -9.4 + 2.2 * u, 17 - 15.0 * u), (0, .4, 14.5 - 13.6 * u), 23)
     return step, .4
