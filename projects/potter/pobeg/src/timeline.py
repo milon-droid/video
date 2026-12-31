@@ -71,18 +71,18 @@ A_('m7', (-.15, D('u3')), ('Они', D('u3', 'c')), ('А', D('u3', 'b')), ('бу
 A_('m8', (-.15, D('u4')), ('Волне', D('u4', 'c')))
 A_('m9', (-.15, 'shir:assets/arhiv/dplan.jpg', dict(tr='fade')), ('спальня', D('u5')), ('И', D('u5', 'b')), ('Одна', D('m6')))
 A_('m10', (-.15, D('u6', 'c')), ('Наверху', K_ + 's2-palochka.jpg', dict(tr='flash')), ('а', D('u6')), ('Она', D('u6', 'b')))
-A_('m11', (-.15, D('m2')), ('маяк', D('m4')), ('Не', R + 'shtorm4.jpg', dict(tr='flash')))
+A_('m11', (-.15, D('m2')), ('маяк@-0.3', D('m4')), ('Не', R + 'shtorm4.jpg', dict(tr='flash')))
 A_('m12', (-.15, D('m5a')), ('уходи', D('g1'), F_(0, .35)))
 A_('m13', (-.15, R + 'dshtorm.jpg', dict(tr='fade')), ('Лодки', K_ + 'ks-048.jpg', dict(p=((.62, .5), (.68, .5)))), ('И', D('u7')), ('как', D('u7', 'b')))
 A_('m14', (-.15, K_ + 'sr-mayak-ogon.jpg', dict(tr='fade')), ('И', D('m3')))
-A_('m15', (-.15, D('m7')), ('И', K_ + 'ks-085.jpg', dict(tr='fade', z=(1.35, 1.1), p=((.30, .45), (.30, .45)))))
+A_('m15', (-.15, D('m7')), ('И', K_ + 'ks-085.jpg', dict(tr='fade', z=(1.75, 1.05), p=((.34, .45), (.28, .45)))))
 A_('m16', (-.15, D('g1'), F_(0, .4)), ('Волна', D('g1'), F_(.4, 1.)), ('камень', R + 'dudar.jpg', dict(tr='zoom')))
 A_('g1', (-.20, D('mn'), F_(0, 1, tr='myag')), ('Сюда', K_ + 'm-mayak-r.jpg', dict(tr='fade', p=((.30, .5), (.36, .5)))))
 A_('g2', (-.10, D('g2'), F_(0, .5)), ('Гарри', K_ + 'tr1-05-harry-short-hair.jpg'), ('Бум', D('g2'), F_(.5, 1.)))
 A_('g3', (-.15, D('g3b')), ('А', K_ + 's1-09-hagrid-meets-harry.jpg', dict(tr='flash', p=((.36, .4), (.40, .35)))))
 A_('e1', (-.20, K_ + 'sr-doroga.jpg', dict(tr='whip', p=((.44, .6), (.42, .6)))), ('Цепи', D('kc'), F_(.3, 1, tr='whip')), ('Даже', R + 'dnebo.jpg', dict(tr='whip')), ('Письмо', 'shir:assets/kadry/gp-adres.jpg', dict(tr='fade')), ('равно', K_ + 'm-hogvarts.jpg', dict(tr='myag')))
 A_('q8', (-.12, D('kb'), F_(.10, 1., tr='fade')), ('Соберём', D('m2'), F_(.45, 1., tr='fade')))
-A_('q7', (-.15, D('t6'), F_(0, 1, z=(1.38, 1.0), tr='myag')))
+A_('q7', (-.15, D('t6'), F_(0, 1, z=(1.75, 1.0), tr='myag')))
 K = []
 for i, a, src, o in CUTS:
     sh = 0
