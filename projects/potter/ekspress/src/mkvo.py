@@ -7,5 +7,6 @@ R = [('приговорили', 'приговор+или'), ('идут поез�
 def say(i, s):
     s = SAY.get(i, s)
     for a, b in R: s = s.replace(a, b)
+    s = re.sub(r'[+\w-]+', lambda m: m[0] if m[0].count('+') < 2 or '-' in m[0] else m[0][:m[0].rindex('+')].replace('+', '') + m[0][m[0].rindex('+'):], s)   # два ударения в слове: остаётся последнее
     return s
 json.dump({'roles': d['roles'], 'lines': [{'id': i, 'role': 'n', 'text': s, 'say': say(i, s)} for i, s in L if i not in STAR]}, open(H + '/../assets/vo/lines.json', 'w'), ensure_ascii=False, indent=0)
