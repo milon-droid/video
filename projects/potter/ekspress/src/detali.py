@@ -8,11 +8,14 @@ def shar(r, m):                                                                 
 def disk(m, r, y, z, h): return rod((0, y - h / 2, z), (0, y + h / 2, z), r, m)
 @shot
 def e7():                                                                          # котёл в разрезе: огонь бежит по трубам, вода вокруг кипит
-    ceh(); m, c, st = KRAS(), CHER(), STAL(); z = 2.1; vo_ = mm('vod', lambda: _mat('vod', .12, (.03, .16, .22))[0]); og = emi('ogt', (1, .34, .06), 9); pz = emi('puz', (.75, .92, 1), .9); R = random.Random(4)
-    pol(m, .95, -3.2, 2.2, z, 1.15, 5.15); pol(vo_, .905, -3.1, 2.1, z, 2.75, 5.10, .03); disk(c, .95, -3.2, z, .06); disk(c, .95, 2.2, z, .06); [pol(ZOLO(), .965, y, y + .06, z, 1.15, 5.15) for y in (-2.2, -.5, 1.2)]
+    _zag(); ceh(); m, c, st = KRAS(), CHER(), STAL(); z = 2.1; vo_ = mm('vod', lambda: _mat('vod', .12, (.02, .20, .34))[0]); og = emi('ogt', (1, .30, .04), 2.6); pz = emi('puz', (.75, .92, 1), .9); R = random.Random(4)
+    pol(m, .95, -3.2, 2.2, z, 1.15, 5.15); pol(vo_, .905, -3.1, 2.1, z, 2.35, 5.10, .03); disk(c, .95, -3.2, z, .06); disk(c, .95, 2.2, z, .06); [pol(ZOLO(), .965, y, y + .06, z, 1.15, 5.15) for y in (-2.2, -.5, 1.2)]
+    [bxx((s * .55, .2, .98), (.10, 8.2, .42), c) for s in (-1, 1)]; [bxx((0, y, 1.22), (1.3, .22, .22), c) for y in (-2.7, -.3, 1.7)]; k2 = next(o for n, o in _HG.items() if n.startswith('kol') and len(o.data.polygons) > 500).data
+    for y in (-2.2, .1, 2.4):                                                      # рама и колёса под котлом
+        for s in (-1, 1): o = link(bpy.data.objects.new('kl', k2)); o.location = (s * .80, y, .9)
     T_ = [(x, q) for x in np.arange(-.6, .45, .15) for q in np.arange(-.62, .36, .15) if x * x + q * q < .5]; [rod((x, -3.15, z + q), (x, 2.15, z + q), .042, st) for x, q in T_]
     for s in (-1,): bxx((s * .95, 3.0, 1.85), (.06, 1.6, 2.3), c)
-    bxx((0, 3.8, 1.85), (1.95, .06, 2.3), c); bxx((0, 3.0, 3.0), (1.95, 1.6, .06), c); bxx((0, 3.0, .72), (1.95, 1.6, .08), st); [plamya(R.uniform(-.6, .7), R.uniform(2.4, 3.6), .75, .7, R.uniform(.9, 1.6), R.uniform(1.2, 1.9)) for _ in range(12)]; lamp((.5, 3.0, 1.6), 420, (1, .42, .10), .3)
+    bxx((0, 3.8, 1.85), (1.95, .06, 2.3), c); bxx((0, 3.0, 3.0), (1.95, 1.6, .06), c); bxx((0, 3.0, .72), (1.95, 1.6, .08), st); [plamya(R.uniform(-.6, .7), R.uniform(2.4, 3.6), .75, .7, R.uniform(.9, 1.6), R.uniform(1.2, 1.9)) for _ in range(6)]; lamp((.5, 3.0, 1.6), 90, (1, .42, .10), .3)
     front = [q for q in T_ if q[0] > .1 or q[1] > .2]; I = [(shar((.05, .17, .05), og), *R.choice(front), R.random()) for _ in range(46)]
     B_ = [(shar(R.uniform(.014, .034), pz), R.uniform(-.1, .75), R.uniform(-3, 2), R.random()) for _ in range(150)]
     def step(t):
@@ -30,12 +33,12 @@ def e8():                                                                       
     def step(t):
         T0 = t * 5; a = ug(T0); y = ps(a); W_.rotation_euler = (a, 0, 0); KR.rotation_euler = (a, 0, 0); P_.location = (0, y, Z); S_.location = (.0, 2.2 + cr * math.cos(a), Z + cr * math.sin(a)); S_.rotation_euler = (math.asin(cr * math.sin(a) / L_), 0, 0)
         def f(q): v = ps(ug(q + .02)) > ps(ug(q)); p = ps(ug(q)); return (.06, (-1.93 + p) / 2 if v else (p - .69) / 2, Z)
-        D_.na(T0, f, (0, 0, .1)); X_.na(T0, lambda q: (.1, -2.1, Z - .3), (.5, -.6, .7)); cam((3.5 - .5 * t, -2.6 + 2.9 * t, 1.5 + .25 * t), (0, -.7 + 1.0 * t, Z + .02), 23)
+        cam((4.3 - .3 * t, -2.8 + 3.6 * t, 1.6 + .2 * t), (0, -.75 + 1.7 * t, Z + .02), 23); D_.na(T0, f, (0, 0, .1)); X_.na(T0, lambda q: (.1, -2.1, Z - .3), (.5, -.6, .7))
     return step, .4
 @shot
 def b2():                                                                          # свалка: режут вагон, паровозы стоят рядом
-    SH['b1'](); g = vagon(.0)[0]; g.location = (6.2, -7.5, 0); g.rotation_euler = (0, 0, .16); M_ = brig([('sto', 3.7, -9.2, -.45, -pi / 2), ('mol', 3.6, -5.4, -.45, -pi / 2), ('idi', 2.0, -12.0, -.45, .3)], 5); og = emi('isr', (1, .62, .22), 26); R = random.Random(6); l = lamp((0, 0, 0), 260, (1, .7, .35), .06)
-    I = [(shar(.02, og), R.gauss(-1.6, .7), R.gauss(0, .8), R.uniform(.2, 2.2), R.random()) for _ in range(90)]; sh_ = [bxx((0, 0, 0), (.03, .05, .12), og) for _ in range(12)]
+    SH['b1'](); DO = set(bpy.data.objects); g = vagon(.0)[0]; rz = mm('rzh', rzhm); tm = mm('tmn', lambda: _mat('tmn', .3, (.012, .013, .015))[0]); [o.data.materials.__setitem__(0, tm if o.data.materials[0].name.startswith('okv') else rz) for o in set(bpy.data.objects) - DO if o.type == 'MESH' and o.data.materials]; g.location = (6.2, -7.5, 0); g.rotation_euler = (0, 0, .16); M_ = brig([('sto', 3.7, -9.2, -.45, -pi / 2), ('mol', 3.6, -5.4, -.45, -pi / 2), ('idi', 2.0, -12.0, -.45, .3)], 5); og = emi('isr', (1, .62, .22), 26); R = random.Random(6); l = lamp((0, 0, 0), 260, (1, .7, .35), .06)
+    I = [(shar(.02, og), R.gauss(-1.6, .7), R.gauss(0, .8), R.uniform(.2, 2.2), R.random()) for _ in range(90)]; sh_ = [bxx((0, 0, 0), (.02, .02, .10), og) for _ in range(12)]
     def step(t):
         T0 = t * 4; h = 1.1 + 1.5 * t; p = Vector((4.72, -8.6, h)); l.location = p + Vector((-.25, 0, 0)); l.data.energy = 220 + 90 * math.sin(T0 * 31); M_(t); [setattr(o, 'location', (4.76, -8.6, h - .1 * i)) for i, o in enumerate(sh_)]
         for o, vx, vy, vz, u in I: v = ((u + T0 * 1.5) % 1) * .62; o.location = p + Vector((vx * v, vy * v, vz * v - 4.9 * v * v))
@@ -55,6 +58,6 @@ def b6():                                                                       
 def m12():                                                                         # опора в разрезе: внутри пусто, на дне лошадь с телегой
     day(.75, -60, 34); MT['bet'] = BET(); b = MB2(); [b.box('bet', q, d) for q, d in (((0, 2.3, 9), (7, .7, 20)), ((-3.2, 0, 9), (.7, 5.2, 20)), ((3.2, 0, 9), (.7, 5.2, 20)), ((0, 0, -.5), (60, 60, .3)))]; b.done('op'); R = random.Random(9); kam = mm('kam', lambda: img('kam', 'rock_face_03', .5, (.62, .60, .57), .3, obj=True, bump=.6))
     for _ in range(150): r = R.uniform(.12, .42); o = shar((r, r * R.uniform(.7, 1.2), r * .7), kam); o.location = (R.uniform(-2.6, 2.6), R.uniform(-2.2, 1.8), -.3 + R.uniform(0, .35)); o.rotation_euler = (R.uniform(0, 3), R.uniform(0, 3), 0)
-    model('telega', 1.5, 1.2, .3, .15, 1.3); model('horse', 1.75, -1.2, 0, .1, 1.9); lamp((0, -1.5, 4.6), 420, (.75, .88, 1), .5); lamp((1.5, -2.2, 1.6), 130, (1, .78, .5), .3)
+    model('telega', 1.5, 1.2, .3, .15, 1.3); shk = mm('shk', lambda: _mat('shk', .7, (.10, .055, .03))[0]); DO = set(bpy.data.objects); model('horse', 1.75, -1.2, 0, .1, 1.9); [(o.data.materials.clear(), o.data.materials.append(shk)) for o in set(bpy.data.objects) - DO if o.type == 'MESH']; lamp((0, -1.5, 4.6), 420, (.75, .88, 1), .5); lamp((1.5, -2.2, 1.6), 130, (1, .78, .5), .3)
     def step(t): u = ss(t, 0, .85); cam((1.2 - 1.6 * u, -9.4 + 2.2 * u, 17 - 15.0 * u), (0, .4, 14.5 - 13.6 * u), 23)
     return step, .4
