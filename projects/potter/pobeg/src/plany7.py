@@ -1,6 +1,10 @@
 """v4: комнаты, куда входит камера (как покои короля в «Титанах»): общий зал трактира и кухня смотрителя."""
 def _pr(n, x, y, h, rz=0, z=0.):                                                    # вещь ровно на своё место (у сканов бывает сдвинутый центр)
-    e = prop(n, x, y, h, rz, z=z); bpy.context.view_layer.update(); lo, hi = bb([o for o in e.children_recursive if o.type == 'MESH']); e.location += Vector((x - (lo.x + hi.x) / 2, y - (lo.y + hi.y) / 2, z - lo.z)); return e
+    b_ = set(bpy.data.objects); e = prop(n, x, y, h, rz, z=z)
+    for o in set(bpy.data.objects) - b_ - {e}:                                       # часы на скелете: снять со скелета, убрать значки управления
+        if o.name.startswith('wdg'): bpy.data.objects.remove(o)
+        elif o.type == 'MESH' and o.parent and o.parent.type == 'ARMATURE': [o.modifiers.remove(m) for m in list(o.modifiers) if m.type == 'ARMATURE']; o.parent = e; o.matrix_parent_inverse.identity()
+    bpy.context.view_layer.update(); lo, hi = bb([o for o in e.children_recursive if o.type == 'MESH']); e.location += Vector((x - (lo.x + hi.x) / 2, y - (lo.y + hi.y) / 2, z - lo.z)); return e
 def ramy(L): [_pr(n, x, y, h, rz, z) for n, x, y, h, rz, z in L]
 @shot
 def trk():                                                                        # трактир: входим, стол со свечами, кресла у огня, часы

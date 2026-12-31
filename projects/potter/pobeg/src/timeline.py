@@ -23,7 +23,8 @@ def w(i, k, nth=0):
 K_ = 'img:assets/kadry/'; R = 'img:assets/arhiv/'
 E5 = ((.5, .5), (.5, .5))
 CUTS = []
-SY = {tuple(q.split('@')[:2]): q for q in open(f'{H}/syomka.txt').read().split()}                              # план@камера → имя папки съёмки
+SY = {}
+for q in open(f'{H}/syomka.txt').read().split(): SY.setdefault(tuple(q.split('@')[:2]), q)      # план@камера → имя папки съёмки
 def D(k, r='a'): return '3d:' + SY[(k, r)]
 def A_(i, *L):                                                                     # реплика: (слово, источник, приметы…)
     for n, (a, src, *o) in enumerate(L): o = dict(o[0]) if o else {}; o = {'z': (1.0, 1.05) if src[:2] == '3d' else (1.0, 1.13), 'p': E5, 'tr': 'cut', **({'f': (0., 1.)} if src[:2] == '3d' else {}), **o}; CUTS.append((i, a, src, o))
@@ -45,10 +46,10 @@ A_('w5', (-.15, D('trk'), F_(0, .50, tr='fade')), ('Кубок', K_ + 'n-kubok.j
 A_('w6', (-.15, D('s7')), ('А', D('s7', 'd'), F_(0, 1, tr='zoom')), ('Дорогу', D('s6')))
 A_('w7', (-.15, K_ + 'n-relv1.jpg', dict(tr='fade', **P_(.46, .44))), ('Но', D('d1c', 'b'), F_(0, 1, tr='whip')), ('Целая', K_ + 'n-f-pisma.jpg', dict(tr='flash', **P_(.40, .44))))
 A_('k1', (-.20, D('mar2'), F_(0, 1, tr='fade')), ('Кэджвит', K_ + 'n-kad1.jpg', dict(tr='fade', **P_(.40, .48))), ('Тут', K_ + 'n-kad2.jpg', dict(tr='fade', **P_(.48, .46))))
-A_('k2', (-.15, D('c1')), ('выше', D('c3')), ('Её', D('c2')), ('А', D('c2', 'b')))
+A_('k2', (-.15, D('c1')), ('выше', D('c3')), ('Её', D('c2')), ('А', '3d:c2@a@0.42@1.00'))
 A_('k3', (-.15, D('c4')), ('Её', D('c4', 'd')), ('прошивают', D('c5')))
 A_('k4', (-.15, K_ + 'n-iva.jpg', dict(tr='whip', **P_(.74, .70))), ('Гремучая', K_ + 'n-iva2.jpg', dict(tr='flash', **P_(.42, .52))), ('А', D('kb'), F_(.62, 1)), ('Такой', D('kc')))
-A_('k5', (-.15, K_ + 'n-dursli-zoo.jpg', dict(tr='whip', **P_(.50, .48))), ('Письма', D('d1c')), ('И', K_ + 'ks-048.jpg', dict(tr='whip', **P_(.62, .66))), ('В', R + 'droits1.jpg', dict(tr='flash', **P_(.60, .68))))
+A_('k5', (-.15, K_ + 'n-dursli-zoo.jpg', dict(tr='whip', **P_(.50, .48))), ('Письма', '3d:d1c@a@0.58@1.00'), ('И', K_ + 'ks-048.jpg', dict(tr='whip', **P_(.62, .66))), ('В', R + 'droits1.jpg', dict(tr='flash', **P_(.60, .68))))
 A_('k6', (-.15, D('l1')), ('Её', D('l1', 'c')), ('поливали', D('l1', 'd')))
 A_('m1', (-.20, D('mar3'), F_(0, 1, tr='fade')), ('В', K_ + 'n-f-hizh.jpg', dict(tr='fade', **P_(.52, .48))), ('А', K_ + 'n-may3.jpg', dict(tr='flash', **P_(.42, .44))), ('Тевеннек', R + 'shtorm2.jpg', dict(tr='flash')))
 A_('m2', (-.15, D('u1')), ('И', D('t6'), F_(0, .5)))
