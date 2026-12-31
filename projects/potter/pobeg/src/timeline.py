@@ -2,7 +2,7 @@
 Кусок: (реплика, слово-якорь или сдвиг в секундах, источник, приметы). Источник: 3d:<план> | img:<файл в assets> | vid:<mp4 автора> | karta.
 Приметы: f — какая часть съёмки (0..1), z — наезд от/до, p — точка внимания от/до, tr — вход: cut, whip, whip-, zoom, flash; card — широкий кадр карточкой; bw — чёрно-белый."""
 import json, os, re, subprocess, wave, numpy as np
-H = os.path.dirname(os.path.abspath(__file__)); P = H + '/..'; VO = f'{P}/assets/vo/v2'
+H = os.path.dirname(os.path.abspath(__file__)); P = H + '/..'; VO = f'{P}/assets/vo/v3'
 from lines import L as L2
 LR = [(i, s, '') for i, s in L2]
 def dur(f): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout) if os.path.exists(f) else None
@@ -22,94 +22,67 @@ def w(i, k, nth=0):
     ws, st = starts(i); hits = [n for n, q in enumerate(ws) if (q.lower().strip('.,:!?') == k.lower() if len(k) < 4 else q.lower().startswith(k.lower()))]; assert len(hits) > nth, (i, k); return st[hits[nth]]
 K_ = 'img:assets/kadry/'; R = 'img:assets/arhiv/'
 E5 = ((.5, .5), (.5, .5))
-CUTS = [
- ('h1', 0., '3d:h1', dict(f=(.0, .42), z=(1.0, 1.06), p=E5)),
- ('h1', 'Военный', '3d:h1', dict(f=(.42, 1.), z=(1.35, 1.2), p=((.55, .5), (.5, .5)), tr='cut')),
- ('h1', 'На', '3d:h1b', dict(f=(.0, 1.), z=(1.0, 1.05), p=E5, tr='cut')),
- ('h2', -.15, K_ + 'ks-066.jpg', dict(z=(1.0, 1.42), p=((.5, .45), (.5, .22)), tr='fade')),
- ('h2', 'спрячут', K_ + 's1-07-harry-hogwarts-letter.jpg', dict(z=(1.0, 1.10), p=((.55, .5), (.55, .42)), tr='fade')),
- ('h2', 'И', R + 'shtorm2.jpg', dict(z=(1.0, 1.10), p=((.36, .4), (.38, .4)), tr='flash')),
- ('i1', -.40, '3d:it', dict(f=(.0, 1.), z=(1.0, 1.0), p=E5, tr='cut')),
- ('p1', V['i1'][0] - .40 + 2.8 - V['p1'][0], K_ + 'tr1-06-hogwarts-letter-cupboard.jpg', dict(z=(1.0, 1.12), p=((.52, .5), (.55, .5)), tr='cut')),
- ('p1', 'В', K_ + 's2-chulan.jpg', dict(z=(1.05, 1.18), p=((.55, .5), (.55, .40)), tr='fade')),
- ('p1', 'Дядя', K_ + 'ks-055.jpg', dict(z=(1.18, 1.0), p=((.60, .5), (.45, .5)), tr='whip')),
- ('p2', -.15, K_ + 's1-08-hogwarts-letters-privet-drive.jpg', dict(z=(1.0, 1.12), p=((.46, .5), (.54, .5)), tr='flash')),
- ('p2', 'А', 'para:pf-pisma|ps-pisma', dict(tr='fade')),
- ('p3', -.15, '3d:d2', dict(f=(.0, 1.), z=(1.0, 1.05), p=E5, tr='whip')),
- ('p3', 'План', '3d:d3', dict(f=(.0, .55), z=(1.0, 1.05), p=E5, tr='cut')),
- ('p3', 'письма', K_ + 'sr-doroga.jpg', dict(z=(1.0, 1.20), p=((.42, .5), (.60, .5)), tr='fade')),
- ('p4', -.15, 'karta1', dict(tr='fade')),
- ('p4', 'Построим', '3d:mf', dict(f=(.62, 1.), z=(1.0, 1.05), p=E5, tr='flash')),
- ('w1', -.20, '3d:w1f', dict(f=(.0, 1.), z=(1.0, 1.0), p=E5, tr='whip')),
- ('w1', 'В', 'para:s2-otel|m-gostinica-r', dict(tr='fade')),
- ('w1', 'на', 'shir:assets/arhiv/whi_card.jpg', dict(z=(1.0, 1.10), p=E5, tr='fade')),
- ('w3', -.15, '3d:w3', dict(f=(.0, .55), z=(1.0, 1.32), p=((.5, .5), (.42, .50)), tr='flash')),
- ('w3', 'низкая', '3d:w3', dict(f=(.55, 1.), z=(1.30, 1.0), p=((.60, .52), (.5, .5)), tr='cut')),
- ('w4', -.15, '3d:w4', dict(f=(.0, 1.), z=(1.0, 1.10), p=((.5, .5), (.5, .55)), tr='fade')),
- ('w4', 'Сюда', R + 'shahta2.jpg', dict(z=(1.0, 1.14), p=((.35, .5), (.55, .5)), tr='flash')),
- ('w4', 'И', '3d:w4a', dict(f=(.0, 1.), z=(1.0, 1.05), p=E5, tr='fade')),
- ('w4', 'Хозяин', R + 'traktir.jpg', dict(z=(1.0, 1.10), p=((.55, .5), (.50, .5)), tr='whip')),
- ('w5', -.15, '3d:w6a', dict(f=(.0, 1.), z=(1.0, 1.08), p=E5, tr='fade')),
- ('w5', 'не', R + 'ochag.jpg', dict(z=(1.0, 1.14), p=((.46, .5), (.46, .55)), tr='fade')),
- ('w5', 'Прямо', K_ + 'gp-kubok.jpg', dict(z=(1.0, 1.14), p=((.40, .5), (.36, .35)), tr='zoom')),
- ('w6', -.15, '3d:w1b', dict(f=(.45, 1.), z=(1.0, 1.05), p=E5, tr='fade')),
- ('w6', 'вам', '3d:w6b', dict(f=(.0, 1.), z=(1.0, 1.05), p=E5, tr='flash')),
- ('r1', -.15, '3d:dor', dict(f=(.0, 1.), z=(1.0, 1.05), p=E5, tr='whip')),
- ('r1', 'Вернон', K_ + 's2-vernon.jpg', dict(z=(1.0, 1.10), p=((.46, .5), (.46, .45)), tr='cut')),
- ('r1', 'стряхнём', '3d:d3', dict(f=(.50, 1.), z=(1.0, 1.05), p=E5, tr='whip-')),
- ('k1', -.20, 'karta2', dict(tr='fade')),
- ('k1', 'Рыбацкая', K_ + 'm-kadzhvit.jpg', dict(z=(1.0, 1.12), p=((.45, .5), (.60, .55)), tr='fade')),
- ('k2', -.15, K_ + 'f1-pismo.jpg', dict(z=(1.0, 1.12), p=((.45, .5), (.50, .45)), tr='fade')),
- ('k2', 'тут', R + 'solom.jpg', dict(z=(1.0, 1.12), p=((.62, .5), (.52, .5)), tr='shtor')),
- ('k2', 'привязывали', '3d:kc', dict(f=(.0, 1.), z=(1.0, 1.0), p=E5, tr='cut')),
- ('k3', -.15, '3d:kb', dict(f=(.0, .62), z=(1.0, 1.0), p=E5, tr='flash')),
- ('k3', 'соломенная', '3d:kb', dict(f=(.62, 1.), z=(1.18, 1.0), p=((.5, .45), (.5, .5)), tr='cut')),
- ('k3', 'И', '3d:kp', dict(f=(.0, 1.), z=(1.0, 1.0), p=E5, tr='fade')),
- ('k3', 'как', K_ + 's2-metla.jpg', dict(z=(1.0, 1.14), p=((.50, .5), (.56, .45)), tr='whip')),
- ('k4', -.15, '3d:kn', dict(f=(.0, 1.), z=(1.0, 1.0), p=E5, tr='fade')),
- ('k4', 'В', R + 'u-shel.jpg', dict(z=(1.0, 1.14), p=((.75, .5), (.35, .5)), tr='fade')),
- ('k4', 'разбился', R + 'suevic.jpg', dict(z=(1.0, 1.10), p=((.40, .5), (.52, .5)), tr='flash')),
- ('k4', 'Рыбаки', '3d:k3', dict(f=(.0, 1.), z=(1.0, 1.06), p=E5, tr='fade')),
- ('k4', 'спасли', R + 'spas_kart.jpg', dict(z=(1.0, 1.10), p=((.40, .5), (.55, .5)), tr='fade')),
- ('t1', -.20, K_ + 'f1-vernon.jpg', dict(z=(1.0, 1.12), p=((.46, .5), (.46, .45)), tr='zoom')),
- ('t1', 'куда', K_ + 'dursli-krik.jpg', dict(z=(1.0, 1.10), p=((.16, .5), (.80, .5)), tr='whip')),
- ('t1', 'Даже', K_ + 'gp-vedma.jpg', dict(z=(1.0, 1.12), p=((.45, .5), (.74, .45)), tr='zoom')),
- ('t1', 'они', '3d:t2b', dict(f=(.0, 1.), z=(1.0, 1.05), p=E5, tr='flash')),
- ('t1', 'В', '3d:t1m', dict(f=(.0, 1.), z=(1.0, 1.05), p=E5, tr='cut')),
- ('m1', -.20, 'karta3', dict(tr='fade')),
- ('m1', 'В', '3d:hz', dict(f=(.0, 1.), z=(1.0, 1.05), p=E5, tr='flash')),
- ('m1', 'а', 'para:f1-hizhina|m-mayak', dict(tr='fade')),
- ('m1', 'На', '3d:mf', dict(f=(.0, .62), z=(1.0, 1.0), p=E5, tr='flash')),
- ('m2', -.15, R + 'droits1.jpg', dict(z=(1.0, 1.12), p=((.45, .5), (.55, .5)), tr='fade')),
- ('m2', 'сюда', '3d:t5', dict(f=(.0, 1.), z=(1.0, 1.30), p=((.5, .5), (.44, .55)), tr='myag')),
- ('m2', 'Дементоры', K_ + 'gp-dementor2.jpg', dict(z=(1.0, 1.14), p=((.70, .5), (.72, .40)), tr='zoom')),
- ('m4', -.15, 'shir:assets/arhiv/dfas.jpg', dict(z=(1.0, 1.08), p=E5, tr='fade')),
- ('m4', 'Башня', '3d:m2', dict(f=(.0, 1.), z=(1.0, 1.05), p=E5, tr='flash')),
- ('m4', 'почти', K_ + 's2-tisovaya.jpg', dict(z=(1.0, 1.14), p=((.30, .5), (.50, .5)), tr='fade')),
- ('m4', 'Только', '3d:m3', dict(f=(.0, 1.), z=(1.0, 1.10), p=((.5, .5), (.45, .45)), tr='flash')),
- ('m5', -.15, '3d:m7', dict(f=(.0, .55), z=(1.0, 1.05), p=E5, tr='fade')),
- ('m5', 'двадцать', '3d:m5a', dict(f=(.0, 1.), z=(1.0, 1.05), p=E5, tr='fade')),
- ('m5', 'Потому', R + 'dshtorm.jpg', dict(z=(1.0, 1.14), p=((.45, .5), (.52, .5)), tr='zoom')),
- ('m6', -.15, R + 'dudar.jpg', dict(z=(1.0, 1.12), p=((.62, .5), (.55, .5)), tr='cut')),
- ('m6', 'в', '3d:g1', dict(f=(.30, 1.), z=(1.30, 1.42), p=((.5, .58), (.5, .58)), tr='cut')),
- ('m6', 'Прямо', K_ + 'gp-mirtl.jpg', dict(z=(1.0, 1.12), p=((.5, .4), (.5, .35)), tr='zoom')),
- ('g1', -.20, '3d:mn', dict(f=(.0, 1.), z=(1.0, 1.0), p=E5, tr='myag')),
- ('g1', 'Гарри', K_ + 'tv-08-harry-looking-up-awe.jpg', dict(z=(1.0, 1.10), p=((.5, .5), (.5, .45)), tr='fade')),
- ('g1', 'Ну', 'shir:assets/kadry/gp-adres.jpg', dict(z=(1.0, 1.10), p=E5, tr='fade')),
- ('g2', -.10, '3d:g2', dict(f=(.0, 1.), z=(1.0, 1.08), p=((.5, .5), (.5, .48)), tr='cut')),
- ('g3', -.15, '3d:g3b', dict(f=(.0, 1.), z=(1.0, 1.05), p=E5, tr='flash')),
- ('g3', 'И', K_ + 'ks-033.jpg', dict(z=(1.0, 1.18), p=((.70, .5), (.66, .45)), tr='zoom')),
- ('g3', 'Ещё', 'para:pf-tort|ps-tort', dict(tr='fade')),
- ('e1', -.20, R + 'bolota.jpg', dict(z=(1.0, 1.14), p=((.40, .5), (.55, .5)), tr='whip')),
- ('e1', 'цепи', R + 'kadg_vozd.jpg', dict(z=(1.0, 1.14), p=((.40, .5), (.55, .5)), tr='whip')),
- ('e1', 'океан', R + 'shtorm4.jpg', dict(z=(1.0, 1.12), p=((.45, .5), (.48, .45)), tr='whip')),
- ('e1', 'Не', K_ + 's1-09-hagrid-meets-harry.jpg', dict(z=(1.0, 1.10), p=((.34, .4), (.48, .42)), tr='fade')),
- ('e1', 'Гарри', K_ + 'gp-metla.jpg', dict(z=(1.0, 1.12), p=((.45, .5), (.42, .42)), tr='flash')),
- ('e1', 'он', K_ + 'm-hogvarts.jpg', dict(z=(1.0, 1.12), p=((.45, .5), (.55, .45)), tr='myag')),
- ('q8', -.12, '3d:kb', dict(f=(.10, 1.), z=(1.12, 1.0), p=E5, tr='fade')),
- ('q8', 'Соберём', '3d:m2', dict(f=(.45, 1.), z=(1.0, 1.06), p=E5, tr='fade')),
- ('q7', -.15, '3d:t6', dict(f=(.0, 1.), z=(1.38, 1.0), p=E5, tr='myag')),
-]
+CUTS = []
+SY = {tuple(q.split('@')[:2]): q for q in open(f'{H}/syomka.txt').read().split()}                              # план@камера → имя папки съёмки
+def D(k, r='a'): return '3d:' + SY[(k, r)]
+def A_(i, *L):                                                                     # реплика: (слово, источник, приметы…)
+    for n, (a, src, *o) in enumerate(L): o = dict(o[0]) if o else {}; o = {'z': (1.0, 1.05) if src[:2] == '3d' else (1.0, 1.13), 'p': E5, 'tr': 'cut', **({'f': (0., 1.)} if src[:2] == '3d' else {}), **o}; CUTS.append((i, a, src, o))
+F_ = lambda a, b, **k: dict(f=(a, b), **k)
+A_('h1', (0., K_ + 'ks-009.jpg', dict(p=((.5, .5), (.55, .42)))), ('проклятой', D('m3'), F_(0, .5)), ('И', K_ + 'ks-066.jpg', dict(z=(1.0, 1.3), tr='flash')))
+A_('h2', (-.15, D('h1')), ('влетел', D('h1b')), ('На', R + 'droits2.jpg', dict(tr='flash')))
+A_('h3', (-.15, 'shir:assets/arhiv/dfas.jpg', dict(tr='fade')), ('рабочие', D('u3'), F_(.0, .5)), ('Уходи', D('t5'), F_(0, .45)))
+A_('i1', (-.40, '3d:it'))
+A_('p1', (V['i1'][0] - .40 + 2.8 - V['p1'][0], K_ + 'tr1-06-hogwarts-letter-cupboard.jpg'), ('И', K_ + 's1-08-hogwarts-letters-privet-drive.jpg', dict(tr='whip')), ('Для', K_ + 'f1-pisma.jpg', dict(tr='fade')))
+A_('p2', (-.15, 'para:pf-pisma|ps-pisma', dict(tr='fade')), ('Актёр', K_ + 'ks-055.jpg', dict(tr='whip', p=((.6, .5), (.45, .5)))))
+A_('p3', (-.15, D('d1a')), ('В', D('kt0'), F_(0, 1, tr='fade')), ('Построим', D('mf'), F_(.5, 1., tr='flash')))
+A_('w1', (-.20, 'para:s2-otel|m-gostinica-r', dict(tr='fade')), ('В', D('o1')), ('Вокруг', R + 'tuman.jpg', dict(tr='fade')))
+A_('w2', (-.15, D('o1', 'c')), ('Открыл', D('s7')), ('А', D('s7', 'd'), F_(0, 1, tr='zoom')))
+A_('w3', (-.15, R + 'traktir.jpg', dict(tr='fade')), ('Дорогу', D('s6', 'c')), ('Вот', D('u7'), F_(0, .5)))
+A_('w4', (-.15, D('u7', 'b'), F_(0, .5)))
+A_('w5', (-.15, D('s1'), F_(0, 1, tr='flash')), ('Гранит', D('s1', 'c')), ('Его', D('s2')))
+A_('w6', (-.15, D('s2', 'b')), ('Мелкие', D('s2', 'd')), ('Окна', D('s3', 'b')))
+A_('w7', (-.15, D('s3')), ('Над', D('s3', 'd')), ('Она', R + 'dbalki.jpg', dict(tr='fade')))
+A_('w8', (-.15, D('c4')), ('Но', 'shir:assets/arhiv/whi_card.jpg', dict(tr='fade')), ('И:1', D('s4'), F_(0, 1, tr='flash')))
+A_('w9', (-.15, D('s4', 'b')), ('В', D('s4', 'd')), ('Повесил', D('s4', 'c')))
+A_('w10', (-.15, D('s4b')), ('Дождь', D('s4b', 'b')), ('падает', D('s4b', 'c')))
+A_('w11', (-.15, D('s8')), ('Старый', D('s8', 'd')), ('И', D('s8', 'b')))
+A_('w12', (-.15, D('s9')), ('Утром', D('s9', 'b')), ('Говорят', R + 'ochag.jpg', dict(tr='fade')))
+A_('w13', (-.15, K_ + 'gp-kubok.jpg', dict(tr='zoom')), ('горел', D('kub')), ('А', D('s9', 'd'), F_(0, 1, tr='flash')))
+A_('w14', (-.15, D('s6')), ('Еду', D('s6', 'd')))
+A_('w15', (-.15, D('d1b')), ('Но', D('d1c', 'b')), ('Целая', K_ + 's1-07-harry-hogwarts-letter.jpg', dict(tr='flash')))
+A_('k1', (-.20, D('kt1'), F_(0, 1, tr='fade')), ('рыбацкая', K_ + 'm-kadzhvit.jpg', dict(tr='fade')), ('Тут', K_ + 's2-vernon.jpg', dict(tr='whip')))
+A_('k2', (-.15, R + 'kadg_vozd.jpg', dict(tr='fade')), ('Вода', D('kp'), F_(0, .5)), ('Это', R + 'kadg_lodki.jpg', dict(tr='zoom')))
+A_('k3', (-.15, D('kp'), F_(.5, 1)), ('почти', R + 'dkadg.jpg', dict(tr='flash')))
+A_('k4', (-.15, D('c1')), ('Внизу', D('c1', 'd')), ('Его', D('c1', 'c')))
+A_('k5', (-.15, D('c3')), ('Её', D('c2')), ('А', D('c2', 'b')))
+A_('k6', (-.15, D('c3', 'b')), ('глина', D('c3', 'd')), ('Сверху', D('kb'), F_(.35, .62)))
+A_('k7', (-.15, R + 'solom.jpg', dict(tr='fade')), ('Почему', D('c4', 'b')), ('Каменоломни', D('c2', 'c')))
+A_('k8', (-.15, D('c4', 'd')), ('Прижимают', D('c5')), ('прошивают', D('c5', 'c')))
+A_('k9', (-.15, D('kb'), F_(.62, 1)), ('что', D('kc')))
+A_('k10', (-.15, K_ + 'f1-vernon.jpg', dict(tr='whip')), ('Письма', D('d1c')), ('он', K_ + 'dursli-krik.jpg', dict(tr='whip', p=((.2, .5), (.75, .5)))))
+A_('k11', (-.15, D('l1')), ('Её', D('l1', 'c')), ('поливали', D('l1', 'd')))
+A_('m1', (-.20, D('kt2'), F_(0, 1, tr='fade')), ('В', 'para:f1-hizhina|m-mayak', dict(tr='fade')), ('Тевеннек', R + 'shtorm2.jpg', dict(tr='flash')))
+A_('m2', (-.15, R + 'shtorm3.jpg', dict(tr='fade')), ('Скалу', K_ + 'ks-060.jpg'), ('дронами', D('u1')), ('построили', D('u1', 'b')))
+A_('m3', (-.15, D('t6')), ('Тысяча', R + 'droits1.jpg', dict(tr='fade')), ('Местные', R + 'dkrest.jpg', dict(tr='zoom')))
+A_('m4', (-.15, K_ + 'gp-dementor.jpg', dict(tr='fade')), ('сюда', D('t5'), F_(.2, 1)))
+A_('m5', (-.15, R + 'shahta2.jpg', dict(tr='fade')), ('Всё', D('k3')))
+A_('m6', (-.15, D('u2')), ('Волна', D('u2', 'd')))
+A_('m7', (-.15, D('u3')), ('Они', D('u3', 'c')), ('А', D('u3', 'b')), ('бутовый', D('u3', 'd')))
+A_('m8', (-.15, D('u4')), ('Волне', D('u4', 'c')))
+A_('m9', (-.15, 'shir:assets/arhiv/dplan.jpg', dict(tr='fade')), ('спальня', D('u5')), ('И', D('u5', 'b')), ('Одна', D('m6')))
+A_('m10', (-.15, D('u6', 'c')), ('а', D('u6')), ('Она', D('u6', 'b')))
+A_('m11', (-.15, D('m2')), ('маяк', D('m4')), ('Не', R + 'shtorm4.jpg', dict(tr='flash')))
+A_('m12', (-.15, D('m5a')), ('уходи', D('g1'), F_(0, .35)))
+A_('m13', (-.15, R + 'dshtorm.jpg', dict(tr='fade')), ('И', D('u7')), ('как', D('u7', 'b')))
+A_('m14', (-.15, K_ + 'sr-mayak-ogon.jpg', dict(tr='fade')), ('И', D('m3')))
+A_('m15', (-.15, D('m7')), ('И', K_ + 'ks-085.jpg', dict(tr='fade')))
+A_('m16', (-.15, D('g1'), F_(0, .4)), ('Волна', D('g1'), F_(.4, 1.)), ('камень', R + 'dudar.jpg', dict(tr='zoom')))
+A_('g1', (-.20, D('mn'), F_(0, 1, tr='myag')), ('Сюда', K_ + 'm-mayak-r.jpg', dict(tr='fade')))
+A_('g2', (-.10, D('g2'), F_(0, .5)), ('Гарри', K_ + 'tr1-05-harry-short-hair.jpg'), ('Бум', D('g2'), F_(.5, 1.)))
+A_('g3', (-.15, D('g3b')), ('А', K_ + 's1-09-hagrid-meets-harry.jpg', dict(tr='flash')))
+A_('e1', (-.20, R + 'bolota.jpg', dict(tr='whip')), ('Цепи', D('kc'), F_(.3, 1, tr='whip')), ('Даже', R + 'dnebo.jpg', dict(tr='whip')), ('Письмо', 'shir:assets/kadry/gp-adres.jpg', dict(tr='fade')), ('равно', K_ + 'm-hogvarts.jpg', dict(tr='myag')))
+A_('q8', (-.12, D('kb'), F_(.10, 1., tr='fade')), ('Соберём', D('m2'), F_(.45, 1., tr='fade')))
+A_('q7', (-.15, D('t6'), F_(0, 1, z=(1.38, 1.0), tr='myag')))
 K = []
 for i, a, src, o in CUTS:
     sh = 0
