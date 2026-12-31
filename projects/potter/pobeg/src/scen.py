@@ -21,6 +21,10 @@ def Man(kind='robe', x=0, y=0, z=0, rz=0, tint=0, sc_=1., **p):
     b_ = set(bpy.data.materials.keys()); m_ = _M0(kind, x, y, z, rz, tint, sc_, **p)
     for n_ in set(bpy.data.materials.keys()) - b_:                                    # ткань матовая, а не «кожаная»
         M__ = bpy.data.materials[n_]
+        if n_.startswith('lambert3'):                                                  # рубаха однотонная, льняная (у модели — гавайские цветы)
+            T_ = M__.node_tree; mu = next((q for q in T_.nodes if q.type == 'VECT_MATH' and q.outputs[0].is_linked and q.outputs[0].links[0].to_socket.name == 'Base Color'), None)
+            if not mu: continue
+            r_ = T_.nodes.new('ShaderNodeValToRGB'); r_.color_ramp.elements[0].position = .22; r_.color_ramp.elements[0].color = (.085, .078, .07, 1); r_.color_ramp.elements[1].position = .32; r_.color_ramp.elements[1].color = (.62, .56, .47, 1); T_.links.new(mu.inputs[0].links[0].from_socket, r_.inputs[0]); T_.links.new(r_.outputs[0], mu.inputs[0])
         for q in (M__.node_tree.nodes if M__.use_nodes else ()):
             if q.type == 'BSDF_PRINCIPLED':
                 [M__.node_tree.links.remove(l) for l in list(q.inputs['Roughness'].links)]; q.inputs['Roughness'].default_value = .92; q.inputs['Specular IOR Level'].default_value = .12
