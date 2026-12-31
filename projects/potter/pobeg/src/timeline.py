@@ -64,7 +64,7 @@ A_('k11', (-.15, D('l1')), ('Её', D('l1', 'c')), ('поливали', D('l1', 
 A_('m1', (-.20, D('kt2'), F_(0, 1, tr='fade')), ('В', 'para:f1-hizhina|m-mayak', dict(tr='fade')), ('Тевеннек', R + 'shtorm2.jpg', dict(tr='flash')))
 A_('m2', (-.15, R + 'shtorm3.jpg', dict(tr='fade')), ('Скалу', K_ + 'ks-060.jpg'), ('дронами', D('u1')), ('построили', D('u1', 'b')))
 A_('m3', (-.15, D('t6')), ('Тысяча', R + 'droits1.jpg', dict(tr='fade')), ('Местные', R + 'dkrest.jpg', dict(tr='zoom')))
-A_('m4', (-.15, K_ + 'gp-dementor.jpg', dict(tr='fade')), ('сюда', D('t5'), F_(.2, 1)))
+A_('m4', (-.15, K_ + 'gp-dementor.jpg', dict(tr='fade')), ('сюда', D('t5'), F_(.2, 1)), ('Это', R + 'dkrestn.jpg', dict(tr='fade')))
 A_('m5', (-.15, R + 'shahta2.jpg', dict(tr='fade')), ('Всё', D('k3')))
 A_('m6', (-.15, D('u2')), ('Волна', D('u2', 'd')))
 A_('m7', (-.15, D('u3')), ('Они', D('u3', 'c')), ('А', D('u3', 'b')), ('бутовый', D('u3', 'd')))
