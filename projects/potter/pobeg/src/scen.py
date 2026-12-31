@@ -8,3 +8,5 @@ exec(open(_my + '/more.py').read()); NEBO = 'overcast_soil_puresky'
 exec(open(_my + '/plany.py').read())
 exec(open(_my + '/plany2.py').read())
 exec(open(_my + '/plany3.py').read())
+exec(open(_my + '/pustosh.py').read())
+exec(open(_my + '/plany4.py').read())

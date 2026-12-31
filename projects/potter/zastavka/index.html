@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Голос «Стройкино»</title>
+<meta name="claude:search" content="Короткая страница выбора звука заставки «Стройкино»: восемь вариантов озвучки в виде киношной хлопушки, у каждого кнопка «слушать». Нажимаешь, слушаешь, называешь номер.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&family=Golos+Text:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17181a);--ink:light-dark(#17181a,#f4f2ec);--dim:light-dark(#55585e,#a9acb2);--line:light-dark(#d9dadd,#36383c);--on:#e2372b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Golos Text",system-ui,sans-serif}
+.st{height:34px;background:repeating-linear-gradient(115deg,#17181a 0 44px,#f4f2ec 44px 88px)}
+main{max-width:720px;margin:auto;padding:18px 16px 28px}h1{font:600 34px/1.05 Oswald,Impact,sans-serif;margin:0 0 4px}p{margin:0 0 10px;color:var(--dim)}
+button{display:grid;grid-template-columns:34px 1fr 44px;gap:12px;align-items:center;width:100%;min-height:58px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+button:focus-visible{outline:3px solid var(--on);outline-offset:2px}b{font:600 28px/1 Oswald,Impact,sans-serif}strong{display:block}small{font-size:14px;color:var(--dim)}
+i{width:44px;height:44px;border-radius:50%;background:var(--on);display:grid;place-items:center}i::before{content:"";border:solid transparent;border-width:9px 0 9px 15px;border-left-color:#fff;margin-left:4px}
+.on i::before{border:0;width:14px;height:14px;background:#fff;margin:0}
+</style></head><body><div class="st"></div><main><h1>Как звучит «Стройкино»</h1><p>Фон везде тот же, меняется голос и фраза. Назови номер.</p><div id="l"></div></main>
+<script>{
+const V=[['Камера! Мотор! Стройкино!','Режиссёр в мегафон, в конце хлопушка'],['Это Стройкино','Низкий голос из трейлера, удар барабана'],['Стройкино!','Вся съёмочная группа кричит хором'],['Киножурнал «Стройкино»!','Диктор старой кинохроники, стрекочет проектор'],['Вы смотрите Стройкино','Девушка, как заставка телеканала'],['Тишина на площадке… Стройкино!','Шёпот, потом выкрик и хлопушка'],['Сцена первая, кадр первый. Строим!','Режиссёр объявляет дубль'],['Три, два… Стройкино!','Отсчёт киноплёнки и ведущий']];
+const l=document.getElementById('l'),a=new Audio();let c=null;const off=()=>{c&&c.classList.remove('on');c=null};
+l.innerHTML=V.map((v,i)=>`<button aria-label="Слушать вариант ${i+1}"><b>${i+1}</b><span><strong>${v[0]}</strong><small>${v[1]}</small></span><i></i></button>`).join('');
+a.onended=off;[...l.children].forEach((b,i)=>b.onclick=()=>{if(c===b){a.pause();off();return}off();c=b;b.classList.add('on');a.src=(i+1)+'.mp3';a.play().catch(off)});
+}</script></body></html>
