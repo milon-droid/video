@@ -26,9 +26,11 @@ def Man(kind='robe', x=0, y=0, z=0, rz=0, tint=0, sc_=1., **p):
                 [M__.node_tree.links.remove(l) for l in list(q.inputs['Roughness'].links)]; q.inputs['Roughness'].default_value = .92; q.inputs['Specular IOR Level'].default_value = .12
     return m_
 RAB = [('luis_k', c) for c in ((.62, .55, .45), (.20, .19, .19), (.42, .46, .55), (.26, .20, .15), (.50, .38, .28), (.30, .33, .27))]
-_t5 = SH['t5']
-def _t5n():
-    SRED[0] = 1
-    try: return _t5()
-    finally: SRED[0] = 0
-SH['t5'] = _t5n
+def _plash(k):                                                                      # Анку и великан — в плащах, не в кепках
+    f_ = SH[k]
+    def g_():
+        SRED[0] = 1
+        try: return f_()
+        finally: SRED[0] = 0
+    SH[k] = g_
+for k_ in ('t5', 'g2', 'g3b'): _plash(k_)

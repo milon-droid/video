@@ -1,6 +1,6 @@
 #!/bin/bash
 # Съёмка всех планов: BIG=… bash sem.sh <папка> [планы…]; медленные планы 5 к/с, быстрые 15, остальные 8, до 30 досчитывает RIFE; два процесса; готовые кадры пропускает
-export KINO=1 PCT=${PCT:-100} SVET=${SVET:-1} SVP=${SVP:-m3:.7,mf:.45,u2:.3,u1:1.4} SHUM=${SHUM:-BALANCED}; cd "$(dirname "$0")"; export SHOTS=$PWD/scen.py O=$1; shift; mkdir -p $O
+export KINO=1 PCT=${PCT:-100} SVET=${SVET:-1} SVP=${SVP:-m3:.7,mf:.45,u2:.3,u1:1.4,mn:.5,g3b:.3} SHUM=${SHUM:-BALANCED}; cd "$(dirname "$0")"; export SHOTS=$PWD/scen.py O=$1; shift; mkdir -p $O
 python3 - "$@" <<'P' | xargs -P ${J:-1} -L 1 bash -c 'cd ../../../yurta/src; for z in 1 2 3; do OMP_NUM_THREADS=2 python3 film.py $0 $O/$0 $1 --spp ${SPP:-12} --pct ${PCT:-100} > $O/$0.log 2>&1 < /dev/null && break; done; echo "$0 $(ls $O/$0 | grep -c png)/$1 $(date +%H:%M)" >> $O/done.txt'
 import json,sys,math
 S=json.load(open('snimat.json')); NZ=json.load(open('nuzhno.json'))                    # сколько кадров реально звучит в монтаже
