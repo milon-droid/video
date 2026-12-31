@@ -1,0 +1,94 @@
+{
+"roles": {
+"rezh": {
+"instruct": "A Russian film director on set, man about 45, shouting a command through a handheld megaphone, energetic, commanding, excited, loud voice, short punchy words.",
+"ref": "Внимание, съёмка! Сегодня мы всё построим заново."
+},
+"trailer": {
+"instruct": "Epic Russian movie trailer narrator, man about 50, extremely deep gravelly bass voice, slow, dramatic, close to the microphone, powerful.",
+"ref": "Внимание, съёмка! Сегодня мы всё построим заново."
+},
+"tv": {
+"instruct": "Cheerful Russian television host opening his show, man about 35, bright smile in the voice, big rising energy, showman, clear articulation.",
+"ref": "Внимание, съёмка! Сегодня мы всё построим заново."
+},
+"hron": {
+"instruct": "Vintage Soviet newsreel announcer of the 1950s, man, solemn, bright ringing metallic tenor, very formal and triumphant diction.",
+"ref": "Внимание, съёмка! Сегодня мы всё построим заново."
+},
+"devushka": {
+"instruct": "Young Russian woman, about 25, television channel ident voice, warm, stylish, playful smile, soft and confident, close to the microphone.",
+"ref": "Внимание, съёмка! Сегодня мы всё построим заново."
+},
+"tolpa": {
+"instruct": "A happy Russian man about 25 shouting a team chant with joy, loud, open voice, raw enthusiasm, outdoors.",
+"ref": "Внимание, съёмка! Сегодня мы всё построим заново."
+},
+"shepot": {
+"instruct": "A Russian assistant director, man about 35, whispering tensely into a radio before a take, then snapping out one loud excited word.",
+"ref": "Внимание, съёмка! Сегодня мы всё построим заново."
+}
+},
+"lines": [
+{
+"id": "z1",
+"role": "rezh",
+"text": "Камера! Мотор! Строй-кино!",
+"say": "Камера! Мотор! Строй-кино!"
+},
+{
+"id": "z2",
+"role": "trailer",
+"text": "Это — строй-кино.",
+"say": "Это — строй-кино."
+},
+{
+"id": "z3",
+"role": "tolpa",
+"text": "Эй! Строй-кино!",
+"say": "Эй! Строй-кино!"
+},
+{
+"id": "z3b",
+"role": "tv",
+"text": "Итак, строй-кино!",
+"say": "Итак, строй-кино!"
+},
+{
+"id": "z3c",
+"role": "devushka",
+"text": "Строй-кино!",
+"say": "Строй-кино!"
+},
+{
+"id": "z4",
+"role": "hron",
+"text": "Киножурнал «Строй-кино»!",
+"say": "Киножурнал «Строй-кино»!"
+},
+{
+"id": "z5",
+"role": "devushka",
+"text": "Вы смотрите строй-кино.",
+"say": "Вы смотрите строй-кино."
+},
+{
+"id": "z6",
+"role": "shepot",
+"text": "Тишина на площадке... Строй-кино!",
+"say": "Тишина на площадке... Строй-кино!"
+},
+{
+"id": "z7",
+"role": "rezh",
+"text": "Сцена первая, кадр первый. Строим!",
+"say": "Сцена первая, кадр первый. Строим!"
+},
+{
+"id": "z8",
+"role": "trailer",
+"text": "Это не декорация.",
+"say": "Это не декорация."
+}
+]
+}
