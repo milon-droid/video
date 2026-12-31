@@ -38,6 +38,6 @@ def cvet_kino(f, i):                                                            
     from PIL import Image, ImageFilter
     im = Image.open(f).convert('RGB'); a = np.asarray(im, np.float32) / 255; h, w = a.shape[:2]; l = a.mean(2, keepdims=True)
     br = Image.fromarray((np.clip((a - .72) / .28, 0, 1) * 255).astype('uint8')); g = sum(np.asarray(br.filter(ImageFilter.GaussianBlur(w * s)), np.float32) / 255 for s in (.012, .05)) / 2; a = 1 - (1 - a) * (1 - g * np.array([.50, .38, .26]))
-    l = a @ np.array([.3, .59, .11], np.float32); l = l[..., None]; a = l + (a - l) * .84; a = a + (1 - l) ** 3 * np.array([-.012, .004, .022]) + l ** 2 * np.array([.030, .006, -.034])
-    a = np.clip(a, 0, 1); a = a * (1 - .30) + .30 * (a * a * (3 - 2 * a)); y, x = np.mgrid[0:h, 0:w]; r = ((x / w - .5) ** 2 * 1.1 + (y / h - .5) ** 2 * .9); a = a * (1 - .62 * np.clip(r - .08, 0, 1))[..., None]
+    l = a @ np.array([.3, .59, .11], np.float32); l = l[..., None]; sv = bool(os.environ.get('SVET')); a = l + (a - l) * (1.04 if sv else .84); a = a + (1 - l) ** 3 * np.array([-.012, .004, .022]) + l ** 2 * np.array([.030, .006, -.034])
+    a = np.clip(a, 0, 1); a = a * (1 - .30) + .30 * (a * a * (3 - 2 * a)); y, x = np.mgrid[0:h, 0:w]; r = ((x / w - .5) ** 2 * 1.1 + (y / h - .5) ** 2 * .9); a = a * (1 - (.34 if sv else .62) * np.clip(r - .08, 0, 1))[..., None]
     n = np.random.default_rng(i).normal(0, 1, (h, w)).astype(np.float32); a = a + (n * .013)[..., None] * (1 - a * .6); Image.fromarray((np.clip(a, 0, 1) * 255).astype('uint8')).save(f, compress_level=3)

@@ -94,6 +94,7 @@ def full(cover=1., dd=True): w, d, g = woods(); dd and door(w, d, g); shanyrak(w
 def yard():                                       # вещи у дома
     sandyk(-3.3, -1.3, .55, .5, None, 0); prop('wicker_basket_01', -2.75, -2.2, .34, .2); prop('wooden_bucket_01', 1.7, -3.1, .36, 1); prop('metal_jug', 2.05, -3.0, .30, .3); prop('wooden_stool_01', 1.25, -3.35, .36, .7); rocks([(3.9, -2.2, .55), (-4.6, -1.5, .7), (4.6, -.6, .35), (-1.9, -4.4, .2)])
 KINO = os.environ.get('KINO')
+import numpy as np
 if KINO: exec(open(os.path.dirname(os.path.abspath(__file__)) + '/kino3d.py').read())
 exec(open(os.environ.get('SHOTS') or os.path.dirname(os.path.abspath(__file__)) + '/shots3d.py').read())
 r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.samples = A.spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .05; c.use_denoising = True; os.environ.get('SHUM') and (setattr(c, 'denoising_quality', os.environ['SHUM']), setattr(c, 'denoising_prefilter', 'FAST')); c.max_bounces = 5; c.diffuse_bounces = 3; c.transparent_max_bounces = 26; c.sample_clamp_indirect = 5; (setattr(c, 'max_bounces', 4), setattr(c, 'diffuse_bounces', 2), setattr(c, 'transparent_max_bounces', 12)) if os.environ.get('LITE') else 0; c.caustics_reflective = c.caustics_refractive = False; r.use_persistent_data = True
@@ -105,6 +106,13 @@ if _os.environ.get('GLUB'):                                                     
     t.links.new(d.outputs['View Distance'], k.inputs[0]); t.links.new(k.outputs[0], e.inputs[0]); t.links.new(e.outputs[0], o.inputs[0]); sc.view_layers[0].material_override = m
     r.film_transparent = True; r.image_settings.color_mode = 'RGBA'; r.image_settings.color_depth = '16'; c.samples = 4; c.use_denoising = False; c.use_adaptive_sampling = False; c.max_bounces = 0; sc.view_settings.view_transform = 'Raw'; sc.view_settings.look = 'None'; r.use_motion_blur = False
 if KINO: kino_mat()
+if KINO and os.environ.get('SVET'):                                                # автосвет: средняя яркость кадра не ниже видимой (отзыв №47 «картинки не видно, нет света вообще»)
+    _f = f'{os.path.abspath(A.out)}/../_svet_{A.shot}.png'; _pc, _sp = r.resolution_percentage, c.samples; r.resolution_percentage, c.samples = 16, 6; _u = NOW[2] + (NOW[3] - NOW[2]) * .5; NOW[0] = _u; e0 = sc.view_settings.exposure
+    for _k in range(3):
+        FR[0] = A.n // 2; step(_u); r.filepath = _f; bpy.ops.render.render(write_still=True); q_ = bpy.data.images.load(_f); q_.reload(); a_ = np.array(q_.pixels[:], np.float32).reshape(q_.size[1], q_.size[0], -1)[..., :3].max(2) * 255; bpy.data.images.remove(q_); h_ = a_.shape[0]; md = float(np.median(a_[int(h_ * .2):int(h_ * .9)])); wn = 88 if md < 88 else 138 if md > 138 else md
+        if _k == 2 or abs(wn - md) < 6: break
+        sc.view_settings.exposure = max(e0 - 1.0, min(e0 + 3.0, sc.view_settings.exposure + 1.25 * math.log2(wn / max(md, 6))))
+    os.remove(_f); r.resolution_percentage, c.samples = _pc, _sp; print('СВЕТ', A.shot, round(md), round(e0, 2), '→', round(sc.view_settings.exposure, 2), flush=True)
 for i in ([int(x) for x in A.only.split(',')] if A.only else range(A.n)):
     f = f'{os.path.abspath(A.out)}/{i:04d}.png'
     if os.path.exists(f) and not A.only: continue
