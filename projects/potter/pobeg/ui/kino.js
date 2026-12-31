@@ -49,7 +49,7 @@ const sl = (t, i, n, m, s, y, sz, o = {}) => { const a = CU(i, n).a + (o.d ?? .0
 const KR_ = '#ff8d70', na = (i, w, n, k = 0) => WW(i, w, k) - CU(i, n).a - .08;
 const W1 = (i, n, s, y, sz, w = 0, col = GR, k = 0, o = {}) => t => sl(t, i, n, n, s, y, sz, { d: w ? na(i, w, n, k) : .06, col, ...o }), vse = (...F) => t => F.forEach(f => f(t));
 const BL = '#dfe9f5', SV = '#ffe3a8', SLOVA = {
-  h1: vse(W1('h1', 0, '1000 ПИСЕМ', 400, 200, 'тысяча', SV), W1('h1', 2, 'ПРОКЛЯТАЯ', 400, 200, 'проклятую', KR_)), h2: W1('h2', 1, 'ВЕРИШЬ?', 400, 270, 'веришь', SV),
+  h1: vse(W1('h1', 1, '1000 ПИСЕМ', 400, 200, 'тысяча', SV), W1('h1', 3, 'ПРОКЛЯТАЯ', 400, 200, 'проклятую', KR_)), h2: W1('h2', 1, 'ВЕРИШЬ?', 400, 270, 'веришь', SV),
   a3: W1('a3', 2, '3 УКРЫТИЯ', 380, 230, 'три'),
   w1: vse(W1('w1', 0, '1', 470, 520), W1('w1', 0, 'УКРЫТИЕ', 640, 170, 'первое', '#fff', 0, { sh: 0 })),
   w3: W1('w3', 0, 'СТЕНЫ', 400, 300, 'стены'), w4: W1('w4', 0, 'КРЫША', 400, 300, 'крыша'), w5: W1('w5', 3, '180 ЛЕТ', 560, 290, 'сто', KR_), w6: W1('w6', 1, 'ЗАСОЛИЛИ', 400, 230, 'засоленный', KR_),
@@ -93,7 +93,7 @@ const ik3 = (k, x, y, sz, t, u, f0) => { const p = cl((u - .06) / .36); if (p <=
 OKNA.q7 = t => { const E = TL.dur + 1;                                              // призыв: карточка на своё слово, потом комментарий печатается сам
   [['poezd', 'Экспресс', 0, 40, C_K, 330], ['zal', 'Большой зал', .34, 380, C_Z, 330], ['bank', 'Гринготтс', .68, 720, C_S, 330]].forEach(([k, n, w, x, al, sz], i) => pop(t, TL.vo.q7[0] + .12 + w, E, x + 160, 420, u => { okno(x, 230, 320, 400, { r: 56, col: al }); ik3(k, x + 160, 378, sz, t, u, i * 2); T(n, x + 160, 590, 54, '#fff', { w: 800, a: 'center', max: 270 }) }));
   pop(t, WW('q7', 'пишите') - .06, E, 540, 730, u => { okno(60, 670, 960, 130, { r: 65, col: '255,255,255' }); const s = 'Строим Гринготтс!', n = Math.floor(cl((u - .25) / .95) * s.length), q = s.slice(0, n) || 'Ваш комментарий'; T(q, 116, 752, 52, n ? '#fff' : SER, { w: 600, ls: -.5 }); if (Math.sin(t * 9) > -.3) { const w = n ? c.measureText(q).width : -22; put(124 + w, 708, 5, 56, 2); c.fillStyle = '#fff'; c.fill() } c.beginPath(); c.arc(950, 735, 44, 0, P2); c.fillStyle = '#2f8dff'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 8; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(950, 757); c.lineTo(950, 715); c.moveTo(932, 732); c.lineTo(950, 714); c.lineTo(968, 732); c.stroke() }) };
-const UDAR = () => [CU('h1', 2).a, WW('g2', 'бум'), WW('g2', 'бум', 1), CU('g3', 2).a];
+const UDAR = () => [CU('h1', 3).a, WW('g2', 'бум'), WW('g2', 'бум', 1), CU('g3', 2).a];
 window.renderFrame = async t => {
   if (!window.OK_) { await Promise.all([...Object.values(I), ...Object.values(PIC)].map(i => i.decode())); await document.fonts.load('900 100px Montserrat7', 'Побег'); await document.fonts.load('700 40px Montserrat7', 'Побег'); await document.fonts.load('600 90px Caveat', 'Поттеру 17'); await document.fonts.ready; window.OK_ = 1 } NOW = t; SNt = -1;
   const q = TL.cuts.find(q => t >= q.a && t < q.b) || (t < TL.cuts[0].b ? TL.cuts[0] : TL.cuts[TL.cuts.length - 1]); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.filter = 'none'; c.shadowBlur = 0; if ((q.tr == 'shtor' || q.tr == 'fade' || q.tr == 'myag') && q.n && t - q.a < TR[q.tr]) { await sloi(TL.cuts[q.n - 1], q.a - .01); pred.drawImage(CV, 0, 0) } await sloi(q, t);
