@@ -20,10 +20,12 @@ def dolina(tint=(.72, .84, .48), derev=900, trav=5000, c=(0, -80), hz=(.60, .68,
     Z_ = lambda x, y: min(GL(x, y), pm(RM * math.asin(max(-1, min(1, x / RM))))[2] - 1.2) if abs(x) < 236 and abs(y - pm(RM * math.asin(x / RM))[1]) < 7 and abs(x) > 145 else GL(x, y)
     mesh('dol', [(x, y, Z_(x, y)) for y in Y for x in X], [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(len(Y) - 1) for i in range(n - 1)], m, True)
     R = random.Random(8); T_ = trees_(); K = 0; my = lambda x: RM - math.sqrt(max(1, RM * RM - min(x * x, RM * RM - 1))) - 40
-    for g in T_:                                                                   # листва: берёза и дуб осенью, без синевы
-        for q in g.materials:
-            if 'bark' in q.name.lower(): continue
-            for v in [v for v in q.node_tree.nodes if v.type == 'BSDF_PRINCIPLED']: [q.node_tree.links.remove(l) for l in list(v.inputs['Base Color'].links)]; v.inputs['Base Color'].default_value = (.17, .115, .022, 1) if g is T_[0] else (.055, .070, .016, 1); v.inputs['Specular IOR Level'].default_value = .05; v.inputs['Roughness'].default_value = 1
+    if 'TRo' not in MT:                                                            # листва своим материалом: рыжая берёза и тёмный дуб, без синевы
+        MT['TRo'] = []
+        for g in T_:
+            for li, (nm, co) in enumerate((('list_r', (.20, .105, .022)), ('list_z', (.060, .068, .018)), ('list_o', (.13, .095, .025)))):
+                q = g.copy(); mt = [m.name.lower() for m in q.materials]; q.materials.clear(); [q.materials.append(mm('kora_', lambda: _mat('kora_', 1., (.060, .050, .040))[0]) if 'bark' in n_ else mm(nm, lambda nm=nm, co=co: _mat(nm, 1., co)[0])) for n_ in mt]; MT['TRo'].append(q)
+    T_ = MT['TRo']
     for _ in range(derev * 9):
         x, y = R.uniform(-520, 520), R.uniform(-170, 900) if R.random() < .7 else R.uniform(-170, 120)
         if K >= derev: break

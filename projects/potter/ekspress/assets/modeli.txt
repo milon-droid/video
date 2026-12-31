@@ -3,3 +3,8 @@ anglia.glb — Ford Anglia, dcypranoto (Sketchfab, CC BY) 147b2fb0809f46f8a80d74
 horse.glb — Horse, icenvain (Sketchfab, CC BY) 791844e912d0460d8e8951891158c696
 telega.glb — Old Cart, Lyskilde (Sketchfab, CC BY) f536745fd82144eeb5cc4900a48e816e
 Poly Haven (CC0): vintage_suitcase, hand_truck, wine_barrel_01, Lantern_01; фактуры concrete_wall_004 red_brick_03 gravel_floor_02 rusty_metal_02 roof_slates_03 old_stone_wall
+garri 250a590d181e4f6cb0aec4a0c55e293c — Harry Potter (rigged) Character, RRB STUDIOS (Sketchfab, CC BY)
+delets b6f6740f883b4749abac47af0045a9dd — Business Man, manoeldarochadeoliveira (Sketchfab, CC BY)
+luis 6716986395064a19a49504940407fafa — LUIS, TopazDragon117 (Sketchfab, CC BY)
+  люди: gaillard/src/prep_rab.py (k: garri, delets, luis; поворот только у muzh) → src/prep_lyudi.py → big/glb/man_{garri,delets,delets_k,luis_k}.blend
+Рельеф: Terrain Tiles, Mapzen / AWS Open Data (карта gb.*, долина glenfinnan.npz)
