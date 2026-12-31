@@ -41,7 +41,7 @@ def duga(y, m, k=1.):                                                           
     for i in range(n): br(O[i], O[i + 1], .30, .14); br(I_[i], I_[i + 1], .26, .12); br(O[i], I_[i + 1] if i % 2 else I_[i], .07, .07); br(I_[i], O[i + 1], .06, .06)
     o = mesh('duga', V, F, m, False); o.location.y = y; return o
 def zal_(N=16, sh=8.9, steklo=True):
-    globals()['HZ'] = (.45, .52, .60); sky('kloofendal_48d_partly_cloudy_puresky', .85, 60, 6); sun(-120, 48, 3.2, (1, .90, .76)); MT['krz'] = mm('krz', lambda: img('krz', 'red_brick_03', .30, (.95, .62, .50), .3, bump=1.)); MT['plz'] = mm('plz', lambda: img('plz', 'concrete_wall_004', .16, (.62, .58, .54), .35, rough=.5)); MT['bel'] = mm('kmz', lambda: _mat('kmz', .8, (.62, .55, .44))[0]); b = MB2(); L_ = N * sh
+    globals()['HZ'] = (.45, .52, .60); sky('kloofendal_48d_partly_cloudy_puresky', .85, 60, 6); sun(-120, 44, 9, (1, .82, .58)); MT['krz'] = mm('krz', lambda: img('krz', 'red_brick_03', .30, (.95, .62, .50), .3, bump=1.)); MT['plz'] = mm('plz', lambda: img('plz', 'concrete_wall_004', .16, (.62, .58, .54), .35, rough=.5)); MT['bel'] = mm('kmz', lambda: _mat('kmz', .8, (.62, .55, .44))[0]); b = MB2(); L_ = N * sh
     b.box('plz', (0, L_ / 2 - 10, -.35), (90, L_ + 40, .3))
     for s in (-1, 1):
         b.box('krz', (s * 38.2, L_ / 2 - 4, 3.6), (1.6, L_ + 8, 8)); b.box('bel', (s * 38.0, L_ / 2 - 4, 7.8), (2.2, L_ + 8, .5))
@@ -64,15 +64,15 @@ def dugi():                                                                     
 @shot
 def zalz():                                                                        # готовый зал: поезда, люди, свет через стекло
     D, P_, sh, N = zal_(); relsy(lambda s: (-14.5, s, 0, pi / 2), -6, 130, .72, False); relsy(lambda s: (4.5, s, 0, pi / 2), -6, 130, .72, False); l = Lok('kras'); l.g.location = (-14.5, 15, .05); tender()[0].location = (-14.5, 24.4, .05); [setattr(vagon(1.5)[0], 'location', (-14.5, 38 + 20 * i, .05)) for i in range(3)]; [setattr(vagon(1.5)[0], 'location', (4.5, 26 + 20 * i, .05)) for i in range(3)]; D_ = Par(46, (.95, .94, .92), .9, 1.0, 3.6); L = lyudi_perron(3, 14); R = random.Random(5); [setattr(q.g if hasattr(q, 'g') else q.o, 'location', (R.uniform(-9, -3), R.uniform(2, 60), .75)) for q in L if hasattr(q, 'g') or hasattr(q, 'o')]
-    def step(t): cam((-1 - 3 * t, -11 + 9 * t, 3.0 + 6 * t), (-5, 40, 11), 21); D_.na(t * 5, lambda q: (-14.5, 11.5, 4.1), (.3, .6, 1.7))
+    def step(t): cam((-8.6 + 1.2 * t, -1.5 + 6 * t, 2.0 + 1.6 * t), (-11.5 + 3 * t, 26, 6.6 + 2.4 * t), 19); D_.na(t * 5, lambda q: (-14.5, 11.5, 4.1), (.3, .6, 1.7))
     return step, .35
 @shot
 def tetiva():                                                                      # дугу распирает, стяжка в полу держит, как тетива
-    globals()['HZ'] = (.35, .40, .46); sky('overcast_soil_puresky', .55, 60, 6); sun(-105, 40, 2.6, (1, .92, .80)); MT['plz'] = mm('plz', lambda: img('plz', 'concrete_wall_004', .16, (.55, .52, .49), .35, rough=.6)); MT['krz'] = mm('krz', lambda: img('krz', 'red_brick_03', .30, (.90, .60, .48), .3, bump=1.)); b = MB2(); b.box('plz', (0, 60, -8.2), (300, 160, .4)); b.box('plz', (0, 4, -.6), (80, 9, .5)); [b.box('krz', (s * 39.0, 4, -4.4), (3.4, 9, 7.6)) for s in (-1, 1)]; [b.box('krz', (x, 4, -4.4), (1., 8, 7.2)) for x in range(-32, 33, 8)]; b.done('tt'); fer = mm('fern', lambda: krm('fern', (.10, .17, .22), .42, .2)); D = [duga(y, fer) for y in (0, 8)]; og, T, bs = _mat('nak', .4, (.35, .10, .02)); bs.inputs['Emission Color'].default_value = (1, .30, .05, 1); st = [rod((-37, y - .3, -.9), (37, y - .3, -.9), .24, og) for y in (0,)]; kr = emi('strl', (1, .55, .15), 5)
+    globals()['HZ'] = (.35, .40, .46); sky('overcast_soil_puresky', .55, 60, 6); sun(-105, 34, 7, (1, .84, .62)); MT['plz'] = mm('plz', lambda: img('plz', 'concrete_wall_004', .16, (.55, .52, .49), .35, rough=.6)); MT['krz'] = mm('krz', lambda: img('krz', 'red_brick_03', .30, (.90, .60, .48), .3, bump=1.)); b = MB2(); b.box('plz', (0, 40, -8.2), (700, 700, .4)); b.box('plz', (0, 4, -.6), (80, 9, .5)); [b.box('krz', (s * 39.0, 4, -4.4), (3.4, 9, 7.6)) for s in (-1, 1)]; [b.box('krz', (x, 4, -4.4), (1., 8, 7.2)) for x in range(-32, 33, 8)]; b.done('tt'); fer = mm('fern', lambda: krm('fern', (.10, .17, .22), .42, .2)); D = [duga(y, fer) for y in (0, 8)]; og, T, bs = _mat('nak', .4, (.35, .10, .02)); bs.inputs['Emission Color'].default_value = (1, .30, .05, 1); st = [rod((-37, y - .3, -.9), (37, y - .3, -.9), .24, og) for y in (0,)]; kr = emi('strl', (1, .55, .15), 5)
     def strl(s): return group(lambda: [bxx((s * 2.2, 0, 0), (4.4, .3, .55), kr), (lambda c: c)(mesh('kon', [(s * 4.4, 0, 1.0), (s * 4.4, 0, -1.0), (s * 6.4, 0, 0)], [(0, 1, 2)], kr, False))])
     A = [strl(1), strl(-1)]
     def step(t):
         u = ss(t, .05, .35) * (1 - ss(t, .48, .60)); w = u * .035 + .006 * math.sin(t * 60) * u; [setattr(o, 'scale', (1 + w, 1, 1 - w * .8)) for o in D]; k = ss(t, .42, .58); bs.inputs['Emission Strength'].default_value = 7 * k; [setattr(o, 'hide_render', t < .42) for o in st]; st[0].scale.x = st[0].scale.x
         for s, g in zip((1, -1), A): g.location = (s * (39 + 2.5 * u), -.8, 2.0); g.hide_render = False; [setattr(c, 'hide_render', not .06 < t < .56) for c in g.children_recursive]
-        cam((26 - 30 * t, -86 + 10 * t, 9 + 5 * t), (0, 0, 11.0), 24)
+        cam((24 - 30 * t, -74 + 12 * t, 6 + 6 * t), (0, 0, 9.0), 21)
     return step, .4

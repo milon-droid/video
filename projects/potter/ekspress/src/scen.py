@@ -11,3 +11,5 @@ exec(open(_ek + '/novoe.py').read())
 exec(open(_ek + '/novoe2.py').read())
 exec(open(_ek + '/stancia.py').read())
 exec(open(_ek + '/melkie.py').read())
+exec(open(_ek + '/kupe.py').read())
+def day(k=.7, az=-150, el=34): sky('kloofendal_48d_partly_cloudy_puresky', k, 75, 5); sun(az, el, 8.5, (1, .84, .62))      # солнце сильнее неба: иначе серо

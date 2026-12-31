@@ -33,7 +33,7 @@ def e8():                                                                       
     def step(t):
         T0 = t * 5; a = ug(T0); y = ps(a); W_.rotation_euler = (a, 0, 0); KR.rotation_euler = (a, 0, 0); P_.location = (0, y, Z); S_.location = (.0, 2.2 + cr * math.cos(a), Z + cr * math.sin(a)); S_.rotation_euler = (math.asin(cr * math.sin(a) / L_), 0, 0)
         def f(q): v = ps(ug(q + .02)) > ps(ug(q)); p = ps(ug(q)); return (.06, (-1.93 + p) / 2 if v else (p - .69) / 2, Z)
-        cam((3.5 - .3 * t, -2.9 + 3.3 * t, 1.55 + .2 * t), (0, -1.0 + 1.9 * t, Z + .05), 27); D_.na(T0, f, (0, 0, .1)); X_.na(T0, lambda q: (.1, -2.1, Z - .3), (.5, -.6, .7))
+        cam((3.3 + .5 * t, -3.3 + 3.0 * t, 1.75 + .1 * t), (0, -1.2 + 1.7 * t, Z + .12), 24); D_.na(T0, f, (0, 0, .1)); X_.na(T0, lambda q: (.1, -2.1, Z - .3), (.5, -.6, .7))
     return step, .4
 @shot
 def b2():                                                                          # свалка: режут вагон, паровозы стоят рядом
