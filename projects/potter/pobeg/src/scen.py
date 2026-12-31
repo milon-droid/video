@@ -13,3 +13,15 @@ exec(open(_my + '/plany4.py').read())
 exec(open(_my + '/stol.py').read())
 exec(open(_my + '/plany5.py').read())
 exec(open(_my + '/plany6.py').read())
+exec(open(_my + '/plany7.py').read())
+exec(open(_my + '/../../ekspress/src/lyudi_ek.py').read())
+_M0 = Man; SRED = [0]                                                                # каменщики XIX века: рубаха и кепка вместо средневековых плащей; Анку остаётся в капюшоне
+def Man(kind='robe', x=0, y=0, z=0, rz=0, tint=0, sc_=1., **p):
+    if kind in ('robe', 'muzh', 'peas', 'star') and not SRED[0]: kind, tint = RAB[(tint if isinstance(tint, int) else int(abs(x) * 7)) % len(RAB)]
+    return _M0(kind, x, y, z, rz, tint, sc_, **p)
+_t5 = SH['t5']
+def _t5n():
+    SRED[0] = 1
+    try: return _t5()
+    finally: SRED[0] = 0
+SH['t5'] = _t5n

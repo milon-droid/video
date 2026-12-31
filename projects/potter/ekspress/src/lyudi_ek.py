@@ -1,6 +1,7 @@
 # Люди XX века: Гарри, горожане в костюмах, рабочие в рубахах и кепках (вместо средневековых из «Гайара»)
 _kr = "'peas': .09, 'svyash': 1.45, 'garri': .57, 'delets': .13, 'delets_k': .13, 'luis_k': .55,"
-exec(_l.replace("'peas': .09,", _kr).replace("'samred', 'samblk'", "'svyash', 'samred', 'samblk'", 1).replace("or kind not in ('robe', 'muzh')", "or kind not in ('robe', 'muzh') and not any(q in m.name for q in ('lico', 'Skin', 'Eyes', 'kepka'))"))
+_tors = "    D = np.array(D)\n    if kind in ('garri', 'delets', 'delets_k', 'luis_k'): _t = {'garri': .27, 'luis_k': .275}.get(kind, .228); D[[4, 8]] = np.where((np.abs(P[:, 0]) < _t) & (P[:, 2] < 1.16), 9, D[[4, 8]])\n"   # полы рубахи не тянутся за кистью
+exec(_l.replace("    D = np.array(D)\n", _tors, 1).replace("'peas': .09,", _kr).replace("'samred', 'samblk'", "'svyash', 'samred', 'samblk'", 1).replace("or kind not in ('robe', 'muzh')", "or kind not in ('robe', 'muzh') and not any(q in m.name for q in ('lico', 'Skin', 'Eyes', 'kepka'))"))
 JT['svyash'] = dict(sh=(.19, 1.44), el=(.42, 1.43), wr=(.62, 1.42), hd=(.70, 1.42)); JT['garri'] = dict(sh=(.17, 1.43), el=(.31, 1.21), wr=(.43, 1.03), hd=(.49, .94)); JT['delets'] = JT['delets_k'] = dict(sh=(.19, 1.43), el=(.225, 1.19), wr=(.255, .92), hd=(.27, .83)); JT['luis_k'] = dict(sh=(.18, 1.42), el=(.30, 1.17), wr=(.41, .98), hd=(.46, .89))
 KOST = [(.30, .25, .20), (.13, .13, .15), (.45, .44, .42), (.20, .24, .32), (.36, .27, .18), (.22, .21, .19)]
 ODE = [('delets', KOST[1]), ('delets_k', KOST[0]), ('delets', KOST[2]), ('delets_k', KOST[4]), ('garri', (1, 1, 1)), ('delets', KOST[3]), ('luis_k', (.50, .42, .34)), ('delets_k', KOST[5])]

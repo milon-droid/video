@@ -56,5 +56,5 @@ def mar2():                                                                     
 @shot
 def mar3():                                                                        # Кэджвит → маяк, уже на лодке
     stol_mar(); mlist('mar_ang.jpg', WA, LA, 6, 4, .22); ezda(P1).bylo(); ezda(P2, dl=.075).bylo(); go = ezda(P3, True)
-    def step(t): p = go(ss(t, .02, .95) * .97); cam((p[0] - .7 + .6 * t, p[1] - 1.2, 3.1 - .3 * t), (p[0] + .02, p[1] - .05, 0), 28, f=5., roll=.10 - .14 * t)
+    def step(t): p = go(ss(t, .02, .95) * .82); cam((p[0] - .85 + .6 * t, p[1] - 1.25, 3.3 - .3 * t), (p[0] - .13, p[1] - .12, 0), 28, f=5., roll=.10 - .14 * t)
     return step, .5
