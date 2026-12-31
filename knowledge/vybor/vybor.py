@@ -1,3 +1,4 @@
+# УСТАРЕЛ (31.12): страницу правим прямо в index.html, запуск затрёт вложенные страницы
 """«Наш план»: всё, что автор выбрал из подборок, и ссылки на все страницы. Новый выбор: дописать номера в G и RB, потом python3 vybor.py и обновить ТОТ ЖЕ артефакт (ссылка в knowledge/idei.md)."""
 import html,importlib.util,os,shutil
 os.chdir(os.path.dirname(os.path.abspath(__file__))); e=html.escape
