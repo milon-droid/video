@@ -79,13 +79,15 @@ const MAR = ['Дом', 'Отель', 'Деревня', 'Маяк'];
 const marsh = (t, a, b, p0, p1, icon, o = {}) => pop(t, a, b, 540, 260, u => { const y = o.y ?? 150; okno(50, y, 980, 280, { col: C_S }); const X = q => 140 + 800 * q, v = mixn(p0, p1, io(cl((t - a - .15) / Math.max(.5, b - a - .4)))), Y = y + 150; G(() => { c.lineCap = 'round'; c.lineWidth = 14; c.strokeStyle = 'rgba(255,255,255,.28)'; c.beginPath(); c.moveTo(X(0), Y); c.lineTo(X(1), Y); c.stroke(); c.strokeStyle = GR; c.beginPath(); c.moveTo(X(0), Y); c.lineTo(X(v), Y); c.stroke() });
   MAR.forEach((s, i) => { const q = i / 3, on_ = v >= q - .02; circ(X(q), Y, 20, on_ ? GR : '#fff'); circ(X(q), Y, 10, on_ ? '#a33520' : '#5c6c88'); kr(s, X(q), y + 238, 46, { a: 'center', col: on_ ? GR : '#fff' }) });
   for (let k = 0; k < 4; k++) { const d = v - .085 - .062 * k + .012 * Math.sin(t * 9 + k * 2); if (d > -.04) ic('konvert', X(d), Y - 52 + 20 * Math.sin(t * 7 + k * 1.7), 74, .3 * Math.sin(t * 6 + k), u, .1 + .05 * k) } ic(icon, X(v), Y - 46, 190, .03 * Math.sin(t * 14), u) }, 'marsh');
+const tev = t => vkl(t, CU('m1', 3).a + .1, CU('m2', 0).b - .02, 1080, 'yakor', 'Франция', 'Маяк Тевеннек', 'та самая скала', { col: C_S });      // держится и на следующем кадре: иначе 1,1 с не прочесть
 const OKNA = {
+  m2(t) { tev(t) },
   a1(t) { konv(t, CU('a1', 1).a + .05, CU('a1', 2).a, ['Г. Поттеру', 'Чулан под лестницей', 'Тисовая улица, 4'], { dl: .7 }) },
   w1(t) { vk(t, 'w1', 3, 3, 1080, 'yakor', 'Дартмур, Англия', 'Уоррен-Хаус-Инн', 'трактир на болотах', { d: .1, col: C_S }) },
   w2(t) { hudS(t, 'w2', 'Трактир', 1, 1) }, w5(t) { yarl(t, 'w5', 1, 'Кубок огня', C_K); yarl(t, 'w5', 3, 'Реальное фото', C_Z) },
   w7(t) { konv(t, CU('w7', 2).a - .9, CU('w7', 2).b, ['Г. Поттеру', 'Комната 17', 'Отель «Рейлвью»'], { dl: .6 }) },
   k3(t) { hudS(t, 'k3', 'Дом рыбака', 0, 2) }, k6(t) { yarl(t, 'k6', 0, 'Съёмки сериала', C_S) },
-  m1(t) { yarl(t, 'm1', 1, 'Фильм, 2001', C_K); yarl(t, 'm1', 2, 'Сериал, 2026', C_S); vk(t, 'm1', 3, 3, 1080, 'yakor', 'Франция', 'Маяк Тевеннек', 'та самая скала', { d: .1, col: C_S }) },
+  m1(t) { yarl(t, 'm1', 1, 'Фильм, 2001', C_K); yarl(t, 'm1', 2, 'Сериал, 2026', C_S); tev(t) },
   m8(t) { hudS(t, 'm8', 'Маяк', 0, 1); vk(t, 'm8', 2, 2, 1080, 'yakor', 'С 1875 по 1910 год', '23 смотрителя', 'уходили один за другим', { d: .7, col: C_K }) },
   q8(t) { const a = CU('q8', 0).a + .5; pop(t, a, CU('q8', 1).b, 540, 1200, u => { okno(60, 1090, 960, 220, {}); kr('До новой стройки', 120, 1175, 54); const n = Math.min(1, (t - a) / (CU('q8', 1).b - a - .5)); kr(Math.floor(1000 * n * n) + ' / 1000', 960, 1175, 48, { a: 'right', col: GR }); polosa3(120, 1215, 840, 46, n * n, GR) }) } };
 for (const k of ['poezd', 'zal', 'bank']) for (let i = 0; i < 13; i++) need(`../assets/ik/${k}/${String(i).padStart(2, '0')}.webp`);
