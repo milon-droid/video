@@ -7,11 +7,13 @@ def rzhm():                                                                     
     a = sh(2.6, (.045, .020, .012), (.20, .075, .030), .34, .68); c = sh(.8, (0, 0, 0), (1, 1, 1), .50, .60, 9); x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; L.new(c, x.inputs[0]); L.new(a, x.inputs[6]); x.inputs[7].default_value = (.045, .060, .048, 1); L.new(x.outputs[2], b.inputs['Base Color']); n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 22; L.new(tc.outputs['Object'], n.inputs['Vector']); bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .5; bp.inputs['Distance'].default_value = .02; L.new(n.outputs[0], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal']); return m
 KRAS = lambda: mm('kras_', lambda: krm('kras_', (.30, .012, .018))); CHER = lambda: mm('cher_', lambda: krm('cher_', (.012, .012, .014), .38, .15)); ZOLO = lambda: mm('zolo_', lambda: _mat('zolo_', .22, (.85, .55, .20), 1)[0]); ZELE = lambda: mm('zele_', lambda: krm('zele_', (.018, .085, .040))); STAL = lambda: mm('stal_', lambda: _mat('stal_', .25, (.60, .60, .62), 1)[0])
 _HG = {}
+def _zag():                                                                        # детали паровоза из файла — один раз; нужны и вагону без паровоза
+    if not _HG:
+        with bpy.data.libraries.load(f'{B}/himeji/hog.blend') as (f, t): t.objects = list(f.objects)
+        for o in t.objects: _HG[o.name] = o
 class Lok:                                                                         # паровоз: g — группа, d[этап] — детали, kat(путь) крутит колёса
     def __init__(s, vid_='kras', fara=0., bez=()):
-        if not _HG:
-            with bpy.data.libraries.load(f'{B}/himeji/hog.blend') as (f, t): t.objects = list(f.objects)
-            for o in t.objects: _HG[o.name] = o
+        _zag()
         s.g = link(bpy.data.objects.new('lok', None)); s.d = {}; rz = mm('rzh', rzhm) if vid_ == 'rzh' else None
         for n, q in _HG.items():
             k = n.split('_')[0]
@@ -31,6 +33,7 @@ class Lok:                                                                      
 def prof(m, P, L_, name='pr', uvk=.4):                                             # профиль (x, z) вытянуть вдоль y на L_, торцы закрыты
     n = len(P); V = [(x, -L_ / 2, z) for x, z in P] + [(x, L_ / 2, z) for x, z in P]; return mesh(name, V, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [tuple(range(n))[::-1], tuple(range(n, 2 * n))], m, False)
 def tender(vid_='kras'):                                                           # тендер: ящик с углём, вода внизу
+    _zag()
     m = dict(kras=KRAS, zele=ZELE)[vid_](); c, z_ = CHER(), ZOLO(); ug = mm('ugol', lambda: _mat('ugol', .5, (.012, .012, .013))[0]); R = random.Random(3)
     def f():
         bxx((0, 0, 1.18), (2.5, 6.6, .28), c); bxx((0, 0, 2.22), (2.55, 6.4, 1.85), m); [bxx((s * 1.278, 0, q), (.012, 6.1, .03), z_) for s in (-1, 1) for q in (1.45, 3.0)]; [bxx((s * 1.278, y, 2.22), (.012, .03, 1.56), z_) for s in (-1, 1) for y in (-3.05, 3.05)]; bxx((0, 3.35, 1.2), (2.5, .15, .5), m)
@@ -40,6 +43,7 @@ def tender(vid_='kras'):                                                        
         for s in (-1, 1): o = link(bpy.data.objects.new('kt', k2)); o.scale = (1, .68, .68); o.location = (s * .86, y, .62); o.parent = g; W_.append(o); rod((s * 1.0, y, .62), (s * 1.12, y, .62), .16, c).parent = g
     return g, W_
 def vagon(svet=1.6, L_=19.4):                                                      # пассажирский вагон: бордо, золотая черта, тёплые окна
+    _zag()
     m, c, z_ = KRAS(), CHER(), ZOLO(); kr = mm('krv', lambda: _mat('krv', .6, (.10, .10, .11))[0]); ok = emi('okv%.1f' % svet, (1, .62, .28), svet); st = mm('ram_', lambda: _mat('ram_', .4, (.55, .42, .22))[0])
     def f():
         prof(m, [(-1.36, 1.0), (1.36, 1.0), (1.41, 1.9), (1.32, 3.1), (-1.32, 3.1), (-1.41, 1.9)], L_, 'vg'); prof(kr, [(1.34, 3.08)] + [(1.36 * math.cos(a), 3.08 + .62 * math.sin(a) ** .8) for a in np.linspace(.05, pi - .05, 11)] + [(-1.34, 3.08)], L_ + .1, 'vk'); bxx((0, 0, .92), (2.5, L_ - .4, .22), c)
