@@ -33,7 +33,7 @@ def pl(q): return q['src'].split(':')[1].split('@')[0].rsplit('/')[-1].split('.'
 MORE, VETER, PTICY, DOZHD, ZAL = 'oc-WATRWave_OceanWaves_LOOP_01', 'bsb-wind-strong-outside', 'oc-WINDVege_LightWindTreesBirds_LOOP_01', 'oc-RAINInt_ForestCabinRain_LOOP_01', 'bsb-wind-whistle-chimney'
 CAR = 'oc-VEHCar_CarEngineSlow_LOOP_01'; SNEG = 'bsb-snow-footsteps-loop'
 FON = {}
-for id_, lev, names in ((MORE, .017, 'h1 h1b t5 m3 g1 g2 g3b mn mf droits2 ks-066 shtorm2 shtorm3 shtorm4 dshtorm ks-060 l1 u1 m-mayak-r'), (MORE, .011, 't6 m2 m4 m5a m6 m7 k3 u2 u3 u4 kp kadg_lodki dkadg dnebo ks-085 dkrest m1 f1-hizhina|m-mayak droits1'), (VETER, .010, 's6 kc tuman dudar bolota dursli-krik traktir'), (PTICY, .008, 's1 s2 s3 s4 c1 c2 c3 c4 c5 kb kadg_vozd m-kadzhvit solom'), (DOZHD, .012, 's4b u7'), (ZAL, .009, 's7 kt0 u5 u6 ps-tort'), (CAR, .022, 'd1a d1b d1c o1 kt1')):
+for id_, lev, names in ((MORE, .017, 'h1 h1b t5 m3 g1 g2 g3b mn mf droits2 ks-066 shtorm2 shtorm3 shtorm4 dshtorm ks-060 l1 u1 m-mayak-r ks-048'), (MORE, .011, 't6 m2 m4 m5a m6 m7 k3 u2 u3 u4 kp kadg_lodki dkadg dnebo ks-085 dkrest m1 f1-hizhina|m-mayak droits1'), (VETER, .010, 's6 kc tuman dudar bolota sr-doroga dursli-krik traktir'), (PTICY, .008, 's1 s2 s3 s4 c1 c2 c3 c4 c5 kb kadg_vozd m-kadzhvit solom'), (DOZHD, .012, 's4b u7'), (ZAL, .009, 's7 kt0 u5 u6 ps-tort'), (CAR, .022, 'd1a d1b d1c o1 kt1')):
     for x in names.split(): FON[x] = (id_, lev)
 i = 0
 while i < len(K):                                                                      # места: тихий фон под голосом
