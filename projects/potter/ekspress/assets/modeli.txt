@@ -1,0 +1,5 @@
+hogB.glb — Hogwarts Express Export2, guildwhoops (Sketchfab, CC BY) f34ae727b8ea44da838004c8fa56b088 → big/himeji/hog.glb → src/prep_hog.py → hog.blend
+anglia.glb — Ford Anglia, dcypranoto (Sketchfab, CC BY) 147b2fb0809f46f8a80d74ec21791a97
+horse.glb — Horse, icenvain (Sketchfab, CC BY) 791844e912d0460d8e8951891158c696
+telega.glb — Old Cart, Lyskilde (Sketchfab, CC BY) f536745fd82144eeb5cc4900a48e816e
+Poly Haven (CC0): vintage_suitcase, hand_truck, wine_barrel_01, Lantern_01; фактуры concrete_wall_004 red_brick_03 gravel_floor_02 rusty_metal_02 roof_slates_03 old_stone_wall
