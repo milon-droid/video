@@ -1,6 +1,4 @@
-# Побег v3 — где мы (31.12, 22:10 Казахстан)
-- СДАН автору: `render/pobeg-v3-720p.mp4`, 5:20. Ждём отзыв. После одобрения — 4K и `after-video`.
-- Вид: KINO=1; съёмка `$S/p4` по `src/syomka.txt` → RIFE `$S/pob3` → `it.py` → `OUT=… bash src/sborka.sh $S/pob3 film zvuk`.
-- Перед сдачей исправлено: разрез скалы (план g1: рельефный гранит, большая щель), 5 кадров ГП внутри строек (без вселенной ≤ 37 с, просьба автора ≤ 40), короткие окна, очаг — фото.
-- Слабое, не исправлено: люди-каменщики близко выглядят моделями; тёмные планы трактира и моря; спокойные кадры 283–288 с и финал.
-- Дальше: «Экспресс» v1 — голос (45 из 66, `golos1.sh ekspress v2`), сцены, пробный кадр КАЖДОГО плана до съёмки.
+# Побег v4 — где мы (31.12, Казахстан)
+- Отзыв №47 (`knowledge/preferences.md`). Новый сценарий `src/lines.py` (38 реплик, ~195 с), монтаж `src/timeline.py`, титры `ui/kino.js`, звук `src/audio.py`, комнаты `src/plany7.py`, карта `plany5.py`, вывеска `plany6.py`.
+- Порядок: голос v4 (`$S/golos1.sh pobeg v4`) → `src/golos.sh` → `BIG=$S/big J=2 bash src/sem.sh $S/pob4/film $(cat src/syomka.txt)` → `src/rife.sh $S/pob4` → `src/it.py $S/pob4` → `OUT=pobeg-v4-720p.mp4 bash src/sborka.sh $S/pob4 film zvuk` → precheck.
+- «Экспресс» v1 на паузе до сдачи «Побега» v4.

@@ -18,7 +18,14 @@ exec(open(_my + '/../../ekspress/src/lyudi_ek.py').read())
 _M0 = Man; SRED = [0]                                                                # каменщики XIX века: рубаха и кепка вместо средневековых плащей; Анку остаётся в капюшоне
 def Man(kind='robe', x=0, y=0, z=0, rz=0, tint=0, sc_=1., **p):
     if kind in ('robe', 'muzh', 'peas', 'star') and not SRED[0]: kind, tint = RAB[(tint if isinstance(tint, int) else int(abs(x) * 7)) % len(RAB)]
-    return _M0(kind, x, y, z, rz, tint, sc_, **p)
+    b_ = set(bpy.data.materials.keys()); m_ = _M0(kind, x, y, z, rz, tint, sc_, **p)
+    for n_ in set(bpy.data.materials.keys()) - b_:                                    # ткань матовая, а не «кожаная»
+        M__ = bpy.data.materials[n_]
+        for q in (M__.node_tree.nodes if M__.use_nodes else ()):
+            if q.type == 'BSDF_PRINCIPLED':
+                [M__.node_tree.links.remove(l) for l in list(q.inputs['Roughness'].links)]; q.inputs['Roughness'].default_value = .92; q.inputs['Specular IOR Level'].default_value = .12
+    return m_
+RAB = [('luis_k', c) for c in ((.62, .55, .45), (.20, .19, .19), (.42, .46, .55), (.26, .20, .15), (.50, .38, .28), (.30, .33, .27))]
 _t5 = SH['t5']
 def _t5n():
     SRED[0] = 1

@@ -112,6 +112,7 @@ if KINO and os.environ.get('SVET'):                                             
         FR[0] = A.n // 2; step(_u); r.filepath = _f; bpy.ops.render.render(write_still=True); q_ = bpy.data.images.load(_f); q_.reload(); a_ = np.array(q_.pixels[:], np.float32).reshape(q_.size[1], q_.size[0], -1)[..., :3].max(2) * 255; bpy.data.images.remove(q_); h_ = a_.shape[0]; md = float(np.median(a_[int(h_ * .2):int(h_ * .9)])); wn = 88 if md < 88 else 138 if md > 138 else md
         if _k == 2 or abs(wn - md) < 6: break
         sc.view_settings.exposure = max(e0 - 1.0, min(e0 + 3.0, sc.view_settings.exposure + 1.25 * math.log2(wn / max(md, 6))))
+    sc.view_settings.exposure += dict((q.split(':')[0], float(q.split(':')[1])) for q in os.environ.get('SVP', '').split(',') if q).get(A.shot.split('@')[0], 0)
     os.remove(_f); r.resolution_percentage, c.samples = _pc, _sp; print('СВЕТ', A.shot, round(md), round(e0, 2), '→', round(sc.view_settings.exposure, 2), flush=True)
 for i in ([int(x) for x in A.only.split(',')] if A.only else range(A.n)):
     f = f'{os.path.abspath(A.out)}/{i:04d}.png'
