@@ -1,6 +1,6 @@
 #!/bin/bash
 # Сборка черновика. bash sborka.sh <рабочая папка> [rife] [it] [film] [zvuk]   (без слов — всё). Голос: tempo6 → uzhat → words3 v2 → timeline (см. MAP.md)
-S=$1; shift; DO="${*:-rife it film zvuk}"; P=$(cd "$(dirname "$0")/.." && pwd); cd $P/src; R=$S/m; OUT=${OUT:-pobeg-v1-720p.mp4}
+S=$1; shift; DO="${*:-rife it film zvuk}"; P=$(cd "$(dirname "$0")/.." && pwd); cd $P/src; R=$S/m; OUT=${OUT:-ekspress-v1-720p.mp4}
 [[ $DO == *rife* ]] && bash rife.sh $S
 [[ $DO == *it* ]] && python3 it.py $S
 NET=$(node list.js $R - sob 2>/dev/null | grep 'нет кадров: [^—]'); [[ $DO == *film* && -n $NET ]] && { echo "✗ СТОП: вместо сцены будет пустая заглушка — $NET"; exit 1; }
