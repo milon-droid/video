@@ -19,4 +19,9 @@ for a, b in Z:
 ok(D <= 120.05, f'длина {D:.1f} с (≤ 120)'); S = sum(b - a for a, b in T); ok(S >= 15, f'зрелище без диктора {S:.1f} с (≥ 15)'); m = max([b - a for a, b in T] or [0]); ok(m >= 3, f'самый длинный кусок {m:.1f} с (≥ 3)')
 C = sorted(t.get('caps', []), key=lambda c: c['a']); o = [(c['s'], round(n['a'], 1)) for c, n in zip(C, C[1:]) if c['b'] > n['a'] + .001]; ok(not o, f'субтитры не наезжают друг на друга {o[:4]}')
 g = float(np.median([db(a, b) for a, b in t['vo'].values()])); P = sorted((max(db(s, s + .3) for s in np.arange(a, max(a + .01, b - .3), .1)) - g for a, b in T), reverse=True)
-ok(len(P) > 1 and P[1] >= 3, f'взрывы громче голоса на {[round(float(p), 1) for p in P]} дБ (два лучших ≥ 3)'); sys.exit(bad > 0)
+ok(len(P) > 1 and P[1] >= 3, f'взрывы громче голоса на {[round(float(p), 1) for p in P]} дБ (два лучших ≥ 3)')
+# отзыв №55: «начало слишком быстро, не понял, что за видео»: во вступлении (до первого 3D) каждому чужому ролику ≥ 3 с, кусок ≥ 1,4 с
+I = []; [I.append(q) for q in t['cuts'] if not any(p['src'].startswith('3d:') and p['a'] <= q['a'] for p in t['cuts'])]; W = {}
+for q in I: k = q['src'].split('@')[0]; W[k] = W.get(k, 0) + q['b'] - q['a']
+I and W and ok(min(W.values()) >= 3 and min(q['b'] - q['a'] for q in I) >= 1.4, f"вступление: секунд на каждый ролик {({k: round(v, 1) for k, v in W.items()})}, самый короткий кусок {min(q['b'] - q['a'] for q in I):.1f} с")
+sys.exit(bad > 0)

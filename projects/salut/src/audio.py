@@ -44,7 +44,7 @@ for q in K:                                                                     
     if q['src'][:4] == 'vid:': k, ss, sp = q['src'][4:].split('@'); zr = q.get('zr', 0) or (1 if q['a'] < .1 else 0); rol(k, float(ss), (q['b'] - q['a'] + .15) * float(sp), q['a'], .25 if zr == 1 else .10 if zr else .055 if q['i'][0] == 'v' else .035, .03, .2, float(sp))
 # под родной грохот — низ, которого нет у телефонного микрофона
 ZB = [q['a'] for q in K if q.get('zr') == 1 and q['i'] == 'k3']; HZ = T['hl'] + 1.63; VZ = T['vsp'] + 2.67
-bah(.25, .18); bah(next(q['a'] for q in K if '@42.9@' in q['src']) + .95, .20, .8); bah(ZB[0] + .40, .20, .8); bah(ZB[2] + .72, .24, .8); tresk(ZB[2] + 1.3, 1.6, .02); bah(next(q['a'] for q in K if q['i'] == 'k8' and '@17.85' in q['src']) + .50, .16); bah(VZ, .28, .7); bah(HZ, .20, .7)
+bah(.25, .18); bah(next(q['a'] for q in K if '@42.9@' in q['src']) + .95, .20, .8); bah(ZB[0] + .25, .20, .8); bah(ZB[2] + .72, .24, .8); tresk(ZB[2] + 1.3, 1.6, .02); bah(next(q['a'] for q in K if q['i'] == 'k8' and '@17.85' in q['src']) + .50, .16); bah(VZ, .28, .7); bah(HZ, .20, .7)
 bah(at('truba', 'vylet'), .12); shipit(at('truba', 'podzh'), at('truba', 'vylet') - .05, .022); shipit(PL['polet'] + .2, at('polet', 'bah') - .05, .014, 1500, 8000); bah(at('polet', 'bah'), .13, .8); tresk(at('polet', 'bah') + .7, 1.2, .016)
 for k in ('kr', 'ze', 'si'): bah(at('nebo', k), .055, 1.1)
 if 'shkola' in PL: svist(at('shkola', 'delo'), at('shkola', 'delo') + .9, .014); bah(at('shkola', 'delo') + .95, .06)
