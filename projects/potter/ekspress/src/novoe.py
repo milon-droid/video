@@ -24,7 +24,7 @@ def ezda_g(n, t0, t1):                                                          
     return step
 @shot
 def kg0():                                                                         # вся дорога на карте при свечах
-    sv = stol_g(); g = Lok('kras').g; g.scale = (.011,) * 3; p = put_g(1, .04); g.location = (p.x, p.y, vys_g(p.x, p.y) + .002); d = put_g(1, .06) - put_g(1, .02); g.rotation_euler = (0, 0, math.atan2(d.x, -d.y))
+    import sys; sv = stol_g('gb_bez2.jpg' if any(q.startswith('kg0@b') for q in sys.argv) else 'gb.jpg'); g = Lok('kras').g; g.scale = (.011,) * 3; p = put_g(1, .04); g.location = (p.x, p.y, vys_g(p.x, p.y) + .002); d = put_g(1, .06) - put_g(1, .02); g.rotation_euler = (0, 0, math.atan2(d.x, -d.y))
     def step(t): u = ss(t); cam((.10 - .16 * u, -1.75 + .70 * u, 1.75 - .50 * u), (0, .0 + .05 * u, 0), 33, f=4); [setattr(l.data, 'energy', 5.2 * (1 + .1 * math.sin(t * 35 + i * 2))) for i, l in enumerate(sv)]
     return step, 2.2
 @shot
