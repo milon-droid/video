@@ -55,7 +55,7 @@ if 'palka' in PL: motor(at('palka', 'pusk'), at('palka', 'pusk') + 1.1, .026)
 if at('palka', 'bez') < 999: motor(at('palka', 'bez'), at('palka', 'bez') + 1.5, .030); svist(at('palka', 'bez'), at('palka', 'bez') + 1.3, .010, 1900, 1000)
 [z('impact-light-firm', PL['stup'] + .05 + .24 * (i + 1), .027, .15, sp=.8 + .04 * i) for i in range(8)]
 if at('stup', 'otval') < 999: motor(at('stup', 'otval'), at('stup', 'otval') + 2., .024)
-motor(PL['vbok'] + .05, at('vbok', 'gas'), .028); svist(at('vbok', 'gas') + .2, at('vbok', 'vkl') - .1, .008, 1400, 500); bah(at('vbok', 'vkl'), .07); motor(at('vbok', 'vkl'), ww('d6', 'Моторы') - .1, .032)
+motor(PL['vbok'] + .05, at('vbok', 'gas'), .028); svist(at('vbok', 'gas') + .2, at('vbok', 'vkl') - .1, .008, 1400, 500); bah(at('vbok', 'vkl'), .07); motor(at('vbok', 'vkl'), ww('p1', 'Вот') - .1, .032)
 svist(at('sravn', 'sravn'), at('sravn', 'sravn') + 1.1, .012); bah(at('sravn', 'sravn') + 1.1, .05)
 for j in range(4): PL['fin'] + .1 + .8 * j < D - .5 and bah(PL['fin'] + .1 + .8 * j, .052, 1.1)
 p_ = ww('e3', 'самолёт') + .2; [z(('keyboard-letter-soft', 'keyboard-letter-medium', 'keyboard-letter-firm')[n % 3], p_ + n * .065, .018, .12) for n in range(14)]
@@ -63,7 +63,7 @@ for a in [q[1] for q in json.load(open(f'{H}/sobytia.json')) if q[0] in ('cifra'
 M_ = [q for q in ZV if 'keyboard' not in q[1]]; print('звуков', len(M_), 'в минуту', round(len(M_) / D * 60, 1))
 def mus(f, a, b, g, ss=0, fa=1.5, fb=1.5): x = load(f'{P}/assets/mus/{f}.mp3', ss, b - a); put(mu, fade(x, fa, fb) * (g * 1.35 / lufs(x)), a)
 C0 = lambda i: next(q['a'] for q in K if q['i'] == i)
-MUS = [('Movement_Proposition', 'h1', .030, 8), ('Spy_Glass', 'a1', .024, 12), ('Mischief_Maker', 'g1', .025, 6), ('Motherlode', 'c3', .025, 20), ('Mischief_Maker', 'd1', .025, 70), ('Rising_Tide', 'e1', .026, 60)]
+MUS = [('Movement_Proposition', 'h1', .030, 8), ('Spy_Glass', 'a1', .024, 12), ('Mischief_Maker', 'g1', .025, 6), ('Motherlode', 'c3', .025, 20), ('Mischief_Maker', 'd1', .025, 70), ('Rising_Tide', 'e2', .026, 60)]
 for n, (f, i, g, ss) in enumerate(MUS): a = C0(i) - (1. if n else 0); b = C0(MUS[n + 1][1]) + .6 if n + 1 < len(MUS) else D; mus(f, max(0, a), b, g, ss, .05 if n == 0 else 1.5, 1.6)
 # голос впереди: фон уходит и возвращается плавно (как в «Париже»), а не качается в каждой паузе
 e = np.abs(vo).max(1); w = SR // 50; m_ = e[:N // w * w].reshape(-1, w).max(1) > .012; gg = np.zeros(len(m_)); k = 0.

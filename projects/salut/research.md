@@ -14,3 +14,5 @@
 - Сигнализация: датчик удара ловит дрожь кузова от волны давления — New Scientist «Alarming noises»; HowStuffWorks «How Car Alarms Work».
 - Бурдж-Халифа 828 м, Эйфелева башня 330 м.
 Рисовано условно: форма дуги и наклон луча; подписаны только расстояния.
+- Saturn V — 85 % топлива по массе: NASA, Don Pettit «The Tyranny of the Rocket Equation». До Луны в среднем 384 400 км: NASA Science.
+- Почему вбок: при паузе между ступенями ракета «arcs over», следующая ступень включается, глядя в сторону — apogeerockets.com/Tech/How_2-Stage_Rockets_Work.
