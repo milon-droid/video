@@ -110,7 +110,7 @@ def telefon(s, cam, p, t, D, M):
             v = w - .075 * j
             if 0 < v < 1.04: R = 840 * v; th = np.linspace(0, 2 * math.pi, 90); zc = max(z[0] - R * .985, 2.); rp = cam.f * R / math.sqrt(max(z[0] ** 2 - (R * .97) ** 2, 30)); P = np.stack([q[0][0] + rp * np.cos(th), q[0][1] + rp * np.sin(th)], 1); s.path(P, (.55, .80, 1), (.75 - .17 * j) * (1 - ss(v, .8, 1.02)), 3)
 def signal2(s, cam, p, t, D, M):                                                                # волна от взрыва за домами докатывается до машины
-    tb = M['volna'] - .8; c = p3['sal']; zalp(s, cam, c, 46, t - tb, KR, 260, 51, T=2.6, w=1.8); u = (t - tb) / .8
+    tb = M['volna'] - 1.3; c = p3['sal']; zalp(s, cam, c, 46, t - tb, KR, 260, 51, T=2.6, w=1.8); zalp(s, cam, c + np.array([-45, 0, -14]), 30, t - .25, ZO, 220, 52, T=2.2, w=1.6); u = (t - tb) / 1.3
     for j in range(4):
         v = u - .10 * j
         if 0 < v < 1.5: q, z = cam(c); d = math.dist(c, cam_pos(cam)); R = d * .97 * v; rp = cam.f * R / math.sqrt(max(z[0] ** 2 - (R * .97) ** 2, 40)); th = np.linspace(0, 2 * math.pi, 90); s.path(np.stack([q[0][0] + rp * np.cos(th), q[0][1] + rp * np.sin(th)], 1), (.55, .80, 1), (.8 - .17 * j) * (1 - ss(v, .95, 1.3)), 3)
@@ -157,4 +157,4 @@ def fin(s, cam, p, t, D, M):
     for j, (c, x, y, h) in enumerate(((ZO, -210, 0, 470), (KR, 190, 0, 560), (SI, -60, 0, 380), (ZE, 230, 0, 420), (ZO, -160, 0, 600), (KR, 60, 0, 440), (SI, 200, 0, 520))): podyom(s, cam, np.array(p3['n0']) * [1, 1, 0] + [x, y, h], t, .1 + .8 * j); zalp(s, cam, np.array(p3['n0']) * [1, 1, 0] + [x, y, h], 130, t - .1 - .8 * j, c, 240, 40 + j, T=2.4, w=2., I=.85)
 p3 = {}                                                                                          # точки плана в мире (из cam.json)
 def sloy(plan, t, D, M, J):
-    i = min(len(J['cam']) - 1, max(0, int(round(t * 30)))); q = J['cam'][i]; cam = Cam(q['m'], q['f']); p3.clear(); p3.update({k: np.array(v) for k, v in J.get('p3', {}).items()}); p = {k: (v[0] * W, v[1] * H) for k, v in q['p'].items()}; s = Sloy(); globals()[plan](s, cam, p, t, D, M); return s, p, cam
+    i = min(len(J['cam']) - 1, max(0, int(round(t * 30)))); q = J['cam'][i]; cam = Cam(q['m'], q['f']); p3.clear(); p3.update({k: np.array(v) for k, v in J.get('p3', {}).items()}); p = {k: (v[0] * W, v[1] * H) for k, v in q['p'].items()}; p.update({k: tuple(float(x) for x in cam(v)[0][0]) for k, v in p3.items() if k in p}); s = Sloy(); globals()[plan](s, cam, p, t, D, M); return s, p, cam
