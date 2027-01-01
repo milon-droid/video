@@ -17,5 +17,6 @@ for a, b in Z:
         if p - c > .3: T.append((c, p))
         c = max(c, r)
 ok(D <= 120.05, f'длина {D:.1f} с (≤ 120)'); S = sum(b - a for a, b in T); ok(S >= 15, f'зрелище без диктора {S:.1f} с (≥ 15)'); m = max([b - a for a, b in T] or [0]); ok(m >= 3, f'самый длинный кусок {m:.1f} с (≥ 3)')
+C = sorted(t.get('caps', []), key=lambda c: c['a']); o = [(c['s'], round(n['a'], 1)) for c, n in zip(C, C[1:]) if c['b'] > n['a'] + .001]; ok(not o, f'субтитры не наезжают друг на друга {o[:4]}')
 g = float(np.median([db(a, b) for a, b in t['vo'].values()])); P = sorted((max(db(s, s + .3) for s in np.arange(a, max(a + .01, b - .3), .1)) - g for a, b in T), reverse=True)
 ok(len(P) > 1 and P[1] >= 3, f'взрывы громче голоса на {[round(float(p), 1) for p in P]} дБ (два лучших ≥ 3)'); sys.exit(bad > 0)
