@@ -47,7 +47,7 @@ def sady(r0, r1, seed=3, n=12, palm=True):                                     #
         for j in range(m):
             for r in (r0 + 3.5, r1 - 3.5): u = a + g + (w - 2 * g) * (j + .5) / m + R.uniform(-.01, .01); L.append((x + r * math.cos(u), y + r * math.sin(u), R.uniform(8.5, 12)))
         skam(x + (r0 - 1.6) * math.cos(a + w / 2), y + (r0 - 1.6) * math.sin(a + w / 2), a + w / 2 + pi / 2)
-    G = lib_('searsia_lucida', LOD0)
+    G = lib_('searsia_lucida', lambda n: n.startswith('searsia_lucida') and n.endswith('LOD0'))
     for _ in range(n * 9): a, r = R.uniform(0, 2 * pi), R.uniform(r0 + 2, r1 - 2); o = link(bpy.data.objects.new('kust', R.choice(G))); s_ = R.uniform(.9, 1.9) / max(np.ptp(np.array(o.bound_box), 0).max(), .01); o.scale = (s_,) * 3; o.location = (x + r * math.cos(a), y + r * math.sin(a), .08); o.rotation_euler = (0, 0, R.uniform(0, 6))
     return palmy(L, seed) if palm else []
 def kvartal(r=None, palm=True, etazh_=3, dv=True):                             # весь город; r — где стоят пять главных домов

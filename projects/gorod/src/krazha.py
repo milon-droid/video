@@ -86,7 +86,7 @@ def g_park():                                                                  #
         u = ss(t); cam((CEN[0] + lin(-17, -11, u), CEN[1] - lin(33, 27, u), lin(.75, 3.4, u)), (CEN[0] + 3, CEN[1] + 30, lin(11, 9, u)), 21, 3.5)
     return st, .4
 def gorod_mal(el=34, az=-140, ploshadka=True):
-    mir_(el, az); D = kvartal(88, dv=False); dvor_mal(); ploshadka and plosh(); return D
+    mir_(el, az); D = kvartal(88, dv=False); dvor_mal(); yuzhny_sad(); ploshadka and plosh(); return D
 def plosh(kach=True):                                                          # детская площадка в центре двора
     x, y = CEN[0], CEN[1] + 4; krug(x, y, .01, 12, mt('pesch', (.70, .50, .30), .95, 0, 0, .7, 9, .03), .10); [cu((x + 12 * math.cos(a), y + 12 * math.sin(a), .22), (1.7, .3, .34), worn('bor', (.05, .32, .55), (.4, .3, .2), .5), 0, 0, a + pi / 2) for a in np.linspace(0, 2 * pi, 43)[:-1]]
     R = RND(8); [skam(x + 13.6 * math.cos(a), y + 13.6 * math.sin(a), a + pi / 2 + pi) for a in (.5, 1.2, 1.9, 2.6)]; G = lib_('searsia_lucida', LOD0)
