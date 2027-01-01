@@ -13,11 +13,13 @@ def cj(k): return json.load(open(f'{A.d3}/{k}/cam.json'))
 def kadr(f): im = rd(f); return im if im.shape[0] == H else cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4 if im.shape[0] < H else cv2.INTER_AREA)
 @lru_cache(8)
 def msk(f): return cv2.resize(cv2.imread(f, -1)[:, :, 3], (W, H)).astype('f4') / 255
+def svet(im):                                                                              # ночь видна и на телефоне: поднять тени, светлое не трогать
+    y = (im @ np.float32([.3, .59, .11]))[..., None]; return np.clip(im * (1 + 1.05 * np.exp(-y * 4.2) * np.clip(y / .03, .35, 1)), 0, 1)
 def tri(k, t):                                                                             # кадр 3D в момент t плана: 30 к/с после RIFE или один неподвижный
     d = f'{A.d3}/{k}'; r = f'{A.d3}/o_{k}'; J = cj(k)
     if os.path.isdir(r) and len(os.listdir(r)) > 2: L = spis(r); f = f'{r}/{L[min(len(L) - 1, max(0, round(t * 30)))]}'
     else: L = spis(d); i = t * J['fps']; f = f'{d}/' + min(L, key=lambda x: abs(int(x[:-4]) - i))
-    im = np.clip(kadr(f), 0, 1); D, M = PL[k]['D'], dict(PL[k]['M']); s, p, cam = ogni.sloy(k, t, D, M, J); g = ogni.sved(im, s); m = None
+    im = np.clip(kadr(f), 0, 1); im = svet(im) if k not in ('rez', 'truba', 'rekord') else im; D, M = PL[k]['D'], dict(PL[k]['M']); s, p, cam = ogni.sloy(k, t, D, M, J); g = ogni.sved(im, s); m = None
     if os.path.isdir(d + '/m'): L = spis(d + '/m'); i = t * J['fps']; L = sorted(L, key=lambda x: abs(int(x[:-4]) - i))[:2]; a = [abs(int(x[:-4]) - i) for x in L]; m = msk(f'{d}/m/{L[0]}') if len(L) < 2 or a[0] < .05 else (msk(f'{d}/m/{L[0]}') * a[1] + msk(f'{d}/m/{L[1]}') * a[0]) / (a[0] + a[1])
     return g, m, {n: [round(x / W * 1080, 1), round(y / H * 1920, 1)] for n, (x, y) in p.items()}
 def syom(n, t):                                                                            # съёмка: заранее вырезана syomka.sh в 30 к/с

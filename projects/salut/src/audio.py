@@ -48,12 +48,12 @@ svist(at('shkola', 'delo'), at('shkola', 'delo') + .9, .014); bah(at('shkola', '
 bah(at('signal2', 'volna'), .11, .7); z('impact-glass-light' if 'impact-glass-light' in PATH else 'impact-light-firm', at('signal2', 'volna') + .08, .02, .4); sirena(at('signal', 'oret') - .1, PL['signal2'] - .05, .020); sirena(at('signal3', 'oret'), T['cuts'][[q['i'] for q in K].index('c1')]['a'] - .02, .030)
 motor(at('motor', 'pusk'), ww('c1', 'сама') + .5, .030); motor(at('palka', 'pusk'), at('palka', 'pusk') + 1.1, .026); motor(at('palka', 'bez'), at('palka', 'bez') + 1.5, .030); svist(at('palka', 'bez'), at('palka', 'bez') + 1.3, .010, 1900, 1000)
 bah(at('telefon', 'zv'), .11, .8)                                                        # хлопок доходит ровно на слово «дошёл» (вспышка немая!)
-z('impact-heavy-firm', at('burj', 'poloz') + 1.15, .045, .6, sp=.6)
-[z('impact-light-firm', PL['stup'] + .05 + .24 * (i + 1), .016, .15, sp=.8 + .04 * i) for i in range(8)]; motor(at('stup', 'otval'), at('stup', 'otval') + 2., .024)
+z('impact-heavy-firm', at('burj', 'poloz') + 1.15, .085, .6, sp=.9)
+[z('impact-light-firm', PL['stup'] + .05 + .24 * (i + 1), .027, .15, sp=.8 + .04 * i) for i in range(8)]; motor(at('stup', 'otval'), at('stup', 'otval') + 2., .024)
 for a, b in [(q['a'], q['b']) for q in K if q['src'] == '3d:duga' and q['i'] in ('d5', 'd6')]: motor(a, b, .020)
 bah(at('duga', 'hlop'), .045); svist(at('sravn', 'sravn'), at('sravn', 'sravn') + 1.1, .012); bah(at('sravn', 'sravn') + 1.1, .05)
 z('cinematic-thunder-big', at('groza', 'moln') + .5, .07, 1.6, b=.9)
-for j in range(4): PL['fin'] + .1 + .8 * j < D - .5 and bah(PL['fin'] + .1 + .8 * j, .030, 1.1)
+for j in range(4): PL['fin'] + .1 + .8 * j < D - .5 and bah(PL['fin'] + .1 + .8 * j, .052, 1.1)
 p_ = ww('e3', 'пиши') + .2; [z(('keyboard-letter-soft', 'keyboard-letter-medium', 'keyboard-letter-firm')[n % 3], p_ + n * .065, .018, .12) for n in range(14)]
 for a in [q[1] for q in json.load(open(f'{H}/sobytia.json')) if q[0] in ('cifra',)]: put(fx, fade(load(PATH['impact-light-firm'], 0, .12, 1.5), .002, .05) * .05, a)
 M_ = [q for q in ZV if 'keyboard' not in q[1]]; print('звуков', len(M_), 'в минуту', round(len(M_) / D * 60, 1))
@@ -69,3 +69,10 @@ h = SR // 100; rr = lambda x: np.sqrt(np.convolve((x[:N // h * h] ** 2).mean(1).
 g = np.where(ev > .02, np.minimum(1, ev * .5 / eb), 1); g = np.convolve(np.pad(np.array([g[max(0, i - 4):i + 5].min() for i in range(len(g))]), 6, 'edge'), np.ones(13) / 13, 'valid'); bg *= np.interp(np.arange(N), np.arange(len(g)) * h + h / 2, g)[:, None]
 L_ = [(20 * np.log10(ev[i] / eb[i] / g[i]), i / 100) for i in range(0, len(ev), 25) if ev[i] > .03]; print('голос над фоном, дБ: медиана', round(sorted(L_)[len(L_) // 2][0], 1), 'худшие', [(round(float(a), 1), b) for a, b in sorted(L_)[:4]]); m = vo + bg
 import wave; m = np.clip(m / max(1, np.abs(m).max() / .97), -1, 1); os.makedirs(f'{P}/render', exist_ok=True); o = wave.open(f'{P}/render/mix.wav', 'wb'); o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR); o.writeframes((m * 32767).astype('<i2').tobytes()); o.close(); print('звук', round(D, 1), 'с')
+# слышно ли каждый звук с динамика телефона: полоса 300–8000 Гц, эффекты против музыки с голосом
+if 'proverka' in sys.argv:
+    def pol(x): X = np.fft.rfft(x.mean(1)); q = np.fft.rfftfreq(len(x), 1 / SR); X[(q < 300) | (q > 8000)] = 0; return np.fft.irfft(X, len(x))
+    a, b = pol(fx), pol(mu); r = lambda x, t: 20 * math.log10(math.sqrt(float((x[int(t * SR):int((t + .35) * SR)] ** 2).mean())) + 1e-7)
+    for t, n in sorted(ZV, key=str): 
+        e, m = r(a, t), r(b, t)
+        if e < -50 or e - m < 3: print(f'ТИХО {t} {n}: эффект {e:.0f} дБ, музыка {m:.0f} дБ')

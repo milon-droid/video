@@ -2,8 +2,9 @@
 import bpy, sys, math
 from mathutils import Vector
 A, O = sys.argv[sys.argv.index('--') + 1:][:2]
-for k, az, el, rz in (('parovoz', -38, 14, 0), ('vertolet', -38, 12, 0), ('lodka', -35, 16, 0)):
-    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; bpy.ops.import_scene.gltf(filepath=f'{A}/{k}.glb'); bpy.context.view_layer.update(); ms = [o for o in sc.objects if o.type == 'MESH']; P = [o.matrix_world @ Vector(c) for o in ms for c in o.bound_box]; lo = Vector([min(p[i] for p in P) for i in range(3)]); hi = Vector([max(p[i] for p in P) for i in range(3)]); c = (lo + hi) / 2; r = (hi - lo).length / 2; print('ГАБ', k, hi - lo)
+LISH = ('schiene', 'eisen', 'boden', 'haus'); IKAZ = 58
+for k, az, el, rz in (('parovoz', IKAZ, 9, 0), ('vertolet', -38, 12, 0), ('lodka', -35, 16, 0)):
+    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; bpy.ops.import_scene.gltf(filepath=f'{A}/{k}.glb'); bpy.context.view_layer.update(); ms = [o for o in sc.objects if o.type == 'MESH']; lis = [o for o in ms if k == 'parovoz' and any(w in (o.data.materials[0].name if o.data.materials else '').lower() for w in LISH)]; [setattr(o, 'hide_render', True) for o in lis]; ms = [o for o in ms if o not in lis]; P = [o.matrix_world @ Vector(c) for o in ms for c in o.bound_box]; lo = Vector([min(p[i] for p in P) for i in range(3)]); hi = Vector([max(p[i] for p in P) for i in range(3)]); c = (lo + hi) / 2; r = (hi - lo).length / 2; print('ГАБ', k, hi - lo)
     a, e = math.radians(az), math.radians(el); d = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
     if (hi - lo).y > (hi - lo).x: d = Vector((-d.y, d.x, d.z))
     cd = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cd); sc.collection.objects.link(co); sc.camera = co; cd.lens = 60; cd.clip_end = 1e6; co.location = c + d * r * 3.5; co.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
