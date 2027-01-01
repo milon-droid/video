@@ -1,8 +1,8 @@
 // «Салют»: кадр основы (kadry.py) → слово за предметом → окна-стекло → субтитры
-const WW = (i, k, n = 0) => { const h = TL.W[i].filter(([s]) => s.replace(/[.,:!?…]/g, '').startsWith(k)); if (!h[n]) throw Error('нет слова ' + i + ' ' + k); return h[n][1] - .05 };
+const NET = 1e6, WW = (i, k, n = 0) => { const h = (TL.W[i] || []).filter(([s]) => s.replace(/[.,:!?…]/g, '').startsWith(k)); if (!h[n]) return NET; return h[n][1] - .05 };
 const PIC = {}, need = u => { if (!PIC[u]) { PIC[u] = new Image(); PIC[u].src = u } return PIC[u] }, mixn = (a, b, p) => a + (b - a) * p;
-const CU = (i, n) => TL.cuts.filter(q => q.i == i)[n], E3 = i => TL.vo[i][1], A3 = i => TL.vo[i][0];
-for (const k of ['parovoz', 'vertolet', 'lodka']) need(`../assets/ik/${k}.webp`);
+const CU = (i, n) => TL.cuts.filter(q => q.i == i)[n], E3 = i => (TL.vo[i] || [0, -1e6])[1], A3 = i => (TL.vo[i] || [1e6])[0];
+for (const k of ['raketa', 'snos', 'molniya']) need(`../assets/ik/${k}.webp`);
 let PT = {}; const pt = k => PT[k] || [-999, -999];
 const KR_ = '#ff8d70', ZL = '#9ff0ae', BL = '#a9d4ff', C_G = '110,230,140';
 // слово: за предметом, если у кадра есть маска
@@ -17,51 +17,46 @@ const shk = (a, b, y, s0, f, o = {}) => t => pop(t, a, b, 540, y + 100, () => { 
 const z1 = x => x.toFixed(1).replace('.', ','), za = (x, a, b) => io(cl((x - a) / (b - a)));
 const plit = (a, b, x, y, s1, s2, col, c_) => t => pop(t, a, b, x, y + 130, () => { okno(x - 155, y, 310, 300, { r: 50, col }); T(s1, x, y + 168, 150, c_, { a: 'center' }); mal(s2, x, y + 244, { a: 'center', sz: 46, col: '#fff', max: 260 }) });
 const kol = (t, a, b, y, s, v, vs, col, mx, d) => { const p = out((t - a - d) / .9); if (p <= 0) return; mal(s, 110, y, { sz: 46, col: '#fff', max: 560 }); kr(Math.round(vs * p) + ' м', 970, y, 64, { a: 'right', col }); put(110, y + 26, 860, 44, 22); c.fillStyle = 'rgba(0,0,0,.45)'; c.fill(); put(110, y + 26, Math.max(44, 860 * v / mx * p), 44, 22); c.fillStyle = col; c.fill() };
-const e = (i, n) => CU(i, n).b - .03, a_ = (i, n) => CU(i, n).a + .1;
+const e = (i, n) => CU(i, n) ? CU(i, n).b - .03 : -NET, a_ = (i, n) => CU(i, n) ? CU(i, n).a + .1 : NET;
 const SLOVA = {
-  h1: [W1(a_('h1', 0), e('h1', 0), 'НОВЫЙ ГОД', 400, 190), ], h2: [],
+  h1: [W1(A3('h1') + .1, e('h1', 0), 'НОВЫЙ ГОД', 400, 190), ], h2: [],
   a1: [W1(WW('a1', 'Внутри'.toLowerCase()), E3('a1'), 'ВНУТРИ', 420, 260)],
   a4: [W1(WW('a4', 'бах') + .02, WW('a4', 'бах') + .95, 'БАХ!', 760, 420, { dy: 30 })],
   g3: [W1(WW('g3', 'орёт'), E3('g3') + .3, 'ВИУ-ВИУ!', 400, 240, { col: KR_ })],
   g1: [W1(WW('g1', 'орут'), E3('g1') + .2, 'ЗА ЧТО?!', 400, 250)],
-  c3: [W1(a_('c3', 0), a_('c3', 0) + 1., 'ПУСК!', 420, 320)],
-  c6: [W1(WW('c6', 'больше'), WW('c6', 'взорвался') + .5, '> ТОННЫ', 420, 220)],
   d1: [W1(WW('d1', 'восемь'), E3('d1') + .1, '8 ШТУК', 420, 250)],
 };
-const ZG = TL.vo.h3[0] - .1, SCH = WW('h3', 'сейчас'), c4 = WW('c4', 'умножаем'), vs = TL.pl.telefon + TL.m.telefon.vsp, zv = TL.pl.telefon + TL.m.telefon.zv;
+const ZG = A3('h3') - .05, c4 = WW('c4', 'умножаем'), vs = TL.vsp, zv = TL.vsp + 2.67, hl = TL.hl, hz = TL.hl + 1.63;
+const put_ = (a, v, z, T_, n) => shk(a, z + .55, 190, 'Звук в пути', t => { const q = cl((t - v) / (z - v)); return [q, t > z ? 'БУМ!' : z1(n * q) + ' с'] }, { col: C_S });
 const OKNA = {
-  h1: [chip(a_('h1', 2), e('h1', 2), '@silentpyrotechnics', 190)],
+  h1: [chip(a_('h1', 1), e('h1', 1), '@silentpyrotechnics', 190)],
   h2: [chip(a_('h2', 0), e('h2', 0), 'Салют: ? метров', 190), chip(a_('h2', 1), e('h2', 1), 'До Луны: ? метров', 190, { col: C_S }), chip(a_('h2', 2), e('h2', 2), 'Вбок: ? метров', 190, { col: C_K })],
-  h3: [t => { const b = SCH - .05; if (t < ZG || t > b) return; A(Math.min(cl((t - ZG) / .25), cl((b - t) / .15)), () => { shade(0, 900, .55); const p = out((t - ZG) / .5); ten(40, 8, 'rgba(0,0,0,.6)'); T('САЛЮТ', 540, 560 + 60 * (1 - p), 250, grad(380, 560, '#fff', '#ffd98a'), { a: 'center', max: 960 }); T('как это работает', 540, 660 + 60 * (1 - p), 84, '#fff', { a: 'center', w: 700, ls: -2 }) }) },
-    t => pop(t, SCH, e('h3', 1), 540, 320, () => { okno(60, 190, 960, 260, { col: C_S }); mal('Считаем по звуку', 540, 262, { a: 'center', sz: 48, col: '#fff' }); for (let i = 0; i < 44; i++) { const q = Math.abs(Math.sin(i * 1.7 + t * 9) * Math.sin(i * .37 - t * 5)), h = 14 + 100 * q; put(118 + i * 19, 360 - h / 2, 10, h, 5); c.fillStyle = GR; c.fill() } })],
+  h3: [t => { const b = e('h3', 0); if (t < ZG || t > b) return; A(Math.min(cl((t - ZG) / .2), cl((b - t) / .15)), () => { shade(0, 900, .55); const p = out((t - ZG) / .4); ten(40, 8, 'rgba(0,0,0,.6)'); T('САЛЮТ', 540, 560 + 60 * (1 - p), 250, grad(380, 560, '#fff', '#ffd98a'), { a: 'center', max: 960 }); T('как это работает', 540, 660 + 60 * (1 - p), 84, '#fff', { a: 'center', w: 700, ls: -2 }) }) }],
   a1: [met(WW('a1', 'звёзды'), E3('a1') + .1, 'zvezdy', 'звёзды', 790, 560)],
   a2: [met(WW('a2', 'разрывной'), WW('a2', 'снизу'), 'razr', 'разрывной заряд', 540, 330, { col: C_K }), met(WW('a2', 'вышибной'), WW('a2', 'фитиль') - .05, 'vysh', 'вышибной заряд', 540, 330, { col: C_K }), met(WW('a2', 'фитиль'), e('a2', 0), 'fit', 'фитиль-замедлитель', 540, 330)],
   a3: [shk(WW('a3', 'вылетает') - .05, E3('a3') + .2, 190, 'Скорость', t => { const q = za(t, WW('a3', 'вылетает'), WW('a3', 'четырёхстах') + .3); return [q, Math.round(400 * q) + ' км/ч'] })],
   a4: [shk(WW('a4', 'пока'), WW('a4', 'бах') - .05, 190, 'До взрыва', t => { const q = cl((t - WW('a4', 'пока')) / (WW('a4', 'бах') - WW('a4', 'пока'))); return [1 - q, z1(6 * (1 - q)) + ' с'] }, { c: KR_ })],
   a5: [plit(WW('a5', 'стронций'), E3('a5') + .2, 205, 190, 'Sr', 'стронций', C_K, '#ff8d7a'), plit(WW('a5', 'барий'), E3('a5') + .2, 540, 190, 'Ba', 'барий', C_G, ZL), plit(WW('a5', 'медь'), E3('a5') + .2, 875, 190, 'Cu', 'медь', C_S, BL)],
   b1: [chip(WW('b1', 'сорок') - .05, e('b1', 0), 'Ø 40 сантиметров', 190)],
-  b2: [form(a_('b2', 0), WW('b2', 'деле') - .1, 170, [['v²', WW('b2', 'школьной')], ['/ 2g', WW('b2', 'формуле')], ['= 640 м', WW('b2', 'шестьсот'), GR]], 'скорость 112 м/с, g = 9,8'), met(WW('b2', 'деле') + .1, E3('b2') + .2, 'v640', 'по формуле 640 м', 540, 190, { col: C_S }), met(WW('b2', 'трёхсот'), E3('b2') + .2, 'v366', 'на деле ≈ 370 м', 540, 1180)],
+  b2: [form(a_('b2', 2), WW('b2', 'деле') - .1, 170, [['v²', WW('b2', 'школьной')], ['/ 2g', WW('b2', 'формуле')], ['= 640 м', WW('b2', 'шестьсот'), GR]], 'скорость 112 м/с, g = 9,8'), met(WW('b2', 'деле') + .1, E3('b2') + .2, 'v640', 'по формуле 640 м', 540, 190, { col: C_S }), met(WW('b2', 'трёхсот'), E3('b2') + .2, 'v366', 'на деле ≈ 370 м', 540, 1180)],
   b3: [razmer(WW('b3', 'почти') + .35, E3('b3') + .3, 'lev', 'prav', '≈ 384 м', { ty: -400 * 1.0, sz: 120 }), met(WW('b3', 'эйфелева'), E3('b3') + .3, 'verh', 'Эйфелева: 330 м', 540, 1230)],
   g1: [], g2: [chip(WW('g2', 'громкий'), WW('g2', 'бьёт') - .1, 'звук = толчок воздуха', 190, { col: C_S })],
   g3: [met(WW('g3', 'датчик'), WW('g3', 'орёт') - .1, 'dat', 'датчик удара', 540, 420)],
   c1: [chip(WW('c1', 'шар'), WW('c1', 'ракета') - .1, 'шар: один толчок', 190), chip(WW('c1', 'ракета'), E3('c1') + .2, 'ракета: толкает всю дорогу', 1180, { col: C_K })],
   c2: [met(WW('c2', 'держит'), WW('c2', 'без'), 'a', 'с палкой', 330, 250, { c: ZL }), met(WW('c2', 'без'), E3('c2') + .2, 'b', 'без палки', 700, 250, { c: KR_ })],
-  c3: [shk(vs + .1, e('c3', 1) + .03, 190, 'Звук в пути', t => { const q = cl((t - vs) / (zv - vs)); return [q, z1(2.7 * q) + ' с'] }, { col: C_S })],
-  c4: [shk(vs + .1, c4 - .1, 190, 'Звук в пути', t => { const q = cl((t - vs) / (zv - vs)); return [q, z1(2.7 * q) + ' с'] }, { col: C_S }), form(c4, E3('c4') + .25, 170, [['2,7 с', c4], ['× 340', WW('c4', 'скорость')], ['≈ 900 м', WW('c4', 'девятьсот'), GR]], 'по прямой от камеры')],
-  c5: [met(a_('c5', 0) + .1, E3('c5') + .2, 'vsp', 'вспышка: 908 м', 700, 190), met(WW('c5', 'бурдж') + .5, E3('c5') + .2, 'ser', 'Бурдж-Халифа: 828 м', 420, 1180, { col: C_S })],
-  c6: [met(WW('c6', 'взорвался'), e('c6', 0), 'shar', '671 метр', 330, 250), met(WW('c6', 'а', 0) > 0 ? TL.pl.rekord + TL.m.rekord.rak + .1 : 0, E3('c6') + .3, 'rak', 'палка и скотч', 700, 420, { c: ZL })],
+  c3: [put_(vs + .05, vs, zv, 0, 2.7)],
+  c4: [form(c4, E3('c4') + .25, 170, [['2,7 с', c4], ['× 340', WW('c4', 'скорость')], ['≈ 900 м', WW('c4', 'девятьсот'), GR]], 'по прямой от камеры')],
   d1: [chip(WW('d1', 'улетит'), E3('d1') + .2, 'Космос, встречай!', 1180, { col: C_S })],
   d2: [shk(WW('d2', 'ступень'), E3('d2') + .2, 190, 'Вес ракеты', t => { const q = 1 - .78 * cl((t - WW('d2', 'ступень')) / (E3('d2') - WW('d2', 'ступень'))); return [q, Math.round(100 * q) + ' %'] }, { c: ZL, col: C_G })],
-  d3: [chip(WW('d3', 'больше'), e('d3', 0), 'Совет: не больше 3', 190, { col: C_K }), chip(a_('d3', 1), E3('d3') + .2, 'Тут: 8', 190, { col: C_K, c: KR_ })],
   d4: [shk(WW('d4', 'первая'), E3('d4') + .2, 190, 'Высота: 0 м', t => { const q = cl((t - WW('d4', 'первая')) / (E3('d4') - WW('d4', 'первая') - .4)); return [q, z1(9 * q) + ' с'] }, { c: KR_, col: C_K })],
-  d5: [chip(a_('d5', 0), e('d5', 0), 'Взлёт!', 190)], d6: [chip(WW('d6', 'поле'), E3('d6') + .15, '…в поле', 190, { col: C_K })],
-  d7: [form(WW('d7', 'звук'), E3('d7') + .3, 170, [['1,6 с', WW('d7', 'одну')], ['× 340', WW('d7', 'шесть')], ['≈ 550 м', WW('d7', 'пятьсот'), KR_]], 'по прямой от камеры')],
-  e1: [t => pop(t, CU('e1', 0).a + .1, CU('e1', 0).b, 540, 360, u => { okno(50, 170, 980, 330, { col: C_Z }); const a = CU('e1', 0).a; kol(t, a, 0, 262, '8 ступеней', 555, 555, KR_, 908, .15); kol(t, a, 0, 408, 'Ракета с палкой', 908, 908, ZL, 908, WW('e1', 'проиграли') - a) }), chip(WW('e1', 'важно'), E3('e1') + .2, 'Важно направление', 190)],
-  e2: [form(WW('e2', 'секунды') - .2, e('e2', 0), 170, [['сек', WW('e2', 'секунды')], ['× 340', WW('e2', 'триста') - .1], ['= метры', WW('e2', 'триста') + .35, GR]], 'до молнии'), chip(a_('e2', 1), E3('e2') + .2, 'Дома не повторяй!', 190, { col: C_K, c: KR_ })],
-  e3: [...[['parovoz', 'Паровоз', 'паровоз', 20, C_Z], ['vertolet', 'Вертолёт', 'вертолёт', 380, C_S], ['lodka', 'Подлодка', 'подводную', 740, C_G]].map(([k, n, w, x, al]) => t => pop(t, WW('e3', w), TL.dur + 1, x + 160, 420, u => { okno(x, 230, 320, 400, { r: 56, col: al }); const p = back(cl((u - .06) / .36)), q = 300 * p; if (p > 0) G(() => { c.translate(x + 160, 378 + 6 * Math.sin(t * 2.3 + x)); ten(34, 24, 'rgba(0,0,0,.42)'); c.drawImage(need(`../assets/ik/${k}.webp`), -q / 2, -q / 2, q, q) }); T(n, x + 160, 590, 54, '#fff', { w: 800, a: 'center', max: 270 }) })),
-    t => pop(t, WW('e3', 'пиши'), TL.dur + 1, 540, 730, u => { okno(60, 670, 960, 130, { r: 65, col: '255,255,255' }); const s = 'Давай паровоз!', n = Math.floor(cl((u - .25) / .9) * s.length), q = s.slice(0, n) || 'Ваш комментарий'; T(q, 116, 752, 52, n ? '#fff' : SER, { w: 600, ls: -.5 }); if (Math.sin(t * 9) > -.3) { const w = n ? c.measureText(q).width : -22; put(124 + w, 708, 5, 56, 2); c.fillStyle = '#fff'; c.fill() } c.beginPath(); c.arc(950, 735, 44, 0, P2); c.fillStyle = '#2f8dff'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 8; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(950, 757); c.lineTo(950, 715); c.moveTo(932, 732); c.lineTo(950, 714); c.lineTo(968, 732); c.stroke() })],
+  d5: [chip(a_('d5', 0), e('d5', 0), 'Взлёт!', 190)], d6: [chip(WW('d6', 'поле') - .25, E3('d6') + .15, '…в поле', 190, { col: C_K })],
+  d7: [put_(hl + .05, hl, hz, 0, 1.6), form(Math.max(WW('d7', 'звук'), a_('d7', 1)), E3('d7') + .3, 170, [['1,6 с', WW('d7', 'одну')], ['× 340', WW('d7', 'шесть')], ['≈ 550 м', WW('d7', 'пятьсот'), KR_]], 'по прямой от камеры')],
+  e1: [t => pop(t, CU('e1', 0).a + .1, CU('e1', 0).b - .05, 540, 360, u => { okno(50, 170, 980, 330, { col: C_Z }); const a = CU('e1', 0).a; kol(t, a, 0, 262, '8 ступеней', 555, 555, KR_, 908, .15); kol(t, a, 0, 408, 'Ракета с палкой', 908, 908, ZL, 908, Math.min(WW('e1', 'проиграли') - a, .8)) }), chip(WW('e1', 'важно'), E3('e1') + .2, 'Важно направление', 190)],
+  e2: [form(WW('e2', 'секунды') - .2, e('e2', 0), 170, [['сек', WW('e2', 'секунды')], ['× 340', WW('e2', 'триста') - .1], ['= метры', WW('e2', 'триста') + .35, GR]], 'до молнии'), chip(a_('e2', 0), E3('e2') + .2, 'Дома не повторяй!', 190, { col: C_K, c: KR_ })],
+  e3: [...[['raketa', 'Ракета', 'ракету', 20, C_Z], ['snos', 'Снос', 'взрывают', 380, C_K], ['molniya', 'Молния', 'молния', 740, C_S]].map(([k, n, w, x, al]) => t => pop(t, WW('e3', w), TL.dur + 1, x + 160, 420, u => { okno(x, 230, 320, 400, { r: 56, col: al }); const p = back(cl((u - .06) / .36)), q = 300 * p; if (p > 0) G(() => { c.translate(x + 160, 378 + 6 * Math.sin(t * 2.3 + x)); ten(34, 24, 'rgba(0,0,0,.42)'); c.drawImage(need(`../assets/ik/${k}.webp`), -q / 2, -q / 2, q, q) }); T(n, x + 160, 590, 54, '#fff', { w: 800, a: 'center', max: 270 }) })),
+    t => pop(t, WW('e3', 'самолёт'), TL.dur + 1, 540, 730, u => { okno(60, 670, 960, 130, { r: 65, col: '255,255,255' }); const s = 'Хочу про ракету!', n = Math.floor(cl((u - .25) / .9) * s.length), q = s.slice(0, n) || 'Ваш комментарий'; T(q, 116, 752, 52, n ? '#fff' : SER, { w: 600, ls: -.5 }); if (Math.sin(t * 9) > -.3) { const w = n ? c.measureText(q).width : -22; put(124 + w, 708, 5, 56, 2); c.fillStyle = '#fff'; c.fill() } c.beginPath(); c.arc(950, 735, 44, 0, P2); c.fillStyle = '#2f8dff'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 8; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(950, 757); c.lineTo(950, 715); c.moveTo(932, 732); c.lineTo(950, 714); c.lineTo(968, 732); c.stroke() })],
 };
-const UDAR = [[CU('h1', 0).a, 1.2], [WW('a3', 'вылетает') - .05, 1.3], [WW('a4', 'бах') + .03, 1.6], [WW('b3', 'почти') + .05, 1.3], [WW('g2', 'бьёт'), 1.2], [WW('d7', 'хлопок'), .8]];
+const UDAR = [[CU('h1', 0).a, 1.2], [WW('a3', 'вылетает') - .05, 1.3], [WW('a4', 'бах') + .03, 1.6], [WW('b3', 'почти') + .05, 1.3], [WW('g2', 'бьёт'), 1.2], [hz, 1.2], [zv, 1.6], [TL.cuts.find(q => q.zr && q.i[0] == 'b').a + .5, 1.6]];
 const uh = t => { for (const [a, k] of UDAR) { const p = (t - a) / .5; if (p > 0 && p < 1) c.translate(k * 16 * (1 - p) ** 2 * Math.sin(t * 95), k * 14 * (1 - p) ** 2 * Math.cos(t * 80)) } };
 const im_ = async (u, hard) => { const i = new Image(); i.src = u; try { await i.decode(); return i } catch (x) { if (hard) throw Error('НЕТ КАДРА ' + u); return null } };
 window.renderFrame = async (t, R, P_) => {

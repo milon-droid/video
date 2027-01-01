@@ -1,6 +1,6 @@
 """Основа ролика: 3D + огонь или съёмка авторов → кадры ролика 720×1280. python3 kadry.py <папка 3D> <папка съёмки> <выход> [--t 1.2,3] [--n 4 --i 0]
 Пишет NNNNN.jpg, m/NNNNN.png (что впереди слова) и pt/NNNNN.json (точки плана на экране)."""
-import argparse, json, os, sys, math, numpy as np, cv2, ogni
+import argparse, json, os, sys, math, numpy as np, cv2, ogni, nebo
 from functools import lru_cache
 ap = argparse.ArgumentParser(); ap.add_argument('d3'); ap.add_argument('vid'); ap.add_argument('out'); ap.add_argument('--t'); ap.add_argument('--n', type=int, default=1); ap.add_argument('--i', type=int, default=0); ap.add_argument('--a', type=float, default=0); ap.add_argument('--b', type=float, default=1e9); A = ap.parse_args(); cv2.setNumThreads(1)
 H_ = os.path.dirname(os.path.abspath(__file__)); TL = json.load(open(H_ + '/timeline.json')); PL = json.load(open(H_ + '/plany.json')); K = TL['cuts']; W, H = 720, 1280; os.makedirs(A.out + '/m', exist_ok=True); os.makedirs(A.out + '/pt', exist_ok=True)
@@ -15,13 +15,24 @@ def kadr(f): im = rd(f); return im if im.shape[0] == H else cv2.resize(im, (W, H
 def msk(f): return cv2.resize(cv2.imread(f, -1)[:, :, 3], (W, H)).astype('f4') / 255
 def svet(im):                                                                              # ночь видна и на телефоне: поднять тени, светлое не трогать
     y = (im @ np.float32([.3, .59, .11]))[..., None]; return np.clip(im * (1 + 1.05 * np.exp(-y * 4.2) * np.clip(y / .03, .35, 1)), 0, 1)
-def tri(k, t):                                                                             # кадр 3D в момент t плана: 30 к/с после RIFE или один неподвижный
-    d = f'{A.d3}/{k}'; r = f'{A.d3}/o_{k}'; J = cj(k)
+@lru_cache(None)
+def staroe(k):                                                                             # новое время плана → время, в которое он снят (метки совпадают, камера чуть быстрее или медленнее)
+    J = cj(k); D0, M0, D1, M1 = J['D'], J['M'], PL[k]['D'], PL[k]['M']; P = sorted((M1[n], M0[n]) for n in M1 if n in M0 and abs(M1[n]) < 90 and 0 <= M0[n] <= D0); Q = []
+    if not P or P[0][0] > .1: Q.append((0., max(0., P[0][1] - P[0][0] * 1.35) if P else 0.))
+    for x in P: (not Q or (x[0] > Q[-1][0] + .05 and x[1] > Q[-1][1])) and Q.append(x)
+    x, y = Q[-1]; D1 > x + .05 and Q.append((D1, min(D0, y + (D1 - x) * 1.35))); return [q[0] for q in Q], [q[1] for q in Q]
+def maska_neba(k, t, J):
+    r = f'{A.d3}/om_{k}'; d = f'{A.d3}/{k}/m'
+    if os.path.isdir(r) and len(os.listdir(r)) > 2: L = spis(r); return cv2.resize(cv2.imread(f'{r}/{L[min(len(L) - 1, max(0, round(t * 30)))]}', 0), (W, H)).astype('f4') / 255
+    if not os.path.isdir(d): return None
+    L = spis(d); i = t * J['fps']; return msk(f'{d}/' + min(L, key=lambda x: abs(int(x[:-4]) - i)))
+def tri(k, tn):                                                                            # кадр 3D в момент tn плана: 30 к/с после RIFE или один неподвижный
+    d = f'{A.d3}/{k}'; r = f'{A.d3}/o_{k}'; J = cj(k); t = float(np.interp(tn, *staroe(k)))
     if os.path.isdir(r) and len(os.listdir(r)) > 2: L = spis(r); f = f'{r}/{L[min(len(L) - 1, max(0, round(t * 30)))]}'
     else: L = spis(d); i = t * J['fps']; f = f'{d}/' + min(L, key=lambda x: abs(int(x[:-4]) - i))
-    im = np.clip(kadr(f), 0, 1); im = svet(im) if k not in ('rez', 'truba', 'rekord') else im; D, M = PL[k]['D'], dict(PL[k]['M']); s, p, cam = ogni.sloy(k, t, D, M, J); g = ogni.sved(im, s); m = None
-    if os.path.isdir(d + '/m'): L = spis(d + '/m'); i = t * J['fps']; L = sorted(L, key=lambda x: abs(int(x[:-4]) - i))[:2]; a = [abs(int(x[:-4]) - i) for x in L]; m = msk(f'{d}/m/{L[0]}') if len(L) < 2 or a[0] < .05 else (msk(f'{d}/m/{L[0]}') * a[1] + msk(f'{d}/m/{L[1]}') * a[0]) / (a[0] + a[1])
-    return g, m, {n: [round(x / W * 1080, 1), round(y / H * 1920, 1)] for n, (x, y) in p.items()}
+    im = np.clip(kadr(f), 0, 1); im = svet(im) if k not in ('rez', 'truba', 'rekord') else im; D, M = PL[k]['D'], dict(PL[k]['M']); m = maska_neba(k, t, J); s, p, cam = ogni.sloy(k, tn, D, M, J, t)
+    if m is not None and k in nebo.N: im = nebo.nebo(k, im, m, cam, tn, D, J)
+    g = ogni.sved(im, s); return g, m, {n: [round(x / W * 1080, 1), round(y / H * 1920, 1)] for n, (x, y) in p.items()}
 def syom(n, t):                                                                            # съёмка: заранее вырезана syomka.sh в 30 к/с
     d = f'{A.vid}/{n:02d}'; L = spis(d); return kadr(f'{d}/{L[min(len(L) - 1, max(0, int(t * 30 + .5)))]}'), None, {}
 NAEZD = dict(duga=(.55, .66, .11), sravn=(.45, .6, .05), groza=(.5, .75, .14), fin=(.5, .5, .10), nebo=(.5, .6, .06), shkola=(.5, .6, .06))

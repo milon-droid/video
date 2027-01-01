@@ -5,7 +5,7 @@ import numpy as np
 from mathutils import Vector, Matrix, noise, Euler
 from bpy_extras.object_utils import world_to_camera_view as w2c
 ap = argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('out'); ap.add_argument('dur', type=float)
-ap.add_argument('--fps', type=float, default=15); ap.add_argument('--only'); ap.add_argument('--pct', type=int, default=80); ap.add_argument('--spp', type=int, default=16); ap.add_argument('--m', default='{}'); ap.add_argument('--maska', action='store_true')
+ap.add_argument('--fps', type=float, default=15); ap.add_argument('--only'); ap.add_argument('--pct', type=int, default=80); ap.add_argument('--spp', type=int, default=16); ap.add_argument('--m', default='{}'); ap.add_argument('--maska', action='store_true'); ap.add_argument('--tolko', action='store_true')
 A = ap.parse_args(sys.argv[sys.argv.index('--') + 1:]); HERE = os.path.dirname(os.path.abspath(__file__)); B = os.environ.get('BIG', '/tmp/claude-0/s/844599000050/scratchpad/big'); pi = math.pi
 random.seed(4); R = np.random.RandomState(4); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 def link(o): sc.collection.objects.link(o); return o
@@ -300,9 +300,10 @@ def info(t):
     for k, v in PT.items(): v = v() if callable(v) else v; q = w2c(sc, CAM, Vector(v)); P[k] = [round(q.x, 4), round(1 - q.y, 4), round(q.z, 3)]
     f = _c.lens / 36 * 1280; return {'t': round(t, 4), 'p': P, 'm': [[round(x, 6) for x in w] for w in CAM.matrix_world.inverted()], 'f': f}
 J = [(st(i / 30), info(i / 30))[1] for i in range(math.ceil(A.dur * 30) + 2)]; json.dump({'fps': A.fps, 'D': A.dur, 'M': M, 'cam': J, 'p3': {k: list(map(float, v)) for k, v in PT.items() if not callable(v)}}, open(f'{A.out}/cam.json', 'w')); print('ПОДГОТОВКА', A.shot, round(time.time() - T0, 1), flush=True)
-def MASKA(i):                                                                              # что заслоняет небо: для слова позади предмета
-    r.film_transparent = True; c.samples = 1; c.use_denoising = False; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; r.image_settings.compression = 15; r.filepath = f'{A.out}/m/{i:04d}.png'; bpy.ops.render.render(write_still=True); r.film_transparent = False; c.samples = A.spp; c.use_denoising = True; r.image_settings.file_format = 'JPEG'; r.image_settings.color_mode = 'RGB'
+def MASKA(i, n=int(os.environ.get('MSPP', 1))):                                                                              # что заслоняет небо: для слова позади предмета
+    r.film_transparent = True; c.samples = n; c.use_denoising = False; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; r.image_settings.compression = 15; r.filepath = f'{A.out}/m/{i:04d}.png'; bpy.ops.render.render(write_still=True); r.film_transparent = False; c.samples = A.spp; c.use_denoising = True; r.image_settings.file_format = 'JPEG'; r.image_settings.color_mode = 'RGB'
 for i, t in fr:
     f = f'{A.out}/{i:04d}.jpg'
+    if A.tolko: st(t); bpy.context.view_layer.update(); st(t); MASKA(i); print('МАСКА', i, flush=True); continue
     if os.path.exists(f) and not A.only: continue
     st(t); bpy.context.view_layer.update(); st(t); r.filepath = f; t1 = time.time(); bpy.ops.render.render(write_still=True); MASKA(i) if A.maska else None; print('КАДР', A.shot, i, round(time.time() - t1, 1), flush=True)
