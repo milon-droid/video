@@ -91,7 +91,7 @@ function okna(t) {
   okno(t, sl('b2', 'вода') - .15, s1('g_bur'), 170, 'kaplya', 'Сначала', 'Вода', 0, { al: C_S, sz: 430, s1: 104 });
   okno(t, s0('g_kolodec') + .05, s1('g_kolodec'), 170, 'kaplya', 'Бир-Тавиль по-арабски', 'Глубокий колодец', 0, { al: C_S });
   okno(t, sl('b3', 'ЖК') - .1, s1('g_zhk'), 170, 'dom', 'Первый ЖК', '5 домов', 0, { sz: 430, s1: 104 });
-  metka(t, s0('g_park') + .06, s1('g_park'), 'palma', 'Парк', 'готов', 300, 230, 560, 760);
+  metka(t, sl('b4', 'парк') - .1, s1('g_park') - .55, 'palma', 'Парк', 'готов', 300, 430, 690, 1010);
   [['ben', 'Лондон', 40, C_S, X.dost], ['piz', 'Пиза', 380, C_K, X.dost + .35], ['kol', 'Рим', 720, C_Z, X.dost + .7]].forEach(([k, n, x, al, a0], i) => pop(t, a0, s1('g_sverhu'), x + 160, 420, u => { glass(x, 230, 320, 400, 56, undefined, al); ik(k, x + 160, 385, [450, 430, 400][i], { u, f: i * 2 }); T(n, x + 160, 590, 58, '#fff', { w: 800, a: 'center', max: 280 }) }));
   pop(t, X.pish - .06, s1('g_sverhu'), 540, 730, u => { glass(60, 670, 960, 130, 65, 'rgba(20,26,40,.46)', '255,255,255'); const s = 'Заберите наш мост!', n = Math.floor(cl((u - .25) / .9) * s.length), q = s.slice(0, n) || 'Ваш комментарий', w = T(q, 116, 752, 52, n ? '#fff' : SER, { w: 600, ls: -.5 }); if (Math.sin(t * 9) > -.3) fon(122 + c.measureText('').width + (window._w = (c.font = '600 52px Onest', c.letterSpacing = '-.5px', c.measureText(q).width)), 708, 5, 56, 2, '#fff'); c.letterSpacing = '0px'; circ(950, 735, 44, '#2f8dff'); ln([[950, 757], [950, 715]], '#fff', 8); ln([[932, 732], [950, 714], [968, 732]], '#fff', 8) }, 'uved');
   metka(t, X.gor - .05, X.sto - .08, 0, 'Горка', 'есть', 620, 330, 880, 900); metka(t, X.kac - .05, X.sto - .08, 'kacheli', 'Качели', 'есть', 60, 480, 190, 950);
