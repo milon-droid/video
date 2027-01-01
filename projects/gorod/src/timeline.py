@@ -17,7 +17,7 @@ END = t + 1.3; v0 = lambda k, o=0: V[k][0] + o; v1 = lambda k, o=0: V[k][1] + o
 CUT = [('h_tv1', w('n1', 'Россия') - .08), ('h_tv2', w('n1', 'На') - .08), ('h_tv3', v0('n1b', -.08)), ('h_arh', v0('n2', -.08)), ('h_mat', w('n2', 'Я') - .10), ('h_pik', w('n3', 'свой') - .05), ('h_dver', v0('m2', -.12)),
        ('m_vadi', w('m2', 'Бир') - .12), ('m_karta', v0('m4', -.10)), ('m_nemoe', v0('m7', -.10)), ('m_lager', v0('u1', -.12)),
        ('u_dunay', w('u1', 'Хорватия') - .10), ('u_karta', v0('u2', -.10)), ('u_flag', w('u2', 'Домики') - .12), ('u_snos', v0('q2', -.14)),
-       ('i_sverhu', w('q2', 'Те') - .08), ('i_tv', v0('q3', -.10)), ('i_kryshi', v0('y1', -.12)), ('x_ruda', w('y1', 'Почти') - .10), ('i_ulica', v0('q4', -.12)), ('x_poezd', w('q4', 'Остались') - .10), ('i_karer', v0('q5', -.12)), ('i_zakat', w('q5', 'И') - .10), ('i_pusto', v0('q6', -.12)), ('i_znak', v0('q7', -.14)), ('i_kredit', v0('q8', -.10)), ('i_oblet', v0('b1', -.18)),
+       ('i_sverhu', w('q2', 'Те') - .08), ('i_tv', v0('q3', -.10)), ('i_kryshi', v0('y1', -.12)), ('x_ruda', w('y1', 'Почти') - .10), ('x_poezd', v0('q4', -.12)), ('i_ulica', w('q4', 'Остались') - .10), ('i_karer', v0('q5', -.12)), ('i_zakat', w('q5', 'И') - .10), ('i_pusto', v0('q6', -.12)), ('i_znak', v0('q7', -.14)), ('i_kredit', v0('q8', -.10)), ('i_oblet', v0('b1', -.18)),
        ('i_vyveska', w('b1', 'Мы') - .12), ('g_pasport', v0('b2', -.10)), ('g_bur', v0('b2a', -.10)), ('w_nasos', w('b2a', 'А') - 1.25), ('w_bak', v0('b2b', -.10)), ('e_paneli', w('b2b', 'от') - .10), ('e_svet', v0('b2c', -.10)),
        ('x_doroga', w('b2c', 'Срезаем') - .10), ('ro_srez', v0('b2d', -.10)), ('ro_asf', v0('b0', -.12)), ('re_asb', v0('b0a', -.10)), ('re_krysha', v0('b0b', -.10)), ('i_remont', v0('b3a', -.10)), ('d_postavka', v0('b3d', -.10)), ('x_parovoz', w('b3d', 'А') - .10), ('y_finiki', v0('b3', -.12)),
        ('g_zhk', v0('b3p', -.10)), ('st_kotlovan', w('b3p', 'Потом') - .10), ('st_panel', w('b3p', 'Кран') - .10), ('st_svar', w('b3p', 'Этаж') - .10), ('st_etazh', v0('b3c', -.08)), ('st_stavni', v0('b6a', -.12)), ('y_gazon', v0('b6', -.10)), ('st_derevo', w('b6', 'Было') - .10), ('g_park', v0('b4', -.10)), ('g_oblet', v0('b5', -.10)), ('g_plosh', w('b5', 'если') - .05),
@@ -42,9 +42,9 @@ for i, s, _ in LR:
     for g in range(len(ch) - 1, 0, -1):
         if len(ch[g]) == 1 and len(ws[ch[g][0]].rstrip('.,')) <= 6 and not re.search(r'[.!?:,]$', ws[ch[g - 1][-1]]) and len(' '.join(ws[z] for z in ch[g - 1] + ch[g])) <= 23: ch[g - 1] += ch.pop(g)
     for g, x in enumerate(ch): s0 = re.sub(r'[.,:]$', '', ' '.join(ws[z] for z in x)); e = a + st[ch[g + 1][0]] if g + 1 < len(ch) else b + .15; caps.append(dict(a=round(a + st[x[0]], 3), b=round(e, 3), s=s0, w=[[re.sub(r'[.,:]$', '', ws[z]), round(a + st[z], 3)] for z in x]))
-WD = {k: round(w(*q), 3) for k, q in dict(pik0=('n2', '***'), otk=('n3', 'Двери'), ruk=('q6', 'По'), der=('b1', 'Держи'), gor=('b5', 'Горка'), kac=('b5', 'качели'), sto=('b5', 'Хотя'), ukr=('b5', 'сп***'), pb0=('b5', 'сп***'), ras=('a1', 'расширить'), hrv=('u1', 'Хорватия'), srb=('u1', 'Сербия'), dol=('b1', 'Долгоград.'), m22=('q7', 'Минус'), m33=('q7', 'Осталось')).items()}
-WD['pik1'] = round(w('n2', 'что') - .04, 3)
-WD['pb1'] = round(w('b5', 'Эйфелеву') - .03, 3)
+WD = {k: round(w(*q), 3) for k, q in dict(pik0=('n2', 'ох***ли'), otk=('n3', 'Двери'), ruk=('q6', 'По'), der=('b1', 'Держи'), gor=('b5', 'Горка'), kac=('b5', 'качели'), sto=('b5', 'Хотя'), ukr=('b5', 'сп***'), pb0=('b5', 'сп***'), ras=('a1', 'расширить'), hrv=('u1', 'Хорватия'), srb=('u1', 'Сербия'), dol=('b1', 'Долгоград.'), m22=('q7', 'Минус'), m33=('q7', 'Осталось')).items()}
+_a, _b = w('n2', 'ох***ли'), w('n2', 'что'); WD['pik0'], WD['pik1'] = round(_a + .26 * (_b - _a), 3), round(_a + .74 * (_b - _a), 3)   # слышно начало и конец слова, середина под сигналом
+_a, _b = w('b5', 'сп***'), w('b5', 'Эйфелеву'); WD['pb0'], WD['pb1'] = round(_a + .26 * (_b - _a), 3), round(_a + .74 * (_b - _a), 3)
 TL = dict(dur=a, vo=V, shot=S, w=WD, caps=caps); TL['dur'] = S['o_vecher'][1]
 json.dump(TL, open(f'{H}/timeline.json', 'w'), ensure_ascii=False, indent=0); open(f'{P}/ui/timeline.js', 'w').write('const TL=' + json.dumps(TL, ensure_ascii=False))
 if __name__ == '__main__': print('всего', round(TL['dur'], 1)); print(' '.join(f'{k}:{b - a:.1f}' for k, (a, b) in S.items()))

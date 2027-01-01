@@ -4,4 +4,4 @@ exec(open(os.environ['SHOTS']).read())
 BSRC = HERE; HERE = G_
 for _f in ('pustynya', 'mir', 'plan_goroda', 'gorodok', 'oazis', 'krazha', 'stroyka', 'igl', 'more', 'nov3'):
     if os.path.exists(f'{G_}/{_f}.py'): exec(open(f'{G_}/{_f}.py').read())
-if os.environ.get('IKON'): exec(open(BSRC + '/ikon3d.py').read()); exec(open(HERE + '/ikon_g.py').read())
+if os.environ.get('IKON'): exec(open(BSRC + '/ikon3d.py').read()); exec(open(HERE + '/ikon_g.py').read()); exec(open(HERE + '/ikon_v3.py').read())
