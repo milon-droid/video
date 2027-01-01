@@ -44,7 +44,7 @@ for q in K:                                                                     
     if q['src'][:4] == 'vid:': k, ss, sp = q['src'][4:].split('@'); zr = q.get('zr', 0) or (1 if q['a'] < .1 else 0); rol(k, float(ss), (q['b'] - q['a'] + .15) * float(sp), q['a'], .25 if zr == 1 else .10 if zr else .055 if q['i'] in ('h1', 'h2') else .035, .03, .2, float(sp))
 # под родной грохот — низ, которого нет у телефонного микрофона
 ZB = [q['a'] for q in K if q.get('zr') == 1 and q['i'] in ('b2', 'b3')]; HZ = T['hl'] + 1.63; VZ = T['vsp'] + 2.67
-bah(.05, .16); bah(ZB[0] + .40, .20, .8); bah(ZB[1] + .72, .24, .8); tresk(ZB[1] + 1.3, 1.6, .02); bah(next(q['a'] for q in K if q['i'] == 'c3' and '@18.05' in q['src']) + .30, .16); bah(VZ, .28, .7); bah(HZ, .20, .7)
+bah(.05, .16); bah(ZB[0] + .40, .20, .8); bah(ZB[2] + .72, .24, .8); tresk(ZB[2] + 1.3, 1.6, .02); bah(next(q['a'] for q in K if q['i'] == 'c3' and '@17.85' in q['src']) + .50, .16); bah(VZ, .28, .7); bah(HZ, .20, .7)
 bah(at('truba', 'vylet'), .12); shipit(at('truba', 'podzh'), at('truba', 'vylet') - .05, .022); shipit(PL['polet'] + .2, at('polet', 'bah') - .05, .014, 1500, 8000); bah(at('polet', 'bah'), .13, .8); tresk(at('polet', 'bah') + .7, 1.2, .016)
 for k in ('kr', 'ze', 'si'): bah(at('nebo', k), .055, 1.1)
 if 'shkola' in PL: svist(at('shkola', 'delo'), at('shkola', 'delo') + .9, .014); bah(at('shkola', 'delo') + .95, .06)
@@ -55,7 +55,7 @@ if 'palka' in PL: motor(at('palka', 'pusk'), at('palka', 'pusk') + 1.1, .026)
 if at('palka', 'bez') < 999: motor(at('palka', 'bez'), at('palka', 'bez') + 1.5, .030); svist(at('palka', 'bez'), at('palka', 'bez') + 1.3, .010, 1900, 1000)
 [z('impact-light-firm', PL['stup'] + .05 + .24 * (i + 1), .027, .15, sp=.8 + .04 * i) for i in range(8)]
 if at('stup', 'otval') < 999: motor(at('stup', 'otval'), at('stup', 'otval') + 2., .024)
-for a, b in [(q['a'], q['b']) for q in K if q['src'] == '3d:duga' and q['i'] == 'd8']: motor(a, b, .020)
+motor(PL['vbok'] + .05, at('vbok', 'gas'), .028); svist(at('vbok', 'gas') + .2, at('vbok', 'vkl') - .1, .008, 1400, 500); bah(at('vbok', 'vkl'), .07); motor(at('vbok', 'vkl'), ww('d6', 'Моторы') - .1, .032)
 svist(at('sravn', 'sravn'), at('sravn', 'sravn') + 1.1, .012); bah(at('sravn', 'sravn') + 1.1, .05)
 for j in range(4): PL['fin'] + .1 + .8 * j < D - .5 and bah(PL['fin'] + .1 + .8 * j, .052, 1.1)
 p_ = ww('e3', 'самолёт') + .2; [z(('keyboard-letter-soft', 'keyboard-letter-medium', 'keyboard-letter-firm')[n % 3], p_ + n * .065, .018, .12) for n in range(14)]

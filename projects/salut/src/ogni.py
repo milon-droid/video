@@ -123,6 +123,10 @@ def rekord(s, cam, p, t, D, M): pass
 def stup(s, cam, p, t, D, M):
     k = ss(t, M['otval'] - .1, M['otval'] + .2)
     if k > 0: L = cam.f * 1.6 / cam(p3['ogon_'] if 'ogon_' in p3 else (0, 0, 5))[1][0]; s.flame(p['ogon'], (0, 1), 3.0 * L * k, .28 * L, t, 1.15, 120, 3, .04); s.sparks(p['ogon'], (0, 1), 3.4 * L, t, 50, 5, .9 * k, .12, .2)
+def vbok(s, cam, p, t, D, M):
+    k = (1 - ss(t, M['gas'] - .1, M['gas'] + .05)) + ss(t, M['vkl'], M['vkl'] + .15)
+    d = np.array(p['og2']) - np.array(p['ogon']); L = np.linalg.norm(d); d = d / max(L, 1)
+    if k > .02: s.flame(p['ogon'], tuple(d), 2.1 * L * k, .24 * L, t, 1.2, 130, 3, .04); s.sparks(p['ogon'], tuple(d), 2.2 * L, t, 55, 5, .9 * k, .12, .2)
 DG = np.array([(0, 8), (8, 75), (34, 138), (84, 166), (150, 158), (232, 130), (316, 92), (398, 46), (470, 6)], float)          # дуга восьмиступенчатой: сдвиг от столба, высота — схема
 def duga_xy(u):
     from scipy.interpolate import CubicSpline
