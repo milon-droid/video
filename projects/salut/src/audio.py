@@ -55,7 +55,7 @@ if 'palka' in PL: motor(at('palka', 'pusk'), at('palka', 'pusk') + 1.1, .026)
 if at('palka', 'bez') < 999: motor(at('palka', 'bez'), at('palka', 'bez') + 1.5, .030); svist(at('palka', 'bez'), at('palka', 'bez') + 1.3, .010, 1900, 1000)
 [z('impact-light-firm', PL['stup'] + .05 + .24 * (i + 1), .027, .15, sp=.8 + .04 * i) for i in range(8)]
 if at('stup', 'otval') < 999: motor(at('stup', 'otval'), at('stup', 'otval') + 2., .024)
-motor(PL['vbok'] + .05, at('vbok', 'gas'), .028); svist(at('vbok', 'gas') + .2, at('vbok', 'vkl') - .1, .008, 1400, 500); bah(at('vbok', 'vkl'), .07); motor(at('vbok', 'vkl'), ww('p1', 'Вот') - .1, .032)
+motor(PL['vbok'] + .05, at('vbok', 'gas'), .028); svist(at('vbok', 'gas') + .2, at('vbok', 'vkl') - .1, .008, 1400, 500); bah(at('vbok', 'vkl'), .07); motor(at('vbok', 'vkl'), ww('p1', 'вот') - .1, .032)
 svist(at('sravn', 'sravn'), at('sravn', 'sravn') + 1.1, .012); bah(at('sravn', 'sravn') + 1.1, .05)
 for j in range(4): PL['fin'] + .1 + .8 * j < D - .5 and bah(PL['fin'] + .1 + .8 * j, .052, 1.1)
 p_ = ww('e3', 'самолёт') + .2; [z(('keyboard-letter-soft', 'keyboard-letter-medium', 'keyboard-letter-firm')[n % 3], p_ + n * .065, .018, .12) for n in range(14)]

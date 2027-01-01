@@ -8,7 +8,7 @@ def kraya(f): w_ = wave.open(f); x = np.frombuffer(w_.readframes(w_.getnframes()
 ID = [i for i, _ in L]; KR = {i: kraya(f'{VO}/z_{i}.wav') for i in ID}; W = json.load(open(f'{VO}/words.json')); DL = dict(L)
 PZ = {i: .17 for i in ID}; PZ.update({i: .26 for i in 'a1 b1 g1 c1 d1 e3'.split()})
 # ЗРЕЛИЩЕ: диктор молчит, звучит сама съёмка. Тишина перед репликой, с
-ZR = dict(h1=1.35, b2=6.0, c3=3.1, p1=1.9, d7=2.2, e2=.4)
+ZR = dict(h1=1.35, b2=6.3, c3=3.1, p1=2.1, d7=2.2, e2=.4)
 V = {}; t = 0.
 def slovo0(i, k): return next(x for s, x in zip(DL[i].split(), W[i]) if s.lower().startswith(k))
 for p, i in zip([None] + ID, ID):
@@ -34,13 +34,13 @@ A_('g1', (-.2, '3d:signal')); A_('g2', (-.05, '3d:signal2', C)); A_('g3', (-.1, 
 A_('c1', (-.2, '3d:motor')); A_('c2', (-.1, T + '@2.2@1.2'), ('Она', '3d:palka'))
 # кульминация «до Луны»: пуск → полёт → вспышка → настоящий хлопок через 2,67 с
 A_('c3', (-ZR['c3'] - .05, T + '@17.85@1', dict(zr=1)), (-.05, T + f"@{31.03 - (VSP - V['c3'][0]) - .05:.2f}@1", dict(zr=1, z=(1.35, 1.6, .45, .55))))
-A_('c4', ('Звук', '3d:telefon')); A_('f1', (-.1, '3d:telefon', C)); A_('d1', (-.15, '3d:stup')); A_('d2', (0., '3d:stup', C))
+A_('c4', ('Звук', '3d:telefon')); A_('f1', (-.1, T + '@19.0@1.1', dict(z=(1.2, 1.5, .55, .45)))); A_('d1', (-.15, '3d:stup')); A_('d2', (0., '3d:stup', C))
 A_('d4', (-.15, R + '@15.55@2.2', dict(zr=.6))); A_('d5', (-.15, R + '@24.0@1', dict(zr=1, z=(1.1, 1.5, .55, .58)))); A_('p1', (-.1, R + '@27.6@.8', dict(zr=.6, z=(1.7, 2., .55, .56))), ('Мотор', '3d:vbok'), ('Вот', R + '@41.@1', dict(zr=.6, z=(1.3, 1.5, .5, .6))))
 A_('d7', (-ZR['d7'] - .05, R + '@45.3@1', dict(zr=1, z=(1.5, 1.8, .5, .66))), (-.05, '3d:duga', C)); HL = V['d7'][0] - ZR['d7'] - .05 + .40
 A_('e2', (-.15, B + '@45.95@1')); A_('e3', (-.2, '3d:fin'))
 K = []
 for i, a, src, o in CUTS: x = V[i][0] + a if not isinstance(a, str) else w(i, a) - .05; K.append(dict(a=max(0, round(x * 30) / 30), i=i, src=src, **o))
-DUR = round((V['e3'][1] + .8) * 30) / 30
+DUR = round((V['e3'][1] + .55) * 30) / 30
 for p, q in zip(K, K[1:] + [dict(a=DUR)]): p['b'] = q['a']
 PL = {}
 for q in K:
