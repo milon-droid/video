@@ -4,7 +4,7 @@ def dol(k, t_, d=.5):                                                          #
     if not TLG or k not in TLG['shot']: return d
     a, b = TLG['shot'][k]; return (t_ - a) / (b - a)
 def slo(k, w, d=.5): return dol(k, TLG['w'][w], d) if TLG and w in TLG['w'] else d
-KAR = f'{B}/kar'
+KAR = os.environ.get('KAR') or f'{B}/kar'
 def ekr_mat(n, L, k=2.2):                                                      # экран: несколько картинок, показываем номер i
     m = bpy.data.materials.new(n); m.use_nodes = True; N, T = m.node_tree.nodes, m.node_tree.links; N.clear(); o = N.new('ShaderNodeOutputMaterial'); e = N.new('ShaderNodeEmission'); e.inputs[1].default_value = k; i = N.new('ShaderNodeTexImage'); i.extension = 'EXTEND'; g = N.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value = .12; g.inputs['Color'].default_value = (.06, .06, .06, 1); ad = N.new('ShaderNodeAddShader'); T.links if 0 else None
     T.new(i.outputs[0], e.inputs[0]); T.new(e.outputs[0], ad.inputs[0]); T.new(g.outputs[0], ad.inputs[1]); T.new(ad.outputs[0], o.inputs[0]); I_ = [bpy.data.images.load(f'{KAR}/{f}.png', check_existing=True) for f in L]; i.image = I_[0]
