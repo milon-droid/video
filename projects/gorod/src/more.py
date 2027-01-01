@@ -146,9 +146,17 @@ def v_okna():                                                                  #
         F2.set(y - 3, 42, x + lin(-26, 26, t)); j_ = .05 * math.sin(t * 40); u = ss(t); cam((x - lin(9, 5, u) + j_, y - lin(10, 8.4, u), lin(4, 7, u) + j_), (x - .5, y, lin(8.2, 9.2, u)), 22, roll=.02 * math.sin(t * 13))
     return st, .6
 @shot
-def p_dyuny():                                                                 # «с песком проблем нет»: от башни к своему карьеру, горы породы до горизонта
-    _svi(27, -115); x, y = g2i(900, 760); zemlya(c=(x, y), flat=None); z = zz(x, y); [glb1('ekskav', *g2i(700 + 26 * i, 300 - 9 * i), 6.5, i * 1.3, zz(*g2i(700 + 26 * i, 300 - 9 * i))) for i in range(3)]
-    def st(t): u = ss(t, -.1, 1.1); p = g2i(lin(560, 760, u), lin(150, 190, u)); q = g2i(1000, 700); cam((*p, zz(*g2i(650, 150)) + lin(20, 62, u)), (*q, zz(*g2i(900, 420)) + 60), 21)
+def p_dyuny():                                                                 # «с песком проблем нет»: экскаватор черпает у подножия отвала, за ним горы породы до горизонта
+    _svi(24, -140); x, y = g2i(900, 760); zemlya(c=(x, y), flat=None); W = [(585, 175, 9., .4), (566, 150, 8., 2.2)]; [glb1('ekskav', *g2i(e, n), h, r, zz(*g2i(e, n)) - .2) for e, n, h, r in W]; R = RND(3); pe = gmat('pesk', 'gravelly_sand', (.50, .36, .22), (.62, .47, .30), .5) if 0 else mt('pesk', (.60, .44, .27), .9, 0, 0, .3, 4, .1)
+    for e, n, r in ((556, 196, 13), (604, 152, 11), (540, 172, 8)):
+        X, Y = g2i(e, n); V, F = [], []; N = 40; L = 9
+        for j in range(L + 1):
+            q = j / L
+            for i in range(N): w = 2 * pi * i / N; rr = r * (1 - q) * (1 + .10 * math.sin(3 * w + r) + .05 * math.sin(7 * w + j)); px, py = X + rr * math.cos(w), Y + rr * math.sin(w); V.append((px, py, zz(px, py) - .5 + r * .62 * (q - .12 * math.sin(pi * q)) + R.uniform(-.12, .12)))
+        for j in range(L):
+            for i in range(N): k = (i + 1) % N; F.append((j * N + i, j * N + k, (j + 1) * N + k, (j + 1) * N + i))
+        mesh('kucha', V, F, pe, True)
+    def st(t): u = ss(t, -.1, 1.1); p = g2i(lin(520, 548, u), lin(120, 112, u)); q = g2i(655, 232); cam((*p, zz(*p) + lin(5, 21, u)), (*q, zz(*q) + 12), 23)
     return st, .4
 
 # ---------- ремонт посёлка
@@ -166,8 +174,8 @@ def i_remont():                                                                #
     KU = [o for o in sc.objects if o.name.startswith('ku')]; KU = [(o, float((np.array(o.location[:2]) - a) @ d), float((np.array(o.location[:2]) - a) @ n_)) for o in KU]; KU = [(o, u) for o, u, v in KU if abs(v) < 9 and -20 < u < 250]; PF = [Puffs(10, (.72, .58, .44), .55, i) for i in range(K)]
     def st(t):
         for i in range(K):
-            q = t - .10 - .062 * i; on = q > 0; O_[i][0].hide_render = on; O_[i][1].hide_render = not on; k = ss(q, 0, .10); O_[i][1].scale = (1, 1, 1); O_[i][1].location.z = -1.2 * (1 - k) if on else 0; [setattr(o, 'hide_render', not on) for o in N_[i]]; p = a + d * (40 + 19 * i); PF[i].at((p[0], p[1], zz(*p) + 1), (q + .05) * 3.2, 5, 15)
-        for o, u in KU: o.hide_render = t > .10 + .062 * max(0, (u - 30) / 19)
+            q = t - .30 - .048 * i; on = q > 0; O_[i][0].hide_render = on; O_[i][1].hide_render = not on; k = ss(q, 0, .10); O_[i][1].scale = (1, 1, 1); O_[i][1].location.z = -1.2 * (1 - k) if on else 0; [setattr(o, 'hide_render', not on) for o in N_[i]]; p = a + d * (40 + 19 * i); PF[i].at((p[0], p[1], zz(*p) + 1), (q + .05) * 3.2, 5, 15)
+        for o, u in KU: o.hide_render = t > .30 + .048 * max(0, (u - 30) / 19)
         u = ss(t, -.2, 1.15); p = c + d * lin(0, 16, u) + n_ * lin(-1.6, .6, u); q = c + d * 110; cam((p[0], p[1], zz(*p) + lin(1.5, 4.6, u)), (q[0], q[1], zz(*q) + lin(5, 2.5, u)), 19)
     return st, .5
 
