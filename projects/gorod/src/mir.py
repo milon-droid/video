@@ -12,15 +12,22 @@ def ekr_mat(n, L, k=2.2):                                                      #
         i.image = I_[j % len(I_)]
         if kk is not None: e.inputs[1].default_value = kk
     return m, s
+def kineskop(me, n=26):                                                         # сетка по выпуклому стеклу телевизора: луч спереди в модель; углы скруглены
+    from mathutils.bvhtree import BVHTree
+    T = BVHTree.FromPolygons([v.co[:] for v in me.vertices], [p.vertices[:] for p in me.polygons]); V, U = [], []
+    for v in range(n + 1):
+        for u in range(n + 1):
+            a, b = 2 * u / n - 1, 2 * v / n - 1; k = 1 - .085 * (a * a * b * b) ** 2; x, z = -.070 + a * k * .181, .2585 + b * k * .140; h = T.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0))); V.append((x, (h[0].y if h[0] else -.17) - .0032, z)); U.append((u / n, v / n))
+    return (V, [(v * (n + 1) + u, v * (n + 1) + u + 1, (v + 1) * (n + 1) + u + 1, (v + 1) * (n + 1) + u) for v in range(n) for u in range(n)]), U
 def tv_stena(c, seed=2):                                                       # стена старых телевизоров; возвращает переключатели экранов
     R = RND(seed); with_ = []; f = f'{B}/ph/Television_01/Television_01_1k.blend'
     with bpy.data.libraries.load(f) as (q, t): t.objects = [n for n in q.objects if 'LOD' not in n or n.endswith('LOD0')]
-    me = [o for o in t.objects if o.type == 'MESH'][0].data; S_ = []; W_, H_ = .62, .462
+    me = [o for o in t.objects if o.type == 'MESH'][0].data; S_ = []; W_, H_ = .62, .462; kin, kuv = kineskop(me)
     for r in range(6):
         for k in range(-2, 3):
             if r == 5 and abs(k) > 1 or r == 4 and k == 2: continue
             x, z = k * W_ + R.uniform(-.015, .015), r * H_; rz = R.uniform(-.07, .07); y = R.uniform(-.03, .03); o = link(bpy.data.objects.new('tv', me)); g = ('tv_a', 'tv_b', 'tv_c')[(k + r) % 3]; m, s = ekr_mat(f'ek{r}{k}', [g + str(i) for i in range(4)] + [f'tv_n{i}' for i in range(4)] + ['tv_pik'])
-            n = 10; V = [((u / n - .5) * .405 - .083, -.215 - .012 * (1 - (2 * u / n - 1) ** 2) * (1 - (2 * v / n - 1) ** 2), .062 + v / n * .330) for v in range(n + 1) for u in range(n + 1)]; q = mesh('ekr', V, [(v * 11 + u, v * 11 + u + 1, v * 11 + u + 12, v * 11 + u + 11) for v in range(n) for u in range(n)], m, True, uv=[((i % 11) / n, (i // 11) / n) for i in range(121)])
+            q = mesh('ekr', *kin, m, True, uv=kuv)                              # видео лежит на самом стекле, внутри рамки
             e = empt([o, q], 'TV'); e.location = (c[0] + x, c[1] + y, c[2] + z); e.rotation_euler = (0, 0, rz); S_.append((r, k, s, e, R.randrange(4)))
     return S_
 TVC = (-13, -40)

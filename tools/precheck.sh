@@ -80,6 +80,7 @@ if [ -n "${V:-}" ] && [[ "$P" == *futbol-kz* ]]; then run "hangcheck (висяч
 for o in "$P"/src/okna*.json; do [ -f "$o" ] && run "okna (окно-подсказка висит меньше 1,5 с)" python3 "$(dirname "$0")/okna.py" "$o"; done
 if [ -n "${V:-}" ]; then run "zavis (кадр почти не движется дольше 2,2 с)" python3 "$(dirname "$0")/zavis.py" "$V"; fi
 if [ -n "${V:-}" ]; then run "vspyshka (затемнение под текстом мигает рывком)" python3 "$(dirname "$0")/vspyshka.py" "$V"; fi
+[ -f "$P/render/zvuki.json" ] && run "zvuk_povtor (одни и те же звуки, мультяшные)" python3 "$(dirname "$0")/zvuk_povtor.py" "$P"
 if [ -f "$P/logocheck.py" ]; then run "logocheck (гербы видны на фоне)" python3 "$P/logocheck.py"; fi
 cat <<'EOF'
 — Глазами по листу кадров (повторы, которые пользователь называл 3+ раз):
