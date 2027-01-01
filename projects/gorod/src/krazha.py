@@ -10,6 +10,9 @@ def znak_bt(x, y, rz):
 znak = znak_bt
 def prop_(n, *a, **k): return prop(n, *a, **k)
 # ---------- город с нуля
+def trava_(x, y, lx, ly, n=2600):                                              # живая трава на газонах у камеры: только там, где газон
+    def ok(a, b): r, f = math.hypot(a - CEN[0], b - CEN[1] - 4), math.atan2(b - CEN[1] - 4, a - CEN[0]) % (pi / 3); return 17.3 < r < 41.7 and .11 < f < pi / 3 - .11
+    trava(n, (x, y), (lx, ly), ok, .12, (.30, .62))
 @shot
 def g_kontur():                                                                # пустое место, над песком вспыхивают контуры будущих домов
     mir_(28, -150, 1.); kamni((CEN[0] - 20, CEN[1] - 110), 60, 260, 4, .8); p = prizrak('prd', (1, .62, .16), .14, 1.5); g = em('kol_', (1, .66, .16), 2.4); E = []
@@ -54,22 +57,27 @@ def g_zhk():                                                                   #
     mir_(32, -145); D = [dom_(i, 88) for i in range(5)]; T_ = gorod2(); fonari(CEN, 520); krug(CEN[0], CEN[1], .01, 181, dal(plitka_g(), a=300, b=9000, k=.8), .034); H = [o for o in T_ if o and o.name.split('.')[0] in ('doma', 'kr')]; TR_ = [o for o in T_ if o and o.name.split('.')[0] in ('t0', 't1')]
     K = [bolshoy_kran(CEN[0] + x, CEN[1] + y, 74, r) for x, y, r in ((-128, 60, .3), (118, 84, 2.4), (-6, 132, 1.2))]; KR = [k.rotation_euler.z for k in K]; PF = [Puffs(12, (.74, .56, .38), .7, i) for i in range(5)]
     for x, y, r in ((-34, -46, .5), (30, -38, 2.), (4, -70, 1.1)): glb1('ekskav', CEN[0] + x, CEN[1] + y, 5.5, r, .05)
+    R = RND(5); pl = mt('plita', (.52, .49, .44), .9, 0, 0, .4, 2, .02); ki = mt('kirp', (.42, .17, .09), .9, 0, 0, .5, 6, .02)
+    for i in range(90): x, y = CEN[0] + R.uniform(-80, 80), CEN[1] + R.uniform(-118, 34); q = R.random(); [cu((x, y, .2 + j * .32), (6, 2.4, .26), pl, rz=i) for j in range(R.randint(2, 6))] if q < .6 else cu((x, y, .7), (2.6, 2.6, 1.3), ki, rz=i)
     def st(t):
         g = ss(t, .0, .62); [setattr(o, 'scale', (1, 1, max(g, .004))) for o in H]; [setattr(o, 'hide_render', t < .5) for o in TR_]
         for i, e in enumerate(D): q = min(max((t - .16 - .11 * i) / .22, 0), 1); e.location.z = -34 * (1 - q * q * (3 - 2 * q)); PF[i].at((e.location.x, e.location.y, 0), (t - .16 - .11 * i) * 2.2, 15, 18)
-        [setattr(k, 'rotation_euler', (0, 0, r + .8 * math.sin(t * 3 + i))) for i, (k, r) in enumerate(zip(K, KR))]; u = ss(t); cam((CEN[0] - lin(120, 40, u), CEN[1] - lin(205, 225, u), lin(44, 88, u)), (CEN[0], CEN[1] + 40, lin(14, 20, u)), 21)
+        [setattr(k, 'rotation_euler', (0, 0, r + .8 * math.sin(t * 3 + i))) for i, (k, r) in enumerate(zip(K, KR))]; u = ss(t); cam((CEN[0] - lin(88, 24, u), CEN[1] - lin(138, 158, u), lin(13, 46, u)), (CEN[0], CEN[1] + 46, lin(21, 15, u)), 22)
     return st, .4
 @shot
 def g_park():                                                                  # двор: газоны и пальмы выскакивают из земли, камера у земли
-    mir_(36, -135); kvartal(88, dv=False); P = dvor_mal(); S_ = [o.scale.copy() for o in P]; D = sorted(range(len(P)), key=lambda i: P[i].location.y)
+    mir_(36, -135); kvartal(88, dv=False); P = dvor_mal(); trava_(CEN[0] - 15, CEN[1] - 30, CEN[0] + 2, CEN[1] + 20); S_ = [o.scale.copy() for o in P]; D = sorted(range(len(P)), key=lambda i: P[i].location.y)
     def st(t):
         for j, i in enumerate(D): q = min(max((t - .02 - .028 * j) / .16, 0), 1); k = 0 if q <= 0 else 1 + 2.2 * (q - 1) ** 3 + 1.2 * (q - 1) ** 2; P[i].hide_render = q <= 0; P[i].scale = S_[i] * max(k, .01)
-        u = ss(t); cam((CEN[0] + lin(-26, -9, u), CEN[1] - lin(52, 44, u), lin(2.0, 7.5, u)), (CEN[0] + 2, CEN[1] + 30, lin(14, 11, u)), 20)
+        u = ss(t); cam((CEN[0] + lin(-17, -11, u), CEN[1] - lin(33, 27, u), lin(.75, 3.4, u)), (CEN[0] + 3, CEN[1] + 30, lin(11, 9, u)), 21, 3.5)
     return st, .4
 def gorod_mal(el=34, az=-140, ploshadka=True):
     mir_(el, az); D = kvartal(88, dv=False); dvor_mal(); ploshadka and plosh(); return D
 def plosh(kach=True):                                                          # детская площадка в центре двора
     x, y = CEN[0], CEN[1] + 4; krug(x, y, .01, 12, mt('pesch', (.70, .50, .30), .95, 0, 0, .7, 9, .03), .10); [cu((x + 12 * math.cos(a), y + 12 * math.sin(a), .22), (1.7, .3, .34), worn('bor', (.05, .32, .55), (.4, .3, .2), .5), 0, 0, a + pi / 2) for a in np.linspace(0, 2 * pi, 43)[:-1]]
+    R = RND(8); [skam(x + 13.6 * math.cos(a), y + 13.6 * math.sin(a), a + pi / 2 + pi) for a in (.5, 1.2, 1.9, 2.6)]; G = lib_('searsia_lucida', LOD0)
+    for i in range(34): a = R.uniform(0, 2 * pi); o = link(bpy.data.objects.new('kust', R.choice(G))); s_ = R.uniform(.9, 1.7) / max(np.ptp(np.array(o.bound_box), 0).max(), .01); o.scale = (s_,) * 3; o.location = (x + 17.8 * math.cos(a), y + 17.8 * math.sin(a), .08); o.rotation_euler = (0, 0, a * 3)
+    cv = [mt(f'igr{i}', c, .4) for i, c in enumerate(((.75, .08, .05), (.04, .30, .62), (.85, .55, .04), (.06, .42, .16)))]; [cu((x - 7.6 + i * .9, y - 1.6 + (i % 2) * .5, .32 + (i % 3) * .14), (.42, .42, .44 + (i % 3) * .28), cv[i % 4], rz=i) for i in range(6)]; cu((x + .2, y + 4.2, .22), (3, 3, .3), cv[2]); cu((x + .2, y + 4.2, .36), (2.6, 2.6, .06), mt('pesch', (.70, .50, .30), .95)); ball((x + 1.1, y - .9, .28), .19, cv[0])
     g = glb1('gorka', x + 4.6, y + 1.2, 3.3, .25, .1); k = glb1('kacheli', x - 3.6, y + 1.0, 3.0, .12, .1); return g, k
 @shot
 def g_oblet():                                                                 # облёт города: сюда встанут краденые здания
@@ -90,7 +98,7 @@ def g_plosh():                                                                 #
     gorod_mal(ploshadka=False); g, k = plosh(); S1, S2 = g.scale.copy(), k.scale.copy(); a, b = slo('g_plosh', 'gor', .25), slo('g_plosh', 'kac', .5); x, y = CEN[0], CEN[1] + 4; PF = [Puffs(9, (.74, .56, .38), .6, 3), Puffs(9, (.74, .56, .38), .6, 6)]; PX = ((x + 4.6, y + 1), (x - 3.6, y + 1))
     def st(t):
         for o, c_, p, (px, py) in ((g, a, PF[0], PX[0]), (k, b, PF[1], PX[1])): q = min(max((t - c_ + .05) / .09, 0), 1); o.hide_render = q <= 0; o.location.z = .1 + 7 * (1 - q * q); p.at((px, py, .2), (t - c_ - .03) * 2.6, 1.5, 3.2)
-        u = ss(t, 0, .95); cam((x + lin(-6.5, 2.5, u), y - lin(15, 11.5, u), lin(1.5, 2.1, u)), (x + lin(-.2, .5, u), y + 6, lin(5.2, 4.6, u)), 20)
+        u = ss(t, 0, .95); cam((x + lin(-4.6, 1.6, u), y - lin(8.6, 7.6, u), lin(1.0, 1.5, u)), (x + lin(-.6, .7, u), y + 6, lin(4.6, 3.9, u)), 18)
     return st, .4
 # ---------- дорога по пустыне
 def kolonna(n, c, look, el=26, az=-60):                                       # трасса в песках: фуры, телеграфные столбы
