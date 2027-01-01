@@ -39,3 +39,9 @@ T = (40, 46, 70); d.rounded_rectangle([60, 130, 400, 570], 18, fill=(190, 198, 2
 for s, v, y in (('Имя', 'ВЫ', 160), ('Город', 'СВОЙ', 300), ('Номер', '000 001', 440)): d.text((440, y), s, font=F(38, 500), fill=(120, 120, 130)); d.text((440, y + 44), v, font=F(70, 800), fill=T)
 d.text((60, 640), 'Двери открыты', font=F(56, 700), fill=T); d.text((60, 1120), 'P<GOROD<<VY<<<<<<<<<<<<<<', font=F(50, 500), fill=T); d.text((60, 1180), '000001<7<BIRTAWIL<<<<<<60', font=F(50, 500), fill=T); q.save(f'{O}/pas_str.png')
 s = Image.new('RGBA', (600, 600), (0, 0, 0, 0)); d = ImageDraw.Draw(s); k = (190, 24, 30, 235); d.ellipse([20, 20, 580, 580], outline=k, width=22); d.ellipse([70, 70, 530, 530], outline=k, width=8); d.text((300, 300), 'ПРИНЯТ', font=F(112, 900), fill=k, anchor='mm'); d.text((300, 190), 'БИР-ТАВИЛЬ', font=F(54, 800), fill=k, anchor='mm'); d.text((300, 405), '2027', font=F(64, 800), fill=k, anchor='mm'); s.rotate(14, resample=Image.BICUBIC).save(f'{O}/shtamp.png')
+# левая страница паспорта: права гражданина
+q = Image.new('RGB', (W, H), (236, 228, 208)); d = ImageDraw.Draw(q)
+for i in range(70): d.line([(x, 18 * i + 26 * math.sin(x / 70 + i * .5)) for x in range(0, W + 20, 20)], fill=(214, 204, 176) if i % 2 else (206, 214, 206), width=3)
+d.text((W / 2, 150), 'ГРАЖДАНИН', font=F(92, 900), fill=T, anchor='mm'); d.text((W / 2, 245), 'ИМЕЕТ ПРАВО', font=F(92, 900), fill=T, anchor='mm')
+for i, s in enumerate(('жить в городе', 'выбирать,', 'что украсть', 'следующим')): d.text((110, 380 + i * 130 - (60 if i == 2 else 120 if i == 3 else 0) + (0 if i < 2 else 20 * i)), ('1. ' if i == 0 else '2. ' if i == 1 else '    ') + s, font=F(84, 700), fill=T)
+d.ellipse([W / 2 - 130, 880, W / 2 + 130, 1140], outline=(160, 130, 70), width=10); d.text((W / 2, 1010), 'СГ', font=F(130, 900), fill=(160, 130, 70), anchor='mm'); q.save(f'{O}/pas_lev.png')

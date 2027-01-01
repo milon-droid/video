@@ -50,7 +50,7 @@ def h_pik():                                                                   #
     return st, .25
 @shot
 def h_uhod():                                                                  # «сваливаю»: камера улетает вперёд над дюнами к горам
-    svet_pu(17, -112, .62); zemlya(dune=1., gr=17, flat=(26, 400)); kamni((TVC[0], TVC[1] + 34), 50, 200, 5, 1.2); tv_stena((*TVC, 0))
+    svet_pu(17, -112, .62); zemlya(dune=1., gr=17, flat=(26, 400)); kamni((TVC[0], TVC[1] + 34), 50, 200, 5, 1.2); tv_stena((*TVC, 0)); zhizn_((TVC[0], TVC[1] - 4), (TVC[0] + 8, TVC[1] + 190), 190, 210, 4, 7, 7, 26)
     H_ = lambda y: max(zz(TVC[0] - 7 * (y - TVC[1]) / 70, y + d) for d in (-10, 0, 10, 22))
     def st(t): u = ss(t, -.15, 1.1); y = TVC[1] - 7.5 + 150 * u; cam((TVC[0] + .2 - 14 * u, y, 2.7 + 9 * math.sin(min(u * 2.2, pi / 2)) + .6 * max(0, H_(y))), (TVC[0] + 30 * u, y + 120, lin(3, 2, u)), 22, roll=lin(.10, -.05, u))
     return st, .25
@@ -58,17 +58,17 @@ def dver_(x, y, z=0):                                                          #
     br = worn('dvk', (.50, .33, .17), rnd=.15); kr_ = worn('dvp', (.04, .16, .34), (.34, .24, .15), .50, 2.2); la = mt('lat', (.80, .55, .18), .22, 0, 1); b0 = set(sc.objects); [cu((s * .56, 0, 1.08), (.14, .20, 2.24), br) for s in (-1, 1)]; cu((0, 0, 2.24), (1.40, .24, .16), br); cu((0, 0, 2.345), (1.52, .30, .05), br); cu((0, 0, .03), (1.30, .34, .06), br); e = empt(set(sc.objects) - b0, 'KOR'); e.location = (x, y, z); b0 = set(sc.objects)
     cu((.49, 0, 1.10), (.98, .05, 2.08), kr_); [cu((.49, s * .028, zz), (.72, .02, hh), kr_) for s in (-1, 1) for zz, hh in ((.50, .62), (1.55, .86))]; [cu((xx, s * .042, zz), (.05, .02, hh), kr_) for s in (-1, 1) for xx in (.12, .86) for zz, hh in ((.50, .66), (1.55, .90))]; [ball((.90, s * .075, 1.04), .035, la) for s in (-1, 1)]; cu((.90, 0, 1.04), (.055, .07, .20), la); p = empt(set(sc.objects) - b0, 'STV'); p.location = (x - .49, y, z); return e, p
 @shot
-def h_dver():                                                                  # «двери открыты»: дверь открывается, камера проходит в пустыню
-    svet_pu(20, 62, .62); zemlya(dune=1.1); D = (-13, -30); kamni((D[0], D[1] + 20), 60, 420, 9, 1.0, ok=lambda x, y: abs(x - D[0]) > 1.6); e, p = dver_(*D); a = slo('h_dver', 'otk', .45)
-    def st(t): u = ss(t, a - .32, a + .22); p.rotation_euler = (0, 0, 1.95 * u); w = ss(t, 0, 1.25); cam((D[0] + lin(-1.3, .02, ss(t, 0, .8)), D[1] - 5.6 + 7.8 * max(0, t) ** 2.1, lin(1.25, 1.5, t)), (D[0] + lin(.1, 1.5, t), D[1] + lin(0, 60, ss(t, .3, 1.)), lin(1.25, 3.2, t)), 22)
+def h_dver():                                                                  # «двери открыты»: дверь посреди пустыни открывается, за ней — будущий город
+    svet_pu(26, -40, .8); zemlya(); gorod2(); [dom_(i, 88) for i in range(5)]; D = (CEN[0] - 120, CEN[1] - 560); zhizn_((D[0], D[1] - 6), (D[0], D[1] + 50), 80, 150, 0, 4.5, 6, 8); e, p = dver_(*D, zz(*D)); z0 = zz(*D); a = slo('h_dver', 'otk', .4)
+    def st(t): u = ss(t, a - .25, a + .25); p.rotation_euler = (0, 0, 1.95 * u); cam((D[0] + lin(-1.0, .05, ss(t, 0, .7)), D[1] - 4.6 + 7.2 * max(0, t) ** 2.3, z0 + lin(1.15, 1.7, t)), (D[0] + lin(0, .6, t), D[1] + lin(20, 120, t), z0 + lin(1.5, 4.5, t)), lin(22, 27, t))
     return st, .3
 # ---------- место
 MVY = float(os.environ.get('MVY', 2400))
 @shot
 def m_vadi():                                                                  # низкий пролёт над настоящим рельефом к чёрным холмам
-    svet_pu(20, -78, .62); zemlya((CEN[0] + 300, CEN[1] + 2500), zk=3.4, flat=(0, 1), dune=1.4, gr=12)
+    svet_pu(20, -78, .62); zemlya((CEN[0] + 300, CEN[1] + 2500), zk=3.4, flat=(0, 1), dune=1.4, gr=12); zhizn_((CEN[0] + 60, CEN[1] + MVY + 60), (CEN[0] + 170, CEN[1] + MVY + 900), 240, 420, 5, 9, 6, 34)
     def st(t):
-        u = ss(t, -.3, 1.2); x, y = CEN[0] + lin(40, 190, u), CEN[1] + lin(MVY, MVY + 420, u); cam((x, y, max(zz(x + a, y + b) for a in (-15, 0, 15) for b in (0, 30)) + lin(26, 52, u)), (x + lin(120, 190, u), y + 900, zz(x + 150, y + 900) + lin(6, 20, u)), 24, roll=lin(-.10, .07, u))
+        u = ss(t, -.3, 1.2); x, y = CEN[0] + lin(40, 190, u), CEN[1] + lin(MVY, MVY + 420, u); cam((x, y, max(zz(x + a, y + b) for a in (-15, 0, 15) for b in (0, 30)) + lin(11, 30, u)), (x + lin(120, 190, u), y + 900, zz(x + 150, y + 900) + lin(6, 20, u)), 24, roll=lin(-.10, .07, u))
     return st, .3
 KMS = EQ / 1000 * math.cos(math.radians(21.9)); K0 = merc(33.65, 21.87); ll = lambda lon, lat, z=0: ((merc(lon, lat)[0] - K0[0]) * KMS, -(merc(lon, lat)[1] - K0[1]) * KMS, z)
 def snimok(n, z0=0., h=None, ex=7., sat=.72, v=.80, m=400):                    # снимок местности листом или с рельефом, 1 единица = 1 км

@@ -10,17 +10,25 @@ def znak_bt(x, y, rz):
 znak = znak_bt
 def prop_(n, *a, **k): return prop(n, *a, **k)
 # ---------- город с нуля
+def zhizn_(c, look, n=150, far=260, ver=0, side=9., seed=4, der=14):           # сухие деревья, кусты, глыбы, верблюды вдоль пути камеры; середина свободна
+    R = RND(seed); a = math.atan2(look[1] - c[1], look[0] - c[0]); D_ = [lib_(f, LOD0) for f in ('quiver_tree_01', 'quiver_tree_02')]; K_ = lib_('namaqualand_boulder_05', LOD0) + lib_('namaqualand_boulder_02', LOD0); S_ = lib_('searsia_burchellii', LOD0)
+    def put(G, x, y, h, rz): o = link(bpy.data.objects.new('zh', R.choice(G))); q = np.array(o.bound_box); s = h / max(np.ptp(q[:, 2]), .01); o.scale = (s,) * 3; o.location = (x, y, zz(x, y) - q[:, 2].min() * s - .05 * h); o.rotation_euler = (0, 0, rz); return o
+    for i in range(n + der):
+        d = (18 if i < der else 6) + far * R.random() ** 1.7; u = R.choice((-1, 1)) * (side + R.random() * (10 + d * .55)); x, y = c[0] + d * math.cos(a) - u * math.sin(a), c[1] + d * math.sin(a) + u * math.cos(a); q = R.random()
+        put(R.choice(D_), x, y, R.uniform(3.2, 6.5), R.uniform(0, 6)) if i < der else put(K_, x, y, R.uniform(.5, 2.6), R.uniform(0, 6)) if q < .4 else put(S_, x, y, R.uniform(.6, 1.7), R.uniform(0, 6))
+    for i in range(ver): d, u = 24 + i * 5.5, 7 + 2.5 * math.sin(i * 2.1); x, y = c[0] + d * math.cos(a) - u * math.sin(a), c[1] + d * math.sin(a) + u * math.cos(a); glb1('verblud', x, y, 2.5 * R.uniform(.85, 1.1), a + R.uniform(-.4, .4), zz(x, y))
 def trava_(x, y, lx, ly, n=2600):                                              # живая трава на газонах у камеры: только там, где газон
     def ok(a, b): r, f = math.hypot(a - CEN[0], b - CEN[1] - 4), math.atan2(b - CEN[1] - 4, a - CEN[0]) % (pi / 3); return 17.3 < r < 41.7 and .11 < f < pi / 3 - .11
     trava(n, (x, y), (lx, ly), ok, .12, (.30, .62))
 @shot
 def g_kontur():                                                                # пустое место, над песком вспыхивают контуры будущих домов
     mir_(28, -150, 1.); kamni((CEN[0] - 20, CEN[1] - 110), 60, 260, 4, .8); p = prizrak('prd', (1, .62, .16), .14, 1.5); g = em('kol_', (1, .66, .16), 2.4); E = []
+    zhizn_((CEN[0] - 60, CEN[1] - 185), (CEN[0] - 10, CEN[1]), 90, 120, 0, 12); [fura(CEN[0] - 46 + i * 15, CEN[1] - 78, pi / 2 - .5, .1, 2, zhelezo()) for i in range(0)]; [glb1('ekskav', CEN[0] + x, CEN[1] + y, 5.2, r, .05) for x, y, r in ((-30, -92, .4), (14, -84, 2.2), (-4, -50, 1.2))]
     for i in range(5):
         b0 = set(sc.objects); cu((0, 0, 17), (50, 14, 34), p); [tube([(sx * 25, sy * 7, 0), (sx * 25, sy * 7, 34)], .14, g) for sx, sy in SGN]; [tube([(x * 25, y * 7, z) for x, y in (*SGN, SGN[0])], .14, g) for z in (.3, 11.3, 22.6, 34)]; e = empt(set(sc.objects) - b0, 'PRD'); e['a'] = math.radians(DUG[i][0]); e.rotation_euler = (0, 0, e['a'] - pi / 2); stav(e, 88); E.append(e)
     def st(t):
         for i, e in enumerate(E): q = ss(t, .08 + .11 * i, .30 + .11 * i); e.scale = (1, 1, max(q, .001)); [setattr(o, 'hide_render', q <= 0) for o in e.children]
-        u = ss(t); cam((CEN[0] - lin(74, 40, u), CEN[1] - lin(190, 165, u), lin(20, 40, u)), (CEN[0], CEN[1] + 30, lin(14, 12, u)), 23)
+        u = ss(t); cam((CEN[0] - lin(44, 26, u), CEN[1] - lin(132, 118, u), lin(5, 17, u)), (CEN[0], CEN[1] + 30, lin(15, 12, u)), 21)
     return st, .35
 def kmat(n, f, r=.5, al=False):
     m, T, b = _mat(n, r); i = T.nodes.new('ShaderNodeTexImage'); i.image = tex(f'{KAR}/{f}.png', True); T.links.new(i.outputs[0], b.inputs['Base Color']); al and T.links.new(i.outputs[1], b.inputs['Alpha']); return m
@@ -28,7 +36,7 @@ def list_(w, h, m, z=0, x0=0.): return mesh('ls', [(x0, -h / 2, z), (x0 + w, -h 
 @shot
 def g_pasport():                                                               # паспорт падает на ящик, раскрывается, штамп
     svet_pu(38, -125, .75); zemlya(dune=.4); X, Y = CEN[0], CEN[1] - 60; br = worn('brus2', (.24, .15, .085), rnd=.25); [cu((X, Y + (i - 2.5) * .125, .60), (1.1, .118, .03), br) for i in range(6)]; cu((X, Y, .29), (1.0, .68, .58), br); kamni((X, Y + 8), 12, 60, 3, .6, ok=lambda x, y: y > Y + 1.2); k = 3.2; w, h = .088 * k, .125 * k; ob = mt('obl', (.016, .030, .085), .55, 0, 0, .3, 260, .0006); bu = mt('bum', (.80, .75, .64), .8)
-    b0 = set(sc.objects); cu((w / 2, 0, .004), (w, h, .006), ob); cu((w / 2 - .002, 0, .012), (w * .965, h * .965, .012), bu); list_(w * .965, h * .965, kmat('pst', 'pas_str', .7), .0185); sh = list_(.17, .17, kmat('sht', 'shtamp', .6, True), .0192, .105); sh.location.y = -.115; e = empt(set(sc.objects) - b0, 'PAS'); b0 = set(sc.objects); cu((w / 2, 0, .003), (w, h, .006), ob); list_(w, h, kmat('pob', 'pas_obl', .42), .0064); cu((w / 2, 0, -.0008), (w * .965, h * .965, .001), bu); kr_ = empt(set(sc.objects) - b0, 'KRY'); kr_.parent = e; kr_.location = (0, 0, .0195); PF = Puffs(7, (.70, .55, .38), .4, 3); o_ = slo('g_pasport', 'der', .52)
+    b0 = set(sc.objects); cu((w / 2, 0, .004), (w, h, .006), ob); cu((w / 2 - .002, 0, .012), (w * .965, h * .965, .012), bu); list_(w * .965, h * .965, kmat('pst', 'pas_str', .7), .0185); sh = list_(.17, .17, kmat('sht', 'shtamp', .6, True), .0192, .105); sh.location.y = -.115; e = empt(set(sc.objects) - b0, 'PAS'); b0 = set(sc.objects); cu((w / 2, 0, .003), (w, h, .006), ob); list_(w, h, kmat('pob', 'pas_obl', .42), .0064); l_ = list_(w * .965, h * .965, kmat('pls', 'pas_lev', .7), 0.); l_.rotation_euler = (0, pi, 0); l_.location = (w * .98, 0, -.0012); kr_ = empt(set(sc.objects) - b0, 'KRY'); kr_.parent = e; kr_.location = (0, 0, .0195); PF = Puffs(7, (.70, .55, .38), .4, 3); o_ = slo('g_pasport', 'der', .52)
     b0 = set(sc.objects); cu((0, 0, .045), (.17, .17, .03), worn('shd', (.30, .17, .08), rnd=.1)); tube([(0, 0, .05), (0, 0, .15)], .022, worn('shd', (.30, .17, .08), rnd=.1)); ball((0, 0, .17), .042, mt('shk', (.45, .04, .03), .35)); S = empt(set(sc.objects) - b0, 'SHT')
     def st(t):
         u = min(t / .16, 1); z = .616 + .9 * (1 - u * u) + .03 * abs(math.sin(min(max(t - .16, 0) / .08, 1) * pi)); e.location = (X - w / 2 + .11 * ss(t, o_, o_ + .2), Y, z); e.rotation_euler = (.5 * (1 - u), -.4 * (1 - u), .10 + .5 * (1 - u)); q = ss(t, o_ - .06, o_ + .16); kr_.rotation_euler = (0, -q * 3.02, 0); kr_.location.z = .0195 - .012 * q
@@ -37,7 +45,7 @@ def g_pasport():                                                               #
     return st, .25
 @shot
 def g_bur():                                                                   # буровая: из-под бура летит песок
-    mir_(30, -140, .8); X, Y = CEN[0], CEN[1] - 30; kamni((X, Y + 10), 40, 220, 6, .8, ok=lambda x, y: math.hypot(x - X, y - Y) > 9); glb1('burovaya', X, Y, 21, BRZ); PF = [Puffs(11, (.74, .56, .38), .75, s) for s in (2, 5, 8)]; R = RND(4); pe = mt('pes', (.62, .43, .25), .95, 0, 0, .5, 30, .01); K = [(ball((0, 0, 0), R.uniform(.05, .17), pe), R.uniform(0, 6.3), R.uniform(1.6, 4.6), R.uniform(4, 9), R.random()) for _ in range(70)]; bx, by = X + BDX, Y + BDY; q = ball((bx, by, -.3), (2.6, 2.6, 1.3), pe)
+    mir_(30, -140, .8); X, Y = CEN[0], CEN[1] - 30; kamni((X, Y + 10), 40, 220, 6, .8, ok=lambda x, y: math.hypot(x - X, y - Y) > 9); glb1('burovaya', X, Y, 21, BRZ); zhizn_((X - 14, Y - 26), (X, Y + 20), 70, 110, 3, 13, 9); tr_ = mt('truba', (.45, .46, .47), .5, 0, .5); [tube([(X + 9 + (i % 4) * .7, Y - 4, .4 + (i // 4) * .62), (X + 9 + (i % 4) * .7, Y + 6, .4 + (i // 4) * .62)], .3, tr_) for i in range(10)]; glb1('ekskav', X - 15, Y + 12, 5, 2.4, .05); PF = [Puffs(11, (.74, .56, .38), .75, s) for s in (2, 5, 8)]; R = RND(4); pe = mt('pes', (.62, .43, .25), .95, 0, 0, .5, 30, .01); K = [(ball((0, 0, 0), R.uniform(.05, .17), pe), R.uniform(0, 6.3), R.uniform(1.6, 4.6), R.uniform(4, 9), R.random()) for _ in range(70)]; bx, by = X + BDX, Y + BDY; q = ball((bx, by, -.3), (2.6, 2.6, 1.3), pe)
     def st(t):
         for o, a, v, vz, f in K: T_ = ((t * 2.6 / 1.3 + f) % 1) * 1.3; o.location = (bx + v * T_ * math.cos(a), by + v * T_ * math.sin(a), .2 + vz * T_ - 4.9 * T_ * T_); o.hide_render = o.location.z < 0
         [p.at((bx, by, .2), (t * 1.7 + i / 3) % 1, 2.6, 3.4) for i, p in enumerate(PF)]; j = .03 * math.sin(t * 90); u = ss(t); cam((X + lin(-15, -9, u) + j, Y - lin(23, 19, u), lin(1.5, 2.6, u) + j), (X + lin(1, .5, u), Y, lin(8.5, 6.6, u)), 20, roll=.02)
@@ -58,11 +66,17 @@ def g_zhk():                                                                   #
     K = [bolshoy_kran(CEN[0] + x, CEN[1] + y, 74, r) for x, y, r in ((-128, 60, .3), (118, 84, 2.4), (-6, 132, 1.2))]; KR = [k.rotation_euler.z for k in K]; PF = [Puffs(12, (.74, .56, .38), .7, i) for i in range(5)]
     for x, y, r in ((-34, -46, .5), (30, -38, 2.), (4, -70, 1.1)): glb1('ekskav', CEN[0] + x, CEN[1] + y, 5.5, r, .05)
     R = RND(5); pl = mt('plita', (.52, .49, .44), .9, 0, 0, .4, 2, .02); ki = mt('kirp', (.42, .17, .09), .9, 0, 0, .5, 6, .02)
-    for i in range(90): x, y = CEN[0] + R.uniform(-80, 80), CEN[1] + R.uniform(-118, 34); q = R.random(); [cu((x, y, .2 + j * .32), (6, 2.4, .26), pl, rz=i) for j in range(R.randint(2, 6))] if q < .6 else cu((x, y, .7), (2.6, 2.6, 1.3), ki, rz=i)
+    for i in range(5):
+        for j in range(3):
+            x, y = CEN[0] - 62 + i * 31 + R.uniform(-2, 2), CEN[1] - 40 + j * 26; q = (i * 2 + j) % 3
+            if q == 0: [cu((x + u * 4.2, y, .2 + v * .34), (3.6, 7, .28), pl) for u in (0, 1) for v in range(5 - u)]
+            elif q == 1: [cu((x + u * 2., y + w * 2., .65 + v * 1.25), (1.7, 1.7, 1.1), ki) for u in range(3) for w in range(2) for v in range(1 + (u + w) % 2)]
+            else: [tube([(x + u * .9, y - 5, .45), (x + u * .9, y + 5, .45)], .4, mt('truba', (.45, .46, .47), .5, 0, .5)) for u in range(5)]
+    ze = mt('zabor', (.10, .36, .58), .5); [cu((CEN[0] + 74 * math.cos(u), CEN[1] - 14 + 64 * math.sin(u), 1.1), (4.5, .08, 2.2), ze, rz=u + pi / 2) for u in np.linspace(3.4, 6.0, 42)]
     def st(t):
         g = ss(t, .0, .62); [setattr(o, 'scale', (1, 1, max(g, .004))) for o in H]; [setattr(o, 'hide_render', t < .5) for o in TR_]
         for i, e in enumerate(D): q = min(max((t - .16 - .11 * i) / .22, 0), 1); e.location.z = -34 * (1 - q * q * (3 - 2 * q)); PF[i].at((e.location.x, e.location.y, 0), (t - .16 - .11 * i) * 2.2, 15, 18)
-        [setattr(k, 'rotation_euler', (0, 0, r + .8 * math.sin(t * 3 + i))) for i, (k, r) in enumerate(zip(K, KR))]; u = ss(t); cam((CEN[0] - lin(88, 24, u), CEN[1] - lin(138, 158, u), lin(13, 46, u)), (CEN[0], CEN[1] + 46, lin(21, 15, u)), 22)
+        [setattr(k, 'rotation_euler', (0, 0, r + .8 * math.sin(t * 3 + i))) for i, (k, r) in enumerate(zip(K, KR))]; u = ss(t); cam((CEN[0] - lin(60, 16, u), CEN[1] - lin(84, 112, u), lin(7, 34, u)), (CEN[0], CEN[1] + 46, lin(21, 15, u)), 22)
     return st, .4
 @shot
 def g_park():                                                                  # двор: газоны и пальмы выскакивают из земли, камера у земли
@@ -132,6 +146,9 @@ def glb(n, x, y, h, rz=0, *a, z=0, **k):
     with bpy.data.libraries.load(f'{B}/ph/tea_set_01/tea_set_01_1k.blend') as (q, t): t.objects = ['tea_set_01_saucer_circular_04', 'tea_set_01_cup_small_01']
     for o, dz in zip(t.objects, (0, .008)): link(o); o.location = (x, y, z + dz); o.rotation_euler = (0, 0, rz); o.scale = (.8,) * 3
     c = t.objects[1]; c.name = 'cup2'; ko = mt('kofe', (.05, .022, .010), .12); bpy.ops.mesh.primitive_circle_add(vertices=48, radius=.034, fill_type='NGON', location=(x, y, z + .047)); bpy.context.object.data.materials.append(ko); return c
+_bk = bolshoy_kran
+def bolshoy_kran(*a, **k):                                                     # кран жёлтый, как в v7
+    e = _bk(*a, **k); m = bpy.data.materials.get('krzh') or dal(mt('krzh', (.72, .36, .03), .5, 0, .2)); [(o.data.materials.clear(), o.data.materials.append(m)) for o in e.children_recursive if o.type == 'MESH']; return e
 # ---------- место для башни
 @shot
 def a_dvor():                                                                  # во двор опускается призрак башни
@@ -140,7 +157,7 @@ def a_dvor():                                                                  #
     return st, .4
 @shot
 def a_rasshir():                                                               # дома разъезжаются, двор становится больше
-    mir_(34, -140); D = [dom_(i, 88) for i in range(5)]; doroga(); krug(CEN[0], CEN[1] + 4, .01, 46, plitka(), .05); b = Bsh(prizrak('prz', (1, .62, .16), .16, 1.4), ck=False); b.vid(114, net=(2, 3, 'e2')); kont = kontur(); PF = [Puffs(12, (.74, .56, .38), .7, i) for i in range(5)]; a = slo('a_rasshir', 'ras', .45)
+    mir_(34, -140); D = [dom_(i, 88) for i in range(5)]; doroga(); krug(CEN[0], CEN[1], .01, 181, dal(plitka_g(), a=300, b=9000, k=.8), .034); sady(163, 179, 5, 16); b = Bsh(prizrak('prz', (1, .62, .16), .16, 1.4), ck=False); b.vid(114, net=(2, 3, 'e2')); kont = kontur(); PF = [Puffs(12, (.74, .56, .38), .7, i) for i in range(5)]; a = slo('a_rasshir', 'ras', .45)
     def st(t):
         for i, e in enumerate(D): q = ss(t, a - .28 + .03 * i, a + .28 + .03 * i); stav(e, lin(88, RD[0], q)); e.location.z = .5 * math.sin(t * 60 + i) * (0 < q < 1); PF[i].at((e.location.x - 14 * math.cos(e['a']), e.location.y - 14 * math.sin(e['a']), 0), (t - a + .2) * 1.5, 13, 20)
         u = ss(t); cam((CEN[0] + lin(-40, 20, u), CEN[1] - lin(210, 260, u), lin(120, 175, u)), (CEN[0], CEN[1] + 26, lin(10, 14, u)), 22)
@@ -160,23 +177,19 @@ def burya_(y, h, k=1., start=0, gain=.9): return storm(y, h, gain, 0, None, k, s
 @shot
 def v_idet():                                                                  # стена песка накатывает из-за гор на город
     almata(el=20, az=-150); b = Bsh(zhelezo()); S = burya_(2600, 900, 1., 0, .85); S2 = burya_(2300, 620, .9, 9, .8)
-    def st(t): u = ss(t, -.1, 1.15); S.set(lin(2500, 560, u), lin(820, 760, u), CEN[0]); S2.set(lin(2100, 330, u), lin(460, 470, u), CEN[0] + 200); cam((CEN[0] - lin(160, 120, u), CEN[1] - lin(560, 520, u), lin(50, 34, u)), (CEN[0], CEN[1] + 30, lin(150, 165, u)), 20)
+    def st(t): u = ss(t, -.1, 1.15); S.set(lin(2500, 560, u), lin(820, 760, u), CEN[0]); S2.set(lin(2100, 330, u), lin(460, 470, u), CEN[0] + 200); cam((CEN[0] - lin(150, 110, u), CEN[1] - lin(440, 400, u), lin(74, 58, u)), (CEN[0], CEN[1] + 30, lin(150, 165, u)), 20)
     return st, .25
 def pyl_svet(): sky('kloofendal_43d_clear_puresky', .34, 75, 1.2, (1.25, .86, .55)); [bpy.data.objects.remove(o) for o in list(sc.objects) if o.type == 'LIGHT']; sun(-150, 28, 2.1, (1, .66, .38), .25)
 @shot
 def v_okna():                                                                  # дом вблизи: жалюзи на всех окнах падают вниз
     pyl_svet(); zemlya(); D = [dom_(2, 88)]; burya_(CEN[1] + 190, 210, 1., 4, .62).set(CEN[1] + 190, 230, CEN[0]); F2 = burya_(CEN[1] + 30, 70, .5, 13, .6); rm = mt('rol', (.52, .50, .46), .5, 0, .3); W_ = []
-    for n, me in _DOM['src']:
-        if not n.startswith('Windows_Glass'): continue
-        for p in me.polygons:
-            if p.normal.y < -.9: P = np.array([me.vertices[v].co for v in p.vertices]); W_.append((P.min(0), P.max(0)))
+    o5 = D[0].children[0]; me = o5.data; gl = {i for i, m in enumerate(me.materials) if m and m.name.startswith('steklo_')}
+    for p in me.polygons:
+        if p.material_index in gl and p.normal.y < -.9 and p.area > 1.: P = np.array([me.vertices[v].co for v in p.vertices]); W_.append((P.min(0), P.max(0)))
     R = RND(2); Z_ = []
-    for e in range(3):
-        for s in (-1, 1):
-            for lo, hi in W_:
-                if hi[0] - lo[0] < .3: continue
-                o = link(bpy.data.objects.new('ro', cube(rm))); o.parent = D[0]; Z_.append((o, (lo[0] + hi[0]) / 2 + s * 10, lo[1] - 5 - .10, hi[2] + 10 * e, hi[0] - lo[0] + .1, hi[2] - lo[2] + .05, R.uniform(.05, .55)))
-    print('НЕТ окон', len(Z_))
+    for lo, hi in W_:
+        o = link(bpy.data.objects.new('ro', cube(rm))); o.parent = D[0]; Z_.append((o, (lo[0] + hi[0]) / 2, lo[1] - .12, hi[2] + .05, hi[0] - lo[0] + .1, hi[2] - lo[2] + .08, R.uniform(.05, .55)))
+    print('ОКОН', len(Z_))
     def st(t):
         for o, x, y, z1, w, h, a in Z_: q = max(ss(t, a, a + .22), .02); o.location = (x, y, z1 - h * q / 2); o.scale = (w, .06, h * q)
         F2.set(CEN[1] + 26, 75, CEN[0] + lin(-60, 60, t)); j = .05 * math.sin(t * 40); cam((CEN[0] - lin(13, 6, t) + j, CEN[1] + lin(40, 46, t), lin(7, 9, t) + j), (CEN[0] + lin(0, 3, t), CEN[1] + 88, lin(17, 18.5, t)), 21, roll=.02 * math.sin(t * 13))
@@ -209,7 +222,7 @@ def chemodan(x, y, rz):
     k = mt('chem', (.55, .07, .05), .45); r = mt('chr', (.08, .08, .09), .4, 0, .5); b0 = set(sc.objects); box((0, 0, .36), (.42, .24, .56), k, 0, .05); [cu((s * .12, 0, .78), (.018, .018, .30), r) for s in (-1, 1)]; cu((0, 0, .93), (.27, .03, .035), r); [ball((s * .15, d * .08, .04), .04, r) for s in (-1, 1) for d in (-1, 1)]; [cu((0, -.122, z), (.34, .008, .012), r) for z in (.24, .36, .48)]; e = empt(set(sc.objects) - b0, 'CH'); e.location = (x, y, .06); e.rotation_euler = (0, 0, rz); return e
 @shot
 def c_zhitel():                                                                # первый житель: маленькая фигурка со спины, чемодан, огромная башня
-    almata(el=30, az=-150); Bsh(zhelezo()); x, y = CEN[0] + 4, CEN[1] - 108; mesh('dr', [(x - 4, y - 60, .07), (x + 4, y - 60, .07), (x + 4, y + 40, .07), (x - 4, y + 40, .07)], [(0, 1, 2, 3)], plitka(), False); m = zhitel(x, y, MRZ); c_ = chemodan(x + .62, y - .1, .1)
+    almata(el=30, az=-150); Bsh(zhelezo()); x, y = CEN[0] - .3, CEN[1] - 122; mesh('dr', [(x - 4, y - 60, .07), (x + 4, y - 60, .07), (x + 4, y + 40, .07), (x - 4, y + 40, .07)], [(0, 1, 2, 3)], plitka(), False); m = zhitel(x, y, MRZ); c_ = chemodan(x + .62, y - .1, .1)
     def st(t): d = 2.2 * t; m.location = (x, y + d, .06 + .035 * abs(math.sin(t * 15))); m.rotation_euler = (0, .03 * math.sin(t * 15), MRZ); c_.location = (x + .62, y - .1 + d, .06); u = ss(t); cam((x - lin(1.6, .9, u), y - lin(4.4, 6.6, u) + d, lin(.55, .9, u)), (x + lin(.2, .1, u), y + 16, lin(2.9, 7.6, u)), 20)
     return st, .4
 MRZ = pi
@@ -234,3 +247,9 @@ def o_vecher_():                                                               #
     def st(t): u = ss(t, -.1, 1.1); a = lin(-2.15, -1.25, u); r = lin(470, 520, u); cam((CEN[0] + r * math.cos(a), CEN[1] + r * math.sin(a), lin(45, 120, u)), (CEN[0], CEN[1], lin(138, 142, u)), 21)
     return st, .5
 SH['o_vecher'] = o_vecher_
+
+def o_stoit_():                                                                # «башня стоит»: взлёт с бульвара над крышами
+    almata(el=30, az=-140); Bsh(zhelezo())
+    def st(t): u = ss(t, -.1, 1.05); cam((CEN[0] - lin(1, 34, u), CEN[1] - lin(352, 392, u), lin(3.2, 74, u)), (CEN[0], CEN[1], lin(128, 142, u)), lin(20, 21, u))
+    return st, .4
+SH['o_stoit'] = o_stoit_

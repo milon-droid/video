@@ -1,0 +1,2 @@
+// Журнал появлений окон и слов → sobytia.json (для audio.py): node sobytia.js
+const { open } = require('./kino.js'); (async () => { const [b, p, go] = await open({ st: 1 }); await go(1); const r = await p.evaluate(() => { c.drawImage = () => 0; for (let t = .02; t < TL.dur; t += .1) { NOW = t; STILI[1].slova(t); STILI[1].okna(t) } return Object.values(EVT) }); r.sort((a, b) => a[1] - b[1]); require('fs').writeFileSync(__dirname + '/sobytia.json', JSON.stringify(r)); console.log(r.length, JSON.stringify(r)); await b.close() })();
