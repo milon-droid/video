@@ -3,8 +3,8 @@
 import json, os, sys, numpy as np
 from PIL import Image, ImageFilter
 H = os.path.dirname(os.path.abspath(__file__)); S = json.load(open(H + '/timeline.json'))['shot']; R = sys.argv[1]; K = list(S); P = lambda i: f'{R}/f/{i:05d}.jpg'
-OBL = {'n_vozd': 22}                                                    # после этого плана летим сквозь облако
-REZ = {'n_tryas', 'n_kafe'}                                             # тут стык нужен резкий (один и тот же план продолжается / удар)
+OBL = {'d_pust': 20}                                                    # после этого плана летим сквозь облако
+REZ = {'g_plosh', 'h_tv1', 'h_tv2', 'h_tv3'}                                             # тут стык нужен резкий (один и тот же план продолжается / удар)
 def zum(im, z):
     w, h = im.size; a, b = w / z, h / z; return im.resize((w, h), Image.BICUBIC, ((w - a) / 2, (h - b) / 2, (w + a) / 2, (h + b) / 2))
 def oblako(w, h, seed=7):                                               # клубы: шум нескольких размеров

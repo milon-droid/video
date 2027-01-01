@@ -23,8 +23,8 @@ def bed(id_, a, b, lev, fa=.4, fb=.5, sp=1.):       # фон с повтором
     while len(y) < L: k = min(SR // 2, len(x) // 3); r = np.linspace(0, 1, k)[:, None]; y = np.concatenate([y[:-k], y[-k:] * (1 - r) + x[:k] * r, x[k:]])
     y = fade(y[:L].copy(), fa, fb); put(fx, y * (lev / lufs(x)), a)
 for k, (a, b) in V.items() if False else [(k, v) for k, v in V.items() if isinstance(v, list)]: x = load(f'{P}/assets/vo/ru/{k}.wav'); put(vo, fade(x, .012, .03) * (.17 / lufs(x)), a)
-s0, s1 = (lambda k: S[k][0]), (lambda k: S[k][1]); at = lambda k, q: s0(k) + (s1(k) - s0(k)) * q; w = T['w']; R = np.random.RandomState(4)
-v0_ = V['v1'][0]
+s0, s1 = (lambda k: S[k][0]), (lambda k: S[k][1]); at = lambda k, q: s0(k) + (s1(k) - s0(k)) * q; w = dict(T['w']); R = np.random.RandomState(4)
+def sl(i, k): return next(a for p in T['caps'] for x, a in p['w'] if V[i][0] - .02 <= a <= V[i][1] and x.lower().startswith(k.lower()))
 from scipy.signal import butter, sosfilt
 def ham(t, g=.08, sp=1.): sfx('impact-medium-firm', t, g, sp=sp * (1.15 + .12 * R.rand())); sfx('impact-light-firm', t, g * .7, sp=1.3 * sp)
 def stamp(t): sfx('impact-heavy-firm', t + .05, .10, sp=.9); sfx('mechanical-shutter-heavy', t + .05, .05)
@@ -32,48 +32,51 @@ P1 = lambda t, g=.05: sfx('pop-medium-in', t, g)
 WH = lambda t, g=.05: sfx('whoosh-fast-soft', t, g)
 def shum(a, b, f0, f1, g, fa=.1, fb=.2):                              # свой шум: песок, ветер, гул
     n = int((b - a) * SR); x = sosfilt(butter(2, (f0, f1), 'band', fs=SR, output='sos'), R.randn(n)); x = x / max(np.percentile(np.abs(x), 90), 1e-6); put(fx, fade((x * g)[:, None].repeat(2, 1).astype('f4'), fa, fb), a)
-# места: Париж — птицы и город, степь — ветер и моторы, Алматы — улица, верх — ветер
-PAR, ALM, TRK, WND = 'oc-AMBUrbn_CityEuroDaytime_LOOP_01', 'bsb-city-center', 'oc-VEHCar_CarEngineSlow_LOOP_01', 'bsb-wind-strong-outside'
-bed(ALM, 0, D, .020, .05, 1.2); shum(0, D, 160, 1100, .0085, .05, 1.2)                      # непрерывный воздух под всем роликом: в паузах нет дыр
-bed(PAR, 0, s1('n_vverh'), .016, .02, .1); bed(TRK, s0('n_kol') - .05, s1('n_kol') + .05, .045, .05, .1); bed(ALM, s0('n_almat'), s1('n_almat'), .014, .1, .1); bed(PAR, s0('n_zhel'), s1('n_vzryv'), .012, .1, .1); bed(TRK, s0('n_365'), s1('n_365'), .035, .05, .15); bed(PAR, s0('n_instr'), s1('n_instr'), .014, .1, .3); bed(PAR, s0('s_nomer'), s1('s_kran'), .011); bed(TRK, s0('n_tabun'), s1('n_vozd'), .035, .05, .2); bed(WND, s0('n_tabun'), s1('n_vozd'), .016, .05, .2)
-bed(ALM, s0('a_mesto'), s1('p_perekos'), .013, .2, .2); bed(TRK, s0('n_prosp'), s1('n_prosp'), .022, .1, .2); bed(ALM, s0('p_pesok'), s1('g_yarus'), .010); bed(ALM, s0('v_kach'), s1('o_stoit'), .012); bed(WND, s0('i_verh'), s1('n_dve'), .030, .2, .3); bed(ALM, s0('i_plosh'), s1('c_kopia'), .013); bed(TRK, s0('n_stoyat'), s1('n_stoyat'), .018, .1, .2); bed(PAR, s0('n_yurta'), s1('n_yurta'), .016); bed(ALM, s0('o_vecher'), s1('o_vecher'), .012, .2, .8)
-# окна и слова: журнал интерфейса. Окно — мягкий щелчок с воздухом, слово — низкий тёплый удар, метка — тик, сообщение — телефон
+PAR, ALM, TRK, WND, STA, FLG = 'oc-AMBUrbn_CityEuroDaytime_LOOP_01', 'bsb-city-center', 'oc-VEHCar_CarEngineSlow_LOOP_01', 'bsb-wind-strong-outside', 'bsb-tv-zapping', 'oc-CLOTHFlp_FlagFlapping_LOOP_01'
+# пик вместо мата: голос под ним вырезан
+i0, i1 = int((w['pik0'] - .02) * SR), int((w['pik1'] - .01) * SR); n_ = i1 - i0; e_ = np.ones(n_ + 1440); e_[:720] = np.linspace(1, 0, 720); e_[720:-720] = 0; e_[-720:] = np.linspace(0, 1, 720); vo[i0 - 720:i0 - 720 + len(e_)] *= e_[:, None].astype('f4')
+pk = (np.sin(2 * np.pi * 1000 * np.arange(n_) / SR) * .11).astype('f4')[:, None].repeat(2, 1); pk = fade(pk, .006, .006)
+shum(0, D, 160, 1100, .0085, .05, 1.2)                                         # непрерывный воздух: в паузах нет дыр
+bed(STA, 0, s1('h_tv3'), .030, .02, .1); bed(WND, s0('h_pik'), s1('m_vadi'), .016, .1, .3); bed(WND, s0('m_karta'), s1('m_more'), .009); bed(WND, s0('m_flag'), s1('g_pasport'), .014); bed(FLG, s0('m_flag'), s1('m_flag'), .020, .2, .3)
+bed(TRK, s0('g_bur'), s1('g_kolodec'), .045, .05, .2, .8); bed(ALM, s0('g_zhk'), s1('g_plosh'), .013); bed(PAR, s0('n_kafe'), s1('n_vverh'), .016, .05, .1); bed(ALM, s0('a_dvor'), s1('a_dvor'), .012); bed(PAR, s0('n_zhel'), s1('n_vzryv'), .012, .1, .1); bed(TRK, s0('n_365'), s1('n_365'), .035, .05, .15); bed(PAR, s0('n_instr'), s1('n_instr'), .014, .1, .3); bed(PAR, s0('s_nomer'), s1('s_kran'), .011); bed(TRK, s0('n_tabun'), s1('d_pust'), .035, .05, .2)
+bed(ALM, s0('a_mesto'), s1('p_perekos'), .012, .2, .2); bed(ALM, s0('p_pesok'), s1('g_yarus'), .010); bed(WND, s0('v_idet'), s1('v_skvoz'), .060, .6, .5); shum(s0('v_idet'), s1('v_skvoz'), 300, 2600, .022, 1.2, .5); bed(ALM, s0('o_stoit'), s1('o_stoit'), .012); bed(WND, s0('o_verh'), s1('i_lin'), .024, .2, .3); bed(ALM, s0('c_zhitel'), s1('c_vopros'), .012); bed(TRK, s0('c_fury'), s1('c_fury'), .030, .1, .2); bed(ALM, s0('c_kacheli'), s1('c_kacheli'), .012); bed(PAR, s0('c_parizh'), s1('c_parizh'), .016); bed(ALM, s0('o_vecher'), s1('o_vecher'), .012, .2, .8)
+# окна и слова: журнал интерфейса; ближе 0,45 с друг к другу не звучат
 J = json.load(open(H + '/sobytia.json')); last = -9
 for k, t in J:
-    if k == 'slovo': sfx('boom-hit-soft', t + .02, .075, .8); WH(t - .06, .035)
-    elif k == 'okno': (P1(t + .05, .055), t - last > .35 and WH(t - .03, .03))
-    elif k == 'metka': sfx('data-tick', t + .03, .045); P1(t + .06, .028)
-    elif k == 'uved': sfx('notification-message-in-clear', t + .04, .055)
+    if t - last < .45 and k != 'slovo': continue
+    if k == 'slovo': sfx('boom-hit-soft', t + .02, .070, .8)
+    elif k == 'okno': P1(t + .05, .050)
+    elif k == 'metka': sfx('data-tick', t + .03, .042)
+    elif k == 'uved': sfx('notification-message-in-clear', t + .04, .050)
     last = t
-# хук: заклёпки щёлкают, башня уходит в воздух, фуры мимо, части падают с неба
-sfx('mechanical-ratchet-heavy', .28, .06, .8); [sfx('impact-light-firm', at('n_kafe', .30 + .075 * i), .055, sp=1.8 - .08 * i) for i in range(9)]; sfx('cinematic-metal-big', at('n_kafe', .34), .10, 1.4); sfx('whoosh-slow-hard', at('n_kafe', .5), .08); sfx('whoosh-slow-hard', s0('n_vverh'), .07)
-sfx('oc-SWSH_Swoosh_OS_02', s0('n_kol') + .12, .08); sfx('oc-SWSH_Swoosh_OS_03', s0('n_kol') + .58, .07); [ham(at('n_almat', .05 + .065 * i), .045, .85 + .05 * i) for i in range(13)]; sfx('cinematic-metal-big', at('n_almat', .92), .08, 1.2)
-# архив: затвор старой камеры, лист бумаги, тихий треск плёнки
+# хук: каждая новость — щелчок канала, пик, экраны гаснут, дверь
+[sfx('digital-static', s0(k), .070, .35) for k in ('h_tv1', 'h_tv2', 'h_tv3')]; sfx('cinematic-slam-big', s0('h_tv1') + .02, .06, 1.0); sfx('digital-corrupt', s0('h_pik') + .02, .05); put(fx, pk, w['pik0'] - .02, 1.9); sfx('oc-DOORWood_FrontDoorOpen_OS_01', w['otk'] - .28, .10)
+# место: линии на карте, кусок вынимают, флаг в камни
+[sfx('mechanical-ratchet-light', w[k] - .05, .045, .5) for k in ('g99', 'g02')]; sfx('impact-heavy-firm', w['raz'], .07); [sfx('impact-medium-firm', t, .07) for t in (sl('m4', 'Египет') + .3, w['nem'])]; sfx('props-splash', w['pot'] + .1, .06); sfx('impact-heavy-firm', s0('m_flag') + .35, .07, sp=1.2)
+# город: печать, бур, вода, дома растут
+stamp(sl('b1', 'гражданин') - .05); sfx('bass-rumble-long', s0('g_bur'), .07, s1('g_bur') - s0('g_bur')); sfx('oc-CHAINMvmt_ChainsCreepy_OS_01', s0('g_bur') + .2, .035, 1.6); sfx('props-splash', sl('b2', 'колодец') + .25, .10, sp=.75); [sfx('impact-heavy-firm', at('g_zhk', .08 + .17 * i), .065, sp=.85 + .05 * i) for i in range(5)]; [P1(at('g_park', .15 + .25 * i), .035) for i in range(3)]
+[sfx('impact-light-firm', w[k] + .05, .06, sp=1.2) for k in ('gor', 'kac')]; sfx('notification-error-clear', w['sto'], .05); sfx('cinematic-slam-big', w['sto'] + .02, .08, 1.0)
+# кража
+sfx('mechanical-ratchet-heavy', s0('n_kafe') + .05, .06, .6); [sfx('impact-light-firm', at('n_kafe', .30 + .09 * i), .050, sp=1.8 - .1 * i) for i in range(6)]; sfx('cinematic-metal-big', at('n_kafe', .34), .10, 1.4)
 for k in S:
-    if k[:2] == 'f_': sfx('mechanical-shutter-heavy', s0(k) + .02, .085); sfx('props-page-turn', s0(k) + .14, .04); shum(s0(k), s1(k), 900, 5200, .0045, .05, .1)
-sfx('mechanical-ratchet-heavy', at('f_rab', .3), .05, .5); [ham(at('f_rab', .25 + .22 * i), .06) for i in range(3)]
-# дано
-sfx('cinematic-metal-big', w['zhe'], .08, 1.3); sfx('oc-CHAINMvmt_ChainsCreepy_OS_01', s0('n_zhel') + .2, .035, 1.8); [sfx('data-tick', w['zhe'] + .05 * i, .030) for i in range(13)]; [sfx('impact-light-firm', w['det'] + .09 * i, .040, sp=1.5 + .05 * i) for i in range(9)]; sfx('whoosh-slow-soft', s0('n_vzryv'), .06); sfx('oc-SWSH_Swoosh_OS_04', s0('n_365') + .05, .06); sfx('props-page-turn', w['ins'], .07); sfx('bsb-bird-wings-flight' if 'bsb-bird-wings-flight' in PATH else 'swipe-fast-soft', w['fra'] + .5, .03, .8)
+    if k[:2] == 'f_': sfx('mechanical-shutter-heavy', s0(k) + .02, .080); shum(s0(k), s1(k), 900, 5200, .0045, .05, .1)
+[ham(at('f_rab', .25 + .22 * i), .06) for i in range(3)]; sfx('cinematic-metal-big', sl('d1', 'Железа'), .08, 1.3); [sfx('impact-light-firm', sl('d1', 'Деталей') + .12 * i, .040, sp=1.5 + .05 * i) for i in range(6)]; sfx('props-page-turn', sl('d1', 'Инструкция'), .07)
 # устройство
-WH(s0('k_nogi'), .06); [sfx('impact-heavy-firm', w['nog'] + .16 * i, .07) for i in range(4)]; sfx('whoosh-slow-soft', s0('k_poyas'), .05); sfx('cinematic-metal-big', at('k_poyas', .32), .10, 1.2); sfx('mechanical-ratchet-heavy', w['sty'], .06, .8); sfx('whoosh-slow-soft', s0('k_arka'), .05); sfx('oc-TOONBoing_BounceCartoony_OS_01', w['slo'], .05); sfx('notification-error-clear', w['slo'] + .3, .035); sfx('impact-heavy-hard', w['tre'] + .5, .08); sfx('notification-success-clear', w['tre'] + .85, .035)
+[sfx('impact-heavy-firm', sl('k1', 'Ноги') + .16 * i, .07) for i in range(4)]; sfx('cinematic-metal-big', at('k_poyas', .32), .10, 1.2); sfx('mechanical-ratchet-heavy', sl('k2', 'стягивает'), .06, .8); Q = sl('k4', 'сложится'); Z = sl('k4', 'Треугольник'); sfx('oc-TOONBoing_BounceCartoony_OS_01', Q, .05); sfx('notification-error-clear', Q + .3, .035); sfx('impact-heavy-hard', Z + .5, .08); sfx('notification-success-clear', Z + .85, .035); shum(s0('k_veter'), s1('k_veter'), 250, 1800, .020, .4, .4)
 # разборка и дорога
-sfx('oc-CHAINMvmt_ChainsCreepy_OS_01', s0('s_kran') + .1, .05, 2.2); sfx('cinematic-metal-big', s0('s_kran') + .05, .07, 1.5); [ham(at('s_nomer', .06 + .13 * i), .05) for i in range(6)]; sfx('impact-light-firm', w['lis'] + .55, .08, sp=1.3); sfx('notification-error-clear', w['lis'] + .7, .035)
-sfx('whoosh-slow-hard', s0('n_tabun'), .05); sfx('oc-SWSH_Swoosh_OS_02', s0('n_tabun') + .5, .05); sfx('whoosh-slow-soft', s0('n_vozd'), .06); sfx('whoosh-slow-soft', s1('n_vozd') - .55, .09)
+[ham(at('s_nomer', .06 + .2 * i), .05) for i in range(4)]; sfx('cinematic-metal-big', s0('s_kran') + .05, .07, 1.5); sfx('impact-light-firm', sl('s1', 'Лишних') + .55, .08, sp=1.3)
 # место и сборка
-WH(s0('a_mesto'), .06); sfx('whoosh-slow-soft', s0('n_mon'), .04); [sfx('impact-heavy-firm', at('p_nogi', .06 + .115 * i), .06, sp=1. + .04 * i) for i in range(8)]
-sfx('oc-CHAINMvmt_ChainsCreepy_OS_02', s0('p_perekos'), .045, 1.8); sfx('cinematic-metal-big', at('p_perekos', .30), .10, 1.4); sfx('notification-error-clear', w['pya'] + .1, .05); shum(at('p_pesok', .06), at('p_pesok', .84), 2200, 9000, .030, .15, .3)
-L = at('e_poyas', .26); sfx('cinematic-slam-big', L, .14, 1.6); sfx('cinematic-metal-massive', L, .08, 1.8); sfx('mechanical-latch-heavy', L + .10, .10)
+sfx('transform-grow', w['ras'] - .3, .07, sp=.7); [sfx('impact-heavy-firm', at('p_nogi', .06 + .2 * i), .06, sp=1. + .04 * i) for i in range(4)]; sfx('cinematic-metal-big', at('p_perekos', .30), .10, 1.4); sfx('notification-error-clear', sl('p2', '5') + .1, .05); shum(at('p_pesok', .06), at('p_pesok', .9), 2200, 9000, .030, .15, .3)
+L = at('e_poyas', .26); sfx('cinematic-slam-big', L, .12, 1.6); sfx('mechanical-latch-heavy', L + .10, .10)
 for i in range(2): q = at('z_zak', (i + .30) / 2); sfx('impact-heavy-firm', q, .10, sp=1.25); sfx('oc-BLLTShel_ShellCasingMetal_OS_01', q + .04, .035)
-[sfx('mechanical-ratchet-light', at('z_bolt', .04 + .13 * i), .05, .35) for i in range(7)]; stamp(w['pro_'] + .1); [ham(at('g_yarus', .04 + .09 * i), .055, .85 + .04 * i) for i in range(10)]
-# толчок: гул, лязг, подпрыгивают машины, сигнализация
-Q0, Q1 = s0('n_tryas'), s1('n_tryas2'); sfx('bass-rumble-long', Q0 - .05, .13); sfx('cinematic-metal-massive', Q0 + .3, .07, 2.4); shum(Q0, Q1, 30, 120, .07, .15, .4); [sfx('impact-medium-firm', Q0 + .45 + .145 * i, .055, sp=.7 + .1 * (i % 3)) for i in range(20)]; sfx('bsb-car-door-alarm', Q0 + .8, .030, max(.5, Q1 - Q0 - .8)); [sfx('impact-light-firm', Q0 + .5 + .19 * i, .035, sp=1.6) for i in range(14)]
-sfx('oc-METLFric_ScratchCreepy_OS_01', s0('v_kach') + .2, .030, 2.5); sfx('celebration-applause-small', V['o1'][0] + .55, .040, 1.6, b=.5); sfx('notification-success-clear', V['o1'][0] + .5, .06); WH(s0('i_verh')); WH(s0('n_dve')); stamp(w['dva']); sfx('notification-success-clear', w['m371'], .045)
-# местный: музыка обрывается
-sfx('whoosh-slow-soft', s0('c_kopia') + .2, .05); sfx('phone-vibrate-table', s0('n_yurta') + .1, .030, .5); P1(w['otp']); [WH(s0(k), .035) for k in ('s_nomer', 'p_pesok', 'z_zak', 'z_bolt', 'v_kach', 'c_mest', 'n_yurta', 'o_vecher')]
+[sfx('mechanical-ratchet-light', at('z_bolt', .04 + .2 * i), .05, .35) for i in range(5)]; [ham(at('g_yarus', .05 + .2 * i), .055, .85 + .06 * i) for i in range(5)]
+# буря, финал
+sfx('bass-rumble-long', s0('v_idet') + .3, .09); [sfx('impact-medium-firm', s0('v_okna') + .15 + .13 * i, .055, sp=1. + .12 * (i % 3)) for i in range(8)]; sfx('oc-METLFric_ScratchCreepy_OS_01', s0('v_skvoz') + .3, .025, 2.)
+sfx('notification-success-clear', V['o1'][0] + .5, .055); sfx('transform-grow', sl('i1', 'растёт'), .05, sp=.8); [sfx('impact-light-firm', at('c_zhitel', .15 + .2 * i), .030, sp=1.) for i in range(4)]; sfx('mechanical-latch-heavy', sl('c5', 'Повесили'), .08); sfx('oc-WOODFric_CreaksCreepy_OS_01', sl('c5', 'Повесили') + .45, .035, 1.2); shum(s0('c_parizh'), s0('c_parizh') + 1.2, 1800, 8000, .018, .1, .6)
 def mus(f, a, b, lev, ss=0, fa=1., fb=1.): a_ = max(a - fa / 2, 0); x = load(f'{P}/assets/mus/{f}.mp3', ss, b + fb / 2 - a_); x = fade(x, fa if a > 0 else .05, fb); put(mu, x * (lev / lufs(x)), a_)   # соседние темы перекрываются на секунду
 PA, WO, DD, LI = 'Parisian', 'Wholesome', 'Drums_of_the_Deep', 'Suonatore_di_Liuto'
-# парижская гармонь — главная тема; степь — лютня; толчок — барабаны; юрта в Париже — снова гармонь
-mus(PA, 0, s0('k_nogi'), .048, 1); mus(WO, s0('k_nogi'), s0('s_nomer'), .034, 30); mus(PA, s0('s_nomer'), s0('n_tryas'), .040, 34, fb=.7); mus(DD, s0('n_tryas'), s0('o_stoit'), .042, 30, .5, 1.); mus(PA, s0('o_stoit'), D, .048, 1, fb=1.6)
+# новости — барабаны; после «свалю» — лютня пустыни; город — тёплая; «стоп» — тишина; кража — гармонь; устройство — тёплая; буря — барабаны; финал — гармонь. Вопрос мальчика — без музыки
+ST = w['sto']; mus(DD, 0, s1('h_pik') - .1, .050, 30, fb=.5); mus(LI, s0('h_uhod') + .1, s0('g_kontur'), .038, 2, fa=.5); mus(WO, s0('g_kontur'), ST, .036, 30, fb=.25); mus(PA, s0('n_kafe'), s0('k_nogi'), .046, 1, fa=.1); mus(WO, s0('k_nogi'), s0('s_nomer'), .034, 60); mus(PA, s0('s_nomer'), s0('v_idet'), .038, 34, fb=.7); mus(DD, s0('v_idet'), s0('o_stoit'), .046, 30, .5, 1.); mus(PA, s0('o_stoit'), sl('c2', 'где') - .15, .044, 1, fb=.3); mus(WO, sl('c5', 'Ладно') - .1, s0('c_parizh'), .034, 30, .3); mus(PA, s0('c_parizh'), D, .046, 1, fb=1.6)
 # голос впереди: приглушаем музыку и эффекты под речью
 e = np.abs(vo).max(1); w = SR // 50; m = e[:N // w * w].reshape(-1, w).max(1) > .012; g = np.zeros(len(m)); k = 0.
 for i, on in enumerate(m): k += ((1. if on else 0.) - k) * (.35 if on else .055); g[i] = k
