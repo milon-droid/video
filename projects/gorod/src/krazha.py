@@ -50,19 +50,14 @@ def g_kolodec():                                                               #
     def st(t): u = ss(t, -.15, 1.); z = lin(5, -D + 8.4, u ** 1.25); cam((-.35, -.35, z), (.12, .1, z - 10), 15, roll=.9 * u); L_[0].location.z = z + 1.2; V_.location.z = z - 5.2; V_.rotation_euler = (.1 * math.sin(t * 9), .1 * math.cos(t * 8), t * 3); ns.inputs['W'].default_value = t * 3
     return st, -.5
 @shot
-def g_zhk():                                                                   # пять домов растут этажами, краны крутятся
-    mir_(32, -145); doroga(); E = []
-    for i in range(5):
-        a = math.radians(DUG[i][0]); e = link(bpy.data.objects.new('DOM', None)); e['a'] = a; e.scale = (1.4, 1.4, 1.12); e.rotation_euler = (0, 0, a - pi / 2); stav(e, 88)
-        for et in range(4):
-            for k in (-1, 1):
-                if et == 3 and (i + k) % 3: continue
-                o = link(bpy.data.objects.new('dm', dom_me(i, 1))); o.parent = e; E.append((o, k * 10., et, .03 + .085 * i + .15 * et))
-    K = [bolshoy_kran(CEN[0] + x, CEN[1] + y, 62, r) for x, y, r in ((-112, 78, .3), (100, 92, 2.4), (0, 118, 1.2))]; KR = [k.rotation_euler.z for k in K]; krug(CEN[0], CEN[1] + 4, .01, 46, plitka(), .05)
-    for i, (x, y, r) in enumerate(((-40, -40, .5), (34, -28, 2.)) ): glb1('ekskav', CEN[0] + x, CEN[1] + y, 5.5, r)
+def g_zhk():                                                                   # кольца города поднимаются волной, пять домов во дворе встают этажами, краны
+    mir_(32, -145); D = [dom_(i, 88) for i in range(5)]; T_ = gorod2(); fonari(CEN, 520); krug(CEN[0], CEN[1], .01, 181, dal(plitka_g(), a=300, b=9000, k=.8), .034); H = [o for o in T_ if o and o.name.split('.')[0] in ('doma', 'kr')]; TR_ = [o for o in T_ if o and o.name.split('.')[0] in ('t0', 't1')]
+    K = [bolshoy_kran(CEN[0] + x, CEN[1] + y, 74, r) for x, y, r in ((-128, 60, .3), (118, 84, 2.4), (-6, 132, 1.2))]; KR = [k.rotation_euler.z for k in K]; PF = [Puffs(12, (.74, .56, .38), .7, i) for i in range(5)]
+    for x, y, r in ((-34, -46, .5), (30, -38, 2.), (4, -70, 1.1)): glb1('ekskav', CEN[0] + x, CEN[1] + y, 5.5, r, .05)
     def st(t):
-        for o, x, et, a in E: q = min(max((t - a) / .13, 0), 1); o.hide_render = q <= 0; o.location = (x, 0, et * 10 + 46 * (1 - q) ** 2)
-        [setattr(k, 'rotation_euler', (0, 0, r + .8 * math.sin(t * 3 + i))) for i, (k, r) in enumerate(zip(K, KR))]; u = ss(t); cam((CEN[0] - lin(95, 30, u), CEN[1] - lin(170, 185, u), lin(36, 62, u)), (CEN[0], CEN[1] + 30, lin(16, 15, u)), 22)
+        g = ss(t, .0, .62); [setattr(o, 'scale', (1, 1, max(g, .004))) for o in H]; [setattr(o, 'hide_render', t < .5) for o in TR_]
+        for i, e in enumerate(D): q = min(max((t - .16 - .11 * i) / .22, 0), 1); e.location.z = -34 * (1 - q * q * (3 - 2 * q)); PF[i].at((e.location.x, e.location.y, 0), (t - .16 - .11 * i) * 2.2, 15, 18)
+        [setattr(k, 'rotation_euler', (0, 0, r + .8 * math.sin(t * 3 + i))) for i, (k, r) in enumerate(zip(K, KR))]; u = ss(t); cam((CEN[0] - lin(120, 40, u), CEN[1] - lin(205, 225, u), lin(44, 88, u)), (CEN[0], CEN[1] + 40, lin(14, 20, u)), 21)
     return st, .4
 @shot
 def g_park():                                                                  # двор: газоны и пальмы выскакивают из земли, камера у земли

@@ -26,7 +26,7 @@ def pesok_mat(n, K=None, tint=(.62, .42, .245), det='gravelly_sand', hz=(2500, 1
     s = N.new('ShaderNodeVectorMath'); s.operation = 'SCALE'; L.new(base.outputs[2], s.inputs[0]); L.new(k, s.inputs['Scale']); L.new(s.outputs[0], b.inputs['Base Color'])
     bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .55; bp.inputs['Distance'].default_value = .10; L.new(k, bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal']); hazy(m, hcol, *hz); return m
 _Z = {}
-def zemlya(c=None, R_=13000, zk=3., flat=(430, 1500), dune=.5, gr=5.):               # сетка земли вокруг города; высоты настоящие, крупнее в zk раз
+def zemlya(c=None, R_=13000, zk=3., flat=(600, 1700), dune=.5, gr=5.):               # сетка земли вокруг города; высоты настоящие, крупнее в zk раз
     c = c or CEN; K = Karta('bir', 'bir_h'); u = setka(R_); X, Y = np.meshgrid(u + c[0], u + c[1]); mx, my = K_xy(X, Y); h0 = float(K.vys(*[[q] for q in merc(*BT)])[0]); h = (K.vys(mx, my) - h0) * zk; r = np.hypot(X - c[0], Y - c[1]); k = np.clip((r - flat[0]) / (flat[1] - flat[0]), 0, 1); k = k * k * (3 - 2 * k)
     q = np.zeros_like(X)
     for a, f, p in ((2.4, 61, .3), (1.5, 37, 1.9), (.35, 13, 4.)): q += a * np.sin((X * .8 + Y * .6) / f * 2 * pi / 3 + p + 1.7 * np.sin((Y * .9 - X * .3) / (f * 4.3)))
@@ -39,8 +39,8 @@ def zz(x, y):                                                                  #
     from scipy.interpolate import RegularGridInterpolator as I
     if 'i' not in _Z: _Z['i'] = I((_Z['y'], _Z['x']), _Z['z'], bounds_error=False, fill_value=0)
     return float(_Z['i']((y, x)))
-def svet_pu(el=33, az=-142, k=.75, hd='kloofendal_43d_clear_puresky', col=(1, .84, .64), e=5.0, ang=.010):   # пустынный день: чистое небо, солнце сбоку
-    sky(hd, k, 75, 5, (1.05, .98, .90)); [bpy.data.objects.remove(o) for o in list(sc.objects) if o.type == 'LIGHT']; sun(az, el, e, col, ang)
+def svet_pu(el=33, az=-142, k=.80, hd='kloofendal_48d_partly_cloudy_puresky', col=(1, .84, .64), e=5.0, ang=.010):   # пустынный день: чистое небо, солнце сбоку
+    sky(hd, k, 75, 5, (1.06, .98, .90)); [bpy.data.objects.remove(o) for o in list(sc.objects) if o.type == 'LIGHT']; sun(az, el, e, col, ang)
 LOD0 = lambda n: 'LOD' not in n or n.endswith('LOD0')
 def kamni(c, r=40, n=260, seed=3, smax=.9, ok=None):                           # россыпь камней и сухие кусты у камеры
     R = RND(seed); G = lib_('namaqualand_boulder_02', LOD0) + lib_('namaqualand_boulder_03', LOD0) + lib_('namaqualand_boulder_04', LOD0); S_ = lib_('searsia_burchellii', LOD0)

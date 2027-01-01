@@ -19,10 +19,8 @@ def dom_me(i=0, et=3):                                                         #
         bpy.context.view_layer.update(); m = slit(Q); [bpy.data.objects.remove(o) for o in Q]; _DOM[k] = m
     return _DOM[k]
 DUG = [(a, i) for i, a in enumerate((8, 49, 90, 131, 172))]                    # углы домов вокруг двора
-def dom_(i, r, et=3, a=None):                                                  # один дом: две секции в ряд, фасадом во двор
-    a = math.radians(DUG[i][0] if a is None else a); e = link(bpy.data.objects.new('DOM', None)); s = 1.12
-    for k in (-1, 1): o = link(bpy.data.objects.new('dm', dom_me(i, et + (1 if (i + k) % 3 == 0 else 0)))); o.parent = e; o.location = (k * 10.0, 0, 0)
-    e.scale = (s * 1.25, s * 1.25, s); e.rotation_euler = (0, 0, a - pi / 2); e['a'] = a; stav(e, r); return e
+def dom_(i, r, et=3, a=None):                                                  # один из пяти главных домов, фасадом во двор
+    a = math.radians(DUG[i][0] if a is None else a); e = link(bpy.data.objects.new('DOM', None)); o = link(bpy.data.objects.new('dm', dom5_me(i, (9, 7, 10, 8, 9)[i]))); o.parent = e; e.rotation_euler = (0, 0, a - pi / 2); e['a'] = a; stav(e, r); return e
 def stav(e, r): a = e['a']; e.location = (CEN[0] + r * math.cos(a), CEN[1] + r * math.sin(a) * .92, 0)
 def palmy(L, seed=1): R = RND(seed); return [glb1('palma', x, y, h * R.uniform(.85, 1.15), R.uniform(0, 6.3)) for x, y, h in L]
 def gazon(x0, y0, x1, y1, z=.06): g = bpy.data.materials.get('gzn') or gmat('gzn', 'leafy_grass', (.045, .085, .018), (.10, .15, .035), .25); return mesh('gaz', [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [(0, 1, 2, 3)], g, False)
@@ -34,21 +32,30 @@ def dvor_mal(pl=True):                                                         #
     for k in range(6): a = k * pi / 3; krug(x, y + 4, 17, 42, zl, .09, a + .10, a + pi / 3 - .10, 24)
     L = [(x + r * math.cos(a), y + 4 + r * math.sin(a), h) for k in range(6) for a, r, h in ((k * pi / 3 + .32, 26, 9), (k * pi / 3 + .74, 37, 11), (k * pi / 3 + .52, 32, 8))]
     P = palmy(L) if pl else []; [skam(x + 15 * math.cos(a), y + 4 + 15 * math.sin(a), a + pi / 2 + pi) for a in np.linspace(0, 2 * pi, 7)[:-1] + .5]; return P
-def doroga(): a = asf('asp', .9); cu((CEN[0] - 90, CEN[1] - 830, .02), (9, 1500, .06), a); cu((CEN[0] - 10, CEN[1] - 84, .025), (260, 9, .06), a); w = mt('raz', (.8, .8, .75), .7); [cu((CEN[0] - 90, CEN[1] - 90 - i * 10, .062), (.16, 3.6, .012), w) for i in range(140)]
+def doroga(): gorod2(); fonari(CEN, 520)
 def mir_(el=33, az=-142, dune=.5, **k): svet_pu(el, az, .70, **k); zemlya(dune=dune)
-RD = [152.]                                                                    # радиус двора с башней
+RD = [150.]                                                                    # радиус двора с башней
 class Pusto:                                                                   # вместо потока машин
     c = []
     def at(s, T): pass
     def remove(s, q): pass
-def kvartal(r=None, palm=True, etazh_=3, dv=True):
-    r = r or RD[0]; D = [dom_(i, r, etazh_) for i in range(5)]; doroga(); pk = plitka()
-    if dv:                                                                     # большой двор: плитка под башней, газоны и пальмы по краю
-        x, y = CEN; c_, s_ = math.cos(RZ), math.sin(RZ); mesh('plo', [(*pered(a * 84, b_ * 84)[:2], .05) for a, b_ in SGN], [(0, 1, 2, 3)], pk, False); zl = bpy.data.materials.get('gzn') or gmat('gzn', 'leafy_grass', (.045, .085, .018), (.10, .15, .035), .25)
-        for k in range(9): a = math.radians(-6 + k * 21.3); krug(x, y, 96, 122, zl, .08, a, a + .30, 12)
-        palm and palmy([(x + q * math.cos(a), y + q * math.sin(a) * .95, h) for k in range(9) for a, q, h in ((math.radians(-6 + k * 21.3) + .07, 103, 10), (math.radians(-6 + k * 21.3) + .22, 114, 12))] + [(x + sx * (100 + 9 * (i % 2)), y - 20 - i * 15, 10) for sx in (-1, 1) for i in range(4)])
-        [skam(*pered(sx * 74, yy)[:2], RZ - sx * pi / 2) for sx in (-1, 1) for yy in (-50, -20, 20, 50)]
+def sady(r0, r1, seed=3, n=12, palm=True):                                     # сады вокруг площади: газоны клиньями, бордюры, пальмы, кусты, скамейки, фонари
+    R = RND(seed); x, y = CEN; zl = bpy.data.materials.get('gzn') or gmat('gzn', 'leafy_grass', (.045, .085, .018), (.10, .15, .035), .25); bo = mt('borg', (.56, .52, .46), .85); L = []
+    for k in range(n):
+        a = k * 2 * pi / n; w = 2 * pi / n; g = 2.6 / r0; krug(x, y, r0 + .5, r1 - .5, zl, .10, a + g, a + w - g, 16); [krug(x, y, r, r + .5, bo, .16, a + g, a + w - g, 16) for r in (r0, r1 - .5)]
+        m = max(2, int(w * r0 / 11))
+        for j in range(m):
+            for r in (r0 + 3.5, r1 - 3.5): u = a + g + (w - 2 * g) * (j + .5) / m + R.uniform(-.01, .01); L.append((x + r * math.cos(u), y + r * math.sin(u), R.uniform(8.5, 12)))
+        skam(x + (r0 - 1.6) * math.cos(a + w / 2), y + (r0 - 1.6) * math.sin(a + w / 2), a + w / 2 + pi / 2)
+    G = lib_('searsia_lucida', LOD0)
+    for _ in range(n * 9): a, r = R.uniform(0, 2 * pi), R.uniform(r0 + 2, r1 - 2); o = link(bpy.data.objects.new('kust', R.choice(G))); s_ = R.uniform(.9, 1.9) / max(np.ptp(np.array(o.bound_box), 0).max(), .01); o.scale = (s_,) * 3; o.location = (x + r * math.cos(a), y + r * math.sin(a), .08); o.rotation_euler = (0, 0, R.uniform(0, 6))
+    return palmy(L, seed) if palm else []
+def kvartal(r=None, palm=True, etazh_=3, dv=True):                             # весь город; r — где стоят пять главных домов
+    r = r or RD[0]; D = [dom_(i, r, etazh_) for i in range(5)]; doroga(); krug(CEN[0], CEN[1], .01, 181, dal(plitka_g(), a=300, b=9000, k=.8), .034)
+    (sady(99, 128, palm=palm), sady(162, 178, 5, 16, palm)) if dv else (sady(112, 140, palm=palm), sady(148, 177, 5, 16, palm))
     return D
+def plitka_g():                                                                # гранитная плитка площади, как в Алматы
+    t = open(f'{BSRC}/almaty.py').read(); a = t.index('def plitka():'); g = dict(globals()); exec(t[a:t.index('def elka():')], g); m = g['plitka'](); [setattr(n.inputs[k], 'default_value', c) for n in m.node_tree.nodes if n.type == 'TEX_BRICK' for k, c in (('Color1', (.50, .42, .32, 1)), ('Color2', (.42, .35, .27, 1)), ('Mortar', (.20, .16, .12, 1)))]; return m
 def city(): zemlya(); kvartal()
 def svet_al(el=33, az=-142): svet_pu(el, az, .70)
 def almata(c=CEN, r=430, gap=(9, 30), v=9., mon=True, el=33, az=-142): svet_pu(el, az, .70); city(); return Pusto()
