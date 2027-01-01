@@ -128,7 +128,7 @@ def glb(n, x, y, h, rz=0, *a, z=0, **k):
     if n != 'cup2': return _g0(n, x, y, h, rz, *a, z=z, **k)
     with bpy.data.libraries.load(f'{B}/ph/tea_set_01/tea_set_01_1k.blend') as (q, t): t.objects = ['tea_set_01_saucer_circular_04', 'tea_set_01_cup_small_01']
     for o, dz in zip(t.objects, (0, .008)): link(o); o.location = (x, y, z + dz); o.rotation_euler = (0, 0, rz); o.scale = (.8,) * 3
-    c = t.objects[1]; ko = mt('kofe', (.05, .022, .010), .12); bpy.ops.mesh.primitive_circle_add(vertices=48, radius=.034, fill_type='NGON', location=(x, y, z + .047)); bpy.context.object.data.materials.append(ko); return c
+    c = t.objects[1]; c.name = 'cup2'; ko = mt('kofe', (.05, .022, .010), .12); bpy.ops.mesh.primitive_circle_add(vertices=48, radius=.034, fill_type='NGON', location=(x, y, z + .047)); bpy.context.object.data.materials.append(ko); return c
 # ---------- место для башни
 @shot
 def a_dvor():                                                                  # во двор опускается призрак башни
