@@ -63,6 +63,6 @@
 - Текст: 56 реплик (`src/lines.py`), монтаж `src/timeline.py` ≈ 3:36. Город — Игл-Маунтин, Калифорния, новое имя Долгоград; кредит 55 млн $, лайк −1 $, комментарий −10 $.
 - Местность и посёлок настоящие: рельеф и снимок USGS, дома и дороги OpenStreetMap (`src/igl.py`, `assets/geo/igl.json`). После плана `i_remont` посёлок новый во всех кадрах (флаг `NOV`).
 - Новые планы `src/more.py`: лагерь старателей, Централия, табличка, договор, ремонт улицы, фуры с панелями, ставни, порт, океан, канал, глобус, карьер.
-- Музыка (Kevin MacLeod, CC BY 4.0): Drums of the Deep, Five Card Shuffle, Whiskey on the Mississippi, Hustle, Parisian, Wholesome. Лютню из v1 убрали. Файлы не в git: incompetech.com.
+- Музыка (Kevin MacLeod, CC BY 4.0): Drums of the Deep, Five Card Shuffle, Whiskey on the Mississippi, Hustle, Parisian, Wholesome. Лютню из v1 убрали. Файлы: `projects/bashnya/assets/mus` (incompetech.com).
 - Подпись к посту дополнить: «© OpenStreetMap contributors. Imagery: USGS».
 - Выдумка ролика (не факт): посёлок не продаётся, сделка и торг придуманы. Хозяев не называем.
