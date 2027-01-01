@@ -3,8 +3,11 @@ def pol(m, r, y0, y1, z, a0, a1, th=.04, n=40):                                 
     A = np.linspace(a0, a1, n); V = [(q * math.cos(a), y, z + q * math.sin(a)) for y in (y0, y1) for q in (r, r - th) for a in A]; F = []
     for i in range(n - 1): F += [(i, i + 1, 2 * n + i + 1, 2 * n + i), (n + i, 3 * n + i, 3 * n + i + 1, n + i + 1), (i, n + i, n + i + 1, i + 1), (2 * n + i, 2 * n + i + 1, 3 * n + i + 1, 3 * n + i)]
     return mesh('pol', V, F + [(k, 2 * n + k, 3 * n + k, n + k) for k in (0, n - 1)], m, False)
-def shar(r, m):                                                                    # шарик/камень со своим материалом
-    q = r if isinstance(r, tuple) else (r,) * 3; bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=1); o = bpy.context.object; o.scale = q; o.data.materials.clear(); o.data.materials.append(m); return o
+_SHR = {}
+def shar(r, m):                                                                    # шарик/камень со своим материалом; сетка одна на материал: операция Blender в большой сцене — секунды на каждый шарик
+    q = r if isinstance(r, tuple) else (r,) * 3
+    if m.name not in _SHR: bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=1); a = bpy.context.object; _SHR[m.name] = a.data; a.data.materials.clear(); a.data.materials.append(m); a.scale = q; return a
+    o = link(bpy.data.objects.new('shar', _SHR[m.name])); o.scale = q; return o
 def disk(m, r, y, z, h): return rod((0, y - h / 2, z), (0, y + h / 2, z), r, m)
 @shot
 def e7():                                                                          # котёл в разрезе: огонь бежит по трубам, вода вокруг кипит
@@ -38,7 +41,7 @@ def e8():                                                                       
 @shot
 def b2():                                                                          # свалка: режут вагон, паровозы стоят рядом
     SH['b1'](); DO = set(bpy.data.objects); g = vagon(.0)[0]; rz = mm('rzh', rzhm); tm = mm('tmn', lambda: _mat('tmn', .3, (.012, .013, .015))[0]); [o.data.materials.__setitem__(0, tm if o.data.materials[0].name.startswith('okv') else rz) for o in set(bpy.data.objects) - DO if o.type == 'MESH' and o.data.materials]; g.location = (6.2, -7.5, 0); g.rotation_euler = (0, 0, .16); M_ = brig([('sto', 3.7, -9.2, -.45, -pi / 2), ('mol', 3.6, -5.4, -.45, -pi / 2), ('idi', 2.0, -12.0, -.45, .3)], 5); og = emi('isr', (1, .62, .22), 26); R = random.Random(6); l = lamp((0, 0, 0), 260, (1, .7, .35), .06)
-    I = [(shar(.02, og), R.gauss(-1.6, .7), R.gauss(0, .8), R.uniform(.2, 2.2), R.random()) for _ in range(90)]; sh_ = [bxx((0, 0, 0), (.02, .02, .10), og) for _ in range(12)]
+    I = [(shar(.009, og), R.gauss(-1.6, .7), R.gauss(0, .8), R.uniform(.2, 2.2), R.random()) for _ in range(90)]; sh_ = [bxx((0, 0, 0), (.02, .02, .10), og) for _ in range(12)]
     def step(t):
         T0 = t * 4; h = 1.1 + 1.5 * t; p = Vector((4.72, -8.6, h)); l.location = p + Vector((-.25, 0, 0)); l.data.energy = 220 + 90 * math.sin(T0 * 31); M_(t); [setattr(o, 'location', (4.76, -8.6, h - .1 * i)) for i, o in enumerate(sh_)]
         for o, vx, vy, vz, u in I: v = ((u + T0 * 1.5) % 1) * .62; o.location = p + Vector((vx * v, vy * v, vz * v - 4.9 * v * v))
