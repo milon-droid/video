@@ -1,0 +1,3 @@
+# чертёж для инструкции: белая башня (планы r_vid, r_noga) → тонкие чернильные линии с прозрачностью. python3 instr.py <кадр.png> <выход.png>
+import sys; import numpy as np; from PIL import Image; from scipy.ndimage import sobel, gaussian_filter
+a = np.asarray(Image.open(sys.argv[1]).convert('L')).astype('f4') / 255; a = gaussian_filter(np.clip(a / np.median(a[:40, :40]), 0, 1), .6); e = np.hypot(sobel(a, 0), sobel(a, 1)); k = np.clip(e / .45 - .12, 0, 1) ** .6; k = np.maximum(k, np.clip((.93 - a) * 1.1, 0, .42)); o = np.zeros((*a.shape, 4), 'u1'); o[..., :3] = (26, 34, 62); o[..., 3] = k * 255; Image.fromarray(o).save(sys.argv[2])
