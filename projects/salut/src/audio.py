@@ -41,29 +41,29 @@ def sirena(a, b, g):                                                            
     s = np.arange(int((b - a) * SR)) / SR; f = np.where(s % 1.2 < .6, np.where((s * 7) % 1 < .5, 1500, 1050), 800 + 1100 * ((s * 5) % 1)); x = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * .6; X = np.fft.rfft(x); q = np.fft.rfftfreq(len(x), 1 / SR); X *= 1 / (1 + (q / 4200) ** 4); x = np.fft.irfft(X, len(x)); x = np.stack([x, np.roll(x, 400)], 1).astype('f4'); put(fx, fade(x * (g / lufs(x)), .01, .15), a); ZV.append((round(a, 2), 'sirena'))
 vozduh(0, D, .0065); at = lambda p, k: PL[p] + M[p][k] if p in PL and abs(M[p].get(k, 99)) < 90 else 1e4
 for q in K:                                                                              # у съёмки — её собственный звук
-    if q['src'][:4] == 'vid:': k, ss, sp = q['src'][4:].split('@'); zr = q.get('zr', 0) or (1 if q['a'] < .1 else 0); rol(k, float(ss), (q['b'] - q['a'] + .15) * float(sp), q['a'], .25 if zr == 1 else .10 if zr else .055 if q['i'] in ('h1', 'h2') else .035, .03, .2, float(sp))
+    if q['src'][:4] == 'vid:': k, ss, sp = q['src'][4:].split('@'); zr = q.get('zr', 0) or (1 if q['a'] < .1 else 0); rol(k, float(ss), (q['b'] - q['a'] + .15) * float(sp), q['a'], .25 if zr == 1 else .10 if zr else .055 if q['i'][0] == 'v' else .035, .03, .2, float(sp))
 # под родной грохот — низ, которого нет у телефонного микрофона
-ZB = [q['a'] for q in K if q.get('zr') == 1 and q['i'] in ('b2', 'b3')]; HZ = T['hl'] + 1.63; VZ = T['vsp'] + 2.67
-bah(.05, .16); bah(ZB[0] + .40, .20, .8); bah(ZB[2] + .72, .24, .8); tresk(ZB[2] + 1.3, 1.6, .02); bah(next(q['a'] for q in K if q['i'] == 'c3' and '@17.85' in q['src']) + .50, .16); bah(VZ, .28, .7); bah(HZ, .20, .7)
+ZB = [q['a'] for q in K if q.get('zr') == 1 and q['i'] == 'k3']; HZ = T['hl'] + 1.63; VZ = T['vsp'] + 2.67
+bah(.25, .18); bah(next(q['a'] for q in K if '@42.9@' in q['src']) + .95, .20, .8); bah(ZB[0] + .40, .20, .8); bah(ZB[2] + .72, .24, .8); tresk(ZB[2] + 1.3, 1.6, .02); bah(next(q['a'] for q in K if q['i'] == 'k8' and '@17.85' in q['src']) + .50, .16); bah(VZ, .28, .7); bah(HZ, .20, .7)
 bah(at('truba', 'vylet'), .12); shipit(at('truba', 'podzh'), at('truba', 'vylet') - .05, .022); shipit(PL['polet'] + .2, at('polet', 'bah') - .05, .014, 1500, 8000); bah(at('polet', 'bah'), .13, .8); tresk(at('polet', 'bah') + .7, 1.2, .016)
 for k in ('kr', 'ze', 'si'): bah(at('nebo', k), .055, 1.1)
 if 'shkola' in PL: svist(at('shkola', 'delo'), at('shkola', 'delo') + .9, .014); bah(at('shkola', 'delo') + .95, .06)
 svist(at('bashnya', 'bah') - .6, at('bashnya', 'bah'), .012); bah(at('bashnya', 'bah'), .12, .8); tresk(at('bashnya', 'bah') + 1.2, 1.8, .016)
-bah(at('signal2', 'volna'), .11, .7); z('impact-glass-light' if 'impact-glass-light' in PATH else 'impact-light-firm', at('signal2', 'volna') + .08, .02, .4); sirena(at('signal', 'oret') - .1, PL['signal2'] - .05, .020); sirena(at('signal3', 'oret'), T['cuts'][[q['i'] for q in K].index('c1')]['a'] - .02, .030)
-motor(at('motor', 'pusk'), ww('c1', 'сама') + .5, .030)
+bah(at('signal2', 'volna'), .11, .7); z('impact-glass-light' if 'impact-glass-light' in PATH else 'impact-light-firm', at('signal2', 'volna') + .08, .02, .4); sirena(at('signal', 'oret') - .1, PL['signal2'] - .05, .020); sirena(at('signal3', 'oret'), T['cuts'][[q['i'] for q in K].index('k7')]['a'] - .02, .030)
+motor(at('motor', 'pusk'), ww('k7', 'дорогу') + .5, .030)
 if 'palka' in PL: motor(at('palka', 'pusk'), at('palka', 'pusk') + 1.1, .026)
 if at('palka', 'bez') < 999: motor(at('palka', 'bez'), at('palka', 'bez') + 1.5, .030); svist(at('palka', 'bez'), at('palka', 'bez') + 1.3, .010, 1900, 1000)
 [z('impact-light-firm', PL['stup'] + .05 + .24 * (i + 1), .027, .15, sp=.8 + .04 * i) for i in range(8)]
 if at('stup', 'otval') < 999: motor(at('stup', 'otval'), at('stup', 'otval') + 2., .024)
-motor(PL['vbok'] + .05, at('vbok', 'gas'), .028); svist(at('vbok', 'gas') + .2, at('vbok', 'vkl') - .1, .008, 1400, 500); bah(at('vbok', 'vkl'), .07); motor(at('vbok', 'vkl'), ww('p1', 'вот') - .1, .032)
-svist(at('sravn', 'sravn'), at('sravn', 'sravn') + 1.1, .012); bah(at('sravn', 'sravn') + 1.1, .05)
+motor(PL['vbok'] + .05, at('vbok', 'gas'), .028); svist(at('vbok', 'gas') + .2, at('vbok', 'vkl') - .1, .008, 1400, 500); bah(at('vbok', 'vkl'), .07); motor(at('vbok', 'vkl'), ww('n2', 'всё') - .1, .032)
+svist(PL['lunadisk'] + .1, PL['stol'] - .05, .014, 500, 1900); bah(PL['stol'] + .05, .05, .8)
 for j in range(4): PL['fin'] + .1 + .8 * j < D - .5 and bah(PL['fin'] + .1 + .8 * j, .052, 1.1)
-p_ = ww('e3', 'самолёт') + .2; [z(('keyboard-letter-soft', 'keyboard-letter-medium', 'keyboard-letter-firm')[n % 3], p_ + n * .065, .018, .12) for n in range(14)]
+p_ = ww('n5', 'самолёт') + .2; [z(('keyboard-letter-soft', 'keyboard-letter-medium', 'keyboard-letter-firm')[n % 3], p_ + n * .065, .018, .12) for n in range(14)]
 for a in [q[1] for q in json.load(open(f'{H}/sobytia.json')) if q[0] in ('cifra',)]: put(fx, fade(load(PATH['impact-light-firm'], 0, .12, 1.5), .002, .05) * .05, a)
 M_ = [q for q in ZV if 'keyboard' not in q[1]]; print('звуков', len(M_), 'в минуту', round(len(M_) / D * 60, 1))
 def mus(f, a, b, g, ss=0, fa=1.5, fb=1.5): x = load(f'{P}/assets/mus/{f}.mp3', ss, b - a); put(mu, fade(x, fa, fb) * (g * 1.35 / lufs(x)), a)
 C0 = lambda i: next(q['a'] for q in K if q['i'] == i)
-MUS = [('Movement_Proposition', 'h1', .030, 8), ('Spy_Glass', 'a1', .024, 12), ('Motherlode', 'c3', .025, 20), ('Mischief_Maker', 'd1', .025, 70)]
+MUS = [('Movement_Proposition', 'v1', .030, 8), ('Spy_Glass', 'k1', .024, 12), ('Motherlode', 'k8', .025, 20), ('Mischief_Maker', 'n1', .025, 70)]
 for n, (f, i, g, ss) in enumerate(MUS): a = C0(i) - (1. if n else 0); b = C0(MUS[n + 1][1]) + .6 if n + 1 < len(MUS) else D; mus(f, max(0, a), b, g, ss, .05 if n == 0 else 1.5, 1.6)
 # голос впереди: фон уходит и возвращается плавно (как в «Париже»), а не качается в каждой паузе
 e = np.abs(vo).max(1); w = SR // 50; m_ = e[:N // w * w].reshape(-1, w).max(1) > .012; gg = np.zeros(len(m_)); k = 0.

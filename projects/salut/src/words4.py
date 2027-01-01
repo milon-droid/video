@@ -7,6 +7,7 @@ from lines import L
 N = 'jonatasgrosman/wav2vec2-large-xlsr-53-russian'; m = Wav2Vec2ForCTC.from_pretrained(N).eval(); V = json.load(open(hf_hub_download(N, 'vocab.json'))); CH = {}
 n = lambda w: ''.join(c for c in CH.get(re.sub(r'\W', '', w), w.lower()) if c in V and c.isalpha()); O = {}
 for i, s in L:
+    if not os.path.exists(f'{VO}/z_{i}.wav'): continue
     x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{VO}/z_{i}.wav', '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True).stdout, 'f4'); x = (x - x.mean()) / (x.std() + 1e-7)
     with torch.inference_mode(): e = m(torch.tensor(x)[None]).logits.log_softmax(-1)
     ws = s.split(); T = [n(w) for w in ws]; F = [V[c] for w in T for c in w]; a, sc = torchaudio.functional.forced_align(e, torch.tensor([F]), blank=V.get('<pad>', 0)); sp = torchaudio.functional.merge_tokens(a[0], sc[0].exp(), blank=V.get('<pad>', 0)); k = len(x) / 16000 / e.shape[1]; p = 0; st = []

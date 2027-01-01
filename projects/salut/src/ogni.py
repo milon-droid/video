@@ -164,6 +164,8 @@ def groza(s, cam, p, t, D, M):                                                  
         s.white = .28 * k
 def fin(s, cam, p, t, D, M):
     for j, (c, x, y, h) in enumerate(((ZO, -210, 0, 470), (KR, 190, 0, 560), (SI, -60, 0, 380), (ZE, 230, 0, 420), (ZO, -160, 0, 600), (KR, 60, 0, 440), (SI, 200, 0, 520))): podyom(s, cam, np.array(p3['n0']) * [1, 1, 0] + [x, y, h], t, .1 + .8 * j); zalp(s, cam, np.array(p3['n0']) * [1, 1, 0] + [x, y, h], 130, t - .1 - .8 * j, c, 240, 40 + j, T=2.4, w=2., I=.85)
+def stol(s, cam, p, t, D, M): pass
+lunadisk = stol
 p3 = {}                                                                                          # точки плана в мире (из cam.json)
 def sloy(plan, t, D, M, J, tk=None):                                                      # tk — время камеры, если план ускорен
     i = min(len(J['cam']) - 1, max(0, int(round((t if tk is None else tk) * 30)))); q = J['cam'][i]; cam = Cam(q['m'], q['f']); p3.clear(); p3.update({k: np.array(v) for k, v in J.get('p3', {}).items()}); p = {k: (v[0] * W, v[1] * H) for k, v in q['p'].items()}; p.update({k: tuple(float(x) for x in cam(v)[0][0]) for k, v in p3.items() if k in p}); s = Sloy(); globals()[plan](s, cam, p, t, D, M); return s, p, cam

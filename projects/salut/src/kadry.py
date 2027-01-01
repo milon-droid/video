@@ -48,7 +48,7 @@ def kusok(n, T):
     return f, m, p
 def naezd(im, s): return im if s < 1.001 else cv2.warpAffine(im, np.float32([[s, 0, W / 2 * (1 - s)], [0, s, H / 2 * (1 - s)]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
 def film(T):
-    n = max([j for j, q in enumerate(K) if q['a'] <= T + 1e-4] or [0]); q = K[n]; f, m, p = kusok(n, T); u = (T - q['a']) / .32
+    n = max([j for j, q in enumerate(K) if q['a'] <= T + 1e-4] or [0]); q = K[n]; f, m, p = kusok(n, T); u = (T - q['a']) / q.get('f', .32)
     if n and q['tr'] == 'fade' and u < 1: e = u * u * (3 - 2 * u); g, _, _ = kusok(n - 1, T); f = naezd(g, 1 + .05 * e) * (1 - e) + naezd(f, 1 + .05 * (1 - e)) * e
     return f, m, p
 N = round(TL['dur'] * 30); G = [round(float(x) * 30) for x in A.t.split(',')] if A.t else [i for i in range(N) if A.a <= i / 30 < A.b and (i // 8) % A.n == A.i]

@@ -301,6 +301,58 @@ def signal(D, M, kam=1):                                                        
         if kam == 2: u_ = ss(t, 0, D); cam((lerp(-5.6, -4.9, u_), lerp(-3.4, -3.0, u_), .55), (lerp(.1, .4, u_), 2.2, lerp(1.45, 1.35, u_)), 30, 5.6); return
         k = ss(t, td - .4, td + .5) * (1 - ss(t, to - .3, to + .3)); [setattr(x, 'default_value', 1 - .86 * k) for x in RG]; a = lerp(-1.12, -.86, ss(t, 0, D)); q = lerp(9.6, 8.6, ss(t, 0, D)) - 2.8 * k; cam((math.sin(a) * q, 1.5 - math.cos(a) * q, 1.30 + .9 * k), (.10 * k, 1.5, lerp(1.75, 1.15, k)), 40, 5.6)
     return st
+# ---------- Луна: шутка «там уже и стол накрыли»
+def glb(f):
+    b = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{B}/luna/{f}.glb'); O = [o for o in bpy.data.objects if o not in b]; e = bpy.data.objects.new(f, None); link(e); [setattr(o, 'parent', e) for o in O if o.parent is None]; bpy.context.view_layer.update(); return e, O
+def gabarit(O): P = np.array([o.matrix_world @ Vector(c) for o in O if o.type == 'MESH' and not o.hide_render for c in o.bound_box]); return P.min(0), P.max(0)
+def post(e, O, h, p, rz=0):                                                             # поставить модель: высота h, низ на полу
+    a, b = gabarit(O); k = h / (b[2] - a[2]); c = bpy.data.objects.new('p', None); link(c); e.parent = c; e.location = (-(a[0] + b[0]) / 2, -(a[1] + b[1]) / 2, -a[2]); c.scale = (k,) * 3; c.location = p; c.rotation_euler = (0, 0, rz); return c
+def chernota(): w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; n = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); n.inputs[0].default_value = (.05, .08, .2, 1); n.inputs[1].default_value = .10
+def lunadisk(D, M):                                                                        # m1: камера мчит к Луне
+    chernota(); e, O = glb('luna'); c = post(e, O, 20, (0, 0, -10)); moon(215, 22, 5.5, (1, .96, .88)); moon(20, 10, .25, (.5, .65, 1))
+    def st(t): u = ss(t, 0, D); c.rotation_euler = (0, 0, M.get('rz', .5) + .10 * t); d = 300 * (34 / 300) ** (.25 * u + .75 * u * u); cam((2.5 * u, -d, 1.5 * u), (0, 0, 0), 50)
+    return st
+def stol(D, M):                                                                            # m2: стол, ёлка, космонавт машет Земле
+    chernota(); rl = np.random.RandomState(7); KR = [(rl.uniform(-26, 26), rl.uniform(5, 60), rl.uniform(.8, 4.5)) for _ in range(46)] + [(-2.6, -1.0, .5), (2.9, .6, .7)]
+    def hl(x, y):
+        z = .10 * noise.noise((x * .35, y * .35, 1)) + .03 * noise.noise((x * 1.7, y * 1.7, 4)) + 5.5 * ss(y, 40, 95) * (.55 + .8 * noise.noise((x * .035, y * .02, 9)))
+        for a, b, r in KR:
+            d = math.hypot(x - a, y - b) / r
+            if d < 1.6: z += r * (.20 * (d * d - 1) if d < 1 else 0) + r * .10 * math.exp(-((d - 1) / .22) ** 2)
+        return z * ss(math.hypot(x, y), 1.2, 3.2) if y < 5 else z
+    def kus(xs, ys, m): V = [(x, y, hl(x, y)) for y in ys for x in xs]; n = len(xs); mesh('grunt', V, [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(len(ys) - 1) for i in range(n - 1)], m)
+    g = mt('grunt', (.95, .95, 1.), .95, tex='moon_dusted_03', tk=.5); kus(np.linspace(-7, 7, 150), np.linspace(-6, 9, 150), g); kus(np.linspace(-60, 60, 200), np.linspace(9, 100, 160), g)
+    balls('kamni', [(x, y, hl(x, y)) for x, y in zip(rl.uniform(-6, 6, 90), rl.uniform(-2, 9, 90)) if math.hypot(x, y) > 1.9], .05, g, 2, .5)
+    sk = mt('skat', (.80, .07, .06), .75, var=.1); be = mt('bel', (.93, .93, .92), .35, var=0); st_ = mt('steklo', (.05, .22, .09), .08, var=0); zo = mt('zol', (1, .68, .22), .25, metal=1, var=0)
+    Z = .74; box((0, 0, Z - .02), (1.5, .8, .04), sk, bev=.01); box((0, -.405, Z - .15), (1.5, .012, .27), sk, bev=.004); box((-.755, 0, Z - .15), (.012, .8, .27), sk, bev=.004); box((.755, 0, Z - .15), (.012, .8, .27), sk, bev=.004)
+    [cyl(.022, 0, Z - .04, mt('nog', (.6, .6, .62), .3, metal=1, var=0)) .__setattr__('location', (x, y, 0)) for x in (-.66, .66) for y in (-.32, .32)]
+    def na(o, x, y): o.location = (x, y, Z); return o
+    na(lathe('butyl', [(0, 0), (.046, 0), (.046, .17), (.034, .215), (.016, .25), (.016, .30), (0, .30)], st_), .30, .12); na(lathe('folga', [(.0165, .24), (.019, .24), (.019, .315), (0, .318)], zo), .30, .12)
+    for x in (-.42, .02, .50): na(lathe('tar', [(0, 0), (.06, 0), (.115, .012), (.115, .018), (.06, .008), (0, .008)], be), x, -.20)
+    na(lathe('chasha', [(0, 0), (.07, 0), (.135, .09), (.130, .09), (.066, .01), (0, .01)], be), -.16, .05)
+    for n, cz in enumerate([(.95, .85, .55), (.90, .42, .10), (.35, .60, .18), (.95, .62, .58)]): balls(f'ol{n}', [(-.16 + r * math.cos(a), .05 + r * math.sin(a), Z + .085 + .035 * (1 - (r / .12) ** 2) + rl.uniform(-.004, .006)) for r, a in zip(.12 * np.sqrt(rl.uniform(0, 1, 55)), rl.uniform(0, 6.3, 55))], .011, mt(f'olm{n}', cz, .5, var=.1), 1, .3)
+    e, O = glb('mandarin'); post(e, O, .07, (.10, -.02, Z)); bpy.context.view_layer.update(); Me = [o for o in O if o.type == 'MESH']
+    for x, y, z in ((.17, -.03, 0), (.13, .05, 0), (.14, .01, .058)):
+        for o in Me: q = link(bpy.data.objects.new('m', o.data)); q.matrix_world = Matrix.Translation((x - .10, y + .02, z)) @ o.matrix_world
+    e, O = glb('elka'); post(e, O, 1.75, (1.12, .80, 0), .4)
+    e, O = glb('kosm'); ar = next(o for o in O if o.type == 'ARMATURE'); [setattr(o, 'hide_render', True) for o in O if o.name.startswith('Icosphere')]
+    ac = next((a for a in bpy.data.actions if 'wav' in a.name.lower()), None) or next(a for a in bpy.data.actions if a.name.startswith('idle')); print('ДВИЖЕНИЯ', [a.name for a in bpy.data.actions], ac.name)
+    if ar.animation_data: [setattr(t, 'mute', True) for t in ar.animation_data.nla_tracks]
+    ar.animation_data.action = ac
+    try: ar.animation_data.action_slot = ac.slots[0]
+    except Exception as x: print(x)
+    sc.frame_set(10); kc = post(e, O, 1.85, (-.15, .85, 0), M.get('rz', 0.)); ze = mt('zem', (1, 1, 1), .6, var=0); T = ze.node_tree; i = T.nodes.new('ShaderNodeTexImage'); i.image = bpy.data.images.load(f'{B}/luna/earth.jpg'); b_ = next(n for n in T.nodes if n.type == 'BSDF_PRINCIPLED'); T.links.new(i.outputs[0], b_.inputs['Base Color'])
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=9, location=(8.5, 90, 25)); zm = bpy.context.object; zm.data.materials.append(ze); bpy.ops.object.shade_smooth(); zm.rotation_euler = (.3, .2, 3.9)
+    moon(235, 24, 4.6, (1, .95, .86)); area((2.5, -4, 2.6), (0, .6, 1), 45, (.5, .68, 1), 3); lamp((1.2, .1, 1.1), 9, (1, .62, .28), .2); PT.update(kosm=(-.15, .85, 1.95), stol=(0, 0, Z))
+    bpy.context.view_layer.update(); hb = next((b for b in ar.pose.bones if 'head' in b.name.lower()), None); print('ГОЛОВА', hb and hb.name, [b.name for b in ar.pose.bones][:12] if not hb else '')
+    kp = group(lambda: (lathe('kolpak', [(0, 0), (.095, 0), (.004, .27), (0, .27)], mt('kol', (.10, .22, .85), .45, var=0)), balls('pom', [(0, 0, .28)], .032, mt('pom', (1, .75, .2), .7, var=0), 3), balls('tochki', [(.0955 * (1 - z / .28) * math.cos(a), .0955 * (1 - z / .28) * math.sin(a), z) for z, a in zip(np.linspace(.02, .22, 26), np.arange(26) * 2.4)], .011, mt('toch', (1, .8, .25), .5, var=0), 2)))
+    dg = bpy.context.evaluated_depsgraph_get(); top = max((ev.matrix_world @ v.co for o in O if o.type == 'MESH' and not o.hide_render for ev in [o.evaluated_get(dg)] for v in ev.data.vertices if abs((ev.matrix_world @ v.co).x + .15) < .1), key=lambda v: v.z); print('ТЕМЯ', [round(x, 2) for x in top]); kp.location = (top.x + .02, top.y, top.z - .035); kp.rotation_euler = (.06, .16, 0)
+    if hb: W0 = (ar.matrix_world @ hb.matrix).inverted() @ kp.matrix_basis.copy()
+    def st(t):
+        st0(t); bpy.context.view_layer.update()
+        if hb: kp.matrix_world = ar.matrix_world @ hb.matrix @ W0
+    def st0(t): sc.frame_set(int(10 + t * 24) % int(ac.frame_range[1])); u = ss(t, 0, D); cam((lerp(.95, .55, u), lerp(-6.6, -5.0, u), lerp(1.9, 1.5, u)), (.28, .5, lerp(1.65, 1.35, u)), 46)
+    return st
 # ---------- съёмка
 T0 = time.time(); M = json.loads(A.m); st = globals()[A.shot](A.dur, M); os.makedirs(A.out, exist_ok=True); r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.samples = A.spp; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transparent_max_bounces = 12; c.sample_clamp_indirect = 4; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; r.use_persistent_data = True; c.caustics_reflective = c.caustics_refractive = False
 r.resolution_x, r.resolution_y, r.resolution_percentage = 720, 1280, A.pct; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 96; r.threads_mode = 'AUTO'
