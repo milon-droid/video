@@ -136,6 +136,11 @@ def duga(s, cam, p, t, D, M):
         U = np.linspace(0, u, max(3, int(160 * u))); q, _ = cam([duga_xy(x) for x in U]); fz = (U[1:] * N) % 1; s.lines(q[:-1], q[1:], ZO, np.where(fz < .68, .95, .22), np.where(fz < .68, 4, 2))
         if u < 1: on = (u * N) % 1 < .68; s.glow(q[-1], 60 if on else 24, (1, .55, .2), 1.3); s.glow(q[-1], 18, BE, 1.5); d = q[-3] - q[-1]; on and s.sparks(q[-1], d, 110, t, 40, 5, 1, .25, .4)
     zalp(s, cam, p3['fin'], 60, t - b, [ZO, ZE], 130, 31, g=.05, T=2.4, w=1.8)
+    if 0 < t - b < 4.2 and 'sravn' not in M:                                                     # звук хлопка идёт к камере
+        q, z = cam(p3['fin'])
+        for j in range(4):
+            v = (t - b) / 1.63 - .12 * j
+            if 0 < v < 2.4: rp = 620 * v; th = np.linspace(0, 2 * math.pi, 90); s.path(np.stack([q[0][0] + rp * np.cos(th), q[0][1] + rp * np.sin(th)], 1), (.55, .80, 1), (.7 - .15 * j) * (1 - ss(v, 1.1, 2.2)), 3)
     c = M.get('sravn', 1e9)                                                                      # e1: рядом ракета с палкой
     if t > c:
         e = np.array([-260 + 908 * math.cos(math.radians(58)), 700, 908 * math.sin(math.radians(58))]); f = lambda x: np.array([-260, 700, 8]) + (e - [-260, 700, 8]) * ss(x, c, c + 1.1); q, _ = cam([f(x) for x in np.linspace(c, min(t, c + 1.1), 24)]); s.path(q, (1, .30, .25), .95, 4); t < c + 1.1 and hvost(s, cam, f, t, c, .5, KR, 16, 3, 1, 0); zalp(s, cam, e, 105, t - c - 1.1, [KR, KR, ZE], 260, 21, T=4, w=2)

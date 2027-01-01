@@ -24,9 +24,14 @@ def tri(k, t):                                                                  
     return g, m, {n: [round(x / W * 1080, 1), round(y / H * 1920, 1)] for n, (x, y) in p.items()}
 def syom(n, t):                                                                            # съёмка: заранее вырезана syomka.sh в 30 к/с
     d = f'{A.vid}/{n:02d}'; L = spis(d); return kadr(f'{d}/{L[min(len(L) - 1, max(0, int(t * 30 + .5)))]}'), None, {}
+NAEZD = dict(duga=(.55, .66, .11), sravn=(.45, .6, .05), groza=(.5, .75, .14), fin=(.5, .5, .10), nebo=(.5, .6, .06), shkola=(.5, .6, .06))
 def kusok(n, T):
     q = K[n]
-    if q['src'][:3] == '3d:': return tri(q['src'][3:], T - PL[q['src'][3:]]['a'])
+    if q['src'][:3] == '3d:':
+        P = q['src'][3:]; f, m, p = tri(P, T - PL[P]['a'])
+        if P in NAEZD:                                                                       # фон из одного кадра: медленный наезд, точки указателей едут вместе
+            x, y, a = NAEZD[P]; s = 1 + a * min(1, max(0, (T - PL[P]['a']) / PL[P]['D'])); x *= W; y *= H; f = cv2.warpAffine(f.astype('f4'), np.float32([[s, 0, x * (1 - s)], [0, s, y * (1 - s)]]), (W, H), flags=cv2.INTER_CUBIC); f = np.clip(f, 0, 1); p = {n: [round((u - x / W * 1080) * s + x / W * 1080, 1), round((v - y / H * 1920) * s + y / H * 1920, 1)] for n, (u, v) in p.items()}
+        return f, m, p
     f, m, p = syom(n, T - q['a']); z = q.get('z')
     if z: u = min(1, max(0, (T - q['a']) / (q['b'] - q['a']))); s = z[0] + (z[1] - z[0]) * u; x, y = z[2] * W, z[3] * H; f = np.clip(cv2.warpAffine(f, np.float32([[s, 0, min(0, max(W - W * s, W / 2 - x * s))], [0, s, min(0, max(H - H * s, H / 2 - y * s))]]), (W, H), flags=cv2.INTER_CUBIC), 0, 1)
     return f, m, p
