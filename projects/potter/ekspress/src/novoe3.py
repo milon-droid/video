@@ -12,6 +12,14 @@ def uchastok(kanal=True):                                                       
             w, h = R.uniform(9, 13), R.uniform(7, 11) * s; x = k * 13.5 + R.uniform(-1, 1); y = y0 + x * .12; b.box('dmk2', (x, y, GZ + h / 2), (w, 10, h)); [b.q('sla', [(x - w / 2 - .3, y + q * 5.3, GZ + h - .1), (x + w / 2 + .3, y + q * 5.3, GZ + h - .1), (x + w / 2 + .3, y, GZ + h + 3.6), (x - w / 2 - .3, y, GZ + h + 3.6)][::-q], [(0, 0), (w, 0), (w, 6), (0, 6)][::-q]) for q in (-1, 1)]; b.q('dmk2', [(x - w / 2, y - 5, GZ + h), (x - w / 2, y + 5, GZ + h), (x - w / 2, y, GZ + h + 3.5)], [(0, 0), (10, 0), (5, 3.5)]); b.q('dmk2', [(x + w / 2, y + 5, GZ + h), (x + w / 2, y - 5, GZ + h), (x + w / 2, y, GZ + h + 3.5)], [(0, 0), (10, 0), (5, 3.5)])
             [b.box('okn2', (x + u * w * .28, y - 5.03, GZ + z), (1.1, .1, 1.7)) for u in (-1, 0, 1) for z in np.arange(2.2, h - 1, 3.1)]; b.box('dmk2', (x + w * .3, y, GZ + h + 4), (1., 1.6, 3.4))
     b.done('dm'); return f
+def doma_rya(y0=58, z=-.12):                                                     # ряды кирпичных домов с окнами и трубами вместо пустых коробок ulitsa()
+    for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0] and o.data.materials[0].name.startswith('dmk') and not o.data.materials[0].name.startswith('dmk2')]: bpy.data.objects.remove(o, do_unlink=True)
+    R = random.Random(6); MT['dmk2'] = mm('dmk2', lambda: img('dmk2', 'red_brick_03', .30, (.72, .55, .47), .3, bump=.6)); MT['sla'] = SLA(); MT['okn2'] = mm('okn2', lambda: _mat('okn2', .2, (.03, .035, .04))[0]); MT['bll'] = mm('bll', lambda: _mat('bll', .8, (.60, .55, .46))[0]); b = MB2()
+    for r in range(3):
+        for k in range(-16, 17):
+            w, h = R.uniform(9, 13), R.uniform(9, 13) * (1 + .25 * r); x = k * 13.2 + R.uniform(-1, 1); y = y0 + 24 * r; b.box('dmk2', (x, y, z + h / 2), (w, 10, h)); [b.q('sla', [(x - w / 2 - .3, y + q * 5.3, z + h - .1), (x + w / 2 + .3, y + q * 5.3, z + h - .1), (x + w / 2 + .3, y, z + h + 3.6), (x - w / 2 - .3, y, z + h + 3.6)][::-q], [(0, 0), (w, 0), (w, 6), (0, 6)][::-q]) for q in (-1, 1)]; b.q('dmk2', [(x - w / 2, y - 5, z + h), (x - w / 2, y + 5, z + h), (x - w / 2, y, z + h + 3.5)], [(0, 0), (10, 0), (5, 3.5)]); b.q('dmk2', [(x + w / 2, y + 5, z + h), (x + w / 2, y - 5, z + h), (x + w / 2, y, z + h + 3.5)], [(0, 0), (10, 0), (5, 3.5)])
+            [(b.box('okn2', (x + u * w * .28, y - 5.03, z + q), (1.1, .1, 1.7)), b.box('bll', (x + u * w * .28, y - 5.06, z + q - .98), (1.5, .2, .18))) for u in (-1, 0, 1) for q in np.arange(2.2, h - 1, 3.1)]; b.box('dmk2', (x + w * .3, y, z + h + 4), (1., 1.6, 3.4))
+    b.done('dmr')
 def kirpichi(C, n=5): MT['krz'] = mm('krz', lambda: img('krz', 'red_brick_03', .30, (.95, .62, .50), .3, bump=1.)); [bxx((x + (i % 2) * .08, y, z + .35 + .7 * i), (1.6, 1.1, .66), MT['krz']) for x, y, z in C for i in range(n if n < 3 else 2)]
 def zapas(C, z=GZ):                                                               # штабеля: кирпич, брёвна, доски, тачка
     R = random.Random(len(C)); MT['krz'] = mm('krz', lambda: img('krz', 'red_brick_03', .30, (.95, .62, .50), .3, bump=1.)); dk = DOSK(); kd = mm('kamz', lambda: img('kamz', 'concrete_wall_004', .4, (.80, .76, .68), .4))
@@ -61,7 +69,7 @@ def dug2():                                                                     
     return step, .35
 @shot
 def okn():                                                                         # кладка вблизи: кирпич за кирпичом вокруг острого окна
-    day(.74, -118, 36); ulitsa(); R = random.Random(3); MT['kamb'] = KAMB(); MT['stek'] = STEK(); w, zs, H_ = 1.5, 2.3, 4.9; hh = lambda z: 99 if z < .55 else w / 2 if z < zs else (-1 if (z - zs) > w * .87 else w * math.cos(math.asin((z - zs) / w)) - w / 2)
+    day(.74, -118, 36); ulitsa(); doma_rya(34); R = random.Random(3); MT['kamb'] = KAMB(); MT['stek'] = STEK(); w, zs, H_ = 1.5, 2.3, 4.9; hh = lambda z: 99 if z < .55 else w / 2 if z < zs else (-1 if (z - zs) > w * .87 else w * math.cos(math.asin((z - zs) / w)) - w / 2)
     KR = [mm(f'kk{k}', lambda k=k: img(f'kk{k}', 'red_brick_03', .9, c_, .25, bump=.5)) for k, c_ in enumerate(((.95, .50, .38), (.80, .40, .30), (1.05, .60, .44), (.70, .36, .28)))]; st = mm('shov', lambda: _mat('shov', .95, (.42, .38, .33))[0]); RY = []; n = int(H_ / .086)
     for j in range(n):
         z = .043 + .086 * j; L_ = []; ot = hh(z) if z > .55 else -1
@@ -78,7 +86,7 @@ def okn():                                                                      
     for s in (-1, 1):                                                              # белые клинья стрелки
         for k in range(7):
             a0, a1 = k * pi / 21 + .008, (k + 1) * pi / 21 - .008; c_ = -s * w / 2; q = [(c_ + s * r * math.cos(a), zs + r * math.sin(a)) for r, a in ((w + .20, a0), (w + .46, a0), (w + .46, a1), (w + .20, a1))]; v = [(x, y, z) for y in (-.20, .05) for x, z in q]; KL.append((mesh('kl', v, [(0, 1, 2, 3), (4, 5, 1, 0), (5, 6, 2, 1), (6, 7, 3, 2), (7, 4, 0, 3)], MT['kamb'], False), k))
-    dk = DOSK(); [rod((x, -1.9, 0), (x, -1.9, 4.2), .055, dk) for x in (-3.3, 3.2)]; M_ = [Ch(1, -1.25, -.90, .0, pi - .15, 1.), Ch(4, 1.45, -.95, .0, pi + .2, 1.)]; bxx((-2.9, -1.1, .25), (.7, .45, .5), KR[0]); ruka = bxx((0, 0, 0), (.23, .11, .07), KR[2])
+    dk = DOSK(); [rod((x, -1.9, 0), (x, -1.9, 4.2), .055, dk) for x in (-3.3, 3.2)]; M_ = [Ch(1, -1.25, -.90, .0, pi - .15, 1.), Ch(3, 1.45, -.95, .0, pi + .2, 1.)]; bxx((-2.9, -1.1, .25), (.7, .45, .5), KR[0]); ruka = bxx((0, 0, 0), (.23, .11, .07), KR[2])
     def step(t):
         h = 1.1 + (H_ - 1.1) * min(1, t / .86) * 1.02
         for j, L_ in enumerate(RY): z = .086 * j; vid(L_, z < h)
@@ -87,11 +95,12 @@ def okn():                                                                      
     return step, .35
 @shot
 def gos2():                                                                        # гостиница с фундамента: камень в траншее, этажи, башни, часы
-    day(.74, -115, 36); ulitsa(); MT['kamb'] = KAMB(); b = MB2(); [b.box('kamb', (-3, 6.5, z), (86 - i * 2, 17 - i, .7)) for i, z in enumerate((.1, .6))]; fu = b.done('fu'); S_ = [('fu', fu)] + pankras(); sl = sloi(S_, .02, .80); g = brig([('mol', 21, -3.9, .1, pi), ('idi', 27, -6.2, .1, pi / 2), ('sto', -14, -6.6, .1, 2.6), ('kir', 0, -4.2, .1, pi), ('idi', 10, -6.0, .1, -pi / 2), ('sto', 18, -5.4, .1, -2.4)], 4); dk = DOSK(); LE = [rod((x, -2.4, 0), (x, -2.4, 21), .07, dk) for x in np.arange(-40, 46, 4.)] + [rod((-41, -2.4, z), (45, -2.4, z), .06, dk) for z in range(3, 21, 3)] + [bxx((2, -1.9, z - .1), (86, 1.1, .07), dk) for z in range(3, 21, 6)]
+    day(.74, -115, 36); ulitsa(); doma_rya(); MT['kamb'] = KAMB(); b = MB2(); [b.box('kamb', (-3, 6.5, z), (86 - i * 2, 17 - i, .7)) for i, z in enumerate((.1, .6))]; fu = b.done('fu'); S_ = [('fu', fu)] + pankras(); sl = sloi(S_, .02, .80); g = brig([('mol', 21, -3.9, .1, pi), ('idi', 27, -6.2, .1, pi / 2), ('sto', -14, -6.6, .1, 2.6), ('kir', 0, -4.2, .1, pi), ('idi', 10, -6.0, .1, -pi / 2), ('sto', 18, -5.4, .1, -2.4)], 4); dk = DOSK(); LE = [rod((x, -2.4, 0), (x, -2.4, 21), .07, dk) for x in np.arange(-40, 46, 4.)] + [rod((-41, -2.4, z), (45, -2.4, z), .06, dk) for z in range(3, 21, 3)] + [bxx((2, -1.9, z - .1), (86, 1.1, .07), dk) for z in range(3, 21, 6)]
     zapas([('kir', 8, -9, .2), ('kam', 17, -10, .4), ('bre', 24, -9.5, .1), ('kir', 3, -14, -.3)], .0)
     def step(t): e = ss(t); cam9((-4 + 9 * e, -27 - 31 * e, 2.6 + 10 * e), (18 + 7 * e, 3, 6.0 + 17.5 * e), 23 - 2 * e); sl(t); g(t); [setattr(o, 'hide_render', not .10 < t < .84) for o in LE]
     return step, .3
 def sborka(l, E_, gotovo=()):
+    F_ = [o for o in l.d.get('ram', []) if 'Lights' in o.data.materials[0].name]; l.d['ram'] = [o for o in l.d['ram'] if o not in F_]; l.d['fary'] = F_
     def go(t):
         for k in l.d:
             e = next((q for q in E_ if q[0] == k), None)
@@ -107,7 +116,7 @@ def ram():                                                                      
     return step, .4
 @shot
 def kotl():                                                                        # вблизи: кран опускает котёл на раму, за ним будка и труба
-    ceh(); l = Lok('zele'); go = sborka(l, [('kot', .02, 3.4, .34), ('dymk', .40, 2.2, .14), ('top', .48, 2.6, .14), ('bud', .58, 2.8, .16), ('tru', .74, 1.9, .12), ('zol', .86, .0, .05)], ('ram', 'kom', 'kol', 'sha')); ct = CHER(); ce = group(lambda: [rod((x, y, 0), (x, y, 9), .03, ct) for x in (-.55, .55) for y in (-2.4, .8)]); M_ = brig([('sto', 2.7, -3.9, -.25, -pi / 2 - .3), ('mol', 2.7, 2.6, -.25, -1.8), ('sto', -2.9, -3.6, -.25, 2.0)], 9)
+    ceh(); l = Lok('zele'); go = sborka(l, [('kot', .02, 3.4, .34), ('dymk', .40, 2.2, .14), ('top', .48, 2.6, .14), ('bud', .58, 2.8, .16), ('fary', .70, .0, .05), ('tru', .74, 1.9, .12), ('zol', .86, .0, .05)], ('ram', 'kom', 'kol', 'sha')); ct = CHER(); ce = group(lambda: [rod((x, y, 0), (x, y, 9), .03, ct) for x in (-.55, .55) for y in (-2.4, .8)]); M_ = brig([('sto', 2.7, -3.9, -.25, -pi / 2 - .3), ('mol', 2.7, 2.6, -.25, -1.8), ('sto', -2.9, -3.6, -.25, 2.0)], 9)
     def step(t): go(t); M_(t); u = ss(t, .02, .36); ce.location = (0, 0, 2.9 + 3.4 * (1 - u) ** 1.6); vid(ce.children, t < .40); a = -1.16 + .36 * t; r = 10.4 - .6 * t; cam9((r * math.cos(a), r * math.sin(a) - .5, 3.3 - .9 * t), (0, -.9 + .5 * t, 2.35 + .5 * (1 - t)), 24)
     return step, .4
 XY = Vector((6, -86, 0))
