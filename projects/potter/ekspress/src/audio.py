@@ -21,7 +21,7 @@ def bed(id_, a, b, lev, fa=.4, fb=.5, sp=1.):       # фон с повтором
     x = load(PATH[id_], 0, None, sp); L = int((b - a) * SR); y = x
     while len(y) < L: k = min(SR // 2, len(x) // 3); r = np.linspace(0, 1, k)[:, None]; y = np.concatenate([y[:-k], y[-k:] * (1 - r) + x[:k] * r, x[k:]])
     y = fade(y[:L].copy(), fa, fb); put(fx, y * (lev / lufs(x)), a)
-for k in V: x = load(f'{P}/assets/vo/v4/z_{k}.wav'); put(vo, x * (.17 / lufs(x)), V[k][0])
+for k in V: x = load(f'{P}/assets/vo/v5/z_{k}.wav'); put(vo, x * (.17 / lufs(x)), V[k][0])
 R = np.random.RandomState(4); K = T['cuts']; W_ = T['W']
 def ogon(a, b, g, n=14):                                         # огонь: низкий гул и треск
     k = int((b - a) * SR); r = R.randn(k).astype('f4'); f = np.fft.rfft(r); q = np.fft.rfftfreq(k, 1 / SR); f *= (q > 60) / (1 + (q / 420) ** 1.6); r = np.fft.irfft(f, k).astype('f4'); r *= 1 + .35 * np.interp(np.arange(k), np.linspace(0, k, max(int((b - a) * 7), 3)), R.randn(max(int((b - a) * 7), 3))); r = np.stack([r, np.roll(r, 300)], 1); put(fx, fade(r * (g / lufs(r)), .3, .4), a)
