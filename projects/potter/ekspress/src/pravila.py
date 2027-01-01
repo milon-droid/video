@@ -3,7 +3,7 @@ import json, math, os, re, wave
 H = os.path.dirname(os.path.abspath(__file__)); T = json.load(open(H + '/timeline.json')); K = T['cuts']; bad = []
 if not any('Гарри' in c['s'].title() for c in T['caps'] if c['a'] < 3): bad.append('ОШИБКА: в первые 3 с не звучит «Гарри»')
 if K[0]['src'][:4] != 'img:' or 'kadry' not in K[0]['src']: bad.append('ОШИБКА: первый кадр не из «Гарри Поттера»')
-V = H + '/../assets/vo/v4/'; d = lambda f: (lambda w: w.getnframes() / w.getframerate())(wave.open(f))
+V = H + '/../assets/vo/v5/'; d = lambda f: (lambda w: w.getnframes() / w.getframerate())(wave.open(f))
 for i in T['vo']:                                                                  # темп 1.0: готовая реплика короче записи только на ужатые паузы
     if i in ('i1', 'q7', 'q8'): continue
     a, b = d(V + i + '.wav'), d(V + f'z_{i}.wav')
