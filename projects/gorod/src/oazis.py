@@ -87,3 +87,33 @@ def oz_ozero():                                                                #
     return st, .4
 _dvor = dvor_mal
 def dvor_mal(pl=True): P = _dvor(pl); derevya(22, 39, 15, 77, ok=lambda x, y: not (-24 < x < 4 and y < 4), h=(5, 8)); return P
+
+# ---------- парк вблизи (g_park): густая трава, живая изгородь, клумбы, большие деревья у камеры, дорожка плиткой
+def gazon_i(x, y, m=.07): r, f = math.hypot(x, y - 4), math.atan2(y - 4, x) % (pi / 3); return 17.2 < r < 41.8 and .10 + m < f < pi / 3 - .10 - m
+def park_blizko():
+    b0 = set(sc.objects); ok = lambda a, b: gazon_i(a - CEN[0], b - CEN[1], .012)
+    G = np.random.default_rng(5)
+    def kloch(nm, P, H, W, mats, naklon=.35):                                   # облако листьев/травинок одной сеткой: P (n,3), высота H, ширина W
+        n = len(P); u = G.uniform(0, 2 * pi, n); d = np.stack([np.cos(u), np.sin(u), 0 * u], 1); e = G.normal(0, naklon, (n, 3)); e[:, 2] = 1; h = H * G.uniform(.55, 1.1, (n, 1)); V = np.concatenate([P - d * W, P + d * W, P + e * h], 0); o = mesh(nm, V.tolist(), [(i, i + n, i + 2 * n) for i in range(n)], mats[0]); [o.data.materials.append(m) for m in mats[1:]]; o.data.polygons.foreach_set('material_index', G.integers(0, len(mats), n)); o.data.update(); return o
+    zt = [mt(f'trz{i}', c, .6) for i, c in enumerate(((.060, .115, .018), (.085, .15, .028), (.12, .17, .04)))]; zi = [mt(f'izg{i}', c, .55) for i, c in enumerate(((.018, .055, .010), (.030, .085, .015), (.055, .12, .022)))]
+    d = .6 + 21 * G.random(260000) ** 1.5; t = math.atan2(60, 14) + G.uniform(-.8, .8, len(d)); X, Y = -17 + d * np.cos(t), -35 + d * np.sin(t); r, f = np.hypot(X, Y - 4), np.arctan2(Y - 4, X) % (pi / 3); q = (r > 17.2) & (r < 41.8) & (f > .101) & (f < pi / 3 - .101); P = np.stack([CEN[0] + X[q], CEN[1] + Y[q], 0 * X[q] + .08], 1); kloch('trv', P, .085, .0045, zt)
+    R = RND(21); L = []
+    for k in range(6):                                                          # стриженая изгородь вдоль дорожек
+        bl = k in (3, 4); n = 42000 if bl else 9000
+        for s in (1, -1): r = G.uniform(20.6, 41, n); w = np.clip(G.normal(0, .3, n), -.36, .36); z = .1 + .72 * G.random(n) ** .6; a0 = k * pi / 3 + (.10 if s > 0 else pi / 3 - .10); a = a0 + s * (2.1 + w) / r; L.append(np.stack([CEN[0] + r * np.cos(a), CEN[1] + 4 + r * np.sin(a), z], 1))
+    kloch('izg', np.concatenate(L), .085, .035, zi, 1.2)
+    ze = mt('klz', (.05, .035, .02), .95); cv = [mt(f'klc{i}', c, .6) for i, c in enumerate(((.75, .04, .06), (.90, .48, .03), (.50, .10, .55), (.85, .80, .72)))]; zl = mt('kll', (.04, .10, .015), .7); V, Fc, M = [], [], []
+    for k in range(6):                                                          # клумбы у круглой площадки: цветы полосами по цвету
+        a0, a1 = k * pi / 3 + .16, (k + 1) * pi / 3 - .16; krug(CEN[0], CEN[1] + 4, 17.5, 19.7, ze, .13, a0, a1, 20)
+        for j_ in range(900 + (9000 if k in (3, 4) else 2500)):
+            a, r = R.uniform(a0, a1), R.uniform(17.6, 19.6)
+            if j_ >= 900: r = R.uniform(20.6, 41); s_ = 1 if j_ % 2 else -1; w_ = R.uniform(.75, 1.6); a = k * pi / 3 + (.10 if s_ > 0 else pi / 3 - .10) + s_ * w_ / r
+            x, y, z, s = CEN[0] + r * math.cos(a), CEN[1] + 4 + r * math.sin(a), R.uniform(.28, .46), R.uniform(.05, .085) * (.62 if j_ >= 900 else 1); c = (int((r - 17.6) / .67) + (k + 1) % 2) % 4 if j_ < 900 else (0 if w_ < 1.03 else 3 if w_ < 1.32 else 2); n = len(V); u = R.uniform(0, 6)
+            V += [(x + s * math.cos(u + j * 1.2566), y + s * math.sin(u + j * 1.2566), z + .25 * s) for j in range(5)] + [(x, y, z - .5 * s)]; Fc += [(n + j, n + (j + 1) % 5, n + 5) for j in range(5)]; M += [c] * 5; n = len(V); q = s * .55
+            V += [(x - q * math.cos(u), y - q * math.sin(u), .13), (x + q * math.cos(u), y + q * math.sin(u), .13), (x, y, z)]; Fc += [(n, n + 1, n + 2)]; M += [4]
+    o = mesh('klumby', V, Fc, cv[0]); [o.data.materials.append(m) for m in cv[1:] + [zl]]; o.data.polygons.foreach_set('material_index', M); o.data.update()
+    Jk, Is = _krona()
+    for x, y, h, m in ((-1.5, -18.5, 10.5, Jk), (-25, -9.5, 9.5, Is), (9, -24, 11, Is), (-31, 6, 9, Jk), (19, -13, 10, Jk), (26, 9, 9.5, Is)): _st(link(bpy.data.objects.new('der', m[0])), x, y, h, x)
+    try: pg = plitka_g(); pl = bpy.data.materials.get('plt'); [setattr(s_, 'material', pg) for o in sc.objects if o.type == 'MESH' for s_ in o.material_slots if s_.material == pl]
+    except Exception as e: print('плитка', e)
+def _st(o, x, y, h, rz): q = np.array(o.bound_box); s = h / max(np.ptp(q[:, 2]), .01); o.scale = (s,) * 3; o.location = (CEN[0] + x, CEN[1] + y, .06 - q[:, 2].min() * s); o.rotation_euler = (0, 0, rz); return o

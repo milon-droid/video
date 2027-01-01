@@ -80,10 +80,10 @@ def g_zhk():                                                                   #
     return st, .4
 @shot
 def g_park():                                                                  # двор: газоны и пальмы выскакивают из земли, камера у земли
-    mir_(36, -135); kvartal(88, dv=False); P = dvor_mal(); trava_(CEN[0] - 15, CEN[1] - 30, CEN[0] + 2, CEN[1] + 20); S_ = [o.scale.copy() for o in P]; D = sorted(range(len(P)), key=lambda i: P[i].location.y)
+    mir_(36, -135); kvartal(88, dv=False); P = dvor_mal(); park_blizko(); S_ = [o.scale.copy() for o in P]; D = sorted(range(len(P)), key=lambda i: P[i].location.y)
     def st(t):
         for j, i in enumerate(D): q = min(max((t - .02 - .028 * j) / .16, 0), 1); k = 0 if q <= 0 else 1 + 2.2 * (q - 1) ** 3 + 1.2 * (q - 1) ** 2; P[i].hide_render = q <= 0; P[i].scale = S_[i] * max(k, .01)
-        u = ss(t); cam((CEN[0] + lin(-17, -11, u), CEN[1] - lin(33, 27, u), lin(.75, 3.4, u)), (CEN[0] + 3, CEN[1] + 30, lin(11, 9, u)), 21, 3.5)
+        u = ss(t); cam((CEN[0] + lin(-17, -11, u), CEN[1] - lin(33, 27, u), lin(.75, 3.4, u)), (CEN[0] + 1, CEN[1] + 30, lin(8, 6, u)), 21, 3.5)
     return st, .4
 def gorod_mal(el=34, az=-140, ploshadka=True):
     mir_(el, az); D = kvartal(88, dv=False); dvor_mal(); yuzhny_sad(); ploshadka and plosh(); return D
