@@ -17,6 +17,8 @@ def pesok_mat(n, K=None, tint=(.62, .42, .245), det='gravelly_sand', hz=(2500, 1
     bw = lambda s: (lambda q: (L.new(s, q.inputs[0]), q.outputs[0])[1])(N.new('ShaderNodeRGBToBW'))
     d1, d2 = im(det + '_d', .31, True), im('aerial_sand_d', .037, True); ns = N.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = .012; ns.inputs['Detail'].default_value = 9; L.new(g.outputs['Position'], ns.inputs['Vector'])
     k = op('ADD', op('MULTIPLY', bw(d1.outputs[0]), 1.5), op('MULTIPLY', bw(d2.outputs[0]), .9)); k = op('ADD', op('MULTIPLY', k, .9), op('MULTIPLY', ns.outputs[0], .5)); cd = N.new('ShaderNodeCameraData')
+    def nz(sc_, de=6): q = N.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value = sc_; q.inputs['Detail'].default_value = de; q.inputs['Distortion'].default_value = .8; L.new(g.outputs['Position'], q.inputs['Vector']); return q.outputs[0]
+    fr = N.new('ShaderNodeMapRange'); fr.inputs[1].default_value, fr.inputs[2].default_value = 45, 260; L.new(cd.outputs['View Distance'], fr.inputs[0]); kf = op('ADD', op('MULTIPLY', nz(.045), .75), op('ADD', op('MULTIPLY', nz(.0055), .95), .22)); k = op('ADD', op('MULTIPLY', k, op('SUBTRACT', 1., fr.outputs[0])), op('MULTIPLY', kf, fr.outputs[0]))   # вдали плитка текстуры не видна
     base = N.new('ShaderNodeMix'); base.data_type = 'RGBA'; base.inputs[6].default_value = (*tint, 1); base.inputs[7].default_value = (*tint, 1); base.inputs[0].default_value = 0
     if K:
         uv = N.new('ShaderNodeUVMap'); i = N.new('ShaderNodeTexImage'); i.image = tex(f'{GEO}/{K}.jpg', True); i.extension = 'EXTEND'; L.new(uv.outputs[0], i.inputs[0]); bq = N.new('ShaderNodeRGBToBW'); L.new(i.outputs[0], bq.inputs[0]); hs = N.new('ShaderNodeValToRGB'); e_ = hs.color_ramp.elements; e_[0].position, e_[0].color = .20, (.050, .030, .022, 1); e_[1].position, e_[1].color = .86, (.66, .43, .25, 1); z_ = e_.new(.45); z_.color = (.20, .115, .070, 1); L.new(bq.outputs[0], hs.inputs[0])
@@ -24,11 +26,12 @@ def pesok_mat(n, K=None, tint=(.62, .42, .245), det='gravelly_sand', hz=(2500, 1
     s = N.new('ShaderNodeVectorMath'); s.operation = 'SCALE'; L.new(base.outputs[2], s.inputs[0]); L.new(k, s.inputs['Scale']); L.new(s.outputs[0], b.inputs['Base Color'])
     bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .55; bp.inputs['Distance'].default_value = .10; L.new(k, bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal']); hazy(m, hcol, *hz); return m
 _Z = {}
-def zemlya(c=None, R_=13000, zk=3., flat=(430, 1500), dune=.5):               # сетка земли вокруг города; высоты настоящие, крупнее в zk раз
+def zemlya(c=None, R_=13000, zk=3., flat=(430, 1500), dune=.5, gr=5.):               # сетка земли вокруг города; высоты настоящие, крупнее в zk раз
     c = c or CEN; K = Karta('bir', 'bir_h'); u = setka(R_); X, Y = np.meshgrid(u + c[0], u + c[1]); mx, my = K_xy(X, Y); h0 = float(K.vys(*[[q] for q in merc(*BT)])[0]); h = (K.vys(mx, my) - h0) * zk; r = np.hypot(X - c[0], Y - c[1]); k = np.clip((r - flat[0]) / (flat[1] - flat[0]), 0, 1); k = k * k * (3 - 2 * k)
     q = np.zeros_like(X)
     for a, f, p in ((2.4, 61, .3), (1.5, 37, 1.9), (.35, 13, 4.)): q += a * np.sin((X * .8 + Y * .6) / f * 2 * pi / 3 + p + 1.7 * np.sin((Y * .9 - X * .3) / (f * 4.3)))
-    Z = h * k + q * dune * np.clip((r - flat[0] * .7) / 260, 0, 1) - .02; _Z.update(x=u + c[0], y=u + c[1], z=Z); uv = np.stack(K.uv(mx, my), -1).reshape(-1, 2); n = len(u); i = (np.arange(n - 1)[:, None] * n + np.arange(n - 1)).ravel()
+    f_ = np.abs(np.sin((Y * .93 + X * .36) / 88 + 1.5 * np.sin(X / 210 + .4) + .8 * np.sin((X + Y) / 131))); f2 = .5 + .5 * np.sin(X / 173 + 2.1 * np.sin(Y / 260)); g_ = (1 - f_) ** 1.6 * (.25 + .75 * f2) * gr     # гребни дюн
+    Z = h * k + (q * dune + g_) * np.clip((r - flat[0] * .7) / 260, 0, 1) - .02; _Z.update(x=u + c[0], y=u + c[1], z=Z); uv = np.stack(K.uv(mx, my), -1).reshape(-1, 2); n = len(u); i = (np.arange(n - 1)[:, None] * n + np.arange(n - 1)).ravel()
     return meshnp('zemlya', np.stack([X, Y, Z], -1).reshape(-1, 3), np.stack([i, i + 1, i + n + 1, i + n], 1), [pesok_mat('pes_zem', 'bir')], uv=uv, smooth=True)
 def K_xy(X, Y):                                                                # метры сцены → меркатор
     mx, my = merc(*BT); s = 1 / (EQ * math.cos(math.radians(BT[1]))); return mx + (Y - CEN[1]) * s, my + (X - CEN[0]) * s

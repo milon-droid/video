@@ -49,9 +49,10 @@ def h_pik():                                                                   #
         u = ss(t, 0, 1.); cam((TVC[0] + lin(-.3, -3.2, u), TVC[1] - lin(2.1, 8.6, u), lin(1.25, 1.55, u)), (TVC[0] + lin(-.05, .5, u), TVC[1], lin(1.30, 2.3, u)), lin(25, 22, u))
     return st, .25
 @shot
-def h_uhod():                                                                  # «сваливаю»: камера улетает вперёд над пустыней к горам
-    svet_pu(22, -150, .62); zemlya(dune=1.); kamni((TVC[0], TVC[1] + 34), 90, 520, 5, 1.6); tv_stena((*TVC, 0))
-    def st(t): u = ss(t, -.15, 1.1); cam((TVC[0] + 1.5 - 7 * u, TVC[1] - 5 + 62 * u, lin(4.3, 7.5, u) + 2.4 * math.sin(u * 3.1)), (TVC[0] + 20 * u, TVC[1] + 190, lin(4, 14, u)), 20, roll=lin(.10, -.05, u))
+def h_uhod():                                                                  # «сваливаю»: камера улетает вперёд над дюнами к горам
+    svet_pu(17, -112, .62); zemlya(dune=1., gr=17, flat=(26, 400)); kamni((TVC[0], TVC[1] + 34), 50, 200, 5, 1.2); tv_stena((*TVC, 0))
+    H_ = lambda y: max(zz(TVC[0] - 7 * (y - TVC[1]) / 70, y + d) for d in (-10, 0, 10, 22))
+    def st(t): u = ss(t, -.15, 1.1); y = TVC[1] - 7.5 + 150 * u; cam((TVC[0] + .2 - 14 * u, y, 2.7 + 9 * math.sin(min(u * 2.2, pi / 2)) + .6 * max(0, H_(y))), (TVC[0] + 30 * u, y + 120, lin(3, 2, u)), 22, roll=lin(.10, -.05, u))
     return st, .25
 def dver_(x, y, z=0):                                                          # дверь в коробке посреди песка
     br = worn('dvk', (.50, .33, .17), rnd=.15); kr_ = worn('dvp', (.04, .16, .34), (.34, .24, .15), .50, 2.2); la = mt('lat', (.80, .55, .18), .22, 0, 1); b0 = set(sc.objects); [cu((s * .56, 0, 1.08), (.14, .20, 2.24), br) for s in (-1, 1)]; cu((0, 0, 2.24), (1.40, .24, .16), br); cu((0, 0, 2.345), (1.52, .30, .05), br); cu((0, 0, .03), (1.30, .34, .06), br); e = empt(set(sc.objects) - b0, 'KOR'); e.location = (x, y, z); b0 = set(sc.objects)
@@ -62,11 +63,12 @@ def h_dver():                                                                  #
     def st(t): u = ss(t, a - .32, a + .22); p.rotation_euler = (0, 0, 1.95 * u); w = ss(t, 0, 1.25); cam((D[0] + lin(-1.3, .02, ss(t, 0, .8)), D[1] - 5.6 + 7.8 * max(0, t) ** 2.1, lin(1.25, 1.5, t)), (D[0] + lin(.1, 1.5, t), D[1] + lin(0, 60, ss(t, .3, 1.)), lin(1.25, 3.2, t)), 22)
     return st, .3
 # ---------- место
+MVY = float(os.environ.get('MVY', 2400))
 @shot
 def m_vadi():                                                                  # низкий пролёт над настоящим рельефом к чёрным холмам
-    svet_pu(21, -60, .62); zemlya((CEN[0] + 300, CEN[1] + 2100), zk=3., flat=(0, 1), dune=1.); kamni((CEN[0] + 60, CEN[1] + 1260), 150, 500, 4, 2.2)
+    svet_pu(20, -78, .62); zemlya((CEN[0] + 300, CEN[1] + 2500), zk=3.4, flat=(0, 1), dune=1.4, gr=12)
     def st(t):
-        u = ss(t, -.3, 1.2); x, y = CEN[0] + lin(40, 190, u), CEN[1] + lin(1150, 1560, u); cam((x, y, zz(x, y) + lin(13, 34, u)), (CEN[0] + lin(260, 520, u), CEN[1] + 3200, lin(70, 120, u)), 21, roll=lin(-.10, .07, u))
+        u = ss(t, -.3, 1.2); x, y = CEN[0] + lin(40, 190, u), CEN[1] + lin(MVY, MVY + 420, u); cam((x, y, max(zz(x + a, y + b) for a in (-15, 0, 15) for b in (0, 30)) + lin(26, 52, u)), (x + lin(120, 190, u), y + 900, zz(x + 150, y + 900) + lin(6, 20, u)), 24, roll=lin(-.10, .07, u))
     return st, .3
 KMS = EQ / 1000 * math.cos(math.radians(21.9)); K0 = merc(33.65, 21.87); ll = lambda lon, lat, z=0: ((merc(lon, lat)[0] - K0[0]) * KMS, -(merc(lon, lat)[1] - K0[1]) * KMS, z)
 def snimok(n, z0=0., h=None, ex=7., sat=.72, v=.80, m=400):                    # снимок местности листом или с рельефом, 1 единица = 1 км
@@ -118,7 +120,7 @@ def flag_(x, y, z, W_=2.7, H_=1.8, hp=5.2):
     return at
 @shot
 def m_flag():                                                                  # флаг на каменистом бугре, за ним пустыня
-    svet_pu(24, -128, .66); zemlya((CEN[0], CEN[1] + 500), dune=1.2); x, y = CEN[0] + 4, CEN[1] - 20; R = RND(3); G = lib_('namaqualand_boulder_03', LOD0) + lib_('namaqualand_boulder_04', LOD0)
+    svet_pu(24, -128, .66); zemlya((CEN[0], CEN[1]), flat=(60, 300), dune=.8, gr=14); x, y = CEN[0] + 4, CEN[1] - 20; R = RND(3); G = lib_('namaqualand_boulder_03', LOD0) + lib_('namaqualand_boulder_04', LOD0)
     for i in range(46): a, r = R.uniform(0, 6.3), 1.9 * R.random() ** .6; o = link(bpy.data.objects.new('k', R.choice(G))); s = R.uniform(.25, .75) / max(np.ptp(np.array(o.bound_box), 0).max(), .01); o.scale = (s,) * 3; o.location = (x + a * 0 + r * math.cos(a), y + r * math.sin(a), max(0, .62 - .34 * r)); o.rotation_euler = (R.uniform(0, 6), R.uniform(0, 6), R.uniform(0, 6))
     kamni((x, y + 20), 50, 320, 7, .9, ok=lambda X, Y: math.hypot(X - x, Y - y) > 2.2 and Y > y - 5); f = flag_(x, y, .5)
     def st(t): f(1 + t * 2.9); u = ss(t); cam((x - lin(3.9, 1.9, u), y - lin(7.4, 6.6, u), lin(.75, 1.2, u)), (x + lin(.9, 1.1, u), y, lin(3.5, 3.7, u)), 21)

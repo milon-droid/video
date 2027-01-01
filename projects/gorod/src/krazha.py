@@ -112,11 +112,23 @@ def d_pust():                                                                  #
     def st(t): _ed2(F, 34 * t); u = ss(t); cam((lin(15.5, 17.5, u), lin(-27, -22, u), lin(2.3, 7.5, u)), (lin(4.5, 2, u), lin(14, 30, u), lin(4.2, 5.2, u)), 20)
     return st, .4
 VRZ = 0.
+_g1 = glb1
+def glb1(n, *a, **k):                                                          # верблюду — песочная шерсть
+    o = _g1(n, *a, **k)
+    if n == 'verblud' and not o.data.get('sh'): m = mt('sherst', (.50, .31, .16), .92, 0, 0, .35, 9, .02); o.data.materials.clear(); o.data.materials.append(m); o.data['sh'] = 1
+    return o
 @shot
 def c_fury():                                                                  # 365 фур стоят в пустыне до горизонта
     F, m = kolonna(70, (7, -44), (0, 30), 30, -130); [setattr(e, 'rotation_euler', (0, 0, 0)) for e in F]; [setattr(e, 'location', (2.7 - (i % 2) * 5.4, -36 + (i // 2) * 20.5, .12)) for i, e in enumerate(F)]
     def st(t): u = ss(t); cam((lin(3.4, .4, u), lin(-47, -62, u), lin(1.7, 13, u)), (0, 0, lin(3.0, 5.5, u)), 24)
     return st, .4
+# ---------- кафе: чашка из чайного набора Poly Haven (CC0)
+_g0 = glb
+def glb(n, x, y, h, rz=0, *a, z=0, **k):
+    if n != 'cup2': return _g0(n, x, y, h, rz, *a, z=z, **k)
+    with bpy.data.libraries.load(f'{B}/ph/tea_set_01/tea_set_01_1k.blend') as (q, t): t.objects = ['tea_set_01_saucer_circular_04', 'tea_set_01_cup_small_01']
+    for o, dz in zip(t.objects, (0, .008)): link(o); o.location = (x, y, z + dz); o.rotation_euler = (0, 0, rz); o.scale = (.8,) * 3
+    c = t.objects[1]; ko = mt('kofe', (.05, .022, .010), .12); bpy.ops.mesh.primitive_circle_add(vertices=48, radius=.034, fill_type='NGON', location=(x, y, z + .047)); bpy.context.object.data.materials.append(ko); return c
 # ---------- место для башни
 @shot
 def a_dvor():                                                                  # во двор опускается призрак башни
@@ -133,7 +145,7 @@ def a_rasshir():                                                               #
 @shot
 def p_dyuny():                                                                 # «с песком проблем нет»: от ящика вверх, кругом один песок
     almata(el=24, az=-130); m = zhelezo(); b = Bsh(m); b.vid(57.6, net=('a',)); lesa(worn('brus', (.46, .31, .17), rnd=.3))
-    def st(t): u = ss(t, 0, 1.); cam((CEN[0] - lin(120, 330, u), CEN[1] - lin(240, 640, u), lin(40, 240, u)), (CEN[0] + lin(0, 60, u), CEN[1] + lin(20, 300, u), lin(24, 0, u)), 20)
+    def st(t): u = ss(t, 0, 1.); cam((CEN[0] - lin(100, 230, u), CEN[1] - lin(200, 430, u), lin(36, 150, u)), (CEN[0] + lin(0, 30, u), CEN[1] + lin(20, 120, u), lin(24, 20, u)), 22)
     return st, .4
 def stroyka(m, kr2=True):                                                      # краны, фуры, детали у ног башни
     k = [bolshoy_kran(*pered(-96, -8)[:2], 150, .05)] + ([bolshoy_kran(*pered(92, 20)[:2], 175, 2.7)] if kr2 else []); R = RND(1)
@@ -205,8 +217,8 @@ def c_vopros():                                                                #
     return st, .5
 @shot
 def c_kacheli():                                                               # качели на верёвках с первого этажа башни, 50 метров
-    almata(el=34, az=-145); Bsh(zhelezo()); tr = mt('ver', (.55, .42, .26), .9); si = worn('sid', (.62, .05, .03), (.4, .3, .2), .5); b0 = set(sc.objects); [tube([(s * .42, 0, -49), (s * .42, 0, 0)], .028, tr) for s in (-1, 1)]; cu((0, 0, -49), (1.05, .36, .06), si); e = empt(set(sc.objects) - b0, 'KA'); O = pered(0, -31, 51.6); e.location = O; e.rotation_euler = (0, 0, RZ); plosh_ = krug(O[0], O[1], .01, 7, mt('pesch', (.70, .50, .30), .95, 0, 0, .7, 9, .03), .07)
-    def st(t): a = .30 * math.sin(t * 5.2 - .6); e.rotation_euler = (a, 0, RZ); u = ss(t); cam((O[0] - lin(5.2, 7.5, u), O[1] - lin(17, 25, u), lin(1.3, 1.0, u)), (O[0] + lin(1.2, 1.8, u), O[1], lin(5.8, 17.5, u)), 18)
+    almata(el=34, az=-145); Bsh(zhelezo()); tr = mt('ver', (.55, .42, .26), .9); si = worn('sid', (.62, .05, .03), (.4, .3, .2), .5); b0 = set(sc.objects); [tube([(s * .8, 0, -49), (s * .8, 0, 0)], .045, tr) for s in (-1, 1)]; cu((0, 0, -49), (1.9, .55, .12), si); e = empt(set(sc.objects) - b0, 'KA'); O = pered(0, -31, 51.6); e.location = O; e.rotation_euler = (0, 0, RZ); plosh_ = krug(O[0], O[1], .01, 7, mt('pesch', (.70, .50, .30), .95, 0, 0, .7, 9, .03), .07)
+    def st(t): a = .17 * math.sin(t * 6.5 - .6); e.rotation_euler = (a, 0, RZ); u = ss(t, -.1, 1.); cam((O[0] - lin(1.8, 3.2, u), O[1] - lin(6.5, 12.5, u), lin(1.3, .8, u)), (O[0] + lin(.1, .3, u), O[1], lin(3.4, 9.6, u)), lin(21, 16, u))
     return st, .5
 @shot
 def c_parizh():                                                                # Париж: вместо башни гора песка, голубь смотрит
@@ -216,6 +228,6 @@ def c_parizh():                                                                #
     return st, .3
 def o_vecher_():                                                               # финал: низкое солнце, город с башней
     svet_pu(9, -25, .9, 'qwantani_sunset_puresky', (1, .58, .30), 5.0); zemlya(dune=.8); kvartal(); Bsh(zhelezo())
-    def st(t): u = ss(t, -.1, 1.1); a = lin(-2.15, -1.25, u); r = lin(560, 620, u); cam((CEN[0] + r * math.cos(a), CEN[1] + r * math.sin(a), lin(60, 140, u)), (CEN[0], CEN[1], lin(128, 136, u)), 21)
+    def st(t): u = ss(t, -.1, 1.1); a = lin(-2.15, -1.25, u); r = lin(470, 520, u); cam((CEN[0] + r * math.cos(a), CEN[1] + r * math.sin(a), lin(45, 120, u)), (CEN[0], CEN[1], lin(138, 142, u)), 21)
     return st, .5
 SH['o_vecher'] = o_vecher_
