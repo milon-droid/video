@@ -66,3 +66,4 @@
 - Музыка (Kevin MacLeod, CC BY 4.0): Drums of the Deep, Five Card Shuffle, Whiskey on the Mississippi, Hustle, Parisian, Wholesome. Лютню из v1 убрали. Файлы: `projects/bashnya/assets/mus` (incompetech.com).
 - Подпись к посту дополнить: «© OpenStreetMap contributors. Imagery: USGS».
 - Выдумка ролика (не факт): посёлок не продаётся, сделка и торг придуманы. Хозяев не называем.
+- **Сдано на просмотр:** `render/gorod-v2.mp4`, 3:38, −14,4 LUFS (01.01.2027). Ждём правок. Слабо: план с песком в Париже (207–210 с) почти неподвижен, длина 3:38, небо в пустынных планах пустоватое.
