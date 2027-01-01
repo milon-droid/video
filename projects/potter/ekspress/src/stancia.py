@@ -4,6 +4,7 @@ PES = lambda: mm('pes_', lambda: img('pes_', 'old_stone_wall', .34, (1.05, .86, 
 def dvor(zar=0, r=30, gust=5200):                                                  # холмы, трава, две платформы, путь вдоль x; zar — заросло
     m = dolmat(); hazy(m, (.62, .68, .72), 90, 900, .6); fa = np.arange; X = np.concatenate([fa(-420, -50, 9.), fa(-50, 50, .9), fa(50, 421, 9.)]); Y = np.concatenate([fa(-70, -24, 3.), fa(-24, 26, .9), fa(26, 420, 8.)]); n = len(X); mesh('zem', [(x, y, gl(x, y)) for y in Y for x in X], [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(len(Y) - 1) for i in range(n - 1)], m, True); MT['pes'] = PES(); MT['plk'] = mm('plk', lambda: img('plk', 'concrete_wall_004', .3, (.56, .52, .46), .35, bump=.5)); b = MB2()
     for y in (-6.3, 3.6): b.box('pes', (0, y, .35), (64, 4.6, 1.1)); b.box('plk', (0, y, .94), (64.2, 4.9, .10))
+    b.box('pes', (0, 9.8, .35), (19.6, 7.8, 1.1)); b.box('plk', (0, 9.8, .935), (19.8, 8.0, .10))             # площадка под домом: без неё дом висел над пустотой
     b.done('pl'); relsy(lambda s: (s, -1.4, .02, pi / 2), -120, 120); R = random.Random(12); T_ = []; dolina_T()
     for _ in range(gust):
         x, y = R.uniform(-r, r), R.uniform(-22, 24)
