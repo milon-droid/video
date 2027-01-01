@@ -6,7 +6,7 @@ def _at1(s, *a, **k):
 Puffs.at = _at1
 def znak_bt(x, y, rz):
     si = mt('zsin', (.01, .07, .30), .4); be = mt('zbel', (.85, .85, .85), .5); se = mt('zser', (.35, .36, .38), .4, 0, .7); z = _hol(x, y)
-    e = novoe(lambda: ([cu((s * 1.3, 0, 1.6), (.12, .12, 3.6), se) for s in (-1, 1)], cu((0, 0, 2.95), (3.7, .07, 1.5), be), cu((0, -.02, 2.95), (3.56, .07, 1.36), si), nomer('BIR TAWIL', (-.35, -.07, 3.23), .58, (pi / 2, 0, 0), be), nomer('4 000 km', (-.35, -.07, 2.62), .50, (pi / 2, 0, 0), be), poly([(1.05, -.07, 2.75), (1.25, -.07, 2.75), (1.25, -.07, 3.05), (1.45, -.07, 3.05), (1.15, -.07, 3.45), (.85, -.07, 3.05), (1.05, -.07, 3.05)], [tuple(range(7))], be))); e.location = (x, y, z); e.rotation_euler = (0, 0, rz)
+    e = novoe(lambda: ([cu((s * 1.3, 0, 1.6), (.12, .12, 3.6), se) for s in (-1, 1)], cu((0, 0, 2.95), (3.7, .07, 1.5), be), cu((0, -.02, 2.95), (3.56, .07, 1.36), si), nomer('LE HAVRE', (-.35, -.07, 3.23), .58, (pi / 2, 0, 0), be), nomer('200 km', (-.35, -.07, 2.62), .50, (pi / 2, 0, 0), be), poly([(1.05, -.07, 2.75), (1.25, -.07, 2.75), (1.25, -.07, 3.05), (1.45, -.07, 3.05), (1.15, -.07, 3.45), (.85, -.07, 3.05), (1.05, -.07, 3.05)], [tuple(range(7))], be))); e.location = (x, y, z); e.rotation_euler = (0, 0, rz)
 znak = znak_bt
 def prop_(n, *a, **k): return prop(n, *a, **k)
 # ---------- город с нуля
@@ -244,7 +244,7 @@ def c_parizh():                                                                #
     return st, .3
 def o_vecher_():                                                               # финал: низкое солнце, город с башней
     svet_pu(9, -25, .9, 'qwantani_sunset_puresky', (1, .58, .30), 5.0); zemlya(dune=.8); kvartal(); Bsh(zhelezo())
-    def st(t): u = ss(t, -.1, 1.1); a = lin(-2.15, -1.25, u); r = lin(470, 520, u); cam((CEN[0] + r * math.cos(a), CEN[1] + r * math.sin(a), lin(45, 120, u)), (CEN[0], CEN[1], lin(138, 142, u)), 21)
+    def st(t): u = ss(t, -.1, 1.1); a = lin(-2.45, -0.95, u); r = lin(560, 430, u); cam((CEN[0] + r * math.cos(a), CEN[1] + r * math.sin(a), lin(60, 165, u)), (CEN[0], CEN[1], lin(138, 142, u)), 21)
     return st, .5
 SH['o_vecher'] = o_vecher_
 
