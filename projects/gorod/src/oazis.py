@@ -117,3 +117,10 @@ def park_blizko():
     try: pg = plitka_g(); pl = bpy.data.materials.get('plt'); [setattr(s_, 'material', pg) for o in sc.objects if o.type == 'MESH' for s_ in o.material_slots if s_.material == pl]
     except Exception as e: print('плитка', e)
 def _st(o, x, y, h, rz): q = np.array(o.bound_box); s = h / max(np.ptp(q[:, 2]), .01); o.scale = (s,) * 3; o.location = (CEN[0] + x, CEN[1] + y, .06 - q[:, 2].min() * s); o.rotation_euler = (0, 0, rz); return o
+def lenta(x0, x1, y0, y1, n=6000, seed=4):                                      # клумба-лента вдоль прямой дорожки: три цвета полосами (c_zhitel)
+    R = RND(seed); cv = [mt(f'klc{i}', c, .6) for i, c in enumerate(((.75, .04, .06), (.85, .80, .72), (.50, .10, .55)))] + [mt('kll', (.04, .10, .015), .7)]; V, Fc, M = [], [], []
+    for _ in range(n):
+        u0 = R.random(); x, y, z, s, u = x0 + (x1 - x0) * u0, R.uniform(y0, y1), R.uniform(.26, .42), R.uniform(.03, .052), R.uniform(0, 6); k = len(V)
+        V += [(x + s * math.cos(u + j * 1.2566), y + s * math.sin(u + j * 1.2566), z + .25 * s) for j in range(5)] + [(x, y, z - .5 * s)]; Fc += [(k + j, k + (j + 1) % 5, k + 5) for j in range(5)]; M += [min(int(u0 * 3), 2)] * 5; k = len(V); q = s * .6
+        V += [(x - q, y, .05), (x + q, y, .05), (x, y, z), (x - .09, y + .03, .05), (x - .05, y + .03, .05), (x - .12, y, .24), (x + .09, y, .05), (x + .05, y, .05), (x + .11, y, .22)]; Fc += [(k, k + 1, k + 2), (k + 3, k + 4, k + 5), (k + 6, k + 7, k + 8)]; M += [3] * 3
+    o = mesh('lenta', V, Fc, cv[0]); [o.data.materials.append(m) for m in cv[1:]]; o.data.polygons.foreach_set('material_index', M); o.data.update(); return o

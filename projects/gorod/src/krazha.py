@@ -222,7 +222,7 @@ def chemodan(x, y, rz):
     k = mt('chem', (.55, .07, .05), .45); r = mt('chr', (.08, .08, .09), .4, 0, .5); b0 = set(sc.objects); box((0, 0, .36), (.42, .24, .56), k, 0, .05); [cu((s * .12, 0, .78), (.018, .018, .30), r) for s in (-1, 1)]; cu((0, 0, .93), (.27, .03, .035), r); [ball((s * .15, d * .08, .04), .04, r) for s in (-1, 1) for d in (-1, 1)]; [cu((0, -.122, z), (.34, .008, .012), r) for z in (.24, .36, .48)]; e = empt(set(sc.objects) - b0, 'CH'); e.location = (x, y, .06); e.rotation_euler = (0, 0, rz); return e
 @shot
 def c_zhitel():                                                                # первый житель: маленькая фигурка со спины, чемодан, огромная башня
-    almata(el=30, az=-150); Bsh(zhelezo()); x, y = CEN[0] - .3, CEN[1] - 122; mesh('dr', [(x - 4, y - 60, .07), (x + 4, y - 60, .07), (x + 4, y + 40, .07), (x - 4, y + 40, .07)], [(0, 1, 2, 3)], plitka(), False); m = zhitel(x, y, MRZ); c_ = chemodan(x + .62, y - .1, .1)
+    almata(el=30, az=-150); Bsh(zhelezo()); x, y = CEN[0] - .3, CEN[1] - 122; mesh('dr', [(x - 4, y - 60, .07), (x + 4, y - 60, .07), (x + 4, y + 40, .07), (x - 4, y + 40, .07)], [(0, 1, 2, 3)], plitka_g(), False); lenta(x + 4.1, x + 5.2, y - 6, y + 38); lenta(x - 4.1, x - 5.2, y - 6, y + 38, seed=5); m = zhitel(x, y, MRZ); c_ = chemodan(x + .62, y - .1, .1)
     def st(t): d = 2.2 * t; m.location = (x, y + d, .06 + .035 * abs(math.sin(t * 15))); m.rotation_euler = (0, .03 * math.sin(t * 15), MRZ); c_.location = (x + .62, y - .1 + d, .06); u = ss(t); cam((x - lin(1.6, .9, u), y - lin(4.4, 6.6, u) + d, lin(.55, .9, u)), (x + lin(.2, .1, u), y + 16, lin(2.9, 7.6, u)), 20)
     return st, .4
 MRZ = pi

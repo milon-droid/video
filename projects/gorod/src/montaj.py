@@ -4,7 +4,7 @@ from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); B = '/tmp/claude-0/s/093717525681/scratchpad/big'; R = sys.argv[1]; ONLY = sys.argv[2:]; S = json.load(open(H + '/timeline.json'))['shot']
 RF = '/tmp/claude-0/s/093717525681/scratchpad/rife/rife-ncnn-vulkan-20221029-ubuntu/rife-v4.6'; PY = os.path.expanduser('~/.venvs/qwentts/bin/python'); [os.makedirs(f'{R}/{q}', exist_ok=True) for q in 'fm']
-OBR = {}                                                             # начало плана срезать: дерево закрывает кадр
+OBR = {'g_oblet': 5}                                                             # начало плана срезать: дерево закрывает кадр
 def rife(src, dst, N): shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst); subprocess.run([PY, H + '/../../../tools/rife_cpu.py', src, dst, str(N), RF], check=True, stdout=subprocess.DEVNULL); return sorted(glob.glob(dst + '/*.png'))
 def one(k):
     a, b = S[k]; f0, N = round(a * 30), round(b * 30) - round(a * 30); d = next(q for q in ((f'{B}/f8/b_{k[2:]}',) if os.environ.get('BUK') else ()) + (f'{B}/f8/{k}',) if glob.glob(q + '/*.png')); F = sorted(glob.glob(d + '/*.png')); F = F[OBR.get(k, 0):]
