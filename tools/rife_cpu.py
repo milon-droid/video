@@ -48,7 +48,7 @@ class Net:
             for q in O: v[q] = y
         return v['out0']
 def main(src, dst, N, model):
-    os.makedirs(dst, exist_ok=True); f = sorted(x for x in os.listdir(src) if x.endswith('.png')); C = len(f); net = Net(model); cache = {}
+    os.makedirs(dst, exist_ok=True); f = sorted(x for x in os.listdir(src) if x.endswith(('.png', '.jpg'))); C = len(f); net = Net(model); cache = {}
     def load(i):
         if i not in cache:
             [cache.pop(k) for k in list(cache) if k < i - 1]; a = torch.from_numpy(np.array(Image.open(f'{src}/{f[i]}').convert('RGB'))).permute(2, 0, 1)[None].float() / 255; h, w = a.shape[2:]; cache[i] = (F.pad(a, (0, -w % 32, 0, -h % 32), mode='replicate'), h, w)

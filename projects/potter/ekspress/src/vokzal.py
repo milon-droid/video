@@ -115,8 +115,8 @@ def _razbeg(skvoz):                                                             
     perron(); znak('9', -1.0, -2.86, 4.6, 1.25); znak('10', 1.0, -2.86, 4.6, 1.25); lyudi_perron(5); T_ = telezhka(); T_.rotation_euler = (0, 0, pi); h = Ch(4, 0, -7, .9, pi, .84); return T_, h
 @shot
 def v10():                                                                         # бежит и исчезает в стене
-    T_, h = _razbeg(1); P_ = Puffs(16, (.80, .76, .66), .8) if False else None; g = emi('mag', (1, .80, .45), 6); w = bxx((0, -2.80, 2.0), (1.6, .02, 2.2), g)
-    def step(t): y = -12.5 + 12.6 * ss(t, 0, 1.15); T_.location = (0, y, .9); h.at(0, y - 1.12, .9); h.pose(**{**walkp(t * 5.5, .95), 'lean': .35, 'sh': (1.0, 1.0), 'el': (.3, .3)}); w.hide_render = not (-3.4 < y < -.9); w.scale = (1 + .1 * math.sin(t * 40),) * 3; cam((3.6 - 1.7 * t, -14.0 + 6.2 * t, 1.75), (0, -4 + 1.0 * t, 1.9), 24, roll=.05 * math.sin(t * 5))
+    T_, h = _razbeg(1); P_ = Puffs(16, (.80, .76, .66), .8) if False else None; w = lamp((0, -3.5, 1.5), 1, (1, .74, .36), .5); w = w or [o for o in bpy.data.objects if o.type == 'LIGHT'][-1]
+    def step(t): y = -12.5 + 12.6 * ss(t, 0, 1.15); T_.location = (0, y, .9); h.at(0, y - 1.12, .9); h.pose(**{**walkp(t * 5.5, .95), 'lean': .35, 'sh': (1.0, 1.0), 'el': (.3, .3)}); w.data.energy = 1500 * max(0, 1 - abs(y + 2.3) / 1.6); cam((3.6 - 1.7 * t, -14.0 + 6.2 * t, 1.75), (0, -4 + 1.0 * t, 1.9), 24, roll=.05 * math.sin(t * 5))
     return step, .35
 @shot
 def v4():                                                                          # на Кингс-Кросс между 9 и 10 — рельсы: разбежался и вылетел

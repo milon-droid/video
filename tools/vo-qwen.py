@@ -74,12 +74,12 @@ REF = lambda r: Path(roles[r]["ref_wav"]) if roles[r].get("ref_wav") else REF_DI
 REFTXT = lambda r: roles[r]["ref"] if roles[r].get("ref_wav") else (REF_DIR / f"{r}.txt").read_text(encoding="utf-8")
 need = sorted({l["role"] for l in lines if not REF(l["role"]).exists()})
 if need:  # голоса по описанию
-    vd = Qwen3TTSModel.from_pretrained(a.vd, device_map="cpu", dtype=torch.float32)
+    vd = Qwen3TTSModel.from_pretrained(a.vd, device_map="cpu", dtype=torch.bfloat16 if os.environ.get("VO_BF16") else torch.float32)
     for r in need:
         w, sr = vd.generate_voice_design(text=roles[r]["ref"], language=a.lang, instruct=roles[r]["instruct"])
         sf.write(REF_DIR / f"{r}.wav", w[0], sr); (REF_DIR / f"{r}.txt").write_text(roles[r]["ref"], encoding="utf-8"); print("голос", r, round(len(w[0]) / sr, 1), "с")
     del vd
-tts = Qwen3TTSModel.from_pretrained(a.vd if a.direct else (a.rus if a.lang == "Russian" else a.base), device_map="cpu", dtype=torch.float32)
+tts = Qwen3TTSModel.from_pretrained(a.vd if a.direct else (a.rus if a.lang == "Russian" else a.base), device_map="cpu", dtype=torch.bfloat16 if os.environ.get("VO_BF16") else torch.float32)
 prompts = {}
 def f0_track(y, sr):
     """высота тона по кадрам 40 мс (автокорреляция), 0 — нет голоса"""
@@ -146,8 +146,9 @@ for ln in lines:
         if judge:
             sb, sw = stress_bad(w[0], sr, ln); sc -= 10 * sb
             if sw: inf += "ударения: " + ",".join(sw) + " "
-            if a.chisto: bk, sl = bukvy(w[0], sr, ln); sc -= 60 * (1 - bk); inf += f"буквы {bk:.3f} [{sl}] "
+            if a.chisto: bk, sl = bukvy(w[0], sr, ln); sc -= 60 * (1 - bk); chist = not sw and bk >= .965; inf += f"буквы {bk:.3f} [{sl}] "
         if sc > best_s: best, best_s, info = w[0], sc, inf
+        if judge and a.chisto and chist and not inf.startswith('упёр') and 'предел' not in inf: break  # дубль чистый: ударения верны, буквы на месте — следующие не нужны
     raw, wav = out / f"{ln['id']}.raw.wav", out / f"{ln['id']}.wav"; sf.write(raw, best, sr)
     af = "highpass=f=70,lowpass=f=12000,acompressor=threshold=-20dB:ratio=2:attack=8:release=120"
     p = ln.get("pitch", 1.0)

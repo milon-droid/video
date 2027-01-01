@@ -11,7 +11,9 @@ cur=$(git rev-parse --abbrev-ref HEAD); start=$(git rev-parse HEAD)
 for b in $(git branch -r --format='%(refname:short)' | grep '^origin/claude/' | grep -v "origin/$cur$"); do
   if git merge-base --is-ancestor "$b" HEAD; then continue; fi
   echo "== $b: $(git log --oneline -1 "$b")"
-  if git merge --no-edit "$b" >/dev/null 2>&1; then echo "   влито"; continue; fi
+  if err=$(git merge --no-edit "$b" 2>&1); then echo "   влито"; continue; fi
+  # слияние даже не началось (мешают неотслеживаемые файлы, разные истории) — раньше это проходило молча
+  git rev-parse -q --verify MERGE_HEAD >/dev/null || { echo "   НЕ ВЛИТО: $(echo "$err" | tail -4)"; nevlito=1; continue; }
   bad=$(git diff --name-only --diff-filter=U | grep -v '^knowledge/.*\.md$' || true)
   if [ -n "$bad" ]; then git merge --abort; echo "   конфликт не в knowledge/: $bad — разобрать вручную"; continue; fi
   for f in $(git diff --name-only --diff-filter=U); do python3 - "$f" <<'PY'
@@ -23,4 +25,4 @@ PY
     git add "$f"; done
   git commit -q --no-edit && echo "   влито (конфликты в knowledge/ объединены)"
 done
-[ "$(git rev-parse HEAD)" = "${start:-}" ] && echo "новых изменений из других чатов нет"
+[ "$(git rev-parse HEAD)" = "${start:-}" ] && { [ -n "${nevlito:-}" ] && echo "ВНИМАНИЕ: есть невлитые ветки, знания могут быть старыми" || echo "новых изменений из других чатов нет"; }

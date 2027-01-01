@@ -7,13 +7,13 @@ def vys_g(x, y):                                                                
     global _H
     if _H is None: im = bpy.data.images.load(_ek + '/../assets/karta/gb_h.png'); im.colorspace_settings.name = 'Non-Color'; w, h = im.size; _H = np.array(im.pixels[:], np.float32).reshape(h, w, 4)[..., 0]
     h, w = _H.shape; i, j = min(max((x / KW + .5) * w - .5, 0), w - 1.01), min(max((y / KH + .5) * h - .5, 0), h - 1.01); a, b = int(j), int(i); u, v = j - a, i - b; return .012 + .034 * float((_H[a, b] * (1 - v) + _H[a, b + 1] * v) * (1 - u) + (_H[a + 1, b] * (1 - v) + _H[a + 1, b + 1] * v) * u) + .05 * max(0, abs(x) / (KW / 2) - .90) ** 1.3 * 2
-def stol_g():
+def stol_g(kar='gb.jpg'):
     globals()['HZ'] = (.02, .014, .010); sky('mud_road_puresky', .012, 60, 2); m = mm('stl', lambda: img('stl', 'dark_wood', 1.1, (.50, .38, .28), .5, bump=.7)); mesh('stl', [(-3, -3, 0), (3, -3, 0), (3, 3, 0), (-3, 3, 0)], [(0, 1, 2, 3)], m, False, uv=[(-3, -3), (3, -3), (3, 3), (-3, 3)])
-    k, T, b = _mat('kar', .72); q = T.nodes.new('ShaderNodeTexImage'); q.image = bpy.data.images.load(_ek + '/../assets/karta/gb.jpg'); T.links.new(q.outputs[0], b.inputs['Base Color']); n = 220; X = np.linspace(-KW / 2, KW / 2, n); Y = np.linspace(-KH / 2, KH / 2, n)
+    k, T, b = _mat('kar', .72); q = T.nodes.new('ShaderNodeTexImage'); q.image = bpy.data.images.load(_ek + '/../assets/karta/' + kar); T.links.new(q.outputs[0], b.inputs['Base Color']); n = 220; X = np.linspace(-KW / 2, KW / 2, n); Y = np.linspace(-KH / 2, KH / 2, n)
     mesh('kar', [(x, y, vys_g(x, y)) for y in Y for x in X], [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(n - 1) for i in range(n - 1)], k, True, uv=[(x / KW + .5, y / KH + .5) for y in Y for x in X])
     s = [plamyaS(.86, .52, .30), plamyaS(-.84, .10, .20), plamyaS(.84, -.50, .24)]; lamp((-1.2, -1.4, 1.5), 9, (.45, .60, 1), .5); return s
 def ezda_g(n, t0, t1):                                                             # игрушечный экспресс едет по линии n
-    sv = stol_g(); K_ = .0062; L = Lok('kras'); g = [(L.g, 0.), (tender()[0], 9.4)] + [(vagon(1.2)[0], 23.2 + 20.1 * i) for i in range(3)]; [setattr(q, 'scale', (K_,) * 3) for q, _ in g]; D_ = Par(34, (.93, .92, .90), .95, .016, 1.6, 3, .6); f = lamp((0, 0, 0), .10, (1, .8, .5), .004); L_ = sum((put_g(n, (i + 1) / 60) - put_g(n, i / 60)).length for i in range(60))
+    sv = stol_g('gb_bez.jpg' if n == 2 else 'gb.jpg'); K_ = .0062; L = Lok('kras'); g = [(L.g, 0.), (tender()[0], 9.4)] + [(vagon(1.2)[0], 23.2 + 20.1 * i) for i in range(3)]; [setattr(q, 'scale', (K_,) * 3) for q, _ in g]; D_ = Par(34, (.93, .92, .90), .95, .016, 1.6, 3, .6); f = lamp((0, 0, 0), .10, (1, .8, .5), .004); L_ = sum((put_g(n, (i + 1) / 60) - put_g(n, i / 60)).length for i in range(60))
     def step(t):
         u = t0 + (t1 - t0) * ss(t, .02, .98); T0 = t * 5
         for q, d in g:
@@ -24,7 +24,7 @@ def ezda_g(n, t0, t1):                                                          
     return step
 @shot
 def kg0():                                                                         # вся дорога на карте при свечах
-    sv = stol_g(); g = Lok('kras').g; g.scale = (.011,) * 3; p = put_g(1, .04); g.location = (p.x, p.y, vys_g(p.x, p.y) + .002); d = put_g(1, .06) - put_g(1, .02); g.rotation_euler = (0, 0, math.atan2(d.x, -d.y))
+    import sys; sv = stol_g('gb_bez2.jpg' if any(q.startswith('kg0@b') for q in sys.argv) else 'gb.jpg'); g = Lok('kras').g; g.scale = (.011,) * 3; p = put_g(1, .04); g.location = (p.x, p.y, vys_g(p.x, p.y) + .002); d = put_g(1, .06) - put_g(1, .02); g.rotation_euler = (0, 0, math.atan2(d.x, -d.y))
     def step(t): u = ss(t); cam((.10 - .16 * u, -1.75 + .70 * u, 1.75 - .50 * u), (0, .0 + .05 * u, 0), 33, f=4); [setattr(l.data, 'energy', 5.2 * (1 + .1 * math.sin(t * 35 + i * 2))) for i, l in enumerate(sv)]
     return step, 2.2
 @shot
