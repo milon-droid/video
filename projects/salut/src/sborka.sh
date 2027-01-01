@@ -1,0 +1,6 @@
+#!/bin/bash
+# bash sborka.sh <папка 3D> <папка съёмки> <ролики> <рабочая> <выход.mp4> [kadry] [film] [zvuk]
+cd "$(dirname "$0")"; F=$1 Y=$2 R=$3 O=$4 OUT=$5; shift 5; DO="${*:-kadry film zvuk}"; N=$(python3 -c "import json;print(round(json.load(open('timeline.json'))['dur']*30))"); T=$((N/3)); mkdir -p $O ../render
+if [[ $DO == *kadry* ]]; then for i in 0 1 2 3; do python3 kadry.py $F $Y $O --n 4 --i $i & done; wait; fi
+if [[ $DO == *film* ]]; then node list.js $O film $O/k1.mp4 0 $T & node list.js $O film $O/k2.mp4 $T $((2*T)) & node list.js $O film $O/k3.mp4 $((2*T)) $N & wait; printf "file 'k1.mp4'\nfile 'k2.mp4'\nfile 'k3.mp4'\n" > $O/k.txt; ffmpeg -v error -y -f concat -safe 0 -i $O/k.txt -c copy $O/kv.mp4; fi
+if [[ $DO == *zvuk* ]]; then node list.js $O sob; python3 audio.py $R; ffmpeg -v error -y -i ../render/mix.wav -af "acompressor=threshold=-32dB:ratio=2.2:attack=6:release=180:makeup=1,volume=9dB,alimiter=limit=0.5:level=false" -ar 48000 $O/kmix.wav; ffmpeg -v error -y -i $O/kv.mp4 -i $O/kmix.wav -map 0:v -map 1:a -c:v libx264 -preset medium -crf 19 -maxrate 7M -bufsize 12M -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a pcm_s16le -shortest $O/kf.mkv; python3 ../../../tools/master.py $O/kf.mkv $OUT; ls -la $OUT; fi; echo "СОБРАН $(date +%H:%M)"
