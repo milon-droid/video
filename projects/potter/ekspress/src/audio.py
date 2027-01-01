@@ -80,7 +80,7 @@ for q in K:
 chuhi(C('e6', 2)['a'], C('e6', 2)['b'], .5, .055, -.5); gudok(C('e1', 0)['a'] + .15, 1.1, .030); gudok(ww('s4', 'вернулся') - .2, 1., .026); gudok(ww('f2', 'ехать') - .3, .9, .022)
 q = C('i1', 0)['a']; k_ = 2.8 / 2.4; [z('impact-light-hard', q + (o + .085 * i) * k_, .014, .12, sp=.75 + .04 * (i % 3)) for o in (.22, .62) for i in range(5)]
 [z('impact-light-firm', C('h1', 0)['a'] + .15 + .19 * i, .018, .15, sp=.9) for i in range(6)]; z('whoosh-fast-soft', ww('h1', 'стену') + .05, .030, .3); z('whoosh-fast-soft', C('w9', 2)['a'] + .5, .030, .3)
-q = C('c4', 1); z('oc-CHAINMvmt_ChainsCreepy_OS_01', q['a'] + .2, .014, 1.0, b=.4); q = C('c4', 2); HIT = q['a'] + (q['b'] - q['a']) * (.46 - .42) / .38; z('cinematic-slam-big', HIT, .070, 1.5, b=.8); z('bsb-glass-smash' if 'bsb-glass-smash' in PATH else 'impact-heavy-hard', HIT + .04, .045, 1.1, b=.5)      # часы упали: музыка на миг обрывается
+q = C('c4', 2); z('oc-CHAINMvmt_ChainsCreepy_OS_01', q['a'] + .2, .014, 1.0, b=.4); q = C('c4', 3); HIT = q['a'] + (q['b'] - q['a']) * (.46 - .42) / .38; z('cinematic-slam-big', HIT, .070, 1.5, b=.8); z('bsb-glass-smash' if 'bsb-glass-smash' in PATH else 'impact-heavy-hard', HIT + .04, .045, 1.1, b=.5)      # часы упали: музыка на миг обрывается
 z('impact-deep-firm', ww('c6', 'навсегда'), .050, .8, sp=.7); z('impact-deep-firm', ww('e9', 'лом'), .045, .7, sp=.7); z('oc-VOXWhsp_WhispersCreepyReverb_OS_01', C('e8', 3)['a'] + .5, .016, 1.5, b=.6); z(BUM, ww('m3', 'раздробим') + .1, .06, .8, sp=.6); kam(ww('q8', 'камень') + .1, .036)
 p_ = ww('q7', 'пишите') + .24; [z(('keyboard-letter-soft', 'keyboard-letter-medium', 'keyboard-letter-firm')[n % 3], p_ + n * .058, .020, .12) for n in range(17)]
 M_ = [q for q in ZV if 'keyboard' not in q[1] and not C('i1', 0)['a'] <= q[0] <= C('i1', 0)['b']]; print('звуков', len(M_), 'в минуту', round(len(M_) / D * 60, 1))
@@ -93,7 +93,7 @@ _w = int(1.5 * SR); _i = int(HIT * SR); _e = np.ones(_w); _k = int(.10 * SR); _e
 # голос впереди: фон уходит и возвращается плавно (как в «Париже»), а не качается в каждой паузе
 e = np.abs(vo).max(1); w = SR // 50; m_ = e[:N // w * w].reshape(-1, w).max(1) > .012; gg = np.zeros(len(m_)); k = 0.
 for i, on in enumerate(m_): k += ((1. if on else 0.) - k) * (.35 if on else .035); gg[i] = k
-G = np.interp(np.arange(N), np.arange(len(m_)) * w + w / 2, gg)[:, None].astype('f4'); bg = mu * (1.0 - .62 * G) * .95 + fx * (1 - .45 * G) * .8
+G = np.interp(np.arange(N), np.arange(len(m_)) * w + w / 2, gg)[:, None].astype('f4'); bg = mu * (1.0 - .55 * G) * 2.3 + fx * (1 - .45 * G) * 1.25
 h = SR // 100; rr = lambda x: np.sqrt(np.convolve((x[:N // h * h] ** 2).mean(1).reshape(-1, h).mean(1), np.ones(25) / 25, 'same')) + 1e-6; ev, eb = rr(vo), rr(bg)      # голос всегда громче фона хотя бы на 6 дБ
 g = np.where(ev > .02, np.minimum(1, ev * .5 / eb), 1); g = np.convolve(np.pad(np.array([g[max(0, i - 4):i + 5].min() for i in range(len(g))]), 6, 'edge'), np.ones(13) / 13, 'valid'); bg *= np.interp(np.arange(N), np.arange(len(g)) * h + h / 2, g)[:, None]
 L_ = [(20 * np.log10(ev[i] / eb[i] / g[i]), i / 100) for i in range(0, len(ev), 25) if ev[i] > .03]; print('голос над фоном, дБ: медиана', round(sorted(L_)[len(L_) // 2][0], 1), 'худшие', [(round(float(a), 1), b) for a, b in sorted(L_)[:4]]); m = vo + bg
