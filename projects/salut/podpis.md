@@ -7,6 +7,6 @@
 Ракеты дома не повторяй.
 
 Съёмка: @silentpyrotechnics
-Музыка: Kevin MacLeod (incompetech.com), CC BY 4.0 — Movement Proposition, Spy Glass, Mischief Maker, Motherlode, Rising Tide
+Музыка: Kevin MacLeod (incompetech.com), CC BY 4.0 — Movement Proposition, Spy Glass, Mischief Maker, Motherlode
 3D CC BY (Sketchfab): «SHC MC Free Promotion Car» denniswoo1993 · «SpaceX Starship SN24 Superheavy BN7» Clarence365 · «Boeing787» manilov.ap. Небо, трава, деревья — Poly Haven (CC0)
 #салют #фейерверк #какэтоработает #физика #новыйгод
