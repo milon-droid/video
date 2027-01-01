@@ -4,9 +4,9 @@ import json, os, re, subprocess, sys, wave, numpy as np
 from lines import L
 H = os.path.dirname(os.path.abspath(__file__)); D = dict(L); SRC = f'{H}/../assets/vo/v1'
 # новая реплика: (откуда, номера фраз)
-OBSH = dict(h1='01', h2='012', h3='012', a1='1', a2='012', a3='012', a4='012', a5='1', b1='012', b2='01', b3='01', g1='01', g2='012', g3='012', c1='01', c2='01', c3='34', c4='01', d1='0', d4='012', d5='0', d8=('d5', '12'), d6='0123', d7='12', e1='0', e2='1', e3='01')
+OBSH = dict(h1='01', h2='012', h3='012', a1='1', a2='012', a3='012', a4='012', a5='1', b1='012', b2='01', b3='01', g1='01', g2='012', g3='012', c1='01', c2='01', c3='34', c4='012', d1='0', d4='012', d5='0', d8=('d5', '12'), d6='0123', d7='12', e1='0', e2='1', e3='01')
 VER = {'a': (1., {**OBSH, 'h3': '12', 'b2': None, 'b1': '01', 'a3': '12', 'g1': '0', 'g3': '02', 'c1': '02', 'd4': '012', 'd6': None}),
-       'b': (1.2, {**OBSH, 'h3': '12', 'a3': '12', 'b1': '01', 'c1': '02', 'c2': '012', 'd2': '1'})}
+       'b': (1.2, {**OBSH, 'h3': '12', 'a3': '12', 'b1': '01', 'c1': '02', 'c2': '012', 'd2': None})}
 ORD = 'h1 h2 h3 a1 a2 a3 a4 a5 b1 b2 b3 g1 g2 g3 c1 c2 c3 c4 d1 d2 d4 d5 d8 d6 d7 e1 e2 e3'.split()
 def frazy(s): w = s.split(); o = [[]]; [(o[-1].append(j), re.search(r'[.!?…]$', x) and o.append([])) for j, x in enumerate(w)]; return [x for x in o if x]
 if __name__ == '__main__':

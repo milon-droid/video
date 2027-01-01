@@ -6,7 +6,7 @@ import sys
 VER = os.environ.get('VER', 'a'); VO = f'{P}/assets/vo/{VER}'; L = json.load(open(VO + '/lines_v.json')); K12 = {'a': 1., 'b': 1.2}[VER]
 def kraya(f): w_ = wave.open(f); x = np.frombuffer(w_.readframes(w_.getnframes()), '<i2').reshape(-1, w_.getnchannels()).astype(float).mean(1); h = w_.getframerate() // 100; e = np.sqrt((x[:len(x) // h * h].reshape(-1, h) ** 2).mean(1)); v = np.where(e > max(60, e.max() * .03))[0]; return v[0] / 100, (len(e) - v[-1]) / 100, w_.getnframes() / w_.getframerate()
 ID = [i for i, _ in L]; KR = {i: kraya(f'{VO}/z_{i}.wav') for i in ID}; W = json.load(open(f'{VO}/words.json')); DL = dict(L)
-PZ = {i: .24 if VER == 'a' else .20 for i in ID}; PZ.update({i: .36 for i in 'a1 g1 c1 d1 e1 e3'.split()})
+PZ = {i: .20 for i in ID}; PZ.update({i: .30 for i in 'a1 g1 c1 d1 e1 e3'.split()})
 # ЗРЕЛИЩЕ: диктор молчит, звучит сама съёмка. Тишина перед репликой, с
 ZR = dict(h1=1.35, d8=3.3, d7=2.9); ZR['b2' if 'b2' in ID else 'b3'] = 5.6; ZR['c3'] = 5.0; ZR['e2'] = .4
 V = {}; t = 0.
