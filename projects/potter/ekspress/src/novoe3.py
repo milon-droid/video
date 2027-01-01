@@ -137,3 +137,12 @@ def opor():                                                                     
         [m.at(C.x + s * 4.1, C.y - 1.4, zv + .05) for s, m in zip((-1, 1), V_)]; [m.pose(**karp(t * 3.2 + i * .4)) for i, m in enumerate(V_)]; [m.pose(**(karp(t * 3 + p) if e == 'mol' else dict(sh=(.2, .5), el=(.5, 1.)))) for m, e, x, y, z, rz, p in M_.E]
         e = ss(t); a = -2.10 + .42 * t; r = 21 + 8 * e; cam((C.x + r * math.cos(a), C.y + r * math.sin(a), z0 + 2.0 + 13 * e), (C.x, C.y, z0 + 4.2 + 7.5 * e), 21)
     return step, .35
+@shot
+def dolp():                                                                        # пустая долина до моста: болото, река, разметчики с вешками
+    day(.72, -60, 34); dolina(c=(-50, -96), derev=700); reka(); kr, be = krm('vek', (.50, .05, .03), .6), mm('blk', lambda: _mat('blk', .6, (.80, .78, .70))[0]); dk = DOSK()
+    for k in range(-9, 10):
+        x, y, z, a = pm(k * 15.24); zg = GL(x, y); [rod((x, y, zg + .9 * i), (x, y, zg + .9 * (i + 1)), .11, kr if i % 2 else be) for i in range(5)]
+    M_ = brig([('sto', -58, -90, 0, 2.6), ('idi', -66, -92, 0, 1.6), ('sto', -52, -88, 0, 2.2), ('kir', -47, -93, 0, 2.)], 3); [m.at(x, y, GL(x, y)) for m, _, x, y, z, rz, p in M_.E]; n = group(lambda: [rod((.5 * math.cos(a), .5 * math.sin(a), 0), (0, 0, 1.4), .035, dk) for a in (0, 2.1, 4.2)] + [rod((-.2, 0, 1.5), (.2, 0, 1.5), .06, ZOLO())]); n.location = (-57.2, -89, GL(-57.2, -89))
+    def step(t):
+        [m.pose(**(digp(t * 3 + p) if e == 'kir' else walkp(t * 3 + p, .5) if e == 'idi' else dict(sh=(.9, .6), el=(.9, 1.0)))) for m, e, x, y, z, rz, p in M_.E]; cam((-74 + 20 * t, -112 + 6 * t, 10 + 9 * t), (-34 + 30 * t, -40, 10 + 2 * t), 23)
+    return step, .3

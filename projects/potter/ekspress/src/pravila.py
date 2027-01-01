@@ -12,5 +12,7 @@ if re.search('CreaksCreepy', open(H + '/audio.py').read()): bad.append('ОШИБ
 if not 7 <= T['vo']['i1'][0] <= 12: bad.append(f"ОШИБКА: заставка на {T['vo']['i1'][0]:.1f} с, в «Титанах» на 9,5")
 I_ = [q['src'] for q in K if q['src'][:4] == 'img:']; D_ = {x for x in I_ if I_.count(x) > 1}
 if D_: bad.append(f'ОШИБКА: картинка повторяется: {D_}')
+ZH = {'zub', 'gost', 'm12', 'b1', 'b2', 'v9', 'st1', 'st2', 'st3'} & {q['src'][3:].split('@')[0] for q in K}      # отзыв №49: житейские истории не в 3D
+if ZH: bad.append(f'ОШИБКА: 3D не про стройку: {ZH} — нужны фото или кадры')
 n = len([q for q in K if q['src'][:3] == '3d:']); x = sum(q['b'] - q['a'] for q in K if q['src'][:3] == '3d:') / T['dur']
 print(*bad or ['правила автора: ок'], f'3D {x:.0%} времени, {n} из {len(K)} кусков', sep='\n')

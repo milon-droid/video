@@ -34,7 +34,7 @@ MORE, VETER, PTICY, DOZHD, ZAL = 'oc-WATRWave_OceanWaves_LOOP_01', 'bsb-wind-str
 CAR = 'oc-VEHCar_CarEngineSlow_LOOP_01'; SNEG = 'bsb-snow-footsteps-loop'
 FON = {}
 LES = 'oc-WINDVege_LightWindTreesBirds_LOOP_01'
-for id_, lev, names in ((LES, .012, 'hp-gl-01 m0 most m4 opal svod a-most1 a-most2 a-most3 a-loshad a-gotlend1 goatland st1 st2 st3 f-hogsmid sentpankras v7'), (VETER, .010, 'b1 b2 a-svalka2 a-svalka4 a-svalka5 a-olton1 sverlo v9 f-volan'), (DOZHD, .014, 'f-dozhd f-dozhd3 f-dementor kupd'), (ZAL, .008, 'v8 m12 hp-hog-03')):
+for id_, lev, names in ((LES, .012, 'hp-gl-01 m0 most m4 opal svod a-most1 a-most2 a-most3 a-loshad a-gotlend1 goatland st1 st2 st3 f-hogsmid sentpankras v7 gos2 pus kol dug2 dolp yama opor a-most3 most-jac uamh4'), (VETER, .010, 'a-svalka5 wo-h4 wo-yard a-olton1 sverlo v9 f-volan'), (DOZHD, .014, 'f-dozhd f-dozhd3 f-dementor kupd'), (ZAL, .008, 'v8 m12 hp-hog-03')):
     for x in names.split(): FON[x] = (id_, lev)
 i = 0
 while i < len(K):                                                                      # места: тихий фон под голосом
@@ -64,6 +64,7 @@ def gudok(t, d=1.0, lev=.035): k = int(d * SR); s = np.arange(k) / SR; v = 1 + .
 par = lambda t, lev=.03, d=1.2: z('bsb-steam-hiss', t, lev, d, b=.5)
 PL = {'v9': lambda a: (z('bsb-heavy-chain', a + .15, .022, .9), z('cinematic-slam-big', a + .9, .045, 1.3, b=.7)), 'v5': ryad(der, .3, .9), 'v8': lambda a: z(BUM, a + .4, .035, .5, sp=.6), 'dugi': lambda a: [mol(a + x, .016, .8) for x in (.25, .85, 1.45, 2.05)], 'v7': ryad(kam, .35, 1.), 'e3': lambda a: (mol(a + .2, .018, .8), z(BUM, a + .7, .05, .6, sp=.6)), 'koleso': lambda a: z('impact-medium-firm', a + .2, .03, .5, sp=.7), 'e7': lambda a: par(a + .3, .022), 'topka': lambda a: z('foley-fabric-touch', a + .3, .03, .27, sp=.6),
       'b1': lambda a: z('oc-CHAINMvmt_ChainsCreepy_OS_01', a + .2, .016, 1.2, b=.4), 'b2': lambda a: [mol(a + x, .018, 1.1) for x in (.3, .8)], 'b6': lambda a: shl(a + .4), 'zub': lambda a: pl_(a + .5), 'sverlo': lambda a: [mol(a + x, .016, 1.3) for x in (.2, .45, .7, .95, 1.2, 1.45)], 'opal': ryad(der, .3, .7, 1.1), 'svod': ryad(kam, .4, 1.1), 'm12': lambda a: (z(BUM, a + .25, .05, .7, sp=.5), z('oc-VOXWhsp_WhispersCreepy_OS_01', a + .6, .010, 1.2, b=.6)), 'st1': ryad(kam, .4, 1.2), 'gost': lambda a: z('foley-paper-slide', a + .6, .024, .4), 'kupe': lambda a: z('foley-paper-touch', a + .5, .022, .3),
+      'pus': ryad(der, .3, .8), 'kol': lambda a: [mol(a + x, .015, .9) for x in (.2, .6, 1.0, 1.4)], 'dug2': lambda a: [mol(a + x, .016, .8) for x in (.25, .85, 1.45, 2.05)], 'tetiva': lambda a: z('oc-CHAINMvmt_ChainsCreepy_OS_01', a + .3, .012, 1.0, b=.4), 'okn': ryad(kam, .2, .6), 'gos2': ryad(kam, .35, 1.), 'ram': lambda a: (mol(a + .2, .018, .8), z(BUM, a + .7, .05, .6, sp=.6)), 'kotl': lambda a: (z('bsb-heavy-chain', a + .1, .020, .9), z(BUM, a + 1.0, .05, .6, sp=.5)), 'yama': ryad(der, .2, .7, 1.2), 'opor': ryad(der, .3, .7, 1.1),
       'kg0': lambda a: (z('foley-paper-touch', a + .1, .028, .3), z('foley-paper-slide', a + .45, .026, .5))}
 _pr = {}
 for n, q in enumerate(K):
@@ -71,20 +72,20 @@ for n, q in enumerate(K):
     if q['tr'] == 'whip': z('whoosh-fast-soft', q['a'] - .08, .016, .25)
 for q in K:                                                                            # поезд слышно там, где он едет; огонь — где горит
     k = pl(q)
-    if k in ('kg1', 'kg2', 'm0', 'truba', 'most', 'st3', 'f-anglia', 'f-anglia2') and not (k == 'truba' and q['i'] == 'e10'): chuhi(q['a'], q['b'], .27, .030 if k != 'truba' else .045)
+    if k in ('kg1', 'kg2', 'm0', 'truba', 'most', 'st3', 'f-anglia', 'f-anglia2') and not (k == 'truba' and q['i'] == 'e6'): chuhi(q['a'], q['b'], .27, .030 if k != 'truba' else .045)
     if k == 'e8': chuhi(q['a'], q['b'], .46, .040)
     if k in ('topka', 'h1', 'a-pozhar'): ogon(q['a'], q['b'], .014, 12)
-chuhi(C('e10', 0)['a'], C('e10', 2)['a'], .62, .060, -.55); par(C('e1', 0)['a'] + .5, .035); gudok(C('e1', 0)['a'] + .15, 1.1, .034); gudok(C('m1', 0)['a'] + .1, .8, .028); gudok(C('g9', 0)['a'] + .15, .9, .022); gudok(ww('g7', 'поезд') - .2, .9, .028); gudok(ww('f2', 'ехать') - .3, .9, .024); par(C('h1', 2)['a'] + .05, .035)
+chuhi(C('e6', 2)['a'], C('e6', 2)['b'], .5, .060, -.5); par(C('e1', 0)['a'] + .5, .035); gudok(C('e1', 0)['a'] + .15, 1.1, .034); gudok(C('m1', 0)['a'] + .1, .8, .028); gudok(C('g2', 0)['a'] + .15, .9, .022); gudok(ww('e6', 'ожил') - .1, .9, .028); gudok(ww('f2', 'ехать') - .3, .9, .024); par(C('h1', 2)['a'] + .05, .035); shur(C('m7', 0)['a'])
 q = C('i1', 0)['a']; k_ = 2.8 / 2.4; [z('impact-light-hard', q + (o + .085 * i) * k_, .014, .12, sp=.75 + .04 * (i % 3)) for o in (.22, .62) for i in range(5)]
-[z('foley-footstep-hard' if 'foley-footstep-hard' in PATH else 'impact-light-firm', C('h1', 0)['a'] + .15 + .19 * i, .020, .15, sp=.9) for i in range(8)]; z('whoosh-fast-soft', ww('h1', 'стену') + .05, .035, .3); z('impact-deep-firm', ww('h2', 'куски'), .07, .9, sp=.7)
-z('impact-deep-firm', ww('p2', 'приговорили'), .07, .9, sp=.7); z('impact-deep-firm', ww('v14', 'навсегда'), .06, .8, sp=.7); z('whoosh-fast-soft', C('v16', 2)['a'] + .5, .035, .3); z('cinematic-slam-big', ww('e12', 'лом'), .055, 1.4, b=.8)
-z('oc-VOXWhsp_WhispersCreepyReverb_OS_01', C('e14', 0)['a'] + .5, .018, 1.5, b=.6); grom(C('e14', 1)['a'], .8); grom(C('m15', 0)['a'] + .2, .8); z('cinematic-slam-big', ww('m13', 'пожар'), .05, 1.5, b=.8); z(BUM, ww('m5', 'раздробим') + .1, .07, .8, sp=.6); z('cinematic-slam-big', ww('m5', '«бомбарда'), .05, 1.2, b=.7); [kam(ww('q8', 'камень') + .1, .04)]
+[z('foley-footstep-hard' if 'foley-footstep-hard' in PATH else 'impact-light-firm', C('h1', 0)['a'] + .15 + .19 * i, .020, .15, sp=.9) for i in range(8)]; z('whoosh-fast-soft', ww('h1', 'стену') + .05, .035, .3)
+z('impact-deep-firm', ww('w8', 'навсегда'), .06, .8, sp=.7); z('whoosh-fast-soft', C('w9', 2)['a'] + .5, .035, .3); z('cinematic-slam-big', ww('e9', 'лом'), .055, 1.4, b=.8)
+z('oc-VOXWhsp_WhispersCreepyReverb_OS_01', C('e8', 3)['a'] + .5, .018, 1.5, b=.6); grom(C('e8', 4)['a'], .8); z(BUM, ww('m3', 'раздробим') + .1, .07, .8, sp=.6); z('cinematic-slam-big', ww('m3', '«бомбарда'), .05, 1.2, b=.7); [kam(ww('q8', 'камень') + .1, .04)]
 p_ = ww('q7', 'пишите') + .24; [z(('keyboard-letter-soft', 'keyboard-letter-medium', 'keyboard-letter-firm')[n % 3], p_ + n * .058, .020, .12) for n in range(17)]
 M_ = [q for q in ZV if 'keyboard' not in q[1] and not C('i1', 0)['a'] <= q[0] <= C('i1', 0)['b']]; print('звуков', len(M_), 'в минуту', round(len(M_) / D * 60, 1)); import collections; print('частые', [(k, max(sum(1 for t, n in M_ if n == k and a <= t < a + 60) for a in range(0, int(D) - 59, 10))) for k, _ in collections.Counter(n for _, n in M_).most_common(5)])
 def mus(f, a, b, g, ss=0, fa=.4, fb=1.): x = load(f'{P}/assets/mus/{f}.mp3', ss, b - a); put(mu, fade(x, fa, fb) * (g * 1.5 / lufs(x)), a)
-MUS = [('Crossing_the_Chasm', 'h1', .030, 64), ('Folk_Round', 'i1', .030, 40), ('Sugar_Plum_Fairy', 'p1', .025, 8), ('Through_the_Woods', 'v1', .026, 14), ('Pippin_the_Hunchback', 'v6', .025, 10), ('Fantasy_Overture', 'v14', .026, 60),
-       ('Crossing_the_Chasm', 'e1', .028, 20), ('Achaidh_Cheide', 'e4', .026, 40), ('Magic_Forest', 'e13', .024, 20), ('Night_Vigil', 'e12', .025, 6), ('Celtic_Impulse', 'b5', .025, 30),
-       ('Skye_Cuillin', 'm1', .025, 10), ('Thatched_Villagers', 'm6', .025, 44), ('Aquarium', 'm11', .024, 8), ('Danse_Macabre', 'm13', .025, 0), ('Folk_Round', 'g9', .025, 10), ('Sugar_Plum_Fairy', 'g5', .024, 40), ('Fantasy_Overture', 'f1', .027, 92), ('Celtic_Impulse', 'q8', .026, 8)]
+MUS = [('Crossing_the_Chasm', 'h1', .030, 64), ('Folk_Round', 'i1', .030, 40), ('Sugar_Plum_Fairy', 'a1', .025, 8), ('Through_the_Woods', 'w1', .026, 14), ('Pippin_the_Hunchback', 'w4', .025, 10), ('Fantasy_Overture', 'w7', .026, 60),
+       ('Crossing_the_Chasm', 'e1', .028, 20), ('Achaidh_Cheide', 'e2', .026, 40), ('Magic_Forest', 'e8', .024, 20), ('Night_Vigil', 'e9', .025, 6), ('Skye_Cuillin', 'm1', .025, 10), ('Celtic_Impulse', 'm3', .025, 30), ('Thatched_Villagers', 'm6', .025, 44),
+       ('Aquarium', 'm8', .024, 8), ('Folk_Round', 'g1', .025, 10), ('Fantasy_Overture', 'f1', .027, 92), ('Celtic_Impulse', 'q8', .026, 8)]
 for n, (f, i, g, ss) in enumerate(MUS): a = max(0, C(i, 0)['a'] - .15 * (n > 0)); b = C(MUS[n + 1][1], 0)['a'] + .5 if n + 1 < len(MUS) else D; mus(f, a, b, g, ss, .05 if n == 0 else .3, .9)
 e = np.abs(vo).max(1); k = int(.12 * SR); e = np.convolve(np.pad(e, k)[::48], np.ones(k // 24) / (k // 24), 'same'); e = np.interp(np.arange(N), (np.arange(len(e)) * 48) - k, e); duck = 1 - .74 * np.clip(e / .05, 0, 1); bg = (mu + fx * .8) * duck[:, None] * .9
 h = SR // 100; rr = lambda x: np.sqrt(np.convolve((x[:N // h * h] ** 2).mean(1).reshape(-1, h).mean(1), np.ones(25) / 25, 'same')) + 1e-6; ev, eb = rr(vo), rr(bg)      # голос всегда громче фона хотя бы на 6 дБ
