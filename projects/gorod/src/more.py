@@ -1,4 +1,3 @@
-sc.cycles.transparent_max_bounces = 48
 # Дорога к покупке и путь башни через океан: лагерь в Бир-Тавиле, Централия, табличка, порт, судно, канал, глобус, ставни в бурю
 @shot
 def m_lager():                                                                 # Бир-Тавиль вблизи: лагерь старателей, ямы, простреленный знак
@@ -17,8 +16,7 @@ def m_lager():                                                                 #
     def st(t): u = ss(t, -.1, 1.1); [p.at((X - 9 + 8 * i, Y + 16 + 4 * i, z0), (t * 1.1 + i / 3) % 1, 3, 7) for i, p in enumerate(PF)]; cam((X - lin(.9, .25, u), Y - lin(3.4, 2.2, u), z0 + lin(1.15, 1.45, u)), (X + lin(-.2, .35, u), Y + 9, z0 + lin(1.75, 1.95, u)), 22, 5, 4.2)
     return st, .4
 def krug_v(x, y, z, r, m): V = [(x + q * math.cos(a), y, z + q * math.sin(a)) for a in np.linspace(0, 2 * pi, 15) for q in (r * .62, r)]; return mesh('kv', V, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(14)], m, False)
-@shot
-def c_centr():                                                                 # Централия: разорванная дорога, из трещин идёт дым
+def _centr(og):                                                                 # Централия: разорванная дорога, из трещин идёт дым
     sky('kloofendal_48d_partly_cloudy_puresky', .95, 75, 4, (1, .97, .92)); [bpy.data.objects.remove(o) for o in list(sc.objects) if o.type == 'LIGHT']; sun(-35, 30, 4.4, (1, .86, .68), .02); R = RND(6); g = dal(gmat('lugc', 'leafy_grass', (.07, .075, .028), (.16, .13, .055), .35), (.60, .62, .64), 40, 900, .8); n = 90; XS = np.linspace(-160, 160, n); YS = np.linspace(-20, 420, n); hz_ = lambda x, y: -1.6 if abs(x) < 4 else -.03 + max(0, abs(x) - 5) * .05 + .7 * noise.noise(Vector((x / 16, y / 16, 1))) * min(1, max(0, abs(x) - 5) / 8)
     mesh('lg', [(x, y, hz_(x, y)) for y in YS for x in XS], [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(n - 1) for i in range(n - 1)], g, True)
     am = asf_st('asc', (.085, .085, .088), (.16, .145, .12)); tm = mt('tr_', (.012, .009, .008), .95); ug = mt('ugol', (.02, .005, .002), .9, 0, 0); ug_, T, b = _mat('zhar', .95, (.02, .008, .005)); ns = T.nodes.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 3.2; ns.inputs['Detail'].default_value = 8; ge = T.nodes.new('ShaderNodeNewGeometry'); T.links.new(ge.outputs['Position'], ns.inputs['Vector']); mr = T.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value, mr.inputs[2].default_value, mr.inputs[4].default_value = .50, .66, 3.2; T.links.new(ns.outputs[0], mr.inputs[0]); b.inputs['Emission Color'].default_value = (1, .14, .015, 1); T.links.new(mr.outputs[0], b.inputs['Emission Strength'])
@@ -30,9 +28,16 @@ def c_centr():                                                                 #
     for i in range(170): s = R.choice((-1, 1)); x, y = s * (4.7 + 9 * R.random() ** 1.5), 1 + 90 * R.random(); o = link(bpy.data.objects.new('ku', R.choice(S_))); _st(o, x - CEN[0], y - CEN[1], R.uniform(.4, 1.5), R.uniform(0, 6)); o.location.z += hz_(x, y) - .1
     L_ = [lamp((ce(y), y, -.25), 9, (1, .30, .06), .2) for y in (3, 6, 9.5, 14)]; PF = [Puffs(5, (.80, .80, .80), .20, i) for i in range(7)]
     def st(t):
+        sc.cycles.transparent_max_bounces = 90
         for i, p in enumerate(PF): y = 2.5 + 4.2 * i; v = (t * .7 + i * .37) % 1; p.at((ce(y) + 1.9 * v * (1 + .1 * i), y, .2 + 3.4 * v), .12 + .86 * v, .9 + .12 * i, .7)
-        u = ss(t, -.1, 1.1); cam((lin(-1.3, .5, u), lin(-4.6, -1.0, u), lin(.95, 1.5, u)), (ce(12), 16, lin(1.5, 1.1, u)), 20)
+        u = ss(t, -.1, 1.1); cam(*(((ce(3.2) + lin(-.55, .10, u), lin(1.2, 3.4, u), lin(.95, .62, u)), (ce(8.5), lin(6.2, 9, u), lin(-.35, -.10, u)), 24) if og else ((lin(-1.3, .5, u), lin(-4.6, -1.0, u), lin(.95, 1.5, u)), (ce(12), 16, lin(1.5, 1.1, u)), 20)))
     return st, .5
+@shot
+def c_centr(): return _centr(False)                                              # Централия: пустая дорога с трещиной
+@shot
+def c_ogon(): return _centr(True)                                                 # крупно вдоль трещины: огонь и дым
+@shot
+def i_tv(): return _tv('i_tv', (1, 1))                                            # «те самые, из новостей»: назад к телевизорам
 @shot
 def i_znak():                                                                  # табличка «продаётся» у въезда, за ней весь посёлок и горы
     _svi(27, -130, .75); X, Y = g2i(560, -560); zemlya(c=(X, Y), flat=None); z = zz(X, Y); br = worn('zbr', (.55, .50, .42), (.34, .24, .16), .55); be = worn('zbel', (.84, .80, .70), (.50, .42, .32), .35); kr_ = mt('zkr', (.58, .035, .025), .5); ch = mt('zch', (.03, .03, .03), .6); [cu((X + s * 1.15, Y, z + 1.0), (.11, .11, 2.7), br) for s in (-1, 1)]; cu((X, Y - .07, z + 1.72), (2.7, .05, 1.25), be); cu((X, Y - .10, z + 2.04), (2.62, .02, .52), kr_); nomer('FOR SALE', (X, Y - .115, z + 2.035), .46, (pi / 2, 0, 0), be); nomer('EAGLE MOUNTAIN', (X, Y - .10, z + 1.60), .25, (pi / 2, 0, 0), ch); nomer('CALIFORNIA', (X, Y - .10, z + 1.31), .18, (pi / 2, 0, 0), ch); zhizn_((X, Y - 5), (X, Y + 40), 130, 120, 0, 2.6, 8, 6)
@@ -173,6 +178,7 @@ def i_remont():                                                                #
         N_.append([o for o in sc.objects if o not in b0])
     KU = [o for o in sc.objects if o.name.startswith('ku')]; KU = [(o, float((np.array(o.location[:2]) - a) @ d), float((np.array(o.location[:2]) - a) @ n_)) for o in KU]; KU = [(o, u) for o, u, v in KU if abs(v) < 9 and -20 < u < 250]; PF = [Puffs(10, (.72, .58, .44), .55, i) for i in range(K)]
     def st(t):
+        sc.cycles.transparent_max_bounces = 60
         for i in range(K):
             q = t - .30 - .048 * i; on = q > 0; O_[i][0].hide_render = on; O_[i][1].hide_render = not on; k = ss(q, 0, .10); O_[i][1].scale = (1, 1, 1); O_[i][1].location.z = -1.2 * (1 - k) if on else 0; [setattr(o, 'hide_render', not on) for o in N_[i]]; p = a + d * (40 + 19 * i); PF[i].at((p[0], p[1], zz(*p) + 1), (q + .05) * 3.2, 5, 15)
         for o, u in KU: o.hide_render = t > .30 + .048 * max(0, (u - 30) / 19)
