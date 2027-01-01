@@ -244,7 +244,7 @@ def c_parizh():                                                                #
     return st, .3
 def o_vecher_():                                                               # финал: низкое солнце, город с башней
     svet_pu(9, -25, .9, 'qwantani_sunset_puresky', (1, .58, .30), 5.0); zemlya(dune=.8); kvartal(); Bsh(zhelezo())
-    def st(t): u = ss(t, -.1, 1.1); a = lin(-2.15, -1.25, u); r = lin(470, 520, u); cam((CEN[0] + r * math.cos(a), CEN[1] + r * math.sin(a), lin(45, 120, u)), (CEN[0], CEN[1], lin(138, 142, u)), 21)
+    def st(t): u = ss(t, -.1, 1.1); a = lin(-2.45, -0.95, u); r = lin(560, 430, u); cam((CEN[0] + r * math.cos(a), CEN[1] + r * math.sin(a), lin(60, 165, u)), (CEN[0], CEN[1], lin(138, 142, u)), 21)
     return st, .5
 SH['o_vecher'] = o_vecher_
 

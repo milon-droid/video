@@ -12,10 +12,11 @@ def oblako(w, h, seed=7):                                               # клу
     for k, g in ((5, .5), (11, .28), (24, .15), (50, .07)): a += g * np.asarray(Image.fromarray((r.rand(k * 2, k) * 255).astype('u1')).resize((w, h), Image.BICUBIC), float) / 255
     return (a - a.min()) / (a.max() - a.min())
 if __name__ == '__main__':
-    if os.path.exists(f'{R}/perehody.ok'): sys.exit('уже сделано')
+    TOL = set(sys.argv[2:])                                              # только после этих планов (пересняли кусок)
+    if os.path.exists(f'{R}/perehody.ok') and not TOL: sys.exit('уже сделано')
     n_ = 0
     for a, b in zip(K, K[1:]):
-        if a[:2] == 'f_' or b[:2] == 'f_' or a in REZ: continue
+        if a[:2] == 'f_' or b[:2] == 'f_' or a in REZ or (TOL and a not in TOL): continue
         c = round(S[a][1] * 30); n = OBL.get(a, 6); L0, L1 = round(S[a][0] * 30), round(S[b][1] * 30); h = n // 2; A = [Image.open(P(c - h + 1 + i)).convert('RGB') for i in range(h)]; Bq = [Image.open(P(c + 1 + i)).convert('RGB') for i in range(n - h)]; a1, b0 = A[-1], Bq[0]; w_, h_ = a1.size
         for i in range(n):
             u = (i + .5) / n; q = u * u * (3 - 2 * u); fa = A[i] if i < h else a1; fb = b0 if i < h else Bq[i - h]

@@ -209,5 +209,5 @@ def i_oblet():                                                                 #
 @shot
 def o_gorod():                                                                 # новый город с башней, за ним отремонтированный посёлок, карьер и горы
     svet_pu(30, -150, .8, col=(1, .88, .70), e=4.8); zemlya(); kvartal(); Bsh(zhelezo())
-    def st(t): u = ss(t, -.1, 1.1); cam((CEN[0] + lin(-120, 60, u), CEN[1] - lin(820, 740, u), lin(300, 265, u)), (CEN[0], CEN[1] + 300, lin(70, 75, u)), 20)
+    def st(t): u = ss(t, -.1, 1.1); cam((CEN[0] + lin(-330, 260, u), CEN[1] - lin(430, 800, u), lin(120, 330, u)), (CEN[0], CEN[1] + lin(60, 260, u), lin(120, 70, u)), 20)
     return st, .4

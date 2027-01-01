@@ -17,7 +17,7 @@
 
 ## Подпись к посту (авторы)
 Крадём Эйфелеву башню в свой город. Что забрать следующим? Пишите здание вашего города 👇
-Музыка: Kevin MacLeod, incompetech.com (CC BY 4.0). Sounds: Oculus Audio Pack by Meta (CC BY 4.0). Карта: Sentinel-2 cloudless by EOX (CC BY 4.0). Модели (CC BY 4.0, Sketchfab): 3D Environment Artist Shop, neutralize, Glowbox 3D, FourthGreen, 3D, timmy, Chamod1999, shtran, concovdc, Van 't Hek 3D, saadajaj35, MOHMAX1, CN Entertainment, Lassi Kaukonen, evolveduk.
+Музыка: Kevin MacLeod, incompetech.com (CC BY 4.0). © OpenStreetMap contributors. Снимки: USGS. Sounds: Oculus Audio Pack by Meta (CC BY 4.0). Карта: Sentinel-2 cloudless by EOX (CC BY 4.0). Модели (CC BY 4.0, Sketchfab): 3D Environment Artist Shop, neutralize, Glowbox 3D, FourthGreen, 3D, timmy, Chamod1999, shtran, concovdc, Van 't Hek 3D, saadajaj35, MOHMAX1, CN Entertainment, Lassi Kaukonen, evolveduk.
 #эйфелевабашня #париж #свойгород #интересныефакты
 
 ## Отзыв на v1 (01.01.2027), список правок
