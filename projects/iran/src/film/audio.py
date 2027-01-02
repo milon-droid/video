@@ -3,7 +3,7 @@
 import json,os,re,subprocess,sys,numpy as np
 from functools import lru_cache
 from scipy.ndimage import uniform_filter1d as uf
-H=os.path.dirname(os.path.abspath(__file__));P=os.path.dirname(os.path.dirname(H));RT=P+'/../..';TL=json.load(open(H+'/tl.json'));CU=json.load(open(H+'/cues.json'));SR=48000;N=int(TL['dur']*SR);DL=sys.argv[1]
+H=os.path.dirname(os.path.abspath(__file__));P=os.path.dirname(os.path.dirname(H));RT=P+'/../..';CT=os.environ.get('CUT');Q=f'{H}/cuts/{CT}' if CT else H+'/tl';TL=json.load(open(Q+'.json'));CU=json.load(open(Q+'_cues.json' if CT else H+'/cues.json'));SR=48000;N=int(TL['dur']*SR);DL=sys.argv[1]
 I={i['id']:i for i in json.load(open(RT+'/assets/sfx-library/index.json'))};LB=RT+'/assets/sfx-library/';BS=json.load(open(LB+'bigsoundbank/sounds.json'));b=lambda n:'bigsoundbank/'+BS[n]['file']
 k=lambda i:I[i]['file'];LP='lowpass=f=1500,lowpass=f=2600';C={}
 # имя: (файл, начало с, длит с, фильтр, вид)  вид: a — атмосфера на весь план, h — удар (выровнять по атаке)
@@ -43,11 +43,11 @@ cnt=0
 for s in CU:
     for id,t,g in s['c']:cue(id,t,g,s['a'],s['b']);cnt+=1
 # музыка: глава -> (дорожка, с какой секунды, уровень)
-L=TL['L'];hs=lambda l:next(s['a'] for s in CU if s['l']==l);M=json.load(open(H+'/music.json'));ks=[m[0] for m in M]
+L=TL['L'];hs=lambda l:next(s['a'] for s in CU if s['l']==l);M=json.load(open(Q+'_music.json' if CT else H+'/music.json'));ks=[m[0] for m in M]
 for i,(l,f,ss,lev) in enumerate(M):
     a=0 if i==0 else hs(l)+.05;e=TL['dur'] if i+1==len(M) else hs(M[i+1][0])+.35
     x=load(f'{DL}/../mus/{f}.mp3',ss,round(e-a,2));x=fade(x,.4 if i else .05,1.6 if i+1==len(M) else .7);put(mu,x*(lev/rms(x)),a)
-v=load(P+'/assets/vo/film.wav')[:N]
+v=load(P+'/assets/vo/'+(f'cut_{CT}.wav' if CT else 'film.wav'))[:N]
 # ровная громкость каждой реплики
 vo[:len(v)]=v
 for l,q in L.items():
@@ -58,5 +58,5 @@ G=np.interp(np.arange(N),np.arange(len(m))*w+w/2,g)[:,None].astype('f4');bg=mu*(
 q=100;ln=N//q;en=lambda x,s_:np.sqrt(uf((x[:ln*q]**2).mean(1).reshape(-1,q).mean(1),int(s_*SR/q))+1e-12);act=np.interp(np.arange(ln),np.arange(len(m))*w/q,g)>.25
 nd=uf(np.where(act,np.clip(en(vo,.5)*10**(-10/20)/en(bg,.25),.2,1),1),int(.12*SR/q));bg=bg*np.interp(np.arange(N),np.arange(ln)*q,nd)[:,None].astype('f4');os.makedirs(P+'/render',exist_ok=True)
 mix=vo+bg;mm=np.abs(mix[:N//SR*SR]).max(1).reshape(-1,SR).max(1);print('громче 0.95 на секундах:',[(i,round(float(y),2)) for i,y in enumerate(mm) if y>.95][:30]);lim=lambda x:np.where(np.abs(x)>.7,np.sign(x)*(.7+.28*np.tanh((np.abs(x)-.7)/.28)),x)
-for n,x in(('film_mix',lim(mix)),('film_vo',vo),('film_bg',bg)):subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-c:a','pcm_s16le',f'{P}/render/{n}.wav'],input=np.clip(x,-1,1).astype('f4').tobytes())
+for n,x in((f'cut_{CT}' if CT else 'film_mix',lim(mix)),)+(() if CT else (('film_vo',vo),('film_bg',bg))):subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-c:a','pcm_s16le',f'{P}/render/{n}.wav'],input=np.clip(x,-1,1).astype('f4').tobytes())
 db=lambda x:20*np.log10(rms(x[G[:,0]>.9]));print(cnt,'звуков; голос − фон под речью, дБ',round(db(vo)-db(bg),1),'пик',round(float(np.abs(vo+bg).max()),2))
