@@ -43,6 +43,11 @@ QUERY = {n: q for q, ns in Q.items() for n in ns.split()}
 NEW = {"snoring": "0170", "toothbrush": "0718", "vibrate": "1034 0022 0023", "body fall": "2452 2453 2454", "wooden chair": "0516", "fast steps": "1318 1319", "water drop": "1384", "door opening": "1703 1702 1320", "apartment door": "1704", "door handle": "0224", "heat": "1779 1780 1781", "cicada": "3002",
        "flies": "0822", "cathode": "1783", "busy": "1610 1611", "mouth": "0352 0353 0354", "coat": "1104", "sink": "1026 1027", "yawn": "1406", "wipers": "1509 3111 3112", "rain": "1295 1297", "phone ring": "0375"}
 Q.update({k: v for k, v in NEW.items() if v}); QUERY.update({n: q for q, ns in NEW.items() for n in ns.split()})
+# «Eight Objects» (Иран), 2.01.2027: сирена, суда, море, вертолёты, толпа, пишмашинка, проектор, рубильник, камень
+IRAN = {"siren": "3259 3411 0261 3507", "sea": "0266 0698", "helicopter": "0861 0263", "fire": "0987", "typewriter": "1065 2844", "projector": "2823", "underwater": "3430", "sonar": "1416", "camera": "2390 2394", "generator": "0115",
+        "pen": "0613", "metal": "1776 0616", "explosion": "1807 1808 1023 1806", "stone": "0580 1022", "truck": "2848", "crowd": "3515 0236", "manifestation": "0108 3385", "airplane": "3005 3007 3008", "vacuum": "0721", "switch": "3061 3062 0540",
+        "electric": "1092 0064", "news paper": "1251 0785 3239", "thunder": "3114 3115", "street": "0608", "industry": "0504", "shredder": "0948", "printer": "0169"}
+Q.update({"ir " + k: v for k, v in IRAN.items()}); QUERY.update({n: q for q, ns in IRAN.items() for n in ns.split()})
 _cache = {}
 def page_link(n):
     q = QUERY.get(n, n)

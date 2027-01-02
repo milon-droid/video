@@ -127,6 +127,12 @@
    "say": "Sixty years later, the CIA released papers admitting its role. For many Iranians, the story with America starts here."
   },
   {
+   "id": "n8",
+   "role": "iran_doc",
+   "text": "And in that release, page after page is still blank.",
+   "say": "And in that release, page after page is still blank."
+  },
+  {
    "id": "r1",
    "role": "iran_doc",
    "text": "Object three. A nuclear reactor. And here is the surprise: it came from the United States.",
@@ -143,6 +149,12 @@
    "role": "iran_doc",
    "text": "Iran was a friend. In 1967, America supplied Tehran with a research reactor, and the fuel to run it. That fuel was ninety three percent enriched. Remember that number.",
    "say": "Iran was a friend. In nineteen sixty seven, America supplied Tehran with a research reactor, and the fuel to run it. That fuel was ninety three percent enriched. Remember that number."
+  },
+  {
+   "id": "r6",
+   "role": "iran_doc",
+   "text": "That reactor still stands. In November 2026, UN inspectors listed it as undamaged by the war.",
+   "say": "That reactor still stands. In November twenty twenty six, U.N. inspectors listed it as undamaged by the war."
   },
   {
    "id": "r4",
@@ -359,6 +371,12 @@
    "role": "iran_doc",
    "text": "They dropped bunker busters: bombs built to dig into the ground first, and explode after. How much survived inside is still disputed.",
    "say": "They dropped bunker busters: bombs built to dig into the ground first, and explode after. How much survived inside is still disputed."
+  },
+  {
+   "id": "f7",
+   "role": "iran_doc",
+   "text": "And something is missing. Before those strikes, Iran had about 440 kilograms of uranium enriched to sixty percent. Today, UN inspectors say they cannot tell how much is left, or where it is.",
+   "say": "And something is missing. Before those strikes, Iran had about four hundred and forty kilograms of uranium enriched to sixty percent. Today, U.N. inspectors say they cannot tell how much is left, or where it is."
   },
   {
    "id": "f6",
