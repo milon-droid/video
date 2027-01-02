@@ -27,14 +27,21 @@ for i,l in enumerate(T):
     L[k]={'a':round(t,3),'b':round(t+d,3)}
     tx=l['text'].split();n=[norm(y[0]) for y in w];tot=sum(len(norm(z)) for z in tx)
     # слова сценария на распознанные времена
-    a=np.cumsum([0]+[len(z) for z in n[:-1]])/max(1,sum(map(len,n)));b=np.cumsum([0]+[len(norm(z)) for z in tx[:-1]])/tot
-    ti=np.interp(b,a,[y[1] for y in w]);j=0
-    for h,z in enumerate(tx):
-        for g in range(j,min(j+6,len(n))):
-            if n[g]==norm(z):ti[h]=w[g][1];j=g+1;break
-    ti=np.maximum.accumulate(ti);
-    W+=[{'w':y[0],'t0':round(t+y[1],3),'t1':round(t+y[2],3),'l':k} for y in w];nw={norm(y[0]) for y in w}
-    W+=[{'w':z,'t0':round(t+float(c),3),'t1':round(t+float(c)+.3,3),'l':k} for z,c in zip(tx,ti) if norm(z) not in nw]
+    # опоры: точные совпадения по порядку (SequenceMatcher); между ними — по доле букв
+    from difflib import SequenceMatcher
+    nt=[norm(z) for z in tx];an={}
+    for o in SequenceMatcher(None,nt,n,autojunk=False).get_matching_blocks():
+        for h in range(o.size):an[o.a+h]=w[o.b+h][1]
+    ti=np.zeros(len(tx));cl=np.cumsum([0]+[len(z)+1 for z in nt]);ks=sorted(an);X=[-1e-3]+[cl[h] for h in ks]+[cl[-1]];Y=[w[0][1]]+[an[h] for h in ks]+[w[-1][2]]
+    # неузнанный кусок (число) начинается там, где кончилось последнее узнанное слово
+    ends={h:next((y[2] for y in w if y[1]==an[h]),an[h]) for h in ks}
+    for h in range(len(tx)):
+        if h in an:ti[h]=an[h];continue
+        pv=max((q for q in ks if q<h),default=None);nx=min((q for q in ks if q>h),default=None)
+        a0=ends[pv] if pv is not None else w[0][1];b0=an[nx] if nx is not None else w[-1][2];c0=cl[pv+1] if pv is not None else 0;c1=cl[nx] if nx is not None else cl[-1]
+        st=[y[1] for y in w if a0-.02<=y[1]<b0-.02];a0=st[0] if st else a0;ti[h]=a0+(b0-a0)*(cl[h]-c0)/max(1,c1-c0)
+    ti=np.maximum.accumulate(ti)
+    W+=[{'w':z,'t0':round(t+float(c),3),'t1':round(t+float(c)+.3,3),'l':k} for z,c in zip(tx,ti)]
     if p:
         sa=[norm(z) for z in l['say'].replace('-',' ').split()];sb=[norm(z) for y in w for z in y[0].replace('-',' ').split()]
         bad=[z for z in sa if z and z not in sb]
