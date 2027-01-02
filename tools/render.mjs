@@ -111,7 +111,7 @@ async function main() {
   const scenePath = path.resolve(o.scene);
   if (!existsSync(scenePath)) throw new Error(`Нет файла сцены: ${scenePath}`);
 
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const extra = [];
   try {
     // Сначала узнаём параметры сцены.
@@ -130,7 +130,7 @@ async function main() {
     const openPage = async (_, k = 0) => {
       // Каждому потоку — свой процесс браузера: вкладки одного браузера рисуют в одном потоке.
       let b = browser;
-      if (k > 0) { b = await chromium.launch(); extra.push(b); }
+      if (k > 0) { b = await chromium.launch({ args: ['--allow-file-access-from-files'] }); extra.push(b); }
       const ctx = await b.newContext({ viewport: { width, height }, deviceScaleFactor: scale });
       const page = await ctx.newPage();
       page.on('pageerror', (e) => console.error('[сцена] ошибка JS:', e.message));

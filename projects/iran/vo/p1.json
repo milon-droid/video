@@ -1,0 +1,9 @@
+{"roles":{"iran_doc":{"instruct":"Calm, serious male documentary narrator in his forties. Neutral international English accent, low warm voice, measured but steady pace, clear articulation, factual and restrained, no drama, no salesmanship.","ref":"This is a story about decisions, and about what followed them. We will take it one year at a time."}},
+"lines":[
+{"id":"a1","role":"iran_doc","text":"As 2027 began, the United States and Israel launched new strikes across Iran. Iran answered with missiles.","say":"As twenty twenty-seven began, the United States and Israel launched new strikes across Iran. Iran answered with missiles."},
+{"id":"a2","role":"iran_doc","text":"But this story did not start there."},
+{"id":"a3","role":"iran_doc","text":"In 1953, a coup backed by the CIA and Britain removed Iran's prime minister.","say":"In nineteen fifty-three, a coup, backed by the C.I.A. and Britain, removed Iran's prime minister."},
+{"id":"a4","role":"iran_doc","text":"In 1979, a revolution toppled the Shah. Students seized the US embassy, and held 52 Americans for 444 days.","say":"In nineteen seventy-nine, a revolution toppled the Shah. Students seized the U.S. embassy, and held fifty-two Americans for four hundred and forty-four days."},
+{"id":"a5","role":"iran_doc","text":"2015: a nuclear deal. 2018: Washington walked out.","say":"Twenty fifteen: a nuclear deal. Twenty eighteen: Washington walked out."},
+{"id":"a6","role":"iran_doc","text":"Washington and Israel say Iran must never get the bomb. Tehran says it is not building one."},
+{"id":"a7","role":"iran_doc","text":"So how did distrust become open war?"}]}
