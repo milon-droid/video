@@ -8,7 +8,7 @@ C = collections.Counter(n for n, _ in Z); SV = ('impact-', 'pop-', 'mechanical-'
 for n, c in C.most_common(8): print(f'  {n}: {c}')
 for n, c in C.items():
     if 'TOON' in n or 'CreaksCreepy' in n: bad.append(f'мультяшный/скрип: {n}')
-    if not n.startswith(SV) and c > 14: bad.append(f'{n} звучит {c} раз')
+    if c > (22 if n.startswith(SV) else 14): bad.append(f'{n} звучит {c} раз')
 M = len([1 for n, _ in Z if not n.startswith(('impact-light', 'pop-'))]) / (D / 60); print(f'  разных звуков {len(C)}, заметных в минуту {M:.0f}')
 if len(C) < D / 10: bad.append('мало разных звуков')
 print('\n'.join('ОШИБКА ' + b for b in bad) or 'zvuk_povtor ok'); sys.exit(bool(bad))
