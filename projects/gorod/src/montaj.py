@@ -13,13 +13,15 @@ def podtyanut(O, I_):                                                           
     for j, f in enumerate(O):
         c = np.interp(j * (len(Z) - 1) / max(n - 1, 1), range(len(Z)), Z); im = Image.open(f).convert('RGB'); r = rezk(np.asarray(im.convert('L'), np.float32))
         if r > c * .97: continue
-        best = im
-        for pc in (40, 80, 120, 170, 230):
-            best = im.filter(ImageFilter.UnsharpMask(1.1, pc, 0))
-            if rezk(np.asarray(best.convert('L'), np.float32)) >= c * .98: break
+        r0, best = r, im                                                         # точный уровень: ступень + подмешивание, иначе перебор и снова рывки
+        for pc in (40, 80, 120, 170, 230, 320):
+            q = im.filter(ImageFilter.UnsharpMask(1.1, pc, 0)); r1 = rezk(np.asarray(q.convert('L'), np.float32))
+            if r1 >= c: best = Image.blend(best, q, (c - r0) / max(r1 - r0, 1e-3)); break
+            r0, best = r1, q
         best.save(f, compress_level=1)
 def one(k):
     a, b = S[k]; f0, N = round(a * 30), round(b * 30) - round(a * 30); d = next(q for q in ((f'{B}/f8/b_{k[2:]}',) if os.environ.get('BUK') else ()) + (f'{B}/f8/{k}',) if glob.glob(q + '/*.png')); F = sorted(glob.glob(d + '/*.png')); F = F[OBR.get(k, 0):]
+    if len(F) < N / 30 * 4.5 and not os.environ.get('MALO'): print('ОШИБКА', k, 'снято', len(F), 'кадров на', round(N / 30, 1), 'с: доснять (shoot.sh) или MALO=1', flush=True); return
     K = [f'{R}/f/{f0 + 1 + j:05d}.jpg' for j in range(N)]                             # уже делает другой процесс или готово свежее съёмки → не повторять
     if os.path.exists(f'{R}/o_{k}') or (not os.environ.get('FORCE') and all(map(os.path.exists, K)) and min(map(os.path.getmtime, K)) > max(map(os.path.getmtime, F))): print(k, 'уже есть', flush=True); return
     i = f'{R}/i_{k}'; shutil.rmtree(i, ignore_errors=True); os.makedirs(i)
@@ -32,4 +34,4 @@ def one(k):
         for j, x in enumerate(G): Image.open(x).convert('L').resize((720, 1280), Image.LANCZOS).convert('RGB').save(f'{i}/{j:05d}.png')
         for j, x in enumerate(rife(i, f'{R}/o_{k}', N)): q = Image.open(x).convert('L'); z = Image.new('LA', q.size, 255); z.putalpha(q); z.save(f'{R}/m/{f0 + 1 + j:05d}.png', compress_level=1); n += 1
     shutil.rmtree(i); shutil.rmtree(f'{R}/o_{k}'); print(k, N, len(F), 'маска', n, flush=True)
-with ThreadPoolExecutor(int(os.environ.get('J', 1))) as p: list(p.map(one, ONLY or [k for k in S if k[:2] != 'f_']))
+with ThreadPoolExecutor(int(os.environ.get('J', 1))) as p: list(p.map(one, ONLY or [k for k in S if k[:2] not in ('f_', 'x_')]))

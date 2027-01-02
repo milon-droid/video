@@ -17,7 +17,10 @@ def put(bus, x, t, g=1.):
     if n > 0: bus[i:i + n] += x[j:j + n] * g
 def fade(x, a=.01, b=.08): n, m = min(int(a * SR), len(x) // 2), min(int(b * SR), len(x) // 2); x[:n] *= np.sin(np.linspace(0, np.pi / 2, n))[:, None]; x[len(x) - m:] *= np.cos(np.linspace(0, np.pi / 2, m))[:, None]; return x
 ZV = []
-def sfx(id_, t, lev=.10, d=None, ss=0, sp=1., b=.12, a=.004): ZV.append([id_, round(float(t), 2)]); x = load(PATH[id_], ss, d, sp); x = fade(x, a, max(b, min(.45, d * .4)) if d else b); put(fx, x * (lev / lufs(x)), t)
+RAZ = {'impact-light-firm': 'impact-light-firm impact-light-soft impact-light-hard', 'impact-medium-firm': 'impact-medium-firm impact-medium-soft impact-medium-hard', 'impact-heavy-firm': 'impact-heavy-firm impact-deep-soft impact-heavy-soft impact-deep-firm', 'boom-hit-soft': 'boom-hit-soft boom-drop-soft impact-deep-soft boom-drop-medium', 'pop-medium-in': 'pop-medium-in pop-small-in pop-large-in pop-medium-bubble pop-small-bubble', 'mechanical-shutter-heavy': 'mechanical-shutter-heavy mechanical-latch-heavy'}; SCH = {}   # одинаковые события звучат по кругу разными образцами (отзыв 31.12 «одни и те же звуки»)
+def sfx(id_, t, lev=.10, d=None, ss=0, sp=1., b=.12, a=.004):
+    if id_ in RAZ: q = RAZ[id_].split(); SCH[id_] = SCH.get(id_, -1) + 1; id_ = q[SCH[id_] % len(q)]; sp *= (1, 1.05, .96, 1.02, .93)[SCH.get('v', 0) % 5]; SCH['v'] = SCH.get('v', 0) + 1
+    ZV.append([id_, round(float(t), 2)]); x = load(PATH[id_], ss, d, sp); x = fade(x, a, max(b, min(.45, d * .4)) if d else b); put(fx, x * (lev / lufs(x)), t)
 def bed(id_, a, b, lev, fa=.4, fb=.5, sp=1.):       # фон с повтором
     a, b = (a - .3 if a > .3 else a), b + .3; fa, fb = max(fa, .6) if a > 0 else fa, max(fb, .6)   # соседние места перетекают, а не обрываются на склейке
     x = load(PATH[id_], 0, None, sp); L = int((b - a) * SR); y = x

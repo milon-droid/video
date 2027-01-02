@@ -63,7 +63,7 @@ def h_pik():                                                                   #
         u = ss(t, .05, 1.05); cam((lin(-1.9, -.5, u), lin(-3.7, -3.3, u), 1.55), (lin(-2.3, .02, u), 0, lin(1.35, 1.25, u)), 21)
     return st, .6
 def _vyhod():
-    svet_pu(26, -40, .8); zemlya(); gorod2(); [dom_(i, 88) for i in range(5)]; z = max(zz(KD[0] + a, KD[1] + b) for a in (-1, 0, 1) for b in (0, 1.5)) + .05; zhizn_((KD[0], KD[1] + 6), (KD[0], KD[1] + 60), 80, 150, 0, 4.5, 6, 8); S_, p = komnata(z, *KD, tv=False); return z, p
+    svet_pu(26, -40, .8); zemlya(); z = max(zz(KD[0] + a, KD[1] + b) for a in (-1, 0, 1) for b in (0, 1.5)) + .05; zhizn_((KD[0], KD[1] + 6), (KD[0], KD[1] + 60), 80, 150, 0, 4.5, 6, 8); S_, p = komnata(z, *KD, tv=False); return z, p
 @shot
 def h_dver():                                                                  # «двери открыты»: дверь распахивается, свет, выходим прямо в долину
     z, p = _vyhod(); a = slo('h_dver', 'otk', .25); F_ = lamp((KD[0], KD[1] - 1., z + 1.5), 0, (1, .9, .72), .6)
@@ -293,12 +293,12 @@ def u_karta():                                                                 #
     for i, n in enumerate(('Hungary', 'Bosnia', 'Romania', 'Slovenia', 'Austria', 'Slovakia', 'Montenegro', 'Bulgaria', 'Kosovo', 'Albania', 'Macedonia', 'Italy', 'Poland', 'Czech', 'Ukraine', 'Germany', 'Moldova', 'Greece', 'Turkey')):
         for g in NEA('ne_admin_0_countries', n) if False else [g for x in json.load(open(f'{GEO}/ne_admin_0_countries.json'))['features'] if n in x['properties'].get('NAME', '') for g in ([x['geometry']['coordinates']] if x['geometry']['type'] == 'Polygon' else x['geometry']['coordinates'])]: plita([tuple(q) for q in g[0][:-1]], 5, mt(f'sos{i % 3}', ((.30, .27, .21), (.26, .24, .19), (.34, .30, .23))[i % 3], .9), mt('sbk', (.14, .12, .10), .9), -5)
     def str_(n, c): P_ = [x for x in json.load(open(f'{GEO}/ne_admin_0_countries.json'))['features'] if n in x['properties'].get('NAME', '')][0]['geometry']; P_ = [P_['coordinates']] if P_['type'] == 'Polygon' else P_['coordinates']; return [plita([tuple(q) for q in g[0][:-1]], 9, mt('st' + n, c, .6), em('sk' + n, c, .9), 0) for g in P_]
-    HR, RS = str_('Croatia', (.62, .10, .07)), str_('Serbia', (.06, .22, .52)); be = em('kbe', BE, 1.3); tx = [nad('ХОРВАТИЯ', 17.45, 45.40, 27, be, 12), nad('СЕРБИЯ', 20.35, 45.05, 36, be, 12)]; x0 = [tuple(o.location) for o in tx]; go = em('kgo', GO, 3.); D = cu((0, 0, 9), (11, 11, 18), go); R1 = krug(0, 0, 14, 17, go, .4); a, b = slo('u_karta', 'hrv', .1), slo('u_karta', 'srb', .55)
+    HR, RS = str_('Croatia', (.62, .10, .07)), str_('Serbia', (.06, .22, .52)); be = em('kbe', BE, 1.3); tx = [nad('ХОРВАТИЯ', 17.55, 45.40, 30, be, 12), nad('СЕРБИЯ', 20.15, 45.05, 36, be, 12)]; x0 = [tuple(o.location) for o in tx]; go = em('kgo', GO, 3.); D = cu((0, 0, 9), (11, 11, 18), go); R1 = krug(0, 0, 14, 17, go, .4); a, b = slo('u_karta', 'hrv', .1), slo('u_karta', 'srb', .55)
     def st(t):
         u1, u2 = ss(t, a, a + .16), ss(t, b, b + .16); d1, d2 = (-20 * u1, -4 * u1), (22 * u2, -6 * u2)
         for o in HR: o.location = (*d1, 7 * math.sin(u1 * pi))
         for o in RS: o.location = (*d2, 7 * math.sin(u2 * pi))
-        tx[0].location = (x0[0][0] + d1[0], x0[0][1] + d1[1], x0[0][2] + 7 * math.sin(u1 * pi)); tx[1].location = (x0[1][0] + d2[0], x0[1][1] + d2[1], x0[1][2] + 7 * math.sin(u2 * pi)); D.location.z = 9 + 3 * abs(math.sin(t * 9)); u = ss(t); cam((lin(-45, 50, u), lin(-370, -340, u), lin(400, 350, u)), (lin(0, 8, u), lin(-30, -22, u), 0), 22)
+        tx[0].location = (x0[0][0] + d1[0], x0[0][1] + d1[1], x0[0][2] + 7 * math.sin(u1 * pi)); tx[1].location = (x0[1][0] + d2[0], x0[1][1] + d2[1], x0[1][2] + 7 * math.sin(u2 * pi)); D.location.z = 9 + 3 * abs(math.sin(t * 9)); u = ss(t); cam((lin(-45, 50, u), lin(-370, -340, u), lin(400, 350, u)), (lin(0, 8, u), lin(-30, -22, u), 0), 20)
     return st, -.1
 @shot
 def u_flag():                                                                  # флаг втыкают в берег, за ним три домика
