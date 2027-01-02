@@ -35,7 +35,7 @@ def cue(id,t,g,a,e):
         _,f,ss=id.split(':');f=next(p for p in [f'{DL}/{f}.mp4',f'{DL}/{f}.webm',f'{DL}/{f}.mkv'] if os.path.exists(p));x=fade(load(f,float(ss),round(e-t+.15,2)),.01,.15);put(fx,x*(g*.95/np.abs(x).max()),t);return
     f,ss,d,af,kd=A.get(id,(id,0,0,'anull','h'));p=LB+(f if '/' in f else I[f]['file'])
     if kd=='a':
-        L=e-t+.25;x=load(p,ss,0 if d==0 else d,af);n=int(L*SR);x=np.tile(x,(n//len(x)+1,1))[:n];x=fade(x,.12,.25);put(am,x*(g*.30/rms(x)),t);return
+        L=e-t+.25;x=load(p,ss,0 if d==0 else d,af);n=int(L*SR);x=np.tile(x,(n//len(x)+1,1))[:n];x=fade(x,.12,.25)*(g*.30/rms(x));pk=np.abs(x).max();x=np.tanh(x/.35)*.35 if pk>.35 else x;put(am,x,t);return
     x=load(p,ss,d,af);m=np.abs(x).max(1)
     if kd=='p':c=int(uf(m,SR//4).argmax());x=x[max(0,c-int(.5*SR)):c+int(2*SR)];x=fade(x,.1,.9);put(fx,x*(g/np.abs(x).max()),t);return
     o=int(np.argmax(m>.12*m.max())) if kd=='h' else 0;x=fade(x[o:],.002,.12);put(fx,x*(g*.95/np.abs(x).max()),t)
@@ -57,5 +57,6 @@ for i,on in enumerate(m):kk+=((1. if on else 0.)-kk)*(.35 if on else .055);g[i]=
 G=np.interp(np.arange(N),np.arange(len(m))*w+w/2,g)[:,None].astype('f4');bg=mu*(1.3-.6*G)+am*(.34-.19*G)+fx*(1-.4*G)
 q=100;ln=N//q;en=lambda x,s_:np.sqrt(uf((x[:ln*q]**2).mean(1).reshape(-1,q).mean(1),int(s_*SR/q))+1e-12);act=np.interp(np.arange(ln),np.arange(len(m))*w/q,g)>.25
 nd=uf(np.where(act,np.clip(en(vo,.5)*10**(-10/20)/en(bg,.25),.2,1),1),int(.12*SR/q));bg=bg*np.interp(np.arange(N),np.arange(ln)*q,nd)[:,None].astype('f4');os.makedirs(P+'/render',exist_ok=True)
-for n,x in(('film_mix',vo+bg),('film_vo',vo),('film_bg',bg)):subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-c:a','pcm_s16le',f'{P}/render/{n}.wav'],input=np.clip(x,-1,1).astype('f4').tobytes())
+mix=vo+bg;mm=np.abs(mix[:N//SR*SR]).max(1).reshape(-1,SR).max(1);print('громче 0.95 на секундах:',[(i,round(float(y),2)) for i,y in enumerate(mm) if y>.95][:30]);lim=lambda x:np.where(np.abs(x)>.7,np.sign(x)*(.7+.28*np.tanh((np.abs(x)-.7)/.28)),x)
+for n,x in(('film_mix',lim(mix)),('film_vo',vo),('film_bg',bg)):subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-c:a','pcm_s16le',f'{P}/render/{n}.wav'],input=np.clip(x,-1,1).astype('f4').tobytes())
 db=lambda x:20*np.log10(rms(x[G[:,0]>.9]));print(cnt,'звуков; голос − фон под речью, дБ',round(db(vo)-db(bg),1),'пик',round(float(np.abs(vo+bg).max()),2))

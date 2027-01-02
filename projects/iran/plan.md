@@ -1,4 +1,5 @@
 # Иран — статус
+**Большой фильм — `film.md`.** Ниже — про 34-секундную пробу.
 - Проба 34 с собрана (`src/scene.html`), ждёт отзыва. План фильма, сценарий, 3D-идеи — `page/index.html` (артефакт https://claude.ai/artifact/LQ8iaU87nATYpo3PbDWXQ1, slug 9d187f36-74d0-4174-917e-37335d10b076).
 - Сборка: `src/timeline.py` (голос → дорожка, слова, планы) → `src/audio.py <папка с DVIDS mp4>` → `tools/render.mjs src/scene.html --scale 0.6667 --workers 4 --audio render/mix.wav` (~3 мин, в фоне) → `tools/master.py`. Лист кадров: `node src/stills.cjs out.jpg t1 t2 …`.
 - `src/map3d.js` — 3D-рельеф (высоты Terrarium, спутник NASA, плита Ирана): `M3.render({lon,lat,dist,tilt,yaw,lift,paper,dim})`, `M3.pr(lon,lat,h,onTop)`.

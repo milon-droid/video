@@ -3,7 +3,7 @@
 (() => {
   const W = 1920, H = 1080, V3 = (x, y, z) => new THREE.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k; let R, env, cam, IM; const SC = {};
   const M = (c, r = .6, m = 0, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...o });
-  const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(77);
+  let sd = 77; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const mesh = (g, m, x = 0, y = 0, z = 0) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; return q };
   const cyl = (a, b, h, n = 48, open = false) => new THREE.CylinderGeometry(a, b, h, n, 1, open), box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
   const rbox = (w, h, d, r) => { const s = new THREE.Shape(), x = -w / 2, y = -d / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + d - r); s.quadraticCurveTo(x + w, y + d, x + w - r, y + d); s.lineTo(x + r, y + d); s.quadraticCurveTo(x, y + d, x, y + d - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); const g = new THREE.ExtrudeGeometry(s, { depth: h - .06, bevelSize: .03, bevelThickness: .03, bevelSegments: 4, curveSegments: 10 }); g.rotateX(-Math.PI / 2); return g };
@@ -36,7 +36,7 @@
   const at = (x, y, z) => { const v = V3(x, y, z).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H] };
   const ll = (lo, la, r) => { const a = (lo + 180) / 180 * Math.PI, b = (90 - la) / 180 * Math.PI; return V3(-r * Math.sin(b) * Math.cos(a), r * Math.cos(b), r * Math.sin(b) * Math.sin(a)) };
   window.O3 = {
-    at, ll, sc: n => SC[n] || (SC[n] = n.startsWith('hero:') ? mk.hero(n.slice(5)) : mk[n]()),
+    at, ll, sc: n => SC[n] || (sd = 77, SC[n] = n.startsWith('hero:') ? mk.hero(n.slice(5)) : mk[n]()),
     init(im) { IM = im; R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(W, H, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; cam = new THREE.PerspectiveCamera(30, W / H, .05, 200); const e = new THREE.Scene(); e.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 16), new THREE.MeshBasicMaterial({ color: 0x1b222b, side: THREE.BackSide }))); for (const [x, y, z, w, h, i] of [[-7, 7, 5, 7, 3, 9], [8, 4, -4, 2, 8, 5], [0, 10, 0, 6, 6, 3]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(i, i * .97, i * .92), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); e.add(m) } env = new THREE.PMREMGenerator(R).fromScene(e, .03).texture },
     // e: [x,y,z] камеры, l: куда смотрит, fov
     render(n, o) { const s = O3.sc(n), u = s.userData; if (o.pre) o.pre(s, u); cam.fov = o.fov || 30; cam.position.set(...o.e); cam.up.set(0, 1, 0); cam.lookAt(...o.l); if (o.dx) cam.setViewOffset(W, H, o.dx, o.dy || 0, W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); R.toneMappingExposure = o.ex || 1.05; R.setClearColor(0, 0); R.render(s, cam); return R.domElement },
