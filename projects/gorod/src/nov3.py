@@ -63,7 +63,7 @@ def h_pik():                                                                   #
         u = ss(t, .05, 1.05); cam((lin(-1.9, -.5, u), lin(-3.7, -3.3, u), 1.55), (lin(-2.3, .02, u), 0, lin(1.35, 1.25, u)), 21)
     return st, .6
 def _vyhod():
-    svet_pu(26, -40, .8); zemlya(); gorod2(); [dom_(i, 88) for i in range(5)]; z = max(zz(KD[0] + a, KD[1] + b) for a in (-1, 0, 1) for b in (0, 1.5)) + .05; zhizn_((KD[0], KD[1] + 6), (KD[0], KD[1] + 60), 80, 150, 0, 4.5, 6, 8); S_, p = komnata(z, *KD, tv=False); return z, p
+    svet_pu(26, -40, .8); zemlya(); z = max(zz(KD[0] + a, KD[1] + b) for a in (-1, 0, 1) for b in (0, 1.5)) + .05; zhizn_((KD[0], KD[1] + 6), (KD[0], KD[1] + 60), 80, 150, 0, 4.5, 6, 8); S_, p = komnata(z, *KD, tv=False); return z, p
 @shot
 def h_dver():                                                                  # «двери открыты»: дверь распахивается, свет, выходим прямо в долину
     z, p = _vyhod(); a = slo('h_dver', 'otk', .25); F_ = lamp((KD[0], KD[1] - 1., z + 1.5), 0, (1, .9, .72), .6)
