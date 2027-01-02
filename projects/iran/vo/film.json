@@ -1,0 +1,442 @@
+{
+ "roles": {
+  "iran_doc": {
+   "instruct": "Calm, serious male documentary narrator in his forties. Neutral international English accent, low warm voice, measured but steady pace, clear articulation, factual and restrained, no drama, no salesmanship.",
+   "ref": "This is a story about decisions, and about what followed them. We will take it one year at a time."
+  }
+ },
+ "lines": [
+  {
+   "id": "h1",
+   "role": "iran_doc",
+   "text": "As 2027 began, the United States and Israel launched new strikes across Iran.",
+   "say": "As twenty twenty seven began, the United States and Israel launched new strikes across Iran."
+  },
+  {
+   "id": "h2",
+   "role": "iran_doc",
+   "text": "Iran answered with missiles. At Israel. And at Gulf countries that host American bases.",
+   "say": "Iran answered with missiles. At Israel. And at Gulf countries that host American bases."
+  },
+  {
+   "id": "h3",
+   "role": "iran_doc",
+   "text": "Within hours, Tehran warned oil tankers: dock in the Gulf, and you become a target.",
+   "say": "Within hours, Tehran warned oil tankers: dock in the Gulf, and you become a target."
+  },
+  {
+   "id": "h4",
+   "role": "iran_doc",
+   "text": "So why is this happening? And why do these countries keep coming back to war?",
+   "say": "So why is this happening? And why do these countries keep coming back to war?"
+  },
+  {
+   "id": "h5",
+   "role": "iran_doc",
+   "text": "We looked for the answer in eight objects. A barrel. A newspaper. A reactor. A box of shredded paper. A sea mine. A memory stick. A pen. And a mountain.",
+   "say": "We looked for the answer in eight objects. A barrel. A newspaper. A reactor. A box of shredded paper. A sea mine. A memory stick. A pen. And a mountain."
+  },
+  {
+   "id": "h6",
+   "role": "iran_doc",
+   "text": "Put them in order, and they tell one story. It starts with oil.",
+   "say": "Put them in order, and they tell one story. It starts with oil."
+  },
+  {
+   "id": "o1",
+   "role": "iran_doc",
+   "text": "Object one. A barrel of oil.",
+   "say": "Object one. A barrel of oil."
+  },
+  {
+   "id": "o2",
+   "role": "iran_doc",
+   "text": "In 1908, British drillers hit oil in southwest Iran. Within a few years, that oil was fuelling the British navy.",
+   "say": "In nineteen oh eight, British drillers hit oil in southwest Iran. Within a few years, that oil was fuelling the British navy."
+  },
+  {
+   "id": "o3",
+   "role": "iran_doc",
+   "text": "Iran owned the land. But a British company ran the wells, the refinery, and the accounts.",
+   "say": "Iran owned the land. But a British company ran the wells, the refinery, and the accounts."
+  },
+  {
+   "id": "o4",
+   "role": "iran_doc",
+   "text": "Between 1945 and 1950, the company earned 250 million pounds from Iran. Iran's share was 90 million.",
+   "say": "between nineteen forty five and nineteen fifty, the company earned two hundred and fifty million pounds from Iran. Iran's share was ninety million."
+  },
+  {
+   "id": "o5",
+   "role": "iran_doc",
+   "text": "So in 1951, Iran nationalised its oil. In plain words: the state took the whole industry over, and the foreign owner was out.",
+   "say": "So in nineteen fifty one, Iran nationalised its oil. In plain words: the state took the whole industry over, and the foreign owner was out."
+  },
+  {
+   "id": "o6",
+   "role": "iran_doc",
+   "text": "The man who led that fight became prime minister. His name was Mohammad Mossadegh.",
+   "say": "The man who led that fight became prime minister. His name was Mohammad Mossadegh."
+  },
+  {
+   "id": "o7",
+   "role": "iran_doc",
+   "text": "Britain answered with a boycott. The tankers stopped coming. And then, London asked Washington for help.",
+   "say": "Britain answered with a boycott. The tankers stopped coming. And then, London asked Washington for help."
+  },
+  {
+   "id": "n1",
+   "role": "iran_doc",
+   "text": "Object two. A newspaper, from August 1953.",
+   "say": "Object two. A newspaper, from August nineteen fifty three."
+  },
+  {
+   "id": "n2",
+   "role": "iran_doc",
+   "text": "The plan had a code name: Operation Ajax. The CIA and British intelligence paid for crowds, for articles, and for allies in the army.",
+   "say": "The plan had a code name: Operation Ajax. The CIA and British intelligence paid for crowds, for articles, and for allies in the army."
+  },
+  {
+   "id": "n3",
+   "role": "iran_doc",
+   "text": "The first attempt failed. The Shah, Iran's king, fled the country.",
+   "say": "The first attempt failed. The Shah, Iran's king, fled the country."
+  },
+  {
+   "id": "n4",
+   "role": "iran_doc",
+   "text": "Days later, crowds and tanks filled the streets. This time, it worked.",
+   "say": "Days later, crowds and tanks filled the streets. This time, it worked."
+  },
+  {
+   "id": "n5",
+   "role": "iran_doc",
+   "text": "This is called a coup: a small group takes power by force, not by a vote.",
+   "say": "This is called a coup: a small group takes power by force, not by a vote."
+  },
+  {
+   "id": "n6",
+   "role": "iran_doc",
+   "text": "Mossadegh was arrested. The Shah flew home, with more power than before. And a new oil deal gave American companies a share.",
+   "say": "Mossadegh was arrested. The Shah flew home, with more power than before. And a new oil deal gave American companies a share."
+  },
+  {
+   "id": "n7",
+   "role": "iran_doc",
+   "text": "Sixty years later, the CIA released papers admitting its role. For many Iranians, the story with America starts here.",
+   "say": "Sixty years later, the CIA released papers admitting its role. For many Iranians, the story with America starts here."
+  },
+  {
+   "id": "r1",
+   "role": "iran_doc",
+   "text": "Object three. A nuclear reactor. And here is the surprise: it came from the United States.",
+   "say": "Object three. A nuclear reactor. And here is the surprise: it came from the United States."
+  },
+  {
+   "id": "r2",
+   "role": "iran_doc",
+   "text": "In the 1950s, Washington ran a programme called Atoms for Peace. Friendly countries could get nuclear technology, for science and medicine.",
+   "say": "In the nineteen fifties, Washington ran a programme called Atoms for Peace. Friendly countries could get nuclear technology, for science and medicine."
+  },
+  {
+   "id": "r3",
+   "role": "iran_doc",
+   "text": "Iran was a friend. In 1967, America supplied Tehran with a research reactor, and the fuel to run it. That fuel was ninety three percent enriched. Remember that number.",
+   "say": "Iran was a friend. In nineteen sixty seven, America supplied Tehran with a research reactor, and the fuel to run it. That fuel was ninety three percent enriched. Remember that number."
+  },
+  {
+   "id": "r4",
+   "role": "iran_doc",
+   "text": "Friendship had other perks. The Shah also ordered eighty F-14 fighter jets. No other foreign country ever got them.",
+   "say": "Friendship had other perks. The Shah also ordered eighty F fourteen fighter jets. No other foreign country ever got them."
+  },
+  {
+   "id": "r5",
+   "role": "iran_doc",
+   "text": "But at home, the Shah's secret police hunted his critics. The anger kept growing, until it filled the streets.",
+   "say": "But at home, the Shah's secret police hunted his critics. The anger kept growing, until it filled the streets."
+  },
+  {
+   "id": "s1",
+   "role": "iran_doc",
+   "text": "Object four. A box of shredded paper.",
+   "say": "Object four. A box of shredded paper."
+  },
+  {
+   "id": "s2",
+   "role": "iran_doc",
+   "text": "In January 1979, after a year of protests, the Shah left Iran for good. Two weeks later, Ayatollah Khomeini returned from exile. Iran became an Islamic republic.",
+   "say": "In January nineteen seventy nine, after a year of protests, the Shah left Iran for good. Two weeks later, Ayatollah Khomeini returned from exile. Iran became an Islamic republic."
+  },
+  {
+   "id": "s3",
+   "role": "iran_doc",
+   "text": "That November, students stormed the US embassy. They feared a second 1953.",
+   "say": "That November, students stormed the U.S. embassy. They feared a second nineteen fifty three."
+  },
+  {
+   "id": "s4",
+   "role": "iran_doc",
+   "text": "Inside, the staff were feeding secret files into shredders. They ran out of time.",
+   "say": "Inside, the staff were feeding secret files into shredders. They ran out of time."
+  },
+  {
+   "id": "s5",
+   "role": "iran_doc",
+   "text": "The students kept the strips. And then, strip by strip, they put the pages back together, and sold them as books.",
+   "say": "The students kept the strips. And then, strip by strip, they put the pages back together, and sold them as books."
+  },
+  {
+   "id": "s6",
+   "role": "iran_doc",
+   "text": "They also kept fifty two Americans. For four hundred and forty four days.",
+   "say": "They also kept fifty two Americans. For four hundred and forty four days."
+  },
+  {
+   "id": "s7",
+   "role": "iran_doc",
+   "text": "For many Americans, the story with Iran starts here. Two countries. Two different first pages.",
+   "say": "For many Americans, the story with Iran starts here. Two countries. Two different first pages."
+  },
+  {
+   "id": "m1",
+   "role": "iran_doc",
+   "text": "Object five. A sea mine.",
+   "say": "Object five. A sea mine."
+  },
+  {
+   "id": "m2",
+   "role": "iran_doc",
+   "text": "In 1980, Iraq invaded Iran. The war lasted eight years, and killed hundreds of thousands of people. Washington leaned towards Iraq.",
+   "say": "In nineteen eighty, Iraq invaded Iran. The war lasted eight years, and killed hundreds of thousands of people. Washington leaned towards Iraq."
+  },
+  {
+   "id": "m3",
+   "role": "iran_doc",
+   "text": "Then the war moved to the water. Both sides attacked oil tankers, and the US Navy came in to escort them.",
+   "say": "Then the war moved to the water. Both sides attacked oil tankers, and the U.S. Navy came in to escort them."
+  },
+  {
+   "id": "m4",
+   "role": "iran_doc",
+   "text": "In April 1988, an American warship hit an Iranian mine. The mine cost about fifteen hundred dollars. Its design was from 1908. The repair cost around ninety million.",
+   "say": "In April nineteen eighty eight, an American warship hit an Iranian mine. The mine cost about fifteen hundred dollars. Its design was from nineteen oh eight. The repair cost around ninety million."
+  },
+  {
+   "id": "m5",
+   "role": "iran_doc",
+   "text": "This has a name: asymmetric warfare. When you can't match a strong enemy, you use something cheap that hurts.",
+   "say": "This has a name: asymmetric warfare. When you can't match a strong enemy, you use something cheap that hurts."
+  },
+  {
+   "id": "m6",
+   "role": "iran_doc",
+   "text": "Four days later, the US Navy hit back. And that July, an American warship shot down an Iranian passenger plane by mistake. Two hundred and ninety people were killed.",
+   "say": "Four days later, the U.S. Navy hit back. And that July, an American warship shot down an Iranian passenger plane by mistake. Two hundred and ninety people were killed."
+  },
+  {
+   "id": "m7",
+   "role": "iran_doc",
+   "text": "After that war, Iran built its defence around three things: missiles, cheap weapons at sea, and armed groups abroad.",
+   "say": "After that war, Iran built its defence around three things: missiles, cheap weapons at sea, and armed groups abroad."
+  },
+  {
+   "id": "m8",
+   "role": "iran_doc",
+   "text": "Washington and Israel call those groups terrorists. Iran calls them allies. In 1983, a truck bomb in Beirut killed 241 American troops. Washington blames Hezbollah and Iran. Iran denies it.",
+   "say": "Washington and Israel call those groups terrorists. Iran calls them allies. In nineteen eighty three, a truck bomb in Beirut killed two hundred and forty one American troops. Washington blames Hezbollah and Iran. Iran denies it."
+  },
+  {
+   "id": "u1",
+   "role": "iran_doc",
+   "text": "Object six. A memory stick.",
+   "say": "Object six. A memory stick."
+  },
+  {
+   "id": "u2",
+   "role": "iran_doc",
+   "text": "In 2002, the world learned about a hidden site near the town of Natanz. Iran was building it for centrifuges.",
+   "say": "In two thousand and two, the world learned about a hidden site near the town of Natanz. Iran was building it for centrifuges."
+  },
+  {
+   "id": "u3",
+   "role": "iran_doc",
+   "text": "A centrifuge is a metal tube that spins at enormous speed. It separates the useful part of uranium from the rest. That process is called enrichment.",
+   "say": "A centrifuge is a metal tube that spins at enormous speed. It separates the useful part of uranium from the rest. That process is called enrichment."
+  },
+  {
+   "id": "u4",
+   "role": "iran_doc",
+   "text": "Enrich a little, to about four percent, and you can run a power station. Enrich to around ninety, and you can build a bomb. Same machines. You just keep going.",
+   "say": "Enrich a little, to about four percent, and you can run a power station. Enrich to around ninety, and you can build a bomb. Same machines. You just keep going."
+  },
+  {
+   "id": "u5",
+   "role": "iran_doc",
+   "text": "Iran said: this is for energy. Washington and Israel did not believe it.",
+   "say": "Iran said: this is for energy. Washington and Israel did not believe it."
+  },
+  {
+   "id": "u6",
+   "role": "iran_doc",
+   "text": "The site was cut off from the internet. So someone sent a virus in, most likely on a memory stick. It made the centrifuges spin at the wrong speed, while the screens showed that everything was fine.",
+   "say": "The site was cut off from the internet. So someone sent a virus in, most likely on a memory stick. It made the centrifuges spin at the wrong speed, while the screens showed that everything was fine."
+  },
+  {
+   "id": "u7",
+   "role": "iran_doc",
+   "text": "About a thousand machines broke. The virus is called Stuxnet. It is widely believed to be American and Israeli. Neither has officially admitted it.",
+   "say": "About a thousand machines broke. The virus is called Stuxnet. It is widely believed to be American and Israeli. Neither has officially admitted it."
+  },
+  {
+   "id": "p1",
+   "role": "iran_doc",
+   "text": "Object seven. A pen.",
+   "say": "Object seven. A pen."
+  },
+  {
+   "id": "p2",
+   "role": "iran_doc",
+   "text": "In 2015, after years of talks, Iran and six world powers agreed a deal. Strict limits, and inspections. In return, sanctions were lifted.",
+   "say": "In twenty fifteen, after years of talks, Iran and six world powers agreed a deal. Strict limits, and inspections. In return, sanctions were lifted."
+  },
+  {
+   "id": "p3",
+   "role": "iran_doc",
+   "text": "Sanctions are punishment through money. Your oil doesn't sell. Your banks are cut off. And ordinary people feel it first.",
+   "say": "Sanctions are punishment through money. Your oil doesn't sell. Your banks are cut off. And ordinary people feel it first."
+  },
+  {
+   "id": "p4",
+   "role": "iran_doc",
+   "text": "Inspectors said Iran was keeping its side. Critics said the deal was too weak, and its limits would run out.",
+   "say": "Inspectors said Iran was keeping its side. Critics said the deal was too weak, and its limits would run out."
+  },
+  {
+   "id": "p5",
+   "role": "iran_doc",
+   "text": "In May 2018, President Trump took America out. The sanctions came back.",
+   "say": "In May twenty eighteen, President Trump took America out. The sanctions came back."
+  },
+  {
+   "id": "p6",
+   "role": "iran_doc",
+   "text": "Iran waited a year. Then it started climbing. Five percent. Twenty. Sixty.",
+   "say": "Iran waited a year. Then it started climbing. Five percent. Twenty. Sixty."
+  },
+  {
+   "id": "p7",
+   "role": "iran_doc",
+   "text": "Bomb level is around ninety. And the fuel America once sent to Tehran? Ninety three.",
+   "say": "Bomb level is around ninety. And the fuel America once sent to Tehran? Ninety three."
+  },
+  {
+   "id": "f1",
+   "role": "iran_doc",
+   "text": "Object eight. A mountain.",
+   "say": "Object eight. A mountain."
+  },
+  {
+   "id": "f2",
+   "role": "iran_doc",
+   "text": "Under it sits Fordow, an enrichment plant, eighty to ninety metres below the surface.",
+   "say": "Under it sits Fordow, an enrichment plant, eighty to ninety metres below the surface."
+  },
+  {
+   "id": "f3",
+   "role": "iran_doc",
+   "text": "For years, the fight stayed in the shadows. In 2024, that ended. After a strike on its consulate in Damascus, which it blamed on Israel, Iran fired more than three hundred drones and missiles straight at Israel.",
+   "say": "For years, the fight stayed in the shadows. In twenty twenty four, that ended. After a strike on its consulate in Damascus, which it blamed on Israel, Iran fired more than three hundred drones and missiles straight at Israel."
+  },
+  {
+   "id": "f4",
+   "role": "iran_doc",
+   "text": "In June 2025, Israel bombed Iran's nuclear sites. Nine days later, seven American B-2 bombers flew for eighteen hours to reach this mountain.",
+   "say": "In June twenty twenty five, Israel bombed Iran's nuclear sites. Nine days later, seven American B two bombers flew for eighteen hours to reach this mountain."
+  },
+  {
+   "id": "f5",
+   "role": "iran_doc",
+   "text": "They dropped bunker busters: bombs built to dig into the ground first, and explode after. How much survived inside is still disputed.",
+   "say": "They dropped bunker busters: bombs built to dig into the ground first, and explode after. How much survived inside is still disputed."
+  },
+  {
+   "id": "f6",
+   "role": "iran_doc",
+   "text": "On February 28, 2026, it became an open war. The first strikes killed Iran's supreme leader, Ali Khamenei. His son took his place.",
+   "say": "On February twenty eighth, twenty twenty six, it became an open war. The first strikes killed Iran's supreme leader, Ali Khamenei. His son took his place."
+  },
+  {
+   "id": "z1",
+   "role": "iran_doc",
+   "text": "And then, Iran used the strongest weapon it has. Not a missile. Geography.",
+   "say": "And then, Iran used the strongest weapon it has. Not a missile. Geography."
+  },
+  {
+   "id": "z2",
+   "role": "iran_doc",
+   "text": "This is the Strait of Hormuz. Before the war, about a fifth of the world's oil passed through this gap. Ships use two lanes, each about two miles wide.",
+   "say": "This is the Strait of Hormuz. Before the war, about a fifth of the world's oil passed through this gap. Ships use two lanes, each about two miles wide."
+  },
+  {
+   "id": "z3",
+   "role": "iran_doc",
+   "text": "That is a chokepoint: one narrow place that everything has to pass through.",
+   "say": "That is a chokepoint: one narrow place that everything has to pass through."
+  },
+  {
+   "id": "z4",
+   "role": "iran_doc",
+   "text": "Iran closed it. Traffic collapsed. Oil went from about seventy dollars a barrel, to more than a hundred and twenty.",
+   "say": "Iran closed it. Traffic collapsed. Oil went from about seventy dollars a barrel, to more than a hundred and twenty."
+  },
+  {
+   "id": "z5",
+   "role": "iran_doc",
+   "text": "A ceasefire came in April. A US blockade followed. In June, both presidents signed a memorandum, a short paper on how to make peace. By July, it was dead.",
+   "say": "A ceasefire came in April. A U.S. blockade followed. In June, both presidents signed a memorandum, a short paper on how to make peace. By July, it was dead."
+  },
+  {
+   "id": "z6",
+   "role": "iran_doc",
+   "text": "And on the first night of 2027, the bombs came back.",
+   "say": "And on the first night of twenty twenty seven, the bombs came back."
+  },
+  {
+   "id": "e1",
+   "role": "iran_doc",
+   "text": "So, why is this happening?",
+   "say": "So, why is this happening?"
+  },
+  {
+   "id": "e2",
+   "role": "iran_doc",
+   "text": "Washington says Iran must never have a nuclear weapon. Israel says it cannot live with that risk. Tehran says it is not building one, and that it is defending itself.",
+   "say": "Washington says Iran must never have a nuclear weapon. Israel says it cannot live with that risk. Tehran says it is not building one, and that it is defending itself."
+  },
+  {
+   "id": "e3",
+   "role": "iran_doc",
+   "text": "Now look at the objects again. In every one of them, someone felt cheated. And remembered.",
+   "say": "Now look at the objects again. In every one of them, someone felt cheated. And remembered."
+  },
+  {
+   "id": "e4",
+   "role": "iran_doc",
+   "text": "Iran remembers 1953. America remembers 1979. And every new strike gives someone else a first page.",
+   "say": "Iran remembers nineteen fifty three. America remembers nineteen seventy nine. And every new strike gives someone else a first page."
+  },
+  {
+   "id": "e5",
+   "role": "iran_doc",
+   "text": "Civilians are paying for it now, in Tehran, and as far away as Dubai.",
+   "say": "Civilians are paying for it now, in Tehran, and as far away as Dubai."
+  },
+  {
+   "id": "e6",
+   "role": "iran_doc",
+   "text": "Oil can be sold again. Buildings can be rebuilt. But trust? Nobody has found a way to enrich that.",
+   "say": "Oil can be sold again. Buildings can be rebuilt. But trust? Nobody has found a way to enrich that."
+  }
+ ]
+}

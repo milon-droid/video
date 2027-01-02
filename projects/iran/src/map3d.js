@@ -1,7 +1,7 @@
 // 3D-рельеф региона: настоящие высоты (Terrarium/SRTM) + спутник NASA. Иран поднимается плитой.
 // M3.render({lon,lat,dist,tilt,yaw,lift,paper,dim}) → canvas; M3.pr(lon,lat,h) → [x,y] экрана.
 (() => {
-  const KX = .86, LO = 53, LA = 32, W = 1080, H = 1920; let R, sc, cam, U, walls, hd, hw, hh;
+  const KX = .86, LO = 53, LA = 32, W = window.MW || 1080, H = window.MH || 1920, OY = window.MOY ?? 140; let R, sc, cam, U, walls, hd, hw, hh;
   const vs = `uniform sampler2D hm;uniform float lift;varying vec2 u;varying float d;void main(){u=uv;vec3 p=position;p.y=texture2D(hm,uv).r*1.5+lift;vec4 m=modelViewMatrix*vec4(p,1.);d=-m.z;gl_Position=projectionMatrix*m;}`;
   const fs = `uniform sampler2D sat,pap,mk;uniform float paper,dim,top,cut,fogN,fogF;varying vec2 u;varying float d;void main(){float m=texture2D(mk,u).r;if(top>.5&&m<.5)discard;vec3 c=mix(texture2D(sat,u).rgb,texture2D(pap,u).rgb*.82,paper);
     if(top<.5){float s=texture2D(mk,u+vec2(-.0035,.005)*cut,3.).r;c*=mix(1.,.35,s*min(1.,cut));float g=dot(c,vec3(.33));c=mix(c,vec3(g)*vec3(.8,.9,1.05),dim*.55)*(1.-dim*.45);}else c*=1.+.18*cut;
@@ -24,7 +24,7 @@
     },
     render(o) {
       U.paper.value = o.paper || 0; U.dim.value = o.dim || 0; U.cut.value = (o.lift || 0) / .9; M3.L.value = o.lift || 0; M3.top.visible = walls.visible = (o.lift || 0) > .001; U.fogN.value = o.dist * 1.15; U.fogF.value = o.dist * 1.15 + 42;
-      const t = o.tilt, y = o.yaw || 0, tx = X(o.lon), tz = Z(o.lat); cam.position.set(tx + Math.sin(t) * Math.sin(y) * o.dist, Math.cos(t) * o.dist, tz + Math.sin(t) * Math.cos(y) * o.dist); cam.up.set(0, t < .02 ? 0 : 1, t < .02 ? -1 : 0); cam.lookAt(tx, 0, tz); cam.setViewOffset(W, H, 0, 140, W, H); cam.updateMatrixWorld(); R.render(sc, cam); return R.domElement;
+      const t = o.tilt, y = o.yaw || 0, tx = X(o.lon), tz = Z(o.lat); cam.position.set(tx + Math.sin(t) * Math.sin(y) * o.dist, Math.cos(t) * o.dist, tz + Math.sin(t) * Math.cos(y) * o.dist); cam.up.set(0, t < .02 ? 0 : 1, t < .02 ? -1 : 0); cam.lookAt(tx, 0, tz); cam.setViewOffset(W, H, 0, OY, W, H); cam.updateMatrixWorld(); R.render(sc, cam); return R.domElement;
     },
     pr(lo, la, h = 0, onTop = false) { const v = new THREE.Vector3(X(lo), (onTop ? hAt(lo, la) + M3.L.value : 0) + h, Z(la)).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H] },
   };
