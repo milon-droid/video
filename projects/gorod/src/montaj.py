@@ -21,6 +21,7 @@ def podtyanut(O, I_):                                                           
         best.save(f, compress_level=1)
 def one(k):
     a, b = S[k]; f0, N = round(a * 30), round(b * 30) - round(a * 30); d = next(q for q in ((f'{B}/f8/b_{k[2:]}',) if os.environ.get('BUK') else ()) + (f'{B}/f8/{k}',) if glob.glob(q + '/*.png')); F = sorted(glob.glob(d + '/*.png')); F = F[OBR.get(k, 0):]
+    if len(F) < N / 30 * 4.5 and not os.environ.get('MALO'): print('ОШИБКА', k, 'снято', len(F), 'кадров на', round(N / 30, 1), 'с: доснять (shoot.sh) или MALO=1', flush=True); return
     K = [f'{R}/f/{f0 + 1 + j:05d}.jpg' for j in range(N)]                             # уже делает другой процесс или готово свежее съёмки → не повторять
     if os.path.exists(f'{R}/o_{k}') or (not os.environ.get('FORCE') and all(map(os.path.exists, K)) and min(map(os.path.getmtime, K)) > max(map(os.path.getmtime, F))): print(k, 'уже есть', flush=True); return
     i = f'{R}/i_{k}'; shutil.rmtree(i, ignore_errors=True); os.makedirs(i)
