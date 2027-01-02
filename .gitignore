@@ -78,3 +78,7 @@ projects/stavni/assets/mus/
 projects/vitok/assets/mus/
 projects/gaillard/assets/mus/
 projects/bashnya/assets/mon.blend
+
+# временные снимки кода на время рендера
+projects/iran/src/film_h4/
+projects/iran/src/film_v4/
